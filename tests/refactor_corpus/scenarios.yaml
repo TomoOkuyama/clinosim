@@ -21,7 +21,7 @@ scenarios:
     patient: {age: 72, sex: M}
     force_complications: [{name: hospital_acquired_pneumonia, day: 2}]
     expect:
-      all: [complication.antibiotic.ordered, admission.via_ed, log.event.hai.enricher_run]
+      all: [complication.antibiotic.ordered, admission.via_ed, log.event.hai.enricher_run, enricher.context.post_encounter.inpatient]
 
   - id: antibiotic_uti_after_stroke
     disease: cerebral_infarction
@@ -325,6 +325,7 @@ scenarios:
         - contact.phone.generated
         - anthropometry.fhir.encounter_datetime_parsed
         - occupation.developmental_stage_skipped
+        - enricher.context.post_encounter.perinatal
 
   # A snapshot more than the naming window after the birth: the newborn's given
   # name is sampled from the locale name pool (before it, the field stays empty).

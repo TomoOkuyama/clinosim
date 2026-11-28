@@ -1443,6 +1443,7 @@ def simulate_delivery_encounter(
         # SimulatorConfig instance via `simulator/engine.py::simulate`.
         _seed = int(getattr(config, "random_seed", 0))
         for _rec in records:
+            count("enricher.context.post_encounter.perinatal")
             run_stage(
                 POST_ENCOUNTER,
                 EnricherContext(
