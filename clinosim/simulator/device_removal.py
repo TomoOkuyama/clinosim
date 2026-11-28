@@ -24,6 +24,7 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from clinosim.codes.snomed_concepts import SURGICAL_PROCEDURE
 from clinosim.datafiles import load_data_yaml
+from clinosim.fired_counters import count
 from clinosim.modules._shared import get_attr_or_key as _get
 
 
@@ -120,6 +121,7 @@ def placing_date(rule: DeviceKindRule, record: Any, encounter: Any) -> date | No
             text = f"{_get(o, 'display_name', '')} {_get(o, 'order_code', '')}"
             if any(p.search(text) for p in patterns) and (d := _to_date(_get(o, "ordered_datetime", None))) is not None:
                 dates.append(d)
+    count("device.placing_date.found", when=bool(dates))
     return min(dates) if dates else None
 
 
@@ -131,6 +133,7 @@ def surgery_dates(record: Any, encounter: Any) -> list[date]:
         if str(_get(p, "encounter_id", "") or "") == enc_id and _get(p, "category_code", "") == SURGICAL_PROCEDURE:
             if (d := _to_date(_get(p, "start_datetime", None))) is not None:
                 out.append(d)
+    count("device.surgery_dates.found", len(out))
     return out
 
 
@@ -159,14 +162,18 @@ def removal_date(
         if discharged is None:
             # An ongoing stay keeps its device open: the simulated days past
             # the snapshot are not part of the record (as for its orders).
+            count("device.removal_date.open_stay")
             return None, name
         day = max(placed, anchor + timedelta(days=ind.days_after_anchor))
         while day <= discharged:
             run = [(day + timedelta(days=k) - admitted).days for k in range(ind.stable_consecutive_days)]
             if all(0 <= i < len(states) and not icu_escalation_needed(states[i]) for i in run):
+                count("device.removal_date.by_indication")
                 return day, name
             day += timedelta(days=1)
+        count("device.removal_date.clipped_to_discharge")
         return discharged, name
+    count("device.removal_date.at_discharge")
     return discharged, ""
 
 
@@ -210,7 +217,9 @@ def extubation_date(record: Any, encounter: Any) -> date | None:
     ventilator then stays until the discharge or death). RNG-free."""
     from clinosim.modules.critical_care.oxygen_course import oxygen_course_rules
 
-    return _off_device_date(record, encounter, oxygen_course_rules().ventilation.device)
+    off = _off_device_date(record, encounter, oxygen_course_rules().ventilation.device)
+    count("device.extubation_date.found", when=off is not None)
+    return off
 
 
 def noninvasive_ventilation_dates(record: Any, encounter: Any) -> tuple[date, date | None] | None:
@@ -235,4 +244,5 @@ def noninvasive_ventilation_dates(record: Any, encounter: Any) -> tuple[date, da
             first = when
     if first is None:
         return None
+    count("device.niv_dates.found")
     return first.date(), _off_device_date(record, encounter, device)

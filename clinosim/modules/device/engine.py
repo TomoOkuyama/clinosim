@@ -21,6 +21,7 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from clinosim.codes import code_exists
 from clinosim.datafiles import load_data_yaml
+from clinosim.fired_counters import count
 from clinosim.types.clinical import PhysiologicalState
 from clinosim.types.device import DeviceRecord
 from clinosim.types.encounter import Encounter, EncounterType
@@ -286,6 +287,7 @@ def place_home_devices(record: Any, devices_config: dict[str, Any]) -> list[Devi
         placed = therapy[0][0] if therapy else _to_date(_g(match, "onset_date", None))
         if placed is None:
             continue
+        count("device.home_device.placed")
         out.append(
             DeviceRecord(
                 device_id=f"dev-{pid}-{device_type.replace('_', '-')}",
