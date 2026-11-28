@@ -130,7 +130,7 @@ scenarios:
     patient: {age: 70, sex: M}
     force_complications: [{name: respiratory_failure_requiring_niv, day: 1}]
     expect:
-      all: [oxygen.niv.started, oxygen.niv.wean_due, oxygen.niv.ended, oxygen.reading.niv]
+      all: [oxygen.niv.started, oxygen.niv.wean_due, oxygen.niv.ended, oxygen.reading.niv, device.niv_dates.found]
 
   - id: icu_step_down_before_discharge
     disease: bacterial_pneumonia
@@ -149,6 +149,14 @@ scenarios:
     countries: [JP]
     expect:
       all: [oxygen.terminal_course.resolved]
+
+  # A home device: a CPAP unit of a patient with obstructive sleep apnea (Issue #4000).
+  - id: home_cpap_unit
+    disease: bacterial_pneumonia
+    severity: moderate
+    patient: {age: 60, sex: M, chronic_conditions: [G47.30]}
+    expect:
+      all: [device.home_device.placed]
 
   - id: airway_and_icu
     disease: asthma_exacerbation
@@ -173,6 +181,9 @@ scenarios:
         - icu_step_down.day_supported
         - icu_step_down.decided
         - icu_step_down.by_criteria
+        - device.placing_date.found
+        - device.removal_date.by_indication
+        - device.extubation_date.found
 
   - id: icu_transfer
     disease: acute_mi
@@ -185,6 +196,8 @@ scenarios:
         - critical_care.in_shock
         - oxygen.course.started
         - oxygen.course.weaned
+        - device.placing_date.found
+        - device.surgery_dates.found
 
   # --- responses and transitions -----------------------------------------------
   - id: vasopressor_start
