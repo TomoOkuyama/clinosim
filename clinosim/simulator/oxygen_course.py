@@ -24,6 +24,7 @@ from pathlib import Path
 from pydantic import BaseModel, ConfigDict, Field
 
 from clinosim.datafiles import load_data_yaml
+from clinosim.fired_counters import count
 from clinosim.simulator._oxygen_therapy_thresholds import (
     O2_NASAL_CANNULA_FLOW_MAX_LPM,
     O2_NON_REBREATHER_FLOW_MIN_LPM,
@@ -115,6 +116,7 @@ def round_oxygen_flow(flow: float | None) -> float | None:
     if not flow:
         return None
     step = oxygen_course_rules().flow_step_lpm
+    count("oxygen.flow_rounded")
     return max(step, round(round(flow / step) * step, 3))
 
 
@@ -123,6 +125,7 @@ def device_for_flow(flow: float) -> str:
     per-reading dispatcher (``_o2_for``): nasal cannula up to
     ``O2_NASAL_CANNULA_FLOW_MAX_LPM``, non-rebreather from
     ``O2_NON_REBREATHER_FLOW_MIN_LPM``, a simple mask between (Issue #3632)."""
+    count("oxygen.device_for_flow")
     if flow >= O2_NON_REBREATHER_FLOW_MIN_LPM:
         return "non-rebreather"
     return "nasal_cannula" if flow <= O2_NASAL_CANNULA_FLOW_MAX_LPM else "simple_mask"
@@ -166,6 +169,7 @@ class OxygenCourse:
         if self.ventilated_at(when):
             return
         rules = oxygen_course_rules().niv
+        count("oxygen.niv.started")
         self.niv_since, self.niv_until, self.niv_ready_days = when, None, 0
         self.on, self.flow, self.device = True, None, rules.device
         self.stable_since, self.stable_readings = None, 0
@@ -175,6 +179,7 @@ class OxygenCourse:
         """NIV weaned (or replaced by intubation) at ``when``. Oxygen continues on the
         post-NIV device unless the patient is ventilated."""
         rules = oxygen_course_rules().niv
+        count("oxygen.niv.ended")
         self.niv_until = when
         if not self.ventilated_at(when):
             self.on, self.flow, self.device = True, rules.post_niv_flow_lpm, rules.post_niv_device
@@ -196,8 +201,11 @@ class OxygenCourse:
         else:
             self.niv_ready_days = 0
         if force or days_after_start >= rules.max_days:
+            count("oxygen.niv.wean_due")
             return True
-        return days_after_start >= rules.min_days_after_start and self.niv_ready_days >= rules.consecutive_days
+        due = days_after_start >= rules.min_days_after_start and self.niv_ready_days >= rules.consecutive_days
+        count("oxygen.niv.wean_due", when=due)
+        return due
 
     def ventilated_at(self, when: datetime) -> bool:
         """True while the patient is on the ventilator at ``when``."""
@@ -214,6 +222,7 @@ class OxygenCourse:
     def start_ventilation(self, when: datetime) -> None:
         """Intubated at ``when``: ventilated until :meth:`end_ventilation`."""
         rules = oxygen_course_rules().ventilation
+        count("oxygen.ventilation.started")
         if self.niv_since is not None and self.niv_until is None:
             self.niv_until = when  # NIV failure: intubated during NIV (Issue #3705)
         self.ventilated_since, self.ventilated_until = when, None
@@ -225,6 +234,7 @@ class OxygenCourse:
         """Extubated at ``when``: oxygen continues on the post-extubation
         device and is weaned by the usual rules."""
         rules = oxygen_course_rules().ventilation
+        count("oxygen.ventilation.ended")
         self.ventilated_until = when
         self.on, self.flow, self.device = True, rules.post_extubation_flow_lpm, rules.post_extubation_device
         self.stable_since, self.stable_readings = None, 0
@@ -245,11 +255,14 @@ class OxygenCourse:
         else:
             self.extubation_ready_days = 0
         if force or days_after_intubation >= rules.max_days:
+            count("oxygen.ventilation.extubation_due")
             return True
-        return (
+        due = (
             days_after_intubation >= rules.min_days_after_intubation
             and self.extubation_ready_days >= rules.consecutive_days
         )
+        count("oxygen.ventilation.extubation_due", when=due)
+        return due
 
     def observe(
         self,
@@ -266,6 +279,7 @@ class OxygenCourse:
         d_on, d_flow, d_device = draw
         if not self.on:
             if d_on:
+                count("oxygen.course.started")
                 self.on, self.flow, self.device = True, d_flow, d_device
                 self.stable_since, self.stable_readings = None, 0
                 self.high_since, self.high_readings = None, 0
@@ -278,6 +292,7 @@ class OxygenCourse:
             if self.stable_readings >= rules.wean_min_readings and when - self.stable_since >= timedelta(
                 hours=rules.wean_hours
             ):
+                count("oxygen.course.weaned")
                 self.on, self.flow, self.device = False, None, ""
                 self.stable_since, self.stable_readings = None, 0
                 self.high_since, self.high_readings = None, 0
@@ -300,9 +315,11 @@ class OxygenCourse:
         ventilated (Issue #3535) the device is the ventilator and the SpO2 is
         raised as by ``ventilation.equivalent_flow_lpm``."""
         if self.ventilated_at(when):
+            count("oxygen.reading.ventilated")
             vent = oxygen_course_rules().ventilation
             return True, None, vent.device, spo2_on_oxygen(room_air_spo2, vent.equivalent_flow_lpm)
         if self.niv_at(when):
+            count("oxygen.reading.niv")
             niv = oxygen_course_rules().niv
             return True, None, niv.device, spo2_on_oxygen(room_air_spo2, niv.equivalent_flow_lpm)
         on, flow, device = self.observe(when, room_air_spo2, target, draw)
@@ -311,6 +328,7 @@ class OxygenCourse:
         spo2 = spo2_on_oxygen(room_air_spo2, flow or 0.0)
         if self._lower_flow_due(when, spo2, target):
             rules = oxygen_course_rules()
+            count("oxygen.course.flow_lowered")
             step = rules.flow_step_lpm
             self.flow = max(rules.min_flow_lpm, round((flow or 0.0) / step) * step - rules.down_step_lpm)
             self.device = device_for_flow(self.flow)
@@ -321,6 +339,7 @@ class OxygenCourse:
         if spo2 < target and draw[0] and d_flow is not None and (flow is None or d_flow > flow):
             # Issue #3643: one ``up_step_lpm`` towards the draw's flow, not the
             # draw's flow itself (a jump of several litres between two readings).
+            count("oxygen.course.flow_raised")
             raised = d_flow if not flow else min(d_flow, flow + oxygen_course_rules().up_step_lpm)
             self.flow = raised
             self.device = draw[2] if raised == d_flow else device_for_flow(raised)

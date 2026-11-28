@@ -17,6 +17,7 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field
 
 from clinosim.datafiles import load_data_yaml
+from clinosim.fired_counters import count
 
 StepDownBasis = Literal["", "criteria", "before_discharge"]
 
@@ -50,11 +51,16 @@ def day_has_icu_support(
 ) -> bool:
     """Whether one hospital day had ICU-level support (see the YAML header)."""
     rules = icu_step_down_rules()
-    if physiology_needs_icu or ventilated or vasoactive_infusion or icu_complication:
-        return True
-    if any(level and level not in rules.ward_consciousness_levels for level in consciousness_levels):
-        return True
-    return any(flow >= rules.icu_min_oxygen_flow_lpm for flow in oxygen_flows_lpm)
+    supported = (
+        physiology_needs_icu
+        or ventilated
+        or vasoactive_infusion
+        or icu_complication
+        or any(level and level not in rules.ward_consciousness_levels for level in consciousness_levels)
+        or any(flow >= rules.icu_min_oxygen_flow_lpm for flow in oxygen_flows_lpm)
+    )
+    count("icu_step_down.day_supported", when=supported)
+    return supported
 
 
 def step_down_day(
@@ -69,11 +75,14 @@ def step_down_day(
     step-down: no transfer, a death, or too short a stay)."""
     if died or transfer_day < 0:
         return None, ""
+    count("icu_step_down.decided")
     last = actual_los - 2
     first = transfer_day + icu_step_down_rules().min_icu_days
     if first > last:
         return None, ""
     for day in range(first, last + 1):
         if not any(support[day:actual_los]):
+            count("icu_step_down.by_criteria")
             return day, "criteria"
+    count("icu_step_down.before_discharge")
     return last, "before_discharge"

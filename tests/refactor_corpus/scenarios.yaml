@@ -121,13 +121,58 @@ scenarios:
     expect:
       all: [complication.niv.started, discharge.held.ventilation]
 
+  # Organ support: the NIV course up to its weaning, the ICU step-down on the
+  # day before the discharge day, and the oxygen course of the final readings
+  # of a death (Issue #3995).
+  - id: niv_weaned
+    disease: copd_exacerbation
+    severity: moderate
+    patient: {age: 70, sex: M}
+    force_complications: [{name: respiratory_failure_requiring_niv, day: 1}]
+    expect:
+      all: [oxygen.niv.started, oxygen.niv.wean_due, oxygen.niv.ended, oxygen.reading.niv]
+
+  - id: icu_step_down_before_discharge
+    disease: bacterial_pneumonia
+    severity: severe
+    archetype: sudden_deterioration
+    patient: {age: 90, sex: F}
+    countries: [US]
+    expect:
+      all: [icu_step_down.before_discharge]
+
+  - id: terminal_course_death
+    disease: sepsis
+    severity: severe
+    archetype: sudden_deterioration
+    patient: {age: 88, sex: M}
+    countries: [JP]
+    expect:
+      all: [oxygen.terminal_course.resolved]
+
   - id: airway_and_icu
     disease: asthma_exacerbation
     severity: severe
     patient: {age: 45, sex: F}
     force_complications: [{name: respiratory_failure, day: 1}]
     expect:
-      all: [complication.airway.secured, complication.icu_transfer, discharge.held.ventilation]
+      all:
+        - complication.airway.secured
+        - complication.icu_transfer
+        - discharge.held.ventilation
+        - critical_care.airway_escalation_needed
+        - critical_care.icu_escalation_needed
+        - oxygen.ventilation.started
+        - oxygen.ventilation.extubation_due
+        - oxygen.ventilation.ended
+        - oxygen.reading.ventilated
+        - oxygen.course.flow_lowered
+        - oxygen.course.flow_raised
+        - oxygen.device_for_flow
+        - oxygen.flow_rounded
+        - icu_step_down.day_supported
+        - icu_step_down.decided
+        - icu_step_down.by_criteria
 
   - id: icu_transfer
     disease: acute_mi
@@ -135,7 +180,11 @@ scenarios:
     patient: {age: 66, sex: M}
     force_complications: [{name: cardiogenic_shock, day: 1}]
     expect:
-      all: [complication.icu_transfer]
+      all:
+        - complication.icu_transfer
+        - critical_care.in_shock
+        - oxygen.course.started
+        - oxygen.course.weaned
 
   # --- responses and transitions -----------------------------------------------
   - id: vasopressor_start
