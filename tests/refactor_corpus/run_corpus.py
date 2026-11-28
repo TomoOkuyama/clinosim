@@ -175,8 +175,9 @@ def run_corpus(country: str, out: Path, scenarios: list[dict[str, Any]]) -> dict
         _reset()
         kind = scenario.get("kind", "forced")
         dataset = _delivery_dataset(scenario, country) if kind == "delivery" else _forced_dataset(scenario, country)
-        per_scenario[name] = _snapshot()
         _write_outputs(dataset, out / name, country)
+        # After the outputs: the narrative and FHIR passes count the paths they run too.
+        per_scenario[name] = _snapshot()
     return {"country": country, "scenarios": per_scenario, "total": _sum(per_scenario.values())}
 
 

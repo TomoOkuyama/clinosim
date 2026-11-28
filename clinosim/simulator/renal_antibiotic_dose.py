@@ -25,6 +25,7 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 from clinosim.codes.drugs import drug_ref
 from clinosim.countries import country_code
 from clinosim.datafiles import load_validated_yaml
+from clinosim.fired_counters import count
 from clinosim.locale.i18n import t
 from clinosim.types.encounter import Order, OrderResult
 
@@ -150,6 +151,7 @@ def creatinine_clearance(
     if creatinine is None:
         return None
     weight = encounter_weight_kg(patient, encounter_id, admission_time, context.country)
+    count("renal.creatinine_clearance")
     return cockcroft_gault_ml_min(age_years, weight, creatinine, str(patient.sex))
 
 
@@ -189,7 +191,9 @@ def keeps_first_dose(order: Order, country: str) -> bool:
     """Whether the label of ``order``'s drug fixes the first dose apart from
     the renal maintenance regimen (``first_dose_unchanged``)."""
     rule = _rules().drugs.get(order.drug_id or drug_ref(order.display_name or ""), {}).get(country_code(country))
-    return bool(rule and rule.first_dose_unchanged)
+    kept = bool(rule and rule.first_dose_unchanged)
+    count("renal.antibiotic_dose.first_dose_kept", when=kept)
+    return kept
 
 
 def apply_renal_dose(
@@ -212,6 +216,7 @@ def apply_renal_dose(
     if crcl is None:
         return
     order.renal_crcl_ml_min = round(crcl, 1)
+    count("renal.antibiotic_dose.clearance_recorded")
     band = next((b for b in sorted(rule.bands, key=lambda b: b.max_crcl) if round(crcl) <= b.max_crcl), None)
     if band is None:
         return
@@ -245,6 +250,7 @@ def apply_renal_dose(
     order.frequency_per_day = per_day
     order.display_name = _rewritten_name(order.display_name or "", mg, frequency, in_mg=in_mg)
     order.renal_dose_adjusted = True
+    count("renal.antibiotic_dose.adjusted")
     order.clinical_intent = (order.clinical_intent or "") + t(
         "order_intent.dose_adjusted_crcl", "en", crcl=f"{crcl:.0f}"
     )

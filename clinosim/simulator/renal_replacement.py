@@ -20,6 +20,7 @@ from pathlib import Path
 from pydantic import BaseModel, ConfigDict, Field
 
 from clinosim.datafiles import load_data_yaml
+from clinosim.fired_counters import count
 from clinosim.types.clinical import PhysiologicalState
 from clinosim.types.encounter import OrderResult
 
@@ -84,7 +85,9 @@ def renal_replacement_due(
         return False
     if state.renal_function >= rules.renal_function_below:
         return False
-    return indication_present(day_results)
+    due = indication_present(day_results)
+    count("renal_replacement.due", when=due)
+    return due
 
 
 def start_session(state: PhysiologicalState) -> None:
@@ -96,6 +99,7 @@ def start_session(state: PhysiologicalState) -> None:
 def decay_dialysis_clearance(state: PhysiologicalState) -> None:
     """The effect of the last session wears off by ``daily_decay`` per day."""
     if state.dialysis_clearance > 0.0:
+        count("renal_replacement.clearance_decayed")
         rules = renal_replacement_rules()
         state.dialysis_clearance *= rules.daily_decay
         if state.dialysis_clearance < rules.negligible_clearance:
