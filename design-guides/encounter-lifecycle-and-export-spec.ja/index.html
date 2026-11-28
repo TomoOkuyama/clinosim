@@ -2520,6 +2520,11 @@
 <td><code>tests/unit/output/test_fhir_after_snapshot_filter.py</code>, <code>tests/unit/output/test_fhir_encounter_hospitalization_941.py</code></td>
 </tr>
 <tr>
+<td>スナップショット時点で入院継続中の滞在は、CIF にスナップショット日より後の日付の記録を持たない。滞在は予定された終わりまで生成し、スナップショットの区間で検査・バイタル・オーダー・投与・評価を切り、<code>cut_open_stay_at_snapshot</code> が処置(スナップショット時点で実施中のものはそこで終える)・リハビリセッション・水分出納記録を切り、文書エンリッチャーはスナップショット日より後に作成される文書・臨床印象を書かない(その日より後に終わる勤務帯の記録はまだ書かれていない)。生理状態は潜在的な正解であり切らない(Issue #4038)。</td>
+<td><code>simulator/encounter_setup.py::cut_open_stay_at_snapshot</code>, <code>modules/document/engine.py::_through_snapshot</code></td>
+<td><code>tests/unit/simulator/test_open_stay_nothing_after_snapshot_4038.py</code>, <code>tests/unit/modules/document/test_engine_open_stay_snapshot_4038.py</code></td>
+</tr>
+<tr>
 <td>保険の状態は期間とスナップショットから導く。</td>
 <td><code>fhir_r4/demographics/patient.py::_derive_coverage_status</code></td>
 <td><code>tests/unit/test_fhir_coverage.py</code>, <code>tests/unit/output/test_fhir_coverage_after_death_1278.py</code></td>
