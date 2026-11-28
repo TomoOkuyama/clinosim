@@ -381,7 +381,7 @@ def build_discharge_rx(
         meets the AKI definition and ``drug_name`` is nephrotoxic or renally
         cleared (``aki_response.yaml``); it continues once AKI has resolved."""
         from clinosim.locale.loader import hold_reason_display
-        from clinosim.simulator.aki_response import aki_response_rules, holds_for_aki, holds_for_lactate
+        from clinosim.modules.renal.aki_response import aki_response_rules, holds_for_aki, holds_for_lactate
 
         if lactate_high and holds_for_lactate(drug_name):
             reason = aki_response_rules().lactate_hold.reason

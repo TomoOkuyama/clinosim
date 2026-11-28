@@ -1,6 +1,6 @@
 # clinosim モジュールマップ
 
-clinosim の **39 モジュール** (数え方: `clinosim/modules/` 配下の
+clinosim の **40 モジュール** (数え方: `clinosim/modules/` 配下の
 top-level package。`_shared.py` 等の非 package file は除く。
 `nursing_assignment` は observation-layer nursing flowsheet enricher
 と `clinosim/modules/nursing/` を共有) を 1 ページで俯瞰する。プロジェクト
@@ -122,7 +122,7 @@ framework (現在 registry 登録済み 6 per-module plug-in: `antibiotic`,
 
 ## モジュール索引
 
-計 39 モジュール (`clinosim/modules/` 配下 top-level package;
+計 40 モジュール (`clinosim/modules/` 配下 top-level package;
 下表は追加で foundation の `codes` / `locale` も列挙)。各エントリは
 canonical 11-section 構造に従う per-module README にリンクする。
 
@@ -133,6 +133,7 @@ canonical 11-section 構造に従う per-module README にリンクする。
 | [physiology](clinosim/modules/physiology/README.ja.md) | 19 変数 physiology state + lab/vital 導出 | simulation | — (caller RNG) | — |
 | [observation](clinosim/modules/observation/README.ja.md) | lab / vital / microbiology + nursing flowsheet | simulation | nursing `0x4E55` (共有) | POST_RECORDS 20 (`nursing`) |
 | [order](clinosim/modules/order/README.ja.md) | lab / medication / imaging 発注 + AD-60 audit | simulation | — (per-order via AD-59) | POST_ENCOUNTER 91 (`discontinue_flip` + `supersede_orders`) + audit 登録 |
+| [renal](clinosim/modules/renal/README.ja.md) | 抗菌薬の腎機能別用量区分 + AKI 対応 + 腎代替療法 (Issue #3994) | simulation | — (RNG 不使用) | — |
 | [clinical_course](clinosim/modules/clinical_course/README.ja.md) | trajectory archetype + 日次 `StateChangeDirective` | simulation | — (caller RNG) | — |
 | [diagnosis](clinosim/modules/diagnosis/README.ja.md) | Bayesian 鑑別 + Issue #551 非特異コード | simulation | — | POST_ENCOUNTER 94 (`lab_derived_dx`、RNG なし) |
 | [procedure](clinosim/modules/procedure/README.ja.md) | 手術 + bedside + rehab 生成 | simulation | — (caller RNG) | — |
@@ -184,6 +185,7 @@ physiology/  └── types/
 observation/  ├── physiology/, codes/, locale/
 order/        └── observation/, codes/
 clinical_course/  └── types/, _shared/  (physiology 非依存、StateChangeDirective で decouple)
+renal/        └── codes/, types/, modules/drug_safety (hyperkalemia_rules), modules/population (encounter_anthropometry); simulator を import しない
 diagnosis/    └── codes/
 procedure/    └── codes/, locale/, types/, disease/acuity
 encounter/    └── codes/, locale/

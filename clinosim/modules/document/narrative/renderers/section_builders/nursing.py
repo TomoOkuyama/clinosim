@@ -360,7 +360,7 @@ def _home_discharge_line(ctx: NarrativeContext, lang: str, facts: list[str]) -> 
     (``discharge_findings_unresolved``, Issue #3281) was met; a stay that ended
     at the deferral cap with AKI not recovering or a fever persisting says so,
     and for AKI that the creatinine recheck is arranged."""
-    from clinosim.simulator.aki_response import (
+    from clinosim.modules.renal.aki_response import (
         aki_active_from_records,
         discharge_findings_unresolved_from_records,
         fever_persists_from_records,

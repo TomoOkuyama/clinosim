@@ -17,7 +17,7 @@ from clinosim.countries import country_slot
 from clinosim.datafiles import load_data_yaml
 from clinosim.modules.order.engine import place_admission_orders, supportive_detail_raw
 from clinosim.modules.order.treatment_classifier import classify_inpatient_supportive
-from clinosim.simulator.renal_antibiotic_dose import RenalDoseContext, apply_renal_dose
+from clinosim.modules.renal.renal_antibiotic_dose import RenalDoseContext, apply_renal_dose
 from clinosim.types.encounter import OrderResult
 
 pytestmark = pytest.mark.unit

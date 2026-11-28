@@ -48,6 +48,14 @@ from clinosim.modules.physiology.renal_thresholds import (
     METFORMIN_ADMISSION_HOLD_THRESHOLD,
     METFORMIN_RENAL_RESERVE_THRESHOLD,
 )
+from clinosim.modules.renal.aki_response import (
+    AkiCourse,
+    LactateCourse,
+    aki_response_rules,
+    holds_for_aki,
+    holds_for_lactate,
+)
+from clinosim.modules.renal.renal_antibiotic_dose import RenalDoseContext, apply_renal_dose, keeps_first_dose
 from clinosim.modules.staff.engine import FALLBACK_NURSE_ID, StaffRoster, assign_staff
 from clinosim.simulator._mar_thresholds import (
     MAR_JITTER_MEAN_MIN,
@@ -57,16 +65,8 @@ from clinosim.simulator._mar_thresholds import (
     MAR_STAT_FIRST_DOSE_DELAY_MAX_EXCLUSIVE,
     MAR_STAT_FIRST_DOSE_DELAY_MIN,
 )
-from clinosim.simulator.aki_response import (
-    AkiCourse,
-    LactateCourse,
-    aki_response_rules,
-    holds_for_aki,
-    holds_for_lactate,
-)
 from clinosim.simulator.helpers import _determine_route
 from clinosim.simulator.permissive_hypertension import permissive_hold_reason, permissive_windows
-from clinosim.simulator.renal_antibiotic_dose import RenalDoseContext, apply_renal_dose, keeps_first_dose
 from clinosim.types.clinical import PhysiologicalState
 from clinosim.types.encounter import (
     MedicationAdministration,

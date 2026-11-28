@@ -1,6 +1,6 @@
 # Renal dose adjustment of inpatient antibiotics (Issue #3638).
 #
-# Read by clinosim/simulator/renal_antibiotic_dose.py and applied by the
+# Read by clinosim/modules/renal/renal_antibiotic_dose.py and applied by the
 # inpatient MAR generator (simulator/medication_pipeline.py `_generate_mar`)
 # once per order, at its first dose, from the creatinine resulted by then. The
 # creatinine clearance is the Cockcroft-Gault estimate (`cockcroft_gault`).

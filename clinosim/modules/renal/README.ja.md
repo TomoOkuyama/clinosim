@@ -1,0 +1,169 @@
+# `clinosim.modules.renal` — 腎機能に基づく診療判断 (抗菌薬の腎機能別用量区分・AKI 対応・腎代替療法)
+
+## 概要
+
+入院中に腎機能が左右する診療判断を所有する: 静注抗菌薬の腎機能別用量区分、
+急性腎障害 (AKI) への対応、間欠的血液透析。腎臓内科・腎機能別投与の担当者が
+一か所で読み、変更できるようにする。`physiology` は腎臓の*状態*
+(`renal_function`, `dialysis_clearance`) を、`order` は用量の算術を持ち、
+このモジュールはクレアチニンクリアランスやクレアチニンの経過がオーダー・
+保留薬・退院・透析に何をもたらすかを決める (Issue #3994、設計
+`docs/superpowers/specs/2026-11-28-modular-hooks-design.md` 3.2 節)。
+乱数は一切使わない。
+
+## Scope
+
+- **In scope**:
+  - `renal_antibiotic_dose.py` — 患者のある時点の Cockcroft-Gault
+    クレアチニンクリアランス (`creatinine_clearance`。合併症で始める
+    抗凝固薬と共用) と、抗菌薬オーダーの腎機能別用量区分 (オーダーごとに
+    初回投与時に一度だけ決める: `apply_renal_dose`, `keeps_first_dose`)。
+    区分は `reference_data/renal_antibiotic_dosing.yaml` (薬剤は、その国の
+    添付文書でクリアランス別の表を確認できた国についてのみ載せる)。
+  - `aki_response.py` — 入院中のクレアチニンへの KDIGO 2012 の AKI 定義の
+    適用 (`aki_course`)、検査による AKI 発症日の確定
+    (`date_aki_complications`)、AKI 中 (`holds_for_aki`) と乳酸高値中
+    (`holds_for_lactate`, `lactate_course`) の保留薬、退院判定とその延長
+    (`discharge_findings_unresolved`, `discharge_extension_days`)、
+    narrative 用に記録 (CIF) へ同じ判定をかける `*_from_records`。規則は
+    `reference_data/aki_response.yaml`。
+  - `renal_replacement.py` — 内科的対応の後もカリウムまたは総 CO2 が続く
+    AKI への間欠的血液透析 (`renal_replacement_due`, `start_session`,
+    `decay_dialysis_clearance`)。規則は `reference_data/renal_replacement.yaml`。
+- **Out of scope**: 腎臓の状態とその結合
+  ([`physiology`](../physiology/README.ja.md))、オーダーの用量算術
+  ([`order`](../order/README.ja.md))、MAR の保留チェーン (その規則
+  `simulator/reference_data/renal_medication_rules.yaml` は
+  `simulator/medication_pipeline.py` から呼ばれ、後続の段階で
+  [`drug_safety`](../drug_safety/README.ja.md) へ移る)、高カリウム血症への
+  対応 ([`drug_safety`](../drug_safety/README.ja.md))、VTE 予防の 2 つ目の
+  Cockcroft-Gault 実装 (`prophylaxis/renal_dose.py`。端の意味論が異なり、
+  そのまま残す)。保留関数 `holds_for_aki`・`holds_for_lactate` と
+  `lactate_course` は、それぞれの移動まで `aki_response.py` に残す。
+
+## Public API
+
+`__init__.py` は空。利用側は下線なしのサブモジュールを import する。
+
+```python
+from clinosim.modules.renal.renal_antibiotic_dose import (
+    RenalDoseContext,              # (results, country) — 用量判断が読む入院中の結果と国
+    RenalAntibioticDosing,         # reference_data/renal_antibiotic_dosing.yaml のモデル
+    cockcroft_gault_ml_min,        # (age_years, weight_kg, creatinine_mg_dl, sex) -> mL/min または None
+    creatinine_clearance,          # (patient, encounter_id, admission_time, at, context) -> mL/min または None
+    keeps_first_dose,              # (order, country) -> bool — 添付文書が初回用量を区分と別に定める
+    apply_renal_dose,              # (order, patient, admission_time, at, context) -> None — オーダーをその場で書き換える
+)
+from clinosim.modules.renal.aki_response import (
+    AkiResponseRules, LactateHoldRules,   # reference_data/aki_response.yaml のモデル
+    aki_response_rules,            # () -> AkiResponseRules (キャッシュ)
+    AkiCourse,                     # 結果ごとの AKI 経過: .active, .active_at(at), .not_improving
+    aki_course,                    # (results) -> AkiCourse — クレアチニン結果への KDIGO 2012
+    date_aki_complications,        # (complications, results, admission_time) -> AKI の発症日を検査で確定した合併症
+    holds_for_aki,                 # (drug) -> bool
+    LactateCourse, lactate_course, holds_for_lactate,
+    fever_persists,                # (vitals) -> bool
+    metabolic_findings_unresolved, # (results) -> bool — 腎不全のカリウム・総 CO2
+    discharge_findings_unresolved, # (course, vitals, results=(), dialysis_recent=False) -> bool
+    discharge_extension_days,      # (course, vitals, results=(), dialysis_recent=False) -> int
+    aki_active_from_records,       # (records) -> bool — OrderResult または JSON dict に対して
+    fever_persists_from_records,
+    discharge_findings_unresolved_from_records,
+    metabolic_findings_unresolved_from_records,
+)
+from clinosim.modules.renal.renal_replacement import (
+    RenalReplacementRules,         # reference_data/renal_replacement.yaml のモデル
+    renal_replacement_rules,       # () -> RenalReplacementRules (キャッシュ)
+    indication_present,            # (results) -> bool
+    renal_replacement_due,         # (day_results, state, *, day, first_indication_day) -> bool
+    start_session,                 # (state) -> None — state.dialysis_clearance を設定
+    decay_dialysis_clearance,      # (state) -> None — 直近の透析の効果が薄れる
+)
+```
+
+## 決定論
+
+該当なし — このモジュールは乱数を引かない。どの関数も入院中の結果・オーダー・
+state だけで決まる純関数。seed offset は登録しない。
+
+## 依存
+
+- `clinosim.codes.drugs` — `drug_ref`, `all_drug_ids`, `drug_classes`,
+  `drug_key`。
+- `clinosim.countries` — `country_code`。
+- `clinosim.datafiles` — `load_data_yaml`, `load_validated_yaml`。
+- `clinosim.fired_counters` — `count` (リファクタリング証明用のカウンタ)。
+- `clinosim.locale.i18n` — `t` (用量調整の意図注記)、
+  `clinosim.locale.loader` — `load_medication_hold_reasons` (規則モデルの
+  保留理由)。
+- `clinosim.types.clinical` — `PhysiologicalState`、
+  `clinosim.types.encounter` — `Order`, `OrderResult`, `VitalSignRecord`。
+- `clinosim.modules.drug_safety.hyperkalemia` — `hyperkalemia_rules` (遅延
+  import: 透析適応と未解決所見判定のカリウム治療閾値)。
+- `clinosim.modules.population.encounter_anthropometry` —
+  `encounter_weight_kg` (遅延 import: クリアランスと体重あたり用量に使う、
+  受診に記録された体重)。
+- `pydantic` — 規則モデル (`extra="forbid"`、frozen)。
+
+## 定数と設定
+
+値はすべて `reference_data/` にあり、各ファイルは読み込み時に Pydantic モデルで
+検証する。
+
+- [`reference_data/renal_antibiotic_dosing.yaml`](reference_data/renal_antibiotic_dosing.yaml)
+  — Cockcroft-Gault のパラメータと、薬剤・国ごとの、確認できた添付文書の
+  クリアランス区分 (用量係数、1 日の絶対用量または 1 回 mg、間隔)
+  (Issue #3638, #3961, #3971)。
+- [`reference_data/aki_response.yaml`](reference_data/aki_response.yaml) — AKI の
+  定義 (絶対上昇・比・回復の低下率)、AKI 中に保留する薬剤、乳酸による保留、
+  発熱、退院判定の延長上限 (Issue #3281, #3538, #3539, #3637, #3642, #3830)。
+- [`reference_data/renal_replacement.yaml`](reference_data/renal_replacement.yaml)
+  — 血液透析の適応、1 回の効果とその戻り (Issue #3830、KDIGO 2012 5.1.1)。
+
+## ディレクトリ構造
+
+```
+clinosim/modules/renal/
+  __init__.py                    空 (サブモジュールを import する)
+  renal_antibiotic_dose.py       Cockcroft-Gault クリアランスと抗菌薬の腎機能別用量区分
+  aki_response.py                KDIGO の AKI 経過・保留薬・AKI 発症日・退院判定・乳酸経過
+  renal_replacement.py           間欠的血液透析の適応・1 回の実施・効果の減衰
+  reference_data/
+    renal_antibiotic_dosing.yaml  薬剤・国ごとの抗菌薬腎機能別用量区分
+    aki_response.yaml             AKI の定義・保留薬・乳酸による保留・退院判定
+    renal_replacement.yaml        血液透析の適応・1 回の効果とその戻り
+  SPEC.md                        設計リファレンス (実行時には読まない)
+```
+
+## Enricher 配線
+
+該当なし — simulator が命令的に呼ぶモジュールで、
+`register_builtin_enrichers` には登録しない。
+
+## Output surface (consumers)
+
+| Consumer | Where | Role |
+|---|---|---|
+| 入院日次ループ | [`clinosim/simulator/daily_loop.py`](../../simulator/daily_loop.py) | 日々の結果の後の `aki_course`、透析の実施とその効果の減衰、退院判定と延長、合併症が始める抗凝固薬のための `creatinine_clearance`。 |
+| MAR 生成 | [`clinosim/simulator/medication_pipeline.py`](../../simulator/medication_pipeline.py) | オーダーの初回投与時の `apply_renal_dose`・`keeps_first_dose`、予定投与の AKI・乳酸による保留。 |
+| 退院処方 | [`clinosim/simulator/discharge_rx.py`](../../simulator/discharge_rx.py) | AKI 中・乳酸高値中に退院時に保留する薬剤。 |
+| 不明病名の経路 | [`clinosim/simulator/unknown_condition.py`](../../simulator/unknown_condition.py) | MAR 用の `RenalDoseContext` を作る。 |
+| Narrative | [`clinosim/modules/document/narrative/`](../document/narrative/README.ja.md) | 退院指導と看護の退院行の `*_from_records` 判定。 |
+
+## テスト
+
+```bash
+pytest tests/unit/modules/renal -q
+```
+
+このモジュールのテストは
+[`tests/unit/modules/renal/`](../../../tests/unit/modules/renal/) にある。
+モジュール単位でテストを回すコマンドは
+[`tests/README.md`](../../../tests/README.md#run-the-tests-of-one-module)。
+
+## Ownership
+
+`maintainers@` — 詳細は
+[`CONTRIBUTING.md`](../../../CONTRIBUTING.ja.md)。
+
+英語版: [`README.md`](README.md)。

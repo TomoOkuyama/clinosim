@@ -55,7 +55,7 @@ def indication_present(results: Iterable[OrderResult]) -> bool:
     hyperkalemia treatment threshold or a total CO2 at or below the unresolved
     limit of the AKI gate."""
     from clinosim.modules.drug_safety.hyperkalemia import hyperkalemia_rules
-    from clinosim.simulator.aki_response import aki_response_rules
+    from clinosim.modules.renal.aki_response import aki_response_rules
 
     rules = renal_replacement_rules()
     potassium_limit = hyperkalemia_rules().treat_threshold_mmol_l

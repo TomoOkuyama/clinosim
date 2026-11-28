@@ -12,7 +12,7 @@ import pytest
 from clinosim.codes.drugs import drug_key
 from clinosim.codes.hl7_encounter import DischargeDisposition
 from clinosim.modules.disease.protocol import load_disease_protocol
-from clinosim.simulator.aki_response import (
+from clinosim.modules.renal.aki_response import (
     aki_course,
     aki_response_rules,
     discharge_findings_unresolved,

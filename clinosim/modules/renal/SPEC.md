@@ -1,0 +1,39 @@
+# renal — Renal Care Decisions
+
+## Purpose
+Decide what a patient's kidney function does to the care of an inpatient stay: the dose and interval of an intravenous antibiotic, the drugs held and the discharge delayed while acute kidney injury (AKI) lasts, and intermittent hemodialysis. The module owns these decisions and their reference data; `physiology` owns the renal state and `order` owns dose arithmetic (design `docs/superpowers/specs/2026-11-28-modular-hooks-design.md`, section 3.2).
+
+## Inputs
+- The stay's `OrderResult` list (creatinine, potassium, total CO2, lactate) and `VitalSignRecord` list (temperature).
+- An `Order`, the patient (age, sex, weight charted on the encounter) and a `RenalDoseContext` (the results and the country) for a dose decision.
+- A `PhysiologicalState` for the dialysis session.
+
+## Outputs
+- A rewritten antibiotic `Order` (dose, unit, frequency, display name, intent note, `renal_crcl_ml_min`, `renal_dose_adjusted`).
+- An `AkiCourse`, the AKI complication entries dated by the lab, and the booleans and day counts of the discharge gate.
+- A session of hemodialysis (`start_session` sets `state.dialysis_clearance`; `decay_dialysis_clearance` lets it wear off).
+- No random draw and nothing written to CIF directly.
+
+## Dependencies
+- `drug_safety.hyperkalemia` (the potassium treatment threshold) and `population.encounter_anthropometry` (the charted weight), both lazy.
+- `codes.drugs`, `countries`, `datafiles`, `locale`, `types`, `fired_counters`.
+
+## Confirmed Specifications
+
+### Antibiotic renal dose bands (`renal_antibiotic_dose.py`)
+- The creatinine clearance is the Cockcroft-Gault estimate of the age at admission, the weight charted on the encounter and the latest creatinine resulted by the time of the decision (else the stay's first); it is `None` for a minor or when no creatinine or weight gives one.
+- A listed drug and country gets its band at the order's first dose, once per order (an order that already carries a recorded clearance is not decided again); a one-time dose, an oral order, an unlisted drug or country and a patient without a clearance are left as written. A band never makes an order more frequent than written.
+- A band states a dose factor, an absolute daily dose or a dose in mg per administration, and an interval; `first_dose_unchanged` keeps the label's initial dose apart from the maintenance table. Every value and its label source are in `reference_data/renal_antibiotic_dosing.yaml`.
+- The Cockcroft-Gault of `prophylaxis/renal_dose.py` is a second implementation with different edge semantics and is not changed by this module.
+
+### AKI response (`aki_response.py`)
+- The KDIGO 2012 definition (Recommendation 2.1.1) is applied to every creatinine result; the injury is sticky from the first result that meets it until a result falls by `recovery_fall_fraction` from the peak since the injury began.
+- While the latest creatinine meets the definition, scheduled doses of the held drugs are held, and at discharge the same drugs are left off the prescription; metformin is also held while the lactate is at or above its hold threshold.
+- The AKI complication is dated at the first creatinine that meets the definition, never earlier than the day the daily loop recorded, and is not recorded when no creatinine of the stay meets it.
+- The discharge gate keeps the patient in hospital, within an extension cap, while AKI has not begun to recover, a fever persists, the potassium or total CO2 of kidney failure persists, or a hemodialysis session was recent; at the cap the stay ends in a facility. Values and sources: `reference_data/aki_response.yaml`.
+
+### Renal replacement (`renal_replacement.py`)
+- A session is due on a hospital day when the day's potassium or total CO2 meets the indication, the kidney function has not recovered and the indication already held `medical_response_days` earlier. A session sets the effective clearance and the labs rebound as it wears off. Values and sources: `reference_data/renal_replacement.yaml`.
+
+### Not in this module
+The hold chain of the MAR and `reference_data/renal_medication_rules.yaml` (to `drug_safety`), the unification of the two Cockcroft-Gault implementations and the dosing at placement (later, separately proven steps of the design, sections 5.1 and 5.2).

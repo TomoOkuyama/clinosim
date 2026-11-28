@@ -1,6 +1,6 @@
 # clinosim Module Map
 
-A single-page overview of clinosim's **39 modules** (counting rule:
+A single-page overview of clinosim's **40 modules** (counting rule:
 top-level packages under `clinosim/modules/`; non-package files like
 `_shared.py` excluded, and `nursing_assignment` shares
 `clinosim/modules/nursing/` with the observation-layer nursing
@@ -124,7 +124,7 @@ load-bearing verification gate that protects this goal.
 
 ## Module inventory
 
-39 modules total (top-level packages under `clinosim/modules/`; the
+40 modules total (top-level packages under `clinosim/modules/`; the
 table below additionally lists the `codes` / `locale` foundation
 packages). Every entry links to the per-module README (which follows
 the canonical 11-section structure).
@@ -136,6 +136,7 @@ the canonical 11-section structure).
 | [physiology](clinosim/modules/physiology/README.md) | 19-variable physiology state + lab/vital derivation | simulation | — (uses caller RNG) | — |
 | [observation](clinosim/modules/observation/README.md) | lab / vital / microbiology + nursing flowsheet (NEWS2/GCS/Braden/Morse) | simulation | nursing `0x4E55` (shared) | POST_RECORDS 20 (`nursing`) |
 | [order](clinosim/modules/order/README.md) | lab / medication / imaging order placement + AD-60 audit | simulation | — (per-order via AD-59) | POST_ENCOUNTER 91 (`discontinue_flip` + `supersede_orders`) + audit registered |
+| [renal](clinosim/modules/renal/README.md) | antibiotic renal dose bands + AKI response + renal replacement (Issue #3994) | simulation | — (RNG-free) | — |
 | [clinical_course](clinosim/modules/clinical_course/README.md) | trajectory archetype + daily `StateChangeDirective` | simulation | — (uses caller RNG) | — |
 | [diagnosis](clinosim/modules/diagnosis/README.md) | Bayesian differential + Issue #551 non-specific codes | simulation | — | POST_ENCOUNTER 94 (`lab_derived_dx`, RNG-free) |
 | [procedure](clinosim/modules/procedure/README.md) | surgery + bedside + rehab generation | simulation | — (uses caller RNG) | — |
@@ -189,6 +190,7 @@ observation/  ├── physiology/
               └── locale/
 order/        └── observation/, codes/
 clinical_course/  └── types/, _shared/  (no physiology import; decoupled via StateChangeDirective)
+renal/        └── codes/, types/, modules/drug_safety (hyperkalemia_rules), modules/population (encounter_anthropometry); no simulator import
 diagnosis/    └── codes/
 procedure/    └── codes/, locale/, types/, disease/acuity
 encounter/    └── codes/, locale/

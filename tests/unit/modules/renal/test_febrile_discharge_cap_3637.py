@@ -9,13 +9,13 @@ from datetime import datetime, timedelta
 import pytest
 
 from clinosim.codes.hl7_encounter import DischargeDisposition
-from clinosim.simulator import aki_response as ar
-from clinosim.simulator import run_forced
-from clinosim.simulator.aki_response import (
+from clinosim.modules.renal import aki_response as ar
+from clinosim.modules.renal.aki_response import (
     AkiCourse,
     aki_response_rules,
     discharge_extension_days,
 )
+from clinosim.simulator import run_forced
 from clinosim.simulator.discharge_gate import discharge_disposition_for
 from clinosim.types.clinical import PhysiologicalState
 from clinosim.types.config import ForcedScenario, SimulatorConfig

@@ -2483,7 +2483,7 @@ nursing_admission_status:
     ja: "退院基準を満たし退院となった。"
     en: "Discharge criteria met."
   # Issue #3281: a stay discharged home at the deferral cap (the discharge gate
-  # of simulator/aki_response.py not met): AKI not recovering, or a fever.
+  # of modules/renal/aki_response.py not met): AKI not recovering, or a fever.
   discharge_at_cap_aki_line:
     ja: "腎機能の改善は十分でないが、退院後のクレアチニンの再検査を手配のうえ退院となった。"
     en: "Kidney function not yet recovered; discharged with a creatinine recheck arranged. "

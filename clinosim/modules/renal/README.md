@@ -1,0 +1,177 @@
+# `clinosim.modules.renal` — renal care decisions (antibiotic renal dose bands, AKI response, renal replacement)
+
+## Purpose
+
+Owns the care decisions the kidney function drives during an inpatient
+stay: the renal dose bands of the intravenous antibiotics, the response to
+acute kidney injury (AKI) and intermittent hemodialysis. One place to read
+and change for a renal-dosing or nephrology expert. `physiology` keeps the
+renal *state* (`renal_function`, `dialysis_clearance`) and `order` keeps
+dose arithmetic; this module decides what a creatinine clearance or a
+creatinine course does to orders, held drugs, discharge and dialysis (Issue
+#3994, design `docs/superpowers/specs/2026-11-28-modular-hooks-design.md`
+section 3.2). Everything here is RNG-free.
+
+## Scope
+
+- **In scope**:
+  - `renal_antibiotic_dose.py` — the Cockcroft-Gault creatinine clearance of
+    a patient at a time (`creatinine_clearance`, shared with the
+    anticoagulant start of a complication) and the renal dose band of an
+    antibiotic order, decided once per order at its first dose
+    (`apply_renal_dose`, `keeps_first_dose`); bands in
+    `reference_data/renal_antibiotic_dosing.yaml` (a drug is listed for a
+    country only where that country's label states clearance bands).
+  - `aki_response.py` — the KDIGO 2012 AKI definition applied to the stay's
+    creatinine (`aki_course`), the AKI onset dated by the lab
+    (`date_aki_complications`), the drugs held while AKI is active
+    (`holds_for_aki`) and while lactate is high (`holds_for_lactate`,
+    `lactate_course`), the discharge gate and its extension
+    (`discharge_findings_unresolved`, `discharge_extension_days`) and the
+    same checks over recorded CIF records for the narrative
+    (`*_from_records`); rules in `reference_data/aki_response.yaml`.
+  - `renal_replacement.py` — intermittent hemodialysis for AKI whose
+    potassium or total CO2 persists after the medical response
+    (`renal_replacement_due`, `start_session`, `decay_dialysis_clearance`);
+    rules in `reference_data/renal_replacement.yaml`.
+- **Out of scope**: the renal state and its coupling
+  ([`physiology`](../physiology/README.md)); dose arithmetic of orders
+  ([`order`](../order/README.md)); the MAR hold chain, whose rules
+  (`simulator/reference_data/renal_medication_rules.yaml`, called from
+  `simulator/medication_pipeline.py`) move to
+  [`drug_safety`](../drug_safety/README.md) in a later step; the
+  hyperkalemia response ([`drug_safety`](../drug_safety/README.md)); the
+  second Cockcroft-Gault implementation of VTE prophylaxis
+  (`prophylaxis/renal_dose.py`, different edge semantics, kept as it is). The
+  hold functions `holds_for_aki` and `holds_for_lactate` and `lactate_course`
+  stay in `aki_response.py` until their own moves.
+
+## Public API
+
+`__init__.py` is empty; consumers import the non-underscore submodules:
+
+```python
+from clinosim.modules.renal.renal_antibiotic_dose import (
+    RenalDoseContext,              # (results, country) — the stay's results and country a dose decision reads
+    RenalAntibioticDosing,         # model of reference_data/renal_antibiotic_dosing.yaml
+    cockcroft_gault_ml_min,        # (age_years, weight_kg, creatinine_mg_dl, sex) -> mL/min or None
+    creatinine_clearance,          # (patient, encounter_id, admission_time, at, context) -> mL/min or None
+    keeps_first_dose,              # (order, country) -> bool — the label fixes the first dose apart from the band
+    apply_renal_dose,              # (order, patient, admission_time, at, context) -> None — rewrites the order in place
+)
+from clinosim.modules.renal.aki_response import (
+    AkiResponseRules, LactateHoldRules,   # models of reference_data/aki_response.yaml
+    aki_response_rules,            # () -> AkiResponseRules (cached)
+    AkiCourse,                     # per-result AKI course: .active, .active_at(at), .not_improving
+    aki_course,                    # (results) -> AkiCourse — KDIGO 2012 over the creatinine results
+    date_aki_complications,        # (complications, results, admission_time) -> complications with AKI dated by the lab
+    holds_for_aki,                 # (drug) -> bool
+    LactateCourse, lactate_course, holds_for_lactate,
+    fever_persists,                # (vitals) -> bool
+    metabolic_findings_unresolved, # (results) -> bool — potassium / total CO2 of kidney failure
+    discharge_findings_unresolved, # (course, vitals, results=(), dialysis_recent=False) -> bool
+    discharge_extension_days,      # (course, vitals, results=(), dialysis_recent=False) -> int
+    aki_active_from_records,       # (records) -> bool — over OrderResult objects or their JSON dicts
+    fever_persists_from_records,
+    discharge_findings_unresolved_from_records,
+    metabolic_findings_unresolved_from_records,
+)
+from clinosim.modules.renal.renal_replacement import (
+    RenalReplacementRules,         # model of reference_data/renal_replacement.yaml
+    renal_replacement_rules,       # () -> RenalReplacementRules (cached)
+    indication_present,            # (results) -> bool
+    renal_replacement_due,         # (day_results, state, *, day, first_indication_day) -> bool
+    start_session,                 # (state) -> None — sets state.dialysis_clearance
+    decay_dialysis_clearance,      # (state) -> None — the effect of the last session wears off
+)
+```
+
+## Determinism
+
+Not applicable — the module draws no random number: every function is a
+pure function of the stay's results, the order or the state. It registers no
+seed offset.
+
+## Dependencies
+
+- `clinosim.codes.drugs` — `drug_ref`, `all_drug_ids`, `drug_classes`,
+  `drug_key`.
+- `clinosim.countries` — `country_code`.
+- `clinosim.datafiles` — `load_data_yaml`, `load_validated_yaml`.
+- `clinosim.fired_counters` — `count` (the refactoring-proof counters).
+- `clinosim.locale.i18n` — `t` (the dose-adjustment intent note);
+  `clinosim.locale.loader` — `load_medication_hold_reasons` (the hold reason
+  of the rules models).
+- `clinosim.types.clinical` — `PhysiologicalState`;
+  `clinosim.types.encounter` — `Order`, `OrderResult`, `VitalSignRecord`.
+- `clinosim.modules.drug_safety.hyperkalemia` — `hyperkalemia_rules` (lazy
+  import: the potassium treatment threshold of the dialysis indication and
+  of the unresolved-findings gate).
+- `clinosim.modules.population.encounter_anthropometry` —
+  `encounter_weight_kg` (lazy import: the weight charted on the encounter
+  for the clearance and a per-kg dose).
+- `pydantic` — the rules models (`extra="forbid"`, frozen).
+
+## Constants and configuration
+
+All values are in `reference_data/`; each file is validated at load by its
+Pydantic model.
+
+- [`reference_data/renal_antibiotic_dosing.yaml`](reference_data/renal_antibiotic_dosing.yaml)
+  — the Cockcroft-Gault parameters and, per drug and country, the clearance
+  bands (dose factor, absolute daily dose or dose in mg per administration, and
+  interval) of the labels that were read (Issues #3638, #3961, #3971).
+- [`reference_data/aki_response.yaml`](reference_data/aki_response.yaml) — the
+  AKI definition (absolute rise, ratio, recovery fall), the drugs held during
+  AKI, the lactate hold, the fever and the extension caps of the discharge gate
+  (Issues #3281, #3538, #3539, #3637, #3642, #3830).
+- [`reference_data/renal_replacement.yaml`](reference_data/renal_replacement.yaml)
+  — the hemodialysis indication, the session effect and its rebound (Issue
+  #3830, KDIGO 2012 5.1.1).
+
+## Directory contents
+
+```
+clinosim/modules/renal/
+  __init__.py                    empty (import the submodules)
+  renal_antibiotic_dose.py       Cockcroft-Gault clearance and the antibiotic renal dose bands
+  aki_response.py                KDIGO AKI course, held drugs, AKI dating, discharge gate, lactate course
+  renal_replacement.py           intermittent hemodialysis indication, session and wearing off
+  reference_data/
+    renal_antibiotic_dosing.yaml  antibiotic renal dose bands per drug and country
+    aki_response.yaml             AKI definition, drugs held, lactate hold, discharge gate
+    renal_replacement.yaml        hemodialysis indication, session effect and rebound
+  SPEC.md                        design reference (not runtime)
+```
+
+## Enricher wiring
+
+Not applicable — the module is called imperatively by the simulator, not
+registered with `register_builtin_enrichers`.
+
+## Output surfaces (consumers)
+
+| Consumer | Where | Role |
+|---|---|---|
+| Inpatient daily loop | [`clinosim/simulator/daily_loop.py`](../../simulator/daily_loop.py) | `aki_course` after the day's results, the dialysis session and its wearing off, the discharge gate and extension, `creatinine_clearance` for the anticoagulant a complication starts. |
+| MAR generator | [`clinosim/simulator/medication_pipeline.py`](../../simulator/medication_pipeline.py) | `apply_renal_dose` and `keeps_first_dose` at an order's first dose; the AKI and lactate holds of scheduled doses. |
+| Discharge prescription | [`clinosim/simulator/discharge_rx.py`](../../simulator/discharge_rx.py) | Drugs held at discharge while AKI is active or lactate is high. |
+| Unknown-condition path | [`clinosim/simulator/unknown_condition.py`](../../simulator/unknown_condition.py) | Builds a `RenalDoseContext` for its MAR. |
+| Narrative | [`clinosim/modules/document/narrative/`](../document/narrative/README.md) | `*_from_records` gates of the discharge instructions and the nursing discharge line. |
+
+## Testing
+
+```bash
+pytest tests/unit/modules/renal -q
+```
+
+The tests of the module are in
+[`tests/unit/modules/renal/`](../../../tests/unit/modules/renal/); the command
+that runs every test of a module is in
+[`tests/README.md`](../../../tests/README.md#run-the-tests-of-one-module).
+
+## Ownership
+
+`maintainers@` — see [`CONTRIBUTING.md`](../../../CONTRIBUTING.md).
+
+Japanese counterpart: [`README.ja.md`](README.ja.md).

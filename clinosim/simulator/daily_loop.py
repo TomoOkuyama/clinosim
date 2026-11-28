@@ -75,6 +75,23 @@ from clinosim.modules.physiology.engine import (
     update,
 )
 from clinosim.modules.procedure.engine import build_dialysis_session_procedure, build_intubation_procedure
+from clinosim.modules.renal.aki_response import (
+    AkiCourse,
+    LactateCourse,
+    aki_course,
+    date_aki_complications,
+    discharge_extension_days,
+    discharge_findings_unresolved,
+    lactate_course,
+)
+from clinosim.modules.renal.renal_antibiotic_dose import RenalDoseContext
+from clinosim.modules.renal.renal_replacement import (
+    decay_dialysis_clearance,
+    indication_present,
+    renal_replacement_due,
+    renal_replacement_rules,
+    start_session,
+)
 from clinosim.modules.staff.engine import (
     FALLBACK_NURSE_ID,
     StaffRoster,
@@ -112,15 +129,6 @@ from clinosim.simulator._daily_loop_thresholds import (
     LAB_NEAR_DISCHARGE_INFLAMMATION_MAX,
     TREATMENT_ESCALATION_DAY,
     TREATMENT_ESCALATION_INFLAMMATION_MIN,
-)
-from clinosim.simulator.aki_response import (
-    AkiCourse,
-    LactateCourse,
-    aki_course,
-    date_aki_complications,
-    discharge_extension_days,
-    discharge_findings_unresolved,
-    lactate_course,
 )
 from clinosim.simulator.complication_actions import (
     airway_actions_of,
@@ -167,14 +175,6 @@ from clinosim.simulator.oral_intake import (
     oral_intake_rules,
 )
 from clinosim.simulator.oxygen_course import OxygenCourse, oxygen_course_rules
-from clinosim.simulator.renal_antibiotic_dose import RenalDoseContext
-from clinosim.simulator.renal_replacement import (
-    decay_dialysis_clearance,
-    indication_present,
-    renal_replacement_due,
-    renal_replacement_rules,
-    start_session,
-)
 from clinosim.simulator.sustained_complication import SustainedHold, advance_holds, inflammation_push_hold, start_holds
 from clinosim.simulator.vasoactive_support import (
     hospital_day_start,
@@ -1900,6 +1900,7 @@ def _start_complication_treatment(
     anticoagulant already runs."""
     from clinosim.modules._shared import COMPLICATION_TREATMENT_ORDER_ID_MARKER
     from clinosim.modules.order.engine import protocol_medication_orders
+    from clinosim.modules.renal.renal_antibiotic_dose import creatinine_clearance
     from clinosim.seeding import complication_treatment_seed
     from clinosim.simulator.complication_actions import (
         complication_note_entry,
@@ -1913,7 +1914,6 @@ def _start_complication_treatment(
         treatment_severity,
     )
     from clinosim.simulator.medication_pipeline import apply_drug_safety_gate_to_orders
-    from clinosim.simulator.renal_antibiotic_dose import creatinine_clearance
 
     spec = complication_action_rules().treatment_actions[action]
     blocked = set(spec.blocked_by) & run.active_complications
