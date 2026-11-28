@@ -1,0 +1,50 @@
+{
+  "document_id": "doc-ENC-FORCED-0001-160487169457-04",
+  "encounter_id": "ENC-FORCED-0001-160487169457",
+  "narrative": {
+    "facts_used": [
+      "composed:progress_note_soap_en",
+      "ctx.progress_subjective.state_composed.en",
+      "ctx.vitals[day_2].en",
+      "ctx.progress_assessment.state_composed.en",
+      "ctx.progress_plan.state_composed.en",
+      "ctx.day_index",
+      "ctx.clinical_course_archetype"
+    ],
+    "generated_at": "2024-06-17T04:16:00Z",
+    "generator": "template",
+    "generator_metadata": {
+      "day_index": 2,
+      "generator": "template",
+      "lang": "en",
+      "raw_text_rejoin": {
+        "order": [
+          [
+            "S:",
+            "subjective"
+          ],
+          [
+            "O:",
+            "objective"
+          ],
+          [
+            "A:",
+            "assessment"
+          ],
+          [
+            "P:",
+            "plan"
+          ]
+        ],
+        "separator": "\n"
+      }
+    },
+    "sections": {
+      "assessment": "Problem: Nontraumatic intracerebral hemorrhage, unspecified (I61.9), hospital day 3. Post-operative day 2 (Craniotomy for intracranial hematoma evacuation). Vital signs improving compared with the previous day (reduced consciousness resolved). Vital signs improving compared with the previous day (low SpO2 improved, not yet sustained). Abnormal vital signs persisting (tachycardia, oxygen therapy); no improvement yet. Notable labs (past 24 h): WBC 14840 /uL [H] (prior 13005), glucose 126 mg/dL [H] (prior 127).",
+      "objective": "BP 120/75 mmHg, HR 112 bpm, RR 19 /min, SpO2 96% (nasal cannula 1 L/min), T 37.8°C (past 24 h: Tmax 39.2°C, HR max 127 bpm, RR max 24 /min, SpO2 min 88%)",
+      "plan": "Continue current medications: Nicardipine, IV fluids: NS 80 mL/h. Diet changed to Clear liquids.",
+      "subjective": "Hospital day 3. Fever up to 39.2°C in the past 24 h; now 37.8°C, below the fever threshold. SpO2 fell to 88% in the past 24 h; now 96%. Well-controlled headache (NRS 5 → 2)."
+    },
+    "text": "S: Hospital day 3. Fever up to 39.2°C in the past 24 h; now 37.8°C, below the fever threshold. SpO2 fell to 88% in the past 24 h; now 96%. Well-controlled headache (NRS 5 → 2).\nO: BP 120/75 mmHg, HR 112 bpm, RR 19 /min, SpO2 96% (nasal cannula 1 L/min), T 37.8°C (past 24 h: Tmax 39.2°C, HR max 127 bpm, RR max 24 /min, SpO2 min 88%)\nA: Problem: Nontraumatic intracerebral hemorrhage, unspecified (I61.9), hospital day 3. Post-operative day 2 (Craniotomy for intracranial hematoma evacuation). Vital signs improving compared with the previous day (reduced consciousness resolved). Vital signs improving compared with the previous day (low SpO2 improved, not yet sustained). Abnormal vital signs persisting (tachycardia, oxygen therapy); no improvement yet. Notable labs (past 24 h): WBC 14840 /uL [H] (prior 13005), glucose 126 mg/dL [H] (prior 127).\nP: Continue current medications: Nicardipine, IV fluids: NS 80 mL/h. Diet changed to Clear liquids."
+  }
+}

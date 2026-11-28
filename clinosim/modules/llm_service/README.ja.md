@@ -202,8 +202,8 @@ pytest tests/unit -k "llm" -q
   — cross-module document emission guard。
 - [`tests/fixtures/patient_profiles/`](../../../tests/fixtures/patient_profiles/)
   配下の fixture pack — `*.llm-expectations.yaml` +
-  `*.llm-mock.golden.json` per-profile golden narrative (mock
-  provider 用)。
+  `<profile>/llm-mock/<document_id>.json` per-profile・per-document の
+  golden narrative (mock provider 用)。
 
 ## Ownership
 

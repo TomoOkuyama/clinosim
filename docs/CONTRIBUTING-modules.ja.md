@@ -825,7 +825,7 @@ two-pass CIF 生成アーキテクチャ(`clinosim simulate` → Stage 1 structu
 1. 既存の profile YAML を template としてコピー
 2. `profile_id` (ファイル名の stem と一致必須)、`disease_id`、`country`、`severity`、`archetype`、`patient_overrides` を編集
 3. `clinosim regenerate-goldens --profile <new_profile_id>` を実行して golden を bootstrap
-4. `<new_profile_id>.golden.json` を手動でレビュー
+4. `<new_profile_id>/template/` 配下の document 別ファイルを手動でレビュー
 5. `pytest -m regression -k <new_profile_id> -q` を実行して検証
 6. YAML + golden を一緒に commit (AD-66 rule 1)
 

@@ -1,12 +1,21 @@
 # Canonical Patient Profile Fixture Library (α-min-2c, AD-66)
 
 Deterministic patient scenario fixtures used by the narrative regression suite
-(`tests/regression/test_narrative_profiles.py`). Each profile ships as a pair:
+(`tests/regression/test_narrative_profiles.py`). Each profile ships as:
 
 - `<profile_id>.yaml` — input (PatientProfile schema; see
   `clinosim/types/config.py:PatientProfile`)
-- `<profile_id>.golden.json` — expected template narrative output for that
-  profile at seed 42
+- `<profile_id>.llm-expectations.yaml` — semantic expectations for LLM output
+- `<profile_id>/template/<document_id>.json` — expected template narrative
+  output at seed 42, **one file per document**
+- `<profile_id>/llm-mock/<document_id>.json` — expected `narrate --provider
+  mock` output, one file per document (an LLM variant is `llm-<tag>`)
+
+A document id (`doc-<encounter>-<hash>-NN[-shift]`) is the file name, and
+each file is `json.dumps(payload, indent=2, ensure_ascii=False,
+sort_keys=True)` plus a trailing newline. Because a document is the unit of
+change, a pull request that moves one note rewrites one file, and two pull
+requests conflict only when they move the same document.
 
 This library is the β-JP-1 blocker: it establishes a deterministic
 baseline against which future `LLMNarrativePass` output can be regression-tested.
@@ -37,9 +46,10 @@ baseline against which future `LLMNarrativePass` output can be regression-tested
 4. Generate the initial golden:
    ```bash
    clinosim regenerate-goldens --profile <new_profile_id>
+   clinosim regenerate-goldens --profile <new_profile_id> --provider mock
    ```
-5. Manually review `<new_profile_id>.golden.json` — does it look right?
-6. Commit both files together (see AD-66 rule 1: YAML changes must ship with golden regeneration)
+5. Manually review the files under `<new_profile_id>/template/` — do they look right?
+6. Commit the YAML and the golden directories together (see AD-66 rule 1: YAML changes must ship with golden regeneration)
 7. Run the regression suite to verify:
    ```bash
    pytest -m regression -k <new_profile_id> -q
@@ -51,10 +61,21 @@ When you intentionally change template narrative logic (e.g., add a new
 section to the H&P template), the goldens will diff. Workflow:
 
 1. Make the narrative change
-2. Regenerate all goldens: `clinosim regenerate-goldens --all`
-3. `git diff tests/fixtures/patient_profiles/*.golden.json` — inspect the diff
+2. Regenerate the goldens: `clinosim regenerate-goldens --all` (template) and
+   `clinosim regenerate-goldens --all --provider mock` (llm-mock). A regeneration
+   rewrites only the files whose content changed, adds the files of new
+   documents and deletes the files of documents that are no longer produced
+   (`--profile <name>` and `--provider` limit it to one profile and one variant)
+3. `git status --short tests/fixtures/patient_profiles` and
+   `git diff tests/fixtures/patient_profiles` — inspect the diff: each changed
+   file is one document of one profile and variant
 4. **Unexpected diff = regression suspicion**. Revert or fix the implementation.
 5. **Expected diff** = commit YAML + golden together in the same PR.
+
+If a rebase conflicts in a golden file, another PR moved the same document:
+take the base branch's version of the conflicting files, finish the rebase,
+and rerun `regenerate-goldens` for that profile and variant. Do not merge the
+JSON by hand.
 
 See `CLAUDE.md` AD-66 rules 1-2 for the canonical policy.
 

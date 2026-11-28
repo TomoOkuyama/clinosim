@@ -1,0 +1,27 @@
+{
+  "document_id": "doc-ENC-FORCED-0001-616171532456-27-night",
+  "encounter_id": "ENC-FORCED-0001-616171532456",
+  "narrative": {
+    "facts_used": [
+      "ctx.shift",
+      "ctx.author_practitioner_id",
+      "ctx.vitals.shift",
+      "ctx.vitals.shift.pain",
+      "ctx.intake_output_records.previous_day",
+      "ctx.orders.diet.shift",
+      "ctx.adl_assessments.shift",
+      "ctx.medications.today",
+      "ctx.day_index"
+    ],
+    "generated_at": "2024-06-18T08:00:00+09:00",
+    "generator": "llm-mock",
+    "generator_metadata": {
+      "day_index": 3,
+      "generator": "template",
+      "lang": "ja",
+      "shift": "night"
+    },
+    "sections": {},
+    "text": "【看護記録(深夜)】 入院 4 日目\n記録者: 若林 淳\n患者状態: BP 124/73, HR 83, SpO2 93%, T 36.7°C。\n与薬: サルブタモール、イプラトロピウム、セフトリアキソン 1g 静注 1日1回。\n疼痛の訴えなし (NRS 0)。\n前日 (6/17) の水分出納: 摂取 800 mL、排出 690 mL (うち尿 59 mL)、バランス +110 mL。\n食事: 軟菜食、摂食は一部介助、前日の経口摂取量 338 mL。\nADL: Barthel 指数 60/100 (中等度介助)、移動は介助歩行、排泄は一部介助。必要な介助を実施。"
+  }
+}

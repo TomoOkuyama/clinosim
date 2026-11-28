@@ -306,7 +306,7 @@ jobs:
     # Issue #3771: the narrative goldens and the fast e2e files, one install,
     # each its own step (the second runs even when the first failed).
     #
-    # Narrative goldens (tests/fixtures/patient_profiles/*.golden.json) for the
+    # Narrative goldens (tests/fixtures/patient_profiles/<profile>/<variant>/<document>.json) for the
     # template and mock-LLM generators run on every PR so a narrative change
     # must regenerate the goldens in the same PR (AD-66, Issue #2442 — the
     # opt-in suite had drifted for two months).

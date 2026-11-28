@@ -1,0 +1,50 @@
+{
+  "document_id": "doc-ENC-FORCED-0001-160487169457-08",
+  "encounter_id": "ENC-FORCED-0001-160487169457",
+  "narrative": {
+    "facts_used": [
+      "composed:progress_note_soap_en",
+      "ctx.progress_subjective.state_composed.en",
+      "ctx.vitals[day_6].en",
+      "ctx.progress_assessment.state_composed.en",
+      "ctx.progress_plan.state_composed.en",
+      "ctx.day_index",
+      "ctx.clinical_course_archetype"
+    ],
+    "generated_at": "2024-06-21T04:16:00Z",
+    "generator": "llm-mock",
+    "generator_metadata": {
+      "day_index": 6,
+      "generator": "llm",
+      "lang": "en",
+      "raw_text_rejoin": {
+        "order": [
+          [
+            "S:",
+            "subjective"
+          ],
+          [
+            "O:",
+            "objective"
+          ],
+          [
+            "A:",
+            "assessment"
+          ],
+          [
+            "P:",
+            "plan"
+          ]
+        ],
+        "separator": "\n"
+      }
+    },
+    "sections": {
+      "assessment": "[Mock LLM response #8 — assessment]",
+      "objective": "BP 128/75 mmHg, HR 103 bpm, RR 16 /min, SpO2 92% (RA), T 36.8°C, weaned off supplemental O2 (past 24 h: HR max 104 bpm)",
+      "plan": "[Mock LLM response #8 — plan]",
+      "subjective": "[Mock LLM response #8 — subjective]"
+    },
+    "text": "S: [Mock LLM response #8 — subjective]\nO: BP 128/75 mmHg, HR 103 bpm, RR 16 /min, SpO2 92% (RA), T 36.8°C, weaned off supplemental O2 (past 24 h: HR max 104 bpm)\nA: [Mock LLM response #8 — assessment]\nP: [Mock LLM response #8 — plan]"
+  }
+}

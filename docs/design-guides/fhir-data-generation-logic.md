@@ -420,9 +420,9 @@ exist are:
 - `tests/e2e/test_alpha_golden.py` — structural counts of one forced
   seed-42 patient, held inline in the test; update them only when
   the simulator's behaviour changes intentionally.
-- `tests/fixtures/patient_profiles/*.golden.json` (and
-  `*.llm-mock.golden.json`) — the narrative goldens of the canonical
-  patient profiles (AD-66, `pytest -m regression`), regenerated with
+- `tests/fixtures/patient_profiles/<profile>/{template,llm-mock}/<document_id>.json`
+  — the narrative goldens of the canonical patient profiles, one file
+  per document (AD-66, `pytest -m regression`), regenerated with
   `clinosim regenerate-goldens`.
 
 Detail: `docs/CONTRIBUTING-modules.md` § "PR verification guide:

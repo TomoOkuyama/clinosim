@@ -1,0 +1,50 @@
+{
+  "document_id": "doc-ENC-FORCED-0001-160487169457-06",
+  "encounter_id": "ENC-FORCED-0001-160487169457",
+  "narrative": {
+    "facts_used": [
+      "composed:progress_note_soap_en",
+      "ctx.progress_subjective.state_composed.en",
+      "ctx.vitals[day_4].en",
+      "ctx.progress_assessment.state_composed.en",
+      "ctx.progress_plan.state_composed.en",
+      "ctx.day_index",
+      "ctx.clinical_course_archetype"
+    ],
+    "generated_at": "2024-06-19T04:16:00Z",
+    "generator": "template",
+    "generator_metadata": {
+      "day_index": 4,
+      "generator": "template",
+      "lang": "en",
+      "raw_text_rejoin": {
+        "order": [
+          [
+            "S:",
+            "subjective"
+          ],
+          [
+            "O:",
+            "objective"
+          ],
+          [
+            "A:",
+            "assessment"
+          ],
+          [
+            "P:",
+            "plan"
+          ]
+        ],
+        "separator": "\n"
+      }
+    },
+    "sections": {
+      "assessment": "Problem: Nontraumatic intracerebral hemorrhage, unspecified (I61.9), hospital day 5. Post-operative day 4 (Craniotomy for intracranial hematoma evacuation). Abnormal vital signs persisting (tachycardia, oxygen therapy); no improvement yet. Abnormal vital signs persisting and worsening (fever 37.1 → 38.0). Notable labs (past 24 h): glucose 120 mg/dL [H] (prior 116).",
+      "objective": "BP 123/72 mmHg, HR 112 bpm, RR 16 /min, SpO2 95% (nasal cannula 1 L/min), T 38.0°C (past 24 h: Tmax 38.7°C, HR max 117 bpm, RR max 21 /min, SpO2 min 92%)",
+      "plan": "Continue current medications: Nicardipine. Given once: Sodium Chloride 23.4% Injectable Solution 30mL IV over 15min via central line. Stopped: IV fluids: NS 80 mL/h. Diet: Soft diet.",
+      "subjective": "Hospital day 5. Persistent fever 38.0°C (peak 38.7°C in the past 24 h)."
+    },
+    "text": "S: Hospital day 5. Persistent fever 38.0°C (peak 38.7°C in the past 24 h).\nO: BP 123/72 mmHg, HR 112 bpm, RR 16 /min, SpO2 95% (nasal cannula 1 L/min), T 38.0°C (past 24 h: Tmax 38.7°C, HR max 117 bpm, RR max 21 /min, SpO2 min 92%)\nA: Problem: Nontraumatic intracerebral hemorrhage, unspecified (I61.9), hospital day 5. Post-operative day 4 (Craniotomy for intracranial hematoma evacuation). Abnormal vital signs persisting (tachycardia, oxygen therapy); no improvement yet. Abnormal vital signs persisting and worsening (fever 37.1 → 38.0). Notable labs (past 24 h): glucose 120 mg/dL [H] (prior 116).\nP: Continue current medications: Nicardipine. Given once: Sodium Chloride 23.4% Injectable Solution 30mL IV over 15min via central line. Stopped: IV fluids: NS 80 mL/h. Diet: Soft diet."
+  }
+}

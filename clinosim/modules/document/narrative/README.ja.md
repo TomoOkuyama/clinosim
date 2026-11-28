@@ -297,7 +297,8 @@ pytest tests/integration -k document_chain -q
 ```
 
 Fixture golden narrative は
-`tests/fixtures/patient_profiles/*.llm-mock.golden.json` に配置。
+`tests/fixtures/patient_profiles/<profile>/llm-mock/<document_id>.json`
+(1 document 1 ファイル) に配置。
 mock provider が決定論的に replay するため、`LLMNarrativePass` test
 は I/O-free に保たれる。
 

@@ -1,0 +1,36 @@
+{
+  "document_id": "doc-ENC-FORCED-0001-710895237827-05",
+  "encounter_id": "ENC-FORCED-0001-710895237827",
+  "narrative": {
+    "facts_used": [
+      "ctx.encounter.chief_complaint",
+      "ctx.medications",
+      "ctx.procedures",
+      "ctx.lab_results",
+      "ctx.discharge_medications",
+      "ctx.vitals",
+      "ctx.encounter.discharge_disposition",
+      "ctx.los_days",
+      "ctx.diagnoses",
+      "ctx.discharge_medications",
+      "discharge_instructions.baseline",
+      "discharge_instructions.disease_specific.diabetic_ketoacidosis",
+      "discharge_instructions.follow_up"
+    ],
+    "generated_at": "2024-06-18T09:16:00Z",
+    "generator": "template",
+    "generator_metadata": {
+      "generator": "template",
+      "lang": "en"
+    },
+    "sections": {
+      "admission_summary": "Chief complaint: Nausea, vomiting, abdominal pain, polyuria, altered consciousness. Admitted for inpatient care.",
+      "discharge_diagnoses": "Type 2 diabetes mellitus with ketoacidosis without coma (E11.10)",
+      "discharge_instructions": "Drink plenty of fluids. Get adequate rest and avoid overexertion. Follow up with PCP in 7-10 days. Complete prescribed medications as directed. Check blood glucose 4-6 times daily; check urine or blood ketones if BG >250 mg/dL. Return to ER for BG >300 mg/dL with ketones, persistent vomiting, deep breathing, or altered mental status. Follow diabetic diet plan; maintain hydration especially during illness (small sips frequently). Gradual return to normal activity.",
+      "discharge_medications": "Insulin Glargine 11U SC daily x28d",
+      "follow_up": "Follow up with PCP in 7-10 days.",
+      "hospital_course": "Length of stay: 3 days (primary reason: Nausea, vomiting, abdominal pain, polyuria, altered consciousness). Main treatment: antithrombotic therapy (Enoxaparin); insulin (Insulin, Regular, Human, Insulin Glargine); other parenteral drugs (Potassium Chloride). Key procedures: Central venous catheter insertion (2024-06-15). Significant results: glucose 578 mg/dL [critical] on hospital day 1, treated with Insulin, Regular, Human; pH 7.04 [critical] on hospital day 1. Medication changes from admission: started Insulin Glargine. Vital signs at discharge: BP 115/76 mmHg, HR 98 bpm, RR 17 /min, SpO2 98% (RA), T 36.5°C. Condition at discharge: discharged home, Barthel Index 85/100."
+    },
+    "text": ""
+  }
+}

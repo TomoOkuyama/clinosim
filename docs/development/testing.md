@@ -45,6 +45,32 @@ CI runs it on every push and PR through
 the `reproducibility` job in `nightly.yml` runs it daily, so a
 regression trips the merge gate before code lands.
 
+### Narrative goldens (`tests/regression`)
+
+The canonical patient profiles under `tests/fixtures/patient_profiles/` have
+narrative goldens that CI compares on every pull request (AD-66, Issue #3982).
+A golden is one file per document,
+`<profile>/<variant>/<document_id>.json`, where `<variant>` is `template` or
+`llm-<tag>` (today `llm-mock`).
+
+```bash
+export CLINOSIM_JP_CLINS_PKG_DIR=<package>            # needed by the JP profiles
+pytest -m regression tests/regression -q              # compare
+clinosim regenerate-goldens --all                     # rewrite the template goldens
+clinosim regenerate-goldens --all --provider mock     # rewrite the llm-mock goldens
+clinosim regenerate-goldens --profile <p> --provider mock   # one profile, one variant
+```
+
+A regeneration is deterministic (files named by document id, sorted keys, a
+trailing newline), rewrites only the directory of the profile and variant it
+runs for, deletes the files of documents it no longer produces, and is a
+no-op (`git status` clean) when nothing changed. The comparison fails on a
+missing, an extra or a changed document and names the file. A pull request
+therefore changes only the files of the documents it moves; two pull requests
+conflict only on the same document. Resolve such a conflict by taking the base
+branch's files, rebasing, and regenerating that profile and variant; never merge
+the JSON by hand.
+
 ### Refactoring proof (`scripts/refactor-diff.sh`)
 
 A refactoring must not change any output, and it is proven only on a run in

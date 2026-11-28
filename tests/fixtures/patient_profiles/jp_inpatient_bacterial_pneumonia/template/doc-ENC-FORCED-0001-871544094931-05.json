@@ -1,0 +1,48 @@
+{
+  "document_id": "doc-ENC-FORCED-0001-871544094931-05",
+  "encounter_id": "ENC-FORCED-0001-871544094931",
+  "narrative": {
+    "facts_used": [
+      "ctx.vitals.today",
+      "physical_exam_findings.smooth_recovery.day_3",
+      "ctx.exam.unchanged_from_previous_day",
+      "ctx.day_index",
+      "ctx.clinical_course_archetype"
+    ],
+    "generated_at": "2024-06-18T18:50:00+09:00",
+    "generator": "template",
+    "generator_metadata": {
+      "day_index": 3,
+      "generator": "template",
+      "lang": "ja",
+      "raw_text_rejoin": {
+        "order": [
+          [
+            "S（主観）",
+            "subjective"
+          ],
+          [
+            "O（客観）",
+            "objective"
+          ],
+          [
+            "A（評価）",
+            "assessment"
+          ],
+          [
+            "P（計画）",
+            "plan"
+          ]
+        ],
+        "separator": "\n"
+      }
+    },
+    "sections": {
+      "assessment": "主病態: 肺炎（J18.9）（入院4日目）。主要検査は改善傾向 (CRP 4.02 → 1.57 mg/dL)。直近24時間の検査所見: CRP 1.57 mg/dL [H] (前値 4.02)、WBC 9409 /uL [H] (前値 10585)。",
+      "objective": "BP 123/69 mmHg, HR 88 回/分, RR 12 回/分, SpO2 96% (RA), T 37.4°C。一般状態: 意識清明、苦痛軽減。呼吸器: 呼吸数改善、湿性ラ音軽減。腹部: 平坦、軟。神経: 前日と著変なし",
+      "plan": "薬物療法継続: アンピシリン/スルバクタム、ヘパリン、輸液: 生理食塩液 125 mL/h。食事を軟菜食へ変更。",
+      "subjective": "入院4日目。呼吸状態は安定 (RR 16 → 12、SpO2 99 → 96%)。"
+    },
+    "text": "S（主観） 入院4日目。呼吸状態は安定 (RR 16 → 12、SpO2 99 → 96%)。\nO（客観） BP 123/69 mmHg, HR 88 回/分, RR 12 回/分, SpO2 96% (RA), T 37.4°C。一般状態: 意識清明、苦痛軽減。呼吸器: 呼吸数改善、湿性ラ音軽減。腹部: 平坦、軟。神経: 前日と著変なし\nA（評価） 主病態: 肺炎（J18.9）（入院4日目）。主要検査は改善傾向 (CRP 4.02 → 1.57 mg/dL)。直近24時間の検査所見: CRP 1.57 mg/dL [H] (前値 4.02)、WBC 9409 /uL [H] (前値 10585)。\nP（計画） 薬物療法継続: アンピシリン/スルバクタム、ヘパリン、輸液: 生理食塩液 125 mL/h。食事を軟菜食へ変更。"
+  }
+}

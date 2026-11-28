@@ -1,0 +1,35 @@
+{
+  "document_id": "doc-ENC-FORCED-0001-013699914137-148",
+  "encounter_id": "ENC-FORCED-0001-013699914137",
+  "narrative": {
+    "facts_used": [
+      "encounter.ward_id",
+      "encounter.bed_number",
+      "ctx.diagnoses",
+      "ctx.encounter.chief_complaint_ja",
+      "chief_complaint_variants.sepsis[3]",
+      "disease_protocol.target_los",
+      "patient.bmi",
+      "ctx.patient.chronic_conditions"
+    ],
+    "generated_at": "2024-06-15T02:31:00+09:00",
+    "generator": "template",
+    "generator_metadata": {
+      "generator": "template",
+      "lang": "ja"
+    },
+    "sections": {
+      "diagnosis": "敗血症（A41.9）",
+      "estimated_los": "推定入院期間：約35日間",
+      "other_plans": "その他：看護計画・リハビリテーション等の計画については看護記録を参照。",
+      "other_staff": "担当なし",
+      "special_nutrition_management": "特別な栄養管理の必要性：有（CKD 蛋白制限）",
+      "surgery_schedule": "手術：予定なし",
+      "symptoms": "3日前より倦怠感・本日ぐったり",
+      "test_schedule": "検査：担当医の判断により決定",
+      "treatment_plan": "【評価】主訴「3日前より倦怠感・本日ぐったり」で入院。病態: 敗血症 (重度)。併存疾患: 慢性腎臓病。\n【方針】予定入院期間: 約35日。薬物療法: ノルアドレナリン 0.05 μg/kg/分、メロペネム、バンコマイシン、ヘパリン、解熱剤: アセトアミノフェン 1000mg 静注 6時間毎 頓用（38.5℃以上の発熱時）、輸液: 乳酸リンゲル液 30 mL/kg ボーラス (3 時間以内)、ストレス潰瘍予防: ファモチジン 5mg 静注 1日1回 (7 日間)。予定処置: 尿道カテーテル挿入、中心静脈カテーテル挿入、動脈ライン挿入。入院時検査: CBC (全血球算定)、LFT (肝機能パネル)、血液培養 (セット 1)、乳酸、CRP、PCT、クレアチニン、BUN、腹部・骨盤 CT、胸部単純X線撮影 正面 (AP)。支持療法・モニタリング: 酸素投与: 目標 SpO2 >= 94%、血糖モニタリング: 血糖 4-6時間毎、目標 140-180 mg/dL、膀胱留置カテーテル: 水分出納の厳密管理、目標尿量 >= 0.5 mL/kg/h。",
+      "ward_and_room": "病棟：4階東病棟　病室：04号室"
+    },
+    "text": ""
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "document_id": "doc-ENC-FORCED-0001-710895237827-ED-17",
+  "encounter_id": "ENC-FORCED-0001-710895237827",
+  "narrative": {
+    "facts_used": [
+      "encounter.triage_data",
+      "ctx.vitals[0]",
+      "ctx.allergies"
+    ],
+    "generated_at": "2024-06-15T02:16:00Z",
+    "generator": "llm-mock",
+    "generator_metadata": {
+      "generator": "template",
+      "lang": "en"
+    },
+    "sections": {},
+    "text": "Triage level: ESI Level 2\nArrival mode: Ambulance\nChief complaint: Nausea, vomiting, abdominal pain, polyuria, altered consciousness\nTriage vital signs: BP 93/63 mmHg, HR 137/min, T 36.1°C, SpO2 100% (RA), RR 21/min, pain 1/10\nAllergies: No known drug allergies (NKDA)"
+  }
+}

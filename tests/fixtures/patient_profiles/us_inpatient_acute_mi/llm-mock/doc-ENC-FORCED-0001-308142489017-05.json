@@ -1,0 +1,50 @@
+{
+  "document_id": "doc-ENC-FORCED-0001-308142489017-05",
+  "encounter_id": "ENC-FORCED-0001-308142489017",
+  "narrative": {
+    "facts_used": [
+      "composed:progress_note_soap_en",
+      "ctx.progress_subjective.state_composed.en",
+      "ctx.vitals[day_3].en",
+      "ctx.progress_assessment.state_composed.en",
+      "ctx.progress_plan.state_composed.en",
+      "ctx.day_index",
+      "ctx.clinical_course_archetype"
+    ],
+    "generated_at": "2024-06-18T04:16:00Z",
+    "generator": "llm-mock",
+    "generator_metadata": {
+      "day_index": 3,
+      "generator": "llm",
+      "lang": "en",
+      "raw_text_rejoin": {
+        "order": [
+          [
+            "S:",
+            "subjective"
+          ],
+          [
+            "O:",
+            "objective"
+          ],
+          [
+            "A:",
+            "assessment"
+          ],
+          [
+            "P:",
+            "plan"
+          ]
+        ],
+        "separator": "\n"
+      }
+    },
+    "sections": {
+      "assessment": "[Mock LLM response #5 — assessment]",
+      "objective": "BP 104/66 mmHg, HR 105 bpm, RR 20 /min, SpO2 97% (nasal cannula 1 L/min), T 37.0°C (past 24 h: Tmax 38.1°C, HR max 125 bpm, RR max 22 /min, SpO2 min 92%)",
+      "plan": "[Mock LLM response #5 — plan]",
+      "subjective": "[Mock LLM response #5 — subjective]"
+    },
+    "text": "S: [Mock LLM response #5 — subjective]\nO: BP 104/66 mmHg, HR 105 bpm, RR 20 /min, SpO2 97% (nasal cannula 1 L/min), T 37.0°C (past 24 h: Tmax 38.1°C, HR max 125 bpm, RR max 22 /min, SpO2 min 92%)\nA: [Mock LLM response #5 — assessment]\nP: [Mock LLM response #5 — plan]"
+  }
+}

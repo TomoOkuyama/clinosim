@@ -1,0 +1,50 @@
+{
+  "document_id": "doc-ENC-FORCED-0001-308142489017-07",
+  "encounter_id": "ENC-FORCED-0001-308142489017",
+  "narrative": {
+    "facts_used": [
+      "composed:progress_note_soap_en",
+      "ctx.progress_subjective.state_composed.en",
+      "ctx.vitals[day_5].en",
+      "ctx.progress_assessment.state_composed.en",
+      "ctx.progress_plan.state_composed.en",
+      "ctx.day_index",
+      "ctx.clinical_course_archetype"
+    ],
+    "generated_at": "2024-06-20T04:16:00Z",
+    "generator": "template",
+    "generator_metadata": {
+      "day_index": 5,
+      "generator": "template",
+      "lang": "en",
+      "raw_text_rejoin": {
+        "order": [
+          [
+            "S:",
+            "subjective"
+          ],
+          [
+            "O:",
+            "objective"
+          ],
+          [
+            "A:",
+            "assessment"
+          ],
+          [
+            "P:",
+            "plan"
+          ]
+        ],
+        "separator": "\n"
+      }
+    },
+    "sections": {
+      "assessment": "Problem: Acute myocardial infarction, unspecified (I21.9), hospital day 6. Post-procedure day 5 (Percutaneous coronary intervention (PCI)). Transferred back to the general ward from the ICU on hospital day 6. Vital signs improving compared with the previous day (reduced consciousness resolved). Vital signs improving compared with the previous day (low SpO2, oxygen therapy improved, not yet sustained). Abnormal vital signs persisting (tachycardia); no improvement yet. Notable labs (past 24 h): troponin I 68.066 ng/mL [H] (prior 87.509; troponin elevation), CK-MB 40.7 ng/mL [H] (prior 46.1), glucose 104 mg/dL [H] (prior 107).",
+      "objective": "BP 108/69 mmHg, HR 101 bpm, RR 19 /min, SpO2 96% (RA), T 36.2°C, weaned off supplemental O2 (past 24 h: HR max 107 bpm, SpO2 min 94%)",
+      "plan": "Continue current medications: Dobutamine 2ug/kg/min IV drip, Ticagrelor, Heparin. Held: Nitroglycerin (on vasopressor or inotrope infusion). Resumed: Aspirin. Diet changed to Soft diet.",
+      "subjective": "Hospital day 6. No new subjective complaints."
+    },
+    "text": "S: Hospital day 6. No new subjective complaints.\nO: BP 108/69 mmHg, HR 101 bpm, RR 19 /min, SpO2 96% (RA), T 36.2°C, weaned off supplemental O2 (past 24 h: HR max 107 bpm, SpO2 min 94%)\nA: Problem: Acute myocardial infarction, unspecified (I21.9), hospital day 6. Post-procedure day 5 (Percutaneous coronary intervention (PCI)). Transferred back to the general ward from the ICU on hospital day 6. Vital signs improving compared with the previous day (reduced consciousness resolved). Vital signs improving compared with the previous day (low SpO2, oxygen therapy improved, not yet sustained). Abnormal vital signs persisting (tachycardia); no improvement yet. Notable labs (past 24 h): troponin I 68.066 ng/mL [H] (prior 87.509; troponin elevation), CK-MB 40.7 ng/mL [H] (prior 46.1), glucose 104 mg/dL [H] (prior 107).\nP: Continue current medications: Dobutamine 2ug/kg/min IV drip, Ticagrelor, Heparin. Held: Nitroglycerin (on vasopressor or inotrope infusion). Resumed: Aspirin. Diet changed to Soft diet."
+  }
+}

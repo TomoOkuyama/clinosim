@@ -353,7 +353,7 @@ register_audit_module(ModuleAuditSpec(
 リポジトリに FHIR NDJSON の golden は無い。新 resource は出力 NDJSON を変えるので、同じ seed の出力を PR の前後で byte-diff し、差分が意図したものだけであることを確認する。存在する golden は次の 2 つ:
 
 - `tests/e2e/test_alpha_golden.py` — seed 42 の forced 患者 1 人の構造件数をテスト内に直接持つ。シミュレータの挙動を意図的に変えたときだけ更新する。
-- `tests/fixtures/patient_profiles/*.golden.json`(と `*.llm-mock.golden.json`)— canonical patient profile の narrative golden(AD-66、`pytest -m regression`)。`clinosim regenerate-goldens` で再生成する。
+- `tests/fixtures/patient_profiles/<profile>/{template,llm-mock}/<document_id>.json` — canonical patient profile の narrative golden、1 document 1 ファイル(AD-66、`pytest -m regression`)。`clinosim regenerate-goldens` で再生成する。
 
 詳細 = `docs/CONTRIBUTING-modules.md` § "PR 検証ガイド: byte-diff vs 3-axis DQR" 参照。
 

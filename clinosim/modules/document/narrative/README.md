@@ -313,8 +313,8 @@ pytest tests/integration -k document_chain -q
 ```
 
 Fixture golden narratives live under
-`tests/fixtures/patient_profiles/*.llm-mock.golden.json` — the
-mock provider replays them deterministically so `LLMNarrativePass`
+`tests/fixtures/patient_profiles/<profile>/llm-mock/<document_id>.json`
+(one file per document) — the mock provider replays them deterministically so `LLMNarrativePass`
 tests stay I/O-free.
 
 ## Ownership

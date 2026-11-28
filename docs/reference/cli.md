@@ -205,14 +205,18 @@ day-N vs day-M append). Runs on already-exported FHIR directories.
 
 AD-66 α-min-2c golden narrative bootstrap. Regenerates goldens for
 canonical patient profiles under
-`tests/fixtures/patient_profiles/`.
+`tests/fixtures/patient_profiles/`. One file per document:
+`<profile>/<variant>/<document_id>.json`, where `<variant>` is `template` or
+`llm-<tag>`. A run rewrites only the directory of the profile and variant it
+regenerates, deletes the files of documents it no longer produces, and fails
+(removing nothing) when it produces no document.
 
 | Option | Default | Description |
 |---|---|---|
 | `--profile NAME` \| `--all` | (one required) | Single profile by name, or every profile |
-| `--provider NAME` | `template` | `template` (writes `<name>.golden.json`), or `mock` / `bedrock` / `ollama` (writes `<name>.llm-<tag>.golden.json`) |
+| `--provider NAME` | `template` | `template` (writes `<name>/template/`), or `mock` / `bedrock` / `ollama` (writes `<name>/llm-<tag>/`) |
 | `--llm-config PATH` | (default per provider) | LLM service YAML passed through to `narrate` |
-| `--model-tag TAG` | provider name | Filename tag for LLM goldens |
+| `--model-tag TAG` | provider name | Variant directory tag for LLM goldens (`llm-<tag>`) |
 
 ## `clinosim check-narratives` — semantic narrative-CIF gate
 

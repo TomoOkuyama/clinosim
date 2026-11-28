@@ -271,7 +271,11 @@ clinosim は **ロジックをコードに、定数・変数・パラメータ�
   `pytest -m integration` / `-m e2e` / `pytest tests/regression -m regression`(opt-in、全 canonical
   profile の narrative golden byte-diff、template + llm-mock)。
 - **AD-66 Rule 1**: profile YAML か生成ロジックを変えたら `regenerate-goldens` +
-  **YAML と golden を同一 commit**。
+  **YAML と golden を同一 commit**。golden は 1 document 1 ファイル
+  (`tests/fixtures/patient_profiles/<profile>/<variant>/<document_id>.json`、
+  Issue #3982): PR が書き換えるのは動かした document だけで、衝突するのは同じ
+  document を動かした場合だけ。衝突は JSON を手で merge せず、rebase 後に
+  `regenerate-goldens --profile <p> [--provider mock]` で再生成して解消する。
 - **AD-66 Rule 2 + 臨床内容レビュー**: golden diff は「期待した種類の変化か」の categorize
   だけでなく**中身の臨床妥当性まで読む**(実例: 死亡退院患者に ICU 昇圧剤 drip が
   退院処方として golden に焼き込まれていた)。

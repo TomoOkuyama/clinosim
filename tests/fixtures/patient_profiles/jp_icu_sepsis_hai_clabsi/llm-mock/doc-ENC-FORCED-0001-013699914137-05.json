@@ -1,0 +1,47 @@
+{
+  "document_id": "doc-ENC-FORCED-0001-013699914137-05",
+  "encounter_id": "ENC-FORCED-0001-013699914137",
+  "narrative": {
+    "facts_used": [
+      "ctx.vitals.today",
+      "physical_exam_findings.dip_then_recovery.day_3",
+      "ctx.day_index",
+      "ctx.clinical_course_archetype"
+    ],
+    "generated_at": "2024-06-18T02:31:00+09:00",
+    "generator": "llm-mock",
+    "generator_metadata": {
+      "day_index": 3,
+      "generator": "llm",
+      "lang": "ja",
+      "raw_text_rejoin": {
+        "order": [
+          [
+            "S（主観）",
+            "subjective"
+          ],
+          [
+            "O（客観）",
+            "objective"
+          ],
+          [
+            "A（評価）",
+            "assessment"
+          ],
+          [
+            "P（計画）",
+            "plan"
+          ]
+        ],
+        "separator": "\n"
+      }
+    },
+    "sections": {
+      "assessment": "[Mock LLM response #5 — assessment]",
+      "objective": "BP 87/52 mmHg, HR 125 回/分, RR 24 回/分, SpO2 98% (酸素マスク 5.5 L/分), T 37.9°C (直近24時間: 最高体温 40.4°C、HR 最大 146 回/分、RR 最大 25 回/分、収縮期血圧 最低 74 mmHg、SpO2 最低 93%)。一般状態: 意識清明。循環器: 整、心雑音なし、頻脈、血圧低下。呼吸器: 呼吸音清明、頻呼吸、酸素投与下。腹部: 平坦、軟、圧痛なし。神経: 麻痺なし",
+      "plan": "[Mock LLM response #5 — plan]",
+      "subjective": "[Mock LLM response #5 — subjective]"
+    },
+    "text": "S（主観） [Mock LLM response #5 — subjective]\nO（客観） BP 87/52 mmHg, HR 125 回/分, RR 24 回/分, SpO2 98% (酸素マスク 5.5 L/分), T 37.9°C (直近24時間: 最高体温 40.4°C、HR 最大 146 回/分、RR 最大 25 回/分、収縮期血圧 最低 74 mmHg、SpO2 最低 93%)。一般状態: 意識清明。循環器: 整、心雑音なし、頻脈、血圧低下。呼吸器: 呼吸音清明、頻呼吸、酸素投与下。腹部: 平坦、軟、圧痛なし。神経: 麻痺なし\nA（評価） [Mock LLM response #5 — assessment]\nP（計画） [Mock LLM response #5 — plan]"
+  }
+}

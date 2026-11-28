@@ -112,6 +112,9 @@ def test_jp_golden_narratives_carry_no_multiplier() -> None:
     # Issue #3473: rendered JP narrative of every golden profile has no "x7日分" / "x 1h".
     bad = re.compile(r"\bx\s*\d+\s*(日分|h\b|日間)|mL/h x ")
     hits = []
-    for path in sorted((_REPO / "tests/fixtures/patient_profiles").glob("jp_*.golden.json")):
-        hits += [f"{path.name}: {m.group(0)}" for m in bad.finditer(path.read_text(encoding="utf-8"))]
+    # Per-document layout (Issue #3982): <profile>/<variant>/<document_id>.json
+    paths = sorted((_REPO / "tests/fixtures/patient_profiles").glob("jp_*/*/*.json"))
+    assert paths, "no JP golden documents found: layout changed?"
+    for path in paths:
+        hits += [f"{path.relative_to(_REPO)}: {m.group(0)}" for m in bad.finditer(path.read_text(encoding="utf-8"))]
     assert not hits, "\n".join(hits)

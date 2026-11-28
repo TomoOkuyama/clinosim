@@ -496,6 +496,13 @@ Neutral:
 - Spec: `docs/history/specs-archive/2026-07-03-tier1-3-alpha-min-2c-fixture-library-design.md`
 - Plan: `docs/history/plans-archive/2026-07-03-tier1-3-alpha-min-2c-fixture-library-plan.md`
 
+**Amendment (Issue #3982):** the goldens are stored one file per document,
+`tests/fixtures/patient_profiles/<profile>/<variant>/<document_id>.json`
+(`<variant>` = `template` or `llm-<tag>`), instead of one
+`<profile>.golden.json` per profile and variant, so that pull requests that
+move different documents of one profile no longer rewrite the same file. The
+content of every document is unchanged.
+
 ---
 
 ### AD-67 · Severity single source of truth (disease YAML canonical, hybrid c2)

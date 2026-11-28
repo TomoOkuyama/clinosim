@@ -1,0 +1,27 @@
+{
+  "document_id": "doc-ENC-FORCED-0001-710895237827-08-evening",
+  "encounter_id": "ENC-FORCED-0001-710895237827",
+  "narrative": {
+    "facts_used": [
+      "ctx.shift",
+      "ctx.author_practitioner_id",
+      "ctx.vitals.shift",
+      "ctx.vitals.shift.pain",
+      "ctx.devices.shift",
+      "ctx.orders.diet.shift",
+      "ctx.adl_assessments.shift",
+      "ctx.medications.today",
+      "ctx.day_index"
+    ],
+    "generated_at": "2024-06-16T00:00:00Z",
+    "generator": "llm-mock",
+    "generator_metadata": {
+      "day_index": 0,
+      "generator": "template",
+      "lang": "en",
+      "shift": "evening"
+    },
+    "sections": {},
+    "text": "[Nursing Shift Note - evening shift] Day 1\nRecorded by: Clara Pittman\nPatient status: BP 113/73, HR 97, SpO2 95%, T 35.8°C.\nMeds administered: Insulin, Regular, Human, Normal Saline, Potassium Chloride, Enoxaparin.\nabdominal pain reported, NRS 2.\nCentral venous catheter in place; insertion site and securement observation continued.\nNPO, nothing by mouth.\nADL: Barthel Index 80/100 (minimal assistance); mobility walks with help, toileting needs partial help. Assistance provided as needed."
+  }
+}

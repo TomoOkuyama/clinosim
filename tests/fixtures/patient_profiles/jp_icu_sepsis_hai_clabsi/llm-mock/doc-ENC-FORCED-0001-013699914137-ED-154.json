@@ -1,0 +1,19 @@
+{
+  "document_id": "doc-ENC-FORCED-0001-013699914137-ED-154",
+  "encounter_id": "ENC-FORCED-0001-013699914137",
+  "narrative": {
+    "facts_used": [
+      "encounter.triage_data",
+      "ctx.vitals[0]",
+      "ctx.allergies"
+    ],
+    "generated_at": "2024-06-15T00:31:00+09:00",
+    "generator": "llm-mock",
+    "generator_metadata": {
+      "generator": "template",
+      "lang": "ja"
+    },
+    "sections": {},
+    "text": "トリアージレベル: JTAS レベル2\n来院形態: 救急車搬送\n主訴: 3日前より倦怠感・本日ぐったり\nトリアージ時バイタルサイン: BP 91/59 mmHg, HR 131/min, T 39.9°C, SpO2 89% (RA), RR 19/min, 疼痛 NRS 4/10\nアレルギー: 薬物アレルギーなし（NKDA）"
+  }
+}

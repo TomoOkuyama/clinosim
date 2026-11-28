@@ -6,9 +6,74 @@ Split from `clinosim/simulator/cli.py` — see PR K.
 from __future__ import annotations
 
 import argparse
+import json
 import os
+import re
 import sys
+from pathlib import Path
 from typing import Any
+
+#: Variant directory of the template narrative goldens; LLM variants are ``llm-<tag>``.
+TEMPLATE_VARIANT = "template"
+
+# A document id becomes a file name: letters, digits, ``.``, ``_``, ``-``, not starting with a dot.
+_SAFE_DOCUMENT_ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]*")
+
+
+def golden_variant_dir(fixture_dir: Path, profile_id: str, variant: str) -> Path:
+    """Directory holding one file per document: ``<fixture_dir>/<profile>/<variant>/`` (Issue #3982)."""
+    return fixture_dir / profile_id / variant
+
+
+def collect_narrative_documents(narr_dir: Path) -> dict[str, dict]:
+    """Walk ``narratives/<version>/documents/<enc>/<doc>.json`` -> ``{document id: payload}``.
+
+    The document id is the file stem. Two files with one stem would have
+    collapsed silently into one golden entry, so a duplicate is an error.
+    """
+    documents: dict[str, dict] = {}
+    for enc_dir in sorted(narr_dir.iterdir()):
+        if not enc_dir.is_dir():
+            continue
+        for doc_file in sorted(enc_dir.iterdir()):
+            if doc_file.suffix != ".json":
+                continue
+            if doc_file.stem in documents:
+                raise ValueError(f"duplicate document id {doc_file.stem!r} (second copy: {doc_file})")
+            documents[doc_file.stem] = json.loads(doc_file.read_text(encoding="utf-8"))
+    return documents
+
+
+def write_variant_goldens(variant_dir: Path, documents: dict[str, dict]) -> tuple[list[str], list[str]]:
+    """Write ``<document id>.json`` for every document; remove the ``*.json`` it no longer produces.
+
+    Files are written in sorted order, each as ``json.dumps(payload, indent=2,
+    ensure_ascii=False, sort_keys=True) + "\\n"`` so a rewritten file shows no
+    whitespace-only change. Only ``*.json`` files of ``variant_dir`` are
+    managed; nothing outside it is touched, so a regeneration of one profile
+    and variant cannot disturb another. An empty ``documents`` is a failed
+    run, not a request to delete every golden: it raises before touching disk.
+
+    Returns ``(written file names, removed file names)``, both sorted.
+    """
+    if not documents:
+        raise ValueError(f"no documents to write into {variant_dir}; refusing to remove the existing goldens")
+    for doc_id in documents:
+        if not _SAFE_DOCUMENT_ID.fullmatch(doc_id):
+            raise ValueError(f"document id {doc_id!r} is not a safe file name")
+    variant_dir.mkdir(parents=True, exist_ok=True)
+    written = []
+    for doc_id in sorted(documents):
+        name = f"{doc_id}.json"
+        (variant_dir / name).write_text(
+            json.dumps(documents[doc_id], indent=2, ensure_ascii=False, sort_keys=True) + "\n", encoding="utf-8"
+        )
+        written.append(name)
+    removed = []
+    for stale in sorted(p for p in variant_dir.glob("*.json") if p.name not in set(written)):
+        stale.unlink()
+        removed.append(stale.name)
+    return written, removed
 
 
 def _run_regenerate_goldens(args: Any) -> None:
@@ -16,16 +81,17 @@ def _run_regenerate_goldens(args: Any) -> None:
 
     For each target profile: run test-disease pipeline into a tmpdir, walk
     cif/narratives/<version>/documents/**/*.json, write the merged dict to
-    the golden path in the fixture dir. Emits stderr note prompting user to
-    `git diff + commit if intentional`.
+    ``<fixture dir>/<profile>/<variant>/<document id>.json`` (one file per
+    document, Issue #3982; documents the run no longer produces lose their
+    file). Emits stderr note prompting user to `git diff + commit if
+    intentional`.
 
     β-JP-1 chain 1b T1: ``--provider mock|bedrock|ollama`` inserts a
     ``narrate --provider`` subprocess step on top of the structural CIF and
-    writes ``<profile>.llm-<tag>.golden.json`` instead (template golden
-    naming unchanged). ``<tag>`` defaults to the provider name; override
+    writes the ``llm-<tag>`` variant directory instead of ``template``.
+    ``<tag>`` defaults to the provider name; override
     with ``--model-tag`` (e.g. a real model id on the remote LLM server).
     """
-    import json
     import subprocess
     import tempfile
 
@@ -52,8 +118,6 @@ def _run_regenerate_goldens(args: Any) -> None:
 
     # Support env var override for test isolation
     fixture_dir_env = os.environ.get("CLINOSIM_PATIENT_PROFILE_DIR")
-    from pathlib import Path
-
     fixture_dir = Path(fixture_dir_env) if fixture_dir_env else _PATIENT_PROFILE_DIR
 
     if args.all:
@@ -99,8 +163,7 @@ def _run_regenerate_goldens(args: Any) -> None:
             cif_dir = Path(tmpdir) / "cif"
 
             if provider == "template":
-                narr_version = "template"
-                golden_path = fixture_dir / f"{profile_id}.golden.json"
+                narr_version = TEMPLATE_VARIANT
             else:
                 # LLM golden: narrate the structural CIF with the requested
                 # provider. Country/seed come from the profile (the pipeline
@@ -127,24 +190,20 @@ def _run_regenerate_goldens(args: Any) -> None:
                 if args.llm_config:
                     narrate_cmd += ["--llm-config", args.llm_config]
                 _run_step(narrate_cmd, label=f"narrate --provider {provider} ({profile_id})")
-                golden_path = fixture_dir / f"{profile_id}.llm-{tag}.golden.json"
 
             narr_dir = cif_dir / "narratives" / narr_version / "documents"
-            actual: dict[str, dict] = {}
-            if narr_dir.is_dir():
-                for enc_dir in sorted(narr_dir.iterdir()):
-                    if not enc_dir.is_dir():
-                        continue
-                    for doc_file in sorted(enc_dir.iterdir()):
-                        if doc_file.suffix != ".json":
-                            continue
-                        actual[doc_file.stem] = json.loads(doc_file.read_text(encoding="utf-8"))
-
-            golden_path.write_text(
-                json.dumps(actual, indent=2, ensure_ascii=False, sort_keys=True) + "\n", encoding="utf-8"
-            )
+            actual = collect_narrative_documents(narr_dir) if narr_dir.is_dir() else {}
+            variant_dir = golden_variant_dir(fixture_dir, profile_id, narr_version)
+            try:
+                written, removed = write_variant_goldens(variant_dir, actual)
+            except ValueError as exc:
+                print(f"ERROR: {profile_id}: {exc}", file=sys.stderr)
+                sys.exit(1)
             count += 1
-            print(f"regenerated: {golden_path}", file=sys.stderr)
+            print(
+                f"regenerated: {variant_dir} ({len(written)} document file(s), {len(removed)} removed)",
+                file=sys.stderr,
+            )
 
     # Issue #428 (F1): make the variant explicit, and remind authors that
     # narrative-changing PRs must regenerate EACH variant they touch. The old
@@ -186,17 +245,17 @@ def register(sub: argparse._SubParsersAction) -> None:
         action="store_true",
         help="Regenerate goldens for all profiles in the fixtures dir",
     )
-    # β-JP-1 chain 1b T1: LLM parallel goldens. template (default) keeps the
-    # historical <name>.golden.json naming; LLM providers write
-    # <name>.llm-<tag>.golden.json via a `narrate --provider` subprocess step.
+    # β-JP-1 chain 1b T1: LLM parallel goldens. template (default) writes
+    # <name>/template/; LLM providers write <name>/llm-<tag>/ via a
+    # `narrate --provider` subprocess step (one file per document, Issue #3982).
     rg.add_argument(
         "--provider",
         default="template",
         choices=["template", "mock", "bedrock", "ollama"],
         help=(
             "Narrative generator for the golden run: 'template' (default, "
-            "writes <name>.golden.json — unchanged) or an LLM provider "
-            "(mock/bedrock/ollama, writes <name>.llm-<tag>.golden.json)"
+            "writes <name>/template/<document_id>.json) or an LLM provider "
+            "(mock/bedrock/ollama, writes <name>/llm-<tag>/<document_id>.json)"
         ),
     )
     rg.add_argument(
@@ -207,10 +266,7 @@ def register(sub: argparse._SubParsersAction) -> None:
     rg.add_argument(
         "--model-tag",
         default=None,
-        help=(
-            "Filename tag for LLM goldens: <name>.llm-<tag>.golden.json "
-            "(default: provider name, e.g. mock). LLM providers only"
-        ),
+        help=("Variant tag for LLM goldens: <name>/llm-<tag>/ (default: provider name, e.g. mock). LLM providers only"),
     )
     # T3 guard: declared ONLY so that combining it with regenerate-goldens is
     # rejected loudly (goldens must always cover the full profile cohort —

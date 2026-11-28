@@ -6,6 +6,8 @@ from pathlib import Path
 
 import pytest
 
+from clinosim.simulator.cli_regenerate import golden_variant_dir
+
 FIXTURE_DIR = Path(__file__).parent.parent / "fixtures" / "patient_profiles"
 
 _HERE = Path(__file__).resolve().parent
@@ -32,21 +34,28 @@ def pytest_collection_modifyitems(config: pytest.Config, items: list[pytest.Item
 
 
 def profile_ids() -> list[str]:
-    """Return sorted list of all profile ids (from *.yaml, excluding *.golden.json).
+    """Return sorted list of all profile ids (from the profile ``*.yaml`` files).
 
     Deterministic order (sorted) for parametrize stability.
     """
     return sorted(p.stem for p in FIXTURE_DIR.glob("*.yaml") if not p.name.endswith(".llm-expectations.yaml"))
 
 
-_LLM_MOCK_GOLDEN_SUFFIX = ".llm-mock.golden.json"
+def golden_document_files(profile_id: str, variant: str) -> list[Path]:
+    """Per-document golden files of one profile and variant, sorted (Issue #3982).
+
+    Layout: ``<profile>/<variant>/<document_id>.json`` with ``<variant>`` =
+    ``template`` or ``llm-<tag>``.
+    """
+    return sorted(golden_variant_dir(FIXTURE_DIR, profile_id, variant).glob("*.json"))
 
 
 def llm_mock_profile_ids() -> list[str]:
     """Profile ids that carry an llm-mock golden (β-JP-1 chain 1b T1).
 
-    The llm-mock leg only runs for profiles whose `<name>.llm-mock.golden.json`
-    exists — bootstrap via `clinosim regenerate-goldens --profile <name>
-    --provider mock`. Sorted for parametrize stability.
+    The llm-mock leg only runs for profiles whose ``<name>/llm-mock/`` directory
+    holds at least one document file — bootstrap via ``clinosim
+    regenerate-goldens --profile <name> --provider mock``. Sorted for
+    parametrize stability.
     """
-    return sorted(p.name[: -len(_LLM_MOCK_GOLDEN_SUFFIX)] for p in FIXTURE_DIR.glob(f"*{_LLM_MOCK_GOLDEN_SUFFIX}"))
+    return sorted(p.name for p in FIXTURE_DIR.iterdir() if p.is_dir() and golden_document_files(p.name, "llm-mock"))

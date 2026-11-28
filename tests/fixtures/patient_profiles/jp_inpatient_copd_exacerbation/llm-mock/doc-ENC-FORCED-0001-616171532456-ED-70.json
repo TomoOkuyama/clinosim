@@ -1,0 +1,19 @@
+{
+  "document_id": "doc-ENC-FORCED-0001-616171532456-ED-70",
+  "encounter_id": "ENC-FORCED-0001-616171532456",
+  "narrative": {
+    "facts_used": [
+      "encounter.triage_data",
+      "ctx.vitals[0]",
+      "ctx.allergies"
+    ],
+    "generated_at": "2024-06-15T10:01:00+09:00",
+    "generator": "llm-mock",
+    "generator_metadata": {
+      "generator": "template",
+      "lang": "ja"
+    },
+    "sections": {},
+    "text": "トリアージレベル: JTAS レベル2\n来院形態: 救急車搬送\n主訴: 1週間前より痰の量と粘稠度が増加\nトリアージ時バイタルサイン: BP 124/78 mmHg, HR 85/min, T 36.8°C, SpO2 81% (RA), RR 28/min, 疼痛 NRS 4/10\nアレルギー: 薬物アレルギーなし（NKDA）"
+  }
+}

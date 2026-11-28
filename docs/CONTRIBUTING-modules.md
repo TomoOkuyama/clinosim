@@ -1338,7 +1338,7 @@ Quick summary:
 1. Copy an existing profile YAML as a template
 2. Edit `profile_id` (must match filename stem), `disease_id`, `country`, `severity`, `archetype`, `patient_overrides`
 3. Run `clinosim regenerate-goldens --profile <new_profile_id>` to bootstrap the golden
-4. Manually review `<new_profile_id>.golden.json`
+4. Manually review the per-document files under `<new_profile_id>/template/`
 5. Run `pytest -m regression -k <new_profile_id> -q` to verify
 6. Commit YAML + golden together (AD-66 rule 1)
 

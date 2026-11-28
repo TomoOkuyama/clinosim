@@ -1,0 +1,49 @@
+{
+  "document_id": "doc-ENC-FORCED-0001-616171532456-10",
+  "encounter_id": "ENC-FORCED-0001-616171532456",
+  "narrative": {
+    "facts_used": [
+      "ctx.vitals.today",
+      "physical_exam_findings.dip_then_recovery.day_8",
+      "ctx.complications_events:pe_consciousness_delirium",
+      "ctx.exam.unchanged_from_previous_day",
+      "ctx.day_index",
+      "ctx.clinical_course_archetype"
+    ],
+    "generated_at": "2024-06-23T12:01:00+09:00",
+    "generator": "template",
+    "generator_metadata": {
+      "day_index": 8,
+      "generator": "template",
+      "lang": "ja",
+      "raw_text_rejoin": {
+        "order": [
+          [
+            "S（主観）",
+            "subjective"
+          ],
+          [
+            "O（客観）",
+            "objective"
+          ],
+          [
+            "A（評価）",
+            "assessment"
+          ],
+          [
+            "P（計画）",
+            "plan"
+          ]
+        ],
+        "separator": "\n"
+      }
+    },
+    "sections": {
+      "assessment": "主病態: COPD急性増悪（J44.1）（入院9日目）。合併症 せん妄 (入院2日目発症) を認識、対応継続中。バイタルサインは頻呼吸が持続、改善に乏しい。直近24時間の検査所見: クレアチニン 1.13 mg/dL [H] (前値 1.08)、PaCO2 45.5 mmHg [H] (前値 43.6)。",
+      "objective": "BP 120/74 mmHg, HR 83 回/分, RR 21 回/分, SpO2 94% (RA), T 36.6°C (直近24時間: SpO2 最低 90%)。一般状態: 覚醒しているが注意が持続せず、見当識障害を認める。呼吸器: 呼吸音清明、頻呼吸。循環器、腹部、神経: 前日と著変なし",
+      "plan": "薬物療法継続: メロペネム 1g 静注 12時間毎、ヘパリン、サルブタモール、イプラトロピウム。食事: 軟菜食。",
+      "subjective": "入院9日目。呼吸困難感が出現 (RR 19 → 21、SpO2 98 → 94%)。"
+    },
+    "text": "S（主観） 入院9日目。呼吸困難感が出現 (RR 19 → 21、SpO2 98 → 94%)。\nO（客観） BP 120/74 mmHg, HR 83 回/分, RR 21 回/分, SpO2 94% (RA), T 36.6°C (直近24時間: SpO2 最低 90%)。一般状態: 覚醒しているが注意が持続せず、見当識障害を認める。呼吸器: 呼吸音清明、頻呼吸。循環器、腹部、神経: 前日と著変なし\nA（評価） 主病態: COPD急性増悪（J44.1）（入院9日目）。合併症 せん妄 (入院2日目発症) を認識、対応継続中。バイタルサインは頻呼吸が持続、改善に乏しい。直近24時間の検査所見: クレアチニン 1.13 mg/dL [H] (前値 1.08)、PaCO2 45.5 mmHg [H] (前値 43.6)。\nP（計画） 薬物療法継続: メロペネム 1g 静注 12時間毎、ヘパリン、サルブタモール、イプラトロピウム。食事: 軟菜食。"
+  }
+}

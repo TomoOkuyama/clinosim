@@ -1,0 +1,27 @@
+{
+  "document_id": "doc-ENC-FORCED-0001-871544094931-65-evening",
+  "encounter_id": "ENC-FORCED-0001-871544094931",
+  "narrative": {
+    "facts_used": [
+      "ctx.shift",
+      "ctx.author_practitioner_id",
+      "ctx.vitals.shift",
+      "ctx.vitals.shift.pain",
+      "ctx.intake_output_records.previous_day",
+      "ctx.orders.diet.shift",
+      "ctx.adl_assessments.shift",
+      "ctx.medications.today",
+      "ctx.day_index"
+    ],
+    "generated_at": "2024-06-30T00:00:00+09:00",
+    "generator": "llm-mock",
+    "generator_metadata": {
+      "day_index": 14,
+      "generator": "template",
+      "lang": "ja",
+      "shift": "evening"
+    },
+    "sections": {},
+    "text": "【看護記録(準夜)】 入院 15 日目\n記録者: 中井 柊\n患者状態: BP 121/65, HR 98, SpO2 100%, T 36.9°C。\n与薬: アンピシリン/スルバクタム、ヘパリン。\n疼痛の訴えなし (NRS 0)。\n前日 (6/28) の水分出納: 摂取 1186 mL、排出 1110 mL (うち尿 513 mL)、バランス +76 mL。\n食事: 常食、摂食は自立、前日の経口摂取量 1186 mL。\nADL: Barthel 指数 90/100 (軽度介助)、移動は自立、排泄は自立。必要な介助を実施。"
+  }
+}

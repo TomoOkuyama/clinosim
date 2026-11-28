@@ -1,0 +1,49 @@
+{
+  "document_id": "doc-ENC-FORCED-0001-616171532456-15",
+  "encounter_id": "ENC-FORCED-0001-616171532456",
+  "narrative": {
+    "facts_used": [
+      "ctx.vitals.today",
+      "physical_exam_findings.dip_then_recovery.day_13",
+      "ctx.complications_events:pe_consciousness_delirium",
+      "ctx.exam.unchanged_from_previous_day",
+      "ctx.day_index",
+      "ctx.clinical_course_archetype"
+    ],
+    "generated_at": "2024-06-28T12:01:00+09:00",
+    "generator": "template",
+    "generator_metadata": {
+      "day_index": 13,
+      "generator": "template",
+      "lang": "ja",
+      "raw_text_rejoin": {
+        "order": [
+          [
+            "S（主観）",
+            "subjective"
+          ],
+          [
+            "O（客観）",
+            "objective"
+          ],
+          [
+            "A（評価）",
+            "assessment"
+          ],
+          [
+            "P（計画）",
+            "plan"
+          ]
+        ],
+        "separator": "\n"
+      }
+    },
+    "sections": {
+      "assessment": "主病態: COPD急性増悪（J44.1）（入院14日目）。合併症 せん妄 (入院2日目発症) を認識、対応継続中。バイタルサインは前日より改善傾向 (頻呼吸は消失)。主要検査は改善傾向 (CRP 0.26 → 0.16 mg/dL)。主要検査は増悪 (クレアチニン 0.94 → 1.14 mg/dL)。直近24時間の検査所見: CRP 0.16 mg/dL [H] (前値 0.26)、クレアチニン 1.14 mg/dL [H] (前値 0.94)、PaCO2 46.0 mmHg [H] (前値 42.9)、PaO2 100.9 mmHg [H] (前値 96.9)。",
+      "objective": "BP 121/74 mmHg, HR 86 回/分, RR 13 回/分, SpO2 94% (RA), T 35.7°C (直近24時間: SpO2 最低 92%)。一般状態: 覚醒しているが注意が持続せず、見当識障害を認める。循環器、呼吸器、腹部、神経: 前日と著変なし",
+      "plan": "薬物療法継続: メロペネム 1g 静注 12時間毎、ヘパリン、サルブタモール、イプラトロピウム。食事: 常食。",
+      "subjective": "入院14日目。呼吸状態は安定 (RR 17 → 13、SpO2 97 → 94%)。"
+    },
+    "text": "S（主観） 入院14日目。呼吸状態は安定 (RR 17 → 13、SpO2 97 → 94%)。\nO（客観） BP 121/74 mmHg, HR 86 回/分, RR 13 回/分, SpO2 94% (RA), T 35.7°C (直近24時間: SpO2 最低 92%)。一般状態: 覚醒しているが注意が持続せず、見当識障害を認める。循環器、呼吸器、腹部、神経: 前日と著変なし\nA（評価） 主病態: COPD急性増悪（J44.1）（入院14日目）。合併症 せん妄 (入院2日目発症) を認識、対応継続中。バイタルサインは前日より改善傾向 (頻呼吸は消失)。主要検査は改善傾向 (CRP 0.26 → 0.16 mg/dL)。主要検査は増悪 (クレアチニン 0.94 → 1.14 mg/dL)。直近24時間の検査所見: CRP 0.16 mg/dL [H] (前値 0.26)、クレアチニン 1.14 mg/dL [H] (前値 0.94)、PaCO2 46.0 mmHg [H] (前値 42.9)、PaO2 100.9 mmHg [H] (前値 96.9)。\nP（計画） 薬物療法継続: メロペネム 1g 静注 12時間毎、ヘパリン、サルブタモール、イプラトロピウム。食事: 常食。"
+  }
+}

@@ -585,6 +585,13 @@ Neutral:
 - Spec: `docs/history/specs-archive/2026-07-03-tier1-3-alpha-min-2c-fixture-library-design.md`
 - Plan: `docs/history/plans-archive/2026-07-03-tier1-3-alpha-min-2c-fixture-library-plan.md`
 
+**修正 (Issue #3982):** golden は profile と variant ごとの `<profile>.golden.json`
+ではなく、1 document 1 ファイル
+(`tests/fixtures/patient_profiles/<profile>/<variant>/<document_id>.json`、
+`<variant>` は `template` または `llm-<tag>`) で保存する。同じ profile の別の
+document を動かす PR が同じファイルを書き換えないようにするため。各 document
+の内容は変わらない。
+
 ---
 
 ### AD-67 · Severity single source of truth (disease YAML canonical、hybrid c2)

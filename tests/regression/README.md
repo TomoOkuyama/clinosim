@@ -4,7 +4,8 @@ Opt-in pytest tier that verifies byte-level fidelity of per-profile golden snaps
 
 ## Scope — what belongs here
 
-- **Golden-file integrity**: every patient profile fixture under `tests/fixtures/patient_profiles/*.yaml` has a `<profile_id>.golden.json` snapshot. The tests confirm `clinosim.cli regenerate-goldens --profile <id>` output is byte-identical to the committed golden.
+- **Golden-file integrity**: every patient profile fixture under `tests/fixtures/patient_profiles/*.yaml` has per-document golden snapshots, `<profile_id>/<variant>/<document_id>.json` (`<variant>` is `template` or `llm-<tag>`, e.g. `llm-mock`; one file per document, Issue #3982). The tests confirm `clinosim regenerate-goldens --profile <id>` output has the same documents with the same content as the committed goldens: a missing, an extra or a changed document fails, the failure names the golden file (`<profile>/<variant>/<document_id>.json`) and prints the `regenerate-goldens` command for that profile and variant. To review a golden diff, read the changed files: each is one document.
+- **Comparison strictness**: `test_golden_comparison.py` pins the missing / extra / changed behaviour of the comparison itself; `test_profile_golden_integrity.py` pins the profile and golden-directory pairing.
 - **Narrative regression**: `test_narrative_profiles.py` runs the narrative generator on the fixtures and diffs against the committed narrative snapshot (AD-66 α-min-2c scope).
 
 ## Not in scope — belongs in `tests/e2e/`
