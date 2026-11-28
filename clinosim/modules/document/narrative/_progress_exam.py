@@ -584,14 +584,14 @@ def consciousness_assessment_line(daily: list[list], complications: list[str], l
     causes = t("list_sep.serial", lang).join(rules.work_up.get(code) or rules.work_up["en"])
     recorded = [c for c in complications if "_".join(c.strip().lower().split()) in rules.delirium_complications]
     if recorded:
-        from clinosim.modules.document.narrative._localization import _localize_complication
+        from clinosim.modules.clinical_course.complication_labels import complication_label
 
         return t(
             "progress.consciousness_delirium_workup",
             lang,
             a=levels[0],
             n=len(levels),
-            name=_localize_complication(recorded[0], lang),
+            name=complication_label(recorded[0], lang),
             causes=causes,
         )
     return t("progress.consciousness_differential_workup", lang, a=levels[0], n=len(levels), causes=causes)

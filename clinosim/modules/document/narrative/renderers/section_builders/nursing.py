@@ -11,7 +11,7 @@ function. The class methods of the same name become thin delegators so
 ``generator._build_<section>`` by name) stays unchanged.
 
 Uses module-level helpers only (``_resolve_staff_name``, ``_label``,
-``_localize_complication``, ``_lookup_nursing_content``, ``_o``, ``t``)
+``complication_label``, ``_lookup_nursing_content``, ``_o``, ``t``)
 plus lazy imports for the Issue #1333 chronic-condition display chain
 (``code_lookup`` + ``map_diagnosis_code``). No ``generator._*``
 dispatch needed in this cluster.
@@ -26,9 +26,9 @@ from clinosim.countries import country_code
 from clinosim.locale.i18n import t
 from clinosim.locale.loader import narrative_label as _label
 from clinosim.modules._shared import get_attr_or_key as _o
+from clinosim.modules.clinical_course.complication_labels import complication_label
 from clinosim.modules.document.narrative._as_of import in_force_at
 from clinosim.modules.document.narrative._drug_names import administered_drug_key, administered_drug_label
-from clinosim.modules.document.narrative._localization import _localize_complication
 from clinosim.modules.document.narrative._narrative_utils import (
     _lookup_nursing_content,
     encounter_died,
@@ -394,7 +394,7 @@ def build_nursing_admission_status(
     # Phase 1c-2 (2026-09-22): localize complication tokens (31 leaks
     # in JP p=500 admission_status audit — "経過中の合併症: urosepsis"
     # → "経過中の合併症: 尿路性敗血症").
-    comp_labels = [_localize_complication(str(c), lang) for c in comps[:3]]
+    comp_labels = [complication_label(str(c), lang) for c in comps[:3]]
     parts: list[str] = [t("nursing_admission_status.stay_head", lang, los=los)]
     if cc:
         parts.append(t("nursing_admission_status.admission_reason_line", lang, cc=cc))

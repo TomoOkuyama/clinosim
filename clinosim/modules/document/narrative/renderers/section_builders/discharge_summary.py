@@ -25,8 +25,8 @@ from clinosim.countries import country_code
 from clinosim.locale.i18n import t
 from clinosim.modules._shared import get_attr_or_key as _o
 from clinosim.modules.clinical_course.complication_dx import complication_diagnosis_code, diagnosis_category
+from clinosim.modules.clinical_course.complication_labels import complication_label
 from clinosim.modules.document.narrative._drug_names import administered_drug_label, order_drug_text
-from clinosim.modules.document.narrative._localization import _localize_complication
 from clinosim.modules.document.narrative._prescription_line import prescription_bits
 from clinosim.modules.document.narrative.renderers._shared_helpers import diagnosis_coded, secondary_diagnosis_codes
 from clinosim.modules.document.narrative.renderers.section_builders._registry import section, section_builder
@@ -251,7 +251,7 @@ def _secondary_diagnoses(ctx: NarrativeContext, diagnoses: list) -> list[str]:
         key = "_".join(token.strip().lower().split())
         carried = carried_by_name.get(key)
         if carried and carried.get("carrier") in ("chronic", "complication") and carried.get("carrying_code"):
-            label = _localize_complication(token, lang)
+            label = complication_label(token, lang)
             emitted, _display = diagnosis_coded(str(carried["carrying_code"]), country, lang, sex)
             if label and label not in names:
                 names.add(label)
@@ -264,7 +264,7 @@ def _secondary_diagnoses(ctx: NarrativeContext, diagnoses: list) -> list[str]:
         )
         if not token or (code and diagnosis_category(code) in seen):
             continue
-        label = _localize_complication(token, lang)
+        label = complication_label(token, lang)
         if label and label not in names:
             names.add(label)
             items.append(label)

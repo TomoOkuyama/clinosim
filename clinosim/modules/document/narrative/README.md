@@ -137,7 +137,11 @@ from clinosim.modules.document.narrative.semantic_check import check_narratives,
   `complication_names`, `normalized_complications` (`passes.py`,
   `context.py`); `clinosim.modules.clinical_course.complication_dx` —
   `complication_diagnosis_code`, `diagnosis_category`
-  (`renderers/section_builders/discharge_summary.py`).
+  (`renderers/section_builders/discharge_summary.py`);
+  `clinosim.modules.clinical_course.complication_labels` —
+  `complication_label` (the display label of a complication token, used by
+  the hospital-course, ICU-stay, progress-note, discharge-summary and
+  outpatient builders; the narrative package no longer defines it).
 - `clinosim.locale` (`i18n.t`, `loader`, `localized`, `free_text`),
   `clinosim.countries`, `clinosim.codes` — localization and
   code-display lookups.

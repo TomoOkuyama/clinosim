@@ -33,7 +33,7 @@ from clinosim.locale.i18n import t
 from clinosim.locale.localized import localized
 from clinosim.modules._shared import CO_DISEASE_SEVERITY
 from clinosim.modules._shared import get_attr_or_key as _o
-from clinosim.modules.document.narrative._localization import _localize_complication
+from clinosim.modules.clinical_course.complication_labels import complication_label
 from clinosim.modules.document.narrative._narrative_utils import is_neonate
 from clinosim.modules.document.narrative.renderers._shared_helpers import (
     chronic_condition_label,
@@ -185,10 +185,10 @@ def _compose_ap_assessment_from_state(ctx: NarrativeContext) -> str:
         # Phase 1c-2 (2026-09-22): the raw disease_id snake_case
         # token ("bacterial_pneumonia", "acute_myocardial_infarction")
         # leaked into JA narratives.
-        # ``_localize_complication`` covers the disease-id vocabulary
+        # ``complication_label`` covers the disease-id vocabulary
         # too because ``disease_id`` and complication tokens draw
         # from the same disease-YAML namespace.
-        disease_label = _localize_complication(disease, lang)
+        disease_label = complication_label(disease, lang)
         parts.append(t("ap_assessment.disease_severity_line", lang, disease=disease_label, severity=_sev))
     # Chronic backdrop — Issue #1333: route CIF base code through
     # map_diagnosis_code so display matches the FHIR emit-target.

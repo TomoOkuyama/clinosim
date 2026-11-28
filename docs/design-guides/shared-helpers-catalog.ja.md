@@ -96,6 +96,7 @@ Governing spec: [`code-mapping-and-localization-spec.ja.md`](code-mapping-and-lo
 | `clinosim/locale/localized.py` `localized(entry, lang, fallback=)` / `localized_field(record, base, lang)` / `label(catalog, section, key, lang)` | 言語マップの `lang` の値、無ければ英語、それも無ければ明示的な fallback。 |
 | `clinosim/locale/localized.py` `language_slot(entry, lang)` | 言語マップのちょうど 1 言語だけ (fallback なし。検査と dual-slot 出力用)。 |
 | `clinosim/locale/table.py` `localized_table(name)` / `LocalizedTable` | 内部 slug をキーとする名前付きの表示表・翻訳表。 |
+| `clinosim/modules/clinical_course/complication_labels.py` `complication_label(name, lang)` | 合併症トークンの表示ラベル (指定言語、次に英語、最後に整形したトークン)。文書とシミュレータのオーダー文が使う唯一の参照。 |
 | `clinosim/locale/i18n.py` `t(key, lang, **params)` | キーで引く対象言語のフレーズ (パラメータ埋め込み付き)。 |
 | `clinosim/locale/text.py` `resolve_text(value, language, country)` | YAML のテキスト項目 (文字列または言語マップ) を適切な言語で返す。 |
 | `clinosim/locale/ordinal.py` `ordinal_suffix(n, lang)` | 数値の英語序数接尾辞 (st/nd/rd/th、11-13 は th)。英語以外は空文字列。 |

@@ -188,11 +188,11 @@ def test_final_readings_stay_on_niv_before_a_death() -> None:
 
 
 def test_complication_label_reads_as_a_diagnosis() -> None:
-    from clinosim.modules.document.narrative.template_generator import _localize_complication
+    from clinosim.modules.clinical_course.complication_labels import complication_label
 
-    assert _localize_complication("respiratory_failure_requiring_niv", "ja") == "非侵襲的陽圧換気を要する呼吸不全"
-    assert "NPPV 適応" not in _localize_complication("respiratory_failure_requiring_niv", "ja")
-    assert _localize_complication("respiratory_failure_requiring_niv", "en") == (
+    assert complication_label("respiratory_failure_requiring_niv", "ja") == "非侵襲的陽圧換気を要する呼吸不全"
+    assert "NPPV 適応" not in complication_label("respiratory_failure_requiring_niv", "ja")
+    assert complication_label("respiratory_failure_requiring_niv", "en") == (
         "respiratory failure requiring non-invasive ventilation"
     )
 

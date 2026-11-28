@@ -65,7 +65,7 @@ def test_en_assessment_with_complications() -> None:
         _ctx("en", complications=["pneumothorax", "aspiration_pneumonia"])
     )
     # Phase 1c-2 (2026-09-22): complication tokens are localized via
-    # ``_localize_complication`` — the ``aspiration_pneumonia`` snake_case
+    # ``complication_label`` — the ``aspiration_pneumonia`` snake_case
     # slug now renders as "aspiration pneumonia" in EN output. Assert
     # the humanised form.
     assert "pneumothorax" in out

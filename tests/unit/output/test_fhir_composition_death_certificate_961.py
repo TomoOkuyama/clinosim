@@ -555,7 +555,7 @@ def test_dc_contributing_conditions_includes_chronic_and_complication_ja() -> No
     text, facts = build_dc_contributing_conditions(gen, ctx)
     assert "I25" in text or "慢性" in text
     # Phase 1d-72: complication tokens now go through
-    # _localize_complication, so JA output resolves ``pneumothorax``
+    # complication_label, so JA output resolves ``pneumothorax``
     # → 気胸 rather than emitting the raw English slug.
     assert "気胸" in text
     assert "pneumothorax" not in text

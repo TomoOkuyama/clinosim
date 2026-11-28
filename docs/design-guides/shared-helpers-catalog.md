@@ -96,6 +96,7 @@ Governing spec: [`code-mapping-and-localization-spec.md`](code-mapping-and-local
 | `clinosim/locale/localized.py` `localized(entry, lang, fallback=)` / `localized_field(record, base, lang)` / `label(catalog, section, key, lang)` | A language map entry in `lang`, then English, then an explicit fallback. |
 | `clinosim/locale/localized.py` `language_slot(entry, lang)` | Exactly one language of a map, with no fallback (for checks and dual-slot output). |
 | `clinosim/locale/table.py` `localized_table(name)` / `LocalizedTable` | Named display and translation tables keyed by internal slug. |
+| `clinosim/modules/clinical_course/complication_labels.py` `complication_label(name, lang)` | The display label of a complication token (requested language, then English, then the humanised token); the one lookup for documents and for the simulator's order text. |
 | `clinosim/locale/i18n.py` `t(key, lang, **params)` | A phrase by key in the target language, with parameters interpolated. |
 | `clinosim/locale/text.py` `resolve_text(value, language, country)` | A YAML text field (plain string or language map) in the right language. |
 | `clinosim/locale/ordinal.py` `ordinal_suffix(n, lang)` | The English ordinal suffix of a number (st/nd/rd/th, 11-13 th); empty for other languages. |

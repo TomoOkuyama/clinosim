@@ -168,7 +168,7 @@ def test_the_shipped_table_passes_the_guard() -> None:
 
 def test_the_sepsis_cardiomyopathy_label_names_septic_cardiomyopathy_not_takotsubo() -> None:
     """The token is declared by the sepsis protocol only, so its narrative label follows the code."""
-    from clinosim.modules.document.narrative._localization import _localize_complication
+    from clinosim.modules.clinical_course.complication_labels import complication_label
 
-    assert _localize_complication("stress_cardiomyopathy", "en") == "septic cardiomyopathy"
-    assert _localize_complication("stress_cardiomyopathy", "ja") == "敗血症性心筋症"
+    assert complication_label("stress_cardiomyopathy", "en") == "septic cardiomyopathy"
+    assert complication_label("stress_cardiomyopathy", "ja") == "敗血症性心筋症"

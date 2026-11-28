@@ -706,7 +706,7 @@ def test_localize_complication_ja_covers_common_tokens() -> None:
     localise to JA. Pre-fix the H100 JP p=500 template narrative surfaced
     610 raw-slug occurrences in assessment / admission_status /
     hospital_course sections."""
-    from clinosim.modules.document.narrative.template_generator import _localize_complication
+    from clinosim.modules.clinical_course.complication_labels import complication_label
 
     cases = [
         ("delirium", "せん妄"),
@@ -722,9 +722,9 @@ def test_localize_complication_ja_covers_common_tokens() -> None:
         ("perioperative_cardiac_event", "周術期心血管イベント"),
     ]
     for raw, ja in cases:
-        assert _localize_complication(raw, "ja") == ja, f"{raw!r} missed"
+        assert complication_label(raw, "ja") == ja, f"{raw!r} missed"
     # Unmapped tokens humanise (underscores → spaces) instead of raw leak.
-    assert _localize_complication("novel_never_seen_event", "ja") == "novel never seen event"
+    assert complication_label("novel_never_seen_event", "ja") == "novel never seen event"
 
 
 def test_localize_lab_name_ja_covers_common_labs() -> None:

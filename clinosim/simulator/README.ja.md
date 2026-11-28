@@ -101,7 +101,7 @@ clinosim test-disease bacterial_pneumonia --archetype treatment_resistant -n 5
   `Encounter` および他の全 CIF 形状。
 - `clinosim.modules.*` — 公開レジストリ経由でロードされる疾患 /
   観察 / 薬剤 / エンカウンター / 出力 / … プロバイダ。
-- `clinosim.modules.clinical_course` — 合併症の語彙: `complications` (イベントスキーマ、`build_complication`、`complication_names`)、`complication_dx` (コード化した合併症診断)、`delirium` (導出せん妄)。
+- `clinosim.modules.clinical_course` — 合併症の語彙: `complications` (イベントスキーマ、`build_complication`、`complication_names`)、`complication_dx` (コード化した合併症診断)、`delirium` (導出せん妄); `complication_labels.complication_label` (合併症オーダー文に書くラベル)。
 - `clinosim.locale` — 国別データ。
 - `clinosim.codes` — emit 時のコード lookup。
 

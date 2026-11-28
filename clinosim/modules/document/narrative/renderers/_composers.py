@@ -18,11 +18,9 @@ from typing import TYPE_CHECKING, Any
 from clinosim.countries import country_code, has_authored_narrative
 from clinosim.locale.i18n import t
 from clinosim.modules._shared import get_attr_or_key as _o
+from clinosim.modules.clinical_course.complication_labels import complication_label
 from clinosim.modules.document.narrative._as_of import recorded_by
 from clinosim.modules.document.narrative._delivery import delivery_mode, postpartum_day
-from clinosim.modules.document.narrative._localization import (
-    _localize_complication,
-)
 from clinosim.modules.document.narrative._narrative_utils import (
     _cc_altered_consciousness_keywords,
     _cc_keyword_positively_present,
@@ -560,7 +558,7 @@ def compose_progress_assessment_from_state(ctx: NarrativeContext) -> str:
 
     def with_onset(comps: list[tuple[str, int]]) -> list[str]:
         return [
-            t("progress.complication_with_onset", lang, name=_localize_complication(name, lang), day=onset_day + 1)
+            t("progress.complication_with_onset", lang, name=complication_label(name, lang), day=onset_day + 1)
             for name, onset_day in comps[:3]
         ]
 

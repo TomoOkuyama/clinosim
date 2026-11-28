@@ -84,7 +84,7 @@ def icu_step_down_at(ctx: NarrativeContext) -> datetime | None:
 def icu_transfer_reason(ctx: NarrativeContext, as_of: Any = None) -> str:
     """The complications that began on the transfer day (and by ``as_of``),
     localized and joined; ``""`` without one."""
-    from clinosim.modules.document.narrative._localization import _localize_complication
+    from clinosim.modules.clinical_course.complication_labels import complication_label
 
     lang = ctx.target_lang
     day = getattr(ctx, "icu_transferred_day", -1)
@@ -96,7 +96,7 @@ def icu_transfer_reason(ctx: NarrativeContext, as_of: Any = None) -> str:
         onset = parse_iso_datetime(_o(event, "onset_datetime", None), lenient=True)
         if as_of is not None and onset is not None and onset > as_of:
             continue
-        label = _localize_complication(name, lang)
+        label = complication_label(name, lang)
         if label not in names:
             names.append(label)
     return t("list_sep.serial", lang).join(names[:MAX_REASONS])

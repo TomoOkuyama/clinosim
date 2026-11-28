@@ -41,7 +41,8 @@ the next day".
   `normalized_complications`, `normalize_complication`), the coded diagnosis
   of a complication (`complication_dx.py`) and the delirium derived from a
   persistent reduced level of consciousness (`delirium.py`; Issues #3991, #3519,
-  #3673).
+  #3673), and the display label of a complication token
+  (`complication_labels.py`, Issue #3992).
 - **Out of scope**: state-vector semantics + coupling
   ([`clinosim.modules.physiology`](../physiology/README.md)); disease
   YAML schema itself
@@ -87,6 +88,9 @@ from clinosim.modules.clinical_course.complication_dx import (
     pending_tokens,                  # () -> tokens awaiting a code
     WORKING_DIAGNOSIS_SOURCE,        # provenance of a complication's working_diagnoses entry
     ComplicationDiagnosisCodes,      # model of reference_data/complication_diagnosis_codes.yaml
+)
+from clinosim.modules.clinical_course.complication_labels import (
+    complication_label,              # (name, lang) -> str — display label of a complication token: requested language, then English, then the humanised token (Issue #3992)
 )
 from clinosim.modules.clinical_course.delirium import (
     derive_delirium,                 # (vitals, susceptibility, admission_time, existing=()) -> entry or None
@@ -134,6 +138,7 @@ from clinosim.modules.clinical_course.delirium import (
 - `clinosim.types.clinical` — `StateChangeDirective`.
 - `clinosim.types.patient` — `PatientPhysiologicalProfile`.
 - `clinosim.datafiles` — `load_data_yaml` (the two complication YAMLs).
+- `clinosim.locale.loader` / `clinosim.locale.table` — `load_narrative_complications`, `LocalizedTable` (`complication_labels.py`, lazy import; the table `locale/shared/narrative_complications.yaml`).
 - `clinosim.modules.disease.protocol` — `load_all_disease_protocols`
   (lazy import in `complication_dx._table()`, to check that a
   `protocol_codes` entry names a protocol that declares the token).
@@ -200,6 +205,7 @@ clinosim/modules/clinical_course/
   _clinical_course_thresholds.py     residual threshold constants (Issue #637)
   _complication_risk_conditions.py   complication risk-factor vocabulary + ComplicationContext (Issue #2093)
   complications.py       complication-event schema helpers (moved from simulator/, Issue #3991)
+  complication_labels.py             complication_label: the display label of a complication token (Issue #3992)
   delirium.py            delirium derived from persistent reduced AVPU in a patient with
                          high delirium_susceptibility: complication entry (onset,
                          duration, resolution) and ICD-10-CM / ICD-10 F05 as a
