@@ -14,7 +14,7 @@ import pytest
 
 from clinosim.codes.drugs import drug_classes
 from clinosim.modules.document.narrative._safety_skips import safety_skip_line
-from clinosim.modules.order.supersede import drop_doses_after_hold
+from clinosim.modules.order.supersede import drop_doses_after_stop
 from clinosim.simulator import daily_loop as dl
 from clinosim.types.encounter import MedicationAdministration, Order, OrderStatus, OrderType
 from tests.unit.simulator.test_complication_treatment_3864 import (  # noqa: F401
@@ -96,7 +96,7 @@ def test_the_stopped_nsaids_doses_are_cut_from_the_stop_time(monkeypatch) -> Non
             ONSET_ORDER.replace(day=ONSET_ORDER.day + 1),
         )
     ]
-    kept = drop_doses_after_hold(run.orders, doses)
+    kept = drop_doses_after_stop(run.orders, doses)
     assert [m.scheduled_datetime.hour for m in kept] == [9]
     assert home.end_datetime == ONSET_ORDER
 

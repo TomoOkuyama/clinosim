@@ -1815,7 +1815,7 @@ def _complication_stop_orders(
     with ``planned_prophylaxis``, for the planned VTE prophylaxis drug. The
     marker stops the running order for the later actions at once; the post-stay
     steps flip its status and cut the doses charted from the marker on
-    (``supersede.drop_doses_after_hold``), so the stay's MAR draws do not
+    (``supersede.drop_doses_after_stop``), so the stay's MAR draws do not
     move. Draws nothing."""
     from clinosim.codes.drugs import get_drug
     from clinosim.modules._shared import COMPLICATION_HOLD_ORDER_ID_MARKER

@@ -67,7 +67,9 @@ ServiceRequest への `basedOn` を持つことを要求する
   置き換えられた旧 order を停止する POST_ENCOUNTER enricher。同一薬剤
   または登録済の class 切替 (β ラクタム同士の切替など) を対象とし、切替の
   投与枠にある旧薬剤の投与を落とし (`_supersede_thresholds.py`)、同時刻に
-  出た重複 order を取り消し、単回投与は対象外とする。Issue #2983)、
+  出た重複 order を取り消し、単回投与は対象外とする。Issue #2983。その前に
+  `drop_doses_after_stop` が、各 order をその後の最初の `DISCONTINUE:` 中止
+  marker の時刻で終え、それ以降の投与を除く。Issue #4015)、
   `prescription_closures` (`prescription_supersede.py`)、日次 loop 外
   発注の MAR helper (`placed_order_mar.py`)、体重 / 体表面積基準の
   投与量 (`absolute_dose.py`)、
@@ -151,6 +153,7 @@ from clinosim.modules.order.treatment_classifier import (
 from clinosim.modules.order.discontinue_flip import enrich_discontinue_flip  # (ctx) -> None
 from clinosim.modules.order.supersede import (
     enrich_supersede_orders,            # (ctx) -> None
+    drop_doses_after_stop,              # (orders, administrations) -> kept administrations (ends stopped orders)
     supersede_orders,                   # (orders, administrations) -> kept administrations (stops orders in place)
     close_orders_at_discharge,          # (encounters, orders, administrations) -> None
 )

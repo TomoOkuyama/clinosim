@@ -305,7 +305,7 @@ def test_the_prophylaxis_drug_is_stopped_when_a_bleed_holds_it(monkeypatch) -> N
 
 def test_doses_after_the_hold_are_dropped_after_the_stay() -> None:
     from clinosim.modules._shared import COMPLICATION_HOLD_ORDER_ID_MARKER, MED_STOP_ORDER_ID_MARKER
-    from clinosim.modules.order.supersede import drop_doses_after_hold
+    from clinosim.modules.order.supersede import drop_doses_after_stop
 
     order = _running_enoxaparin()
     marker = Order(
@@ -318,7 +318,7 @@ def test_doses_after_the_hold_are_dropped_after_the_stay() -> None:
     before = SimpleNamespace(order_id=order.order_id, scheduled_datetime=ONSET_ORDER - timedelta(hours=4))
     after = SimpleNamespace(order_id=order.order_id, scheduled_datetime=ONSET_ORDER + timedelta(hours=8))
     other = SimpleNamespace(order_id="ORD-E1-HM-09", scheduled_datetime=ONSET_ORDER + timedelta(hours=8))
-    kept = drop_doses_after_hold([order, marker], [before, after, other])
+    kept = drop_doses_after_stop([order, marker], [before, after, other])
     assert kept == [before, other]
     assert order.end_datetime == ONSET_ORDER
 
