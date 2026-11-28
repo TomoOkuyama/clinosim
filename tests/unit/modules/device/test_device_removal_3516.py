@@ -7,8 +7,8 @@ from datetime import date, datetime
 
 import pytest
 
+from clinosim.modules.device.device_removal import device_removal_rules, removal_date
 from clinosim.modules.device.engine import load_devices_config, place_devices_for_encounter
-from clinosim.simulator.device_removal import device_removal_rules, removal_date
 from clinosim.types.clinical import PhysiologicalState
 from clinosim.types.encounter import Encounter, EncounterType, Order
 from clinosim.types.output import CIFPatientRecord

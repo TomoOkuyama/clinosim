@@ -100,7 +100,7 @@ Cross-module invariants:
 | [`order/`](order/README.md) | Order placement + panel grouping + treatment classifier + AD-60 audit. |
 | [`procedure/`](procedure/README.md) | Surgical + bedside procedure + rehab session generation. |
 | [`imaging/`](imaging/README.md) | Imaging study + series + radiology report (Tier 1 #2 chain, AD-60 audit). |
-| [`device/`](device/README.md) | ICU device placement (CVC / catheter / ventilator, POST_ENCOUNTER order=70). |
+| [`device/`](device/README.md) | ICU device placement (CVC / catheter / ventilator, POST_ENCOUNTER order=70) and the catheter removal rule (`device_removal`). |
 | [`newborn/`](newborn/README.md) | Newborn birth-admission clinical workup (POST_ENCOUNTER order=90, Issue #1252). |
 
 ### Observations & therapy

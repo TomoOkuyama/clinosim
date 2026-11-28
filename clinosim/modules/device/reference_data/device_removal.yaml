@@ -1,7 +1,7 @@
 # When a urinary catheter or a central venous catheter is removed, and which
 # event placed it (Issue #3516).
 #
-# Read by clinosim/simulator/device_removal.py and applied by the device
+# Read by clinosim/modules/device/device_removal.py and applied by the device
 # enricher (modules/device/engine.py), which writes the placement and removal
 # dates on each DeviceRecord (FHIR Device status and DeviceUseStatement
 # timingPeriod follow them).

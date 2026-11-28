@@ -15,7 +15,7 @@ encounter に対して ICU デバイス (中心静脈カテーテル、
   (入院中の最悪 physiology state + 意識障害 (GCS < 13) + 挿管 procedure
   + YAML 条件 → device 集合。留置日 = 最初の挿入 procedure またはカテーテル
   order、無ければ ICU 転棟日。抜去日 = そのデバイスの適応が終了した日、
-  終了しなければ退院日 ([`simulator/device_removal.py`](../../simulator/device_removal.py))。
+  終了しなければ退院日 ([`device_removal.py`](device_removal.py))。
   同型の ICU デバイスが無い入院で挿入 procedure / order により入れた
   尿道・中心静脈カテーテルにも `origin="insertion"` の `DeviceRecord` を
   作る (HAI サンプリング対象外))、`load_devices_config` YAML loader、POST_ENCOUNTER
@@ -34,6 +34,16 @@ from clinosim.modules.device import (
     place_devices_for_encounter,     # (record, encounter, devices_config) -> list[DeviceRecord]
 )
 from clinosim.modules.device.enricher import enrich_device
+from clinosim.modules.device.device_removal import (
+    DeviceRemovalRules,              # reference_data/device_removal.yaml のモデル
+    device_removal_rules,            # () -> DeviceRemovalRules (キャッシュ)
+    to_date,                         # (value) -> date | None — datetime・date・ISO 文字列を日付にする
+    placing_date,                    # (rule, record, encounter) -> date | None — 最も早い挿入処置またはカテーテルのオーダー
+    surgery_dates,                   # (record, encounter) -> list[date]
+    removal_date,                    # (rule, *, placed, admitted, discharged, states, operations) -> (date | None, 適応)
+    extubation_date,                 # (record, encounter) -> date | None — 最後の人工呼吸中の測定の次の測定の日
+    noninvasive_ventilation_dates,   # (record, encounter) -> (最初の日, 抜去日 | None) | None
+)
 ```
 
 内部 helper (`engine.py`): `_evaluate_indications`,
@@ -57,6 +67,9 @@ from clinosim.modules.device.enricher import enrich_device
 - `clinosim.codes` — `code_exists` (`devices.yaml` の SNOMED code が
   登録済みであることを検証)。
 - `clinosim.datafiles` — `load_data_yaml`。
+- `clinosim.fired_counters` — `count` (リファクタリング証明用のカウンタ)。
+- `clinosim.modules.critical_care` — `escalation.icu_escalation_needed` (抜去規則は ICU 水準のケアが要らなくなるのを待つ)、`oxygen_course.oxygen_course_rules` (人工呼吸器と NIV のデバイス)。どちらも `device_removal.py` の遅延 import。
+- `clinosim.codes.snomed_concepts` — `SURGICAL_PROCEDURE`、`clinosim.timeutil` — `parse_iso_datetime`。
 - `clinosim.types.device` — `DeviceRecord`。
 - `clinosim.types.encounter` — `Encounter`, `EncounterType`。
 - `clinosim.types.output` — `CIFPatientRecord`。
@@ -66,7 +79,7 @@ from clinosim.modules.device.enricher import enrich_device
 
 ## 定数と設定
 
-`noninvasive_ventilator` entry (Issue #3705) は配置基準を持たない: ICU デバイスではなく、入院の測定が最初に NIV デバイスを持った日に配置し、最後の NIV 測定の次の測定の日に外す (`simulator/device_removal.py::noninvasive_ventilation_dates`)。
+`noninvasive_ventilator` entry (Issue #3705) は配置基準を持たない: ICU デバイスではなく、入院の測定が最初に NIV デバイスを持った日に配置し、最後の NIV 測定の次の測定の日に外す (`device_removal.py::noninvasive_ventilation_dates`)。
 
 `home_cpap` entry (Issue #3837) は在宅デバイス: `place_home_devices` が、慢性疾患に `home_for_conditions` の接頭辞 (`G47.3` 閉塞性睡眠時無呼吸。フォローアップの継続治療が CPAP 療法) を持つ全患者に `origin="home"` の `DeviceRecord` を作る。配置日は最初に記録された CPAP 療法 Procedure (`therapy_procedure_types`) の日、なければ疾患の発症日で、除去日は持たない。感染サンプリングの対象外 (`origin != icu_stay`)。乱数は使わない。
 
@@ -94,7 +107,7 @@ from clinosim.modules.device.enricher import enrich_device
 - Gate: ICU デバイスは `record.icu_transferred` が真かつ encounter type が
   `EncounterType.INPATIENT` の場合のみ。挿入 procedure / order のカテーテルは
   入院 encounter であれば対象。
-- [`simulator/reference_data/device_removal.yaml`](../../simulator/reference_data/device_removal.yaml)
+- [`reference_data/device_removal.yaml`](reference_data/device_removal.yaml)
   — デバイス型ごとの留置契機と抜去の適応 (術後: 最終手術の翌日、厳密な
   intake / output またはモニタリング: 最低留置日数後)。いずれも ICU レベルの
   ケアが不要になってから。出典は CDC / HICPAC の CAUTI ガイドライン (2009) と
@@ -107,9 +120,11 @@ from clinosim.modules.device.enricher import enrich_device
 clinosim/modules/device/
   __init__.py                        load_devices_config + place_devices_for_encounter 再 export
   engine.py                          indication 評価 + デバイス配置
+  device_removal.py                  カテーテルの留置契機・抜去日・抜管日・NIV の日 (Issue #3516, #3535, #3705, #4000)
   enricher.py                        POST_ENCOUNTER enricher
   reference_data/
     devices.yaml                     デバイスカタログ + indication 条件
+    device_removal.yaml              カテーテルの留置契機と抜去の適応
 ```
 
 **`audit.py` は存在しない** — 検証は下記 test で担保。

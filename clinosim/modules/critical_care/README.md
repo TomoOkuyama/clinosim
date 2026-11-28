@@ -128,7 +128,7 @@ registered with `register_builtin_enrichers`.
 | Terminal course | [`clinosim/simulator/terminal_course.py`](../../simulator/terminal_course.py) | The oxygen course of the final readings of a death. |
 | Vitals pipeline | [`clinosim/simulator/vitals_pipeline.py`](../../simulator/vitals_pipeline.py) | The oxygen course per reading, the ventilator and NIV rewrite, and the oxygen thresholds. |
 | Unknown-condition path | [`clinosim/simulator/unknown_condition.py`](../../simulator/unknown_condition.py) | An `OxygenCourse` across the stay's readings. |
-| Device removal | [`clinosim/simulator/device_removal.py`](../../simulator/device_removal.py) | `icu_escalation_needed` and the ventilation and NIV rules (they move to the device module in Issue #4000). |
+| Device removal | [`clinosim/modules/device/device_removal.py`](../device/device_removal.py) | `icu_escalation_needed` and the ventilation and NIV rules. |
 
 ## Testing
 
