@@ -32,7 +32,7 @@ anticoagulant a complication started during the stay (order id with
 `-COMPTX-`, Issue #3864) does not remove the prophylaxis given before it: the
 prophylaxis ends at that order (and is not given when it was earlier); a stop
 marker for the prophylaxis drug written by a bleeding complication cuts its
-doses after the stay (`order.supersede.drop_doses_after_hold`).
+doses after the stay (`order.supersede.drop_doses_after_stop`).
 
 **Out of scope (post-MVP)**:
 - Stress-ulcer prophylaxis (PPI on ICU) — separate protocol.
