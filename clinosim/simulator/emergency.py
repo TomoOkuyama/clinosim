@@ -12,6 +12,7 @@ from clinosim import determinism
 from clinosim.codes.hl7_encounter import ActPriority, DischargeDisposition
 from clinosim.codes.valuesets import code_by_chronic_prefix
 from clinosim.countries import country_slot, lang_for
+from clinosim.fired_counters import count
 from clinosim.locale.free_text import localize_drug_name, localize_free_text
 from clinosim.locale.i18n import t
 from clinosim.locale.loader import order_test_display, treatment_intent_display
@@ -1120,6 +1121,7 @@ def _simulate_ed_visit(
         if _mb_cond in load_impression_templates():
             record.extensions["_disease_id"] = _mb_cond
         try:
+            count("enricher.context.post_encounter.emergency")
             run_stage(
                 POST_ENCOUNTER,
                 EnricherContext(

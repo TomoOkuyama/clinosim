@@ -13,6 +13,7 @@ from clinosim.codes.hl7_encounter import ActPriority, AdmitSource, DischargeDisp
 from clinosim.codes.procedures import country_procedure_code
 from clinosim.codes.valuesets import concept_group
 from clinosim.countries import lang_for
+from clinosim.fired_counters import count
 from clinosim.locale.free_text import localize_dose_text
 from clinosim.locale.i18n import t
 from clinosim.locale.loader import (
@@ -1544,6 +1545,7 @@ def _simulate_outpatient_visit(
         if spec.get("imaging"):
             record.extensions["_disease_id"] = chronic_code
         try:
+            count("enricher.context.post_encounter.outpatient")
             run_stage(
                 POST_ENCOUNTER,
                 EnricherContext(

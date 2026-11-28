@@ -34,6 +34,7 @@ from datetime import datetime, timedelta
 import numpy as np
 
 from clinosim import determinism
+from clinosim.fired_counters import count
 from clinosim.locale.i18n import t
 from clinosim.modules.critical_care.oxygen_course import OxygenCourse
 from clinosim.modules.encounter.engine import create_inpatient_encounter
@@ -438,6 +439,7 @@ def _simulate_unknown_condition(
     if config is not None:
         from clinosim.simulator.enrichers import POST_ENCOUNTER, EnricherContext, run_stage
 
+        count("enricher.context.post_encounter.unknown_condition")
         run_stage(
             POST_ENCOUNTER,
             EnricherContext(

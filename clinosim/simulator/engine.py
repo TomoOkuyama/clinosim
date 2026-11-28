@@ -202,6 +202,7 @@ def run_beta(
     # numbering (AD-54). Each enricher uses its own sub-seed; the main random stream
     # (and golden files) is untouched (AD-16).
     register_builtin_enrichers()
+    fired_counters.count("enricher.context.post_population")
     run_stage(
         POST_POPULATION,
         EnricherContext(
@@ -297,6 +298,7 @@ def run_beta(
     # (e.g. billing, devices, care-coordination write to CIFPatientRecord.extensions).
     # RM-3: pass roster so immunization enricher can populate
     # ImmunizationRecord.administered_by from the nurse pool.
+    fired_counters.count("enricher.context.post_records")
     run_stage(
         POST_RECORDS,
         EnricherContext(

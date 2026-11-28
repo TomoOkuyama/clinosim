@@ -603,6 +603,7 @@ def _run_post_encounter_stage(
         record.extensions = {}
     record.extensions["_disease_id"] = disease_id
 
+    count("enricher.context.post_encounter.inpatient")
     run_stage(
         POST_ENCOUNTER,
         EnricherContext(
