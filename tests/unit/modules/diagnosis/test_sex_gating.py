@@ -12,8 +12,8 @@ O00–O9A pregnancy, C50–C63 sex-specific malignancies) was silently
 emit-able onto opposite-sex patients whenever the RNG happened to pick it.
 
 Fix: canonical lock list lives at
-``clinosim/simulator/reference_data/icd10_sex_restrictions.yaml``; every dispatch
-site funnels through ``clinosim.simulator.sex_gating.is_sex_locked_for``.
+``clinosim/modules/diagnosis/reference_data/icd10_sex_restrictions.yaml``; every dispatch
+site funnels through ``clinosim.modules.diagnosis.sex_gating.is_sex_locked_for``.
 Differential picker walks candidates (non-RNG); static tables skip.
 
 These tests exercise the helper directly + spot-check the fixed engine
@@ -25,7 +25,7 @@ before it reaches a p=1000 review.
 from __future__ import annotations
 
 from clinosim.modules.diagnosis.engine import get_current_diagnosis_code
-from clinosim.simulator.sex_gating import (
+from clinosim.modules.diagnosis.sex_gating import (
     is_sex_locked_for,
     pick_sex_compatible_dx_code,
 )

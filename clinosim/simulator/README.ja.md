@@ -238,7 +238,6 @@ clinosim/simulator/
   _perinatal_complications.py  分娩合併症が記録に残すもの: `perinatal.yaml complications.effects` による
                          血圧の上書き・検査結果・薬剤オーダー (Issue #3661/#3662)
   complications.py       合併症イベントスキーマヘルパー
-  sex_gating.py          ICD-10 診断 dispatch の性別ゲート
   unknown_condition.py   疾患プロトコルを持たない慢性疾患のハンドリング
   encounter_setup.py     エンカウンター構築・終了の共通手順 (オーダー紐付け、
                          admit source / disposition / priority 設定)
@@ -355,7 +354,6 @@ CLI サブコマンドハンドラ (12 ファイル):
   reference_data/adl_functional_ceilings.yaml  認知症 CDR 病期による病前 Barthel 上限 (adl_ceiling.py)
   reference_data/chronic_propagation.yaml     慢性疾患の伝播 (helpers.py)
   reference_data/diagnosis_rules.yaml         診断コーディング規則 (diagnosis_rules.py)
-  reference_data/icd10_sex_restrictions.yaml  ICD-10 の性別ゲート (sex_gating.py)
   reference_data/permissive_hypertension_hold.yaml  許容性高血圧の間、収縮期血圧が上限未満なら保留する降圧薬 (permissive_hypertension.py)
   reference_data/renal_medication_rules.yaml  腎機能別投与規則 (medication_pipeline.py, discharge_rx.py)
   reference_data/renal_antibiotic_dosing.yaml  抗菌薬の腎機能別用量区分 (renal_antibiotic_dose.py)

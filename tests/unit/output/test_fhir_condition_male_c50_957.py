@@ -17,9 +17,9 @@ leaf on the emitted ``Condition.code``:
 * JP ICD-10 has no per-sex C50 subcategory — the JP mapping stays
   identity for both sexes.
 
-Unit-level guards (parser, mapper, sex-gate) live in the sibling test
-files (``test_sex_gating.py``, ``test_diagnosis_code_mapping.py``,
-``test_population_demographics.py``). This file exercises the actual
+Unit-level guards (parser, mapper, sex-gate) live in other test files
+(``tests/unit/modules/diagnosis/test_sex_gating.py``,
+``test_diagnosis_code_mapping.py``, ``test_population_demographics.py``). This file exercises the actual
 FHIR builder to prove the plumbing lines up end-to-end.
 """
 

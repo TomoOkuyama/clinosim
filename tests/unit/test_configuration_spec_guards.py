@@ -184,6 +184,7 @@ def test_not_yet_modeled_stays_empty() -> None:
 @pytest.mark.parametrize(
     "rel",
     [
+        "diagnosis/reference_data/icd10_sex_restrictions.yaml",
         "order/reference_data/medication_supersede.yaml",
         "observation/reference_data/lab_aliases.yaml",
         "observation/reference_data/lab_constants.yaml",
@@ -191,7 +192,7 @@ def test_not_yet_modeled_stays_empty() -> None:
     ],
 )
 def test_guard_sees_the_issue_2844_files(rel: str) -> None:
-    """The four files modeled in issue #2844 are recognised as validated."""
+    """The files modeled in issue #2844 (and the diagnosis sex-restriction table) are recognised as validated."""
     covered, _ = _validated_reference_yamls()
     module, _, name = rel.split("/")
     assert (module, name) in covered
@@ -256,7 +257,6 @@ def test_simulator_models_forbid_unknown_keys_and_are_frozen() -> None:
     [
         "chronic_propagation.yaml",
         "diagnosis_rules.yaml",
-        "icd10_sex_restrictions.yaml",
         "renal_medication_rules.yaml",
         "statin_monitoring.yaml",
     ],

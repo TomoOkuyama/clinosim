@@ -61,8 +61,8 @@ def implied_chronic_codes_to_add(
     age-restricted codes for younger patients (Issue #2286), and, for a code
     with a configured prevalence, the patients the per-patient hash draw leaves out.
     """
+    from clinosim.modules.diagnosis.sex_gating import is_sex_locked_for
     from clinosim.modules.disease.protocol import load_disease_protocol
-    from clinosim.simulator.sex_gating import is_sex_locked_for
 
     try:
         implied = list(load_disease_protocol(disease_id).implied_chronic_codes)
