@@ -17,7 +17,7 @@ from typing import Any
 
 from clinosim.codes import system_key_for
 from clinosim.types.clinical import ClinicalDiagnosis
-from clinosim.types.encounter import Encounter, EncounterType, Order
+from clinosim.types.encounter import Encounter, EncounterType, IntakeOutputRecord, Order
 from clinosim.types.procedure import ProcedureRecord, RehabSession
 
 # Visits that admit and discharge nobody (Issue #3691).
@@ -119,6 +119,35 @@ def fit_rehab_sessions_in_stay(
         for s in sessions
         if s.session_date >= start and (end is None or s.session_date + timedelta(minutes=s.duration_minutes) <= end)
     ]
+
+
+def cut_open_stay_at_snapshot(
+    snapshot_dt: datetime,
+    procedures: Iterable[ProcedureRecord],
+    rehab_sessions: Iterable[RehabSession],
+    io_records: Iterable[IntakeOutputRecord],
+) -> tuple[list[ProcedureRecord], list[RehabSession], list[IntakeOutputRecord]]:
+    """What a stay still open at the snapshot holds of its per-day generators (AD-32, Issue #4038).
+
+    The simulated stay runs to its planned end; nothing dated after
+    ``snapshot_dt`` (the end of the snapshot day) is kept, as for its labs,
+    vitals, orders and administrations. A procedure that starts after it is
+    dropped, one still running at it ends at it; a rehabilitation session that
+    does not end by it and an intake / output record of a later day are dropped.
+    """
+    kept_procedures = []
+    for p in procedures:
+        if p.start_datetime > snapshot_dt:
+            continue
+        if p.end_datetime > snapshot_dt:
+            p.end_datetime = snapshot_dt
+            p.duration_minutes = int((snapshot_dt - p.start_datetime).total_seconds() // 60)
+        kept_procedures.append(p)
+    return (
+        kept_procedures,
+        fit_rehab_sessions_in_stay(rehab_sessions, datetime.min, snapshot_dt),
+        [r for r in io_records if r.date <= snapshot_dt.date()],
+    )
 
 
 _ECHO_PROCEDURE = "echocardiography"

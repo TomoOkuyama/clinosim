@@ -94,6 +94,7 @@ from clinosim.simulator.encounter_setup import (
     align_echo_procedures_to_imaging,
     attach_orders,
     clamp_to_window,
+    cut_open_stay_at_snapshot,
     encounter_diagnosis,
     fit_procedures_in_stay,
     fit_rehab_sessions_in_stay,
@@ -1234,6 +1235,9 @@ def _simulate_patient(
     # Issue #3451: an echo is one study — its procedure takes the imaging study's
     # time, which for a via-ED admission is the ED work-up time (Issue #3434).
     align_echo_procedures_to_imaging(procedures, all_orders)
+    # Issue #4038 (AD-32): what the stay generates per day after the snapshot is not generated.
+    if snapshot_dt and encounter.status == EncounterStatus.IN_PROGRESS:
+        procedures, rehab_sessions, all_io = cut_open_stay_at_snapshot(snapshot_dt, procedures, rehab_sessions, all_io)
 
     microbiology = _derive_microbiology(
         disease_id=disease_id,
