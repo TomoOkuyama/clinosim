@@ -125,6 +125,11 @@ from clinosim.modules.document.narrative.semantic_check import check_narratives,
 - `clinosim.modules.health_checkup.engine` — `checkup_lab_names`
   (`renderers/section_builders/jp_clins.py` で lazy import)。
 - `clinosim.simulator` — `log` (`passes.py`)。
+- `clinosim.modules.renal.aki_response` — `aki_active_from_records`、
+  `fever_persists_from_records`、`metabolic_findings_unresolved_from_records`
+  (退院指導のゲート。`renderers/_resolvers.py`)、
+  `discharge_findings_unresolved_from_records` (看護の退院行。
+  `renderers/section_builders/nursing.py`)。
 - `clinosim.modules.clinical_course.complications` —
   `complication_names`, `normalized_complications` (`passes.py`,
   `context.py`)。`clinosim.modules.clinical_course.complication_dx` —

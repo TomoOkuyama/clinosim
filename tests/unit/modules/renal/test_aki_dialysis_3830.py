@@ -11,7 +11,7 @@ from datetime import datetime, timedelta
 import pytest
 
 from clinosim.modules.physiology.engine import derive_lab_values
-from clinosim.simulator.renal_replacement import (
+from clinosim.modules.renal.renal_replacement import (
     decay_dialysis_clearance,
     renal_replacement_due,
     renal_replacement_rules,

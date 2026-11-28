@@ -8,7 +8,7 @@ from datetime import datetime, timedelta
 import pytest
 
 from clinosim.modules.clinical_course.complications import build_complication
-from clinosim.simulator.aki_response import date_aki_complications
+from clinosim.modules.renal.aki_response import date_aki_complications
 from clinosim.types.encounter import OrderResult
 
 pytestmark = pytest.mark.unit

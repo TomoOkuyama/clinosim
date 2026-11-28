@@ -62,7 +62,7 @@ Cross-module invariants:
   per country. Code systems come from
   [`clinosim.codes`](../codes/data/).
 
-## Module index (39 modules)
+## Module index (40 modules)
 
 <!-- Re-run `find clinosim/modules -mindepth 1 -maxdepth 1 -type d -exec test -e {}/__init__.py \; -print | wc -l` on new-module PRs to keep this count current. -->
 
@@ -84,6 +84,7 @@ Cross-module invariants:
 | Module | Purpose |
 | --- | --- |
 | [`physiology/`](physiology/README.md) | Physiology state engine — every lab / vital / medication response derives from it. |
+| [`renal/`](renal/README.md) | Renal care decisions — antibiotic renal dose bands, AKI response (held drugs, discharge gate), renal replacement. |
 | [`clinical_course/`](clinical_course/README.md) | Trajectory archetype + daily `StateChangeDirective` engine; the complication vocabulary (event schema, coded complication diagnosis, derived delirium). |
 | [`longitudinal/`](longitudinal/README.md) | Year-indexed trajectory engine — one `YearSnapshot` per sim year in `PersonRecord.longitudinal_history`, read via `state_at`. |
 | [`disease/`](disease/README.md) | Disease-protocol registry (36 YAMLs) + severity + acuity + drug-vocabulary. |

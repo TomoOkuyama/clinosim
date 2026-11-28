@@ -11,12 +11,12 @@ import numpy as np
 import pytest
 
 from clinosim.modules.order.engine import enrich_medication_order, protocol_medication_orders
-from clinosim.simulator.medication_pipeline import _generate_mar
-from clinosim.simulator.renal_antibiotic_dose import (
+from clinosim.modules.renal.renal_antibiotic_dose import (
     RenalDoseContext,
     apply_renal_dose,
     cockcroft_gault_ml_min,
 )
+from clinosim.simulator.medication_pipeline import _generate_mar
 from clinosim.types.encounter import Order, OrderResult
 from clinosim.types.staff import StaffRoster
 

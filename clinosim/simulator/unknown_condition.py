@@ -49,6 +49,7 @@ from clinosim.modules.physiology.engine import (
     scenario_flags_from_protocol,
 )
 from clinosim.modules.population.engine import LifeEvent
+from clinosim.modules.renal.renal_antibiotic_dose import RenalDoseContext
 from clinosim.modules.staff.engine import (
     FALLBACK_NURSE_ID,
     FALLBACK_PHYSICIAN_ID,
@@ -79,7 +80,6 @@ from clinosim.simulator.encounter_setup import attach_orders, encounter_diagnosi
 from clinosim.simulator.hospital_ops import pick_ward, resolve_department
 from clinosim.simulator.lab_pipeline import patient_true_labs, relate_egfr_to_creatinine
 from clinosim.simulator.oxygen_course import OxygenCourse
-from clinosim.simulator.renal_antibiotic_dose import RenalDoseContext
 from clinosim.types.clinical import ConditionEvent
 from clinosim.types.config import HealthcareSystemConfig, SimulatorConfig
 from clinosim.types.encounter import (

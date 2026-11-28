@@ -1,0 +1,39 @@
+# renal — 腎機能に基づく診療判断
+
+## 目的
+腎機能が入院中の診療に何をもたらすかを決める: 静注抗菌薬の用量と間隔、急性腎障害 (AKI) が続く間の保留薬と退院の延期、間欠的血液透析。これらの判断とその参照データを所有する。腎臓の状態は `physiology`、用量の算術は `order` が持つ (設計 `docs/superpowers/specs/2026-11-28-modular-hooks-design.md` 3.2 節)。
+
+## 入力
+- 入院中の `OrderResult` (クレアチニン・カリウム・総 CO2・乳酸) と `VitalSignRecord` (体温)。
+- 用量判断には `Order`、患者 (年齢・性別・受診に記録された体重)、`RenalDoseContext` (結果と国)。
+- 透析の実施には `PhysiologicalState`。
+
+## 出力
+- 書き換えた抗菌薬 `Order` (用量・単位・頻度・表示名・意図の注記・`renal_crcl_ml_min`・`renal_dose_adjusted`)。
+- `AkiCourse`、検査で発症日を確定した AKI 合併症、退院判定の真偽値と延長日数。
+- 血液透析の実施 (`start_session` が `state.dialysis_clearance` を設定し、`decay_dialysis_clearance` で効果が薄れる)。
+- 乱数は引かず、CIF へ直接は書かない。
+
+## 依存
+- `drug_safety.hyperkalemia` (カリウム治療閾値) と `population.encounter_anthropometry` (記録された体重)。どちらも遅延 import。
+- `codes.drugs`、`countries`、`datafiles`、`locale`、`types`、`fired_counters`。
+
+## 確定仕様
+
+### 抗菌薬の腎機能別用量区分 (`renal_antibiotic_dose.py`)
+- クレアチニンクリアランスは、入院時の年齢・受診に記録された体重・判断時刻までに結果が出た直近のクレアチニン (なければ入院中の最初の結果) による Cockcroft-Gault 推定値。未成年、またはクレアチニンか体重から出せないときは `None`。
+- 載っている薬剤と国は、オーダーの初回投与時にオーダーごとに一度だけ区分を得る (記録済みのクリアランスを持つオーダーは再判断しない)。単回投与・経口・載っていない薬剤や国・クリアランスのない患者は書かれたままにする。区分によって書かれたオーダーより頻回にはならない。
+- 区分は用量係数、1 日の絶対用量または 1 回 mg の用量、間隔を持つ。`first_dose_unchanged` は添付文書が維持用量の表と別に定める初回用量を保つ。値と添付文書の出典は `reference_data/renal_antibiotic_dosing.yaml`。
+- `prophylaxis/renal_dose.py` の Cockcroft-Gault は端の意味論が異なる 2 つ目の実装で、このモジュールは変更しない。
+
+### AKI 対応 (`aki_response.py`)
+- 全てのクレアチニン結果に KDIGO 2012 の定義 (推奨 2.1.1) をかける。障害は、定義を満たした最初の結果から、障害開始後のピークから `recovery_fall_fraction` 低下した結果が出るまで継続とみなす。
+- 直近のクレアチニンが定義を満たす間、保留対象薬の予定投与は保留し、退院時も同じ薬剤を処方から外す。乳酸が保留閾値以上の間はメトホルミンも保留する。
+- AKI 合併症は、定義を満たした最初のクレアチニンの時点を発症とし、日次ループが記録した日より前にはせず、入院中のどのクレアチニンも満たさないときは記録しない。
+- 退院判定は、AKI が回復に向かっていない、発熱が続く、腎不全のカリウム・総 CO2 が続く、直近に血液透析を行った、のいずれかの間、延長上限の範囲で入院を続ける。上限に達した入院は施設への退院で終わる。値と出典は `reference_data/aki_response.yaml`。
+
+### 腎代替療法 (`renal_replacement.py`)
+- その日のカリウムまたは総 CO2 が適応を満たし、腎機能が回復しておらず、適応が `medical_response_days` 日前に既にあった入院日に透析 1 回が必要になる。1 回の実施で有効クリアランスが上がり、効果が薄れるとともに検査値が戻る。値と出典は `reference_data/renal_replacement.yaml`。
+
+### このモジュールに含めないもの
+MAR の保留チェーンと `reference_data/renal_medication_rules.yaml` (`drug_safety` へ)、2 つの Cockcroft-Gault 実装の統一と指示時点での用量決定 (設計 5.1・5.2 節の、後続の別途証明する段階)。

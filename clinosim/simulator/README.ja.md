@@ -102,6 +102,7 @@ clinosim test-disease bacterial_pneumonia --archetype treatment_resistant -n 5
 - `clinosim.modules.*` — 公開レジストリ経由でロードされる疾患 /
   観察 / 薬剤 / エンカウンター / 出力 / … プロバイダ。
 - `clinosim.modules.clinical_course` — 合併症の語彙: `complications` (イベントスキーマ、`build_complication`、`complication_names`)、`complication_dx` (コード化した合併症診断)、`delirium` (導出せん妄); `complication_labels.complication_label` (合併症オーダー文に書くラベル)。
+- `clinosim.modules.renal` — 腎機能に基づく診療判断: `renal_antibiotic_dose` (`RenalDoseContext`, `apply_renal_dose`, `keeps_first_dose`, `creatinine_clearance`)、`aki_response` (AKI の経過、AKI・乳酸による保留、退院判定)、`renal_replacement` (血液透析)。
 - `clinosim.locale` — 国別データ。
 - `clinosim.codes` — emit 時のコード lookup。
 
@@ -200,18 +201,6 @@ clinosim/simulator/
                          中止マーカー。退院処方には他の全身抗菌薬を載せず、投与の残りを継続)
   vasopressor_initiation.py  記録された平均血圧が輸液後も低い場合に昇圧薬を開始する
                          (固定病日ではなく生理状態駆動, Issue #3332)
-  renal_replacement.py   内科的治療後もカリウム (治療閾値以上) または総 CO2 (10 以下) が続く AKI への間欠的血液透析: 1 回ごとに
-                         dialysis_acute の処置を記録し、状態の dialysis_clearance を通じてカリウム・重炭酸・クレアチニン・尿素が
-                         改善して戻る。直近の透析は退院を延期する (Issue #3830, KDIGO 2012 5.1.1)
-  aki_response.py        急性腎障害 (KDIGO のクレアチニン基準): 活動期間中の薬剤保留
-                         (最初に定義を満たしてからピークの 10% 低下まで継続, #3538)、
-                         乳酸高値中のメトホルミン保留 (#3539)、退院判定 (Issue #3281)、
-                         AKI の発症日を定義を最初に満たしたクレアチニンの時刻にする (#3642)、
-                         発熱は専用のより長い上限まで在院を延長し、それでも発熱が続く
-                         患者は自宅でなく施設へ退院 (#3637)。腎不全のカリウム高値 (高カリウム血症の
-                         治療閾値以上) や総 CO2 低値 (10 mmol/L 以下) も同様に在院を延長し、上限に達しても
-                         クレアチニンが回復しない、またはこれらが続く滞在は施設へ退院するため、
-                         転帰が「治癒・軽快」になることはない (#3830)
   device_removal.py      尿道・中心静脈カテーテルの留置契機と、適応が終了して
                          抜去する日 (Issue #3516)
   discharge_rx.py        退院時処方ビルダー
@@ -340,7 +329,6 @@ CLI サブコマンドハンドラ (12 ファイル):
   reference_data/diagnosis_rules.yaml         診断コーディング規則 (diagnosis_rules.py)
   reference_data/permissive_hypertension_hold.yaml  許容性高血圧の間、収縮期血圧が上限未満なら保留する降圧薬 (permissive_hypertension.py)
   reference_data/renal_medication_rules.yaml  腎機能別投与規則 (medication_pipeline.py, discharge_rx.py)
-  reference_data/renal_antibiotic_dosing.yaml  抗菌薬の腎機能別用量区分 (renal_antibiotic_dose.py)
   reference_data/sleep_study.yaml             ポリソムノグラフィー結果の AHI 重症度帯 (sleep_study.py)
   reference_data/statin_monitoring.yaml       脂質モニタリング / スタチン調整 (statin_monitoring.py)
   reference_data/vasoactive_hold.yaml         昇圧薬・強心薬の持続投与中に保留する薬 (medication_pipeline.py)
@@ -353,8 +341,6 @@ CLI サブコマンドハンドラ (12 ファイル):
   reference_data/maintenance_iv_fluid.yaml    維持輸液オーダーの終了条件 (maintenance_iv_fluid.py)
   reference_data/ketoacidosis_resolution.yaml DKA の改善基準と静注から皮下インスリンへの移行 (ketoacidosis_resolution.py)
   reference_data/mixed_condition.yaml         混合入院の併存疾患の遅れた認識・回復・オーダー統合 (mixed_condition.py)
-  reference_data/renal_replacement.yaml       透析の適応・1 回の効果・戻り (renal_replacement.py)
-  reference_data/aki_response.yaml            AKI の判定・AKI 中に保留する薬剤・退院判定 (aki_response.py)
   reference_data/device_removal.yaml          カテーテルの留置契機と抜去の適応 (device_removal.py)
   reference_data/implied_chronic_prevalence.yaml  入院が含意する慢性疾患の有病率 (implied_chronic.py)
 ```

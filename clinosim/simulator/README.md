@@ -106,6 +106,7 @@ Concrete consequences:
   encounter / output / … providers loaded through their public
   registries.
 - `clinosim.modules.clinical_course` — the complication vocabulary: `complications` (event schema, `build_complication`, `complication_names`), `complication_dx` (coded complication diagnoses) and `delirium` (derived delirium); `complication_labels.complication_label` (the label written into complication order text).
+- `clinosim.modules.renal` — renal care decisions: `renal_antibiotic_dose` (`RenalDoseContext`, `apply_renal_dose`, `keeps_first_dose`, `creatinine_clearance`), `aki_response` (the AKI course, the AKI and lactate holds, the discharge gate) and `renal_replacement` (hemodialysis).
 - `clinosim.locale` — country-specific data.
 - `clinosim.codes` — code lookup at emit time.
 
@@ -215,21 +216,6 @@ clinosim/simulator/
   vasopressor_initiation.py  starts a vasopressor from the recorded mean arterial
                          pressure (low despite fluids) instead of a fixed day
                          (Issue #3332)
-  renal_replacement.py   intermittent hemodialysis for AKI whose potassium (>= treatment threshold) or total CO2
-                         (<= 10) persists after the medical response: a dialysis_acute Procedure per session, which
-                         sets the state's dialysis_clearance so potassium, bicarbonate, creatinine and urea improve
-                         and rebound; recent sessions defer discharge (Issue #3830, KDIGO 2012 5.1.1)
-  aki_response.py        acute kidney injury (KDIGO creatinine definition): drugs held
-                         while it is active (sticky from the first result meeting the definition until
-                         a 10% fall from the peak, #3538), metformin held while lactate
-                         is high (#3539), the discharge gate (Issue #3281), and the AKI onset
-                         dated at the first creatinine that meets the definition (#3642),
-                         and a fever extends the stay up to its own, longer cap; a patient still
-                         febrile then is discharged to a facility, not home (#3637); the potassium (at or
-                         above the hyperkalemia threshold) or total CO2 (at or below 10 mmol/L) of unrecovered
-                         kidney failure keeps a patient in hospital the same way, and a stay that
-                         reaches the cap with the creatinine not recovering, or these, is discharged
-                         to a facility, so its outcome is never improved (#3830)
   device_removal.py      urinary / central venous catheter placement and removal:
                          the event that placed it and the day its indication
                          ended (Issue #3516)
@@ -369,7 +355,6 @@ Reference data (`reference_data/`, 22 YAMLs):
   reference_data/diagnosis_rules.yaml         diagnosis-coding rules (diagnosis_rules.py)
   reference_data/permissive_hypertension_hold.yaml  antihypertensives held during permissive hypertension while SBP is below the limit (permissive_hypertension.py)
   reference_data/renal_medication_rules.yaml  renal dosing rules (medication_pipeline.py, discharge_rx.py)
-  reference_data/renal_antibiotic_dosing.yaml  antibiotic renal dose bands (renal_antibiotic_dose.py)
   reference_data/sleep_study.yaml             AHI severity bands of the polysomnography result (sleep_study.py)
   reference_data/statin_monitoring.yaml       lipid monitoring / statin titration (statin_monitoring.py)
   reference_data/vasoactive_hold.yaml         drugs held during vasopressor / inotrope infusions (medication_pipeline.py)
@@ -382,8 +367,6 @@ Reference data (`reference_data/`, 22 YAMLs):
   reference_data/maintenance_iv_fluid.yaml    when the maintenance IV-fluid order is stopped (maintenance_iv_fluid.py)
   reference_data/ketoacidosis_resolution.yaml DKA resolution criteria and the IV-to-subcutaneous insulin transition (ketoacidosis_resolution.py)
   reference_data/mixed_condition.yaml         late recognition, recovery and order merge of a mixed admission's co-disease (mixed_condition.py)
-  reference_data/renal_replacement.yaml       hemodialysis indication, session effect and rebound (renal_replacement.py)
-  reference_data/aki_response.yaml            AKI detection, drugs held during AKI, discharge gate (aki_response.py)
   reference_data/device_removal.yaml          catheter placing events and the indications that end them (device_removal.py)
   reference_data/implied_chronic_prevalence.yaml  prevalence of the chronic conditions a stay implies (implied_chronic.py)
 ```

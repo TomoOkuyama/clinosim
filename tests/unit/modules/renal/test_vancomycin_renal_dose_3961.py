@@ -12,13 +12,13 @@ import pytest
 from pydantic import ValidationError
 
 from clinosim.modules.order.engine import enrich_medication_order, protocol_medication_orders
-from clinosim.simulator.medication_pipeline import _generate_mar
-from clinosim.simulator.renal_antibiotic_dose import (
+from clinosim.modules.renal.renal_antibiotic_dose import (
     RenalAntibioticDosing,
     RenalDoseContext,
     _rules,
     apply_renal_dose,
 )
+from clinosim.simulator.medication_pipeline import _generate_mar
 from clinosim.types.encounter import Order, OrderResult
 from clinosim.types.staff import StaffRoster
 

@@ -1,7 +1,7 @@
 # Renal replacement therapy (intermittent hemodialysis) for AKI whose
 # hyperkalemia or severe metabolic acidosis persists (Issue #3830).
 #
-# Read by clinosim/simulator/renal_replacement.py (`renal_replacement_rules`)
+# Read by clinosim/modules/renal/renal_replacement.py (`renal_replacement_rules`)
 # and applied in the inpatient daily loop (simulator/daily_loop.py).
 #
 # Rule. On a hospital day whose resulted potassium is at or above the

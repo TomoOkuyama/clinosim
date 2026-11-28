@@ -138,7 +138,7 @@ def creatinine_clearance(
     by the renal dosing of antibiotics and of the anticoagulants a complication
     starts (Issue #3864)."""
     from clinosim.modules.population.encounter_anthropometry import encounter_weight_kg
-    from clinosim.simulator.aki_response import aki_response_rules
+    from clinosim.modules.renal.aki_response import aki_response_rules
 
     rules = _rules()
     dob = getattr(patient, "date_of_birth", None)

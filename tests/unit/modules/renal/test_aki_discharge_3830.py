@@ -7,7 +7,7 @@ from datetime import datetime, timedelta
 
 import pytest
 
-from clinosim.simulator.aki_response import (
+from clinosim.modules.renal.aki_response import (
     aki_course,
     aki_response_rules,
     discharge_extension_days,

@@ -1,7 +1,7 @@
 # Acute kidney injury during the stay: drugs held, and the discharge gate
 # (Issue #3281).
 #
-# Read by clinosim/simulator/aki_response.py (`aki_response_rules`) and applied
+# Read by clinosim/modules/renal/aki_response.py (`aki_response_rules`) and applied
 # in the inpatient daily loop (simulator/daily_loop.py) and the discharge
 # prescription (simulator/discharge_rx.py):
 #
