@@ -21,7 +21,7 @@ scenarios:
     patient: {age: 72, sex: M}
     force_complications: [{name: hospital_acquired_pneumonia, day: 2}]
     expect:
-      all: [complication.antibiotic.ordered, admission.via_ed]
+      all: [complication.antibiotic.ordered, admission.via_ed, log.event.hai.enricher_run]
 
   - id: antibiotic_uti_after_stroke
     disease: cerebral_infarction
