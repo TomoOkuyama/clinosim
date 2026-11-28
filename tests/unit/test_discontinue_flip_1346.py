@@ -24,8 +24,8 @@ from types import SimpleNamespace
 from typing import Any
 
 from clinosim.modules.order.discontinue_flip import _drug_key, enrich_discontinue_flip
-from clinosim.simulator.enrichers import EnricherContext
 from clinosim.types.encounter import Order, OrderStatus, OrderType
+from clinosim.types.enricher import EnricherContext
 
 
 def _mk_ctx(records: list[Any]) -> EnricherContext:

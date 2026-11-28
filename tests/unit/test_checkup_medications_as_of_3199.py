@@ -65,8 +65,8 @@ def test_without_a_timeline_the_current_medications_apply() -> None:
 
 def test_the_checkup_record_carries_the_medications_of_the_checkup_date() -> None:
     from clinosim.modules.health_checkup.engine import _patient_selected, enrich_health_checkup
-    from clinosim.simulator.enrichers import EnricherContext
     from clinosim.types.config import SimulatorConfig
+    from clinosim.types.enricher import EnricherContext
 
     pid = next(f"POP-{i:06d}" for i in range(1000) if _patient_selected(f"POP-{i:06d}"))
     patient = PatientProfile(patient_id=pid, age=55, sex="M")

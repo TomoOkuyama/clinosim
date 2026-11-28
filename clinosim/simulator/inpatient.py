@@ -588,11 +588,8 @@ def _run_post_encounter_stage(
     ``docs/history/plans-archive/p6-god-function-split-plan.md`` remain as
     follow-up work).
     """
-    from clinosim.simulator.enrichers import (
-        POST_ENCOUNTER,
-        EnricherContext,
-        run_stage,
-    )
+    from clinosim.simulator.enrichers import POST_ENCOUNTER, run_stage
+    from clinosim.types.enricher import EnricherContext
 
     # Store disease_id in extensions for enrichers that need it (e.g. imaging
     # enricher for impression template selection). Modules read via:

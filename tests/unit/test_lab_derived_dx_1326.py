@@ -27,7 +27,7 @@ from clinosim.modules.diagnosis.lab_derived_dx import (
     LAB_DERIVED_AKI_SOURCE_TAG,
     enrich_lab_derived_dx,
 )
-from clinosim.simulator.enrichers import EnricherContext
+from clinosim.types.enricher import EnricherContext
 
 
 def _mk_lab(name: str, value: float, when: datetime) -> Any:

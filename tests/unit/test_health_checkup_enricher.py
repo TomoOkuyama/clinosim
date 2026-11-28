@@ -7,8 +7,8 @@ import pytest
 
 def _make_ctx(country: str, opt_in: bool, records: list) -> object:
     """SimulatorConfig + EnricherContext を最小構成で組み立てる。"""
-    from clinosim.simulator.enrichers import EnricherContext
     from clinosim.types.config import SimulatorConfig
+    from clinosim.types.enricher import EnricherContext
 
     cfg = SimulatorConfig(country=country, modules={"health_checkup": opt_in})
     return EnricherContext(config=cfg, master_seed=42, records=records)

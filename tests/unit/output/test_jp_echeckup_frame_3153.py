@@ -96,8 +96,8 @@ def test_the_checkup_has_a_real_attending_physician() -> None:
     from clinosim.modules.health_checkup.engine import _patient_selected, enrich_health_checkup
     from clinosim.modules.staff.engine import generate_roster
     from clinosim.simulator._setup import _load_hospital_ops as load_hospital_ops
-    from clinosim.simulator.enrichers import EnricherContext
     from clinosim.types.config import SimulatorConfig
+    from clinosim.types.enricher import EnricherContext
     from clinosim.types.output import CIFPatientRecord
     from clinosim.types.patient import PatientProfile
 

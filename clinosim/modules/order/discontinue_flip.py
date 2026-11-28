@@ -39,8 +39,8 @@ from datetime import datetime
 
 from clinosim.locale.i18n import t
 from clinosim.modules._shared import MED_STOP_ORDER_ID_MARKER
-from clinosim.simulator.enrichers import EnricherContext
 from clinosim.types.encounter import OrderStatus, OrderType
+from clinosim.types.enricher import EnricherContext
 
 # Clinical-course archetype token localization was moved to
 # ``clinosim/locale/shared/narrative_archetypes.yaml`` (Phase 1d-1).

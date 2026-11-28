@@ -41,25 +41,17 @@ from __future__ import annotations
 import logging
 import time
 from collections.abc import Callable
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from typing import Any
 
 from clinosim.country_profile import country_profile
+from clinosim.types.enricher import EnricherContext
 
 logger = logging.getLogger(__name__)
 
 POST_POPULATION = "post_population"
 POST_ENCOUNTER = "post_encounter"
 POST_RECORDS = "post_records"
-
-
-@dataclass
-class EnricherContext:
-    config: Any
-    master_seed: int
-    population: Any = None
-    records: list[Any] = field(default_factory=list)
-    roster: Any = None  # StaffRoster | None — passed by inpatient simulator for nursing_enricher
 
 
 @dataclass

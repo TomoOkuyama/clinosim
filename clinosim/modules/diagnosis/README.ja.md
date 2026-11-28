@@ -103,7 +103,7 @@ seed offset 無し)。
   import)。Condition を割り当てる全 dispatch site が `is_sex_locked_for`
   を呼ぶ。simulator の `helpers.py` (`chronic_code_from_discharge`) と
   `implied_chronic.py` (`implied_chronic_codes_to_add`) はここから import する。
-- `clinosim.simulator.enrichers` — `EnricherContext`
+- `clinosim.types.enricher` — `EnricherContext`
   (`lab_derived_dx.py`)。
 - `clinosim.modules.diagnosis._diagnosis_thresholds` — 全 working /
   confirmed cutoff、age-prior 調整、neutral-LR fallback

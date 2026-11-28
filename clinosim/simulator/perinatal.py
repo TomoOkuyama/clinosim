@@ -1435,7 +1435,8 @@ def simulate_delivery_encounter(
     # are physically real inpatient stays. Guarded on ``config is not
     # None`` for test parity (the enricher stage requires config.country).
     if config is not None:
-        from clinosim.simulator.enrichers import POST_ENCOUNTER, EnricherContext, run_stage
+        from clinosim.simulator.enrichers import POST_ENCOUNTER, run_stage
+        from clinosim.types.enricher import EnricherContext
 
         # `config` is annotated `object | None` (kept for enricher-hook
         # parity), narrow to SimulatorConfig locally so mypy resolves

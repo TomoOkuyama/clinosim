@@ -1534,11 +1534,8 @@ def _simulate_outpatient_visit(
     # document_enricher (order=95) dispatches OUTPATIENT_SOAP for OUTPATIENT encounters.
     # Only fires when config is provided (engine.py passes it; cli test-ed does not).
     if config is not None:
-        from clinosim.simulator.enrichers import (
-            POST_ENCOUNTER,
-            EnricherContext,
-            run_stage,
-        )
+        from clinosim.simulator.enrichers import POST_ENCOUNTER, run_stage
+        from clinosim.types.enricher import EnricherContext
 
         # Issue #2870: a screening's imaging reads with its protocol's report
         # templates (the imaging enricher's transient ``_disease_id`` key).

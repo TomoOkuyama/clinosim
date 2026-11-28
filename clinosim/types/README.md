@@ -58,6 +58,7 @@ path:
 | `diagnosis.py` | Diagnosis event types | ❌ import direct |
 | `document.py` | Document / narrative types | ❌ import direct |
 | `drug_safety.py` | `SafetyVerdict`, `SafetySkipEntry`, `Severity` (drug-safety verdicts) | ❌ import direct |
+| `enricher.py` | `EnricherContext` (the context every enricher receives) | ❌ import direct |
 | `family_history.py` | Family history types | ❌ import direct |
 | `hai.py` | Healthcare-associated infection types | ❌ import direct |
 | `imaging.py` | Imaging study / report types | ❌ import direct |

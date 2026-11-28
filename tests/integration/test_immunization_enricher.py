@@ -4,7 +4,7 @@ pytestmark = pytest.mark.integration
 
 
 def _ctx(records, country="US", snapshot=None, seed=123):
-    from clinosim.simulator.enrichers import EnricherContext
+    from clinosim.types.enricher import EnricherContext
 
     class _Cfg:
         def __init__(self, country, snapshot_date):

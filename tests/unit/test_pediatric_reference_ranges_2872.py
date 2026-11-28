@@ -167,8 +167,8 @@ def test_child_true_labs_centre_on_the_pediatric_interval() -> None:
 
 def test_news2_is_not_scored_under_16() -> None:
     from clinosim.modules.observation.nursing_enricher import enrich_nursing
-    from clinosim.simulator.enrichers import EnricherContext
     from clinosim.types.encounter import VitalSignRecord
+    from clinosim.types.enricher import EnricherContext
     from clinosim.types.output import CIFPatientRecord
     from clinosim.types.patient import PatientProfile
 

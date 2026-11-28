@@ -111,7 +111,7 @@ offset).
   `is_sex_locked_for`: the simulator's `helpers.py`
   (`chronic_code_from_discharge`) and `implied_chronic.py`
   (`implied_chronic_codes_to_add`) import it from here.
-- `clinosim.simulator.enrichers` — `EnricherContext`
+- `clinosim.types.enricher` — `EnricherContext`
   (`lab_derived_dx.py`).
 - `clinosim.modules.diagnosis._diagnosis_thresholds` — every
   working / confirmed cutoff, age-prior adjustment, neutral-LR

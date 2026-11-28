@@ -9,8 +9,8 @@ import pytest
 @pytest.mark.parametrize(("age", "expected"), [(0, 0), (5, 5), (None, 70)])
 def test_morse_fall_history_reads_the_recorded_age(monkeypatch, age, expected) -> None:
     from clinosim.modules.observation import nursing, nursing_enricher
-    from clinosim.simulator.enrichers import EnricherContext
     from clinosim.types.encounter import ADLAssessment
+    from clinosim.types.enricher import EnricherContext
     from clinosim.types.output import CIFPatientRecord
     from clinosim.types.patient import PatientProfile
 

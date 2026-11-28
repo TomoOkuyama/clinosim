@@ -1109,11 +1109,8 @@ def _simulate_ed_visit(
     # dispatches ED_NOTE + ED_TRIAGE_NOTE for EMERGENCY encounters.
     # Only fires when config is provided (engine.py passes it; cli test-ed does not).
     if config is not None:
-        from clinosim.simulator.enrichers import (
-            POST_ENCOUNTER,
-            EnricherContext,
-            run_stage,
-        )
+        from clinosim.simulator.enrichers import POST_ENCOUNTER, run_stage
+        from clinosim.types.enricher import EnricherContext
 
         # Issue #3294: the visit's imaging reads with the report templates of
         # its condition (the imaging enricher's transient ``_disease_id`` key),
