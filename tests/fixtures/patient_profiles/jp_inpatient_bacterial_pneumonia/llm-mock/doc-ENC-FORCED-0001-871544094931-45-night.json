@@ -1,0 +1,27 @@
+{
+  "document_id": "doc-ENC-FORCED-0001-871544094931-45-night",
+  "encounter_id": "ENC-FORCED-0001-871544094931",
+  "narrative": {
+    "facts_used": [
+      "ctx.shift",
+      "ctx.author_practitioner_id",
+      "ctx.vitals.shift",
+      "ctx.vitals.shift.pain",
+      "ctx.intake_output_records.previous_day",
+      "ctx.orders.diet.shift",
+      "ctx.adl_assessments.shift",
+      "ctx.medications.today",
+      "ctx.day_index"
+    ],
+    "generated_at": "2024-06-23T08:00:00+09:00",
+    "generator": "llm-mock",
+    "generator_metadata": {
+      "day_index": 8,
+      "generator": "template",
+      "lang": "ja",
+      "shift": "night"
+    },
+    "sections": {},
+    "text": "【看護記録(深夜)】 入院 9 日目\n記録者: 中井 柊\n患者状態: BP 122/68, HR 94, SpO2 96%, T 35.1°C。\n与薬: アンピシリン/スルバクタム。\n疼痛の訴えなし (NRS 0)。\n前日 (6/22) の水分出納: 摂取 907 mL、排出 950 mL (うち尿 353 mL)、バランス -43 mL。\n食事: 常食、摂食は自立、前日の経口摂取量 907 mL。\nADL: Barthel 指数 75/100 (軽度介助)、移動は介助歩行、排泄は一部介助。必要な介助を実施。"
+  }
+}

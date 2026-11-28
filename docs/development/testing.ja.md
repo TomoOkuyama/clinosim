@@ -47,6 +47,29 @@ CI は全 push + PR で `tests/integration/test_full_reproducibility.py`
 job も毎日実行するので、回帰がコードのランド前に merge gate を trip
 します。
 
+### narrative golden (`tests/regression`)
+
+`tests/fixtures/patient_profiles/` の canonical patient profile には narrative
+golden があり、CI が全 PR で比較します (AD-66、Issue #3982)。golden は 1 document
+1 ファイル、`<profile>/<variant>/<document_id>.json` です。`<variant>` は `template`
+または `llm-<tag>` (現状 `llm-mock`)。
+
+```bash
+export CLINOSIM_JP_CLINS_PKG_DIR=<package>            # JP profile に必要
+pytest -m regression tests/regression -q              # 比較
+clinosim regenerate-goldens --all                     # template golden を再生成
+clinosim regenerate-goldens --all --provider mock     # llm-mock golden を再生成
+clinosim regenerate-goldens --profile <p> --provider mock   # 1 profile・1 variant だけ
+```
+
+再生成は決定論的 (ファイル名は document id、キーはソート済み、末尾改行あり) で、
+実行した profile と variant のディレクトリだけを書き換え、生成されなくなった
+document のファイルを削除し、変更が無ければ no-op (`git status` がクリーン) です。
+比較は document の欠落・余剰・変更のいずれでも失敗し、ファイル名を示します。PR
+が変えるのは動かした document のファイルだけで、衝突するのは同じ document を
+動かした 2 つの PR だけです。衝突は base 側のファイルを採り、rebase して該当
+profile と variant を再生成して解消します。JSON を手で merge しないこと。
+
 ### リファクタリングの検証 (`scripts/refactor-diff.sh`)
 
 リファクタリングは出力を一切変えてはならず、その証明は移したコードが実際に

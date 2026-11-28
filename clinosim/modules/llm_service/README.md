@@ -204,8 +204,8 @@ Individual files:
 - [`tests/unit/test_clinical_documents.py`](../../../tests/unit/test_clinical_documents.py)
   — cross-module document emission guards.
 - Fixture packs under [`tests/fixtures/patient_profiles/`](../../../tests/fixtures/patient_profiles/)
-  — `*.llm-expectations.yaml` + `*.llm-mock.golden.json` per-profile
-  golden narratives used by the mock provider.
+  — `*.llm-expectations.yaml` + `<profile>/llm-mock/<document_id>.json`
+  per-profile, per-document golden narratives used by the mock provider.
 
 ## Ownership
 

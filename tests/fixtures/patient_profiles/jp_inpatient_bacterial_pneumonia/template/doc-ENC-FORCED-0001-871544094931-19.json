@@ -1,0 +1,48 @@
+{
+  "document_id": "doc-ENC-FORCED-0001-871544094931-19",
+  "encounter_id": "ENC-FORCED-0001-871544094931",
+  "narrative": {
+    "facts_used": [
+      "ctx.vitals.today",
+      "physical_exam_findings.smooth_recovery.day_17",
+      "ctx.exam.unchanged_from_previous_day",
+      "ctx.day_index",
+      "ctx.clinical_course_archetype"
+    ],
+    "generated_at": "2024-07-02T18:50:00+09:00",
+    "generator": "template",
+    "generator_metadata": {
+      "day_index": 17,
+      "generator": "template",
+      "lang": "ja",
+      "raw_text_rejoin": {
+        "order": [
+          [
+            "S（主観）",
+            "subjective"
+          ],
+          [
+            "O（客観）",
+            "objective"
+          ],
+          [
+            "A（評価）",
+            "assessment"
+          ],
+          [
+            "P（計画）",
+            "plan"
+          ]
+        ],
+        "separator": "\n"
+      }
+    },
+    "sections": {
+      "assessment": "主病態: 肺炎（J18.9）（入院18日目）。",
+      "objective": "BP 121/67 mmHg, HR 98 回/分, RR 14 回/分, SpO2 100% (RA), T 35.9°C (直近24時間: HR 最大 102 回/分)。循環器: 頻脈改善傾向。一般状態、呼吸器、腹部、神経: 前日と著変なし",
+      "plan": "薬物療法継続: アンピシリン/スルバクタム、ヘパリン。食事: 常食。",
+      "subjective": "入院18日目。呼吸状態は安定 (RR 18 → 14、SpO2 100%)。"
+    },
+    "text": "S（主観） 入院18日目。呼吸状態は安定 (RR 18 → 14、SpO2 100%)。\nO（客観） BP 121/67 mmHg, HR 98 回/分, RR 14 回/分, SpO2 100% (RA), T 35.9°C (直近24時間: HR 最大 102 回/分)。循環器: 頻脈改善傾向。一般状態、呼吸器、腹部、神経: 前日と著変なし\nA（評価） 主病態: 肺炎（J18.9）（入院18日目）。\nP（計画） 薬物療法継続: アンピシリン/スルバクタム、ヘパリン。食事: 常食。"
+  }
+}

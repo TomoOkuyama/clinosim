@@ -1,0 +1,50 @@
+{
+  "document_id": "doc-ENC-FORCED-0001-710895237827-03",
+  "encounter_id": "ENC-FORCED-0001-710895237827",
+  "narrative": {
+    "facts_used": [
+      "composed:progress_note_soap_en",
+      "ctx.progress_subjective.state_composed.en",
+      "ctx.vitals[day_1].en",
+      "ctx.progress_assessment.state_composed.en",
+      "ctx.progress_plan.state_composed.en",
+      "ctx.day_index",
+      "ctx.clinical_course_archetype"
+    ],
+    "generated_at": "2024-06-16T04:16:00Z",
+    "generator": "template",
+    "generator_metadata": {
+      "day_index": 1,
+      "generator": "template",
+      "lang": "en",
+      "raw_text_rejoin": {
+        "order": [
+          [
+            "S:",
+            "subjective"
+          ],
+          [
+            "O:",
+            "objective"
+          ],
+          [
+            "A:",
+            "assessment"
+          ],
+          [
+            "P:",
+            "plan"
+          ]
+        ],
+        "separator": "\n"
+      }
+    },
+    "sections": {
+      "assessment": "Problem: Type 2 diabetes mellitus with ketoacidosis without coma (E11.10), hospital day 2. Vital signs improving compared with the previous day (reduced consciousness resolved). Vital signs improving compared with the previous day (tachypnea, low SpO2 improved, not yet sustained). Notable labs (past 24 h): HbA1c 11.8 % [H].",
+      "objective": "BP 113/73 mmHg, HR 97 bpm, RR 16 /min, SpO2 95% (RA), T 35.8°C (past 24 h: HR max 109 bpm, SpO2 min 94%)",
+      "plan": "Continue current medications: Enoxaparin, Insulin, Regular, Human, Normal Saline, Potassium Chloride. Diet changed to NPO (nothing by mouth). Discharge planning in progress (home).",
+      "subjective": "Hospital day 2. Tolerating initial therapy without adverse reaction."
+    },
+    "text": "S: Hospital day 2. Tolerating initial therapy without adverse reaction.\nO: BP 113/73 mmHg, HR 97 bpm, RR 16 /min, SpO2 95% (RA), T 35.8°C (past 24 h: HR max 109 bpm, SpO2 min 94%)\nA: Problem: Type 2 diabetes mellitus with ketoacidosis without coma (E11.10), hospital day 2. Vital signs improving compared with the previous day (reduced consciousness resolved). Vital signs improving compared with the previous day (tachypnea, low SpO2 improved, not yet sustained). Notable labs (past 24 h): HbA1c 11.8 % [H].\nP: Continue current medications: Enoxaparin, Insulin, Regular, Human, Normal Saline, Potassium Chloride. Diet changed to NPO (nothing by mouth). Discharge planning in progress (home)."
+  }
+}

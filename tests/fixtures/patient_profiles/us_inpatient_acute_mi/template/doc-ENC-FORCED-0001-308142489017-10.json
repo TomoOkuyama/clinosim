@@ -1,0 +1,50 @@
+{
+  "document_id": "doc-ENC-FORCED-0001-308142489017-10",
+  "encounter_id": "ENC-FORCED-0001-308142489017",
+  "narrative": {
+    "facts_used": [
+      "composed:progress_note_soap_en",
+      "ctx.progress_subjective.state_composed.en",
+      "ctx.vitals[day_8].en",
+      "ctx.progress_assessment.state_composed.en",
+      "ctx.progress_plan.state_composed.en",
+      "ctx.day_index",
+      "ctx.clinical_course_archetype"
+    ],
+    "generated_at": "2024-06-23T04:16:00Z",
+    "generator": "template",
+    "generator_metadata": {
+      "day_index": 8,
+      "generator": "template",
+      "lang": "en",
+      "raw_text_rejoin": {
+        "order": [
+          [
+            "S:",
+            "subjective"
+          ],
+          [
+            "O:",
+            "objective"
+          ],
+          [
+            "A:",
+            "assessment"
+          ],
+          [
+            "P:",
+            "plan"
+          ]
+        ],
+        "separator": "\n"
+      }
+    },
+    "sections": {
+      "assessment": "Problem: Acute myocardial infarction, unspecified (I21.9), hospital day 9. Post-procedure day 8 (Percutaneous coronary intervention (PCI)). Vital signs improving compared with the previous day (oxygen therapy resolved). Vital signs improving compared with the previous day (tachypnea, low SpO2 improved, not yet sustained). Notable labs (past 24 h): troponin I 30.881 ng/mL [H] (prior 51.749; troponin elevation), CK-MB 15.7 ng/mL [H] (prior 21.1).",
+      "objective": "BP 119/74 mmHg, HR 93 bpm, RR 15 /min, SpO2 96% (RA), T 37.1°C (past 24 h: RR max 21 /min, SpO2 min 93%)",
+      "plan": "Continue current medications: Aspirin, Ticagrelor, Heparin, Nitroglycerin. Diet changed to Regular diet. Discharge planning in progress (home).",
+      "subjective": "Hospital day 9. Day before planned discharge; symptoms stable, discharge instructions reviewed."
+    },
+    "text": "S: Hospital day 9. Day before planned discharge; symptoms stable, discharge instructions reviewed.\nO: BP 119/74 mmHg, HR 93 bpm, RR 15 /min, SpO2 96% (RA), T 37.1°C (past 24 h: RR max 21 /min, SpO2 min 93%)\nA: Problem: Acute myocardial infarction, unspecified (I21.9), hospital day 9. Post-procedure day 8 (Percutaneous coronary intervention (PCI)). Vital signs improving compared with the previous day (oxygen therapy resolved). Vital signs improving compared with the previous day (tachypnea, low SpO2 improved, not yet sustained). Notable labs (past 24 h): troponin I 30.881 ng/mL [H] (prior 51.749; troponin elevation), CK-MB 15.7 ng/mL [H] (prior 21.1).\nP: Continue current medications: Aspirin, Ticagrelor, Heparin, Nitroglycerin. Diet changed to Regular diet. Discharge planning in progress (home)."
+  }
+}

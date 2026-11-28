@@ -1,0 +1,27 @@
+{
+  "document_id": "doc-ENC-FORCED-0001-710895237827-12-night",
+  "encounter_id": "ENC-FORCED-0001-710895237827",
+  "narrative": {
+    "facts_used": [
+      "ctx.shift",
+      "ctx.author_practitioner_id",
+      "ctx.vitals.shift",
+      "ctx.vitals.shift.pain",
+      "ctx.intake_output_records.previous_day",
+      "ctx.devices.shift",
+      "ctx.orders.diet.shift",
+      "ctx.adl_assessments.shift",
+      "ctx.day_index"
+    ],
+    "generated_at": "2024-06-17T08:00:00Z",
+    "generator": "llm-mock",
+    "generator_metadata": {
+      "day_index": 2,
+      "generator": "template",
+      "lang": "en",
+      "shift": "night"
+    },
+    "sections": {},
+    "text": "[Nursing Shift Note - night shift] Day 3\nRecorded by: Clara Pittman\nPatient status: BP 118/73, HR 95, SpO2 98%, T 35.5°C.\nabdominal pain reported, NRS 3.\nPrevious day (6/16) fluid balance: intake 2511 mL, output 2892 mL (urine 2251 mL), net -381 mL.\nCentral venous catheter in place; insertion site and securement observation continued.\nDiet: Regular diet, feeding independent, oral intake the previous day 1339 mL.\nADL: Barthel Index 80/100 (minimal assistance); mobility walks with help, toileting needs partial help. Assistance provided as needed."
+  }
+}

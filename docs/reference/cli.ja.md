@@ -201,14 +201,18 @@ day-N vs day-M 追記)。export 済み FHIR ディレクトリで実行。
 
 AD-66 α-min-2c golden narrative bootstrap。
 `tests/fixtures/patient_profiles/` 下の canonical 患者 profile に
-対する golden を再生成。
+対する golden を再生成。1 document 1 ファイル:
+`<profile>/<variant>/<document_id>.json` (`<variant>` は `template` または
+`llm-<tag>`)。実行は再生成する profile と variant のディレクトリだけを書き換え、
+生成されなくなった document のファイルを削除し、document が 1 件も生成されない
+場合は何も削除せず失敗する。
 
 | Option | Default | 説明 |
 | --- | --- | --- |
 | `--profile NAME` \ | `--all` | (どちらか必須) | 単一 profile 名、または全 profile |
-| `--provider NAME` | `template` | `template` (`<name>.golden.json` を書く)、または `mock` / `bedrock` / `ollama` (`<name>.llm-<tag>.golden.json` を書く) |
+| `--provider NAME` | `template` | `template` (`<name>/template/` を書く)、または `mock` / `bedrock` / `ollama` (`<name>/llm-<tag>/` を書く) |
 | `--llm-config PATH` | (provider ごとの default) | `narrate` に渡す LLM サービス YAML |
-| `--model-tag TAG` | provider 名 | LLM golden のファイル名 tag |
+| `--model-tag TAG` | provider 名 | LLM golden の variant ディレクトリ tag (`llm-<tag>`) |
 
 ## `clinosim check-narratives` — 意味的 narrative-CIF ゲート
 

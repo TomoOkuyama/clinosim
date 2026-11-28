@@ -1,0 +1,37 @@
+{
+  "document_id": "doc-ENC-FORCED-0001-616171532456-ED-69",
+  "encounter_id": "ENC-FORCED-0001-616171532456",
+  "narrative": {
+    "facts_used": [
+      "ctx.encounter.chief_complaint_ja",
+      "chief_complaint_variants.copd_exacerbation[1]",
+      "ctx.patient.demographics",
+      "ctx.encounter.chief_complaint",
+      "ctx.patient.chronic_conditions",
+      "encounter.triage_data",
+      "ctx.allergies",
+      "ctx.vitals[0]",
+      "physical_exam_findings.disease_exam",
+      "ctx.orders.ed",
+      "ctx.diagnoses.admission_diagnosis_code",
+      "ctx.encounter.chief_complaint",
+      "ctx.encounter.disposition"
+    ],
+    "generated_at": "2024-06-15T12:01:00+09:00",
+    "generator": "template",
+    "generator_metadata": {
+      "generator": "template",
+      "lang": "ja"
+    },
+    "sections": {
+      "assessment": "救急外来診断: COPD急性増悪。主訴: 1週間前より痰の量と粘稠度が増加。",
+      "chief_complaint": "1週間前より痰の量と粘稠度が増加",
+      "disposition": "入院適応（1週間前より痰の量と粘稠度が増加）",
+      "ed_workup": "検査: WBC 10742.0 /uL [H]、CRP 1.13 mg/dL [H]、PCT 結果待ち、クレアチニン 1.18 mg/dL [H]、BUN 24.0 mg/dL [H]、Na 140.0 mmol/L、K 5.0 mmol/L [H]、血糖 117.0 mg/dL [H]。画像: 胸部 CT（今回撮像範囲内に急性期異常所見を認めず）、胸部レントゲン (正面・側面)（肺過膨張、横隔膜平坦化、胸骨後腔拡大）。投薬: プレドニゾロン、解熱剤: アセトアミノフェン 500mg 経口 6時間毎 頓用（38.5℃以上の発熱時）。処置指示: 気管支拡張薬: サルブタモール 2.5mg ネブライザー 4時間毎 (急性期は1時間毎に頓用)、気管支拡張薬: イプラトロピウム 0.5mg ネブライザー 6時間毎",
+      "hpi": "78歳男性患者。主訴: 1週間前より痰の量と粘稠度が増加。既往: COPD（慢性閉塞性肺疾患）。ROS: 胸痛なし、喀血なし。",
+      "physical_exam": "来院時所見: BP 124/78 mmHg, HR 85 回/分, RR 28 回/分, SpO2 81%, T 36.8°C。一般状態: 意識清明、中等度の苦痛様。呼吸器: 喘鳴、呼吸音減弱、呼気延長、呼吸数増加。",
+      "triage_details": "トリアージレベル: JTAS レベル2。来院形態: 救急車搬送。アレルギー: 薬物アレルギーなし（NKDA）。"
+    },
+    "text": ""
+  }
+}

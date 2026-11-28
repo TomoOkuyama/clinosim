@@ -3,11 +3,12 @@
 For each canonical patient profile:
 1. Subprocess-invoke `clinosim test-disease --patient-profile <id> --format cif -o <tmpdir>`
 2. Walk cif/narratives/template/documents/**/*.json → build canonical dict
-3. Load `<profile>.golden.json`
-4. Assert dict equality; emit unified diff on mismatch
+3. Load the per-document goldens `<profile>/template/<document_id>.json`
+4. Assert the same set of documents with the same content; a missing, an
+   extra or a changed document fails, and the failure names its file
 
 β-JP-1 chain 1b T1 adds an llm-mock leg: for each profile with an
-`<profile>.llm-mock.golden.json`, additionally run
+`<profile>/llm-mock/` golden directory, additionally run
 `clinosim narrate --provider mock` over the structural CIF and byte-diff
 against the llm-mock golden (MockProvider is deterministic + per-run reset,
 walk order is deterministic → byte-stable).
@@ -27,7 +28,11 @@ from pathlib import Path
 import pytest
 import yaml
 
-from tests.regression.conftest import FIXTURE_DIR, llm_mock_profile_ids, profile_ids
+from clinosim.simulator.cli_regenerate import TEMPLATE_VARIANT, collect_narrative_documents
+from tests.regression.conftest import FIXTURE_DIR, golden_document_files, llm_mock_profile_ids, profile_ids
+
+#: Documents whose full diff is printed in a failure; the rest are only named.
+_MAX_DIFFED_DOCUMENTS = 8
 
 #: Narrative version directory written by `regenerate-goldens --provider mock`
 #: (and mirrored here). Keep in sync with `_run_regenerate_goldens`.
@@ -60,46 +65,60 @@ def _run_test_disease(profile_id: str, tmp_path: Path) -> None:
     )
 
 
-def _collect_narratives(narr_dir: Path) -> dict[str, dict]:
-    """Walk narratives/<version>/documents/**/*.json → {doc_file_stem: payload}."""
-    actual: dict[str, dict] = {}
-    for enc_dir in sorted(narr_dir.iterdir()):
-        if not enc_dir.is_dir():
-            continue
-        for doc_file in sorted(enc_dir.iterdir()):
-            if doc_file.suffix != ".json":
-                continue
-            actual[doc_file.stem] = json.loads(doc_file.read_text())
-    return actual
+def _dump(payload: dict) -> str:
+    return json.dumps(payload, indent=2, ensure_ascii=False, sort_keys=True)
 
 
-def _assert_matches_golden(profile_id: str, actual: dict, golden_path: Path, regen_hint: str) -> None:
-    """Assert actual == golden; on mismatch fail with an actionable unified diff."""
-    expected = json.loads(golden_path.read_text())
-    if actual == expected:
+def _assert_matches_golden(profile_id: str, variant: str, actual: dict[str, dict], regen_hint: str) -> None:
+    """Assert the generated documents equal the per-document goldens of (profile, variant).
+
+    Strict in three directions: a golden document that was not generated
+    (missing), a generated document with no golden file (extra) and a document
+    whose content differs all fail. Each failure names the golden file as
+    ``<profile>/<variant>/<document_id>.json``.
+    """
+    expected = {p.stem: json.loads(p.read_text(encoding="utf-8")) for p in golden_document_files(profile_id, variant)}
+    missing = sorted(expected.keys() - actual.keys())
+    extra = sorted(actual.keys() - expected.keys())
+    changed = sorted(k for k in expected.keys() & actual.keys() if expected[k] != actual[k])
+    if not (missing or extra or changed):
         return
-    actual_str = json.dumps(actual, indent=2, ensure_ascii=False, sort_keys=True)
-    expected_str = json.dumps(expected, indent=2, ensure_ascii=False, sort_keys=True)
-    diff = "\n".join(
-        difflib.unified_diff(
-            expected_str.splitlines(),
-            actual_str.splitlines(),
-            fromfile=golden_path.name,
-            tofile=f"{profile_id}.actual",
-            lineterm="",
-            n=3,
-        )
-    )
-    pytest.fail(f"Narrative regression for {profile_id}:\nIf intentional, run `{regen_hint}` + commit.\n\n{diff}")
+
+    def label(doc_id: str) -> str:
+        return f"{profile_id}/{variant}/{doc_id}.json"
+
+    lines = [
+        f"Narrative regression for {profile_id} ({variant}): "
+        f"{len(changed)} changed, {len(missing)} missing, {len(extra)} extra document(s).",
+        f"If intentional, run `{regen_hint}` + commit.",
+    ]
+    lines += [f"  CHANGED  {label(k)}" for k in changed]
+    lines += [f"  MISSING  {label(k)} (golden file exists, the run did not produce this document)" for k in missing]
+    lines += [f"  EXTRA    {label(k)} (the run produced a document that has no golden file)" for k in extra]
+    for doc_id in changed[:_MAX_DIFFED_DOCUMENTS]:
+        lines += [
+            "",
+            *difflib.unified_diff(
+                _dump(expected[doc_id]).splitlines(),
+                _dump(actual[doc_id]).splitlines(),
+                fromfile=label(doc_id),
+                tofile=f"{doc_id}.actual",
+                lineterm="",
+                n=3,
+            ),
+        ]
+    if len(changed) > _MAX_DIFFED_DOCUMENTS:
+        lines += ["", f"(diff shown for the first {_MAX_DIFFED_DOCUMENTS} of {len(changed)} changed documents)"]
+    pytest.fail("\n".join(lines))
 
 
 @pytest.mark.regression
 @pytest.mark.parametrize("profile_id", profile_ids())
 def test_profile_narrative_byte_diff(profile_id: str, tmp_path: Path) -> None:
-    """<profile>.yaml → generate → byte-diff vs <profile>.golden.json."""
-    golden_path = FIXTURE_DIR / f"{profile_id}.golden.json"
-    assert golden_path.is_file(), (
-        f"missing golden JSON: {golden_path}. Run `clinosim regenerate-goldens --profile {profile_id}` to bootstrap."
+    """<profile>.yaml → generate → diff vs <profile>/template/<document_id>.json."""
+    assert golden_document_files(profile_id, TEMPLATE_VARIANT), (
+        f"missing goldens: no {profile_id}/{TEMPLATE_VARIANT}/<document_id>.json under {FIXTURE_DIR}. "
+        f"Run `clinosim regenerate-goldens --profile {profile_id}` to bootstrap."
     )
 
     _run_test_disease(profile_id, tmp_path)
@@ -108,11 +127,10 @@ def test_profile_narrative_byte_diff(profile_id: str, tmp_path: Path) -> None:
     if not narr_dir.is_dir():
         pytest.fail(f"no narratives written for {profile_id} (expected {narr_dir})")
 
-    actual = _collect_narratives(narr_dir)
     _assert_matches_golden(
         profile_id,
-        actual,
-        golden_path,
+        TEMPLATE_VARIANT,
+        collect_narrative_documents(narr_dir),
         regen_hint=f"clinosim regenerate-goldens --profile {profile_id}",
     )
 
@@ -120,9 +138,8 @@ def test_profile_narrative_byte_diff(profile_id: str, tmp_path: Path) -> None:
 @pytest.mark.regression
 @pytest.mark.parametrize("profile_id", llm_mock_profile_ids())
 def test_profile_narrative_llm_mock_byte_diff(profile_id: str, tmp_path: Path) -> None:
-    """<profile>.yaml → generate → narrate --provider mock → byte-diff vs llm-mock golden."""
-    golden_path = FIXTURE_DIR / f"{profile_id}.llm-mock.golden.json"
-    assert golden_path.is_file(), f"missing llm-mock golden: {golden_path}"
+    """<profile>.yaml → generate → narrate --provider mock → diff vs <profile>/llm-mock/<document_id>.json."""
+    assert golden_document_files(profile_id, LLM_MOCK_VERSION_ID), f"missing llm-mock goldens of {profile_id}"
 
     _run_test_disease(profile_id, tmp_path)
 
@@ -160,10 +177,9 @@ def test_profile_narrative_llm_mock_byte_diff(profile_id: str, tmp_path: Path) -
     if not narr_dir.is_dir():
         pytest.fail(f"no llm-mock narratives written for {profile_id} (expected {narr_dir})")
 
-    actual = _collect_narratives(narr_dir)
     _assert_matches_golden(
         profile_id,
-        actual,
-        golden_path,
+        LLM_MOCK_VERSION_ID,
+        collect_narrative_documents(narr_dir),
         regen_hint=f"clinosim regenerate-goldens --profile {profile_id} --provider mock",
     )

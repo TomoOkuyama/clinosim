@@ -1,0 +1,31 @@
+{
+  "document_id": "doc-ENC-FORCED-0001-013699914137-42-night",
+  "encounter_id": "ENC-FORCED-0001-013699914137",
+  "narrative": {
+    "facts_used": [
+      "ctx.shift",
+      "ctx.author_practitioner_id",
+      "ctx.vitals.shift",
+      "ctx.vitals.shift.pain",
+      "ctx.vitals.shift.fever",
+      "ctx.vitals.shift.desaturation",
+      "ctx.vitals.shift.consciousness",
+      "ctx.intake_output_records.previous_day",
+      "ctx.devices.shift",
+      "ctx.orders.diet.shift",
+      "ctx.adl_assessments.shift",
+      "ctx.medications.today",
+      "ctx.day_index"
+    ],
+    "generated_at": "2024-06-16T08:00:00+09:00",
+    "generator": "template",
+    "generator_metadata": {
+      "day_index": 1,
+      "generator": "template",
+      "lang": "ja",
+      "shift": "night"
+    },
+    "sections": {},
+    "text": "【看護記録(深夜)】 入院 2 日目\n記録者: 石山 ミツ\n患者状態: BP 78/50, HR 148, SpO2 98%, T 39.3°C、酸素投与: 鼻カニューラ 3.5 L/分。\n与薬: ノルアドレナリン 0.05 μg/kg/分、アセトアミノフェン 1000mg 静注 6時間毎 頓用（38.5℃以上の発熱時）。\n意識レベル低下のため疼痛の自己申告は得られず、表情・体動の観察で評価。\n40.1°Cの発熱あり、アセトアミノフェン投与後 39.2°Cに低下、発熱は持続。\n04:15 SpO2 92%に低下、鼻カニューラ 3.5 L/分投与下で管理。\n意識レベル低下あり (AVPU P)、観察継続。\n前日 (6/15) の水分出納: 摂取 1662 mL、排出 987 mL (うち尿 209 mL)、バランス +675 mL。\n尿道留置カテーテル留置中。固定状況、尿の流出と性状の観察を継続。\n中心静脈カテーテル留置中。刺入部の状態と固定の観察を継続。\n酸素: 鼻カニューラ 3.5 L/分。装着状態の観察を継続。\n絶食継続。\nADL: 意識レベル低下のため移動・排泄とも全介助。"
+  }
+}

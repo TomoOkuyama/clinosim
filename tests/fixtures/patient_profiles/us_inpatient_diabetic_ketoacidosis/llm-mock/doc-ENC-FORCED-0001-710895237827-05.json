@@ -1,0 +1,36 @@
+{
+  "document_id": "doc-ENC-FORCED-0001-710895237827-05",
+  "encounter_id": "ENC-FORCED-0001-710895237827",
+  "narrative": {
+    "facts_used": [
+      "ctx.encounter.chief_complaint",
+      "ctx.medications",
+      "ctx.procedures",
+      "ctx.lab_results",
+      "ctx.discharge_medications",
+      "ctx.vitals",
+      "ctx.encounter.discharge_disposition",
+      "ctx.los_days",
+      "ctx.diagnoses",
+      "ctx.discharge_medications",
+      "discharge_instructions.baseline",
+      "discharge_instructions.disease_specific.diabetic_ketoacidosis",
+      "discharge_instructions.follow_up"
+    ],
+    "generated_at": "2024-06-18T09:16:00Z",
+    "generator": "llm-mock",
+    "generator_metadata": {
+      "generator": "llm",
+      "lang": "en"
+    },
+    "sections": {
+      "admission_summary": "Chief complaint: Nausea, vomiting, abdominal pain, polyuria, altered consciousness. Admitted for inpatient care.",
+      "discharge_diagnoses": "Type 2 diabetes mellitus with ketoacidosis without coma (E11.10)",
+      "discharge_instructions": "[Mock LLM response #5 — discharge_instructions]",
+      "discharge_medications": "Insulin Glargine 11U SC daily x28d",
+      "follow_up": "Follow up with PCP in 7-10 days.",
+      "hospital_course": "[Mock LLM response #5 — hospital_course]"
+    },
+    "text": ""
+  }
+}
