@@ -44,6 +44,8 @@ AD-32 snapshot compliance:
   encounter.discharge_datetime is None (in-progress / snapshot truncation).
   For encounter_once specs (outpatient/ED) with discharge_datetime=None, the
   document is emitted anyway (single-visit context; AD-32 in-progress is rare).
+  A stay still open at the snapshot gets no document or clinical impression
+  authored after the snapshot day (``config.snapshot_date``; Issue #4038).
 
 Two-pass lifecycle (AD-65):
   Pass 1 (this module): emits STRUCTURAL STUBS ONLY — ClinicalDocument with
@@ -60,7 +62,7 @@ from __future__ import annotations
 import logging
 from collections.abc import Callable
 from dataclasses import dataclass
-from datetime import datetime, time, timedelta
+from datetime import date, datetime, time, timedelta
 from functools import lru_cache
 from typing import Any
 
@@ -268,6 +270,25 @@ def _compute_los_days(
     # In-progress: physiological_states has one entry per day + admission state
     n = len(physiological_states)
     return max(1, n - 1) if n > 1 else 1
+
+
+def _open_stay_snapshot_day(config: Any, discharge_dt: datetime | None) -> date | None:
+    """The snapshot day (``--end``) that cuts the stubs of a stay still open at
+    it (AD-32, Issue #4038); ``None`` for a stay with a discharge or when no
+    snapshot is set."""
+    raw = _o(config, "snapshot_date", None)
+    if discharge_dt is not None or not raw:
+        return None
+    return date.fromisoformat(str(raw)[:10])
+
+
+def _through_snapshot(items: list[Any], snapshot: date | None, day_of: Callable[[Any], date]) -> list[Any]:
+    """The items dated on or before the snapshot day: AD-32 says nothing is
+    generated after the snapshot, and the planners size an open stay from
+    its states, which span the whole planned stay (Issue #4038)."""
+    if snapshot is None:
+        return items
+    return [item for item in items if day_of(item) <= snapshot]
 
 
 # ---------------------------------------------------------------------------
@@ -812,6 +833,7 @@ def document_enricher(ctx: Any) -> None:
 
             physiological_states = list(_o(record, "physiological_states", []) or [])
             los_days = _compute_los_days(admission_dt, discharge_dt, physiological_states)
+            snapshot_day = _open_stay_snapshot_day(ctx.config, discharge_dt)
 
             # ── Document generation (per applicable spec) ────────────────────
             # AD-65 two-pass architecture: this enricher creates STRUCTURAL STUBS
@@ -836,7 +858,9 @@ def document_enricher(ctx: Any) -> None:
                 built, doc_seq = _build_documents(
                     spec, planner(spec, facts), encounter, encounter_id, pid, lang, doc_seq
                 )
-                documents += built
+                documents += _through_snapshot(
+                    built, snapshot_day, lambda d: datetime.fromisoformat(d.authored_datetime).date()
+                )
 
             if enc_type_val == "inpatient":
                 built, doc_seq = _ed_companion_documents(
@@ -846,15 +870,19 @@ def document_enricher(ctx: Any) -> None:
 
             # ── ClinicalImpression generation (inpatient types only; spec §3.3) ─
             if emit_ci:
-                clinical_impressions += _clinical_impression_records(
-                    encounter,
-                    enc_type_val,
-                    encounter_id,
-                    admission_dt,
-                    los_days,
-                    is_in_progress,
-                    attending_id,
-                    country,
+                clinical_impressions += _through_snapshot(
+                    _clinical_impression_records(
+                        encounter,
+                        enc_type_val,
+                        encounter_id,
+                        admission_dt,
+                        los_days,
+                        is_in_progress,
+                        attending_id,
+                        country,
+                    ),
+                    snapshot_day,
+                    lambda c: c.date.date(),
                 )
 
         # ── Write back to record ─────────────────────────────────────────────

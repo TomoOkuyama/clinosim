@@ -29,6 +29,7 @@
 | 規則 | 正準コード | ガード |
 |---|---|---|
 | スナップショットをまたぐ入院は入院継続中として出す(`period.end` なし、転帰なし)。スナップショットより後の日付の記録は暦日で除外し、スナップショット当日は残す。 | `fhir_r4/builder.py`(`_reconcile_encounters_at_snapshot` の後に `_drop_entries_after_snapshot`) | `tests/unit/output/test_fhir_after_snapshot_filter.py`, `tests/unit/output/test_fhir_encounter_hospitalization_941.py` |
+| スナップショット時点で入院継続中の滞在は、CIF にスナップショット日より後の日付の記録を持たない。滞在は予定された終わりまで生成し、スナップショットの区間で検査・バイタル・オーダー・投与・評価を切り、`cut_open_stay_at_snapshot` が処置(スナップショット時点で実施中のものはそこで終える)・リハビリセッション・水分出納記録を切り、文書エンリッチャーはスナップショット日より後に作成される文書・臨床印象を書かない(その日より後に終わる勤務帯の記録はまだ書かれていない)。生理状態は潜在的な正解であり切らない(Issue #4038)。 | `simulator/encounter_setup.py::cut_open_stay_at_snapshot`, `modules/document/engine.py::_through_snapshot` | `tests/unit/simulator/test_open_stay_nothing_after_snapshot_4038.py`, `tests/unit/modules/document/test_engine_open_stay_snapshot_4038.py` |
 | 保険の状態は期間とスナップショットから導く。 | `fhir_r4/demographics/patient.py::_derive_coverage_status` | `tests/unit/test_fhir_coverage.py`, `tests/unit/output/test_fhir_coverage_after_death_1278.py` |
 | 退院処方の状態は、バンドル作成の前にその患者の全記録にわたって計算する。 | `order/prescription_supersede.py::prescription_closures` | 薬剤の仕様を参照 |
 
