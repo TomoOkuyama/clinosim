@@ -106,7 +106,10 @@ from clinosim.simulator.injury_coding import (
     stay_primary_code,
     surgery_for_diagnosis,
 )
-from clinosim.simulator.medication_pipeline import _generate_home_medication_orders
+from clinosim.simulator.medication_pipeline import (
+    _generate_home_medication_orders,
+    reconcile_home_and_admission_orders,
+)
 from clinosim.simulator.mixed_condition import (
     CO_DISEASE_ID_INFIX,
     co_disease_course,
@@ -944,6 +947,11 @@ def _simulate_patient(
             *first_line_alternative_groups(protocol, encounter.encounter_id, country_key),
             *co_alternative_groups,
         ),
+    )
+    # Issue #4041: a home medication the admission orders already give is not
+    # ordered beside them (one running order per drug and route).
+    admission_orders = reconcile_home_and_admission_orders(
+        admission_orders, {o.order_id for o in home_med_orders}, country_key
     )
 
     # Tracking

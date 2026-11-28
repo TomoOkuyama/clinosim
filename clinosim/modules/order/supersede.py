@@ -110,7 +110,7 @@ def _is_prescription(order: Any) -> bool:
     return not str(getattr(order, "display_name", "") or "").startswith("DISCONTINUE:")
 
 
-def _is_prn(order: Any) -> bool:
+def is_as_needed(order: Any) -> bool:
     """An as-needed order: ``frequency`` or the order text carries a ``prn_markers`` entry."""
     text = f"{getattr(order, 'frequency', '') or ''} {getattr(order, 'display_name', '') or ''}".upper()
     return any(marker.upper() in text for marker in _prn_markers())
@@ -183,6 +183,19 @@ def drop_doses_after_stop(orders: list[Any], administrations: list[Any]) -> list
     return kept
 
 
+def _end_replaced_orders(orders: list[Any], ended_at: dict[str, Any]) -> None:
+    """An order a newer one replaced does not end after the switch (Issue
+    #4041): an end already set by a later stop marker (``drop_doses_after_stop``)
+    is moved back to the switch (the new order's time, or its first dose when
+    that is earlier); an order with no end yet gets its last given dose at
+    discharge (``close_orders_at_discharge``)."""
+    for order in orders:
+        cut = ended_at.get(order.order_id)
+        end = getattr(order, "end_datetime", None)
+        if cut is not None and end is not None and end > cut:
+            order.end_datetime = cut
+
+
 def supersede_orders(orders: list[Any], administrations: list[Any]) -> list[Any]:
     """Stop superseded orders in place; return the administrations kept."""
     meds = sorted(
@@ -202,6 +215,8 @@ def supersede_orders(orders: list[Any], administrations: list[Any]) -> list[Any]
         doses[getattr(mar, "order_id", "")] = doses.get(getattr(mar, "order_id", ""), 0) + 1
     stopped_at: dict[str, Any] = {}
     cancelled: set[str] = set()
+    linked: set[str] = set()
+    ended_at: dict[str, Any] = {}
     for i, new in enumerate(meds):
         new_id = _drug_id(new)
         if not new_id or _is_one_time(new):
@@ -217,7 +232,7 @@ def supersede_orders(orders: list[Any], administrations: list[Any]) -> list[Any]
                 or old.ordered_datetime > new.ordered_datetime
                 # A PRN order alongside a scheduled one (breakthrough dosing)
                 # is a combination, not a replacement.
-                or _is_prn(old) != _is_prn(new)
+                or is_as_needed(old) != is_as_needed(new)
             ):
                 continue
             old_id = _drug_id(old)
@@ -239,13 +254,19 @@ def supersede_orders(orders: list[Any], administrations: list[Any]) -> list[Any]
                 # addition to it, not the drug it replaced (Issue #2983).
                 continue
             old.status = OrderStatus.STOPPED
+            ended_at[old.order_id] = min(ended_at.get(old.order_id, switch), switch)
             # Issue #2983: the old drug's dose in the switch's slot is replaced.
             switch -= timedelta(minutes=SWITCH_SLOT_WINDOW_MIN)
             stopped_at[old.order_id] = min(stopped_at.get(old.order_id, switch), switch)
-            if old_id == new_id and not getattr(new, "prior_order_id", ""):
+            # Issue #4041: the prior order is the latest order of the drug the
+            # new one replaces (the olds are walked oldest first); a prior
+            # order set when the order was written (a dose change) is kept.
+            if old_id == new_id and (not getattr(new, "prior_order_id", "") or new.order_id in linked):
                 new.prior_order_id = old.order_id
+                linked.add(new.order_id)
     if not stopped_at and not cancelled:
         return administrations
+    _end_replaced_orders(meds, ended_at)
     kept = []
     for mar in administrations:
         oid = getattr(mar, "order_id", "")

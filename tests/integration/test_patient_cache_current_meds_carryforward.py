@@ -182,7 +182,12 @@ def test_anticoag_from_admission1_carries_forward_to_admission2_home_meds():
 
     failures: list[tuple[str, list[str], list[str]]] = []
     for pid, _first, second, newly_started_anticoags in candidates:
-        second_home = _home_med_display_names(second)
+        # Issue #4041: an admission order of the same anticoagulant replaces the
+        # home order, so the home-medication list at admission #2 (the
+        # PatientProfile's current medications then) is read too.
+        second_home = _home_med_display_names(second) + [
+            str(getattr(m, "drug_name", "") or "") for m in second.home_medications_at_admission or []
+        ]
         if not _has_anticoag(second_home):
             failures.append((pid, second_home, newly_started_anticoags))
 

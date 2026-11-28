@@ -3864,6 +3864,14 @@ order_intent:
   home_med_continue:
     ja: "継続内服: {drug}"
     en: "Home medication (continue): {drug}"
+  # Issue #4041: a home medication and an admission order of the same drug
+  # and route class: one runs and states which order it stands for.
+  replaces_home_medication:
+    ja: "持参薬の{drug} から本オーダーに切り替え"
+    en: "Replaces the home medication {drug}"
+  home_medication_covers_as_needed:
+    ja: "持参薬の{drug} を定時で継続し、別の頓用指示は出さない"
+    en: "Scheduled home medication {drug} continued; no separate as-needed order written"
   dose_reduced_renal:
     ja: " [腎機能低下のため減量]"
     en: " [dose reduced for renal impairment]"

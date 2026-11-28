@@ -76,7 +76,9 @@ ServiceRequest.
   beta-lactam replacing another — drops the replaced drug's dose in the
   switch's administration slot (`_supersede_thresholds.py`), cancels an
   order duplicating one placed at the same time, and leaves one-time doses
-  alone, Issue #2983; before it, `drop_doses_after_stop` ends every order at
+  alone, Issue #2983; the new order names the latest order of the drug it
+  replaces as its prior order and the replaced order never ends after the
+  switch, Issue #4041; before it, `drop_doses_after_stop` ends every order at
   the first `DISCONTINUE:` stop marker of its drug after it and removes the doses
   charted from then on, Issue #4015); `prescription_closures` (`prescription_supersede.py`);
   the placed-order MAR helpers (`placed_order_mar.py`); weight- /
@@ -164,6 +166,7 @@ from clinosim.modules.order.supersede import (
     enrich_supersede_orders,            # (ctx) -> None
     drop_doses_after_stop,              # (orders, administrations) -> kept administrations (ends stopped orders)
     supersede_orders,                   # (orders, administrations) -> kept administrations (stops orders in place)
+    is_as_needed,                       # (order) -> bool, an as-needed (PRN) order (prn_markers)
     close_orders_at_discharge,          # (encounters, orders, administrations) -> None
 )
 

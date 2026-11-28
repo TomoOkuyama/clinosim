@@ -599,6 +599,73 @@ def _claim_draw(
     return True
 
 
+def _runs_instead(home: Order, admission: Order) -> Order:
+    """Which of a home order and an admission order of one drug and route class
+    runs (Issue #4041): a scheduled order outranks an as-needed one (its doses
+    already cover the as-needed use, a second order would only raise the daily
+    dose); between two scheduled or two as-needed orders the admission order,
+    the current treatment plan, runs."""
+    from clinosim.modules.order.supersede import is_as_needed
+
+    if is_as_needed(admission) and not is_as_needed(home):
+        return home
+    return admission
+
+
+def reconcile_home_and_admission_orders(
+    orders: list[Order], home_order_ids: Collection[str], country: str
+) -> list[Order]:
+    """Place one order per drug and route class when a continued home medication
+    meets an admission order of the same drug (Issue #4041; spec principle 2,
+    one active order per drug).
+
+    A home order (``home_order_ids``) and an admission medication order of the
+    same drug and route class (``route_class``: an inhaler and a nebulizer are
+    both inhalation) are not both placed: the one :func:`_runs_instead` names
+    runs and carries a note stating the order it stands for, the other is not
+    placed. The home medication stays on the home-medication list and the
+    discharge prescription either way. A one-time dose, a stop marker and an
+    order of another route replace nothing. Runs after the admission
+    drug-safety gate, so both orders are ones the gate let through; draws
+    nothing.
+    """
+    from clinosim.codes.drugs import route_class
+
+    lang = lang_for(country_slot(country))
+    admission = [
+        o
+        for o in orders
+        if o.order_type == OrderType.MEDICATION
+        and o.order_id not in home_order_ids
+        and not o.single_dose
+        and o.status == OrderStatus.PLACED
+        and not (o.display_name or "").startswith("DISCONTINUE:")
+    ]
+    dropped: set[str] = set()
+    for home in [o for o in orders if o.order_id in home_order_ids]:
+        match = next(
+            (
+                a
+                for a in admission
+                if a.order_id not in dropped
+                and same_drug(a.drug_id or a.display_name, home.drug_id or home.display_name)
+                and route_class(a.route or "") == route_class(home.route or "")
+            ),
+            None,
+        )
+        if match is None:
+            continue
+        kept = _runs_instead(home, match)
+        dose = f" {home.dose_quantity:g}{home.dose_unit}" if home.dose_quantity is not None else ""
+        drug_text = localize_drug_name(f"{home.display_name}{dose}", lang)
+        key = "home_medication_covers_as_needed" if kept is home else "replaces_home_medication"
+        kept.notes.append({"text": t(f"order_intent.{key}", lang, drug=drug_text)})
+        dropped.add(match.order_id if kept is home else home.order_id)
+        count("medication.home_reconciliation.home_kept", when=kept is home)
+        count("medication.home_reconciliation.admission_kept", when=kept is not home)
+    return [o for o in orders if o.order_id not in dropped]
+
+
 def _place_chronic_monitoring_orders(
     monitoring: list[dict],
     patient_id: str,
