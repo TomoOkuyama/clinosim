@@ -24,6 +24,10 @@ Determine the trajectory of a patient's clinical course by selecting a course ar
 - `physiology` (reads current state, writes state changes)
 - `healthcare_system` (discharge criteria)
 
+## Complication vocabulary (Issue #3991)
+
+`complications.py` (the event schema: `build_complication`, `normalize_complication`, `complication_names`), `complication_dx.py` (the coded diagnosis of a complication, table `reference_data/complication_diagnosis_codes.yaml`) and `delirium.py` (delirium derived from the recorded AVPU course, rule `reference_data/delirium_derivation.yaml`) live here because document, output, observation and the validator read them and a domain module must not import `clinosim.simulator`. None draws from an RNG. The decision functions, sustained holds and action handlers of complications stay in `clinosim/simulator/` until their own moves.
+
 ## Confirmed Specifications
 
 ### Clinical course archetypes

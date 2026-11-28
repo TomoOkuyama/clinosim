@@ -132,9 +132,12 @@ from clinosim.modules.document.narrative.semantic_check import check_narratives,
   heart-rate limit in the outpatient SOAP Assessment, Issue #2986).
 - `clinosim.modules.health_checkup.engine` — `checkup_lab_names`
   (lazy import in `renderers/section_builders/jp_clins.py`).
-- `clinosim.simulator` — `log` (`passes.py`) and
-  `simulator.complications` (`complication_names`,
-  `normalized_complications`; `passes.py`, `context.py`).
+- `clinosim.simulator` — `log` (`passes.py`).
+- `clinosim.modules.clinical_course.complications` —
+  `complication_names`, `normalized_complications` (`passes.py`,
+  `context.py`); `clinosim.modules.clinical_course.complication_dx` —
+  `complication_diagnosis_code`, `diagnosis_category`
+  (`renderers/section_builders/discharge_summary.py`).
 - `clinosim.locale` (`i18n.t`, `loader`, `localized`, `free_text`),
   `clinosim.countries`, `clinosim.codes` — localization and
   code-display lookups.

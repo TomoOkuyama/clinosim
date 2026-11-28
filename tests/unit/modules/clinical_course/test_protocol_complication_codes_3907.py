@@ -13,13 +13,13 @@ import pytest
 
 from clinosim.codes import code_exists, lookup
 from clinosim.locale.loader import map_diagnosis_code
-from clinosim.simulator.complication_dx import (
+from clinosim.modules.clinical_course.complication_dx import (
     complication_diagnoses,
     complication_diagnosis_code,
     diagnosis_category,
     validate_protocol_codes,
 )
-from clinosim.simulator.complications import build_complication
+from clinosim.modules.clinical_course.complications import build_complication
 
 pytestmark = pytest.mark.unit
 
@@ -161,7 +161,7 @@ def test_a_protocol_override_must_name_a_protocol_that_declares_the_token() -> N
 
 
 def test_the_shipped_table_passes_the_guard() -> None:
-    from clinosim.simulator.complication_dx import _table
+    from clinosim.modules.clinical_course.complication_dx import _table
 
     assert _table().protocol_codes  # loading validated every override
 

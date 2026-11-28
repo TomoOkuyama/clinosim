@@ -17,14 +17,14 @@ import yaml
 
 from clinosim.codes import code_exists, lookup
 from clinosim.locale.loader import map_diagnosis_code
-from clinosim.simulator.complication_dx import (
+from clinosim.modules.clinical_course.complication_dx import (
     complication_diagnoses,
     complication_diagnosis_code,
     non_diagnosis_tokens,
     pending_tokens,
 )
-from clinosim.simulator.complications import build_complication
-from clinosim.simulator.delirium import delirium_rules
+from clinosim.modules.clinical_course.complications import build_complication
+from clinosim.modules.clinical_course.delirium import delirium_rules
 
 pytestmark = pytest.mark.unit
 
@@ -185,7 +185,7 @@ def test_non_diagnosis_events_stay_procedures_and_findings() -> None:
 
 # --- the classification guard ------------------------------------------------
 
-_PROTOCOLS = Path(__file__).resolve().parents[3] / "clinosim" / "modules" / "disease" / "reference_data"
+_PROTOCOLS = Path(__file__).resolve().parents[4] / "clinosim" / "modules" / "disease" / "reference_data"
 
 
 def _declared_tokens() -> set[str]:

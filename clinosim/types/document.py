@@ -317,7 +317,7 @@ class NarrativeContext:
 
     # 2026-09-22 (Phase 1b): full-fidelity twin of ``complications_occurred``.
     # Each entry is a canonical complication dict (see
-    # ``clinosim.simulator.complications._normalize_complication``) carrying
+    # ``clinosim.modules.clinical_course.complications.normalize_complication``) carrying
     # ``onset_day`` / ``onset_datetime`` / ``source`` so consumers that
     # need writing-time filtering (LLM prompt context) can read timing
     # directly rather than falling back to the ``working_diagnoses``

@@ -1,15 +1,15 @@
 """Tests for the Phase 1a complications_occurred schema helpers
-(``clinosim.simulator.complications``)."""
+(``clinosim.modules.clinical_course.complications``)."""
 
 from __future__ import annotations
 
 import pytest
 
-from clinosim.simulator.complications import (
+from clinosim.modules.clinical_course.complications import (
     SOURCES,
-    _normalize_complication,
     build_complication,
     complication_names,
+    normalize_complication,
 )
 
 
@@ -17,7 +17,7 @@ class TestNormalizeComplication:
     def test_bare_string_becomes_legacy_dict(self):
         """A pre-Phase-1 bare-string entry projects to a legacy-tagged dict
         so on-disk v0.6.x CIF JSON round-trips unchanged."""
-        result = _normalize_complication("aspiration_pneumonia")
+        result = normalize_complication("aspiration_pneumonia")
         assert result == {
             "name": "aspiration_pneumonia",
             "onset_day": None,
@@ -33,12 +33,12 @@ class TestNormalizeComplication:
             "onset_datetime": "2026-04-01T12:00:00",
             "source": "daily_loop",
         }
-        assert _normalize_complication(entry) == entry
+        assert normalize_complication(entry) == entry
 
     def test_dict_missing_fields_gets_defaults(self):
         """Partially-formed dicts get None / 'unknown' defaults rather than
         raising — resilient to future producer variants."""
-        result = _normalize_complication({"name": "delirium"})
+        result = normalize_complication({"name": "delirium"})
         assert result["name"] == "delirium"
         assert result["onset_day"] is None
         assert result["onset_datetime"] is None
@@ -47,20 +47,20 @@ class TestNormalizeComplication:
     def test_dict_unknown_source_is_normalized_to_unknown(self):
         """A source value outside the allowlist becomes ``unknown`` (fail-
         soft rather than raise; producer-side validation catches this)."""
-        result = _normalize_complication({"name": "x", "source": "bogus"})
+        result = normalize_complication({"name": "x", "source": "bogus"})
         assert result["source"] == "unknown"
 
     def test_onset_day_non_integer_becomes_none(self):
         """Malformed onset_day (str / float / etc.) becomes None rather than
         propagating an int-parse failure."""
-        result = _normalize_complication({"name": "x", "onset_day": "day3"})
+        result = normalize_complication({"name": "x", "onset_day": "day3"})
         assert result["onset_day"] is None
-        result = _normalize_complication({"name": "x", "onset_day": 3.7})
+        result = normalize_complication({"name": "x", "onset_day": 3.7})
         assert result["onset_day"] == 3
 
     def test_non_dict_non_str_stringifies(self):
         """Defensive path — any other type gets str()-coerced to a name."""
-        result = _normalize_complication(42)
+        result = normalize_complication(42)
         assert result["name"] == "42"
         assert result["source"] == "unknown"
 

@@ -15,8 +15,8 @@ from dataclasses import dataclass, field
 
 from clinosim.codes.drugs import has_drug
 from clinosim.codes.snomed_concepts import SURGICAL_PROCEDURE
+from clinosim.modules.clinical_course.complications import complication_names as _complication_names_from_cif
 from clinosim.modules.observation.engine import PHYSIOLOGIC_LIMITS, canonical_lab_name
-from clinosim.simulator.complications import complication_names as _complication_names_from_cif
 from clinosim.simulator.event_refs import event_ref_kind
 from clinosim.types.output import CIFDataset, CIFPatientRecord
 

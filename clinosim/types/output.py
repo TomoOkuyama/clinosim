@@ -71,8 +71,8 @@ class CIFPatientRecord:
 
     Backward compat: the type annotation retains ``str`` so pre-Phase-1
     CIF JSON files (v0.6.x releases and older dataset artefacts) still
-    load. Downstream reads MUST route through ``_normalize_complication``
-    (``clinosim.simulator.complications``) which coerces both str and
+    load. Downstream reads MUST route through ``normalize_complication``
+    (``clinosim.modules.clinical_course.complications``) which coerces both str and
     dict forms to the canonical dict shape. Producers should ALWAYS
     write the dict form.
     """

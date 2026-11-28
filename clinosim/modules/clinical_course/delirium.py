@@ -19,7 +19,7 @@ from typing import Any
 from pydantic import BaseModel, ConfigDict, Field
 
 from clinosim.datafiles import load_data_yaml
-from clinosim.simulator.complications import build_complication
+from clinosim.modules.clinical_course.complications import build_complication
 
 
 class DeliriumRules(BaseModel):

@@ -19,8 +19,8 @@ from typing import Any
 from pydantic import BaseModel, ConfigDict, Field
 
 from clinosim.datafiles import load_data_yaml
-from clinosim.simulator.complications import normalized_complications
-from clinosim.simulator.delirium import delirium_token_code
+from clinosim.modules.clinical_course.complications import normalized_complications
+from clinosim.modules.clinical_course.delirium import delirium_token_code
 
 # Provenance of a working_diagnoses entry that is an in-hospital complication
 # (read by the FHIR secondary-Condition builder to tag its evidence).

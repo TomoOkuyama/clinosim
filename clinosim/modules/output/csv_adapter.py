@@ -8,12 +8,12 @@ import os
 from clinosim.codes import display, get_system_uri, lookup, system_key_for
 from clinosim.countries import lang_for
 from clinosim.modules._shared import get_attr_or_key
+from clinosim.modules.clinical_course.complications import complication_names as _complication_names_from_cif
 from clinosim.modules.output.cif_reader import CIFReader
 from clinosim.modules.output.fhir_r4.labs.microbiology import (
     resolve_culture_code,
     resolve_susceptibility_code,
 )
-from clinosim.simulator.complications import complication_names as _complication_names_from_cif
 
 
 def convert_cif_to_csv(

@@ -11,6 +11,9 @@ from clinosim.codes.hl7_encounter import ActPriority, AdmitSource
 from clinosim.codes.valuesets import code_by_chronic_prefix, iter_chronic_codes
 from clinosim.fired_counters import count
 from clinosim.modules._shared import CO_DISEASE_SEVERITY
+from clinosim.modules.clinical_course.complication_dx import complication_diagnoses
+from clinosim.modules.clinical_course.complications import complication_names
+from clinosim.modules.clinical_course.delirium import delirium_code, derive_delirium, has_delirium
 from clinosim.modules.clinical_course.engine import (
     select_archetype,
 )
@@ -84,10 +87,7 @@ from clinosim.simulator.complication_actions import (
     complication_stopped_antibiotic_classes,
     held_home_anticoagulants,
 )
-from clinosim.simulator.complication_dx import complication_diagnoses
-from clinosim.simulator.complications import complication_names
 from clinosim.simulator.daily_loop import SYMPTOM_AXES, _run_daily_loop
-from clinosim.simulator.delirium import delirium_code, derive_delirium, has_delirium
 from clinosim.simulator.discharge_gate import discharge_disposition_for
 from clinosim.simulator.discharge_rx import build_discharge_rx
 from clinosim.simulator.encounter_setup import (

@@ -1,7 +1,7 @@
 # When a stay's reduced level of consciousness is recorded as delirium
 # (Issue #3519).
 #
-# Read by clinosim/simulator/delirium.py and applied once per inpatient stay in
+# Read by clinosim/modules/clinical_course/delirium.py and applied once per inpatient stay in
 # simulator/inpatient.py, after the daily loop. Everything is RNG-free: the
 # episode is derived from the recorded AVPU of the stay and the patient's
 # `delirium_susceptibility` (patient/activator.py: a Beta(2, 8) draw plus

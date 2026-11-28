@@ -139,7 +139,7 @@ def test_find_active_picks_most_recent_when_multiple():
 
 def test_merge_appends_to_complications_occurred():
     """Phase 1a: entries are dicts with onset_day / onset_datetime / source."""
-    from clinosim.simulator.complications import complication_names
+    from clinosim.modules.clinical_course.complications import complication_names
 
     rec = _make_inpatient_record("POP-1", datetime(2026, 3, 10, 9), datetime(2026, 3, 25, 12))
     _merge_disease_into_active_encounter(rec, "acute_myocardial_infarction", datetime(2026, 3, 15, 12))
@@ -155,7 +155,7 @@ def test_merge_is_idempotent_on_complications():
     """Phase 1a: idempotency dedupes by ``name``; the first entry wins so
     its onset_day is preserved even if a later merge would have computed a
     different day."""
-    from clinosim.simulator.complications import complication_names
+    from clinosim.modules.clinical_course.complications import complication_names
 
     rec = _make_inpatient_record("POP-1", datetime(2026, 3, 10, 9), datetime(2026, 3, 25, 12))
     _merge_disease_into_active_encounter(rec, "acute_myocardial_infarction", datetime(2026, 3, 15, 12))
@@ -443,7 +443,7 @@ def test_handle_overlap_merges_into_earlier_stay_when_detected():
     assert result is prior
     # Merge side-effect: disease appended to prior's complications
     # (Phase 1a: dict shape with name / onset_day / onset_datetime).
-    from clinosim.simulator.complications import complication_names
+    from clinosim.modules.clinical_course.complications import complication_names
 
     assert "delivery_o80" in complication_names(prior.complications_occurred)
 

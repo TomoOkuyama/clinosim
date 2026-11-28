@@ -185,7 +185,7 @@ def morse_forgets_limitations_from(chronic_conditions: Iterable[Any], complicati
     earliest listed in-hospital complication (delirium; ``date.min`` when its
     onset is not recorded), else None. The rule is
     ``morse.forgets_limitations`` in ``nursing_scores.yaml``."""
-    from clinosim.simulator.complications import normalized_complications
+    from clinosim.modules.clinical_course.complications import normalized_complications
 
     rule = _scores()["morse"]["forgets_limitations"]
     stages = rule["chronic_condition_stages"]

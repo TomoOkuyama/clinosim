@@ -24,12 +24,12 @@ from typing import TYPE_CHECKING
 from clinosim.countries import country_code
 from clinosim.locale.i18n import t
 from clinosim.modules._shared import get_attr_or_key as _o
+from clinosim.modules.clinical_course.complication_dx import complication_diagnosis_code, diagnosis_category
 from clinosim.modules.document.narrative._drug_names import administered_drug_label, order_drug_text
 from clinosim.modules.document.narrative._localization import _localize_complication
 from clinosim.modules.document.narrative._prescription_line import prescription_bits
 from clinosim.modules.document.narrative.renderers._shared_helpers import diagnosis_coded, secondary_diagnosis_codes
 from clinosim.modules.document.narrative.renderers.section_builders._registry import section, section_builder
-from clinosim.simulator.complication_dx import complication_diagnosis_code, diagnosis_category
 from clinosim.types.document import NarrativeContext
 
 if TYPE_CHECKING:

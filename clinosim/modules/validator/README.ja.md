@@ -72,7 +72,7 @@ expected range 内なら `pass`、±50 % 拡大範囲内なら `warn`、それ�
 ## 依存
 
 - `clinosim.modules._shared` — 国 dispatch 用 `is_jp` (benchmark)。
-- `clinosim.simulator.complications` — `complication_names`
+- `clinosim.modules.clinical_course.complications` — `complication_names`
   (consistency の metformin hold check)。
 - `clinosim.simulator.event_refs` — `event_ref_kind` (ground truth
   namespace check)。

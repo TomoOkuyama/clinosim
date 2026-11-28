@@ -6,9 +6,9 @@ from typing import Any
 
 from clinosim.countries import lang_for
 from clinosim.modules._shared import get_attr_or_key as _o
+from clinosim.modules.clinical_course.complications import complication_names, normalized_complications
 from clinosim.modules.drug_safety import rule_kind
 from clinosim.modules.observation.engine import reported_lab_results
-from clinosim.simulator.complications import complication_names, normalized_complications
 from clinosim.timeutil import parse_iso_datetime
 from clinosim.types.document import DocumentType, NarrativeContext
 

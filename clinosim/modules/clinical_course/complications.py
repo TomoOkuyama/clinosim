@@ -15,7 +15,7 @@ on day 1". Phase 1a lifts entries to a dict shape:
     }
 
 Backward compat: v0.6.x CIF JSON files still round-trip as bare strings.
-``_normalize_complication`` accepts both forms and returns the canonical
+``normalize_complication`` accepts both forms and returns the canonical
 dict. ``complication_names`` returns the plain names for legacy code
 paths (validator set-membership, CSV export) that do not yet consume
 onset information.
@@ -29,7 +29,7 @@ Producers (all via ``build_complication``):
   * ``simulator/_dispatch.py::_merge_disease_into_active_encounter`` —
     ``in_hospital_new_disease``
   * ``simulator/engine.py::run_forced`` — ``scenario_forced``
-  * ``simulator/delirium.py`` — ``derived_from_consciousness``
+  * ``clinical_course/delirium.py`` — ``derived_from_consciousness``
 
 ``lab_derived`` is an accepted source with no current producer:
 ``modules/diagnosis/lab_derived_dx.py`` appends its lab-derived AKI to
@@ -55,7 +55,7 @@ SOURCES: frozenset[str] = frozenset(
 )
 
 
-def _normalize_complication(entry: Any) -> dict[str, Any]:
+def normalize_complication(entry: Any) -> dict[str, Any]:
     """Coerce a complications_occurred entry to the canonical dict shape.
 
     Accepts a bare string (pre-Phase-1 legacy form) or a dict (new
@@ -109,7 +109,7 @@ def normalized_complications(entries: list[Any] | None) -> list[dict[str, Any]]:
     """
     if not entries:
         return []
-    return [_normalize_complication(e) for e in entries]
+    return [normalize_complication(e) for e in entries]
 
 
 def complication_names(entries: list[Any] | None) -> list[str]:
@@ -122,7 +122,7 @@ def complication_names(entries: list[Any] | None) -> list[str]:
         return []
     out: list[str] = []
     for e in entries:
-        n = _normalize_complication(e)["name"]
+        n = normalize_complication(e)["name"]
         if n:
             out.append(n)
     return out

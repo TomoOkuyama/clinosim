@@ -283,7 +283,7 @@ def _print_debug_record(record: CIFPatientRecord, index: int = 1) -> None:
 
     # Complications (Phase 1a: entries may be dicts; render names only for the debug print).
     if r.complications_occurred:
-        from clinosim.simulator.complications import complication_names as _cn
+        from clinosim.modules.clinical_course.complications import complication_names as _cn
 
         print(f"\n  Complications: {_cn(r.complications_occurred)}")
 
