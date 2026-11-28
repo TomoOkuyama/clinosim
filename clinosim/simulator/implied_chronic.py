@@ -14,6 +14,7 @@ from typing import Annotated
 from pydantic import BaseModel, ConfigDict, Field
 
 from clinosim.determinism import sha_bernoulli
+from clinosim.fired_counters import count
 
 
 class ImpliedChronicPrevalence(BaseModel):
@@ -76,6 +77,7 @@ def implied_chronic_codes_to_add(
         if base in taken:
             continue
         if is_sex_locked_for(code, sex_initial):
+            count("chronic.sex_gate.implied_locked")
             continue
         min_age = implied_chronic_min_age(base)
         if min_age is not None and age < min_age:

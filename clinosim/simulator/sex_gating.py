@@ -45,6 +45,7 @@ from typing import Annotated, Any
 from pydantic import BaseModel, ConfigDict, StringConstraints, model_validator
 
 from clinosim.datafiles import load_validated_yaml
+from clinosim.fired_counters import count
 
 _YAML_PATH = Path(__file__).resolve().parent / "reference_data" / "icd10_sex_restrictions.yaml"
 
@@ -125,13 +126,16 @@ def is_sex_locked_for(code: str, patient_sex: str | None) -> bool:
     the function returns ``False`` and the caller emits the code without
     gating (there's no meaningful check to perform).
     """
+    count("diagnosis.sex_gate.checked")
     kind = _lock_kind(code)
     if not kind:
         return False
     sex = _normalize_sex(patient_sex)
     if not sex:
         return False  # unknown/other — do not block
-    return kind != sex
+    locked = kind != sex
+    count("diagnosis.sex_gate.locked", when=locked)
+    return locked
 
 
 def pick_sex_compatible_dx_code(
