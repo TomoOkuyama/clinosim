@@ -25,6 +25,7 @@ from clinosim.codes.ucum import ucum_quantity
 from clinosim.countries import country_code as _country_code
 from clinosim.countries import lang_for
 from clinosim.country_profile import country_profile
+from clinosim.fired_counters import count
 from clinosim.locale.i18n import t
 from clinosim.locale.loader import load_code_mapping, map_diagnosis_code
 from clinosim.locale.localized import localized
@@ -148,6 +149,11 @@ def _course_for_discharge(is_discharge: bool, duration_days: int | None, course:
     """
     if course == ACUTE_COURSE and duration_days is not None:
         return _COURSE_ACUTE
+    count("fhir.medication.course.discharge_duration", when=is_discharge and duration_days is not None)
+    count(
+        "fhir.medication.course.over_acute_ceiling",
+        when=is_discharge and duration_days is not None and duration_days > ACUTE_COURSE_MAX_DAYS,
+    )
     if (not is_discharge) or duration_days is None or duration_days > ACUTE_COURSE_MAX_DAYS:
         return _COURSE_CONTINUOUS
     return _COURSE_ACUTE

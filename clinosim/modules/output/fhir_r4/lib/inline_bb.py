@@ -25,6 +25,7 @@ import functools
 from clinosim.codes.hl7_encounter import ActPriority
 from clinosim.codes.snomed import snomed_for_phrase
 from clinosim.countries import lang_for
+from clinosim.fired_counters import count
 from clinosim.locale.free_text import localize_procedure_name
 from clinosim.locale.i18n import t
 from clinosim.modules._shared import get_attr_or_key
@@ -134,6 +135,7 @@ def _make_synth_ed_enc_dict(
         if isinstance(imp_enc, dict)
         else getattr(imp_enc, "chief_complaint_ja", "")
     )
+    count("fhir.ed_bridge_encounter")
     return {
         "encounter_id": partof_id,
         "encounter_type": "emergency",
