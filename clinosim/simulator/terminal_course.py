@@ -22,6 +22,7 @@ from dataclasses import replace
 from datetime import datetime, timedelta
 
 from clinosim import determinism
+from clinosim.fired_counters import count
 from clinosim.modules.observation.pediatric_ranges import age_in_completed_months
 from clinosim.modules.physiology.engine import derive_observed_vitals
 from clinosim.seeding import terminal_course_seed
@@ -168,6 +169,7 @@ def apply_terminal_course(
             return spo2_on_oxygen(r, f, st, disease_id)
 
         on, flow, device, spo2 = course.resolve(when, raw_spo2, target, draw, on_oxygen)
+        count("oxygen.terminal_course.resolved")
         vitals[i] = replace(
             vitals[i],
             spo2=round(spo2, 1),
