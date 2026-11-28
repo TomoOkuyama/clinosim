@@ -195,3 +195,14 @@ def drop_results_after_death(orders: list[Order], lab_results: list[OrderResult]
         if order.result is not None and id(order.result) in late:
             order.result = None
             order.status = OrderStatus.CANCELLED
+
+
+def drop_orders_after_death(orders: list[Order], death_time: datetime) -> None:
+    """Issue #4039: no order of any kind is placed after the patient died.
+
+    Besides the labs ``drop_results_after_death`` removes, the death day's
+    treatment escalation, archetype work-up and medication changes are placed at
+    fixed hours of a hospital day that runs 24 hours from the admission time, so
+    an evening admission has them dated after the death (the midnight after the
+    last hospital day). Draws nothing: runs after the day's draws."""
+    orders[:] = [o for o in orders if o.ordered_datetime <= death_time]

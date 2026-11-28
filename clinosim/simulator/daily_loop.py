@@ -2356,6 +2356,16 @@ def _drop_doses_after_death(stay: _Stay, run: _Run, day: int) -> None:
     run.mars[:] = [m for m in run.mars if (m.actual_datetime or m.scheduled_datetime) <= death_time]
 
 
+def _drop_orders_after_death(stay: _Stay, run: _Run, day: int) -> None:
+    """No order is placed after the death (Issue #4039): the day's escalation,
+    archetype and medication-change orders of the death day's hospital day that
+    are dated after the death time are removed. Draws nothing."""
+    from clinosim.simulator.inpatient import _planned_discharge_datetime
+    from clinosim.simulator.terminal_course import drop_orders_after_death
+
+    drop_orders_after_death(run.orders, _planned_discharge_datetime(stay.admission_time, day + 1, 0))
+
+
 def _record_terminal_course(stay: _Stay, run: _Run, day: int) -> None:
     """Issue #2985: the final hours before a death drawn today deteriorate
     (``terminal_course.apply_terminal_course``). The death time is the one
@@ -2673,6 +2683,7 @@ def _run_daily_loop(
                 stay, run, day, [v for v in run.vitals if day_start <= v.timestamp < day_start + timedelta(days=1)]
             )
             _drop_doses_after_death(stay, run, day)
+            _drop_orders_after_death(stay, run, day)
             break
         # Issue #3535: extubation at the start of tomorrow when the rule is
         # met; no discharge on a day the patient was ventilated.
