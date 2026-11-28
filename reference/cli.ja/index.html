@@ -3065,7 +3065,11 @@ day-N vs day-M 追記)。export 済み FHIR ディレクトリで実行。</p>
 <h2 id="clinosim-regenerate-goldens"><code>clinosim regenerate-goldens</code><a class="headerlink" href="#clinosim-regenerate-goldens" title="Permanent link">&para;</a></h2>
 <p>AD-66 α-min-2c golden narrative bootstrap。
 <code>tests/fixtures/patient_profiles/</code> 下の canonical 患者 profile に
-対する golden を再生成。</p>
+対する golden を再生成。1 document 1 ファイル:
+<code>&lt;profile&gt;/&lt;variant&gt;/&lt;document_id&gt;.json</code> (<code>&lt;variant&gt;</code> は <code>template</code> または
+<code>llm-&lt;tag&gt;</code>)。実行は再生成する profile と variant のディレクトリだけを書き換え、
+生成されなくなった document のファイルを削除し、document が 1 件も生成されない
+場合は何も削除せず失敗する。</p>
 <table>
 <thead>
 <tr>
@@ -3083,7 +3087,7 @@ day-N vs day-M 追記)。export 済み FHIR ディレクトリで実行。</p>
 <tr>
 <td><code>--provider NAME</code></td>
 <td><code>template</code></td>
-<td><code>template</code> (<code>&lt;name&gt;.golden.json</code> を書く)、または <code>mock</code> / <code>bedrock</code> / <code>ollama</code> (<code>&lt;name&gt;.llm-&lt;tag&gt;.golden.json</code> を書く)</td>
+<td><code>template</code> (<code>&lt;name&gt;/template/</code> を書く)、または <code>mock</code> / <code>bedrock</code> / <code>ollama</code> (<code>&lt;name&gt;/llm-&lt;tag&gt;/</code> を書く)</td>
 </tr>
 <tr>
 <td><code>--llm-config PATH</code></td>
@@ -3093,7 +3097,7 @@ day-N vs day-M 追記)。export 済み FHIR ディレクトリで実行。</p>
 <tr>
 <td><code>--model-tag TAG</code></td>
 <td>provider 名</td>
-<td>LLM golden のファイル名 tag</td>
+<td>LLM golden の variant ディレクトリ tag (<code>llm-&lt;tag&gt;</code>)</td>
 </tr>
 </tbody>
 </table>

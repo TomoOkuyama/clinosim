@@ -2084,6 +2084,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#narrative-goldens-testsregression" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Narrative goldens (tests/regression)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#refactoring-proof-scriptsrefactor-diffsh" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2443,6 +2454,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#narrative-goldens-testsregression" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Narrative goldens (tests/regression)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#refactoring-proof-scriptsrefactor-diffsh" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2515,6 +2537,27 @@ the diff. Environment variables <code>CLINOSIM_REPRO_COUNTRIES</code>,
 <code>tests/integration/test_full_reproducibility.py</code> (integration job), and
 the <code>reproducibility</code> job in <code>nightly.yml</code> runs it daily, so a
 regression trips the merge gate before code lands.</p>
+<h3 id="narrative-goldens-testsregression">Narrative goldens (<code>tests/regression</code>)<a class="headerlink" href="#narrative-goldens-testsregression" title="Permanent link">&para;</a></h3>
+<p>The canonical patient profiles under <code>tests/fixtures/patient_profiles/</code> have
+narrative goldens that CI compares on every pull request (AD-66, Issue #3982).
+A golden is one file per document,
+<code>&lt;profile&gt;/&lt;variant&gt;/&lt;document_id&gt;.json</code>, where <code>&lt;variant&gt;</code> is <code>template</code> or
+<code>llm-&lt;tag&gt;</code> (today <code>llm-mock</code>).</p>
+<div class="highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="nb">export</span><span class="w"> </span><span class="nv">CLINOSIM_JP_CLINS_PKG_DIR</span><span class="o">=</span>&lt;package&gt;<span class="w">            </span><span class="c1"># needed by the JP profiles</span>
+</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>pytest<span class="w"> </span>-m<span class="w"> </span>regression<span class="w"> </span>tests/regression<span class="w"> </span>-q<span class="w">              </span><span class="c1"># compare</span>
+</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>clinosim<span class="w"> </span>regenerate-goldens<span class="w"> </span>--all<span class="w">                     </span><span class="c1"># rewrite the template goldens</span>
+</span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>clinosim<span class="w"> </span>regenerate-goldens<span class="w"> </span>--all<span class="w"> </span>--provider<span class="w"> </span>mock<span class="w">     </span><span class="c1"># rewrite the llm-mock goldens</span>
+</span><span id="__span-2-5"><a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>clinosim<span class="w"> </span>regenerate-goldens<span class="w"> </span>--profile<span class="w"> </span>&lt;p&gt;<span class="w"> </span>--provider<span class="w"> </span>mock<span class="w">   </span><span class="c1"># one profile, one variant</span>
+</span></code></pre></div>
+<p>A regeneration is deterministic (files named by document id, sorted keys, a
+trailing newline), rewrites only the directory of the profile and variant it
+runs for, deletes the files of documents it no longer produces, and is a
+no-op (<code>git status</code> clean) when nothing changed. The comparison fails on a
+missing, an extra or a changed document and names the file. A pull request
+therefore changes only the files of the documents it moves; two pull requests
+conflict only on the same document. Resolve such a conflict by taking the base
+branch's files, rebasing, and regenerating that profile and variant; never merge
+the JSON by hand.</p>
 <h3 id="refactoring-proof-scriptsrefactor-diffsh">Refactoring proof (<code>scripts/refactor-diff.sh</code>)<a class="headerlink" href="#refactoring-proof-scriptsrefactor-diffsh" title="Permanent link">&para;</a></h3>
 <p>A refactoring must not change any output, and it is proven only on a run in
 which the moved code executed: a cohort of a few hundred patients can be
@@ -2545,7 +2588,7 @@ stays. Three pieces work together (Issue #3976):</p>
   and exits non-zero on any difference or on an expected path that did not
   fire on <code>&lt;head&gt;</code>.</li>
 </ul>
-<div class="highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>scripts/refactor-diff.sh<span class="w"> </span>origin/master<span class="w"> </span>HEAD<span class="w">   </span><span class="c1"># about 3 minutes on a laptop</span>
+<div class="highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>scripts/refactor-diff.sh<span class="w"> </span>origin/master<span class="w"> </span>HEAD<span class="w">   </span><span class="c1"># about 3 minutes on a laptop</span>
 </span></code></pre></div>
 <p>The corpus definition and runner of <code>&lt;head&gt;</code> are run against both commits, so
 both generate the same scenarios; <code>&lt;base&gt;</code> must contain the corpus (a base

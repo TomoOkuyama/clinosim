@@ -3167,6 +3167,12 @@ semantic diff mechanism, GitHub Actions CI integration, clinical review loop.</p
 <p><strong>Related documents:</strong>
 - Spec: <code>docs/history/specs-archive/2026-07-03-tier1-3-alpha-min-2c-fixture-library-design.md</code>
 - Plan: <code>docs/history/plans-archive/2026-07-03-tier1-3-alpha-min-2c-fixture-library-plan.md</code></p>
+<p><strong>Amendment (Issue #3982):</strong> the goldens are stored one file per document,
+<code>tests/fixtures/patient_profiles/&lt;profile&gt;/&lt;variant&gt;/&lt;document_id&gt;.json</code>
+(<code>&lt;variant&gt;</code> = <code>template</code> or <code>llm-&lt;tag&gt;</code>), instead of one
+<code>&lt;profile&gt;.golden.json</code> per profile and variant, so that pull requests that
+move different documents of one profile no longer rewrite the same file. The
+content of every document is unchanged.</p>
 <hr />
 <h3 id="ad-67--severity-single-source-of-truth-disease-yaml-canonical-hybrid-c2">AD-67 · Severity single source of truth (disease YAML canonical, hybrid c2)<a class="headerlink" href="#ad-67--severity-single-source-of-truth-disease-yaml-canonical-hybrid-c2" title="Permanent link">&para;</a></h3>
 <p><strong>Date:</strong> 2026-07-06 (FP-SEV-MODEL)</p>

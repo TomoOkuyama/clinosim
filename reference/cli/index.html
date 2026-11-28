@@ -3312,7 +3312,11 @@ day-N vs day-M append). Runs on already-exported FHIR directories.</p>
 <h2 id="clinosim-regenerate-goldens"><code>clinosim regenerate-goldens</code><a class="headerlink" href="#clinosim-regenerate-goldens" title="Permanent link">&para;</a></h2>
 <p>AD-66 α-min-2c golden narrative bootstrap. Regenerates goldens for
 canonical patient profiles under
-<code>tests/fixtures/patient_profiles/</code>.</p>
+<code>tests/fixtures/patient_profiles/</code>. One file per document:
+<code>&lt;profile&gt;/&lt;variant&gt;/&lt;document_id&gt;.json</code>, where <code>&lt;variant&gt;</code> is <code>template</code> or
+<code>llm-&lt;tag&gt;</code>. A run rewrites only the directory of the profile and variant it
+regenerates, deletes the files of documents it no longer produces, and fails
+(removing nothing) when it produces no document.</p>
 <table>
 <thead>
 <tr>
@@ -3330,7 +3334,7 @@ canonical patient profiles under
 <tr>
 <td><code>--provider NAME</code></td>
 <td><code>template</code></td>
-<td><code>template</code> (writes <code>&lt;name&gt;.golden.json</code>), or <code>mock</code> / <code>bedrock</code> / <code>ollama</code> (writes <code>&lt;name&gt;.llm-&lt;tag&gt;.golden.json</code>)</td>
+<td><code>template</code> (writes <code>&lt;name&gt;/template/</code>), or <code>mock</code> / <code>bedrock</code> / <code>ollama</code> (writes <code>&lt;name&gt;/llm-&lt;tag&gt;/</code>)</td>
 </tr>
 <tr>
 <td><code>--llm-config PATH</code></td>
@@ -3340,7 +3344,7 @@ canonical patient profiles under
 <tr>
 <td><code>--model-tag TAG</code></td>
 <td>provider name</td>
-<td>Filename tag for LLM goldens</td>
+<td>Variant directory tag for LLM goldens (<code>llm-&lt;tag&gt;</code>)</td>
 </tr>
 </tbody>
 </table>

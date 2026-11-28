@@ -3256,6 +3256,12 @@ semantic diff メカニズム、GitHub Actions CI 統合、臨床レビュー
 <p><strong>Related documents:</strong>
 - Spec: <code>docs/history/specs-archive/2026-07-03-tier1-3-alpha-min-2c-fixture-library-design.md</code>
 - Plan: <code>docs/history/plans-archive/2026-07-03-tier1-3-alpha-min-2c-fixture-library-plan.md</code></p>
+<p><strong>修正 (Issue #3982):</strong> golden は profile と variant ごとの <code>&lt;profile&gt;.golden.json</code>
+ではなく、1 document 1 ファイル
+(<code>tests/fixtures/patient_profiles/&lt;profile&gt;/&lt;variant&gt;/&lt;document_id&gt;.json</code>、
+<code>&lt;variant&gt;</code> は <code>template</code> または <code>llm-&lt;tag&gt;</code>) で保存する。同じ profile の別の
+document を動かす PR が同じファイルを書き換えないようにするため。各 document
+の内容は変わらない。</p>
 <hr />
 <h3 id="ad-67--severity-single-source-of-truth-disease-yaml-canonicalhybrid-c2">AD-67 · Severity single source of truth (disease YAML canonical、hybrid c2)<a class="headerlink" href="#ad-67--severity-single-source-of-truth-disease-yaml-canonicalhybrid-c2" title="Permanent link">&para;</a></h3>
 <p><strong>Date:</strong> 2026-07-06 (FP-SEV-MODEL)</p>

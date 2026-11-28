@@ -2365,6 +2365,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#narrative-golden-testsregression" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        narrative golden (tests/regression)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#リファクタリングの検証-scriptsrefactor-diffsh" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2439,6 +2450,24 @@ diff します。exit 0 = byte-identical、exit 1 = 決定性回帰 (該当
 (integration ジョブ) 経由で実行し、<code>nightly.yml</code> の <code>reproducibility</code>
 job も毎日実行するので、回帰がコードのランド前に merge gate を trip
 します。</p>
+<h3 id="narrative-golden-testsregression">narrative golden (<code>tests/regression</code>)<a class="headerlink" href="#narrative-golden-testsregression" title="Permanent link">&para;</a></h3>
+<p><code>tests/fixtures/patient_profiles/</code> の canonical patient profile には narrative
+golden があり、CI が全 PR で比較します (AD-66、Issue #3982)。golden は 1 document
+1 ファイル、<code>&lt;profile&gt;/&lt;variant&gt;/&lt;document_id&gt;.json</code> です。<code>&lt;variant&gt;</code> は <code>template</code>
+または <code>llm-&lt;tag&gt;</code> (現状 <code>llm-mock</code>)。</p>
+<div class="highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="nb">export</span><span class="w"> </span><span class="nv">CLINOSIM_JP_CLINS_PKG_DIR</span><span class="o">=</span>&lt;package&gt;<span class="w">            </span><span class="c1"># JP profile に必要</span>
+</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>pytest<span class="w"> </span>-m<span class="w"> </span>regression<span class="w"> </span>tests/regression<span class="w"> </span>-q<span class="w">              </span><span class="c1"># 比較</span>
+</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>clinosim<span class="w"> </span>regenerate-goldens<span class="w"> </span>--all<span class="w">                     </span><span class="c1"># template golden を再生成</span>
+</span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>clinosim<span class="w"> </span>regenerate-goldens<span class="w"> </span>--all<span class="w"> </span>--provider<span class="w"> </span>mock<span class="w">     </span><span class="c1"># llm-mock golden を再生成</span>
+</span><span id="__span-2-5"><a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>clinosim<span class="w"> </span>regenerate-goldens<span class="w"> </span>--profile<span class="w"> </span>&lt;p&gt;<span class="w"> </span>--provider<span class="w"> </span>mock<span class="w">   </span><span class="c1"># 1 profile・1 variant だけ</span>
+</span></code></pre></div>
+<p>再生成は決定論的 (ファイル名は document id、キーはソート済み、末尾改行あり) で、
+実行した profile と variant のディレクトリだけを書き換え、生成されなくなった
+document のファイルを削除し、変更が無ければ no-op (<code>git status</code> がクリーン) です。
+比較は document の欠落・余剰・変更のいずれでも失敗し、ファイル名を示します。PR
+が変えるのは動かした document のファイルだけで、衝突するのは同じ document を
+動かした 2 つの PR だけです。衝突は base 側のファイルを採り、rebase して該当
+profile と variant を再生成して解消します。JSON を手で merge しないこと。</p>
 <h3 id="リファクタリングの検証-scriptsrefactor-diffsh">リファクタリングの検証 (<code>scripts/refactor-diff.sh</code>)<a class="headerlink" href="#リファクタリングの検証-scriptsrefactor-diffsh" title="Permanent link">&para;</a></h3>
 <p>リファクタリングは出力を一切変えてはならず、その証明は移したコードが実際に
 実行された実行結果でしか成り立ちません。数百人のコホートは、1000 入院に 1 回
@@ -2465,7 +2494,7 @@ job も毎日実行するので、回帰がコードのランド前に merge gat
   キーを除く)、差分と両コミットの発火カウンタを表示します。差分があるか、
   <code>&lt;head&gt;</code> で期待された経路が発火しなければ非ゼロで終了します。</li>
 </ul>
-<div class="highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>scripts/refactor-diff.sh<span class="w"> </span>origin/master<span class="w"> </span>HEAD<span class="w">   </span><span class="c1"># ノート PC で約 3 分</span>
+<div class="highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>scripts/refactor-diff.sh<span class="w"> </span>origin/master<span class="w"> </span>HEAD<span class="w">   </span><span class="c1"># ノート PC で約 3 分</span>
 </span></code></pre></div>
 <p>コーパス定義とランナーは <code>&lt;head&gt;</code> のものを両方のコミットに対して実行するので、
 両者は同じシナリオを生成します。<code>&lt;base&gt;</code> はコーパスを含んでいる必要があります

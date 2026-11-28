@@ -3300,7 +3300,12 @@ The end-to-end implementation picture is in
   byte-diff for every canonical profile, template + llm-mock).</li>
 <li><strong>AD-66 Rule 1</strong>: whenever profile YAML or generation logic
   changes, run <code>regenerate-goldens</code> and <strong>commit the YAML and
-  goldens together</strong>.</li>
+  goldens together</strong>. Goldens are one file per document
+  (<code>tests/fixtures/patient_profiles/&lt;profile&gt;/&lt;variant&gt;/&lt;document_id&gt;.json</code>,
+  Issue #3982): a PR rewrites only the documents it moves, and two PRs
+  conflict only on the same document. Resolve such a conflict by
+  regenerating (<code>regenerate-goldens --profile &lt;p&gt; [--provider mock]</code>) on the
+  rebased branch, never by merging the JSON by hand.</li>
 <li><strong>AD-66 Rule 2 + clinical-content review</strong>: golden diffs are
   reviewed not only by categorising "is this the expected kind of
   change?" but by <strong>reading the content for clinical validity</strong> (a

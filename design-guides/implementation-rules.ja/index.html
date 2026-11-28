@@ -2990,7 +2990,11 @@
   <code>pytest -m integration</code> / <code>-m e2e</code> / <code>pytest tests/regression -m regression</code>(opt-in、全 canonical
   profile の narrative golden byte-diff、template + llm-mock)。</li>
 <li><strong>AD-66 Rule 1</strong>: profile YAML か生成ロジックを変えたら <code>regenerate-goldens</code> +
-  <strong>YAML と golden を同一 commit</strong>。</li>
+  <strong>YAML と golden を同一 commit</strong>。golden は 1 document 1 ファイル
+  (<code>tests/fixtures/patient_profiles/&lt;profile&gt;/&lt;variant&gt;/&lt;document_id&gt;.json</code>、
+  Issue #3982): PR が書き換えるのは動かした document だけで、衝突するのは同じ
+  document を動かした場合だけ。衝突は JSON を手で merge せず、rebase 後に
+  <code>regenerate-goldens --profile &lt;p&gt; [--provider mock]</code> で再生成して解消する。</li>
 <li><strong>AD-66 Rule 2 + 臨床内容レビュー</strong>: golden diff は「期待した種類の変化か」の categorize
   だけでなく<strong>中身の臨床妥当性まで読む</strong>(実例: 死亡退院患者に ICU 昇圧剤 drip が
   退院処方として golden に焼き込まれていた)。</li>

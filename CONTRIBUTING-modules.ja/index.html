@@ -3848,7 +3848,7 @@ URI 等)を hard-coded literal で書かないこと。<strong>writer 側 module
 <li>既存の profile YAML を template としてコピー</li>
 <li><code>profile_id</code> (ファイル名の stem と一致必須)、<code>disease_id</code>、<code>country</code>、<code>severity</code>、<code>archetype</code>、<code>patient_overrides</code> を編集</li>
 <li><code>clinosim regenerate-goldens --profile &lt;new_profile_id&gt;</code> を実行して golden を bootstrap</li>
-<li><code>&lt;new_profile_id&gt;.golden.json</code> を手動でレビュー</li>
+<li><code>&lt;new_profile_id&gt;/template/</code> 配下の document 別ファイルを手動でレビュー</li>
 <li><code>pytest -m regression -k &lt;new_profile_id&gt; -q</code> を実行して検証</li>
 <li>YAML + golden を一緒に commit (AD-66 rule 1)</li>
 </ol>

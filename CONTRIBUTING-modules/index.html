@@ -5060,7 +5060,7 @@ Quick summary:</p>
 <li>Copy an existing profile YAML as a template</li>
 <li>Edit <code>profile_id</code> (must match filename stem), <code>disease_id</code>, <code>country</code>, <code>severity</code>, <code>archetype</code>, <code>patient_overrides</code></li>
 <li>Run <code>clinosim regenerate-goldens --profile &lt;new_profile_id&gt;</code> to bootstrap the golden</li>
-<li>Manually review <code>&lt;new_profile_id&gt;.golden.json</code></li>
+<li>Manually review the per-document files under <code>&lt;new_profile_id&gt;/template/</code></li>
 <li>Run <code>pytest -m regression -k &lt;new_profile_id&gt; -q</code> to verify</li>
 <li>Commit YAML + golden together (AD-66 rule 1)</li>
 </ol>
