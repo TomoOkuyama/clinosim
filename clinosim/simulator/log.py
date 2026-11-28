@@ -34,6 +34,8 @@ from contextlib import contextmanager
 from pathlib import Path
 from typing import Any
 
+from clinosim.fired_counters import count
+
 _LOGGER_NAME = "clinosim.sim"
 _DEFAULT_LEVEL = "INFO"
 
@@ -94,6 +96,7 @@ def _emit(_lvl: int, /, **fields: Any) -> None:
     payload field (a common collision when the event itself carries a
     logging level in its data — e.g. `log_configured` emitting the
     configured level name)."""
+    count(f"log.event.{fields.get('module')}.{fields.get('event')}")
     payload = {"ts": time.time(), **fields}
     _logger().log(_lvl, payload)
 
