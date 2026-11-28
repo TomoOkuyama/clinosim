@@ -2609,7 +2609,7 @@
 <td><code>tests/unit/simulator/test_complication_treatment_3864.py</code></td>
 </tr>
 <tr>
-<td>その抗凝固薬を指示する時点で NSAID が実行中の場合(アスピリンは抗血小板薬なので対象外)、抗凝固薬を skip する代わりに NSAID を中止する(Issue #3960、<code>treatment_actions.start_anticoagulation.stops_interacting</code>)。抗凝固薬の指示時刻に <code>DISCONTINUE:</code> の中止マーカー(id に <code>-STOP-</code> と <code>-COMPHOLD-</code>)を書き、それ以降の投与を切り、抗凝固療法の開始のため NSAID を中止した旨を plan 行に書く。退院処方では照合規則(<code>anticoagulant-plus-nsaid</code>)が NSAID を処方から外す。抗凝固薬の代わりに鎮痛薬を処方することはない。活動性の出血性合併症(<code>blocked_by</code>。<code>hemorrhagic_transformation</code> を含む)が抗凝固薬を見送る場合は何も中止せず、その旨を記録に書く。中止した薬のマーカーは、薬剤安全性の併用規則では実行中の薬として数えない。予防量の投与は従来どおり skip する。乱数は引かない。</td>
+<td>その抗凝固薬を指示する時点で NSAID が実行中の場合(アスピリンは抗血小板薬なので対象外)、抗凝固薬を skip する代わりに NSAID を中止する(Issue #3960、<code>treatment_actions.start_anticoagulation.stops_interacting</code>)。抗凝固薬の指示時刻に <code>DISCONTINUE:</code> の中止マーカー(id に <code>-STOP-</code> と <code>-COMPHOLD-</code>)を書き、それ以降の投与を切り、抗凝固療法の開始のため NSAID を中止した旨を plan 行に書く。退院処方では照合規則(<code>anticoagulant-plus-nsaid</code>)が NSAID を処方から外す。抗凝固薬の代わりに鎮痛薬を処方することはない。活動性の出血性合併症(<code>blocked_by</code>。<code>hemorrhagic_transformation</code> を含む)が抗凝固薬を見送る場合は何も中止せず、その旨を記録に書く。主病名が頭蓋内出血(ICD-10 I60-I62)の入院で、プロトコルが宣言する抗凝固療法の action(<code>start_anticoagulation_cautiously</code>、<code>anticoagulation_if_safe</code>)を実行しない場合も、理由つきの <code>hold</code> の safety-skip エントリを記録し、薬は指示しない(Issue #3972、<code>intracranial_hemorrhage_withhold</code>)。中止した薬のマーカーは、薬剤安全性の併用規則では実行中の薬として数えない。予防量の投与は従来どおり skip する。乱数は引かない。</td>
 <td></td>
 <td></td>
 </tr>
