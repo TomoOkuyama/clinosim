@@ -77,7 +77,7 @@ Cross-module invariant:
 | Module | 用途 |
 | --- | --- |
 | [`physiology/`](physiology/README.ja.md) | 生理 state engine — 全 lab / vital / 薬物応答の導出元。 |
-| [`clinical_course/`](clinical_course/README.ja.md) | Trajectory archetype + 日次 `StateChangeDirective` engine。 |
+| [`clinical_course/`](clinical_course/README.ja.md) | Trajectory archetype + 日次 `StateChangeDirective` engine。合併症の語彙 (イベントスキーマ、コード化した合併症診断、導出せん妄)。 |
 | [`longitudinal/`](longitudinal/README.ja.md) | 年次 trajectory engine — sim 年ごとに `YearSnapshot` を `PersonRecord.longitudinal_history` へ、`state_at` で参照。 |
 | [`disease/`](disease/README.ja.md) | 疾患 protocol registry (36 YAML) + 重症度 + acuity + 薬剤 vocabulary。 |
 

@@ -18,11 +18,11 @@ from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta
 from typing import Any
 
+from clinosim.modules.clinical_course.complications import build_complication
 from clinosim.modules.order.engine import replay_order_to_state
 from clinosim.modules.population.engine import LifeEvent
 from clinosim.modules.population.vital_status import defer_death_past_stay, known_death_date, record_hospital_death
 from clinosim.seeding import PHASE_INPATIENT_SIM, derive_phase_rng
-from clinosim.simulator.complications import build_complication
 from clinosim.simulator.helpers import _deactivate_to_layer1, _select_secondary_disease
 from clinosim.simulator.inpatient import _simulate_patient
 from clinosim.simulator.unknown_condition import _simulate_unknown_condition

@@ -29,7 +29,11 @@ vector に適用する日次 `StateChangeDirective` を評価し、疾患スコ�
   `natural_recovery_directive` (archetype directive に毎日加算する
   小さな自然回復 directive); disease YAML の `course_archetypes` /
   `archetype_modifiers` / `complications[].risk_factors` に対する
-  load 時 validator。
+  load 時 validator。simulator・document・output・observation・validator
+  が読む**合併症の語彙**: イベントスキーマ (`complications.py`:
+  `build_complication`, `complication_names`, `normalized_complications`,
+  `normalize_complication`)、合併症のコード化した診断 (`complication_dx.py`)、
+  意識レベル低下の持続から導出するせん妄 (`delirium.py`。Issue #3991, #3519, #3673)。
 - **Out of scope**: state vector 意味論 + coupling
   ([`clinosim.modules.physiology`](../physiology/README.ja.md))、disease
   YAML schema 本体
@@ -40,7 +44,7 @@ vector に適用する日次 `StateChangeDirective` を評価し、疾患スコ�
 
 ## Public API
 
-`__init__.py` は空。呼び出し側は `engine.py` から直接 import:
+`__init__.py` は空。呼び出し側は `engine.py` と、下に挙げる非アンダースコアのサブモジュールから直接 import:
 
 ```python
 from clinosim.modules.clinical_course.engine import (
@@ -57,6 +61,30 @@ from clinosim.modules.clinical_course.engine import (
 from clinosim.modules.clinical_course._complication_risk_conditions import (
     ComplicationContext,             # context risk factor 用の stay context (薬剤 / device / 処置)
     DRUG_CLASSES,
+)
+from clinosim.modules.clinical_course.complications import (
+    SOURCES,                         # 合併症エントリの `source` に許す値
+    build_complication,              # (name, onset_day, onset_datetime, source) -> dict — エントリの唯一のコンストラクタ
+    normalize_complication,          # (entry) -> dict — str / dict を正準エントリへ
+    normalized_complications,        # (entries) -> list[dict]
+    complication_names,              # (entries) -> list[str] — 名前のみ
+)
+from clinosim.modules.clinical_course.complication_dx import (
+    complication_diagnoses,          # (complications, stay_codes, chronic_codes=(), disease_id="") -> (entries, carried): コード化した合併症の日付付き `working_diagnoses` エントリ
+    complication_diagnosis_code,     # (token, disease_id="", stay_codes=()) -> 内部診断コード or ""
+    complication_diagnosis_codes,    # () -> トークン -> コード表
+    diagnosis_category,              # (code) -> 3 文字カテゴリ
+    non_diagnosis_tokens,            # () -> 病名を持たないトークン
+    pending_tokens,                  # () -> コード待ちのトークン
+    WORKING_DIAGNOSIS_SOURCE,        # 合併症の working_diagnoses エントリの出所
+    ComplicationDiagnosisCodes,      # reference_data/complication_diagnosis_codes.yaml のモデル
+)
+from clinosim.modules.clinical_course.delirium import (
+    derive_delirium,                 # (vitals, susceptibility, admission_time, existing=()) -> エントリ or None
+    has_delirium,                    # (complication_names) -> bool
+    delirium_code,                   # () -> せん妄の ICD-10-CM / ICD-10 コード
+    delirium_token_code,             # (token) -> コード or ""
+    delirium_rules,                  # () -> DeliriumRules (reference_data/delirium_derivation.yaml)
 )
 ```
 
@@ -92,6 +120,10 @@ from clinosim.modules.clinical_course._complication_risk_conditions import (
 - `clinosim.modules.physiology.engine` — `canonical_state_vars`。
 - `clinosim.types.clinical` — `StateChangeDirective`。
 - `clinosim.types.patient` — `PatientPhysiologicalProfile`。
+- `clinosim.datafiles` — `load_data_yaml` (合併症の 2 つの YAML)。
+- `clinosim.modules.disease.protocol` — `load_all_disease_protocols`
+  (`complication_dx._table()` での lazy import。`protocol_codes` の項目が
+  トークンを宣言するプロトコルを指すことの検査)。
 - `numpy` — `np.random.Generator`; `yaml`。
 
 ## 定数と設定
@@ -148,11 +180,30 @@ clinosim/modules/clinical_course/
   _archetype_modifiers.py            重症度 + 年齢 multiplier 定数 (Issue #637)
   _clinical_course_thresholds.py     残余 threshold 定数 (Issue #637)
   _complication_risk_conditions.py   合併症 risk factor 語彙 + ComplicationContext (Issue #2093)
+  complications.py       合併症イベントスキーマヘルパー (simulator/ から移動, Issue #3991)
+  delirium.py            せん妄リスク (delirium_susceptibility) が高い患者の意識レベル低下
+                         (AVPU) が数日続いた場合にせん妄を導出: 合併症エントリ (発症・
+                         持続・回復) と副診断 ICD-10-CM / ICD-10 F05。乱数なし (Issue #3519)
+  complication_dx.py     診断名を持つ入院中の合併症を、その合併症自身の発症時刻を持つ
+                         `working_diagnoses` エントリにする (入院が既に持つコードは省く。省いた合併症は
+                         それを担うコードと共に `clinical_diagnosis.carried_complications` に残す、
+                         Issue #3905)。FHIR では
+                         副診断の encounter-diagnosis Condition になる。表は
+                         `reference_data/complication_diagnosis_codes.yaml`。乱数なし (Issue #3673)。
+                         プロトコルが起こしうる合併症トークンは全て、コード化か `non_diagnosis`
+                         (病名を持たない事象) に分類する (ガードテスト。`pending` は空で、
+                         新しい病名トークンをコード化するまでの置き場)。`distinct_code_categories`
+                         (E10, E11, E87, F10, K86, T79, T81) は初回発症規則を完全コードで判定する (Issue #3872)。
+                         `protocol_codes` は特定プロトコルでのトークンに別のコードを与える
+                         (敗血症性心筋症、熱傷創感染、外傷性横紋筋融解症)。糖尿病入院の低血糖は
+                         病型に応じた E10.649 / E11.649 とする (Issue #3907)
   reference_data/
     fallback_archetypes.yaml         built-in 6 archetype (trajectory + 確率)
     treatment_response.yaml          悪化型経過が反転する時点: 反応遅延日数と炎症の最小低下量
                                      (Issue #3838)
     course_time_scale.yaml           疾患・重症度別の経過速度 (臨床的安定までの日数に較正, Issue #3931)
+    delirium_derivation.yaml         導出せん妄のリスク閾値・エピソード規則・コード (delirium.py)
+    complication_diagnosis_codes.yaml  合併症トークン -> 入院の診断コード (complication_dx.py)
   SPEC.md                            拡張設計参考 (runtime data ではない)
 ```
 

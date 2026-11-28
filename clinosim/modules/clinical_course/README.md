@@ -35,7 +35,13 @@ the next day".
   innate-recovery directive added to the archetype directive every
   day); load-time validators for the `course_archetypes`,
   `archetype_modifiers` and `complications[].risk_factors` sections
-  of disease YAMLs.
+  of disease YAMLs; the **complication vocabulary** read by the
+  simulator, document, output, observation and validator: the event schema
+  (`complications.py`: `build_complication`, `complication_names`,
+  `normalized_complications`, `normalize_complication`), the coded diagnosis
+  of a complication (`complication_dx.py`) and the delirium derived from a
+  persistent reduced level of consciousness (`delirium.py`; Issues #3991, #3519,
+  #3673).
 - **Out of scope**: state-vector semantics + coupling
   ([`clinosim.modules.physiology`](../physiology/README.md)); disease
   YAML schema itself
@@ -46,7 +52,8 @@ the next day".
 
 ## Public API
 
-`__init__.py` is empty; consumers import from `engine.py`:
+`__init__.py` is empty; consumers import from `engine.py` and from the
+non-underscore submodules named below:
 
 ```python
 from clinosim.modules.clinical_course.engine import (
@@ -63,6 +70,30 @@ from clinosim.modules.clinical_course.engine import (
 from clinosim.modules.clinical_course._complication_risk_conditions import (
     ComplicationContext,             # stay context (drugs / devices / procedures) for context risk factors
     DRUG_CLASSES,
+)
+from clinosim.modules.clinical_course.complications import (
+    SOURCES,                         # the accepted `source` values of a complication entry
+    build_complication,              # (name, onset_day, onset_datetime, source) -> dict — the one constructor of an entry
+    normalize_complication,          # (entry) -> dict — str or dict -> canonical entry
+    normalized_complications,        # (entries) -> list[dict]
+    complication_names,              # (entries) -> list[str] — the plain names
+)
+from clinosim.modules.clinical_course.complication_dx import (
+    complication_diagnoses,          # (complications, stay_codes, chronic_codes=(), disease_id="") -> (entries, carried): dated `working_diagnoses` entries of the coded complications
+    complication_diagnosis_code,     # (token, disease_id="", stay_codes=()) -> internal diagnosis code or ""
+    complication_diagnosis_codes,    # () -> token -> code table
+    diagnosis_category,              # (code) -> 3-character category
+    non_diagnosis_tokens,            # () -> tokens that name no disease
+    pending_tokens,                  # () -> tokens awaiting a code
+    WORKING_DIAGNOSIS_SOURCE,        # provenance of a complication's working_diagnoses entry
+    ComplicationDiagnosisCodes,      # model of reference_data/complication_diagnosis_codes.yaml
+)
+from clinosim.modules.clinical_course.delirium import (
+    derive_delirium,                 # (vitals, susceptibility, admission_time, existing=()) -> entry or None
+    has_delirium,                    # (complication_names) -> bool
+    delirium_code,                   # () -> ICD-10-CM / ICD-10 code of a delirium
+    delirium_token_code,             # (token) -> code or ""
+    delirium_rules,                  # () -> DeliriumRules (reference_data/delirium_derivation.yaml)
 )
 ```
 
@@ -102,6 +133,10 @@ from clinosim.modules.clinical_course._complication_risk_conditions import (
 - `clinosim.modules.physiology.engine` — `canonical_state_vars`.
 - `clinosim.types.clinical` — `StateChangeDirective`.
 - `clinosim.types.patient` — `PatientPhysiologicalProfile`.
+- `clinosim.datafiles` — `load_data_yaml` (the two complication YAMLs).
+- `clinosim.modules.disease.protocol` — `load_all_disease_protocols`
+  (lazy import in `complication_dx._table()`, to check that a
+  `protocol_codes` entry names a protocol that declares the token).
 - `numpy` — `np.random.Generator`; `yaml`.
 
 ## Constants and configuration
@@ -164,12 +199,35 @@ clinosim/modules/clinical_course/
   _archetype_modifiers.py            severity + age multiplier constants (Issue #637)
   _clinical_course_thresholds.py     residual threshold constants (Issue #637)
   _complication_risk_conditions.py   complication risk-factor vocabulary + ComplicationContext (Issue #2093)
+  complications.py       complication-event schema helpers (moved from simulator/, Issue #3991)
+  delirium.py            delirium derived from persistent reduced AVPU in a patient with
+                         high delirium_susceptibility: complication entry (onset,
+                         duration, resolution) and ICD-10-CM / ICD-10 F05 as a
+                         secondary diagnosis; no RNG (Issue #3519)
+  complication_dx.py     in-hospital complications that name a diagnosis become dated
+                         `working_diagnoses` entries (the complication's own onset,
+                         skipping codes the stay already carries), emitted as secondary
+                         encounter-diagnosis Conditions; a skipped complication is kept
+                         on `clinical_diagnosis.carried_complications` with the code that
+                         carries it (Issue #3905); table in
+                         `reference_data/complication_diagnosis_codes.yaml`; no RNG
+                         (Issue #3673). Every complication token a protocol can fire is
+                         coded or a `non_diagnosis` event (guard test; `pending` is empty
+                         and holds a new disease-like token until it is coded);
+                         `distinct_code_categories` (E10, E11, E87, F10, K86, T79, T81)
+                         key the first-onset rule on the full code (Issue #3872);
+                         `protocol_codes` gives a token its own code in one protocol
+                         (septic cardiomyopathy, burn wound infection, traumatic
+                         rhabdomyolysis) and a diabetic stay's hypoglycemia the
+                         E10.649 / E11.649 code of its diabetes type (Issue #3907)
   reference_data/
     fallback_archetypes.yaml         six built-in archetypes (trajectory + probability)
     treatment_response.yaml          when a deteriorating course turns: response delay and
                                      minimum inflammation fall (Issue #3838)
     course_time_scale.yaml           course speed per disease and severity, calibrated to the
                                      time to clinical stability (Issue #3931)
+    delirium_derivation.yaml         susceptibility cut, episode rule and code of a derived delirium (delirium.py)
+    complication_diagnosis_codes.yaml  complication token -> diagnosis code of the stay (complication_dx.py)
   SPEC.md                            extended design reference (not runtime)
 ```
 

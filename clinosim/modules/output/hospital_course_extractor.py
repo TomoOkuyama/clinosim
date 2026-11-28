@@ -17,8 +17,8 @@ from clinosim.codes import lookup as code_lookup
 from clinosim.codes.procedures import procedure_code_display
 from clinosim.codes.snomed_concepts import SURGICAL_PROCEDURE
 from clinosim.locale.localized import normalize_lang
+from clinosim.modules.clinical_course.complications import complication_names as _complication_names_from_cif
 from clinosim.modules.observation.engine import canonical_lab_name, get_lab_unit, reported_lab_value
-from clinosim.simulator.complications import complication_names as _complication_names_from_cif
 from clinosim.timeutil import parse_iso_datetime
 
 __all__ = [
@@ -300,16 +300,16 @@ def _complication_events(record: dict[str, Any], language: str) -> list[Hospital
         return []
     # Phase 1a: complications_occurred may carry structured dict entries
     # {"name", "onset_day", ...}. Backward-compat: bare strings from
-    # pre-Phase-1 CIF JSON are still accepted via _normalize_complication.
+    # pre-Phase-1 CIF JSON are still accepted via normalize_complication.
     # Phase 1b will use onset_day for exact ordering; for now we keep
     # the day-1 default so this PR is behavior-neutral.
-    from clinosim.simulator.complications import _normalize_complication
+    from clinosim.modules.clinical_course.complications import normalize_complication
 
     return [
         HospitalCourseFact(
             hospital_day=1,
             event_type="complication",
-            description=f"Complication identified: {_normalize_complication(c)['name']}",
+            description=f"Complication identified: {normalize_complication(c)['name']}",
         )
         for c in complications
     ]

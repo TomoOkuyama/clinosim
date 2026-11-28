@@ -7,8 +7,8 @@ from datetime import datetime, timedelta
 import pytest
 
 from clinosim import determinism
-from clinosim.simulator.complications import normalized_complications
-from clinosim.simulator.delirium import (
+from clinosim.modules.clinical_course.complications import normalized_complications
+from clinosim.modules.clinical_course.delirium import (
     delirium_code,
     delirium_rules,
     derive_delirium,

@@ -11,6 +11,7 @@ from clinosim import determinism, fired_counters
 from clinosim.countries import lang_for
 from clinosim.locale.i18n import t
 from clinosim.locale.loader import load_demographics
+from clinosim.modules.clinical_course.complications import build_complication
 from clinosim.modules.disease.localization import _country_to_yaml_key
 from clinosim.modules.disease.protocol import load_disease_protocol
 from clinosim.modules.healthcare_system.loader import load_healthcare_config
@@ -89,7 +90,6 @@ from clinosim.simulator._setup import (
     _TimeRangeBounds as _TimeRangeBounds,
 )
 from clinosim.simulator.chronic_reconcile import reconcile_chronic_onsets
-from clinosim.simulator.complications import build_complication
 from clinosim.simulator.enrichers import (
     POST_POPULATION,
     POST_RECORDS,

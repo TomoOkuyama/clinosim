@@ -27,6 +27,7 @@ from clinosim.countries import lang_for
 from clinosim.country_profile import country_profile
 from clinosim.modules._shared import get_attr_or_key as _o
 from clinosim.modules._shared import is_jp
+from clinosim.modules.clinical_course.complications import complication_names, normalized_complications
 from clinosim.modules.document import specs_for_country
 from clinosim.modules.document.narrative.context import (
     _build_newborn_workup,
@@ -45,7 +46,6 @@ from clinosim.modules.document.narrative.section_extractor import extract_for_co
 from clinosim.modules.document.narrative.template_generator import TemplateNarrativeGenerator
 from clinosim.modules.observation.engine import reported_lab_results
 from clinosim.simulator import log as sim_log
-from clinosim.simulator.complications import complication_names, normalized_complications
 from clinosim.timeutil import parse_iso_datetime
 from clinosim.types.clinical import (
     ClinicalDocumentNarrative,

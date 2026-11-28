@@ -78,7 +78,7 @@ reports.
 
 - `clinosim.modules._shared` — `is_jp` for country dispatch
   (benchmarks).
-- `clinosim.simulator.complications` — `complication_names`
+- `clinosim.modules.clinical_course.complications` — `complication_names`
   (consistency metformin-hold check).
 - `clinosim.simulator.event_refs` — `event_ref_kind`
   (ground-truth namespace check).

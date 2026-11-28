@@ -18,14 +18,14 @@ import yaml
 
 from clinosim.codes import code_exists
 from clinosim.locale.loader import map_diagnosis_code
-from clinosim.modules.output.fhir_r4.conditions.conditions import _build_conditions
-from clinosim.simulator.complication_dx import (
+from clinosim.modules.clinical_course.complication_dx import (
     complication_diagnoses,
     complication_diagnosis_code,
     complication_diagnosis_codes,
 )
-from clinosim.simulator.complications import build_complication
-from clinosim.simulator.delirium import delirium_rules
+from clinosim.modules.clinical_course.complications import build_complication
+from clinosim.modules.clinical_course.delirium import delirium_rules
+from clinosim.modules.output.fhir_r4.conditions.conditions import _build_conditions
 
 pytestmark = pytest.mark.unit
 
@@ -136,7 +136,7 @@ def test_delirium_condition_onset_is_the_complication_onset_not_the_admission() 
 
 # --- guards on the table ---------------------------------------------------
 
-_PROTOCOLS = Path(__file__).resolve().parents[3] / "clinosim" / "modules" / "disease" / "reference_data"
+_PROTOCOLS = Path(__file__).resolve().parents[4] / "clinosim" / "modules" / "disease" / "reference_data"
 
 
 def _protocol_complication_tokens() -> set[str]:

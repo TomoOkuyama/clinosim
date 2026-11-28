@@ -115,7 +115,7 @@ forward-compatible for format-specific settings but currently unused.
 - `clinosim.modules.population._pediatric_anthropometry` +
   `clinosim.simulator.log` — used by `cif_writer.py` (baby-snapshot
   anthropometry, progress logging).
-- `clinosim.codes`, `clinosim.simulator.complications` — used by
+- `clinosim.codes`, `clinosim.modules.clinical_course.complications` — used by
   `csv_adapter.py` and `hospital_course_extractor.py`.
 - Standard library only for `adapter.py` / `adapters_builtin.py` /
   `cif_reader.py` (`CIFReader` works on raw JSON dicts).

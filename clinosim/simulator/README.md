@@ -105,6 +105,7 @@ Concrete consequences:
 - `clinosim.modules.*` — disease / observation / medication /
   encounter / output / … providers loaded through their public
   registries.
+- `clinosim.modules.clinical_course` — the complication vocabulary: `complications` (event schema, `build_complication`, `complication_names`), `complication_dx` (coded complication diagnoses) and `delirium` (derived delirium).
 - `clinosim.locale` — country-specific data.
 - `clinosim.codes` — code lookup at emit time.
 
@@ -178,26 +179,6 @@ clinosim/simulator/
                          hospital day 1-3 when recognised late), and its onset axes
                          returned to baseline over the days after treatment starts
                          (Issue #3392)
-  delirium.py            delirium derived from persistent reduced AVPU in a patient with
-                         high delirium_susceptibility: complication entry (onset,
-                         duration, resolution) and ICD-10-CM / ICD-10 F05 as a
-                         secondary diagnosis; no RNG (Issue #3519)
-  complication_dx.py     in-hospital complications that name a diagnosis become dated
-                         `working_diagnoses` entries (the complication's own onset,
-                         skipping codes the stay already carries), emitted as secondary
-                         encounter-diagnosis Conditions; a skipped complication is kept
-                         on `clinical_diagnosis.carried_complications` with the code that
-                         carries it (Issue #3905); table in
-                         `reference_data/complication_diagnosis_codes.yaml`; no RNG
-                         (Issue #3673). Every complication token a protocol can fire is
-                         coded or a `non_diagnosis` event (guard test; `pending` is empty
-                         and holds a new disease-like token until it is coded);
-                         `distinct_code_categories` (E10, E11, E87, F10, K86, T79, T81)
-                         key the first-onset rule on the full code (Issue #3872);
-                         `protocol_codes` gives a token its own code in one protocol
-                         (septic cardiomyopathy, burn wound infection, traumatic
-                         rhabdomyolysis) and a diabetic stay's hypoglycemia the
-                         E10.649 / E11.649 code of its diabetes type (Issue #3907)
   sustained_complication.py  a complication's `sustained_state`: an effect on a state variable
                          held while its driver lasts (DIC consumption follows the septic
                          inflammation), full for `full_days` then fading to a release
@@ -210,7 +191,7 @@ clinosim/simulator/
                          (Issue #3543); the airway action (`intubation` / `mechanical_ventilation`)
                          secures the airway at onset through the state-driven path (ventilator,
                          ICU, NPO diet, procedure) (Issue #3639); the respiratory failure / ARDS
-                         diagnosis is dated by complication_dx.py (Issue #3673); the
+                         diagnosis is dated by clinical_course/complication_dx.py (Issue #3673); the
                          anticoagulation actions (Issue #3864): `start_anticoagulation`
                          orders the first agent of the DVT protocol's first line that the
                          creatinine clearance (the entry's `renal_adjustment`) and the
@@ -261,7 +242,6 @@ clinosim/simulator/
   _perinatal_complications.py  what a delivery complication leaves in the record: the
                          blood-pressure override, lab results and drug orders from
                          `perinatal.yaml complications.effects` (Issues #3661/#3662)
-  complications.py       complication-event schema helpers
   unknown_condition.py   handling for chronic conditions without a
                          disease protocol
   encounter_setup.py     shared steps for building and finishing an
@@ -402,8 +382,6 @@ Reference data (`reference_data/`, 22 YAMLs):
   reference_data/maintenance_iv_fluid.yaml    when the maintenance IV-fluid order is stopped (maintenance_iv_fluid.py)
   reference_data/ketoacidosis_resolution.yaml DKA resolution criteria and the IV-to-subcutaneous insulin transition (ketoacidosis_resolution.py)
   reference_data/mixed_condition.yaml         late recognition, recovery and order merge of a mixed admission's co-disease (mixed_condition.py)
-  reference_data/delirium_derivation.yaml     susceptibility cut, episode rule and code of a derived delirium (delirium.py)
-  reference_data/complication_diagnosis_codes.yaml  complication token -> diagnosis code of the stay (complication_dx.py)
   reference_data/renal_replacement.yaml       hemodialysis indication, session effect and rebound (renal_replacement.py)
   reference_data/aki_response.yaml            AKI detection, drugs held during AKI, discharge gate (aki_response.py)
   reference_data/device_removal.yaml          catheter placing events and the indications that end them (device_removal.py)

@@ -101,6 +101,7 @@ clinosim test-disease bacterial_pneumonia --archetype treatment_resistant -n 5
   `Encounter` および他の全 CIF 形状。
 - `clinosim.modules.*` — 公開レジストリ経由でロードされる疾患 /
   観察 / 薬剤 / エンカウンター / 出力 / … プロバイダ。
+- `clinosim.modules.clinical_course` — 合併症の語彙: `complications` (イベントスキーマ、`build_complication`、`complication_names`)、`complication_dx` (コード化した合併症診断)、`delirium` (導出せん妄)。
 - `clinosim.locale` — 国別データ。
 - `clinosim.codes` — emit 時のコード lookup。
 
@@ -169,22 +170,6 @@ clinosim/simulator/
                          コード化し、その疾患プロトコルの入院時オーダーを入院の
                          オーダーに統合し (入院時から、遅れて認識した場合は病日 1-3 から)、
                          治療開始後の数日で発症時の生理軸を元に戻す (Issue #3392)
-  delirium.py            せん妄リスク (delirium_susceptibility) が高い患者の意識レベル低下
-                         (AVPU) が数日続いた場合にせん妄を導出: 合併症エントリ (発症・
-                         持続・回復) と副診断 ICD-10-CM / ICD-10 F05。乱数なし (Issue #3519)
-  complication_dx.py     診断名を持つ入院中の合併症を、その合併症自身の発症時刻を持つ
-                         `working_diagnoses` エントリにする (入院が既に持つコードは省く。省いた合併症は
-                         それを担うコードと共に `clinical_diagnosis.carried_complications` に残す、
-                         Issue #3905)。FHIR では
-                         副診断の encounter-diagnosis Condition になる。表は
-                         `reference_data/complication_diagnosis_codes.yaml`。乱数なし (Issue #3673)。
-                         プロトコルが起こしうる合併症トークンは全て、コード化か `non_diagnosis`
-                         (病名を持たない事象) に分類する (ガードテスト。`pending` は空で、
-                         新しい病名トークンをコード化するまでの置き場)。`distinct_code_categories`
-                         (E10, E11, E87, F10, K86, T79, T81) は初回発症規則を完全コードで判定する (Issue #3872)。
-                         `protocol_codes` は特定プロトコルでのトークンに別のコードを与える
-                         (敗血症性心筋症、熱傷創感染、外傷性横紋筋融解症)。糖尿病入院の低血糖は
-                         病型に応じた E10.649 / E11.649 とする (Issue #3907)
   sustained_complication.py  合併症の `sustained_state`: 原因が続く間保たれる状態変数への効果
                          (DIC の消費は敗血症の炎症に従う)。`full_days` の間は全量、その後は
                          解除点へ向けて減衰。その間は合併症の `monitoring_labs` を採血。
@@ -194,7 +179,7 @@ clinosim/simulator/
                          発症時に薬剤安全性ゲート経由で発注。乱数なし (Issue #3543)。気道の action
                          (`intubation` / `mechanical_ventilation`) は発症時に状態駆動の経路で
                          気道を確保 (人工呼吸器・ICU・絶食・手技) (Issue #3639)。呼吸不全・ARDS の
-                         病名は complication_dx.py が日付付きの診断にする (Issue #3673)。
+                         病名は clinical_course/complication_dx.py が日付付きの診断にする (Issue #3673)。
                          抗凝固の action (Issue #3864): `start_anticoagulation` は DVT
                          プロトコルの第一選択のうち、クレアチニンクリアランス (エントリの
                          `renal_adjustment`) と薬剤安全性ゲートが許す最初の薬を発注し、
@@ -237,7 +222,6 @@ clinosim/simulator/
   perinatal.py           分娩エンカウンター + 新生児 emit (母の退院処方 = 鎮痛薬 + 母の維持的な常用薬の継続)
   _perinatal_complications.py  分娩合併症が記録に残すもの: `perinatal.yaml complications.effects` による
                          血圧の上書き・検査結果・薬剤オーダー (Issue #3661/#3662)
-  complications.py       合併症イベントスキーマヘルパー
   unknown_condition.py   疾患プロトコルを持たない慢性疾患のハンドリング
   encounter_setup.py     エンカウンター構築・終了の共通手順 (オーダー紐付け、
                          admit source / disposition / priority 設定)
@@ -369,8 +353,6 @@ CLI サブコマンドハンドラ (12 ファイル):
   reference_data/maintenance_iv_fluid.yaml    維持輸液オーダーの終了条件 (maintenance_iv_fluid.py)
   reference_data/ketoacidosis_resolution.yaml DKA の改善基準と静注から皮下インスリンへの移行 (ketoacidosis_resolution.py)
   reference_data/mixed_condition.yaml         混合入院の併存疾患の遅れた認識・回復・オーダー統合 (mixed_condition.py)
-  reference_data/delirium_derivation.yaml     導出せん妄のリスク閾値・エピソード規則・コード (delirium.py)
-  reference_data/complication_diagnosis_codes.yaml  合併症トークン -> 入院の診断コード (complication_dx.py)
   reference_data/renal_replacement.yaml       透析の適応・1 回の効果・戻り (renal_replacement.py)
   reference_data/aki_response.yaml            AKI の判定・AKI 中に保留する薬剤・退院判定 (aki_response.py)
   reference_data/device_removal.yaml          カテーテルの留置契機と抜去の適応 (device_removal.py)

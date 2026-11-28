@@ -124,9 +124,12 @@ from clinosim.modules.document.narrative.semantic_check import check_narratives,
   Assessment で小児の心拍数上限を年齢別に判定、Issue #2986)。
 - `clinosim.modules.health_checkup.engine` — `checkup_lab_names`
   (`renderers/section_builders/jp_clins.py` で lazy import)。
-- `clinosim.simulator` — `log` (`passes.py`) と
-  `simulator.complications` (`complication_names`,
-  `normalized_complications`。`passes.py`, `context.py`)。
+- `clinosim.simulator` — `log` (`passes.py`)。
+- `clinosim.modules.clinical_course.complications` —
+  `complication_names`, `normalized_complications` (`passes.py`,
+  `context.py`)。`clinosim.modules.clinical_course.complication_dx` —
+  `complication_diagnosis_code`, `diagnosis_category`
+  (`renderers/section_builders/discharge_summary.py`)。
 - `clinosim.locale` (`i18n.t`, `loader`, `localized`, `free_text`)、
   `clinosim.countries`、`clinosim.codes` — 多言語化と code 表示名 lookup。
 - `clinosim.datafiles` — `load_data_yaml`、

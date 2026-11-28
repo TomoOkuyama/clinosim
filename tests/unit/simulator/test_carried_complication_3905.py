@@ -15,11 +15,11 @@ import pytest
 
 from clinosim.locale.i18n import t
 from clinosim.locale.loader import map_diagnosis_code
+from clinosim.modules.clinical_course.complication_dx import complication_diagnoses
+from clinosim.modules.clinical_course.complications import build_complication
 from clinosim.modules.document.narrative.renderers.section_builders.discharge_summary import build_discharge_diagnoses
 from clinosim.modules.document.narrative.template_generator import TemplateNarrativeGenerator
 from clinosim.modules.output.fhir_r4.conditions.primary_ref import carrying_condition_ids
-from clinosim.simulator.complication_dx import complication_diagnoses
-from clinosim.simulator.complications import build_complication
 from clinosim.types.clinical import ClinicalDiagnosis
 from clinosim.types.document import NarrativeContext
 from tests.unit.output.test_fhir_encounter_diagnosis_refs_3597 import _ctx as _bundle_ctx

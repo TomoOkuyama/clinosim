@@ -33,6 +33,7 @@ from clinosim.modules._shared import (
     sanitize_id_token,
 )
 from clinosim.modules.clinical_course._complication_risk_conditions import ComplicationContext, in_drug_class
+from clinosim.modules.clinical_course.complications import build_complication
 from clinosim.modules.clinical_course.engine import (
     apply_diagnosis_modifier,
     compute_diagnosis_effectiveness,
@@ -128,7 +129,6 @@ from clinosim.simulator.complication_actions import (
     first_line_antibiotics,
     regimen_protocol_id,
 )
-from clinosim.simulator.complications import build_complication
 from clinosim.simulator.diagnosis_rules import day1_imaging_findings, lab_finding_rules
 from clinosim.simulator.discharge_gate import (
     _check_discharge_ready,
@@ -324,7 +324,7 @@ class DailyLoopResult:
     adl_assessments: list
     state_history: list[PhysiologicalState]
     # Phase 1a schema: entries are dicts with onset_day / onset_datetime /
-    # source (see clinosim.simulator.complications for the canonical shape);
+    # source (see clinosim.modules.clinical_course.complications for the canonical shape);
     # typed as CIFPatientRecord.complications_occurred.
     complications: list[dict[str, Any] | str]
     death_occurred: bool

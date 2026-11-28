@@ -138,6 +138,9 @@ from clinosim.modules.observation.microbiology import (
   (Issue #561 + #637 sweep)。
 - `clinosim.locale.loader` — 性別帯 reference-range YAML
   (`reference_range_lab.yaml`) を読む `load_reference_ranges`。
+- `clinosim.modules.clinical_course.complications` —
+  `normalized_complications` (`nursing.py` での lazy import。Morse の
+  forgets-limitations 項目)。
 - `clinosim.seeding` — `ENRICHER_SEED_OFFSETS`, `derive_sub_seed`。
 - `clinosim.types` — `MicrobiologyResult`, `SusceptibilityResult`、
   `clinosim.types.encounter` — `NursingRiskAssessment`。
