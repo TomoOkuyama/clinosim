@@ -51,6 +51,13 @@ TIME_RESOLUTION: dict[EncounterType, timedelta | None] = {
     EncounterType.CHECKUP: None,  # 健診 (health checkup) is a same-day snapshot encounter.
 }
 
+ED_DEPARTMENT_ID: str = "emergency_medicine"
+"""Department of an ED visit (Issue #2623). Every hospital config has it, with
+the ED area as its one ward (``wards.emergency_medicine: ["ER"]``)."""
+
+ED_WARD_ID: str = "ER"
+"""Care area of an ED visit (Issue #2623): the ``loc-ward-ER`` Location."""
+
 
 @dataclass
 class Encounter:
@@ -203,6 +210,12 @@ class MedicationAdministration:
 # illness (Issue #2873): it is not renewed by a later prescription of the same
 # drug and ends when its supply runs out.
 ACUTE_COURSE = "acute"
+
+ACUTE_COURSE_MAX_DAYS: int = 14
+"""Longest discharge-prescription course (days) treated as finite: a 1 to 14
+day course (antibiotics, a short aspirin course) is not carried into the home
+medications, so later visits do not renew it. 0 or no duration means
+indefinite and is carried (Issue #914 Bucket B)."""
 
 
 @dataclass

@@ -232,8 +232,6 @@ clinosim/simulator/
                          から決める (Issue #3269)。R65.2x の重症度は
                          A41.x 感染症の後に続く副傷病コードとして記録する
                          (Issue #3448)
-  event_refs.py          LifeEvent.disease_id / ConditionEvent.ground_truth_diseases
-                         の値の名前空間宣言
 ```
 
 forward ループとフェーズ (`phases/`、5 モジュール + `__init__.py`):

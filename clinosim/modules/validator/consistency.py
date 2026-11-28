@@ -17,7 +17,7 @@ from clinosim.codes.drugs import has_drug
 from clinosim.codes.snomed_concepts import SURGICAL_PROCEDURE
 from clinosim.modules.clinical_course.complications import complication_names as _complication_names_from_cif
 from clinosim.modules.observation.engine import PHYSIOLOGIC_LIMITS, canonical_lab_name
-from clinosim.simulator.event_refs import event_ref_kind
+from clinosim.modules.validator.event_refs import event_ref_kind
 from clinosim.types.output import CIFDataset, CIFPatientRecord
 
 
@@ -96,7 +96,7 @@ def run_consistency_checks(
 def _check_ground_truth_namespace(record: CIFPatientRecord, pid: str, report: ConsistencyReport) -> None:
     """Every ``ground_truth_diseases`` value belongs to a declared namespace
     (disease id, encounter condition id, registered ICD code or event label;
-    ``simulator.event_refs``, Issue #2291)."""
+    ``validator.event_refs``, Issue #2291)."""
     for value in record.condition_event.ground_truth_diseases or []:
         if event_ref_kind(str(value)) is None:
             report.add(

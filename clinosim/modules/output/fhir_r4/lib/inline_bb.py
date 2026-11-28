@@ -73,7 +73,7 @@ from clinosim.modules.output.fhir_r4.procedures.procedures import (
 )
 from clinosim.modules.resuscitation import is_resuscitation_order
 from clinosim.modules.triage.engine import admitted_ed_stay
-from clinosim.simulator._ed_thresholds import ED_DEPARTMENT_ID, ED_WARD_ID
+from clinosim.types.encounter import ED_DEPARTMENT_ID, ED_WARD_ID
 
 
 # Issue #546: synth-ED bridge Encounter now delegates to canonical

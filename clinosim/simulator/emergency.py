@@ -43,7 +43,6 @@ from clinosim.modules.staff.engine import (
 from clinosim.simulator._ed_thresholds import (
     DEFAULT_TRIAGE_LAB_PANEL,
     DEFAULT_TRIAGE_LAB_PROBABILITY,
-    ED_DEPARTMENT_ID,
     ED_IMAGING_ORDER_OFFSET_MEAN_MIN,
     ED_IMAGING_ORDER_OFFSET_STD_MIN,
     ED_LAB_MIN_TURNAROUND_MIN,
@@ -67,13 +66,14 @@ from clinosim.simulator._ed_thresholds import (
     ED_TREATMENT_ORDER_OFFSET_STD_MIN,
     ED_TREATMENT_RESPONSE_FACTOR,
     ED_VITALS_OFFSET_MIN,
-    ED_WARD_ID,
 )
 from clinosim.simulator.encounter_setup import attach_orders, clamp_to_window, encounter_diagnosis, finalize_encounter
 from clinosim.simulator.lab_pipeline import patient_true_labs, relate_egfr_to_creatinine
 from clinosim.simulator.vitals_pipeline import _loc_for, ed_arrival_vitals
 from clinosim.types.clinical import ConditionEvent, PhysiologicalState
 from clinosim.types.encounter import (
+    ED_DEPARTMENT_ID,
+    ED_WARD_ID,
     Encounter,
     EncounterStatus,
     EncounterType,

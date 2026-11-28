@@ -102,7 +102,7 @@ Not created: `obstetric` — first the delivery order sets move out of `perinata
 | Encounter timing | `encounter` | placement helper |
 | HAI | `hai` | snapshot truncation and lab lift now in `inpatient.py:616-663` |
 
-Stays in `simulator/`: `engine.py`, `_dispatch.py`, `_setup.py`, `phases/`, `enrichers.py`, `memoize.py`, `enumerate.py`, `cli_*`, `encounter_setup.py`, `event_refs.py`, `hospital_ops.py`, and the encounter drivers reduced to sequencing.
+Stays in `simulator/`: `engine.py`, `_dispatch.py`, `_setup.py`, `phases/`, `enrichers.py`, `memoize.py`, `enumerate.py`, `cli_*`, `encounter_setup.py`, `hospital_ops.py`, and the encounter drivers reduced to sequencing.
 
 **Moves update every caller and test in the same PR**; a re-export shim is kept only for names exported by `clinosim.api`. Reason: a test that monkeypatches an old shim path no longer affects the call from the new module and passes while testing nothing.
 

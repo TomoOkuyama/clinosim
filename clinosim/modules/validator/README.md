@@ -48,7 +48,7 @@ do not fix issues.
 ## Public API
 
 `__init__.py` is empty (no `__all__`); consumers import directly
-from the two submodules:
+from the submodules:
 
 ```python
 from clinosim.modules.validator.benchmarks import (
@@ -61,7 +61,13 @@ from clinosim.modules.validator.consistency import (
     ConsistencyReport,           # roll-up per run
     run_consistency_checks,      # (dataset, country) -> ConsistencyReport
 )
+from clinosim.modules.validator.event_refs import (
+    EVENT_LABELS,                # frozenset: population-calendar and perinatal event labels
+    event_ref_kind,              # (value) -> "disease" | "encounter" | "icd" | "label" | None
+)
 ```
+
+`event_refs` is the declared vocabulary of `LifeEvent.disease_id` and `ConditionEvent.ground_truth_diseases` values (Issue #2291; moved here from the simulator, Issue #3998); the consistency check is its only consumer.
 
 `BenchmarkResult.__post_init__` grades each row automatically —
 `pass` when the generated value sits inside the expected range,
@@ -80,8 +86,13 @@ reports.
   (benchmarks).
 - `clinosim.modules.clinical_course.complications` — `complication_names`
   (consistency metformin-hold check).
-- `clinosim.simulator.event_refs` — `event_ref_kind`
-  (ground-truth namespace check).
+- `clinosim.modules.validator.event_refs` — `event_ref_kind`
+  (ground-truth namespace check). It reads `clinosim.codes` (`code_exists`,
+  `is_icd10_shaped`), `clinosim.datafiles.load_data_yaml`,
+  `clinosim.modules.disease.protocol.load_all_disease_protocols`,
+  `clinosim.modules.encounter.protocol.load_all_encounter_conditions`, the
+  pediatric module's `reference_data/pediatric_schedule.yaml` and
+  `clinosim.fired_counters.count`.
 - `clinosim.modules.observation.engine` — `PHYSIOLOGIC_LIMITS`,
   `canonical_lab_name` (lab / vital range checks).
 - `clinosim.codes.drugs` — `has_drug` (medication holds);
@@ -108,6 +119,7 @@ clinosim/modules/validator/
   __init__.py                    empty
   benchmarks.py                  BenchmarkResult / BenchmarkReport / run_benchmarks
   consistency.py                 ConsistencyIssue / ConsistencyReport / run_consistency_checks + 9 helpers
+  event_refs.py                  EVENT_LABELS / event_ref_kind (namespaces of LifeEvent.disease_id / ground_truth_diseases)
   reference_data/
     los_benchmarks.yaml          LOS benchmarks by country (Issue #3184)
   SPEC.md                        extended design reference (not runtime)

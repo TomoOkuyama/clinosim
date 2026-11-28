@@ -117,6 +117,7 @@ Not applicable — pure builders over CIF orders + MAR records.
   from the catalog by route (YJ) and whether RxNorm display / SCD rules
   apply (Issue #3202). Profile URLs come from `lib/profile_meta.py`.
 - `clinosim.codes.ucum` — `ucum_quantity` (every UCUM Quantity).
+- `clinosim.types.encounter` — `ACUTE_COURSE`, `ACUTE_COURSE_MAX_DAYS` (the course of a discharge prescription, `medications.py`; Issue #3998).
 - `clinosim.modules.output.fhir_r4.lib.{common,context,dosage,fhir_time}` — dosage / route / status
   helpers.
 - `clinosim.modules.output.fhir_r4.lib.ids` — `derive_opaque_id` +

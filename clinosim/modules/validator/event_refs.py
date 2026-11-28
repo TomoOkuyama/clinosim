@@ -41,7 +41,7 @@ EVENT_LABELS: frozenset[str] = frozenset(
 )
 
 _PEDIATRIC_SCHEDULE = (
-    Path(__file__).resolve().parents[1] / "modules" / "pediatric" / "reference_data" / "pediatric_schedule.yaml"
+    Path(__file__).resolve().parents[2] / "modules" / "pediatric" / "reference_data" / "pediatric_schedule.yaml"
 )
 
 
