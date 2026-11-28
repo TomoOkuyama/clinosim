@@ -6,7 +6,7 @@ from datetime import datetime
 
 import pytest
 
-from clinosim.simulator.oxygen_course import OxygenCourse, oxygen_course_rules, round_oxygen_flow
+from clinosim.modules.critical_care.oxygen_course import OxygenCourse, oxygen_course_rules, round_oxygen_flow
 from clinosim.simulator.vitals_pipeline import resolve_oxygen
 
 pytestmark = pytest.mark.unit

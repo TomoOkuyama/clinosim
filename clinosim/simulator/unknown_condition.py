@@ -35,6 +35,7 @@ import numpy as np
 
 from clinosim import determinism
 from clinosim.locale.i18n import t
+from clinosim.modules.critical_care.oxygen_course import OxygenCourse
 from clinosim.modules.encounter.engine import create_inpatient_encounter
 from clinosim.modules.observation.engine import (
     canonical_lab_name,
@@ -79,7 +80,6 @@ from clinosim.simulator.diagnosis_rules import unknown_condition_codes
 from clinosim.simulator.encounter_setup import attach_orders, encounter_diagnosis
 from clinosim.simulator.hospital_ops import pick_ward, resolve_department
 from clinosim.simulator.lab_pipeline import patient_true_labs, relate_egfr_to_creatinine
-from clinosim.simulator.oxygen_course import OxygenCourse
 from clinosim.types.clinical import ConditionEvent
 from clinosim.types.config import HealthcareSystemConfig, SimulatorConfig
 from clinosim.types.encounter import (

@@ -157,7 +157,7 @@ def test_ed_treatment_response_shrinks_the_acute_deficit() -> None:
 
 
 def test_shock_check_uses_the_drop_below_the_chronic_baseline() -> None:
-    from clinosim.simulator.daily_loop import in_shock
+    from clinosim.modules.critical_care.escalation import in_shock
 
     chronic = _chronic(0.4)  # baseline perfusion 0.52: a chronic patient, no acute deficit
     chronic.inflammation_level = 1.0

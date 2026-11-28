@@ -220,7 +220,7 @@ def test_disposition_is_not_home_on_vasoactive_support() -> None:
 
 
 def test_shock_physiology_is_one_definition_with_icu_escalation() -> None:
-    from clinosim.simulator.daily_loop import icu_escalation_needed, in_shock
+    from clinosim.modules.critical_care.escalation import icu_escalation_needed, in_shock
 
     shock = PhysiologicalState(perfusion_status=0.2)
     assert in_shock(shock) and icu_escalation_needed(shock)

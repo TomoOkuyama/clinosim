@@ -114,7 +114,7 @@ from clinosim.modules.physiology.engine import (
   shrinks it by the fraction the inflammation level falls, so the deficit
   resolves with the infection. `perfusion_relative_to_baseline` gives the
   perfusion as a drop below the chronic baseline; the daily loop's shock
-  check (`in_shock`) uses it.
+  check (`critical_care.escalation.in_shock`) uses it.
 - **Per-order lab RNG isolation (AD-59)**: `derive_lab_values` is
   called with a per-order sub-RNG (via `clinosim/seeding.py`
   helpers `panel_specimen_seed` / `individual_lab_seed`), NOT the

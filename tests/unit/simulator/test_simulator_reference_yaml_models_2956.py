@@ -17,7 +17,6 @@ from clinosim.simulator.complication_actions import ComplicationActionRules
 from clinosim.simulator.device_removal import DeviceRemovalRules
 from clinosim.simulator.diagnosis_rules import DiagnosisRulesFile
 from clinosim.simulator.helpers import ChronicPropagationRules
-from clinosim.simulator.icu_step_down import IcuStepDownRules
 from clinosim.simulator.implied_chronic import ImpliedChronicPrevalence
 from clinosim.simulator.ketoacidosis_resolution import KetoacidosisResolutionRules
 from clinosim.simulator.maintenance_iv_fluid import MaintenanceIVFluidRules
@@ -25,7 +24,6 @@ from clinosim.simulator.medication_pipeline import RenalMedicationRules, Vasoact
 from clinosim.simulator.mixed_condition import MixedConditionRules
 from clinosim.simulator.oral_intake import OralIntakeRules
 from clinosim.simulator.outpatient_order_timing import OutpatientOrderTiming
-from clinosim.simulator.oxygen_course import OxygenCourseRules
 from clinosim.simulator.permissive_hypertension import PermissiveHypertensionRules
 from clinosim.simulator.sleep_study import SleepStudyRules
 from clinosim.simulator.statin_monitoring import StatinMonitoringRules
@@ -43,14 +41,12 @@ _MODELS: dict[str, type[BaseModel]] = {
     "complication_actions.yaml": ComplicationActionRules,
     "device_removal.yaml": DeviceRemovalRules,
     "diagnosis_rules.yaml": DiagnosisRulesFile,
-    "icu_step_down.yaml": IcuStepDownRules,
     "implied_chronic_prevalence.yaml": ImpliedChronicPrevalence,
     "ketoacidosis_resolution.yaml": KetoacidosisResolutionRules,
     "maintenance_iv_fluid.yaml": MaintenanceIVFluidRules,
     "mixed_condition.yaml": MixedConditionRules,
     "oral_intake.yaml": OralIntakeRules,
     "outpatient_order_timing.yaml": OutpatientOrderTiming,
-    "oxygen_course.yaml": OxygenCourseRules,
     "permissive_hypertension_hold.yaml": PermissiveHypertensionRules,
     "renal_medication_rules.yaml": RenalMedicationRules,
     "sleep_study.yaml": SleepStudyRules,
@@ -98,14 +94,12 @@ _NESTED: dict[str, Callable[[dict[str, Any]], None]] = {
         d["kinds"]["cvc"]["indications"]["hemodynamic_monitoring"], "anchor", "ancor"
     ),
     "diagnosis_rules.yaml": lambda d: _rename(d["unknown_condition_codes"]["default"], "admission", "admision"),
-    "icu_step_down.yaml": lambda d: d.update(min_icu_days={"days": 1}),
     "implied_chronic_prevalence.yaml": lambda d: d["prevalence"]["cerebral_infarction"].update(I48=1.5),
     "ketoacidosis_resolution.yaml": lambda d: d.update(ph_min="acidic"),
     "maintenance_iv_fluid.yaml": lambda d: d.update(grace_days={"days": 1}),
     "mixed_condition.yaml": lambda d: d.update(recovery_days={"days": 1}),
     "oral_intake.yaml": lambda d: d.update(npo_consciousness_levels=["X"]),
     "outpatient_order_timing.yaml": lambda d: d.update(max_fraction_of_visit=1.5),
-    "oxygen_course.yaml": lambda d: d.update(wean_hours={"hours": 12}),
     "permissive_hypertension_hold.yaml": lambda d: d["held_classes"].append("antihypertensives"),
     "renal_medication_rules.yaml": lambda d: d["renal_drugs"].update(metformin="hld"),
     "sleep_study.yaml": lambda d: d.update(abnormal_from="high"),

@@ -103,6 +103,7 @@ clinosim test-disease bacterial_pneumonia --archetype treatment_resistant -n 5
   観察 / 薬剤 / エンカウンター / 出力 / … プロバイダ。
 - `clinosim.modules.clinical_course` — 合併症の語彙: `complications` (イベントスキーマ、`build_complication`、`complication_names`)、`complication_dx` (コード化した合併症診断)、`delirium` (導出せん妄); `complication_labels.complication_label` (合併症オーダー文に書くラベル)。
 - `clinosim.modules.renal` — 腎機能に基づく診療判断: `renal_antibiotic_dose` (`RenalDoseContext`, `apply_renal_dose`, `keeps_first_dose`, `creatinine_clearance`)、`aki_response` (AKI の経過、AKI・乳酸による保留、退院判定)、`renal_replacement` (血液透析)。
+- `clinosim.modules.critical_care` — 臓器サポート: `oxygen_course` (`OxygenCourse`, `oxygen_course_rules`, `round_oxygen_flow`)、`icu_step_down` (`day_has_icu_support`, `step_down_day`)、`escalation` (`airway_escalation_needed`, `in_shock`, `icu_escalation_needed`)、酸素療法の閾値 `_oxygen_therapy_thresholds` (`_<topic>_thresholds` モジュールで、規則によりパッケージ間 import を許す)。
 - `clinosim.locale` — 国別データ。
 - `clinosim.codes` — emit 時のコード lookup。
 
@@ -155,9 +156,6 @@ clinosim/simulator/
                          reference_data/oral_intake.yaml)
   outpatient_order_timing.py  外来オーダーを受診時間内に置く時刻: 10 分後を短い受診では受診時間の一定割合で頭打ちにする (Issue #3918;
                          reference_data/outpatient_order_timing.yaml)
-  oxygen_course.py       入院中の補助酸素の経過: オン/オフの状態・デバイス・流量を測定間で引き継ぎ、
-                         増減量、離脱、人工呼吸管理中の抜管、呼吸不全合併症に対する非侵襲的陽圧換気、刻みの流量値を決める (Issues #3469, #3632, #3643, #3705;
-                         reference_data/oxygen_course.yaml)
   stroke_onset.py        急性脳卒中入院の最終健常確認時刻: 来院時刻からハッシュで引いた発症から来院までの
                          時間を引く。乱数ストリームは消費しない (Issue #3558;
                          reference_data/stroke_onset_to_arrival.yaml)
@@ -226,12 +224,9 @@ clinosim/simulator/
                          (reference_data/diagnosis_rules.yaml を読む)
   chronic_reconcile.py   患者の慢性疾患の発症日を受診記録と整合させる (Issue #3263)
   implied_chronic.py     入院が含意する慢性疾患。エンカウンターのプロファイルと人物レコードで同じ規則を使う (Issue #3263;
-                         reference_data/icu_step_down.yaml           ICU 滞在が一般病棟へ退室する条件 (icu_step_down.py)
   reference_data/stroke_onset_to_arrival.yaml 国別の急性脳卒中の発症から来院までの時間 (stroke_onset.py)
   reference_data/implied_chronic_prevalence.yaml)
   injury_coding.py       疾患 YAML からの外傷入院のコーディング: 診断・手術・外因 (Issue #3258)
-  icu_step_down.py       ICU 滞在の一般病棟への退室 (ステップダウン): ICU 水準の支持が記録されなくなる最初の日、
-                         無ければ退院前日。死亡や短い入院では無し (Issue #3555; reference_data/icu_step_down.yaml)
   ventricular_rate.py    不整脈入院の心室レート。例: レートコントロールで低下する RVR 伴う AF (Issue #3274)
   sepsis_severity.py     敗血症の退院診断の重症度コード (敗血症性ショック /
                          重症敗血症 / 敗血症) を入院中のバイタル・MAR・検査
@@ -321,7 +316,7 @@ CLI サブコマンドハンドラ (12 ファイル):
   cli_catalog_codes.py   `clinosim catalog-codes` サブコマンド (リリースが出力しうる全コードのカタログ、Issue #3763)
 ```
 
-リファレンスデータ (`reference_data/`、22 YAML):
+リファレンスデータ (`reference_data/`、20 YAML):
 
 ```
   reference_data/adl_functional_ceilings.yaml  認知症 CDR 病期による病前 Barthel 上限 (adl_ceiling.py)
@@ -335,7 +330,6 @@ CLI サブコマンドハンドラ (12 ファイル):
   reference_data/complication_actions.yaml    合併症アクションの正規キーと、感染性合併症ごとの経験的治療プロトコル (complication_actions.py)
   reference_data/vasopressor_initiation.yaml  低血圧と輸液後の昇圧薬開始条件 (vasopressor_initiation.py)
   reference_data/vasoactive_weaning.yaml      昇圧薬・強心薬の離脱条件と離脱後の退院判定 (vasoactive_support.py)
-  reference_data/oxygen_course.yaml           入院中の補助酸素を減量・中止する条件、人工呼吸の抜管条件、記録する流量の刻み (oxygen_course.py)
   reference_data/outpatient_order_timing.yaml 外来オーダーを受診時間内に置く時刻 (outpatient_order_timing.py)
   reference_data/oral_intake.yaml             AVPU が P / U の間と人工呼吸管理中の絶飲食と、その間に保留する経口投与 (oral_intake.py)
   reference_data/maintenance_iv_fluid.yaml    維持輸液オーダーの終了条件 (maintenance_iv_fluid.py)
@@ -345,7 +339,7 @@ CLI サブコマンドハンドラ (12 ファイル):
   reference_data/implied_chronic_prevalence.yaml  入院が含意する慢性疾患の有病率 (implied_chronic.py)
 ```
 
-抽出済閾値定数 (14 ファイル、`_<area>_thresholds.py`):
+抽出済閾値定数 (13 ファイル、`_<area>_thresholds.py`):
 
 ```
   _adl_thresholds.py
@@ -357,7 +351,6 @@ CLI サブコマンドハンドラ (12 ファイル):
   _loc_thresholds.py
   _mar_thresholds.py
   _outpatient_thresholds.py
-  _oxygen_therapy_thresholds.py
   _scheduling_thresholds.py
   _stay_thresholds.py
   _unknown_condition_thresholds.py

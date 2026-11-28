@@ -43,6 +43,9 @@ from clinosim.modules.clinical_course.engine import (
     natural_recovery_directive,
 )
 from clinosim.modules.code_status.engine import airway_declined
+from clinosim.modules.critical_care.escalation import airway_escalation_needed, icu_escalation_needed, in_shock
+from clinosim.modules.critical_care.icu_step_down import day_has_icu_support, step_down_day
+from clinosim.modules.critical_care.oxygen_course import OxygenCourse, oxygen_course_rules
 from clinosim.modules.diagnosis.engine import update_differential
 from clinosim.modules.disease.localization import archetype_start_entries
 from clinosim.modules.disease.protocol import DiseaseProtocol, load_disease_protocol
@@ -70,7 +73,6 @@ from clinosim.modules.order.treatment_classifier import (
 from clinosim.modules.physiology.engine import (
     apply_state_delta,
     medication_flags_from_context,
-    perfusion_relative_to_baseline,
     scenario_flags_from_protocol,
     update,
 )
@@ -99,16 +101,10 @@ from clinosim.modules.staff.engine import (
 )
 from clinosim.seeding import adl_discharge_seed, complication_antibiotic_seed, vasopressor_start_seed
 from clinosim.simulator._daily_loop_thresholds import (
-    AIRWAY_CONSCIOUSNESS_MIN,
     AIRWAY_ESCALATION_HOUR,
-    AIRWAY_OXYGENATION_MIN,
     ARCHETYPE_DAY_SHIFT_PROBABILITY,
     DIET_CLEAR_LIQUID_INFLAMMATION_THRESHOLD,
     DIET_SOFT_INFLAMMATION_THRESHOLD,
-    ICU_DISTRIBUTIVE_SHOCK_INFLAMMATION,
-    ICU_DISTRIBUTIVE_SHOCK_PERFUSION_MAX,
-    ICU_HIGH_FLOW_OXYGENATION,
-    ICU_SHOCK_PERFUSION_MAX,
     LAB_EARLY_MORNING_HOUR,
     LAB_EARLY_MORNING_MIN_END_EXCLUSIVE,
     LAB_EARLY_MORNING_MIN_START,
@@ -145,7 +141,6 @@ from clinosim.simulator.discharge_gate import (
     extend_stay_for_symptoms,
     mortality_state_multiplier,
 )
-from clinosim.simulator.icu_step_down import day_has_icu_support, step_down_day
 from clinosim.simulator.ketoacidosis_resolution import (
     basal_regimen_entry,
     ketoacidosis_resolution_rules,
@@ -174,7 +169,6 @@ from clinosim.simulator.oral_intake import (
     npo_reason_at,
     oral_intake_rules,
 )
-from clinosim.simulator.oxygen_course import OxygenCourse, oxygen_course_rules
 from clinosim.simulator.sustained_complication import SustainedHold, advance_holds, inflammation_push_hold, start_holds
 from clinosim.simulator.vasoactive_support import (
     hospital_day_start,
@@ -256,40 +250,6 @@ def _complication_context(
         procedure_types={getattr(p, "procedure_type", "") for p in procedures},
         dvt_prophylaxis=dvt_prophylaxis,
     )
-
-
-def airway_escalation_needed(state: PhysiologicalState) -> bool:
-    """GCS <= 8 range or refractory hypoxemia: secure the airway (Issue #2091)."""
-    needed = (
-        state.consciousness_impairment >= AIRWAY_CONSCIOUSNESS_MIN
-        or state.oxygenation_impairment >= AIRWAY_OXYGENATION_MIN
-    )
-    count("critical_care.airway_escalation_needed", when=needed)
-    return needed
-
-
-def in_shock(state: PhysiologicalState) -> bool:
-    """Shock-level perfusion or distributive (septic) shock: vasopressor-level
-    care (Issues #2110, #3270). The perfusion bounds apply to the drop below the
-    patient's chronic baseline (Issue #3962), as the lactate does: a chronic
-    reduction alone is not shock."""
-    perfusion = perfusion_relative_to_baseline(state)
-    shock = perfusion < ICU_SHOCK_PERFUSION_MAX or (
-        state.inflammation_level >= ICU_DISTRIBUTIVE_SHOCK_INFLAMMATION
-        and perfusion < ICU_DISTRIBUTIVE_SHOCK_PERFUSION_MAX
-    )
-    count("critical_care.in_shock", when=shock)
-    return shock
-
-
-def icu_escalation_needed(state: PhysiologicalState) -> bool:
-    """Airway escalation, shock-level perfusion, distributive shock or a
-    high-flow oxygen requirement: ICU care (Issues #2091, #2110)."""
-    needed = (
-        airway_escalation_needed(state) or in_shock(state) or state.oxygenation_impairment >= ICU_HIGH_FLOW_OXYGENATION
-    )
-    count("critical_care.icu_escalation_needed", when=needed)
-    return needed
 
 
 SYMPTOM_AXES: tuple[str, ...] = (

@@ -8,9 +8,9 @@ from types import SimpleNamespace
 
 import pytest
 
+from clinosim.modules.critical_care.icu_step_down import day_has_icu_support, step_down_day
+from clinosim.modules.critical_care.oxygen_course import OxygenCourse
 from clinosim.simulator import daily_loop as dl
-from clinosim.simulator.icu_step_down import day_has_icu_support, step_down_day
-from clinosim.simulator.oxygen_course import OxygenCourse
 from clinosim.types.clinical import PhysiologicalState
 from clinosim.types.encounter import Order, OrderStatus, OrderType, VitalSignRecord
 

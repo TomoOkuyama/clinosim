@@ -107,6 +107,7 @@ Concrete consequences:
   registries.
 - `clinosim.modules.clinical_course` — the complication vocabulary: `complications` (event schema, `build_complication`, `complication_names`), `complication_dx` (coded complication diagnoses) and `delirium` (derived delirium); `complication_labels.complication_label` (the label written into complication order text).
 - `clinosim.modules.renal` — renal care decisions: `renal_antibiotic_dose` (`RenalDoseContext`, `apply_renal_dose`, `keeps_first_dose`, `creatinine_clearance`), `aki_response` (the AKI course, the AKI and lactate holds, the discharge gate) and `renal_replacement` (hemodialysis).
+- `clinosim.modules.critical_care` — organ support: `oxygen_course` (`OxygenCourse`, `oxygen_course_rules`, `round_oxygen_flow`), `icu_step_down` (`day_has_icu_support`, `step_down_day`), `escalation` (`airway_escalation_needed`, `in_shock`, `icu_escalation_needed`) and the oxygen-therapy thresholds `_oxygen_therapy_thresholds` (a `_<topic>_thresholds` module, imported across packages by rule).
 - `clinosim.locale` — country-specific data.
 - `clinosim.codes` — code lookup at emit time.
 
@@ -159,9 +160,6 @@ clinosim/simulator/
                          reference_data/oral_intake.yaml)
   outpatient_order_timing.py  when an outpatient order is placed inside its visit: the 10-minute offset capped at a fraction of a short visit (Issue #3918;
                          reference_data/outpatient_order_timing.yaml)
-  oxygen_course.py       the supplemental-oxygen course of a stay: on / off state, device and flow
-                         carried across readings, titration up and down, weaning, extubation of a ventilated
-                         stay, non-invasive ventilation of a respiratory-failure complication (Issue #3705) and stepped flow values (one flow step up per reading below the target, Issues #3469, #3632, #3643; reference_data/oxygen_course.yaml)
   stroke_onset.py        last known well of an acute stroke admission: arrival minus a hash-drawn
                          onset-to-arrival interval, no RNG stream (Issue #3558;
                          reference_data/stroke_onset_to_arrival.yaml)
@@ -246,13 +244,9 @@ clinosim/simulator/
                          simulators (loads reference_data/diagnosis_rules.yaml)
   chronic_reconcile.py   makes a patient's chronic-condition onsets agree with their encounters (Issue #3263)
   implied_chronic.py     chronic conditions a stay implies; one rule for the encounter profile and the person record (Issue #3263;
-                         reference_data/icu_step_down.yaml           when an ICU stay steps down to the ward (icu_step_down.py)
   reference_data/stroke_onset_to_arrival.yaml onset-to-arrival interval of an acute stroke by country (stroke_onset.py)
   reference_data/implied_chronic_prevalence.yaml)
   injury_coding.py       coding of an injury admission from the disease YAML: diagnosis, operation, external cause (Issue #3258)
-  icu_step_down.py       the step-down of an ICU stay to the ward: the first day after which no ICU-level support is recorded, else
-                         the day before discharge; none for a death or a stay too short (Issue #3555;
-                         reference_data/icu_step_down.yaml)
   ventricular_rate.py    ventricular rate of an arrhythmia stay, e.g. AF with RVR falling with rate control (Issue #3274)
   sepsis_severity.py     severity code of a sepsis discharge diagnosis
                          (septic shock / severe sepsis / sepsis) from the
@@ -347,7 +341,7 @@ CLI subcommand handlers (12 files):
   cli_catalog_codes.py   `clinosim catalog-codes` subcommand (catalog of every code a release can emit, Issue #3763)
 ```
 
-Reference data (`reference_data/`, 22 YAMLs):
+Reference data (`reference_data/`, 20 YAMLs):
 
 ```
   reference_data/adl_functional_ceilings.yaml  premorbid Barthel ceiling by dementia CDR stage (adl_ceiling.py)
@@ -361,7 +355,6 @@ Reference data (`reference_data/`, 22 YAMLs):
   reference_data/complication_actions.yaml    canonical complication action keys and the empirical-regimen protocol of each infectious complication (complication_actions.py)
   reference_data/vasopressor_initiation.yaml  starting a vasopressor from low pressure after fluids (vasopressor_initiation.py)
   reference_data/vasoactive_weaning.yaml      vasopressor / inotrope weaning and the discharge gate after it (vasoactive_support.py)
-  reference_data/oxygen_course.yaml           when supplemental oxygen is titrated down and weaned, a ventilated stay is extubated, and recorded flows are stepped (oxygen_course.py)
   reference_data/outpatient_order_timing.yaml when an outpatient order is placed inside its visit (outpatient_order_timing.py)
   reference_data/oral_intake.yaml             nil by mouth while the AVPU level is P / U or the patient is ventilated, and the oral doses held then (oral_intake.py)
   reference_data/maintenance_iv_fluid.yaml    when the maintenance IV-fluid order is stopped (maintenance_iv_fluid.py)
@@ -371,7 +364,7 @@ Reference data (`reference_data/`, 22 YAMLs):
   reference_data/implied_chronic_prevalence.yaml  prevalence of the chronic conditions a stay implies (implied_chronic.py)
 ```
 
-Extracted threshold constants (14 files, `_<area>_thresholds.py`):
+Extracted threshold constants (13 files, `_<area>_thresholds.py`):
 
 ```
   _adl_thresholds.py
@@ -383,7 +376,6 @@ Extracted threshold constants (14 files, `_<area>_thresholds.py`):
   _loc_thresholds.py
   _mar_thresholds.py
   _outpatient_thresholds.py
-  _oxygen_therapy_thresholds.py
   _scheduling_thresholds.py
   _stay_thresholds.py
   _unknown_condition_thresholds.py

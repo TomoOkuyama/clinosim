@@ -6,13 +6,13 @@ from datetime import datetime
 
 import pytest
 
+from clinosim.modules.critical_care.oxygen_course import OxygenCourse
 from clinosim.modules.physiology._lab_derivation_thresholds import LAB_REFERENCE_SAO2_PCT
 from clinosim.modules.physiology.engine import (
     derive_lab_values,
     po2_from_saturation,
     room_air_saturation,
 )
-from clinosim.simulator.oxygen_course import OxygenCourse
 from clinosim.simulator.vitals_pipeline import oxygen_saturation_for_lab
 from clinosim.types.clinical import PhysiologicalState
 
