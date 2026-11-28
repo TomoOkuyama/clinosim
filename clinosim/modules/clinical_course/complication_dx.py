@@ -19,6 +19,7 @@ from typing import Any
 from pydantic import BaseModel, ConfigDict, Field
 
 from clinosim.datafiles import load_data_yaml
+from clinosim.fired_counters import count
 from clinosim.modules.clinical_course.complications import normalized_complications
 from clinosim.modules.clinical_course.delirium import delirium_token_code
 
@@ -186,4 +187,6 @@ def complication_diagnoses(
                 "source": WORKING_DIAGNOSIS_SOURCE,
             }
         )
+    count("complication.diagnosis.dated", len(entries))
+    count("complication.diagnosis.carried", len(carried))
     return entries, carried
