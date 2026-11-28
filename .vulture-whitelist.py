@@ -487,6 +487,7 @@ _.run_benchmarks  # modules/validator/benchmarks.py:69 (tests/e2e/test_beta.py)
 _.reset_for_test  # simulator/log.py:174 (test-only hook for log-buffer reset)
 _._reset_for_test  # audit/registry.py:40 (test-only hook for registry reset)
 _.get_by_id  # types/staff.py:40 (used in tests/unit/test_staff_types.py)
+_.hours_for  # modules/encounter/temporal_allowances.py TemporalAllowance (tests/invariants/temporal.py, Issue #3983)
 # Country profile API (Issue #3140, step 1 of the country-profile migration):
 # tests/unit/test_country_profile_3140.py reads it now; production readers
 # arrive in the later migration steps.

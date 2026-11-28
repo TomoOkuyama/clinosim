@@ -25,6 +25,11 @@
 #     job (which proves same code → same output) by also proving
 #     "unchanged code = unchanged output across master advances".
 #
+#   - record invariants (Issue #3983): `pytest tests/invariants` runs the
+#     temporal and duplicate-order invariants of tests/invariants/ over the
+#     forced-scenario corpus and a US and a JP cohort against the shrink-only
+#     baseline tests/invariants/baseline.json.
+#
 #   - slow end-to-end tests (Issue #3070): tests/e2e/test_forced_scenario.py
 #     (~3.5 min locally), test_us_mode.py (~6 min), test_beta.py (~7.5 min).
 #     The fast e2e files run on every PR (ci.yml `fast-tests`).
@@ -156,6 +161,34 @@ jobs:
           name: audit-reports
           path: audit-cohort/**/*.md
           retention-days: 30
+
+  invariants:
+    name: Record invariants (corpus + US/JP p=200 seed=42)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    # Issue #3983: the temporal and duplicate-order invariants of
+    # tests/invariants/ over the forced-scenario corpus and a US and a JP
+    # cohort (about 1.5 minutes of generation). A violation total above
+    # tests/invariants/baseline.json fails; a fall passes. JP runs with
+    # --allow-legacy here (no JP-CLINS package on the runner), which does not
+    # change the CIF times the invariants read.
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v7
+        with:
+          version: "0.13.7"  # pinned: an unpinned "latest" lookup can fail the job; bump on purpose
+          enable-cache: true
+          cache-dependency-glob: pyproject.toml
+      - name: Install (with dev extras)
+        run: uv pip install --system -e ".[dev]"
+      - name: Run the record invariants
+        # Generates the inputs once; `python -m tests.invariants --examples 3`
+        # prints the counts with examples when a total rose.
+        run: pytest tests/invariants -q --tb=short
 
   test-durations-shard:
     # `.test_durations` drives the file-level shard split of ci.yml

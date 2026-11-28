@@ -57,6 +57,18 @@ python -m pytest tests/unit tests/modules tests/simulator tests/integration -k <
 ディレクトリのみの形式は速いが、直下のファイルと integration のテストを含まない。プルリクエストを出す前には
 完全なコマンドを実行すること。CI は変わらず全ディレクトリを実行する。
 
+## レコード不変条件 — `tests/invariants/`
+
+「自分の規則はすべての患者で成り立つ」を書く場所 (Issue #3983)。系統ごとのモジュール (`temporal.py`、`medication.py`、`labs.py`) が 1 件の構造 CIF レコード (`cif.py::RecordView`) に対する純粋な検査を持ち、規則 id で `registry.py` に登録する。`run.py` は `tests/refactor_corpus/` の強制シナリオコーパスと US・JP のコホートを生成し、`<source>/<rule>` ごとの違反数を縮小専用のベースライン `baseline.json` と比べる (増えれば失敗、減れば通過)。各部分の実行場所:
+
+| 部分 | コマンド | 段階 |
+| ---- | -------- | ---- |
+| 手組みレコードでの検査とベースラインの処理 | `pytest tests/unit/invariants` | 単体テスト (すべての PR、約 2 秒) |
+| 許容表のモデルとローダー | `pytest tests/unit/modules/encounter/test_temporal_allowances_3983.py` | 単体テスト |
+| コーパスとコホートに対するすべての不変条件 | `pytest tests/invariants` (または例も表示する `python -m tests.invariants --examples 3`) | 夜間 (`nightly.yml`、約 70 秒) |
+
+不変条件の追加: `tests/invariants/` のモジュールに `check(view) -> Iterable[Violation]` を書き、`register_invariant(Invariant(rule, description, check))` で登録し、`tests/invariants/__init__.py` で import し、それを破るレコードで単体テストを書き、`python -m tests.invariants --write` を 1 回実行する (新しい規則は現在の件数でベースラインに入り、既存の件数は下がる方向にしか動かない)。受診の終了後に記録されて正当な項目種別は、理由とともに `clinosim/modules/encounter/reference_data/rules/temporal_allowances.yaml` に書く。`CLINOSIM_INVARIANTS_OUTPUT=DIR` を設定すると、`pytest tests/invariants` は `--out DIR` で生成済みの出力を再利用する。
+
 ## マーカー方針 — パスが正
 
 現状の pytest マーカー (`unit` 約 745 件、`integration` 約 221 件) は飾りである。CI はマーカーではなく

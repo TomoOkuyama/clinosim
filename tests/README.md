@@ -63,6 +63,18 @@ The directory-only forms are faster and skip the flat and integration tests, so
 run the full command before you open a pull request. CI is unchanged: it runs
 every directory.
 
+## Record invariants — `tests/invariants/`
+
+The place for "my rule holds for every patient" (Issue #3983). Each family module (`temporal.py`, `medication.py`, `labs.py`) holds pure checks over one structural CIF record (`cif.py::RecordView`) and registers them by rule id in `registry.py`; `run.py` generates the forced-scenario corpus of `tests/refactor_corpus/` and a US and a JP cohort and compares the violation total of every `<source>/<rule>` with the shrink-only baseline `baseline.json` (a rise fails, a fall passes). Where each part runs:
+
+| Part | Command | Tier |
+| ---- | ------- | ---- |
+| The checks on hand-built records, the baseline logic | `pytest tests/unit/invariants` | unit suite (every PR, about 2 s) |
+| The allowance table model and loader | `pytest tests/unit/modules/encounter/test_temporal_allowances_3983.py` | unit suite |
+| Every invariant over the corpus and the cohorts | `pytest tests/invariants` (or `python -m tests.invariants --examples 3`, which also prints examples) | nightly (`nightly.yml`, about 70 s) |
+
+To add an invariant: write `check(view) -> Iterable[Violation]` in a module of `tests/invariants/`, register it with `register_invariant(Invariant(rule, description, check))`, import the module in `tests/invariants/__init__.py`, add a unit test with a record that breaks it, and run `python -m tests.invariants --write` once (a new rule enters the baseline at its current total; existing totals can only go down). An item class that may legitimately follow the end of its encounter goes in `clinosim/modules/encounter/reference_data/rules/temporal_allowances.yaml` with its reason. `pytest tests/invariants` reuses outputs already generated with `--out DIR` when `CLINOSIM_INVARIANTS_OUTPUT=DIR` is set.
+
 ## Marker policy — path is authoritative
 
 Pytest markers today (~745× `unit`, ~221× `integration`) are decorative:

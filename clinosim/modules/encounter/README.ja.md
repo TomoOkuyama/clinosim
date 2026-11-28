@@ -82,9 +82,16 @@
 
 ## Public API
 
-`__init__.py` は空。呼び出し側は 2 submodule から直接 import:
+`__init__.py` は時間許容表 (Issue #3983) を export する。protocol と engine の名前は各 submodule から import:
 
 ```python
+from clinosim.modules.encounter import (
+    TIMED_ITEM_CLASSES,              # record invariant が検査する CIF の時刻付き item 種別
+    TemporalAllowance,               # 1 件の許容 (item 種別、時間、basis、理由) の Pydantic model
+    TemporalAllowanceTable,          # reference_data/rules/temporal_allowances.yaml の Pydantic model
+    load_temporal_allowances,        # () -> dict[item_class, TemporalAllowance]  (@lru_cache=1)
+)
+
 from clinosim.modules.encounter.engine import (
     DailyCycleEvent,                 # dataclass (timestamp, event_type, data)
     create_inpatient_encounter,      # (patient_id, admission_datetime, chief_complaint="…", department_id="internal_medicine", visit_number=1) -> Encounter
@@ -153,10 +160,19 @@ from clinosim.modules.encounter.discharge_outcome import discharge_outcome
 - `clinosim.codes.code_exists` (lazy。`VisitProcedure` の code 検証)、
   `clinosim.locale.loader.load_code_mapping` (lazy)、
   `clinosim.age_bands.parse_closed_age_band` (lazy)、
-  `clinosim.datafiles.load_data_yaml`。
+  `clinosim.datafiles.load_data_yaml`、`clinosim.datafiles.load_validated_yaml`
+  (時間許容表)。
 
 ## 定数と設定
 
+- **時間許容表** (Issue #3983):
+  [`reference_data/rules/temporal_allowances.yaml`](reference_data/rules/temporal_allowances.yaml)
+  は encounter の終了後に記録されてよい時刻付き item 種別を、上限時間 (hours)、
+  任意の encounter 種別リスト、理由とともに定める (`basis: modelling` は
+  本シミュレータ自身の挙動、`basis: source` は出典の記載が必須)。
+  `tests/invariants/` の record invariant が読む (encounter lifecycle spec §5)。
+  `reference_data/` 直下の `*.yaml` はすべて encounter condition として読まれる
+  ため、サブディレクトリに置く。
 - **encounter-condition YAML registry**: [`reference_data/`](reference_data/)
   — 52 file (1 condition = 1 file、filename = condition_id +
   `.yaml`)。外来慢性フォロー、ED 短期、screening (mammography /
@@ -205,12 +221,14 @@ from clinosim.modules.encounter.discharge_outcome import discharge_outcome
 
 ```
 clinosim/modules/encounter/
-  __init__.py                     空
+  __init__.py                     時間許容表を export
   engine.py                       入院 encounter 生成 + 日次 cycle timeline
   protocol.py                     EncounterConditionProtocol + child model + loader
+  temporal_allowances.py          TemporalAllowanceTable + load_temporal_allowances (Issue #3983)
   discharge_outcome.py            discharge_outcome — 完了した入院の DPC 退院時転帰 (locale/shared/discharge_outcomes.yaml の規則、Issue #3150)
   reference_data/
     <condition_id>.yaml           52 file (外来 / ED / screening condition ごと 1 file)
+    rules/temporal_allowances.yaml  encounter 終了後に記録されてよい item 種別
   SPEC.md                         拡張設計参考 (runtime data ではない)
 ```
 
@@ -251,7 +269,7 @@ pytest tests/unit -k encounter -q
   — FHIR 側統合 guard (encounter reason code JP、ED delegation、
   type codes YAML)。
 - [`tests/unit/modules/encounter/`](../../../tests/unit/modules/encounter/)
-  — module-scoped unit test。
+  — module-scoped unit test (`test_temporal_allowances_3983.py`: 許容表の model と loader)。
 
 ## Ownership
 
