@@ -7,7 +7,7 @@ included) and every path built into a ``reference_data`` directory, and counts
 six rules:
 
 1. ``foundation_imports`` — a foundation package (``datafiles``, ``determinism``,
-   ``seeding``, ``age_bands``, ``timeutil``, ``reference_data``,
+   ``seeding``, ``age_bands``, ``timeutil``, ``reference_data``, ``log``,
    ``countries/__init__``, ``country_profile``, ``codes``, ``locale``, ``types``,
    ``modules/_shared``) imports ``clinosim.modules`` (other than ``_shared``),
    ``clinosim.simulator``, ``clinosim.eval`` or ``clinosim.audit``;
@@ -98,6 +98,7 @@ SKELETON = {
         "age_bands.py",
         "timeutil.py",
         "reference_data.py",
+        "log.py",
         "countries/__init__.py",
         "country_profile.py",
         "codes/loader.py",

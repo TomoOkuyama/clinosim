@@ -60,7 +60,7 @@ flowchart TD
 に記し、`tests/unit/test_module_boundaries.py` が数える:
 
 1. 基盤パッケージ (`datafiles`、`determinism`、`seeding`、`age_bands`、
-   `timeutil`、`reference_data`、`countries/__init__`、`country_profile`、
+   `timeutil`、`reference_data`、`log`、`countries/__init__`、`country_profile`、
    `codes`、`locale`、`types`、`modules/_shared`) は、モジュール、シミュレータ、
    eval、audit を import しない;
 2. ドメインモジュール (`clinosim/modules/<m>/`、`output` を除く) は

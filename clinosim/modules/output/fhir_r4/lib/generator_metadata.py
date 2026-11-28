@@ -66,7 +66,7 @@ from pathlib import Path
 from typing import Any
 
 from clinosim import __version__ as _clinosim_version
-from clinosim.simulator import log as sim_log
+from clinosim import log as sim_log
 
 _CLINOSIM_VERSION: str = _clinosim_version
 

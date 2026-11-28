@@ -132,7 +132,7 @@ from clinosim.modules.document.narrative.semantic_check import check_narratives,
   heart-rate limit in the outpatient SOAP Assessment, Issue #2986).
 - `clinosim.modules.health_checkup.engine` — `checkup_lab_names`
   (lazy import in `renderers/section_builders/jp_clins.py`).
-- `clinosim.simulator` — `log` (`passes.py`).
+- `clinosim.log` — the simulation log (`passes.py`).
 - `clinosim.modules.renal.aki_response` — `aki_active_from_records`,
   `fever_persists_from_records`, `metabolic_findings_unresolved_from_records`
   (the discharge-instruction gates, `renderers/_resolvers.py`),

@@ -168,7 +168,7 @@ from clinosim.modules.output.fhir_r4.lib.ids import (
 - `clinosim.datafiles` — `load_data_yaml` (`dosage.py`)。
 - `clinosim.modules.observation.engine` — `therapeutic_range`
   (`common.build_reference_range`、lazy import)。
-- `clinosim.simulator.log` と `clinosim.__version__`
+- `clinosim.log` と `clinosim.__version__`
   (`generator_metadata.py`)。
 - `re`, `datetime`, `dataclasses`, `hashlib`, `json`, `subprocess` —
   標準ライブラリ。

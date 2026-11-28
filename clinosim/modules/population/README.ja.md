@@ -279,6 +279,7 @@ population marginal は `base_prev` に収束し、multiplier は「どの患者
   `advance_one_year`。
 - `clinosim.modules.allergy.engine`, `clinosim.modules.identity.assign`
   — アレルギー変化と新生児 identity。
+- `clinosim.log` — `info` (カレンダーの `perinatal.yearly_stage_counts` event)。
 - `clinosim.seeding` — per-patient サブ seed (`perinatal_delivery_seed`,
   `pregnancy_outcome_seed`)。`clinosim.fired_counters` — リファクタリング証明の
   経路カウンタ (観測のみ)。

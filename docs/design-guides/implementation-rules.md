@@ -154,7 +154,7 @@ path built into a `reference_data` directory:
 
 | # | Rule |
 |---|---|
-| 1 | Foundation packages — `datafiles`, `determinism`, `seeding`, `age_bands`, `timeutil`, `reference_data`, `countries/__init__`, `country_profile`, `codes`, `locale`, `types`, `modules/_shared` — do not import `clinosim.modules` (other than `modules/_shared`), `clinosim.simulator`, `clinosim.eval` or `clinosim.audit`. |
+| 1 | Foundation packages — `datafiles`, `determinism`, `seeding`, `age_bands`, `timeutil`, `reference_data`, `log`, `countries/__init__`, `country_profile`, `codes`, `locale`, `types`, `modules/_shared` — do not import `clinosim.modules` (other than `modules/_shared`), `clinosim.simulator`, `clinosim.eval` or `clinosim.audit`. |
 | 2 | A domain module `clinosim/modules/<m>/` (every `m` except `output`) does not import `clinosim.simulator`. |
 | 3 | No package imports a `_`-prefixed module or name of another package. A package is `clinosim/modules/<m>/`, `clinosim/countries/<cc>/`, or any other top-level directory or file of `clinosim/`. |
 | 4 | `clinosim/modules/output/` does not import `clinosim.simulator` (AD-17, AD-58). |

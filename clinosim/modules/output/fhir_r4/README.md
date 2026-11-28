@@ -105,7 +105,7 @@ Domain-README files enumerate the per-family builders.
 - `clinosim.locale.loader` — locale-scoped code-mapping YAMLs.
 - `clinosim.modules.newborn.fhir_emit` — the seven `_bb_newborn_*`
   builders in the registry.
-- `clinosim.simulator.log` — export progress events.
+- `clinosim.log` — export progress events.
 - Every domain subpackage imports `lib.context.BundleContext` +
   shared fragment helpers. `lib/common.py` itself has no domain
   imports, but `lib/inline_bb.py` imports builder helpers from the

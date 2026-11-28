@@ -208,7 +208,7 @@ def run(args: Any, parser: argparse.ArgumentParser) -> None:
     # run_beta so its phase-boundary events and enricher aggregates are
     # captured. Default path is <output-dir>/simulator.log; overridable
     # via --log-file. Level via CLINOSIM_LOG_LEVEL (default INFO).
-    from clinosim.simulator import log as sim_log
+    from clinosim import log as sim_log
 
     log_path = getattr(args, "log_file", None) or os.path.join(args.output, "simulator.log")
     sim_log.configure(log_path)

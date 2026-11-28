@@ -20,6 +20,7 @@ from collections.abc import Callable
 from datetime import date, datetime
 from typing import Any
 
+from clinosim import log as sim_log
 from clinosim.countries import lang_for
 from clinosim.country_profile import country_profile
 from clinosim.modules.newborn.fhir_emit import (
@@ -126,7 +127,6 @@ from clinosim.modules.output.fhir_r4.procedures.nursing import _bb_nursing_obser
 from clinosim.modules.output.fhir_r4.procedures.oxygen_therapy import _bb_oxygen_therapy
 from clinosim.modules.output.fhir_r4.procedures.rehab_sessions import _bb_rehab_sessions
 from clinosim.modules.output.fhir_r4.procedures.surgical_specimens import _bb_procedure_specimens
-from clinosim.simulator import log as sim_log
 
 # FHIR R4 `Resource.id` type: `[A-Za-z0-9\-\.]{1,64}`. iris4h-ai P0 finding
 # (2026-07-17): 812,606 ids across the export violated this spec — `_` in id

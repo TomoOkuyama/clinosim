@@ -88,14 +88,14 @@ def run_stage(stage: str, ctx: EnricherContext) -> None:
 
     Framework-level unified logging (Issue #172): each enricher invocation is
     timed with ``time.perf_counter``; the elapsed is added to a per-(stage,
-    enricher) accumulator in :mod:`clinosim.simulator.log` and emitted per
+    enricher) accumulator in :mod:`clinosim.log` and emitted per
     invocation at DEBUG level. Aggregate INFO lines are emitted once via
-    :func:`clinosim.simulator.log.flush_stage_totals` at the tail of
+    :func:`clinosim.log.flush_stage_totals` at the tail of
     ``run_beta``.
     """
     # Local import to keep sim_log optional at module load time (tests /
     # library-use case that never call configure() still work).
-    from clinosim.simulator import log as sim_log
+    from clinosim import log as sim_log
 
     for enricher in sorted(
         (e for e in _ENRICHERS.values() if e.stage == stage),

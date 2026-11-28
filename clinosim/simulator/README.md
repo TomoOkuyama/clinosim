@@ -24,8 +24,9 @@ their respective packages.
   disease-protocol loading, per-encounter DES-lite event scheduling,
   inpatient / outpatient / emergency simulators, discharge-gate
   logic, enricher orchestration, per-behavior threshold constants,
-  RNG seeding + memoisation, structured simulation log, unknown-
-  condition handling.
+  RNG seeding + memoisation, unknown-condition handling. (The
+  structured simulation log is the foundation module
+  [`clinosim/log.py`](../log.py).)
 - **Out of scope**: individual disease physiology (in
   [`clinosim/modules/physiology/`](../modules/physiology/README.md)),
   clinical-content authoring (in `clinosim/modules/*/reference_data/`),
@@ -110,6 +111,7 @@ Concrete consequences:
 - `clinosim.modules.critical_care` — organ support: `oxygen_course` (`OxygenCourse`, `oxygen_course_rules`, `round_oxygen_flow`), `icu_step_down` (`day_has_icu_support`, `step_down_day`), `escalation` (`airway_escalation_needed`, `in_shock`, `icu_escalation_needed`) and the oxygen-therapy thresholds `_oxygen_therapy_thresholds` (a `_<topic>_thresholds` module, imported across packages by rule).
 - `clinosim.locale` — country-specific data.
 - `clinosim.codes` — code lookup at emit time.
+- `clinosim.log` — the structured JSONL simulation log (`simulator.log`; Issue #3993): `configure`, `info`, `debug`, `record_stage_call`, `flush_stage_totals` (`engine.py`, `enrichers.py`, `cli_simulate.py`, `phases/_forward_loop.py`).
 
 ## Constants and configuration
 
@@ -305,11 +307,10 @@ Pipelines (3 files):
   medication_pipeline.py medication order → administration pipeline
 ```
 
-Determinism and instrumentation (3 files):
+Determinism and instrumentation (2 files):
 
 ```
   memoize.py             F4 snapshot memoisation (`--cache-dir`)
-  log.py                 structured JSONL simulation log (simulator.log)
   diff.py                snapshot diff → FHIR Bundle transaction (`clinosim diff`)
 ```
 
