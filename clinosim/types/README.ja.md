@@ -52,6 +52,7 @@ from clinosim.types import Encounter          # 便宜的な再エクスポー�
 | `allergy.py` | `Allergy` / `AllergyReaction` | ❌ 直接 import |
 | `antibiotic.py` | `AntibioticRegimen` (HAI 経験的抗菌薬レジメン) | ❌ 直接 import |
 | `device.py` | 医療機器型 | ❌ 直接 import |
+| `enricher.py` | `EnricherContext` (全 enricher が受け取るコンテキスト) | ❌ 直接 import |
 | `diagnosis.py` | 診断イベント型 | ❌ 直接 import |
 | `document.py` | 文書・ナラティブ型 | ❌ 直接 import |
 | `drug_safety.py` | `SafetyVerdict` / `SafetySkipEntry` / `Severity` (薬剤安全性判定) | ❌ 直接 import |
@@ -116,7 +117,7 @@ clinosim/types/
   imaging.py            画像検査・レポート (86 行)
   identity.py, staff.py, microbiology.py, allergy.py, antibiotic.py,
   diagnosis.py, hai.py, device.py, triage.py, family_history.py,
-  drug_safety.py, longitudinal.py
+  drug_safety.py, longitudinal.py, enricher.py
                         臨床ドメインごとに 1 ファイル (上表参照)
 ```
 

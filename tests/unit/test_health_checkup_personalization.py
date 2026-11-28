@@ -16,8 +16,8 @@ import pytest
 
 
 def _make_ctx_with_records(records: list, master_seed: int = 42) -> object:
-    from clinosim.simulator.enrichers import EnricherContext
     from clinosim.types.config import SimulatorConfig
+    from clinosim.types.enricher import EnricherContext
 
     cfg = SimulatorConfig(country="JP", modules={"health_checkup": True})
     return EnricherContext(config=cfg, master_seed=master_seed, records=records)

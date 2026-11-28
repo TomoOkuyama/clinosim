@@ -951,6 +951,7 @@ Do not inline into `run_beta`. Register the `Enricher` in
 # clinosim/simulator/enrichers.py
 @dataclass  # the actual definition is the existing Enricher dataclass
 # Enricher(name, stage, run: Callable[[EnricherContext], None], order=100, enabled=lambda c: True)
+# EnricherContext is defined in clinosim/types/enricher.py:  from clinosim.types.enricher import EnricherContext
 
 def run_my_pass(ctx: EnricherContext) -> None:
     # ctx fields: config, master_seed, population, records, roster

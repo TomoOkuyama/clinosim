@@ -93,7 +93,6 @@ from clinosim.simulator.chronic_reconcile import reconcile_chronic_onsets
 from clinosim.simulator.enrichers import (
     POST_POPULATION,
     POST_RECORDS,
-    EnricherContext,
     register_builtin_enrichers,
     run_stage,
 )
@@ -102,6 +101,7 @@ from clinosim.simulator.helpers import load_all_disease_protocols
 from clinosim.simulator.inpatient import _simulate_patient
 from clinosim.simulator.phases._forward_loop import ForwardContext, run_forward_loop
 from clinosim.types.config import ForcedScenario, SimulatorConfig
+from clinosim.types.enricher import EnricherContext
 from clinosim.types.output import CIFDataset, CIFMetadata, CIFPatientRecord, distinct_patient_count
 from clinosim.types.patient import PatientProfile
 

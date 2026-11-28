@@ -238,7 +238,7 @@ from clinosim.modules.order.label_dose import within_label  # (name, frequency, 
 - `clinosim.modules.imaging.engine` — `load_modalities`,
   `load_body_sites`, `_resolve_imaging_procedure_code_key` for
   `place_imaging_orders`.
-- `clinosim.simulator.enrichers` — `EnricherContext`
+- `clinosim.types.enricher` — `EnricherContext`
   (`discontinue_flip.py`).
 - `clinosim.modules.order._imaging_result_timing`,
   `_lab_result_timing`, `_order_placement_timing`,

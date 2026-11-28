@@ -18,8 +18,8 @@ def test_enricher_produces_stub_with_narrative_none():
     vacuously true even against the pre-fix code (which raised TypeError for
     the removed text_source=/sections= kwargs).
     """
-    from clinosim.simulator.enrichers import EnricherContext
     from clinosim.types.encounter import Encounter, EncounterType
+    from clinosim.types.enricher import EnricherContext
     from clinosim.types.output import CIFPatientRecord
     from clinosim.types.patient import PatientProfile
 

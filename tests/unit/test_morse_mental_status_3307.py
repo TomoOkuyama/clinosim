@@ -15,8 +15,8 @@ from datetime import date
 import pytest
 
 from clinosim.modules.observation.nursing_enricher import enrich_nursing
-from clinosim.simulator.enrichers import EnricherContext
 from clinosim.types.encounter import ADLAssessment, VitalSignRecord
+from clinosim.types.enricher import EnricherContext
 from clinosim.types.output import CIFPatientRecord
 from clinosim.types.patient import ChronicCondition, PatientProfile
 

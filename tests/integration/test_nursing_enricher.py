@@ -9,8 +9,8 @@ def test_enricher_fills_nursing_data():
     import numpy as np  # noqa: F401
 
     from clinosim.modules.observation.nursing_enricher import enrich_nursing
-    from clinosim.simulator.enrichers import EnricherContext
     from clinosim.types.encounter import ADLAssessment, IntakeOutputRecord, VitalSignRecord
+    from clinosim.types.enricher import EnricherContext
     from clinosim.types.output import CIFPatientRecord
     from clinosim.types.patient import PatientProfile
 
@@ -47,8 +47,8 @@ def test_enricher_impaired_consciousness_affects_scores():
     from datetime import date, datetime
 
     from clinosim.modules.observation.nursing_enricher import enrich_nursing
-    from clinosim.simulator.enrichers import EnricherContext
     from clinosim.types.encounter import ADLAssessment, VitalSignRecord
+    from clinosim.types.enricher import EnricherContext
     from clinosim.types.output import CIFPatientRecord
     from clinosim.types.patient import PatientProfile
 
@@ -94,8 +94,8 @@ def test_issue_911_gcs_not_set_when_consciousness_level_empty():
     round → the audit's 12,945 impossible pairs.
     """
     from clinosim.modules.observation.nursing_enricher import enrich_nursing
-    from clinosim.simulator.enrichers import EnricherContext
     from clinosim.types.encounter import VitalSignRecord
+    from clinosim.types.enricher import EnricherContext
     from clinosim.types.output import CIFPatientRecord
     from clinosim.types.patient import PatientProfile
 
@@ -124,8 +124,8 @@ def test_issue_911_gcs_reflects_avpu_band():
     ``avpu_base``: A=15, V=13, P=9, U=5, with 0-1 jitter downwards).
     """
     from clinosim.modules.observation.nursing_enricher import enrich_nursing
-    from clinosim.simulator.enrichers import EnricherContext
     from clinosim.types.encounter import VitalSignRecord
+    from clinosim.types.enricher import EnricherContext
     from clinosim.types.output import CIFPatientRecord
     from clinosim.types.patient import PatientProfile
 
@@ -144,8 +144,8 @@ def test_enricher_deterministic():
     from datetime import date
 
     from clinosim.modules.observation.nursing_enricher import enrich_nursing
-    from clinosim.simulator.enrichers import EnricherContext
     from clinosim.types.encounter import ADLAssessment, VitalSignRecord
+    from clinosim.types.enricher import EnricherContext
     from clinosim.types.output import CIFPatientRecord
     from clinosim.types.patient import PatientProfile
 

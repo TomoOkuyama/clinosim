@@ -437,7 +437,8 @@ def _simulate_unknown_condition(
     # continue to work — the enricher stage requires config.country for
     # per-country spec dispatch.
     if config is not None:
-        from clinosim.simulator.enrichers import POST_ENCOUNTER, EnricherContext, run_stage
+        from clinosim.simulator.enrichers import POST_ENCOUNTER, run_stage
+        from clinosim.types.enricher import EnricherContext
 
         count("enricher.context.post_encounter.unknown_condition")
         run_stage(

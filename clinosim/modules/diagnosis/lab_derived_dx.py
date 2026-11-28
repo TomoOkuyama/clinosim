@@ -39,7 +39,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from clinosim.simulator.enrichers import EnricherContext
+from clinosim.types.enricher import EnricherContext
 
 # ---------------------------------------------------------------------------
 # KDIGO absolute-threshold gates

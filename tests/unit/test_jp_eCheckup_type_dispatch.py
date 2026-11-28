@@ -120,8 +120,8 @@ def test_enricher_sets_checkup_type_on_document():
         _patient_selected,
         enrich_health_checkup,
     )
-    from clinosim.simulator.enrichers import EnricherContext
     from clinosim.types.config import SimulatorConfig
+    from clinosim.types.enricher import EnricherContext
     from clinosim.types.output import CIFPatientRecord
     from clinosim.types.patient import PatientProfile
 

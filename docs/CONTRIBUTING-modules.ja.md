@@ -557,6 +557,7 @@ builtin は `_ensure_builtins()` が `adapters_builtin` を import して self-r
 # clinosim/simulator/enrichers.py
 @dataclass  # 実体は既存の Enricher dataclass
 # Enricher(name, stage, run: Callable[[EnricherContext], None], order=100, enabled=lambda c: True)
+# EnricherContext の定義は clinosim/types/enricher.py:  from clinosim.types.enricher import EnricherContext
 
 def run_my_pass(ctx: EnricherContext) -> None:
     # ctx fields: config, master_seed, population, records, roster
