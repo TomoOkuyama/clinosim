@@ -68,6 +68,11 @@ from clinosim.modules.diagnosis.nonspecific_codes import (
     is_never_principal_dx,           # (code) -> bool — Z37 / R65 (Issue #2157)
     encounter_primary_dx_code,       # (record_dict, encounter_id) -> str (Issue #1215)
 )
+from clinosim.modules.diagnosis.sex_gating import (
+    is_sex_locked_for,               # (code, patient_sex) -> bool — ICD-10 の解剖学的性別ロック (Issue #947)
+    pick_sex_compatible_dx_code,     # (candidates, patient_sex, *, icd_attr="icd_code") -> candidate | None
+    SexRestrictionRules,             # icd10_sex_restrictions.yaml の Pydantic model (Issue #2956)
+)
 from clinosim.modules.diagnosis.lab_derived_dx import (
     enrich_lab_derived_dx,           # POST_ENCOUNTER enricher (Issue #1326)
 )
@@ -89,8 +94,15 @@ seed offset 無し)。
 ## 依存
 
 - `clinosim.codes` — `lookup` (ICD-10-CM display 解決)。
-- `clinosim.simulator.sex_gating` — `is_sex_locked_for`、
-  `pick_sex_compatible_dx_code` (`patient_sex` 指定時のみ遅延 import)。
+- `clinosim.datafiles` — `load_data_yaml`、`load_validated_yaml`
+  (`engine.py`、`sex_gating.py`)。
+- `clinosim.fired_counters` — `count` (`sex_gating.py`。refactoring 証明用の
+  counter で出力には現れない)。
+- `clinosim.modules.diagnosis.sex_gating` — `is_sex_locked_for`、
+  `pick_sex_compatible_dx_code` (engine は `patient_sex` 指定時のみ遅延
+  import)。Condition を割り当てる全 dispatch site が `is_sex_locked_for`
+  を呼ぶ。simulator の `helpers.py` (`chronic_code_from_discharge`) と
+  `implied_chronic.py` (`implied_chronic_codes_to_add`) はここから import する。
 - `clinosim.simulator.enrichers` — `EnricherContext`
   (`lab_derived_dx.py`)。
 - `clinosim.modules.diagnosis._diagnosis_thresholds` — 全 working /
@@ -130,6 +142,11 @@ seed offset 無し)。
   `diagnosis_progression`、`lr_table` (disease YAML が
   `diagnostic.differential` / progression / LR を持たないときの
   fallback。未知の disease id は `bacterial_pneumonia` の差別に fallback)。
+- **性別ゲート** ([`sex_gating.py`](sex_gating.py)、Issue #947):
+  `is_sex_locked_for` と `pick_sex_compatible_dx_code` は lock 表
+  [`reference_data/icd10_sex_restrictions.yaml`](reference_data/icd10_sex_restrictions.yaml)
+  (`male_only` / `female_only` の ICD-10 code。`extra="forbid"` の
+  `SexRestrictionRules` で検証) を読む。候補 walk は RNG を消費しない。
 - **Lab 由来 AKI** ([`lab_derived_dx.py`](lab_derived_dx.py)):
   `CREATININE_KDIGO_STAGE3_ABSOLUTE_MG_DL = 4.0`、
   `LAB_DERIVED_AKI_DIAGNOSIS_CODE = "N17.9"`、source tag
@@ -144,8 +161,10 @@ clinosim/modules/diagnosis/
   nonspecific_codes.py           Issue #551 named ICD-10 fallback 定数
   _diagnosis_thresholds.py       working / confirmed cutoff + age prior + neutral LR fallback (Issue #637)
   lab_derived_dx.py              POST_ENCOUNTER enricher: Creatinine peak -> N17.9 working dx (Issue #1326)
+  sex_gating.py                  ICD-10 性別ゲート: is_sex_locked_for、pick_sex_compatible_dx_code、SexRestrictionRules (Issue #947)
   reference_data/
     builtin_differentials.yaml   built-in 差別ライブラリ
+    icd10_sex_restrictions.yaml  片方の性別にロックされた ICD-10 code (sex_gating.py)
     organism_pneumonia_codes.yaml  肺炎の分離菌 (SNOMED 菌種) -> J13 / J14 / J15.x (Issue #3645)
     organism_sepsis_codes.yaml     敗血症の血液培養分離菌 -> A40.x / A41.x (分離菌なしは A41.9。黄色ブドウ球菌はセファゾリン感受性で A41.01 / A41.02) (Issue #3833)
   SPEC.md                        拡張設計参考 (runtime data ではない)
@@ -197,6 +216,11 @@ pytest tests/unit -k "diagnosis or r05_cough" -q
 - [`tests/unit/simulator/test_r05_cough_not_wrong_diagnosis.py`](../../../tests/unit/simulator/test_r05_cough_not_wrong_diagnosis.py)
   — Issue #551 guard: `R05` (咳) が古い sentinel との単純比較で
   誤診扱いされないことを保証。
+- [`tests/unit/modules/diagnosis/test_sex_gating.py`](../../../tests/unit/modules/diagnosis/test_sex_gating.py)
+  と [`test_sex_gating_home.py`](../../../tests/unit/modules/diagnosis/test_sex_gating_home.py)
+  — 性別ゲートと、`clinosim.simulator` 無しでの import。
+- [`tests/unit/modules/diagnosis/test_sex_restriction_yaml_model.py`](../../../tests/unit/modules/diagnosis/test_sex_restriction_yaml_model.py)
+  — `icd10_sex_restrictions.yaml` と model が未知 key を拒否する。
 - [`tests/unit/test_lab_derived_dx_1326.py`](../../../tests/unit/test_lab_derived_dx_1326.py)
   — `lab_derived_dx` enricher。
 - `tests/unit/output/test_fhir_condition_zcode_visit_reason_916.py`、

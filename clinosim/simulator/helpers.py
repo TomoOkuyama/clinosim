@@ -161,7 +161,7 @@ def chronic_code_from_discharge(dx_code: str, sex: str) -> str | None:
     Sex-locked codes (BPH, pelvic, pregnancy, sex-specific cancers) never
     propagate for the other sex (Issue #947).
     """
-    from clinosim.simulator.sex_gating import is_sex_locked_for
+    from clinosim.modules.diagnosis.sex_gating import is_sex_locked_for
 
     if not dx_code or is_sex_locked_for(dx_code, (sex or "").upper()[:1]):
         return None

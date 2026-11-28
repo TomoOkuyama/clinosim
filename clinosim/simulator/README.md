@@ -262,7 +262,6 @@ clinosim/simulator/
                          blood-pressure override, lab results and drug orders from
                          `perinatal.yaml complications.effects` (Issues #3661/#3662)
   complications.py       complication-event schema helpers
-  sex_gating.py          sex-gating for ICD-10 diagnosis dispatch
   unknown_condition.py   handling for chronic conditions without a
                          disease protocol
   encounter_setup.py     shared steps for building and finishing an
@@ -388,7 +387,6 @@ Reference data (`reference_data/`, 22 YAMLs):
   reference_data/adl_functional_ceilings.yaml  premorbid Barthel ceiling by dementia CDR stage (adl_ceiling.py)
   reference_data/chronic_propagation.yaml     chronic-condition propagation (helpers.py)
   reference_data/diagnosis_rules.yaml         diagnosis-coding rules (diagnosis_rules.py)
-  reference_data/icd10_sex_restrictions.yaml  ICD-10 sex gates (sex_gating.py)
   reference_data/permissive_hypertension_hold.yaml  antihypertensives held during permissive hypertension while SBP is below the limit (permissive_hypertension.py)
   reference_data/renal_medication_rules.yaml  renal dosing rules (medication_pipeline.py, discharge_rx.py)
   reference_data/renal_antibiotic_dosing.yaml  antibiotic renal dose bands (renal_antibiotic_dose.py)

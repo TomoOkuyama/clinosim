@@ -232,7 +232,7 @@ def get_current_diagnosis_code(
     by probability so this walk consumes no RNG state (safe for cross-
     platform bit-reproducibility per memory
     ``feedback_deterministic_rng_proxy_pattern``). Lock list lives at
-    ``clinosim/simulator/reference_data/icd10_sex_restrictions.yaml``.
+    ``clinosim/modules/diagnosis/reference_data/icd10_sex_restrictions.yaml``.
 
     Falling back to the top (locked) code would emit an anatomically-
     impossible Condition — six such records were observed pre-fix
@@ -244,9 +244,9 @@ def get_current_diagnosis_code(
     # inappropriate for the patient's sex, then rebuild the target /
     # progression lookup on the first sex-compatible candidate.
     if patient_sex:
-        # Import here to avoid an import cycle at engine load time
-        # (sex_gating lives under clinosim.simulator).
-        from clinosim.simulator.sex_gating import (
+        # Imported only when a patient sex is given (sex_gating is a sibling
+        # module in this package).
+        from clinosim.modules.diagnosis.sex_gating import (
             is_sex_locked_for,
             pick_sex_compatible_dx_code,
         )

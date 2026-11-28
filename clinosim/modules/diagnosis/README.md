@@ -77,6 +77,11 @@ from clinosim.modules.diagnosis.nonspecific_codes import (
 from clinosim.modules.diagnosis.lab_derived_dx import (
     enrich_lab_derived_dx,           # POST_ENCOUNTER enricher (Issue #1326)
 )
+from clinosim.modules.diagnosis.sex_gating import (
+    is_sex_locked_for,               # (code, patient_sex) -> bool — ICD-10 anatomy lock (Issue #947)
+    pick_sex_compatible_dx_code,     # (candidates, patient_sex, *, icd_attr="icd_code") -> candidate | None
+    SexRestrictionRules,             # Pydantic model of icd10_sex_restrictions.yaml (Issue #2956)
+)
 from clinosim.modules.diagnosis._diagnosis_thresholds import (
     WORKING_DIAGNOSIS_MIN_PROB,      # 0.5 — "more likely than not" cutoff
     # …plus DEFAULT_CONFIRMATION_THRESHOLD (0.90), ELDERLY_HF_PRIOR_AGE_THRESHOLD (75),
@@ -96,9 +101,16 @@ offset).
 ## Dependencies
 
 - `clinosim.codes` — `lookup` (ICD-10-CM display resolution).
-- `clinosim.simulator.sex_gating` — `is_sex_locked_for`,
-  `pick_sex_compatible_dx_code` (lazy import, only when
-  `patient_sex` is passed).
+- `clinosim.datafiles` — `load_data_yaml`, `load_validated_yaml`
+  (`engine.py`, `sex_gating.py`).
+- `clinosim.fired_counters` — `count` (`sex_gating.py`; counters for the
+  refactoring proof, no output).
+- `clinosim.modules.diagnosis.sex_gating` — `is_sex_locked_for`,
+  `pick_sex_compatible_dx_code` (the engine imports them lazily, only
+  when `patient_sex` is passed). Every Condition dispatch site calls
+  `is_sex_locked_for`: the simulator's `helpers.py`
+  (`chronic_code_from_discharge`) and `implied_chronic.py`
+  (`implied_chronic_codes_to_add`) import it from here.
 - `clinosim.simulator.enrichers` — `EnricherContext`
   (`lab_derived_dx.py`).
 - `clinosim.modules.diagnosis._diagnosis_thresholds` — every
@@ -141,6 +153,12 @@ offset).
   YAML omits its `diagnostic.differential` / progression / LR data;
   an unknown disease id falls back to the `bacterial_pneumonia`
   differential).
+- **Sex gating** ([`sex_gating.py`](sex_gating.py), Issue #947):
+  `is_sex_locked_for` and `pick_sex_compatible_dx_code` read the lock
+  table [`reference_data/icd10_sex_restrictions.yaml`](reference_data/icd10_sex_restrictions.yaml)
+  (`male_only` / `female_only` ICD-10 codes, validated by
+  `SexRestrictionRules` with `extra="forbid"`). The candidate walk
+  consumes no RNG.
 - **Lab-derived AKI** ([`lab_derived_dx.py`](lab_derived_dx.py)):
   `CREATININE_KDIGO_STAGE3_ABSOLUTE_MG_DL = 4.0`,
   `LAB_DERIVED_AKI_DIAGNOSIS_CODE = "N17.9"`, source tag
@@ -156,8 +174,10 @@ clinosim/modules/diagnosis/
   _diagnosis_thresholds.py       working / confirmed cutoffs + age priors + neutral LR fallbacks (Issue #637)
   organism_code.py               `isolate_refined_code`: the organism-specific pneumonia and sepsis codes follow an isolate of the stay's cultures, never the confidence alone (Issues #3645, #3833)
   lab_derived_dx.py              POST_ENCOUNTER enricher: Creatinine peak -> N17.9 working dx (Issue #1326)
+  sex_gating.py                  ICD-10 sex gating: is_sex_locked_for, pick_sex_compatible_dx_code, SexRestrictionRules (Issue #947)
   reference_data/
     builtin_differentials.yaml   built-in differential library
+    icd10_sex_restrictions.yaml  ICD-10 codes locked to one sex (sex_gating.py)
     organism_pneumonia_codes.yaml  isolate (SNOMED organism) -> J13 / J14 / J15.x for a pneumonia stay (Issue #3645)
     organism_sepsis_codes.yaml     blood-culture isolate -> A40.x / A41.x for a sepsis stay, A41.9 with no isolate; S. aureus by its cefazolin result (Issue #3833)
   SPEC.md                        extended design reference (not runtime)
@@ -210,6 +230,11 @@ Individual files:
   — Issue #551 guard: an `R05` (Cough) presentation MUST NOT be
   marked as a wrong diagnosis by simply comparing to a stale
   sentinel.
+- [`tests/unit/modules/diagnosis/test_sex_gating.py`](../../../tests/unit/modules/diagnosis/test_sex_gating.py)
+  and [`test_sex_gating_home.py`](../../../tests/unit/modules/diagnosis/test_sex_gating_home.py)
+  — the sex gating, and its import without `clinosim.simulator`.
+- [`tests/unit/modules/diagnosis/test_sex_restriction_yaml_model.py`](../../../tests/unit/modules/diagnosis/test_sex_restriction_yaml_model.py)
+  — `icd10_sex_restrictions.yaml` and its model reject unknown keys.
 - [`tests/unit/test_lab_derived_dx_1326.py`](../../../tests/unit/test_lab_derived_dx_1326.py)
   — `lab_derived_dx` enricher.
 - `tests/unit/output/test_fhir_condition_zcode_visit_reason_916.py`,

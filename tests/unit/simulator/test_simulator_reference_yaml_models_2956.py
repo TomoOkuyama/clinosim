@@ -32,7 +32,6 @@ from clinosim.simulator.oxygen_course import OxygenCourseRules
 from clinosim.simulator.permissive_hypertension import PermissiveHypertensionRules
 from clinosim.simulator.renal_antibiotic_dose import RenalAntibioticDosing
 from clinosim.simulator.renal_replacement import RenalReplacementRules
-from clinosim.simulator.sex_gating import SexRestrictionRules
 from clinosim.simulator.sleep_study import SleepStudyRules
 from clinosim.simulator.statin_monitoring import StatinMonitoringRules
 from clinosim.simulator.stroke_onset import StrokeOnsetRules
@@ -51,7 +50,6 @@ _MODELS: dict[str, type[BaseModel]] = {
     "delirium_derivation.yaml": DeliriumRules,
     "device_removal.yaml": DeviceRemovalRules,
     "diagnosis_rules.yaml": DiagnosisRulesFile,
-    "icd10_sex_restrictions.yaml": SexRestrictionRules,
     "icu_step_down.yaml": IcuStepDownRules,
     "implied_chronic_prevalence.yaml": ImpliedChronicPrevalence,
     "aki_response.yaml": AkiResponseRules,
@@ -112,7 +110,6 @@ _NESTED: dict[str, Callable[[dict[str, Any]], None]] = {
         d["kinds"]["cvc"]["indications"]["hemodynamic_monitoring"], "anchor", "ancor"
     ),
     "diagnosis_rules.yaml": lambda d: _rename(d["unknown_condition_codes"]["default"], "admission", "admision"),
-    "icd10_sex_restrictions.yaml": lambda d: d["male_only"].append({"code": "N40"}),
     "icu_step_down.yaml": lambda d: d.update(min_icu_days={"days": 1}),
     "implied_chronic_prevalence.yaml": lambda d: d["prevalence"]["cerebral_infarction"].update(I48=1.5),
     "aki_response.yaml": lambda d: d.update(fever_celsius="hot"),
@@ -158,13 +155,6 @@ def test_diagnosis_rules_nested_typos_raise(mutate: Callable[[dict[str, Any]], N
     mutate(data)
     with pytest.raises(ValidationError):
         DiagnosisRulesFile.model_validate(data)
-
-
-def test_sex_restrictions_reject_a_code_locked_to_both_sexes() -> None:
-    data = copy.deepcopy(load_data_yaml(_DIR / "icd10_sex_restrictions.yaml"))
-    data["female_only"].append(data["male_only"][0])
-    with pytest.raises(ValidationError, match="locked to both sexes"):
-        SexRestrictionRules.model_validate(data)
 
 
 @pytest.mark.parametrize("name", sorted(_MODELS))
