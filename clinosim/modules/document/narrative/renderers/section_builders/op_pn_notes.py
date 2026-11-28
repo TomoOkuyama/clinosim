@@ -36,8 +36,8 @@ from clinosim.locale.loader import load_narrative_labels
 from clinosim.locale.loader import narrative_label as _label
 from clinosim.modules._shared import get_attr_or_key as _o
 from clinosim.modules._shared import is_jp
+from clinosim.modules.clinical_course.complication_labels import complication_label
 from clinosim.modules.document.narrative._localization import (
-    _localize_complication,
     _localize_op_approach,
     _localize_op_implant,
     _localize_proc_type,
@@ -224,11 +224,11 @@ def build_op_findings(generator: TemplateNarrativeGenerator, ctx: NarrativeConte
     # Phase 1c-6 (Category K, 2026-09-23): preop / postop diagnosis
     # are stamped with the disease_id slug (hip_fracture /
     # acute_cholecystitis / …) and intraop_complications are
-    # complication slugs — route through ``_localize_complication``
+    # complication slugs — route through ``complication_label``
     # so JA reads 「術前診断：大腿骨近位部骨折」 rather than
     # 「術前診断：hip_fracture」.
-    preop_disp = _localize_complication(preop, lang) if preop else ""
-    postop_disp = _localize_complication(postop, lang) if postop else ""
+    preop_disp = complication_label(preop, lang) if preop else ""
+    postop_disp = complication_label(postop, lang) if postop else ""
     if not preop_disp:
         # Issue #3472: a procedure recorded by an isolated rule or at the
         # bedside carries no diagnosis; the stay's own diagnoses stand in.
@@ -237,7 +237,7 @@ def build_op_findings(generator: TemplateNarrativeGenerator, ctx: NarrativeConte
             preop_disp = fb_pre
             postop_disp = postop_disp or fb_post
             facts.append("ctx.diagnoses")
-    intraop_disp = [_localize_complication(str(c), lang) for c in intraop]
+    intraop_disp = [complication_label(str(c), lang) for c in intraop]
     parts = []
     if body_site:
         parts.append(t("op_note.findings_line", lang, body_site=body_site))

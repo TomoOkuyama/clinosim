@@ -33,7 +33,8 @@ vector に適用する日次 `StateChangeDirective` を評価し、疾患スコ�
   が読む**合併症の語彙**: イベントスキーマ (`complications.py`:
   `build_complication`, `complication_names`, `normalized_complications`,
   `normalize_complication`)、合併症のコード化した診断 (`complication_dx.py`)、
-  意識レベル低下の持続から導出するせん妄 (`delirium.py`。Issue #3991, #3519, #3673)。
+  意識レベル低下の持続から導出するせん妄 (`delirium.py`。Issue #3991, #3519, #3673)と、合併症トークンの表示ラベル
+  (`complication_labels.py`、Issue #3992)。
 - **Out of scope**: state vector 意味論 + coupling
   ([`clinosim.modules.physiology`](../physiology/README.ja.md))、disease
   YAML schema 本体
@@ -79,6 +80,9 @@ from clinosim.modules.clinical_course.complication_dx import (
     WORKING_DIAGNOSIS_SOURCE,        # 合併症の working_diagnoses エントリの出所
     ComplicationDiagnosisCodes,      # reference_data/complication_diagnosis_codes.yaml のモデル
 )
+from clinosim.modules.clinical_course.complication_labels import (
+    complication_label,              # (name, lang) -> str — 合併症トークンの表示ラベル: 指定言語、次に英語、最後に整形したトークン (Issue #3992)
+)
 from clinosim.modules.clinical_course.delirium import (
     derive_delirium,                 # (vitals, susceptibility, admission_time, existing=()) -> エントリ or None
     has_delirium,                    # (complication_names) -> bool
@@ -121,6 +125,7 @@ from clinosim.modules.clinical_course.delirium import (
 - `clinosim.types.clinical` — `StateChangeDirective`。
 - `clinosim.types.patient` — `PatientPhysiologicalProfile`。
 - `clinosim.datafiles` — `load_data_yaml` (合併症の 2 つの YAML)。
+- `clinosim.locale.loader` / `clinosim.locale.table` — `load_narrative_complications`, `LocalizedTable` (`complication_labels.py`、lazy import。表は `locale/shared/narrative_complications.yaml`)。
 - `clinosim.modules.disease.protocol` — `load_all_disease_protocols`
   (`complication_dx._table()` での lazy import。`protocol_codes` の項目が
   トークンを宣言するプロトコルを指すことの検査)。
@@ -181,6 +186,7 @@ clinosim/modules/clinical_course/
   _clinical_course_thresholds.py     残余 threshold 定数 (Issue #637)
   _complication_risk_conditions.py   合併症 risk factor 語彙 + ComplicationContext (Issue #2093)
   complications.py       合併症イベントスキーマヘルパー (simulator/ から移動, Issue #3991)
+  complication_labels.py             complication_label: 合併症トークンの表示ラベル (Issue #3992)
   delirium.py            せん妄リスク (delirium_susceptibility) が高い患者の意識レベル低下
                          (AVPU) が数日続いた場合にせん妄を導出: 合併症エントリ (発症・
                          持続・回復) と副診断 ICD-10-CM / ICD-10 F05。乱数なし (Issue #3519)

@@ -26,6 +26,7 @@ import numpy as np
 
 from clinosim import determinism
 from clinosim.codes.drugs import drug_classes, drug_display, drug_key
+from clinosim.fired_counters import count
 from clinosim.locale.i18n import t
 from clinosim.locale.localized import language_slot
 from clinosim.modules.disease.protocol import DiseaseProtocol
@@ -71,13 +72,12 @@ def _discharge_protocol_hold_reason_en(disease_id: str | None) -> str:
     the slug is passed through so a novel disease surfaces something
     rather than being dropped.
     """
-    from clinosim.modules.document.narrative.template_generator import (
-        _localize_complication,
-    )
+    from clinosim.modules.clinical_course.complication_labels import complication_label
 
     if not disease_id:
         return t("order_intent.discharge_protocol", "en")
-    label = _localize_complication(disease_id, "en") or disease_id
+    count("complication.label.discharge_hold_reason")
+    label = complication_label(disease_id, "en") or disease_id
     # Phase 1d-73: return a bare noun phrase (no "held per…" prefix)
     # so the narrative template `- {considered} was held … because of
     # {conflict}.` doesn't compose into "…because of held per…" (a
@@ -92,16 +92,15 @@ def _discharge_protocol_hold_reason_ja(disease_id: str | None) -> str:
     Phase 1c-5 (2026-09-23): pre-fix the JP p=10000 audit found the raw
     slug (``heart_failure_exacerbation protocol による保留``) leaking into
     JA narratives (~2,900 occurrences). Route the disease_id through
-    ``_localize_complication`` so JA reads 「心不全増悪のプロトコルに
+    ``complication_label`` so JA reads 「心不全増悪のプロトコルに
     よる保留」.
     """
-    from clinosim.modules.document.narrative.template_generator import (
-        _localize_complication,
-    )
+    from clinosim.modules.clinical_course.complication_labels import complication_label
 
     if not disease_id:
         return t("order_intent.discharge_protocol", "ja")
-    label = _localize_complication(disease_id, "ja") or disease_id
+    count("complication.label.discharge_hold_reason")
+    label = complication_label(disease_id, "ja") or disease_id
     # Phase 1d-73: bare noun phrase (no 「保留」 suffix) so the JA
     # narrative template 「・{considered}：{conflict}のため今回入院中
     # は保留。」 doesn't collapse into "…保留のため…保留" (二重「保留」).

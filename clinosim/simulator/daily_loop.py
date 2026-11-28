@@ -626,7 +626,7 @@ def _place_complication_monitoring_orders(stay: _Stay, run: _Run, day: int, lab_
     with the morning labs while its sustained effect lasts, so the course of the
     complication (the DIC consumption) is measured. Nothing is added for a test
     already ordered for the same draw."""
-    from clinosim.modules.document.narrative.template_generator import _localize_complication
+    from clinosim.modules.clinical_course.complication_labels import complication_label
 
     active = {name for name, _var in run.sustained}
     for comp in stay.protocol.complications or []:
@@ -641,7 +641,8 @@ def _place_complication_monitoring_orders(stay: _Stay, run: _Run, day: int, lab_
                 # the draw (BMP, CBC) already holds its components.
                 if lab_analytes(target.name) <= placed_lab_analytes(run.orders, lab_time):
                     continue
-                label = {lang: _localize_complication(name, lang) or name for lang in ("en", "ja")}
+                count("complication.label.monitoring_order")
+                label = {lang: complication_label(name, lang) or name for lang in ("en", "ja")}
                 run.orders.append(
                     Order(
                         order_id=f"ORD-{stay.encounter_id}-CMP-D{day}-{lab_token}"
@@ -1649,7 +1650,7 @@ def _start_complication_antibiotic(
     ordered instead. Nothing is ordered when no regimen is named or the drug
     already runs. The staff draw of the doses uses an own sub-RNG, so no draw
     of the stay's stream is added."""
-    from clinosim.modules.document.narrative.template_generator import _localize_complication
+    from clinosim.modules.clinical_course.complication_labels import complication_label
     from clinosim.modules.order.engine import protocol_medication_orders
     from clinosim.simulator.medication_pipeline import apply_drug_safety_gate_to_orders
 
@@ -1684,7 +1685,8 @@ def _start_complication_antibiotic(
                 urgency="urgent",
                 order_set="",
             ):
-                complication = {lang: _localize_complication(comp_name, lang) or comp_name for lang in ("en", "ja")}
+                count("complication.label.treatment_order")
+                complication = {lang: complication_label(comp_name, lang) or comp_name for lang in ("en", "ja")}
                 order.clinical_intent = t(
                     "order_intent.complication_antibiotic", "en", day=day, complication=complication["en"]
                 )
@@ -1875,9 +1877,10 @@ def _complication_stop_orders(
 
 
 def _localize_complication_name(comp_name: str, lang: str) -> str:
-    from clinosim.modules.document.narrative.template_generator import _localize_complication
+    from clinosim.modules.clinical_course.complication_labels import complication_label
 
-    return _localize_complication(comp_name, lang) or comp_name
+    count("complication.label.treatment_order")
+    return complication_label(comp_name, lang) or comp_name
 
 
 def _start_complication_treatment(

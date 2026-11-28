@@ -35,9 +35,6 @@ from clinosim.countries import country_code
 from clinosim.locale.loader import narrative_label as _label  # noqa: F401 — re-exported name (Issue #2396)
 from clinosim.modules.disease.localization import target_los_config
 from clinosim.modules.document.narrative._localization import (
-    _localize_complication as _localize_complication,
-)
-from clinosim.modules.document.narrative._localization import (
     _localize_imaging as _localize_imaging,
 )
 from clinosim.modules.document.narrative._localization import (

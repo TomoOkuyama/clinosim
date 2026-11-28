@@ -884,7 +884,7 @@ def test_build_extra_context_surfaces_complications_in_discharge_scope() -> None
     extra = _build_extra_context(ctx, _discharge_spec(), template_section_names=set())
     assert "complications_during_stay" in extra
     # Phase 1d-77: LLM context pre-localizes complication tokens through
-    # _localize_complication, so the JA-target ctx (target_lang="ja")
+    # complication_label, so the JA-target ctx (target_lang="ja")
     # emits 「気胸」「誤嚥性肺炎」 rather than the raw English slugs.
     assert "気胸" in extra["complications_during_stay"]
     assert "誤嚥性肺炎" in extra["complications_during_stay"]

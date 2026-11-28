@@ -31,8 +31,8 @@ from clinosim.locale.free_text import localize_drug_name
 from clinosim.locale.i18n import t
 from clinosim.locale.loader import narrative_label as _label
 from clinosim.modules._shared import get_attr_or_key as _o
+from clinosim.modules.clinical_course.complication_labels import complication_label
 from clinosim.modules.disease.protocol import working_diagnosis_code
-from clinosim.modules.document.narrative._localization import _localize_complication
 from clinosim.modules.document.narrative._narrative_utils import _autopsy_performed_sha256
 from clinosim.modules.document.narrative.renderers._shared_helpers import (
     diagnosis_coded,
@@ -266,7 +266,7 @@ def _terminal_complication(ctx: NarrativeContext, death: datetime | None) -> tup
     code = table[key]
     if code:
         return _coded_cause(code, ctx, "ctx.complications_events", onset), key
-    return _Cause("", _localize_complication(key, ctx.target_lang), "", onset, "ctx.complications_events"), key
+    return _Cause("", complication_label(key, ctx.target_lang), "", onset, "ctx.complications_events"), key
 
 
 def _dc_cause_chain(ctx: NarrativeContext) -> _CauseChain | None:
@@ -701,14 +701,14 @@ def build_dc_contributing_conditions(
     comp_part = ""
     if comp_tokens:
         comp_sep = t("list_sep.serial", lang)
-        # Phase 1d-72: route through _localize_complication so the
+        # Phase 1d-72: route through complication_label so the
         # JA output resolves ``hydrocephalus`` → 水頭症, ``urosepsis``
         # → 尿路性敗血症 etc. (see narrative_complications.yaml), and
         # the EN output picks up canonical casing (``requiring NIV``
         # not the lowercase slug fallback ``requiring niv``). Pre-
         # 1d-72 the composer just did ``.replace("_", " ")`` on the
         # raw complication key.
-        comp_labels = comp_sep.join(_localize_complication(str(tok), lang) for tok in comp_tokens)
+        comp_labels = comp_sep.join(complication_label(str(tok), lang) for tok in comp_tokens)
         comp_key = "dc_contributing.comp_part_after_list" if list_part else "dc_contributing.comp_part"
         comp_part = t(comp_key, lang, comp_labels=comp_labels)
     if list_part:
@@ -1271,10 +1271,10 @@ def build_dds_complications_and_comorbidities(
             )
         )
     if comp_tokens:
-        # Phase 1d-72: route through _localize_complication so JA
+        # Phase 1d-72: route through complication_label so JA
         # resolves ``hypokalemia`` → 低カリウム血症 etc. and EN keeps
         # canonical casing. Sibling fix to build_dc_contributing_conditions.
-        comp_labels = [_localize_complication(str(tok), lang) for tok in comp_tokens]
+        comp_labels = [complication_label(str(tok), lang) for tok in comp_tokens]
         parts.append(
             t("dds_complications_and_comorbidities.in_hospital_part", lang, list=_capped_list(comp_labels, cap, lang))
         )

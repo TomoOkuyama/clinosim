@@ -130,6 +130,9 @@ from clinosim.modules.document.narrative.semantic_check import check_narratives,
   `context.py`)。`clinosim.modules.clinical_course.complication_dx` —
   `complication_diagnosis_code`, `diagnosis_category`
   (`renderers/section_builders/discharge_summary.py`)。
+  `clinosim.modules.clinical_course.complication_labels` —
+  `complication_label` (合併症トークンの表示ラベル。入院経過・ICU 滞在・経過記録・
+  退院時サマリ・外来の各ビルダーが使う。narrative パッケージはもう定義しない)。
 - `clinosim.locale` (`i18n.t`, `loader`, `localized`, `free_text`)、
   `clinosim.countries`、`clinosim.codes` — 多言語化と code 表示名 lookup。
 - `clinosim.datafiles` — `load_data_yaml`、

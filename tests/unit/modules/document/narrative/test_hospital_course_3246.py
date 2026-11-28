@@ -16,8 +16,8 @@ from types import SimpleNamespace
 import pytest
 
 from clinosim.locale.i18n import t
+from clinosim.modules.clinical_course.complication_labels import complication_label
 from clinosim.modules.document.narrative import _hospital_course as hc
-from clinosim.modules.document.narrative._localization import _localize_complication
 from clinosim.modules.document.narrative._medication_plan import medication_plan_rules
 from clinosim.modules.document.narrative.context import build_narrative_context
 from clinosim.modules.document.narrative.renderers._shared_helpers import procedure_prose_name
@@ -118,7 +118,7 @@ def test_course_names_procedure_complication_and_treated_potassium(lang: str) ->
         in text
     )
     # Complication with its hospital day (onset_day 2 = hospital day 3).
-    aki = _localize_complication("acute_kidney_injury", lang)
+    aki = complication_label("acute_kidney_injury", lang)
     assert t("hospital_course.complication_with_onset", lang, day=3, label=aki) in text
     # K 6.9 with its day and the drugs given for it, not the earlier heparin.
     assert "6.9" in text
@@ -196,7 +196,7 @@ def test_complications_are_secondary_discharge_diagnoses(lang: str) -> None:
     secondary = text.split("Secondary diagnoses:" if lang == "en" else "副病名:")[1]
     assert "N17" in secondary
     # AKI is already the coded N17.9; stroke has no Condition and no code.
-    aki = _localize_complication("acute_kidney_injury", lang)
+    aki = complication_label("acute_kidney_injury", lang)
     assert t("list_sep.serial", lang) + aki not in secondary and not secondary.strip().startswith(
         aki + t("list_sep.serial", lang)
     )

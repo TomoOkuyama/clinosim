@@ -105,7 +105,7 @@ Concrete consequences:
 - `clinosim.modules.*` — disease / observation / medication /
   encounter / output / … providers loaded through their public
   registries.
-- `clinosim.modules.clinical_course` — the complication vocabulary: `complications` (event schema, `build_complication`, `complication_names`), `complication_dx` (coded complication diagnoses) and `delirium` (derived delirium).
+- `clinosim.modules.clinical_course` — the complication vocabulary: `complications` (event schema, `build_complication`, `complication_names`), `complication_dx` (coded complication diagnoses) and `delirium` (derived delirium); `complication_labels.complication_label` (the label written into complication order text).
 - `clinosim.locale` — country-specific data.
 - `clinosim.codes` — code lookup at emit time.
 

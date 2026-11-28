@@ -18,7 +18,7 @@ import pytest
 import yaml
 
 from clinosim.locale.loader import load_narrative_complications
-from clinosim.modules.document.narrative._localization import _localize_complication
+from clinosim.modules.clinical_course.complication_labels import complication_label
 
 _DISEASE_DIR = Path(__file__).resolve().parents[3] / "clinosim" / "modules" / "disease" / "reference_data"
 
@@ -57,17 +57,17 @@ def test_every_emitted_complication_has_en_and_ja(key: str) -> None:
 
 
 def test_jp_progress_examples() -> None:
-    assert _localize_complication("thrombus_extension", "ja") == "血栓進展"
-    assert _localize_complication("bacterial superinfection", "ja") == "二次性細菌性肺炎"
+    assert complication_label("thrombus_extension", "ja") == "血栓進展"
+    assert complication_label("bacterial superinfection", "ja") == "二次性細菌性肺炎"
 
 
 def test_intubation_required_names_the_condition() -> None:
     # 「気管挿管管理を合併」 names a treatment, not a complication.
-    ja = _localize_complication("intubation_required", "ja")
+    ja = complication_label("intubation_required", "ja")
     assert "管理" not in ja and "呼吸不全" in ja
-    assert _localize_complication("intubation_required", "en") == "respiratory failure requiring intubation"
+    assert complication_label("intubation_required", "en") == "respiratory failure requiring intubation"
 
 
 def test_other_language_falls_back_to_english_name() -> None:
-    assert _localize_complication("thrombus_extension", "fr") == "thrombus extension"
-    assert _localize_complication("bacterial_superinfection", "fr") == "secondary bacterial pneumonia"
+    assert complication_label("thrombus_extension", "fr") == "thrombus extension"
+    assert complication_label("bacterial_superinfection", "fr") == "secondary bacterial pneumonia"

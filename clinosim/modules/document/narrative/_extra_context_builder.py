@@ -351,19 +351,17 @@ def _build_extra_context(
         # context sees 「気胸」「低カリウム血症」「尿路性敗血症」etc.
         # rather than raw slugs (pneumothorax / hypokalemia / urosepsis).
         # Matches the template-path fix (Phase 1d-72) that routes death_cert
-        # + dds complications through _localize_complication. Rule 3 verbatim
+        # + dds complications through complication_label. Rule 3 verbatim
         # then applies cleanly — the LLM copies the already-localized display
         # instead of relying on parametric-memory translation.
         #
         # ICD codes (e.g. "N17.9") mix into complications_occurred alongside
         # English slugs; they must render via code_lookup (JP → icd-10-mhlw)
-        # not _localize_complication (which lowercases keys and misses).
+        # not complication_label (which lowercases keys and misses).
         # Presence of a digit-and-dot signals the ICD form.
         import re as _re
 
-        from clinosim.modules.document.narrative.template_generator import (
-            _localize_complication,
-        )
+        from clinosim.modules.clinical_course.complication_labels import complication_label
 
         _icd_pat = _re.compile(r"^[A-Z]\d")
 
@@ -372,7 +370,7 @@ def _build_extra_context(
                 # ICD code — resolve via code_lookup on the JA/EN diagnosis
                 # code system; fall back to the raw code when unmapped.
                 return condition_label(cid, ctx.locale, ctx.target_lang) or cid
-            return _localize_complication(cid, ctx.target_lang) or cid
+            return complication_label(cid, ctx.target_lang) or cid
 
         # Phase 1d-79: locale-aware onset phrase. Pre-1d-79 the format was
         # hard-coded English (`(hospital-day N onset)`) which the LLM copied

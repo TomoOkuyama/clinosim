@@ -281,7 +281,7 @@ def delivery_sentence(ctx: NarrativeContext) -> tuple[str, str]:
 def complications_sentence(ctx: NarrativeContext) -> tuple[str, str]:
     """The in-hospital complications with the hospital day of onset (the
     event's own onset, else that of the working diagnosis of the same id)."""
-    from clinosim.modules.document.narrative._localization import _localize_complication
+    from clinosim.modules.clinical_course.complication_labels import complication_label
 
     lang = ctx.target_lang
     wd_onset = {
@@ -300,7 +300,7 @@ def complications_sentence(ctx: NarrativeContext) -> tuple[str, str]:
         day = _o(event, "onset_day", None)
         if day is None:
             day = wd_onset.get(name)
-        label = _localize_complication(name, lang)
+        label = complication_label(name, lang)
         phrases.append(
             t("hospital_course.complication_with_onset", lang, day=int(day) + 1, label=label)
             if isinstance(day, int)

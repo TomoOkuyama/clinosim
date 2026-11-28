@@ -48,10 +48,11 @@ from clinosim.locale.loader import chronic_followup_interval_months, load_chroni
 from clinosim.locale.loader import narrative_label as _label
 from clinosim.modules._shared import drug_spec_in_age_band
 from clinosim.modules._shared import get_attr_or_key as _o
+from clinosim.modules.clinical_course.complication_labels import complication_label
 from clinosim.modules.document.narrative._as_of import latest_recorded_by
 from clinosim.modules.document.narrative._drug_names import administered_drug_key, administered_drug_label
 from clinosim.modules.document.narrative._interval_events import interval_event_line, interval_events
-from clinosim.modules.document.narrative._localization import _localize_complication, _localize_stage
+from clinosim.modules.document.narrative._localization import _localize_stage
 from clinosim.modules.document.narrative._narrative_interpretation_thresholds import (
     NARRATIVE_HBA1C_DIABETES_THRESHOLD,
     bp_control,
@@ -618,7 +619,7 @@ def _compose_ed_assessment_from_state(ctx: NarrativeContext) -> str:
     # → "合併症: 急性腎障害").
     comps = list(getattr(ctx, "complications_occurred", []) or [])
     if comps:
-        comp_labels = [_localize_complication(str(c), lang) for c in comps[:3]]
+        comp_labels = [complication_label(str(c), lang) for c in comps[:3]]
         sep = t("list_sep.serial", lang)
         parts.append(t("ed_assessment.complications_line", lang, list=sep.join(comp_labels)))
 
