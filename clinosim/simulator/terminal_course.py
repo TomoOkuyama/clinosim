@@ -23,6 +23,7 @@ from datetime import datetime, timedelta
 
 from clinosim import determinism
 from clinosim.fired_counters import count
+from clinosim.modules.critical_care.oxygen_course import OxygenCourse, oxygen_course_rules, round_oxygen_flow
 from clinosim.modules.observation.pediatric_ranges import age_in_completed_months
 from clinosim.modules.physiology.engine import derive_observed_vitals
 from clinosim.seeding import terminal_course_seed
@@ -35,7 +36,6 @@ from clinosim.simulator._daily_loop_thresholds import (
     TERMINAL_VOLUME_MAX,
     TERMINAL_WINDOW_HOURS,
 )
-from clinosim.simulator.oxygen_course import OxygenCourse, oxygen_course_rules, round_oxygen_flow
 from clinosim.simulator.vitals_pipeline import _loc_for, _o2_for, o2_target, spo2_on_oxygen
 from clinosim.types.clinical import PhysiologicalState
 from clinosim.types.encounter import Order, OrderResult, OrderStatus, OrderType, VitalSignRecord

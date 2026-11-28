@@ -25,7 +25,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from clinosim.datafiles import load_data_yaml
 from clinosim.fired_counters import count
-from clinosim.simulator._oxygen_therapy_thresholds import (
+from clinosim.modules.critical_care._oxygen_therapy_thresholds import (
     O2_NASAL_CANNULA_FLOW_MAX_LPM,
     O2_NON_REBREATHER_FLOW_MIN_LPM,
 )

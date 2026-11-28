@@ -44,6 +44,20 @@ from datetime import date, datetime, timedelta
 import numpy as np
 
 from clinosim import determinism
+from clinosim.modules.critical_care._oxygen_therapy_thresholds import (
+    O2_COPD_SPO2_CAP,
+    O2_MODERATE_FLOW_LPM_MAX,
+    O2_MODERATE_FLOW_LPM_MIN,
+    O2_NASAL_CANNULA_FLOW_MAX_LPM,
+    O2_NON_REBREATHER_FLOW_MIN_LPM,
+    O2_REFRACTORY_SHUNT_FACTOR,
+    O2_SEVERE_FLOW_LPM_MAX,
+    O2_SEVERE_FLOW_LPM_MIN,
+    O2_SPO2_CAP,
+    O2_SPO2_GAIN_PER_LPM,
+    SPO2_TARGET_COPD,
+)
+from clinosim.modules.critical_care.oxygen_course import OxygenCourse, oxygen_course_rules, round_oxygen_flow
 from clinosim.modules.disease.acuity import CRITICAL_MONITORING_DISEASES
 from clinosim.modules.observation.fluid_balance import (
     AGGRESSIVE_IV_ML,
@@ -146,19 +160,6 @@ from clinosim.simulator._loc_thresholds import (
     LOC_REFRACTORY_SHOCK_THRESHOLD,
     LOC_REFRACTORY_U_OVER_P_PROBABILITY,
 )
-from clinosim.simulator._oxygen_therapy_thresholds import (
-    O2_COPD_SPO2_CAP,
-    O2_MODERATE_FLOW_LPM_MAX,
-    O2_MODERATE_FLOW_LPM_MIN,
-    O2_NASAL_CANNULA_FLOW_MAX_LPM,
-    O2_NON_REBREATHER_FLOW_MIN_LPM,
-    O2_REFRACTORY_SHUNT_FACTOR,
-    O2_SEVERE_FLOW_LPM_MAX,
-    O2_SEVERE_FLOW_LPM_MIN,
-    O2_SPO2_CAP,
-    O2_SPO2_GAIN_PER_LPM,
-    SPO2_TARGET_COPD,
-)
 from clinosim.simulator._vitals_schedule_thresholds import (
     VITALS_ACUITY_CONSCIOUSNESS_CRITICAL,
     VITALS_ACUITY_CONSCIOUSNESS_UNSTABLE,
@@ -195,7 +196,6 @@ from clinosim.simulator._vitals_schedule_thresholds import (
 )
 from clinosim.simulator.adl_ceiling import barthel_item_caps
 from clinosim.simulator.maintenance_iv_fluid import maintenance_iv_fluid_rules
-from clinosim.simulator.oxygen_course import OxygenCourse, oxygen_course_rules, round_oxygen_flow
 from clinosim.simulator.ventricular_rate import VentricularRateCourse
 from clinosim.types.clinical import PhysiologicalState
 from clinosim.types.encounter import (

@@ -7,9 +7,9 @@ from datetime import datetime
 import numpy as np
 import pytest
 
+from clinosim.modules.critical_care.escalation import airway_escalation_needed, icu_escalation_needed
 from clinosim.modules.device.engine import _evaluate_indications
 from clinosim.modules.procedure.engine import build_intubation_procedure, generate_bedside_procedures
-from clinosim.simulator.daily_loop import airway_escalation_needed, icu_escalation_needed
 from clinosim.types.clinical import PhysiologicalState
 
 pytestmark = pytest.mark.unit

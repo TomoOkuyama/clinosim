@@ -1,9 +1,9 @@
 # When supplemental oxygen is weaned during an inpatient stay (Issue #3469).
 #
-# Read by clinosim/simulator/oxygen_course.py (`oxygen_course_rules`). The
+# Read by clinosim/modules/critical_care/oxygen_course.py (`oxygen_course_rules`). The
 # oxygen state of a stay (on / off, device, flow) is carried across readings
 # and days: oxygen starts at the first room-air SpO2 below the target (92 %,
-# 88 % for a COPD exacerbation: simulator/_oxygen_therapy_thresholds.py and
+# 88 % for a COPD exacerbation: modules/critical_care/_oxygen_therapy_thresholds.py and
 # modules/observation/oxygenation.py), is titrated up only while the SpO2
 # recorded on oxygen is still below the target, and is stopped (weaned) only
 # when the room-air SpO2 has stayed at or above `target + wean_margin_spo2`
@@ -90,7 +90,7 @@ min_flow_lpm: 1.0
 # the session that wrote this block. They are clinosim modelling choices:
 # `oxygenation_impairment_below` and `consciousness_impairment_below` are set
 # well under the intubation thresholds (AIRWAY_OXYGENATION_MIN 0.6,
-# AIRWAY_CONSCIOUSNESS_MIN 0.62 in simulator/_daily_loop_thresholds.py) so
+# AIRWAY_CONSCIOUSNESS_MIN 0.62 in modules/critical_care/_critical_care_thresholds.py) so
 # that an extubated patient no longer meets the airway criteria; the day
 # counts and `equivalent_flow_lpm` are plain choices (a ventilated patient is
 # oxygenated at least as well as on a 10 L/min mask). Reviewers with a

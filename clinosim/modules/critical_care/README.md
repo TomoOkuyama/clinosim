@@ -1,0 +1,148 @@
+# `clinosim.modules.critical_care` — organ support (oxygen course, ICU step-down, airway / shock / ICU escalation)
+
+## Purpose
+
+Owns the organ-support decisions of an inpatient stay: the supplemental-oxygen
+course (on and off, titration, weaning, ventilation and non-invasive
+ventilation), the step-down of an ICU stay to the ward, and the predicates that
+say when a physiological state needs the airway secured, is in shock or needs
+ICU care. They were spread over `clinosim/simulator/` and `daily_loop.py`; one
+module now holds them (Issue #3995, design
+`docs/superpowers/specs/2026-11-28-modular-hooks-design.md` section 3.2). The
+device module's removal rule reads the ICU predicate and the oxygen course from
+here (Issue #4000). Everything is RNG-free.
+
+## Scope
+
+- **In scope**:
+  - `oxygen_course.py` — the oxygen state carried across the readings of a
+    stay (`OxygenCourse`: on / off, device, flow, the ventilated and the NIV
+    periods), its start, titration up and down (`observe`, `resolve`), weaning,
+    the extubation and NIV weaning rules (`extubation_due`, `niv_wean_due`) and
+    the flowmeter step (`round_oxygen_flow`, `device_for_flow`); rules in
+    `reference_data/oxygen_course.yaml`.
+  - `icu_step_down.py` — whether a hospital day had ICU-level support
+    (`day_has_icu_support`) and the step-down day derived from that record
+    (`step_down_day`); rules in `reference_data/icu_step_down.yaml`.
+  - `escalation.py` — `airway_escalation_needed`, `in_shock` and
+    `icu_escalation_needed`, pure functions of a `PhysiologicalState`, with their
+    six constants in `_critical_care_thresholds.py`.
+  - `_oxygen_therapy_thresholds.py` — the device-selection thresholds of the
+    per-reading oxygen dispatcher (a `_<topic>_thresholds` constants module,
+    imported by `simulator/vitals_pipeline.py`, which the boundary rule allows).
+- **Out of scope**: vasoactive support and vasopressor initiation (they stay in
+  `clinosim/simulator/` until the MAR hold chain has its home in
+  [`drug_safety`](../drug_safety/README.md): `vasoactive_support.py` needs
+  `is_vasoactive_infusion`); the lactate course (it stays with the AKI response
+  in [`renal`](../renal/README.md) until its own move); the physiological state
+  and `perfusion_relative_to_baseline`
+  ([`physiology`](../physiology/README.md)); the per-reading oxygen dispatcher
+  `_o2_for` and the SpO2 on oxygen (`simulator/vitals_pipeline.py`); the daily
+  loop that calls these functions (`simulator/daily_loop.py`).
+
+## Public API
+
+`__init__.py` is empty; consumers import the non-underscore submodules:
+
+```python
+from clinosim.modules.critical_care.oxygen_course import (
+    OxygenCourse,              # the oxygen state of a stay; .resolve(when, room_air_spo2, target, draw, spo2_on_oxygen) -> (on, flow, device, spo2)
+    OxygenCourseRules,         # model of reference_data/oxygen_course.yaml
+    VentilationRules,          # its ventilation block
+    NivRules,                  # its non-invasive ventilation block
+    oxygen_course_rules,       # () -> OxygenCourseRules (cached)
+    round_oxygen_flow,         # (flow) -> the flow as set on a flowmeter, or None
+    device_for_flow,           # (flow) -> "nasal_cannula" | "simple_mask" | "non-rebreather"
+)
+from clinosim.modules.critical_care.icu_step_down import (
+    IcuStepDownRules,          # model of reference_data/icu_step_down.yaml
+    icu_step_down_rules,       # () -> IcuStepDownRules (cached)
+    day_has_icu_support,       # (*, physiology_needs_icu, ventilated, vasoactive_infusion, consciousness_levels, oxygen_flows_lpm, icu_complication) -> bool
+    step_down_day,             # (transfer_day, support, actual_los, *, died) -> (day or None, basis)
+)
+from clinosim.modules.critical_care.escalation import (
+    airway_escalation_needed,  # (state) -> bool — GCS <= 8 range or refractory hypoxemia
+    in_shock,                  # (state) -> bool — shock-level or distributive shock, relative to the chronic baseline
+    icu_escalation_needed,     # (state) -> bool — airway, shock or a high-flow oxygen requirement
+)
+```
+
+## Determinism
+
+Not applicable — the module draws no random number. The per-reading oxygen draw
+stays with the caller, which passes it to `OxygenCourse.resolve`. It registers no
+seed offset.
+
+## Dependencies
+
+- `clinosim.datafiles` — `load_data_yaml`.
+- `clinosim.fired_counters` — `count` (the refactoring-proof counters).
+- `clinosim.modules.physiology.engine` — `perfusion_relative_to_baseline`
+  (`escalation.in_shock`).
+- `clinosim.types.clinical` — `PhysiologicalState`.
+- `pydantic` — the rules models (`extra="forbid"`, frozen).
+
+## Constants and configuration
+
+- [`reference_data/oxygen_course.yaml`](reference_data/oxygen_course.yaml) — the
+  weaning hysteresis, the flowmeter step, the titration steps and the
+  ventilation and NIV blocks (Issues #3469, #3535, #3556, #3632, #3643, #3705).
+- [`reference_data/icu_step_down.yaml`](reference_data/icu_step_down.yaml) — the
+  minimum ICU days and the criteria of ICU-level support (Issue #3555).
+- [`_critical_care_thresholds.py`](_critical_care_thresholds.py) — the six
+  constants of the escalation predicates (`AIRWAY_CONSCIOUSNESS_MIN`,
+  `AIRWAY_OXYGENATION_MIN`, `ICU_SHOCK_PERFUSION_MAX`,
+  `ICU_DISTRIBUTIVE_SHOCK_INFLAMMATION`, `ICU_DISTRIBUTIVE_SHOCK_PERFUSION_MAX`,
+  `ICU_HIGH_FLOW_OXYGENATION`), moved unchanged from
+  `simulator/_daily_loop_thresholds.py`. `AIRWAY_ESCALATION_HOUR` (the hour at
+  which the daily loop records an escalation) stays with the loop.
+- [`_oxygen_therapy_thresholds.py`](_oxygen_therapy_thresholds.py) — the
+  device-selection constants of the oxygen dispatcher.
+
+## Directory contents
+
+```
+clinosim/modules/critical_care/
+  __init__.py                       empty (import the submodules)
+  oxygen_course.py                  the oxygen course of a stay, ventilation, NIV, flowmeter step
+  icu_step_down.py                  ICU-level support per day and the step-down day
+  escalation.py                     airway_escalation_needed, in_shock, icu_escalation_needed
+  _critical_care_thresholds.py      the six escalation constants
+  _oxygen_therapy_thresholds.py     oxygen device-selection thresholds
+  reference_data/
+    oxygen_course.yaml              weaning, titration, ventilation and NIV rules
+    icu_step_down.yaml              ICU-level support criteria and the step-down rule
+  SPEC.md                           design reference (not runtime)
+```
+
+## Enricher wiring
+
+Not applicable — the module is called imperatively by the simulator, not
+registered with `register_builtin_enrichers`.
+
+## Output surfaces (consumers)
+
+| Consumer | Where | Role |
+|---|---|---|
+| Inpatient daily loop | [`clinosim/simulator/daily_loop.py`](../../simulator/daily_loop.py) | The airway and ICU predicates after each day's physiology, `in_shock` for the vasopressor decision, the oxygen course across readings, the extubation and NIV rules, and the ICU step-down record. |
+| Terminal course | [`clinosim/simulator/terminal_course.py`](../../simulator/terminal_course.py) | The oxygen course of the final readings of a death. |
+| Vitals pipeline | [`clinosim/simulator/vitals_pipeline.py`](../../simulator/vitals_pipeline.py) | The oxygen course per reading, the ventilator and NIV rewrite, and the oxygen thresholds. |
+| Unknown-condition path | [`clinosim/simulator/unknown_condition.py`](../../simulator/unknown_condition.py) | An `OxygenCourse` across the stay's readings. |
+| Device removal | [`clinosim/simulator/device_removal.py`](../../simulator/device_removal.py) | `icu_escalation_needed` and the ventilation and NIV rules (they move to the device module in Issue #4000). |
+
+## Testing
+
+```bash
+pytest tests/unit/modules/critical_care -q
+```
+
+The tests of the module are in
+[`tests/unit/modules/critical_care/`](../../../tests/unit/modules/critical_care/);
+the command that runs every test of a module is in
+[`tests/README.md`](../../../tests/README.md#run-the-tests-of-one-module).
+
+## Ownership
+
+`maintainers@` — see [`CONTRIBUTING.md`](../../../CONTRIBUTING.md).
+
+Japanese counterpart: [`README.ja.md`](README.ja.md).

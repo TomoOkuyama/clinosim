@@ -5,7 +5,7 @@ catheter order (an ICU device with neither: on the ICU transfer day) and is
 removed on the first day its indication has ended: after the operation for a
 post-operative catheter, after the minimum dwell for strict intake and output
 monitoring or haemodynamic monitoring, and in each case only once the patient
-needs no ICU-level care (``daily_loop.icu_escalation_needed``). A catheter
+needs no ICU-level care (``critical_care.escalation.icu_escalation_needed``). A catheter
 whose indication never ends is removed on the discharge date. Values and
 sources live in ``reference_data/device_removal.yaml``. Everything here is
 RNG-free.
@@ -150,7 +150,7 @@ def removal_date(
     needed no ICU-level care for the required run of days, clipped to the
     discharge date (``None`` while the stay is open). A device type without
     indications is removed at discharge."""
-    from clinosim.simulator.daily_loop import icu_escalation_needed
+    from clinosim.modules.critical_care.escalation import icu_escalation_needed
 
     for name, ind in rule.indications.items():
         if ind.when == "surgery_in_stay" and not operations:
@@ -208,7 +208,7 @@ def extubation_date(record: Any, encounter: Any) -> date | None:
     first reading of the encounter after the last ventilated one; ``None``
     when the encounter has no ventilated reading or none after it (the
     ventilator then stays until the discharge or death). RNG-free."""
-    from clinosim.simulator.oxygen_course import oxygen_course_rules
+    from clinosim.modules.critical_care.oxygen_course import oxygen_course_rules
 
     return _off_device_date(record, encounter, oxygen_course_rules().ventilation.device)
 
@@ -218,7 +218,7 @@ def noninvasive_ventilation_dates(record: Any, encounter: Any) -> tuple[date, da
     (Issue #3705): the date of the first reading that carries the NIV device and the
     date of the first reading after the last one (``None``: still on NIV at the
     discharge or death). ``None`` when no reading carries the device. RNG-free."""
-    from clinosim.simulator.oxygen_course import oxygen_course_rules
+    from clinosim.modules.critical_care.oxygen_course import oxygen_course_rules
     from clinosim.timeutil import parse_iso_datetime
 
     device = oxygen_course_rules().niv.device

@@ -111,7 +111,7 @@ from clinosim.modules.physiology.engine import (
   delta は 0 に向けて縮め、`update` は炎症レベルが下がった割合だけ縮める
   ので、低下は感染とともに解消する。`perfusion_relative_to_baseline` は
   慢性の基準値からの低下として灌流を返し、daily loop の shock 判定
-  (`in_shock`) が使う。
+  (`critical_care.escalation.in_shock`) が使う。
 - **Per-order lab RNG 分離 (AD-59)**: `derive_lab_values` は
   per-order サブ RNG (`clinosim/seeding.py` の
   `panel_specimen_seed` / `individual_lab_seed`) で呼ばれ、患者

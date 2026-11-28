@@ -8,6 +8,9 @@
 # Complications, sustained effects, delirium, terminal course (clinical_course)
 clinosim/modules/clinical_course/  @TomoOkuyama
 
+# Organ support: oxygen course, ICU step-down, escalation predicates (critical_care)
+clinosim/modules/critical_care/  @TomoOkuyama
+
 # Renal dose bands, AKI response, renal replacement (renal)
 clinosim/modules/renal/  @TomoOkuyama
 

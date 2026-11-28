@@ -87,7 +87,7 @@ sustained_low:
 # A patient's own target range replaces the adult ``low`` of the vital
 # (Issue #3401): a patient with COPD is titrated to an SpO2 of 88-92 % to
 # avoid hypercapnia (GOLD / BTS, as cited by the oxygen-start target of
-# simulator/_oxygen_therapy_thresholds.py SPO2_TARGET_COPD and the
+# modules/critical_care/_oxygen_therapy_thresholds.py SPO2_TARGET_COPD and the
 # ``spo2_target_low`` of locale/shared/chronic_medications.yaml J44), so an
 # SpO2 of 90 % is not low for them. Applies to the patients of ``disease_ids``
 # and to those with a chronic or encounter diagnosis starting with one of

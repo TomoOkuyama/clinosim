@@ -7,10 +7,10 @@ from datetime import datetime, timedelta
 import numpy as np
 import pytest
 
+from clinosim.modules.critical_care.oxygen_course import OxygenCourse
 from clinosim.modules.observation.nursing import compute_news2, news2_inputs_complete
 from clinosim.modules.observation.nursing_enricher import enrich_nursing
 from clinosim.simulator.enrichers import EnricherContext
-from clinosim.simulator.oxygen_course import OxygenCourse
 from clinosim.simulator.vitals_pipeline import _generate_vitals
 from clinosim.types.clinical import PhysiologicalState
 from clinosim.types.encounter import VitalSignRecord

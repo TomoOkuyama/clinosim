@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from clinosim.simulator.daily_loop import airway_escalation_needed, icu_escalation_needed
+from clinosim.modules.critical_care.escalation import airway_escalation_needed, icu_escalation_needed
 from clinosim.types.clinical import PhysiologicalState
 
 pytestmark = pytest.mark.unit
