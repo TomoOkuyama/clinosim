@@ -12,7 +12,7 @@
 2. **時間の流れは一つ。** シミュレーションは一つの月次前進ループで進み、各人の死亡は高々一つ(最も早いもの)。
 3. **スナップショットは出力時に当てる。** CIF は起きたことを格納する。スナップショット日に何が見えるか(入院継続中、日付より後の記録の除外、まだ有効な保険・処方)は FHIR を書く時に計算するので、一つの CIF をどのスナップショットでも出力できる。
 4. **リソースの仕上げは一つの経路。** 施設バンドルと各患者バンドルのあらゆる FHIR リソースは、同じ順序の仕上げ処理(プロファイル、表示の除去、識別子、付随する検体)を通る。あらゆる Condition は一つの骨組みから始まる。
-5. **規則には必ずガードがある。** 各規則はそれを強制するテストを示す。テストの無い規則は §6 に挙げる。
+5. **規則には必ずガードがある。** 各規則はそれを強制するテストを示す。テストの無い規則は §7 に挙げる。
 
 ## 2. 受診
 
@@ -46,8 +46,27 @@
 |---|---|---|
 | 評価と監査は、出力済みコホートを一つの NDJSON リーダーで読む。 | `audit/types.py::Cohort` | `tests/unit/test_audit_cohort_reader_2518.py` |
 
-## 6. 未対応
+## 6. レコード不変条件
+
+生成したコホートのすべてのレコードで成り立つべき規則は、`tests/invariants/` のレコード不変条件が検査する (Issue #3983)。構造 CIF の JSON に対する純粋関数で (シミュレータのオブジェクトは使わない)、系統ごとに 1 モジュール、規則 id で `tests/invariants/registry.py` に登録する。`python -m tests.invariants` は `tests/refactor_corpus/` の強制シナリオコーパスと US・JP のコホート (seed 42、人口 200、2025-07-01〜2026-06-30) を生成し、ソースと規則ごとの違反数を縮小専用のベースライン `tests/invariants/baseline.json` と比べる (`tests/unit/ratchet_baseline.py` のラチェット形式: 増えれば失敗、減れば通過、`--write` で保存値を下げる)。夜間ジョブで実行し、手組みレコードでの検査関数の単体テストは単体テストスイートで実行する。すべての患者で成り立つべき規則を追加する領域は、`tests/invariants/` の自分のモジュールに検査を書き、`register_invariant` で登録して `tests/invariants/__init__.py` で import する。新しい規則は現在の件数でベースラインに入る。
+
+| 規則 | 正準コード | ガード |
+|---|---|---|
+| 受診の時刻付き項目はすべて受診の窓 `[開始, 終了]` の内側にある: オーダー、検査結果、投与、バイタルサイン、文書、処置、培養の検体と報告、画像検査と読影報告、リハビリテーション。ED 経由の入院の窓は ED 期間 (`入院 - admitted_ed_stay()`) から始まる。死亡で終わる受診は死亡時刻で終わる。スナップショット時点で継続中の受診はスナップショット日の終わりで終わる (AD-32。それより後の CIF 項目は `window.after_snapshot` として数え、FHIR 出力では落とす)。受診を持たない項目は、その時刻を含むレコード内の受診に、無ければ最初の受診に属する。開始より前には何も無い。終了の後には許容表の種別だけが、その上限までの範囲で続いてよい。 | `tests/invariants/cif.py::RecordView`、`tests/invariants/temporal.py`。表 `modules/encounter/reference_data/rules/temporal_allowances.yaml` (`modules/encounter/temporal_allowances.py::load_temporal_allowances`) | `tests/unit/invariants/test_record_invariants_3983.py`、`tests/invariants/test_cohort_invariants.py` |
+| 検査結果はオーダーより前の時刻にならない (オーダー時刻が採取時刻)。培養は検体採取より前に報告されない。画像検査はオーダーより前に始まらず、開始より前に読影されない。 | `tests/invariants/temporal.py::sequence_violations` | 同上 |
+| 患者の死亡より後の時刻付き項目は無い。許容は適用しない。 | `tests/invariants/temporal.py::death_violations` | 同上 |
+| 1 レコード内の薬剤と検査の規則 (オーダー前・オーダー終了後・同じ薬の中止マーカー後の投与が無い。1 つの薬で走るオーダーは 1 つ。1 回の採血で 1 項目は 1 回) も同じ方法で検査する。規則は薬剤ライフサイクル仕様 §4-§5 と検査仕様 §4 に書かれている。 | `tests/invariants/medication.py`、`tests/invariants/labs.py` | 同上 |
+
+許容表 (`rules/temporal_allowances.yaml`) は `encounter/reference_data/` のサブディレクトリに置く。そのディレクトリ直下の `*.yaml` はすべて受診条件として読まれるため (`protocol.py::load_all_encounter_conditions`、`simulator/enumerate.py`、`modules/procedure/engine.py`)。各項目は、項目種別、終了後に続いてよい時間、任意で適用する受診種別、理由を持つ。`basis: modelling` は上限がシミュレータ自身の挙動であること (臨床の出典は読んでいない)、`basis: source` は出典が必須であることを示す。現在の項目 (いずれもモデル化上の許容):
+
+| 項目種別 | 受診種別 | 上限 | 理由 |
+|---|---|---|---|
+| `lab_result` | 外来 | 2 時間 | 外来の検査は到着の 2 時間後に固定で結果が出る (`simulator/_outpatient_thresholds.py::OUTPATIENT_LAB_RESULT_OFFSET_HOURS`)。受診はそれより短いことが多い |
+| `microbiology_report` | すべて | 72 時間 | 培養は採取の 2 日または 3 日後に報告される (`observation/microbiology.py`。HAI の培養は発症の 2 日後、`hai/enricher.py`) |
+
+## 7. 未対応
 
 | 未対応 | 場所 |
 |---|---|
 | 入院・不明疾患の入院は経路の項目を自前のコードで設定し、共通の補助関数は無い。 | `simulator/inpatient.py`, `simulator/unknown_condition.py` |
+| §6 のレコード不変条件は CIF だけを読む。窓の FHIR 側 (参照する Encounter の内側にあるリソース、1 つの Encounter に収まるパネルレポート) は Issue ごとのテストが守り、不変条件スイートには含まれない。 | `tests/invariants/` |

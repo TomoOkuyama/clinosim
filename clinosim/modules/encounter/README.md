@@ -91,10 +91,17 @@ and
 
 ## Public API
 
-`__init__.py` is empty; consumers import directly from the two
-submodules:
+`__init__.py` exports the temporal allowance table (Issue #3983); the
+protocol and engine names are imported from their submodules:
 
 ```python
+from clinosim.modules.encounter import (
+    TIMED_ITEM_CLASSES,              # the timed CIF item classes the record invariants check
+    TemporalAllowance,               # Pydantic model of one allowance (item class, hours, basis, reason)
+    TemporalAllowanceTable,          # Pydantic model of reference_data/rules/temporal_allowances.yaml
+    load_temporal_allowances,        # () -> dict[item_class, TemporalAllowance]  (@lru_cache=1)
+)
+
 from clinosim.modules.encounter.engine import (
     DailyCycleEvent,                 # dataclass (timestamp, event_type, data)
     create_inpatient_encounter,      # (patient_id, admission_datetime, chief_complaint="…", department_id="internal_medicine", visit_number=1) -> Encounter
@@ -166,7 +173,8 @@ from clinosim.modules.encounter.discharge_outcome import discharge_outcome
 - `clinosim.codes.code_exists` (lazy; `VisitProcedure` code
   validation), `clinosim.locale.loader.load_code_mapping` (lazy),
   `clinosim.age_bands.parse_closed_age_band` (lazy),
-  `clinosim.datafiles.load_data_yaml`.
+  `clinosim.datafiles.load_data_yaml`, `clinosim.datafiles.load_validated_yaml`
+  (the allowance table).
 
 ## Constants and configuration
 
@@ -179,6 +187,15 @@ from clinosim.modules.encounter.discharge_outcome import discharge_outcome
   Each entry carries chief-complaint, physical-exam templates,
   narrative sections (SOAP / ED-note / triage), and clinical
   metadata.
+- **Temporal allowance table** (Issue #3983):
+  [`reference_data/rules/temporal_allowances.yaml`](reference_data/rules/temporal_allowances.yaml)
+  names the timed item classes that may follow the end of their encounter,
+  each with a bound in hours, an optional list of encounter types and its
+  reason (`basis: modelling` = the simulator's own behaviour; `basis: source`
+  requires the source). It is read by the record invariants of
+  `tests/invariants/` (the encounter-lifecycle spec §5). It sits in a
+  subdirectory because every `*.yaml` directly in `reference_data/` is loaded
+  as an encounter condition.
 - **Per-birth neonatal ED condition** (Issue #3063): `neonatal_fever.yaml`
   is not drawn from the ED visit mix (`probability: 0`). Each infant
   presents at most once, with probability `incidence_per_1000_births`
@@ -223,12 +240,14 @@ from clinosim.modules.encounter.discharge_outcome import discharge_outcome
 
 ```
 clinosim/modules/encounter/
-  __init__.py                     empty
+  __init__.py                     exports the temporal allowance table
   engine.py                       inpatient encounter creation + daily-cycle timeline
   protocol.py                     EncounterConditionProtocol + child models + loaders
+  temporal_allowances.py          TemporalAllowanceTable + load_temporal_allowances (Issue #3983)
   discharge_outcome.py            discharge_outcome — the DPC discharge outcome of a finished stay (rules of locale/shared/discharge_outcomes.yaml, Issue #3150)
   reference_data/
     <condition_id>.yaml           52 files (one per outpatient / ED / screening condition)
+    rules/temporal_allowances.yaml  item classes that may follow the end of their encounter
   SPEC.md                         extended design reference (not runtime)
 ```
 
@@ -270,7 +289,7 @@ Individual files:
   — FHIR-side integration guards (encounter reason code JP, ED
   delegation, type codes YAML).
 - [`tests/unit/modules/encounter/`](../../../tests/unit/modules/encounter/)
-  — module-scoped unit tests.
+  — module-scoped unit tests (`test_temporal_allowances_3983.py`: the allowance model and loader).
 
 ## Ownership
 

@@ -1,0 +1,292 @@
+"""A read-only view of one structural CIF record for the record invariants (Issue #3983).
+
+The invariants read the CIF JSON dictionaries as written (``cif/structural/
+patients/<encounter>.json``), never simulator objects, so they run on any
+exported cohort. ``RecordView`` resolves what every invariant needs once: the
+time window of each encounter of the record, the timed items with the
+encounter each belongs to, and the death time.
+
+Window of an encounter: ``[admission, discharge]``; a stay admitted through
+the ED starts ``admitted_ed_stay()`` earlier (its ED phase, the window the
+FHIR ED bridge Encounter covers). An encounter with no discharge ends at the
+death when the patient died in it; otherwise it was still open at the snapshot
+and its window ends with the snapshot day (AD-32: no event is generated after
+the snapshot; FHIR export drops such entries, inclusive of the snapshot day).
+"""
+
+from __future__ import annotations
+
+import json
+from collections.abc import Iterator, Mapping
+from dataclasses import dataclass, field
+from datetime import date, datetime, time, timedelta
+from functools import cached_property
+from pathlib import Path
+from typing import Any
+
+from clinosim.modules._shared import admitted_via_ed
+from clinosim.modules.triage.engine import admitted_ed_stay
+
+STOP_MARKER_PREFIX = "DISCONTINUE:"
+"""``display_name`` prefix of a medication stop marker (the order that records a stop)."""
+
+
+def parse_time(value: Any) -> datetime | None:
+    """A CIF datetime (ISO string, zone suffix dropped: CIF times are local) or None."""
+    if not isinstance(value, str) or not value:
+        return None
+    text = value[:-1] if value.endswith("Z") else value
+    try:
+        parsed = datetime.fromisoformat(text)
+    except ValueError:
+        return None
+    return parsed.replace(tzinfo=None)
+
+
+def iso(value: datetime) -> str:
+    return value.isoformat(timespec="seconds")
+
+
+@dataclass(frozen=True)
+class Window:
+    start: datetime
+    end: datetime
+    open: bool = False
+    """The encounter was still open at the snapshot (no discharge, no death in it)."""
+    encounter_type: str = ""
+
+    def holds(self, at: datetime) -> bool:
+        return self.start <= at <= self.end
+
+    def __str__(self) -> str:
+        return f"[{iso(self.start)}, {iso(self.end)}]"
+
+
+@dataclass(frozen=True)
+class TimedItem:
+    """One timed CIF item: its class (``TIMED_ITEM_CLASSES`` of the encounter
+    module), an id that names it in a report, its time and the encounter it
+    belongs to (``""`` when the CIF item carries none and no order links it)."""
+
+    item_class: str
+    item_id: str
+    at: datetime
+    encounter_id: str
+
+    @property
+    def label(self) -> str:
+        return f"{self.item_class} {self.item_id}"
+
+
+@dataclass
+class RecordView:
+    record: dict[str, Any]
+    snapshot: date | None
+    allowances: Mapping[str, Any] = field(default_factory=dict)
+    """Item class -> its allowance: hours (every encounter type), or an object
+    with ``hours_for(encounter_type)`` (``encounter.TemporalAllowance``)."""
+
+    @classmethod
+    def of(cls, record: dict[str, Any], snapshot: date | None, allowances: Mapping[str, Any]) -> RecordView:
+        return cls(record=record, snapshot=snapshot, allowances=allowances)
+
+    @property
+    def encounters(self) -> list[dict[str, Any]]:
+        return list(self.record.get("encounters") or [])
+
+    @property
+    def primary_id(self) -> str:
+        encounters = self.encounters
+        return str(encounters[0].get("encounter_id") or "") if encounters else ""
+
+    @cached_property
+    def death(self) -> datetime | None:
+        return parse_time((self.record.get("patient") or {}).get("death_datetime"))
+
+    @cached_property
+    def windows(self) -> dict[str, Window]:
+        windows: dict[str, Window] = {}
+        for enc in self.encounters:
+            start = parse_time(enc.get("admission_datetime"))
+            if start is None:
+                continue
+            if str(enc.get("encounter_type") or "") == "inpatient" and admitted_via_ed(enc):
+                start -= admitted_ed_stay()
+            end = parse_time(enc.get("discharge_datetime"))
+            is_open = False
+            if end is None:
+                if self.death is not None and self.death >= start:
+                    end = self.death
+                else:
+                    is_open = True
+                    end = (
+                        datetime.combine(self.snapshot + timedelta(days=1), time()) - timedelta(microseconds=1)
+                        if self.snapshot is not None
+                        else datetime.max
+                    )
+            etype = str(enc.get("encounter_type") or "")
+            windows[str(enc.get("encounter_id") or "")] = Window(start, end, is_open, etype)
+        return windows
+
+    @cached_property
+    def orders(self) -> dict[str, dict[str, Any]]:
+        return {str(o.get("order_id") or ""): o for o in self.record.get("orders") or []}
+
+    def window_of(self, item: TimedItem) -> Window | None:
+        """The window ``item`` is checked against: its own encounter's; for an
+        item that names none, the window of the record that holds it, else the
+        primary encounter's."""
+        if item.encounter_id in self.windows:
+            return self.windows[item.encounter_id]
+        for window in self.windows.values():
+            if window.holds(item.at):
+                return window
+        return self.windows.get(self.primary_id)
+
+    def encounter_of(self, item: TimedItem) -> str:
+        if item.encounter_id in self.windows:
+            return item.encounter_id
+        for eid, window in self.windows.items():
+            if window.holds(item.at):
+                return eid
+        return self.primary_id
+
+    @cached_property
+    def items(self) -> list[TimedItem]:
+        return list(_timed_items(self))
+
+
+def administration_time(mar: Mapping[str, Any]) -> datetime | None:
+    return parse_time(mar.get("actual_datetime")) or parse_time(mar.get("scheduled_datetime"))
+
+
+def is_stop_marker(order: Mapping[str, Any]) -> bool:
+    return str(order.get("display_name") or "").startswith(STOP_MARKER_PREFIX)
+
+
+def _timed_items(view: RecordView) -> Iterator[TimedItem]:
+    rec = view.record
+    for o in rec.get("orders") or []:
+        oid, eid = str(o.get("order_id") or ""), str(o.get("encounter_id") or "")
+        if (at := parse_time(o.get("ordered_datetime"))) is not None:
+            yield TimedItem(f"order.{o.get('order_type') or 'unknown'}", oid, at, eid)
+        result = o.get("result") or {}
+        if (at := parse_time(result.get("result_datetime"))) is not None:
+            yield TimedItem("lab_result", oid, at, eid)
+    for mar in rec.get("medication_administrations") or []:
+        if (at := administration_time(mar)) is not None:
+            oid = str(mar.get("order_id") or "")
+            eid = str(view.orders.get(oid, {}).get("encounter_id") or "")
+            yield TimedItem("administration", f"{oid}@{iso(at)}", at, eid)
+    for vs in rec.get("vital_signs") or []:
+        if (at := parse_time(vs.get("timestamp"))) is not None:
+            yield TimedItem("vital_sign", iso(at), at, "")
+    for doc in rec.get("documents") or []:
+        if (at := parse_time(doc.get("authored_datetime"))) is not None:
+            item_class = f"document.{doc.get('task_type') or 'unknown'}"
+            yield TimedItem(item_class, str(doc.get("document_id") or ""), at, str(doc.get("encounter_id") or ""))
+    for proc in rec.get("procedures") or []:
+        pid, eid = str(proc.get("procedure_id") or ""), str(proc.get("encounter_id") or "")
+        for key in ("start_datetime", "end_datetime"):
+            if (at := parse_time(proc.get(key))) is not None:
+                yield TimedItem("procedure", f"{pid}.{key.removesuffix('_datetime')}", at, eid)
+    for i, mb in enumerate(rec.get("microbiology") or []):
+        mid = f"{mb.get('test_loinc') or ''}#{i}"
+        eid = str(mb.get("encounter_id") or "")
+        if (at := parse_time(mb.get("collected_datetime"))) is not None:
+            yield TimedItem("specimen", mid, at, eid)
+        if (at := parse_time(mb.get("reported_datetime"))) is not None:
+            yield TimedItem("microbiology_report", mid, at, eid)
+    for study in (rec.get("extensions") or {}).get("imaging") or []:
+        sid, eid = str(study.get("study_id") or ""), str(study.get("encounter_id") or "")
+        if (at := parse_time(study.get("started_datetime"))) is not None:
+            yield TimedItem("imaging_study", sid, at, eid)
+        if (at := parse_time(study.get("issued_datetime"))) is not None:
+            yield TimedItem("imaging_report", sid, at, eid)
+    for session in rec.get("rehab_sessions") or []:
+        if (at := parse_time(session.get("session_date"))) is not None:
+            yield TimedItem(
+                "rehab_session", str(session.get("session_id") or ""), at, str(session.get("encounter_id") or "")
+            )
+
+
+def read_cif(cif_dir: Path) -> tuple[date | None, list[dict[str, Any]]]:
+    """The snapshot date and every structural record of the CIF tree ``cif_dir``, sorted by file name."""
+    meta_file = cif_dir / "metadata.json"
+    meta = json.loads(meta_file.read_text(encoding="utf-8")) if meta_file.is_file() else {}
+    snapshot = date.fromisoformat(meta["snapshot_date"]) if meta.get("snapshot_date") else None
+    records = [
+        json.loads(p.read_text(encoding="utf-8")) for p in sorted((cif_dir / "structural" / "patients").glob("*.json"))
+    ]
+    return snapshot, records
+
+
+# --- sample records for the unit tests of the invariants -----------------------
+
+ENC = "ENC-1"
+_ADMIT = "2025-08-01T10:00:00"
+_DISCHARGE = "2025-08-05T11:00:00"
+
+
+def sample_order(oid: str, at: str, **kw: Any) -> dict[str, Any]:
+    """A lab order of ``ENC`` in the CIF shape; ``kw`` overrides fields."""
+    base: dict[str, Any] = {
+        "order_id": oid,
+        "encounter_id": ENC,
+        "order_type": "lab",
+        "display_name": "CRP",
+        "ordered_datetime": at,
+        "status": "resulted",
+        "result": None,
+        "panel_key": "",
+        "drug_id": "",
+        "prior_order_id": "",
+        "single_dose": False,
+        "end_datetime": None,
+        "frequency": "",
+    }
+    base.update(kw)
+    return base
+
+
+def sample_medication_order(oid: str, at: str, drug: str = "ceftriaxone", **kw: Any) -> dict[str, Any]:
+    fields: dict[str, Any] = {"display_name": drug.title(), "drug_id": drug, "status": "placed"}
+    fields.update(kw)
+    return sample_order(oid, at, order_type="medication", **fields)
+
+
+def sample_administration(oid: str, at: str, drug: str = "ceftriaxone", status: str = "given") -> dict[str, Any]:
+    return {"order_id": oid, "drug_id": drug, "scheduled_datetime": at, "actual_datetime": at, "status": status}
+
+
+def sample_record(**kw: Any) -> dict[str, Any]:
+    """A clean four-day stay of ``ENC`` (no invariant fires); ``kw`` replaces top-level fields."""
+    record: dict[str, Any] = {
+        "patient": {"patient_id": "P-1", "death_datetime": None},
+        "encounters": [
+            {
+                "encounter_id": ENC,
+                "encounter_type": "inpatient",
+                "admit_source": "gp",
+                "admission_datetime": _ADMIT,
+                "discharge_datetime": _DISCHARGE,
+            }
+        ],
+        "orders": [
+            sample_order(
+                "L1", "2025-08-01T11:00:00", result={"result_datetime": "2025-08-01T12:00:00", "lab_name": "CRP"}
+            ),
+            sample_medication_order("M1", "2025-08-01T11:30:00"),
+        ],
+        "medication_administrations": [sample_administration("M1", "2025-08-01T12:00:00")],
+        "vital_signs": [{"timestamp": "2025-08-01T10:30:00"}],
+        "documents": [
+            {"document_id": "D1", "task_type": "progress_note", "encounter_id": ENC, "authored_datetime": _ADMIT}
+        ],
+        "procedures": [],
+        "microbiology": [],
+        "rehab_sessions": [],
+        "extensions": {},
+    }
+    record.update(kw)
+    return record

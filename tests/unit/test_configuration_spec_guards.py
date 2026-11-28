@@ -36,11 +36,24 @@ _SIMULATOR = "simulator"
 
 
 def _reference_yamls() -> dict[str, Path]:
+    # A subdirectory of ``reference_data`` holds files that the module's own
+    # ``*.yaml`` glob must not load (``encounter/reference_data/rules/``, Issue
+    # #3983); they are held to the same rule.
     modules = {
-        str(p.relative_to(_PKG / "modules")): p for p in sorted((_PKG / "modules").glob("*/reference_data/*.yaml"))
+        str(p.relative_to(_PKG / "modules")): p
+        for pattern in ("*/reference_data/*.yaml", "*/reference_data/*/*.yaml")
+        for p in sorted((_PKG / "modules").glob(pattern))
     }
     simulator = {str(p.relative_to(_PKG)): p for p in sorted((_PKG / _SIMULATOR / "reference_data").glob("*.yaml"))}
     return {**modules, **simulator}
+
+
+def _owner(rel: str) -> str:
+    """The module (or ``simulator``) that owns the reference YAML keyed ``rel``.
+    A pattern loader's glob reaches only the files directly in its
+    ``reference_data`` directory, so a file in a subdirectory is never covered
+    by it."""
+    return rel.split("/")[0]
 
 
 def _pydantic_model_names(trees: dict[Path, ast.Module]) -> set[str]:
@@ -167,7 +180,8 @@ def test_module_reference_yaml_has_a_model() -> None:
     unvalidated = sorted(
         rel
         for rel, path in _reference_yamls().items()
-        if path.parent.parent.name not in pattern_modules and (path.parent.parent.name, path.name) not in covered
+        if not (path.parent.name == "reference_data" and _owner(rel) in pattern_modules)
+        and (_owner(rel), path.name) not in covered
     )
     missing = sorted(set(unvalidated) - set(_NOT_YET_MODELED))
     assert not missing, f"module reference YAML loaded without a Pydantic model: {missing}"
@@ -196,6 +210,15 @@ def test_guard_sees_the_issue_2844_files(rel: str) -> None:
     covered, _ = _validated_reference_yamls()
     module, _, name = rel.split("/")
     assert (module, name) in covered
+
+
+def test_guard_sees_the_temporal_allowance_table() -> None:
+    """The allowance table of the record invariants sits in a subdirectory the
+    encounter-condition glob does not reach, and is validated by name (Issue #3983)."""
+    rel = "encounter/reference_data/rules/temporal_allowances.yaml"
+    assert rel in _reference_yamls()
+    covered, _ = _validated_reference_yamls()
+    assert ("encounter", "temporal_allowances.yaml") in covered
 
 
 # Module models that may still accept unknown keys (spec §2). Shrink-only:

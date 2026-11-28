@@ -1,0 +1,46 @@
+# Timed item classes that may follow the end of their encounter (Issue #3983).
+#
+# Read by clinosim/modules/encounter/temporal_allowances.py
+# (`load_temporal_allowances`, model `TemporalAllowanceTable`) and applied by
+# the record invariants of tests/invariants/ (rule `window.after_end`): an item
+# of a listed class may be dated after the end of its encounter (discharge, or
+# death) by at most `after_end_hours`; every other class, and every item
+# before the start of its encounter, stays strict. Nothing may follow a death
+# or the snapshot day of an encounter still open at the snapshot, whatever the
+# table says.
+#
+# `item_class` is one of `TIMED_ITEM_CLASSES` (or `document.<task_type>`);
+# `encounter_types` (optional) limits the allowance to those encounter types.
+# `basis: modelling` states that the bound is this simulator's existing
+# behaviour, named in `reason`; no clinical source was read for it, and it is
+# not a claim about how long such an item may follow a real encounter.
+# `basis: source` requires `source` (the document and section the bound is
+# taken from). A class is added here only with its reason.
+#
+# This file is in a subdirectory of reference_data/ because every *.yaml
+# directly in reference_data/ is loaded as an encounter condition
+# (protocol.py `load_all_encounter_conditions`, simulator/enumerate.py,
+# modules/procedure/engine.py).
+metadata:
+  kind: reference
+  name: temporal_allowances
+  source: clinosim
+
+allowances:
+  - item_class: lab_result
+    encounter_types: [outpatient]
+    after_end_hours: 2
+    basis: modelling
+    reason: >-
+      An outpatient visit's labs are resulted a fixed 2 hours after the arrival
+      (simulator/_outpatient_thresholds.py OUTPATIENT_LAB_RESULT_OFFSET_HOURS),
+      after a visit that is often shorter, so the result follows the end of the
+      visit by up to 2 hours.
+  - item_class: microbiology_report
+    after_end_hours: 72
+    basis: modelling
+    reason: >-
+      A culture is reported 2 or 3 days after its collection
+      (observation/microbiology.py, culture results; the HAI culture of
+      hai/enricher.py 2 days after the onset), so a culture collected in the last
+      days of a stay is reported after the discharge, by at most 3 days.
