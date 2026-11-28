@@ -43,7 +43,7 @@ from clinosim.locale.i18n import t
 from clinosim.locale.loader import hold_reason_display, load_medication_hold_reasons, order_test_display
 from clinosim.locale.localized import localized_field
 from clinosim.modules.drug_safety.hyperkalemia import PotassiumHold, holds_for_hyperkalemia, holds_while_hyperkalemic
-from clinosim.modules.observation.order_routing import lab_analytes, lab_order_targets
+from clinosim.modules.observation.order_routing import lab_analytes, lab_order_targets, placed_lab_analytes
 from clinosim.modules.physiology.renal_thresholds import (
     METFORMIN_ADMISSION_HOLD_THRESHOLD,
     METFORMIN_RENAL_RESERVE_THRESHOLD,
@@ -575,6 +575,30 @@ def _generate_home_medication_orders(
     return orders, monitoring
 
 
+def _claim_draw(
+    drawn: dict[datetime, set[str]],
+    placed_orders: Iterable[Order],
+    at: datetime,
+    test: str,
+    carried: set[str] | None = None,
+) -> bool:
+    """Whether monitoring ``test`` adds an analyte to the draw at ``at`` (Issue #4040).
+
+    A draw holds each analyte once (lab-orders spec): the analytes already
+    ordered at ``at`` (``placed_orders``, ``carried``) and by the tests claimed
+    before it in ``drawn`` are not ordered again, and a test whose analytes
+    are all held is not placed. The analytes of a placed test are claimed."""
+    held = drawn.setdefault(at, set(placed_lab_analytes(placed_orders, at)))
+    held |= carried or set()
+    wanted: set[str] = set()
+    for target in lab_order_targets(test):
+        wanted |= lab_analytes(target.name)
+    if wanted <= held:
+        return False
+    held |= wanted
+    return True
+
+
 def _place_chronic_monitoring_orders(
     monitoring: list[dict],
     patient_id: str,
@@ -584,6 +608,7 @@ def _place_chronic_monitoring_orders(
     encounter_id: str = "",
     ordered_by: str = "",
     already_drawn: set[str] | None = None,
+    placed_orders: Iterable[Order] = (),
 ) -> list[Order]:
     """Place additional lab orders for chronic condition monitoring.
 
@@ -591,9 +616,12 @@ def _place_chronic_monitoring_orders(
     morning draw (``placed_lab_analytes``): a once-daily monitoring test already
     in it is not ordered a second time, since a second order is resulted with
     independent noise (Issue #3869). The qid/tid schedules are deliberate
-    repeats and are kept.
+    repeats and are kept, except that a slot at the time of a draw that already
+    holds the analyte (``placed_orders``) is not ordered, and no test is ordered
+    twice at one time (Issue #4040).
     """
     orders: list[Order] = []
+    drawn: dict[datetime, set[str]] = {}
 
     for i, mon in enumerate(monitoring):
         # A vital sign (SpO2) is recorded with the vitals, not ordered (Issue #2583).
@@ -616,7 +644,7 @@ def _place_chronic_monitoring_orders(
                     hour,
                     0,
                 ) + timedelta(days=day)
-                if order_time < admission_time:
+                if order_time < admission_time or not _claim_draw(drawn, placed_orders, order_time, mon["test"]):
                     continue
                 orders.append(
                     Order(
@@ -652,7 +680,7 @@ def _place_chronic_monitoring_orders(
                     hour,
                     0,
                 ) + timedelta(days=day)
-                if order_time < admission_time:
+                if order_time < admission_time or not _claim_draw(drawn, placed_orders, order_time, mon["test"]):
                     continue
                 orders.append(
                     Order(
@@ -680,10 +708,6 @@ def _place_chronic_monitoring_orders(
 
         # Default: daily at 06:00. An analyte the morning draw already holds
         # (protocol daily labs, complication monitoring) is measured once.
-        if already_drawn and all(
-            lab_analytes(target.name) <= already_drawn for target in lab_order_targets(mon["test"])
-        ):
-            continue
         order_time = datetime(
             admission_time.year,
             admission_time.month,
@@ -691,6 +715,8 @@ def _place_chronic_monitoring_orders(
             6,
             0,
         ) + timedelta(days=day)
+        if not _claim_draw(drawn, placed_orders, order_time, mon["test"], already_drawn):
+            continue
         orders.append(
             Order(
                 order_id=f"ORD-{encounter_id}-CM-D{day:02d}-{i:02d}",

@@ -2628,6 +2628,7 @@ def _run_daily_loop(
                     encounter_id=encounter_id,
                     ordered_by=attending_id,
                     already_drawn=placed_lab_analytes(run.orders, run.lab_time) if run.lab_time else None,
+                    placed_orders=run.orders,
                 )
             )
         day_results_start = _result_labs(stay, run, day, lab_state_pre_update)
