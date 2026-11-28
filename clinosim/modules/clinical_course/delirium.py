@@ -19,6 +19,7 @@ from typing import Any
 from pydantic import BaseModel, ConfigDict, Field
 
 from clinosim.datafiles import load_data_yaml
+from clinosim.fired_counters import count
 from clinosim.modules.clinical_course.complications import build_complication
 
 
@@ -98,6 +99,7 @@ def derive_delirium(
             onset = counted[0]
             last = run[-1]
             resolved = last + 1 if (last + 1) in levels else None
+            count("complication.delirium.derived")
             return {
                 **build_complication(
                     rules.complication_name,

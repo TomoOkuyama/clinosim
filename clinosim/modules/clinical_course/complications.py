@@ -42,6 +42,8 @@ from __future__ import annotations
 
 from typing import Any
 
+from clinosim.fired_counters import count
+
 SOURCES: frozenset[str] = frozenset(
     {
         "daily_loop",
@@ -64,6 +66,7 @@ def normalize_complication(entry: Any) -> dict[str, Any]:
     ``source = "unknown"`` so downstream consumers can rely on the keys
     existing.
     """
+    count("complication.vocabulary.normalized")
     if isinstance(entry, str):
         return {
             "name": entry,
