@@ -93,7 +93,8 @@ def device_removal_rules() -> DeviceRemovalRules:
     )
 
 
-def _to_date(value: Any) -> date | None:
+def to_date(value: Any) -> date | None:
+    """The calendar date of a ``datetime``, a ``date`` or an ISO text; ``None`` when it is none of them."""
     from clinosim.timeutil import parse_iso_datetime
 
     if isinstance(value, datetime):
@@ -111,7 +112,7 @@ def placing_date(rule: DeviceKindRule, record: Any, encounter: Any) -> date | No
     dates: list[date] = []
     for p in _get(record, "procedures", []) or []:
         if str(_get(p, "encounter_id", "") or "") == enc_id and _get(p, "procedure_type", "") in rule.procedure_types:
-            if (d := _to_date(_get(p, "start_datetime", None))) is not None:
+            if (d := to_date(_get(p, "start_datetime", None))) is not None:
                 dates.append(d)
     patterns = [re.compile(p, re.IGNORECASE) for p in rule.order_patterns]
     if patterns:
@@ -119,7 +120,7 @@ def placing_date(rule: DeviceKindRule, record: Any, encounter: Any) -> date | No
             if str(_get(o, "encounter_id", "") or "") != enc_id or str(_get(o, "status", "") or "") == "cancelled":
                 continue
             text = f"{_get(o, 'display_name', '')} {_get(o, 'order_code', '')}"
-            if any(p.search(text) for p in patterns) and (d := _to_date(_get(o, "ordered_datetime", None))) is not None:
+            if any(p.search(text) for p in patterns) and (d := to_date(_get(o, "ordered_datetime", None))) is not None:
                 dates.append(d)
     count("device.placing_date.found", when=bool(dates))
     return min(dates) if dates else None
@@ -131,7 +132,7 @@ def surgery_dates(record: Any, encounter: Any) -> list[date]:
     out: list[date] = []
     for p in _get(record, "procedures", []) or []:
         if str(_get(p, "encounter_id", "") or "") == enc_id and _get(p, "category_code", "") == SURGICAL_PROCEDURE:
-            if (d := _to_date(_get(p, "start_datetime", None))) is not None:
+            if (d := to_date(_get(p, "start_datetime", None))) is not None:
                 out.append(d)
     count("device.surgery_dates.found", len(out))
     return out

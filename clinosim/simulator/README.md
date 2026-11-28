@@ -214,9 +214,6 @@ clinosim/simulator/
   vasopressor_initiation.py  starts a vasopressor from the recorded mean arterial
                          pressure (low despite fluids) instead of a fixed day
                          (Issue #3332)
-  device_removal.py      urinary / central venous catheter placement and removal:
-                         the event that placed it and the day its indication
-                         ended (Issue #3516)
   discharge_rx.py        discharge-time prescription builder
   antithrombotic_plan.py in-stay and discharge antithrombotic regimen of a
                          stroke (protocol `antithrombotic_plan`, Issue #3277)
@@ -341,7 +338,7 @@ CLI subcommand handlers (12 files):
   cli_catalog_codes.py   `clinosim catalog-codes` subcommand (catalog of every code a release can emit, Issue #3763)
 ```
 
-Reference data (`reference_data/`, 20 YAMLs):
+Reference data (`reference_data/`, 19 YAMLs):
 
 ```
   reference_data/adl_functional_ceilings.yaml  premorbid Barthel ceiling by dementia CDR stage (adl_ceiling.py)
@@ -360,7 +357,6 @@ Reference data (`reference_data/`, 20 YAMLs):
   reference_data/maintenance_iv_fluid.yaml    when the maintenance IV-fluid order is stopped (maintenance_iv_fluid.py)
   reference_data/ketoacidosis_resolution.yaml DKA resolution criteria and the IV-to-subcutaneous insulin transition (ketoacidosis_resolution.py)
   reference_data/mixed_condition.yaml         late recognition, recovery and order merge of a mixed admission's co-disease (mixed_condition.py)
-  reference_data/device_removal.yaml          catheter placing events and the indications that end them (device_removal.py)
   reference_data/implied_chronic_prevalence.yaml  prevalence of the chronic conditions a stay implies (implied_chronic.py)
 ```
 

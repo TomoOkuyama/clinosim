@@ -18,7 +18,7 @@ risk).
   device set; placement = the earliest insertion procedure or catheter
   order, else the ICU transfer day; removal = the day the device's
   indication ended, else the discharge date, see
-  [`simulator/device_removal.py`](../../simulator/device_removal.py);
+  [`device_removal.py`](device_removal.py);
   a urinary / central venous catheter placed by an insertion procedure
   or order of a stay with no ICU device of that type also gets a
   `DeviceRecord` with `origin="insertion"`, which carries no HAI
@@ -38,6 +38,16 @@ from clinosim.modules.device import (
     place_devices_for_encounter,     # (record, encounter, devices_config) -> list[DeviceRecord]
 )
 from clinosim.modules.device.enricher import enrich_device
+from clinosim.modules.device.device_removal import (
+    DeviceRemovalRules,              # model of reference_data/device_removal.yaml
+    device_removal_rules,            # () -> DeviceRemovalRules (cached)
+    to_date,                         # (value) -> date | None — a datetime, a date or ISO text to a date
+    placing_date,                    # (rule, record, encounter) -> date | None — earliest insertion procedure or catheter order
+    surgery_dates,                   # (record, encounter) -> list[date]
+    removal_date,                    # (rule, *, placed, admitted, discharged, states, operations) -> (date | None, indication)
+    extubation_date,                 # (record, encounter) -> date | None — first reading after the last ventilated one
+    noninvasive_ventilation_dates,   # (record, encounter) -> (first date, removal date | None) | None
+)
 ```
 
 Internal helpers (in `engine.py`): `_evaluate_indications`,
@@ -60,6 +70,9 @@ Internal helpers (in `engine.py`): `_evaluate_indications`,
 - `clinosim.codes` — `code_exists` (SNOMED codes in `devices.yaml`
   must be registered).
 - `clinosim.datafiles` — `load_data_yaml`.
+- `clinosim.fired_counters` — `count` (the refactoring-proof counters).
+- `clinosim.modules.critical_care` — `escalation.icu_escalation_needed` (the removal rule waits for a stay without ICU-level care) and `oxygen_course.oxygen_course_rules` (the ventilator and NIV devices), both lazy imports in `device_removal.py`.
+- `clinosim.codes.snomed_concepts` — `SURGICAL_PROCEDURE`; `clinosim.timeutil` — `parse_iso_datetime`.
 - `clinosim.types.device` — `DeviceRecord`.
 - `clinosim.types.encounter` — `Encounter`, `EncounterType`.
 - `clinosim.types.output` — `CIFPatientRecord`.
@@ -69,7 +82,7 @@ Internal helpers (in `engine.py`): `_evaluate_indications`,
 
 ## Constants and configuration
 
-The `noninvasive_ventilator` entry (Issue #3705) has no placement criterion: it is not an ICU device but is placed on the date of the stay's first reading that carries the NIV device and removed on the first day after the last such reading (`simulator/device_removal.py::noninvasive_ventilation_dates`).
+The `noninvasive_ventilator` entry (Issue #3705) has no placement criterion: it is not an ICU device but is placed on the date of the stay's first reading that carries the NIV device and removed on the first day after the last such reading (`device_removal.py::noninvasive_ventilation_dates`).
 
 The `home_cpap` entry (Issue #3837) is a home device: `place_home_devices` gives every patient whose chronic conditions include an `home_for_conditions` prefix (`G47.3`, obstructive sleep apnea; the follow-up lists CPAP therapy as the ongoing treatment) a `DeviceRecord` with `origin="home"`, placed at the date of the first recorded CPAP therapy procedure (`therapy_procedure_types`), else at the condition onset, with no removal date. It carries no infection sampling (`origin != icu_stay`). Draws no RNG.
 
@@ -98,7 +111,7 @@ The `home_cpap` entry (Issue #3837) is a home device: `place_home_devices` gives
 - Gate: ICU devices only when `record.icu_transferred` is true and the
   encounter's type is `EncounterType.INPATIENT`; catheters of an
   insertion procedure / order on any inpatient encounter.
-- [`simulator/reference_data/device_removal.yaml`](../../simulator/reference_data/device_removal.yaml)
+- [`reference_data/device_removal.yaml`](reference_data/device_removal.yaml)
   — per device type the placing events and the indications that end
   the device (post-operative: the day after the last operation;
   strict intake / output or haemodynamic monitoring: after a minimum
@@ -112,9 +125,11 @@ The `home_cpap` entry (Issue #3837) is a home device: `place_home_devices` gives
 clinosim/modules/device/
   __init__.py                        re-exports load_devices_config + place_devices_for_encounter
   engine.py                          indication evaluation + device placement
+  device_removal.py                  catheter placing events, removal date, extubation and NIV dates (Issues #3516, #3535, #3705, #4000)
   enricher.py                        POST_ENCOUNTER enricher
   reference_data/
     devices.yaml                     device catalog + indication criteria
+    device_removal.yaml              placing events and the indications that end a catheter
 ```
 
 The module has **no `audit.py`** — verification is via the tests

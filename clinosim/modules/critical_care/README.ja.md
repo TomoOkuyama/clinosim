@@ -118,7 +118,7 @@ clinosim/modules/critical_care/
 | 終末期経過 | [`clinosim/simulator/terminal_course.py`](../../simulator/terminal_course.py) | 死亡直前の測定の酸素経過。 |
 | バイタル pipeline | [`clinosim/simulator/vitals_pipeline.py`](../../simulator/vitals_pipeline.py) | 測定ごとの酸素経過、人工呼吸器・NIV への書き換え、酸素の閾値。 |
 | 不明病名の経路 | [`clinosim/simulator/unknown_condition.py`](../../simulator/unknown_condition.py) | 入院の測定を通した `OxygenCourse`。 |
-| デバイス抜去 | [`clinosim/simulator/device_removal.py`](../../simulator/device_removal.py) | `icu_escalation_needed` と人工呼吸・NIV の規則 (Issue #4000 で device モジュールへ移る)。 |
+| デバイス抜去 | [`clinosim/modules/device/device_removal.py`](../device/device_removal.py) | `icu_escalation_needed` と人工呼吸・NIV の規則。 |
 
 ## テスト
 

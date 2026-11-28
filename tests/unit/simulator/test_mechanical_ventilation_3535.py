@@ -228,7 +228,7 @@ def test_shift_note_states_the_ventilation_not_room_air_or_no_oxygen() -> None:
 
 
 def test_ventilator_device_record_ends_at_the_extubation() -> None:
-    from clinosim.simulator.device_removal import extubation_date
+    from clinosim.modules.device.device_removal import extubation_date
 
     def row(day: int, hour: int, device: str) -> SimpleNamespace:
         return SimpleNamespace(
@@ -248,7 +248,7 @@ def test_ventilator_device_record_ends_at_the_extubation() -> None:
 
 
 def test_extubation_date_for_readings_without_an_encounter_id() -> None:
-    from clinosim.simulator.device_removal import extubation_date
+    from clinosim.modules.device.device_removal import extubation_date
 
     def row(day: int, device: str) -> SimpleNamespace:
         return SimpleNamespace(timestamp=datetime(2026, 3, day, 10), spo2=95.0, oxygen_delivery_device=device)

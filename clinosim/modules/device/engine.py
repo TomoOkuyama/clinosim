@@ -6,7 +6,7 @@ honouring devices.yaml placement criteria. State unchanged
 (BNP-pattern surgical principle).
 
 Placement and removal dates follow the placing event and the end of the
-device's indication (Issue #3516, ``simulator/device_removal.py``); a device
+device's indication (Issue #3516, ``modules/device/device_removal.py``); a device
 whose indication never ends is removed on the discharge date.
 """
 
@@ -174,11 +174,11 @@ def place_devices_for_encounter(
 
     The placement is the date of the placing event (insertion procedure,
     catheter order, else the ICU transfer day) and the removal the day the
-    device's indication ended (``simulator/device_removal.py``). Draws no RNG.
+    device's indication ended (``modules/device/device_removal.py``). Draws no RNG.
     """
     if encounter.encounter_type != EncounterType.INPATIENT:
         return []
-    from clinosim.simulator.device_removal import (
+    from clinosim.modules.device.device_removal import (
         device_removal_rules,
         extubation_date,
         noninvasive_ventilation_dates,
@@ -265,7 +265,7 @@ def place_home_devices(record: Any, devices_config: dict[str, Any]) -> list[Devi
     patient's first recorded therapy procedure, else at the condition onset.
     Draws no RNG."""
     from clinosim.modules._shared import get_attr_or_key as _g
-    from clinosim.simulator.device_removal import _to_date
+    from clinosim.modules.device.device_removal import to_date
 
     patient = _g(record, "patient")
     pid = str(_g(patient, "patient_id", "") or "")
@@ -282,9 +282,9 @@ def place_home_devices(record: Any, devices_config: dict[str, Any]) -> list[Devi
         therapy = sorted(
             (d, str(_g(p, "encounter_id", "") or ""))
             for p in _g(record, "procedures", []) or []
-            if _g(p, "procedure_type", "") in types and (d := _to_date(_g(p, "start_datetime", None))) is not None
+            if _g(p, "procedure_type", "") in types and (d := to_date(_g(p, "start_datetime", None))) is not None
         )
-        placed = therapy[0][0] if therapy else _to_date(_g(match, "onset_date", None))
+        placed = therapy[0][0] if therapy else to_date(_g(match, "onset_date", None))
         if placed is None:
             continue
         count("device.home_device.placed")
