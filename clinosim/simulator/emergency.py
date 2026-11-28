@@ -613,6 +613,7 @@ def _simulate_ed_visit(
         # derived from it).
         encounter.department_id = ED_DEPARTMENT_ID
         encounter.ward_id = ED_WARD_ID
+        count("encounter.ed.placed")
 
     # Issue #915: ED encounters must draw the attending physician from the
     # emergency-medicine pool (DR-EM-*), not the internal-medicine pool. The

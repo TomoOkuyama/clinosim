@@ -24,6 +24,7 @@ from typing import Literal
 from clinosim.codes import code_exists
 from clinosim.codes.icd10 import is_icd10_shaped
 from clinosim.datafiles import load_data_yaml
+from clinosim.fired_counters import count
 
 EventRefKind = Literal["disease", "encounter", "icd", "label"]
 
@@ -80,6 +81,7 @@ def _encounter_ids() -> frozenset[str]:
 def event_ref_kind(value: str) -> EventRefKind | None:
     """The namespace of a ``disease_id`` / ``ground_truth_diseases`` value, or
     ``None`` when it belongs to none of them (a producer bug)."""
+    count("validator.event_ref_kind")
     if value in _disease_ids():
         return "disease"
     if value in _encounter_ids():

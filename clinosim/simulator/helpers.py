@@ -28,6 +28,7 @@ import numpy as np
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 
 from clinosim.codes.drugs import drug_ref, get_drug
+from clinosim.fired_counters import count
 from clinosim.modules.disease.protocol import (
     DiseaseProtocol,
     load_all_disease_protocols,
@@ -175,11 +176,14 @@ def is_finite_course(item: dict) -> bool:
     indefinite (chronic secondary prevention), which is carried forward."""
     from clinosim.simulator._stay_thresholds import ACUTE_COURSE_MAX_DAYS
 
+    count("medication.course.finite_checked")
     try:
         days = int(item.get("duration_days"))  # type: ignore[arg-type]
     except (TypeError, ValueError):
         return False
-    return 0 < days <= ACUTE_COURSE_MAX_DAYS
+    finite = 0 < days <= ACUTE_COURSE_MAX_DAYS
+    count("medication.course.finite", when=finite)
+    return finite
 
 
 def _persist_implied_chronic(person: Any, record: CIFPatientRecord, disease_id: str) -> None:
