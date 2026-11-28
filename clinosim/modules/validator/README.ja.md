@@ -44,7 +44,7 @@ repo 内の呼び出し元: `clinosim validate` CLI subcommand
 
 ## Public API
 
-`__init__.py` は空 (`__all__` 無し)。呼び出し側は 2 submodule から直接 import:
+`__init__.py` は空 (`__all__` 無し)。呼び出し側は submodule から直接 import:
 
 ```python
 from clinosim.modules.validator.benchmarks import (
@@ -57,7 +57,13 @@ from clinosim.modules.validator.consistency import (
     ConsistencyReport,           # run 単位 roll-up
     run_consistency_checks,      # (dataset, country) -> ConsistencyReport
 )
+from clinosim.modules.validator.event_refs import (
+    EVENT_LABELS,                # frozenset: 人口カレンダーと周産期のイベントラベル
+    event_ref_kind,              # (value) -> "disease" | "encounter" | "icd" | "label" | None
+)
 ```
+
+`event_refs` は `LifeEvent.disease_id` と `ConditionEvent.ground_truth_diseases` の値の宣言済み語彙 (Issue #2291。simulator から移動、Issue #3998)。consistency check が唯一の利用者。
 
 `BenchmarkResult.__post_init__` が各 row を自動採点 — 生成値が
 expected range 内なら `pass`、±50 % 拡大範囲内なら `warn`、それ以外は
@@ -74,8 +80,13 @@ expected range 内なら `pass`、±50 % 拡大範囲内なら `warn`、それ�
 - `clinosim.modules._shared` — 国 dispatch 用 `is_jp` (benchmark)。
 - `clinosim.modules.clinical_course.complications` — `complication_names`
   (consistency の metformin hold check)。
-- `clinosim.simulator.event_refs` — `event_ref_kind` (ground truth
-  namespace check)。
+- `clinosim.modules.validator.event_refs` — `event_ref_kind` (ground truth
+  namespace check)。`clinosim.codes` (`code_exists`、`is_icd10_shaped`)、
+  `clinosim.datafiles.load_data_yaml`、
+  `clinosim.modules.disease.protocol.load_all_disease_protocols`、
+  `clinosim.modules.encounter.protocol.load_all_encounter_conditions`、
+  pediatric module の `reference_data/pediatric_schedule.yaml`、
+  `clinosim.fired_counters.count` を読む。
 - `clinosim.modules.observation.engine` — `PHYSIOLOGIC_LIMITS`,
   `canonical_lab_name` (lab / vital 範囲 check)。
 - `clinosim.codes.drugs` — `has_drug` (薬剤 hold)。
@@ -101,6 +112,7 @@ clinosim/modules/validator/
   __init__.py                    空
   benchmarks.py                  BenchmarkResult / BenchmarkReport / run_benchmarks
   consistency.py                 ConsistencyIssue / ConsistencyReport / run_consistency_checks + 9 helper
+  event_refs.py                  EVENT_LABELS / event_ref_kind (LifeEvent.disease_id / ground_truth_diseases の名前空間)
   reference_data/
     los_benchmarks.yaml          国別の在院日数 benchmark (Issue #3184)
   SPEC.md                        拡張設計参考 (runtime data ではない)

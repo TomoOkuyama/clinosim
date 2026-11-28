@@ -461,7 +461,7 @@ def build_discharge_rx(
         antihypertensive, antiplatelet — lifelong secondary-prevention meds).
         For those, the default ``duration_days`` is the chronic-renewal
         length (28) rather than the acute-course default (7) — the
-        ``_deactivate_to_layer1`` carry-forward filter (helpers.py
+        ``_deactivate_to_layer1`` carry-forward filter (``clinosim.types.encounter``
         ``ACUTE_COURSE_MAX_DAYS = 14``) would otherwise drop them from
         the next admission's home-medication orders. Explicit
         ``duration_days`` in the YAML always wins over the default.

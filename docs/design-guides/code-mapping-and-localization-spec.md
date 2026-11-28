@@ -322,7 +322,7 @@ The language of the entry is chosen by §6: the requested language, then the sam
 | `modules.output.fhir_r4.lib.common.dual_slot_concept(system_key, code, lang, *, text, fallback_display)` | every coded CodeableConcept (§5.3) |
 | `modules.output.fhir_r4.lib.common.system_coding(system_key, code, lang, *, fallback_display)` | a Coding-typed element with no `text` slot, such as `Encounter.class` (§5.3) |
 | `modules._shared.practitioner_name(staff_id, roster_map)` | practitioner display; `""` on a miss |
-| `simulator.event_refs.event_ref_kind(value)` | namespace of a `disease_id` / ground-truth value |
+| `modules.validator.event_refs.event_ref_kind(value)` | namespace of a `disease_id` / ground-truth value |
 
 The output language of a country is `countries.lang_for(country)`; CIF `<base>_<lang>` fields are read with `localized_field`.
 

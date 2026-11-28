@@ -104,6 +104,7 @@ fragment builder のみを移し、`_bb_*` 登録は inline_bb に残した。
 ## 依存
 
 - `clinosim.modules._shared` — `get_attr_or_key`。`clinosim.countries` — `lang_for`。
+- `clinosim.types.encounter` — `ACUTE_COURSE`、`ACUTE_COURSE_MAX_DAYS` (退院処方の course、`medications.py`、Issue #3998)。
 - `clinosim.country_profile` — JP Core の profile URL と `rpNumber` /
   `orderInRp` identifier slice は `profile.uses("jp_core")`、eCS の
   `nocoded` 薬剤コードは `profile.uses("jp_clins")` で出し分ける。薬剤コード

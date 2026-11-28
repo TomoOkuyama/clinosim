@@ -59,8 +59,7 @@ from clinosim.modules.output.fhir_r4.lib.localization import (
     localize_dose_text,
 )
 from clinosim.modules.output.fhir_r4.lib.profile_meta import declared_profiles, profile_meta
-from clinosim.simulator._stay_thresholds import ACUTE_COURSE_MAX_DAYS
-from clinosim.types.encounter import ACUTE_COURSE
+from clinosim.types.encounter import ACUTE_COURSE, ACUTE_COURSE_MAX_DAYS
 
 # HL7 CodeSystem URIs for MedicationRequest classification (both callers
 # emitted them inline before Issue #548 partial extraction).

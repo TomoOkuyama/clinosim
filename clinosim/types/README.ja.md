@@ -41,7 +41,7 @@ from clinosim.types import Encounter          # 便宜的な再エクスポー�
 | --- | --- | --- |
 | `clinical.py` | 臨床イベント中核型 (文書・所見) | ✅ |
 | `config.py` | `SimulatorConfig` と関連する実行時設定モデル | ✅ |
-| `encounter.py` | `Encounter` / `EncounterType` / `EncounterStatus` / order / 薬剤投与 | ✅ |
+| `encounter.py` | `Encounter` / `EncounterType` / `EncounterStatus` / order / 薬剤投与。CIF 契約定数 `ED_DEPARTMENT_ID`・`ED_WARD_ID` (ED encounter の診療科 / 病棟) と `ACUTE_COURSE_MAX_DAYS` (有限とみなす退院処方期間の上限) | ✅ |
 | `identity.py` | `NationalIdentity` / `InsuranceEnrollment` / `IdentityTimeline` (JP マイナンバー / 保険) | ✅ |
 | `microbiology.py` | 培養 / 感受性型 | ✅ |
 | `output.py` | コホートレベル出力メタデータ | ✅ |

@@ -44,7 +44,7 @@ path:
 |---|---|---|
 | `clinical.py` | Clinical event core types (documents, findings) | ✅ |
 | `config.py` | `SimulatorConfig` and related runtime configuration models | ✅ |
-| `encounter.py` | `Encounter`, `EncounterType`, `EncounterStatus`, orders, medication administration | ✅ |
+| `encounter.py` | `Encounter`, `EncounterType`, `EncounterStatus`, orders, medication administration; the CIF contract constants `ED_DEPARTMENT_ID`, `ED_WARD_ID` (department / ward of an ED encounter) and `ACUTE_COURSE_MAX_DAYS` (longest finite discharge-prescription course) | ✅ |
 | `identity.py` | `NationalIdentity`, `InsuranceEnrollment`, `IdentityTimeline` (JP マイナンバー / insurance) | ✅ |
 | `microbiology.py` | Culture / sensitivity types | ✅ |
 | `output.py` | Cohort-level output metadata | ✅ |

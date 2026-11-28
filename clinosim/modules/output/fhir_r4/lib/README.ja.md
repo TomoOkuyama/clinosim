@@ -166,6 +166,7 @@ from clinosim.modules.output.fhir_r4.lib.ids import (
   頻度 token、IV 持続投与 default)、`loaders.medical_display`、
   `localized`、`table`、`free_text`。
 - `clinosim.datafiles` — `load_data_yaml` (`dosage.py`)。
+- `clinosim.types.encounter` — `ED_DEPARTMENT_ID`、`ED_WARD_ID` (`inline_bb.py` の ED bridge Encounter、Issue #3998)。
 - `clinosim.modules.observation.engine` — `therapeutic_range`
   (`common.build_reference_range`、lazy import)。
 - `clinosim.log` と `clinosim.__version__`

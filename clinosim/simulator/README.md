@@ -252,8 +252,6 @@ clinosim/simulator/
                          stay's vitals, MAR and labs (Issue #3269); the
                          R65.2x severity is a secondary diagnosis code after
                          the A41.x infection (Issue #3448)
-  event_refs.py          declared namespaces of LifeEvent.disease_id /
-                         ConditionEvent.ground_truth_diseases values
 ```
 
 Forward loop and phases (`phases/`, 5 modules + `__init__.py`):

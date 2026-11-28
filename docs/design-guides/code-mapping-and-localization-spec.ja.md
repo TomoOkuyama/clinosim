@@ -321,7 +321,7 @@ Guard: `tests/unit/output/test_encounter_type_3657.py`。`tests/unit/modules/ped
 | `modules.output.fhir_r4.lib.common.dual_slot_concept(system_key, code, lang, *, text, fallback_display)` | コード付き CodeableConcept すべて (§5.3) |
 | `modules.output.fhir_r4.lib.common.system_coding(system_key, code, lang, *, fallback_display)` | `text` を持たない Coding 型の要素 (`Encounter.class` など、§5.3) |
 | `modules._shared.practitioner_name(staff_id, roster_map)` | 医療者の表示名。見つからなければ `""` |
-| `simulator.event_refs.event_ref_kind(value)` | `disease_id` / ground truth の値の名前空間 |
+| `modules.validator.event_refs.event_ref_kind(value)` | `disease_id` / ground truth の値の名前空間 |
 
 国の出力言語は `countries.lang_for(country)`、CIF の `<base>_<lang>` フィールドは `localized_field` で読む。
 

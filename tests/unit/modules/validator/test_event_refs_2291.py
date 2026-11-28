@@ -8,11 +8,11 @@ from pathlib import Path
 import pytest
 
 from clinosim.modules.disease.protocol import load_all_disease_protocols
-from clinosim.simulator.event_refs import EVENT_LABELS, event_ref_kind
+from clinosim.modules.validator.event_refs import EVENT_LABELS, event_ref_kind
 
 pytestmark = pytest.mark.unit
 
-_ROOT = Path(__file__).resolve().parents[2] / "clinosim"
+_ROOT = Path(__file__).resolve().parents[3] / "clinosim"
 
 
 @pytest.mark.parametrize(

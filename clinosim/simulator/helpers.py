@@ -174,7 +174,7 @@ def is_finite_course(item: dict) -> bool:
     """Whether a discharge-prescription item is a finite course (Issue #2757):
     1 to ``ACUTE_COURSE_MAX_DAYS`` days. ``duration_days`` 0 or absent means
     indefinite (chronic secondary prevention), which is carried forward."""
-    from clinosim.simulator._stay_thresholds import ACUTE_COURSE_MAX_DAYS
+    from clinosim.types.encounter import ACUTE_COURSE_MAX_DAYS
 
     count("medication.course.finite_checked")
     try:

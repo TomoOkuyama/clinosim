@@ -172,6 +172,7 @@ scope (see `write_generator_metadata` docstring).
   reference ranges, frequency tokens, IV-infusion defaults),
   `loaders.medical_display`, `localized`, `table`, `free_text`.
 - `clinosim.datafiles` — `load_data_yaml` (`dosage.py`).
+- `clinosim.types.encounter` — `ED_DEPARTMENT_ID`, `ED_WARD_ID` (the ED bridge Encounter of `inline_bb.py`; Issue #3998).
 - `clinosim.modules.observation.engine` — `therapeutic_range`
   (`common.build_reference_range`, lazy import).
 - `clinosim.log` and `clinosim.__version__`
