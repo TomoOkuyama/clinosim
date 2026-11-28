@@ -1271,7 +1271,7 @@ def generate_healthcare_calendar(
     # the delivery-rate gap opens (conception_bernoulli_attempted vs
     # delivery_emitted_this_year across the sim window).
     if _PERINATAL_STAGE_COUNTERS:
-        from clinosim.simulator import log as sim_log
+        from clinosim import log as sim_log
 
         sim_log.info("perinatal", "yearly_stage_counts", year=year, country=country, **_PERINATAL_STAGE_COUNTERS)
         _PERINATAL_STAGE_COUNTERS.clear()

@@ -8,6 +8,7 @@ from pathlib import Path
 
 from clinosim import __version__ as _clinosim_version
 from clinosim import determinism, fired_counters
+from clinosim import log as sim_log
 from clinosim.countries import lang_for
 from clinosim.locale.i18n import t
 from clinosim.locale.loader import load_demographics
@@ -23,7 +24,6 @@ from clinosim.modules.population.engine import (
 )
 from clinosim.modules.population.vital_status import death_counts_by_place, sync_profile_death_dates
 from clinosim.modules.staff.engine import generate_roster
-from clinosim.simulator import log as sim_log
 from clinosim.simulator._dispatch import (
     _dispatch_hospital_events as _dispatch_hospital_events,
 )

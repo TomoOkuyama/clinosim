@@ -1,4 +1,4 @@
-"""Unit tests for clinosim.simulator.log — the unified structured logger.
+"""Unit tests for clinosim.log — the unified structured logger.
 
 Covers:
 - JSONL format: one JSON object per line, `ts` / `module` / `event`
@@ -21,7 +21,7 @@ from pathlib import Path
 
 import pytest
 
-from clinosim.simulator import log as sim_log
+from clinosim import log as sim_log
 
 
 @pytest.fixture(autouse=True)

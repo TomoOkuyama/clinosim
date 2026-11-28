@@ -103,7 +103,7 @@ Procedure, Practitioner)、
 - `clinosim.locale.loader` — locale scope の code-mapping YAML。
 - `clinosim.modules.newborn.fhir_emit` — registry 内の 7 つの
   `_bb_newborn_*` builder。
-- `clinosim.simulator.log` — export 進捗 event。
+- `clinosim.log` — export 進捗 event。
 - 各 domain subpackage は `lib.context.BundleContext` + 共有 fragment
   helper を import。`lib/common.py` 自体は domain を import しないが、
   `lib/inline_bb.py` は domain subpackage の builder helper を

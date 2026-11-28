@@ -12,6 +12,7 @@ from dataclasses import asdict
 from datetime import date, datetime, timedelta
 from typing import Any
 
+from clinosim import log as sim_log
 from clinosim.fired_counters import count
 from clinosim.modules.population.pediatric_anthropometry import (
     pediatric_snapshot_profile as _peds_snapshot_profile,
@@ -19,7 +20,6 @@ from clinosim.modules.population.pediatric_anthropometry import (
 from clinosim.modules.population.pediatric_anthropometry import (
     pediatric_upper_age as _peds_upper_age,
 )
-from clinosim.simulator import log as sim_log
 from clinosim.types.output import CIFDataset
 
 

@@ -123,7 +123,7 @@ clinosim は **ロジックをコードに、定数・変数・パラメータ�
 
 | # | 規則 |
 |---|---|
-| 1 | 基盤パッケージ — `datafiles`、`determinism`、`seeding`、`age_bands`、`timeutil`、`reference_data`、`countries/__init__`、`country_profile`、`codes`、`locale`、`types`、`modules/_shared` — は、`clinosim.modules` (`modules/_shared` を除く)、`clinosim.simulator`、`clinosim.eval`、`clinosim.audit` を import しない。 |
+| 1 | 基盤パッケージ — `datafiles`、`determinism`、`seeding`、`age_bands`、`timeutil`、`reference_data`、`log`、`countries/__init__`、`country_profile`、`codes`、`locale`、`types`、`modules/_shared` — は、`clinosim.modules` (`modules/_shared` を除く)、`clinosim.simulator`、`clinosim.eval`、`clinosim.audit` を import しない。 |
 | 2 | ドメインモジュール `clinosim/modules/<m>/` (`output` 以外のすべての `m`) は `clinosim.simulator` を import しない。 |
 | 3 | どのパッケージも、別のパッケージの `_` で始まるモジュールや名前を import しない。パッケージとは `clinosim/modules/<m>/`、`clinosim/countries/<cc>/`、またはそれ以外の `clinosim/` 直下のディレクトリ・ファイルである。 |
 | 4 | `clinosim/modules/output/` は `clinosim.simulator` を import しない (AD-17、AD-58)。 |

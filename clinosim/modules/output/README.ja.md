@@ -109,7 +109,7 @@ adapter は本 facade を編集せず新 `format_id` を import 時に登録で�
   面、本 package `__init__` で再 export。
 - `clinosim.types.output` — `CIFDataset` (`write_cif` が書き出す)。
 - `clinosim.modules.population.pediatric_anthropometry` +
-  `clinosim.simulator.log` — `cif_writer.py` が使用 (baby-snapshot
+  `clinosim.log` — `cif_writer.py` が使用 (baby-snapshot
   身体計測、進捗ログ)。
 - `clinosim.codes`、`clinosim.modules.clinical_course.complications` —
   `csv_adapter.py` と `hospital_course_extractor.py` が使用。

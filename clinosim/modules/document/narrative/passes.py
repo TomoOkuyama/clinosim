@@ -23,6 +23,7 @@ from typing import TYPE_CHECKING, Any
 if TYPE_CHECKING:
     from clinosim.modules.llm_service.engine import LLMService
 
+from clinosim import log as sim_log
 from clinosim.countries import lang_for
 from clinosim.country_profile import country_profile
 from clinosim.modules._shared import get_attr_or_key as _o
@@ -45,7 +46,6 @@ from clinosim.modules.document.narrative.scenario_spine import build_narrative_s
 from clinosim.modules.document.narrative.section_extractor import extract_for_composition
 from clinosim.modules.document.narrative.template_generator import TemplateNarrativeGenerator
 from clinosim.modules.observation.engine import reported_lab_results
-from clinosim.simulator import log as sim_log
 from clinosim.timeutil import parse_iso_datetime
 from clinosim.types.clinical import (
     ClinicalDocumentNarrative,

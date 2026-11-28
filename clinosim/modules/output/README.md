@@ -113,7 +113,7 @@ forward-compatible for format-specific settings but currently unused.
   emission surface; re-exported through this package's `__init__`.
 - `clinosim.types.output` — `CIFDataset` (written by `write_cif`).
 - `clinosim.modules.population.pediatric_anthropometry` +
-  `clinosim.simulator.log` — used by `cif_writer.py` (baby-snapshot
+  `clinosim.log` — used by `cif_writer.py` (baby-snapshot
   anthropometry, progress logging).
 - `clinosim.codes`, `clinosim.modules.clinical_course.complications` — used by
   `csv_adapter.py` and `hospital_course_extractor.py`.

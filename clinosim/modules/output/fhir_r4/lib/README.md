@@ -174,7 +174,7 @@ scope (see `write_generator_metadata` docstring).
 - `clinosim.datafiles` — `load_data_yaml` (`dosage.py`).
 - `clinosim.modules.observation.engine` — `therapeutic_range`
   (`common.build_reference_range`, lazy import).
-- `clinosim.simulator.log` and `clinosim.__version__`
+- `clinosim.log` and `clinosim.__version__`
   (`generator_metadata.py`).
 - `re`, `datetime`, `dataclasses`, `hashlib`, `json`, `subprocess` —
   standard library.

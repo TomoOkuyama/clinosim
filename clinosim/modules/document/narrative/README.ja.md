@@ -124,7 +124,7 @@ from clinosim.modules.document.narrative.semantic_check import check_narratives,
   Assessment で小児の心拍数上限を年齢別に判定、Issue #2986)。
 - `clinosim.modules.health_checkup.engine` — `checkup_lab_names`
   (`renderers/section_builders/jp_clins.py` で lazy import)。
-- `clinosim.simulator` — `log` (`passes.py`)。
+- `clinosim.log` — シミュレーションログ (`passes.py`)。
 - `clinosim.modules.renal.aki_response` — `aki_active_from_records`、
   `fever_persists_from_records`、`metabolic_findings_unresolved_from_records`
   (退院指導のゲート。`renderers/_resolvers.py`)、

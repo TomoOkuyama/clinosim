@@ -310,6 +310,7 @@ engine and will be reverted in a follow-up recalibration PR (B-3 phase 2).
   `advance_one_year`.
 - `clinosim.modules.allergy.engine`, `clinosim.modules.identity.assign`
   — allergy drift and newborn identity.
+- `clinosim.log` — `info` (the `perinatal.yearly_stage_counts` event of the calendar).
 - `clinosim.seeding` — per-patient sub-seeds (`perinatal_delivery_seed`,
   `pregnancy_outcome_seed`); `clinosim.fired_counters` — the path
   counters of the refactoring proof (observability only).

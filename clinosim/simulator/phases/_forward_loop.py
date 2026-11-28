@@ -37,11 +37,11 @@ from dataclasses import dataclass, field
 from datetime import date, datetime
 from typing import Any
 
+from clinosim import log as sim_log
 from clinosim.modules.patient.medication_timeline import note_encounter_medications
 from clinosim.modules.population.aging import advance_population
 from clinosim.modules.population.engine import LifeEvent, generate_monthly_events
 from clinosim.seeding import PHASE_LIFE_EVENT, derive_phase_rng
-from clinosim.simulator import log as sim_log
 from clinosim.simulator._dispatch import InpatientStayIndex, _dispatch_hospital_events, _DispatchState
 from clinosim.types.encounter import EncounterType
 from clinosim.types.output import CIFPatientRecord

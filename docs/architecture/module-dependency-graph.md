@@ -59,7 +59,7 @@ The literal import graph is held by six rules, stated with their exceptions in
 and counted by `tests/unit/test_module_boundaries.py`:
 
 1. foundation packages (`datafiles`, `determinism`, `seeding`, `age_bands`,
-   `timeutil`, `reference_data`, `countries/__init__`, `country_profile`,
+   `timeutil`, `reference_data`, `log`, `countries/__init__`, `country_profile`,
    `codes`, `locale`, `types`, `modules/_shared`) do not import modules,
    the simulator, eval or audit;
 2. a domain module (`clinosim/modules/<m>/`, except `output`) does not import

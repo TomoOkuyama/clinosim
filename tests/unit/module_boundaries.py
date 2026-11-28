@@ -81,6 +81,7 @@ FOUNDATION = (
     "age_bands.py",
     "timeutil.py",
     "reference_data.py",
+    "log.py",
     "countries/__init__.py",
     "country_profile.py",
     "codes/",

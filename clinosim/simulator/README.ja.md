@@ -21,7 +21,7 @@ deprecation alias として残存。他: `test-disease` / `test-encounter` /
   ション、CLI サブコマンド、疾患プロトコルロード、per-encounter
   DES-lite イベントスケジューリング、入院 / 外来 / 緊急シミュレータ、
   退院ゲートロジック、enricher オーケストレーション、per-behavior
-  閾値定数、RNG seeding + memoize、構造化シミュレーションログ、
+  閾値定数、RNG seeding + memoize、
   unknown-condition ハンドリング。
 - **Out of scope**: 個別疾患生理学
   ([`clinosim/modules/physiology/`](../modules/physiology/README.ja.md))、
@@ -106,6 +106,7 @@ clinosim test-disease bacterial_pneumonia --archetype treatment_resistant -n 5
 - `clinosim.modules.critical_care` — 臓器サポート: `oxygen_course` (`OxygenCourse`, `oxygen_course_rules`, `round_oxygen_flow`)、`icu_step_down` (`day_has_icu_support`, `step_down_day`)、`escalation` (`airway_escalation_needed`, `in_shock`, `icu_escalation_needed`)、酸素療法の閾値 `_oxygen_therapy_thresholds` (`_<topic>_thresholds` モジュールで、規則によりパッケージ間 import を許す)。
 - `clinosim.locale` — 国別データ。
 - `clinosim.codes` — emit 時のコード lookup。
+- `clinosim.log` — 構造化 JSONL シミュレーションログ (`simulator.log`。Issue #3993): `configure`, `info`, `debug`, `record_stage_call`, `flush_stage_totals` (`engine.py`, `enrichers.py`, `cli_simulate.py`, `phases/_forward_loop.py`)。
 
 ## 定数と設定
 
@@ -281,11 +282,10 @@ forward ループとフェーズ (`phases/`、5 モジュール + `__init__.py`)
   medication_pipeline.py 薬剤オーダー → 投与パイプライン
 ```
 
-決定性とインストルメンテーション (3 ファイル):
+決定性とインストルメンテーション (2 ファイル):
 
 ```
   memoize.py             F4 スナップショット memoize (`--cache-dir`)
-  log.py                 構造化 JSONL シミュレーションログ (simulator.log)
   diff.py                スナップショット差分 → FHIR Bundle transaction (`clinosim diff`)
 ```
 
