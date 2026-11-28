@@ -2498,6 +2498,11 @@
 <td><code>tests/unit/simulator/test_forward_loop_2169.py</code>, <code>tests/unit/simulator/test_ed_slot_inpatient_gate_3393.py</code></td>
 </tr>
 <tr>
+<td>No order is dated after the time of death: the death time is the midnight after the last hospital day, a hospital day runs 24 hours from the admission time, so an evening admission has the death day's escalation, archetype and medication-change orders after it; labs, results and administrations were already cut and <code>drop_orders_after_death</code> cuts every other order after the day's draws (Issue #4039).</td>
+<td><code>simulator/terminal_course.py::drop_orders_after_death</code>, <code>simulator/daily_loop.py::_drop_orders_after_death</code></td>
+<td><code>tests/unit/simulator/test_no_order_after_death_4039.py</code></td>
+</tr>
+<tr>
 <td>A person's death is recorded once, through one method; the earliest recorded death wins (an in-hospital death replaces a later pre-sampled community death). A deceased inpatient or emergency record whose code status is the full-code tier gets one CPR procedure ending at the death time and the epinephrine given during it (a POST_RECORDS enricher, order 55, after <code>code_status</code>); a record that is not for resuscitation gets none (Issue #3483).</td>
 <td><code>types/population.py::PersonRecord.record_death</code>, <code>modules/resuscitation/enricher.py::enrich_resuscitation</code></td>
 <td><code>tests/unit/test_death_record_2166.py</code>, <code>tests/unit/modules/resuscitation/test_resuscitation_3483.py</code></td>
