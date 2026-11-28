@@ -27,6 +27,7 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from clinosim.codes.drugs import all_drug_ids, drug_classes, drug_key
 from clinosim.datafiles import load_data_yaml
+from clinosim.fired_counters import count
 from clinosim.types.encounter import OrderResult, VitalSignRecord
 
 
@@ -190,6 +191,8 @@ def aki_course(results: Iterable[OrderResult]) -> AkiCourse:
             peak = max(peak, value)
         active = meets or (peak is not None and value > (1 - rules.recovery_fall_fraction) * peak)
         points.append((when, value, active))
+    count("aki.course.evaluated")
+    count("aki.course.active", when=any(p[2] for p in points))
     return AkiCourse(tuple(points))
 
 
@@ -202,6 +205,7 @@ def date_aki_complications(
     earlier than the onset the daily loop recorded; an AKI that no creatinine
     of the stay shows is not recorded (the state impact stays, and no lab is
     invented). Other complications are returned unchanged. RNG-free."""
+    count("aki.complication.date_pass")
     name = aki_response_rules().complication
     first = next((when for when, _value, meets in aki_course(results).points if meets), None)
     out: list[dict[str, Any] | str] = []
@@ -215,6 +219,7 @@ def date_aki_complications(
         if recorded is not None and first <= recorded:
             out.append(comp)
             continue
+        count("aki.complication.onset_moved")
         out.append(
             {**comp, "onset_datetime": first.isoformat(), "onset_day": (first.date() - admission_time.date()).days}
         )
@@ -318,8 +323,10 @@ def discharge_extension_days(
     rules = aki_response_rules()
     vitals = list(vitals)
     if fever_persists(vitals):
+        count("aki.discharge_extension.fever")
         return rules.fever_max_extension_days
     if course.not_improving or metabolic_findings_unresolved(results) or dialysis_recent:
+        count("aki.discharge_extension.findings")
         return rules.max_extension_days
     return 0
 
@@ -351,6 +358,7 @@ def aki_active_from_records(records: Iterable[object]) -> bool:
     """Whether the final creatinine of ``records`` (``OrderResult`` objects or
     their JSON dicts) meets the AKI definition — the discharge instructions'
     gate (``applies_when: {aki_at_discharge: true}``)."""
+    count("aki.records.active_checked")
     return _course_from_records(records).active
 
 
@@ -365,6 +373,7 @@ def _vitals_from_records(records: Iterable[object]) -> list[VitalSignRecord]:
 
 def fever_persists_from_records(vital_records: Iterable[object]) -> bool:
     """``fever_persists`` over recorded vital signs (objects or JSON dicts)."""
+    count("aki.records.fever_checked")
     return fever_persists(_vitals_from_records(vital_records))
 
 
@@ -373,6 +382,7 @@ def discharge_findings_unresolved_from_records(lab_records: Iterable[object], vi
     results and vital signs (objects or their JSON dicts): True when the stay
     ended with AKI not recovering or a fever in the last day, i.e. it was
     discharged at the deferral cap rather than because the gate was met."""
+    count("aki.records.discharge_findings_checked")
     results = _results_from_records(lab_records)
     return discharge_findings_unresolved(aki_course(results), _vitals_from_records(vital_records), results)
 
@@ -380,4 +390,5 @@ def discharge_findings_unresolved_from_records(lab_records: Iterable[object], vi
 def metabolic_findings_unresolved_from_records(lab_records: Iterable[object]) -> bool:
     """``metabolic_findings_unresolved`` over recorded lab results (objects or
     their JSON dicts)."""
+    count("aki.records.metabolic_checked")
     return metabolic_findings_unresolved(_results_from_records(lab_records))
