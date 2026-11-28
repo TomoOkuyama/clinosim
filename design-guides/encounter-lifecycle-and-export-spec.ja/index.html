@@ -2409,10 +2409,21 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#6-未対応" class="md-nav__link">
+  <a href="#6-レコード不変条件" class="md-nav__link">
     <span class="md-ellipsis">
       
-        6. 未対応
+        6. レコード不変条件
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#7-未対応" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7. 未対応
       
     </span>
   </a>
@@ -2454,7 +2465,7 @@
 <li><strong>時間の流れは一つ。</strong> シミュレーションは一つの月次前進ループで進み、各人の死亡は高々一つ(最も早いもの)。</li>
 <li><strong>スナップショットは出力時に当てる。</strong> CIF は起きたことを格納する。スナップショット日に何が見えるか(入院継続中、日付より後の記録の除外、まだ有効な保険・処方)は FHIR を書く時に計算するので、一つの CIF をどのスナップショットでも出力できる。</li>
 <li><strong>リソースの仕上げは一つの経路。</strong> 施設バンドルと各患者バンドルのあらゆる FHIR リソースは、同じ順序の仕上げ処理(プロファイル、表示の除去、識別子、付随する検体)を通る。あらゆる Condition は一つの骨組みから始まる。</li>
-<li><strong>規則には必ずガードがある。</strong> 各規則はそれを強制するテストを示す。テストの無い規則は §6 に挙げる。</li>
+<li><strong>規則には必ずガードがある。</strong> 各規則はそれを強制するテストを示す。テストの無い規則は §7 に挙げる。</li>
 </ol>
 <h2 id="2-受診">2. 受診<a class="headerlink" href="#2-受診" title="Permanent link">&para;</a></h2>
 <table>
@@ -2564,7 +2575,65 @@
 </tr>
 </tbody>
 </table>
-<h2 id="6-未対応">6. 未対応<a class="headerlink" href="#6-未対応" title="Permanent link">&para;</a></h2>
+<h2 id="6-レコード不変条件">6. レコード不変条件<a class="headerlink" href="#6-レコード不変条件" title="Permanent link">&para;</a></h2>
+<p>生成したコホートのすべてのレコードで成り立つべき規則は、<code>tests/invariants/</code> のレコード不変条件が検査する (Issue #3983)。構造 CIF の JSON に対する純粋関数で (シミュレータのオブジェクトは使わない)、系統ごとに 1 モジュール、規則 id で <code>tests/invariants/registry.py</code> に登録する。<code>python -m tests.invariants</code> は <code>tests/refactor_corpus/</code> の強制シナリオコーパスと US・JP のコホート (seed 42、人口 200、2025-07-01〜2026-06-30) を生成し、ソースと規則ごとの違反数を縮小専用のベースライン <code>tests/invariants/baseline.json</code> と比べる (<code>tests/unit/ratchet_baseline.py</code> のラチェット形式: 増えれば失敗、減れば通過、<code>--write</code> で保存値を下げる)。夜間ジョブで実行し、手組みレコードでの検査関数の単体テストは単体テストスイートで実行する。すべての患者で成り立つべき規則を追加する領域は、<code>tests/invariants/</code> の自分のモジュールに検査を書き、<code>register_invariant</code> で登録して <code>tests/invariants/__init__.py</code> で import する。新しい規則は現在の件数でベースラインに入る。</p>
+<table>
+<thead>
+<tr>
+<th>規則</th>
+<th>正準コード</th>
+<th>ガード</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>受診の時刻付き項目はすべて受診の窓 <code>[開始, 終了]</code> の内側にある: オーダー、検査結果、投与、バイタルサイン、文書、処置、培養の検体と報告、画像検査と読影報告、リハビリテーション。ED 経由の入院の窓は ED 期間 (<code>入院 - admitted_ed_stay()</code>) から始まる。死亡で終わる受診は死亡時刻で終わる。スナップショット時点で継続中の受診はスナップショット日の終わりで終わる (AD-32。それより後の CIF 項目は <code>window.after_snapshot</code> として数え、FHIR 出力では落とす)。受診を持たない項目は、その時刻を含むレコード内の受診に、無ければ最初の受診に属する。開始より前には何も無い。終了の後には許容表の種別だけが、その上限までの範囲で続いてよい。</td>
+<td><code>tests/invariants/cif.py::RecordView</code>、<code>tests/invariants/temporal.py</code>。表 <code>modules/encounter/reference_data/rules/temporal_allowances.yaml</code> (<code>modules/encounter/temporal_allowances.py::load_temporal_allowances</code>)</td>
+<td><code>tests/unit/invariants/test_record_invariants_3983.py</code>、<code>tests/invariants/test_cohort_invariants.py</code></td>
+</tr>
+<tr>
+<td>検査結果はオーダーより前の時刻にならない (オーダー時刻が採取時刻)。培養は検体採取より前に報告されない。画像検査はオーダーより前に始まらず、開始より前に読影されない。</td>
+<td><code>tests/invariants/temporal.py::sequence_violations</code></td>
+<td>同上</td>
+</tr>
+<tr>
+<td>患者の死亡より後の時刻付き項目は無い。許容は適用しない。</td>
+<td><code>tests/invariants/temporal.py::death_violations</code></td>
+<td>同上</td>
+</tr>
+<tr>
+<td>1 レコード内の薬剤と検査の規則 (オーダー前・オーダー終了後・同じ薬の中止マーカー後の投与が無い。1 つの薬で走るオーダーは 1 つ。1 回の採血で 1 項目は 1 回) も同じ方法で検査する。規則は薬剤ライフサイクル仕様 §4-§5 と検査仕様 §4 に書かれている。</td>
+<td><code>tests/invariants/medication.py</code>、<code>tests/invariants/labs.py</code></td>
+<td>同上</td>
+</tr>
+</tbody>
+</table>
+<p>許容表 (<code>rules/temporal_allowances.yaml</code>) は <code>encounter/reference_data/</code> のサブディレクトリに置く。そのディレクトリ直下の <code>*.yaml</code> はすべて受診条件として読まれるため (<code>protocol.py::load_all_encounter_conditions</code>、<code>simulator/enumerate.py</code>、<code>modules/procedure/engine.py</code>)。各項目は、項目種別、終了後に続いてよい時間、任意で適用する受診種別、理由を持つ。<code>basis: modelling</code> は上限がシミュレータ自身の挙動であること (臨床の出典は読んでいない)、<code>basis: source</code> は出典が必須であることを示す。現在の項目 (いずれもモデル化上の許容):</p>
+<table>
+<thead>
+<tr>
+<th>項目種別</th>
+<th>受診種別</th>
+<th>上限</th>
+<th>理由</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>lab_result</code></td>
+<td>外来</td>
+<td>2 時間</td>
+<td>外来の検査は到着の 2 時間後に固定で結果が出る (<code>simulator/_outpatient_thresholds.py::OUTPATIENT_LAB_RESULT_OFFSET_HOURS</code>)。受診はそれより短いことが多い</td>
+</tr>
+<tr>
+<td><code>microbiology_report</code></td>
+<td>すべて</td>
+<td>72 時間</td>
+<td>培養は採取の 2 日または 3 日後に報告される (<code>observation/microbiology.py</code>。HAI の培養は発症の 2 日後、<code>hai/enricher.py</code>)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="7-未対応">7. 未対応<a class="headerlink" href="#7-未対応" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
@@ -2576,6 +2645,10 @@
 <tr>
 <td>入院・不明疾患の入院は経路の項目を自前のコードで設定し、共通の補助関数は無い。</td>
 <td><code>simulator/inpatient.py</code>, <code>simulator/unknown_condition.py</code></td>
+</tr>
+<tr>
+<td>§6 のレコード不変条件は CIF だけを読む。窓の FHIR 側 (参照する Encounter の内側にあるリソース、1 つの Encounter に収まるパネルレポート) は Issue ごとのテストが守り、不変条件スイートには含まれない。</td>
+<td><code>tests/invariants/</code></td>
 </tr>
 </tbody>
 </table>

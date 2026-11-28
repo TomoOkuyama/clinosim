@@ -2686,7 +2686,7 @@
 <tr>
 <td>No administration precedes its order: a scheduled slot before the order time (or the admission) is not given, and the early side of the timing jitter stops at the order time. On the day an order starts, a STAT order gets its first dose 30-60 minutes after the order, and an order placed after every slot of that day gets one first dose 30-60 minutes after the order; otherwise the first dose is the first slot after the order time.</td>
 <td><code>medication_pipeline.py::_generate_mar</code></td>
-<td><code>tests/unit/simulator/test_mar_not_before_order_3311.py</code>, <code>tests/unit/simulator/test_mar_late_admission_first_dose.py</code></td>
+<td><code>tests/unit/simulator/test_mar_not_before_order_3311.py</code>, <code>tests/unit/simulator/test_mar_late_admission_first_dose.py</code>, <code>tests/invariants/</code> (cohort, nightly)</td>
 </tr>
 <tr>
 <td>Orders placed outside the loop (VTE prophylaxis enricher, delivery bundle) get administrations from one helper set that draws no RNG: fixed daily times and a nurse picked by a stable hash. Enrichers that schedule their own doses (HAI antibiotic regimens, newborn birth-admission prophylaxis) still name the giving nurse through the same <code>stable_nurse</code>. The resuscitation enricher (POST_RECORDS) places an epinephrine order and its administrations and names the giving nurse the same way (<code>stable_nurse</code>).</td>
@@ -2718,7 +2718,7 @@
 <tr>
 <td>One active order per drug. A new order of the same drug, or of a drug of a class that replaces it (carbapenem switch, ...), stops the earlier one: status stopped, end time, no administrations after it, and the new order records it as its prior order.</td>
 <td><code>modules/order/supersede.py::supersede_orders</code>; rules in <code>modules/order/reference_data/medication_supersede.yaml</code></td>
-<td><code>tests/unit/test_supersede_medication_orders_2615.py</code></td>
+<td><code>tests/unit/test_supersede_medication_orders_2615.py</code>, <code>tests/invariants/</code> (cohort, nightly)</td>
 </tr>
 <tr>
 <td>The medication orders of a finished stay are closed at its discharge (or death): completed when administered, stopped otherwise, with the end time.</td>

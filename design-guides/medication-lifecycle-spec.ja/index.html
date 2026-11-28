@@ -2686,7 +2686,7 @@
 <tr>
 <td>投与はオーダーより前に記録しない。オーダー時刻 (または入院時刻) より前の定時枠は投与せず、投与時刻のばらつきも前側はオーダー時刻で止める。オーダー開始日には、STAT オーダーはオーダーの 30-60 分後に初回投与し、その日の定時枠がすべてオーダー時刻より前のオーダーはオーダーの 30-60 分後に初回投与を 1 回行う。それ以外はオーダー時刻後の最初の定時枠が初回投与となる。</td>
 <td><code>medication_pipeline.py::_generate_mar</code></td>
-<td><code>tests/unit/simulator/test_mar_not_before_order_3311.py</code>, <code>tests/unit/simulator/test_mar_late_admission_first_dose.py</code></td>
+<td><code>tests/unit/simulator/test_mar_not_before_order_3311.py</code>, <code>tests/unit/simulator/test_mar_late_admission_first_dose.py</code>、<code>tests/invariants/</code> (コホート、夜間)</td>
 </tr>
 <tr>
 <td>ループ外で置いたオーダー(VTE 予防 enricher、分娩バンドル)の投与は、乱数を引かない一組の補助関数で作る。投与時刻は日次の固定時刻で、看護師は安定ハッシュで選ぶ。投与時刻を自前で決める enricher(HAI の抗菌薬、新生児の出生入院時の予防投与)も、投与した看護師は同じ <code>stable_nurse</code> で名指す。蘇生 enricher (POST_RECORDS) もエピネフリンのオーダーと投与を置き、投与した看護師を同じ <code>stable_nurse</code> で名指す。</td>
@@ -2718,7 +2718,7 @@
 <tr>
 <td>1 薬剤につき有効なオーダーは一つ。同じ薬剤、または置き換える系統の薬剤(カルバペネム切替など)の新オーダーは、前のオーダーを中止する。前のオーダーは status stopped・終了時刻ありとなり、以後の投与は無い。新オーダーは前のオーダーを先行オーダーとして記録する。</td>
 <td><code>modules/order/supersede.py::supersede_orders</code>。規則は <code>modules/order/reference_data/medication_supersede.yaml</code></td>
-<td><code>tests/unit/test_supersede_medication_orders_2615.py</code></td>
+<td><code>tests/unit/test_supersede_medication_orders_2615.py</code>、<code>tests/invariants/</code> (コホート、夜間)</td>
 </tr>
 <tr>
 <td>終わった入院の薬剤オーダーは退院(または死亡)時に閉じる。投与があれば completed、無ければ stopped とし、終了時刻を付ける。</td>
