@@ -2651,6 +2651,12 @@
 <td>72 時間</td>
 <td>培養は採取の 2 日または 3 日後に報告される (<code>observation/microbiology.py</code>。HAI の培養は発症の 2 日後、<code>hai/enricher.py</code>)</td>
 </tr>
+<tr>
+<td><code>newborn_screening_result</code> (新生児マススクリーニング依頼の結果。record invariant は専用の項目種別として扱い、FHIR では依頼の <code>newborn-metabolic-screen-sr-key</code> identifier から判定する。<code>tests/invariants/fhir.py::_is_newborn_screen_request</code>)</td>
+<td>すべて</td>
+<td>353 時間</td>
+<td>濾紙血は出生入院中に採取され、検査機関が数日後に報告する。結果は出生 Encounter に紐づいたままである (検体はそこで採取され、結果を受ける診察はモデル化していない)。上限はモデル化した最長の所要日数、すなわち 14 日 (JP) + 報告時刻 17 時 (<code>newborn/reference_data/newborn_screening.yaml</code> の <code>metabolic_screen.result_turnaround</code>)。ガード: <code>tests/unit/invariants/test_newborn_screening_allowance_4069.py</code></td>
+</tr>
 </tbody>
 </table>
 <h2 id="7-未対応">7. 未対応<a class="headerlink" href="#7-未対応" title="Permanent link">&para;</a></h2>
