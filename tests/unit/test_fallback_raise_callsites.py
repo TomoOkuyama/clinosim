@@ -79,16 +79,16 @@ def test_a5_population_sample_occupation_raises_on_zero_sum():
         _sample_occupation(demo, age=30, sex="M", rng=rng)
 
 
-# ---------- A6: population/engine.py:517 _sample_given_name ----------
+# ---------- A6: population/person_identity.py sample_given_name ----------
 
 
 def test_a6_population_sample_given_name_raises_on_zero_sum():
-    from clinosim.modules.population.engine import _sample_given_name
+    from clinosim.modules.population.person_identity import sample_given_name
 
     rng = np.random.default_rng(0)
     name_data = {"given_names_male": [{"name": "X", "weight": 0}, {"name": "Y", "weight": 0}]}
     with pytest.raises(ValueError, match="non-positive sum"):
-        _sample_given_name(name_data, sex="M", rng=rng)
+        sample_given_name(name_data, sex="M", rng=rng)
 
 
 # ---------- A7: population/engine.py:664 _generate_household_address (cities) ----------

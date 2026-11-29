@@ -81,30 +81,6 @@ from clinosim.modules.population._household_thresholds import (
     HOUSEHOLD_SIZE_WEIGHTED_CHOICES,
     WIFE_KEEPS_MAIDEN_PROBABILITY_DEFAULT,
 )
-from clinosim.modules.population._identity import (
-    _generate_household_address as _generate_household_address,
-)
-from clinosim.modules.population._identity import (
-    _generate_phone as _generate_phone,
-)
-from clinosim.modules.population._identity import (
-    _load_name_data as _load_name_data,
-)
-from clinosim.modules.population._identity import (
-    _sample_given_name as _sample_given_name,
-)
-from clinosim.modules.population._identity import (
-    _sample_occupation as _sample_occupation,
-)
-from clinosim.modules.population._identity import (
-    _sample_surname as _sample_surname,
-)
-from clinosim.modules.population._pediatric_anthropometry import (
-    pediatric_bmi_params as _peds_bmi_params,
-)
-from clinosim.modules.population._pediatric_anthropometry import (
-    pediatric_upper_age as _peds_upper_age,
-)
 from clinosim.modules.population._population_thresholds import (
     ALCOHOL_FALLBACK_LABELS,
     ALCOHOL_FALLBACK_PROBS,
@@ -170,6 +146,26 @@ from clinosim.modules.population._pregnancy import (
 )
 from clinosim.modules.population._pregnancy import (
     _pregnancy_lifecycle_events as _pregnancy_lifecycle_events,
+)
+from clinosim.modules.population.pediatric_anthropometry import (
+    pediatric_bmi_params as _peds_bmi_params,
+)
+from clinosim.modules.population.pediatric_anthropometry import (
+    pediatric_upper_age as _peds_upper_age,
+)
+from clinosim.modules.population.person_identity import (
+    _generate_household_address as _generate_household_address,
+)
+from clinosim.modules.population.person_identity import (
+    _sample_occupation as _sample_occupation,
+)
+from clinosim.modules.population.person_identity import (
+    _sample_surname as _sample_surname,
+)
+from clinosim.modules.population.person_identity import (
+    generate_phone,
+    load_name_data,
+    sample_given_name,
 )
 from clinosim.seeding import chronic_augment_sex_seed, chronic_isolated_seed
 from clinosim.types.population import (
@@ -273,7 +269,7 @@ def _open_household(h_idx: int, src: _PopulationSources, rng: np.random.Generato
 
     # Generate household address (shared by all members)
     hh_addr = _generate_household_address(src.addr_data, rng)
-    hh_phone_home = _generate_phone(src.addr_data, "landline", rng)
+    hh_phone_home = generate_phone(src.addr_data, "landline", rng)
     has_landline = rng.random() < src.addr_data.get("contact_rules", {}).get(
         "household_has_landline_probability", HOUSEHOLD_LANDLINE_PROBABILITY_DEFAULT
     )
@@ -684,13 +680,13 @@ def _generate_person(
     bmi = _sample_bmi(src, age, sex, rng)
     smoking_status, alcohol_use = _sample_lifestyle(src, age, sex, rng)
     # Given name (sex-appropriate)
-    given = _sample_given_name(src.name_data, sex, rng)
+    given = sample_given_name(src.name_data, sex, rng)
     member_surname = _member_surname(src, draw.surname, m_idx, sex, rng)
     conditions = _sample_chronic_conditions(src, pid, age, sex, bmi, smoking_status, rng)
     _add_derived_conditions(conditions, age, bmi, smoking_status, alcohol_use)
     threshold = _sample_care_seeking_threshold(src, age, rng)
     # Phone: generate mobile for adults
-    mobile = _generate_phone(src.addr_data, "mobile", rng) if age >= MOBILE_PHONE_MIN_AGE else ""
+    mobile = generate_phone(src.addr_data, "mobile", rng) if age >= MOBILE_PHONE_MIN_AGE else ""
 
     hh_addr = draw.address
     person = PersonRecord(
@@ -750,7 +746,7 @@ def generate_population(
         base_year=base_year,
         demo=demo,
         chronic_data=_parse_chronic_prevalence(demo),
-        name_data=_load_name_data(country),
+        name_data=load_name_data(country),
         naming_rules=load_naming_rules(country),
         addr_data=load_addresses(country),
     )

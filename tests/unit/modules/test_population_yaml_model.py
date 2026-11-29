@@ -8,7 +8,7 @@ import pytest
 import yaml
 from pydantic import ValidationError
 
-from clinosim.modules.population._pediatric_anthropometry import _AnthropometricReference
+from clinosim.modules.population.pediatric_anthropometry import _AnthropometricReference
 
 pytestmark = pytest.mark.unit
 

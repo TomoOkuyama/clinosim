@@ -53,9 +53,9 @@ from clinosim.modules.output.fhir_r4.lib.ids import (
 )
 from clinosim.modules.output.fhir_r4.lib.profile_meta import profile_meta
 from clinosim.modules.population.encounter_anthropometry import (
-    _parse_encounter_datetime,
     age_at_measurement,
     encounter_anthropometrics,
+    parse_encounter_datetime,
 )
 
 # ---------------------------------------------------------------------------
@@ -167,7 +167,7 @@ def build_anthropometric_observations(
     encounter_id = str(get_attr_or_key(encounter, "encounter_id", "") or "")
 
     raw_dt = get_attr_or_key(encounter, "admission_datetime", None)
-    enc_dt = _parse_encounter_datetime(raw_dt)
+    enc_dt = parse_encounter_datetime(raw_dt)
     count("anthropometry.fhir.encounter_datetime_parsed", when=enc_dt is not None)
     age_years, _ = age_at_measurement(patient_data, raw_dt)
     values = encounter_anthropometrics(patient_data, encounter_id, raw_dt, country)

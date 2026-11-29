@@ -29,7 +29,6 @@ from typing import Any
 import numpy as np
 
 from clinosim import determinism
-from clinosim.age_bands import lookup_age_band
 from clinosim.codes.drugs import drug_display
 from clinosim.codes.hl7_encounter import ActPriority, AdmitSource, DischargeDisposition
 from clinosim.codes.procedures import country_procedure_code
@@ -45,7 +44,6 @@ from clinosim.seeding import (
     epds_screening_seed,
     newborn_conditions_seed,
     newborn_seed,
-    pregnancy_outcome_seed,
     text_seed,
 )
 from clinosim.simulator.encounter_setup import attach_orders, encounter_diagnosis, finalize_encounter
@@ -72,43 +70,6 @@ def _assign_perinatal_bed(encounter: Any, role: str, hospital_ops: dict | None, 
     encounter.bed_number = f"{ward}-{int(bed_rng.integers(1, capacity + 1)):02d}"
 
 
-def _lookup_age_band(table: dict, age: int) -> float:
-    """Look up the entry in a ``"lo-hi": value`` age-band dict, returning
-    the first matching value (0.0 if none matches). Same convention as
-    ``chronic_prevalence`` age bands."""
-    return float(lookup_age_band(table, age, 0.0, skip_malformed=True))
-
-
-def resolve_pregnancy_outcome(mother_id: str, mother_age: int, year: int) -> tuple[str, str]:
-    """Decide whether a pregnancy conceived this year ends in
-    ``"delivery"`` or ``"abortion"``. Returns ``(outcome, discharge_dx)``:
-
-      * ``("delivery", "Z37.0")`` — proceed to the delivery event chain.
-      * ``("abortion", "O03.9")`` — spontaneous abortion outcome.
-      * ``("abortion", "O04.5")`` — induced abortion outcome.
-
-    Consumes ONE per-(mother, year) sub-RNG (deterministic + isolated
-    from the calendar / newborn RNGs). Consumers use the return to
-    dispatch to ``simulate_delivery_encounter`` vs
-    ``simulate_abortion_encounter``.
-    """
-    cfg = load_perinatal_config()
-    ab_cfg = cfg.get("abortion") or {}
-    p_abort = _lookup_age_band(ab_cfg.get("probability_by_age") or {}, mother_age)
-    if p_abort <= 0.0:
-        count("pregnancy.outcome.delivery")
-        return ("delivery", "Z37.0")
-    rng = determinism.default_rng(pregnancy_outcome_seed(mother_id, year))
-    if float(rng.random()) >= p_abort:
-        count("pregnancy.outcome.delivery")
-        return ("delivery", "Z37.0")
-    # Abortion outcome — split induced vs spontaneous.
-    induced_share = _lookup_age_band(ab_cfg.get("induced_share_by_age") or {}, mother_age)
-    induced = float(rng.random()) < induced_share
-    count("pregnancy.outcome.abortion.induced" if induced else "pregnancy.outcome.abortion.spontaneous")
-    return ("abortion", "O04.5" if induced else "O03.9")
-
-
 def simulate_abortion_encounter(
     patient: PatientProfile,
     visit_date: datetime,
@@ -121,7 +82,7 @@ def simulate_abortion_encounter(
 ) -> list[CIFPatientRecord]:
     """Emit a single outpatient (AMB) day-surgery abortion encounter for
     the mother. Discharge dx is ``O03.9`` (spontaneous) or ``O04.5``
-    (induced) per ``resolve_pregnancy_outcome``. Newborn Patient
+    (induced) per ``population._pregnancy.resolve_pregnancy_outcome``. Newborn Patient
     chain is NOT emitted — abortion by definition does not produce a
     liveborn baby.
 
@@ -310,9 +271,9 @@ def _sample_newborn_given(baby_id: str, sex: str, country: str) -> dict:
     name is a pure derivative of (baby_id, country, sex). Empty without a
     name pool.
     """
-    from clinosim.modules.population.engine import _load_name_data, _sample_given_name
+    from clinosim.modules.population.person_identity import load_name_data, sample_given_name
 
-    name_data = _load_name_data(country)
+    name_data = load_name_data(country)
     if not name_data:
         return {}
     # Sub-seed derived from baby_id — independent of any RNG stream so
@@ -320,7 +281,7 @@ def _sample_newborn_given(baby_id: str, sex: str, country: str) -> dict:
     sub = text_seed(f"newborn-given|{baby_id}|{country}|{sex}")
     rng = determinism.default_rng(sub)
     count("newborn.given_name.sampled")
-    return dict(_sample_given_name(name_data, sex, rng))
+    return dict(sample_given_name(name_data, sex, rng))
 
 
 def _newborn_phonetic(mother: PatientProfile, given_entry: dict) -> str | None:

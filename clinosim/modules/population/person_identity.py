@@ -17,7 +17,7 @@ from clinosim.locale.patterns import draw_pattern
 from clinosim.modules._shared import normalize_probabilities
 
 
-def _load_name_data(country: str) -> dict:
+def load_name_data(country: str) -> dict:
     """Load name data from locale module."""
     from clinosim.locale.loader import load_names
 
@@ -93,7 +93,7 @@ def _sample_occupation(demo: dict, age: int, sex: str, rng: np.random.Generator)
     return occupation
 
 
-def _sample_given_name(name_data: dict, sex: str, rng: np.random.Generator) -> dict:
+def sample_given_name(name_data: dict, sex: str, rng: np.random.Generator) -> dict:
     """Sample a given name appropriate for sex."""
     key = "given_names_male" if sex == "M" else "given_names_female"
     names = name_data.get(key, [])
@@ -126,7 +126,7 @@ def _generate_household_address(addr_data: dict, rng: np.random.Generator) -> di
     return {"postal_code": postal_code, "state": state, "city": city, "line": line}
 
 
-def _generate_phone(addr_data: dict, phone_type: str, rng: np.random.Generator) -> str:
+def generate_phone(addr_data: dict, phone_type: str, rng: np.random.Generator) -> str:
     """Generate a phone number from locale phone patterns.
 
     ``phone_type`` (``mobile`` / ``landline``) names the pattern in

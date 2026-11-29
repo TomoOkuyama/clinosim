@@ -112,7 +112,7 @@ forward-compatible for format-specific settings but currently unused.
 - `clinosim.modules.output.fhir_r4` (subpackage) — the FHIR R4
   emission surface; re-exported through this package's `__init__`.
 - `clinosim.types.output` — `CIFDataset` (written by `write_cif`).
-- `clinosim.modules.population._pediatric_anthropometry` +
+- `clinosim.modules.population.pediatric_anthropometry` +
   `clinosim.simulator.log` — used by `cif_writer.py` (baby-snapshot
   anthropometry, progress logging).
 - `clinosim.codes`, `clinosim.modules.clinical_course.complications` — used by

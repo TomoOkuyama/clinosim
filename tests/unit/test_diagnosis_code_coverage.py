@@ -286,8 +286,10 @@ def _perinatal_codes() -> set[str]:
 
     with open(fp) as f:
         _walk(yaml.safe_load(f) or {})
-    with open(os.path.join(ROOT, "clinosim/simulator/perinatal.py")) as f:
-        codes |= set(re.findall(r'"([A-Z][0-9]{2}\.[0-9A-Z]+)"', f.read()))
+    # The outcome codes (Z37.0, O03.9, O04.5) are written by the population module (Issue #4005).
+    for source in ("clinosim/simulator/perinatal.py", "clinosim/modules/population/_pregnancy.py"):
+        with open(os.path.join(ROOT, source)) as f:
+            codes |= set(re.findall(r'"([A-Z][0-9]{2}\.[0-9A-Z]+)"', f.read()))
     return codes
 
 

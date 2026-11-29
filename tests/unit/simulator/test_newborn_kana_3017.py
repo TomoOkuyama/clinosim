@@ -12,7 +12,7 @@ from datetime import date, timedelta
 
 import pytest
 
-from clinosim.modules.population.engine import _load_name_data
+from clinosim.modules.population.person_identity import load_name_data
 from clinosim.simulator.perinatal import _build_newborn_patient
 from clinosim.types.patient import PatientProfile, PersonName
 
@@ -32,7 +32,7 @@ def _mother(n: int) -> PatientProfile:
 
 
 def _kana_of_given() -> dict[tuple[str, str], set[str]]:
-    data = _load_name_data("JP")
+    data = load_name_data("JP")
     out: dict[tuple[str, str], set[str]] = {}
     for sex, key in (("M", "given_names_male"), ("F", "given_names_female")):
         for entry in data.get(key) or []:

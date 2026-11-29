@@ -5,7 +5,7 @@ from __future__ import annotations
 import pytest
 
 from clinosim.modules.output.fhir_r4.demographics.patient import _build_occupation_observation
-from clinosim.modules.population._identity import DEVELOPMENTAL_STAGES
+from clinosim.modules.population.person_identity import DEVELOPMENTAL_STAGES
 
 pytestmark = pytest.mark.unit
 

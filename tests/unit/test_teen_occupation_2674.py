@@ -6,7 +6,7 @@ import pytest
 
 from clinosim import determinism
 from clinosim.locale.loader import load_demographics
-from clinosim.modules.population._identity import _sample_occupation
+from clinosim.modules.population.person_identity import _sample_occupation
 
 pytestmark = pytest.mark.unit
 

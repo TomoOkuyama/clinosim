@@ -15,7 +15,10 @@ from datetime import date, timedelta
 
 from clinosim import determinism
 from clinosim.age_bands import lookup_age_band
+from clinosim.fired_counters import count
+from clinosim.locale.loader import load_perinatal_config
 from clinosim.modules._shared import is_jp
+from clinosim.seeding import perinatal_delivery_seed, pregnancy_outcome_seed
 from clinosim.types.population import LifeEvent, PersonRecord, TemporalStatePeriod
 
 _PREGNANCY_ELIGIBLE_MIN_AGE = 15
@@ -37,6 +40,43 @@ _PERINATAL_STAGE_COUNTERS: dict[str, int] = {}
 
 def _perinatal_stage_incr(stage: str) -> None:
     _PERINATAL_STAGE_COUNTERS[stage] = _PERINATAL_STAGE_COUNTERS.get(stage, 0) + 1
+
+
+def _lookup_age_band(table: dict, age: int) -> float:
+    """Look up the entry in a ``"lo-hi": value`` age-band dict, returning
+    the first matching value (0.0 if none matches). Same convention as
+    ``chronic_prevalence`` age bands."""
+    return float(lookup_age_band(table, age, 0.0, skip_malformed=True))
+
+
+def resolve_pregnancy_outcome(mother_id: str, mother_age: int, year: int) -> tuple[str, str]:
+    """Decide whether a pregnancy conceived this year ends in
+    ``"delivery"`` or ``"abortion"``. Returns ``(outcome, discharge_dx)``:
+
+      * ``("delivery", "Z37.0")`` — proceed to the delivery event chain.
+      * ``("abortion", "O03.9")`` — spontaneous abortion outcome.
+      * ``("abortion", "O04.5")`` — induced abortion outcome.
+
+    Consumes ONE per-(mother, year) sub-RNG (deterministic + isolated
+    from the calendar / newborn RNGs). Consumers use the return to
+    dispatch to ``simulate_delivery_encounter`` vs
+    ``simulate_abortion_encounter``.
+    """
+    cfg = load_perinatal_config()
+    ab_cfg = cfg.get("abortion") or {}
+    p_abort = _lookup_age_band(ab_cfg.get("probability_by_age") or {}, mother_age)
+    if p_abort <= 0.0:
+        count("pregnancy.outcome.delivery")
+        return ("delivery", "Z37.0")
+    rng = determinism.default_rng(pregnancy_outcome_seed(mother_id, year))
+    if float(rng.random()) >= p_abort:
+        count("pregnancy.outcome.delivery")
+        return ("delivery", "Z37.0")
+    # Abortion outcome — split induced vs spontaneous.
+    induced_share = _lookup_age_band(ab_cfg.get("induced_share_by_age") or {}, mother_age)
+    induced = float(rng.random()) < induced_share
+    count("pregnancy.outcome.abortion.induced" if induced else "pregnancy.outcome.abortion.spontaneous")
+    return ("abortion", "O04.5" if induced else "O03.9")
 
 
 def _pregnancy_lifecycle_events(person: PersonRecord, year: int, country: str) -> list[LifeEvent]:
@@ -87,9 +127,6 @@ def _pregnancy_lifecycle_events(person: PersonRecord, year: int, country: str) -
     if not (_PREGNANCY_ELIGIBLE_MIN_AGE <= person.age <= _PREGNANCY_ELIGIBLE_MAX_AGE):
         return []
     _perinatal_stage_incr("called_fertile_female")
-    from clinosim.locale.loader import load_perinatal_config
-    from clinosim.seeding import perinatal_delivery_seed
-    from clinosim.simulator.perinatal import resolve_pregnancy_outcome
 
     cfg = load_perinatal_config()
     lc = cfg.get("lifecycle") or {}

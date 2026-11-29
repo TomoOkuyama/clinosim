@@ -7,7 +7,7 @@ import pytest
 
 from clinosim.locale.loader import load_addresses
 from clinosim.locale.loaders.fhir_identity import resident_insurer_number
-from clinosim.modules.population._identity import _generate_household_address
+from clinosim.modules.population.person_identity import _generate_household_address
 
 DESIGNATED = ("横浜市", "川崎市", "さいたま市")
 # Weight of each designated city before it was split into wards.

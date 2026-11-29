@@ -252,7 +252,7 @@ adult_path_min_age_years: 18
 # z-band — Layer 1/2 only needs enough spread so same-age children
 # don't collapse to a single value; per-encounter growth variation
 # comes from the FHIR anthropometric emit's own noise section, not
-# here. See clinosim/modules/population/_pediatric_anthropometry.py.
+# here. See clinosim/modules/population/pediatric_anthropometry.py.
 pediatric_sampling:
   height_cm_sd: 3.0
   bmi_sd: 1.0

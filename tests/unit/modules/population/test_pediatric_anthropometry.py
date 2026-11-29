@@ -25,12 +25,12 @@ import numpy as np
 import pytest
 
 from clinosim.modules.patient.activator import activate_patient
-from clinosim.modules.population._pediatric_anthropometry import (
+from clinosim.modules.population.engine import _load_demographics, generate_population
+from clinosim.modules.population.pediatric_anthropometry import (
     pediatric_bmi_params,
     pediatric_height_params,
     pediatric_upper_age,
 )
-from clinosim.modules.population.engine import _load_demographics, generate_population
 from clinosim.types.population import PersonRecord
 
 

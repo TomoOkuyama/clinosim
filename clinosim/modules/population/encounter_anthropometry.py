@@ -51,7 +51,7 @@ from typing import Any
 from clinosim.countries import country_code as _country_code
 from clinosim.determinism import sha_normal
 from clinosim.modules._shared import get_attr_or_key
-from clinosim.modules.population._pediatric_anthropometry import load_anthropometric_reference
+from clinosim.modules.population.pediatric_anthropometry import load_anthropometric_reference
 
 _PATIENT_FIELDS = ("patient_id", "sex", "date_of_birth", "age", "height_cm", "weight_kg")
 
@@ -102,7 +102,7 @@ def _clamp(value: float, lo: float, hi: float) -> float:
 # ---------------------------------------------------------------------------
 
 
-def _parse_encounter_datetime(raw: Any) -> datetime | None:
+def parse_encounter_datetime(raw: Any) -> datetime | None:
     if raw is None or raw == "":
         return None
     if isinstance(raw, datetime):
@@ -333,7 +333,7 @@ def age_at_measurement(patient: Any, encounter_datetime: Any) -> tuple[int, floa
     at ``encounter_datetime``. Without a date of birth or an encounter
     datetime the profile ``age`` is used and ``age_months`` is None."""
     dob = _parse_date_of_birth(get_attr_or_key(patient, "date_of_birth", None))
-    enc_dt = _parse_encounter_datetime(encounter_datetime)
+    enc_dt = parse_encounter_datetime(encounter_datetime)
     if dob is None or enc_dt is None:
         return int(get_attr_or_key(patient, "age", 0) or 0), None
     return _age_at(dob, enc_dt), _age_in_months(dob, enc_dt)

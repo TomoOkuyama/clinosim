@@ -108,7 +108,7 @@ adapter は本 facade を編集せず新 `format_id` を import 時に登録で�
 - `clinosim.modules.output.fhir_r4` (subpackage) — FHIR R4 emit
   面、本 package `__init__` で再 export。
 - `clinosim.types.output` — `CIFDataset` (`write_cif` が書き出す)。
-- `clinosim.modules.population._pediatric_anthropometry` +
+- `clinosim.modules.population.pediatric_anthropometry` +
   `clinosim.simulator.log` — `cif_writer.py` が使用 (baby-snapshot
   身体計測、進捗ログ)。
 - `clinosim.codes`、`clinosim.modules.clinical_course.complications` —

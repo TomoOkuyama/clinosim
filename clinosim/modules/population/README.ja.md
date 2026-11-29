@@ -117,14 +117,28 @@ encounter_datetime, country)` / `encounter_anthropometrics(...)` —
 FHIR 体格 Observation と ED の体重換算投与量が共有する唯一の導出 (Issue #2990)。
 `growth_percentiles(...)` — 同じ成長モデル上での小児の各計測値のパーセンタイル (乳幼児健診の記録、Issue #3252)。
 
+他 package が import する公開 submodule 名 (再 export なし、path で import、
+Issue #4005): `person_identity.load_name_data(country)`、
+`person_identity.sample_given_name(name_data, sex, rng)`、
+`person_identity.generate_phone(addr_data, phone_type, rng)`、
+`person_identity.DEVELOPMENTAL_STAGES` (就労年齢未満の小児の職業 slug)、
+`pediatric_anthropometry.load_anthropometric_reference`、
+`pediatric_anthropometry.pediatric_height_params` /
+`pediatric_bmi_params` / `pediatric_snapshot_profile` /
+`pediatric_upper_age` (成長曲線の accessor)、
+`encounter_anthropometry.parse_encounter_datetime(raw)`。
+受胎の妊娠転帰 `_pregnancy.resolve_pregnancy_outcome(mother_id,
+mother_age, year)` はこの module の内部で、`pregnancy_outcome_seed(mother_id,
+year)` の sub stream から引き、妊娠ライフサイクル scheduler だけが呼ぶ。
+
 再 export されない内部 helper (把握しておく価値のあるもの):
 `engine.py` の `Household` + `PopulationRegistry` dataclass、
 慢性 prevalence 解析用の frozen `ChronicConditionSpec` (`_chronic.py`)、
 Rh factor SHA-256 導出 `_derive_rh_factor(person_id, country)` (Issue #795
 pattern、`_demographics.py`)、多数の `_sample_*` helper
 (`_demographics.py` の `_sample_age_band`, `_sex_ratio_male_probability`,
-`_sample_blood_type`、`_identity.py` の `_sample_surname`,
-`_sample_given_name`, `_sample_occupation`)。
+`_sample_blood_type`、`person_identity.py` の `_sample_surname`,
+`sample_given_name`, `_sample_occupation`)。
 
 ## Cohort skew vs sampled population
 
@@ -265,9 +279,9 @@ population marginal は `base_prev` に収束し、multiplier は「どの患者
   `advance_one_year`。
 - `clinosim.modules.allergy.engine`, `clinosim.modules.identity.assign`
   — アレルギー変化と新生児 identity。
-- `clinosim.seeding` — per-patient サブ seed。
-  `clinosim.simulator.perinatal.resolve_pregnancy_outcome` — 妊娠
-  ライフサイクルの中絶判定。
+- `clinosim.seeding` — per-patient サブ seed (`perinatal_delivery_seed`,
+  `pregnancy_outcome_seed`)。`clinosim.fired_counters` — リファクタリング証明の
+  経路カウンタ (観測のみ)。
 - `clinosim.modules.pediatric.calendar` — `generate_healthcare_calendar`
   内で遅延 import される `generate_pediatric_events`。
 - `clinosim.types.population` — `PersonRecord`,
@@ -291,7 +305,7 @@ population marginal は `base_prev` に収束し、multiplier は「どの患者
 - **モジュール reference data**:
   [`reference_data/anthropometric_reference.yaml`](reference_data/anthropometric_reference.yaml)
   — 小児の身長 / BMI 成長曲線中央値 (US は CDC、JP は MHLW / MEXT)。
-  `_pediatric_anthropometry.load_anthropometric_reference` が load し
+  `pediatric_anthropometry.load_anthropometric_reference` が load し
   `_AnthropometricReference` Pydantic model で検証。FHIR の体格
   Observation emit も同じ file を読む。
 - **locale-driven data** (それ以外のデータ相当は全て
@@ -326,11 +340,11 @@ clinosim/modules/population/
   condition_mutex.py                   相互排他な慢性 code ルール; 合併症と並ぶ E11.9 の emit 解決 (Issue #3873)
   _chronic.py                          ChronicConditionSpec + marginal 保存 prevalence helper
   _demographics.py                     年齢 / 性別 / 人種 / 血液型 / care-seeking サンプリング
-  _identity.py                         氏名 / 職業 / 住所 / 電話 サンプリング
-  _pregnancy.py                        妊娠ライフサイクル scheduler
+  person_identity.py                   氏名 / 職業 / 住所 / 電話 サンプリング (公開名は Public API 参照)
+  _pregnancy.py                        妊娠ライフサイクル scheduler + 受胎の妊娠転帰 (分娩 / 中絶)
   _chemo.py                            化学療法 regimen 選択 + cycle event
   _ckd_under60.py                      60 歳未満 CKD (N18) の RNG 非消費付与
-  _pediatric_anthropometry.py          小児身長 / BMI 参照 lookup
+  pediatric_anthropometry.py           小児身長 / BMI 参照 lookup
   encounter_anthropometry.py           1 encounter で計測される身長 / 体重 / BMI
   _household_thresholds.py             世帯 / 住所 / 電話 / 命名 default
   _population_thresholds.py            体格 + lifestyle + care-seeking default
