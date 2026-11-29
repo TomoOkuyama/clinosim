@@ -2557,9 +2557,14 @@
 <td><code>tests/unit/modules/renal/test_renal_antibiotic_dose_3638.py</code>, <code>tests/unit/modules/renal/test_vancomycin_renal_dose_3961.py</code>, <code>tests/unit/modules/renal/test_iv_antibiotic_renal_dose_3971.py</code></td>
 </tr>
 <tr>
-<td>院内感染で始める抗菌薬(抗菌薬 enricher の経験的治療と、培養で狭域化した治療)は、プロトコルの抗菌薬と同じ腎機能の規則で用量を決める。オーダーを書く時点で、その時刻までに結果が出た直近のクレアチニン(なければ入院中の最初の結果)から、用量・頻度・意図の注記・<code>renal_crcl_ml_min</code> を、<code>apply_renal_dose</code> がプロトコルのオーダーに設定するのと同じように設定する。そのため同じ薬剤・同じクリアランスなら両経路で同じ用法になり、その治療の投与は調整後の用量と間隔で予定する(添付文書が初回用量を定める薬剤では初回は書かれた用量: 米国のバンコマイシン・セファゾリン・セフェピム)。この経路でのみオーダーされるセフェピム(1 g 8 時間毎)は添付文書に従う(Issue #4019): 米国は Table 2 の 1 g の列(書かれた 1 g は通常用量 "1 to 2 g every 8 to 12 hours" の範囲内で、最も長い間隔をとる): 30-60 は 1 g 24 時間毎、11-29 は 500 mg 24 時間毎、11 未満は 250 mg 24 時間毎。日本は添付文書 7.1 の一般感染症: 10-50 は 0.5 g 12 時間毎、10 未満は 0.5 g 24 時間毎。ピペラシリン・タゾバクタム 3.375 g(HAI の治療)は調整しない(米国の規則は 4.5 g の用量について定めたもの)。未成年は体重で用量を決める。乱数は引かない。</td>
+<td>院内感染で始める抗菌薬(抗菌薬 enricher の経験的治療と、培養で狭域化した治療)は、プロトコルの抗菌薬と同じ腎機能の規則で用量を決める。オーダーを書く時点で、その時刻までに結果が出た直近のクレアチニン(なければ入院中の最初の結果)から、用量・頻度・意図の注記・<code>renal_crcl_ml_min</code> を、<code>apply_renal_dose</code> がプロトコルのオーダーに設定するのと同じように設定する。そのため同じ薬剤・同じクリアランスなら両経路で同じ用法になり、その治療の投与は調整後の用量と間隔で予定する(添付文書が初回用量を定める薬剤では初回は書かれた用量: 米国のバンコマイシン・セファゾリン・セフェピム)。この経路でのみオーダーされるセフェピム(1 g 8 時間毎)は添付文書に従う(Issue #4019): 米国は Table 2 の 1 g の列(書かれた 1 g は通常用量 "1 to 2 g every 8 to 12 hours" の範囲内で、最も長い間隔をとる): 30-60 は 1 g 24 時間毎、11-29 は 500 mg 24 時間毎、11 未満は 250 mg 24 時間毎。日本は添付文書 7.1 の一般感染症: 10-50 は 0.5 g 12 時間毎、10 未満は 0.5 g 24 時間毎。ピペラシリン・タゾバクタム 3.375 g(HAI の治療)は次の行に従う(Issue #4063)。未成年は体重で用量を決める。乱数は引かない。</td>
 <td><code>modules/antibiotic/enricher.py</code> (<code>_apply_renal_dose</code>)、<code>modules/antibiotic/engine.py::generate_mar_doses</code> (<code>first_dose</code>)、<code>modules/renal/renal_antibiotic_dose.py</code> (<code>apply_renal_dose</code>, <code>keeps_first_dose</code>)、データ <code>modules/renal/reference_data/renal_antibiotic_dosing.yaml</code></td>
 <td><code>tests/unit/modules/antibiotic/test_hai_antibiotic_renal_dose_4019.py</code></td>
+</tr>
+<tr>
+<td>米国のピペラシリン・タゾバクタムを 3.375 g で書いたオーダー(HAI の 6 時間毎の治療と、米国の急性胆嚢炎・急性虫垂炎・イレウスのプロトコルのオーダー)は、添付文書 Table 1 のうち、その用量が通常用量である "All Indications (except nosocomial pneumonia)" の列で用量を決める(Issue #4063): 20-40 mL/min は 2.25 g 6 時間毎、20 未満は 2.25 g 8 時間毎、40 超は変えない。4.5 g のオーダーは院内肺炎の列のまま(20-40 は 3.375 g、20 未満は 2.25 g、6 時間毎)で、それ以外の用量で書いたオーダーは調整しない。列は書かれた用量だけで選ぶ(規則の <code>columns</code>、列ごとに <code>reference_dose_mg</code> を持つ)。オーダーの適応は読まないため、人工呼吸器関連肺炎の 3.375 g のオーダーも最初の列をとる。両経路(プロトコルのオーダーの MAR、HAI のオーダー)で同じ用法になる。日本は調整しない: 添付文書の用法用量の項(6, 7, 9.2)にクリアランスの表がなく、3.375 g は日本の用量ではない。乱数は引かない。</td>
+<td><code>modules/renal/renal_antibiotic_dose.py</code> (<code>apply_renal_dose</code>, <code>_column</code>)、データ <code>modules/renal/reference_data/renal_antibiotic_dosing.yaml</code> (<code>columns</code>)</td>
+<td><code>tests/unit/modules/renal/test_piptazo_3375_renal_dose_4063.py</code>, <code>tests/unit/modules/antibiotic/test_hai_antibiotic_renal_dose_4019.py</code></td>
 </tr>
 </tbody>
 </table>
