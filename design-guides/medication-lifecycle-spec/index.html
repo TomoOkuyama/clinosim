@@ -2753,6 +2753,11 @@
 <td><code>modules/output/fhir_r4/lib/inline_bb.py::_bb_medication_admins</code></td>
 <td><code>tests/unit/output/test_every_cif_administration_exported_4106.py</code></td>
 </tr>
+<tr>
+<td>The IV proton pump inhibitor course of a gastrointestinal bleed (<code>IV_PPI</code>: the protocol's "80mg IV bolus, then 8mg/h continuous infusion x 72h", US pantoprazole and Japan omeprazole, for <code>course_days</code>) and its oral step-down (<code>step_down</code>, Issue #3896) leave no gap at the switch (Issue #4104): when the gate accepts the oral drug, the infusion runs until the stated end of its course, the order time plus <code>course_days</code> (<code>administer_until</code>, the rule of the lead-in row above), and the oral drug starts at that time (<code>administer_from</code>) with a first dose charted then (<code>first_dose_at_start</code>), the regular once-daily schedule following from the next slot (the STAT first-dose window). The interval is derived from the orders, not from a source: the next dose of a continuous infusion is due when it stops, so the oral drug is given when the infusion stops; a label's stated interval wins (<code>oral_switch</code>, the anticoagulant lead-in above). The next dose of an intermittent IV course would be due one dosing interval after its last dose; no complication writes one before an oral step-down, so the helper raises for it. One helper serves both parenteral-then-oral writers of the complication actions. Draws nothing.</td>
+<td><code>simulator/complication_actions.py</code> (<code>oral_switch_start</code>, <code>stop_parenteral_course_at</code>), called by <code>simulator/daily_loop.py::_start_complication_treatment</code>; <code>medication_pipeline.py::_generate_mar</code></td>
+<td><code>tests/unit/simulator/test_no_gap_at_ppi_switch_4104.py</code></td>
+</tr>
 </tbody>
 </table>
 <h2 id="5-stopping-orders">5. Stopping orders<a class="headerlink" href="#5-stopping-orders" title="Permanent link">&para;</a></h2>

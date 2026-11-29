@@ -2753,6 +2753,11 @@
 <td><code>modules/output/fhir_r4/lib/inline_bb.py::_bb_medication_admins</code></td>
 <td><code>tests/unit/output/test_every_cif_administration_exported_4106.py</code></td>
 </tr>
+<tr>
+<td>消化管出血の静注 PPI の投与期間 (<code>IV_PPI</code>: プロトコルの「80mg IV bolus, then 8mg/h continuous infusion x 72h」、米国はパントプラゾール、日本はオメプラゾール、<code>course_days</code> 日) と経口への切り替え (<code>step_down</code>、Issue #3896) は、切り替えで空白を作らない (Issue #4104)。ゲートが経口薬を通したとき、持続静注は投与期間の記載された終了、つまりオーダー時刻に <code>course_days</code> を足した時刻まで続け (<code>administer_until</code>。上の導入期間の行の規則)、経口薬はその時刻に開始し (<code>administer_from</code>)、その時刻に初回投与を記録する (<code>first_dose_at_start</code>)。通常の 1 日 1 回の投与は次の枠から続く (STAT の初回投与の時間内の枠は投与しない)。間隔は出典ではなくオーダーから導く: 持続静注の次の投与は中止した時点で必要になるので、経口薬は持続静注を止めた時刻に投与する。添付文書が間隔を定める場合はそれを優先する (<code>oral_switch</code>、上の抗凝固薬の導入期間)。間欠投与の静注の次の投与は最後の投与から投与間隔の後だが、経口への切り替えの前に間欠投与を書く合併症は無いので、補助関数はその場合に例外を出す。合併症の治療で注射のあとに経口を続ける二つの書き手は一つの補助関数を使う。乱数は引かない。</td>
+<td><code>simulator/complication_actions.py</code> (<code>oral_switch_start</code>, <code>stop_parenteral_course_at</code>)、呼び出しは <code>simulator/daily_loop.py::_start_complication_treatment</code>。<code>medication_pipeline.py::_generate_mar</code></td>
+<td><code>tests/unit/simulator/test_no_gap_at_ppi_switch_4104.py</code></td>
+</tr>
 </tbody>
 </table>
 <h2 id="5-オーダーの中止">5. オーダーの中止<a class="headerlink" href="#5-オーダーの中止" title="Permanent link">&para;</a></h2>
