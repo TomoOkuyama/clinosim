@@ -56,7 +56,7 @@ flags = {
     **scenario_flags_from_protocol(protocol),
     **medication_flags_from_context(patient, all_med_orders, admission_date, day),
 }
-# simulator/lab_pipeline.py::patient_true_labs → derive_lab_values(state, ..., **flags)
+# modules/observation/true_labs.py::patient_true_labs → derive_lab_values(state, ..., **flags)
 true_labs = patient_true_labs(state, patient, at, flags)
 ```
 
@@ -73,7 +73,7 @@ apply_hai_lab_lift(record=record, encounter=encounter,
 
 `apply_hai_lab_lift` internally calls the closed-form `_hai_lift_delta` (NOT `derive_lab_values`) so the 30+ analyte pipeline isn't re-run for every (HAI event × obs) pair. Phase 3b/c should reuse the same forward-delta pattern — antibiotic_flags_from_record etc. should be built only if the Phase 3b coupling genuinely needs daily-loop visibility, not preemptively.
 
-**5 lab call sites** (all using this pattern; the original Phase 2b set was 4, the monitoring enricher was added later). Each passes its merged `flags` to `simulator/lab_pipeline.py::patient_true_labs`, the single `derive_lab_values` call (Issue #2521):
+**5 lab call sites** (all using this pattern; the original Phase 2b set was 4, the monitoring enricher was added later). Each passes its merged `flags` to `modules/observation/true_labs.py::patient_true_labs`, the single `derive_lab_values` call (Issue #2521):
 
 | Site | File | Purpose | medication context |
 |---|---|---|---|

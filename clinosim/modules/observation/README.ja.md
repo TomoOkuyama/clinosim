@@ -128,6 +128,11 @@ from clinosim.modules.observation.ventricular_rate import (
     first_rate_control_dose,             # (spec, mars) -> datetime | None、レートコントロール薬クラスの最初の投与
     VentricularRateCourse,               # build(spec, severity, archetype, encounter_id, first_dose); .at(when) -> 回/分
 )
+# 検査の真値と報告する eGFR (Issue #4143。simulator/lab_pipeline.py から移設)
+from clinosim.modules.observation.true_labs import (
+    patient_true_labs,                   # (state, patient, at, flags, *, hour=None, sao2_pct=None) -> {検査: 真値}。全受診種別が使う唯一の導出、乱数を引かない
+    relate_egfr_to_creatinine,           # (orders, patient, country) -> 取り消した結果。結果の出た eGFR を最も近いクレアチニンへの推算式の値にし、乳児の eGFR オーダーは取り消す
+)
 ```
 
 ## 決定論
@@ -148,6 +153,7 @@ from clinosim.modules.observation.ventricular_rate import (
   (`clinosim/seeding.py:panel_specimen_seed` /
   `individual_lab_seed` — AD-59) で呼ばれ、患者 master RNG は使わない。
   YAML edit で新 analyte を追加しても無関係な患者は byte-clean。
+- `true_labs.py` (`patient_true_labs`, `relate_egfr_to_creatinine`) は乱数を引かない。発火カウンタ (`observation.true_labs.derived`, `observation.egfr.related`, `observation.egfr.cancelled`) は RNG 中立。
 
 ## 依存
 
@@ -174,6 +180,7 @@ from clinosim.modules.observation.ventricular_rate import (
 - `yaml`, `numpy`。
 - `clinosim.modules.order` — `is_stop_marker`。
 - `clinosim.modules.physiology` — 追加で `CONSCIOUSNESS_AVPU_NOISE_SD`, `CONSCIOUSNESS_AVPU_P_THRESHOLD`, `CONSCIOUSNESS_AVPU_U_THRESHOLD`, `CONSCIOUSNESS_AVPU_V_THRESHOLD`。
+- `clinosim.modules.physiology` — 追加で `derive_lab_values`, `hba1c_latent_at` (`engine.py`) と `estimated_gfr` (`egfr.py`)。`true_labs.py` が使う。`clinosim.codes.valuesets` — `has_condition`、`clinosim.countries` — `country_code`、`clinosim.fired_counters` — `count`。
 
 ## 定数と設定
 
@@ -262,6 +269,7 @@ clinosim/modules/observation/
   avpu.py                            avpu_from_state: 生理状態から導く AVPU 意識レベル (Issue #4003)
   _loc_thresholds.py                 AVPU の灌流帯の閾値と確率 (Issue #637)
   ventricular_rate.py                不整脈入院の心室レート。例: レートコントロールで低下する RVR 伴う AF (Issue #3274)
+  true_labs.py                       patient_true_labs + relate_egfr_to_creatinine: 検査の真値と報告する eGFR (Issue #4143)
   _reference_models.py               lab_aliases / lab_constants / nursing_scores の Pydantic model
   reference_data/
     lab_aliases.yaml                 canonical lab-name alias

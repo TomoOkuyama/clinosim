@@ -317,7 +317,7 @@ def derive_lab_values(state: PhysiologicalState, patient: PatientProfile,
         labs["BUN"] *= 1.0 + abs(state.volume_status) * 0.5
     
     # eGFR: the country's equation on the creatinine (Issue #3019,
-    # physiology/egfr.py; applied in simulator/lab_pipeline.patient_true_labs
+    # physiology/egfr.py; applied in observation/true_labs.patient_true_labs
     # and to the reported creatinine by relate_egfr_to_creatinine)
     labs["eGFR"] = estimated_gfr(labs["Creatinine"], age, sex, height_cm, country)
     

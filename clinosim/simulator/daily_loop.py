@@ -71,6 +71,7 @@ from clinosim.modules.observation.engine import canonical_lab_name, lab_panel_co
 from clinosim.modules.observation.fluid_balance_model import fluid_params, volume_status_shift
 from clinosim.modules.observation.hemolysis_redraw import hemolysis_redraw_rules, is_hemolyzed
 from clinosim.modules.observation.order_routing import lab_analytes, lab_order_targets, placed_lab_analytes
+from clinosim.modules.observation.true_labs import patient_true_labs
 from clinosim.modules.observation.ventricular_rate import VentricularRateCourse, first_rate_control_dose
 from clinosim.modules.order.engine import (
     parse_dose_string,
@@ -161,7 +162,7 @@ from clinosim.simulator.discharge_gate import (
     extend_stay_for_symptoms,
     mortality_state_multiplier,
 )
-from clinosim.simulator.lab_pipeline import _run_lab_result_pipeline, patient_true_labs
+from clinosim.simulator.lab_pipeline import _run_lab_result_pipeline
 from clinosim.simulator.medication_pipeline import (
     _generate_mar,
     _place_chronic_monitoring_orders,

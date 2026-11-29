@@ -24,9 +24,9 @@ def _patient() -> SimpleNamespace:
 
 
 def test_monitoring_hba1c_follows_the_longitudinal_hba1c(monkeypatch: pytest.MonkeyPatch) -> None:
-    import clinosim.simulator.lab_pipeline as lp
+    import clinosim.modules.observation.true_labs as true_labs
 
-    monkeypatch.setattr(lp, "hba1c_latent_at", lambda patient, when: 8.4)
+    monkeypatch.setattr(true_labs, "hba1c_latent_at", lambda patient, when: 8.4)
     labs = _derive_true_labs_for_patient(_patient(), datetime(2025, 6, 1, 9))
     assert labs["HbA1c"] == pytest.approx(8.4)
 

@@ -10,8 +10,8 @@ from datetime import datetime
 import pytest
 
 from clinosim.modules.monitoring.enricher import _derive_true_labs_for_patient
+from clinosim.modules.observation.true_labs import patient_true_labs
 from clinosim.modules.physiology.engine import initialize_state, medication_flags_from_context
-from clinosim.simulator.lab_pipeline import patient_true_labs
 from clinosim.types.patient import ChronicCondition, PatientPhysiologicalProfile, PatientProfile
 
 pytestmark = pytest.mark.unit

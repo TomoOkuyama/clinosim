@@ -136,6 +136,11 @@ from clinosim.modules.observation.ventricular_rate import (
     first_rate_control_dose,             # (spec, mars) -> datetime | None, earliest given dose of a rate-control class
     VentricularRateCourse,               # build(spec, severity, archetype, encounter_id, first_dose); .at(when) -> beats/min
 )
+# True lab values and the reported eGFR (Issue #4143; moved from simulator/lab_pipeline.py)
+from clinosim.modules.observation.true_labs import (
+    patient_true_labs,                   # (state, patient, at, flags, *, hour=None, sao2_pct=None) -> {lab: true value}; the one derivation every encounter kind uses, draws nothing
+    relate_egfr_to_creatinine,           # (orders, patient, country) -> dropped results; each resulted eGFR becomes the equation on the nearest creatinine, an infant's eGFR order is cancelled
+)
 ```
 
 ## Determinism
@@ -160,6 +165,7 @@ from clinosim.modules.observation.ventricular_rate import (
   `individual_lab_seed` — AD-59), not the patient master RNG, so
   YAML edits adding a new analyte are byte-clean for unrelated
   patients.
+- `true_labs.py` (`patient_true_labs`, `relate_egfr_to_creatinine`) draws no random number; its fired counters (`observation.true_labs.derived`, `observation.egfr.related`, `observation.egfr.cancelled`) are RNG-neutral.
 
 ## Dependencies
 
@@ -186,6 +192,7 @@ from clinosim.modules.observation.ventricular_rate import (
 - `yaml`, `numpy`.
 - `clinosim.modules.order` — `is_stop_marker`.
 - `clinosim.modules.physiology` — also `CONSCIOUSNESS_AVPU_NOISE_SD`, `CONSCIOUSNESS_AVPU_P_THRESHOLD`, `CONSCIOUSNESS_AVPU_U_THRESHOLD`, `CONSCIOUSNESS_AVPU_V_THRESHOLD`.
+- `clinosim.modules.physiology` — also `derive_lab_values`, `hba1c_latent_at` (`engine.py`) and `estimated_gfr` (`egfr.py`), in `true_labs.py`; `clinosim.codes.valuesets` — `has_condition`; `clinosim.countries` — `country_code`; `clinosim.fired_counters` — `count`.
 
 ## Constants and configuration
 
@@ -278,6 +285,7 @@ clinosim/modules/observation/
   avpu.py                            avpu_from_state: AVPU consciousness level from the physiological state (Issue #4003)
   _loc_thresholds.py                 AVPU perfusion-band thresholds and probabilities (Issue #637)
   ventricular_rate.py                ventricular rate of an arrhythmia stay, e.g. AF with RVR falling with rate control (Issue #3274)
+  true_labs.py                       patient_true_labs + relate_egfr_to_creatinine: true lab values and the reported eGFR (Issue #4143)
   _reference_models.py               Pydantic models for lab_aliases / lab_constants / nursing_scores
   reference_data/
     lab_aliases.yaml                 canonical lab-name aliases
