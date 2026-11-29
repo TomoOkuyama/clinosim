@@ -3425,8 +3425,12 @@
 <td>酸素投与デバイスの臨床ラベル (§5.3)、なければ SNOMED CT の表示、なければ <code>""</code></td>
 </tr>
 <tr>
-<td><code>imaging_exam_display(exam_id, lang)</code></td>
-<td>画像検査名</td>
+<td><code>imaging_exam_display(exam_id, lang)</code> (<code>clinosim.modules.imaging.display</code>)</td>
+<td>画像検査名。<code>body_sites.yaml</code> の検査手技の LOINC 英語正式名または画像検査の LOINC コードはレジストリの表示名にする (Issue #3399)。それ以外は <code>imaging_exam_table_display</code>。<code>body_sites.yaml</code> の索引は <code>imaging</code> が持つ (Issue #4139)</td>
+</tr>
+<tr>
+<td><code>imaging_exam_table_display(exam_id, lang)</code></td>
+<td>画像検査名を画像検査表 (<code>narrative_imaging.yaml</code>) だけから引く (Issue #4139)</td>
 </tr>
 <tr>
 <td><code>lab_display(name, lang, *, style, fallback)</code></td>
@@ -3434,7 +3438,7 @@
 </tr>
 <tr>
 <td><code>order_test_display(test, lang)</code></td>
-<td>オーダー理由 (<code>clinical_intent_ja</code>、<code>ServiceRequest.reasonCode.text</code>) に書く検査名 (検体検査・パネル・画像検査): <code>lab_display</code>、なければ <code>imaging_exam_display</code> (Issue #3024)</td>
+<td>オーダー理由 (<code>clinical_intent_ja</code>、<code>ServiceRequest.reasonCode.text</code>) に書く検査名 (検体検査・パネル・画像検査): <code>lab_display</code>、なければ <code>imaging_exam_table_display</code> (Issue #3024)。オーダーが名指す検査名に画像検査の LOINC 英語正式名・コードは無いので、結果は <code>imaging_exam_display</code> と同じ (Issue #4139、ガード <code>tests/unit/modules/imaging/test_imaging_display_4139.py</code>)</td>
 </tr>
 <tr>
 <td><code>department_display(dept, lang)</code> / <code>department_specialty_snomed(dept)</code></td>
@@ -3458,7 +3462,7 @@
 </tr>
 <tr>
 <td><code>locale.table</code>: <code>LocalizedTable.get(key, lang, *, fallback)</code>, <code>localized_tables()</code></td>
-<td>すべての表示表・翻訳表を読む基底クラス (§2.3)。<code>vocab_display</code>、<code>imaging_exam_display</code>、<code>prompt_label</code>、<code>narrative_label</code> はこれに委譲する。<code>localized_tables()</code> はテスト用に全表を列挙する</td>
+<td>すべての表示表・翻訳表を読む基底クラス (§2.3)。<code>vocab_display</code>、<code>imaging_exam_table_display</code>、<code>prompt_label</code>、<code>narrative_label</code> はこれに委譲する。<code>localized_tables()</code> はテスト用に全表を列挙する</td>
 </tr>
 </tbody>
 </table>
