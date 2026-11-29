@@ -68,7 +68,10 @@ ServiceRequest への `basedOn` を持つことを要求する
   置き換えられた旧 order を停止する POST_ENCOUNTER enricher。同一薬剤
   または登録済の class 切替 (β ラクタム同士の切替など) を対象とし、切替の
   投与枠にある旧薬剤の投与を落とし (`_supersede_thresholds.py`)、同時刻に
-  出た重複 order を取り消し、単回投与は対象外とする。Issue #2983。新 order は
+  出た重複 order を取り消し、単回投与は対象外とする。Issue #2983。同時に出て
+  記載された投与期間が前後に続く 2 つの order (静注の投与期間と経口への切り替え)
+  は重複でなく連続とし、退院以後に開始する予定で投与の無い order は取り消す。
+  Issue #4095。新 order は
   置き換えたその薬剤の最も新しい order を先行 order とし、置き換えられた order は
   切替より後に終わらない。Issue #4041。その前に
   `drop_doses_after_stop` が、各 order をその後の最初の `DISCONTINUE:` 中止

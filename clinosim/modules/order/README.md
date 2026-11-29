@@ -77,7 +77,10 @@ ServiceRequest.
   beta-lactam replacing another — drops the replaced drug's dose in the
   switch's administration slot (`_supersede_thresholds.py`), cancels an
   order duplicating one placed at the same time, and leaves one-time doses
-  alone, Issue #2983; the new order names the latest order of the drug it
+  alone, Issue #2983; two orders written together whose stated periods follow
+  each other (an IV course and its oral step-down) are a sequence, not a
+  duplicate, and a never-given order that was to start after the discharge is
+  cancelled, Issue #4095; the new order names the latest order of the drug it
   replaces as its prior order and the replaced order never ends after the
   switch, Issue #4041; before it, `drop_doses_after_stop` ends every order at
   the first `DISCONTINUE:` stop marker of its drug after it and removes the doses

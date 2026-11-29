@@ -9,7 +9,9 @@ links the new order to it (``Order.prior_order_id`` →
 switch's administration slot (``SWITCH_SLOT_WINDOW_MIN`` before the switch)
 is replaced by the new drug's dose. An order that would supersede one placed
 at the same time is a duplicate of it: it is cancelled and its
-administrations dropped (Issue #2983).
+administrations dropped (Issue #2983), unless their stated administration
+periods do not overlap: an IV course and the oral step-down written with
+it to start at the course's end are a sequence (Issue #4095).
 
 Runs after the daily loop, like ``discontinue_flip``: the per-day MAR
 generation has finished, so stopping an order here moves no random draw
@@ -18,7 +20,7 @@ generation has finished, so stopping an order here moves no random draw
 
 from __future__ import annotations
 
-from datetime import timedelta
+from datetime import datetime, time, timedelta
 from functools import cache
 from pathlib import Path
 from typing import Annotated, Any
@@ -192,6 +194,34 @@ def drop_doses_after_stop(orders: list[Any], administrations: list[Any]) -> list
     return kept
 
 
+def _stated_period(order: Any) -> tuple[datetime, datetime | None]:
+    """The administration period an order states when it is written: from its
+    time, or ``administer_from`` when later, until ``administer_until`` (a
+    lead-in's stated stop, Issue #4088) or else for its stated course
+    (``duration_days`` calendar days from the day it starts, the course
+    ``_generate_mar`` gives); ``None`` as the end when neither is stated
+    (open-ended)."""
+    start = order.ordered_datetime
+    first = getattr(order, "administer_from", None)
+    if first is not None and first > start:
+        start = first
+    until = getattr(order, "administer_until", None)
+    if until is not None:
+        return start, until
+    days = getattr(order, "duration_days", None)
+    return start, (datetime.combine(start.date() + timedelta(days=days), time()) if days else None)
+
+
+def _in_sequence(a: Any, b: Any) -> tuple[Any, Any] | None:
+    """``(first, then)`` when the stated periods of ``a`` and ``b``
+    (:func:`_stated_period`) do not overlap: the first ends at or before the
+    other starts (an IV course and the oral step-down written with it, Issue
+    #4095); else None."""
+    first, then = sorted((a, b), key=lambda o: _stated_period(o)[0])
+    end = _stated_period(first)[1]
+    return (first, then) if end is not None and end <= _stated_period(then)[0] else None
+
+
 def _end_replaced_orders(orders: list[Any], ended_at: dict[str, Any]) -> None:
     """An order a newer one replaced does not end after the switch (Issue
     #4041): an end already set by a later stop marker (``drop_doses_after_stop``)
@@ -248,6 +278,18 @@ def supersede_orders(orders: list[Any], administrations: list[Any]) -> list[Any]
             if not (old_id and _supersedes(new_id, old_id)):
                 continue
             if old.ordered_datetime == new.ordered_datetime:
+                sequence = _in_sequence(old, new)
+                count("supersede.same_time.sequence", when=sequence is not None)
+                if sequence is not None:
+                    # Issue #4095: written together for periods that follow
+                    # each other (an IV course, then its oral step-down): a
+                    # sequence, not a duplicate. The later order of the drug
+                    # records the earlier as its prior order.
+                    first, then = sequence
+                    if old_id == new_id and (not getattr(then, "prior_order_id", "") or then.order_id in linked):
+                        then.prior_order_id = first.order_id
+                        linked.add(then.order_id)
+                    continue
                 # Issue #2983: ordered together with an order it would replace
                 # (the same drug twice, two carbapenems) — a duplicate. The
                 # order given more often is kept (the earlier one on a tie).
@@ -306,7 +348,10 @@ def close_orders_at_discharge(encounters: list[Any], orders: list[Any], administ
     its last administration, or the discharge when it was never given. The
     FHIR MedicationRequest of an order with an end is ``completed`` (or keeps
     ``stopped``) and its timing carries ``boundsPeriod.end``. An ongoing stay
-    keeps its orders open. RNG-free.
+    keeps its orders open. An order never given whose stated start
+    (``administer_from``) is at or after the discharge never began (an oral
+    step-down planned after a stay that ended first, Issue #4095): it is
+    cancelled, with no end. RNG-free.
     """
     discharge = _finished_stays(encounters)
     if not discharge:
@@ -322,6 +367,12 @@ def close_orders_at_discharge(encounters: list[Any], orders: list[Any], administ
             continue
         end = discharge.get(str(getattr(order, "encounter_id", "") or ""))
         if end is None or getattr(order, "status", None) == OrderStatus.CANCELLED:
+            continue
+        start = getattr(order, "administer_from", None)
+        never_began = str(order.order_id) not in last_given and start is not None and start >= end
+        count("supersede.discharge.planned_start_after_discharge", when=never_began)
+        if never_began:
+            order.status = OrderStatus.CANCELLED
             continue
         last = last_given.get(str(order.order_id))
         # Issue #4088: a lead-in order given until its stated end (the heparin

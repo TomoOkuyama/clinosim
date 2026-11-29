@@ -2,7 +2,9 @@
 #
 # A second order for the same drug in an encounter replaces the first (a
 # dose or frequency change ends the previous order); two such orders placed
-# at the same time are duplicates and the second is cancelled (Issue #2983). Besides that, an
+# at the same time are duplicates and the second is cancelled (Issue #2983),
+# unless their stated administration periods follow each other (an IV course
+# and its oral step-down, Issue #4095). Besides that, an
 # escalation to a drug of `new_class` stops any active order whose drug is
 # in one of `stops` (the earlier agent's administrations end at the switch).
 # Only escalations clinicians make as a replacement are listed here: an
