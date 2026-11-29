@@ -327,7 +327,14 @@ scenarios:
     archetype: treatment_resistant
     patient: {age: 81, sex: F}
     expect:
-      all: [discharge.held.ventricular_rate]
+      all:
+        - discharge.held.ventricular_rate
+        - ventricular_rate.arrival.presenting
+        - ventricular_rate.course.built
+        - ventricular_rate.course.read
+        - ventricular_rate.course.falling
+        - ventricular_rate.first_dose.searched
+        - ventricular_rate.first_dose.found
 
   # An acute myocardial infarction in a patient with atrial fibrillation (an
   # oral anticoagulant at home) and coronary disease: the discharge
