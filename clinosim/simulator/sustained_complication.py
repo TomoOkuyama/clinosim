@@ -23,8 +23,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Any
 
-from pydantic import BaseModel, ConfigDict, Field, model_validator
-
+from clinosim.modules.clinical_course.complication_entry import SustainedEffectSpec
 from clinosim.modules.physiology.engine import apply_state_delta
 from clinosim.types.clinical import PhysiologicalState
 
@@ -32,26 +31,6 @@ from clinosim.types.clinical import PhysiologicalState
 # a complication that fires while its driver is already near the release point
 # still has a span to fall across.
 _MIN_DRIVER_SPAN = 0.05
-
-
-class SustainedEffectSpec(BaseModel):
-    """One ``sustained_state`` entry of a complication."""
-
-    model_config = ConfigDict(extra="forbid", frozen=True)
-
-    level: float = Field(gt=0.0, le=1.0)
-    # The held amount follows a driver state variable ...
-    driver: str | None = None
-    release_below: float = Field(default=0.0, ge=0.0, lt=1.0)
-    # ... or, without a driver, falls by ``fade_per_day`` a day once ``full_days`` have passed.
-    fade_per_day: float | None = Field(default=None, gt=0.0)
-    full_days: int = Field(default=0, ge=0)
-
-    @model_validator(mode="after")
-    def _driver_or_fade(self) -> SustainedEffectSpec:
-        if (self.driver is None) == (self.fade_per_day is None):
-            raise ValueError("a sustained effect names exactly one of driver and fade_per_day")
-        return self
 
 
 @dataclass

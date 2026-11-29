@@ -102,6 +102,11 @@ from clinosim.modules.clinical_course.delirium import (
     delirium_token_code,             # (token) -> code or ""
     delirium_rules,                  # () -> DeliriumRules (reference_data/delirium_derivation.yaml)
 )
+from clinosim.modules.clinical_course.complication_entry import (
+    validate_complication_entries,   # (disease_id, entries, *, source="") -> None — fail-loud shape check of a protocol's complication blocks, entries untouched (Issue #4138)
+    ComplicationEntry,               # model of one complication block (extra="forbid", strict; nested ComplicationDetection / ComplicationRiskFactor / SustainedEffectSpec)
+    SustainedEffectSpec,             # model of one `sustained_state` entry (read by simulator/sustained_complication.py)
+)
 ```
 
 ## Determinism
@@ -147,6 +152,7 @@ from clinosim.modules.clinical_course.delirium import (
   `protocol_codes` entry names a protocol that declares the token).
 - `numpy` — `np.random.Generator`; `yaml`.
 - `clinosim.modules.disease` — also `KNOWN_MODIFIER_CONDITIONS` (lazy, in-function import).
+- `clinosim.modules.disease.reference_ids` — `disease_yaml_path` (lazy import in `complication_entry.validate_complication_entries`, to name the file of a rejected block).
 
 ## Constants and configuration
 
@@ -198,6 +204,12 @@ from clinosim.modules.clinical_course.delirium import (
   unknown archetype name, ships a modifier with a malformed
   `condition` string, or uses an unknown complication risk factor —
   silent-no-op prevention.
+- **Complication block shape** (`complication_entry.validate_complication_entries`,
+  called from `clinosim/modules/disease/protocol.py` before the risk-factor
+  check, Issue #4138): every block of a disease YAML's `complications:` list is
+  checked by `ComplicationEntry` (unknown keys, wrong types and `null` values
+  fail, naming the file, the block and the key path); the protocol keeps the
+  blocks as written, so an absent key still means the engine fallback.
 
 ## Directory contents
 
@@ -210,6 +222,7 @@ clinosim/modules/clinical_course/
   _complication_risk_conditions.py   complication risk-factor vocabulary + ComplicationContext (Issue #2093)
   complications.py       complication-event schema helpers (moved from simulator/, Issue #3991)
   complication_labels.py             complication_label: the display label of a complication token (Issue #3992)
+  complication_entry.py              ComplicationEntry: the model of one complication block of a disease protocol (Issue #4138)
   delirium.py            delirium derived from persistent reduced AVPU in a patient with
                          high delirium_susceptibility: complication entry (onset,
                          duration, resolution) and ICD-10-CM / ICD-10 F05 as a
@@ -258,6 +271,7 @@ has no seed offset in `ENRICHER_SEED_OFFSETS`.
 | Inpatient encounter | [`clinosim/simulator/inpatient.py`](../../simulator/inpatient.py) (`~L12`, `~L643`) | Calls `select_archetype` at admission, writes the result to `encounter.clinical_course_archetype`. |
 | Daily loop | [`clinosim/simulator/daily_loop.py`](../../simulator/daily_loop.py) (`~L21`) | Calls `get_daily_directive` → `compute_diagnosis_effectiveness` / `apply_diagnosis_modifier` → `natural_recovery_directive` per admission day and feeds the summed directive into `physiology.update`; calls `evaluate_complications` with a `ComplicationContext`. |
 | Disease-protocol integration | [`clinosim/modules/disease/protocol.py`](../disease/protocol.py) | Load-time runs `validate_archetype_modifiers`, `validate_course_archetypes` and `validate_complication_risk_factors` on every disease YAML. |
+| Complication block shape | [`clinosim/modules/disease/protocol.py`](../disease/protocol.py) | Load-time runs `validate_complication_entries` on every disease YAML (Issue #4138). |
 
 ## Testing
 
@@ -280,6 +294,8 @@ Individual files:
   — risk-factor vocabulary / context resolution (Issue #2093).
 - [`tests/unit/test_symptom_recovery_effectiveness.py`](../../../tests/unit/test_symptom_recovery_effectiveness.py)
   — `natural_recovery_directive` symptom-axis scaling (Issue #2097).
+- [`tests/unit/modules/clinical_course/test_complication_entry_model_4138.py`](../../../tests/unit/modules/clinical_course/test_complication_entry_model_4138.py)
+  — complication block model; the loaded lists serialize as written (Issue #4138).
 
 ## Ownership
 
