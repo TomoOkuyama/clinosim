@@ -2641,6 +2641,11 @@
 <td><code>modules/triage/engine.py::ed_phase_window</code> / <code>ed_arrival</code></td>
 <td><code>tests/unit/modules/triage/test_ed_phase_window_4137.py</code></td>
 </tr>
+<tr>
+<td>The three remaining sites that derived the ED phase by hand now call the helper of the row above (Issue #4144): the last-known-well anchor of a via-ED stroke admission and the ED work-up order period (<code>ed_period</code>, whose instants stay closed and are only clamped to afterwards) in <code>simulator/inpatient.py</code>, and the start of the ED note's period in <code>ed_note.py</code> (<code>_ed_window</code>, ending at the authoring time). <code>admitted_ed_stay()</code> is therefore called only in <code>triage/engine.py</code>.</td>
+<td><code>modules/triage/engine.py::ed_phase_window</code> / <code>ed_arrival</code></td>
+<td><code>tests/unit/modules/triage/test_ed_phase_window_4137.py</code></td>
+</tr>
 </tbody>
 </table>
 <p>The allowance table (<code>rules/temporal_allowances.yaml</code>) sits in a subdirectory of <code>encounter/reference_data/</code> because every <code>*.yaml</code> directly in that directory is loaded as an encounter condition (<code>protocol.py::load_all_encounter_conditions</code>, <code>simulator/enumerate.py</code>, <code>modules/procedure/engine.py</code>). Each entry names an item class, the hours it may follow the end, optionally the encounter types it applies to, and its reason; <code>basis: modelling</code> states that the bound is the simulator's own behaviour (no clinical source was read), <code>basis: source</code> requires the source. Today's entries, all modelling allowances:</p>
