@@ -2513,7 +2513,7 @@
 </tr>
 <tr>
 <td>抗血小板薬の代わりに鎮痛薬を出さない。抗血小板薬と経口抗凝固薬の規則(<code>vka-plus-antiplatelet</code>, <code>doac-plus-p2y12</code>, <code>doac-plus-aspirin</code>)には代替薬を設けず、<code>pain_management</code> の代替薬は抗血小板薬には出さない(<code>not_for_classes</code>)。系統上 NSAID でもあるアスピリンは、抗凝固薬 + NSAID の規則にも、心不全・CKD ステージ 4-5 の NSAID 規則にもかからない(<code>exclude_classes</code>)。プロトコルが <code>acs_antithrombotic_plan</code> を宣言する入院(急性心筋梗塞)では、経口抗凝固薬を服用中の患者の入院中の抗血小板薬は退院時の plan <code>triple_therapy_after_acs</code> に従う。アスピリンとクロピドグレルは plan の注意 note 付きで出し、他の P2Y12 阻害薬はクロピドグレルに置き換える。</td>
-<td><code>modules/drug_safety/engine.py</code>(<code>acs_plan_action</code>, <code>acs_plan_verdict</code>, <code>acs_plan_p2y12_alternative</code>, <code>acs_plan_p2y12_names</code>, <code>suggest_alternative</code>)、<code>simulator/medication_pipeline.py::apply_drug_safety_gate_to_orders</code>、<code>simulator/discharge_rx.py::limit_triple_antithrombotic</code></td>
+<td><code>modules/drug_safety/engine.py</code>(<code>acs_plan_action</code>, <code>acs_plan_verdict</code>, <code>acs_plan_p2y12_alternative</code>, <code>acs_plan_p2y12_names</code>, <code>suggest_alternative</code>)、<code>simulator/medication_pipeline.py::apply_drug_safety_gate_to_orders</code>、<code>modules/drug_safety/engine.py::limit_triple_antithrombotic</code></td>
 <td><code>tests/unit/drug_safety/test_antiplatelet_substitution_3234.py</code></td>
 </tr>
 <tr>
@@ -2789,8 +2789,8 @@
 </tr>
 <tr>
 <td>経口抗凝固薬があれば、退院時と在宅薬の有効化で、抗血小板 2 剤を抗凝固薬+クロピドグレルにし、アスピリンを短期にする。</td>
-<td><code>discharge_rx.py::limit_triple_antithrombotic</code>。計画は <code>contraindications.yaml</code> <code>triple_therapy_after_acs</code></td>
-<td><code>tests/unit/test_limit_triple_therapy_2717.py</code></td>
+<td><code>modules/drug_safety/engine.py::limit_triple_antithrombotic</code>。計画は <code>contraindications.yaml</code> <code>triple_therapy_after_acs</code></td>
+<td><code>tests/unit/modules/drug_safety/test_limit_triple_therapy_2717.py</code></td>
 </tr>
 <tr>
 <td>脳卒中プロトコルの <code>antithrombotic_plan</code> が、入院中と退院処方に一つの抗血栓療法を与える。経口抗凝固薬の適応がない患者はアスピリン(24-48 時間以内、負荷量のあと維持量)、軽症脳梗塞ではクロピドグレルを加える。適応のある患者(患者自身の慢性疾患リストにある心房細動。リストには集団モデルの心房細動と、<code>implied_chronic_prevalence.yaml</code> が脳卒中患者の一部に与える心房細動が入り、問題リスト・退院処方・ナラティブも同じリストを読む)は、抗凝固薬の開始日までアスピリン、その日からは抗凝固薬のみとし、退院処方は抗血小板薬なしで抗凝固薬を載せる。在宅で抗凝固薬を服用中の患者には何も加えない。出血性変化があれば実行中の薬剤を止める。退院処方の抗血栓薬は維持量(負荷量の文言なし)。抗凝固薬は患者 ID とエンカウンター ID のハッシュで選び、入院中と退院時で同じ薬になる。</td>
