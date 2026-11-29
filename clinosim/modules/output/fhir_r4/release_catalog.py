@@ -256,8 +256,8 @@ def _route_tokens() -> list[str]:
     the route translation table names, and the route abbreviations the route
     classes list; of these, the ones that name a route class."""
     from clinosim.codes.drugs import class_routes, route_class
+    from clinosim.codes.route import KNOWN_ROUTE_VOCABULARY
     from clinosim.modules.output.fhir_r4.lib.localization import ROUTE_TEXT
-    from clinosim.modules.output.fhir_r4.lib.reference_data import KNOWN_ROUTE_VOCABULARY
 
     abbreviations = {r for routes in class_routes().values() for r in routes if r.isascii() and r == r.upper()}
     tokens = {*KNOWN_ROUTE_VOCABULARY, *ROUTE_TEXT.entries(), *abbreviations}

@@ -10,6 +10,7 @@ from functools import cache
 from pathlib import Path
 from typing import Any
 
+from clinosim.codes.route import ROUTE_ALIASES, ROUTE_SNOMED
 from clinosim.codes.ucum import ucum_quantity
 from clinosim.countries import lang_for
 from clinosim.datafiles import load_data_yaml
@@ -22,10 +23,6 @@ from clinosim.modules.output.fhir_r4.lib.localization import (
     ROUTE_TEXT,
     _localize_dosage_terms,
     localize_dose_text,
-)
-from clinosim.modules.output.fhir_r4.lib.reference_data import (
-    _ROUTE_ALIASES,
-    _ROUTE_SNOMED,
 )
 
 __all__ = [
@@ -43,12 +40,12 @@ def build_route_concept(raw_route: str | None, country: str) -> dict[str, Any] |
     """Build the FHIR route `CodeableConcept` for a raw route value, or None if absent.
 
     SINGLE lookup point for route → SNOMED across every FHIR builder (Issue #458).
-    Two independent `_ROUTE_SNOMED.get(...)` sites previously existed — one in
+    Two independent `ROUTE_SNOMED.get(...)` sites previously existed — one in
     `build_dosage_instruction` (MedicationRequest) and one in `_build_medication_admin`
     (MedicationAdministration) — and the same missing-alias defect landed on both,
     producing 166 text-only elements on the MAR path versus 6 on the MR path. Anything
     reading a route MUST come through here; `tests/unit/output/
-    test_fhir_route_alias_resolution.py` fails if a builder reaches for `_ROUTE_SNOMED`
+    test_fhir_route_alias_resolution.py` fails if a builder reaches for `ROUTE_SNOMED`
     again. Sibling of the `classify_lab_specs` / `scenario_flags_from_protocol`
     single-edit-point pattern.
 
@@ -58,7 +55,7 @@ def build_route_concept(raw_route: str | None, country: str) -> dict[str, Any] |
     `MedicationAdministration.dosage.text`. `TypeError` at call time is preferable to
     silent locale drift.
 
-    Resolution order: canonical key, then `_ROUTE_ALIASES` (author abbreviations such as
+    Resolution order: canonical key, then `ROUTE_ALIASES` (author abbreviations such as
     `INH` / `NEB`). Case is normalised here so call sites do not each carry `.upper()`.
     The JA lookup uses the CANONICAL form, so `INHALATION` (alias) → `INHALED`
     (canonical) → `"吸入"`, not a raw miss.
@@ -73,7 +70,7 @@ def build_route_concept(raw_route: str | None, country: str) -> dict[str, Any] |
     An unresolvable route yields `{"text": text_value}` with no `coding`. That is
     deliberate: routes needing a NEW SNOMED code (`NASAL`, `NG`, `CATHETER`, …) must be
     verified per-code against an authoritative terminology server, never aliased onto
-    a nearby code — see the note on `_ROUTE_ALIASES`. The `text` is still localized for
+    a nearby code — see the note on `ROUTE_ALIASES`. The `text` is still localized for
     JP so `NG` reads `経鼻` in JP output rather than the English abbreviation.
 
     Note: no `.strip()`. Behaviour is intentionally byte-identical to the two call sites
@@ -83,8 +80,8 @@ def build_route_concept(raw_route: str | None, country: str) -> dict[str, Any] |
     route = (raw_route or "").upper()
     if not route:
         return None
-    canonical = _ROUTE_ALIASES.get(route, route)
-    snomed = _ROUTE_SNOMED.get(canonical)
+    canonical = ROUTE_ALIASES.get(route, route)
+    snomed = ROUTE_SNOMED.get(canonical)
     # Route text in the output language (translation table keyed by the
     # canonical token); English keeps the author's wording (Issue #2459).
     text_value = ROUTE_TEXT.get(canonical, lang_for(country), fallback=route)
@@ -96,7 +93,7 @@ def build_route_concept(raw_route: str | None, country: str) -> dict[str, Any] |
 
 
 def canonicalize_route(raw_route: str | None) -> str:
-    """Return the canonical `_ROUTE_SNOMED` key for a raw route (upper + alias-resolved).
+    """Return the canonical `ROUTE_SNOMED` key for a raw route (upper + alias-resolved).
 
     Same normalization `build_route_concept` performs internally, exposed as a helper
     for downstream code that needs to gate behavior on the canonical route WITHOUT
@@ -104,7 +101,7 @@ def canonicalize_route(raw_route: str | None) -> str:
 
     Motivating call site: `_build_medication_admin`'s infusion-pump gate
     (`_is_infusion = canonical == "IV" and ...`). Comparing the raw upper form is
-    fragile — adding an alias like `INTRAVENOUS: "IV"` to `_ROUTE_ALIASES` would
+    fragile — adding an alias like `INTRAVENOUS: "IV"` to `ROUTE_ALIASES` would
     silently break the gate (raw `INTRAVENOUS` != `"IV"`), losing every
     `resource["device"]` reference on IV continuous infusions. Same J5 pattern this
     PR is fixing elsewhere — the gate must resolve the alias first.
@@ -122,7 +119,7 @@ def canonicalize_route(raw_route: str | None) -> str:
     route = (raw_route or "").upper()
     if not route:
         return ""
-    return _ROUTE_ALIASES.get(route, route)
+    return ROUTE_ALIASES.get(route, route)
 
 
 def _validate_route_maps() -> None:
@@ -131,21 +128,21 @@ def _validate_route_maps() -> None:
     Same silent-no-op class as PR #90 — see `_validate_narrow_ladder` / `_validate_hai_*`
     for sibling shape. Two invariants:
 
-    1. `ROUTE_TEXT.keys() ⊇ _ROUTE_SNOMED.keys()` — every canonical SNOMED route MUST
-       have a JP translation. A new `_ROUTE_SNOMED` entry without a companion
+    1. `ROUTE_TEXT.keys() ⊇ ROUTE_SNOMED.keys()` — every canonical SNOMED route MUST
+       have a JP translation. A new `ROUTE_SNOMED` entry without a companion
        `ROUTE_TEXT` entry would silently emit the English canonical on JP output.
-    2. `ROUTE_TEXT.keys() ∩ _ROUTE_ALIASES.keys() == ∅` — aliases are resolved to
+    2. `ROUTE_TEXT.keys() ∩ ROUTE_ALIASES.keys() == ∅` — aliases are resolved to
        canonical BEFORE the JA lookup, so an alias entry in `ROUTE_TEXT` is dead
        (never reached) and misleads authors into thinking coverage exists.
     """
     _route_text = ROUTE_TEXT.entries()
-    missing_ja = set(_ROUTE_SNOMED.keys()) - set(_route_text.keys())
+    missing_ja = set(ROUTE_SNOMED.keys()) - set(_route_text.keys())
     if missing_ja:
         raise ValueError(f"ROUTE_TEXT missing JP translation for canonical SNOMED routes: {sorted(missing_ja)}")
-    alias_in_ja = set(_route_text.keys()) & set(_ROUTE_ALIASES.keys())
+    alias_in_ja = set(_route_text.keys()) & set(ROUTE_ALIASES.keys())
     if alias_in_ja:
         raise ValueError(
-            f"ROUTE_TEXT contains alias keys — resolve via _ROUTE_ALIASES to canonical first: {sorted(alias_in_ja)}"
+            f"ROUTE_TEXT contains alias keys — resolve via ROUTE_ALIASES to canonical first: {sorted(alias_in_ja)}"
         )
 
 

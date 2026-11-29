@@ -171,8 +171,8 @@ schema / validation 失敗時に `ValueError` / Pydantic
   `FALLBACK_PROBABILITIES`)、`clinosim.modules.physiology.engine`
   (`validate_initial_state_impact`、
   `validate_complications_state_impact`)、
-  `clinosim.modules.output.fhir_r4.lib.reference_data`
-  (`validate_yaml_route_value`)、`clinosim.locale.text`
+  `clinosim.codes.route` (`iter_route_values`、
+  `validate_yaml_route_value`)、`clinosim.locale.text`
   (`resolve_text`)。
 - `clinosim.simulator` には依存しない (厳格な one-way 境界 —
   simulator が disease を読むだけで逆流しない)。

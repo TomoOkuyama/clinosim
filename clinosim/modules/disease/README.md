@@ -178,8 +178,8 @@ any schema or validation failure.
   `FALLBACK_PROBABILITIES`), `clinosim.modules.physiology.engine`
   (`validate_initial_state_impact`,
   `validate_complications_state_impact`),
-  `clinosim.modules.output.fhir_r4.lib.reference_data`
-  (`validate_yaml_route_value`), `clinosim.locale.text`
+  `clinosim.codes.route` (`iter_route_values`,
+  `validate_yaml_route_value`), `clinosim.locale.text`
   (`resolve_text`).
 - No dependency on `clinosim.simulator` (strict one-way boundary —
   simulator reads disease, never the other way).

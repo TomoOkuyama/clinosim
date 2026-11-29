@@ -17,7 +17,7 @@ from pathlib import Path
 from clinosim.codes.loader import display
 from clinosim.datafiles import load_data_yaml
 
-__all__ = ["snomed_display", "snomed_for", "snomed_for_phrase", "snomed_map"]
+__all__ = ["snomed_display", "snomed_for", "snomed_for_phrase", "snomed_map", "snomed_rows"]
 
 _MAPS = Path(__file__).parent / "data" / "snomed-maps.yaml"
 
@@ -36,6 +36,12 @@ def snomed_map(kind: str) -> dict[str, str]:
     if kind not in data:
         raise KeyError(f"snomed_map: unknown kind {kind!r}; expected one of {sorted(data)}")
     return {str(k): str(v) for k, v in (data[kind] or {}).items()}
+
+
+def snomed_rows(kind: str) -> dict[str, dict[str, str]]:
+    """``{key: {code, display}}`` for a ``codes/data/snomed-maps.yaml``
+    vocabulary, with the English display from ``snomed-ct.yaml`` (Issue #2258)."""
+    return {key: {"code": code, "display": snomed_display(code, "en") or ""} for key, code in snomed_map(kind).items()}
 
 
 def snomed_for(kind: str, key: str) -> str | None:

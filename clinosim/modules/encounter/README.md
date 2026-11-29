@@ -166,7 +166,7 @@ from clinosim.modules.encounter.discharge_outcome import discharge_outcome
 - `clinosim.types.encounter` — `Encounter`, `EncounterStatus`,
   `EncounterType`.
 - `hashlib.sha256` — encounter-id derivation.
-- `clinosim.modules.output.fhir_r4.lib.reference_data.validate_yaml_route_value`
+- `clinosim.codes.route` (`iter_route_values`, `validate_yaml_route_value`)
   — lazy import in the loaders for the `route:` vocabulary check.
 - `clinosim.modules.observation.engine` — `canonical_lab_name`,
   `lab_panel_components` (lazy; `ScreeningLab` test-name validation).

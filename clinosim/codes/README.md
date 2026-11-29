@@ -62,6 +62,20 @@ The per-system accessor modules (`bcp47`, `drugs`, `icd10`, `loinc`,
 `ucum`, `yj`, the rest of `valuesets`) are imported by module path, e.g.
 `from clinosim.codes.drugs import resolve_drug`.
 
+The medication-route vocabulary and the load-time validator of YAML route
+values (Issue #4008) are importable from `clinosim.codes.route`:
+
+```python
+from clinosim.codes.route import (
+    ROUTE_SNOMED,                  # canonical route token -> {code, display} (built from data/snomed-maps.yaml `route`)
+    ROUTE_ALIASES,                 # author abbreviation -> canonical ROUTE_SNOMED key (INH, INHALATION, NEB)
+    ROUTE_TEXT_ONLY_BY_DESIGN,     # frozenset of recognized routes that stay text-only
+    KNOWN_ROUTE_VOCABULARY,        # frozenset: union of the three above
+    iter_route_values,             # (data) -> Iterator[str]  every `route:` string of a nested YAML structure
+    validate_yaml_route_value,     # (raw_route, source) -> None  raises ValueError on an unknown route
+)
+```
+
 HL7 vocabulary StrEnums for the Encounter resource (Issue #562) —
 importable from `clinosim.codes.hl7_encounter`:
 
@@ -143,6 +157,7 @@ clinosim/codes/
   loinc.py                        LOINC display and coding
   medis.py                        MEDIS disease-name key numbers
   prefectures.py                  JIS X 0401 prefecture codes
+  route.py                        medication-route vocabulary and YAML route validator
   procedures.py                   procedure codes and names
   snomed.py                       SNOMED CT displays and internal-key maps
   snomed_concepts.py              named SNOMED CT concept constants

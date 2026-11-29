@@ -173,7 +173,7 @@ class HomeMedication:
 
     drug_name: str = ""  # canonical drug identifier (matches chronic YAML `drug`)
     drug_name_ja: str = ""  # optional JP display (from the drug catalog, Issue #2271)
-    route: str = ""  # PO | IV | SC | INH | NEB | ... — validated by #458's KNOWN_ROUTE_VOCABULARY
+    route: str = ""  # PO | IV | SC | INH | NEB | ... — validated by #458's clinosim.codes.route.KNOWN_ROUTE_VOCABULARY
     dose: str = ""  # freeform text carried through to Order.dose
     dose_quantity: float | None = None
     dose_unit: str = ""

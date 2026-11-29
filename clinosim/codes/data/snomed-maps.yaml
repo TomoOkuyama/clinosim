@@ -5,7 +5,7 @@
 # registered there with a display verified on tx.fhir.org $lookup.
 
 # Order route (upper-case canonical token; aliases such as INH / NEB resolve
-# to these in modules/output/fhir_r4/lib/reference_data.py _ROUTE_ALIASES).
+# to these in clinosim/codes/route.py ROUTE_ALIASES).
 metadata:
   kind: map
   name: snomed-maps

@@ -1,6 +1,6 @@
 """Regression tests for MAR / MR route SNOMED code → display mapping.
 
-Locks the `_ROUTE_SNOMED` display strings against the SNOMED CT International
+Locks the `ROUTE_SNOMED` display strings against the SNOMED CT International
 authoritative default displays as accepted by the fhir-jp-validator tx-server.
 Adding a new route mapping without a matching entry here fails the guard so
 we cannot silently reintroduce the v4 chain #4 pattern (`Wrong Display Name
@@ -11,7 +11,7 @@ from __future__ import annotations
 
 import pytest
 
-from clinosim.modules.output.fhir_r4.lib.reference_data import _ROUTE_SNOMED
+from clinosim.codes.route import ROUTE_SNOMED
 
 pytestmark = pytest.mark.unit
 
@@ -48,14 +48,14 @@ _AUTHORITATIVE_SNOMED_ROUTE_DISPLAY: dict[str, str] = {
 _KNOWN_SEMANTIC_MISMATCH_ROUTE_KEYS: frozenset[str] = frozenset()
 
 
-@pytest.mark.parametrize("route_key,entry", sorted(_ROUTE_SNOMED.items()))
+@pytest.mark.parametrize("route_key,entry", sorted(ROUTE_SNOMED.items()))
 def test_route_snomed_display_matches_authoritative(route_key: str, entry: dict) -> None:
     if route_key in _KNOWN_SEMANTIC_MISMATCH_ROUTE_KEYS:
         pytest.skip(f"{route_key} pending follow-up (code selection, not display)")
     code = entry["code"]
     display = entry["display"]
     assert code in _AUTHORITATIVE_SNOMED_ROUTE_DISPLAY, (
-        f"New route code {code!r} added to _ROUTE_SNOMED without an authoritative-display "
+        f"New route code {code!r} added to ROUTE_SNOMED without an authoritative-display "
         f"entry in this test — verify the SNOMED CT default display and register it here."
     )
     expected = _AUTHORITATIVE_SNOMED_ROUTE_DISPLAY[code]
@@ -69,17 +69,17 @@ def test_inhalation_routes_use_respiratory_tract_display() -> None:
     """Chain #4 regression: INHALED / NEBULIZED must not re-emit the
     non-registered 'Inhalation' synonym for SNOMED 447694001."""
     for k in ("INHALED", "NEBULIZED"):
-        assert _ROUTE_SNOMED[k]["code"] == "447694001"
-        assert _ROUTE_SNOMED[k]["display"] == "Respiratory tract route"
+        assert ROUTE_SNOMED[k]["code"] == "447694001"
+        assert ROUTE_SNOMED[k]["display"] == "Respiratory tract route"
 
 
 def test_sl_uses_authoritative_sublingual_code() -> None:
     """#311 session 60:SL は authoritative Sublingual code 37839007 を使用。
     37161004 は Rectal(silent-code-substitution bug、session 45+ pattern
     で v6 で 13 件 error として顕在化)。"""
-    assert _ROUTE_SNOMED["SL"]["code"] == "37839007"
+    assert ROUTE_SNOMED["SL"]["code"] == "37839007"
     # 37161004 は Rectal 専用として PR entry のみが使用。
-    assert _ROUTE_SNOMED["PR"]["code"] == "37161004"
-    assert _ROUTE_SNOMED["SL"]["code"] != _ROUTE_SNOMED["PR"]["code"], (
+    assert ROUTE_SNOMED["PR"]["code"] == "37161004"
+    assert ROUTE_SNOMED["SL"]["code"] != ROUTE_SNOMED["PR"]["code"], (
         "SL と PR が同じ SNOMED code を使うのは semantic-mismatch(session 60 #311 で fix 済)"
     )

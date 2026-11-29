@@ -93,7 +93,7 @@ Issue #3031) / `condition_stage_display` (病期ラベル、
   `data_table`)。
 - 関数内の遅延 import: `clinosim.codes.drugs` と
   `clinosim.codes.system_key_for` (薬剤カタログ union / 薬剤コード
-  lookup)、`clinosim.modules.output.fhir_r4.lib.reference_data`
+  lookup)、`clinosim.codes.route`
   (`chronic_medications.yaml` の route 語彙検証)。consumer 側が返却
   dict を自身の型に渡します。
 

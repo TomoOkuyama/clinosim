@@ -2,7 +2,7 @@
 
 Pre-fix: a YAML author could add `route: TRANSDERMAL` (or a typo like
 `route: PPO`) to any disease / encounter / chronic-medications YAML and the
-simulation would ship green. Runtime `_ROUTE_SNOMED.get(route)` returned
+simulation would ship green. Runtime `ROUTE_SNOMED.get(route)` returned
 None and the FHIR builder silently emitted `{"text": VALUE}` with no
 `coding` — the exact silent-no-op class CLAUDE.md documents under
 "Import-time canonical-constants validation".
@@ -21,6 +21,14 @@ from __future__ import annotations
 
 import pytest
 
+from clinosim.codes.route import (
+    KNOWN_ROUTE_VOCABULARY,
+    ROUTE_ALIASES,
+    ROUTE_SNOMED,
+    ROUTE_TEXT_ONLY_BY_DESIGN,
+    iter_route_values,
+    validate_yaml_route_value,
+)
 from clinosim.locale.loader import load_chronic_medications
 from clinosim.modules.disease.protocol import (
     load_all_disease_protocols,
@@ -28,23 +36,15 @@ from clinosim.modules.disease.protocol import (
 from clinosim.modules.encounter.protocol import (
     load_all_encounter_conditions,
 )
-from clinosim.modules.output.fhir_r4.lib.reference_data import (
-    _ROUTE_ALIASES,
-    _ROUTE_SNOMED,
-    _ROUTE_TEXT_ONLY_BY_DESIGN,
-    KNOWN_ROUTE_VOCABULARY,
-    iter_route_values,
-    validate_yaml_route_value,
-)
 
 pytestmark = pytest.mark.unit
 
 
 def test_known_route_vocabulary_is_union_of_the_three_sources():
     """The exported vocabulary must equal canonical ∪ aliases ∪ by-design.
-    A drift (e.g. `_ROUTE_ALIASES` extended without the vocabulary being
+    A drift (e.g. `ROUTE_ALIASES` extended without the vocabulary being
     rebuilt) would let unknown values sneak through the validator."""
-    expected = set(_ROUTE_SNOMED.keys()) | set(_ROUTE_ALIASES.keys()) | set(_ROUTE_TEXT_ONLY_BY_DESIGN)
+    expected = set(ROUTE_SNOMED.keys()) | set(ROUTE_ALIASES.keys()) | set(ROUTE_TEXT_ONLY_BY_DESIGN)
     assert set(KNOWN_ROUTE_VOCABULARY) == expected
 
 
@@ -107,7 +107,7 @@ def test_validator_accepts_by_design_text_only_values():
     """The by-design text-only set (PROCEDURAL / CATHETER / NASAL etc.)
     intentionally emits `text` without coding — they must not fail
     validation just because they lack a SNOMED code."""
-    for value in _ROUTE_TEXT_ONLY_BY_DESIGN:
+    for value in ROUTE_TEXT_ONLY_BY_DESIGN:
         validate_yaml_route_value(value, source="test")
 
 

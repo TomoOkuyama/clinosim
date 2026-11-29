@@ -177,7 +177,7 @@ Governing guide: [`fhir-data-generation-logic.ja.md`](fhir-data-generation-logic
 | `clinosim/modules/output/fhir_r4/lib/common.py` `display_entry(text)` | `{"display": text}` または `{}`。Coding に空の display を入れない。 |
 | `clinosim/modules/output/fhir_r4/lib/common.py` `build_diagnosis_codeable_concept`, `severity_coding`, `survey_category`, `make_participant`, `build_reference_range`, `build_address`, `build_telecom`, `build_presented_form`, `map_encounter_status`, `entry` | Condition・Observation・Encounter・Patient・DiagnosticReport の定型部品。 |
 | `clinosim/modules/output/fhir_r4/lib/dosage.py` `build_dosage_instruction`, `build_route_concept`, `canonicalize_route`, `resolve_timing_repeat`, `is_as_needed_frequency`, `frequency_in_text`, `is_rate_unit`, `augment_iv_dosage_with_rate`, `map_mar_status` | 用法・経路・タイミング・投与ステータス。 |
-| `clinosim/modules/output/fhir_r4/lib/reference_data.py` `iter_route_values(data)` / `validate_yaml_route_value(...)` | プロトコル YAML の投与経路値をすべてたどり検証する。 |
+| `clinosim/codes/route.py` `iter_route_values(data)` / `validate_yaml_route_value(...)` | プロトコル YAML の投与経路値をすべてたどり検証する。 |
 | `clinosim/modules/output/fhir_r4/lib/fhir_time.py` `to_fhir_datetime` / `to_fhir_instant` / `to_fhir_date` / `to_fhir_deceased_datetime` / `tz_suffix_for_country` / `derive_meta_last_updated` | すべての FHIR の date・dateTime・instant (国のタイムゾーン付き)。 |
 | `clinosim/modules/output/fhir_r4/lib/ids.py` `derive_opaque_id` / `structural_key_system` / `wrap_as_identifier` | リソース id と、構造キーを往復できる identifier。 |
 | `clinosim/modules/output/fhir_r4/lib/ecs_extensions.py` `attach_ecs_institutional_extensions` / `build_ecs_institution_extension` / `build_ecs_department_extension` | JP eCS の医療機関・診療科 extension。 |
