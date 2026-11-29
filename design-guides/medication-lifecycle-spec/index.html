@@ -2763,6 +2763,11 @@
 <td><code>medication_pipeline.py</code> (<code>first_dose_spacing_sec</code>, <code>_generate_mar</code>); constants <code>simulator/_mar_thresholds.py</code> (<code>MAR_FIRST_DOSE_SPACING_FRACTION_OF_INTERVAL</code>, <code>MAR_STAT_DUPLICATE_AVOIDANCE_WINDOW_SEC</code>)</td>
 <td><code>tests/unit/simulator/test_first_dose_spacing_by_interval_4109.py</code></td>
 </tr>
+<tr>
+<td>Whether a scheduled inpatient dose is held is answered by one function in <code>drug_safety</code> with four checks in a fixed order: a vasopressor / inotrope infusion running at the dose (the infusions of the call's own orders), the hyperkalemia hold, the AKI course, the lactate course. Each applying check counts <code>mar_hold.&lt;kind&gt;</code> and the last one that applies gives the reason; a held dose overrides a refusal. <code>MarHolds</code> is built once per <code>_generate_mar</code> call from its arguments (only the main daily call passes the potassium hold, the AKI course and the lactate course; the complication, vasopressor and unknown-condition calls pass none), and which checks can hold a drug is decided once per order, from the drug as ordered. Both inpatient loops (<code>_run_daily_loop</code>, <code>_simulate_unknown_condition</code>) chart through <code>_generate_mar</code> and then <code>apply_vital_holds</code>, so a hold rule added there reaches both (Issue #4135).</td>
+<td><code>modules/drug_safety/mar_holds.py::mar_hold_reason</code>, <code>MarHolds</code>, <code>mar_hold_flags</code>; <code>medication_pipeline.py::_generate_mar</code></td>
+<td><code>tests/unit/modules/drug_safety/test_mar_hold_reason_4135.py</code>, <code>tests/unit/simulator/test_mar_hold_both_loops_4135.py</code></td>
+</tr>
 </tbody>
 </table>
 <h2 id="5-stopping-orders">5. Stopping orders<a class="headerlink" href="#5-stopping-orders" title="Permanent link">&para;</a></h2>

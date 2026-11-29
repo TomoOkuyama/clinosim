@@ -3209,6 +3209,10 @@
 <td><code>clinosim/simulator/daily_loop.py</code> <code>chart_new_orders(stay, run, orders, day, seed, renal=None)</code></td>
 <td>Charting the doses of the day of orders started during a hospital day (a vasopressor response, a complication's antibiotic or treatment) with the stay's arguments and a generator of its own from the named seed, so no draw of the stay's stream is added; <code>renal</code> is passed to the MAR only when given (Issue #4133).</td>
 </tr>
+<tr>
+<td><code>clinosim/modules/drug_safety/mar_holds.py</code> <code>mar_hold_reason(drug, scheduled, holds, flags=None)</code> / <code>mar_hold_flags(drug, holds)</code> / <code>MarHolds</code></td>
+<td>Whether a scheduled inpatient dose is held (vasoactive infusion, potassium, AKI, lactate; the last applying check gives the reason) — the MAR asks this, never the four checks inline (Issue #4135).</td>
+</tr>
 </tbody>
 </table>
 <h2 id="8-fhir-building-layer-4">8. FHIR building (Layer 4)<a class="headerlink" href="#8-fhir-building-layer-4" title="Permanent link">&para;</a></h2>

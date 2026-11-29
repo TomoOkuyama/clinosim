@@ -2763,6 +2763,11 @@
 <td><code>medication_pipeline.py</code> (<code>first_dose_spacing_sec</code>、<code>_generate_mar</code>)、定数 <code>simulator/_mar_thresholds.py</code> (<code>MAR_FIRST_DOSE_SPACING_FRACTION_OF_INTERVAL</code>、<code>MAR_STAT_DUPLICATE_AVOIDANCE_WINDOW_SEC</code>)</td>
 <td><code>tests/unit/simulator/test_first_dose_spacing_by_interval_4109.py</code></td>
 </tr>
+<tr>
+<td>入院中の予定投与を保留するかは、<code>drug_safety</code> の 1 つの関数が固定順の 4 つのチェックで判定する: その投与の時点で動いている昇圧薬・強心薬の持続静注 (呼び出し自身のオーダーの持続静注)、高カリウム血症による休薬、AKI の経過、乳酸の経過。当てはまったチェックはそれぞれ <code>mar_hold.&lt;kind&gt;</code> を数え、最後に当てはまったチェックが理由になる。保留は拒薬より優先する。<code>MarHolds</code> は <code>_generate_mar</code> の呼び出しごとにその引数から 1 回作り (カリウムによる休薬、AKI の経過、乳酸の経過を渡すのは日次の主呼び出しだけで、合併症・昇圧薬・未知疾患の呼び出しは渡さない)、どのチェックがその薬を保留しうるかはオーダーごとに、オーダーされた薬から 1 回決める。2 つの入院ループ (<code>_run_daily_loop</code>、<code>_simulate_unknown_condition</code>) はどちらも <code>_generate_mar</code> のあと <code>apply_vital_holds</code> で MAR を作るので、そこに加えた保留規則は両方に届く (Issue #4135)。</td>
+<td><code>modules/drug_safety/mar_holds.py::mar_hold_reason</code>、<code>MarHolds</code>、<code>mar_hold_flags</code>。<code>medication_pipeline.py::_generate_mar</code></td>
+<td><code>tests/unit/modules/drug_safety/test_mar_hold_reason_4135.py</code>、<code>tests/unit/simulator/test_mar_hold_both_loops_4135.py</code></td>
+</tr>
 </tbody>
 </table>
 <h2 id="5-オーダーの中止">5. オーダーの中止<a class="headerlink" href="#5-オーダーの中止" title="Permanent link">&para;</a></h2>
