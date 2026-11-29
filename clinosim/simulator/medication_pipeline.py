@@ -62,6 +62,7 @@ from clinosim.modules.renal.aki_response import (
 from clinosim.modules.renal.renal_antibiotic_dose import RenalDoseContext, apply_renal_dose, keeps_first_dose
 from clinosim.modules.staff.engine import FALLBACK_NURSE_ID, StaffRoster, assign_staff
 from clinosim.simulator._mar_thresholds import (
+    MAR_FIRST_DOSE_SPACING_FRACTION_OF_INTERVAL,
     MAR_JITTER_MEAN_MIN,
     MAR_JITTER_STD_MIN,
     MAR_PATIENT_REFUSAL_PROBABILITY,
@@ -1033,6 +1034,18 @@ def _first_dose_time(
     return None
 
 
+def first_dose_spacing_sec(interval_hours: float) -> float:
+    """Seconds after a first dose given off the schedule (``_first_dose_time``)
+    within which the next scheduled slot of the same order is not given (Issue
+    #4109): ``MAR_FIRST_DOSE_SPACING_FRACTION_OF_INTERVAL`` of the order's dosing
+    interval, never less than ``MAR_STAT_DUPLICATE_AVOIDANCE_WINDOW_SEC`` (an
+    interval shorter than three hours keeps the 90-minute window)."""
+    return max(
+        float(MAR_STAT_DUPLICATE_AVOIDANCE_WINDOW_SEC),
+        MAR_FIRST_DOSE_SPACING_FRACTION_OF_INTERVAL * interval_hours * 3600,
+    )
+
+
 def _generate_mar(
     patient: PatientProfile,
     orders: list[Order],
@@ -1201,10 +1214,15 @@ def _generate_mar(
             if day < _order_day or (day - _order_day) % _interval:
                 continue
             admin_hours = [8]
+            interval_hours = 24.0 * _interval
         elif _scheduled_h:
             admin_hours = list(range(0, 24, _scheduled_h))  # q6h / q8h clinical override
+            interval_hours = float(_scheduled_h)
         elif _freq_per_day and _freq_per_day > 0:
             admin_hours = _admin_hours_from_frequency(int(_freq_per_day))
+            # The prescribed interval (q2h, a continuous infusion: shorter than
+            # the q4h slots it is charted on, so the 90-minute floor holds).
+            interval_hours = 24.0 / float(_freq_per_day)
         else:
             # Fallback (unresolvable frequency).
             if (_drug is not None and _drug.default_interval_hours == 24) or route == "SC":
@@ -1215,6 +1233,7 @@ def _generate_mar(
                 admin_hours = [8, 20]
             else:
                 admin_hours = [8, 14, 20]  # TID default for PO
+            interval_hours = 24.0 / len(admin_hours)
 
         # seed=400 verification finding: Sepsis abx-within-3h
         # target (Surviving Sepsis / JSSCG bundle) was 34% because Day-0
@@ -1281,6 +1300,16 @@ def _generate_mar(
         # slot can follow a late-evening first dose by minutes.
         previous_first_dose = _off_schedule(day - 1) if day > 0 else None
         windows = [t for t in (first_dose_time, previous_first_dose) if t is not None]
+        # Issue #4109: a slot within half the dosing interval after the first
+        # dose is not given (90 minutes at least, on either side). The written
+        # first dose of a renally adjusted antibiotic keeps its documented rule
+        # (Issue #3971: a band given more than once a day keeps the order day's
+        # later slots), with the 90-minute window only.
+        spacing_sec = (
+            float(MAR_STAT_DUPLICATE_AVOIDANCE_WINDOW_SEC)
+            if first_dose is not None
+            else first_dose_spacing_sec(interval_hours)
+        )
 
         for hour in admin_hours:
             scheduled = datetime(admission_time.year, admission_time.month, admission_time.day, hour, 0) + timedelta(
@@ -1289,9 +1318,13 @@ def _generate_mar(
 
             if scheduled < given_from or (until is not None and scheduled >= until):
                 continue
-            # Skip the scheduled-grid slot if it is within 90min of the first
-            # dose to avoid a double administration back-to-back.
-            if any(abs((scheduled - t).total_seconds()) < MAR_STAT_DUPLICATE_AVOIDANCE_WINDOW_SEC for t in windows):
+            # Skip the scheduled-grid slot within the spacing after the first
+            # dose (or within 90 minutes before it) to avoid a double
+            # administration back-to-back.
+            if any(
+                -MAR_STAT_DUPLICATE_AVOIDANCE_WINDOW_SEC < (scheduled - t).total_seconds() < spacing_sec
+                for t in windows
+            ):
                 continue
             scheduled_times.append(scheduled)
 
