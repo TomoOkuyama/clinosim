@@ -44,3 +44,15 @@ allowances:
       (observation/microbiology.py, culture results; the HAI culture of
       hai/enricher.py 2 days after the onset), so a culture collected in the last
       days of a stay is reported after the discharge, by at most 3 days.
+  - item_class: newborn_screening_result
+    after_end_hours: 353
+    basis: modelling
+    reason: >-
+      A newborn metabolic screen is collected during the birth stay and reported
+      by the screening laboratory days later; the result stays on the birth
+      Encounter (the specimen was collected there and no reviewing encounter is
+      modelled). The bound is the longest modelled turnaround, from the end of
+      the stay to the end of the reporting window: 14 days (JP) and the reporting
+      hour 17 (newborn/reference_data/newborn_screening.yaml
+      metabolic_screen.result_turnaround, jp days 8-14, hour_range [9, 17];
+      the US turnaround of 2-7 days is shorter) = 14 x 24 + 17 = 353 hours.

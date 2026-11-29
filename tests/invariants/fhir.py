@@ -50,11 +50,13 @@ from pathlib import Path
 from typing import Any
 
 from clinosim.modules._shared import MED_STOP_ORDER_ID_MARKER
-from tests.invariants.cif import STOP_MARKER_PREFIX, parse_time
+from tests.invariants.cif import NEWBORN_SCREEN_KIND, STOP_MARKER_PREFIX, parse_time
 
 FHIR_SUBDIR = "fhir_r4"
 KEY_SYSTEM_PREFIX = "urn:clinosim:identifier:"
 """Identifier systems that carry the structural (CIF) key of a resource."""
+NEWBORN_SCREEN_REQUEST_KEY_SYSTEM = f"{KEY_SYSTEM_PREFIX}newborn-metabolic-screen-sr-key"
+"""The key system of the newborn metabolic screen request (``newborn/fhir_emit.py``)."""
 
 ENCOUNTER_TYPES = {
     "IMP": "inpatient",
@@ -205,6 +207,14 @@ def _lab_results(idx: _Index) -> dict[str, dict[str, Any]]:
     }
 
 
+def _is_newborn_screen_request(sr: Mapping[str, Any]) -> bool:
+    """The ServiceRequest of the newborn metabolic screen (its own structural key system)."""
+    return any(
+        ident.get("system") == NEWBORN_SCREEN_REQUEST_KEY_SYSTEM
+        for ident in ([sr["identifier"]] if isinstance(sr.get("identifier"), dict) else sr.get("identifier") or [])
+    )
+
+
 def _service_orders(idx: _Index) -> dict[str, dict[str, Any]]:
     """ServiceRequest id -> its CIF-shaped order."""
     panels, results = _lab_panels(idx), _lab_results(idx)
@@ -222,6 +232,7 @@ def _service_orders(idx: _Index) -> dict[str, dict[str, Any]]:
             "status": "cancelled" if sr.get("status") in CANCELLED_STATUSES else str(sr.get("status") or ""),
             "result": result,
             "panel_key": panels.get(sid, ""),
+            "result_kind": NEWBORN_SCREEN_KIND if _is_newborn_screen_request(sr) else "",
         }
     return orders
 

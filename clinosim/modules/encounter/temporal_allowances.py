@@ -35,6 +35,7 @@ TIMED_ITEM_CLASSES: tuple[str, ...] = (
     "order.therapy",
     "order.infection_control",
     "lab_result",
+    "newborn_screening_result",
     "administration",
     "vital_sign",
     "document",

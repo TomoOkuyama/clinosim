@@ -38,6 +38,8 @@ from clinosim.modules.triage.engine import admitted_ed_stay
 
 STOP_MARKER_PREFIX = "DISCONTINUE:"
 """``display_name`` prefix of a medication stop marker (the order that records a stop)."""
+NEWBORN_SCREEN_KIND = "newborn_screening"
+"""``result_kind`` of an order whose result is the newborn metabolic screen (a ``newborn_screening_result`` item)."""
 
 
 def parse_time(value: Any) -> datetime | None:
@@ -261,7 +263,8 @@ def _timed_items(view: RecordView) -> Iterator[TimedItem]:
             yield TimedItem(f"order.{o.get('order_type') or 'unknown'}", oid, at, eid)
         result = o.get("result") or {}
         if (at := parse_time(result.get("result_datetime"))) is not None:
-            yield TimedItem("lab_result", oid, at, str(result.get("encounter_id") or eid))
+            result_class = "newborn_screening_result" if o.get("result_kind") == NEWBORN_SCREEN_KIND else "lab_result"
+            yield TimedItem(result_class, oid, at, str(result.get("encounter_id") or eid))
     for mar in rec.get("medication_administrations") or []:
         if (at := administration_time(mar)) is not None:
             oid = str(mar.get("order_id") or "")
