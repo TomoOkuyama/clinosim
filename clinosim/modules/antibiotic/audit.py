@@ -54,7 +54,7 @@ from clinosim.modules.antibiotic.enricher import enrich_antibiotic
 from clinosim.modules.hai import HAI_TYPES, hai_icd10_code
 from clinosim.types.hai import HAIEvent
 
-# PR3b-2: All antibiotic susceptibility LOINC codes emitted by _append_hai_culture.
+# PR3b-2: All antibiotic susceptibility LOINC codes emitted by append_hai_culture.
 # These codes appear as Observation.code.coding[].code in FHIR output for
 # susceptibility Observations. Presence is verified by the combined proof
 # (clabsi_saureus_susceptibility_count=6 + vancomycin_is_S checks) rather than
@@ -188,7 +188,7 @@ def _antibiogram_firing_proof_checks() -> list[tuple[str, Any, Any]]:
     """Synthetic CLABSI/S. aureus → exact susceptibility count + vancomycin = S.
 
     Exercises the PR3b-2 chain end-to-end:
-      load_hai_antibiogram() → _append_hai_culture() → MicrobiologyResult.susceptibilities
+      load_hai_antibiogram() → append_hai_culture() → MicrobiologyResult.susceptibilities
 
     CLABSI/S. aureus (organism_snomed "3092008") has 6 antibiotic entries in
     hai_antibiogram.yaml: vancomycin, cefazolin, ceftriaxone, cefepime,
@@ -201,7 +201,7 @@ def _antibiogram_firing_proof_checks() -> list[tuple[str, Any, Any]]:
     """
 
     from clinosim.modules.hai import load_hai_antibiogram  # local: avoids circular import
-    from clinosim.modules.hai.enricher import _append_hai_culture  # private API; intentional
+    from clinosim.modules.hai.enricher import append_hai_culture
 
     rec: dict[str, Any] = {}
     ev = HAIEvent(
@@ -217,7 +217,7 @@ def _antibiogram_firing_proof_checks() -> list[tuple[str, Any, Any]]:
     )
     abg = load_hai_antibiogram()
     rng = determinism.default_rng(0)
-    _append_hai_culture(
+    append_hai_culture(
         rec,
         ev,
         {"specimen": "blood", "specimen_snomed": "119297000", "test_loinc": "600-7"},

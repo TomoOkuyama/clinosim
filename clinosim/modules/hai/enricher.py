@@ -188,12 +188,12 @@ def enrich_hai(ctx) -> None:
             )
             count(f"hai.event.{hai_type}")
             hai_events.append(ev)
-            _append_hai_culture(rec, ev, specimens_cfg[hai_type], onset_date, antibiogram_cfg, rng)
+            append_hai_culture(rec, ev, specimens_cfg[hai_type], onset_date, antibiogram_cfg, rng)
         if hai_events:
             get_or_create_container(rec, "extensions", dict)["hai"] = hai_events
 
 
-def _append_hai_culture(
+def append_hai_culture(
     rec,
     hai: HAIEvent,
     spec_cfg: dict,

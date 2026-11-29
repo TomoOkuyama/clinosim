@@ -166,7 +166,7 @@ def _organism_per_specimen(cohort: Cohort, country: str) -> dict[str, str]:
     non-mb-org ids, and non-canonical SNOMED URIs are skipped.
 
     Invariant (pr117-adv-2 Minor): 1 specimen → 1 organism. The PR3b-2
-    `_append_hai_culture` writer produces exactly one mb-org-* per
+    `append_hai_culture` writer produces exactly one mb-org-* per
     Specimen. If a future writer change produces multiple SNOMED
     organisms per specimen, the last-wins overwrite below would silently
     drop the earlier organism. Today's writer guarantees this never

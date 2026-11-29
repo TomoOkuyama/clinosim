@@ -65,12 +65,12 @@ def test_hai_culture_is_ordered_at_collection() -> None:
     from types import SimpleNamespace
 
     from clinosim.determinism import default_rng
-    from clinosim.modules.hai.enricher import _append_hai_culture
+    from clinosim.modules.hai.enricher import append_hai_culture
     from clinosim.modules.output.fhir_r4.labs.microbiology import culture_orders_for
 
     rec = SimpleNamespace(patient=SimpleNamespace(patient_id="p1"), encounters=[], microbiology=[], orders=[])
     hai = SimpleNamespace(encounter_id="ENC-1", hai_id="hai-1", hai_type="cauti", organism_snomed="112283007")
     spec = {"specimen": "urine", "specimen_snomed": "122575003", "test_loinc": "630-4"}
-    _append_hai_culture(rec, hai, spec, "2025-01-31", {}, default_rng(1))
+    append_hai_culture(rec, hai, spec, "2025-01-31", {}, default_rng(1))
     assert [o.display_name for o in rec.orders] == ["Urine_culture"]
     assert culture_orders_for(rec.microbiology[0], rec.orders) == rec.orders

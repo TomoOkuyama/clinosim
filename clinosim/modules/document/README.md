@@ -133,7 +133,7 @@ from clinosim.modules.document.engine import document_enricher
   (`resolve_current_narrative_dir`), `clinosim.modules.output.cif_writer`,
   `clinosim.modules.output.fhir_r4.*` (`CARE_TEAM_ID_PREFIX` and the
   `_bb_*` bundle builders for the CIF → FHIR no-drop matrix),
-  `clinosim.modules.triage.audit` (`_build_triage_severity_proof`),
+  `clinosim.modules.triage.audit` (`build_triage_severity_proof`),
   `clinosim.modules.document.narrative.passes`
   (`TemplateNarrativePass`).
 - `clinosim.modules.clinical_course` — `complication_diagnosis_code`, `complication_label`, `complication_names`, `diagnosis_category`, `normalized_complications`.

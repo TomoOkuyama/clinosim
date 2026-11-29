@@ -195,7 +195,7 @@ clinosim/modules/triage/
 | --- | --- | --- |
 | Enricher registry | [`clinosim/simulator/enrichers.py`](../../simulator/enrichers.py) (`register_builtin_enrichers`) | POST_ENCOUNTER order=93 登録。 |
 | Audit registry | [`clinosim/modules/triage/audit.py`](audit.py) | AD-60 audit plug-in — canonical-constants cross-check + firing proof。 |
-| Document module audit | [`clinosim/modules/document/audit.py`](../document/audit.py) | triage level proof を `_build_triage_severity_proof` に委譲。 |
+| Document module audit | [`clinosim/modules/document/audit.py`](../document/audit.py) | triage level proof を `build_triage_severity_proof` に委譲。 |
 | ED narrative renderer | [`clinosim/modules/document/narrative/renderers/`](../document/narrative/renderers/) | `ed_triage_note.py`、`_ed_helpers.py`、`section_builders/ed_note.py` が `encounter.triage_data` を read。 |
 
 ## テスト
