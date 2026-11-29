@@ -5,7 +5,7 @@ changes. Groups the 5 per-day physiological-observation producers plus
 their supporting frozensets into a single topic-owned module.
 
 The functions here consume the master RNG in a specific order (the
-`_generate_vitals` inner `_emit` closure calls `_o2_for` and `_loc_for`
+`_generate_vitals` inner `_emit` closure calls `_o2_for` and `avpu_from_state`
 which draw from the same RNG). Extraction preserves the byte-neutral
 contract: no reordering, no logic changes, only a name move.
 
@@ -22,7 +22,6 @@ Internal helpers (kept private to this module):
 
 * ``_make_raw`` — a thin wrapper around ``derive_observed_vitals``.
 * ``_o2_for`` — the SpO2 → oxygen-therapy dispatcher.
-* ``_loc_for`` — the AVPU consciousness-level inference.
 
 Supporting sets:
 
@@ -31,9 +30,11 @@ Supporting sets:
   ``clinosim.modules.disease.acuity.CRITICAL_MONITORING_DISEASES``
   (which is the priority-code / q1-2h set) — the two intentionally
   diverge (see Issue #563 for the aligned pair vs this respiratory set).
-* ``_NEURO_DISEASES`` — the 6-disease perfusion-based LOC assessment set.
-  Disease-driven impairment itself comes from the
-  ``consciousness_impairment`` state axis (Issue #2058).
+
+The AVPU consciousness-level inference (``avpu_from_state``) and the
+perfusion-based LOC disease set live in ``clinosim.modules.observation.avpu``;
+disease-driven impairment itself comes from the ``consciousness_impairment``
+state axis (Issue #2058).
 """
 
 from __future__ import annotations
@@ -60,6 +61,7 @@ from clinosim.modules.critical_care._oxygen_therapy_thresholds import (
 )
 from clinosim.modules.critical_care.oxygen_course import OxygenCourse, oxygen_course_rules, round_oxygen_flow
 from clinosim.modules.disease.acuity import CRITICAL_MONITORING_DISEASES
+from clinosim.modules.observation.avpu import avpu_from_state
 from clinosim.modules.observation.fluid_balance import (
     AGGRESSIVE_IV_ML,
     AGGRESSIVE_IV_SD,
@@ -91,10 +93,6 @@ from clinosim.modules.observation.vitals_thresholds import (
 from clinosim.modules.order.maintenance_iv_fluid import maintenance_iv_fluid_rules
 from clinosim.modules.physiology._lab_derivation_thresholds import LAB_REFERENCE_SAO2_PCT
 from clinosim.modules.physiology._vital_signs_thresholds import (
-    CONSCIOUSNESS_AVPU_NOISE_SD,
-    CONSCIOUSNESS_AVPU_P_THRESHOLD,
-    CONSCIOUSNESS_AVPU_U_THRESHOLD,
-    CONSCIOUSNESS_AVPU_V_THRESHOLD,
     PAIN_SCORE_SCALE,
 )
 from clinosim.modules.physiology.engine import derive_observed_vitals, room_air_saturation
@@ -147,22 +145,6 @@ from clinosim.simulator._daily_io_thresholds import (
     IO_URINE_SD_FLOOR_ML,
     IO_URINE_SD_RATIO,
 )
-from clinosim.simulator._ed_thresholds import (
-    ED_PAIN_BASELINE,
-    ED_PAIN_INFLAMMATION_SCALE,
-    ED_PAIN_MAX,
-    ED_PAIN_MIN,
-    ED_PAIN_NOISE_STD,
-)
-from clinosim.simulator._loc_thresholds import (
-    LOC_MODERATE_HYPOPERFUSION_THRESHOLD,
-    LOC_MODERATE_V_OVER_P_PROBABILITY,
-    LOC_NEURO_MILD_HYPOPERFUSION_THRESHOLD,
-    LOC_NEURO_MILD_V_OVER_A_PROBABILITY,
-    LOC_PERFUSION_ACUTE_MAX_DAY,
-    LOC_REFRACTORY_SHOCK_THRESHOLD,
-    LOC_REFRACTORY_U_OVER_P_PROBABILITY,
-)
 from clinosim.simulator._vitals_schedule_thresholds import (
     VITALS_ACUITY_CONSCIOUSNESS_CRITICAL,
     VITALS_ACUITY_CONSCIOUSNESS_UNSTABLE,
@@ -212,14 +194,6 @@ _RESPIRATORY_DISEASES = {
     "copd_exacerbation",
     "asthma_exacerbation",
     "pulmonary_embolism",
-}
-_NEURO_DISEASES = {
-    "cerebral_infarction",
-    "hemorrhagic_stroke",
-    "subdural_hematoma",
-    "diabetic_ketoacidosis",
-    "sepsis",
-    "liver_cirrhosis_decompensated",
 }
 
 
@@ -523,7 +497,7 @@ def lower_consciousness_from(
     stay's stream is not read), and a reading is only ever made more
     impaired, never raised. Readings without an AVPU are left alone."""
     count("avpu.caller.complication_rewrite")
-    new_level = _loc_for(
+    new_level = avpu_from_state(
         state, disease_id, day, determinism.default_rng(complication_avpu_seed(patient_id, day, complication))
     )
     for i, v in enumerate(vitals):
@@ -577,42 +551,6 @@ def oxygen_saturation_for_lab(course: OxygenCourse, when: datetime, state, disea
     return spo2_on_oxygen(room_air_saturation(state, LAB_REFERENCE_SAO2_PCT), flow, state, disease_id)
 
 
-def _loc_for(state, disease_id, day, rng):
-    """Infer AVPU consciousness level."""
-    impaired = getattr(state, "consciousness_impairment", 0.0)
-    if impaired:
-        observed = impaired + float(rng.normal(0.0, CONSCIOUSNESS_AVPU_NOISE_SD))
-        if observed >= CONSCIOUSNESS_AVPU_U_THRESHOLD:
-            count("avpu.band.consciousness_axis")
-            return "U"
-        if observed >= CONSCIOUSNESS_AVPU_P_THRESHOLD:
-            count("avpu.band.consciousness_axis")
-            return "P"
-        if observed >= CONSCIOUSNESS_AVPU_V_THRESHOLD:
-            count("avpu.band.consciousness_axis")
-            return "V"
-    if state.perfusion_status < LOC_REFRACTORY_SHOCK_THRESHOLD:
-        # Refractory shock / severe neuro insult — matches the sepsis.yaml
-        # severe-septic-shock complication threshold (perfusion_status < 0.2).
-        count("avpu.band.refractory_shock")
-        return "U" if rng.random() < LOC_REFRACTORY_U_OVER_P_PROBABILITY else "P"
-    # Issue #3519: the draws are taken on every day, but beyond the acute
-    # window a perfusion band alone does not reduce the level (a compensated
-    # plateau is not drowsiness); the consciousness axis and refractory shock
-    # above still do.
-    acute = day <= LOC_PERFUSION_ACUTE_MAX_DAY
-    if state.perfusion_status < LOC_MODERATE_HYPOPERFUSION_THRESHOLD:
-        reduced = "V" if rng.random() < LOC_MODERATE_V_OVER_P_PROBABILITY else "P"
-        count("avpu.band.moderate_hypoperfusion")
-        return reduced if acute else "A"
-    if state.perfusion_status < LOC_NEURO_MILD_HYPOPERFUSION_THRESHOLD and disease_id in _NEURO_DISEASES:
-        reduced = "V" if rng.random() < LOC_NEURO_MILD_V_OVER_A_PROBABILITY else "A"
-        count("avpu.band.neuro_mild_hypoperfusion")
-        return reduced if acute else "A"
-    count("avpu.band.alert")
-    return "A"
-
-
 def _pain_score(state, day, rng) -> int:
     """Numeric pain score (0-10): inflammation proxy with one noise draw, floored
     by the explicit ``pain_level`` axis when a condition sets it."""
@@ -624,62 +562,6 @@ def _pain_score(state, day, rng) -> int:
     if level:
         pain = max(pain, int(min(VITALS_PAIN_MAX, round(level * PAIN_SCORE_SCALE))))
     return pain
-
-
-def ed_arrival_vitals(
-    state: PhysiologicalState,
-    patient: PatientProfile,
-    timestamp: datetime,
-    rng: np.random.Generator,
-    *,
-    measured_by: str = "",
-    assess_avpu: bool = True,
-    temperature: float | None = None,
-    data_source: str = "manual",
-    ventricular_rate: float | None = None,
-) -> VitalSignRecord:
-    """The full vital-sign set the ED triage nurse records on arrival.
-
-    Physiology-derived like every other reading (AD-57): the true values come
-    from ``state``, then measurement noise. ED presentations are acute, so the
-    pain score follows the ED model (inflammation-scaled, floored by the
-    state's pain axis). ``assess_avpu`` records AVPU from the state (a
-    scheduled clinic visit does not assess it). ``temperature`` replaces the
-    derived reading (a presentation defined by fever, Issue #3063).
-    ``ventricular_rate`` is the presenting ventricular response of an
-    arrhythmia (Issue #3274). Draws, in order: the vitals noise, one pain
-    draw, then the AVPU draws.
-    """
-    raw = derive_observed_vitals(
-        state,
-        patient.baseline_vitals,
-        timestamp,
-        rng,
-        age_months=age_in_completed_months(patient.date_of_birth, timestamp),
-        ventricular_rate=ventricular_rate,
-    )
-    if temperature is not None:
-        raw["temperature"] = temperature
-    pain_mean = state.inflammation_level * ED_PAIN_INFLAMMATION_SCALE + ED_PAIN_BASELINE
-    pain = int(max(ED_PAIN_MIN, min(ED_PAIN_MAX, rng.normal(pain_mean, ED_PAIN_NOISE_STD))))
-    if state.pain_level:
-        pain = max(pain, int(min(ED_PAIN_MAX, round(state.pain_level * PAIN_SCORE_SCALE))))
-        count("ed_arrival_vitals.pain_axis_floor")
-    count("ed_arrival_vitals.recorded")
-    count("avpu.caller.ed_arrival", when=assess_avpu)
-    return VitalSignRecord(
-        timestamp=timestamp,
-        temperature_celsius=round(raw["temperature"], 1),
-        heart_rate=int(round(raw["heart_rate"])),
-        systolic_bp=int(round(raw["systolic_bp"])),
-        diastolic_bp=int(round(raw["diastolic_bp"])),
-        respiratory_rate=int(round(raw["respiratory_rate"])),
-        spo2=round(raw["spo2"], 1),
-        pain_score=pain,
-        consciousness_level=_loc_for(state, "", 0, rng) if assess_avpu else "",
-        measured_by=measured_by,
-        data_source=data_source,
-    )
 
 
 def monitoring_tier(state: PhysiologicalState, disease_id: str, day: int) -> str:
@@ -745,7 +627,7 @@ def _generate_vitals(
     )
 
     # Issue #911: stabilize AVPU per (patient, day) to eliminate intra-day
-    # AVPU fluctuation. Without this, ``_loc_for`` samples per-vital and
+    # AVPU fluctuation. Without this, ``avpu_from_state`` samples per-vital and
     # returns different AVPU categories on the same day (e.g. V at 08:00,
     # P at 14:00) purely because ``rng.random() < 0.7`` fires per call.
     # The per-vital variability creates artificial ``AVPU=U + GCS=15``
@@ -755,13 +637,15 @@ def _generate_vitals(
     # RNG-neutral: sample once via a per-day sub-RNG derived from
     # ``sha256("avpu:<patient>:<day>")`` — the master ``rng`` is left
     # untouched by this pre-computation. Every ``_emit`` call that would
-    # have consumed the master ``rng`` in ``_loc_for`` still does so (so
+    # have consumed the master ``rng`` in ``avpu_from_state`` still does so (so
     # downstream vitals see the same master-rng stream); the closure
     # simply substitutes the cached day-stable AVPU for the returned
     # value. See ``feedback_rng_neutral_additive_field`` /
     # ``feedback_rng_shift_patient_cache_cascade`` — same pattern.
     count("avpu.caller.ward_day_stable")
-    _stable_day_avpu = _loc_for(state, disease_id, day, determinism.default_rng(avpu_day_seed(patient.patient_id, day)))
+    _stable_day_avpu = avpu_from_state(
+        state, disease_id, day, determinism.default_rng(avpu_day_seed(patient.patient_id, day))
+    )
 
     # Routine full-vitals schedule by acuity
     # Critically unstable (septic shock, acute MI, hemorrhagic stroke, subdural
@@ -788,11 +672,11 @@ def _generate_vitals(
             # in time order once the day's readings are all made (below).
             o2_draws.append((len(vitals), time, raw["spo2"], _o2_for(raw["spo2"], disease_id, rng)))
         # Issue #911: preserve master-rng consumption for downstream
-        # determinism (call _loc_for and discard) but return the per-day
+        # determinism (call avpu_from_state and discard) but return the per-day
         # stable AVPU. See the ``_stable_day_avpu`` derivation above.
         if "loc" in fields:
             count("avpu.caller.ward_reading")
-            _loc_for(state, disease_id, day, rng)  # RNG consumption preserved
+            avpu_from_state(state, disease_id, day, rng)  # RNG consumption preserved
             loc = _stable_day_avpu
         else:
             loc = ""

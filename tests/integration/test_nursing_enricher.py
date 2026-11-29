@@ -104,7 +104,7 @@ def test_issue_911_gcs_not_set_when_consciousness_level_empty():
         vital_signs=[
             # Explicit empty consciousness_level — mimics what
             # `_generate_vitals._emit` writes on continuous-monitoring /
-            # event-recheck rows (``loc = _loc_for(...) if "loc" in fields
+            # event-recheck rows (``loc = avpu_from_state(...) if "loc" in fields
             # else ""``, then ``consciousness_level=loc`` overrides the
             # dataclass default "A").
             VitalSignRecord(spo2=95, heart_rate=80, consciousness_level=""),

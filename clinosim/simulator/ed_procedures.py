@@ -14,12 +14,12 @@ from __future__ import annotations
 from datetime import datetime, timedelta
 
 from clinosim.fired_counters import count
+from clinosim.modules.triage._triage_thresholds import ED_VITALS_OFFSET_MIN
 from clinosim.simulator._ed_thresholds import (
     ED_ARRIVAL_PROCEDURES,
     ED_IMAGING_READ_MIN,
     ED_POST_IMAGING_PROCEDURES,
     ED_TREATMENT_ORDER_OFFSET_MEAN_MIN,
-    ED_VITALS_OFFSET_MIN,
 )
 from clinosim.simulator.encounter_setup import align_echo_procedures_to_imaging, fit_procedures_in_stay
 from clinosim.types.encounter import Encounter, Order, OrderType

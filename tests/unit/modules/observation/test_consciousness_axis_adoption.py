@@ -8,7 +8,7 @@ import numpy as np
 import pytest
 
 from clinosim.modules.disease.protocol import load_disease_protocol
-from clinosim.simulator.vitals_pipeline import _loc_for
+from clinosim.modules.observation.avpu import avpu_from_state
 from clinosim.types.clinical import PhysiologicalState
 
 pytestmark = pytest.mark.unit
@@ -17,7 +17,7 @@ pytestmark = pytest.mark.unit
 def _avpu(impairment: float, disease_id: str = "hemorrhagic_stroke", n: int = 400) -> Counter:
     rng = np.random.default_rng(7)
     state = PhysiologicalState(consciousness_impairment=impairment)
-    return Counter(_loc_for(state, disease_id, 0, rng) for _ in range(n))
+    return Counter(avpu_from_state(state, disease_id, 0, rng) for _ in range(n))
 
 
 def test_unimpaired_neuro_patient_is_alert() -> None:

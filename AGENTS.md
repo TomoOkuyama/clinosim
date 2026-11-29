@@ -396,7 +396,7 @@ A disease YAML plus the steps above is enough for the disease to be simulated (a
 | `EMERGENCY_PRIORITY_DISEASES` | `clinosim/modules/disease/acuity.py` | `Encounter.priority = "EM"` for the inpatient admission (`inpatient.py`) |
 | `CRITICAL_MONITORING_DISEASES` | `clinosim/modules/disease/acuity.py` | q1-2h vital signs in the first days (`vitals_pipeline.py`); keep it aligned with the set above |
 | `_RESPIRATORY_DISEASES` | `clinosim/simulator/vitals_pipeline.py` | continuous SpO2 monitoring |
-| `_NEURO_DISEASES` | `clinosim/simulator/vitals_pipeline.py` | perfusion-based level-of-consciousness assessment |
+| `_NEURO_DISEASES` | `clinosim/modules/observation/avpu.py` | perfusion-based level-of-consciousness assessment |
 | `SUPPORTED_IMAGING_DISEASES` | `clinosim/modules/imaging/engine.py` | imaging orders. `clinosim/modules/imaging/reference_data/impression_templates.yaml` must name exactly the diseases of this set (`ImpressionTemplates` rejects missing and stale entries at load), so imaging for a new disease needs the set and that YAML edited together |
 
 A few behaviors are also written as a branch on one disease id in core code, for example diabetic ketoacidosis day-0 labs (`clinosim/simulator/daily_loop.py`), the COPD SpO2 target (`clinosim/simulator/vitals_pipeline.py`), the hip-fracture procedure choice (`clinosim/modules/procedure/engine.py`) and the hemorrhagic-stroke and DKA consistency checks (`clinosim/modules/validator/consistency.py`). A new disease that should behave like one of them needs a code edit there; the others need none.

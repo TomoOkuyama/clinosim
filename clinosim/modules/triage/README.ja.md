@@ -27,7 +27,7 @@ Issue #3243) も ED でトリアージを受けている: 来院時刻 (入院�
 `admitted_ed_stay()` 前) を triage time とする `triage_data` を持ち、
 enricher は ED 来院時のバイタルセットを `record.vital_signs` に追加する —
 入院時の状態 (`physiological_states[0]`) から単独 ED 受診のトリアージ
-バイタルと同じ関数 (`simulator.vitals_pipeline.ed_arrival_vitals`) で
+バイタルと同じ関数 (`triage.arrival_vitals.ed_arrival_vitals`) で
 導出し、ED 看護師がトリアージバイタルの offset で測定、GCS 付き
 (疾患 protocol が `ventricular_rate` を持つ場合 (心房細動 RVR、Issue #3274)
 は来院時の心室応答数も反映)、
@@ -87,6 +87,9 @@ from clinosim.modules.triage.engine import (
     triage_level_cap,            # (vitals) -> 許容される最非緊急 level
     load_triage_protocols,       # () -> dict (@lru_cache、TriageProtocols 検証済)
 )
+from clinosim.modules.triage.arrival_vitals import (
+    ed_arrival_vitals,           # (state, patient, timestamp, rng, *, measured_by, assess_avpu, temperature, data_source, ventricular_rate) -> VitalSignRecord
+)
 ```
 
 ## 決定論
@@ -111,12 +114,15 @@ from clinosim.modules.triage.engine import (
 - `clinosim.modules._shared` — `get_attr_or_key`, `is_jp`,
   `normalize_probabilities`, `admitted_via_ed`, `ED_TRIAGE_DATA_SOURCE`,
   `ORDER_SET_ADMISSION_INITIAL`, `get_or_create_container`。
-- `clinosim.simulator.vitals_pipeline` — `ed_arrival_vitals`、
-  `clinosim.modules.observation.ventricular_rate` — `presenting_ventricular_rate`、
+- `clinosim.modules.observation.ventricular_rate` — `presenting_ventricular_rate`、
   `clinosim.modules.disease.protocol` — `load_all_disease_protocols`、
-  `clinosim.simulator._ed_thresholds` — `ED_VITALS_OFFSET_MIN`、
   `clinosim.modules.staff.engine` — `assign_staff`、
-  `clinosim.modules.observation.nursing` — `compute_gcs`。
+  `clinosim.modules.observation.nursing` — `compute_gcs`、
+  `clinosim.modules.observation.avpu` — `avpu_from_state`、
+  `clinosim.modules.observation.pediatric_ranges` —
+  `age_in_completed_months` (`arrival_vitals.py`)、
+  `clinosim.modules.physiology.engine` — `derive_observed_vitals`
+  (`arrival_vitals.py`)。
 - `clinosim.seeding` — `ENRICHER_SEED_OFFSETS`, `derive_sub_seed`。
 - `clinosim.types.triage` — `TriageData`。
 - `clinosim.modules.encounter.protocol` — `load_all_encounter_conditions`
@@ -155,6 +161,8 @@ clinosim/modules/triage/
   __init__.py                        TriageData を再 export
   engine.py                          triage_enricher + pick_* helper + loader + TriageProtocols model
   audit.py                           AD-60 audit plug-in (triage tier canonical constants + firing proof)
+  arrival_vitals.py                  ed_arrival_vitals: ED トリアージ看護師が来院時に記録するバイタルセット (Issue #4003)
+  _triage_thresholds.py              ED の疼痛スコアモデル定数 + バイタル測定 offset (Issue #4003)
   reference_data/
     triage_protocols.yaml            (system × severity) 別 tier + arrival weight
 ```

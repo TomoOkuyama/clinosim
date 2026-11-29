@@ -69,10 +69,10 @@ def test_oxygenation_impairment_lowers_spo2_and_raises_rr() -> None:
 
 @pytest.mark.parametrize(("level", "avpu"), [(0.3, "V"), (0.6, "P"), (0.9, "U")])
 def test_consciousness_impairment_sets_avpu(level: float, avpu: str) -> None:
-    from clinosim.simulator.vitals_pipeline import _loc_for
+    from clinosim.modules.observation.avpu import avpu_from_state
 
     state = PhysiologicalState(consciousness_impairment=level)
-    assert _loc_for(state, "bacterial_pneumonia", 3, np.random.default_rng(0)) == avpu
+    assert avpu_from_state(state, "bacterial_pneumonia", 3, np.random.default_rng(0)) == avpu
 
 
 def test_pain_score_floor_from_pain_level() -> None:

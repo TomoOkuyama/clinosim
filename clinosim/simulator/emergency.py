@@ -27,6 +27,7 @@ from clinosim.modules.encounter.protocol import (
     study_in_site,
 )
 from clinosim.modules.imaging.engine import load_impression_templates
+from clinosim.modules.observation.avpu import avpu_from_state
 from clinosim.modules.observation.engine import get_lab_unit
 from clinosim.modules.observation.order_routing import lab_order_targets
 from clinosim.modules.order.label_dose import within_label
@@ -40,6 +41,8 @@ from clinosim.modules.staff.engine import (
     StaffRoster,
     assign_staff,
 )
+from clinosim.modules.triage._triage_thresholds import ED_PAIN_MAX, ED_PAIN_MIN, ED_VITALS_OFFSET_MIN
+from clinosim.modules.triage.arrival_vitals import ed_arrival_vitals
 from clinosim.simulator._ed_thresholds import (
     DEFAULT_TRIAGE_LAB_PANEL,
     DEFAULT_TRIAGE_LAB_PROBABILITY,
@@ -53,8 +56,6 @@ from clinosim.simulator._ed_thresholds import (
     ED_MED_ADMINISTRATION_DELAY_MIN,
     ED_OBSERVATION_EXTENSION_HOURS,
     ED_OBSERVATION_MAX_EXTENSIONS,
-    ED_PAIN_MAX,
-    ED_PAIN_MIN,
     ED_REASSESS_BEFORE_DISCHARGE_MIN,
     ED_RELEASE_PAIN_MAX,
     ED_RELEASE_SBP_MIN,
@@ -65,11 +66,9 @@ from clinosim.simulator._ed_thresholds import (
     ED_TREATMENT_ORDER_OFFSET_MEAN_MIN,
     ED_TREATMENT_ORDER_OFFSET_STD_MIN,
     ED_TREATMENT_RESPONSE_FACTOR,
-    ED_VITALS_OFFSET_MIN,
 )
 from clinosim.simulator.encounter_setup import attach_orders, clamp_to_window, encounter_diagnosis, finalize_encounter
 from clinosim.simulator.lab_pipeline import patient_true_labs, relate_egfr_to_creatinine
-from clinosim.simulator.vitals_pipeline import _loc_for, ed_arrival_vitals
 from clinosim.types.clinical import ConditionEvent, PhysiologicalState
 from clinosim.types.encounter import (
     ED_DEPARTMENT_ID,
@@ -973,7 +972,7 @@ def _simulate_ed_visit(
                 age_months=age_in_completed_months(patient.date_of_birth, _t),
             )
             _pain = int(min(ED_PAIN_MAX, max(ED_PAIN_MIN, round(_reassess.pain_level * PAIN_SCORE_SCALE))))
-            _avpu = _loc_for(_reassess, "", 0, rng)
+            _avpu = avpu_from_state(_reassess, "", 0, rng)
             count("avpu.caller.ed_reassessment")
             count("ed.reassessment.recorded")
             vitals.append(

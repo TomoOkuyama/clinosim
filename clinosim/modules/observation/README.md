@@ -125,6 +125,11 @@ from clinosim.modules.observation.microbiology import (
     specimen_transport_minutes,          # () -> int, collection -> laboratory receipt (Issue #3039)
 )
 
+# AVPU consciousness level (Issue #4003)
+from clinosim.modules.observation.avpu import (
+    avpu_from_state,                     # (state, disease_id, day, rng) -> "A" | "V" | "P" | "U"; the draws follow the order of the function
+)
+
 # Ventricular rate of an arrhythmia stay (Issue #3274)
 from clinosim.modules.observation.ventricular_rate import (
     presenting_ventricular_rate,         # (spec, severity, encounter_id) -> float (beats/min), the rate before rate control
@@ -167,6 +172,9 @@ from clinosim.modules.observation.ventricular_rate import (
   (`ventricular_rate.py`).
 - `clinosim.codes.drugs` — `drug_classes`; `clinosim.determinism` —
   `sha_normal` (`ventricular_rate.py`).
+- `clinosim.modules.physiology._vital_signs_thresholds` —
+  `CONSCIOUSNESS_AVPU_*` (`avpu.py`; the `_<topic>_thresholds` modules are
+  the allowed cross-package import of a private name).
 - `clinosim.locale.loader` — `load_reference_ranges` for the
   sex-banded reference-range YAMLs (`reference_range_lab.yaml`).
 - `clinosim.modules.clinical_course.complications` —
@@ -265,6 +273,8 @@ clinosim/modules/observation/
   _nursing_score_thresholds.py       score-band boundaries (Issue #637)
   _variability_defaults.py           default CVs + qualitative distributions (Issue #637)
   pediatric_ranges.py                pediatric vital / lab reference ranges by age band
+  avpu.py                            avpu_from_state: AVPU consciousness level from the physiological state (Issue #4003)
+  _loc_thresholds.py                 AVPU perfusion-band thresholds and probabilities (Issue #637)
   ventricular_rate.py                ventricular rate of an arrhythmia stay, e.g. AF with RVR falling with rate control (Issue #3274)
   _reference_models.py               Pydantic models for lab_aliases / lab_constants / nursing_scores
   reference_data/
