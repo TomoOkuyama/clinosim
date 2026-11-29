@@ -154,7 +154,7 @@ from clinosim.modules.document.engine import document_enricher
 - `clinosim.modules.pediatric` — `load_pediatric_schedule` (lazy, in-function import).
 - `clinosim.modules.population` — `without_redundant_uncomplicated_diabetes`; `encounter_anthropometrics`, `growth_percentiles` (lazy, in-function import).
 - `clinosim.modules.renal` — `aki_active_from_records`, `discharge_findings_unresolved_from_records`, `fever_persists_from_records`, `metabolic_findings_unresolved_from_records` (lazy, in-function import).
-- `clinosim.modules.triage` — also `admitted_ed_stay`.
+- `clinosim.modules.triage` — also `ed_arrival`.
 - `clinosim.modules.disease` — also `known_disease_ids`.
 
 ## Constants and configuration

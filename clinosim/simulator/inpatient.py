@@ -67,7 +67,7 @@ from clinosim.modules.staff.engine import (
     assign_staff,
     select_surgical_team,
 )
-from clinosim.modules.triage.engine import admitted_ed_stay
+from clinosim.modules.triage.engine import ed_arrival, ed_phase_window
 from clinosim.simulator._stay_thresholds import (
     ELECTIVE_SURGERY_ADMISSION_HOUR_WEIGHTS,
     ELECTIVE_SURGERY_ADMISSION_HOURS,
@@ -534,10 +534,9 @@ def _finalize_discharge(
         # Issue #3558: an acute stroke admission records when the patient was
         # last known well (arrival minus the onset-to-arrival interval; the ED
         # phase of a via-ED admission precedes the admission by the ED stay).
-        from clinosim.modules.triage.engine import admitted_ed_stay
         from clinosim.simulator.stroke_onset import last_known_well
 
-        arrival = admission_time - admitted_ed_stay() if encounter.admit_source == AdmitSource.EMD else admission_time
+        arrival = ed_arrival(admission_time) if encounter.admit_source == AdmitSource.EMD else admission_time
         encounter.last_known_well = last_known_well(encounter.encounter_id, disease_id, arrival, country_key)
     if not encounter.discharge_disposition:
         # EXP on death (#299), SNF when still unsafe for home at the end of
@@ -828,11 +827,9 @@ def _simulate_patient(
     _child = child_dosing(patient, encounter.encounter_id, admission_time, country_key)
     count("order.child_dosing.inpatient", when=_child is not None)
     # Issue #3434: a patient admitted through the ED has the work-up ordered
-    # in the ED, [admission - admitted_ed_stay(), admission].
+    # in the ED, [ED arrival, admission] (``ed_phase_window``).
     ed_period = (
-        (admission_time - admitted_ed_stay(), admission_time)
-        if _admission_route_fields(protocol, disease_id)[0] == AdmitSource.EMD
-        else None
+        ed_phase_window(admission_time) if _admission_route_fields(protocol, disease_id)[0] == AdmitSource.EMD else None
     )
     count("admission.via_ed", when=ed_period is not None)
     admission_orders = place_admission_orders(
