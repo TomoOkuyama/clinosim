@@ -109,7 +109,7 @@ def load_rates(country: str = "JP") -> dict:
 
 ```
 clinosim/modules/<name>/
-  __init__.py            <- public API を __all__ で re-export (空にしない)
+  __init__.py            <- public API のうち使いやすい一部を re-export してよい (任意。「`__init__.py` で public API を明示する」参照)
   engine.py              <- pure-function 群。import してよい他モジュールは ## Dependencies に宣言した module の公開 API のみ
   protocol.py            <- (任意) YAML を Pydantic で validate して load
   reference_data/*.yaml  <- データ駆動の定義 (Pydantic で検証)
@@ -310,7 +310,9 @@ def generate_lab_result(lab_name: str, true_value: float,
 
 ### `__init__.py` で public API を明示する
 
-> **既知の負債:** 41 モジュール中 16 の `__init__.py` がまだ空で、それらのモジュールの caller は submodule に直接到達しています。**新規モジュールは `__init__.py` に public surface を `__all__` で re-export** し (残り 25 モジュールと同様)、caller は `.engine` ではなく `from clinosim.modules.<name> import X` を使ってください。
+module の public API は、その module の先頭 `_` を持たない submodule (`engine.py`, `protocol.py` など) の先頭 `_` を持たない名前で、**module README の `## Public API` に列挙** します。他の module はそれらを submodule から、または `__init__.py` が re-export していればそこから import します。`__init__.py` は使いやすい一部だけを re-export してよく (空のままでもよい)、全面 re-export は必須ではありません (import cycle を避けている遅延 import が eager になるため)。`_` で始まる名前・submodule は module 内部専用です。リポジトリ外のコードは `clinosim.api` だけを使います (唯一の安定した公開面。`tests/unit/test_public_api_surface.py`)。
+
+強制しているのは private 名の規則だけです。ある package が別 package の `_` 始まりの module / 名前を import すると `python -m tests.unit.module_boundaries` が失敗します ([モジュール境界](design-guides/implementation-rules.ja.md#21-モジュール境界)の規則 3)。`engine.py` が import してよいのは `## Dependencies` に宣言した module の public API だけ、というのはレビュー規則で、宣言そのものは `tests/unit/docs/test_module_dependencies_declared.py` が検査します。
 
 ### README に `## Dependencies` を書く
 
@@ -812,7 +814,7 @@ two-pass CIF 生成アーキテクチャ(`clinosim simulate` → Stage 1 structu
 - ❌ FHIR system URI / 診断 display を生文字列でハードコードしない (URI-1, MOD-11, DUP-1/2/3, FA-2/4/8)。
 - ❌ `random.random()` / stdlib `random` / module-level 可変 global を使わない (AD-16; DET-4 の `_prev_diet` が反面教師)。
 - ❌ core dispatch (`_build_bundle`, `run_beta`, CLI `--format`) を編集しない — registry で拡張する。
-- ❌ 共有型を engine 内に定義しない。新規モジュールの `__init__.py` を空のままにせず public API を export する。
+- ❌ 共有型を engine 内に定義しない。public な名前を README の `## Public API` から漏らさない。
 - ❌ private 関数 (`_sample_occupation` 等) を他モジュールから import しない (MOD-7/TYP-5) — locale の public utility に昇格させる。
 - ❌ コードを fabricate しない / `except Exception: pass` で YAML エラーを握り潰さない (CODES-7)。
 - ❌ output adapter で `ctx.country` を捨てない。`determine_flag()` 呼び出しで `country=` を渡し忘れない。

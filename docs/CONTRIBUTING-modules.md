@@ -195,7 +195,7 @@ under `## Dependencies` in the README.**
 
 ```
 clinosim/modules/<name>/
-  __init__.py            <- re-export the public API via __all__ (do not leave empty)
+  __init__.py            <- may re-export a convenient subset of the public API (optional; see "Publish the public API")
   engine.py              <- pure-function set. Imports only the public API of the modules declared under ## Dependencies.
   protocol.py            <- (optional) Pydantic-validated YAML loader
   reference_data/*.yaml  <- data-driven definitions (validated by Pydantic)
@@ -600,12 +600,24 @@ every new YAML protocol in Pydantic** with
 
 ### Publish the public API via `__init__.py`
 
-> **Known debt:** 16 of the 41 module `__init__.py` files are
-> still empty, so callers of those modules reach into submodules
-> directly. **New modules re-export the public surface from
-> `__init__.py` via `__all__`** (as the other 25 do), and callers
-> use `from clinosim.modules.<name> import X` rather than
-> `.engine`.
+A module's public API is the non-underscore names of its
+non-underscore submodules (`engine.py`, `protocol.py`, ...), and it is
+**listed under `## Public API` in the module README**. Other modules
+import those names, from the submodule or from `__init__.py` when it
+re-exports them. `__init__.py` may re-export a convenient subset (and
+may stay empty); mass re-export is not required, because it turns
+lazy imports that avoid import cycles into eager ones. A name or a
+submodule that starts with `_` is private to its module. External
+code (outside this repository) uses `clinosim.api` only — it is the
+one stable surface (`tests/unit/test_public_api_surface.py`).
+
+Only the private-name rule is enforced: `python -m
+tests.unit.module_boundaries` fails when a package imports a
+`_`-prefixed module or name of another package (rule 3 of
+[Module boundaries](design-guides/implementation-rules.md#21-module-boundaries)).
+That `engine.py` imports only the public API of the modules declared
+under `## Dependencies` is a review rule; the declaration itself is
+checked by `tests/unit/docs/test_module_dependencies_declared.py`.
 
 ### Write `## Dependencies` in the README
 
@@ -1319,8 +1331,8 @@ pass structural / narrative CIF separation is
   case).
 - ❌ Do not edit the core dispatch (`_build_bundle`, `run_beta`,
   CLI `--format`) — extend via the registry.
-- ❌ Do not define shared types inside an engine. Do not leave a new
-  module's `__init__.py` empty — export the public API.
+- ❌ Do not define shared types inside an engine. Do not leave a
+  public name out of the README `## Public API`.
 - ❌ Do not import private functions (`_sample_occupation` etc.)
   from another module (MOD-7 / TYP-5) — promote them to the
   locale's public utility.
