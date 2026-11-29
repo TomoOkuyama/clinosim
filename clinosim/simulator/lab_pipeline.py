@@ -162,6 +162,15 @@ def relate_egfr_to_creatinine(orders: list[Order], patient: Any, country: str) -
 TYPE_AND_SCREEN = "Type_and_screen"  # Issue #2587
 
 
+def _collected_in_ed(order: Order, ed_window: tuple[datetime, datetime] | None) -> bool:
+    """Whether the order's specimen was collected in the ED window ``[start, end)``.
+
+    The window is half-open like the one that files a result with the ED bridge
+    Encounter in FHIR, so an order at the admission time is a ward order.
+    """
+    return ed_window is not None and ed_window[0] <= order.ordered_datetime < ed_window[1]
+
+
 def _run_lab_result_pipeline(
     all_orders: list[Order],
     panel_children_by_parent: dict[str, list[Order]],
@@ -173,6 +182,7 @@ def _run_lab_result_pipeline(
     hospital_state: Any,
     hospital_ops: dict | None,
     medications: list | None = None,
+    ed_window: tuple[datetime, datetime] | None = None,
 ) -> list[OrderResult]:
     """Run Pass 1 (scalar / non-panel orders) + Pass 2 (panel children) and
     return the ``OrderResult`` records produced.
@@ -186,6 +196,10 @@ def _run_lab_result_pipeline(
     ``observation.engine.medications_in_effect`` (home medications plus drugs
     started in hospital past their loading period, Issue #2293); results are
     flagged against it. Defaults to the home medications.
+
+    ``ed_window`` is ``[ED arrival, admission)`` of a stay admitted through the
+    ED (None otherwise): an order collected inside it is resulted as an ED
+    specimen, not deferred to the morning run (Issue #4099).
 
     Returns:
       Flat list of ``OrderResult`` records, in the exact order they were
@@ -223,7 +237,9 @@ def _run_lab_result_pipeline(
                 order.status = OrderStatus.CANCELLED
                 continue
             order.result = OrderResult(
-                result_datetime=calculate_result_time_from_state(order, hospital_state, hospital_ops or {}, lab_rng),
+                result_datetime=calculate_result_time_from_state(
+                    order, hospital_state, hospital_ops or {}, lab_rng, ed_collected=_collected_in_ed(order, ed_window)
+                ),
                 performed_by=assign_staff("lab_result", "", roster, lab_rng).get(
                     "performing_technician", FALLBACK_TECH_ID
                 ),
@@ -246,7 +262,9 @@ def _run_lab_result_pipeline(
                 # value stays within a survivable band (e.g. K ≤ 8.5 mmol/L,
                 # matching real clinical lab behavior of rejecting samples that
                 # would report life-incompatible K).
-                result_time = calculate_result_time_from_state(order, hospital_state, hospital_ops or {}, lab_rng)
+                result_time = calculate_result_time_from_state(
+                    order, hospital_state, hospital_ops or {}, lab_rng, ed_collected=_collected_in_ed(order, ed_window)
+                )
                 hemolyzed_val = true_labs[canon] * float(lab_rng.uniform(*HEMOLYSIS_LIFT_RANGE))
                 hemolyzed_val = clamp_to_physiologic_limits(canon, hemolyzed_val)
                 lab_tech = assign_staff("lab_result", "", roster, lab_rng).get(
@@ -264,7 +282,9 @@ def _run_lab_result_pipeline(
                 produced.append(order.result)
                 continue
 
-            result_time = calculate_result_time_from_state(order, hospital_state, hospital_ops or {}, lab_rng)
+            result_time = calculate_result_time_from_state(
+                order, hospital_state, hospital_ops or {}, lab_rng, ed_collected=_collected_in_ed(order, ed_window)
+            )
             observed = generate_lab_result(canon, true_labs[canon], lab_rng, serial=True)
             flag = determine_flag(
                 canon,
@@ -308,6 +328,7 @@ def _run_lab_result_pipeline(
                 hospital_state,
                 hospital_ops or {},
                 sub_rng,
+                ed_collected=_collected_in_ed(child, ed_window),
             )
             lab_tech = assign_staff(
                 "lab_result",

@@ -1417,6 +1417,7 @@ def lab_result_time(
     cap_min: float | None,
     *,
     after_run_min: float = 0.0,
+    ed_collected: bool = False,
 ) -> datetime:
     """The result time of a lab order: the one rule for both timing models (Issue #4082).
 
@@ -1426,13 +1427,16 @@ def lab_result_time(
     delay or jitter applied before carries a result past the cap. A routine
     night collection (``morning_run_start``) is resulted no earlier than the
     run start plus ``after_run_min``; that result may lie more than the cap
-    after the collection.
+    after the collection. A specimen collected in the ED phase of a stay
+    admitted through the ED (``ed_collected``) is not deferred: the laboratory
+    that serves the ED works around the clock, so it is resulted ``delay_min``
+    (held at the cap) after its collection (Issue #4099).
     """
     if cap_min is not None:
         delay_min = min(delay_min, cap_min)
         after_run_min = min(after_run_min, cap_min)
     result = order.ordered_datetime + timedelta(minutes=delay_min)
-    run = morning_run_start(order)
+    run = None if ed_collected else morning_run_start(order)
     if run is not None:
         result = max(result, run + timedelta(minutes=after_run_min))
     return result
@@ -1442,12 +1446,18 @@ def calculate_lab_result_time(
     order: Order,
     rng: np.random.Generator,
     hospital_ops: dict | None = None,
+    *,
+    ed_collected: bool = False,
 ) -> datetime:
     """Calculate when a lab result becomes available without a hospital state.
 
     Models real-world delays: urgency, time of day, weekday, random congestion.
     The result time is decided by ``lab_result_time`` with the configured cap
     of ``hospital_ops`` (``lab_turnaround_cap_min``), as in the state model.
+    A night collection draws the base and the after-run turnaround whether or
+    not it is ``ed_collected`` (Issue #4099); an ED collection is resulted from
+    the base delay, with no congestion draw, so the stream draws the same
+    numbers either way.
     """
     base_delay_minutes: float
     if order.urgency == "stat":
@@ -1463,9 +1473,14 @@ def calculate_lab_result_time(
     # drawn and not used, as before, so the stream does not move). The run's
     # turnaround has the same floor as a daytime one, so no result precedes
     # the run it waits for.
-    if morning_run_start(order) is not None:
+    night = morning_run_start(order) is not None
+    if night:
         after_run = float(rng.normal(POST_NIGHT_ADDITIONAL_MEAN_MIN, POST_NIGHT_ADDITIONAL_STD_MIN))
-        return lab_result_time(order, 0.0, cap, after_run_min=max(LAB_RESULT_MIN_DELAY_MIN, after_run))
+        if not ed_collected:
+            return lab_result_time(order, 0.0, cap, after_run_min=max(LAB_RESULT_MIN_DELAY_MIN, after_run))
+        # Issue #4099: the ED laboratory runs at night; the after-run draw is
+        # taken and not used, and the congestion draw below is not taken, so
+        # the draws match the deferred night order.
 
     # Weekend delay: lab staff reduced, processing slower
     if weekday >= 5:  # Saturday/Sunday
@@ -1474,7 +1489,7 @@ def calculate_lab_result_time(
             base_delay_minutes *= WEEKEND_NON_URGENT_ADDITIONAL_MULTIPLIER
 
     # Random congestion: ~15% chance of significant delay (equipment busy, batch processing)
-    if rng.random() < CONGESTION_PROBABILITY:
+    if not night and rng.random() < CONGESTION_PROBABILITY:
         congestion_extra = float(rng.exponential(CONGESTION_EXTRA_MEAN_MIN))
         base_delay_minutes += congestion_extra
 
@@ -1483,7 +1498,7 @@ def calculate_lab_result_time(
         base_delay_minutes *= EVENING_STAFFING_MULTIPLIER
 
     delay = max(LAB_RESULT_MIN_DELAY_MIN, base_delay_minutes)
-    return lab_result_time(order, delay, cap)
+    return lab_result_time(order, delay, cap, ed_collected=ed_collected)
 
 
 def calculate_imaging_result_time(
@@ -1600,6 +1615,8 @@ def calculate_result_time_from_state(
     hospital_state: Any,
     hospital_ops: dict,
     rng: Any,
+    *,
+    ed_collected: bool = False,
 ) -> datetime:
     """Calculate result time using hospital operational state.
 
@@ -1609,12 +1626,14 @@ def calculate_result_time_from_state(
     exam + reporting), everything else the lab model (Issue #2202: imaging
     used to get lab turnaround here). Both lab models end in
     ``lab_result_time``: the jittered delay is held at the configured cap,
-    then a routine night order waits for the morning run (Issue #4082).
+    then a routine night order waits for the morning run (Issue #4082), unless
+    it was collected in the ED phase of a stay admitted through the ED
+    (``ed_collected``, Issue #4099). The flag changes no draw.
     """
     if hospital_state is None:
         if order.order_type.value == "imaging":
             return calculate_imaging_result_time(order, rng)
-        return calculate_lab_result_time(order, rng, hospital_ops)
+        return calculate_lab_result_time(order, rng, hospital_ops, ed_collected=ed_collected)
 
     ordered = order.ordered_datetime
     resource = order_resource_type(order)
@@ -1634,7 +1653,9 @@ def calculate_result_time_from_state(
     delay = max(STATE_DELAY_FLOOR_MIN, delay)
 
     # Cap, then the night deferral of a routine order to the morning run.
-    result_time = lab_result_time(order, delay, delay_cap_min(resource, order.urgency, hospital_ops))
+    result_time = lab_result_time(
+        order, delay, delay_cap_min(resource, order.urgency, hospital_ops), ed_collected=ed_collected
+    )
 
     # The resource is busy until the result is out (Issue #2196: released
     # when the state passes that time, so queues no longer only grow).
