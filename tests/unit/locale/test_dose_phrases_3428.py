@@ -23,6 +23,10 @@ pytestmark = pytest.mark.unit
 
 _REPO = Path(__file__).resolve().parents[3]
 _LEFTOVER = re.compile(r"\bq\d|\bstat\b|_|\bx\s*\d")
+_DOSE_TREES = (
+    "clinosim/simulator/reference_data/**/*.yaml",
+    "clinosim/modules/**/reference_data/**/*.yaml",
+)
 
 
 def _dose_strings() -> set[str]:
@@ -39,7 +43,12 @@ def _dose_strings() -> set[str]:
             for value in node:
                 walk(value)
 
-    for path in sorted(glob.glob(str(_REPO / "clinosim/modules/*/reference_data/**/*.yaml"), recursive=True)):
+    # Issue #4160: every reference-data tree that carries dose strings, wherever a
+    # file lives (the simulator tree and every module tree, nested ones included).
+    paths: set[str] = set()
+    for pattern in _DOSE_TREES:
+        paths.update(glob.glob(str(_REPO / pattern), recursive=True))
+    for path in sorted(paths):
         try:
             walk(yaml.safe_load(Path(path).read_text(encoding="utf-8")))
         except yaml.YAMLError:

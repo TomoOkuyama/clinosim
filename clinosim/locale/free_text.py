@@ -108,6 +108,12 @@ def _dosage_term_patterns(lang: str = "ja") -> tuple[tuple[re.Pattern[str], str]
     # a stored "weekly" matches the table key WEEKLY).
     for term, entry in sorted(tables["terms"].items(), key=lambda x: -len(x[0])):
         display = resolve_localized_display(entry, lang, fallback="")
+        if term == "days" and display and display != term:
+            # Issue #4160: a duration suffix "x10 days" / "x 10 days" / "x1 day" reads as
+            # the number plus this term's display ("10日間"), whichever way the source
+            # spells the gap after ``x``. It sits just before the single word ``days``,
+            # so a longer table key that holds the whole schedule still matches first.
+            patterns.append((re.compile(r"(?i)\bx\s*(\d+)\s*days?\b"), r"\g<1>" + display))
         if not display or display == term:
             continue
         if term.isupper() and len(term) <= _CASE_SENSITIVE_MAX_LEN:
