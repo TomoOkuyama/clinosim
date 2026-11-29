@@ -143,6 +143,7 @@ from clinosim.modules.order.engine import (
     drop_redundant_scalar_labs,         # (orders) -> list[Order]  (#3869)
     enrich_medication_order,            # (order, dose_str="") -> Order
     parse_dose_string,                  # (dose_str) -> dict: dose_quantity, dose_unit, frequency, frequency_per_day, route, and duration_days when the text states the course length (Issue #3640)
+    repeats_order,                      # (candidate, order) -> whether candidate repeats order exactly (same drug, dose, unit, route, frequency); such an order is not written (Issue #4083)
     protocol_medication_orders,         # (med_spec, *, order_id, encounter_id, patient_id, country, ordered_datetime, ordered_by, urgency="stat", order_set=...) -> list[Order]; one order, or a loading dose + maintenance order (Issue #3002)
     first_line_alternative_groups,      # (protocol, encounter_id, country, id_infix="") -> tuple[tuple[order_id, ...], ...]; the order ids of a `drugs.first_line` block declared `select: one_of` (Issue #3274)
     protocol_drug_order_code,           # (spec, country) -> the order code of a disease-YAML drug entry (Issue #2351)

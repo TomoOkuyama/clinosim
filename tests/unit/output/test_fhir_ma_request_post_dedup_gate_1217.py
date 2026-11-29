@@ -20,6 +20,10 @@ raw order set — references to dropped MRs are popped (existing pop()
 semantic; the dedup helpers keep the byte-identical or first-of-class
 MR, and the MA's clinical fact is preserved by the record's
 authoritative dose/route/effectiveDateTime on the MA itself).
+
+Since Issue #4083 the request builder folds no order (each CIF order is its
+own request); the gate still pops a reference to a request that was not
+emitted.
 """
 
 from __future__ import annotations

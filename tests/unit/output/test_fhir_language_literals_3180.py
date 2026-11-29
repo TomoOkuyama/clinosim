@@ -118,8 +118,7 @@ PINNED: dict[tuple[str, str, str], tuple[int, str]] = {
     # output language's label (Issue #3202).
     ("fhir_r4/medications/medications.py", "registry_display", "ja"): (1, JP_PROFILE),
     ("fhir_r4/medications/medications.py", "code_lookup", "en"): (1, ENGLISH_ONLY),
-    ("fhir_r4/medications/medications.py", "get", "en"): (2, MATCHING),
-    ("fhir_r4/medications/medications.py", "get", "ja"): (1, MATCHING),
+    ("fhir_r4/medications/medications.py", "get", "en"): (1, MATCHING),
     # JP-CLINS eCS post-process (runs on JP output only).
     ("fhir_r4/post_process/populate.py", "t", "ja"): (11, JP_PROFILE),
     ("fhir_r4/post_process/populate.py", "registry_display", "ja"): (1, JP_PROFILE),

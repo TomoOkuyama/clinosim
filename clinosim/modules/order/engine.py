@@ -17,7 +17,7 @@ from pydantic import BaseModel, ConfigDict, Field, StrictStr
 
 from clinosim.codes import display as registry_display
 from clinosim.codes import system_key_for
-from clinosim.codes.drugs import drug_ref, protocol_drug_name
+from clinosim.codes.drugs import drug_ref, protocol_drug_name, same_drug
 from clinosim.countries import country_slot
 from clinosim.country_profile import implementation, register_implementation
 from clinosim.datafiles import load_validated_yaml
@@ -407,6 +407,21 @@ def enrich_medication_order(order: Order, dose_str: str = "") -> Order:
             order.frequency = "DAILY"
             order.frequency_per_day = 1
     return order
+
+
+def repeats_order(candidate: Order, order: Order) -> bool:
+    """Whether ``candidate`` orders exactly what ``order`` orders: the same drug
+    (``same_drug``), dose, dose unit, route and frequency, read as
+    :func:`enrich_medication_order` reads them (Issue #4083). Neither order is
+    changed. A writer checks a new order against the running order of its drug
+    with it: an order that repeats it changes nothing and is not placed."""
+    a, b = enrich_medication_order(replace(candidate)), enrich_medication_order(replace(order))
+    return same_drug(a.drug_id or a.display_name, b.drug_id or b.display_name) and (
+        a.dose_quantity,
+        (a.dose_unit or "").lower(),
+        (a.route or "").upper(),
+        (a.frequency or "").upper(),
+    ) == (b.dose_quantity, (b.dose_unit or "").lower(), (b.route or "").upper(), (b.frequency or "").upper())
 
 
 # Issue #3002: "<loading dose> loading, then <maintenance regimen>"

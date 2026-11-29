@@ -46,28 +46,18 @@ class BundleContext:
     # back to their pre-#944 defaults in that case.
     snapshot_date: str | None = None
     # Issue #1217 (2026-09-10, JP p=10000 audit): the set of
-    # MedicationRequest.id values actually emitted for this bundle after
-    # ``_dedup_medication_requests`` (byte-identical, Issue #1177) and
-    # ``_dedup_same_class_orders`` (same-class same-day, Issues #1176 /
-    # #1179) drop duplicates. ``_build_bundle`` populates this from the
-    # entries accumulated by earlier builders, right before
-    # ``_bb_medication_admins`` runs. The MA builder consumes it to gate
-    # ``MedicationAdministration.request.reference`` — references pointing
-    # at MRs that were dropped by dedup are popped instead of dangling.
-    # Concrete failure this gate guards: 357 dangling MA→MR references in
-    # p=10k (insulin sliding-scale / enoxaparin standing-order /
-    # prednisolone course, where MA is emitted per-day but MR dedup
-    # coalesces the underlying orders into one MR).
+    # MedicationRequest.id values actually emitted for this bundle.
+    # ``_build_bundle`` populates this from the entries accumulated by earlier
+    # builders, right before ``_bb_medication_admins`` runs. The MA builder
+    # consumes it to gate ``MedicationAdministration.request.reference`` — a
+    # reference to a request that was not emitted is popped instead of
+    # dangling. Since Issue #4083 every CIF medication order is its own
+    # request (no request is folded into another at export).
     # ``None`` when the caller has not run the pre-MA index pass (unit
     # tests exercising a single builder in isolation) — the MA builder
     # falls back to the pre-#1217 order-set gate, matching the pre-fix
     # baseline for backwards compatibility.
     emitted_mr_ids: set[str] | None = None
-    # Issue #2608 / #4070: MedicationRequest ids dropped as exact duplicates →
-    # the id of the request kept in their place (a ``priorPrescription`` to a
-    # dropped request points at the kept one). An administered order is never
-    # dropped, so no administration references a dropped request.
-    mr_aliases: dict[str, str] = field(default_factory=dict)
     # Issue #2610: closure of each take-home prescription item as of the
     # snapshot ({(encounter_id, seq): {status, end_date, prior_rx}}), computed
     # across the patient's records before the per-record bundles are built.

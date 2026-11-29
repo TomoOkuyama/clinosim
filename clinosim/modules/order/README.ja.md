@@ -134,6 +134,7 @@ from clinosim.modules.order.engine import (
     drop_redundant_scalar_labs,         # (orders) -> list[Order]  (#3869)
     enrich_medication_order,            # (order, dose_str="") -> Order
     parse_dose_string,                  # (dose_str) -> dict: dose_quantity, dose_unit, frequency, frequency_per_day, route、および文中に投与期間があれば duration_days (Issue #3640)
+    repeats_order,                      # (candidate, order) -> candidate が order を完全に繰り返すか (薬剤・用量・単位・経路・頻度が同じ)。そのオーダーは書かない (Issue #4083)
     protocol_medication_orders,         # (med_spec, *, order_id, encounter_id, patient_id, country, ordered_datetime, ordered_by, urgency="stat", order_set=...) -> list[Order]; 1 件のオーダー、または初回投与 + 維持のオーダー (Issue #3002)
     first_line_alternative_groups,      # (protocol, encounter_id, country, id_infix="") -> tuple[tuple[order_id, ...], ...]; `select: one_of` と宣言した `drugs.first_line` のオーダー ID (Issue #3274)
     protocol_drug_order_code,           # (spec, country) -> 疾患 YAML の薬剤項目のオーダーコード (Issue #2351)
