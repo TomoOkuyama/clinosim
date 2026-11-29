@@ -442,6 +442,7 @@ def category_copay_pct(dob: date | None, on: date, patient_id: str, category: st
     """Copay percentage (Coverage.costToBeneficiary) by insurance category,
     from identity.yaml ``copay.by_category`` / ``copay.default_pct`` (Issue
     #3194)."""
+    count("copay.category_rate")
     cfg = _identity_cfg(country).get("copay") or {}
     return int((cfg.get("by_category") or {}).get(category, cfg["default_pct"]))
 
