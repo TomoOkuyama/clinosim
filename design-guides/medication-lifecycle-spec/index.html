@@ -2761,7 +2761,7 @@
 <td><code>tests/unit/modules/order/test_one_running_order_per_ingredient_4041.py</code></td>
 </tr>
 <tr>
-<td>The medication orders of a finished stay are closed at its discharge (or death): completed when administered, stopped otherwise, with the end time.</td>
+<td>The medication orders of a finished stay are closed at its discharge (or death): completed when administered, stopped otherwise, with the end time (an order never given that was to start at or after the discharge is cancelled instead, Issue #4095).</td>
 <td><code>supersede.py::close_orders_at_discharge</code></td>
 <td><code>tests/unit/test_close_orders_at_discharge_2606.py</code></td>
 </tr>
@@ -2774,6 +2774,11 @@
 <td>The text and the order-id markers of a stop marker (<code>DISCONTINUE: &lt;drug&gt;</code>, <code>-STOP-</code>, <code>-COMPHOLD-</code>) are written and read only by <code>modules/order/stop_marker.py</code>; every other file calls its helpers (<code>is_stop_marker</code>, <code>stopped_drug</code>, <code>make_stop_marker</code>, <code>make_stop_order_id</code>, <code>is_complication_hold</code>, and the lenient variants for duck-typed record orders). The helper reproduces what each call site accepted before it existed, so the encoding changes in one place (Issue #3989).</td>
 <td><code>modules/order/stop_marker.py</code></td>
 <td><code>tests/unit/modules/order/test_stop_marker_helper_3989.py</code></td>
+</tr>
+<tr>
+<td>Two orders of one drug (or of one class-switch rule) written at the same time whose stated administration periods follow each other are a sequence, not duplicates (Issue #4095): the stated period of an order runs from its time, or <code>administer_from</code> when later, until its stated stop (<code>administer_until</code>, Issue #4088) or else for its stated course (<code>duration_days</code> calendar days from the day it starts, the course <code>_generate_mar</code> gives; neither stated: open-ended), and when the first period ends at or before the other starts, neither order is cancelled (the IV PPI course of a gastrointestinal bleed and the oral step-down written with it, Issue #3896). The later order of the same drug records the earlier as its prior order (one running order per drug). When the stay ends before the later order's stated start, that order is cancelled at discharge (<code>close_orders_at_discharge</code>, the discharge row of this section). Orders written together whose periods overlap (an open-ended order, or a start inside the other's course) are still duplicates (Issue #2983).</td>
+<td><code>modules/order/supersede.py::supersede_orders</code> (<code>_stated_period</code>, <code>_in_sequence</code>), <code>close_orders_at_discharge</code></td>
+<td><code>tests/unit/modules/order/test_planned_oral_step_down_4095.py</code></td>
 </tr>
 <tr>
 <td>Both run in one POST_ENCOUNTER enricher, after every POST_ENCOUNTER module that places orders. An order placed later by the POST_RECORDS resuscitation enricher (the epinephrine of a full-code death) is not seen by it.</td>
