@@ -28,6 +28,7 @@ from clinosim.locale.loader import order_test_display
 from clinosim.locale.localized import language_slot
 from clinosim.modules._shared import ORDER_SET_ADMISSION_CARE, ORDER_SET_ADMISSION_INITIAL
 from clinosim.modules._shared import get_attr_or_key as _s
+from clinosim.modules.facility.hospital_state import delay_cap_min, load_hospital_operations
 from clinosim.modules.imaging.engine import (
     _resolve_imaging_procedure_code_key,
     load_body_sites,
@@ -1368,13 +1369,70 @@ def place_daily_lab_orders(
     return drop_redundant_scalar_labs(orders)
 
 
+def lab_turnaround_cap_min(urgency: str, hospital_ops: dict | None) -> float | None:
+    """The configured lab turnaround cap (minutes) for an order's urgency.
+
+    ``delay_limits.lab.max_delay_min.<stat|routine>`` of ``hospital_ops``; with
+    no hospital configuration (``None`` or empty: forced scenarios and
+    unknown-condition admissions run without a hospital state) the default
+    hospital configuration applies, read through its loader (Issue #4082).
+    """
+    return delay_cap_min("lab", urgency, hospital_ops or load_hospital_operations())
+
+
+def morning_run_start(order: Order) -> datetime | None:
+    """The start of the morning laboratory run a routine night collection waits for.
+
+    ``None`` for a stat order and for a collection outside the night hours
+    (``NIGHT_HOUR_START`` to ``NIGHT_HOUR_END``).
+    """
+    ordered = order.ordered_datetime
+    hour = ordered.hour
+    if order.urgency == "stat" or not (hour >= NIGHT_HOUR_START or hour < NIGHT_HOUR_END):
+        return None
+    run = ordered.replace(hour=NIGHT_MORNING_START_HOUR, minute=NIGHT_MORNING_START_MINUTE, second=0)
+    if hour >= NIGHT_HOUR_START:
+        run += timedelta(days=1)
+    return run
+
+
+def lab_result_time(
+    order: Order,
+    delay_min: float,
+    cap_min: float | None,
+    *,
+    after_run_min: float = 0.0,
+) -> datetime:
+    """The result time of a lab order: the one rule for both timing models (Issue #4082).
+
+    ``delay_min`` is the analytic turnaround from the collection and
+    ``after_run_min`` the turnaround from the start of the morning run; both are
+    held at ``cap_min`` (``None``: no configured cap), so no multiplier, extra
+    delay or jitter applied before carries a result past the cap. A routine
+    night collection (``morning_run_start``) is resulted no earlier than the
+    run start plus ``after_run_min``; that result may lie more than the cap
+    after the collection.
+    """
+    if cap_min is not None:
+        delay_min = min(delay_min, cap_min)
+        after_run_min = min(after_run_min, cap_min)
+    result = order.ordered_datetime + timedelta(minutes=delay_min)
+    run = morning_run_start(order)
+    if run is not None:
+        result = max(result, run + timedelta(minutes=after_run_min))
+    return result
+
+
 def calculate_lab_result_time(
     order: Order,
     rng: np.random.Generator,
+    hospital_ops: dict | None = None,
 ) -> datetime:
-    """Calculate when a lab result becomes available.
+    """Calculate when a lab result becomes available without a hospital state.
 
     Models real-world delays: urgency, time of day, weekday, random congestion.
+    The result time is decided by ``lab_result_time`` with the configured cap
+    of ``hospital_ops`` (``lab_turnaround_cap_min``), as in the state model.
     """
     base_delay_minutes: float
     if order.urgency == "stat":
@@ -1382,18 +1440,17 @@ def calculate_lab_result_time(
     else:
         base_delay_minutes = float(rng.normal(ROUTINE_LAB_BASE_MEAN_MIN, ROUTINE_LAB_BASE_STD_MIN))
 
-    ordered = order.ordered_datetime
-    hour = ordered.hour
-    weekday = ordered.weekday()  # 0=Mon, 6=Sun
+    cap = lab_turnaround_cap_min(order.urgency, hospital_ops)
+    hour = order.ordered_datetime.hour
+    weekday = order.ordered_datetime.weekday()  # 0=Mon, 6=Sun
 
-    # Night: defer routine to morning
-    if (hour >= NIGHT_HOUR_START or hour < NIGHT_HOUR_END) and order.urgency != "stat":
-        next_morning = ordered.replace(hour=NIGHT_MORNING_START_HOUR, minute=NIGHT_MORNING_START_MINUTE, second=0)
-        if hour >= NIGHT_HOUR_START:
-            next_morning += timedelta(days=1)
-        return next_morning + timedelta(
-            minutes=float(rng.normal(POST_NIGHT_ADDITIONAL_MEAN_MIN, POST_NIGHT_ADDITIONAL_STD_MIN))
-        )
+    # Night: a routine collection waits for the morning run (the base delay is
+    # drawn and not used, as before, so the stream does not move). The run's
+    # turnaround has the same floor as a daytime one, so no result precedes
+    # the run it waits for.
+    if morning_run_start(order) is not None:
+        after_run = float(rng.normal(POST_NIGHT_ADDITIONAL_MEAN_MIN, POST_NIGHT_ADDITIONAL_STD_MIN))
+        return lab_result_time(order, 0.0, cap, after_run_min=max(LAB_RESULT_MIN_DELAY_MIN, after_run))
 
     # Weekend delay: lab staff reduced, processing slower
     if weekday >= 5:  # Saturday/Sunday
@@ -1411,7 +1468,7 @@ def calculate_lab_result_time(
         base_delay_minutes *= EVENING_STAFFING_MULTIPLIER
 
     delay = max(LAB_RESULT_MIN_DELAY_MIN, base_delay_minutes)
-    return ordered + timedelta(minutes=delay)
+    return lab_result_time(order, delay, cap)
 
 
 def calculate_imaging_result_time(
@@ -1535,12 +1592,14 @@ def calculate_result_time_from_state(
     Without a hospital state, falls back to the stand-alone timing model of
     the order's kind: imaging orders use the imaging model (scheduling +
     exam + reporting), everything else the lab model (Issue #2202: imaging
-    used to get lab turnaround here).
+    used to get lab turnaround here). Both lab models end in
+    ``lab_result_time``: the jittered delay is held at the configured cap,
+    then a routine night order waits for the morning run (Issue #4082).
     """
     if hospital_state is None:
         if order.order_type.value == "imaging":
             return calculate_imaging_result_time(order, rng)
-        return calculate_lab_result_time(order, rng)
+        return calculate_lab_result_time(order, rng, hospital_ops)
 
     ordered = order.ordered_datetime
     resource = order_resource_type(order)
@@ -1554,21 +1613,16 @@ def calculate_result_time_from_state(
     # Calculate delay from state
     delay = hospital_state.calculate_delay(resource, order.urgency, hospital_ops)
 
-    # Add randomness (±20%)
+    # Add randomness (±20%) before the cap: the jitter spreads the delay, the
+    # configured cap still bounds it (Issue #4082).
     delay *= float(1.0 + rng.normal(STATE_DELAY_JITTER_MEAN, STATE_DELAY_JITTER_STD))
     delay = max(STATE_DELAY_FLOOR_MIN, delay)
 
-    # Night deferral for non-stat
-    hour = ordered.hour
-    if (hour >= NIGHT_HOUR_START or hour < NIGHT_HOUR_END) and order.urgency != "stat":
-        next_morning = ordered.replace(hour=NIGHT_MORNING_START_HOUR, minute=NIGHT_MORNING_START_MINUTE, second=0)
-        if hour >= NIGHT_HOUR_START:
-            next_morning += timedelta(days=1)
-        delay = max(delay, (next_morning - ordered).total_seconds() / 60)
+    # Cap, then the night deferral of a routine order to the morning run.
+    result_time = lab_result_time(order, delay, delay_cap_min(resource, order.urgency, hospital_ops))
 
     # The resource is busy until the result is out (Issue #2196: released
     # when the state passes that time, so queues no longer only grow).
-    result_time = ordered + timedelta(minutes=delay)
     hospital_state.add_to_queue(resource, hospital_ops, until=result_time)
 
     return result_time

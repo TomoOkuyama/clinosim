@@ -56,7 +56,8 @@ ServiceRequest への `basedOn` を持つことを要求する
   `calculate_imaging_result_time` (scheduling + reporting delay)、
   `calculate_result_time_from_state` (`facility.HospitalState` 経由
   の M/M/1 遅延。state が無いときは画像オーダーなら画像モデル、
-  それ以外は検体検査モデルにフォールバック、#2202)、`order_resource_type` (`Order` を hospital-state
+  それ以外は検体検査モデルにフォールバック、#2202。両検体検査モデルは
+  `lab_result_time` で終わり、所要時間を設定の `delay_limits` の上限で抑える、#4082)、`order_resource_type` (`Order` を hospital-state
   resource key `"lab"` / `"ct"` / `"mri"` / `"xray"` /
   `"ultrasound"` または `None` に写す単一 mapping)、
   `replay_order_to_state` (F4 cache-hit の queue replay、
@@ -137,7 +138,10 @@ from clinosim.modules.order.engine import (
     dosing_interval_days,               # (frequency) -> 1 日より長い周期の投与間隔 (日)、それ以外は None (Issue #2982。3 か月 / 6 か月 / 年 1 回のトークンを含む、Issue #3912)
     unrecognized_cadence,               # (text) -> 用量・頻度文字列のうちエンジンが解決できない最初の周期表現、すべて解決できれば None。enrich_medication_order では DAILY にせず例外にする (Issue #3912)
     imaging_study_keys,                 # (orders) -> 画像オーダーの (modality, report group) の集合 (Issue #3392)
-    calculate_lab_result_time,          # (order, rng) -> datetime
+    calculate_lab_result_time,          # (order, rng, hospital_ops=None) -> datetime
+    lab_result_time,                    # (order, delay_min, cap_min, *, after_run_min=0.0) -> datetime。両検体検査モデルの結果時刻の唯一の規則: 上限、次に routine の夜間オーダーの朝の測定待ち (Issue #4082)
+    lab_turnaround_cap_min,             # (urgency, hospital_ops) -> delay_limits.lab.max_delay_min.<stat|routine> (設定が無ければ既定の病院設定)、未設定なら None
+    morning_run_start,                  # (order) -> routine の夜間オーダーが待つ朝の測定開始、それ以外は None
     calculate_imaging_result_time,      # (order, rng) -> datetime
     calculate_result_time_from_state,   # (order, hospital_state, hospital_ops, rng) -> datetime
     order_resource_type,                # (order) -> "lab" | "ct" | "mri" | "xray" | "ultrasound" | None
@@ -236,6 +240,8 @@ from clinosim.modules.order.label_dose import within_label  # (name, frequency, 
 - `clinosim.modules.drug_safety.verdict` (engine)。
 - `clinosim.modules.staff.engine` — `scoped_nurses`
   (`placed_order_mar.stable_nurse`)。
+- `clinosim.modules.facility.hospital_state` — `delay_cap_min`,
+  `load_hospital_operations` (検体検査の所要時間の上限、#4082)。
 - `clinosim.modules.imaging.engine` — `place_imaging_orders` 用の
   `load_modalities`, `load_body_sites`,
   `_resolve_imaging_procedure_code_key`。

@@ -26,7 +26,7 @@
       "lang": "ja"
     },
     "sections": {
-      "admission_results": "検査（異常値）: CRP 5.53 mg/dL [H]、PCT 1.10 ng/mL [H]、WBC 14548 /uL [H]、クレアチニン 0.81 mg/dL [H]、Na 136 mmol/L [L]、アルブミン 3.2 g/dL [L]、ほか異常値 1 項目。画像・生理検査: 胸部単純X線撮影 PA・側面（右下葉肺炎像）",
+      "admission_results": "検査（異常値）: CRP 5.53 mg/dL [H]、WBC 14548 /uL [H]、PCT 1.10 ng/mL [H]、クレアチニン 0.81 mg/dL [H]、Na 136 mmol/L [L]、アルブミン 3.2 g/dL [L]、ほか異常値 1 項目。画像・生理検査: 胸部単純X線撮影 PA・側面（右下葉肺炎像）",
       "allergies": "薬物アレルギーなし（NKDA）",
       "assessment_and_plan": "[Mock LLM response #1 — assessment_and_plan]",
       "chief_complaint": "発熱・咳嗽・呼吸困難",
