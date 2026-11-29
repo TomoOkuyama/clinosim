@@ -58,6 +58,7 @@ Governing spec: [`configuration-and-reference-data-spec.ja.md`](configuration-an
 | `clinosim/codes/valuesets.py` `has_condition(person, group)` / `concept_group(name)` / `group_names()` / `patient_condition_names()` | 手書きの ICD 接頭辞リストではなく、名前付きの疾患グループ (value set) を使う。 |
 | `clinosim/codes/valuesets.py` `has_icd_prefix(items, prefixes)` / `code_by_chronic_prefix(mapping, person)` / `iter_chronic_codes(items)` | どの形の慢性疾患項目でも ICD 接頭辞で照合する。 |
 | `clinosim/codes/valuesets.py` `normalize_icd(code)` / `icd_base(code)` | ICD の正準表記と、ドット前のカテゴリ部分。 |
+| `clinosim/modules/clinical_course/complication_entry.py` `validate_complication_entries(disease_id, entries)` / `ComplicationEntry` | disease プロトコルの合併症ブロックの形の検査 (未知のキー・型の誤り・`null` 値はファイルとキーのパスを示して失敗)。entries は読むだけなので、キーの順序と無いキーは保たれる。 |
 
 ## 3. 国と言語の判定
 

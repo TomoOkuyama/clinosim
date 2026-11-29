@@ -293,6 +293,19 @@ _.expected_vital_distributions  # disease/protocol.py:497
 _.drug_interactions  # disease/protocol.py:507
 _.causes_myocardial_injury  # disease/protocol.py:521
 
+# ----- clinosim/modules/clinical_course/complication_entry.py ComplicationEntry (Pydantic, Issue #4138) -----
+# Validated complication-block keys; the protocol keeps the YAML dicts and consumers read them by key.
+_.probability_per_day  # ComplicationEntry field (validated yaml key, read by key, #4138)
+_.onset_day_range  # ComplicationEntry field (validated yaml key, read by key, #4138)
+_.risk_factors  # ComplicationEntry field (validated yaml key, read by key, #4138)
+_.detection  # ComplicationEntry field (validated yaml key, read by key, #4138)
+_.cascade  # ComplicationEntry field (validated yaml key, read by key, #4138)
+_.parent_complication  # ComplicationEntry field (validated yaml key, read by key, #4138)
+_.probability_given_parent  # ComplicationEntry field (validated yaml key, read by key, #4138)
+_.onset_days_after_parent  # ComplicationEntry field (validated yaml key, read by key, #4138)
+_.sustained_state  # ComplicationEntry field (validated yaml key, read by key, #4138)
+_.monitoring_labs  # ComplicationEntry field (validated yaml key, read by key, #4138)
+
 # ----- clinosim/modules/triage/engine.py (Pydantic BaseModel, Issue #2564) -----
 # Schema fields of the YAML validation model; callers read the raw dict.
 _.triage_systems  # triage/engine.py TriageProtocols

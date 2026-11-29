@@ -946,7 +946,13 @@ def load_disease_protocol(disease_id: str) -> DiseaseProtocol:
 
     _validate_severity_block(disease_id, data.get("severity", {}), protocol.minimum_severity)
 
+    from clinosim.modules.clinical_course.complication_entry import validate_complication_entries
     from clinosim.modules.clinical_course.engine import validate_complication_risk_factors
+
+    # Fail-loud shape of every complication block (Issue #4138): unknown keys and
+    # wrong types, nested mappings included. Validation only — the protocol keeps
+    # the blocks as written (key order drives the RNG draw order).
+    validate_complication_entries(disease_id, data.get("complications") or [], source=filename)
 
     # Fail-loud complication risk-factor vocabulary (Issue #2093). The
     # course_archetypes / archetype_modifiers checks run in the model.

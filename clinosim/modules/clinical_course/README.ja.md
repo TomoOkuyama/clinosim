@@ -93,6 +93,11 @@ from clinosim.modules.clinical_course.delirium import (
     delirium_token_code,             # (token) -> コード or ""
     delirium_rules,                  # () -> DeliriumRules (reference_data/delirium_derivation.yaml)
 )
+from clinosim.modules.clinical_course.complication_entry import (
+    validate_complication_entries,   # (disease_id, entries, *, source="") -> None — プロトコルの合併症ブロックの形の fail-loud check。entries は変更しない (Issue #4138)
+    ComplicationEntry,               # 合併症ブロック 1 件のモデル (extra="forbid"、strict。入れ子は ComplicationDetection / ComplicationRiskFactor / SustainedEffectSpec)
+    SustainedEffectSpec,             # `sustained_state` 1 件のモデル (simulator/sustained_complication.py が読む)
+)
 ```
 
 ## 決定論
@@ -134,6 +139,7 @@ from clinosim.modules.clinical_course.delirium import (
   トークンを宣言するプロトコルを指すことの検査)。
 - `numpy` — `np.random.Generator`; `yaml`。
 - `clinosim.modules.disease` — 追加で `KNOWN_MODIFIER_CONDITIONS`（関数内の遅延 import）。
+- `clinosim.modules.disease.reference_ids` — `disease_yaml_path`（`complication_entry.validate_complication_entries` 内の遅延 import。拒否したブロックのファイル名を示すため）。
 
 ## 定数と設定
 
@@ -179,6 +185,12 @@ from clinosim.modules.clinical_course.delirium import (
   が未知の trajectory state 変数を使う / 未知 archetype 名を参照する /
   modifier の `condition` 文字列が壊れている / 未知の合併症 risk factor
   を使うケースを fail-loud に検出 — silent-no-op 防御。
+- **合併症ブロックの形** (`complication_entry.validate_complication_entries`、
+  `clinosim/modules/disease/protocol.py` から risk factor の検査より前に呼ばれる、
+  Issue #4138): disease YAML の `complications:` の各ブロックを
+  `ComplicationEntry` で検査する (未知のキー・型の誤り・`null` 値はファイル・
+  ブロック・キーのパスを示して失敗)。プロトコルはブロックを書かれたまま保つので、
+  無いキーは引き続き engine の既定値を意味する。
 
 ## ディレクトリ構造
 
@@ -191,6 +203,7 @@ clinosim/modules/clinical_course/
   _complication_risk_conditions.py   合併症 risk factor 語彙 + ComplicationContext (Issue #2093)
   complications.py       合併症イベントスキーマヘルパー (simulator/ から移動, Issue #3991)
   complication_labels.py             complication_label: 合併症トークンの表示ラベル (Issue #3992)
+  complication_entry.py              ComplicationEntry: disease プロトコルの合併症ブロック 1 件のモデル (Issue #4138)
   delirium.py            せん妄リスク (delirium_susceptibility) が高い患者の意識レベル低下
                          (AVPU) が数日続いた場合にせん妄を導出: 合併症エントリ (発症・
                          持続・回復) と副診断 ICD-10-CM / ICD-10 F05。乱数なし (Issue #3519)
@@ -233,6 +246,7 @@ disease YAML (`clinosim/modules/disease/reference_data/`) に在る。
 | Inpatient encounter | [`clinosim/simulator/inpatient.py`](../../simulator/inpatient.py) (`L12`, `L643` 付近) | 入院時に `select_archetype` を呼び、結果を `encounter.clinical_course_archetype` に書き込む。 |
 | Daily loop | [`clinosim/simulator/daily_loop.py`](../../simulator/daily_loop.py) (`L21` 付近) | 入院日ごとに `get_daily_directive` → `compute_diagnosis_effectiveness` / `apply_diagnosis_modifier` → `natural_recovery_directive` を呼び、合算 directive を `physiology.update` に渡す。`ComplicationContext` 付きで `evaluate_complications` を呼ぶ。 |
 | Disease-protocol integration | [`clinosim/modules/disease/protocol.py`](../disease/protocol.py) | 全 disease YAML に対し load 時に `validate_archetype_modifiers`、`validate_course_archetypes`、`validate_complication_risk_factors` を実行。 |
+| Complication block shape | [`clinosim/modules/disease/protocol.py`](../disease/protocol.py) | 全 disease YAML に対し load 時に `validate_complication_entries` を実行 (Issue #4138)。 |
 
 ## テスト
 
@@ -254,6 +268,8 @@ pytest tests/unit -k "clinical_course or diagnosis_feedback" -q
   — risk factor 語彙 / context 解決 (Issue #2093)。
 - [`tests/unit/test_symptom_recovery_effectiveness.py`](../../../tests/unit/test_symptom_recovery_effectiveness.py)
   — `natural_recovery_directive` の症状軸スケーリング (Issue #2097)。
+- [`tests/unit/modules/clinical_course/test_complication_entry_model_4138.py`](../../../tests/unit/modules/clinical_course/test_complication_entry_model_4138.py)
+  — 合併症ブロックのモデル。読み込んだリストが書かれたとおりに直列化されること (Issue #4138)。
 
 ## Ownership
 

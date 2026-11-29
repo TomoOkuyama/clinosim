@@ -58,6 +58,7 @@ Governing spec: [`configuration-and-reference-data-spec.md`](configuration-and-r
 | `clinosim/codes/valuesets.py` `has_condition(person, group)` / `concept_group(name)` / `group_names()` / `patient_condition_names()` | Named condition groups (value sets) instead of hand-written ICD prefix lists. |
 | `clinosim/codes/valuesets.py` `has_icd_prefix(items, prefixes)` / `code_by_chronic_prefix(mapping, person)` / `iter_chronic_codes(items)` | Matching chronic-condition items of any shape by ICD prefix. |
 | `clinosim/codes/valuesets.py` `normalize_icd(code)` / `icd_base(code)` | Canonical ICD formatting and the category part before the dot. |
+| `clinosim/modules/clinical_course/complication_entry.py` `validate_complication_entries(disease_id, entries)` / `ComplicationEntry` | The shape check of a disease protocol's complication blocks (unknown keys, wrong types and `null` values fail, naming the file and key path); the entries are only read, so key order and absent keys are kept. |
 
 ## 3. Country and language decisions
 
