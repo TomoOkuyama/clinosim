@@ -2566,6 +2566,11 @@
 <td><code>modules/renal/renal_antibiotic_dose.py</code> (<code>apply_renal_dose</code>, <code>_column</code>); data <code>modules/renal/reference_data/renal_antibiotic_dosing.yaml</code> (<code>columns</code>)</td>
 <td><code>tests/unit/modules/renal/test_piptazo_3375_renal_dose_4063.py</code>, <code>tests/unit/modules/antibiotic/test_hai_antibiotic_renal_dose_4019.py</code></td>
 </tr>
+<tr>
+<td>The day-3 treatment escalation (<code>drugs.escalation</code> of the disease protocol) writes no order that repeats the running order of its drug (Issue #4083): when an order of the same drug with the same dose, dose unit, route and frequency is running (<code>_running_order</code>: placed, and not stopped by a later stop marker), the escalation changes nothing and is not written; in several protocols the archetype's treatment change of the same day orders the same antibiotic at the same time, or the drug already runs from an earlier day. A running order of the drug at another dose, route or frequency is a change and is still written (it replaces the running order, §5). The entry's probability draw is taken before the check, so no stream moves.</td>
+<td><code>modules/order/engine.py::repeats_order</code>; <code>simulator/daily_loop.py::_escalate_treatment</code></td>
+<td><code>tests/unit/simulator/test_escalation_repeats_no_running_order_4083.py</code></td>
+</tr>
 </tbody>
 </table>
 <h2 id="4-administrations">4. Administrations<a class="headerlink" href="#4-administrations" title="Permanent link">&para;</a></h2>
@@ -2719,8 +2724,8 @@
 <td><code>tests/unit/invariants/test_fhir_record_invariants_4043.py</code>, <code>tests/invariants/</code> (cohort, nightly)</td>
 </tr>
 <tr>
-<td>At export an administered order is its own MedicationRequest, and each MedicationAdministration references the request of its own order (Issue #4070): the exact-duplicate guard of the request builder (same drug text, authoring day, dose text and route) and the same-class guard never fold the request of an order that has administrations, so a later order of one drug on the same day (an order of the next hospital day written before midnight) keeps its request and its doses are not attributed to the earlier request, whose period had ended. A request of an order with no administration that repeats an earlier request exactly, or repeats the class of one authored the same day, is still folded (the guards of Issues #1177 / #1176 / #1179: several order sources converging on one effective order).</td>
-<td><code>modules/output/fhir_r4/lib/inline_bb.py</code> (<code>_bb_medication_requests</code>, <code>_dedup_medication_requests</code> with <code>protected</code>), <code>modules/output/fhir_r4/medications/medications.py::_dedup_same_class_orders</code></td>
+<td>At export an administered order is its own MedicationRequest, and each MedicationAdministration references the request of its own order (Issue #4070): a later order of one drug on the same day (an order of the next hospital day written before midnight) keeps its request and its doses are not attributed to the earlier request, whose period had ended. No request is folded into another (Issue #4083, below).</td>
+<td><code>modules/output/fhir_r4/lib/inline_bb.py::_bb_medication_requests</code></td>
 <td><code>tests/unit/output/test_every_order_own_request_4070.py</code>, <code>tests/invariants/medication.py::administration_violations</code> (FHIR layer, <code>medication.administration_after_order_end</code>)</td>
 </tr>
 <tr>
@@ -2732,6 +2737,11 @@
 <td>A parenteral lead-in followed by an oral anticoagulant (Japan: the unfractionated heparin infusion for <code>lead_in_days</code>, then edoxaban) leaves no gap at the switch (Issue #4088): the infusion runs until its stated end, the order time plus <code>lead_in_days</code> (<code>administer_until</code>; no slot at or after it is given, its last dose is the last slot before it and the order ends then), and the oral agent starts <code>oral_switch.after_infusion_stop_hours</code> later (<code>administer_from</code>) with a first dose charted at that time; the scheduled slots within the duplicate-avoidance window of that first dose (the STAT first-dose rule) are not given and the regular schedule follows from the next slot. The interval is the oral agent's label's: edoxaban 4 hours after the heparin infusion stops (US Savaysa label 2.4, "Discontinue the infusion and start SAVAYSA 4 hours later"; Lixiana package insert 8.5.2, 「持続静注中止4±1時間後に本剤の投与を開始すること」). Every oral agent a protocol lists after a parenteral lead-in has an entry. Draws nothing.</td>
 <td><code>simulator/daily_loop.py::_start_complication_treatment</code>, <code>medication_pipeline.py::_generate_mar</code>, <code>modules/order/supersede.py::close_orders_at_discharge</code>; data <code>oral_switch</code> of <code>start_anticoagulation</code> in <code>simulator/reference_data/complication_actions.yaml</code></td>
 <td><code>tests/unit/simulator/test_oral_switch_after_lead_in_4088.py</code></td>
+</tr>
+<tr>
+<td>At export every CIF medication order (a stop marker and an order with no drug name excepted) is its own MedicationRequest, and every item of a take-home prescription its own request (Issue #4083): no request is folded into another, neither one that repeats an earlier request exactly nor one of a therapeutic class already ordered the same day. The CIF is the record: an order that changes nothing is not written to it (§3), and the class pairs a prescription must not hold are kept off it when it is built (§6). An order cancelled or stopped before a dose was given is exported with the status of its order (<code>cancelled</code>, <code>stopped</code>); in JP output the eCS profile fixes <code>status</code> to <code>completed</code> and the order's status is stated in <code>note</code> (Issues #778 / #3130), which the FHIR record invariants read as the request's status.</td>
+<td><code>modules/output/fhir_r4/lib/inline_bb.py</code> (<code>_bb_medication_requests</code>, <code>_bb_discharge_medication_requests</code>), <code>modules/output/fhir_r4/medications/medications.py::_map_order_status_to_fhir</code>, <code>modules/output/fhir_r4/post_process/populate.py::_effective_status_note</code>, <code>tests/invariants/fhir.py::medication_request_status</code></td>
+<td><code>tests/unit/output/test_every_cif_order_own_request_4083.py</code>, <code>tests/unit/invariants/test_fhir_jp_effective_status_4083.py</code></td>
 </tr>
 </tbody>
 </table>

@@ -3189,6 +3189,10 @@
 <td><code>clinosim/modules/order/engine.py</code> <code>lab_result_time(order, delay_min, cap_min, *, after_run_min=0.0)</code> / <code>lab_turnaround_cap_min(urgency, hospital_ops)</code> / <code>morning_run_start(order)</code>; <code>clinosim/modules/facility/hospital_state.py</code> <code>delay_cap_min(resource, urgency, hospital_ops)</code></td>
 <td>The result time of a lab order, the one rule of the stand-alone and the hospital-state model: the turnaround held at the configured <code>delay_limits</code> cap, then the morning run of a routine night order (Issue #4082).</td>
 </tr>
+<tr>
+<td><code>clinosim/modules/order/engine.py</code> <code>repeats_order(candidate, order)</code></td>
+<td>Whether a new medication order repeats a running order exactly (same drug, dose, dose unit, route and frequency); a writer does not place such an order (Issue #4083).</td>
+</tr>
 </tbody>
 </table>
 <h2 id="8-fhir-building-layer-4">8. FHIR building (Layer 4)<a class="headerlink" href="#8-fhir-building-layer-4" title="Permanent link">&para;</a></h2>

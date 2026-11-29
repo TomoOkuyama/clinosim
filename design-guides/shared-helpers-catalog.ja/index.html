@@ -3034,6 +3034,10 @@
 <td><code>clinosim/modules/order/engine.py</code> <code>lab_result_time(order, delay_min, cap_min, *, after_run_min=0.0)</code> / <code>lab_turnaround_cap_min(urgency, hospital_ops)</code> / <code>morning_run_start(order)</code>、<code>clinosim/modules/facility/hospital_state.py</code> <code>delay_cap_min(resource, urgency, hospital_ops)</code></td>
 <td>検体検査オーダーの結果時刻。単独モデルと病院状態モデルに共通の唯一の規則: 所要時間を設定の <code>delay_limits</code> の上限で抑え、次に routine の夜間オーダーを朝の測定まで待たせる (Issue #4082)。</td>
 </tr>
+<tr>
+<td><code>clinosim/modules/order/engine.py</code> <code>repeats_order(candidate, order)</code></td>
+<td>新しい薬剤オーダーが実施中のオーダーを完全に繰り返すか(薬剤・用量・用量単位・経路・頻度が同じ)。そのオーダーは書かない (Issue #4083)。</td>
+</tr>
 </tbody>
 </table>
 <h2 id="8-fhir-の組み立て-layer-4">8. FHIR の組み立て (Layer 4)<a class="headerlink" href="#8-fhir-の組み立て-layer-4" title="Permanent link">&para;</a></h2>

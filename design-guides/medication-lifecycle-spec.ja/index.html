@@ -2566,6 +2566,11 @@
 <td><code>modules/renal/renal_antibiotic_dose.py</code> (<code>apply_renal_dose</code>, <code>_column</code>)、データ <code>modules/renal/reference_data/renal_antibiotic_dosing.yaml</code> (<code>columns</code>)</td>
 <td><code>tests/unit/modules/renal/test_piptazo_3375_renal_dose_4063.py</code>, <code>tests/unit/modules/antibiotic/test_hai_antibiotic_renal_dose_4019.py</code></td>
 </tr>
+<tr>
+<td>第 3 病日の治療エスカレーション(疾患プロトコルの <code>drugs.escalation</code>)は、その薬剤の実施中のオーダーを繰り返すだけのオーダーを書かない (Issue #4083)。同じ薬剤で用量・用量単位・経路・頻度の同じオーダーが実施中のとき(<code>_running_order</code>: 指示済みで、後の中止マーカーで止められていないもの)、エスカレーションは何も変えないので書かない。いくつかのプロトコルでは同じ日のアーキタイプの治療変更が同じ抗菌薬を同じ時刻にオーダーしており、またはその薬剤が前の日から続いている。用量・経路・頻度の異なるその薬剤のオーダーが実施中なら、それは変更なので従来どおり書く(実施中のオーダーを置き換える、§5)。項目の確率の乱数は判定の前に引くので、どの乱数列も動かない。</td>
+<td><code>modules/order/engine.py::repeats_order</code>、<code>simulator/daily_loop.py::_escalate_treatment</code></td>
+<td><code>tests/unit/simulator/test_escalation_repeats_no_running_order_4083.py</code></td>
+</tr>
 </tbody>
 </table>
 <h2 id="4-投与">4. 投与<a class="headerlink" href="#4-投与" title="Permanent link">&para;</a></h2>
@@ -2719,8 +2724,8 @@
 <td><code>tests/unit/invariants/test_fhir_record_invariants_4043.py</code>、<code>tests/invariants/</code> (コホート、夜間)</td>
 </tr>
 <tr>
-<td>出力では投与されたオーダーはそれ自身の MedicationRequest になり、各 MedicationAdministration は自分のオーダーのリクエストを参照する (Issue #4070)。リクエスト生成の完全重複ガード(薬剤名・記載日・用量文・経路が同じ)と同一クラスのガードは、投与のあるオーダーのリクエストを畳まない。したがって同じ日の同じ薬剤の後のオーダー(日付が変わる前に書かれた翌病日のオーダー)は自分のリクエストを持ち、その投与が期間の終わった先のリクエストに付くことはない。投与のないオーダーのリクエストが先のリクエストと完全に同じ、または同じ日に記載された同一クラスのリクエストと重なるときは、従来どおり畳む(Issue #1177 / #1176 / #1179 のガード: 複数のオーダー源が一つの実効オーダーに収束する場合)。</td>
-<td><code>modules/output/fhir_r4/lib/inline_bb.py</code> (<code>_bb_medication_requests</code>、<code>protected</code> を取る <code>_dedup_medication_requests</code>)、<code>modules/output/fhir_r4/medications/medications.py::_dedup_same_class_orders</code></td>
+<td>出力では投与されたオーダーはそれ自身の MedicationRequest になり、各 MedicationAdministration は自分のオーダーのリクエストを参照する (Issue #4070)。同じ日の同じ薬剤の後のオーダー(日付が変わる前に書かれた翌病日のオーダー)は自分のリクエストを持ち、その投与が期間の終わった先のリクエストに付くことはない。リクエストをほかのリクエストに畳むことはない (Issue #4083、下の行)。</td>
+<td><code>modules/output/fhir_r4/lib/inline_bb.py::_bb_medication_requests</code></td>
 <td><code>tests/unit/output/test_every_order_own_request_4070.py</code>、<code>tests/invariants/medication.py::administration_violations</code> (FHIR 層、<code>medication.administration_after_order_end</code>)</td>
 </tr>
 <tr>
@@ -2732,6 +2737,11 @@
 <td>注射の導入期間のあとに経口抗凝固薬を続ける場合 (日本: 未分画ヘパリンの持続静注を <code>lead_in_days</code>、その後エドキサバン)、切り替えで空白を作らない (Issue #4088)。持続静注は記載された終了時刻、つまりオーダー時刻に <code>lead_in_days</code> を足した時刻まで続け (<code>administer_until</code>。その時刻以後の定時枠は投与せず、最後の投与はその前の最後の枠で、オーダーもその時刻で終わる)、経口薬はその <code>oral_switch.after_infusion_stop_hours</code> 後に開始し (<code>administer_from</code>)、その時刻に初回投与を記録する。初回投与の重複回避の時間内にある定時枠 (STAT の初回投与の規則) は投与せず、通常の投与は次の枠から続く。間隔は経口薬の添付文書による: エドキサバンはヘパリンの持続静注を中止して 4 時間後 (米国 Savaysa 添付文書 2.4「Discontinue the infusion and start SAVAYSA 4 hours later」、リクシアナ錠の添付文書 8.5.2「持続静注中止4±1時間後に本剤の投与を開始すること」)。プロトコルが注射の導入期間のあとに挙げる経口薬にはすべて項目がある。乱数は引かない。</td>
 <td><code>simulator/daily_loop.py::_start_complication_treatment</code>、<code>medication_pipeline.py::_generate_mar</code>、<code>modules/order/supersede.py::close_orders_at_discharge</code>。データは <code>simulator/reference_data/complication_actions.yaml</code> の <code>start_anticoagulation</code> の <code>oral_switch</code></td>
 <td><code>tests/unit/simulator/test_oral_switch_after_lead_in_4088.py</code></td>
+</tr>
+<tr>
+<td>出力では CIF のすべての薬剤オーダー(中止マーカーと薬剤名のないオーダーを除く)がそれ自身の MedicationRequest になり、退院処方の各項目もそれ自身のリクエストになる (Issue #4083)。先のリクエストと完全に同じものも、同じ日にすでにオーダーされた薬効クラスのものも、ほかのリクエストに畳まない。記録は CIF である: 何も変えないオーダーは CIF に書かず(§3)、処方に含めてはならないクラスの組み合わせは処方を作るときに除く(§6)。投与の前に取り消された、または中止されたオーダーは、そのオーダーの状態(<code>cancelled</code>、<code>stopped</code>)で出力する。JP の出力では eCS プロファイルが <code>status</code> を <code>completed</code> に固定するので、オーダーの状態は <code>note</code> に記す (Issue #778 / #3130)。FHIR のレコード不変条件はこの note をリクエストの状態として読む。</td>
+<td><code>modules/output/fhir_r4/lib/inline_bb.py</code> (<code>_bb_medication_requests</code>、<code>_bb_discharge_medication_requests</code>)、<code>modules/output/fhir_r4/medications/medications.py::_map_order_status_to_fhir</code>、<code>modules/output/fhir_r4/post_process/populate.py::_effective_status_note</code>、<code>tests/invariants/fhir.py::medication_request_status</code></td>
+<td><code>tests/unit/output/test_every_cif_order_own_request_4083.py</code>、<code>tests/unit/invariants/test_fhir_jp_effective_status_4083.py</code></td>
 </tr>
 </tbody>
 </table>
