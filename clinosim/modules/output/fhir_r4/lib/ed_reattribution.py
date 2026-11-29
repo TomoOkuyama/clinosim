@@ -30,7 +30,7 @@ GCS scored from it) are emitted on the ED bridge through
 A resource earlier than an Encounter's start is not part of that Encounter.
 Observation, ServiceRequest, DiagnosticReport, MedicationRequest,
 MedicationAdministration and Procedure whose own clinical time falls in the
-ED window ``[admission - admitted_ed_stay(), admission)`` of a via-ED
+ED window ``ed_phase_window(admission)``, ``[start, end)``, of a via-ED
 admission are routed to the bridge by :func:`reattribute_ed_phase_by_time`
 (no CIF flag, no RNG). The clinical time is the resource's own time (a lab
 drawn in the ED and resulted after admission goes to the ED), not its
@@ -64,7 +64,7 @@ from typing import Any
 from clinosim.modules._shared import ED_TRIAGE_DATA_SOURCE, admitted_via_ed, get_attr_or_key
 from clinosim.modules.document.narrative.registry import document_loinc
 from clinosim.modules.output.fhir_r4.encounters.encounter import resolve_encounter_id
-from clinosim.modules.triage.engine import admitted_ed_stay
+from clinosim.modules.triage.engine import ed_phase_window
 
 # LOINC codes that semantically belong to the ED stay. Kept as a
 # module-level constant so the two builders that emit these types
@@ -260,7 +260,7 @@ def _naive_local(value: Any) -> datetime | None:
 
 
 def _ed_window(ctx: Any) -> tuple[datetime, datetime] | None:
-    """``[admission - admitted_ed_stay(), admission)`` of a via-ED admission
+    """``ed_phase_window(admission)`` as ``[start, end)`` of a via-ED admission
     (the bridge Encounter's period), cached on ctx; None when not via ED."""
     cached = getattr(ctx, "_ed_window_cache", None)
     if cached is not None:
@@ -269,7 +269,7 @@ def _ed_window(ctx: Any) -> tuple[datetime, datetime] | None:
     if _resolve_ed_imp_id(ctx) is not None:
         adm = _naive_local(str(get_attr_or_key(ctx.record["encounters"][0], "admission_datetime", "") or ""))
         if adm is not None:
-            window = (adm - admitted_ed_stay(), adm)
+            window = ed_phase_window(adm)
     try:
         ctx._ed_window_cache = window if window is not None else False  # noqa: SLF001
     except AttributeError:

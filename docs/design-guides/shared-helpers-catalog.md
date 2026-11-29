@@ -178,6 +178,7 @@ Governing specs: [`medication-lifecycle-spec.md`](medication-lifecycle-spec.md),
 | `clinosim/simulator/terminal_course.py` `drop_results_after_death(orders, lab_results, death_time)` | Removing lab orders and results dated after death. |
 | `clinosim/modules/order/engine.py` `repeats_order(candidate, order)` | Whether a new medication order repeats a running order exactly (same drug, dose, dose unit, route and frequency); a writer does not place such an order (Issue #4083). |
 | `clinosim/modules/order/engine.py` `lab_result_time(order, delay_min, cap_min, *, after_run_min=0.0, ed_collected=False)` / `lab_turnaround_cap_min(urgency, hospital_ops)` / `morning_run_start(order)`; `clinosim/modules/facility/hospital_state.py` `delay_cap_min(resource, urgency, hospital_ops)` | The result time of a lab order, the one rule of the stand-alone and the hospital-state model: the turnaround held at the configured `delay_limits` cap, then the morning run of a routine night order (Issue #4082), not for a specimen collected in the ED phase of a stay admitted through the ED (Issue #4099). |
+| `clinosim/modules/triage/engine.py` `ed_phase_window(admission)` / `ed_arrival(admission)` | The ED phase of a stay admitted through the ED, `(admission - admitted_ed_stay(), admission)`, and its start; the comparison convention stays the caller's (Issue #4137). |
 
 ## 8. FHIR building (Layer 4)
 

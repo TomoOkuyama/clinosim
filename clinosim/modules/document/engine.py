@@ -81,7 +81,7 @@ from clinosim.modules.document import (
 from clinosim.modules.document.narrative._narrative_utils import encounter_died
 from clinosim.modules.document.narrative.registry import document_loinc
 from clinosim.modules.document.referral_recipient import is_transfer_disposition
-from clinosim.modules.triage.engine import admitted_ed_stay
+from clinosim.modules.triage.engine import ed_phase_window
 from clinosim.types.clinical import ClinicalDocument, ClinicalImpressionRecord
 from clinosim.types.document import DocumentType
 
@@ -641,12 +641,13 @@ def _ed_companion_documents(
         return [], doc_seq
     ed_enc_id = f"{encounter_id}-ED"
     # Mid-ED-window authored time (synth Encounter.period is
-    # [admission - admitted_ed_stay(), admission]); a spec authored at the end
+    # ed_phase_window(admission)); a spec authored at the end
     # of the visit (the ED physician note, Issue #3397) is authored at the ED
     # departure, when the disposition (the admission) is known.
-    ed_start = (admission_dt - admitted_ed_stay()).isoformat()
-    mid_plan = _DocPlan((admission_dt - timedelta(hours=2)).isoformat(), ed_start, admission_dt.isoformat())
-    end_plan = _DocPlan(admission_dt.isoformat(), ed_start, admission_dt.isoformat())
+    ed_start_dt, ed_end_dt = ed_phase_window(admission_dt)
+    ed_start, ed_end = ed_start_dt.isoformat(), ed_end_dt.isoformat()
+    mid_plan = _DocPlan((admission_dt - timedelta(hours=2)).isoformat(), ed_start, ed_end)
+    end_plan = _DocPlan(ed_end, ed_start, ed_end)
     # Issue #2998: the triage note is written from the ED phase's triage data;
     # without it the note would only read "Triage information: not recorded".
     has_triage = _o(encounter, "triage_data", None) is not None
