@@ -2600,6 +2600,11 @@
 <td><code>tests/unit/modules/document/narrative/test_death_summary_course_3256.py</code>、<code>tests/unit/modules/document/narrative/test_death_summary_one_course_3470.py</code></td>
 </tr>
 <tr>
+<td>死亡退院サマリーの治療経過は、入院中に見合わせた治療的抗凝固薬とその理由を、末尾の文の前に書く (Issue #4028)。退院時サマリーの入院経過と同じ <code>withheld_anticoagulation_sentence</code> を使うため、二つの文書で文言は一つ。入院中に <code>complication-anticoagulation-withheld</code> の記録が無ければ何も書かない。</td>
+<td><code>clinosim/modules/document/narrative/renderers/section_builders/mortality.py::build_dds_treatment_course</code> (<code>clinosim/modules/document/narrative/_hospital_course.py::withheld_anticoagulation_sentence</code> を呼ぶ)</td>
+<td><code>tests/unit/modules/document/narrative/test_death_summary_withheld_anticoagulation_4028.py</code></td>
+</tr>
+<tr>
 <td>死亡診断書と死亡退院サマリーは入院中の診断を漏らさない (Issue #3537)。入院の副診断コード (退院サマリーと同じたどり方、<code>secondary_diagnosis_codes</code>) を因果の連鎖に入れる。最初の急性の副診断 (脳梗塞の後の肺炎) は直接死因、終末期の合併症があり続発の状態が空けている場合はその「～による」の行とし、それ以外の副診断は影響を及ぼした傷病名とする。死亡退院サマリーの合併症・併存症にも挙げる。入院から死亡まで <code>duration.hours_below</code> (48 時間、<code>death_course.yaml</code>) 未満は両文書とも時間で書き (「約23時間」)、1 のときは単数形を使う。疾患の <code>hpi_template.onset_type</code> が <code>duration.onset_known_types</code> にある場合 (疾患プロトコルがなければ原因が急性疾患の場合) は「発症時期は不詳」を付けない。入院中に行った手術 (<code>bedside_procedure_codes.yaml</code> の <code>operative_note_codes</code>) は死亡診断書の手術欄 (<code>surgery_performed</code>、手術 有 + 術式名と年月日、セクション LOINC なし) に記す。死亡退院サマリーの慢性疾患・副診断・合併症の列挙は <code>treatment_course.max_named_comorbidities</code> 件までとし、省いた件数を書く。</td>
 <td><code>clinosim/modules/document/narrative/renderers/section_builders/mortality.py::_dc_cause_chain</code>、<code>build_dc_surgery_performed</code>、<code>reference_data/death_course.yaml</code></td>
 <td><code>tests/unit/modules/document/narrative/test_death_certificate_complete_3537.py</code></td>
