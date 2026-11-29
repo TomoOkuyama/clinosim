@@ -4,6 +4,10 @@
   order's time (spec §4, "No administration precedes its order").
 * ``medication.administration_after_order_end`` - no dose is charted after the
   ``end_datetime`` of its order (spec §5: "no administrations after it").
+* ``medication.administration_before_period_start`` - no dose is charted before
+  the stated start of its order's period when that start is later than the order
+  (``administer_from`` in CIF, the maintenance order of a loading dose; the
+  ``boundsPeriod.start`` of the dosage timing in FHIR).
 * ``medication.administration_after_discontinue`` - after a stop marker
   (``DISCONTINUE: <drug>``) of a drug in an encounter, no dose of an order of
   that drug written before the marker is charted at or after it; a later new
@@ -60,6 +64,9 @@ def administration_violations(view: RecordView) -> Iterator[Violation]:
         ordered = parse_time(order.get("ordered_datetime"))
         if ordered is not None and at < ordered:
             yield Violation("medication.administration_before_order", eid, item, iso(at), f">= {iso(ordered)}")
+        start = parse_time(order.get("administer_from"))
+        if start is not None and at < start:
+            yield Violation("medication.administration_before_period_start", eid, item, iso(at), f">= {iso(start)}")
         end = parse_time(order.get("end_datetime"))
         if end is not None and at > end:
             yield Violation("medication.administration_after_order_end", eid, item, iso(at), f"<= {iso(end)}")
@@ -110,6 +117,11 @@ def _only(rule: str, check):
 for _rule, _desc, _issue in (
     ("medication.administration_before_order", "a dose is charted before its order", ""),
     ("medication.administration_after_order_end", "a dose is charted after its order ended", ""),
+    (
+        "medication.administration_before_period_start",
+        "a dose is charted before the stated start of its order's period",
+        "",
+    ),
     ("medication.administration_after_discontinue", "a dose is charted after a stop marker of its drug", "#4015"),
 ):
     register_invariant(Invariant(_rule, _desc, _only(_rule, administration_violations), _issue))

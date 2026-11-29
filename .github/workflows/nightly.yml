@@ -171,7 +171,9 @@ jobs:
     # cohort (about 1.5 minutes of generation). A violation total above
     # tests/invariants/baseline.json fails; a fall passes. JP runs with
     # --allow-legacy here (no JP-CLINS package on the runner), which does not
-    # change the CIF times the invariants read.
+    # change the CIF times the invariants read. Issue #4043: the cohorts are
+    # exported to FHIR R4 too and every rule also runs on the FHIR export
+    # (sources fhir_<source>), about 20 s more of generation and scan.
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7

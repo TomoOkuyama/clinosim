@@ -12,6 +12,15 @@ FHIR ED bridge Encounter covers). An encounter with no discharge ends at the
 death when the patient died in it; otherwise it was still open at the snapshot
 and its window ends with the snapshot day (AD-32: no event is generated after
 the snapshot; FHIR export drops such entries, inclusive of the snapshot day).
+
+The FHIR adapter (``fhir.py``) builds the same shape from the exported FHIR, and
+states what CIF leaves implicit: the Encounter of a dose, a vital sign, a lab
+result or an imaging report (``encounter_id`` / ``report_encounter_id`` on the
+item; CIF items take their order's or study's), the Observations that are not
+vital signs (``observations``) and the DiagnosticReports (``reports``). A CIF
+record has no ``reports``; ``RecordView.reports`` derives them (a lab result is
+its own report, an imaging study and a culture are one each), so the report
+rules run on both layers.
 """
 
 from __future__ import annotations
@@ -76,6 +85,35 @@ class TimedItem:
     @property
     def label(self) -> str:
         return f"{self.item_class} {self.item_id}"
+
+
+@dataclass(frozen=True)
+class ReportResult:
+    """One result of a report: an Observation in FHIR, the result of a lab order in CIF."""
+
+    result_id: str
+    encounter_id: str
+    effective: datetime | None
+    issued: datetime | None
+    specimen_collected: tuple[datetime, ...] = ()
+
+
+@dataclass(frozen=True)
+class Report:
+    """One report: a DiagnosticReport in FHIR; in CIF a lab result, an imaging study or a culture."""
+
+    report_id: str
+    kind: str
+    """``lab``, ``imaging`` or ``microbiology``."""
+    encounter_id: str
+    effective: datetime | None
+    issued: datetime | None
+    order_ids: tuple[str, ...] = ()
+    results: tuple[ReportResult, ...] = ()
+
+    @property
+    def label(self) -> str:
+        return f"report.{self.kind} {self.report_id}"
 
 
 @dataclass
@@ -155,6 +193,57 @@ class RecordView:
     def items(self) -> list[TimedItem]:
         return list(_timed_items(self))
 
+    @cached_property
+    def reports(self) -> list[Report]:
+        """The reports the record states (``reports``, FHIR), else those its CIF items imply."""
+        if "reports" in self.record:
+            return [_stated_report(r) for r in self.record.get("reports") or []]
+        return list(_cif_reports(self))
+
+
+def _stated_report(r: Mapping[str, Any]) -> Report:
+    results = tuple(
+        ReportResult(
+            str(x.get("result_id") or ""),
+            str(x.get("encounter_id") or ""),
+            parse_time(x.get("effective_datetime")),
+            parse_time(x.get("issued_datetime")),
+            tuple(t for t in (parse_time(c) for c in x.get("specimen_collected") or []) if t is not None),
+        )
+        for x in r.get("results") or []
+    )
+    return Report(
+        str(r.get("report_id") or ""),
+        str(r.get("kind") or ""),
+        str(r.get("encounter_id") or ""),
+        parse_time(r.get("effective_datetime")),
+        parse_time(r.get("issued_datetime")),
+        tuple(str(o) for o in r.get("order_ids") or []),
+        results,
+    )
+
+
+def _cif_reports(view: RecordView) -> Iterator[Report]:
+    rec = view.record
+    for o in rec.get("orders") or []:
+        result = o.get("result") or {}
+        if o.get("order_type") != "lab" or not result:
+            continue
+        oid, eid = str(o.get("order_id") or ""), str(o.get("encounter_id") or view.primary_id)
+        ordered, resulted = parse_time(o.get("ordered_datetime")), parse_time(result.get("result_datetime"))
+        yield Report(oid, "lab", eid, ordered, resulted, (oid,), (ReportResult(oid, eid, ordered, resulted),))
+    for i, mb in enumerate(rec.get("microbiology") or []):
+        mid, eid = f"{mb.get('test_loinc') or ''}#{i}", str(mb.get("encounter_id") or view.primary_id)
+        collected, reported = parse_time(mb.get("collected_datetime")), parse_time(mb.get("reported_datetime"))
+        specimens = (collected,) if collected is not None else ()
+        result = ReportResult(mid, eid, collected, reported, specimens)
+        yield Report(mid, "microbiology", eid, collected, reported, (), (result,))
+    for study in (rec.get("extensions") or {}).get("imaging") or []:
+        sid, eid = str(study.get("study_id") or ""), str(study.get("encounter_id") or view.primary_id)
+        order_ids = (str(study["order_id"]),) if study.get("order_id") else ()
+        started, issued = parse_time(study.get("started_datetime")), parse_time(study.get("issued_datetime"))
+        yield Report(sid, "imaging", eid, started, issued, order_ids)
+
 
 def administration_time(mar: Mapping[str, Any]) -> datetime | None:
     return parse_time(mar.get("actual_datetime")) or parse_time(mar.get("scheduled_datetime"))
@@ -172,15 +261,19 @@ def _timed_items(view: RecordView) -> Iterator[TimedItem]:
             yield TimedItem(f"order.{o.get('order_type') or 'unknown'}", oid, at, eid)
         result = o.get("result") or {}
         if (at := parse_time(result.get("result_datetime"))) is not None:
-            yield TimedItem("lab_result", oid, at, eid)
+            yield TimedItem("lab_result", oid, at, str(result.get("encounter_id") or eid))
     for mar in rec.get("medication_administrations") or []:
         if (at := administration_time(mar)) is not None:
             oid = str(mar.get("order_id") or "")
-            eid = str(view.orders.get(oid, {}).get("encounter_id") or "")
+            eid = str(mar.get("encounter_id") or view.orders.get(oid, {}).get("encounter_id") or "")
             yield TimedItem("administration", f"{oid}@{iso(at)}", at, eid)
     for vs in rec.get("vital_signs") or []:
         if (at := parse_time(vs.get("timestamp"))) is not None:
-            yield TimedItem("vital_sign", iso(at), at, "")
+            yield TimedItem("vital_sign", iso(at), at, str(vs.get("encounter_id") or ""))
+    for obs in rec.get("observations") or []:
+        if (at := parse_time(obs.get("effective_datetime"))) is not None:
+            item_class = f"observation.{obs.get('category') or 'unknown'}"
+            yield TimedItem(item_class, str(obs.get("observation_id") or ""), at, str(obs.get("encounter_id") or ""))
     for doc in rec.get("documents") or []:
         if (at := parse_time(doc.get("authored_datetime"))) is not None:
             item_class = f"document.{doc.get('task_type') or 'unknown'}"
@@ -202,11 +295,19 @@ def _timed_items(view: RecordView) -> Iterator[TimedItem]:
         if (at := parse_time(study.get("started_datetime"))) is not None:
             yield TimedItem("imaging_study", sid, at, eid)
         if (at := parse_time(study.get("issued_datetime"))) is not None:
-            yield TimedItem("imaging_report", sid, at, eid)
+            yield TimedItem("imaging_report", sid, at, str(study.get("report_encounter_id") or eid))
     for session in rec.get("rehab_sessions") or []:
         if (at := parse_time(session.get("session_date"))) is not None:
             yield TimedItem(
                 "rehab_session", str(session.get("session_id") or ""), at, str(session.get("encounter_id") or "")
+            )
+    for r in rec.get("reports") or []:  # stated reports only (FHIR): a CIF report is one of the items above
+        if (at := parse_time(r.get("effective_datetime"))) is not None:
+            yield TimedItem(
+                f"report.{r.get('kind') or 'unknown'}",
+                str(r.get("report_id") or ""),
+                at,
+                str(r.get("encounter_id") or ""),
             )
 
 

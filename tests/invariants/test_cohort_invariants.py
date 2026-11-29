@@ -1,4 +1,4 @@
-"""Record invariants over the corpus and the US and JP cohorts (Issue #3983; nightly).
+"""Record invariants over the corpus and the US and JP cohorts, CIF and FHIR (Issues #3983, #4043; nightly).
 
 Generates the inputs once per session (about 1.5 minutes on one core; set
 ``CLINOSIM_INVARIANTS_OUTPUT`` to a directory that ``python -m tests.invariants
@@ -36,6 +36,7 @@ def test_every_source_was_generated(invariant_outputs: Path) -> None:
     for source in run.SOURCES:
         dirs = run.cif_dirs(invariant_outputs, source)
         assert dirs and all((d / "structural" / "patients").is_dir() for d in dirs), source
+        assert len(run.fhir_dirs(invariant_outputs, source)) == len(dirs), f"{source}: a CIF tree has no FHIR export"
 
 
 @pytest.mark.parametrize("rule", registry.rule_ids())

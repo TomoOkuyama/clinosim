@@ -6,4 +6,4 @@ forced-scenario corpus and a US and a JP cohort and compares the violation
 totals with the shrink-only baseline ``baseline.json``.
 """
 
-from tests.invariants import labs, medication, temporal  # noqa: F401  (registration on import)
+from tests.invariants import labs, medication, reports, temporal  # noqa: F401  (registration on import)
