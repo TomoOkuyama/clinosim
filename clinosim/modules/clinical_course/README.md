@@ -136,7 +136,7 @@ from clinosim.modules.clinical_course.delirium import (
   complication risk-factor vocabulary + `ComplicationContext`
   (Issue #2093).
 - `clinosim.modules.disease.severity` — `EVALUABLE_CONDITIONS` /
-  `_evaluate_condition` (patient-level risk-factor vocabulary).
+  `evaluate_condition` (patient-level risk-factor vocabulary).
 - `clinosim.modules.physiology.engine` — `canonical_state_vars`.
 - `clinosim.types.clinical` — `StateChangeDirective`.
 - `clinosim.types.patient` — `PatientPhysiologicalProfile`.

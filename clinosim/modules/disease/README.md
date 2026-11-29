@@ -133,6 +133,7 @@ from clinosim.modules.disease.severity import (
     category_from_score,          # (score) -> "mild"|"moderate"|"severe"
     sample_severity_category,     # (distribution, modifiers, person, rng, minimum) -> str
     sample_severity,              # (protocol, person, rng) -> (category, score)
+    evaluate_condition,           # (condition, person) -> bool (modifier / risk-factor vocabulary)
     EVALUABLE_CONDITIONS,
     RESERVED_INTRINSIC_CONDITIONS,
     KNOWN_MODIFIER_CONDITIONS,

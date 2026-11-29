@@ -123,7 +123,7 @@ from clinosim.modules.clinical_course.delirium import (
 - `clinosim.modules.clinical_course._complication_risk_conditions` —
   合併症 risk factor 語彙 + `ComplicationContext` (Issue #2093)。
 - `clinosim.modules.disease.severity` — `EVALUABLE_CONDITIONS` /
-  `_evaluate_condition` (患者レベル risk factor 語彙)。
+  `evaluate_condition` (患者レベル risk factor 語彙)。
 - `clinosim.modules.physiology.engine` — `canonical_state_vars`。
 - `clinosim.types.clinical` — `StateChangeDirective`。
 - `clinosim.types.patient` — `PatientPhysiologicalProfile`。

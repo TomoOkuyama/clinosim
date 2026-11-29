@@ -98,7 +98,7 @@ RESERVED_INTRINSIC_CONDITIONS: frozenset[str] = frozenset(
 KNOWN_MODIFIER_CONDITIONS: frozenset[str] = EVALUABLE_CONDITIONS | RESERVED_INTRINSIC_CONDITIONS
 
 
-def _evaluate_condition(condition: str, person: object) -> bool:
+def evaluate_condition(condition: str, person: object) -> bool:
     """True iff a modifier condition is active for this person.
 
     Reserved-intrinsic and unknown conditions return False (not fired this chain).
@@ -123,7 +123,7 @@ def _apply_modifiers(dist: dict[str, float], modifiers: list[dict[str, Any]], pe
     out = dict(dist)
     for mod in modifiers or []:
         cond = mod.get("condition", "")
-        if not _evaluate_condition(cond, person):
+        if not evaluate_condition(cond, person):
             continue
         for cat in SEVERITY_CATEGORIES:
             mult = mod.get(f"{cat}_multiplier")
