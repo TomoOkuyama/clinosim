@@ -57,7 +57,7 @@ from clinosim.modules.document.narrative.renderers._shared_helpers import (
 from clinosim.modules.document.narrative.renderers.section_builders._registry import section, section_builder
 from clinosim.modules.document.reference_data_loaders import load_ed_note_admitted
 from clinosim.modules.encounter.protocol import discharge_instructions_for_age, ordered_treatment_names
-from clinosim.modules.triage.engine import admitted_ed_stay
+from clinosim.modules.triage.engine import ed_arrival
 from clinosim.timeutil import parse_iso_datetime
 from clinosim.types.document import DocumentType, NarrativeContext
 
@@ -101,7 +101,7 @@ def _ed_cutoff(ctx: NarrativeContext) -> str:
 
 def _ed_window(ctx: NarrativeContext) -> tuple[str, str]:
     """The ED period of a via-ED admission as ISO ``(start, cutoff)`` (Issue
-    #3467): it starts ``admitted_ed_stay()`` before the admission and ends when
+    #3467): it starts at the ED arrival (``ed_arrival``) of the admission and ends when
     the note was authored (``_ed_cutoff``). ``("", "")`` unless admitted."""
     departure = _ed_departure(ctx)
     if not departure:
@@ -109,7 +109,7 @@ def _ed_window(ctx: NarrativeContext) -> tuple[str, str]:
     start = parse_iso_datetime(departure, lenient=True)
     if start is None:
         return "", ""
-    return (start - admitted_ed_stay()).isoformat(timespec="seconds"), _ed_cutoff(ctx)
+    return ed_arrival(start).isoformat(timespec="seconds"), _ed_cutoff(ctx)
 
 
 def _ed_window_drugs(ctx: NarrativeContext) -> list[tuple[str, str]]:

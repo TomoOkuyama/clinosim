@@ -3,7 +3,7 @@
 ``ed_phase_window(admission)`` returns the two instants ``(admission -
 admitted_ed_stay(), admission)``; the comparison convention (closed or
 half-open) is the caller's. ``admitted_ed_stay()`` itself is called only in
-``triage/engine.py`` and in the files the follow-up issue migrates.
+``triage/engine.py`` (Issue #4144).
 """
 
 from __future__ import annotations
@@ -19,12 +19,8 @@ from clinosim.modules.triage.engine import admitted_ed_stay, ed_arrival, ed_phas
 pytestmark = pytest.mark.unit
 
 _ROOT = Path(__file__).resolve().parents[4]
-# Files still computing the window themselves; the follow-up issue empties this set.
-_ALLOWLIST = {
-    "clinosim/modules/triage/engine.py",
-    "clinosim/simulator/inpatient.py",
-    "clinosim/modules/document/narrative/renderers/section_builders/ed_note.py",
-}
+# The only file that calls admitted_ed_stay() (Issue #4144 emptied the rest).
+_ALLOWLIST = {"clinosim/modules/triage/engine.py"}
 _CALL = re.compile(r"\badmitted_ed_stay\s*\(")
 
 
@@ -42,7 +38,7 @@ def test_window_keeps_timezone() -> None:
     assert end - start == timedelta(minutes=210)
 
 
-def test_admitted_ed_stay_called_only_in_allowlisted_files() -> None:
+def test_admitted_ed_stay_called_only_in_triage_engine() -> None:
     offenders = []
     for path in sorted((_ROOT / "clinosim").rglob("*.py")):
         rel = path.relative_to(_ROOT).as_posix()
