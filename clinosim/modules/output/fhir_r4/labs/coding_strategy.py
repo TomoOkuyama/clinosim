@@ -586,7 +586,7 @@ def _pick_corelabo_code(codes: tuple[LabCodeCandidate, ...]) -> LabCodeCandidate
 # slice (e.g. ``bg``) would fabricate a semantic identity the data
 # does not support (some emitted glucose is legitimately fasting or
 # capillary); Uncoded is the honest classification under uncertainty.
-_ANALYTE_TO_SLICE_NAME: dict[str, str] = {
+ANALYTE_TO_SLICE_NAME: dict[str, str] = {
     "Creatinine": "cre",
     "K": "k",
     "Na": "na",
@@ -649,7 +649,7 @@ def _slice_name_for_analyte(lab_name: str) -> str | None:
     ``coreLaboJLAC10/k``) for a clinosim internal analyte name.
     Returns ``None`` for analytes with no CoreLabo slice — those route
     to Uncoded via ``_classify_analyte``."""
-    return _ANALYTE_TO_SLICE_NAME.get(lab_name)
+    return ANALYTE_TO_SLICE_NAME.get(lab_name)
 
 
 @register_implementation("lab_coding", "loinc")

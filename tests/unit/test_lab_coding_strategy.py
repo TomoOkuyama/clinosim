@@ -4,7 +4,7 @@ PR 1 scope: interface + strategy dispatch + PR 1 invariants
 (byte-identical delegation, LocalCode always None, InfectionLabo
 raises).
 
-PR 3a scope: real ``_classify_analyte`` + ``_ANALYTE_TO_SLICE_NAME``
+PR 3a scope: real ``_classify_analyte`` + ``ANALYTE_TO_SLICE_NAME``
 + ``_slice_name_for_analyte``. Dispatcher stays unchanged for
 byte-identical guarantee — classifier is verified here alone and
 never consumed by production code until PR 3b (CoreLabo) / PR 3c
@@ -15,8 +15,8 @@ from __future__ import annotations
 import pytest
 
 from clinosim.modules.output.fhir_r4.labs.coding_strategy import (
-    _ANALYTE_TO_SLICE_NAME,
     _KNOWN_UNCODED_ANALYTES,
+    ANALYTE_TO_SLICE_NAME,
     CoreLaboStrategy,
     InfectionLaboStrategy,
     LabCodingKind,
@@ -79,7 +79,7 @@ def test_legacy_and_infection_strategies_never_emit_localcode(strategy_cls):
 # CoreLabo 20 (1,898 obs) + Uncoded 12 (611 obs) = 32 (2,509 obs).
 # Glucose is INTENTIONALLY Uncoded — see T67-Glucose-disambig backlog.
 _JP_EXPECTED_KIND: dict[str, LabCodingKind] = {
-    # CoreLabo — 20 entries, each maps to a slice in _ANALYTE_TO_SLICE_NAME
+    # CoreLabo — 20 entries, each maps to a slice in ANALYTE_TO_SLICE_NAME
     "Creatinine": LabCodingKind.CORELABO_JLAC10,
     "K": LabCodingKind.CORELABO_JLAC10,
     "Na": LabCodingKind.CORELABO_JLAC10,
@@ -188,7 +188,7 @@ def test_slice_name_for_analyte_returns_none_for_uncoded_analytes():
     for lab_name in _KNOWN_UNCODED_ANALYTES:
         assert _slice_name_for_analyte(lab_name) is None, (
             f"{lab_name} is in _KNOWN_UNCODED_ANALYTES but has a slice mapping "
-            "— inconsistency between _ANALYTE_TO_SLICE_NAME and _KNOWN_UNCODED_ANALYTES"
+            "— inconsistency between ANALYTE_TO_SLICE_NAME and _KNOWN_UNCODED_ANALYTES"
         )
 
 
@@ -200,13 +200,13 @@ def test_no_overlap_between_corelabo_and_uncoded_sets():
     """An analyte cannot be BOTH CoreLabo and Known-Uncoded. Overlap
     would let the classifier's iteration order determine the kind
     (silent behavior)."""
-    overlap = set(_ANALYTE_TO_SLICE_NAME.keys()) & set(_KNOWN_UNCODED_ANALYTES)
+    overlap = set(ANALYTE_TO_SLICE_NAME.keys()) & set(_KNOWN_UNCODED_ANALYTES)
     assert overlap == set(), f"analytes in BOTH sets: {overlap}"
 
 
 def test_all_current_production_analytes_have_explicit_classification():
     """Every JP analyte currently emitted by the pipeline (v30 CIF)
-    MUST be explicitly classified — either in _ANALYTE_TO_SLICE_NAME
+    MUST be explicitly classified — either in ANALYTE_TO_SLICE_NAME
     or _KNOWN_UNCODED_ANALYTES. If a new analyte lands in the
     pipeline, this test fails and the maintainer must choose
     intentionally whether it goes to CoreLabo (with a slice mapping)
@@ -218,11 +218,11 @@ def test_all_current_production_analytes_have_explicit_classification():
     # preparation). Any new lab_name that appears in production
     # requires an intentional classification decision.
     current_production_analytes = set(_JP_EXPECTED_KIND.keys())
-    classified = set(_ANALYTE_TO_SLICE_NAME.keys()) | set(_KNOWN_UNCODED_ANALYTES)
+    classified = set(ANALYTE_TO_SLICE_NAME.keys()) | set(_KNOWN_UNCODED_ANALYTES)
     missing = current_production_analytes - classified
     assert missing == set(), (
         f"Production analytes without explicit classification: {sorted(missing)}. "
-        "Add each to _ANALYTE_TO_SLICE_NAME (CoreLabo) or _KNOWN_UNCODED_ANALYTES (Uncoded)."
+        "Add each to ANALYTE_TO_SLICE_NAME (CoreLabo) or _KNOWN_UNCODED_ANALYTES (Uncoded)."
     )
 
 
@@ -236,8 +236,8 @@ def test_expected_kind_totals_match_v30_analyte_split():
     assert len(corelabo) == 20, f"expected 20 CoreLabo, got {len(corelabo)}"
     # +3 checkup body measurements (BMI / SBP / DBP, Issue #2300).
     assert len(uncoded) == 15, f"expected 15 Uncoded (incl. Glucose), got {len(uncoded)}"
-    assert len(_ANALYTE_TO_SLICE_NAME) == 20, (
-        f"_ANALYTE_TO_SLICE_NAME should have 20 entries, got {len(_ANALYTE_TO_SLICE_NAME)}"
+    assert len(ANALYTE_TO_SLICE_NAME) == 20, (
+        f"ANALYTE_TO_SLICE_NAME should have 20 entries, got {len(ANALYTE_TO_SLICE_NAME)}"
     )
     assert len(_KNOWN_UNCODED_ANALYTES) == 15, (
         f"_KNOWN_UNCODED_ANALYTES should have 15 entries, got {len(_KNOWN_UNCODED_ANALYTES)}"

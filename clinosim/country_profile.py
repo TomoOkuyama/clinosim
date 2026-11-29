@@ -58,7 +58,7 @@ IMPLEMENTATION_MODULES: tuple[str, ...] = (
     "clinosim.modules.output.fhir_r4.labs.coding_strategy",
     "clinosim.codes.drugs",
     "clinosim.modules.order.engine",
-    "clinosim.modules.output.fhir_r4.demographics.patient",
+    "clinosim.modules.identity.copay",
     # Country packages (spec §4).
     "clinosim.countries.jp.identity_provider",
     "clinosim.countries.jp.triage",

@@ -65,7 +65,7 @@ def _make_ctx(orders, country):
 
 def test_jp_mapped_lab_uses_corelabo_jlac10_after_pr3b():
     """PR 3b (session 67 migration): a CoreLabo-classified analyte
-    (e.g. WBC, in ``_ANALYTE_TO_SLICE_NAME``) now emits the JP-CLINS
+    (e.g. WBC, in ``ANALYTE_TO_SLICE_NAME``) now emits the JP-CLINS
     CoreLabo CS URI + a 17-digit code + the SD's Fixed display.
     Pre-PR-3b behavior (JSLM generic OID ``jlac10`` + 5-digit code
     ``2A010`` + Japanese display) is no longer produced for CoreLabo

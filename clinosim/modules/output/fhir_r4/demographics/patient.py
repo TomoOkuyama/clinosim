@@ -22,11 +22,12 @@ from clinosim.codes.bcp47 import bcp47_display
 from clinosim.codes.loinc import loinc_coding
 from clinosim.codes.ucum import ucum_quantity
 from clinosim.countries import lang_for
-from clinosim.country_profile import country_profile, implementation, register_implementation
+from clinosim.country_profile import country_profile, implementation
 from clinosim.fired_counters import count
 from clinosim.locale.i18n import t
 from clinosim.locale.loader import load_identity_config, resident_insurer_number, vocab_display
 from clinosim.locale.loaders.fhir_identity import load_facility_identity
+from clinosim.modules.identity.copay import age_gate_config, age_on
 from clinosim.modules.output.fhir_r4.lib.common import (
     _social_category,
     build_address,
@@ -283,20 +284,6 @@ def _fy_boundary(country: str) -> tuple[int, int]:
     return (int(fy.get("start_month", 1)), int(fy.get("start_day", 1)))
 
 
-def _age_gate_config(country: str) -> dict[str, int]:
-    """Return the age-gate thresholds from identity.yaml.
-
-    JP defaults (Issue #923):
-      - late_elderly_min_age: 75 (mandatory 後期高齢者医療制度 enrolment)
-      - primary_subscriber_min_age: 18 (被保険者 slot legal minimum)
-    """
-    gates = _identity_cfg(country).get("age_gates", {}) or {}
-    return {
-        "late_elderly_min_age": int(gates.get("late_elderly_min_age", 75)),
-        "primary_subscriber_min_age": int(gates.get("primary_subscriber_min_age", 18)),
-    }
-
-
 def _minor_dependent_categories(country: str) -> frozenset[str]:
     """Categories under which a minor is a dependant on a guardian's policy
     (identity.yaml ``age_gates.minor_dependent_categories``, Issue #3000)."""
@@ -421,30 +408,12 @@ def _iter_fy_periods(earliest: date, latest: date, fy_month: int, fy_day: int) -
     return periods
 
 
-def _age_on(dob: date, when: date) -> int:
-    """Age in whole years on `when` (birthday-adjusted, standard convention)."""
-    years = when.year - dob.year
-    if (when.month, when.day) < (dob.month, dob.day):
-        years -= 1
-    return years
-
-
 def _birthday(dob: date, age: int) -> date:
     """The day ``age`` is reached (29 February birthdays fall on 1 March)."""
     try:
         return dob.replace(year=dob.year + age)
     except ValueError:
         return date(dob.year + age, 3, 1)
-
-
-@register_implementation("copay_rule", "category_rate")
-def category_copay_pct(dob: date | None, on: date, patient_id: str, category: str, country: str) -> int:
-    """Copay percentage (Coverage.costToBeneficiary) by insurance category,
-    from identity.yaml ``copay.by_category`` / ``copay.default_pct`` (Issue
-    #3194)."""
-    count("copay.category_rate")
-    cfg = _identity_cfg(country).get("copay") or {}
-    return int((cfg.get("by_category") or {}).get(category, cfg["default_pct"]))
 
 
 def _national_payer_number(country: str, prefecture: str = "", city: str = "") -> str:
@@ -570,7 +539,7 @@ def _build_coverage_resources(
             )
         ]
 
-    gates = _age_gate_config(country)
+    gates = age_gate_config(country)
     minor_dependent = _minor_dependent_categories(country)
     dob = _parse_iso_date(patient_data.get("date_of_birth"))
     # Issue #3015: the insurers of the patient's residence.
@@ -627,7 +596,7 @@ def _build_coverage_resources(
             # 後期高齢者医療 exactly when the patient is 75 throughout it. A
             # 後期 enrollee's rows before 75 are 国民健康保険 (the scheme of
             # the years before; the enrollment itself starts at 75).
-            age_at_period_start = _age_on(dob, fy_start) if dob else -1
+            age_at_period_start = age_on(dob, fy_start) if dob else -1
             if dob:
                 if age_at_period_start >= gates["late_elderly_min_age"]:
                     category = "late_elderly"
