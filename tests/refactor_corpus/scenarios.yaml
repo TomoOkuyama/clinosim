@@ -62,7 +62,7 @@ scenarios:
     patient: {age: 60, sex: F}
     force_complications: [{name: dvt, day: 2}]
     expect:
-      all: [complication.treatment.start_anticoagulation, complication.stop.nsaid_for_anticoagulation]
+      all: [complication.treatment.start_anticoagulation, complication.stop.nsaid_for_anticoagulation, stop_marker.complication_treatment.nsaid_named]
 
   - id: gi_bleed_ppi_and_hold
     disease: acute_mi
@@ -74,6 +74,8 @@ scenarios:
         - complication.treatment.IV_PPI
         - complication.treatment.step_down_built
         - complication.stop_markers.hold_anticoagulation
+        - stop_marker.complication_treatment.accepted_filter
+        - stop_marker.running_order.marker_seen
 
   - id: bleed_hold_anticoagulant
     disease: atrial_fibrillation_rvr
@@ -82,7 +84,12 @@ scenarios:
     patient: {age: 79, sex: F}
     force_complications: [{name: bleeding_on_anticoagulation, day: 2}]
     expect:
-      all: [complication.stop_markers.hold_anticoagulation]
+      all:
+        - complication.stop_markers.hold_anticoagulation
+        - stop_marker.complication_stop_orders.written
+        - stop_marker.discontinue_flip.marker_seen
+        - stop_marker.drop_doses_after_stop.marker
+        - stop_marker.gate_new_orders.complication_hold
 
   - id: bleed_withholds_vte_anticoagulation
     disease: acute_kidney_injury
@@ -111,7 +118,10 @@ scenarios:
     patient: {age: 70, sex: F}
     force_complications: [{name: c_diff_colitis, day: 5}]
     expect:
-      all: [complication.treatment.start_oral_vancomycin, complication.stop_markers.stop_offending_antibiotic]
+      all:
+        - complication.treatment.start_oral_vancomycin
+        - complication.stop_markers.stop_offending_antibiotic
+        - stop_marker.complication_stopped_antibiotic_classes.found
 
   - id: niv
     disease: copd_exacerbation
@@ -206,7 +216,7 @@ scenarios:
     archetype: gradual_deterioration
     patient: {age: 77, sex: M}
     expect:
-      all: [response.vasopressor.started, discharge.held.vasoactive_support]
+      all: [response.vasopressor.started, discharge.held.vasoactive_support, stop_marker.vasopressor_infusion.marker]
 
   - id: ketoacidosis_transition
     disease: diabetic_ketoacidosis

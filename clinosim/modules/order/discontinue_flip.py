@@ -37,6 +37,7 @@ from __future__ import annotations
 
 from datetime import datetime
 
+from clinosim.fired_counters import count
 from clinosim.locale.i18n import t
 from clinosim.modules._shared import MED_STOP_ORDER_ID_MARKER
 from clinosim.types.encounter import OrderStatus, OrderType
@@ -125,6 +126,7 @@ def enrich_discontinue_flip(ctx: EnricherContext) -> None:
                 continue
             # Strip the marker prefix and take the drug name.
             drug = display[len("DISCONTINUE:") :].strip()
+            count("stop_marker.discontinue_flip.marker_seen")
             key = _drug_key(drug)
             if not key:
                 continue
@@ -168,6 +170,7 @@ def enrich_discontinue_flip(ctx: EnricherContext) -> None:
                 continue  # idempotent
             display = str(getattr(o, "display_name", "") or "")
             if display.startswith("DISCONTINUE:"):
+                count("stop_marker.discontinue_flip.marker_skipped")
                 continue
             key = _drug_key(display)
             if key in stop_drug_info:
@@ -353,6 +356,7 @@ def _marker_clinical_intent(orders, stopped_key: str) -> str:
         if not display.startswith("DISCONTINUE:"):
             continue
         drug = display[len("DISCONTINUE:") :].strip()
+        count("stop_marker.marker_clinical_intent.marker_seen")
         if _drug_key(drug) != stopped_key:
             continue
         intent = str(getattr(o, "clinical_intent", "") or "")

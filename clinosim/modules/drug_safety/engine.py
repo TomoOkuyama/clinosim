@@ -264,11 +264,13 @@ def check_candidate_against_active(
     enoxaparin) fire either way.
     """
     if candidate.startswith(_STOP_MARKER_PREFIX):
+        count("stop_marker.check_candidate_against_active.candidate_marker")
         return []  # a stop marker gives no drug: nothing to check it against
     own = canonical_name(candidate) if same_drug_reorder else None
     out: list[SafetyVerdict] = []
     for active in active_meds:
         if active.startswith(_STOP_MARKER_PREFIX):
+            count("stop_marker.check_candidate_against_active.active_marker")
             continue  # Issue #3960: a stopped drug's marker names it, but it is not active
         if own is not None and canonical_name(active) == own:
             continue

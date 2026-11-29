@@ -288,6 +288,7 @@ def is_vasoactive_infusion(order: Order) -> bool:
     if order.order_type != OrderType.MEDICATION or order.single_dose:
         return False
     if (order.display_name or "").startswith("DISCONTINUE:"):
+        count("stop_marker.is_vasoactive_infusion.marker")
         return False
     if not set(vasoactive_hold_rules().trigger_classes) & set(drug_classes(order.drug_id or order.display_name)):
         return False
@@ -641,6 +642,10 @@ def reconcile_home_and_admission_orders(
         and o.status == OrderStatus.PLACED
         and not (o.display_name or "").startswith("DISCONTINUE:")
     ]
+    count(
+        "stop_marker.reconcile_home_and_admission.filter",
+        when=any((o.display_name or "").startswith("DISCONTINUE:") for o in orders),
+    )
     dropped: set[str] = set()
     for home in [o for o in orders if o.order_id in home_order_ids]:
         match = next(
@@ -931,6 +936,10 @@ def dose_orders_for_child(orders: list[Order], child: ChildDosing | None) -> Non
     from clinosim.modules.order.engine import enrich_medication_order
     from clinosim.modules.order.pediatric_dose import redose_order_for_child
 
+    count(
+        "stop_marker.dose_orders_for_child.marker_skipped",
+        when=any((o.display_name or "").startswith("DISCONTINUE:") for o in orders),
+    )
     for o in orders:
         if o.order_type != OrderType.MEDICATION or (o.display_name or "").startswith("DISCONTINUE:"):
             continue
@@ -1105,6 +1114,10 @@ def _generate_mar(
     # extended verify). The FHIR way to represent a stop is
     # `MedicationRequest.status="stopped"` on the parent Rx, NOT a MAR.
     # Filter here so the downstream MAR builder never sees these orders.
+    count(
+        "stop_marker.generate_mar.marker_skipped",
+        when=any((o.display_name or "").startswith("DISCONTINUE:") for o in orders),
+    )
     med_orders = [
         o
         for o in orders
@@ -1599,6 +1612,7 @@ def apply_drug_safety_gate_to_orders(
         # deficiency) apply to every new order, not only to chronic sampling.
         # Issue #2924: and the patient's allergies, except on a "DISCONTINUE: X"
         # marker, which stops a drug rather than giving it.
+        count("stop_marker.drug_safety_gate.marker_candidate", when=candidate.startswith("DISCONTINUE:"))
         verdicts = (
             list(verdicts)
             + drug_safety.check_candidate_against_disease_state(candidate, condition_codes)

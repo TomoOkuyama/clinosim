@@ -887,6 +887,7 @@ def _resolve_mr_status_and_intent(
     ):
         status_val = "completed"
     is_stop_order = MED_STOP_ORDER_ID_MARKER in structural_key
+    count("stop_marker.fhir_medication_request.stop_order", when=is_stop_order)
     if is_stop_order:
         status_val = "stopped"
     return status_val, intent_val, is_stop_order

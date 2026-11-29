@@ -22,6 +22,7 @@ from typing import TYPE_CHECKING, Any
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from clinosim.datafiles import load_validated_yaml
+from clinosim.fired_counters import count
 from clinosim.modules._shared import MED_STOP_ORDER_ID_MARKER
 from clinosim.modules._shared import get_attr_or_key as _o
 from clinosim.timeutil import parse_iso_datetime
@@ -195,6 +196,7 @@ def drug_stop_status(ctx: NarrativeContext) -> dict[str, str]:
         if MED_STOP_ORDER_ID_MARKER not in str(_o(order, "order_id", "") or "") or not name.startswith(_STOP_PREFIX):
             continue
         placed = parse_iso_datetime(_o(order, "ordered_datetime", None), lenient=True)
+        count("stop_marker.drug_stop_status.marker")
         ref = drug_key(name[len(_STOP_PREFIX) :].strip())
         if placed is not None and ref and placed <= end:
             stops[ref] = min(placed, stops.get(ref, placed))
