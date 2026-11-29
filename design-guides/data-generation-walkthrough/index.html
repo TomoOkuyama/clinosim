@@ -3032,7 +3032,7 @@ medications, allergies, baseline vitals.</p>
    observation day after it (<code>vasoactive_support.py</code>), AKI not
    recovering or a persisting fever (up to the <code>max_extension_days</code> of
    <code>aki_response.yaml</code>), or an AF ventricular rate not controlled
-   (<code>ventricular_rate.py</code>, up to the disease's maximum LOS). Past
+   (<code>observation/ventricular_rate.py</code>, up to the disease's maximum LOS). Past
    <code>--end</code> (snapshot) is treated as in-progress (AD-32). The loop also
    runs per-day rules such as the redraw of a hemolysed specimen, the
    vasopressor start and the ketoacidosis transition; see

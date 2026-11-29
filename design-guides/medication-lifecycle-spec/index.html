@@ -2528,8 +2528,8 @@
 </tr>
 <tr>
 <td>A protocol with a <code>ventricular_rate</code> (AF with rapid ventricular response) records the heart rate as the higher of its ventricular rate and the physiology-derived rate: the presenting rate of the severity until the first given dose of a rate-control class, then a linear fall to the controlled rate over the course archetype's hours to control. The stay is not discharged, and is extended up to the maximum LOS, while that rate is at or above <code>discharge_below_bpm</code>.</td>
-<td><code>simulator/ventricular_rate.py</code>; data: the <code>ventricular_rate</code> block of the disease YAML; applied in <code>daily_loop.py</code> (<code>_ventricular_rate_course</code>, <code>_ventricular_rate_uncontrolled</code>) and the triage ED arrival vitals</td>
-<td><code>tests/unit/test_af_ventricular_rate_3274.py</code></td>
+<td><code>modules/observation/ventricular_rate.py</code>; data: the <code>ventricular_rate</code> block of the disease YAML; applied in <code>daily_loop.py</code> (<code>_ventricular_rate_course</code>, <code>_ventricular_rate_uncontrolled</code>) and the triage ED arrival vitals</td>
+<td><code>tests/unit/modules/observation/test_af_ventricular_rate_3274.py</code></td>
 </tr>
 <tr>
 <td>Hold rules come from one source at admission, administration and discharge: renal actions per drug, vital-sign hold parameters, the metformin renal threshold. At admission a <code>hold</code> renal drug (NSAIDs, alendronate) is held, and logged, whenever the kidneys are already impaired (CKD diagnosis or low current renal function), whatever the static renal reserve; the reserve gates only the <code>reduce</code> annotation.</td>
