@@ -2743,6 +2743,16 @@
 <td><code>modules/output/fhir_r4/lib/inline_bb.py</code> (<code>_bb_medication_requests</code>、<code>_bb_discharge_medication_requests</code>)、<code>modules/output/fhir_r4/medications/medications.py::_map_order_status_to_fhir</code>、<code>modules/output/fhir_r4/post_process/populate.py::_effective_status_note</code>、<code>tests/invariants/fhir.py::medication_request_status</code></td>
 <td><code>tests/unit/output/test_every_cif_order_own_request_4083.py</code>、<code>tests/unit/invariants/test_fhir_jp_effective_status_4083.py</code></td>
 </tr>
+<tr>
+<td>定時から外れて行う初回投与 (STAT オーダーの初回投与、経口への切り替えの開始 (Issue #4088)、その日の定時枠がすべてオーダー時刻より前のオーダーのオーダー 30-60 分後の初回投与) の重複回避の時間 (<code>MAR_STAT_DUPLICATE_AVOIDANCE_WINDOW_SEC</code>、90 分) 内にある定時枠は、その日にも翌日にも投与しない (Issue #4106)。夜遅くに書かれたオーダー (23:31 のエスカレーションの抗菌薬、22:17 の昇圧薬の持続静注) は初回投与が深夜 0 時の直前または直後になり、翌日の 0:00 の枠をその横で投与しない。通常の投与は次の枠から続く。初回投与の時刻はオーダーのハッシュで、定時枠は乱数を引かないので、どの乱数列も動かない。</td>
+<td><code>medication_pipeline.py</code> (<code>_first_dose_time</code>、<code>_generate_mar</code>)、定数 <code>simulator/_mar_thresholds.py::MAR_STAT_DUPLICATE_AVOIDANCE_WINDOW_SEC</code></td>
+<td><code>tests/unit/simulator/test_first_dose_window_next_day_4106.py</code></td>
+</tr>
+<tr>
+<td>出力では、薬剤名のある CIF の投与はすべて、CIF の順番をキーとしてそれ自身の MedicationAdministration になる (Issue #4106)。患者の別の投与と薬剤名と時刻 (時) が同じだからといって投与を落とすことはない。同じ薬剤の 2 つのオーダーを同じ 1 時間に投与したもの (ヘパリンのボーラスと、それと同時に書かれた持続静注の開始。上の「ボーラスのあと持続静注」の行) は 2 つの投与である。一つのオーダーのあってはならない投与は CIF に書かない (上の初回投与の時間の行)。</td>
+<td><code>modules/output/fhir_r4/lib/inline_bb.py::_bb_medication_admins</code></td>
+<td><code>tests/unit/output/test_every_cif_administration_exported_4106.py</code></td>
+</tr>
 </tbody>
 </table>
 <h2 id="5-オーダーの中止">5. オーダーの中止<a class="headerlink" href="#5-オーダーの中止" title="Permanent link">&para;</a></h2>

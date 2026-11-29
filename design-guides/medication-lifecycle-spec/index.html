@@ -2743,6 +2743,16 @@
 <td><code>modules/output/fhir_r4/lib/inline_bb.py</code> (<code>_bb_medication_requests</code>, <code>_bb_discharge_medication_requests</code>), <code>modules/output/fhir_r4/medications/medications.py::_map_order_status_to_fhir</code>, <code>modules/output/fhir_r4/post_process/populate.py::_effective_status_note</code>, <code>tests/invariants/fhir.py::medication_request_status</code></td>
 <td><code>tests/unit/output/test_every_cif_order_own_request_4083.py</code>, <code>tests/unit/invariants/test_fhir_jp_effective_status_4083.py</code></td>
 </tr>
+<tr>
+<td>A first dose given off the schedule (a STAT order's first dose, the start of an oral switch, Issue #4088, or the first dose of an order placed after every slot of its day, 30-60 minutes after the order) keeps the scheduled slots within the duplicate-avoidance window of it (<code>MAR_STAT_DUPLICATE_AVOIDANCE_WINDOW_SEC</code>, 90 minutes) from being given, on its day and on the next day (Issue #4106): an order written late in the evening (an escalation antibiotic at 23:31, a vasopressor infusion at 22:17) has its first dose just before or after midnight, and the next day's 00:00 slot is not given beside it; the regular schedule follows from the next slot. The first dose is a hash of the order and the slots draw no random number, so no stream moves.</td>
+<td><code>medication_pipeline.py</code> (<code>_first_dose_time</code>, <code>_generate_mar</code>); constant <code>simulator/_mar_thresholds.py::MAR_STAT_DUPLICATE_AVOIDANCE_WINDOW_SEC</code></td>
+<td><code>tests/unit/simulator/test_first_dose_window_next_day_4106.py</code></td>
+</tr>
+<tr>
+<td>At export every CIF medication administration with a drug name is its own MedicationAdministration, keyed by its CIF index (Issue #4106): no administration is dropped for repeating the drug text and clock hour of another one of the patient. Two orders of one drug given in one hour (a heparin bolus and the start of the infusion written with it, the "bolus, then infusion" row above) are two administrations; a dose of one order that should not exist is not written to the CIF (the first-dose window row above).</td>
+<td><code>modules/output/fhir_r4/lib/inline_bb.py::_bb_medication_admins</code></td>
+<td><code>tests/unit/output/test_every_cif_administration_exported_4106.py</code></td>
+</tr>
 </tbody>
 </table>
 <h2 id="5-stopping-orders">5. Stopping orders<a class="headerlink" href="#5-stopping-orders" title="Permanent link">&para;</a></h2>
