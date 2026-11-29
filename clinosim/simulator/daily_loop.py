@@ -32,6 +32,13 @@ from clinosim.modules._shared import (
     sanitize_id_token,
 )
 from clinosim.modules.clinical_course._complication_risk_conditions import ComplicationContext, in_drug_class
+from clinosim.modules.clinical_course.complication_actions import (
+    airway_actions_of,
+    antibiotic_actions_of,
+    complication_action_rules,
+    first_line_antibiotics,
+    regimen_protocol_id,
+)
 from clinosim.modules.clinical_course.complications import build_complication
 from clinosim.modules.clinical_course.engine import (
     apply_diagnosis_modifier,
@@ -145,13 +152,6 @@ from clinosim.simulator._daily_loop_thresholds import (
     LAB_NEAR_DISCHARGE_INFLAMMATION_MAX,
     TREATMENT_ESCALATION_DAY,
     TREATMENT_ESCALATION_INFLAMMATION_MIN,
-)
-from clinosim.simulator.complication_actions import (
-    airway_actions_of,
-    antibiotic_actions_of,
-    complication_action_rules,
-    first_line_antibiotics,
-    regimen_protocol_id,
 )
 from clinosim.simulator.diagnosis_rules import day1_imaging_findings, lab_finding_rules
 from clinosim.simulator.discharge_gate import (
@@ -1733,7 +1733,7 @@ def _treat_complication(stay: _Stay, run: _Run, day: int, comp: dict, onset_dt: 
     complication declares (Issue #3864): the stop actions first (a held
     anticoagulant, the stopped inciting antibiotic), then the treatment orders
     (therapeutic anticoagulation, IV PPI, oral vancomycin)."""
-    from clinosim.simulator.complication_actions import (
+    from clinosim.modules.clinical_course.complication_actions import (
         complication_action_rules,
         declares_withheld_anticoagulation,
         is_intracranial_hemorrhage,
@@ -1776,7 +1776,7 @@ def _log_anticoagulation_withhold(
     ``regimen_action`` would order is withheld, with the ``safety_text`` reason
     ``reason_key`` (``{complication}`` is ``complication_name``); the existing withhold
     note renders it (Issues #3960, #3972). Orders nothing, draws nothing."""
-    from clinosim.simulator.complication_actions import complication_note_entry, treatment_candidates
+    from clinosim.modules.clinical_course.complication_actions import complication_note_entry, treatment_candidates
 
     first = next(iter(treatment_candidates(regimen_action, stay.country_key)), None)
     if first is None:
@@ -1818,8 +1818,8 @@ def _complication_stop_orders(
     (``supersede.drop_doses_after_stop``), so the stay's MAR draws do not
     move. Draws nothing."""
     from clinosim.codes.drugs import get_drug
+    from clinosim.modules.clinical_course.complication_actions import complication_action_rules
     from clinosim.modules.prophylaxis.engine import dvt_regimen
-    from clinosim.simulator.complication_actions import complication_action_rules
 
     rules = complication_action_rules()
     spec = rules.stop_actions[action]
@@ -1898,10 +1898,7 @@ def _start_complication_treatment(
     complication rules the anticoagulant out, or while a therapeutic
     anticoagulant already runs."""
     from clinosim.modules._shared import COMPLICATION_TREATMENT_ORDER_ID_MARKER
-    from clinosim.modules.order.engine import protocol_medication_orders
-    from clinosim.modules.renal.renal_antibiotic_dose import creatinine_clearance
-    from clinosim.seeding import complication_treatment_seed
-    from clinosim.simulator.complication_actions import (
+    from clinosim.modules.clinical_course.complication_actions import (
         complication_note_entry,
         dose_reduction_rule,
         has_recurrence_risk,
@@ -1914,6 +1911,9 @@ def _start_complication_treatment(
         treatment_candidates,
         treatment_severity,
     )
+    from clinosim.modules.order.engine import protocol_medication_orders
+    from clinosim.modules.renal.renal_antibiotic_dose import creatinine_clearance
+    from clinosim.seeding import complication_treatment_seed
     from clinosim.simulator.medication_pipeline import apply_drug_safety_gate_to_orders
 
     spec = complication_action_rules().treatment_actions[action]

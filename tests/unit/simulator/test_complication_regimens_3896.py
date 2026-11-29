@@ -103,7 +103,7 @@ def test_the_severity_is_read_at_the_onset_not_from_a_later_result(monkeypatch) 
 
 
 def test_metronidazole_course_continues_at_discharge_and_is_not_held() -> None:
-    from clinosim.simulator.complication_actions import complication_discharge_specs
+    from clinosim.modules.clinical_course.complication_actions import complication_discharge_specs
     from clinosim.types.encounter import Order, OrderType
 
     order = Order(
@@ -133,7 +133,7 @@ def test_no_protocol_defines_a_lower_cdi_risk_alternative_so_the_stopped_antibio
     protocol authors a lower-risk alternative (``replacement_block``). No
     protocol does: when one adds the block this test fails, and the ordering of
     the replacement has to be implemented with it, not left silent."""
-    from clinosim.simulator.complication_actions import complication_action_rules
+    from clinosim.modules.clinical_course.complication_actions import complication_action_rules
     from tests.unit.simulator.test_complication_treatment_3864 import _complications  # noqa: F401
 
     block = complication_action_rules().stop_actions["stop_offending_antibiotic"].replacement_block
@@ -197,7 +197,7 @@ def test_the_iv_ppi_steps_down_to_the_protocols_oral_ppi_after_the_iv_course(mon
 
 
 def test_the_oral_ppi_course_continues_at_discharge_for_the_rest_of_the_two_weeks(monkeypatch) -> None:
-    from clinosim.simulator.complication_actions import complication_discharge_specs
+    from clinosim.modules.clinical_course.complication_actions import complication_discharge_specs
 
     stay, run = _stay(), _run(creatinine=0.9)
     _fire(monkeypatch, stay, run, "gi_bleeding", _GI)
@@ -227,7 +227,7 @@ def test_the_oral_ppi_intent_says_oral_step_down(monkeypatch) -> None:
 def test_a_step_down_must_follow_a_course() -> None:
     from pydantic import ValidationError
 
-    from clinosim.simulator.complication_actions import TreatmentAction
+    from clinosim.modules.clinical_course.complication_actions import TreatmentAction
 
     base = dict(protocol="gi_bleeding", block="first_line", drug_class="ppi", intent="complication_ppi")
     with pytest.raises(ValidationError):
@@ -282,7 +282,7 @@ def _rx(patient, held=(), final_renal=1.0, extra=()):
 
 
 def test_the_held_home_anticoagulants_are_found_from_the_stop_markers_and_the_home_list() -> None:
-    from clinosim.simulator.complication_actions import held_home_anticoagulants
+    from clinosim.modules.clinical_course.complication_actions import held_home_anticoagulants
 
     patient = _home_patient("Warfarin", "Atorvastatin")
     markers = [_hold_marker("Warfarin"), _hold_marker("Enoxaparin"), _hold_marker("Levofloxacin")]
@@ -371,7 +371,7 @@ def test_edoxaban_renal_limits_follow_the_insert(monkeypatch) -> None:
 
 
 def test_the_discharge_dose_of_edoxaban_follows_the_weight_and_the_renal_limit(monkeypatch) -> None:
-    from clinosim.simulator.complication_actions import complication_discharge_specs
+    from clinosim.modules.clinical_course.complication_actions import complication_discharge_specs
 
     def specs(run, weight, active=()):
         return complication_discharge_specs(
@@ -390,7 +390,7 @@ def test_the_discharge_dose_of_edoxaban_follows_the_weight_and_the_renal_limit(m
 
 def test_the_dose_reduction_rule_is_validated_and_names_catalog_drugs() -> None:
     from clinosim.codes.drugs import get_drug
-    from clinosim.simulator.complication_actions import complication_action_rules
+    from clinosim.modules.clinical_course.complication_actions import complication_action_rules
 
     rule = complication_action_rules().dose_reductions["edoxaban"]
     assert rule.weight_kg_at_most == 60.0 and rule.dose == "30mg PO daily"
@@ -535,7 +535,7 @@ def test_us_keeps_oral_vancomycin_with_a_home_immunosuppressant(monkeypatch) -> 
 
 def test_the_immunosuppressive_drug_classes_are_data_and_name_catalog_classes() -> None:
     from clinosim.codes.drugs import all_drug_ids, drug_classes
-    from clinosim.simulator.complication_actions import complication_action_rules
+    from clinosim.modules.clinical_course.complication_actions import complication_action_rules
 
     rule = complication_action_rules().treatment_actions["start_oral_vancomycin"].recurrence_risk
     assert rule is not None and rule.drug_classes
@@ -550,7 +550,7 @@ def test_the_immunosuppressive_drug_classes_are_data_and_name_catalog_classes() 
 def test_an_unknown_immunosuppressive_drug_class_is_rejected_at_load() -> None:
     from pydantic import ValidationError
 
-    from clinosim.simulator.complication_actions import RecurrenceRisk
+    from clinosim.modules.clinical_course.complication_actions import RecurrenceRisk
 
     with pytest.raises(ValidationError):
         RecurrenceRisk(age_at_least=65, drug_classes=("no_such_class",))
@@ -582,7 +582,7 @@ def test_fidaxomicin_is_in_the_catalog_with_its_codes() -> None:
 
 
 def test_the_fidaxomicin_course_continues_at_discharge_and_is_not_held() -> None:
-    from clinosim.simulator.complication_actions import complication_discharge_specs
+    from clinosim.modules.clinical_course.complication_actions import complication_discharge_specs
     from clinosim.types.encounter import Order, OrderType
 
     order = Order(

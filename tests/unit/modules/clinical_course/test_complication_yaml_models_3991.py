@@ -1,5 +1,6 @@
-"""The two complication reference YAMLs of ``clinical_course`` are validated by
-models that reject unknown keys, nested ones included (Issues #2956, #3991)."""
+"""The complication reference YAMLs of ``clinical_course`` are validated by
+models that reject unknown keys, nested ones included (Issues #2956, #3991,
+#4145)."""
 
 from __future__ import annotations
 
@@ -12,6 +13,7 @@ import pytest
 from pydantic import BaseModel, ValidationError
 
 from clinosim.datafiles import load_data_yaml, load_validated_yaml
+from clinosim.modules.clinical_course.complication_actions import ComplicationActionRules
 from clinosim.modules.clinical_course.complication_dx import ComplicationDiagnosisCodes
 from clinosim.modules.clinical_course.delirium import DeliriumRules
 
@@ -20,12 +22,14 @@ pytestmark = pytest.mark.unit
 _DIR = Path(__file__).resolve().parents[4] / "clinosim" / "modules" / "clinical_course" / "reference_data"
 
 _MODELS: dict[str, type[BaseModel]] = {
+    "complication_actions.yaml": ComplicationActionRules,
     "complication_diagnosis_codes.yaml": ComplicationDiagnosisCodes,
     "delirium_derivation.yaml": DeliriumRules,
 }
 
 # A misspelled (or misshapen) entry below the top level.
 _NESTED: dict[str, Callable[[dict[str, Any]], None]] = {
+    "complication_actions.yaml": lambda d: d.update(order_hour="noon"),
     "complication_diagnosis_codes.yaml": lambda d: d["codes"].update(dvt=["I82.40"]),
     "delirium_derivation.yaml": lambda d: d.update(susceptibility_min="high"),
 }

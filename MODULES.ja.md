@@ -190,7 +190,7 @@ antibiotic/        └── modules: hai, observation, order, renal
                        L0: datafiles, determinism, types; also: audit, fired_counters
 care_level/        └── (no other module)
                        L0: age_bands, country_profile, datafiles, determinism, seeding
-clinical_course/   └── modules: disease, physiology
+clinical_course/   └── modules: disease, order, physiology
                        L0: codes, datafiles, locale, types; also: fired_counters
 code_status/       └── (no other module)
                        L0: age_bands, codes, datafiles, determinism, seeding

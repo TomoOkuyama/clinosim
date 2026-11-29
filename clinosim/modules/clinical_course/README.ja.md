@@ -98,6 +98,20 @@ from clinosim.modules.clinical_course.complication_entry import (
     ComplicationEntry,               # 合併症ブロック 1 件のモデル (extra="forbid"、strict。入れ子は ComplicationDetection / ComplicationRiskFactor / SustainedEffectSpec)
     SustainedEffectSpec,             # `sustained_state` 1 件のモデル (simulator/sustained_complication.py が読む)
 )
+from clinosim.modules.clinical_course.complication_actions import (  # simulator/ から移動 (Issue #4145)。乱数なし
+    complication_action_rules,       # () -> ComplicationActionRules (reference_data/complication_actions.yaml)
+    canonical_action,                # (action) -> 合併症 action の正規の表記
+    antibiotic_actions_of, airway_actions_of, treatment_actions_of, stop_actions_of,  # (complication) -> 実行する action キー
+    regimen_protocol_id,             # (action, complication_name) -> 経験的治療のプロトコル id または None
+    first_line_antibiotics,          # (first_line_block, country_key) -> 第一選択の抗菌薬エントリ
+    treatment_candidates,            # (action, country_key, severity=None, recurrence_risk=False) -> レジメンのエントリ
+    treatment_severity, has_recurrence_risk, renal_decision, step_down_candidates, candidates_in,
+    dose_reduction_rule, reduced_dose,  # 添付文書の減量 (エドキサバン, Issue #3896)
+    is_therapeutic_anticoagulant_order, oral_switch_start, stop_parenteral_course_at,
+    complication_discharge_specs, held_home_anticoagulants, complication_stopped_antibiotic_classes,  # 退院時
+    declares_withheld_anticoagulation, is_intracranial_hemorrhage, complication_note_entry,
+    ComplicationActionRules, TreatmentAction, RecurrenceRisk,  # YAML のモデル
+)
 ```
 
 ## 決定論
@@ -140,6 +154,7 @@ from clinosim.modules.clinical_course.complication_entry import (
 - `numpy` — `np.random.Generator`; `yaml`。
 - `clinosim.modules.disease` — 追加で `KNOWN_MODIFIER_CONDITIONS`（関数内の遅延 import）。
 - `clinosim.modules.disease.reference_ids` — `disease_yaml_path`（`complication_entry.validate_complication_entries` 内の遅延 import。拒否したブロックのファイル名を示すため）。
+- `clinosim.modules.clinical_course.complication_actions` (Issue #4145) — `clinosim.codes.drugs` (`drug_classes`, `drug_key`, `all_drug_ids`)、`clinosim.codes.valuesets` (`has_condition`、lazy)、`clinosim.fired_counters` (`count`)、`clinosim.modules._shared` (`COMPLICATION_TREATMENT_ORDER_ID_MARKER`)、`clinosim.modules.order.stop_marker` (`is_complication_hold`, `is_stop_marker`, `stopped_drug`)、`clinosim.modules.order.absolute_dose` (`is_continuous_infusion`、lazy)、`clinosim.modules.disease.protocol` (`load_disease_protocol`、lazy)、`clinosim.locale.i18n` (`t`、lazy)、`clinosim.types.encounter` (`Order`)、`clinosim.types.drug_safety` (`SafetySkipEntry`, `SafetyVerdict`、lazy)。
 
 ## 定数と設定
 
@@ -220,6 +235,30 @@ clinosim/modules/clinical_course/
                          `protocol_codes` は特定プロトコルでのトークンに別のコードを与える
                          (敗血症性心筋症、熱傷創感染、外傷性横紋筋融解症)。糖尿病入院の低血糖は
                          病型に応じた E10.649 / E11.649 とする (Issue #3907)
+  complication_actions.py  合併症に疾患 YAML が宣言する抗菌薬 `actions`: 表記を 1 つの正規
+                         キーに統一し、合併症ごとに指定したプロトコルの第一選択抗菌薬を
+                         発症時に薬剤安全性ゲート経由で発注。乱数なし (Issue #3543)。気道の action
+                         (`intubation` / `mechanical_ventilation`) は発症時に状態駆動の経路で
+                         気道を確保 (人工呼吸器・ICU・絶食・手技) (Issue #3639)。呼吸不全・ARDS の
+                         病名は complication_dx.py が日付付きの診断にする (Issue #3673)。
+                         抗凝固の action (Issue #3864): `start_anticoagulation` は DVT
+                         プロトコルの第一選択のうち、クレアチニンクリアランス (エントリの
+                         `renal_adjustment`) と薬剤安全性ゲートが許す最初の薬を発注し、
+                         予定していた VTE 予防をその時刻で置き換える。ブロックに経口薬が
+                         続く場合はヘパリンを導入期間だけ投与して経口薬へ移り、退院処方が
+                         これを継続する。`hold_anticoagulation` は実行中の抗凝固薬と予定の
+                         予防薬ごとに中止マーカーを書く (中止後の投与は退院後に
+                         `order/supersede.py` が除く)。`IV_PPI` は消化管出血プロトコルの
+                         静注 PPI を 3 日間、続けて経口 PPI を発症後 2 週間まで発注する (残りは退院処方が
+                         継続, Issue #3896)。スタッフの乱数は
+                         `complication_treatment_seed` を使う。C. difficile 腸炎 (Issue #3864):
+                         `start_oral_vancomycin` (国・重症度・再発リスクで選び参照データに記述, Issue #3896: 日本は 65 歳以上、
+                         免疫抑制の慢性疾患または全身性免疫抑制薬の使用 (Issue #3908) ならフィダキソマイシン 200 mg 1 日 2 回 10 日間、それ以外は
+                         非重症ならばメトロニダゾール 500 mg 1 日 3 回 10 日間、重症
+                         (白血球 15,000/uL 以上またはクレアチニン 1.5 mg/dL 超) ならバンコマイシン
+                         経口 125 mg 1 日 4 回 10 日間。米国はバンコマイシン経口) と
+                         `stop_offending_antibiotic` (ニトロイミダゾール以外の実行中の抗菌薬に
+                         中止マーカー。退院処方には他の全身抗菌薬を載せず、投与の残りを継続)。simulator/ から移動 (Issue #4145)
   reference_data/
     fallback_archetypes.yaml         built-in 6 archetype (trajectory + 確率)
     treatment_response.yaml          悪化型経過が反転する時点: 反応遅延日数と炎症の最小低下量
@@ -227,6 +266,7 @@ clinosim/modules/clinical_course/
     course_time_scale.yaml           疾患・重症度別の経過速度 (臨床的安定までの日数に較正, Issue #3931)
     delirium_derivation.yaml         導出せん妄のリスク閾値・エピソード規則・コード (delirium.py)
     complication_diagnosis_codes.yaml  合併症トークン -> 入院の診断コード (complication_dx.py)
+    complication_actions.yaml        合併症が宣言する `actions` の動作: 正規キー、レジメン、中止と保留の規則 (complication_actions.py)
   SPEC.md                            拡張設計参考 (runtime data ではない)
 ```
 

@@ -98,7 +98,7 @@ def test_the_withhold_is_recorded_once_per_complication(monkeypatch):
 
 
 def _withhold_skip(complication_en: str, complication_ja: str, drug: str = "Heparin", drug_ja: str = "ヘパリン"):
-    from clinosim.simulator.complication_actions import complication_note_entry
+    from clinosim.modules.clinical_course.complication_actions import complication_note_entry
 
     entry = complication_note_entry(
         event_type="hold",

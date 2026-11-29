@@ -1,6 +1,6 @@
 # What the `actions` a disease YAML declares on a complication do (Issue #3543).
 #
-# Read by clinosim/simulator/complication_actions.py and applied in the
+# Read by clinosim/modules/clinical_course/complication_actions.py and applied in the
 # inpatient daily loop (simulator/daily_loop.py `_apply_complications`).
 #
 # Only `icu_transfer`, the antibiotic actions, the airway action and the

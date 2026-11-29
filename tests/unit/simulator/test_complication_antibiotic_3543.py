@@ -12,14 +12,14 @@ import pytest
 
 from clinosim.codes.drugs import drug_classes
 from clinosim.datafiles import load_data_yaml
-from clinosim.modules.disease.protocol import load_disease_protocol
-from clinosim.simulator import daily_loop as dl
-from clinosim.simulator.complication_actions import (
+from clinosim.modules.clinical_course.complication_actions import (
     antibiotic_actions_of,
     canonical_action,
     complication_action_rules,
     first_line_antibiotics,
 )
+from clinosim.modules.disease.protocol import load_disease_protocol
+from clinosim.simulator import daily_loop as dl
 from clinosim.types.clinical import PhysiologicalState
 from clinosim.types.encounter import OrderStatus, OrderType
 from clinosim.types.patient import PatientProfile

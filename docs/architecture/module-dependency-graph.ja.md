@@ -61,7 +61,7 @@ flowchart TD
 | `allergy` | — | `population` |
 | `antibiotic` | `hai`, `observation`, `order`, `renal` | — |
 | `care_level` | — | — |
-| `clinical_course` | `disease`, `physiology` | — |
+| `clinical_course` | `disease`, `order`, `physiology` | — |
 | `code_status` | — | — |
 | `critical_care` | `physiology` | — |
 | `device` | — | `critical_care` |

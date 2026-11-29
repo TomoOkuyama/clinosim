@@ -14,12 +14,12 @@ from types import SimpleNamespace
 import pytest
 
 from clinosim.datafiles import load_data_yaml
-from clinosim.modules.clinical_course.complication_dx import complication_diagnosis_code
-from clinosim.simulator import daily_loop as dl
-from clinosim.simulator.complication_actions import (
+from clinosim.modules.clinical_course.complication_actions import (
     airway_actions_of,
     complication_action_rules,
 )
+from clinosim.modules.clinical_course.complication_dx import complication_diagnosis_code
+from clinosim.simulator import daily_loop as dl
 from clinosim.types.clinical import PhysiologicalState
 from clinosim.types.patient import PatientProfile
 
