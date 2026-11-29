@@ -3302,6 +3302,10 @@ dds_treatment_course:
   list_with_more:
     ja: "{list}ほか{count}件"
     en: "{list} and {count} others"
+  # Issue #4028: the withheld-anticoagulation sentence of the discharge summary (one wording).
+  withheld_part:
+    ja: "{sentence}"
+    en: " {sentence}"
   tail:
     ja: "集学的治療を継続したが救命に至らなかった。"
     en: " Multidisciplinary treatment was continued, but the patient could not be saved."
