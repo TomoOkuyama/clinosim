@@ -165,6 +165,7 @@ from clinosim.modules.encounter.discharge_outcome import discharge_outcome
   `clinosim.age_bands.parse_closed_age_band` (lazy)、
   `clinosim.datafiles.load_data_yaml`、`clinosim.datafiles.load_validated_yaml`
   (時間許容表)。
+- `clinosim.modules.population` — `age_at_measurement`（関数内の遅延 import）。
 
 ## 定数と設定
 

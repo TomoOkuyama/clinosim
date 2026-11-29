@@ -174,6 +174,10 @@ from clinosim.modules.patient.activator import (
   from the Markov stage YAMLs (`_severity_activation.py`).
 - `numpy` — `np.random.Generator` (rng.beta, rng.choice, rng.normal).
 - `pydantic` — `_StageSeverityConfig`.
+- `clinosim.modules.drug_safety` — also `SEVERITY_RANK`, `SafetySkipEntry`, `limit_triple_antithrombotic` (lazy, in-function import).
+- `clinosim.modules.longitudinal` — also `MarkovSpec`, `load_attribute_specs` (lazy, in-function import).
+- `clinosim.modules.observation` — `PEDIATRIC_UPPER_AGE_MONTHS`, `pediatric_vital_range` (lazy, in-function import).
+- `clinosim.modules.population` — also `pediatric_height_params`, `pediatric_upper_age`.
 
 ## Constants and configuration
 

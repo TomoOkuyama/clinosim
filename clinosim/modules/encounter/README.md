@@ -178,6 +178,7 @@ from clinosim.modules.encounter.discharge_outcome import discharge_outcome
   `clinosim.age_bands.parse_closed_age_band` (lazy),
   `clinosim.datafiles.load_data_yaml`, `clinosim.datafiles.load_validated_yaml`
   (the allowance table).
+- `clinosim.modules.population` — `age_at_measurement` (lazy, in-function import).
 
 ## Constants and configuration
 

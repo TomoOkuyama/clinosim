@@ -86,6 +86,8 @@ condition_type="pediatric", protocol_source="pediatric:<key>")` を
   日付 jitter)。
 - `clinosim.modules.population.engine` — `LifeEvent`
   (`generate_pediatric_events` 内で遅延 import)。
+- `clinosim.modules.immunization` — `load_schedule`（関数内の遅延 import）。
+- `clinosim.modules.physiology` — `canonical_state_vars`（関数内の遅延 import）。
 
 ## 定数と設定
 

@@ -172,7 +172,10 @@ medications); types
 - `clinosim.modules.disease.protocol` (lazy import for
   `alternatives_by_indication` — only when disease_ctx is passed).
 - Third-party: `pydantic` (YAML schema validation).
-- **No other cross-clinosim runtime deps.**
+- `clinosim.modules.allergy` — `load_allergens` (lazy, in-function import).
+- `clinosim.modules.observation` — `is_hemolyzed`.
+- `clinosim.modules.order` — `is_stop_marker`.
+- No other `clinosim.modules.*` is imported.
 
 ## 6. Constants and configuration
 

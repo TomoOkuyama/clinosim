@@ -320,6 +320,10 @@ engine and will be reverted in a follow-up recalibration PR (B-3 phase 2).
   `HospitalizationSummary`, `LifeEvent`.
 - `hashlib.sha256` — RNG-neutral per-person derivations.
 - `numpy` — `np.random.Generator`.
+- `clinosim.modules.allergy` — also `load_allergen_config`.
+- `clinosim.modules.encounter` — `screening_schedule` (lazy, in-function import).
+- `clinosim.modules.identity` — also `assign_identity_for_person`, `identity_enabled` (lazy, in-function import).
+- `clinosim.modules.immunization` — `flu_vaccine_licensed_on`, `seasonal_flu_coverage`.
 
 ## Constants and configuration
 

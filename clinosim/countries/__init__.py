@@ -1,7 +1,8 @@
 """Country-code predicates (Issue #2210) and the country packages.
 
-The lowest layer of the package: no clinosim imports, so ``clinosim.types``
-can use them without depending on ``clinosim.modules``. Re-exported by
+A foundation (L0) file: it imports only ``clinosim.datafiles`` and
+``clinosim.country_profile``, so ``clinosim.types`` can use the predicates
+without depending on ``clinosim.modules``. Re-exported by
 ``clinosim.modules._shared`` for existing callers.
 
 Country-only algorithms live in a subpackage named by the country code

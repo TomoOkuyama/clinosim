@@ -122,6 +122,8 @@ from clinosim.modules.antibiotic.enricher import enrich_antibiotic  # POST_ENCOU
 - `clinosim.types.hai` — `HAIEvent`; `clinosim.types.microbiology` —
   `SusceptibilityResult`.
 - `yaml`.
+- `clinosim.modules.hai` — also `hai_icd10_code`; `load_hai_organisms` (lazy, in-function import).
+- `clinosim.modules.order` — also `stable_nurse` (lazy, in-function import).
 
 ## Constants and configuration
 

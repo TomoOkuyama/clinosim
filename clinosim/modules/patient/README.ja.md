@@ -162,6 +162,10 @@ from clinosim.modules.patient.activator import (
   stage 分布 (`_severity_activation.py`)。
 - `numpy` — `np.random.Generator` (rng.beta / rng.choice / rng.normal)。
 - `pydantic` — `_StageSeverityConfig`。
+- `clinosim.modules.drug_safety` — 追加で `SEVERITY_RANK`, `SafetySkipEntry`, `limit_triple_antithrombotic`（関数内の遅延 import）。
+- `clinosim.modules.longitudinal` — 追加で `MarkovSpec`, `load_attribute_specs`（関数内の遅延 import）。
+- `clinosim.modules.observation` — `PEDIATRIC_UPPER_AGE_MONTHS`, `pediatric_vital_range`（関数内の遅延 import）。
+- `clinosim.modules.population` — 追加で `pediatric_height_params`, `pediatric_upper_age`。
 
 ## 定数と設定
 

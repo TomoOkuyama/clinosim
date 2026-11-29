@@ -130,6 +130,18 @@ vitamin_k:
   us: {drug_name, dose, route, schedule_days, within_hours_of_birth, rxnorm_code}
 ```
 
+## 依存
+
+- `clinosim.modules._shared` — `get_attr_or_key`, `set_attr_or_key`, `is_jp`。
+- `clinosim.codes` — `code_exists`, `display`, `loinc_for`, `snomed_for`, `procedure_anesthesia`, `ucum_quantity` と LOINC / SNOMED の map。
+- `clinosim.locale` — `t`, `language_slot`, `localized_field`, `narrative_label` (言語別の出力文)。
+- `clinosim.countries` — `lang_for` (`enricher.py` の関数内の遅延 import)。
+- `clinosim.datafiles` — `load_data_yaml`、`clinosim.seeding` — `text_seed`、`clinosim.determinism`。
+- `clinosim.types` — `Order`, `OrderStatus`, `OrderType`, `MedicationAdministration`, `VitalSignRecord`, `ProcedureRecord`, `ChronicCondition`。
+- `clinosim.modules.order` — `parse_dose_string`, `stable_nurse` (`enricher.py` の関数内の遅延 import。新生児の薬剤オーダーが用量パーサと MAR の看護師選択を再利用する)。
+- `clinosim.modules.output` — `dual_slot_concept`, `encounter_ref`, `patient_ref`, `wrap_as_identifier` (`fhir_emit.py` の関数内の遅延 import。bundle builder の FHIR 生成ヘルパ)。
+- 他の `clinosim.modules.*` は import しない。
+
 ## ディレクトリ構造
 
 ```

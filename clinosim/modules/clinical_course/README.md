@@ -146,6 +146,7 @@ from clinosim.modules.clinical_course.delirium import (
   (lazy import in `complication_dx._table()`, to check that a
   `protocol_codes` entry names a protocol that declares the token).
 - `numpy` — `np.random.Generator`; `yaml`.
+- `clinosim.modules.disease` — also `KNOWN_MODIFIER_CONDITIONS` (lazy, in-function import).
 
 ## Constants and configuration
 

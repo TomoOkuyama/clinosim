@@ -115,6 +115,8 @@ the returned labs are merged into the visit's `visit_labs`.
 Callers: `clinosim/simulator/enrichers.py` (enricher registration) and
 `clinosim/simulator/phases/_healthcare_calendar.py`
 (`monitoring_labs_for_patient`).
+- `clinosim.modules.observation` — also `BASELINE_LAB_NORMALS` (lazy, in-function import).
+- `clinosim.modules.physiology` — `initialize_state`, `medication_flags_from_context`, `scenario_flags_from_protocol` (lazy, in-function import).
 
 ## Constants and configuration
 

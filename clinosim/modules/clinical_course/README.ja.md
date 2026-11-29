@@ -133,6 +133,7 @@ from clinosim.modules.clinical_course.delirium import (
   (`complication_dx._table()` での lazy import。`protocol_codes` の項目が
   トークンを宣言するプロトコルを指すことの検査)。
 - `numpy` — `np.random.Generator`; `yaml`。
+- `clinosim.modules.disease` — 追加で `KNOWN_MODIFIER_CONDITIONS`（関数内の遅延 import）。
 
 ## 定数と設定
 

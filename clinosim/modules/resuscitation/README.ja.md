@@ -35,6 +35,7 @@ from clinosim.modules.resuscitation.enricher import enrich_resuscitation
 ## 依存
 
 `clinosim.modules.code_status` (区分とその SNOMED コード)、`clinosim.codes.procedures` (カタログの `cpr`)、`clinosim.modules.order.placed_order_mar.stable_nurse`、`clinosim.seeding`、pydantic (ルール YAML を読み込み時に検証)。
+- `clinosim.modules.code_status` — 追加で `load_reference`（関数内の遅延 import）。
 
 ## 定数と設定
 

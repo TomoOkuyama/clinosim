@@ -105,6 +105,8 @@ byte-identical である。
   `clinosim.locale.localized` (`language_slot`, `localized_field`)
 - サードパーティ: pydantic (`_ProphylaxisRules`, `_SkipRule` が load
   時に rules yaml を検証)。
+- `clinosim.modules.observation` — `canonical_lab_name`。
+- `clinosim.modules.population` — `age_at_measurement`, `encounter_weight_kg`（関数内の遅延 import）。
 
 ## 定数と設定
 

@@ -88,6 +88,8 @@ visits spaced evenly across the year with a day-of-month jitter.
   day-of-month jitter).
 - `clinosim.modules.population.engine` — `LifeEvent` (imported
   lazily inside `generate_pediatric_events`).
+- `clinosim.modules.immunization` — `load_schedule` (lazy, in-function import).
+- `clinosim.modules.physiology` — `canonical_state_vars` (lazy, in-function import).
 
 ## Constants and configuration
 

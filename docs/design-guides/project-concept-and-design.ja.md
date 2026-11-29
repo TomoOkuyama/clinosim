@@ -66,10 +66,10 @@
 | 0 | 国際コード体系(LOINC/ICD/RxNorm/JLAC10…、EN-first) | `clinosim/codes/` |
 | 1 | 参照データ YAML(疾患・検査・locale・病院設定) | `modules/*/reference_data/`, `locale/`, `config/` |
 | 2 | loader(cached + fail-loud validation) | 各 module 内 |
-| 3 | CIF 生成(simulator + 39 modules) | `simulator/`, `modules/` |
+| 3 | CIF 生成(simulator + 41 modules) | `simulator/`, `modules/` |
 | 4 | 出力 adapter(FHIR builders ほか) | `modules/output/` |
 
-- **module は 39 個**(`MODULES.md` が地図)。always-on(臨床カスケード上必須:device →
+- **module は 41 個**(`MODULES.md` が地図)。always-on(臨床カスケード上必須:device →
   hai → antibiotic / imaging / document / triage / nursing_assignment 等)と opt-in がある。
 - module 間依存は README の Dependencies 宣言 + `types/` / `codes/` / `locale/` のみ。
   CIF への書込みは `extensions[<module>]`(typed field 追加は Base のみ)。

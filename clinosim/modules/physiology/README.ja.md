@@ -160,6 +160,7 @@ from clinosim.modules.physiology.engine import (
 - `clinosim.types.patient` — `PatientPhysiologicalProfile`,
   `ChronicCondition`, `BaselineVitals`。
 - `numpy` — `np.random.Generator`、`math` (exp / log coupling)。
+- `clinosim.modules.observation` — 追加で `carry_vital_centile`, `pediatric_lab_center`, `pediatric_vital_max`（関数内の遅延 import）。
 
 ## 定数と設定
 

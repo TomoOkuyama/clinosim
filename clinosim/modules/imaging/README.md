@@ -134,6 +134,9 @@ classifier in `imaging-impression-keywords.yaml`.
 - `clinosim.codes.snomed_concepts` (via `audit.py`) —
   `FINDING_NORMAL`, `FINDING_ABNORMAL`.
 - `numpy`, `pydantic` (reference-YAML models in `engine.py`).
+- `clinosim.modules.disease` — `load_disease_protocol`, `stroke_lesion_side` (lazy, in-function import).
+- `clinosim.modules.document` — `load_disease_exam` (lazy, in-function import).
+- `clinosim.modules.output` — also `DICOM_UID_SYSTEM`, `DICOM_WADO_RS_CONNECTION_TYPE`, `IMAGING_CATEGORY_SNOMED`, `IMAGING_CATEGORY_V2_0074`, `SR_ID_PREFIX`; `BundleContext` (lazy, in-function import).
 
 ## Constants and configuration
 

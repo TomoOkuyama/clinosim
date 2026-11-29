@@ -189,6 +189,8 @@ any schema or validation failure.
   (`resolve_text`).
 - No dependency on `clinosim.simulator` (strict one-way boundary —
   simulator reads disease, never the other way).
+- `clinosim.modules.clinical_course` — also `validate_complication_risk_factors` (lazy, in-function import).
+- `clinosim.modules.order` — `START_DOSE_RULES`, `resolve_protocol_dose_ranges` (lazy, in-function import).
 
 ## Constants and configuration
 

@@ -46,6 +46,8 @@ from clinosim.modules.longitudinal import (
 - `clinosim.locale.shared.longitudinal/` — 属性別 yaml。
 - `pydantic` — yaml schema 検証。
 - `numpy` — RNG + math。
+- `clinosim.modules.observation` — `canonical_lab_name`（関数内の遅延 import）。
+- `clinosim.modules.physiology` — `estimated_gfr`（関数内の遅延 import）。
 
 ## データファイル
 

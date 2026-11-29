@@ -46,7 +46,7 @@ clinosim/
 │   ├── identity.py           # NationalIdentity, InsuranceEnrollment, IdentityTimeline
 │   └── output.py             # CIFDataset, CIFPatientRecord, CIFMetadata
 │
-├── modules/                  # Functional modules (38 packages, each with README)
+├── modules/                  # Functional modules (41 packages, each with README)
 │   ├── disease/              # disease YAML protocols
 │   ├── encounter/            # 52 ED/outpatient condition YAMLs
 │   ├── physiology/           # 19-variable state model + lab/vital derivation

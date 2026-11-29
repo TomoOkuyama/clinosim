@@ -110,7 +110,7 @@ def load_rates(country: str = "JP") -> dict:
 ```
 clinosim/modules/<name>/
   __init__.py            <- public API を __all__ で re-export (空にしない)
-  engine.py              <- pure-function 群。cross-module import を持たない
+  engine.py              <- pure-function 群。import してよい他モジュールは ## Dependencies に宣言した module の公開 API のみ
   protocol.py            <- (任意) YAML を Pydantic で validate して load
   reference_data/*.yaml  <- データ駆動の定義 (Pydantic で検証)
   README.md              <- 日本語 + 英語技術用語。## Dependencies を持つ
@@ -284,7 +284,7 @@ enricher.py は **不要** (post_records enricher の登録なし)。`ENRICHER_S
 
 ### canonical な「pure-function engine」(MOD-13 が手本)
 
-`observation/engine.py` は **cross-module import がゼロ** で、physiology 値・RNG・sex / country など呼び出しごとの文脈をすべて関数引数で受け取ります。新規 engine はこれを手本にしてください。
+`observation/engine.py` の cross-module import は **1 つだけ** (`order.stop_marker.is_stop_marker`、README に宣言済み) で、physiology 値・RNG・sex / country など呼び出しごとの文脈をすべて関数引数で受け取ります。新規 engine はこれを手本にしてください。
 
 ```python
 # 良い例: 文脈は引数で受ける。clinosim.modules.* を import しない
@@ -314,7 +314,7 @@ def generate_lab_result(lab_name: str, true_value: float,
 
 ### README に `## Dependencies` を書く
 
-許可された依存先 (`clinosim/types/`, `clinosim/codes/`, `clinosim/locale/`, README に列挙した他モジュール) を `## Dependencies` (英語見出し、`identity/README.md` に合わせる) で明記します。
+許可された依存先 (`clinosim/types/`, `clinosim/codes/`, `clinosim/locale/`, README に列挙した他モジュール) を `## Dependencies` (英語見出し、`identity/README.md` に合わせる) で明記します。コードが import する module は、モジュールレベルでも関数内でも、使う名前とともに backtick で (例: `clinosim.modules.order`) すべて載せます。`tests/unit/docs/test_module_dependencies_declared.py` が、英語版・日本語版の README のどちらかに載っていなければ失敗します。他の module を import しない module はその旨 (例: 「他の `clinosim.modules.*` は import しない」) を書きます。edge の一覧は `python -m tests.unit.module_edges` で出せます。
 
 ---
 

@@ -172,6 +172,8 @@ from clinosim.modules.observation.ventricular_rate import (
 - `clinosim.types` — `MicrobiologyResult`, `SusceptibilityResult`、
   `clinosim.types.encounter` — `NursingRiskAssessment`。
 - `yaml`, `numpy`。
+- `clinosim.modules.order` — `is_stop_marker`。
+- `clinosim.modules.physiology` — 追加で `CONSCIOUSNESS_AVPU_NOISE_SD`, `CONSCIOUSNESS_AVPU_P_THRESHOLD`, `CONSCIOUSNESS_AVPU_U_THRESHOLD`, `CONSCIOUSNESS_AVPU_V_THRESHOLD`。
 
 ## 定数と設定
 

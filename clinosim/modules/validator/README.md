@@ -100,6 +100,7 @@ reports.
   (procedure-field check).
 - `clinosim.types.output` — `CIFDataset`, `CIFPatientRecord`.
 - Otherwise standard library only (no `numpy` / `yaml`).
+- `clinosim.modules.pediatric` — `pediatric_schedule_labels` (lazy, in-function import).
 
 ## Constants and configuration
 

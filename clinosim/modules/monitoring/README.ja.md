@@ -110,6 +110,8 @@ lab を visit の `visit_labs` に merge する。
 呼び出し側: `clinosim/simulator/enrichers.py` (enricher 登録) と
 `clinosim/simulator/phases/_healthcare_calendar.py`
 (`monitoring_labs_for_patient`)。
+- `clinosim.modules.observation` — 追加で `BASELINE_LAB_NORMALS`（関数内の遅延 import）。
+- `clinosim.modules.physiology` — `initialize_state`, `medication_flags_from_context`, `scenario_flags_from_protocol`（関数内の遅延 import）。
 
 ## 定数と設定
 

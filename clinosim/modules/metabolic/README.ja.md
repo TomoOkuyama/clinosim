@@ -75,8 +75,9 @@ from clinosim.modules.metabolic.ketoacidosis_resolution import (
 - 下流で軸 5 は `clinosim.modules.patient.activator` が patient activation 時に yaml エントリを読む点に依存。
 - `statin_monitoring.py`: `clinosim.modules.longitudinal.med_lookup.resolve_med_name` (追加薬の `chronic_medications.yaml` エントリ)、`clinosim.modules.drug_safety` (`allergy_skip_verdict`)、`clinosim.codes.drugs` と `clinosim.codes.valuesets` (スタチン分類、value set)、`clinosim.types.patient.HomeMedication`、`clinosim.datafiles.load_data_yaml`、`clinosim.fired_counters`。
 - `ketoacidosis_resolution.py`: `clinosim.countries.country_slot` (プロトコルの国別ブロックのキー)、`clinosim.types.encounter` (`Order`, `OrderResult`, `OrderStatus`, `OrderType`)、`clinosim.datafiles.load_data_yaml`、`clinosim.fired_counters`。
+- `clinosim.modules.order` — `is_stop_marker` (`ketoacidosis_resolution.py`)。
 
-上記以外のモジュール間 clinosim import なし。登録側 (`clinosim/simulator/enrichers.py`) が 4 enricher を import する。シミュレータはスタチンの規則 (`simulator/outpatient.py`、`simulator/_setup.py`) とケトアシドーシスの規則 (`simulator/daily_loop.py`) を、外来 SOAP ノートはスタチンの規則 (`document/narrative/renderers/section_builders/outpatient_soap.py`) を読む。
+モジュール間 import は上に挙げた `population`、`longitudinal`、`drug_safety`、`order` のみ。登録側 (`clinosim/simulator/enrichers.py`) が 4 enricher を import する。シミュレータはスタチンの規則 (`simulator/outpatient.py`、`simulator/_setup.py`) とケトアシドーシスの規則 (`simulator/daily_loop.py`) を、外来 SOAP ノートはスタチンの規則 (`document/narrative/renderers/section_builders/outpatient_soap.py`) を読む。
 
 ## 定数と設定
 

@@ -111,6 +111,8 @@ from clinosim.modules.antibiotic.enricher import enrich_antibiotic  # POST_ENCOU
 - `clinosim.types.hai` — `HAIEvent`、`clinosim.types.microbiology` —
   `SusceptibilityResult`。
 - `yaml`。
+- `clinosim.modules.hai` — 追加で `hai_icd10_code`、`load_hai_organisms`（関数内の遅延 import）。
+- `clinosim.modules.order` — 追加で `stable_nurse`（関数内の遅延 import）。
 
 ## 定数と設定
 

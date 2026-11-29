@@ -156,7 +156,10 @@ drug_safety.japanese_display("Aspirin")   # → "アスピリン"
 - `clinosim.modules.disease.protocol` (`alternatives_by_indication`
   の lazy import — disease_ctx を渡した場合のみ)。
 - サードパーティ: `pydantic` (YAML スキーマ検証)。
-- **それ以外の clinosim 内 runtime 依存はなし。**
+- `clinosim.modules.allergy` — `load_allergens`（関数内の遅延 import）。
+- `clinosim.modules.observation` — `is_hemolyzed`。
+- `clinosim.modules.order` — `is_stop_marker`。
+- 他の `clinosim.modules.*` は import しない。
 
 ## 6. 定数と設定
 

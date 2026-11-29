@@ -270,6 +270,13 @@ from clinosim.modules.order.label_dose import within_label  # (name, frequency, 
 - `clinosim.types.encounter` — `Order`, `OrderType`, `OrderStatus`,
   `MedicationAdministration`.
 - `numpy`, `pydantic`.
+- `clinosim.modules.disease` — `FIRST_LINE_SELECT_ALL`, `FIRST_LINE_SELECT_ONE_OF` (lazy, in-function import).
+- `clinosim.modules.drug_safety` — also `SafetySkipEntry`, `SafetyVerdict` (lazy, in-function import).
+- `clinosim.modules.imaging` — also `infer_imaging_metadata` (lazy, in-function import).
+- `clinosim.modules.observation` — `lab_analytes`, `lab_panel_components` (lazy, in-function import).
+- `clinosim.modules.output` — also `BundleContext`, `LAB_CATEGORY_SNOMED`, `LAB_CATEGORY_V2_0074`, `PLACER_ORDER_NUMBER_SYSTEM`, `SERVICE_REQUEST_KEY_SYSTEM`, `SR_ID_PREFIX`, `build_panel_counter`, `order_to_sr_id`.
+- `clinosim.modules.observation` — also `PANEL_PRIORITY_ORDER`, `lab_panels_yaml_path`, `load_lab_panels`; `age_in_completed_months` (lazy, in-function import).
+- `clinosim.modules.population` — `encounter_weight_kg` (lazy, in-function import).
 
 ## Constants and configuration
 

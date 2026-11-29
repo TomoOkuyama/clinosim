@@ -127,6 +127,9 @@ impression (`{side}` 置換後を含む) は異常読影)。どの template も�
 - `clinosim.codes.snomed_concepts` (`audit.py` 経由) —
   `FINDING_NORMAL`, `FINDING_ABNORMAL`。
 - `numpy`, `pydantic` (`engine.py` の reference YAML model)。
+- `clinosim.modules.disease` — `load_disease_protocol`, `stroke_lesion_side`（関数内の遅延 import）。
+- `clinosim.modules.document` — `load_disease_exam`（関数内の遅延 import）。
+- `clinosim.modules.output` — 追加で `DICOM_UID_SYSTEM`, `DICOM_WADO_RS_CONNECTION_TYPE`, `IMAGING_CATEGORY_SNOMED`, `IMAGING_CATEGORY_V2_0074`, `SR_ID_PREFIX`、`BundleContext`（関数内の遅延 import）。
 
 ## 定数と設定
 
