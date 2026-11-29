@@ -179,6 +179,8 @@ Governing specs: [`medication-lifecycle-spec.ja.md`](medication-lifecycle-spec.j
 | `clinosim/modules/order/engine.py` `repeats_order(candidate, order)` | 新しい薬剤オーダーが実施中のオーダーを完全に繰り返すか(薬剤・用量・用量単位・経路・頻度が同じ)。そのオーダーは書かない (Issue #4083)。 |
 | `clinosim/modules/order/engine.py` `lab_result_time(order, delay_min, cap_min, *, after_run_min=0.0, ed_collected=False)` / `lab_turnaround_cap_min(urgency, hospital_ops)` / `morning_run_start(order)`、`clinosim/modules/facility/hospital_state.py` `delay_cap_min(resource, urgency, hospital_ops)` | 検体検査オーダーの結果時刻。単独モデルと病院状態モデルに共通の唯一の規則: 所要時間を設定の `delay_limits` の上限で抑え、次に routine の夜間オーダーを朝の測定まで待たせる (Issue #4082)。ED 経由入院の ED の間に採取した検体は待たせない (Issue #4099)。 |
 | `clinosim/modules/triage/engine.py` `ed_phase_window(admission)` / `ed_arrival(admission)` | ED 経由入院の ED 期間 `(admission - admitted_ed_stay(), admission)` とその開始。端を含むかは呼び出し側の比較に従う (Issue #4137)。 |
+| `clinosim/simulator/daily_loop.py` `running_medication_names(run)` | 入院中の薬剤オーダーのうち、その薬剤がまだ続いている(後の中止マーカーがない)ものの名前を発注順に並べたもの。入院日の途中で始める投与(抗血栓療法計画の手順、合併症の抗菌薬・治療)の薬剤安全ゲートが新しいオーダーと照らし合わせる実施中の薬剤 (Issue #4133)。 |
+| `clinosim/simulator/daily_loop.py` `chart_new_orders(stay, run, orders, day, seed, renal=None)` | 入院日の途中で始めたオーダー(昇圧薬の開始、合併症の抗菌薬・治療)のその日の投与を、入院の引数と名前付きシードから作る専用の乱数生成器で記録する。入院の乱数列の引きは増えない。`renal` は与えられたときだけ MAR に渡す (Issue #4133)。 |
 
 ## 8. FHIR の組み立て (Layer 4)
 
