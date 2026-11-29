@@ -5,7 +5,7 @@ Mirrors tests/integration/test_dm_escalation_in_cif.py. p=200 US 5y:
 - dyslipidemia adults are never switched to Rosuvastatin nor given Ezetimibe
   by the longitudinal history (Issues #2927 / #2942: statins are stepped up
   and Ezetimibe added on the measured LDL at the follow-up visit,
-  ``simulator/statin_monitoring.py``);
+  ``modules/metabolic/statin_monitoring.py``);
 - non-HTN non-lipid adults never pick up any of the three escalation
   drugs (clinical_scope gate holds — Review Focus #5);
 - fire_marker dedup end-to-end for all three new yamls (one fire per

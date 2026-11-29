@@ -26,6 +26,7 @@ from clinosim.locale.loader import (
 )
 from clinosim.locale.localized import localized
 from clinosim.modules.encounter.engine import create_inpatient_encounter
+from clinosim.modules.metabolic import statin_monitoring
 from clinosim.modules.observation.engine import (
     canonical_lab_name,
     determine_flag,
@@ -44,7 +45,6 @@ from clinosim.modules.staff.engine import (
     assign_staff,
 )
 from clinosim.seeding import ambulatory_visit_length_seed
-from clinosim.simulator import statin_monitoring
 from clinosim.simulator._outpatient_thresholds import (
     OUTPATIENT_LAB_ORDER_OFFSET_MIN,
     OUTPATIENT_LAB_RESULT_OFFSET_HOURS,

@@ -171,9 +171,6 @@ clinosim/simulator/
   maintenance_iv_fluid.py  stops the admission maintenance IV-fluid order once the
                          diet is oral (after a grace day) or after a maximum
                          number of days (Issue #3409)
-  ketoacidosis_resolution.py  ends the DKA insulin infusion, saline and potassium orders
-                         when pH / bicarbonate resolve, switching to subcutaneous
-                         basal insulin (Issue #3450)
   mixed_condition.py     the co-disease of a mixed admission (condition_type "mixed"):
                          coded as a secondary diagnosis, its protocol's admission
                          orders merged into the stay's (from the admission, or from
@@ -235,8 +232,6 @@ clinosim/simulator/
                          encounter protocol (workup + screening labs)
   adl_ceiling.py         premorbid Barthel item ceilings of staged chronic
                          conditions (dementia CDR stage)
-  statin_monitoring.py   lipid monitoring + statin titration at chronic
-                         follow-up visits
   sleep_study.py         apnea-hypopnea index of the baseline polysomnography of an OSA patient
                          (Issue #3837)
   diagnosis_rules.py     diagnosis-coding rule tables of the encounter
@@ -346,7 +341,6 @@ Reference data (`reference_data/`, 19 YAMLs):
   reference_data/permissive_hypertension_hold.yaml  antihypertensives held during permissive hypertension while SBP is below the limit (permissive_hypertension.py)
   reference_data/renal_medication_rules.yaml  renal dosing rules (medication_pipeline.py, discharge_rx.py)
   reference_data/sleep_study.yaml             AHI severity bands of the polysomnography result (sleep_study.py)
-  reference_data/statin_monitoring.yaml       lipid monitoring / statin titration (statin_monitoring.py)
   reference_data/vasoactive_hold.yaml         drugs held during vasopressor / inotrope infusions (medication_pipeline.py)
   reference_data/complication_actions.yaml    canonical complication action keys and the empirical-regimen protocol of each infectious complication (complication_actions.py)
   reference_data/vasopressor_initiation.yaml  starting a vasopressor from low pressure after fluids (vasopressor_initiation.py)
@@ -354,7 +348,6 @@ Reference data (`reference_data/`, 19 YAMLs):
   reference_data/outpatient_order_timing.yaml when an outpatient order is placed inside its visit (outpatient_order_timing.py)
   reference_data/oral_intake.yaml             nil by mouth while the AVPU level is P / U or the patient is ventilated, and the oral doses held then (oral_intake.py)
   reference_data/maintenance_iv_fluid.yaml    when the maintenance IV-fluid order is stopped (maintenance_iv_fluid.py)
-  reference_data/ketoacidosis_resolution.yaml DKA resolution criteria and the IV-to-subcutaneous insulin transition (ketoacidosis_resolution.py)
   reference_data/mixed_condition.yaml         late recognition, recovery and order merge of a mixed admission's co-disease (mixed_condition.py)
   reference_data/implied_chronic_prevalence.yaml  prevalence of the chronic conditions a stay implies (implied_chronic.py)
 ```

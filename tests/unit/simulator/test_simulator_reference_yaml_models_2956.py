@@ -17,7 +17,6 @@ from clinosim.simulator.complication_actions import ComplicationActionRules
 from clinosim.simulator.diagnosis_rules import DiagnosisRulesFile
 from clinosim.simulator.helpers import ChronicPropagationRules
 from clinosim.simulator.implied_chronic import ImpliedChronicPrevalence
-from clinosim.simulator.ketoacidosis_resolution import KetoacidosisResolutionRules
 from clinosim.simulator.maintenance_iv_fluid import MaintenanceIVFluidRules
 from clinosim.simulator.medication_pipeline import RenalMedicationRules, VasoactiveHoldRules
 from clinosim.simulator.mixed_condition import MixedConditionRules
@@ -25,7 +24,6 @@ from clinosim.simulator.oral_intake import OralIntakeRules
 from clinosim.simulator.outpatient_order_timing import OutpatientOrderTiming
 from clinosim.simulator.permissive_hypertension import PermissiveHypertensionRules
 from clinosim.simulator.sleep_study import SleepStudyRules
-from clinosim.simulator.statin_monitoring import StatinMonitoringRules
 from clinosim.simulator.stroke_onset import StrokeOnsetRules
 from clinosim.simulator.vasoactive_support import VasoactiveWeaningRules
 from clinosim.simulator.vasopressor_initiation import VasopressorInitiationRules
@@ -40,7 +38,6 @@ _MODELS: dict[str, type[BaseModel]] = {
     "complication_actions.yaml": ComplicationActionRules,
     "diagnosis_rules.yaml": DiagnosisRulesFile,
     "implied_chronic_prevalence.yaml": ImpliedChronicPrevalence,
-    "ketoacidosis_resolution.yaml": KetoacidosisResolutionRules,
     "maintenance_iv_fluid.yaml": MaintenanceIVFluidRules,
     "mixed_condition.yaml": MixedConditionRules,
     "oral_intake.yaml": OralIntakeRules,
@@ -48,7 +45,6 @@ _MODELS: dict[str, type[BaseModel]] = {
     "permissive_hypertension_hold.yaml": PermissiveHypertensionRules,
     "renal_medication_rules.yaml": RenalMedicationRules,
     "sleep_study.yaml": SleepStudyRules,
-    "statin_monitoring.yaml": StatinMonitoringRules,
     "stroke_onset_to_arrival.yaml": StrokeOnsetRules,
     "vasoactive_hold.yaml": VasoactiveHoldRules,
     "vasoactive_weaning.yaml": VasoactiveWeaningRules,
@@ -90,7 +86,6 @@ _NESTED: dict[str, Callable[[dict[str, Any]], None]] = {
     "complication_actions.yaml": lambda d: d.update(order_hour="noon"),
     "diagnosis_rules.yaml": lambda d: _rename(d["unknown_condition_codes"]["default"], "admission", "admision"),
     "implied_chronic_prevalence.yaml": lambda d: d["prevalence"]["cerebral_infarction"].update(I48=1.5),
-    "ketoacidosis_resolution.yaml": lambda d: d.update(ph_min="acidic"),
     "maintenance_iv_fluid.yaml": lambda d: d.update(grace_days={"days": 1}),
     "mixed_condition.yaml": lambda d: d.update(recovery_days={"days": 1}),
     "oral_intake.yaml": lambda d: d.update(npo_consciousness_levels=["X"]),
@@ -98,7 +93,6 @@ _NESTED: dict[str, Callable[[dict[str, Any]], None]] = {
     "permissive_hypertension_hold.yaml": lambda d: d["held_classes"].append("antihypertensives"),
     "renal_medication_rules.yaml": lambda d: d["renal_drugs"].update(metformin="hld"),
     "sleep_study.yaml": lambda d: d.update(abnormal_from="high"),
-    "statin_monitoring.yaml": lambda d: _rename(d["countries"]["US"]["step_up_ldl"][0], "ldl_mg_dl", "ldl_mgdl"),
     "stroke_onset_to_arrival.yaml": lambda d: d["countries"]["us"].update(median_minute=155),
     "vasoactive_hold.yaml": lambda d: d["held_classes"].append("antihypertensives"),
     "vasoactive_weaning.yaml": lambda d: d.update(stable_hours={"hours": 24}),

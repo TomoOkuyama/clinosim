@@ -1,6 +1,6 @@
 # When the intravenous treatment of diabetic ketoacidosis ends (Issue #3450).
 #
-# Read by clinosim/simulator/ketoacidosis_resolution.py and applied in the
+# Read by clinosim/modules/metabolic/ketoacidosis_resolution.py and applied in the
 # inpatient daily loop (simulator/daily_loop.py). The admission orders of the
 # DKA protocol (insulin infusion, saline, potassium chloride in the fluid) have
 # no stop of their own; without this rule they ran until discharge.

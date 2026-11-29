@@ -203,6 +203,8 @@ def test_not_yet_modeled_stays_empty() -> None:
         "observation/reference_data/lab_aliases.yaml",
         "observation/reference_data/lab_constants.yaml",
         "observation/reference_data/nursing_scores.yaml",
+        "metabolic/reference_data/ketoacidosis_resolution.yaml",
+        "metabolic/reference_data/statin_monitoring.yaml",
     ],
 )
 def test_guard_sees_the_issue_2844_files(rel: str) -> None:
@@ -281,7 +283,6 @@ def test_simulator_models_forbid_unknown_keys_and_are_frozen() -> None:
         "chronic_propagation.yaml",
         "diagnosis_rules.yaml",
         "renal_medication_rules.yaml",
-        "statin_monitoring.yaml",
     ],
 )
 def test_guard_sees_the_simulator_reference_yamls(name: str) -> None:

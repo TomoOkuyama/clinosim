@@ -19,6 +19,7 @@ from typing import Any
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from clinosim.countries import country_slot
 from clinosim.datafiles import load_data_yaml
 from clinosim.fired_counters import count
 from clinosim.types.encounter import Order, OrderResult, OrderStatus, OrderType
@@ -114,11 +115,9 @@ def ketoacidosis_transition_due(orders: Iterable[Order], results: Iterable[Order
 def basal_regimen_entry(protocol_drugs: dict[str, Any], country_key: str) -> dict[str, Any] | None:
     """The protocol's basal subcutaneous insulin entry for ``country_key``
     (``None`` when it lists none)."""
-    from clinosim.modules.disease.localization import _country_to_yaml_key
-
     rules = ketoacidosis_resolution_rules()
     block = (protocol_drugs or {}).get(rules.regimen_block)
-    entries = block.get(_country_to_yaml_key(country_key)) if isinstance(block, dict) else block
+    entries = block.get(country_slot(country_key, scheme="legacy_japan")) if isinstance(block, dict) else block
     for entry in entries or []:
         if isinstance(entry, dict) and entry.get("drug_id") == rules.basal_drug_id:
             count("ketoacidosis.basal_regimen.found")

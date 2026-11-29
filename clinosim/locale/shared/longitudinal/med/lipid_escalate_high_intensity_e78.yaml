@@ -9,8 +9,8 @@
 #
 # A statin is now stepped up only on the measured LDL: the lipid panel at
 # the chronic follow-up visit and the titration of
-# simulator/statin_monitoring.py (Issue #2877; thresholds in
-# simulator/reference_data/statin_monitoring.yaml — US 2018 ACC/AHA:
+# modules/metabolic/statin_monitoring.py (Issue #2877; thresholds in
+# modules/metabolic/reference_data/statin_monitoring.yaml — US 2018 ACC/AHA:
 # LDL >= 190 mg/dL, >= 70 with clinical ASCVD; JP JAS 2022 targets), on
 # the LDL the statin lowers (physiology/statin_response.py, Issue #2917).
 #

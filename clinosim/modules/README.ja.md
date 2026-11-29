@@ -70,7 +70,7 @@ Cross-module invariant:
 | [`sdoh/`](sdoh/README.ja.md) | 社会歴参照データ (smoking / alcohol の SNOMED + LOINC — data-only variant)。 |
 | [`family_history/`](family_history/README.ja.md) | 第 1 度近親歴合成。 |
 | [`pediatric/`](pediatric/README.ja.md) | 小児 encounter 発生 (well-child / 予防接種 / acute / 行動 — Issue #760)。 |
-| [`metabolic/`](metabolic/README.ja.md) | BMI 由来 + 代謝クラスタ慢性疾患 (E66 / E88.81 / K76.0 / G47.30、POST_POPULATION order=15–18)。 |
+| [`metabolic/`](metabolic/README.ja.md) | BMI 由来 + 代謝クラスタ慢性疾患 (E66 / E88.81 / K76.0 / G47.30、POST_POPULATION order=15–18)、スタチンモニタリングと DKA 改善の規則。 |
 
 ### 臨床状態
 

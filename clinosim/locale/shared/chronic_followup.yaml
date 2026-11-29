@@ -63,7 +63,7 @@ E78:  # Dyslipidemia
   labs: []
   labs_quarterly: [AST, ALT]
   # Issue #2877: the lipid panel (TC, LDL, HDL, TG) is ordered whole by the
-  # statin-monitoring cadence (simulator/reference_data/statin_monitoring.yaml)
+  # statin-monitoring cadence (modules/metabolic/reference_data/statin_monitoring.yaml)
   # at every renewal visit of a dyslipidemia patient on a statin, whichever
   # condition the visit is for.
   vitals: [systolic_bp, diastolic_bp, heart_rate]

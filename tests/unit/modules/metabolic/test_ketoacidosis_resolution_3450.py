@@ -7,7 +7,7 @@ from datetime import datetime, timedelta
 
 import pytest
 
-from clinosim.simulator.ketoacidosis_resolution import (
+from clinosim.modules.metabolic.ketoacidosis_resolution import (
     basal_regimen_entry,
     ketoacidosis_resolution_rules,
     ketoacidosis_resolved,

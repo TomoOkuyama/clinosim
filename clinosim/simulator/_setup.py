@@ -165,7 +165,7 @@ def _activate_cached_person(
         patient.visit_ledger = person.visit_ledger
         # Issue #2877: a statin the clinic titrated stays at its dose;
         # Issue #2942: an add-on it started is still taken.
-        from clinosim.simulator.statin_monitoring import restore_lipid_add_on, restore_titrated_statin
+        from clinosim.modules.metabolic.statin_monitoring import restore_lipid_add_on, restore_titrated_statin
 
         restore_titrated_statin(patient)
         restore_lipid_add_on(patient)

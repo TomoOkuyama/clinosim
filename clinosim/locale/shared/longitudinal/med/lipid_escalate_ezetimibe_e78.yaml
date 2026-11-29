@@ -7,9 +7,9 @@
 # at goal on their statin were given Ezetimibe.
 #
 # Ezetimibe is now added only on the measured LDL: at the chronic follow-up
-# visit of simulator/statin_monitoring.py (`add_lipid_add_on`), for a patient
+# visit of modules/metabolic/statin_monitoring.py (`add_lipid_add_on`), for a patient
 # on maximal statin therapy whose last lipid panel is still above the add-on
-# threshold (simulator/reference_data/statin_monitoring.yaml — US 2018
+# threshold (modules/metabolic/reference_data/statin_monitoring.yaml — US 2018
 # ACC/AHA: LDL >= 70 mg/dL with clinical ASCVD, >= 100 otherwise; JP JAS
 # 2022: the LDL target of the patient's risk tier).
 #

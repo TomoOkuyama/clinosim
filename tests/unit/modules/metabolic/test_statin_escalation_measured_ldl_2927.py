@@ -5,7 +5,7 @@ a dyslipidemia patient to Rosuvastatin 20 mg whenever the untreated LDL
 latent was above 160 mg/dL, so patients at goal on their statin were moved
 to high intensity. It is retired (rate 0, kept so the engine's per-year draw
 is unchanged); the step-up is the titration at the follow-up visit on the
-measured lipid panel (``simulator/statin_monitoring.py``, Issue #2877).
+measured lipid panel (``modules/metabolic/statin_monitoring.py``, Issue #2877).
 """
 
 from __future__ import annotations
@@ -17,8 +17,8 @@ import pytest
 
 from clinosim.modules.longitudinal.loader import load_attribute_specs
 from clinosim.modules.longitudinal.patterns.event import step
+from clinosim.modules.metabolic import statin_monitoring as sm
 from clinosim.modules.physiology.statin_response import statin_intensity
-from clinosim.simulator import statin_monitoring as sm
 from clinosim.types.encounter import OrderResult
 from clinosim.types.patient import ChronicCondition, HomeMedication, PatientProfile
 
