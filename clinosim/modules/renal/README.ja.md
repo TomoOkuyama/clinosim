@@ -83,8 +83,15 @@ from clinosim.modules.renal.renal_replacement import (
     renal_replacement_due,         # (day_results, state, *, day, first_indication_day) -> bool
     start_session,                 # (state) -> None — state.dialysis_clearance を設定
     decay_dialysis_clearance,      # (state) -> None — 直近の透析の効果が薄れる
+    RenalReplacementStep,          # (first_indication_day, last_session_day, procedure) — その日の対応で変わったもの
+    renal_replacement_step,        # (aki, day_results, state, *, day, first_indication_day, last_session_day, patient_id, encounter_id, country, day_start, performer_id) -> RenalReplacementStep
 )
 ```
+
+`renal_replacement_step` は入院日ごとの腎代替療法の対応 (Issue #4140)。
+`_run_daily_loop` が高カリウム血症への対応と AKI の経過の後、乳酸の経過の前に
+呼び、返された適応日・透析日・処置を入院に反映する。透析が必要な日は、同じ時点で
+`state.dialysis_clearance` も設定する (`start_session`)。
 
 ## 決定論
 
@@ -109,6 +116,9 @@ state だけで決まる純関数。seed offset は登録しない。
   `encounter_weight_kg` (遅延 import: クリアランスと体重あたり用量に使う、
   受診に記録された体重)。
 - `pydantic` — 規則モデル (`extra="forbid"`、frozen)。
+- `clinosim.modules.procedure.engine` — `build_dialysis_session_procedure`
+  (血液透析 1 回の Procedure、Issue #4140)、
+  `clinosim.types.procedure` — `ProcedureRecord`。
 
 ## 定数と設定
 
