@@ -1,30 +1,13 @@
 {
   "entries": {
     "foreign_reference_data": {
-      "foreign_reference_data::<module>::Path(__file__).resolve().parents[2] / 'modules' / 'pediatric' / 'reference_data' / 'pediatric_schedule.yaml'": 1,
-      "foreign_reference_data::<module>::_HERE.parent / 'observation' / 'reference_data' / 'lab_panels.yaml'": 1,
-      "foreign_reference_data::<module>::_REPO_ROOT / 'clinosim' / 'modules' / 'disease' / 'reference_data'": 1,
-      "foreign_reference_data::<module>::_REPO_ROOT / 'clinosim' / 'modules' / 'encounter' / 'reference_data'": 1,
-      "foreign_reference_data::DiseaseExam._complete::_HERE.parent / 'disease' / 'reference_data'": 1,
-      "foreign_reference_data::ProgressVitalsRules._known_diseases::Path(__file__).resolve().parents[2] / 'disease' / 'reference_data'": 1,
-      "foreign_reference_data::_RespiratoryGroup._valid::Path(__file__).resolve().parents[2] / 'disease' / 'reference_data'": 1,
-      "foreign_reference_data::_Rule._known_diseases::modules / d / 'reference_data'": 1,
-      "foreign_reference_data::_check::_MODULES / 'disease' / 'reference_data'": 1,
       "foreign_reference_data::_document_loinc_from_yaml::Path(__file__).resolve().parents[1] / 'document' / 'reference_data' / 'document_type_specs.yaml'": 1,
-      "foreign_reference_data::_imaging_impression_keywords::Path(__file__).resolve().parents[3] / 'imaging' / 'reference_data' / 'imaging-impression-keywords.yaml'": 1,
       "foreign_reference_data::_imaging_loinc_by_english_name::_LOCALE_DIR.parent / 'modules' / 'imaging' / 'reference_data' / 'body_sites.yaml'": 1
     },
     "foundation_imports": {},
     "module_to_simulator": {
-      "module_to_simulator::_child_dose::from clinosim.simulator.medication_pipeline import child_dosing": 1,
       "module_to_simulator::_derive_true_labs_for_patient::from clinosim.simulator.lab_pipeline import patient_true_labs": 1,
-      "module_to_simulator::_presenting_ventricular_rate::from clinosim.simulator.ventricular_rate import presenting_ventricular_rate": 1,
-      "module_to_simulator::_record_ed_arrival_vitals::from clinosim.simulator._ed_thresholds import ED_VITALS_OFFSET_MIN": 1,
-      "module_to_simulator::_record_ed_arrival_vitals::from clinosim.simulator.vitals_pipeline import ed_arrival_vitals": 1,
-      "module_to_simulator::_relate_egfr_on_the_day::from clinosim.simulator.lab_pipeline import relate_egfr_to_creatinine": 1,
-      "module_to_simulator::enrich_medication_order::from clinosim.simulator.helpers import _determine_route": 1,
-      "module_to_simulator::place_admission_orders::from clinosim.simulator.maintenance_iv_fluid import is_maintenance_iv_fluid_name": 1,
-      "module_to_simulator::place_admission_orders::from clinosim.simulator.permissive_hypertension import PermissiveHypertension": 1
+      "module_to_simulator::_relate_egfr_on_the_day::from clinosim.simulator.lab_pipeline import relate_egfr_to_creatinine": 1
     },
     "output_to_simulator": {},
     "private_cross_package": {
@@ -59,18 +42,16 @@
       "private_cross_package::_run_regenerate_goldens::from clinosim.types.config import _PATIENT_PROFILE_DIR": 1,
       "private_cross_package::drop_legacy_duplicate_imaging::from clinosim.modules.imaging.engine import _body_site_key_from_snomed": 1,
       "private_cross_package::enrich_discontinue_flip::from clinosim.locale.free_text import _localize_drug_name": 1,
-      "private_cross_package::enrich_medication_order::from clinosim.simulator.helpers import _determine_route": 1,
-      "private_cross_package::imaging_study_keys::from clinosim.modules.imaging.engine import _body_site_key_from_snomed": 1,
-      "private_cross_package::jp_route_product::from clinosim.simulator.helpers import _determine_route": 1
+      "private_cross_package::imaging_study_keys::from clinosim.modules.imaging.engine import _body_site_key_from_snomed": 1
     },
     "qa_to_simulator": {}
   },
   "totals": {
-    "foreign_reference_data": 12,
+    "foreign_reference_data": 2,
     "foundation_imports": 0,
-    "module_to_simulator": 9,
+    "module_to_simulator": 2,
     "output_to_simulator": 0,
-    "private_cross_package": 37,
+    "private_cross_package": 35,
     "qa_to_simulator": 0
   }
 }

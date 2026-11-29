@@ -13,7 +13,6 @@
       "flat_test_files::<module>::test_address_state.py": 1,
       "flat_test_files::<module>::test_administer_placed_orders_2607.py": 1,
       "flat_test_files::<module>::test_admit_source_authoritative.py": 1,
-      "flat_test_files::<module>::test_af_ventricular_rate_3274.py": 1,
       "flat_test_files::<module>::test_age_bands_2516.py": 1,
       "flat_test_files::<module>::test_age_limits_one_yaml_2286.py": 1,
       "flat_test_files::<module>::test_age_zero_dob_pre_sim_start_1774.py": 1,
@@ -114,7 +113,6 @@
       "flat_test_files::<module>::test_condition_evidence_labs_3693.py": 1,
       "flat_test_files::<module>::test_condition_full_code_dedup.py": 1,
       "flat_test_files::<module>::test_configuration_spec_guards.py": 1,
-      "flat_test_files::<module>::test_consciousness_axis_adoption.py": 1,
       "flat_test_files::<module>::test_context_risk_factors.py": 1,
       "flat_test_files::<module>::test_country_checks_use_countries_2838.py": 1,
       "flat_test_files::<module>::test_country_formats_3141.py": 1,
@@ -308,7 +306,6 @@
       "flat_test_files::<module>::test_inflamed_not_home_2239.py": 1,
       "flat_test_files::<module>::test_infusion_rate_units_2752.py": 1,
       "flat_test_files::<module>::test_initial_state_impact_validation.py": 1,
-      "flat_test_files::<module>::test_inpatient_avpu.py": 1,
       "flat_test_files::<module>::test_inpatient_chronic_orders_single_source.py": 1,
       "flat_test_files::<module>::test_inpatient_discharge_time.py": 1,
       "flat_test_files::<module>::test_inpatient_severity_category.py": 1,
@@ -517,7 +514,6 @@
       "flat_test_files::<module>::test_reserve_distribution_healthy_band.py": 1,
       "flat_test_files::<module>::test_rng_through_determinism_2529.py": 1,
       "flat_test_files::<module>::test_ros_contradictions_3391.py": 1,
-      "flat_test_files::<module>::test_route_tokens_2295.py": 1,
       "flat_test_files::<module>::test_rr_clamp_by_age_2926.py": 1,
       "flat_test_files::<module>::test_same_day_outpatient_visits_2645.py": 1,
       "flat_test_files::<module>::test_scenario_flags.py": 1,
@@ -692,7 +688,7 @@
     }
   },
   "totals": {
-    "flat_test_files": 587,
+    "flat_test_files": 583,
     "local_patient_builders": 55,
     "local_record_builders": 42,
     "local_stay_builders": 16
