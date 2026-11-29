@@ -1061,3 +1061,5 @@ _.type_text  # _VisitTypeTable field (validated yaml key, read by key in _check_
 _.non_diagnosis_tokens  # used by the classification guard test (Issue #3872)
 _.pending_tokens  # used by the classification guard test (Issue #3872)
 _.carried_complications  # ClinicalDiagnosis field (CIF, read by key in the discharge summary and the Encounter builder, Issue #3905)
+_.__getattr__  # clinosim/simulator/__init__.py PEP 562 lazy public names (called by the import system, Issue #3988)
+_.__dir__  # clinosim/simulator/__init__.py PEP 562 (called by dir(), Issue #3988)
