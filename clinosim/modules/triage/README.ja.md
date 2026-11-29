@@ -130,6 +130,8 @@ from clinosim.modules.triage.arrival_vitals import (
   `narrative.ed_triage_template.common_triage_levels` /
   `high_risk_orders`)。
 - `yaml`, `numpy`。
+- `clinosim.modules.staff` — 追加で `assign_ed_physician`（関数内の遅延 import）。
+- `clinosim.modules.physiology` — 追加で `PAIN_SCORE_SCALE`。
 
 ## 定数と設定
 

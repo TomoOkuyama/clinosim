@@ -136,6 +136,26 @@ from clinosim.modules.document.engine import document_enricher
   `clinosim.modules.triage.audit` (`_build_triage_severity_proof`),
   `clinosim.modules.document.narrative.passes`
   (`TemplateNarrativePass`).
+- `clinosim.modules.clinical_course` — `complication_diagnosis_code`, `complication_label`, `complication_names`, `diagnosis_category`, `normalized_complications`.
+- `clinosim.modules.disease` — `stroke_weakness_side`, `target_los_config`, `working_diagnosis_code`; `load_disease_protocol` (lazy, in-function import).
+- `clinosim.modules.drug_safety` — `rule_kind`.
+- `clinosim.modules.encounter` — `discharge_instructions_for_age`, `ordered_treatment_names`; `DEFAULT_SYMPTOM_ONSET`, `load_encounter_condition`, `matching_diagnosis_variant_indices`, `visit_follow_up` (lazy, in-function import).
+- `clinosim.modules.health_checkup` — `checkup_lab_names` (lazy, in-function import).
+- `clinosim.modules.imaging` — `imaging_report_is_abnormal`, `load_body_sites` (lazy, in-function import).
+- `clinosim.modules.immunization` — `vaccine_administration` (lazy, in-function import).
+- `clinosim.modules.llm_service` — `LLMService`, `LLMTaskType`.
+- `clinosim.modules.longitudinal` — `ckd_g_category`, `creatinine_egfr`, `stage_from_labs_rules` (lazy, in-function import).
+- `clinosim.modules.metabolic` — `ldl_risk_threshold`, `ldl_target`, `on_maximal_statin`, `statin_monitoring_rules`.
+- `clinosim.modules.newborn` — `load_newborn_config` (lazy, in-function import).
+- `clinosim.modules.nursing` — `shift_note_author` (lazy, in-function import).
+- `clinosim.modules.observation` — `HEMOLYZED_FLAGS`, `age_in_completed_months`, `compute_news2`, `news2_urgent_response_threshold`, `pediatric_vital_range`, `reported_lab_results`; `PEDIATRIC_UPPER_AGE_MONTHS`, `PRECISION`, `canonical_lab_name`, `format_lab_value`, `panic_side`, `reported_lab_value` (lazy, in-function import).
+- `clinosim.modules.order` — `is_stop_marker`, `is_stop_order_id_lenient`, `stopped_drug`.
+- `clinosim.modules.output` — also `BundleContext`, `is_as_needed_frequency`, `write_cif` (lazy, in-function import).
+- `clinosim.modules.pediatric` — `load_pediatric_schedule` (lazy, in-function import).
+- `clinosim.modules.population` — `without_redundant_uncomplicated_diabetes`; `encounter_anthropometrics`, `growth_percentiles` (lazy, in-function import).
+- `clinosim.modules.renal` — `aki_active_from_records`, `discharge_findings_unresolved_from_records`, `fever_persists_from_records`, `metabolic_findings_unresolved_from_records` (lazy, in-function import).
+- `clinosim.modules.triage` — also `admitted_ed_stay`.
+- `clinosim.modules.disease` — also `known_disease_ids`.
 
 ## Constants and configuration
 

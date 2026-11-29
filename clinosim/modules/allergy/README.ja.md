@@ -118,7 +118,8 @@ defensible 値で、pre-refactor patient activator baseline (~15.3%) に
   import 時 SNOMED 直接 membership check。
 - `numpy` — `np.random.Generator`。
 - `yaml` — YAML パーサ。
-- 他の `clinosim.modules.*` には依存しない。
+- `clinosim.modules.population` — `sim_window`（関数内の遅延 import）。
+- 他の `clinosim.modules.*` は import しない。
 
 ## 定数と設定
 

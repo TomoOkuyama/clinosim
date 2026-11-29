@@ -46,6 +46,8 @@ Internals under `patterns/` (`ar1.py`, `markov.py`, `event.py`, dispatched throu
 - `clinosim.locale.shared.longitudinal/` — per-attribute yaml data.
 - `pydantic` — yaml schema validation.
 - `numpy` — RNG + math.
+- `clinosim.modules.observation` — `canonical_lab_name` (lazy, in-function import).
+- `clinosim.modules.physiology` — `estimated_gfr` (lazy, in-function import).
 
 ## Data files
 

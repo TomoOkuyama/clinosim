@@ -194,6 +194,11 @@ plan; a type without one gets the `general` plan.
   state-impact constants (Issue #637).
 - `clinosim.types.procedure` — `ProcedureRecord`, `RehabSession`.
 - `numpy`, `pydantic` (`_Rule`, `_ProcedureRulesConfig`).
+- `clinosim.modules.disease` — `stroke_lesion_side` (lazy, in-function import).
+- `clinosim.modules.document` — `load_disease_exam` (lazy, in-function import).
+- `clinosim.modules.imaging` — `imaging_laterality` (lazy, in-function import).
+- `clinosim.modules.disease` — also `known_disease_ids`.
+- `clinosim.modules.encounter` — `known_condition_ids`.
 
 ## Constants and configuration
 

@@ -109,6 +109,8 @@ tier 閾値 (`CHECKUP_TYPE_SPECIFIC_AGE_MIN = 65`,
 - `clinosim.locale` — `i18n.t`, `loader.load_reference_ranges`。
 - `hashlib.sha256` — 患者選定。
 - `numpy` — 測定ノイズ用 `np.random.Generator`。
+- `clinosim.modules.patient` — `medications_on`（関数内の遅延 import）。
+- `clinosim.modules.population` — `encounter_anthropometrics`（関数内の遅延 import）。
 
 ## 定数と設定
 

@@ -221,6 +221,11 @@ Z26.9)。FHIR の Encounter・Procedure の `reasonCode` がこれを使い、US
 (キャッチアップ受診のラベル、Issue #3282)、`clinosim.modules.population`
 (インフルエンザ受診の対象者と月)、`clinosim.modules.encounter.protocol`
 (インフルエンザ受診の主訴) を遅延 import する。
+- `clinosim.modules.encounter` — 追加で `load_encounter_condition`（関数内の遅延 import）。
+- `clinosim.modules.observation` — `PEDIATRIC_UPPER_AGE_MONTHS`, `age_in_completed_months`（関数内の遅延 import）。
+- `clinosim.modules.pediatric` — 追加で `is_acute_illness_condition`。
+- `clinosim.modules.physiology` — `derive_observed_vitals`, `initialize_state`（関数内の遅延 import）。
+- `clinosim.modules.population` — 追加で `FLU_VAX_MONTHS`, `is_flu_vaccination_candidate`（関数内の遅延 import）。
 
 ## 定数と設定
 

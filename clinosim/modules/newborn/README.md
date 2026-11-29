@@ -131,6 +131,18 @@ vitamin_k:
   us: {drug_name, dose, route, schedule_days, within_hours_of_birth, rxnorm_code}
 ```
 
+## Dependencies
+
+- `clinosim.modules._shared` — `get_attr_or_key`, `set_attr_or_key`, `is_jp`.
+- `clinosim.codes` — `code_exists`, `display`, `loinc_for`, `snomed_for`, `procedure_anesthesia`, `ucum_quantity` and the LOINC / SNOMED maps.
+- `clinosim.locale` — `t`, `language_slot`, `localized_field`, `narrative_label` (output text per language).
+- `clinosim.countries` — `lang_for` (lazy import in `enricher.py`).
+- `clinosim.datafiles` — `load_data_yaml`; `clinosim.seeding` — `text_seed`; `clinosim.determinism`.
+- `clinosim.types` — `Order`, `OrderStatus`, `OrderType`, `MedicationAdministration`, `VitalSignRecord`, `ProcedureRecord`, `ChronicCondition`.
+- `clinosim.modules.order` — `parse_dose_string`, `stable_nurse` (lazy, in-function import in `enricher.py`; the newborn medication orders reuse the dose parser and the MAR nurse picker).
+- `clinosim.modules.output` — `dual_slot_concept`, `encounter_ref`, `patient_ref`, `wrap_as_identifier` (lazy, in-function import in `fhir_emit.py`; the FHIR emit helpers of the bundle builder).
+- No other `clinosim.modules.*` is imported.
+
 ## Directory contents
 
 ```

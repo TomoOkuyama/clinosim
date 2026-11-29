@@ -35,6 +35,7 @@ from clinosim.modules.resuscitation.enricher import enrich_resuscitation
 ## Dependencies
 
 `clinosim.modules.code_status` (the tier and its SNOMED code), `clinosim.codes.procedures` (catalog entry `cpr`), `clinosim.modules.order.placed_order_mar.stable_nurse`, `clinosim.seeding`, pydantic (the rules YAML is validated at load).
+- `clinosim.modules.code_status` — also `load_reference` (lazy, in-function import).
 
 ## Constants and configuration
 

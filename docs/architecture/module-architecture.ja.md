@@ -47,7 +47,7 @@ clinosim/
 │   ├── identity.py           # NationalIdentity, InsuranceEnrollment, IdentityTimeline
 │   └── output.py             # CIFDataset, CIFPatientRecord, CIFMetadata
 │
-├── modules/                  # 機能モジュール (38 パッケージ、各 README 有)
+├── modules/                  # 機能モジュール (41 パッケージ、各 README 有)
 │   ├── disease/              # 疾患 YAML プロトコル
 │   ├── encounter/            # 52 ED/外来症例 YAML
 │   ├── physiology/           # 19 変数の状態モデル + lab/vital 導出

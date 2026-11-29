@@ -166,6 +166,7 @@ from clinosim.modules.physiology.engine import (
   `ChronicCondition`, `BaselineVitals`.
 - `numpy` — `np.random.Generator`, `math` for exponential /
   logarithmic couplings.
+- `clinosim.modules.observation` — also `carry_vital_centile`, `pediatric_lab_center`, `pediatric_vital_max` (lazy, in-function import).
 
 ## Constants and configuration
 

@@ -119,6 +119,26 @@ forward-compatible for format-specific settings but currently unused.
   `csv_adapter.py` and `hospital_course_extractor.py`.
 - Standard library only for `adapter.py` / `adapters_builtin.py` /
   `cif_reader.py` (`CIFReader` works on raw JSON dicts).
+- `clinosim.modules.allergy` — `country_allergen_code`; `load_allergen_config`, `load_allergens` (lazy, in-function import).
+- `clinosim.modules.clinical_course` — also `complication_names`; `normalize_complication` (lazy, in-function import).
+- `clinosim.modules.code_status` — `load_reference`.
+- `clinosim.modules.diagnosis` — `is_never_principal_dx`, `is_visit_reason_zcode`; `encounter_primary_dx_code` (lazy, in-function import).
+- `clinosim.modules.disease` — `working_diagnosis_code`.
+- `clinosim.modules.document` — `ALLERGY_ID_PREFIX`, `CLINICAL_IMPRESSION_ID_PREFIX`, `COMPOSITION_ID_PREFIX`, `DOC_REFERENCE_ID_PREFIX`, `document_loinc`, `format_referral_destination_text`, `pick_external_hospital`, `resolve_section_loinc`, `resolve_section_title`; `load_document_type_specs`, `load_section_catalog`, `specs_for_country` (lazy, in-function import).
+- `clinosim.modules.encounter` — `discharge_outcome`, `load_encounter_condition`, `visit_body_site` (lazy, in-function import).
+- `clinosim.modules.identity` — `age_gate_config`, `age_on`.
+- `clinosim.modules.imaging` — `ENDPOINT_ID_PREFIX`, `IMAGING_STUDY_ID_PREFIX`, `ImagingImpressionKeywords`, `RADIOLOGY_REPORT_ID_PREFIX`, `load_body_sites`, `load_modalities`, `series_view_display`; `bedside_examination_names`, `imaging_laterality`, `imaging_procedure_loinc`, `imaging_template_read_is_abnormal`, `infer_imaging_metadata` (lazy, in-function import).
+- `clinosim.modules.immunization` — `IMMUNIZATION_VISIT_DX`, `vaccination_visit_reason_codes`, `vaccine_administration`, `vaccine_program`; `ed_vaccine_cvx`, `load_schedule` (lazy, in-function import).
+- `clinosim.modules.newborn` — `METABOLIC_SCREEN_OBS_ID_PREFIX` (lazy, in-function import).
+- `clinosim.modules.observation` — `PediatricVitalRange`, `age_in_completed_months`, `age_independent_vital_range_text`, `canonical_lab_name`, `culture_order_match_window_hours`, `culture_order_names`, `gcs_components`, `get_lab_unit`, `medications_in_effect`, `pediatric_vital_range`, `pediatric_vital_range_text`, `reported_lab_value`, `specimen_transport_minutes`; `antibiotic_loinc_lookup`, `barthel_items`, `culture_test_loincs`, `organism_snomed_codes`, `pediatric_lab_range`, `pediatric_lab_range_text`, `therapeutic_range` (lazy, in-function import).
+- `clinosim.modules.order` — `is_continuous_infusion`, `is_stop_marker`, `is_stop_order_id`, `load_panel_definitions`; `absolute_dose`, `is_per_body_unit`, `parse_dose_string`, `prescription_closures` (lazy, in-function import).
+- `clinosim.modules.pediatric` — `is_acute_illness_condition`.
+- `clinosim.modules.population` — also `E11_UNCOMPLICATED_CODE`, `age_at_measurement`, `encounter_anthropometrics`, `is_complicated_diabetes_code`, `parse_encounter_datetime`, `pediatric_snapshot_profile`, `pediatric_upper_age`, `principal_code_for_problem_list`, `redundant_uncomplicated_diabetes_indices`; `DEVELOPMENTAL_STAGES`, `child_encounter_body` (lazy, in-function import).
+- `clinosim.modules.resuscitation` — `is_resuscitation_order`.
+- `clinosim.modules.sdoh` — `load_social_history`.
+- `clinosim.modules.staff` — `roster_departments`.
+- `clinosim.modules.triage` — `admitted_ed_stay`.
+- `clinosim.modules.imaging` — also `imaging_impression_keywords`.
 
 ## Constants and configuration
 

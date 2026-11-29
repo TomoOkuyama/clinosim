@@ -119,6 +119,8 @@ thresholds (`CHECKUP_TYPE_SPECIFIC_AGE_MIN = 65`,
 - `clinosim.locale` — `i18n.t`, `loader.load_reference_ranges`.
 - `hashlib.sha256` — patient selection.
 - `numpy` — `np.random.Generator` for measurement noise.
+- `clinosim.modules.patient` — `medications_on` (lazy, in-function import).
+- `clinosim.modules.population` — `encounter_anthropometrics` (lazy, in-function import).
 
 ## Constants and configuration
 

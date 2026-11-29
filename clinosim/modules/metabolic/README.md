@@ -75,8 +75,9 @@ No entry in `ENRICHER_SEED_OFFSETS` is required for axes 1-4 (SHA-based or RNG-f
 - Downstream, axis 5 depends on `clinosim.modules.patient.activator` reading the yaml entries at patient activation.
 - `statin_monitoring.py`: `clinosim.modules.longitudinal.med_lookup.resolve_med_name` (the add-on's `chronic_medications.yaml` entry), `clinosim.modules.drug_safety` (`allergy_skip_verdict`), `clinosim.codes.drugs` and `clinosim.codes.valuesets` (statin class, value sets), `clinosim.types.patient.HomeMedication`, `clinosim.datafiles.load_data_yaml`, `clinosim.fired_counters`.
 - `ketoacidosis_resolution.py`: `clinosim.countries.country_slot` (the protocol's per-country block key), `clinosim.types.encounter` (`Order`, `OrderResult`, `OrderStatus`, `OrderType`), `clinosim.datafiles.load_data_yaml`, `clinosim.fired_counters`.
+- `clinosim.modules.order` — `is_stop_marker` (`ketoacidosis_resolution.py`).
 
-No other cross-module clinosim imports. Register side (`clinosim/simulator/enrichers.py`) imports the four enrichers; the simulator reads the statin rules (`simulator/outpatient.py`, `simulator/_setup.py`) and the ketoacidosis rules (`simulator/daily_loop.py`), and the outpatient SOAP note reads the statin rules (`document/narrative/renderers/section_builders/outpatient_soap.py`).
+Cross-module imports are those listed above: `population`, `longitudinal`, `drug_safety` and `order`. Register side (`clinosim/simulator/enrichers.py`) imports the four enrichers; the simulator reads the statin rules (`simulator/outpatient.py`, `simulator/_setup.py`) and the ketoacidosis rules (`simulator/daily_loop.py`), and the outpatient SOAP note reads the statin rules (`document/narrative/renderers/section_builders/outpatient_soap.py`).
 
 ## Constants and configuration
 

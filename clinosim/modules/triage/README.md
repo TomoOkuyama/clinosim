@@ -136,6 +136,8 @@ from clinosim.modules.triage.arrival_vitals import (
   `narrative.ed_triage_template.common_triage_levels` /
   `high_risk_orders`).
 - `yaml`, `numpy`.
+- `clinosim.modules.staff` — also `assign_ed_physician` (lazy, in-function import).
+- `clinosim.modules.physiology` — also `PAIN_SCORE_SCALE`.
 
 ## Constants and configuration
 

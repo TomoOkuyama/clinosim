@@ -125,7 +125,8 @@ for the correct audit metric (this benchmark note is cross-referenced there).
   SNOMED membership check during import-time validation.
 - `numpy` — `np.random.Generator`.
 - `yaml` — YAML parser.
-- No dependency on any other `clinosim.modules.*`.
+- `clinosim.modules.population` — `sim_window` (lazy, in-function import).
+- No other `clinosim.modules.*` is imported.
 
 ## Constants and configuration
 

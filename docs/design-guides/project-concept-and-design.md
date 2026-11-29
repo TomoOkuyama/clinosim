@@ -85,10 +85,10 @@ design review):
 | 0 | International code systems (LOINC / ICD / RxNorm / JLAC10 …, EN-first) | `clinosim/codes/` |
 | 1 | Reference-data YAML (disease / lab / locale / hospital config) | `modules/*/reference_data/`, `locale/`, `config/` |
 | 2 | Loader (cached + fail-loud validation) | inside each module |
-| 3 | CIF generation (simulator + 39 modules) | `simulator/`, `modules/` |
+| 3 | CIF generation (simulator + 41 modules) | `simulator/`, `modules/` |
 | 4 | Output adapter (FHIR builders and others) | `modules/output/` |
 
-- **39 modules** (see `MODULES.md` for the map). They split into
+- **41 modules** (see `MODULES.md` for the map). They split into
   always-on (mandatory in the clinical cascade: device → hai →
   antibiotic / imaging / document / triage / nursing_assignment,
   etc.) and opt-in.

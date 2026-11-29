@@ -113,6 +113,7 @@ seed offset 無し)。
 - `clinosim.types.diagnosis` — `DifferentialDiagnosis`,
   `DiagnosisCandidate`。
 - `yaml`。
+- `clinosim.modules.observation` — `antibiotic_loinc_lookup`（関数内の遅延 import）。
 
 ## 定数と設定
 

@@ -121,6 +121,7 @@ offset).
 - `clinosim.types.diagnosis` — `DifferentialDiagnosis`,
   `DiagnosisCandidate`.
 - `yaml`.
+- `clinosim.modules.observation` — `antibiotic_loinc_lookup` (lazy, in-function import).
 
 ## Constants and configuration
 

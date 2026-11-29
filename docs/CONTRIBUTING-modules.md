@@ -196,7 +196,7 @@ under `## Dependencies` in the README.**
 ```
 clinosim/modules/<name>/
   __init__.py            <- re-export the public API via __all__ (do not leave empty)
-  engine.py              <- pure-function set. No cross-module imports.
+  engine.py              <- pure-function set. Imports only the public API of the modules declared under ## Dependencies.
   protocol.py            <- (optional) Pydantic-validated YAML loader
   reference_data/*.yaml  <- data-driven definitions (validated by Pydantic)
   README.md              <- Japanese + English technical terms. Must have ## Dependencies.
@@ -556,7 +556,7 @@ registration). Registration in `ENRICHER_SEED_OFFSETS` is also
 
 ### Canonical "pure-function engine" (MOD-13 is the reference)
 
-`observation/engine.py` has **zero cross-module imports** and takes
+`observation/engine.py` has **one cross-module import** (`order.stop_marker.is_stop_marker`, declared in its README) and takes
 all per-call context — physiology values, the RNG, sex / country —
 as function arguments. Use it as the reference for new engines.
 
@@ -612,7 +612,7 @@ every new YAML protocol in Pydantic** with
 Declare permitted dependencies (`clinosim/types/`, `clinosim/codes/`,
 `clinosim/locale/`, and any other modules explicitly listed in the
 README) under `## Dependencies` (English heading, matching
-`identity/README.md`).
+`identity/README.md`). Every module the code imports, at module level or inside a function, must be named in backticks there (for example `clinosim.modules.order`), with the names used; `tests/unit/docs/test_module_dependencies_declared.py` fails otherwise, in the English and in the Japanese README. A module that imports no other module says so (a sentence such as "No other `clinosim.modules.*` is imported"). `python -m tests.unit.module_edges` lists the edges.
 
 ---
 

@@ -115,6 +115,8 @@ across runs.
   `clinosim.locale.localized` (`language_slot`, `localized_field`)
 - Third-party: pydantic (`_ProphylaxisRules`, `_SkipRule` validate the
   rules yaml at load).
+- `clinosim.modules.observation` — `canonical_lab_name`.
+- `clinosim.modules.population` — `age_at_measurement`, `encounter_weight_kg` (lazy, in-function import).
 
 ## Constants and configuration
 

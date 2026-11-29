@@ -1085,7 +1085,7 @@ People outside the catchment area who need care:
 ## 4. Folder Structure
 
 > **Superseded (design-phase sketch).** The shipped package is
-> `clinosim/modules/` (38 packages; there is no `treatment/` package and
+> `clinosim/modules/` (41 packages; there is no `treatment/` package and
 > no `modules/INTERFACES.md` — shared types live in `clinosim/types/`).
 > See [`module-architecture.md`](module-architecture.md) and
 > [`../../MODULES.md`](../../MODULES.md) for the current tree.

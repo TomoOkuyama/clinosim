@@ -1114,7 +1114,7 @@ catchment 地域外の care を必要とする人:
 ## 4. フォルダ構造
 
 > **置き換え済み (設計フェーズのスケッチ)。** 実際のパッケージは
-> `clinosim/modules/` (38 パッケージ。`treatment/` パッケージと
+> `clinosim/modules/` (41 パッケージ。`treatment/` パッケージと
 > `modules/INTERFACES.md` はなく、共有型は `clinosim/types/` にある)。
 > 現行の構成は [`module-architecture.ja.md`](module-architecture.ja.md) と
 > [`../../MODULES.ja.md`](../../MODULES.ja.md) を参照。

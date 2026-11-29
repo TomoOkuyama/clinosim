@@ -182,6 +182,8 @@ schema / validation 失敗時に `ValueError` / Pydantic
   (`resolve_text`)。
 - `clinosim.simulator` には依存しない (厳格な one-way 境界 —
   simulator が disease を読むだけで逆流しない)。
+- `clinosim.modules.clinical_course` — 追加で `validate_complication_risk_factors`（関数内の遅延 import）。
+- `clinosim.modules.order` — `START_DOSE_RULES`, `resolve_protocol_dose_ranges`（関数内の遅延 import）。
 
 ## 定数と設定
 

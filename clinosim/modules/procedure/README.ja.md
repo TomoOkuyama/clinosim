@@ -177,6 +177,11 @@ catalog の麻酔と、呼び出し側の `performer_id` (encounter の担当医
   duration / EBL 既定値, ASA, 術中合併症, state-impact 定数 (Issue #637)。
 - `clinosim.types.procedure` — `ProcedureRecord`, `RehabSession`。
 - `numpy`, `pydantic` (`_Rule`, `_ProcedureRulesConfig`)。
+- `clinosim.modules.disease` — `stroke_lesion_side`（関数内の遅延 import）。
+- `clinosim.modules.document` — `load_disease_exam`（関数内の遅延 import）。
+- `clinosim.modules.imaging` — `imaging_laterality`（関数内の遅延 import）。
+- `clinosim.modules.disease` — 追加で `known_disease_ids`。
+- `clinosim.modules.encounter` — `known_condition_ids`。
 
 ## 定数と設定
 

@@ -259,6 +259,13 @@ from clinosim.modules.order.label_dose import within_label  # (name, frequency, 
 - `clinosim.types.encounter` — `Order`, `OrderType`, `OrderStatus`,
   `MedicationAdministration`。
 - `numpy`, `pydantic`。
+- `clinosim.modules.disease` — `FIRST_LINE_SELECT_ALL`, `FIRST_LINE_SELECT_ONE_OF`（関数内の遅延 import）。
+- `clinosim.modules.drug_safety` — 追加で `SafetySkipEntry`, `SafetyVerdict`（関数内の遅延 import）。
+- `clinosim.modules.imaging` — 追加で `infer_imaging_metadata`（関数内の遅延 import）。
+- `clinosim.modules.observation` — `lab_analytes`, `lab_panel_components`（関数内の遅延 import）。
+- `clinosim.modules.output` — 追加で `BundleContext`, `LAB_CATEGORY_SNOMED`, `LAB_CATEGORY_V2_0074`, `PLACER_ORDER_NUMBER_SYSTEM`, `SERVICE_REQUEST_KEY_SYSTEM`, `SR_ID_PREFIX`, `build_panel_counter`, `order_to_sr_id`。
+- `clinosim.modules.observation` — 追加で `PANEL_PRIORITY_ORDER`, `lab_panels_yaml_path`, `load_lab_panels`、`age_in_completed_months`（関数内の遅延 import）。
+- `clinosim.modules.population` — `encounter_weight_kg`（関数内の遅延 import）。
 
 ## 定数と設定
 
