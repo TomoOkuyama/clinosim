@@ -2736,6 +2736,11 @@
 <td><code>tests/unit/test_close_orders_at_discharge_2606.py</code></td>
 </tr>
 <tr>
+<td>The standing order of a newborn prophylaxis that has several doses charted under it (the JP vitamin K schedule of days 0 and 7) ends at its last dose given in the stay, so no dose is charted after the end of its order. The schedule and the doses given are unchanged; no random draw (Issue #4042).</td>
+<td><code>modules/newborn/enricher.py::_add_orders_for_administrations</code></td>
+<td><code>tests/unit/modules/newborn/test_prophylaxis_order_period_4042.py</code></td>
+</tr>
+<tr>
 <td>Both run in one POST_ENCOUNTER enricher, after every POST_ENCOUNTER module that places orders. An order placed later by the POST_RECORDS resuscitation enricher (the epinephrine of a full-code death) is not seen by it.</td>
 <td><code>supersede.py::enrich_supersede_orders</code></td>
 <td><code>tests/unit/test_supersede_medication_orders_2615.py</code></td>

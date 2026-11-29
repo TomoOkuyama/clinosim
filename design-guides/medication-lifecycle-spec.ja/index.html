@@ -2736,6 +2736,11 @@
 <td><code>tests/unit/test_close_orders_at_discharge_2606.py</code></td>
 </tr>
 <tr>
+<td>複数回の投与が紐づく新生児予防投与の標準オーダー(JP のビタミン K、0 日目と 7 日目)は、入院中に投与した最後の投与時刻で終了する。オーダーの終了後に投与が記録されることはない。投与スケジュールと投与内容は変えず、乱数も引かない (Issue #4042)。</td>
+<td><code>modules/newborn/enricher.py::_add_orders_for_administrations</code></td>
+<td><code>tests/unit/modules/newborn/test_prophylaxis_order_period_4042.py</code></td>
+</tr>
+<tr>
 <td>両者はオーダーを置くすべての POST_ENCOUNTER モジュールの後、一つの POST_ENCOUNTER enricher で動く。その後に POST_RECORDS の蘇生 enricher が置くオーダー (フルコードの死亡時のエピネフリン) は、この enricher の処理対象にならない。</td>
 <td><code>supersede.py::enrich_supersede_orders</code></td>
 <td><code>tests/unit/test_supersede_medication_orders_2615.py</code></td>
