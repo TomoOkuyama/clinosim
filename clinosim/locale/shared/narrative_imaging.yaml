@@ -2,7 +2,9 @@
 #
 # Issue #2268: the one imaging-exam display table. FHIR (ImagingStudy
 # description) and narrative both read it through
-# ``clinosim.locale.loader.imaging_exam_display(exam_id, lang)``; the entries
+# ``clinosim.modules.imaging.display.imaging_exam_display(exam_id, lang)``,
+# which falls back to ``clinosim.locale.loader.imaging_exam_table_display``
+# after the LOINC names of ``body_sites.yaml`` (Issue #4139); the entries
 # of the former FHIR-only catalog (codes/data/clinosim-imaging-exam-name.yaml)
 # are merged here.
 #

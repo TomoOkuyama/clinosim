@@ -11,9 +11,9 @@ import pytest
 import yaml
 
 from clinosim.codes import display
-from clinosim.locale.loader import imaging_exam_display
+from clinosim.modules.imaging.display import imaging_exam_display
 
-_ROOT = Path(__file__).resolve().parents[3] / "clinosim"
+_ROOT = Path(__file__).resolve().parents[4] / "clinosim"
 _ASCII_WORD = re.compile(r"[A-Za-z]{3,}")
 _ALLOWED = re.compile(r"CT|MRI|MR|X-ray|FAST|PET|SPECT|DSA|ERCP|MRCP|MRA|CTA|DXA|PA|DVT")
 

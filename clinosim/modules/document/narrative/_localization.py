@@ -124,9 +124,9 @@ def _localize_stage(stage: str, lang: str) -> str:
 def _localize_imaging(name: str, lang: str) -> str:
     """Return the localized display for an imaging order token: the one
     imaging-exam table shared with FHIR (Issue #2268,
-    ``clinosim.locale.loader.imaging_exam_display``). Unknown tokens are
+    ``clinosim.modules.imaging.display.imaging_exam_display``). Unknown tokens are
     humanised (underscores → spaces) so a slug never leaks raw in prose."""
-    from clinosim.locale.loader import imaging_exam_display
+    from clinosim.modules.imaging.display import imaging_exam_display
 
     return imaging_exam_display(name, lang)
 

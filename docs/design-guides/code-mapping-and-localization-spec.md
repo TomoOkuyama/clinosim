@@ -280,15 +280,16 @@ Consumers resolve names only through these functions.
 | `vocab_display(vocab, slug, lang, *, fallback)` | vocabulary display (`vocabulary.yaml`) |
 | `narrative_label(section, key, lang, fallback)` | narrative label |
 | `oxygen_device_label(device, lang)` | clinical label of an oxygen device (§5.3), else its SNOMED CT display, else `""` |
-| `imaging_exam_display(exam_id, lang)` | imaging exam name |
+| `imaging_exam_display(exam_id, lang)` (`clinosim.modules.imaging.display`) | imaging exam name: an English LOINC long name or an imaging LOINC code of a `body_sites.yaml` procedure resolves to the registry display (Issue #3399), else `imaging_exam_table_display`; the index of `body_sites.yaml` is owned by `imaging` (Issue #4139) |
+| `imaging_exam_table_display(exam_id, lang)` | imaging exam name from the imaging-exam table (`narrative_imaging.yaml`) alone (Issue #4139) |
 | `lab_display(name, lang, *, style, fallback)` | lab analyte or panel name: `style="prose"` for narrative, LLM text and `DiagnosticReport.conclusion`; `style="formal"` for the FHIR `code.text` of analytes with no standard code. A coded `Observation.code.coding.display` keeps the authority display |
-| `order_test_display(test, lang)` | the test an order names (lab, panel or imaging exam) in an order reason (`clinical_intent_ja`, `ServiceRequest.reasonCode.text`): `lab_display`, else `imaging_exam_display` (Issue #3024) |
+| `order_test_display(test, lang)` | the test an order names (lab, panel or imaging exam) in an order reason (`clinical_intent_ja`, `ServiceRequest.reasonCode.text`): `lab_display`, else `imaging_exam_table_display` (Issue #3024); no test an order names is an imaging LOINC long name or code, so this equals the `imaging_exam_display` result (Issue #4139, guard `tests/unit/modules/imaging/test_imaging_display_4139.py`) |
 | `department_display(dept, lang)` / `department_specialty_snomed(dept)` | department label / specialty code |
 | `role_display(role, lang, *, facet)` | staff role title, suffix or qualification |
 | `chronic_followup_vitals(code)` / `visit_vitals(key)` / `chronic_followup_interval_months(codes)` | follow-up schedule data; vitals taken at a vaccination visit |
 | `t(key, lang, **kwargs)` (`clinosim.locale.i18n`) | phrase; `""` for an unknown key (never the key) |
 | `locale.localized`: `localized(entry, lang, *, fallback)`, `localized_field(record, base, lang, *, fallback)`, `label(catalog, section, key, lang, *, fallback)` | the one value selection for language maps, `<base>_<lang>` fields and vocabulary catalogs (§6). `t`, `resolve_localized_display` and `resolve_text` delegate to it |
-| `locale.table`: `LocalizedTable.get(key, lang, *, fallback)`, `localized_tables()` | the base class every display and translation table is read through (§2.3); `vocab_display`, `imaging_exam_display`, `prompt_label` and `narrative_label` delegate to it; `localized_tables()` lists every table for tests |
+| `locale.table`: `LocalizedTable.get(key, lang, *, fallback)`, `localized_tables()` | the base class every display and translation table is read through (§2.3); `vocab_display`, `imaging_exam_table_display`, `prompt_label` and `narrative_label` delegate to it; `localized_tables()` lists every table for tests |
 
 ### 4.3 Free-text names (`clinosim.locale.free_text`)
 

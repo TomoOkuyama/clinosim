@@ -35,9 +35,9 @@ from clinosim.codes import lookup as code_lookup
 from clinosim.codes.snomed import snomed_for
 from clinosim.countries import lang_for
 from clinosim.country_profile import country_profile
-from clinosim.locale.loader import imaging_exam_display
 from clinosim.locale.localized import localized_field
 from clinosim.modules._shared import get_attr_or_key as _o
+from clinosim.modules.imaging.display import imaging_exam_display
 from clinosim.modules.imaging.engine import (  # canonical owners; re-exported below
     ENDPOINT_ID_PREFIX,
     IMAGING_STUDY_ID_PREFIX,

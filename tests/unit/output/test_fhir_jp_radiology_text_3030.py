@@ -7,7 +7,7 @@ from dataclasses import replace
 
 import pytest
 
-from clinosim.locale.loader import imaging_exam_display
+from clinosim.modules.imaging.display import imaging_exam_display
 from clinosim.modules.imaging.engine import load_impression_templates, load_modalities, series_view_display
 from clinosim.modules.output.fhir_r4.labs.imaging_study import _build_series
 from tests.unit.output.test_fhir_radiology_dr import _make_ctx, _rad_drs, _sample_study

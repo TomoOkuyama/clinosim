@@ -93,6 +93,10 @@ from clinosim.modules.imaging.engine import (
 from clinosim.modules.imaging.inference import (
     infer_imaging_metadata,          # (display_name) -> dict | None (whitelist regex)
 )
+from clinosim.modules.imaging.display import (
+    imaging_exam_display,            # (exam_id, lang) -> str (FHIR + narrative exam name, Issue #3399 / #4139)
+    imaging_loinc_by_english_name,   # () -> {normalised English LOINC long name: LOINC code} (@lru_cache; body_sites.yaml)
+)
 ```
 
 The DiagnosticReport `conclusionCode` follows the read the engine drew
@@ -132,7 +136,7 @@ classifier in `imaging-impression-keywords.yaml`.
   `RadiologyReport` (re-exported via `__init__.py`).
 - `clinosim.datafiles` — `load_data_yaml`, `load_validated_yaml`.
 - `clinosim.determinism` — per-patient sub-RNG construction.
-- `clinosim.locale` — `i18n.t`, `localized.localized`.
+- `clinosim.locale` — `i18n.t`, `localized.localized`; `loader.imaging_exam_table_display` (the imaging-exam table `display.py` falls back to).
 - `clinosim.codes.snomed_concepts` (via `audit.py`) —
   `FINDING_NORMAL`, `FINDING_ABNORMAL`.
 - `numpy`, `pydantic` (reference-YAML models in `engine.py`).
@@ -219,6 +223,7 @@ clinosim/modules/imaging/
   __init__.py                      re-exports the three CIF types (ImagingStudyRecord / ImagingSeries / RadiologyReport)
   engine.py                        imaging_enricher + loaders + YAML models + multi-view expansion
   inference.py                     infer_imaging_metadata whitelist (case-D fallback)
+  display.py                       imaging_exam_display: English LOINC long name / imaging LOINC code of body_sites.yaml -> registry display, else the locale imaging-exam table (Issue #3399, #4139)
   cardiac_report.py                ECG / coronary angiography / heart-failure echo report builders (Issue #3020, #3451), used in place of the radiology template
   audit.py                         AD-60 audit plug-in #4 — 15-check lift_firing_proof + basedon_coverage
   reference_data/

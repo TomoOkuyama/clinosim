@@ -38,9 +38,10 @@ from clinosim.codes.snomed import snomed_for
 from clinosim.countries import country_code as _country_code
 from clinosim.countries import lang_for
 from clinosim.country_profile import country_profile
-from clinosim.locale.loader import imaging_exam_display, load_code_mapping
+from clinosim.locale.loader import load_code_mapping
 from clinosim.locale.localized import localized_field
 from clinosim.modules._shared import get_attr_or_key
+from clinosim.modules.imaging.display import imaging_exam_display
 from clinosim.modules.observation.engine import canonical_lab_name
 from clinosim.modules.order.panel_grouping import load_panel_definitions
 from clinosim.modules.output.fhir_r4.encounters.encounter import encounter_ref
