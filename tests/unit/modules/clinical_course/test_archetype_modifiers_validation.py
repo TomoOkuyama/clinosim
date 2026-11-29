@@ -5,7 +5,7 @@ import os
 
 import pytest
 
-from clinosim.modules.clinical_course.engine import _validate_archetype_modifiers
+from clinosim.modules.clinical_course.engine import validate_archetype_modifiers
 from clinosim.modules.disease.protocol import load_disease_protocol
 
 pytestmark = pytest.mark.unit
@@ -21,7 +21,7 @@ def test_all_real_yamls_validate():
 
 def test_effect_key_not_in_archetypes_raises():
     with pytest.raises(ValueError):
-        _validate_archetype_modifiers(
+        validate_archetype_modifiers(
             "x",
             [{"condition": "age >= 80", "effect": {"nonexistent_archetype": 0.1}}],
             _ARCH,
@@ -30,7 +30,7 @@ def test_effect_key_not_in_archetypes_raises():
 
 def test_unknown_condition_raises():
     with pytest.raises(ValueError):
-        _validate_archetype_modifiers(
+        validate_archetype_modifiers(
             "x",
             [{"condition": "made_up_thing", "effect": {"smooth_recovery": 0.1}}],
             _ARCH,
@@ -39,7 +39,7 @@ def test_unknown_condition_raises():
 
 def test_nonnumeric_delta_raises():
     with pytest.raises(ValueError):
-        _validate_archetype_modifiers(
+        validate_archetype_modifiers(
             "x",
             [{"condition": "age >= 80", "effect": {"smooth_recovery": "lots"}}],
             _ARCH,

@@ -102,7 +102,7 @@ def test_run_daily_loop_passes_real_severity_to_evaluate_complications(monkeypat
 def test_select_archetype_receives_disease_course_archetypes(monkeypatch):
     """Before this fix, _simulate_patient's natural (non-forced) archetype
     draw called select_archetype() without protocol_archetypes, so every
-    disease used the generic _FALLBACK_PROBABILITIES table regardless of its
+    disease used the generic FALLBACK_PROBABILITIES table regardless of its
     own YAML-authored course_archetypes. A sibling call site 470 lines later
     (get_daily_directive) already passed this correctly."""
     from clinosim.modules.disease.protocol import load_disease_protocol

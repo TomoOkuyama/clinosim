@@ -126,13 +126,13 @@ assert frozenset(TRAJECTORY_STATE_VARS) == canonical_state_vars() - {"respirator
 )
 
 
-def _validate_course_archetypes(
+def validate_course_archetypes(
     disease_id: str,
     course_archetypes: dict,
 ) -> None:
     """Fail-loud gate for ``course_archetypes[].trajectory[]`` state-var keys.
 
-    Sibling of :func:`clinosim.modules.physiology.engine._validate_initial_state_impact`
+    Sibling of :func:`clinosim.modules.physiology.engine.validate_initial_state_impact`
     — trajectory keys not in :data:`TRAJECTORY_STATE_VARS` are silently
     ignored by :func:`get_state_changes` (see the for-loop iteration on the
     hardcoded whitelist that was previously in that function). FP-DELTA-VALIDATE
@@ -244,7 +244,7 @@ def _apply_archetype_modifiers(
     return probs
 
 
-def _validate_archetype_modifiers(disease_id: str, modifiers: list[dict[str, Any]], archetype_names: set[str]) -> None:
+def validate_archetype_modifiers(disease_id: str, modifiers: list[dict[str, Any]], archetype_names: set[str]) -> None:
     """Fail-loud validation of an archetype_modifiers block at load time.
 
     Catches: an effect targeting an archetype the disease doesn't define (silent
@@ -277,7 +277,7 @@ def _validate_archetype_modifiers(disease_id: str, modifiers: list[dict[str, Any
 # day-keyed trajectory tables and the probability priors; the module-
 # level aliases below preserve the Python names so every call site —
 # including `clinosim/modules/disease/protocol.py` which imports
-# `_FALLBACK_PROBABILITIES` from this module — stays unchanged.
+# `FALLBACK_PROBABILITIES` from this module — stays unchanged.
 
 
 class _Archetype(BaseModel):
@@ -353,7 +353,7 @@ def _fallback_probabilities_from_yaml() -> dict[str, float]:
 
 
 _FALLBACK_TRAJECTORIES: dict[str, dict[str, dict[int, float]]] = _fallback_trajectories_from_yaml()
-_FALLBACK_PROBABILITIES: dict[str, float] = _fallback_probabilities_from_yaml()
+FALLBACK_PROBABILITIES: dict[str, float] = _fallback_probabilities_from_yaml()
 
 
 def _apply_severity_multiplier(probs: dict[str, float], archetype: str, multiplier: float) -> None:
@@ -361,11 +361,11 @@ def _apply_severity_multiplier(probs: dict[str, float], archetype: str, multipli
 
     When ``probs`` lacks ``archetype`` (the YAML-driven curator may
     supply only a subset), the baseline is sourced from
-    :data:`_FALLBACK_PROBABILITIES` so the six severity branches share
+    :data:`FALLBACK_PROBABILITIES` so the six severity branches share
     a single source of truth for the pre-multiplier baseline instead
     of re-typing 0.05 / 0.02 / 0.55 inline.
     """
-    probs[archetype] = probs.get(archetype, _FALLBACK_PROBABILITIES[archetype]) * multiplier
+    probs[archetype] = probs.get(archetype, FALLBACK_PROBABILITIES[archetype]) * multiplier
 
 
 def select_archetype(
@@ -389,10 +389,10 @@ def select_archetype(
     if protocol_archetypes:
         probs = {name: a.get("probability", ARCHETYPE_PROBABILITY_DEFAULT) for name, a in protocol_archetypes.items()}
     else:
-        probs = dict(_FALLBACK_PROBABILITIES)
+        probs = dict(FALLBACK_PROBABILITIES)
 
     # Severity modifiers — source the per-archetype fallback baseline
-    # from ``_FALLBACK_PROBABILITIES`` (single source of truth) instead
+    # from ``FALLBACK_PROBABILITIES`` (single source of truth) instead
     # of re-typing 0.05 / 0.02 / 0.55 inline; the values must stay
     # equal by construction but hardcoding them a second time invited
     # silent drift if the fallback dict was ever re-tuned.
@@ -468,7 +468,7 @@ def get_daily_directive(
     changes: dict[str, float] = {}
     # Trajectory-able state axes derived from canonical_state_vars (single
     # source of truth in physiology.engine). Author-time validator
-    # _validate_course_archetypes rejects YAML trajectory keys outside this
+    # validate_course_archetypes rejects YAML trajectory keys outside this
     # set at load time so a typo can never silently drop again
     # (FP-DELTA-VALIDATE).
     for var_name in TRAJECTORY_STATE_VARS:

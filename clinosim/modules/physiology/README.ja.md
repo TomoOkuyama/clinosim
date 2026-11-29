@@ -80,6 +80,9 @@ from clinosim.modules.physiology.engine import (
     patient_lipid_panel,              # (patient) -> 在宅薬から求めた lipid_panel(...) (健診用)
     derive_vital_signs,               # (state, baseline: BaselineVitals, timestamp, *, age_months=None, pulmonary_inflammation=True, ventricular_rate=None) -> dict[str, float]
     derive_observed_vitals,           # (state, baseline: BaselineVitals, timestamp, rng, *, age_months=None, pulmonary_inflammation=True, ventricular_rate=None) -> dict[str, float]
+    # protocol load 時の YAML 検証 (disease protocol が呼ぶ)
+    validate_initial_state_impact,    # (disease_id, initial_state_impact) -> None — 疾患の `initial_state_impact` の state-variable キーの fail-loud check
+    validate_complications_state_impact,  # (disease_id, complications) -> None — `complications[].state_impact` への同じ check
 )
 ```
 
@@ -201,8 +204,8 @@ from clinosim.modules.physiology.engine import (
   min / max。未記載の変数は `(0.0, 1.0)`)、`statin_ldl_response.yaml`
   (statin 強度ごとの LDL 低下率と ezetimibe 追加分。
   `statin_response.py` が読む)。
-- validator `_validate_complications_state_impact` +
-  `_validate_initial_state_impact` (`engine.py`、protocol load 時に
+- validator `validate_complications_state_impact` +
+  `validate_initial_state_impact` (`engine.py`、protocol load 時に
   `disease/protocol.py` から呼ばれる) が非 canonical state 変数を
   参照する YAML entry を捕捉する。
 

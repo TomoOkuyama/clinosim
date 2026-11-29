@@ -173,8 +173,11 @@ any schema or validation failure.
 - `clinosim.modules._shared` — `normalize_probabilities`
   (`fallback="raise"`).
 - Lazy (in-function) imports used by the loader-time validators and
-  localization: `clinosim.modules.clinical_course.engine`,
-  `clinosim.modules.physiology.engine`,
+  localization: `clinosim.modules.clinical_course.engine`
+  (`validate_course_archetypes`, `validate_archetype_modifiers`,
+  `FALLBACK_PROBABILITIES`), `clinosim.modules.physiology.engine`
+  (`validate_initial_state_impact`,
+  `validate_complications_state_impact`),
   `clinosim.modules.output.fhir_r4.lib.reference_data`
   (`validate_yaml_route_value`), `clinosim.locale.text`
   (`resolve_text`).

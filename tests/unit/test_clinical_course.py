@@ -4,7 +4,7 @@ import numpy as np
 import pytest
 
 from clinosim.modules.clinical_course.engine import (
-    _FALLBACK_PROBABILITIES,
+    FALLBACK_PROBABILITIES,
     _evaluate_risk_condition,
     _interpolate,
     evaluate_complications,
@@ -28,7 +28,7 @@ def rng():
 class TestSelectArchetype:
     def test_returns_valid_archetype(self, normal_profile, rng):
         result = select_archetype("moderate", normal_profile, rng)
-        assert result in _FALLBACK_PROBABILITIES
+        assert result in FALLBACK_PROBABILITIES
 
     def test_severe_favors_deterioration(self, rng):
         profile = PatientPhysiologicalProfile()
@@ -120,7 +120,7 @@ class TestGetDailyDirective:
         assert "anion_gap_status" in d.changes
 
     def test_all_fallback_archetypes_produce_directives(self, normal_profile):
-        for name in _FALLBACK_PROBABILITIES:
+        for name in FALLBACK_PROBABILITIES:
             d = get_daily_directive(name, 5, normal_profile)
             assert "inflammation_level" in d.changes
             assert name in d.reason and "day5" in d.reason

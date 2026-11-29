@@ -1609,7 +1609,7 @@ def _variable_range(var: str) -> tuple[float, float]:
 def canonical_state_vars() -> frozenset[str]:
     """Return the canonical set of delta-driven physiological state vars.
 
-    Consumed by :func:`_validate_initial_state_impact` to reject typo'd /
+    Consumed by :func:`validate_initial_state_impact` to reject typo'd /
     unmodeled state-var keys in disease YAMLs at author time
     (FP-DELTA-VALIDATE). The set is the keys of the internal
     ``_VARIABLE_RANGES`` map, which is the canonical clamp-range source
@@ -1618,13 +1618,13 @@ def canonical_state_vars() -> frozenset[str]:
     return frozenset(_VARIABLE_RANGES.keys())
 
 
-def _validate_complications_state_impact(
+def validate_complications_state_impact(
     disease_id: str,
     complications: list[dict],
 ) -> None:
     """Fail-loud gate for ``complications[].state_impact`` state-var keys.
 
-    Sibling of :func:`_validate_initial_state_impact` — complication state
+    Sibling of :func:`validate_initial_state_impact` — complication state
     deltas route through the same :func:`apply_state_delta` sink, so an
     unmodeled var here also silently no-ops (FP-DELTA-VALIDATE cross-module
     sweep).
@@ -1653,7 +1653,7 @@ def _validate_complications_state_impact(
         )
 
 
-def _validate_initial_state_impact(
+def validate_initial_state_impact(
     disease_id: str,
     initial_state_impact: dict[str, dict[str, float]],
 ) -> None:
