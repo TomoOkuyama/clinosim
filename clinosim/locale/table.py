@@ -10,7 +10,7 @@ key is matched) and the declared ``humanize_unknown`` property.
 Tables read their entries through the existing cached loaders
 (``load_vocabulary``, ``load_narrative_imaging``, ...), so the loaders stay the
 single place a file is parsed and the public entry points
-(``vocab_display``, ``imaging_exam_display``, ``prompt_label``,
+(``vocab_display``, ``imaging_exam_table_display``, ``prompt_label``,
 ``narrative_label``) delegate here. ``localized_tables()`` lists every table so
 tests can iterate them.
 """

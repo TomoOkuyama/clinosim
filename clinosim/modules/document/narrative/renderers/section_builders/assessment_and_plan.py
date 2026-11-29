@@ -275,7 +275,8 @@ def admission_order_items(ctx: NarrativeContext) -> list[str]:
     The drugs are written by ``ap_plan.initial_meds``. ``[]`` for an admission
     with no such orders."""
     from clinosim.locale.free_text import localize_procedure_name
-    from clinosim.locale.loader import imaging_exam_display, lab_display
+    from clinosim.locale.loader import lab_display
+    from clinosim.modules.imaging.display import imaging_exam_display
 
     lang = ctx.target_lang
     enc_id = str(_o(ctx.encounter, "encounter_id", "") or "") if ctx.encounter is not None else ""

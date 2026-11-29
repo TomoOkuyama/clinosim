@@ -337,7 +337,7 @@ def _imaging_results(ctx: NarrativeContext) -> list[str]:
     """``"<exam>: <impression>"`` of each final imaging report of the stay, in
     the note language (the impression text authored in that language, else
     English)."""
-    from clinosim.locale.loader import imaging_exam_display
+    from clinosim.modules.imaging.display import imaging_exam_display
 
     lang = ctx.target_lang
     out: list[str] = []

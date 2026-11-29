@@ -331,8 +331,8 @@ def _imaging_values(ctx: Any, values: dict[str, Any]) -> list[str]:
     """Impressions of the encounter's imaging reports issued by the note's
     authored time (in the note language); the studies ordered at the visit and
     not yet reported are worded as pending (Issue #3548)."""
-    from clinosim.locale.loader import imaging_exam_display
     from clinosim.modules.document.narrative._as_of import recorded_by
+    from clinosim.modules.imaging.display import imaging_exam_display
 
     lang = ctx.target_lang
     authored = _authored_naive(ctx)
@@ -363,8 +363,9 @@ def _imaging_values(ctx: Any, values: dict[str, Any]) -> list[str]:
 
 
 def _screening_items(ctx: Any) -> str:
-    from clinosim.locale.loader import imaging_exam_display, lab_display
+    from clinosim.locale.loader import lab_display
     from clinosim.modules.document.narrative.renderers._shared_helpers import procedure_prose_name
+    from clinosim.modules.imaging.display import imaging_exam_display
 
     lang = ctx.target_lang
     names: list[str] = []

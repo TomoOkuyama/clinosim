@@ -89,6 +89,10 @@ from clinosim.modules.imaging.engine import (
 from clinosim.modules.imaging.inference import (
     infer_imaging_metadata,          # (display_name) -> dict | None (whitelist regex)
 )
+from clinosim.modules.imaging.display import (
+    imaging_exam_display,            # (exam_id, lang) -> str (FHIR + narrative exam name, Issue #3399 / #4139)
+    imaging_loinc_by_english_name,   # () -> {normalised English LOINC long name: LOINC code} (@lru_cache; body_sites.yaml)
+)
 ```
 
 DiagnosticReport の `conclusionCode` は engine が引いた読影に従う
@@ -125,7 +129,7 @@ impression (`{side}` 置換後を含む) は異常読影)。どの template も�
   `RadiologyReport` (`__init__.py` 経由で再 export)。
 - `clinosim.datafiles` — `load_data_yaml`, `load_validated_yaml`。
 - `clinosim.determinism` — 患者単位 sub-RNG の生成。
-- `clinosim.locale` — `i18n.t`, `localized.localized`。
+- `clinosim.locale` — `i18n.t`, `localized.localized`、`loader.imaging_exam_table_display` (`display.py` のフォールバック先の画像検査表)。
 - `clinosim.codes.snomed_concepts` (`audit.py` 経由) —
   `FINDING_NORMAL`, `FINDING_ABNORMAL`。
 - `numpy`, `pydantic` (`engine.py` の reference YAML model)。
@@ -204,6 +208,7 @@ clinosim/modules/imaging/
   __init__.py                      3 CIF 型 (ImagingStudyRecord / ImagingSeries / RadiologyReport) を再 export
   engine.py                        imaging_enricher + loader + YAML model + multi-view 展開
   inference.py                     infer_imaging_metadata whitelist (case-D fallback)
+  display.py                       imaging_exam_display: body_sites.yaml の LOINC 英語正式名・画像検査 LOINC コード → レジストリ表示名、それ以外は locale の画像検査表 (Issue #3399, #4139)
   cardiac_report.py                ECG / 冠動脈造影 / 心不全心エコーの report 生成 (Issue #3020, #3451)、radiology template の代わりに使う
   audit.py                         AD-60 audit plug-in #4 — 15-check lift_firing_proof + basedon_coverage
   reference_data/

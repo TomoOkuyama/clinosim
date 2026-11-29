@@ -46,7 +46,7 @@ _RESOLVERS = {
         "lab_codes",
         "vocab_display",
         "narrative_label",
-        "imaging_exam_display",
+        "imaging_exam_table_display",
         "department_display",
         "department_specialty_snomed",
         "role_display",
@@ -66,6 +66,7 @@ _RESOLVERS = {
     "clinosim.modules.output.fhir_r4.lib.common": ["dual_slot_concept", "system_coding"],
     "clinosim.modules._shared": ["practitioner_name"],
     "clinosim.modules.validator.event_refs": ["event_ref_kind"],
+    "clinosim.modules.imaging.display": ["imaging_exam_display"],
 }
 
 

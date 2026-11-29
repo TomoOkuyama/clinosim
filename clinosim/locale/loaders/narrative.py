@@ -224,58 +224,22 @@ def load_narrative_imaging() -> dict[str, dict[str, str]]:
     return raw.get("imaging", {}) or {}
 
 
-def _norm_exam_name(name: str) -> str:
-    return " ".join(str(name or "").lower().split())
-
-
-@lru_cache(maxsize=1)
-def _imaging_loinc_by_english_name() -> dict[str, str]:
-    """Normalised English LOINC long name -> LOINC code for every imaging
-    procedure code of ``body_sites.yaml`` (Issue #3399). A structured imaging
-    order stores the English long name as its display name."""
-    from clinosim.codes import display
-
-    path = _LOCALE_DIR.parent / "modules" / "imaging" / "reference_data" / "body_sites.yaml"
-    raw = _load_yaml(path, fallback={}) or {}
-    sites = raw.get("body_sites") or {}
-    index: dict[str, str] = {}
-    for site in sites.values():
-        for proc in ((site or {}).get("procedure_codes") or {}).values():
-            code = str((proc or {}).get("loinc") or "")
-            name = _norm_exam_name(display("loinc", code, "en") or "")
-            if code and name:
-                index.setdefault(name, code)
-    return index
-
-
-def _imaging_loinc_codes() -> frozenset[str]:
-    return frozenset(_imaging_loinc_by_english_name().values())
-
-
-def imaging_exam_display(exam_id: str, lang: str) -> str:
+def imaging_exam_table_display(exam_id: str, lang: str) -> str:
     """Display name of an imaging exam in ``lang`` from the one imaging-exam
-    table (``narrative_imaging.yaml``; Issue #2268), used by FHIR and narrative.
+    table (``narrative_imaging.yaml``; Issue #2268).
 
     Keys match case-insensitively after collapsing whitespace, in both the
     spaced and the underscore form (``Chest_Xray_PA_Lateral`` and ``chest xray
     pa lateral``). A missing language falls back to English; an unknown exam
     is humanised (underscores → spaces) so a slug never reaches the output.
+    ``clinosim.modules.imaging.display.imaging_exam_display`` first resolves an
+    English LOINC long name or an imaging LOINC code (Issue #4139: the index of
+    ``body_sites.yaml`` is owned by ``imaging``) and falls back to this table.
     """
     if not " ".join(str(exam_id or "").split()):
         return ""
     from clinosim.locale.table import ImagingExamTable
 
-    # An English LOINC long name or an imaging LOINC code resolves to the
-    # registry display in ``lang`` when that is a real translation (Issue #3399).
-    code = _imaging_loinc_by_english_name().get(_norm_exam_name(exam_id))
-    if code is None and str(exam_id).strip() in _imaging_loinc_codes():
-        code = str(exam_id).strip()
-    if code:
-        from clinosim.codes import display
-
-        localized = display("loinc", code, lang)
-        if localized and localized != display("loinc", code, "en"):
-            return localized
     return ImagingExamTable("narrative_imaging.imaging", load_narrative_imaging, humanize_unknown=True).get(
         str(exam_id), lang
     )
@@ -286,10 +250,12 @@ def order_test_display(test: str, lang: str) -> str:
     in ``lang`` for order-reason text (Issue #3024): the lab table, else the
     imaging-exam table (which humanises an unknown slug), so a reason never
     shows the internal test key or, in Japanese, an English analyte name
-    the tables translate."""
+    the tables translate. An order names a test by its protocol key, never by
+    an imaging LOINC long name or code, so the imaging-exam table is the
+    whole imaging lookup here (Issue #4139)."""
     if not str(test or "").strip():
         return ""
-    return lab_display(str(test), lang, fallback="") or imaging_exam_display(str(test), lang)
+    return lab_display(str(test), lang, fallback="") or imaging_exam_table_display(str(test), lang)
 
 
 @lru_cache(maxsize=1)

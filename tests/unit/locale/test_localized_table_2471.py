@@ -5,7 +5,7 @@ from __future__ import annotations
 
 import pytest
 
-from clinosim.locale.loader import imaging_exam_display, narrative_label, prompt_label, vocab_display
+from clinosim.locale.loader import imaging_exam_table_display, narrative_label, prompt_label, vocab_display
 from clinosim.locale.table import ImagingExamTable, LocalizedTable, localized_tables
 
 pytestmark = pytest.mark.unit
@@ -40,7 +40,7 @@ def test_imaging_candidates_try_spaced_and_underscore_forms() -> None:
 
 def test_entry_points_delegate_to_tables() -> None:
     tables = localized_tables()
-    assert imaging_exam_display("chest_xray", "ja") == tables["narrative_imaging.imaging"].get("chest_xray", "ja")
+    assert imaging_exam_table_display("chest_xray", "ja") == tables["narrative_imaging.imaging"].get("chest_xray", "ja")
     assert vocab_display("smoking", "never", "ja") == tables["vocabulary.smoking"].get("never", "ja")
     assert prompt_label("severity", "MILD", "ja") == tables["llm_prompt_labels.severity"].get("mild", "ja")
     assert narrative_label("smoking", "never", "en") == tables["narrative_labels.smoking"].get(

@@ -131,11 +131,11 @@ def slug_display(slug: str, lang: str) -> str:
     imaging-exam table, else the slug read as words (underscores as
     spaces) — never the raw key (code-mapping spec section 6)."""
     from clinosim.locale.loader import (
-        imaging_exam_display,
         lab_display,
         load_narrative_archetypes,
         resolve_localized_display,
     )
+    from clinosim.modules.imaging.display import imaging_exam_display
 
     archetype = (load_narrative_archetypes() or {}).get(slug)
     if archetype:

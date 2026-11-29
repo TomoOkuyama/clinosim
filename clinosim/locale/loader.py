@@ -112,7 +112,7 @@ from clinosim.locale.loaders.medical_display import (
 from clinosim.locale.loaders.narrative import (
     _load_country_language_map,
     condition_stage_display,
-    imaging_exam_display,
+    imaging_exam_table_display,
     lab_display,
     lab_result_display,
     load_allergen_display_dict,
@@ -213,7 +213,7 @@ __all__ = [
     "load_procedure_display_dict",
     "load_medication_order_phrase_dict",
     "load_dose_phrase_dict",
-    "imaging_exam_display",
+    "imaging_exam_table_display",
     "order_test_display",
     "load_narrative_imaging",
     "load_vocabulary",

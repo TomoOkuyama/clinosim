@@ -279,15 +279,16 @@ Guard: `tests/unit/output/test_encounter_type_3657.py`。`tests/unit/modules/ped
 | `vocab_display(vocab, slug, lang, *, fallback)` | 語彙の表示名 (`vocabulary.yaml`) |
 | `narrative_label(section, key, lang, fallback)` | narrative のラベル |
 | `oxygen_device_label(device, lang)` | 酸素投与デバイスの臨床ラベル (§5.3)、なければ SNOMED CT の表示、なければ `""` |
-| `imaging_exam_display(exam_id, lang)` | 画像検査名 |
+| `imaging_exam_display(exam_id, lang)` (`clinosim.modules.imaging.display`) | 画像検査名。`body_sites.yaml` の検査手技の LOINC 英語正式名または画像検査の LOINC コードはレジストリの表示名にする (Issue #3399)。それ以外は `imaging_exam_table_display`。`body_sites.yaml` の索引は `imaging` が持つ (Issue #4139) |
+| `imaging_exam_table_display(exam_id, lang)` | 画像検査名を画像検査表 (`narrative_imaging.yaml`) だけから引く (Issue #4139) |
 | `lab_display(name, lang, *, style, fallback)` | 検査項目・パネル名。narrative、LLM テキスト、`DiagnosticReport.conclusion` には `style="prose"`、標準コードのない項目の FHIR `code.text` には `style="formal"`。コードのある `Observation.code.coding.display` は権威の表示名のまま |
-| `order_test_display(test, lang)` | オーダー理由 (`clinical_intent_ja`、`ServiceRequest.reasonCode.text`) に書く検査名 (検体検査・パネル・画像検査): `lab_display`、なければ `imaging_exam_display` (Issue #3024) |
+| `order_test_display(test, lang)` | オーダー理由 (`clinical_intent_ja`、`ServiceRequest.reasonCode.text`) に書く検査名 (検体検査・パネル・画像検査): `lab_display`、なければ `imaging_exam_table_display` (Issue #3024)。オーダーが名指す検査名に画像検査の LOINC 英語正式名・コードは無いので、結果は `imaging_exam_display` と同じ (Issue #4139、ガード `tests/unit/modules/imaging/test_imaging_display_4139.py`) |
 | `department_display(dept, lang)` / `department_specialty_snomed(dept)` | 診療科名 / 専門科コード |
 | `role_display(role, lang, *, facet)` | 職種の名称・接尾辞・資格 |
 | `chronic_followup_vitals(code)` / `visit_vitals(key)` / `chronic_followup_interval_months(codes)` | フォローアップ予定のデータ、予防接種受診で測るバイタル |
 | `t(key, lang, **kwargs)` (`clinosim.locale.i18n`) | フレーズ。未知のキーは `""` (キーそのものは返さない) |
 | `locale.localized`: `localized(entry, lang, *, fallback)`, `localized_field(record, base, lang, *, fallback)`, `label(catalog, section, key, lang, *, fallback)` | 言語マップ、`<base>_<lang>` フィールド、語彙カタログから値を選ぶ唯一の処理 (§6)。`t`、`resolve_localized_display`、`resolve_text` はこれに委譲する |
-| `locale.table`: `LocalizedTable.get(key, lang, *, fallback)`, `localized_tables()` | すべての表示表・翻訳表を読む基底クラス (§2.3)。`vocab_display`、`imaging_exam_display`、`prompt_label`、`narrative_label` はこれに委譲する。`localized_tables()` はテスト用に全表を列挙する |
+| `locale.table`: `LocalizedTable.get(key, lang, *, fallback)`, `localized_tables()` | すべての表示表・翻訳表を読む基底クラス (§2.3)。`vocab_display`、`imaging_exam_table_display`、`prompt_label`、`narrative_label` はこれに委譲する。`localized_tables()` はテスト用に全表を列挙する |
 
 ### 4.3 自由文字列の名称 (`clinosim.locale.free_text`)
 

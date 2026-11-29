@@ -139,7 +139,7 @@ from clinosim.modules.document.engine import document_enricher
 - `clinosim.modules.drug_safety` — `rule_kind`。
 - `clinosim.modules.encounter` — `discharge_instructions_for_age`, `ordered_treatment_names`、`DEFAULT_SYMPTOM_ONSET`, `load_encounter_condition`, `matching_diagnosis_variant_indices`, `visit_follow_up`（関数内の遅延 import）。
 - `clinosim.modules.health_checkup` — `checkup_lab_names`（関数内の遅延 import）。
-- `clinosim.modules.imaging` — `imaging_report_is_abnormal`, `load_body_sites`（関数内の遅延 import）。
+- `clinosim.modules.imaging` — `imaging_exam_display`, `imaging_report_is_abnormal`, `load_body_sites`（関数内の遅延 import）。
 - `clinosim.modules.immunization` — `vaccine_administration`（関数内の遅延 import）。
 - `clinosim.modules.llm_service` — `LLMService`, `LLMTaskType`。
 - `clinosim.modules.longitudinal` — `ckd_g_category`, `creatinine_egfr`, `stage_from_labs_rules`（関数内の遅延 import）。

@@ -4,7 +4,7 @@ CIF ``ImagingStudyRecord.description`` is an exam slug from disease-YAML
 ``- {test: "FAST_Ultrasound"}`` items when the body_sites-based procedure
 lookup misses (Issue #822 stub-only branch). The description is the exam's
 display name in the output language from the one imaging-exam table
-(``clinosim.locale.loader.imaging_exam_display``), the same name the
+(``clinosim.modules.imaging.display.imaging_exam_display``), the same name the
 narrative uses; no raw slug reaches FHIR.
 """
 
@@ -14,8 +14,9 @@ from typing import Any
 
 import pytest
 
-from clinosim.locale.loader import imaging_exam_display, load_narrative_display_dict
+from clinosim.locale.loader import load_narrative_display_dict
 from clinosim.modules.document.narrative._localization import _localize_imaging
+from clinosim.modules.imaging.display import imaging_exam_display
 from clinosim.modules.output.fhir_r4.labs.imaging_study import _build_imaging_study
 
 pytestmark = pytest.mark.unit
