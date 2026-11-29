@@ -178,6 +178,7 @@ def limit_triple_antithrombotic(items: list[dict], home_medications: list[str]) 
     aspirin = [i for i in items if "antiplatelet.cox_inhibitor" in classes(str(i.get("drug_name", "")))]
     if not (on_oac and p2y12 and aspirin):
         return
+    count("drug_safety.triple_antithrombotic.limited")
     plan = triple_therapy_after_acs_plan()
     keep = drug_safety.acs_plan_p2y12_names()
     for item in p2y12:
@@ -820,6 +821,7 @@ def build_discharge_rx(
                 )
             ] + [items[-1]]
 
+    count("discharge.triple_antithrombotic.checked")
     limit_triple_antithrombotic(items, home_medications=[m.drug_name for m in patient.current_medications])
     for held_name in held_anticoagulants:
         held_key = drug_key(held_name)
