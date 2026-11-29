@@ -27,6 +27,7 @@ from clinosim.countries import country_code
 from clinosim.datafiles import load_validated_yaml
 from clinosim.fired_counters import count
 from clinosim.locale.i18n import t
+from clinosim.modules.renal.clearance import cockcroft_gault
 from clinosim.types.encounter import Order, OrderResult
 
 _REF = Path(__file__).resolve().parent / "reference_data" / "renal_antibiotic_dosing.yaml"
@@ -113,16 +114,6 @@ def _rules() -> RenalAntibioticDosing:
     return RenalAntibioticDosing.model_validate(load_validated_yaml(_REF, RenalAntibioticDosing))
 
 
-def cockcroft_gault_ml_min(age_years: float, weight_kg: float, creatinine_mg_dl: float, sex: str) -> float | None:
-    """Cockcroft-Gault creatinine clearance (mL/min); ``None`` when the inputs
-    cannot give one (no weight or creatinine, an age at or above the base)."""
-    cg = _rules().cockcroft_gault
-    if weight_kg <= 0 or creatinine_mg_dl <= 0 or age_years >= cg.age_base:
-        return None
-    crcl = (cg.age_base - age_years) * weight_kg / (cg.denominator * creatinine_mg_dl)
-    return crcl * cg.female_factor if str(sex).upper().startswith("F") else crcl
-
-
 def _creatinine_at(results: Sequence[OrderResult], at: datetime, lab: str) -> float | None:
     """The latest creatinine resulted at or before ``at``, else the stay's first."""
     series = sorted(
@@ -170,7 +161,20 @@ def creatinine_clearance(
         return None
     weight = encounter_weight_kg(patient, encounter_id, admission_time, context.country)
     count("renal.creatinine_clearance")
-    return cockcroft_gault_ml_min(age_years, weight, creatinine, str(patient.sex))
+    count("renal.cockcroft_gault.antibiotic")
+    cg = rules.cockcroft_gault
+    # The guarded edge policy: no clearance without a positive weight and
+    # creatinine, or at an age at or above the base (Issue #4136).
+    return cockcroft_gault(
+        age_years,
+        weight,
+        creatinine,
+        str(patient.sex),
+        age_base=cg.age_base,
+        denominator=cg.denominator,
+        female_factor=cg.female_factor,
+        guard=True,
+    )
 
 
 def _written_mg(order: Order, patient: Any, admission_time: datetime, context: RenalDoseContext) -> float | None:

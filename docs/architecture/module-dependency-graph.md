@@ -91,7 +91,7 @@ A module may import the foundation packages and the public names of the modules 
 | `physiology` | `observation` | `longitudinal` |
 | `population` | `allergy`, `disease`, `immunization` | `encounter`, `identity`, `longitudinal`, `pediatric` |
 | `procedure` | `disease`, `encounter` | `document`, `imaging` |
-| `prophylaxis` | `observation` | `drug_safety`, `order`, `population` |
+| `prophylaxis` | `observation` | `drug_safety`, `order`, `population`, `renal` |
 | `renal` | — | `drug_safety`, `population` |
 | `resuscitation` | — | `code_status`, `order` |
 | `sdoh` | — | — |

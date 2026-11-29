@@ -83,8 +83,11 @@ country without one uses `default_country`):
   daily) is not modelled: the order is placed 6 h after admission whatever
   the surgery time, while the label starts it 24-36 h after surgery.
 
-The creatinine clearance (`renal_dose.crcl_cockcroft_gault`, terms in the
-YAML `creatinine_clearance` block) uses the encounter's charted weight, the
+The creatinine clearance (the shared formula
+`clinosim.modules.renal.clearance.cockcroft_gault`, Issue #4136, called with the
+terms of the YAML `creatinine_clearance` block and `guard=False`: the weight is
+checked before, only positive creatinine values enter the series, and the
+completed age at admission is not bounded by the age term) uses the encounter's charted weight, the
 age at admission and the latest creatinine at or before the order time (no
 creatinine: the standard dose). The first later creatinine that puts the CrCl
 below the threshold stops the order at its result time and places a new order
@@ -117,6 +120,8 @@ across runs.
   rules yaml at load).
 - `clinosim.modules.observation` — `canonical_lab_name`.
 - `clinosim.modules.population` — `age_at_measurement`, `encounter_weight_kg` (lazy, in-function import).
+- `clinosim.modules.renal.clearance` — `cockcroft_gault` (lazy, in-function import; `renal` does not import `prophylaxis`).
+- `clinosim.fired_counters` — `count` (the refactoring-proof counter `renal.cockcroft_gault.prophylaxis`).
 
 ## Constants and configuration
 
@@ -143,7 +148,7 @@ dispatch) — the yaml alone does not activate a rule.
 clinosim/modules/prophylaxis/
 ├── __init__.py            # public API re-export
 ├── engine.py              # rule loader + skip dispatch + order builder
-├── renal_dose.py          # Cockcroft-Gault, creatinine series, dose periods (pure)
+├── renal_dose.py          # creatinine series, dose periods (pure)
 ├── enricher.py            # POST_ENCOUNTER order 75 entrypoint + daily MAR rows
 ├── reference_data/
 │   └── prophylaxis_rules.yaml

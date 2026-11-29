@@ -15,6 +15,10 @@ section 3.2). Everything here is RNG-free.
 ## Scope
 
 - **In scope**:
+  - `clearance.py` — the one Cockcroft-Gault formula (`cockcroft_gault`,
+    Issue #4136): every caller passes its own coefficients and edge policy
+    (`guard`), so the antibiotic and anticoagulant dose and the VTE
+    prophylaxis dose share the arithmetic without changing a value.
   - `renal_antibiotic_dose.py` — the Cockcroft-Gault creatinine clearance of
     a patient at a time (`creatinine_clearance`, shared with the
     anticoagulant start of a complication) and the renal dose band of an
@@ -41,8 +45,9 @@ section 3.2). Everything here is RNG-free.
   `simulator/medication_pipeline.py`) move to
   [`drug_safety`](../drug_safety/README.md) in a later step; the
   hyperkalemia response ([`drug_safety`](../drug_safety/README.md)); the
-  second Cockcroft-Gault implementation of VTE prophylaxis
-  (`prophylaxis/renal_dose.py`, different edge semantics, kept as it is). The
+  inputs the VTE prophylaxis passes to `cockcroft_gault` (its age, weight,
+  creatinine series and dose periods stay in
+  [`prophylaxis`](../prophylaxis/README.md)). The
   hold functions `holds_for_aki` and `holds_for_lactate` and `lactate_course`
   stay in `aki_response.py` until their own moves.
 
@@ -51,10 +56,12 @@ section 3.2). Everything here is RNG-free.
 `__init__.py` is empty; consumers import the non-underscore submodules:
 
 ```python
+from clinosim.modules.renal.clearance import (
+    cockcroft_gault,               # (age_years, weight_kg, creatinine_mg_dl, sex, *, age_base, denominator, female_factor, guard) -> mL/min or None
+)
 from clinosim.modules.renal.renal_antibiotic_dose import (
     RenalDoseContext,              # (results, country) — the stay's results and country a dose decision reads
     RenalAntibioticDosing,         # model of reference_data/renal_antibiotic_dosing.yaml
-    cockcroft_gault_ml_min,        # (age_years, weight_kg, creatinine_mg_dl, sex) -> mL/min or None
     creatinine_clearance,          # (patient, encounter_id, admission_time, at, context) -> mL/min or None
     keeps_first_dose,              # (order, country) -> bool — the label fixes the first dose apart from the band
     apply_renal_dose,              # (order, patient, admission_time, at, context) -> None — rewrites the order in place
@@ -136,6 +143,7 @@ Pydantic model.
 ```
 clinosim/modules/renal/
   __init__.py                    empty (import the submodules)
+  clearance.py                   the one Cockcroft-Gault formula (coefficients and edge policy from the caller)
   renal_antibiotic_dose.py       Cockcroft-Gault clearance and the antibiotic renal dose bands
   aki_response.py                KDIGO AKI course, held drugs, AKI dating, discharge gate, lactate course
   renal_replacement.py           intermittent hemodialysis indication, session and wearing off
@@ -160,6 +168,7 @@ registered with `register_builtin_enrichers`.
 | Discharge prescription | [`clinosim/simulator/discharge_rx.py`](../../simulator/discharge_rx.py) | Drugs held at discharge while AKI is active or lactate is high. |
 | Unknown-condition path | [`clinosim/simulator/unknown_condition.py`](../../simulator/unknown_condition.py) | Builds a `RenalDoseContext` for its MAR. |
 | Antibiotic enricher (hospital-acquired infections) | [`clinosim/modules/antibiotic/enricher.py`](../antibiotic/enricher.py) | `apply_renal_dose` and `keeps_first_dose` when an empirical or narrowed HAI order is written (Issue #4019). |
+| VTE prophylaxis | [`clinosim/modules/prophylaxis/engine.py`](../prophylaxis/engine.py) | `cockcroft_gault` (unguarded) for the enoxaparin renal dose (Issue #4136). |
 | Narrative | [`clinosim/modules/document/narrative/`](../document/narrative/README.md) | `*_from_records` gates of the discharge instructions and the nursing discharge line. |
 
 ## Testing

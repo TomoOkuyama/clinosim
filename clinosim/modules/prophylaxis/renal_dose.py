@@ -2,7 +2,8 @@
 
 Pure functions, no RNG. The constants (equation terms, the CrCl threshold, the
 reduced dose) live in ``reference_data/prophylaxis_rules.yaml``; the callers
-pass them in.
+pass them in. The clearance itself is the shared Cockcroft-Gault formula
+(``clinosim.modules.renal.clearance.cockcroft_gault``, Issue #4136).
 """
 
 from __future__ import annotations
@@ -13,23 +14,6 @@ from typing import Any
 from clinosim.modules.observation.engine import canonical_lab_name
 
 _CREATININE = "Creatinine"
-
-
-def crcl_cockcroft_gault(
-    creatinine_mg_dl: float,
-    age_years: float,
-    weight_kg: float,
-    sex: str,
-    *,
-    age_offset: float,
-    denominator: float,
-    female_factor: float,
-) -> float:
-    """Creatinine clearance (mL/min) by the Cockcroft-Gault equation:
-    ``(age_offset - age) x weight / (denominator x creatinine)``, times
-    ``female_factor`` for a female patient."""
-    crcl = (age_offset - age_years) * weight_kg / (denominator * creatinine_mg_dl)
-    return crcl * female_factor if str(sex or "").upper().startswith("F") else crcl
 
 
 def creatinine_series(record: Any, unit: str) -> list[tuple[datetime, float]]:
