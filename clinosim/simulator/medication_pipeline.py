@@ -42,7 +42,8 @@ from clinosim.locale.free_text import localize_drug_name
 from clinosim.locale.i18n import t
 from clinosim.locale.loader import hold_reason_display, load_medication_hold_reasons, order_test_display
 from clinosim.locale.localized import localized_field
-from clinosim.modules.drug_safety.hyperkalemia import PotassiumHold, holds_for_hyperkalemia, holds_while_hyperkalemic
+from clinosim.modules.drug_safety.hyperkalemia import PotassiumHold
+from clinosim.modules.drug_safety.mar_holds import MarHolds, mar_hold_flags, mar_hold_reason
 from clinosim.modules.observation.order_routing import lab_analytes, lab_order_targets, placed_lab_analytes
 from clinosim.modules.order.pediatric_dose import ChildDosing, dose_orders_for_child
 from clinosim.modules.order.permissive_hypertension import permissive_hold_reason, permissive_windows
@@ -55,9 +56,7 @@ from clinosim.modules.physiology.renal_thresholds import (
 from clinosim.modules.renal.aki_response import (
     AkiCourse,
     LactateCourse,
-    aki_response_rules,
     holds_for_aki,
-    holds_for_lactate,
 )
 from clinosim.modules.renal.renal_antibiotic_dose import RenalDoseContext, apply_renal_dose, keeps_first_dose
 from clinosim.modules.staff.engine import FALLBACK_NURSE_ID, StaffRoster, assign_staff
@@ -1132,16 +1131,21 @@ def _generate_mar(
         "administering_nurse", FALLBACK_NURSE_ID
     )
 
-    infusions = vasoactive_infusions(med_orders)
+    holds = MarHolds(
+        infusions=vasoactive_infusions(med_orders),
+        vasoactive_rule=vasoactive_hold_reason,
+        potassium=potassium_hold,
+        aki=aki,
+        lactate=lactate,
+    )
 
     for order in med_orders:
         drug_name = order.display_name
         if _is_triggered_prn(order):
             continue  # given on demand by generate_prn_administrations (Issue #2085)
-        k_held = potassium_hold is not None and holds_for_hyperkalemia(order.drug_id or drug_name)
-        k_held_while_high = potassium_hold is not None and holds_while_hyperkalemic(order.drug_id or drug_name)
-        aki_held = aki is not None and holds_for_aki(order.drug_id or drug_name)
-        lactate_held = lactate is not None and holds_for_lactate(order.drug_id or drug_name)
+        # The checks that can hold this order, from the drug as ordered (a
+        # renal dose adjustment below may rewrite the order's name).
+        hold_flags = mar_hold_flags(order.drug_id or drug_name, holds)
         # Determine administration times based on drug and route
         route = order.route or determine_route(drug_name, order.clinical_intent, order.drug_id)
 
@@ -1352,28 +1356,12 @@ def _generate_mar(
             _mar_salt = f"mar|{patient.patient_id}|{order.order_id}|{scheduled.isoformat()}"
             if determinism.sha_bernoulli(f"{_mar_salt}|refusal", MAR_PATIENT_REFUSAL_PROBABILITY):
                 status = "refused"
-            # Issue #3233: held while a vasopressor / inotrope infusion runs.
-            vasoactive_hold = vasoactive_hold_reason(order.drug_id or drug_name, scheduled, infusions)
-            if vasoactive_hold:
-                count("mar_hold.vasoactive")
-                status, hold_reason = "held", vasoactive_hold
-            # Issue #2981: held for hyperkalemia from the potassium result on;
-            # Issue #3232: digoxin only while the latest potassium is high, and
-            # the reason is the latest potassium before the dose.
-            if potassium_hold is not None and (
-                (k_held and scheduled >= potassium_hold.since)
-                or (k_held_while_high and potassium_hold.high_at(scheduled))
-            ):
-                count("mar_hold.potassium")
-                status, hold_reason = "held", potassium_hold.reason_at(scheduled)
-            # Issue #3281: held while the creatinine meets the AKI definition.
-            if aki_held and aki is not None and aki.active_at(scheduled):
-                count("mar_hold.aki")
-                status, hold_reason = "held", aki_response_rules().reason
-            # Issue #3539: metformin held while the latest lactate is high.
-            if lactate_held and lactate is not None and lactate.active_at(scheduled):
-                count("mar_hold.lactate")
-                status, hold_reason = "held", aki_response_rules().lactate_hold.reason
+            # The hold checks (vasoactive infusion #3233, potassium #2981 /
+            # #3232, AKI #3281, lactate #3539), the last applying one giving
+            # the reason; a held dose overrides a refusal (Issue #4135).
+            held_for = mar_hold_reason(order.drug_id or drug_name, scheduled, holds, hold_flags)
+            if held_for is not None:
+                status, hold_reason = "held", held_for
 
             # The early side of the jitter does not move a dose before its order
             # (or before ``administer_from``).

@@ -38,6 +38,15 @@ rule engine によって 0 件に低減する。薬剤 × 疾患状態
   レギュラーインスリン、50% ブドウ糖液 50 mL、K 吸着薬) を単回投与で出す (翌日以降も閾値以上が続く間は
   K 吸着薬のみ再オーダー)。入院 daily loop から呼ばれ、
   RNG は消費しない。
+- MAR の投与保留 (`mar_holds.py`、Issue #4135): `mar_hold_reason(drug,
+  scheduled, holds, flags=None)` が予定投与を保留するかを、固定順の 4 つの
+  チェック (昇圧薬・強心薬の持続静注、カリウム、AKI、乳酸) で判定する。
+  当てはまったチェックはそれぞれ `mar_hold.<kind>` を数え、最後に当てはまった
+  チェックが理由になる。`MarHolds` (持続静注、昇圧薬の規則、カリウムによる
+  休薬、AKI の経過、乳酸の経過) は `_generate_mar` の呼び出しごとに 1 回作り、
+  `mar_hold_flags(drug, holds)` (その薬を保留しうるチェック) はオーダーごとに
+  1 回評価する。昇圧薬の規則とその YAML は `simulator/medication_pipeline.py`
+  に残り、引数で渡す (`MarHolds.vasoactive_rule`)。RNG は消費しない。
 - 代替薬 substitution: Issue #437 の dead-data `alternative_*` block
   を revive + 新規 `modules/drug_safety/reference_data/drug_substitution.yaml`。
 - CIF trace (`PatientProfile.safety_skip_log`)。
@@ -130,6 +139,10 @@ drug_safety.japanese_display("Aspirin")   # → "アスピリン"
 `AlternativeDrug` (`engine.py`)、`DemographicVerdict`
 (`demographic.py`)。
 
+MAR の保留チェックは再 export せず、サブモジュールから import する
+(`from clinosim.modules.drug_safety.mar_holds import MarHolds,
+mar_hold_flags, mar_hold_reason`。ほかに `MarHoldFlags`)。
+
 ## 4. Determinism
 
 - **判定は pure YAML lookup** — RNG 非消費、超越関数・libm 呼び出し
@@ -159,6 +172,12 @@ drug_safety.japanese_display("Aspirin")   # → "アスピリン"
 - `clinosim.modules.allergy` — `load_allergens`（関数内の遅延 import）。
 - `clinosim.modules.observation` — `is_hemolyzed`。
 - `clinosim.modules.order` — `is_stop_marker`。
+- `clinosim.modules.renal.aki_response` — `AkiCourse`, `LactateCourse`,
+  `aki_response_rules`, `holds_for_aki`, `holds_for_lactate` (`mar_holds.py`
+  の関数内の遅延 import と `TYPE_CHECKING` import。`renal` も
+  `hyperkalemia_rules` を遅延 import するので、どちらも import 時には相手を
+  import しない)。
+- `clinosim.fired_counters` — `count` (`mar_hold.<kind>` カウンタ)。
 - 他の `clinosim.modules.*` は import しない。
 
 ## 6. 定数と設定
@@ -235,6 +254,7 @@ clinosim/modules/drug_safety/
 ├── engine.py              # check_pair / check_candidate_against_active / check_candidate_against_disease_state / check_candidate_against_allergies / suggest_alternative / discharge_reconciliation_rules
 ├── demographic.py         # check_demographic_gate + DemographicVerdict
 ├── hyperkalemia.py        # K による休薬 + 高カリウム血症オーダーセット (Issue #2981)
+├── mar_holds.py           # MAR の投与保留: MarHolds + mar_hold_reason (Issue #4135)
 ├── _hyperkalemia_thresholds.py  # オーダー時刻のオフセット
 ├── _models.py             # reference YAML 6 種の Pydantic model
 ├── audit.py               # audit_drug_safety(patients) → list[AuditFinding]
@@ -337,6 +357,10 @@ clinosim/modules/drug_safety/
 - アレルギー gate: `tests/unit/modules/drug_safety/test_allergy_gate_2924.py`
   (rule、NKA / 無関係アレルギー、order / ED / 退院処方 / activator 配線、
   YAML model)。
+- MAR の投与保留: `tests/unit/modules/drug_safety/test_mar_hold_reason_4135.py`
+  (4 つの保留要因のすべての組み合わせを `_generate_mar` 経由と直接で確認) と
+  `tests/unit/simulator/test_mar_hold_both_loops_4135.py` (2 つの入院ループが
+  どちらも `_generate_mar` と `apply_vital_holds` で MAR を作る)。
 
 コホート検証は `scripts/verify_medical_stats.py` で行い、
 `contraindicated_pair_count` (目標: 0) を報告する。

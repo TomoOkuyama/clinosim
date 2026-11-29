@@ -207,7 +207,7 @@ disease/           └── lazy: clinical_course, order, physiology
                        L0: codes, countries, country_profile, datafiles, locale
 document/          └── modules: clinical_course, disease, drug_safety, encounter, llm_service, metabolic, observation, order, output, population, triage; lazy: health_checkup, imaging, immunization, longitudinal, newborn, nursing, pediatric, renal
                        L0: age_bands, codes, countries, country_profile, datafiles, determinism, locale, log, reference_data, timeutil, types; also: audit, fired_counters
-drug_safety/       └── modules: observation, order; lazy: allergy, disease
+drug_safety/       └── modules: observation, order; lazy: allergy, disease, renal
                        L0: codes, countries, country_profile, datafiles, locale, types; also: fired_counters
 encounter/         └── lazy: observation, population
                        L0: age_bands, codes, countries, country_profile, datafiles, locale, types
