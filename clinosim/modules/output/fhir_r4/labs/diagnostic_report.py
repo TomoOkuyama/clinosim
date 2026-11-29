@@ -38,9 +38,9 @@ from clinosim.locale.localized import language_slot, localized_field
 from clinosim.modules._shared import get_attr_or_key
 from clinosim.modules.imaging.engine import (
     RADIOLOGY_REPORT_ID_PREFIX,
-    resolve_imaging_procedure_code_key,
     imaging_impression_keywords,
     load_body_sites,
+    resolve_imaging_procedure_code_key,
 )
 from clinosim.modules.order.panel_grouping import load_panel_definitions
 from clinosim.modules.output.fhir_r4.demographics.patient import patient_ref

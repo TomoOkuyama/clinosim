@@ -251,8 +251,8 @@ def _build_imaging_study(
     # match across resources.
     body_site_snomed = _o(study, "body_site_snomed", "")
     from clinosim.modules.imaging.engine import (
-        resolve_imaging_procedure_code_key,
         load_body_sites,
+        resolve_imaging_procedure_code_key,
     )
 
     body_sites = load_body_sites()

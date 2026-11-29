@@ -30,9 +30,9 @@ from clinosim.modules._shared import ORDER_SET_ADMISSION_CARE, ORDER_SET_ADMISSI
 from clinosim.modules._shared import get_attr_or_key as _s
 from clinosim.modules.facility.hospital_state import delay_cap_min, load_hospital_operations
 from clinosim.modules.imaging.engine import (
-    resolve_imaging_procedure_code_key,
     load_body_sites,
     load_modalities,
+    resolve_imaging_procedure_code_key,
 )
 from clinosim.modules.order._imaging_result_timing import (
     IMAGING_MIN_TOTAL_DELAY_MIN,

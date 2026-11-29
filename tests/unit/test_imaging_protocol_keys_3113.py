@@ -14,9 +14,9 @@ from clinosim.codes import code_exists, display
 from clinosim.locale.loader import load_narrative_imaging
 from clinosim.locale.table import ImagingExamTable
 from clinosim.modules.imaging.engine import (
-    body_site_key_from_snomed,
     _expand_views_to_series,
     bedside_examination_names,
+    body_site_key_from_snomed,
     imaging_procedure_loinc,
 )
 from clinosim.modules.imaging.inference import infer_imaging_metadata
