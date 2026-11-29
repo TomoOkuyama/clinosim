@@ -18,6 +18,7 @@ from pathlib import Path
 from pydantic import BaseModel, ConfigDict, Field
 
 from clinosim.datafiles import load_data_yaml
+from clinosim.fired_counters import count
 from clinosim.types.encounter import Order, OrderStatus, OrderType
 
 
@@ -50,7 +51,9 @@ def is_maintenance_iv_fluid_name(name: str) -> bool:
     if not name.startswith(rules.order_display_prefix):
         return False
     detail = name[len(rules.order_display_prefix) :].lower()
-    return not any(marker.lower() in detail for marker in rules.excluded_detail_markers)
+    matched = not any(marker.lower() in detail for marker in rules.excluded_detail_markers)
+    count("order.maintenance_iv_fluid.name_matched", when=matched)
+    return matched
 
 
 def is_maintenance_iv_fluid(order: Order) -> bool:
@@ -75,15 +78,18 @@ def stop_maintenance_iv_fluid(
     for order in running:
         order.status = OrderStatus.STOPPED
         order.end_datetime = max(day_start, order.ordered_datetime)
+        count("order.maintenance_iv_fluid.stopped")
     return running
 
 
 def maintenance_iv_fluid_stopped(orders: Iterable[Order], at: datetime) -> bool:
     """Whether a maintenance IV-fluid order was stopped at or before ``at``."""
-    return any(
+    stopped = any(
         o.status == OrderStatus.STOPPED
         and o.end_datetime is not None
         and o.end_datetime <= at
         and is_maintenance_iv_fluid(o)
         for o in orders
     )
+    count("order.maintenance_iv_fluid.stop_seen", when=stopped)
+    return stopped

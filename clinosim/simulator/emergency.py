@@ -269,6 +269,7 @@ def ed_pediatric_dose_name(
     # The same age and charted weight a minor's inpatient doses use (Issue
     # #3004), with the postnatal age for the neonatal bands (Issue #3063).
     child = child_dosing(patient, encounter.encounter_id, when, country)
+    count("order.child_dosing.ed", when=child is not None)
     if child is None:
         weight = encounter_weight_kg(patient, encounter.encounter_id, encounter.admission_datetime, country)
         return pediatric_order_name(name, _age_months(patient, when), weight, country)

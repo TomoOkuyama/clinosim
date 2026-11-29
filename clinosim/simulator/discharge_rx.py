@@ -815,6 +815,7 @@ def build_discharge_rx(
         from clinosim.simulator.medication_pipeline import child_dosing
 
         child = child_dosing(patient, encounter_id, admission_time, country_key)
+        count("order.child_dosing.discharge", when=child is not None)
         if child is not None:
             for item in items:
                 item["dose"] = pediatric_dose_text(str(item.get("drug_name", "")), str(item.get("dose", "")), *child)

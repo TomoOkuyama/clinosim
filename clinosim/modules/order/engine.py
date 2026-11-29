@@ -21,6 +21,7 @@ from clinosim.codes.drugs import drug_ref, protocol_drug_name
 from clinosim.countries import country_slot
 from clinosim.country_profile import implementation, register_implementation
 from clinosim.datafiles import load_validated_yaml
+from clinosim.fired_counters import count
 from clinosim.locale.free_text import localize_drug_name
 from clinosim.locale.i18n import t
 from clinosim.locale.loader import order_test_display
@@ -376,6 +377,7 @@ def enrich_medication_order(order: Order, dose_str: str = "") -> Order:
         from clinosim.simulator.helpers import _determine_route
 
         order.route = _determine_route(order.display_name, order.clinical_intent or "")
+        count("order.route.enrichment")
     # Default frequency when a dose is set but no frequency was parsed: a
     # continuous infusion (a drip, a per-minute / per-hour rate) runs
     # continuously, like an order written "continuous" (Issue #2812); one

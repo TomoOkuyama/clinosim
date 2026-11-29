@@ -826,6 +826,7 @@ def _simulate_patient(
     from clinosim.simulator.medication_pipeline import child_dosing
 
     _child = child_dosing(patient, encounter.encounter_id, admission_time, country_key)
+    count("order.child_dosing.inpatient", when=_child is not None)
     # Issue #3434: a patient admitted through the ED has the work-up ordered
     # in the ED, [admission - admitted_ed_stay(), admission].
     ed_period = (

@@ -117,6 +117,7 @@ def permissive_windows(orders: Iterable[Order]) -> tuple[PermissiveWindow, ...]:
                 lysis,
             )
         )
+    count("order.permissive_hypertension.window", len(out))
     return tuple(out)
 
 
@@ -135,5 +136,6 @@ def permissive_hold_reason(
             continue
         limit = w.sbp_limit_thrombolysed_mmhg if any(t <= at for t in w.thrombolysis_times) else w.sbp_limit_mmhg
         if systolic_bp < limit:
+            count("order.permissive_hypertension.hold")
             return rules.reason
     return None

@@ -436,9 +436,13 @@ def _determine_route(drug_name: str, clinical_intent: str, drug_id: str = "") ->
     drug = get_drug(drug_id or drug_ref(drug_name))
     default = drug.default_route if drug is not None else ""
     if tokens & _IV_TOKENS:
-        return "IV"
-    if tokens & _SC_TOKENS or default == "SC":
-        return "SC"
-    if tokens & _IM_TOKENS:
-        return "IM"
-    return default or "PO"
+        route = "IV"
+    elif tokens & _SC_TOKENS or default == "SC":
+        route = "SC"
+    elif tokens & _IM_TOKENS:
+        route = "IM"
+    else:
+        route = default or "PO"
+    count("order.route.determined")
+    count(f"order.route.{route}")
+    return route
