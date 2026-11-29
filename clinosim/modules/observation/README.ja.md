@@ -127,6 +127,10 @@ from clinosim.modules.observation.ventricular_rate import (
     presenting_ventricular_rate,         # (spec, severity, encounter_id) -> float (回/分)、レートコントロール前のレート
     first_rate_control_dose,             # (spec, mars) -> datetime | None、レートコントロール薬クラスの最初の投与
     VentricularRateCourse,               # build(spec, severity, archetype, encounter_id, first_dose); .at(when) -> 回/分
+    ventricular_rate_course,             # (spec | None, severity, archetype, encounter_id, mars) -> VentricularRateCourse | None (Issue #4142)
+    ventricular_rate_uncontrolled,       # (spec | None, course | None, end_of_day) -> bool、discharge_below_bpm 以上のレート
+    ventricular_rate_blocks_release,     # (uncontrolled) -> bool — clinical_course.discharge_criteria の退院基準
+    ventricular_rate_keeps_at_ceiling,   # (uncontrolled, los_ceiling, max_los) -> bool — max_los まで引き留める
 )
 # 検査の真値と報告する eGFR (Issue #4143。simulator/lab_pipeline.py から移設)
 from clinosim.modules.observation.true_labs import (
@@ -315,6 +319,7 @@ clinosim/modules/observation/
 | HAI lab lift | [`clinosim/modules/hai/lab_lift.py`](../hai/lab_lift.py) | lift した WBC / CRP 値を `determine_flag` + `round_to_precision` で再 flag / 再 rounding。 |
 | Monitoring enricher | [`clinosim/modules/monitoring/enricher.py`](../monitoring/enricher.py) | 注入 monitoring lab に `canonical_lab_name`, `generate_lab_result`, `get_lab_unit`, `determine_flag` を使用。 |
 | Antibiotic module | [`clinosim/modules/antibiotic/__init__.py`](../antibiotic/__init__.py) | regimen coding のため `antibiotic_loinc_lookup` を消費。 |
+| 退院基準 | [`clinical_course/discharge_criteria.py`](../clinical_course/discharge_criteria.py) | `DISCHARGE_CRITERIA` の心室レートの項目 (`ventricular_rate_blocks_release`、`ventricular_rate_keeps_at_ceiling`)。日次ループはフラグを `ventricular_rate_uncontrolled` で求める (Issue #4142)。 |
 
 ## テスト
 

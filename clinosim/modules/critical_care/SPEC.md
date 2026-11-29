@@ -31,5 +31,8 @@ Decide the organ-support state of an inpatient stay: whether the patient is on s
 ### Escalation predicates (`escalation.py`)
 - The airway is secured when the consciousness impairment or the oxygenation impairment reaches its constant. Shock is a perfusion, taken as the drop below the patient's chronic baseline, under the shock constant, or an inflammation level at or above the distributive constant with a perfusion under its own maximum. ICU care is needed for the airway, for shock or when the oxygenation impairment reaches the high-flow constant. The six constants are in `_critical_care_thresholds.py` and were moved unchanged.
 
+### Discharge holds (`discharge_holds.py`)
+- Two named discharge criteria of `clinical_course.discharge_criteria` (Issue #4142). Ventilation: no early release on a hospital day the patient was on the ventilator or on NIV (`on_ventilator_or_niv` over the stay's `OxygenCourse`), and kept at the stay ceiling without a bound of its own. Vasoactive support: no early release on or within the observation days after an infusion, and kept at the ceiling while `los_ceiling < max_los + max_extension_days` (never without a `max_los`); whether an infusion ran is computed by the caller (`simulator/vasoactive_support.py`), and `max_extension_days` is passed in. The functions are side-effect free and draw nothing.
+
 ### Not in this module
 Vasoactive support and vasopressor initiation (they need the hold chain of the MAR, whose home is `drug_safety`, design section 5.1) and the lactate course (it stays with the AKI response until its own move).

@@ -40,6 +40,7 @@ from clinosim.modules.clinical_course.complication_actions import (
 )
 from clinosim.modules.clinical_course.complication_risk_conditions import ComplicationContext, in_drug_class
 from clinosim.modules.clinical_course.complications import build_complication
+from clinosim.modules.clinical_course.discharge_criteria import DISCHARGE_CRITERIA, DischargeInputs
 from clinosim.modules.clinical_course.engine import (
     apply_diagnosis_modifier,
     compute_diagnosis_effectiveness,
@@ -49,6 +50,7 @@ from clinosim.modules.clinical_course.engine import (
     natural_recovery_directive,
 )
 from clinosim.modules.code_status.engine import airway_declined
+from clinosim.modules.critical_care.discharge_holds import on_ventilator_or_niv
 from clinosim.modules.critical_care.escalation import airway_escalation_needed, icu_escalation_needed, in_shock
 from clinosim.modules.critical_care.icu_step_down import day_has_icu_support, step_down_day
 from clinosim.modules.critical_care.oxygen_course import OxygenCourse, oxygen_course_rules
@@ -67,7 +69,11 @@ from clinosim.modules.observation.fluid_balance_model import fluid_params, volum
 from clinosim.modules.observation.hemolysis_redraw import hemolysis_redraw_rules, is_hemolyzed
 from clinosim.modules.observation.order_routing import lab_analytes, lab_order_targets, placed_lab_analytes
 from clinosim.modules.observation.true_labs import patient_true_labs
-from clinosim.modules.observation.ventricular_rate import VentricularRateCourse, first_rate_control_dose
+from clinosim.modules.observation.ventricular_rate import (
+    VentricularRateCourse,
+    ventricular_rate_course,
+    ventricular_rate_uncontrolled,
+)
 from clinosim.modules.order.engine import (
     parse_dose_string,
     place_daily_lab_orders,
@@ -105,7 +111,6 @@ from clinosim.modules.renal.aki_response import (
     LactateCourse,
     aki_course,
     date_aki_complications,
-    discharge_extension_days,
     discharge_findings_unresolved,
     lactate_course,
 )
@@ -1380,26 +1385,19 @@ def _hold_oral_intake(stay: _Stay, run: _Run, day: int) -> None:
 
 
 def _ventricular_rate_course(stay: _Stay, run: _Run) -> VentricularRateCourse | None:
-    """The stay's ventricular-rate course when the protocol declares one
-    (Issue #3274), from the first rate-control dose given so far (today's
-    administrations are generated before today's vitals). Draws nothing."""
+    """The stay's ventricular-rate course (Issue #3274), from the first
+    rate-control dose given so far (today's administrations are generated
+    before today's vitals)."""
     spec = stay.protocol.ventricular_rate
-    if spec is None:
-        return None
-    return VentricularRateCourse.build(
-        spec, stay.severity, stay.archetype, stay.encounter_id, first_rate_control_dose(spec, run.mars)
-    )
+    return ventricular_rate_course(spec, stay.severity, stay.archetype, stay.encounter_id, run.mars)
 
 
 def _ventricular_rate_uncontrolled(stay: _Stay, run: _Run, day: int) -> bool:
-    """True while the stay's ventricular rate at the end of ``day`` is at or
-    above the protocol's ``discharge_below_bpm`` (Issue #3274); False for a
-    protocol without a ventricular rate. Draws nothing."""
-    course = _ventricular_rate_course(stay, run)
-    if course is None or stay.protocol.ventricular_rate is None:
-        return False
+    """Whether the stay's ventricular rate at the end of ``day`` is uncontrolled (Issue #3274)."""
     end_of_day = stay.admission_time + timedelta(days=day + 1)
-    return course.at(end_of_day) >= stay.protocol.ventricular_rate.discharge_below_bpm
+    return ventricular_rate_uncontrolled(
+        stay.protocol.ventricular_rate, _ventricular_rate_course(stay, run), end_of_day
+    )
 
 
 def _loop_diuretic_given(mars: list[MedicationAdministration], day_date: Any) -> bool:
@@ -2660,8 +2658,7 @@ def _run_daily_loop(
         _record_icu_support(stay, run, day)
         _update_ventilation(stay, run, day, last_day=day + 1 >= loop_days)
         _update_niv(stay, run, day, last_day=day + 1 >= loop_days)
-        day_start_dt = hospital_day_start(stay.admission_time, day)
-        ventilated = run.oxygen.ventilated_during(day_start_dt) or run.oxygen.niv_during(day_start_dt)
+        ventilated = on_ventilator_or_niv(run.oxygen, hospital_day_start(stay.admission_time, day))
         count("discharge.held.ventilation", when=ventilated)
         # Issue #3270: no discharge on or within the observation day after
         # vasopressor / inotrope support.
@@ -2671,48 +2668,42 @@ def _run_daily_loop(
         rate_uncontrolled = _ventricular_rate_uncontrolled(stay, run, day)
         count("discharge.held.ventricular_rate", when=rate_uncontrolled)
         # Issue #3281: nor while AKI is not recovering or a fever persists.
+        dialysis_recent = _renal_replacement_recent(run, day)
         unresolved = discharge_findings_unresolved(
-            run.aki, run.vitals, run.lab_results, dialysis_recent=_renal_replacement_recent(run, day)
+            run.aki, run.vitals, run.lab_results, dialysis_recent=dialysis_recent
         )
         count("discharge.held.findings_unresolved", when=unresolved)
+        # Issue #4142: the reasons above are the named discharge criteria.
+        criteria_inputs = DischargeInputs(
+            target_los=target_los,
+            max_los=max_los,
+            ventilated=ventilated,
+            on_vasoactive_support=on_support,
+            vasoactive_max_extension_days=vasoactive_weaning_rules().max_extension_days,
+            ventricular_rate_uncontrolled=rate_uncontrolled,
+            findings_unresolved=unresolved,
+            aki=run.aki,
+            vitals=run.vitals,
+            lab_results=run.lab_results,
+            dialysis_recent=dialysis_recent,
+        )
         # Early discharge: if state-based criteria met before target_los
         # (not for protocols whose recovery the physiology does not model,
         # e.g. psychiatric admissions, Issue #2132).
         if (
             day >= first_release_day
             and getattr(protocol, "state_based_discharge", True)
-            and not rate_uncontrolled
-            and not ventilated
+            and not any(c.blocks_release(criteria_inputs) for c in DISCHARGE_CRITERIA)
+            and _check_discharge_ready(run.state, day, country_key, symptom_floor)
         ):
-            if _check_discharge_ready(
-                run.state,
-                day,
-                country_key,
-                symptom_floor,
-                on_vasoactive_support=on_support,
-                findings_unresolved=unresolved,
-            ):
-                break  # actual_los = day + 1
+            break  # actual_los = day + 1
         if day + 1 >= los_ceiling:
-            if (
-                not ventilated
-                and not extend_stay_for_symptoms(
-                    run.state, los_ceiling, max_los, symptom_floor, on_vasoactive_support=on_support
-                )
-                and not (rate_uncontrolled and max_los is not None and los_ceiling < max_los)
+            # The gate's own state check, then the criteria in list order (the
+            # first that keeps the patient ends the evaluation).
+            if not extend_stay_for_symptoms(run.state, los_ceiling, max_los, symptom_floor) and not any(
+                c.keeps_at_ceiling(criteria_inputs, los_ceiling) for c in DISCHARGE_CRITERIA
             ):
-                # Issue #3281: one more day (at most ``max_extension_days``
-                # past the sampled stay) while AKI is not recovering or a
-                # fever persists.
-                if not (
-                    unresolved
-                    and los_ceiling
-                    < target_los
-                    + discharge_extension_days(
-                        run.aki, run.vitals, run.lab_results, dialysis_recent=_renal_replacement_recent(run, day)
-                    )
-                ):
-                    break
+                break
             count("discharge.ceiling_extended")
             los_ceiling += 1
 

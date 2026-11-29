@@ -331,6 +331,29 @@ def discharge_extension_days(
     return 0
 
 
+def findings_unresolved_blocks_release(unresolved: bool) -> bool:
+    """No early release while ``discharge_findings_unresolved`` holds (Issue #3281)."""
+    return unresolved
+
+
+def findings_unresolved_keeps_at_ceiling(
+    unresolved: bool,
+    los_ceiling: int,
+    target_los: int,
+    course: AkiCourse,
+    vitals: Iterable[VitalSignRecord],
+    results: Iterable[OrderResult] = (),
+    dialysis_recent: bool = False,
+) -> bool:
+    """Kept at the ceiling while the findings are unresolved, up to
+    ``target_los + discharge_extension_days(...)`` days (the fever cap or the
+    kidney cap). The cap is read only when the findings are unresolved; reading
+    it counts an ``aki.discharge_extension.*`` fired counter."""
+    return unresolved and los_ceiling < target_los + discharge_extension_days(
+        course, vitals, results, dialysis_recent=dialysis_recent
+    )
+
+
 def _field(rec: object, name: str) -> object:
     return rec.get(name) if isinstance(rec, dict) else getattr(rec, name, None)
 

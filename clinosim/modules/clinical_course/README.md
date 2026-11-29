@@ -121,7 +121,16 @@ from clinosim.modules.clinical_course.complication_actions import (  # moved fro
     declares_withheld_anticoagulation, is_intracranial_hemorrhage, complication_note_entry,
     ComplicationActionRules, TreatmentAction, RecurrenceRisk,  # models of the YAML
 )
+from clinosim.modules.clinical_course.discharge_criteria import (  # Issue #4142; RNG-free
+    DISCHARGE_CRITERIA,              # tuple[DischargeCriterion, ...] — the named discharge criteria, in evaluation order
+    DischargeCriterion,              # (name, blocks_release(inputs) -> bool, keeps_at_ceiling(inputs, los_ceiling) -> bool)
+    DischargeInputs,                 # the values of one hospital day the criteria read, built once by the day loop
+)
 ```
+
+### Adding a discharge criterion
+
+The reasons that block an inpatient's early release or keep the patient at the stay ceiling are the entries of `DISCHARGE_CRITERIA` in `discharge_criteria.py`; the day loop releases a patient early only when no entry blocks release and the state-based gate (`_check_discharge_ready`) is met, and keeps the patient one more day at the ceiling when the gate's own state check (`extend_stay_for_symptoms`) or any entry keeps them. To add a reason, write its two functions in the module that owns it (`<reason>_blocks_release(...)` and `<reason>_keeps_at_ceiling(..., los_ceiling, ...)`, with narrow explicit arguments, side-effect free and drawing nothing), add one `DischargeCriterion(name, blocks_release, keeps_at_ceiling)` entry that reads its arguments from `DischargeInputs`, and, when the reason needs a value the loop does not pass yet, add a field to `DischargeInputs` and fill it where the loop builds it (`simulator/daily_loop.py`, with a `discharge.held.<name>` fired counter next to the value). The owner module must not import the simulator. Entries are evaluated in list order and the evaluation stops at the first that keeps the patient; a criterion whose keep check counts a fired counter (the findings cap) goes last so that counter is unchanged. Pin the new reason with a row of `tests/unit/simulator/test_discharge_decision_characterization.py` and unit tests of its functions.
 
 ## Determinism
 
@@ -168,6 +177,7 @@ from clinosim.modules.clinical_course.complication_actions import (  # moved fro
 - `clinosim.modules.disease` — also `KNOWN_MODIFIER_CONDITIONS` (lazy, in-function import).
 - `clinosim.modules.disease.reference_ids` — `disease_yaml_path` (lazy import in `complication_entry.validate_complication_entries`, to name the file of a rejected block).
 - `clinosim.modules.clinical_course.complication_actions` (Issue #4145) — `clinosim.codes.drugs` (`drug_classes`, `drug_key`, `all_drug_ids`), `clinosim.codes.valuesets` (`has_condition`, lazy), `clinosim.fired_counters` (`count`), `clinosim.modules._shared` (`COMPLICATION_TREATMENT_ORDER_ID_MARKER`), `clinosim.modules.order.stop_marker` (`is_complication_hold`, `is_stop_marker`, `stopped_drug`), `clinosim.modules.order.absolute_dose` (`is_continuous_infusion`, lazy), `clinosim.modules.disease.protocol` (`load_disease_protocol`, lazy), `clinosim.locale.i18n` (`t`, lazy), `clinosim.types.encounter` (`Order`), `clinosim.types.drug_safety` (`SafetySkipEntry`, `SafetyVerdict`, lazy).
+- `clinosim.modules.clinical_course.discharge_criteria` (Issue #4142) — `clinosim.modules.critical_care.discharge_holds` (`ventilation_blocks_release`, `ventilation_keeps_at_ceiling`, `vasoactive_support_blocks_release`, `vasoactive_support_keeps_at_ceiling`), `clinosim.modules.observation.ventricular_rate` (`ventricular_rate_blocks_release`, `ventricular_rate_keeps_at_ceiling`), `clinosim.modules.renal.aki_response` (`AkiCourse`, `findings_unresolved_blocks_release`, `findings_unresolved_keeps_at_ceiling`), `clinosim.types.encounter` (`OrderResult`, `VitalSignRecord`).
 
 ## Constants and configuration
 
@@ -286,6 +296,9 @@ clinosim/modules/clinical_course/
                          WBC >= 15,000/uL or creatinine > 1.5 mg/dL; US oral vancomycin) and `stop_offending_antibiotic` (stop markers for the
                          running antibiotics but nitroimidazoles; no other systemic antibiotic at
                          discharge, the rest of the course continues); moved from simulator/ (Issue #4145)
+  discharge_criteria.py  the named discharge criteria of an inpatient stay (DISCHARGE_CRITERIA,
+                         DischargeCriterion, DischargeInputs); each function lives in its owner
+                         module (critical_care, observation, renal); no RNG (Issue #4142)
   reference_data/
     fallback_archetypes.yaml         six built-in archetypes (trajectory + probability)
     treatment_response.yaml          when a deteriorating course turns: response delay and
@@ -314,6 +327,7 @@ has no seed offset in `ENRICHER_SEED_OFFSETS`.
 |---|---|---|
 | Inpatient encounter | [`clinosim/simulator/inpatient.py`](../../simulator/inpatient.py) (`~L12`, `~L643`) | Calls `select_archetype` at admission, writes the result to `encounter.clinical_course_archetype`. |
 | Daily loop | [`clinosim/simulator/daily_loop.py`](../../simulator/daily_loop.py) (`~L21`) | Calls `get_daily_directive` → `compute_diagnosis_effectiveness` / `apply_diagnosis_modifier` → `natural_recovery_directive` per admission day and feeds the summed directive into `physiology.update`; calls `evaluate_complications` with a `ComplicationContext`. |
+| Discharge decision | [`clinosim/simulator/daily_loop.py`](../../simulator/daily_loop.py) (`_run_daily_loop`) | Builds `DischargeInputs` once per hospital day and evaluates `any(blocks_release)` / `any(keeps_at_ceiling)` over `DISCHARGE_CRITERIA` (Issue #4142). |
 | Disease-protocol integration | [`clinosim/modules/disease/protocol.py`](../disease/protocol.py) | Load-time runs `validate_archetype_modifiers`, `validate_course_archetypes` and `validate_complication_risk_factors` on every disease YAML. |
 | Complication block shape | [`clinosim/modules/disease/protocol.py`](../disease/protocol.py) | Load-time runs `validate_complication_entries` on every disease YAML (Issue #4138). |
 

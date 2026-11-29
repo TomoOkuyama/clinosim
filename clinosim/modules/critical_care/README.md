@@ -65,6 +65,12 @@ from clinosim.modules.critical_care.escalation import (
     in_shock,                  # (state) -> bool — shock-level or distributive shock, relative to the chronic baseline
     icu_escalation_needed,     # (state) -> bool — airway, shock or a high-flow oxygen requirement
 )
+from clinosim.modules.critical_care.discharge_holds import (  # discharge criteria (Issue #4142); RNG-free
+    on_ventilator_or_niv,      # (oxygen, day_start) -> bool — on the ventilator or NIV on or after day_start
+    ventilation_blocks_release, ventilation_keeps_at_ceiling,  # (ventilated) -> bool; kept without a bound
+    vasoactive_support_blocks_release,  # (on_support) -> bool
+    vasoactive_support_keeps_at_ceiling,  # (on_support, los_ceiling, max_los, max_extension_days) -> bool
+)
 ```
 
 ## Determinism
@@ -107,6 +113,7 @@ clinosim/modules/critical_care/
   oxygen_course.py                  the oxygen course of a stay, ventilation, NIV, flowmeter step
   icu_step_down.py                  ICU-level support per day and the step-down day
   escalation.py                     airway_escalation_needed, in_shock, icu_escalation_needed
+  discharge_holds.py                the ventilation and vasoactive-support discharge criteria (Issue #4142)
   _critical_care_thresholds.py      the six escalation constants
   _oxygen_therapy_thresholds.py     oxygen device-selection thresholds
   reference_data/
@@ -125,6 +132,7 @@ registered with `register_builtin_enrichers`.
 | Consumer | Where | Role |
 |---|---|---|
 | Inpatient daily loop | [`clinosim/simulator/daily_loop.py`](../../simulator/daily_loop.py) | The airway and ICU predicates after each day's physiology, `in_shock` for the vasopressor decision, the oxygen course across readings, the extubation and NIV rules, and the ICU step-down record. |
+| Discharge criteria | [`clinical_course/discharge_criteria.py`](../clinical_course/discharge_criteria.py) | The ventilation and vasoactive-support entries of `DISCHARGE_CRITERIA` (`discharge_holds.py`); the day loop computes the ventilation flag with `on_ventilator_or_niv` (Issue #4142). |
 | Terminal course | [`clinosim/simulator/terminal_course.py`](../../simulator/terminal_course.py) | The oxygen course of the final readings of a death. |
 | Vitals pipeline | [`clinosim/simulator/vitals_pipeline.py`](../../simulator/vitals_pipeline.py) | The oxygen course per reading, the ventilator and NIV rewrite, and the oxygen thresholds. |
 | Unknown-condition path | [`clinosim/simulator/unknown_condition.py`](../../simulator/unknown_condition.py) | An `OxygenCourse` across the stay's readings. |

@@ -10,6 +10,10 @@ import numpy as np
 import pytest
 
 from clinosim.codes.hl7_encounter import DischargeDisposition
+from clinosim.modules.critical_care.discharge_holds import (
+    vasoactive_support_blocks_release,
+    vasoactive_support_keeps_at_ceiling,
+)
 from clinosim.simulator.discharge_gate import (
     _check_discharge_ready,
     discharge_disposition_for,
@@ -198,10 +202,12 @@ def test_support_after_cutoff_running_or_recently_stopped() -> None:
     assert not vasoactive_support_after([ne], cutoff)
 
 
-def test_check_discharge_ready_is_false_while_on_vasoactive_support() -> None:
+def test_no_release_while_on_vasoactive_support() -> None:
+    # Issue #4142: vasoactive support is a named discharge criterion, checked before the state gate.
     state = PhysiologicalState()
     assert _check_discharge_ready(state, 5, "us")
-    assert not _check_discharge_ready(state, 5, "us", on_vasoactive_support=True)
+    assert vasoactive_support_blocks_release(True)
+    assert not vasoactive_support_blocks_release(False)
     assert unsafe_for_home(state, {}, on_vasoactive_support=True)
 
 
@@ -209,8 +215,9 @@ def test_stay_extends_past_max_los_while_on_support_up_to_the_cap() -> None:
     state = PhysiologicalState()
     cap = vasoactive_weaning_rules().max_extension_days
     assert not extend_stay_for_symptoms(state, 8, 8)
-    assert extend_stay_for_symptoms(state, 8, 8, on_vasoactive_support=True)
-    assert not extend_stay_for_symptoms(state, 8 + cap, 8, on_vasoactive_support=True)
+    assert vasoactive_support_keeps_at_ceiling(True, 8, 8, cap)
+    assert not vasoactive_support_keeps_at_ceiling(True, 8 + cap, 8, cap)
+    assert not vasoactive_support_keeps_at_ceiling(False, 8, 8, cap)
 
 
 def test_disposition_is_not_home_on_vasoactive_support() -> None:

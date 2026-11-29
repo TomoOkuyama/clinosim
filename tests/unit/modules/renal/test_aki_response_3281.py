@@ -17,6 +17,7 @@ from clinosim.modules.renal.aki_response import (
     aki_response_rules,
     discharge_findings_unresolved,
     fever_persists,
+    findings_unresolved_blocks_release,
     holds_for_aki,
     holds_for_lactate,
     lactate_course,
@@ -78,7 +79,9 @@ def test_fever_window() -> None:
 def test_gate_defers_discharge_for_findings() -> None:
     state = PhysiologicalState()
     assert _check_discharge_ready(state, 5, "us")
-    assert not _check_discharge_ready(state, 5, "us", findings_unresolved=True)
+    # Issue #4142: unresolved findings are a named discharge criterion, checked before the state gate.
+    assert findings_unresolved_blocks_release(True)
+    assert not findings_unresolved_blocks_release(False)
     assert discharge_disposition_for(state, {}, died=False) == DischargeDisposition.HOME
     bad = aki_course([_cr(0, 0.8), _cr(1, 1.5), _cr(2, 2.0)])
     assert discharge_findings_unresolved(bad, [])

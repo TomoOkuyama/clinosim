@@ -78,6 +78,8 @@ from clinosim.modules.renal.aki_response import (
     metabolic_findings_unresolved, # (results) -> bool — potassium / total CO2 of kidney failure
     discharge_findings_unresolved, # (course, vitals, results=(), dialysis_recent=False) -> bool
     discharge_extension_days,      # (course, vitals, results=(), dialysis_recent=False) -> int
+    findings_unresolved_blocks_release,   # (unresolved) -> bool — discharge criterion (Issue #4142)
+    findings_unresolved_keeps_at_ceiling, # (unresolved, los_ceiling, target_los, course, vitals, results=(), dialysis_recent=False) -> bool — kept up to target_los + discharge_extension_days
     aki_active_from_records,       # (records) -> bool — over OrderResult objects or their JSON dicts
     fever_persists_from_records,
     discharge_findings_unresolved_from_records,
@@ -181,6 +183,7 @@ registered with `register_builtin_enrichers`.
 | Antibiotic enricher (hospital-acquired infections) | [`clinosim/modules/antibiotic/enricher.py`](../antibiotic/enricher.py) | `apply_renal_dose` and `keeps_first_dose` when an empirical or narrowed HAI order is written (Issue #4019). |
 | VTE prophylaxis | [`clinosim/modules/prophylaxis/engine.py`](../prophylaxis/engine.py) | `cockcroft_gault` (unguarded) for the enoxaparin renal dose (Issue #4136). |
 | Narrative | [`clinosim/modules/document/narrative/`](../document/narrative/README.md) | `*_from_records` gates of the discharge instructions and the nursing discharge line. |
+| Discharge criteria | [`clinical_course/discharge_criteria.py`](../clinical_course/discharge_criteria.py) | The unresolved-findings entry of `DISCHARGE_CRITERIA` (`findings_unresolved_blocks_release`, `findings_unresolved_keeps_at_ceiling`, Issue #4142). |
 
 ## Testing
 

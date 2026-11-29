@@ -135,6 +135,10 @@ from clinosim.modules.observation.ventricular_rate import (
     presenting_ventricular_rate,         # (spec, severity, encounter_id) -> float (beats/min), the rate before rate control
     first_rate_control_dose,             # (spec, mars) -> datetime | None, earliest given dose of a rate-control class
     VentricularRateCourse,               # build(spec, severity, archetype, encounter_id, first_dose); .at(when) -> beats/min
+    ventricular_rate_course,             # (spec | None, severity, archetype, encounter_id, mars) -> VentricularRateCourse | None (Issue #4142)
+    ventricular_rate_uncontrolled,       # (spec | None, course | None, end_of_day) -> bool, the rate at or above discharge_below_bpm
+    ventricular_rate_blocks_release,     # (uncontrolled) -> bool — discharge criterion of clinical_course.discharge_criteria
+    ventricular_rate_keeps_at_ceiling,   # (uncontrolled, los_ceiling, max_los) -> bool — kept up to max_los
 )
 # True lab values and the reported eGFR (Issue #4143; moved from simulator/lab_pipeline.py)
 from clinosim.modules.observation.true_labs import (
@@ -333,6 +337,7 @@ and run in different stages, so there is no conflict.
 | HAI lab lift | [`clinosim/modules/hai/lab_lift.py`](../hai/lab_lift.py) | Re-flags / re-rounds lifted WBC / CRP values via `determine_flag` + `round_to_precision`. |
 | Monitoring enricher | [`clinosim/modules/monitoring/enricher.py`](../monitoring/enricher.py) | Uses `canonical_lab_name`, `generate_lab_result`, `get_lab_unit`, `determine_flag` for injected monitoring labs. |
 | Antibiotic module | [`clinosim/modules/antibiotic/__init__.py`](../antibiotic/__init__.py) | Consumes `antibiotic_loinc_lookup` for regimen coding. |
+| Discharge criteria | [`clinical_course/discharge_criteria.py`](../clinical_course/discharge_criteria.py) | The ventricular-rate entry of `DISCHARGE_CRITERIA` (`ventricular_rate_blocks_release`, `ventricular_rate_keeps_at_ceiling`); the day loop computes the flag with `ventricular_rate_uncontrolled` (Issue #4142). |
 
 ## Testing
 
