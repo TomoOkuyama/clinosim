@@ -2723,6 +2723,11 @@
 <td><code>modules/output/fhir_r4/lib/inline_bb.py</code> (<code>_bb_medication_requests</code>、<code>protected</code> を取る <code>_dedup_medication_requests</code>)、<code>modules/output/fhir_r4/medications/medications.py::_dedup_same_class_orders</code></td>
 <td><code>tests/unit/output/test_every_order_own_request_4070.py</code>、<code>tests/invariants/medication.py::administration_violations</code> (FHIR 層、<code>medication.administration_after_order_end</code>)</td>
 </tr>
+<tr>
+<td>MAR は <code>administer_from</code> を持つオーダーを、その日付ではなくその時刻から投与する (Issue #4071)。ヘパリンの導入期間後の経口抗凝固薬と、静注期間後の経口への切り替えは、数日後の発症時の指示時刻 (13:00) から始まるので、その日のその時刻より前の定時枠は投与せず、初回投与はその時刻以後の最初の定時枠とし (その日に枠が残っていなければ翌日の最初の枠)、投与時刻のばらつきも前側はオーダー時刻と同じくその時刻で止める。ローディング量と一緒に書く維持量のオーダーは 0 時に始まり、最初の定時枠を保つ。記載された投与期間の日数は、引き続き <code>administer_from</code> の日から日単位で数える。定時枠は乱数を引かない (投与のハッシュのみ) ので、どの乱数列も動かない。</td>
+<td><code>medication_pipeline.py::_generate_mar</code></td>
+<td><code>tests/unit/simulator/test_mar_not_before_administer_from_4071.py</code>、<code>tests/invariants/</code> (コホート、夜間)</td>
+</tr>
 </tbody>
 </table>
 <h2 id="5-オーダーの中止">5. オーダーの中止<a class="headerlink" href="#5-オーダーの中止" title="Permanent link">&para;</a></h2>

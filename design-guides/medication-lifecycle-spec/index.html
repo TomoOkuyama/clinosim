@@ -2723,6 +2723,11 @@
 <td><code>modules/output/fhir_r4/lib/inline_bb.py</code> (<code>_bb_medication_requests</code>, <code>_dedup_medication_requests</code> with <code>protected</code>), <code>modules/output/fhir_r4/medications/medications.py::_dedup_same_class_orders</code></td>
 <td><code>tests/unit/output/test_every_order_own_request_4070.py</code>, <code>tests/invariants/medication.py::administration_violations</code> (FHIR layer, <code>medication.administration_after_order_end</code>)</td>
 </tr>
+<tr>
+<td>The MAR gives an order with an <code>administer_from</code> from that timestamp, not from its date (Issue #4071): the oral anticoagulant after a heparin lead-in and the oral step-down after an IV course start at the onset order time (13:00) some days later, so a slot of that day before the time is not given, the first dose is the first scheduled slot at or after it (the next day's first slot when none is left on its day), and the early side of the timing jitter stops at it, as it stops at the order time. A maintenance order written with a loading dose starts at midnight and keeps its first slot. The course length of a stated duration is still counted in days from the day of <code>administer_from</code>. The slots draw no random number (hashes of the administration only), so no stream moves.</td>
+<td><code>medication_pipeline.py::_generate_mar</code></td>
+<td><code>tests/unit/simulator/test_mar_not_before_administer_from_4071.py</code>, <code>tests/invariants/</code> (cohort, nightly)</td>
+</tr>
 </tbody>
 </table>
 <h2 id="5-stopping-orders">5. Stopping orders<a class="headerlink" href="#5-stopping-orders" title="Permanent link">&para;</a></h2>
