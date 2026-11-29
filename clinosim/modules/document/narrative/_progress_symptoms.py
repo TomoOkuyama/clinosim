@@ -1,7 +1,9 @@
 """The respiratory symptom a daily progress note's Subjective states (Issue
 #3454): how breathing is going, from the respiratory rate, SpO2 and oxygen
 therapy of the latest reading of the note's period against the previous
-period's, for the diseases of ``progress_symptoms.yaml``. The CIF holds no
+period's, for the diseases of ``progress_symptoms.yaml``. New / resolved is
+decided by ``finding_states`` (entry limit and exit margin of
+``progress_exam.yaml``, Issue #4016), as in the Objective. The CIF holds no
 cough, wheeze or sputum, so none is stated.
 Data: ``reference_data/progress_symptoms.yaml``."""
 
@@ -66,12 +68,30 @@ def _min_change(vital: str) -> float:
     raise ValueError(f"progress_exam.yaml: no min_change for course item {vital!r}")
 
 
-def _breathing_abnormal(states: dict[str, set[str]]) -> bool:
-    return (
-        "high" in states.get("respiratory_rate", set())
-        or "low" in states.get("spo2", set())
-        or "high" in states.get("on_oxygen", set())
-    )
+# The course items of ``progress_exam.yaml`` that make up breathing, and the
+# ``finding_states`` states that say a finding is present at the latest reading
+# (``_PRESENT``) or was present, or still within its exit margin, over the
+# previous period (``_PRIOR``).
+_BREATHING_ITEMS = (("respiratory_rate", "high"), ("spo2", "low"), ("on_oxygen", "high"))
+_PRESENT = frozenset({"new", "persisting", "unobserved_before"})
+_PRIOR = frozenset({"persisting", "improving", "resolved", "borderline"})
+
+
+def _breathing_state(states: dict[tuple[str, str], str]) -> str:
+    """The one state of the breathing line from the ``finding_states`` of its
+    items (Issue #4016): the Subjective says new / resolved exactly when the
+    Objective's findings do, with the same entry limit and exit margin.
+    ``"stable"`` when nothing is present and no course is to be stated (a value
+    inside the exit margin is borderline, neither resolved nor new)."""
+    seen = {states.get(item, "unknown") for item in _BREATHING_ITEMS}
+    now, prior = bool(seen & _PRESENT), bool(seen & _PRIOR)
+    if now and prior:
+        return "present_both"
+    if now:
+        return "new" if "new" in seen else "present"
+    if "improving" in seen:
+        return "improving"
+    return "resolved" if "resolved" in seen and "borderline" not in seen else "stable"
 
 
 def _direction(prev: dict[str, Any], cur: dict[str, Any], prev_oxygen: bool, cur_oxygen: bool) -> int:
@@ -108,7 +128,7 @@ def respiratory_symptom_line(ctx: NarrativeContext, today: list, prev: list) -> 
     """How breathing is going since the previous period, or ``""`` for a
     disease outside the respiratory group or a period without a reading.
     Dyspnea is named only for a disease whose chief complaint is dyspnea."""
-    from clinosim.modules.document.narrative._progress_exam import current_states
+    from clinosim.modules.document.narrative._progress_state import finding_states
     from clinosim.modules.document.narrative._vitals_line import latest_vitals_set
 
     rules = progress_symptom_rules().respiratory
@@ -126,10 +146,9 @@ def respiratory_symptom_line(ctx: NarrativeContext, today: list, prev: list) -> 
     family = "dyspnea" if any(term.lower() in complaint for term in terms) else "status"
 
     cur, before = latest_vitals_set(today), latest_vitals_set(prev) if prev else {}
-    now_abnormal = _breathing_abnormal(current_states(ctx, today))
-    prev_abnormal = bool(prev) and _breathing_abnormal(current_states(ctx, prev))
     detail = _detail(before, cur, lang, with_prev=bool(prev))
-    if now_abnormal and prev_abnormal:
+    state = _breathing_state(finding_states(ctx, today, prev))
+    if state == "present_both":
         move = _direction(
             before,
             cur,
@@ -137,10 +156,6 @@ def respiratory_symptom_line(ctx: NarrativeContext, today: list, prev: list) -> 
             bool(_o(cur, "on_supplemental_oxygen", False)),
         )
         state = {1: "improving", -1: "worsening", 0: "persistent"}[move]
-    elif now_abnormal:
-        state = "new" if prev else "present"
-    elif prev_abnormal:
-        state = "resolved"
-    else:
+    if state == "stable":
         return t("progress.resp_status_stable", lang, detail=detail)
     return t(f"progress.resp_{family}_{state}", lang, detail=detail)

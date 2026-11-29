@@ -284,7 +284,7 @@ clinosim/modules/document/narrative/
   _progress_course.py                      post_procedure_line / lab_course_lines / diet_line / rehab_line / discharge_planning_line — the hospital course in the daily note
   _progress_state.py                       finding_states — one state per vital finding of a daily note, with a borderline band between the entry limit and the `exit_margin` (Issue #3964)
   _progress_exam.py                        progress_exam_findings / course_line / consciousness_assessment_line / agreeing_clauses — the daily note's exam and course against the period's vitals
-  _progress_symptoms.py                    respiratory_symptom_line — the breathing course in the daily note's Subjective
+  _progress_symptoms.py                    respiratory_symptom_line — the breathing course in the daily note's Subjective, new / resolved by the same `finding_states` as the Objective (Issue #4016)
   _outpatient_results.py                   known_labs / latest_lab_stage / note_time — the results and chronic stages known at an outpatient note
   _interval_events.py                      interval_event_line — the admissions and ED visits since the previous visit (Issue #3407)
   _next_visit.py                           next_visit_days — the scheduled next visit (Issue #3465)
