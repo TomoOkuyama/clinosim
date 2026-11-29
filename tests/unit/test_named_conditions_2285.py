@@ -13,7 +13,7 @@ from clinosim.modules.disease.protocol import load_all_disease_protocols
 from clinosim.modules.disease.severity import (
     EVALUABLE_CONDITIONS,
     RESERVED_INTRINSIC_CONDITIONS,
-    _evaluate_condition,
+    evaluate_condition,
 )
 from clinosim.types.clinical import PhysiologicalState
 from clinosim.types.patient import ChronicCondition
@@ -55,14 +55,14 @@ def test_both_evaluators_agree_for_every_named_condition(name: str) -> None:
     for codes, expected in (((code,), True), (("Z00.0",), False)):
         person, patient = _person(*codes), _patient(*codes)
         assert has_condition(person, name) is expected
-        assert _evaluate_condition(name, person) is expected
+        assert evaluate_condition(name, person) is expected
         assert _evaluate_risk_condition(name, state, patient, day=1, severity="mild") is expected
 
 
 def test_immunosuppressed_is_the_same_for_severity_and_complications() -> None:
     state = PhysiologicalState()
     for code in ("D84.9", "Z94.0", "B20"):
-        assert _evaluate_condition("immunosuppressed", _person(code))
+        assert evaluate_condition("immunosuppressed", _person(code))
         assert _evaluate_risk_condition("immunosuppressed", state, _patient(code), day=1, severity="mild")
-    assert not _evaluate_condition("immunosuppressed", _person("I10"))
+    assert not evaluate_condition("immunosuppressed", _person("I10"))
     assert not _evaluate_risk_condition("immunosuppressed", state, _patient("I10"), day=1, severity="mild")

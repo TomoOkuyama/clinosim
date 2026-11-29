@@ -9,7 +9,7 @@ from clinosim.modules.disease.severity import (
     KNOWN_MODIFIER_CONDITIONS,
     RESERVED_INTRINSIC_CONDITIONS,
     _apply_modifiers,
-    _evaluate_condition,
+    evaluate_condition,
 )
 
 pytestmark = pytest.mark.unit
@@ -50,12 +50,12 @@ def test_vocabulary_partition():
     ],
 )
 def test_evaluable_conditions(cond, person_kw, expected):
-    assert _evaluate_condition(cond, _person(**person_kw)) is expected
+    assert evaluate_condition(cond, _person(**person_kw)) is expected
 
 
 def test_reserved_intrinsic_never_fires():
     assert "anterior_wall_MI" in RESERVED_INTRINSIC_CONDITIONS
-    assert _evaluate_condition("anterior_wall_MI", _person()) is False
+    assert evaluate_condition("anterior_wall_MI", _person()) is False
 
 
 def test_apply_modifiers_shifts_named_category():

@@ -85,7 +85,7 @@ from clinosim.modules.clinical_course._complication_risk_conditions import (
     resolve_context_condition,
 )
 from clinosim.modules.disease.severity import EVALUABLE_CONDITIONS as PERSON_CONDITIONS
-from clinosim.modules.disease.severity import _evaluate_condition as _severity_condition
+from clinosim.modules.disease.severity import evaluate_condition
 from clinosim.modules.physiology.engine import canonical_state_vars
 from clinosim.types.clinical import StateChangeDirective
 from clinosim.types.patient import PatientPhysiologicalProfile
@@ -224,7 +224,7 @@ def _eval_archetype_condition(condition: str, profile: Any, patient: Any) -> boo
         else:
             return False
         return bool(_OPS[op](val, num))
-    return _severity_condition(condition, patient)
+    return evaluate_condition(condition, patient)
 
 
 def _apply_archetype_modifiers(
@@ -584,7 +584,7 @@ def _patient_codes(patient: Any) -> list[str]:
 
 
 def _person_view(patient: Any) -> Any:
-    """``severity._evaluate_condition`` expects ICD strings in ``chronic_conditions``;
+    """``severity.evaluate_condition`` expects ICD strings in ``chronic_conditions``;
     inpatient patients carry ``ChronicCondition`` objects."""
     from types import SimpleNamespace
 
@@ -675,7 +675,7 @@ def _evaluate_risk_condition(
         if condition in ("malnutrition", "baseline_malnutrition"):
             return 0 < float(getattr(patient, "bmi", 0.0) or 0.0) < MALNUTRITION_BMI_MAX
         if condition in PERSON_CONDITIONS:
-            return _severity_condition(condition, _person_view(patient))
+            return evaluate_condition(condition, _person_view(patient))
     except (ValueError, AttributeError):
         pass
     return False
