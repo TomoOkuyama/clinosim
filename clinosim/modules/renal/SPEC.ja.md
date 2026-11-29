@@ -37,6 +37,7 @@
 - 直近のクレアチニンが定義を満たす間、保留対象薬の予定投与は保留し、退院時も同じ薬剤を処方から外す。乳酸が保留閾値以上の間はメトホルミンも保留する。
 - AKI 合併症は、定義を満たした最初のクレアチニンの時点を発症とし、日次ループが記録した日より前にはせず、入院中のどのクレアチニンも満たさないときは記録しない。
 - 退院判定は、AKI が回復に向かっていない、発熱が続く、腎不全のカリウム・総 CO2 が続く、直近に血液透析を行った、のいずれかの間、延長上限の範囲で入院を続ける。上限に達した入院は施設への退院で終わる。値と出典は `reference_data/aki_response.yaml`。
+- これらの所見は `clinical_course.discharge_criteria` の最後の名前付き退院基準である (Issue #4142)。`findings_unresolved_blocks_release` は所見が続く間の早期退院を妨げ、`findings_unresolved_keeps_at_ceiling` は `los_ceiling < target_los + discharge_extension_days(...)` の間 (発熱が続く間は発熱の上限、それ以外は腎の上限) 入院期間の上限で引き留める。上限は所見が未解決のときだけ読む。
 
 ### 腎代替療法 (`renal_replacement.py`)
 - その日のカリウムまたは総 CO2 が適応を満たし、腎機能が回復しておらず、適応が `medical_response_days` 日前に既にあった入院日に透析 1 回が必要になる。1 回の実施で有効クリアランスが上がり、効果が薄れるとともに検査値が戻る。値と出典は `reference_data/renal_replacement.yaml`。

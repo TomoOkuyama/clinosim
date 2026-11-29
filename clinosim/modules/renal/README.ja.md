@@ -71,6 +71,8 @@ from clinosim.modules.renal.aki_response import (
     metabolic_findings_unresolved, # (results) -> bool — 腎不全のカリウム・総 CO2
     discharge_findings_unresolved, # (course, vitals, results=(), dialysis_recent=False) -> bool
     discharge_extension_days,      # (course, vitals, results=(), dialysis_recent=False) -> int
+    findings_unresolved_blocks_release,   # (unresolved) -> bool — 退院基準 (Issue #4142)
+    findings_unresolved_keeps_at_ceiling, # (unresolved, los_ceiling, target_los, course, vitals, results=(), dialysis_recent=False) -> bool — target_los + discharge_extension_days まで引き留める
     aki_active_from_records,       # (records) -> bool — OrderResult または JSON dict に対して
     fever_persists_from_records,
     discharge_findings_unresolved_from_records,
@@ -168,6 +170,7 @@ clinosim/modules/renal/
 | 抗菌薬 enricher (院内感染) | [`clinosim/modules/antibiotic/enricher.py`](../antibiotic/enricher.py) | HAI の empirical / narrowed order を書くときの `apply_renal_dose`・`keeps_first_dose` (Issue #4019)。 |
 | VTE 予防 | [`clinosim/modules/prophylaxis/engine.py`](../prophylaxis/engine.py) | エノキサパリンの腎機能別用量のための `cockcroft_gault` (端を守らない方針、Issue #4136)。 |
 | Narrative | [`clinosim/modules/document/narrative/`](../document/narrative/README.ja.md) | 退院指導と看護の退院行の `*_from_records` 判定。 |
+| 退院基準 | [`clinical_course/discharge_criteria.py`](../clinical_course/discharge_criteria.py) | `DISCHARGE_CRITERIA` の未解決所見の項目 (`findings_unresolved_blocks_release`、`findings_unresolved_keeps_at_ceiling`、Issue #4142)。 |
 
 ## テスト
 

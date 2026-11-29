@@ -112,7 +112,16 @@ from clinosim.modules.clinical_course.complication_actions import (  # simulator
     declares_withheld_anticoagulation, is_intracranial_hemorrhage, complication_note_entry,
     ComplicationActionRules, TreatmentAction, RecurrenceRisk,  # YAML のモデル
 )
+from clinosim.modules.clinical_course.discharge_criteria import (  # Issue #4142、RNG を使わない
+    DISCHARGE_CRITERIA,              # tuple[DischargeCriterion, ...] — 名前付きの退院基準 (評価順)
+    DischargeCriterion,              # (name, blocks_release(inputs) -> bool, keeps_at_ceiling(inputs, los_ceiling) -> bool)
+    DischargeInputs,                 # 基準が読む入院日の値。日次ループが 1 日 1 回作る
+)
 ```
+
+### 退院基準の追加
+
+入院患者の早期退院を妨げる理由、または入院期間の上限で引き留める理由は、`discharge_criteria.py` の `DISCHARGE_CRITERIA` の項目である。日次ループは、退院を妨げる項目が一つもなく状態に基づく判定 (`_check_discharge_ready`) を満たすときだけ早期退院させ、上限では判定自身の状態チェック (`extend_stay_for_symptoms`) またはいずれかの項目が引き留めるとき 1 日延長する。理由を加えるには、その理由を担当するモジュールに 2 つの関数 (`<reason>_blocks_release(...)` と `<reason>_keeps_at_ceiling(..., los_ceiling, ...)`。狭い明示的な引数を取り、副作用がなく、乱数を引かない) を書き、引数を `DischargeInputs` から読む `DischargeCriterion(name, blocks_release, keeps_at_ceiling)` の項目を 1 つ加える。ループがまだ渡していない値が必要なら、`DischargeInputs` にフィールドを加え、ループがそれを作る箇所 (`simulator/daily_loop.py`) で値を入れる (値の隣に `discharge.held.<name>` の fired counter を置く)。担当モジュールは simulator を import しない。項目はリストの順に評価し、引き留める最初の項目で評価を止める。引き留めの判定で fired counter を数える基準 (所見の上限) は、そのカウンタが変わらないよう最後に置く。新しい理由は `tests/unit/simulator/test_discharge_decision_characterization.py` の行と、その関数の単体テストで固定する。
 
 ## 決定論
 
@@ -155,6 +164,7 @@ from clinosim.modules.clinical_course.complication_actions import (  # simulator
 - `clinosim.modules.disease` — 追加で `KNOWN_MODIFIER_CONDITIONS`（関数内の遅延 import）。
 - `clinosim.modules.disease.reference_ids` — `disease_yaml_path`（`complication_entry.validate_complication_entries` 内の遅延 import。拒否したブロックのファイル名を示すため）。
 - `clinosim.modules.clinical_course.complication_actions` (Issue #4145) — `clinosim.codes.drugs` (`drug_classes`, `drug_key`, `all_drug_ids`)、`clinosim.codes.valuesets` (`has_condition`、lazy)、`clinosim.fired_counters` (`count`)、`clinosim.modules._shared` (`COMPLICATION_TREATMENT_ORDER_ID_MARKER`)、`clinosim.modules.order.stop_marker` (`is_complication_hold`, `is_stop_marker`, `stopped_drug`)、`clinosim.modules.order.absolute_dose` (`is_continuous_infusion`、lazy)、`clinosim.modules.disease.protocol` (`load_disease_protocol`、lazy)、`clinosim.locale.i18n` (`t`、lazy)、`clinosim.types.encounter` (`Order`)、`clinosim.types.drug_safety` (`SafetySkipEntry`, `SafetyVerdict`、lazy)。
+- `clinosim.modules.clinical_course.discharge_criteria` (Issue #4142) — `clinosim.modules.critical_care.discharge_holds` (`ventilation_blocks_release`, `ventilation_keeps_at_ceiling`, `vasoactive_support_blocks_release`, `vasoactive_support_keeps_at_ceiling`)、`clinosim.modules.observation.ventricular_rate` (`ventricular_rate_blocks_release`, `ventricular_rate_keeps_at_ceiling`)、`clinosim.modules.renal.aki_response` (`AkiCourse`, `findings_unresolved_blocks_release`, `findings_unresolved_keeps_at_ceiling`)、`clinosim.types.encounter` (`OrderResult`, `VitalSignRecord`)。
 
 ## 定数と設定
 
@@ -259,6 +269,9 @@ clinosim/modules/clinical_course/
                          経口 125 mg 1 日 4 回 10 日間。米国はバンコマイシン経口) と
                          `stop_offending_antibiotic` (ニトロイミダゾール以外の実行中の抗菌薬に
                          中止マーカー。退院処方には他の全身抗菌薬を載せず、投与の残りを継続)。simulator/ から移動 (Issue #4145)
+  discharge_criteria.py  入院の名前付き退院基準 (DISCHARGE_CRITERIA、DischargeCriterion、
+                         DischargeInputs)。各関数は担当モジュール (critical_care、observation、
+                         renal) にある。RNG を使わない (Issue #4142)
   reference_data/
     fallback_archetypes.yaml         built-in 6 archetype (trajectory + 確率)
     treatment_response.yaml          悪化型経過が反転する時点: 反応遅延日数と炎症の最小低下量
@@ -285,6 +298,7 @@ disease YAML (`clinosim/modules/disease/reference_data/`) に在る。
 | --- | --- | --- |
 | Inpatient encounter | [`clinosim/simulator/inpatient.py`](../../simulator/inpatient.py) (`L12`, `L643` 付近) | 入院時に `select_archetype` を呼び、結果を `encounter.clinical_course_archetype` に書き込む。 |
 | Daily loop | [`clinosim/simulator/daily_loop.py`](../../simulator/daily_loop.py) (`L21` 付近) | 入院日ごとに `get_daily_directive` → `compute_diagnosis_effectiveness` / `apply_diagnosis_modifier` → `natural_recovery_directive` を呼び、合算 directive を `physiology.update` に渡す。`ComplicationContext` 付きで `evaluate_complications` を呼ぶ。 |
+| 退院判定 | [`clinosim/simulator/daily_loop.py`](../../simulator/daily_loop.py) (`_run_daily_loop`) | 入院日ごとに `DischargeInputs` を 1 回作り、`DISCHARGE_CRITERIA` に対して `any(blocks_release)` / `any(keeps_at_ceiling)` を評価する (Issue #4142)。 |
 | Disease-protocol integration | [`clinosim/modules/disease/protocol.py`](../disease/protocol.py) | 全 disease YAML に対し load 時に `validate_archetype_modifiers`、`validate_course_archetypes`、`validate_complication_risk_factors` を実行。 |
 | Complication block shape | [`clinosim/modules/disease/protocol.py`](../disease/protocol.py) | 全 disease YAML に対し load 時に `validate_complication_entries` を実行 (Issue #4138)。 |
 

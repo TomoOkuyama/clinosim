@@ -59,6 +59,12 @@ from clinosim.modules.critical_care.escalation import (
     in_shock,                  # (state) -> bool — 慢性の基準値に対するショック・分布性ショック
     icu_escalation_needed,     # (state) -> bool — 気道・ショック・高流量酸素の必要
 )
+from clinosim.modules.critical_care.discharge_holds import (  # 退院基準 (Issue #4142)、RNG を使わない
+    on_ventilator_or_niv,      # (oxygen, day_start) -> bool — day_start 以降に人工呼吸器または NIV
+    ventilation_blocks_release, ventilation_keeps_at_ceiling,  # (ventilated) -> bool。上限なく引き留める
+    vasoactive_support_blocks_release,  # (on_support) -> bool
+    vasoactive_support_keeps_at_ceiling,  # (on_support, los_ceiling, max_los, max_extension_days) -> bool
+)
 ```
 
 ## 決定論
@@ -98,6 +104,7 @@ clinosim/modules/critical_care/
   oxygen_course.py                  入院の酸素経過・人工呼吸・NIV・流量計の刻み
   icu_step_down.py                  日ごとの ICU 水準の支持と退室日
   escalation.py                     airway_escalation_needed, in_shock, icu_escalation_needed
+  discharge_holds.py                人工呼吸と昇圧薬・強心薬の退院基準 (Issue #4142)
   _critical_care_thresholds.py      判定の 6 定数
   _oxygen_therapy_thresholds.py     酸素デバイス選択の閾値
   reference_data/
@@ -119,6 +126,7 @@ clinosim/modules/critical_care/
 | バイタル pipeline | [`clinosim/simulator/vitals_pipeline.py`](../../simulator/vitals_pipeline.py) | 測定ごとの酸素経過、人工呼吸器・NIV への書き換え、酸素の閾値。 |
 | 不明病名の経路 | [`clinosim/simulator/unknown_condition.py`](../../simulator/unknown_condition.py) | 入院の測定を通した `OxygenCourse`。 |
 | デバイス抜去 | [`clinosim/modules/device/device_removal.py`](../device/device_removal.py) | `icu_escalation_needed` と人工呼吸・NIV の規則。 |
+| 退院基準 | [`clinical_course/discharge_criteria.py`](../clinical_course/discharge_criteria.py) | `DISCHARGE_CRITERIA` の人工呼吸と昇圧薬・強心薬の項目 (`discharge_holds.py`)。日次ループは人工呼吸のフラグを `on_ventilator_or_niv` で求める (Issue #4142)。 |
 
 ## テスト
 

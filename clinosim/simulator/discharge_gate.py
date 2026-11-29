@@ -66,7 +66,6 @@ from clinosim.simulator._discharge_gate_thresholds import (
     READMISSION_SEVERITY_LIFT_MAX,
     READMISSION_SEVERITY_LIFT_MIN,
 )
-from clinosim.simulator.vasoactive_support import vasoactive_weaning_rules
 from clinosim.types.clinical import PhysiologicalState
 from clinosim.types.output import CIFPatientRecord
 
@@ -201,9 +200,6 @@ def _check_discharge_ready(
     day: int,
     country_key: str,
     symptom_floor: dict[str, float] | None = None,
-    *,
-    on_vasoactive_support: bool = False,
-    findings_unresolved: bool = False,
 ) -> bool:
     """Check if patient meets state-based discharge criteria.
 
@@ -211,22 +207,21 @@ def _check_discharge_ready(
     hemodynamically stable (perfusion), no acute organ dysfunction.
     The thresholds are the country's (``locale/<cc>/care_practice.yaml``
     ``discharge_criteria``): JP stricter, US earlier discharge once clinically
-    stable. Never while on vasopressor / inotrope support or within the
-    observation period after it (``on_vasoactive_support``, Issue #3270), nor
-    while acute kidney injury has not begun to recover or a fever persists
-    (``findings_unresolved``, Issue #3281).
+    stable. The reasons that block a release whatever the state (vasoactive
+    support, unresolved AKI or fever, ventilation, an uncontrolled ventricular
+    rate) are the named criteria of ``clinical_course.discharge_criteria``
+    (Issue #4142), which the day loop checks before this gate.
     """
     # anemia_level < 0.60 ≈ Hgb > 7.0 g/dL for females and > 8.7 for males —
     # no patient should be discharged with Hgb below transfusion trigger.
     anemia_ok = state.anemia_level < DISCHARGE_ANEMIA_MAX
     # Autonomic symptoms, oxygenation, consciousness and perfusion safe for home.
-    symptoms_ok = not unsafe_for_home(state, symptom_floor, on_vasoactive_support=on_vasoactive_support)
+    symptoms_ok = not unsafe_for_home(state, symptom_floor)
 
     # Issue #3142: the country's criteria (locale/<cc>/care_practice.yaml).
     criteria = load_care_practice(country_key).discharge_criteria
     return (
-        not findings_unresolved
-        and state.inflammation_level < criteria.inflammation_max
+        state.inflammation_level < criteria.inflammation_max
         and state.perfusion_status > criteria.perfusion_min
         and state.renal_function > criteria.renal_min
         and abs(state.volume_status) < criteria.volume_abs_max
@@ -241,8 +236,6 @@ def extend_stay_for_symptoms(
     los_ceiling: int,
     max_los: int | None,
     symptom_floor: dict[str, float] | None = None,
-    *,
-    on_vasoactive_support: bool = False,
 ) -> bool:
     """Whether to keep the patient one more day past the sampled stay.
 
@@ -250,15 +243,13 @@ def extend_stay_for_symptoms(
     symptoms are still uncontrolled at that point (e.g. alcohol withdrawal
     peaking on day 2-3) stays on, one day at a time, up to the protocol's
     maximum LOS. Conditions that never raise ``sympathetic_activation``
-    never extend. A patient on vasopressor / inotrope support or within the
-    observation period after it (``on_vasoactive_support``, Issue #3270)
-    stays on past the maximum LOS too, by at most ``max_extension_days``
-    (``reference_data/vasoactive_weaning.yaml``).
+    never extend. The other reasons to keep a patient at the ceiling
+    (vasoactive support up to ``max_extension_days`` past the maximum LOS,
+    ventilation, an uncontrolled ventricular rate, unresolved findings) are the
+    named criteria of ``clinical_course.discharge_criteria`` (Issue #4142).
     """
     if max_los is None:
         return False
-    if on_vasoactive_support:
-        return los_ceiling < max_los + vasoactive_weaning_rules().max_extension_days
     return los_ceiling < max_los and unsafe_for_home(state, symptom_floor)
 
 
