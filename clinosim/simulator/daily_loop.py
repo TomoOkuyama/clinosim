@@ -31,7 +31,6 @@ from clinosim.modules._shared import (
     COMPLICATION_ANTICOAGULATION_WITHHELD_RULE,
     sanitize_id_token,
 )
-from clinosim.modules.clinical_course._complication_risk_conditions import ComplicationContext, in_drug_class
 from clinosim.modules.clinical_course.complication_actions import (
     airway_actions_of,
     antibiotic_actions_of,
@@ -39,6 +38,7 @@ from clinosim.modules.clinical_course.complication_actions import (
     first_line_antibiotics,
     regimen_protocol_id,
 )
+from clinosim.modules.clinical_course.complication_risk_conditions import ComplicationContext, in_drug_class
 from clinosim.modules.clinical_course.complications import build_complication
 from clinosim.modules.clinical_course.engine import (
     apply_diagnosis_modifier,

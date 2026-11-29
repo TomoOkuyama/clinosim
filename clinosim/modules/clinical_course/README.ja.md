@@ -22,7 +22,7 @@ vector に適用する日次 `StateChangeDirective` を評価し、疾患スコ�
   amplitude modulation、任意の日次 noise を伴う trajectory 補間);
   `evaluate_complications` (合併症ごとの onset window、parent cascade、
   日次確率、`risk_factors` multiplier。条件は `_evaluate_risk_condition`
-  が `_complication_risk_conditions.py` の語彙 — 年齢 / 性別 / 重症度 /
+  が `complication_risk_conditions.py` の語彙 — 年齢 / 性別 / 重症度 /
   不動 / state 変数閾値 / ICD alias / stay context 条件 — で解決、
   Issue #2093); `compute_diagnosis_effectiveness` +
   `apply_diagnosis_modifier` (診断駆動の補正を trajectory に戻す);
@@ -62,7 +62,7 @@ from clinosim.modules.clinical_course.engine import (
     validate_archetype_modifiers,    # (disease_id, modifiers, archetype_names) -> None — 疾患の `archetype_modifiers` の fail-loud check
     FALLBACK_PROBABILITIES,          # dict[str, float] — 汎用の重症度 archetype 確率 (reference_data/fallback_archetypes.yaml)
 )
-from clinosim.modules.clinical_course._complication_risk_conditions import (
+from clinosim.modules.clinical_course.complication_risk_conditions import (
     ComplicationContext,             # context risk factor 用の stay context (薬剤 / device / 処置)
     DRUG_CLASSES,
 )
@@ -139,7 +139,7 @@ from clinosim.modules.clinical_course.complication_actions import (  # simulator
 - `clinosim.modules.clinical_course._clinical_course_thresholds` —
   `_archetype_modifiers.py` に含まれない残余 threshold
   (Issue #637 refactor)。
-- `clinosim.modules.clinical_course._complication_risk_conditions` —
+- `clinosim.modules.clinical_course.complication_risk_conditions` —
   合併症 risk factor 語彙 + `ComplicationContext` (Issue #2093)。
 - `clinosim.modules.disease.severity` — `EVALUABLE_CONDITIONS` /
   `evaluate_condition` (患者レベル risk factor 語彙)。
@@ -190,7 +190,7 @@ from clinosim.modules.clinical_course.complication_actions import (  # simulator
   bump-day noise、合併症 default、診断有効度係数、自然回復 / 貧血 /
   症状軸の回復率。
 - **合併症 risk factor 語彙**
-  ([`_complication_risk_conditions.py`](_complication_risk_conditions.py)、
+  ([`complication_risk_conditions.py`](complication_risk_conditions.py)、
   Issue #2093): `PATIENT_CONDITIONS` (`codes/data/valuesets.yaml` の internal value set、severity modifier と共通)、`STATE_ALIASES`、
   `SEVERITY_ALIASES`、`CONTEXT_RESOLVED` (`ComplicationContext` から
   解決)、`CONTEXT_CONDITIONS` (宣言済みだが False 評価)、`DRUG_CLASSES` (文脈の薬分類 → カタログの drug id / 分類、`in_drug_class` で判定、Issue #2372)。
@@ -215,7 +215,7 @@ clinosim/modules/clinical_course/
   engine.py                          select_archetype / get_daily_directive / evaluate_complications / 診断 feedback
   _archetype_modifiers.py            重症度 + 年齢 multiplier 定数 (Issue #637)
   _clinical_course_thresholds.py     残余 threshold 定数 (Issue #637)
-  _complication_risk_conditions.py   合併症 risk factor 語彙 + ComplicationContext (Issue #2093)
+  complication_risk_conditions.py   合併症 risk factor 語彙 + ComplicationContext (Issue #2093)
   complications.py       合併症イベントスキーマヘルパー (simulator/ から移動, Issue #3991)
   complication_labels.py             complication_label: 合併症トークンの表示ラベル (Issue #3992)
   complication_entry.py              ComplicationEntry: disease プロトコルの合併症ブロック 1 件のモデル (Issue #4138)

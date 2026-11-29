@@ -73,7 +73,7 @@ from clinosim.modules.clinical_course._clinical_course_thresholds import (
     SYMPTOM_AXIS_SPONTANEOUS_FRACTION,
     VOLUME_RECOVERY_RATE_PER_UNIT_SEVERITY,
 )
-from clinosim.modules.clinical_course._complication_risk_conditions import (
+from clinosim.modules.clinical_course.complication_risk_conditions import (
     CONTEXT_CONDITIONS,
     CONTEXT_RESOLVED,
     IMMOBILITY_DEFAULT_DAYS,
@@ -625,7 +625,7 @@ def validate_complication_risk_factors(disease_id: str, complications: list[dict
             if not is_supported_risk_condition(cond) and cond not in CONTEXT_CONDITIONS:
                 raise ValueError(
                     f"{disease_id}: complication {comp.get('name')!r} has unknown risk factor {cond!r} "
-                    "(add it to _complication_risk_conditions.py)"
+                    "(add it to complication_risk_conditions.py)"
                 )
 
 
@@ -639,7 +639,7 @@ def _evaluate_risk_condition(
 ) -> bool:
     """Evaluate a complication risk-factor condition against the day's state and the patient.
 
-    Vocabulary and resolution order: ``_complication_risk_conditions`` (Issue #2093).
+    Vocabulary and resolution order: ``complication_risk_conditions`` (Issue #2093).
     Declared context conditions and anything unsupported evaluate False.
     """
     try:

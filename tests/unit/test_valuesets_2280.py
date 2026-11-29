@@ -14,7 +14,7 @@ from clinosim.codes.valuesets import (
     iter_chronic_codes,
     normalize_icd,
 )
-from clinosim.modules.clinical_course._complication_risk_conditions import PATIENT_CONDITIONS
+from clinosim.modules.clinical_course.complication_risk_conditions import PATIENT_CONDITIONS
 from clinosim.modules.disease.severity import EVALUABLE_CONDITIONS
 from clinosim.types.patient import ChronicCondition
 
