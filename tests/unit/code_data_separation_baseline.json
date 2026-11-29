@@ -70,7 +70,6 @@
       "numeric_literals::_contains_japanese_char::19968 <= cp <= 40959": 2,
       "numeric_literals::_contains_japanese_char::65280 <= cp <= 65519": 2,
       "numeric_literals::_day::len(value) >= 10": 1,
-      "numeric_literals::_dedup_medication_admins::len(eff) >= 13": 1,
       "numeric_literals::_default_coverage_period_year::len(first_dt) >= 4": 1,
       "numeric_literals::_evaluate_condition::float(getattr(person, 'bmi', 0.0)) >= 30.0": 1,
       "numeric_literals::_evaluate_condition::int(getattr(person, 'age', 999)) < 5": 1,
@@ -190,6 +189,6 @@
   },
   "totals": {
     "country_branches": 35,
-    "numeric_literals": 165
+    "numeric_literals": 164
   }
 }

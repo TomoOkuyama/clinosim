@@ -999,6 +999,40 @@ def _first_dose_delay_min(patient_id: str, order_id: str, kind: str) -> int:
     return MAR_STAT_FIRST_DOSE_DELAY_MIN + min(int(q * span), span - 1)
 
 
+def _first_dose_time(
+    order: Order,
+    day: int,
+    admission_time: datetime,
+    *,
+    given_from: datetime,
+    order_day: int,
+    admin_hours: list[int],
+    patient_id: str,
+) -> datetime | None:
+    """The first dose ``_generate_mar`` gives ``order`` off its schedule on hospital
+    ``day``, or ``None``: a STAT order's first dose 30-60 minutes after the order
+    on its day; the oral agent of a switch from a lead-in at its start (Issue
+    #4088); an order placed after every slot of its day 30-60 minutes after the
+    order (Issues #850 / #3311). The scheduled slots within the
+    duplicate-avoidance window of it are not given, on its day and on the next
+    (Issue #4106: a late-evening first dose falls next to the next day's 00:00
+    slot). A hash of the order only; draws nothing."""
+    start = getattr(order, "administer_from", None)
+    on = (admission_time + timedelta(days=day)).date()
+    if start is not None and on < start.date():
+        return None
+    if day == order_day and str(getattr(order, "urgency", "")).lower() == "stat":
+        return given_from + timedelta(minutes=_first_dose_delay_min(patient_id, order.order_id, "stat"))
+    if order.first_dose_at_start and start is not None and on == start.date():
+        return given_from
+    if day == order_day and admin_hours:
+        day_start = datetime(admission_time.year, admission_time.month, admission_time.day) + timedelta(days=day)
+        if all(day_start + timedelta(hours=h) < given_from for h in admin_hours):
+            kind = "day0" if order_day == 0 else "first"
+            return given_from + timedelta(minutes=_first_dose_delay_min(patient_id, order.order_id, kind))
+    return None
+
+
 def _generate_mar(
     patient: PatientProfile,
     orders: list[Order],
@@ -1225,58 +1259,28 @@ def _generate_mar(
         # random number (hashes only), so a skipped slot shifts no stream.
         given_from = max(not_before, _from) if _from is not None else not_before
 
-        stat_first_dose_time = None
-        if day == order_day and str(getattr(order, "urgency", "")).lower() == "stat":
-            stat_first_dose_time = given_from + timedelta(
-                minutes=_first_dose_delay_min(patient.patient_id, order.order_id, "stat")
+        # The first dose given off the schedule (STAT, the start of an oral
+        # switch, an order placed after every slot of its day; Issues #850 /
+        # #3311 / #4088): see ``_first_dose_time``. On day 0 an order whose
+        # every slot is before the admission (an IV order at [0, 8, 16] for a
+        # 16:43 admission) would otherwise get no dose that day.
+        def _off_schedule(on_day: int) -> datetime | None:
+            return _first_dose_time(
+                order,
+                on_day,
+                admission_time,
+                given_from=given_from,
+                order_day=order_day,
+                admin_hours=admin_hours,
+                patient_id=patient.patient_id,
             )
-        elif (
-            order.first_dose_at_start
-            and _from is not None
-            and (admission_time + timedelta(days=day)).date() == _from.date()
-        ):
-            # Issue #4088: the oral agent of a switch from a lead-in is first
-            # given at its start; like a STAT first dose, the scheduled slots
-            # within the duplicate-avoidance window of it are not given.
-            stat_first_dose_time = given_from
 
-        scheduled_times = []
-        if stat_first_dose_time is not None:
-            scheduled_times.append(stat_first_dose_time)
-
-        # Issue #850: on day 0, when the patient is admitted AFTER every
-        # scheduled-hour slot for the day (patient admitted at 16:43 to
-        # an IV order whose slots are [0, 8, 16]; or admitted at 09:02
-        # to an Enoxaparin SC daily order whose only slot is [8]),
-        # every day-0 slot fails the ``scheduled < admission_time``
-        # guard below and the order gets ZERO MA on day 0. A short LOS
-        # then discharges the patient before day 1's first slot fires,
-        # leaving a completed MedicationRequest with no
-        # MedicationAdministration (3 such orphans in the JP p=10000
-        # s500 sample). Add an ad-hoc first dose at
-        # ``admission_time + jitter`` (same shape as the STAT first-dose
-        # path above but for routine day-0 orders) so every placed
-        # medication order gets at least one administration on day 0.
-        # Guarded on ``stat_first_dose_time is None`` so STAT orders
-        # keep their bundle-mandated 30-60min first dose window
-        # unchanged.
-        # Issue #3311: likewise on the day of a later order whose every slot
-        # of that day is before the order time (the first dose follows the
-        # order instead of preceding it).
-        if day == order_day and admin_hours and stat_first_dose_time is None:
-            order_day_slots = [
-                datetime(admission_time.year, admission_time.month, admission_time.day, h, 0) + timedelta(days=day)
-                for h in admin_hours
-            ]
-            if all(s < given_from for s in order_day_slots):
-                scheduled_times.append(
-                    given_from
-                    + timedelta(
-                        minutes=_first_dose_delay_min(
-                            patient.patient_id, order.order_id, "day0" if order_day == 0 else "first"
-                        )
-                    )
-                )
+        first_dose_time = _off_schedule(day)
+        scheduled_times = [first_dose_time] if first_dose_time is not None else []
+        # Issue #4106: the window also holds on the next day, where the 00:00
+        # slot can follow a late-evening first dose by minutes.
+        previous_first_dose = _off_schedule(day - 1) if day > 0 else None
+        windows = [t for t in (first_dose_time, previous_first_dose) if t is not None]
 
         for hour in admin_hours:
             scheduled = datetime(admission_time.year, admission_time.month, admission_time.day, hour, 0) + timedelta(
@@ -1285,12 +1289,9 @@ def _generate_mar(
 
             if scheduled < given_from or (until is not None and scheduled >= until):
                 continue
-            # Skip the scheduled-grid slot if it is within 90min of the STAT
-            # ad-hoc dose to avoid a double administration back-to-back.
-            if (
-                stat_first_dose_time is not None
-                and abs((scheduled - stat_first_dose_time).total_seconds()) < MAR_STAT_DUPLICATE_AVOIDANCE_WINDOW_SEC
-            ):
+            # Skip the scheduled-grid slot if it is within 90min of the first
+            # dose to avoid a double administration back-to-back.
+            if any(abs((scheduled - t).total_seconds()) < MAR_STAT_DUPLICATE_AVOIDANCE_WINDOW_SEC for t in windows):
                 continue
             scheduled_times.append(scheduled)
 

@@ -71,7 +71,6 @@ from clinosim.modules.output.fhir_r4.procedures.procedures import (
     _resolve_procedure_id,
     procedure_reason_codes,
 )
-from clinosim.modules.resuscitation import is_resuscitation_order
 from clinosim.modules.triage.engine import admitted_ed_stay
 from clinosim.types.encounter import ED_DEPARTMENT_ID, ED_WARD_ID
 
@@ -700,9 +699,6 @@ def _bb_medication_admins(ctx: BundleContext) -> list[dict]:
     # a drug-name fallback in `dose` (continue-home-med / sliding-scale
     # / PRN paths where MA generation had no explicit dose to record).
     _order_by_oid = {o.get("order_id"): o for o in (ctx.record.get("orders") or []) if o.get("order_id")}
-    # Issue #3483: the epinephrine doses of a resuscitation attempt are minutes
-    # apart on purpose and are not scheduling duplicates.
-    _resuscitation_doses: set[int] = set()
     # Issue #3690: the category follows the class of the Encounter the doses
     # are given in (doses dated in the ED phase of a via-ED admission are
     # moved to the ED bridge later and re-categorised there).
@@ -748,67 +744,10 @@ def _bb_medication_admins(ctx: BundleContext) -> list[dict]:
                 if _target not in _gate:
                     _resource.pop("request", None)  # drop the dangling ref
         out.append(_resource)
-        if is_resuscitation_order(_oid):
-            _resuscitation_doses.add(id(_resource))
-    return _dedup_medication_admins(out, keep=_resuscitation_doses)
-
-
-def _dedup_medication_admins(mas: list[dict], keep: set[int] | None = None) -> list[dict]:
-    """Drop MedicationAdministration duplicates within the same hour bucket.
-
-    Issue #1187 F5: a 25-day inpatient stay recorded 33 MedicationAdministration
-    entries for a daily drug (atorvastatin) and 28 for another daily drug
-    (amlodipine) — 33/25 = 1.32 doses/day for a 1/day prescription, and
-    28/25 = 1.12 doses/day. The MAR-generator schedule for a `daily_drugs`
-    entry emits only one dose per day (`admin_hours=[8]`), so the surplus
-    comes from:
-
-      * Duplicate CIF Orders for the same chronic drug both emitting MARs.
-      * The STAT/day-0 ad-hoc first-dose path landing within the same hour
-        as the scheduled-grid dose (the 90-min duplicate-avoidance window
-        does not cover a chronic drug whose STAT flag is false).
-      * Home-medication continuation orders that fire in parallel with an
-        episode-specific order for the same drug.
-
-    Key: (drug_name lower, hour-bucketed scheduled_datetime, patient
-    reference). The hour bucket collapses jitter within the same slot.
-    Empty `drug_name` or missing `effectiveDateTime` rows pass through
-    unchanged (cannot key). First occurrence wins. A resource whose ``id()``
-    is in ``keep`` is never dropped (Issue #3483: the epinephrine doses of a
-    resuscitation attempt, a few minutes apart by design).
-    """
-    seen: set[tuple[str, str, str]] = set()
-    out: list[dict] = []
-    for ma in mas:
-        med = ma.get("medicationCodeableConcept")
-        drug = ""
-        if isinstance(med, dict):
-            drug = str(med.get("text", "") or "").strip().lower()
-        # Look for effectiveDateTime or effectivePeriod.start.
-        eff = ""
-        raw_eff = ma.get("effectiveDateTime")
-        if raw_eff:
-            eff = str(raw_eff)
-        else:
-            per = ma.get("effectivePeriod")
-            if isinstance(per, dict):
-                eff = str(per.get("start", "") or "")
-        subject = ""
-        subj = ma.get("subject")
-        if isinstance(subj, dict):
-            subject = str(subj.get("reference", "") or "").strip()
-        # Hour-bucket: `YYYY-MM-DDTHH` — a MAR is a discrete dose, not a
-        # period. Two MARs in the same hour for the same drug on the same
-        # patient are, at best, a scheduling artifact.
-        hour_bucket = eff[:13] if len(eff) >= 13 else eff
-        if not drug or not hour_bucket or (keep and id(ma) in keep):
-            out.append(ma)
-            continue
-        key = (drug, hour_bucket, subject)
-        if key in seen:
-            continue
-        seen.add(key)
-        out.append(ma)
+    # Issue #4106: every CIF administration is exported; none is dropped for
+    # sharing the drug text and clock hour of another one (two orders of one
+    # drug, a heparin bolus and its infusion, are given minutes apart). A dose
+    # that should not exist is not written to the CIF (``_generate_mar``).
     return out
 
 
