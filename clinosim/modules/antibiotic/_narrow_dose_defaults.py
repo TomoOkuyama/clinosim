@@ -6,12 +6,10 @@ be picked as a narrow-therapy target during PR3b-3 Pass 2. The table
 is lifted here per policy §5 so a maintainer can update the per-drug
 regimen defaults without editing the enricher flow.
 
-**Scope caveat (per the enricher's PR3b-1 docstring)**: this table is
-intentionally simplified and does not perform renal-function (eGFR) or
-weight-based dose adjustment. A future PR is expected to replace this
-lookup with a per-patient dose calculator; until then these defaults
-reflect the standard adult IV dosing conventions cited alongside each
-entry. Frequencies match ``hai_empirical.yaml`` conventions
+**Scope**: these are the regimens for normal renal function. The orders
+are dosed for the creatinine clearance when they are written, by the renal
+dose rule of the protocol antibiotics (``clinosim.modules.renal``, Issue
+#4019), and a minor's by weight (Issue #3082). Frequencies match ``hai_empirical.yaml`` conventions
 (``q<hours>h`` shorthand — e.g. ``q12h`` = every 12 hours).
 """
 
@@ -63,9 +61,8 @@ NARROW_DOSE_DEFAULTS: dict[str, tuple[str, str]] = {
 """Standard adult IV narrow-therapy regimen for each drug key.
 
 Every entry is (dose_string, frequency_token). Values reference IDSA
-adult IV dosing conventions; per-patient / per-organism refinement
-(eGFR-adjusted dosing, weight-based dosing, extended-infusion) is a
-future-PR expansion of this table."""
+adult IV dosing conventions for normal renal function; per-organism
+refinement (extended infusion) is not modelled."""
 
 
 DEFAULT_NARROW_REGIMEN: tuple[str, str] = ("1g", "q12h")

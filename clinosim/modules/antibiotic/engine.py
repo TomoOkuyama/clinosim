@@ -324,6 +324,7 @@ def generate_mar_doses(
     snapshot_datetime: datetime,
     order_id: str,
     encounter_end_datetime: datetime | None = None,
+    first_dose: str | None = None,
 ) -> list[MedicationAdministration]:
     """Materialize per-dose MAR records spanning [start_dt, start_dt + duration_days).
 
@@ -340,6 +341,10 @@ def generate_mar_doses(
     encounter period). When both bounds are given the earlier of the
     two applies. Optional so callers that don't yet plumb the encounter
     (older tests, cross-encounter regimens) keep working unchanged.
+
+    ``first_dose`` (Issue #4019): the dose text of the first administration
+    when the label fixes the initial dose apart from a renally adjusted
+    regimen; the later doses are ``regimen.dose``.
     """
     freq = FREQ_PER_DAY[regimen.frequency]
     spacing = timedelta(hours=24 // freq)
@@ -361,7 +366,7 @@ def generate_mar_doses(
                 scheduled_datetime=sched,
                 actual_datetime=sched,
                 status="given",
-                dose=regimen.dose,
+                dose=first_dose if i == 0 and first_dose is not None else regimen.dose,
                 route=regimen.route,
             )
         )

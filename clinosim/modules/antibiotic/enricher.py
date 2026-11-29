@@ -34,6 +34,7 @@ from clinosim.modules.antibiotic._narrow_dose_defaults import (
 from clinosim.modules.antibiotic.engine import (
     ABX_ORDER_REQ_PREFIX,
     ABX_REGIMEN_ID_PREFIX,
+    FREQ_PER_DAY,
     NarrowOutcome,
     _drug_slug,
     build_regimens,
@@ -44,6 +45,7 @@ from clinosim.modules.antibiotic.engine import (
     select_narrow_target,
 )
 from clinosim.modules.order.engine import parse_dose_string
+from clinosim.modules.renal.renal_antibiotic_dose import RenalDoseContext, apply_renal_dose, keeps_first_dose
 from clinosim.types.antibiotic import AntibioticRegimen
 from clinosim.types.encounter import Order, OrderStatus, OrderType
 from clinosim.types.hai import HAIEvent
@@ -120,11 +122,13 @@ def enrich_antibiotic(ctx) -> None:
                     dose_quantity=dose_parsed.get("dose_quantity"),
                     dose_unit=dose_parsed.get("dose_unit", ""),
                     frequency=regimen.frequency,
+                    frequency_per_day=FREQ_PER_DAY[regimen.frequency],
                     route=regimen.route,
                     duration_days=regimen.duration_days,
                     reason_condition=regimen.hai_event_id,
                     medication_intent=regimen.intent,
                 )
+                first_dose = _apply_renal_dose(order, regimen, rec, country)
                 get_or_create_container(rec, "orders", list).append(order)
                 # Issue #1312: cap the schedule at the encounter's discharge
                 # so a 14-day Vancomycin regimen started 3 days before
@@ -135,6 +139,7 @@ def enrich_antibiotic(ctx) -> None:
                     snapshot_datetime=snapshot,
                     order_id=order_id,
                     encounter_end_datetime=_enc_end,
+                    first_dose=first_dose,
                 )
                 _set_giving_nurse(mars, rec, regimen.encounter_id, roster, order_id)
                 get_or_create_container(rec, "medication_administrations", list).extend(mars)
@@ -154,22 +159,65 @@ def _child_dose(record: Any, encounter_id: str, drug_key: str, dose: str, countr
     from clinosim.simulator.medication_pipeline import child_dosing
 
     patient = _get(record, "patient", None)
+    admitted = _admission_time(record, encounter_id)
+    if patient is None or admitted is None:
+        return dose
+    child = child_dosing(patient, encounter_id, admitted, country)
+    if child is None:
+        return dose
+    return pediatric_dose_text(drug_key, dose, child.age_months, child.weight_kg, child.country)
+
+
+def _admission_time(record: Any, encounter_id: str) -> datetime | None:
+    """The admission time of ``encounter_id`` in ``record``; ``None`` when the
+    encounter or a readable admission time is missing."""
     enc = next(
         (e for e in _get(record, "encounters", []) or [] if str(_get(e, "encounter_id", "") or "") == encounter_id),
         None,
     )
     admitted = _get(enc, "admission_datetime", None) if enc is not None else None
-    if patient is None or not admitted:
-        return dose
-    if not isinstance(admitted, datetime):
-        try:
-            admitted = datetime.fromisoformat(str(admitted))
-        except (TypeError, ValueError):
-            return dose
-    child = child_dosing(patient, encounter_id, admitted, country)
-    if child is None:
-        return dose
-    return pediatric_dose_text(drug_key, dose, child.age_months, child.weight_kg, child.country)
+    if not admitted:
+        return None
+    if isinstance(admitted, datetime):
+        return admitted
+    try:
+        return datetime.fromisoformat(str(admitted))
+    except (TypeError, ValueError):
+        return None
+
+
+def _apply_renal_dose(order: Order, regimen: AntibioticRegimen, record: Any, country: str) -> str | None:
+    """Dose an HAI antibiotic ``order`` for the creatinine clearance at its
+    first dose with the renal dose rule of the protocol antibiotics
+    (``renal_antibiotic_dose.apply_renal_dose``, Issue #4019) and make
+    ``regimen``, whose administrations are scheduled from it, follow the
+    adjusted dose and interval. Returns the written dose when the label fixes
+    the first dose apart from the adjusted regimen (``keeps_first_dose``),
+    else ``None``. A no-op without an admission time or a clearance; a minor
+    is dosed by weight instead (``creatinine_clearance`` gives none)."""
+    admitted = _admission_time(record, order.encounter_id)
+    patient = _get(record, "patient", None)
+    if patient is None or admitted is None:
+        return None
+    written = regimen.dose
+    context = RenalDoseContext(list(_get(record, "lab_results", []) or []), country)
+    apply_renal_dose(order, patient, admitted, order.ordered_datetime, context)
+    if not order.renal_dose_adjusted:
+        return None
+    order.clinical_intent = order.clinical_intent.strip()
+    order.clinical_intent_ja = order.clinical_intent_ja.strip()
+    regimen.dose = f"{order.dose_quantity:g}{order.dose_unit}"
+    regimen.frequency = _frequency_token(order)
+    return written if keeps_first_dose(order, country) else None
+
+
+def _frequency_token(order: Order) -> str:
+    """The ``FREQ_PER_DAY`` token of an adjusted order's interval (``q12h``)."""
+    per_day = order.frequency_per_day
+    token = f"q{24 // per_day}h" if per_day else ""
+    if token not in FREQ_PER_DAY:
+        raise ValueError(f"HAI antibiotic {order.display_name!r}: renal interval {order.frequency!r} is not daily")
+    return token
 
 
 def _set_giving_nurse(mars: list, record: Any, encounter_id: str, roster: Any, order_id: str) -> None:
@@ -246,8 +294,9 @@ def _mark_order_stopped(record, regimen: AntibioticRegimen) -> None:
 def _narrow_dose_frequency(drug_key: str) -> tuple[str, str]:
     """Default narrow-target dose + frequency.
 
-    Simplified per PR3b-1 (no eGFR adjustment; future PR). Frequencies
-    match ``hai_empirical.yaml`` conventions. The drug table and
+    The regimen for normal renal function; the order is dosed for the
+    creatinine clearance by ``_apply_renal_dose``. Frequencies match
+    ``hai_empirical.yaml`` conventions. The drug table and
     fallback are single-sourced in ``_narrow_dose_defaults.py``.
     """
     return NARROW_DOSE_DEFAULTS.get(drug_key, DEFAULT_NARROW_REGIMEN)
@@ -359,11 +408,13 @@ def _apply_pass2(rec, snapshot: datetime, roster: Any, country: str) -> None:
                 dose_quantity=dose_parsed_narrow.get("dose_quantity"),
                 dose_unit=dose_parsed_narrow.get("dose_unit", ""),
                 frequency=narrow_freq,
+                frequency_per_day=FREQ_PER_DAY[narrow_freq],
                 route="IV",
                 duration_days=narrow_dur,
                 reason_condition=hai_id,
                 medication_intent="narrowed",
             )
+            first_dose = _apply_renal_dose(order, new_regimen, rec, country)
             get_or_create_container(rec, "orders", list).append(order)
             _enc_end = _lookup_encounter_end(rec, new_regimen.encounter_id)
             mars = generate_mar_doses(
@@ -371,6 +422,7 @@ def _apply_pass2(rec, snapshot: datetime, roster: Any, country: str) -> None:
                 snapshot_datetime=snapshot,
                 order_id=order_id,
                 encounter_end_datetime=_enc_end,
+                first_dose=first_dose,
             )
             _set_giving_nurse(mars, rec, new_regimen.encounter_id, roster, order_id)
             get_or_create_container(rec, "medication_administrations", list).extend(mars)

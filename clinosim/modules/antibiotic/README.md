@@ -57,7 +57,7 @@ from clinosim.modules.antibiotic.engine import (
     load_hai_empirical,                  # () -> dict[hai_type, regimen] (@lru_cache)
     load_narrow_ladder,                  # () -> dict[hai_type, {organism_snomed: [drug_key, ...]}] (@lru_cache)
     build_regimens,                      # (hai_event, start_datetime) -> list[AntibioticRegimen]
-    generate_mar_doses,                  # (regimen, snapshot_datetime, order_id, encounter_end_datetime=None)
+    generate_mar_doses,                  # (regimen, snapshot_datetime, order_id, encounter_end_datetime=None, first_dose=None)
                                          #   -> list[MedicationAdministration]
     NarrowOutcome,                       # Enum {SWITCH, ELIMINATION, NO_CHANGE}
     select_narrow_target,                # (susceptibilities, ladder_for_organism) -> drug_key | None
@@ -91,6 +91,12 @@ from clinosim.modules.antibiotic.enricher import enrich_antibiotic  # POST_ENCOU
   (`clinosim.modules.order.pediatric_dose.pediatric_dose_text`,
   `clinosim.simulator.medication_pipeline.child_dosing`; Issue #3082) —
   never more than the adult dose; order and MAR doses follow.
+- An adult's empirical and narrowed orders are dosed for the creatinine
+  clearance by the renal dose rule of the protocol antibiotics
+  (`clinosim.modules.renal.renal_antibiotic_dose.apply_renal_dose`, from the
+  latest creatinine resulted by the order time; Issue #4019); the regimen's
+  MAR doses follow the adjusted dose and interval, the first at the written
+  dose where the label fixes the initial dose (`keeps_first_dose`). RNG-free.
 
 ## Dependencies
 
@@ -101,6 +107,8 @@ from clinosim.modules.antibiotic.enricher import enrich_antibiotic  # POST_ENCOU
 - `clinosim.modules.order.engine` — `parse_dose_string`.
 - `clinosim.modules.order.pediatric_dose` — `pediatric_dose_text`;
   `clinosim.simulator.medication_pipeline` — `child_dosing` (Issue #3082).
+- `clinosim.modules.renal.renal_antibiotic_dose` — `RenalDoseContext`,
+  `apply_renal_dose`, `keeps_first_dose` (renal dosing, Issue #4019).
 - `clinosim.modules.observation.microbiology` —
   `antibiotic_loinc_lookup` (re-exported as
   `ANTIBIOTIC_LOINC_LOOKUP`).
