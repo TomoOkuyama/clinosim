@@ -562,12 +562,12 @@ def _proof_triage_levels_1_and_5_ratio_min() -> bool:
     a grep for `triage_levels_1_and_5_ratio_min` finds the gate in the
     document_chain proof output too (spec §5.5 promised name). The actual
     L1/L5 computation lives in `clinosim/modules/triage/audit.py:
-    _build_triage_severity_proof`; here we just call that helper and
+    build_triage_severity_proof`; here we just call that helper and
     verify both L1 (severe → level 1) and L5 (mild → level 5) fire.
     """
-    from clinosim.modules.triage.audit import _build_triage_severity_proof
+    from clinosim.modules.triage.audit import build_triage_severity_proof
 
-    proof = _build_triage_severity_proof()
+    proof = build_triage_severity_proof()
     checks = {label: actual for label, actual, _expected in proof["equality_checks"]}
     severe_l1 = any("level '1'" in k and checks[k] for k in checks)
     mild_l5 = any("level '5'" in k and checks[k] for k in checks)

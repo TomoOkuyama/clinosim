@@ -1,7 +1,7 @@
 """Integration: PR3b-2 HAI culture S/I/R chain end-to-end.
 
 Exercises the full forced-scenario path:
-  ForcedScenario.force_hai_event → enrich_hai → _append_hai_culture
+  ForcedScenario.force_hai_event → enrich_hai → append_hai_culture
   → MicrobiologyResult.susceptibilities populated + hai_event_id backref set.
 
 Harness contract:
@@ -12,7 +12,7 @@ not from the run_forced scenario argument directly. So the ForcedScenario must
 also appear in SimulatorConfig.forced_scenarios for the HAI enricher to pick it
 up (run_forced passes config=cfg to _simulate_patient → POST_ENCOUNTER context).
 
-ICU transfer and device placement note: _append_hai_culture only fires when a
+ICU transfer and device placement note: append_hai_culture only fires when a
 matching device exists (cvc → clabsi, indwelling_catheter → cauti,
 mechanical_ventilator → vap), which requires record.icu_transferred = True,
 which is complication-driven.  acute_mi severe at seed=42 reliably produces
@@ -116,7 +116,7 @@ def test_community_culture_has_no_hai_event_id_backref() -> None:
     """Sanity: non-HAI culture from community microbiology path has
     hai_event_id == '' (AD-16 protection of unrelated code path).
 
-    Regression guard: _append_hai_culture sets hai_event_id on HAI-derived
+    Regression guard: append_hai_culture sets hai_event_id on HAI-derived
     cultures. The pre-existing community culture path (observation/microbiology)
     must remain untouched — hai_event_id must stay as the dataclass default ''.
     Filters to records with no HAI extension (some patients may stochastically

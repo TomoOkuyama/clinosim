@@ -14,7 +14,7 @@ unreachable. Fixed by (1) adding `Encounter.severity: str = ""`
 (`clinosim/types/encounter.py`) and (2) `encounter.severity = severity`
 in `clinosim/simulator/emergency.py` right after severity is sampled.
 
-lift_firing_proof (_build_triage_severity_proof): a zero-arg factory
+lift_firing_proof (build_triage_severity_proof): a zero-arg factory
 (called with no arguments by `clinosim/audit/axes/silent_no_op.py:
 _check_proof`) that exercises the real production `triage_enricher`
 end-to-end against ~900 synthetic ED encounters spanning all 3
@@ -45,7 +45,7 @@ _SEVERITIES = ("mild", "moderate", "severe")
 _N_PER_SEVERITY = 300
 
 
-def _build_triage_severity_proof() -> dict[str, Any]:
+def build_triage_severity_proof() -> dict[str, Any]:
     """Run the real `triage_enricher` over synthetic multi-severity ED encounters.
 
     Returns `equality_checks` format: list[tuple[label, actual, expected]].
@@ -137,6 +137,6 @@ def _build_triage_severity_proof() -> dict[str, Any]:
 register_audit_module(
     ModuleAuditSpec(
         name="triage_chain",
-        lift_firing_proof=_build_triage_severity_proof,
+        lift_firing_proof=build_triage_severity_proof,
     )
 )

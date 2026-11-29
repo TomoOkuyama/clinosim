@@ -5,7 +5,7 @@ import pytest
 
 from clinosim.modules.antibiotic import ANTIBIOTIC_LOINC_LOOKUP
 from clinosim.modules.hai import HAI_TYPES, load_hai_antibiogram
-from clinosim.modules.hai.enricher import _append_hai_culture
+from clinosim.modules.hai.enricher import append_hai_culture
 from clinosim.types.hai import HAIEvent
 
 
@@ -37,7 +37,7 @@ def test_susceptibilities_populated_for_clabsi_saureus(antibiogram):
     rec = {}
     ev = _make_event(HAI_TYPES[0], "3092008")
     rng = np.random.default_rng(42)
-    _append_hai_culture(rec, ev, _spec_cfg(), "2024-01-15", antibiogram, rng)
+    append_hai_culture(rec, ev, _spec_cfg(), "2024-01-15", antibiogram, rng)
     micros = rec["microbiology"]
     assert len(micros) == 1
     susc = micros[0].susceptibilities
@@ -51,7 +51,7 @@ def test_hai_event_id_backref_set(antibiogram):
     rec = {}
     ev = _make_event(HAI_TYPES[0], "3092008", hai_id="hai-test-id")
     rng = np.random.default_rng(42)
-    _append_hai_culture(rec, ev, _spec_cfg(), "2024-01-15", antibiogram, rng)
+    append_hai_culture(rec, ev, _spec_cfg(), "2024-01-15", antibiogram, rng)
     assert rec["microbiology"][0].hai_event_id == "hai-test-id"
 
 
@@ -62,7 +62,7 @@ def test_vancomycin_always_s_for_saureus(antibiogram):
         rec = {}
         ev = _make_event(HAI_TYPES[0], "3092008")
         rng = np.random.default_rng(seed)
-        _append_hai_culture(rec, ev, _spec_cfg(), "2024-01-15", antibiogram, rng)
+        append_hai_culture(rec, ev, _spec_cfg(), "2024-01-15", antibiogram, rng)
         vanc = [
             r
             for r in rec["microbiology"][0].susceptibilities
@@ -78,7 +78,7 @@ def test_organism_not_in_antibiogram_yields_empty_susceptibilities(antibiogram):
     rec = {}
     ev = _make_event(HAI_TYPES[0], "78065002")  # E. faecalis
     rng = np.random.default_rng(42)
-    _append_hai_culture(rec, ev, _spec_cfg(), "2024-01-15", antibiogram, rng)
+    append_hai_culture(rec, ev, _spec_cfg(), "2024-01-15", antibiogram, rng)
     assert rec["microbiology"][0].susceptibilities == []
 
 
@@ -91,7 +91,7 @@ def test_empirical_s_distribution_for_clabsi_ecoli(antibiogram):
         rec = {}
         ev = _make_event(HAI_TYPES[0], "112283007")
         rng = np.random.default_rng(seed)
-        _append_hai_culture(rec, ev, _spec_cfg(), "2024-01-15", antibiogram, rng)
+        append_hai_culture(rec, ev, _spec_cfg(), "2024-01-15", antibiogram, rng)
         ctx = [
             r
             for r in rec["microbiology"][0].susceptibilities

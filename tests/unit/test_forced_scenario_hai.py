@@ -264,7 +264,7 @@ def test_enrich_hai_non_forced_firing_path_baseline_sequence():
 
     With seed=42 / patient_id='p1', _sample_organism for CAUTI selects
     E. faecalis (SNOMED 78065002), which has NO antibiogram entries in
-    hai_antibiogram.yaml — so _append_hai_culture adds 0 additional choice
+    hai_antibiogram.yaml — so append_hai_culture adds 0 additional choice
     draws. Total sequence: ['random', 'integers', 'choice'] (3 draws).
 
     NOTE: forced and non-forced sequences are only equal when the forced
