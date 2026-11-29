@@ -25,7 +25,11 @@
 - 載っている薬剤と国は、オーダーの初回投与時にオーダーごとに一度だけ区分を得る (記録済みのクリアランスを持つオーダーは再判断しない)。単回投与・経口・載っていない薬剤や国・クリアランスのない患者は書かれたままにする。区分によって書かれたオーダーより頻回にはならない。
 - 区分は用量係数、1 日の絶対用量または 1 回 mg の用量、間隔を持つ。`first_dose_unchanged` は添付文書が維持用量の表と別に定める初回用量を保つ。値と添付文書の出典は `reference_data/renal_antibiotic_dosing.yaml`。
 - 規則の `columns` は同じ添付文書の表の別の列。列の `reference_dose_mg` ちょうどで書いたオーダーはその列の区分、それ以外は規則自身の区分をとる (Issue #4063: 米国のピペラシリン・タゾバクタム 3.375 g と 4.5 g)。列は書かれた用量だけで選び、オーダーの適応では選ばない。
-- `prophylaxis/renal_dose.py` の Cockcroft-Gault は端の意味論が異なる 2 つ目の実装で、このモジュールは変更しない。
+- Cockcroft-Gault の値は `clearance.py` の一つの式 (`cockcroft_gault`、Issue #4136) で、`renal_antibiotic_dosing.yaml` の係数と端を守る方針 (`guard=True`: 体重かクレアチニンが正でない、または年齢が `age_base` 以上なら `None`) で呼ぶ。
+
+### Cockcroft-Gault の式 (`clearance.py`)
+- `cockcroft_gault(age_years, weight_kg, creatinine_mg_dl, sex, *, age_base, denominator, female_factor, guard)` は `(age_base - 年齢) x 体重 / (denominator x クレアチニン)` で、性別が "F" で始まる (大文字小文字を問わない) ときは `female_factor` を掛ける。この順に計算するので、共通化しても各呼び出し側の浮動小数点の結果は変わらない。
+- 係数と端の方針は呼び出し側が渡す。抗菌薬と抗凝固薬の用量 (`renal_antibiotic_dose.creatinine_clearance`) は `renal_antibiotic_dosing.yaml` の `cockcroft_gault` を `guard=True` で、VTE 予防 (`prophylaxis/engine.py`) は `prophylaxis_rules.yaml` の `creatinine_clearance` を `guard=False` で渡す (端を守らない: 体重の確認と正のクレアチニンだけを残す処理は呼び出し側が行い、年齢の項を超える年齢では負の値になる)。各呼び出し側が選ぶ年齢・体重・クレアチニンは呼び出し側のままで、その統一は後続の挙動を変える段階で行う。
 
 ### AKI 対応 (`aki_response.py`)
 - 全てのクレアチニン結果に KDIGO 2012 の定義 (推奨 2.1.1) をかける。障害は、定義を満たした最初の結果から、障害開始後のピークから `recovery_fall_fraction` 低下した結果が出るまで継続とみなす。
@@ -37,4 +41,4 @@
 - その日のカリウムまたは総 CO2 が適応を満たし、腎機能が回復しておらず、適応が `medical_response_days` 日前に既にあった入院日に透析 1 回が必要になる。1 回の実施で有効クリアランスが上がり、効果が薄れるとともに検査値が戻る。値と出典は `reference_data/renal_replacement.yaml`。
 
 ### このモジュールに含めないもの
-MAR の保留チェーンと `reference_data/renal_medication_rules.yaml` (`drug_safety` へ)、2 つの Cockcroft-Gault 実装の統一と指示時点での用量決定 (設計 5.1・5.2 節の、後続の別途証明する段階)。
+MAR の保留チェーンと `reference_data/renal_medication_rules.yaml` (`drug_safety` へ)、2 つの呼び出し側の Cockcroft-Gault の入力と端の方針の統一と指示時点での用量決定 (設計 5.1・5.2 節の、後続の別途証明する段階)。

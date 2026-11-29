@@ -75,8 +75,10 @@ YAML の `dvt_prophylaxis.regimens` が国ごとのレジメンを持つ (無い
   (2,000 IU 1 日 2 回) は扱わない: order は手術時刻に関わらず入院 6 時間後に
   置かれるが、添付文書は術後 24〜36 時間から開始とする。
 
-クレアチニンクリアランス (`renal_dose.crcl_cockcroft_gault`、項は YAML の
-`creatinine_clearance`) には、その入院で記録された体重、入院時年齢、order 時刻
+クレアチニンクリアランス (共通の式
+`clinosim.modules.renal.clearance.cockcroft_gault`、Issue #4136。YAML の
+`creatinine_clearance` の項と `guard=False` で呼ぶ: 体重は先に確認し、系列には
+正のクレアチニンだけが入り、入院時の満年齢は年齢の項で制限しない) には、その入院で記録された体重、入院時年齢、order 時刻
 以前の直近のクレアチニンを使う (クレアチニンが無ければ標準用量)。その後の
 クレアチニンが CrCl を閾値の反対側へ動かしたら、その結果時刻で order を中止し、
 もう一方の用量の新しい order (`...-DVT-02`、`prior_order_id` 設定) を置く。
@@ -107,6 +109,8 @@ byte-identical である。
   時に rules yaml を検証)。
 - `clinosim.modules.observation` — `canonical_lab_name`。
 - `clinosim.modules.population` — `age_at_measurement`, `encounter_weight_kg`（関数内の遅延 import）。
+- `clinosim.modules.renal.clearance` — `cockcroft_gault`（関数内の遅延 import。`renal` は `prophylaxis` を import しない）。
+- `clinosim.fired_counters` — `count`（リファクタリング証明用のカウンタ `renal.cockcroft_gault.prophylaxis`）。
 
 ## 定数と設定
 
@@ -132,7 +136,7 @@ byte-identical である。
 clinosim/modules/prophylaxis/
 ├── __init__.py            # public API re-export
 ├── engine.py              # rule loader + skip dispatch + order builder
-├── renal_dose.py          # Cockcroft-Gault、クレアチニン系列、用量期間 (純関数)
+├── renal_dose.py          # クレアチニン系列、用量期間 (純関数)
 ├── enricher.py            # POST_ENCOUNTER order 75 entrypoint + 日次 MAR 行
 ├── reference_data/
 │   └── prophylaxis_rules.yaml

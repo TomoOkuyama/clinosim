@@ -25,7 +25,11 @@ Decide what a patient's kidney function does to the care of an inpatient stay: t
 - A listed drug and country gets its band at the order's first dose, once per order (an order that already carries a recorded clearance is not decided again); a one-time dose, an oral order, an unlisted drug or country and a patient without a clearance are left as written. A band never makes an order more frequent than written.
 - A band states a dose factor, an absolute daily dose or a dose in mg per administration, and an interval; `first_dose_unchanged` keeps the label's initial dose apart from the maintenance table. Every value and its label source are in `reference_data/renal_antibiotic_dosing.yaml`.
 - A rule's `columns` are further columns of the same label table: an order written with exactly a column's `reference_dose_mg` takes that column's bands, any other order the rule's own (Issue #4063: US piperacillin / tazobactam 3.375 g beside 4.5 g). The column is chosen by the written dose only, not by the order's indication.
-- The Cockcroft-Gault of `prophylaxis/renal_dose.py` is a second implementation with different edge semantics and is not changed by this module.
+- The Cockcroft-Gault value is the one formula of `clearance.py` (`cockcroft_gault`, Issue #4136), called with the coefficients of `renal_antibiotic_dosing.yaml` and the guarded edge policy (`guard=True`: `None` for a weight or creatinine that is not positive, or an age at or above `age_base`).
+
+### Cockcroft-Gault formula (`clearance.py`)
+- `cockcroft_gault(age_years, weight_kg, creatinine_mg_dl, sex, *, age_base, denominator, female_factor, guard)` is `(age_base - age) x weight / (denominator x creatinine)`, times `female_factor` when the sex starts with "F" (any case), evaluated in that order so every caller's float result is unchanged by sharing it.
+- The coefficients and the edge policy are the caller's: the antibiotic and anticoagulant dose (`renal_antibiotic_dose.creatinine_clearance`) passes `renal_antibiotic_dosing.yaml` `cockcroft_gault` with `guard=True`; the VTE prophylaxis (`prophylaxis/engine.py`) passes `prophylaxis_rules.yaml` `creatinine_clearance` with `guard=False` (no bound: it checks the weight and keeps only positive creatinine itself, and an age above the age term gives a negative value). The age, weight and creatinine each caller chooses stay the caller's; unifying them is a later behavior-changing step.
 
 ### AKI response (`aki_response.py`)
 - The KDIGO 2012 definition (Recommendation 2.1.1) is applied to every creatinine result; the injury is sticky from the first result that meets it until a result falls by `recovery_fall_fraction` from the peak since the injury began.
@@ -37,4 +41,4 @@ Decide what a patient's kidney function does to the care of an inpatient stay: t
 - A session is due on a hospital day when the day's potassium or total CO2 meets the indication, the kidney function has not recovered and the indication already held `medical_response_days` earlier. A session sets the effective clearance and the labs rebound as it wears off. Values and sources: `reference_data/renal_replacement.yaml`.
 
 ### Not in this module
-The hold chain of the MAR and `reference_data/renal_medication_rules.yaml` (to `drug_safety`), the unification of the two Cockcroft-Gault implementations and the dosing at placement (later, separately proven steps of the design, sections 5.1 and 5.2).
+The hold chain of the MAR and `reference_data/renal_medication_rules.yaml` (to `drug_safety`), the unification of the two callers' Cockcroft-Gault inputs and edge policies and the dosing at placement (later, separately proven steps of the design, sections 5.1 and 5.2).

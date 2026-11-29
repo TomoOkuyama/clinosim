@@ -11,10 +11,11 @@ import numpy as np
 import pytest
 
 from clinosim.modules.order.engine import enrich_medication_order, protocol_medication_orders
+from clinosim.modules.renal.clearance import cockcroft_gault
 from clinosim.modules.renal.renal_antibiotic_dose import (
     RenalDoseContext,
+    _rules,
     apply_renal_dose,
-    cockcroft_gault_ml_min,
 )
 from clinosim.simulator.medication_pipeline import _generate_mar
 from clinosim.types.encounter import Order, OrderResult
@@ -71,10 +72,13 @@ def _adjust(order: Order, creatinine: float, country: str, patient: SimpleNamesp
 
 
 def test_cockcroft_gault_matches_the_issue_example() -> None:
-    # 70-year-old man, 66.7 kg, creatinine 3.96: about 16 mL/min.
-    assert cockcroft_gault_ml_min(70, 66.7, 3.96, "M") == pytest.approx(16.4, abs=0.1)
-    assert cockcroft_gault_ml_min(70, 66.7, 3.96, "F") == pytest.approx(16.4 * 0.85, abs=0.1)
-    assert cockcroft_gault_ml_min(70, 0, 3.96, "M") is None
+    # 70-year-old man, 66.7 kg, creatinine 3.96: about 16 mL/min (the
+    # antibiotic coefficients and the guarded edge policy, Issue #4136).
+    cg = _rules().cockcroft_gault
+    terms = {"age_base": cg.age_base, "denominator": cg.denominator, "female_factor": cg.female_factor}
+    assert cockcroft_gault(70, 66.7, 3.96, "M", **terms, guard=True) == pytest.approx(16.4, abs=0.1)
+    assert cockcroft_gault(70, 66.7, 3.96, "F", **terms, guard=True) == pytest.approx(16.4 * 0.85, abs=0.1)
+    assert cockcroft_gault(70, 0, 3.96, "M", **terms, guard=True) is None
 
 
 def test_jp_meropenem_1g_q8h_at_crcl_16_becomes_500mg_q12h() -> None:

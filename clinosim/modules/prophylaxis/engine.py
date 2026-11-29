@@ -15,6 +15,7 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator, model_valida
 
 from clinosim.codes.drugs import drug_classes
 from clinosim.datafiles import load_data_yaml
+from clinosim.fired_counters import count
 from clinosim.locale.localized import language_slot, localized_field
 from clinosim.modules._shared import COMPLICATION_TREATMENT_ORDER_ID_MARKER
 
@@ -95,7 +96,7 @@ class _DvtRule(BaseModel):
 
 
 class _CreatinineClearance(BaseModel):
-    """Cockcroft-Gault terms (``renal_dose.crcl_cockcroft_gault``)."""
+    """Cockcroft-Gault terms (``renal.clearance.cockcroft_gault``)."""
 
     model_config = ConfigDict(extra="forbid")
 
@@ -312,7 +313,7 @@ def _crcl_function(record: Any, enc: Any, country: str) -> Any:
     """``creatinine (mg/dL) -> CrCl (mL/min)`` for the stay's patient (age and
     charted weight at admission), or None when the patient lacks them."""
     from clinosim.modules.population.encounter_anthropometry import age_at_measurement, encounter_weight_kg
-    from clinosim.modules.prophylaxis.renal_dose import crcl_cockcroft_gault
+    from clinosim.modules.renal.clearance import cockcroft_gault
 
     patient = getattr(record, "patient", None)
     adm = getattr(enc, "admission_datetime", None)
@@ -328,15 +329,20 @@ def _crcl_function(record: Any, enc: Any, country: str) -> Any:
     terms = _load_rules()["creatinine_clearance"]
     sex = str(getattr(patient, "sex", "") or "")
 
-    def crcl_of(creatinine: float) -> float:
-        return crcl_cockcroft_gault(
-            creatinine,
+    def crcl_of(creatinine: float) -> float | None:
+        # The unguarded edge policy (Issue #4136): the weight is checked above
+        # and the creatinine series keeps only positive values; the completed
+        # age is not bounded by the age term.
+        count("renal.cockcroft_gault.prophylaxis")
+        return cockcroft_gault(
             age,
             weight,
+            creatinine,
             sex,
-            age_offset=terms["age_offset"],
+            age_base=terms["age_offset"],
             denominator=terms["denominator"],
             female_factor=terms["female_factor"],
+            guard=False,
         )
 
     return crcl_of

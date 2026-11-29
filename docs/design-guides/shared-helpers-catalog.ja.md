@@ -183,6 +183,7 @@ Governing specs: [`medication-lifecycle-spec.ja.md`](medication-lifecycle-spec.j
 | `clinosim/simulator/daily_loop.py` `running_medication_names(run)` | 入院中の薬剤オーダーのうち、その薬剤がまだ続いている(後の中止マーカーがない)ものの名前を発注順に並べたもの。入院日の途中で始める投与(抗血栓療法計画の手順、合併症の抗菌薬・治療)の薬剤安全ゲートが新しいオーダーと照らし合わせる実施中の薬剤 (Issue #4133)。 |
 | `clinosim/simulator/daily_loop.py` `chart_new_orders(stay, run, orders, day, seed, renal=None)` | 入院日の途中で始めたオーダー(昇圧薬の開始、合併症の抗菌薬・治療)のその日の投与を、入院の引数と名前付きシードから作る専用の乱数生成器で記録する。入院の乱数列の引きは増えない。`renal` は与えられたときだけ MAR に渡す (Issue #4133)。 |
 | `clinosim/modules/drug_safety/mar_holds.py` `mar_hold_reason(drug, scheduled, holds, flags=None)` / `mar_hold_flags(drug, holds)` / `MarHolds` | 入院中の予定投与を保留するか (昇圧薬の持続静注、カリウム、AKI、乳酸。最後に当てはまったチェックが理由)。MAR はこれに問い合わせ、4 つのチェックをその場に書かない (Issue #4135)。 |
+| `clinosim/modules/renal/clearance.py` `cockcroft_gault(age_years, weight_kg, creatinine_mg_dl, sex, *, age_base, denominator, female_factor, guard)` | 一つの Cockcroft-Gault のクレアチニンクリアランス (mL/min)。係数と端の方針は呼び出し側が渡す (`guard=True`: 体重かクレアチニンが正でない、または年齢が `age_base` 以上なら None)。式を書き直さない (Issue #4136)。 |
 
 ## 8. FHIR の組み立て (Layer 4)
 

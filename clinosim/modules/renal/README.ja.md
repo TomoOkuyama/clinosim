@@ -14,6 +14,9 @@
 ## Scope
 
 - **In scope**:
+  - `clearance.py` — 一つの Cockcroft-Gault の式 (`cockcroft_gault`、
+    Issue #4136)。呼び出し側がそれぞれの係数と端の方針 (`guard`) を渡すので、
+    抗菌薬・抗凝固薬の用量と VTE 予防の用量が値を変えずに同じ計算を使う。
   - `renal_antibiotic_dose.py` — 患者のある時点の Cockcroft-Gault
     クレアチニンクリアランス (`creatinine_clearance`。合併症で始める
     抗凝固薬と共用) と、抗菌薬オーダーの腎機能別用量区分 (オーダーごとに
@@ -36,9 +39,9 @@
   `simulator/reference_data/renal_medication_rules.yaml` は
   `simulator/medication_pipeline.py` から呼ばれ、後続の段階で
   [`drug_safety`](../drug_safety/README.ja.md) へ移る)、高カリウム血症への
-  対応 ([`drug_safety`](../drug_safety/README.ja.md))、VTE 予防の 2 つ目の
-  Cockcroft-Gault 実装 (`prophylaxis/renal_dose.py`。端の意味論が異なり、
-  そのまま残す)。保留関数 `holds_for_aki`・`holds_for_lactate` と
+  対応 ([`drug_safety`](../drug_safety/README.ja.md))、VTE 予防が
+  `cockcroft_gault` に渡す入力 (その年齢・体重・クレアチニン系列・用量期間は
+  [`prophylaxis`](../prophylaxis/README.ja.md) に残る)。保留関数 `holds_for_aki`・`holds_for_lactate` と
   `lactate_course` は、それぞれの移動まで `aki_response.py` に残す。
 
 ## Public API
@@ -46,10 +49,12 @@
 `__init__.py` は空。利用側は下線なしのサブモジュールを import する。
 
 ```python
+from clinosim.modules.renal.clearance import (
+    cockcroft_gault,               # (age_years, weight_kg, creatinine_mg_dl, sex, *, age_base, denominator, female_factor, guard) -> mL/min または None
+)
 from clinosim.modules.renal.renal_antibiotic_dose import (
     RenalDoseContext,              # (results, country) — 用量判断が読む入院中の結果と国
     RenalAntibioticDosing,         # reference_data/renal_antibiotic_dosing.yaml のモデル
-    cockcroft_gault_ml_min,        # (age_years, weight_kg, creatinine_mg_dl, sex) -> mL/min または None
     creatinine_clearance,          # (patient, encounter_id, admission_time, at, context) -> mL/min または None
     keeps_first_dose,              # (order, country) -> bool — 添付文書が初回用量を区分と別に定める
     apply_renal_dose,              # (order, patient, admission_time, at, context) -> None — オーダーをその場で書き換える
@@ -126,6 +131,7 @@ state だけで決まる純関数。seed offset は登録しない。
 ```
 clinosim/modules/renal/
   __init__.py                    空 (サブモジュールを import する)
+  clearance.py                   一つの Cockcroft-Gault の式 (係数と端の方針は呼び出し側から)
   renal_antibiotic_dose.py       Cockcroft-Gault クリアランスと抗菌薬の腎機能別用量区分
   aki_response.py                KDIGO の AKI 経過・保留薬・AKI 発症日・退院判定・乳酸経過
   renal_replacement.py           間欠的血液透析の適応・1 回の実施・効果の減衰
@@ -150,6 +156,7 @@ clinosim/modules/renal/
 | 退院処方 | [`clinosim/simulator/discharge_rx.py`](../../simulator/discharge_rx.py) | AKI 中・乳酸高値中に退院時に保留する薬剤。 |
 | 不明病名の経路 | [`clinosim/simulator/unknown_condition.py`](../../simulator/unknown_condition.py) | MAR 用の `RenalDoseContext` を作る。 |
 | 抗菌薬 enricher (院内感染) | [`clinosim/modules/antibiotic/enricher.py`](../antibiotic/enricher.py) | HAI の empirical / narrowed order を書くときの `apply_renal_dose`・`keeps_first_dose` (Issue #4019)。 |
+| VTE 予防 | [`clinosim/modules/prophylaxis/engine.py`](../prophylaxis/engine.py) | エノキサパリンの腎機能別用量のための `cockcroft_gault` (端を守らない方針、Issue #4136)。 |
 | Narrative | [`clinosim/modules/document/narrative/`](../document/narrative/README.ja.md) | 退院指導と看護の退院行の `*_from_records` 判定。 |
 
 ## テスト

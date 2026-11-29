@@ -16,7 +16,7 @@ import pytest
 
 from clinosim.modules.prophylaxis.engine import build_dvt_prophylaxis_orders
 from clinosim.modules.prophylaxis.enricher import enrich_prophylaxis
-from clinosim.modules.prophylaxis.renal_dose import crcl_cockcroft_gault
+from clinosim.modules.renal.clearance import cockcroft_gault
 
 ADM = datetime(2026, 3, 2, 9, 0)
 
@@ -57,13 +57,14 @@ def _record(creatinines: list[SimpleNamespace], *, sex: str = "M", age: int = 80
 
 
 def test_cockcroft_gault_numeric() -> None:
-    # (140 - 70) * 80 / (72 * 1.0) = 77.78 mL/min
-    assert crcl_cockcroft_gault(
-        1.0, 70, 80.0, "M", age_offset=140, denominator=72, female_factor=0.85
+    # (140 - 70) * 80 / (72 * 1.0) = 77.78 mL/min (the unguarded edge policy
+    # of the prophylaxis caller, Issue #4136)
+    assert cockcroft_gault(
+        70, 80.0, 1.0, "M", age_base=140, denominator=72, female_factor=0.85, guard=False
     ) == pytest.approx(77.7778, abs=1e-3)
     # female: x 0.85
-    assert crcl_cockcroft_gault(
-        1.0, 70, 80.0, "F", age_offset=140, denominator=72, female_factor=0.85
+    assert cockcroft_gault(
+        70, 80.0, 1.0, "F", age_base=140, denominator=72, female_factor=0.85, guard=False
     ) == pytest.approx(66.1111, abs=1e-3)
 
 

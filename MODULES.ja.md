@@ -251,8 +251,8 @@ population/        └── modules: allergy, disease, immunization; lazy: enco
                        L0: age_bands, codes, countries, country_profile, datafiles, determinism, locale, log, seeding, types; also: fired_counters
 procedure/         └── modules: disease, encounter; lazy: document, imaging
                        L0: codes, countries, datafiles, determinism, locale, seeding, types
-prophylaxis/       └── modules: observation; lazy: drug_safety, order, population
-                       L0: codes, datafiles, locale, types
+prophylaxis/       └── modules: observation; lazy: drug_safety, order, population, renal
+                       L0: codes, datafiles, locale, types; also: fired_counters
 renal/             └── lazy: drug_safety, population
                        L0: codes, countries, datafiles, locale, types; also: fired_counters
 resuscitation/     └── lazy: code_status, order
