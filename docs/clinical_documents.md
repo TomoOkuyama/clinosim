@@ -437,8 +437,8 @@ FHIR export.
 
    Do **not** add the document type to `task_loincs.yaml`:
    `DOCUMENT_LOINC` takes the code of every document type from
-   `document_type_specs.yaml` (step 3), and `_document_loinc_from_yaml` raises
-   `ImportError` when `task_loincs.yaml` repeats one.
+   `document_type_specs.yaml` (step 3), and `document_loinc_table()` raises
+   `ImportError` (on first use) when `task_loincs.yaml` repeats one.
 
 3. **Register the `DocumentTypeSpec`** in two places that must agree
    (`_validate_document_type_specs` raises `ValueError` "document_type_specs.yaml

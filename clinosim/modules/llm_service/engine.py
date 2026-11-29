@@ -17,7 +17,7 @@ from typing import Any
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
-from clinosim.datafiles import load_data_yaml, load_validated_yaml
+from clinosim.datafiles import load_validated_yaml
 
 # Re-export ProviderResponse from the new providers subpackage so existing
 # imports keep working. New code should import from .providers directly.
@@ -169,13 +169,16 @@ def _task_loincs_raw() -> dict[str, str]:
     return {str(k): str(v) for k, v in (data.get("loincs", {}) or {}).items()}
 
 
-def _document_loinc_from_yaml() -> dict[LLMTaskType, str]:
-    """Each document type's code from document_type_specs.yaml (its one
-    definition, Issue #2344), plus the template-only tasks of task_loincs.yaml."""
-    # Read the data file directly: the document package imports this module.
-    specs_path = Path(__file__).resolve().parents[1] / "document" / "reference_data" / "document_type_specs.yaml"
-    specs = (load_data_yaml(specs_path) or {}).get("specs") or {}
-    codes = {str(k): str(v["loinc_code"]) for k, v in specs.items()}
+@cache
+def document_loinc_table() -> dict[LLMTaskType, str]:
+    """Each document type's code from the document module (its one definition,
+    Issue #2344), plus the template-only tasks of task_loincs.yaml.
+
+    Built on first use and cached: the document package imports this module,
+    so the document loader is imported here, inside the function."""
+    from clinosim.modules.document import load_document_type_specs
+
+    codes = {doc_type.value: spec.loinc_code for doc_type, spec in load_document_type_specs().items()}
     overlap = sorted(set(codes) & set(_task_loincs_raw()))
     if overlap:
         raise ImportError(f"task_loincs.yaml redefines document types of document_type_specs.yaml: {overlap}")
@@ -198,12 +201,16 @@ def _document_loinc_from_yaml() -> dict[LLMTaskType, str]:
     return out
 
 
-DOCUMENT_LOINC: dict[LLMTaskType, str] = _document_loinc_from_yaml()
+def __getattr__(name: str) -> Any:
+    """``DOCUMENT_LOINC`` stays importable; it resolves to ``document_loinc_table()``."""
+    if name == "DOCUMENT_LOINC":
+        return document_loinc_table()
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
 
 
 def document_task_loinc(task_type: LLMTaskType) -> str | None:
     """Return the LOINC code for a document-producing task type, or None."""
-    return DOCUMENT_LOINC.get(task_type)
+    return document_loinc_table().get(task_type)
 
 
 def _validate_document_task_sync(

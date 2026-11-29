@@ -7,13 +7,13 @@ called directly by any other module.
 
 from clinosim.modules.llm_service.cache import PromptCache
 from clinosim.modules.llm_service.engine import (
-    DOCUMENT_LOINC,
     TASK_CATEGORY,
     LLMCompletionError,
     LLMResponse,
     LLMService,
     LLMTaskCategory,
     LLMTaskType,
+    document_loinc_table,
     document_task_loinc,
 )
 from clinosim.modules.llm_service.factory import build_from_config, build_from_config_file
@@ -32,6 +32,7 @@ __all__ = [
     "LLMCompletionError",
     "TASK_CATEGORY",
     "DOCUMENT_LOINC",
+    "document_loinc_table",
     "document_task_loinc",
     "build_from_config",
     "build_from_config_file",
@@ -42,3 +43,10 @@ __all__ = [
     "PromptSpec",
     "PromptCache",
 ]
+
+
+def __getattr__(name: str) -> object:
+    """``DOCUMENT_LOINC`` is built on first use (the document package imports this one)."""
+    if name == "DOCUMENT_LOINC":
+        return document_loinc_table()
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
