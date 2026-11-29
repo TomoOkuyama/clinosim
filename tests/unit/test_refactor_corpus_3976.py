@@ -54,6 +54,7 @@ _LIPID_FOLLOWUP_KEYS = {
     "countries",
     "expect",
 }
+_ED_VISIT_KEYS = {"id", "kind", "condition", "count", "patient", "visit_time", "countries", "expect"}
 _PATH = re.compile(r"^[a-z_]+(\.[A-Za-z0-9_]+)+$")
 
 
@@ -103,6 +104,17 @@ def test_lipid_followup_scenarios_have_only_their_keys_and_dated_visits():
         assert set(s) <= _LIPID_FOLLOWUP_KEYS, set(s) - _LIPID_FOLLOWUP_KEYS
         assert s["visits"] == sorted(s["visits"])
         assert s["panel_ldl"] > 0
+
+
+@pytest.mark.unit
+def test_ed_visit_scenarios_name_a_real_encounter_condition():
+    from clinosim.modules.encounter.protocol import load_encounter_condition
+
+    visits = [s for s in SCENARIOS if s.get("kind") == "ed_visit"]
+    assert visits
+    for s in visits:
+        assert set(s) <= _ED_VISIT_KEYS, set(s) - _ED_VISIT_KEYS
+        assert load_encounter_condition(s["condition"])
 
 
 @pytest.mark.unit

@@ -434,3 +434,65 @@ scenarios:
         - statin.maximal
       US: [statin.note.ldl_risk_threshold]
       JP: [statin.note.ldl_target]
+
+  # --- ED-only visits ---------------------------------------------------------
+  # The ED simulator charts the arrival vital signs of a visit (a pain axis
+  # floors the score) and reassesses before a treat-and-release; an opioid
+  # overdose lowers the consciousness axis (Issue #4003).
+  - id: ed_visit_pain
+    kind: ed_visit
+    condition: rib_fracture
+    patient: {age: 58, sex: M}
+    expect:
+      all:
+        - ed.arrival_vitals.recorded
+        - ed_arrival_vitals.recorded
+        - ed_arrival_vitals.pain_axis_floor
+        - ed.procedures.rooming_offset
+        - ed.reassessment.recorded
+        - avpu.caller.ed_arrival
+        - avpu.caller.ed_reassessment
+        - avpu.band.alert
+
+  - id: ed_visit_overdose
+    kind: ed_visit
+    condition: opioid_overdose
+    patient: {age: 34, sex: M}
+    expect:
+      all: [ed.arrival_vitals.recorded, avpu.caller.ed_arrival]
+      JP: [avpu.band.consciousness_axis]
+
+  # --- level of consciousness (AVPU) of the stay --------------------------------
+  # A stay admitted through the ED charts the triage arrival set, then the
+  # ward readings with their day-stable level; a complication that lowers the
+  # consciousness axis rewrites the level of the readings after its onset, and
+  # the last readings of a death are re-derived (Issue #4003).
+  - id: avpu_ward_and_arrival
+    disease: acute_kidney_injury
+    severity: moderate
+    archetype: treatment_resistant
+    patient: {age: 79, sex: M}
+    force_complications: [{name: uremic_encephalopathy, day: 3}]
+    expect:
+      all:
+        - triage.arrival_vitals.recorded
+        - avpu.caller.ed_arrival
+        - avpu.caller.ward_day_stable
+        - avpu.caller.ward_reading
+        - avpu.caller.complication_rewrite
+
+  - id: avpu_terminal_course
+    disease: sepsis
+    severity: severe
+    archetype: sudden_deterioration
+    patient: {age: 88, sex: M}
+    countries: [JP]
+    expect:
+      all: [avpu.caller.terminal_course]
+
+  - id: avpu_perinatal
+    kind: delivery
+    count: 2
+    mother_age: 28
+    expect:
+      all: [avpu.caller.perinatal]

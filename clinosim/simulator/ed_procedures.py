@@ -13,6 +13,7 @@ from __future__ import annotations
 
 from datetime import datetime, timedelta
 
+from clinosim.fired_counters import count
 from clinosim.simulator._ed_thresholds import (
     ED_ARRIVAL_PROCEDURES,
     ED_IMAGING_READ_MIN,
@@ -34,6 +35,7 @@ def _is_iv(order: Order) -> bool:
 def time_ed_procedures(procedures: list[ProcedureRecord], orders: list[Order], encounter: Encounter) -> None:
     """Place ``procedures`` on the ED visit's workflow, inside its period."""
     arrival = encounter.admission_datetime
+    count("ed.procedures.rooming_offset")
     rooming = arrival + timedelta(minutes=ED_VITALS_OFFSET_MIN)
     iv_orders = [o.ordered_datetime for o in orders if _is_iv(o)]
     imaging = [o.ordered_datetime for o in orders if o.order_type == OrderType.IMAGING]

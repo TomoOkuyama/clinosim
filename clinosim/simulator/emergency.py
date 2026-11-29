@@ -937,6 +937,7 @@ def _simulate_ed_visit(
     # AVPU (Issue #2081): ED triage assesses consciousness from the state
     # (consciousness axis, then perfusion); scheduled clinic visits do not
     # assess it, so no AVPU / GCS is recorded for them.
+    count("ed.arrival_vitals.recorded")
     vitals = [
         ed_arrival_vitals(
             _state,
@@ -973,6 +974,8 @@ def _simulate_ed_visit(
             )
             _pain = int(min(ED_PAIN_MAX, max(ED_PAIN_MIN, round(_reassess.pain_level * PAIN_SCORE_SCALE))))
             _avpu = _loc_for(_reassess, "", 0, rng)
+            count("avpu.caller.ed_reassessment")
+            count("ed.reassessment.recorded")
             vitals.append(
                 VitalSignRecord(
                     timestamp=_t,

@@ -44,6 +44,7 @@ from datetime import date, datetime, timedelta
 import numpy as np
 
 from clinosim import determinism
+from clinosim.fired_counters import count
 from clinosim.modules.critical_care._oxygen_therapy_thresholds import (
     O2_COPD_SPO2_CAP,
     O2_MODERATE_FLOW_LPM_MAX,
@@ -521,6 +522,7 @@ def lower_consciousness_from(
     derived on a sub-RNG seeded by the patient, day and complication (the
     stay's stream is not read), and a reading is only ever made more
     impaired, never raised. Readings without an AVPU are left alone."""
+    count("avpu.caller.complication_rewrite")
     new_level = _loc_for(
         state, disease_id, day, determinism.default_rng(complication_avpu_seed(patient_id, day, complication))
     )
@@ -581,14 +583,18 @@ def _loc_for(state, disease_id, day, rng):
     if impaired:
         observed = impaired + float(rng.normal(0.0, CONSCIOUSNESS_AVPU_NOISE_SD))
         if observed >= CONSCIOUSNESS_AVPU_U_THRESHOLD:
+            count("avpu.band.consciousness_axis")
             return "U"
         if observed >= CONSCIOUSNESS_AVPU_P_THRESHOLD:
+            count("avpu.band.consciousness_axis")
             return "P"
         if observed >= CONSCIOUSNESS_AVPU_V_THRESHOLD:
+            count("avpu.band.consciousness_axis")
             return "V"
     if state.perfusion_status < LOC_REFRACTORY_SHOCK_THRESHOLD:
         # Refractory shock / severe neuro insult — matches the sepsis.yaml
         # severe-septic-shock complication threshold (perfusion_status < 0.2).
+        count("avpu.band.refractory_shock")
         return "U" if rng.random() < LOC_REFRACTORY_U_OVER_P_PROBABILITY else "P"
     # Issue #3519: the draws are taken on every day, but beyond the acute
     # window a perfusion band alone does not reduce the level (a compensated
@@ -597,10 +603,13 @@ def _loc_for(state, disease_id, day, rng):
     acute = day <= LOC_PERFUSION_ACUTE_MAX_DAY
     if state.perfusion_status < LOC_MODERATE_HYPOPERFUSION_THRESHOLD:
         reduced = "V" if rng.random() < LOC_MODERATE_V_OVER_P_PROBABILITY else "P"
+        count("avpu.band.moderate_hypoperfusion")
         return reduced if acute else "A"
     if state.perfusion_status < LOC_NEURO_MILD_HYPOPERFUSION_THRESHOLD and disease_id in _NEURO_DISEASES:
         reduced = "V" if rng.random() < LOC_NEURO_MILD_V_OVER_A_PROBABILITY else "A"
+        count("avpu.band.neuro_mild_hypoperfusion")
         return reduced if acute else "A"
+    count("avpu.band.alert")
     return "A"
 
 
@@ -655,6 +664,9 @@ def ed_arrival_vitals(
     pain = int(max(ED_PAIN_MIN, min(ED_PAIN_MAX, rng.normal(pain_mean, ED_PAIN_NOISE_STD))))
     if state.pain_level:
         pain = max(pain, int(min(ED_PAIN_MAX, round(state.pain_level * PAIN_SCORE_SCALE))))
+        count("ed_arrival_vitals.pain_axis_floor")
+    count("ed_arrival_vitals.recorded")
+    count("avpu.caller.ed_arrival", when=assess_avpu)
     return VitalSignRecord(
         timestamp=timestamp,
         temperature_celsius=round(raw["temperature"], 1),
@@ -748,6 +760,7 @@ def _generate_vitals(
     # simply substitutes the cached day-stable AVPU for the returned
     # value. See ``feedback_rng_neutral_additive_field`` /
     # ``feedback_rng_shift_patient_cache_cascade`` — same pattern.
+    count("avpu.caller.ward_day_stable")
     _stable_day_avpu = _loc_for(state, disease_id, day, determinism.default_rng(avpu_day_seed(patient.patient_id, day)))
 
     # Routine full-vitals schedule by acuity
@@ -778,6 +791,7 @@ def _generate_vitals(
         # determinism (call _loc_for and discard) but return the per-day
         # stable AVPU. See the ``_stable_day_avpu`` derivation above.
         if "loc" in fields:
+            count("avpu.caller.ward_reading")
             _loc_for(state, disease_id, day, rng)  # RNG consumption preserved
             loc = _stable_day_avpu
         else:
