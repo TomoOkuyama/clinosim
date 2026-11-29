@@ -68,7 +68,8 @@
 #                              oral agent after it (Japan: "60mg PO daily (after
 #                              5+ days heparin)"), the heparin runs for
 #                              `lead_in_days` and the oral agent is ordered with
-#                              it, given from the day the lead-in ends.
+#                              it, first given `oral_switch` hours after the
+#                              lead-in ends (Issue #4088).
 #       iv_ppi                 gastrointestinal bleeding: the IV high-dose PPI of
 #                              the gastrointestinal-bleeding protocol (its first
 #                              IV entry), for `course_days` (the regimen text
@@ -158,6 +159,19 @@ treatment_actions:
     intent: complication_anticoagulation
     discharge_block: discharge_oral
     lead_in_days: 5
+    # Issue #4088: the oral agent starts this long after the heparin infusion
+    # of the lead-in stops (the infusion stops at the order time plus
+    # `lead_in_days`), and its first dose is given then. Edoxaban: "Discontinue
+    # the infusion and start SAVAYSA 4 hours later" (SAVAYSA US label, 2.4
+    # Transition to or from SAVAYSA, unfractionated heparin; DailyMed set id
+    # e77d3400-56ad-11e3-949a-0800200c9a66, openFDA effective 2025-07-10);
+    # 「未分画ヘパリンから本剤へ切り替える場合は、持続静注中止4±1時間後に本剤の
+    # 投与を開始すること。」(リクシアナ錠 package insert, 8.5.2, revised 2025-11,
+    # 8th edition, PMDA). Every oral agent the protocol lists after a parenteral
+    # lead-in has an entry (guard: test_oral_switch_after_lead_in_4088.py).
+    oral_switch:
+      edoxaban:
+        after_infusion_stop_hours: 4
     # Issue #3960: an active NSAID is stopped when the anticoagulant is ordered
     # (`stop_actions.stop_interacting_nsaid`), not the anticoagulant skipped.
     stops_interacting: stop_interacting_nsaid

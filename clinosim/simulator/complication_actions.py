@@ -90,6 +90,16 @@ class StepDown(BaseModel):
     total_days: int = Field(gt=0)
 
 
+class OralSwitch(BaseModel):
+    """When the oral agent that follows a parenteral lead-in starts (Issue
+    #4088): ``after_infusion_stop_hours`` after the unfractionated heparin
+    infusion stops, as the oral agent's label states."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    after_infusion_stop_hours: float = Field(gt=0)
+
+
 class RecurrenceRisk(BaseModel):
     """A first episode has recurrence risk when the patient is at least
     ``age_at_least`` years old at admission, has a chronic condition of one of
@@ -139,6 +149,8 @@ class TreatmentAction(BaseModel):
     course_days: int | None = Field(default=None, gt=0)
     first_only: bool = False
     lead_in_days: int | None = Field(default=None, gt=0)
+    # Issue #4088: oral drug id -> the switch from the lead-in to it.
+    oral_switch: dict[_Slug, OralSwitch] = Field(default_factory=dict)
     step_down: StepDown | None = None
     blocked_by: tuple[_Slug, ...] = ()
     # Issue #3960: the ``stop_actions`` entry that stops the drugs the started

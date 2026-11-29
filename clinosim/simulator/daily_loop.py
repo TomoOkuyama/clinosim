@@ -2049,8 +2049,18 @@ def _start_complication_treatment(
             decided = renal_decision(later.get("renal_adjustment"), crcl) or reduced_dose(
                 str(later.get("drug_id")), weight_kg, active_names
             )
+            # Issue #4088: the infusion stops at the end of the lead-in and the
+            # oral agent starts the label's interval later, with a first dose.
+            lead_in_end = when + timedelta(days=spec.lead_in_days)
+            switch = spec.oral_switch.get(str(later.get("drug_id")))
+            if switch is None:
+                raise ValueError(f"no oral_switch rule for {later.get('drug_id')!r} after a lead-in")
             oral = [
-                replace(o, administer_from=when + timedelta(days=spec.lead_in_days))
+                replace(
+                    o,
+                    administer_from=lead_in_end + timedelta(hours=switch.after_infusion_stop_hours),
+                    first_dose_at_start=True,
+                )
                 for o in protocol_medication_orders(
                     {**later, "dose": decided} if decided else later,
                     order_id=(
@@ -2092,6 +2102,7 @@ def _start_complication_treatment(
                 for order in gated:
                     if not order.single_dose:
                         order.duration_days = spec.lead_in_days
+                        order.administer_until = lead_in_end
                 count("complication.treatment.lead_in_to_oral")
                 gated.extend(accepted_oral)
             break

@@ -323,7 +323,14 @@ def close_orders_at_discharge(encounters: list[Any], orders: list[Any], administ
         end = discharge.get(str(getattr(order, "encounter_id", "") or ""))
         if end is None or getattr(order, "status", None) == OrderStatus.CANCELLED:
             continue
-        order.end_datetime = last_given.get(str(order.order_id), end)
+        last = last_given.get(str(order.order_id))
+        # Issue #4088: a lead-in order given until its stated end (the heparin
+        # infusion stopped at the switch) ends then, when the stay lasts.
+        until = getattr(order, "administer_until", None)
+        if last is not None and until is not None and last <= until <= end:
+            order.end_datetime = until
+        else:
+            order.end_datetime = last if last is not None else end
 
 
 def enrich_supersede_orders(ctx: Any) -> None:
