@@ -22,7 +22,7 @@ metadata:
   source: clinosim
 
 occupation:
-  # Sampled by modules/population/_identity.py::_sample_occupation.
+  # Sampled by modules/population/person_identity.py::_sample_occupation.
   agriculture: {en: Agricultural worker, ja: 農業従事者}
   construction: {en: Construction worker, ja: 建設業}
   disabled: {en: Unable to work, ja: 就労困難}

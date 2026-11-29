@@ -812,7 +812,7 @@ two-pass CIF 生成アーキテクチャ(`clinosim simulate` → Stage 1 structu
 - ❌ `random.random()` / stdlib `random` / module-level 可変 global を使わない (AD-16; DET-4 の `_prev_diet` が反面教師)。
 - ❌ core dispatch (`_build_bundle`, `run_beta`, CLI `--format`) を編集しない — registry で拡張する。
 - ❌ 共有型を engine 内に定義しない。新規モジュールの `__init__.py` を空のままにせず public API を export する。
-- ❌ private 関数 (`_sample_given_name` 等) を他モジュールから import しない (MOD-7/TYP-5) — locale の public utility に昇格させる。
+- ❌ private 関数 (`_sample_occupation` 等) を他モジュールから import しない (MOD-7/TYP-5) — locale の public utility に昇格させる。
 - ❌ コードを fabricate しない / `except Exception: pass` で YAML エラーを握り潰さない (CODES-7)。
 - ❌ output adapter で `ctx.country` を捨てない。`determine_flag()` 呼び出しで `country=` を渡し忘れない。
 - ❌ venue ごとに baseline 値や lookup table を別定義して乖離させない (DUP-1)。

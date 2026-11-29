@@ -1187,7 +1187,7 @@ def _build_occupation_observation(
     if not occupation:
         return None
     # Issue #2630: a child below working age has no occupation.
-    from clinosim.modules.population._identity import DEVELOPMENTAL_STAGES
+    from clinosim.modules.population.person_identity import DEVELOPMENTAL_STAGES
 
     if occupation in DEVELOPMENTAL_STAGES:
         count("occupation.developmental_stage_skipped")

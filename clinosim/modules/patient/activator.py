@@ -132,13 +132,14 @@ from clinosim.modules.patient._severity_activation import (
     N18_STAGES,
     STAGE_SEVERITY,
 )
-from clinosim.modules.population._pediatric_anthropometry import (
+from clinosim.modules.population.engine import PersonRecord
+from clinosim.modules.population.pediatric_anthropometry import (
     pediatric_height_params as _peds_height_params,
 )
-from clinosim.modules.population._pediatric_anthropometry import (
+from clinosim.modules.population.pediatric_anthropometry import (
     pediatric_upper_age as _peds_upper_age,
 )
-from clinosim.modules.population.engine import PersonRecord, _sample_given_name
+from clinosim.modules.population.person_identity import sample_given_name
 from clinosim.types.patient import (
     BaselineVitals,
     ChronicCondition,
@@ -543,13 +544,13 @@ def _emergency_contact_phone(person: PersonRecord, country: str, *, guardian: bo
     date, so every record of the person carries the same number. A minor's
     parent contact (``guardian``, Issue #3832) uses a stream of its own."""
     from clinosim.locale.loader import load_addresses
-    from clinosim.modules.population._identity import _generate_phone
+    from clinosim.modules.population.person_identity import generate_phone
     from clinosim.seeding import emergency_contact_phone_seed, guardian_contact_phone_seed
 
     seed_fn = guardian_contact_phone_seed if guardian else emergency_contact_phone_seed
     rng = determinism.default_rng(seed_fn(person.person_id, str(person.date_of_birth)))
     count("contact.phone.generated")
-    return _generate_phone(load_addresses(country), "mobile", rng)
+    return generate_phone(load_addresses(country), "mobile", rng)
 
 
 def _draw_emergency_contact(
@@ -579,7 +580,7 @@ def _draw_emergency_contact(
         contact_sex = str(rng.choice(["M", "F"]))
     try:
         name_data = load_names(country)
-        given = _sample_given_name(name_data, contact_sex, rng)
+        given = sample_given_name(name_data, contact_sex, rng)
         # JP uses 'kanji' key, US uses 'name' key
         given_name = given.get("kanji") or given.get("name", "")
         if not given_name:

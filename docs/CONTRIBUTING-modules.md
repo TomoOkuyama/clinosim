@@ -1320,7 +1320,7 @@ pass structural / narrative CIF separation is
   CLI `--format`) — extend via the registry.
 - ❌ Do not define shared types inside an engine. Do not leave a new
   module's `__init__.py` empty — export the public API.
-- ❌ Do not import private functions (`_sample_given_name` etc.)
+- ❌ Do not import private functions (`_sample_occupation` etc.)
   from another module (MOD-7 / TYP-5) — promote them to the
   locale's public utility.
 - ❌ Do not fabricate codes; do not swallow YAML errors with

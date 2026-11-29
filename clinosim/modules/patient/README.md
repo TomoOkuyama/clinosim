@@ -148,10 +148,12 @@ from clinosim.modules.patient.activator import (
 - `clinosim.modules.longitudinal.engine` — `state_at` (lazy import;
   diabetes `HbA1c x.x%` stage text and engine-owned chronic stages
   are read from `person.longitudinal_history`).
-- `clinosim.modules.population.engine` — `PersonRecord` +
-  `_sample_given_name` (emergency-contact name sampling) and
+- `clinosim.modules.population.engine` — `PersonRecord` and
   `pick_active_chemo_regimen` (lazy).
-- `clinosim.modules.population._pediatric_anthropometry` —
+- `clinosim.modules.population.person_identity` — `sample_given_name`
+  (emergency-contact name sampling) and `generate_phone` (the contact's
+  mobile number, lazy).
+- `clinosim.modules.population.pediatric_anthropometry` —
   growth-chart height parameters for the pediatric branch.
 - Asthma (J45) home medication is age-banded in `chronic_medications.yaml`
   through `age_min` / `age_max` (Issue #3264): budesonide nebulized 2-5 y,

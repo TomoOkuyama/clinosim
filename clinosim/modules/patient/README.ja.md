@@ -137,10 +137,11 @@ from clinosim.modules.patient.activator import (
 - `clinosim.modules.longitudinal.engine` — `state_at` (遅延 import。
   糖尿病の `HbA1c x.x%` stage text と engine 所有の慢性 stage を
   `person.longitudinal_history` から読む)。
-- `clinosim.modules.population.engine` — `PersonRecord` +
-  `_sample_given_name` (緊急連絡先氏名サンプリング)、
+- `clinosim.modules.population.engine` — `PersonRecord`、
   `pick_active_chemo_regimen` (遅延)。
-- `clinosim.modules.population._pediatric_anthropometry` — 小児分岐の
+- `clinosim.modules.population.person_identity` — `sample_given_name`
+  (緊急連絡先氏名サンプリング)、`generate_phone` (連絡先の携帯番号、遅延)。
+- `clinosim.modules.population.pediatric_anthropometry` — 小児分岐の
   成長曲線身長 parameter。
 - 喘息 (J45) の自宅内服は `chronic_medications.yaml` の `age_min` / `age_max`
   で年齢帯に分ける (Issue #3264): 2-5 歳はブデソニド吸入液、6-11 歳はフルチカゾン

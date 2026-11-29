@@ -133,6 +133,21 @@ Observations and the weight-based ED doses (Issue #2990);
 `growth_percentiles(...)` — a child's percentile of each of those
 measurements on the same growth model (the well-child note, Issue #3252).
 
+Public submodule names other packages import (by path, not re-exported;
+Issue #4005): `person_identity.load_name_data(country)`,
+`person_identity.sample_given_name(name_data, sex, rng)`,
+`person_identity.generate_phone(addr_data, phone_type, rng)`,
+`person_identity.DEVELOPMENTAL_STAGES` (the occupation slugs of a child
+below working age), `pediatric_anthropometry.load_anthropometric_reference`,
+`pediatric_anthropometry.pediatric_height_params` /
+`pediatric_bmi_params` / `pediatric_snapshot_profile` /
+`pediatric_upper_age` (the growth-chart accessors) and
+`encounter_anthropometry.parse_encounter_datetime(raw)`. The pregnancy
+outcome of a conception, `_pregnancy.resolve_pregnancy_outcome(mother_id,
+mother_age, year)`, is internal to the module: it is drawn from the
+`pregnancy_outcome_seed(mother_id, year)` sub-stream and called by the
+pregnancy lifecycle scheduler only.
+
 Internal helpers (not re-exported) worth knowing about:
 `Household` + `PopulationRegistry` dataclasses in `engine.py`;
 `ChronicConditionSpec` frozen dataclass for parsed chronic
@@ -141,7 +156,7 @@ for the Rh-factor SHA-256 derivation (Issue #795 pattern,
 `_demographics.py`); the many `_sample_*` helpers
 (`_sample_age_band`, `_sex_ratio_male_probability`,
 `_sample_blood_type` in `_demographics.py`; `_sample_surname`,
-`_sample_given_name`, `_sample_occupation` in `_identity.py`).
+`sample_given_name`, `_sample_occupation` in `person_identity.py`).
 
 ## Cohort skew vs sampled population
 
@@ -295,9 +310,9 @@ engine and will be reverted in a follow-up recalibration PR (B-3 phase 2).
   `advance_one_year`.
 - `clinosim.modules.allergy.engine`, `clinosim.modules.identity.assign`
   — allergy drift and newborn identity.
-- `clinosim.seeding` — per-patient sub-seeds;
-  `clinosim.simulator.perinatal.resolve_pregnancy_outcome` — abortion
-  roll for the pregnancy lifecycle.
+- `clinosim.seeding` — per-patient sub-seeds (`perinatal_delivery_seed`,
+  `pregnancy_outcome_seed`); `clinosim.fired_counters` — the path
+  counters of the refactoring proof (observability only).
 - `clinosim.modules.pediatric.calendar` — `generate_pediatric_events`
   (imported inside `generate_healthcare_calendar`).
 - `clinosim.types.population` — `PersonRecord`,
@@ -322,7 +337,7 @@ engine and will be reverted in a follow-up recalibration PR (B-3 phase 2).
   [`reference_data/anthropometric_reference.yaml`](reference_data/anthropometric_reference.yaml)
   — pediatric height / BMI growth-chart medians (CDC for US,
   MHLW / MEXT for JP), loaded by
-  `_pediatric_anthropometry.load_anthropometric_reference` and
+  `pediatric_anthropometry.load_anthropometric_reference` and
   validated by the `_AnthropometricReference` Pydantic model; also
   read by the FHIR anthropometric Observation emit.
 - **Locale-driven data** (everything else data-shaped lives under
@@ -358,11 +373,11 @@ clinosim/modules/population/
   condition_mutex.py                   mutually exclusive chronic-code rules; the E11.9-beside-a-complication emit resolver (Issue #3873)
   _chronic.py                          ChronicConditionSpec + marginal-preserving prevalence helpers
   _demographics.py                     age / sex / race / blood-type / care-seeking sampling
-  _identity.py                         name / occupation / address / phone sampling
-  _pregnancy.py                        pregnancy lifecycle scheduler
+  person_identity.py                   name / occupation / address / phone sampling (public names listed under Public API)
+  _pregnancy.py                        pregnancy lifecycle scheduler + the pregnancy outcome (delivery or abortion) of a conception
   _chemo.py                            chemotherapy regimen pick + cycle events
   _ckd_under60.py                      RNG-neutral CKD (N18) assignment under age 60
-  _pediatric_anthropometry.py          pediatric height / BMI reference lookup
+  pediatric_anthropometry.py           pediatric height / BMI reference lookup
   encounter_anthropometry.py           height / weight / BMI charted at one encounter
   _household_thresholds.py             household / address / phone / naming defaults
   _population_thresholds.py            anthropometrics + lifestyle + care-seeking defaults
