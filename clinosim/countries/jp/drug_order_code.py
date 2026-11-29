@@ -12,6 +12,7 @@ from __future__ import annotations
 from typing import Any
 
 from clinosim.country_profile import register_implementation
+from clinosim.fired_counters import count
 
 
 @register_implementation("drug_order_code", "jp_route_product")
@@ -21,6 +22,7 @@ def jp_route_product(spec: dict[str, Any], country: str) -> str:
     from clinosim.modules.order.engine import parse_dose_string
     from clinosim.simulator.helpers import _determine_route
 
+    count("order_code.jp_route_product")
     drug = protocol_drug_name(spec)
     route = str(spec.get("route") or parse_dose_string(str(spec.get("dose") or "")).get("route") or "")
     return jp_drug_code_for_name(drug, route or _determine_route(drug, "")) or ""

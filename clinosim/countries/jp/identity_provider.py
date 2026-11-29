@@ -21,6 +21,7 @@ import numpy as np
 import clinosim.modules.identity.generators as generators
 from clinosim.age_bands import lookup_age_band
 from clinosim.country_profile import register_implementation
+from clinosim.fired_counters import count
 from clinosim.locale.loader import resident_insurer_number
 from clinosim.types import InsuranceEnrollment, NationalIdentity
 
@@ -42,6 +43,7 @@ class JPIdentityProvider:
         rng: np.random.Generator,
         config: dict[str, Any],
     ) -> dict[str, InsuranceEnrollment]:
+        count("identity.jp.household")
         result: dict[str, InsuranceEnrollment] = {}
         payers = config.get("payers", {})
 
@@ -94,6 +96,7 @@ class JPIdentityProvider:
         rng: np.random.Generator,
         config: dict[str, Any],
     ) -> NationalIdentity:
+        count("identity.jp.personal")
         icc = float(config.get("household_icc", 0.5))
         card_rate = _rate_for_age(config.get("card_holding_rate", {}), member.age)
         ins_rate = _rate_for_age(config.get("mynumber_insurance_rate", {}), member.age)

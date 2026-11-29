@@ -31,6 +31,7 @@ scenarios:
     force_complications: [{name: urinary_tract_infection, day: 3}]
     expect:
       all: [complication.antibiotic.ordered]
+      JP: [lab_coding.jp_clins.sliced, lab_coding.jp_clins.uncoded, order_code.jp_route_product]
 
   - id: anticoagulation_dvt
     disease: urinary_tract_infection
