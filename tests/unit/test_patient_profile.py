@@ -192,7 +192,7 @@ def test_load_patient_profile_by_name(tmp_path: Path, monkeypatch: pytest.Monkey
     # Override the fixture dir lookup for this test
     from clinosim.types import config as config_module
 
-    monkeypatch.setattr(config_module, "_PATIENT_PROFILE_DIR", fixture_dir)
+    monkeypatch.setattr(config_module, "PATIENT_PROFILE_DIR", fixture_dir)
 
     profile = load_patient_profile("test_by_name")
     assert profile.profile_id == "test_by_name"

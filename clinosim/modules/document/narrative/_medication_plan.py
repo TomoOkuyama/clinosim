@@ -62,10 +62,10 @@ class MedicationPlanRules(BaseModel):
 
     @model_validator(mode="after")
     def _known_classes(self) -> MedicationPlanRules:
-        from clinosim.codes.drugs import _raw_catalog, all_drug_ids, drug_classes
+        from clinosim.codes.drugs import all_drug_ids, drug_classes, raw_drug_catalog
 
         known = {c for d in all_drug_ids() for c in drug_classes(d)}
-        routes = set(_raw_catalog().get("route_classes") or {})
+        routes = set(raw_drug_catalog().get("route_classes") or {})
         bad = sorted(c for t in self.tiers for c in t.classes if c not in known)
         bad += sorted(r for t in self.tiers for r in t.route_classes if r not in routes)
         if bad:

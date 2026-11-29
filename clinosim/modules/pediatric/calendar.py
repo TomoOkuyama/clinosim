@@ -270,10 +270,14 @@ def catch_up_visit_reasons() -> frozenset[str]:
 def _dose_windows(country: str) -> tuple[tuple[int, int, date], ...]:
     """(age_days_min, age_days_max, available_from) of every pediatric series
     dose in ``country``'s immunization schedule."""
-    from clinosim.modules.immunization.engine import _parse, load_schedule
+    from clinosim.modules.immunization.engine import load_schedule, parse_schedule_date
 
     return tuple(
-        (int(d["age_days_min"]), int(d["age_days_max"]), _parse(str(v.get("available_from", "1900-01-01"))))
+        (
+            int(d["age_days_min"]),
+            int(d["age_days_max"]),
+            parse_schedule_date(str(v.get("available_from", "1900-01-01"))),
+        )
         for v in load_schedule(country).values()
         if v.get("frequency") == "pediatric_series"
         for d in v.get("doses") or []

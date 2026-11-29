@@ -19,7 +19,7 @@ from datetime import date
 from typing import Any
 
 from clinosim import determinism
-from clinosim.modules.allergy.engine import _make_nka, load_allergen_config
+from clinosim.modules.allergy.engine import load_allergen_config, make_no_known_allergy
 from clinosim.modules.population.mortality import draw_community_death, sim_window
 from clinosim.seeding import text_seed
 
@@ -136,7 +136,7 @@ def initialize_newborn_biology(person: Any, config: Any, registry: Any = None) -
         allergen_cfg = {}
     nka_cfg = (allergen_cfg or {}).get("nka") or {}
     if nka_cfg and person.allergies is None:
-        person.allergies = [_make_nka(nka_cfg)]
+        person.allergies = [make_no_known_allergy(nka_cfg)]
 
     country = getattr(config, "country", "US") or "US"
     _draw_birth_year_death(person, country, sim_window(config))

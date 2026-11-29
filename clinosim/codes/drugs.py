@@ -156,10 +156,10 @@ def _parse_catalog(raw: dict[str, Any]) -> dict[str, DrugIdentity]:
 def _load_catalog() -> dict[str, DrugIdentity]:
     """Load and cache the drug catalog. Fail-loud on missing file: the
     catalog is a required dependency of the loader, not optional."""
-    return _parse_catalog(_raw_catalog())
+    return _parse_catalog(raw_drug_catalog())
 
 
-def _raw_catalog() -> dict[str, Any]:
+def raw_drug_catalog() -> dict[str, Any]:
     if not _DATA_FILE.exists():
         raise FileNotFoundError(f"drugs.yaml not found at {_DATA_FILE}")
     return load_data_yaml(_DATA_FILE)
@@ -168,7 +168,7 @@ def _raw_catalog() -> dict[str, Any]:
 @cache
 def _route_class_index() -> dict[str, str]:
     index: dict[str, str] = {}
-    for route_class, routes in (_raw_catalog().get("route_classes") or {}).items():
+    for route_class, routes in (raw_drug_catalog().get("route_classes") or {}).items():
         for route in routes or []:
             index[str(route).strip().casefold()] = str(route_class)
     return index
@@ -185,7 +185,7 @@ def class_routes() -> dict[str, tuple[str, ...]]:
     """Order routes of each route class (``route_classes`` in drugs.yaml), as written there."""
     return {
         str(rc): tuple(str(r) for r in routes or ())
-        for rc, routes in (_raw_catalog().get("route_classes") or {}).items()
+        for rc, routes in (raw_drug_catalog().get("route_classes") or {}).items()
     }
 
 
@@ -467,13 +467,13 @@ def _scd_table() -> dict[str, Any]:
 @cache
 def _scd_drug_dose_units(drug_id: str) -> dict[str, Any]:
     """A drug's own dose-unit conversions for SCD selection (vitamin D IU -> mg)."""
-    body = (_raw_catalog().get("drugs") or {}).get(drug_id) or {}
+    body = (raw_drug_catalog().get("drugs") or {}).get(drug_id) or {}
     return dict(body.get("rxnorm_scd_dose_units") or {})
 
 
 @cache
 def _scd_selection() -> dict[str, Any]:
-    return dict(_raw_catalog().get("rxnorm_scd_selection") or {})
+    return dict(raw_drug_catalog().get("rxnorm_scd_selection") or {})
 
 
 def rxnorm_scd_codes(drug_id: str) -> tuple[str, ...]:

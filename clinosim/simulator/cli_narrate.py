@@ -243,7 +243,7 @@ def _run_check_narratives(args: Any) -> None:
         check_narratives,
         load_expectations,
     )
-    from clinosim.types.config import _PATIENT_PROFILE_DIR
+    from clinosim.types.config import PATIENT_PROFILE_DIR
 
     expectations = None
     expectations_path: Path | None = None
@@ -251,7 +251,7 @@ def _run_check_narratives(args: Any) -> None:
         expectations_path = Path(args.expectations)
     elif args.profile:
         fixture_dir_env = os.environ.get("CLINOSIM_PATIENT_PROFILE_DIR")
-        fixture_dir = Path(fixture_dir_env) if fixture_dir_env else _PATIENT_PROFILE_DIR
+        fixture_dir = Path(fixture_dir_env) if fixture_dir_env else PATIENT_PROFILE_DIR
         expectations_path = fixture_dir / f"{args.profile}.llm-expectations.yaml"
 
     if expectations_path is not None:
