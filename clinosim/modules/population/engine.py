@@ -13,6 +13,7 @@ import numpy as np
 
 from clinosim import determinism
 from clinosim.age_bands import parse_closed_age_band
+from clinosim.fired_counters import count
 from clinosim.modules._shared import normalize_probabilities, random_day_of_month
 from clinosim.modules.disease.protocol import load_disease_protocol
 from clinosim.modules.disease.severity import sample_severity
@@ -336,6 +337,7 @@ def _sample_bmi(src: _PopulationSources, age: int, sex: str, rng: np.random.Gene
     # the master-stream shape is preserved.
     peds_bmi = _peds_bmi_params(src.country, sex, age) if age < _peds_upper_age() else None
     if peds_bmi is not None:
+        count("anthropometry.pediatric.bmi_params")
         bmi_mean = peds_bmi["mean"]
         bmi_std = peds_bmi["std"]
         bmi_clamp = bmi_cfg.get("clamp", BMI_CLAMP_DEFAULT)

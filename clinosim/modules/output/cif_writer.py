@@ -12,6 +12,7 @@ from dataclasses import asdict
 from datetime import date, datetime, timedelta
 from typing import Any
 
+from clinosim.fired_counters import count
 from clinosim.modules.population._pediatric_anthropometry import (
     pediatric_snapshot_profile as _peds_snapshot_profile,
 )
@@ -97,6 +98,7 @@ def _apply_baby_snapshot_anthropometry(
     prof = _peds_snapshot_profile(country, patient_dict.get("sex", "M"), age)
     if prof is None:
         return
+    count("anthropometry.pediatric.snapshot_profile")
     patient_dict["height_cm"] = prof["height_cm"]
     patient_dict["weight_kg"] = prof["weight_kg"]
     patient_dict["bmi"] = prof["bmi"]

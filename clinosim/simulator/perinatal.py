@@ -96,13 +96,17 @@ def resolve_pregnancy_outcome(mother_id: str, mother_age: int, year: int) -> tup
     ab_cfg = cfg.get("abortion") or {}
     p_abort = _lookup_age_band(ab_cfg.get("probability_by_age") or {}, mother_age)
     if p_abort <= 0.0:
+        count("pregnancy.outcome.delivery")
         return ("delivery", "Z37.0")
     rng = determinism.default_rng(pregnancy_outcome_seed(mother_id, year))
     if float(rng.random()) >= p_abort:
+        count("pregnancy.outcome.delivery")
         return ("delivery", "Z37.0")
     # Abortion outcome — split induced vs spontaneous.
     induced_share = _lookup_age_band(ab_cfg.get("induced_share_by_age") or {}, mother_age)
-    return ("abortion", "O04.5" if float(rng.random()) < induced_share else "O03.9")
+    induced = float(rng.random()) < induced_share
+    count("pregnancy.outcome.abortion.induced" if induced else "pregnancy.outcome.abortion.spontaneous")
+    return ("abortion", "O04.5" if induced else "O03.9")
 
 
 def simulate_abortion_encounter(
@@ -315,6 +319,7 @@ def _sample_newborn_given(baby_id: str, sex: str, country: str) -> dict:
     # perinatal callers see byte-identical output for their own draws.
     sub = text_seed(f"newborn-given|{baby_id}|{country}|{sex}")
     rng = determinism.default_rng(sub)
+    count("newborn.given_name.sampled")
     return dict(_sample_given_name(name_data, sex, rng))
 
 

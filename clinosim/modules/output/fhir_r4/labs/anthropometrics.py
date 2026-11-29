@@ -38,6 +38,7 @@ from clinosim.codes import get_system_uri
 from clinosim.codes.loinc import loinc_for
 from clinosim.codes.ucum import ucum_quantity
 from clinosim.countries import lang_for
+from clinosim.fired_counters import count
 from clinosim.locale.i18n import t
 from clinosim.modules._shared import get_attr_or_key
 from clinosim.modules.output.fhir_r4.demographics.patient import patient_ref
@@ -167,6 +168,7 @@ def build_anthropometric_observations(
 
     raw_dt = get_attr_or_key(encounter, "admission_datetime", None)
     enc_dt = _parse_encounter_datetime(raw_dt)
+    count("anthropometry.fhir.encounter_datetime_parsed", when=enc_dt is not None)
     age_years, _ = age_at_measurement(patient_data, raw_dt)
     values = encounter_anthropometrics(patient_data, encounter_id, raw_dt, country)
 

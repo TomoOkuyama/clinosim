@@ -20,6 +20,7 @@ from clinosim.codes.drugs import drug_classes
 from clinosim.codes.valuesets import concept_group, has_condition
 from clinosim.countries import lang_for
 from clinosim.country_profile import country_profile
+from clinosim.fired_counters import count
 from clinosim.locale.i18n import t
 from clinosim.locale.loader import load_names, load_population_genetics
 from clinosim.locale.localized import localized
@@ -547,6 +548,7 @@ def _emergency_contact_phone(person: PersonRecord, country: str, *, guardian: bo
 
     seed_fn = guardian_contact_phone_seed if guardian else emergency_contact_phone_seed
     rng = determinism.default_rng(seed_fn(person.person_id, str(person.date_of_birth)))
+    count("contact.phone.generated")
     return _generate_phone(load_addresses(country), "mobile", rng)
 
 
@@ -583,6 +585,7 @@ def _draw_emergency_contact(
         if not given_name:
             raise ValueError("empty given name")
         text = " ".join(country_profile(country).formats.name_parts(family_name, given_name))
+        count("contact.given_name.sampled")
         return rel, text, contact_sex, family_name, given_name
     except Exception:
         # Fallback if name data unavailable: the catalog's family-contact
@@ -638,6 +641,7 @@ def activate_patient(
     # rng.normal draw either way → master-stream shape preserved.
     peds_height = _peds_height_params(country, sex, age) if age < _peds_upper_age() else None
     if peds_height is not None:
+        count("anthropometry.pediatric.height_params")
         ht_mean = peds_height["mean"]
         ht_std = peds_height["std"]
         height = float(rng.normal(ht_mean, ht_std))

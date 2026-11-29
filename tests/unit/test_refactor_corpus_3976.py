@@ -39,7 +39,8 @@ _FORCED_KEYS = {
     "force_hai_event",
     "expect",
 }
-_DELIVERY_KEYS = {"id", "kind", "count", "mother_age", "delivered_at", "countries", "expect"}
+_DELIVERY_KEYS = {"id", "kind", "count", "mother_age", "delivered_at", "snapshot_date", "countries", "expect"}
+_OUTCOME_KEYS = {"id", "kind", "count", "mother_ages", "years", "countries", "expect"}
 _PATH = re.compile(r"^[a-z_]+(\.[A-Za-z0-9_]+)+$")
 
 
@@ -109,3 +110,11 @@ def test_compare_ignores_wall_clock_keys_and_logs_but_not_content(tmp_path):
     (b / "x.ndjson").write_text("2", encoding="utf-8")
     (b / "only.ndjson").write_text("", encoding="utf-8")
     assert runner.compare(a, b) == ["only in head: only.ndjson", "differs: x.ndjson"]
+
+
+@pytest.mark.unit
+def test_pregnancy_outcome_scenarios_have_only_their_keys():
+    outcomes = [s for s in SCENARIOS if s.get("kind") == "pregnancy_outcome"]
+    assert outcomes
+    for s in outcomes:
+        assert set(s) <= _OUTCOME_KEYS, set(s) - _OUTCOME_KEYS

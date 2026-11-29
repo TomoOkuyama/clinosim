@@ -2,8 +2,8 @@
 #
 # Each scenario is one forced stay (run_forced: disease, severity, archetype,
 # patient, and the test-only force_complications / force_hai_event) or a set
-# of delivery admissions, generated for the countries listed (default US and
-# JP) with seed 42 by run_corpus.py. `expect` names the fired counters
+# of delivery admissions, or a set of pregnancy-outcome decisions (no stay),
+# generated for the countries listed (default US and JP) with seed 42 by run_corpus.py. `expect` names the fired counters
 # (clinosim.fired_counters) the scenario must fire, for every country (`all`)
 # or for one (`US`, `JP`); `run_corpus.py check` fails when one did not fire.
 #
@@ -303,4 +303,42 @@ scenarios:
     count: 12
     mother_age: 31
     expect:
-      all: [perinatal.delivery.vaginal, perinatal.delivery.cesarean]
+      all:
+        - perinatal.delivery.vaginal
+        - perinatal.delivery.cesarean
+        - contact.given_name.sampled
+        - contact.phone.generated
+        - anthropometry.fhir.encounter_datetime_parsed
+        - occupation.developmental_stage_skipped
+
+  # A snapshot more than the naming window after the birth: the newborn's given
+  # name is sampled from the locale name pool (before it, the field stays empty).
+  - id: deliveries_named_newborns
+    kind: delivery
+    count: 6
+    mother_age: 29
+    delivered_at: "2025-09-15T10:00:00"
+    snapshot_date: "2026-06-30"
+    expect:
+      all: [newborn.given_name.sampled]
+
+  # A child below the pediatric upper age: the height drawn from the growth chart
+  # (activator). The CIF writer's snapshot height of a mid-simulation newborn needs
+  # a later stay of a baby born in the run; only a cohort reaches it.
+  - id: pediatric_asthma
+    disease: asthma_exacerbation
+    severity: moderate
+    archetype: smooth_recovery
+    patient: {age: 6, sex: M}
+    expect:
+      all: [anthropometry.pediatric.height_params]
+
+  # The decision whether a conception ends in a delivery or an abortion is one
+  # draw of a sub-stream per (mother, year); the file of its results is compared.
+  - id: pregnancy_outcomes
+    kind: pregnancy_outcome
+    count: 60
+    mother_ages: [16, 22, 28, 34, 40, 46]
+    years: [2025, 2026]
+    expect:
+      all: [pregnancy.outcome.delivery, pregnancy.outcome.abortion.spontaneous, pregnancy.outcome.abortion.induced]

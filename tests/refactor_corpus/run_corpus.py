@@ -132,7 +132,7 @@ def _delivery_dataset(scenario: dict[str, Any], country: str) -> Any:
     from clinosim.types.config import SimulatorConfig
     from clinosim.types.output import CIFDataset, CIFMetadata, distinct_patient_count
 
-    config = SimulatorConfig(random_seed=SEED, country=country)
+    config = SimulatorConfig(random_seed=SEED, country=country, snapshot_date=scenario.get("snapshot_date"))
     rng = determinism.default_rng(SEED)
     roster = generate_roster(config.hospital_scale, country, rng)
     demo = load_demographics(country)
@@ -164,6 +164,27 @@ def _delivery_dataset(scenario: dict[str, Any], country: str) -> Any:
     return CIFDataset(metadata=metadata, patients=records, hospital_roster=list(roster.members), hospital_config={})
 
 
+def _pregnancy_outcome_file(scenario: dict[str, Any], out: Path) -> None:
+    """The pregnancy outcome of ``count`` mothers at each age of ``mother_ages``, for each of
+    ``years``, written as one JSON file (the decision has no CIF of its own: the file is what
+    the comparison reads). The function lives in the population module on a commit that
+    owns it (Issue #4005) and in the simulator's perinatal module on an older one."""
+    try:
+        from clinosim.modules.population._pregnancy import resolve_pregnancy_outcome
+    except ImportError:
+        from clinosim.simulator.perinatal import resolve_pregnancy_outcome  # type: ignore[attr-defined,no-redef]
+
+    rows = []
+    for year in scenario["years"]:
+        for age in scenario["mother_ages"]:
+            for i in range(int(scenario["count"])):
+                mother_id = f"CORPUS-PREGNANCY-{year}-{age}-{i + 1:04d}"
+                outcome, discharge_dx = resolve_pregnancy_outcome(mother_id, age, year)
+                rows.append({"mother_id": mother_id, "age": age, "year": year, "outcome": outcome, "dx": discharge_dx})
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "outcomes.json").write_text(json.dumps(rows, indent=1) + "\n", encoding="utf-8")
+
+
 def run_corpus(country: str, out: Path, scenarios: list[dict[str, Any]]) -> dict[str, Any]:
     """Generate every scenario of ``country``; returns the counters per scenario."""
     per_scenario: dict[str, dict[str, int] | None] = {}
@@ -174,6 +195,10 @@ def run_corpus(country: str, out: Path, scenarios: list[dict[str, Any]]) -> dict
         print(f"[corpus {country}] {name}", flush=True)
         _reset()
         kind = scenario.get("kind", "forced")
+        if kind == "pregnancy_outcome":
+            _pregnancy_outcome_file(scenario, out / name)
+            per_scenario[name] = _snapshot()
+            continue
         dataset = _delivery_dataset(scenario, country) if kind == "delivery" else _forced_dataset(scenario, country)
         _write_outputs(dataset, out / name, country)
         # After the outputs: the narrative and FHIR passes count the paths they run too.
