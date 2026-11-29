@@ -25,4 +25,5 @@ def jp_route_product(spec: dict[str, Any], country: str) -> str:
     count("order_code.jp_route_product")
     drug = protocol_drug_name(spec)
     route = str(spec.get("route") or parse_dose_string(str(spec.get("dose") or "")).get("route") or "")
+    count("order.route.jp_drug_code", when=not route)
     return jp_drug_code_for_name(drug, route or _determine_route(drug, "")) or ""

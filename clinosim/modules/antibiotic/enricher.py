@@ -23,6 +23,7 @@ from __future__ import annotations
 from datetime import date, datetime
 from typing import Any
 
+from clinosim.fired_counters import count
 from clinosim.modules._shared import get_attr_or_key as _get
 from clinosim.modules._shared import get_or_create_container
 from clinosim.modules._shared import set_attr_or_key as _set
@@ -163,6 +164,7 @@ def _child_dose(record: Any, encounter_id: str, drug_key: str, dose: str, countr
     if patient is None or admitted is None:
         return dose
     child = child_dosing(patient, encounter_id, admitted, country)
+    count("order.child_dosing.antibiotic", when=child is not None)
     if child is None:
         return dose
     return pediatric_dose_text(drug_key, dose, child.age_months, child.weight_kg, child.country)

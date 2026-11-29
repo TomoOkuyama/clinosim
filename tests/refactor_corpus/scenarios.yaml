@@ -210,6 +210,35 @@ scenarios:
         - device.placing_date.found
         - device.surgery_dates.found
 
+  # --- order helpers: route, child dosing, maintenance IV fluid, permissive hypertension (Issue #3999)
+  - id: child_inpatient_dosing
+    disease: bacterial_pneumonia
+    severity: moderate
+    archetype: smooth_recovery
+    patient: {age: 4, sex: M}
+    expect:
+      all: [order.route.determined, order.route.enrichment, order.child_dosing.minor, order.child_dosing.inpatient, order.child_dosing.order_redosed, order.child_dosing.discharge]
+      JP: [order.maintenance_iv_fluid.stopped, order.maintenance_iv_fluid.stop_seen]
+
+  - id: child_hai_antibiotic
+    disease: asthma_exacerbation
+    severity: severe
+    archetype: dip_then_recovery
+    patient: {age: 9, sex: M}
+    force_complications: [{name: respiratory_failure, day: 1}]
+    force_hai_event: {hai_type: clabsi, onset_offset_days: 3, organism_snomed: "3092008"}
+    expect:
+      all: [order.child_dosing.antibiotic]
+
+  - id: permissive_hypertension_stroke
+    disease: cerebral_infarction
+    severity: moderate
+    archetype: smooth_recovery
+    patient: {age: 74, sex: M, chronic_conditions: [I10]}
+    expect:
+      all: [order.permissive_hypertension.window, order.permissive_hypertension.hold, order.maintenance_iv_fluid.name_matched]
+      US: [order.maintenance_iv_fluid.stopped, order.maintenance_iv_fluid.stop_seen]
+
   # --- responses and transitions -----------------------------------------------
   - id: vasopressor_start
     disease: sepsis

@@ -923,6 +923,7 @@ def child_dosing(
     if dob is None or months is None or months >= pediatric_adult_age_months():
         return None
     age_days = (admission_time.date() - dob).days
+    count("order.child_dosing.minor")
     return ChildDosing(
         months, encounter_weight_kg(patient, encounter_id, admission_time, country), country, age_days=age_days
     )
@@ -945,6 +946,7 @@ def dose_orders_for_child(orders: list[Order], child: ChildDosing | None) -> Non
         if o.order_type != OrderType.MEDICATION or is_stop_marker(o):
             continue
         enrich_medication_order(o)
+        count("order.child_dosing.order_redosed")
         redose_order_for_child(o, child.age_months, child.weight_kg, child.country, age_days=child.age_days)
 
 
