@@ -67,6 +67,7 @@
 |---|---|---|---|
 | `lab_result` | 外来 | 2 時間 | 外来の検査は到着の 2 時間後に固定で結果が出る (`simulator/_outpatient_thresholds.py::OUTPATIENT_LAB_RESULT_OFFSET_HOURS`)。受診はそれより短いことが多い |
 | `microbiology_report` | すべて | 72 時間 | 培養は採取の 2 日または 3 日後に報告される (`observation/microbiology.py`。HAI の培養は発症の 2 日後、`hai/enricher.py`) |
+| `newborn_screening_result` (新生児マススクリーニング依頼の結果。record invariant は専用の項目種別として扱い、FHIR では依頼の `newborn-metabolic-screen-sr-key` identifier から判定する。`tests/invariants/fhir.py::_is_newborn_screen_request`) | すべて | 353 時間 | 濾紙血は出生入院中に採取され、検査機関が数日後に報告する。結果は出生 Encounter に紐づいたままである (検体はそこで採取され、結果を受ける診察はモデル化していない)。上限はモデル化した最長の所要日数、すなわち 14 日 (JP) + 報告時刻 17 時 (`newborn/reference_data/newborn_screening.yaml` の `metabolic_screen.result_turnaround`)。ガード: `tests/unit/invariants/test_newborn_screening_allowance_4069.py` |
 
 ## 7. 未対応
 

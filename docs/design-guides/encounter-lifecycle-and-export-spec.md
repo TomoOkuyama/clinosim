@@ -67,6 +67,7 @@ The allowance table (`rules/temporal_allowances.yaml`) sits in a subdirectory of
 |---|---|---|---|
 | `lab_result` | outpatient | 2 h | outpatient labs are resulted a fixed 2 hours after the arrival (`simulator/_outpatient_thresholds.py::OUTPATIENT_LAB_RESULT_OFFSET_HOURS`), after a visit that is often shorter |
 | `microbiology_report` | all | 72 h | a culture is reported 2 or 3 days after its collection (`observation/microbiology.py`; the HAI culture 2 days after the onset, `hai/enricher.py`) |
+| `newborn_screening_result` (the result of the newborn metabolic screen request; the record invariants give it its own item class, in FHIR from the request's `newborn-metabolic-screen-sr-key` identifier, `tests/invariants/fhir.py::_is_newborn_screen_request`) | all | 353 h | the dried blood spot is collected in the birth stay and reported days later by the screening laboratory; the result stays on the birth Encounter (the specimen was collected there; no reviewing encounter is modelled). The bound is the longest modelled turnaround: 14 days (JP) + reporting hour 17 (`newborn/reference_data/newborn_screening.yaml` `metabolic_screen.result_turnaround`), guarded by `tests/unit/invariants/test_newborn_screening_allowance_4069.py` |
 
 ## 7. Gaps
 
