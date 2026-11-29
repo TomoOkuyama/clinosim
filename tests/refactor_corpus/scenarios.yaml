@@ -74,6 +74,7 @@ scenarios:
       all:
         - complication.treatment.IV_PPI
         - complication.treatment.step_down_built
+        - complication.treatment.step_down_switch
         - complication.stop_markers.hold_anticoagulation
         - stop_marker.complication_treatment.accepted_filter
         - stop_marker.running_order.marker_seen
