@@ -30,6 +30,7 @@ from clinosim.fired_counters import count
 from clinosim.modules.disease.localization import _country_to_yaml_key, archetype_start_entries
 from clinosim.modules.disease.protocol import DiseaseProtocol
 from clinosim.modules.order.absolute_dose import is_continuous_infusion
+from clinosim.modules.order.stop_marker import is_stop_marker
 from clinosim.simulator.vasoactive_support import mean_arterial_pressure, vasoactive_weaning_rules
 from clinosim.types.encounter import Order, OrderStatus, OrderType, VitalSignRecord
 
@@ -110,10 +111,10 @@ def _drug_of(order: Order) -> str:
 
 
 def _is_vasopressor_infusion(order: Order) -> bool:
-    count("stop_marker.vasopressor_infusion.marker", when=(order.display_name or "").startswith("DISCONTINUE:"))
+    count("stop_marker.vasopressor_infusion.marker", when=is_stop_marker(order))
     return (
         order.order_type == OrderType.MEDICATION
-        and not (order.display_name or "").startswith("DISCONTINUE:")
+        and not is_stop_marker(order)
         and not order.single_dose
         and is_vasopressor_start(
             {

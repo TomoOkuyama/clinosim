@@ -29,7 +29,6 @@ from clinosim.locale.loader import load_care_practice, load_diet_type_display, n
 from clinosim.locale.localized import language_slot, localized
 from clinosim.modules._shared import (
     COMPLICATION_ANTICOAGULATION_WITHHELD_RULE,
-    MED_STOP_ORDER_ID_MARKER,
     sanitize_id_token,
 )
 from clinosim.modules.clinical_course._complication_risk_conditions import ComplicationContext, in_drug_class
@@ -71,6 +70,13 @@ from clinosim.modules.order.engine import (
     place_imaging_orders,
     protocol_drug_order_code,
     protocol_drug_order_code_system,
+)
+from clinosim.modules.order.stop_marker import (
+    is_complication_hold,
+    is_stop_marker,
+    make_stop_marker,
+    make_stop_order_id,
+    stopped_drug,
 )
 from clinosim.modules.order.treatment_classifier import (
     classify_encounter_treatment,
@@ -988,12 +994,10 @@ def _stop_archetype_medications(stay: _Stay, run: _Run, day: int, mod: dict) -> 
         count("stop_marker.archetype_stop.written")
         run.orders.append(
             Order(
-                order_id=(
-                    f"ORD-{encounter_id}{MED_STOP_ORDER_ID_MARKER}D{day}-{stop_idx}-{sanitize_id_token(drug_name, 8)}"
-                ),
+                order_id=make_stop_order_id(encounter_id, day, str(stop_idx), drug_name),
                 patient_id=stay.patient.patient_id,
                 order_type=OrderType.MEDICATION,
-                display_name=f"DISCONTINUE: {drug_name}",
+                display_name=make_stop_marker(drug_name),
                 urgency="routine",
                 clinical_intent=t("order_intent.archetype_stop", "en", day=day, drug=drug_name),
                 # Issue #871: JA display for JP SR reasonCode.text.
@@ -1014,9 +1018,9 @@ def _running_order(orders: list[Order], drug: str) -> Order | None:
         if order.order_type != OrderType.MEDICATION or order.status != OrderStatus.PLACED:
             continue
         name = order.display_name or ""
-        if name.startswith("DISCONTINUE:"):
+        if is_stop_marker(name):
             count("stop_marker.running_order.marker_seen")
-            if same_drug(name.removeprefix("DISCONTINUE:").strip(), drug):
+            if same_drug(stopped_drug(name), drug):
                 running = None
         elif same_drug(order.drug_id or name, drug):
             running = order
@@ -1210,12 +1214,10 @@ def _apply_antithrombotic_plan(stay: _Stay, run: _Run, day: int) -> None:
             count("stop_marker.antithrombotic_plan.written")
             new_orders.append(
                 Order(
-                    order_id=(
-                        f"ORD-{stay.encounter_id}{MED_STOP_ORDER_ID_MARKER}D{day}-AT{idx}-{sanitize_id_token(drug, 8)}"
-                    ),
+                    order_id=make_stop_order_id(stay.encounter_id, day, f"AT{idx}", drug),
                     patient_id=stay.patient.patient_id,
                     order_type=OrderType.MEDICATION,
-                    display_name=f"DISCONTINUE: {drug}",
+                    display_name=make_stop_marker(drug),
                     urgency="routine",
                     clinical_intent=t("order_intent.archetype_stop", "en", day=day, drug=drug),
                     clinical_intent_ja=t(
@@ -1239,18 +1241,18 @@ def _apply_antithrombotic_plan(stay: _Stay, run: _Run, day: int) -> None:
                 order_set="",
             )
         )
-    stops = [o for o in new_orders if (o.display_name or "").startswith("DISCONTINUE:")]
+    stops = [o for o in new_orders if is_stop_marker(o)]
     starts = [o for o in new_orders if o not in stops]
     count(
         "stop_marker.antithrombotic_plan.accepted_filter",
-        when=any((o.display_name or "").startswith("DISCONTINUE:") for o in run.orders),
+        when=any(is_stop_marker(o) for o in run.orders),
     )
     accepted = [
         o.display_name
         for o in run.orders
         if o.order_type == OrderType.MEDICATION
         and o.display_name
-        and not o.display_name.startswith("DISCONTINUE:")
+        and not is_stop_marker(o)
         and _running_order(run.orders, o.drug_id or o.display_name) is not None
     ]
     gated = apply_drug_safety_gate_to_orders(
@@ -1634,14 +1636,14 @@ def _start_complication_antibiotic(
     when = onset_dt.replace(hour=complication_action_rules().order_hour)
     count(
         "stop_marker.complication_antibiotic.accepted_filter",
-        when=any((o.display_name or "").startswith("DISCONTINUE:") for o in run.orders),
+        when=any(is_stop_marker(o) for o in run.orders),
     )
     accepted = [
         o.display_name
         for o in run.orders
         if o.order_type == OrderType.MEDICATION
         and o.display_name
-        and not o.display_name.startswith("DISCONTINUE:")
+        and not is_stop_marker(o)
         and _running_order(run.orders, o.drug_id or o.display_name) is not None
     ]
     gated: list[Order] = []
@@ -1797,7 +1799,6 @@ def _complication_stop_orders(
     (``supersede.drop_doses_after_stop``), so the stay's MAR draws do not
     move. Draws nothing."""
     from clinosim.codes.drugs import get_drug
-    from clinosim.modules._shared import COMPLICATION_HOLD_ORDER_ID_MARKER
     from clinosim.modules.prophylaxis.engine import dvt_regimen
     from clinosim.simulator.complication_actions import complication_action_rules
 
@@ -1807,10 +1808,10 @@ def _complication_stop_orders(
     held: dict[str, str] = {}
     count(
         "stop_marker.complication_stop_orders.marker_skipped",
-        when=any((o.display_name or "").startswith("DISCONTINUE:") for o in run.orders),
+        when=any(is_stop_marker(o) for o in run.orders),
     )
     for order in run.orders:
-        if order.order_type != OrderType.MEDICATION or (order.display_name or "").startswith("DISCONTINUE:"):
+        if order.order_type != OrderType.MEDICATION or is_stop_marker(order):
             continue
         ref = order.drug_id or order.display_name
         classes = set(drug_classes(ref))
@@ -1840,13 +1841,10 @@ def _complication_stop_orders(
         count("stop_marker.complication_stop_orders.written")
         markers.append(
             Order(
-                order_id=(
-                    f"ORD-{stay.encounter_id}{MED_STOP_ORDER_ID_MARKER}D{day}"
-                    f"{COMPLICATION_HOLD_ORDER_ID_MARKER}{idx}-{sanitize_id_token(key, 8)}"
-                ),
+                order_id=make_stop_order_id(stay.encounter_id, day, str(idx), key, complication_hold=True),
                 patient_id=stay.patient.patient_id,
                 order_type=OrderType.MEDICATION,
-                display_name=f"DISCONTINUE: {name or key}",
+                display_name=make_stop_marker(name or key),
                 urgency="urgent",
                 clinical_intent=t(f"order_intent.{intent}", "en", day=day, complication=complication["en"]),
                 clinical_intent_ja=t(f"order_intent.{intent}", "ja", day=day, complication=complication["ja"]),
@@ -1901,14 +1899,14 @@ def _start_complication_treatment(
     blocked = set(spec.blocked_by) & run.active_complications
     count(
         "stop_marker.complication_treatment.running_filter",
-        when=any((o.display_name or "").startswith("DISCONTINUE:") for o in run.orders),
+        when=any(is_stop_marker(o) for o in run.orders),
     )
     anticoagulant_running = spec.drug_class == "anticoagulant" and any(
         is_therapeutic_anticoagulant_order(o)
         and o.status == OrderStatus.PLACED
         and _running_order(run.orders, o.drug_id or o.display_name) is not None
         for o in run.orders
-        if o.order_type == OrderType.MEDICATION and not (o.display_name or "").startswith("DISCONTINUE:")
+        if o.order_type == OrderType.MEDICATION and not is_stop_marker(o)
     )
     if blocked and spec.drug_class == "anticoagulant" and not anticoagulant_running:
         # Issue #3960: the anticoagulant withheld for an active bleed is stated in the notes.
@@ -1922,14 +1920,14 @@ def _start_complication_treatment(
     crcl = creatinine_clearance(stay.patient, stay.encounter_id, stay.admission_time, when, renal)
     count(
         "stop_marker.complication_treatment.accepted_filter",
-        when=any((o.display_name or "").startswith("DISCONTINUE:") for o in run.orders),
+        when=any(is_stop_marker(o) for o in run.orders),
     )
     accepted = [
         o.display_name
         for o in run.orders
         if o.order_type == OrderType.MEDICATION
         and o.display_name
-        and not o.display_name.startswith("DISCONTINUE:")
+        and not is_stop_marker(o)
         and _running_order(run.orders, o.drug_id or o.display_name) is not None
     ]
     from clinosim.modules.population.encounter_anthropometry import encounter_weight_kg
@@ -2024,7 +2022,7 @@ def _start_complication_treatment(
         count("complication.stop.nsaid_for_anticoagulation", len(nsaid_stops))
         run.orders.extend(nsaid_stops)
         for marker in nsaid_stops:
-            name = marker.display_name.removeprefix("DISCONTINUE:").strip()
+            name = stopped_drug(marker)
             count("stop_marker.complication_treatment.nsaid_named")
             stay.patient.safety_skip_log.append(
                 complication_note_entry(
@@ -2473,15 +2471,10 @@ def _gate_new_medication_orders(
     accepted = [o.display_name for o in pre_new if o.order_type == OrderType.MEDICATION and o.display_name]
     # Issue #3960: a drug a complication stopped (the NSAID beside a therapeutic
     # anticoagulant, a held anticoagulant) is no longer active for the new orders.
-    from clinosim.modules._shared import COMPLICATION_HOLD_ORDER_ID_MARKER
-
     stopped = [
-        o.display_name.removeprefix("DISCONTINUE:").strip()
+        stopped_drug(o)
         for o in new_orders
-        if o.order_type == OrderType.MEDICATION
-        and (o.display_name or "").startswith("DISCONTINUE:")
-        and MED_STOP_ORDER_ID_MARKER in o.order_id
-        and COMPLICATION_HOLD_ORDER_ID_MARKER in o.order_id
+        if o.order_type == OrderType.MEDICATION and is_stop_marker(o) and is_complication_hold(o)
     ]
     count("stop_marker.gate_new_orders.complication_hold", len(stopped))
     accepted = [n for n in accepted if not any(same_drug(n, drug) for drug in stopped)]

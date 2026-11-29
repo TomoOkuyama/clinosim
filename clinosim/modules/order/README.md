@@ -386,6 +386,7 @@ clinosim/modules/order/
   treatment_classifier.py            classify_{encounter,inpatient,escalation}_* keyword tables
   discontinue_flip.py                POST_ENCOUNTER enricher: DISCONTINUE marker → original order STOPPED (Issue #1346); `align_switch_stop_days` dates a switch event by the day its drug last ran, called from `supersede_orders` (Issue #3914)
   supersede.py                       POST_ENCOUNTER enricher: a newer order for the same drug / a listed class switch stops the earlier one (Issue #2615)
+  stop_marker.py                     the one place that knows the DISCONTINUE: text and the -STOP- / -COMPHOLD- id markers (Issue #3989)
   prescription_supersede.py          prescription_closures — renewal / supply-end closure of take-home prescriptions at FHIR export (Issue #2610)
   _supersede_thresholds.py           constants of the supersede pass (Issue #2983)
   placed_order_mar.py                daily_times + stable_nurse + administrations_for — RNG-free MAR for orders placed outside the daily loop (Issue #2607)

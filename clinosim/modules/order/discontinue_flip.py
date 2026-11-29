@@ -39,7 +39,7 @@ from datetime import datetime
 
 from clinosim.fired_counters import count
 from clinosim.locale.i18n import t
-from clinosim.modules._shared import MED_STOP_ORDER_ID_MARKER
+from clinosim.modules.order.stop_marker import is_stop_marker, is_stop_order_id_lenient, stopped_drug
 from clinosim.types.encounter import OrderStatus, OrderType
 from clinosim.types.enricher import EnricherContext
 
@@ -119,13 +119,13 @@ def enrich_discontinue_flip(ctx: EnricherContext) -> None:
         for o in orders:
             if getattr(o, "order_type", None) != OrderType.MEDICATION:
                 continue
-            if MED_STOP_ORDER_ID_MARKER not in str(getattr(o, "order_id", "")):
+            if not is_stop_order_id_lenient(o):
                 continue
             display = str(getattr(o, "display_name", "") or "")
-            if not display.startswith("DISCONTINUE:"):
+            if not is_stop_marker(display):
                 continue
             # Strip the marker prefix and take the drug name.
-            drug = display[len("DISCONTINUE:") :].strip()
+            drug = stopped_drug(display)
             count("stop_marker.discontinue_flip.marker_seen")
             key = _drug_key(drug)
             if not key:
@@ -164,12 +164,12 @@ def enrich_discontinue_flip(ctx: EnricherContext) -> None:
         for o in orders:
             if getattr(o, "order_type", None) != OrderType.MEDICATION:
                 continue
-            if MED_STOP_ORDER_ID_MARKER in str(getattr(o, "order_id", "")):
+            if is_stop_order_id_lenient(o):
                 continue  # the DISCONTINUE order itself — already stopped
             if getattr(o, "status", None) == OrderStatus.STOPPED:
                 continue  # idempotent
             display = str(getattr(o, "display_name", "") or "")
-            if display.startswith("DISCONTINUE:"):
+            if is_stop_marker(display):
                 count("stop_marker.discontinue_flip.marker_skipped")
                 continue
             key = _drug_key(display)
@@ -304,7 +304,7 @@ def _find_replacement_agent(orders, stopped_key: str, stop_day: int | None) -> s
             if not any(pref in oid for pref in candidate_prefixes):
                 continue
             display = str(getattr(o, "display_name", "") or "")
-            if not display or display.startswith("DISCONTINUE:"):
+            if not display or is_stop_marker(display):
                 continue
             key = _drug_key(display)
             if key == stopped_key or not key:
@@ -323,12 +323,12 @@ def _find_replacement_agent(orders, stopped_key: str, stop_day: int | None) -> s
     for o in orders:
         if getattr(o, "order_type", None) != OrderType.MEDICATION:
             continue
-        if MED_STOP_ORDER_ID_MARKER in str(getattr(o, "order_id", "")):
+        if is_stop_order_id_lenient(o):
             continue
         if getattr(o, "status", None) == OrderStatus.STOPPED:
             continue
         display = str(getattr(o, "display_name", "") or "")
-        if display.startswith("DISCONTINUE:"):
+        if is_stop_marker(display):
             continue
         key = _drug_key(display)
         if key == stopped_key or not key:
@@ -350,12 +350,12 @@ def _marker_clinical_intent(orders, stopped_key: str) -> str:
     for o in orders:
         if getattr(o, "order_type", None) != OrderType.MEDICATION:
             continue
-        if MED_STOP_ORDER_ID_MARKER not in str(getattr(o, "order_id", "")):
+        if not is_stop_order_id_lenient(o):
             continue
         display = str(getattr(o, "display_name", "") or "")
-        if not display.startswith("DISCONTINUE:"):
+        if not is_stop_marker(display):
             continue
-        drug = display[len("DISCONTINUE:") :].strip()
+        drug = stopped_drug(display)
         count("stop_marker.marker_clinical_intent.marker_seen")
         if _drug_key(drug) != stopped_key:
             continue

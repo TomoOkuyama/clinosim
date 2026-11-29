@@ -44,6 +44,7 @@ from clinosim.locale.loader import hold_reason_display, load_medication_hold_rea
 from clinosim.locale.localized import localized_field
 from clinosim.modules.drug_safety.hyperkalemia import PotassiumHold, holds_for_hyperkalemia, holds_while_hyperkalemic
 from clinosim.modules.observation.order_routing import lab_analytes, lab_order_targets, placed_lab_analytes
+from clinosim.modules.order.stop_marker import is_stop_marker
 from clinosim.modules.physiology.renal_thresholds import (
     METFORMIN_ADMISSION_HOLD_THRESHOLD,
     METFORMIN_RENAL_RESERVE_THRESHOLD,
@@ -287,7 +288,7 @@ def is_vasoactive_infusion(order: Order) -> bool:
 
     if order.order_type != OrderType.MEDICATION or order.single_dose:
         return False
-    if (order.display_name or "").startswith("DISCONTINUE:"):
+    if is_stop_marker(order):
         count("stop_marker.is_vasoactive_infusion.marker")
         return False
     if not set(vasoactive_hold_rules().trigger_classes) & set(drug_classes(order.drug_id or order.display_name)):
@@ -640,11 +641,11 @@ def reconcile_home_and_admission_orders(
         and o.order_id not in home_order_ids
         and not o.single_dose
         and o.status == OrderStatus.PLACED
-        and not (o.display_name or "").startswith("DISCONTINUE:")
+        and not is_stop_marker(o)
     ]
     count(
         "stop_marker.reconcile_home_and_admission.filter",
-        when=any((o.display_name or "").startswith("DISCONTINUE:") for o in orders),
+        when=any(is_stop_marker(o) for o in orders),
     )
     dropped: set[str] = set()
     for home in [o for o in orders if o.order_id in home_order_ids]:
@@ -938,10 +939,10 @@ def dose_orders_for_child(orders: list[Order], child: ChildDosing | None) -> Non
 
     count(
         "stop_marker.dose_orders_for_child.marker_skipped",
-        when=any((o.display_name or "").startswith("DISCONTINUE:") for o in orders),
+        when=any(is_stop_marker(o) for o in orders),
     )
     for o in orders:
-        if o.order_type != OrderType.MEDICATION or (o.display_name or "").startswith("DISCONTINUE:"):
+        if o.order_type != OrderType.MEDICATION or is_stop_marker(o):
             continue
         enrich_medication_order(o)
         redose_order_for_child(o, child.age_months, child.weight_kg, child.country, age_days=child.age_days)
@@ -1116,14 +1117,12 @@ def _generate_mar(
     # Filter here so the downstream MAR builder never sees these orders.
     count(
         "stop_marker.generate_mar.marker_skipped",
-        when=any((o.display_name or "").startswith("DISCONTINUE:") for o in orders),
+        when=any(is_stop_marker(o) for o in orders),
     )
     med_orders = [
         o
         for o in orders
-        if o.order_type == OrderType.MEDICATION
-        and o.status == OrderStatus.PLACED
-        and not (o.display_name or "").startswith("DISCONTINUE:")
+        if o.order_type == OrderType.MEDICATION and o.status == OrderStatus.PLACED and not is_stop_marker(o)
     ]
     # Ensure medication orders are enriched (idempotent) so MAR can use structured dose
     for o in med_orders:
@@ -1612,13 +1611,13 @@ def apply_drug_safety_gate_to_orders(
         # deficiency) apply to every new order, not only to chronic sampling.
         # Issue #2924: and the patient's allergies, except on a "DISCONTINUE: X"
         # marker, which stops a drug rather than giving it.
-        count("stop_marker.drug_safety_gate.marker_candidate", when=candidate.startswith("DISCONTINUE:"))
+        count("stop_marker.drug_safety_gate.marker_candidate", when=is_stop_marker(candidate))
         verdicts = (
             list(verdicts)
             + drug_safety.check_candidate_against_disease_state(candidate, condition_codes)
             + (
                 []
-                if candidate.startswith("DISCONTINUE:")
+                if is_stop_marker(candidate)
                 else drug_safety.check_candidate_against_allergies(candidate, allergen_codes)
             )
         )

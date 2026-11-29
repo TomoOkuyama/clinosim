@@ -28,8 +28,13 @@ from pydantic import BaseModel, ConfigDict, Field, StrictStr, field_validator
 from clinosim.codes.drugs import all_drug_ids, drug_classes, drug_ref, get_drug
 from clinosim.datafiles import load_validated_yaml
 from clinosim.fired_counters import count
-from clinosim.modules._shared import MED_STOP_ORDER_ID_MARKER
 from clinosim.modules.order._supersede_thresholds import SWITCH_SLOT_WINDOW_MIN
+from clinosim.modules.order.stop_marker import (
+    is_stop_marker,
+    is_stop_marker_lenient,
+    is_stop_order_id_lenient,
+    stopped_drug,
+)
 from clinosim.types.encounter import OrderStatus, OrderType
 
 _REF = Path(__file__).parent / "reference_data" / "medication_supersede.yaml"
@@ -106,9 +111,9 @@ def _supersedes(new_id: str, old_id: str) -> bool:
 def _is_prescription(order: Any) -> bool:
     if getattr(order, "order_type", None) != OrderType.MEDICATION:
         return False
-    if MED_STOP_ORDER_ID_MARKER in str(getattr(order, "order_id", "")):
+    if is_stop_order_id_lenient(order):
         return False
-    marker = str(getattr(order, "display_name", "") or "").startswith("DISCONTINUE:")
+    marker = is_stop_marker_lenient(order)
     count("stop_marker.is_prescription.marker", when=marker)
     return not marker
 
@@ -153,11 +158,11 @@ def drop_doses_after_stop(orders: list[Any], administrations: list[Any]) -> list
         display = str(getattr(o, "display_name", "") or "")
         if (
             getattr(o, "order_type", None) == OrderType.MEDICATION
-            and MED_STOP_ORDER_ID_MARKER in str(getattr(o, "order_id", ""))
-            and display.startswith("DISCONTINUE:")
+            and is_stop_order_id_lenient(o)
+            and is_stop_marker(display)
             and getattr(o, "ordered_datetime", None) is not None
         ):
-            ref = drug_ref(display.removeprefix("DISCONTINUE:").strip())
+            ref = drug_ref(stopped_drug(display))
             count("stop_marker.drop_doses_after_stop.marker", when=bool(ref))
             if ref:
                 stops.setdefault(ref, []).append(o.ordered_datetime)

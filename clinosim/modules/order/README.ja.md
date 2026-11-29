@@ -358,6 +358,7 @@ clinosim/modules/order/
   treatment_classifier.py            classify_{encounter,inpatient,escalation}_* keyword 表
   discontinue_flip.py                POST_ENCOUNTER enricher: DISCONTINUE marker → 元 order を STOPPED に (Issue #1346)。`align_switch_stop_days` は切替イベントの日付を薬剤の最終投与日に合わせる (`supersede_orders` から呼ぶ、Issue #3914)
   supersede.py                       POST_ENCOUNTER enricher: 同一薬剤の新 order / 登録済 class 切替が旧 order を停止 (Issue #2615)
+  stop_marker.py                     DISCONTINUE: の文言と -STOP- / -COMPHOLD- の id 標識を知る唯一の場所 (Issue #3989)
   prescription_supersede.py          prescription_closures — FHIR export 時に持ち帰り処方の更新 / 供給終了で終了を決定 (Issue #2610)
   _supersede_thresholds.py           supersede pass の定数 (Issue #2983)
   placed_order_mar.py                daily_times + stable_nurse + administrations_for — 日次 loop 外で発注された order の RNG-free MAR (Issue #2607)

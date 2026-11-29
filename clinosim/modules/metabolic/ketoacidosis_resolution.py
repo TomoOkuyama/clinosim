@@ -22,6 +22,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from clinosim.countries import country_slot
 from clinosim.datafiles import load_data_yaml
 from clinosim.fired_counters import count
+from clinosim.modules.order.stop_marker import is_stop_marker
 from clinosim.types.encounter import Order, OrderResult, OrderStatus, OrderType
 
 
@@ -56,12 +57,12 @@ def ketoacidosis_resolution_rules() -> KetoacidosisResolutionRules:
 
 def _is_infusion_order(order: Order) -> bool:
     rules = ketoacidosis_resolution_rules()
-    count("stop_marker.ketoacidosis_infusion.marker", when=(order.display_name or "").startswith("DISCONTINUE:"))
+    count("stop_marker.ketoacidosis_infusion.marker", when=is_stop_marker(order))
     return (
         order.order_type == OrderType.MEDICATION
         and order.status == OrderStatus.PLACED
         and not order.single_dose
-        and not (order.display_name or "").startswith("DISCONTINUE:")
+        and not is_stop_marker(order)
         and order.drug_id in rules.stop_drug_ids
         and (order.route or "").upper() in rules.stop_routes
     )

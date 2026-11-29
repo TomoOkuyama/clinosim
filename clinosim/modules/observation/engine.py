@@ -25,6 +25,7 @@ from clinosim.modules.observation._variability_defaults import (
     URINE_CULTURE_RESULT_DIST,
     URINE_DRUG_SCREEN_RESULT_DIST,
 )
+from clinosim.modules.order.stop_marker import is_stop_marker
 
 _HERE = Path(__file__).resolve().parent
 _REF_DIR = _HERE / "reference_data"
@@ -352,8 +353,8 @@ def medications_in_effect(
         for order in medication_orders:
             name = medication_name(order)
             # A "DISCONTINUE: X" marker stops X; it is not an order to give it.
-            count("stop_marker.medications_in_effect.marker", when=name.startswith("DISCONTINUE:"))
-            if name.startswith("DISCONTINUE:") or not same_drug(name, drug_id):
+            count("stop_marker.medications_in_effect.marker", when=is_stop_marker(name))
+            if is_stop_marker(name) or not same_drug(name, drug_id):
                 continue
             ordered = getattr(order, "ordered_datetime", None)
             if ordered is None and isinstance(order, dict):

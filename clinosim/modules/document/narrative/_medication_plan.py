@@ -23,8 +23,8 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from clinosim.datafiles import load_validated_yaml
 from clinosim.fired_counters import count
-from clinosim.modules._shared import MED_STOP_ORDER_ID_MARKER
 from clinosim.modules._shared import get_attr_or_key as _o
+from clinosim.modules.order.stop_marker import is_stop_marker, is_stop_order_id_lenient, stopped_drug
 from clinosim.timeutil import parse_iso_datetime
 
 if TYPE_CHECKING:
@@ -164,9 +164,6 @@ def _day(m: Any, admitted: datetime | None) -> int | None:
     return d
 
 
-_STOP_PREFIX = "DISCONTINUE:"
-
-
 def drug_stop_status(ctx: NarrativeContext) -> dict[str, str]:
     """The drug stops a daily note can state, by drug key (Issue #3963): the
     one source of its "Stopped" list, its "Continue" list and its stop lines.
@@ -193,11 +190,11 @@ def drug_stop_status(ctx: NarrativeContext) -> dict[str, str]:
     stops: dict[str, datetime] = {}
     for order in list(getattr(ctx, "orders", None) or []):
         name = str(_o(order, "display_name", "") or "")
-        if MED_STOP_ORDER_ID_MARKER not in str(_o(order, "order_id", "") or "") or not name.startswith(_STOP_PREFIX):
+        if not is_stop_order_id_lenient(order) or not is_stop_marker(name):
             continue
         placed = parse_iso_datetime(_o(order, "ordered_datetime", None), lenient=True)
         count("stop_marker.drug_stop_status.marker")
-        ref = drug_key(name[len(_STOP_PREFIX) :].strip())
+        ref = drug_key(stopped_drug(name))
         if placed is not None and ref and placed <= end:
             stops[ref] = min(placed, stops.get(ref, placed))
     if not stops:
