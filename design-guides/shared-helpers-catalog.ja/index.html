@@ -2638,6 +2638,10 @@
 <td><code>clinosim/codes/valuesets.py</code> <code>normalize_icd(code)</code> / <code>icd_base(code)</code></td>
 <td>ICD の正準表記と、ドット前のカテゴリ部分。</td>
 </tr>
+<tr>
+<td><code>clinosim/modules/clinical_course/complication_entry.py</code> <code>validate_complication_entries(disease_id, entries)</code> / <code>ComplicationEntry</code></td>
+<td>disease プロトコルの合併症ブロックの形の検査 (未知のキー・型の誤り・<code>null</code> 値はファイルとキーのパスを示して失敗)。entries は読むだけなので、キーの順序と無いキーは保たれる。</td>
+</tr>
 </tbody>
 </table>
 <h2 id="3-国と言語の判定">3. 国と言語の判定<a class="headerlink" href="#3-国と言語の判定" title="Permanent link">&para;</a></h2>

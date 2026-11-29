@@ -2472,6 +2472,11 @@
 <td><code>@lru_cache</code> ローダー</td>
 <td><code>implementation-rules.ja.md</code> §3(レビュー)</td>
 </tr>
+<tr>
+<td>disease プロトコルの合併症ブロックは、読み込み時に <code>extra="forbid"</code> で全階層が厳密な型のモデルで検査する(入れ子のマップもプレーンな dict にせずモデル化する)。<code>null</code> と書いたブロックのキーは失敗する。エラーはファイルとキーのパスを名指す。検査はブロックを読むだけで、プロトコルはブロックを書かれたとおり、キーの順序のまま、既定値を足さずに公開する。</td>
+<td><code>clinosim/modules/clinical_course/complication_entry.py</code>(<code>ComplicationEntry</code>、<code>validate_complication_entries</code>)、<code>clinosim/modules/disease/protocol.py::load_disease_protocol</code> から呼ぶ</td>
+<td><code>tests/unit/modules/clinical_course/test_complication_entry_model_4138.py</code></td>
+</tr>
 </tbody>
 </table>
 <h2 id="3-共有の表">3. 共有の表<a class="headerlink" href="#3-共有の表" title="Permanent link">&para;</a></h2>

@@ -2793,6 +2793,10 @@
 <td><code>clinosim/codes/valuesets.py</code> <code>normalize_icd(code)</code> / <code>icd_base(code)</code></td>
 <td>Canonical ICD formatting and the category part before the dot.</td>
 </tr>
+<tr>
+<td><code>clinosim/modules/clinical_course/complication_entry.py</code> <code>validate_complication_entries(disease_id, entries)</code> / <code>ComplicationEntry</code></td>
+<td>The shape check of a disease protocol's complication blocks (unknown keys, wrong types and <code>null</code> values fail, naming the file and key path); the entries are only read, so key order and absent keys are kept.</td>
+</tr>
 </tbody>
 </table>
 <h2 id="3-country-and-language-decisions">3. Country and language decisions<a class="headerlink" href="#3-country-and-language-decisions" title="Permanent link">&para;</a></h2>
