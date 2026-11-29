@@ -63,9 +63,10 @@ class BundleContext:
     # falls back to the pre-#1217 order-set gate, matching the pre-fix
     # baseline for backwards compatibility.
     emitted_mr_ids: set[str] | None = None
-    # Issue #2608: MedicationRequest ids dropped as exact duplicates → the id
-    # of the request kept in their place; the MedicationAdministrations of
-    # the dropped order reference the kept one instead of losing ``request``.
+    # Issue #2608 / #4070: MedicationRequest ids dropped as exact duplicates →
+    # the id of the request kept in their place (a ``priorPrescription`` to a
+    # dropped request points at the kept one). An administered order is never
+    # dropped, so no administration references a dropped request.
     mr_aliases: dict[str, str] = field(default_factory=dict)
     # Issue #2610: closure of each take-home prescription item as of the
     # snapshot ({(encounter_id, seq): {status, end_date, prior_rx}}), computed

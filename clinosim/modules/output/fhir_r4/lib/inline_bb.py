@@ -478,18 +478,16 @@ def _bb_medication_requests(ctx: BundleContext) -> list[dict]:
     #     Anticoagulant). Runs after exact-duplicate dedup because a same-
     #     class collision may include an exact duplicate; running exact
     #     first keeps the class guard's key stable.
-    # Issue #2608: a request whose order was administered is never dropped as a
-    # same-class duplicate (the drug was given), and an exact duplicate
-    # hands its administrations to the request kept in its place.
+    # Issue #2608 / #4070: a request whose order was administered is never
+    # dropped, neither as an exact duplicate nor as a same-class duplicate: the
+    # administrations of an order reference the request of that order, which
+    # carries its own period (medication-lifecycle spec section 5b).
     _administered = {
         _resolve_mr_id(str(m.get("order_id", "") or ""))
         for m in ctx.record.get("medication_administrations", []) or []
         if m.get("order_id")
     }
-    _unique = _dedup_medication_requests(out, aliases=ctx.mr_aliases)
-    # The request kept in place of an administered duplicate carries those
-    # administrations, so it is protected too.
-    _administered |= {ctx.mr_aliases[i] for i in list(_administered) if i in ctx.mr_aliases}
+    _unique = _dedup_medication_requests(out, aliases=ctx.mr_aliases, protected=_administered)
     _kept = _dedup_same_class_orders(_unique, protected=_administered)
     # A priorPrescription (Issue #2615) to a request dropped as an exact
     # duplicate points at the kept one; to a request not emitted, it is dropped.
@@ -506,7 +504,9 @@ def _bb_medication_requests(ctx: BundleContext) -> list[dict]:
     return _kept
 
 
-def _dedup_medication_requests(mrs: list[dict], aliases: dict[str, str] | None = None) -> list[dict]:
+def _dedup_medication_requests(
+    mrs: list[dict], aliases: dict[str, str] | None = None, protected: set[str] | None = None
+) -> list[dict]:
     """Drop MedicationRequests that are byte-identical duplicates on
     (drug text, authoredOn date, first-dosage text, first-route code).
 
@@ -523,6 +523,11 @@ def _dedup_medication_requests(mrs: list[dict], aliases: dict[str, str] | None =
     Keeps the first occurrence per key; drops later duplicates. Never
     coalesces different-formulation entries (different dose OR route
     OR authoredOn day = distinct key, retained). No RNG involvement.
+
+    Issue #4070: a request in ``protected`` (its order was administered) is
+    kept even when it repeats an earlier request: a later order of the same
+    drug on the same day is a distinct order, and its administrations must
+    reference it, not the earlier request whose period had ended.
     """
     seen: dict[tuple[str, str, str, str], str] = {}
     out: list[dict] = []
@@ -550,7 +555,7 @@ def _dedup_medication_requests(mrs: list[dict], aliases: dict[str, str] | None =
         if not med_text:
             out.append(mr)
             continue
-        if key in seen:
+        if key in seen and not (protected and mr.get("id") in protected):
             if aliases is not None and mr.get("id"):
                 aliases[str(mr["id"])] = seen[key]
             continue
@@ -824,12 +829,7 @@ def _bb_medication_admins(ctx: BundleContext) -> list[dict]:
                 # it (unit tests exercising this builder in isolation) so
                 # the pre-fix baseline is preserved for those callers.
                 _gate = ctx.emitted_mr_ids if ctx.emitted_mr_ids is not None else _mr_ids
-                _alias = ctx.mr_aliases.get(_target, "")
-                if _target not in _gate and _alias in _gate:
-                    # Issue #2608: the order was emitted as an exact duplicate
-                    # of another request; this administration carries that one.
-                    _resource["request"] = {"reference": f"MedicationRequest/{_alias}"}
-                elif _target not in _gate:
+                if _target not in _gate:
                     _resource.pop("request", None)  # drop the dangling ref
         out.append(_resource)
         if is_resuscitation_order(_oid):
