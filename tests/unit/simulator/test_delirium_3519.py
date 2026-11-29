@@ -13,7 +13,7 @@ from clinosim.modules.clinical_course.delirium import (
     delirium_rules,
     derive_delirium,
 )
-from clinosim.simulator.vitals_pipeline import _loc_for
+from clinosim.modules.observation.avpu import avpu_from_state
 from clinosim.types.clinical import PhysiologicalState
 from clinosim.types.encounter import VitalSignRecord
 
@@ -86,20 +86,20 @@ def _state(perfusion: float) -> PhysiologicalState:
 def test_compensated_low_perfusion_is_not_a_multi_day_reduced_level() -> None:
     """The perfusion fallback reads a stable plateau at 0.35 as drowsiness every
     day; beyond the acute window it must give Alert (Issue #3519)."""
-    assert all(_loc_for(_state(0.35), "acute_mi", 1, determinism.default_rng(s)) == "A" for s in range(20))
+    assert all(avpu_from_state(_state(0.35), "acute_mi", 1, determinism.default_rng(s)) == "A" for s in range(20))
 
 
 def test_acute_low_perfusion_still_reduces_the_level() -> None:
-    assert {_loc_for(_state(0.35), "acute_mi", 0, determinism.default_rng(s)) for s in range(40)} <= {"V", "P"}
+    assert {avpu_from_state(_state(0.35), "acute_mi", 0, determinism.default_rng(s)) for s in range(40)} <= {"V", "P"}
 
 
 def test_refractory_shock_stays_reduced_on_any_day() -> None:
-    assert _loc_for(_state(0.1), "sepsis", 6, determinism.default_rng(1)) in {"P", "U"}
+    assert avpu_from_state(_state(0.1), "sepsis", 6, determinism.default_rng(1)) in {"P", "U"}
 
 
 @pytest.mark.parametrize("perfusion", [0.1, 0.35, 0.5, 0.9])
 def test_the_rng_stream_is_consumed_identically_on_every_day(perfusion: float) -> None:
     a, b = determinism.default_rng(7), determinism.default_rng(7)
-    _loc_for(_state(perfusion), "cerebral_infarction", 0, a)
-    _loc_for(_state(perfusion), "cerebral_infarction", 9, b)
+    avpu_from_state(_state(perfusion), "cerebral_infarction", 0, a)
+    avpu_from_state(_state(perfusion), "cerebral_infarction", 9, b)
     assert a.random() == b.random()

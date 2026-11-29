@@ -117,6 +117,11 @@ from clinosim.modules.observation.microbiology import (
     specimen_transport_minutes,          # () -> int、採取から検査室受領まで (Issue #3039)
 )
 
+# AVPU 意識レベル (Issue #4003)
+from clinosim.modules.observation.avpu import (
+    avpu_from_state,                     # (state, disease_id, day, rng) -> "A" | "V" | "P" | "U"; draw の順序は関数のとおり
+)
+
 # 不整脈入院の心室レート (Issue #3274)
 from clinosim.modules.observation.ventricular_rate import (
     presenting_ventricular_rate,         # (spec, severity, encounter_id) -> float (回/分)、レートコントロール前のレート
@@ -155,6 +160,9 @@ from clinosim.modules.observation.ventricular_rate import (
   (`ventricular_rate.py`)。
 - `clinosim.codes.drugs` — `drug_classes`、`clinosim.determinism` —
   `sha_normal` (`ventricular_rate.py`)。
+- `clinosim.modules.physiology._vital_signs_thresholds` —
+  `CONSCIOUSNESS_AVPU_*` (`avpu.py`。`_<topic>_thresholds` module は
+  private 名を package 越しに import してよい例外)。
 - `clinosim.locale.loader` — 性別帯 reference-range YAML
   (`reference_range_lab.yaml`) を読む `load_reference_ranges`。
 - `clinosim.modules.clinical_course.complications` —
@@ -249,6 +257,8 @@ clinosim/modules/observation/
   _nursing_score_thresholds.py       スコア band 境界 (Issue #637)
   _variability_defaults.py           default CV + qualitative 分布 (Issue #637)
   pediatric_ranges.py                年齢帯別の小児 vital / lab 基準範囲
+  avpu.py                            avpu_from_state: 生理状態から導く AVPU 意識レベル (Issue #4003)
+  _loc_thresholds.py                 AVPU の灌流帯の閾値と確率 (Issue #637)
   ventricular_rate.py                不整脈入院の心室レート。例: レートコントロールで低下する RVR 伴う AF (Issue #3274)
   _reference_models.py               lab_aliases / lab_constants / nursing_scores の Pydantic model
   reference_data/

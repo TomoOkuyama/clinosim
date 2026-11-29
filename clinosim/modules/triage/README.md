@@ -31,7 +31,7 @@ A stay admitted through the ED (inpatient / ICU encounter with
 the ED arrival vital-sign set to `record.vital_signs` — derived from the
 state the patient was admitted in (`physiological_states[0]`) by the
 same function as a standalone ED visit's triage vitals
-(`simulator.vitals_pipeline.ed_arrival_vitals`), measured by an ED nurse
+(`triage.arrival_vitals.ed_arrival_vitals`), measured by an ED nurse
 at the triage-vitals offset, with its GCS and, when the disease protocol
 declares a `ventricular_rate` (atrial fibrillation with RVR, Issue #3274),
 its presenting ventricular rate, and marked
@@ -92,6 +92,9 @@ from clinosim.modules.triage.engine import (
     admitted_ed_stay,            # () -> timedelta, ED phase before a via-ED admission
     load_triage_protocols,       # () -> dict (@lru_cache, TriageProtocols-validated)
 )
+from clinosim.modules.triage.arrival_vitals import (
+    ed_arrival_vitals,           # (state, patient, timestamp, rng, *, measured_by, assess_avpu, temperature, data_source, ventricular_rate) -> VitalSignRecord
+)
 ```
 
 ## Determinism
@@ -117,12 +120,15 @@ from clinosim.modules.triage.engine import (
 - `clinosim.modules._shared` — `get_attr_or_key`, `is_jp`,
   `normalize_probabilities`, `admitted_via_ed`, `ED_TRIAGE_DATA_SOURCE`,
   `ORDER_SET_ADMISSION_INITIAL`, `get_or_create_container`.
-- `clinosim.simulator.vitals_pipeline` — `ed_arrival_vitals`;
-  `clinosim.modules.observation.ventricular_rate` — `presenting_ventricular_rate`;
+- `clinosim.modules.observation.ventricular_rate` — `presenting_ventricular_rate`;
   `clinosim.modules.disease.protocol` — `load_all_disease_protocols`;
-  `clinosim.simulator._ed_thresholds` — `ED_VITALS_OFFSET_MIN`;
   `clinosim.modules.staff.engine` — `assign_staff`;
-  `clinosim.modules.observation.nursing` — `compute_gcs`.
+  `clinosim.modules.observation.nursing` — `compute_gcs`;
+  `clinosim.modules.observation.avpu` — `avpu_from_state`,
+  `clinosim.modules.observation.pediatric_ranges` —
+  `age_in_completed_months` (`arrival_vitals.py`);
+  `clinosim.modules.physiology.engine` — `derive_observed_vitals`
+  (`arrival_vitals.py`).
 - `clinosim.seeding` — `ENRICHER_SEED_OFFSETS`, `derive_sub_seed`.
 - `clinosim.types.triage` — `TriageData`.
 - `clinosim.modules.encounter.protocol` — `load_all_encounter_conditions`
@@ -162,6 +168,8 @@ clinosim/modules/triage/
   __init__.py                        re-exports TriageData
   engine.py                          triage_enricher + pick_* helpers + loader + TriageProtocols model
   audit.py                           AD-60 audit plug-in (triage-tier canonical constants + firing proof)
+  arrival_vitals.py                  ed_arrival_vitals: the vital-sign set an ED triage nurse records on arrival (Issue #4003)
+  _triage_thresholds.py              ED pain-score model constants + vital-sign capture offset (Issue #4003)
   reference_data/
     triage_protocols.yaml            per (system × severity) tier + arrival weights
 ```

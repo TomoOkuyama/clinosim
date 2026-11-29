@@ -15,8 +15,8 @@ import pytest
 
 from clinosim.modules._shared import ED_TRIAGE_DATA_SOURCE, ORDER_SET_ADMISSION_INITIAL
 from clinosim.modules.observation.nursing_enricher import enrich_nursing
+from clinosim.modules.triage._triage_thresholds import ED_VITALS_OFFSET_MIN
 from clinosim.modules.triage.engine import admitted_ed_stay, triage_enricher, triage_level
-from clinosim.simulator._ed_thresholds import ED_VITALS_OFFSET_MIN
 from clinosim.types.clinical import PhysiologicalState
 from clinosim.types.encounter import VitalSignRecord
 from clinosim.types.patient import BaselineVitals

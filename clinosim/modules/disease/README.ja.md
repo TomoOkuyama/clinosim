@@ -240,7 +240,7 @@ clinosim/modules/disease/
   __init__.py                     空
   protocol.py                     DiseaseProtocol + child model + loader + 薬剤 validator
   severity.py                     重症度 category / range / sampler / modifier 評価
-  acuity.py                       EMERGENCY_PRIORITY / CRITICAL_MONITORING 集合 (neuro-LOC 集合は vitals_pipeline._NEURO_DISEASES)
+  acuity.py                       EMERGENCY_PRIORITY / CRITICAL_MONITORING 集合 (neuro-LOC 集合は observation.avpu._NEURO_DISEASES)
   localization.py                 国 → YAML key + chief complaint + 部門 + target_los
   reference_data/
     <disease_id>.yaml             36 file (疾患 1 file)

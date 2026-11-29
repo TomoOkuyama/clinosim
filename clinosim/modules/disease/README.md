@@ -250,7 +250,7 @@ clinosim/modules/disease/
   __init__.py                     empty
   protocol.py                     DiseaseProtocol + child models + loaders + drug validators
   severity.py                     severity categories / ranges / sampler / modifier evaluator
-  acuity.py                       EMERGENCY_PRIORITY / CRITICAL_MONITORING sets (the neuro-LOC set is vitals_pipeline._NEURO_DISEASES)
+  acuity.py                       EMERGENCY_PRIORITY / CRITICAL_MONITORING sets (the neuro-LOC set is observation.avpu._NEURO_DISEASES)
   localization.py                 country → YAML key + chief complaint + department + target_los
   reference_data/
     <disease_id>.yaml             36 files (one per disease)

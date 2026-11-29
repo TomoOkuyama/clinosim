@@ -255,7 +255,7 @@ offset in `ENRICHER_SEED_OFFSETS`.
 | Inpatient encounter | [`clinosim/simulator/inpatient.py`](../../simulator/inpatient.py) | Calls `initialize_state`, `apply_disease_onset`, `apply_state_delta` at admission. |
 | Emergency + outpatient | [`clinosim/simulator/{emergency,outpatient,unknown_condition}.py`](../../simulator/) | `initialize_state`, flag helpers, `derive_lab_values` (+ `hba1c_latent_at`); ED / outpatient also `derive_observed_vitals`, ED also `apply_disease_onset`. |
 | Daily loop | [`clinosim/simulator/daily_loop.py`](../../simulator/daily_loop.py) | Advances state per admission day via `update` (which runs `apply_coupling_rules`) + `apply_state_delta`; derives daily labs with the flag helpers + `derive_lab_values`. |
-| Vitals pipeline | [`clinosim/simulator/vitals_pipeline.py`](../../simulator/vitals_pipeline.py) | Emits vitals via `derive_observed_vitals`; reads AVPU / pain constants from `_vital_signs_thresholds.py`. |
+| Vitals pipeline | [`clinosim/simulator/vitals_pipeline.py`](../../simulator/vitals_pipeline.py) | Emits vitals via `derive_observed_vitals`; reads the pain constant from `_vital_signs_thresholds.py` (the AVPU constants are read by `observation/avpu.py`). |
 | Medication pipeline | [`clinosim/simulator/medication_pipeline.py`](../../simulator/medication_pipeline.py) | Consults `renal_thresholds` (`METFORMIN_*`) for metformin holds. |
 | Monitoring enricher | [`clinosim/modules/monitoring/enricher.py`](../monitoring/enricher.py) | Flag helpers + `derive_lab_values` for chronic-med monitoring labs. |
 | Health checkup | [`clinosim/modules/health_checkup/engine.py`](../health_checkup/engine.py) | `hba1c_latent_at`, `hba1c_from_glycemic_control`, `HBA1C_NONDM_BASE`; `patient_lipid_panel` for the checkup LDL. |

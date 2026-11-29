@@ -542,8 +542,8 @@ def _maternal_vitals(
     stream moves. ``bp_override`` (a complication's effect, Issue #3662) sets
     the blood pressure of the sets up to its ``until`` time from its own
     sub-seed; every other value of the set is the healthy one."""
+    from clinosim.modules.observation.avpu import avpu_from_state
     from clinosim.modules.physiology.engine import derive_observed_vitals
-    from clinosim.simulator.vitals_pipeline import _loc_for
     from clinosim.types.clinical import PhysiologicalState
     from clinosim.types.encounter import VitalSignRecord
 
@@ -564,7 +564,7 @@ def _maternal_vitals(
                 diastolic_bp=int(round(raw["diastolic_bp"])),
                 respiratory_rate=int(round(raw["respiratory_rate"])),
                 spo2=round(raw["spo2"], 1),
-                consciousness_level=_loc_for(state, "", (at.date() - admission.date()).days, rng),
+                consciousness_level=avpu_from_state(state, "", (at.date() - admission.date()).days, rng),
                 measured_by=nurse_id,
                 data_source="manual",
             )

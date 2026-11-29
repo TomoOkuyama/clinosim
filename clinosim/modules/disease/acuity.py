@@ -20,7 +20,7 @@ from CRITICAL_MONITORING — a subdural-hematoma admission carried
 Presence of a disease id in these sets is a load-bearing clinical fact;
 adding or removing an entry is a data-quality PR, not a refactor.
 
-The neuro-perfusion set (`_NEURO_DISEASES` in `vitals_pipeline.py`) is a
+The neuro-perfusion set (`_NEURO_DISEASES` in `observation/avpu.py`) is a
 different concept (perfusion-based LOC assessment across 6 diseases).
 """
 

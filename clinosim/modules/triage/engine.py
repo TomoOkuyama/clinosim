@@ -368,8 +368,8 @@ def _record_ed_arrival_vitals(ctx: Any, record: Any, enc: Any, arrival: datetime
     recorded state."""
     from clinosim.modules.observation.nursing import compute_gcs
     from clinosim.modules.staff.engine import assign_staff
-    from clinosim.simulator._ed_thresholds import ED_VITALS_OFFSET_MIN
-    from clinosim.simulator.vitals_pipeline import ed_arrival_vitals
+    from clinosim.modules.triage._triage_thresholds import ED_VITALS_OFFSET_MIN
+    from clinosim.modules.triage.arrival_vitals import ed_arrival_vitals
 
     states = _o(record, "physiological_states", []) or []
     if not states:

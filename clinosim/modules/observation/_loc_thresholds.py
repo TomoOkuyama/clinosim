@@ -1,6 +1,6 @@
 """AVPU consciousness-level (Level of Consciousness) inference thresholds (Issue #637).
 
-``clinosim/simulator/vitals_pipeline.py::_loc_for`` infers a discrete
+``clinosim/modules/observation/avpu.py::avpu_from_state`` infers a discrete
 AVPU consciousness level (Alert / Verbal / Pain / Unresponsive) from
 the ``consciousness_impairment`` state axis first (Issue #2058), then
 the patient's perfusion status and disease context. The perfusion

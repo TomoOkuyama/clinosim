@@ -7,7 +7,7 @@ pain-score offsets, and nursing-note trigger thresholds.
 
 Every scalar the function previously carried inline is lifted here per
 policy §5. Companion to PR #685 (`_adl_thresholds`, `_oxygen_therapy_thresholds`,
-`_loc_thresholds`) and PR #688 (`_daily_io_thresholds`).
+`_loc_thresholds`, now in observation) and PR #688 (`_daily_io_thresholds`).
 
 Byte-diff verification: swapping the inline literals for these named
 constants MUST NOT change any RNG-consuming call. ``rng.normal`` /
