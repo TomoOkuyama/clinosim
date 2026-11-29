@@ -2553,8 +2553,8 @@
 </tr>
 <tr>
 <td>メロペネム(米国・日本)とピペラシリン・タゾバクタム(米国)は、Cockcroft-Gault のクレアチニンクリアランスに合わせて、指示ごとに最初の投与時に一度だけ、指示時刻までに結果が出た直近のクレアチニン(なければ入院中の最初の結果)から用量を決める。指示の用量・頻度・意図の注記を書き換え、MAR は調整後の間隔と、初回の投与から調整後の指示名を保つ(投与記録とそれを読む経過記録・看護記録は、調整前の用法を書かない)ので、指示・投与・MedicationRequest が一致する。区分は添付文書のもの(メロペネム: 50 mL/min 超は変更なし、26-50 は 12 時間毎、10-25 は半量を 12 時間毎、10 未満は半量を 24 時間毎。ピペラシリン・タゾバクタム 4.5 g 6 時間毎: 20-40 は 3.375 g、20 未満は 2.25 g)。添付文書を確認していない抗菌薬・国は調整しない(日本のピペラシリン・タゾバクタムの添付文書にはクリアランス別の区分がない)。未成年は体重で用量を決める。米国のバンコマイシン静注は添付文書のクリアランス別用量表に従う(100・90・…・10 mL/min の 1 日量 mg を 24 時間毎に 1 回。表の行の間のクリアランスは上側の行、10 未満は 10 の行、100 超は変更なし。すでに表の用量以下の指示は増量しない)。初回投与は指示どおり 15 mg/kg のままで、表の用量は翌日から。経口バンコマイシンは調整せず、日本のバンコマイシンも調整しない(添付文書の用量補正の目安は図のみで数値を読めない)。プロトコルが発注するその他の静注抗菌薬は、添付文書のクリアランス区分に従う(Issue #3971): 米国のセファゾリン(11-34 は半量を 12 時間毎、10 以下は半量を 24 時間毎)、米国のアンピシリン・スルバクタム(15-29 は 12 時間毎、15 未満は 24 時間毎)、米国のレボフロキサシン 750 mg(20-49 は 750 mg を 48 時間毎、20 未満は 500 mg を 48 時間毎)と日本のレボフロキサシン 500 mg(20-49 は 250 mg を 1 日 1 回、20 未満は 250 mg を 2 日に 1 回)、米国のシプロフロキサシン静注 400 mg(30 未満は 24 時間毎)と日本(30-60 は 200 mg を 12 時間毎、30 未満は 200 mg を 24 時間毎)、米国のセフォタキシム 2 g(20 未満は半量)、米国のアズトレオナム 2 g(10-30 は半量、10 未満は 4 分の 1、指示の間隔のまま)、米国のイミペネム・シラスタチン 500 mg 6 時間毎(60-89 は 400 mg、30-59 は 300 mg、30 未満は 200 mg)。区分は用量を mg で示せ(<code>dose_mg</code>)、間隔は 48 時間にできる(指示の日とその後 2 日毎に投与)。添付文書が初回量を定める薬(セファゾリン、アズトレオナム、レボフロキサシン)は、初回投与を指示どおりとし、1 日複数回の区分では指示当日の以降の投与枠を区分の用量で投与し、1 日 1 回以上の間隔の区分では翌日から調整後の用法とする。区分が指示より投与回数を増やすことはなく、単回投与は調整しない。日本のセファゾリン・セフォタキシム・アズトレオナム・アンピシリン・スルバクタム・セフメタゾールと日本のゲンタマイシン(クリアランスでなく血清クレアチニンで調節)は調整しない(添付文書の 7・9.2 にクリアランス別の区分がなく、16.6 の薬物動態の表は用量の規則として使わない)。後でクレアチニンが変わっても指示は再調整しない。</td>
-<td><code>simulator/renal_antibiotic_dose.py</code>(<code>apply_renal_dose</code>, <code>cockcroft_gault_ml_min</code>)、<code>medication_pipeline.py::_generate_mar</code> で適用。データ <code>simulator/reference_data/renal_antibiotic_dosing.yaml</code></td>
-<td><code>tests/unit/simulator/test_renal_antibiotic_dose_3638.py</code>, <code>tests/unit/simulator/test_vancomycin_renal_dose_3961.py</code>, <code>tests/unit/simulator/test_iv_antibiotic_renal_dose_3971.py</code></td>
+<td><code>modules/renal/renal_antibiotic_dose.py</code>(<code>apply_renal_dose</code>, <code>cockcroft_gault_ml_min</code>)、<code>medication_pipeline.py::_generate_mar</code> で適用。データ <code>modules/renal/reference_data/renal_antibiotic_dosing.yaml</code></td>
+<td><code>tests/unit/modules/renal/test_renal_antibiotic_dose_3638.py</code>, <code>tests/unit/modules/renal/test_vancomycin_renal_dose_3961.py</code>, <code>tests/unit/modules/renal/test_iv_antibiotic_renal_dose_3971.py</code></td>
 </tr>
 </tbody>
 </table>
@@ -2675,8 +2675,8 @@
 </tr>
 <tr>
 <td>KDIGO 2012 の AKI 定義(48 時間以内に 0.3 mg/dL 以上の上昇、または入院中のそれまでの最低値(基準値)の 1.5 倍以上)を最初に満たしたクレアチニンから、それ以降のピークから 10% 低下した結果が出るまで急性腎障害を継続とし(その後ピークの 10% 以内に戻れば再び継続)、クレアチニンの横ばいでは終了しない (Issue #3538)。継続している間は、NSAID(アスピリンを除く)・ACE 阻害薬・ARB・サイアザイド系またはカリウム保持性利尿薬・メトホルミンの予定投与をすべて<code>aki_response.yaml</code> の理由 (<code>reason</code>) をつけて保留し、継続が終われば再開する。退院処方も、最終クレアチニンの時点で継続している間は同じ薬剤を処方せず(保留として記録)、満たさなくなっていれば継続する。クレアチニンが定義を満たしピークから 10% 以上低下していない間、または直近 24 時間に 38.0 °C 以上の体温が記録された間は退院可としない。入院はサンプルした在院日数から最長 5 日延長し、上限に達しても未解決の場合は、本来の退院先をそのまま用い、最終クレアチニンが定義を満たしているときは退院時指導に、退院後 1 週間ほどでの外来クレアチニン再検査、約 3 か月後の腎機能再評価(KDIGO 2012 推奨 2.3.4)、保留した薬剤は再検査の結果を確認してから再開する旨を加える。 メトホルミンは、乳酸値が 4 mmol/L 以上となった最初の結果から、それより後の乳酸値が下回るまで、MAR と退院処方で別の理由 (<code>lactate_hold.reason</code>) により保留する (Issue #3539。閾値はモデル化上の選択で、FDA のメトホルミン添付文書がメトホルミン関連乳酸アシドーシスの特徴とする 5 mmol/L より低い)。</td>
-<td><code>simulator/aki_response.py</code>、<code>simulator/medication_pipeline.py::_generate_mar</code>、<code>simulator/discharge_gate.py</code>、<code>simulator/discharge_rx.py::build_discharge_rx</code>、値は <code>simulator/reference_data/aki_response.yaml</code></td>
-<td><code>tests/unit/simulator/test_aki_response_3281.py</code></td>
+<td><code>modules/renal/aki_response.py</code>、<code>simulator/medication_pipeline.py::_generate_mar</code>、<code>simulator/discharge_gate.py</code>、<code>simulator/discharge_rx.py::build_discharge_rx</code>、値は <code>modules/renal/reference_data/aki_response.yaml</code></td>
+<td><code>tests/unit/modules/renal/test_aki_response_3281.py</code></td>
 </tr>
 <tr>
 <td>1 日より長い間隔の頻度 (週 1 回・月 1 回・隔日) のオーダーは、オーダーした日とその後の間隔ごとに 1 回投与する。間隔は頻度トークン表から読むので、週 1 回の用量文字列が 1 日 1 回に置き換わることはない。</td>
@@ -2716,7 +2716,7 @@
 </thead>
 <tbody>
 <tr>
-<td>1 薬剤につき有効なオーダーは一つ。同じ薬剤、または置き換える系統の薬剤(カルバペネム切替など)の新オーダーは、前のオーダーを中止する。前のオーダーは status stopped・終了時刻ありとなり、以後の投与は無い。新オーダーは前のオーダーを先行オーダーとして記録する。</td>
+<td>1 薬剤につき有効なオーダーは一つ。同じ薬剤、または置き換える系統の薬剤(カルバペネム切替など)の新オーダーは、前のオーダーを中止する。前のオーダーは status stopped・終了時刻あり(後の中止マーカーが終了時刻を付けていても切替の時刻より後にはしない。Issue #4041)となり、以後の投与は無い。新オーダーは、置き換えたその薬剤の最も新しいオーダーを先行オーダーとして記録する(発注時に付けた先行オーダー、つまり用量変更はそのまま)。</td>
 <td><code>modules/order/supersede.py::supersede_orders</code>。規則は <code>modules/order/reference_data/medication_supersede.yaml</code></td>
 <td><code>tests/unit/test_supersede_medication_orders_2615.py</code>、<code>tests/invariants/</code> (コホート、夜間)</td>
 </tr>
@@ -2724,6 +2724,11 @@
 <td>中止マーカー(<code>DISCONTINUE: &lt;薬剤&gt;</code>、id に <code>-STOP-</code>)は、どの経路が書いたものでも(病状経過の <code>stop:</code>、脳梗塞の抗血栓療法計画(抗凝固薬の開始までのアスピリン)、合併症(<code>-COMPHOLD-</code>))、その時刻で薬剤を止める。退院後に、マーカーより前に置かれたその薬剤の各オーダーを、そのオーダーより後の最初のマーカーの時刻で終え、それ以降に記録された投与を除く(日々の MAR は引き直さないので乱数は動かない)。その薬剤の後の新しいオーダーは自身の中止まで続き、単回投与と、中止の前に終わった投与期間の指定がある指示は自身の終了時刻を保つ(Issue #4015)。</td>
 <td><code>modules/order/supersede.py::drop_doses_after_stop</code></td>
 <td><code>tests/unit/modules/order/test_doses_end_at_stop_marker_4015.py</code></td>
+</tr>
+<tr>
+<td>継続する在宅薬と、同じ薬剤・同じ投与経路区分(<code>route_class</code>。定量吸入器とネブライザーはどちらも吸入)の入院時オーダーは両方を発注せず、次の順で一方を続ける。定時のオーダーは、在宅薬・入院時のどちらであっても頓用(PRN)のオーダーに優先する(定時の投与が頓用の用途を賄い、二つ目のオーダーは 1 日量を増やすだけである)。定時同士、頓用同士では入院時オーダー(現在の治療方針)を続ける。残したオーダーは、どのオーダーの代わりかを注記に書き(「持参薬のアセトアミノフェン 500mg から本オーダーに切り替え」、定時の在宅薬を残すときは「持参薬のアセトアミノフェン 500mg を定時で継続し、別の頓用指示は出さない」)、もう一方は発注しない。在宅薬は在宅薬リストと退院処方に残る。入院時の薬剤安全ゲートの後に適用するので、どちらのオーダーもゲートを通ったものである。単回投与と別経路のオーダーは何も置き換えない。乱数は引かない(Issue #4041)。</td>
+<td><code>simulator/medication_pipeline.py::reconcile_home_and_admission_orders</code>(順位は <code>_runs_instead</code>、<code>modules/order/supersede.py::is_as_needed</code>。<code>simulator/inpatient.py</code> から呼ぶ)。注記の文言は <code>locale/shared/narrative_phrases.yaml</code> の <code>order_intent.replaces_home_medication</code>、<code>order_intent.home_medication_covers_as_needed</code></td>
+<td><code>tests/unit/modules/order/test_one_running_order_per_ingredient_4041.py</code></td>
 </tr>
 <tr>
 <td>終わった入院の薬剤オーダーは退院(または死亡)時に閉じる。投与があれば completed、無ければ stopped とし、終了時刻を付ける。</td>
