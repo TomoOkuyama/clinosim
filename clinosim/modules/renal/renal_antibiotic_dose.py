@@ -67,11 +67,29 @@ class _Band(BaseModel):
         return self
 
 
+class _Column(BaseModel):
+    """A further column of a label's table: the bands of an order written with
+    exactly ``reference_dose_mg`` (Issue #4063)."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+    reference_dose_mg: float = Field(gt=0)
+    bands: list[_Band] = Field(min_length=1)
+
+
 class _CountryRule(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
     reference_dose_mg: float | None = Field(default=None, gt=0)
     first_dose_unchanged: bool = False
     bands: list[_Band] = Field(min_length=1)
+    columns: list[_Column] = Field(default_factory=list)
+
+    @model_validator(mode="after")
+    def _distinct_column_doses(self) -> _CountryRule:
+        if self.columns:
+            doses = [self.reference_dose_mg, *(c.reference_dose_mg for c in self.columns)]
+            if self.reference_dose_mg is None or len(set(doses)) != len(doses):
+                raise ValueError("a rule with columns states its own reference_dose_mg and every column another one")
+        return self
 
 
 class RenalAntibioticDosing(BaseModel):
@@ -187,6 +205,19 @@ def _frequency(interval_hours: int) -> tuple[str, int | None]:
     return f"Q{interval_hours}H", _HOURS_PER_DAY // interval_hours
 
 
+def _column(rule: _CountryRule, order: Order) -> tuple[float | None, list[_Band]]:
+    """The reference dose and bands of the label column that ``order``'s
+    written dose selects: the column of ``rule.columns`` written with exactly
+    that dose (in mg or g), else the rule's own."""
+    per_unit = _MG_PER_UNIT.get(str(order.dose_unit).lower())
+    if per_unit is not None and order.dose_quantity is not None:
+        written_mg = float(order.dose_quantity) * per_unit
+        for column in rule.columns:
+            if abs(written_mg - column.reference_dose_mg) <= _SAME_DOSE_TOLERANCE_MG:
+                return column.reference_dose_mg, column.bands
+    return rule.reference_dose_mg, rule.bands
+
+
 def keeps_first_dose(order: Order, country: str) -> bool:
     """Whether the label of ``order``'s drug fixes the first dose apart from
     the renal maintenance regimen (``first_dose_unchanged``)."""
@@ -217,7 +248,8 @@ def apply_renal_dose(
         return
     order.renal_crcl_ml_min = round(crcl, 1)
     count("renal.antibiotic_dose.clearance_recorded")
-    band = next((b for b in sorted(rule.bands, key=lambda b: b.max_crcl) if round(crcl) <= b.max_crcl), None)
+    reference_dose_mg, bands = _column(rule, order)
+    band = next((b for b in sorted(bands, key=lambda b: b.max_crcl) if round(crcl) <= b.max_crcl), None)
     if band is None:
         return
     written_interval = _written_interval_hours(order)
@@ -235,7 +267,7 @@ def apply_renal_dose(
         if per_unit is None:
             return
         written_mg = float(order.dose_quantity) * per_unit
-        if rule.reference_dose_mg is not None and abs(written_mg - rule.reference_dose_mg) > _SAME_DOSE_TOLERANCE_MG:
+        if reference_dose_mg is not None and abs(written_mg - reference_dose_mg) > _SAME_DOSE_TOLERANCE_MG:
             return
         # A label table stated in mg per dose (``dose_mg``) or as a fraction of the written dose.
         mg = band.dose_mg if band.dose_mg is not None else written_mg * (band.dose_factor or 1.0)

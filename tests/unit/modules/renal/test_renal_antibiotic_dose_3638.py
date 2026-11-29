@@ -120,8 +120,9 @@ def test_us_piperacillin_tazobactam_bands_follow_the_nosocomial_pneumonia_column
 
 
 def test_other_dose_of_pip_tazo_is_not_adjusted() -> None:
-    order = _adjust(_order("piperacillin_tazobactam", "3.375g IV q6h", "US"), 4.0, "US")
-    assert (order.dose_quantity, order.renal_dose_adjusted) == (3.375, False)
+    # A dose of no column of the label's table (3.375 g has its own column, Issue #4063).
+    order = _adjust(_order("piperacillin_tazobactam", "2.25g IV q6h", "US"), 4.0, "US")
+    assert (order.dose_quantity, order.renal_dose_adjusted) == (2.25, False)
 
 
 def test_unlisted_country_drug_or_a_child_is_unchanged() -> None:

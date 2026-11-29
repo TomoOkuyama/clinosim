@@ -120,7 +120,9 @@ Pydantic model.
 - [`reference_data/renal_antibiotic_dosing.yaml`](reference_data/renal_antibiotic_dosing.yaml)
   — the Cockcroft-Gault parameters and, per drug and country, the clearance
   bands (dose factor, absolute daily dose or dose in mg per administration, and
-  interval) of the labels that were read (Issues #3638, #3961, #3971).
+  interval) of the labels that were read (Issues #3638, #3961, #3971); a
+  further column of the same table for another written dose is a `columns`
+  entry (Issue #4063).
 - [`reference_data/aki_response.yaml`](reference_data/aki_response.yaml) — the
   AKI definition (absolute rise, ratio, recovery fall), the drugs held during
   AKI, the lactate hold, the fever and the extension caps of the discharge gate

@@ -113,7 +113,8 @@ state だけで決まる純関数。seed offset は登録しない。
 - [`reference_data/renal_antibiotic_dosing.yaml`](reference_data/renal_antibiotic_dosing.yaml)
   — Cockcroft-Gault のパラメータと、薬剤・国ごとの、確認できた添付文書の
   クリアランス区分 (用量係数、1 日の絶対用量または 1 回 mg、間隔)
-  (Issue #3638, #3961, #3971)。
+  (Issue #3638, #3961, #3971)。同じ表の別の用量の列は `columns` に書く
+  (Issue #4063)。
 - [`reference_data/aki_response.yaml`](reference_data/aki_response.yaml) — AKI の
   定義 (絶対上昇・比・回復の低下率)、AKI 中に保留する薬剤、乳酸による保留、
   発熱、退院判定の延長上限 (Issue #3281, #3538, #3539, #3637, #3642, #3830)。

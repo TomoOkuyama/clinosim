@@ -24,6 +24,7 @@ Decide what a patient's kidney function does to the care of an inpatient stay: t
 - The creatinine clearance is the Cockcroft-Gault estimate of the age at admission, the weight charted on the encounter and the latest creatinine resulted by the time of the decision (else the stay's first); it is `None` for a minor or when no creatinine or weight gives one.
 - A listed drug and country gets its band at the order's first dose, once per order (an order that already carries a recorded clearance is not decided again); a one-time dose, an oral order, an unlisted drug or country and a patient without a clearance are left as written. A band never makes an order more frequent than written.
 - A band states a dose factor, an absolute daily dose or a dose in mg per administration, and an interval; `first_dose_unchanged` keeps the label's initial dose apart from the maintenance table. Every value and its label source are in `reference_data/renal_antibiotic_dosing.yaml`.
+- A rule's `columns` are further columns of the same label table: an order written with exactly a column's `reference_dose_mg` takes that column's bands, any other order the rule's own (Issue #4063: US piperacillin / tazobactam 3.375 g beside 4.5 g). The column is chosen by the written dose only, not by the order's indication.
 - The Cockcroft-Gault of `prophylaxis/renal_dose.py` is a second implementation with different edge semantics and is not changed by this module.
 
 ### AKI response (`aki_response.py`)
