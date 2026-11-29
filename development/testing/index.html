@@ -2564,7 +2564,11 @@ which the moved code executed: a cohort of a few hundred patients can be
 byte-identical without ever reaching a path that fires once per thousand
 stays. Three pieces work together (Issue #3976):</p>
 <ul>
-<li><strong>Forced-scenario corpus</strong> — <code>tests/refactor_corpus/scenarios.yaml</code>: one
+<li><strong>Forced-scenario corpus</strong> — <code>tests/refactor_corpus/scenarios/</code>: one file per
+  scenario (<code>&lt;NNN&gt;_&lt;id&gt;.yaml</code>; <code>NNN</code> orders the output, the keys every scenario
+  shares are in <code>_defaults.yaml</code>), so a pull request that adds a scenario adds
+  a file and edits nothing else; a duplicate id, a file name that does not end
+  in its id, or an unknown key fails the loader, naming the file. One
   forced stay per path a refactoring may move (each complication action kind,
   the vasopressor start, the DKA transition, the hyperkalemia / AKI /
   renal-replacement / lactate responses, each discharge criterion, a
