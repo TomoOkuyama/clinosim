@@ -1130,7 +1130,14 @@ def _generate_mar(
         # for that many days from the day it starts and then ends; the order's
         # end follows its last administration (``close_orders_at_discharge``).
         # 0 / None is open-ended.
-        if order.duration_days and day - max(order_day, _start_day(order, admission_time)) >= order.duration_days:
+        # Issue #4088: a lead-in order with a stated end time
+        # (``administer_until``) runs until that time instead, on its last day
+        # too; no slot at or after it is given.
+        until = order.administer_until
+        if until is not None:
+            if (admission_time + timedelta(days=day)).date() > until.date():
+                continue
+        elif order.duration_days and day - max(order_day, _start_day(order, admission_time)) >= order.duration_days:
             continue
         first_dose: tuple[str, str] | None = None
         if renal is not None and day == order_day and child is None:
@@ -1223,6 +1230,15 @@ def _generate_mar(
             stat_first_dose_time = given_from + timedelta(
                 minutes=_first_dose_delay_min(patient.patient_id, order.order_id, "stat")
             )
+        elif (
+            order.first_dose_at_start
+            and _from is not None
+            and (admission_time + timedelta(days=day)).date() == _from.date()
+        ):
+            # Issue #4088: the oral agent of a switch from a lead-in is first
+            # given at its start; like a STAT first dose, the scheduled slots
+            # within the duplicate-avoidance window of it are not given.
+            stat_first_dose_time = given_from
 
         scheduled_times = []
         if stat_first_dose_time is not None:
@@ -1267,7 +1283,7 @@ def _generate_mar(
                 days=day
             )
 
-            if scheduled < given_from:
+            if scheduled < given_from or (until is not None and scheduled >= until):
                 continue
             # Skip the scheduled-grid slot if it is within 90min of the STAT
             # ad-hoc dose to avoid a double administration back-to-back.
@@ -1338,6 +1354,9 @@ def _generate_mar(
                 if status == "given"
                 else None
             )
+            # Issue #4088: nor its late side after the end of a lead-in.
+            if actual is not None and until is not None:
+                actual = min(actual, until)
 
             # Build dose text from structured fields if available, else fall back to display_name
             if order.dose_quantity is not None and order.dose_unit:

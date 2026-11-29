@@ -203,9 +203,10 @@ def test_a_dvt_in_japan_gets_heparin_for_five_days_then_edoxaban(monkeypatch) ->
     bolus, infusion, oral = _meds(run, "anticoagulant")
     assert (bolus.drug_id, bolus.single_dose, bolus.dose_unit) == ("heparin", True, "U/kg")
     assert (infusion.frequency, infusion.dose_unit, infusion.duration_days) == ("CONTINUOUS", "U/kg/h", 5)
-    # "60mg PO daily (after 5+ days heparin)": ordered with the heparin, given from the fifth day on
+    # "60mg PO daily (after 5+ days heparin)": ordered with the heparin, given from the fifth day on,
+    # 4 hours after the infusion stops (Issue #4088)
     assert (oral.drug_id, oral.dose_quantity, oral.route) == ("edoxaban", 60.0, "PO")
-    assert oral.administer_from == ONSET_ORDER + timedelta(days=5)
+    assert oral.administer_from == ONSET_ORDER + timedelta(days=5, hours=4)
     assert not _given(run, oral)
 
 

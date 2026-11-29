@@ -285,6 +285,13 @@ class Order:
     # order written with a loading dose starts the day after the load.
     # ``None``: from the day it is ordered.
     administer_from: datetime | None = None
+    # Issue #4088: the time a lead-in order stops (the heparin infusion before
+    # the switch to the oral anticoagulant); no dose at or after it. ``None``:
+    # the order runs to its stated course in days, its stop or discharge.
+    administer_until: datetime | None = None
+    # Issue #4088: the first dose is charted at ``administer_from`` itself (the
+    # switch from a lead-in), the regular schedule from the next slot.
+    first_dose_at_start: bool = False
     # Issue #3865: the maximum written with the dose ("60U/kg bolus (max
     # 4000U)"), in the dose's mass or activity unit (an infusion rate's
     # maximum is per hour or minute); ``None``: no maximum written.
