@@ -1,0 +1,8 @@
+# --- responses and transitions -----------------------------------------------
+id: vasopressor_start
+disease: sepsis
+severity: severe
+archetype: gradual_deterioration
+patient: {age: 77, sex: M}
+expect:
+  all: [response.vasopressor.started, discharge.held.vasoactive_support, stop_marker.vasopressor_infusion.marker]

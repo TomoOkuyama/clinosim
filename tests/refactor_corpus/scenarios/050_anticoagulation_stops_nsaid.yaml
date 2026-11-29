@@ -1,0 +1,8 @@
+id: anticoagulation_stops_nsaid
+disease: acute_cholecystitis
+severity: moderate
+archetype: treatment_resistant
+patient: {age: 60, sex: F}
+force_complications: [{name: dvt, day: 2}]
+expect:
+  all: [complication.treatment.start_anticoagulation, complication.stop.nsaid_for_anticoagulation, stop_marker.complication_treatment.nsaid_named]

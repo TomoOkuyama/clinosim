@@ -1,0 +1,13 @@
+id: bleed_hold_anticoagulant
+disease: atrial_fibrillation_rvr
+severity: moderate
+archetype: treatment_resistant
+patient: {age: 79, sex: F}
+force_complications: [{name: bleeding_on_anticoagulation, day: 2}]
+expect:
+  all:
+    - complication.stop_markers.hold_anticoagulation
+    - stop_marker.complication_stop_orders.written
+    - stop_marker.discontinue_flip.marker_seen
+    - stop_marker.drop_doses_after_stop.marker
+    - stop_marker.gate_new_orders.complication_hold

@@ -1,0 +1,8 @@
+id: terminal_course_death
+disease: sepsis
+severity: severe
+archetype: sudden_deterioration
+patient: {age: 88, sex: M}
+countries: [JP]
+expect:
+  all: [oxygen.terminal_course.resolved]

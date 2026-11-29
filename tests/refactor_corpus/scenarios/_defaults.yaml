@@ -1,0 +1,18 @@
+# Forced-scenario corpus for refactoring proofs (Issue #3976).
+#
+# Each scenario is one forced stay (run_forced: disease, severity, archetype,
+# patient, and the test-only force_complications / force_hai_event) or a set
+# of delivery admissions, or a set of pregnancy-outcome decisions (no stay),
+# generated for the countries listed (default US and JP) with seed 42 by run_corpus.py. `expect` names the fired counters
+# (clinosim.fired_counters) the scenario must fire, for every country (`all`)
+# or for one (`US`, `JP`); `run_corpus.py check` fails when one did not fire.
+#
+# The corpus exists so that a refactoring that moves one of these paths is
+# proven on a run in which the path executed: a population cohort of a few
+# hundred patients is often byte-identical without ever reaching it.
+# A scenario is added when a refactoring moves a path no scenario fires: add one
+# file, scenarios/<NNN>_<id>.yaml (NNN orders the output; the next free multiple of
+# ten, or a gap number to insert one), and edit no other file.
+#
+# Keys every scenario inherits unless it sets them itself:
+countries: [US, JP]

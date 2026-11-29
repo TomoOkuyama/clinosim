@@ -1,0 +1,7 @@
+id: potassium_dose_hold
+disease: heart_failure_exacerbation
+severity: severe
+archetype: gradual_deterioration
+patient: {age: 75, sex: M, chronic_conditions: [I50.9, N18]}
+expect:
+  all: [response.hyperkalemia.order_set, mar_hold.potassium]

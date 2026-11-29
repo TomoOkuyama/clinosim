@@ -1,0 +1,24 @@
+# Renal care: the antibiotic renal dose bands (the clearance recorded and the
+# dose rewritten), the AKI course and its dating, the discharge extension,
+# the dialysis session and its wearing off (Issue #3994).
+id: renal_dose_and_aki_course
+disease: bacterial_pneumonia
+severity: severe
+archetype: gradual_deterioration
+patient: {age: 82, sex: F, chronic_conditions: [N18, I50.9]}
+expect:
+  all:
+    - renal.creatinine_clearance
+    - renal.antibiotic_dose.clearance_recorded
+    - renal.antibiotic_dose.adjusted
+    - aki.course.evaluated
+    - aki.course.active
+    - aki.complication.date_pass
+    - aki.discharge_extension.findings
+    - renal_replacement.due
+    - renal_replacement.clearance_decayed
+    - aki.records.active_checked
+    - aki.records.fever_checked
+    - aki.records.metabolic_checked
+    - aki.records.discharge_findings_checked
+  US: [aki.complication.onset_moved]

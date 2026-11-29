@@ -1,0 +1,9 @@
+# The decision whether a conception ends in a delivery or an abortion is one
+# draw of a sub-stream per (mother, year); the file of its results is compared.
+id: pregnancy_outcomes
+kind: pregnancy_outcome
+count: 60
+mother_ages: [16, 22, 28, 34, 40, 46]
+years: [2025, 2026]
+expect:
+  all: [pregnancy.outcome.delivery, pregnancy.outcome.abortion.spontaneous, pregnancy.outcome.abortion.induced]

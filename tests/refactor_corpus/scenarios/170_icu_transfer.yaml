@@ -1,0 +1,13 @@
+id: icu_transfer
+disease: acute_mi
+severity: severe
+patient: {age: 66, sex: M}
+force_complications: [{name: cardiogenic_shock, day: 1}]
+expect:
+  all:
+    - complication.icu_transfer
+    - critical_care.in_shock
+    - oxygen.course.started
+    - oxygen.course.weaned
+    - device.placing_date.found
+    - device.surgery_dates.found

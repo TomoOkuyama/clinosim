@@ -1,0 +1,12 @@
+# --- hospital-acquired infection --------------------------------------------
+# The infection needs an ICU line of three days or more (the forced HAI
+# mirrors the sampled one), hence the forced respiratory failure.
+id: hai_clabsi
+disease: asthma_exacerbation
+severity: severe
+archetype: dip_then_recovery
+patient: {age: 55, sex: M}
+force_complications: [{name: respiratory_failure, day: 1}]
+force_hai_event: {hai_type: clabsi, onset_offset_days: 3, organism_snomed: "3092008"}
+expect:
+  all: [hai.event.clabsi]

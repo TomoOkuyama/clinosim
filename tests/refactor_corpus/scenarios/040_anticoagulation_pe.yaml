@@ -1,0 +1,8 @@
+id: anticoagulation_pe
+disease: copd_exacerbation
+severity: moderate
+archetype: treatment_resistant
+patient: {age: 74, sex: M}
+force_complications: [{name: pulmonary_embolism, day: 2}]
+expect:
+  all: [complication.treatment.start_anticoagulation]

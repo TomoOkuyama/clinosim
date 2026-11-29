@@ -1,0 +1,8 @@
+id: icu_step_down_before_discharge
+disease: bacterial_pneumonia
+severity: severe
+archetype: sudden_deterioration
+patient: {age: 90, sex: F}
+countries: [US]
+expect:
+  all: [icu_step_down.before_discharge]

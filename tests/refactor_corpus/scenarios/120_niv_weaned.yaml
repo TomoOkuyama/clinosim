@@ -1,0 +1,10 @@
+# Organ support: the NIV course up to its weaning, the ICU step-down on the
+# day before the discharge day, and the oxygen course of the final readings
+# of a death (Issue #3995).
+id: niv_weaned
+disease: copd_exacerbation
+severity: moderate
+patient: {age: 70, sex: M}
+force_complications: [{name: respiratory_failure_requiring_niv, day: 1}]
+expect:
+  all: [oxygen.niv.started, oxygen.niv.wean_due, oxygen.niv.ended, oxygen.reading.niv, device.niv_dates.found]

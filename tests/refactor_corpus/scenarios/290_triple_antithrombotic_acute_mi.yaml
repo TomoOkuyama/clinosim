@@ -1,0 +1,14 @@
+# An acute myocardial infarction in a patient with atrial fibrillation (an
+# oral anticoagulant at home) and coronary disease: the discharge
+# prescription of the stay limits the antithrombotic triple therapy. Forced
+# by the two chronic conditions. The carry-over of chronic medications at
+# activation (chronic.triple_antithrombotic.checked) runs for every forced
+# patient; no forced scenario reaches its aspirin_dropped or p2y12_replaced
+# branch (twenty forced patients with these two conditions did not).
+id: triple_antithrombotic_acute_mi
+disease: acute_mi
+severity: moderate
+archetype: smooth_recovery
+patient: {age: 74, sex: M, chronic_conditions: [I48, I25]}
+expect:
+  all: [discharge.triple_antithrombotic.checked, drug_safety.triple_antithrombotic.limited, chronic.triple_antithrombotic.checked]

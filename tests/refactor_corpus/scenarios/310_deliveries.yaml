@@ -1,0 +1,14 @@
+# --- perinatal --------------------------------------------------------------
+id: deliveries
+kind: delivery
+count: 12
+mother_age: 31
+expect:
+  all:
+    - perinatal.delivery.vaginal
+    - perinatal.delivery.cesarean
+    - contact.given_name.sampled
+    - contact.phone.generated
+    - anthropometry.fhir.encounter_datetime_parsed
+    - occupation.developmental_stage_skipped
+    - enricher.context.post_encounter.perinatal

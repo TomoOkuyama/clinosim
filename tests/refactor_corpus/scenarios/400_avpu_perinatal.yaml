@@ -1,0 +1,6 @@
+id: avpu_perinatal
+kind: delivery
+count: 2
+mother_age: 28
+expect:
+  all: [avpu.caller.perinatal]

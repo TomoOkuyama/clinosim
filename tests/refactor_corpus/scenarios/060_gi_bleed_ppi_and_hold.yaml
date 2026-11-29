@@ -1,0 +1,13 @@
+id: gi_bleed_ppi_and_hold
+disease: acute_mi
+severity: moderate
+patient: {age: 68, sex: M}
+force_complications: [{name: gi_bleeding, day: 2}]
+expect:
+  all:
+    - complication.treatment.IV_PPI
+    - complication.treatment.step_down_built
+    - complication.treatment.step_down_switch
+    - complication.stop_markers.hold_anticoagulation
+    - stop_marker.complication_treatment.accepted_filter
+    - stop_marker.running_order.marker_seen

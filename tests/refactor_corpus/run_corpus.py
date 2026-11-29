@@ -6,7 +6,7 @@ worktree per commit) and writes the fired counters of what it ran
 (``clinosim.fired_counters``) to a JSON sidecar outside the output tree.
 
   python tests/refactor_corpus/run_corpus.py corpus --country US --out DIR --counters FILE
-      Generate every scenario of ``scenarios.yaml`` (CIF, template
+      Generate every scenario of ``scenarios/`` (CIF, template
       narratives, FHIR R4), one output directory per scenario.
 
   python tests/refactor_corpus/run_corpus.py cohort --counters FILE -- <clinosim simulate args>
@@ -23,8 +23,9 @@ worktree per commit) and writes the fired counters of what it ran
       ignoring logs, generator metadata and the wall-clock keys of the
       metadata files.
 
-The scenario file is read from this directory, so the script can run the
-same corpus definition against two commits.
+The scenario files (``scenarios/<NNN>_<id>.yaml``, one scenario each) are
+read from this directory, so the script can run the same corpus definition
+against two commits.
 """
 
 from __future__ import annotations
@@ -32,6 +33,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import re
 import sys
 from datetime import datetime
 from pathlib import Path
@@ -40,14 +42,67 @@ from typing import Any
 import yaml
 
 _HERE = Path(__file__).resolve().parent
-SCENARIOS_FILE = _HERE / "scenarios.yaml"
+SCENARIOS_DIR = _HERE / "scenarios"
+DEFAULTS_FILE = "_defaults.yaml"
 SEED = 42
 
+_COMMON_KEYS = {"id", "kind", "countries", "expect"}
+# The keys each kind of scenario accepts (the kind defaults to "forced").
+SCENARIO_KEYS: dict[str, set[str]] = {
+    "forced": _COMMON_KEYS
+    | {"disease", "severity", "archetype", "patient", "count", "force_complications", "force_hai_event"},
+    "delivery": _COMMON_KEYS | {"count", "mother_age", "delivered_at", "snapshot_date"},
+    "pregnancy_outcome": _COMMON_KEYS | {"count", "mother_ages", "years"},
+    "lipid_followup": _COMMON_KEYS
+    | {"chronic_conditions", "statin", "statin_dose", "age", "panel_ldl", "visits", "profiles"},
+    "ed_visit": _COMMON_KEYS | {"condition", "count", "patient", "visit_time"},
+}
+DEFAULT_KEYS = {"countries"}
+_FILE_NAME = re.compile(r"^(?P<order>\d+)_(?P<id>[A-Za-z0-9_]+)\.yaml$")
 
-def load_scenarios(path: Path = SCENARIOS_FILE) -> list[dict[str, Any]]:
-    """The scenario list of ``scenarios.yaml`` (validated by the unit test of the corpus)."""
+
+def _read_mapping(path: Path) -> dict[str, Any]:
     data = yaml.safe_load(path.read_text(encoding="utf-8"))
-    return list(data["scenarios"])
+    if not isinstance(data, dict):
+        raise ValueError(f"{path.name}: must be one mapping, not {type(data).__name__}")
+    return data
+
+
+def load_scenarios(directory: Path = SCENARIOS_DIR) -> list[dict[str, Any]]:
+    """The scenarios of ``scenarios/<NNN>_<id>.yaml``, one per file, in file-name order.
+
+    ``_defaults.yaml`` holds the keys every scenario inherits. Fails, naming the
+    file, on a name that is not ``<NNN>_<id>.yaml`` or whose id is not the
+    scenario's, a key the scenario's kind does not know, or a file that is not
+    a mapping; fails naming both files when two define one id.
+    """
+    defaults_path = directory / DEFAULTS_FILE
+    defaults = _read_mapping(defaults_path) if defaults_path.exists() else {}
+    if unknown := set(defaults) - DEFAULT_KEYS:
+        raise ValueError(f"{DEFAULTS_FILE}: unknown key(s) {sorted(unknown)}; allowed {sorted(DEFAULT_KEYS)}")
+    scenarios: list[dict[str, Any]] = []
+    defined_in: dict[str, str] = {}
+    for path in sorted(p for p in directory.glob("*.yaml") if p.name != DEFAULTS_FILE):
+        match = _FILE_NAME.match(path.name)
+        if match is None:
+            raise ValueError(f"{path.name}: the file name must be <NNN>_<scenario id>.yaml")
+        scenario = {**defaults, **_read_mapping(path)}
+        if scenario.get("id") != match["id"]:
+            raise ValueError(f"{path.name}: the scenario id {scenario.get('id')!r} must be {match['id']!r}")
+        kind = scenario.get("kind", "forced")
+        if kind not in SCENARIO_KEYS:
+            raise ValueError(f"{path.name}: unknown kind {kind!r}")
+        if unknown := set(scenario) - SCENARIO_KEYS[kind]:
+            raise ValueError(f"{path.name}: unknown key(s) {sorted(unknown)} for a {kind} scenario")
+        if scenario["id"] in defined_in:
+            raise ValueError(
+                f"scenario id {scenario['id']!r} is defined in {defined_in[scenario['id']]} and {path.name}"
+            )
+        defined_in[scenario["id"]] = path.name
+        scenarios.append(scenario)
+    if not scenarios:
+        raise ValueError(f"no scenario file in {directory}")
+    return scenarios
 
 
 def scenario_countries(scenario: dict[str, Any]) -> list[str]:

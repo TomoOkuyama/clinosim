@@ -1,0 +1,9 @@
+id: child_hai_antibiotic
+disease: asthma_exacerbation
+severity: severe
+archetype: dip_then_recovery
+patient: {age: 9, sex: M}
+force_complications: [{name: respiratory_failure, day: 1}]
+force_hai_event: {hai_type: clabsi, onset_offset_days: 3, organism_snomed: "3092008"}
+expect:
+  all: [order.child_dosing.antibiotic]
