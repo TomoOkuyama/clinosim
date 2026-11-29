@@ -87,6 +87,7 @@ _NARROWED_TO = {
     "ciprofloxacin": (_PSEUDOMONAS, ("cefepime", "piperacillin_tazobactam")),
     "cefazolin": (_S_AUREUS, ()),
     "vancomycin": None,
+    "piperacillin_tazobactam": None,
 }
 
 
@@ -204,6 +205,25 @@ def test_hai_empirical_vancomycin_keeps_the_first_dose_then_the_table_dose(patie
     assert mars[1].scheduled_datetime - mars[0].scheduled_datetime == timedelta(hours=24)
 
 
+@pytest.mark.parametrize(
+    ("crcl", "regimen", "gap"),
+    [
+        # US label Table 1, All Indications (except nosocomial pneumonia): 20 to
+        # 40 mL/min 2.25 g every 6 hours; less than 20 2.25 g every 8 hours.
+        (30, (2.25, "g", "Q6H", 4), timedelta(hours=6)),
+        (15, (2.25, "g", "Q8H", 3), timedelta(hours=8)),
+    ],
+)
+def test_hai_piperacillin_tazobactam_3375_follows_the_label_bands_issue_4063(
+    patient_factory, crcl, regimen, gap
+) -> None:
+    order, mars = _hai_orders(patient_factory, "piperacillin_tazobactam", crcl, "US")
+    assert order.renal_dose_adjusted
+    assert _regimen(order) == regimen
+    assert {m.dose for m in mars} == {"2.25g"}
+    assert {b.scheduled_datetime - a.scheduled_datetime for a, b in zip(mars, mars[1:])} == {gap}
+
+
 def test_hai_drug_without_a_rule_is_unchanged(patient_factory) -> None:
     # JP vancomycin: no clearance table in the package insert's dosing sections.
     order, mars = _hai_orders(patient_factory, "vancomycin", 20, "JP")
@@ -226,6 +246,10 @@ _PAIRS = [
     ("ciprofloxacin", "JP", 45),
     ("cefazolin", "US", 20),
     ("vancomycin", "US", 50),
+    # Issue #4063: the HAI regimen 3.375 g every 6 hours, the label's
+    # "All Indications (except nosocomial pneumonia)" column.
+    ("piperacillin_tazobactam", "US", 30),
+    ("piperacillin_tazobactam", "US", 15),
 ]
 
 
@@ -251,7 +275,8 @@ def test_hai_drug_bands_are_given_within_a_day() -> None:
     )
     for drug in hai_drugs:
         for rule in _rules().drugs.get(drug, {}).values():
-            assert all(24 % band.interval_hours == 0 for band in rule.bands), drug
+            bands = [*rule.bands, *(b for column in rule.columns for b in column.bands)]
+            assert all(24 % band.interval_hours == 0 for band in bands), drug
 
 
 def test_cefepime_bands_are_loaded_as_the_labels_state() -> None:

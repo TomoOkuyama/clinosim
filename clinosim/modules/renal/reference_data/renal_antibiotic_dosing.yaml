@@ -22,7 +22,12 @@
 # A band never makes an order more frequent than written (a once-daily order
 # keeps its interval), and a one-time dose is not adjusted. `reference_dose_mg`, when set, limits the rule to an
 # order written with exactly that dose (the dose the label's table is stated
-# for); an order written with another dose is not adjusted.
+# for); an order written with another dose is not adjusted. `columns` lists
+# further columns of the same label table, each with its own
+# `reference_dose_mg` and bands (Issue #4063): an order written with exactly a
+# column's dose takes that column's bands, any other order the rule's own
+# `reference_dose_mg` and `bands` (`first_dose_unchanged` is the rule's, for
+# every column). The rule does not read the order's indication.
 # `first_dose_unchanged: true` keeps the order's written first dose (the label
 # fixes the initial dose apart from the maintenance table): the first
 # administration is the written dose and the adjusted regimen follows; a band
@@ -195,6 +200,33 @@
 #     "1日量4g（力価）投与が必要な場合"; a 1 g order is the 一般感染症 column). The
 #     insert fixes no separate initial dose. 7.2 "高齢者では、1回0.5gから投与を
 #     開始し" is by age, not by clearance, and is not applied here.
+#   - Issue #4063, US piperacillin / tazobactam 3.375 g: openFDA drug label
+#     "Piperacillin and Tazobactam" (WG Critical Care, set id
+#     17a400ae-cbaa-4d07-95f4-c6917dfc0585, effective 2026-09-22; the same
+#     table in Sandoz 9b682c66-61c6-4ade-baf4-9d68911a16b8, effective
+#     2026-11-20), read on 2026-11-29. 2.1 "The usual total daily dosage ... for
+#     adult patients with indications other than nosocomial pneumonia is 3.375
+#     g every six hours"; 2.2 nosocomial pneumonia "should start with ... 4.5 g
+#     every six hours plus an aminoglycoside"; 2.3, Table 1 (as total grams
+#     piperacillin and tazobactam), columns "All Indications (except
+#     nosocomial pneumonia)" | "Nosocomial Pneumonia": greater than 40 mL/min
+#     "3.375 every 6 hours" | "4.5 every 6 hours"; 20 to 40 mL/min "2.25 every 6
+#     hours" | "3.375 every 6 hours"; less than 20 mL/min "2.25 every 8 hours" |
+#     "2.25 every 6 hours"; hemodialysis "2.25 every 12 hours" | "2.25 every 8
+#     hours" (the clearance rows are "for patients not receiving
+#     hemodialysis"; the dialysis rows are not applied, as for the other
+#     drugs). The 3.375 g every 6 hours order is the usual dose of the first
+#     column, so it takes that column (20-40 2.25 g every 6 hours, below 20
+#     2.25 g every 8 hours); the 4.5 g order keeps the nosocomial pneumonia
+#     column. The rule does not know the order's indication (the order carries
+#     `reason_condition`, for an HAI order the HAI event id, which the rule
+#     does not read), so a 3.375 g order for a ventilator-associated pneumonia
+#     also takes the first column, the one whose usual dose it is. JP: ゾシン静注用
+#     2.25／4.5 (pmda.go.jp iyakuDetail 400107_6139505F3020_1_17, 2023年2月改訂
+#     第2版), 6 (1回4.5g 1日2～4回; 3.375 g is not a JP dose), 7 (no clearance
+#     table) and 9.2 "腎機能障害の程度に応じて、投与量の減量又は投与間隔をあけて
+#     投与すること" (no bands); the 3.375 g table by Ccr in 16.6.1 is
+#     pharmacokinetic parameters, not a dose rule; JP stays unlisted.
 metadata:
   kind: reference
   name: renal_antibiotic_dosing
@@ -224,6 +256,11 @@ drugs:
       bands:
         - {max_crcl: 19, dose_factor: 0.5, interval_hours: 6}
         - {max_crcl: 40, dose_factor: 0.75, interval_hours: 6}
+      columns:
+        - reference_dose_mg: 3375
+          bands:
+            - {max_crcl: 19, dose_mg: 2250, interval_hours: 8}
+            - {max_crcl: 40, dose_mg: 2250, interval_hours: 6}
   vancomycin:
     US:
       first_dose_unchanged: true
