@@ -32,6 +32,7 @@ from pydantic import BaseModel, ConfigDict, Field, StrictStr, model_validator
 
 from clinosim.codes.drugs import drug_classes
 from clinosim.datafiles import load_data_yaml
+from clinosim.fired_counters import count
 from clinosim.modules._shared import COMPLICATION_TREATMENT_ORDER_ID_MARKER
 from clinosim.types.encounter import Order, OrderStatus, OrderType
 
@@ -554,6 +555,7 @@ def held_home_anticoagulants(orders: Iterable[Order], patient: Any) -> list[str]
             and "anticoagulant" in drug_classes(name)
             and drug_key(name) in home
         ):
+            count("stop_marker.held_home_anticoagulants.held")
             out.setdefault(drug_key(name), name)
     return list(out.values())
 
@@ -576,6 +578,7 @@ def complication_stopped_antibiotic_classes(orders: Iterable[Order]) -> tuple[fr
             and "antibiotic" in drug_classes(o.display_name.removeprefix("DISCONTINUE:").strip())
         ):
             spec = complication_action_rules().stop_actions["stop_offending_antibiotic"]
+            count("stop_marker.complication_stopped_antibiotic_classes.found")
             return frozenset(spec.classes), frozenset(spec.spared_classes)
     return frozenset(), frozenset()
 

@@ -27,6 +27,7 @@ from pydantic import BaseModel, ConfigDict, Field, StrictStr, field_validator
 
 from clinosim.codes.drugs import all_drug_ids, drug_classes, drug_ref, get_drug
 from clinosim.datafiles import load_validated_yaml
+from clinosim.fired_counters import count
 from clinosim.modules._shared import MED_STOP_ORDER_ID_MARKER
 from clinosim.modules.order._supersede_thresholds import SWITCH_SLOT_WINDOW_MIN
 from clinosim.types.encounter import OrderStatus, OrderType
@@ -107,7 +108,9 @@ def _is_prescription(order: Any) -> bool:
         return False
     if MED_STOP_ORDER_ID_MARKER in str(getattr(order, "order_id", "")):
         return False
-    return not str(getattr(order, "display_name", "") or "").startswith("DISCONTINUE:")
+    marker = str(getattr(order, "display_name", "") or "").startswith("DISCONTINUE:")
+    count("stop_marker.is_prescription.marker", when=marker)
+    return not marker
 
 
 def is_as_needed(order: Any) -> bool:
@@ -155,6 +158,7 @@ def drop_doses_after_stop(orders: list[Any], administrations: list[Any]) -> list
             and getattr(o, "ordered_datetime", None) is not None
         ):
             ref = drug_ref(display.removeprefix("DISCONTINUE:").strip())
+            count("stop_marker.drop_doses_after_stop.marker", when=bool(ref))
             if ref:
                 stops.setdefault(ref, []).append(o.ordered_datetime)
     if not stops:

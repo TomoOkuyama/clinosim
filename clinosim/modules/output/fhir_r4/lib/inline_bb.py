@@ -445,6 +445,7 @@ def _bb_medication_requests(ctx: BundleContext) -> list[dict]:
             # medication_pipeline._generate_mar so the FHIR view is
             # consistent — no phantom MR, no phantom MA.
             if (order.get("display_name") or "").startswith("DISCONTINUE:"):
+                count("stop_marker.inline_bb.marker_skipped")
                 continue
             if not order.get("ordered_by"):
                 _eid = order.get("encounter_id", "") or ctx.primary_enc_id

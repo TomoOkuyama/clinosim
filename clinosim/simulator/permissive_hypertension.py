@@ -23,6 +23,7 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from clinosim.codes.drugs import all_drug_ids, drug_classes
 from clinosim.datafiles import load_data_yaml
+from clinosim.fired_counters import count
 from clinosim.types.encounter import Order, OrderStatus
 
 
@@ -88,6 +89,10 @@ def permissive_windows(orders: Iterable[Order]) -> tuple[PermissiveWindow, ...]:
     block, from its order time for ``window_hours``."""
     orders = list(orders)
     thrombolytic = set(permissive_hypertension_rules().thrombolytic_classes)
+    count(
+        "stop_marker.permissive_windows.marker_skipped",
+        when=any((o.display_name or "").startswith("DISCONTINUE:") for o in orders),
+    )
     lysis = tuple(
         sorted(
             o.ordered_datetime

@@ -14,6 +14,7 @@ from typing import Any
 import numpy as np
 
 from clinosim.datafiles import load_data_yaml, load_validated_yaml
+from clinosim.fired_counters import count
 from clinosim.modules.observation._reference_models import LabAliases, LabConstants
 from clinosim.modules.observation._variability_defaults import (
     DEFAULT_ANALYTICAL_CV,
@@ -351,6 +352,7 @@ def medications_in_effect(
         for order in medication_orders:
             name = medication_name(order)
             # A "DISCONTINUE: X" marker stops X; it is not an order to give it.
+            count("stop_marker.medications_in_effect.marker", when=name.startswith("DISCONTINUE:"))
             if name.startswith("DISCONTINUE:") or not same_drug(name, drug_id):
                 continue
             ordered = getattr(order, "ordered_datetime", None)

@@ -56,6 +56,7 @@ def ketoacidosis_resolution_rules() -> KetoacidosisResolutionRules:
 
 def _is_infusion_order(order: Order) -> bool:
     rules = ketoacidosis_resolution_rules()
+    count("stop_marker.ketoacidosis_infusion.marker", when=(order.display_name or "").startswith("DISCONTINUE:"))
     return (
         order.order_type == OrderType.MEDICATION
         and order.status == OrderStatus.PLACED
