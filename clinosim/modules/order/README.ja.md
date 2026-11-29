@@ -248,7 +248,8 @@ from clinosim.modules.order.label_dose import within_label  # (name, frequency, 
   `load_hospital_operations` (検体検査の所要時間の上限、#4082)。
 - `clinosim.modules.imaging.engine` — `place_imaging_orders` 用の
   `load_modalities`, `load_body_sites`,
-  `_resolve_imaging_procedure_code_key`。
+  `resolve_imaging_procedure_code_key`, `body_site_key_from_snomed`
+  (`drop_legacy_duplicate_imaging` と `imaging_study_keys` でも使用)。
 - `clinosim.types.enricher` — `EnricherContext`
   (`discontinue_flip.py`)。
 - `clinosim.modules.order._imaging_result_timing`,

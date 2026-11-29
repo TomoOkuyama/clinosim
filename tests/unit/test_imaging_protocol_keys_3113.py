@@ -14,7 +14,7 @@ from clinosim.codes import code_exists, display
 from clinosim.locale.loader import load_narrative_imaging
 from clinosim.locale.table import ImagingExamTable
 from clinosim.modules.imaging.engine import (
-    _body_site_key_from_snomed,
+    body_site_key_from_snomed,
     _expand_views_to_series,
     bedside_examination_names,
     imaging_procedure_loinc,
@@ -61,7 +61,7 @@ def test_the_walk_finds_the_protocol_imaging_keys() -> None:
 def test_protocol_imaging_key_resolves_to_a_catalog_study(key: str) -> None:
     meta = infer_imaging_metadata(key)
     assert meta, f"{key}: no imaging catalog entry"
-    body_site = _body_site_key_from_snomed(meta["body_site_snomed"])
+    body_site = body_site_key_from_snomed(meta["body_site_snomed"])
     _expand_views_to_series(meta["modality"], body_site, meta["views"], np.random.default_rng(0))
     loinc = imaging_procedure_loinc(meta["modality"], body_site, meta["views"], meta["contrast"])
     assert loinc and code_exists("loinc", loinc), f"{key}: no LOINC procedure code ({meta['modality']} {body_site})"

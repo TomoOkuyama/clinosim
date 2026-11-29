@@ -38,7 +38,7 @@ from clinosim.locale.localized import language_slot, localized_field
 from clinosim.modules._shared import get_attr_or_key
 from clinosim.modules.imaging.engine import (
     RADIOLOGY_REPORT_ID_PREFIX,
-    _resolve_imaging_procedure_code_key,
+    resolve_imaging_procedure_code_key,
     imaging_impression_keywords,
     load_body_sites,
 )
@@ -1078,7 +1078,7 @@ def _build_radiology_dr(study: Any, report: Any, ctx: Any) -> dict:
     started = _o(study, "started_datetime")
     started_iso = to_fhir_datetime(started)
 
-    # Procedure code resolution: contrast-aware via _resolve_imaging_procedure_code_key
+    # Procedure code resolution: contrast-aware via resolve_imaging_procedure_code_key
     # (canonical owner: imaging/engine.py). Replaces startswith() fallback that
     # silently picks the wrong variant when CT_with_contrast is added (I-2 fix, 2026-06-30).
     body_sites = load_body_sites()
@@ -1092,7 +1092,7 @@ def _build_radiology_dr(study: Any, report: Any, ctx: Any) -> dict:
     if _body_site_key is not None:
         try:
             contrast: bool = bool(get_attr_or_key(study, "contrast", False))
-            code_key = _resolve_imaging_procedure_code_key(
+            code_key = resolve_imaging_procedure_code_key(
                 modality_code, _body_site_key, list(get_attr_or_key(study, "views", []) or []), contrast
             )
             _proc = (body_sites[_body_site_key].get("procedure_codes") or {}).get(code_key, {})
