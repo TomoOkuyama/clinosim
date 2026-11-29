@@ -2714,7 +2714,7 @@
 <td><code>tests/unit/output/test_prn_timing_2613.py</code></td>
 </tr>
 <tr>
-<td>No dose is charted before the start an order states for its period when that start is later than the order: <code>administer_from</code> in CIF (the maintenance order written with a loading dose, Issue #3002), the <code>boundsPeriod.start</code> of the dosage timing in FHIR. The MAR gives such an order from the day of <code>administer_from</code> (<code>_generate_mar</code> compares days) while <code>administer_from</code> keeps the clock time of the order, so a dose in the morning of that day precedes it; today's cases are counted in the invariant baseline (Issue #4043).</td>
+<td>No dose is charted before the start an order states for its period when that start is later than the order: <code>administer_from</code> in CIF (the maintenance order written with a loading dose, Issue #3002), the <code>boundsPeriod.start</code> of the dosage timing in FHIR. The MAR gives such an order from the full timestamp of <code>administer_from</code> (Issue #4071).</td>
 <td><code>tests/invariants/medication.py::administration_violations</code></td>
 <td><code>tests/unit/invariants/test_fhir_record_invariants_4043.py</code>, <code>tests/invariants/</code> (cohort, nightly)</td>
 </tr>
@@ -2727,6 +2727,11 @@
 <td>The MAR gives an order with an <code>administer_from</code> from that timestamp, not from its date (Issue #4071): the oral anticoagulant after a heparin lead-in and the oral step-down after an IV course start at the onset order time (13:00) some days later, so a slot of that day before the time is not given, the first dose is the first scheduled slot at or after it (the next day's first slot when none is left on its day), and the early side of the timing jitter stops at it, as it stops at the order time. A maintenance order written with a loading dose starts at midnight and keeps its first slot. The course length of a stated duration is still counted in days from the day of <code>administer_from</code>. The slots draw no random number (hashes of the administration only), so no stream moves.</td>
 <td><code>medication_pipeline.py::_generate_mar</code></td>
 <td><code>tests/unit/simulator/test_mar_not_before_administer_from_4071.py</code>, <code>tests/invariants/</code> (cohort, nightly)</td>
+</tr>
+<tr>
+<td>A parenteral lead-in followed by an oral anticoagulant (Japan: the unfractionated heparin infusion for <code>lead_in_days</code>, then edoxaban) leaves no gap at the switch (Issue #4088): the infusion runs until its stated end, the order time plus <code>lead_in_days</code> (<code>administer_until</code>; no slot at or after it is given, its last dose is the last slot before it and the order ends then), and the oral agent starts <code>oral_switch.after_infusion_stop_hours</code> later (<code>administer_from</code>) with a first dose charted at that time; the scheduled slots within the duplicate-avoidance window of that first dose (the STAT first-dose rule) are not given and the regular schedule follows from the next slot. The interval is the oral agent's label's: edoxaban 4 hours after the heparin infusion stops (US Savaysa label 2.4, "Discontinue the infusion and start SAVAYSA 4 hours later"; Lixiana package insert 8.5.2, 「持続静注中止4±1時間後に本剤の投与を開始すること」). Every oral agent a protocol lists after a parenteral lead-in has an entry. Draws nothing.</td>
+<td><code>simulator/daily_loop.py::_start_complication_treatment</code>, <code>medication_pipeline.py::_generate_mar</code>, <code>modules/order/supersede.py::close_orders_at_discharge</code>; data <code>oral_switch</code> of <code>start_anticoagulation</code> in <code>simulator/reference_data/complication_actions.yaml</code></td>
+<td><code>tests/unit/simulator/test_oral_switch_after_lead_in_4088.py</code></td>
 </tr>
 </tbody>
 </table>
