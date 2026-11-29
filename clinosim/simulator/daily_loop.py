@@ -368,6 +368,11 @@ class _Stay:
     def country(self) -> str:
         return country_code(self.country_key)
 
+    @property
+    def ed_window(self) -> tuple[datetime, datetime] | None:
+        """``[ED arrival, admission)`` of a stay admitted through the ED (Issue #4099); None otherwise."""
+        return (self.ed_start, self.admission_time) if self.ed_start is not None else None
+
 
 @dataclass
 class _Run:
@@ -746,6 +751,7 @@ def _result_labs(stay: _Stay, run: _Run, day: int, lab_state_pre_update: Physiol
             stay.hospital_state,
             stay.hospital_ops,
             medications=meds_in_effect,
+            ed_window=stay.ed_window,
         )
     )
     _redraw_hemolyzed(stay, run, day_results_start, true_labs, meds_in_effect)

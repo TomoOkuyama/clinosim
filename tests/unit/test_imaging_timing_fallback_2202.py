@@ -23,7 +23,7 @@ def test_imaging_order_without_state_uses_the_imaging_model(monkeypatch) -> None
         order_engine, "calculate_imaging_result_time", lambda o, rng: calls.append("imaging") or o.ordered_datetime
     )
     monkeypatch.setattr(
-        order_engine, "calculate_lab_result_time", lambda o, rng, ops: calls.append("lab") or o.ordered_datetime
+        order_engine, "calculate_lab_result_time", lambda o, rng, ops, **_: calls.append("lab") or o.ordered_datetime
     )
     order_engine.calculate_result_time_from_state(
         _order(OrderType.IMAGING, "CT chest"), None, {}, np.random.default_rng(0)

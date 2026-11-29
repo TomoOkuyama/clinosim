@@ -64,7 +64,7 @@ ServiceRequest.
   M/M/1 delay via `facility.HospitalState`; without a state it falls
   back to the imaging model for imaging orders and the lab model
   otherwise, #2202; both lab models end in `lab_result_time`, which
-  holds the turnaround at the configured `delay_limits` cap, #4082); `order_resource_type`
+  holds the turnaround at the configured `delay_limits` cap, #4082, and does not defer a specimen collected in the ED, #4099); `order_resource_type`
   (single mapping from an `Order` to its hospital-state resource key
   `"lab"` / `"ct"` / `"mri"` / `"xray"` / `"ultrasound"`, or `None`);
   `replay_order_to_state` (F4 cache-hit queue replay, used by
@@ -151,12 +151,12 @@ from clinosim.modules.order.engine import (
     dosing_interval_days,               # (frequency) -> days between doses of a cadence longer than a day, None otherwise (Issue #2982; includes the 3-month / 6-month / yearly tokens, Issue #3912)
     unrecognized_cadence,               # (text) -> the first cadence phrase of a dose / frequency string the engine cannot resolve, None when all resolve; such a phrase raises in enrich_medication_order instead of becoming DAILY (Issue #3912)
     imaging_study_keys,                 # (orders) -> set of (modality, report group) of the imaging orders (Issue #3392)
-    calculate_lab_result_time,          # (order, rng, hospital_ops=None) -> datetime
-    lab_result_time,                    # (order, delay_min, cap_min, *, after_run_min=0.0) -> datetime; the one result-time rule of both lab models: cap, then the morning run of a routine night order (Issue #4082)
+    calculate_lab_result_time,          # (order, rng, hospital_ops=None, *, ed_collected=False) -> datetime
+    lab_result_time,                    # (order, delay_min, cap_min, *, after_run_min=0.0, ed_collected=False) -> datetime; the one result-time rule of both lab models: cap, then the morning run of a routine night order (Issue #4082), not for a specimen collected in the ED (Issue #4099)
     lab_turnaround_cap_min,             # (urgency, hospital_ops) -> delay_limits.lab.max_delay_min.<stat|routine> (the default hospital configuration when none is given), None when unset
     morning_run_start,                  # (order) -> the morning run a routine night order waits for, None otherwise
     calculate_imaging_result_time,      # (order, rng) -> datetime
-    calculate_result_time_from_state,   # (order, hospital_state, hospital_ops, rng) -> datetime
+    calculate_result_time_from_state,   # (order, hospital_state, hospital_ops, rng, *, ed_collected=False) -> datetime
     order_resource_type,                # (order) -> "lab" | "ct" | "mri" | "xray" | "ultrasound" | None
     replay_order_to_state,              # (order, hospital_state, hospital_ops) -> None
 )
