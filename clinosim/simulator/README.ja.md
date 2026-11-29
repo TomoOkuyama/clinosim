@@ -228,7 +228,6 @@ clinosim/simulator/
   reference_data/stroke_onset_to_arrival.yaml 国別の急性脳卒中の発症から来院までの時間 (stroke_onset.py)
   reference_data/implied_chronic_prevalence.yaml)
   injury_coding.py       疾患 YAML からの外傷入院のコーディング: 診断・手術・外因 (Issue #3258)
-  ventricular_rate.py    不整脈入院の心室レート。例: レートコントロールで低下する RVR 伴う AF (Issue #3274)
   sepsis_severity.py     敗血症の退院診断の重症度コード (敗血症性ショック /
                          重症敗血症 / 敗血症) を入院中のバイタル・MAR・検査
                          から決める (Issue #3269)。R65.2x の重症度は

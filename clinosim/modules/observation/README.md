@@ -124,6 +124,13 @@ from clinosim.modules.observation.microbiology import (
     antibiotic_loinc_lookup,             # () -> dict[antibiotic_key, LOINC code]
     specimen_transport_minutes,          # () -> int, collection -> laboratory receipt (Issue #3039)
 )
+
+# Ventricular rate of an arrhythmia stay (Issue #3274)
+from clinosim.modules.observation.ventricular_rate import (
+    presenting_ventricular_rate,         # (spec, severity, encounter_id) -> float (beats/min), the rate before rate control
+    first_rate_control_dose,             # (spec, mars) -> datetime | None, earliest given dose of a rate-control class
+    VentricularRateCourse,               # build(spec, severity, archetype, encounter_id, first_dose); .at(when) -> beats/min
+)
 ```
 
 ## Determinism
@@ -156,6 +163,10 @@ from clinosim.modules.observation.microbiology import (
 - `clinosim.modules.observation.{fluid_balance,oxygenation,pre_analytical,vitals_thresholds,_nursing_score_thresholds,_variability_defaults}`
   — every clamp / noise / trigger threshold used by the three
   engines above (Issue #561 + #637 sweeps).
+- `clinosim.modules.disease.protocol` — `RateBand`, `VentricularRateSpec`
+  (`ventricular_rate.py`).
+- `clinosim.codes.drugs` — `drug_classes`; `clinosim.determinism` —
+  `sha_normal` (`ventricular_rate.py`).
 - `clinosim.locale.loader` — `load_reference_ranges` for the
   sex-banded reference-range YAMLs (`reference_range_lab.yaml`).
 - `clinosim.modules.clinical_course.complications` —
@@ -254,6 +265,7 @@ clinosim/modules/observation/
   _nursing_score_thresholds.py       score-band boundaries (Issue #637)
   _variability_defaults.py           default CVs + qualitative distributions (Issue #637)
   pediatric_ranges.py                pediatric vital / lab reference ranges by age band
+  ventricular_rate.py                ventricular rate of an arrhythmia stay, e.g. AF with RVR falling with rate control (Issue #3274)
   _reference_models.py               Pydantic models for lab_aliases / lab_constants / nursing_scores
   reference_data/
     lab_aliases.yaml                 canonical lab-name aliases

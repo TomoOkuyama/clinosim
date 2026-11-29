@@ -755,7 +755,7 @@ class DiseaseProtocol(BaseModel):
     drug_interactions: list[dict[str, Any]] = []
     outcome_benchmarks: dict[str, Any] = {}
     # Issue #3274: the ventricular rate of an arrhythmia presentation (AF
-    # with rapid ventricular response), read by simulator.ventricular_rate.
+    # with rapid ventricular response), read by observation.ventricular_rate.
     ventricular_rate: VentricularRateSpec | None = None
     # Issue #3277: in-stay and discharge antithrombotic regimen of a stroke.
     antithrombotic_plan: AntithromboticPlanSpec | None = None

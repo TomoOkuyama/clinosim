@@ -80,6 +80,7 @@ from clinosim.modules.observation.fluid_balance_model import (
 )
 from clinosim.modules.observation.oxygenation import SPO2_HYPOXEMIA_TRIGGER, SPO2_SEVERE_HYPOXEMIA
 from clinosim.modules.observation.pediatric_ranges import age_in_completed_months
+from clinosim.modules.observation.ventricular_rate import VentricularRateCourse
 from clinosim.modules.observation.vitals_thresholds import (
     FEBRILE_RECHECK_PROB,
     FEBRILE_RECHECK_WINDOW_MIN,
@@ -196,7 +197,6 @@ from clinosim.simulator._vitals_schedule_thresholds import (
     VITALS_TID_HOURS,
 )
 from clinosim.simulator.adl_ceiling import barthel_item_caps
-from clinosim.simulator.ventricular_rate import VentricularRateCourse
 from clinosim.types.clinical import PhysiologicalState
 from clinosim.types.encounter import (
     ADLAssessment,

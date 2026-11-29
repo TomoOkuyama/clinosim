@@ -304,7 +304,7 @@ expected_vital_distributions:
 # physiology-derived one. Before the first given dose of a rate-control drug
 # it is the presenting rate of the severity; it then falls linearly to the
 # controlled rate over the archetype's hours_to_control. Each rate is a hash
-# draw keyed on the encounter (simulator/ventricular_rate.py).
+# draw keyed on the encounter (modules/observation/ventricular_rate.py).
 # - Presenting bands: above 110/min, the upper end of the resting target
 #   "<100 to 110 bpm" (2023 ACC/AHA/ACCP/HRS AF guideline 7.1, rec 2, COR 2a;
 #   RACE II lenient control "<110 bpm"; JCS/JHRS 2020 不整脈薬物治療ガイドライン
