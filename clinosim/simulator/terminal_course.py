@@ -103,6 +103,7 @@ def apply_terminal_course(
             spo2 = round(raw["spo2"], 1)
             on_o2, flow, device = False, None, ""
         note = ". ".join(p for p in record.nursing_note.rstrip(".").split(". ") if p and p != _RECOVERY_NOTE)
+        count("avpu.caller.terminal_course", when=bool(record.consciousness_level))
         return replace(
             record,
             temperature_celsius=None if record.temperature_celsius is None else round(raw["temperature"], 1),

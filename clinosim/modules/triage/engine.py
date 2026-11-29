@@ -384,6 +384,7 @@ def _record_ed_arrival_vitals(ctx: Any, record: Any, enc: Any, arrival: datetime
         # Issue #3703: the nurse who charted the triage vitals authors the
         # ED triage note of the ED phase.
         enc.triage_nurse_id = nurse
+    count("triage.arrival_vitals.recorded")
     vitals = ed_arrival_vitals(
         states[0],
         _o(record, "patient", None),

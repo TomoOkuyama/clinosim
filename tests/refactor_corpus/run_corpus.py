@@ -273,6 +273,56 @@ def _lipid_followup_dataset(scenario: dict[str, Any], country: str) -> Any:
     return CIFDataset(metadata=metadata, patients=records, hospital_roster=list(roster.members), hospital_config={})
 
 
+def _ed_visit_dataset(scenario: dict[str, Any], country: str) -> Any:
+    """ED-only visits (an encounter condition, not an admission) of ``count``
+    patients: the visit is simulated by the ED simulator with the encounter
+    protocol of ``condition``, with the post-encounter enrichers."""
+    from datetime import date
+
+    from clinosim import __version__, determinism
+    from clinosim.locale.loader import load_demographics
+    from clinosim.modules.encounter.protocol import load_encounter_condition
+    from clinosim.modules.patient.activator import activate_patient
+    from clinosim.modules.population.engine import PersonRecord
+    from clinosim.modules.staff.engine import generate_roster
+    from clinosim.simulator.emergency import _simulate_ed_visit
+    from clinosim.simulator.enrichers import register_builtin_enrichers
+    from clinosim.types.config import SimulatorConfig
+    from clinosim.types.output import CIFDataset, CIFMetadata, distinct_patient_count
+
+    register_builtin_enrichers()
+    config = SimulatorConfig(random_seed=SEED, country=country)
+    rng = determinism.default_rng(SEED)
+    roster = generate_roster(config.hospital_scale, country, rng)
+    demo = load_demographics(country)
+    protocol = load_encounter_condition(scenario["condition"])
+    visit_time = datetime.fromisoformat(str(scenario.get("visit_time", "2025-09-15T14:00:00")))
+    overrides = dict(scenario.get("patient") or {})
+    age = int(overrides.get("age", 45))
+    sex = str(overrides.get("sex", "M"))
+    records = []
+    for i in range(int(scenario.get("count", 1))):
+        person = PersonRecord(
+            person_id=f"CORPUS-ED-{i + 1:04d}",
+            household_id=f"HH-CORPUS-ED-{i + 1:04d}",
+            age=age,
+            sex=sex,
+            date_of_birth=date(visit_time.year - age, 1, 1),
+        )
+        patient = activate_patient(person, rng, demo)
+        records.append(_simulate_ed_visit(patient, protocol, visit_time, roster, rng, country=country, config=config))
+    metadata = CIFMetadata(
+        clinosim_version=__version__,
+        random_seed=SEED,
+        country=country,
+        hospital_scale=config.hospital_scale,
+        total_patients=distinct_patient_count(records),
+        total_records=len(records),
+        llm_mode="none",
+    )
+    return CIFDataset(metadata=metadata, patients=records, hospital_roster=list(roster.members), hospital_config={})
+
+
 def run_corpus(country: str, out: Path, scenarios: list[dict[str, Any]]) -> dict[str, Any]:
     """Generate every scenario of ``country``; returns the counters per scenario."""
     per_scenario: dict[str, dict[str, int] | None] = {}
@@ -289,6 +339,8 @@ def run_corpus(country: str, out: Path, scenarios: list[dict[str, Any]]) -> dict
             continue
         if kind == "delivery":
             dataset = _delivery_dataset(scenario, country)
+        elif kind == "ed_visit":
+            dataset = _ed_visit_dataset(scenario, country)
         elif kind == "lipid_followup":
             dataset = _lipid_followup_dataset(scenario, country)
         else:

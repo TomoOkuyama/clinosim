@@ -554,6 +554,7 @@ def _maternal_vitals(
         raw = derive_observed_vitals(state, patient.baseline_vitals, at, rng)
         if bp_override is not None and at < bp_override["until"]:
             raw["systolic_bp"], raw["diastolic_bp"] = bp_override["draw"](at)
+        count("avpu.caller.perinatal")
         out.append(
             VitalSignRecord(
                 timestamp=at,
