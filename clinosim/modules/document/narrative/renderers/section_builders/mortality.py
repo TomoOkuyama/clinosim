@@ -1090,6 +1090,13 @@ def build_dds_treatment_course(generator: TemplateNarrativeGenerator, ctx: Narra
     if new_dx:
         facts.append("ctx.working_diagnoses")
         parts.append(t("dds_treatment_course.wk_part", lang, list=_capped_list(new_dx, caps.max_named_diagnoses, lang)))
+    # Issue #4028: an anticoagulant the stay withheld, worded as in the discharge summary.
+    from clinosim.modules.document.narrative._hospital_course import withheld_anticoagulation_sentence
+
+    withheld, withheld_fact = withheld_anticoagulation_sentence(ctx)
+    if withheld:
+        facts.append(withheld_fact)
+        parts.append(t("dds_treatment_course.withheld_part", lang, sentence=withheld))
     tail = "dds_treatment_course.tail_palliative" if _palliative_death(ctx) else "dds_treatment_course.tail"
     parts.append(t(tail, lang))
     return "".join(parts), facts
