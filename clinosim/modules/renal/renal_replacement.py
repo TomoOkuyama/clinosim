@@ -9,20 +9,28 @@ medical response comes first). A session sets the state's ``dialysis_clearance``
 creatinine and urea from the effective renal function and acid-base balance,
 and the effect wears off daily (``decay_dialysis_clearance``). Values live in
 ``reference_data/renal_replacement.yaml``. Everything here is RNG-free.
+``renal_replacement_step`` is the inpatient day's renal replacement response
+after the day's results (Issue #4140): the daily loop calls it and applies the
+returned indication day, session day and procedure to the stay.
 """
 
 from __future__ import annotations
 
 import functools
-from collections.abc import Iterable
+from collections.abc import Iterable, Sequence
+from dataclasses import dataclass
+from datetime import datetime, timedelta
 from pathlib import Path
 
 from pydantic import BaseModel, ConfigDict, Field
 
 from clinosim.datafiles import load_data_yaml
 from clinosim.fired_counters import count
+from clinosim.modules.procedure.engine import build_dialysis_session_procedure
+from clinosim.modules.renal.aki_response import AkiCourse
 from clinosim.types.clinical import PhysiologicalState
 from clinosim.types.encounter import OrderResult
+from clinosim.types.procedure import ProcedureRecord
 
 
 class RenalReplacementRules(BaseModel):
@@ -104,3 +112,63 @@ def decay_dialysis_clearance(state: PhysiologicalState) -> None:
         state.dialysis_clearance *= rules.daily_decay
         if state.dialysis_clearance < rules.negligible_clearance:
             state.dialysis_clearance = 0.0
+
+
+@dataclass(frozen=True)
+class RenalReplacementStep:
+    """What the day's renal replacement response changed (Issue #4140): the
+    first day the indication was seen, the day of the latest session, and the
+    session performed today (``None`` without one)."""
+
+    first_indication_day: int | None
+    last_session_day: int | None
+    procedure: ProcedureRecord | None = None
+
+
+def renal_replacement_step(
+    aki: AkiCourse,
+    day_results: Sequence[OrderResult],
+    state: PhysiologicalState,
+    *,
+    day: int,
+    first_indication_day: int | None,
+    last_session_day: int | None,
+    patient_id: str,
+    encounter_id: str,
+    country: str,
+    day_start: datetime,
+    performer_id: str,
+) -> RenalReplacementStep:
+    """The inpatient day's renal replacement response (Issues #3830, #4140):
+    intermittent hemodialysis while the hyperkalemia or severe acidosis of an
+    AKI persists after the medical response.
+
+    ``aki`` is the stay's AKI course after today's results, ``day_results`` the
+    results of loop day ``day``; ``first_indication_day`` and
+    ``last_session_day`` are the stay's values before today. A due session
+    clears part of the kidney failure from ``state`` (``start_session``, so the
+    next days' potassium and total CO2 improve and rebound) and is returned as
+    a Procedure performed by ``performer_id`` at ``day_start`` (midnight of the
+    hospital day) plus ``session_hour``. No draws."""
+    unchanged = RenalReplacementStep(first_indication_day, last_session_day)
+    if not aki.points or not any(p[2] for p in aki.points):
+        return unchanged
+    if not indication_present(day_results):
+        return unchanged
+    if first_indication_day is None:
+        first_indication_day = day
+    if not renal_replacement_due(day_results, state, day=day, first_indication_day=first_indication_day):
+        return RenalReplacementStep(first_indication_day, last_session_day)
+    rules = renal_replacement_rules()
+    count("response.renal_replacement.session")
+    start_session(state)
+    procedure = build_dialysis_session_procedure(
+        patient_id,
+        encounter_id,
+        day_start + timedelta(hours=rules.session_hour),
+        country,
+        f"PROC-{encounter_id}-HD{day:02d}",
+        rules.procedure_type,
+        performer_id=performer_id,
+    )
+    return RenalReplacementStep(first_indication_day, day, procedure)

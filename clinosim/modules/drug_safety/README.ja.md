@@ -142,6 +142,13 @@ drug_safety.japanese_display("Aspirin")   # → "アスピリン"
 MAR の保留チェックは再 export せず、サブモジュールから import する
 (`from clinosim.modules.drug_safety.mar_holds import MarHolds,
 mar_hold_flags, mar_hold_reason`。ほかに `MarHoldFlags`)。
+サブモジュール `hyperkalemia.py` は直接 import する。入院日ごとの対応
+(Issue #4140) は
+`respond_to_hyperkalemia(results, day_results, *, hold, last_day, day,
+patient_id, encounter_id, country, ordered_by, parse_dose=None) ->
+HyperkalemiaResponse` (`hold`, `last_day`, `orders`)。`_run_daily_loop`
+がその日の結果の後に最初に呼び (AKI の経過・腎代替療法・乳酸の経過の前)、
+返された保留・最終日・オーダーを入院に反映する。
 
 ## 4. Determinism
 
@@ -164,6 +171,8 @@ mar_hold_flags, mar_hold_reason`。ほかに `MarHoldFlags`)。
 - `clinosim.datafiles` — `load_validated_yaml` (全 reference YAML を
   `_models.py` の Pydantic model 経由で load)。
 - `clinosim.locale.localized` — `language_slot`。
+- `clinosim.fired_counters` — `count` (高カリウム血症オーダーセットの
+  リファクタリング証明用カウンタ)。
 - `clinosim.types.drug_safety` — `SafetyVerdict`, `SafetySkipEntry`,
   `Severity`, `SEVERITY_RANK`, `EventType` (`verdict.py` が再 export)。
 - `clinosim.modules.disease.protocol` (`alternatives_by_indication`

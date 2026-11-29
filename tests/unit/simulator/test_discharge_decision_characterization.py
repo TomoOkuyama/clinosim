@@ -43,10 +43,10 @@ import pytest
 
 from clinosim import fired_counters
 from clinosim.modules.disease.protocol import DiseaseProtocol, load_disease_protocol
-from clinosim.modules.drug_safety.hyperkalemia import hyperkalemia_rules
+from clinosim.modules.drug_safety.hyperkalemia import HyperkalemiaResponse, hyperkalemia_rules
 from clinosim.modules.observation.ventricular_rate import VentricularRateCourse
 from clinosim.modules.renal.aki_response import aki_response_rules
-from clinosim.modules.renal.renal_replacement import renal_replacement_rules
+from clinosim.modules.renal.renal_replacement import RenalReplacementStep, renal_replacement_rules
 from clinosim.simulator import daily_loop
 from clinosim.simulator.discharge_gate import _check_discharge_ready, unsafe_for_home
 from clinosim.simulator.vasoactive_support import hospital_day_start, vasoactive_weaning_rules
@@ -225,7 +225,6 @@ def _rate_course(rate_until: int) -> VentricularRateCourse:
 _NO_OP_PHASES = (
     "decay_dialysis_clearance",
     "_place_daily_lab_and_imaging_orders",
-    "_respond_to_hyperkalemia",
     "_update_diagnosis",
     "_apply_archetype_modifications",
     "_apply_antithrombotic_plan",
@@ -275,14 +274,18 @@ def _install(monkeypatch: pytest.MonkeyPatch, case: Case) -> None:
             run.lab_results.append(OrderResult(_evening(day), lab_name=aki_response_rules().potassium_lab, value=value))
         return len(run.lab_results)
 
-    def dialysis(stay, run, day, day_results_start) -> None:  # type: ignore[no-untyped-def]
+    def no_hyperkalemia_response(results, day_results, *, hold, last_day, **_) -> HyperkalemiaResponse:  # type: ignore[no-untyped-def]
+        return HyperkalemiaResponse(hold=hold, last_day=last_day)
+
+    def dialysis(aki, day_results, state, *, day, first_indication_day, last_session_day, **_) -> RenalReplacementStep:  # type: ignore[no-untyped-def]
         # A session is recent for discharge_defer_days days: the last one is held that long before
         # dialysis_until, so the reason is gone from dialysis_until on.
         defer = renal_replacement_rules().discharge_defer_days
         if case.dialysis_until != NEVER:
             assert case.dialysis_until >= defer, "a dialysis reason shorter than discharge_defer_days"
             if day <= case.dialysis_until - defer:
-                run.rrt_last_session_day = day
+                last_session_day = day
+        return RenalReplacementStep(first_indication_day, last_session_day)
 
     def evening_vitals(stay, run, day) -> None:  # type: ignore[no-untyped-def]
         temperature = FEVER_C if day < case.fever_until else AFEBRILE_C
@@ -290,7 +293,8 @@ def _install(monkeypatch: pytest.MonkeyPatch, case: Case) -> None:
 
     monkeypatch.setattr(daily_loop, "_escalate_on_arrival", arrive)
     monkeypatch.setattr(daily_loop, "_result_labs", evening_labs)
-    monkeypatch.setattr(daily_loop, "_renal_replacement", dialysis)
+    monkeypatch.setattr(daily_loop, "respond_to_hyperkalemia", no_hyperkalemia_response)
+    monkeypatch.setattr(daily_loop, "renal_replacement_step", dialysis)
     monkeypatch.setattr(daily_loop, "_record_bedside_observations", evening_vitals)
     course = _rate_course(case.rate_until)
     monkeypatch.setattr(VentricularRateCourse, "build", classmethod(lambda cls, *a, **k: course))

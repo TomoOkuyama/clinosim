@@ -17,6 +17,7 @@
 ## 依存
 - `drug_safety.hyperkalemia` (カリウム治療閾値) と `population.encounter_anthropometry` (記録された体重)。どちらも遅延 import。
 - `codes.drugs`、`countries`、`datafiles`、`locale`、`types`、`fired_counters`。
+- `procedure.engine` (血液透析 1 回の Procedure)。
 
 ## 確定仕様
 
@@ -39,6 +40,7 @@
 
 ### 腎代替療法 (`renal_replacement.py`)
 - その日のカリウムまたは総 CO2 が適応を満たし、腎機能が回復しておらず、適応が `medical_response_days` 日前に既にあった入院日に透析 1 回が必要になる。1 回の実施で有効クリアランスが上がり、効果が薄れるとともに検査値が戻る。値と出典は `reference_data/renal_replacement.yaml`。
+- 日ごとのループは入院日ごとに 1 回 `renal_replacement_step` を呼ぶ。その日の結果に対する高カリウム血症への対応と AKI の経過の後、乳酸の経過の前。初めて適応を認めた日、直近の透析日、その日の透析の Procedure (なければなし) を返し、ループがそれを入院に反映する。透析による state の変化は呼び出しの中で起きる (Issue #4140)。
 
 ### このモジュールに含めないもの
 MAR の保留チェーンと `reference_data/renal_medication_rules.yaml` (`drug_safety` へ)、2 つの呼び出し側の Cockcroft-Gault の入力と端の方針の統一と指示時点での用量決定 (設計 5.1・5.2 節の、後続の別途証明する段階)。

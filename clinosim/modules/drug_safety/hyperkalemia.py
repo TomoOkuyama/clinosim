@@ -10,14 +10,16 @@ binder) as one-time doses. A held dose's reason is the latest potassium
 resulted before it (Issue #3232).
 
 Pure functions of the lab results — no randomness, so a stay whose potassium
-never reaches the threshold is unchanged.
+never reaches the threshold is unchanged. ``respond_to_hyperkalemia`` is the
+inpatient day's response after the day's results (Issue #4140): the daily loop
+calls it and applies the returned hold, last day and orders to the stay.
 """
 
 from __future__ import annotations
 
 import functools
-from collections.abc import Callable, Iterable, Mapping
-from dataclasses import dataclass
+from collections.abc import Callable, Iterable, Mapping, Sequence
+from dataclasses import dataclass, replace
 from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Any
@@ -25,6 +27,7 @@ from typing import Any
 from clinosim.codes.drugs import drug_classes, get_drug
 from clinosim.countries import country_code
 from clinosim.datafiles import load_data_yaml
+from clinosim.fired_counters import count
 from clinosim.locale.i18n import t
 from clinosim.modules._shared import sanitize_id_token
 from clinosim.modules.drug_safety._hyperkalemia_thresholds import TREATMENT_ORDER_DELAY_MIN
@@ -181,3 +184,64 @@ def hyperkalemia_treatment_orders(
             )
         )
     return orders
+
+
+@dataclass(frozen=True)
+class HyperkalemiaResponse:
+    """What the day's hyperkalemia response changed (Issue #4140): the stay's
+    hold (``None`` while no potassium has reached the threshold), the last day
+    with a potassium at or above the threshold, and the orders placed today."""
+
+    hold: PotassiumHold | None
+    last_day: int | None
+    orders: tuple[Order, ...] = ()
+
+
+def respond_to_hyperkalemia(
+    results: Sequence[OrderResult],
+    day_results: Sequence[OrderResult],
+    *,
+    hold: PotassiumHold | None,
+    last_day: int | None,
+    day: int,
+    patient_id: str,
+    encounter_id: str,
+    country: str,
+    ordered_by: str,
+    parse_dose: Callable[[str], Mapping[str, Any]] | None = None,
+) -> HyperkalemiaResponse:
+    """The inpatient day's hyperkalemia response (Issues #2981, #3232, #4140).
+
+    A potassium in ``day_results`` (the results of loop day ``day``) at or
+    above the treatment threshold starts the stay's hold — kept for the rest of
+    the stay — and places the order set (calcium, insulin, the dextrose given
+    with it, a potassium binder); only the binder is ordered again while the
+    potassium stays high on consecutive days (``last_day == day - 1``). The
+    hold carries every potassium in ``results`` (the stay's results so far), so
+    each dose is judged (digoxin) and explained by the latest one. ``hold`` and
+    ``last_day`` are the stay's values before today; the returned response
+    holds the new values. No draws: a stay whose potassium stays below the
+    threshold is unchanged."""
+    today = potassium_hold_from_results(day_results)
+    if hold is None and today is None:
+        return HyperkalemiaResponse(hold=None, last_day=last_day)
+    history = potassium_history(results)
+    if hold is not None:
+        hold = replace(hold, history=history)
+    if today is None:
+        return HyperkalemiaResponse(hold=hold, last_day=last_day)
+    continuing = last_day == day - 1
+    if hold is None:
+        hold = replace(today, history=history)
+    count("response.hyperkalemia.order_set")
+    orders = hyperkalemia_treatment_orders(
+        today,
+        patient_id=patient_id,
+        encounter_id=encounter_id,
+        country=country,
+        day=day,
+        ordered_by=ordered_by,
+        continuing=continuing,
+        parse_dose=parse_dose,
+    )
+    return HyperkalemiaResponse(hold=hold, last_day=day, orders=tuple(orders))

@@ -184,6 +184,7 @@ Governing specs: [`medication-lifecycle-spec.ja.md`](medication-lifecycle-spec.j
 | `clinosim/simulator/daily_loop.py` `chart_new_orders(stay, run, orders, day, seed, renal=None)` | 入院日の途中で始めたオーダー(昇圧薬の開始、合併症の抗菌薬・治療)のその日の投与を、入院の引数と名前付きシードから作る専用の乱数生成器で記録する。入院の乱数列の引きは増えない。`renal` は与えられたときだけ MAR に渡す (Issue #4133)。 |
 | `clinosim/modules/drug_safety/mar_holds.py` `mar_hold_reason(drug, scheduled, holds, flags=None)` / `mar_hold_flags(drug, holds)` / `MarHolds` | 入院中の予定投与を保留するか (昇圧薬の持続静注、カリウム、AKI、乳酸。最後に当てはまったチェックが理由)。MAR はこれに問い合わせ、4 つのチェックをその場に書かない (Issue #4135)。 |
 | `clinosim/modules/renal/clearance.py` `cockcroft_gault(age_years, weight_kg, creatinine_mg_dl, sex, *, age_base, denominator, female_factor, guard)` | 一つの Cockcroft-Gault のクレアチニンクリアランス (mL/min)。係数と端の方針は呼び出し側が渡す (`guard=True`: 体重かクレアチニンが正でない、または年齢が `age_base` 以上なら None)。式を書き直さない (Issue #4136)。 |
+| `clinosim/modules/drug_safety/hyperkalemia.py` `respond_to_hyperkalemia(results, day_results, *, hold, last_day, day, ...)` / `clinosim/modules/renal/renal_replacement.py` `renal_replacement_step(aki, day_results, state, *, day, first_indication_day, last_session_day, ...)` | 入院日の結果が出た後の対応。この順に呼び、間と後に AKI と乳酸の経過 (`aki_course`, `lactate_course`) を挟む。どちらも当日前の入院の値を受け取り、新しい値 (`HyperkalemiaResponse`, `RenalReplacementStep`) を返して呼び出し側が反映する。乱数は引かない (Issue #4140)。 |
 
 ## 8. FHIR の組み立て (Layer 4)
 

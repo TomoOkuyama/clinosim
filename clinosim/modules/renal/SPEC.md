@@ -17,6 +17,7 @@ Decide what a patient's kidney function does to the care of an inpatient stay: t
 ## Dependencies
 - `drug_safety.hyperkalemia` (the potassium treatment threshold) and `population.encounter_anthropometry` (the charted weight), both lazy.
 - `codes.drugs`, `countries`, `datafiles`, `locale`, `types`, `fired_counters`.
+- `procedure.engine` (the Procedure of a hemodialysis session).
 
 ## Confirmed Specifications
 
@@ -39,6 +40,7 @@ Decide what a patient's kidney function does to the care of an inpatient stay: t
 
 ### Renal replacement (`renal_replacement.py`)
 - A session is due on a hospital day when the day's potassium or total CO2 meets the indication, the kidney function has not recovered and the indication already held `medical_response_days` earlier. A session sets the effective clearance and the labs rebound as it wears off. Values and sources: `reference_data/renal_replacement.yaml`.
+- The daily loop calls `renal_replacement_step` once per hospital day, after the hyperkalemia response and the AKI course of the day's results and before the lactate course; it returns the first indication day, the latest session day and the session's Procedure (or none), and the loop applies them to the stay. The session's state change happens inside the call (Issue #4140).
 
 ### Not in this module
 The hold chain of the MAR and `reference_data/renal_medication_rules.yaml` (to `drug_safety`), the unification of the two callers' Cockcroft-Gault inputs and edge policies and the dosing at placement (later, separately proven steps of the design, sections 5.1 and 5.2).

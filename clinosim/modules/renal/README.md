@@ -90,8 +90,16 @@ from clinosim.modules.renal.renal_replacement import (
     renal_replacement_due,         # (day_results, state, *, day, first_indication_day) -> bool
     start_session,                 # (state) -> None — sets state.dialysis_clearance
     decay_dialysis_clearance,      # (state) -> None — the effect of the last session wears off
+    RenalReplacementStep,          # (first_indication_day, last_session_day, procedure) — what the day's response changed
+    renal_replacement_step,        # (aki, day_results, state, *, day, first_indication_day, last_session_day, patient_id, encounter_id, country, day_start, performer_id) -> RenalReplacementStep
 )
 ```
+
+`renal_replacement_step` is the inpatient day's renal replacement response
+(Issue #4140): `_run_daily_loop` calls it after the hyperkalemia response and
+the AKI course and before the lactate course, and applies the returned
+indication day, session day and procedure to the stay; a due session also
+sets `state.dialysis_clearance` (`start_session`) at that point of the day.
 
 ## Determinism
 
@@ -118,6 +126,9 @@ seed offset.
   `encounter_weight_kg` (lazy import: the weight charted on the encounter
   for the clearance and a per-kg dose).
 - `pydantic` — the rules models (`extra="forbid"`, frozen).
+- `clinosim.modules.procedure.engine` — `build_dialysis_session_procedure`
+  (the Procedure of a hemodialysis session, Issue #4140);
+  `clinosim.types.procedure` — `ProcedureRecord`.
 
 ## Constants and configuration
 

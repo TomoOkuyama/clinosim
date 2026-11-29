@@ -55,12 +55,7 @@ from clinosim.modules.critical_care.oxygen_course import OxygenCourse, oxygen_co
 from clinosim.modules.diagnosis.engine import update_differential
 from clinosim.modules.disease.localization import archetype_start_entries
 from clinosim.modules.disease.protocol import DiseaseProtocol, load_disease_protocol
-from clinosim.modules.drug_safety.hyperkalemia import (
-    PotassiumHold,
-    hyperkalemia_treatment_orders,
-    potassium_history,
-    potassium_hold_from_results,
-)
+from clinosim.modules.drug_safety.hyperkalemia import PotassiumHold, respond_to_hyperkalemia
 from clinosim.modules.metabolic.ketoacidosis_resolution import (
     basal_regimen_entry,
     ketoacidosis_resolution_rules,
@@ -104,7 +99,7 @@ from clinosim.modules.physiology.engine import (
     scenario_flags_from_protocol,
     update,
 )
-from clinosim.modules.procedure.engine import build_dialysis_session_procedure, build_intubation_procedure
+from clinosim.modules.procedure.engine import build_intubation_procedure
 from clinosim.modules.renal.aki_response import (
     AkiCourse,
     LactateCourse,
@@ -117,10 +112,8 @@ from clinosim.modules.renal.aki_response import (
 from clinosim.modules.renal.renal_antibiotic_dose import RenalDoseContext
 from clinosim.modules.renal.renal_replacement import (
     decay_dialysis_clearance,
-    indication_present,
-    renal_replacement_due,
     renal_replacement_rules,
-    start_session,
+    renal_replacement_step,
 )
 from clinosim.modules.staff.engine import (
     FALLBACK_NURSE_ID,
@@ -818,73 +811,6 @@ def _redraw_hemolyzed(
             if produced and not is_hemolyzed(produced[0].flag):
                 break
             at = produced[0].result_datetime if produced else redraw.ordered_datetime
-
-
-def _respond_to_hyperkalemia(stay: _Stay, run: _Run, day: int, day_results_start: int) -> None:
-    """Issue #2981: a potassium result at or above the treatment threshold
-    holds ACE inhibitors, ARBs and potassium-sparing diuretics for the rest of
-    the stay and places the hyperkalemia order set (calcium, insulin, the
-    dextrose given with it, a potassium binder) that day — only the binder
-    again while the potassium stays high on consecutive days. Issue #3232:
-    the hold carries every potassium resulted so far, so each dose is judged
-    (digoxin) and explained by the latest one. No draws: a stay whose
-    potassium stays below the threshold is unchanged."""
-    today = potassium_hold_from_results(run.lab_results[day_results_start:])
-    if run.potassium_hold is None and today is None:
-        return
-    history = potassium_history(run.lab_results)
-    if run.potassium_hold is not None:
-        run.potassium_hold = replace(run.potassium_hold, history=history)
-    if today is None:
-        return
-    continuing = run.hyperkalemia_last_day == day - 1
-    run.hyperkalemia_last_day = day
-    if run.potassium_hold is None:
-        run.potassium_hold = replace(today, history=history)
-    count("response.hyperkalemia.order_set")
-    run.orders.extend(
-        hyperkalemia_treatment_orders(
-            today,
-            patient_id=stay.patient.patient_id,
-            encounter_id=stay.encounter_id,
-            country=stay.country_key,
-            day=day,
-            ordered_by=stay.attending_id,
-            continuing=continuing,
-            parse_dose=parse_dose_string,
-        )
-    )
-
-
-def _renal_replacement(stay: _Stay, run: _Run, day: int, day_results_start: int) -> None:
-    """Issue #3830: intermittent hemodialysis while the hyperkalemia or severe
-    acidosis of an AKI persists after the medical response. A session is a
-    Procedure; it clears part of the kidney failure from the state, so the next
-    days' potassium and total CO2 improve (and rebound). No draws."""
-    if not run.aki.points or not any(p[2] for p in run.aki.points):
-        return
-    today = run.lab_results[day_results_start:]
-    if not indication_present(today):
-        return
-    if run.rrt_first_indication_day is None:
-        run.rrt_first_indication_day = day
-    if not renal_replacement_due(today, run.state, day=day, first_indication_day=run.rrt_first_indication_day):
-        return
-    rules = renal_replacement_rules()
-    count("response.renal_replacement.session")
-    start_session(run.state)
-    run.rrt_last_session_day = day
-    run.escalation_procedures.append(
-        build_dialysis_session_procedure(
-            stay.patient.patient_id,
-            stay.encounter_id,
-            hospital_day_start(stay.admission_time, day) + timedelta(hours=rules.session_hour),
-            stay.country,
-            f"PROC-{stay.encounter_id}-HD{day:02d}",
-            rules.procedure_type,
-            performer_id=stay.attending_id,
-        )
-    )
 
 
 def _renal_replacement_recent(run: _Run, day: int) -> bool:
@@ -2643,9 +2569,41 @@ def _run_daily_loop(
                 )
             )
         day_results_start = _result_labs(stay, run, day, lab_state_pre_update)
-        _respond_to_hyperkalemia(stay, run, day, day_results_start)
+        # Issue #4140: the after-results responses, in this fixed order (design section 4.4).
+        hyperkalemia = respond_to_hyperkalemia(
+            run.lab_results,
+            run.lab_results[day_results_start:],
+            hold=run.potassium_hold,
+            last_day=run.hyperkalemia_last_day,
+            day=day,
+            patient_id=stay.patient.patient_id,
+            encounter_id=stay.encounter_id,
+            country=stay.country_key,
+            ordered_by=stay.attending_id,
+            parse_dose=parse_dose_string,
+        )
+        run.potassium_hold, run.hyperkalemia_last_day = hyperkalemia.hold, hyperkalemia.last_day
+        run.orders.extend(hyperkalemia.orders)
         run.aki = aki_course(run.lab_results)
-        _renal_replacement(stay, run, day, day_results_start)
+        dialysis = renal_replacement_step(
+            run.aki,
+            run.lab_results[day_results_start:],
+            run.state,
+            day=day,
+            first_indication_day=run.rrt_first_indication_day,
+            last_session_day=run.rrt_last_session_day,
+            patient_id=stay.patient.patient_id,
+            encounter_id=stay.encounter_id,
+            country=stay.country,
+            day_start=hospital_day_start(stay.admission_time, day),
+            performer_id=stay.attending_id,
+        )
+        run.rrt_first_indication_day, run.rrt_last_session_day = (
+            dialysis.first_indication_day,
+            dialysis.last_session_day,
+        )
+        if dialysis.procedure is not None:
+            run.escalation_procedures.append(dialysis.procedure)
         run.lactate = lactate_course(run.lab_results)
         if day >= 1:
             _update_diagnosis(stay, run, day, day_results_start)

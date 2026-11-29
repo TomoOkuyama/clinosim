@@ -156,6 +156,14 @@ medications); types
 The MAR hold checks are imported from their submodule
 (`from clinosim.modules.drug_safety.mar_holds import MarHolds,
 mar_hold_flags, mar_hold_reason`; also `MarHoldFlags`), not re-exported.
+The submodule `hyperkalemia.py` is imported directly. Its inpatient day
+response (Issue #4140) is
+`respond_to_hyperkalemia(results, day_results, *, hold, last_day, day,
+patient_id, encounter_id, country, ordered_by, parse_dose=None) ->
+HyperkalemiaResponse` (`hold`, `last_day`, `orders`): `_run_daily_loop`
+calls it first after the day's results (before the AKI course, renal
+replacement and the lactate course) and applies the returned hold, last
+day and orders to the stay.
 
 ## 4. Determinism
 
@@ -180,6 +188,8 @@ mar_hold_flags, mar_hold_reason`; also `MarHoldFlags`), not re-exported.
 - `clinosim.datafiles` — `load_validated_yaml` (every reference YAML is
   loaded through a Pydantic model in `_models.py`).
 - `clinosim.locale.localized` — `language_slot`.
+- `clinosim.fired_counters` — `count` (the refactoring-proof counter of
+  the hyperkalemia order set).
 - `clinosim.types.drug_safety` — `SafetyVerdict`, `SafetySkipEntry`,
   `Severity`, `SEVERITY_RANK`, `EventType` (re-exported by
   `verdict.py`).
