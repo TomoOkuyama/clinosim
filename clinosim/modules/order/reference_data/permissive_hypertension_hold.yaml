@@ -1,7 +1,7 @@
 # Antihypertensives held while a permissive-hypertension order is active
 # (Issue #3557).
 #
-# Read by clinosim/simulator/permissive_hypertension.py and applied with
+# Read by clinosim/modules/order/permissive_hypertension.py and applied with
 # `apply_vital_holds` (medication_pipeline.py): a scheduled dose of a drug in
 # `held_classes` (catalog classes, codes/data/drugs.yaml, matched with their
 # dotted ancestors) is recorded as held, with `reason`, while a disease

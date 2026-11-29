@@ -10,7 +10,7 @@ import pytest
 
 import clinosim
 from clinosim.codes.drugs import get_drug
-from clinosim.simulator.helpers import _determine_route
+from clinosim.modules.order.route import determine_route
 
 pytestmark = pytest.mark.unit
 
@@ -51,7 +51,7 @@ def test_catalog_intervals(drug_id: str, scheduled: int | None, default: int | N
     ],
 )
 def test_route(name: str, intent: str, route: str) -> None:
-    assert _determine_route(name, intent) == route
+    assert determine_route(name, intent) == route
 
 
 def test_no_drug_name_lists_remain() -> None:

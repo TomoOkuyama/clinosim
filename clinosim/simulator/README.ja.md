@@ -160,7 +160,6 @@ clinosim/simulator/
   outpatient.py          外来エンカウンターシミュレータ
   emergency.py           ED エンカウンターシミュレータ
   discharge_gate.py      退院タイミング判定ロジック
-  permissive_hypertension.py  許容性高血圧オーダーの期間と降圧薬の保留 (Issue #3557)
   oral_intake.py         AVPU が P / U の間と人工呼吸管理中の絶飲食: 食事オーダーを NPO にし、
                          その間の経口投与を保留。乱数なし (Issue #3552;
                          reference_data/oral_intake.yaml)
@@ -171,8 +170,6 @@ clinosim/simulator/
                          reference_data/stroke_onset_to_arrival.yaml)
   vasoactive_support.py  昇圧薬・強心薬の離脱 (MAP 目標達成かつショック離脱) と
                          離脱後に退院まで 1 病日観察する判定 (Issue #3270)
-  maintenance_iv_fluid.py  入院時の維持輸液オーダーを、食事が経口になった後 (猶予 1 日)
-                         または最大日数で終了する (Issue #3409)
   mixed_condition.py     混合入院 (condition_type "mixed") の併存疾患: 副診断として
                          コード化し、その疾患プロトコルの入院時オーダーを入院の
                          オーダーに統合し (入院時から、遅れて認識した場合は病日 1-3 から)、
@@ -317,13 +314,12 @@ CLI サブコマンドハンドラ (12 ファイル):
   cli_catalog_codes.py   `clinosim catalog-codes` サブコマンド (リリースが出力しうる全コードのカタログ、Issue #3763)
 ```
 
-リファレンスデータ (`reference_data/`、19 YAML):
+リファレンスデータ (`reference_data/`、16 YAML):
 
 ```
   reference_data/adl_functional_ceilings.yaml  認知症 CDR 病期による病前 Barthel 上限 (adl_ceiling.py)
   reference_data/chronic_propagation.yaml     慢性疾患の伝播 (helpers.py)
   reference_data/diagnosis_rules.yaml         診断コーディング規則 (diagnosis_rules.py)
-  reference_data/permissive_hypertension_hold.yaml  許容性高血圧の間、収縮期血圧が上限未満なら保留する降圧薬 (permissive_hypertension.py)
   reference_data/renal_medication_rules.yaml  腎機能別投与規則 (medication_pipeline.py, discharge_rx.py)
   reference_data/sleep_study.yaml             ポリソムノグラフィー結果の AHI 重症度帯 (sleep_study.py)
   reference_data/vasoactive_hold.yaml         昇圧薬・強心薬の持続投与中に保留する薬 (medication_pipeline.py)
@@ -332,7 +328,6 @@ CLI サブコマンドハンドラ (12 ファイル):
   reference_data/vasoactive_weaning.yaml      昇圧薬・強心薬の離脱条件と離脱後の退院判定 (vasoactive_support.py)
   reference_data/outpatient_order_timing.yaml 外来オーダーを受診時間内に置く時刻 (outpatient_order_timing.py)
   reference_data/oral_intake.yaml             AVPU が P / U の間と人工呼吸管理中の絶飲食と、その間に保留する経口投与 (oral_intake.py)
-  reference_data/maintenance_iv_fluid.yaml    維持輸液オーダーの終了条件 (maintenance_iv_fluid.py)
   reference_data/mixed_condition.yaml         混合入院の併存疾患の遅れた認識・回復・オーダー統合 (mixed_condition.py)
   reference_data/implied_chronic_prevalence.yaml  入院が含意する慢性疾患の有病率 (implied_chronic.py)
 ```

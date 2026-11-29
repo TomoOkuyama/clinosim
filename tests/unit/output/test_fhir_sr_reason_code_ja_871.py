@@ -5,7 +5,7 @@ Pre-fix (iris4h-ai 2026-08-26 deploy verify): 274,806 / 274,806 (100 %) of
 JP `ServiceRequest.reasonCode.text` shipped the English CIF
 `Order.clinical_intent` verbatim. The CIF field is behavior-load-bearing
 (consumed by `_sr_intent_from_clinical_intent`,
-`medication_pipeline._determine_route`, `validator.consistency`,
+`order.route.determine_route`, `validator.consistency`,
 `medications.py` gates) so it CANNOT be localized in place.
 
 Fix (this PR): add parallel display-only slot `Order.clinical_intent_ja`

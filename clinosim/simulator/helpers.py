@@ -13,21 +13,18 @@ work; new code should import from the topic-owned modules directly:
 The housekeeping helpers that did not fit a topic module cleanly
 (``_deactivate_to_layer1`` — Layer-1 person / patient-cache write-back
 after discharge; ``_select_secondary_disease`` — mixed-condition
-selection; ``_determine_route`` — order-side medication route heuristic)
-are defined here.
+selection) are defined here.
 """
 
 from __future__ import annotations
 
 import functools
-import re
 from pathlib import Path
 from typing import Annotated, Any
 
 import numpy as np
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 
-from clinosim.codes.drugs import drug_ref, get_drug
 from clinosim.fired_counters import count
 from clinosim.modules.disease.protocol import (
     DiseaseProtocol,
@@ -53,7 +50,6 @@ __all__ = [
     # Housekeeping helpers that still live here.
     "_deactivate_to_layer1",
     "_select_secondary_disease",
-    "_determine_route",
 ]
 
 
@@ -418,31 +414,3 @@ def _select_secondary_disease(
         return preferred[0]
 
     return rng.choice(matching)
-
-
-_IV_TOKENS = frozenset({"IV", "DRIP", "INTRAVENOUS", "INFUSION"})
-_SC_TOKENS = frozenset({"SC", "SUBCUTANEOUS"})
-_IM_TOKENS = frozenset({"IM", "INTRAMUSCULAR"})
-
-
-def _determine_route(drug_name: str, clinical_intent: str, drug_id: str = "") -> str:
-    """Determine medication administration route (order-side heuristic).
-
-    Route words in the order win (whole words only, Issue #2295: the former
-    substring tests routed oral drugs by letters inside their names). Without
-    one, the drug's catalog ``default_route`` applies (Issue #2389), else PO.
-    """
-    tokens = set(re.findall(r"[A-Z0-9]+", f"{drug_name} {clinical_intent}".upper()))
-    drug = get_drug(drug_id or drug_ref(drug_name))
-    default = drug.default_route if drug is not None else ""
-    if tokens & _IV_TOKENS:
-        route = "IV"
-    elif tokens & _SC_TOKENS or default == "SC":
-        route = "SC"
-    elif tokens & _IM_TOKENS:
-        route = "IM"
-    else:
-        route = default or "PO"
-    count("order.route.determined")
-    count(f"order.route.{route}")
-    return route

@@ -264,7 +264,7 @@ def ed_pediatric_dose_name(
     minimum age. The dose is per kg of the weight charted at ``encounter``
     (its body-weight Observation), not the registration-time profile weight
     (Issue #2990)."""
-    from clinosim.simulator.medication_pipeline import child_dosing
+    from clinosim.modules.order.pediatric_dose import child_dosing
 
     # The same age and charted weight a minor's inpatient doses use (Issue
     # #3004), with the postnatal age for the neonatal bands (Issue #3063).

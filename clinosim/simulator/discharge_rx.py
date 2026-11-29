@@ -811,8 +811,7 @@ def build_discharge_rx(
     # Issue #3004: a minor's discharge doses are weight-based (weight charted
     # at admission), like the inpatient orders.
     if encounter_id:
-        from clinosim.modules.order.pediatric_dose import pediatric_dose_text
-        from clinosim.simulator.medication_pipeline import child_dosing
+        from clinosim.modules.order.pediatric_dose import child_dosing, pediatric_dose_text
 
         child = child_dosing(patient, encounter_id, admission_time, country_key)
         count("order.child_dosing.discharge", when=child is not None)

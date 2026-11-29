@@ -79,7 +79,7 @@ ROUTE_DOSE_TOKENS: tuple[str, ...] = (
 # Word boundaries are load-bearing. Substring matching false-positives on 10
 # shipped entries: 9 PRN (as-needed) doses where `PR` sits inside `PRN`, and one
 # `NG` inside "remaining days of 5-day course". That is the same defect class as
-# the `_determine_route` substring flaw (`"IV" in "Rivaroxaban"`), so this guard
+# the `determine_route` substring flaw (`"IV" in "Rivaroxaban"`), so this guard
 # must not reintroduce it — see
 # tests/unit/test_discharge_oral_route_integrity.py negative cases.
 _ROUTE_DOSE_RE = re.compile(r"\b(" + "|".join(ROUTE_DOSE_TOKENS) + r")\b", re.IGNORECASE)

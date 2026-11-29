@@ -20,10 +20,10 @@ def jp_route_product(spec: dict[str, Any], country: str) -> str:
     """The YJ product code for the entry's drug and route."""
     from clinosim.codes.drugs import jp_drug_code_for_name, protocol_drug_name
     from clinosim.modules.order.engine import parse_dose_string
-    from clinosim.simulator.helpers import _determine_route
+    from clinosim.modules.order.route import determine_route
 
     count("order_code.jp_route_product")
     drug = protocol_drug_name(spec)
     route = str(spec.get("route") or parse_dose_string(str(spec.get("dose") or "")).get("route") or "")
     count("order.route.jp_drug_code", when=not route)
-    return jp_drug_code_for_name(drug, route or _determine_route(drug, "")) or ""
+    return jp_drug_code_for_name(drug, route or determine_route(drug, "")) or ""

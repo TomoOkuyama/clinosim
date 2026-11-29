@@ -19,15 +19,20 @@ mL/h"). For a patient under ``adult_age_years`` (``pediatric_dosing.yaml``):
 from __future__ import annotations
 
 import re
+from datetime import datetime
 from functools import cache
 from pathlib import Path
-from typing import Any
+from typing import Any, NamedTuple
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from clinosim.codes.drugs import drug_key
 from clinosim.countries import country_code
 from clinosim.datafiles import load_validated_yaml
+from clinosim.fired_counters import count
+from clinosim.modules.order.stop_marker import is_stop_marker
+from clinosim.types.encounter import Order, OrderType
+from clinosim.types.patient import PatientProfile
 
 _REF = Path(__file__).resolve().parent / "reference_data" / "pediatric_dosing.yaml"
 _STRENGTH = re.compile(r"(\d+(?:\.\d+)?)\s*mg\b", re.IGNORECASE)
@@ -306,3 +311,52 @@ def redose_order_for_child(
     scale = _MG_PER_UNIT[unit]
     shown = _strength_text(mg, amount * scale, None if second is None else second * scale)
     order.display_name = name[:start] + shown + name[end:]
+
+
+class ChildDosing(NamedTuple):
+    """What a minor's inpatient doses are based on (Issue #3004)."""
+
+    age_months: int
+    weight_kg: float  # charted at admission
+    country: str
+    age_days: int | None = None  # postnatal age at admission (neonatal bands, Issue #3063)
+
+
+def child_dosing(
+    patient: PatientProfile, encounter_id: str, admission_time: datetime, country: str
+) -> ChildDosing | None:
+    """The age and the body weight charted at admission a minor's inpatient
+    doses are based on (Issue #3004), or None for an adult or a patient
+    without a date of birth."""
+    from clinosim.modules.observation.pediatric_ranges import age_in_completed_months
+    from clinosim.modules.population.encounter_anthropometry import encounter_weight_kg
+
+    dob = getattr(patient, "date_of_birth", None)
+    months = age_in_completed_months(dob, admission_time)
+    if dob is None or months is None or months >= pediatric_adult_age_months():
+        return None
+    age_days = (admission_time.date() - dob).days
+    count("order.child_dosing.minor")
+    return ChildDosing(
+        months, encounter_weight_kg(patient, encounter_id, admission_time, country), country, age_days=age_days
+    )
+
+
+def dose_orders_for_child(orders: list[Order], child: ChildDosing | None) -> None:
+    """Re-dose a minor's medication orders by weight in place (Issue #3004);
+    a no-op for an adult (``child`` None). Idempotent, so it may run every day
+    over the stay's growing order list."""
+    if child is None:
+        return
+    from clinosim.modules.order.engine import enrich_medication_order
+
+    count(
+        "stop_marker.dose_orders_for_child.marker_skipped",
+        when=any(is_stop_marker(o) for o in orders),
+    )
+    for o in orders:
+        if o.order_type != OrderType.MEDICATION or is_stop_marker(o):
+            continue
+        enrich_medication_order(o)
+        count("order.child_dosing.order_redosed")
+        redose_order_for_child(o, child.age_months, child.weight_kg, child.country, age_days=child.age_days)

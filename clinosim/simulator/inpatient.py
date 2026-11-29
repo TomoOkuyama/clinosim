@@ -823,7 +823,7 @@ def _simulate_patient(
                 target_los = max(target_los, max(mod_days) + 2)
 
     # Admission orders
-    from clinosim.simulator.medication_pipeline import child_dosing
+    from clinosim.modules.order.pediatric_dose import child_dosing
 
     _child = child_dosing(patient, encounter.encounter_id, admission_time, country_key)
     count("order.child_dosing.inpatient", when=_child is not None)

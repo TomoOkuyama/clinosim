@@ -156,8 +156,7 @@ def _child_dose(record: Any, encounter_id: str, drug_key: str, dose: str, countr
     """``dose`` (an adult regimen's ``"1g"``) re-dosed for a minor by the
     weight charted at admission, with the inpatient pediatric dosing table
     (Issue #3082); unchanged for an adult."""
-    from clinosim.modules.order.pediatric_dose import pediatric_dose_text
-    from clinosim.simulator.medication_pipeline import child_dosing
+    from clinosim.modules.order.pediatric_dose import child_dosing, pediatric_dose_text
 
     patient = _get(record, "patient", None)
     admitted = _admission_time(record, encounter_id)

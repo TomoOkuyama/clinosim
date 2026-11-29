@@ -185,6 +185,19 @@ from clinosim.modules.order.pediatric_dose import pediatric_order_name  # (name,
 from clinosim.modules.order.pediatric_dose import redose_order_for_child  # (order, age_months, weight_kg, country, age_days=None) -> None; 未成年の入院オーダーをその場で再計算 (Issue #3004)
 from clinosim.modules.order.pediatric_dose import pediatric_dose_text  # (drug, dose, age_months, weight_kg, country, age_days=None) -> 未成年の処方用量テキスト
 from clinosim.modules.order.pediatric_dose import maintenance_fluid_ml_per_h  # (weight_kg) -> Holliday-Segar の mL/h
+from clinosim.modules.order.pediatric_dose import child_dosing  # (patient, encounter_id, admission_time, country) -> ChildDosing | None (成人は None); 未成年の用量の基準になる入院時の年齢と体重 (Issue #3004, #3999)
+from clinosim.modules.order.pediatric_dose import dose_orders_for_child  # (orders, child) -> None; 未成年の投薬オーダーをその場で再計算、None なら何もしない (Issue #3004, #3999)
+
+# 投与経路のヒューリスティック (Issue #2295, #2389, #3999)
+from clinosim.modules.order.route import determine_route  # (drug_name, clinical_intent, drug_id="") -> "IV" | "SC" | "IM" | カタログの既定経路 | "PO"
+
+# 維持輸液の中止 (Issue #3409, #3999)
+from clinosim.modules.order.maintenance_iv_fluid import is_maintenance_iv_fluid_name  # (name) -> bool
+from clinosim.modules.order.maintenance_iv_fluid import stop_maintenance_iv_fluid  # (orders, day, oral_diet_since_day, day_start) -> 中止したオーダー
+
+# 許容性高血圧の期間と降圧薬の保留 (Issue #3557, #3999)
+from clinosim.modules.order.permissive_hypertension import permissive_windows  # (orders) -> tuple[PermissiveWindow, ...]
+from clinosim.modules.order.permissive_hypertension import permissive_hold_reason  # (drug, at, systolic_bp, windows) -> 保留理由 | None
 
 # 国別の添付文書用量上限 (Issue #3012)
 from clinosim.modules.order.label_dose import within_label  # (name, frequency, country) -> 添付文書内に収めた (name, frequency)
@@ -220,8 +233,7 @@ from clinosim.modules.order.label_dose import within_label  # (name, frequency, 
 - `clinosim.locale` — `i18n.t`, `localized.language_slot`,
   `loader.load_frequency_tokens` / `load_narrative_archetypes` /
   `resolve_localized_display`。
-- `clinosim.modules.drug_safety.verdict` (engine) と
-  `clinosim.simulator.helpers._determine_route`。
+- `clinosim.modules.drug_safety.verdict` (engine)。
 - `clinosim.modules.staff.engine` — `scoped_nurses`
   (`placed_order_mar.stable_nurse`)。
 - `clinosim.modules.imaging.engine` — `place_imaging_orders` 用の
@@ -344,7 +356,7 @@ from clinosim.modules.order.label_dose import within_label  # (name, frequency, 
   酸素・ネブライザー・輸液ボーラスなどの初期支持療法) は、救急外来到着時刻
   に従来と同じ発注オフセットを足した時刻 (救急外来の期間内に収める、
   `workup_order_time`) に出る。病棟ケア (`care_supportive_types`) と維持輸液
-  (`simulator.maintenance_iv_fluid.is_maintenance_iv_fluid_name`) は入院時刻の
+  (`maintenance_iv_fluid.is_maintenance_iv_fluid_name`) は入院時刻の
   まま。変えるのは基準時刻だけで、乱数の追加・順序変更はない。検体採取、
   結果時刻、画像検査時刻、MAR の初回投与 (`_generate_mar(dose_floor=救急外来到着)`)
   はオーダー時刻に従う。
@@ -366,7 +378,10 @@ clinosim/modules/order/
   absolute_dose.py                   absolute_dose + body_surface_area + is_continuous_infusion + is_one_time_infusion — per-kg / per-m2 投与量の絶対量 (Issue #2750)、投与形態の判定 (Issue #3043)
   insulin_initiation.py              basal_insulin_start_dose — 体重換算の基礎インスリン開始量 (Issue #3462, #3450)
   dose_range.py                      resolve_dose_ranges / resolve_protocol_dose_ranges — プロトコルの用量範囲を 1 つの用量にする (Issue #3265)
-  pediatric_dose.py                  pediatric_order_name / redose_order_for_child / pediatric_dose_text — 小児投与量の体重換算 (Issue #2857, #3004)
+  pediatric_dose.py                  pediatric_order_name / redose_order_for_child / pediatric_dose_text — 小児投与量の体重換算 (Issue #2857, #3004); child_dosing / dose_orders_for_child — 未成年の入院時用量の基準になる年齢と入院時体重 (Issue #3999)
+  route.py                           determine_route — 投与経路のヒューリスティック (Issue #2295, #3999)
+  maintenance_iv_fluid.py            入院時の維持輸液オーダーの中止 (Issue #3409, #3999)
+  permissive_hypertension.py         許容性高血圧オーダーの期間と降圧薬の保留 (Issue #3557, #3999)
   label_dose.py                      within_label — 国別の添付文書用量上限 (Issue #3012)
   audit.py                           AD-60 audit plug-in (per-module) — 7-check lift_firing_proof + basedon_coverage
   _lab_result_timing.py              STAT / routine / 夜勤 定数 (Issue #637)
@@ -380,6 +395,8 @@ clinosim/modules/order/
     pediatric_dosing.yaml            pediatric_dose.py が読む薬剤ごとの mg/kg・上限・最低年齢、輸液ごとの mL/kg、国別上書き、Holliday-Segar 帯、新生児の生後日数帯 (Issue #2857, #2977, #3012, #3004, #3082, #3063)
     label_dose_limits.yaml           label_dose.py が読む国別の 1 回量・1 日回数・1 日最大量 (Issue #3012)
     admission_order_sets.yaml        入院時オーダーセットのうち病棟ケアにあたる支持療法オーダーの種類 (Issue #3242)
+    maintenance_iv_fluid.yaml        維持輸液オーダーの終了条件、maintenance_iv_fluid.py が読む (Issue #3409)
+    permissive_hypertension_hold.yaml  許容性高血圧の間、収縮期血圧が上限未満なら保留する降圧薬、permissive_hypertension.py が読む (Issue #3557)
   SPEC.md                            拡張設計参考 (runtime data ではない)
 ```
 

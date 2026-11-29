@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from clinosim.simulator.helpers import _determine_route
+from clinosim.modules.order.route import determine_route
 
 pytestmark = pytest.mark.unit
 
@@ -25,7 +25,7 @@ pytestmark = pytest.mark.unit
     ],
 )
 def test_oral_drugs_are_not_routed_by_letters_inside_their_names(drug: str) -> None:
-    assert _determine_route(drug, "") == "PO"
+    assert determine_route(drug, "") == "PO"
 
 
 @pytest.mark.parametrize(
@@ -41,4 +41,4 @@ def test_oral_drugs_are_not_routed_by_letters_inside_their_names(drug: str) -> N
     ],
 )
 def test_explicit_route_tokens_and_parenteral_drugs(drug: str, intent: str, route: str) -> None:
-    assert _determine_route(drug, intent) == route
+    assert determine_route(drug, intent) == route
