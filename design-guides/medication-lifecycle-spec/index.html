@@ -2718,6 +2718,11 @@
 <td><code>tests/invariants/medication.py::administration_violations</code></td>
 <td><code>tests/unit/invariants/test_fhir_record_invariants_4043.py</code>, <code>tests/invariants/</code> (cohort, nightly)</td>
 </tr>
+<tr>
+<td>At export an administered order is its own MedicationRequest, and each MedicationAdministration references the request of its own order (Issue #4070): the exact-duplicate guard of the request builder (same drug text, authoring day, dose text and route) and the same-class guard never fold the request of an order that has administrations, so a later order of one drug on the same day (an order of the next hospital day written before midnight) keeps its request and its doses are not attributed to the earlier request, whose period had ended. A request of an order with no administration that repeats an earlier request exactly, or repeats the class of one authored the same day, is still folded (the guards of Issues #1177 / #1176 / #1179: several order sources converging on one effective order).</td>
+<td><code>modules/output/fhir_r4/lib/inline_bb.py</code> (<code>_bb_medication_requests</code>, <code>_dedup_medication_requests</code> with <code>protected</code>), <code>modules/output/fhir_r4/medications/medications.py::_dedup_same_class_orders</code></td>
+<td><code>tests/unit/output/test_every_order_own_request_4070.py</code>, <code>tests/invariants/medication.py::administration_violations</code> (FHIR layer, <code>medication.administration_after_order_end</code>)</td>
+</tr>
 </tbody>
 </table>
 <h2 id="5-stopping-orders">5. Stopping orders<a class="headerlink" href="#5-stopping-orders" title="Permanent link">&para;</a></h2>

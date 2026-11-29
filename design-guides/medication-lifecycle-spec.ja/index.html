@@ -2718,6 +2718,11 @@
 <td><code>tests/invariants/medication.py::administration_violations</code></td>
 <td><code>tests/unit/invariants/test_fhir_record_invariants_4043.py</code>、<code>tests/invariants/</code> (コホート、夜間)</td>
 </tr>
+<tr>
+<td>出力では投与されたオーダーはそれ自身の MedicationRequest になり、各 MedicationAdministration は自分のオーダーのリクエストを参照する (Issue #4070)。リクエスト生成の完全重複ガード(薬剤名・記載日・用量文・経路が同じ)と同一クラスのガードは、投与のあるオーダーのリクエストを畳まない。したがって同じ日の同じ薬剤の後のオーダー(日付が変わる前に書かれた翌病日のオーダー)は自分のリクエストを持ち、その投与が期間の終わった先のリクエストに付くことはない。投与のないオーダーのリクエストが先のリクエストと完全に同じ、または同じ日に記載された同一クラスのリクエストと重なるときは、従来どおり畳む(Issue #1177 / #1176 / #1179 のガード: 複数のオーダー源が一つの実効オーダーに収束する場合)。</td>
+<td><code>modules/output/fhir_r4/lib/inline_bb.py</code> (<code>_bb_medication_requests</code>、<code>protected</code> を取る <code>_dedup_medication_requests</code>)、<code>modules/output/fhir_r4/medications/medications.py::_dedup_same_class_orders</code></td>
+<td><code>tests/unit/output/test_every_order_own_request_4070.py</code>、<code>tests/invariants/medication.py::administration_violations</code> (FHIR 層、<code>medication.administration_after_order_end</code>)</td>
+</tr>
 </tbody>
 </table>
 <h2 id="5-オーダーの中止">5. オーダーの中止<a class="headerlink" href="#5-オーダーの中止" title="Permanent link">&para;</a></h2>
