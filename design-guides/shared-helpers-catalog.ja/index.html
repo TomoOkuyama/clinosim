@@ -3058,6 +3058,10 @@
 <td><code>clinosim/modules/drug_safety/mar_holds.py</code> <code>mar_hold_reason(drug, scheduled, holds, flags=None)</code> / <code>mar_hold_flags(drug, holds)</code> / <code>MarHolds</code></td>
 <td>入院中の予定投与を保留するか (昇圧薬の持続静注、カリウム、AKI、乳酸。最後に当てはまったチェックが理由)。MAR はこれに問い合わせ、4 つのチェックをその場に書かない (Issue #4135)。</td>
 </tr>
+<tr>
+<td><code>clinosim/modules/renal/clearance.py</code> <code>cockcroft_gault(age_years, weight_kg, creatinine_mg_dl, sex, *, age_base, denominator, female_factor, guard)</code></td>
+<td>一つの Cockcroft-Gault のクレアチニンクリアランス (mL/min)。係数と端の方針は呼び出し側が渡す (<code>guard=True</code>: 体重かクレアチニンが正でない、または年齢が <code>age_base</code> 以上なら None)。式を書き直さない (Issue #4136)。</td>
+</tr>
 </tbody>
 </table>
 <h2 id="8-fhir-の組み立て-layer-4">8. FHIR の組み立て (Layer 4)<a class="headerlink" href="#8-fhir-の組み立て-layer-4" title="Permanent link">&para;</a></h2>
