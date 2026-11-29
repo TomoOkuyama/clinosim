@@ -18,9 +18,9 @@ from pydantic import BaseModel, ConfigDict, Field
 from clinosim.codes import code_exists, system_key_for
 from clinosim.country_profile import supported_countries
 from clinosim.datafiles import load_validated_yaml
+from clinosim.modules.disease import known_disease_ids
 
 _YAML = Path(__file__).resolve().parent / "reference_data" / "diagnosis_rules.yaml"
-_MODULES = Path(__file__).resolve().parents[1] / "modules"
 
 
 class _VisitTypeCodes(BaseModel):
@@ -256,7 +256,7 @@ def _check(rules: _DiagnosisRules) -> None:
         for c in sorted(sepsis.severe_sepsis.vasopressor_classes | sepsis.septic_shock.vasopressor_classes)
         if c not in catalog_classes
     ]
-    disease_ids = {p.stem for p in (_MODULES / "disease" / "reference_data").glob("*.yaml")}
+    disease_ids = set(known_disease_ids())
     problems += [f"unknown disease {d}" for d in sorted(rules.day1_imaging) if d not in disease_ids]
     if problems:
         raise ValueError(f"diagnosis_rules.yaml: {'; '.join(problems)}")

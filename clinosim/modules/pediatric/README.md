@@ -38,6 +38,7 @@ from clinosim.modules.pediatric.calendar import (
     generate_pediatric_events,   # (person, year, prng, schedule=None, *, country: str | None) -> list[LifeEvent]
     place_vaccination_visit,     # vaccination-visit day inside a dose window (Issue #2974)
     catch_up_visit_reasons,      # () -> frozenset of the catch-up visits' labels (Issue #3282)
+    pediatric_schedule_labels,   # () -> frozenset of every disease_id in pediatric_schedule.yaml (the event-ref validator reads it)
     pediatric_presentation,      # (visit_id) -> Presentation | None (acute visits only)
     Presentation,                # pydantic model of one acute-visit clinical picture
 )

@@ -31,7 +31,6 @@ tracked separately as a follow-up.
 
 from __future__ import annotations
 
-import glob
 import json
 from dataclasses import asdict, dataclass, field
 from datetime import datetime
@@ -40,11 +39,11 @@ from typing import Any, Literal
 
 from clinosim import determinism
 from clinosim.datafiles import load_data_yaml
+from clinosim.modules.disease import disease_yaml_path, known_disease_ids
+from clinosim.modules.encounter import encounter_yaml_path, known_condition_ids
 from clinosim.seeding import enumeration_case_seed
 
 _REPO_ROOT = Path(__file__).resolve().parents[2]
-_DISEASE_REFERENCE_DIR = _REPO_ROOT / "clinosim" / "modules" / "disease" / "reference_data"
-_ENCOUNTER_REFERENCE_DIR = _REPO_ROOT / "clinosim" / "modules" / "encounter" / "reference_data"
 
 # Coverage-explosion guard. If the enumerated case count exceeds this
 # threshold the CLI requires an explicit `--yes-large` / `bypass_size_guard`
@@ -204,8 +203,8 @@ def discover_disease_scenarios() -> list[DiscoveredScenario]:
     file that would silently reduce to a single pattern.
     """
     out: list[DiscoveredScenario] = []
-    for path_str in sorted(glob.glob(str(_DISEASE_REFERENCE_DIR / "*.yaml"))):
-        path = Path(path_str)
+    for known_id in known_disease_ids():
+        path = disease_yaml_path(known_id)
         data = _load_yaml(path)
         disease_id = data.get("disease_id")
         if not disease_id or disease_id == "disease_id":
@@ -232,8 +231,8 @@ def discover_encounter_scenarios() -> list[DiscoveredScenario]:
     per file. Validates each YAML is enumerable.
     """
     out: list[DiscoveredScenario] = []
-    for path_str in sorted(glob.glob(str(_ENCOUNTER_REFERENCE_DIR / "*.yaml"))):
-        path = Path(path_str)
+    for known_id in known_condition_ids():
+        path = encounter_yaml_path(known_id)
         data = _load_yaml(path)
         condition_id = data.get("condition_id")
         if not condition_id:

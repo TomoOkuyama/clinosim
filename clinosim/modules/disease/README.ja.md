@@ -89,9 +89,15 @@ slice list):
 
 ## Public API
 
-`__init__.py` は空。呼び出し側は 4 submodule から直接 import:
+`__init__.py` は reference ファイルの accessor 2 つを export する。それ以外は submodule から直接 import:
 
 ```python
+# reference ファイルの accessor (ファイル名のみ: 何も load しない。import 時 validator で安全)
+from clinosim.modules.disease import (
+    known_disease_ids,            # () -> tuple[str, ...]: reference YAML を持つ全 disease id (ファイル名順)
+    disease_yaml_path,            # (disease_id) -> その id の reference YAML の Path
+)
+
 # Schema + loaders
 from clinosim.modules.disease.protocol import (
     DiseaseProtocol,

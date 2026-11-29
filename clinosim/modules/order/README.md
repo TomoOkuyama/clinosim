@@ -263,7 +263,8 @@ from clinosim.modules.order.label_dose import within_label  # (name, frequency, 
   — moved from `output/reference_data/` because "panel" is
   fundamentally an ordering concept. Header comment enumerates the
   priority tuple and is cross-verified at import
-  (the `LabPanels` Pydantic model).
+  (the `LabPanels` Pydantic model, owned by the observation module in
+  `observation/lab_panels.py` together with `PANEL_PRIORITY_ORDER`).
 - **Timing thresholds** (Issue #637 four-file sweep):
   - [`_lab_result_timing.py`](_lab_result_timing.py) — STAT vs
     routine base delay, night-shift deferral to next-morning

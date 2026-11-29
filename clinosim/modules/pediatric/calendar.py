@@ -234,6 +234,26 @@ def load_pediatric_schedule(path: Path | None = None) -> dict[str, dict[str, Any
 
 
 @lru_cache(maxsize=1)
+def pediatric_schedule_labels() -> frozenset[str]:
+    """Every ``disease_id`` anywhere in ``pediatric_schedule.yaml`` (the visit
+    labels a ``disease_id`` / ``ground_truth_diseases`` value may carry)."""
+    found: set[str] = set()
+
+    def walk(node: object) -> None:
+        if isinstance(node, dict):
+            if isinstance(node.get("disease_id"), str):
+                found.add(node["disease_id"])
+            for v in node.values():
+                walk(v)
+        elif isinstance(node, list):
+            for v in node:
+                walk(v)
+
+    walk(load_data_yaml(_YAML_PATH) or {})
+    return frozenset(found)
+
+
+@lru_cache(maxsize=1)
 def catch_up_visit_reasons() -> frozenset[str]:
     """Every language's ``visit_reason`` of the vaccination visits flagged
     ``catch_up`` (Issue #3282) — the chief complaint such a visit carries."""

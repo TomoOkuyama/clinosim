@@ -81,6 +81,7 @@ from clinosim.modules.imaging.engine import (
     load_modalities,                 # () -> dict (@lru_cache)
     load_body_sites,                 # () -> dict (@lru_cache)
     load_impression_templates,       # () -> dict (@lru_cache)
+    imaging_impression_keywords,     # () -> {"normal": tuple[str, ...], "abnormal": tuple[str, ...]} (@lru_cache; FHIR diagnostic-report の conclusion 用)
     imaging_template_read_is_abnormal,  # (modality, body_site_snomed, impressions) -> bool | None
 )
 from clinosim.modules.imaging.inference import (

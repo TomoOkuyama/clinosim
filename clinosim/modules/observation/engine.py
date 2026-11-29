@@ -13,7 +13,7 @@ from typing import Any
 
 import numpy as np
 
-from clinosim.datafiles import load_data_yaml, load_validated_yaml
+from clinosim.datafiles import load_validated_yaml
 from clinosim.fired_counters import count
 from clinosim.modules.observation._reference_models import LabAliases, LabConstants
 from clinosim.modules.observation._variability_defaults import (
@@ -25,6 +25,7 @@ from clinosim.modules.observation._variability_defaults import (
     URINE_CULTURE_RESULT_DIST,
     URINE_DRUG_SCREEN_RESULT_DIST,
 )
+from clinosim.modules.observation.lab_panels import load_lab_panels
 from clinosim.modules.order.stop_marker import is_stop_marker
 
 _HERE = Path(__file__).resolve().parent
@@ -43,7 +44,7 @@ def _lab_aliases() -> dict[str, str]:
 def _lab_panels() -> dict[str, list[str]]:
     """Panel name → component analytes, from the one panel definition
     (``lab_panels.yaml``, shared with FHIR grouping; Issue #2332)."""
-    panels = (load_data_yaml(_REF_DIR / "lab_panels.yaml") or {}).get("panels") or {}
+    panels = load_lab_panels()
     return {name: list(spec.get("components") or []) for name, spec in panels.items()}
 
 

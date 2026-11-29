@@ -26,6 +26,7 @@ from typing import Annotated, Any, Literal, NamedTuple
 from pydantic import AfterValidator, BaseModel, ConfigDict, Field, RootModel, field_validator, model_validator
 
 from clinosim.datafiles import load_validated_yaml
+from clinosim.modules.disease import known_disease_ids
 from clinosim.reference_data import load_reference_yaml
 
 _HERE = Path(__file__).resolve().parent
@@ -713,9 +714,8 @@ class DiseaseExam(BaseModel):
             raise ValueError(f"disease_exam.yaml: consciousness must have exactly the levels {_AVPU_LEVELS}")
         if set(self.general) != set(_SEVERITY_KEYS):
             raise ValueError(f"disease_exam.yaml: general must have exactly the severities {_SEVERITY_KEYS}")
-        disease_dir = _HERE.parent / "disease" / "reference_data"
         named = {*self.diseases, *self.atrial_fibrillation.disease_ids, *self.stroke.disease_ids}
-        unknown = sorted(d for d in named if not (disease_dir / f"{d}.yaml").exists())
+        unknown = sorted(named - set(known_disease_ids()))
         if unknown:
             raise ValueError(f"disease_exam.yaml: unknown disease ids {unknown}")
         return self

@@ -24,6 +24,7 @@ from clinosim.datafiles import load_data_yaml, load_validated_yaml
 from clinosim.locale.i18n import t
 from clinosim.locale.localized import localized
 from clinosim.modules._shared import get_attr_or_key as _o
+from clinosim.reference_data import load_reference_yaml
 from clinosim.types.encounter import OrderStatus, OrderType
 from clinosim.types.imaging import ImagingSeries, ImagingStudyRecord, RadiologyReport
 
@@ -192,6 +193,18 @@ class ImagingImpressionKeywords(BaseModel):
 
     normal: list[str]
     abnormal: list[str]
+
+
+@lru_cache(maxsize=1)
+def imaging_impression_keywords() -> dict[str, tuple[str, ...]]:
+    """``imaging-impression-keywords.yaml`` as ``{"normal": (...), "abnormal": (...)}``:
+    the radiology impression phrases that commit a report to Normal, and those that flag it Abnormal."""
+    raw = load_reference_yaml(_REF_DIR / "imaging-impression-keywords.yaml")
+    ImagingImpressionKeywords.model_validate(raw)
+    return {
+        "normal": tuple(str(p) for p in (raw.get("normal") or []) if isinstance(p, str)),
+        "abnormal": tuple(str(p) for p in (raw.get("abnormal") or []) if isinstance(p, str)),
+    }
 
 
 class _Modality(BaseModel):
