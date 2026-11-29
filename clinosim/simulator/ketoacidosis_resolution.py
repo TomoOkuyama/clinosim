@@ -20,6 +20,7 @@ from typing import Any
 from pydantic import BaseModel, ConfigDict, Field
 
 from clinosim.datafiles import load_data_yaml
+from clinosim.fired_counters import count
 from clinosim.types.encounter import Order, OrderResult, OrderStatus, OrderType
 
 
@@ -88,7 +89,10 @@ def ketoacidosis_resolved(results: Iterable[OrderResult], at: datetime) -> bool:
     hco3 = _latest(results, rules.bicarbonate_lab, at)
     ketone = _latest(results, rules.ketone_lab, at)
     acid_base_ok = (ph is not None and ph >= rules.ph_min) or (hco3 is not None and hco3 >= rules.bicarbonate_min)
-    return acid_base_ok and (ketone is None or ketone < rules.ketone_max_mmol_l)
+    resolved = acid_base_ok and (ketone is None or ketone < rules.ketone_max_mmol_l)
+    count("ketoacidosis.resolution.evaluated")
+    count("ketoacidosis.resolution.met", when=resolved)
+    return resolved
 
 
 def ketoacidosis_transition_due(orders: Iterable[Order], results: Iterable[OrderResult], day_start: datetime) -> bool:
@@ -99,8 +103,10 @@ def ketoacidosis_transition_due(orders: Iterable[Order], results: Iterable[Order
     insulin = [o for o in running_ketoacidosis_infusions(orders) if o.drug_id == rules.infusion_insulin_drug_id]
     if not insulin:
         return False
+    count("ketoacidosis.transition.insulin_infusion_running")
     began = min(o.ordered_datetime for o in insulin)
     if day_start - began >= timedelta(days=rules.max_infusion_days):
+        count("ketoacidosis.transition.infusion_day_cap")
         return True
     return ketoacidosis_resolved(results, day_start)
 
@@ -115,6 +121,7 @@ def basal_regimen_entry(protocol_drugs: dict[str, Any], country_key: str) -> dic
     entries = block.get(_country_to_yaml_key(country_key)) if isinstance(block, dict) else block
     for entry in entries or []:
         if isinstance(entry, dict) and entry.get("drug_id") == rules.basal_drug_id:
+            count("ketoacidosis.basal_regimen.found")
             return entry
     return None
 
@@ -127,4 +134,5 @@ def stop_ketoacidosis_infusions(orders: Iterable[Order], at: datetime) -> list[O
     for order in stopped:
         order.status = OrderStatus.STOPPED
         order.end_datetime = max(end, order.ordered_datetime)
+    count("ketoacidosis.infusions.stopped", len(stopped))
     return stopped

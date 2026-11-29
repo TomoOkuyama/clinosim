@@ -185,6 +185,94 @@ def _pregnancy_outcome_file(scenario: dict[str, Any], out: Path) -> None:
     (out / "outcomes.json").write_text(json.dumps(rows, indent=1) + "\n", encoding="utf-8")
 
 
+def _lipid_followup_dataset(scenario: dict[str, Any], country: str) -> Any:
+    """Chronic follow-up visits of a patient with dyslipidemia on a statin.
+
+    The visits are quarterly renewal visits; after each one the LDL the panel
+    recorded is replaced by ``panel_ldl`` (the visits' own LDL falls with the
+    statin, so a forced value keeps the step-up and add-on thresholds met), so
+    the statin is stepped up to its maximum and the add-on follows. A later
+    year's profiles are then activated for the same person until one takes the
+    statin, which carries the titrated dose and the add-on into them. The
+    ledger and the profile are the simulator's own; nothing here names the
+    module that holds the rules."""
+    from datetime import date
+
+    from clinosim import __version__, determinism
+    from clinosim.codes.drugs import drug_ref
+    from clinosim.locale.loader import load_chronic_followup, load_demographics
+    from clinosim.modules.population.engine import PersonRecord
+    from clinosim.modules.staff.engine import generate_roster
+    from clinosim.simulator._setup import _activate_cached_person
+    from clinosim.simulator.enrichers import register_builtin_enrichers
+    from clinosim.simulator.outpatient import _simulate_outpatient_visit
+    from clinosim.types.config import SimulatorConfig
+    from clinosim.types.output import CIFDataset, CIFMetadata, distinct_patient_count
+    from clinosim.types.patient import ChronicCondition, HomeMedication, PatientProfile
+
+    register_builtin_enrichers()  # the visit runs the POST_ENCOUNTER stage (the note stubs)
+    config = SimulatorConfig(random_seed=SEED, country=country)
+    rng = determinism.default_rng(SEED)
+    roster = generate_roster(config.hospital_scale, country, rng)
+    demo = load_demographics(country)
+    followup = load_chronic_followup()
+    codes = list(scenario.get("chronic_conditions") or ["E78"])
+    age = int(scenario.get("age", 63))
+    statin_name, statin_dose = scenario.get("statin", "Atorvastatin"), scenario.get("statin_dose", "10mg")
+    records = []
+    patient = PatientProfile(patient_id="CORPUS-LIPID-0001", age=age, sex="M")
+    patient.chronic_conditions = [ChronicCondition(code=c, system="icd-10-cm") for c in codes]
+    patient.current_medications = [
+        HomeMedication(drug_name="Amlodipine", dose="5mg", route="PO", frequency="daily"),
+        HomeMedication(drug_name=statin_name, dose=statin_dose, route="PO", frequency="daily"),
+    ]
+    for when in scenario["visits"]:
+        records.append(
+            _simulate_outpatient_visit(
+                patient,
+                "chronic_followup",
+                datetime.fromisoformat(str(when)),
+                roster,
+                rng,
+                chronic_code="E78",
+                followup_spec=followup["E78"],
+                country=country,
+                config=config,
+            )
+        )
+        patient.visit_ledger.lipid_panel_ldl = float(scenario["panel_ldl"])
+    # The next year's profile of the same person: the clinic's changes are carried into it.
+    person = PersonRecord(
+        person_id="CORPUS-LIPID-0001",
+        household_id="HH-CORPUS-LIPID-0001",
+        age=age,
+        sex="M",
+        date_of_birth=date(2026 - age, 1, 1),
+        family_name="Corpus",
+        given_name="Lipid",
+        chronic_conditions=codes,
+    )
+    person.visit_ledger = patient.visit_ledger
+    takes_statin = False
+    for i in range(int(scenario.get("profiles", 40))):
+        person.person_id = f"CORPUS-LIPID-{i + 2:04d}"
+        profile = _activate_cached_person(person, as_of_year=2027, patient_cache={}, master_seed=SEED, demo=demo)
+        if any(drug_ref(m.drug_name) == drug_ref(statin_name) for m in profile.current_medications):
+            takes_statin = True
+            break
+    assert takes_statin, "no activated profile takes the statin"
+    metadata = CIFMetadata(
+        clinosim_version=__version__,
+        random_seed=SEED,
+        country=country,
+        hospital_scale=config.hospital_scale,
+        total_patients=distinct_patient_count(records),
+        total_records=len(records),
+        llm_mode="none",
+    )
+    return CIFDataset(metadata=metadata, patients=records, hospital_roster=list(roster.members), hospital_config={})
+
+
 def run_corpus(country: str, out: Path, scenarios: list[dict[str, Any]]) -> dict[str, Any]:
     """Generate every scenario of ``country``; returns the counters per scenario."""
     per_scenario: dict[str, dict[str, int] | None] = {}
@@ -199,7 +287,13 @@ def run_corpus(country: str, out: Path, scenarios: list[dict[str, Any]]) -> dict
             _pregnancy_outcome_file(scenario, out / name)
             per_scenario[name] = _snapshot()
             continue
-        dataset = _delivery_dataset(scenario, country) if kind == "delivery" else _forced_dataset(scenario, country)
+        if kind == "delivery":
+            dataset = _delivery_dataset(scenario, country)
+        elif kind == "lipid_followup":
+            dataset = _lipid_followup_dataset(scenario, country)
+        else:
+            dataset = _forced_dataset(scenario, country)
+
         _write_outputs(dataset, out / name, country)
         # After the outputs: the narrative and FHIR passes count the paths they run too.
         per_scenario[name] = _snapshot()

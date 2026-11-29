@@ -41,6 +41,7 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 from clinosim.codes.drugs import drug_classes, drug_ref, find_drug
 from clinosim.codes.valuesets import concept_group, has_condition
 from clinosim.datafiles import load_data_yaml
+from clinosim.fired_counters import count
 from clinosim.modules.longitudinal.med_lookup import resolve_med_name
 from clinosim.types.patient import HomeMedication
 
@@ -161,12 +162,14 @@ def _day(when: datetime | date) -> date:
 def is_statin_monitoring_visit(patient: Any, visit_type: str, spec: dict) -> bool:
     """A chronic follow-up visit that renews the prescriptions of a patient
     with dyslipidemia on a statin."""
-    return (
+    monitored = (
         visit_type == "chronic_followup"
         and bool(spec.get("prescriptions_renewed"))
         and has_condition(patient, "dyslipidemia")
         and current_statin(patient) is not None
     )
+    count("statin.monitoring_visit", when=monitored)
+    return monitored
 
 
 def _first_matching_rule(patient: Any, rules: list[_StepUpRule]) -> _StepUpRule | None:
@@ -189,6 +192,7 @@ def ldl_target(patient: Any, country: str) -> tuple[float, LdlTargetTier] | None
     rule = _first_matching_rule(patient, rules.step_up_ldl) if rules is not None else None
     if rule is None or rule.tier is None:
         return None
+    count("statin.note.ldl_target")
     return rule.ldl_mg_dl, rule.tier
 
 
@@ -201,6 +205,7 @@ def ldl_risk_threshold(patient: Any, country: str) -> tuple[float, LdlThresholdB
     rule = _first_matching_rule(patient, rules.step_up_ldl) if rules is not None else None
     if rule is None or rule.basis is None:
         return None
+    count("statin.note.ldl_risk_threshold")
     return rule.ldl_mg_dl, rule.basis
 
 
@@ -227,7 +232,10 @@ def on_maximal_statin(patient: Any, country: str) -> bool:
         return False
     floor = rules.maximal_statin_mg.get(_statin_id(statin))
     mg = _dose_mg(statin.dose)
-    return floor is not None and mg is not None and mg >= floor
+    maximal = floor is not None and mg is not None and mg >= floor
+    count("statin.maximal_checked")
+    count("statin.maximal", when=maximal)
+    return maximal
 
 
 def _last_panel_on_current_statin(patient: Any, today: date) -> float | None:
@@ -272,6 +280,7 @@ def titrate_statin(patient: Any, visit_date: datetime | date, country: str) -> S
     _replace_statin(patient, statin, new)
     ledger.titrated_statin = new
     ledger.statin_changed_on = today
+    count("statin.titrated")
     return StatinTitration(
         drug_name=statin.drug_name,
         from_dose=statin.dose,
@@ -308,6 +317,7 @@ def add_lipid_add_on(patient: Any, visit_date: datetime | date, country: str) ->
     ledger = patient.visit_ledger
     ledger.lipid_add_on = add_on
     ledger.lipid_add_on_on = today
+    count("statin.add_on_started")
     return add_on
 
 
@@ -316,6 +326,7 @@ def restore_lipid_add_on(patient: Any) -> None:
     add_on = patient.visit_ledger.lipid_add_on
     if add_on is not None and not _takes(patient, _statin_id(add_on)):
         patient.current_medications = [*patient.current_medications, add_on]
+        count("statin.add_on_restored")
 
 
 def lipid_panel_due(patient: Any, visit_date: datetime | date) -> bool:
@@ -342,6 +353,7 @@ def lipid_panel_due(patient: Any, visit_date: datetime | date) -> bool:
 
 def lipid_panel_labs(spec_labs: list[str]) -> list[str]:
     """``spec_labs`` with the lipid panel analytes it lacks appended."""
+    count("statin.panel_labs")
     return [*spec_labs, *(lab for lab in statin_monitoring_rules().lipid_panel if lab not in spec_labs)]
 
 
@@ -380,3 +392,4 @@ def restore_titrated_statin(patient: Any) -> None:
     have, want = _dose_mg(statin.dose), _dose_mg(titrated.dose)
     if have is not None and want is not None and have < want:
         _replace_statin(patient, statin, titrated)
+        count("statin.titration_restored")
