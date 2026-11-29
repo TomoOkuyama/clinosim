@@ -3493,6 +3493,11 @@
 <td><code>lang</code> の用量文。英語は入力のまま</td>
 </tr>
 <tr>
+<td><code>localize_dose_text(text, lang)</code>、期間サフィックス</td>
+<td><code>localize_dosage_terms</code>: <code>x</code> の後の空白の有無を問わず期間サフィックス <code>x&lt;N&gt; day(s)</code> (<code>x10 days</code>・<code>x 10 days</code>・<code>x1 day</code>) を、単語単位の用語より先に <code>&lt;N&gt;</code> と <code>med_terms.yaml</code> の <code>days</code> 用語 (<code>10日間</code>) へ一括で置換する。翻訳後の用量に <code>x&lt;N&gt;</code> は残らない。ガード <code>tests/unit/locale/test_dose_duration_4160.py</code>。<code>tests/unit/locale/test_dose_phrases_3428.py</code> の用量文走査は simulator と全モジュールの reference_data を対象とする (Issue #4160)</td>
+<td><code>lang</code> での用量テキスト。英語はそのまま</td>
+</tr>
+<tr>
 <td><code>localize_allergen_name(name, lang)</code></td>
 <td>アレルゲン・物質名 (<code>load_allergen_display_dict</code>)</td>
 <td>同上</td>

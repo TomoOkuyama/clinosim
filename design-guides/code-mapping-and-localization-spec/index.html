@@ -3494,6 +3494,11 @@
 <td>the dose text in <code>lang</code>; English keeps the text</td>
 </tr>
 <tr>
+<td><code>localize_dose_text(text, lang)</code>, duration suffix</td>
+<td><code>localize_dosage_terms</code>: a duration suffix <code>x&lt;N&gt; day(s)</code> with or without a space after <code>x</code> (<code>x10 days</code>, <code>x 10 days</code>, <code>x1 day</code>) reads as <code>&lt;N&gt;</code> plus the <code>days</code> term of <code>med_terms.yaml</code> (<code>10日間</code>) in one step before the single-word terms, so no <code>x&lt;N&gt;</code> survives in a localized dose. Guard <code>tests/unit/locale/test_dose_duration_4160.py</code>; the dose-string scan of <code>tests/unit/locale/test_dose_phrases_3428.py</code> covers the simulator and every module reference-data tree (Issue #4160)</td>
+<td>the dose text in <code>lang</code>; English keeps the text</td>
+</tr>
+<tr>
 <td><code>localize_allergen_name(name, lang)</code></td>
 <td>allergen and substance names (<code>load_allergen_display_dict</code>)</td>
 <td>same</td>
