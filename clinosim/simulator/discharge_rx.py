@@ -30,6 +30,7 @@ from clinosim.fired_counters import count
 from clinosim.locale.i18n import t
 from clinosim.locale.localized import language_slot
 from clinosim.modules.disease.protocol import DiseaseProtocol
+from clinosim.modules.drug_safety import limit_triple_antithrombotic
 from clinosim.modules.physiology.renal_thresholds import DISCHARGE_RENAL_HOLD_THRESHOLD
 from clinosim.types.encounter import PrescriptionRecord
 from clinosim.types.patient import PatientProfile
@@ -158,36 +159,6 @@ def _log_discharge_hold(
             event_type="hold",
         )
     )
-
-
-def limit_triple_antithrombotic(items: list[dict], home_medications: list[str]) -> None:
-    """Issue #2717: with an oral anticoagulant (on this prescription or at
-    home), dual antiplatelet therapy becomes the anticoagulant + clopidogrel,
-    and aspirin a short course (not carried into the home medications).
-    Issue #3234: the in-stay gate of an ACS admission applies the same plan
-    (``drug_safety.acs_plan_action``)."""
-    from clinosim.modules import drug_safety
-    from clinosim.modules.drug_safety.engine import triple_therapy_after_acs_plan
-
-    def classes(name: str) -> set[str]:
-        return set(drug_safety.resolve_classes(name) or ())
-
-    names = [str(i.get("drug_name", "") or "") for i in items]
-    on_oac = any({"anticoagulant.doac", "anticoagulant.vka"} & classes(n) for n in [*names, *home_medications] if n)
-    p2y12 = [i for i in items if "antiplatelet.p2y12" in classes(str(i.get("drug_name", "")))]
-    aspirin = [i for i in items if "antiplatelet.cox_inhibitor" in classes(str(i.get("drug_name", "")))]
-    if not (on_oac and p2y12 and aspirin):
-        return
-    count("drug_safety.triple_antithrombotic.limited")
-    plan = triple_therapy_after_acs_plan()
-    keep = drug_safety.acs_plan_p2y12_names()
-    for item in p2y12:
-        if item["drug_name"] != keep.get("en"):
-            item["drug_name"] = keep.get("en", item["drug_name"])
-            item["drug_name_ja"] = keep.get("ja", item.get("drug_name_ja", ""))
-            item["dose"] = str(plan.get("p2y12_dose", item.get("dose", "")))
-    for item in aspirin:
-        item["duration_days"] = int(plan.get("aspirin_days", 7))
 
 
 def _resolve_item_dose(

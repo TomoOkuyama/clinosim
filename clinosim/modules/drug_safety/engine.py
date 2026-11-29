@@ -13,6 +13,7 @@ from pathlib import Path
 from typing import Any
 
 from clinosim.datafiles import load_validated_yaml
+from clinosim.fired_counters import count
 from clinosim.locale.localized import language_slot
 from clinosim.modules.drug_safety._models import (
     AllergyContraindicationsFile,
@@ -158,6 +159,34 @@ def acs_plan_p2y12_alternative() -> AlternativeDrug:
         default_frequency=str(plan["p2y12_order_frequency"]),
         source_path="modules/drug_safety/reference_data/contraindications.yaml#triple_therapy_after_acs",
     )
+
+
+def limit_triple_antithrombotic(items: list[dict], home_medications: list[str]) -> None:
+    """Issue #2717: with an oral anticoagulant (on this prescription or at
+    home), dual antiplatelet therapy becomes the anticoagulant + clopidogrel,
+    and aspirin a short course (not carried into the home medications).
+    Issue #3234: the in-stay gate of an ACS admission applies the same plan
+    (``drug_safety.acs_plan_action``)."""
+
+    def classes(name: str) -> set[str]:
+        return set(resolve_classes(name) or ())
+
+    names = [str(i.get("drug_name", "") or "") for i in items]
+    on_oac = any({"anticoagulant.doac", "anticoagulant.vka"} & classes(n) for n in [*names, *home_medications] if n)
+    p2y12 = [i for i in items if "antiplatelet.p2y12" in classes(str(i.get("drug_name", "")))]
+    aspirin = [i for i in items if "antiplatelet.cox_inhibitor" in classes(str(i.get("drug_name", "")))]
+    if not (on_oac and p2y12 and aspirin):
+        return
+    count("drug_safety.triple_antithrombotic.limited")
+    plan = triple_therapy_after_acs_plan()
+    keep = acs_plan_p2y12_names()
+    for item in p2y12:
+        if item["drug_name"] != keep.get("en"):
+            item["drug_name"] = keep.get("en", item["drug_name"])
+            item["drug_name_ja"] = keep.get("ja", item.get("drug_name_ja", ""))
+            item["dose"] = str(plan.get("p2y12_dose", item.get("dose", "")))
+    for item in aspirin:
+        item["duration_days"] = int(plan.get("aspirin_days", 7))
 
 
 @lru_cache(maxsize=1)

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from clinosim.simulator.discharge_rx import limit_triple_antithrombotic
+from clinosim.modules.drug_safety import limit_triple_antithrombotic
 
 pytestmark = pytest.mark.unit
 

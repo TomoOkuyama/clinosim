@@ -19,7 +19,7 @@ import pytest
 
 from clinosim.modules import drug_safety
 from clinosim.modules.disease.protocol import load_disease_protocol
-from clinosim.simulator.discharge_rx import limit_triple_antithrombotic
+from clinosim.modules.drug_safety import limit_triple_antithrombotic
 from clinosim.simulator.medication_pipeline import apply_drug_safety_gate_to_orders
 from clinosim.types.encounter import Order, OrderStatus, OrderType
 from clinosim.types.patient import ChronicCondition, HomeMedication, PatientProfile
