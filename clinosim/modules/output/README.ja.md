@@ -130,7 +130,6 @@ adapter は本 facade を編集せず新 `format_id` を import 時に登録で�
 - `clinosim.modules.order` — `is_continuous_infusion`, `is_stop_marker`, `is_stop_order_id`, `load_panel_definitions`、`absolute_dose`, `is_per_body_unit`, `parse_dose_string`, `prescription_closures`（関数内の遅延 import）。
 - `clinosim.modules.pediatric` — `is_acute_illness_condition`。
 - `clinosim.modules.population` — 追加で `E11_UNCOMPLICATED_CODE`, `age_at_measurement`, `encounter_anthropometrics`, `is_complicated_diabetes_code`, `parse_encounter_datetime`, `pediatric_snapshot_profile`, `pediatric_upper_age`, `principal_code_for_problem_list`, `redundant_uncomplicated_diabetes_indices`、`DEVELOPMENTAL_STAGES`, `child_encounter_body`（関数内の遅延 import）。
-- `clinosim.modules.resuscitation` — `is_resuscitation_order`。
 - `clinosim.modules.sdoh` — `load_social_history`。
 - `clinosim.modules.staff` — `roster_departments`。
 - `clinosim.modules.triage` — `admitted_ed_stay`。
