@@ -73,3 +73,48 @@ def test_validate_document_task_sync_negative() -> None:
 def test_validate_document_task_sync_positive() -> None:
     """Current enums pass the validator (the import-time call did not raise)."""
     _validate_document_task_sync()  # must not raise
+
+
+@pytest.mark.unit
+def test_document_loinc_table_reads_through_document_module() -> None:
+    """The table is built from the document module's validated loader, is
+    cached, and the legacy ``DOCUMENT_LOINC`` name resolves to the same dict."""
+    from clinosim.modules.llm_service import engine
+
+    table = engine.document_loinc_table()
+    assert table is engine.document_loinc_table()
+    assert engine.DOCUMENT_LOINC is table
+    for doc_type, spec in load_document_type_specs().items():
+        assert table[LLMTaskType(doc_type.value)] == spec.loinc_code
+    assert table[LLMTaskType.DEATH_SUMMARY] == "47046-8"
+
+
+@pytest.mark.unit
+def test_document_loinc_table_rejects_inconsistent_yaml(monkeypatch: pytest.MonkeyPatch) -> None:
+    """An inconsistent task_loincs.yaml fails when the table is first built
+    (guard for the overlap and unknown-task checks)."""
+    from clinosim.modules.llm_service import engine
+
+    engine.document_loinc_table.cache_clear()
+    try:
+        monkeypatch.setattr(engine, "_task_loincs_raw", lambda: {"admission_hp": "0-0"})
+        with pytest.raises(ImportError, match="redefines document types"):
+            engine.document_loinc_table()
+        engine.document_loinc_table.cache_clear()
+        monkeypatch.setattr(engine, "_task_loincs_raw", lambda: {"phantom_task": "0-0"})
+        with pytest.raises(ImportError, match="unknown LLMTaskType"):
+            engine.document_loinc_table()
+    finally:
+        monkeypatch.undo()
+        engine.document_loinc_table.cache_clear()
+
+
+@pytest.mark.unit
+def test_engine_does_not_read_document_reference_data() -> None:
+    """The owner of document_type_specs.yaml is the only reader of its path."""
+    from pathlib import Path
+
+    from clinosim.modules.llm_service import engine
+
+    src = Path(engine.__file__).read_text(encoding="utf-8")
+    assert '"document" / "reference_data"' not in src

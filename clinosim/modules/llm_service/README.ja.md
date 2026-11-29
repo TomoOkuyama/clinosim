@@ -46,7 +46,7 @@ from clinosim.modules.llm_service import (
 
     # Task metadata
     TASK_CATEGORY,               # {LLMTaskType: LLMTaskCategory}
-    DOCUMENT_LOINC,              # {LLMTaskType: LOINC code}
+    DOCUMENT_LOINC,              # {LLMTaskType: LOINC code} (遅延、= document_loinc_table())
     document_task_loinc,                   # (task_type) -> LOINC | None
 
     # 入力 DTO
@@ -103,11 +103,10 @@ from clinosim.modules.llm_service import (
 - `hashlib.sha256` — cache key 導出。
 - `yaml` — `factory.py` の config file loader と `prompt_registry.py`
   の prompt manifest、`pydantic` — reference YAML model。
-- 他の `clinosim.modules.*` は import しない (本モジュールは全 module
-  が依存できる leaf)。`engine.py` は `DOCUMENT_LOINC` のために
-  `modules/document/reference_data/document_type_specs.yaml` をデータ
-  ファイルとして直接読むが、`document` package (本モジュールを import
-  する) は import しない。
+- import 時には他の `clinosim.modules.*` を import しない (本モジュールは
+  全 module が依存できる leaf)。`document_loinc_table()` は、`document`
+  package が本モジュールを import するため、初回使用時に関数内で
+  `clinosim.modules.document` (`load_document_type_specs`) を import する。
 
 ## 定数と設定
 
@@ -127,7 +126,9 @@ from clinosim.modules.llm_service import (
   使われる。データは
   [`reference_data/task_categories.yaml`](reference_data/task_categories.yaml)。
 - **`DOCUMENT_LOINC`** — document 生成 task ごとの LOINC code。
-  `document_task_loinc(task_type)` で参照する。文書種別のコードは唯一の定義である
+  `document_task_loinc(task_type)` で参照する。`DOCUMENT_LOINC` は (module
+  `__getattr__` により) キャッシュ済みの `document_loinc_table()` に解決され、
+  初回使用時に構築されるため、YAML の不整合は import 時ではなくその時に失敗する。文書種別のコードは唯一の定義である
   `document_type_specs.yaml` から取り (Issue #2344)、
   [`reference_data/task_loincs.yaml`](reference_data/task_loincs.yaml)
   には文書パイプライン外の task (`death_summary`) だけを置く。

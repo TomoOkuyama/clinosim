@@ -440,8 +440,8 @@ Consultation Note、シフト別追加 note) を追加する際は、スコー�
 
    `task_loincs.yaml` には文書種別を**追加しない**: `DOCUMENT_LOINC` は全文書
    種別のコードを `document_type_specs.yaml` (手順 3) から取り、
-   `task_loincs.yaml` に重複があると `_document_loinc_from_yaml` が
-   `ImportError` を送出する。
+   `task_loincs.yaml` に重複があると `document_loinc_table()` が
+   (初回使用時に) `ImportError` を送出する。
 
 3. **`DocumentTypeSpec` を登録** — 一致していなければならない 2 か所
    (`_validate_document_type_specs` が "document_type_specs.yaml ↔

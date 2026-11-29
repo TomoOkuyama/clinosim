@@ -46,7 +46,7 @@ from clinosim.modules.llm_service import (
 
     # Task metadata
     TASK_CATEGORY,               # {LLMTaskType: LLMTaskCategory}
-    DOCUMENT_LOINC,              # {LLMTaskType: LOINC code}
+    DOCUMENT_LOINC,              # {LLMTaskType: LOINC code} (lazy, = document_loinc_table())
     document_task_loinc,                   # (task_type) -> LOINC | None
 
     # Factory + registry
@@ -103,11 +103,10 @@ from clinosim.modules.llm_service import (
 - `hashlib.sha256` — cache key derivation.
 - `yaml` — config-file loader in `factory.py` and prompt manifests in
   `prompt_registry.py`; `pydantic` — reference-YAML models.
-- No import of any other `clinosim.modules.*` (this module is a leaf
-  that every other module may depend on). `engine.py` reads
-  `modules/document/reference_data/document_type_specs.yaml` as a
-  data file for `DOCUMENT_LOINC`, without importing the `document`
-  package (which imports this one).
+- No import of any other `clinosim.modules.*` at import time (this module
+  is a leaf that every other module may depend on). `document_loinc_table()`
+  imports `clinosim.modules.document` (`load_document_type_specs`) inside the
+  function, on first use, because the `document` package imports this one.
 
 ## Constants and configuration
 
@@ -127,7 +126,9 @@ from clinosim.modules.llm_service import (
   provider. Data lives in
   [`reference_data/task_categories.yaml`](reference_data/task_categories.yaml).
 - **`DOCUMENT_LOINC`** — LOINC code per document-generation task,
-  read through `document_task_loinc(task_type)`. Document types take their code
+  read through `document_task_loinc(task_type)`. `DOCUMENT_LOINC` resolves
+  (module `__getattr__`) to the cached `document_loinc_table()`, built on first
+  use, so an inconsistent YAML fails then rather than at import. Document types take their code
   from `document_type_specs.yaml` (their one definition, Issue #2344);
   [`reference_data/task_loincs.yaml`](reference_data/task_loincs.yaml)
   lists only the tasks outside the document pipeline (`death_summary`).
