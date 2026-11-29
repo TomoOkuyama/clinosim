@@ -2761,6 +2761,11 @@
 <td><code>tests/unit/modules/newborn/test_prophylaxis_order_period_4042.py</code></td>
 </tr>
 <tr>
+<td>The text and the order-id markers of a stop marker (<code>DISCONTINUE: &lt;drug&gt;</code>, <code>-STOP-</code>, <code>-COMPHOLD-</code>) are written and read only by <code>modules/order/stop_marker.py</code>; every other file calls its helpers (<code>is_stop_marker</code>, <code>stopped_drug</code>, <code>make_stop_marker</code>, <code>make_stop_order_id</code>, <code>is_complication_hold</code>, and the lenient variants for duck-typed record orders). The helper reproduces what each call site accepted before it existed, so the encoding changes in one place (Issue #3989).</td>
+<td><code>modules/order/stop_marker.py</code></td>
+<td><code>tests/unit/modules/order/test_stop_marker_helper_3989.py</code></td>
+</tr>
+<tr>
 <td>Both run in one POST_ENCOUNTER enricher, after every POST_ENCOUNTER module that places orders. An order placed later by the POST_RECORDS resuscitation enricher (the epinephrine of a full-code death) is not seen by it.</td>
 <td><code>supersede.py::enrich_supersede_orders</code></td>
 <td><code>tests/unit/test_supersede_medication_orders_2615.py</code></td>

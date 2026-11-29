@@ -3046,6 +3046,10 @@
 <td>Whether an order written without a frequency is one timed infusion ("Alteplase 100mg IV over 2h"): <code>enrich_medication_order</code> makes it a single dose instead of a daily order (Issue #3043).</td>
 </tr>
 <tr>
+<td><code>clinosim/modules/order/stop_marker.py</code> <code>is_stop_marker(order_or_name)</code> / <code>is_stop_marker_lenient(order_or_name)</code> / <code>stopped_drug(order_or_name)</code> / <code>make_stop_marker(drug_name)</code> / <code>is_stop_order_id(order_or_id)</code> / <code>is_stop_order_id_lenient(order_or_id)</code> / <code>is_complication_hold(order)</code> / <code>make_stop_order_id(encounter_id, day, label, drug, *, complication_hold=False)</code></td>
+<td>The medication stop: the only code that knows the <code>DISCONTINUE:</code> text and the <code>-STOP-</code> / <code>-COMPHOLD-</code> order-id markers (Issue #3989). The strict forms read a typed order, a name or a dict as the inline <code>(o.display_name or "").startswith(...)</code> did; the lenient forms read a duck-typed record order (<code>str(getattr(o, "display_name", "") or "")</code>).</td>
+</tr>
+<tr>
 <td><code>clinosim/modules/drug_safety/engine.py</code> <code>allergy_entries(allergies)</code></td>
 <td>The active allergen codes of a patient's allergy records (drops inactive, refuted and "no known allergy" entries) — the input of <code>check_candidate_against_allergies</code>.</td>
 </tr>

@@ -2761,6 +2761,11 @@
 <td><code>tests/unit/modules/newborn/test_prophylaxis_order_period_4042.py</code></td>
 </tr>
 <tr>
+<td>中止 marker の文言と order id 標識 (<code>DISCONTINUE: &lt;drug&gt;</code>、<code>-STOP-</code>、<code>-COMPHOLD-</code>) は <code>modules/order/stop_marker.py</code> だけが書き・読む。他のファイルはその helper (<code>is_stop_marker</code>、<code>stopped_drug</code>、<code>make_stop_marker</code>、<code>make_stop_order_id</code>、<code>is_complication_hold</code>、duck-typed な record order 用の lenient 版) を呼ぶ。helper は導入前に各呼び出し箇所が受け入れていたものをそのまま再現するので、符号化は 1 か所で変えられる (Issue #3989)。</td>
+<td><code>modules/order/stop_marker.py</code></td>
+<td><code>tests/unit/modules/order/test_stop_marker_helper_3989.py</code></td>
+</tr>
+<tr>
 <td>両者はオーダーを置くすべての POST_ENCOUNTER モジュールの後、一つの POST_ENCOUNTER enricher で動く。その後に POST_RECORDS の蘇生 enricher が置くオーダー (フルコードの死亡時のエピネフリン) は、この enricher の処理対象にならない。</td>
 <td><code>supersede.py::enrich_supersede_orders</code></td>
 <td><code>tests/unit/test_supersede_medication_orders_2615.py</code></td>
