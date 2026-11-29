@@ -58,6 +58,8 @@
 | 検査結果はオーダーより前の時刻にならない (オーダー時刻が採取時刻)。培養は検体採取より前に報告されない。画像検査はオーダーより前に始まらず、開始より前に読影されない。 | `tests/invariants/temporal.py::sequence_violations` | 同上 |
 | 患者の死亡より後の時刻付き項目は無い。許容は適用しない。 | `tests/invariants/temporal.py::death_violations` | 同上 |
 | 1 レコード内の薬剤と検査の規則 (オーダー前・オーダー終了後・同じ薬の中止マーカー後の投与が無い。1 つの薬で走るオーダーは 1 つ。1 回の採血で 1 項目は 1 回) も同じ方法で検査する。規則は薬剤ライフサイクル仕様 §4-§5 と検査仕様 §4 に書かれている。 | `tests/invariants/medication.py`、`tests/invariants/labs.py` | 同上 |
+| この節の規則はすべて、同じ出力の FHIR エクスポートにも適用する (ソース `fhir_<source>`、Issue #4043)。`tests/invariants/fhir.py` が FHIR NDJSON から Patient ごとに 1 件のレコードの形を、FHIR が記述している内容だけから組み立てる。Encounter はそれぞれ自身の `period` が窓になる (ED 経由の入院の ED ブリッジ Encounter と入院 Encounter は 2 つの窓で、ED 期間は足さない)。リソースは参照する Encounter に属する (MedicationAdministration は `context`、検査結果と読影報告はそれ自身の参照)。依頼 (ServiceRequest と MedicationRequest) の時刻は `authoredOn`、記述された終了は用法の `boundsPeriod.end`、無ければ `dispenseRequest.validityPeriod.end`。id は `urn:clinosim:identifier:*-key` の識別子が持つ構造キーなので、FHIR の違反は対応する CIF の項目を名指す。CIF に無く FHIR にだけある違反は出力層の欠陥である。パネルの所属と 1 回限りの投与は FHIR が記述する内容から読む (結果のコードが 2 種類以上のレポートがパネル、`timing.repeat.count` が 1 なら 1 回限りの投与)。 | `tests/invariants/fhir.py::records_from_resources`、`tests/invariants/run.py` (`FHIR_SOURCES`) | `tests/unit/invariants/test_fhir_record_invariants_4043.py`、`tests/invariants/test_cohort_invariants.py` |
+| 検査と培養のレポートは、基づく依頼より前に採取されない (DiagnosticReport より先に ServiceRequest。画像の報告は検査の開始で時刻を決め、上の規則で検査する)。結果のいずれかより前に発行されない。検体採取より前に効力を持つ結果を含まない。自身の Encounter の結果と依頼だけを含む。レポートは FHIR では DiagnosticReport、CIF では検査結果がそれぞれ 1 件のレポートで、画像検査と培養もそれぞれ 1 件 (`RecordView.reports`) なので、規則は両方の層に適用する (Issue #4043)。 | `tests/invariants/reports.py`、`tests/invariants/cif.py::RecordView.reports` | 同上 |
 
 許容表 (`rules/temporal_allowances.yaml`) は `encounter/reference_data/` のサブディレクトリに置く。そのディレクトリ直下の `*.yaml` はすべて受診条件として読まれるため (`protocol.py::load_all_encounter_conditions`、`simulator/enumerate.py`、`modules/procedure/engine.py`)。各項目は、項目種別、終了後に続いてよい時間、任意で適用する受診種別、理由を持つ。`basis: modelling` は上限がシミュレータ自身の挙動であること (臨床の出典は読んでいない)、`basis: source` は出典が必須であることを示す。現在の項目 (いずれもモデル化上の許容):
 
@@ -71,4 +73,3 @@
 | 未対応 | 場所 |
 |---|---|
 | 入院・不明疾患の入院は経路の項目を自前のコードで設定し、共通の補助関数は無い。 | `simulator/inpatient.py`, `simulator/unknown_condition.py` |
-| §6 のレコード不変条件は CIF だけを読む。窓の FHIR 側 (参照する Encounter の内側にあるリソース、1 つの Encounter に収まるパネルレポート) は Issue ごとのテストが守り、不変条件スイートには含まれない。 | `tests/invariants/` |

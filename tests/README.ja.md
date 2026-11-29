@@ -66,8 +66,11 @@ python -m pytest tests/unit tests/modules tests/simulator tests/integration -k <
 | 手組みレコードでの検査とベースラインの処理 | `pytest tests/unit/invariants` | 単体テスト (すべての PR、約 2 秒) |
 | 許容表のモデルとローダー | `pytest tests/unit/modules/encounter/test_temporal_allowances_3983.py` | 単体テスト |
 | コーパスとコホートに対するすべての不変条件 | `pytest tests/invariants` (または例も表示する `python -m tests.invariants --examples 3`) | 夜間 (`nightly.yml`、約 70 秒) |
+| 手組みの FHIR リソースでの FHIR アダプタとレポート規則 | `pytest tests/unit/invariants/test_fhir_record_invariants_4043.py` | 単体テスト |
 
 不変条件の追加: `tests/invariants/` のモジュールに `check(view) -> Iterable[Violation]` を書き、`register_invariant(Invariant(rule, description, check))` で登録し、`tests/invariants/__init__.py` で import し、それを破るレコードで単体テストを書き、`python -m tests.invariants --write` を 1 回実行する (新しい規則は現在の件数でベースラインに入り、既存の件数は下がる方向にしか動かない)。受診の終了後に記録されて正当な項目種別は、理由とともに `clinosim/modules/encounter/reference_data/rules/temporal_allowances.yaml` に書く。`CLINOSIM_INVARIANTS_OUTPUT=DIR` を設定すると、`pytest tests/invariants` は `--out DIR` で生成済みの出力を再利用する。
+
+両方の層 (Issue #4043): コホートは CIF と FHIR R4 で生成し (コーパスは常に両方を書く)、すべての規則を CIF レコード (ソース `<source>`) と FHIR エクスポート (ソース `fhir_<source>`) に 1 回ずつ適用する。`fhir.py` は FHIR NDJSON から Patient ごとに 1 件のレコードの形を、FHIR が記述している内容から組み立てる: 各 Encounter 自身の `period` (ED ブリッジと入院 Encounter は 2 つの窓)、各リソース自身の Encounter 参照、id には構造キーの識別子。規則は `RecordView` に対して 1 回だけ書く。FHIR だけが記述する部分 (`observations`、`reports`) はあるときに読み、CIF レコードのレポートは `RecordView.reports` が導く (`reports.py`: レポートより前に依頼、レポートより前に結果、結果より前に検体、レポートごとに 1 つの Encounter)。`fhir_<source>` にだけある違反は出力層の欠陥である。単体テストは `fhir.py::sample_resources` (ED 経由の入院のきれいな滞在) から FHIR リソースを作り、1 つの項目を変える。
 
 ## マーカー方針 — パスが正
 
