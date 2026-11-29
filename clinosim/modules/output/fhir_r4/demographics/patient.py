@@ -23,6 +23,7 @@ from clinosim.codes.loinc import loinc_coding
 from clinosim.codes.ucum import ucum_quantity
 from clinosim.countries import lang_for
 from clinosim.country_profile import country_profile, implementation, register_implementation
+from clinosim.fired_counters import count
 from clinosim.locale.i18n import t
 from clinosim.locale.loader import load_identity_config, resident_insurer_number, vocab_display
 from clinosim.locale.loaders.fhir_identity import load_facility_identity
@@ -1189,6 +1190,7 @@ def _build_occupation_observation(
     from clinosim.modules.population._identity import DEVELOPMENTAL_STAGES
 
     if occupation in DEVELOPMENTAL_STAGES:
+        count("occupation.developmental_stage_skipped")
         return None
     # Issue #2269: the occupation vocabulary shared with narrative and LLM
     # prompts; an unknown slug is humanised (a test keeps every generated
