@@ -109,16 +109,16 @@ def _validate_drug_route_vocabulary(disease_id: str, data: dict[str, Any]) -> No
     """Fail loudly when a disease YAML author uses a route value that isn't in
     the canonical / alias / by-design set (Issue #458).
 
-    Pre-fix: `_ROUTE_SNOMED.get(route)` silently returned None for unknown
+    Pre-fix: `ROUTE_SNOMED.get(route)` silently returned None for unknown
     values and the FHIR builder emitted `{"text": VALUE}` with no coding —
     the PR-90 silent-no-op class explicitly documented in CLAUDE.md §
     "Import-time canonical-constants validation". Adding a new value in a
     disease YAML would ship broken FHIR with no error until an audit ran.
 
     Delegates to `validate_yaml_route_value` so the recognized set stays
-    single-sourced in `fhir_r4/lib/reference_data.py`.
+    single-sourced in `clinosim/codes/route.py`.
     """
-    from clinosim.modules.output.fhir_r4.lib.reference_data import iter_route_values, validate_yaml_route_value
+    from clinosim.codes.route import iter_route_values, validate_yaml_route_value
 
     for raw in iter_route_values(data):
         validate_yaml_route_value(raw, source=f"disease {disease_id!r}")

@@ -1,9 +1,9 @@
 """Issue #458 (PR-2a): route abbreviations authored in YAML must resolve to a SNOMED coding.
 
-`_ROUTE_SNOMED` was built to consume the tokens `parse_dose_string` emits, so its keys
+`ROUTE_SNOMED` was built to consume the tokens `parse_dose_string` emits, so its keys
 are that parser's output vocabulary (`INHALED` / `NEBULIZED` / `TOPICAL` spelled out,
 the rest abbreviated). YAML authors write a *third* vocabulary that was never reconciled
-with it — `INH`, `NEB`, `INHALATION` — and `_ROUTE_SNOMED.get(route)` returned None for
+with it — `INH`, `NEB`, `INHALATION` — and `ROUTE_SNOMED.get(route)` returned None for
 those, so the builders emitted `{"text": "NEB"}` with no `coding`.
 
 Measured on JP p=300 seed=42: **172 route elements** were text-only (166
@@ -14,7 +14,7 @@ sibling JP display map `_ROUTE_JA` **already contains `INH: "吸入"`** (and `NG
 Two maps describing the same vocabulary disagreed; this aligns them for the abbreviations
 that have a canonical SNOMED target already.
 
-Design: aliases map to EXISTING `_ROUTE_SNOMED` keys. No new SNOMED code is introduced,
+Design: aliases map to EXISTING `ROUTE_SNOMED` keys. No new SNOMED code is introduced,
 so the authoritative-display guard in `test_fhir_route_snomed_display.py` keeps passing
 unchanged. Routes needing a *new* canonical code (`NASAL`, `NG`, `TRANSDERMAL`, the
 procedure-ish ones) are deliberately NOT aliased here — they require per-code
@@ -29,9 +29,9 @@ from __future__ import annotations
 
 import pytest
 
+from clinosim.codes.route import ROUTE_ALIASES, ROUTE_SNOMED
 from clinosim.modules.output.fhir_r4.lib.dosage import build_dosage_instruction, build_route_concept
 from clinosim.modules.output.fhir_r4.lib.localization import ROUTE_TEXT
-from clinosim.modules.output.fhir_r4.lib.reference_data import _ROUTE_ALIASES, _ROUTE_SNOMED
 
 pytestmark = pytest.mark.unit
 
@@ -46,32 +46,32 @@ _RESPIRATORY = "447694001"
 
 
 def test_every_alias_targets_an_existing_canonical_key():
-    """Aliases must point at `_ROUTE_SNOMED` keys — a typo'd target resolves to nothing.
+    """Aliases must point at `ROUTE_SNOMED` keys — a typo'd target resolves to nothing.
 
-    Without this, `_ROUTE_ALIASES = {"NEB": "NEBULISED"}` (British spelling typo) would
+    Without this, `ROUTE_ALIASES = {"NEB": "NEBULISED"}` (British spelling typo) would
     silently keep emitting text-only routes: exactly the defect being fixed.
     """
-    bad = {a: t for a, t in _ROUTE_ALIASES.items() if t not in _ROUTE_SNOMED}
-    assert bad == {}, f"aliases whose target is not a _ROUTE_SNOMED key: {bad}"
+    bad = {a: t for a, t in ROUTE_ALIASES.items() if t not in ROUTE_SNOMED}
+    assert bad == {}, f"aliases whose target is not a ROUTE_SNOMED key: {bad}"
 
 
 def test_no_alias_shadows_a_canonical_key():
     """An alias that is also a canonical key would be ambiguous — forbid the overlap."""
-    overlap = set(_ROUTE_ALIASES) & set(_ROUTE_SNOMED)
+    overlap = set(ROUTE_ALIASES) & set(ROUTE_SNOMED)
     assert overlap == set(), f"alias keys that are also canonical keys: {sorted(overlap)}"
 
 
 def test_alias_keys_are_uppercase():
     """Lookup happens after `.upper()`, so a lower-case alias key is dead weight."""
-    assert all(a == a.upper() for a in _ROUTE_ALIASES), sorted(_ROUTE_ALIASES)
+    assert all(a == a.upper() for a in ROUTE_ALIASES), sorted(ROUTE_ALIASES)
 
 
 def test_canonical_set_is_the_full_declared_route_vocabulary():
-    """Pins the canonical `_ROUTE_SNOMED` key set as a change-audit checkpoint.
+    """Pins the canonical `ROUTE_SNOMED` key set as a change-audit checkpoint.
 
     Any new route SNOMED entry MUST be accompanied by a matching authoritative
     display in `test_fhir_route_snomed_display.py::_AUTHORITATIVE_SNOMED_ROUTE_DISPLAY`
-    (guarded via parametrize over `_ROUTE_SNOMED`). This assertion catches drift
+    (guarded via parametrize over `ROUTE_SNOMED`). This assertion catches drift
     where a canonical route lands here but the authoritative-display guard is
     forgotten. History:
       * Issue #458 (session 74) — initial canonical set (9 entries).
@@ -83,7 +83,7 @@ def test_canonical_set_is_the_full_declared_route_vocabulary():
                                   outpatient procedure orders.
       * #3005                   — added PERCUTANEOUS → 428191002 for BCG.
     """
-    assert set(_ROUTE_SNOMED) == {
+    assert set(ROUTE_SNOMED) == {
         "PERCUTANEOUS",
         "INFILTRATION",
         "INTRA-ARTICULAR",
@@ -102,7 +102,7 @@ def test_canonical_set_is_the_full_declared_route_vocabulary():
 
 def test_alias_table_covers_the_measured_offenders():
     """The three YAML-authored abbreviations found by the session-74 sweep."""
-    assert set(_ROUTE_ALIASES) == {"INH", "INHALATION", "NEB"}
+    assert set(ROUTE_ALIASES) == {"INH", "INHALATION", "NEB"}
 
 
 def test_inh_alias_resolves_to_the_canonical_ja_entry():
@@ -116,7 +116,7 @@ def test_inh_alias_resolves_to_the_canonical_ja_entry():
     (INH is a real abbreviation this codebase already understands, not a typo) has
     changed and should be re-argued.
     """
-    assert _ROUTE_ALIASES["INH"] == "INHALED"
+    assert ROUTE_ALIASES["INH"] == "INHALED"
     assert ROUTE_TEXT.get("INHALED", "ja") == "吸入"
 
 
@@ -282,7 +282,7 @@ def test_both_call_sites_produce_identical_concepts_for_the_same_route():
 
 
 def _route_map_references(path):
-    """Function names containing a code reference to `_ROUTE_SNOMED` / `_ROUTE_ALIASES`.
+    """Function names containing a code reference to `ROUTE_SNOMED` / `ROUTE_ALIASES`.
 
     AST-based, so prose in docstrings and comments is ignored — a string `count()` would
     make this guard fire on documentation and is not what "the lookup lives in one
@@ -298,11 +298,11 @@ def _route_map_references(path):
                 parent_func.setdefault(id(child), node.name)
     hits = set()
     for node in ast.walk(tree):
-        if isinstance(node, ast.Name) and node.id in ("_ROUTE_SNOMED", "_ROUTE_ALIASES"):
+        if isinstance(node, ast.Name) and node.id in ("ROUTE_SNOMED", "ROUTE_ALIASES"):
             hits.add(parent_func.get(id(node), "<module>"))
         if isinstance(node, ast.ImportFrom):
             for alias in node.names:
-                if alias.name in ("_ROUTE_SNOMED", "_ROUTE_ALIASES"):
+                if alias.name in ("ROUTE_SNOMED", "ROUTE_ALIASES"):
                     hits.add("<import>")
     return hits
 
@@ -310,7 +310,7 @@ def _route_map_references(path):
 def test_no_builder_reads_the_route_maps_directly():
     """The route maps must not be looked up outside `build_route_concept`.
 
-    Two independent `_ROUTE_SNOMED.get(...)` sites drifting apart is what allowed the
+    Two independent `ROUTE_SNOMED.get(...)` sites drifting apart is what allowed the
     MAR path to accumulate 166 of the 172 defects while the MR path had 6. The single
     helper is the fix; this test keeps it single. `reference_data.py` (the definition)
     and `dosage.py` (the helpers) are exempt.
@@ -418,7 +418,7 @@ def test_route_text_localizes_via_canonical_for_aliases(raw, ja):
 def test_ng_fallback_localizes_ja_even_without_snomed():
     """SNOMED-less routes with a JA entry get localized `text` (fallback path, Issue #479).
 
-    `NG` (nasogastric) has a `_ROUTE_JA` entry `"経鼻"` but no `_ROUTE_SNOMED` entry
+    `NG` (nasogastric) has a `_ROUTE_JA` entry `"経鼻"` but no `ROUTE_SNOMED` entry
     (the code needs authoritative verification against a terminology server). The dual-slot
     rule says `text` is the user-facing string regardless of whether `coding` was
     populated. JP output MUST emit `"経鼻"`, not the English abbreviation.
@@ -429,7 +429,7 @@ def test_ng_fallback_localizes_ja_even_without_snomed():
 
 
 def test_unknown_route_stays_english_even_on_jp():
-    """A route absent from both `_ROUTE_SNOMED` and `_ROUTE_JA` gets no fake translation.
+    """A route absent from both `ROUTE_SNOMED` and `_ROUTE_JA` gets no fake translation.
 
     Better to emit the raw string than to invent a translation the author never wrote.
     An operator seeing `"CATHETER"` in JP output can trace it back; a mistranslated
@@ -443,27 +443,27 @@ def test_unknown_route_stays_english_even_on_jp():
 
 
 def test_route_ja_covers_every_canonical_snomed_key():
-    """A new `_ROUTE_SNOMED` canonical entry MUST have a companion `_ROUTE_JA` entry.
+    """A new `ROUTE_SNOMED` canonical entry MUST have a companion `_ROUTE_JA` entry.
 
     Without this guard, adding a canonical route without JA coverage would silently
     emit the English canonical on JP output (dual-slot violation). Enforced at import
     time by `_validate_route_maps()`; this test pins the current SNOMED-canonical set
     as fully covered.
     """
-    missing = set(_ROUTE_SNOMED.keys()) - set(_ROUTE_JA.keys())
+    missing = set(ROUTE_SNOMED.keys()) - set(_ROUTE_JA.keys())
     assert missing == set(), f"_ROUTE_JA missing JP translation for canonical SNOMED routes: {sorted(missing)}"
 
 
 def test_route_ja_contains_no_alias_keys():
-    """`_ROUTE_JA` MUST NOT contain `_ROUTE_ALIASES` keys.
+    """`_ROUTE_JA` MUST NOT contain `ROUTE_ALIASES` keys.
 
     Aliases are resolved to canonical BEFORE the JA lookup, so an alias entry in
     `_ROUTE_JA` is dead code (never reached) and misleads authors into thinking
     coverage exists. Enforced at import time by `_validate_route_maps()`.
     """
-    overlap = set(_ROUTE_JA.keys()) & set(_ROUTE_ALIASES.keys())
+    overlap = set(_ROUTE_JA.keys()) & set(ROUTE_ALIASES.keys())
     assert overlap == set(), (
-        f"_ROUTE_JA contains alias keys — resolve via _ROUTE_ALIASES to canonical first: {sorted(overlap)}"
+        f"_ROUTE_JA contains alias keys — resolve via ROUTE_ALIASES to canonical first: {sorted(overlap)}"
     )
 
 
@@ -486,7 +486,7 @@ def test_import_time_guard_rejects_alias_key_in_route_ja():
 
 
 def test_import_time_guard_rejects_missing_canonical_in_route_ja():
-    """`_validate_route_maps` must raise when a canonical `_ROUTE_SNOMED` key lacks
+    """`_validate_route_maps` must raise when a canonical `ROUTE_SNOMED` key lacks
     a `_ROUTE_JA` entry — the class of bug that silently emits English on JP output.
     """
     from clinosim.modules.output.fhir_r4.lib.dosage import _validate_route_maps
@@ -540,7 +540,7 @@ def test_infusion_gate_survives_future_iv_alias():
     """Future-proof guard: adding an alias for IV (e.g. `INTRAVENOUS`) MUST NOT
     silently drop the infusion-pump `device[]` reference.
 
-    Motivating scenario: someone adds `_ROUTE_ALIASES["INTRAVENOUS"] = "IV"` to cover
+    Motivating scenario: someone adds `ROUTE_ALIASES["INTRAVENOUS"] = "IV"` to cover
     a YAML that writes it out in full. Before this PR the gate compared
     `mar.get("route").upper() == "IV"` — that comparison is `"INTRAVENOUS" == "IV"`,
     False, and every INTRAVENOUS continuous infusion silently loses `resource["device"]`.
@@ -550,11 +550,11 @@ def test_infusion_gate_survives_future_iv_alias():
     to the canonical `IV` first — so this test uses `monkeypatch.setitem` to inject
     an IV alias and verifies `device[]` still emits.
     """
-    from clinosim.modules.output.fhir_r4.lib import reference_data as _fhir_reference_data
+    from clinosim.codes import route as _route_vocabulary
     from clinosim.modules.output.fhir_r4.medications.medications import _build_medication_admin
 
-    # Inject a hypothetical IV alias into _ROUTE_ALIASES.
-    _fhir_reference_data._ROUTE_ALIASES["INTRAVENOUS"] = "IV"
+    # Inject a hypothetical IV alias into ROUTE_ALIASES.
+    _route_vocabulary.ROUTE_ALIASES["INTRAVENOUS"] = "IV"
     try:
         resource = _build_medication_admin(
             {
@@ -574,4 +574,4 @@ def test_infusion_gate_survives_future_iv_alias():
             "raw route text instead of the canonical form (canonicalize_route)"
         )
     finally:
-        del _fhir_reference_data._ROUTE_ALIASES["INTRAVENOUS"]
+        del _route_vocabulary.ROUTE_ALIASES["INTRAVENOUS"]

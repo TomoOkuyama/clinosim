@@ -57,6 +57,20 @@ from clinosim.codes import (
 `ucum` / `yj` / `valuesets` の残り) はモジュールパスで import する
 (例: `from clinosim.codes.drugs import resolve_drug`)。
 
+投与経路の語彙と YAML の route 値を load 時に検証する関数 (Issue #4008) は
+`clinosim.codes.route` から import できる:
+
+```python
+from clinosim.codes.route import (
+    ROUTE_SNOMED,                  # 正準 route トークン -> {code, display} (data/snomed-maps.yaml の `route` から構築)
+    ROUTE_ALIASES,                 # 作者略称 -> 正準 ROUTE_SNOMED キー (INH, INHALATION, NEB)
+    ROUTE_TEXT_ONLY_BY_DESIGN,     # 既知だが text のみで出す route の frozenset
+    KNOWN_ROUTE_VOCABULARY,        # frozenset: 上の 3 つの和集合
+    iter_route_values,             # (data) -> Iterator[str]  入れ子 YAML の全 `route:` 文字列
+    validate_yaml_route_value,     # (raw_route, source) -> None  未知の route で ValueError
+)
+```
+
 Encounter リソース向け HL7 語彙 StrEnum (Issue #562) —
 `clinosim.codes.hl7_encounter` から import:
 
@@ -136,6 +150,7 @@ clinosim/codes/
   loinc.py                        LOINC 表示と coding
   medis.py                        MEDIS 標準病名マスター 病名管理番号
   prefectures.py                  JIS X 0401 都道府県コード
+  route.py                        投与経路の語彙と YAML route 値の検証
   procedures.py                   処置コードと名称
   snomed.py                       SNOMED CT 表示と内部キー map
   snomed_concepts.py              名前付き SNOMED CT 概念定数

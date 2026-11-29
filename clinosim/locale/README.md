@@ -99,8 +99,8 @@ via `yaml.safe_load`, which is deterministic byte-in → dict-out.
   `loaders/medical_display.py`).
 - Lazy imports inside function bodies: `clinosim.codes.drugs` and
   `clinosim.codes.system_key_for` (drug catalog union / drug code
-  lookup) and `clinosim.modules.output.fhir_r4.lib.reference_data`
-  (route vocabulary validation of `chronic_medications.yaml`).
+  lookup) and `clinosim.codes.route` (route vocabulary validation of
+  `chronic_medications.yaml`).
   Consumers pass the returned dicts into their own types.
 
 ## Constants and configuration

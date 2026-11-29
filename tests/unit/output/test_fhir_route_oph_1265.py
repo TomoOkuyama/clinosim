@@ -2,7 +2,7 @@
 MedicationAdministration/MedicationRequest (#1265).
 
 The MAR/MR builder routes through `build_route_concept`, which looks
-the raw route up in `_ROUTE_SNOMED`. `OPH` (used by the newborn
+the raw route up in `ROUTE_SNOMED`. `OPH` (used by the newborn
 erythromycin ophthalmic prophylaxis, #1252 N7 US) was missing from
 the table, so `.dosage.route` shipped as `{"text": "OPH"}` with no
 `coding` for every US baby.
@@ -17,22 +17,22 @@ from __future__ import annotations
 
 import pytest
 
+from clinosim.codes.route import ROUTE_SNOMED
 from clinosim.modules.output.fhir_r4.lib.dosage import build_route_concept
 from clinosim.modules.output.fhir_r4.lib.localization import ROUTE_TEXT
-from clinosim.modules.output.fhir_r4.lib.reference_data import _ROUTE_SNOMED
 
 pytestmark = pytest.mark.unit
 
 
 def test_oph_present_in_route_snomed_table() -> None:
-    entry = _ROUTE_SNOMED.get("OPH")
-    assert entry is not None, "OPH must be registered in _ROUTE_SNOMED"
+    entry = ROUTE_SNOMED.get("OPH")
+    assert entry is not None, "OPH must be registered in ROUTE_SNOMED"
     assert entry["code"] == "54485002"
     assert entry["display"] == "Ophthalmic route"
 
 
 def test_oph_has_jp_translation() -> None:
-    """`_validate_route_maps` invariant: every _ROUTE_SNOMED key needs a JA."""
+    """`_validate_route_maps` invariant: every ROUTE_SNOMED key needs a JA."""
     assert ROUTE_TEXT.get("OPH", "ja") == "点眼"
 
 

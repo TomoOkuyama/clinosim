@@ -54,7 +54,7 @@ def load_chronic_medications() -> dict[str, Any]:
 
 def _validate_chronic_medications_route_vocabulary(data: Any) -> None:
     """Delegate to the single-sourced canonical validator (Issue #458)."""
-    from clinosim.modules.output.fhir_r4.lib.reference_data import iter_route_values, validate_yaml_route_value
+    from clinosim.codes.route import iter_route_values, validate_yaml_route_value
 
     for raw in iter_route_values(data):
         validate_yaml_route_value(raw, source="chronic_medications.yaml")

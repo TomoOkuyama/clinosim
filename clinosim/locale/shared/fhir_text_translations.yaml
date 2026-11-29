@@ -5,9 +5,9 @@
 # source, English output is the key as written, so entries carry the target
 # languages only. Read through `clinosim.locale.table.LocalizedTable`.
 #
-#   * `route:` — canonical order-route token (`_ROUTE_SNOMED` key) →
+#   * `route:` — canonical order-route token (`ROUTE_SNOMED` key) →
 #     `CodeableConcept.text` label; alias forms (`INH`, `NEB`) are resolved
-#     to the canonical token first (`_ROUTE_ALIASES`), invariants checked at
+#     to the canonical token first (`ROUTE_ALIASES`), invariants checked at
 #     import by `_validate_route_maps()` in `fhir_r4/lib/common.py`.
 #   * `frequency:` — frequency token → `dosageInstruction.text` label.
 #   * `fixed_label:` — short English labels of FHIR text fields.
