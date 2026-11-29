@@ -1,0 +1,23 @@
+# --- chronic follow-up: lipid monitoring and statin titration -------------------
+# Quarterly renewal visits of a patient with dyslipidemia and coronary heart
+# disease on a moderate-intensity statin; the recorded LDL is held at 210 mg/dL
+# so the statin is stepped up to its maximum and the add-on follows; a later
+# year's profile then takes both over.
+id: lipid_followup_statin_titration
+kind: lipid_followup
+chronic_conditions: [E78, I25.10]
+statin: Atorvastatin
+statin_dose: 10mg
+panel_ldl: 210
+visits: ["2025-07-10T09:00:00", "2025-10-10T09:00:00", "2026-01-12T09:00:00", "2026-04-13T09:00:00", "2026-07-13T09:00:00", "2026-10-12T09:00:00", "2027-01-11T09:00:00"]
+expect:
+  all:
+    - statin.monitoring_visit
+    - statin.panel_labs
+    - statin.titrated
+    - statin.add_on_started
+    - statin.add_on_restored
+    - statin.titration_restored
+    - statin.maximal
+  US: [statin.note.ldl_risk_threshold]
+  JP: [statin.note.ldl_target]

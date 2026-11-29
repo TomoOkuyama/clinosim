@@ -1,0 +1,10 @@
+id: bleed_withholds_vte_anticoagulation
+disease: acute_kidney_injury
+severity: moderate
+archetype: treatment_resistant
+patient: {age: 71, sex: M}
+force_complications:
+  - {name: bleeding_uremic_platelet_dysfunction, day: 2}
+  - {name: dvt, day: 4}
+expect:
+  all: [complication.treatment.withheld_for_bleeding]

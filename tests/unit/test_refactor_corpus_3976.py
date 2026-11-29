@@ -1,6 +1,6 @@
 """The refactoring corpus definition is valid (Issue #3976).
 
-Static checks of ``tests/refactor_corpus/scenarios.yaml``: every scenario
+Static checks of the scenario files ``tests/refactor_corpus/scenarios/``: every scenario
 names a real disease, archetype and complication, so a typo fails here and
 not as a silently unforced stay in ``scripts/refactor-diff.sh``. Running the
 corpus is the script's job (``run_corpus.py check`` fails when an expected
@@ -26,35 +26,6 @@ runner = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(runner)
 
 SCENARIOS = runner.load_scenarios()
-_FORCED_KEYS = {
-    "id",
-    "kind",
-    "disease",
-    "severity",
-    "archetype",
-    "patient",
-    "count",
-    "countries",
-    "force_complications",
-    "force_hai_event",
-    "expect",
-}
-_DELIVERY_KEYS = {"id", "kind", "count", "mother_age", "delivered_at", "snapshot_date", "countries", "expect"}
-_OUTCOME_KEYS = {"id", "kind", "count", "mother_ages", "years", "countries", "expect"}
-_LIPID_FOLLOWUP_KEYS = {
-    "id",
-    "kind",
-    "chronic_conditions",
-    "statin",
-    "statin_dose",
-    "age",
-    "panel_ldl",
-    "visits",
-    "profiles",
-    "countries",
-    "expect",
-}
-_ED_VISIT_KEYS = {"id", "kind", "condition", "count", "patient", "visit_time", "countries", "expect"}
 _PATH = re.compile(r"^[a-z_]+(\.[A-Za-z0-9_]+)+$")
 
 
@@ -76,7 +47,7 @@ def test_scenario_ids_are_unique_and_every_scenario_expects_a_path():
     "scenario", [s for s in SCENARIOS if s.get("kind", "forced") == "forced"], ids=lambda s: s["id"]
 )
 def test_forced_scenario_names_real_disease_archetype_and_complications(scenario):
-    assert set(scenario) <= _FORCED_KEYS, set(scenario) - _FORCED_KEYS
+    assert set(scenario) <= runner.SCENARIO_KEYS["forced"], set(scenario) - runner.SCENARIO_KEYS["forced"]
     protocol = load_disease_protocol(scenario["disease"])
     assert scenario.get("severity") in (None, "mild", "moderate", "severe")
     if scenario.get("archetype"):
@@ -93,7 +64,7 @@ def test_delivery_scenarios_have_only_delivery_keys():
     deliveries = [s for s in SCENARIOS if s.get("kind") == "delivery"]
     assert deliveries
     for s in deliveries:
-        assert set(s) <= _DELIVERY_KEYS, set(s) - _DELIVERY_KEYS
+        assert set(s) <= runner.SCENARIO_KEYS["delivery"], set(s) - runner.SCENARIO_KEYS["delivery"]
 
 
 @pytest.mark.unit
@@ -101,7 +72,7 @@ def test_lipid_followup_scenarios_have_only_their_keys_and_dated_visits():
     scenarios = [s for s in SCENARIOS if s.get("kind") == "lipid_followup"]
     assert scenarios
     for s in scenarios:
-        assert set(s) <= _LIPID_FOLLOWUP_KEYS, set(s) - _LIPID_FOLLOWUP_KEYS
+        assert set(s) <= runner.SCENARIO_KEYS["lipid_followup"], set(s) - runner.SCENARIO_KEYS["lipid_followup"]
         assert s["visits"] == sorted(s["visits"])
         assert s["panel_ldl"] > 0
 
@@ -113,7 +84,7 @@ def test_ed_visit_scenarios_name_a_real_encounter_condition():
     visits = [s for s in SCENARIOS if s.get("kind") == "ed_visit"]
     assert visits
     for s in visits:
-        assert set(s) <= _ED_VISIT_KEYS, set(s) - _ED_VISIT_KEYS
+        assert set(s) <= runner.SCENARIO_KEYS["ed_visit"], set(s) - runner.SCENARIO_KEYS["ed_visit"]
         assert load_encounter_condition(s["condition"])
 
 
@@ -152,4 +123,4 @@ def test_pregnancy_outcome_scenarios_have_only_their_keys():
     outcomes = [s for s in SCENARIOS if s.get("kind") == "pregnancy_outcome"]
     assert outcomes
     for s in outcomes:
-        assert set(s) <= _OUTCOME_KEYS, set(s) - _OUTCOME_KEYS
+        assert set(s) <= runner.SCENARIO_KEYS["pregnancy_outcome"], set(s) - runner.SCENARIO_KEYS["pregnancy_outcome"]

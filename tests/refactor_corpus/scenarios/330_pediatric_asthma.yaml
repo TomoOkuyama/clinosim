@@ -1,0 +1,10 @@
+# A child below the pediatric upper age: the height drawn from the growth chart
+# (activator). The CIF writer's snapshot height of a mid-simulation newborn needs
+# a later stay of a baby born in the run; only a cohort reaches it.
+id: pediatric_asthma
+disease: asthma_exacerbation
+severity: moderate
+archetype: smooth_recovery
+patient: {age: 6, sex: M}
+expect:
+  all: [anthropometry.pediatric.height_params]

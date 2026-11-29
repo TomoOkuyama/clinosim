@@ -1,0 +1,18 @@
+# --- ED-only visits ---------------------------------------------------------
+# The ED simulator charts the arrival vital signs of a visit (a pain axis
+# floors the score) and reassesses before a treat-and-release; an opioid
+# overdose lowers the consciousness axis (Issue #4003).
+id: ed_visit_pain
+kind: ed_visit
+condition: rib_fracture
+patient: {age: 58, sex: M}
+expect:
+  all:
+    - ed.arrival_vitals.recorded
+    - ed_arrival_vitals.recorded
+    - ed_arrival_vitals.pain_axis_floor
+    - ed.procedures.rooming_offset
+    - ed.reassessment.recorded
+    - avpu.caller.ed_arrival
+    - avpu.caller.ed_reassessment
+    - avpu.band.alert

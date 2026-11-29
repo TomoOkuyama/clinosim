@@ -1,0 +1,7 @@
+id: ed_visit_overdose
+kind: ed_visit
+condition: opioid_overdose
+patient: {age: 34, sex: M}
+expect:
+  all: [ed.arrival_vitals.recorded, avpu.caller.ed_arrival]
+  JP: [avpu.band.consciousness_axis]

@@ -1,0 +1,10 @@
+# A snapshot more than the naming window after the birth: the newborn's given
+# name is sampled from the locale name pool (before it, the field stays empty).
+id: deliveries_named_newborns
+kind: delivery
+count: 6
+mother_age: 29
+delivered_at: "2025-09-15T10:00:00"
+snapshot_date: "2026-06-30"
+expect:
+  all: [newborn.given_name.sampled]

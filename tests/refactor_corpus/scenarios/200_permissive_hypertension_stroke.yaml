@@ -1,0 +1,8 @@
+id: permissive_hypertension_stroke
+disease: cerebral_infarction
+severity: moderate
+archetype: smooth_recovery
+patient: {age: 74, sex: M, chronic_conditions: [I10]}
+expect:
+  all: [order.permissive_hypertension.window, order.permissive_hypertension.hold, order.maintenance_iv_fluid.name_matched]
+  US: [order.maintenance_iv_fluid.stopped, order.maintenance_iv_fluid.stop_seen]

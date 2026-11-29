@@ -5,7 +5,7 @@
 #   scripts/refactor-diff.sh <base> <head>
 #
 # For each commit (any git revision), in a detached worktree of its own:
-#   1. the forced-scenario corpus (tests/refactor_corpus/scenarios.yaml),
+#   1. the forced-scenario corpus (tests/refactor_corpus/scenarios/, one file per scenario),
 #      US and JP: one forced stay per path a refactoring may move;
 #   2. a US and a JP cohort: seed 42, population $REFACTOR_DIFF_POPULATION
 #      (default 200, at most 300), 2025-07-01 to 2026-06-30;
@@ -83,7 +83,8 @@ if [ ! -f "$WORK/wt-head/tests/refactor_corpus/run_corpus.py" ]; then
     exit 2
 fi
 mkdir -p "$WORK/corpus"
-cp "$WORK/wt-head/tests/refactor_corpus/run_corpus.py" "$WORK/wt-head/tests/refactor_corpus/scenarios.yaml" "$WORK/corpus/"
+cp "$WORK/wt-head/tests/refactor_corpus/run_corpus.py" "$WORK/corpus/"
+cp -R "$WORK/wt-head/tests/refactor_corpus/scenarios" "$WORK/corpus/scenarios"
 RUNNER="$WORK/corpus/run_corpus.py"
 
 generate() {

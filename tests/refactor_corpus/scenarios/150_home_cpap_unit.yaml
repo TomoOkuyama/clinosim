@@ -1,0 +1,7 @@
+# A home device: a CPAP unit of a patient with obstructive sleep apnea (Issue #4000).
+id: home_cpap_unit
+disease: bacterial_pneumonia
+severity: moderate
+patient: {age: 60, sex: M, chronic_conditions: [G47.30]}
+expect:
+  all: [device.home_device.placed]

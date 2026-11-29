@@ -1,0 +1,8 @@
+id: avpu_terminal_course
+disease: sepsis
+severity: severe
+archetype: sudden_deterioration
+patient: {age: 88, sex: M}
+countries: [JP]
+expect:
+  all: [avpu.caller.terminal_course]

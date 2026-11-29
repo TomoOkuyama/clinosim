@@ -1,0 +1,11 @@
+id: ketoacidosis_transition
+disease: diabetic_ketoacidosis
+severity: moderate
+patient: {age: 34, sex: F}
+expect:
+  all:
+    - response.ketoacidosis.subcutaneous_transition
+    - ketoacidosis.resolution.evaluated
+    - ketoacidosis.transition.insulin_infusion_running
+    - ketoacidosis.basal_regimen.found
+    - ketoacidosis.infusions.stopped

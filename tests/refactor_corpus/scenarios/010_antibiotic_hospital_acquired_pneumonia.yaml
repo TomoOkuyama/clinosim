@@ -1,0 +1,9 @@
+# --- complication action kinds ---------------------------------------------
+id: antibiotic_hospital_acquired_pneumonia
+disease: bacterial_pneumonia
+severity: moderate
+archetype: smooth_recovery
+patient: {age: 72, sex: M}
+force_complications: [{name: hospital_acquired_pneumonia, day: 2}]
+expect:
+  all: [complication.antibiotic.ordered, admission.via_ed, log.event.hai.enricher_run, enricher.context.post_encounter.inpatient]

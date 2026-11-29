@@ -1,0 +1,18 @@
+# --- level of consciousness (AVPU) of the stay --------------------------------
+# A stay admitted through the ED charts the triage arrival set, then the
+# ward readings with their day-stable level; a complication that lowers the
+# consciousness axis rewrites the level of the readings after its onset, and
+# the last readings of a death are re-derived (Issue #4003).
+id: avpu_ward_and_arrival
+disease: acute_kidney_injury
+severity: moderate
+archetype: treatment_resistant
+patient: {age: 79, sex: M}
+force_complications: [{name: uremic_encephalopathy, day: 3}]
+expect:
+  all:
+    - triage.arrival_vitals.recorded
+    - avpu.caller.ed_arrival
+    - avpu.caller.ward_day_stable
+    - avpu.caller.ward_reading
+    - avpu.caller.complication_rewrite

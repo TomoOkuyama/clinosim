@@ -1,0 +1,8 @@
+id: hemorrhagic_stroke_vte_withhold
+disease: hemorrhagic_stroke
+severity: moderate
+archetype: treatment_resistant
+patient: {age: 69, sex: M}
+force_complications: [{name: dvt, day: 3}]
+expect:
+  all: [complication.action.start_anticoagulation_cautiously]

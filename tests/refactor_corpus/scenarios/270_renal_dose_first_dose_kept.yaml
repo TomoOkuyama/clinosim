@@ -1,0 +1,8 @@
+id: renal_dose_first_dose_kept
+disease: sepsis
+severity: severe
+archetype: gradual_deterioration
+patient: {age: 80, sex: M, chronic_conditions: [N18]}
+expect:
+  all: [renal.antibiotic_dose.adjusted]
+  US: [renal.antibiotic_dose.first_dose_kept]

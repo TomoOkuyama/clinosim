@@ -1,0 +1,11 @@
+id: c_difficile_course
+disease: bacterial_pneumonia
+severity: moderate
+archetype: treatment_resistant
+patient: {age: 70, sex: F}
+force_complications: [{name: c_diff_colitis, day: 5}]
+expect:
+  all:
+    - complication.treatment.start_oral_vancomycin
+    - complication.stop_markers.stop_offending_antibiotic
+    - stop_marker.complication_stopped_antibiotic_classes.found

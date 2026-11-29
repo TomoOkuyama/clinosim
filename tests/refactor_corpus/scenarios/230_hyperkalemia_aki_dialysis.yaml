@@ -1,0 +1,10 @@
+id: hyperkalemia_aki_dialysis
+disease: acute_kidney_injury
+severity: severe
+patient: {age: 73, sex: M}
+expect:
+  all:
+    - response.hyperkalemia.order_set
+    - response.renal_replacement.session
+    - discharge.held.findings_unresolved
+    - discharge.ceiling_extended

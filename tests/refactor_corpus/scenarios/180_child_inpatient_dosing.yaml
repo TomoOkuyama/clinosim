@@ -1,0 +1,9 @@
+# --- order helpers: route, child dosing, maintenance IV fluid, permissive hypertension (Issue #3999)
+id: child_inpatient_dosing
+disease: bacterial_pneumonia
+severity: moderate
+archetype: smooth_recovery
+patient: {age: 4, sex: M}
+expect:
+  all: [order.route.determined, order.route.enrichment, order.child_dosing.minor, order.child_dosing.inpatient, order.child_dosing.order_redosed, order.child_dosing.discharge]
+  JP: [order.maintenance_iv_fluid.stopped, order.maintenance_iv_fluid.stop_seen]

@@ -1,0 +1,7 @@
+id: lactate_and_aki_dose_holds
+disease: bacterial_pneumonia
+severity: severe
+archetype: gradual_deterioration
+patient: {age: 68, sex: F, chronic_conditions: [E11.9]}
+expect:
+  all: [mar_hold.lactate, mar_hold.aki]

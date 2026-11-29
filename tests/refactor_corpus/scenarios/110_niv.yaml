@@ -1,0 +1,7 @@
+id: niv
+disease: copd_exacerbation
+severity: severe
+patient: {age: 75, sex: M}
+force_complications: [{name: respiratory_failure_requiring_niv, day: 1}]
+expect:
+  all: [complication.niv.started, discharge.held.ventilation]
