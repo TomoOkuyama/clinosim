@@ -71,7 +71,7 @@ from clinosim.modules.output.fhir_r4.procedures.procedures import (
     _resolve_procedure_id,
     procedure_reason_codes,
 )
-from clinosim.modules.triage.engine import admitted_ed_stay
+from clinosim.modules.triage.engine import ed_arrival
 from clinosim.types.encounter import ED_DEPARTMENT_ID, ED_WARD_ID
 
 
@@ -100,7 +100,7 @@ def _make_synth_ed_enc_dict(
         else getattr(imp_enc, "admission_datetime", "")
     )
     _imp_adm_str = str(_imp_adm) if _imp_adm else ""
-    # The ED phase is [admission - admitted_ed_stay(), admission] (Issue #3243).
+    # The ED phase is [ed_arrival(admission), admission] (Issue #3243).
     _ed_end_str = _imp_adm_str
     _ed_start_str = ""
     try:
@@ -108,7 +108,7 @@ def _make_synth_ed_enc_dict(
 
         if _imp_adm_str and "T" in _imp_adm_str:
             _dt0 = _dt.fromisoformat(_imp_adm_str.replace("Z", "+00:00"))
-            _ed_start_str = (_dt0 - admitted_ed_stay()).isoformat()
+            _ed_start_str = ed_arrival(_dt0).isoformat()
     except (ValueError, TypeError):
         pass
     # Issue #3874: the ED phase is attended by the ED physician of the stay;

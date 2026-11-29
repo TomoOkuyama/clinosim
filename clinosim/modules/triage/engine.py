@@ -6,7 +6,7 @@ POST_ENCOUNTER enricher entry:triage_enricher(Task 3)。
 
 from __future__ import annotations
 
-from datetime import timedelta
+from datetime import datetime, timedelta
 from functools import lru_cache
 from pathlib import Path
 from typing import Any
@@ -149,6 +149,20 @@ def admitted_ed_stay() -> timedelta:
     return timedelta(minutes=int(load_triage_protocols()["admitted_ed_stay_minutes"]))
 
 
+def ed_phase_window(admission: datetime) -> tuple[datetime, datetime]:
+    """The two instants of the ED phase of a via-ED admission:
+    ``(admission - admitted_ed_stay(), admission)`` (Issue #4137). Whether the
+    end belongs to the phase (closed ``[start, end]`` or half-open
+    ``[start, end)``) is the caller's comparison, pending the encounter-window
+    work."""
+    return admission - admitted_ed_stay(), admission
+
+
+def ed_arrival(admission: datetime) -> datetime:
+    """The ED arrival of a via-ED admission, the start of ``ed_phase_window``."""
+    return ed_phase_window(admission)[0]
+
+
 def pick_triage_level(
     severity: str, level_system: str, rng: np.random.Generator, bounds: tuple[int, int] = (1, 5)
 ) -> str:
@@ -252,7 +266,6 @@ def pick_arrival_mode(severity: str, rng: np.random.Generator) -> str:
 # POST_ENCOUNTER enricher (Task 3)
 # ---------------------------------------------------------------------------
 
-from datetime import datetime  # noqa: E402 — kept here to avoid circular import at module top
 
 from clinosim.modules._shared import (  # noqa: E402
     ED_TRIAGE_DATA_SOURCE,
@@ -445,7 +458,7 @@ def triage_enricher(ctx: Any) -> None:
                 # Issue #3874: an ED physician attends the ED phase (RNG-free pick).
                 enc.ed_physician_id = assign_ed_physician(roster, enc_id)
             if admitted and triage_time is not None:
-                triage_time = triage_time - admitted_ed_stay()
+                triage_time = ed_arrival(triage_time)
                 _record_ed_arrival_vitals(ctx, record, enc, triage_time, rng)
             drawn = pick_triage_level(severity, level_system, rng, condition_triage_bounds(record))
             level = str(triage_level(record, enc, int(drawn)))

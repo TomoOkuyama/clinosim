@@ -54,7 +54,7 @@ note, while the inpatient Encounter keeps the admitting specialist
 
 - **In scope**: `triage_enricher` (POST_ENCOUNTER order=93,
   ED visits and via-ED admissions); `admitted_ed_stay()` — the ED phase of
-  a via-ED admission, shared with the document engine and the FHIR bridge
+  a via-ED admission, and `ed_phase_window(admission)` / `ed_arrival(admission)` — its two instants, the one place the window is derived, shared with the document engine and the FHIR bridge
   Encounter; `pick_triage_level(severity, level_system, rng)` —
   YAML weight table by severity (shared by JTAS and ESI), restricted
   to the condition bounds; `triage_scale(country)` — the level system of
@@ -90,6 +90,8 @@ from clinosim.modules.triage.engine import (
     triage_level,                # (record, enc, drawn) -> final level
     triage_level_cap,            # (vitals) -> least-urgent level allowed
     admitted_ed_stay,            # () -> timedelta, ED phase before a via-ED admission
+    ed_phase_window,             # (admission) -> (admission - admitted_ed_stay(), admission); the comparison convention is the caller's
+    ed_arrival,                  # (admission) -> start of ed_phase_window
     load_triage_protocols,       # () -> dict (@lru_cache, TriageProtocols-validated)
 )
 from clinosim.modules.triage.arrival_vitals import (

@@ -48,7 +48,8 @@ Encounter は入院を担当する専門医のままである (Issue #3874)。
 ## Scope
 
 - **In scope**: `triage_enricher` (POST_ENCOUNTER order=93、ED
-  受診と ED 経由入院)、`admitted_ed_stay()` — ED 経由入院の ED 滞在
+  受診と ED 経由入院)、`admitted_ed_stay()` — ED 経由入院の ED 滞在、
+  `ed_phase_window(admission)` / `ed_arrival(admission)` — その 2 つの時刻 (窓の導出はここ 1 か所)
   (document engine と FHIR bridge Encounter が共用)、`pick_triage_level(severity, level_system, rng)` — YAML
   weight 表 (severity 別、JTAS と ESI で共通、condition の範囲に制限)、
   `triage_scale(country)` — 国プロファイルが指名する尺度
@@ -84,6 +85,8 @@ from clinosim.modules.triage.engine import (
     has_high_risk_order,         # (record, orders) -> bool
     triage_level,                # (record, enc, drawn) -> 最終 level
     admitted_ed_stay,            # () -> timedelta、ED 経由入院の入院前 ED 滞在
+    ed_phase_window,             # (admission) -> (admission - admitted_ed_stay(), admission)。端を含むかは呼び出し側の比較に従う
+    ed_arrival,                  # (admission) -> ed_phase_window の開始
     triage_level_cap,            # (vitals) -> 許容される最非緊急 level
     load_triage_protocols,       # () -> dict (@lru_cache、TriageProtocols 検証済)
 )

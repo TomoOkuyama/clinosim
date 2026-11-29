@@ -56,7 +56,7 @@ from clinosim.modules.population.condition_mutex import (
     is_complicated_diabetes_code,
     redundant_uncomplicated_diabetes_indices,
 )
-from clinosim.modules.triage.engine import admitted_ed_stay
+from clinosim.modules.triage.engine import ed_arrival
 
 # Condition.stage.summary SNOMED coding for staging systems with an unambiguous,
 # authoritatively-verified (tx.fhir.org $lookup) SNOMED CT concept. Keys are the
@@ -293,7 +293,7 @@ def record_first_start(record: dict) -> str:
     """Earliest Encounter start of one CIF record (ISO string, "" if none).
 
     A via-ED stay starts at the ED arrival (the bridge Encounter's start),
-    ``admitted_ed_stay()`` before the admission (Issue #3694)."""
+    ``ed_arrival(admission)`` (Issue #3694)."""
     best: tuple[datetime, str] | None = None
     for enc in record.get("encounters") or []:
         raw = str(get_attr_or_key(enc, "admission_datetime", "") or "")
@@ -301,7 +301,7 @@ def record_first_start(record: dict) -> str:
         if parsed is None:
             continue
         if admitted_via_ed(enc):
-            parsed = parsed - admitted_ed_stay()
+            parsed = ed_arrival(parsed)
             raw = parsed.isoformat()
         if best is None or parsed < best[0]:
             best = (parsed, raw)
