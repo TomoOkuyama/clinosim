@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from clinosim.modules.imaging.engine import resolve_imaging_procedure_code_key, load_body_sites
+from clinosim.modules.imaging.engine import load_body_sites, resolve_imaging_procedure_code_key
 from clinosim.modules.imaging.inference import infer_imaging_metadata
 
 pytestmark = pytest.mark.unit
