@@ -2,9 +2,16 @@
 
 from clinosim.modules.encounter.temporal_allowances import (
     TIMED_ITEM_CLASSES,
+    ItemClassAllowances,
     TemporalAllowance,
     TemporalAllowanceTable,
     load_temporal_allowances,
 )
 
-__all__ = ["TIMED_ITEM_CLASSES", "TemporalAllowance", "TemporalAllowanceTable", "load_temporal_allowances"]
+__all__ = [
+    "TIMED_ITEM_CLASSES",
+    "ItemClassAllowances",
+    "TemporalAllowance",
+    "TemporalAllowanceTable",
+    "load_temporal_allowances",
+]

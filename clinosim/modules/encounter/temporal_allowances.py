@@ -12,6 +12,7 @@ listed gets no allowance. The file is in a subdirectory because every
 from __future__ import annotations
 
 import re
+from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
 from typing import Literal
@@ -100,22 +101,45 @@ class TemporalAllowance(BaseModel):
         return self
 
 
+@dataclass(frozen=True)
+class ItemClassAllowances:
+    """The allowances of one item class: one entry, or entries for disjoint encounter types (Issue #4067)."""
+
+    item_class: str
+    entries: tuple[TemporalAllowance, ...]
+
+    def hours_for(self, encounter_type: str) -> float:
+        """The bound of the entry that applies to ``encounter_type`` (0: none applies)."""
+        return max((a.hours_for(encounter_type) for a in self.entries), default=0.0)
+
+
 class TemporalAllowanceTable(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
 
     allowances: list[TemporalAllowance]
 
     @model_validator(mode="after")
-    def _one_per_class(self) -> TemporalAllowanceTable:
-        names = [a.item_class for a in self.allowances]
-        doubled = sorted({n for n in names if names.count(n) > 1})
+    def _one_per_class_and_type(self) -> TemporalAllowanceTable:
+        """One entry per item class and encounter type: entries of one class name
+        disjoint encounter types, and an entry without types (every type) is alone."""
+        doubled: set[str] = set()
+        for name in {a.item_class for a in self.allowances}:
+            entries = [a for a in self.allowances if a.item_class == name]
+            types = [t for a in entries for t in a.encounter_types]
+            if len(entries) > 1 and (any(not a.encounter_types for a in entries) or len(types) != len(set(types))):
+                doubled.add(name)
         if doubled:
-            raise ValueError(f"more than one allowance for {doubled}")
+            raise ValueError(f"more than one allowance for {sorted(doubled)}")
         return self
+
+    def by_class(self) -> dict[str, ItemClassAllowances]:
+        """Item class -> its allowances, in file order."""
+        names = list(dict.fromkeys(a.item_class for a in self.allowances))
+        return {n: ItemClassAllowances(n, tuple(a for a in self.allowances if a.item_class == n)) for n in names}
 
 
 @lru_cache(maxsize=1)
-def load_temporal_allowances() -> dict[str, TemporalAllowance]:
-    """Item class -> its allowance (validated at load). A shared instance: do not mutate."""
+def load_temporal_allowances() -> dict[str, ItemClassAllowances]:
+    """Item class -> its allowances (validated at load). A shared instance: do not mutate."""
     data = load_validated_yaml(ALLOWANCES_FILE, TemporalAllowanceTable)
-    return {a.item_class: a for a in TemporalAllowanceTable.model_validate(data).allowances}
+    return TemporalAllowanceTable.model_validate(data).by_class()
