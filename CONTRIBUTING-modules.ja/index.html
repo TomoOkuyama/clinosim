@@ -3142,7 +3142,7 @@
 <h3 id="正準レイアウト-canonical-layout">正準レイアウト (canonical layout)<a class="headerlink" href="#正準レイアウト-canonical-layout" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>clinosim/modules/&lt;name&gt;/
 </span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>  __init__.py            &lt;- public API を __all__ で re-export (空にしない)
-</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>  engine.py              &lt;- pure-function 群。cross-module import を持たない
+</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>  engine.py              &lt;- pure-function 群。import してよい他モジュールは ## Dependencies に宣言した module の公開 API のみ
 </span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>  protocol.py            &lt;- (任意) YAML を Pydantic で validate して load
 </span><span id="__span-2-5"><a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>  reference_data/*.yaml  &lt;- データ駆動の定義 (Pydantic で検証)
 </span><span id="__span-2-6"><a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>  README.md              &lt;- 日本語 + 英語技術用語。## Dependencies を持つ
@@ -3294,7 +3294,7 @@ URI 等)を hard-coded literal で書かないこと。<strong>writer 側 module
 </span></code></pre></div>
 <p>enricher.py は <strong>不要</strong> (post_records enricher の登録なし)。<code>ENRICHER_SEED_OFFSETS</code> への登録も <strong>不要</strong> (RNG draw なし)。</p>
 <h3 id="canonical-なpure-function-enginemod-13-が手本">canonical な「pure-function engine」(MOD-13 が手本)<a class="headerlink" href="#canonical-なpure-function-enginemod-13-が手本" title="Permanent link">&para;</a></h3>
-<p><code>observation/engine.py</code> は <strong>cross-module import がゼロ</strong> で、physiology 値・RNG・sex / country など呼び出しごとの文脈をすべて関数引数で受け取ります。新規 engine はこれを手本にしてください。</p>
+<p><code>observation/engine.py</code> の cross-module import は <strong>1 つだけ</strong> (<code>order.stop_marker.is_stop_marker</code>、README に宣言済み) で、physiology 値・RNG・sex / country など呼び出しごとの文脈をすべて関数引数で受け取ります。新規 engine はこれを手本にしてください。</p>
 <div class="highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c1"># 良い例: 文脈は引数で受ける。clinosim.modules.* を import しない</span>
 </span><span id="__span-8-2"><a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="k">def</span><span class="w"> </span><span class="nf">generate_lab_result</span><span class="p">(</span><span class="n">lab_name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">true_value</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
 </span><span id="__span-8-3"><a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>                        <span class="n">rng</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">Generator</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span> <span class="o">|</span> <span class="nb">str</span><span class="p">:</span>
@@ -3317,7 +3317,7 @@ URI 等)を hard-coded literal で書かないこと。<strong>writer 側 module
 <p><strong>既知の負債:</strong> 41 モジュール中 16 の <code>__init__.py</code> がまだ空で、それらのモジュールの caller は submodule に直接到達しています。<strong>新規モジュールは <code>__init__.py</code> に public surface を <code>__all__</code> で re-export</strong> し (残り 25 モジュールと同様)、caller は <code>.engine</code> ではなく <code>from clinosim.modules.&lt;name&gt; import X</code> を使ってください。</p>
 </blockquote>
 <h3 id="readme-に--dependencies-を書く">README に <code>## Dependencies</code> を書く<a class="headerlink" href="#readme-に--dependencies-を書く" title="Permanent link">&para;</a></h3>
-<p>許可された依存先 (<code>clinosim/types/</code>, <code>clinosim/codes/</code>, <code>clinosim/locale/</code>, README に列挙した他モジュール) を <code>## Dependencies</code> (英語見出し、<code>identity/README.md</code> に合わせる) で明記します。</p>
+<p>許可された依存先 (<code>clinosim/types/</code>, <code>clinosim/codes/</code>, <code>clinosim/locale/</code>, README に列挙した他モジュール) を <code>## Dependencies</code> (英語見出し、<code>identity/README.md</code> に合わせる) で明記します。コードが import する module は、モジュールレベルでも関数内でも、使う名前とともに backtick で (例: <code>clinosim.modules.order</code>) すべて載せます。<code>tests/unit/docs/test_module_dependencies_declared.py</code> が、英語版・日本語版の README のどちらかに載っていなければ失敗します。他の module を import しない module はその旨 (例: 「他の <code>clinosim.modules.*</code> は import しない」) を書きます。edge の一覧は <code>python -m tests.unit.module_edges</code> で出せます。</p>
 <hr />
 <h2 id="データ生成の作法">データ生成の作法<a class="headerlink" href="#データ生成の作法" title="Permanent link">&para;</a></h2>
 <h3 id="決定論コントラクト-ad-16--ad-17">決定論コントラクト (AD-16 / AD-17)<a class="headerlink" href="#決定論コントラクト-ad-16--ad-17" title="Permanent link">&para;</a></h3>

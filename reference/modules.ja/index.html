@@ -2416,11 +2416,11 @@ Output surfaces / Testing / Ownership) に従う <code>README.md</code> +
 </table>
 <h2 id="tldr">TL;DR<a class="headerlink" href="#tldr" title="Permanent link">&para;</a></h2>
 <p>clinosim は population 駆動 / physiology ベースの合成 EHR data
-simulator。<code>clinosim/modules/</code> 配下 <strong>38 テーマ別モジュール</strong>を
+simulator。<code>clinosim/modules/</code> 配下 <strong>41 テーマ別モジュール</strong>を
 4 層に組織:</p>
 <ol>
 <li><strong>Foundation</strong> — <code>clinosim/codes/</code> + <code>clinosim/locale/</code> +
-   <code>clinosim/types/</code> (clinosim 内相互依存なし)。</li>
+   <code>clinosim/types/</code> (domain module も simulator も import しない。基盤どうしは相互に import する: <code>codes</code>・<code>locale</code>・<code>types</code> が <code>countries</code> / <code>country_profile</code> を、<code>codes</code> と <code>locale</code> が互いを使う)。</li>
 <li><strong>Simulation</strong> — physiology → observation → order →
    clinical_course → encounter / patient activation。</li>
 <li><strong>Enrichment</strong> — <code>clinosim/simulator/enrichers.py</code> に登録された
@@ -2436,7 +2436,7 @@ framework (現在 registry 登録済み 6 per-module plug-in: <code>antibiotic</
 <code>document</code>, <code>hai</code>, <code>imaging</code>, <code>order</code>, <code>triage</code>。加えて registry 未登録の
 単独 <code>drug_safety</code> audit helper) が本目標を守る load-bearing 検証 gate。</p>
 <h2 id="レイヤー構造">レイヤー構造<a class="headerlink" href="#レイヤー構造" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>┌─ Foundation (clinosim 相互依存なし) ─────────────────────┐
+<div class="highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>┌─ Foundation (modules / simulator を import しない) ──────┐
 </span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>│  clinosim/codes/       国際コード体系                    │
 </span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>│  clinosim/locale/      国別データ                        │
 </span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>│  clinosim/types/       共有データ型                      │
@@ -2451,59 +2451,63 @@ framework (現在 registry 登録済み 6 per-module plug-in: <code>antibiotic</
 </span><span id="__span-0-13"><a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>│  procedure    手術 + bedside 処置 + rehab                │
 </span><span id="__span-0-14"><a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>│  encounter    入院 / ED / 外来 YAML protocol             │
 </span><span id="__span-0-15"><a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>│  disease      36 疾患 YAML protocol                      │
-</span><span id="__span-0-16"><a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>└──────────────────────────────────────────────────────────┘
-</span><span id="__span-0-17"><a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>            ↓                ↓               ↓
-</span><span id="__span-0-18"><a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a>┌─ Population &amp; activation ────────────────────────────────┐
-</span><span id="__span-0-19"><a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a>│  population   demographics + life event + 死亡           │
-</span><span id="__span-0-20"><a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a>│  patient      Layer 1 → Layer 2 activation               │
-</span><span id="__span-0-21"><a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a>│  identity     JP 保険 + national ID (opt-in)             │
-</span><span id="__span-0-22"><a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a>│  pediatric    小児 encounter 発生 (Issue #760)           │
-</span><span id="__span-0-23"><a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a>│  staff        roster + practitioner assignment           │
-</span><span id="__span-0-24"><a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a>│  facility     病院運用 state + queueing                  │
-</span><span id="__span-0-25"><a id="__codelineno-0-25" name="__codelineno-0-25" href="#__codelineno-0-25"></a>│  healthcare_system  国 config loader                     │
-</span><span id="__span-0-26"><a id="__codelineno-0-26" name="__codelineno-0-26" href="#__codelineno-0-26"></a>│  family_history  第 1 度近親 疾患歴                      │
-</span><span id="__span-0-27"><a id="__codelineno-0-27" name="__codelineno-0-27" href="#__codelineno-0-27"></a>│  sdoh         smoking + alcohol 参照 (data-only)         │
-</span><span id="__span-0-28"><a id="__codelineno-0-28" name="__codelineno-0-28" href="#__codelineno-0-28"></a>└──────────────────────────────────────────────────────────┘
-</span><span id="__span-0-29"><a id="__codelineno-0-29" name="__codelineno-0-29" href="#__codelineno-0-29"></a>            ↓                ↓               ↓
-</span><span id="__span-0-30"><a id="__codelineno-0-30" name="__codelineno-0-30" href="#__codelineno-0-30"></a>┌─ Enrichment ─────────────────────────────────────────────┐
-</span><span id="__span-0-31"><a id="__codelineno-0-31" name="__codelineno-0-31" href="#__codelineno-0-31"></a>│  POST_POPULATION stage (患者単位、demographics 後):      │
-</span><span id="__span-0-32"><a id="__codelineno-0-32" name="__codelineno-0-32" href="#__codelineno-0-32"></a>│  allergy(10)      15% 全体 gate + category-weighted allergen│
-</span><span id="__span-0-33"><a id="__codelineno-0-33" name="__codelineno-0-33" href="#__codelineno-0-33"></a>│  identity(10)     JP 保険 + national ID (JP gate)        │
-</span><span id="__span-0-34"><a id="__codelineno-0-34" name="__codelineno-0-34" href="#__codelineno-0-34"></a>│  metabolic(15-18) BMI 由来 E66 / E88.81 / K76.0 / G47.30 │
-</span><span id="__span-0-35"><a id="__codelineno-0-35" name="__codelineno-0-35" href="#__codelineno-0-35"></a>│                                                          │
-</span><span id="__span-0-36"><a id="__codelineno-0-36" name="__codelineno-0-36" href="#__codelineno-0-36"></a>│  POST_ENCOUNTER stage (encounter 単位、loop 後):         │
-</span><span id="__span-0-37"><a id="__codelineno-0-37" name="__codelineno-0-37" href="#__codelineno-0-37"></a>│  device(70)       CVC / catheter / ventilator 配置       │
-</span><span id="__span-0-38"><a id="__codelineno-0-38" name="__codelineno-0-38" href="#__codelineno-0-38"></a>│  prophylaxis(75)  DVT/VTE 化学的予防 (48h 以上の入院)    │
-</span><span id="__span-0-39"><a id="__codelineno-0-39" name="__codelineno-0-39" href="#__codelineno-0-39"></a>│  hai(80)          CLABSI / CAUTI / VAP + Phase 3a WBC/CRP│
-</span><span id="__span-0-40"><a id="__codelineno-0-40" name="__codelineno-0-40" href="#__codelineno-0-40"></a>│  antibiotic(85)   HAI empirical + narrow de-escalation   │
-</span><span id="__span-0-41"><a id="__codelineno-0-41" name="__codelineno-0-41" href="#__codelineno-0-41"></a>│  imaging(90)      ImagingStudy metadata chain (AD-62)    │
-</span><span id="__span-0-42"><a id="__codelineno-0-42" name="__codelineno-0-42" href="#__codelineno-0-42"></a>│  discontinue_flip(91)  DISCONTINUE marker → STOPPED      │
-</span><span id="__span-0-43"><a id="__codelineno-0-43" name="__codelineno-0-43" href="#__codelineno-0-43"></a>│  supersede_orders(91)  superseded order → STOPPED        │
-</span><span id="__span-0-44"><a id="__codelineno-0-44" name="__codelineno-0-44" href="#__codelineno-0-44"></a>│  newborn(92)      出生入院ワークアップ (Vit K / screen)  │
-</span><span id="__span-0-45"><a id="__codelineno-0-45" name="__codelineno-0-45" href="#__codelineno-0-45"></a>│  triage(93)       JTAS/ESI level + arrival_mode (ED-only)│
-</span><span id="__span-0-46"><a id="__codelineno-0-46" name="__codelineno-0-46" href="#__codelineno-0-46"></a>│  lab_derived_dx(94)  KDIGO-3 Cr → N17.9 working dx       │
-</span><span id="__span-0-47"><a id="__codelineno-0-47" name="__codelineno-0-47" href="#__codelineno-0-47"></a>│  nursing_assignment(94)   主担当看護師                   │
-</span><span id="__span-0-48"><a id="__codelineno-0-48" name="__codelineno-0-48" href="#__codelineno-0-48"></a>│  document(95)     ClinicalDocument stub + ClinicalImpression│
-</span><span id="__span-0-49"><a id="__codelineno-0-49" name="__codelineno-0-49" href="#__codelineno-0-49"></a>│                                                          │
-</span><span id="__span-0-50"><a id="__codelineno-0-50" name="__codelineno-0-50" href="#__codelineno-0-50"></a>│  POST_RECORDS stage (cross-record、全 record 後):        │
-</span><span id="__span-0-51"><a id="__codelineno-0-51" name="__codelineno-0-51" href="#__codelineno-0-51"></a>│  nursing(20)      NEWS2 / GCS / Braden / Morse           │
-</span><span id="__span-0-52"><a id="__codelineno-0-52" name="__codelineno-0-52" href="#__codelineno-0-52"></a>│                   (observation-layer の nursing_flowsheets、│
-</span><span id="__span-0-53"><a id="__codelineno-0-53" name="__codelineno-0-53" href="#__codelineno-0-53"></a>│                   nursing_assignment とは別)             │
-</span><span id="__span-0-54"><a id="__codelineno-0-54" name="__codelineno-0-54" href="#__codelineno-0-54"></a>│  immunization(30) CVX ワクチン接種歴                     │
-</span><span id="__span-0-55"><a id="__codelineno-0-55" name="__codelineno-0-55" href="#__codelineno-0-55"></a>│  family_history(40) 第 1 度近親歴                        │
-</span><span id="__span-0-56"><a id="__codelineno-0-56" name="__codelineno-0-56" href="#__codelineno-0-56"></a>│  code_status(50)  DNR / Full Code 蘇生方針               │
-</span><span id="__span-0-57"><a id="__codelineno-0-57" name="__codelineno-0-57" href="#__codelineno-0-57"></a>│  resuscitation(55) 蘇生処置を行う院内死亡の CPR・投与    │
-</span><span id="__span-0-58"><a id="__codelineno-0-58" name="__codelineno-0-58" href="#__codelineno-0-58"></a>│  care_level(60)   JP 要介護度 (JP 限定)                  │
-</span><span id="__span-0-59"><a id="__codelineno-0-59" name="__codelineno-0-59" href="#__codelineno-0-59"></a>│  medication_monitoring(65) 慢性薬 → labs (Issue #757)    │
-</span><span id="__span-0-60"><a id="__codelineno-0-60" name="__codelineno-0-60" href="#__codelineno-0-60"></a>│  health_checkup(70) JP 事業者健診 (JP 限定、opt-in)      │
-</span><span id="__span-0-61"><a id="__codelineno-0-61" name="__codelineno-0-61" href="#__codelineno-0-61"></a>│  stage_refresh(900) 慢性疾患 stage を最新検査値で再記述  │
-</span><span id="__span-0-62"><a id="__codelineno-0-62" name="__codelineno-0-62" href="#__codelineno-0-62"></a>└──────────────────────────────────────────────────────────┘
-</span><span id="__span-0-63"><a id="__codelineno-0-63" name="__codelineno-0-63" href="#__codelineno-0-63"></a>            ↓                ↓               ↓
-</span><span id="__span-0-64"><a id="__codelineno-0-64" name="__codelineno-0-64" href="#__codelineno-0-64"></a>┌─ Output ─────────────────────────────────────────────────┐
-</span><span id="__span-0-65"><a id="__codelineno-0-65" name="__codelineno-0-65" href="#__codelineno-0-65"></a>│  output       CIF → FHIR R4 NDJSON / CSV アダプタ        │
-</span><span id="__span-0-66"><a id="__codelineno-0-66" name="__codelineno-0-66" href="#__codelineno-0-66"></a>│  llm_service  optional narrative 生成 (Stage 2)          │
-</span><span id="__span-0-67"><a id="__codelineno-0-67" name="__codelineno-0-67" href="#__codelineno-0-67"></a>│  validator    realism benchmark + consistency check      │
-</span><span id="__span-0-68"><a id="__codelineno-0-68" name="__codelineno-0-68" href="#__codelineno-0-68"></a>└──────────────────────────────────────────────────────────┘
+</span><span id="__span-0-16"><a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>│  renal        抗菌薬の腎用量帯 + AKI 対応 + 腎代替療法    │
+</span><span id="__span-0-17"><a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>│  critical_care  酸素投与 + ICU 昇降 + ショック判定        │
+</span><span id="__span-0-18"><a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a>│  drug_safety  禁忌ゲート + 代替薬置換 (ライブラリ)       │
+</span><span id="__span-0-19"><a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a>│  longitudinal 年単位の慢性疾患 trajectory                │
+</span><span id="__span-0-20"><a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a>└──────────────────────────────────────────────────────────┘
+</span><span id="__span-0-21"><a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a>            ↓                ↓               ↓
+</span><span id="__span-0-22"><a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a>┌─ Population &amp; activation ────────────────────────────────┐
+</span><span id="__span-0-23"><a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a>│  population   demographics + life event + 死亡           │
+</span><span id="__span-0-24"><a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a>│  patient      Layer 1 → Layer 2 activation               │
+</span><span id="__span-0-25"><a id="__codelineno-0-25" name="__codelineno-0-25" href="#__codelineno-0-25"></a>│  identity     JP 保険 + national ID (opt-in)             │
+</span><span id="__span-0-26"><a id="__codelineno-0-26" name="__codelineno-0-26" href="#__codelineno-0-26"></a>│  pediatric    小児 encounter 発生 (Issue #760)           │
+</span><span id="__span-0-27"><a id="__codelineno-0-27" name="__codelineno-0-27" href="#__codelineno-0-27"></a>│  staff        roster + practitioner assignment           │
+</span><span id="__span-0-28"><a id="__codelineno-0-28" name="__codelineno-0-28" href="#__codelineno-0-28"></a>│  facility     病院運用 state + queueing                  │
+</span><span id="__span-0-29"><a id="__codelineno-0-29" name="__codelineno-0-29" href="#__codelineno-0-29"></a>│  healthcare_system  国 config loader                     │
+</span><span id="__span-0-30"><a id="__codelineno-0-30" name="__codelineno-0-30" href="#__codelineno-0-30"></a>│  family_history  第 1 度近親 疾患歴                      │
+</span><span id="__span-0-31"><a id="__codelineno-0-31" name="__codelineno-0-31" href="#__codelineno-0-31"></a>│  sdoh         smoking + alcohol 参照 (data-only)         │
+</span><span id="__span-0-32"><a id="__codelineno-0-32" name="__codelineno-0-32" href="#__codelineno-0-32"></a>└──────────────────────────────────────────────────────────┘
+</span><span id="__span-0-33"><a id="__codelineno-0-33" name="__codelineno-0-33" href="#__codelineno-0-33"></a>            ↓                ↓               ↓
+</span><span id="__span-0-34"><a id="__codelineno-0-34" name="__codelineno-0-34" href="#__codelineno-0-34"></a>┌─ Enrichment ─────────────────────────────────────────────┐
+</span><span id="__span-0-35"><a id="__codelineno-0-35" name="__codelineno-0-35" href="#__codelineno-0-35"></a>│  POST_POPULATION stage (患者単位、demographics 後):      │
+</span><span id="__span-0-36"><a id="__codelineno-0-36" name="__codelineno-0-36" href="#__codelineno-0-36"></a>│  allergy(10)      15% 全体 gate + category-weighted allergen│
+</span><span id="__span-0-37"><a id="__codelineno-0-37" name="__codelineno-0-37" href="#__codelineno-0-37"></a>│  identity(10)     JP 保険 + national ID (JP gate)        │
+</span><span id="__span-0-38"><a id="__codelineno-0-38" name="__codelineno-0-38" href="#__codelineno-0-38"></a>│  metabolic(15-18) BMI 由来 E66 / E88.81 / K76.0 / G47.30 │
+</span><span id="__span-0-39"><a id="__codelineno-0-39" name="__codelineno-0-39" href="#__codelineno-0-39"></a>│                                                          │
+</span><span id="__span-0-40"><a id="__codelineno-0-40" name="__codelineno-0-40" href="#__codelineno-0-40"></a>│  POST_ENCOUNTER stage (encounter 単位、loop 後):         │
+</span><span id="__span-0-41"><a id="__codelineno-0-41" name="__codelineno-0-41" href="#__codelineno-0-41"></a>│  device(70)       CVC / catheter / ventilator 配置       │
+</span><span id="__span-0-42"><a id="__codelineno-0-42" name="__codelineno-0-42" href="#__codelineno-0-42"></a>│  prophylaxis(75)  DVT/VTE 化学的予防 (48h 以上の入院)    │
+</span><span id="__span-0-43"><a id="__codelineno-0-43" name="__codelineno-0-43" href="#__codelineno-0-43"></a>│  hai(80)          CLABSI / CAUTI / VAP + Phase 3a WBC/CRP│
+</span><span id="__span-0-44"><a id="__codelineno-0-44" name="__codelineno-0-44" href="#__codelineno-0-44"></a>│  antibiotic(85)   HAI empirical + narrow de-escalation   │
+</span><span id="__span-0-45"><a id="__codelineno-0-45" name="__codelineno-0-45" href="#__codelineno-0-45"></a>│  imaging(90)      ImagingStudy metadata chain (AD-62)    │
+</span><span id="__span-0-46"><a id="__codelineno-0-46" name="__codelineno-0-46" href="#__codelineno-0-46"></a>│  discontinue_flip(91)  DISCONTINUE marker → STOPPED      │
+</span><span id="__span-0-47"><a id="__codelineno-0-47" name="__codelineno-0-47" href="#__codelineno-0-47"></a>│  supersede_orders(91)  superseded order → STOPPED        │
+</span><span id="__span-0-48"><a id="__codelineno-0-48" name="__codelineno-0-48" href="#__codelineno-0-48"></a>│  newborn(92)      出生入院ワークアップ (Vit K / screen)  │
+</span><span id="__span-0-49"><a id="__codelineno-0-49" name="__codelineno-0-49" href="#__codelineno-0-49"></a>│  triage(93)       JTAS/ESI level + arrival_mode (ED-only)│
+</span><span id="__span-0-50"><a id="__codelineno-0-50" name="__codelineno-0-50" href="#__codelineno-0-50"></a>│  lab_derived_dx(94)  KDIGO-3 Cr → N17.9 working dx       │
+</span><span id="__span-0-51"><a id="__codelineno-0-51" name="__codelineno-0-51" href="#__codelineno-0-51"></a>│  nursing_assignment(94)   主担当看護師                   │
+</span><span id="__span-0-52"><a id="__codelineno-0-52" name="__codelineno-0-52" href="#__codelineno-0-52"></a>│  document(95)     ClinicalDocument stub + ClinicalImpression│
+</span><span id="__span-0-53"><a id="__codelineno-0-53" name="__codelineno-0-53" href="#__codelineno-0-53"></a>│                                                          │
+</span><span id="__span-0-54"><a id="__codelineno-0-54" name="__codelineno-0-54" href="#__codelineno-0-54"></a>│  POST_RECORDS stage (cross-record、全 record 後):        │
+</span><span id="__span-0-55"><a id="__codelineno-0-55" name="__codelineno-0-55" href="#__codelineno-0-55"></a>│  nursing(20)      NEWS2 / GCS / Braden / Morse           │
+</span><span id="__span-0-56"><a id="__codelineno-0-56" name="__codelineno-0-56" href="#__codelineno-0-56"></a>│                   (observation-layer の nursing_flowsheets、│
+</span><span id="__span-0-57"><a id="__codelineno-0-57" name="__codelineno-0-57" href="#__codelineno-0-57"></a>│                   nursing_assignment とは別)             │
+</span><span id="__span-0-58"><a id="__codelineno-0-58" name="__codelineno-0-58" href="#__codelineno-0-58"></a>│  immunization(30) CVX ワクチン接種歴                     │
+</span><span id="__span-0-59"><a id="__codelineno-0-59" name="__codelineno-0-59" href="#__codelineno-0-59"></a>│  family_history(40) 第 1 度近親歴                        │
+</span><span id="__span-0-60"><a id="__codelineno-0-60" name="__codelineno-0-60" href="#__codelineno-0-60"></a>│  code_status(50)  DNR / Full Code 蘇生方針               │
+</span><span id="__span-0-61"><a id="__codelineno-0-61" name="__codelineno-0-61" href="#__codelineno-0-61"></a>│  resuscitation(55) 蘇生処置を行う院内死亡の CPR・投与    │
+</span><span id="__span-0-62"><a id="__codelineno-0-62" name="__codelineno-0-62" href="#__codelineno-0-62"></a>│  care_level(60)   JP 要介護度 (JP 限定)                  │
+</span><span id="__span-0-63"><a id="__codelineno-0-63" name="__codelineno-0-63" href="#__codelineno-0-63"></a>│  medication_monitoring(65) 慢性薬 → labs (Issue #757)    │
+</span><span id="__span-0-64"><a id="__codelineno-0-64" name="__codelineno-0-64" href="#__codelineno-0-64"></a>│  health_checkup(70) JP 事業者健診 (JP 限定、opt-in)      │
+</span><span id="__span-0-65"><a id="__codelineno-0-65" name="__codelineno-0-65" href="#__codelineno-0-65"></a>│  stage_refresh(900) 慢性疾患 stage を最新検査値で再記述  │
+</span><span id="__span-0-66"><a id="__codelineno-0-66" name="__codelineno-0-66" href="#__codelineno-0-66"></a>└──────────────────────────────────────────────────────────┘
+</span><span id="__span-0-67"><a id="__codelineno-0-67" name="__codelineno-0-67" href="#__codelineno-0-67"></a>            ↓                ↓               ↓
+</span><span id="__span-0-68"><a id="__codelineno-0-68" name="__codelineno-0-68" href="#__codelineno-0-68"></a>┌─ Output ─────────────────────────────────────────────────┐
+</span><span id="__span-0-69"><a id="__codelineno-0-69" name="__codelineno-0-69" href="#__codelineno-0-69"></a>│  output       CIF → FHIR R4 NDJSON / CSV アダプタ        │
+</span><span id="__span-0-70"><a id="__codelineno-0-70" name="__codelineno-0-70" href="#__codelineno-0-70"></a>│  llm_service  optional narrative 生成 (Stage 2)          │
+</span><span id="__span-0-71"><a id="__codelineno-0-71" name="__codelineno-0-71" href="#__codelineno-0-71"></a>│  validator    realism benchmark + consistency check      │
+</span><span id="__span-0-72"><a id="__codelineno-0-72" name="__codelineno-0-72" href="#__codelineno-0-72"></a>└──────────────────────────────────────────────────────────┘
 </span></code></pre></div>
 <h2 id="モジュール索引">モジュール索引<a class="headerlink" href="#モジュール索引" title="Permanent link">&para;</a></h2>
 <p>計 41 モジュール (<code>clinosim/modules/</code> 配下 top-level package;
@@ -2789,7 +2793,7 @@ canonical 11-section 構造に従う per-module README にリンクする。</p>
 <tr>
 <td><a href="https://github.com/TomoOkuyama/clinosim/blob/master/clinosim/modules/drug_safety/README.ja.md">drug_safety</a></td>
 <td>class ベース禁忌併用 gate + 代替薬 substitution (Issue #1066)</td>
-<td>foundation</td>
+<td>simulation (library)</td>
 <td>— (deterministic lookup)</td>
 <td>— (library, enricher ではない)</td>
 </tr>
@@ -2826,99 +2830,150 @@ canonical 11-section 構造に従う per-module README にリンクする。</p>
 <p>Sub-seed offset は <a href="https://github.com/TomoOkuyama/clinosim/blob/master/clinosim/seeding.py"><code>clinosim/seeding.py</code></a> の
 <code>ENRICHER_SEED_OFFSETS</code> に定義された値。</p>
 <h2 id="依存関係ツリー">依存関係ツリー<a class="headerlink" href="#依存関係ツリー" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>codes/  (依存なし)
-</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>locale/  └── codes/
-</span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>types/  (依存なし)
-</span><span id="__span-1-4"><a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>
-</span><span id="__span-1-5"><a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>physiology/  └── types/
-</span><span id="__span-1-6"><a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>observation/  ├── physiology/, codes/, locale/
-</span><span id="__span-1-7"><a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>order/        └── observation/, codes/
-</span><span id="__span-1-8"><a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>clinical_course/  └── types/, _shared/  (physiology 非依存、StateChangeDirective で decouple)
-</span><span id="__span-1-9"><a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>critical_care/ └── types/, modules/physiology (perfusion_relative_to_baseline); simulator を import しない
-</span><span id="__span-1-10"><a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>renal/        └── codes/, types/, modules/drug_safety (hyperkalemia_rules), modules/population (encounter_anthropometry); simulator を import しない
-</span><span id="__span-1-11"><a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>diagnosis/    └── codes/
-</span><span id="__span-1-12"><a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>procedure/    └── codes/, locale/, types/, disease/acuity
-</span><span id="__span-1-13"><a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>encounter/    └── codes/, locale/
-</span><span id="__span-1-14"><a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>disease/      └── (自 Pydantic model、types/ 非依存)
-</span><span id="__span-1-15"><a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>
-</span><span id="__span-1-16"><a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a>population/   └── locale/, disease.severity, disease.protocol, pediatric.calendar
-</span><span id="__span-1-17"><a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a>patient/      ├── population/, codes/, locale/, physiology.engine (hba1c_from_glycemic_control)
-</span><span id="__span-1-18"><a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a>identity/     └── locale/, types/
-</span><span id="__span-1-19"><a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a>pediatric/    └── (population.LifeEvent、generate_pediatric_events 内で遅延 import)
-</span><span id="__span-1-20"><a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a>staff/        └── types/, locale.names
-</span><span id="__span-1-21"><a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a>facility/     └── types/
-</span><span id="__span-1-22"><a id="__codelineno-1-22" name="__codelineno-1-22" href="#__codelineno-1-22"></a>healthcare_system/  └── types.HealthcareSystemConfig
-</span><span id="__span-1-23"><a id="__codelineno-1-23" name="__codelineno-1-23" href="#__codelineno-1-23"></a>family_history/ ├── types/, codes/, locale/
-</span><span id="__span-1-24"><a id="__codelineno-1-24" name="__codelineno-1-24" href="#__codelineno-1-24"></a>sdoh/           └── codes/  (data-only variant、enricher なし)
-</span><span id="__span-1-25"><a id="__codelineno-1-25" name="__codelineno-1-25" href="#__codelineno-1-25"></a>
-</span><span id="__span-1-26"><a id="__codelineno-1-26" name="__codelineno-1-26" href="#__codelineno-1-26"></a>allergy/        ├── types/, codes/
-</span><span id="__span-1-27"><a id="__codelineno-1-27" name="__codelineno-1-27" href="#__codelineno-1-27"></a>device/         ├── types/, codes/
-</span><span id="__span-1-28"><a id="__codelineno-1-28" name="__codelineno-1-28" href="#__codelineno-1-28"></a>hai/            ├── types/, codes/, modules/device, modules/antibiotic (ANTIBIOTIC_LOINC_LOOKUP), physiology.engine (Phase 3a lift)
-</span><span id="__span-1-29"><a id="__codelineno-1-29" name="__codelineno-1-29" href="#__codelineno-1-29"></a>antibiotic/     ├── types/, codes/, modules/observation (antibiotic_loinc_lookup)
-</span><span id="__span-1-30"><a id="__codelineno-1-30" name="__codelineno-1-30" href="#__codelineno-1-30"></a>imaging/        ├── types/, codes/, locale/, modules/order
-</span><span id="__span-1-31"><a id="__codelineno-1-31" name="__codelineno-1-31" href="#__codelineno-1-31"></a>triage/         ├── types/, codes/, locale/
-</span><span id="__span-1-32"><a id="__codelineno-1-32" name="__codelineno-1-32" href="#__codelineno-1-32"></a>nursing/        ├── types.staff/, seeding/  (Assignment 側; nursing_flowsheets は observation 側)
-</span><span id="__span-1-33"><a id="__codelineno-1-33" name="__codelineno-1-33" href="#__codelineno-1-33"></a>document/       ├── types/, codes/, locale/, modules/allergy, modules/triage
-</span><span id="__span-1-34"><a id="__codelineno-1-34" name="__codelineno-1-34" href="#__codelineno-1-34"></a>immunization/   ├── types.encounter (遅延 import)、codes/, locale/
-</span><span id="__span-1-35"><a id="__codelineno-1-35" name="__codelineno-1-35" href="#__codelineno-1-35"></a>code_status/    ├── codes/, locale/
-</span><span id="__span-1-36"><a id="__codelineno-1-36" name="__codelineno-1-36" href="#__codelineno-1-36"></a>care_level/     ├── codes/, locale/
-</span><span id="__span-1-37"><a id="__codelineno-1-37" name="__codelineno-1-37" href="#__codelineno-1-37"></a>monitoring/    ├── modules/observation.engine (generate_lab_result 等)
-</span><span id="__span-1-38"><a id="__codelineno-1-38" name="__codelineno-1-38" href="#__codelineno-1-38"></a>health_checkup/ ├── types.clinical + types.encounter、codes/
-</span><span id="__span-1-39"><a id="__codelineno-1-39" name="__codelineno-1-39" href="#__codelineno-1-39"></a>
-</span><span id="__span-1-40"><a id="__codelineno-1-40" name="__codelineno-1-40" href="#__codelineno-1-40"></a>output/         └── 全 module  (_BUNDLE_BUILDERS + registry 経由)
-</span><span id="__span-1-41"><a id="__codelineno-1-41" name="__codelineno-1-41" href="#__codelineno-1-41"></a>llm_service/    └── codes/  (leaf; providers/ は任意で boto3/httpx)
-</span><span id="__span-1-42"><a id="__codelineno-1-42" name="__codelineno-1-42" href="#__codelineno-1-42"></a>validator/      └── types/  (benchmarks は標準ライブラリのみ)
-</span><span id="__span-1-43"><a id="__codelineno-1-43" name="__codelineno-1-43" href="#__codelineno-1-43"></a>
-</span><span id="__span-1-44"><a id="__codelineno-1-44" name="__codelineno-1-44" href="#__codelineno-1-44"></a>simulator/  (top-level orchestration)
-</span><span id="__span-1-45"><a id="__codelineno-1-45" name="__codelineno-1-45" href="#__codelineno-1-45"></a>  ├── population/       (Layer 1)
-</span><span id="__span-1-46"><a id="__codelineno-1-46" name="__codelineno-1-46" href="#__codelineno-1-46"></a>  ├── patient/          (Layer 2 activation)
-</span><span id="__span-1-47"><a id="__codelineno-1-47" name="__codelineno-1-47" href="#__codelineno-1-47"></a>  ├── encounter/        (ED/外来 YAML)
-</span><span id="__span-1-48"><a id="__codelineno-1-48" name="__codelineno-1-48" href="#__codelineno-1-48"></a>  ├── disease/          (入院 YAML)
-</span><span id="__span-1-49"><a id="__codelineno-1-49" name="__codelineno-1-49" href="#__codelineno-1-49"></a>  ├── physiology/       (state + directive 適用)
-</span><span id="__span-1-50"><a id="__codelineno-1-50" name="__codelineno-1-50" href="#__codelineno-1-50"></a>  ├── observation/      (labs / vitals)
-</span><span id="__span-1-51"><a id="__codelineno-1-51" name="__codelineno-1-51" href="#__codelineno-1-51"></a>  ├── order/            (orders / MAR + panel_grouping)
-</span><span id="__span-1-52"><a id="__codelineno-1-52" name="__codelineno-1-52" href="#__codelineno-1-52"></a>  ├── clinical_course/  (日次進行)
-</span><span id="__span-1-53"><a id="__codelineno-1-53" name="__codelineno-1-53" href="#__codelineno-1-53"></a>  ├── diagnosis/        (working dx)
-</span><span id="__span-1-54"><a id="__codelineno-1-54" name="__codelineno-1-54" href="#__codelineno-1-54"></a>  ├── procedure/        (手術 / bedside / rehab)
-</span><span id="__span-1-55"><a id="__codelineno-1-55" name="__codelineno-1-55" href="#__codelineno-1-55"></a>  ├── staff/            (assignment)
-</span><span id="__span-1-56"><a id="__codelineno-1-56" name="__codelineno-1-56" href="#__codelineno-1-56"></a>  ├── facility/         (beds / wards / queueing)
-</span><span id="__span-1-57"><a id="__codelineno-1-57" name="__codelineno-1-57" href="#__codelineno-1-57"></a>  ├── enrichers.py      (POST_POPULATION + POST_ENCOUNTER + POST_RECORDS 登録)
-</span><span id="__span-1-58"><a id="__codelineno-1-58" name="__codelineno-1-58" href="#__codelineno-1-58"></a>  └── output/           (CIF → FHIR / CSV)
+<p>以下の木は import グラフから <code>python -m tests.unit.module_edges --tree</code> で生成したもの。module の import をすべて数える (モジュールレベルは <code>modules:</code>、関数内の遅延 import は <code>lazy:</code>、基盤パッケージは <code>L0:</code>、それ以外の <code>clinosim</code> パッケージは <code>also:</code>)。<code>also:</code> の <code>simulator</code> は境界 ratchet (<code>tests/unit/module_boundaries.py</code>) が数えている既存の逸脱、<code>audit</code> は AD-60 の監査 plug-in 登録で、どちらも README の <code>## Dependencies</code> に宣言する依存ではない。末尾の基盤パッケージは同じ走査 (境界 ratchet の L0 ファイル) で数えた。各 module の README の <code>## Dependencies</code> は <code>tests/unit/docs/test_module_dependencies_declared.py</code> がこのグラフと突き合わせる。</p>
+<div class="highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>allergy/           └── lazy: population
+</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>                       L0: age_bands, codes, countries, datafiles, determinism, seeding, types
+</span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>antibiotic/        └── modules: hai, observation, order, renal
+</span><span id="__span-1-4"><a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>                       L0: datafiles, determinism, types; also: audit, fired_counters
+</span><span id="__span-1-5"><a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>care_level/        └── (no other module)
+</span><span id="__span-1-6"><a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>                       L0: age_bands, country_profile, datafiles, determinism, seeding
+</span><span id="__span-1-7"><a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>clinical_course/   └── modules: disease, physiology
+</span><span id="__span-1-8"><a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>                       L0: codes, datafiles, locale, types; also: fired_counters
+</span><span id="__span-1-9"><a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>code_status/       └── (no other module)
+</span><span id="__span-1-10"><a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>                       L0: age_bands, codes, datafiles, determinism, seeding
+</span><span id="__span-1-11"><a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>critical_care/     └── modules: physiology
+</span><span id="__span-1-12"><a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>                       L0: datafiles, types; also: fired_counters
+</span><span id="__span-1-13"><a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>device/            └── lazy: critical_care
+</span><span id="__span-1-14"><a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>                       L0: codes, datafiles, timeutil, types; also: fired_counters
+</span><span id="__span-1-15"><a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>diagnosis/         └── lazy: observation
+</span><span id="__span-1-16"><a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a>                       L0: codes, datafiles, types; also: fired_counters
+</span><span id="__span-1-17"><a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a>disease/           └── lazy: clinical_course, order, physiology
+</span><span id="__span-1-18"><a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a>                       L0: codes, countries, country_profile, datafiles, locale
+</span><span id="__span-1-19"><a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a>document/          └── modules: clinical_course, disease, drug_safety, encounter, llm_service, metabolic, observation, order, output, population, triage; lazy: health_checkup, imaging, immunization, longitudinal, newborn, nursing, pediatric, renal
+</span><span id="__span-1-20"><a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a>                       L0: age_bands, codes, countries, country_profile, datafiles, determinism, locale, log, reference_data, timeutil, types; also: audit, fired_counters
+</span><span id="__span-1-21"><a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a>drug_safety/       └── modules: observation, order; lazy: allergy, disease
+</span><span id="__span-1-22"><a id="__codelineno-1-22" name="__codelineno-1-22" href="#__codelineno-1-22"></a>                       L0: codes, countries, country_profile, datafiles, locale, types; also: fired_counters
+</span><span id="__span-1-23"><a id="__codelineno-1-23" name="__codelineno-1-23" href="#__codelineno-1-23"></a>encounter/         └── lazy: observation, population
+</span><span id="__span-1-24"><a id="__codelineno-1-24" name="__codelineno-1-24" href="#__codelineno-1-24"></a>                       L0: age_bands, codes, countries, country_profile, datafiles, locale, types
+</span><span id="__span-1-25"><a id="__codelineno-1-25" name="__codelineno-1-25" href="#__codelineno-1-25"></a>facility/          └── (no other module)
+</span><span id="__span-1-26"><a id="__codelineno-1-26" name="__codelineno-1-26" href="#__codelineno-1-26"></a>family_history/    └── (no other module)
+</span><span id="__span-1-27"><a id="__codelineno-1-27" name="__codelineno-1-27" href="#__codelineno-1-27"></a>                       L0: age_bands, datafiles, determinism, seeding, types
+</span><span id="__span-1-28"><a id="__codelineno-1-28" name="__codelineno-1-28" href="#__codelineno-1-28"></a>hai/               └── modules: antibiotic, observation, physiology; lazy: device
+</span><span id="__span-1-29"><a id="__codelineno-1-29" name="__codelineno-1-29" href="#__codelineno-1-29"></a>                       L0: codes, datafiles, determinism, locale, seeding, types; also: audit, fired_counters
+</span><span id="__span-1-30"><a id="__codelineno-1-30" name="__codelineno-1-30" href="#__codelineno-1-30"></a>health_checkup/    └── modules: document, observation, physiology; lazy: order, patient, population
+</span><span id="__span-1-31"><a id="__codelineno-1-31" name="__codelineno-1-31" href="#__codelineno-1-31"></a>                       L0: codes, datafiles, determinism, locale, seeding, types
+</span><span id="__span-1-32"><a id="__codelineno-1-32" name="__codelineno-1-32" href="#__codelineno-1-32"></a>healthcare_system/ └── (no other module)
+</span><span id="__span-1-33"><a id="__codelineno-1-33" name="__codelineno-1-33" href="#__codelineno-1-33"></a>                       L0: country_profile, types
+</span><span id="__span-1-34"><a id="__codelineno-1-34" name="__codelineno-1-34" href="#__codelineno-1-34"></a>identity/          └── (no other module)
+</span><span id="__span-1-35"><a id="__codelineno-1-35" name="__codelineno-1-35" href="#__codelineno-1-35"></a>                       L0: age_bands, countries, country_profile, determinism, locale, seeding, types; also: fired_counters
+</span><span id="__span-1-36"><a id="__codelineno-1-36" name="__codelineno-1-36" href="#__codelineno-1-36"></a>imaging/           └── modules: output; lazy: disease, document
+</span><span id="__span-1-37"><a id="__codelineno-1-37" name="__codelineno-1-37" href="#__codelineno-1-37"></a>                       L0: codes, datafiles, determinism, locale, reference_data, seeding, types; also: audit
+</span><span id="__span-1-38"><a id="__codelineno-1-38" name="__codelineno-1-38" href="#__codelineno-1-38"></a>immunization/      └── modules: pediatric; lazy: document, encounter, observation, physiology, population, staff
+</span><span id="__span-1-39"><a id="__codelineno-1-39" name="__codelineno-1-39" href="#__codelineno-1-39"></a>                       L0: age_bands, codes, countries, country_profile, datafiles, determinism, locale, seeding, types
+</span><span id="__span-1-40"><a id="__codelineno-1-40" name="__codelineno-1-40" href="#__codelineno-1-40"></a>llm_service/       └── (no other module)
+</span><span id="__span-1-41"><a id="__codelineno-1-41" name="__codelineno-1-41" href="#__codelineno-1-41"></a>                       L0: codes, datafiles, types
+</span><span id="__span-1-42"><a id="__codelineno-1-42" name="__codelineno-1-42" href="#__codelineno-1-42"></a>longitudinal/      └── lazy: drug_safety, observation, patient, physiology, population
+</span><span id="__span-1-43"><a id="__codelineno-1-43" name="__codelineno-1-43" href="#__codelineno-1-43"></a>                       L0: codes, datafiles, determinism, locale, seeding, timeutil, types
+</span><span id="__span-1-44"><a id="__codelineno-1-44" name="__codelineno-1-44" href="#__codelineno-1-44"></a>metabolic/         └── modules: longitudinal, order, population; lazy: drug_safety
+</span><span id="__span-1-45"><a id="__codelineno-1-45" name="__codelineno-1-45" href="#__codelineno-1-45"></a>                       L0: codes, countries, datafiles, determinism, types; also: fired_counters
+</span><span id="__span-1-46"><a id="__codelineno-1-46" name="__codelineno-1-46" href="#__codelineno-1-46"></a>monitoring/        └── modules: observation; lazy: physiology
+</span><span id="__span-1-47"><a id="__codelineno-1-47" name="__codelineno-1-47" href="#__codelineno-1-47"></a>                       L0: codes, datafiles, determinism, locale, seeding, types; also: simulator
+</span><span id="__span-1-48"><a id="__codelineno-1-48" name="__codelineno-1-48" href="#__codelineno-1-48"></a>newborn/           └── lazy: order, output
+</span><span id="__span-1-49"><a id="__codelineno-1-49" name="__codelineno-1-49" href="#__codelineno-1-49"></a>                       L0: codes, countries, datafiles, determinism, locale, seeding, types
+</span><span id="__span-1-50"><a id="__codelineno-1-50" name="__codelineno-1-50" href="#__codelineno-1-50"></a>nursing/           └── lazy: staff
+</span><span id="__span-1-51"><a id="__codelineno-1-51" name="__codelineno-1-51" href="#__codelineno-1-51"></a>                       L0: datafiles, determinism, seeding, types
+</span><span id="__span-1-52"><a id="__codelineno-1-52" name="__codelineno-1-52" href="#__codelineno-1-52"></a>observation/       └── modules: disease, order, physiology; lazy: clinical_course
+</span><span id="__span-1-53"><a id="__codelineno-1-53" name="__codelineno-1-53" href="#__codelineno-1-53"></a>                       L0: age_bands, codes, datafiles, determinism, locale, seeding, types; also: fired_counters
+</span><span id="__span-1-54"><a id="__codelineno-1-54" name="__codelineno-1-54" href="#__codelineno-1-54"></a>order/             └── modules: facility, imaging, observation, output; lazy: disease, drug_safety, population, staff
+</span><span id="__span-1-55"><a id="__codelineno-1-55" name="__codelineno-1-55" href="#__codelineno-1-55"></a>                       L0: codes, countries, country_profile, datafiles, locale, types; also: audit, fired_counters
+</span><span id="__span-1-56"><a id="__codelineno-1-56" name="__codelineno-1-56" href="#__codelineno-1-56"></a>output/            └── modules: allergy, clinical_course, code_status, diagnosis, disease, document, identity, imaging, immunization, newborn, observation, order, pediatric, population, resuscitation, sdoh, staff, triage; lazy: encounter
+</span><span id="__span-1-57"><a id="__codelineno-1-57" name="__codelineno-1-57" href="#__codelineno-1-57"></a>                       L0: age_bands, codes, countries, country_profile, datafiles, locale, log, reference_data, timeutil, types; also: fired_counters
+</span><span id="__span-1-58"><a id="__codelineno-1-58" name="__codelineno-1-58" href="#__codelineno-1-58"></a>patient/           └── modules: population; lazy: drug_safety, longitudinal, observation
+</span><span id="__span-1-59"><a id="__codelineno-1-59" name="__codelineno-1-59" href="#__codelineno-1-59"></a>                       L0: age_bands, codes, countries, country_profile, datafiles, determinism, locale, seeding, types; also: fired_counters
+</span><span id="__span-1-60"><a id="__codelineno-1-60" name="__codelineno-1-60" href="#__codelineno-1-60"></a>pediatric/         └── lazy: immunization, physiology, population
+</span><span id="__span-1-61"><a id="__codelineno-1-61" name="__codelineno-1-61" href="#__codelineno-1-61"></a>                       L0: age_bands, codes, datafiles, determinism
+</span><span id="__span-1-62"><a id="__codelineno-1-62" name="__codelineno-1-62" href="#__codelineno-1-62"></a>physiology/        └── modules: observation; lazy: longitudinal
+</span><span id="__span-1-63"><a id="__codelineno-1-63" name="__codelineno-1-63" href="#__codelineno-1-63"></a>                       L0: codes, countries, country_profile, datafiles, determinism, types
+</span><span id="__span-1-64"><a id="__codelineno-1-64" name="__codelineno-1-64" href="#__codelineno-1-64"></a>population/        └── modules: allergy, disease, immunization; lazy: encounter, identity, longitudinal, pediatric
+</span><span id="__span-1-65"><a id="__codelineno-1-65" name="__codelineno-1-65" href="#__codelineno-1-65"></a>                       L0: age_bands, codes, countries, country_profile, datafiles, determinism, locale, log, seeding, types; also: fired_counters
+</span><span id="__span-1-66"><a id="__codelineno-1-66" name="__codelineno-1-66" href="#__codelineno-1-66"></a>procedure/         └── modules: disease, encounter; lazy: document, imaging
+</span><span id="__span-1-67"><a id="__codelineno-1-67" name="__codelineno-1-67" href="#__codelineno-1-67"></a>                       L0: codes, countries, datafiles, determinism, locale, seeding, types
+</span><span id="__span-1-68"><a id="__codelineno-1-68" name="__codelineno-1-68" href="#__codelineno-1-68"></a>prophylaxis/       └── modules: observation; lazy: drug_safety, order, population
+</span><span id="__span-1-69"><a id="__codelineno-1-69" name="__codelineno-1-69" href="#__codelineno-1-69"></a>                       L0: codes, datafiles, locale, types
+</span><span id="__span-1-70"><a id="__codelineno-1-70" name="__codelineno-1-70" href="#__codelineno-1-70"></a>renal/             └── lazy: drug_safety, population
+</span><span id="__span-1-71"><a id="__codelineno-1-71" name="__codelineno-1-71" href="#__codelineno-1-71"></a>                       L0: codes, countries, datafiles, locale, types; also: fired_counters
+</span><span id="__span-1-72"><a id="__codelineno-1-72" name="__codelineno-1-72" href="#__codelineno-1-72"></a>resuscitation/     └── lazy: code_status, order
+</span><span id="__span-1-73"><a id="__codelineno-1-73" name="__codelineno-1-73" href="#__codelineno-1-73"></a>                       L0: codes, datafiles, determinism, locale, seeding, types
+</span><span id="__span-1-74"><a id="__codelineno-1-74" name="__codelineno-1-74" href="#__codelineno-1-74"></a>sdoh/              └── (no other module)
+</span><span id="__span-1-75"><a id="__codelineno-1-75" name="__codelineno-1-75" href="#__codelineno-1-75"></a>                       L0: codes, datafiles
+</span><span id="__span-1-76"><a id="__codelineno-1-76" name="__codelineno-1-76" href="#__codelineno-1-76"></a>staff/             └── (no other module)
+</span><span id="__span-1-77"><a id="__codelineno-1-77" name="__codelineno-1-77" href="#__codelineno-1-77"></a>                       L0: country_profile, locale, seeding, types
+</span><span id="__span-1-78"><a id="__codelineno-1-78" name="__codelineno-1-78" href="#__codelineno-1-78"></a>triage/            └── modules: observation, physiology; lazy: disease, encounter, staff
+</span><span id="__span-1-79"><a id="__codelineno-1-79" name="__codelineno-1-79" href="#__codelineno-1-79"></a>                       L0: country_profile, datafiles, determinism, seeding, types; also: audit, fired_counters
+</span><span id="__span-1-80"><a id="__codelineno-1-80" name="__codelineno-1-80" href="#__codelineno-1-80"></a>validator/         └── modules: clinical_course, observation; lazy: disease, encounter, pediatric
+</span><span id="__span-1-81"><a id="__codelineno-1-81" name="__codelineno-1-81" href="#__codelineno-1-81"></a>                       L0: codes, countries, datafiles, types; also: fired_counters
+</span><span id="__span-1-82"><a id="__codelineno-1-82" name="__codelineno-1-82" href="#__codelineno-1-82"></a>
+</span><span id="__span-1-83"><a id="__codelineno-1-83" name="__codelineno-1-83" href="#__codelineno-1-83"></a>foundation packages (the L0 files of the boundary ratchet):
+</span><span id="__span-1-84"><a id="__codelineno-1-84" name="__codelineno-1-84" href="#__codelineno-1-84"></a>codes/             └── countries, country_profile, datafiles, locale
+</span><span id="__span-1-85"><a id="__codelineno-1-85" name="__codelineno-1-85" href="#__codelineno-1-85"></a>countries/__init__/└── country_profile, datafiles
+</span><span id="__span-1-86"><a id="__codelineno-1-86" name="__codelineno-1-86" href="#__codelineno-1-86"></a>country_profile/   └── codes, datafiles
+</span><span id="__span-1-87"><a id="__codelineno-1-87" name="__codelineno-1-87" href="#__codelineno-1-87"></a>locale/            └── codes, countries, country_profile, datafiles
+</span><span id="__span-1-88"><a id="__codelineno-1-88" name="__codelineno-1-88" href="#__codelineno-1-88"></a>log/               └── fired_counters
+</span><span id="__span-1-89"><a id="__codelineno-1-89" name="__codelineno-1-89" href="#__codelineno-1-89"></a>modules/_shared/   └── countries
+</span><span id="__span-1-90"><a id="__codelineno-1-90" name="__codelineno-1-90" href="#__codelineno-1-90"></a>reference_data/    └── datafiles
+</span><span id="__span-1-91"><a id="__codelineno-1-91" name="__codelineno-1-91" href="#__codelineno-1-91"></a>seeding/           └── determinism
+</span><span id="__span-1-92"><a id="__codelineno-1-92" name="__codelineno-1-92" href="#__codelineno-1-92"></a>types/             └── codes, countries, country_profile
+</span></code></pre></div>
+<div class="highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>simulator/  (top-level orchestration)
+</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>  ├── population/       (Layer 1)
+</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>  ├── patient/          (Layer 2 activation)
+</span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>  ├── encounter/        (ED/外来 YAML)
+</span><span id="__span-2-5"><a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>  ├── disease/          (入院 YAML)
+</span><span id="__span-2-6"><a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>  ├── physiology/       (state + directive 適用)
+</span><span id="__span-2-7"><a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>  ├── observation/      (labs / vitals)
+</span><span id="__span-2-8"><a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>  ├── order/            (orders / MAR + panel_grouping)
+</span><span id="__span-2-9"><a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>  ├── clinical_course/  (日次進行)
+</span><span id="__span-2-10"><a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>  ├── diagnosis/        (working dx)
+</span><span id="__span-2-11"><a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>  ├── procedure/        (手術 / bedside / rehab)
+</span><span id="__span-2-12"><a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>  ├── staff/            (assignment)
+</span><span id="__span-2-13"><a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a>  ├── facility/         (beds / wards / queueing)
+</span><span id="__span-2-14"><a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a>  ├── enrichers.py      (POST_POPULATION + POST_ENCOUNTER + POST_RECORDS 登録)
+</span><span id="__span-2-15"><a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a>  └── output/           (CIF → FHIR / CSV)
 </span></code></pre></div>
 <h2 id="typical-call-chain">Typical call chain<a class="headerlink" href="#typical-call-chain" title="Permanent link">&para;</a></h2>
 <h3 id="chain-1-population--patient-activation">Chain 1: Population + patient activation<a class="headerlink" href="#chain-1-population--patient-activation" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>simulator/engine.py: run_beta()
-</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>  ↓ generate_population()      ─ population/engine.py
-</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>  ↓ run_stage(POST_POPULATION) ─ allergy_enricher() (order=10)、assign_identities() (order=10、JP gate)、metabolic (15-18)
-</span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>  ↓ run_forward_loop()         ─ simulator/phases/_forward_loop.py (1 か月ずつ前進)
-</span><span id="__span-2-5"><a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>      ├── advance_population()        ─ population/aging.py (毎年 1 月: aging + population/mortality.py による院外死亡)
-</span><span id="__span-2-6"><a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>      ├── calendar_events_for_year()  ─ phases/_healthcare_calendar.py → population/engine.py generate_healthcare_calendar()
-</span><span id="__span-2-7"><a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>      ├── generate_monthly_events()   ─ population/engine.py (月ごと)
-</span><span id="__span-2-8"><a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>      ├── EDSlotSampler               ─ phases/_ed_slot.py (月ごとの ED slot)
-</span><span id="__span-2-9"><a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>      └── EventQueue dispatch → activate_patient()  ─ patient/activator.py (per person、cache で exactly-once)
-</span><span id="__span-2-10"><a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>            ├── _derive_home_medications()  ─ locale/shared/chronic_medications.yaml
-</span><span id="__span-2-11"><a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>            └── PatientProfile 完成 (chronic_conditions、smoking_status、alcohol_use 等)
+<div class="highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>simulator/engine.py: run_beta()
+</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>  ↓ generate_population()      ─ population/engine.py
+</span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>  ↓ run_stage(POST_POPULATION) ─ allergy_enricher() (order=10)、assign_identities() (order=10、JP gate)、metabolic (15-18)
+</span><span id="__span-3-4"><a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>  ↓ run_forward_loop()         ─ simulator/phases/_forward_loop.py (1 か月ずつ前進)
+</span><span id="__span-3-5"><a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>      ├── advance_population()        ─ population/aging.py (毎年 1 月: aging + population/mortality.py による院外死亡)
+</span><span id="__span-3-6"><a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>      ├── calendar_events_for_year()  ─ phases/_healthcare_calendar.py → population/engine.py generate_healthcare_calendar()
+</span><span id="__span-3-7"><a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>      ├── generate_monthly_events()   ─ population/engine.py (月ごと)
+</span><span id="__span-3-8"><a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>      ├── EDSlotSampler               ─ phases/_ed_slot.py (月ごとの ED slot)
+</span><span id="__span-3-9"><a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>      └── EventQueue dispatch → activate_patient()  ─ patient/activator.py (per person、cache で exactly-once)
+</span><span id="__span-3-10"><a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>            ├── _derive_home_medications()  ─ locale/shared/chronic_medications.yaml
+</span><span id="__span-3-11"><a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>            └── PatientProfile 完成 (chronic_conditions、smoking_status、alcohol_use 等)
 </span></code></pre></div>
 <h3 id="chain-2-lab-導出-最多-touch-経路">Chain 2: Lab 導出 (最多 touch 経路)<a class="headerlink" href="#chain-2-lab-導出-最多-touch-経路" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>simulator/daily_loop.py: _run_daily_loop()
-</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>  ↓ scenario_flags_from_protocol(protocol)             ─ physiology/engine.py
-</span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>  ↓ medication_flags_from_context(patient, all_orders, admission_date, day)
-</span><span id="__span-3-4"><a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>                                                        ─ physiology/engine.py
-</span><span id="__span-3-5"><a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>  ↓ flags = {**scenario_flags, **medication_flags}
-</span><span id="__span-3-6"><a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>  ↓ derive_lab_values(state, sex, age, **flags)         ─ physiology/engine.py
-</span><span id="__span-3-7"><a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>  ↓ per-order sub-RNG via individual_lab_seed()         ─ clinosim/seeding.py (AD-59)
-</span><span id="__span-3-8"><a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>  ↓ OrderResult populated → patient_record.lab_results
+<div class="highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>simulator/daily_loop.py: _run_daily_loop()
+</span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>  ↓ scenario_flags_from_protocol(protocol)             ─ physiology/engine.py
+</span><span id="__span-4-3"><a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>  ↓ medication_flags_from_context(patient, all_orders, admission_date, day)
+</span><span id="__span-4-4"><a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>                                                        ─ physiology/engine.py
+</span><span id="__span-4-5"><a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>  ↓ flags = {**scenario_flags, **medication_flags}
+</span><span id="__span-4-6"><a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>  ↓ derive_lab_values(state, sex, age, **flags)         ─ physiology/engine.py
+</span><span id="__span-4-7"><a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>  ↓ per-order sub-RNG via individual_lab_seed()         ─ clinosim/seeding.py (AD-59)
+</span><span id="__span-4-8"><a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>  ↓ OrderResult populated → patient_record.lab_results
 </span></code></pre></div>
 <h3 id="chain-3-fhir-export">Chain 3: FHIR export<a class="headerlink" href="#chain-3-fhir-export" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>CLI: clinosim export-fhir --cif-dir &lt;cif-dir&gt;   (または `simulate --format fhir-r4`)
-</span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>  ↓ output/fhir_r4/builder.py: convert_cif_to_fhir()
-</span><span id="__span-4-3"><a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>  ↓ 各 CIF 患者について:
-</span><span id="__span-4-4"><a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>    ↓ BundleContext を組み立て (record + country + roster + narrative merge)
-</span><span id="__span-4-5"><a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>    ↓ _BUNDLE_BUILDERS の各 builder:
-</span><span id="__span-4-6"><a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>        builder(ctx) → list[dict]  (FHIR resource)
-</span><span id="__span-4-7"><a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>    ↓ post_process pipeline (datetime → specimen → profile → populate → strip)
-</span><span id="__span-4-8"><a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>    ↓ 各 resource を &lt;ResourceType&gt;.ndjson に write、id で sort
-</span><span id="__span-4-9"><a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>  ↓ manifest.json + _generator_metadata.json を emit
+<div class="highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>CLI: clinosim export-fhir --cif-dir &lt;cif-dir&gt;   (または `simulate --format fhir-r4`)
+</span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>  ↓ output/fhir_r4/builder.py: convert_cif_to_fhir()
+</span><span id="__span-5-3"><a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>  ↓ 各 CIF 患者について:
+</span><span id="__span-5-4"><a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>    ↓ BundleContext を組み立て (record + country + roster + narrative merge)
+</span><span id="__span-5-5"><a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>    ↓ _BUNDLE_BUILDERS の各 builder:
+</span><span id="__span-5-6"><a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>        builder(ctx) → list[dict]  (FHIR resource)
+</span><span id="__span-5-7"><a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>    ↓ post_process pipeline (datetime → specimen → profile → populate → strip)
+</span><span id="__span-5-8"><a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>    ↓ 各 resource を &lt;ResourceType&gt;.ndjson に write、id で sort
+</span><span id="__span-5-9"><a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>  ↓ manifest.json + _generator_metadata.json を emit
 </span></code></pre></div>
 <p>新 FHIR resource 追加: <code>register_bundle_builder()</code> (AD-56) で新
 builder を登録 — <code>_BUNDLE_BUILDERS</code> を直接編集しないこと。詳細は

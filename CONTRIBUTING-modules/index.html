@@ -3926,7 +3926,7 @@ under <code>## Dependencies</code> in the README.</strong></p>
 <h3 id="canonical-layout">Canonical layout<a class="headerlink" href="#canonical-layout" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>clinosim/modules/&lt;name&gt;/
 </span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>  __init__.py            &lt;- re-export the public API via __all__ (do not leave empty)
-</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>  engine.py              &lt;- pure-function set. No cross-module imports.
+</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>  engine.py              &lt;- pure-function set. Imports only the public API of the modules declared under ## Dependencies.
 </span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>  protocol.py            &lt;- (optional) Pydantic-validated YAML loader
 </span><span id="__span-2-5"><a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>  reference_data/*.yaml  &lt;- data-driven definitions (validated by Pydantic)
 </span><span id="__span-2-6"><a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>  README.md              &lt;- Japanese + English technical terms. Must have ## Dependencies.
@@ -4264,7 +4264,7 @@ is the precedent for the same pattern.</p>
 registration). Registration in <code>ENRICHER_SEED_OFFSETS</code> is also
 <strong>not needed</strong> (no RNG draw).</p>
 <h3 id="canonical-pure-function-engine-mod-13-is-the-reference">Canonical "pure-function engine" (MOD-13 is the reference)<a class="headerlink" href="#canonical-pure-function-engine-mod-13-is-the-reference" title="Permanent link">&para;</a></h3>
-<p><code>observation/engine.py</code> has <strong>zero cross-module imports</strong> and takes
+<p><code>observation/engine.py</code> has <strong>one cross-module import</strong> (<code>order.stop_marker.is_stop_marker</code>, declared in its README) and takes
 all per-call context — physiology values, the RNG, sex / country —
 as function arguments. Use it as the reference for new engines.</p>
 <div class="highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c1"># Good: take context as arguments. Do not import clinosim.modules.*</span>
@@ -4314,7 +4314,7 @@ use <code>from clinosim.modules.&lt;name&gt; import X</code> rather than
 <p>Declare permitted dependencies (<code>clinosim/types/</code>, <code>clinosim/codes/</code>,
 <code>clinosim/locale/</code>, and any other modules explicitly listed in the
 README) under <code>## Dependencies</code> (English heading, matching
-<code>identity/README.md</code>).</p>
+<code>identity/README.md</code>). Every module the code imports, at module level or inside a function, must be named in backticks there (for example <code>clinosim.modules.order</code>), with the names used; <code>tests/unit/docs/test_module_dependencies_declared.py</code> fails otherwise, in the English and in the Japanese README. A module that imports no other module says so (a sentence such as "No other <code>clinosim.modules.*</code> is imported"). <code>python -m tests.unit.module_edges</code> lists the edges.</p>
 <hr />
 <h2 id="data-generation-conventions">Data-generation conventions<a class="headerlink" href="#data-generation-conventions" title="Permanent link">&para;</a></h2>
 <h3 id="determinism-contract-ad-16--ad-17">Determinism contract (AD-16 / AD-17)<a class="headerlink" href="#determinism-contract-ad-16--ad-17" title="Permanent link">&para;</a></h3>
