@@ -2708,6 +2708,11 @@
 <td><code>modules/output/fhir_r4/lib/dosage.py</code>(<code>resolve_timing_repeat</code>, <code>frequency_in_text</code>)</td>
 <td><code>tests/unit/output/test_prn_timing_2613.py</code></td>
 </tr>
+<tr>
+<td>オーダーが記述する期間の開始がオーダー時刻より後のとき、その開始より前の投与は記録しない。開始は CIF では <code>administer_from</code> (ローディング量と一緒に書く維持量のオーダー、Issue #3002)、FHIR では用法 timing の <code>boundsPeriod.start</code>。MAR はそのオーダーを <code>administer_from</code> の日から投与する (<code>_generate_mar</code> は日付で比べる) が、<code>administer_from</code> はオーダーの時刻を持つので、その日の朝の投与は開始より前になる。現在の該当件数は不変条件のベースラインに数えている (Issue #4043)。</td>
+<td><code>tests/invariants/medication.py::administration_violations</code></td>
+<td><code>tests/unit/invariants/test_fhir_record_invariants_4043.py</code>、<code>tests/invariants/</code> (コホート、夜間)</td>
+</tr>
 </tbody>
 </table>
 <h2 id="5-オーダーの中止">5. オーダーの中止<a class="headerlink" href="#5-オーダーの中止" title="Permanent link">&para;</a></h2>

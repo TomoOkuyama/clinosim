@@ -2708,6 +2708,11 @@
 <td><code>modules/output/fhir_r4/lib/dosage.py</code> (<code>resolve_timing_repeat</code>, <code>frequency_in_text</code>)</td>
 <td><code>tests/unit/output/test_prn_timing_2613.py</code></td>
 </tr>
+<tr>
+<td>No dose is charted before the start an order states for its period when that start is later than the order: <code>administer_from</code> in CIF (the maintenance order written with a loading dose, Issue #3002), the <code>boundsPeriod.start</code> of the dosage timing in FHIR. The MAR gives such an order from the day of <code>administer_from</code> (<code>_generate_mar</code> compares days) while <code>administer_from</code> keeps the clock time of the order, so a dose in the morning of that day precedes it; today's cases are counted in the invariant baseline (Issue #4043).</td>
+<td><code>tests/invariants/medication.py::administration_violations</code></td>
+<td><code>tests/unit/invariants/test_fhir_record_invariants_4043.py</code>, <code>tests/invariants/</code> (cohort, nightly)</td>
+</tr>
 </tbody>
 </table>
 <h2 id="5-stopping-orders">5. Stopping orders<a class="headerlink" href="#5-stopping-orders" title="Permanent link">&para;</a></h2>

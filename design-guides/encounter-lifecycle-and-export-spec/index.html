@@ -2616,6 +2616,16 @@
 <td><code>tests/invariants/medication.py</code>, <code>tests/invariants/labs.py</code></td>
 <td>as above</td>
 </tr>
+<tr>
+<td>Every rule of this section also runs on the FHIR export of the same outputs (source <code>fhir_&lt;source&gt;</code>, Issue #4043): <code>tests/invariants/fhir.py</code> builds the record shape from the FHIR NDJSON, one record per Patient, from what FHIR states. Every Encounter is a window of its own <code>period</code> (the ED bridge Encounter and the inpatient Encounter of a stay admitted through the ED are two windows; no ED phase is added); a resource belongs to the Encounter it references (a MedicationAdministration through <code>context</code>, a lab result and an imaging report through their own reference); a request (ServiceRequest, MedicationRequest) is timed at its <code>authoredOn</code> and its stated end is the <code>boundsPeriod.end</code> of its timing, else its <code>dispenseRequest.validityPeriod.end</code>; ids are the structural keys of the <code>urn:clinosim:identifier:*-key</code> identifiers, so a FHIR violation names its CIF counterpart. A violation in FHIR that the CIF does not have is an export-layer defect. Panel membership and one-time doses are read from what FHIR states (a report whose results carry two or more codes is a panel; <code>timing.repeat.count</code> 1 is a one-time dose).</td>
+<td><code>tests/invariants/fhir.py::records_from_resources</code>, <code>tests/invariants/run.py</code> (<code>FHIR_SOURCES</code>)</td>
+<td><code>tests/unit/invariants/test_fhir_record_invariants_4043.py</code>, <code>tests/invariants/test_cohort_invariants.py</code></td>
+</tr>
+<tr>
+<td>A lab or culture report is not collected before a request it is based on (ServiceRequest before DiagnosticReport; an imaging report is timed by its study, checked above), is not issued before one of its results, holds no result effective before its specimen was collected, and holds only results and requests of its own Encounter. A report is a DiagnosticReport in FHIR; in CIF a lab result is its own report and an imaging study and a culture are one each (<code>RecordView.reports</code>), so the rules run on both layers (Issue #4043).</td>
+<td><code>tests/invariants/reports.py</code>, <code>tests/invariants/cif.py::RecordView.reports</code></td>
+<td>as above</td>
+</tr>
 </tbody>
 </table>
 <p>The allowance table (<code>rules/temporal_allowances.yaml</code>) sits in a subdirectory of <code>encounter/reference_data/</code> because every <code>*.yaml</code> directly in that directory is loaded as an encounter condition (<code>protocol.py::load_all_encounter_conditions</code>, <code>simulator/enumerate.py</code>, <code>modules/procedure/engine.py</code>). Each entry names an item class, the hours it may follow the end, optionally the encounter types it applies to, and its reason; <code>basis: modelling</code> states that the bound is the simulator's own behaviour (no clinical source was read), <code>basis: source</code> requires the source. Today's entries, both modelling allowances:</p>
@@ -2655,10 +2665,6 @@
 <tr>
 <td>Inpatient and unknown-condition admissions set their route fields in their own code, with no shared helper.</td>
 <td><code>simulator/inpatient.py</code>, <code>simulator/unknown_condition.py</code></td>
-</tr>
-<tr>
-<td>The record invariants of §6 read CIF only; the FHIR side of the window (a resource inside the Encounter it references, a panel report within one Encounter) is guarded by per-issue tests, not by the invariant suite.</td>
-<td><code>tests/invariants/</code></td>
 </tr>
 </tbody>
 </table>
