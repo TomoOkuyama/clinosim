@@ -2471,7 +2471,7 @@
 <tbody>
 <tr>
 <td>あらゆる受診種別(入院の日次ループ・救急・外来・不明疾患・薬剤モニタリング)は、一つの関数から検査の真値を得る。関数には性別・年齢・糖尿病と脂質異常症(値集合)・その年の経年 HbA1c・シナリオと薬剤のフラグを渡す。</td>
-<td><code>simulator/lab_pipeline.py::patient_true_labs</code>(内部で <code>physiology/engine.py::derive_lab_values</code>)</td>
+<td><code>observation/true_labs.py::patient_true_labs</code>(内部で <code>physiology/engine.py::derive_lab_values</code>)</td>
 <td><code>tests/unit/test_lab_spec_guards.py::test_true_lab_values_only_through_patient_true_labs</code>, <code>tests/unit/modules/monitoring/test_monitoring_true_labs_2735.py</code></td>
 </tr>
 <tr>
