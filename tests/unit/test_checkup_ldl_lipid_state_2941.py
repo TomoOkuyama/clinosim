@@ -2,7 +2,7 @@
 
 For the same patient (sex, diabetes, dyslipidemia, statin), the checkup's true
 LDL (before its measurement noise) equals the LDL of the encounter lab path
-(``simulator.lab_pipeline.patient_true_labs``), whatever the patient's age.
+(``observation.true_labs.patient_true_labs``), whatever the patient's age.
 """
 
 from __future__ import annotations
@@ -13,8 +13,8 @@ import numpy as np
 import pytest
 
 from clinosim.modules.health_checkup import engine as checkup
+from clinosim.modules.observation.true_labs import patient_true_labs
 from clinosim.modules.physiology.engine import medication_flags_from_context, patient_lipid_panel
-from clinosim.simulator.lab_pipeline import patient_true_labs
 from clinosim.types.clinical import PhysiologicalState
 from clinosim.types.patient import ChronicCondition, HomeMedication, PatientProfile
 

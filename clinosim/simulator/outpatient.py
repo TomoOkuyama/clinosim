@@ -35,6 +35,7 @@ from clinosim.modules.observation.engine import (
     is_qualitative_test,
     lab_panel_components,
 )
+from clinosim.modules.observation.true_labs import patient_true_labs, relate_egfr_to_creatinine
 from clinosim.modules.order.engine import enrich_medication_order
 from clinosim.modules.patient.medication_timeline import medications_at_encounter
 from clinosim.modules.pediatric.calendar import Presentation, pediatric_presentation
@@ -59,7 +60,6 @@ from clinosim.simulator.encounter_setup import (
     extend_visit_to_procedures,
     finalize_encounter,
 )
-from clinosim.simulator.lab_pipeline import patient_true_labs, relate_egfr_to_creatinine
 from clinosim.simulator.medication_pipeline import allergy_blocked
 from clinosim.simulator.outpatient_order_timing import outpatient_order_time
 from clinosim.simulator.perinatal import epds_screening_cutoff, sample_epds_score

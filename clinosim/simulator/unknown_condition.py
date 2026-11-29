@@ -44,6 +44,7 @@ from clinosim.modules.observation.engine import (
     generate_lab_result,
     get_lab_unit,
 )
+from clinosim.modules.observation.true_labs import patient_true_labs, relate_egfr_to_creatinine
 from clinosim.modules.order.engine import calculate_result_time_from_state
 from clinosim.modules.physiology.engine import (
     initialize_state,
@@ -80,7 +81,6 @@ from clinosim.simulator._unknown_condition_thresholds import (
 from clinosim.simulator.diagnosis_rules import unknown_condition_codes
 from clinosim.simulator.encounter_setup import attach_orders, encounter_diagnosis
 from clinosim.simulator.hospital_ops import pick_ward, resolve_department
-from clinosim.simulator.lab_pipeline import patient_true_labs, relate_egfr_to_creatinine
 from clinosim.types.clinical import ConditionEvent
 from clinosim.types.config import HealthcareSystemConfig, SimulatorConfig
 from clinosim.types.encounter import (

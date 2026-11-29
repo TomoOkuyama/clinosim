@@ -41,7 +41,7 @@ and applies day-scale deltas requested by clinical_course.
   equation `egfr.estimated_gfr(creatinine, age, sex, height_cm, country)`
   (Issue #3019; `locale/<cc>/egfr_equation.yaml`: JP JSN / Uemura 2014,
   US CKD-EPI 2021 / bedside Schwartz, none below the youngest age an
-  equation covers). `simulator.lab_pipeline.relate_egfr_to_creatinine`
+  equation covers). `observation.true_labs.relate_egfr_to_creatinine`
   reports every eGFR (every encounter path and the chronic-medication
   monitoring enricher) as this equation on the creatinine drawn with it.
 - **Out of scope**: temporal trajectory selection

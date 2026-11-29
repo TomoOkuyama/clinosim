@@ -62,7 +62,7 @@ flags = {
     **scenario_flags_from_protocol(protocol),
     **medication_flags_from_context(patient, all_med_orders, admission_date, day),
 }
-# simulator/lab_pipeline.py::patient_true_labs → derive_lab_values(state, ..., **flags)
+# modules/observation/true_labs.py::patient_true_labs → derive_lab_values(state, ..., **flags)
 true_labs = patient_true_labs(state, patient, at, flags)
 ```
 
@@ -86,7 +86,7 @@ apply_hai_lab_lift(record=record, encounter=encounter,
 
 **5 つの lab call site** (すべて本 pattern を使用。
 Phase 2b 時点は 4 site、monitoring enricher が後に追加)。各 site は
-merge した `flags` を `simulator/lab_pipeline.py::patient_true_labs` に
+merge した `flags` を `modules/observation/true_labs.py::patient_true_labs` に
 渡し、`derive_lab_values` の呼び出しはそこ 1 箇所のみ (Issue #2521):
 
 | Site | File | Purpose | medication context |

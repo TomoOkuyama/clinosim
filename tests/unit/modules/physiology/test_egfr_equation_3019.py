@@ -49,7 +49,7 @@ def test_no_equation_for_infants(age: int, country: str) -> None:
 
 
 def test_true_labs_egfr_follows_true_creatinine() -> None:
-    from clinosim.simulator.lab_pipeline import patient_true_labs
+    from clinosim.modules.observation.true_labs import patient_true_labs
     from clinosim.types.clinical import PhysiologicalState
 
     patient = SimpleNamespace(
@@ -66,7 +66,7 @@ def test_true_labs_egfr_follows_true_creatinine() -> None:
 
 
 def test_reported_egfr_is_the_equation_on_the_same_draw_creatinine() -> None:
-    from clinosim.simulator.lab_pipeline import relate_egfr_to_creatinine
+    from clinosim.modules.observation.true_labs import relate_egfr_to_creatinine
     from clinosim.types.encounter import Order, OrderResult, OrderStatus, OrderType
 
     at = datetime(2026, 1, 5, 8)
@@ -92,7 +92,7 @@ def test_reported_egfr_is_the_equation_on_the_same_draw_creatinine() -> None:
 
 
 def test_an_infants_egfr_order_is_not_resulted() -> None:
-    from clinosim.simulator.lab_pipeline import relate_egfr_to_creatinine
+    from clinosim.modules.observation.true_labs import relate_egfr_to_creatinine
     from clinosim.types.encounter import Order, OrderResult, OrderStatus, OrderType
 
     patient = SimpleNamespace(sex="F", age=0, height_cm=70.0, address=SimpleNamespace(country="US"))

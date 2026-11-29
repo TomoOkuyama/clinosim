@@ -22,7 +22,7 @@ def test_diabetes_group(code: str, member: bool) -> None:
 def test_lab_generation_sites_see_every_diabetes_type(code: str) -> None:
     from clinosim.codes.valuesets import has_condition
 
-    # Every encounter kind derives labs through `lab_pipeline.patient_true_labs`,
+    # Every encounter kind derives labs through `observation.true_labs.patient_true_labs`,
     # which reads the `diabetes` group (Issues #2281, #2521).
     patient = PatientProfile(chronic_conditions=[ChronicCondition(code=code)])
     assert has_condition(patient, "diabetes")

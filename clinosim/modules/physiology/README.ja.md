@@ -39,7 +39,7 @@ clinical_course が要求する day-scale delta を適用する。
   `egfr.estimated_gfr(creatinine, age, sex, height_cm, country)`
   (Issue #3019。`locale/<cc>/egfr_equation.yaml`: JP は JSN / Uemura 2014、
   US は CKD-EPI 2021 / bedside Schwartz、どの式も対象外の低年齢では eGFR なし)。
-  `simulator.lab_pipeline.relate_egfr_to_creatinine` は、全受診経路と
+  `observation.true_labs.relate_egfr_to_creatinine` は、全受診経路と
   服薬モニタリング enricher の eGFR を、同時に採血したクレアチニンに
   この式を適用した値として報告する。
 - **Out of scope**: 時間軸 trajectory 選択

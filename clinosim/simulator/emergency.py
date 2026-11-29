@@ -30,6 +30,7 @@ from clinosim.modules.imaging.engine import load_impression_templates
 from clinosim.modules.observation.avpu import avpu_from_state
 from clinosim.modules.observation.engine import get_lab_unit
 from clinosim.modules.observation.order_routing import lab_order_targets
+from clinosim.modules.observation.true_labs import patient_true_labs, relate_egfr_to_creatinine
 from clinosim.modules.order.label_dose import within_label
 from clinosim.modules.order.pediatric_dose import pediatric_order_name
 from clinosim.modules.order.treatment_classifier import classify_encounter_treatment
@@ -68,7 +69,6 @@ from clinosim.simulator._ed_thresholds import (
     ED_TREATMENT_RESPONSE_FACTOR,
 )
 from clinosim.simulator.encounter_setup import attach_orders, clamp_to_window, encounter_diagnosis, finalize_encounter
-from clinosim.simulator.lab_pipeline import patient_true_labs, relate_egfr_to_creatinine
 from clinosim.types.clinical import ConditionEvent, PhysiologicalState
 from clinosim.types.encounter import (
     ED_DEPARTMENT_ID,

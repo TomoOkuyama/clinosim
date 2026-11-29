@@ -12,7 +12,7 @@ pytestmark = pytest.mark.unit
 
 _PKG = Path(__file__).resolve().parents[2] / "clinosim"
 # The shared function itself, and the physiology engine that defines it.
-_ALLOWED = {"simulator/lab_pipeline.py", "modules/physiology/engine.py"}
+_ALLOWED = {"modules/observation/true_labs.py", "modules/physiology/engine.py"}
 
 
 def test_true_lab_values_only_through_patient_true_labs() -> None:

@@ -189,8 +189,8 @@ def _inject_for_record(
 def _relate_egfr_on_the_day(record: Any, patient: Any, country: str, day_of: datetime) -> None:
     """Issue #3019: an eGFR drawn on the encounter day (injected here or by
     the visit) is the equation on that day's creatinine, wherever the
-    creatinine came from (``lab_pipeline.relate_egfr_to_creatinine``)."""
-    from clinosim.simulator.lab_pipeline import relate_egfr_to_creatinine
+    creatinine came from (``observation.true_labs.relate_egfr_to_creatinine``)."""
+    from clinosim.modules.observation.true_labs import relate_egfr_to_creatinine
 
     day = day_of.date()
     same_day = [
@@ -239,7 +239,7 @@ def _existing_analytes(record: Any) -> set[str]:
 
 def _derive_true_labs_for_patient(patient: Any, at: Any) -> dict[str, float]:
     """Baseline monitoring lab true values: the shared true-lab function
-    (``simulator.lab_pipeline.patient_true_labs``, Issue #2735) on the
+    (``observation.true_labs.patient_true_labs``, Issue #2735) on the
     patient's own chronic state (``initialize_state`` from the physiological
     profile and chronic conditions, as an outpatient visit derives its labs;
     Issue #2997 — a CKD patient's creatinine stays on the renal baseline) with
@@ -254,12 +254,12 @@ def _derive_true_labs_for_patient(patient: Any, at: Any) -> dict[str, float]:
     from datetime import datetime
 
     from clinosim.modules.observation.engine import BASELINE_LAB_NORMALS
+    from clinosim.modules.observation.true_labs import patient_true_labs
     from clinosim.modules.physiology.engine import (
         initialize_state,
         medication_flags_from_context,
         scenario_flags_from_protocol,
     )
-    from clinosim.simulator.lab_pipeline import patient_true_labs
     from clinosim.types.clinical import PhysiologicalState
 
     flags = {
