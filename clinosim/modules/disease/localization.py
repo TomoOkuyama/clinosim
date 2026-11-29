@@ -56,18 +56,18 @@ def target_los_config(
     return cfg if isinstance(cfg, dict) else None
 
 
-def _disease_chief_complaint(protocol: DiseaseProtocol, country: str) -> str:
+def disease_chief_complaint(protocol: DiseaseProtocol, country: str) -> str:
     """Get chief complaint from disease protocol YAML (multi-language support).
 
     CIF stores English always (AD-30). JP chief complaint is resolved at FHIR
-    output time via ``_disease_chief_complaint_ja``.
+    output time via ``disease_chief_complaint_ja``.
     """
     from clinosim.locale.text import resolve_text
 
     return resolve_text(protocol.chief_complaint, language="en") or "General malaise"
 
 
-def _disease_chief_complaint_ja(protocol: DiseaseProtocol) -> str:
+def disease_chief_complaint_ja(protocol: DiseaseProtocol) -> str:
     """Get the Japanese chief complaint from disease protocol YAML.
 
     Issue #360 G1: ``Encounter.reasonCode.text`` on JP output previously fell
@@ -92,7 +92,7 @@ def _disease_chief_complaint_ja(protocol: DiseaseProtocol) -> str:
     return ""
 
 
-def _disease_to_department(protocol: DiseaseProtocol) -> str:
+def disease_department(protocol: DiseaseProtocol) -> str:
     """Get the granular department from disease protocol YAML."""
     return protocol.department or "internal_medicine"
 

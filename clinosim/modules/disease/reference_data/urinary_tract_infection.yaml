@@ -290,7 +290,7 @@ diagnostic:
   # with no consumer either. Blocks removed to avoid silent-drop misleadingness;
   # if a future presenting-symptoms consumer is added, restore under the
   # authoritative structural location (per-disease chief_complaint drives current
-  # narrative generation via simulator/helpers.py:_disease_chief_complaint).
+  # narrative generation via modules/disease/localization.py:disease_chief_complaint).
 
 # ============================================================
 # LAB REFERENCE RANGES (admission values for UTI/pyelonephritis patients)

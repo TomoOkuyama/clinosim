@@ -9,11 +9,10 @@ from pathlib import Path
 from clinosim import __version__ as _clinosim_version
 from clinosim import determinism, fired_counters
 from clinosim import log as sim_log
-from clinosim.countries import lang_for
+from clinosim.countries import country_slot, lang_for
 from clinosim.locale.i18n import t
 from clinosim.locale.loader import load_demographics
 from clinosim.modules.clinical_course.complications import build_complication
-from clinosim.modules.disease.localization import _country_to_yaml_key
 from clinosim.modules.disease.protocol import load_disease_protocol
 from clinosim.modules.healthcare_system.loader import load_healthcare_config
 from clinosim.modules.patient.activator import activate_patient
@@ -262,7 +261,7 @@ def run_beta(
         roster=roster,
         demo=demo,
         followup_data=load_chronic_followup(),
-        country_key=_country_to_yaml_key(config.country),
+        country_key=country_slot(config.country, scheme="legacy_japan"),
         window=_window,
         cutoff=snapshot_dt.date() if snapshot_dt else _raw_end,
     )

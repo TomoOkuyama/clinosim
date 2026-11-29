@@ -9,6 +9,7 @@ import numpy as np
 
 from clinosim.codes.hl7_encounter import ActPriority, AdmitSource
 from clinosim.codes.valuesets import code_by_chronic_prefix, iter_chronic_codes
+from clinosim.countries import country_slot
 from clinosim.fired_counters import count
 from clinosim.modules._shared import CO_DISEASE_SEVERITY
 from clinosim.modules.clinical_course.complication_dx import complication_diagnoses
@@ -28,10 +29,9 @@ from clinosim.modules.disease.acuity import (
     EMERGENCY_PRIORITY_DISEASES,
 )
 from clinosim.modules.disease.localization import (
-    _country_to_yaml_key,
-    _disease_chief_complaint,
-    _disease_chief_complaint_ja,
-    _disease_to_department,
+    disease_chief_complaint,
+    disease_chief_complaint_ja,
+    disease_department,
     target_los_config,
 )
 from clinosim.modules.disease.protocol import DiseaseProtocol, working_diagnosis_code
@@ -763,7 +763,7 @@ def _simulate_patient(
     adm_minute = int(rng.integers(0, 60))
     admission_time = datetime(event.timestamp.year, event.timestamp.month, event.timestamp.day, adm_hour, adm_minute)
     state.timestamp = admission_time
-    chief_complaint = _disease_chief_complaint(protocol, country=config.country)
+    chief_complaint = disease_chief_complaint(protocol, country=config.country)
     encounter = create_inpatient_encounter(
         patient.patient_id,
         admission_time,
@@ -773,7 +773,7 @@ def _simulate_patient(
     # Issue #360 G1 (iris4h-ai 2026-07-22): stash JP chief complaint alongside
     # so JP FHIR emitter has a Japanese fallback for Encounter.reasonCode.text
     # when ICD-10 code_lookup can't resolve a Japanese display.
-    encounter.chief_complaint_ja = _disease_chief_complaint_ja(protocol)
+    encounter.chief_complaint_ja = disease_chief_complaint_ja(protocol)
     # β-JP-1 chain 1a (spec §2a): persist the selected severity + archetype on
     # the Encounter so Stage 2 narrative generation reads them from structural
     # CIF (they were previously in scope here but never written → every
@@ -784,7 +784,7 @@ def _simulate_patient(
     # Department resolution: granular YAML specialty → hospital's available department
     from clinosim.simulator.hospital_ops import pick_ward, resolve_department
 
-    granular_dept = _disease_to_department(protocol)
+    granular_dept = disease_department(protocol)
     department = resolve_department(granular_dept, hospital_ops)
     encounter.department_id = department
     staff = assign_staff("admission", department, roster, rng)
@@ -799,7 +799,7 @@ def _simulate_patient(
     encounter.bed_number = f"{encounter.ward_id}-{bed_idx:02d}"
 
     # `country_key` is still needed downstream for drug-block lookups etc.
-    country_key = _country_to_yaml_key(config.country)
+    country_key = country_slot(config.country, scheme="legacy_japan")
     # LOS (country-specific) — canonical resolver, Issue #550.
     # `target_los_config` returns None when the protocol has no entry for
     # (country, severity); fall back to the historical wide-Normal default

@@ -126,7 +126,7 @@ def test_jp_encounter_uses_icd10_display_when_code_resolvable() -> None:
     assert reason_text == "心不全，詳細不明"
 
 
-# === _disease_chief_complaint_ja helper ===
+# === disease_chief_complaint_ja helper ===
 
 
 def test_disease_chief_complaint_ja_returns_ja_when_present() -> None:
@@ -134,10 +134,10 @@ def test_disease_chief_complaint_ja_returns_ja_when_present() -> None:
     language dict is present."""
     from types import SimpleNamespace
 
-    from clinosim.modules.disease.localization import _disease_chief_complaint_ja
+    from clinosim.modules.disease.localization import disease_chief_complaint_ja
 
     proto = SimpleNamespace(chief_complaint={"en": "Dyspnea", "ja": "呼吸困難"})
-    assert _disease_chief_complaint_ja(proto) == "呼吸困難"
+    assert disease_chief_complaint_ja(proto) == "呼吸困難"
 
 
 def test_disease_chief_complaint_ja_returns_empty_when_plain_string() -> None:
@@ -146,10 +146,10 @@ def test_disease_chief_complaint_ja_returns_empty_when_plain_string() -> None:
     field empty (emitter falls back to English)."""
     from types import SimpleNamespace
 
-    from clinosim.modules.disease.localization import _disease_chief_complaint_ja
+    from clinosim.modules.disease.localization import disease_chief_complaint_ja
 
     proto = SimpleNamespace(chief_complaint="Dyspnea only in English")
-    assert _disease_chief_complaint_ja(proto) == ""
+    assert disease_chief_complaint_ja(proto) == ""
 
 
 def test_disease_chief_complaint_ja_returns_empty_when_ja_missing() -> None:
@@ -158,7 +158,7 @@ def test_disease_chief_complaint_ja_returns_empty_when_ja_missing() -> None:
     purpose by stashing English in the JA field)."""
     from types import SimpleNamespace
 
-    from clinosim.modules.disease.localization import _disease_chief_complaint_ja
+    from clinosim.modules.disease.localization import disease_chief_complaint_ja
 
     proto = SimpleNamespace(chief_complaint={"en": "Dyspnea"})
-    assert _disease_chief_complaint_ja(proto) == ""
+    assert disease_chief_complaint_ja(proto) == ""

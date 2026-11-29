@@ -146,11 +146,10 @@ from clinosim.modules.disease.acuity import (
 
 # Localization helpers (country → YAML key, chief complaint, department)
 from clinosim.modules.disease.localization import (
-    _country_to_yaml_key,
     target_los_config,
-    _disease_chief_complaint,
-    _disease_chief_complaint_ja,
-    _disease_to_department,
+    disease_chief_complaint,
+    disease_chief_complaint_ja,
+    disease_department,
 )
 ```
 
