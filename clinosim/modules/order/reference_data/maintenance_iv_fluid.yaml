@@ -1,6 +1,6 @@
 # When the maintenance IV-fluid order of an admission is stopped (Issue #3409).
 #
-# Read by clinosim/simulator/maintenance_iv_fluid.py and applied in the
+# Read by clinosim/modules/order/maintenance_iv_fluid.py and applied in the
 # inpatient daily loop (simulator/daily_loop.py). The admission supportive
 # entry `IV_fluid` (for example "NS 125 mL/h") is a standing order; without a
 # stop rule it ran on every day of the stay, weeks after the patient ate.

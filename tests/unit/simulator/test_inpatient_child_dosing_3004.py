@@ -9,9 +9,10 @@ import numpy as np
 import pytest
 
 from clinosim.modules.disease.protocol import load_disease_protocol
+from clinosim.modules.order.pediatric_dose import child_dosing
 from clinosim.modules.population.encounter_anthropometry import encounter_weight_kg
 from clinosim.simulator.discharge_rx import build_discharge_rx
-from clinosim.simulator.medication_pipeline import _generate_mar, child_dosing
+from clinosim.simulator.medication_pipeline import _generate_mar
 from clinosim.types.encounter import Order, OrderStatus, OrderType
 from clinosim.types.patient import PatientProfile
 

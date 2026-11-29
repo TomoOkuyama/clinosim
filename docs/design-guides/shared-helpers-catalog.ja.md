@@ -149,6 +149,10 @@ Governing specs: [`medication-lifecycle-spec.ja.md`](medication-lifecycle-spec.j
 | `clinosim/simulator/medication_pipeline.py` `allergy_blocked(patient, drug_name, ...)` | 代替薬を出せない処方 (継続処方・固定バンドル項目) で、アレルギーにより除外なら True (スキップを記録)。 |
 | `clinosim/simulator/medication_pipeline.py` `log_allergy_skip(patient, drug_name, verdict, ...)` | アレルギーで除外した処方項目を、代替薬があればそれも添えて `patient.safety_skip_log` に記録する。 |
 | `clinosim/modules/order/pediatric_dose.py` `pediatric_order_name(name, age_months, weight_kg)` | 成人固定用量のオーダーを小児の体重から再計算する。最小月齢未満なら None。 |
+| `clinosim/modules/order/pediatric_dose.py` `child_dosing(patient, encounter_id, admission_time, country)` / `dose_orders_for_child(orders, child)` | 未成年の入院・ED・退院処方・抗菌薬の用量の基準になる年齢と入院時に記録した体重 (成人は None) と、それに基づく投薬オーダーのその場での再計算。 |
+| `clinosim/modules/order/route.py` `determine_route(drug_name, clinical_intent, drug_id="")` | オーダーの投与経路。オーダーに書かれた経路語、なければ薬剤カタログの既定経路、なければ PO。オーダーエンジン・MAR・JP 薬剤オーダーコードが共有する。 |
+| `clinosim/modules/order/maintenance_iv_fluid.py` `is_maintenance_iv_fluid_name(name)` / `stop_maintenance_iv_fluid(orders, day, oral_diet_since_day, day_start)` | 維持輸液か (ボーラスや用量調整の輸液は除く) の判定と、食事が経口になった後または最大日数で入院時の維持輸液オーダーを中止する処理。 |
+| `clinosim/modules/order/permissive_hypertension.py` `permissive_windows(orders)` / `permissive_hold_reason(drug, at, systolic_bp, windows)` | 発注済みオーダーの許容性高血圧の期間と、期間内で収縮期血圧が上限未満のときの降圧薬の保留理由。 |
 | `clinosim/simulator/encounter_setup.py` `clamp_to_window(when, start, end)` | 基準時刻に乱数オフセットを足した配置時刻を、抽選の後でエンカウンターの期間内に収める。オーダーがエンカウンター開始より前の日時にならない (`end` が None なら上限なし)。 |
 | `clinosim/simulator/encounter_setup.py` `extend_visit_to_procedures(encounter, procedures)` | 受診が最後の処置の終了まで続くよう延長する。 |
 | `clinosim/simulator/encounter_setup.py` `fit_procedures_in_stay(procedures, start, end)` | 各処置を在院期間内に収める (`end` が None なら在院中)。 |

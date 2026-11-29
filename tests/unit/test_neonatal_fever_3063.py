@@ -171,7 +171,7 @@ def test_neonatal_dosing_intervals_follow_postnatal_age() -> None:
 
 
 def test_an_inpatient_neonatal_order_gets_the_band_dose_and_interval() -> None:
-    from clinosim.simulator.medication_pipeline import child_dosing, dose_orders_for_child
+    from clinosim.modules.order.pediatric_dose import child_dosing, dose_orders_for_child
     from clinosim.types.encounter import Order, OrderStatus
     from clinosim.types.patient import PatientProfile
 

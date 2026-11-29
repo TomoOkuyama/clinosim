@@ -44,6 +44,9 @@ from clinosim.locale.loader import hold_reason_display, load_medication_hold_rea
 from clinosim.locale.localized import localized_field
 from clinosim.modules.drug_safety.hyperkalemia import PotassiumHold, holds_for_hyperkalemia, holds_while_hyperkalemic
 from clinosim.modules.observation.order_routing import lab_analytes, lab_order_targets, placed_lab_analytes
+from clinosim.modules.order.pediatric_dose import ChildDosing, dose_orders_for_child
+from clinosim.modules.order.permissive_hypertension import permissive_hold_reason, permissive_windows
+from clinosim.modules.order.route import determine_route
 from clinosim.modules.order.stop_marker import is_stop_marker
 from clinosim.modules.physiology.renal_thresholds import (
     METFORMIN_ADMISSION_HOLD_THRESHOLD,
@@ -66,8 +69,6 @@ from clinosim.simulator._mar_thresholds import (
     MAR_STAT_FIRST_DOSE_DELAY_MAX_EXCLUSIVE,
     MAR_STAT_FIRST_DOSE_DELAY_MIN,
 )
-from clinosim.simulator.helpers import _determine_route
-from clinosim.simulator.permissive_hypertension import permissive_hold_reason, permissive_windows
 from clinosim.types.clinical import PhysiologicalState
 from clinosim.types.encounter import (
     MedicationAdministration,
@@ -899,57 +900,6 @@ def generate_prn_administrations(
     return out
 
 
-class ChildDosing(NamedTuple):
-    """What a minor's inpatient doses are based on (Issue #3004)."""
-
-    age_months: int
-    weight_kg: float  # charted at admission
-    country: str
-    age_days: int | None = None  # postnatal age at admission (neonatal bands, Issue #3063)
-
-
-def child_dosing(
-    patient: PatientProfile, encounter_id: str, admission_time: datetime, country: str
-) -> ChildDosing | None:
-    """The age and the body weight charted at admission a minor's inpatient
-    doses are based on (Issue #3004), or None for an adult or a patient
-    without a date of birth."""
-    from clinosim.modules.observation.pediatric_ranges import age_in_completed_months
-    from clinosim.modules.order.pediatric_dose import pediatric_adult_age_months
-    from clinosim.modules.population.encounter_anthropometry import encounter_weight_kg
-
-    dob = getattr(patient, "date_of_birth", None)
-    months = age_in_completed_months(dob, admission_time)
-    if dob is None or months is None or months >= pediatric_adult_age_months():
-        return None
-    age_days = (admission_time.date() - dob).days
-    count("order.child_dosing.minor")
-    return ChildDosing(
-        months, encounter_weight_kg(patient, encounter_id, admission_time, country), country, age_days=age_days
-    )
-
-
-def dose_orders_for_child(orders: list[Order], child: ChildDosing | None) -> None:
-    """Re-dose a minor's medication orders by weight in place (Issue #3004);
-    a no-op for an adult (``child`` None). Idempotent, so it may run every day
-    over the stay's growing order list."""
-    if child is None:
-        return
-    from clinosim.modules.order.engine import enrich_medication_order
-    from clinosim.modules.order.pediatric_dose import redose_order_for_child
-
-    count(
-        "stop_marker.dose_orders_for_child.marker_skipped",
-        when=any(is_stop_marker(o) for o in orders),
-    )
-    for o in orders:
-        if o.order_type != OrderType.MEDICATION or is_stop_marker(o):
-            continue
-        enrich_medication_order(o)
-        count("order.child_dosing.order_redosed")
-        redose_order_for_child(o, child.age_months, child.weight_kg, child.country, age_days=child.age_days)
-
-
 def _given_dose_text(order: Order, patient: PatientProfile, weight_kg: float | None = None) -> str:
     """The dose an administration records: the order's dose, or for a per-kg /
     per-m² order the absolute amount given (Issue #2750) — per kg of
@@ -1023,7 +973,7 @@ def missed_single_doses(
                 actual_datetime=given,
                 status="given",
                 dose=_given_dose_text(order, patient) if order.dose_quantity else order.display_name,
-                route=order.route or _determine_route(order.display_name, order.clinical_intent, order.drug_id),
+                route=order.route or determine_route(order.display_name, order.clinical_intent, order.drug_id),
                 administered_by=stable_nurse(roster, order.order_id, ward=ward, department=department)
                 or FALLBACK_NURSE_ID,
             )
@@ -1146,7 +1096,7 @@ def _generate_mar(
         aki_held = aki is not None and holds_for_aki(order.drug_id or drug_name)
         lactate_held = lactate is not None and holds_for_lactate(order.drug_id or drug_name)
         # Determine administration times based on drug and route
-        route = order.route or _determine_route(drug_name, order.clinical_intent, order.drug_id)
+        route = order.route or determine_route(drug_name, order.clinical_intent, order.drug_id)
 
         # Issue #913: MAR admin count must match
         # ``MedicationRequest.dosageInstruction.timing.repeat.frequency``
@@ -1398,7 +1348,7 @@ def _generate_mar(
                     actual_datetime=actual,
                     status=status,
                     dose=dose_text,
-                    route=order.route or _determine_route(drug_name, order.clinical_intent, order.drug_id),
+                    route=order.route or determine_route(drug_name, order.clinical_intent, order.drug_id),
                     administered_by=nurse_id,
                     hold_reason=hold_reason,
                 )

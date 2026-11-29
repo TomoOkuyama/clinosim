@@ -254,7 +254,7 @@ class Order:
     clinical_intent: str = ""
     # Parallel Japanese display of ``clinical_intent`` (Issue #871). CIF
     # canonical is EN (``clinical_intent``); downstream parsers keep reading
-    # the EN field verbatim (``medication_pipeline._determine_route`` /
+    # the EN field verbatim (``modules.order.route.determine_route`` /
     # ``_sr_intent_from_clinical_intent`` / ``validator.consistency`` /
     # ``medications.py`` behavior gates all substring-match against the EN
     # form). This JA slot is display-only and consumed exclusively by the
@@ -343,7 +343,7 @@ class Order:
     # medications continued, later and ED-visit orders).
     order_set: str = ""
     # Issue #3557: structured limits of a permissive-hypertension order
-    # (``simulator.permissive_hypertension.PermissiveHypertension``: systolic
+    # (``modules.order.permissive_hypertension.PermissiveHypertension``: systolic
     # limit, limit once a thrombolytic is ordered, window in hours), copied
     # from the protocol's supportive item; empty on every other order.
     permissive_hypertension: dict[str, float] = field(default_factory=dict)

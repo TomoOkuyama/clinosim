@@ -84,7 +84,7 @@ def _child_record() -> SimpleNamespace:
 
 def test_the_post_stay_antibiotic_regimen_of_a_child_is_weight_based() -> None:
     from clinosim.modules.antibiotic.enricher import enrich_antibiotic
-    from clinosim.simulator.medication_pipeline import child_dosing
+    from clinosim.modules.order.pediatric_dose import child_dosing
 
     rec = _child_record()
     cfg = SimpleNamespace(country="US", snapshot_date=None, time_range=("2026-01-01", "2026-12-31"))

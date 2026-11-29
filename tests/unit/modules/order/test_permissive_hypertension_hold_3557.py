@@ -9,8 +9,8 @@ from datetime import datetime, timedelta
 import pytest
 
 from clinosim.locale.loader import hold_reason_display
+from clinosim.modules.order.permissive_hypertension import PermissiveHypertension, permissive_hypertension_rules
 from clinosim.simulator.medication_pipeline import apply_vital_holds
-from clinosim.simulator.permissive_hypertension import PermissiveHypertension, permissive_hypertension_rules
 from clinosim.types.encounter import MedicationAdministration, Order, OrderStatus, OrderType, VitalSignRecord
 from clinosim.types.patient import BaselineVitals
 

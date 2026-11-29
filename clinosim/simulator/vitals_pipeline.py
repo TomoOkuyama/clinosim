@@ -86,6 +86,7 @@ from clinosim.modules.observation.vitals_thresholds import (
     FEVER_THRESHOLD_C,
     HIGH_FEVER_RECHECK_C,
 )
+from clinosim.modules.order.maintenance_iv_fluid import maintenance_iv_fluid_rules
 from clinosim.modules.physiology._lab_derivation_thresholds import LAB_REFERENCE_SAO2_PCT
 from clinosim.modules.physiology._vital_signs_thresholds import (
     CONSCIOUSNESS_AVPU_NOISE_SD,
@@ -195,7 +196,6 @@ from clinosim.simulator._vitals_schedule_thresholds import (
     VITALS_TID_HOURS,
 )
 from clinosim.simulator.adl_ceiling import barthel_item_caps
-from clinosim.simulator.maintenance_iv_fluid import maintenance_iv_fluid_rules
 from clinosim.simulator.ventricular_rate import VentricularRateCourse
 from clinosim.types.clinical import PhysiologicalState
 from clinosim.types.encounter import (

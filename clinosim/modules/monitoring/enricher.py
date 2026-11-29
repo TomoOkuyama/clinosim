@@ -336,7 +336,7 @@ def _inject_one_lab(
 
     # Issue #871: bilingual `clinical_intent` — EN stays as the CIF canonical
     # (behavior-parseable form used by `_sr_intent_from_clinical_intent`,
-    # `medication_pipeline._determine_route`, etc.); JA is display-only and
+    # `order.route.determine_route`, etc.); JA is display-only and
     # consumed by the JP SR emit path via `_pick_reason_text`. When
     # `rationale_ja` is empty (YAML not yet migrated), leave the JA slot
     # empty so the emit path falls back to the EN string.

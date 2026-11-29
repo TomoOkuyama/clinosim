@@ -194,6 +194,19 @@ from clinosim.modules.order.pediatric_dose import pediatric_order_name  # (name,
 from clinosim.modules.order.pediatric_dose import redose_order_for_child  # (order, age_months, weight_kg, country, age_days=None) -> None; a minor's inpatient order re-dosed in place (Issue #3004)
 from clinosim.modules.order.pediatric_dose import pediatric_dose_text  # (drug, dose, age_months, weight_kg, country, age_days=None) -> a minor's prescription dose text
 from clinosim.modules.order.pediatric_dose import maintenance_fluid_ml_per_h  # (weight_kg) -> Holliday-Segar mL/h
+from clinosim.modules.order.pediatric_dose import child_dosing  # (patient, encounter_id, admission_time, country) -> ChildDosing | None (None for an adult); the age and the weight charted at admission a minor's doses are based on (Issue #3004, #3999)
+from clinosim.modules.order.pediatric_dose import dose_orders_for_child  # (orders, child) -> None; re-doses a minor's medication orders in place, a no-op for None (Issue #3004, #3999)
+
+# Medication route heuristic (Issue #2295, #2389, #3999)
+from clinosim.modules.order.route import determine_route  # (drug_name, clinical_intent, drug_id="") -> "IV" | "SC" | "IM" | the catalog default route | "PO"
+
+# Maintenance IV-fluid stop (Issue #3409, #3999)
+from clinosim.modules.order.maintenance_iv_fluid import is_maintenance_iv_fluid_name  # (name) -> bool
+from clinosim.modules.order.maintenance_iv_fluid import stop_maintenance_iv_fluid  # (orders, day, oral_diet_since_day, day_start) -> the stopped orders
+
+# Permissive hypertension window and antihypertensive hold (Issue #3557, #3999)
+from clinosim.modules.order.permissive_hypertension import permissive_windows  # (orders) -> tuple[PermissiveWindow, ...]
+from clinosim.modules.order.permissive_hypertension import permissive_hold_reason  # (drug, at, systolic_bp, windows) -> hold reason | None
 
 # Per-country label dose limits (Issue #3012)
 from clinosim.modules.order.label_dose import within_label  # (name, frequency, country) -> (name, frequency) within the label
@@ -231,8 +244,7 @@ from clinosim.modules.order.label_dose import within_label  # (name, frequency, 
 - `clinosim.locale` — `i18n.t`, `localized.language_slot`,
   `loader.load_frequency_tokens` / `load_narrative_archetypes` /
   `resolve_localized_display`.
-- `clinosim.modules.drug_safety.verdict` (engine) and
-  `clinosim.simulator.helpers._determine_route`.
+- `clinosim.modules.drug_safety.verdict` (engine).
 - `clinosim.modules.staff.engine` — `scoped_nurses`
   (`placed_order_mar.stable_nurse`).
 - `clinosim.modules.imaging.engine` — `load_modalities`,
@@ -371,7 +383,7 @@ from clinosim.modules.order.label_dose import within_label  # (name, frequency, 
   arrival plus the same placement offset, kept within the ED period
   (`workup_order_time`); ward care (`care_supportive_types`) and the
   maintenance IV fluid
-  (`simulator.maintenance_iv_fluid.is_maintenance_iv_fluid_name`) stay at the
+  (`maintenance_iv_fluid.is_maintenance_iv_fluid_name`) stay at the
   admission time. Only the anchor changes, no draw is added or reordered.
   Specimen collection, result times, imaging study times and the MAR first
   doses (`_generate_mar(dose_floor=ED arrival)`) follow the order time.
@@ -393,7 +405,10 @@ clinosim/modules/order/
   absolute_dose.py                   absolute_dose + body_surface_area + is_continuous_infusion + is_one_time_infusion — per-kg / per-m2 dose amounts (Issue #2750), infusion kinds (Issue #3043)
   insulin_initiation.py              basal_insulin_start_dose — weight-based starting basal insulin (Issues #3462, #3450)
   dose_range.py                      resolve_dose_ranges / resolve_protocol_dose_ranges — a protocol dose range becomes one dose (Issue #3265)
-  pediatric_dose.py                  pediatric_order_name / redose_order_for_child / pediatric_dose_text — weight-based doses for children (Issue #2857, #3004)
+  pediatric_dose.py                  pediatric_order_name / redose_order_for_child / pediatric_dose_text — weight-based doses for children (Issue #2857, #3004); child_dosing / dose_orders_for_child — the age and charted weight a minor's inpatient doses use (Issue #3999)
+  route.py                           determine_route — the medication route heuristic (Issue #2295, #3999)
+  maintenance_iv_fluid.py            stop of the admission maintenance IV-fluid order (Issue #3409, #3999)
+  permissive_hypertension.py         permissive-hypertension order window and the antihypertensive hold (Issue #3557, #3999)
   label_dose.py                      within_label — per-country label dose limits (Issue #3012)
   audit.py                           AD-60 audit plug-in (per-module) — 7-check lift_firing_proof + basedon_coverage
   _lab_result_timing.py              STAT / routine / night-shift constants (Issue #637)
@@ -407,6 +422,8 @@ clinosim/modules/order/
     pediatric_dosing.yaml            per-drug mg/kg, max mg, minimum age; per-fluid mL/kg, per-country overrides, Holliday-Segar bands, neonatal postnatal-age bands (Issue #2857, #2977, #3012, #3004, #3082, #3063)
     label_dose_limits.yaml           per-country label dose, doses a day, daily max read by label_dose.py (Issue #3012)
     admission_order_sets.yaml        supportive order types that are ward care in the admission order set (Issue #3242)
+    maintenance_iv_fluid.yaml        when the maintenance IV-fluid order is stopped, read by maintenance_iv_fluid.py (Issue #3409)
+    permissive_hypertension_hold.yaml  antihypertensives held during permissive hypertension while SBP is below the limit, read by permissive_hypertension.py (Issue #3557)
   SPEC.md                            extended design reference (not runtime)
 ```
 

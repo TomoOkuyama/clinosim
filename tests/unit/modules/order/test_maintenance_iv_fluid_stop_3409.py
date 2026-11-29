@@ -8,7 +8,7 @@ from types import SimpleNamespace
 import pytest
 
 from clinosim import determinism
-from clinosim.simulator.maintenance_iv_fluid import (
+from clinosim.modules.order.maintenance_iv_fluid import (
     is_maintenance_iv_fluid,
     maintenance_iv_fluid_rules,
     maintenance_iv_fluid_stopped,

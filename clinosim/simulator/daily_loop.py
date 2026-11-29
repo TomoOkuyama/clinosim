@@ -71,6 +71,12 @@ from clinosim.modules.order.engine import (
     protocol_drug_order_code,
     protocol_drug_order_code_system,
 )
+from clinosim.modules.order.maintenance_iv_fluid import (
+    maintenance_iv_fluid_rules,
+    maintenance_iv_fluid_stopped,
+    stop_maintenance_iv_fluid,
+)
+from clinosim.modules.order.pediatric_dose import ChildDosing, child_dosing, dose_orders_for_child
 from clinosim.modules.order.stop_marker import (
     is_complication_hold,
     is_stop_marker,
@@ -154,18 +160,10 @@ from clinosim.simulator.discharge_gate import (
     mortality_state_multiplier,
 )
 from clinosim.simulator.lab_pipeline import _run_lab_result_pipeline, patient_true_labs
-from clinosim.simulator.maintenance_iv_fluid import (
-    maintenance_iv_fluid_rules,
-    maintenance_iv_fluid_stopped,
-    stop_maintenance_iv_fluid,
-)
 from clinosim.simulator.medication_pipeline import (
-    ChildDosing,
     _generate_mar,
     _place_chronic_monitoring_orders,
     apply_vital_holds,
-    child_dosing,
-    dose_orders_for_child,
     generate_prn_administrations,
 )
 from clinosim.simulator.mixed_condition import CoDiseaseCourse

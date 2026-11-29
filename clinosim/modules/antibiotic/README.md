@@ -89,7 +89,7 @@ from clinosim.modules.antibiotic.enricher import enrich_antibiotic  # POST_ENCOU
 - A minor's empirical and narrowed regimens are dosed by the weight
   charted at admission with the inpatient pediatric dosing table
   (`clinosim.modules.order.pediatric_dose.pediatric_dose_text`,
-  `clinosim.simulator.medication_pipeline.child_dosing`; Issue #3082) —
+  `clinosim.modules.order.pediatric_dose.child_dosing`; Issue #3082) —
   never more than the adult dose; order and MAR doses follow.
 - An adult's empirical and narrowed orders are dosed for the creatinine
   clearance by the renal dose rule of the protocol antibiotics
@@ -105,8 +105,8 @@ from clinosim.modules.antibiotic.enricher import enrich_antibiotic  # POST_ENCOU
 - `clinosim.modules.hai` — `HAI_TYPES`, `load_hai_antibiogram`
   (narrow-ladder validation).
 - `clinosim.modules.order.engine` — `parse_dose_string`.
-- `clinosim.modules.order.pediatric_dose` — `pediatric_dose_text`;
-  `clinosim.simulator.medication_pipeline` — `child_dosing` (Issue #3082).
+- `clinosim.modules.order.pediatric_dose` — `pediatric_dose_text`,
+  `child_dosing` (Issue #3082).
 - `clinosim.modules.renal.renal_antibiotic_dose` — `RenalDoseContext`,
   `apply_renal_dose`, `keeps_first_dose` (renal dosing, Issue #4019).
 - `clinosim.modules.observation.microbiology` —

@@ -26,7 +26,7 @@ cannot recur.
 Guard design note — word boundaries are load-bearing. Substring matching
 (``"PR" in dose``) false-positives on 10 real entries: 9 PRN (as-needed) doses
 (``500mg PO q6h PRN``) and one ``NG`` inside ``"remaining days of 5-day course"``.
-That is the same defect class as the ``_determine_route`` substring flaw
+That is the same defect class as the ``determine_route`` substring flaw
 (``"IV" in "Rivaroxaban"``); the negative tests below pin it shut.
 """
 

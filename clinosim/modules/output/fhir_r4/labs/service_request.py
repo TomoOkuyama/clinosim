@@ -86,8 +86,8 @@ def _pick_reason_text(source: Any, lang: str) -> str:
 
     Rationale:
     - CIF canonical field ``clinical_intent`` (EN) is behavior-load-bearing:
-      ``_sr_intent_from_clinical_intent`` above, ``medication_pipeline.
-      _determine_route``, ``validator.consistency`` and ``medications.py``
+      ``_sr_intent_from_clinical_intent`` above, ``order.route.
+      determine_route``, ``validator.consistency`` and ``medications.py``
       substring-match against it. We MUST NOT localize the CIF field.
     - JP consumers want a Japanese ``reasonCode.text``. The parallel
       ``clinical_intent_ja`` slot on ``Order`` (see ``types/encounter.py``)

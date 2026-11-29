@@ -374,9 +374,9 @@ def enrich_medication_order(order: Order, dose_str: str = "") -> Order:
         order.duration_days = parsed["duration_days"]
     # Fallback: heuristic from drug name (PO is the default for tablets)
     if not order.route and order.display_name:
-        from clinosim.simulator.helpers import _determine_route
+        from clinosim.modules.order.route import determine_route
 
-        order.route = _determine_route(order.display_name, order.clinical_intent or "")
+        order.route = determine_route(order.display_name, order.clinical_intent or "")
         count("order.route.enrichment")
     # Default frequency when a dose is set but no frequency was parsed: a
     # continuous infusion (a drip, a per-minute / per-hour rate) runs
@@ -1107,7 +1107,7 @@ def place_admission_orders(
             )
         )
 
-    from clinosim.simulator.maintenance_iv_fluid import is_maintenance_iv_fluid_name
+    from clinosim.modules.order.maintenance_iv_fluid import is_maintenance_iv_fluid_name
 
     # Supportive orders — classify into medication vs. care plan/therapy via
     # the canonical treatment_classifier (single source of truth shared with
@@ -1157,7 +1157,7 @@ def place_admission_orders(
         )
         if sup.get("permissive_hypertension"):
             # Issue #3557: the structured limits (not parsed from the text).
-            from clinosim.simulator.permissive_hypertension import PermissiveHypertension
+            from clinosim.modules.order.permissive_hypertension import PermissiveHypertension
 
             order.permissive_hypertension = PermissiveHypertension.model_validate(
                 sup["permissive_hypertension"]
