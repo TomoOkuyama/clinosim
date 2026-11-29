@@ -846,12 +846,15 @@ def activate_patient(
         {"drug_name": m.drug_name, "drug_name_ja": m.drug_name_ja, "dose": m.dose, "duration_days": 28}
         for m in current_meds
     ]
+    count("chronic.triple_antithrombotic.checked")
     limit_triple_antithrombotic(_as_items, home_medications=[])
     _kept = []
     for _m, _it in zip(current_meds, _as_items):
         if _it.get("duration_days") != 28:
+            count("chronic.triple_antithrombotic.aspirin_dropped")
             continue  # aspirin made a short course: not a home medication
         if _it["drug_name"] != _m.drug_name:
+            count("chronic.triple_antithrombotic.p2y12_replaced")
             _m = dataclasses.replace(
                 _m,
                 drug_name=str(_it["drug_name"]),
