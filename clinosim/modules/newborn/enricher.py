@@ -220,13 +220,21 @@ def _add_orders_for_administrations(record: Any, mars: list[Any]) -> None:
         orders = []
         _set(record, "orders", orders)
     have = {str(_get(o, "order_id", "") or "") for o in orders}
+    # Issue #4042: one order carries every dose charted under it (the JP
+    # vitamin K schedule has several), so its period ends at the last dose.
+    last_given: dict[str, Any] = {}
+    for mar in mars:
+        when = _get(mar, "actual_datetime", None) or _get(mar, "scheduled_datetime", None)
+        key = str(_get(mar, "order_id", "") or "")
+        if when is not None and (key not in last_given or when > last_given[key]):
+            last_given[key] = when
     for mar in mars:
         oid = str(_get(mar, "order_id", "") or "")
         if not oid or oid in have:
             continue
         have.add(oid)
         admitted = _get(enc, "admission_datetime", None)
-        given = _get(mar, "actual_datetime", None) or _get(mar, "scheduled_datetime", None)
+        given: Any = last_given.get(oid)
         # Issue #3595: the protocol dose goes through the order dose parser; a
         # dose with no numeric amount ("1 cm ribbon each eye") is kept as the
         # order's dose instruction text.

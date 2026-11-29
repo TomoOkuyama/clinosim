@@ -91,6 +91,8 @@ written before that time says the result is pending. Every document reads the sc
   order dose parser (`dose_quantity` / `dose_unit`; a dose with no numeric
   amount, such as the ophthalmic ribbon, is kept in `dose_text_en`), so the
   `MedicationRequest` states it (Issue #3595).
+  An order that several doses are charted under (the JP vitamin K schedule)
+  ends at its last dose in the stay (Issue #4042).
 - `vital_signs` — shift vitals.
 - `procedures` — hearing + metabolic screen `ProcedureRecord`s.
 - `extensions["newborn"]` — `apgar`, `bilirubin`, `cchd_pulse_ox`,

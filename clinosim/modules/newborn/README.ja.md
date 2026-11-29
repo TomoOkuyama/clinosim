@@ -91,6 +91,8 @@ Issue #3358) を持つ。結果は採血の数日後で、`metabolic_screen.resu
   各投与の元となる標準オーダーはプロトコルの用量をオーダー用量パーサ経由で保持する
   (`dose_quantity` / `dose_unit`。眼軟膏の「1 cm」のように数値量のない用量は
   `dose_text_en`)。`MedicationRequest` に用量が出る (Issue #3595)。
+  複数回の投与が 1 つのオーダーに紐づく場合 (JP のビタミン K 投与スケジュール) は、
+  オーダーの終了を入院中の最後の投与時刻にする (Issue #4042)。
 - `vital_signs` — 勤務帯ごとのバイタル。
 - `procedures` — 聴覚 + 代謝スクリーニングの `ProcedureRecord`。
 - `extensions["newborn"]` — `apgar`、`bilirubin`、`cchd_pulse_ox`、
