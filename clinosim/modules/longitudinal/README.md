@@ -38,7 +38,7 @@ Internals under `patterns/` (`ar1.py`, `markov.py`, `event.py`, dispatched throu
 - `clinosim.modules.longitudinal.loader` — yaml → `AttributeSpec`.
 - `clinosim.types.population.PersonRecord` — the mutation target; `clinosim.types.longitudinal` — `YearSnapshot`; `clinosim.types.patient` — `ChronicCondition`, `HomeMedication`.
 - `clinosim.seeding` — `longitudinal_event_seed` (isolated event streams); `clinosim.determinism` — `default_rng`.
-- `clinosim.modules.patient.activator` — `_derive_home_medications` (lazy import; base home meds for a newly acquired ICD).
+- `clinosim.modules.patient.activator` — `derive_home_medications` (lazy import; base home meds for a newly acquired ICD).
 - `clinosim.modules.drug_safety` — `discharge_reconciliation_rules`, `check_candidate_against_active` (lazy import; a new med that duplicates a held class is not added).
 - `clinosim.modules.population.condition_mutex` — `apply_depression_mutex` (lazy import; F33 onset drops F32).
 - `clinosim.locale.loader` — `load_chronic_medications`; `clinosim.codes.drugs` — `drug_key`, `find_drug`.

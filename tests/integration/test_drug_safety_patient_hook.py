@@ -1,11 +1,11 @@
-"""Integration: activator._derive_home_medications rejects the second drug
+"""Integration: activator.derive_home_medications rejects the second drug
 in a contraindicated home-med pair (warfarin + aspirin)."""
 
 from __future__ import annotations
 
 import numpy as np
 
-from clinosim.modules.patient.activator import _derive_home_medications
+from clinosim.modules.patient.activator import derive_home_medications
 
 
 class _Cond:
@@ -29,7 +29,7 @@ def test_derive_home_meds_skips_aspirin_when_warfarin_already_chosen() -> None:
     # This test primarily verifies the SIGNATURE works (accepts skip_log_out)
     # and returns without exception. The functional gate is separately
     # verified against synthetic input below.
-    result = _derive_home_medications(
+    result = derive_home_medications(
         [_Cond(code="I48"), _Cond(code="I25")],
         rng,
         country="US",
@@ -73,7 +73,7 @@ def test_derive_home_meds_skip_log_populated_with_synthetic_data(monkeypatch) ->
 
     rng = np.random.default_rng(seed=42)
     skip_log: list = []
-    result = _derive_home_medications(
+    result = derive_home_medications(
         [_Cond(code="TEST_CODE")],
         rng,
         country="US",
@@ -95,5 +95,5 @@ def test_derive_home_meds_skip_log_populated_with_synthetic_data(monkeypatch) ->
 def test_derive_home_meds_none_skip_log_preserves_backward_compat() -> None:
     """Callers that don't pass skip_log_out get the pre-fix behavior."""
     rng = np.random.default_rng(seed=500)
-    result = _derive_home_medications([_Cond(code="I10")], rng, country="US")
+    result = derive_home_medications([_Cond(code="I10")], rng, country="US")
     assert isinstance(result, list)

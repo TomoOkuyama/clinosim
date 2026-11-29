@@ -30,7 +30,7 @@ Test design:
   from the stochasticity of ``_simulate_patient`` and keeps the test fast.
 * Precondition sanity check: the patient has NO anticoagulant in the initial
   ``current_medications`` (chronic_conditions=[] → no I48/I26/I82-driven
-  anticoag from ``_derive_home_medications``). So any anticoag observed on
+  anticoag from ``derive_home_medications``). So any anticoag observed on
   encounter 2 came from the encounter-1 discharge.
 
 Fail mode on master: this test either fails with ``TypeError`` (unknown
@@ -68,7 +68,7 @@ def _has_anticoag(names: list[str]) -> bool:
 def _make_person() -> PersonRecord:
     """Person without anticoag-relevant chronic conditions.
 
-    Chronic conditions list is empty so ``_derive_home_medications`` does not
+    Chronic conditions list is empty so ``derive_home_medications`` does not
     seed any anticoagulant at activate time (I48 / I26 / I82 would seed one).
     """
     return PersonRecord(

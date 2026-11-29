@@ -86,6 +86,8 @@ from clinosim.modules.patient.activator import (
 )
 ```
 
+The stroke-sequela stage tables other packages need (`I69_3_STAGES`, `I69_3_STAGE_WEIGHTS`, `I69_1_STAGE_WEIGHTS`) are public names of `clinosim.modules.patient.stroke_sequela_stages` (Issue #4129); `_severity_activation` stays private. The home-medication sampler `activator.derive_home_medications` is public too (the longitudinal engine calls it).
+
 ## Determinism
 
 - **No sub-seed offset in `ENRICHER_SEED_OFFSETS`**. This module is
@@ -100,7 +102,7 @@ from clinosim.modules.patient.activator import (
   vectors validated to sum to 1.0 at import (see
   `_severity_activation.py`); swapping the previously-inline literals
   for the named tuples is byte-diff clean.
-- Home-medication attachment (`_derive_home_medications`) does not
+- Home-medication attachment (`derive_home_medications`) does not
   draw from the caller's `rng`: it uses a per-patient sub-RNG seeded
   by `seeding.chronic_medication_seed(patient_id)` (and
   `chemotherapy_regimen_seed(patient_id, code)` for chemo regimens),
@@ -237,6 +239,7 @@ clinosim/modules/patient/
   _patient_activator_thresholds.py     named thresholds (478 LOC, Issue #637)
   _marital.py                          marital status + contact relationship from locale marital_status.yaml (Issue #3189)
   _severity_activation.py              chronic-condition stage + severity tables (Issue #637 PR-D)
+  stroke_sequela_stages.py             public I69.x mRS stage labels + weights (Issue #4129)
   medication_timeline.py               home medications in effect on a day (Issue #3199)
   test_patient.py                      deterministic create_test_patient() fixture
   reference_data/

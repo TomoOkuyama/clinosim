@@ -21,7 +21,7 @@ from dataclasses import dataclass
 import numpy as np
 import pytest
 
-from clinosim.modules.patient.activator import _derive_home_medications
+from clinosim.modules.patient.activator import derive_home_medications
 
 pytestmark = pytest.mark.unit
 
@@ -32,7 +32,7 @@ class _Cond:
     # Severity band (optional). Required for SNRI / atypical AD
     # tests on F32 / F33 / F41.1 after the Issue #1137 cluster
     # axis 6 severity-gated prescribing shipped — see
-    # ``_derive_home_medications`` ``requires_stage_in`` filter.
+    # ``derive_home_medications`` ``requires_stage_in`` filter.
     stage: str = ""
 
 
@@ -43,9 +43,7 @@ def _sample(country: str, code: str, n: int, stage: str = "") -> list[list[str]]
     return [
         [
             m.drug_name
-            for m in _derive_home_medications(
-                [_Cond(code=code, stage=stage)], np.random.default_rng(s), country=country
-            )
+            for m in derive_home_medications([_Cond(code=code, stage=stage)], np.random.default_rng(s), country=country)
         ]
         for s in range(n)
     ]
@@ -94,7 +92,7 @@ def test_jp_locale_uses_japanese_ad_display_1281_1314() -> None:
     # Fluoxetine's JP exclusion.
     got_ja = None
     for seed in range(50):
-        m = _derive_home_medications([_Cond(code="F32")], np.random.default_rng(seed), country="JP")
+        m = derive_home_medications([_Cond(code="F32")], np.random.default_rng(seed), country="JP")
         for entry in m:
             if entry.drug_name_ja:
                 got_ja = entry.drug_name_ja
@@ -117,7 +115,7 @@ def test_non_mental_health_conditions_unchanged() -> None:
     """Regression: HTN (I10) still selects Amlodipine + Candesartan, no
     SSRI leakage."""
     for seed in range(30):
-        meds = _derive_home_medications([_Cond(code="I10")], np.random.default_rng(seed), country="US")
+        meds = derive_home_medications([_Cond(code="I10")], np.random.default_rng(seed), country="US")
         names = [m.drug_name for m in meds]
         assert not any(d.lower() in SSRI_DRUGS for d in names), f"SSRI leaked into HTN cohort: {names}"
         # At least one HTN drug is present per current YAML shape.
@@ -129,7 +127,7 @@ def test_multi_diagnosis_f32_with_htn_gets_both() -> None:
     per-condition draws)."""
     # Sweep seeds so we deterministically find a sample carrying both.
     for seed in range(50):
-        meds = _derive_home_medications(
+        meds = derive_home_medications(
             [_Cond(code="F32"), _Cond(code="I10")],
             np.random.default_rng(seed),
             country="US",
@@ -197,7 +195,7 @@ def test_f32_ssri_plus_snri_combination_is_always_dropped() -> None:
     is SSRI + non-SSRI/SNRI (bupropion, buspirone, lithium) or SSRI
     switch, never SSRI + SNRI concurrent."""
     for seed in range(1000):
-        meds = _derive_home_medications(
+        meds = derive_home_medications(
             [_Cond(code="F32", stage="PHQ-9 moderate")], np.random.default_rng(seed), country="US"
         )
         names = [m.drug_name.lower() for m in meds]
@@ -228,7 +226,7 @@ def test_f41_1_benzodiazepine_fires_only_at_severe_and_non_elderly() -> None:
             d.lower() in benzo_drugs
             for d in [
                 m.drug_name
-                for m in _derive_home_medications(
+                for m in derive_home_medications(
                     [_Cond(code="F41.1", stage="GAD-7 severe")],
                     np.random.default_rng(s),
                     country="US",
@@ -249,7 +247,7 @@ def test_f41_1_benzodiazepine_fires_only_at_severe_and_non_elderly() -> None:
             d.lower() in benzo_drugs
             for d in [
                 m.drug_name
-                for m in _derive_home_medications(
+                for m in derive_home_medications(
                     [_Cond(code="F41.1", stage="GAD-7 severe")],
                     np.random.default_rng(s),
                     country="US",
@@ -268,7 +266,7 @@ def test_f41_1_benzodiazepine_fires_only_at_severe_and_non_elderly() -> None:
             d.lower() in benzo_drugs
             for d in [
                 m.drug_name
-                for m in _derive_home_medications(
+                for m in derive_home_medications(
                     [_Cond(code="F41.1", stage="GAD-7 mild")],
                     np.random.default_rng(s),
                     country="US",
@@ -299,7 +297,7 @@ def test_snri_selection_is_mutually_exclusive_within_class() -> None:
     """`exclusive_classes` includes `snri` — a patient gets at most one
     SNRI (Venlafaxine XOR Duloxetine, never both)."""
     for seed in range(500):
-        meds = _derive_home_medications([_Cond(code="F32")], np.random.default_rng(seed), country="US")
+        meds = derive_home_medications([_Cond(code="F32")], np.random.default_rng(seed), country="US")
         names = [m.drug_name.lower() for m in meds]
         snri_hits = [d for d in names if d in SNRI_DRUGS]
         assert len(snri_hits) <= 1, f"multiple SNRIs on one patient: {snri_hits}"

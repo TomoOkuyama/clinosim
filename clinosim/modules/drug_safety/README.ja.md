@@ -262,7 +262,7 @@ clinosim/modules/drug_safety/
   order に適用。同モジュールの `allergy_blocked` / `log_allergy_skip`
   は代替を出さない処方 (外来 renewal、`simulator/perinatal.py` の産後
   持ち帰り処方と帝王切開の鎮痛薬) をアレルギーで gate する。
-- `clinosim.modules.patient.activator._derive_home_medications`
+- `clinosim.modules.patient.activator.derive_home_medications`
   — 慢性薬選択 loop (DDI + 疾患状態 + アレルギー gate)。skip-only、
   substitution なし。activator は、持ち越した常用薬のうち現在
   アレルギーのあるものも中止する。

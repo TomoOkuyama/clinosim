@@ -11,14 +11,14 @@ import pytest
 
 from clinosim.codes.drugs import jp_drug_code
 from clinosim.modules.output.fhir_r4.medications.medications import _resolve_medication_concept
-from clinosim.modules.patient.activator import _derive_home_medications
+from clinosim.modules.patient.activator import derive_home_medications
 from clinosim.types.patient import ChronicCondition
 
 pytestmark = pytest.mark.unit
 
 
 def _names(country: str) -> list[str]:
-    meds = _derive_home_medications(
+    meds = derive_home_medications(
         [ChronicCondition(code="M81", severity_score=0.5)], patient_id="P1", country=country, patient_age=70
     )
     return [m.drug_name.lower() for m in meds]

@@ -159,7 +159,7 @@ class HomeMedication:
 
     Pre-#452, `current_medications` was `list[str]` (drug name only), which
     silently discarded `route` / `frequency` / `dose` at the two producer
-    sites (`activator._derive_home_medications` reading
+    sites (`activator.derive_home_medications` reading
     `chronic_medications.yaml`, and `helpers._deactivate_to_layer1` reading
     the previous encounter's `discharge_prescription.items`). Losing `route`
     was the root of the "PO hardcoded on inhaled and SC drugs" cascade —

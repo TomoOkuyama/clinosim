@@ -64,7 +64,7 @@ def panel_specimen_seed(parent_order_id: str) -> int:
 def chronic_medication_seed(patient_id: str) -> int:
     """Per-patient deterministic sub-seed for chronic-medication selection (Issue #439).
 
-    `_derive_home_medications` (activator.py) samples a patient's chronic drug
+    `derive_home_medications` (activator.py) samples a patient's chronic drug
     regimen via `select_with_exclusive_classes` — an `exclusive_classes`
     categorical draw followed by independent Bernoulli picks over the remaining
     drugs. Pre-Issue-439 that sampling drew from the patient-scoped master RNG,

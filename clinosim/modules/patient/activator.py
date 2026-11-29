@@ -775,7 +775,7 @@ def activate_patient(
     # call for a patient, pre-populating `person.current_medications` with
     # just the escalation drug (e.g. HCTZ). The gate then skipped the base
     # derivation and 48 % of multi-chronic adults ended with ≤1 med in a
-    # p=2000 US seed=42 5y audit. _derive_home_medications runs on a
+    # p=2000 US seed=42 5y audit. derive_home_medications runs on a
     # patient-id-seeded sub-RNG, so this is RNG-shape neutral w.r.t.
     # year_rng — unrelated patients stay byte-identical.
     #
@@ -808,7 +808,7 @@ def activate_patient(
         # is a treatment of its own (e.g. for anaemia), not a prenatal drug.
         _prenatal_ids = _prenatal_supplement_drug_ids()
         current_meds = [m for m in current_meds if not (m.drug_id and m.drug_id in _prenatal_ids)]
-    _derived_meds = _derive_home_medications(
+    _derived_meds = derive_home_medications(
         _meds_input,
         patient_id=person.person_id,
         # Issue #2136: the patient's country, so ``locale_exclude`` keeps
@@ -1203,7 +1203,7 @@ def _prenatal_supplement_window_active(person: Any, as_of_year: int | None) -> b
     return False
 
 
-def _derive_home_medications(
+def derive_home_medications(
     chronic_conditions: list,
     rng: np.random.Generator | None = None,
     *,
@@ -1249,7 +1249,7 @@ def _derive_home_medications(
 
         if not patient_id:
             raise ValueError(
-                "_derive_home_medications: either `rng` or `patient_id` must "
+                "derive_home_medications: either `rng` or `patient_id` must "
                 "be provided (patient_id required for stable sub-RNG derivation)."
             )
         rng = determinism.default_rng(chronic_medication_seed(patient_id))

@@ -80,7 +80,7 @@ def test_jp_p100_carries_clins_profiles_on_five_types(tmp_path):
             # "eCS-eligible".
             #
             # Issue #452 PR 2 (2026-08-05): `HomeMedication` now carries route / dose /
-            # frequency through `_derive_home_medications` and `_deactivate_to_layer1` to
+            # frequency through `derive_home_medications` and `_deactivate_to_layer1` to
             # both the outpatient renewal (`outpatient.py`) and inpatient discharge
             # chronic-transcribe (`inpatient.py`) sites. The pathway that produced
             # dosage-less prescriptions in production cohorts is no longer exercised at

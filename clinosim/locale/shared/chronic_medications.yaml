@@ -347,7 +347,7 @@ C16:  # Gastric cancer — oral fluoropyrimidine adjuvant (Capecitabine US / S-1
   # Clinical basis: NCCN Gastric Cancer v2.2024 (US); 胃癌治療ガイドライン
   # 2021 第6版 (JP, JGCA). ToGA / ACTS-GC / CLASSIC adjuvant trials.
   # fluoropyrimidine drug_class enables the active-regimen mutex in
-  # patient/activator._derive_home_medications (same guard C18 uses).
+  # patient/activator.derive_home_medications (same guard C18 uses).
   medications:
     - {drug_id: capecitabine, dose: "1000mg/m2", drug_class: "antineoplastic.fluoropyrimidine", route: "PO", frequency: "bid", probability: 0.35, locale_exclude: ["JP"]}
     - {drug_id: tegafur_gimeracil_oteracil, dose: "80mg", drug_class: "antineoplastic.fluoropyrimidine", route: "PO", frequency: "bid", probability: 0.5, locale_exclude: ["US"]}
@@ -356,7 +356,7 @@ C16:  # Gastric cancer — oral fluoropyrimidine adjuvant (Capecitabine US / S-1
 
 C18:  # Colon cancer — oral fluoropyrimidine (Capecitabine, XELOX/XELIRI adjuvant)
   # Issue #1329: `drug_class: fluoropyrimidine` on Capecitabine enables
-  # the active-regimen mutex in `patient/activator._derive_home_medications`.
+  # the active-regimen mutex in `patient/activator.derive_home_medications`.
   # A C18 chronic carrier who is also on an active fluoropyrimidine-
   # containing IV regimen (FOLFOX carries 5-FU) has Capecitabine's
   # effective probability zeroed at sampling time — preventing the

@@ -12,14 +12,14 @@ Cycle 2 audit (US p=2000 seed=42) found 29 of 160 T2DM patients across
 1254 encounter CIFs carrying `Sliding scale insulin` on their outpatient
 `current_medications` list. Root cause: `chronic_medications.yaml::E11.9`
 carried a `probability: 0.4` entry for Sliding scale, so
-`_derive_home_medications` sampled it independently per activation.
+`derive_home_medications` sampled it independently per activation.
 """
 
 from __future__ import annotations
 
 from dataclasses import dataclass
 
-from clinosim.modules.patient.activator import _derive_home_medications
+from clinosim.modules.patient.activator import derive_home_medications
 
 
 @dataclass
@@ -33,7 +33,7 @@ def test_e11_chronic_never_activates_sliding_scale_insulin() -> None:
     for country in ("US", "JP"):
         for i in range(500):
             pid = f"pt-m3-sweep-{country}-{i:06d}"
-            meds = _derive_home_medications(
+            meds = derive_home_medications(
                 [_Cond(code="E11.9")],
                 country=country,
                 patient_id=pid,
@@ -50,7 +50,7 @@ def test_e11_chronic_still_activates_metformin_at_expected_rate() -> None:
     sweep = 300
     for i in range(sweep):
         pid = f"pt-m3-met-{i:06d}"
-        meds = _derive_home_medications(
+        meds = derive_home_medications(
             [_Cond(code="E11.9")],
             country="US",
             patient_id=pid,

@@ -1,7 +1,7 @@
 """Cycle 3 C3-NEW-1 — activator must union base-regimen home meds with
 any pre-existing current_medications (not skip derivation when non-empty).
 
-Previously the activator short-circuited `_derive_home_medications` behind
+Previously the activator short-circuited `derive_home_medications` behind
 `if not current_meds:` — but the longitudinal engine's Phase 4a / 4b.1
 escalation events (htn_escalate_third_agent_i10, dm_escalate_insulin_e11,
 lipid_escalate_*) can fire during `advance_population` BEFORE the first

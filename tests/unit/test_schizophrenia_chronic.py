@@ -7,7 +7,7 @@ import pytest
 from clinosim.codes import lookup
 from clinosim.locale.loader import load_chronic_followup, load_code_mapping, load_demographics
 from clinosim.modules.output.fhir_r4.medications.medications import _resolve_medication_concept
-from clinosim.modules.patient.activator import _derive_home_medications
+from clinosim.modules.patient.activator import derive_home_medications
 from clinosim.simulator.outpatient_dept import resolve_outpatient_department
 from clinosim.types.patient import ChronicCondition
 
@@ -50,7 +50,7 @@ def test_antipsychotic_codes(drug: str, codes: tuple[str, str], country: str) ->
 def test_most_patients_take_one_antipsychotic() -> None:
     counts = []
     for i in range(300):
-        meds = _derive_home_medications(
+        meds = derive_home_medications(
             [ChronicCondition(code="F20", severity_score=0.5)], patient_id=f"P{i}", country="US", patient_age=35
         )
         counts.append(sum(m.drug_name.lower() in _ANTIPSYCHOTICS for m in meds))

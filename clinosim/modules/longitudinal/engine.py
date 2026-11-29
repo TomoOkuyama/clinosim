@@ -141,14 +141,14 @@ def _add_base_chronic_meds_for_new_icd(
     # longitudinal engine is intentionally lean. Also breaks any import
     # cycle risk with population → longitudinal.
     from clinosim.locale.loader import load_chronic_medications
-    from clinosim.modules.patient.activator import _derive_home_medications
+    from clinosim.modules.patient.activator import derive_home_medications
     from clinosim.types.patient import ChronicCondition
 
     icd_base = new_icd.split(".")[0]
     yaml_data = load_chronic_medications()
     if new_icd not in yaml_data and icd_base not in yaml_data:
         return
-    sampled = _derive_home_medications(
+    sampled = derive_home_medications(
         [ChronicCondition(code=new_icd, system="icd-10-cm")],
         patient_id=person.person_id,
         country=country,
