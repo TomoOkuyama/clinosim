@@ -258,8 +258,9 @@ from clinosim.modules.order.label_dose import within_label  # (name, frequency, 
 - `clinosim.modules.facility.hospital_state` — `delay_cap_min`,
   `load_hospital_operations` (the lab turnaround cap, #4082).
 - `clinosim.modules.imaging.engine` — `load_modalities`,
-  `load_body_sites`, `_resolve_imaging_procedure_code_key` for
-  `place_imaging_orders`.
+  `load_body_sites`, `resolve_imaging_procedure_code_key`,
+  `body_site_key_from_snomed` for `place_imaging_orders`,
+  `drop_legacy_duplicate_imaging` and `imaging_study_keys`.
 - `clinosim.types.enricher` — `EnricherContext`
   (`discontinue_flip.py`).
 - `clinosim.modules.order._imaging_result_timing`,

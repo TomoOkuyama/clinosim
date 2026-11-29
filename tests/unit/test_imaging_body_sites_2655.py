@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from clinosim.modules.imaging.engine import _resolve_imaging_procedure_code_key, load_body_sites, load_modalities
+from clinosim.modules.imaging.engine import resolve_imaging_procedure_code_key, load_body_sites, load_modalities
 from clinosim.modules.imaging.inference import infer_imaging_metadata
 
 pytestmark = pytest.mark.unit
@@ -30,7 +30,7 @@ def test_the_study_has_its_body_site_and_procedure_code(
     meta = infer_imaging_metadata(name)
     assert meta is not None
     assert (meta["modality"], meta["body_site_key"], meta["body_site_snomed"]) == (modality, site, snomed)
-    key = _resolve_imaging_procedure_code_key(modality, site, meta["views"], meta["contrast"])
+    key = resolve_imaging_procedure_code_key(modality, site, meta["views"], meta["contrast"])
     assert load_body_sites()[site]["procedure_codes"][key]["loinc"] == loinc
 
 

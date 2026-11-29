@@ -25,9 +25,9 @@ multi-series 展開ロジックは必ず `engine._expand_views_to_series` に
   (`ImagingModalities`, `ImagingBodySites`,
   `ImpressionTemplates`) で検証; multi-view → multi-series 展開
   (`_expand_views_to_series`); procedure コード解決
-  (`_resolve_imaging_procedure_code_key`); DICOM UID 導出
+  (`resolve_imaging_procedure_code_key`); DICOM UID 導出
   (`_study_uid_from`); body-site key 正規化
-  (`_body_site_key_from_snomed`); report template 選択
+  (`body_site_key_from_snomed`); report template 選択
   (`_select_report_template` + `_build_generic_negative_report`);
   `inference` submodule (case-D fallback、`Order.display_name` から
   modality / body-site を whitelist regex で推論 — 推測しない、
@@ -83,6 +83,8 @@ from clinosim.modules.imaging.engine import (
     load_impression_templates,       # () -> dict (@lru_cache)
     imaging_impression_keywords,     # () -> {"normal": tuple[str, ...], "abnormal": tuple[str, ...]} (@lru_cache; FHIR diagnostic-report の conclusion 用)
     imaging_template_read_is_abnormal,  # (modality, body_site_snomed, impressions) -> bool | None
+    resolve_imaging_procedure_code_key,  # (modality, body_site, views, contrast) -> str (procedure-code key; order and FHIR adapter)
+    body_site_key_from_snomed,       # (snomed) -> str (body-site key; order)
 )
 from clinosim.modules.imaging.inference import (
     infer_imaging_metadata,          # (display_name) -> dict | None (whitelist regex)

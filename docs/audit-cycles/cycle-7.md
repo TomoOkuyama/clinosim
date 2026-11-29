@@ -135,7 +135,7 @@ Grouped by target resource type. All fixes verified in final regen.
   occurrenceDateTime = authoredOn as deterministic realistic estimate.
 - **ImagingStudy.reasonCode + procedureCode** (CY7-03/04): `_build_imaging_study`
   — reasonCode from encounter chief_complaint (text-only); procedureCode
-  resolved via `_resolve_imaging_procedure_code_key` (LOINC from
+  resolved via `resolve_imaging_procedure_code_key` (LOINC from
   body_sites.yaml procedure_codes).
 - **Encounter.partOf ED→IMP linkage** (CY7-05): partial — CIF stores one
   Encounter per record (each patient file = one episode) so cross-record

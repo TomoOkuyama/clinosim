@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from clinosim.modules.imaging.engine import _resolve_imaging_procedure_code_key, load_body_sites
+from clinosim.modules.imaging.engine import resolve_imaging_procedure_code_key, load_body_sites
 from clinosim.modules.imaging.inference import infer_imaging_metadata
 
 pytestmark = pytest.mark.unit
@@ -24,7 +24,7 @@ def test_the_study_follows_the_order_name(order: str, site: str, contrast: bool,
     meta = infer_imaging_metadata(order)
     assert meta is not None
     assert (meta["body_site_key"], meta["contrast"]) == (site, contrast)
-    key = _resolve_imaging_procedure_code_key(meta["modality"], site, meta["views"], meta["contrast"])
+    key = resolve_imaging_procedure_code_key(meta["modality"], site, meta["views"], meta["contrast"])
     assert load_body_sites()[site]["procedure_codes"][key]["loinc"] == loinc
 
 

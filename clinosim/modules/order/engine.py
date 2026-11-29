@@ -30,7 +30,7 @@ from clinosim.modules._shared import ORDER_SET_ADMISSION_CARE, ORDER_SET_ADMISSI
 from clinosim.modules._shared import get_attr_or_key as _s
 from clinosim.modules.facility.hospital_state import delay_cap_min, load_hospital_operations
 from clinosim.modules.imaging.engine import (
-    _resolve_imaging_procedure_code_key,
+    resolve_imaging_procedure_code_key,
     load_body_sites,
     load_modalities,
 )
@@ -213,7 +213,7 @@ def place_imaging_orders(
         if not views:
             views = list((modality_def.get("default_views_by_body_site") or {}).get(body_site_key, []))
 
-        code_key = _resolve_imaging_procedure_code_key(modality_key, body_site_key, views, contrast)
+        code_key = resolve_imaging_procedure_code_key(modality_key, body_site_key, views, contrast)
         proc = (body_site.get("procedure_codes") or {}).get(code_key)
         if not proc:
             raise ValueError(f"body_sites.yaml[{body_site_key}].procedure_codes['{code_key}'] not found")
@@ -272,7 +272,7 @@ def imaging_study_keys(orders: list[Order]) -> set[tuple[str, str]]:
     """The ``(modality, report group)`` of every imaging order of ``orders``,
     structured or legacy display-name (Issue #3392): two orders with one key
     are the same study of the same body part."""
-    from clinosim.modules.imaging.engine import _body_site_key_from_snomed
+    from clinosim.modules.imaging.engine import body_site_key_from_snomed
     from clinosim.modules.imaging.inference import infer_imaging_metadata
 
     keys: set[tuple[str, str]] = set()
@@ -280,7 +280,7 @@ def imaging_study_keys(orders: list[Order]) -> set[tuple[str, str]]:
         if o.order_type != OrderType.IMAGING:
             continue
         if o.imaging_modality and o.imaging_body_site_code:
-            keys.add((o.imaging_modality, _report_group(_body_site_key_from_snomed(o.imaging_body_site_code))))
+            keys.add((o.imaging_modality, _report_group(body_site_key_from_snomed(o.imaging_body_site_code))))
         elif not o.imaging_modality:
             meta = infer_imaging_metadata(o.display_name or "")
             if meta:
@@ -304,7 +304,7 @@ def drop_legacy_duplicate_imaging(admission_orders: list[Order], structured_orde
     """
     if not structured_orders:
         return admission_orders
-    from clinosim.modules.imaging.engine import _body_site_key_from_snomed
+    from clinosim.modules.imaging.engine import body_site_key_from_snomed
     from clinosim.modules.imaging.inference import infer_imaging_metadata
 
     covered: set[tuple[str, str]] = set()
@@ -312,7 +312,7 @@ def drop_legacy_duplicate_imaging(admission_orders: list[Order], structured_orde
     for o in structured_orders:
         if o.imaging_modality and o.imaging_body_site_code:
             modalities.add(o.imaging_modality)
-            covered.add((o.imaging_modality, _report_group(_body_site_key_from_snomed(o.imaging_body_site_code))))
+            covered.add((o.imaging_modality, _report_group(body_site_key_from_snomed(o.imaging_body_site_code))))
 
     sites = load_body_sites()
     kept: list[Order] = []

@@ -523,7 +523,7 @@ def load_impression_templates() -> dict[str, Any]:
 # ---------------------------------------------------------------------------
 
 
-def _resolve_imaging_procedure_code_key(
+def resolve_imaging_procedure_code_key(
     modality: str,
     body_site: str,
     views: list[str],
@@ -658,7 +658,7 @@ def imaging_procedure_loinc(modality: str, body_site: str, views: list[str], con
     """The procedure LOINC of a study, or "" when the combination has none
     (Issue #2699: shared by the ServiceRequest, ImagingStudy and report)."""
     try:
-        key = _resolve_imaging_procedure_code_key(modality, body_site, list(views or []), contrast)
+        key = resolve_imaging_procedure_code_key(modality, body_site, list(views or []), contrast)
         return str(load_body_sites()[body_site]["procedure_codes"][key]["loinc"])
     except (KeyError, ValueError):
         return ""
@@ -713,7 +713,7 @@ def _study_uid_from(sub_seed: int, kind: str = "study") -> str:
     return f"2.25.{n}"
 
 
-def _body_site_key_from_snomed(snomed: str) -> str:
+def body_site_key_from_snomed(snomed: str) -> str:
     """Reverse-lookup: SNOMED code → body_sites.yaml key (e.g. "chest" / "head").
 
     Raises ValueError for unknown codes (silent-no-op defense).
@@ -896,7 +896,7 @@ def imaging_report_is_abnormal(
     if not texts:
         return None
     try:
-        site = _body_site_key_from_snomed(body_site_snomed)
+        site = body_site_key_from_snomed(body_site_snomed)
     except ValueError:
         return None
     template_site = (load_body_sites().get(site) or {}).get("report_template_site") or site
@@ -943,7 +943,7 @@ def imaging_template_read_is_abnormal(
     if not texts:
         return None
     try:
-        site = _body_site_key_from_snomed(body_site_snomed)
+        site = body_site_key_from_snomed(body_site_snomed)
     except ValueError:
         return None
     template_site = (load_body_sites().get(site) or {}).get("report_template_site") or site
@@ -1087,7 +1087,7 @@ def imaging_enricher(ctx: Any) -> None:
                         views = list(inferred.get("views", []))
                 else:
                     stub_only = True
-            body_site_key = _body_site_key_from_snomed(body_site_snomed) if body_site_snomed else ""
+            body_site_key = body_site_key_from_snomed(body_site_snomed) if body_site_snomed else ""
 
             # Case-D fix: if the inferred metadata fails
             # ``modalities.yaml`` validation (e.g. ``US`` + ``chest`` =
