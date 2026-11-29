@@ -177,6 +177,7 @@ Governing specs: [`medication-lifecycle-spec.md`](medication-lifecycle-spec.md),
 | `clinosim/modules/order/insulin_initiation.py` `basal_insulin_start_dose(weight_kg)` | The weight-based basal insulin start dose. |
 | `clinosim/simulator/terminal_course.py` `drop_results_after_death(orders, lab_results, death_time)` | Removing lab orders and results dated after death. |
 | `clinosim/modules/order/engine.py` `lab_result_time(order, delay_min, cap_min, *, after_run_min=0.0)` / `lab_turnaround_cap_min(urgency, hospital_ops)` / `morning_run_start(order)`; `clinosim/modules/facility/hospital_state.py` `delay_cap_min(resource, urgency, hospital_ops)` | The result time of a lab order, the one rule of the stand-alone and the hospital-state model: the turnaround held at the configured `delay_limits` cap, then the morning run of a routine night order (Issue #4082). |
+| `clinosim/modules/order/engine.py` `repeats_order(candidate, order)` | Whether a new medication order repeats a running order exactly (same drug, dose, dose unit, route and frequency); a writer does not place such an order (Issue #4083). |
 
 ## 8. FHIR building (Layer 4)
 

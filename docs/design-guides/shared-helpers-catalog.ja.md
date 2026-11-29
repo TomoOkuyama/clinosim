@@ -177,6 +177,7 @@ Governing specs: [`medication-lifecycle-spec.ja.md`](medication-lifecycle-spec.j
 | `clinosim/modules/order/insulin_initiation.py` `basal_insulin_start_dose(weight_kg)` | 体重に基づく基礎インスリンの開始用量。 |
 | `clinosim/simulator/terminal_course.py` `drop_results_after_death(orders, lab_results, death_time)` | 死亡後の日付の検査オーダーと結果を除く。 |
 | `clinosim/modules/order/engine.py` `lab_result_time(order, delay_min, cap_min, *, after_run_min=0.0)` / `lab_turnaround_cap_min(urgency, hospital_ops)` / `morning_run_start(order)`、`clinosim/modules/facility/hospital_state.py` `delay_cap_min(resource, urgency, hospital_ops)` | 検体検査オーダーの結果時刻。単独モデルと病院状態モデルに共通の唯一の規則: 所要時間を設定の `delay_limits` の上限で抑え、次に routine の夜間オーダーを朝の測定まで待たせる (Issue #4082)。 |
+| `clinosim/modules/order/engine.py` `repeats_order(candidate, order)` | 新しい薬剤オーダーが実施中のオーダーを完全に繰り返すか(薬剤・用量・用量単位・経路・頻度が同じ)。そのオーダーは書かない (Issue #4083)。 |
 
 ## 8. FHIR の組み立て (Layer 4)
 

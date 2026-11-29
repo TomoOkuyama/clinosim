@@ -25,9 +25,6 @@ _ALLOWED = {
         'ja_reason = (ab_cfg.get("visit_reason") or {}).get("ja") or ""',
     ): "fills the record's _ja field",
     ("simulator/perinatal.py", 'ja_reason = _reason_cfg.get("ja") or ""'): "fills the record's _ja field",
-    ("modules/output/fhir_r4/medications/medications.py", 'ja = tuple(str(m) for m in (row.get("ja") or [])'): (
-        "collects JA match patterns of a table row"
-    ),
     (
         "modules/document/narrative/_template_helpers.py",
         '"chief_complaint_ja": str(cc.get("ja") or "")',

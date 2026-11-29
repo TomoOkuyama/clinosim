@@ -16,7 +16,9 @@ states, never what the CIF says:
   code of its result Observation, else of the request; a lab request's ``result`` is its earliest-issued laboratory
   Observation outside a culture report; its panel is the code of a report whose
   results carry two or more codes) and a MedicationRequest
-  (``authoredOn``; drug = ``medicationCodeableConcept.text``; end = the stated
+  (``authoredOn``; drug = ``medicationCodeableConcept.text``; status = its
+  ``status``, on JP output the status its note states, the eCS profile fixing
+  ``status`` to ``completed``; end = the stated
   ``boundsPeriod.end``, else ``dispenseRequest.validityPeriod.end``; a
   ``boundsPeriod.start`` later than ``authoredOn`` is ``administer_from``; a
   ``-STOP-`` key is a stop marker; ``timing.repeat.count == 1`` is a one-time
@@ -51,7 +53,9 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any
 
+from clinosim.locale.loader import load_narrative_labels
 from clinosim.modules._shared import MED_STOP_ORDER_ID_MARKER
+from clinosim.modules.output.fhir_r4.post_process.populate import _effective_status_note
 from tests.invariants.cif import NEWBORN_SCREEN_KIND, STOP_MARKER_PREFIX, parse_time
 
 FHIR_SUBDIR = "fhir_r4"
@@ -242,6 +246,18 @@ def _service_orders(idx: _Index) -> dict[str, dict[str, Any]]:
     return orders
 
 
+def medication_request_status(mr: Mapping[str, Any]) -> str:
+    """The status a MedicationRequest states: its ``status``, or, on JP output,
+    where the JP-CLINS eCS profile fixes it to ``completed``, the status its note
+    states (``_effective_status_note``, Issues #778 / #3130 / #4083)."""
+    notes = {str(n.get("text") or "") for n in mr.get("note") or [] if isinstance(n, Mapping)}
+    stated = next(
+        (s for s in load_narrative_labels()["medication_request_status"] if _effective_status_note(s) in notes),
+        str(mr.get("status") or ""),
+    )
+    return "cancelled" if stated in CANCELLED_STATUSES else stated
+
+
 def _repeat(mr: Mapping[str, Any]) -> dict[str, Any]:
     dosages = mr.get("dosageInstruction") or [{}]
     return dict(((dosages[0] or {}).get("timing") or {}).get("repeat") or {})
@@ -265,7 +281,7 @@ def _medication_order(idx: _Index, mr: Mapping[str, Any]) -> dict[str, Any]:
         "ordered_datetime": mr.get("authoredOn"),
         "administer_from": bounds.get("start") if start and authored and start > authored else None,
         "end_datetime": bounds.get("end") or validity.get("end"),
-        "status": "cancelled" if mr.get("status") in CANCELLED_STATUSES else str(mr.get("status") or ""),
+        "status": medication_request_status(mr),
         "single_dose": repeat.get("count") == 1,
         "prior_order_id": idx.key("MedicationRequest", prior) if prior else "",
         "result": None,

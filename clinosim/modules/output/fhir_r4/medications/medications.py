@@ -9,15 +9,13 @@ from __future__ import annotations
 import re
 import uuid
 from datetime import datetime, timedelta
-from functools import cache
 from typing import Any
 
+from clinosim.codes import display as registry_display
 from clinosim.codes import (
-    data_table,
     get_system_uri,
     system_key_for,
 )
-from clinosim.codes import display as registry_display
 from clinosim.codes import lookup as code_lookup
 from clinosim.codes.drugs import drug_system_uri, is_verified_yj, jp_drug_code_table
 from clinosim.codes.icd10 import condition_label
@@ -1886,126 +1884,3 @@ def _build_medication_admin(
 
     _apply_rxnorm_scd(resource, country)
     return resource
-
-
-# ─────────────────────────────────────────────────────────────────
-# Class-collision guard for MedicationRequest (Issue #1176 / #1179)
-# ─────────────────────────────────────────────────────────────────
-#
-# Empirical p=10000 audit found ≥2 drugs from the same therapeutic
-# class co-authored on the same day for a small number of patients:
-#   * ACE-I + ARB (dual RAAS blockade) — 70 orders / 19 patients (Class III: Harm)
-#   * PPI + PPI                        — 26 buckets / 4 patients
-#   * NSAID + NSAID                    — 11 buckets / 11 patients
-#   * Anticoagulant + Anticoagulant    — 29 buckets / 4 patients
-#
-# The cause is multiple CIF order sources (chronic problem list +
-# episode-specific treatment plan + inpatient add-on flow) each
-# picking a different drug from the same class for the same clinical
-# indication. Fix at CIF layer is preferable long-term; the emit-time
-# guard below is the belt-and-braces filter that keeps the FHIR
-# output clean while the CIF drift is investigated.
-#
-# Classification uses substring match against a small drug → class
-# dictionary. Matching is intentionally conservative: only drugs on
-# the explicit list contribute to a class, so a drug not covered here
-# falls through as its own class ("_uncovered") and is never dropped
-# by this guard.
-
-# Therapeutic-class membership + raas supergroup live in
-# `clinosim/codes/data/medication-class-members.yaml`. Module-level
-# aliases below are computed from the yaml at import time so every
-# existing consumer (`_classify_medication` / `_dedup_same_class_orders`
-# and anything importing the names) keeps working with no call-site
-# changes.
-
-
-@cache
-def _medication_class_rows() -> dict[str, dict[str, Any]]:
-
-    raw = data_table("medication-class-members")
-    classes = raw.get("classes") or {}
-    out: dict[str, dict[str, Any]] = {}
-    for name, row in classes.items():
-        if isinstance(row, dict):
-            out[str(name)] = row
-    return out
-
-
-def _medication_class_members_dict() -> dict[str, tuple[str, ...]]:
-    out: dict[str, tuple[str, ...]] = {}
-    for name, row in _medication_class_rows().items():
-        en = tuple(str(m) for m in (row.get("en") or []) if isinstance(m, str))
-        ja = tuple(str(m) for m in (row.get("ja") or []) if isinstance(m, str))
-        out[name] = en + ja
-    return out
-
-
-def _medication_class_supergroups_dict() -> dict[str, str]:
-    out: dict[str, str] = {}
-    for name, row in _medication_class_rows().items():
-        sg = row.get("supergroup")
-        if isinstance(sg, str):
-            out[name] = sg
-    return out
-
-
-_MEDICATION_CLASS_MEMBERS: dict[str, tuple[str, ...]] = _medication_class_members_dict()
-_MEDICATION_CLASS_SUPERGROUPS: dict[str, str] = _medication_class_supergroups_dict()
-
-
-def _classify_medication(med_text: str) -> str:
-    """Return the therapeutic-class key for a drug display text, or "" when uncovered."""
-    if not med_text:
-        return ""
-    lower = med_text.lower()
-    for cls, members in _MEDICATION_CLASS_MEMBERS.items():
-        for m in members:
-            if m in lower or m in med_text:
-                # Collapse class into supergroup when defined.
-                return _MEDICATION_CLASS_SUPERGROUPS.get(cls, cls)
-    return ""
-
-
-def _dedup_same_class_orders(mrs: list[dict], protected: set[str] | None = None) -> list[dict]:
-    """Drop later MedicationRequest orders that duplicate the therapeutic
-    class of an earlier order authored on the same day for the same patient.
-
-    Issue #1176: ACE-I + ARB (dual RAAS blockade) — 70 orders / 19 patients.
-    Issue #1179: PPI + PPI (26 buckets), NSAID + NSAID (11), Anticoagulant +
-    Anticoagulant (29).
-
-    Keys off (subject.reference, authoredOn date, therapeutic class). The
-    first order in a colliding pair wins; later orders in the same class
-    on the same day for the same patient are dropped. Drugs not covered by
-    ``_MEDICATION_CLASS_MEMBERS`` are never dropped (they classify as ""
-    and skip the guard).
-
-    Never coalesces different-formulation combinations that were already
-    filtered by :func:`_dedup_medication_requests` (exact-duplicate dedup);
-    that function should run first when both are chained.
-    """
-    seen: set[tuple[str, str, str]] = set()
-    out: list[dict] = []
-    for mr in mrs:
-        subject_ref = ""
-        subj = mr.get("subject")
-        if isinstance(subj, dict):
-            subject_ref = str(subj.get("reference", "") or "").strip()
-        authored = str(mr.get("authoredOn", ""))[:10]
-        med_text = ""
-        med = mr.get("medicationCodeableConcept")
-        if isinstance(med, dict):
-            med_text = str(med.get("text", "") or "").strip()
-        cls = _classify_medication(med_text)
-        if not cls or not subject_ref or not authored:
-            out.append(mr)
-            continue
-        key = (subject_ref, authored, cls)
-        # Issue #2608: an administered request (``protected``) is kept even
-        # when it shares the class of an earlier one — the drug was given.
-        if key in seen and not (protected and mr.get("id") in protected):
-            continue
-        seen.add(key)
-        out.append(mr)
-    return out

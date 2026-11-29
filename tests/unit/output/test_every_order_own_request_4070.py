@@ -5,9 +5,8 @@ order of the same drug, dose and route authored on the same calendar day into
 the earlier request, and the administrations of the folded order then
 referenced the earlier request, whose period had already ended. An order with
 administrations is never folded: each MedicationAdministration references the
-request of its own order. An order that nothing was administered from, and
-that repeats an earlier request exactly, is still folded (the documented
-intent of the guard).
+request of its own order. Since Issue #4083 no order is folded at all
+(``test_every_cif_order_own_request_4083.py``).
 """
 
 from __future__ import annotations
@@ -20,7 +19,6 @@ from clinosim.modules.output.fhir_r4.lib.context import BundleContext
 from clinosim.modules.output.fhir_r4.lib.inline_bb import (
     _bb_medication_admins,
     _bb_medication_requests,
-    _dedup_medication_requests,
 )
 from clinosim.modules.output.fhir_r4.medications.medications import _resolve_mr_id
 
@@ -121,24 +119,3 @@ def test_every_administration_references_the_request_of_its_own_order() -> None:
     ends = {r["id"]: r["dispenseRequest"]["validityPeriod"]["end"][:16] for r in requests}
     for a in administrations:
         assert a["effectiveDateTime"][:16] <= ends[a["request"]["reference"].split("/")[1]]
-
-
-def test_an_unadministered_exact_repeat_is_still_folded() -> None:
-    first = _order("ORD-A", "2024-06-17T07:50:00", "2024-06-17T08:34:00")
-    repeat = _order("ORD-B", "2024-06-17T22:12:00", "2024-06-17T23:10:00")
-    requests, _ = _requests_and_administrations(_ctx([first, repeat], [_mar("ORD-A", "2024-06-17T08:34:00")]))
-    assert [r["id"] for r in requests] == [_resolve_mr_id("ORD-A")]
-
-
-def test_the_exact_duplicate_guard_keeps_a_protected_request() -> None:
-    def mr(mid: str) -> dict[str, Any]:
-        return {
-            "id": mid,
-            "authoredOn": "2024-06-17T07:50:00Z",
-            "medicationCodeableConcept": {"text": "Patiromer"},
-            "dosageInstruction": [{"text": "8.4 g", "route": {"coding": [{"code": "26643006"}]}}],
-        }
-
-    aliases: dict[str, str] = {}
-    kept = _dedup_medication_requests([mr("mr-a"), mr("mr-b")], aliases=aliases, protected={"mr-b"})
-    assert [m["id"] for m in kept] == ["mr-a", "mr-b"] and aliases == {}

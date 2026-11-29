@@ -71,6 +71,7 @@ from clinosim.modules.order.engine import (
     place_imaging_orders,
     protocol_drug_order_code,
     protocol_drug_order_code_system,
+    repeats_order,
 )
 from clinosim.modules.order.maintenance_iv_fluid import (
     maintenance_iv_fluid_rules,
@@ -1303,39 +1304,45 @@ def _escalate_treatment(stay: _Stay, run: _Run, day: int) -> None:
         # sometimes actually a procedure name (Vertebroplasty,
         # Hemodialysis, endoscopy, etc.). Route via the canonical
         # treatment_classifier (J5 pattern prevention).
-        run.orders.append(
-            Order(
-                order_id=f"ORD-{encounter_id}-ESC-D{day}-{sanitize_id_token(drug_name, 8)}",
-                encounter_id=encounter_id,
-                patient_id=stay.patient.patient_id,
-                order_type=classify_escalation_treatment(esc_drug),
-                order_code=protocol_drug_order_code(esc_drug, country_key),
-                order_code_system=protocol_drug_order_code_system(esc_drug, country_key),
-                display_name=f"{drug_name} {dose}".strip(),
-                urgency="urgent",
-                clinical_intent=t("order_intent.escalation", "en", day=day, drug=drug_name, indication=indication),
-                # Issue #871: JA display for JP SR reasonCode.text.
-                # `drug_name` and `indication` are kept as-is (may be
-                # EN or already-JA from disease YAML) — shell translated.
-                clinical_intent_ja=t(
-                    "order_intent.escalation",
-                    "ja",
-                    day=day,
-                    drug=localize_drug_name(drug_name, "ja"),
-                    # Issue #3107: the indication in clinical Japanese.
-                    indication=narrative_label("escalation_indication", str(indication), "ja"),
-                ),
-                ordered_datetime=stay.admission_time + timedelta(days=day, hours=10),
-                ordered_by=stay.attending_id,
-                status=OrderStatus.PLACED,
-                route=esc_drug.get("route", "IV"),
-                # Issue #476: propagate authored localized dose
-                # instructions from YAML so the FHIR builder can emit
-                # them as country-scoped `dosageInstruction.text`.
-                dose_text_ja=language_slot(esc_drug.get("dose_text"), "ja"),
-                dose_text_en=language_slot(esc_drug.get("dose_text"), "en"),
-            )
+        order = Order(
+            order_id=f"ORD-{encounter_id}-ESC-D{day}-{sanitize_id_token(drug_name, 8)}",
+            encounter_id=encounter_id,
+            patient_id=stay.patient.patient_id,
+            order_type=classify_escalation_treatment(esc_drug),
+            order_code=protocol_drug_order_code(esc_drug, country_key),
+            order_code_system=protocol_drug_order_code_system(esc_drug, country_key),
+            display_name=f"{drug_name} {dose}".strip(),
+            urgency="urgent",
+            clinical_intent=t("order_intent.escalation", "en", day=day, drug=drug_name, indication=indication),
+            # Issue #871: JA display for JP SR reasonCode.text.
+            # `drug_name` and `indication` are kept as-is (may be
+            # EN or already-JA from disease YAML) — shell translated.
+            clinical_intent_ja=t(
+                "order_intent.escalation",
+                "ja",
+                day=day,
+                drug=localize_drug_name(drug_name, "ja"),
+                # Issue #3107: the indication in clinical Japanese.
+                indication=narrative_label("escalation_indication", str(indication), "ja"),
+            ),
+            ordered_datetime=stay.admission_time + timedelta(days=day, hours=10),
+            ordered_by=stay.attending_id,
+            status=OrderStatus.PLACED,
+            route=esc_drug.get("route", "IV"),
+            # Issue #476: propagate authored localized dose
+            # instructions from YAML so the FHIR builder can emit
+            # them as country-scoped `dosageInstruction.text`.
+            dose_text_ja=language_slot(esc_drug.get("dose_text"), "ja"),
+            dose_text_en=language_slot(esc_drug.get("dose_text"), "en"),
         )
+        # Issue #4083: an escalation that repeats the running order of its drug
+        # (the day's archetype change ordered it already) changes nothing and
+        # is not written. The probability draw above is taken either way.
+        running = _running_order(run.orders, order.drug_id or drug_name)
+        if order.order_type == OrderType.MEDICATION and running is not None and repeats_order(order, running):
+            count("escalation.repeat_of_running_order_skipped")
+            continue
+        run.orders.append(order)
 
 
 def _append_diet_order(stay: _Stay, run: _Run, day: int, diet: str, when: datetime, suffix: str = "") -> None:

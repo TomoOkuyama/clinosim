@@ -1,4 +1,8 @@
-"""Issue #2608: emit-time de-duplication never strands an administration."""
+"""Issue #2608: every administration has its order.
+
+The tests of the export-time request folding that this file held went with
+the folding itself (Issue #4083: no CIF order is folded into another request;
+``tests/unit/output/test_every_cif_order_own_request_4083.py``)."""
 
 from __future__ import annotations
 
@@ -8,33 +12,9 @@ from types import SimpleNamespace
 import pytest
 
 from clinosim.modules.newborn.enricher import _add_orders_for_administrations
-from clinosim.modules.output.fhir_r4.lib.inline_bb import _dedup_medication_requests
-from clinosim.modules.output.fhir_r4.medications.medications import _dedup_same_class_orders
 from clinosim.types.encounter import MedicationAdministration
 
 pytestmark = pytest.mark.unit
-
-
-def _mr(mid: str, text: str, dose: str = "1 tab") -> dict:
-    return {
-        "id": mid,
-        "subject": {"reference": "Patient/P1"},
-        "authoredOn": "2025-02-19T10:00:00Z",
-        "medicationCodeableConcept": {"text": text},
-        "dosageInstruction": [{"text": dose, "route": {"coding": [{"code": "26643006"}]}}],
-    }
-
-
-def test_an_exact_duplicate_hands_its_administrations_to_the_kept_request() -> None:
-    aliases: dict[str, str] = {}
-    kept = _dedup_medication_requests([_mr("mr-a", "Pip/Tazo"), _mr("mr-b", "Pip/Tazo")], aliases=aliases)
-    assert [m["id"] for m in kept] == ["mr-a"] and aliases == {"mr-b": "mr-a"}
-
-
-def test_an_administered_request_is_not_dropped_as_a_same_class_duplicate() -> None:
-    mrs = [_mr("mr-arb", "Candesartan"), _mr("mr-ace", "Enalapril")]
-    assert [m["id"] for m in _dedup_same_class_orders(mrs)] == ["mr-arb"]
-    assert [m["id"] for m in _dedup_same_class_orders(mrs, protected={"mr-ace"})] == ["mr-arb", "mr-ace"]
 
 
 def test_newborn_prophylaxis_has_its_order() -> None:
@@ -52,13 +32,3 @@ def test_newborn_prophylaxis_has_its_order() -> None:
     _add_orders_for_administrations(rec, [mar, mar])
     assert [o.order_id for o in rec.orders] == ["ORD-ENC-B-VITK"]
     assert rec.orders[0].route == "IM" and rec.orders[0].ordered_datetime <= mar.actual_datetime
-
-
-def test_the_request_kept_for_an_administered_duplicate_is_not_dropped_by_class() -> None:
-    """HM Pantoprazole duplicates an earlier (stopped) Pantoprazole order and is
-    administered; the kept Pantoprazole must survive the PPI class rule."""
-    aliases: dict[str, str] = {}
-    mrs = [_mr("mr-omep", "Omeprazole", "80mg"), _mr("mr-panto-1", "Pantoprazole"), _mr("mr-panto-hm", "Pantoprazole")]
-    unique = _dedup_medication_requests(mrs, aliases=aliases)
-    protected = {"mr-panto-hm"} | {aliases[i] for i in ["mr-panto-hm"] if i in aliases}
-    assert "mr-panto-1" in {m["id"] for m in _dedup_same_class_orders(unique, protected=protected)}

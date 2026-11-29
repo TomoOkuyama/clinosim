@@ -63,7 +63,6 @@ from clinosim.modules.output.fhir_r4.medications.medications import (
     _build_discharge_medication_request,
     _build_medication_admin,
     _build_medication_request,
-    _dedup_same_class_orders,
     _resolve_mr_id,
 )
 from clinosim.modules.output.fhir_r4.procedures.procedures import (
@@ -470,99 +469,16 @@ def _bb_medication_requests(ctx: BundleContext) -> list[dict]:
                     body=_encounter_body(ctx, order.get("encounter_id", "") or ctx.primary_enc_id),
                 )
             )
-    # Chain the two guards:
-    #   Issue #1177: `_dedup_medication_requests` drops byte-identical MRs
-    #     on (drug text, authoredOn date, first-dosage text, first-route
-    #     code).
-    #   Issue #1176 / #1179: `_dedup_same_class_orders` drops later MRs
-    #     whose (patient, day, therapeutic class) key already appears
-    #     (ACE-I + ARB, PPI + PPI, NSAID + NSAID, Anticoagulant +
-    #     Anticoagulant). Runs after exact-duplicate dedup because a same-
-    #     class collision may include an exact duplicate; running exact
-    #     first keeps the class guard's key stable.
-    # Issue #2608 / #4070: a request whose order was administered is never
-    # dropped, neither as an exact duplicate nor as a same-class duplicate: the
-    # administrations of an order reference the request of that order, which
-    # carries its own period (medication-lifecycle spec section 5b).
-    _administered = {
-        _resolve_mr_id(str(m.get("order_id", "") or ""))
-        for m in ctx.record.get("medication_administrations", []) or []
-        if m.get("order_id")
-    }
-    _unique = _dedup_medication_requests(out, aliases=ctx.mr_aliases, protected=_administered)
-    _kept = _dedup_same_class_orders(_unique, protected=_administered)
-    # A priorPrescription (Issue #2615) to a request dropped as an exact
-    # duplicate points at the kept one; to a request not emitted, it is dropped.
-    _kept_ids = {m.get("id") for m in _kept}
-    for _mr in _kept:
+    # Issue #4083: every CIF order is its own request; none is folded into
+    # another at export (an order that would repeat a running one is not
+    # written to CIF, and an order cancelled or stopped before a dose was given
+    # is exported with that status). A priorPrescription (Issue #2615) to a
+    # request not emitted (a stop marker) is dropped.
+    _emitted = {m.get("id") for m in out}
+    for _mr in out:
         _prior = str((_mr.get("priorPrescription") or {}).get("reference", "")).split("/")[-1]
-        if not _prior:
-            continue
-        _prior = ctx.mr_aliases.get(_prior, _prior)
-        if _prior in _kept_ids and _prior != _mr.get("id"):
-            _mr["priorPrescription"] = {"reference": f"MedicationRequest/{_prior}"}
-        else:
+        if _prior and (_prior not in _emitted or _prior == _mr.get("id")):
             _mr.pop("priorPrescription", None)
-    return _kept
-
-
-def _dedup_medication_requests(
-    mrs: list[dict], aliases: dict[str, str] | None = None, protected: set[str] | None = None
-) -> list[dict]:
-    """Drop MedicationRequests that are byte-identical duplicates on
-    (drug text, authoredOn date, first-dosage text, first-route code).
-
-    Issue #1177: 247 (patient, authoredOn) buckets in the JP p=10000
-    sample emit ≥2 MedicationRequests whose drug + dose + route are
-    literally the same. Downstream med-reconciliation fires a false
-    duplicate-order alert on all 247, cumulative-dose calculators
-    double-count, and current-meds panels double-list. Multiple CIF
-    order sources (chronic list + episode-specific + inpatient
-    add-on) can converge on the same effective order — the CIF layer
-    could dedup at source, but a final-emit dedup here also protects
-    against future new order sources landing without their own guard.
-
-    Keeps the first occurrence per key; drops later duplicates. Never
-    coalesces different-formulation entries (different dose OR route
-    OR authoredOn day = distinct key, retained). No RNG involvement.
-
-    Issue #4070: a request in ``protected`` (its order was administered) is
-    kept even when it repeats an earlier request: a later order of the same
-    drug on the same day is a distinct order, and its administrations must
-    reference it, not the earlier request whose period had ended.
-    """
-    seen: dict[tuple[str, str, str, str], str] = {}
-    out: list[dict] = []
-    for mr in mrs:
-        med_text = ""
-        med = mr.get("medicationCodeableConcept")
-        if isinstance(med, dict):
-            med_text = str(med.get("text", "") or "").strip().lower()
-        authored = str(mr.get("authoredOn", ""))[:10]  # date-precision, ignore TZ
-        dose_text = ""
-        route_code = ""
-        di = mr.get("dosageInstruction") or []
-        if di and isinstance(di[0], dict):
-            di0 = di[0]
-            dose_text = str(di0.get("text", "") or "").strip().lower()
-            route = di0.get("route")
-            if isinstance(route, dict):
-                coding = route.get("coding") or []
-                if coding and isinstance(coding[0], dict):
-                    route_code = str(coding[0].get("code", "") or "").strip().lower()
-        key = (med_text, authored, dose_text, route_code)
-        # Empty-drug-text rows fall through unchanged — we cannot decide
-        # equality without a drug identity, and the earlier filter already
-        # drops empty-display orders.
-        if not med_text:
-            out.append(mr)
-            continue
-        if key in seen and not (protected and mr.get("id") in protected):
-            if aliases is not None and mr.get("id"):
-                aliases[str(mr["id"])] = seen[key]
-            continue
-        seen[key] = str(mr.get("id", "") or "")
-        out.append(mr)
     return out
 
 
@@ -678,12 +594,10 @@ def _bb_discharge_medication_requests(ctx: BundleContext) -> list[dict]:
                 body=_encounter_body(ctx, str(enc_id)),
             )
         )
-    # #1176 / #1179 follow-up (S104 verify): the discharge-Rx builder
-    # bypassed the same-day same-class dedup guard applied to
-    # `_bb_medication_requests`, so RAAS (ACE-I + ARB) pairs still
-    # emerged when both drugs were on the take-home list. Chain both
-    # dedups here too — exact-duplicate first, then class-collision.
-    return _dedup_same_class_orders(_dedup_medication_requests(out))
+    # Issue #4083: every item is its own request; the class pairs a take-home
+    # list must not hold (ACE inhibitor + ARB, ...) are kept off it when the
+    # prescription is built (``discharge_reconciliation_rules``).
+    return out
 
 
 def _patient_body(patient_data: dict | None) -> tuple[float, float] | None:
@@ -825,7 +739,7 @@ def _bb_medication_admins(ctx: BundleContext) -> list[dict]:
             _ref = _req.get("reference", "")
             if _ref.startswith("MedicationRequest/"):
                 _target = _ref[len("MedicationRequest/") :]
-                # Issue #1217: prefer the post-dedup MR id set threaded
+                # Issue #1217: prefer the emitted MR id set threaded
                 # through by `_build_bundle`. Falls back to the pre-#1217
                 # order-based `_mr_ids` when the caller has not populated
                 # it (unit tests exercising this builder in isolation) so
@@ -849,9 +763,7 @@ def _dedup_medication_admins(mas: list[dict], keep: set[int] | None = None) -> l
     entry emits only one dose per day (`admin_hours=[8]`), so the surplus
     comes from:
 
-      * Duplicate CIF Orders for the same chronic drug both emitting MARs
-        (before the #1177 MR dedup landed, and now for any surviving
-        near-duplicate that eluded that guard's strict tuple key).
+      * Duplicate CIF Orders for the same chronic drug both emitting MARs.
       * The STAT/day-0 ad-hoc first-dose path landing within the same hour
         as the scheduled-grid dose (the 90-min duplicate-avoidance window
         does not cover a chronic drug whose STAT flag is false).
