@@ -21,7 +21,7 @@ from clinosim.modules.output.fhir_r4.lib.common import system_coding
 from clinosim.modules.output.fhir_r4.lib.localization import (
     FREQUENCY_TEXT,
     ROUTE_TEXT,
-    _localize_dosage_terms,
+    localize_dosage_terms,
     localize_dose_text,
 )
 
@@ -907,7 +907,7 @@ def build_dosage_instruction(
             or p
             for p in _parts
         ]
-        dosage["text"] = _localize_dosage_terms(" ".join(translated), _lang)
+        dosage["text"] = localize_dosage_terms(" ".join(translated), _lang)
     elif order.get("display_name"):
         name = order["display_name"]
         dosage["text"] = localize_free_text(name, lang_for(country))

@@ -507,7 +507,7 @@ in `clinosim/countries/__init__.py`. Do not write hand-rolled variants like
   `output/fhir_r4/lib/localization.py`). The wrapper
   is a no-op for locales without a drug-name lookup table (today:
   any `lang != "ja"`), so callers stay single-code-path — no
-  `if lang == "ja":` gate needed. Underlying `_localize_drug_name`
+  `if lang == "ja":` gate needed. Underlying `localize_drug_name_for_country`
   (country-parameter form) remains for callers on the country
   seam; both are backed by the canonical cached loaders
   `clinosim/locale/loaders/narrative.py:load_narrative_display_dict()` /

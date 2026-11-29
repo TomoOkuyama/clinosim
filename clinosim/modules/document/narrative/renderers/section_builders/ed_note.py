@@ -648,8 +648,8 @@ def build_ed_workup(generator: TemplateNarrativeGenerator, ctx: NarrativeContext
         parts.append(t("ed_workup.medications_head", lang) + cap_names(med_display, lang))
     if proc_order_names:
         # Phase 1c-6 (Category L, 2026-09-23): route each procedure
-        # order display name through ``_localize_drug_name`` (which
-        # also invokes ``_localize_dosage_terms`` internally) on JA
+        # order display name through ``localize_drug_name_for_country`` (which
+        # also invokes ``localize_dosage_terms`` internally) on JA
         # output so composite English phrases like
         # 「bronchodilator: Salbutamol 2.5mg nebulizer q4h」 →
         # 「気管支拡張薬: サルブタモール 2.5mg ネブライザー 4時間毎」.

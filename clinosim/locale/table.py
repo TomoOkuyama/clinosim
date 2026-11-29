@@ -23,7 +23,7 @@ from typing import Any, ClassVar, final
 
 from clinosim.locale.localized import localized_or_none
 
-__all__ = ["ImagingExamTable", "LocalizedTable", "localized_table", "localized_tables"]
+__all__ = ["ImagingExamTable", "LocalizedTable", "localized_table", "localized_tables", "section_table"]
 
 
 @dataclass(frozen=True)
@@ -78,7 +78,10 @@ class ImagingExamTable(LocalizedTable):
         return (norm, norm.replace(" ", "_"), norm.replace("_", " ")) if norm else ()
 
 
-def _section(loader: Callable[[], Mapping[str, Any]], section: str) -> Callable[[], Mapping[str, Any] | None]:
+def section_table(loader: Callable[[], Mapping[str, Any]], section: str) -> Callable[[], Mapping[str, Any] | None]:
+    """The ``section`` of the bundle ``loader`` returns, as a table source
+    (``None`` when the section is absent or not a mapping)."""
+
     def source() -> Mapping[str, Any] | None:
         value = loader().get(section)
         return value if isinstance(value, Mapping) else None
@@ -89,7 +92,7 @@ def _section(loader: Callable[[], Mapping[str, Any]], section: str) -> Callable[
 def _bundle_tables(
     stem: str, loader: Callable[[], Mapping[str, Any]], kind: str = "display-table"
 ) -> list[LocalizedTable]:
-    return [LocalizedTable(f"{stem}.{section}", _section(loader, section), kind) for section in loader()]
+    return [LocalizedTable(f"{stem}.{section}", section_table(loader, section), kind) for section in loader()]
 
 
 def localized_tables() -> dict[str, LocalizedTable]:

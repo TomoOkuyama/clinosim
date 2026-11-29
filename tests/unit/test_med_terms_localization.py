@@ -1,6 +1,6 @@
 """Characterization tests for JP medication-term localization (DUP-2).
 
-`_localize_dosage_terms` translates dose/route/frequency abbreviations and
+`localize_dosage_terms` translates dose/route/frequency abbreviations and
 category prefixes to Japanese. The translation tables were moved from inline
 Python dicts to locale/shared/med_terms_ja.yaml; these tests pin the observed
 output so the move is proven behavior-preserving (golden-safe), and guard the
@@ -11,7 +11,7 @@ import pytest
 
 from clinosim.modules.output.fhir_r4.lib.localization import (
     _load_med_terms_ja,
-    _localize_dosage_terms,
+    localize_dosage_terms,
 )
 
 # (input, expected output) — captured from the pre-refactor implementation.
@@ -31,7 +31,7 @@ CASES = [
 @pytest.mark.unit
 @pytest.mark.parametrize("text,expected", CASES)
 def test_localize_dosage_terms_pinned(text, expected):
-    assert _localize_dosage_terms(text) == expected
+    assert localize_dosage_terms(text) == expected
 
 
 @pytest.mark.unit

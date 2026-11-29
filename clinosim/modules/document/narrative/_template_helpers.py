@@ -96,7 +96,7 @@ def _render_home_med_name(m: Any, lang: str = "en") -> str:
     dropped in PR 3 once every writer emits `HomeMedication`.
 
     v9 (2026-08-17): when ``lang == "ja"``, resolve English drug names to
-    canonical katakana via the shared `_localize_drug_name` helper (same
+    canonical katakana via the shared `localize_drug_name_for_country` helper (same
     228-entry dictionary the FHIR emit uses). v8 template pasted raw
     English tokens ("Amlodipine, Enalapril") into JA narratives.
     """
@@ -463,7 +463,7 @@ def _render_safety_skips_line(skips: list[dict], lang: str) -> str:
     # (1) ``considered_ja`` / ``substituted_with_ja`` sometimes unset;
     # (2) when set, sometimes falls back to raw English (chronic_medications.
     # yaml lacks ``drug_ja`` so ``discharge_rx._register_medication`` copies
-    # the EN name). Routing through ``_localize_drug_name`` normalises
+    # the EN name). Routing through ``localize_drug_name_for_country`` normalises
     # both. Katakana input passes through the substring-matcher unchanged,
     # so already-localized values are idempotent. Lazy import + broad
     # except mirrors ``discontinue_flip._log_treatment_change`` so an

@@ -1,6 +1,6 @@
 """Issue #3106: JP dose and timing text reads as Japanese chart notation.
 
-The JP dose-text translator (``_localize_dosage_terms``) substitutes the
+The JP dose-text translator (``localize_dosage_terms``) substitutes the
 ``med_terms.yaml`` entries longest-first, so a multi-word phrase entry
 (``nasal spray``) wins over its words. English output is unchanged.
 """
@@ -13,15 +13,15 @@ import re
 import pytest
 import yaml
 
-from clinosim.locale.free_text import _localize_dosage_terms
+from clinosim.locale.free_text import localize_dosage_terms
 
 pytestmark = pytest.mark.unit
 
 
 def test_a_one_time_dose_reads_1kai_in_jp() -> None:
-    out = _localize_dosage_terms("0.5mg IM once", "ja")
+    out = localize_dosage_terms("0.5mg IM once", "ja")
     assert out == "0.5mg 筋注 1回"
-    assert "一度" not in _localize_dosage_terms("once", "ja")
+    assert "一度" not in localize_dosage_terms("once", "ja")
 
 
 @pytest.mark.parametrize(
@@ -39,7 +39,7 @@ def test_a_one_time_dose_reads_1kai_in_jp() -> None:
     ],
 )
 def test_phrase_entries_win_over_word_entries(en: str, ja: str) -> None:
-    assert _localize_dosage_terms(en, "ja") == ja
+    assert localize_dosage_terms(en, "ja") == ja
 
 
 def _dose_strings() -> list[str]:
@@ -66,10 +66,10 @@ def test_english_dose_text_is_unchanged_for_protocol_and_locale_dose_strings() -
     """The entries carry no English slot: English text passes through."""
     strings = _dose_strings()
     assert len(strings) > 100
-    changed = [s for s in strings if _localize_dosage_terms(s, "en") != s]
+    changed = [s for s in strings if localize_dosage_terms(s, "en") != s]
     # Only protocol slugs with an `en` slot (``iv_fluid: ...``) are rewritten in English.
     assert all("_" in s for s in changed), changed
-    assert not [s for s in strings if re.search(r"[぀-ヿ一-鿿]", _localize_dosage_terms(s, "en"))]
+    assert not [s for s in strings if re.search(r"[぀-ヿ一-鿿]", localize_dosage_terms(s, "en"))]
 
 
 def test_an_iv_drip_reads_tenteki_jochu_once() -> None:

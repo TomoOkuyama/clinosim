@@ -8,7 +8,7 @@ import pytest
 
 from clinosim.codes.drugs import drug_display
 from clinosim.modules.drug_safety.classifier import japanese_display
-from clinosim.modules.output.fhir_r4.lib.localization import _localize_drug_name
+from clinosim.modules.output.fhir_r4.lib.localization import localize_drug_name_for_country
 
 pytestmark = pytest.mark.unit
 
@@ -26,7 +26,7 @@ def test_no_yaml_carries_drug_ja() -> None:
 
 @pytest.mark.parametrize("name", ["Diazepam", "Unfractionated Heparin", "Dabigatran", "Nifedipine"])
 def test_fhir_and_drug_safety_show_the_same_japanese_name(name: str) -> None:
-    assert _localize_drug_name(name, "JP") == japanese_display(name) == drug_display(name, "ja")
+    assert localize_drug_name_for_country(name, "JP") == japanese_display(name) == drug_display(name, "ja")
 
 
 def test_drug_display_reads_a_leading_name_with_a_dose() -> None:

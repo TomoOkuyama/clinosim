@@ -200,7 +200,7 @@ def enrich_discontinue_flip(ctx: EnricherContext) -> None:
                     # cites the drug + dose for clinical specificity
                     # ("Cefazolin 2g" > "Cefazolin").
                     # Phase 1c-3 (2026-09-22): fall through to
-                    # ``_localize_drug_name`` when the order carries no
+                    # ``localize_drug_name_for_country`` when the order carries no
                     # explicit ``display_name_ja`` (most treatment_
                     # modifications entries don't). Pre-fix
                     # "Ampicillin/Sulbactam" / "Ceftriaxone" leaked as
@@ -210,9 +210,9 @@ def enrich_discontinue_flip(ctx: EnricherContext) -> None:
                     _ja_display = getattr(o, "display_name_ja", "") or ""
                     if not _ja_display:
                         try:
-                            from clinosim.locale.free_text import _localize_drug_name
+                            from clinosim.locale.free_text import localize_drug_name_for_country
 
-                            _ja_display = _localize_drug_name(display, "JP") or display
+                            _ja_display = localize_drug_name_for_country(display, "JP") or display
                         except Exception:  # noqa: BLE001 — never fail the enricher on i18n
                             _ja_display = display
                     _log_treatment_change(
@@ -420,9 +420,9 @@ def _log_treatment_change(
     replacement_ja = replacement_agent
     if replacement_agent:
         try:
-            from clinosim.locale.free_text import _localize_drug_name
+            from clinosim.locale.free_text import localize_drug_name_for_country
 
-            replacement_ja = _localize_drug_name(replacement_agent, "JP") or replacement_agent
+            replacement_ja = localize_drug_name_for_country(replacement_agent, "JP") or replacement_agent
         except Exception:  # noqa: BLE001 — never fail the enricher on i18n
             replacement_ja = replacement_agent
     verdict = SafetyVerdict(
@@ -450,7 +450,7 @@ def _log_treatment_change(
     # renderer's ``substituted_with_ja`` clause emits 「メロペネム 1g 静注
     # 8時間毎」 rather than the raw English "Meropenem 1g IV q8h" that
     # leaked into 46 JP p=500 plan-section narratives pre-fix.
-    # ``_localize_drug_name`` is the same helper the FHIR emit path uses;
+    # ``localize_drug_name_for_country`` is the same helper the FHIR emit path uses;
     # it handles substring drug + dose/route/frequency term translation.
     # Note: ``stopped_drug_ja`` is already resolved at the caller
     # (order.display_name_ja) so we do NOT re-localise it here.

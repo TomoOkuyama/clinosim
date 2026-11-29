@@ -285,7 +285,7 @@ def test_mr_text_falls_back_to_full_name_when_no_match() -> None:
     使う。dose は落ちる。"""
     mr = _build_mr_from_display("UnknownDrug 10mg", country="JP")
     text = mr["medicationCodeableConcept"]["text"]
-    # 先頭 token = "UnknownDrug"(_localize_drug_name は unknown token を素通し)
+    # 先頭 token = "UnknownDrug"(localize_drug_name_for_country は unknown token を素通し)
     assert text == "UnknownDrug"
 
 
