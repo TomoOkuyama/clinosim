@@ -3098,6 +3098,22 @@
 <td>Re-dosing an adult fixed-strength order for a child from the weight; None when the child is below the drug's minimum age.</td>
 </tr>
 <tr>
+<td><code>clinosim/modules/order/pediatric_dose.py</code> <code>child_dosing(patient, encounter_id, admission_time, country)</code> / <code>dose_orders_for_child(orders, child)</code></td>
+<td>The age and the weight charted at admission a minor's inpatient, ED, discharge and antibiotic doses are based on (None for an adult), and the in-place re-dosing of a minor's medication orders from it.</td>
+</tr>
+<tr>
+<td><code>clinosim/modules/order/route.py</code> <code>determine_route(drug_name, clinical_intent, drug_id="")</code></td>
+<td>The administration route of an order: a route word in the order, else the drug's catalog default route, else PO. The order engine, the MAR and the JP drug-order code share it.</td>
+</tr>
+<tr>
+<td><code>clinosim/modules/order/maintenance_iv_fluid.py</code> <code>is_maintenance_iv_fluid_name(name)</code> / <code>stop_maintenance_iv_fluid(orders, day, oral_diet_since_day, day_start)</code></td>
+<td>Whether an order is a maintenance IV fluid (not a bolus or a titrated regimen), and the stop of the admission maintenance IV-fluid order once the diet is oral or after the maximum days.</td>
+</tr>
+<tr>
+<td><code>clinosim/modules/order/permissive_hypertension.py</code> <code>permissive_windows(orders)</code> / <code>permissive_hold_reason(drug, at, systolic_bp, windows)</code></td>
+<td>The permissive-hypertension windows of the placed orders and the hold reason of an antihypertensive dose that falls in one while the systolic pressure is below the limit.</td>
+</tr>
+<tr>
 <td><code>clinosim/simulator/encounter_setup.py</code> <code>clamp_to_window(when, start, end)</code></td>
 <td>Holding a placement time (anchor plus a drawn offset) inside its encounter window after the draw, so an order is never dated before the encounter starts (<code>end</code> None: open).</td>
 </tr>
