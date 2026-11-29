@@ -27,7 +27,13 @@ def _subj(
     return compose_progress_subjective_from_state(ctx)
 
 
-_IMPROVING = [_v(1, 9, respiratory_rate=28, spo2=89), _v(2, 8, respiratory_rate=20, spo2=96, pain_score=4)]
+# Issue #4016: "improved, now stable" needs the shared rule's clear recovery: the
+# rate beyond its exit margin (below 18) and SpO2 above 95, over two readings.
+_IMPROVING = [
+    _v(1, 9, respiratory_rate=28, spo2=89),
+    _v(2, 2, respiratory_rate=16, spo2=97),
+    _v(2, 8, respiratory_rate=16, spo2=96, pain_score=4),
+]
 
 
 def test_group_diseases_exist() -> None:
@@ -48,7 +54,7 @@ def test_persisting_and_worsening_follow_the_meaningful_change() -> None:
 
 def test_values_are_those_of_the_latest_readings() -> None:
     text = _subj(_IMPROVING, "en")
-    assert "RR 28 → 20" in text and "SpO2 89 → 96%" in text
+    assert "RR 28 → 16" in text and "SpO2 89 → 96%" in text
 
 
 def test_dyspnea_is_not_named_when_the_complaint_is_not_dyspnea() -> None:
