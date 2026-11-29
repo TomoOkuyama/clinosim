@@ -95,7 +95,7 @@ def _run_regenerate_goldens(args: Any) -> None:
     import subprocess
     import tempfile
 
-    from clinosim.types.config import _PATIENT_PROFILE_DIR, load_patient_profile
+    from clinosim.types.config import PATIENT_PROFILE_DIR, load_patient_profile
 
     if getattr(args, "patient_filter", None):
         print(
@@ -118,7 +118,7 @@ def _run_regenerate_goldens(args: Any) -> None:
 
     # Support env var override for test isolation
     fixture_dir_env = os.environ.get("CLINOSIM_PATIENT_PROFILE_DIR")
-    fixture_dir = Path(fixture_dir_env) if fixture_dir_env else _PATIENT_PROFILE_DIR
+    fixture_dir = Path(fixture_dir_env) if fixture_dir_env else PATIENT_PROFILE_DIR
 
     if args.all:
         profile_paths = sorted(p for p in fixture_dir.glob("*.yaml") if not p.name.endswith(".llm-expectations.yaml"))

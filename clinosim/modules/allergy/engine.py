@@ -299,7 +299,7 @@ def country_allergen_code(allergen_code: str, country: str) -> tuple[str, str] |
     return None
 
 
-def _make_nka(nka_cfg: dict[str, Any]) -> Allergy:
+def make_no_known_allergy(nka_cfg: dict[str, Any]) -> Allergy:
     """Build the NKA (No Known Allergies) positive-assertion CIF record.
 
     Category / reactions are intentionally empty — NKA is a resource-shape
@@ -399,7 +399,7 @@ def allergy_enricher(ctx: Any) -> None:
         # Gate: has the patient any real allergen at all?
         if rng.random() >= OVERALL_ALLERGY_PREVALENCE:
             # NKA positive-assertion: exactly 1 record, SNOMED 716186003.
-            patient.allergies = [_make_nka(nka_cfg)]
+            patient.allergies = [make_no_known_allergy(nka_cfg)]
             continue
 
         # ---- Real allergy branch ----
@@ -513,4 +513,4 @@ def allergy_enricher(ctx: Any) -> None:
         kept = _documentable(
             allergies_out, age_months_at_start(patient, getattr(ctx, "config", None)), minimum_age_months
         )
-        patient.allergies = kept or [_make_nka(nka_cfg)]
+        patient.allergies = kept or [make_no_known_allergy(nka_cfg)]

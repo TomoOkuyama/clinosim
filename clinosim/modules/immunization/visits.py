@@ -50,11 +50,11 @@ from clinosim.modules._shared import set_attr_or_key as _set
 from clinosim.modules.immunization.engine import (
     _age_on,
     _coverage,
-    _parse,
     add_first_season_flu_doses,
     dose_intervals_by_cvx,
     flu_season_of,
     licensed_on,
+    parse_schedule_date,
     product_cvx,
     redate,
     schedule_for_birth,
@@ -325,7 +325,7 @@ def _bind_pediatric(imms: list, visits: list[VaccinationVisit], patient: Any, sc
         for vaccine, dose in series:
             if id(vaccine) in given_here or not int(dose["age_days_min"]) <= age_days <= int(dose["age_days_max"]):
                 continue
-            if _parse(str(vaccine["available_from"])) > visit.day:
+            if parse_schedule_date(str(vaccine["available_from"])) > visit.day:
                 continue
             dose_number = int(dose.get("dose_number", 0)) or 1
             others = [i for i in imms if _same_series(i, vaccine) and not _is(i, vaccine, dose_number)]
@@ -386,7 +386,7 @@ def _catch_up(
         limit = vaccine.get("catch_up_max_age_days")
         if vaccine.get("frequency") != "pediatric_series" or limit is None or id(vaccine) in given_here:
             continue
-        if age_days > int(limit) or _parse(str(vaccine["available_from"])) > visit.day:
+        if age_days > int(limit) or parse_schedule_date(str(vaccine["available_from"])) > visit.day:
             continue
         cvx = _cvx_codes(vaccine)
         same = [i for i in imms if _get(i, "dose_number", None) is not None and str(_get(i, "vaccine_cvx", "")) in cvx]
@@ -420,7 +420,7 @@ def _chart_not_done(imms: list, visit: VaccinationVisit, series: list, age_days:
     for vaccine, dose in series:
         if not int(dose["age_days_min"]) <= age_days <= int(dose["age_days_max"]):
             continue
-        if _parse(str(vaccine["available_from"])) > visit.day:
+        if parse_schedule_date(str(vaccine["available_from"])) > visit.day:
             continue
         dose_number = int(dose.get("dose_number", 0)) or 1
         cvx = _cvx_codes(vaccine)

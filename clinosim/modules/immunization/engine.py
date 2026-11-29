@@ -299,7 +299,7 @@ def _coverage(cov: dict, age: int, sex: str) -> float:
     return float(ms.get(sex, next(iter(ms.values()))))
 
 
-def _parse(d: str) -> date:
+def parse_schedule_date(d: str) -> date:
     y, m, day = (int(x) for x in d.split("-"))
     return date(y, m, day)
 
@@ -496,8 +496,8 @@ def _pick_wave_epoch_date(
     epoch_choices: list[tuple[dict, date, date]] = []
     epoch_weights: list[float] = []
     for epoch in wave_epochs:
-        e_start = _parse(epoch["start"])
-        e_end = _parse(epoch["end"])
+        e_start = parse_schedule_date(epoch["start"])
+        e_end = parse_schedule_date(epoch["end"])
         w_start = max(e_start, start)
         w_end = min(e_end, as_of)
         if w_start > w_end:
@@ -727,7 +727,9 @@ def product_cvx(vaccine: dict, on: date) -> str:
     for product in vaccine.get("products") or []:
         start = product.get("from")
         end = product.get("until")
-        if (start is None or _parse(str(start)) <= on) and (end is None or on <= _parse(str(end))):
+        if (start is None or parse_schedule_date(str(start)) <= on) and (
+            end is None or on <= parse_schedule_date(str(end))
+        ):
             return str(product["cvx"])
     return str(vaccine["cvx"])
 
@@ -766,9 +768,9 @@ def schedule_for_birth(schedule: dict, dob: date | None) -> dict:
     out = {}
     for name, v in schedule.items():
         lo, hi = v.get("birth_from"), v.get("birth_until")
-        if lo is not None and dob < _parse(str(lo)):
+        if lo is not None and dob < parse_schedule_date(str(lo)):
             continue
-        if hi is not None and dob > _parse(str(hi)):
+        if hi is not None and dob > parse_schedule_date(str(hi)):
             continue
         out[name] = v
     return out
@@ -842,7 +844,7 @@ def generate_immunizations_for_country(
     for _name, v in schedule_for_birth(schedule, dob).items():
         cvx = str(v["cvx"])
         min_age = int(v["min_age"])
-        avail = _parse(v["available_from"])
+        avail = parse_schedule_date(v["available_from"])
         freq = v["frequency"]
         # Issue #917: pediatric_series carries per-dose coverage
         # (coverage_by_sex) rather than the schedule-level
