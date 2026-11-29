@@ -3062,6 +3062,10 @@
 <td><code>clinosim/modules/renal/clearance.py</code> <code>cockcroft_gault(age_years, weight_kg, creatinine_mg_dl, sex, *, age_base, denominator, female_factor, guard)</code></td>
 <td>一つの Cockcroft-Gault のクレアチニンクリアランス (mL/min)。係数と端の方針は呼び出し側が渡す (<code>guard=True</code>: 体重かクレアチニンが正でない、または年齢が <code>age_base</code> 以上なら None)。式を書き直さない (Issue #4136)。</td>
 </tr>
+<tr>
+<td><code>clinosim/modules/drug_safety/hyperkalemia.py</code> <code>respond_to_hyperkalemia(results, day_results, *, hold, last_day, day, ...)</code> / <code>clinosim/modules/renal/renal_replacement.py</code> <code>renal_replacement_step(aki, day_results, state, *, day, first_indication_day, last_session_day, ...)</code></td>
+<td>入院日の結果が出た後の対応。この順に呼び、間と後に AKI と乳酸の経過 (<code>aki_course</code>, <code>lactate_course</code>) を挟む。どちらも当日前の入院の値を受け取り、新しい値 (<code>HyperkalemiaResponse</code>, <code>RenalReplacementStep</code>) を返して呼び出し側が反映する。乱数は引かない (Issue #4140)。</td>
+</tr>
 </tbody>
 </table>
 <h2 id="8-fhir-の組み立て-layer-4">8. FHIR の組み立て (Layer 4)<a class="headerlink" href="#8-fhir-の組み立て-layer-4" title="Permanent link">&para;</a></h2>

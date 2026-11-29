@@ -3217,6 +3217,10 @@
 <td><code>clinosim/modules/renal/clearance.py</code> <code>cockcroft_gault(age_years, weight_kg, creatinine_mg_dl, sex, *, age_base, denominator, female_factor, guard)</code></td>
 <td>The one Cockcroft-Gault creatinine clearance (mL/min); the caller passes its coefficients and edge policy (<code>guard=True</code>: None for a weight or creatinine that is not positive or an age at or above <code>age_base</code>). Never write the equation again (Issue #4136).</td>
 </tr>
+<tr>
+<td><code>clinosim/modules/drug_safety/hyperkalemia.py</code> <code>respond_to_hyperkalemia(results, day_results, *, hold, last_day, day, ...)</code> / <code>clinosim/modules/renal/renal_replacement.py</code> <code>renal_replacement_step(aki, day_results, state, *, day, first_indication_day, last_session_day, ...)</code></td>
+<td>The after-results responses of an inpatient day, called in this order with the AKI and lactate courses (<code>aki_course</code>, <code>lactate_course</code>) between and after them: each takes the stay's values before today and returns the new ones (<code>HyperkalemiaResponse</code>, <code>RenalReplacementStep</code>) for the caller to apply; no draws (Issue #4140).</td>
+</tr>
 </tbody>
 </table>
 <h2 id="8-fhir-building-layer-4">8. FHIR building (Layer 4)<a class="headerlink" href="#8-fhir-building-layer-4" title="Permanent link">&para;</a></h2>
