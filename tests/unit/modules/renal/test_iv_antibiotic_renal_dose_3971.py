@@ -184,8 +184,6 @@ def test_a_clearance_above_the_bands_leaves_the_order_unchanged(
         ("aztreonam", "2g IV q8h", "JP"),
         # adjusted by serum creatinine (interval = creatinine x 8 h), not by clearance
         ("gentamicin", "5mg/kg IV daily", "JP"),
-        # ordered by no protocol whose orders the renal rule reads (hospital-acquired infection regimens only)
-        ("cefepime", "1g IV q8h", "US"),
     ],
 )
 def test_a_drug_or_country_without_a_clearance_table_is_unchanged(drug: str, dose: str, country: str) -> None:
@@ -273,7 +271,7 @@ def test_the_bands_are_loaded_as_the_labels_state() -> None:
     assert bands("imipenem_cilastatin", "US") == [(29, None, 200, 6), (59, None, 300, 6), (89, None, 400, 6)]
     for drug, country in (("levofloxacin", "US"), ("levofloxacin", "JP"), ("cefazolin", "US"), ("aztreonam", "US")):
         assert drugs[drug][country].first_dose_unchanged, (drug, country)
-    for drug in ("cefepime", "gentamicin", "cefmetazole"):
+    for drug in ("gentamicin", "cefmetazole"):
         assert drug not in drugs
     for drug in ("cefazolin", "ampicillin_sulbactam", "cefotaxime", "aztreonam"):
         assert "JP" not in drugs[drug]

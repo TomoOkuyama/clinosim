@@ -2,7 +2,9 @@
 #
 # Read by clinosim/modules/renal/renal_antibiotic_dose.py and applied by the
 # inpatient MAR generator (simulator/medication_pipeline.py `_generate_mar`)
-# once per order, at its first dose, from the creatinine resulted by then. The
+# and by the antibiotic enricher of hospital-acquired infections
+# (modules/antibiotic/enricher.py, Issue #4019) once per order, at its first
+# dose, from the creatinine resulted by then. The
 # creatinine clearance is the Cockcroft-Gault estimate (`cockcroft_gault`).
 #
 # A drug is listed for a country only where the label of that country was read
@@ -157,9 +159,42 @@
 #     (7, 9.2); the pharmacokinetic table in 16.6 (a simulation of 3 g by CLcr;
 #     an example by Ccr for a 1 g every 12 hours base) is not used as a dose
 #     rule. Not ordered by
-#     the protocols whose orders this rule reads: cefepime (hospital-acquired
-#     infection regimens only, dosed by the antibiotic module; Issue #4019), US gentamicin,
-#     JP imipenem / cilastatin.
+#     the protocols whose orders this rule reads: US gentamicin, JP imipenem /
+#     cilastatin.
+#   - Issue #4019: the antibiotics the hospital-acquired-infection regimens
+#     order (clinosim/modules/antibiotic, empirical and narrowed regimens) are
+#     dosed by this same rule when they are ordered, and their administrations
+#     follow it. Cefepime is ordered only there (1 g every 8 hours, the narrowed
+#     regimen of `_narrow_dose_defaults.py`).
+#   - US cefepime: openFDA drug label "Cefepime" (WG Critical Care, set id
+#     5fd857e5-591f-44ca-80cf-fd903660b03c, effective 2026-06-23; the same
+#     table in Baxter be5f8ca6-7232-423a-a2d5-cccb7abe7921, 2026-06-25, and
+#     Hospira e80c27e2-164d-4836-ba24-c160d75dc5d3, 2024-11-06), read on
+#     2026-11-29, 2.3 "Dosage Adjustments in Patients with Renal Impairment",
+#     Table 2 "Recommended Maintenance Schedule": greater than 60 "500 mg every
+#     12 hours | 1 g every 12 hours | 2 g every 12 hours | 2 g every 8 hours";
+#     30 to 60 "500 mg every 24 hours | 1 g every 24 hours | 2 g every 24
+#     hours | 2 g every 12 hours"; 11 to 29 "500 mg every 24 hours | 500 mg
+#     every 24 hours | 1 g every 24 hours | 2 g every 24 hours"; less than 11
+#     "250 mg every 24 hours | 250 mg every 24 hours | 500 mg every 24 hours |
+#     1 g every 24 hours"; "the recommended initial dose ... should be the same
+#     as in patients with CrCL greater than 60 mL/min" (first_dose_unchanged).
+#     The table's columns are the usual regimens of Table 1, which gives
+#     pneumonia "1 to 2 g IV Every 8 to 12 hours": by the range rule above the
+#     written 1 g lies in the dose range and the longest interval, 12 hours, is
+#     taken, so a 1 g order is the "1 g every 12 hours" column (1 g every 24
+#     hours at 30-60, 500 mg at 11-29, 250 mg below 11); an order written with
+#     another dose is not adjusted (reference_dose_mg).
+#   - JP cefepime: セフェピム塩酸塩静注用「サンド」 (pmda.go.jp iyakuDetail
+#     270428_6132425D1032_1_07, 2024年2月改訂 第1版; the same table in
+#     セフェピム塩酸塩静注用「CMX」 260054_6132425D1040_1_09, 2024年3月改訂 第1版),
+#     7.1 "腎障害のある患者には、次表を目安に投与量を減ずるか、投与間隔をあけるなど
+#     慎重に投与すること", 一般感染症 column (1回投与量, 投与間隔): ＞50mL/min 1g
+#     12時間毎; 30～50mL/min 0.5g 12時間毎; 10～30mL/min 0.5g 12時間毎;
+#     ＜10mL/min 0.5g 24時間毎 (the 難治性又は重症感染症 column, 2 g at > 50, is
+#     "1日量4g（力価）投与が必要な場合"; a 1 g order is the 一般感染症 column). The
+#     insert fixes no separate initial dose. 7.2 "高齢者では、1回0.5gから投与を
+#     開始し" is by age, not by clearance, and is not applied here.
 metadata:
   kind: reference
   name: renal_antibiotic_dosing
@@ -256,6 +291,19 @@ drugs:
         - {max_crcl: 29, dose_mg: 200, interval_hours: 6}
         - {max_crcl: 59, dose_mg: 300, interval_hours: 6}
         - {max_crcl: 89, dose_mg: 400, interval_hours: 6}
+  cefepime:
+    US:
+      reference_dose_mg: 1000
+      first_dose_unchanged: true
+      bands:
+        - {max_crcl: 10, dose_mg: 250, interval_hours: 24}
+        - {max_crcl: 29, dose_mg: 500, interval_hours: 24}
+        - {max_crcl: 60, dose_mg: 1000, interval_hours: 24}
+    JP:
+      reference_dose_mg: 1000
+      bands:
+        - {max_crcl: 9, dose_mg: 500, interval_hours: 24}
+        - {max_crcl: 50, dose_mg: 500, interval_hours: 12}
   famotidine:
     US:
       reference_dose_mg: 20

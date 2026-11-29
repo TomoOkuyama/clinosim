@@ -10,8 +10,10 @@
 #   VAP:     Kalil AC et al. IDSA/ATS 2016 Management of Adults With HAP/VAP.
 #            Clin Infect Dis 63(5):e61-e111. doi:10.1093/cid/ciw353
 #
-# Doses use IDSA + UpToDate average adult ICU dosing without renal adjustment
-# (PR3b-1 simplification; future PR will add eGFR-based modification).
+# Doses use IDSA + UpToDate average adult ICU dosing for normal renal function;
+# the orders are dosed for the creatinine clearance when they are written by
+# the renal dose rule of the protocol antibiotics
+# (modules/renal/reference_data/renal_antibiotic_dosing.yaml, Issue #4019).
 
 metadata:
   kind: reference

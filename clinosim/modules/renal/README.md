@@ -157,6 +157,7 @@ registered with `register_builtin_enrichers`.
 | MAR generator | [`clinosim/simulator/medication_pipeline.py`](../../simulator/medication_pipeline.py) | `apply_renal_dose` and `keeps_first_dose` at an order's first dose; the AKI and lactate holds of scheduled doses. |
 | Discharge prescription | [`clinosim/simulator/discharge_rx.py`](../../simulator/discharge_rx.py) | Drugs held at discharge while AKI is active or lactate is high. |
 | Unknown-condition path | [`clinosim/simulator/unknown_condition.py`](../../simulator/unknown_condition.py) | Builds a `RenalDoseContext` for its MAR. |
+| Antibiotic enricher (hospital-acquired infections) | [`clinosim/modules/antibiotic/enricher.py`](../antibiotic/enricher.py) | `apply_renal_dose` and `keeps_first_dose` when an empirical or narrowed HAI order is written (Issue #4019). |
 | Narrative | [`clinosim/modules/document/narrative/`](../document/narrative/README.md) | `*_from_records` gates of the discharge instructions and the nursing discharge line. |
 
 ## Testing

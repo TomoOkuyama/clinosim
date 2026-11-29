@@ -53,7 +53,7 @@ from clinosim.modules.antibiotic.engine import (
     load_hai_empirical,                  # () -> dict[hai_type, regimen] (@lru_cache)
     load_narrow_ladder,                  # () -> dict[hai_type, {organism_snomed: [drug_key, ...]}] (@lru_cache)
     build_regimens,                      # (hai_event, start_datetime) -> list[AntibioticRegimen]
-    generate_mar_doses,                  # (regimen, snapshot_datetime, order_id, encounter_end_datetime=None)
+    generate_mar_doses,                  # (regimen, snapshot_datetime, order_id, encounter_end_datetime=None, first_dose=None)
                                          #   -> list[MedicationAdministration]
     NarrowOutcome,                       # Enum {SWITCH, ELIMINATION, NO_CHANGE}
     select_narrow_target,                # (susceptibilities, ladder_for_organism) -> drug_key | None
@@ -80,6 +80,12 @@ from clinosim.modules.antibiotic.enricher import enrich_antibiotic  # POST_ENCOU
   切る (Issue #1312)。empirical order は onset 日 08:00、narrowed
   regimen は culture の `reported_datetime` 開始 (snapshot より後なら
   skip)。
+- 成人の empirical / narrowed order は、プロトコルの抗菌薬と同じ腎機能の
+  用量規則 (`clinosim.modules.renal.renal_antibiotic_dose.apply_renal_dose`、
+  order 時刻までに結果が出た直近のクレアチニンから) でクレアチニン
+  クリアランスに合わせて用量を決める (Issue #4019)。regimen の MAR は調整後の
+  用量と間隔に従い、添付文書が初回用量を定める薬剤では初回は書かれた用量
+  (`keeps_first_dose`)。乱数は引かない。
 
 ## 依存
 
@@ -92,6 +98,8 @@ from clinosim.modules.antibiotic.enricher import enrich_antibiotic  # POST_ENCOU
   `clinosim.simulator.medication_pipeline` — `child_dosing`。未成年の
   empirical / narrowed regimen は入院時の体重で小児投与量表に従って再計算し、
   成人量を超えない (Issue #3082)。
+- `clinosim.modules.renal.renal_antibiotic_dose` — `RenalDoseContext`、
+  `apply_renal_dose`、`keeps_first_dose` (腎機能による用量、Issue #4019)。
 - `clinosim.modules.observation.microbiology` —
   `antibiotic_loinc_lookup` (`ANTIBIOTIC_LOINC_LOOKUP` として再 export)。
 - `clinosim.modules.antibiotic._narrow_dose_defaults` — 薬剤別

@@ -148,6 +148,7 @@ clinosim/modules/renal/
 | MAR 生成 | [`clinosim/simulator/medication_pipeline.py`](../../simulator/medication_pipeline.py) | オーダーの初回投与時の `apply_renal_dose`・`keeps_first_dose`、予定投与の AKI・乳酸による保留。 |
 | 退院処方 | [`clinosim/simulator/discharge_rx.py`](../../simulator/discharge_rx.py) | AKI 中・乳酸高値中に退院時に保留する薬剤。 |
 | 不明病名の経路 | [`clinosim/simulator/unknown_condition.py`](../../simulator/unknown_condition.py) | MAR 用の `RenalDoseContext` を作る。 |
+| 抗菌薬 enricher (院内感染) | [`clinosim/modules/antibiotic/enricher.py`](../antibiotic/enricher.py) | HAI の empirical / narrowed order を書くときの `apply_renal_dose`・`keeps_first_dose` (Issue #4019)。 |
 | Narrative | [`clinosim/modules/document/narrative/`](../document/narrative/README.ja.md) | 退院指導と看護の退院行の `*_from_records` 判定。 |
 
 ## テスト
