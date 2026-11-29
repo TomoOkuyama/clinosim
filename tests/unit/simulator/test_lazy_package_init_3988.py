@@ -52,7 +52,7 @@ def _env() -> dict[str, str]:
 
 @pytest.mark.parametrize(
     "leaf",
-    ["clinosim.simulator.hospital_ops", "clinosim.simulator.chronic_reconcile", "clinosim.simulator.icu_step_down"],
+    ["clinosim.simulator.hospital_ops", "clinosim.simulator.chronic_reconcile", "clinosim.simulator.memoize"],
 )
 def test_leaf_simulator_module_does_not_load_the_entry_points(leaf):
     loaded = _loaded_after_import(leaf)
