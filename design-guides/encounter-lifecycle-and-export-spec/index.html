@@ -2631,6 +2631,11 @@
 <td><code>tests/invariants/cif.py::imaging_report_time</code>, <code>tests/invariants/fhir.py::records_from_resources</code></td>
 <td><code>tests/unit/invariants/test_imaging_report_time_4068.py</code></td>
 </tr>
+<tr>
+<td>A lab result is filed with the Encounter of its specimen collection: a specimen collected in the ED window of a stay admitted through the ED keeps its order, specimen, Observation and DiagnosticReport on the ED bridge Encounter, also when the laboratory reports it after the patient has moved to the ward. A lab result issued after the end of an emergency Encounter (the ED bridge included) is allowed up to 2 hours, the routine lab turnaround cap of the hospital configuration (<code>delay_limits.lab.max_delay_min.routine</code>, 120 minutes); a later one is a violation. One item class may have several allowance entries when their encounter types are disjoint (Issue #4067).</td>
+<td><code>fhir_r4/lib/ed_reattribution.py::reattribute_ed_phase_by_time</code> (collection time); table <code>modules/encounter/reference_data/rules/temporal_allowances.yaml</code> (<code>modules/encounter/temporal_allowances.py::ItemClassAllowances</code>)</td>
+<td><code>tests/unit/invariants/test_ed_lab_result_allowance_4067.py</code>, <code>tests/unit/modules/encounter/test_temporal_allowances_3983.py</code></td>
+</tr>
 </tbody>
 </table>
 <p>The allowance table (<code>rules/temporal_allowances.yaml</code>) sits in a subdirectory of <code>encounter/reference_data/</code> because every <code>*.yaml</code> directly in that directory is loaded as an encounter condition (<code>protocol.py::load_all_encounter_conditions</code>, <code>simulator/enumerate.py</code>, <code>modules/procedure/engine.py</code>). Each entry names an item class, the hours it may follow the end, optionally the encounter types it applies to, and its reason; <code>basis: modelling</code> states that the bound is the simulator's own behaviour (no clinical source was read), <code>basis: source</code> requires the source. Today's entries, all modelling allowances:</p>
@@ -2673,6 +2678,12 @@
 <td>outpatient, emergency</td>
 <td>48 h</td>
 <td>the imaging report Composition is dated at the report time of its study (<code>fhir_r4/documents/imaging_report.py</code>), the bound of <code>imaging_report</code> (Issue #4068)</td>
+</tr>
+<tr>
+<td><code>lab_result</code></td>
+<td>emergency</td>
+<td>2 h</td>
+<td>a specimen collected in the ED is reported after the patient has moved to the ward; the bound is the routine lab turnaround cap <code>delay_limits.lab.max_delay_min.routine</code> (120 minutes) of <code>config/hospital_*.yaml</code> (Issue #4067)</td>
 </tr>
 </tbody>
 </table>

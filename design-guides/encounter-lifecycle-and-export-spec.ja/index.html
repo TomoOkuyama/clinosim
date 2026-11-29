@@ -2631,6 +2631,11 @@
 <td><code>tests/invariants/cif.py::imaging_report_time</code>、<code>tests/invariants/fhir.py::records_from_resources</code></td>
 <td><code>tests/unit/invariants/test_imaging_report_time_4068.py</code></td>
 </tr>
+<tr>
+<td>検査結果は検体を採取した Encounter に記録する: ED 経由の入院で ED 期間に採取した検体は、検査室が患者の病棟移動後に報告した場合も、オーダー、検体、Observation、DiagnosticReport を ED ブリッジ Encounter に置く。救急の Encounter (ED ブリッジを含む) の終了後に発行された検査結果は 2 時間まで許容する。上限は病院設定の通常検査のターンアラウンド上限 (<code>delay_limits.lab.max_delay_min.routine</code>、120 分) で、それより後は違反である。受診種別が重ならなければ、1 つの項目種別に複数の許容項目を置ける (Issue #4067)。</td>
+<td><code>fhir_r4/lib/ed_reattribution.py::reattribute_ed_phase_by_time</code> (採取時刻)。表 <code>modules/encounter/reference_data/rules/temporal_allowances.yaml</code> (<code>modules/encounter/temporal_allowances.py::ItemClassAllowances</code>)</td>
+<td><code>tests/unit/invariants/test_ed_lab_result_allowance_4067.py</code>、<code>tests/unit/modules/encounter/test_temporal_allowances_3983.py</code></td>
+</tr>
 </tbody>
 </table>
 <p>許容表 (<code>rules/temporal_allowances.yaml</code>) は <code>encounter/reference_data/</code> のサブディレクトリに置く。そのディレクトリ直下の <code>*.yaml</code> はすべて受診条件として読まれるため (<code>protocol.py::load_all_encounter_conditions</code>、<code>simulator/enumerate.py</code>、<code>modules/procedure/engine.py</code>)。各項目は、項目種別、終了後に続いてよい時間、任意で適用する受診種別、理由を持つ。<code>basis: modelling</code> は上限がシミュレータ自身の挙動であること (臨床の出典は読んでいない)、<code>basis: source</code> は出典が必須であることを示す。現在の項目 (いずれもモデル化上の許容):</p>
@@ -2673,6 +2678,12 @@
 <td>外来、救急</td>
 <td>48 時間</td>
 <td>画像検査報告書の Composition は検査の報告時刻の日付を持つ (<code>fhir_r4/documents/imaging_report.py</code>)。上限は <code>imaging_report</code> と同じ (Issue #4068)</td>
+</tr>
+<tr>
+<td><code>lab_result</code></td>
+<td>救急</td>
+<td>2 時間</td>
+<td>ED で採取した検体が、患者の病棟移動後に報告される。上限は <code>config/hospital_*.yaml</code> の通常検査のターンアラウンド上限 <code>delay_limits.lab.max_delay_min.routine</code> (120 分) (Issue #4067)</td>
 </tr>
 </tbody>
 </table>
