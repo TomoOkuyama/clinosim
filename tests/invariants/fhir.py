@@ -26,10 +26,12 @@ states, never what the CIF says:
 * ``vital_signs`` (Observations of category ``vital-signs``) and
   ``observations`` (every other Observation that names an Encounter), each with
   its own Encounter; ``documents`` (DocumentReference, Composition,
-  ClinicalImpression); ``procedures``; ``microbiology`` (a DiagnosticReport of
+  ClinicalImpression; the Composition of an imaging report is of task type
+  ``imaging_report``); ``procedures``; ``microbiology`` (a DiagnosticReport of
   category ``MB``: collected = its Specimen, reported = ``issued``); imaging
   (an ImagingStudy, its request and the ``issued`` time and Encounter of the
-  report that names it).
+  report that names it; the time is ``report.issued_datetime``, where CIF
+  stores it).
 * ``reports`` - every DiagnosticReport: its Encounter, ``effectiveDateTime``,
   ``issued``, the requests of ``basedOn`` and the Observations of ``result``
   with their Encounter, times and specimen collection times.
@@ -71,6 +73,9 @@ LAB_CATEGORIES = frozenset({"LAB", "108252007"})
 IMAGING_CATEGORIES = frozenset({"RAD", "394914008", "363679005"})
 MICROBIOLOGY_CATEGORIES = frozenset({"MB", "LP7819-8"})
 CANCELLED_STATUSES = frozenset({"revoked", "cancelled", "entered-in-error"})
+IMAGING_REPORT_COMPOSITION_TYPE = "18748-4"
+"""LOINC ``Composition.type`` of the imaging report document (``fhir_r4/documents/imaging_report.py``): the
+document form of an imaging study's report, dated at the report time, of task type ``imaging_report``."""
 
 Resources = Mapping[str, Iterable[dict[str, Any]]]
 
@@ -330,6 +335,8 @@ def _document(idx: _Index, resource: Mapping[str, Any]) -> dict[str, Any]:
     rtype = resource.get("resourceType")
     if rtype == "ClinicalImpression":
         task_type, at = "clinical_impression", resource.get("effectiveDateTime")
+    elif rtype == "Composition" and _code(resource.get("type")) == IMAGING_REPORT_COMPOSITION_TYPE:
+        task_type, at = "imaging_report", resource.get("date")
     elif rtype == "Composition":
         task_type, at = f"composition.{_code(resource.get('type'))}", resource.get("date")
     else:
@@ -436,7 +443,7 @@ def records_from_resources(resources: Resources) -> list[dict[str, Any]]:
                     "encounter_id": idx.encounter(study),
                     "order_id": idx.key("ServiceRequest", based_on[0]) if based_on else "",
                     "started_datetime": study.get("started"),
-                    "issued_datetime": report.get("issued"),
+                    "report": {"issued_datetime": report.get("issued")} if report else None,
                     "report_encounter_id": idx.encounter(report) if report else "",
                 }
             )

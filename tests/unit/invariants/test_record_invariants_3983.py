@@ -142,7 +142,7 @@ def test_an_imaging_study_before_its_order_or_read_before_it_started_is_a_violat
         "encounter_id": ENC,
         "order_id": "I1",
         "started_datetime": "2025-08-02T10:30:00",
-        "issued_datetime": "2025-08-02T11:30:00",
+        "report": {"issued_datetime": "2025-08-02T11:30:00"},
     }
     rec["extensions"] = {"imaging": [study]}
     assert _violations(rec) == []

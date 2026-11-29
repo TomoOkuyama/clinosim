@@ -34,7 +34,8 @@ def test_the_table_loads_into_a_bound_per_item_class() -> None:
     load_temporal_allowances.cache_clear()
     table = load_temporal_allowances()
     assert table, "the allowance table is empty"
-    assert set(table) <= set(TIMED_ITEM_CLASSES)
+    # a class of TIMED_ITEM_CLASSES, or one document type (``document.<task_type>``, Issue #4068)
+    assert all(name in TIMED_ITEM_CLASSES or name.startswith("document.") for name in table)
     assert all(a.after_end_hours > 0 and a.reason for a in table.values())
     assert all(a.item_class == name for name, a in table.items())
 

@@ -56,3 +56,24 @@ allowances:
       hour 17 (newborn/reference_data/newborn_screening.yaml
       metabolic_screen.result_turnaround, jp days 8-14, hour_range [9, 17];
       the US turnaround of 2-7 days is shorter) = 14 x 24 + 17 = 353 hours.
+  - item_class: imaging_report
+    encounter_types: [outpatient, emergency]
+    after_end_hours: 48
+    basis: modelling
+    reason: >-
+      An imaging study is read after it was acquired: the report is issued a
+      read time after the study start, uniform in the modality's
+      report_read_minutes, at most 2880 minutes for a mammogram (screening
+      mammograms are batch-read; imaging/reference_data/modalities.yaml, read by
+      imaging/engine.py report_issued_datetime). A study of a short clinic visit,
+      or of an emergency visit that ends before the read is signed, is therefore
+      reported after the visit ended, by at most 48 hours.
+  - item_class: document.imaging_report
+    encounter_types: [outpatient, emergency]
+    after_end_hours: 48
+    basis: modelling
+    reason: >-
+      The imaging report Composition is dated at the report time of its study
+      (fhir_r4/documents/imaging_report.py), so it follows the end of a clinic
+      or emergency visit by the same at most 48 hours as the report itself (the
+      imaging_report entry above).

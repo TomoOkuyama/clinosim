@@ -144,7 +144,12 @@ classifier in `imaging-impression-keywords.yaml`.
     `RadiologyReport.issued_datetime` is the study start plus a read time in
     that range (`report_issued_datetime`, SHA-derived from the order, no RNG
     draw); FHIR emits it as the radiology `DiagnosticReport.issued` and the
-    imaging report Composition date (Issue #2999).
+    imaging report Composition date (Issue #2999). The record invariants
+    (`tests/invariants/`) read the same field on the CIF layer; a report of an
+    outpatient or emergency visit may follow the end of the visit by at most
+    the longest read time (48 hours, the mammogram range), the
+    `imaging_report` entry of
+    `encounter/reference_data/rules/temporal_allowances.yaml` (Issue #4068).
   - `body_sites.yaml` — SNOMED body-site catalog.
   - `impression_templates.yaml` — per-modality / per-body-site
     negative and abnormal report templates.
