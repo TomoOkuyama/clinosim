@@ -44,6 +44,15 @@ from clinosim.simulator import (
 )
 ```
 
+この 5 つの名前は初回アクセス時に解決される (PEP 562 のモジュール
+`__getattr__`)。`import clinosim.simulator` は simulator のサブモジュールを
+1 つも読み込まず、`from clinosim.simulator import daily_loop` (他のサブ
+モジュールも同様) はそのサブモジュールと、その import 先だけを読み込む。
+パッケージ内の各モジュールは単独で・任意の順序で import でき、import 時に
+埋まるレジストリは自身のモジュールの import で埋まる
+(`clinosim.simulator` を先に import したことには依存しない。ガード:
+`tests/unit/simulator/test_lazy_package_init_3988.py`)。
+
 典型的使用:
 
 ```python

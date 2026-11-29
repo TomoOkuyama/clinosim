@@ -48,6 +48,14 @@ from clinosim.simulator import (
 )
 ```
 
+The five names are resolved on first access (PEP 562 module `__getattr__`),
+so `import clinosim.simulator` loads no simulator submodule and
+`from clinosim.simulator import daily_loop` (or any other submodule) loads
+only that submodule and what it imports. Each module of the package imports
+on its own, in any order; a registry that fills at import time is filled by
+the import of its own module, never by `clinosim.simulator` being imported
+first (guard: `tests/unit/simulator/test_lazy_package_init_3988.py`).
+
 Typical use:
 
 ```python
