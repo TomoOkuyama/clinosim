@@ -35,13 +35,14 @@ for the default hospital-operations YAML.
 
 ## Public API
 
-`__init__.py` is empty; consumers import the two symbols directly
+`__init__.py` is empty; consumers import the symbols directly
 from `hospital_state`:
 
 ```python
 from clinosim.modules.facility.hospital_state import (
     HospitalState,               # dataclass — queue / occupancy / staff / helpers
     load_hospital_operations,    # () -> dict (cached load of clinosim/config/hospital_operations.yaml)
+    delay_cap_min,               # (resource, urgency, hospital_ops) -> delay_limits.<resource>.max_delay_min.<stat|routine>, None when unset (Issue #4082)
 )
 ```
 
@@ -150,6 +151,7 @@ computed.
 |---|---|---|
 | Simulator boot | [`clinosim/simulator/_setup.py`](../../simulator/_setup.py) (`_load_hospital_ops`) + [`clinosim/simulator/engine.py`](../../simulator/engine.py) | `_load_hospital_ops` loads `hospital_ops` (either from `--hospital-config PATH` or from `load_hospital_operations()`) and validates it; `engine.py` constructs one per-run `HospitalState`. |
 | Order-result timing | [`clinosim/modules/order/engine.py`](../order/engine.py) (`calculate_result_time_from_state`) | Calls `update_for_time`, `calculate_delay` and `add_to_queue` to timestamp lab / imaging / OR results. Called by `simulator/lab_pipeline.py` + `simulator/unknown_condition.py`. |
+| Lab result-time cap | [`clinosim/modules/order/engine.py`](../order/engine.py) (`lab_turnaround_cap_min`, `calculate_result_time_from_state`) | Reads `delay_cap_min` for the lab cap of both timing models, and `load_hospital_operations()` when no hospital configuration is given (forced scenarios, unknown-condition admissions; Issue #4082). |
 | Event dispatch | [`clinosim/simulator/_dispatch.py`](../../simulator/_dispatch.py) | Calls `update_for_time` at each dispatched event time. |
 | Order queue-replay test | [`tests/unit/test_order_queue_replay.py`](../../../tests/unit/test_order_queue_replay.py) | Loads `HospitalState` + `load_hospital_operations()` to replay queue add / release semantics. |
 | Wall-clock sentinel test | [`tests/unit/test_wallclock_sentinel_defaults.py`](../../../tests/unit/test_wallclock_sentinel_defaults.py) | Asserts the `_UNSET_DATETIME` sentinel default. |

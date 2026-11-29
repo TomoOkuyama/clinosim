@@ -50,6 +50,7 @@
 | 患者の死亡時刻より後には、検査オーダーを置かず、検査結果の時刻も置かない。死亡後に置いたオーダーは除き、死亡後の時刻の結果は除いてそのオーダーを取り消す。乱数は引かない (Issue #3280)。 | `simulator/terminal_course.py::drop_results_after_death`。呼び出し元は `simulator/daily_loop.py` | `tests/unit/simulator/test_no_labs_after_death_3280.py` |
 | 入院の検査所要時間は、病院状態の遅延モデルを病院 YAML の検査の `delay_limits` (stat と routine の `max_load_factor`・`max_delay_min`) で抑えたもので、routine の結果を汎用の上限まで押し上げない。`delay_limits` のない資源 (画像) は汎用の上限のままとする (Issue #3287)。 | `modules/facility/hospital_state.py` (`calculate_delay`)。データは `config/hospital_small.yaml`, `config/hospital_large.yaml`, `config/hospital_operations.yaml` | `tests/unit/test_lab_turnaround_3287.py` |
 | 検査パネルの DiagnosticReport は一つの Encounter の結果を報告する: パネルの構成検査は、パネル・日・オーダーの Encounter (経由 ED 入院でオーダー時刻が ED 窓にあれば ED bridge、そうでなければ入院) で束ね、リソースを振り分けるのと同じ ED 窓の判定を使うので、報告の `result`・`basedOn`・`encounter`・`effective[x]` は一致する (Issue #3958)。 | `fhir_r4/labs/diagnostic_report.py::group_lab_orders` (`ed_window`)、`fhir_r4/lib/ed_reattribution.py` (`ed_window_of_record`, `time_in_ed_window`) | `tests/unit/output/test_fhir_panel_report_one_encounter_3958.py` |
+| 検査オーダーの結果時刻は、病院状態の有無 (強制シナリオと原因不明入院の単独モデル、および病院状態モデル) によらず一つの規則で決める: 分析の所要時間 (週末・夕方・混雑の項を含む遅延、または乗法ジッター後の病院状態の遅延) を病院設定の上限 `delay_limits.lab.max_delay_min.<stat\|routine>` で抑える。設定が渡されないときは病院設定のローダーで読む。上限より前に掛けたものが結果を上限の先へ運ぶことはない。夜間 (22:00〜06:00) に採取した routine の検体は 06:30 の朝の測定開始を待ち、開始時刻にその検体の所要時間を足した時刻より前には結果が出ない。この所要時間は測定開始から上限で抑える (単独モデルでは日中と同じ 15 分の下限を置く)。このため採取から上限より後に結果が出ることがある。ED 経由入院の ED の間に採取した検体も同じく朝まで待たせている (§6 参照)。ED 受診の検査は独自の時刻 (`simulator/emergency.py::ed_lab_result_time`) を持ち、朝まで待たせない。上限は値を抑えるだけで、どの経路も同じ乱数を同じ順に引く (Issue #4082)。 | `order/engine.py` (`lab_result_time`, `lab_turnaround_cap_min`, `morning_run_start`, `calculate_lab_result_time`, `calculate_result_time_from_state`)、`facility/hospital_state.py::delay_cap_min`。データは `config/hospital_*.yaml` (`delay_limits.lab.max_delay_min`) | `tests/unit/modules/order/test_lab_turnaround_cap_4082.py` |
 
 ## 5. 評価の範囲
 
@@ -62,3 +63,4 @@
 | 未対応 | 場所 |
 |---|---|
 | スタチンとエゼチミブの LDL 効果は初日から全量で効く。完全な効果までの 4〜6 週は模していない(変更後のパネルは 4 週以上後に採る)。 | `physiology/statin_response.py` |
+| ED 経由入院の ED の間に夜間採取した routine の検体は、ED を受け持つ検査室が終日稼働しているにもかかわらず、病棟の検体と同じく朝の測定まで待たされる: 結果時刻の規則は検体の採取場所を知らない (オーダーは診療の場を持たず、ED 経由入院の ED 窓は入院シミュレータだけが知っている) (Issue #4082)。 | `order/engine.py::lab_result_time`、`simulator/lab_pipeline.py` |

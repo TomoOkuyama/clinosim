@@ -38,6 +38,7 @@ default hospital-operations YAML の loader も本モジュールが持つ。
 from clinosim.modules.facility.hospital_state import (
     HospitalState,               # dataclass — queue / occupancy / staff / helper
     load_hospital_operations,    # () -> dict (clinosim/config/hospital_operations.yaml の cache 済 load)
+    delay_cap_min,               # (resource, urgency, hospital_ops) -> delay_limits.<resource>.max_delay_min.<stat|routine>、未設定なら None (Issue #4082)
 )
 ```
 
@@ -142,6 +143,7 @@ dict を) 渡す。
 | --- | --- | --- |
 | Simulator boot | [`clinosim/simulator/_setup.py`](../../simulator/_setup.py) (`_load_hospital_ops`) + [`clinosim/simulator/engine.py`](../../simulator/engine.py) | `_load_hospital_ops` が `hospital_ops` を load (`--hospital-config PATH` または `load_hospital_operations()`) して検証し、`engine.py` が run ごとに `HospitalState` を 1 つ構築。 |
 | Order 結果 timing | [`clinosim/modules/order/engine.py`](../order/engine.py) (`calculate_result_time_from_state`) | lab / imaging / OR 結果の timestamp のため `update_for_time` / `calculate_delay` / `add_to_queue` を呼ぶ。`simulator/lab_pipeline.py` + `simulator/unknown_condition.py` から呼び出される。 |
+| 検体検査の結果時刻の上限 | [`clinosim/modules/order/engine.py`](../order/engine.py) (`lab_turnaround_cap_min`, `calculate_result_time_from_state`) | 両 timing モデルの検体検査の上限に `delay_cap_min` を読み、病院設定が渡されないとき (強制シナリオ、原因不明入院) は `load_hospital_operations()` を読む (Issue #4082)。 |
 | Event dispatch | [`clinosim/simulator/_dispatch.py`](../../simulator/_dispatch.py) | dispatch する event 時刻ごとに `update_for_time` を呼ぶ。 |
 | Order queue-replay test | [`tests/unit/test_order_queue_replay.py`](../../../tests/unit/test_order_queue_replay.py) | `HospitalState` + `load_hospital_operations()` を load し queue add / release 意味論を replay。 |
 | Wall-clock sentinel test | [`tests/unit/test_wallclock_sentinel_defaults.py`](../../../tests/unit/test_wallclock_sentinel_defaults.py) | `_UNSET_DATETIME` sentinel default を assert。 |

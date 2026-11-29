@@ -259,9 +259,9 @@ class HospitalState:
         else:
             delay = base * congestion_factor * staff_factor + reporting
 
-        urgency_key = "stat" if urgency == "stat" else "routine"
-        generic_max = DELAY_MAX_DELAY_STAT_MIN if urgency_key == "stat" else DELAY_MAX_DELAY_ROUTINE_MIN
-        max_delay = float(limits.get("max_delay_min", {}).get(urgency_key, generic_max))
+        generic_max = DELAY_MAX_DELAY_STAT_MIN if urgency == "stat" else DELAY_MAX_DELAY_ROUTINE_MIN
+        configured_max = delay_cap_min(resource, urgency, hospital_ops)
+        max_delay = generic_max if configured_max is None else configured_max
         return min(delay, max_delay)
 
     def add_to_queue(
@@ -296,6 +296,21 @@ class HospitalState:
         cap = hospital_ops.get("resource_capacity", {}).get(_CAPACITY_KEYS[resource], FALLBACK_RESOURCE_CAPACITY)
         self._occupancy[resource] = max(0.0, self._occupancy.get(resource, 0.0) - 1.0 / cap)
         self._refresh_queue(resource)
+
+
+def delay_cap_min(resource: str, urgency: str, hospital_ops: dict[str, Any]) -> float | None:
+    """The configured turnaround cap of a resource, in minutes.
+
+    ``delay_limits.<resource>.max_delay_min.<stat|routine>`` of the hospital
+    configuration (Issue #3287); any urgency other than ``"stat"`` reads the
+    routine cap. ``None`` when the configuration sets no cap for the resource.
+    The state model (``HospitalState.calculate_delay``) and the result-time
+    rule of the order module (``order.engine.lab_result_time``) read the cap
+    here (Issue #4082).
+    """
+    urgency_key = "stat" if urgency == "stat" else "routine"
+    caps = hospital_ops.get("delay_limits", {}).get(resource, {}).get("max_delay_min", {})
+    return float(caps[urgency_key]) if urgency_key in caps else None
 
 
 @lru_cache(maxsize=1)
