@@ -6,7 +6,7 @@ trajectory in three algorithmic stages:
 1. **Archetype selection** — pick one of the course archetypes
    (``smooth_recovery`` / ``sudden_deterioration`` / …) via a weighted
    ``rng.choice``. The base weights come from either the disease-YAML
-   ``course_archetypes`` block or the built-in ``_FALLBACK_PROBABILITIES``
+   ``course_archetypes`` block or the built-in ``FALLBACK_PROBABILITIES``
    in ``engine.py``. Before the ``rng.choice`` fires, each severity
    category re-shapes the weights with a fixed set of multipliers — the
    :data:`SEVERITY_ARCHETYPE_MULTIPLIERS` block below.
@@ -60,7 +60,7 @@ __all__ = [
 # ---------------------------------------------------------------------------
 #
 # The base probability vector for each archetype (either from YAML or
-# from _FALLBACK_PROBABILITIES) is multiplied by the constants below
+# from FALLBACK_PROBABILITIES) is multiplied by the constants below
 # before normalization. Values > 1.0 promote the archetype for that
 # severity band; values < 1.0 demote it.
 

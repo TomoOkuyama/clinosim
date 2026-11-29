@@ -32,46 +32,46 @@ class TestCanonicalStateVars:
 
 class TestValidateInitialStateImpact:
     def test_valid_all_canonical_vars_passes(self) -> None:
-        from clinosim.modules.physiology.engine import _validate_initial_state_impact
+        from clinosim.modules.physiology.engine import validate_initial_state_impact
 
-        _validate_initial_state_impact(
+        validate_initial_state_impact(
             "test_disease",
             {"severe": {"inflammation_level": 0.5, "renal_function": -0.2}},
         )
 
     def test_empty_dict_passes(self) -> None:
-        from clinosim.modules.physiology.engine import _validate_initial_state_impact
+        from clinosim.modules.physiology.engine import validate_initial_state_impact
 
-        _validate_initial_state_impact("test_disease", {})
+        validate_initial_state_impact("test_disease", {})
 
     def test_empty_severity_deltas_passes(self) -> None:
-        from clinosim.modules.physiology.engine import _validate_initial_state_impact
+        from clinosim.modules.physiology.engine import validate_initial_state_impact
 
-        _validate_initial_state_impact("test_disease", {"severe": {}})
+        validate_initial_state_impact("test_disease", {"severe": {}})
 
     def test_unknown_state_var_raises(self) -> None:
-        from clinosim.modules.physiology.engine import _validate_initial_state_impact
+        from clinosim.modules.physiology.engine import validate_initial_state_impact
 
         with pytest.raises(ValueError, match=r"consciousness"):
-            _validate_initial_state_impact(
+            validate_initial_state_impact(
                 "diabetic_ketoacidosis",
                 {"severe": {"consciousness": -0.3}},
             )
 
     def test_error_message_includes_disease_id(self) -> None:
-        from clinosim.modules.physiology.engine import _validate_initial_state_impact
+        from clinosim.modules.physiology.engine import validate_initial_state_impact
 
         with pytest.raises(ValueError, match=r"diabetic_ketoacidosis"):
-            _validate_initial_state_impact(
+            validate_initial_state_impact(
                 "diabetic_ketoacidosis",
                 {"severe": {"electrolyte_status": -0.4}},
             )
 
     def test_error_message_lists_offending_vars(self) -> None:
-        from clinosim.modules.physiology.engine import _validate_initial_state_impact
+        from clinosim.modules.physiology.engine import validate_initial_state_impact
 
         with pytest.raises(ValueError) as exc:
-            _validate_initial_state_impact(
+            validate_initial_state_impact(
                 "test_disease",
                 {"severe": {"electrolyte_status": -0.4, "consciousness": -0.3}},
             )
@@ -80,10 +80,10 @@ class TestValidateInitialStateImpact:
         assert "consciousness" in msg
 
     def test_error_message_includes_severity_key(self) -> None:
-        from clinosim.modules.physiology.engine import _validate_initial_state_impact
+        from clinosim.modules.physiology.engine import validate_initial_state_impact
 
         with pytest.raises(ValueError, match=r"moderate"):
-            _validate_initial_state_impact(
+            validate_initial_state_impact(
                 "hemorrhagic_stroke",
                 {"moderate": {"neurological_status": -0.3}},
             )
@@ -106,32 +106,32 @@ class TestProductionYamlsAllValid:
 
 class TestValidateComplicationsStateImpact:
     def test_valid_state_impact_passes(self) -> None:
-        from clinosim.modules.physiology.engine import _validate_complications_state_impact
+        from clinosim.modules.physiology.engine import validate_complications_state_impact
 
-        _validate_complications_state_impact(
+        validate_complications_state_impact(
             "test_disease",
             [{"name": "aki", "state_impact": {"renal_function": -0.2}}],
         )
 
     def test_empty_list_passes(self) -> None:
-        from clinosim.modules.physiology.engine import _validate_complications_state_impact
+        from clinosim.modules.physiology.engine import validate_complications_state_impact
 
-        _validate_complications_state_impact("test_disease", [])
+        validate_complications_state_impact("test_disease", [])
 
     def test_unknown_state_var_raises(self) -> None:
-        from clinosim.modules.physiology.engine import _validate_complications_state_impact
+        from clinosim.modules.physiology.engine import validate_complications_state_impact
 
         with pytest.raises(ValueError, match=r"electrolyte_status"):
-            _validate_complications_state_impact(
+            validate_complications_state_impact(
                 "diabetic_ketoacidosis",
                 [{"name": "hypokalemia", "state_impact": {"electrolyte_status": -0.15}}],
             )
 
     def test_error_lists_all_offending_complications(self) -> None:
-        from clinosim.modules.physiology.engine import _validate_complications_state_impact
+        from clinosim.modules.physiology.engine import validate_complications_state_impact
 
         with pytest.raises(ValueError) as exc:
-            _validate_complications_state_impact(
+            validate_complications_state_impact(
                 "hemorrhagic_stroke",
                 [
                     {"name": "hematoma_expansion", "state_impact": {"neurological_status": -0.15}},
@@ -144,9 +144,9 @@ class TestValidateComplicationsStateImpact:
 
 class TestValidateCourseArchetypes:
     def test_valid_trajectory_passes(self) -> None:
-        from clinosim.modules.clinical_course.engine import _validate_course_archetypes
+        from clinosim.modules.clinical_course.engine import validate_course_archetypes
 
-        _validate_course_archetypes(
+        validate_course_archetypes(
             "test_disease",
             {
                 "smooth_recovery": {
@@ -156,25 +156,25 @@ class TestValidateCourseArchetypes:
         )
 
     def test_empty_dict_passes(self) -> None:
-        from clinosim.modules.clinical_course.engine import _validate_course_archetypes
+        from clinosim.modules.clinical_course.engine import validate_course_archetypes
 
-        _validate_course_archetypes("test_disease", {})
+        validate_course_archetypes("test_disease", {})
 
     def test_unknown_trajectory_var_raises(self) -> None:
-        from clinosim.modules.clinical_course.engine import _validate_course_archetypes
+        from clinosim.modules.clinical_course.engine import validate_course_archetypes
 
         with pytest.raises(ValueError, match=r"neurological_status"):
-            _validate_course_archetypes(
+            validate_course_archetypes(
                 "hemorrhagic_stroke",
                 {"smooth_recovery": {"trajectory": {"neurological_status": {0: -0.05}}}},
             )
 
     def test_respiratory_fraction_rejected_as_trajectory(self) -> None:
         """respiratory_fraction is a routing axis, not day-evolving."""
-        from clinosim.modules.clinical_course.engine import _validate_course_archetypes
+        from clinosim.modules.clinical_course.engine import validate_course_archetypes
 
         with pytest.raises(ValueError, match=r"respiratory_fraction"):
-            _validate_course_archetypes(
+            validate_course_archetypes(
                 "test_disease",
                 {"arch": {"trajectory": {"respiratory_fraction": {0: 0.5}}}},
             )

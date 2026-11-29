@@ -82,6 +82,9 @@ from clinosim.modules.physiology.engine import (
     patient_lipid_panel,              # (patient) -> lipid_panel(...) from home medications (health checkup)
     derive_vital_signs,               # (state, baseline: BaselineVitals, timestamp, *, age_months=None, pulmonary_inflammation=True, ventricular_rate=None) -> dict[str, float]
     derive_observed_vitals,           # (state, baseline: BaselineVitals, timestamp, rng, *, age_months=None, pulmonary_inflammation=True, ventricular_rate=None) -> dict[str, float]
+    # Protocol-load YAML validation (called by the disease protocol)
+    validate_initial_state_impact,    # (disease_id, initial_state_impact) -> None — fail-loud check of a disease's `initial_state_impact` state-variable keys
+    validate_complications_state_impact,  # (disease_id, complications) -> None — same check for each `complications[].state_impact`
 )
 ```
 
@@ -209,8 +212,8 @@ from clinosim.modules.physiology.engine import (
   `(0.0, 1.0)`), and `statin_ldl_response.yaml` (LDL reduction per
   statin intensity plus the ezetimibe add-on, read by
   `statin_response.py`).
-- Validators `_validate_complications_state_impact` +
-  `_validate_initial_state_impact` (in `engine.py`, called from
+- Validators `validate_complications_state_impact` +
+  `validate_initial_state_impact` (in `engine.py`, called from
   `disease/protocol.py` at protocol load) catch YAML entries that
   reference non-canonical state variables.
 

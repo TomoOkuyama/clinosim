@@ -166,8 +166,11 @@ schema / validation 失敗時に `ValueError` / Pydantic
 - `clinosim.modules._shared` — `normalize_probabilities`
   (`fallback="raise"`)。
 - loader 時 validator と localization が関数内 lazy import する:
-  `clinosim.modules.clinical_course.engine`、
-  `clinosim.modules.physiology.engine`、
+  `clinosim.modules.clinical_course.engine`
+  (`validate_course_archetypes`、`validate_archetype_modifiers`、
+  `FALLBACK_PROBABILITIES`)、`clinosim.modules.physiology.engine`
+  (`validate_initial_state_impact`、
+  `validate_complications_state_impact`)、
   `clinosim.modules.output.fhir_r4.lib.reference_data`
   (`validate_yaml_route_value`)、`clinosim.locale.text`
   (`resolve_text`)。

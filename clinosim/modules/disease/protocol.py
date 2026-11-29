@@ -822,14 +822,14 @@ class DiseaseProtocol(BaseModel):
         (the six fallback archetypes when it defines none) — otherwise they
         would silently no-op (FP-DELTA-VALIDATE / FP-YAML-2b)."""
         from clinosim.modules.clinical_course.engine import (
-            _FALLBACK_PROBABILITIES,
-            _validate_archetype_modifiers,
-            _validate_course_archetypes,
+            FALLBACK_PROBABILITIES,
+            validate_archetype_modifiers,
+            validate_course_archetypes,
         )
 
-        arch_names = set(self.course_archetypes) or set(_FALLBACK_PROBABILITIES)
-        _validate_archetype_modifiers(self.disease_id, self.archetype_modifiers, arch_names)
-        _validate_course_archetypes(self.disease_id, self.course_archetypes)
+        arch_names = set(self.course_archetypes) or set(FALLBACK_PROBABILITIES)
+        validate_archetype_modifiers(self.disease_id, self.archetype_modifiers, arch_names)
+        validate_course_archetypes(self.disease_id, self.course_archetypes)
         if self.ventricular_rate is not None:
             unknown = sorted(set(self.ventricular_rate.hours_to_control.by_archetype) - arch_names)
             missing = sorted(
@@ -957,12 +957,12 @@ def load_disease_protocol(disease_id: str) -> DiseaseProtocol:
     # closed in — catches typo'd or unmodeled state-var keys that
     # would silently no-op in apply_state_delta at both delta sinks.
     from clinosim.modules.physiology.engine import (
-        _validate_complications_state_impact,
-        _validate_initial_state_impact,
+        validate_complications_state_impact,
+        validate_initial_state_impact,
     )
 
-    _validate_initial_state_impact(disease_id, data.get("initial_state_impact", {}) or {})
-    _validate_complications_state_impact(disease_id, data.get("complications", []) or [])
+    validate_initial_state_impact(disease_id, data.get("initial_state_impact", {}) or {})
+    validate_complications_state_impact(disease_id, data.get("complications", []) or [])
 
     # Fail-loud drug-block route fallback validation (Issue #455). Catches entries
     # whose dose string names a route that excludes the fallback the reader would

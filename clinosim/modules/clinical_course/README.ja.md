@@ -58,6 +58,9 @@ from clinosim.modules.clinical_course.engine import (
     natural_recovery_directive,      # (day, disease_id, severity, profile, treatment_effectiveness=1.0, time_scale=1.0) -> StateChangeDirective
     validate_complication_risk_factors,  # (disease_id, complications) -> None — 語彙の fail-loud check
     is_supported_risk_condition,     # (condition) -> bool
+    validate_course_archetypes,      # (disease_id, course_archetypes) -> None — `course_archetypes[].trajectory[]` の state-variable キーの fail-loud check (disease protocol が load 時に呼ぶ)
+    validate_archetype_modifiers,    # (disease_id, modifiers, archetype_names) -> None — 疾患の `archetype_modifiers` の fail-loud check
+    FALLBACK_PROBABILITIES,          # dict[str, float] — 汎用の重症度 archetype 確率 (reference_data/fallback_archetypes.yaml)
 )
 from clinosim.modules.clinical_course._complication_risk_conditions import (
     ComplicationContext,             # context risk factor 用の stay context (薬剤 / device / 処置)
@@ -138,7 +141,7 @@ from clinosim.modules.clinical_course.delirium import (
   `fallback_archetypes.yaml` は load 時に例外となる。
 - **Fallback archetype 表**
   ([`reference_data/fallback_archetypes.yaml`](reference_data/fallback_archetypes.yaml)、
-  `engine._FALLBACK_TRAJECTORIES` / `_FALLBACK_PROBABILITIES` に load):
+  `engine._FALLBACK_TRAJECTORIES` / `FALLBACK_PROBABILITIES` に load):
   6 archetype (`smooth_recovery` 0.55、`dip_then_recovery` 0.20、
   `plateau_then_recovery` 0.10、`treatment_resistant` 0.08、
   `gradual_deterioration` 0.05、`sudden_deterioration` 0.02) — disease
@@ -169,8 +172,8 @@ from clinosim.modules.clinical_course.delirium import (
   Issue #2093): `PATIENT_CONDITIONS` (`codes/data/valuesets.yaml` の internal value set、severity modifier と共通)、`STATE_ALIASES`、
   `SEVERITY_ALIASES`、`CONTEXT_RESOLVED` (`ComplicationContext` から
   解決)、`CONTEXT_CONDITIONS` (宣言済みだが False 評価)、`DRUG_CLASSES` (文脈の薬分類 → カタログの drug id / 分類、`in_drug_class` で判定、Issue #2372)。
-- **Load 時 validator** (`_validate_course_archetypes`、
-  `_validate_archetype_modifiers`、`validate_complication_risk_factors`、
+- **Load 時 validator** (`validate_course_archetypes`、
+  `validate_archetype_modifiers`、`validate_complication_risk_factors`、
   `clinosim/modules/disease/protocol.py` から呼ばれる) は disease YAML
   が未知の trajectory state 変数を使う / 未知 archetype 名を参照する /
   modifier の `condition` 文字列が壊れている / 未知の合併症 risk factor
@@ -228,7 +231,7 @@ disease YAML (`clinosim/modules/disease/reference_data/`) に在る。
 | --- | --- | --- |
 | Inpatient encounter | [`clinosim/simulator/inpatient.py`](../../simulator/inpatient.py) (`L12`, `L643` 付近) | 入院時に `select_archetype` を呼び、結果を `encounter.clinical_course_archetype` に書き込む。 |
 | Daily loop | [`clinosim/simulator/daily_loop.py`](../../simulator/daily_loop.py) (`L21` 付近) | 入院日ごとに `get_daily_directive` → `compute_diagnosis_effectiveness` / `apply_diagnosis_modifier` → `natural_recovery_directive` を呼び、合算 directive を `physiology.update` に渡す。`ComplicationContext` 付きで `evaluate_complications` を呼ぶ。 |
-| Disease-protocol integration | [`clinosim/modules/disease/protocol.py`](../disease/protocol.py) | 全 disease YAML に対し load 時に `_validate_archetype_modifiers`、`_validate_course_archetypes`、`validate_complication_risk_factors` を実行。 |
+| Disease-protocol integration | [`clinosim/modules/disease/protocol.py`](../disease/protocol.py) | 全 disease YAML に対し load 時に `validate_archetype_modifiers`、`validate_course_archetypes`、`validate_complication_risk_factors` を実行。 |
 
 ## テスト
 

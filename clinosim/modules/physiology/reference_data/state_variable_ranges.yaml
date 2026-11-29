@@ -6,7 +6,7 @@
 # a disease-authored delta is clamped to its range after application.
 #
 # `canonical_state_vars()` returns the key set, which
-# `_validate_initial_state_impact` consumes to reject typo'd / unmodeled
+# `validate_initial_state_impact` consumes to reject typo'd / unmodeled
 # state-var keys in disease yamls at author time (FP-DELTA-VALIDATE
 # invariant). An unlisted var falls through to the default `(0.0, 1.0)`
 # in `_variable_range`; declaring it here is how a state variable

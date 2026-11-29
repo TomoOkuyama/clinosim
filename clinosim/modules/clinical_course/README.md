@@ -67,6 +67,9 @@ from clinosim.modules.clinical_course.engine import (
     natural_recovery_directive,      # (day, disease_id, severity, profile, treatment_effectiveness=1.0, time_scale=1.0) -> StateChangeDirective
     validate_complication_risk_factors,  # (disease_id, complications) -> None — fail-loud vocabulary check
     is_supported_risk_condition,     # (condition) -> bool
+    validate_course_archetypes,      # (disease_id, course_archetypes) -> None — fail-loud check of the `course_archetypes[].trajectory[]` state-variable keys (called by the disease protocol at load)
+    validate_archetype_modifiers,    # (disease_id, modifiers, archetype_names) -> None — fail-loud check of a disease's `archetype_modifiers`
+    FALLBACK_PROBABILITIES,          # dict[str, float] — generic severity-archetype probabilities (reference_data/fallback_archetypes.yaml)
 )
 from clinosim.modules.clinical_course._complication_risk_conditions import (
     ComplicationContext,             # stay context (drugs / devices / procedures) for context risk factors
@@ -152,7 +155,7 @@ from clinosim.modules.clinical_course.delirium import (
 - **Fallback archetype table**
   ([`reference_data/fallback_archetypes.yaml`](reference_data/fallback_archetypes.yaml),
   loaded into `engine._FALLBACK_TRAJECTORIES` /
-  `_FALLBACK_PROBABILITIES`): six archetypes (`smooth_recovery` 0.55,
+  `FALLBACK_PROBABILITIES`): six archetypes (`smooth_recovery` 0.55,
   `dip_then_recovery` 0.20, `plateau_then_recovery` 0.10,
   `treatment_resistant` 0.08, `gradual_deterioration` 0.05,
   `sudden_deterioration` 0.02) — the single source of truth for
@@ -187,8 +190,8 @@ from clinosim.modules.clinical_course.delirium import (
   `ComplicationContext`), `CONTEXT_CONDITIONS` (declared but evaluate
   False), `DRUG_CLASSES` (context drug class → catalog drug ids / classes,
   checked with `in_drug_class`; Issue #2372).
-- **Load-time validators** (`_validate_course_archetypes`,
-  `_validate_archetype_modifiers`, `validate_complication_risk_factors`,
+- **Load-time validators** (`validate_course_archetypes`,
+  `validate_archetype_modifiers`, `validate_complication_risk_factors`,
   called from `clinosim/modules/disease/protocol.py`) fail loud when a
   disease YAML uses an unknown trajectory state variable, references an
   unknown archetype name, ships a modifier with a malformed
@@ -253,7 +256,7 @@ has no seed offset in `ENRICHER_SEED_OFFSETS`.
 |---|---|---|
 | Inpatient encounter | [`clinosim/simulator/inpatient.py`](../../simulator/inpatient.py) (`~L12`, `~L643`) | Calls `select_archetype` at admission, writes the result to `encounter.clinical_course_archetype`. |
 | Daily loop | [`clinosim/simulator/daily_loop.py`](../../simulator/daily_loop.py) (`~L21`) | Calls `get_daily_directive` → `compute_diagnosis_effectiveness` / `apply_diagnosis_modifier` → `natural_recovery_directive` per admission day and feeds the summed directive into `physiology.update`; calls `evaluate_complications` with a `ComplicationContext`. |
-| Disease-protocol integration | [`clinosim/modules/disease/protocol.py`](../disease/protocol.py) | Load-time runs `_validate_archetype_modifiers`, `_validate_course_archetypes` and `validate_complication_risk_factors` on every disease YAML. |
+| Disease-protocol integration | [`clinosim/modules/disease/protocol.py`](../disease/protocol.py) | Load-time runs `validate_archetype_modifiers`, `validate_course_archetypes` and `validate_complication_risk_factors` on every disease YAML. |
 
 ## Testing
 
