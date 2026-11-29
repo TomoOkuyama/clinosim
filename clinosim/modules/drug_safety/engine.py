@@ -31,6 +31,7 @@ from clinosim.modules.drug_safety.verdict import (
     SafetyVerdict,
     Severity,
 )
+from clinosim.modules.order.stop_marker import is_stop_marker
 
 _HERE = Path(__file__).resolve().parent
 _CONTRAINDICATIONS_YAML = _HERE / "reference_data" / "contraindications.yaml"
@@ -239,9 +240,6 @@ def check_pair(drug_a: str, drug_b: str) -> SafetyVerdict:
     return _match_rule(classes_a, classes_b)
 
 
-_STOP_MARKER_PREFIX = "DISCONTINUE:"
-
-
 def check_candidate_against_active(
     candidate: str,
     active_meds: Sequence[str],
@@ -263,13 +261,13 @@ def check_candidate_against_active(
     Interaction rules between different drugs of a class (heparin and
     enoxaparin) fire either way.
     """
-    if candidate.startswith(_STOP_MARKER_PREFIX):
+    if is_stop_marker(candidate):
         count("stop_marker.check_candidate_against_active.candidate_marker")
         return []  # a stop marker gives no drug: nothing to check it against
     own = canonical_name(candidate) if same_drug_reorder else None
     out: list[SafetyVerdict] = []
     for active in active_meds:
-        if active.startswith(_STOP_MARKER_PREFIX):
+        if is_stop_marker(active):
             count("stop_marker.check_candidate_against_active.active_marker")
             continue  # Issue #3960: a stopped drug's marker names it, but it is not active
         if own is not None and canonical_name(active) == own:

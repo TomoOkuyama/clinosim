@@ -29,9 +29,10 @@ from clinosim.fired_counters import count
 from clinosim.locale.i18n import t
 from clinosim.locale.loader import load_code_mapping, map_diagnosis_code
 from clinosim.locale.localized import localized
-from clinosim.modules._shared import MED_STOP_ORDER_ID_MARKER, get_attr_or_key
+from clinosim.modules._shared import get_attr_or_key
 from clinosim.modules.diagnosis.nonspecific_codes import is_visit_reason_zcode
 from clinosim.modules.order.absolute_dose import is_continuous_infusion
+from clinosim.modules.order.stop_marker import is_stop_order_id
 from clinosim.modules.output.fhir_r4.demographics.patient import patient_ref
 from clinosim.modules.output.fhir_r4.encounters.encounter import encounter_ref
 from clinosim.modules.output.fhir_r4.lib.common import dual_slot_concept
@@ -886,7 +887,7 @@ def _resolve_mr_status_and_intent(
         or (encounter_type == "emergency" and order.get("encounter_id") and not is_home_med)
     ):
         status_val = "completed"
-    is_stop_order = MED_STOP_ORDER_ID_MARKER in structural_key
+    is_stop_order = is_stop_order_id(structural_key)
     count("stop_marker.fhir_medication_request.stop_order", when=is_stop_order)
     if is_stop_order:
         status_val = "stopped"

@@ -34,6 +34,7 @@ from clinosim.codes.drugs import drug_classes
 from clinosim.datafiles import load_data_yaml
 from clinosim.fired_counters import count
 from clinosim.modules._shared import COMPLICATION_TREATMENT_ORDER_ID_MARKER
+from clinosim.modules.order.stop_marker import is_complication_hold, is_stop_marker, stopped_drug
 from clinosim.types.encounter import Order, OrderStatus, OrderType
 
 _Slug = StrictStr
@@ -537,7 +538,6 @@ def held_home_anticoagulants(orders: Iterable[Order], patient: Any) -> list[str]
     explicit discharge decision (``build_discharge_rx(held_anticoagulants=)``).
     In marker order, without repeats; draws nothing."""
     from clinosim.codes.drugs import drug_key
-    from clinosim.modules._shared import COMPLICATION_HOLD_ORDER_ID_MARKER, MED_STOP_ORDER_ID_MARKER
 
     home = {
         drug_key(m.drug_name)
@@ -546,12 +546,11 @@ def held_home_anticoagulants(orders: Iterable[Order], patient: Any) -> list[str]
     }
     out: dict[str, str] = {}
     for o in orders:
-        name = (o.display_name or "").removeprefix("DISCONTINUE:").strip()
+        name = stopped_drug(o)
         if (
             o.order_type == OrderType.MEDICATION
-            and MED_STOP_ORDER_ID_MARKER in o.order_id
-            and COMPLICATION_HOLD_ORDER_ID_MARKER in o.order_id
-            and (o.display_name or "").startswith("DISCONTINUE:")
+            and is_complication_hold(o)
+            and is_stop_marker(o)
             and "anticoagulant" in drug_classes(name)
             and drug_key(name) in home
         ):
@@ -567,15 +566,12 @@ def complication_stopped_antibiotic_classes(orders: Iterable[Order]) -> tuple[fr
     home on another systemic antibiotic (the classes the action stops, less
     those it spares); the C. difficile course itself is a discharge spec of its
     own. Empty when no antibiotic was stopped."""
-    from clinosim.modules._shared import COMPLICATION_HOLD_ORDER_ID_MARKER, MED_STOP_ORDER_ID_MARKER
-
     for o in orders:
         if (
             o.order_type == OrderType.MEDICATION
-            and MED_STOP_ORDER_ID_MARKER in o.order_id
-            and COMPLICATION_HOLD_ORDER_ID_MARKER in o.order_id
-            and (o.display_name or "").startswith("DISCONTINUE:")
-            and "antibiotic" in drug_classes(o.display_name.removeprefix("DISCONTINUE:").strip())
+            and is_complication_hold(o)
+            and is_stop_marker(o)
+            and "antibiotic" in drug_classes(stopped_drug(o))
         ):
             spec = complication_action_rules().stop_actions["stop_offending_antibiotic"]
             count("stop_marker.complication_stopped_antibiotic_classes.found")

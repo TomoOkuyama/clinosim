@@ -30,6 +30,7 @@ from clinosim.locale.free_text import localize_procedure_name
 from clinosim.locale.i18n import t
 from clinosim.modules._shared import get_attr_or_key
 from clinosim.modules.immunization.visits import IMMUNIZATION_VISIT_DX, vaccination_visit_reason_codes
+from clinosim.modules.order.stop_marker import is_stop_marker
 from clinosim.modules.output.fhir_r4.conditions.conditions import _build_conditions
 from clinosim.modules.output.fhir_r4.conditions.hai import hai_condition_ids_by_encounter
 from clinosim.modules.output.fhir_r4.conditions.primary_ref import (
@@ -444,7 +445,7 @@ def _bb_medication_requests(ctx: BundleContext) -> list[dict]:
             # actually stopped). Mirror the MAR-side filter in
             # medication_pipeline._generate_mar so the FHIR view is
             # consistent — no phantom MR, no phantom MA.
-            if (order.get("display_name") or "").startswith("DISCONTINUE:"):
+            if is_stop_marker(order):
                 count("stop_marker.inline_bb.marker_skipped")
                 continue
             if not order.get("ordered_by"):
