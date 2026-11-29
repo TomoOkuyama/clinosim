@@ -2795,7 +2795,7 @@
 <td>日本語の医学用語辞書。</td>
 </tr>
 <tr>
-<td><code>clinosim/locale/free_text.py</code> <code>localize_drug_name</code> / <code>localize_procedure_name</code> / <code>localize_allergen_name</code> / <code>localize_free_text</code></td>
+<td><code>clinosim/locale/free_text.py</code> <code>localize_drug_name</code> / <code>localize_drug_name_for_country</code> / <code>localize_procedure_name</code> / <code>localize_allergen_name</code> / <code>localize_free_text</code></td>
 <td>コード化されていない名称やオーダー文字列の翻訳。</td>
 </tr>
 <tr>
@@ -3037,6 +3037,10 @@
 <tr>
 <td><code>clinosim/modules/order/engine.py</code> <code>lab_result_time(order, delay_min, cap_min, *, after_run_min=0.0, ed_collected=False)</code> / <code>lab_turnaround_cap_min(urgency, hospital_ops)</code> / <code>morning_run_start(order)</code>、<code>clinosim/modules/facility/hospital_state.py</code> <code>delay_cap_min(resource, urgency, hospital_ops)</code></td>
 <td>検体検査オーダーの結果時刻。単独モデルと病院状態モデルに共通の唯一の規則: 所要時間を設定の <code>delay_limits</code> の上限で抑え、次に routine の夜間オーダーを朝の測定まで待たせる (Issue #4082)。ED 経由入院の ED の間に採取した検体は待たせない (Issue #4099)。</td>
+</tr>
+<tr>
+<td><code>clinosim/modules/triage/engine.py</code> <code>ed_phase_window(admission)</code> / <code>ed_arrival(admission)</code></td>
+<td>ED 経由入院の ED 期間 <code>(admission - admitted_ed_stay(), admission)</code> とその開始。端を含むかは呼び出し側の比較に従う (Issue #4137)。</td>
 </tr>
 </tbody>
 </table>

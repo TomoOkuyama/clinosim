@@ -2950,7 +2950,7 @@
 <td>Japanese medical term dictionary.</td>
 </tr>
 <tr>
-<td><code>clinosim/locale/free_text.py</code> <code>localize_drug_name</code> / <code>localize_procedure_name</code> / <code>localize_allergen_name</code> / <code>localize_free_text</code></td>
+<td><code>clinosim/locale/free_text.py</code> <code>localize_drug_name</code> / <code>localize_drug_name_for_country</code> / <code>localize_procedure_name</code> / <code>localize_allergen_name</code> / <code>localize_free_text</code></td>
 <td>Translating names and order strings that are not coded.</td>
 </tr>
 <tr>
@@ -3192,6 +3192,10 @@
 <tr>
 <td><code>clinosim/modules/order/engine.py</code> <code>lab_result_time(order, delay_min, cap_min, *, after_run_min=0.0, ed_collected=False)</code> / <code>lab_turnaround_cap_min(urgency, hospital_ops)</code> / <code>morning_run_start(order)</code>; <code>clinosim/modules/facility/hospital_state.py</code> <code>delay_cap_min(resource, urgency, hospital_ops)</code></td>
 <td>The result time of a lab order, the one rule of the stand-alone and the hospital-state model: the turnaround held at the configured <code>delay_limits</code> cap, then the morning run of a routine night order (Issue #4082), not for a specimen collected in the ED phase of a stay admitted through the ED (Issue #4099).</td>
+</tr>
+<tr>
+<td><code>clinosim/modules/triage/engine.py</code> <code>ed_phase_window(admission)</code> / <code>ed_arrival(admission)</code></td>
+<td>The ED phase of a stay admitted through the ED, <code>(admission - admitted_ed_stay(), admission)</code>, and its start; the comparison convention stays the caller's (Issue #4137).</td>
 </tr>
 </tbody>
 </table>
