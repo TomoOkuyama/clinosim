@@ -36,8 +36,8 @@ def test_the_table_loads_into_a_bound_per_item_class() -> None:
     assert table, "the allowance table is empty"
     # a class of TIMED_ITEM_CLASSES, or one document type (``document.<task_type>``, Issue #4068)
     assert all(name in TIMED_ITEM_CLASSES or name.startswith("document.") for name in table)
-    assert all(a.after_end_hours > 0 and a.reason for a in table.values())
-    assert all(a.item_class == name for name, a in table.items())
+    assert all(a.after_end_hours > 0 and a.reason for entry in table.values() for a in entry.entries)
+    assert all(a.item_class == name for name, entry in table.items() for a in entry.entries)
 
 
 def test_an_allowance_limited_to_encounter_types_applies_only_to_them() -> None:
@@ -102,3 +102,23 @@ def test_the_loader_validates_the_file(tmp_path: Path, monkeypatch: pytest.Monke
             load_temporal_allowances()
     finally:
         load_temporal_allowances.cache_clear()
+
+
+def test_one_class_may_have_entries_for_disjoint_encounter_types() -> None:
+    # Issue #4067: a lab result after an outpatient visit and after an ED Encounter.
+    rows = [
+        _entry(item_class="lab_result", after_end_hours=2, encounter_types=["outpatient"]),
+        _entry(item_class="lab_result", after_end_hours=3, encounter_types=["emergency"]),
+    ]
+    table = TemporalAllowanceTable.model_validate({"allowances": rows})
+    lab = table.by_class()["lab_result"]
+    assert (lab.hours_for("outpatient"), lab.hours_for("emergency"), lab.hours_for("inpatient")) == (2.0, 3.0, 0.0)
+
+
+def test_the_model_rejects_entries_of_one_class_whose_encounter_types_overlap() -> None:
+    with pytest.raises(ValidationError, match="more than one allowance"):
+        TemporalAllowanceTable.model_validate(
+            {"allowances": [_entry(encounter_types=["outpatient", "emergency"]), _entry(encounter_types=["emergency"])]}
+        )
+    with pytest.raises(ValidationError, match="more than one allowance"):  # no types: every type
+        TemporalAllowanceTable.model_validate({"allowances": [_entry(), _entry(encounter_types=["emergency"])]})

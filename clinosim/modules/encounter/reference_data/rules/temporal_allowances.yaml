@@ -11,6 +11,8 @@
 #
 # `item_class` is one of `TIMED_ITEM_CLASSES` (or `document.<task_type>`);
 # `encounter_types` (optional) limits the allowance to those encounter types.
+# One class may have several entries when their `encounter_types` are disjoint
+# (an entry without `encounter_types` applies to every type and stands alone).
 # `basis: modelling` states that the bound is this simulator's existing
 # behaviour, named in `reason`; no clinical source was read for it, and it is
 # not a claim about how long such an item may follow a real encounter.
@@ -77,3 +79,18 @@ allowances:
       (fhir_r4/documents/imaging_report.py), so it follows the end of a clinic
       or emergency visit by the same at most 48 hours as the report itself (the
       imaging_report entry above).
+  - item_class: lab_result
+    encounter_types: [emergency]
+    after_end_hours: 2
+    basis: modelling
+    reason: >-
+      A specimen collected in the emergency department belongs to the ED
+      Encounter (the ED bridge Encounter of a stay admitted through the ED),
+      and the laboratory may report it after the patient has moved to the
+      ward. The bound is the routine lab turnaround cap of the hospital
+      configuration (config/hospital_*.yaml delay_limits.lab.max_delay_min
+      routine 120 minutes, Issue #3287), the stated limit of the delay from the
+      collection to the result. A result later than that is not covered: the
+      forced-scenario runner has no hospital state and uses the stand-alone
+      turnaround model, which has no cap, and the night deferral of routine
+      labs can exceed the cap (Issue #4067).

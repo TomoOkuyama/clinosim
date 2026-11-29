@@ -87,9 +87,10 @@
 ```python
 from clinosim.modules.encounter import (
     TIMED_ITEM_CLASSES,              # record invariant が検査する CIF の時刻付き item 種別
+    ItemClassAllowances,             # 1 つの item 種別の許容 (hours_for(encounter_type))、Issue #4067
     TemporalAllowance,               # 1 件の許容 (item 種別、時間、basis、理由) の Pydantic model
     TemporalAllowanceTable,          # reference_data/rules/temporal_allowances.yaml の Pydantic model
-    load_temporal_allowances,        # () -> dict[item_class, TemporalAllowance]  (@lru_cache=1)
+    load_temporal_allowances,        # () -> dict[item_class, ItemClassAllowances]  (@lru_cache=1)
 )
 
 from clinosim.modules.encounter.engine import (
@@ -172,7 +173,8 @@ from clinosim.modules.encounter.discharge_outcome import discharge_outcome
   本シミュレータ自身の挙動、`basis: source` は出典の記載が必須)。
   `tests/invariants/` の record invariant が読む (encounter lifecycle spec §5)。
   `reference_data/` 直下の `*.yaml` はすべて encounter condition として読まれる
-  ため、サブディレクトリに置く。
+  ため、サブディレクトリに置く。encounter 種別が重ならなければ 1 つの item 種別に
+  複数の行を置ける (Issue #4067: 外来受診後と ED Encounter 後の検査結果)。
 - **encounter-condition YAML registry**: [`reference_data/`](reference_data/)
   — 52 file (1 condition = 1 file、filename = condition_id +
   `.yaml`)。外来慢性フォロー、ED 短期、screening (mammography /

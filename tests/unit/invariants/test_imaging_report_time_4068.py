@@ -84,7 +84,7 @@ def _longest_read_hours() -> float:
 @pytest.mark.parametrize("item_class", ["imaging_report", "document.imaging_report"])
 def test_the_allowance_bound_is_the_longest_read_time_of_the_model(item_class: str) -> None:
     """The report and its Composition may follow an ambulatory visit by the longest read time; a stay may not."""
-    allowance = load_temporal_allowances()[item_class]
+    (allowance,) = load_temporal_allowances()[item_class].entries
     assert allowance.basis == "modelling"
     assert allowance.after_end_hours == _longest_read_hours()
     assert allowance.hours_for("outpatient") == allowance.hours_for("emergency") == _longest_read_hours()

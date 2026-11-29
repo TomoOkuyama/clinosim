@@ -50,7 +50,7 @@ def _longest_turnaround_hours() -> float:
 
 def test_the_allowance_is_the_longest_modelled_turnaround() -> None:
     load_temporal_allowances.cache_clear()
-    allowance = load_temporal_allowances()["newborn_screening_result"]
+    (allowance,) = load_temporal_allowances()["newborn_screening_result"].entries
     assert allowance.basis == "modelling"
     assert allowance.after_end_hours == _longest_turnaround_hours()
 

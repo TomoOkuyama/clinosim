@@ -97,9 +97,10 @@ protocol and engine names are imported from their submodules:
 ```python
 from clinosim.modules.encounter import (
     TIMED_ITEM_CLASSES,              # the timed CIF item classes the record invariants check
+    ItemClassAllowances,             # the allowances of one item class (hours_for(encounter_type)), Issue #4067
     TemporalAllowance,               # Pydantic model of one allowance (item class, hours, basis, reason)
     TemporalAllowanceTable,          # Pydantic model of reference_data/rules/temporal_allowances.yaml
-    load_temporal_allowances,        # () -> dict[item_class, TemporalAllowance]  (@lru_cache=1)
+    load_temporal_allowances,        # () -> dict[item_class, ItemClassAllowances]  (@lru_cache=1)
 )
 
 from clinosim.modules.encounter.engine import (
@@ -195,7 +196,9 @@ from clinosim.modules.encounter.discharge_outcome import discharge_outcome
   requires the source). It is read by the record invariants of
   `tests/invariants/` (the encounter-lifecycle spec §5). It sits in a
   subdirectory because every `*.yaml` directly in `reference_data/` is loaded
-  as an encounter condition.
+  as an encounter condition. One item class may have several entries when
+  their encounter types are disjoint (Issue #4067: a lab result after an
+  outpatient visit and after an ED Encounter).
 - **Per-birth neonatal ED condition** (Issue #3063): `neonatal_fever.yaml`
   is not drawn from the ED visit mix (`probability: 0`). Each infant
   presents at most once, with probability `incidence_per_1000_births`
