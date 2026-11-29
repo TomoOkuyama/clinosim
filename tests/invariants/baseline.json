@@ -141,12 +141,7 @@
     "fhir_corpus_US/sequence.report_before_study": {},
     "fhir_corpus_US/sequence.result_before_order": {},
     "fhir_corpus_US/sequence.study_before_order": {},
-    "fhir_corpus_US/window.after_end": {
-      "fhir_corpus_US/window.after_end::icu_transfer:ENC-FORCED-0001-552178775672-ED::lab_result ENC-FORCED-0001-552178775672-Lipid-1": 1,
-      "fhir_corpus_US/window.after_end::icu_transfer:ENC-FORCED-0001-552178775672-ED::lab_result ORD-ENC-FORCED-0001-552178775672-ADM-L19": 1,
-      "fhir_corpus_US/window.after_end::icu_transfer:ENC-FORCED-0001-552178775672-ED::lab_result ORD-ENC-FORCED-0001-552178775672-ADM-L20": 1,
-      "fhir_corpus_US/window.after_end::icu_transfer:ENC-FORCED-0001-552178775672-ED::lab_result ORD-ENC-FORCED-0001-552178775672-ADM-L21": 1
-    },
+    "fhir_corpus_US/window.after_end": {},
     "fhir_corpus_US/window.after_snapshot": {},
     "fhir_corpus_US/window.before_start": {}
   },
@@ -292,7 +287,7 @@
     "fhir_corpus_US/sequence.report_before_study": 0,
     "fhir_corpus_US/sequence.result_before_order": 0,
     "fhir_corpus_US/sequence.study_before_order": 0,
-    "fhir_corpus_US/window.after_end": 4,
+    "fhir_corpus_US/window.after_end": 0,
     "fhir_corpus_US/window.after_snapshot": 0,
     "fhir_corpus_US/window.before_start": 0
   }
