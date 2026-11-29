@@ -2510,7 +2510,7 @@ enricher registry (AD-56) and its data is emitted as FHIR <code>Coverage</code> 
 and counted by <code>tests/unit/test_module_boundaries.py</code>:</p>
 <ol>
 <li>foundation packages (<code>datafiles</code>, <code>determinism</code>, <code>seeding</code>, <code>age_bands</code>,
-   <code>timeutil</code>, <code>reference_data</code>, <code>countries/__init__</code>, <code>country_profile</code>,
+   <code>timeutil</code>, <code>reference_data</code>, <code>log</code>, <code>countries/__init__</code>, <code>country_profile</code>,
    <code>codes</code>, <code>locale</code>, <code>types</code>, <code>modules/_shared</code>) do not import modules,
    the simulator, eval or audit;</li>
 <li>a domain module (<code>clinosim/modules/&lt;m&gt;/</code>, except <code>output</code>) does not import

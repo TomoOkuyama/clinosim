@@ -2713,6 +2713,10 @@
 <td><code>clinosim/fired_counters.py</code> <code>count(path, n, when=)</code> / <code>count_each(prefix, names)</code></td>
 <td>Record that a named code path ran (Issue #3976). Draws nothing and is not written into CIF or FHIR; <code>scripts/refactor-diff.sh</code> prints the counts. Add one call at each path a refactoring moves.</td>
 </tr>
+<tr>
+<td><code>clinosim/log.py</code> <code>info(module, event, **fields)</code> / <code>debug(module, event, **fields)</code> / <code>phase(module, event)</code></td>
+<td>Write one structured JSONL event to <code>simulator.log</code> (Issue #3993). A foundation module: output adapters, narrative passes and modules call it without importing the simulator.</td>
+</tr>
 </tbody>
 </table>
 <h2 id="2-reference-data-configuration-and-age-bands">2. Reference data, configuration and age bands<a class="headerlink" href="#2-reference-data-configuration-and-age-bands" title="Permanent link">&para;</a></h2>
