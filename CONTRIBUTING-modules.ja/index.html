@@ -3141,7 +3141,7 @@
 <p>各モジュールは <code>clinosim/modules/&lt;name&gt;/</code> 配下の 1 パッケージで、<strong>他モジュールへの依存は README の Dependencies に明記したものだけ</strong> に限定します。</p>
 <h3 id="正準レイアウト-canonical-layout">正準レイアウト (canonical layout)<a class="headerlink" href="#正準レイアウト-canonical-layout" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>clinosim/modules/&lt;name&gt;/
-</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>  __init__.py            &lt;- public API を __all__ で re-export (空にしない)
+</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>  __init__.py            &lt;- public API のうち使いやすい一部を re-export してよい (任意。「`__init__.py` で public API を明示する」参照)
 </span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>  engine.py              &lt;- pure-function 群。import してよい他モジュールは ## Dependencies に宣言した module の公開 API のみ
 </span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>  protocol.py            &lt;- (任意) YAML を Pydantic で validate して load
 </span><span id="__span-2-5"><a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>  reference_data/*.yaml  &lt;- データ駆動の定義 (Pydantic で検証)
@@ -3313,9 +3313,8 @@ URI 等)を hard-coded literal で書かないこと。<strong>writer 側 module
 <p><code>disease/protocol.py</code> が正しい手本です。<code>DiseaseProtocol(BaseModel)</code> を <code>load_disease_protocol()</code> で <code>model_validate()</code> します。</p>
 <p><code>encounter/protocol.py</code> も 52 の encounter condition YAML に対して同じパターンに従います (<code>EncounterConditionProtocol</code>、validation 失敗は該当ファイル名付きで re-raise)。<strong>新規 YAML protocol は必ず Pydantic でラップ</strong> し、<code>ConfigDict(extra="forbid")</code> で YAML の全キーを宣言してください (開いたマップは型付きの <code>dict[str, X]</code> フィールドにし、<code>extra="allow"</code> は使わない)。bare <code>except</code> 禁止。</p>
 <h3 id="__init__py-で-public-api-を明示する"><code>__init__.py</code> で public API を明示する<a class="headerlink" href="#__init__py-で-public-api-を明示する" title="Permanent link">&para;</a></h3>
-<blockquote>
-<p><strong>既知の負債:</strong> 41 モジュール中 16 の <code>__init__.py</code> がまだ空で、それらのモジュールの caller は submodule に直接到達しています。<strong>新規モジュールは <code>__init__.py</code> に public surface を <code>__all__</code> で re-export</strong> し (残り 25 モジュールと同様)、caller は <code>.engine</code> ではなく <code>from clinosim.modules.&lt;name&gt; import X</code> を使ってください。</p>
-</blockquote>
+<p>module の public API は、その module の先頭 <code>_</code> を持たない submodule (<code>engine.py</code>, <code>protocol.py</code> など) の先頭 <code>_</code> を持たない名前で、<strong>module README の <code>## Public API</code> に列挙</strong> します。他の module はそれらを submodule から、または <code>__init__.py</code> が re-export していればそこから import します。<code>__init__.py</code> は使いやすい一部だけを re-export してよく (空のままでもよい)、全面 re-export は必須ではありません (import cycle を避けている遅延 import が eager になるため)。<code>_</code> で始まる名前・submodule は module 内部専用です。リポジトリ外のコードは <code>clinosim.api</code> だけを使います (唯一の安定した公開面。<code>tests/unit/test_public_api_surface.py</code>)。</p>
+<p>強制しているのは private 名の規則だけです。ある package が別 package の <code>_</code> 始まりの module / 名前を import すると <code>python -m tests.unit.module_boundaries</code> が失敗します (<a href="../design-guides/implementation-rules.ja/#21-モジュール境界">モジュール境界</a>の規則 3)。<code>engine.py</code> が import してよいのは <code>## Dependencies</code> に宣言した module の public API だけ、というのはレビュー規則で、宣言そのものは <code>tests/unit/docs/test_module_dependencies_declared.py</code> が検査します。</p>
 <h3 id="readme-に--dependencies-を書く">README に <code>## Dependencies</code> を書く<a class="headerlink" href="#readme-に--dependencies-を書く" title="Permanent link">&para;</a></h3>
 <p>許可された依存先 (<code>clinosim/types/</code>, <code>clinosim/codes/</code>, <code>clinosim/locale/</code>, README に列挙した他モジュール) を <code>## Dependencies</code> (英語見出し、<code>identity/README.md</code> に合わせる) で明記します。コードが import する module は、モジュールレベルでも関数内でも、使う名前とともに backtick で (例: <code>clinosim.modules.order</code>) すべて載せます。<code>tests/unit/docs/test_module_dependencies_declared.py</code> が、英語版・日本語版の README のどちらかに載っていなければ失敗します。他の module を import しない module はその旨 (例: 「他の <code>clinosim.modules.*</code> は import しない」) を書きます。edge の一覧は <code>python -m tests.unit.module_edges</code> で出せます。</p>
 <hr />
@@ -3837,7 +3836,7 @@ URI 等)を hard-coded literal で書かないこと。<strong>writer 側 module
 - ❌ FHIR system URI / 診断 display を生文字列でハードコードしない (URI-1, MOD-11, DUP-&frac12;/3, FA-2/4/8)。
 - ❌ <code>random.random()</code> / stdlib <code>random</code> / module-level 可変 global を使わない (AD-16; DET-4 の <code>_prev_diet</code> が反面教師)。
 - ❌ core dispatch (<code>_build_bundle</code>, <code>run_beta</code>, CLI <code>--format</code>) を編集しない — registry で拡張する。
-- ❌ 共有型を engine 内に定義しない。新規モジュールの <code>__init__.py</code> を空のままにせず public API を export する。
+- ❌ 共有型を engine 内に定義しない。public な名前を README の <code>## Public API</code> から漏らさない。
 - ❌ private 関数 (<code>_sample_occupation</code> 等) を他モジュールから import しない (MOD-7/TYP-5) — locale の public utility に昇格させる。
 - ❌ コードを fabricate しない / <code>except Exception: pass</code> で YAML エラーを握り潰さない (CODES-7)。
 - ❌ output adapter で <code>ctx.country</code> を捨てない。<code>determine_flag()</code> 呼び出しで <code>country=</code> を渡し忘れない。

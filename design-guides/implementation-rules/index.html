@@ -2968,7 +2968,13 @@ and <a href="../configuration-and-reference-data-spec/">configuration-and-refere
   reference YAML (<code>_models.py</code> or next to the loader) and internal
   helper bundles. Once a second module needs the type, move it to
   <code>clinosim/types/</code>.</li>
-<li><strong>Public API = only what a module's <code>__init__.py</code> exports.</strong></li>
+<li><strong>Public API = the non-underscore names of a module's non-underscore
+  submodules, listed under <code>## Public API</code> in the module README.</strong>
+  <code>__init__.py</code> may re-export a convenient subset; mass re-export is not
+  required (it makes lazy imports that avoid cycles eager). <code>engine.py</code>
+  imports only the public API of the modules declared under
+  <code>## Dependencies</code>. External code uses <code>clinosim.api</code> only. Only the
+  private-name rule is enforced (rule 3 of §2.1).</li>
 <li>Comments describe only "constraints the code cannot show". Do not
   write change history or self-evident explanations.</li>
 </ul>

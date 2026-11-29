@@ -3925,7 +3925,7 @@ this same pattern).</p>
 under <code>## Dependencies</code> in the README.</strong></p>
 <h3 id="canonical-layout">Canonical layout<a class="headerlink" href="#canonical-layout" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>clinosim/modules/&lt;name&gt;/
-</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>  __init__.py            &lt;- re-export the public API via __all__ (do not leave empty)
+</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>  __init__.py            &lt;- may re-export a convenient subset of the public API (optional; see "Publish the public API")
 </span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>  engine.py              &lt;- pure-function set. Imports only the public API of the modules declared under ## Dependencies.
 </span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>  protocol.py            &lt;- (optional) Pydantic-validated YAML loader
 </span><span id="__span-2-5"><a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>  reference_data/*.yaml  &lt;- data-driven definitions (validated by Pydantic)
@@ -4302,14 +4302,23 @@ every new YAML protocol in Pydantic</strong> with
 (an open map is a typed <code>dict[str, X]</code> field, never <code>extra="allow"</code>).
 <code>bare except</code> is forbidden.</p>
 <h3 id="publish-the-public-api-via-__init__py">Publish the public API via <code>__init__.py</code><a class="headerlink" href="#publish-the-public-api-via-__init__py" title="Permanent link">&para;</a></h3>
-<blockquote>
-<p><strong>Known debt:</strong> 16 of the 41 module <code>__init__.py</code> files are
-still empty, so callers of those modules reach into submodules
-directly. <strong>New modules re-export the public surface from
-<code>__init__.py</code> via <code>__all__</code></strong> (as the other 25 do), and callers
-use <code>from clinosim.modules.&lt;name&gt; import X</code> rather than
-<code>.engine</code>.</p>
-</blockquote>
+<p>A module's public API is the non-underscore names of its
+non-underscore submodules (<code>engine.py</code>, <code>protocol.py</code>, ...), and it is
+<strong>listed under <code>## Public API</code> in the module README</strong>. Other modules
+import those names, from the submodule or from <code>__init__.py</code> when it
+re-exports them. <code>__init__.py</code> may re-export a convenient subset (and
+may stay empty); mass re-export is not required, because it turns
+lazy imports that avoid import cycles into eager ones. A name or a
+submodule that starts with <code>_</code> is private to its module. External
+code (outside this repository) uses <code>clinosim.api</code> only — it is the
+one stable surface (<code>tests/unit/test_public_api_surface.py</code>).</p>
+<p>Only the private-name rule is enforced: <code>python -m
+tests.unit.module_boundaries</code> fails when a package imports a
+<code>_</code>-prefixed module or name of another package (rule 3 of
+<a href="../design-guides/implementation-rules/#21-module-boundaries">Module boundaries</a>).
+That <code>engine.py</code> imports only the public API of the modules declared
+under <code>## Dependencies</code> is a review rule; the declaration itself is
+checked by <code>tests/unit/docs/test_module_dependencies_declared.py</code>.</p>
 <h3 id="write--dependencies-in-the-readme">Write <code>## Dependencies</code> in the README<a class="headerlink" href="#write--dependencies-in-the-readme" title="Permanent link">&para;</a></h3>
 <p>Declare permitted dependencies (<code>clinosim/types/</code>, <code>clinosim/codes/</code>,
 <code>clinosim/locale/</code>, and any other modules explicitly listed in the
@@ -5043,8 +5052,8 @@ pass structural / narrative CIF separation is
   case).
 - ❌ Do not edit the core dispatch (<code>_build_bundle</code>, <code>run_beta</code>,
   CLI <code>--format</code>) — extend via the registry.
-- ❌ Do not define shared types inside an engine. Do not leave a new
-  module's <code>__init__.py</code> empty — export the public API.
+- ❌ Do not define shared types inside an engine. Do not leave a
+  public name out of the README <code>## Public API</code>.
 - ❌ Do not import private functions (<code>_sample_occupation</code> etc.)
   from another module (MOD-7 / TYP-5) — promote them to the
   locale's public utility.

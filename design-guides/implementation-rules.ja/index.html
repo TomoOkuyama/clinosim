@@ -2707,7 +2707,11 @@
   BaseModel(AD-18)、runtime = <code>@dataclass</code>)。モジュールの外に出ない private な型 (自モジュールの
   参照 YAML を検証する Pydantic モデル (<code>_models.py</code> か loader の隣) と内部用の補助型) はモジュール内に
   置いてよい。2 つ目のモジュールが必要とした時点で <code>clinosim/types/</code> に移す。</li>
-<li><strong>Public API = module <code>__init__.py</code> で export したものだけ</strong>。</li>
+<li><strong>Public API = module の先頭 <code>_</code> を持たない submodule の、先頭 <code>_</code> を持たない名前。module README の
+  <code>## Public API</code> に列挙する。</strong> <code>__init__.py</code> は使いやすい一部を re-export してよく、全面 re-export は
+  必須ではない (cycle を避けている遅延 import が eager になる)。<code>engine.py</code> が import してよいのは
+  <code>## Dependencies</code> に宣言した module の public API だけ。リポジトリ外のコードは <code>clinosim.api</code> だけを使う。
+  強制しているのは private 名の規則だけ (§2.1 の規則 3)。</li>
 <li>コメントは「コードが示せない制約」だけを書く。変更の経緯説明・自明な説明は書かない。</li>
 </ul>
 <h2 id="2-アーキテクチャ不変則データフロー">2. アーキテクチャ不変則(データフロー)<a class="headerlink" href="#2-アーキテクチャ不変則データフロー" title="Permanent link">&para;</a></h2>
