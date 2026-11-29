@@ -2750,6 +2750,26 @@
 <td>Cached reader that returns a copy, for callers that reshape the data.</td>
 </tr>
 <tr>
+<td><code>clinosim/modules/disease/reference_ids.py</code> <code>known_disease_ids()</code> / <code>disease_yaml_path(disease_id)</code></td>
+<td>The disease ids that have a reference YAML (file names only, nothing loaded, file-name order) and the path of one; the way an import-time validator, the enumerate command or any other module checks or lists disease ids. Never glob <code>disease/reference_data</code>.</td>
+</tr>
+<tr>
+<td><code>clinosim/modules/encounter/reference_ids.py</code> <code>known_condition_ids()</code> / <code>encounter_yaml_path(condition_id)</code></td>
+<td>The same for ED / outpatient condition ids.</td>
+</tr>
+<tr>
+<td><code>clinosim/modules/observation/lab_panels.py</code> <code>lab_panels_yaml_path()</code> / <code>LabPanels</code> / <code>load_lab_panels()</code></td>
+<td>The one lab-panel definition file and its schema, read by result generation (observation), order grouping and the FHIR diagnostic report.</td>
+</tr>
+<tr>
+<td><code>clinosim/modules/imaging/engine.py</code> <code>imaging_impression_keywords()</code></td>
+<td>The normal / abnormal radiology impression phrases (<code>imaging-impression-keywords.yaml</code>), validated; the FHIR diagnostic report reads them here.</td>
+</tr>
+<tr>
+<td><code>clinosim/modules/pediatric/calendar.py</code> <code>pediatric_schedule_labels()</code></td>
+<td>Every <code>disease_id</code> named in <code>pediatric_schedule.yaml</code>; the event-reference validator reads the pediatric visit labels here.</td>
+</tr>
+<tr>
 <td><code>clinosim/age_bands.py</code> <code>parse_age_band</code> / <code>parse_closed_age_band</code> / <code>age_band_covers</code></td>
 <td>Parse and test age-band keys such as <code>"18-49"</code> and <code>"85+"</code>.</td>
 </tr>

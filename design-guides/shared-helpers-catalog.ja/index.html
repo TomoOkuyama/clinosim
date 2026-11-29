@@ -2595,6 +2595,26 @@
 <td>コピーを返すキャッシュ付き読み込み。データを組み替える呼び出し側向け。</td>
 </tr>
 <tr>
+<td><code>clinosim/modules/disease/reference_ids.py</code> <code>known_disease_ids()</code> / <code>disease_yaml_path(disease_id)</code></td>
+<td>reference YAML を持つ疾患 id (ファイル名のみ・何も load しない・ファイル名順) と 1 件のパス。import 時 validator や enumerate コマンドなど他モジュールが疾患 id を検査・列挙する方法。<code>disease/reference_data</code> を glob しない。</td>
+</tr>
+<tr>
+<td><code>clinosim/modules/encounter/reference_ids.py</code> <code>known_condition_ids()</code> / <code>encounter_yaml_path(condition_id)</code></td>
+<td>ED / 外来の condition id について同じもの。</td>
+</tr>
+<tr>
+<td><code>clinosim/modules/observation/lab_panels.py</code> <code>lab_panels_yaml_path()</code> / <code>LabPanels</code> / <code>load_lab_panels()</code></td>
+<td>検査パネルの唯一の定義ファイルとそのスキーマ。結果生成 (observation)・order のグルーピング・FHIR DiagnosticReport が読む。</td>
+</tr>
+<tr>
+<td><code>clinosim/modules/imaging/engine.py</code> <code>imaging_impression_keywords()</code></td>
+<td>放射線読影所見の正常・異常の語句 (<code>imaging-impression-keywords.yaml</code>)。検証済み。FHIR の DiagnosticReport がここから読む。</td>
+</tr>
+<tr>
+<td><code>clinosim/modules/pediatric/calendar.py</code> <code>pediatric_schedule_labels()</code></td>
+<td><code>pediatric_schedule.yaml</code> に現れる全 <code>disease_id</code>。event 参照 validator が小児受診のラベルをここから読む。</td>
+</tr>
+<tr>
 <td><code>clinosim/age_bands.py</code> <code>parse_age_band</code> / <code>parse_closed_age_band</code> / <code>age_band_covers</code></td>
 <td><code>"18-49"</code>、<code>"85+"</code> などの年齢帯キーの解析と判定。</td>
 </tr>
