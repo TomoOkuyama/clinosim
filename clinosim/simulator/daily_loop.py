@@ -1137,6 +1137,44 @@ def _running_drug(orders: list[Order], drug: str) -> bool:
     return any(o.status == OrderStatus.PLACED and same_drug(o.drug_id or o.display_name, drug) for o in orders)
 
 
+def running_medication_names(run: _Run) -> list[str]:
+    """The names of the stay's medication orders whose drug still runs (no
+    later stop marker), in order placed: the running medications a drug-safety
+    gate of a start during the day checks the new orders against."""
+    return [
+        o.display_name
+        for o in run.orders
+        if o.order_type == OrderType.MEDICATION
+        and o.display_name
+        and not is_stop_marker(o)
+        and _running_order(run.orders, o.drug_id or o.display_name) is not None
+    ]
+
+
+def chart_new_orders(
+    stay: _Stay, run: _Run, orders: list[Order], day: int, seed: int, renal: RenalDoseContext | None = None
+) -> None:
+    """Chart the doses of ``day`` of orders started during that day (a
+    response, a complication's antibiotic or treatment) with the stay's
+    arguments. The staff draw uses a generator of its own from ``seed``, so no
+    draw of the stay's stream is added; ``renal`` doses an antibiotic for the
+    creatinine clearance and is passed only when given."""
+    extra: dict[str, Any] = {} if renal is None else {"renal": renal}
+    run.mars.extend(
+        _generate_mar(
+            stay.patient,
+            orders,
+            day,
+            stay.admission_time,
+            department=stay.department,
+            roster=stay.roster,
+            rng=determinism.default_rng(seed),
+            child=stay.child,
+            **extra,
+        )
+    )
+
+
 def _start_vasopressor_for_hypotension(stay: _Stay, run: _Run, day: int, vitals_today: list[VitalSignRecord]) -> None:
     """Start the protocol's first-line vasopressor when the day's recorded
     mean arterial pressure is low despite fluids (Issue #3332), and chart its
@@ -1171,18 +1209,7 @@ def _start_vasopressor_for_hypotension(stay: _Stay, run: _Run, day: int, vitals_
     )
     count("response.vasopressor.started")
     run.orders.append(order)
-    run.mars.extend(
-        _generate_mar(
-            stay.patient,
-            [order],
-            day,
-            stay.admission_time,
-            department=stay.department,
-            roster=stay.roster,
-            rng=determinism.default_rng(vasopressor_start_seed(stay.encounter_id, day)),
-            child=stay.child,
-        )
-    )
+    chart_new_orders(stay, run, [order], day, vasopressor_start_seed(stay.encounter_id, day))
 
 
 def _apply_antithrombotic_plan(stay: _Stay, run: _Run, day: int) -> None:
@@ -1252,14 +1279,7 @@ def _apply_antithrombotic_plan(stay: _Stay, run: _Run, day: int) -> None:
         "stop_marker.antithrombotic_plan.accepted_filter",
         when=any(is_stop_marker(o) for o in run.orders),
     )
-    accepted = [
-        o.display_name
-        for o in run.orders
-        if o.order_type == OrderType.MEDICATION
-        and o.display_name
-        and not is_stop_marker(o)
-        and _running_order(run.orders, o.drug_id or o.display_name) is not None
-    ]
+    accepted = running_medication_names(run)
     gated = apply_drug_safety_gate_to_orders(
         starts,
         patient=stay.patient,
@@ -1649,14 +1669,7 @@ def _start_complication_antibiotic(
         "stop_marker.complication_antibiotic.accepted_filter",
         when=any(is_stop_marker(o) for o in run.orders),
     )
-    accepted = [
-        o.display_name
-        for o in run.orders
-        if o.order_type == OrderType.MEDICATION
-        and o.display_name
-        and not is_stop_marker(o)
-        and _running_order(run.orders, o.drug_id or o.display_name) is not None
-    ]
+    accepted = running_medication_names(run)
     gated: list[Order] = []
     for block in ("first_line", "alternative_penicillin_allergy"):
         entries = first_line_antibiotics(drugs.get(block), stay.country_key)
@@ -1705,18 +1718,13 @@ def _start_complication_antibiotic(
         return
     count("complication.antibiotic.ordered")
     run.orders.extend(gated)
-    run.mars.extend(
-        _generate_mar(
-            stay.patient,
-            gated,
-            day,
-            stay.admission_time,
-            department=stay.department,
-            roster=stay.roster,
-            rng=determinism.default_rng(complication_antibiotic_seed(stay.encounter_id, day, comp_name)),
-            child=stay.child,
-            renal=RenalDoseContext(run.lab_results, stay.country_key),
-        )
+    chart_new_orders(
+        stay,
+        run,
+        gated,
+        day,
+        complication_antibiotic_seed(stay.encounter_id, day, comp_name),
+        renal=RenalDoseContext(run.lab_results, stay.country_key),
     )
 
 
@@ -1935,14 +1943,7 @@ def _start_complication_treatment(
         "stop_marker.complication_treatment.accepted_filter",
         when=any(is_stop_marker(o) for o in run.orders),
     )
-    accepted = [
-        o.display_name
-        for o in run.orders
-        if o.order_type == OrderType.MEDICATION
-        and o.display_name
-        and not is_stop_marker(o)
-        and _running_order(run.orders, o.drug_id or o.display_name) is not None
-    ]
+    accepted = running_medication_names(run)
     from clinosim.modules.population.encounter_anthropometry import encounter_weight_kg
 
     candidates_of = treatment_candidates(
@@ -2180,18 +2181,8 @@ def _start_complication_treatment(
             gated.extend(accepted_oral)
     count(f"complication.treatment.{action}")
     run.orders.extend(gated)
-    run.mars.extend(
-        _generate_mar(
-            stay.patient,
-            gated,
-            day,
-            stay.admission_time,
-            department=stay.department,
-            roster=stay.roster,
-            rng=determinism.default_rng(complication_treatment_seed(stay.encounter_id, day, comp_name, action)),
-            child=stay.child,
-            renal=renal,
-        )
+    chart_new_orders(
+        stay, run, gated, day, complication_treatment_seed(stay.encounter_id, day, comp_name, action), renal=renal
     )
 
 
