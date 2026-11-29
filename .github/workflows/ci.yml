@@ -275,7 +275,7 @@ jobs:
       - name: Install (with dev extras) and pinned tools
         run: |
           uv pip install --system -e ".[dev]"
-          uv pip install --system "ruff==0.17.5" "vulture==2.16" build twine
+          uv pip install --system "ruff==0.17.6" "vulture==2.16" build twine
       - name: ruff check
         if: ${{ !cancelled() }}
         run: ruff check clinosim/ tests/
