@@ -17,6 +17,7 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator, model_valida
 from clinosim import determinism
 from clinosim.country_profile import implementation, register_implementation
 from clinosim.datafiles import load_validated_yaml
+from clinosim.fired_counters import count
 from clinosim.modules._shared import normalize_probabilities
 
 _HERE = Path(__file__).resolve().parent
@@ -353,6 +354,7 @@ def _presenting_ventricular_rate(record: Any, enc: Any) -> float | None:
     spec = getattr(protocol, "ventricular_rate", None)
     if spec is None:
         return None
+    count("ventricular_rate.arrival.presenting")
     return presenting_ventricular_rate(spec, _o(enc, "severity", "") or "", _o(enc, "encounter_id", ""))
 
 

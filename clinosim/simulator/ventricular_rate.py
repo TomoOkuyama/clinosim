@@ -21,6 +21,7 @@ from datetime import datetime
 
 from clinosim.codes.drugs import drug_classes
 from clinosim.determinism import sha_normal
+from clinosim.fired_counters import count
 from clinosim.modules.disease.protocol import RateBand, VentricularRateSpec
 from clinosim.types.encounter import MedicationAdministration
 
@@ -46,6 +47,8 @@ def first_rate_control_dose(spec: VentricularRateSpec, mars: Iterable[Medication
         for m in mars
         if m.status == "given" and classes & set(drug_classes(m.drug_id or m.drug_name))
     ]
+    count("ventricular_rate.first_dose.searched")
+    count("ventricular_rate.first_dose.found", when=bool(times))
     return min(times) if times else None
 
 
@@ -67,6 +70,7 @@ class VentricularRateCourse:
         encounter_id: str,
         first_dose: datetime | None,
     ) -> VentricularRateCourse:
+        count("ventricular_rate.course.built")
         return cls(
             presenting=presenting_ventricular_rate(spec, severity, encounter_id),
             controlled=_banded(spec.controlled_bpm, f"ventricular-rate-controlled|{encounter_id}"),
@@ -76,8 +80,10 @@ class VentricularRateCourse:
 
     def at(self, when: datetime) -> float:
         """The ventricular rate at ``when`` (beats/min)."""
+        count("ventricular_rate.course.read")
         if self.first_dose is None or when <= self.first_dose:
             return self.presenting
+        count("ventricular_rate.course.falling")
         elapsed = (when - self.first_dose).total_seconds() / _SECONDS_PER_HOUR
         fraction = min(1.0, elapsed / self.hours_to_control)
         return self.presenting + (self.controlled - self.presenting) * fraction
