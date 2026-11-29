@@ -20,7 +20,7 @@ from __future__ import annotations
 from collections.abc import Iterator
 from datetime import timedelta
 
-from tests.invariants.cif import RecordView, iso, parse_time
+from tests.invariants.cif import RecordView, imaging_report_time, iso, parse_time
 from tests.invariants.registry import Invariant, Violation, register_invariant
 
 
@@ -89,7 +89,7 @@ def sequence_violations(view: RecordView) -> Iterator[Violation]:
             "sequence.report_before_study",
             eid,
             f"imaging_report {study.get('study_id')}",
-            parse_time(study.get("issued_datetime")),
+            imaging_report_time(study),
             started,
         )
 

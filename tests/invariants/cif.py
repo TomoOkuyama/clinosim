@@ -54,6 +54,12 @@ def parse_time(value: Any) -> datetime | None:
     return parsed.replace(tzinfo=None)
 
 
+def imaging_report_time(study: Mapping[str, Any]) -> datetime | None:
+    """When the report of an imaging study is issued: ``report.issued_datetime``, the read time the
+    imaging enricher stores on the report (Issue #2999); None for a study without a report (Issue #4068)."""
+    return parse_time((study.get("report") or {}).get("issued_datetime"))
+
+
 def iso(value: datetime) -> str:
     return value.isoformat(timespec="seconds")
 
@@ -243,7 +249,7 @@ def _cif_reports(view: RecordView) -> Iterator[Report]:
     for study in (rec.get("extensions") or {}).get("imaging") or []:
         sid, eid = str(study.get("study_id") or ""), str(study.get("encounter_id") or view.primary_id)
         order_ids = (str(study["order_id"]),) if study.get("order_id") else ()
-        started, issued = parse_time(study.get("started_datetime")), parse_time(study.get("issued_datetime"))
+        started, issued = parse_time(study.get("started_datetime")), imaging_report_time(study)
         yield Report(sid, "imaging", eid, started, issued, order_ids)
 
 
@@ -297,7 +303,7 @@ def _timed_items(view: RecordView) -> Iterator[TimedItem]:
         sid, eid = str(study.get("study_id") or ""), str(study.get("encounter_id") or "")
         if (at := parse_time(study.get("started_datetime"))) is not None:
             yield TimedItem("imaging_study", sid, at, eid)
-        if (at := parse_time(study.get("issued_datetime"))) is not None:
+        if (at := imaging_report_time(study)) is not None:
             yield TimedItem("imaging_report", sid, at, str(study.get("report_encounter_id") or eid))
     for session in rec.get("rehab_sessions") or []:
         if (at := parse_time(session.get("session_date"))) is not None:
