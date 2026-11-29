@@ -27,7 +27,7 @@ the next day".
   `evaluate_complications` (per-complication onset window, parent
   cascade, per-day probability and `risk_factors` multipliers resolved
   by `_evaluate_risk_condition` against the vocabulary in
-  `_complication_risk_conditions.py` — age / sex / severity /
+  `complication_risk_conditions.py` — age / sex / severity /
   immobility / state-variable thresholds / ICD aliases / stay-context
   conditions, Issue #2093); `compute_diagnosis_effectiveness` +
   `apply_diagnosis_modifier` (diagnosis-driven correction back into
@@ -71,7 +71,7 @@ from clinosim.modules.clinical_course.engine import (
     validate_archetype_modifiers,    # (disease_id, modifiers, archetype_names) -> None — fail-loud check of a disease's `archetype_modifiers`
     FALLBACK_PROBABILITIES,          # dict[str, float] — generic severity-archetype probabilities (reference_data/fallback_archetypes.yaml)
 )
-from clinosim.modules.clinical_course._complication_risk_conditions import (
+from clinosim.modules.clinical_course.complication_risk_conditions import (
     ComplicationContext,             # stay context (drugs / devices / procedures) for context risk factors
     DRUG_CLASSES,
 )
@@ -151,7 +151,7 @@ from clinosim.modules.clinical_course.complication_actions import (  # moved fro
 - `clinosim.modules.clinical_course._clinical_course_thresholds` —
   residual thresholds not covered by `_archetype_modifiers.py`
   (Issue #637 refactor).
-- `clinosim.modules.clinical_course._complication_risk_conditions` —
+- `clinosim.modules.clinical_course.complication_risk_conditions` —
   complication risk-factor vocabulary + `ComplicationContext`
   (Issue #2093).
 - `clinosim.modules.disease.severity` — `EVALUABLE_CONDITIONS` /
@@ -206,7 +206,7 @@ from clinosim.modules.clinical_course.complication_actions import (  # moved fro
   diagnosis-effectiveness coefficients, natural-recovery / anemia /
   symptom-axis recovery rates.
 - **Complication risk-factor vocabulary**
-  ([`_complication_risk_conditions.py`](_complication_risk_conditions.py),
+  ([`complication_risk_conditions.py`](complication_risk_conditions.py),
   Issue #2093): `PATIENT_CONDITIONS` (the internal value sets in `codes/data/valuesets.yaml`, shared with the severity modifiers), `STATE_ALIASES`,
   `SEVERITY_ALIASES`, `CONTEXT_RESOLVED` (resolved from
   `ComplicationContext`), `CONTEXT_CONDITIONS` (declared but evaluate
@@ -234,7 +234,7 @@ clinosim/modules/clinical_course/
   engine.py                          select_archetype / get_daily_directive / evaluate_complications / diagnosis feedback
   _archetype_modifiers.py            severity + age multiplier constants (Issue #637)
   _clinical_course_thresholds.py     residual threshold constants (Issue #637)
-  _complication_risk_conditions.py   complication risk-factor vocabulary + ComplicationContext (Issue #2093)
+  complication_risk_conditions.py   complication risk-factor vocabulary + ComplicationContext (Issue #2093)
   complications.py       complication-event schema helpers (moved from simulator/, Issue #3991)
   complication_labels.py             complication_label: the display label of a complication token (Issue #3992)
   complication_entry.py              ComplicationEntry: the model of one complication block of a disease protocol (Issue #4138)

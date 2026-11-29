@@ -233,7 +233,7 @@ The core-file size check is report-only (it appears in the success metrics, §9.
 
 ### 6.3 Named predicates instead of condition vocabularies
 
-Four vocabularies (`disease/severity.py:101-118`, `clinical_course/engine.py:198-227`, `:572-680` + `_complication_risk_conditions.py`, device/ROS; reported) become one registry of named predicates in `clinical_course/predicates.py`; thresholds behind named states move to one YAML vocabulary; the simple comparison form stays structured with one parser; unknown names fail at load naming file and key. New spec `condition-vocabulary-spec.md`.
+Four vocabularies (`disease/severity.py:101-118`, `clinical_course/engine.py:198-227`, `:572-680` + `complication_risk_conditions.py`, device/ROS; reported) become one registry of named predicates in `clinical_course/predicates.py`; thresholds behind named states move to one YAML vocabulary; the simple comparison form stays structured with one parser; unknown names fail at load naming file and key. New spec `condition-vocabulary-spec.md`.
 
 ### 6.4 Inert YAML — DECIDED
 

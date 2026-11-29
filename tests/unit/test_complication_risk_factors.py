@@ -7,7 +7,7 @@ import glob
 import pytest
 import yaml
 
-from clinosim.modules.clinical_course._complication_risk_conditions import CONTEXT_CONDITIONS
+from clinosim.modules.clinical_course.complication_risk_conditions import CONTEXT_CONDITIONS
 from clinosim.modules.clinical_course.engine import _evaluate_risk_condition, is_supported_risk_condition
 from clinosim.types.clinical import PhysiologicalState
 from clinosim.types.patient import ChronicCondition, PatientProfile

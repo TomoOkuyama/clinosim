@@ -9,7 +9,7 @@ immobility_days>N) so none silently no-op.
 
 import pytest
 
-from clinosim.modules.clinical_course._complication_risk_conditions import CONTEXT_CONDITIONS
+from clinosim.modules.clinical_course.complication_risk_conditions import CONTEXT_CONDITIONS
 from clinosim.modules.clinical_course.engine import is_supported_risk_condition
 from clinosim.modules.disease.protocol import load_disease_protocol
 

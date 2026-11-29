@@ -5,7 +5,7 @@ from __future__ import annotations
 import pytest
 
 from clinosim.codes.drugs import all_drug_ids, drug_classes
-from clinosim.modules.clinical_course._complication_risk_conditions import DRUG_CLASSES, in_drug_class
+from clinosim.modules.clinical_course.complication_risk_conditions import DRUG_CLASSES, in_drug_class
 from clinosim.simulator.medication_pipeline import prn_category
 
 pytestmark = pytest.mark.unit
@@ -60,7 +60,7 @@ def test_no_drug_name_substring_tuples_in_class_logic() -> None:
 
     root = Path(clinosim.__file__).parent
     for rel in (
-        "modules/clinical_course/_complication_risk_conditions.py",
+        "modules/clinical_course/complication_risk_conditions.py",
         "simulator/daily_loop.py",
         "simulator/medication_pipeline.py",
     ):
