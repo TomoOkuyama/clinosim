@@ -68,7 +68,7 @@ flowchart TD
 | `diagnosis` | — | `observation` |
 | `disease` | — | `clinical_course`, `order`, `physiology` |
 | `document` | `clinical_course`, `disease`, `drug_safety`, `encounter`, `llm_service`, `metabolic`, `observation`, `order`, `output`, `population`, `triage` | `health_checkup`, `imaging`, `immunization`, `longitudinal`, `newborn`, `nursing`, `pediatric`, `renal` |
-| `drug_safety` | `observation`, `order` | `allergy`, `disease` |
+| `drug_safety` | `observation`, `order` | `allergy`, `disease`, `renal` |
 | `encounter` | — | `observation`, `population` |
 | `facility` | — | — |
 | `family_history` | — | — |

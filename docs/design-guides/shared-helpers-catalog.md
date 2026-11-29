@@ -182,6 +182,7 @@ Governing specs: [`medication-lifecycle-spec.md`](medication-lifecycle-spec.md),
 | `clinosim/modules/triage/engine.py` `ed_phase_window(admission)` / `ed_arrival(admission)` | The ED phase of a stay admitted through the ED, `(admission - admitted_ed_stay(), admission)`, and its start; the comparison convention stays the caller's (Issue #4137). |
 | `clinosim/simulator/daily_loop.py` `running_medication_names(run)` | The names of a stay's medication orders whose drug still runs (no later stop marker), in order placed: the running medications the drug-safety gate of a start during a hospital day (an antithrombotic plan step, a complication's antibiotic or treatment) checks the new orders against (Issue #4133). |
 | `clinosim/simulator/daily_loop.py` `chart_new_orders(stay, run, orders, day, seed, renal=None)` | Charting the doses of the day of orders started during a hospital day (a vasopressor response, a complication's antibiotic or treatment) with the stay's arguments and a generator of its own from the named seed, so no draw of the stay's stream is added; `renal` is passed to the MAR only when given (Issue #4133). |
+| `clinosim/modules/drug_safety/mar_holds.py` `mar_hold_reason(drug, scheduled, holds, flags=None)` / `mar_hold_flags(drug, holds)` / `MarHolds` | Whether a scheduled inpatient dose is held (vasoactive infusion, potassium, AKI, lactate; the last applying check gives the reason) — the MAR asks this, never the four checks inline (Issue #4135). |
 
 ## 8. FHIR building (Layer 4)
 

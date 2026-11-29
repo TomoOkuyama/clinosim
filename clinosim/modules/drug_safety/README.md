@@ -44,6 +44,16 @@ drug-vs-age/sex (`check_demographic_gate`) and drug-vs-recorded-allergy
   threshold; while it stays there on consecutive days only the binder is
   ordered again.
   Called by the inpatient daily loop; no RNG.
+- MAR dose holds (`mar_holds.py`, Issue #4135): `mar_hold_reason(drug,
+  scheduled, holds, flags=None)` answers whether a scheduled dose is held,
+  with four checks in a fixed order (vasoactive infusion, potassium, AKI,
+  lactate); each applying check counts `mar_hold.<kind>` and the last one
+  gives the reason. `MarHolds` (infusions, the vasoactive rule, the
+  potassium hold, the AKI course, the lactate course) is built once per
+  `_generate_mar` call; `mar_hold_flags(drug, holds)` (which checks can hold
+  the drug) is evaluated once per order. The vasoactive rule and its YAML
+  stay in `simulator/medication_pipeline.py` and are passed in
+  (`MarHolds.vasoactive_rule`). No RNG.
 - Alternative substitution: revives Issue #437 dead-data `alternative_*`
   blocks in disease YAML + new `modules/drug_safety/reference_data/drug_substitution.yaml`
   generic pool.
@@ -143,6 +153,10 @@ medications); types
 `AlternativeDrug` (`engine.py`) and `DemographicVerdict`
 (`demographic.py`).
 
+The MAR hold checks are imported from their submodule
+(`from clinosim.modules.drug_safety.mar_holds import MarHolds,
+mar_hold_flags, mar_hold_reason`; also `MarHoldFlags`), not re-exported.
+
 ## 4. Determinism
 
 - **Verdicts are pure YAML lookups** — no RNG consumption, no
@@ -175,6 +189,12 @@ medications); types
 - `clinosim.modules.allergy` — `load_allergens` (lazy, in-function import).
 - `clinosim.modules.observation` — `is_hemolyzed`.
 - `clinosim.modules.order` — `is_stop_marker`.
+- `clinosim.modules.renal.aki_response` — `AkiCourse`, `LactateCourse`,
+  `aki_response_rules`, `holds_for_aki`, `holds_for_lactate` (lazy and
+  `TYPE_CHECKING` imports in `mar_holds.py`; `renal` imports
+  `hyperkalemia_rules` lazily, so neither side imports the other at import
+  time).
+- `clinosim.fired_counters` — `count` (the `mar_hold.<kind>` counters).
 - No other `clinosim.modules.*` is imported.
 
 ## 6. Constants and configuration
@@ -255,6 +275,7 @@ clinosim/modules/drug_safety/
 ├── engine.py              # check_pair / check_candidate_against_active / check_candidate_against_disease_state / check_candidate_against_allergies / suggest_alternative / discharge_reconciliation_rules
 ├── demographic.py         # check_demographic_gate + DemographicVerdict
 ├── hyperkalemia.py        # potassium hold + hyperkalemia order set (Issue #2981)
+├── mar_holds.py           # MAR dose holds: MarHolds + mar_hold_reason (Issue #4135)
 ├── _hyperkalemia_thresholds.py  # order-timing offset
 ├── _models.py             # Pydantic models of the six reference YAMLs
 ├── audit.py               # audit_drug_safety(patients) → list[AuditFinding]
@@ -359,6 +380,11 @@ clinosim/modules/drug_safety/
 - Allergy gate: `tests/unit/modules/drug_safety/test_allergy_gate_2924.py`
   (rules, NKA / unrelated allergies, order / ED / discharge / activator
   wiring, YAML model).
+- MAR dose holds: `tests/unit/modules/drug_safety/test_mar_hold_reason_4135.py`
+  (every combination of the four hold sources, through `_generate_mar` and
+  directly) and `tests/unit/simulator/test_mar_hold_both_loops_4135.py`
+  (both inpatient loops chart through `_generate_mar` and
+  `apply_vital_holds`).
 
 Cohort verification runs through `scripts/verify_medical_stats.py`
 which reports `contraindicated_pair_count` (target: 0).

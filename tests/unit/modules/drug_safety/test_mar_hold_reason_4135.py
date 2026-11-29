@@ -13,19 +13,31 @@ check once per dose.
 from __future__ import annotations
 
 import itertools
+import subprocess
+import sys
 from datetime import datetime, timedelta
+from pathlib import Path
 
 import numpy as np
 import pytest
 
+import clinosim
 from clinosim import fired_counters
 from clinosim.modules.drug_safety.hyperkalemia import PotassiumHold
+from clinosim.modules.drug_safety.mar_holds import MarHoldFlags, MarHolds, mar_hold_flags, mar_hold_reason
 from clinosim.modules.renal.aki_response import AkiCourse, LactateCourse, aki_response_rules
-from clinosim.simulator.medication_pipeline import _generate_mar, vasoactive_hold_rules
+from clinosim.simulator.medication_pipeline import (
+    _generate_mar,
+    vasoactive_hold_reason,
+    vasoactive_hold_rules,
+    vasoactive_infusions,
+)
 from clinosim.types.encounter import Order, OrderStatus, OrderType
 from clinosim.types.patient import PatientProfile
 
 pytestmark = pytest.mark.unit
+
+_REPO_ROOT = Path(clinosim.__file__).resolve().parent.parent
 
 _ADMIT = datetime(2026, 3, 1, 14, 0)
 # The one dose of a once-daily order on stay day 1 (the 08:00 slot).
@@ -147,3 +159,56 @@ def test_generate_mar_holds_with_the_last_applying_check(vaso: str, k: str, aki:
         for path, n in drug_counts.items():
             expected_counts[path] = expected_counts.get(path, 0) + n
     assert counts == expected_counts
+
+
+def _holds(vaso: str, k: str, aki: str, lactate: str) -> MarHolds:
+    infusions = ()
+    if _VASOACTIVE[vaso] is not None:
+        ne = _order("ORD-NE", "Norepinephrine 0.1ug/kg/min IV drip", at=_VASOACTIVE[vaso], route="IV")
+        infusions = vasoactive_infusions([ne])
+    return MarHolds(
+        infusions=infusions,
+        vasoactive_rule=vasoactive_hold_reason,
+        potassium=_POTASSIUM[k],
+        aki=_AKI[aki],
+        lactate=_LACTATE[lactate],
+    )
+
+
+@pytest.mark.parametrize(("vaso", "k", "aki", "lactate"), _COMBOS)
+def test_mar_hold_reason_is_the_last_applying_check(vaso: str, k: str, aki: str, lactate: str) -> None:
+    holds = _holds(vaso, k, aki, lactate)
+    for drug in _APPLIES:
+        reason, counts = _expected(drug, vaso, k, aki, lactate)
+        fired_counters.reset()
+        assert mar_hold_reason(drug, _DOSE, holds) == reason, drug
+        assert mar_hold_reason(drug, _DOSE, holds, mar_hold_flags(drug, holds)) == reason, drug
+        assert fired_counters.snapshot() == {p: 2 * n for p, n in counts.items()}, drug
+    fired_counters.reset()
+
+
+def test_empty_holds_hold_nothing() -> None:
+    for drug in _APPLIES:
+        assert mar_hold_flags(drug, MarHolds()) == MarHoldFlags()
+        assert mar_hold_reason(drug, _DOSE, MarHolds()) is None
+
+
+def test_flags_are_those_of_the_drug_and_the_present_sources() -> None:
+    holds = _holds("none", "high", "active", "high")
+    for drug, applies in _APPLIES.items():
+        assert mar_hold_flags(drug, holds) == MarHoldFlags(
+            potassium="potassium" in applies,
+            potassium_while_high="potassium_while_high" in applies,
+            aki="aki" in applies,
+            lactate="lactate" in applies,
+        ), drug
+
+
+def test_mar_holds_imports_without_the_simulator() -> None:
+    probe = (
+        f"import sys; sys.path.insert(0, {str(_REPO_ROOT)!r}); "
+        "import clinosim.modules.drug_safety.mar_holds; "
+        "leaked = sorted(m for m in sys.modules if m.startswith('clinosim.simulator')); "
+        "assert not leaked, leaked"
+    )
+    subprocess.run([sys.executable, "-c", probe], check=True)
