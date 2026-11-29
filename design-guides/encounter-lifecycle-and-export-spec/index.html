@@ -2626,9 +2626,14 @@
 <td><code>tests/invariants/reports.py</code>, <code>tests/invariants/cif.py::RecordView.reports</code></td>
 <td>as above</td>
 </tr>
+<tr>
+<td>An imaging report is timed on both layers at the time the imaging enricher stores on the report of its study (<code>extensions.imaging[].report.issued_datetime</code>, the study start plus the modality's read time, Issue #2999): the CIF view reads that field, and the FHIR adapter writes the <code>issued</code> of the DiagnosticReport that names the study into the same field. The imaging report Composition (LOINC <code>18748-4</code>, dated at the same time) is the document of task type <code>imaging_report</code> (Issue #4068).</td>
+<td><code>tests/invariants/cif.py::imaging_report_time</code>, <code>tests/invariants/fhir.py::records_from_resources</code></td>
+<td><code>tests/unit/invariants/test_imaging_report_time_4068.py</code></td>
+</tr>
 </tbody>
 </table>
-<p>The allowance table (<code>rules/temporal_allowances.yaml</code>) sits in a subdirectory of <code>encounter/reference_data/</code> because every <code>*.yaml</code> directly in that directory is loaded as an encounter condition (<code>protocol.py::load_all_encounter_conditions</code>, <code>simulator/enumerate.py</code>, <code>modules/procedure/engine.py</code>). Each entry names an item class, the hours it may follow the end, optionally the encounter types it applies to, and its reason; <code>basis: modelling</code> states that the bound is the simulator's own behaviour (no clinical source was read), <code>basis: source</code> requires the source. Today's entries, both modelling allowances:</p>
+<p>The allowance table (<code>rules/temporal_allowances.yaml</code>) sits in a subdirectory of <code>encounter/reference_data/</code> because every <code>*.yaml</code> directly in that directory is loaded as an encounter condition (<code>protocol.py::load_all_encounter_conditions</code>, <code>simulator/enumerate.py</code>, <code>modules/procedure/engine.py</code>). Each entry names an item class, the hours it may follow the end, optionally the encounter types it applies to, and its reason; <code>basis: modelling</code> states that the bound is the simulator's own behaviour (no clinical source was read), <code>basis: source</code> requires the source. Today's entries, all modelling allowances:</p>
 <table>
 <thead>
 <tr>
@@ -2656,6 +2661,18 @@
 <td>all</td>
 <td>353 h</td>
 <td>the dried blood spot is collected in the birth stay and reported days later by the screening laboratory; the result stays on the birth Encounter (the specimen was collected there; no reviewing encounter is modelled). The bound is the longest modelled turnaround: 14 days (JP) + reporting hour 17 (<code>newborn/reference_data/newborn_screening.yaml</code> <code>metabolic_screen.result_turnaround</code>), guarded by <code>tests/unit/invariants/test_newborn_screening_allowance_4069.py</code></td>
+</tr>
+<tr>
+<td><code>imaging_report</code></td>
+<td>outpatient, emergency</td>
+<td>48 h</td>
+<td>a study is reported a read time after its start, uniform in the modality's <code>report_read_minutes</code>, at most 2880 minutes for a mammogram (<code>imaging/reference_data/modalities.yaml</code>, <code>imaging/engine.py::report_issued_datetime</code>), so the report of a short visit follows its end (Issue #4068)</td>
+</tr>
+<tr>
+<td><code>document.imaging_report</code></td>
+<td>outpatient, emergency</td>
+<td>48 h</td>
+<td>the imaging report Composition is dated at the report time of its study (<code>fhir_r4/documents/imaging_report.py</code>), the bound of <code>imaging_report</code> (Issue #4068)</td>
 </tr>
 </tbody>
 </table>

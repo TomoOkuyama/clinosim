@@ -2626,6 +2626,11 @@
 <td><code>tests/invariants/reports.py</code>、<code>tests/invariants/cif.py::RecordView.reports</code></td>
 <td>同上</td>
 </tr>
+<tr>
+<td>画像の読影報告の時刻は、両方の層で、画像エンリッチャが検査の報告に格納する時刻 (<code>extensions.imaging[].report.issued_datetime</code>。検査開始 + モダリティの読影時間、Issue #2999) である。CIF のビューはこのフィールドを読み、FHIR アダプタは検査を名指す DiagnosticReport の <code>issued</code> を同じフィールドに書く。画像検査報告書の Composition (LOINC <code>18748-4</code>、同じ時刻の日付) は文書種別 <code>imaging_report</code> の文書とする (Issue #4068)。</td>
+<td><code>tests/invariants/cif.py::imaging_report_time</code>、<code>tests/invariants/fhir.py::records_from_resources</code></td>
+<td><code>tests/unit/invariants/test_imaging_report_time_4068.py</code></td>
+</tr>
 </tbody>
 </table>
 <p>許容表 (<code>rules/temporal_allowances.yaml</code>) は <code>encounter/reference_data/</code> のサブディレクトリに置く。そのディレクトリ直下の <code>*.yaml</code> はすべて受診条件として読まれるため (<code>protocol.py::load_all_encounter_conditions</code>、<code>simulator/enumerate.py</code>、<code>modules/procedure/engine.py</code>)。各項目は、項目種別、終了後に続いてよい時間、任意で適用する受診種別、理由を持つ。<code>basis: modelling</code> は上限がシミュレータ自身の挙動であること (臨床の出典は読んでいない)、<code>basis: source</code> は出典が必須であることを示す。現在の項目 (いずれもモデル化上の許容):</p>
@@ -2656,6 +2661,18 @@
 <td>すべて</td>
 <td>353 時間</td>
 <td>濾紙血は出生入院中に採取され、検査機関が数日後に報告する。結果は出生 Encounter に紐づいたままである (検体はそこで採取され、結果を受ける診察はモデル化していない)。上限はモデル化した最長の所要日数、すなわち 14 日 (JP) + 報告時刻 17 時 (<code>newborn/reference_data/newborn_screening.yaml</code> の <code>metabolic_screen.result_turnaround</code>)。ガード: <code>tests/unit/invariants/test_newborn_screening_allowance_4069.py</code></td>
+</tr>
+<tr>
+<td><code>imaging_report</code></td>
+<td>外来、救急</td>
+<td>48 時間</td>
+<td>検査は開始から読影時間の後に報告される。読影時間はモダリティの <code>report_read_minutes</code> の一様分布で、最長はマンモグラフィの 2880 分 (<code>imaging/reference_data/modalities.yaml</code>、<code>imaging/engine.py::report_issued_datetime</code>)。短い受診の報告は受診の終了の後になる (Issue #4068)</td>
+</tr>
+<tr>
+<td><code>document.imaging_report</code></td>
+<td>外来、救急</td>
+<td>48 時間</td>
+<td>画像検査報告書の Composition は検査の報告時刻の日付を持つ (<code>fhir_r4/documents/imaging_report.py</code>)。上限は <code>imaging_report</code> と同じ (Issue #4068)</td>
 </tr>
 </tbody>
 </table>
