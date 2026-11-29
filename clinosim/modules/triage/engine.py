@@ -347,7 +347,7 @@ def _presenting_ventricular_rate(record: Any, enc: Any) -> float | None:
     protocol declares one (Issue #3274) — the rate its ward vitals start
     from, before any rate control; None otherwise."""
     from clinosim.modules.disease.protocol import load_all_disease_protocols
-    from clinosim.simulator.ventricular_rate import presenting_ventricular_rate
+    from clinosim.modules.observation.ventricular_rate import presenting_ventricular_rate
 
     names = _o(_o(record, "condition_event", None), "ground_truth_diseases", None) or []
     protocol = load_all_disease_protocols().get(str(names[0])) if names else None

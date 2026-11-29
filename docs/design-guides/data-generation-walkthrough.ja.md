@@ -182,7 +182,7 @@ Layer 1 → Layer 2 `PatientProfile` に厚くなる:身長/体重、**慢性疾
    予定の終点を決める。`discharge_gate.py` が状態に基づく退院基準を持ち、患者が退院可でない間は
    ループが退院を 1 日ずつ延ばす: 最終日またはその翌観察日までの昇圧薬・強心薬の投与
    (`vasoactive_support.py`)、AKI が回復していない・発熱が続く場合(`aki_response.yaml` の
-   `max_extension_days` まで)、AF の心室応答数が調節できていない場合(`ventricular_rate.py`、
+   `max_extension_days` まで)、AF の心室応答数が調節できていない場合(`observation/ventricular_rate.py`、
    疾患の最大 LOS まで)。`--end`(snapshot)以降は in-progress 扱い(AD-32)。ループは他にも、
    溶血検体の再採血、昇圧薬の開始、ケトアシドーシスの移行といった日次の規則を実行する
    (`simulator/README.md` 参照)。

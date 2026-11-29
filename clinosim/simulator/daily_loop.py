@@ -64,6 +64,7 @@ from clinosim.modules.observation.engine import canonical_lab_name, lab_panel_co
 from clinosim.modules.observation.fluid_balance_model import fluid_params, volume_status_shift
 from clinosim.modules.observation.hemolysis_redraw import hemolysis_redraw_rules, is_hemolyzed
 from clinosim.modules.observation.order_routing import lab_analytes, lab_order_targets, placed_lab_analytes
+from clinosim.modules.observation.ventricular_rate import VentricularRateCourse, first_rate_control_dose
 from clinosim.modules.order.engine import (
     parse_dose_string,
     place_daily_lab_orders,
@@ -187,7 +188,6 @@ from clinosim.simulator.vasopressor_initiation import (
     is_vasopressor_start,
     vasopressor_start_time,
 )
-from clinosim.simulator.ventricular_rate import VentricularRateCourse, first_rate_control_dose
 from clinosim.simulator.vitals_pipeline import (
     _generate_adl_assessment,
     _generate_daily_io,

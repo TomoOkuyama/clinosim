@@ -1429,7 +1429,7 @@ def derive_vital_signs(
     ``pulmonary_inflammation`` is passed to :func:`room_air_saturation`.
     ``ventricular_rate`` (beats/min) is the ventricular response of an
     arrhythmia such as atrial fibrillation (Issue #3274,
-    ``simulator.ventricular_rate``); the heart rate is the higher of it and
+    ``observation.ventricular_rate``); the heart rate is the higher of it and
     the physiology-derived rate."""
     infl = state.inflammation_level
     perf = state.perfusion_status

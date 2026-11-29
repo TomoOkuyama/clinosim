@@ -112,7 +112,7 @@ from clinosim.modules.triage.engine import (
   `normalize_probabilities`, `admitted_via_ed`, `ED_TRIAGE_DATA_SOURCE`,
   `ORDER_SET_ADMISSION_INITIAL`, `get_or_create_container`。
 - `clinosim.simulator.vitals_pipeline` — `ed_arrival_vitals`、
-  `clinosim.simulator.ventricular_rate` — `presenting_ventricular_rate`、
+  `clinosim.modules.observation.ventricular_rate` — `presenting_ventricular_rate`、
   `clinosim.modules.disease.protocol` — `load_all_disease_protocols`、
   `clinosim.simulator._ed_thresholds` — `ED_VITALS_OFFSET_MIN`、
   `clinosim.modules.staff.engine` — `assign_staff`、

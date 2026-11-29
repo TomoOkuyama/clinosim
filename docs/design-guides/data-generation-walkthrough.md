@@ -251,7 +251,7 @@ The inpatient daily loop is the heart of the data. Roughly:
    observation day after it (`vasoactive_support.py`), AKI not
    recovering or a persisting fever (up to the `max_extension_days` of
    `aki_response.yaml`), or an AF ventricular rate not controlled
-   (`ventricular_rate.py`, up to the disease's maximum LOS). Past
+   (`observation/ventricular_rate.py`, up to the disease's maximum LOS). Past
    `--end` (snapshot) is treated as in-progress (AD-32). The loop also
    runs per-day rules such as the redraw of a hemolysed specimen, the
    vasopressor start and the ketoacidosis transition; see

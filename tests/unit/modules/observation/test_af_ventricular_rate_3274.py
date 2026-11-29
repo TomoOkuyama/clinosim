@@ -17,12 +17,12 @@ from datetime import datetime, timedelta
 import pytest
 
 from clinosim.modules.disease.protocol import VentricularRateSpec, load_disease_protocol
-from clinosim.modules.physiology.engine import derive_vital_signs
-from clinosim.simulator.ventricular_rate import (
+from clinosim.modules.observation.ventricular_rate import (
     VentricularRateCourse,
     first_rate_control_dose,
     presenting_ventricular_rate,
 )
+from clinosim.modules.physiology.engine import derive_vital_signs
 from clinosim.types.clinical import PhysiologicalState
 from clinosim.types.encounter import MedicationAdministration
 from clinosim.types.patient import BaselineVitals

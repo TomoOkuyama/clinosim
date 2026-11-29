@@ -245,7 +245,6 @@ clinosim/simulator/
   reference_data/stroke_onset_to_arrival.yaml onset-to-arrival interval of an acute stroke by country (stroke_onset.py)
   reference_data/implied_chronic_prevalence.yaml)
   injury_coding.py       coding of an injury admission from the disease YAML: diagnosis, operation, external cause (Issue #3258)
-  ventricular_rate.py    ventricular rate of an arrhythmia stay, e.g. AF with RVR falling with rate control (Issue #3274)
   sepsis_severity.py     severity code of a sepsis discharge diagnosis
                          (septic shock / severe sepsis / sepsis) from the
                          stay's vitals, MAR and labs (Issue #3269); the
