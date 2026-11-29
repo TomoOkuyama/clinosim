@@ -1258,10 +1258,17 @@ def _generate_mar(
         _from = getattr(order, "administer_from", None)
         if _from is not None and (admission_time + timedelta(days=day)).date() < _from.date():
             continue
+        # Issue #4071: ``administer_from`` keeps its clock time (the oral agent
+        # after a heparin lead-in, the oral step-down after an IV course, at the
+        # onset order time): no slot before it is given, the first dose is the
+        # first slot at or after it (the next day's when none is left on its
+        # day), and the early side of the jitter stops there. Slots draw no
+        # random number (hashes only), so a skipped slot shifts no stream.
+        given_from = max(not_before, _from) if _from is not None else not_before
 
         stat_first_dose_time = None
         if day == order_day and str(getattr(order, "urgency", "")).lower() == "stat":
-            stat_first_dose_time = not_before + timedelta(
+            stat_first_dose_time = given_from + timedelta(
                 minutes=_first_dose_delay_min(patient.patient_id, order.order_id, "stat")
             )
 
@@ -1293,9 +1300,9 @@ def _generate_mar(
                 datetime(admission_time.year, admission_time.month, admission_time.day, h, 0) + timedelta(days=day)
                 for h in admin_hours
             ]
-            if all(s < not_before for s in order_day_slots):
+            if all(s < given_from for s in order_day_slots):
                 scheduled_times.append(
-                    not_before
+                    given_from
                     + timedelta(
                         minutes=_first_dose_delay_min(
                             patient.patient_id, order.order_id, "day0" if order_day == 0 else "first"
@@ -1308,7 +1315,7 @@ def _generate_mar(
                 days=day
             )
 
-            if scheduled < not_before:
+            if scheduled < given_from:
                 continue
             # Skip the scheduled-grid slot if it is within 90min of the STAT
             # ad-hoc dose to avoid a double administration back-to-back.
@@ -1366,10 +1373,11 @@ def _generate_mar(
                 count("mar_hold.lactate")
                 status, hold_reason = "held", aki_response_rules().lactate_hold.reason
 
-            # The early side of the jitter does not move a dose before its order.
+            # The early side of the jitter does not move a dose before its order
+            # (or before ``administer_from``).
             actual = (
                 max(
-                    not_before,
+                    given_from,
                     scheduled
                     + timedelta(
                         minutes=determinism.sha_normal(f"{_mar_salt}|jitter", MAR_JITTER_MEAN_MIN, MAR_JITTER_STD_MIN)
