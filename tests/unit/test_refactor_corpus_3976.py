@@ -41,6 +41,19 @@ _FORCED_KEYS = {
 }
 _DELIVERY_KEYS = {"id", "kind", "count", "mother_age", "delivered_at", "snapshot_date", "countries", "expect"}
 _OUTCOME_KEYS = {"id", "kind", "count", "mother_ages", "years", "countries", "expect"}
+_LIPID_FOLLOWUP_KEYS = {
+    "id",
+    "kind",
+    "chronic_conditions",
+    "statin",
+    "statin_dose",
+    "age",
+    "panel_ldl",
+    "visits",
+    "profiles",
+    "countries",
+    "expect",
+}
 _PATH = re.compile(r"^[a-z_]+(\.[A-Za-z0-9_]+)+$")
 
 
@@ -80,6 +93,16 @@ def test_delivery_scenarios_have_only_delivery_keys():
     assert deliveries
     for s in deliveries:
         assert set(s) <= _DELIVERY_KEYS, set(s) - _DELIVERY_KEYS
+
+
+@pytest.mark.unit
+def test_lipid_followup_scenarios_have_only_their_keys_and_dated_visits():
+    scenarios = [s for s in SCENARIOS if s.get("kind") == "lipid_followup"]
+    assert scenarios
+    for s in scenarios:
+        assert set(s) <= _LIPID_FOLLOWUP_KEYS, set(s) - _LIPID_FOLLOWUP_KEYS
+        assert s["visits"] == sorted(s["visits"])
+        assert s["panel_ldl"] > 0
 
 
 @pytest.mark.unit
