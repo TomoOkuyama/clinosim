@@ -23,8 +23,6 @@ from __future__ import annotations
 
 from collections import defaultdict
 from datetime import datetime
-from functools import cache
-from pathlib import Path
 from typing import Any, NamedTuple
 
 from clinosim.codes import display as registry_display
@@ -40,8 +38,8 @@ from clinosim.locale.localized import language_slot, localized_field
 from clinosim.modules._shared import get_attr_or_key
 from clinosim.modules.imaging.engine import (
     RADIOLOGY_REPORT_ID_PREFIX,
-    ImagingImpressionKeywords,
     _resolve_imaging_procedure_code_key,
+    imaging_impression_keywords,
     load_body_sites,
 )
 from clinosim.modules.order.panel_grouping import load_panel_definitions
@@ -79,7 +77,6 @@ from clinosim.modules.output.fhir_r4.lib.ids import (
 )
 from clinosim.modules.output.fhir_r4.lib.localization import localize_fixed_label
 from clinosim.modules.output.fhir_r4.lib.profile_meta import profile_meta
-from clinosim.reference_data import load_reference_yaml
 from clinosim.types.encounter import OrderType
 
 # === Radiology DR constants (Tier 1 #2 PR1) ===
@@ -416,23 +413,8 @@ _ABNORMAL_LAB_FLAGS: frozenset[str] = frozenset({"H", "L", "HH", "LL", "A", "AA"
 # impression such as "急性期異常所見を認めず" because the prior
 # substring search matched "異常" and "認め" without noticing the
 # negation. Case-insensitive on the ASCII patterns.
-@cache
-def _imaging_impression_keywords() -> dict[str, tuple[str, ...]]:
-    """Load `reference_data/imaging-impression-keywords.yaml` as
-    `{"normal": (...), "abnormal": (...)}`."""
-
-    raw = load_reference_yaml(
-        Path(__file__).resolve().parents[3] / "imaging" / "reference_data" / "imaging-impression-keywords.yaml"
-    )
-    ImagingImpressionKeywords.model_validate(raw)
-    return {
-        "normal": tuple(str(p) for p in (raw.get("normal") or []) if isinstance(p, str)),
-        "abnormal": tuple(str(p) for p in (raw.get("abnormal") or []) if isinstance(p, str)),
-    }
-
-
 def _imaging_normal_impression_patterns() -> tuple[str, ...]:
-    return _imaging_impression_keywords()["normal"]
+    return imaging_impression_keywords()["normal"]
 
 
 # Radiology impression phrases that flag the report as Abnormal. Consulted
@@ -449,7 +431,7 @@ def _imaging_normal_impression_patterns() -> tuple[str, ...]:
 # The extended list captures the descriptor-only impressions that
 # radiologists use for chronic parenchymal disease.
 def _imaging_abnormal_impression_patterns() -> tuple[str, ...]:
-    return _imaging_impression_keywords()["abnormal"]
+    return imaging_impression_keywords()["abnormal"]
 
 
 def _derive_imaging_conclusion_code(impression_text: str, lang: str) -> dict:

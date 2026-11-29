@@ -47,6 +47,11 @@ Governing spec: [`configuration-and-reference-data-spec.ja.md`](configuration-an
 | `clinosim/datafiles.py` `data_metadata(path)` | データ YAML の `metadata` ヘッダ (出典・版・ライセンス)。 |
 | `clinosim/modules/document/reference_data_loaders.py` `load_document_data_yaml(filename)` | document の小さな登録表 2 つ(`chronic_soap_templates.yaml` と `hedging_phrases.yaml`)を、モデルで検証してキャッシュ付きで読む (他のファイル名は `KeyError`。他の document の YAML は同じモジュールに専用のローダーがある)。 |
 | `clinosim/reference_data.py` `load_reference_yaml(path)` | コピーを返すキャッシュ付き読み込み。データを組み替える呼び出し側向け。 |
+| `clinosim/modules/disease/reference_ids.py` `known_disease_ids()` / `disease_yaml_path(disease_id)` | reference YAML を持つ疾患 id (ファイル名のみ・何も load しない・ファイル名順) と 1 件のパス。import 時 validator や enumerate コマンドなど他モジュールが疾患 id を検査・列挙する方法。`disease/reference_data` を glob しない。 |
+| `clinosim/modules/encounter/reference_ids.py` `known_condition_ids()` / `encounter_yaml_path(condition_id)` | ED / 外来の condition id について同じもの。 |
+| `clinosim/modules/observation/lab_panels.py` `lab_panels_yaml_path()` / `LabPanels` / `load_lab_panels()` | 検査パネルの唯一の定義ファイルとそのスキーマ。結果生成 (observation)・order のグルーピング・FHIR DiagnosticReport が読む。 |
+| `clinosim/modules/imaging/engine.py` `imaging_impression_keywords()` | 放射線読影所見の正常・異常の語句 (`imaging-impression-keywords.yaml`)。検証済み。FHIR の DiagnosticReport がここから読む。 |
+| `clinosim/modules/pediatric/calendar.py` `pediatric_schedule_labels()` | `pediatric_schedule.yaml` に現れる全 `disease_id`。event 参照 validator が小児受診のラベルをここから読む。 |
 | `clinosim/age_bands.py` `parse_age_band` / `parse_closed_age_band` / `age_band_covers` | `"18-49"`、`"85+"` などの年齢帯キーの解析と判定。 |
 | `clinosim/age_bands.py` `find_age_band(keys, age)` / `lookup_age_band(table, age, default)` | 年齢から年齢帯キーまたは値を引く。`if age < 18` のような境界のハードコードは禁止。 |
 | `clinosim/age_bands.py` `find_age_band_or_last(keys, age)` | `age` を含む年齢帯、無ければ最後の帯 (最後の帯が受け皿の表向け)。 |

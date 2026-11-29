@@ -251,7 +251,8 @@ from clinosim.modules.order.label_dose import within_label  # (name, frequency, 
 - **Panel YAML**: [`observation/reference_data/lab_panels.yaml`](../observation/reference_data/lab_panels.yaml)
   — panel は本来「発注概念」のため `output/reference_data/` から
   ここに移動。header コメントに priority tuple が列挙されており
-  import 時に cross-verify (Pydantic model `LabPanels`)。
+  import 時に cross-verify (Pydantic model `LabPanels`。`PANEL_PRIORITY_ORDER` とともに
+  observation module の `observation/lab_panels.py` が持つ)。
 - **Timing threshold** (Issue #637 4-file sweep):
   - [`_lab_result_timing.py`](_lab_result_timing.py) — STAT vs
     routine base delay、夜勤の翌朝 deferral 挙動、urgency 乗数。

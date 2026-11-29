@@ -27,6 +27,8 @@ from clinosim.codes.procedures import (
 from clinosim.countries import country_slot
 from clinosim.datafiles import load_data_yaml
 from clinosim.locale.loader import load_care_practice, load_code_mapping
+from clinosim.modules.disease import known_disease_ids
+from clinosim.modules.encounter import known_condition_ids
 from clinosim.modules.procedure._bedside_thresholds import (
     BEDSIDE_DURATION_MEAN_MIN,
     BEDSIDE_DURATION_MIN_MIN,
@@ -402,8 +404,7 @@ class _Rule(BaseModel):
     @classmethod
     def _known_diseases(cls, diseases: list[str]) -> list[str]:
         # Matching is exact, so an unknown id would never fire (Issue #2526).
-        modules = Path(__file__).resolve().parents[1]
-        known = {p.stem for d in ("disease", "encounter") for p in (modules / d / "reference_data").glob("*.yaml")}
+        known = {*known_disease_ids(), *known_condition_ids()}
         unknown = sorted(set(diseases) - known)
         if unknown:
             raise ValueError(f"procedure_rules.yaml: unknown disease / ED condition ids {unknown}")

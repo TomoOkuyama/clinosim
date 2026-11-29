@@ -82,7 +82,7 @@
 
 ## Public API
 
-`__init__.py` は時間許容表 (Issue #3983) を export する。protocol と engine の名前は各 submodule から import:
+`__init__.py` は時間許容表 (Issue #3983) と reference ファイルの accessor を export する。protocol と engine の名前は各 submodule から import:
 
 ```python
 from clinosim.modules.encounter import (
@@ -91,6 +91,8 @@ from clinosim.modules.encounter import (
     TemporalAllowance,               # 1 件の許容 (item 種別、時間、basis、理由) の Pydantic model
     TemporalAllowanceTable,          # reference_data/rules/temporal_allowances.yaml の Pydantic model
     load_temporal_allowances,        # () -> dict[item_class, ItemClassAllowances]  (@lru_cache=1)
+    known_condition_ids,             # () -> tuple[str, ...]: reference YAML を持つ全 condition id (ファイル名順、何も load しない)
+    encounter_yaml_path,             # (condition_id) -> その id の reference YAML の Path
 )
 
 from clinosim.modules.encounter.engine import (

@@ -19,6 +19,7 @@ from clinosim.datafiles import load_validated_yaml
 from clinosim.locale.i18n import t
 from clinosim.locale.localized import normalize_lang
 from clinosim.modules._shared import get_attr_or_key as _o
+from clinosim.modules.disease import known_disease_ids
 
 if TYPE_CHECKING:
     from clinosim.types.document import NarrativeContext
@@ -37,8 +38,8 @@ class _RespiratoryGroup(BaseModel):
     def _valid(self) -> _RespiratoryGroup:
         if "en" not in self.dyspnea_terms or not self.dyspnea_terms["en"]:
             raise ValueError("progress_symptoms.yaml: dyspnea_terms need English terms")
-        disease_dir = Path(__file__).resolve().parents[2] / "disease" / "reference_data"
-        unknown = sorted(d for d in self.diseases if not (disease_dir / f"{d}.yaml").exists())
+        known = set(known_disease_ids())
+        unknown = sorted(d for d in self.diseases if d not in known)
         if unknown:
             raise ValueError(f"progress_symptoms.yaml: unknown disease ids {unknown}")
         return self

@@ -91,7 +91,7 @@ and
 
 ## Public API
 
-`__init__.py` exports the temporal allowance table (Issue #3983); the
+`__init__.py` exports the temporal allowance table (Issue #3983) and the reference-file accessors; the
 protocol and engine names are imported from their submodules:
 
 ```python
@@ -101,6 +101,8 @@ from clinosim.modules.encounter import (
     TemporalAllowance,               # Pydantic model of one allowance (item class, hours, basis, reason)
     TemporalAllowanceTable,          # Pydantic model of reference_data/rules/temporal_allowances.yaml
     load_temporal_allowances,        # () -> dict[item_class, ItemClassAllowances]  (@lru_cache=1)
+    known_condition_ids,             # () -> tuple[str, ...]: every condition id with a reference YAML, in file-name order (loads nothing)
+    encounter_yaml_path,             # (condition_id) -> Path of that id's reference YAML
 )
 
 from clinosim.modules.encounter.engine import (

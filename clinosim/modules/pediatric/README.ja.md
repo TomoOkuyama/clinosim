@@ -36,6 +36,7 @@ from clinosim.modules.pediatric.calendar import (
     generate_pediatric_events,   # (person, year, prng, schedule=None, *, country: str | None) -> list[LifeEvent]
     place_vaccination_visit,     # 接種期間内の予防接種受診日 (Issue #2974)
     catch_up_visit_reasons,      # () -> キャッチアップ受診のラベル (全言語) の frozenset (Issue #3282)
+    pediatric_schedule_labels,   # () -> pediatric_schedule.yaml の全 disease_id の frozenset (event-ref validator が読む)
     pediatric_presentation,      # (visit_id) -> Presentation | None (急性受診のみ)
     Presentation,                # 急性受診 1 件の臨床像を表す pydantic model
 )

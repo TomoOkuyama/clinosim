@@ -18,12 +18,10 @@ string's shape:
 from __future__ import annotations
 
 from functools import cache
-from pathlib import Path
 from typing import Literal
 
 from clinosim.codes import code_exists
 from clinosim.codes.icd10 import is_icd10_shaped
-from clinosim.datafiles import load_data_yaml
 from clinosim.fired_counters import count
 
 EventRefKind = Literal["disease", "encounter", "icd", "label"]
@@ -40,28 +38,12 @@ EVENT_LABELS: frozenset[str] = frozenset(
     }
 )
 
-_PEDIATRIC_SCHEDULE = (
-    Path(__file__).resolve().parents[2] / "modules" / "pediatric" / "reference_data" / "pediatric_schedule.yaml"
-)
-
 
 @cache
 def _pediatric_labels() -> frozenset[str]:
-    raw = load_data_yaml(_PEDIATRIC_SCHEDULE) or {}
-    found: set[str] = set()
+    from clinosim.modules.pediatric.calendar import pediatric_schedule_labels
 
-    def walk(node: object) -> None:
-        if isinstance(node, dict):
-            if isinstance(node.get("disease_id"), str):
-                found.add(node["disease_id"])
-            for v in node.values():
-                walk(v)
-        elif isinstance(node, list):
-            for v in node:
-                walk(v)
-
-    walk(raw)
-    return frozenset(found)
+    return pediatric_schedule_labels()
 
 
 @cache

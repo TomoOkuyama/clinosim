@@ -78,6 +78,14 @@ from clinosim.modules.observation.engine import (
     medications_in_effect,               # (home_medications, medication_orders=None, admission_date=None, current_day=None) -> list
 )
 
+# 唯一の検査パネル定義 (lab_panels.yaml): 場所とスキーマ
+from clinosim.modules.observation.lab_panels import (
+    lab_panels_yaml_path,                # () -> lab_panels.yaml の Path (order のグルーピングと FHIR 出力も同じファイルを読む)
+    load_lab_panels,                     # () -> {panel: 定義} (@lru_cache、検証済み。order.load_panel_definitions も同じ dict を返す)
+    LabPanels,                           # ファイルの Pydantic model (パネル順、LOINC、英語表示、構成項目)
+    PANEL_PRIORITY_ORDER,                # パネルのグルーピング優先順
+)
+
 # 看護 flowsheet
 from clinosim.modules.observation.nursing import (
     compute_news2,                       # (vs: dict) -> int
@@ -216,6 +224,7 @@ from clinosim.modules.observation.microbiology import (
 clinosim/modules/observation/
   __init__.py                        空
   engine.py                          lab canonicalisation + result 生成
+  lab_panels.py                      lab_panels.yaml のパス・スキーマ・パネル優先順
   nursing.py                         NEWS2 / GCS / Braden / Morse compute_* 関数
   nursing_enricher.py                POST_RECORDS enricher (enrich_nursing)
   microbiology.py                    culture + susceptibility + antibiogram

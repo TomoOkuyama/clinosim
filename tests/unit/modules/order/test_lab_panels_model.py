@@ -9,13 +9,13 @@ from typing import Any
 import pytest
 
 from clinosim.datafiles import load_data_yaml
-from clinosim.modules.order.panel_grouping import _PANEL_YAML, LabPanels
+from clinosim.modules.observation.lab_panels import LabPanels, lab_panels_yaml_path
 
 pytestmark = pytest.mark.unit
 
 
 def _shipped() -> dict[str, Any]:
-    return copy.deepcopy(load_data_yaml(_PANEL_YAML))
+    return copy.deepcopy(load_data_yaml(lab_panels_yaml_path()))
 
 
 def _reordered(d: dict[str, Any]) -> None:

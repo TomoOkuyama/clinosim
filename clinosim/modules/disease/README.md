@@ -94,10 +94,16 @@ slice list): [`docs/reference/oncology-obstetric-service-lines.md`](../../../doc
 
 ## Public API
 
-`__init__.py` is empty; consumers import directly from the four
+`__init__.py` exports the two reference-file accessors; consumers import everything else directly from the
 submodules:
 
 ```python
+# Reference-file accessors (file names only: nothing is loaded; safe in import-time validators)
+from clinosim.modules.disease import (
+    known_disease_ids,            # () -> tuple[str, ...]: every disease id with a reference YAML, in file-name order
+    disease_yaml_path,            # (disease_id) -> Path of that id's reference YAML
+)
+
 # Schema + loaders
 from clinosim.modules.disease.protocol import (
     DiseaseProtocol,

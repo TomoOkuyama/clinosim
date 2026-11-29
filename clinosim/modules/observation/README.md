@@ -86,6 +86,14 @@ from clinosim.modules.observation.engine import (
     medications_in_effect,               # (home_medications, medication_orders=None, admission_date=None, current_day=None) -> list
 )
 
+# The one lab-panel definition (lab_panels.yaml): location and schema
+from clinosim.modules.observation.lab_panels import (
+    lab_panels_yaml_path,                # () -> Path of lab_panels.yaml (order grouping and FHIR output read the same file)
+    load_lab_panels,                     # () -> {panel: definition} (@lru_cache, validated; order.load_panel_definitions returns the same dict)
+    LabPanels,                           # Pydantic model of the file (panel order, LOINC, English display, components)
+    PANEL_PRIORITY_ORDER,                # the grouping priority of the panels
+)
+
 # Nursing flowsheet
 from clinosim.modules.observation.nursing import (
     compute_news2,                       # (vs: dict) -> int

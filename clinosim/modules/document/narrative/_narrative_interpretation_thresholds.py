@@ -27,6 +27,7 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from clinosim.countries import country_slot
 from clinosim.datafiles import load_validated_yaml
+from clinosim.modules.disease import known_disease_ids
 
 __all__ = [
     "ChronicControlTargets",
@@ -446,8 +447,8 @@ class ProgressVitalsRules(BaseModel):
         no_english = sorted(d for d, text in self.pain_sites.items() if "en" not in text or not text["en"].strip())
         if no_english:
             raise ValueError(f"progress_vitals.yaml: pain sites without English text {no_english}")
-        disease_dir = Path(__file__).resolve().parents[2] / "disease" / "reference_data"
-        unknown = sorted(d for d in self.pain_sites if not (disease_dir / f"{d}.yaml").exists())
+        known = set(known_disease_ids())
+        unknown = sorted(d for d in self.pain_sites if d not in known)
         if unknown:
             raise ValueError(f"progress_vitals.yaml: unknown disease ids {unknown}")
         return self

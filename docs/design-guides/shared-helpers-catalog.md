@@ -47,6 +47,11 @@ Governing spec: [`configuration-and-reference-data-spec.md`](configuration-and-r
 | `clinosim/datafiles.py` `data_metadata(path)` | The `metadata` header (source, version, licence) of a data YAML. |
 | `clinosim/modules/document/reference_data_loaders.py` `load_document_data_yaml(filename)` | Cached, model-validated read of the two small document registries, `chronic_soap_templates.yaml` and `hedging_phrases.yaml` (any other file name raises `KeyError`; the other document YAMLs have their own loaders in the same module). |
 | `clinosim/reference_data.py` `load_reference_yaml(path)` | Cached reader that returns a copy, for callers that reshape the data. |
+| `clinosim/modules/disease/reference_ids.py` `known_disease_ids()` / `disease_yaml_path(disease_id)` | The disease ids that have a reference YAML (file names only, nothing loaded, file-name order) and the path of one; the way an import-time validator, the enumerate command or any other module checks or lists disease ids. Never glob `disease/reference_data`. |
+| `clinosim/modules/encounter/reference_ids.py` `known_condition_ids()` / `encounter_yaml_path(condition_id)` | The same for ED / outpatient condition ids. |
+| `clinosim/modules/observation/lab_panels.py` `lab_panels_yaml_path()` / `LabPanels` / `load_lab_panels()` | The one lab-panel definition file and its schema, read by result generation (observation), order grouping and the FHIR diagnostic report. |
+| `clinosim/modules/imaging/engine.py` `imaging_impression_keywords()` | The normal / abnormal radiology impression phrases (`imaging-impression-keywords.yaml`), validated; the FHIR diagnostic report reads them here. |
+| `clinosim/modules/pediatric/calendar.py` `pediatric_schedule_labels()` | Every `disease_id` named in `pediatric_schedule.yaml`; the event-reference validator reads the pediatric visit labels here. |
 | `clinosim/age_bands.py` `parse_age_band` / `parse_closed_age_band` / `age_band_covers` | Parse and test age-band keys such as `"18-49"` and `"85+"`. |
 | `clinosim/age_bands.py` `find_age_band(keys, age)` / `lookup_age_band(table, age, default)` | Resolve an age to its band key or value. Hard-coded `if age < 18` cut-offs are forbidden. |
 | `clinosim/age_bands.py` `find_age_band_or_last(keys, age)` | The band covering `age`, else the last band (tables whose last band is the catch-all). |
