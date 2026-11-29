@@ -79,9 +79,10 @@ def test_late_stat_order_gets_no_next_day_slot_inside_the_first_dose_window() ->
 
 
 def test_a_next_day_slot_outside_the_window_is_still_given() -> None:
-    # Ordered 21:00 after the 16:00 slot: first dose 21:30-22:00, more than
-    # 90 minutes before the 00:00 slot, which is given.
-    ordered = datetime(2024, 6, 18, 21, 0)
+    # Ordered 19:00 after the 16:00 slot: first dose 19:30-20:00, at least
+    # half the 8-hour interval (Issue #4109: the window of a q8h order is
+    # 4 hours) before the 00:00 slot, which is given.
+    ordered = datetime(2024, 6, 18, 19, 0)
     doses = _doses(_order(ordered), range(3, 5))
     assert doses[1].scheduled_datetime == datetime(2024, 6, 19, 0, 0)
 

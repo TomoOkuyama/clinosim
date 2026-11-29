@@ -12,6 +12,7 @@ of golden cohorts is the required acceptance for the extraction.
 from __future__ import annotations
 
 __all__ = [
+    "MAR_FIRST_DOSE_SPACING_FRACTION_OF_INTERVAL",
     "MAR_JITTER_MEAN_MIN",
     "MAR_JITTER_STD_MIN",
     "MAR_PATIENT_REFUSAL_PROBABILITY",
@@ -42,7 +43,19 @@ MAR_STAT_DUPLICATE_AVOIDANCE_WINDOW_SEC: int = 5400
 scheduled-grid slot is skipped to avoid double-administration.
 5400 s = 90 min — half of the standard q3h medication interval,
 which prevents back-to-back doses without disrupting the q6/q8/q12h
-grid downstream."""
+grid downstream. It is the floor of the first-dose spacing
+(:data:`MAR_FIRST_DOSE_SPACING_FRACTION_OF_INTERVAL`, Issue #4109)."""
+
+MAR_FIRST_DOSE_SPACING_FRACTION_OF_INTERVAL: float = 0.5
+"""Fraction of the order's dosing interval after a first dose given off the
+schedule (a STAT first dose, the first dose of an order placed after every
+slot of its day, the first dose at the start of an oral switch) within which
+the next scheduled slot of the same order is not given (Issue #4109); the
+schedule resumes at the following slot. Basis: modelling choice, not a cited
+source — it models the nursing practice of retiming after an off-schedule
+dose (a dose due sooner than half an interval after the previous one is
+omitted). :data:`MAR_STAT_DUPLICATE_AVOIDANCE_WINDOW_SEC` stays the floor, so
+an interval shorter than three hours keeps the 90-minute window."""
 
 
 # ---------------------------------------------------------------------------
