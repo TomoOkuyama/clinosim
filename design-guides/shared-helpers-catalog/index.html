@@ -3106,6 +3106,10 @@
 <td>The one rule for E11.9 beside a diabetic complication code at every emit site (Conditions, <code>Encounter.diagnosis</code>, visit principal, problem lists); the CIF keeps E11.9.</td>
 </tr>
 <tr>
+<td><code>clinosim/modules/population/person_identity.py</code> <code>load_name_data(country)</code> / <code>sample_given_name(name_data, sex, rng)</code> / <code>generate_phone(addr_data, phone_type, rng)</code></td>
+<td>The locale name pool, one given-name draw and one phone number of the country's pattern: the one sampler behind the population generator, the newborn's given name and the emergency contact (Issue #4005).</td>
+</tr>
+<tr>
 <td><code>clinosim/modules/staff/engine.py</code> <code>assign_ed_physician(roster, stay_id)</code></td>
 <td>The emergency physician of the ED phase of a stay admitted through the ED (stable, RNG-free); never copy the stay's attending onto the ED phase.</td>
 </tr>

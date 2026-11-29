@@ -3837,7 +3837,7 @@ URI 等)を hard-coded literal で書かないこと。<strong>writer 側 module
 - ❌ <code>random.random()</code> / stdlib <code>random</code> / module-level 可変 global を使わない (AD-16; DET-4 の <code>_prev_diet</code> が反面教師)。
 - ❌ core dispatch (<code>_build_bundle</code>, <code>run_beta</code>, CLI <code>--format</code>) を編集しない — registry で拡張する。
 - ❌ 共有型を engine 内に定義しない。新規モジュールの <code>__init__.py</code> を空のままにせず public API を export する。
-- ❌ private 関数 (<code>_sample_given_name</code> 等) を他モジュールから import しない (MOD-7/TYP-5) — locale の public utility に昇格させる。
+- ❌ private 関数 (<code>_sample_occupation</code> 等) を他モジュールから import しない (MOD-7/TYP-5) — locale の public utility に昇格させる。
 - ❌ コードを fabricate しない / <code>except Exception: pass</code> で YAML エラーを握り潰さない (CODES-7)。
 - ❌ output adapter で <code>ctx.country</code> を捨てない。<code>determine_flag()</code> 呼び出しで <code>country=</code> を渡し忘れない。
 - ❌ venue ごとに baseline 値や lookup table を別定義して乖離させない (DUP-1)。</p>
