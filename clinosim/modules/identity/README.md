@@ -49,6 +49,11 @@ from clinosim.modules.identity import (
 from clinosim.modules.identity.assign import (
     assign_identity_for_person,  # (registry, person, country, master_seed) -> None (mutates; newborns)
 )
+from clinosim.modules.identity.copay import (
+    age_gate_config,             # (country) -> dict[str, int]  identity.yaml age gates (Issue #4009)
+    age_on,                      # (dob, when) -> int  age in whole years on a date
+    category_copay_pct,          # (dob, on, patient_id, category, country) -> int  copay_rule "category_rate"
+)
 ```
 
 Two internal Protocol types are the extension seam:
@@ -143,6 +148,7 @@ clinosim/modules/identity/
   __init__.py                     public API (get_provider + assign_identities)
   assign.py                       assign_identities POST_POPULATION pass + assign_identity_for_person (newborns)
   base.py                         ResidentLike + IdentityProvider Protocols
+  copay.py                        age_on / age_gate_config / category_copay_pct (copay_rule "category_rate", Issue #4009)
   generators.py                   my_number / mod10 / insurer_number / …
   registry.py                     country → provider dispatch (country profile)
   providers/

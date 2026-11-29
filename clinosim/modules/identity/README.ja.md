@@ -45,6 +45,11 @@ from clinosim.modules.identity import (
 from clinosim.modules.identity.assign import (
     assign_identity_for_person,  # (registry, person, country, master_seed) -> None (mutate、新生児用)
 )
+from clinosim.modules.identity.copay import (
+    age_gate_config,             # (country) -> dict[str, int]  identity.yaml の年齢ゲート (Issue #4009)
+    age_on,                      # (dob, when) -> int  ある日の満年齢
+    category_copay_pct,          # (dob, on, patient_id, category, country) -> int  copay_rule "category_rate"
+)
 ```
 
 拡張の seam となる Protocol 型は 2 つ:
@@ -134,6 +139,7 @@ clinosim/modules/identity/
   __init__.py                     公開 API (get_provider + assign_identities)
   assign.py                       assign_identities POST_POPULATION パス + assign_identity_for_person (新生児)
   base.py                         ResidentLike + IdentityProvider Protocol
+  copay.py                        age_on / age_gate_config / category_copay_pct (copay_rule "category_rate"、Issue #4009)
   generators.py                   my_number / mod10 / insurer_number / …
   registry.py                     国 → provider dispatch (国プロファイル)
   providers/

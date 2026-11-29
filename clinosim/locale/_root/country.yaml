@@ -57,6 +57,6 @@ implementations:
   # protocol_drug_order_code): "catalog_code" is the drug catalog's code in the
   # profile's drug code system.
   drug_order_code: catalog_code
-  # Coverage copay percentage (clinosim/modules/output/fhir_r4/demographics/
-  # patient.py): "category_rate" reads identity.yaml copay.by_category.
+  # Coverage copay percentage (clinosim/modules/identity/copay.py):
+  # "category_rate" reads identity.yaml copay.by_category.
   copay_rule: category_rate

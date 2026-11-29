@@ -26,7 +26,7 @@ builder が唯一の emit path。
   Coverage を誕生日で分ける。JP の自己負担割合 `costToBeneficiary` は年齢と
   1 人ごとの所得区分で identity.yaml `copay` から決める
   (`clinosim/countries/jp/copay.py`、Issue #3016。他国は保険区分別
-  `category_copay_pct`。国プロファイルの `copay_rule` が選ぶ、Issue #3194))
+  `clinosim.modules.identity.copay.category_copay_pct`。国プロファイルの `copay_rule` が選ぶ、Issue #3194))
   + occupation
   Observation (`_build_occupation_observation`);
   `_bb_related_person` + `_build_emergency_contact_related_person`

@@ -12,6 +12,8 @@ from datetime import date
 
 from clinosim.country_profile import register_implementation
 from clinosim.fired_counters import count
+from clinosim.locale.loader import load_identity_config
+from clinosim.modules.identity.copay import age_gate_config, age_on, category_copay_pct
 
 
 def _jp_school_entry(dob: date) -> date:
@@ -33,11 +35,9 @@ def jp_income_quantile(patient_id: str) -> float:
 def jp_copay_pct(dob: date, on: date, income_q: float, country: str) -> int:
     """JP 一部負担金割合 (%) on ``on`` (Issue #3016), from identity.yaml ``copay``:
     by age (school entry, 70, 75) and, from 70, by the income quantile."""
-    from clinosim.modules.output.fhir_r4.demographics.patient import _age_gate_config, _age_on, _identity_cfg
-
-    cfg = _identity_cfg(country).get("copay", {}) or {}
-    late_age = _age_gate_config(country)["late_elderly_min_age"]
-    age = _age_on(dob, on)
+    cfg = load_identity_config(country).get("copay", {}) or {}
+    late_age = age_gate_config(country)["late_elderly_min_age"]
+    age = age_on(dob, on)
     if age >= late_age:
         count("copay.jp.late_elderly")
         le = cfg["late_elderly"]
@@ -63,7 +63,5 @@ def jp_copay_rule(dob: date | None, on: date, patient_id: str, category: str, co
     """The JP copay percentage of ``patient_id`` on ``on``."""
     count("copay.jp.category_fallback", when=not dob)
     if not dob:
-        from clinosim.modules.output.fhir_r4.demographics.patient import category_copay_pct
-
         return category_copay_pct(dob, on, patient_id, category, country)
     return jp_copay_pct(dob, on, jp_income_quantile(patient_id), country)
