@@ -840,7 +840,7 @@ def activate_patient(
     current_meds = [_m for _m in current_meds if not _log_allergy_skip(_m.drug_name, allergies, _home_med_skip_log)]
     # Issue #2717: an anticoagulated patient with chronic coronary disease is
     # not kept on dual antiplatelet therapy as well (no triple therapy).
-    from clinosim.simulator.discharge_rx import limit_triple_antithrombotic
+    from clinosim.modules.drug_safety import limit_triple_antithrombotic
 
     _as_items: list[dict] = [
         {"drug_name": m.drug_name, "drug_name_ja": m.drug_name_ja, "dose": m.dose, "duration_days": 28}

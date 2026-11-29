@@ -122,7 +122,9 @@ drug_safety.japanese_display("Aspirin")   # → "アスピリン"
 `rule_kind` (verdict の `rule_id` が allergy / disease / interaction の
 どの種別か)、ACS 抗血栓計画の helper `acs_plan_action`,
 `acs_plan_verdict`, `acs_plan_p2y12_alternative`,
-`acs_plan_p2y12_names`、型
+`acs_plan_p2y12_names`、抗血栓 3 剤併用の退院時制限
+`limit_triple_antithrombotic` (`engine.py`、Issue #4004。退院時処方と
+常用薬の有効化から呼ばれる)、型
 `SafetyVerdict`, `SafetySkipEntry`, `Severity`, `SEVERITY_RANK`
 (`clinosim.types.drug_safety` を `verdict.py` 経由で再 export)、
 `AlternativeDrug` (`engine.py`)、`DemographicVerdict`
