@@ -11,7 +11,7 @@
 # active ingredient is already in `drugs.yaml` (sodium_bicarbonate,
 # insulin, calcitonin, ofloxacin, normal_saline, …) — these entries
 # are not drug identities but narrative display decorations the
-# `_localize_drug_name` free-text helper looks up when a non-canonical
+# `localize_drug_name_for_country` free-text helper looks up when a non-canonical
 # string appears in the generated text.
 #
 # This catalog is the semantic home for those display variants. Loader

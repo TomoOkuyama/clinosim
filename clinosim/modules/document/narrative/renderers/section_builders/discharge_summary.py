@@ -317,11 +317,11 @@ def build_discharge_medications(generator: TemplateNarrativeGenerator, ctx: Narr
         # v9 (2026-08-17 evening): apply JA katakana localization to
         # drug_name. v11 review found 9/11 discharge_summary carried
         # English drug tokens ("Furosemide 20mg PO daily") because
-        # this builder never routed through _localize_drug_name.
+        # this builder never routed through localize_drug_name_for_country.
         # Phase 1c-6 (Category F, 2026-09-23): route dose / route /
-        # frequency fields through ``_localize_dosage_terms`` on JA
+        # frequency fields through ``localize_dosage_terms`` on JA
         # output so 「20mg PO daily」 → 「20mg 経口 1日1回」. Pre-
-        # fix, `_localize_drug_name` translated dosage terms only
+        # fix, `localize_drug_name_for_country` translated dosage terms only
         # when they appeared inside the drug_name string; the
         # separate ``dose`` / ``route`` / ``frequency`` fields on
         # ``PrescriptionRecord.items`` were concatenated raw, so
@@ -332,7 +332,7 @@ def build_discharge_medications(generator: TemplateNarrativeGenerator, ctx: Narr
         # locale-specific data pipeline. `localize_drug_name` is
         # a lang-aware wrapper that returns input verbatim for
         # any lang without a lookup table (today: any
-        # non-`"ja"`); `_localize_dosage_terms` is already
+        # non-`"ja"`); `localize_dosage_terms` is already
         # lang-aware. Single code path across locales.
         display = administered_drug_label(med, lang)
 

@@ -42,19 +42,19 @@ from clinosim.locale.localized import normalize_lang
 _SOURCE_LANG = "en"
 
 __all__ = [
-    "_DOSAGE_PATTERNS_CACHE",
-    "_DRUG_PATTERNS_CACHE",
-    "_drug_name_patterns",
-    "_localize_dosage_terms",
-    "_localize_drug_name",
-    "_localize_rate_adjustment",
-    "_split_rate_adjustment_suffix",
+    "DOSAGE_PATTERNS_CACHE",
+    "DRUG_PATTERNS_CACHE",
+    "drug_name_patterns",
     "localize_allergen_name",
+    "localize_dosage_terms",
     "localize_dose_text",
     "localize_drug_name",
+    "localize_drug_name_for_country",
     "localize_free_text",
     "localize_procedure_name",
+    "localize_rate_adjustment",
     "lookup_procedure_phrase",
+    "split_rate_adjustment_suffix",
 ]
 
 
@@ -64,10 +64,10 @@ __all__ = [
 # `id()` differs, and the compiled-pattern rebuild kicks in. Phase 1d-3
 # widened the cache key to include ``lang`` so future non-JA locales share
 # the same cache without collisions.
-_DOSAGE_PATTERNS_CACHE: dict[tuple[int, str], tuple[object, tuple[tuple[re.Pattern[str], str], ...]]] = {}
+DOSAGE_PATTERNS_CACHE: dict[tuple[int, str], tuple[object, tuple[tuple[re.Pattern[str], str], ...]]] = {}
 # Value keeps the table itself: an ``id`` is reused once its object is freed
 # (a test's ``cache_clear()``), so a hit must also be the same table object.
-_DRUG_PATTERNS_CACHE: dict[int, tuple[dict[str, str], tuple[tuple[re.Pattern[str], str], ...]]] = {}
+DRUG_PATTERNS_CACHE: dict[int, tuple[dict[str, str], tuple[tuple[re.Pattern[str], str], ...]]] = {}
 
 
 # An all-upper-case term of at most this many letters is an abbreviation (PRN,
@@ -79,7 +79,7 @@ def _dosage_term_patterns(lang: str = "ja") -> tuple[tuple[re.Pattern[str], str]
     """Pre-compile med-term (category + term) regex patterns once per process.
 
     Pre-#1062 the sort + ``re.compile`` ran on every
-    ``_localize_dosage_terms`` call — 183 terms × 104,581 calls on a JP
+    ``localize_dosage_terms`` call — 183 terms × 104,581 calls on a JP
     p=1000 sim = ~19M compile operations, ~45s wall. Sorting
     descending-by-length once and returning the compiled patterns as a
     tuple lets the hot-path skip both.
@@ -87,13 +87,13 @@ def _dosage_term_patterns(lang: str = "ja") -> tuple[tuple[re.Pattern[str], str]
     Phase 1d-3 (2026-09-23): the per-language display is resolved via
     ``resolve_localized_display`` at compile time (not per-call), so
     adding a new locale extends the YAML with ``<lang>: <display>`` and
-    ``_localize_dosage_terms(text, "<lang>")`` picks it up. An entry
+    ``localize_dosage_terms(text, "<lang>")`` picks it up. An entry
     with no ``<lang>`` slot and no ``en`` slot is dropped from the
     pattern list (nothing to substitute for that language).
     """
     tables = _load_med_terms()
     cache_key = (id(tables), lang)
-    hit = _DOSAGE_PATTERNS_CACHE.get(cache_key)
+    hit = DOSAGE_PATTERNS_CACHE.get(cache_key)
     if hit is not None and hit[0] is tables:
         return hit[1]
     patterns: list[tuple[re.Pattern[str], str]] = []
@@ -115,11 +115,11 @@ def _dosage_term_patterns(lang: str = "ja") -> tuple[tuple[re.Pattern[str], str]
         else:
             patterns.append((re.compile(r"(?i)\b" + re.escape(term) + r"\b"), display))
     compiled = tuple(patterns)
-    _DOSAGE_PATTERNS_CACHE[cache_key] = (tables, compiled)
+    DOSAGE_PATTERNS_CACHE[cache_key] = (tables, compiled)
     return compiled
 
 
-def _localize_dosage_terms(text: str, lang: str = "ja") -> str:
+def localize_dosage_terms(text: str, lang: str = "ja") -> str:
     """Translate common medical abbreviations and dosage terms to the
     target language. Word-level replacements with case-insensitive
     matching for common terms.
@@ -149,7 +149,7 @@ _RATE_ADJUSTMENT_SUFFIX_RE = re.compile(
 )
 
 
-def _split_rate_adjustment_suffix(drug_name: str) -> tuple[str, str]:
+def split_rate_adjustment_suffix(drug_name: str) -> tuple[str, str]:
     """Split a drug display name into (base_drug_name, rate_adjustment_note).
 
     Returns ("", "") for empty input; returns (drug_name, "") when no
@@ -157,11 +157,11 @@ def _split_rate_adjustment_suffix(drug_name: str) -> tuple[str, str]:
 
     Examples::
 
-        >>> _split_rate_adjustment_suffix("Unfractionated_Heparin increase_rate_by_20%")
+        >>> split_rate_adjustment_suffix("Unfractionated_Heparin increase_rate_by_20%")
         ('Unfractionated_Heparin', 'increase rate by 20%')
-        >>> _split_rate_adjustment_suffix("Norepinephrine decrease rate by 15%")
+        >>> split_rate_adjustment_suffix("Norepinephrine decrease rate by 15%")
         ('Norepinephrine', 'decrease rate by 15%')
-        >>> _split_rate_adjustment_suffix("Acetaminophen 500mg PO")
+        >>> split_rate_adjustment_suffix("Acetaminophen 500mg PO")
         ('Acetaminophen 500mg PO', '')
     """
     if not drug_name:
@@ -175,9 +175,9 @@ def _split_rate_adjustment_suffix(drug_name: str) -> tuple[str, str]:
     return base, f"{direction} rate by {percent}%"
 
 
-def _localize_rate_adjustment(note_en: str, country: str) -> str:
+def localize_rate_adjustment(note_en: str, country: str) -> str:
     """Localize an English rate-adjustment note produced by
-    ``_split_rate_adjustment_suffix`` into the country's language.
+    ``split_rate_adjustment_suffix`` into the country's language.
 
     Returns the input unchanged for English output, empty notes, or a
     language without the phrase (Issue #2273: "not US" is not "Japanese").
@@ -191,13 +191,13 @@ def _localize_rate_adjustment(note_en: str, country: str) -> str:
     return t(f"module_text.rate_{m.group(1).lower()}", lang, pct=m.group(2)) or note_en
 
 
-def _drug_name_patterns(ja_dict: dict[str, str] | None = None) -> tuple[tuple[re.Pattern[str], str], ...]:
+def drug_name_patterns(ja_dict: dict[str, str] | None = None) -> tuple[tuple[re.Pattern[str], str], ...]:
     """Pre-compile the name substring regex list once per table (longest
     first, so the longest match wins). Pre-#1062 the sort + ``re.compile`` ran
     on every call — ~21M compile operations on a JP p=1000 sim. Keyed on the
     table object's ``id`` so a test's ``cache_clear()`` rebuilds it."""
     table = _load_drug_display_dict() if ja_dict is None else ja_dict
-    cached = _DRUG_PATTERNS_CACHE.get(id(table))
+    cached = DRUG_PATTERNS_CACHE.get(id(table))
     if cached is not None and cached[0] is table:
         return cached[1]
     # Issue #3232: word-edge lookarounds instead of ``\b``, so a name that
@@ -208,7 +208,7 @@ def _drug_name_patterns(ja_dict: dict[str, str] | None = None) -> tuple[tuple[re
         (re.compile(r"(?i)(?<!\w)" + re.escape(k) + r"(?!\w)"), v)
         for k, v in sorted(table.items(), key=lambda x: -len(x[0]))
     )
-    _DRUG_PATTERNS_CACHE[id(table)] = (table, compiled)
+    DRUG_PATTERNS_CACHE[id(table)] = (table, compiled)
     return compiled
 
 
@@ -224,14 +224,14 @@ def _translate(text: str, table: dict[str, str], lang: str, *, keep_named: bool 
     normalized = text.replace("_", " ")
     hit = table.get(normalized.lower())
     if hit:
-        return _localize_dosage_terms(hit, lang)
+        return localize_dosage_terms(hit, lang)
     cleaned = normalized.split(":", 1)[1].strip() if ":" in normalized else normalized
     hit = table.get(cleaned.lower())
     if hit:
-        return _localize_dosage_terms(hit, lang)
+        return localize_dosage_terms(hit, lang)
     result = normalized
     changed = False
-    for pattern, value in _drug_name_patterns(table):
+    for pattern, value in drug_name_patterns(table):
         if keep_named and value in normalized:
             continue
         new_result, n = pattern.subn(value, result)
@@ -239,8 +239,8 @@ def _translate(text: str, table: dict[str, str], lang: str, *, keep_named: bool 
             result = new_result
             changed = True
     if changed or result != text:
-        return _localize_dosage_terms(result, lang).strip()
-    return _localize_dosage_terms(text, lang).strip()
+        return localize_dosage_terms(result, lang).strip()
+    return localize_dosage_terms(text, lang).strip()
 
 
 def _target_lang(lang: str) -> str | None:
@@ -296,10 +296,10 @@ def localize_dose_text(text: str, lang: str) -> str:
         note = t(f"module_text.rate_{m.group(1).lower()}", code, pct=m.group(2))
         if note:
             return note
-    return _localize_dosage_terms(text, code)
+    return localize_dosage_terms(text, code)
 
 
-def _localize_drug_name(drug_name: str, country: str) -> str:
+def localize_drug_name_for_country(drug_name: str, country: str) -> str:
     """A drug name / medication order string in the country's language, over
     the drug table only (Issue #2408); unchanged for English output."""
     return localize_drug_name(drug_name, lang_for(country))
@@ -317,7 +317,7 @@ def localize_drug_name(drug_name: str, lang: str) -> str:
         return drug_name
     # Issue #3025: a rate-adjustment notation ("Heparin increase_rate_by_20%")
     # reads as the instruction in the output language.
-    base, rate_note = _split_rate_adjustment_suffix(drug_name)
+    base, rate_note = split_rate_adjustment_suffix(drug_name)
     if rate_note:
         m = re.match(r"^(increase|decrease) rate by (\d+)%$", rate_note)
         note = t(f"module_text.rate_{m.group(1)}", normalize_lang(lang), pct=m.group(2)) if m else rate_note
@@ -325,7 +325,7 @@ def localize_drug_name(drug_name: str, lang: str) -> str:
     if target is None:
         # Issue #2650: English keeps the name but spells out a protocol slug
         # ("IV_fluid: NS" -> "IV fluids: NS") from the med_terms ``en`` slots.
-        return _localize_dosage_terms(drug_name, normalize_lang(lang))
+        return localize_dosage_terms(drug_name, normalize_lang(lang))
     # Issue #3398: a supportive order filed as a drug order ("type: detail")
     # with a phrase of its own reads as that phrase, not as a word-by-word
     # substitution.
@@ -381,15 +381,15 @@ def localize_procedure_name(name: str, lang: str) -> str:
     if target is None:
         # Issue #2627: English spells out a protocol slug ("IV_access: ..." ->
         # "IV access: ...") like drug names do (Issue #2650).
-        return _localize_dosage_terms(name, normalize_lang(lang))
+        return localize_dosage_terms(name, normalize_lang(lang))
     # Issue #3398: the whole "type: detail" key is tried before the leading
     # type is translated, or such a key could never match.
     hit = lookup_procedure_phrase(name, target)
     if hit:
-        return _localize_dosage_terms(hit, target)
+        return localize_dosage_terms(hit, target)
     typed = _ORDER_TYPE_PREFIX.match(name)
     if typed:
-        category = _localize_dosage_terms(typed.group(1), target)
+        category = localize_dosage_terms(typed.group(1), target)
         if category != typed.group(1):
             return category
     # Issue #3025: a leading procedure slug ("compression_stocking: ...")
@@ -397,7 +397,7 @@ def localize_procedure_name(name: str, lang: str) -> str:
     # translate it word by word.
     lead = _LEADING_SLUG.match(name)
     if lead:
-        named = _localize_dosage_terms(lead.group(0), target)
+        named = localize_dosage_terms(lead.group(0), target)
         if named != lead.group(0):
             name = named + name[lead.end() :]
     return localize_free_text(name, target)

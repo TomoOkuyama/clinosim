@@ -12,7 +12,7 @@ _fhir_hai via ``system_key_for``.
 import pytest
 
 from clinosim.locale.loader import map_diagnosis_code
-from clinosim.modules.output.fhir_r4.lib.localization import _localize_drug_name
+from clinosim.modules.output.fhir_r4.lib.localization import localize_drug_name_for_country
 
 pytestmark = pytest.mark.unit
 
@@ -33,9 +33,9 @@ def test_diagnosis_mapping_is_identity_for_jp_any_case(country):
 @pytest.mark.parametrize("country", ["US", "us"])
 def test_drug_name_stays_english_for_us_any_case(country):
     # US output must be 100% English — a lowercase "us" must not JP-localize.
-    assert _localize_drug_name("aspirin", country) == "aspirin"
+    assert localize_drug_name_for_country("aspirin", country) == "aspirin"
 
 
 @pytest.mark.parametrize("country", ["JP", "jp"])
 def test_drug_name_localizes_for_jp_any_case(country):
-    assert _localize_drug_name("aspirin", country) == "アスピリン"
+    assert localize_drug_name_for_country("aspirin", country) == "アスピリン"

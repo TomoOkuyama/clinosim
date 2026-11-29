@@ -6,7 +6,7 @@ import re
 
 import pytest
 
-from clinosim.locale.free_text import _localize_dosage_terms
+from clinosim.locale.free_text import localize_dosage_terms
 from clinosim.modules.output.fhir_r4.lib.dosage import build_dosage_instruction, build_route_concept
 
 pytestmark = pytest.mark.unit
@@ -16,7 +16,7 @@ _ENGLISH = re.compile(r"\b(?!mg\b|kg\b|mL\b|BCG\b|INR\b|CrCl\b|TICE\b|Connaught\
 
 def test_a_jp_intravesical_bcg_order_has_japanese_route_and_dose_text() -> None:
     assert build_route_concept("intravesical", "JP")["text"] == "膀胱内注入"
-    text = _localize_dosage_terms("1 vial (81mg TICE / 27mg Connaught)", "ja")
+    text = localize_dosage_terms("1 vial (81mg TICE / 27mg Connaught)", "ja")
     assert "バイアル" in text and not _ENGLISH.search(text), text
 
 
@@ -30,20 +30,20 @@ def test_a_jp_intravesical_bcg_order_has_japanese_route_and_dose_text() -> None:
     ],
 )
 def test_regimen_dose_text_reads_in_japanese(dose: str, expected: str) -> None:
-    text = _localize_dosage_terms(dose, "ja")
+    text = localize_dosage_terms(dose, "ja")
     assert expected in text and not _ENGLISH.search(text), text
-    assert _localize_dosage_terms(dose, "en") == dose
+    assert localize_dosage_terms(dose, "en") == dose
 
 
 @pytest.mark.parametrize(("freq", "ja"), [("WEEKLY", "週1回"), ("MONTHLY", "4週毎"), ("NIGHTLY", "就寝前")])
 def test_a_jp_dose_frequency_is_japanese(freq: str, ja: str) -> None:
     order = {"display_name": "X", "dose_quantity": 35.0, "dose_unit": "mg", "route": "PO", "frequency": freq}
     assert ja in build_dosage_instruction(order, "JP")["text"]
-    assert ja in _localize_dosage_terms(f"35.0mg {freq}", "ja")
+    assert ja in localize_dosage_terms(f"35.0mg {freq}", "ja")
 
 
 def test_topical_reads_in_japanese_on_an_administration() -> None:
-    assert "外用" in _localize_dosage_terms("topical", "ja")
+    assert "外用" in localize_dosage_terms("topical", "ja")
 
 
 @pytest.mark.parametrize(("status", "ja"), [("active", "有効"), ("stopped", "中止"), ("cancelled", "取消")])

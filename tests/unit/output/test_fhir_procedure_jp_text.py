@@ -16,7 +16,7 @@ The composite English text (assembled at
 output. iris4h-ai's Clinical Cockpit displayed English protocol text on
 what should be a Japanese procedures chart.
 
-The fix runs the fallback display through ``_localize_dosage_terms`` on
+The fix runs the fallback display through ``localize_dosage_terms`` on
 JP output — sibling to the JP-localization already applied to
 MedicationRequest / MedicationAdministration display text.
 """
@@ -49,7 +49,7 @@ def _proc(display_name: str) -> dict[str, object]:
     }
 
 
-# === JP output: composite text translated via _localize_dosage_terms ===
+# === JP output: composite text translated via localize_dosage_terms ===
 
 
 def test_jp_o2_supportive_procedure_gets_japanese_prefix() -> None:
@@ -109,15 +109,15 @@ def test_jp_already_japanese_display_is_idempotent() -> None:
     # Simulate: proc has a procedure_code that resolves to already_jp;
     # we can achieve this via primary_code fallback. Simpler: exercise
     # the localizer helper directly.
-    from clinosim.modules.output.fhir_r4.lib.localization import _localize_dosage_terms
+    from clinosim.modules.output.fhir_r4.lib.localization import localize_dosage_terms
 
-    assert _localize_dosage_terms(already_jp) == already_jp
+    assert localize_dosage_terms(already_jp) == already_jp
 
 
 # === Issue #861: order-derived Procedure.code.text JA localization ===
 #
 # Three CIF Order.display_name templates hit the inline_bb.py:697 emit
-# site (`_code_text = _localize_drug_name(display, ctx.country)`) without
+# site (`_code_text = localize_drug_name_for_country(display, ctx.country)`) without
 # any yaml entry pre-#861, so they shipped as English on JP output:
 #
 #   - "compression stocking: Graduated compression stocking on unaffected leg"  (8 recs)
@@ -126,7 +126,7 @@ def test_jp_already_japanese_display_is_idempotent() -> None:
 #
 # Total 15 / 3,011 Procedure resources (0.50%). Fix: add drug_names_ja.yaml
 # entries for the cleaned form (post-":" split) so the existing
-# _localize_drug_name step-2 (strip-prefix + exact-match) resolves them.
+# localize_drug_name_for_country step-2 (strip-prefix + exact-match) resolves them.
 
 
 def test_jp_localize_compression_stocking_full_string() -> None:
@@ -152,7 +152,7 @@ def test_jp_localize_cervical_collar_full_string() -> None:
 
 def test_jp_localize_emergent_dialysis_stat() -> None:
     """No ``:`` prefix here — the exact-match on the whole normalized string
-    resolves at step 1 of _localize_drug_name."""
+    resolves at step 1 of localize_drug_name_for_country."""
     from clinosim.locale.free_text import localize_procedure_name
     from clinosim.locale.loader import load_narrative_display_dict
 

@@ -52,10 +52,10 @@ from clinosim.modules.output.fhir_r4.lib.jp_profiles import (
     JP_MEDICATION_RP_GROUP_NUMBER_SYSTEM,
 )
 from clinosim.modules.output.fhir_r4.lib.localization import (
-    _localize_drug_name,
-    _localize_rate_adjustment,
-    _split_rate_adjustment_suffix,
     localize_dose_text,
+    localize_drug_name_for_country,
+    localize_rate_adjustment,
+    split_rate_adjustment_suffix,
 )
 from clinosim.modules.output.fhir_r4.lib.profile_meta import declared_profiles, profile_meta
 from clinosim.types.encounter import ACUTE_COURSE, ACUTE_COURSE_MAX_DAYS
@@ -620,8 +620,8 @@ def _resolve_medication_concept(
     # adjustment suffix (disease YAML pattern for Day-N drip rate changes) so
     # the medicationCodeableConcept.text stays as a clean drug name and the
     # adjustment note can be appended to dosageInstruction.
-    drug_name_clean, rate_adjustment_note = _split_rate_adjustment_suffix(drug_name_clean)
-    drug_name = _localize_drug_name(drug_name_clean, country)
+    drug_name_clean, rate_adjustment_note = split_rate_adjustment_suffix(drug_name_clean)
+    drug_name = localize_drug_name_for_country(drug_name_clean, country)
     # Strip dose info to get base drug name for code lookup (use cleaned name)
     base_name = drug_name_clean.split(" ")[0] if drug_name_clean else ""
 
@@ -734,7 +734,7 @@ def _resolve_medication_concept(
     # below the loop, the longest multi-word JA-dict-mappable prefix).
     # It is the drug name without usage tokens, which is what
     # ``.text`` requires.
-    clean_drug_name = _localize_drug_name(base_name, country) if base_name else drug_name
+    clean_drug_name = localize_drug_name_for_country(base_name, country) if base_name else drug_name
     display = code_lookup(drug_system_key, code_value, lang) if code_value else clean_drug_name
     if display == code_value:
         display = clean_drug_name
@@ -1136,7 +1136,7 @@ def _build_medication_request(
     # continuous-infusion adjustment intent (e.g. "increase rate by 20%") lives
     # in dosageInstruction where it belongs — not in medicationCodeableConcept.text.
     if rate_adjustment_note:
-        rate_note_localized = _localize_rate_adjustment(rate_adjustment_note, country)
+        rate_note_localized = localize_rate_adjustment(rate_adjustment_note, country)
         if dosage is None:
             dosage = {"text": rate_note_localized}
         else:
@@ -1579,7 +1579,7 @@ def _build_ma_dosage_block(
     # Attach rate-adjustment note peeled off drug_name to dose_text so
     # continuous-infusion titration intent surfaces in the dosage record.
     if rate_adjustment_note:
-        rate_note_localized = _localize_rate_adjustment(rate_adjustment_note, country)
+        rate_note_localized = localize_rate_adjustment(rate_adjustment_note, country)
         dose_text = f"{dose_text} ({rate_note_localized})".strip() if dose_text.strip() else rate_note_localized
     # Issue #472: localize at the assignment only — `dose_text` itself stays English
     # because the continuous-infusion detection below (is_continuous_infusion) matches English markers.
@@ -1753,8 +1753,8 @@ def _build_medication_admin(
     """
     drug_name_raw = mar.get("drug_name", "")
     drug_name_clean, _protocol_category = strip_protocol_prefix(drug_name_raw)
-    drug_name_clean, rate_adjustment_note = _split_rate_adjustment_suffix(drug_name_clean)
-    drug_name = _localize_drug_name(drug_name_clean, country)
+    drug_name_clean, rate_adjustment_note = split_rate_adjustment_suffix(drug_name_clean)
+    drug_name = localize_drug_name_for_country(drug_name_clean, country)
     country_code = _country_code(country)
     # Issue #2749: an administration's drug is coded by the one resolver its
     # MedicationRequest uses (name matching, catalog identity, JP product by

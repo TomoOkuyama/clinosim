@@ -8,7 +8,7 @@
 # "Dialysis", "Ventilation", "Interventional procedures", "Procedures
 # (ED)", "Procedures (order-derived)", and "PE/DVT treatment" comment
 # blocks. They are not drugs; the mapping was tactically placed in that
-# file because `_localize_drug_name` is the generic string-translation
+# file because `localize_drug_name_for_country` is the generic string-translation
 # helper the FHIR Procedure emit path (`procedures/procedures.py`) falls
 # back to when no SNOMED/CPT/K-code binding is available.
 #
@@ -20,7 +20,7 @@
 # Order.display_name / ProcedureRecord.description across disease YAMLs
 # that have no authoritative code (SNOMED / CPT / JP K-code) binding yet.
 # Keys use the exact form the CIF ships; the emit-time normalizer at
-# `_localize_drug_name` strips "_" → " " and a leading "key:" prefix
+# `localize_drug_name_for_country` strips "_" → " " and a leading "key:" prefix
 # before lookup.
 #
 # Non-goals:
@@ -121,7 +121,7 @@ procedures:
   # The 3 order-derived Procedure kinds whose CIF Order.display_name
   # ships as "key: description" and hit the FHIR emit site at
   # clinosim/modules/output/fhir_r4/lib/inline_bb.py:697 without any
-  # JA localization prior to this addition. `_localize_drug_name` strips
+  # JA localization prior to this addition. `localize_drug_name_for_country` strips
   # the "key:" prefix and looks up the cleaned form here, so the entries
   # below key on the post-strip form.
   Graduated compression stocking on unaffected leg: {ja: "弾性ストッキング(患側外・段階的圧迫)"}

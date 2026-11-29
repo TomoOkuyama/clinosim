@@ -23,13 +23,13 @@ from clinosim.locale.table import LocalizedTable
 # expose the private-name loader aliases so mypy's strict export
 # check passes at fhir_r4_adapter.py's import site.
 __all__ = [
-    "_DOSAGE_PATTERNS_CACHE",
-    "_DRUG_PATTERNS_CACHE",
-    "_drug_name_patterns",
-    "_localize_dosage_terms",
-    "_localize_drug_name",
-    "_localize_rate_adjustment",
-    "_split_rate_adjustment_suffix",
+    "DOSAGE_PATTERNS_CACHE",
+    "DRUG_PATTERNS_CACHE",
+    "drug_name_patterns",
+    "localize_dosage_terms",
+    "localize_drug_name_for_country",
+    "localize_rate_adjustment",
+    "split_rate_adjustment_suffix",
     "localize_dose_text",
     "localize_drug_name",
     "_load_department_display",
@@ -49,15 +49,15 @@ __all__ = [
 # The free-text translator moved to the locale layer (Issue #2367); these
 # names are re-exported for the FHIR emitters and their tests.
 from clinosim.locale.free_text import (  # noqa: E402
-    _DOSAGE_PATTERNS_CACHE,
-    _DRUG_PATTERNS_CACHE,
-    _drug_name_patterns,
-    _localize_dosage_terms,
-    _localize_drug_name,
-    _localize_rate_adjustment,
-    _split_rate_adjustment_suffix,
+    DOSAGE_PATTERNS_CACHE,
+    DRUG_PATTERNS_CACHE,
+    drug_name_patterns,
+    localize_dosage_terms,
     localize_dose_text,
     localize_drug_name,
+    localize_drug_name_for_country,
+    localize_rate_adjustment,
+    split_rate_adjustment_suffix,
 )
 
 
@@ -93,10 +93,10 @@ def _procedure_display(code: str, lang: str, fallback: str = "") -> str:
 # `common.py::_validate_route_maps()` checks the `route` keys at import time.
 def _fhir_text_table(section: str) -> LocalizedTable:
     from clinosim.locale.loader import load_fhir_text_translations
-    from clinosim.locale.table import _section
+    from clinosim.locale.table import section_table
 
     return LocalizedTable(
-        f"fhir_text_translations.{section}", _section(load_fhir_text_translations, section), "translation-table"
+        f"fhir_text_translations.{section}", section_table(load_fhir_text_translations, section), "translation-table"
     )
 
 

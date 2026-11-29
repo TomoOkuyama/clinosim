@@ -20,7 +20,7 @@ localized form.
 from __future__ import annotations
 
 from clinosim.locale.loader import load_narrative_display_dict
-from clinosim.modules.output.fhir_r4.lib.localization import _localize_drug_name
+from clinosim.modules.output.fhir_r4.lib.localization import localize_drug_name_for_country
 
 # --- localizer resolves the multi-word product-family names ---
 
@@ -43,19 +43,19 @@ def test_localize_multi_word_drug_names_hit_ja_dict():
         ("ICS/LABA inhaler", "吸入ステロイド／β2刺激薬配合吸入剤"),
     ]
     for en, expected_ja in cases:
-        result = _localize_drug_name(en, "JP")
+        result = localize_drug_name_for_country(en, "JP")
         assert result == expected_ja, f"{en!r}: got {result!r}"
 
 
 def test_localize_ics_laba_short_form():
     """`ICS/LABA` (short form, appears in narrative text) also resolves."""
-    assert _localize_drug_name("ICS/LABA", "JP") == "吸入ステロイド／β2刺激薬配合"
+    assert localize_drug_name_for_country("ICS/LABA", "JP") == "吸入ステロイド／β2刺激薬配合"
 
 
 def test_localize_us_passes_through():
     """US output must not localize."""
     for en in ("Cefcapene pivoxil", "Magnesium sulfate", "Regular insulin"):
-        assert _localize_drug_name(en, "US") == en
+        assert localize_drug_name_for_country(en, "US") == en
 
 
 # --- drug_names_ja.yaml integrity ---

@@ -18,7 +18,7 @@ from types import SimpleNamespace
 import pytest
 import yaml
 
-from clinosim.locale.free_text import _split_rate_adjustment_suffix
+from clinosim.locale.free_text import split_rate_adjustment_suffix
 from clinosim.modules import drug_safety
 from clinosim.modules.document.narrative._safety_skips import safety_skip_line
 from clinosim.modules.document.narrative.context import _build_safety_skips
@@ -187,7 +187,7 @@ def test_heparin_rate_change_entries_are_declared_adjustments(disease: str) -> N
     for entry in entries:
         assert entry.get("adjusts_active") is True
         # The rate-change notation the display layer localizes (not translated word by word).
-        assert _split_rate_adjustment_suffix(f"Heparin {entry['dose']}")[1]
+        assert split_rate_adjustment_suffix(f"Heparin {entry['dose']}")[1]
 
 
 # --- drug-condition verdicts name the condition -----------------------------

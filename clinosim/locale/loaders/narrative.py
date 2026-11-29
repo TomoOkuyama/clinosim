@@ -330,9 +330,9 @@ def load_vocabulary() -> dict[str, dict[str, dict[str, str]]]:
 
 def _bundle_table(stem: str, loader: Any, section: str) -> Any:
     """The ``LocalizedTable`` of one section of a label bundle (Issue #2471)."""
-    from clinosim.locale.table import LocalizedTable, _section
+    from clinosim.locale.table import LocalizedTable, section_table
 
-    return LocalizedTable(f"{stem}.{section}", _section(loader, section))
+    return LocalizedTable(f"{stem}.{section}", section_table(loader, section))
 
 
 def vocab_display(vocab: str, slug: str, lang: str, *, fallback: str = "") -> str:

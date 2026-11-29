@@ -10,7 +10,7 @@ import pytest
 
 from clinosim.modules.document.narrative import _hedging
 from clinosim.modules.document.narrative.renderers.section_builders import discharge_summary
-from clinosim.modules.output.fhir_r4.lib.localization import _localize_drug_name, _localize_rate_adjustment
+from clinosim.modules.output.fhir_r4.lib.localization import localize_drug_name_for_country, localize_rate_adjustment
 from clinosim.simulator import daily_loop, discharge_rx
 
 pytestmark = pytest.mark.unit
@@ -18,12 +18,12 @@ pytestmark = pytest.mark.unit
 
 @pytest.mark.parametrize("country", ["FR", "DE", ""])
 def test_drug_and_rate_localizers_keep_english_outside_jp(country: str) -> None:
-    assert _localize_drug_name("Acetaminophen", country) == "Acetaminophen"
-    assert _localize_rate_adjustment("increase rate by 10%", country) == "increase rate by 10%"
+    assert localize_drug_name_for_country("Acetaminophen", country) == "Acetaminophen"
+    assert localize_rate_adjustment("increase rate by 10%", country) == "increase rate by 10%"
 
 
 def test_drug_localizer_still_translates_for_jp() -> None:
-    assert _localize_drug_name("Acetaminophen", "JP") != "Acetaminophen"
+    assert localize_drug_name_for_country("Acetaminophen", "JP") != "Acetaminophen"
 
 
 def _generator(instructions: dict) -> SimpleNamespace:

@@ -34,7 +34,7 @@ def test_no_lazy_localizer_thunks_remain() -> None:
 
 
 def test_fhir_layer_reexports_the_same_functions() -> None:
-    assert localization._localize_drug_name is free_text._localize_drug_name
+    assert localization.localize_drug_name_for_country is free_text.localize_drug_name_for_country
     assert localization.localize_drug_name is free_text.localize_drug_name
 
 
