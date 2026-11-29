@@ -98,7 +98,11 @@ clinosim は **ロジックをコードに、定数・変数・パラメータ�
   BaseModel(AD-18)、runtime = `@dataclass`)。モジュールの外に出ない private な型 (自モジュールの
   参照 YAML を検証する Pydantic モデル (`_models.py` か loader の隣) と内部用の補助型) はモジュール内に
   置いてよい。2 つ目のモジュールが必要とした時点で `clinosim/types/` に移す。
-- **Public API = module `__init__.py` で export したものだけ**。
+- **Public API = module の先頭 `_` を持たない submodule の、先頭 `_` を持たない名前。module README の
+  `## Public API` に列挙する。** `__init__.py` は使いやすい一部を re-export してよく、全面 re-export は
+  必須ではない (cycle を避けている遅延 import が eager になる)。`engine.py` が import してよいのは
+  `## Dependencies` に宣言した module の public API だけ。リポジトリ外のコードは `clinosim.api` だけを使う。
+  強制しているのは private 名の規則だけ (§2.1 の規則 3)。
 - コメントは「コードが示せない制約」だけを書く。変更の経緯説明・自明な説明は書かない。
 
 ## 2. アーキテクチャ不変則(データフロー)

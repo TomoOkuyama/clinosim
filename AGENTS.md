@@ -123,7 +123,7 @@ decides whether a profile-mandated structure is emitted. See
 
 Follow [`implementation-rules.md`](docs/design-guides/implementation-rules.md)
 (Python 3.11+, ruff with line length 120, mypy, types in `clinosim/types/`,
-public API = `__init__.py` exports, determinism, canonical helpers, loader
+public API = non-underscore submodule names listed in the module README `## Public API` (external code: `clinosim.api`), determinism, canonical helpers, loader
 conventions, verification gates). Before writing any small utility, look it
 up in the [shared-helpers catalog](docs/design-guides/shared-helpers-catalog.md).
 Every change to codes, display text or localization follows
