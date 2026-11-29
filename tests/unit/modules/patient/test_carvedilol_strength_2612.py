@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from clinosim.modules.patient.activator import _derive_home_medications
+from clinosim.modules.patient.activator import derive_home_medications
 from clinosim.types.patient import ChronicCondition
 
 pytestmark = pytest.mark.unit
@@ -13,7 +13,7 @@ pytestmark = pytest.mark.unit
 def _carvedilol_doses(country: str) -> set[str]:
     doses: set[str] = set()
     for i in range(40):
-        meds = _derive_home_medications(
+        meds = derive_home_medications(
             [ChronicCondition(code="I50", system="icd-10-cm")], country=country, patient_id=f"pt-hf-{i}"
         )
         doses |= {m.dose for m in meds if (m.drug_name or "").lower() == "carvedilol"}
@@ -32,7 +32,7 @@ def test_the_same_patients_get_carvedilol_in_both_countries() -> None:
         return [
             any(
                 (m.drug_name or "").lower() == "carvedilol"
-                for m in _derive_home_medications(
+                for m in derive_home_medications(
                     [ChronicCondition(code="I50", system="icd-10-cm")], country=country, patient_id=f"pt-hf-{i}"
                 )
             )

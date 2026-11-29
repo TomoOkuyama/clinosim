@@ -310,7 +310,7 @@ simulator/engine.py: run_beta()
       ├── generate_monthly_events()   ─ population/engine.py (月ごと)
       ├── EDSlotSampler               ─ phases/_ed_slot.py (月ごとの ED slot)
       └── EventQueue dispatch → activate_patient()  ─ patient/activator.py (per person、cache で exactly-once)
-            ├── _derive_home_medications()  ─ locale/shared/chronic_medications.yaml
+            ├── derive_home_medications()  ─ locale/shared/chronic_medications.yaml
             └── PatientProfile 完成 (chronic_conditions、smoking_status、alcohol_use 等)
 ```
 

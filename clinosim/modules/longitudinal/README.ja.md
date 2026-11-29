@@ -38,7 +38,7 @@ from clinosim.modules.longitudinal import (
 - `clinosim.modules.longitudinal.loader` — yaml → `AttributeSpec`。
 - `clinosim.types.population.PersonRecord` — mutation target、`clinosim.types.longitudinal` — `YearSnapshot`、`clinosim.types.patient` — `ChronicCondition`, `HomeMedication`。
 - `clinosim.seeding` — `longitudinal_event_seed` (分離 event stream)、`clinosim.determinism` — `default_rng`。
-- `clinosim.modules.patient.activator` — `_derive_home_medications` (lazy import。新規 ICD 獲得時の base 常用薬)。
+- `clinosim.modules.patient.activator` — `derive_home_medications` (lazy import。新規 ICD 獲得時の base 常用薬)。
 - `clinosim.modules.drug_safety` — `discharge_reconciliation_rules`, `check_candidate_against_active` (lazy import。既に服用中の class と重複する新規薬は追加しない)。
 - `clinosim.modules.population.condition_mutex` — `apply_depression_mutex` (lazy import。F33 onset で F32 を除去)。
 - `clinosim.locale.loader` — `load_chronic_medications`、`clinosim.codes.drugs` — `drug_key`, `find_drug`。

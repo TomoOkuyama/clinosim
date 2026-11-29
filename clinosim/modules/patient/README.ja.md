@@ -80,6 +80,8 @@ from clinosim.modules.patient.activator import (
 )
 ```
 
+他 package が必要とする脳卒中後遺症の stage table (`I69_3_STAGES`, `I69_3_STAGE_WEIGHTS`, `I69_1_STAGE_WEIGHTS`) は `clinosim.modules.patient.stroke_sequela_stages` の public 名 (Issue #4129)。`_severity_activation` は private のまま。常用薬 sampler `activator.derive_home_medications` も public (longitudinal engine が呼ぶ)。
+
 ## 決定論
 
 - **`ENRICHER_SEED_OFFSETS` にサブ seed 未登録**。本モジュールは
@@ -93,7 +95,7 @@ from clinosim.modules.patient.activator import (
   `rng.choice(p=…)` を使い、weight vector は import 時に合計 1.0 に
   validation 済み (`_severity_activation.py`)。previous inline literal
   を named tuple に置換する変更は byte-diff clean。
-- 常用薬付与 (`_derive_home_medications`) は caller の `rng` を
+- 常用薬付与 (`derive_home_medications`) は caller の `rng` を
   消費しない: `seeding.chronic_medication_seed(patient_id)` (chemo
   regimen は `chemotherapy_regimen_seed(patient_id, code)`) で seed
   した per-patient sub-RNG を使うため、(patient, conditions, country,
@@ -221,6 +223,7 @@ clinosim/modules/patient/
   _patient_activator_thresholds.py     named threshold (478 LOC, Issue #637)
   _marital.py                          配偶関係と緊急連絡先の続柄 (locale marital_status.yaml、Issue #3189)
   _severity_activation.py              慢性疾患 stage + severity table (Issue #637 PR-D)
+  stroke_sequela_stages.py             public な I69.x mRS stage label + weight (Issue #4129)
   medication_timeline.py               ある日に服用中の常用薬 (Issue #3199)
   test_patient.py                      決定論的 create_test_patient() fixture
   reference_data/

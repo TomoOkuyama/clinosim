@@ -7,7 +7,7 @@ Capecitabine as an oral chronic home medication — Capecitabine is a
 doubles the fluoropyrimidine exposure (severe mucositis, hand-foot
 syndrome, myelosuppression, cardiotoxicity).
 
-Mechanism: ``_derive_home_medications`` queries the same
+Mechanism: ``derive_home_medications`` queries the same
 ``chemotherapy_regimen_seed(patient_id, cancer_code)`` sub-RNG that
 ``_chemo_cycle_events`` consumes to decide whether the patient carries
 an active regimen, then zeroes the ``probability`` of any chronic med
@@ -24,7 +24,7 @@ from dataclasses import dataclass
 import numpy as np
 
 from clinosim.locale.loader import load_chemo_regimens
-from clinosim.modules.patient.activator import _derive_home_medications
+from clinosim.modules.patient.activator import derive_home_medications
 from clinosim.modules.population.engine import pick_active_chemo_regimen
 from clinosim.seeding import chemotherapy_regimen_seed
 
@@ -62,7 +62,7 @@ def test_folfox_active_c18_patients_never_get_capecitabine():
         f"expected >=20 FOLFOX-positive C18 pts in 500 sweep (probability=0.25), got {len(folfox_pids)}"
     )
     for pid in folfox_pids:
-        meds = _derive_home_medications(
+        meds = derive_home_medications(
             [_Cond(code="C18")],
             country="US",
             patient_id=pid,
@@ -84,7 +84,7 @@ def test_no_active_regimen_c18_patients_still_get_capecitabine_at_expected_rate(
     n_cape = 0
     for i in range(n_sweep):
         pid = f"pt-1329-rate-{i:06d}"
-        meds = _derive_home_medications(
+        meds = derive_home_medications(
             [_Cond(code="C18")],
             country="US",
             patient_id=pid,
@@ -104,7 +104,7 @@ def test_no_active_regimen_c18_patients_still_get_capecitabine_at_expected_rate(
 
 def test_pick_active_chemo_regimen_returns_shared_regimen_dict():
     """Both call sites (``_chemo_cycle_events`` and
-    ``_derive_home_medications``) query the helper on the same
+    ``derive_home_medications``) query the helper on the same
     ``chemotherapy_regimen_seed(patient_id, cancer_code)`` sub-RNG, so
     they observe identical regimen assignments. Sanity-check the
     round trip on one known FOLFOX-positive patient id."""

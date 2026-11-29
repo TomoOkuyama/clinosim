@@ -26,7 +26,7 @@
 # slice will expand them into per-day records.
 # ``contains_drug_classes`` on each regimen exposes the drug classes an
 # active regimen represents so the chronic-med sampler
-# (`patient/activator._derive_home_medications`) can gate mutually-
+# (`patient/activator.derive_home_medications`) can gate mutually-
 # exclusive oral home meds. First consumer (Issue #1329): fluoropyrimidine
 # — a patient on active FOLFOX must not also receive Capecitabine (oral
 # 5-FU pro-drug) as a chronic home med (double 5-FU exposure).

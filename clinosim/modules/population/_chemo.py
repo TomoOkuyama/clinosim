@@ -31,7 +31,7 @@ def pick_active_chemo_regimen(
     when the patient falls into the surveillance-only residual mass.
 
     Kept as a stand-alone helper so both call sites — ``_chemo_cycle_events``
-    (cycle event scheduling) and ``patient/activator._derive_home_medications``
+    (cycle event scheduling) and ``patient/activator.derive_home_medications``
     (chronic-med active-regimen mutex, Issue #1329) — share exactly one
     implementation of the Bernoulli envelope walk. Callers create their own
     ``determinism.default_rng(chemotherapy_regimen_seed(person_id, code))``

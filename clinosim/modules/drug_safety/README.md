@@ -283,7 +283,7 @@ clinosim/modules/drug_safety/
   `allergy_blocked` / `log_allergy_skip` helpers gate prescriptions that
   have no alternative to offer (outpatient renewal, the postpartum
   take-home bundle and C-section analgesic in `simulator/perinatal.py`).
-- `clinosim.modules.patient.activator._derive_home_medications`
+- `clinosim.modules.patient.activator.derive_home_medications`
   — chronic-med selection loop (DDI + disease-state + allergy gates);
   skip-only, no substitution. The activator also stops a carried-over
   home medication the person is now allergic to.

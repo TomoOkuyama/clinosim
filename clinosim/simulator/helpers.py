@@ -70,7 +70,7 @@ def _sha_weighted_choice(salt: str, choices: tuple[str, ...], weights: tuple[flo
 # Kept inline here (not in a yaml) because the lookup lives at the
 # dispatch hot path and the mapping is a single-use convention
 # tied to the stroke→sequela promotion. Stage labels / weights live
-# authoritatively in ``modules.patient._severity_activation`` and
+# authoritatively in ``modules.patient.stroke_sequela_stages`` and
 # are imported lazily to avoid a top-of-file cycle with the
 # patient module.
 
@@ -98,9 +98,9 @@ def _promote_stroke_sequela_at_discharge(person: Any, disease_id: str, record: A
         return
 
     # Lazy import to avoid a module-load cycle with
-    # clinosim.modules.patient._severity_activation (which imports
+    # clinosim.modules.patient.stroke_sequela_stages (which imports
     # from population types that re-export via this helpers module).
-    from clinosim.modules.patient._severity_activation import (
+    from clinosim.modules.patient.stroke_sequela_stages import (
         I69_1_STAGE_WEIGHTS,
         I69_3_STAGE_WEIGHTS,
         I69_3_STAGES,
@@ -111,6 +111,7 @@ def _promote_stroke_sequela_at_discharge(person: Any, disease_id: str, record: A
     encounter_id = getattr(summary, "encounter_id", "") or ""
     salt = f"{getattr(person, 'person_id', '')}|stroke_mrs|{encounter_id}|v1"
     stage = _sha_weighted_choice(salt, I69_3_STAGES, weights)
+    count("stroke_sequela.stage_sampled")
     # Phase 2 longitudinal (Issue #1696): stroke-sequela stage lives in
     # the YearSnapshot owned by the longitudinal engine. Write into the
     # snapshot matching the discharge year — the engine will advance it

@@ -25,7 +25,7 @@ import numpy as np
 import pytest
 
 from clinosim.codes.drugs import medication_matches
-from clinosim.modules.patient.activator import _derive_home_medications
+from clinosim.modules.patient.activator import derive_home_medications
 
 pytestmark = pytest.mark.unit
 
@@ -39,7 +39,7 @@ class _Cond:
 
 
 def _meds(country: str, code: str, stage: str, pid: str):
-    return _derive_home_medications([_Cond(code=code, stage=stage)], country=country, patient_id=pid)
+    return derive_home_medications([_Cond(code=code, stage=stage)], country=country, patient_id=pid)
 
 
 def _on_antidepressant(meds) -> bool:
@@ -88,11 +88,11 @@ def test_coverage_consumes_no_draw(monkeypatch: pytest.MonkeyPatch) -> None:
     }
     for seed in range(50):
         rng_a = np.random.default_rng(seed)
-        _derive_home_medications([_Cond("F32", "PHQ-9 severe")], rng_a, country="US", patient_id=f"P{seed}")
+        derive_home_medications([_Cond("F32", "PHQ-9 severe")], rng_a, country="US", patient_id=f"P{seed}")
         with monkeypatch.context() as m:
             m.setattr("clinosim.locale.loader.load_chronic_medications", lambda: stripped)
             rng_b = np.random.default_rng(seed)
-            _derive_home_medications([_Cond("F32", "PHQ-9 severe")], rng_b, country="US", patient_id=f"P{seed}")
+            derive_home_medications([_Cond("F32", "PHQ-9 severe")], rng_b, country="US", patient_id=f"P{seed}")
         assert rng_a.random() == rng_b.random()
 
 

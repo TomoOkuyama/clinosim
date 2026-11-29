@@ -9,7 +9,7 @@ import pytest
 
 from clinosim.locale.i18n import t
 from clinosim.modules.document.narrative.renderers.section_builders.outpatient_soap import _asthma_control_phrase_key
-from clinosim.modules.patient.activator import _derive_home_medications
+from clinosim.modules.patient.activator import derive_home_medications
 
 pytestmark = pytest.mark.unit
 
@@ -21,7 +21,7 @@ class _Cond:
 
 
 def _meds(age: int, country: str) -> dict[str, str]:
-    out = _derive_home_medications([_Cond()], np.random.default_rng(1), country=country, patient_age=age)
+    out = derive_home_medications([_Cond()], np.random.default_rng(1), country=country, patient_age=age)
     return {m.drug_name.lower(): m.dose for m in out}
 
 

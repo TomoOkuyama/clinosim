@@ -313,7 +313,7 @@ simulator/engine.py: run_beta()
       ├── generate_monthly_events()   ─ population/engine.py (per month)
       ├── EDSlotSampler               ─ phases/_ed_slot.py (per-month ED slots)
       └── EventQueue dispatch → activate_patient()  ─ patient/activator.py (per person, exactly-once via cache)
-            ├── _derive_home_medications()  ─ locale/shared/chronic_medications.yaml
+            ├── derive_home_medications()  ─ locale/shared/chronic_medications.yaml
             └── PatientProfile populated (chronic_conditions, smoking_status, alcohol_use, …)
 ```
 

@@ -21,7 +21,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from clinosim.modules.patient.activator import _derive_home_medications
+from clinosim.modules.patient.activator import derive_home_medications
 from clinosim.modules.physiology.engine import medication_flags_from_context
 from clinosim.types.patient import HomeMedication
 
@@ -34,7 +34,7 @@ class _Cond:
 def _sample_us(codes: list[str], n: int) -> list[list[HomeMedication]]:  # #452 PR 3
     """Draw n independent activator samples (US drug names)."""
     return [
-        _derive_home_medications([_Cond(code=c) for c in codes], np.random.default_rng(s), country="US")
+        derive_home_medications([_Cond(code=c) for c in codes], np.random.default_rng(s), country="US")
         for s in range(n)
     ]
 

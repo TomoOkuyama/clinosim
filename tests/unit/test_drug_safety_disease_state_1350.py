@@ -15,7 +15,7 @@ Guardrails covered:
 - Prefix match accepts base code ``I50`` and subcode ``I50.32``
 - No trigger when the chronic condition doesn't match the predicate
 - No trigger for non-NSAID drugs
-- Activator ``_derive_home_medications`` drops the Celecoxib chronic
+- Activator ``derive_home_medications`` drops the Celecoxib chronic
   MR for a patient sampled into M17 + HF chronic profile
 """
 
@@ -26,7 +26,7 @@ from dataclasses import dataclass
 import numpy as np
 
 from clinosim.modules import drug_safety
-from clinosim.modules.patient.activator import _derive_home_medications
+from clinosim.modules.patient.activator import derive_home_medications
 
 
 @dataclass
@@ -100,7 +100,7 @@ def test_multiple_matching_conditions_returns_multiple_verdicts():
 
 
 # --------------------------------------------------------------------------- #
-# End-to-end via _derive_home_medications: Celecoxib is dropped when the
+# End-to-end via derive_home_medications: Celecoxib is dropped when the
 # patient carries a matching contraindicated chronic condition.
 
 
@@ -111,7 +111,7 @@ def test_derive_home_medications_drops_celecoxib_for_m17_plus_hf():
     rule fires and the activator drops the candidate."""
     hits_celecoxib = 0
     for i in range(200):
-        meds = _derive_home_medications(
+        meds = derive_home_medications(
             [_Cond("M17"), _Cond("I50")],
             rng=np.random.default_rng(i),
             country="US",
@@ -127,7 +127,7 @@ def test_derive_home_medications_still_emits_celecoxib_for_m17_only():
     only fires on the joint condition, not the standalone M17 path."""
     hits_celecoxib = 0
     for i in range(200):
-        meds = _derive_home_medications(
+        meds = derive_home_medications(
             [_Cond("M17")],
             rng=np.random.default_rng(i),
             country="US",

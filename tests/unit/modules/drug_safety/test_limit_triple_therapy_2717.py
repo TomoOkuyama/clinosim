@@ -35,7 +35,7 @@ def test_dual_antiplatelet_without_an_anticoagulant_is_unchanged() -> None:
 
 
 def test_activated_home_medications_drop_aspirin_with_oac_and_p2y12() -> None:
-    from clinosim.modules.patient.activator import _derive_home_medications  # noqa: F401  (module import check)
+    from clinosim.modules.patient.activator import derive_home_medications  # noqa: F401  (module import check)
 
     items = _items("Aspirin", "Clopidogrel", "Apixaban")
     limit_triple_antithrombotic(items, home_medications=[])

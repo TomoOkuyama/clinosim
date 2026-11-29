@@ -8,7 +8,7 @@ from clinosim.codes import lookup
 from clinosim.locale.loader import load_chronic_followup, load_demographics
 from clinosim.modules.monitoring.mapping import load_medication_monitoring
 from clinosim.modules.output.fhir_r4.medications.medications import _resolve_medication_concept
-from clinosim.modules.patient.activator import _derive_home_medications
+from clinosim.modules.patient.activator import derive_home_medications
 from clinosim.simulator.outpatient_dept import resolve_outpatient_department
 from clinosim.types.patient import ChronicCondition
 
@@ -41,7 +41,7 @@ def test_about_a_quarter_receive_moud() -> None:
     for i in range(500):
         names = {
             m.drug_name.lower()
-            for m in _derive_home_medications(
+            for m in derive_home_medications(
                 [ChronicCondition(code="F11.20", severity_score=0.5)], patient_id=f"P{i}", country="US", patient_age=35
             )
         }

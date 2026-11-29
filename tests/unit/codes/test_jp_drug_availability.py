@@ -8,7 +8,7 @@ from clinosim.codes import get_system_uri
 from clinosim.codes.drugs import jp_drug_code
 from clinosim.modules.encounter.protocol import load_encounter_condition
 from clinosim.modules.output.fhir_r4.medications.medications import _resolve_medication_concept
-from clinosim.modules.patient.activator import _derive_home_medications
+from clinosim.modules.patient.activator import derive_home_medications
 from clinosim.types.patient import ChronicCondition
 
 pytestmark = pytest.mark.unit
@@ -17,7 +17,7 @@ pytestmark = pytest.mark.unit
 def _drugs(code: str, country: str, n: int = 400) -> set[str]:
     names: set[str] = set()
     for i in range(n):
-        meds = _derive_home_medications(
+        meds = derive_home_medications(
             [ChronicCondition(code=code, severity_score=0.5)], patient_id=f"P{i}", country=country, patient_age=50
         )
         names |= {m.drug_name.lower() for m in meds}
@@ -38,7 +38,7 @@ def test_activation_passes_the_patient_country() -> None:
     from clinosim.modules.patient import activator
 
     src = inspect.getsource(activator.activate_patient)
-    assert 'country="US"' not in src.split("_derive_home_medications(", 1)[1].split(")", 1)[0]
+    assert 'country="US"' not in src.split("derive_home_medications(", 1)[1].split(")", 1)[0]
 
 
 @pytest.mark.parametrize(
