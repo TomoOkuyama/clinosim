@@ -501,6 +501,41 @@ def is_therapeutic_anticoagulant_order(order: Order) -> bool:
     )
 
 
+def oral_switch_start(
+    parenteral: Iterable[Order], course_end: datetime, *, after_stop_hours: float | None = None
+) -> datetime:
+    """When the oral drug that follows a parenteral course is first given (the
+    switch of a complication treatment, Issues #4088 and #4104). The
+    parenteral course stops at ``course_end`` (:func:`stop_parenteral_course_at`).
+
+    ``after_stop_hours``: the interval the oral drug's label states after the
+    parenteral drug stops (``oral_switch``, edoxaban after an unfractionated
+    heparin infusion). Without one, the oral drug is due when the course ends:
+    a continuous infusion stops then, so the oral drug starts at that time.
+    The next dose of an intermittent course is due one dosing interval after
+    its last dose, which this rule does not derive; such a course raises.
+    Draws nothing."""
+    if after_stop_hours is not None:
+        return course_end + timedelta(hours=after_stop_hours)
+    from clinosim.modules.order.absolute_dose import is_continuous_infusion
+
+    course = [o for o in parenteral if not o.single_dose]
+    if not course or not all(is_continuous_infusion(o.frequency or "", o.display_name or "") for o in course):
+        raise ValueError(f"no oral switch rule for an intermittent parenteral course: {[o.order_id for o in course]}")
+    return course_end
+
+
+def stop_parenteral_course_at(parenteral: Iterable[Order], course_end: datetime) -> None:
+    """The parenteral course before an oral switch runs until its stated end
+    (Issues #4088 and #4104): every order of it but a one-time dose carries
+    ``administer_until``, so the MAR gives its slots until that time on its last
+    day too and the order ends then (``close_orders_at_discharge``). Draws
+    nothing."""
+    for order in parenteral:
+        if not order.single_dose:
+            order.administer_until = course_end
+
+
 def complication_discharge_specs(
     orders: Iterable[Order],
     country_key: str,

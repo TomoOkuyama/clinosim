@@ -76,7 +76,9 @@
 #                              "x 72h"), then (`step_down`, Issue #3896) the
 #                              protocol's oral PPI entry from the end of that
 #                              course until 2 weeks after the onset; the rest
-#                              of it continues at discharge.
+#                              of it continues at discharge. The infusion runs
+#                              until the course's end and the first oral dose
+#                              is given then (Issue #4104).
 #       start_oral_vancomycin  C. difficile colitis: the oral regimen authored
 #                              under the action (below), 10 days.
 #       hold_anticoagulation   see `stop_actions` below.
@@ -245,6 +247,10 @@ treatment_actions:
     # simulator does not carry), so the dose is the protocol's own oral
     # step-down entry (20 mg omeprazole in Japan, 40 mg pantoprazole in the US,
     # once daily); only the duration comes from the guideline.
+    # Issue #4104: the continuous infusion runs until the order time plus
+    # `course_days` and the oral PPI, due when the infusion stops, is first
+    # given at that time (no interval is authored: none is needed after an
+    # infusion; guard: test_no_gap_at_ppi_switch_4104.py).
     step_down: {route: PO, total_days: 14}
 
 # Executed stop actions (Issue #3864): every running drug of `classes` (but

@@ -1898,9 +1898,11 @@ def _start_complication_treatment(
         dose_reduction_rule,
         has_recurrence_risk,
         is_therapeutic_anticoagulant_order,
+        oral_switch_start,
         reduced_dose,
         renal_decision,
         step_down_candidates,
+        stop_parenteral_course_at,
         treatment_candidates,
         treatment_severity,
     )
@@ -2068,12 +2070,9 @@ def _start_complication_treatment(
             switch = spec.oral_switch.get(str(later.get("drug_id")))
             if switch is None:
                 raise ValueError(f"no oral_switch rule for {later.get('drug_id')!r} after a lead-in")
+            oral_start = oral_switch_start(gated, lead_in_end, after_stop_hours=switch.after_infusion_stop_hours)
             oral = [
-                replace(
-                    o,
-                    administer_from=lead_in_end + timedelta(hours=switch.after_infusion_stop_hours),
-                    first_dose_at_start=True,
-                )
+                replace(o, administer_from=oral_start, first_dose_at_start=True)
                 for o in protocol_medication_orders(
                     {**later, "dose": decided} if decided else later,
                     order_id=(
@@ -2115,22 +2114,28 @@ def _start_complication_treatment(
                 for order in gated:
                     if not order.single_dose:
                         order.duration_days = spec.lead_in_days
-                        order.administer_until = lead_in_end
+                stop_parenteral_course_at(gated, lead_in_end)
                 count("complication.treatment.lead_in_to_oral")
                 gated.extend(accepted_oral)
             break
     if spec.step_down is not None and spec.course_days:
         # Issue #3896: the oral step-down is ordered with the IV course and given
-        # from its end until ``total_days`` after the onset.
+        # from its end until ``total_days`` after the onset. Issue #4104: the IV
+        # course runs until its stated end, and the oral drug, due when the
+        # infusion stops, is first given then.
+        course_end = when + timedelta(days=spec.course_days)
+        course = list(gated)
         for index, entry in enumerate(step_down_candidates(action, stay.country_key)):
             decided = renal_decision(entry.get("renal_adjustment"), crcl)
             if decided == "avoid":
                 continue
+            oral_start = oral_switch_start(course, course_end)
             oral = [
                 replace(
                     o,
-                    administer_from=when + timedelta(days=spec.course_days),
+                    administer_from=oral_start,
                     duration_days=spec.step_down.total_days - spec.course_days,
+                    first_dose_at_start=True,
                 )
                 for o in protocol_medication_orders(
                     {**entry, "dose": decided} if decided else entry,
@@ -2154,21 +2159,25 @@ def _start_complication_treatment(
                     order.renal_crcl_ml_min = round(crcl, 1)
             count("complication.treatment.step_down_built")
             iv_names = {o.display_name for o in gated}
-            gated.extend(
-                apply_drug_safety_gate_to_orders(
-                    oral,
-                    patient=stay.patient,
-                    encounter_id=stay.encounter_id,
-                    ordered_datetime=when,
-                    attending_id=stay.attending_id,
-                    protocol=stay.protocol,
-                    country=stay.country_key,
-                    already_accepted_meds=[
-                        *home_names,
-                        *(a for a in accepted if a not in iv_names),
-                    ],
-                )
+            accepted_oral = apply_drug_safety_gate_to_orders(
+                oral,
+                patient=stay.patient,
+                encounter_id=stay.encounter_id,
+                ordered_datetime=when,
+                attending_id=stay.attending_id,
+                protocol=stay.protocol,
+                country=stay.country_key,
+                already_accepted_meds=[
+                    *home_names,
+                    *(a for a in accepted if a not in iv_names),
+                ],
             )
+            if accepted_oral:
+                # The IV course stops when the oral drug starts; when the gate
+                # rules the oral drug out, the course keeps its days.
+                stop_parenteral_course_at(course, course_end)
+                count("complication.treatment.step_down_switch")
+            gated.extend(accepted_oral)
     count(f"complication.treatment.{action}")
     run.orders.extend(gated)
     run.mars.extend(
