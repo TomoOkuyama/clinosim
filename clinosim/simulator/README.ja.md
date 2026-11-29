@@ -110,7 +110,7 @@ clinosim test-disease bacterial_pneumonia --archetype treatment_resistant -n 5
   `Encounter` および他の全 CIF 形状。
 - `clinosim.modules.*` — 公開レジストリ経由でロードされる疾患 /
   観察 / 薬剤 / エンカウンター / 出力 / … プロバイダ。
-- `clinosim.modules.clinical_course` — 合併症の語彙: `complications` (イベントスキーマ、`build_complication`、`complication_names`)、`complication_dx` (コード化した合併症診断)、`delirium` (導出せん妄); `complication_labels.complication_label` (合併症オーダー文に書くラベル)。
+- `clinosim.modules.clinical_course` — 合併症の語彙: `complications` (イベントスキーマ、`build_complication`、`complication_names`)、`complication_dx` (コード化した合併症診断)、`delirium` (導出せん妄); `complication_labels.complication_label` (合併症オーダー文に書くラベル); `complication_actions` (合併症が宣言する action の判定, Issue #4145)。
 - `clinosim.modules.renal` — 腎機能に基づく診療判断: `renal_antibiotic_dose` (`RenalDoseContext`, `apply_renal_dose`, `keeps_first_dose`, `creatinine_clearance`)、`aki_response` (AKI の経過、AKI・乳酸による保留、退院判定)、`renal_replacement` (血液透析)。
 - `clinosim.modules.critical_care` — 臓器サポート: `oxygen_course` (`OxygenCourse`, `oxygen_course_rules`, `round_oxygen_flow`)、`icu_step_down` (`day_has_icu_support`, `step_down_day`)、`escalation` (`airway_escalation_needed`, `in_shock`, `icu_escalation_needed`)、酸素療法の閾値 `_oxygen_therapy_thresholds` (`_<topic>_thresholds` モジュールで、規則によりパッケージ間 import を許す)。
 - `clinosim.locale` — 国別データ。
@@ -178,30 +178,6 @@ clinosim/simulator/
                          (DIC の消費は敗血症の炎症に従う)。`full_days` の間は全量、その後は
                          解除点へ向けて減衰。その間は合併症の `monitoring_labs` を採血。
                          乱数なし (Issue #3827)
-  complication_actions.py  合併症に疾患 YAML が宣言する抗菌薬 `actions`: 表記を 1 つの正規
-                         キーに統一し、合併症ごとに指定したプロトコルの第一選択抗菌薬を
-                         発症時に薬剤安全性ゲート経由で発注。乱数なし (Issue #3543)。気道の action
-                         (`intubation` / `mechanical_ventilation`) は発症時に状態駆動の経路で
-                         気道を確保 (人工呼吸器・ICU・絶食・手技) (Issue #3639)。呼吸不全・ARDS の
-                         病名は clinical_course/complication_dx.py が日付付きの診断にする (Issue #3673)。
-                         抗凝固の action (Issue #3864): `start_anticoagulation` は DVT
-                         プロトコルの第一選択のうち、クレアチニンクリアランス (エントリの
-                         `renal_adjustment`) と薬剤安全性ゲートが許す最初の薬を発注し、
-                         予定していた VTE 予防をその時刻で置き換える。ブロックに経口薬が
-                         続く場合はヘパリンを導入期間だけ投与して経口薬へ移り、退院処方が
-                         これを継続する。`hold_anticoagulation` は実行中の抗凝固薬と予定の
-                         予防薬ごとに中止マーカーを書く (中止後の投与は退院後に
-                         `order/supersede.py` が除く)。`IV_PPI` は消化管出血プロトコルの
-                         静注 PPI を 3 日間、続けて経口 PPI を発症後 2 週間まで発注する (残りは退院処方が
-                         継続, Issue #3896)。スタッフの乱数は
-                         `complication_treatment_seed` を使う。C. difficile 腸炎 (Issue #3864):
-                         `start_oral_vancomycin` (国・重症度・再発リスクで選び参照データに記述, Issue #3896: 日本は 65 歳以上、
-                         免疫抑制の慢性疾患または全身性免疫抑制薬の使用 (Issue #3908) ならフィダキソマイシン 200 mg 1 日 2 回 10 日間、それ以外は
-                         非重症ならばメトロニダゾール 500 mg 1 日 3 回 10 日間、重症
-                         (白血球 15,000/uL 以上またはクレアチニン 1.5 mg/dL 超) ならバンコマイシン
-                         経口 125 mg 1 日 4 回 10 日間。米国はバンコマイシン経口) と
-                         `stop_offending_antibiotic` (ニトロイミダゾール以外の実行中の抗菌薬に
-                         中止マーカー。退院処方には他の全身抗菌薬を載せず、投与の残りを継続)
   vasopressor_initiation.py  記録された平均血圧が輸液後も低い場合に昇圧薬を開始する
                          (固定病日ではなく生理状態駆動, Issue #3332)
   discharge_rx.py        退院時処方ビルダー
@@ -322,7 +298,6 @@ CLI サブコマンドハンドラ (12 ファイル):
   reference_data/renal_medication_rules.yaml  腎機能別投与規則 (medication_pipeline.py, discharge_rx.py)
   reference_data/sleep_study.yaml             ポリソムノグラフィー結果の AHI 重症度帯 (sleep_study.py)
   reference_data/vasoactive_hold.yaml         昇圧薬・強心薬の持続投与中に保留する薬 (medication_pipeline.py)
-  reference_data/complication_actions.yaml    合併症アクションの正規キーと、感染性合併症ごとの経験的治療プロトコル (complication_actions.py)
   reference_data/vasopressor_initiation.yaml  低血圧と輸液後の昇圧薬開始条件 (vasopressor_initiation.py)
   reference_data/vasoactive_weaning.yaml      昇圧薬・強心薬の離脱条件と離脱後の退院判定 (vasoactive_support.py)
   reference_data/outpatient_order_timing.yaml 外来オーダーを受診時間内に置く時刻 (outpatient_order_timing.py)

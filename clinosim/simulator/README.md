@@ -114,7 +114,7 @@ Concrete consequences:
 - `clinosim.modules.*` — disease / observation / medication /
   encounter / output / … providers loaded through their public
   registries.
-- `clinosim.modules.clinical_course` — the complication vocabulary: `complications` (event schema, `build_complication`, `complication_names`), `complication_dx` (coded complication diagnoses) and `delirium` (derived delirium); `complication_labels.complication_label` (the label written into complication order text).
+- `clinosim.modules.clinical_course` — the complication vocabulary: `complications` (event schema, `build_complication`, `complication_names`), `complication_dx` (coded complication diagnoses) and `delirium` (derived delirium); `complication_labels.complication_label` (the label written into complication order text); `complication_actions` (the decisions of the actions a complication declares, Issue #4145).
 - `clinosim.modules.renal` — renal care decisions: `renal_antibiotic_dose` (`RenalDoseContext`, `apply_renal_dose`, `keeps_first_dose`, `creatinine_clearance`), `aki_response` (the AKI course, the AKI and lactate holds, the discharge gate) and `renal_replacement` (hemodialysis).
 - `clinosim.modules.critical_care` — organ support: `oxygen_course` (`OxygenCourse`, `oxygen_course_rules`, `round_oxygen_flow`), `icu_step_down` (`day_has_icu_support`, `step_down_day`), `escalation` (`airway_escalation_needed`, `in_shock`, `icu_escalation_needed`) and the oxygen-therapy thresholds `_oxygen_therapy_thresholds` (a `_<topic>_thresholds` module, imported across packages by rule).
 - `clinosim.locale` — country-specific data.
@@ -186,34 +186,6 @@ clinosim/simulator/
                          inflammation), full for `full_days` then fading to a release
                          point; the complication's `monitoring_labs` are drawn meanwhile;
                          no RNG (Issue #3827)
-  complication_actions.py  the antibiotic `actions` a disease YAML declares on a
-                         complication: one canonical spelling, and the first-line
-                         antibiotic of the protocol named for the complication,
-                         ordered at onset through the drug-safety gate; no RNG
-                         (Issue #3543); the airway action (`intubation` / `mechanical_ventilation`)
-                         secures the airway at onset through the state-driven path (ventilator,
-                         ICU, NPO diet, procedure) (Issue #3639); the respiratory failure / ARDS
-                         diagnosis is dated by clinical_course/complication_dx.py (Issue #3673); the
-                         anticoagulation actions (Issue #3864): `start_anticoagulation`
-                         orders the first agent of the DVT protocol's first line that the
-                         creatinine clearance (the entry's `renal_adjustment`) and the
-                         drug-safety gate allow, replacing the planned VTE prophylaxis from
-                         its time, heparin for a lead-in then the oral agent where the
-                         block lists one, and the discharge prescription continues it;
-                         `hold_anticoagulation` writes a stop marker per running
-                         anticoagulant and for the planned prophylaxis (the doses after it
-                         are cut after the stay by `order/supersede.py`); `IV_PPI` orders
-                         the gastrointestinal-bleeding protocol's IV PPI for 3 days and its
-                         oral PPI from then until 2 weeks after the onset (the rest
-                         continues at discharge, Issue #3896); staff
-                         draws use `complication_treatment_seed`; C. difficile colitis
-                         (Issue #3864): `start_oral_vancomycin` (authored in the reference data
-                         by country, severity and recurrence risk, Issue #3896: Japan fidaxomicin
-                         200 mg BID x10 days at age 65 or more, an immunosuppressed condition or a systemic immunosuppressive drug (Issue #3908), otherwise Japan metronidazole 500 mg TID x10 days
-                         for a non-severe episode, oral vancomycin 125 mg QID x10 days when severe,
-                         WBC >= 15,000/uL or creatinine > 1.5 mg/dL; US oral vancomycin) and `stop_offending_antibiotic` (stop markers for the
-                         running antibiotics but nitroimidazoles; no other systemic antibiotic at
-                         discharge, the rest of the course continues)
   vasopressor_initiation.py  starts a vasopressor from the recorded mean arterial
                          pressure (low despite fluids) instead of a fixed day
                          (Issue #3332)
@@ -344,7 +316,6 @@ Reference data (`reference_data/`, 16 YAMLs):
   reference_data/renal_medication_rules.yaml  renal dosing rules (medication_pipeline.py, discharge_rx.py)
   reference_data/sleep_study.yaml             AHI severity bands of the polysomnography result (sleep_study.py)
   reference_data/vasoactive_hold.yaml         drugs held during vasopressor / inotrope infusions (medication_pipeline.py)
-  reference_data/complication_actions.yaml    canonical complication action keys and the empirical-regimen protocol of each infectious complication (complication_actions.py)
   reference_data/vasopressor_initiation.yaml  starting a vasopressor from low pressure after fluids (vasopressor_initiation.py)
   reference_data/vasoactive_weaning.yaml      vasopressor / inotrope weaning and the discharge gate after it (vasoactive_support.py)
   reference_data/outpatient_order_timing.yaml when an outpatient order is placed inside its visit (outpatient_order_timing.py)

@@ -21,14 +21,14 @@ from datetime import datetime, timedelta
 import numpy as np
 import pytest
 
-from clinosim.modules.order.absolute_dose import is_continuous_infusion
-from clinosim.modules.order.engine import protocol_medication_orders
-from clinosim.simulator.complication_actions import (
+from clinosim.modules.clinical_course.complication_actions import (
     complication_action_rules,
     oral_switch_start,
     stop_parenteral_course_at,
     treatment_candidates,
 )
+from clinosim.modules.order.absolute_dose import is_continuous_infusion
+from clinosim.modules.order.engine import protocol_medication_orders
 from clinosim.simulator.medication_pipeline import _generate_mar
 from clinosim.types.encounter import Order, OrderStatus, OrderType
 from clinosim.types.staff import StaffRoster

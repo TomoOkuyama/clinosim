@@ -20,8 +20,8 @@ from types import SimpleNamespace
 import numpy as np
 import pytest
 
+from clinosim.modules.clinical_course.complication_actions import complication_action_rules, treatment_candidates
 from clinosim.modules.order.supersede import close_orders_at_discharge
-from clinosim.simulator.complication_actions import complication_action_rules, treatment_candidates
 from clinosim.simulator.medication_pipeline import _generate_mar
 from clinosim.types.encounter import Encounter, EncounterStatus, EncounterType, Order, OrderStatus, OrderType
 from clinosim.types.staff import StaffRoster

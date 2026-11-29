@@ -174,8 +174,8 @@ def test_prophylaxis_keeps_the_skip_for_an_nsaid() -> None:
 def test_the_discharge_prescription_keeps_the_anticoagulant_and_not_the_nsaid(monkeypatch) -> None:
     import numpy as np
 
+    from clinosim.modules.clinical_course.complication_actions import complication_discharge_specs
     from clinosim.modules.disease.protocol import load_disease_protocol
-    from clinosim.simulator.complication_actions import complication_discharge_specs
     from clinosim.simulator.discharge_rx import build_discharge_rx
 
     stay, run = _with_nsaid("japan")

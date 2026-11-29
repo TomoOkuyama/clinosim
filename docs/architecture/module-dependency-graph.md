@@ -60,7 +60,7 @@ A module may import the foundation packages and the public names of the modules 
 | `allergy` | — | `population` |
 | `antibiotic` | `hai`, `observation`, `order`, `renal` | — |
 | `care_level` | — | — |
-| `clinical_course` | `disease`, `physiology` | — |
+| `clinical_course` | `disease`, `order`, `physiology` | — |
 | `code_status` | — | — |
 | `critical_care` | `physiology` | — |
 | `device` | — | `critical_care` |

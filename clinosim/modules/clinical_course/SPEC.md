@@ -23,10 +23,15 @@ Determine the trajectory of a patient's clinical course by selecting a course ar
 - `treatment` (active treatment effects)
 - `physiology` (reads current state, writes state changes)
 - `healthcare_system` (discharge criteria)
+- `order` (stop markers and the continuous-infusion test read by the complication action decisions, Issue #4145)
 
 ## Complication vocabulary (Issue #3991)
 
-`complications.py` (the event schema: `build_complication`, `normalize_complication`, `complication_names`), `complication_dx.py` (the coded diagnosis of a complication, table `reference_data/complication_diagnosis_codes.yaml`) and `delirium.py` (delirium derived from the recorded AVPU course, rule `reference_data/delirium_derivation.yaml`) live here because document, output, observation and the validator read them and a domain module must not import `clinosim.simulator`. None draws from an RNG. The decision functions, sustained holds and action handlers of complications stay in `clinosim/simulator/` until their own moves.
+`complications.py` (the event schema: `build_complication`, `normalize_complication`, `complication_names`), `complication_dx.py` (the coded diagnosis of a complication, table `reference_data/complication_diagnosis_codes.yaml`) and `delirium.py` (delirium derived from the recorded AVPU course, rule `reference_data/delirium_derivation.yaml`) live here because document, output, observation and the validator read them and a domain module must not import `clinosim.simulator`. None draws from an RNG. The sustained holds and action handlers of complications stay in `clinosim/simulator/` until their own moves.
+
+## Complication action decisions (Issue #4145)
+
+`complication_actions.py` holds the pure decisions of the `actions` a complication declares (the canonical spelling of an action, the regimen of an antibiotic, airway, treatment or stop action, the renal and label dose rules, the discharge continuation of a started drug, the withhold note entry) and the models of their table `reference_data/complication_actions.yaml`. It was moved from `clinosim/simulator/` unchanged; it draws from no RNG and imports no simulator code. The handlers that act on these decisions (order placement through the drug-safety gate, MAR charting, ICU transfer, airway and oxygen support) stay in `clinosim/simulator/daily_loop.py` until the handler registry moves them here.
 
 ## Confirmed Specifications
 

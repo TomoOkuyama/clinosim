@@ -16,9 +16,7 @@ import pytest
 
 from clinosim.codes.drugs import drug_classes
 from clinosim.datafiles import load_data_yaml
-from clinosim.modules.disease.protocol import load_disease_protocol
-from clinosim.simulator import daily_loop as dl
-from clinosim.simulator.complication_actions import (
+from clinosim.modules.clinical_course.complication_actions import (
     canonical_action,
     complication_action_rules,
     complication_stopped_antibiotic_classes,
@@ -27,6 +25,8 @@ from clinosim.simulator.complication_actions import (
     treatment_actions_of,
     treatment_candidates,
 )
+from clinosim.modules.disease.protocol import load_disease_protocol
+from clinosim.simulator import daily_loop as dl
 from clinosim.types.clinical import PhysiologicalState
 from clinosim.types.encounter import Order, OrderResult, OrderStatus, OrderType
 from clinosim.types.patient import PatientProfile
@@ -341,7 +341,7 @@ def test_the_protocol_hold_order_of_a_dvt_patient_stops_the_treatment_anticoagul
 
 
 def test_discharge_carries_the_anticoagulant_started_for_the_complication(monkeypatch) -> None:
-    from clinosim.simulator.complication_actions import complication_discharge_specs
+    from clinosim.modules.clinical_course.complication_actions import complication_discharge_specs
 
     stay, run = _stay(), _run(creatinine=0.9)
     _fire(monkeypatch, stay, run)
@@ -515,7 +515,7 @@ def test_the_stopped_antibiotic_is_not_prescribed_at_discharge_and_the_cdiff_cou
     import numpy as np
 
     from clinosim.modules._shared import COMPLICATION_HOLD_ORDER_ID_MARKER, MED_STOP_ORDER_ID_MARKER
-    from clinosim.simulator.complication_actions import complication_discharge_specs
+    from clinosim.modules.clinical_course.complication_actions import complication_discharge_specs
     from clinosim.simulator.discharge_rx import build_discharge_rx
 
     marker = Order(

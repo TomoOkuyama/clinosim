@@ -567,7 +567,7 @@ def build_discharge_rx(
         # 5 disease-YAML entries flagged by #476 populate these.
         resolved = _resolve_item_dose(drug_spec, home_meds, _admission_weight_kg)
         # Issue #3896: the weight / interaction dose of the label (edoxaban).
-        from clinosim.simulator.complication_actions import dose_reduction_rule, reduced_dose
+        from clinosim.modules.clinical_course.complication_actions import dose_reduction_rule, reduced_dose
 
         dose_rule = dose_reduction_rule(_drug_id or drug_key(drug_name))
         dose_en = language_slot(drug_spec.get("dose_text"), "en")
@@ -702,7 +702,7 @@ def build_discharge_rx(
     # covered exclusive classes from `patient.chronic_conditions` via
     # `chronic_medications.yaml`. If the chronic ICD already covers the same
     # exclusive class (e.g. I48 → "anticoagulant"), the loop skips the block
-    # entirely so `_derive_home_medications`' pick (transcribed above via
+    # entirely so `patient.activator.derive_home_medications`' pick (transcribed above via
     # patient.current_medications) remains the sole anticoagulant. Approach
     # (a) is chosen over (a') "reverse-lookup from item strings" because
     # `patient.current_medications` is a plain `list[str]` — reverse-lookup

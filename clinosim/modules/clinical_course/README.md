@@ -107,6 +107,20 @@ from clinosim.modules.clinical_course.complication_entry import (
     ComplicationEntry,               # model of one complication block (extra="forbid", strict; nested ComplicationDetection / ComplicationRiskFactor / SustainedEffectSpec)
     SustainedEffectSpec,             # model of one `sustained_state` entry (read by simulator/sustained_complication.py)
 )
+from clinosim.modules.clinical_course.complication_actions import (  # moved from simulator/ (Issue #4145); RNG-free
+    complication_action_rules,       # () -> ComplicationActionRules (reference_data/complication_actions.yaml)
+    canonical_action,                # (action) -> the canonical spelling of a complication action
+    antibiotic_actions_of, airway_actions_of, treatment_actions_of, stop_actions_of,  # (complication) -> executed action keys
+    regimen_protocol_id,             # (action, complication_name) -> protocol id of the empirical regimen or None
+    first_line_antibiotics,          # (first_line_block, country_key) -> antibiotic entries of a first line
+    treatment_candidates,            # (action, country_key, severity=None, recurrence_risk=False) -> regimen entries
+    treatment_severity, has_recurrence_risk, renal_decision, step_down_candidates, candidates_in,
+    dose_reduction_rule, reduced_dose,  # label dose reductions (edoxaban, Issue #3896)
+    is_therapeutic_anticoagulant_order, oral_switch_start, stop_parenteral_course_at,
+    complication_discharge_specs, held_home_anticoagulants, complication_stopped_antibiotic_classes,  # discharge
+    declares_withheld_anticoagulation, is_intracranial_hemorrhage, complication_note_entry,
+    ComplicationActionRules, TreatmentAction, RecurrenceRisk,  # models of the YAML
+)
 ```
 
 ## Determinism
@@ -153,6 +167,7 @@ from clinosim.modules.clinical_course.complication_entry import (
 - `numpy` — `np.random.Generator`; `yaml`.
 - `clinosim.modules.disease` — also `KNOWN_MODIFIER_CONDITIONS` (lazy, in-function import).
 - `clinosim.modules.disease.reference_ids` — `disease_yaml_path` (lazy import in `complication_entry.validate_complication_entries`, to name the file of a rejected block).
+- `clinosim.modules.clinical_course.complication_actions` (Issue #4145) — `clinosim.codes.drugs` (`drug_classes`, `drug_key`, `all_drug_ids`), `clinosim.codes.valuesets` (`has_condition`, lazy), `clinosim.fired_counters` (`count`), `clinosim.modules._shared` (`COMPLICATION_TREATMENT_ORDER_ID_MARKER`), `clinosim.modules.order.stop_marker` (`is_complication_hold`, `is_stop_marker`, `stopped_drug`), `clinosim.modules.order.absolute_dose` (`is_continuous_infusion`, lazy), `clinosim.modules.disease.protocol` (`load_disease_protocol`, lazy), `clinosim.locale.i18n` (`t`, lazy), `clinosim.types.encounter` (`Order`), `clinosim.types.drug_safety` (`SafetySkipEntry`, `SafetyVerdict`, lazy).
 
 ## Constants and configuration
 
@@ -243,6 +258,34 @@ clinosim/modules/clinical_course/
                          (septic cardiomyopathy, burn wound infection, traumatic
                          rhabdomyolysis) and a diabetic stay's hypoglycemia the
                          E10.649 / E11.649 code of its diabetes type (Issue #3907)
+  complication_actions.py  the antibiotic `actions` a disease YAML declares on a
+                         complication: one canonical spelling, and the first-line
+                         antibiotic of the protocol named for the complication,
+                         ordered at onset through the drug-safety gate; no RNG
+                         (Issue #3543); the airway action (`intubation` / `mechanical_ventilation`)
+                         secures the airway at onset through the state-driven path (ventilator,
+                         ICU, NPO diet, procedure) (Issue #3639); the respiratory failure / ARDS
+                         diagnosis is dated by complication_dx.py (Issue #3673); the
+                         anticoagulation actions (Issue #3864): `start_anticoagulation`
+                         orders the first agent of the DVT protocol's first line that the
+                         creatinine clearance (the entry's `renal_adjustment`) and the
+                         drug-safety gate allow, replacing the planned VTE prophylaxis from
+                         its time, heparin for a lead-in then the oral agent where the
+                         block lists one, and the discharge prescription continues it;
+                         `hold_anticoagulation` writes a stop marker per running
+                         anticoagulant and for the planned prophylaxis (the doses after it
+                         are cut after the stay by `order/supersede.py`); `IV_PPI` orders
+                         the gastrointestinal-bleeding protocol's IV PPI for 3 days and its
+                         oral PPI from then until 2 weeks after the onset (the rest
+                         continues at discharge, Issue #3896); staff
+                         draws use `complication_treatment_seed`; C. difficile colitis
+                         (Issue #3864): `start_oral_vancomycin` (authored in the reference data
+                         by country, severity and recurrence risk, Issue #3896: Japan fidaxomicin
+                         200 mg BID x10 days at age 65 or more, an immunosuppressed condition or a systemic immunosuppressive drug (Issue #3908), otherwise Japan metronidazole 500 mg TID x10 days
+                         for a non-severe episode, oral vancomycin 125 mg QID x10 days when severe,
+                         WBC >= 15,000/uL or creatinine > 1.5 mg/dL; US oral vancomycin) and `stop_offending_antibiotic` (stop markers for the
+                         running antibiotics but nitroimidazoles; no other systemic antibiotic at
+                         discharge, the rest of the course continues); moved from simulator/ (Issue #4145)
   reference_data/
     fallback_archetypes.yaml         six built-in archetypes (trajectory + probability)
     treatment_response.yaml          when a deteriorating course turns: response delay and
@@ -251,6 +294,7 @@ clinosim/modules/clinical_course/
                                      time to clinical stability (Issue #3931)
     delirium_derivation.yaml         susceptibility cut, episode rule and code of a derived delirium (delirium.py)
     complication_diagnosis_codes.yaml  complication token -> diagnosis code of the stay (complication_dx.py)
+    complication_actions.yaml        what the `actions` a complication declares do: canonical keys, regimens, stop and withhold rules (complication_actions.py)
   SPEC.md                            extended design reference (not runtime)
 ```
 
