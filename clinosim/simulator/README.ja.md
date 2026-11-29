@@ -173,8 +173,6 @@ clinosim/simulator/
                          離脱後に退院まで 1 病日観察する判定 (Issue #3270)
   maintenance_iv_fluid.py  入院時の維持輸液オーダーを、食事が経口になった後 (猶予 1 日)
                          または最大日数で終了する (Issue #3409)
-  ketoacidosis_resolution.py  ケトアシドーシスが改善した時点で DKA のインスリン・生理食塩水・
-                         カリウムの点滴オーダーを終了し、皮下基礎インスリンへ移行する (Issue #3450)
   mixed_condition.py     混合入院 (condition_type "mixed") の併存疾患: 副診断として
                          コード化し、その疾患プロトコルの入院時オーダーを入院の
                          オーダーに統合し (入院時から、遅れて認識した場合は病日 1-3 から)、
@@ -226,8 +224,6 @@ clinosim/simulator/
   adl_ceiling.py         病期つき慢性疾患 (認知症 CDR 病期) による
                          病前 Barthel 項目上限
   sleep_study.py         OSA 患者の初回ポリソムノグラフィーの無呼吸低呼吸指数 (Issue #3837)
-  statin_monitoring.py   慢性疾患フォローアップでの脂質モニタリング +
-                         スタチン調整
   diagnosis_rules.py     エンカウンターシミュレータの診断コーディング規則表
                          (reference_data/diagnosis_rules.yaml を読む)
   chronic_reconcile.py   患者の慢性疾患の発症日を受診記録と整合させる (Issue #3263)
@@ -330,7 +326,6 @@ CLI サブコマンドハンドラ (12 ファイル):
   reference_data/permissive_hypertension_hold.yaml  許容性高血圧の間、収縮期血圧が上限未満なら保留する降圧薬 (permissive_hypertension.py)
   reference_data/renal_medication_rules.yaml  腎機能別投与規則 (medication_pipeline.py, discharge_rx.py)
   reference_data/sleep_study.yaml             ポリソムノグラフィー結果の AHI 重症度帯 (sleep_study.py)
-  reference_data/statin_monitoring.yaml       脂質モニタリング / スタチン調整 (statin_monitoring.py)
   reference_data/vasoactive_hold.yaml         昇圧薬・強心薬の持続投与中に保留する薬 (medication_pipeline.py)
   reference_data/complication_actions.yaml    合併症アクションの正規キーと、感染性合併症ごとの経験的治療プロトコル (complication_actions.py)
   reference_data/vasopressor_initiation.yaml  低血圧と輸液後の昇圧薬開始条件 (vasopressor_initiation.py)
@@ -338,7 +333,6 @@ CLI サブコマンドハンドラ (12 ファイル):
   reference_data/outpatient_order_timing.yaml 外来オーダーを受診時間内に置く時刻 (outpatient_order_timing.py)
   reference_data/oral_intake.yaml             AVPU が P / U の間と人工呼吸管理中の絶飲食と、その間に保留する経口投与 (oral_intake.py)
   reference_data/maintenance_iv_fluid.yaml    維持輸液オーダーの終了条件 (maintenance_iv_fluid.py)
-  reference_data/ketoacidosis_resolution.yaml DKA の改善基準と静注から皮下インスリンへの移行 (ketoacidosis_resolution.py)
   reference_data/mixed_condition.yaml         混合入院の併存疾患の遅れた認識・回復・オーダー統合 (mixed_condition.py)
   reference_data/implied_chronic_prevalence.yaml  入院が含意する慢性疾患の有病率 (implied_chronic.py)
 ```

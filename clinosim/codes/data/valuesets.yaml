@@ -61,7 +61,7 @@ groups:
   prior_depression: {space: internal, match: prefix, members: [F32, F33]}
   severe_osteoporosis: {space: internal, match: prefix, members: [M80, M81]}
   alcohol_etiology: {space: internal, match: prefix, members: [F10]}
-  # --- Statin titration (simulator/statin_monitoring.py, Issue #2877) ---
+  # --- Statin titration (modules/metabolic/statin_monitoring.py, Issue #2877) ---
   # Clinical ASCVD of the 2018 ACC/AHA cholesterol guideline: coronary heart
   # disease, ischaemic stroke and its sequelae, atherosclerosis and peripheral
   # arterial disease.

@@ -77,7 +77,7 @@ Cross-module invariants:
 | [`sdoh/`](sdoh/README.md) | Social-determinants reference data (smoking / alcohol SNOMED + LOINC — data-only variant). |
 | [`family_history/`](family_history/README.md) | First-degree relative history synthesis. |
 | [`pediatric/`](pediatric/README.md) | Pediatric encounter emission (well-child / immunization / acute / behavioural — Issue #760). |
-| [`metabolic/`](metabolic/README.md) | BMI-derived + metabolic-cluster chronic conditions (E66 / E88.81 / K76.0 / G47.30, POST_POPULATION order=15–18). |
+| [`metabolic/`](metabolic/README.md) | BMI-derived + metabolic-cluster chronic conditions (E66 / E88.81 / K76.0 / G47.30, POST_POPULATION order=15–18); statin monitoring and DKA resolution rules. |
 
 ### Clinical state
 

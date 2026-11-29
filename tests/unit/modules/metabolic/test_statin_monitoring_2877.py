@@ -8,8 +8,8 @@ import numpy as np
 import pytest
 
 from clinosim.locale.loader import load_chronic_followup
+from clinosim.modules.metabolic import statin_monitoring as sm
 from clinosim.modules.staff.engine import StaffRoster
-from clinosim.simulator import statin_monitoring as sm
 from clinosim.simulator.outpatient import _simulate_outpatient_visit
 from clinosim.types.encounter import OrderResult
 from clinosim.types.patient import ChronicCondition, HomeMedication, PatientProfile

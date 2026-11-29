@@ -1,6 +1,6 @@
 # Lipid monitoring and statin titration at chronic follow-up visits (Issue #2877).
 #
-# Read by simulator/statin_monitoring.py. Applies to a patient with
+# Read by modules/metabolic/statin_monitoring.py. Applies to a patient with
 # dyslipidemia (value set `dyslipidemia`) on a statin (catalog class
 # `statin`), at the chronic follow-up visit that renews their prescriptions
 # (`prescriptions_renewed` in chronic_followup.yaml).

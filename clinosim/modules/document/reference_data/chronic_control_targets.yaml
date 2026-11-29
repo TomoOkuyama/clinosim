@@ -9,7 +9,7 @@
 #   of the conditions (ICD-10 prefixes) that keep bp.target (Issue #3021).
 # ldl.high / borderline / elevated: LDL (mg/dL) band thresholds.
 # The LDL target the note states is not here: it is the patient's risk-tier
-# target of simulator/reference_data/statin_monitoring.yaml
+# target of modules/metabolic/reference_data/statin_monitoring.yaml
 # (statin_monitoring.ldl_target), the threshold the statin titration uses
 # (Issue #2942).
 metadata:

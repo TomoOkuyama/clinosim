@@ -103,7 +103,7 @@ E78:  # Dyslipidemia
     # keeps activation sampling from picking them; only the longitudinal
     # engine's lipid_escalate_* event yamls add them via resolve_med_name.
     # Issue #2927: the Rosuvastatin switch is retired (statins are stepped
-    # up on the measured LDL by simulator/statin_monitoring.py); the entry
+    # up on the measured LDL by modules/metabolic/statin_monitoring.py); the entry
     # stays so the activation sampler's draws for E78 are unchanged.
     # Issue #2942: the Ezetimibe event is retired too; this entry is the dose
     # / route / frequency of the add-on statin_monitoring.py starts on the

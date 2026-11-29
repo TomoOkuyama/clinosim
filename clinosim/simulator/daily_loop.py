@@ -55,6 +55,12 @@ from clinosim.modules.drug_safety.hyperkalemia import (
     potassium_history,
     potassium_hold_from_results,
 )
+from clinosim.modules.metabolic.ketoacidosis_resolution import (
+    basal_regimen_entry,
+    ketoacidosis_resolution_rules,
+    ketoacidosis_transition_due,
+    stop_ketoacidosis_infusions,
+)
 from clinosim.modules.observation.engine import canonical_lab_name, lab_panel_components, medications_in_effect
 from clinosim.modules.observation.fluid_balance_model import fluid_params, volume_status_shift
 from clinosim.modules.observation.hemolysis_redraw import hemolysis_redraw_rules, is_hemolyzed
@@ -140,12 +146,6 @@ from clinosim.simulator.discharge_gate import (
     expected_state_multiplier,
     extend_stay_for_symptoms,
     mortality_state_multiplier,
-)
-from clinosim.simulator.ketoacidosis_resolution import (
-    basal_regimen_entry,
-    ketoacidosis_resolution_rules,
-    ketoacidosis_transition_due,
-    stop_ketoacidosis_infusions,
 )
 from clinosim.simulator.lab_pipeline import _run_lab_result_pipeline, patient_true_labs
 from clinosim.simulator.maintenance_iv_fluid import (

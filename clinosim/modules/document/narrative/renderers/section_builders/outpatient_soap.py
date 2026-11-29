@@ -98,11 +98,11 @@ from clinosim.modules.document.narrative.renderers.section_builders.patient_hist
     home_medications_at_admission,
 )
 from clinosim.modules.document.reference_data_loaders import AsthmaControlInstruments, ChronicMedClassHints
+from clinosim.modules.metabolic.statin_monitoring import ldl_risk_threshold as statin_ldl_risk_threshold
+from clinosim.modules.metabolic.statin_monitoring import ldl_target as statin_ldl_target
+from clinosim.modules.metabolic.statin_monitoring import on_maximal_statin, statin_monitoring_rules
 from clinosim.modules.observation.pediatric_ranges import age_in_completed_months, pediatric_vital_range
 from clinosim.reference_data import load_reference_yaml
-from clinosim.simulator.statin_monitoring import ldl_risk_threshold as statin_ldl_risk_threshold
-from clinosim.simulator.statin_monitoring import ldl_target as statin_ldl_target
-from clinosim.simulator.statin_monitoring import on_maximal_statin, statin_monitoring_rules
 from clinosim.types.document import DocumentType, NarrativeContext
 
 if TYPE_CHECKING:

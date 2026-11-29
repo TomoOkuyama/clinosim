@@ -32,7 +32,7 @@
 #
 # The effect applies in full from the day the statin is taken; the lipid
 # panels after a change are drawn 4 weeks or more later
-# (simulator/reference_data/statin_monitoring.yaml), when the LDL response is
+# (modules/metabolic/reference_data/statin_monitoring.yaml), when the LDL response is
 # complete.
 # `add_on`: per non-statin drug class (catalog `classes`, codes/data/drugs.yaml),
 # the fraction of the LDL left by the statin (or of the untreated LDL without
