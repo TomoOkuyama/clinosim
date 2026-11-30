@@ -204,6 +204,8 @@ medications, allergies, baseline vitals.
 
 Dispatch by visit type:
 - **Inpatient**: `inpatient.py:_simulate_patient()` →
+  `inpatient.py:_admit()` (the admission phase: steps 1-2 below, then the
+  encounter, admission orders and procedures) →
   `daily_loop.py:_run_daily_loop()`.
 - **ED**: `emergency.py`. **Outpatient**: `outpatient.py`.
 
