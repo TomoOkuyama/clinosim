@@ -208,6 +208,7 @@ from clinosim.modules.order.mar_schedule import (
 
 # The daily MAR of the placed medication orders (Issue #4206; moved from the simulator's medication pipeline)
 from clinosim.modules.order.mar import generate_mar  # (patient, orders, day, admission_time, *, department="internal_medicine", roster, rng, potassium_hold=None, child=None, aki=None, dose_floor=None, lactate=None, renal=None) -> list[MedicationAdministration]; draws from rng only for the staff assignment
+from clinosim.modules.order.mar import earliest_dose_time  # (order, admission_time, dose_floor=None) -> datetime — the earliest time a dose of the order is given; the first dose a renal dose is decided for (Issue #4179)
 
 # Take-home prescription renewals, computed at FHIR export (Issue #2610)
 from clinosim.modules.order.prescription_supersede import prescription_closures  # (records, run_end) -> {(encounter_id, seq): Closure}

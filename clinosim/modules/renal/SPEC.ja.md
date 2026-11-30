@@ -27,6 +27,7 @@
 - 区分は用量係数、1 日の絶対用量または 1 回 mg の用量、間隔を持つ。`first_dose_unchanged` は添付文書が維持用量の表と別に定める初回用量を保つ。値と添付文書の出典は `reference_data/renal_antibiotic_dosing.yaml`。
 - 規則の `columns` は同じ添付文書の表の別の列。列の `reference_dose_mg` ちょうどで書いたオーダーはその列の区分、それ以外は規則自身の区分をとる (Issue #4063: 米国のピペラシリン・タゾバクタム 3.375 g と 4.5 g)。列は書かれた用量だけで選び、オーダーの適応では選ばない。
 - Cockcroft-Gault の値は `clearance.py` の一つの式 (`cockcroft_gault`、Issue #4136) で、`renal_antibiotic_dosing.yaml` の係数と端を守る方針 (`guard=True`: 体重かクレアチニンが正でない、または年齢が `age_base` 以上なら `None`) で呼ぶ。
+- 日次ループが出す抗菌薬は、オーダーを出した時点で決める (`apply_renal_dose_at_placement`、Issue #4179)。初回投与についての同じ判断を、それまでの入院中の検査結果から行うので、オーダーはどの処理が読むより前に実際に投与する用法を記す。初回投与までにクレアチニンの結果が無いとき、添付文書が初回量を固定しているとき (`first_dose_unchanged`) は初回投与時 (MAR) に任せる。入院時オーダー、合併症の抗菌薬、原因不明の病態の入院は引き続き MAR が初回投与時に決める。
 
 ### 経口の退院時区分 (`renal_antibiotic_dose.py`、Issue #4176)
 - `renal_antibiotic_dosing.yaml` の `discharge_oral` に載る薬剤 (エドキサバン 米国・日本、アカンプロサート 米国) の退院処方の項目は、退院時のクレアチニンクリアランスについて `discharge_renal_dose` で判断する。クリアランスは `creatinine_clearance` (退院時刻までに結果が出た直近のクレアチニン、入院時の年齢、受診に記録された体重、成人のみ) で求め、1 回の入院の入院中の用量と退院処方の項目は同じクリアランスを読む。
@@ -53,3 +54,4 @@
 
 ### このモジュールに含めないもの
 MAR の保留チェーンと入院時・退院時の腎機能による保留の薬剤一覧 (`drug_safety/reference_data/renal_medication_rules.yaml`。Issue #4207 で `drug_safety` へ移した)、2 つの呼び出し側の Cockcroft-Gault の入力と端の方針の統一と指示時点での用量決定 (設計 5.1・5.2 節の、後続の別途証明する段階)。
+MAR の保留チェーンと `reference_data/renal_medication_rules.yaml` (`drug_safety` へ)、2 つの呼び出し側の Cockcroft-Gault の入力と端の方針の統一と、MAR がまだ決めているオーダーの指示時点での用量決定 (設計 5.1・5.2 節の、後続の別途証明する段階)。

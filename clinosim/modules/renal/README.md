@@ -75,6 +75,8 @@ from clinosim.modules.renal.renal_antibiotic_dose import (
     DischargeRenalDose,            # (withhold, dose, adjusted) — the renal decision on a discharge item (Issue #4176)
     has_discharge_band,            # (drug_id, country) -> bool — the drug has an oral discharge band
     discharge_renal_dose,          # (drug_id, country, dose, per_day, crcl) -> DischargeRenalDose or None
+    apply_renal_dose_at_placement, # (order, patient, admission_time, first_dose_at, context) -> None — the same decision when a day-loop order is placed (Issue #4179)
+    has_renal_dose_rule,           # (order, country) -> bool — the drug has a renal dose rule in that country
 )
 from clinosim.modules.renal.aki_response import (
     AkiResponseRules, LactateHoldRules,   # models of reference_data/aki_response.yaml
@@ -198,6 +200,7 @@ registered with `register_builtin_enrichers`.
 | VTE prophylaxis | [`clinosim/modules/prophylaxis/engine.py`](../prophylaxis/engine.py) | `cockcroft_gault` (unguarded) for the enoxaparin renal dose (Issue #4136); `creatinine_series` and `dose_periods` for its dose tiers (Issue #4200). |
 | Narrative | [`clinosim/modules/document/narrative/`](../document/narrative/README.md) | `*_from_records` gates of the discharge instructions and the nursing discharge line. |
 | Discharge criteria | [`clinical_course/discharge_criteria.py`](../clinical_course/discharge_criteria.py) | The unresolved-findings entry of `DISCHARGE_CRITERIA` (`findings_unresolved_blocks_release`, `findings_unresolved_keeps_at_ceiling`, Issue #4142). |
+| Daily-loop placement | [`clinosim/simulator/daily_loop.py`](../../simulator/daily_loop.py) | `has_renal_dose_rule` and `apply_renal_dose_at_placement` when the daily loop places an antibiotic (`_decide_renal_dose`, Issue #4179). |
 
 ## Testing
 
