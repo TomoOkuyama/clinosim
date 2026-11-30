@@ -32,6 +32,9 @@
 - `cockcroft_gault(age_years, weight_kg, creatinine_mg_dl, sex, *, age_base, denominator, female_factor, guard)` は `(age_base - 年齢) x 体重 / (denominator x クレアチニン)` で、性別が "F" で始まる (大文字小文字を問わない) ときは `female_factor` を掛ける。この順に計算するので、共通化しても各呼び出し側の浮動小数点の結果は変わらない。
 - 係数と端の方針は呼び出し側が渡す。抗菌薬と抗凝固薬の用量 (`renal_antibiotic_dose.creatinine_clearance`) は `renal_antibiotic_dosing.yaml` の `cockcroft_gault` を `guard=True` で、VTE 予防 (`prophylaxis/engine.py`) は `prophylaxis_rules.yaml` の `creatinine_clearance` を `guard=False` で渡す (端を守らない: 体重の確認と正のクレアチニンだけを残す処理は呼び出し側が行い、年齢の項を超える年齢では負の値になる)。各呼び出し側が選ぶ年齢・体重・クレアチニンは呼び出し側のままで、その統一は後続の挙動を変える段階で行う。
 
+### VTE 予防の用量の区間 (`dose_tiers.py`)
+- `creatinine_series(record, unit)` は記録の `unit` のクレアチニン結果を古い順に返す (時刻・値がない結果と別の単位の結果は除く)。`dose_periods(series, *, start, end, crcl_of, crcl_below)` は各用量の区間がいつ始まるかを返す: `start` の区間は `start` 以前の直近の結果に従い、減量は一度だけ、その後の最初のクリアランスが `crcl_below` 未満の結果で行い、以後は減量のままとする。純関数で RNG なし。係数と閾値は呼び出し側 (`prophylaxis_rules.yaml`) のもの。`prophylaxis` から変更なしで移した (Issue #4200)。
+
 ### AKI 対応 (`aki_response.py`)
 - 全てのクレアチニン結果に KDIGO 2012 の定義 (推奨 2.1.1) をかける。障害は、定義を満たした最初の結果から、障害開始後のピークから `recovery_fall_fraction` 低下した結果が出るまで継続とみなす。
 - 直近のクレアチニンが定義を満たす間、保留対象薬の予定投与は保留し、退院時も同じ薬剤を処方から外す。乳酸が保留閾値以上の間はメトホルミンも保留する。

@@ -118,9 +118,8 @@ across runs.
   `clinosim.locale.localized` (`language_slot`, `localized_field`)
 - Third-party: pydantic (`_ProphylaxisRules`, `_SkipRule` validate the
   rules yaml at load).
-- `clinosim.modules.observation` — `canonical_lab_name`.
 - `clinosim.modules.population` — `age_at_measurement`, `encounter_weight_kg` (lazy, in-function import).
-- `clinosim.modules.renal.clearance` — `cockcroft_gault` (lazy, in-function import; `renal` does not import `prophylaxis`).
+- `clinosim.modules.renal.clearance` — `cockcroft_gault`; `clinosim.modules.renal.dose_tiers` — `creatinine_series`, `dose_periods` (lazy, in-function imports; `renal` does not import `prophylaxis`).
 - `clinosim.fired_counters` — `count` (the refactoring-proof counter `renal.cockcroft_gault.prophylaxis`).
 
 ## Constants and configuration
@@ -188,7 +187,7 @@ Unit tests: `tests/unit/test_prophylaxis.py` covering
 - Chronic aspirin / in-encounter NSAID → skipped via drug_safety pair (Issue #1087)
 - Normal J18 pneumonia IMP ≥ 48 h → order emitted
 
-`tests/unit/test_prophylaxis_renal_dose_3449.py` covers the Cockcroft-Gault
+`tests/unit/modules/renal/test_prophylaxis_renal_dose_3449.py` covers the Cockcroft-Gault
 value, the US 40 mg / 30 mg doses by CrCl, the order split on a rising creatinine
 (reduced once, kept when it recovers), MAR doses per order period, and the JP heparin regimen.
 

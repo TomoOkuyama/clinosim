@@ -17,6 +17,9 @@
   - `clearance.py` — 一つの Cockcroft-Gault の式 (`cockcroft_gault`、
     Issue #4136)。呼び出し側がそれぞれの係数と端の方針 (`guard`) を渡すので、
     抗菌薬・抗凝固薬の用量と VTE 予防の用量が値を変えずに同じ計算を使う。
+  - `dose_tiers.py` — VTE 予防のクリアランス別用量の区間 (`creatinine_series`、
+    `dose_periods`、Issue #4200)。記録のクレアチニン結果に対する純関数で、係数と
+    CrCl の閾値は `prophylaxis/reference_data/prophylaxis_rules.yaml` に残り、呼び出し側が渡す。
   - `renal_antibiotic_dose.py` — 患者のある時点の Cockcroft-Gault
     クレアチニンクリアランス (`creatinine_clearance`。合併症で始める
     抗凝固薬と共用) と、抗菌薬オーダーの腎機能別用量区分 (オーダーごとに
@@ -117,6 +120,7 @@ state だけで決まる純関数。seed offset は登録しない。
 - `clinosim.modules.population.encounter_anthropometry` —
   `encounter_weight_kg` (遅延 import: クリアランスと体重あたり用量に使う、
   受診に記録された体重)。
+- `clinosim.modules.observation.engine` — `canonical_lab_name` (`dose_tiers.py`、記録のクレアチニン結果)。
 - `pydantic` — 規則モデル (`extra="forbid"`、frozen)。
 - `clinosim.modules.procedure.engine` — `build_dialysis_session_procedure`
   (血液透析 1 回の Procedure、Issue #4140)、
@@ -144,6 +148,7 @@ state だけで決まる純関数。seed offset は登録しない。
 clinosim/modules/renal/
   __init__.py                    空 (サブモジュールを import する)
   clearance.py                   一つの Cockcroft-Gault の式 (係数と端の方針は呼び出し側から)
+  dose_tiers.py                  VTE 予防のクレアチニン系列と用量の区間 (Issue #4200)
   renal_antibiotic_dose.py       Cockcroft-Gault クリアランスと抗菌薬の腎機能別用量区分
   aki_response.py                KDIGO の AKI 経過・保留薬・AKI 発症日・退院判定・乳酸経過
   renal_replacement.py           間欠的血液透析の適応・1 回の実施・効果の減衰
@@ -168,7 +173,7 @@ clinosim/modules/renal/
 | 退院処方 | [`clinosim/simulator/discharge_rx.py`](../../simulator/discharge_rx.py) | AKI 中・乳酸高値中に退院時に保留する薬剤。 |
 | 不明病名の経路 | [`clinosim/simulator/unknown_condition.py`](../../simulator/unknown_condition.py) | MAR 用の `RenalDoseContext` を作る。 |
 | 抗菌薬 enricher (院内感染) | [`clinosim/modules/antibiotic/enricher.py`](../antibiotic/enricher.py) | HAI の empirical / narrowed order を書くときの `apply_renal_dose`・`keeps_first_dose` (Issue #4019)。 |
-| VTE 予防 | [`clinosim/modules/prophylaxis/engine.py`](../prophylaxis/engine.py) | エノキサパリンの腎機能別用量のための `cockcroft_gault` (端を守らない方針、Issue #4136)。 |
+| VTE 予防 | [`clinosim/modules/prophylaxis/engine.py`](../prophylaxis/engine.py) | エノキサパリンの腎機能別用量のための `cockcroft_gault` (端を守らない方針、Issue #4136)と、その用量の区間のための `creatinine_series`・`dose_periods` (Issue #4200)。 |
 | Narrative | [`clinosim/modules/document/narrative/`](../document/narrative/README.ja.md) | 退院指導と看護の退院行の `*_from_records` 判定。 |
 | 退院基準 | [`clinical_course/discharge_criteria.py`](../clinical_course/discharge_criteria.py) | `DISCHARGE_CRITERIA` の未解決所見の項目 (`findings_unresolved_blocks_release`、`findings_unresolved_keeps_at_ceiling`、Issue #4142)。 |
 
