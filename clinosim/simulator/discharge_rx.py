@@ -122,6 +122,7 @@ def _log_discharge_hold(
     hold_reason_ja: str,
     timestamp: datetime,
     taken: frozenset[str] | None = None,
+    rule_id: str = "discharge-medication-hold",
 ) -> None:
     """Issue #1403: record a discharge-Rx hold (renal-threshold or
     disease-protocol medication_holds) on ``patient.safety_skip_log``.
@@ -132,6 +133,11 @@ def _log_discharge_hold(
     ``taken`` (drug keys of the home medications and the stay's medication
     orders), a drug outside it is not logged: a protocol discharge drug the
     patient never started is simply not prescribed.
+
+    Issue #4266: the renal withhold of ``_dose_for_renal`` passes no ``taken``
+    and its own ``rule_id`` (``DISCHARGE_RENAL_WITHHOLD_RULE``): leaving a
+    planned drug off for the clearance is a decision the discharge documents
+    state, whether or not the patient took the drug.
     """
     if taken is not None and drug_key(held_drug_name) not in taken:
         return
@@ -142,7 +148,7 @@ def _log_discharge_hold(
 
     verdict = SafetyVerdict(
         severity="major",
-        rule_id="discharge-medication-hold",
+        rule_id=rule_id,
         matched_classes=None,
         matched_active_drug=hold_reason,
         rationale_en=t("order_intent.discharge_hold", "en", reason=hold_reason),
@@ -763,8 +769,11 @@ def _dose_for_renal(state: _DischargeDraft, discharge_time: datetime) -> None:
     recorded on the item (``renal_crcl_ml_min``); a lowered dose replaces the
     item's dose and its authored dose texts (``renal_dose_adjusted``); a drug
     the label rules out at that clearance is left off and queued as a
-    discharge hold. Without the stay's results, or for a minor, nothing
-    changes. Draws nothing."""
+    discharge hold under ``DISCHARGE_RENAL_WITHHOLD_RULE``, logged even for a
+    drug the patient never started (Issue #4266: the planned edoxaban of an
+    atrial fibrillation stay that gave only heparin). Without the stay's
+    results, or for a minor, nothing changes. Draws nothing."""
+    from clinosim.modules._shared import DISCHARGE_RENAL_WITHHOLD_RULE
     from clinosim.modules.order.engine import parse_dose_string
     from clinosim.modules.renal.renal_antibiotic_dose import (
         creatinine_clearance,
@@ -795,6 +804,8 @@ def _dose_for_renal(state: _DischargeDraft, discharge_time: datetime) -> None:
         count("renal.discharge_dose.clearance_recorded")
         item["renal_crcl_ml_min"] = round(crcl, 1)
         if decision.withhold:
+            # Issue #4266: a planned drug the stay never gave is logged too.
+            count("renal.discharge_dose.withheld_not_taken", when=_dedup_key(item["drug_name"]) not in state.taken)
             state.items.remove(item)
             _record_hold(
                 state,
@@ -803,7 +814,8 @@ def _dose_for_renal(state: _DischargeDraft, discharge_time: datetime) -> None:
                 held_drug_name_ja=item.get("drug_name_ja") or item["drug_name"],
                 hold_reason=t("order_intent.renal_contraindicated_crcl", "en", crcl=f"{crcl:.0f}"),
                 hold_reason_ja=t("order_intent.renal_contraindicated_crcl", "ja", crcl=f"{crcl:.0f}"),
-                taken=state.taken,
+                taken=None,
+                rule_id=DISCHARGE_RENAL_WITHHOLD_RULE,
             )
         elif decision.adjusted:
             item["dose"] = decision.dose

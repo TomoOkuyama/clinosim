@@ -42,6 +42,12 @@ COMPLICATION_HOLD_ORDER_ID_MARKER: str = "-COMPHOLD-"
 # intracranial hemorrhage as the principal diagnosis; Issues #3960, #3972): written
 # by the simulator, read by the discharge summary's hospital course.
 COMPLICATION_ANTICOAGULATION_WITHHELD_RULE: str = "complication-anticoagulation-withheld"
+# ``VerdictRule.rule_id`` of the discharge hold that records a drug the discharge
+# step leaves off for the creatinine clearance (its label contraindicates or does
+# not recommend it there; Issue #4266), logged whether or not the patient took
+# it: written by the simulator (``discharge_rx``), read by the discharge
+# summary's hospital course.
+DISCHARGE_RENAL_WITHHOLD_RULE: str = "discharge-renal-withhold"
 
 # ``Order.order_set`` values (Issue #3242), shared by the writer (order
 # engine) and the readers (the ED note): the order set an admission order was

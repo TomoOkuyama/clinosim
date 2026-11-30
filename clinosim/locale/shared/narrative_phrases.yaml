@@ -1075,6 +1075,18 @@ hospital_course:
   med_unchanged:
     ja: "入院時の常用薬から変更なし。"
     en: "No changes to the medications taken at admission."
+  # Issue #4266: a drug the discharge prescription left off for the creatinine
+  # clearance ({reason}: order_intent.renal_contraindicated_crcl), with what the
+  # follow-up decides.
+  renal_withheld:
+    ja: "{drug}は{reason}のため退院時処方に含めず、{follow_up}。"
+    en: "{drug} was not prescribed at discharge because of {reason}; {follow_up}."
+  renal_withheld_anticoagulant_follow_up:
+    ja: "抗凝固療法の要否は出血と血栓塞栓症のリスクを踏まえ外来で判断する"
+    en: "whether to anticoagulate is to be decided at follow-up, weighing the risks of bleeding and thromboembolism"
+  renal_withheld_follow_up:
+    ja: "再開または代替薬の要否は外来で判断する"
+    en: "whether to restart it or use an alternative is to be decided at follow-up"
   # Issue #3679: positive cultures and the last vital signs of the stay.
   microbiology_line:
     ja: "培養検査: {list}。"
