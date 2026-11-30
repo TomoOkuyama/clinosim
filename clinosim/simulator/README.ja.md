@@ -333,6 +333,8 @@ CLI サブコマンドハンドラ (12 ファイル):
 
 入院滞在 (`inpatient._simulate_patient`) は段階に分けて進む。入院時の段階は `inpatient._admit` (Issue #4204) で、重症度とアーキタイプ、再入院の持ち越しと発症を反映した生理状態、入院時刻・診療科・担当スタッフ・病棟・病床を持つ encounter、在院日数、入院時オーダーと画像検査、併存疾患のオーダー、入院時の薬剤安全ゲートと照合を経た持参薬、手術、ベッドサイド処置、鑑別診断、疾患が示唆する慢性疾患を扱う。これらをこの順に 5 つの段 (`_admission_state`、`_admission_encounter`、`_admission_orders`、`_admission_home_medications`、`_admission_procedures`) で実行し、戻り値は frozen な `inpatient._Admission` で、続く日次ループ (`daily_loop._run_daily_loop`) は入院時の段階が使い終えた位置から滞在の `rng` を引き継ぐため、乱数を引く順序は変わらない。
 
+日次ループの後の記録組み立ての段階は `inpatient._assemble_record` (Issue #4205) である。`_Admission` と日次ループの `daily_loop.DailyLoopResult` を受け取り、導出したせん妄とエスカレーションの処置を加えてから、次の 4 つの段をこの順に実行する: `_record_diagnosis` (最終診断、コード化した合併症、正解データ)、`_record_discharge` (退院時刻、退院処方を作る `_finalize_discharge`、投与漏れの単回投与、スナップショットでの打ち切り)、`_record_procedures` (処置とリハビリの在院期間への当てはめ、心エコーの時刻合わせ、微生物検査)、`_record_death` (院内死亡を患者の死亡とする)。その後 `CIFPatientRecord` を組み立て、encounter 後の段階 (`_run_post_encounter_stage`) を実行する。滞在の `rng` から引くのは最終診断とその後の退院時刻だけで、退院時刻は `_finalize_discharge` の直前のままである。
+
 ## テスト
 
 ```bash
