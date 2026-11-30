@@ -1,0 +1,18 @@
+# The clinical course of a stay still open at the snapshot (Issue #4298, AD-32):
+# a severe sepsis stay whose DIC begins on hospital day 1 and whose ICU delirium
+# and C. difficile colitis begin on days 5 and 6, cut at a snapshot three days
+# after the admission. The record keeps the DIC (without a resolution after the
+# snapshot day) and drops the later complications, their working diagnoses and
+# the delirium secondary code, and every physiological state after the
+# snapshot day.
+id: open_stay_course_cut
+disease: sepsis
+severity: severe
+patient: {age: 72, sex: M}
+force_complications:
+  - {name: disseminated_intravascular_coagulation, day: 1}
+  - {name: icu_delirium, day: 5}
+  - {name: c_diff_colitis, day: 6}
+snapshot_date: "2024-06-18"
+expect:
+  all: [simulator.snapshot.course_cut]

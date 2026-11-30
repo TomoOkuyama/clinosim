@@ -12,12 +12,17 @@ procedure ends, while a stay with a fixed end holds its procedures within it.
 from __future__ import annotations
 
 from collections.abc import Iterable
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 from typing import Any
 
 from clinosim.codes import system_key_for
+from clinosim.fired_counters import count
+from clinosim.modules.clinical_course.complications import complication_names
+from clinosim.modules.clinical_course.delirium import delirium_code, has_delirium
+from clinosim.timeutil import parse_iso_datetime
 from clinosim.types.clinical import ClinicalDiagnosis
 from clinosim.types.encounter import Encounter, EncounterType, IntakeOutputRecord, Order
+from clinosim.types.output import CIFPatientRecord
 from clinosim.types.procedure import ProcedureRecord, RehabSession
 
 # Visits that admit and discharge nobody (Issue #3691).
@@ -132,6 +137,84 @@ def cut_open_stay_at_snapshot(
         fit_rehab_sessions_in_stay(rehab_sessions, datetime.min, snapshot_dt),
         [r for r in io_records if r.date <= snapshot_dt.date()],
     )
+
+
+def cut_open_stay_course_at_snapshot(record: CIFPatientRecord, snapshot_dt: datetime) -> None:
+    """The clinical course of a stay still open at the snapshot, cut at it, in place (AD-32, Issue #4298).
+
+    The daily loop runs the stay to its planned end, so its complications, the
+    working diagnoses they date and its physiological states reach past the
+    snapshot. Nothing dated after ``snapshot_dt`` (the end of the snapshot day)
+    is kept, as for the stay's per-day generators (``cut_open_stay_at_snapshot``):
+
+    - a complication whose onset is after the snapshot day is dropped; one that
+      began by then and whose recorded resolution day is after it keeps no
+      ``resolution_day`` / ``duration_days`` (it still lasts at the snapshot);
+    - a working diagnosis whose onset is after the snapshot day is dropped;
+    - a carried complication of a dropped complication is dropped, and so is the
+      delirium secondary code when only a dropped complication named a delirium;
+    - a physiological state timed after ``snapshot_dt`` is dropped.
+
+    The day of an onset is its ``onset_datetime``, else the admission day plus
+    its ``onset_day``; an entry with neither is kept. Every dropped or shortened
+    entry counts as ``simulator.snapshot.course_cut``. Draws nothing.
+    """
+    snapshot_day = snapshot_dt.date()
+    admitted = record.encounters[0].admission_datetime.date() if record.encounters else None
+
+    def after_snapshot(entry: Any) -> bool:
+        day = _onset_day(entry, admitted)
+        return day is not None and day > snapshot_day
+
+    cut = 0
+    kept: list[dict[str, Any] | str] = []
+    dropped_names: set[str] = set()
+    for entry in record.complications_occurred:
+        if after_snapshot(entry):
+            dropped_names.add(str(entry.get("name") or "") if isinstance(entry, dict) else "")
+            cut += 1
+            continue
+        if isinstance(entry, dict) and _resolved_after(entry, admitted, snapshot_day):
+            entry = {k: v for k, v in entry.items() if k not in ("resolution_day", "duration_days")}
+            cut += 1
+        kept.append(entry)
+    record.complications_occurred = kept
+
+    dx = record.clinical_diagnosis
+    working = [w for w in dx.working_diagnoses if not after_snapshot(w)]
+    cut += len(dx.working_diagnoses) - len(working)
+    dx.working_diagnoses = working
+    kept_names = set(complication_names(kept))
+    lost = dropped_names - kept_names
+    carried = [c for c in dx.carried_complications if str(c.get("name") or "") not in lost]
+    cut += len(dx.carried_complications) - len(carried)
+    dx.carried_complications = carried
+    if has_delirium(lost) and not has_delirium(kept_names) and delirium_code() in dx.secondary_diagnosis_codes:
+        dx.secondary_diagnosis_codes = [c for c in dx.secondary_diagnosis_codes if c != delirium_code()]
+        cut += 1
+
+    states = [s for s in record.physiological_states if s.timestamp <= snapshot_dt]
+    cut += len(record.physiological_states) - len(states)
+    record.physiological_states = states
+    count("simulator.snapshot.course_cut", cut)
+
+
+def _resolved_after(entry: dict[str, Any], admitted: date | None, day: date) -> bool:
+    """Whether the recorded resolution day of a complication (``admitted`` plus ``resolution_day``) is after ``day``."""
+    resolved = entry.get("resolution_day")
+    return admitted is not None and resolved is not None and admitted + timedelta(days=int(resolved)) > day
+
+
+def _onset_day(entry: Any, admitted: date | None) -> date | None:
+    """The day of an entry's onset: its ``onset_datetime``, else ``admitted`` plus its ``onset_day``."""
+    if not isinstance(entry, dict):
+        return None
+    onset = parse_iso_datetime(entry.get("onset_datetime"), lenient=True)
+    if onset is not None:
+        return onset.date()
+    if admitted is not None and entry.get("onset_day") is not None:
+        return admitted + timedelta(days=int(entry["onset_day"]))
+    return None
 
 
 _ECHO_PROCEDURE = "echocardiography"
