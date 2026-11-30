@@ -1390,6 +1390,24 @@ def derive_lab_values(
     return labs
 
 
+def baseline_creatinine(patient: Any) -> float | None:
+    """The patient's home serum creatinine (mg/dL, Issue #4179): the true
+    creatinine of the chronic baseline state (``initialize_state``: the renal
+    reserve and the chronic conditions, before an acute illness), the value an
+    outpatient chemistry of the patient is drawn around. Read when an order's
+    renal dose is decided before any creatinine of the stay has been
+    resulted. ``None`` without a physiological profile. Draws nothing."""
+    profile = getattr(patient, "physiological_profile", None)
+    if profile is None:
+        return None
+    state = initialize_state(profile, list(getattr(patient, "chronic_conditions", None) or []))
+    labs: dict[str, float] = {}
+    sex = str(getattr(patient, "sex", ""))
+    _add_renal_labs(labs, state, sex)
+    _apply_pediatric_scaling(labs, int(getattr(patient, "age", 0) or 0), sex)
+    return labs["Creatinine"]
+
+
 def pediatric_lab_scale(lab_name: str, age: int | None, sex: str) -> float:
     """Factor from the adult to the child's true value of ``lab_name``
     (Issue #2872): pediatric interval midpoint / adult center, or 1.0 when

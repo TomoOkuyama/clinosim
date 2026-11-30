@@ -47,6 +47,7 @@ from clinosim.modules.observation.engine import (
 from clinosim.modules.observation.true_labs import patient_true_labs, relate_egfr_to_creatinine
 from clinosim.modules.order.engine import calculate_result_time_from_state
 from clinosim.modules.physiology.engine import (
+    baseline_creatinine,
     initialize_state,
     medication_flags_from_context,
     scenario_flags_from_protocol,
@@ -119,6 +120,7 @@ def _simulate_unknown_condition(
     # needs `inpatient.py` at all — direct imports from the topic modules.
     from clinosim.modules.drug_safety.vital_holds import apply_vital_holds
     from clinosim.modules.order.mar import generate_mar
+    from clinosim.modules.order.renal_placement import decide_renal_dose_at_placement
     from clinosim.simulator.vitals_pipeline import _generate_vitals
 
     state = initialize_state(patient.physiological_profile, patient.chronic_conditions, patient.patient_id)
@@ -254,6 +256,14 @@ def _simulate_unknown_condition(
                 status=OrderStatus.PLACED,
             )
         )
+        # Issue #4179: an antibiotic with a renal dose rule is placed with its
+        # dose decided; nothing is resulted yet, so the home creatinine decides.
+        decide_renal_dose_at_placement(
+            all_orders[-1],
+            patient,
+            admission_time,
+            RenalDoseContext([], config.country if config else "US", baseline_creatinine(patient)),
+        )
     all_mars: list[MedicationAdministration] = []
 
     for day in range(target_los):
@@ -374,7 +384,6 @@ def _simulate_unknown_condition(
             department=department,
             roster=roster,
             rng=rng,
-            renal=RenalDoseContext(all_lab_results, config.country if config else "US"),
         )
         # Issue #3233: vital-sign holds read the vital signs recorded before each dose.
         apply_vital_holds(mars_today, all_vitals, patient.baseline_vitals, all_orders)

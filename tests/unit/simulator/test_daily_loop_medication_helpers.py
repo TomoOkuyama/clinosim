@@ -15,7 +15,6 @@ import pytest
 
 from clinosim import determinism
 from clinosim.modules.order.stop_marker import make_stop_marker
-from clinosim.modules.renal.renal_antibiotic_dose import RenalDoseContext
 from clinosim.simulator import daily_loop as dl
 from clinosim.types.encounter import Order, OrderStatus, OrderType
 
@@ -109,12 +108,3 @@ def test_chart_new_orders_passes_the_stay_arguments_and_its_own_generator(monkey
     assert kwargs["rng"].integers(0, 2**31, 8).tolist() == (
         determinism.default_rng(12345).integers(0, 2**31, 8).tolist()
     )
-
-
-def test_chart_new_orders_passes_renal_only_when_given(monkeypatch) -> None:
-    calls = _capture(monkeypatch)
-    renal = RenalDoseContext([], "us")
-    dl.chart_new_orders(_stay_inputs(), _run_inputs([]), [_med("Vancomycin 1g IV q12h")], 2, 7, renal=renal)
-    (_, kwargs), *_ = calls
-    assert set(kwargs) == {"department", "roster", "rng", "child", "potassium_hold", "aki", "lactate", "renal"}
-    assert kwargs["renal"] is renal

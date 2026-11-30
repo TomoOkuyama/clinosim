@@ -2,8 +2,10 @@
 
 ``generate_mar`` gives the MedicationAdministration records of one hospital
 day for the placed medication orders: the scheduled slots of each order's
-frequency, the first dose given off the schedule, the hold checks of
-``drug_safety.mar_holds`` and the renal first-dose adjustment. It moved
+frequency, the first dose given off the schedule and the hold checks of
+``drug_safety.mar_holds``; an antibiotic's renal dose is decided when the order
+is placed (``renal_placement``, Issue #4179), so it charts the order as placed
+and changes no dose. It moved
 verbatim from ``clinosim/simulator/medication_pipeline.py`` (the schedule
 helpers it uses moved to ``mar_schedule.py`` in Issue #4208). Its only draw
 from ``rng`` is the staff assignment; the refusal and the timing jitter are
@@ -12,7 +14,6 @@ hashes of the administration (Issue #2815).
 
 from __future__ import annotations
 
-from dataclasses import replace
 from datetime import datetime, timedelta
 
 import numpy as np
@@ -44,7 +45,6 @@ from clinosim.modules.order.pediatric_dose import ChildDosing, dose_orders_for_c
 from clinosim.modules.order.route import determine_route
 from clinosim.modules.order.stop_marker import is_stop_marker
 from clinosim.modules.renal.aki_response import AkiCourse, LactateCourse
-from clinosim.modules.renal.renal_antibiotic_dose import RenalDoseContext, apply_renal_dose, keeps_first_dose
 from clinosim.modules.staff.engine import FALLBACK_NURSE_ID, StaffRoster, assign_staff
 from clinosim.types.encounter import MedicationAdministration, Order, OrderStatus, OrderType
 from clinosim.types.patient import PatientProfile
@@ -57,7 +57,7 @@ def earliest_dose_time(order: Order, admission_time: datetime, dose_floor: datet
     time (the admission when it has none), not before ``dose_floor`` (the ED
     arrival of a patient admitted through the ED, Issue #3434; the admission
     when ``None``). The renal dose of an antibiotic is decided for a first
-    dose at this time, at placement or in ``generate_mar`` (Issue #4179)."""
+    dose at this time, when the order is placed (Issue #4179)."""
     return max(getattr(order, "ordered_datetime", None) or admission_time, dose_floor or admission_time)
 
 
@@ -75,16 +75,14 @@ def generate_mar(
     aki: AkiCourse | None = None,
     dose_floor: datetime | None = None,
     lactate: LactateCourse | None = None,
-    renal: RenalDoseContext | None = None,
 ) -> list[MedicationAdministration]:
     """Generate MAR entries for medication orders on this day.
 
-    ``renal`` (Issue #3638): the stay's results and the country; an antibiotic
-    order with a renal dosing rule (``renal_antibiotic_dose``) that was not
-    decided when it was placed (Issue #4179: no creatinine resulted by its first
-    dose, a label-fixed first dose, an order placed outside the daily loop's
-    placement) is dosed for the creatinine clearance on the day it starts,
-    before its first dose, and then keeps that dose and interval.
+    An antibiotic order's renal dose (Issue #3638) is decided when the order is
+    placed (``renal_placement.decide_renal_dose_at_placement``, Issue #4179);
+    the MAR gives the order's dose and interval as placed. Where the label
+    fixes the first dose (``Order.renal_first_dose``, Issue #3961), that dose
+    is given first, on the order's first day.
 
     ``lactate`` (Issue #3539): metformin doses are held while the latest lactate
     resulted before the dose is at or above the hold threshold, with their own
@@ -161,8 +159,7 @@ def generate_mar(
         drug_name = order.display_name
         if is_triggered_prn(order):
             continue  # given on demand by generate_prn_administrations (Issue #2085)
-        # The checks that can hold this order, from the drug as ordered (a
-        # renal dose adjustment below may rewrite the order's name).
+        # The checks that can hold this order, from the drug as ordered.
         hold_flags = mar_hold_flags(order.drug_id or drug_name, holds)
         # Determine administration times based on drug and route
         route = order.route or determine_route(drug_name, order.clinical_intent, order.drug_id)
@@ -208,20 +205,16 @@ def generate_mar(
                 continue
         elif order.duration_days and day - max(order_day, start_day(order, admission_time)) >= order.duration_days:
             continue
-        first_dose: tuple[str, str] | None = None
-        if renal is not None and day == order_day and child is None:
-            written = replace(order) if order.renal_crcl_ml_min is None else None
-            apply_renal_dose(order, patient, admission_time, not_before, renal)
-            # Issue #3961: where the label fixes the first dose (vancomycin,
-            # 15 mg/kg), it is given as written and the adjusted regimen
-            # follows: a once-daily or longer band from the next day, a
-            # shorter band at the order day's later slots (Issue #3971).
-            if written is not None and order.renal_dose_adjusted and keeps_first_dose(order, renal.country):
-                first_dose = (given_dose_text(written, patient, child_weight), written.display_name)
-            # Issue #3871: the administrations of the day the order is
-            # adjusted carry its adjusted name, not the one it had on entry.
-            drug_name = order.display_name
-            drug_upper = drug_name.upper()
+        # Issue #3961: where the label fixes the first dose (vancomycin,
+        # 15 mg/kg), it is given as written (recorded on the order when it was
+        # placed, Issue #4179) and the adjusted regimen follows: a once-daily or
+        # longer band from the next day, a shorter band at the order day's
+        # later slots (Issue #3971).
+        first_dose: tuple[str, str] | None = (
+            (order.renal_first_dose, order.renal_first_dose_name)
+            if order.renal_first_dose and day == order_day
+            else None
+        )
         _drug = get_drug(order.drug_id or drug_ref(drug_name))
         # A renally adjusted antibiotic keeps its own interval (Issue #3638).
         _scheduled_h = _drug.scheduled_interval_hours if _drug is not None and not order.renal_dose_adjusted else None

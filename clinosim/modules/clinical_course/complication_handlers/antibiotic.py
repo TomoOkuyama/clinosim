@@ -48,8 +48,9 @@ def _start_complication_antibiotic(
     order. When the gate rules the whole first line out (a penicillin
     allergy), the protocol's own ``alternative_penicillin_allergy`` agent is
     ordered instead. Nothing is ordered when no regimen is named or the drug
-    already runs. The staff draw of the doses uses an own sub-RNG, so no draw
-    of the stay's stream is added."""
+    already runs. The order is placed with its renal dose decided (Issue
+    #4179). The staff draw of the doses uses an own sub-RNG, so no draw of the
+    stay's stream is added."""
     from clinosim.modules.clinical_course.complication_labels import complication_label
     from clinosim.modules.disease.protocol import load_disease_protocol
     from clinosim.modules.order.engine import protocol_medication_orders
@@ -100,6 +101,8 @@ def _start_complication_antibiotic(
     if not gated:
         return
     count("complication.antibiotic.ordered")
+    # Issue #4179: placed with its renal dose decided; the MAR only charts it.
+    ctx.decide_renal_doses(gated)
     ctx.orders.extend(gated)
     ctx.chart(gated, complication_antibiotic_seed(ctx.encounter_id, day, comp_name))
 

@@ -367,6 +367,14 @@ class Order:
     # ``complication_stop``); ``""`` on every other order.
     stops_order_id: str = ""
     stop_reason: str = ""
+    # Issue #4179: the first dose of a renally adjusted antibiotic whose label
+    # fixes it apart from the adjusted regimen (US vancomycin 15 mg/kg, Issue
+    # #3961), recorded when the order is placed
+    # (``order.renal_placement.decide_renal_dose_at_placement``): the dose given
+    # and the order's name as written. The MAR gives it as the first dose and
+    # the adjusted regimen after it. ``""`` on every other order.
+    renal_first_dose: str = ""
+    renal_first_dose_name: str = ""
 
     def __post_init__(self) -> None:
         if not self.drug_id and self.order_type == OrderType.MEDICATION and self.display_name:

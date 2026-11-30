@@ -13,7 +13,6 @@ import pytest
 from pydantic import ValidationError
 
 from clinosim.modules.order.engine import enrich_medication_order, protocol_medication_orders
-from clinosim.modules.order.mar import generate_mar
 from clinosim.modules.renal.renal_antibiotic_dose import (
     RenalAntibioticDosing,
     RenalDoseContext,
@@ -22,6 +21,7 @@ from clinosim.modules.renal.renal_antibiotic_dose import (
 )
 from clinosim.types.encounter import Order, OrderResult
 from clinosim.types.staff import StaffRoster
+from tests.unit.modules.renal.test_renal_antibiotic_dose_3638 import place_and_chart
 
 pytestmark = pytest.mark.unit
 
@@ -231,7 +231,7 @@ def _mar(order: Order, crcl: float, country: str, days: int) -> dict[int, list[f
     ctx = _context(crcl, country)
     by_day: dict[int, list[float]] = {}
     for day in range(days):
-        for m in generate_mar(
+        for m in place_and_chart(
             _patient(), [order], day, _ADM, roster=StaffRoster(), rng=np.random.default_rng(day), renal=ctx
         ):
             by_day.setdefault((m.scheduled_datetime.date() - _ADM.date()).days, []).append(_mg(m.dose))
@@ -324,7 +324,7 @@ def _morning_mar(drug: str, dose: str, crcl: float, days: int = 2) -> dict[int, 
     ctx = RenalDoseContext([result], "US")
     by_day: dict[int, list[tuple[str, float, str]]] = {}
     for day in range(days):
-        for m in generate_mar(
+        for m in place_and_chart(
             _patient(), [order], day, adm, roster=StaffRoster(), rng=np.random.default_rng(day), renal=ctx
         ):
             by_day.setdefault((m.scheduled_datetime.date() - adm.date()).days, []).append(

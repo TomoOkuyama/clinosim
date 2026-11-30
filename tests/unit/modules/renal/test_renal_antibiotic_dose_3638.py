@@ -12,6 +12,7 @@ import pytest
 
 from clinosim.modules.order.engine import enrich_medication_order, protocol_medication_orders
 from clinosim.modules.order.mar import generate_mar
+from clinosim.modules.order.renal_placement import decide_renal_dose_at_placement
 from clinosim.modules.renal.clearance import cockcroft_gault
 from clinosim.modules.renal.renal_antibiotic_dose import (
     RenalDoseContext,
@@ -37,6 +38,15 @@ def _patient(age: int = 70, sex: str = "M", weight: float = 66.7) -> SimpleNames
         current_medications=[],
         baseline_vitals=None,
     )
+
+
+def place_and_chart(patient, orders, day, admission_time, *, renal: RenalDoseContext, **kwargs):
+    """The doses of ``day`` of ``orders`` placed with their renal dose decided
+    (Issue #4179: the decision is made at placement, once; the MAR only
+    charts the order)."""
+    for order in orders:
+        decide_renal_dose_at_placement(order, patient, admission_time, renal)
+    return generate_mar(patient, orders, day, admission_time, **kwargs)
 
 
 def _creatinine(value: float, at: datetime = _ADM + timedelta(minutes=30)) -> OrderResult:
@@ -151,7 +161,7 @@ def test_the_mar_gives_the_adjusted_interval_not_the_catalog_q8h() -> None:
     ctx = RenalDoseContext([_creatinine(3.96)], "JP")
     given = []
     for day in range(3):
-        given += generate_mar(
+        given += place_and_chart(
             patient, [order], day, _ADM, roster=StaffRoster(), rng=np.random.default_rng(day), renal=ctx
         )
     assert order.renal_dose_adjusted
@@ -178,7 +188,7 @@ def test_the_first_day_mar_names_the_adjusted_regimen_issue_3871(
     order.display_name = f"{order.display_name} {dose}"  # the antibiotic enricher writes the regimen into the name
     enrich_medication_order(order)
     standard_name = order.display_name
-    given = generate_mar(
+    given = place_and_chart(
         _patient(),
         [order],
         0,
@@ -197,7 +207,7 @@ def test_a_progress_note_of_the_first_day_states_the_adjusted_interval_issue_387
     order = _order("meropenem", "1g IV q8h", "JP")
     order.display_name = "Meropenem 1g IV q8h"
     enrich_medication_order(order)
-    given = generate_mar(
+    given = place_and_chart(
         _patient(),
         [order],
         1,
