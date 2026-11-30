@@ -67,7 +67,7 @@ from clinosim.modules.renal.dose_tiers import (
     dose_periods,                  # (series, *, start, end, crcl_of, crcl_below) -> [(from, reduced)]
 )
 from clinosim.modules.renal.renal_antibiotic_dose import (
-    RenalDoseContext,              # (results, country) — the stay's results and country a dose decision reads
+    RenalDoseContext,              # (results, country, home_creatinine=None) — the stay's results, the country and the home creatinine a dose decision reads
     RenalAntibioticDosing,         # model of reference_data/renal_antibiotic_dosing.yaml
     creatinine_clearance,          # (patient, encounter_id, admission_time, at, context) -> mL/min or None
     keeps_first_dose,              # (order, country) -> bool — the label fixes the first dose apart from the band
@@ -75,7 +75,7 @@ from clinosim.modules.renal.renal_antibiotic_dose import (
     DischargeRenalDose,            # (withhold, dose, adjusted) — the renal decision on a discharge item (Issue #4176)
     has_discharge_band,            # (drug_id, country) -> bool — the drug has an oral discharge band
     discharge_renal_dose,          # (drug_id, country, dose, per_day, crcl) -> DischargeRenalDose or None
-    apply_renal_dose_at_placement, # (order, patient, admission_time, first_dose_at, context) -> None — the same decision when a day-loop order is placed (Issue #4179)
+    apply_renal_dose_at_placement, # (order, patient, admission_time, first_dose_at, context) -> bool — the decision when an order is placed, from the creatinine resulted by its first dose, else the home creatinine (Issue #4179)
     has_renal_dose_rule,           # (order, country) -> bool — the drug has a renal dose rule in that country
 )
 from clinosim.modules.renal.aki_response import (
@@ -193,14 +193,15 @@ registered with `register_builtin_enrichers`.
 | Consumer | Where | Role |
 |---|---|---|
 | Inpatient daily loop | [`clinosim/simulator/daily_loop.py`](../../simulator/daily_loop.py) | `aki_course` after the day's results, the dialysis session and its wearing off, the discharge gate and extension, `creatinine_clearance` for the anticoagulant a complication starts. |
-| MAR generator | [`clinosim/simulator/medication_pipeline.py`](../../simulator/medication_pipeline.py) | `apply_renal_dose` and `keeps_first_dose` at an order's first dose; the AKI and lactate holds of scheduled doses. |
+| MAR generator | [`clinosim/modules/order/mar.py`](../order/mar.py) | The AKI and lactate holds of scheduled doses (the renal dose is decided at placement, Issue #4179). |
 | Discharge prescription | [`clinosim/simulator/discharge_rx.py`](../../simulator/discharge_rx.py) | Drugs held at discharge while AKI is active or lactate is high; `creatinine_clearance` at discharge and `discharge_renal_dose` for the items of a drug with an oral discharge band (Issue #4176). |
-| Unknown-condition path | [`clinosim/simulator/unknown_condition.py`](../../simulator/unknown_condition.py) | Builds a `RenalDoseContext` for its MAR. |
+| Unknown-condition path | [`clinosim/simulator/unknown_condition.py`](../../simulator/unknown_condition.py) | Builds a `RenalDoseContext` (with the home creatinine) to decide its supportive orders at placement (Issue #4179). |
 | Antibiotic enricher (hospital-acquired infections) | [`clinosim/modules/antibiotic/enricher.py`](../antibiotic/enricher.py) | `apply_renal_dose` and `keeps_first_dose` when an empirical or narrowed HAI order is written (Issue #4019). |
 | VTE prophylaxis | [`clinosim/modules/prophylaxis/engine.py`](../prophylaxis/engine.py) | `cockcroft_gault` (unguarded) for the enoxaparin renal dose (Issue #4136); `creatinine_series` and `dose_periods` for its dose tiers (Issue #4200). |
 | Narrative | [`clinosim/modules/document/narrative/`](../document/narrative/README.md) | `*_from_records` gates of the discharge instructions and the nursing discharge line. |
 | Discharge criteria | [`clinical_course/discharge_criteria.py`](../clinical_course/discharge_criteria.py) | The unresolved-findings entry of `DISCHARGE_CRITERIA` (`findings_unresolved_blocks_release`, `findings_unresolved_keeps_at_ceiling`, Issue #4142). |
 | Daily-loop placement | [`clinosim/simulator/daily_loop.py`](../../simulator/daily_loop.py) | `has_renal_dose_rule` and `apply_renal_dose_at_placement` when the daily loop places an antibiotic (`_decide_renal_dose`, Issue #4179). |
+| Placement of every order | [`clinosim/modules/order/renal_placement.py`](../order/renal_placement.py) | `has_renal_dose_rule`, `apply_renal_dose_at_placement` and `keeps_first_dose` for every placed order (`decide_renal_dose_at_placement`, Issue #4179). |
 
 ## Testing
 

@@ -27,7 +27,8 @@
 - 区分は用量係数、1 日の絶対用量または 1 回 mg の用量、間隔を持つ。`first_dose_unchanged` は添付文書が維持用量の表と別に定める初回用量を保つ。値と添付文書の出典は `reference_data/renal_antibiotic_dosing.yaml`。
 - 規則の `columns` は同じ添付文書の表の別の列。列の `reference_dose_mg` ちょうどで書いたオーダーはその列の区分、それ以外は規則自身の区分をとる (Issue #4063: 米国のピペラシリン・タゾバクタム 3.375 g と 4.5 g)。列は書かれた用量だけで選び、オーダーの適応では選ばない。
 - Cockcroft-Gault の値は `clearance.py` の一つの式 (`cockcroft_gault`、Issue #4136) で、`renal_antibiotic_dosing.yaml` の係数と端を守る方針 (`guard=True`: 体重かクレアチニンが正でない、または年齢が `age_base` 以上なら `None`) で呼ぶ。
-- 日次ループが出す抗菌薬は、オーダーを出した時点で決める (`apply_renal_dose_at_placement`、Issue #4179)。初回投与についての同じ判断を、それまでの入院中の検査結果から行うので、オーダーはどの処理が読むより前に実際に投与する用法を記す。初回投与までにクレアチニンの結果が無いとき、添付文書が初回量を固定しているとき (`first_dose_unchanged`) は初回投与時 (MAR) に任せる。入院時オーダー、合併症の抗菌薬、原因不明の病態の入院は引き続き MAR が初回投与時に決める。
+- 日次ループが出す抗菌薬は、オーダーを出した時点で決める (`apply_renal_dose_at_placement`、Issue #4179)。初回投与についての同じ判断を、それまでの入院中の検査結果から行うので、オーダーはどの処理が読むより前に実際に投与する用法を記す。どのオーダー発行箇所もこのように決める (入院時オーダー、合併症の抗菌薬、原因不明の病態の入院は `order.renal_placement.decide_renal_dose_at_placement` を通す)。MAR は用量を決めない。
+- オーダーを出す時点の判断は、その時点で分かっているものだけを読む (Issue #4179): オーダーの初回投与までに結果の出た最新のクレアチニン、無ければ `RenalDoseContext.home_creatinine` (患者の慢性期の基礎状態のクレアチニン、`physiology.engine.baseline_creatinine`)。初回投与より後に結果の出たクレアチニンは読まず、どちらも無ければオーダーは指示どおりのままにする。添付文書が初回量を固定する薬剤 (`first_dose_unchanged`) もオーダーを出す時点で決める。`apply_renal_dose_at_placement` はオーダーを決めたかどうかを返し、呼び出し側が指示どおりの初回量をオーダーに記録する (`Order.renal_first_dose`)。`apply_renal_dose` (初回投与までの最新の結果、無ければ入院中の最初の結果) は、入院の検査結果が出そろってから書くオーダー (院内感染の抗菌薬) のために残す。
 
 ### 経口の退院時区分 (`renal_antibiotic_dose.py`、Issue #4176)
 - `renal_antibiotic_dosing.yaml` の `discharge_oral` に載る薬剤 (エドキサバン 米国・日本、アカンプロサート 米国) の退院処方の項目は、退院時のクレアチニンクリアランスについて `discharge_renal_dose` で判断する。クリアランスは `creatinine_clearance` (退院時刻までに結果が出た直近のクレアチニン、入院時の年齢、受診に記録された体重、成人のみ) で求め、1 回の入院の入院中の用量と退院処方の項目は同じクリアランスを読む。
@@ -55,4 +56,4 @@
 
 ### このモジュールに含めないもの
 MAR の保留チェーンと入院時・退院時の腎機能による保留の薬剤一覧 (`drug_safety/reference_data/renal_medication_rules.yaml`。Issue #4207 で `drug_safety` へ移した)、2 つの呼び出し側の Cockcroft-Gault の入力と端の方針の統一と指示時点での用量決定 (設計 5.1・5.2 節の、後続の別途証明する段階)。
-MAR の保留チェーンと `reference_data/renal_medication_rules.yaml` (`drug_safety` へ)、2 つの呼び出し側の Cockcroft-Gault の入力と端の方針の統一と、MAR がまだ決めているオーダーの指示時点での用量決定 (設計 5.1・5.2 節の、後続の別途証明する段階)。
+MAR の保留チェーンと `reference_data/renal_medication_rules.yaml` (`drug_safety` へ)、2 つの呼び出し側の Cockcroft-Gault の入力と端の方針の統一 (設計 5.1・5.2 節の、後続の別途証明する段階)。指示時点での用量決定は済んだ (Issue #4179)。

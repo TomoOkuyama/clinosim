@@ -55,7 +55,7 @@ from clinosim.modules.renal.clearance import (
     cockcroft_gault,               # (age_years, weight_kg, creatinine_mg_dl, sex, *, age_base, denominator, female_factor, guard) -> mL/min または None
 )
 from clinosim.modules.renal.renal_antibiotic_dose import (
-    RenalDoseContext,              # (results, country) — 用量判断が読む入院中の結果と国
+    RenalDoseContext,              # (results, country, home_creatinine=None) — 用量判断が読む入院中の結果、国、普段のクレアチニン
     RenalAntibioticDosing,         # reference_data/renal_antibiotic_dosing.yaml のモデル
     creatinine_clearance,          # (patient, encounter_id, admission_time, at, context) -> mL/min または None
     keeps_first_dose,              # (order, country) -> bool — 添付文書が初回用量を区分と別に定める
@@ -63,7 +63,7 @@ from clinosim.modules.renal.renal_antibiotic_dose import (
     DischargeRenalDose,            # (withhold, dose, adjusted) — 退院処方の項目への腎機能による判断 (Issue #4176)
     has_discharge_band,            # (drug_id, country) -> bool — 経口の退院時区分がある薬剤か
     discharge_renal_dose,          # (drug_id, country, dose, per_day, crcl) -> DischargeRenalDose または None
-    apply_renal_dose_at_placement, # (order, patient, admission_time, first_dose_at, context) -> None — 日次ループがオーダーを出す時点での同じ判断 (Issue #4179)
+    apply_renal_dose_at_placement, # (order, patient, admission_time, first_dose_at, context) -> bool — オーダーを出す時点の判断。初回投与までに結果の出たクレアチニン、無ければ普段のクレアチニンから (Issue #4179)
     has_renal_dose_rule,           # (order, country) -> bool — その国でその薬剤に腎機能による用量 rule がある
 )
 from clinosim.modules.renal.aki_response import (
@@ -175,14 +175,15 @@ clinosim/modules/renal/
 | Consumer | Where | Role |
 |---|---|---|
 | 入院日次ループ | [`clinosim/simulator/daily_loop.py`](../../simulator/daily_loop.py) | 日々の結果の後の `aki_course`、透析の実施とその効果の減衰、退院判定と延長、合併症が始める抗凝固薬のための `creatinine_clearance`。 |
-| MAR 生成 | [`clinosim/simulator/medication_pipeline.py`](../../simulator/medication_pipeline.py) | オーダーの初回投与時の `apply_renal_dose`・`keeps_first_dose`、予定投与の AKI・乳酸による保留。 |
+| MAR 生成 | [`clinosim/modules/order/mar.py`](../order/mar.py) | 予定投与の AKI・乳酸による保留 (腎機能による用量はオーダーを出す時点で決める、Issue #4179)。 |
 | 退院処方 | [`clinosim/simulator/discharge_rx.py`](../../simulator/discharge_rx.py) | AKI 中・乳酸高値中に退院時に保留する薬剤。経口の退院時区分がある薬剤の項目に対する退院時の `creatinine_clearance` と `discharge_renal_dose` (Issue #4176)。 |
-| 不明病名の経路 | [`clinosim/simulator/unknown_condition.py`](../../simulator/unknown_condition.py) | MAR 用の `RenalDoseContext` を作る。 |
+| 不明病名の経路 | [`clinosim/simulator/unknown_condition.py`](../../simulator/unknown_condition.py) | 支持療法のオーダーを出す時点で決めるための `RenalDoseContext` (普段のクレアチニンを含む) を作る (Issue #4179)。 |
 | 抗菌薬 enricher (院内感染) | [`clinosim/modules/antibiotic/enricher.py`](../antibiotic/enricher.py) | HAI の empirical / narrowed order を書くときの `apply_renal_dose`・`keeps_first_dose` (Issue #4019)。 |
 | VTE 予防 | [`clinosim/modules/prophylaxis/engine.py`](../prophylaxis/engine.py) | エノキサパリンの腎機能別用量のための `cockcroft_gault` (端を守らない方針、Issue #4136)と、その用量の区間のための `creatinine_series`・`dose_periods` (Issue #4200)。 |
 | Narrative | [`clinosim/modules/document/narrative/`](../document/narrative/README.ja.md) | 退院指導と看護の退院行の `*_from_records` 判定。 |
 | 退院基準 | [`clinical_course/discharge_criteria.py`](../clinical_course/discharge_criteria.py) | `DISCHARGE_CRITERIA` の未解決所見の項目 (`findings_unresolved_blocks_release`、`findings_unresolved_keeps_at_ceiling`、Issue #4142)。 |
 | 日次ループでのオーダー発行 | [`clinosim/simulator/daily_loop.py`](../../simulator/daily_loop.py) | 日次ループが抗菌薬のオーダーを出すときの `has_renal_dose_rule`・`apply_renal_dose_at_placement` (`_decide_renal_dose`、Issue #4179)。 |
+| すべてのオーダー発行 | [`clinosim/modules/order/renal_placement.py`](../order/renal_placement.py) | 出すオーダーごとの `has_renal_dose_rule`・`apply_renal_dose_at_placement`・`keeps_first_dose` (`decide_renal_dose_at_placement`、Issue #4179)。 |
 
 ## テスト
 

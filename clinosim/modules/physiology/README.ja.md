@@ -78,6 +78,7 @@ from clinosim.modules.physiology.engine import (
                                       #  hba1c_latent=None, ldl_reduction=0.0) -> dict[analyte, float]
     lipid_panel,                      # (sex, has_diabetes, has_dyslipidemia, ldl_reduction=0.0) -> {"TC", "HDL", "TG", "LDL"}
     patient_lipid_panel,              # (patient) -> 在宅薬から求めた lipid_panel(...) (健診用)
+    baseline_creatinine,              # (patient) -> float | None — 普段のクレアチニン: 慢性期の基礎状態の真のクレアチニン (Issue #4179)
     derive_vital_signs,               # (state, baseline: BaselineVitals, timestamp, *, age_months=None, pulmonary_inflammation=True, ventricular_rate=None) -> dict[str, float]
     derive_observed_vitals,           # (state, baseline: BaselineVitals, timestamp, rng, *, age_months=None, pulmonary_inflammation=True, ventricular_rate=None) -> dict[str, float]
     # protocol load 時の YAML 検証 (disease protocol が呼ぶ)
@@ -254,6 +255,7 @@ encounter simulator が直接呼び、`ModuleAuditSpec` も登録していない
 | Health checkup | [`clinosim/modules/health_checkup/engine.py`](../health_checkup/engine.py) | `hba1c_latent_at`, `hba1c_from_glycemic_control`, `HBA1C_NONDM_BASE`。健診 LDL には `patient_lipid_panel`。 |
 | HAI lab lift | [`clinosim/modules/hai/lab_lift.py`](../hai/lab_lift.py) | `_lab_derivation_thresholds.py` の `WBC_*` 定数を再利用。 |
 | Clinical course | [`clinosim/modules/clinical_course/engine.py`](../clinical_course/engine.py) | `canonical_state_vars`。 |
+| オーダー発行時の腎機能による用量 | [`clinosim/simulator/{daily_loop,unknown_condition}.py`](../../simulator/) | `baseline_creatinine`。初回投与までに入院中のクレアチニンの結果が無いとき、抗菌薬の腎機能による用量を決める普段のクレアチニン (Issue #4179)。 |
 | Discharge rx | [`clinosim/simulator/discharge_rx.py`](../../simulator/discharge_rx.py) | 退院処方に対する同 renal-hold gate。 |
 | Disease protocol 統合 | [`clinosim/modules/disease/protocol.py`](../disease/protocol.py) | load 時に `_validate_*_state_impact` validator を呼ぶ。 |
 | 入院時の腎機能による保留 | [`clinosim/modules/drug_safety/admission_holds.py`](../drug_safety/admission_holds.py) | `renal_thresholds` の `METFORMIN_ADMISSION_HOLD_THRESHOLD` をメトホルミンの入院時保留閾値の fallback にする (Issue #4207)。 |
