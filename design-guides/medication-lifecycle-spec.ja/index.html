@@ -2835,6 +2835,11 @@
 <td><code>supersede.py::enrich_supersede_orders</code></td>
 <td><code>tests/unit/test_supersede_medication_orders_2615.py</code></td>
 </tr>
+<tr>
+<td>入院中にどのオーダーがまだ薬剤を投与しているかは、その入院のオーダーリストから一つの読み取り用 view で答える (Issue #4187)。リストの順に、発注済みの薬剤オーダーはその薬剤の投与経過を始めるか、実施中の投与経過に加わり(後のオーダーが投与するオーダーになる)、その薬剤の中止マーカー(<code>stop_marker.py</code> で読む)がその投与経過を終える。実施中の投与経過の無い薬剤の中止マーカーは何も終えない。二つの参照が同じ薬剤であるのは <code>same_drug</code> が成り立つとき(空でない <code>drug_key</code> が等しいとき)である。薬剤の実施中のオーダーは、どのマーカーにも終えられていない投与経過の最後のオーダーである。中止マーカーを考慮せず、その薬剤の発注済みオーダーがあるかは別の問いで、別の関数が答える。この view はオーダーを書かず、乱数も引かない。<code>TemporalStatePeriod</code> (AD-71) ではなく、入院をまたぐ患者単位の期間は引き続きそのパターンで表す。</td>
+<td><code>modules/order/medication_course.py::medication_courses</code>、<code>running_order</code>、<code>has_placed_order</code>。型は <code>types/medication_course.py::MedicationCourse</code></td>
+<td><code>tests/unit/modules/order/test_medication_course_4187.py</code></td>
+</tr>
 </tbody>
 </table>
 <h2 id="6-退院処方と在宅薬">6. 退院処方と在宅薬<a class="headerlink" href="#6-退院処方と在宅薬" title="Permanent link">&para;</a></h2>

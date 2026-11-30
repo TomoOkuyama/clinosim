@@ -3102,6 +3102,10 @@
 <td><code>clinosim/modules/drug_safety/active_medications.py</code> <code>active_medications(patient, running=(), *, exclude=None)</code></td>
 <td>薬剤安全ゲートが候補薬を照合する名前の一覧: 患者の持参薬(空の名前は除き、<code>exclude</code> が除く名前も除く)に、実行中の名前を続ける。ゲートを通る経路は「持参薬 + 実行中オーダー」をその場で組み立てず、これを呼ぶ(Issue #4191)。</td>
 </tr>
+<tr>
+<td><code>clinosim/modules/order/medication_course.py</code> <code>medication_courses(orders)</code> / <code>running_order(orders, drug)</code> / <code>has_placed_order(orders, drug)</code></td>
+<td>1 入院のオーダーから見た薬剤の投与経過 (<code>clinosim/types/medication_course.py</code> <code>MedicationCourse</code>: <code>drug_id</code>、<code>orders</code> / <code>order_ids</code>、<code>start</code>、<code>stop</code>)。発注済みの薬剤オーダーと中止マーカー (<code>order.stop_marker</code> で読む。薬剤の同一性は <code>same_drug</code>) からリストの順に作る。ある薬剤をまだ投与している最新のオーダー (後の中止マーカーがそれを止める) と、その薬剤の発注済みオーダーがあるか (中止マーカーは考慮しない) を返す。<code>stop_marker.running_order.marker_seen</code> を数える。乱数は引かない (Issue #4187)。</td>
+</tr>
 </tbody>
 </table>
 <h2 id="8-fhir-の組み立て-layer-4">8. FHIR の組み立て (Layer 4)<a class="headerlink" href="#8-fhir-の組み立て-layer-4" title="Permanent link">&para;</a></h2>

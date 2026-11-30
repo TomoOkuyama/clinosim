@@ -2835,6 +2835,11 @@
 <td><code>supersede.py::enrich_supersede_orders</code></td>
 <td><code>tests/unit/test_supersede_medication_orders_2615.py</code></td>
 </tr>
+<tr>
+<td>Which order still gives a drug during a stay is answered from the stay's order list by one read view (Issue #4187): in list order, a placed medication order starts the course of its drug or joins the drug's running course (the later order is the one that gives it), and a stop marker of the drug (read through <code>stop_marker.py</code>) ends that course; a marker of a drug with no running course ends nothing. Two references are the same drug when <code>same_drug</code> holds (equal non-empty <code>drug_key</code>). The running order of a drug is the last order of its course that no marker ended. Whether any placed order of a drug exists, stop markers not considered, is a separate question with its own function. The view writes no order and draws nothing; it is not a <code>TemporalStatePeriod</code> (AD-71), which stays the pattern for person-level episodes across encounters.</td>
+<td><code>modules/order/medication_course.py::medication_courses</code>, <code>running_order</code>, <code>has_placed_order</code>; type <code>types/medication_course.py::MedicationCourse</code></td>
+<td><code>tests/unit/modules/order/test_medication_course_4187.py</code></td>
+</tr>
 </tbody>
 </table>
 <h2 id="6-discharge-and-home-medications">6. Discharge and home medications<a class="headerlink" href="#6-discharge-and-home-medications" title="Permanent link">&para;</a></h2>

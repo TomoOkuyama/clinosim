@@ -3257,6 +3257,10 @@
 <td><code>clinosim/modules/drug_safety/active_medications.py</code> <code>active_medications(patient, running=(), *, exclude=None)</code></td>
 <td>The names the drug-safety gate checks a candidate against: the patient's home medications (empty names dropped, <code>exclude</code> rejects), then the running names. A gate path calls this instead of building "home medications plus running orders" inline (Issue #4191).</td>
 </tr>
+<tr>
+<td><code>clinosim/modules/order/medication_course.py</code> <code>medication_courses(orders)</code> / <code>running_order(orders, drug)</code> / <code>has_placed_order(orders, drug)</code></td>
+<td>The medication courses of one encounter's orders (<code>clinosim/types/medication_course.py</code> <code>MedicationCourse</code>: <code>drug_id</code>, <code>orders</code> / <code>order_ids</code>, <code>start</code>, <code>stop</code>), built in list order from the placed medication orders and the stop markers (read through <code>order.stop_marker</code>; the drug identity is <code>same_drug</code>); the latest order still giving a drug, which a later stop marker ends; and whether any placed order of a drug exists, markers not considered. Counts <code>stop_marker.running_order.marker_seen</code>; no draws (Issue #4187).</td>
+</tr>
 </tbody>
 </table>
 <h2 id="8-fhir-building-layer-4">8. FHIR building (Layer 4)<a class="headerlink" href="#8-fhir-building-layer-4" title="Permanent link">&para;</a></h2>
