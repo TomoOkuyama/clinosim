@@ -22,7 +22,7 @@ from clinosim.locale.loader import load_chronic_followup, load_demographics
 from clinosim.modules.staff.engine import StaffRoster
 from clinosim.simulator._setup import _activate_cached_person
 from clinosim.simulator.outpatient import _simulate_outpatient_visit
-from clinosim.types.patient import ChronicCondition, HeldMedication, HomeMedication, PatientProfile
+from clinosim.types.patient import HeldMedication, HomeMedication, PatientProfile
 from clinosim.types.population import PersonRecord
 
 pytestmark = pytest.mark.unit
@@ -40,9 +40,11 @@ def _hold(med: HomeMedication = APIXABAN) -> HeldMedication:
     )
 
 
-def _patient(chronic: tuple[str, ...] = ("I48.91",), held: tuple[HeldMedication, ...] | None = None) -> PatientProfile:
-    p = PatientProfile(patient_id="POP-4288", sex="M", age=72, date_of_birth=date(1953, 1, 1))
-    p.chronic_conditions = [ChronicCondition(code=c) for c in chronic]
+def _with_held(
+    patient_factory, chronic: tuple[str, ...] = ("I48.91",), held: tuple[HeldMedication, ...] | None = None
+) -> PatientProfile:
+    """A ``patient_factory`` patient on atorvastatin with the given held list."""
+    p = patient_factory(patient_id="POP-4288", age=72, date_of_birth=date(1953, 1, 1), chronic_icds=list(chronic))
     p.current_medications = [STATIN]
     p.held_medications = list(held) if held is not None else [_hold()]
     return p
@@ -65,8 +67,8 @@ def _rx(record) -> dict[str, dict]:
     return {it["drug_name"]: it for it in record.discharge_prescription.items}
 
 
-def test_a_visit_before_the_day_keeps_the_hold() -> None:
-    patient = _patient()
+def test_a_visit_before_the_day_keeps_the_hold(patient_factory) -> None:
+    patient = _with_held(patient_factory)
     record = _visit(patient, date(2025, 9, 21))  # day 48 after the hemorrhage
     assert "Apixaban" not in _rx(record)
     (hold,) = patient.held_medications
@@ -74,8 +76,8 @@ def test_a_visit_before_the_day_keeps_the_hold() -> None:
     assert [m.drug_name for m in patient.current_medications] == ["Atorvastatin"]
 
 
-def test_the_first_visit_on_the_day_restarts_the_home_regimen() -> None:
-    patient = _patient()
+def test_the_first_visit_on_the_day_restarts_the_home_regimen(patient_factory) -> None:
+    patient = _with_held(patient_factory)
     record = _visit(patient, date(2025, 9, 22))  # day 49
     item = _rx(record)["Apixaban"]
     assert (item["dose"], item["route"], item["frequency"]) == ("2.5mg", "PO", "bid")
@@ -88,33 +90,33 @@ def test_the_first_visit_on_the_day_restarts_the_home_regimen() -> None:
     assert hold.ended_on == date(2025, 9, 22)
 
 
-def test_no_restart_without_atrial_fibrillation_or_for_an_antiplatelet() -> None:
-    no_af = _patient(chronic=("I10",))
+def test_no_restart_without_atrial_fibrillation_or_for_an_antiplatelet(patient_factory) -> None:
+    no_af = _with_held(patient_factory, chronic=("I10",))
     assert "Apixaban" not in _rx(_visit(no_af, date(2025, 12, 1), code="I10"))
     assert no_af.held_medications[0].ended_on is None
-    antiplatelet = _patient(held=(_hold(ASPIRIN),))
+    antiplatelet = _with_held(patient_factory, held=(_hold(ASPIRIN),))
     assert "Aspirin" not in _rx(_visit(antiplatelet, date(2025, 12, 1)))
     assert antiplatelet.held_medications[0].ended_on is None
 
 
-def test_a_visit_that_renews_no_prescription_restarts_nothing() -> None:
+def test_a_visit_that_renews_no_prescription_restarts_nothing(patient_factory) -> None:
     from clinosim.simulator.outpatient import _renewal_prescription
     from clinosim.types.encounter import Encounter, EncounterType
 
-    patient = _patient()
+    patient = _with_held(patient_factory)
     enc = Encounter(encounter_id="E", patient_id=patient.patient_id, encounter_type=EncounterType.OUTPATIENT)
     assert _renewal_prescription(patient, {}, enc, datetime(2025, 12, 1, 10)) is None
     assert patient.held_medications[0].ended_on is None
 
 
-def test_the_restart_draws_nothing() -> None:
+def test_the_restart_draws_nothing(patient_factory) -> None:
     """The visit's random stream ends in the same state with and without a due
     hold (the restart adds no draw)."""
 
     def end_state(held: tuple[HeldMedication, ...]) -> object:
         rng = np.random.default_rng(7)
         _simulate_outpatient_visit(
-            patient=_patient(held=held),
+            patient=_with_held(patient_factory, held=held),
             visit_type="chronic_followup",
             visit_date=datetime(2025, 12, 1, 10),
             roster=StaffRoster(),
@@ -193,8 +195,8 @@ def test_the_yearly_profile_derives_no_other_drug_of_the_held_class() -> None:
     assert drug.drug_name not in [m.drug_name for m in profile.current_medications]
 
 
-def test_no_second_anticoagulant_is_restarted() -> None:
-    patient = _patient()
+def test_no_second_anticoagulant_is_restarted(patient_factory) -> None:
+    patient = _with_held(patient_factory)
     warfarin = HomeMedication(drug_name="Warfarin", dose="3mg", route="PO", frequency="daily")
     patient.current_medications = [STATIN, warfarin]
     rx = _rx(_visit(patient, date(2025, 12, 1)))
