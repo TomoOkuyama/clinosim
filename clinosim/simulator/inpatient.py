@@ -686,27 +686,18 @@ class _Admission:
     differential: DifferentialDiagnosis
 
 
-def _admit(
+def _admission_state(
     patient: PatientProfile,
     event: LifeEvent,
-    disease_id: str,
     protocol: DiseaseProtocol,
-    roster: StaffRoster,
-    config: SimulatorConfig,
     rng: np.random.Generator,
     *,
-    forced_severity: str | None = None,
-    forced_archetype: str | None = None,
-    secondary_protocol: DiseaseProtocol | None = None,
-    is_readmission: bool = False,
-    readmission_number: int = 0,
-    hospital_ops: dict | None = None,
-) -> _Admission:
-    """Admission phase of an inpatient stay: everything before the daily loop.
-
-    Draws from the stay's ``rng`` in the order ``_simulate_patient`` always
-    drew them (Issue #4204); the daily loop continues the same stream.
-    """
+    forced_severity: str | None,
+    forced_archetype: str | None,
+    secondary_protocol: DiseaseProtocol | None,
+    is_readmission: bool,
+) -> tuple[str, str, PhysiologicalState, dict[str, float], str | None]:
+    """Admission step 1 (Issue #4204): severity, archetype and the physiological state at onset."""
 
     # Severity & archetype (may be forced)
     if forced_severity:
@@ -760,6 +751,25 @@ def _admit(
             secondary_protocol.initial_state_impact,
             acid_base_type=secondary_protocol.acid_base_type,
         )
+
+    return severity, archetype, state, symptom_floor, secondary_disease_id
+
+
+def _admission_encounter(
+    patient: PatientProfile,
+    event: LifeEvent,
+    protocol: DiseaseProtocol,
+    roster: StaffRoster,
+    config: SimulatorConfig,
+    rng: np.random.Generator,
+    *,
+    severity: str,
+    archetype: str,
+    state: PhysiologicalState,
+    readmission_number: int,
+    hospital_ops: dict | None,
+) -> tuple[datetime, Encounter, str, str, str, dict, int]:
+    """Admission step 2 (Issue #4204): the encounter, its department, staff, ward and bed, and the LOS."""
 
     # Create encounter — realistic admission time pattern
     if protocol.encounter_type == "surgical":
@@ -833,6 +843,30 @@ def _admit(
             mod_days = [int(k.split("_")[1]) for k in treatment_mods if k.startswith("day_")]
             if mod_days:
                 target_los = max(target_los, max(mod_days) + 2)
+
+    return admission_time, encounter, department, attending_id, country_key, los_cfg, target_los
+
+
+def _admission_orders(
+    patient: PatientProfile,
+    disease_id: str,
+    protocol: DiseaseProtocol,
+    rng: np.random.Generator,
+    *,
+    secondary_protocol: DiseaseProtocol | None,
+    severity: str,
+    admission_time: datetime,
+    encounter: Encounter,
+    attending_id: str,
+    country_key: str,
+) -> tuple[
+    tuple[datetime, datetime] | None,
+    list[Order],
+    dict[str, int],
+    CoDiseaseCourse | None,
+    tuple[tuple[str, ...], ...],
+]:
+    """Admission step 3 (Issue #4204): admission orders and imaging, and the co-disease orders."""
 
     # Admission orders
     from clinosim.modules.order.pediatric_dose import child_dosing
@@ -916,6 +950,26 @@ def _admit(
                 secondary_protocol, encounter.encounter_id, country_key, id_infix=CO_DISEASE_ID_INFIX
             )
 
+    return ed_period, admission_orders, imaging_seq_counter, co_course, co_alternative_groups
+
+
+def _admission_home_medications(
+    patient: PatientProfile,
+    disease_id: str,
+    protocol: DiseaseProtocol,
+    rng: np.random.Generator,
+    *,
+    state: PhysiologicalState,
+    admission_time: datetime,
+    encounter: Encounter,
+    attending_id: str,
+    country_key: str,
+    admission_orders: list[Order],
+    co_alternative_groups: tuple[tuple[str, ...], ...],
+) -> tuple[list[Order], list[HomeMedication], list[dict]]:
+    """Admission step 4 (Issue #4204): home medications, the admission drug-safety gate and the
+    reconciliation of home and admission orders."""
+
     # Home medication orders (chronic condition continuation)
     # Issue #2995: the home medications at admission, kept on the record for
     # the admission H&P (later encounters replace patient.current_medications).
@@ -962,6 +1016,29 @@ def _admit(
     admission_orders = reconcile_home_and_admission_orders(
         admission_orders, {o.order_id for o in home_med_orders}, country_key
     )
+
+    return admission_orders, home_medications_at_admission, chronic_monitoring
+
+
+def _admission_procedures(
+    patient: PatientProfile,
+    disease_id: str,
+    protocol: DiseaseProtocol,
+    roster: StaffRoster,
+    config: SimulatorConfig,
+    rng: np.random.Generator,
+    *,
+    state: PhysiologicalState,
+    severity: str,
+    admission_time: datetime,
+    encounter: Encounter,
+    department: str,
+    attending_id: str,
+    target_los: int,
+    hospital_ops: dict | None,
+) -> tuple[list[ProcedureRecord], list[RehabSession], tuple[int, float] | None, DifferentialDiagnosis]:
+    """Admission step 5 (Issue #4204): surgery, bedside procedures, the differential and the implied
+    chronic conditions."""
 
     # Tracking
     procedures, rehab_sessions = [], []
@@ -1041,6 +1118,95 @@ def _admit(
         admission_time=admission_time,
     )
 
+    return procedures, rehab_sessions, surgery_pain, differential
+
+
+def _admit(
+    patient: PatientProfile,
+    event: LifeEvent,
+    disease_id: str,
+    protocol: DiseaseProtocol,
+    roster: StaffRoster,
+    config: SimulatorConfig,
+    rng: np.random.Generator,
+    *,
+    forced_severity: str | None = None,
+    forced_archetype: str | None = None,
+    secondary_protocol: DiseaseProtocol | None = None,
+    is_readmission: bool = False,
+    readmission_number: int = 0,
+    hospital_ops: dict | None = None,
+) -> _Admission:
+    """Admission phase of an inpatient stay: everything before the daily loop.
+
+    Draws from the stay's ``rng`` in the order ``_simulate_patient`` always
+    drew them (Issue #4204); the daily loop continues the same stream.
+    """
+
+    severity, archetype, state, symptom_floor, secondary_disease_id = _admission_state(
+        patient,
+        event,
+        protocol,
+        rng,
+        forced_severity=forced_severity,
+        forced_archetype=forced_archetype,
+        secondary_protocol=secondary_protocol,
+        is_readmission=is_readmission,
+    )
+    admission_time, encounter, department, attending_id, country_key, los_cfg, target_los = _admission_encounter(
+        patient,
+        event,
+        protocol,
+        roster,
+        config,
+        rng,
+        severity=severity,
+        archetype=archetype,
+        state=state,
+        readmission_number=readmission_number,
+        hospital_ops=hospital_ops,
+    )
+    ed_period, admission_orders, imaging_seq_counter, co_course, co_alternative_groups = _admission_orders(
+        patient,
+        disease_id,
+        protocol,
+        rng,
+        secondary_protocol=secondary_protocol,
+        severity=severity,
+        admission_time=admission_time,
+        encounter=encounter,
+        attending_id=attending_id,
+        country_key=country_key,
+    )
+    admission_orders, home_medications_at_admission, chronic_monitoring = _admission_home_medications(
+        patient,
+        disease_id,
+        protocol,
+        rng,
+        state=state,
+        admission_time=admission_time,
+        encounter=encounter,
+        attending_id=attending_id,
+        country_key=country_key,
+        admission_orders=admission_orders,
+        co_alternative_groups=co_alternative_groups,
+    )
+    procedures, rehab_sessions, surgery_pain, differential = _admission_procedures(
+        patient,
+        disease_id,
+        protocol,
+        roster,
+        config,
+        rng,
+        state=state,
+        severity=severity,
+        admission_time=admission_time,
+        encounter=encounter,
+        department=department,
+        attending_id=attending_id,
+        target_los=target_los,
+        hospital_ops=hospital_ops,
+    )
     return _Admission(
         severity=severity,
         archetype=archetype,
