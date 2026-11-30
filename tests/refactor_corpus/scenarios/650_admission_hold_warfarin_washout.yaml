@@ -1,0 +1,17 @@
+# A protocol admission hold ends warfarin's effect after its washout (Issue
+# #4270): a patient with atrial fibrillation (home warfarin) and coronary artery
+# disease admitted for an intracerebral hemorrhage; the hemorrhagic stroke
+# protocol holds the home anticoagulant on admission and writes its stop marker
+# (reason admission_hold) at the admission time. The marker ends the course the
+# patient was on before admission, so the INR results fall over warfarin's
+# washout from the admission day and are judged against the general range after.
+id: admission_hold_warfarin_washout
+disease: hemorrhagic_stroke
+severity: moderate
+patient: {age: 74, sex: M, chronic_conditions: [I48, I25]}
+expect:
+  all:
+    - medication.admission_hold.stop_marker
+    - observation.medications_in_effect.home_course_stop
+    - observation.medications_in_effect.in_washout
+    - observation.medications_in_effect.washout_over
