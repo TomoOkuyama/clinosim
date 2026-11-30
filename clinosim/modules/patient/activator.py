@@ -10,7 +10,7 @@ import dataclasses
 import hashlib
 from datetime import date, timedelta
 from functools import lru_cache
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 import numpy as np
 
@@ -148,6 +148,9 @@ from clinosim.types.patient import (
     PatientProfile,
     PersonName,
 )
+
+if TYPE_CHECKING:
+    from clinosim.modules.drug_safety.verdict import SafetySkipEntry, SafetyVerdict
 
 # Physiological-reserve distribution shared by renal / cardiac / hepatic reserves.
 # Issue #416: the legacy (8, 2) placed the healthy-cohort median at ~0.826, which
@@ -1124,6 +1127,27 @@ def _log_allergy_skip(drug_name: str, allergies: list, skip_log: list) -> bool:
     return True
 
 
+def _home_med_derivation_skip(drug_name: str, drug_ja: str, verdict: SafetyVerdict) -> SafetySkipEntry:
+    """The safety-skip entry of a home medication the derivation leaves out
+    because of ``verdict`` (Issue #1066; the yielding NSAID of Issue #4258)."""
+    from clinosim.modules import drug_safety
+    from clinosim.modules.drug_safety.verdict import SafetySkipEntry
+
+    conflict_en, conflict_ja = drug_safety.conflict_display(verdict)
+    return SafetySkipEntry(
+        encounter_id="__home_med_derivation__",
+        candidate_drug=drug_name,
+        candidate_drug_ja=drug_safety.japanese_display(drug_name) or drug_ja or drug_name,
+        active_conflict=conflict_en,
+        active_conflict_ja=conflict_ja,
+        verdict=verdict,
+        substituted_with=None,
+        substituted_with_ja=None,
+        context_hint="home_med_derivation",
+        timestamp="",
+    )
+
+
 def _required_coverage_fills(
     picks: list[dict],
     medications: list[dict],
@@ -1218,6 +1242,9 @@ def derive_home_medications(
     A candidate is dropped (and logged on ``skip_log_out``) when it conflicts
     with an already-picked drug, a chronic condition or one of the patient's
     active ``allergies`` (Issue #2924) at major / contraindicated severity.
+    A pair rule's kept side (``keeps`` in ``contraindications.yaml``) wins
+    whichever came first (Issue #4258): an anticoagulant derived after an
+    NSAID is added and the NSAID is taken off the list and logged.
 
     Per-ICD block ``exclusive_classes`` (Issue #432) lists ``drug_class``
     tags whose drugs must be selected via a mutually-exclusive categorical
@@ -1256,6 +1283,7 @@ def derive_home_medications(
 
     meds: list[HomeMedication] = []
     seen: set[str] = set()
+    display_key: dict[str, str] = {}  # drug_name -> its key in ``seen`` (Issue #4258)
     for condition in chronic_conditions:
         code = condition.code if hasattr(condition, "code") else ""
         if not code:
@@ -1410,14 +1438,21 @@ def derive_home_medications(
             # anticoagulation indication, so the Aspirin skip does not leave
             # a therapy gap).
             from clinosim.modules import drug_safety
-            from clinosim.modules.drug_safety.verdict import (
-                SEVERITY_RANK,
-                SafetySkipEntry,
-            )
+            from clinosim.modules.drug_safety.verdict import SEVERITY_RANK
 
             candidate_drug = drug_en if drug_en else name_for_display
             active_drug_names = [m.drug_name for m in meds if m.drug_name]
-            drug_verdicts = drug_safety.check_candidate_against_active(candidate_drug, active_drug_names)
+            # Issue #4258: a pair rule's kept side (``keeps``, Issue #4249) is not
+            # checked against an accepted drug of the rule's other side; that drug
+            # leaves once the candidate is accepted (below), so an anticoagulant
+            # stays and the NSAID goes whichever was derived first. Decided after
+            # the draws of this ICD block, which do not read ``meds``: no draw is
+            # added or removed.
+            yielding = drug_safety.drugs_yielding_to(candidate_drug, active_drug_names)
+            yielding_names = {name for name, _ in yielding}
+            drug_verdicts = drug_safety.check_candidate_against_active(
+                candidate_drug, [n for n in active_drug_names if n not in yielding_names]
+            )
             # Issue #1392 Cluster A: also gate on drug-vs-active-disease
             # (NSAID vs HF / cirrhosis / CKD stage 4-5). The patient's
             # chronic-condition list is the full carrier set at this point
@@ -1445,26 +1480,22 @@ def derive_home_medications(
             )
             if worst is not None and worst.default_action == "skip":
                 if skip_log_out is not None:
-                    conflict_en, conflict_ja = drug_safety.conflict_display(worst)
-                    skip_log_out.append(
-                        SafetySkipEntry(
-                            encounter_id="__home_med_derivation__",
-                            candidate_drug=candidate_drug,
-                            candidate_drug_ja=(
-                                drug_safety.japanese_display(candidate_drug) or drug_ja or candidate_drug
-                            ),
-                            active_conflict=conflict_en,
-                            active_conflict_ja=conflict_ja,
-                            verdict=worst,
-                            substituted_with=None,
-                            substituted_with_ja=None,
-                            context_hint="home_med_derivation",
-                            timestamp="",
-                        )
-                    )
+                    skip_log_out.append(_home_med_derivation_skip(candidate_drug, drug_ja, worst))
                 continue  # drop the contraindicated chronic candidate
 
+            for name, _ in yielding:
+                # Issue #4258: logged as it is when the NSAID comes second (its
+                # verdict against the kept drug), so both orders give one log.
+                left = next(m for m in meds if m.drug_name == name)
+                meds.remove(left)
+                seen.discard(display_key.pop(name, name))
+                count("chronic.home_med.yields_to_kept_side")
+                if skip_log_out is not None:
+                    [verdict] = drug_safety.check_candidate_against_active(name, [candidate_drug])
+                    skip_log_out.append(_home_med_derivation_skip(name, left.drug_name_ja, verdict))
+
             seen.add(name_for_display)
+            display_key[candidate_drug] = name_for_display
             meds.append(
                 HomeMedication(
                     drug_name=candidate_drug,
