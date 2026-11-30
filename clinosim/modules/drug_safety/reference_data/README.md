@@ -66,9 +66,12 @@ rules:
       - lhs: <class of the drug on the lhs side>
         rhs: <class of the drug on the rhs side>
         source: "<citation>"
+    keeps: <lhs or rhs class>      # optional (Issues #3923, #4249): the side every path keeps; the other side leaves
+    yield_stop:                    # optional (Issue #4249, needs keeps): the in-stay stop of the leaving drug
+      intent: <order_intent phrase key>   # the stop marker's intent ({day}, {drug} = the started drug)
+      reason: <safety_text phrase key>    # the reason in the safety log ({drug})
 
 discharge_reconciliation_rules: [<rule id>, ...]   # rules the discharge Rx reconciles (Issue #2713)
-discharge_reconciliation_keeps: {<rule id>: <class>}   # optional (Issue #3923): the class a reconciled rule keeps; the other side is dropped
 
 triple_therapy_after_acs:          # antithrombotic plan: anticoagulant + DAPT after ACS
   aspirin_days: <int >= 1>
@@ -82,10 +85,14 @@ triple_therapy_after_acs:          # antithrombotic plan: anticoagulant + DAPT a
 
 `discharge_reconciliation_rules` must name rule ids defined in
 `rules` (read by `discharge_reconciliation_rules()`);
-`discharge_reconciliation_keeps` must name reconciled rule ids and catalog
-classes (read by `discharge_reconciliation_keeps()`); a reconciled rule
-without an entry keeps the earlier item, one with an entry keeps its class
-(`anticoagulant-plus-nsaid` keeps the anticoagulant);
+a rule's `keeps` must be one of its two (different) sides (read by
+`rule_keeps()`; `discharge_reconciliation_keeps()` is its reconciled rules,
+the former top-level `discharge_reconciliation_keeps` map); a reconciled rule
+without `keeps` keeps the earlier item, one with `keeps` keeps that class
+(`anticoagulant-plus-nsaid` keeps the anticoagulant). Issue #4249: the same
+`keeps` decides a day-loop start: the running drug of the other side is
+stopped (`drugs_yielding_to`, the `yield_stop` phrases) instead of the start
+being skipped;
 `triple_therapy_after_acs` is read by `triple_therapy_after_acs_plan()`;
 its `replaces_rules` must name rule ids too. Issue #3234: in-stay, a
 protocol with `acs_antithrombotic_plan: true` applies the plan when every

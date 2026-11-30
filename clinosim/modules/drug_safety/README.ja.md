@@ -120,6 +120,12 @@ drug_safety.discharge_reconciliation_keeps()  # → dict[str, str]
 # 候補が reconcile の verdict に負ける / 残る (同 class の重複、または残す class でない側)
 drug_safety.reconciliation_drops_candidate(verdict, "Celecoxib")  # → True
 drug_safety.reconciliation_keeps_candidate(verdict, "Enoxaparin")  # → True
+# どの経路でも残す側 (rule の `keeps`、Issue #4249) と、その側の薬を入院中に
+# 開始したときに外れる実施中の薬 (day loop が中止する)
+drug_safety.rule_keeps()  # → {"anticoagulant-plus-nsaid": "anticoagulant"}
+drug_safety.drugs_yielding_to("Heparin 80U/kg IV bolus", ["Loxoprofen", "Acetaminophen"])  # → [("Loxoprofen", verdict)]
+drug_safety.yield_stop_intent("anticoagulant-plus-nsaid")  # → 中止マーカーの order_intent phrase key
+drug_safety.yield_stop_entry(verdict, encounter_id=..., stopped="Loxoprofen", kept="Heparin", at=..., hospital_day=3)  # → SafetySkipEntry (switch)
 
 # Utility
 drug_safety.resolve_classes("warfarin")   # → ["anticoagulant.vka", "anticoagulant"]
@@ -132,7 +138,11 @@ drug_safety.japanese_display("Aspirin")   # → "アスピリン"
 `check_candidate_against_disease_state`, `check_demographic_gate`,
 `check_candidate_against_allergies`, `allergy_entries`,
 `allergy_skip_verdict`, `conflict_display`, `condition_entries`,
-`suggest_alternative`, `discharge_reconciliation_rules`,
+`suggest_alternative` (`active_meds` の薬は返さない、Issue #4249),
+`discharge_reconciliation_rules`, `discharge_reconciliation_keeps`,
+`reconciliation_drops_candidate`, `reconciliation_keeps_candidate`,
+`rule_keeps`, `drugs_yielding_to`, `yield_stop_intent`,
+`yield_stop_entry` (Issue #4249),
 `resolve_classes`, `canonical_name`, `japanese_display`,
 `rule_kind` (verdict の `rule_id` が allergy / disease / interaction の
 どの種別か)、ACS 抗血栓計画の helper `acs_plan_action`,

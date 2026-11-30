@@ -3943,6 +3943,10 @@ order_intent:
   complication_nsaid_stop:
     ja: "第{day}病日 {complication}に対する治療量の抗凝固療法の開始に伴い NSAID を中止"
     en: "Day {day}: NSAID stopped because therapeutic anticoagulation was started for {complication}"
+  # Issue #4249: the stop marker of an NSAID when the day loop starts an anticoagulant.
+  anticoagulant_start_nsaid_stop:
+    ja: "第{day}病日 {drug}による治療量の抗凝固療法の開始に伴い NSAID を中止"
+    en: "Day {day}: NSAID stopped because therapeutic anticoagulation with {drug} was started"
   complication_antibiotic_stop:
     ja: "第{day}病日 {complication}の発症に対し原因となった抗菌薬を中止"
     en: "Day {day}: inciting antibiotic stopped for {complication}"
@@ -4068,6 +4072,10 @@ safety_text:
   nsaid_stopped_for_anticoagulation:
     ja: "{complication}に対する治療量の抗凝固療法を開始したため"
     en: "therapeutic anticoagulation started for {complication}"
+  # Issue #4249: the reason of that stop in the safety log.
+  nsaid_stopped_for_started_anticoagulant:
+    ja: "{drug}による治療量の抗凝固療法を開始したため"
+    en: "therapeutic anticoagulation with {drug} started"
   anticoagulant_withheld_for_bleeding:
     ja: "{complication}の合併中で出血リスクが高く抗凝固療法を行わないため"
     en: "active {complication}, which rules out therapeutic anticoagulation"

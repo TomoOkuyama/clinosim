@@ -133,6 +133,12 @@ drug_safety.discharge_reconciliation_keeps()  # → dict[str, str]
 # Does the candidate lose / win a reconciled verdict (same-class duplicate, or the non-kept side)?
 drug_safety.reconciliation_drops_candidate(verdict, "Celecoxib")  # → True
 drug_safety.reconciliation_keeps_candidate(verdict, "Enoxaparin")  # → True
+# The side every path keeps (rule `keeps`, Issue #4249) and the running drugs that leave
+# when a drug of that side starts during the stay (the day loop stops them)
+drug_safety.rule_keeps()  # → {"anticoagulant-plus-nsaid": "anticoagulant"}
+drug_safety.drugs_yielding_to("Heparin 80U/kg IV bolus", ["Loxoprofen", "Acetaminophen"])  # → [("Loxoprofen", verdict)]
+drug_safety.yield_stop_intent("anticoagulant-plus-nsaid")  # → order_intent phrase key of the stop marker
+drug_safety.yield_stop_entry(verdict, encounter_id=..., stopped="Loxoprofen", kept="Heparin", at=..., hospital_day=3)  # → SafetySkipEntry (switch)
 
 # Utility
 drug_safety.resolve_classes("warfarin")   # → ["anticoagulant.vka", "anticoagulant"]
@@ -145,7 +151,11 @@ The full `__all__`: functions `check_pair`,
 `check_candidate_against_disease_state`, `check_demographic_gate`,
 `check_candidate_against_allergies`, `allergy_entries`,
 `allergy_skip_verdict`, `conflict_display`, `condition_entries`,
-`suggest_alternative`, `discharge_reconciliation_rules`,
+`suggest_alternative` (never a drug of `active_meds`, Issue #4249),
+`discharge_reconciliation_rules`, `discharge_reconciliation_keeps`,
+`reconciliation_drops_candidate`, `reconciliation_keeps_candidate`,
+`rule_keeps`, `drugs_yielding_to`, `yield_stop_intent`,
+`yield_stop_entry` (Issue #4249),
 `resolve_classes`, `canonical_name`, `japanese_display`,
 `rule_kind` (allergy / disease / interaction kind of a verdict's
 `rule_id`), the ACS antithrombotic-plan helpers `acs_plan_action`,

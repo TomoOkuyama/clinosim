@@ -50,12 +50,16 @@ def test_a_reconciliation_rule_must_name_a_rule() -> None:
     _bad("contraindications", lambda d: d["discharge_reconciliation_rules"].append("no_such_rule"))
 
 
-def test_a_kept_class_must_name_a_reconciled_rule_and_a_catalog_class() -> None:
-    _bad(
-        "contraindications",
-        lambda d: d["discharge_reconciliation_keeps"].update({"bb-plus-non-dhp-ccb": "beta_blocker"}),
-    )
-    _bad("contraindications", lambda d: d["discharge_reconciliation_keeps"].update({"anticoagulant-plus-nsaid": "x.y"}))
+def _rule(d: dict, rule_id: str) -> dict:
+    return next(r for r in d["rules"] if r["id"] == rule_id)
+
+
+def test_a_kept_class_must_be_a_side_of_its_rule() -> None:
+    # Issue #4249: the kept class lives on the rule (formerly discharge_reconciliation_keeps).
+    _bad("contraindications", lambda d: _rule(d, "anticoagulant-plus-nsaid").update(keeps="beta_blocker"))
+    _bad("contraindications", lambda d: _rule(d, "statin-plus-statin").update(keeps="statin"))
+    _bad("contraindications", lambda d: _rule(d, "anticoagulant-plus-nsaid").pop("keeps"))
+    _bad("contraindications", lambda d: d.update(discharge_reconciliation_keeps={}))
 
 
 def test_a_misspelled_key_fails() -> None:

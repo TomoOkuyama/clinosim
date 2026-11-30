@@ -8,6 +8,7 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 from dataclasses import dataclass
+from datetime import datetime
 from functools import lru_cache
 from pathlib import Path
 from typing import Any
@@ -28,6 +29,7 @@ from clinosim.modules.drug_safety.classifier import (
 )
 from clinosim.modules.drug_safety.verdict import (
     SEVERITY_RANK,
+    SafetySkipEntry,
     SafetyVerdict,
     Severity,
 )
@@ -75,9 +77,92 @@ def discharge_reconciliation_rules() -> frozenset[str]:
 
 
 @lru_cache(maxsize=1)
+def rule_keeps() -> dict[str, str]:
+    """``{rule id: class kept}`` of the rules that name the side every path keeps when the pair
+    meets (``keeps``, Issue #4249); the drug of the other side is the one that leaves."""
+    return {str(r["id"]): str(r["keeps"]) for r in _load_rules() if r.get("keeps")}
+
+
+@lru_cache(maxsize=1)
 def discharge_reconciliation_keeps() -> dict[str, str]:
-    """``{rule id: class kept}`` of the reconciled rules whose sides differ (Issue #3923)."""
-    return {str(k): str(v) for k, v in (_contraindications_file().get("discharge_reconciliation_keeps") or {}).items()}
+    """``{rule id: class kept}`` of the reconciled rules whose sides differ (Issue #3923): the
+    reconciled rules' :func:`rule_keeps` (Issue #4249)."""
+    reconciled = discharge_reconciliation_rules()
+    return {rule_id: kept for rule_id, kept in rule_keeps().items() if rule_id in reconciled}
+
+
+@lru_cache(maxsize=1)
+def _yield_stops() -> dict[str, dict[str, str]]:
+    """``{rule id: {"intent": ..., "reason": ...}}`` of the rules with a ``yield_stop``."""
+    return {str(r["id"]): dict(r["yield_stop"]) for r in _load_rules() if r.get("yield_stop")}
+
+
+def drugs_yielding_to(candidate: str, active_meds: Sequence[str]) -> list[tuple[str, SafetyVerdict]]:
+    """The drugs of ``active_meds`` that leave when ``candidate`` is started during the stay
+    (Issue #4249): each one a rule rules out beside the candidate (``default_action`` skip) and
+    whose kept side (``keeps``) is a class of the candidate, as ``(active name as given, verdict)``.
+    A stop marker is not a running drug and gives none; the order of ``active_meds`` is kept.
+    Draws nothing."""
+    if not candidate or is_stop_marker(candidate):
+        return []
+    classes = set(resolve_classes(candidate))
+    keeps = rule_keeps()
+    out: list[tuple[str, SafetyVerdict]] = []
+    for active in active_meds:
+        for verdict in check_candidate_against_active(candidate, [active]):
+            if verdict.default_action == "skip" and keeps.get(str(verdict.rule_id)) in classes:
+                out.append((active, verdict))
+                break
+    return out
+
+
+def yield_stop_intent(rule_id: str) -> str:
+    """The ``order_intent`` phrase key of the stop marker of a drug that leaves under ``rule_id``
+    (the rule's ``yield_stop.intent``; ``{day}``, ``{drug}`` the started drug)."""
+    return _yield_stops()[rule_id]["intent"]
+
+
+def yield_stop_entry(
+    verdict: SafetyVerdict,
+    *,
+    encounter_id: str,
+    stopped: str,
+    kept: str,
+    at: datetime,
+    hospital_day: int,
+) -> SafetySkipEntry:
+    """The safety-skip entry that states the stop of ``stopped`` because ``kept`` was started
+    (Issue #4249): a ``switch`` ("X was discontinued on day N (reason)") dated ``at`` and the
+    1-based ``hospital_day``, its reason the ``safety_text`` phrase of the rule's
+    ``yield_stop.reason`` with the started drug's name in each language. Draws nothing."""
+    from clinosim.locale.i18n import t
+
+    reason_key = _yield_stops()[str(verdict.rule_id)]["reason"]
+    kept_en = canonical_name(kept) or kept
+    reason_en = t(f"safety_text.{reason_key}", "en", drug=kept_en)
+    reason_ja = t(f"safety_text.{reason_key}", "ja", drug=japanese_display(kept) or kept_en)
+    return SafetySkipEntry(
+        encounter_id=encounter_id,
+        candidate_drug=canonical_name(stopped) or stopped,
+        candidate_drug_ja=japanese_display(stopped) or stopped,
+        active_conflict=reason_en,
+        active_conflict_ja=reason_ja,
+        verdict=SafetyVerdict(
+            severity=verdict.severity,
+            rule_id=verdict.rule_id,
+            matched_classes=verdict.matched_classes,
+            matched_active_drug=kept_en,
+            rationale_en=reason_en,
+            rationale_ja=reason_ja,
+            substitution_hint=None,
+        ),
+        substituted_with=None,
+        substituted_with_ja=None,
+        context_hint=reason_en,
+        timestamp=at.isoformat(),
+        event_type="switch",
+        stopped_on_day=hospital_day,
+    )
 
 
 def reconciliation_keeps_candidate(verdict: SafetyVerdict, candidate: str) -> bool:
@@ -563,7 +648,19 @@ def _load_shared_substitutions() -> dict[str, dict[str, Any]]:
     return data.get("indications", {}) or {}
 
 
+def _already_running(alt_drug: str, active_meds: Sequence[str]) -> bool:
+    """Whether ``alt_drug`` is a drug of ``active_meds`` (catalog identity, ``same_drug``); a stop
+    marker names a drug that no longer runs (Issue #4249)."""
+    from clinosim.codes.drugs import same_drug
+
+    return any(not is_stop_marker(active) and same_drug(alt_drug, active) for active in active_meds)
+
+
 def _alt_is_safe(alt_drug: str, active_meds: Sequence[str], allergen_codes: Sequence[str] = ()) -> bool:
+    # Issue #4249: a drug already running is no alternative (it would run twice).
+    if _already_running(alt_drug, active_meds):
+        count("drug_safety.alternative.already_running")
+        return False
     if check_candidate_against_active(alt_drug, active_meds):
         return False
     # Issue #2924: an alternative the patient is allergic to is no alternative.
@@ -644,7 +741,9 @@ def suggest_alternative(
     Every returned alternative has been re-checked via check_pair against
     every entry in ``active_meds`` and is guaranteed conflict-free; it is
     also not one the patient's ``allergen_codes`` (:func:`allergy_entries`)
-    rule out (Issue #2924).
+    rule out (Issue #2924), and not a drug of ``active_meds`` (Issue #4249:
+    acetaminophen PRN beside scheduled acetaminophen ran one drug twice).
+    When none remains the result is None and the caller orders nothing.
     """
     if indication is None:
         return None

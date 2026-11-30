@@ -49,6 +49,32 @@ rules:
       ja: "抗凝固薬と NSAID の併用は消化管出血リスクを 3-4 倍に上昇。アセトアミノフェン等の代替を選択。"
     substitution_hint: pain_management
     source: "BMJ 2011;343:d4094"
+    # Issue #4249: the class the rule keeps when the pair meets, for every path
+    # that places one of them: the discharge prescription drops the NSAID
+    # (Issue #3923, `discharge_reconciliation_rules`), the complication
+    # treatment stops it (Issue #3960, `stop_interacting_nsaid` of
+    # complication_actions.yaml) and a day-loop start of the anticoagulant
+    # stops the running NSAID with a stop marker (`yield_stop`) instead of
+    # being skipped. The anticoagulant those paths start is a treatment course
+    # (a thromboembolism, atrial fibrillation); VTE prophylaxis is decided by
+    # the prophylaxis module, which withholds it beside an NSAID.
+    # Sources read 2026-11-30 (openFDA drug label API). Lovenox US label (set id
+    # 3d263380-4f44-4fd8-aa2a-e69702ab258f, effective 2026-04-27), 7 DRUG
+    # INTERACTIONS: "Whenever possible, agents which may enhance the risk of
+    # hemorrhage should be discontinued prior to initiation of Lovenox therapy.
+    # These agents include medications such as: anticoagulants, platelet
+    # inhibitors including acetylsalicylic acid, salicylates, NSAIDs (including
+    # ketorolac tromethamine), dipyridamole, or sulfinpyrazone." Heparin sodium
+    # injection US label (Fresenius Kabi, set id
+    # 07438e10-1589-4683-9f26-e5494d076cf0, effective 2025-08-15), 7.2 Platelet
+    # Inhibitors: "Drugs such as NSAIDS (including salicylic acid, ibuprofen,
+    # indomethacin, and celecoxib) ... may induce bleeding and should be used
+    # with caution in patients receiving heparin sodium." Neither label skips
+    # the anticoagulant; the NSAID is the agent to stop.
+    keeps: anticoagulant
+    yield_stop:
+      intent: anticoagulant_start_nsaid_stop
+      reason: nsaid_stopped_for_started_anticoagulant
     # Issue #3003: heparin (unfractionated or low-molecular-weight) with
     # low-dose antiplatelet aspirin is the standard regimen of acute coronary
     # syndrome and PCI; the bleeding caution concerns analgesic NSAIDs.
@@ -304,10 +330,9 @@ discharge_reconciliation_rules:
   # the prescription keeps the anticoagulant and drops the NSAID.
   - anticoagulant-plus-nsaid
 
-# Issue #3923: the rules above whose two sides are not alike name the class the
-# prescription keeps; the other side is the one dropped.
-discharge_reconciliation_keeps:
-  anticoagulant-plus-nsaid: anticoagulant
+# Issue #3923: a reconciled rule whose two sides are not alike names the class
+# the prescription keeps in the rule itself (`keeps`, Issue #4249); the other
+# side is the one dropped.
 
 # Issue #2717: antithrombotic plan when an anticoagulated patient (DOAC /
 # warfarin) leaves on dual antiplatelet therapy after an ACS / PCI. Aspirin

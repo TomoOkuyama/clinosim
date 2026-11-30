@@ -21,7 +21,7 @@ from typing import Any
 import numpy as np
 
 from clinosim import determinism
-from clinosim.codes.drugs import drug_classes, protocol_drug_name
+from clinosim.codes.drugs import drug_classes, protocol_drug_name, same_drug
 from clinosim.countries import country_code
 from clinosim.fired_counters import count, count_each
 from clinosim.locale.free_text import localize_drug_name
@@ -202,7 +202,7 @@ from clinosim.simulator.vitals_pipeline import (
 )
 from clinosim.types.clinical import PhysiologicalState
 from clinosim.types.config import HealthcareSystemConfig
-from clinosim.types.drug_safety import SafetySkipEntry
+from clinosim.types.drug_safety import SafetySkipEntry, SafetyVerdict
 from clinosim.types.encounter import (
     MedicationAdministration,
     Order,
@@ -1075,6 +1075,7 @@ def _gate_medication_orders(
     orders: list[Order],
     at: datetime,
     active: list[str],
+    run: _Run,
     *,
     accepted_ids: Collection[str] = (),
     same_drug_reorder: bool = False,
@@ -1082,10 +1083,17 @@ def _gate_medication_orders(
     """The stay's drug-safety gate (``apply_drug_safety_gate_to_orders`` with
     the stay's patient, encounter, attending, protocol and country) of
     ``orders`` placed at ``at`` (the time of its safety-skip entries) against
-    the ``active`` medication names. Draws nothing."""
+    the ``active`` medication names.
+
+    Issue #4249: a pair rule's kept side wins (``drug_safety.drugs_yielding_to``,
+    the rule's ``keeps``): an active drug that leaves beside an order of the kept
+    class (the NSAID beside a started anticoagulant) is not checked against, and
+    once that order is accepted it is stopped at ``at`` (``_stop_yielding_drugs``).
+    Draws nothing."""
     from clinosim.simulator.medication_pipeline import apply_drug_safety_gate_to_orders
 
-    return apply_drug_safety_gate_to_orders(
+    yielding = _drugs_yielding_to_orders(orders, active)
+    gated = apply_drug_safety_gate_to_orders(
         orders,
         patient=stay.patient,
         encounter_id=stay.encounter_id,
@@ -1093,10 +1101,91 @@ def _gate_medication_orders(
         attending_id=stay.attending_id,
         protocol=stay.protocol,
         country=stay.country_key,
-        already_accepted_meds=active,
+        already_accepted_meds=[name for name in active if name not in yielding],
         already_accepted_ids=accepted_ids,
         same_drug_reorder=same_drug_reorder,
     )
+    if yielding:
+        _stop_yielding_drugs(stay, run, at, yielding, gated)
+    return gated
+
+
+def _drugs_yielding_to_orders(orders: list[Order], active: list[str]) -> dict[str, tuple[Order, SafetyVerdict]]:
+    """``{active name: (the order it yields to, the verdict)}`` of the ``active`` drugs that
+    leave beside a medication of ``orders`` (``drug_safety.drugs_yielding_to``, Issue #4249);
+    the first order a drug yields to is kept."""
+    from clinosim.modules import drug_safety
+
+    out: dict[str, tuple[Order, SafetyVerdict]] = {}
+    for order in orders:
+        if order.order_type != OrderType.MEDICATION:
+            continue
+        for name, verdict in drug_safety.drugs_yielding_to(order.display_name or "", active):
+            out.setdefault(name, (order, verdict))
+    return out
+
+
+def _stop_yielding_drugs(
+    stay: _Stay,
+    run: _Run,
+    at: datetime,
+    yielding: dict[str, tuple[Order, SafetyVerdict]],
+    gated: list[Order],
+) -> None:
+    """Stop each running drug of ``yielding`` whose kept order the gate accepted
+    (Issue #4249): a ``DISCONTINUE`` marker at ``at`` (``make_stop_order_id``,
+    the rule's ``yield_stop.intent``) appended to the stay's orders, and a
+    ``switch`` entry with the rule's reason in the safety log
+    (``drug_safety.yield_stop_entry``). The doses charted from the marker on are
+    cut after the stay (``supersede.drop_doses_after_stop``), as for every stop
+    marker. A drug whose kept order the gate rejected for another reason keeps
+    running; a home medication with no running order of the stay has nothing
+    to stop. Draws nothing."""
+    from clinosim.modules import drug_safety
+
+    day = (at - stay.admission_time).days
+    hospital_day = (at.date() - stay.admission_time.date()).days + 1
+    stopped: list[str] = []
+    for name, (keeper, verdict) in yielding.items():
+        if all(kept is not keeper for kept in gated):
+            count("drug_safety_gate.yield.kept_order_rejected")
+            continue
+        if running_order(run.orders, name) is None:
+            count("drug_safety_gate.yield.not_running")
+            continue
+        if any(same_drug(name, done) for done in stopped):
+            continue
+        drug = drug_safety.canonical_name(name) or name
+        kept_en = drug_safety.canonical_name(keeper.display_name) or keeper.display_name
+        kept_ja = drug_safety.japanese_display(keeper.display_name) or localize_drug_name(kept_en, "ja")
+        intent = f"order_intent.{drug_safety.yield_stop_intent(str(verdict.rule_id))}"
+        count("stop_marker.drug_safety_gate.yield_written")
+        count(f"drug_safety_gate.yield.stopped.{verdict.rule_id}")
+        run.orders.append(
+            Order(
+                order_id=make_stop_order_id(stay.encounter_id, day, f"YIELD{len(stopped)}", drug),
+                patient_id=stay.patient.patient_id,
+                order_type=OrderType.MEDICATION,
+                display_name=make_stop_marker(drug),
+                urgency="urgent",
+                clinical_intent=t(intent, "en", day=day, drug=kept_en),
+                clinical_intent_ja=t(intent, "ja", day=day, drug=kept_ja),
+                ordered_datetime=at,
+                ordered_by=stay.attending_id,
+                status=OrderStatus.PLACED,
+            )
+        )
+        stay.patient.safety_skip_log.append(
+            drug_safety.yield_stop_entry(
+                verdict,
+                encounter_id=stay.encounter_id,
+                stopped=drug,
+                kept=kept_en,
+                at=at,
+                hospital_day=hospital_day,
+            )
+        )
+        stopped.append(drug)
 
 
 def _order_source(stay: _Stay, order: Order) -> str:
@@ -1136,6 +1225,7 @@ def _place_medication_orders(stay: _Stay, run: _Run, orders: Iterable[Order]) ->
             [order],
             order.ordered_datetime,
             [*_home_medication_names(stay), *running_medication_names(run)],
+            run,
             accepted_ids={o.order_id for o in run.orders if o.order_type == OrderType.MEDICATION},
             same_drug_reorder=True,
         )
@@ -1280,7 +1370,9 @@ def _apply_antithrombotic_plan(stay: _Stay, run: _Run, day: int) -> None:
         "stop_marker.antithrombotic_plan.accepted_filter",
         when=any(is_stop_marker(o) for o in run.orders),
     )
-    gated = _gate_medication_orders(stay, starts, when, [*_home_medication_names(stay), *running_medication_names(run)])
+    gated = _gate_medication_orders(
+        stay, starts, when, [*_home_medication_names(stay), *running_medication_names(run)], run
+    )
     run.orders.extend([*stops, *gated])
 
 
@@ -1662,7 +1754,7 @@ class _StayComplicationActions:
         return creatinine_clearance(stay.patient, stay.encounter_id, stay.admission_time, at, renal)
 
     def gate_medication_orders_against(self, orders: list[Order], at: datetime, active: list[str]) -> list[Order]:
-        return _gate_medication_orders(self._stay, orders, at, active)
+        return _gate_medication_orders(self._stay, orders, at, active, self._run)
 
 
 def _apply_complications(stay: _Stay, run: _Run, day: int, comp_list: list) -> None:

@@ -55,6 +55,16 @@ class _ExemptPair(BaseModel):
     _classes = field_validator("lhs", "rhs")(classmethod(lambda cls, v: _check_class(v)))
 
 
+class _YieldStop(BaseModel):
+    """How the stay stops the drug of a rule's other side when the kept side starts
+    (Issue #4249): the ``order_intent`` phrase of the stop marker (``{day}``, ``{drug}``:
+    the started drug) and the ``safety_text`` phrase of its reason (``{drug}``)."""
+
+    model_config = ConfigDict(extra="forbid")
+    intent: str = Field(min_length=1)
+    reason: str = Field(min_length=1)
+
+
 class _InteractionRule(BaseModel):
     model_config = ConfigDict(extra="forbid")
     id: str = Field(min_length=1)
@@ -65,8 +75,22 @@ class _InteractionRule(BaseModel):
     source: str = Field(min_length=1)
     substitution_hint: str | None = None
     exempt: list[_ExemptPair] = []
+    # Issue #4249 (formerly ``discharge_reconciliation_keeps``, Issue #3923): the side
+    # (``lhs`` or ``rhs``) every path keeps when the pair meets; the other side leaves.
+    keeps: str | None = None
+    yield_stop: _YieldStop | None = None
 
     _classes = field_validator("lhs", "rhs")(classmethod(lambda cls, v: _check_class(v)))
+
+    @model_validator(mode="after")
+    def _keeps_one_side(self) -> _InteractionRule:
+        if self.keeps is not None and self.keeps not in {self.lhs, self.rhs}:
+            raise ValueError(f"rule {self.id!r}: keeps {self.keeps!r} is neither side of the rule")
+        if self.keeps is not None and self.lhs == self.rhs:
+            raise ValueError(f"rule {self.id!r}: keeps names a class both sides share")
+        if self.yield_stop is not None and self.keeps is None:
+            raise ValueError(f"rule {self.id!r}: yield_stop needs keeps")
+        return self
 
 
 class _TripleTherapyPlan(BaseModel):
@@ -98,9 +122,6 @@ class ContraindicationsFile(BaseModel):
     model_config = ConfigDict(extra="forbid")
     rules: list[_InteractionRule] = Field(min_length=1)
     discharge_reconciliation_rules: list[str] = []
-    # Issue #3923: a reconciled rule whose two sides are not alike (an anticoagulant
-    # and an NSAID) names the class the prescription keeps; the other side is dropped.
-    discharge_reconciliation_keeps: dict[str, str] = {}
     triple_therapy_after_acs: _TripleTherapyPlan
 
     _ids = field_validator("rules")(classmethod(lambda cls, v: _unique_ids(v)))
@@ -111,11 +132,6 @@ class ContraindicationsFile(BaseModel):
         unknown = sorted(set(self.discharge_reconciliation_rules) - ids)
         if unknown:
             raise ValueError(f"discharge_reconciliation_rules names no rule: {unknown}")
-        unknown = sorted(set(self.discharge_reconciliation_keeps) - set(self.discharge_reconciliation_rules))
-        if unknown:
-            raise ValueError(f"discharge_reconciliation_keeps names a rule that is not reconciled: {unknown}")
-        for kept in self.discharge_reconciliation_keeps.values():
-            _check_class(kept)
         unknown = sorted(set(self.triple_therapy_after_acs.replaces_rules) - ids)
         if unknown:
             raise ValueError(f"triple_therapy_after_acs.replaces_rules names no rule: {unknown}")
