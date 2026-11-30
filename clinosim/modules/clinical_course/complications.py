@@ -22,7 +22,9 @@ onset information.
 
 An episode complication (``derived_from_consciousness``, Issue #3519) adds
 ``resolution_day`` (``None`` while it lasts at the end of the stay) and
-``duration_days``.
+``duration_days``. A ``daily_loop`` complication with a declared course
+(``sustained_state``) adds both once its course is no longer held
+(``complication_monitoring.record_complication_resolutions``, Issue #4175).
 
 Producers (all via ``build_complication``):
   * ``simulator/daily_loop.py`` — ``daily_loop`` complications

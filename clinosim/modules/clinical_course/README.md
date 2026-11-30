@@ -159,6 +159,10 @@ from clinosim.modules.clinical_course.terminal_course import (  # moved from sim
     drop_results_after_death,        # (orders, lab_results, death_time) -> None — no lab order or result after the death (Issue #3280)
     drop_orders_after_death,         # (orders, death_time) -> None — no order of any kind after the death (Issue #4039)
 )
+from clinosim.modules.clinical_course.complication_monitoring import (  # Issue #4175; RNG-free
+    record_complication_resolutions, # (occurred, entries, held, day) -> None — records resolution_day / duration_days of a declared course no longer held; counts clinical_course.complication.resolved
+    complications_monitored_on,      # (entries, occurred, day) -> list[dict] — the entries whose monitoring_labs are drawn that morning; counts clinical_course.complication.monitored
+)
 ```
 
 ### Adding a discharge criterion
@@ -220,6 +224,7 @@ For every complication triggered on an inpatient day, the day loop (`simulator/d
 - `clinosim.modules.clinical_course.complication_handlers.treatment` (Issue #4185) — `clinosim.modules.clinical_course.complication_actions` (`complication_action_rules`, `complication_note_entry`, `declares_withheld_anticoagulation`, `dose_reduction_rule`, `has_recurrence_risk`, `is_intracranial_hemorrhage`, `is_therapeutic_anticoagulant_order`, `oral_switch_start`, `reduced_dose`, `renal_decision`, `step_down_candidates`, `stop_actions_of`, `stop_parenteral_course_at`, `treatment_actions_of`, `treatment_candidates`, `treatment_severity`), `clinosim.modules.clinical_course.complication_handlers.stop_orders` (`complication_stop_orders`, `localize_complication_name`, `log_anticoagulation_withhold`), `clinosim.modules.order.engine` (`protocol_medication_orders`, lazy), `clinosim.modules.order.stop_marker` (`is_stop_marker`, `stopped_drug`), `clinosim.modules._shared` (`COMPLICATION_TREATMENT_ORDER_ID_MARKER`, `sanitize_id_token`), `clinosim.codes.drugs` (`drug_classes`, `protocol_drug_name`), `clinosim.locale.free_text` (`localize_drug_name`), `clinosim.locale.i18n` (`t`), `clinosim.fired_counters` (`count`), `clinosim.seeding` (`complication_treatment_seed`, unchanged), `clinosim.types.encounter` (`Order`, `OrderStatus`, `OrderType`), `clinosim.types.patient` (`PatientProfile`, the context).
 - `clinosim.modules.clinical_course.complication_handlers` (Issue #4183) — `clinosim.modules.critical_care.oxygen_course` (`oxygen_course_rules`, the NIV start action), `clinosim.modules.clinical_course.complication_actions` (`airway_actions_of`), `clinosim.codes.drugs` (`has_drug`), `clinosim.fired_counters` (`count`), `clinosim.seeding` (`text_seed`), `clinosim.types.encounter` (`Order`, `OrderStatus`, `OrderType`).
 - `clinosim.modules.clinical_course.sustained_complication` and `clinosim.modules.clinical_course.terminal_course` (Issue #4188) — `clinosim.modules.clinical_course.complication_entry` (`SustainedEffectSpec`), `clinosim.modules.clinical_course.engine` (`treatment_response_rules`, lazy), `clinosim.modules.physiology.engine` (`apply_state_delta`, `derive_observed_vitals`), `clinosim.modules.critical_care.oxygen_course` (`OxygenCourse`, `oxygen_course_rules`, `round_oxygen_flow`), `clinosim.modules.critical_care.oxygen_therapy` (`o2_for`, `o2_target`, `spo2_on_oxygen`), `clinosim.modules.observation.avpu` (`avpu_from_state`), `clinosim.modules.observation.pediatric_ranges` (`age_in_completed_months`), `clinosim.modules.clinical_course._clinical_course_thresholds` (the seven `TERMINAL_*` constants), `clinosim.determinism` (`default_rng`), `clinosim.seeding` (`terminal_course_seed`), `clinosim.fired_counters` (`count`), `clinosim.types.clinical` (`PhysiologicalState`), `clinosim.types.encounter` (`Order`, `OrderResult`, `OrderStatus`, `OrderType`, `VitalSignRecord`), `clinosim.types.patient` (`PatientProfile`).
+- `clinosim.modules.clinical_course.complication_monitoring` (Issue #4175) — `clinosim.fired_counters` (`count`).
 
 ## Constants and configuration
 
@@ -356,6 +361,7 @@ clinosim/modules/clinical_course/
                          and the withhold, charted with complication_treatment_seed (Issue #4185)
   sustained_complication.py          a complication's `sustained_state` and inflammation push held while the cause lasts; no RNG (Issues #3827, #3838, #4188)
   terminal_course.py                 the final hours before an in-hospital death and no order or result after it (Issues #2985, #3280, #4039, #4188)
+  complication_monitoring.py         when a complication's monitoring_labs are drawn (while active) and its recorded resolution; no RNG (Issue #4175)
   reference_data/
     fallback_archetypes.yaml         six built-in archetypes (trajectory + probability)
     treatment_response.yaml          when a deteriorating course turns: response delay and
@@ -387,6 +393,7 @@ has no seed offset in `ENRICHER_SEED_OFFSETS`.
 | Discharge decision | [`clinosim/simulator/daily_loop.py`](../../simulator/daily_loop.py) (`_run_daily_loop`) | Builds `DischargeInputs` once per hospital day and evaluates `any(blocks_release)` / `any(keeps_at_ceiling)` over `DISCHARGE_CRITERIA` (Issue #4142). |
 | Complication actions | [`clinosim/simulator/daily_loop.py`](../../simulator/daily_loop.py) (`_apply_complications`) | Runs `run_complication_handlers` for every triggered complication over `_StayComplicationActions`, its `ComplicationActionContext` (Issue #4183). |
 | Sustained holds and terminal course | [`clinosim/simulator/daily_loop.py`](../../simulator/daily_loop.py) (`_advance_state`, `_apply_complications`, `_record_terminal_course`, `_drop_orders_after_death`) | Starts and advances the sustained holds of a stay; at a death drawn today, applies the terminal course and drops the orders and results after the death (Issue #4188). |
+| Complication monitoring | [`clinosim/simulator/daily_loop.py`](../../simulator/daily_loop.py) (`_place_complication_monitoring_orders`) | Each morning from day 1, records the resolution of a declared course no longer held and orders the `monitoring_labs` of every complication `complications_monitored_on` returns (Issue #4175). |
 | Disease-protocol integration | [`clinosim/modules/disease/protocol.py`](../disease/protocol.py) | Load-time runs `validate_archetype_modifiers`, `validate_course_archetypes` and `validate_complication_risk_factors` on every disease YAML. |
 | Complication block shape | [`clinosim/modules/disease/protocol.py`](../disease/protocol.py) | Load-time runs `validate_complication_entries` on every disease YAML (Issue #4138). |
 
@@ -421,6 +428,8 @@ Individual files:
   — the stop markers and the anticoagulation withhold over a fake context: marker ids, names, times and intents (the `_no_replacement` intent), the planned prophylaxis, a drug already stopped, the log entries and the counters (Issue #4184).
 - [`tests/unit/modules/clinical_course/test_complication_treatment_handler_4185.py`](../../../tests/unit/modules/clinical_course/test_complication_treatment_handler_4185.py)
   — the treatment / stop handler over a fake context: blocked by a bleed, an anticoagulant already running, an entry the clearance avoids, the lead-in and the step-down, the NSAID switch, the intracranial-hemorrhage withhold, the conditional weight read (Issue #4185).
+- [`tests/unit/modules/clinical_course/test_complication_monitoring_4175.py`](../../../tests/unit/modules/clinical_course/test_complication_monitoring_4175.py)
+  — the monitoring days of a complication (from the day after onset, through a recorded resolution or to discharge) and the resolution of a declared course (Issue #4175).
 
 ## Ownership
 

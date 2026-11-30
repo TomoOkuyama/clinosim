@@ -599,16 +599,21 @@ def _place_daily_lab_and_imaging_orders(stay: _Stay, run: _Run, day: int) -> Non
 
 def _place_complication_monitoring_orders(stay: _Stay, run: _Run, day: int, lab_time: datetime) -> None:
     """Issue #3827: the labs a complication names (``monitoring_labs``) are drawn
-    with the morning labs while its sustained effect lasts, so the course of the
-    complication (the DIC consumption) is measured. Nothing is added for a test
-    already ordered for the same draw."""
+    with the morning labs, so the course of the complication (the DIC
+    consumption) is measured. Issue #4175: while the complication is active, read
+    from its record (``clinical_course.complication_monitoring``): from the day
+    after the onset through the morning its resolution is recorded, or to
+    discharge. Nothing is added for a test already ordered for the same draw."""
     from clinosim.modules.clinical_course.complication_labels import complication_label
+    from clinosim.modules.clinical_course.complication_monitoring import (
+        complications_monitored_on,
+        record_complication_resolutions,
+    )
 
-    active = {name for name, _var in run.sustained}
-    for comp in stay.protocol.complications or []:
+    entries = stay.protocol.complications or []
+    record_complication_resolutions(run.complications, entries, run.sustained.keys(), day)
+    for comp in complications_monitored_on(entries, run.complications, day):
         name = comp.get("name", "")
-        if name not in active:
-            continue
         for lab_name in comp.get("monitoring_labs", []) or []:
             lab_token = sanitize_id_token(lab_name, 5)
             targets = lab_order_targets(lab_name)
