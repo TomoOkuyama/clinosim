@@ -109,12 +109,14 @@ STOP_REASON_ARCHETYPE_SWITCH = "archetype_switch"  # a disease-course ``stop:`` 
 STOP_REASON_ANTITHROMBOTIC_PLAN = "antithrombotic_plan"  # the stroke antithrombotic plan
 STOP_REASON_COMPLICATION_HOLD = "complication_hold"  # a complication holds the drug (a bleed)
 STOP_REASON_COMPLICATION_STOP = "complication_stop"  # a complication stops the drug (C. difficile, an NSAID)
+STOP_REASON_INTERACTION_YIELD = "interaction_yield"  # the drug yields to a started drug a pair rule keeps (Issue #4249)
 STOP_REASONS: frozenset[str] = frozenset(
     {
         STOP_REASON_ARCHETYPE_SWITCH,
         STOP_REASON_ANTITHROMBOTIC_PLAN,
         STOP_REASON_COMPLICATION_HOLD,
         STOP_REASON_COMPLICATION_STOP,
+        STOP_REASON_INTERACTION_YIELD,
     }
 )
 # The reasons whose marker id carries ``COMPLICATION_HOLD_ORDER_ID_MARKER``.

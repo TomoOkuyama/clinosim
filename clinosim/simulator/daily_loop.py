@@ -98,6 +98,7 @@ from clinosim.modules.order.pediatric_dose import ChildDosing, child_dosing, dos
 from clinosim.modules.order.stop_marker import (
     STOP_REASON_ANTITHROMBOTIC_PLAN,
     STOP_REASON_ARCHETYPE_SWITCH,
+    STOP_REASON_INTERACTION_YIELD,
     is_stop_marker,
     stop_marker_order,
 )
@@ -1160,7 +1161,8 @@ def _stop_yielding_drugs(
         if all(kept is not keeper for kept in gated):
             count("drug_safety_gate.yield.kept_order_rejected")
             continue
-        if running_order(run.orders, name) is None:
+        running = running_order(run.orders, name)
+        if running is None:
             count("drug_safety_gate.yield.not_running")
             continue
         if any(same_drug(name, done) for done in stopped):
@@ -1171,20 +1173,21 @@ def _stop_yielding_drugs(
         intent = f"order_intent.{drug_safety.yield_stop_intent(str(verdict.rule_id))}"
         count("stop_marker.drug_safety_gate.yield_written")
         count(f"drug_safety_gate.yield.stopped.{str(verdict.rule_id).replace('-', '_')}")
-        run.orders.append(
-            Order(
-                order_id=make_stop_order_id(stay.encounter_id, day, f"YIELD{len(stopped)}", drug),
-                patient_id=stay.patient.patient_id,
-                order_type=OrderType.MEDICATION,
-                display_name=make_stop_marker(drug),
-                urgency="urgent",
-                clinical_intent=t(intent, "en", day=day, drug=kept_en),
-                clinical_intent_ja=t(intent, "ja", day=day, drug=kept_ja),
-                ordered_datetime=at,
-                ordered_by=stay.attending_id,
-                status=OrderStatus.PLACED,
-            )
+        marker = stop_marker_order(
+            drug,
+            stops_order_id=running.order_id,
+            stop_reason=STOP_REASON_INTERACTION_YIELD,
+            encounter_id=stay.encounter_id,
+            day=day,
+            label=f"YIELD{len(stopped)}",
+            patient_id=stay.patient.patient_id,
+            ordered_datetime=at,
+            urgency="urgent",
+            clinical_intent=t(intent, "en", day=day, drug=kept_en),
+            clinical_intent_ja=t(intent, "ja", day=day, drug=kept_ja),
         )
+        marker.ordered_by = stay.attending_id
+        run.orders.append(marker)
         stay.patient.safety_skip_log.append(
             drug_safety.yield_stop_entry(
                 verdict,
