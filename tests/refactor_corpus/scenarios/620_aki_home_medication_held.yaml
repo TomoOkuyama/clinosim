@@ -1,0 +1,13 @@
+# The discharge documents of a home medication a protocol holds at discharge
+# (Issue #4243): a patient with type 2 diabetes and hypertension (home
+# metformin and a renin-angiotensin blocker) admitted for an acute kidney
+# injury; the protocol holds metformin, NSAIDs, ACE inhibitors and ARBs at
+# discharge, so the held home medications are named in the discharge
+# instructions with the restart left to the follow-up visit.
+id: aki_home_medication_held
+disease: acute_kidney_injury
+severity: moderate
+archetype: smooth_recovery
+patient: {age: 70, sex: M, chronic_conditions: [E11.9, I10]}
+expect:
+  all: [discharge_instruction.held_home_medications]
