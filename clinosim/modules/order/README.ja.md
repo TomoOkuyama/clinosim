@@ -230,6 +230,7 @@ from clinosim.modules.order.medication_course import (
     medication_courses,                 # (orders) -> list[MedicationCourse] (clinosim.types.medication_course): drug_id、orders / order_ids、start、stop | None。発注順
     running_order,                      # (orders, drug) -> その薬剤の発注済みオーダーのうち、後の中止マーカーで止められていない最新のもの。無ければ None
     has_placed_order,                   # (orders, drug) -> その薬剤の発注済みオーダーがあるか。中止マーカーは考慮しない
+    medication_courses_in_time_order,   # (orders) -> 同じ投与経過を時刻順に読んだもの (同時刻ではマーカーが先)。入院後の中止フリップが読む (Issue #4195)
 )
 ```
 
@@ -412,7 +413,7 @@ clinosim/modules/order/
   engine.py                          admission + 日次 + imaging 発注、結果時刻計算
   panel_grouping.py                  classify_lab_specs + load_panel_definitions + PANEL_PRIORITY_ORDER
   treatment_classifier.py            classify_{encounter,inpatient,escalation}_* keyword 表
-  discontinue_flip.py                POST_ENCOUNTER enricher: DISCONTINUE marker → 元 order を STOPPED に (Issue #1346)。`align_switch_stop_days` は切替イベントの日付を薬剤の最終投与日に合わせる (`supersede_orders` から呼ぶ、Issue #3914)
+  discontinue_flip.py                POST_ENCOUNTER enricher: DISCONTINUE marker → それより前に発注された同じ薬剤の order を時刻順に読んで STOPPED に (Issue #1346、#4195)。`align_switch_stop_days` は切替イベントの日付を薬剤の最終投与日に合わせる (`supersede_orders` から呼ぶ、Issue #3914)
   supersede.py                       POST_ENCOUNTER enricher: 同一薬剤の新 order / 登録済 class 切替が旧 order を停止 (Issue #2615)
   stop_marker.py                     DISCONTINUE: の文言と -STOP- / -COMPHOLD- の id 標識を知る唯一の場所 (Issue #3989)
   prescription_supersede.py          prescription_closures — FHIR export 時に持ち帰り処方の更新 / 供給終了で終了を決定 (Issue #2610)

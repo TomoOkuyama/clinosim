@@ -24,11 +24,18 @@ runs finished BEFORE this enricher fires — the flipped status only
 propagates into the encounter-final ``MedicationRequest`` emit, not
 into the day-loop's per-order MAR iteration.
 
-Match strategy: display-name whitespace-normalized substring. An
-Order emitted as ``"Cefazolin 2g"`` matches the ``DISCONTINUE:
-Cefazolin`` marker's stripped drug name (``"Cefazolin"``). Multiple
-same-drug orders (unusual) all flip together — clinically the
-DISCONTINUE marker discontinues ALL active orders of that drug.
+Match strategy (Issue #4195): the medication course view read in time
+order (``medication_course.medication_courses_in_time_order``). A marker
+ends the course of its drug running at the marker's time, so it stops
+every placed order of the drug dated strictly before it, wherever the order
+is listed (the VTE prophylaxis order the POST_ENCOUNTER prophylaxis enricher
+appends after the day loop's markers is still stopped by a later bleed
+hold), and leaves an order of the drug placed at the marker's time or later
+running as a new course (oral vancomycin started for C. difficile when the
+intravenous vancomycin is held). Two references are the same drug when
+``clinosim.codes.drugs.same_drug`` holds (``drug_key``): an order emitted
+as ``"Cefazolin 2g"`` matches the ``DISCONTINUE: Cefazolin`` marker, and
+``"Insulin glargine"`` does not match ``DISCONTINUE: Insulin aspart``.
 
 Determinism: RNG-free. Reads/mutates only ``record.orders``.
 """
@@ -37,8 +44,10 @@ from __future__ import annotations
 
 from datetime import datetime
 
+from clinosim.codes.drugs import drug_key
 from clinosim.fired_counters import count
 from clinosim.locale.i18n import t
+from clinosim.modules.order.medication_course import medication_courses_in_time_order
 from clinosim.modules.order.stop_marker import is_stop_marker, is_stop_order_id_lenient, stopped_drug
 from clinosim.types.encounter import OrderStatus, OrderType
 from clinosim.types.enricher import EnricherContext
@@ -71,23 +80,15 @@ def _localize_archetype(archetype: str, lang: str) -> str:
     )
 
 
-def _drug_key(display_name: str) -> str:
-    """Whitespace-collapsed lowercase first-token of the display name.
-
-    ``"Cefazolin 2g"`` → ``"cefazolin"``. Matches the DISCONTINUE marker's
-    stripped drug name (which is authored by daily_loop as the bare
-    drug name after ``"DISCONTINUE: "``)."""
-    first = (display_name or "").strip().split()[0] if display_name else ""
-    return first.lower()
-
-
 def enrich_discontinue_flip(ctx: EnricherContext) -> None:
     """POST_ENCOUNTER enricher — Issue #1346.
 
     For each patient record in ``ctx.records``, collect the drug names
     referenced by any ``DISCONTINUE: X`` MEDICATION order (identified by
-    the ``MED_STOP_ORDER_ID_MARKER`` in the order_id) and flip all
-    prior-emitted matching X medication orders' status to STOPPED.
+    the ``MED_STOP_ORDER_ID_MARKER`` in the order_id) and flip to STOPPED
+    every placed order of X whose course a marker ends: the orders of X
+    placed strictly before the marker (Issue #4195, see the module
+    docstring).
 
     Idempotent: an already-STOPPED order is skipped. Byte-preserving to
     per-day MAR generation which completed before this enricher runs.
@@ -127,7 +128,7 @@ def enrich_discontinue_flip(ctx: EnricherContext) -> None:
             # Strip the marker prefix and take the drug name.
             drug = stopped_drug(display)
             count("stop_marker.discontinue_flip.marker_seen")
-            key = _drug_key(drug)
+            key = drug_key(drug)
             if not key:
                 continue
             stop_day: int | None = None
@@ -141,6 +142,8 @@ def enrich_discontinue_flip(ctx: EnricherContext) -> None:
             stop_drug_info[key] = (drug, stop_day)
         if not stop_drug_info:
             continue
+        courses = medication_courses_in_time_order(orders)
+        ended = {id(o) for course in courses if course.stop is not None for o in course.orders}
         # Flip original matching orders to STOPPED and log the
         # treatment-change event for narrative surface (Issue #1403,
         # semantics revised in #1413).
@@ -172,7 +175,9 @@ def enrich_discontinue_flip(ctx: EnricherContext) -> None:
             if is_stop_marker(display):
                 count("stop_marker.discontinue_flip.marker_skipped")
                 continue
-            key = _drug_key(display)
+            if id(o) not in ended:
+                continue
+            key = drug_key(getattr(o, "drug_id", "") or display)
             if key in stop_drug_info:
                 # Direct attribute set — the CIF is mutable and this only
                 # runs POST_ENCOUNTER (after per-day MAR generation).
@@ -235,7 +240,7 @@ def _stop_already_stated(patient, encounter_id: str, stopped_key: str) -> bool:
     return any(
         getattr(e, "encounter_id", "") == encounter_id
         and getattr(e, "event_type", "") == "switch"
-        and _drug_key(str(getattr(e, "candidate_drug", "") or "")) == stopped_key
+        and drug_key(str(getattr(e, "candidate_drug", "") or "")) == stopped_key
         and getattr(getattr(e, "verdict", None), "rule_id", "") != "treatment-modification-switch"
         for e in getattr(patient, "safety_skip_log", None) or []
     )
@@ -306,7 +311,7 @@ def _find_replacement_agent(orders, stopped_key: str, stop_day: int | None) -> s
             display = str(getattr(o, "display_name", "") or "")
             if not display or is_stop_marker(display):
                 continue
-            key = _drug_key(display)
+            key = drug_key(getattr(o, "drug_id", "") or display)
             if key == stopped_key or not key:
                 continue
             return display
@@ -330,7 +335,7 @@ def _find_replacement_agent(orders, stopped_key: str, stop_day: int | None) -> s
         display = str(getattr(o, "display_name", "") or "")
         if is_stop_marker(display):
             continue
-        key = _drug_key(display)
+        key = drug_key(getattr(o, "drug_id", "") or display)
         if key == stopped_key or not key:
             continue
         return display
@@ -357,7 +362,7 @@ def _marker_clinical_intent(orders, stopped_key: str) -> str:
             continue
         drug = stopped_drug(display)
         count("stop_marker.marker_clinical_intent.marker_seen")
-        if _drug_key(drug) != stopped_key:
+        if drug_key(drug) != stopped_key:
             continue
         intent = str(getattr(o, "clinical_intent", "") or "")
         if intent:
@@ -515,7 +520,7 @@ def align_switch_stop_days(record) -> None:
         if getattr(mar, "status", "given") != "given":
             continue
         when = getattr(mar, "actual_datetime", None) or getattr(mar, "scheduled_datetime", None)
-        key = _drug_key(str(getattr(mar, "drug_name", "") or ""))
+        key = drug_key(str(getattr(mar, "drug_id", "") or getattr(mar, "drug_name", "") or ""))
         if when is not None and key and (key not in last_by_drug or when > last_by_drug[key]):
             last_by_drug[key] = when
     for entry in log:
@@ -523,11 +528,11 @@ def align_switch_stop_days(record) -> None:
             continue
         if encounter is not None and entry.encounter_id != getattr(encounter, "encounter_id", entry.encounter_id):
             continue
-        last = last_by_drug.get(_drug_key(entry.candidate_drug))
+        last = last_by_drug.get(drug_key(entry.candidate_drug))
         if last is None:
             continue
         last_day = max(0, int((last - adm_dt).total_seconds() // 86400) + 1)
         entry.stopped_on_day = min(entry.stopped_on_day, last_day)
 
 
-__all__ = ["align_switch_stop_days", "enrich_discontinue_flip", "_drug_key"]
+__all__ = ["align_switch_stop_days", "enrich_discontinue_flip"]

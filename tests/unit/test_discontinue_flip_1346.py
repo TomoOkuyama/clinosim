@@ -19,11 +19,11 @@ This enricher runs POST_ENCOUNTER and walks ``record.orders`` for
 
 from __future__ import annotations
 
-from datetime import datetime
+from datetime import datetime, timedelta
 from types import SimpleNamespace
 from typing import Any
 
-from clinosim.modules.order.discontinue_flip import _drug_key, enrich_discontinue_flip
+from clinosim.modules.order.discontinue_flip import enrich_discontinue_flip
 from clinosim.types.encounter import Order, OrderStatus, OrderType
 from clinosim.types.enricher import EnricherContext
 
@@ -36,26 +36,21 @@ def _mk_record(orders: list[Order]) -> Any:
     return SimpleNamespace(orders=orders)
 
 
-def _mk_med_order(order_id: str, display_name: str) -> Order:
+def _mk_med_order(order_id: str, display_name: str, *, hours: int = 0) -> Order:
+    # A stop marker ends the orders placed strictly before it (Issue #4195),
+    # so the markers below are placed ``hours`` after the orders they stop.
     return Order(
         order_id=order_id,
         display_name=display_name,
         order_type=OrderType.MEDICATION,
         status=OrderStatus.PLACED,
-        ordered_datetime=datetime(2026, 6, 1, 8, 0),
+        ordered_datetime=datetime(2026, 6, 1, 8, 0) + timedelta(hours=hours),
     )
-
-
-def test_drug_key_extracts_first_token_lowercased():
-    assert _drug_key("Cefazolin 2g") == "cefazolin"
-    assert _drug_key("Meropenem") == "meropenem"
-    assert _drug_key("Piperacillin/Tazobactam 4.5g IV q8h") == "piperacillin/tazobactam"
-    assert _drug_key("") == ""
 
 
 def test_discontinue_flip_flips_matching_cefazolin_status():
     cefazolin = _mk_med_order("ORD-enc-001-D1-CEF", "Cefazolin 2g")
-    stop_marker = _mk_med_order("ORD-enc-001-STOP-D3-0-CEFAZOLI", "DISCONTINUE: Cefazolin")
+    stop_marker = _mk_med_order("ORD-enc-001-STOP-D3-0-CEFAZOLI", "DISCONTINUE: Cefazolin", hours=48)
     meropenem = _mk_med_order("ORD-enc-001-START-D3-MEROPENEM", "Meropenem 1g")
     rec = _mk_record([cefazolin, stop_marker, meropenem])
     enrich_discontinue_flip(_mk_ctx([rec]))
@@ -80,7 +75,7 @@ def test_discontinue_flip_case_insensitive_first_token_only():
     cef1 = _mk_med_order("ORD-enc-003-D1-CEF1", "cefazolin 1g")  # lowercase
     cef2 = _mk_med_order("ORD-enc-003-D1-CEF2", "Cefazolin 2g IV")  # capitalized
     other = _mk_med_order("ORD-enc-003-D1-OTHER", "Ceftriaxone 1g")  # different drug
-    stop_marker = _mk_med_order("ORD-enc-003-STOP-D3-0-CEF", "DISCONTINUE: Cefazolin")
+    stop_marker = _mk_med_order("ORD-enc-003-STOP-D3-0-CEF", "DISCONTINUE: Cefazolin", hours=48)
     rec = _mk_record([cef1, cef2, other, stop_marker])
     enrich_discontinue_flip(_mk_ctx([rec]))
     assert cef1.status == OrderStatus.STOPPED
@@ -90,7 +85,7 @@ def test_discontinue_flip_case_insensitive_first_token_only():
 
 def test_discontinue_flip_idempotent():
     cef = _mk_med_order("ORD-enc-004-D1-CEF", "Cefazolin 2g")
-    stop_marker = _mk_med_order("ORD-enc-004-STOP-D3-0-CEF", "DISCONTINUE: Cefazolin")
+    stop_marker = _mk_med_order("ORD-enc-004-STOP-D3-0-CEF", "DISCONTINUE: Cefazolin", hours=48)
     rec = _mk_record([cef, stop_marker])
     enrich_discontinue_flip(_mk_ctx([rec]))
     enrich_discontinue_flip(_mk_ctx([rec]))
@@ -102,8 +97,8 @@ def test_discontinue_flip_multiple_stops_all_flipped():
     original is flipped."""
     cef = _mk_med_order("ORD-enc-005-D1-CEF", "Cefazolin 2g")
     metfor = _mk_med_order("ORD-enc-005-HOMEMED-METFORMIN", "Metformin 500mg")
-    stop_cef = _mk_med_order("ORD-enc-005-STOP-D3-0-CEF", "DISCONTINUE: Cefazolin")
-    stop_met = _mk_med_order("ORD-enc-005-STOP-D1-0-METFORMIN", "DISCONTINUE: Metformin")
+    stop_cef = _mk_med_order("ORD-enc-005-STOP-D3-0-CEF", "DISCONTINUE: Cefazolin", hours=48)
+    stop_met = _mk_med_order("ORD-enc-005-STOP-D1-0-METFORMIN", "DISCONTINUE: Metformin", hours=48)
     rec = _mk_record([cef, metfor, stop_cef, stop_met])
     enrich_discontinue_flip(_mk_ctx([rec]))
     assert cef.status == OrderStatus.STOPPED
@@ -133,7 +128,7 @@ def test_discontinue_flip_emits_skip_log_with_switch_event_type():
     from datetime import timedelta
 
     cefazolin = _mk_med_order("ORD-enc-101-D1-CEF", "Cefazolin 2g")
-    stop_marker = _mk_med_order("ORD-enc-101-STOP-D3-0-CEF", "DISCONTINUE: Cefazolin")
+    stop_marker = _mk_med_order("ORD-enc-101-STOP-D3-0-CEF", "DISCONTINUE: Cefazolin", hours=48)
     stop_marker.clinical_intent = "Day 3 treatment_resistant: stop Cefazolin"
     # Marker fired on hospital day 4 (admission + 3 days) → discontinue_
     # flip computes stop_day=4; the paired START order id uses the

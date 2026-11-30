@@ -8,6 +8,14 @@ ends the drug's running course. Two references are the same drug when
 ``drug_key`` is equal; a course is keyed by that key. Stop markers are read
 only through ``clinosim.modules.order.stop_marker``. The view writes no order
 and draws nothing; it does not replace ``TemporalStatePeriod`` (AD-71).
+
+``medication_courses_in_time_order`` reads the same orders in the order they
+were placed in time, for a reader that runs after orders were appended out of
+time order (Issue #4195: the post-encounter stop flip, which sees the VTE
+prophylaxis order the POST_ENCOUNTER prophylaxis enricher appends after the
+day loop's markers). There a marker ends only the orders placed strictly
+before it, the rule ``clinosim.modules.order.supersede.drop_doses_after_stop``
+cuts doses by.
 """
 
 from __future__ import annotations
@@ -18,7 +26,7 @@ from clinosim.modules.order.stop_marker import is_stop_marker, stopped_drug
 from clinosim.types.encounter import Order, OrderStatus, OrderType
 from clinosim.types.medication_course import MedicationCourse
 
-__all__ = ["has_placed_order", "medication_courses", "running_order"]
+__all__ = ["has_placed_order", "medication_courses", "medication_courses_in_time_order", "running_order"]
 
 
 def medication_courses(orders: list[Order]) -> list[MedicationCourse]:
@@ -29,6 +37,27 @@ def medication_courses(orders: list[Order]) -> list[MedicationCourse]:
     running course, or naming no drug, ends nothing. An order whose drug
     reference has an empty key is the same drug as nothing and starts no course.
     """
+    return _courses(orders, "stop_marker.running_order.marker_seen")
+
+
+def medication_courses_in_time_order(orders: list[Order]) -> list[MedicationCourse]:
+    """The medication courses of ``orders`` read in the order they were placed
+    in time: by ``ordered_datetime``, a stop marker before an order of the same
+    time, and list order otherwise.
+
+    A stop marker ends the course of its drug running at the marker's time: an
+    order dated before the marker is ended by it wherever it is listed, and an
+    order of the drug placed at the marker's time or later starts a new course
+    (the rule ``supersede.drop_doses_after_stop`` cuts doses by, so the stop and
+    the doses agree). ``orders`` itself is not reordered. Each stop marker seen
+    counts ``stop_marker.course_in_time_order.marker_seen``.
+    """
+    in_time = sorted(orders, key=lambda o: (o.ordered_datetime, not is_stop_marker(o.display_name or "")))
+    return _courses(in_time, "stop_marker.course_in_time_order.marker_seen")
+
+
+def _courses(orders: list[Order], marker_counter: str) -> list[MedicationCourse]:
+    """The courses of ``orders`` in the order given (see ``medication_courses``)."""
     built: list[tuple[str, list[Order]]] = []
     stops: list[Order | None] = []
     running: dict[str, int] = {}
@@ -37,7 +66,7 @@ def medication_courses(orders: list[Order]) -> list[MedicationCourse]:
             continue
         name = order.display_name or ""
         if is_stop_marker(name):
-            count("stop_marker.running_order.marker_seen")
+            count(marker_counter)
             ended = running.pop(drug_key(stopped_drug(name)), None)
             if ended is not None:
                 stops[ended] = order
