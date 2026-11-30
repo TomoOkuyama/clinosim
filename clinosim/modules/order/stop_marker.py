@@ -18,14 +18,22 @@ today, and the helper keeps both rather than merging them:
   through ``str(... or "")``, as ``str(getattr(o, "display_name", "") or "")``
   did.
 
+A marker is built only by :func:`stop_marker_order` (Issue #4180), which also
+writes the typed stop event: ``Order.stops_order_id`` (the order the marker
+stops) and ``Order.stop_reason`` (a key of :data:`STOP_REASONS`). Both are
+required keyword arguments and an unknown reason raises, so no marker is written
+without them.
+
 The helpers draw nothing and change no order.
 """
 
 from __future__ import annotations
 
+from datetime import datetime
 from typing import Any
 
 from clinosim.modules._shared import COMPLICATION_HOLD_ORDER_ID_MARKER, MED_STOP_ORDER_ID_MARKER, sanitize_id_token
+from clinosim.types.encounter import Order, OrderStatus, OrderType
 
 _STOP_MARKER_PREFIX = "DISCONTINUE:"
 
@@ -94,3 +102,76 @@ def make_stop_order_id(encounter_id: str, day: int, label: str, drug: str, *, co
     if complication_hold:
         return f"ORD-{encounter_id}{MED_STOP_ORDER_ID_MARKER}D{day}{COMPLICATION_HOLD_ORDER_ID_MARKER}{label}-{token}"
     return f"ORD-{encounter_id}{MED_STOP_ORDER_ID_MARKER}D{day}-{label}-{token}"
+
+
+# Issue #4180: why a stop marker stops its drug (``Order.stop_reason``), a key, not text.
+STOP_REASON_ARCHETYPE_SWITCH = "archetype_switch"  # a disease-course ``stop:`` entry of the archetype
+STOP_REASON_ANTITHROMBOTIC_PLAN = "antithrombotic_plan"  # the stroke antithrombotic plan
+STOP_REASON_COMPLICATION_HOLD = "complication_hold"  # a complication holds the drug (a bleed)
+STOP_REASON_COMPLICATION_STOP = "complication_stop"  # a complication stops the drug (C. difficile, an NSAID)
+STOP_REASONS: frozenset[str] = frozenset(
+    {
+        STOP_REASON_ARCHETYPE_SWITCH,
+        STOP_REASON_ANTITHROMBOTIC_PLAN,
+        STOP_REASON_COMPLICATION_HOLD,
+        STOP_REASON_COMPLICATION_STOP,
+    }
+)
+# The reasons whose marker id carries ``COMPLICATION_HOLD_ORDER_ID_MARKER``.
+_COMPLICATION_STOP_REASONS = frozenset({STOP_REASON_COMPLICATION_HOLD, STOP_REASON_COMPLICATION_STOP})
+
+
+def stop_marker_order(
+    drug_name: str,
+    *,
+    stops_order_id: str,
+    stop_reason: str,
+    encounter_id: str,
+    day: int,
+    label: str,
+    patient_id: str,
+    ordered_datetime: datetime,
+    urgency: str,
+    clinical_intent: str,
+    clinical_intent_ja: str,
+    id_drug: str = "",
+) -> Order:
+    """The stop marker of ``drug_name``: a placed medication ``Order`` named
+    ``DISCONTINUE: <drug_name>`` (:func:`make_stop_marker`) with the id
+    :func:`make_stop_order_id` of ``encounter_id``, ``day``, ``label`` and
+    ``id_drug`` (default ``drug_name``), a complication-hold id for a
+    complication reason, and the typed stop event (Issue #4180).
+
+    Args:
+        stops_order_id: the id of the order the marker stops, the running order
+            of the drug when the marker is written; ``""`` only when no order of
+            the drug runs yet (a planned order written after the stay's loop).
+        stop_reason: a key of :data:`STOP_REASONS`.
+
+    Raises:
+        TypeError: ``stops_order_id`` is not a string.
+        ValueError: ``stop_reason`` is not a key of :data:`STOP_REASONS`.
+    """
+    if not isinstance(stops_order_id, str):
+        raise TypeError(f"stops_order_id must be a string, not {type(stops_order_id).__name__}")
+    if stop_reason not in STOP_REASONS:
+        raise ValueError(f"unknown stop reason {stop_reason!r}; expected one of {sorted(STOP_REASONS)}")
+    return Order(
+        order_id=make_stop_order_id(
+            encounter_id,
+            day,
+            label,
+            id_drug or drug_name,
+            complication_hold=stop_reason in _COMPLICATION_STOP_REASONS,
+        ),
+        patient_id=patient_id,
+        order_type=OrderType.MEDICATION,
+        display_name=make_stop_marker(drug_name),
+        urgency=urgency,
+        clinical_intent=clinical_intent,
+        clinical_intent_ja=clinical_intent_ja,
+        ordered_datetime=ordered_datetime,
+        status=OrderStatus.PLACED,
+        stops_order_id=stops_order_id,
+        stop_reason=stop_reason,
+    )

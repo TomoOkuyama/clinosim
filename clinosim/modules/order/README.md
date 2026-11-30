@@ -244,6 +244,12 @@ from clinosim.modules.order.medication_course import (
     has_placed_order,                   # (orders, drug) -> whether any placed order of the drug exists, stop markers not considered
     medication_courses_in_time_order,   # (orders) -> the same courses read in time order (a marker before an order of the same time); the post-encounter stop flip reads it (Issue #4195)
 )
+
+# The stop marker: the one writer of a DISCONTINUE: order and its typed stop event (Issues #3989, #4180)
+from clinosim.modules.order.stop_marker import (
+    stop_marker_order,                  # (drug_name, *, stops_order_id, stop_reason, encounter_id, day, label, patient_id, ordered_datetime, urgency, clinical_intent, clinical_intent_ja, id_drug="") -> Order
+    STOP_REASONS,                       # frozenset: archetype_switch, antithrombotic_plan, complication_hold, complication_stop (Order.stop_reason)
+)
 ```
 
 ## Determinism

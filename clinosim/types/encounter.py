@@ -354,6 +354,17 @@ class Order:
     # limit, limit once a thrombolytic is ordered, window in hours), copied
     # from the protocol's supportive item; empty on every other order.
     permissive_hypertension: dict[str, float] = field(default_factory=dict)
+    # Issue #4180: the typed stop event of a stop marker (``DISCONTINUE: <drug>``),
+    # written only by ``modules.order.stop_marker.stop_marker_order``.
+    # ``stops_order_id``: the order the marker stops, the running order of its
+    # drug when the marker was written (``order.medication_course.running_order``);
+    # ``""`` on every other order, and on a marker of a drug no order of which
+    # runs yet (the planned VTE prophylaxis held by a bleed, ordered after the
+    # stay's loop). ``stop_reason``: why, a key of ``stop_marker.STOP_REASONS``
+    # (``archetype_switch``, ``antithrombotic_plan``, ``complication_hold``,
+    # ``complication_stop``); ``""`` on every other order.
+    stops_order_id: str = ""
+    stop_reason: str = ""
 
     def __post_init__(self) -> None:
         if not self.drug_id and self.order_type == OrderType.MEDICATION and self.display_name:
