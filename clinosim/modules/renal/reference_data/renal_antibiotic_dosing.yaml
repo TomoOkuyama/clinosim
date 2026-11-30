@@ -401,3 +401,25 @@ discharge_oral:
       withhold_max_crcl: 14
       bands:
         - {max_crcl: 50, dose_mg: 30, interval_hours: 24}
+  acamprosate:
+    # US: openFDA drug label "Acamprosate Calcium Delayed-Release Tablets" (set
+    #   id 06b63fc8-572e-4b3d-8150-73b7854a9238, effective 2026-09-17,
+    #   https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=06b63fc8-572e-4b3d-8150-73b7854a9238;
+    #   the same text in Zydus 0c729939-d2d2-4e61-acbc-4f1646dc38c1, Glenmark
+    #   43e9ef60-2d85-4394-906b-93042fea099a), 2.1 Dosage in Renal Impairment:
+    #   "For patients with moderate renal impairment (creatinine clearance of 30
+    #   mL/min to 50 mL/min), a starting dose of one 333 mg tablet taken three
+    #   times daily is recommended. Acamprosate calcium delayed-release tablets
+    #   are contraindicated in patients with severe renal impairment (creatinine
+    #   clearance of ≤ 30 mL/min)" (4.2 the same; withheld at 30 or below, the
+    #   contraindication taking the shared edge). The usual dose is "two 333 mg
+    #   tablets ... three times daily" (666 mg, chronic_medications.yaml F10).
+    # Not listed: JP acamprosate (レグテクト錠333mg, 530263_1190022H1020_1_04,
+    #   2020年8月改訂 第1版, https://www.pmda.go.jp/PmdaSearch/iyakuDetail/530263_1190022H1020_1_04):
+    #   2.2 禁忌 "重度の腎機能障害のある患者" and 9.2.2 "中等度の腎機能障害のある患者
+    #   減量を考慮する" name no clearance and no dose; the clearances of 16.6.1
+    #   are a pharmacokinetic study, not a dose rule.
+    US:
+      withhold_max_crcl: 30
+      bands:
+        - {max_crcl: 50, dose_mg: 333, interval_hours: 8}

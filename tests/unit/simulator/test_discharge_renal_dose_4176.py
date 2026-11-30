@@ -25,6 +25,7 @@ from clinosim.modules.renal.renal_antibiotic_dose import RenalDoseContext, creat
 from clinosim.simulator import inpatient
 from clinosim.simulator.discharge_rx import build_discharge_rx
 from clinosim.types.encounter import OrderResult
+from clinosim.types.patient import HomeMedication
 
 pytestmark = pytest.mark.unit
 
@@ -143,6 +144,33 @@ def test_jp_edoxaban_withheld_below_15(patient_factory, weight) -> None:
     assert holds[0].active_conflict == t("order_intent.renal_contraindicated_crcl", "en", crcl="12")
     assert holds[0].active_conflict_ja == t("order_intent.renal_contraindicated_crcl", "ja", crcl="12")
     assert holds[0].timestamp == DISCHARGE.isoformat()
+
+
+def _acamprosate_patient(patient_factory):
+    """A home acamprosate 666 mg three times daily (the usual dose, two 333 mg
+    tablets), on the baseline and the current list as the activator records it."""
+    home = HomeMedication(drug_name="Acamprosate", route="PO", dose="666mg", frequency="tid")
+    patient = patient_factory(age=60, sex="M", baseline_chronic_medications=[home])
+    patient.current_medications = [home]
+    return patient
+
+
+def test_us_acamprosate_333mg_for_30_to_50(patient_factory, weight) -> None:
+    # (140 - 60) x 70 / (72 x 1.8) = 43.2 mL/min.
+    rx, fired = _rx(_acamprosate_patient(patient_factory), "bacterial_pneumonia", "us", _results(1.8))
+    item = _item(rx, "acamprosate")
+    assert item is not None
+    assert (item["dose"], item["frequency"]) == ("333mg", "tid")
+    assert fired.get("renal.discharge_dose.adjusted") == 1
+
+
+def test_us_acamprosate_withheld_at_30_or_below(patient_factory, weight) -> None:
+    # (140 - 60) x 70 / (72 x 2.8) = 27.8 mL/min.
+    patient = _acamprosate_patient(patient_factory)
+    rx, fired = _rx(patient, "bacterial_pneumonia", "us", _results(2.8))
+    assert _item(rx, "acamprosate") is None
+    assert fired.get("renal.discharge_dose.withheld") == 1
+    assert [drug_key(e.candidate_drug) for e in patient.safety_skip_log if e.event_type == "hold"] == ["acamprosate"]
 
 
 def test_without_the_stays_results_nothing_changes(patient_factory, weight) -> None:
