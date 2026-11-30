@@ -2611,6 +2611,11 @@
 <td><code>simulator/daily_loop.py::_apply_antithrombotic_plan</code></td>
 <td><code>tests/unit/simulator/test_stroke_plan_anticoagulant_gate_4265.py</code></td>
 </tr>
+<tr>
+<td>疾患プロトコルのワルファリンのエントリーは 1 つの規則に従う (Issue #4269)。用量は添付文書の初回投与量の範囲 (1 日 1 回) を書き、上記の用量範囲の規則で開始用量 (下限) に解決する (米国 warfarin sodium 添付文書 2.3「the initial dose ... is usually 2 to 5 mg once daily」→ 2 mg、PMDA ワーファリン添付文書 6.「成人における初回投与量は、ワルファリンカリウムとして、通常1～5mg1日1回である」→ 1 mg)。INR の目標域はエントリーの <code>instruction</code> (言語マップ) に書き、用量にも、用量を述べる手書きの <code>dose_text</code> にも書かない。脳卒中の抗血栓療法計画の入院中オーダー、肺塞栓症の入院時オーダー、このエントリーから作る退院処方の各項目は同じ用量を述べる。<code>protocol_medication_orders</code> は、用量に投与間隔がないエントリーでは <code>frequency</code> キーを採り、<code>instruction</code> を出力言語のオーダーの注記 (<code>Order.notes</code>、FHIR <code>MedicationRequest.note</code>) として書く (その言語がなければ英語)。投与記録はこのオーダーを 1 日 1 回、その用量で投与する。退院処方の項目はまだ instruction を持たない (退院処方にはそれを書く注記の欄がない)。合併症治療はワルファリンを処方しない (その regimen ブロックはヘパリンと DOAC)。乱数は引かない。</td>
+<td><code>modules/order/engine.py::protocol_medication_orders</code>、<code>modules/order/dose_range.py::resolve_protocol_dose_ranges</code>。データは <code>cerebral_infarction.yaml</code>、<code>pulmonary_embolism.yaml</code>、<code>deep_vein_thrombosis.yaml</code> のワルファリンのエントリー</td>
+<td><code>tests/unit/simulator/test_stroke_plan_warfarin_dose_4269.py</code></td>
+</tr>
 </tbody>
 </table>
 <h2 id="4-投与">4. 投与<a class="headerlink" href="#4-投与" title="Permanent link">&para;</a></h2>

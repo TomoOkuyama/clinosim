@@ -2611,6 +2611,11 @@
 <td><code>simulator/daily_loop.py::_apply_antithrombotic_plan</code></td>
 <td><code>tests/unit/simulator/test_stroke_plan_anticoagulant_gate_4265.py</code></td>
 </tr>
+<tr>
+<td>Every protocol warfarin entry is one rule (Issue #4269): its dose is the label's initial dose range once daily, resolved to the starting (lower) end by the dose-range rule above (US warfarin sodium label 2.3: "the initial dose ... is usually 2 to 5 mg once daily" -&gt; 2 mg; PMDA ワーファリン package insert 6: 「成人における初回投与量は、ワルファリンカリウムとして、通常1～5mg1日1回である」 -&gt; 1 mg), and its INR target is the entry's <code>instruction</code> (a language map), never its dose and never an authored <code>dose_text</code>. The stroke plan's in-stay order, the pulmonary-embolism admission order and every discharge item built from such an entry state the same dose. <code>protocol_medication_orders</code> takes an entry's <code>frequency</code> key when its dose states no cadence and writes its <code>instruction</code> as the order's note (<code>Order.notes</code>, FHIR <code>MedicationRequest.note</code>) in the output language, English when that language is missing; the administration record then gives the order once a day at its dose. A discharge item does not carry the instruction yet (the discharge prescription has no note field for it). The complication treatment orders no warfarin (its regimen block lists heparin and a DOAC). Draws nothing.</td>
+<td><code>modules/order/engine.py::protocol_medication_orders</code>, <code>modules/order/dose_range.py::resolve_protocol_dose_ranges</code>; data the warfarin entries of <code>cerebral_infarction.yaml</code>, <code>pulmonary_embolism.yaml</code>, <code>deep_vein_thrombosis.yaml</code></td>
+<td><code>tests/unit/simulator/test_stroke_plan_warfarin_dose_4269.py</code></td>
+</tr>
 </tbody>
 </table>
 <h2 id="4-administrations">4. Administrations<a class="headerlink" href="#4-administrations" title="Permanent link">&para;</a></h2>
