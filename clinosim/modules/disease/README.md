@@ -157,6 +157,8 @@ from clinosim.modules.disease.localization import (
 from clinosim.modules.disease.discharge_holds import (
     discharge_hold_drug_keys,     # (protocol) -> frozenset of drug keys held at discharge (applies_at_discharge)
     held_home_medications,        # (protocol, home_medications, prescribed) -> home medications the hold kept off
+    hold_resume_rule,             # (protocol, drug_name) -> HoldResumeSpec | None (Issue #4288)
+    resumption_due,               # (hold, visit_day, chronic_conditions) -> bool: restart due at this visit (Issue #4288)
 )
 ```
 
@@ -198,6 +200,7 @@ any schema or validation failure.
 - `clinosim.modules.clinical_course` — also `validate_complication_risk_factors` and `validate_complication_entries` (lazy, in-function imports).
 - `clinosim.modules.order` — `START_DOSE_RULES`, `resolve_protocol_dose_ranges` (lazy, in-function import).
 - `clinosim.codes.drugs` — `drug_key` (`discharge_holds.py`).
+- `clinosim.codes.valuesets` — `concept_group`, `iter_chronic_codes` (`discharge_holds.py`), `patient_condition_names` (`protocol.py`, lazy; Issue #4288).
 
 ## Constants and configuration
 
@@ -261,7 +264,7 @@ clinosim/modules/disease/
   severity.py                     severity categories / ranges / sampler / modifier evaluator
   acuity.py                       EMERGENCY_PRIORITY / CRITICAL_MONITORING sets (the neuro-LOC set is observation.avpu._NEURO_DISEASES)
   localization.py                 country → YAML key + chief complaint + department + target_los
-  discharge_holds.py              drug keys held at discharge + the home medications such a hold kept off (Issue #4243)
+  discharge_holds.py              drug keys held at discharge + the home medications such a hold kept off (Issue #4243) + the restart rule of a held drug (Issue #4288)
   reference_data/
     <disease_id>.yaml             36 files (one per disease)
   SPEC.md                         extended design reference (not runtime)

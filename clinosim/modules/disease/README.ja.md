@@ -151,6 +151,8 @@ from clinosim.modules.disease.localization import (
 from clinosim.modules.disease.discharge_holds import (
     discharge_hold_drug_keys,     # (protocol) -> 退院時に保留する薬のキー (applies_at_discharge)
     held_home_medications,        # (protocol, home_medications, prescribed) -> 保留で処方から外れた在宅薬
+    hold_resume_rule,             # (protocol, drug_name) -> HoldResumeSpec | None (Issue #4288)
+    resumption_due,               # (hold, visit_day, chronic_conditions) -> bool: この受診で再開するか (Issue #4288)
 )
 ```
 
@@ -191,6 +193,7 @@ schema / validation 失敗時に `ValueError` / Pydantic
 - `clinosim.modules.clinical_course` — 追加で `validate_complication_risk_factors` と `validate_complication_entries`（関数内の遅延 import）。
 - `clinosim.modules.order` — `START_DOSE_RULES`, `resolve_protocol_dose_ranges`（関数内の遅延 import）。
 - `clinosim.codes.drugs` — `drug_key`(`discharge_holds.py`)。
+- `clinosim.codes.valuesets` — `concept_group`、`iter_chronic_codes`(`discharge_holds.py`)、`patient_condition_names`(`protocol.py`、遅延 import。Issue #4288)。
 
 ## 定数と設定
 
@@ -251,7 +254,7 @@ clinosim/modules/disease/
   severity.py                     重症度 category / range / sampler / modifier 評価
   acuity.py                       EMERGENCY_PRIORITY / CRITICAL_MONITORING 集合 (neuro-LOC 集合は observation.avpu._NEURO_DISEASES)
   localization.py                 国 → YAML key + chief complaint + 部門 + target_los
-  discharge_holds.py              退院時保留の薬のキー + 保留で退院処方から外れた在宅薬 (Issue #4243)
+  discharge_holds.py              退院時保留の薬のキー + 保留で退院処方から外れた在宅薬 (Issue #4243) + 保留した薬の再開規則 (Issue #4288)
   reference_data/
     <disease_id>.yaml             36 file (疾患 1 file)
   SPEC.md                         拡張設計参考 (runtime data ではない)
