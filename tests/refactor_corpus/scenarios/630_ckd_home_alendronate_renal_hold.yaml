@@ -1,0 +1,13 @@
+# The admission renal hold (Issue #4207): a pneumonia stay of a patient with
+# CKD and osteoporosis whose derived home medications include alendronate, a
+# `hold` drug of the renal drug list; with the kidneys already impaired at
+# admission (CKD diagnosis) the home alendronate is not ordered and the hold is
+# logged. No other corpus scenario has a `hold` drug at admission in a patient
+# with renal impairment (metformin is held by its own check first).
+id: ckd_home_alendronate_renal_hold
+disease: bacterial_pneumonia
+severity: moderate
+archetype: smooth_recovery
+patient: {age: 76, sex: F, chronic_conditions: [N18, M81]}
+expect:
+  all: [drug_safety.admission_hold.renal]
