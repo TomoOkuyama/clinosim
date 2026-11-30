@@ -75,6 +75,9 @@ from clinosim.modules.output.fhir_r4.labs.stage_scale_observations import _bb_st
 from clinosim.modules.output.fhir_r4.lib.common import entry
 from clinosim.modules.output.fhir_r4.lib.context import BundleContext
 from clinosim.modules.output.fhir_r4.lib.ed_reattribution import (
+    EncounterAttribution,
+)
+from clinosim.modules.output.fhir_r4.lib.ed_reattribution import (
     reattribute_ed_phase_by_time as _reattribute_ed_phase_by_time,
 )
 from clinosim.modules.output.fhir_r4.lib.ed_reattribution import (
@@ -886,6 +889,9 @@ def _build_bundle(
         snapshot_date=snapshot_date,
         rx_closures=rx_closures or {},
         first_seen=first_seen or {},
+        # Issue #4192: the encounter attribution is decided once per record,
+        # before any builder runs.
+        encounter_attribution=EncounterAttribution.of_record(record),
     )
 
     entries: list[dict] = []

@@ -1084,3 +1084,4 @@ _.made_redundant_by_prefix  # _RedundantAtEmit field (validated yaml key, read b
 _.except_prefix  # _RedundantAtEmit field (validated yaml key, read by key in condition_mutex, Issue #4194)
 _.drop_when_present  # _ConditionMutexTable field (validated yaml key, read by key in condition_mutex, Issue #4194)
 _.redundant_at_emit  # _ConditionMutexTable field (validated yaml key, read by key in condition_mutex, Issue #4194)
+_.encounter_for  # EncounterAttribution.encounter_for: the attribution query the FHIR builders adopt next, asserted against the ED re-attribution walker by its guard test (Issue #4192)

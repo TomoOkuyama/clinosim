@@ -101,6 +101,7 @@ rename).
     and `vital_sign_encounter_id(vs, ctx)`, which
     places the ED arrival vital-sign set (`data_source == "ed_triage"`)
     and its NEWS2 / GCS on that bridge (Issue #3243), and a set taken outside the primary encounter's period on the record's other outpatient encounter whose period holds it (the companion vaccination visit, Issue #3656); `vital_sign_encounter_end(vs, ctx)` gives the end of that Encounter (the ED window end for the bridge), which the vital-sign time offsets do not pass (Issue #3959).
+    `EncounterAttribution` (Issue #4192): the record's primary encounter id, the IMP id and ED bridge id of a via-ED admission and the ED window, built once per record by `EncounterAttribution.of_record(record)` and stored on `BundleContext.encounter_attribution` by `_build_bundle` (`encounter_attribution(ctx)` reads it, building it from `ctx.record` when a caller did not fill it); `encounter_for(resource_type, clinical_time, doc_type)` gives the encounter id the walker leaves on a resource attached to the primary encounter. Each rewrite of the walker counts `fhir.ed_reattribution.by_doc_type` or `fhir.ed_reattribution.by_time`.
   - `ids.py` — opaque Resource.id derivation (Issue #349):
     `CLINOSIM_IDENTIFIER_SYSTEM_PREFIX = "urn:clinosim:identifier:"`,
     `structural_key_system(kind)` (returns

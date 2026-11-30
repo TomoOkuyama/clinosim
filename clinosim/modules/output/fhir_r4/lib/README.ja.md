@@ -96,6 +96,7 @@ module から直接 import する (Issue #545 rename)。
     NEWS2 / GCS を bridge に載せる `vital_sign_encounter_id(vs, ctx)`
     (Issue #3243)。主 encounter の期間外のセットは、その時刻を期間に含む
     レコード内の別の外来 encounter (予防接種受診) に付ける (Issue #3656)。`vital_sign_encounter_end(vs, ctx)` はその Encounter の終了 (bridge では ED 窓の終了) を返し、バイタルの時刻オフセットはそれを越えない (Issue #3959)。
+    `EncounterAttribution` (Issue #4192): レコードの主 encounter id、ED 経由入院の IMP id と ED bridge id、ED 窓。`EncounterAttribution.of_record(record)` でレコードごとに 1 回作り、`_build_bundle` が `BundleContext.encounter_attribution` に格納する (`encounter_attribution(ctx)` がこれを読み、呼び出し側が入れていなければ `ctx.record` から作る)。`encounter_for(resource_type, clinical_time, doc_type)` は、主 encounter に付けられたリソースに walker が最終的に残す encounter id を返す。walker は付け替えるたびに `fhir.ed_reattribution.by_doc_type` または `fhir.ed_reattribution.by_time` を数える。
   - `ids.py` — opaque Resource.id 導出 (Issue #349):
     `CLINOSIM_IDENTIFIER_SYSTEM_PREFIX = "urn:clinosim:identifier:"`、
     `structural_key_system(kind)` (`urn:clinosim:identifier:<kind>`

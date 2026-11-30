@@ -210,6 +210,7 @@ Governing guide: [`fhir-data-generation-logic.md`](fhir-data-generation-logic.md
 | `clinosim/modules/output/fhir_r4/lib/ecs_extensions.py` `attach_ecs_institutional_extensions` / `build_ecs_institution_extension` / `build_ecs_department_extension` | JP eCS institution and department extensions. |
 | `clinosim/modules/output/fhir_r4/demographics/patient.py` `patient_ref` / `clinosim/modules/output/fhir_r4/encounters/encounter.py` `encounter_ref` / `clinosim/modules/output/fhir_r4/conditions/primary_ref.py` `primary_condition_ref` | References to the patient, encounter and primary condition. Never build `"Patient/" + id` by hand. |
 | `clinosim/modules/output/fhir_r4/labs/coding_package.py` `load_lab_coding_package(...)` | Lab coding (LOINC / JLAC10) per country. |
+| `clinosim/modules/output/fhir_r4/lib/ed_reattribution.py` `EncounterAttribution` / `encounter_attribution(ctx)` | The encounter a resource of a via-ED admission ends on (inpatient or ED bridge), decided once per record on `BundleContext.encounter_attribution` (`EncounterAttribution.of_record(record)`, asked with `EncounterAttribution.encounter_for(resource_type, clinical_time, doc_type)`); never re-derive the IMP id, the bridge id or the ED window per resource (Issue #4192). |
 
 ## 9. Narrative wording (Stage 2 templates)
 

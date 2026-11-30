@@ -52,15 +52,26 @@ reports excepted, above).
 Idempotent: only rewrites when the current reference matches the IMP id
 exactly, so re-running the walker (or running it against already-attributed
 data) does nothing.
+
+**Attribution index** (Issue #4192). What the walker decides with — the IMP
+id of a via-ED admission, its bridge id and the ED window — is computed once
+per record into an :class:`EncounterAttribution`, stored on
+``BundleContext.encounter_attribution``; its ``encounter_for`` gives the
+encounter id the walker leaves on a resource the builders attached to the
+IMP encounter. Each rewrite counts ``fhir.ed_reattribution.by_doc_type`` or
+``fhir.ed_reattribution.by_time`` (``clinosim.fired_counters``), so the step
+that lets the builders ask ``encounter_for`` can show the walker firing zero
+times before it is deleted.
 """
 
 from __future__ import annotations
 
 import re
+from dataclasses import dataclass
 from datetime import datetime
-from types import SimpleNamespace
 from typing import Any
 
+from clinosim.fired_counters import count
 from clinosim.modules._shared import ED_TRIAGE_DATA_SOURCE, admitted_via_ed, get_attr_or_key
 from clinosim.modules.document.narrative.registry import document_loinc
 from clinosim.modules.output.fhir_r4.encounters.encounter import resolve_encounter_id
@@ -90,7 +101,8 @@ def reattribute_encounter_to_ed_bridge(resource: dict, ctx: Any) -> None:
         that matches the IMP encounter id (already routed elsewhere —
         respect existing attribution)
     """
-    imp_id = _resolve_ed_imp_id(ctx)
+    att = encounter_attribution(ctx)
+    imp_id = att.imp_id
     if imp_id is None:
         return
     if not _is_ed_by_doc_type(resource):
@@ -102,6 +114,7 @@ def reattribute_encounter_to_ed_bridge(resource: dict, ctx: Any) -> None:
     # (built at inline_bb.py:334 via ``_make_synth_ed_enc_dict``).
     imp_ref = f"Encounter/{resolve_encounter_id(imp_id)}"
     ed_ref = f"Encounter/{resolve_encounter_id(ed_bridge_encounter_id(imp_id))}"
+    rewritten = False
 
     # Top-level `encounter.reference` (Composition, Observation, Procedure,
     # MedicationRequest, MedicationAdministration, DiagnosticReport,
@@ -109,6 +122,7 @@ def reattribute_encounter_to_ed_bridge(resource: dict, ctx: Any) -> None:
     enc_ref = resource.get("encounter")
     if isinstance(enc_ref, dict) and enc_ref.get("reference") == imp_ref:
         enc_ref["reference"] = ed_ref
+        rewritten = True
 
     # DocumentReference emits its encounter inside `context.encounter[]`
     # (an array of Reference) per the R4 spec. Rewrite in place.
@@ -117,6 +131,8 @@ def reattribute_encounter_to_ed_bridge(resource: dict, ctx: Any) -> None:
         for ref in context.get("encounter") or []:
             if isinstance(ref, dict) and ref.get("reference") == imp_ref:
                 ref["reference"] = ed_ref
+                rewritten = True
+    count("fhir.ed_reattribution.by_doc_type", when=rewritten)
 
 
 def vital_sign_encounter_id(vs: Any, ctx: Any) -> str:
@@ -128,7 +144,7 @@ def vital_sign_encounter_id(vs: Any, ctx: Any) -> str:
     holds its timestamp (Issue #3656); else the record's primary encounter
     (``ctx.primary_enc_id``)."""
     if get_attr_or_key(vs, "data_source", "") == ED_TRIAGE_DATA_SOURCE:
-        imp_id = _resolve_ed_imp_id(ctx)
+        imp_id = encounter_attribution(ctx).imp_id
         if imp_id is not None:
             return ed_bridge_encounter_id(imp_id)
     primary = str(getattr(ctx, "primary_enc_id", "") or "")
@@ -158,9 +174,10 @@ def vital_sign_encounter_end(vs: Any, ctx: Any) -> datetime | None:
     discharge time of the CIF encounter :func:`vital_sign_encounter_id` names;
     ``None`` when that encounter has no end (the offsets are left alone)."""
     eid = vital_sign_encounter_id(vs, ctx)
-    imp_id = _resolve_ed_imp_id(ctx)
+    att = encounter_attribution(ctx)
+    imp_id = att.imp_id
     if imp_id is not None and eid == ed_bridge_encounter_id(imp_id):
-        window = _ed_window(ctx)
+        window = att.ed_window
         return window[1] if window is not None else None
     record = getattr(ctx, "record", None)
     for enc in record.get("encounters", []) if isinstance(record, dict) else []:
@@ -181,30 +198,17 @@ def _as_datetime(value: Any) -> datetime | None:
     return value.replace(tzinfo=None)
 
 
-def _resolve_ed_imp_id(ctx: Any) -> str | None:
-    """Return the IMP encounter id when the record has an ED-admitted
-    (``admit_source == emd``) primary encounter; otherwise ``None``.
-    Cached on ctx to avoid re-parsing per-resource.
-    """
-    cached = getattr(ctx, "_ed_imp_id_cache", None)
-    if cached is not None:
-        # Sentinel (False) = "already computed, no ED bridge applies".
-        return cached if cached is not False else None
-
-    imp_id: str | None = None
-    encounters = ctx.record.get("encounters", []) if isinstance(ctx.record, dict) else []
+def _ed_imp_id_of_record(record: Any) -> str | None:
+    """The IMP encounter id when the record's primary encounter was admitted
+    via the ED (``admit_source == emd``); otherwise ``None``."""
+    encounters = record.get("encounters", []) if isinstance(record, dict) else []
     if encounters:
         imp = encounters[0]
         if admitted_via_ed(imp):
             raw = get_attr_or_key(imp, "encounter_id") or ""
             if raw:
-                imp_id = str(raw)
-
-    try:
-        ctx._ed_imp_id_cache = imp_id if imp_id is not None else False  # noqa: SLF001
-    except AttributeError:
-        pass
-    return imp_id
+                return str(raw)
+    return None
 
 
 def _is_ed_by_doc_type(resource: dict) -> bool:
@@ -259,28 +263,19 @@ def _naive_local(value: Any) -> datetime | None:
         return None
 
 
-def _ed_window(ctx: Any) -> tuple[datetime, datetime] | None:
+def _ed_window_of_record(record: Any, imp_id: str | None) -> tuple[datetime, datetime] | None:
     """``ed_phase_window(admission)`` as ``[start, end)`` of a via-ED admission
-    (the bridge Encounter's period), cached on ctx; None when not via ED."""
-    cached = getattr(ctx, "_ed_window_cache", None)
-    if cached is not None:
-        return cached if cached is not False else None
-    window: tuple[datetime, datetime] | None = None
-    if _resolve_ed_imp_id(ctx) is not None:
-        adm = _naive_local(str(get_attr_or_key(ctx.record["encounters"][0], "admission_datetime", "") or ""))
-        if adm is not None:
-            window = ed_phase_window(adm)
-    try:
-        ctx._ed_window_cache = window if window is not None else False  # noqa: SLF001
-    except AttributeError:
-        pass
-    return window
+    (the bridge Encounter's period); None when not via ED."""
+    if imp_id is None:
+        return None
+    adm = _naive_local(str(get_attr_or_key(record["encounters"][0], "admission_datetime", "") or ""))
+    return ed_phase_window(adm) if adm is not None else None
 
 
 def ed_window_of_record(record: Any) -> tuple[datetime, datetime] | None:
     """The ED window of a record's via-ED admission (None when not via ED), for
     callers that hold the record and not the bundle context (Issue #3958)."""
-    return _ed_window(SimpleNamespace(record=record))
+    return _ed_window_of_record(record, _ed_imp_id_of_record(record))
 
 
 def time_in_ed_window(window: tuple[datetime, datetime] | None, value: Any) -> bool:
@@ -288,6 +283,69 @@ def time_in_ed_window(window: tuple[datetime, datetime] | None, value: Any) -> b
     ``[start, end)``; the one predicate that routes a resource to the bridge."""
     at = _as_datetime(value)
     return window is not None and at is not None and window[0] <= at < window[1]
+
+
+_DOC_ROUTED_TYPES: frozenset[str] = frozenset({"Composition", "DocumentReference"})
+
+
+@dataclass(frozen=True)
+class EncounterAttribution:
+    """The encounter facts of one record the ED routing decides with (Issue #4192).
+
+    ``primary_id`` is the record's primary encounter (``encounters[0]``);
+    ``imp_id`` is the same id when that encounter was admitted via the ED,
+    else ``None``; ``bridge_id`` is its synthesized ED encounter
+    (``ed_bridge_encounter_id``) or ``None``; ``ed_window`` is the ED window
+    ``[start, end)`` or ``None``. Built once per record by :meth:`of_record`.
+    """
+
+    primary_id: str
+    imp_id: str | None
+    bridge_id: str | None
+    ed_window: tuple[datetime, datetime] | None
+
+    @classmethod
+    def of_record(cls, record: Any) -> EncounterAttribution:
+        encounters = record.get("encounters", []) if isinstance(record, dict) else []
+        primary = str(get_attr_or_key(encounters[0], "encounter_id", "") or "") if encounters else ""
+        imp_id = _ed_imp_id_of_record(record)
+        return cls(
+            primary_id=primary,
+            imp_id=imp_id,
+            bridge_id=ed_bridge_encounter_id(imp_id) if imp_id is not None else None,
+            ed_window=_ed_window_of_record(record, imp_id),
+        )
+
+    def encounter_for(self, resource_type: str, clinical_time: datetime | None, doc_type: str | None) -> str:
+        """The CIF encounter id a resource of ``resource_type`` the builders
+        attach to the primary encounter ends on after the ED routing: the
+        bridge for an ED note or ED triage note (``doc_type`` in
+        ``ED_DOC_TYPE_LOINC``) and for a time-routed resource (an imaging
+        report, ``doc_type`` 18748-4, by its study's start) whose
+        ``clinical_time`` lies in the ED window; else the primary encounter."""
+        if self.imp_id is None or self.bridge_id is None:
+            return self.primary_id
+        if resource_type in _DOC_ROUTED_TYPES and doc_type in ED_DOC_TYPE_LOINC:
+            return self.bridge_id
+        time_routed = resource_type in _TIME_ROUTED_TYPES or (
+            resource_type == "Composition" and doc_type == _IMAGING_REPORT_LOINC
+        )
+        if time_routed and time_in_ed_window(self.ed_window, clinical_time):
+            return self.bridge_id
+        return self.imp_id
+
+
+def encounter_attribution(ctx: Any) -> EncounterAttribution:
+    """The attribution of ``ctx``'s record: ``ctx.encounter_attribution`` when
+    the bundle builder filled it; else built from ``ctx.record`` (and stored
+    on a ``BundleContext``, whose declared field it is)."""
+    att = getattr(ctx, "encounter_attribution", None)
+    if isinstance(att, EncounterAttribution):
+        return att
+    att = EncounterAttribution.of_record(ctx.record)
+    if hasattr(ctx, "encounter_attribution"):
+        ctx.encounter_attribution = att
+    return att
 
 
 def _clinical_time(resource: dict) -> datetime | None:
@@ -353,20 +411,22 @@ def reattribute_ed_phase_by_time(resource: dict, ctx: Any) -> None:
     imaging_report_at = _imaging_report_time(resource, ctx)
     if resource.get("resourceType") not in _TIME_ROUTED_TYPES and imaging_report_at is None:
         return
-    imp_id = _resolve_ed_imp_id(ctx)
+    att = encounter_attribution(ctx)
+    imp_id = att.imp_id
     if imp_id is None:
         return
     enc_ref = resource.get(_encounter_field(resource))
     imp_ref = f"Encounter/{resolve_encounter_id(imp_id)}"
     if not isinstance(enc_ref, dict) or enc_ref.get("reference") != imp_ref:
         return
-    window = _ed_window(ctx)
+    window = att.ed_window
     if window is None:
         return
     t = imaging_report_at if imaging_report_at is not None else _clinical_time(resource)
     if not time_in_ed_window(window, t):
         return
     enc_ref["reference"] = f"Encounter/{resolve_encounter_id(ed_bridge_encounter_id(imp_id))}"
+    count("fhir.ed_reattribution.by_time")
     _name_ed_physician_as_requester(resource, ctx)
 
 
