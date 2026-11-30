@@ -647,51 +647,10 @@ def _simulate_ed_visit(
     lab_tech_id = lab_tech_assignment.get("performing_technician", "")
 
     _state = _ed_presenting_state(patient, protocol, severity, visit_time)
-    orders, lab_results = _ed_lab_orders(
+    lab_orders, lab_results = _ed_lab_orders(
         patient, protocol, _state, severity, visit_time, encounter, lab_tech_id, country, rng
     )
-    workup = (protocol or {}).get("workup", {})
-
-    # Imaging from protocol. Issue #3238: a red flag orders the study even
-    # when the probability draw skips it; that order's time comes from a
-    # stream-free draw so the visit stream is consumed exactly as before.
-    count("ed.workup.imaging")
-    for i, img_spec in enumerate(workup.get("imaging", [])):
-        test = img_spec.get("test", "")
-        if rng.random() > img_spec.get("probability", 1.0):
-            if not imaging_red_flag(img_spec, patient, visit_time):
-                continue
-            order_offset = determinism.sha_normal(
-                f"{encounter.encounter_id}|ed_imaging_red_flag|{i}",
-                ED_IMAGING_ORDER_OFFSET_MEAN_MIN,
-                ED_IMAGING_ORDER_OFFSET_STD_MIN,
-            )
-        else:
-            order_offset = rng.normal(ED_IMAGING_ORDER_OFFSET_MEAN_MIN, ED_IMAGING_ORDER_OFFSET_STD_MIN)
-        # Issue #3294: a study listed for other countries is not ordered here
-        # (after the draws above, so the visit stream does not depend on it).
-        if not study_in_country(img_spec, country):
-            continue
-        # Issue #3680: a study listed for a wound site is ordered only for it.
-        if not study_in_site(img_spec, ed_diagnosis_variant(protocol or {}, encounter.encounter_id)):
-            continue
-        orders.append(
-            Order(
-                order_id=f"ORD-{encounter.encounter_id}-ED-I{i}",
-                patient_id=patient.patient_id,
-                order_type=OrderType.IMAGING,
-                display_name=test,
-                urgency="stat",
-                clinical_intent=t("encounter_intent.ed_imaging", "en", test=test),
-                # Issue #871: JA display for JP SR reasonCode.text.
-                clinical_intent_ja=t("encounter_intent.ed_imaging", "ja", test=order_test_display(test, "ja")),
-                ordered_datetime=clamp_to_window(visit_time + timedelta(minutes=int(order_offset)), visit_time),
-                ordered_by=encounter.attending_physician_id,
-                status=OrderStatus.PLACED,
-                # Issue #3294: the share of reads abnormal, by severity.
-                imaging_spec_meta={"abnormal_rate_by_severity": dict(img_spec.get("abnormal_rate_by_severity") or {})},
-            )
-        )
+    orders = lab_orders + _ed_imaging_orders(patient, protocol, visit_time, encounter, country, rng)
 
     # Issue #1316 / #1328: demographic contraindication gate. Pediatric
     # Aspirin (Reye's syndrome), pediatric Nitroglycerin, and non-adult-male
@@ -1174,3 +1133,57 @@ def _ed_lab_orders(
     _dropped = {id(r) for r in relate_egfr_to_creatinine(orders, patient, country)}
     lab_results[:] = [r for r in lab_results if id(r) not in _dropped]
     return orders, lab_results
+
+
+def _ed_imaging_orders(
+    patient: PatientProfile,
+    protocol: dict | None,
+    visit_time: datetime,
+    encounter: Encounter,
+    country: str,
+    rng: np.random.Generator,
+) -> list[Order]:
+    """The imaging orders of an ED visit, one probability and one order-time draw per study on the visit ``rng``."""
+    workup = (protocol or {}).get("workup", {})
+    orders: list[Order] = []
+    # Imaging from protocol. Issue #3238: a red flag orders the study even
+    # when the probability draw skips it; that order's time comes from a
+    # stream-free draw so the visit stream is consumed exactly as before.
+    count("ed.workup.imaging")
+    for i, img_spec in enumerate(workup.get("imaging", [])):
+        test = img_spec.get("test", "")
+        if rng.random() > img_spec.get("probability", 1.0):
+            if not imaging_red_flag(img_spec, patient, visit_time):
+                continue
+            order_offset = determinism.sha_normal(
+                f"{encounter.encounter_id}|ed_imaging_red_flag|{i}",
+                ED_IMAGING_ORDER_OFFSET_MEAN_MIN,
+                ED_IMAGING_ORDER_OFFSET_STD_MIN,
+            )
+        else:
+            order_offset = rng.normal(ED_IMAGING_ORDER_OFFSET_MEAN_MIN, ED_IMAGING_ORDER_OFFSET_STD_MIN)
+        # Issue #3294: a study listed for other countries is not ordered here
+        # (after the draws above, so the visit stream does not depend on it).
+        if not study_in_country(img_spec, country):
+            continue
+        # Issue #3680: a study listed for a wound site is ordered only for it.
+        if not study_in_site(img_spec, ed_diagnosis_variant(protocol or {}, encounter.encounter_id)):
+            continue
+        orders.append(
+            Order(
+                order_id=f"ORD-{encounter.encounter_id}-ED-I{i}",
+                patient_id=patient.patient_id,
+                order_type=OrderType.IMAGING,
+                display_name=test,
+                urgency="stat",
+                clinical_intent=t("encounter_intent.ed_imaging", "en", test=test),
+                # Issue #871: JA display for JP SR reasonCode.text.
+                clinical_intent_ja=t("encounter_intent.ed_imaging", "ja", test=order_test_display(test, "ja")),
+                ordered_datetime=clamp_to_window(visit_time + timedelta(minutes=int(order_offset)), visit_time),
+                ordered_by=encounter.attending_physician_id,
+                status=OrderStatus.PLACED,
+                # Issue #3294: the share of reads abnormal, by severity.
+                imaging_spec_meta={"abnormal_rate_by_severity": dict(img_spec.get("abnormal_rate_by_severity") or {})},
+            )
+        )
+    return orders
