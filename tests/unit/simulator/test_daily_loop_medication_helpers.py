@@ -87,18 +87,25 @@ def _stay_inputs() -> SimpleNamespace:
     )
 
 
+def _run_inputs(mars: list) -> SimpleNamespace:
+    """The stay's hold state, as sentinels: ``chart_new_orders`` passes it on unchanged (Issue #4174)."""
+    return SimpleNamespace(mars=mars, potassium_hold=object(), aki=object(), lactate=object())
+
+
 def test_chart_new_orders_passes_the_stay_arguments_and_its_own_generator(monkeypatch) -> None:
     calls = _capture(monkeypatch)
     stay = _stay_inputs()
-    run = SimpleNamespace(mars=["earlier"])
+    run = _run_inputs(["earlier"])
     orders = [_med("Norepinephrine 0.05 mcg/kg/min IV")]
     dl.chart_new_orders(stay, run, orders, 3, 12345)
     assert run.mars == ["earlier", "dose:Norepinephrine 0.05 mcg/kg/min IV"]
     (args, kwargs), *rest = calls
     assert not rest
     assert args == (stay.patient, orders, 3, ADMIT)
-    assert set(kwargs) == {"department", "roster", "rng", "child"}
+    assert set(kwargs) == {"department", "roster", "rng", "child", "potassium_hold", "aki", "lactate"}
     assert (kwargs["department"], kwargs["roster"], kwargs["child"]) == ("neurology", stay.roster, stay.child)
+    # Issue #4174: the stay's holds, as the daily MAR pass passes them.
+    assert (kwargs["potassium_hold"], kwargs["aki"], kwargs["lactate"]) == (run.potassium_hold, run.aki, run.lactate)
     assert kwargs["rng"].integers(0, 2**31, 8).tolist() == (
         determinism.default_rng(12345).integers(0, 2**31, 8).tolist()
     )
@@ -107,7 +114,7 @@ def test_chart_new_orders_passes_the_stay_arguments_and_its_own_generator(monkey
 def test_chart_new_orders_passes_renal_only_when_given(monkeypatch) -> None:
     calls = _capture(monkeypatch)
     renal = RenalDoseContext([], "us")
-    dl.chart_new_orders(_stay_inputs(), SimpleNamespace(mars=[]), [_med("Vancomycin 1g IV q12h")], 2, 7, renal=renal)
+    dl.chart_new_orders(_stay_inputs(), _run_inputs([]), [_med("Vancomycin 1g IV q12h")], 2, 7, renal=renal)
     (_, kwargs), *_ = calls
-    assert set(kwargs) == {"department", "roster", "rng", "child", "renal"}
+    assert set(kwargs) == {"department", "roster", "rng", "child", "potassium_hold", "aki", "lactate", "renal"}
     assert kwargs["renal"] is renal

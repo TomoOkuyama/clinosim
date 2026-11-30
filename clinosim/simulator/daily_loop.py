@@ -1254,7 +1254,10 @@ def chart_new_orders(
     response, a complication's antibiotic or treatment) with the stay's
     arguments. The staff draw uses a generator of its own from ``seed``, so no
     draw of the stay's stream is added; ``renal`` doses an antibiotic for the
-    creatinine clearance and is passed only when given."""
+    creatinine clearance and is passed only when given. The doses are judged
+    against the stay's hyperkalemia hold, AKI course and lactate course, as the
+    day's main MAR call judges the running orders, so a dose is held by the
+    patient's state at its time whichever step placed the order (Issue #4174)."""
     extra: dict[str, Any] = {} if renal is None else {"renal": renal}
     run.mars.extend(
         generate_mar(
@@ -1265,7 +1268,10 @@ def chart_new_orders(
             department=stay.department,
             roster=stay.roster,
             rng=determinism.default_rng(seed),
+            potassium_hold=run.potassium_hold,
             child=stay.child,
+            aki=run.aki,
+            lactate=run.lactate,
             **extra,
         )
     )
