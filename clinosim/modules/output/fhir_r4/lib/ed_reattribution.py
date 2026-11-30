@@ -64,7 +64,7 @@ from typing import Any
 from clinosim.modules._shared import ED_TRIAGE_DATA_SOURCE, admitted_via_ed, get_attr_or_key
 from clinosim.modules.document.narrative.registry import document_loinc
 from clinosim.modules.output.fhir_r4.encounters.encounter import resolve_encounter_id
-from clinosim.modules.triage.engine import ed_phase_window
+from clinosim.modules.triage.engine import ed_bridge_encounter_id, ed_phase_window
 
 # LOINC codes that semantically belong to the ED stay. Kept as a
 # module-level constant so the two builders that emit these types
@@ -101,7 +101,7 @@ def reattribute_encounter_to_ed_bridge(resource: dict, ctx: Any) -> None:
     # CIF ``encounter_id``, the bridge structural key is ``{IMP_id}-ED``
     # (built at inline_bb.py:334 via ``_make_synth_ed_enc_dict``).
     imp_ref = f"Encounter/{resolve_encounter_id(imp_id)}"
-    ed_ref = f"Encounter/{resolve_encounter_id(f'{imp_id}-ED')}"
+    ed_ref = f"Encounter/{resolve_encounter_id(ed_bridge_encounter_id(imp_id))}"
 
     # Top-level `encounter.reference` (Composition, Observation, Procedure,
     # MedicationRequest, MedicationAdministration, DiagnosticReport,
@@ -130,7 +130,7 @@ def vital_sign_encounter_id(vs: Any, ctx: Any) -> str:
     if get_attr_or_key(vs, "data_source", "") == ED_TRIAGE_DATA_SOURCE:
         imp_id = _resolve_ed_imp_id(ctx)
         if imp_id is not None:
-            return f"{imp_id}-ED"
+            return ed_bridge_encounter_id(imp_id)
     primary = str(getattr(ctx, "primary_enc_id", "") or "")
     at = _as_datetime(get_attr_or_key(vs, "timestamp", None))
     record = getattr(ctx, "record", None)
@@ -159,7 +159,7 @@ def vital_sign_encounter_end(vs: Any, ctx: Any) -> datetime | None:
     ``None`` when that encounter has no end (the offsets are left alone)."""
     eid = vital_sign_encounter_id(vs, ctx)
     imp_id = _resolve_ed_imp_id(ctx)
-    if imp_id is not None and eid == f"{imp_id}-ED":
+    if imp_id is not None and eid == ed_bridge_encounter_id(imp_id):
         window = _ed_window(ctx)
         return window[1] if window is not None else None
     record = getattr(ctx, "record", None)
@@ -366,7 +366,7 @@ def reattribute_ed_phase_by_time(resource: dict, ctx: Any) -> None:
     t = imaging_report_at if imaging_report_at is not None else _clinical_time(resource)
     if not time_in_ed_window(window, t):
         return
-    enc_ref["reference"] = f"Encounter/{resolve_encounter_id(f'{imp_id}-ED')}"
+    enc_ref["reference"] = f"Encounter/{resolve_encounter_id(ed_bridge_encounter_id(imp_id))}"
     _name_ed_physician_as_requester(resource, ctx)
 
 

@@ -163,6 +163,14 @@ def ed_arrival(admission: datetime) -> datetime:
     return ed_phase_window(admission)[0]
 
 
+def ed_bridge_encounter_id(inpatient_encounter_id: str) -> str:
+    """The id of the synthesized ED encounter of a via-ED admission,
+    ``{inpatient encounter id}-ED`` (Issue #4196): the one place the suffix is
+    spelled, so the writer of ``admit_source_encounter_id`` and the sites that
+    build or recognize the bridge encounter agree."""
+    return f"{inpatient_encounter_id}-ED"
+
+
 def pick_triage_level(
     severity: str, level_system: str, rng: np.random.Generator, bounds: tuple[int, int] = (1, 5)
 ) -> str:
