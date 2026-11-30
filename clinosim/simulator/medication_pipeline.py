@@ -323,6 +323,7 @@ def _generate_home_medication_orders(
                 timestamp=admission_time,
             )
             continue  # held
+        count("drug_safety.admission_renal.reduce_home_dose", when=action == "reduce")
 
         order = Order(
             order_id=f"ORD-{encounter_id}-HM-{med_idx:02d}",
