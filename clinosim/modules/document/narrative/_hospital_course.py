@@ -480,25 +480,45 @@ def renal_withheld_sentence(ctx: NarrativeContext) -> tuple[str, str]:
     weighing bleeding against thromboembolism (2023 ACC/AHA/ACCP/HRS atrial
     fibrillation guideline 6.8.4, synopsis of end-stage CKD: shared decision
     making "incorporating risks of bleeding and thromboembolism is encouraged").
-    ``""`` when the stay recorded none."""
+    ``""`` when the stay recorded none. An anticoagulant withheld while another
+    one stays on the discharge prescription (a home apixaban) names the one that
+    continues instead."""
     from clinosim.codes.drugs import drug_classes
     from clinosim.locale.free_text import localize_drug_name
     from clinosim.locale.localized import localized_field
     from clinosim.modules.document.narrative._safety_skips import discharge_renal_withhold_skips
 
     lang = ctx.target_lang
+
+    def name(raw: str) -> str:
+        return str(localize_drug_name(raw, lang) or raw)
+
+    continuing = list(
+        dict.fromkeys(
+            name(str(_o(med, "drug_name", "") or ""))
+            for med in getattr(ctx, "discharge_medications", None) or []
+            if "anticoagulant" in drug_classes(str(_o(med, "drug_name", "") or ""))
+        )
+    )
     sentences: list[str] = []
     for skip in discharge_renal_withhold_skips(list(getattr(ctx, "safety_skips", None) or [])):
-        drug = localized_field(skip, "considered", lang)
-        anticoagulant = "anticoagulant" in drug_classes(str(skip.get("considered") or ""))
-        follow_up = "renal_withheld_anticoagulant_follow_up" if anticoagulant else "renal_withheld_follow_up"
+        if "anticoagulant" not in drug_classes(str(skip.get("considered") or "")):
+            follow_up = t("hospital_course.renal_withheld_follow_up", lang)
+        elif continuing:
+            follow_up = t(
+                "hospital_course.renal_withheld_anticoagulant_continues",
+                lang,
+                list=t("list_sep.serial", lang).join(continuing),
+            )
+        else:
+            follow_up = t("hospital_course.renal_withheld_anticoagulant_follow_up", lang)
         sentences.append(
             t(
                 "hospital_course.renal_withheld",
                 lang,
-                drug=str(localize_drug_name(drug, lang) or drug),
+                drug=name(localized_field(skip, "considered", lang)),
                 reason=localized_field(skip, "avoided_due_to", lang).rstrip(" .。"),
-                follow_up=t(f"hospital_course.{follow_up}", lang),
+                follow_up=follow_up,
             )
         )
     if not sentences:
