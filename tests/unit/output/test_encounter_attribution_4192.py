@@ -106,7 +106,9 @@ def test_encounter_for_gives_the_encounter_the_walker_leaves(country, tmp_path, 
         assert post == f"Encounter/{resolve_encounter_id(expected)}", (resource["resourceType"], resource.get("id"))
         checked += 1
         rerouted += post != pre
-    assert checked > 0 and rerouted > 0, (checked, rerouted)
+    # Issue #4234: every builder sets the attributed encounter itself, so the
+    # walker leaves each resource where its builder put it.
+    assert checked > 0 and rerouted == 0, (checked, rerouted)
 
 
 _VIA_ED = {"encounters": [{"encounter_id": "ENC-1", "admit_source": "emd", "admission_datetime": _ADM}]}

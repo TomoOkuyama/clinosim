@@ -52,11 +52,20 @@ _SCENARIOS = (
     "permissive_hypertension_stroke",
     "triple_antithrombotic_acute_mi",
 )
-# Still moved (and their requester renamed) by the walker.
-_WALKER_ROUTED_TYPES = frozenset({"MedicationRequest", "ServiceRequest"})
-# Routed by their builders: the time-routed types but the two above.
+# Issue #4234: the orders are routed (and their requester named) by their
+# builders too, so the walker moves nothing.
+_WALKER_ROUTED_TYPES: frozenset[str] = frozenset()
+# Routed by their builders: every time-routed type.
 _BUILDER_ROUTED_TYPES = frozenset(
-    {"Observation", "DiagnosticReport", "MedicationAdministration", "Procedure", "ImagingStudy"}
+    {
+        "Observation",
+        "DiagnosticReport",
+        "MedicationAdministration",
+        "Procedure",
+        "ImagingStudy",
+        "MedicationRequest",
+        "ServiceRequest",
+    }
 )
 _ADM = "2026-03-24T12:00:00"
 

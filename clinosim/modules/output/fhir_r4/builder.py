@@ -926,9 +926,9 @@ def _build_bundle(
             # admission belong to the ``-ED`` bridge Encounter. Issue #4193:
             # the builders of every other ED-routed resource (results,
             # reports, imaging, doses, procedures, ED documents) set it
-            # themselves (``attributed_encounter_id``); the walker still moves
-            # MedicationRequest / ServiceRequest, whose requester it renames
-            # after the display fill above.
+            # themselves (``attributed_encounter_id``), and Issue #4234 the
+            # orders with their ED requester (``attributed_order``): the
+            # walker rewrites nothing.
             _reattribute_ed_phase_by_time(resource, ctx)
             entries.append(entry(resource))
 
