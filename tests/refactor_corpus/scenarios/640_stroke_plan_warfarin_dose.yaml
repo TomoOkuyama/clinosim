@@ -1,0 +1,14 @@
+# The stroke antithrombotic plan's warfarin order states a dose and a
+# once-daily schedule (Issue #4269): nineteen men aged 74 with a mild cerebral
+# infarction; one of them (US: FORCED-0018, JP: FORCED-0007) has atrial
+# fibrillation, no home anticoagulant and the plan's hash choice of warfarin.
+# The order is placed at the label's starting dose (US 2 mg, JP 1 mg, once
+# daily) with the INR target as its note, so the administration record gives
+# it once a day at that dose.
+id: stroke_plan_warfarin_dose
+disease: cerebral_infarction
+count: 19
+severity: mild
+patient: {age: 74, sex: M}
+expect:
+  all: [order.protocol_medication.instruction_note]
