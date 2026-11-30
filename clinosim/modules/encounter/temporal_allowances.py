@@ -46,10 +46,16 @@ TIMED_ITEM_CLASSES: tuple[str, ...] = (
     "imaging_study",
     "imaging_report",
     "rehab_session",
+    "complication",
+    "complication_resolution",
+    "working_diagnosis",
+    "physiological_state",
 )
 """The timed CIF item classes the record invariants check. ``document`` also
 stands for ``document.<task_type>`` (one document type), which an allowance may
-name on its own."""
+name on its own. The last four are the clinical course of a stay (Issue #4298):
+the onset and the recorded resolution day of a complication, the onset of a
+working diagnosis and the time of a physiological state."""
 
 _DOCUMENT_TYPE = re.compile(r"^document\.[a-z0-9_]+$")
 
