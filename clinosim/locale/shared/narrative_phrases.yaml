@@ -3955,6 +3955,10 @@ order_intent:
   complication_anticoagulant_hold:
     ja: "第{day}病日 {complication}の発症に対し抗凝固薬を中止"
     en: "Day {day}: anticoagulant stopped for {complication}"
+  # Issue #4295: an intracranial bleed holds every anticoagulant and antiplatelet.
+  complication_antithrombotic_hold:
+    ja: "第{day}病日 {complication}の発症に対し抗血栓薬を中止"
+    en: "Day {day}: antithrombotic stopped for {complication}"
   complication_nsaid_stop:
     ja: "第{day}病日 {complication}に対する治療量の抗凝固療法の開始に伴い NSAID を中止"
     en: "Day {day}: NSAID stopped because therapeutic anticoagulation was started for {complication}"
