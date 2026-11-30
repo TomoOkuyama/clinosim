@@ -81,7 +81,7 @@ from clinosim.modules.document import (
 from clinosim.modules.document.narrative._narrative_utils import encounter_died
 from clinosim.modules.document.narrative.registry import document_loinc
 from clinosim.modules.document.referral_recipient import is_transfer_disposition
-from clinosim.modules.triage.engine import ed_phase_window
+from clinosim.modules.triage.engine import ed_bridge_encounter_id, ed_phase_window
 from clinosim.types.clinical import ClinicalDocument, ClinicalImpressionRecord
 from clinosim.types.document import DocumentType
 
@@ -639,7 +639,7 @@ def _ed_companion_documents(
     """
     if not admitted_via_ed(encounter):
         return [], doc_seq
-    ed_enc_id = f"{encounter_id}-ED"
+    ed_enc_id = ed_bridge_encounter_id(encounter_id)
     # Mid-ED-window authored time (synth Encounter.period is
     # ed_phase_window(admission)); a spec authored at the end
     # of the visit (the ED physician note, Issue #3397) is authored at the ED

@@ -92,6 +92,7 @@ from clinosim.modules.triage.engine import (
     admitted_ed_stay,            # () -> timedelta, ED phase before a via-ED admission
     ed_phase_window,             # (admission) -> (admission - admitted_ed_stay(), admission); the comparison convention is the caller's
     ed_arrival,                  # (admission) -> start of ed_phase_window
+    ed_bridge_encounter_id,      # (inpatient_encounter_id) -> "{id}-ED", the synthesized ED encounter of a via-ED admission
     load_triage_protocols,       # () -> dict (@lru_cache, TriageProtocols-validated)
 )
 from clinosim.modules.triage.arrival_vitals import (

@@ -87,6 +87,7 @@ from clinosim.modules.triage.engine import (
     admitted_ed_stay,            # () -> timedelta、ED 経由入院の入院前 ED 滞在
     ed_phase_window,             # (admission) -> (admission - admitted_ed_stay(), admission)。端を含むかは呼び出し側の比較に従う
     ed_arrival,                  # (admission) -> ed_phase_window の開始
+    ed_bridge_encounter_id,      # (inpatient_encounter_id) -> "{id}-ED"、ED 経由入院の合成 ED Encounter の id
     triage_level_cap,            # (vitals) -> 許容される最非緊急 level
     load_triage_protocols,       # () -> dict (@lru_cache、TriageProtocols 検証済)
 )
