@@ -748,8 +748,10 @@ def _add_complication_continuation(state: _DischargeDraft) -> None:
                 )
             ] + [state.items[-1]]
 
+    from clinosim.modules.drug_safety import active_medications
+
     count("discharge.triple_antithrombotic.checked")
-    limit_triple_antithrombotic(state.items, home_medications=[m.drug_name for m in state.patient.current_medications])
+    limit_triple_antithrombotic(state.items, home_medications=active_medications(state.patient))
     for held_name in state.complication_effects.held_anticoagulants:
         held_key = drug_key(held_name)
         same = [it for it in state.items if drug_key(str(it["drug_name"])) == held_key]

@@ -1364,6 +1364,7 @@ def _apply_antithrombotic_plan(stay: _Stay, run: _Run, day: int) -> None:
     if stay.protocol.antithrombotic_plan is None:
         return
     from clinosim.locale.free_text import localize_drug_name
+    from clinosim.modules import drug_safety
     from clinosim.modules.clinical_course.complication_actions import with_reduced_dose
     from clinosim.modules.order.engine import protocol_medication_orders
     from clinosim.modules.population.encounter_anthropometry import encounter_weight_kg
@@ -1415,7 +1416,7 @@ def _apply_antithrombotic_plan(stay: _Stay, run: _Run, day: int) -> None:
     # anticoagulant that replaces it (``doac-plus-aspirin``,
     # ``vka-plus-antiplatelet``). ``run.orders`` keeps the stops before the starts.
     run.orders.extend(stops)
-    active = [*_home_medication_names(stay), *running_medication_names(run)]
+    active = drug_safety.active_medications(stay.patient, running_medication_names(run))
     starts: list[Order] = []
     for step in steps:
         if step.action == "stop":
@@ -1776,7 +1777,10 @@ class _StayComplicationActions:
         return running_medication_names(self._run)
 
     def gate_medication_orders(self, orders: list[Order], at: datetime, accepted: list[str]) -> list[Order]:
-        return self.gate_medication_orders_against(orders, at, [*_home_medication_names(self._stay), *accepted])
+        from clinosim.modules import drug_safety
+
+        active = drug_safety.active_medications(self._stay.patient, accepted)
+        return self.gate_medication_orders_against(orders, at, active)
 
     def chart(self, orders: list[Order], seed: int) -> None:
         stay, run = self._stay, self._run

@@ -442,6 +442,10 @@ clinosim/modules/drug_safety/
   `tests/unit/test_hold_rules_one_source_2296.py`、
   `tests/unit/test_has_drug_logic_2377.py`。2 ループの guard は、両ループが
   `apply_vital_holds` を `vital_holds` から import することも確認する。
+- コアのゲート箇所の active 薬一覧:
+  `tests/unit/simulator/test_core_active_medications_4181.py` (日ループ、入院時
+  ゲート、退院処方、合併症の退院時効果、合併症の治療が持参薬の名前一覧をその場で
+  組み立てず、helper が各箇所の組み立てていた一覧を返す)。
 
 コホート検証は `scripts/verify_medical_stats.py` で行い、
 `contraindicated_pair_count` (目標: 0) を報告する。
