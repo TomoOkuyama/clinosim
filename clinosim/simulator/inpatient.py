@@ -88,7 +88,7 @@ from clinosim.simulator._stay_thresholds import (
     URGENT_ADMISSION_HOUR_MIN,
     URGENT_ADMISSION_HOUR_STD,
 )
-from clinosim.simulator.daily_loop import SYMPTOM_AXES, _run_daily_loop
+from clinosim.simulator.daily_loop import SYMPTOM_AXES, DailyLoopResult, _run_daily_loop
 from clinosim.simulator.discharge_gate import discharge_disposition_for
 from clinosim.simulator.discharge_rx import build_discharge_rx
 from clinosim.simulator.encounter_setup import (
@@ -1233,138 +1233,24 @@ def _admit(
     )
 
 
-def _simulate_patient(
+def _record_diagnosis(
     patient: PatientProfile,
     event: LifeEvent,
     disease_id: str,
     protocol: DiseaseProtocol,
-    healthcare: HealthcareSystemConfig,
-    roster: StaffRoster,
     config: SimulatorConfig,
     rng: np.random.Generator,
-    forced_severity: str | None = None,
-    forced_archetype: str | None = None,
-    secondary_protocol: DiseaseProtocol | None = None,
-    is_readmission: bool = False,
-    prior_encounter_id: str | None = None,
-    readmission_number: int = 0,
-    hospital_state: Any = None,
-    hospital_ops: dict | None = None,
-    population_death_date: date | None = None,
-) -> CIFPatientRecord:
-    """Simulate one patient's complete hospital encounter.
+    *,
+    admission: _Admission,
+    loop_result: DailyLoopResult,
+    complications_occurred: list,
+    secondary_protocol: DiseaseProtocol | None,
+) -> tuple[ClinicalDiagnosis, ConditionEvent]:
+    """Record assembly step 1 (Issue #4205): the final diagnosis, the coded complications and the ground truth."""
 
-    ``population_death_date`` is the person's death date from the population
-    (Issue #3633): a stay that runs up to it ends as an in-hospital death on
-    that date, so no survivor stay holds a death inside it.
-
-    For mixed conditions, secondary_protocol provides the second disease's
-    state impact and a secondary diagnosis to track.
-    """
-
-    adm = _admit(
-        patient,
-        event,
-        disease_id,
-        protocol,
-        roster,
-        config,
-        rng,
-        forced_severity=forced_severity,
-        forced_archetype=forced_archetype,
-        secondary_protocol=secondary_protocol,
-        is_readmission=is_readmission,
-        readmission_number=readmission_number,
-        hospital_ops=hospital_ops,
-    )
-    severity = adm.severity
-    archetype = adm.archetype
-    state = adm.state
-    symptom_floor = adm.symptom_floor
-    secondary_disease_id = adm.secondary_disease_id
-    admission_time = adm.admission_time
-    encounter = adm.encounter
-    department = adm.department
-    attending_id = adm.attending_id
-    country_key = adm.country_key
-    los_cfg = adm.los_cfg
-    target_los = adm.target_los
-    ed_period = adm.ed_period
-    admission_orders = adm.admission_orders
-    imaging_seq_counter = adm.imaging_seq_counter
-    co_course = adm.co_course
-    home_medications_at_admission = adm.home_medications_at_admission
-    chronic_monitoring = adm.chronic_monitoring
-    procedures = adm.procedures
-    rehab_sessions = adm.rehab_sessions
-    surgery_pain = adm.surgery_pain
-    differential = adm.differential
-
-    icu_transferred, death_occurred = False, False
-
-    # Daily simulation loop
-    # `target_los_config` (Issue #550) returns dict[str, float]; `min_los` param
-    # is typed `int`. Cast at the boundary rather than widening the param type.
-    protocol_min_los = int(los_cfg.get("min", 3))
-    loop_result = _run_daily_loop(
-        state,
-        patient,
-        disease_id,
-        protocol,
-        archetype,
-        differential,
-        admission_orders,
-        admission_time,
-        target_los,
-        healthcare,
-        roster,
-        rng,
-        chronic_monitoring=chronic_monitoring,
-        country_key=country_key,
-        min_los=protocol_min_los,
-        hospital_state=hospital_state,
-        hospital_ops=hospital_ops,
-        attending_id=attending_id,
-        encounter_id=encounter.encounter_id,
-        department=department,
-        severity=severity,
-        imaging_seq_counter=imaging_seq_counter,
-        ed_start=ed_period[0] if ed_period else None,
-        symptom_floor=symptom_floor,
-        max_los=int(los_cfg.get("max", target_los)),
-        surgery=surgery_pain,
-        prior_procedures=procedures,
-        co_disease=co_course,
-        population_death_date=population_death_date,
-    )
-
-    # Unpack results
-    all_orders = loop_result.orders
-    all_lab_results = loop_result.lab_results
-    all_vitals = loop_result.vitals
-    all_mars = loop_result.mars
-    all_io = loop_result.io_records
-    all_adl = loop_result.adl_assessments
-    state_history = loop_result.state_history
-    complications_occurred = loop_result.complications
-    # Issue #3519: a susceptible patient whose level of consciousness stays
-    # reduced for days has a delirium episode (onset, duration, resolution),
-    # derived from the recorded AVPU without any draw.
-    _delirium = derive_delirium(
-        loop_result.vitals,
-        patient.physiological_profile.delirium_susceptibility,
-        admission_time,
-        existing=complication_names(complications_occurred),
-    )
-    if _delirium is not None:
-        complications_occurred = [*complications_occurred, _delirium]
-    death_occurred = loop_result.death_occurred
-    icu_transferred = loop_result.icu_transferred
-    # Issue #2091: intubation performed when the state crossed the airway threshold.
-    procedures.extend(loop_result.escalation_procedures)
-    icu_transferred_day = loop_result.icu_transferred_day
+    secondary_disease_id = admission.secondary_disease_id
+    encounter = admission.encounter
     differential = loop_result.differential
-    actual_los = loop_result.actual_los
 
     clinical_diagnosis, dx_name = _derive_final_diagnosis(
         differential=differential,
@@ -1420,6 +1306,51 @@ def _simulate_patient(
         condition_type=event.condition_type,
         ground_truth_diseases=gt_diseases,
     )
+
+    return clinical_diagnosis, condition_event
+
+
+def _record_discharge(
+    patient: PatientProfile,
+    disease_id: str,
+    protocol: DiseaseProtocol,
+    roster: StaffRoster,
+    config: SimulatorConfig,
+    rng: np.random.Generator,
+    *,
+    admission: _Admission,
+    loop_result: DailyLoopResult,
+) -> tuple[
+    Any,
+    bool,
+    datetime | None,
+    list[Order],
+    list[OrderResult],
+    list[VitalSignRecord],
+    list[MedicationAdministration],
+    list,
+]:
+    """Record assembly step 2 (Issue #4205): the discharge time and prescription, and the snapshot cut.
+
+    The discharge hour is the only draw from ``rng`` here; it stays before
+    ``_finalize_discharge`` (Issue #3441).
+    """
+
+    state = admission.state
+    symptom_floor = admission.symptom_floor
+    admission_time = admission.admission_time
+    encounter = admission.encounter
+    department = admission.department
+    attending_id = admission.attending_id
+    country_key = admission.country_key
+    all_orders = loop_result.orders
+    all_lab_results = loop_result.lab_results
+    all_vitals = loop_result.vitals
+    all_mars = loop_result.mars
+    all_adl = loop_result.adl_assessments
+    state_history = loop_result.state_history
+    death_occurred = loop_result.death_occurred
+    actual_los = loop_result.actual_los
 
     # Discharge time: daytime (09-16) for planned discharge, any time for death
     # Clinical convention: discharges happen during daytime business hours
@@ -1503,6 +1434,24 @@ def _simulate_patient(
         if discharge_rx is not None:
             discharge_rx.issue_date = planned_discharge
 
+    return discharge_rx, death_occurred, snapshot_dt, all_orders, all_lab_results, all_vitals, all_mars, all_adl
+
+
+def _record_procedures(
+    disease_id: str,
+    config: SimulatorConfig,
+    *,
+    admission_time: datetime,
+    encounter: Encounter,
+    snapshot_dt: datetime | None,
+    clinical_diagnosis: ClinicalDiagnosis,
+    procedures: list[ProcedureRecord],
+    rehab_sessions: list[RehabSession],
+    all_io: list,
+    all_orders: list[Order],
+) -> tuple[list[ProcedureRecord], list[RehabSession], list, list]:
+    """Record assembly step 3 (Issue #4205): procedures and rehabilitation in the stay, and microbiology."""
+
     # Issue #2863: procedures lie between admission and discharge (or death).
     fit_procedures_in_stay(procedures, encounter.admission_datetime, encounter.discharge_datetime)
     # Issue #3921: so do the rehabilitation sessions; one that cannot fit is dropped.
@@ -1530,6 +1479,12 @@ def _simulate_patient(
         disease_id, clinical_diagnosis.discharge_diagnosis_code, microbiology
     )
 
+    return procedures, rehab_sessions, all_io, microbiology
+
+
+def _record_death(patient: PatientProfile, encounter: Encounter, death_occurred: bool) -> None:
+    """Record assembly step 4 (Issue #4205): an in-hospital death is the patient's death."""
+
     # seed=400 verification: propagate in-hospital death to the
     # Patient record so `_fhir_patient` can emit `deceasedDateTime`. Uses
     # the encounter's discharge_datetime (set to the death moment in the
@@ -1546,6 +1501,94 @@ def _simulate_patient(
             patient.death_datetime = (
                 encounter.discharge_datetime if isinstance(encounter.discharge_datetime, datetime) else None
             )
+
+
+def _assemble_record(
+    admission: _Admission,
+    loop_result: DailyLoopResult,
+    *,
+    patient: PatientProfile,
+    event: LifeEvent,
+    disease_id: str,
+    protocol: DiseaseProtocol,
+    roster: StaffRoster,
+    config: SimulatorConfig,
+    rng: np.random.Generator,
+    secondary_protocol: DiseaseProtocol | None,
+    is_readmission: bool,
+    prior_encounter_id: str | None,
+    readmission_number: int,
+) -> CIFPatientRecord:
+    """Record assembly phase of an inpatient stay: everything after the daily loop.
+
+    Receives the ``_Admission`` of the admission phase and the daily loop's
+    result, and draws from the stay's ``rng`` in the order ``_simulate_patient``
+    always drew them (Issue #4205): the final diagnosis, then the discharge
+    hour. Runs as four steps (``_record_diagnosis``, ``_record_discharge``,
+    ``_record_procedures``, ``_record_death``), then builds the record and
+    runs the post-encounter stage.
+    """
+
+    admission_time = admission.admission_time
+    encounter = admission.encounter
+    home_medications_at_admission = admission.home_medications_at_admission
+    procedures = admission.procedures
+    rehab_sessions = admission.rehab_sessions
+
+    # Unpack results
+    all_io = loop_result.io_records
+    state_history = loop_result.state_history
+    complications_occurred = loop_result.complications
+    # Issue #3519: a susceptible patient whose level of consciousness stays
+    # reduced for days has a delirium episode (onset, duration, resolution),
+    # derived from the recorded AVPU without any draw.
+    _delirium = derive_delirium(
+        loop_result.vitals,
+        patient.physiological_profile.delirium_susceptibility,
+        admission_time,
+        existing=complication_names(complications_occurred),
+    )
+    if _delirium is not None:
+        complications_occurred = [*complications_occurred, _delirium]
+    icu_transferred = loop_result.icu_transferred
+    # Issue #2091: intubation performed when the state crossed the airway threshold.
+    procedures.extend(loop_result.escalation_procedures)
+    icu_transferred_day = loop_result.icu_transferred_day
+    actual_los = loop_result.actual_los
+
+    clinical_diagnosis, condition_event = _record_diagnosis(
+        patient,
+        event,
+        disease_id,
+        protocol,
+        config,
+        rng,
+        admission=admission,
+        loop_result=loop_result,
+        complications_occurred=complications_occurred,
+        secondary_protocol=secondary_protocol,
+    )
+
+    discharge_rx, death_occurred, snapshot_dt, all_orders, all_lab_results, all_vitals, all_mars, all_adl = (
+        _record_discharge(
+            patient, disease_id, protocol, roster, config, rng, admission=admission, loop_result=loop_result
+        )
+    )
+
+    procedures, rehab_sessions, all_io, microbiology = _record_procedures(
+        disease_id,
+        config,
+        admission_time=admission_time,
+        encounter=encounter,
+        snapshot_dt=snapshot_dt,
+        clinical_diagnosis=clinical_diagnosis,
+        procedures=procedures,
+        rehab_sessions=rehab_sessions,
+        all_io=all_io,
+        all_orders=all_orders,
+    )
+
+    _record_death(patient, encounter, death_occurred)
 
     record = CIFPatientRecord(
         patient=patient,
@@ -1587,6 +1630,104 @@ def _simulate_patient(
         admission_time=admission_time,
     )
     return record
+
+
+def _simulate_patient(
+    patient: PatientProfile,
+    event: LifeEvent,
+    disease_id: str,
+    protocol: DiseaseProtocol,
+    healthcare: HealthcareSystemConfig,
+    roster: StaffRoster,
+    config: SimulatorConfig,
+    rng: np.random.Generator,
+    forced_severity: str | None = None,
+    forced_archetype: str | None = None,
+    secondary_protocol: DiseaseProtocol | None = None,
+    is_readmission: bool = False,
+    prior_encounter_id: str | None = None,
+    readmission_number: int = 0,
+    hospital_state: Any = None,
+    hospital_ops: dict | None = None,
+    population_death_date: date | None = None,
+) -> CIFPatientRecord:
+    """Simulate one patient's complete hospital encounter.
+
+    ``population_death_date`` is the person's death date from the population
+    (Issue #3633): a stay that runs up to it ends as an in-hospital death on
+    that date, so no survivor stay holds a death inside it.
+
+    For mixed conditions, secondary_protocol provides the second disease's
+    state impact and a secondary diagnosis to track.
+    """
+
+    adm = _admit(
+        patient,
+        event,
+        disease_id,
+        protocol,
+        roster,
+        config,
+        rng,
+        forced_severity=forced_severity,
+        forced_archetype=forced_archetype,
+        secondary_protocol=secondary_protocol,
+        is_readmission=is_readmission,
+        readmission_number=readmission_number,
+        hospital_ops=hospital_ops,
+    )
+
+    # Daily simulation loop
+    # `target_los_config` (Issue #550) returns dict[str, float]; `min_los` param
+    # is typed `int`. Cast at the boundary rather than widening the param type.
+    protocol_min_los = int(adm.los_cfg.get("min", 3))
+    loop_result = _run_daily_loop(
+        adm.state,
+        patient,
+        disease_id,
+        protocol,
+        adm.archetype,
+        adm.differential,
+        adm.admission_orders,
+        adm.admission_time,
+        adm.target_los,
+        healthcare,
+        roster,
+        rng,
+        chronic_monitoring=adm.chronic_monitoring,
+        country_key=adm.country_key,
+        min_los=protocol_min_los,
+        hospital_state=hospital_state,
+        hospital_ops=hospital_ops,
+        attending_id=adm.attending_id,
+        encounter_id=adm.encounter.encounter_id,
+        department=adm.department,
+        severity=adm.severity,
+        imaging_seq_counter=adm.imaging_seq_counter,
+        ed_start=adm.ed_period[0] if adm.ed_period else None,
+        symptom_floor=adm.symptom_floor,
+        max_los=int(adm.los_cfg.get("max", adm.target_los)),
+        surgery=adm.surgery_pain,
+        prior_procedures=adm.procedures,
+        co_disease=adm.co_course,
+        population_death_date=population_death_date,
+    )
+
+    return _assemble_record(
+        adm,
+        loop_result,
+        patient=patient,
+        event=event,
+        disease_id=disease_id,
+        protocol=protocol,
+        roster=roster,
+        config=config,
+        rng=rng,
+        secondary_protocol=secondary_protocol,
+        is_readmission=is_readmission,
+        prior_encounter_id=prior_encounter_id,
+        readmission_number=readmission_number,
+    )
 
 
 # ============================================================
