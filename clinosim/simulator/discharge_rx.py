@@ -518,6 +518,42 @@ def _append_item(state: _DischargeDraft, drug_spec: dict, chronic_continuation: 
     )
 
 
+def _add_protocol_discharge_oral(state: _DischargeDraft, rng: np.random.Generator) -> None:
+    """The protocol's ``discharge_oral`` entries of the country (Issue #4190
+    step 1): at most one entry per exclusive class, drawn from the sub-RNG,
+    and every other entry. Each pick passes the per-item checks of
+    ``_append_item``."""
+    # Issue #432: `discharge_oral` blocks may declare `exclusive_classes` +
+    # per-entry `drug_class` (same schema as chronic_medications.yaml). The
+    # partition + categorical draw is shared with the activator via
+    # `select_with_exclusive_classes` — single edit point for the "at most one
+    # per exclusive class" semantic. `independent_mode="always"` preserves the
+    # pre-#432 behavior where every non-exclusive discharge_oral entry was
+    # appended unconditionally (byte-compat with disease protocols that predate
+    # exclusive_classes).
+    from clinosim.modules._shared import select_with_exclusive_classes
+
+    discharge_oral_block = state.protocol.drugs.get("discharge_oral", {})
+    if isinstance(discharge_oral_block, dict):
+        exclusive_classes = set(discharge_oral_block.get("exclusive_classes") or ())
+        discharge_drugs = discharge_oral_block.get(state.country_key, [])
+    else:
+        exclusive_classes = set()
+        discharge_drugs = discharge_oral_block  # legacy shape (unlikely)
+    if isinstance(discharge_drugs, dict):
+        discharge_drugs = [discharge_drugs]
+
+    for picked in select_with_exclusive_classes(
+        discharge_drugs,
+        exclusive_classes,
+        rng,
+        independent_mode="always",
+        context=f"disease {state.disease_id!r} discharge_oral",
+        patient_age=_age_years_at(state.patient, state.admission_time),
+    ):
+        _append_item(state, picked)
+
+
 def build_discharge_rx(
     patient: PatientProfile,
     disease_id: str,
@@ -667,35 +703,7 @@ def build_discharge_rx(
     )
     items, seen_dedup_keys, pending_holds = state.items, state.seen_dedup_keys, state.pending_holds
 
-    # Issue #432: `discharge_oral` blocks may declare `exclusive_classes` +
-    # per-entry `drug_class` (same schema as chronic_medications.yaml). The
-    # partition + categorical draw is shared with the activator via
-    # `select_with_exclusive_classes` — single edit point for the "at most one
-    # per exclusive class" semantic. `independent_mode="always"` preserves the
-    # pre-#432 behavior where every non-exclusive discharge_oral entry was
-    # appended unconditionally (byte-compat with disease protocols that predate
-    # exclusive_classes).
-    from clinosim.modules._shared import select_with_exclusive_classes
-
-    discharge_oral_block = protocol.drugs.get("discharge_oral", {})
-    if isinstance(discharge_oral_block, dict):
-        exclusive_classes = set(discharge_oral_block.get("exclusive_classes") or ())
-        discharge_drugs = discharge_oral_block.get(country_key, [])
-    else:
-        exclusive_classes = set()
-        discharge_drugs = discharge_oral_block  # legacy shape (unlikely)
-    if isinstance(discharge_drugs, dict):
-        discharge_drugs = [discharge_drugs]
-
-    for picked in select_with_exclusive_classes(
-        discharge_drugs,
-        exclusive_classes,
-        rng,
-        independent_mode="always",
-        context=f"disease {disease_id!r} discharge_oral",
-        patient_age=_age_years_at(patient, admission_time),
-    ):
-        _append_item(state, picked)
+    _add_protocol_discharge_oral(state, rng)
 
     # Continue chronic medications (with renal check + dedup vs protocol path).
     # The dedup keeps the FIRST occurrence, so a drug added by the protocol
@@ -783,6 +791,7 @@ def build_discharge_rx(
     # classes is not covered by (a); no current disease has this shape (see
     # PR body). Refs #442.
     from clinosim.locale.loader import load_chronic_medications
+    from clinosim.modules._shared import select_with_exclusive_classes
 
     _chronic_data = load_chronic_medications()
     covered_exclusive_classes: set[str] = set()
