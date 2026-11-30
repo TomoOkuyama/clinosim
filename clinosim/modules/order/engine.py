@@ -18,14 +18,14 @@ from pydantic import BaseModel, ConfigDict, Field, StrictStr
 from clinosim.codes import display as registry_display
 from clinosim.codes import system_key_for
 from clinosim.codes.drugs import drug_ref, protocol_drug_name, same_drug
-from clinosim.countries import country_slot
+from clinosim.countries import country_slot, lang_for
 from clinosim.country_profile import implementation, register_implementation
 from clinosim.datafiles import load_validated_yaml
 from clinosim.fired_counters import count
 from clinosim.locale.free_text import localize_drug_name
 from clinosim.locale.i18n import t
 from clinosim.locale.loader import order_test_display
-from clinosim.locale.localized import language_slot
+from clinosim.locale.localized import language_slot, localized
 from clinosim.modules._shared import ORDER_SET_ADMISSION_CARE, ORDER_SET_ADMISSION_INITIAL
 from clinosim.modules._shared import get_attr_or_key as _s
 from clinosim.modules.facility.hospital_state import delay_cap_min, load_hospital_operations
@@ -809,9 +809,24 @@ def protocol_medication_orders(
 ) -> list[Order]:
     """The medication order(s) of one protocol drug entry (``drugs.first_line``
     style): one order, or for an "X loading, then Y" dose the one-time loading
-    order and the maintenance order replacing it (Issue #3002). Draws nothing."""
+    order and the maintenance order replacing it (Issue #3002).
+
+    Issue #4269: an entry whose dose states no cadence takes its ``frequency``
+    key ("20mg" + ``frequency: daily``), the field the discharge
+    prescription reads, and an entry's ``instruction`` (a language map: the
+    INR target of a titrated drug) is the order's note, in the output language
+    (English when the language is missing). Draws nothing."""
     dose_str = med_spec.get("dose", "")
     parsed = parse_dose_string(dose_str)
+    if not parsed.get("frequency") and med_spec.get("frequency"):
+        _cadence = parse_dose_string(str(med_spec["frequency"]))
+        for _key in ("frequency", "frequency_per_day"):
+            if _cadence.get(_key):
+                parsed[_key] = _cadence[_key]
+    _instruction = (
+        localized(med_spec["instruction"], lang_for(country_slot(country))) if med_spec.get("instruction") else ""
+    )
+    count("order.protocol_medication.instruction_note", when=bool(_instruction))
     drug_name = protocol_drug_name(med_spec) or "Unknown"
     order = Order(
         order_id=order_id,
@@ -841,6 +856,7 @@ def protocol_medication_orders(
         duration_days=med_spec.get("duration_days", parsed.get("duration_days")),
         dose_max_quantity=parsed.get("dose_max_quantity"),
         order_set=order_set,
+        notes=[{"text": _instruction}] if _instruction else [],
     )
     out: list[Order] = []
     _bolus = split_bolus_then_infusion(dose_str)

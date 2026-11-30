@@ -365,7 +365,17 @@ drugs:
         renal_adjustment: {}
         pregnancy_safe: true
       - drug_id: warfarin
-        dose: "Start 3-5mg PO daily, target INR 2.0-3.0 (JP: 1.5-2.5 for age>70)"
+        # Issue #4269: the starting dose of the PMDA package insert (ワーファリン錠,
+        # revised April 2026, 4th ed.; pmda.go.jp iyakuDetail
+        # 300119_3332001D1023_2_01), 6. 用法及び用量: 「成人における初回投与量は、
+        # ワルファリンカリウムとして、通常1～5mg1日1回である。」, resolved to its
+        # starting (lower) end, 1 mg, by the dose-range rule (Issue #3265), the
+        # same warfarin rule as the stroke plan. The INR target is the order's
+        # instruction, not its dose.
+        dose: "1-5mg PO daily"
+        instruction:
+          en: "Titrate to INR 2.0-3.0 (1.5-2.5 if age >= 70)"
+          ja: "INR 2.0-3.0 に調整 (70 歳以上は 1.5-2.5)"
         route: PO
         note: "Overlap with heparin for >= 5 days and INR >= 2.0 for 24h"
         pregnancy_safe: false
@@ -432,12 +442,16 @@ drugs:
       - drug_id: warfarin
         drug_class: "anticoagulant"
         probability: 0.2
-        dose: ""   # Issue #476: Warfarin has no fixed dose — it is titrated
-                   # to INR. Authored JP instruction (with target INR band)
-                   # lives in `dose_ja`; kept empty (rather than "As prescribed")
-                   # to avoid the term translator mangling — session 76 Issue #469
-                   # rationale, restored to output via #476.
-        dose_text:
+        # Issue #4269: the starting dose of the PMDA package insert (ワーファリン錠,
+        # revised April 2026, 4th ed.; pmda.go.jp iyakuDetail
+        # 300119_3332001D1023_2_01), 6. 用法及び用量: 「成人における初回投与量は、
+        # ワルファリンカリウムとして、通常1～5mg1日1回である。」, resolved to its
+        # starting (lower) end, 1 mg, by the dose-range rule (Issue #3265), the
+        # same warfarin rule as the stroke plan. The INR target is the entry's
+        # instruction, not its dose (the discharge item does not carry it yet).
+        dose: "1-5mg PO daily"
+        instruction:
+          en: "Titrate to INR 2.0-3.0 (1.5-2.5 if age >= 70)"
           ja: "INR 2.0-3.0 に調整 (70 歳以上は 1.5-2.5)"
         duration_days: 90
         note: "Used if mechanical valve or DOAC contraindicated (JCS 2017)"

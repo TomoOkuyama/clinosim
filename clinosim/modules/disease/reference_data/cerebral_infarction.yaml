@@ -516,8 +516,18 @@ drugs:
       - drug_id: warfarin
         drug_class: "anticoagulant"
         probability: 0.2
-        dose: "Titrate to INR 2.0-3.0 (1.6-2.6 if age >= 70)"
-        dose_text:
+        # Issue #4269: the starting dose of the PMDA package insert
+        # (ワーファリン錠, revised April 2026, 4th ed.; pmda.go.jp iyakuDetail
+        # 300119_3332001D1023_2_01), 6. 用法及び用量: 「初回投与量を1日1回経口
+        # 投与した後、数日間かけて血液凝固能検査で目標治療域に入るように用量調節し、
+        # 維持投与量を決定する。」「成人における初回投与量は、ワルファリンカリウム
+        # として、通常1～5mg1日1回である。」 The range is resolved to its starting
+        # (lower) end, 1 mg, by the dose-range rule (Issue #3265,
+        # order/reference_data/dose_range_resolution.yaml). The INR target is
+        # the order's instruction (an order note), not its dose.
+        dose: "1-5mg PO daily"
+        instruction:
+          en: "Titrate to INR 2.0-3.0 (1.6-2.6 if age >= 70)"
           ja: "INR 2.0-3.0 に調整（70歳以上は 1.6-2.6）"  # Issue #3107
         route: PO
         frequency: "daily"                 # Issue #2613: once daily, dose titrated to INR
@@ -532,7 +542,18 @@ drugs:
       - drug_id: warfarin
         drug_class: "anticoagulant"
         probability: 0.2
-        dose: "Titrate to INR 2.0-3.0"
+        # Issue #4269: the starting dose of the US label (warfarin sodium
+        # tablets, Teva, DailyMed set id 0cbce382-9c88-4f58-ae0f-532a841e8f95,
+        # openFDA effective 2025-06-17), 2.3 Initial and Maintenance Dosing:
+        # "If the patient's CYP2C9 and VKORC1 genotypes are not known, the
+        # initial dose of warfarin sodium tablets is usually 2 to 5 mg once
+        # daily." Resolved to its starting (lower) end, 2 mg, by the dose-range
+        # rule (Issue #3265). 2.2 (Atrial Fibrillation): "anticoagulate with
+        # warfarin to target INR of 2.5 (range, 2 to 3)" -> the instruction.
+        dose: "2-5mg PO daily"
+        instruction:
+          en: "Titrate to INR 2.0-3.0"
+          ja: "INR 2.0-3.0 に調整"
         route: PO
         frequency: "daily"                 # Issue #2613: once daily, dose titrated to INR
         note: "Used if mechanical valve or DOAC contraindicated (AHA/ASA 2021)"
