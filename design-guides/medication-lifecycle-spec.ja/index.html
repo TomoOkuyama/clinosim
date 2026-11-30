@@ -2987,6 +2987,11 @@
 <td><code>modules/patient/activator.py::derive_home_medications</code>、<code>_home_med_derivation_skip</code></td>
 <td><code>tests/unit/modules/patient/test_home_med_anticoagulant_over_nsaid_4258.py</code></td>
 </tr>
+<tr>
+<td>経口の退院時区分の規則がクリアランスで外す薬剤(<code>withhold_max_crcl</code>)は、患者が服用していたかどうかに関わらず退院時保留として記録する(Issue #4266)。規則 ID は専用の <code>DISCHARGE_RENAL_WITHHOLD_RULE</code>(<code>discharge-renal-withhold</code>)、理由はクリアランス。ほかの退院時保留は従来どおり患者が服用した薬だけを記録する(Issue #2992)。経過記録には書かず退院時文書に任せ、退院時サマリーの入院経過が薬剤ごとに 1 回、理由と外来で判断する内容(抗凝固薬では、出血と血栓塞栓症のリスクを踏まえた抗凝固療法の要否。別の抗凝固薬が処方に残るときは、その薬で抗凝固療法を継続すること)とともに記載する。代替薬は処方しない: 日本ではエドキサバン(2.4)、アピキサバン(2.4)、ワルファリン(2.3「重篤な腎障害」)の添付文書がいずれもクリアランス 15 mL/分未満または重篤な腎障害で禁忌とし、米国のプロトコルはエドキサバンを処方しない。</td>
+<td><code>simulator/discharge_rx.py::_dose_for_renal</code>、<code>_log_discharge_hold</code>(<code>rule_id</code>)、<code>modules/document/narrative/_safety_skips.py::discharge_renal_withhold_skips</code>、<code>modules/document/narrative/_hospital_course.py::renal_withheld_sentence</code>、定数 <code>modules/_shared.py::DISCHARGE_RENAL_WITHHOLD_RULE</code></td>
+<td><code>tests/unit/simulator/test_discharge_renal_withhold_4266.py</code></td>
+</tr>
 </tbody>
 </table>
 <h2 id="7-製品コード">7. 製品コード<a class="headerlink" href="#7-製品コード" title="Permanent link">&para;</a></h2>

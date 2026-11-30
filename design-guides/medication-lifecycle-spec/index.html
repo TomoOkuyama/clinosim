@@ -2987,6 +2987,11 @@
 <td><code>modules/patient/activator.py::derive_home_medications</code>, <code>_home_med_derivation_skip</code></td>
 <td><code>tests/unit/modules/patient/test_home_med_anticoagulant_over_nsaid_4258.py</code></td>
 </tr>
+<tr>
+<td>A drug the oral discharge band rule leaves off at the clearance (<code>withhold_max_crcl</code>) is logged as a discharge hold whether or not the patient took it (Issue #4266), under its own rule id <code>DISCHARGE_RENAL_WITHHOLD_RULE</code> (<code>discharge-renal-withhold</code>) with the clearance as its reason; every other discharge hold still names only a drug the patient took (Issue #2992). The progress notes leave it to the discharge documents; the discharge summary's hospital course states it once per drug, with the reason and what the follow-up decides (for an anticoagulant: whether to anticoagulate, weighing bleeding against thromboembolism; or, when another anticoagulant stays on the prescription, that anticoagulation continues with it). No alternative agent is prescribed: in Japan the inserts of edoxaban (2.4), apixaban (2.4) and warfarin (2.3, 重篤な腎障害) all contraindicate the drug below a clearance of 15 mL/min or in severe renal impairment, and no US protocol prescribes edoxaban.</td>
+<td><code>simulator/discharge_rx.py::_dose_for_renal</code>, <code>_log_discharge_hold</code> (<code>rule_id</code>); <code>modules/document/narrative/_safety_skips.py::discharge_renal_withhold_skips</code>; <code>modules/document/narrative/_hospital_course.py::renal_withheld_sentence</code>; constant <code>modules/_shared.py::DISCHARGE_RENAL_WITHHOLD_RULE</code></td>
+<td><code>tests/unit/simulator/test_discharge_renal_withhold_4266.py</code></td>
+</tr>
 </tbody>
 </table>
 <h2 id="7-product-coding">7. Product coding<a class="headerlink" href="#7-product-coding" title="Permanent link">&para;</a></h2>
