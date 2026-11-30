@@ -40,10 +40,24 @@ minimum_severity: moderate
 # recommendation 1, "early resumption of anticoagulation" for a mechanical
 # valve or LVAD (supportive text: e.g. at 14 days for an LVAD, as early as
 # day 6 for a mechanical valve).
+# Issue #4288: ``resume`` restarts a held home anticoagulant at the first
+# outpatient visit at least ``after_days`` after the first day of the stay
+# (the hemorrhage) in a patient with atrial fibrillation; the antiplatelet
+# entry has no rule (timing "has not been systematically studied") and stays
+# held. Source re-read in full text on 2026-12-01 (the guideline PDF, section
+# 9.1.3): recommendation 4, "In patients with AF and spontaneous ICH in whom
+# the decision is made to restart anticoagulation, initiation of
+# anticoagulation ≈7 to 8 weeks after ICH may be considered after weighing
+# specific patient characteristics"; supportive text 4, "Before 4 to 8 weeks,
+# there appears to be a significant increase in bleeding risk." -> 49 days,
+# the start of the 7-to-8-week window. Modelling choice: every patient with
+# atrial fibrillation is restarted (the share in whom the decision is made
+# not to restart has no source here).
 medication_holds:
   - drugs: ["Apixaban", "Rivaroxaban", "Dabigatran", "Edoxaban", "Warfarin", "Heparin", "Enoxaparin"]
     reason: "Active intracranial hemorrhage — anticoagulation contraindicated"
     applies_at_discharge: true
+    resume: {after_days: 49, indication: atrial_fibrillation}
   - drugs: ["Aspirin", "Clopidogrel", "Prasugrel", "Ticagrelor"]
     reason: "Active intracranial hemorrhage — antiplatelet contraindicated"
     applies_at_discharge: true

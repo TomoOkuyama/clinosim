@@ -1623,8 +1623,9 @@ def _med_key(med: Any) -> str:
 
 def _open_held_medication_keys(ctx: NarrativeContext, when: Any) -> set[str]:
     """The drug keys of the patient's held medications (``held_medications``,
-    Issue #4243) open at ``when``: held on or before its day and not ended by
-    then."""
+    Issue #4243) open at ``when``: held on or before its day and not ended
+    before it (a hold that ends that day, restarted at this visit, Issue
+    #4288, is still stated)."""
     from datetime import date as _date
 
     if when is None:
@@ -1637,7 +1638,7 @@ def _open_held_medication_keys(ctx: NarrativeContext, when: Any) -> set[str]:
         except ValueError:
             continue
         ended = str(_o(hold, "ended_on", None) or "")[:10]
-        if held_on <= day and (not ended or _date.fromisoformat(ended) > day):
+        if held_on <= day and (not ended or _date.fromisoformat(ended) >= day):
             keys.add(drug_key(str(_o(_o(hold, "medication", None), "drug_name", "") or "")))
     return keys
 

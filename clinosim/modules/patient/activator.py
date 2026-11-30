@@ -612,20 +612,26 @@ def _employment_status(age: int, demo: dict) -> str:
     return "retired" if age >= EMPLOYMENT_RETIREMENT_AGE_MIN else "employed"
 
 
-def _end_holds_derived_again(held: list[Any], current_meds: list[Any], as_of_year: int | None) -> None:
-    """Issue #4243: end the open holds (``HeldMedication``) whose drug this
-    year's profile takes again (derived anew from the chronic conditions), on
-    the first day of ``as_of_year``. Without a year the profile is the
-    person's only one and nothing is ended. Draws nothing."""
-    if as_of_year is None:
-        return
+def _without_open_holds(current_meds: list[Any], held: list[Any]) -> list[Any]:
+    """Issue #4288: ``current_meds`` without the drugs of the open holds
+    (``HeldMedication``, ``ended_on`` not set). A held drug is restarted only
+    by its rule at an outpatient visit (``disease.discharge_holds.resumption_due``)
+    or by a later discharge prescription; the yearly profile, which derives the
+    home medications of the chronic conditions again, does not put it back
+    (Issue #4243 ended the hold on 1 January instead, a restart no document
+    stated). Filtering only: the derivation's draws are unchanged."""
     from clinosim.codes.drugs import drug_key
 
-    taken = {drug_key(m.drug_name) for m in current_meds if m.drug_name}
-    for hold in held:
-        if hold.ended_on is None and drug_key(hold.medication.drug_name) in taken:
-            hold.ended_on = date(as_of_year, 1, 1)
-            count("held_medication.ended.derived_again")
+    open_keys = {drug_key(h.medication.drug_name) for h in held if h.ended_on is None}
+    if not open_keys:
+        return current_meds
+    kept = []
+    for med in current_meds:
+        if drug_key(med.drug_name) in open_keys:
+            count("held_medication.kept_off.derived")
+            continue
+        kept.append(med)
+    return kept
 
 
 def activate_patient(
@@ -854,6 +860,10 @@ def activate_patient(
             continue
         current_meds.append(_hm)
         _seen.add(_hm.drug_name)
+    # Issue #4288: a drug with an open hold stays off the list until its rule
+    # restarts it (the person's held medications, the same entries).
+    held_medications = list(getattr(person, "held_medications", None) or [])
+    current_meds = _without_open_holds(current_meds, held_medications)
     # Issue #2924: a carried-over medication the person is now allergic to
     # (an allergy recorded after it was started) is stopped. Filtering only.
     current_meds = [_m for _m in current_meds if not _log_allergy_skip(_m.drug_name, allergies, _home_med_skip_log)]
@@ -1047,9 +1057,6 @@ def activate_patient(
     else:
         race = ""
         ethnicity = ""
-
-    held_medications = list(getattr(person, "held_medications", None) or [])
-    _end_holds_derived_again(held_medications, current_meds, as_of_year)
 
     return PatientProfile(
         patient_id=person.person_id,

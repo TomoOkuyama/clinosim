@@ -201,14 +201,21 @@ class HeldMedication:
     (``medication_holds`` with ``applies_at_discharge``). While open
     (``ended_on`` is ``None``) whether and when to restart it is decided at a
     follow-up visit. ``ended_on`` is the day the drug is a current medication
-    again (a later discharge prescription carries it, or a later year's
-    profile derives it again from the chronic conditions)."""
+    again and ``outcome`` says how (Issue #4288): ``"resumed"`` when an
+    outpatient visit restarted it by the holding protocol's ``resume`` rule
+    (``disease.discharge_holds.resumption_due``), ``"prescribed"`` when a
+    later discharge prescription carries it. ``admitted_on`` is the first day
+    of the stay, the day the rule counts from (the bleed, for an intracerebral
+    hemorrhage). A later year's profile does not derive a drug with an open
+    hold again."""
 
     medication: HomeMedication = field(default_factory=HomeMedication)
     held_on: date | None = None
     encounter_id: str = ""
     reason: str = ""
     ended_on: date | None = None
+    admitted_on: date | None = None
+    outcome: str = ""
 
 
 @dataclass
