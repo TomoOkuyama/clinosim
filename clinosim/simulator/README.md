@@ -169,6 +169,7 @@ clinosim/simulator/
                          reference_data/oral_intake.yaml)
   outpatient_order_timing.py  when an outpatient order is placed inside its visit: the 10-minute offset capped at a fraction of a short visit (Issue #3918;
                          reference_data/outpatient_order_timing.yaml)
+  outpatient_oncology.py   the oncology steps of an outpatient visit: the chemotherapy cycle (procedure, drug orders, administrations) and radiation therapy (Issue #4198)
   stroke_onset.py        last known well of an acute stroke admission: arrival minus a hash-drawn
                          onset-to-arrival interval, no RNG stream (Issue #3558;
                          reference_data/stroke_onset_to_arrival.yaml)
