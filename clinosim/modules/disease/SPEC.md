@@ -254,6 +254,10 @@ hold is logged on `safety_skip_log` (`discharge-medication-hold`, stamped with t
 discharge time) only for a drug that the final discharge prescription does not contain.
 A discharge hold applies to every source of a discharge item, the patient's home
 medications included (Issue #4221).
+`discharge_holds.py` states this rule once (`discharge_hold_drug_keys`) and names the
+home medications it kept off a discharge prescription (`held_home_medications`): the
+simulator keeps them on the patient's record as held medications, with the restart
+decided at a follow-up visit, and the discharge documents name them (Issue #4243).
 
 ---
 

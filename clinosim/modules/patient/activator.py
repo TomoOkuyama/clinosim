@@ -612,6 +612,22 @@ def _employment_status(age: int, demo: dict) -> str:
     return "retired" if age >= EMPLOYMENT_RETIREMENT_AGE_MIN else "employed"
 
 
+def _end_holds_derived_again(held: list[Any], current_meds: list[Any], as_of_year: int | None) -> None:
+    """Issue #4243: end the open holds (``HeldMedication``) whose drug this
+    year's profile takes again (derived anew from the chronic conditions), on
+    the first day of ``as_of_year``. Without a year the profile is the
+    person's only one and nothing is ended. Draws nothing."""
+    if as_of_year is None:
+        return
+    from clinosim.codes.drugs import drug_key
+
+    taken = {drug_key(m.drug_name) for m in current_meds if m.drug_name}
+    for hold in held:
+        if hold.ended_on is None and drug_key(hold.medication.drug_name) in taken:
+            hold.ended_on = date(as_of_year, 1, 1)
+            count("held_medication.ended.derived_again")
+
+
 def activate_patient(
     person: PersonRecord,
     rng: np.random.Generator,
@@ -1032,6 +1048,9 @@ def activate_patient(
         race = ""
         ethnicity = ""
 
+    held_medications = list(getattr(person, "held_medications", None) or [])
+    _end_holds_derived_again(held_medications, current_meds, as_of_year)
+
     return PatientProfile(
         patient_id=person.person_id,
         household_id=person.household_id,
@@ -1062,6 +1081,8 @@ def activate_patient(
         # Shallow copy — subsequent encounters mutate current_medications but
         # baseline preserves the activation-time chronic regimen.
         baseline_chronic_medications=list(current_meds),
+        # Issue #4243: the person's held medications (the same entries).
+        held_medications=held_medications,
         # Issue #3037: shared with the person, so an onset dated on this
         # profile is the onset of every later profile.
         chronic_onset=person.chronic_onset,

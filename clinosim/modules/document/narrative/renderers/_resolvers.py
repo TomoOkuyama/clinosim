@@ -19,6 +19,7 @@ from typing import TYPE_CHECKING, Any
 
 from clinosim.codes.drugs import medication_matches
 from clinosim.codes.valuesets import concept_group, iter_chronic_codes
+from clinosim.fired_counters import count
 from clinosim.locale.i18n import t
 from clinosim.locale.localized import localized
 from clinosim.modules._shared import get_attr_or_key as _o
@@ -334,6 +335,11 @@ def _instruction_applies(gate: dict[str, Any] | None, ctx: NarrativeContext) -> 
 
         if not metabolic_findings_unresolved_from_records(getattr(ctx, "lab_results", None) or []):
             return False
+    if gate.get("held_home_medications"):
+        from clinosim.modules.document.narrative._hospital_course import held_home_medications_at_discharge
+
+        if not held_home_medications_at_discharge(ctx):
+            return False
     if gate.get("setting") and gate["setting"] != discharge_setting(ctx):
         return False
     refs = gate.get("discharge_drugs") or []
@@ -356,6 +362,24 @@ def _fill_drugs(entry: dict[str, Any], ctx: NarrativeContext) -> dict[str, str]:
             names.append(med)
     return {
         lang: text.replace("{drugs}", t("list_sep.serial", lang).join(administered_drug_label(m, lang) for m in names))
+        for lang, text in texts.items()
+    }
+
+
+def _fill_held_drugs(texts: dict[str, str], ctx: NarrativeContext) -> dict[str, str]:
+    """``texts`` with ``{held_drugs}`` replaced by the home medications the
+    stay's protocol held at discharge, named per language (Issue #4243)."""
+    if not any("{held_drugs}" in text for text in texts.values()):
+        return texts
+    from clinosim.modules.document.narrative._hospital_course import held_home_medications_at_discharge
+    from clinosim.modules.document.narrative._template_helpers import _render_home_med_name
+
+    held = held_home_medications_at_discharge(ctx)
+    count("discharge_instruction.held_home_medications", when=bool(held))
+    return {
+        lang: text.replace(
+            "{held_drugs}", t("list_sep.serial", lang).join(_render_home_med_name(m, lang) for m in held)
+        )
         for lang, text in texts.items()
     }
 
@@ -434,7 +458,7 @@ def resolve_discharge_instructions(ctx: NarrativeContext) -> dict[str, dict[str,
         for key, entry in entries.items():
             if not (isinstance(entry, dict) and _instruction_applies(entry.get("applies_when"), ctx)):
                 continue
-            filled = _fill_postpartum_days(_fill_drugs(entry, ctx))
+            filled = _fill_postpartum_days(_fill_held_drugs(_fill_drugs(entry, ctx), ctx))
             if filled is not None:
                 layered.append((layer, key, filled))
 

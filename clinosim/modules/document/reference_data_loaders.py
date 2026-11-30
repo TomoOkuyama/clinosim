@@ -282,7 +282,10 @@ class DischargeInstructionGate(BaseModel):
     ``fever_at_discharge`` keeps it for a patient still febrile (a temperature
     at or above the gate's fever threshold in the last day, Issue #3637);
     ``metabolic_at_discharge`` for one whose final potassium or total CO2 is
-    still that of unrecovered kidney failure (Issue #3830)."""
+    still that of unrecovered kidney failure (Issue #3830);
+    ``held_home_medications`` for a stay whose disease protocol held a home
+    medication off the discharge prescription — the drugs fill
+    ``{held_drugs}`` (Issue #4243)."""
 
     model_config = ConfigDict(extra="forbid")
 
@@ -304,6 +307,8 @@ class DischargeInstructionGate(BaseModel):
     fever_at_discharge: bool = False
     # Issue #3830: the final potassium or total CO2 is still that of unrecovered kidney failure.
     metabolic_at_discharge: bool = False
+    # Issue #4243: the stay's protocol held a home medication at discharge.
+    held_home_medications: bool = False
     # Issue #3554: where the patient goes after discharge ("home" = a private
     # residence, "facility" = a nursing facility or another hospital; the
     # dispositions that count as a facility are the file's
@@ -327,6 +332,10 @@ class _BilingualText(BaseModel):
             self.applies_when and self.applies_when.discharge_drugs
         ):
             raise ValueError("an instruction with {drugs} needs applies_when.discharge_drugs")
+        if any("{held_drugs}" in str(text) for text in (self.en, self.ja)) and not (
+            self.applies_when and self.applies_when.held_home_medications
+        ):
+            raise ValueError("an instruction with {held_drugs} needs applies_when.held_home_medications")
         return self
 
 

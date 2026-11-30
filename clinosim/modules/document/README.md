@@ -156,6 +156,7 @@ from clinosim.modules.document.engine import document_enricher
 - `clinosim.modules.renal` — `aki_active_from_records`, `discharge_findings_unresolved_from_records`, `fever_persists_from_records`, `metabolic_findings_unresolved_from_records` (lazy, in-function import).
 - `clinosim.modules.triage` — also `ed_arrival`.
 - `clinosim.modules.disease` — also `known_disease_ids`.
+- `clinosim.modules.disease` — also `held_home_medications` (lazy, in-function import; Issue #4243).
 
 ## Constants and configuration
 

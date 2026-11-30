@@ -154,6 +154,7 @@ from clinosim.modules.document.engine import document_enricher
 - `clinosim.modules.renal` — `aki_active_from_records`, `discharge_findings_unresolved_from_records`, `fever_persists_from_records`, `metabolic_findings_unresolved_from_records`（関数内の遅延 import）。
 - `clinosim.modules.triage` — 追加で `ed_arrival`。
 - `clinosim.modules.disease` — 追加で `known_disease_ids`。
+- `clinosim.modules.disease` — 追加で `held_home_medications`（関数内の遅延 import、Issue #4243）。
 
 ## 定数と設定
 

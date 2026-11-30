@@ -1062,6 +1062,10 @@ hospital_course:
   med_stopped:
     ja: "中止 {list}"
     en: "stopped {list}"
+  # Issue #4243: a home medication the disease protocol held at discharge.
+  med_held:
+    ja: "休薬（再開は外来で判断） {list}"
+    en: "held (restart to be decided at follow-up) {list}"
   med_dose_changed:
     ja: "用量変更 {list}"
     en: "dose changed {list}"
