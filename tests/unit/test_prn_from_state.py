@@ -7,7 +7,8 @@ from datetime import datetime
 import pytest
 
 from clinosim.modules.order.engine import parse_dose_string
-from clinosim.simulator.medication_pipeline import generate_prn_administrations, prn_category
+from clinosim.modules.order.mar_schedule import prn_category
+from clinosim.simulator.medication_pipeline import generate_prn_administrations
 from clinosim.types.clinical import PhysiologicalState
 from clinosim.types.encounter import Order, OrderStatus, OrderType, VitalSignRecord
 

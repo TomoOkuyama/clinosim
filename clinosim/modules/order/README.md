@@ -194,6 +194,18 @@ from clinosim.modules.order.placed_order_mar import (
     administrations_for,                # (order, times, nurse_id) -> list[MedicationAdministration]
 )
 
+# MAR schedule and first-dose helpers, RNG-free (Issue #4208)
+from clinosim.modules.order.mar_schedule import (
+    admin_hours_from_frequency,         # (freq_per_day) -> list[int] — the MAR admin hours of a prescribed frequency
+    first_dose_time,                    # (order, day, admission_time, *, given_from, order_day, admin_hours, patient_id) -> datetime | None
+    first_dose_delay_min,               # (patient_id, order_id, kind) -> int — hash-based minutes to a first dose
+    first_dose_spacing_sec,             # (interval_hours) -> float — seconds the next slot is held back after a first dose
+    start_day,                          # (order, admission_time) -> int — first hospital day of a scheduled order
+    given_dose_text,                    # (order, patient, weight_kg=None) -> str — the dose an administration records
+    prn_category,                       # (drug_name) -> "opioid" | "non_opioid" | "benzodiazepine" | None
+    is_triggered_prn,                   # (order) -> bool
+)
+
 # Take-home prescription renewals, computed at FHIR export (Issue #2610)
 from clinosim.modules.order.prescription_supersede import prescription_closures  # (records, run_end) -> {(encounter_id, seq): Closure}
 
@@ -421,6 +433,8 @@ clinosim/modules/order/
   prescription_supersede.py          prescription_closures — renewal / supply-end closure of take-home prescriptions at FHIR export (Issue #2610)
   _supersede_thresholds.py           constants of the supersede pass (Issue #2983)
   placed_order_mar.py                daily_times + stable_nurse + administrations_for — RNG-free MAR for orders placed outside the daily loop (Issue #2607)
+  mar_schedule.py                    admin_hours_from_frequency + first_dose_time + first_dose_delay_min + first_dose_spacing_sec + start_day + given_dose_text + prn_category + is_triggered_prn — the pure MAR schedule helpers (Issue #4208)
+  _mar_thresholds.py                 constants of MAR generation (Issues #637, #4106, #4109)
   absolute_dose.py                   absolute_dose + body_surface_area + is_continuous_infusion + is_one_time_infusion — per-kg / per-m2 dose amounts (Issue #2750), infusion kinds (Issue #3043)
   insulin_initiation.py              basal_insulin_start_dose — weight-based starting basal insulin (Issues #3462, #3450)
   dose_range.py                      resolve_dose_ranges / resolve_protocol_dose_ranges — a protocol dose range becomes one dose (Issue #3265)

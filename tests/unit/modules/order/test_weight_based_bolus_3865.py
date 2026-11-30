@@ -14,8 +14,8 @@ from types import SimpleNamespace
 import pytest
 
 from clinosim.modules.order.engine import parse_dose_string, protocol_medication_orders
+from clinosim.modules.order.mar_schedule import given_dose_text
 from clinosim.modules.output.fhir_r4.lib.dosage import build_dosage_instruction
-from clinosim.simulator.medication_pipeline import _given_dose_text
 
 pytestmark = pytest.mark.unit
 
@@ -116,10 +116,10 @@ def _patient(weight: float) -> SimpleNamespace:
 
 def test_the_administered_bolus_and_rate_are_capped_at_the_written_maximum() -> None:
     bolus, infusion = _orders(_HEPARIN)
-    assert _given_dose_text(bolus, _patient(100.0)) == "4000U"  # 60 U/kg x 100 kg = 6000, capped
-    assert _given_dose_text(bolus, _patient(50.0)) == "3000U"  # below the cap
-    assert _given_dose_text(infusion, _patient(100.0)) == "1000U/h"  # 12 U/kg/h x 100 kg = 1200, capped
-    assert _given_dose_text(infusion, _patient(60.0)) == "720U/h"  # below the cap: 12 U/kg/h x 60 kg
+    assert given_dose_text(bolus, _patient(100.0)) == "4000U"  # 60 U/kg x 100 kg = 6000, capped
+    assert given_dose_text(bolus, _patient(50.0)) == "3000U"  # below the cap
+    assert given_dose_text(infusion, _patient(100.0)) == "1000U/h"  # 12 U/kg/h x 100 kg = 1200, capped
+    assert given_dose_text(infusion, _patient(60.0)) == "720U/h"  # below the cap: 12 U/kg/h x 60 kg
 
 
 def test_the_prescription_states_the_capped_absolute_bolus() -> None:

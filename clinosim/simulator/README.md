@@ -337,7 +337,6 @@ Extracted threshold constants (13 files, `_<area>_thresholds.py`):
   _discharge_gate_thresholds.py
   _ed_thresholds.py
   _forced_scenario_thresholds.py
-  _mar_thresholds.py
   _outpatient_thresholds.py
   _scheduling_thresholds.py
   _stay_thresholds.py

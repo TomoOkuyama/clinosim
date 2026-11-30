@@ -6,7 +6,7 @@ to TID (3/day) for oral drugs regardless of the prescription frequency —
 so a 1/day amlodipine order emitted 3 admins/day (audit v0.5.0: 60.3 %
 over-admin, 3× on-chart over-dose fingerprint).
 
-Post-fix ``_admin_hours_from_frequency`` maps
+Post-fix ``admin_hours_from_frequency`` maps
 ``order.frequency_per_day`` (parsed the same way MR emit derives
 ``timing.repeat.frequency`` — via ``parse_dose_string``) to the MAR admin
 slots. Drug-name dispatch remains only as a fallback for orders whose
@@ -19,8 +19,8 @@ from datetime import datetime
 
 import numpy as np
 
+from clinosim.modules.order.mar_schedule import admin_hours_from_frequency
 from clinosim.simulator.medication_pipeline import (
-    _admin_hours_from_frequency,
     _generate_mar,
 )
 from clinosim.types.encounter import Order, OrderStatus, OrderType
@@ -63,23 +63,23 @@ def _order(order_id: str, drug: str, freq_per_day: int | None) -> Order:
 
 
 def test_admin_hours_from_frequency_common_bands() -> None:
-    assert _admin_hours_from_frequency(1) == [8]
-    assert _admin_hours_from_frequency(2) == [8, 20]
-    assert _admin_hours_from_frequency(3) == [8, 14, 20]
-    assert _admin_hours_from_frequency(4) == [0, 6, 12, 18]
-    assert _admin_hours_from_frequency(6) == [0, 4, 8, 12, 16, 20]
-    assert _admin_hours_from_frequency(8) == [0, 3, 6, 9, 12, 15, 18, 21]
+    assert admin_hours_from_frequency(1) == [8]
+    assert admin_hours_from_frequency(2) == [8, 20]
+    assert admin_hours_from_frequency(3) == [8, 14, 20]
+    assert admin_hours_from_frequency(4) == [0, 6, 12, 18]
+    assert admin_hours_from_frequency(6) == [0, 4, 8, 12, 16, 20]
+    assert admin_hours_from_frequency(8) == [0, 3, 6, 9, 12, 15, 18, 21]
 
 
 def test_admin_hours_from_frequency_continuous_capped_to_q4h() -> None:
     """Continuous infusions (freq ≥ 12) are represented as q4h (6/day)
     MAR entries — a data-volume compromise for realism."""
     for freq in [12, 18, 24]:
-        assert _admin_hours_from_frequency(freq) == [0, 4, 8, 12, 16, 20]
+        assert admin_hours_from_frequency(freq) == [0, 4, 8, 12, 16, 20]
 
 
 def test_admin_hours_from_frequency_zero_falls_back_to_tid() -> None:
-    assert _admin_hours_from_frequency(0) == [8, 14, 20]
+    assert admin_hours_from_frequency(0) == [8, 14, 20]
 
 
 # === End-to-end MAR emit contract ===

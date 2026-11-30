@@ -6,7 +6,7 @@ import pytest
 
 from clinosim.codes.drugs import all_drug_ids, drug_classes
 from clinosim.modules.clinical_course.complication_risk_conditions import DRUG_CLASSES, in_drug_class
-from clinosim.simulator.medication_pipeline import prn_category
+from clinosim.modules.order.mar_schedule import prn_category
 
 pytestmark = pytest.mark.unit
 

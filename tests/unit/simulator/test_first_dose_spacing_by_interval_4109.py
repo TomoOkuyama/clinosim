@@ -22,11 +22,12 @@ from types import SimpleNamespace
 import numpy as np
 import pytest
 
-from clinosim.simulator._mar_thresholds import (
+from clinosim.modules.order._mar_thresholds import (
     MAR_FIRST_DOSE_SPACING_FRACTION_OF_INTERVAL,
     MAR_STAT_DUPLICATE_AVOIDANCE_WINDOW_SEC,
 )
-from clinosim.simulator.medication_pipeline import _generate_mar, first_dose_spacing_sec
+from clinosim.modules.order.mar_schedule import first_dose_spacing_sec
+from clinosim.simulator.medication_pipeline import _generate_mar
 from clinosim.types.encounter import Order, OrderStatus, OrderType
 from clinosim.types.staff import StaffRoster
 

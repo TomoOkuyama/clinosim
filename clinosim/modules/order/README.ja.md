@@ -185,6 +185,18 @@ from clinosim.modules.order.placed_order_mar import (
     administrations_for,                # (order, times, nurse_id) -> list[MedicationAdministration]
 )
 
+# MAR の投与時刻枠と初回投与の helper、RNG-free (Issue #4208)
+from clinosim.modules.order.mar_schedule import (
+    admin_hours_from_frequency,         # (freq_per_day) -> list[int] — the MAR admin hours of a prescribed frequency
+    first_dose_time,                    # (order, day, admission_time, *, given_from, order_day, admin_hours, patient_id) -> datetime | None
+    first_dose_delay_min,               # (patient_id, order_id, kind) -> int — hash-based minutes to a first dose
+    first_dose_spacing_sec,             # (interval_hours) -> float — seconds the next slot is held back after a first dose
+    start_day,                          # (order, admission_time) -> int — first hospital day of a scheduled order
+    given_dose_text,                    # (order, patient, weight_kg=None) -> str — the dose an administration records
+    prn_category,                       # (drug_name) -> "opioid" | "non_opioid" | "benzodiazepine" | None
+    is_triggered_prn,                   # (order) -> bool
+)
+
 # 持ち帰り処方の更新、FHIR export 時に計算 (Issue #2610)
 from clinosim.modules.order.prescription_supersede import prescription_closures  # (records, run_end) -> {(encounter_id, seq): Closure}
 
@@ -393,6 +405,8 @@ clinosim/modules/order/
   prescription_supersede.py          prescription_closures — FHIR export 時に持ち帰り処方の更新 / 供給終了で終了を決定 (Issue #2610)
   _supersede_thresholds.py           supersede pass の定数 (Issue #2983)
   placed_order_mar.py                daily_times + stable_nurse + administrations_for — 日次 loop 外で発注された order の RNG-free MAR (Issue #2607)
+  mar_schedule.py                    admin_hours_from_frequency + first_dose_time + first_dose_delay_min + first_dose_spacing_sec + start_day + given_dose_text + prn_category + is_triggered_prn — MAR の純粋な投与時刻枠 helper (Issue #4208)
+  _mar_thresholds.py                 MAR 生成の定数 (Issue #637, #4106, #4109)
   absolute_dose.py                   absolute_dose + body_surface_area + is_continuous_infusion + is_one_time_infusion — per-kg / per-m2 投与量の絶対量 (Issue #2750)、投与形態の判定 (Issue #3043)
   insulin_initiation.py              basal_insulin_start_dose — 体重換算の基礎インスリン開始量 (Issue #3462, #3450)
   dose_range.py                      resolve_dose_ranges / resolve_protocol_dose_ranges — プロトコルの用量範囲を 1 つの用量にする (Issue #3265)
