@@ -61,12 +61,13 @@ from clinosim.modules.hai import (
     load_hai_antibiogram,                          # () -> dict (@lru_cache, validated)
     sample_hai_onset,                              # (device, rate_cfg, rng) -> (occurred, onset_day_offset | None)
     load_hai_rates,                                # () -> dict (@lru_cache)
+    hai_culture_order_id,                          # (encounter_id, hai_id) -> HAI culture order の order id (engine.py)
     hai_icd10_code,                                # (hai_type) -> HAI 種別の ICD-10 code
     load_hai_codes,                                # () -> dict (@lru_cache)
     load_hai_organisms,                            # () -> dict (@lru_cache)
     load_hai_specimens,                            # () -> dict (@lru_cache)
     enrich_hai,                                    # POST_ENCOUNTER entry (enricher.py から)
-    cut_at_snapshot,                               # (record, snapshot_dt) -> None; HAI event + culture の AD-32 切り詰め (snapshot.py)
+    cut_at_snapshot,                               # (record, snapshot_dt) -> None; HAI event + その culture order + culture の AD-32 切り詰め (snapshot.py)
 )
 # パッケージからは再 export されない:
 from clinosim.modules.hai.lab_lift import (
@@ -154,7 +155,7 @@ clinosim/modules/hai/
   engine.py                      sample_hai_onset + loader + validator + _sample_organism
   enricher.py                    POST_ENCOUNTER enrich_hai
   lab_lift.py                    apply_hai_lab_lift + _hai_lift_delta (Phase 3a)
-  snapshot.py                    cut_at_snapshot (HAI event + culture の AD-32 snapshot 切り詰め)
+  snapshot.py                    cut_at_snapshot (HAI event + その culture order + culture の AD-32 snapshot 切り詰め)
   audit.py                       AD-60 audit plug-in (最初の per-Module) — lift_firing_proof
   reference_data/
     hai_organisms.yaml           organism SNOMED カタログ
@@ -182,7 +183,7 @@ clinosim/modules/hai/
 | Enricher registry | [`clinosim/simulator/enrichers.py`](../../simulator/enrichers.py) | POST_ENCOUNTER order=80 登録。 |
 | Audit registry | [`clinosim/modules/hai/audit.py`](audit.py) | AD-60 audit plug-in — lift_firing_proof + canonical / structural / clinical check。 |
 | Antibiotic enricher | [`clinosim/modules/antibiotic/enricher.py`](../antibiotic/enricher.py) | empirical regimen 選択のため `extensions["hai"]` を read。 |
-| Inpatient simulator | [`clinosim/simulator/inpatient.py`](../../simulator/inpatient.py) | `cut_at_snapshot` を呼び (snapshot 以降の HAI event / culture を切り詰める。microbiology の部分は HAI 固有ではなく、HAI が追加した culture のために再実行される)、続けて `apply_hai_lab_lift` を呼ぶ。 |
+| Inpatient simulator | [`clinosim/simulator/inpatient.py`](../../simulator/inpatient.py) | `cut_at_snapshot` を呼び (snapshot 以降の HAI event / その culture order / culture を切り詰める。microbiology の部分は HAI 固有ではなく、HAI が追加した culture のために再実行される)、続けて `apply_hai_lab_lift` を呼ぶ。 |
 | Observation microbiology emitter | [`clinosim/modules/observation/microbiology.py`](../observation/microbiology.py) | HAI 由来 culture に `Observation.specimen.reference` と `HAI_EVENT_ID_SYSTEM` identifier を emit。 |
 | FHIR microbiology / diagnostic-report / servicerequest / document chain | 下記 integration test 参照 | HAI cascade emission の end-to-end。 |
 

@@ -61,3 +61,32 @@ def test_record_without_extensions_is_left_alone():
     record = SimpleNamespace(extensions=None, microbiology=[])
     cut_at_snapshot(record, SNAPSHOT)
     assert record.extensions is None
+
+
+def _event(hai_id, encounter_id, onset):
+    return SimpleNamespace(hai_id=hai_id, encounter_id=encounter_id, onset_date=onset)
+
+
+def _order(order_id, ordered):
+    return SimpleNamespace(order_id=order_id, ordered_datetime=ordered)
+
+
+@pytest.mark.unit
+def test_culture_order_of_a_dropped_event_is_dropped_with_it_and_counted():
+    from clinosim.modules.hai import hai_culture_order_id
+
+    gone, stays = _event("hai-E1-clabsi-0", "E1", "2025-03-11"), _event("hai-E1-cauti-1", "E1", "2025-03-10")
+    other = _order("ORD-E1-LAB-1", datetime(2025, 3, 11))
+    record = SimpleNamespace(
+        extensions={"hai": [gone, stays]},
+        microbiology=[],
+        orders=[
+            _order(hai_culture_order_id("E1", gone.hai_id), datetime(2025, 3, 11)),
+            _order(hai_culture_order_id("E1", stays.hai_id), datetime(2025, 3, 10)),
+            other,
+        ],
+    )
+    fired_counters.reset()
+    cut_at_snapshot(record, SNAPSHOT)
+    assert [o.order_id for o in record.orders] == [hai_culture_order_id("E1", stays.hai_id), "ORD-E1-LAB-1"]
+    assert fired_counters.snapshot() == {"hai.snapshot.dropped": 2}

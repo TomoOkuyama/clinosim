@@ -23,6 +23,7 @@ from clinosim.modules.hai import HAI_TYPES
 from clinosim.modules.hai.engine import (
     _add_days,
     _sample_organism,
+    hai_culture_order_id,
     load_hai_codes,
     load_hai_organisms,
     load_hai_rates,
@@ -251,7 +252,7 @@ def append_hai_culture(
         )
         get_or_create_container(rec, "orders", list).append(
             Order(
-                order_id=f"ORD-{hai.encounter_id}-HAI-{hai.hai_id}",
+                order_id=hai_culture_order_id(hai.encounter_id, hai.hai_id),
                 encounter_id=hai.encounter_id,
                 patient_id=str(_get(_get(rec, "patient", None), "patient_id", "") or ""),
                 order_type=OrderType.LAB,

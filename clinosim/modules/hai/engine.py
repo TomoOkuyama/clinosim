@@ -328,6 +328,15 @@ def load_hai_specimens() -> dict[str, Any]:
     return load_validated_yaml(_REF_DIR / "hai_specimens.yaml", HaiSpecimens)
 
 
+def hai_culture_order_id(encounter_id: str, hai_id: str) -> str:
+    """Order id of the culture order the HAI enricher writes for an infection.
+
+    The one place the id is built: the enricher writes it, the snapshot cut
+    finds the order of a dropped infection by it.
+    """
+    return f"ORD-{encounter_id}-HAI-{hai_id}"
+
+
 def sample_hai_onset(
     device: DeviceRecord,
     rate_cfg: dict,
