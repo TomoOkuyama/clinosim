@@ -1,0 +1,34 @@
+# Condition-list mutex rules (Issue #4194; code: clinosim/modules/population/condition_mutex.py).
+#
+# Some ICD-10-CM codes are mutually exclusive by clinical definition. The codes
+# and their relations are data; the functions of condition_mutex.py apply them.
+
+metadata:
+  kind: reference
+  name: condition_mutex
+  source: clinosim
+
+# Assignment rules: when `present` is on a person's chronic_conditions list, every
+# code of `drop` is removed from it (one occurrence each), at every site that
+# appends a code (initial-cohort sampler, longitudinal onset dispatch). Rules apply
+# in the order listed.
+drop_when_present:
+  # Bipolar disorder's depressive episodes are coded under F31 (ICD-10 F30-F39), so
+  # a bipolar patient is not also coded with unipolar depression (Issue #2142).
+  - present: F31
+    drop: [F32, F33]
+  # F33 (recurrent depressive disorder) subsumes F32 (depressive episode, single)
+  # per ICD-10-CM F30-F39.
+  - present: F33
+    drop: [F32]
+
+# Emit rule (Issue #3873): chronic_conditions keeps the entry (the CIF uses it as
+# the internal driver of the follow-up spec and the base regimen), but no emit site
+# lists it when the patient also carries a code that contradicts it. An entry whose
+# code starts with `redundant_prefix` (E11.9, type 2 diabetes without complications)
+# is redundant when another entry starts with `made_redundant_by_prefix` (E11.,
+# type 2 diabetes with a complication) and not with `except_prefix`.
+redundant_at_emit:
+  redundant_prefix: "E11.9"
+  made_redundant_by_prefix: "E11."
+  except_prefix: "E11.9"
