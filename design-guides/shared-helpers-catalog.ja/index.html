@@ -3086,6 +3086,10 @@
 <td><code>clinosim/modules/clinical_course/complication_handlers/__init__.py</code> <code>COMPLICATION_ACTION_HANDLERS</code> / <code>run_complication_handlers(event, ctx)</code>; <code>clinosim/modules/clinical_course/complication_handlers/context.py</code> <code>ComplicationActionHandler(kind, order, applies, run)</code> / <code>ComplicationActionEvent</code> / <code>ComplicationActionContext</code> / <code>complication_action_seed(kind, encounter_id, day, complication)</code></td>
 <td>発生した合併症が抗菌薬と治療の段階の後に実行するアクションの種類 (非侵襲的陽圧換気、気道確保、ICU 転棟、AKI 時の薬剤キャンセル)。simulator が実装する context の上で <code>order</code> の順に実行する。新しい種類は handler のファイル 1 つと項目 1 つで加え、乱数は <code>complication_action_seed</code> を使い、入院の RNG からは引かない (Issue #4183)。</td>
 </tr>
+<tr>
+<td><code>clinosim/modules/clinical_course/complication_handlers/antibiotic.py</code> <code>ANTIBIOTIC</code>; <code>clinosim/modules/clinical_course/complication_handlers/context.py</code> <code>TREATMENT_ORDER</code></td>
+<td>感染性合併症の経験的抗菌薬で、registry の handler 10。<code>complication_actions.yaml</code> が指定する protocol の第一選択抗菌薬を入院の薬剤安全 gate (<code>ComplicationActionContext.gate_medication_orders</code>) に通し、gate が第一選択を除外したときは protocol の <code>alternative_penicillin_allergy</code> の薬を指示し、<code>complication_antibiotic_seed</code> で投与を記録する。日次ループは <code>TREATMENT_ORDER</code> より前の handler (<code>run_complication_handlers(..., before=TREATMENT_ORDER)</code>)、治療 / 中止の段階、残りの handler の順に実行する (Issue #4182)。</td>
+</tr>
 </tbody>
 </table>
 <h2 id="8-fhir-の組み立て-layer-4">8. FHIR の組み立て (Layer 4)<a class="headerlink" href="#8-fhir-の組み立て-layer-4" title="Permanent link">&para;</a></h2>
