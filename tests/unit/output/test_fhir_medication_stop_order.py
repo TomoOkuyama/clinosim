@@ -19,7 +19,7 @@ affected — this fix is scoped to the STOP-id branch only.
 
 Rationale for the emit-layer approach (not Order-layer):
 session 79 verified that reassigning ``OrderStatus.STOPPED`` at Order
-creation shifts ``_generate_mar``'s per-order rng cursor and produces a
+creation shifts ``generate_mar``'s per-order rng cursor and produces a
 +6 ServiceRequest / +7 Specimen / +1 DiagnosticReport cascade (AD-16
 determinism violation). The id-based emit override is rng-neutral.
 """

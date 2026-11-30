@@ -1,6 +1,6 @@
 """MAR schedule and first-dose helpers (Issue #4208; medication-lifecycle spec).
 
-Pure helpers of ``clinosim.simulator.medication_pipeline._generate_mar``,
+Pure helpers of ``clinosim.modules.order.mar.generate_mar``,
 moved verbatim: the administration-hour slots of a prescribed frequency, the
 first dose given off the schedule and the spacing that follows it, the dose
 text an administration records, the first hospital day of a scheduled order
@@ -163,7 +163,7 @@ def first_dose_time(
     admin_hours: list[int],
     patient_id: str,
 ) -> datetime | None:
-    """The first dose ``_generate_mar`` gives ``order`` off its schedule on hospital
+    """The first dose ``generate_mar`` gives ``order`` off its schedule on hospital
     ``day``, or ``None``: a STAT order's first dose 30-60 minutes after the order
     on its day; the oral agent of a switch from a lead-in at its start (Issue
     #4088); an order placed after every slot of its day 30-60 minutes after the

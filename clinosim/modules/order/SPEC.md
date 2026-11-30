@@ -141,7 +141,8 @@ Order processing time depends on equipment throughput (defined in `facility`):
 > `place_imaging_orders`; result times come from
 > `calculate_result_time_from_state` (hospital-state queue delay, or
 > `calculate_lab_result_time` with night deferral of non-STAT orders
-> when no hospital state is passed). Timing scalars live in the
+> when no hospital state is passed). The administrations of a hospital
+> day come from `mar.generate_mar` (Issue #4206). Timing scalars live in the
 > `_*_timing.py` / `_state_delay_thresholds.py` files, not YAML. See
 > [`README.md`](README.md).
 

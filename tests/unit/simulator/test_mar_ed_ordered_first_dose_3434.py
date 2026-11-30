@@ -9,7 +9,7 @@ from types import SimpleNamespace
 import numpy as np
 import pytest
 
-from clinosim.simulator.medication_pipeline import _generate_mar
+from clinosim.modules.order.mar import generate_mar
 from clinosim.types.encounter import Order, OrderStatus, OrderType
 from clinosim.types.staff import StaffRoster
 
@@ -40,9 +40,7 @@ def _order(**over) -> Order:
 
 def _doses(order: Order, floor: datetime | None) -> list:
     patient = SimpleNamespace(patient_id="P1", current_medications=[], age=70, baseline_vitals=None)
-    return _generate_mar(
-        patient, [order], 0, _ADM, roster=StaffRoster(), rng=np.random.default_rng(0), dose_floor=floor
-    )
+    return generate_mar(patient, [order], 0, _ADM, roster=StaffRoster(), rng=np.random.default_rng(0), dose_floor=floor)
 
 
 def test_stat_first_dose_follows_the_ed_order() -> None:
@@ -68,7 +66,7 @@ def test_order_the_evening_before_is_a_day_zero_order() -> None:
     ordered = start + timedelta(minutes=30)  # 22:00 the day before
     patient = SimpleNamespace(patient_id="P1", current_medications=[], age=70, baseline_vitals=None)
     one_time = _order(single_dose=True, urgency="routine", ordered_datetime=ordered)
-    doses = _generate_mar(
+    doses = generate_mar(
         patient, [one_time], 0, adm, roster=StaffRoster(), rng=np.random.default_rng(0), dose_floor=start
     )
     assert len(doses) == 1 and ordered <= doses[0].actual_datetime < adm

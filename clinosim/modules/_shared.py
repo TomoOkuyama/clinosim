@@ -26,7 +26,7 @@ from clinosim.countries import is_us as is_us
 # ``clinosim/modules/output/fhir_r4/medications/medications.py``) key on this marker
 # to override MedicationRequest.status → ``"stopped"`` (Issue #436;
 # investigation ruled out F1 because reassigning
-# ``OrderStatus.STOPPED`` at Order creation shifts ``_generate_mar``'s
+# ``OrderStatus.STOPPED`` at Order creation shifts ``generate_mar``'s
 # per-order rng cursor and violates AD-16 determinism). Marker
 # constant is shared so writer and reader stay in lockstep — the same
 # convention as ``ABX_ORDER_ID_PREFIX`` in ``modules/antibiotic/engine.py``.

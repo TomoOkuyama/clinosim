@@ -1,4 +1,4 @@
-"""The MAR hold checks of ``_generate_mar`` (Issue #4135).
+"""The MAR hold checks of ``generate_mar`` (Issue #4135).
 
 A scheduled dose is held by four checks in a fixed order: vasoactive infusion,
 potassium, acute kidney injury, lactate. Each check that applies counts
@@ -30,8 +30,8 @@ from clinosim.modules.drug_safety.vasoactive_hold import (
     vasoactive_hold_rules,
     vasoactive_infusions,
 )
+from clinosim.modules.order.mar import generate_mar
 from clinosim.modules.renal.aki_response import AkiCourse, LactateCourse, aki_response_rules
-from clinosim.simulator.medication_pipeline import _generate_mar
 from clinosim.types.encounter import Order, OrderStatus, OrderType
 from clinosim.types.patient import PatientProfile
 
@@ -132,7 +132,7 @@ def test_generate_mar_holds_with_the_last_applying_check(vaso: str, k: str, aki:
     if _VASOACTIVE[vaso] is not None:
         orders.append(_order("ORD-NE", "Norepinephrine 0.1ug/kg/min IV drip", at=_VASOACTIVE[vaso], route="IV"))
     fired_counters.reset()
-    mars = _generate_mar(
+    mars = generate_mar(
         PatientProfile(patient_id="POP-4135"),
         orders,
         1,

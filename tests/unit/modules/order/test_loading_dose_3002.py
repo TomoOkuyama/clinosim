@@ -18,7 +18,8 @@ import pytest
 import yaml
 
 from clinosim.modules.order.engine import place_admission_orders
-from clinosim.simulator.medication_pipeline import _generate_mar, apply_drug_safety_gate_to_admission_orders
+from clinosim.modules.order.mar import generate_mar
+from clinosim.simulator.medication_pipeline import apply_drug_safety_gate_to_admission_orders
 from clinosim.types.encounter import OrderType
 from clinosim.types.staff import StaffRoster
 
@@ -60,7 +61,7 @@ def test_jp_regimen_gives_300_mg_once_then_75_mg_daily() -> None:
     assert len(orders) == 2, "the maintenance order is the loading order's continuation, not a second P2Y12"
     given: list = []
     for day in range(4):
-        given += _generate_mar(patient, orders, day, _ADM, roster=StaffRoster(), rng=np.random.default_rng(day))
+        given += generate_mar(patient, orders, day, _ADM, roster=StaffRoster(), rng=np.random.default_rng(day))
     doses = sorted((m.actual_datetime or m.scheduled_datetime, m.dose) for m in given)
     loading = [(t, d) for t, d in doses if d.startswith("300")]
     daily = [(t, d) for t, d in doses if d.startswith("75")]

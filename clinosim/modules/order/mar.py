@@ -1,0 +1,413 @@
+"""The daily MAR of the inpatient orders (Issue #4206).
+
+``generate_mar`` gives the MedicationAdministration records of one hospital
+day for the placed medication orders: the scheduled slots of each order's
+frequency, the first dose given off the schedule, the hold checks of
+``drug_safety.mar_holds`` and the renal first-dose adjustment. It moved
+verbatim from ``clinosim/simulator/medication_pipeline.py`` (the schedule
+helpers it uses moved to ``mar_schedule.py`` in Issue #4208). Its only draw
+from ``rng`` is the staff assignment; the refusal and the timing jitter are
+hashes of the administration (Issue #2815).
+"""
+
+from __future__ import annotations
+
+from dataclasses import replace
+from datetime import datetime, timedelta
+
+import numpy as np
+
+from clinosim import determinism
+from clinosim.codes.drugs import drug_ref, get_drug
+from clinosim.fired_counters import count
+from clinosim.modules.drug_safety.hyperkalemia import PotassiumHold
+from clinosim.modules.drug_safety.mar_holds import MarHolds, mar_hold_flags, mar_hold_reason
+from clinosim.modules.drug_safety.vasoactive_hold import vasoactive_hold_reason, vasoactive_infusions
+from clinosim.modules.order._mar_thresholds import (
+    MAR_JITTER_MEAN_MIN,
+    MAR_JITTER_STD_MIN,
+    MAR_PATIENT_REFUSAL_PROBABILITY,
+    MAR_STAT_DUPLICATE_AVOIDANCE_WINDOW_SEC,
+)
+from clinosim.modules.order.mar_schedule import (
+    admin_hours_from_frequency,
+    first_dose_delay_min,
+    first_dose_spacing_sec,
+    given_dose_text,
+    is_triggered_prn,
+    start_day,
+)
+from clinosim.modules.order.mar_schedule import (
+    first_dose_time as _first_dose_time,
+)
+from clinosim.modules.order.pediatric_dose import ChildDosing, dose_orders_for_child
+from clinosim.modules.order.route import determine_route
+from clinosim.modules.order.stop_marker import is_stop_marker
+from clinosim.modules.renal.aki_response import AkiCourse, LactateCourse
+from clinosim.modules.renal.renal_antibiotic_dose import RenalDoseContext, apply_renal_dose, keeps_first_dose
+from clinosim.modules.staff.engine import FALLBACK_NURSE_ID, StaffRoster, assign_staff
+from clinosim.types.encounter import MedicationAdministration, Order, OrderStatus, OrderType
+from clinosim.types.patient import PatientProfile
+
+__all__ = ["generate_mar"]
+
+
+def generate_mar(
+    patient: PatientProfile,
+    orders: list[Order],
+    day: int,
+    admission_time: datetime,
+    *,
+    department: str = "internal_medicine",
+    roster: StaffRoster,
+    rng: np.random.Generator,
+    potassium_hold: PotassiumHold | None = None,
+    child: ChildDosing | None = None,
+    aki: AkiCourse | None = None,
+    dose_floor: datetime | None = None,
+    lactate: LactateCourse | None = None,
+    renal: RenalDoseContext | None = None,
+) -> list[MedicationAdministration]:
+    """Generate MAR entries for medication orders on this day.
+
+    ``renal`` (Issue #3638): the stay's results and the country; an antibiotic
+    order with a renal dosing rule (``renal_antibiotic_dose``) is dosed for the
+    creatinine clearance on the day it starts, before its first dose, and then
+    keeps that dose and interval.
+
+    ``lactate`` (Issue #3539): metformin doses are held while the latest lactate
+    resulted before the dose is at or above the hold threshold, with their own
+    reason (it takes precedence over the AKI reason when both apply).
+
+    ``dose_floor`` (Issue #3434): the earliest time a dose can be given, the
+    ED arrival of a patient admitted through the ED, whose work-up drugs are
+    ordered in the ED and first given from the order; the admission time when
+    ``None``.
+
+    ``child`` (Issue #3004): a minor's ``(age in months, weight at admission)``
+    (``child_dosing``); the orders are re-dosed by weight before they are
+    given, and a per-kg dose is given per kg of that weight.
+
+    ``potassium_hold`` (Issue #2981): doses of a drug held for hyperkalemia
+    (ACE inhibitors, ARBs, potassium-sparing diuretics) scheduled at or after
+    the potassium result are recorded as held; digoxin only while the latest
+    potassium before the dose is at or above the threshold. The reason is the
+    latest potassium before the dose (Issue #3232).
+
+    ``aki`` (Issue #3281): doses of an NSAID, ACE inhibitor / ARB, thiazide or
+    potassium-sparing diuretic or metformin are held while the latest
+    creatinine before the dose meets the KDIGO AKI definition.
+
+    Antihypertensives, beta-blockers, diuretics and nitrates are held while a
+    vasopressor or inotrope infusion runs (``vasoactive_hold_reason``, Issue
+    #3233). The vital-sign hold parameters are not applied here: the caller
+    applies them with ``apply_vital_holds`` once the vital signs recorded
+    before each dose are known.
+    """
+    from clinosim.modules.order.engine import dosing_interval_days, enrich_medication_order
+
+    mars: list[MedicationAdministration] = []
+
+    # Session-98 F4/F5 fix: DISCONTINUE orders describe a treatment
+    # STOP event, not an administration. `daily_loop._apply_treatment_modifier`
+    # emits them as `Order(order_type=MEDICATION, display_name="DISCONTINUE: X",
+    # status=PLACED)` for downstream visibility, but rendering them as
+    # MedicationAdministration produces phantom "administrations" with
+    # neither dose nor rate (dosage.text = "SC", dose.value absent) — 1,005
+    # such MAs on a US p=10000 seed=300 run (Ampicillin/Sulbactam 544,
+    # Piperacillin/Tazobactam 324, Ceftriaxone 103; all reported as F4
+    # empty-dose AND F5 IV-drug-with-SC-route defects in the session-98
+    # extended verify). The FHIR way to represent a stop is
+    # `MedicationRequest.status="stopped"` on the parent Rx, NOT a MAR.
+    # Filter here so the downstream MAR builder never sees these orders.
+    count(
+        "stop_marker.generate_mar.marker_skipped",
+        when=any(is_stop_marker(o) for o in orders),
+    )
+    med_orders = [
+        o
+        for o in orders
+        if o.order_type == OrderType.MEDICATION and o.status == OrderStatus.PLACED and not is_stop_marker(o)
+    ]
+    # Ensure medication orders are enriched (idempotent) so MAR can use structured dose
+    for o in med_orders:
+        enrich_medication_order(o)
+    dose_orders_for_child(med_orders, child)
+    child_weight = child.weight_kg if child else None
+    nurse_id = assign_staff("medication_administration", department, roster, rng).get(
+        "administering_nurse", FALLBACK_NURSE_ID
+    )
+
+    holds = MarHolds(
+        infusions=vasoactive_infusions(med_orders),
+        vasoactive_rule=vasoactive_hold_reason,
+        potassium=potassium_hold,
+        aki=aki,
+        lactate=lactate,
+    )
+
+    for order in med_orders:
+        drug_name = order.display_name
+        if is_triggered_prn(order):
+            continue  # given on demand by generate_prn_administrations (Issue #2085)
+        # The checks that can hold this order, from the drug as ordered (a
+        # renal dose adjustment below may rewrite the order's name).
+        hold_flags = mar_hold_flags(order.drug_id or drug_name, holds)
+        # Determine administration times based on drug and route
+        route = order.route or determine_route(drug_name, order.clinical_intent, order.drug_id)
+
+        # Issue #913: MAR admin count must match
+        # ``MedicationRequest.dosageInstruction.timing.repeat.frequency``
+        # (both derived from the same order — before this fix, MAR ran
+        # on a hardcoded drug-name heuristic that diverged from what the
+        # prescription said → 60 % of pairs over-admin, ~3× on-chart
+        # over-dose signature).
+        #
+        # Ordering:
+        # 1. Antibiotic clinical-override (Q6H / Q8H) — the catalog's
+        #    ``scheduled_interval_hours`` for β-lactam combos and
+        #    carbapenems, whose 1/day default (from the enricher) would be
+        #    clinically dangerous (Issue #2389). Ceftriaxone (correctly
+        #    1/day) has none.
+        # 2. Explicit prescribed frequency (``order.frequency_per_day``) —
+        #    honours the parsed prescription frequency, aligning MAR to MR.
+        # 3. Drug / route defaults — the enricher's DAILY default fires
+        #    for parseable-dose but no-frequency orders, so this branch is
+        #    rarely hit today; kept for orders without a resolvable
+        #    frequency at all (the catalog's ``default_interval_hours``).
+        drug_upper = drug_name.upper()
+        # Issue #3311: no dose before the order. A daily-loop order dated
+        # "day N + 10 h" after an evening admission falls on the next calendar
+        # day, and a continued home medication is ordered an hour after
+        # admission; slots before the order time are not given.
+        not_before = max(getattr(order, "ordered_datetime", None) or admission_time, dose_floor or admission_time)
+        # An order written in the ED the evening before is a day-0 order.
+        order_day = max(0, (not_before.date() - admission_time.date()).days)
+        # Issue #3640: an order with a stated course (``duration_days``, set
+        # from the protocol or from the "xN days" of the dose text) is given
+        # for that many days from the day it starts and then ends; the order's
+        # end follows its last administration (``close_orders_at_discharge``).
+        # 0 / None is open-ended.
+        # Issue #4088: a lead-in order with a stated end time
+        # (``administer_until``) runs until that time instead, on its last day
+        # too; no slot at or after it is given.
+        until = order.administer_until
+        if until is not None:
+            if (admission_time + timedelta(days=day)).date() > until.date():
+                continue
+        elif order.duration_days and day - max(order_day, start_day(order, admission_time)) >= order.duration_days:
+            continue
+        first_dose: tuple[str, str] | None = None
+        if renal is not None and day == order_day and child is None:
+            written = replace(order) if order.renal_crcl_ml_min is None else None
+            apply_renal_dose(order, patient, admission_time, not_before, renal)
+            # Issue #3961: where the label fixes the first dose (vancomycin,
+            # 15 mg/kg), it is given as written and the adjusted regimen
+            # follows: a once-daily or longer band from the next day, a
+            # shorter band at the order day's later slots (Issue #3971).
+            if written is not None and order.renal_dose_adjusted and keeps_first_dose(order, renal.country):
+                first_dose = (given_dose_text(written, patient, child_weight), written.display_name)
+            # Issue #3871: the administrations of the day the order is
+            # adjusted carry its adjusted name, not the one it had on entry.
+            drug_name = order.display_name
+            drug_upper = drug_name.upper()
+        _drug = get_drug(order.drug_id or drug_ref(drug_name))
+        # A renally adjusted antibiotic keeps its own interval (Issue #3638).
+        _scheduled_h = _drug.scheduled_interval_hours if _drug is not None and not order.renal_dose_adjusted else None
+        _freq_per_day = getattr(order, "frequency_per_day", None)
+        # Issue #2982: a cadence longer than a day (weekly alendronate, a
+        # monthly injection) is given on the day it is ordered and every
+        # interval after, one dose on each of those days.
+        _interval = dosing_interval_days(getattr(order, "frequency", "") or "")
+        if _interval:
+            _ordered = getattr(order, "ordered_datetime", None) or admission_time
+            _order_day = max(0, (_ordered.date() - admission_time.date()).days)
+            if day < _order_day or (day - _order_day) % _interval:
+                continue
+            admin_hours = [8]
+            interval_hours = 24.0 * _interval
+        elif _scheduled_h:
+            admin_hours = list(range(0, 24, _scheduled_h))  # q6h / q8h clinical override
+            interval_hours = float(_scheduled_h)
+        elif _freq_per_day and _freq_per_day > 0:
+            admin_hours = admin_hours_from_frequency(int(_freq_per_day))
+            # The prescribed interval (q2h, a continuous infusion: shorter than
+            # the q4h slots it is charted on, so the 90-minute floor holds).
+            interval_hours = 24.0 / float(_freq_per_day)
+        else:
+            # Fallback (unresolvable frequency).
+            if (_drug is not None and _drug.default_interval_hours == 24) or route == "SC":
+                admin_hours = [8]  # daily
+            elif route == "IV":
+                admin_hours = [0, 8, 16]  # default IV: q8h
+            elif "BID" in drug_upper or "bid" in order.clinical_intent.lower():
+                admin_hours = [8, 20]
+            else:
+                admin_hours = [8, 14, 20]  # TID default for PO
+            interval_hours = 24.0 / len(admin_hours)
+
+        # seed=400 verification finding: Sepsis abx-within-3h
+        # target (Surviving Sepsis / JSSCG bundle) was 34% because Day-0
+        # first dose waited for the next fixed slot (0/8/16). For STAT
+        # urgency (sepsis empirical antibiotics, cardiogenic-shock pressor,
+        # anaphylaxis epinephrine, etc.) prepend an ad-hoc dose 30-60min
+        # after admission on Day-0 so the empirical response window is
+        # respected. Subsequent doses continue on the scheduled q6/8h grid.
+        # Issue #2611: a one-time dose is given once, shortly after it is
+        # ordered (or after admission), on the day it is ordered only.
+        if getattr(order, "single_dose", False):
+            ordered = getattr(order, "ordered_datetime", None) or admission_time
+            if max(0, (ordered.date() - admission_time.date()).days) != day:
+                continue
+            given = max(ordered, dose_floor or admission_time) + timedelta(
+                minutes=first_dose_delay_min(patient.patient_id, order.order_id, "single")
+            )
+            mars.append(
+                MedicationAdministration(
+                    order_id=order.order_id,
+                    drug_name=drug_name,
+                    scheduled_datetime=given,
+                    actual_datetime=given,
+                    status="given",
+                    dose=given_dose_text(order, patient, child_weight) if order.dose_quantity else order.display_name,
+                    route=route,
+                    administered_by=nurse_id,
+                )
+            )
+            continue
+
+        # Issue #3002: the maintenance order written with a loading dose is
+        # given from the day after the load.
+        _from = getattr(order, "administer_from", None)
+        if _from is not None and (admission_time + timedelta(days=day)).date() < _from.date():
+            continue
+        # Issue #4071: ``administer_from`` keeps its clock time (the oral agent
+        # after a heparin lead-in, the oral step-down after an IV course, at the
+        # onset order time): no slot before it is given, the first dose is the
+        # first slot at or after it (the next day's when none is left on its
+        # day), and the early side of the jitter stops there. Slots draw no
+        # random number (hashes only), so a skipped slot shifts no stream.
+        given_from = max(not_before, _from) if _from is not None else not_before
+
+        # The first dose given off the schedule (STAT, the start of an oral
+        # switch, an order placed after every slot of its day; Issues #850 /
+        # #3311 / #4088): see ``_first_dose_time``. On day 0 an order whose
+        # every slot is before the admission (an IV order at [0, 8, 16] for a
+        # 16:43 admission) would otherwise get no dose that day.
+        def _off_schedule(on_day: int) -> datetime | None:
+            return _first_dose_time(
+                order,
+                on_day,
+                admission_time,
+                given_from=given_from,
+                order_day=order_day,
+                admin_hours=admin_hours,
+                patient_id=patient.patient_id,
+            )
+
+        first_dose_time = _off_schedule(day)
+        scheduled_times = [first_dose_time] if first_dose_time is not None else []
+        # Issue #4106: the window also holds on the next day, where the 00:00
+        # slot can follow a late-evening first dose by minutes.
+        previous_first_dose = _off_schedule(day - 1) if day > 0 else None
+        windows = [t for t in (first_dose_time, previous_first_dose) if t is not None]
+        # Issue #4109: a slot within half the dosing interval after the first
+        # dose is not given (90 minutes at least, on either side). The written
+        # first dose of a renally adjusted antibiotic keeps its documented rule
+        # (Issue #3971: a band given more than once a day keeps the order day's
+        # later slots), with the 90-minute window only.
+        spacing_sec = (
+            float(MAR_STAT_DUPLICATE_AVOIDANCE_WINDOW_SEC)
+            if first_dose is not None
+            else first_dose_spacing_sec(interval_hours)
+        )
+
+        for hour in admin_hours:
+            scheduled = datetime(admission_time.year, admission_time.month, admission_time.day, hour, 0) + timedelta(
+                days=day
+            )
+
+            if scheduled < given_from or (until is not None and scheduled >= until):
+                continue
+            # Skip the scheduled-grid slot within the spacing after the first
+            # dose (or within 90 minutes before it) to avoid a double
+            # administration back-to-back.
+            if any(
+                -MAR_STAT_DUPLICATE_AVOIDANCE_WINDOW_SEC < (scheduled - t).total_seconds() < spacing_sec
+                for t in windows
+            ):
+                continue
+            scheduled_times.append(scheduled)
+
+        if first_dose is not None:
+            # Issue #3971: after the written first dose, a band given more than
+            # once a day (aztreonam 1 g q8h after 2 g) keeps the order day's
+            # later slots at the band dose; a daily or longer band (vancomycin,
+            # levofloxacin q48h) gives the first dose only on that day.
+            scheduled_times = sorted(scheduled_times)
+            if not (order.frequency_per_day and order.frequency_per_day > 1):
+                scheduled_times = scheduled_times[:1]
+
+        for slot_index, scheduled in enumerate(scheduled_times):
+            written_first = first_dose if slot_index == 0 else None
+            # Determine status
+            status = "given"
+            hold_reason = None
+
+            # The vital-sign hold parameters (Issue #2296) are applied once the
+            # day's vital signs are recorded (``apply_vital_holds``, #3233).
+
+            # Patient refusal (~1.5%) and timing jitter: hashes of the
+            # administration, not draws from the stay's stream, so the number
+            # of administrations shifts no other draw (Issue #2815).
+            _mar_salt = f"mar|{patient.patient_id}|{order.order_id}|{scheduled.isoformat()}"
+            if determinism.sha_bernoulli(f"{_mar_salt}|refusal", MAR_PATIENT_REFUSAL_PROBABILITY):
+                status = "refused"
+            # The hold checks (vasoactive infusion #3233, potassium #2981 /
+            # #3232, AKI #3281, lactate #3539), the last applying one giving
+            # the reason; a held dose overrides a refusal (Issue #4135).
+            held_for = mar_hold_reason(order.drug_id or drug_name, scheduled, holds, hold_flags)
+            if held_for is not None:
+                status, hold_reason = "held", held_for
+
+            # The early side of the jitter does not move a dose before its order
+            # (or before ``administer_from``).
+            actual = (
+                max(
+                    given_from,
+                    scheduled
+                    + timedelta(
+                        minutes=determinism.sha_normal(f"{_mar_salt}|jitter", MAR_JITTER_MEAN_MIN, MAR_JITTER_STD_MIN)
+                    ),
+                )
+                if status == "given"
+                else None
+            )
+            # Issue #4088: nor its late side after the end of a lead-in.
+            if actual is not None and until is not None:
+                actual = min(actual, until)
+
+            # Build dose text from structured fields if available, else fall back to display_name
+            if order.dose_quantity is not None and order.dose_unit:
+                dose_text = given_dose_text(order, patient, child_weight)
+                if order.frequency:
+                    dose_text += f" {order.frequency}"
+            else:
+                dose_text = order.display_name
+            if written_first is not None:
+                dose_text = written_first[0]
+            mars.append(
+                MedicationAdministration(
+                    order_id=order.order_id,
+                    drug_name=written_first[1] if written_first is not None else drug_name,
+                    scheduled_datetime=scheduled,
+                    actual_datetime=actual,
+                    status=status,
+                    dose=dose_text,
+                    route=order.route or determine_route(drug_name, order.clinical_intent, order.drug_id),
+                    administered_by=nurse_id,
+                    hold_reason=hold_reason,
+                )
+            )
+
+    return mars

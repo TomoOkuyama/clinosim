@@ -19,7 +19,7 @@ from clinosim.modules.drug_safety.hyperkalemia import (
     hyperkalemia_treatment_orders,
     potassium_hold_from_results,
 )
-from clinosim.simulator.medication_pipeline import _generate_mar
+from clinosim.modules.order.mar import generate_mar
 from clinosim.types.encounter import Order, OrderResult, OrderStatus, OrderType
 from clinosim.types.patient import PatientProfile
 
@@ -54,7 +54,7 @@ def _k(value: float, at: datetime, flag: str = "H") -> OrderResult:
 
 
 def _mar(orders: list[Order], day: int, hold: PotassiumHold | None) -> list:
-    return _generate_mar(
+    return generate_mar(
         PatientProfile(patient_id="POP-2981"),
         orders,
         day,
@@ -104,7 +104,7 @@ def test_candesartan_is_held_after_k_6_5() -> None:
 
 def test_no_hold_leaves_the_mar_unchanged() -> None:
     candesartan = _order("ORD-CAN", "Candesartan 8mg")
-    assert _mar([candesartan], 1, None) == _generate_mar(
+    assert _mar([candesartan], 1, None) == generate_mar(
         PatientProfile(patient_id="POP-2981"),
         [candesartan],
         1,

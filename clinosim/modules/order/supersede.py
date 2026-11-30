@@ -199,7 +199,7 @@ def _stated_period(order: Any) -> tuple[datetime, datetime | None]:
     time, or ``administer_from`` when later, until ``administer_until`` (a
     lead-in's stated stop, Issue #4088) or else for its stated course
     (``duration_days`` calendar days from the day it starts, the course
-    ``_generate_mar`` gives); ``None`` as the end when neither is stated
+    ``generate_mar`` gives); ``None`` as the end when neither is stated
     (open-ended)."""
     start = order.ordered_datetime
     first = getattr(order, "administer_from", None)

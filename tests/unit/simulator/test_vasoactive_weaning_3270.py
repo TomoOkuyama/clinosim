@@ -14,13 +14,13 @@ from clinosim.modules.critical_care.discharge_holds import (
     vasoactive_support_blocks_release,
     vasoactive_support_keeps_at_ceiling,
 )
+from clinosim.modules.order.mar import generate_mar
 from clinosim.simulator.discharge_gate import (
     _check_discharge_ready,
     discharge_disposition_for,
     extend_stay_for_symptoms,
     unsafe_for_home,
 )
-from clinosim.simulator.medication_pipeline import _generate_mar
 from clinosim.simulator.vasoactive_support import (
     hospital_day_start,
     mean_arterial_pressure,
@@ -108,7 +108,7 @@ def test_no_dose_is_given_after_the_stop() -> None:
     stop_weaned_vasoactive_infusions(
         [ne], [_given(ne, _NE_START)], _bp_readings(at - timedelta(hours=24), at, 128, 74), False, at
     )
-    mars = _generate_mar(
+    mars = generate_mar(
         PatientProfile(patient_id="POP-3270"),
         [ne],
         3,

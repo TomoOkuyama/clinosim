@@ -21,8 +21,8 @@ import numpy as np
 import pytest
 
 from clinosim.modules.clinical_course.complication_actions import complication_action_rules, treatment_candidates
+from clinosim.modules.order.mar import generate_mar
 from clinosim.modules.order.supersede import close_orders_at_discharge
-from clinosim.simulator.medication_pipeline import _generate_mar
 from clinosim.types.encounter import Encounter, EncounterStatus, EncounterType, Order, OrderStatus, OrderType
 from clinosim.types.staff import StaffRoster
 from tests.unit.simulator.test_complication_treatment_3864 import (
@@ -56,7 +56,7 @@ def _mar(order: Order, days: int) -> list:
     patient = SimpleNamespace(patient_id="P1", current_medications=[], age=70, baseline_vitals=None)
     out: list = []
     for day in range(days):
-        out += _generate_mar(patient, [order], day, _ADM, roster=StaffRoster(), rng=np.random.default_rng(day))
+        out += generate_mar(patient, [order], day, _ADM, roster=StaffRoster(), rng=np.random.default_rng(day))
     return out
 
 

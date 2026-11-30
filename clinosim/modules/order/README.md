@@ -206,6 +206,9 @@ from clinosim.modules.order.mar_schedule import (
     is_triggered_prn,                   # (order) -> bool
 )
 
+# The daily MAR of the placed medication orders (Issue #4206; moved from the simulator's medication pipeline)
+from clinosim.modules.order.mar import generate_mar  # (patient, orders, day, admission_time, *, department="internal_medicine", roster, rng, potassium_hold=None, child=None, aki=None, dose_floor=None, lactate=None, renal=None) -> list[MedicationAdministration]; draws from rng only for the staff assignment
+
 # Take-home prescription renewals, computed at FHIR export (Issue #2610)
 from clinosim.modules.order.prescription_supersede import prescription_closures  # (records, run_end) -> {(encounter_id, seq): Closure}
 
@@ -294,6 +297,9 @@ from clinosim.modules.order.label_dose import within_label  # (name, frequency, 
 - `clinosim.modules.output` — also `BundleContext`, `LAB_CATEGORY_SNOMED`, `LAB_CATEGORY_V2_0074`, `PLACER_ORDER_NUMBER_SYSTEM`, `SERVICE_REQUEST_KEY_SYSTEM`, `SR_ID_PREFIX`, `build_panel_counter`, `order_to_sr_id`.
 - `clinosim.modules.observation` — also `PANEL_PRIORITY_ORDER`, `lab_panels_yaml_path`, `load_lab_panels`; `age_in_completed_months` (lazy, in-function import).
 - `clinosim.modules.population` — `encounter_weight_kg` (lazy, in-function import).
+- `clinosim.modules.drug_safety` — also `MarHolds`, `mar_hold_flags`, `mar_hold_reason`, `PotassiumHold`, `vasoactive_hold_reason`, `vasoactive_infusions` (`mar.py`, Issue #4206).
+- `clinosim.modules.renal` — `AkiCourse`, `LactateCourse`, `RenalDoseContext`, `apply_renal_dose`, `keeps_first_dose` (`mar.py`, Issue #4206).
+- `clinosim.modules.staff.engine` — also `assign_staff`, `FALLBACK_NURSE_ID`, `StaffRoster` (`mar.py`, Issue #4206).
 
 ## Constants and configuration
 
@@ -417,7 +423,7 @@ from clinosim.modules.order.label_dose import within_label  # (name, frequency, 
   (`maintenance_iv_fluid.is_maintenance_iv_fluid_name`) stay at the
   admission time. Only the anchor changes, no draw is added or reordered.
   Specimen collection, result times, imaging study times and the MAR first
-  doses (`_generate_mar(dose_floor=ED arrival)`) follow the order time.
+  doses (`generate_mar(dose_floor=ED arrival)`) follow the order time.
 
 ## Directory contents
 
@@ -434,6 +440,7 @@ clinosim/modules/order/
   _supersede_thresholds.py           constants of the supersede pass (Issue #2983)
   placed_order_mar.py                daily_times + stable_nurse + administrations_for — RNG-free MAR for orders placed outside the daily loop (Issue #2607)
   mar_schedule.py                    admin_hours_from_frequency + first_dose_time + first_dose_delay_min + first_dose_spacing_sec + start_day + given_dose_text + prn_category + is_triggered_prn — the pure MAR schedule helpers (Issue #4208)
+  mar.py                             generate_mar — the daily MAR of the placed medication orders (Issue #4206)
   _mar_thresholds.py                 constants of MAR generation (Issues #637, #4106, #4109)
   absolute_dose.py                   absolute_dose + body_surface_area + is_continuous_infusion + is_one_time_infusion — per-kg / per-m2 dose amounts (Issue #2750), infusion kinds (Issue #3043)
   insulin_initiation.py              basal_insulin_start_dose — weight-based starting basal insulin (Issues #3462, #3450)

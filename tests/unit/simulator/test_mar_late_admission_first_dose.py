@@ -1,6 +1,6 @@
 """Tests for the day-0 ad-hoc first-dose fallback (Issue #850).
 
-Prior `_generate_mar` skipped every day-0 scheduled-hour slot that was
+Prior `generate_mar` skipped every day-0 scheduled-hour slot that was
 before ``admission_time`` (a "next 8am" daily order for a patient
 admitted at 09:02, or an IV order at hours [0, 8, 16] for a patient
 admitted at 16:43). When the encounter's LOS was short enough that
@@ -23,7 +23,7 @@ from datetime import datetime
 
 import numpy as np
 
-from clinosim.simulator.medication_pipeline import _generate_mar
+from clinosim.modules.order.mar import generate_mar
 from clinosim.types.encounter import Order, OrderStatus, OrderType
 from clinosim.types.patient import PatientProfile
 
@@ -72,7 +72,7 @@ def test_enoxaparin_daily_admitted_late_gets_day0_first_dose():
     09:02 + 30–60min."""
     admission_time = datetime(2026, 3, 26, 8, 28)
     order = _order("ORD-ENO", "DVT_prophylaxis: Enoxaparin 2000IU SC daily", "SC")
-    mars = _generate_mar(
+    mars = generate_mar(
         _patient(),
         [order],
         day=0,
@@ -92,7 +92,7 @@ def test_iv_saline_admitted_late_gets_day0_first_dose():
     day-0 slots; the ad-hoc fallback should still fire."""
     admission_time = datetime(2026, 8, 19, 16, 43)
     order = _order("ORD-NS", "IV_fluid: NS 80-125 mL/h", "IV")
-    mars = _generate_mar(
+    mars = generate_mar(
         _patient(),
         [order],
         day=0,
@@ -110,7 +110,7 @@ def test_admission_before_first_slot_uses_scheduled_slot_not_ad_hoc():
     admission_time = datetime(2026, 3, 26, 5, 0)  # 05:00 admit, before 08:00 slot
     order = _order("ORD-ENO", "DVT_prophylaxis: Enoxaparin 2000IU SC daily", "SC")
     order.ordered_datetime = admission_time  # Issue #3311: a dose never precedes its order
-    mars = _generate_mar(
+    mars = generate_mar(
         _patient(),
         [order],
         day=0,
@@ -130,7 +130,7 @@ def test_stat_order_still_takes_stat_first_dose_not_ad_hoc():
     admission_time = datetime(2026, 8, 19, 16, 43)
     order = _order("ORD-STAT", "IV_fluid: NS 80-125 mL/h", "IV")
     order.urgency = "stat"
-    mars = _generate_mar(
+    mars = generate_mar(
         _patient(),
         [order],
         day=0,
@@ -149,7 +149,7 @@ def test_day1_and_later_unaffected():
     normal fixed slots."""
     admission_time = datetime(2026, 3, 26, 8, 28)
     order = _order("ORD-ENO", "DVT_prophylaxis: Enoxaparin 2000IU SC daily", "SC")
-    mars_day1 = _generate_mar(
+    mars_day1 = generate_mar(
         _patient(),
         [order],
         day=1,

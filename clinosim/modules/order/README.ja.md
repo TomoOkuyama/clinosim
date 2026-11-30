@@ -197,6 +197,9 @@ from clinosim.modules.order.mar_schedule import (
     is_triggered_prn,                   # (order) -> bool
 )
 
+# 発注済み薬剤オーダーの日々の MAR (Issue #4206、simulator の medication pipeline から移動)
+from clinosim.modules.order.mar import generate_mar  # (patient, orders, day, admission_time, *, department="internal_medicine", roster, rng, potassium_hold=None, child=None, aki=None, dose_floor=None, lactate=None, renal=None) -> list[MedicationAdministration]; draws from rng only for the staff assignment
+
 # 持ち帰り処方の更新、FHIR export 時に計算 (Issue #2610)
 from clinosim.modules.order.prescription_supersede import prescription_closures  # (records, run_end) -> {(encounter_id, seq): Closure}
 
@@ -283,6 +286,9 @@ from clinosim.modules.order.label_dose import within_label  # (name, frequency, 
 - `clinosim.modules.output` — 追加で `BundleContext`, `LAB_CATEGORY_SNOMED`, `LAB_CATEGORY_V2_0074`, `PLACER_ORDER_NUMBER_SYSTEM`, `SERVICE_REQUEST_KEY_SYSTEM`, `SR_ID_PREFIX`, `build_panel_counter`, `order_to_sr_id`。
 - `clinosim.modules.observation` — 追加で `PANEL_PRIORITY_ORDER`, `lab_panels_yaml_path`, `load_lab_panels`、`age_in_completed_months`（関数内の遅延 import）。
 - `clinosim.modules.population` — `encounter_weight_kg`（関数内の遅延 import）。
+- `clinosim.modules.drug_safety` — 追加で `MarHolds`, `mar_hold_flags`, `mar_hold_reason`, `PotassiumHold`, `vasoactive_hold_reason`, `vasoactive_infusions`（`mar.py`、Issue #4206）。
+- `clinosim.modules.renal` — `AkiCourse`, `LactateCourse`, `RenalDoseContext`, `apply_renal_dose`, `keeps_first_dose`（`mar.py`、Issue #4206）。
+- `clinosim.modules.staff.engine` — 追加で `assign_staff`, `FALLBACK_NURSE_ID`, `StaffRoster`（`mar.py`、Issue #4206）。
 
 ## 定数と設定
 
@@ -388,7 +394,7 @@ from clinosim.modules.order.label_dose import within_label  # (name, frequency, 
   `workup_order_time`) に出る。病棟ケア (`care_supportive_types`) と維持輸液
   (`maintenance_iv_fluid.is_maintenance_iv_fluid_name`) は入院時刻の
   まま。変えるのは基準時刻だけで、乱数の追加・順序変更はない。検体採取、
-  結果時刻、画像検査時刻、MAR の初回投与 (`_generate_mar(dose_floor=救急外来到着)`)
+  結果時刻、画像検査時刻、MAR の初回投与 (`generate_mar(dose_floor=救急外来到着)`)
   はオーダー時刻に従う。
 
 ## ディレクトリ構造
@@ -406,6 +412,7 @@ clinosim/modules/order/
   _supersede_thresholds.py           supersede pass の定数 (Issue #2983)
   placed_order_mar.py                daily_times + stable_nurse + administrations_for — 日次 loop 外で発注された order の RNG-free MAR (Issue #2607)
   mar_schedule.py                    admin_hours_from_frequency + first_dose_time + first_dose_delay_min + first_dose_spacing_sec + start_day + given_dose_text + prn_category + is_triggered_prn — MAR の純粋な投与時刻枠 helper (Issue #4208)
+  mar.py                             generate_mar — 発注済み薬剤オーダーの日々の MAR (Issue #4206)
   _mar_thresholds.py                 MAR 生成の定数 (Issue #637, #4106, #4109)
   absolute_dose.py                   absolute_dose + body_surface_area + is_continuous_infusion + is_one_time_infusion — per-kg / per-m2 投与量の絶対量 (Issue #2750)、投与形態の判定 (Issue #3043)
   insulin_initiation.py              basal_insulin_start_dose — 体重換算の基礎インスリン開始量 (Issue #3462, #3450)

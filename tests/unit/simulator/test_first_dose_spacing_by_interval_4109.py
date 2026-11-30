@@ -26,8 +26,8 @@ from clinosim.modules.order._mar_thresholds import (
     MAR_FIRST_DOSE_SPACING_FRACTION_OF_INTERVAL,
     MAR_STAT_DUPLICATE_AVOIDANCE_WINDOW_SEC,
 )
+from clinosim.modules.order.mar import generate_mar
 from clinosim.modules.order.mar_schedule import first_dose_spacing_sec
-from clinosim.simulator.medication_pipeline import _generate_mar
 from clinosim.types.encounter import Order, OrderStatus, OrderType
 from clinosim.types.staff import StaffRoster
 
@@ -77,7 +77,7 @@ def _doses(order: Order, days: range) -> list[datetime]:
     patient = SimpleNamespace(patient_id="P1", current_medications=[], age=70, baseline_vitals=None)
     out: list = []
     for day in days:
-        out += _generate_mar(patient, [order], day, _ADM, roster=StaffRoster(), rng=np.random.default_rng(day))
+        out += generate_mar(patient, [order], day, _ADM, roster=StaffRoster(), rng=np.random.default_rng(day))
     return sorted(m.scheduled_datetime for m in out)
 
 

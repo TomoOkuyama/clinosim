@@ -1,6 +1,6 @@
 """May this scheduled dose be given now: the MAR hold checks (Issue #4135).
 
-The inpatient MAR (``simulator/medication_pipeline.py::_generate_mar``) asks
+The inpatient MAR (``modules/order/mar.py::generate_mar``) asks
 one function, :func:`mar_hold_reason`, whether a scheduled dose is held. The
 checks run in a fixed order and each one that applies counts
 ``mar_hold.<kind>`` and replaces the reason of the ones before it, so the
@@ -15,7 +15,7 @@ reason recorded is that of the last applying check:
 3. ``aki`` — the creatinine meets the AKI definition at the dose;
 4. ``lactate`` — metformin while the latest lactate is high.
 
-:class:`MarHolds` is the stay's hold state, built once per ``_generate_mar``
+:class:`MarHolds` is the stay's hold state, built once per ``generate_mar``
 call from its own arguments. Which checks can apply to a drug
 (:func:`mar_hold_flags`) depends only on the drug and on which hold sources are
 present, so the caller evaluates it once per order; the time conditions are
@@ -44,7 +44,7 @@ VasoactiveHoldRule = Callable[[str, datetime, Infusions], "str | None"]
 
 @dataclass(frozen=True)
 class MarHolds:
-    """The hold state one ``_generate_mar`` call charts against.
+    """The hold state one ``generate_mar`` call charts against.
 
     ``infusions``: the vasoactive infusions of the call's own order list;
     ``vasoactive_rule``: the rule that judges a dose against them (``None``:
@@ -90,7 +90,7 @@ def mar_hold_reason(drug: str, scheduled: datetime, holds: MarHolds, flags: MarH
     ``mar_hold.<kind>``.
 
     ``flags``: :func:`mar_hold_flags` of the order, when the caller evaluated
-    it once for the order (``_generate_mar`` takes it from the drug as ordered,
+    it once for the order (``generate_mar`` takes it from the drug as ordered,
     before a renal dose adjustment rewrites the order's name); computed from
     ``drug`` when omitted.
     """

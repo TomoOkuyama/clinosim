@@ -9,10 +9,10 @@ import numpy as np
 import pytest
 
 from clinosim.modules.disease.protocol import load_disease_protocol
+from clinosim.modules.order.mar import generate_mar
 from clinosim.modules.order.pediatric_dose import child_dosing
 from clinosim.modules.population.encounter_anthropometry import encounter_weight_kg
 from clinosim.simulator.discharge_rx import build_discharge_rx
-from clinosim.simulator.medication_pipeline import _generate_mar
 from clinosim.types.encounter import Order, OrderStatus, OrderType
 from clinosim.types.patient import PatientProfile
 
@@ -68,7 +68,7 @@ def test_the_inpatient_administrations_carry_the_childs_doses() -> None:
         "ORD-M01", "Oseltamivir", dose_quantity=75.0, dose_unit="mg", frequency="BID", frequency_per_day=2, route="PO"
     )
     fluid = _order("ORD-S00", "IV_fluid: NS 80-125 mL/h", route="IV")
-    mars = _generate_mar(
+    mars = generate_mar(
         patient,
         [oseltamivir, fluid],
         day=0,

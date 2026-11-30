@@ -441,7 +441,7 @@ def _bb_medication_requests(ctx: BundleContext) -> list[dict]:
             # strip_protocol_prefix so they land in the FHIR output as if
             # they were fresh prescriptions of the drug the clinician
             # actually stopped). Mirror the MAR-side filter in
-            # medication_pipeline._generate_mar so the FHIR view is
+            # order.mar.generate_mar so the FHIR view is
             # consistent — no phantom MR, no phantom MA.
             if is_stop_marker(order):
                 count("stop_marker.inline_bb.marker_skipped")
@@ -747,7 +747,7 @@ def _bb_medication_admins(ctx: BundleContext) -> list[dict]:
     # Issue #4106: every CIF administration is exported; none is dropped for
     # sharing the drug text and clock hour of another one (two orders of one
     # drug, a heparin bolus and its infusion, are given minutes apart). A dose
-    # that should not exist is not written to the CIF (``_generate_mar``).
+    # that should not exist is not written to the CIF (``generate_mar``).
     return out
 
 
