@@ -2952,6 +2952,11 @@
 <td><code>modules/clinical_course/complication_actions.py::reduced_dose</code>; data <code>disease/reference_data/*.yaml</code>, <code>complication_actions.yaml</code> (<code>dose_reductions</code>)</td>
 <td><code>tests/unit/simulator/test_edoxaban_dose_text_4247.py</code></td>
 </tr>
+<tr>
+<td>What the stay's complications decide for the discharge prescription is one value, <code>ComplicationDischargeEffects(extra_specs, excluded_classes, spared_classes, held_anticoagulants)</code>, computed once at discharge in <code>clinical_course</code> and passed to the prescription unchanged (Issue #4201): <code>complication_discharge_effects</code> calls the <code>discharge_effects</code> of every complication action handler that has one, in registry order, and combines them (entries and held drugs appended in that order, a held drug named once; the class sets united). Today only the treatment / stop handler (order 20) contributes: the antibiotic classes a <code>stop_offending_antibiotic</code> marker rules out and spares (<code>complication_stopped_antibiotic_classes</code>), the entries of <code>complication_discharge_specs</code>, and the home anticoagulants of <code>held_home_anticoagulants</code>. The keywords the rows above name (<code>extra_specs</code>, <code>excluded_classes</code>, <code>spared_classes</code>, <code>held_anticoagulants</code>) are the fields of this value (<code>build_discharge_rx(complication_effects=)</code>). A new kind's discharge consequence is its handler's <code>discharge_effects</code>, with no edit of the simulator. A stay that ends in death has no discharge prescription and computes no effects.</td>
+<td><code>modules/clinical_course/complication_handlers/__init__.py::complication_discharge_effects</code>, <code>complication_handlers/treatment.py::_discharge_effects</code>, <code>types/complication_discharge.py::ComplicationDischargeEffects</code>, <code>simulator/inpatient.py::_finalize_discharge</code>, <code>discharge_rx.py::build_discharge_rx(complication_effects=)</code></td>
+<td><code>tests/unit/modules/clinical_course/test_complication_discharge_effects_4201.py</code>; corpus scenario <code>441_bleed_hold_home_anticoagulant</code></td>
+</tr>
 </tbody>
 </table>
 <h2 id="7-product-coding">7. Product coding<a class="headerlink" href="#7-product-coding" title="Permanent link">&para;</a></h2>

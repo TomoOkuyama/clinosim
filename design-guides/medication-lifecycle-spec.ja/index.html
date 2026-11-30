@@ -2952,6 +2952,11 @@
 <td><code>modules/clinical_course/complication_actions.py::reduced_dose</code>、データは <code>disease/reference_data/*.yaml</code>、<code>complication_actions.yaml</code>(<code>dose_reductions</code>)</td>
 <td><code>tests/unit/simulator/test_edoxaban_dose_text_4247.py</code></td>
 </tr>
+<tr>
+<td>入院中の合併症が退院処方について決めることは 1 つの値 <code>ComplicationDischargeEffects(extra_specs, excluded_classes, spared_classes, held_anticoagulants)</code> で、退院時に <code>clinical_course</code> で 1 回求め、そのまま処方に渡す(Issue #4201)。<code>complication_discharge_effects</code> は <code>discharge_effects</code> を持つ合併症アクション handler をすべて registry の順に呼び、結果を合わせる(項目と保留薬はその順に後ろへ加え、保留薬は 1 回だけ名指しする。クラスの集合は和をとる)。現在寄与するのは治療・中止の handler(order 20)だけで、<code>stop_offending_antibiotic</code> のマーカーが除外する抗菌薬のクラスと除外しないクラス(<code>complication_stopped_antibiotic_classes</code>)、<code>complication_discharge_specs</code> の項目、<code>held_home_anticoagulants</code> の在宅の抗凝固薬である。上の行が挙げるキーワード(<code>extra_specs</code>、<code>excluded_classes</code>、<code>spared_classes</code>、<code>held_anticoagulants</code>)はこの値のフィールドである(<code>build_discharge_rx(complication_effects=)</code>)。新しい種類の退院時の帰結はその handler の <code>discharge_effects</code> に書き、simulator は編集しない。死亡で終わる入院は退院処方がなく、この値を求めない。</td>
+<td><code>modules/clinical_course/complication_handlers/__init__.py::complication_discharge_effects</code>、<code>complication_handlers/treatment.py::_discharge_effects</code>、<code>types/complication_discharge.py::ComplicationDischargeEffects</code>、<code>simulator/inpatient.py::_finalize_discharge</code>、<code>discharge_rx.py::build_discharge_rx(complication_effects=)</code></td>
+<td><code>tests/unit/modules/clinical_course/test_complication_discharge_effects_4201.py</code>、corpus シナリオ <code>441_bleed_hold_home_anticoagulant</code></td>
+</tr>
 </tbody>
 </table>
 <h2 id="7-製品コード">7. 製品コード<a class="headerlink" href="#7-製品コード" title="Permanent link">&para;</a></h2>
