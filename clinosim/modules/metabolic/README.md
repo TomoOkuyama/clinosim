@@ -10,8 +10,8 @@ Fields written: appends ICD-10 codes to `PersonRecord.chronic_conditions`. Does 
 
 ## Scope
 
-- **In scope**: E66 obesity ICD derivation (BMI → E66.3 / E66.9 / E66.01), E88.81 metabolic syndrome 4-way AND, K76.0 NAFLD BMI + DM Bernoulli, G47.30 OSA BMI + sex + age Bernoulli, GLP-1 pharmacotherapy yaml entries for E66.9 / E66.01, lipid monitoring with statin titration and the ezetimibe add-on at chronic follow-up visits (`statin_monitoring.py`), and the end of the intravenous treatment of diabetic ketoacidosis (`ketoacidosis_resolution.py`, Issue #4001).
-- **Out of scope**: FHIR serialisation ([`output`](../output/README.md)); code-display lookups ([`codes`](../../codes/)); locale text ([`locale`](../../locale/README.md)); chronic-prevalence Bernoulli sampling at POP_GENERATION (`demographics.yaml`); BMI trajectory year-over-year drift (deferred); K76.0 → ALT/AST baseline tie-in (deferred, tracked as a follow-up); bariatric surgery referral encounter + weight-loss counseling procedure codes (deferred, tracked as a follow-up); the DKA intravenous-to-subcutaneous insulin transition of the daily loop (`_transition_ketoacidosis_to_subcutaneous` in `simulator/daily_loop.py`, which takes the stay and run state and stays in the simulator until the daily-loop extraction).
+- **In scope**: E66 obesity ICD derivation (BMI → E66.3 / E66.9 / E66.01), E88.81 metabolic syndrome 4-way AND, K76.0 NAFLD BMI + DM Bernoulli, G47.30 OSA BMI + sex + age Bernoulli, GLP-1 pharmacotherapy yaml entries for E66.9 / E66.01, lipid monitoring with statin titration and the ezetimibe add-on at chronic follow-up visits (`statin_monitoring.py`), the end of the intravenous treatment of diabetic ketoacidosis (`ketoacidosis_resolution.py`, Issue #4001), and the subcutaneous basal-insulin order that replaces it (`ketoacidosis_transition.py`, Issue #4186).
+- **Out of scope**: FHIR serialisation ([`output`](../output/README.md)); code-display lookups ([`codes`](../../codes/)); locale text ([`locale`](../../locale/README.md)); chronic-prevalence Bernoulli sampling at POP_GENERATION (`demographics.yaml`); BMI trajectory year-over-year drift (deferred); K76.0 → ALT/AST baseline tie-in (deferred, tracked as a follow-up); bariatric surgery referral encounter + weight-loss counseling procedure codes (deferred, tracked as a follow-up); when the daily loop switches a DKA stay and placing the order and ending the infusions (`_transition_ketoacidosis_to_subcutaneous` in `simulator/daily_loop.py` gates the day, calls `ketoacidosis_subcutaneous_orders`, places its orders and calls `stop_ketoacidosis_infusions`).
 
 ## Public API
 
@@ -51,9 +51,12 @@ from clinosim.modules.metabolic.ketoacidosis_resolution import (
     basal_regimen_entry,             # the protocol's basal subcutaneous insulin entry
     stop_ketoacidosis_infusions,     # end the running insulin, saline and potassium orders
 )
+from clinosim.modules.metabolic.ketoacidosis_transition import (
+    ketoacidosis_subcutaneous_orders,  # the basal subcutaneous insulin order: home dose, else weight-based start dose
+)
 ```
 
-Both files are RNG-free and import no simulator code. Their thresholds, ladders and criteria are in `reference_data/` (validated at load by `StatinMonitoringRules` and `KetoacidosisResolutionRules`, `extra="forbid"`).
+These files are RNG-free and import no simulator code. Their thresholds, ladders and criteria are in `reference_data/` (validated at load by `StatinMonitoringRules` and `KetoacidosisResolutionRules`, `extra="forbid"`).
 
 Internal derivation primitives (`_derive_e66_code`, `_is_e66_icd_coded`, `_derive_metabolic_syndrome`, `_nafld_probability`, `_draw_nafld`, `_derive_nafld_assignment`, `_bmi_tier`, `_osa_probability`, `_draw_osa`, `_derive_osa_assignment`) are leading-underscore and intended to stay testable but not stable — call sites outside `clinosim/modules/metabolic/` should go through the enrichers. The former `_has_code_with_prefix` module-local helper has been replaced by the shared `clinosim.codes.has_icd_prefix`.
 
@@ -75,7 +78,8 @@ No entry in `ENRICHER_SEED_OFFSETS` is required for axes 1-4 (SHA-based or RNG-f
 - Downstream, axis 5 depends on `clinosim.modules.patient.activator` reading the yaml entries at patient activation.
 - `statin_monitoring.py`: `clinosim.modules.longitudinal.med_lookup.resolve_med_name` (the add-on's `chronic_medications.yaml` entry), `clinosim.modules.drug_safety` (`allergy_skip_verdict`), `clinosim.codes.drugs` and `clinosim.codes.valuesets` (statin class, value sets), `clinosim.types.patient.HomeMedication`, `clinosim.datafiles.load_data_yaml`, `clinosim.fired_counters`.
 - `ketoacidosis_resolution.py`: `clinosim.countries.country_slot` (the protocol's per-country block key), `clinosim.types.encounter` (`Order`, `OrderResult`, `OrderStatus`, `OrderType`), `clinosim.datafiles.load_data_yaml`, `clinosim.fired_counters`.
-- `clinosim.modules.order` — `is_stop_marker` (`ketoacidosis_resolution.py`).
+- `clinosim.modules.order` — `is_stop_marker` (`ketoacidosis_resolution.py`); `protocol_medication_orders` and `resolve_entry_dose` (`ketoacidosis_transition.py`).
+- `ketoacidosis_transition.py`: `clinosim.countries.country_code`, `clinosim.locale.i18n.t` (the order's intent text), `clinosim.types.encounter.Order`.
 
 Cross-module imports are those listed above: `population`, `longitudinal`, `drug_safety` and `order`. Register side (`clinosim/simulator/enrichers.py`) imports the four enrichers; the simulator reads the statin rules (`simulator/outpatient.py`, `simulator/_setup.py`) and the ketoacidosis rules (`simulator/daily_loop.py`), and the outpatient SOAP note reads the statin rules (`document/narrative/renderers/section_builders/outpatient_soap.py`).
 
@@ -99,6 +103,7 @@ clinosim/modules/metabolic/
 ├── engine.py             # Derivation primitives + 4 enricher wrappers
 ├── statin_monitoring.py  # Lipid monitoring, statin titration, ezetimibe add-on (Issue #2877, #2942)
 ├── ketoacidosis_resolution.py  # End of the intravenous DKA treatment (Issue #3450)
+├── ketoacidosis_transition.py  # The subcutaneous basal-insulin order of the transition (Issue #4186)
 ├── reference_data/
 │   ├── statin_monitoring.yaml        # LDL thresholds, ladders, panel cadence
 │   └── ketoacidosis_resolution.yaml  # DKA resolution criteria and the infusion stop
@@ -145,6 +150,7 @@ Axis 5 is served by the standard medication activator reading `chronic_medicatio
 - `test_osa_prevalence_peppard.py` (4) — parametrised expected-prevalence check against Peppard 2013 bands.
 - `test_statin_monitoring_2877.py`, `test_statin_escalation_measured_ldl_2927.py`, `test_ezetimibe_measured_ldl_2942.py` — statin titration, the LDL-driven step-up and the ezetimibe add-on.
 - `test_ketoacidosis_resolution_3450.py` — DKA resolution criteria, the infusion stop and the basal regimen entry.
+- `test_ketoacidosis_transition_4186.py` — the subcutaneous basal-insulin order (weight-based start dose, home dose resumed without reading the weight, no basal entry).
 - `test_metabolic_reference_yaml_models_4001.py`, `test_metabolic_module_owned_4001.py` — the reference YAML models forbid unknown keys; the moved code imports without the simulator.
 
 Total: 75 collected tests. All run in < 1 s; no fixtures beyond local `_person` + `_Ctx` dataclasses.

@@ -203,6 +203,9 @@ from clinosim.modules.order.mar import generate_mar  # (patient, orders, day, ad
 # 持ち帰り処方の更新、FHIR export 時に計算 (Issue #2610)
 from clinosim.modules.order.prescription_supersede import prescription_closures  # (records, run_end) -> {(encounter_id, seq): Closure}
 
+# プロトコルの薬剤項目の用量: 在宅処方の継続、なければ開始量、なければ項目自身の値 (Issue #4186)、乱数なし
+from clinosim.modules.order.entry_dose import resolve_entry_dose  # (spec, home_meds, weight_kg) -> {"dose", "route", "frequency"}; weight_kg() は基礎インスリンの規則のときだけ呼ぶ
+
 # 小児 ED 投与量の体重換算 (Issue #2857)
 from clinosim.modules.order.pediatric_dose import pediatric_order_name  # (name, age_months, weight_kg, country, age_days=None) -> 再計算した名称 (成人 / 非掲載薬はそのまま) | None (最低年齢未満)
 from clinosim.modules.order.pediatric_dose import redose_order_for_child  # (order, age_months, weight_kg, country, age_days=None) -> None; 未成年の入院オーダーをその場で再計算 (Issue #3004)
@@ -424,6 +427,7 @@ clinosim/modules/order/
   _mar_thresholds.py                 MAR 生成の定数 (Issue #637, #4106, #4109)
   absolute_dose.py                   absolute_dose + body_surface_area + is_continuous_infusion + is_one_time_infusion — per-kg / per-m2 投与量の絶対量 (Issue #2750)、投与形態の判定 (Issue #3043)
   insulin_initiation.py              basal_insulin_start_dose — 体重換算の基礎インスリン開始量 (Issue #3462, #3450)
+  entry_dose.py                      resolve_entry_dose — プロトコルの薬剤項目の用量。退院処方とケトアシドーシスの移行が共有 (Issue #4186)
   dose_range.py                      resolve_dose_ranges / resolve_protocol_dose_ranges — プロトコルの用量範囲を 1 つの用量にする (Issue #3265)
   pediatric_dose.py                  pediatric_order_name / redose_order_for_child / pediatric_dose_text — 小児投与量の体重換算 (Issue #2857, #3004); child_dosing / dose_orders_for_child — 未成年の入院時用量の基準になる年齢と入院時体重 (Issue #3999)
   route.py                           determine_route — 投与経路のヒューリスティック (Issue #2295, #3999)

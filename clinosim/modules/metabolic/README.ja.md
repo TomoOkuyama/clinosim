@@ -10,8 +10,8 @@
 
 ## スコープ
 
-- **スコープ内**: E66 肥満 ICD 導出 (BMI → E66.3 / E66.9 / E66.01)、E88.81 代謝症候群 4 要素 AND、K76.0 NAFLD BMI + DM Bernoulli、G47.30 OSA BMI + 性別 + 年齢 Bernoulli、E66.9 / E66.01 患者の GLP-1 薬物療法 yaml エントリ、慢性疾患フォローアップ受診での脂質モニタリングとスタチン調整・エゼチミブ追加 (`statin_monitoring.py`)、糖尿病ケトアシドーシスの経静脈治療の終了 (`ketoacidosis_resolution.py`、Issue #4001)。
-- **スコープ外**: FHIR 直列化 ([`output`](../output/README.md))、コード表示解決 ([`codes`](../../codes/))、ロケールテキスト ([`locale`](../../locale/README.md))、POP_GENERATION 時 chronic_prevalence Bernoulli サンプル (`demographics.yaml`)、BMI 経年推移 (deferred)、K76.0 → ALT/AST ベースライン連動 (deferred, follow-up として追跡)、肥満外科紹介 encounter + 減量カウンセリング procedure コード (deferred, follow-up として追跡)、日次ループの DKA 静注から皮下インスリンへの移行 (`simulator/daily_loop.py` の `_transition_ketoacidosis_to_subcutaneous`。入院とラン状態を受け取るため、日次ループの抽出までシミュレータに残す)。
+- **スコープ内**: E66 肥満 ICD 導出 (BMI → E66.3 / E66.9 / E66.01)、E88.81 代謝症候群 4 要素 AND、K76.0 NAFLD BMI + DM Bernoulli、G47.30 OSA BMI + 性別 + 年齢 Bernoulli、E66.9 / E66.01 患者の GLP-1 薬物療法 yaml エントリ、慢性疾患フォローアップ受診での脂質モニタリングとスタチン調整・エゼチミブ追加 (`statin_monitoring.py`)、糖尿病ケトアシドーシスの経静脈治療の終了 (`ketoacidosis_resolution.py`、Issue #4001) とそれに代わる皮下基礎インスリンのオーダー (`ketoacidosis_transition.py`、Issue #4186)。
+- **スコープ外**: FHIR 直列化 ([`output`](../output/README.md))、コード表示解決 ([`codes`](../../codes/))、ロケールテキスト ([`locale`](../../locale/README.md))、POP_GENERATION 時 chronic_prevalence Bernoulli サンプル (`demographics.yaml`)、BMI 経年推移 (deferred)、K76.0 → ALT/AST ベースライン連動 (deferred, follow-up として追跡)、肥満外科紹介 encounter + 減量カウンセリング procedure コード (deferred, follow-up として追跡)、日次ループが DKA の入院を切り替える判断とオーダーの配置・点滴の終了 (`simulator/daily_loop.py` の `_transition_ketoacidosis_to_subcutaneous` が病日を判定し、`ketoacidosis_subcutaneous_orders` を呼んでそのオーダーを配置し、`stop_ketoacidosis_infusions` を呼ぶ)。
 
 ## 公開 API
 
@@ -51,9 +51,12 @@ from clinosim.modules.metabolic.ketoacidosis_resolution import (
     basal_regimen_entry,             # プロトコルの皮下基礎インスリンの項目
     stop_ketoacidosis_infusions,     # 実行中のインスリン・生理食塩水・カリウムのオーダーを終了
 )
+from clinosim.modules.metabolic.ketoacidosis_transition import (
+    ketoacidosis_subcutaneous_orders,  # 皮下基礎インスリンのオーダー: 在宅の用量、なければ体重換算の開始量
+)
 ```
 
-どちらも乱数を引かず、シミュレータのコードを import しない。閾値・段階表・基準は `reference_data/` にあり、`StatinMonitoringRules` と `KetoacidosisResolutionRules` (`extra="forbid"`) がロード時に検証する。
+いずれも乱数を引かず、シミュレータのコードを import しない。閾値・段階表・基準は `reference_data/` にあり、`StatinMonitoringRules` と `KetoacidosisResolutionRules` (`extra="forbid"`) がロード時に検証する。
 
 内部導出プリミティブ (`_derive_e66_code`, `_is_e66_icd_coded`, `_derive_metabolic_syndrome`, `_nafld_probability`, `_draw_nafld`, `_derive_nafld_assignment`, `_bmi_tier`, `_osa_probability`, `_draw_osa`, `_derive_osa_assignment`) は leading-underscore でテスト可能だが安定 API ではない — `clinosim/modules/metabolic/` 外からの呼び出しは enricher 経由にする。旧 `_has_code_with_prefix` モジュールローカルヘルパーは共有 `clinosim.codes.has_icd_prefix` に置換済。
 
@@ -75,7 +78,8 @@ from clinosim.modules.metabolic.ketoacidosis_resolution import (
 - 下流で軸 5 は `clinosim.modules.patient.activator` が patient activation 時に yaml エントリを読む点に依存。
 - `statin_monitoring.py`: `clinosim.modules.longitudinal.med_lookup.resolve_med_name` (追加薬の `chronic_medications.yaml` エントリ)、`clinosim.modules.drug_safety` (`allergy_skip_verdict`)、`clinosim.codes.drugs` と `clinosim.codes.valuesets` (スタチン分類、value set)、`clinosim.types.patient.HomeMedication`、`clinosim.datafiles.load_data_yaml`、`clinosim.fired_counters`。
 - `ketoacidosis_resolution.py`: `clinosim.countries.country_slot` (プロトコルの国別ブロックのキー)、`clinosim.types.encounter` (`Order`, `OrderResult`, `OrderStatus`, `OrderType`)、`clinosim.datafiles.load_data_yaml`、`clinosim.fired_counters`。
-- `clinosim.modules.order` — `is_stop_marker` (`ketoacidosis_resolution.py`)。
+- `clinosim.modules.order` — `is_stop_marker` (`ketoacidosis_resolution.py`)、`protocol_medication_orders` と `resolve_entry_dose` (`ketoacidosis_transition.py`)。
+- `ketoacidosis_transition.py`: `clinosim.countries.country_code`、`clinosim.locale.i18n.t` (オーダーの意図の文)、`clinosim.types.encounter.Order`。
 
 モジュール間 import は上に挙げた `population`、`longitudinal`、`drug_safety`、`order` のみ。登録側 (`clinosim/simulator/enrichers.py`) が 4 enricher を import する。シミュレータはスタチンの規則 (`simulator/outpatient.py`、`simulator/_setup.py`) とケトアシドーシスの規則 (`simulator/daily_loop.py`) を、外来 SOAP ノートはスタチンの規則 (`document/narrative/renderers/section_builders/outpatient_soap.py`) を読む。
 
@@ -99,6 +103,7 @@ clinosim/modules/metabolic/
 ├── engine.py             # 導出プリミティブ + 4 enricher wrapper
 ├── statin_monitoring.py  # 脂質モニタリング、スタチン調整、エゼチミブ追加 (Issue #2877, #2942)
 ├── ketoacidosis_resolution.py  # DKA 経静脈治療の終了 (Issue #3450)
+├── ketoacidosis_transition.py  # 移行時の皮下基礎インスリンのオーダー (Issue #4186)
 ├── reference_data/
 │   ├── statin_monitoring.yaml        # LDL 閾値、段階表、パネル実施間隔
 │   └── ketoacidosis_resolution.yaml  # DKA の改善基準と点滴の終了
@@ -145,6 +150,7 @@ clinosim/modules/metabolic/
 - `test_osa_prevalence_peppard.py` (4) — Peppard 2013 帯に対する期待有病率のパラメタライズ検査。
 - `test_statin_monitoring_2877.py`、`test_statin_escalation_measured_ldl_2927.py`、`test_ezetimibe_measured_ldl_2942.py` — スタチン調整、LDL に基づく増量、エゼチミブ追加。
 - `test_ketoacidosis_resolution_3450.py` — DKA の改善基準、点滴の終了、基礎インスリンの項目。
+- `test_ketoacidosis_transition_4186.py` — 皮下基礎インスリンのオーダー (体重換算の開始量、体重を読まずに在宅の用量を継続、基礎インスリンの項目なし)。
 - `test_metabolic_reference_yaml_models_4001.py`、`test_metabolic_module_owned_4001.py` — 参照 YAML のモデルが未知キーを拒否すること、移したコードがシミュレータなしで import できること。
 
 合計 75 件 (collect 数)。全 1 秒未満で実行完了; local `_person` + `_Ctx` dataclass 以外の fixture なし。
