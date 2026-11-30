@@ -557,21 +557,9 @@ def _simulate_ed_visit(
     "moderate" when the YAML omits severity — routine outpatient scheduled
     visits). None preserves the legacy stochastic behavior.
     """
-    from clinosim.modules.observation.engine import (
-        canonical_lab_name,
-        determine_flag,
-        generate_lab_result,
-        is_qualitative_test,
-    )
-    from clinosim.modules.observation.microbiology import culture_draws, culture_results, specimen_for_order
+    from clinosim.modules.observation.microbiology import culture_draws, culture_results
     from clinosim.modules.observation.pediatric_ranges import age_in_completed_months
-    from clinosim.modules.physiology.engine import (
-        apply_disease_onset,
-        derive_observed_vitals,
-        initialize_state,
-        medication_flags_from_context,
-        scenario_flags_from_protocol,
-    )
+    from clinosim.modules.physiology.engine import derive_observed_vitals
 
     # Issue #3262: the home medications at arrival, kept on the record for the
     # ED note (later encounters replace patient.current_medications).
@@ -658,136 +646,11 @@ def _simulate_ed_visit(
     lab_tech_assignment = assign_staff("lab_collection", "laboratory", roster, rng)
     lab_tech_id = lab_tech_assignment.get("performing_technician", "")
 
-    orders: list[Order] = []
-    lab_results: list[OrderResult] = []
-
-    # Labs from protocol workup
-    count("ed.workup.labs")
+    _state = _ed_presenting_state(patient, protocol, severity, visit_time)
+    orders, lab_results = _ed_lab_orders(
+        patient, protocol, _state, severity, visit_time, encounter, lab_tech_id, country, rng
+    )
     workup = (protocol or {}).get("workup", {})
-    lab_specs = workup.get("labs", [])
-    if not lab_specs and not protocol:
-        # Default: basic triage-lab panel (see _ed_thresholds.py)
-        if rng.random() < DEFAULT_TRIAGE_LAB_PROBABILITY:
-            lab_specs = list(DEFAULT_TRIAGE_LAB_PANEL)
-
-    # Comorbidity-aware true values via the same physiology path as inpatient (AD-57):
-    # a baseline state built from the patient's chronic conditions (CKD → high Cr, etc.),
-    # then derive_lab_values. baseline_values is the reference-normal fallback for analytes
-    # physiology doesn't model (HbA1c/WBC/CRP etc. resolve via _true_labs first). DET-6.
-    from clinosim.modules.observation.engine import BASELINE_LAB_NORMALS
-
-    baseline_values = BASELINE_LAB_NORMALS
-    _state = initialize_state(patient.physiological_profile, patient.chronic_conditions, patient.patient_id)
-    _state.timestamp = visit_time
-    # Acute-presentation injection (AD-57): fold the ED scenario's physiological impact (by
-    # the sampled severity) into the state so BOTH labs and vitals reflect the acute illness
-    # (e.g. UTI → WBC/CRP/temp up, gastroenteritis → dehydration), not just the comorbidity
-    # baseline. Data-driven from the encounter YAML's optional initial_state_impact, reusing
-    # the same physiology entry point as inpatient onset. No new RNG draws (determinism).
-    if protocol and protocol.get("initial_state_impact"):
-        _state = apply_disease_onset(
-            _state,
-            severity,
-            protocol["initial_state_impact"],
-            acid_base_type=protocol.get("acid_base_type", "metabolic"),
-        )
-    # J5 (Phase 2a): wire all scenario flags (causes_myocardial_injury,
-    # causes_vte) through the helper. Pre-Phase-2a, the ED path passed no
-    # flag — ED-presentation MI patients had no troponin upshift.
-    # Phase 2b (2026-06-24): also merge medication flags (on_warfarin).
-    # ED is admit-day; no in-hospital ramp (no MAR / day-into-stay applies) —
-    # chronic-only path runs via patient.current_medications.
-    _flags = {
-        **scenario_flags_from_protocol(protocol),
-        **medication_flags_from_context(patient),
-    }
-    _true_labs = patient_true_labs(_state, patient, visit_time, _flags)
-    # AD-16: per-lab-order sub-RNG so probability skips / noise / timing draws
-    # cannot poison the patient master stream when derive_lab_values gains a new
-    # analyte (Cl/Ca emission, etc.). See inpatient.py Pass 1 for the parallel
-    # fix on the inpatient side.
-    from clinosim.seeding import individual_lab_seed
-
-    for i, lab_spec in enumerate(lab_specs):
-        test = lab_spec.get("test", "")
-        order_id = f"ORD-{encounter.encounter_id}-ED-L{i}"
-        lab_rng = determinism.default_rng(individual_lab_seed(order_id))
-        prob = lab_spec.get("probability", 1.0)
-        if lab_rng.random() > prob:
-            continue
-        # A vital sign or a history item (tetanus status) is not a lab order (Issue #2583).
-        if not lab_order_targets(test):
-            continue
-        # Skip non-quantitative diagnostics (e.g. ECG) misfiled under labs — not lab
-        # analytes, must not get a fabricated value (AD-57 cleanup).
-        canon = canonical_lab_name(test)
-        # Qualitative tests (urinalysis, urine drug screen, …) have no numeric
-        # baseline but are real results (Issue #2138: previously dropped), and
-        # a culture is reported by its microbiology result (Issue #3063: an ED
-        # blood culture was dropped here).
-        if (
-            canon not in _true_labs
-            and canon not in baseline_values
-            and not is_qualitative_test(canon)
-            and not specimen_for_order(test)
-        ):
-            continue
-        order = Order(
-            order_id=order_id,
-            patient_id=patient.patient_id,
-            order_type=OrderType.LAB,
-            display_name=test,
-            urgency="stat",
-            clinical_intent=t("encounter_intent.ed_workup", "en", test=test),
-            # Issue #871: JA display for JP SR reasonCode.text.
-            clinical_intent_ja=t("encounter_intent.ed_workup", "ja", test=order_test_display(test, "ja")),
-            # Issue #3957: a negative draw does not place the order before the arrival.
-            ordered_datetime=clamp_to_window(
-                visit_time
-                + timedelta(minutes=int(lab_rng.normal(ED_LAB_ORDER_OFFSET_MEAN_MIN, ED_LAB_ORDER_OFFSET_STD_MIN))),
-                visit_time,
-            ),
-            ordered_by=encounter.attending_physician_id,
-            status=OrderStatus.PLACED,
-        )
-        # Issue #2640: a culture is reported by its microbiology result (below), not a lab value.
-        if specimen_for_order(test):
-            orders.append(order)
-            continue
-        true_val = ed_lab_true_value(lab_spec, severity, _true_labs.get(canon, baseline_values.get(canon, 1.0)))
-        dist = lab_spec.get("result_distribution")
-        observed: float | str
-        if dist and is_qualitative_test(canon):
-            # Condition-specific categorical result (Issue #2138), e.g. pyuria
-            # in cystitis rather than the generic dipstick mix.
-            observed = str(lab_rng.choice(list(dist["options"]), p=list(dist["weights"])))
-        else:
-            observed = generate_lab_result(canon, true_val, lab_rng)
-        flag = determine_flag(
-            canon, observed, sex=patient.sex, country=country, medications=patient.current_medications, age=patient.age
-        )
-        order.result = OrderResult(
-            result_datetime=ed_lab_result_time(
-                visit_time,
-                order.ordered_datetime,
-                int(lab_rng.normal(ED_LAB_RESULT_OFFSET_MEAN_MIN, ED_LAB_RESULT_OFFSET_STD_MIN)),
-            ),
-            performed_by=lab_tech_id,
-            lab_name=canon,
-            value=observed,
-            unit=get_lab_unit(canon),
-            flag=flag,
-        )
-        order.status = OrderStatus.RESULTED
-        orders.append(order)
-        lab_results.append(order.result)
-        repeat = _serial_repeat(order, lab_spec, canon, true_val, patient, country, encounter, lab_tech_id, flag=flag)
-        if repeat is not None and repeat.result is not None:
-            orders.append(repeat)
-            lab_results.append(repeat.result)
-    # Issue #3019: an eGFR is the equation on the creatinine drawn with it.
-    _dropped = {id(r) for r in relate_egfr_to_creatinine(orders, patient, country)}
-    lab_results[:] = [r for r in lab_results if id(r) not in _dropped]
 
     # Imaging from protocol. Issue #3238: a red flag orders the study even
     # when the probability draw skips it; that order's time comes from a
@@ -1139,3 +1002,175 @@ def _simulate_ed_visit(
             record.extensions.pop("_disease_id", None)
 
     return record
+
+
+def _ed_presenting_state(
+    patient: PatientProfile, protocol: dict | None, severity: str, visit_time: datetime
+) -> PhysiologicalState:
+    """The physiological state the patient presents with: comorbidity baseline plus the acute impact.
+
+    Both the work-up labs and the vital signs of the visit derive from it. No draw.
+    """
+    from clinosim.modules.physiology.engine import apply_disease_onset, initialize_state
+
+    # A baseline state built from the patient's chronic conditions (CKD → high Cr, etc.), AD-57.
+    _state = initialize_state(patient.physiological_profile, patient.chronic_conditions, patient.patient_id)
+    _state.timestamp = visit_time
+    # Acute-presentation injection (AD-57): fold the ED scenario's physiological impact (by
+    # the sampled severity) into the state so BOTH labs and vitals reflect the acute illness
+    # (e.g. UTI → WBC/CRP/temp up, gastroenteritis → dehydration), not just the comorbidity
+    # baseline. Data-driven from the encounter YAML's optional initial_state_impact, reusing
+    # the same physiology entry point as inpatient onset. No new RNG draws (determinism).
+    if protocol and protocol.get("initial_state_impact"):
+        _state = apply_disease_onset(
+            _state,
+            severity,
+            protocol["initial_state_impact"],
+            acid_base_type=protocol.get("acid_base_type", "metabolic"),
+        )
+    return _state
+
+
+def _ed_lab_orders(
+    patient: PatientProfile,
+    protocol: dict | None,
+    state: PhysiologicalState,
+    severity: str,
+    visit_time: datetime,
+    encounter: Encounter,
+    lab_tech_id: str,
+    country: str,
+    rng: np.random.Generator,
+) -> tuple[list[Order], list[OrderResult]]:
+    """The lab work-up of an ED visit: its orders and the results they produce.
+
+    The default triage panel of a visit without a protocol is drawn from the
+    visit ``rng``; everything else per lab order comes from its own sub-RNG
+    (AD-16), so the visit stream is consumed exactly as when this ran inline.
+    """
+    from clinosim.modules.observation.engine import (
+        canonical_lab_name,
+        determine_flag,
+        generate_lab_result,
+        is_qualitative_test,
+    )
+    from clinosim.modules.observation.microbiology import specimen_for_order
+    from clinosim.modules.physiology.engine import medication_flags_from_context, scenario_flags_from_protocol
+
+    orders: list[Order] = []
+    lab_results: list[OrderResult] = []
+
+    # Labs from protocol workup
+    count("ed.workup.labs")
+    workup = (protocol or {}).get("workup", {})
+    lab_specs = workup.get("labs", [])
+    if not lab_specs and not protocol:
+        # Default: basic triage-lab panel (see _ed_thresholds.py)
+        if rng.random() < DEFAULT_TRIAGE_LAB_PROBABILITY:
+            lab_specs = list(DEFAULT_TRIAGE_LAB_PANEL)
+
+    # Comorbidity-aware true values via the same physiology path as inpatient (AD-57):
+    # a baseline state built from the patient's chronic conditions (CKD → high Cr, etc.),
+    # then derive_lab_values. baseline_values is the reference-normal fallback for analytes
+    # physiology doesn't model (HbA1c/WBC/CRP etc. resolve via _true_labs first). DET-6.
+    from clinosim.modules.observation.engine import BASELINE_LAB_NORMALS
+
+    baseline_values = BASELINE_LAB_NORMALS
+    # J5 (Phase 2a): wire all scenario flags (causes_myocardial_injury,
+    # causes_vte) through the helper. Pre-Phase-2a, the ED path passed no
+    # flag — ED-presentation MI patients had no troponin upshift.
+    # Phase 2b (2026-06-24): also merge medication flags (on_warfarin).
+    # ED is admit-day; no in-hospital ramp (no MAR / day-into-stay applies) —
+    # chronic-only path runs via patient.current_medications.
+    _flags = {
+        **scenario_flags_from_protocol(protocol),
+        **medication_flags_from_context(patient),
+    }
+    _true_labs = patient_true_labs(state, patient, visit_time, _flags)
+    # AD-16: per-lab-order sub-RNG so probability skips / noise / timing draws
+    # cannot poison the patient master stream when derive_lab_values gains a new
+    # analyte (Cl/Ca emission, etc.). See inpatient.py Pass 1 for the parallel
+    # fix on the inpatient side.
+    from clinosim.seeding import individual_lab_seed
+
+    for i, lab_spec in enumerate(lab_specs):
+        test = lab_spec.get("test", "")
+        order_id = f"ORD-{encounter.encounter_id}-ED-L{i}"
+        lab_rng = determinism.default_rng(individual_lab_seed(order_id))
+        prob = lab_spec.get("probability", 1.0)
+        if lab_rng.random() > prob:
+            continue
+        # A vital sign or a history item (tetanus status) is not a lab order (Issue #2583).
+        if not lab_order_targets(test):
+            continue
+        # Skip non-quantitative diagnostics (e.g. ECG) misfiled under labs — not lab
+        # analytes, must not get a fabricated value (AD-57 cleanup).
+        canon = canonical_lab_name(test)
+        # Qualitative tests (urinalysis, urine drug screen, …) have no numeric
+        # baseline but are real results (Issue #2138: previously dropped), and
+        # a culture is reported by its microbiology result (Issue #3063: an ED
+        # blood culture was dropped here).
+        if (
+            canon not in _true_labs
+            and canon not in baseline_values
+            and not is_qualitative_test(canon)
+            and not specimen_for_order(test)
+        ):
+            continue
+        order = Order(
+            order_id=order_id,
+            patient_id=patient.patient_id,
+            order_type=OrderType.LAB,
+            display_name=test,
+            urgency="stat",
+            clinical_intent=t("encounter_intent.ed_workup", "en", test=test),
+            # Issue #871: JA display for JP SR reasonCode.text.
+            clinical_intent_ja=t("encounter_intent.ed_workup", "ja", test=order_test_display(test, "ja")),
+            # Issue #3957: a negative draw does not place the order before the arrival.
+            ordered_datetime=clamp_to_window(
+                visit_time
+                + timedelta(minutes=int(lab_rng.normal(ED_LAB_ORDER_OFFSET_MEAN_MIN, ED_LAB_ORDER_OFFSET_STD_MIN))),
+                visit_time,
+            ),
+            ordered_by=encounter.attending_physician_id,
+            status=OrderStatus.PLACED,
+        )
+        # Issue #2640: a culture is reported by its microbiology result (below), not a lab value.
+        if specimen_for_order(test):
+            orders.append(order)
+            continue
+        true_val = ed_lab_true_value(lab_spec, severity, _true_labs.get(canon, baseline_values.get(canon, 1.0)))
+        dist = lab_spec.get("result_distribution")
+        observed: float | str
+        if dist and is_qualitative_test(canon):
+            # Condition-specific categorical result (Issue #2138), e.g. pyuria
+            # in cystitis rather than the generic dipstick mix.
+            observed = str(lab_rng.choice(list(dist["options"]), p=list(dist["weights"])))
+        else:
+            observed = generate_lab_result(canon, true_val, lab_rng)
+        flag = determine_flag(
+            canon, observed, sex=patient.sex, country=country, medications=patient.current_medications, age=patient.age
+        )
+        order.result = OrderResult(
+            result_datetime=ed_lab_result_time(
+                visit_time,
+                order.ordered_datetime,
+                int(lab_rng.normal(ED_LAB_RESULT_OFFSET_MEAN_MIN, ED_LAB_RESULT_OFFSET_STD_MIN)),
+            ),
+            performed_by=lab_tech_id,
+            lab_name=canon,
+            value=observed,
+            unit=get_lab_unit(canon),
+            flag=flag,
+        )
+        order.status = OrderStatus.RESULTED
+        orders.append(order)
+        lab_results.append(order.result)
+        repeat = _serial_repeat(order, lab_spec, canon, true_val, patient, country, encounter, lab_tech_id, flag=flag)
+        if repeat is not None and repeat.result is not None:
+            orders.append(repeat)
+            lab_results.append(repeat.result)
+    # Issue #3019: an eGFR is the equation on the creatinine drawn with it.
+    _dropped = {id(r) for r in relate_egfr_to_creatinine(orders, patient, country)}
+    lab_results[:] = [r for r in lab_results if id(r) not in _dropped]
+    return orders, lab_results
