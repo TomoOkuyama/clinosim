@@ -100,6 +100,10 @@ from clinosim.modules.patient.activator import (
   regimen は `chemotherapy_regimen_seed(patient_id, code)`) で seed
   した per-patient sub-RNG を使うため、(patient, conditions, country,
   age) について決定論的。
+- その drug-safety gate は、どちらの薬が先に導出されてもペア規則の残す側
+  (`keeps`) を残す (Issue #4258): NSAID の後に導出された抗凝固薬は NSAID を
+  リストから外す (`drug_safety.drugs_yielding_to`)。判定は ICD ブロックの
+  乱数を引いた後に行い、乱数はリストを読まないため、乱数の追加も削除もない。
 - **慢性継続薬の跨 encounter 引き継ぎ (v0.5.x fix)**: disease YAML
   の `continue_at_discharge` block から派生した常用薬 (抗凝固 / スタチン
   / 降圧 / 抗血小板等の生涯 secondary prevention 薬) が encounter を
@@ -164,7 +168,7 @@ from clinosim.modules.patient.activator import (
   stage 分布 (`_severity_activation.py`)。
 - `numpy` — `np.random.Generator` (rng.beta / rng.choice / rng.normal)。
 - `pydantic` — `_StageSeverityConfig`。
-- `clinosim.modules.drug_safety` — 追加で `SEVERITY_RANK`, `SafetySkipEntry`, `limit_triple_antithrombotic`（関数内の遅延 import）。
+- `clinosim.modules.drug_safety` — 追加で `SEVERITY_RANK`, `SafetySkipEntry`, `SafetyVerdict`, `drugs_yielding_to`, `limit_triple_antithrombotic`（関数内の遅延 import）。
 - `clinosim.modules.longitudinal` — 追加で `MarkovSpec`, `load_attribute_specs`（関数内の遅延 import）。
 - `clinosim.modules.observation` — `PEDIATRIC_UPPER_AGE_MONTHS`, `pediatric_vital_range`（関数内の遅延 import）。
 - `clinosim.modules.population` — 追加で `pediatric_height_params`, `pediatric_upper_age`。

@@ -107,6 +107,12 @@ The stroke-sequela stage tables other packages need (`I69_3_STAGES`, `I69_3_STAG
   by `seeding.chronic_medication_seed(patient_id)` (and
   `chemotherapy_regimen_seed(patient_id, code)` for chemo regimens),
   so it is deterministic given (patient, conditions, country, age).
+- Its drug-safety gate keeps the kept side of a pair rule (`keeps`)
+  whichever drug was derived first (Issue #4258): an anticoagulant
+  derived after an NSAID takes the NSAID off the list
+  (`drug_safety.drugs_yielding_to`). The decision is made after the
+  ICD block's draws, which do not read the list: no draw is added or
+  removed.
 - **Chronic-continuation carryforward (v0.5.x fix)**: home-medication
   items sourced from a disease-YAML `continue_at_discharge` block
   (lifelong secondary-prevention drugs: anticoagulant, statin,
@@ -176,7 +182,7 @@ The stroke-sequela stage tables other packages need (`I69_3_STAGES`, `I69_3_STAG
   from the Markov stage YAMLs (`_severity_activation.py`).
 - `numpy` — `np.random.Generator` (rng.beta, rng.choice, rng.normal).
 - `pydantic` — `_StageSeverityConfig`.
-- `clinosim.modules.drug_safety` — also `SEVERITY_RANK`, `SafetySkipEntry`, `limit_triple_antithrombotic` (lazy, in-function import).
+- `clinosim.modules.drug_safety` — also `SEVERITY_RANK`, `SafetySkipEntry`, `SafetyVerdict`, `drugs_yielding_to`, `limit_triple_antithrombotic` (lazy, in-function import).
 - `clinosim.modules.longitudinal` — also `MarkovSpec`, `load_attribute_specs` (lazy, in-function import).
 - `clinosim.modules.observation` — `PEDIATRIC_UPPER_AGE_MONTHS`, `pediatric_vital_range` (lazy, in-function import).
 - `clinosim.modules.population` — also `pediatric_height_params`, `pediatric_upper_age`.

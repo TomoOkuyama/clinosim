@@ -319,7 +319,8 @@ clinosim/modules/drug_safety/
 - `clinosim.modules.patient.activator.derive_home_medications`
   — 慢性薬選択 loop (DDI + 疾患状態 + アレルギー gate)。skip-only、
   substitution なし。activator は、持ち越した常用薬のうち現在
-  アレルギーのあるものも中止する。
+  アレルギーのあるものも中止する。ペア規則の残す側 (`drugs_yielding_to`)
+  は、先に導出された他方の側の薬をリストから外す (Issue #4258)。
 - `clinosim.simulator.emergency` — ED order dispatch と持ち帰り処方
   (`check_demographic_gate` + `check_candidate_against_active` +
   疾患状態 + アレルギー rule)。

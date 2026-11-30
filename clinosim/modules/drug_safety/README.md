@@ -344,6 +344,8 @@ clinosim/modules/drug_safety/
   — chronic-med selection loop (DDI + disease-state + allergy gates);
   skip-only, no substitution. The activator also stops a carried-over
   home medication the person is now allergic to.
+  A pair rule's kept side (`drugs_yielding_to`) takes an earlier-derived
+  drug of the other side off the list (Issue #4258).
 - `clinosim.simulator.emergency` — ED order dispatch and take-home
   prescriptions (`check_demographic_gate` +
   `check_candidate_against_active` + disease-state + allergy rules).
