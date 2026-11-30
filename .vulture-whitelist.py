@@ -1079,3 +1079,8 @@ _.__getattr__  # clinosim/simulator/__init__.py PEP 562 lazy public names (calle
 _.__dir__  # clinosim/simulator/__init__.py PEP 562 (called by dir(), Issue #3988)
 _.offset_minutes  # DeliveryOrderRow field (perinatal.yaml, read through the dict, Issue #4199)
 _.complication_action_seed  # clinical_course/complication_handlers/context.py: the named seed of a complication action kind that draws (AD-72); no registered kind draws yet, pinned by its formula test (Issue #4183)
+_.redundant_prefix  # _RedundantAtEmit field (validated yaml key, read by key in condition_mutex, Issue #4194)
+_.made_redundant_by_prefix  # _RedundantAtEmit field (validated yaml key, read by key in condition_mutex, Issue #4194)
+_.except_prefix  # _RedundantAtEmit field (validated yaml key, read by key in condition_mutex, Issue #4194)
+_.drop_when_present  # _ConditionMutexTable field (validated yaml key, read by key in condition_mutex, Issue #4194)
+_.redundant_at_emit  # _ConditionMutexTable field (validated yaml key, read by key in condition_mutex, Issue #4194)

@@ -6,6 +6,10 @@ onset-event dispatch (``modules/longitudinal/engine.py``) each append
 codes independently, so dual-presence has to be collapsed at every
 assignment site via the helpers in this module.
 
+The codes and their relations are a reference-data table,
+``reference_data/condition_mutex.yaml``, validated at import (Issue #4194);
+this module holds the functions that apply it.
+
 The rules intentionally live outside the two engines so they can be
 applied uniformly from both call sites and extended for future ICD
 subsumption pairs without touching either engine's RNG shape — the
@@ -36,49 +40,78 @@ Current rules
 from __future__ import annotations
 
 from collections.abc import Sequence
+from functools import lru_cache
+from pathlib import Path
 from typing import Any
 
+from pydantic import BaseModel, ConfigDict, Field, model_validator
+
+from clinosim.datafiles import load_validated_yaml
 from clinosim.fired_counters import count
 
-#: Depressive episode, single — subsumed by F33.
-F32_CODE = "F32"
+_HERE = Path(__file__).resolve().parent
+_REF_DIR = _HERE / "reference_data"
 
-#: Recurrent depressive disorder — subsumes F32 by ICD-10-CM §F30-F39.
-F33_CODE = "F33"
 
-#: Bipolar disorder — its depressive episodes are coded under F31, so a
-#: bipolar patient is not also coded with unipolar depression (Issue #2142).
-F31_CODE = "F31"
+class _DropRule(BaseModel):
+    """``present`` on the list removes every code of ``drop``."""
+
+    model_config = ConfigDict(extra="forbid")
+    present: str = Field(min_length=1)
+    drop: list[str] = Field(min_length=1)
+
+    @model_validator(mode="after")
+    def _does_not_drop_itself(self) -> _DropRule:
+        if self.present in self.drop:
+            raise ValueError(f"rule for {self.present} drops its own trigger code")
+        return self
+
+
+class _RedundantAtEmit(BaseModel):
+    """An entry starting with ``redundant_prefix`` is redundant beside an entry that
+    starts with ``made_redundant_by_prefix`` but not with ``except_prefix``."""
+
+    model_config = ConfigDict(extra="forbid")
+    redundant_prefix: str = Field(min_length=1)
+    made_redundant_by_prefix: str = Field(min_length=1)
+    except_prefix: str = Field(min_length=1)
+
+
+class _ConditionMutexTable(BaseModel):
+    """Shape of ``condition_mutex.yaml`` (configuration spec)."""
+
+    model_config = ConfigDict(extra="forbid")
+    drop_when_present: list[_DropRule] = Field(min_length=1)
+    redundant_at_emit: _RedundantAtEmit
+
+
+@lru_cache(maxsize=1)
+def _table() -> dict[str, Any]:
+    """``condition_mutex.yaml``, validated at first use (the one loader of the file)."""
+    return load_validated_yaml(_REF_DIR / "condition_mutex.yaml", _ConditionMutexTable)
 
 
 def apply_depression_mutex(chronic_conditions: list[str]) -> None:
-    """Drop F32 in-place when F33 is also present.
+    """Apply the ``drop_when_present`` rules in-place: F31 drops F32 and F33, F33
+    drops F32 (ICD-10-CM §F30-F39).
 
-    F33 (recurrent depressive disorder) subsumes F32 (depressive
-    episode, single) per ICD-10-CM §F30-F39. Call this at every site
-    that appends F32 or F33 to a person's ``chronic_conditions`` list
-    (initial-cohort sampler, longitudinal event dispatch).
-
-    No-op when F33 is absent or F32 is already absent — safe to call
-    unconditionally. Mutates in place; preserves the order of all other
-    codes.
+    Call this at every site that appends F31, F32 or F33 to a person's
+    ``chronic_conditions`` list (initial-cohort sampler, longitudinal event
+    dispatch). No-op when no trigger code is present — safe to call
+    unconditionally. Mutates in place; preserves the order of all other codes.
     """
-    if F31_CODE in chronic_conditions:
-        for code in (F32_CODE, F33_CODE):
-            if code in chronic_conditions:
-                chronic_conditions.remove(code)
-                count("population.condition_mutex.dropped")
-        return
-    if F33_CODE in chronic_conditions and F32_CODE in chronic_conditions:
-        chronic_conditions.remove(F32_CODE)
-        count("population.condition_mutex.dropped")
+    for rule in _table()["drop_when_present"]:
+        if rule["present"] in chronic_conditions:
+            for code in rule["drop"]:
+                if code in chronic_conditions:
+                    chronic_conditions.remove(code)
+                    count("population.condition_mutex.dropped")
 
 
 #: Type 2 diabetes mellitus without complications — redundant once the
 #: patient carries a complication code of the same category (Issue #3873).
-E11_UNCOMPLICATED_CODE = "E11.9"
-
-_E11_PREFIX = "E11."
+#: Read from the table, which also validates it at import.
+E11_UNCOMPLICATED_CODE: str = _table()["redundant_at_emit"]["redundant_prefix"]
 
 
 def _code_of(item: Any) -> str:
@@ -93,7 +126,8 @@ def _code_of(item: Any) -> str:
 
 def is_complicated_diabetes_code(code: str) -> bool:
     """Whether ``code`` is an E11.x other than the uncomplicated ``E11.9``."""
-    return code.startswith(_E11_PREFIX) and not code.startswith(E11_UNCOMPLICATED_CODE)
+    rule = _table()["redundant_at_emit"]
+    return code.startswith(rule["made_redundant_by_prefix"]) and not code.startswith(rule["except_prefix"])
 
 
 def redundant_uncomplicated_diabetes_indices(chronic: Sequence[Any]) -> frozenset[int]:
@@ -106,7 +140,8 @@ def redundant_uncomplicated_diabetes_indices(chronic: Sequence[Any]) -> frozense
     codes = [_code_of(c) for c in chronic]
     if not any(is_complicated_diabetes_code(c) for c in codes):
         return frozenset()
-    redundant = frozenset(i for i, c in enumerate(codes) if c.startswith(E11_UNCOMPLICATED_CODE))
+    prefix = _table()["redundant_at_emit"]["redundant_prefix"]
+    redundant = frozenset(i for i, c in enumerate(codes) if c.startswith(prefix))
     count("population.condition_mutex.redundant_at_emit", len(redundant))
     return redundant
 
@@ -122,7 +157,7 @@ def principal_code_for_problem_list(code: str, chronic: Sequence[Any]) -> str:
     """The code a visit's principal diagnosis takes: a redundant ``E11.9`` is
     replaced by the patient's first complication code, any other code is
     unchanged."""
-    if code.startswith(E11_UNCOMPLICATED_CODE):
+    if code.startswith(_table()["redundant_at_emit"]["redundant_prefix"]):
         for c in chronic:
             if is_complicated_diabetes_code(_code_of(c)):
                 return _code_of(c)

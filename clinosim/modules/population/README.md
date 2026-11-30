@@ -345,6 +345,10 @@ engine and will be reverted in a follow-up recalibration PR (B-3 phase 2).
   `pediatric_anthropometry.load_anthropometric_reference` and
   validated by the `_AnthropometricReference` Pydantic model; also
   read by the FHIR anthropometric Observation emit.
+  [`reference_data/condition_mutex.yaml`](reference_data/condition_mutex.yaml)
+  — the chronic-code mutex rules (F31 drops F32 / F33, F33 drops F32; the
+  E11.9 emit rule), validated at import by `_ConditionMutexTable` and applied
+  by `condition_mutex.py`.
 - **Locale-driven data** (everything else data-shaped lives under
   `clinosim/locale/`):
   - `demographics.yaml` — age distribution, sex ratio, chronic
@@ -389,6 +393,7 @@ clinosim/modules/population/
   _population_workflow_thresholds.py   screening / chronic-visit / event-day scheduling
   reference_data/
     anthropometric_reference.yaml      pediatric growth-chart medians (validated by _AnthropometricReference)
+    condition_mutex.yaml               mutually exclusive chronic-code rules (validated by _ConditionMutexTable)
   SPEC.md                              extended design reference (not runtime)
 ```
 

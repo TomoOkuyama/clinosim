@@ -313,6 +313,9 @@ population marginal は `base_prev` に収束し、multiplier は「どの患者
   `pediatric_anthropometry.load_anthropometric_reference` が load し
   `_AnthropometricReference` Pydantic model で検証。FHIR の体格
   Observation emit も同じ file を読む。
+  [`reference_data/condition_mutex.yaml`](reference_data/condition_mutex.yaml)
+  — 慢性 code の相互排他ルール (F31 は F32 / F33 を、F33 は F32 を除去; E11.9 の
+  emit ルール)。import 時に `_ConditionMutexTable` で検証し、`condition_mutex.py` が適用する。
 - **locale-driven data** (それ以外のデータ相当は全て
   `clinosim/locale/` 下):
   - `demographics.yaml` — 年齢分布、性比、慢性 prevalence (任意
@@ -356,6 +359,7 @@ clinosim/modules/population/
   _population_workflow_thresholds.py   screening / 慢性 visit / event 日 スケジュール
   reference_data/
     anthropometric_reference.yaml      小児成長曲線中央値 (_AnthropometricReference で検証)
+    condition_mutex.yaml               相互排他な慢性 code ルール (_ConditionMutexTable で検証)
   SPEC.md                              拡張設計参考 (runtime data ではない)
 ```
 
