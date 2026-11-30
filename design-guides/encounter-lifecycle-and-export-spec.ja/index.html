@@ -2661,6 +2661,11 @@
 <td><code>fhir_r4/lib/ed_reattribution.py</code> (<code>EncounterAttribution</code>, <code>encounter_attribution</code>)、<code>fhir_r4/builder.py::_build_bundle</code></td>
 <td><code>tests/unit/output/test_encounter_attribution_4192.py</code></td>
 </tr>
+<tr>
+<td>検査の Observation と DiagnosticReport、微生物の Observation とレポート、血液型の Observation とレポート、ImagingStudy、画像の DiagnosticReport と画像検査報告書 Composition、MedicationAdministration、Procedure (CIF の処置と処置オーダー)、ED 記録 / トリアージ記録の Composition と DocumentReference の builder は、自身が出力する臨床時刻 (walker と同じ優先順: 採取 / effective 時刻、検査の開始、投与時刻、処置の開始) を渡して <code>attributed_encounter_id(attribution, encounter_id, resource_type, clinical_time, doc_type)</code> で encounter を自ら設定する。付け替え walker はこれらを書き換えず、文書の walker (<code>reattribute_encounter_to_ed_bridge</code>。document engine が両方の ED 記録を CIF で bridge に書くため発火しなかった) は削除した。MedicationRequest と ServiceRequest は引き続き walker が移し、requester を ED 医師にする (<code>_name_ed_physician_as_requester</code>)。walker は <code>_finalize_resource</code> の Practitioner display 補完の後に走るためその requester には <code>display</code> が無く、builder が同じ出力で設定することはできない (Issue #4193)。</td>
+<td><code>fhir_r4/lib/ed_reattribution.py::attributed_encounter_id</code> と上記の builder</td>
+<td><code>tests/unit/output/test_builder_encounter_attribution_4193.py</code></td>
+</tr>
 </tbody>
 </table>
 <p>許容表 (<code>rules/temporal_allowances.yaml</code>) は <code>encounter/reference_data/</code> のサブディレクトリに置く。そのディレクトリ直下の <code>*.yaml</code> はすべて受診条件として読まれるため (<code>protocol.py::load_all_encounter_conditions</code>、<code>simulator/enumerate.py</code>、<code>modules/procedure/engine.py</code>)。各項目は、項目種別、終了後に続いてよい時間、任意で適用する受診種別、理由を持つ。<code>basis: modelling</code> は上限がシミュレータ自身の挙動であること (臨床の出典は読んでいない)、<code>basis: source</code> は出典が必須であることを示す。現在の項目 (いずれもモデル化上の許容):</p>

@@ -3317,6 +3317,10 @@
 <td><code>clinosim/modules/output/fhir_r4/lib/ed_reattribution.py</code> <code>EncounterAttribution</code> / <code>encounter_attribution(ctx)</code></td>
 <td>The encounter a resource of a via-ED admission ends on (inpatient or ED bridge), decided once per record on <code>BundleContext.encounter_attribution</code> (<code>EncounterAttribution.of_record(record)</code>, asked with <code>EncounterAttribution.encounter_for(resource_type, clinical_time, doc_type)</code>); never re-derive the IMP id, the bridge id or the ED window per resource (Issue #4192).</td>
 </tr>
+<tr>
+<td><code>clinosim/modules/output/fhir_r4/lib/ed_reattribution.py</code> <code>attributed_encounter_id(attribution, encounter_id, resource_type, clinical_time, doc_type)</code></td>
+<td>The encounter a FHIR builder references for a resource it would attach to <code>encounter_id</code>: the ED bridge for an ED-routed resource of a via-ED admission (by its own clinical time, or an ED document type), else <code>encounter_id</code>; never re-implement the ED window test in a builder (Issue #4193).</td>
+</tr>
 </tbody>
 </table>
 <h2 id="9-narrative-wording-stage-2-templates">9. Narrative wording (Stage 2 templates)<a class="headerlink" href="#9-narrative-wording-stage-2-templates" title="Permanent link">&para;</a></h2>
