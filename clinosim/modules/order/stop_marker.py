@@ -110,6 +110,7 @@ STOP_REASON_ANTITHROMBOTIC_PLAN = "antithrombotic_plan"  # the stroke antithromb
 STOP_REASON_COMPLICATION_HOLD = "complication_hold"  # a complication holds the drug (a bleed)
 STOP_REASON_COMPLICATION_STOP = "complication_stop"  # a complication stops the drug (C. difficile, an NSAID)
 STOP_REASON_INTERACTION_YIELD = "interaction_yield"  # the drug yields to a started drug a pair rule keeps (Issue #4249)
+STOP_REASON_ADMISSION_HOLD = "admission_hold"  # a disease protocol holds the home medication on admission (Issue #4270)
 STOP_REASONS: frozenset[str] = frozenset(
     {
         STOP_REASON_ARCHETYPE_SWITCH,
@@ -117,6 +118,7 @@ STOP_REASONS: frozenset[str] = frozenset(
         STOP_REASON_COMPLICATION_HOLD,
         STOP_REASON_COMPLICATION_STOP,
         STOP_REASON_INTERACTION_YIELD,
+        STOP_REASON_ADMISSION_HOLD,
     }
 )
 # The reasons whose marker id carries ``COMPLICATION_HOLD_ORDER_ID_MARKER``.

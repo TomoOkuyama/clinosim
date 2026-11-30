@@ -83,7 +83,15 @@ def test_a_complication_reason_writes_the_complication_hold_id(reason: str) -> N
 
 def test_the_reasons_are_the_four_keys_of_the_design() -> None:
     assert sm.STOP_REASONS == frozenset(
-        {"archetype_switch", "antithrombotic_plan", "complication_hold", "complication_stop", "interaction_yield"}
+        {
+            "archetype_switch",
+            "antithrombotic_plan",
+            "complication_hold",
+            "complication_stop",
+            "interaction_yield",
+            # Issue #4270: a disease protocol holds a home medication on admission.
+            "admission_hold",
+        }
     )
 
 

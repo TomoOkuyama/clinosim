@@ -17,6 +17,8 @@
    中止された薬は、中止後の washout の間は作用中のままとし
    (`medication_effect_washout.yaml`、ワルファリンは FDA 添付文書により 5 日)、
    その間に作用は直線的に減衰する (`remaining_effect_after_stop`、#4178)。
+   疾患プロトコルが入院時に保留した常用薬も入院日から同じ規則に従う: その中止
+   マーカーは患者が入院前に服用していたコースを終わらせる (#4270)。
 2. **看護 flowsheet 観測** (`nursing.py` + `nursing_enricher.py`)
    — vital + ADL データからの NEWS2 / GCS / Braden 褥瘡 / Morse
    転倒リスクスコア計算と、`simulator/enrichers.py` に `name="nursing"`

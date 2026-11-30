@@ -19,6 +19,9 @@ Owns three related emission-layer concerns for observed clinical data:
    marker ended stays in effect for its washout after the stop
    (`medication_effect_washout.yaml`; warfarin 5 days, FDA label) and its
    effect fades linearly over it (`remaining_effect_after_stop`, #4178).
+   A home medication a disease protocol holds on admission follows the same
+   rule from the admission day: its stop marker ends the course the patient
+   was on before admission (#4270).
 2. **Nursing flowsheet observations** (`nursing.py` +
    `nursing_enricher.py`) — NEWS2 / GCS / Braden pressure-ulcer /
    Morse fall-risk score computation from vital + ADL data, plus

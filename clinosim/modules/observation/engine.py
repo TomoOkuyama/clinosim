@@ -375,7 +375,13 @@ def _stop_day(drug_id: str, medication_orders: Any, admission_date: Any, current
     ``current_day``; ``None`` when that course still runs, or no course of the
     drug began by then. Read from the course view
     (``medication_courses_in_time_order``); a stop marker of another drug, or
-    no marker of this drug at all, leaves the drug running."""
+    no marker of this drug at all, leaves the drug running.
+
+    Before the first course of the drug in the stay, a marker of the drug placed
+    no later than that course's start (or with no course at all) ends the
+    course the patient was on before admission (Issue #4270: a home medication
+    a disease protocol holds on admission, whose marker stops no order of the
+    stay); its day is the stop day."""
     from clinosim.codes.drugs import drug_key, same_drug
 
     if not any(
@@ -384,13 +390,25 @@ def _stop_day(drug_id: str, medication_orders: Any, admission_date: Any, current
     ):
         return None
     key = drug_key(drug_id)
-    latest = None
-    for course in medication_courses_in_time_order(_course_view_orders(medication_orders)):
-        if course.drug_id == key and (course.start.date() - admission_date).days <= current_day:
-            latest = course
-    if latest is None or latest.stop is None:
+    typed = _course_view_orders(medication_orders)
+    courses = [c for c in medication_courses_in_time_order(typed) if c.drug_id == key]
+    begun = [c for c in courses if (c.start.date() - admission_date).days <= current_day]
+    if begun:
+        latest = begun[-1]
+        return None if latest.stop is None else (latest.stop.date() - admission_date).days
+    first_start = courses[0].start if courses else None
+    home_stops = [
+        o.ordered_datetime
+        for o in typed
+        if is_stop_marker(o.display_name)
+        and drug_key(stopped_drug(o.display_name)) == key
+        and (first_start is None or o.ordered_datetime <= first_start)
+    ]
+    count("observation.medications_in_effect.home_course_stop", when=bool(home_stops))
+    if not home_stops:
         return None
-    return (latest.stop.date() - admission_date).days
+    stop_day = (min(home_stops).date() - admission_date).days
+    return stop_day if stop_day <= current_day else None
 
 
 def remaining_effect_after_stop(
