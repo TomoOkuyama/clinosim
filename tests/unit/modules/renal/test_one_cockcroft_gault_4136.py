@@ -6,7 +6,7 @@ formulas it replaces.
 formulas as they were before the change (``renal_antibiotic_dose.
 cockcroft_gault_ml_min`` with the coefficients of
 ``renal_antibiotic_dosing.yaml``, and ``prophylaxis.renal_dose.
-crcl_cockcroft_gault``); the grid compares the shared function with them by
+crcl_cockcroft_gault`` (the module is now ``renal.dose_tiers``)); the grid compares the shared function with them by
 the float's bits (``float.hex``), and ``None`` where the renal guard applies.
 """
 

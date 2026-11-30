@@ -459,7 +459,7 @@ def build_dvt_prophylaxis_orders(
     if renal and isinstance(discharge, datetime):
         crcl_of = _crcl_function(record, enc, country)
         if crcl_of is not None:
-            from clinosim.modules.prophylaxis.renal_dose import creatinine_series, dose_periods
+            from clinosim.modules.renal.dose_tiers import creatinine_series, dose_periods
 
             periods = dose_periods(
                 creatinine_series(record, _load_rules()["creatinine_clearance"]["creatinine_unit"]),

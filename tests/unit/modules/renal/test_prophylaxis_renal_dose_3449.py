@@ -146,3 +146,13 @@ def test_jp_enricher_gives_two_doses_a_day() -> None:
 def test_unknown_country_uses_the_us_regimen() -> None:
     orders = build_dvt_prophylaxis_orders(record=_record([_cr(-1, 0.9)], age=60, weight=80.0), country="XX")
     assert orders[0].display_name == "Enoxaparin"
+
+
+def test_dose_tiers_are_owned_by_renal_4200() -> None:
+    """The creatinine series and the dose tiers are public names of ``renal``."""
+    import importlib.util
+
+    from clinosim.modules.renal import dose_tiers
+
+    assert callable(dose_tiers.creatinine_series) and callable(dose_tiers.dose_periods)
+    assert importlib.util.find_spec("clinosim.modules.prophylaxis.renal_dose") is None

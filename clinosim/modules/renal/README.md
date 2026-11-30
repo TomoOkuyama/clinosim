@@ -19,6 +19,10 @@ section 3.2). Everything here is RNG-free.
     Issue #4136): every caller passes its own coefficients and edge policy
     (`guard`), so the antibiotic and anticoagulant dose and the VTE
     prophylaxis dose share the arithmetic without changing a value.
+  - `dose_tiers.py` — the clearance-based dose tiers of the VTE prophylaxis
+    (`creatinine_series`, `dose_periods`, Issue #4200): pure functions over
+    the record's creatinine results; the coefficients and the CrCl threshold
+    stay in `prophylaxis/reference_data/prophylaxis_rules.yaml` and are passed in.
   - `renal_antibiotic_dose.py` — the Cockcroft-Gault creatinine clearance of
     a patient at a time (`creatinine_clearance`, shared with the
     anticoagulant start of a complication) and the renal dose band of an
@@ -58,6 +62,10 @@ section 3.2). Everything here is RNG-free.
 ```python
 from clinosim.modules.renal.clearance import (
     cockcroft_gault,               # (age_years, weight_kg, creatinine_mg_dl, sex, *, age_base, denominator, female_factor, guard) -> mL/min or None
+)
+from clinosim.modules.renal.dose_tiers import (
+    creatinine_series,             # (record, unit) -> [(datetime, mg/dL)], oldest first
+    dose_periods,                  # (series, *, start, end, crcl_of, crcl_below) -> [(from, reduced)]
 )
 from clinosim.modules.renal.renal_antibiotic_dose import (
     RenalDoseContext,              # (results, country) — the stay's results and country a dose decision reads
@@ -116,6 +124,7 @@ seed offset.
 - `clinosim.countries` — `country_code`.
 - `clinosim.datafiles` — `load_data_yaml`, `load_validated_yaml`.
 - `clinosim.fired_counters` — `count` (the refactoring-proof counters).
+- `clinosim.modules.observation.engine` — `canonical_lab_name` (`dose_tiers.py`, the creatinine results of a record).
 - `clinosim.locale.i18n` — `t` (the dose-adjustment intent note);
   `clinosim.locale.loader` — `load_medication_hold_reasons` (the hold reason
   of the rules models).
@@ -157,6 +166,7 @@ Pydantic model.
 clinosim/modules/renal/
   __init__.py                    empty (import the submodules)
   clearance.py                   the one Cockcroft-Gault formula (coefficients and edge policy from the caller)
+  dose_tiers.py                  creatinine series and dose tiers of the VTE prophylaxis (Issue #4200)
   renal_antibiotic_dose.py       Cockcroft-Gault clearance and the antibiotic renal dose bands
   aki_response.py                KDIGO AKI course, held drugs, AKI dating, discharge gate, lactate course
   renal_replacement.py           intermittent hemodialysis indication, session and wearing off
@@ -181,7 +191,7 @@ registered with `register_builtin_enrichers`.
 | Discharge prescription | [`clinosim/simulator/discharge_rx.py`](../../simulator/discharge_rx.py) | Drugs held at discharge while AKI is active or lactate is high. |
 | Unknown-condition path | [`clinosim/simulator/unknown_condition.py`](../../simulator/unknown_condition.py) | Builds a `RenalDoseContext` for its MAR. |
 | Antibiotic enricher (hospital-acquired infections) | [`clinosim/modules/antibiotic/enricher.py`](../antibiotic/enricher.py) | `apply_renal_dose` and `keeps_first_dose` when an empirical or narrowed HAI order is written (Issue #4019). |
-| VTE prophylaxis | [`clinosim/modules/prophylaxis/engine.py`](../prophylaxis/engine.py) | `cockcroft_gault` (unguarded) for the enoxaparin renal dose (Issue #4136). |
+| VTE prophylaxis | [`clinosim/modules/prophylaxis/engine.py`](../prophylaxis/engine.py) | `cockcroft_gault` (unguarded) for the enoxaparin renal dose (Issue #4136); `creatinine_series` and `dose_periods` for its dose tiers (Issue #4200). |
 | Narrative | [`clinosim/modules/document/narrative/`](../document/narrative/README.md) | `*_from_records` gates of the discharge instructions and the nursing discharge line. |
 | Discharge criteria | [`clinical_course/discharge_criteria.py`](../clinical_course/discharge_criteria.py) | The unresolved-findings entry of `DISCHARGE_CRITERIA` (`findings_unresolved_blocks_release`, `findings_unresolved_keeps_at_ceiling`, Issue #4142). |
 

@@ -107,9 +107,8 @@ byte-identical である。
   `clinosim.locale.localized` (`language_slot`, `localized_field`)
 - サードパーティ: pydantic (`_ProphylaxisRules`, `_SkipRule` が load
   時に rules yaml を検証)。
-- `clinosim.modules.observation` — `canonical_lab_name`。
 - `clinosim.modules.population` — `age_at_measurement`, `encounter_weight_kg`（関数内の遅延 import）。
-- `clinosim.modules.renal.clearance` — `cockcroft_gault`（関数内の遅延 import。`renal` は `prophylaxis` を import しない）。
+- `clinosim.modules.renal.clearance` — `cockcroft_gault`、`clinosim.modules.renal.dose_tiers` — `creatinine_series`・`dose_periods`（関数内の遅延 import。`renal` は `prophylaxis` を import しない）。
 - `clinosim.fired_counters` — `count`（リファクタリング証明用のカウンタ `renal.cockcroft_gault.prophylaxis`）。
 
 ## 定数と設定
@@ -177,7 +176,7 @@ Unit test: `tests/unit/test_prophylaxis.py` が以下をカバー
 - 慢性 aspirin / encounter 内 NSAID → drug_safety ペア経由で skip (Issue #1087)
 - 通常の J18 肺炎 IMP 48 時間以上 → order を emit
 
-`tests/unit/test_prophylaxis_renal_dose_3449.py` は Cockcroft-Gault の値、US の
+`tests/unit/modules/renal/test_prophylaxis_renal_dose_3449.py` は Cockcroft-Gault の値、US の
 40 mg / 30 mg の CrCl 別用量、クレアチニン上昇による order 分割 (減量は一度、回復しても維持)、order 期間ごとの
 MAR 用量、JP のヘパリンレジメンをカバーする。
 

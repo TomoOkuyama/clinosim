@@ -1,4 +1,4 @@
-"""Renal dose selection for VTE prophylaxis (Issue #3449).
+"""Clearance-based dose tiers of VTE prophylaxis (Issue #3449), owned by ``renal`` (Issue #4200).
 
 Pure functions, no RNG. The constants (equation terms, the CrCl threshold, the
 reduced dose) live in ``reference_data/prophylaxis_rules.yaml``; the callers
