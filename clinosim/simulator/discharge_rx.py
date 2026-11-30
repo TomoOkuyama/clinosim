@@ -611,6 +611,18 @@ def _add_chronic_continuation(state: _DischargeDraft) -> None:
         ):
             continue
         if state.final_renal_function < DISCHARGE_RENAL_HOLD_THRESHOLD and drug_key(drug_name) in renal_hold_drugs():
+            # Issue #4241: the drop is a hold like every other reason, logged
+            # with the renal reason (as ``_append_item`` words it).
+            count("discharge.hold.renal")
+            _record_hold(
+                state,
+                encounter_id=state.encounter_id,
+                held_drug_name=drug_name,
+                held_drug_name_ja=med.drug_name_ja or drug_name,
+                hold_reason=t("order_intent.renal_impairment", "en"),
+                hold_reason_ja=t("order_intent.renal_impairment", "ja"),
+                taken=state.taken,
+            )
             continue  # do not restart nephrotoxic drug at discharge
         if _dedup_key(drug_name) not in state.seen_dedup_keys and _aki_hold(
             state, drug_name, med.drug_name_ja or drug_name
