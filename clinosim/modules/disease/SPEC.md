@@ -258,6 +258,12 @@ medications included (Issue #4221).
 home medications it kept off a discharge prescription (`held_home_medications`): the
 simulator keeps them on the patient's record as held medications, with the restart
 decided at a follow-up visit, and the discharge documents name them (Issue #4243).
+An entry that applies at discharge may carry `resume: {after_days, indication}` (Issue
+#4288; validated with the entry by `MedicationHoldSpec` / `HoldResumeSpec`): a held home
+drug of that entry is restarted at the first outpatient visit at least `after_days` after
+the first day of the stay, for a patient with a chronic condition of the `indication`
+group (`resumption_due`). Only the hemorrhagic stroke anticoagulant entry has one (49
+days, atrial fibrillation; 2022 AHA/ASA ICH guideline 9.1.3, recommendation 4).
 
 ---
 
