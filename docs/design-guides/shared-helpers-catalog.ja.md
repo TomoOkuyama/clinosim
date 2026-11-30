@@ -232,5 +232,6 @@ Governing spec: [`narrative-and-document-generation-spec.ja.md`](narrative-and-d
 | `clinosim/modules/document/narrative/_chronic_soap.py` `resolve_chronic_soap` | 外来記録の慢性疾患 SOAP 文。 |
 | `clinosim/modules/document/narrative/_replacement_localization.py` `localize_token` | replacement strategy のセクション内のトークンのローカライズ。 |
 | `clinosim/modules/document/narrative/renderers/_shared_helpers.py` `ordered_chronic_conditions(ctx)` | 記録に書く慢性疾患の問題リスト。全疾患を、その受診・入院自体の疾患を先頭にして返す。 |
+| `clinosim/modules/order/mar_schedule.py` `admin_hours_from_frequency(freq_per_day)` / `first_dose_time(order, day, admission_time, *, given_from, order_day, admin_hours, patient_id)` / `first_dose_delay_min(patient_id, order_id, kind)` / `first_dose_spacing_sec(interval_hours)` / `start_day(order, admission_time)` / `given_dose_text(order, patient, weight_kg=None)` / `prn_category(drug_name)` / `is_triggered_prn(order)` | MAR の投与時刻枠: 処方の頻度の投与時刻の枠、定時から外れた初回投与 (オーダーのハッシュで、乱数は引かない)、その後の間隔、投与記録に書く用量、定時オーダーを最初に投与する入院日、PRN の発動の区分 (Issue #4208)。投薬パイプラインからそのまま移した。 |
 
 English counterpart: [`shared-helpers-catalog.md`](shared-helpers-catalog.md).
