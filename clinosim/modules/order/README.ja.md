@@ -224,6 +224,13 @@ from clinosim.modules.order.permissive_hypertension import permissive_hold_reaso
 
 # 国別の添付文書用量上限 (Issue #3012)
 from clinosim.modules.order.label_dose import within_label  # (name, frequency, country) -> 添付文書内に収めた (name, frequency)
+
+# 1 入院のオーダーから見た薬剤の投与経過: どのオーダーがまだ薬剤を投与しているか (Issue #4187)
+from clinosim.modules.order.medication_course import (
+    medication_courses,                 # (orders) -> list[MedicationCourse] (clinosim.types.medication_course): drug_id、orders / order_ids、start、stop | None。発注順
+    running_order,                      # (orders, drug) -> その薬剤の発注済みオーダーのうち、後の中止マーカーで止められていない最新のもの。無ければ None
+    has_placed_order,                   # (orders, drug) -> その薬剤の発注済みオーダーがあるか。中止マーカーは考慮しない
+)
 ```
 
 ## 決定論
@@ -384,7 +391,7 @@ from clinosim.modules.order.label_dose import within_label  # (name, frequency, 
 - **薬剤セクション参照行** (同ファイルの `drugs_section_pointer_phrases`、`engine.is_drugs_section_pointer`、Issue #3596): 詳細に「... (see drugs section)」のような句を含む支持療法行は、プロトコルの `drugs` セクションを指すだけなので、`place_admission_orders` は薬剤オーダーにしない (そのままだと代替薬の先頭 1 剤を既定の PO 経路で出していた)。薬剤・用量・経路は `drugs.first_line` の患者の国のエントリから来る。
 - **薬剤名を含む supportive 行** (Issue #3917): `MEDICATION_TYPE_HINTS` の type は薬剤オーダーになる (`stress_ulcer_prophylaxis`: ファモチジン注 20mg 静注 12時間毎 x7 日、`renal_antibiotic_dosing.yaml` で腎機能調整)。カタログ薬剤名を含みながら therapy のままの行は、プロトコルの first-line 薬剤を指すケア計画の言い換え (虫垂炎 `antibiotic_prophylaxis` など) か、処方でない行として列挙されたものに限る。`tests/unit/order/test_sepsis_stress_ulcer_order_3917.py` が全プロトコルで検証する。
 - **成分ごとに 1 オーダー** (Issue #3915): 同一成分 (薬剤カタログの同一性) の薬剤オーダーが first-line 薬剤または先行する supportive 行として既にある場合、supportive の薬剤オーダーは出さない。先のオーダーが残る (`engine._ingredient_already_ordered`)。COPD 急性増悪のコルチコステロイドは `drugs.first_line` から 1 回だけ発行される。
-- **アーキタイプの中止マーカー** (`daily_loop._stop_archetype_medications`、Issue #3596): `treatment_modifications.<day>.stop` は国別ではないため、`DISCONTINUE: <薬剤>` マーカーは、その入院に当該薬剤の実行中オーダーがあるときだけ書く (`_running_order`)。その国のレジメンが使わない薬剤の中止 (米国入院でのセフメタゾール) や、中止済みの薬剤の再中止は何も書かない。乱数は引かない。
+- **アーキタイプの中止マーカー** (`daily_loop._stop_archetype_medications`、Issue #3596): `treatment_modifications.<day>.stop` は国別ではないため、`DISCONTINUE: <薬剤>` マーカーは、その入院に当該薬剤の実行中オーダーがあるときだけ書く (`medication_course.running_order`)。その国のレジメンが使わない薬剤の中止 (米国入院でのセフメタゾール) や、中止済みの薬剤の再中止は何も書かない。乱数は引かない。
 - **救急外来経由入院のオーダー時刻** (Issue #3434): 救急外来経由で入院する
   患者には、simulator が `ed_period=(救急外来到着, 入院)` (救急外来の期間は
   `[入院 - admitted_ed_stay(), 入院]`) を `place_admission_orders` と入院日の
@@ -422,6 +429,7 @@ clinosim/modules/order/
   maintenance_iv_fluid.py            入院時の維持輸液オーダーの中止 (Issue #3409, #3999)
   permissive_hypertension.py         許容性高血圧オーダーの期間と降圧薬の保留 (Issue #3557, #3999)
   label_dose.py                      within_label — 国別の添付文書用量上限 (Issue #3012)
+  medication_course.py               medication_courses + running_order + has_placed_order — 1 入院のオーダーから見た薬剤の投与経過 (Issue #4187)
   audit.py                           AD-60 audit plug-in (per-module) — 7-check lift_firing_proof + basedon_coverage
   _lab_result_timing.py              STAT / routine / 夜勤 定数 (Issue #637)
   _imaging_result_timing.py          scheduling + reporting delay 定数 (Issue #637)

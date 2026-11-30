@@ -64,6 +64,7 @@ path:
 | `imaging.py` | Imaging study / report types | ❌ import direct |
 | `longitudinal.py` | `YearSnapshot` (year-indexed longitudinal state) | ❌ import direct |
 | `triage.py` | ED triage types | ❌ import direct |
+| `medication_course.py` | `MedicationCourse` (one drug's course within an encounter, a read view built by `clinosim.modules.order.medication_course`; Issue #4187) | ❌ import direct |
 
 The "not re-exported" set is intentional: those domains are consumed
 by narrow subsets of callers (imaging output, triage assessment,
@@ -124,7 +125,7 @@ clinosim/types/
   imaging.py            imaging study / report (86 lines)
   identity.py, staff.py, microbiology.py, allergy.py, antibiotic.py,
   diagnosis.py, hai.py, device.py, triage.py, family_history.py,
-  drug_safety.py, longitudinal.py
+  drug_safety.py, longitudinal.py, medication_course.py
                         one file per clinical domain (see table above)
 ```
 
