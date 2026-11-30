@@ -29,6 +29,16 @@ def test_keys_are_those_the_discharge_prescription_holds_for_every_protocol() ->
         assert discharge_hold_drug_keys(protocol) == frozenset(_protocol_discharge_holds(protocol)), disease_id
 
 
+def test_the_discharge_prescription_reads_the_one_owner(monkeypatch: pytest.MonkeyPatch) -> None:
+    """``_protocol_discharge_holds`` delegates to ``discharge_hold_drug_keys``
+    rather than computing the rule a second time (Issue #4287)."""
+    from clinosim.simulator import discharge_rx
+
+    sentinel = frozenset({"sentinel-drug"})
+    monkeypatch.setattr(discharge_rx, "discharge_hold_drug_keys", lambda protocol: sentinel)
+    assert _protocol_discharge_holds(load_disease_protocol("hemorrhagic_stroke")) == set(sentinel)
+
+
 def test_an_admission_only_hold_is_not_a_discharge_hold() -> None:
     protocol = load_disease_protocol("hemorrhagic_stroke")
     assert drug_key("Apixaban") in discharge_hold_drug_keys(protocol)
