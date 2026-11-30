@@ -554,6 +554,77 @@ def _add_protocol_discharge_oral(state: _DischargeDraft, rng: np.random.Generato
         _append_item(state, picked)
 
 
+def _add_chronic_continuation(state: _DischargeDraft) -> None:
+    """The patient's home medications continued at discharge (Issue #4190
+    step 2): the baseline chronic list and the current list, each drug once,
+    28 days, with the regimen recorded at home. Draws nothing."""
+    # Continue chronic medications (with renal check + dedup vs protocol path).
+    # The dedup keeps the FIRST occurrence, so a drug added by the protocol
+    # discharge_oral wins over the chronic transcription (protocol carries the
+    # authoritative dose/duration for this admission's discharge, whereas
+    # chronic entries default to dose="" / 28-day supply).
+    # Issue #452 PR 3: read `med.drug_name` directly.
+    # Issue #433 C1: prefer baseline_chronic_medications (immutable snapshot
+    # captured at activator time) UNION current_medications (dynamic — may
+    # carry hospital-started drugs propagated forward by PR A Phase 1 sync).
+    # This is the fix for "chronic drug permanently lost after renal-hold":
+    # a metformin held during an AKI admission stays in baseline; when the
+    # next admission's final_renal_function >= 0.3 (renal recovered), the
+    # renal-hold filter no longer applies and the drug is re-emitted from
+    # baseline even though it was absent from that intermediate admission's
+    # discharge_prescription.items. Older PatientProfile fixtures without a
+    # populated baseline fall back to current_medications only.
+    baseline = list(state.patient.baseline_chronic_medications) if state.patient.baseline_chronic_medications else []
+    baseline_keys = {_dedup_key(m.drug_name) for m in baseline if m.drug_name}
+    combined = list(baseline) + [
+        m for m in state.patient.current_medications if _dedup_key(m.drug_name) not in baseline_keys
+    ]
+    # Issue #2713: a baseline-only drug that an escalation replaced (e.g.
+    # Atorvastatin after the Rosuvastatin switch) yields to the current agent.
+    from clinosim.modules import drug_safety as _ds
+
+    _current_names = [m.drug_name for m in state.patient.current_medications if m.drug_name]
+    _current_keys = {_dedup_key(n) for n in _current_names}
+    from clinosim.simulator.antithrombotic_plan import started_in_stay_keys
+
+    plan_agents = started_in_stay_keys(state.protocol, state.country_key)
+    for med in combined:
+        drug_name = med.drug_name
+        if not drug_name:
+            continue
+        if _dedup_key(drug_name) in plan_agents and _dedup_key(drug_name) not in baseline_keys:
+            continue  # Issue #3277: an antithrombotic of the stay follows the plan below
+        if _dedup_key(drug_name) not in _current_keys and any(
+            _ds.reconciliation_drops_candidate(v, drug_name)
+            for v in _ds.check_candidate_against_active(drug_name, _current_names)
+        ):
+            continue
+        if state.final_renal_function < DISCHARGE_RENAL_HOLD_THRESHOLD and drug_key(drug_name) in renal_hold_drugs():
+            continue  # do not restart nephrotoxic drug at discharge
+        if _dedup_key(drug_name) not in state.seen_dedup_keys and _aki_hold(
+            state, drug_name, med.drug_name_ja or drug_name
+        ):
+            continue  # Issue #3281: held while AKI persists
+        if _dedup_key(drug_name) not in state.seen_dedup_keys and _allergy_conflict(state, drug_name, True):
+            continue  # Issue #2924: not continued against a recorded allergy
+        key = _dedup_key(drug_name)
+        if key in state.seen_dedup_keys:
+            continue
+        if _reconcile_conflict(state, drug_name, med.drug_name_ja or drug_name):
+            continue
+        state.seen_dedup_keys.add(key)
+        state.items.append(
+            {
+                "drug_name": drug_name,
+                "drug_name_ja": med.drug_name_ja,
+                "dose": med.dose,
+                "route": med.route,
+                "frequency": med.frequency,
+                "duration_days": 28,
+            }
+        )
+
+
 def build_discharge_rx(
     patient: PatientProfile,
     disease_id: str,
@@ -701,71 +772,11 @@ def build_discharge_rx(
         protocol_held=protocol_held,
         home_meds=home_meds,
     )
-    items, seen_dedup_keys, pending_holds = state.items, state.seen_dedup_keys, state.pending_holds
+    items, pending_holds = state.items, state.pending_holds
 
     _add_protocol_discharge_oral(state, rng)
 
-    # Continue chronic medications (with renal check + dedup vs protocol path).
-    # The dedup keeps the FIRST occurrence, so a drug added by the protocol
-    # discharge_oral wins over the chronic transcription (protocol carries the
-    # authoritative dose/duration for this admission's discharge, whereas
-    # chronic entries default to dose="" / 28-day supply).
-    # Issue #452 PR 3: read `med.drug_name` directly.
-    # Issue #433 C1: prefer baseline_chronic_medications (immutable snapshot
-    # captured at activator time) UNION current_medications (dynamic — may
-    # carry hospital-started drugs propagated forward by PR A Phase 1 sync).
-    # This is the fix for "chronic drug permanently lost after renal-hold":
-    # a metformin held during an AKI admission stays in baseline; when the
-    # next admission's final_renal_function >= 0.3 (renal recovered), the
-    # renal-hold filter no longer applies and the drug is re-emitted from
-    # baseline even though it was absent from that intermediate admission's
-    # discharge_prescription.items. Older PatientProfile fixtures without a
-    # populated baseline fall back to current_medications only.
-    baseline = list(patient.baseline_chronic_medications) if patient.baseline_chronic_medications else []
-    baseline_keys = {_dedup_key(m.drug_name) for m in baseline if m.drug_name}
-    combined = list(baseline) + [m for m in patient.current_medications if _dedup_key(m.drug_name) not in baseline_keys]
-    # Issue #2713: a baseline-only drug that an escalation replaced (e.g.
-    # Atorvastatin after the Rosuvastatin switch) yields to the current agent.
-    from clinosim.modules import drug_safety as _ds
-
-    _current_names = [m.drug_name for m in patient.current_medications if m.drug_name]
-    _current_keys = {_dedup_key(n) for n in _current_names}
-    from clinosim.simulator.antithrombotic_plan import started_in_stay_keys
-
-    plan_agents = started_in_stay_keys(protocol, country_key)
-    for med in combined:
-        drug_name = med.drug_name
-        if not drug_name:
-            continue
-        if _dedup_key(drug_name) in plan_agents and _dedup_key(drug_name) not in baseline_keys:
-            continue  # Issue #3277: an antithrombotic of the stay follows the plan below
-        if _dedup_key(drug_name) not in _current_keys and any(
-            _ds.reconciliation_drops_candidate(v, drug_name)
-            for v in _ds.check_candidate_against_active(drug_name, _current_names)
-        ):
-            continue
-        if final_renal_function < DISCHARGE_RENAL_HOLD_THRESHOLD and drug_key(drug_name) in renal_hold_drugs():
-            continue  # do not restart nephrotoxic drug at discharge
-        if _dedup_key(drug_name) not in seen_dedup_keys and _aki_hold(state, drug_name, med.drug_name_ja or drug_name):
-            continue  # Issue #3281: held while AKI persists
-        if _dedup_key(drug_name) not in seen_dedup_keys and _allergy_conflict(state, drug_name, True):
-            continue  # Issue #2924: not continued against a recorded allergy
-        key = _dedup_key(drug_name)
-        if key in seen_dedup_keys:
-            continue
-        if _reconcile_conflict(state, drug_name, med.drug_name_ja or drug_name):
-            continue
-        seen_dedup_keys.add(key)
-        items.append(
-            {
-                "drug_name": drug_name,
-                "drug_name_ja": med.drug_name_ja,
-                "dose": med.dose,
-                "route": med.route,
-                "frequency": med.frequency,
-                "duration_days": 28,
-            }
-        )
+    _add_chronic_continuation(state)
 
     # Issues #417 stage 1 / #437: continue_at_discharge — data-declared chronic
     # continuation categories in disease YAML (e.g. cerebral_infarction's
