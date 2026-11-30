@@ -92,6 +92,7 @@ from clinosim.simulator.encounter_setup import (
     align_echo_procedures_to_imaging,
     attach_orders,
     cut_open_stay_at_snapshot,
+    cut_open_stay_course_at_snapshot,
     encounter_diagnosis,
     fit_procedures_in_stay,
     fit_rehab_sessions_in_stay,
@@ -635,6 +636,11 @@ def _run_post_encounter_stage(
     # pre-POST_ENCOUNTER filter missed.
     if snapshot_dt is not None:
         cut_at_snapshot(record, snapshot_dt)
+        # Issue #4298: the complications, working diagnoses and physiological
+        # states of a stay still open at the snapshot end at it too. After the
+        # stage, so the device and HAI passes see the same course as before.
+        if encounter.status == EncounterStatus.IN_PROGRESS:
+            cut_open_stay_course_at_snapshot(record, snapshot_dt)
 
     # Phase 3a (2026-06-25): apply HAI WBC + CRP forward-delta lift to
     # existing lab_results for any encounter day on/after each HAI

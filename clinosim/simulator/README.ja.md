@@ -343,6 +343,8 @@ CLI サブコマンドハンドラ (12 ファイル):
 
 `_dose_for_renal` がクリアランスで外した薬剤は、患者が服用していたかどうかに関わらず記録する (Issue #4266)。その保留は `taken` を渡さず、規則 ID `DISCHARGE_RENAL_WITHHOLD_RULE` (`modules/_shared.py`) を使い、退院時サマリーの入院経過が理由と外来で判断する内容とともに記載する。ほかの退院時保留は従来どおり患者が服用した薬だけを記録する (Issue #2992)。
 
+スナップショット時点で入院継続中の滞在は、臨床経過もそこで終わる (Issue #4298、AD-32)。受診後ステージの後で `_run_post_encounter_stage` が継続中の受診に `encounter_setup.cut_open_stay_course_at_snapshot` を呼び、スナップショット日より後の合併症・作業診断・生理状態と、その日より後の合併症の軽快の記録を落とす (仕様: `docs/design-guides/encounter-lifecycle-and-export-spec.ja.md` 3 節)。
+
 `_dose_for_renal` は最終的な項目一覧を読むため、継続する持参薬もプロトコルや計画の薬剤と同じ腎機能規則を通る (Issue #4285)。日本では持参のアピキサバン・ワルファリンと脳卒中計画のワルファリンを、添付文書のクリアランス制限未満で処方から外して記録する (持参薬なら `renal.discharge_dose.withheld_home_medication`)。他の抗凝固薬では置き換えない。
 
 ## テスト
