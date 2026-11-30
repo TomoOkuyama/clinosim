@@ -203,7 +203,7 @@ def _build_clinical_impression(imp: Any, patient_id: str, country: str, record: 
         from clinosim.modules.output.fhir_r4.labs.diagnostic_report import (
             _build_lab_panel_conclusion,
             _GroupedPanel,
-            lab_observation_id,
+            lab_observation_ref,
         )
 
         lang = lang_for(country)
@@ -212,7 +212,8 @@ def _build_clinical_impression(imp: Any, patient_id: str, country: str, record: 
         idxs = _day_abnormal_lab_idxs(record, encounter_id, date_val)
         if idxs and "finding" not in res:
             res["finding"] = [
-                {"itemReference": {"reference": f"Observation/{lab_observation_id(encounter_id, i)}"}} for i in idxs
+                {"itemReference": {"reference": lab_observation_ref(record.get("orders"), encounter_id, i)}}
+                for i in idxs
             ]
         if "summary" not in res:
             # One value per analyte (the day's latest), in order of first appearance.

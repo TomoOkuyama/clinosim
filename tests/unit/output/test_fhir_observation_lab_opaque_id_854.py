@@ -59,12 +59,12 @@ def test_resolve_lab_observation_id_is_deterministic() -> None:
     assert _resolve_lab_observation_id(key) == _resolve_lab_observation_id(key)
 
 
-def test_resolve_lab_observation_id_distinguishes_encounters_and_indices() -> None:
-    """Distinct (encounter, idx) tuples yield distinct opaque ids."""
+def test_resolve_lab_observation_id_distinguishes_orders() -> None:
+    """Distinct order ids yield distinct opaque ids."""
     keys = [
-        _lab_observation_structural_key("ENC-POP-000003-028876635735", 0),
-        _lab_observation_structural_key("ENC-POP-000003-028876635735", 1),
-        _lab_observation_structural_key("ENC-POP-000004-346099516150", 0),
+        _lab_observation_structural_key({"order_id": "ORD-ENC-POP-000003-028876635735-L00"}, "E", 0),
+        _lab_observation_structural_key({"order_id": "ORD-ENC-POP-000003-028876635735-L01"}, "E", 0),
+        _lab_observation_structural_key({"order_id": "ORD-ENC-POP-000004-346099516150-L00"}, "E", 0),
     ]
     ids = {_resolve_lab_observation_id(k) for k in keys}
     assert len(ids) == 3
@@ -79,17 +79,20 @@ def test_lab_observation_id_prefix_constant() -> None:
 
 
 def test_lab_observation_structural_key_shape() -> None:
-    """Structural key = pre-#854 id body (without ``lab-`` prefix)."""
-    assert _lab_observation_structural_key("ENC-POP-000003-028876635735", 42) == ("ENC-POP-000003-028876635735-0042")
+    """Structural key = the order's ``order_id`` (Issue #4301); an order without
+    one falls back to the positional ``{encounter_id}-{idx:04d}``."""
+    assert _lab_observation_structural_key({"order_id": "ORD-1"}, "ENC-POP-000003-028876635735", 42) == "ORD-1"
+    assert _lab_observation_structural_key({}, "ENC-POP-000003-028876635735", 42) == "ENC-POP-000003-028876635735-0042"
+    assert _lab_observation_structural_key(None, "E", 7) == "E-0007"
 
 
 def test_lab_observation_id_wraps_structural_key_then_resolver() -> None:
     """The convenience wrapper composes the two helpers verbatim — the
     resolver's output must match the manual composition byte-for-byte so
     the writer / reader stay coupled through one call site."""
-    enc, idx = "ENC-001", 7
-    direct = lab_observation_id(enc, idx)
-    manual = _resolve_lab_observation_id(_lab_observation_structural_key(enc, idx))
+    enc, idx, order = "ENC-001", 7, {"order_id": "ORD-7"}
+    direct = lab_observation_id(order, enc, idx)
+    manual = _resolve_lab_observation_id(_lab_observation_structural_key(order, enc, idx))
     assert direct == manual
 
 
@@ -144,7 +147,7 @@ def test_build_lab_observation_id_is_opaque_jp() -> None:
 
 
 def test_build_lab_observation_carries_structural_key_identifier() -> None:
-    """The compound ``{encounter_id}-{idx:04d}`` is preserved verbatim on
+    """The structural key (the order's ``order_id``) is preserved verbatim on
     ``identifier[]`` under :data:`LAB_OBSERVATION_KEY_SYSTEM`."""
     order = _lab_order(lab_name="Hb", value=13.5, encounter_id="ENC-001")
     resource = _build_lab_observation(
@@ -160,7 +163,7 @@ def test_build_lab_observation_carries_structural_key_identifier() -> None:
     idents = resource.get("identifier") or []
     structural = [i for i in idents if i.get("system") == LAB_OBSERVATION_KEY_SYSTEM]
     assert len(structural) == 1
-    assert structural[0]["value"] == "ENC-001-0003"
+    assert structural[0]["value"] == order["order_id"]
 
 
 def test_build_lab_observation_same_key_reproduces_same_id() -> None:
@@ -198,6 +201,7 @@ def test_dr_result_reference_matches_observation_id_writer() -> None:
     from its component Observations."""
     encounter_id = "ENC-001"
     idxs = [0, 1, 2, 3]
+    orders = [_lab_order(lab_name=n, value=1.0, encounter_id=encounter_id) for n in ("WBC", "Hb", "Hct", "Plt")]
     group = _GroupedPanel(panel_name="CBC", bucket="2026-05-12", obs_idxs=idxs)
     dr = build_dr_resource(
         group,
@@ -207,11 +211,12 @@ def test_dr_result_reference_matches_observation_id_writer() -> None:
         performer_ref=None,
         issued=None,
         seq=0,
+        orders=orders,
     )
     # For each idx, the DR reference must equal what the Observation writer
     # would produce (via the same resolver).
     for i, idx in enumerate(idxs):
-        expected_ref = f"Observation/{lab_observation_id(encounter_id, idx)}"
+        expected_ref = f"Observation/{lab_observation_id(orders[idx], encounter_id, idx)}"
         assert dr["result"][i]["reference"] == expected_ref
 
 
