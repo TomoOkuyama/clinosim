@@ -56,7 +56,12 @@ from clinosim.modules.output.fhir_r4.labs.observations import (
 )
 from clinosim.modules.output.fhir_r4.lib.common import dual_slot_concept, system_coding
 from clinosim.modules.output.fhir_r4.lib.context import BundleContext
-from clinosim.modules.output.fhir_r4.lib.ed_reattribution import vital_sign_encounter_end, vital_sign_encounter_id
+from clinosim.modules.output.fhir_r4.lib.ed_reattribution import (
+    attributed_encounter_id,
+    encounter_attribution,
+    vital_sign_encounter_end,
+    vital_sign_encounter_id,
+)
 from clinosim.modules.output.fhir_r4.lib.ids import wrap_as_identifier
 from clinosim.modules.output.fhir_r4.lib.profile_meta import profile_meta
 from clinosim.modules.output.fhir_r4.medications.medications import (
@@ -729,6 +734,7 @@ def _bb_medication_admins(ctx: BundleContext) -> list[dict]:
             parent_order=_order_by_oid.get(_oid),
             patient_sex=str((ctx.patient_data or {}).get("sex", "") or ""),
             encounter_type=_ma_encounter_type,
+            attribution=encounter_attribution(ctx),
         )
         _req = _resource.get("request") if isinstance(_resource, dict) else None
         if _req and isinstance(_req, dict):
@@ -778,7 +784,10 @@ def _bb_procedures(ctx: BundleContext) -> list[dict]:
                 proc["primary_surgeon_id"] = _att
         _enriched.append(proc)
     out = [
-        _build_procedure(proc, ctx.patient_id, i, ctx.country, record=ctx.record) for i, proc in enumerate(_enriched)
+        _build_procedure(
+            proc, ctx.patient_id, i, ctx.country, record=ctx.record, attribution=encounter_attribution(ctx)
+        )
+        for i, proc in enumerate(_enriched)
     ]
     # RM-6c: emit Procedure resources from PROCEDURE-type Orders
     # too. These are procedure/device items (compression device, splint, etc.)
@@ -850,7 +859,12 @@ def _bb_procedures(ctx: BundleContext) -> list[dict]:
             "subject": patient_ref(ctx.patient_id),
         }
         if enc_id:
-            procedure_res["encounter"] = encounter_ref(enc_id)
+            # Issue #4193: the encounter of the order (performed) time.
+            procedure_res["encounter"] = encounter_ref(
+                attributed_encounter_id(
+                    encounter_attribution(ctx), enc_id, "Procedure", str(ordered_dt) if ordered_dt else None
+                )
+            )
             # CY7-17 (Chain-7): reasonReference to encounter primary Condition.
             # Chronic-primary encounters resolve to the patient-scoped chronic
             # Condition; acute-primary encounters keep the encounter-scoped id.
