@@ -73,10 +73,52 @@ class SeverityRule(BaseModel):
     criteria: tuple[SeverityCriterion, ...] = Field(min_length=1)
 
 
+class CountedCriteria(BaseModel):
+    """A label's "at least ``at_least`` of" dose rule (Issue #4251): each
+    criterion that is set is met by the age at admission in completed years
+    (``>= age_years_at_least``), the charted body weight (``<=
+    weight_kg_at_most``) or the latest serum creatinine resulted by the
+    decision time (``>= serum_creatinine_mg_dl_at_least``, mg/dL). A value that
+    is not known does not meet its criterion."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    at_least: int = Field(gt=0)
+    age_years_at_least: int | None = Field(default=None, gt=0)
+    weight_kg_at_most: float | None = Field(default=None, gt=0)
+    serum_creatinine_mg_dl_at_least: float | None = Field(default=None, gt=0)
+
+    @model_validator(mode="after")
+    def _enough_criteria(self) -> CountedCriteria:
+        given = self.criteria_count()
+        if given < 2:
+            raise ValueError("a counted rule names at least two criteria")
+        if self.at_least > given:
+            raise ValueError(f"at_least {self.at_least} exceeds the {given} criteria named")
+        return self
+
+    def criteria_count(self) -> int:
+        """The number of criteria the rule names."""
+        limits = (self.age_years_at_least, self.weight_kg_at_most, self.serum_creatinine_mg_dl_at_least)
+        return sum(limit is not None for limit in limits)
+
+    def met(self, age_years: int | None, weight_kg: float | None, serum_creatinine_mg_dl: float | None) -> int:
+        """The number of criteria the values meet (a ``None`` value meets none)."""
+        checks = (
+            (self.age_years_at_least, age_years, lambda limit, value: value >= limit),
+            (self.weight_kg_at_most, weight_kg, lambda limit, value: value <= limit),
+            (self.serum_creatinine_mg_dl_at_least, serum_creatinine_mg_dl, lambda limit, value: value >= limit),
+        )
+        return sum(limit is not None and value is not None and holds(limit, value) for limit, value, holds in checks)
+
+
 class DoseReduction(BaseModel):
     """A drug's reduced dose by patient state (Issue #3896): ``dose`` replaces
-    the entry's dose when the body weight is at most ``weight_kg_at_most`` or
-    the patient takes one of ``interacting_drugs`` (catalog drug ids).
+    the entry's dose when the body weight is at most ``weight_kg_at_most``, the
+    patient takes one of ``interacting_drugs`` (catalog drug ids), or (Issue
+    #4251) the patient meets ``at_least_of`` (:class:`CountedCriteria`).
+    ``protocols`` limits the rule to the entries of those disease protocols
+    (the label's indication; empty: every entry of the drug).
 
     ``dose_text`` is empty (Issue #4252): the reduced dose is a dose string
     like any other, so every path renders it from the structured dose (FHIR
@@ -86,10 +128,23 @@ class DoseReduction(BaseModel):
 
     model_config = ConfigDict(extra="forbid", frozen=True)
 
-    weight_kg_at_most: float = Field(gt=0)
+    protocols: tuple[_Slug, ...] = ()
+    weight_kg_at_most: float | None = Field(default=None, gt=0)
     interacting_drugs: tuple[_Slug, ...] = ()
+    at_least_of: CountedCriteria | None = None
     dose: _Slug
     dose_text: dict[_Slug, _Slug] = Field(default_factory=dict)
+
+    @model_validator(mode="after")
+    def _has_a_condition(self) -> DoseReduction:
+        if self.weight_kg_at_most is None and not self.interacting_drugs and self.at_least_of is None:
+            raise ValueError("a dose reduction with no condition")
+        from clinosim.modules.disease.reference_ids import known_disease_ids
+
+        unknown = set(self.protocols) - set(known_disease_ids())
+        if unknown:
+            raise ValueError(f"protocols names an unknown disease protocol: {sorted(unknown)}")
+        return self
 
 
 class StepDown(BaseModel):
@@ -379,6 +434,22 @@ def renal_decision(adjustment: dict[str, Any] | None, crcl_ml_min: float | None)
     return None
 
 
+def _latest_lab_values(results: Iterable[Any], at: datetime | None) -> dict[str, tuple[datetime, float]]:
+    """Each lab's latest numeric result (time, value) resulted at or before
+    ``at`` (every result when ``at`` is ``None``). Draws nothing."""
+    latest: dict[str, tuple[datetime, float]] = {}
+    for r in results:
+        if (
+            r.lab_name
+            and isinstance(r.value, (int, float))
+            and r.result_datetime is not None
+            and (at is None or r.result_datetime <= at)
+        ):
+            if r.lab_name not in latest or r.result_datetime >= latest[r.lab_name][0]:
+                latest[r.lab_name] = (r.result_datetime, float(r.value))
+    return latest
+
+
 def treatment_severity(action: str, results: Iterable[Any], at: datetime) -> str | None:
     """The severity level (``severe`` / ``non_severe``) of an action that has a
     severity rule, from the stay's results at ``at`` (Issue #3896): severe when
@@ -388,16 +459,7 @@ def treatment_severity(action: str, results: Iterable[Any], at: datetime) -> str
     spec = complication_action_rules().treatment_actions[action]
     if spec.severity is None:
         return None
-    latest: dict[str, tuple[datetime, float]] = {}
-    for r in results:
-        if (
-            r.lab_name
-            and isinstance(r.value, (int, float))
-            and r.result_datetime is not None
-            and r.result_datetime <= at
-        ):
-            if r.lab_name not in latest or r.result_datetime >= latest[r.lab_name][0]:
-                latest[r.lab_name] = (r.result_datetime, float(r.value))
+    latest = _latest_lab_values(results, at)
     for c in spec.severity.criteria:
         if c.lab in latest:
             value = latest[c.lab][1]
@@ -473,36 +535,93 @@ def dose_reduction_rule(drug_id: str) -> DoseReduction | None:
     return complication_action_rules().dose_reductions.get(drug_id)
 
 
-def reduced_dose(drug_id: str, weight_kg: float | None, active_drugs: Iterable[str]) -> str | None:
+def _age_years_at_admission(patient: Any, admission_time: datetime | None) -> int | None:
+    """The patient's age in completed years at admission (the birth date when
+    known, else the age field); ``None`` without a patient."""
+    if patient is None:
+        return None
+    from clinosim.modules.observation.pediatric_ranges import age_in_completed_months
+
+    months = age_in_completed_months(getattr(patient, "date_of_birth", None), admission_time)
+    if months is not None:
+        return months // 12
+    age = getattr(patient, "age", None)
+    return int(age) if age is not None else None
+
+
+def reduced_dose(
+    drug_id: str,
+    weight_kg: float | None,
+    active_drugs: Iterable[str],
+    *,
+    protocol: str | None = None,
+    patient: Any = None,
+    admission_time: datetime | None = None,
+    results: Iterable[Any] = (),
+    at: datetime | None = None,
+) -> str | None:
     """The reduced dose text of ``drug_id`` under ``dose_reductions`` (Issue
     #3896): the body weight at or below the limit, or an interacting drug among
-    ``active_drugs`` (names or ids); ``None`` when the drug has no rule or none
-    applies. Draws nothing."""
+    ``active_drugs`` (names or ids), or (Issue #4251) the rule's counted
+    criteria met by the patient's age at admission, ``weight_kg`` and the
+    latest serum creatinine of ``results`` resulted by ``at`` (the latest of
+    them when ``at`` is ``None``). A rule limited to ``protocols`` applies only
+    to an entry of the named ``protocol``. ``None`` when the drug has no rule or
+    none applies. Draws nothing."""
     from clinosim.codes.drugs import drug_key
 
     rule = dose_reduction_rule(drug_id)
     if rule is None:
         return None
-    if weight_kg is not None and weight_kg <= rule.weight_kg_at_most:
+    if rule.protocols and protocol not in rule.protocols:
+        return None
+    if weight_kg is not None and rule.weight_kg_at_most is not None and weight_kg <= rule.weight_kg_at_most:
         return rule.dose
+    if rule.at_least_of is not None:
+        from clinosim.modules.renal.aki_response import aki_response_rules
+
+        creatinine = _latest_lab_values(results, at).get(aki_response_rules().creatinine_lab)
+        met = rule.at_least_of.met(
+            _age_years_at_admission(patient, admission_time), weight_kg, creatinine[1] if creatinine else None
+        )
+        count("dose_reduction.at_least_of.met", when=met >= rule.at_least_of.at_least)
+        if met >= rule.at_least_of.at_least:
+            return rule.dose
     active = {drug_key(name) for name in active_drugs if name}
     return rule.dose if active & {drug_key(d) for d in rule.interacting_drugs} else None
 
 
 def with_reduced_dose(
-    entry: dict[str, Any], weight_kg: Callable[[], float | None], active_drugs: Iterable[str]
+    entry: dict[str, Any],
+    weight_kg: Callable[[], float | None],
+    active_drugs: Iterable[str],
+    *,
+    protocol: str | None = None,
+    patient: Any = None,
+    admission_time: datetime | None = None,
+    results: Iterable[Any] = (),
+    at: datetime | None = None,
 ) -> dict[str, Any]:
     """``entry`` (a protocol drug entry) with the reduced dose of
-    ``dose_reductions`` when one applies (:func:`reduced_dose`; Issue #4252,
-    the in-stay order of a stroke's antithrombotic plan), else ``entry``
-    itself. The reduced entry carries no ``dose_text``: the authored text
-    describes the base dose, and the reduced dose is rendered from the dose
-    string. ``weight_kg`` is called only for a drug with a rule. Draws
-    nothing."""
+    ``dose_reductions`` when one applies (:func:`reduced_dose`, the keyword
+    arguments passed on; Issue #4252, the in-stay order of a stroke's
+    antithrombotic plan), else ``entry`` itself. The reduced entry carries no
+    ``dose_text``: the authored text describes the base dose, and the reduced
+    dose is rendered from the dose string. ``weight_kg`` is called only for a
+    drug with a rule. Draws nothing."""
     drug_id = str(entry.get("drug_id") or "")
     if dose_reduction_rule(drug_id) is None:
         return entry
-    reduced = reduced_dose(drug_id, weight_kg(), active_drugs)
+    reduced = reduced_dose(
+        drug_id,
+        weight_kg(),
+        active_drugs,
+        protocol=protocol,
+        patient=patient,
+        admission_time=admission_time,
+        results=results,
+        at=at,
+    )
     if reduced is None:
         return entry
     return {**{key: value for key, value in entry.items() if key != "dose_text"}, "dose": reduced}
