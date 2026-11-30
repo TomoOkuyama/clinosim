@@ -90,15 +90,15 @@ module から直接 import する (Issue #545 rename)。
   - `ed_reattribution.py` — via-ED 入院のリソースを IMP encounter から
     合成 ED bridge encounter に振り分ける処理 (N-3 PR #810 chain。文書の
     walker `reattribute_encounter_to_ed_bridge` は Issue #4193 で削除し、
-    ED 記録とトリアージ記録は文書の builder が自ら振り分ける)、ED 窓 `[入院 - admitted_ed_stay(), 入院)` に時刻が入るオーダー・結果・投与・処置を
-    bridge に載せる `reattribute_ed_phase_by_time` (Issue #3672。Issue #3866: MedicationAdministration は `context` から読み、ImagingStudy は `started`、画像検査報告書 Composition は記述対象 ImagingStudy の開始時刻で振り分ける。Issue #3888: bridge に移した MedicationRequest / ServiceRequest の requester はその入院の `ed_physician_id` とし、requester を写していた recorder / performer も追従する。ED 医師が無い入院は変更しない) と、
+    ED 記録とトリアージ記録は文書の builder が自ら振り分ける。時刻の walker `reattribute_ed_phase_by_time` は Issue #4234 で削除し、振り分け対象のリソースはすべて builder が encounter を設定する。Issue #3672: ED 窓 `[入院 - admitted_ed_stay(), 入院)` に時刻が入るオーダー・結果・投与・処置は
+    bridge に載せる。Issue #3866: MedicationAdministration は `context` に持ち、ImagingStudy は `started`、画像検査報告書 Composition は記述対象 ImagingStudy の開始時刻で判定する。Issue #3888: bridge に載る MedicationRequest / ServiceRequest の requester はその入院の `ed_physician_id` とし、requester を写す recorder / performer も同じにする。ED 医師が無い入院は requester を変えない) と、
     ED 窓の判定 `ed_window_of_record(record)` / `time_in_ed_window(window, value)` (検査パネル報告を Encounter ごとに束ねる際にも使う、Issue #3958)、
     ED 来院時バイタルセット (`data_source == "ed_triage"`) とその
     NEWS2 / GCS を bridge に載せる `vital_sign_encounter_id(vs, ctx)`
     (Issue #3243)。主 encounter の期間外のセットは、その時刻を期間に含む
     レコード内の別の外来 encounter (予防接種受診) に付ける (Issue #3656)。`vital_sign_encounter_end(vs, ctx)` はその Encounter の終了 (bridge では ED 窓の終了) を返し、バイタルの時刻オフセットはそれを越えない (Issue #3959)。
-    `EncounterAttribution` (Issue #4192): レコードの主 encounter id、ED 経由入院の IMP id と ED bridge id、ED 窓。`EncounterAttribution.of_record(record)` でレコードごとに 1 回作り、`_build_bundle` が `BundleContext.encounter_attribution` に格納する (`encounter_attribution(ctx)` がこれを読み、呼び出し側が入れていなければ `ctx.record` から作る)。`encounter_for(resource_type, clinical_time, doc_type)` は、主 encounter に付けられたリソースに walker が最終的に残す encounter id を返す。walker は付け替えるたびに `fhir.ed_reattribution.by_doc_type` または `fhir.ed_reattribution.by_time` を数える。
-    `attributed_encounter_id(attribution, encounter_id, resource_type, clinical_time, doc_type)` (Issue #4193): builder が `encounter_id` に付けるはずのリソースに参照させる encounter (ED 経由入院で ED に振り分けるリソースは bridge、それ以外は `encounter_id`。bridge に載せるたびに `fhir.ed_attribution.by_builder` を数える)。結果・レポート・画像・投与・処置・ED 文書の builder がこれを呼ぶため、walker が移すのは MedicationRequest と ServiceRequest (requester も付け替える) だけになる。`imaging_study_start(study)` は CIF の画像検査の開始時刻で、その画像検査報告書 Composition の臨床時刻。
+    `EncounterAttribution` (Issue #4192): レコードの主 encounter id、ED 経由入院の IMP id と ED bridge id、ED 窓、その入院の ED 医師 (`ed_physician_id`、Issue #4234)。`EncounterAttribution.of_record(record)` でレコードごとに 1 回作り、`_build_bundle` が `BundleContext.encounter_attribution` に格納する (`encounter_attribution(ctx)` がこれを読み、呼び出し側が入れていなければ `ctx.record` から作る)。`encounter_for(resource_type, clinical_time, doc_type)` は、builder が主 encounter に付けるはずのリソースの encounter id を返す。
+    `attributed_encounter_id(attribution, encounter_id, resource_type, clinical_time, doc_type)` (Issue #4193): builder が `encounter_id` に付けるはずのリソースに参照させる encounter (ED 経由入院で ED に振り分けるリソースは bridge、それ以外は `encounter_id`。bridge に載せるたびに `fhir.ed_attribution.by_builder` を数える)。振り分け対象のリソースの builder はすべてこれを呼ぶ (結果・レポート・画像・投与・処置・ED 文書、Issue #4234 でバイタル・看護スコア・リハビリ実施)。`attributed_order(attribution, encounter_id, resource_type, clinical_time, requester_id)` (Issue #4234): MedicationRequest / ServiceRequest の `(encounter id, requester id)`。attribution が bridge に載せるオーダーの requester はその入院の ED 医師。オーダーの builder は `_finalize_resource` の前にこれを呼ぶため、requester に Practitioner の display が付く。`imaging_study_start(study)` は CIF の画像検査の開始時刻で、その画像検査報告書 Composition の臨床時刻。
   - `ids.py` — opaque Resource.id 導出 (Issue #349):
     `CLINOSIM_IDENTIFIER_SYSTEM_PREFIX = "urn:clinosim:identifier:"`、
     `structural_key_system(kind)` (`urn:clinosim:identifier:<kind>`
@@ -143,7 +143,7 @@ from clinosim.modules.output.fhir_r4.lib.inline_bb import (
     _bb_procedures, _bb_practitioners,
 )
 from clinosim.modules.output.fhir_r4.lib.generator_metadata import write_generator_metadata
-from clinosim.modules.output.fhir_r4.lib.ed_reattribution import attributed_encounter_id, reattribute_ed_phase_by_time
+from clinosim.modules.output.fhir_r4.lib.ed_reattribution import attributed_encounter_id, attributed_order
 from clinosim.modules.output.fhir_r4.lib.ids import (
     CLINOSIM_IDENTIFIER_SYSTEM_PREFIX,    # "urn:clinosim:identifier:"
     structural_key_system,                # (kind) -> URI
@@ -216,7 +216,7 @@ clinosim/modules/output/fhir_r4/lib/
   inline_bb.py                       11 legacy _bb_* builder (拡張しない — 新規は domain subpackage へ)
   generator_metadata.py              _generator_metadata.json sidecar emission
   used_codes.py                      使用コードカタログの蓄積器 (catalog/codes-used.ndjson)
-  ed_reattribution.py                EncounterAttribution + attributed_encounter_id + reattribute_ed_phase_by_time (N-3 PR #810)
+  ed_reattribution.py                EncounterAttribution + attributed_encounter_id + attributed_order (N-3 PR #810)
   ids.py                             CLINOSIM_IDENTIFIER_SYSTEM_PREFIX + structural_key_system + derive_opaque_id + wrap_as_identifier
 ```
 

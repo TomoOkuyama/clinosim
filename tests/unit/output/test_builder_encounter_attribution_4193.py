@@ -1,23 +1,23 @@
-"""The FHIR builders set the ED-routed encounter themselves (Issue #4193).
+"""The FHIR builders set the ED-routed encounter themselves (Issues #4193, #4234).
 
-The builders of results, reports, imaging studies and reports, doses,
-procedures and the ED documents ask the record's ``EncounterAttribution``
-(``attributed_encounter_id``) for the encounter of each resource they emit, so
-the ED re-attribution walker of ``builder.py`` rewrites none of them. Only the
-MedicationRequest and the ServiceRequest are still moved by the walker: it also
-names the ED physician as their requester, in a form (no ``display``) a builder
-cannot reproduce, because the Practitioner display fill of ``_finalize_resource``
-runs between the builder and the walker.
+Every builder of a resource the ED routing covers asks the record's
+``EncounterAttribution`` for the encounter of each resource it emits
+(``attributed_encounter_id``; the order builders through ``attributed_order``,
+which also names the ED requester). No post-build walker rewrites an encounter
+reference any more: the invariant below is the rule that walker enforced.
 
 The corpus test runs forced via-ED stays of the refactoring corpus
-(``tests/refactor_corpus/scenarios/``) and checks, before the walker runs, that
-every resource of those types dated in the ED window references the ED bridge.
+(``tests/refactor_corpus/scenarios/``) and checks every resource the bundle
+builders emit on the inpatient or ED encounter of a via-ED stay: it references
+the encounter ``EncounterAttribution.encounter_for`` gives for its type, its
+clinical time and its document type.
 """
 
 from __future__ import annotations
 
-import copy
+import functools
 import importlib.util
+import re
 from datetime import datetime
 from pathlib import Path
 from typing import Any
@@ -30,11 +30,7 @@ from clinosim.modules.output.fhir_r4.encounters.encounter import resolve_encount
 from clinosim.modules.output.fhir_r4.lib.ed_reattribution import (
     ED_DOC_TYPE_LOINC,
     EncounterAttribution,
-    _clinical_time,
-    _encounter_field,
-    _imaging_report_time,
     attributed_encounter_id,
-    time_in_ed_window,
 )
 
 pytestmark = pytest.mark.unit
@@ -52,11 +48,8 @@ _SCENARIOS = (
     "permissive_hypertension_stroke",
     "triple_antithrombotic_acute_mi",
 )
-# Issue #4234: the orders are routed (and their requester named) by their
-# builders too, so the walker moves nothing.
-_WALKER_ROUTED_TYPES: frozenset[str] = frozenset()
-# Routed by their builders: every time-routed type.
-_BUILDER_ROUTED_TYPES = frozenset(
+# Types routed by their own clinical time (``_TIME_ROUTED_TYPES``).
+_TIME_ROUTED_TYPES = frozenset(
     {
         "Observation",
         "DiagnosticReport",
@@ -67,49 +60,104 @@ _BUILDER_ROUTED_TYPES = frozenset(
         "ServiceRequest",
     }
 )
+_IMAGING_REPORT_LOINC = "18748-4"
 _ADM = "2026-03-24T12:00:00"
+# Clinical-time fields in precedence order: (top-level field, Period field).
+_CLINICAL_TIME_FIELDS: tuple[tuple[str, str | None], ...] = (
+    ("effectiveDateTime", None),
+    ("effectivePeriod", "start"),
+    ("effectiveInstant", None),
+    ("performedDateTime", None),
+    ("performedPeriod", "start"),
+    ("authoredOn", None),
+    ("occurrenceDateTime", None),
+    ("started", None),
+)
+_TZ_TAIL_RE = re.compile(r"(Z|[+-]\d{2}:?\d{2})$")
 
 
-def _walk_corpus(country: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> tuple[list, list[str]]:
-    """((resource as its builder left it, ctx), resource type of each walker rewrite)."""
+def _naive(value: Any) -> datetime | None:
+    if not isinstance(value, str) or "T" not in value:
+        return None
+    try:
+        return datetime.fromisoformat(_TZ_TAIL_RE.sub("", value))
+    except ValueError:
+        return None
+
+
+def _clinical_time(resource: dict) -> datetime | None:
+    for field, sub in _CLINICAL_TIME_FIELDS:
+        value = resource.get(field)
+        if sub is not None:
+            value = value.get(sub) if isinstance(value, dict) else None
+        parsed = _naive(value)
+        if parsed is not None:
+            return parsed
+    return None
+
+
+def _codes(resource: dict) -> set[str]:
+    return {c.get("code") for c in (resource.get("type") or {}).get("coding") or [] if isinstance(c, dict)}
+
+
+def _doc_type(resource: dict) -> str | None:
+    codes = _codes(resource)
+    for code in (*ED_DOC_TYPE_LOINC, _IMAGING_REPORT_LOINC):
+        if code in codes:
+            return code
+    return None
+
+
+def _study_start(report: dict, studies: dict[str, datetime | None]) -> datetime | None:
+    """Start of the ImagingStudy an imaging-report Composition describes."""
+    for section in report.get("section") or []:
+        for ref in section.get("entry") or []:
+            target = str(ref.get("reference", "")) if isinstance(ref, dict) else ""
+            if target.startswith("ImagingStudy/") and target in studies:
+                return studies[target]
+    return None
+
+
+def _ref(resource: dict) -> str:
+    """The Encounter reference: ``context`` (MedicationAdministration),
+    ``context.encounter[0]`` (DocumentReference), else ``encounter``."""
+    for key in ("encounter", "context"):
+        value = resource.get(key)
+        if isinstance(value, dict) and "reference" in value:
+            return str(value["reference"])
+        if isinstance(value, dict) and value.get("encounter"):
+            return str(value["encounter"][0].get("reference", ""))
+    return ""
+
+
+def _build_corpus(country: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> list[tuple[dict, Any]]:
+    """(resource, ctx) for every resource a bundle builder emits for the scenarios."""
     built: list[tuple[dict, Any]] = []
-    rewritten: list[str] = []
-    time_walker = builder._reattribute_ed_phase_by_time
 
-    def walk(resource: dict, ctx: Any) -> None:
-        before = copy.deepcopy(resource)
-        built.append((before, ctx))
-        time_walker(resource, ctx)
-        if resource != before:
-            rewritten.append(resource["resourceType"])
+    def capture(bundle_builder):
+        @functools.wraps(bundle_builder)
+        def wrapped(ctx):
+            resources = bundle_builder(ctx)
+            built.extend((r, ctx) for r in resources)
+            return resources
 
-    monkeypatch.setattr(builder, "_reattribute_ed_phase_by_time", walk)
+        return wrapped
+
+    monkeypatch.setattr(builder, "_BUNDLE_BUILDERS", [capture(b) for b in builder._BUNDLE_BUILDERS])
     scenarios = {s["id"]: s for s in runner.load_scenarios()}
     for sid in _SCENARIOS:
         dataset = runner._forced_dataset(scenarios[sid], country)
         runner._write_outputs(dataset, tmp_path / sid, country)
-    return built, rewritten
-
-
-def _ref(resource: dict) -> str:
-    value = resource.get(_encounter_field(resource))
-    if isinstance(value, dict):
-        return str(value.get("reference", ""))
-    context = resource.get("context")
-    refs = context.get("encounter") if isinstance(context, dict) else None
-    return str(refs[0].get("reference", "")) if refs else ""
-
-
-def _ed_doc(resource: dict) -> bool:
-    codes = {c.get("code") for c in (resource.get("type") or {}).get("coding") or [] if isinstance(c, dict)}
-    return resource["resourceType"] in ("Composition", "DocumentReference") and bool(codes & ED_DOC_TYPE_LOINC)
+    return built
 
 
 @pytest.mark.parametrize("country", ["US", "JP"])
-def test_builders_leave_the_walker_only_the_orders(country, tmp_path, monkeypatch):
-    built, rewritten = _walk_corpus(country, tmp_path, monkeypatch)
-    assert set(rewritten) <= _WALKER_ROUTED_TYPES, sorted(set(rewritten) - _WALKER_ROUTED_TYPES)
-
+def test_every_resource_of_a_via_ed_stay_is_on_its_attributed_encounter(country, tmp_path, monkeypatch):
+    built = _build_corpus(country, tmp_path, monkeypatch)
+    studies = {
+        f"ImagingStudy/{r['id']}": _clinical_time(r) for r, _ in built if r.get("resourceType") == "ImagingStudy"
+    }
+    checked: dict[str, int] = {}
     on_bridge = 0
     for resource, ctx in built:
         att = ctx.encounter_attribution
@@ -117,21 +165,25 @@ def test_builders_leave_the_walker_only_the_orders(country, tmp_path, monkeypatc
         if att.imp_id is None or att.bridge_id is None:
             continue
         ref = _ref(resource)
-        stay_refs = {f"Encounter/{resolve_encounter_id(e)}" for e in (att.imp_id, att.bridge_id)}
-        if ref not in stay_refs:
+        stay = {f"Encounter/{resolve_encounter_id(e)}": e for e in (att.imp_id, att.bridge_id)}
+        if ref not in stay:
             continue  # attached to another encounter of the record
-        bridge = f"Encounter/{resolve_encounter_id(att.bridge_id)}"
         rtype = resource["resourceType"]
-        report_at = _imaging_report_time(resource, ctx)
-        if rtype in _BUILDER_ROUTED_TYPES or report_at is not None:
-            at = report_at if report_at is not None else _clinical_time(resource)
-            in_ed = time_in_ed_window(att.ed_window, at)
-            assert (ref == bridge) == in_ed, (rtype, resource.get("id"), at)
-            on_bridge += in_ed
-        elif _ed_doc(resource):
-            assert ref == bridge, (rtype, resource.get("id"))
-            on_bridge += 1
+        doc_type = _doc_type(resource)
+        if rtype in _TIME_ROUTED_TYPES:
+            at = _clinical_time(resource)
+        elif rtype == "Composition" and doc_type == _IMAGING_REPORT_LOINC:
+            at = _study_start(resource, studies)
+        elif rtype in ("Composition", "DocumentReference"):
+            at = None
+        else:
+            continue  # not routed: its builder chooses the encounter
+        expected = att.encounter_for(rtype, at, doc_type)
+        assert stay[ref] == expected, (rtype, resource.get("id"), at, doc_type)
+        checked[rtype] = checked.get(rtype, 0) + 1
+        on_bridge += expected == att.bridge_id
     assert on_bridge > 0
+    assert _TIME_ROUTED_TYPES <= set(checked), sorted(_TIME_ROUTED_TYPES - set(checked))
 
 
 _VIA_ED = {"encounters": [{"encounter_id": "ENC-1", "admit_source": "emd", "admission_datetime": _ADM}]}

@@ -77,9 +77,6 @@ from clinosim.modules.output.fhir_r4.lib.context import BundleContext
 from clinosim.modules.output.fhir_r4.lib.ed_reattribution import (
     EncounterAttribution,
 )
-from clinosim.modules.output.fhir_r4.lib.ed_reattribution import (
-    reattribute_ed_phase_by_time as _reattribute_ed_phase_by_time,
-)
 from clinosim.modules.output.fhir_r4.lib.fhir_time import to_fhir_deceased_datetime
 from clinosim.modules.output.fhir_r4.lib.generator_metadata import write_generator_metadata as _write_generator_metadata
 from clinosim.modules.output.fhir_r4.lib.inline_bb import (
@@ -921,15 +918,10 @@ def _build_bundle(
             specimen = _finalize_resource(resource, country, roster_map)
             if specimen is not None:
                 entries.append(entry(specimen))
-            # Patient bundles only (the facility bundle has no encounters).
-            # Issue #3672: orders dated in the ED window of a via-ED
-            # admission belong to the ``-ED`` bridge Encounter. Issue #4193:
-            # the builders of every other ED-routed resource (results,
-            # reports, imaging, doses, procedures, ED documents) set it
-            # themselves (``attributed_encounter_id``), and Issue #4234 the
-            # orders with their ED requester (``attributed_order``): the
-            # walker rewrites nothing.
-            _reattribute_ed_phase_by_time(resource, ctx)
+            # Issue #3672 / #4193 / #4234: a resource of the ED phase of a
+            # via-ED admission is on the ``-ED`` bridge Encounter; its builder
+            # sets that encounter (and an order's ED requester) from
+            # ``ctx.encounter_attribution`` before the display fill above.
             entries.append(entry(resource))
 
     # Issue #3690: the MAR category follows the final Encounter class.

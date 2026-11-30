@@ -17,7 +17,6 @@ from clinosim.modules.output.fhir_r4.labs.service_request import _bb_service_req
 from clinosim.modules.output.fhir_r4.lib.context import BundleContext
 from clinosim.modules.output.fhir_r4.lib.ed_reattribution import (
     ed_window_of_record,
-    reattribute_ed_phase_by_time,
     time_in_ed_window,
 )
 
@@ -121,9 +120,7 @@ def test_every_reference_of_a_report_stays_within_one_encounter() -> None:
     reports = build_lab_panel_reports(ctx)
     observations = _bb_labs(ctx)
     requests = _bb_service_requests(ctx)
-    resources = reports + observations + requests
-    for resource in resources:
-        reattribute_ed_phase_by_time(resource, ctx)
+    resources = reports + observations + requests  # each routed by its builder (Issues #4193, #4234)
     encounter_of = {f"{r['resourceType']}/{r['id']}": r["encounter"]["reference"] for r in resources}
     panel_reports = [r for r in reports if r["code"]["coding"][0]["code"] == "58410-2"]
     assert len(panel_reports) == 2
