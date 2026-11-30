@@ -253,5 +253,6 @@ Governing spec: [`narrative-and-document-generation-spec.ja.md`](narrative-and-d
 | `clinosim/modules/document/narrative/renderers/_shared_helpers.py` `ordered_chronic_conditions(ctx)` | 記録に書く慢性疾患の問題リスト。全疾患を、その受診・入院自体の疾患を先頭にして返す。 |
 | `clinosim/modules/order/mar_schedule.py` `admin_hours_from_frequency(freq_per_day)` / `first_dose_time(order, day, admission_time, *, given_from, order_day, admin_hours, patient_id)` / `first_dose_delay_min(patient_id, order_id, kind)` / `first_dose_spacing_sec(interval_hours)` / `start_day(order, admission_time)` / `given_dose_text(order, patient, weight_kg=None)` / `prn_category(drug_name)` / `is_triggered_prn(order)` | MAR の投与時刻枠: 処方の頻度の投与時刻の枠、定時から外れた初回投与 (オーダーのハッシュで、乱数は引かない)、その後の間隔、投与記録に書く用量、定時オーダーを最初に投与する入院日、PRN の発動の区分 (Issue #4208)。投薬パイプラインからそのまま移した。 |
 | `clinosim/modules/order/mar.py` `generate_mar(patient, orders, day, admission_time, *, roster, rng, ...)` | 発注済み薬剤オーダーの日々の MAR。どちらの入院ループも、その日に開始したオーダーも、投与はこれで記録する (定時枠、定時から外れた初回投与、`drug_safety.mar_holds` の投与保留、腎機能による初回投与の調整)。`rng` から引くのは担当者の割り当てだけ (Issue #4206)。投薬パイプラインからそのまま移した。 |
+| `clinosim/modules/order/mar_schedule.py` `no_amount_dose_text(order)` | 量も速度も示さないオーダーの投与記録に書く用量。オーダーに記載された用量指示 (`dose_text_en`)、無ければ空。薬剤名にはしない (Issue #4291)。構造化した用量の無い MAR の書き手はこれを使う。 |
 
 English counterpart: [`shared-helpers-catalog.md`](shared-helpers-catalog.md).

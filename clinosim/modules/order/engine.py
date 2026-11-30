@@ -562,7 +562,11 @@ def parse_dose_string(dose_str: str) -> dict[str, Any]:
     # 0. Issue #2752: a rate ("0.3ug/kg/min", "12U/kg/h", "5mg/h") keeps its
     #    per-time unit when it is the order's first quantity; the dose of a
     #    "bolus then infusion" order is its leading bolus amount.
-    first = re.search(r"\d+(?:\.\d+)?\s*(?:mg|g|mcg|ug|mL|ml|L|IU|U|unit|units|%)", s, re.IGNORECASE)
+    # Issue #4291: a milliequivalent amount ("100 mEq IV") or rate ("10 mEq/h")
+    # is a dose; a per-litre strength ("20 mEq/L in IV fluids") is not.
+    first = re.search(
+        r"\d+(?:\.\d+)?\s*(?:mg|g|mcg|ug|mL|ml|L|IU|U|unit|units|%|mEq(?!\s*/\s*m?L\b))", s, re.IGNORECASE
+    )
     m = (
         re.match(
             r"(\d+(?:\.\d+)?)\s*((?:mg|mcg|ug|mL|U|units|IU|mEq)\s*/\s*(?:kg/)?(?:min|hr|h))\b",
@@ -584,7 +588,9 @@ def parse_dose_string(dose_str: str) -> dict[str, Any]:
         # (the plain pattern below would take the second number).
         m = re.search(r"(\d+(?:\.\d+)?)\s*/\s*\d+(?:\.\d+)?\s*(mg|g|mcg|ug)\b", s, re.IGNORECASE)
     if not m:
-        m = re.search(r"(\d+(?:\.\d+)?)\s*(mg|g|mcg|ug|mL|ml|L|IU|U|unit|units|%|puffs?)", s, re.IGNORECASE)
+        m = re.search(
+            r"(\d+(?:\.\d+)?)\s*(mg|g|mcg|ug|mL|ml|L|IU|U|unit|units|%|puffs?|mEq(?!\s*/\s*m?L\b))", s, re.IGNORECASE
+        )
     if m:
         try:
             result["dose_quantity"] = float(m.group(1))
@@ -827,6 +833,8 @@ def protocol_medication_orders(
         localized(med_spec["instruction"], lang_for(country_slot(country))) if med_spec.get("instruction") else ""
     )
     count("order.protocol_medication.instruction_note", when=bool(_instruction))
+    # Issue #4291: a milliequivalent dose or rate (potassium, bicarbonate).
+    count("order.protocol_medication.milliequivalent_dose", when=str(parsed.get("dose_unit", "")).startswith("mEq"))
     drug_name = protocol_drug_name(med_spec) or "Unknown"
     order = Order(
         order_id=order_id,

@@ -35,6 +35,7 @@ from clinosim.modules.order.mar_schedule import (
     first_dose_spacing_sec,
     given_dose_text,
     is_triggered_prn,
+    no_amount_dose_text,
     start_day,
 )
 from clinosim.modules.order.mar_schedule import (
@@ -280,7 +281,9 @@ def generate_mar(
                     scheduled_datetime=given,
                     actual_datetime=given,
                     status="given",
-                    dose=given_dose_text(order, patient, child_weight) if order.dose_quantity else order.display_name,
+                    dose=given_dose_text(order, patient, child_weight)
+                    if order.dose_quantity
+                    else no_amount_dose_text(order),
                     route=route,
                     administered_by=nurse_id,
                 )
@@ -398,13 +401,15 @@ def generate_mar(
             if actual is not None and until is not None:
                 actual = min(actual, until)
 
-            # Build dose text from structured fields if available, else fall back to display_name
+            # The dose text from the structured fields; an order without an
+            # amount records its authored instruction, never the drug name
+            # (Issue #4291).
             if order.dose_quantity is not None and order.dose_unit:
                 dose_text = given_dose_text(order, patient, child_weight)
                 if order.frequency:
                     dose_text += f" {order.frequency}"
             else:
-                dose_text = order.display_name
+                dose_text = no_amount_dose_text(order)
             if written_first is not None:
                 dose_text = written_first[0]
             mars.append(
