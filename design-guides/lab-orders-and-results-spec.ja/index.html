@@ -2598,6 +2598,11 @@
 <td><code>order/engine.py::lab_result_time</code> (<code>ed_collected</code>)、<code>simulator/lab_pipeline.py::_run_lab_result_pipeline</code> (<code>ed_window</code>)、<code>simulator/daily_loop.py::_Stay</code> (<code>ed_window</code>)</td>
 <td><code>tests/unit/modules/order/test_ed_collected_lab_turnaround_4099.py</code>、<code>tests/unit/simulator/test_ed_labs_not_deferred_4099.py</code></td>
 </tr>
+<tr>
+<td>合併症のモニタリング検査 (プロトコルの項目の <code>monitoring_labs</code>。播種性血管内凝固 (DIC) の DIC パネル) は、発症の翌日から合併症が活動している間、朝の採血と一緒にオーダーする。活動中かどうかは入院の合併症の記録から読む: 記録された <code>resolution_day</code> の朝まで (その採血が回復を示すので、経過は記録された結果で終わる)、消退の記録がなければ退院まで。日次ループが消退を記録するのは経過を宣言した合併症 (<code>sustained_state</code>) だけで、宣言した状態変数がどれも hold されていない最初の朝に記録し、<code>duration_days</code> = 消退日 - 発症日 とする。合併症が上乗せする炎症はその発熱であり、何も消退させない。一回限りの <code>state_impact</code> だけの合併症は退院までモニタリングする。採血ごとに一項目一結果の規則が適用される。臨床的根拠: Levi ら、英国血液学標準委員会 (BCSH) の DIC ガイドライン、Br J Haematol 2009 (PMID 19222477): 「It is important to repeat the tests to monitor the dynamically changing scenario based on laboratory results and clinical observations.」(検査結果と臨床所見に基づき、刻々と変わる病態を検査の反復で追うことが重要)。乱数は引かない (Issue #4175)。</td>
+<td><code>clinical_course/complication_monitoring.py</code> (<code>complications_monitored_on</code>, <code>record_complication_resolutions</code>)、<code>simulator/daily_loop.py::_place_complication_monitoring_orders</code></td>
+<td><code>tests/unit/modules/clinical_course/test_complication_monitoring_4175.py</code>、<code>tests/unit/simulator/test_complication_monitoring_while_active_4175.py</code>、corpus シナリオ <code>520_dic_monitoring_through_resolution</code></td>
+</tr>
 </tbody>
 </table>
 <h2 id="5-評価の範囲">5. 評価の範囲<a class="headerlink" href="#5-評価の範囲" title="Permanent link">&para;</a></h2>

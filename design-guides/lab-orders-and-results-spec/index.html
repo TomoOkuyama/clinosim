@@ -2598,6 +2598,11 @@
 <td><code>order/engine.py::lab_result_time</code> (<code>ed_collected</code>), <code>simulator/lab_pipeline.py::_run_lab_result_pipeline</code> (<code>ed_window</code>), <code>simulator/daily_loop.py::_Stay</code> (<code>ed_window</code>)</td>
 <td><code>tests/unit/modules/order/test_ed_collected_lab_turnaround_4099.py</code>, <code>tests/unit/simulator/test_ed_labs_not_deferred_4099.py</code></td>
 </tr>
+<tr>
+<td>A complication's monitoring labs (<code>monitoring_labs</code> of its protocol entry, the DIC panel of disseminated intravascular coagulation) are ordered with the morning labs from the day after its onset while the complication is active, read from the stay's complication record: through the morning of its recorded <code>resolution_day</code> (that draw shows the recovery, so the course ends on a documented result), and to discharge when no resolution is recorded. The daily loop records a resolution only for a complication with a declared course (<code>sustained_state</code>): on the first morning none of its declared state variables is held, with <code>duration_days</code> = resolution day - onset day; the inflammation a complication pushes is its fever and resolves nothing. A complication with only a one-time <code>state_impact</code> is monitored to discharge. The one-result-per-analyte rule of the draw applies. Clinical basis: Levi et al., British Committee for Standards in Haematology DIC guideline, Br J Haematol 2009 (PMID 19222477): "It is important to repeat the tests to monitor the dynamically changing scenario based on laboratory results and clinical observations." No random draw (Issue #4175).</td>
+<td><code>clinical_course/complication_monitoring.py</code> (<code>complications_monitored_on</code>, <code>record_complication_resolutions</code>), <code>simulator/daily_loop.py::_place_complication_monitoring_orders</code></td>
+<td><code>tests/unit/modules/clinical_course/test_complication_monitoring_4175.py</code>, <code>tests/unit/simulator/test_complication_monitoring_while_active_4175.py</code>, corpus scenario <code>520_dic_monitoring_through_resolution</code></td>
+</tr>
 </tbody>
 </table>
 <h2 id="5-eval-bounds">5. Eval bounds<a class="headerlink" href="#5-eval-bounds" title="Permanent link">&para;</a></h2>
