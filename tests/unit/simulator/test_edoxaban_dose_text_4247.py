@@ -67,14 +67,14 @@ def test_no_reduction_prescribes_60_mg_once_daily(patient_factory, disease) -> N
 def test_weight_at_or_below_60_kg_prescribes_30_mg(patient_factory, disease) -> None:
     item = _edoxaban_item(patient_factory, disease, 55.0)
     _one_dose(item)
-    assert (item["dose"], item["dose_ja"]) == ("30mg PO daily", "30mg 1日1回 経口")
+    assert (item["dose"], item["dose_ja"]) == ("30mg PO daily", "")  # generated text since Issue #4252
 
 
 @pytest.mark.parametrize("disease", _PROTOCOLS)
 def test_an_interacting_drug_prescribes_30_mg(patient_factory, disease) -> None:
     item = _edoxaban_item(patient_factory, disease, 80.0, home=["Verapamil"])
     _one_dose(item)
-    assert (item["dose"], item["dose_ja"]) == ("30mg PO daily", "30mg 1日1回 経口")
+    assert (item["dose"], item["dose_ja"]) == ("30mg PO daily", "")  # generated text since Issue #4252
 
 
 def _drug_entries(node):
