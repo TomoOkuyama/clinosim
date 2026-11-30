@@ -205,12 +205,13 @@ def _resolve_item_dose(
 @dataclass
 class _DischargeDraft:
     """The state one ``build_discharge_rx`` call builds its prescription in
-    (Issue #4189): the call's arguments the per-item checks read, the drug keys
-    a hold may name (``taken``), the protocol's discharge holds
+    (Issue #4189): the call's arguments the per-item checks and the source
+    steps read (``severity`` for the antithrombotic plan, Issue #4190), the
+    drug keys a hold may name (``taken``), the protocol's discharge holds
     (``protocol_held``), the home medications a ``home_dose: resume`` entry
     continues, and the draft itself: the items so far, their dedup keys and the
-    holds queued until the item list is final. The check functions below take
-    it as their first argument; it draws nothing."""
+    holds queued until the item list is final. The check functions and the
+    source steps below take it as their first argument; it draws nothing."""
 
     patient: PatientProfile
     disease_id: str
@@ -224,6 +225,7 @@ class _DischargeDraft:
     lactate_high: bool
     excluded_classes: frozenset[str]
     spared_classes: frozenset[str]
+    severity: str
     taken: frozenset[str]
     protocol_held: set[str]
     home_meds: list[Any]
@@ -625,6 +627,96 @@ def _add_chronic_continuation(state: _DischargeDraft) -> None:
         )
 
 
+def _add_continue_at_discharge(state: _DischargeDraft, rng: np.random.Generator) -> None:
+    """The protocol's drug categories flagged ``continue_at_discharge``
+    (Issue #4190 step 3): a stroke protocol's antithrombotic plan, else the
+    category's oral entries, at most one per exclusive class and each other
+    entry by its probability, drawn from the sub-RNG after the
+    ``discharge_oral`` selection. Each item passes ``_append_item``."""
+    # Issues #417 stage 1 / #437: continue_at_discharge — data-declared chronic
+    # continuation categories in disease YAML (e.g. cerebral_infarction's
+    # `drugs.anticoagulation` / `drugs.statin` / `drugs.antihypertensive` /
+    # `drugs.antiplatelet`). Prior to this loop those categories were dead
+    # data (no Python reader anywhere), so a patient admitted for
+    # cerebral_infarction without a matching chronic condition received an
+    # empty discharge prescription — verification (POP=8, seed=901,
+    # JP) confirmed 8/8 empty. Categories opt in via
+    # `continue_at_discharge: true`; this is the single reader.
+    #
+    # Cross-source exclusive-class de-duplication uses approach (a) — derive
+    # covered exclusive classes from `patient.chronic_conditions` via
+    # `chronic_medications.yaml`. If the chronic ICD already covers the same
+    # exclusive class (e.g. I48 → "anticoagulant"), the loop skips the block
+    # entirely so `patient.activator.derive_home_medications`' pick (transcribed above via
+    # patient.current_medications) remains the sole anticoagulant. Approach
+    # (a) is chosen over (a') "reverse-lookup from item strings" because
+    # `patient.current_medications` is a plain `list[str]` — reverse-lookup
+    # would require drug-name substring matching, which is the fragility
+    # documented in Issue #442. Known gap: same YAML declaring BOTH
+    # `discharge_oral` and a flagged category with overlapping exclusive
+    # classes is not covered by (a); no current disease has this shape (see
+    # PR body). Refs #442.
+    from clinosim.locale.loader import load_chronic_medications
+    from clinosim.modules._shared import select_with_exclusive_classes
+
+    _chronic_data = load_chronic_medications()
+    covered_exclusive_classes: set[str] = set()
+    for cond in getattr(state.patient, "chronic_conditions", None) or []:
+        code = getattr(cond, "code", cond) if not isinstance(cond, str) else cond
+        if not code:
+            continue
+        spec = _chronic_data.get(code) or _chronic_data.get(str(code).split(".")[0])
+        if not spec:
+            continue
+        covered_exclusive_classes.update(spec.get("exclusive_classes") or ())
+
+    for cat_name, block in (state.protocol.drugs or {}).items():
+        if cat_name == "discharge_oral":
+            continue  # already handled above
+        if not isinstance(block, dict):
+            continue
+        if not block.get("continue_at_discharge"):
+            continue
+        # Issue #3277: the antithrombotic blocks of a protocol's plan follow
+        # the plan (an anticoagulant for an indication, else aspirin) instead
+        # of every entry being added on top of each other.
+        from clinosim.simulator.antithrombotic_plan import discharge_specs
+
+        plan_specs = discharge_specs(
+            state.patient,
+            state.protocol,
+            cat_name,
+            severity=state.severity,
+            country_key=state.country_key,
+            encounter_id=state.encounter_id,
+            prescribed=[str(it.get("drug_name", "")) for it in state.items],
+        )
+        if plan_specs is not None:
+            for spec in plan_specs:
+                _append_item(state, spec, chronic_continuation=True)
+            continue
+        cat_exclusive = set(block.get("exclusive_classes") or ())
+        # Cross-source guard: chronic ICD already emitted a drug of this class.
+        if cat_exclusive & covered_exclusive_classes:
+            continue
+        cat_drug_list = block.get(state.country_key, [])
+        if isinstance(cat_drug_list, dict):
+            cat_drug_list = [cat_drug_list]
+        for picked in select_with_exclusive_classes(
+            cat_drug_list,
+            cat_exclusive,
+            rng,
+            independent_mode="bernoulli",
+            context=f"disease {state.disease_id!r} {cat_name} (continue_at_discharge)",
+        ):
+            # Discharge prescriptions are oral-only. Infusions (IV heparin
+            # bridge, IV nicardipine drip) are inpatient-only even when the
+            # category is flagged for continuation.
+            if str(picked.get("route", "PO")).upper() != "PO":
+                continue
+            _append_item(state, picked, chronic_continuation=True)
+
+
 def build_discharge_rx(
     patient: PatientProfile,
     disease_id: str,
@@ -768,6 +860,7 @@ def build_discharge_rx(
         lactate_high=lactate_high,
         excluded_classes=excluded_classes,
         spared_classes=spared_classes,
+        severity=severity,
         taken=taken,
         protocol_held=protocol_held,
         home_meds=home_meds,
@@ -778,88 +871,7 @@ def build_discharge_rx(
 
     _add_chronic_continuation(state)
 
-    # Issues #417 stage 1 / #437: continue_at_discharge — data-declared chronic
-    # continuation categories in disease YAML (e.g. cerebral_infarction's
-    # `drugs.anticoagulation` / `drugs.statin` / `drugs.antihypertensive` /
-    # `drugs.antiplatelet`). Prior to this loop those categories were dead
-    # data (no Python reader anywhere), so a patient admitted for
-    # cerebral_infarction without a matching chronic condition received an
-    # empty discharge prescription — verification (POP=8, seed=901,
-    # JP) confirmed 8/8 empty. Categories opt in via
-    # `continue_at_discharge: true`; this is the single reader.
-    #
-    # Cross-source exclusive-class de-duplication uses approach (a) — derive
-    # covered exclusive classes from `patient.chronic_conditions` via
-    # `chronic_medications.yaml`. If the chronic ICD already covers the same
-    # exclusive class (e.g. I48 → "anticoagulant"), the loop skips the block
-    # entirely so `patient.activator.derive_home_medications`' pick (transcribed above via
-    # patient.current_medications) remains the sole anticoagulant. Approach
-    # (a) is chosen over (a') "reverse-lookup from item strings" because
-    # `patient.current_medications` is a plain `list[str]` — reverse-lookup
-    # would require drug-name substring matching, which is the fragility
-    # documented in Issue #442. Known gap: same YAML declaring BOTH
-    # `discharge_oral` and a flagged category with overlapping exclusive
-    # classes is not covered by (a); no current disease has this shape (see
-    # PR body). Refs #442.
-    from clinosim.locale.loader import load_chronic_medications
-    from clinosim.modules._shared import select_with_exclusive_classes
-
-    _chronic_data = load_chronic_medications()
-    covered_exclusive_classes: set[str] = set()
-    for cond in getattr(patient, "chronic_conditions", None) or []:
-        code = getattr(cond, "code", cond) if not isinstance(cond, str) else cond
-        if not code:
-            continue
-        spec = _chronic_data.get(code) or _chronic_data.get(str(code).split(".")[0])
-        if not spec:
-            continue
-        covered_exclusive_classes.update(spec.get("exclusive_classes") or ())
-
-    for cat_name, block in (protocol.drugs or {}).items():
-        if cat_name == "discharge_oral":
-            continue  # already handled above
-        if not isinstance(block, dict):
-            continue
-        if not block.get("continue_at_discharge"):
-            continue
-        # Issue #3277: the antithrombotic blocks of a protocol's plan follow
-        # the plan (an anticoagulant for an indication, else aspirin) instead
-        # of every entry being added on top of each other.
-        from clinosim.simulator.antithrombotic_plan import discharge_specs
-
-        plan_specs = discharge_specs(
-            patient,
-            protocol,
-            cat_name,
-            severity=severity,
-            country_key=country_key,
-            encounter_id=encounter_id,
-            prescribed=[str(it.get("drug_name", "")) for it in items],
-        )
-        if plan_specs is not None:
-            for spec in plan_specs:
-                _append_item(state, spec, chronic_continuation=True)
-            continue
-        cat_exclusive = set(block.get("exclusive_classes") or ())
-        # Cross-source guard: chronic ICD already emitted a drug of this class.
-        if cat_exclusive & covered_exclusive_classes:
-            continue
-        cat_drug_list = block.get(country_key, [])
-        if isinstance(cat_drug_list, dict):
-            cat_drug_list = [cat_drug_list]
-        for picked in select_with_exclusive_classes(
-            cat_drug_list,
-            cat_exclusive,
-            rng,
-            independent_mode="bernoulli",
-            context=f"disease {disease_id!r} {cat_name} (continue_at_discharge)",
-        ):
-            # Discharge prescriptions are oral-only. Infusions (IV heparin
-            # bridge, IV nicardipine drip) are inpatient-only even when the
-            # category is flagged for continuation.
-            if str(picked.get("route", "PO")).upper() != "PO":
-                continue
-            _append_item(state, picked, chronic_continuation=True)
+    _add_continue_at_discharge(state, rng)
 
     # Issue #3864: the anticoagulant a complication started in hospital is
     # continued (``complication_actions.complication_discharge_specs``).
