@@ -3094,6 +3094,10 @@
 <td><code>clinosim/modules/clinical_course/complication_handlers/stop_orders.py</code> <code>complication_stop_orders(ctx, day, complication, action, onset)</code> / <code>log_anticoagulation_withhold(ctx, regimen_action, onset, reason_key, complication, blocker, stopped_on_day)</code> / <code>localize_complication_name(complication, lang)</code></td>
 <td>合併症の中止 action の中止マーカー (そのクラスの投与中の薬と予定の VTE 予防薬。<code>order.stop_marker</code> で作り、呼び出し側に返す) と、見送った治療量の抗凝固薬の safety-skip の記録。<code>ComplicationActionContext</code> (<code>still_running</code>、<code>dvt_prophylaxis_planned</code>、<code>protocol_drugs</code>、<code>log_safety_skip</code>) の上で動き、乱数は引かない (Issue #4184)。</td>
 </tr>
+<tr>
+<td><code>clinosim/modules/clinical_course/complication_handlers/treatment.py</code> <code>TREATMENT</code></td>
+<td>合併症アクション registry の handler 20: 合併症の中止 action の中止マーカー、治療の指示 (経口薬への導入期を伴う治療量の抗凝固、経口への切り替えを伴う PPI の静注、C. difficile の経口レジメン。出す時点で <code>ComplicationActionContext.gate_medication_orders_against</code> でゲートにかけ、<code>complication_treatment_seed</code> で投与を記録する)、頭蓋内出血による見送り。入院の乱数列からは引かない (Issue #4185)。</td>
+</tr>
 </tbody>
 </table>
 <h2 id="8-fhir-の組み立て-layer-4">8. FHIR の組み立て (Layer 4)<a class="headerlink" href="#8-fhir-の組み立て-layer-4" title="Permanent link">&para;</a></h2>

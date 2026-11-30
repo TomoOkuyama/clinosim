@@ -2576,6 +2576,11 @@
 <td><code>modules/renal/clearance.py</code> (<code>cockcroft_gault</code>); callers <code>modules/renal/renal_antibiotic_dose.py::creatinine_clearance</code>, <code>modules/prophylaxis/engine.py::_crcl_function</code></td>
 <td><code>tests/unit/modules/renal/test_one_cockcroft_gault_4136.py</code></td>
 </tr>
+<tr>
+<td>The treatment orders of a complication (the therapeutic anticoagulant with its parenteral lead-in and oral agent, the IV PPI with its oral step-down, the oral C. difficile regimen) and the stop markers of its stop actions are placed by the <code>clinical_course</code> complication action handler 20 (<code>complication_handlers/treatment.py</code>, Issue #4185), not by the day loop, and every treatment order is gated by <code>drug_safety</code> at placement through the stay's context (<code>ComplicationActionContext.gate_medication_orders_against</code>, over <code>medication_pipeline.apply_drug_safety_gate_to_orders</code>), checked against the home medications the step keeps and the running medication names (and, for the oral agent after a lead-in, the parenteral orders). The day loop runs only the registry for a triggered complication; order ids, intents, durations, <code>administer_from</code>, counters and the seed (<code>complication_treatment_seed</code>) are those of the day loop before the move. Draws nothing from the stay's stream.</td>
+<td><code>modules/clinical_course/complication_handlers/treatment.py</code> (<code>TREATMENT</code>); <code>simulator/daily_loop.py::_StayComplicationActions</code></td>
+<td><code>tests/unit/modules/clinical_course/test_complication_treatment_handler_4185.py</code></td>
+</tr>
 </tbody>
 </table>
 <h2 id="4-administrations">4. Administrations<a class="headerlink" href="#4-administrations" title="Permanent link">&para;</a></h2>

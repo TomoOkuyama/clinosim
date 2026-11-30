@@ -2576,6 +2576,11 @@
 <td><code>modules/renal/clearance.py</code>(<code>cockcroft_gault</code>)。呼び出し側 <code>modules/renal/renal_antibiotic_dose.py::creatinine_clearance</code>、<code>modules/prophylaxis/engine.py::_crcl_function</code></td>
 <td><code>tests/unit/modules/renal/test_one_cockcroft_gault_4136.py</code></td>
 </tr>
+<tr>
+<td>合併症の治療の指示 (非経口の導入期と経口薬を伴う治療量の抗凝固薬、経口への切り替えを伴う PPI の静注、C. difficile の経口レジメン) と、その中止 action の中止マーカーは、日次ループではなく <code>clinical_course</code> の合併症アクション handler 20 (<code>complication_handlers/treatment.py</code>、Issue #4185) が出す。治療の指示はすべて、出す時点で入院の context (<code>ComplicationActionContext.gate_medication_orders_against</code>、<code>medication_pipeline.apply_drug_safety_gate_to_orders</code> の上) を通じて <code>drug_safety</code> の安全ゲートにかけ、この段階が残す在宅薬と投与中の薬の名前 (導入期のあとの経口薬では非経口のオーダーも) と照合する。日次ループは発生した合併症について registry だけを実行する。オーダー id、意図文、期間、<code>administer_from</code>、カウンタ、seed (<code>complication_treatment_seed</code>) は移動前の日次ループと同じである。入院の乱数列からは引かない。</td>
+<td><code>modules/clinical_course/complication_handlers/treatment.py</code> (<code>TREATMENT</code>)。<code>simulator/daily_loop.py::_StayComplicationActions</code></td>
+<td><code>tests/unit/modules/clinical_course/test_complication_treatment_handler_4185.py</code></td>
+</tr>
 </tbody>
 </table>
 <h2 id="4-投与">4. 投与<a class="headerlink" href="#4-投与" title="Permanent link">&para;</a></h2>

@@ -3249,6 +3249,10 @@
 <td><code>clinosim/modules/clinical_course/complication_handlers/stop_orders.py</code> <code>complication_stop_orders(ctx, day, complication, action, onset)</code> / <code>log_anticoagulation_withhold(ctx, regimen_action, onset, reason_key, complication, blocker, stopped_on_day)</code> / <code>localize_complication_name(complication, lang)</code></td>
 <td>The stop markers of a complication's stop action (the running drugs of its classes and the planned VTE prophylaxis, built through <code>order.stop_marker</code>, returned to the caller) and the safety-skip record of a withheld therapeutic anticoagulant, over <code>ComplicationActionContext</code> (<code>still_running</code>, <code>dvt_prophylaxis_planned</code>, <code>protocol_drugs</code>, <code>log_safety_skip</code>); no draws (Issue #4184).</td>
 </tr>
+<tr>
+<td><code>clinosim/modules/clinical_course/complication_handlers/treatment.py</code> <code>TREATMENT</code></td>
+<td>Handler 20 of the complication action registry: the stop markers of a complication's stop actions, its treatment orders (therapeutic anticoagulation with a lead-in to an oral agent, the IV PPI with an oral step-down, the oral C. difficile regimen), gated at placement by <code>ComplicationActionContext.gate_medication_orders_against</code> and charted with <code>complication_treatment_seed</code>, and the intracranial-hemorrhage withhold; no draws from the stay's stream (Issue #4185).</td>
+</tr>
 </tbody>
 </table>
 <h2 id="8-fhir-building-layer-4">8. FHIR building (Layer 4)<a class="headerlink" href="#8-fhir-building-layer-4" title="Permanent link">&para;</a></h2>
