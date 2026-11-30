@@ -109,8 +109,7 @@ Domain-README files enumerate the per-family builders.
 - Every domain subpackage imports `lib.context.BundleContext` +
   shared fragment helpers. `lib/common.py` itself has no domain
   imports, but `lib/inline_bb.py` imports builder helpers from the
-  domain subpackages (and `lib/ed_reattribution.py` from
-  `encounters/`), so `lib/` as a whole is not a leaf.
+  domain subpackages, so `lib/` as a whole is not a leaf.
 - `heapq`, `json`, `os`, `re`, `tempfile`, `uuid` — standard library
   (serialisation + the external-merge NDJSON sort).
 

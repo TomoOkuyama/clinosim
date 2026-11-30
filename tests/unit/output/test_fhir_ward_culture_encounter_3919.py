@@ -12,7 +12,6 @@ import pytest
 from clinosim.modules.output.fhir_r4.encounters.encounter import resolve_encounter_id
 from clinosim.modules.output.fhir_r4.labs.microbiology import _bb_microbiology
 from clinosim.modules.output.fhir_r4.lib.context import BundleContext
-from clinosim.modules.output.fhir_r4.lib.ed_reattribution import reattribute_ed_phase_by_time
 
 pytestmark = pytest.mark.unit
 
@@ -62,10 +61,7 @@ def _routed(cultures: list[dict]) -> list[dict]:
         primary_enc_id=_IMP,
         patient_sex="M",
     )
-    out = _bb_microbiology(ctx)
-    for resource in out:  # the builder loop routes each resource right after it is built
-        reattribute_ed_phase_by_time(resource, ctx)
-    return out
+    return _bb_microbiology(ctx)  # the builder routes each resource (Issue #4193)
 
 
 def _result_refs(out: list[dict]) -> dict[str, set[str]]:

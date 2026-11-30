@@ -106,8 +106,7 @@ Procedure, Practitioner)、
 - `clinosim.log` — export 進捗 event。
 - 各 domain subpackage は `lib.context.BundleContext` + 共有 fragment
   helper を import。`lib/common.py` 自体は domain を import しないが、
-  `lib/inline_bb.py` は domain subpackage の builder helper を
-  (`lib/ed_reattribution.py` は `encounters/` を) import するため、
+  `lib/inline_bb.py` は domain subpackage の builder helper を import するため、
   `lib/` 全体は leaf ではない。
 - `heapq`, `json`, `os`, `re`, `tempfile`, `uuid` — 標準ライブラリ
   (serialization + 外部 merge による NDJSON sort)。

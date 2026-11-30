@@ -70,9 +70,10 @@ class BundleContext:
     # are dated at first recording); empty when unknown.
     first_seen: dict[str, str] = field(default_factory=dict)
     # Issue #4192: the record's encounter attribution (the IMP encounter of a
-    # via-ED admission, its ED bridge encounter and the ED window), built once
-    # by ``_build_bundle`` before the builders run; the ED re-attribution
-    # walker and the vital-sign encounter helpers read it. ``None`` when the
+    # via-ED admission, its ED bridge encounter, the ED window and the ED
+    # physician), built once by ``_build_bundle`` before the builders run; the
+    # builders of ED-routed resources (Issues #4193, #4234) and the vital-sign
+    # encounter helpers read it. ``None`` when the
     # caller did not fill it (unit tests, audit plug-ins): the first reader
     # builds it from ``record`` and stores it here.
     encounter_attribution: EncounterAttribution | None = None

@@ -1,5 +1,5 @@
-"""N-3 fix: re-route ED-period child resources from IMP encounter to the
-synthesized ``-ED`` bridge Encounter.
+"""N-3 fix: attribute ED-period child resources to the synthesized ``-ED``
+bridge Encounter instead of the IMP encounter.
 
 Background (CY7-05, 2026-07-11): when a CIF inpatient encounter has
 ``admit_source=EMD`` (admitted via emergency department), the FHIR adapter
@@ -28,17 +28,17 @@ GCS scored from it) are emitted on the ED bridge through
 **Time trigger for orders, results, doses and procedures** (Issue #3672).
 A resource earlier than an Encounter's start is not part of that Encounter.
 Observation, ServiceRequest, DiagnosticReport, MedicationRequest,
-MedicationAdministration and Procedure whose own clinical time falls in the
-ED window ``ed_phase_window(admission)``, ``[start, end)``, of a via-ED
-admission are routed to the bridge by :func:`reattribute_ed_phase_by_time`
-(no CIF flag, no RNG). The clinical time is the resource's own time (a lab
-drawn in the ED and resulted after admission goes to the ED), not its
-issue / result time.
-
-The ImagingStudy is routed by its ``started`` time, and the imaging-report
-Composition (LOINC 18748-4) by the start of the ImagingStudy it describes (its
-own ``date`` is the report time, after the study). A MedicationAdministration
-carries its Encounter in ``context`` (Issue #3866).
+MedicationAdministration, Procedure and ImagingStudy whose own clinical time
+falls in the ED window ``ed_phase_window(admission)``, ``[start, end)``, of a
+via-ED admission reference the bridge (no CIF flag, no RNG). The clinical time
+is the resource's own time (a lab drawn in the ED and resulted after admission
+goes to the ED), not its issue / result time: the effective / collection time
+of a result, the ``authoredOn`` of an order, the administration time of a dose,
+the start of a procedure and the ``started`` of an ImagingStudy. The
+imaging-report Composition (LOINC 18748-4) follows the start of the
+ImagingStudy it describes (its own ``date`` is the report time, after the
+study). A MedicationAdministration carries its Encounter in ``context``
+(Issue #3866).
 
 **Why other documents stay type-routed:** an earlier draft routed documents by
 timestamp too. Testing against the p=200 s800 baseline showed CIF timestamps
@@ -48,34 +48,22 @@ are stamped at 08:00 (which happens to land in the ED window preceding an
 Composition / DocumentReference keep their doc-type routing only (imaging
 reports excepted, above).
 
-Idempotent: only rewrites when the current reference matches the IMP id
-exactly, so re-running the walker (or running it against already-attributed
-data) does nothing.
-
-**Attribution index** (Issue #4192). What the walker decides with — the IMP
-id of a via-ED admission, its bridge id and the ED window — is computed once
-per record into an :class:`EncounterAttribution`, stored on
+**Attribution index** (Issue #4192). The IMP id of a via-ED admission, its
+bridge id, the ED window and the stay's ED physician are computed once per
+record into an :class:`EncounterAttribution`, stored on
 ``BundleContext.encounter_attribution``; its ``encounter_for`` gives the
-encounter id the walker leaves on a resource the builders attached to the
-IMP encounter. Each rewrite counts ``fhir.ed_reattribution.by_time``
-(``clinosim.fired_counters``), so the step that lets the builders ask
-``encounter_for`` can show the walker firing zero times before it is deleted.
+encounter id of a resource the builders would attach to the IMP encounter.
 
-**Builders set the encounter** (Issue #4193). The builders of results,
-reports, imaging studies and reports, doses, procedures and the ED documents
-call :func:`attributed_encounter_id` with the clinical time (or document type)
-they emit, so the walker rewrites none of them; the document walker
-(``reattribute_encounter_to_ed_bridge``, which never fired: the document
-engine writes both ED notes on the bridge) is gone.
-
-**Orders name the ED physician in their builders** (Issue #4234). The
-MedicationRequest and ServiceRequest builders call :func:`attributed_order`,
-which also gives the requester: an order of the ED phase is requested by the
-stay's ED physician (Issue #3888). The builders write it before
-``_finalize_resource``, so its reference carries the Practitioner ``display``
-like every other one (the walker, which renamed it after the display fill,
-left it without one). The vital-sign, nursing-score and rehabilitation-session
-builders call :func:`attributed_encounter_id` too.
+**Builders set the encounter** (Issues #4193, #4234). Every builder of a
+routed resource calls :func:`attributed_encounter_id` with the clinical time
+(or document type) it emits; the order builders (MedicationRequest,
+ServiceRequest) call :func:`attributed_order`, which also names the stay's ED
+physician as the requester of an order of the ED phase (Issue #3888). The
+builders write both before ``_finalize_resource``, so the requester carries
+the Practitioner ``display`` like every other Practitioner reference. The
+post-build walkers that rewrote the encounter of a built resource (by document
+type and by time) are gone; ``tests/unit/output/test_builder_encounter_attribution_4193.py``
+keeps the rule as an invariant over forced via-ED stays.
 """
 
 from __future__ import annotations
@@ -88,7 +76,6 @@ from typing import Any
 from clinosim.fired_counters import count
 from clinosim.modules._shared import ED_TRIAGE_DATA_SOURCE, admitted_via_ed, get_attr_or_key
 from clinosim.modules.document.narrative.registry import document_loinc
-from clinosim.modules.output.fhir_r4.encounters.encounter import resolve_encounter_id
 from clinosim.modules.triage.engine import ed_bridge_encounter_id, ed_phase_window
 
 # LOINC codes that semantically belong to the ED stay (the document types
@@ -192,18 +179,6 @@ _TIME_ROUTED_TYPES: frozenset[str] = frozenset(
 # The imaging report Composition (LOINC 18748-4) is routed by the start of the
 # ImagingStudy it describes, not by its own (report-issue) date.
 _IMAGING_REPORT_LOINC = "18748-4"
-_IMAGING_STUDY_REF_PREFIX = "ImagingStudy/"
-# Clinical-time fields in precedence order: (top-level field, Period field).
-_CLINICAL_TIME_FIELDS: tuple[tuple[str, str | None], ...] = (
-    ("effectiveDateTime", None),
-    ("effectivePeriod", "start"),
-    ("effectiveInstant", None),
-    ("performedDateTime", None),
-    ("performedPeriod", "start"),
-    ("authoredOn", None),
-    ("occurrenceDateTime", None),
-    ("started", None),
-)
 _TZ_TAIL_RE = re.compile(r"(Z|[+-]\d{2}:?\d{2})$")
 
 
@@ -359,121 +334,7 @@ def attributed_order(
     return routed, requester_id
 
 
-def _clinical_time(resource: dict) -> datetime | None:
-    for field, sub in _CLINICAL_TIME_FIELDS:
-        v = resource.get(field)
-        if sub is not None:
-            v = v.get(sub) if isinstance(v, dict) else None
-        parsed = _naive_local(v)
-        if parsed is not None:
-            return parsed
-    return None
-
-
-def _encounter_field(resource: dict) -> str:
-    """The element carrying a resource's Encounter reference: R4
-    ``MedicationAdministration`` uses ``context``, the others ``encounter``."""
-    return "context" if resource.get("resourceType") == "MedicationAdministration" else "encounter"
-
-
 def imaging_study_start(study: Any) -> datetime | None:
     """The start of a CIF imaging study (``started_datetime``, naive), the clinical
     time of the study's imaging-report Composition (Issue #3866)."""
     return _as_datetime(get_attr_or_key(study, "started_datetime", None))
-
-
-def _imaging_study_starts(ctx: Any) -> dict[str, datetime]:
-    """FHIR ImagingStudy id -> start of the record's imaging studies, cached on ctx."""
-    cached = getattr(ctx, "_imaging_study_starts_cache", None)
-    if cached is not None:
-        return cached
-    from clinosim.modules.output.fhir_r4.labs.imaging_study import imaging_study_id_for_cif_study_id
-
-    starts: dict[str, datetime] = {}
-    ext = ctx.record.get("extensions") if isinstance(ctx.record, dict) else None
-    for study in (ext or {}).get("imaging") or []:
-        sid = str(get_attr_or_key(study, "study_id", "") or "")
-        at = imaging_study_start(study)
-        if sid and at is not None:
-            starts[imaging_study_id_for_cif_study_id(sid)] = at
-    try:
-        ctx._imaging_study_starts_cache = starts  # noqa: SLF001
-    except AttributeError:
-        pass
-    return starts
-
-
-def _imaging_report_time(resource: dict, ctx: Any) -> datetime | None:
-    """Start of the ImagingStudy an imaging-report Composition describes
-    (None for any other resource or an unlinked report)."""
-    if resource.get("resourceType") != "Composition":
-        return None
-    if not any(c.get("code") == _IMAGING_REPORT_LOINC for c in (resource.get("type") or {}).get("coding") or []):
-        return None
-    starts = _imaging_study_starts(ctx)
-    for section in resource.get("section") or []:
-        for ref in section.get("entry") or []:
-            r = str(ref.get("reference", "")) if isinstance(ref, dict) else ""
-            if r.startswith(_IMAGING_STUDY_REF_PREFIX) and r[len(_IMAGING_STUDY_REF_PREFIX) :] in starts:
-                return starts[r[len(_IMAGING_STUDY_REF_PREFIX) :]]
-    return None
-
-
-def reattribute_ed_phase_by_time(resource: dict, ctx: Any) -> None:
-    """Route an order, result, dose or procedure dated in the ED window of a
-    via-ED admission from the IMP Encounter to the ``-ED`` bridge
-    (Issue #3672). Idempotent; resources without a parsable clinical time,
-    documents, and anything already routed elsewhere stay untouched."""
-    imaging_report_at = _imaging_report_time(resource, ctx)
-    if resource.get("resourceType") not in _TIME_ROUTED_TYPES and imaging_report_at is None:
-        return
-    att = encounter_attribution(ctx)
-    imp_id = att.imp_id
-    if imp_id is None:
-        return
-    enc_ref = resource.get(_encounter_field(resource))
-    imp_ref = f"Encounter/{resolve_encounter_id(imp_id)}"
-    if not isinstance(enc_ref, dict) or enc_ref.get("reference") != imp_ref:
-        return
-    window = att.ed_window
-    if window is None:
-        return
-    t = imaging_report_at if imaging_report_at is not None else _clinical_time(resource)
-    if not time_in_ed_window(window, t):
-        return
-    enc_ref["reference"] = f"Encounter/{resolve_encounter_id(ed_bridge_encounter_id(imp_id))}"
-    count("fhir.ed_reattribution.by_time")
-    _name_ed_physician_as_requester(resource, ctx)
-
-
-# Orders carry the ordering physician in ``requester``. MedicationRequest.recorder
-# (medications.py) and the ServiceRequest.performer fallback (service_request.py)
-# repeat that same Practitioner when no other one is known.
-_REQUESTER_MIRROR_FIELDS: dict[str, str] = {"MedicationRequest": "recorder", "ServiceRequest": "performer"}
-
-
-def _ed_physician_id(ctx: Any) -> str:
-    """``ed_physician_id`` of the via-ED IMP encounter ('' when unset)."""
-    return str(get_attr_or_key(ctx.record["encounters"][0], "ed_physician_id", "") or "")
-
-
-def _name_ed_physician_as_requester(resource: dict, ctx: Any) -> None:
-    """An order re-routed to the ED bridge is requested by the stay's ED physician
-    (the bridge Encounter's attender, Issue #3888), not by the inpatient
-    attending whose name the order carries. The reference form is the one the
-    order builders emit. No ED physician recorded: left unchanged."""
-    rtype = resource.get("resourceType")
-    if rtype not in _REQUESTER_MIRROR_FIELDS:
-        return
-    ed_doc = _ed_physician_id(ctx)
-    requester = resource.get("requester")
-    if not ed_doc or not isinstance(requester, dict):
-        return
-    new_ref = {"reference": f"Practitioner/{ed_doc}"}
-    mirror = _REQUESTER_MIRROR_FIELDS[rtype]
-    value = resource.get(mirror)
-    if rtype == "MedicationRequest" and value == requester:
-        resource[mirror] = dict(new_ref)
-    elif rtype == "ServiceRequest" and value == [requester]:
-        resource[mirror] = [dict(new_ref)]
-    resource["requester"] = new_ref
