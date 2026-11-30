@@ -15,7 +15,18 @@ status が異なる場合 (`active`、narrow / 中止された
 [`antibiotic`](../../../antibiotic/README.ja.md) regimen の
 `stopped` 等)、元の status は
 `note[]` text に保持される (Issue #3130: 定義のない `urn:` extension は
-eCS profile で許可されない。`statusReason` は emit しない)。
+eCS profile で許可されない)。
+
+中止されたリクエストは中止の理由を述べる (Issue #4300): 中止マーカーが
+`stops_order_id` で指すオーダーのリクエストは、マーカーの `stop_reason` の
+文言 (`fhir_emit_text.medication_stop_reason_<key>`、国の言語、なければ英語)
+を、`status` が `stopped` のときに限り `statusReason.text` に持つ。コードは
+emit しない: HL7 `medicationrequest-status-reason` コードシステムに、出血・
+方針・切り替えによる中止を表す概念がない。eCS profile が `status` を
+`completed` に固定する JP では、理由は実際の状態の note の隣の note
+(「理由: ...」) とし、`statusReason` は出さない (`completed` の理由は
+status と矛盾するため)。オーダーを指さないマーカー (`admission_hold`、
+enricher が置かなかった保留中の予防投与) は理由を与えない。
 
 体重 / 体表面積あたりの処方 ("45mg/kg"、"15-20mg/kg IV q12h") は投与する
 絶対量を記載する (Issue #2991): `doseQuantity` は処方量 × 患者 profile の

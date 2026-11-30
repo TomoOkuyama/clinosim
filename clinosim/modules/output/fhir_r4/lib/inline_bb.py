@@ -69,6 +69,7 @@ from clinosim.modules.output.fhir_r4.medications.medications import (
     _build_medication_admin,
     _build_medication_request,
     _resolve_mr_id,
+    stop_reasons_by_stopped_order,
 )
 from clinosim.modules.output.fhir_r4.procedures.procedures import (
     PROCEDURE_KEY_SYSTEM,
@@ -435,6 +436,8 @@ def _bb_medication_requests(ctx: BundleContext) -> list[dict]:
     # `min(admin) − 1 min` when a day-N add-on order was authored later than
     # the day-N MAR admin grid (see `_clamp_authored_to_earliest_admin`).
     _earliest_admin_by_oid = _build_earliest_admin_map(ctx.record.get("medication_administrations", []) or [])
+    # Issue #4300: the reason of the stop marker that stops each order.
+    _stop_reasons = stop_reasons_by_stopped_order(ctx.record.get("orders", []) or [])
     for order in ctx.record.get("orders", []):
         if order.get("order_type") == "medication":
             if not (order.get("display_name") or "").strip():
@@ -473,6 +476,7 @@ def _bb_medication_requests(ctx: BundleContext) -> list[dict]:
                     earliest_admin_dt=_earliest_admin_by_oid.get(_oid, ""),
                     body=_encounter_body(ctx, order.get("encounter_id", "") or ctx.primary_enc_id),
                     attribution=encounter_attribution(ctx),
+                    stop_reason=_stop_reasons.get(_oid, ""),
                 )
             )
     # Issue #4083: every CIF order is its own request; none is folded into

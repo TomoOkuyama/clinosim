@@ -30,7 +30,7 @@ from clinosim.locale.localized import localized
 from clinosim.modules._shared import get_attr_or_key
 from clinosim.modules.diagnosis.nonspecific_codes import is_visit_reason_zcode
 from clinosim.modules.order.absolute_dose import is_continuous_infusion
-from clinosim.modules.order.stop_marker import is_stop_order_id
+from clinosim.modules.order.stop_marker import STOP_REASONS, is_stop_marker_lenient, is_stop_order_id
 from clinosim.modules.output.fhir_r4.demographics.patient import patient_ref
 from clinosim.modules.output.fhir_r4.encounters.encounter import encounter_ref
 from clinosim.modules.output.fhir_r4.lib.common import dual_slot_concept
@@ -897,6 +897,53 @@ def _resolve_mr_status_and_intent(
     return status_val, intent_val, is_stop_order
 
 
+def stop_reasons_by_stopped_order(orders: list[dict]) -> dict[str, str]:
+    """``{stopped order id: stop_reason}`` from the stop markers of ``orders`` (Issue #4300).
+
+    A marker names the order it stops in ``stops_order_id`` and why in
+    ``stop_reason``. A marker that names no order (``admission_hold``: the home
+    medication is not ordered in the stay; a held prophylaxis the enricher did
+    not place) or carries no reason adds nothing. The first marker of an order wins.
+    """
+    reasons: dict[str, str] = {}
+    for order in orders:
+        if not is_stop_marker_lenient(order):
+            continue
+        stopped, reason = str(order.get("stops_order_id") or ""), str(order.get("stop_reason") or "")
+        count("stop_marker.fhir_medication_request.reason_marker", when=bool(stopped and reason))
+        if stopped and reason:
+            reasons.setdefault(stopped, reason)
+    return reasons
+
+
+def _apply_mr_stop_reason(resource: dict[str, Any], stop_reason: str, country: str) -> None:
+    """State why a stopped MedicationRequest was stopped (Issue #4300).
+
+    The text is the phrase of ``stop_reason`` (``fhir_emit_text.medication_stop_reason_<key>``)
+    in the country's language, English where that language has none. No code is
+    emitted: no concept of the HL7 ``medicationrequest-status-reason`` code
+    system says why a drug is stopped by a bleed, a plan or a switch.
+
+    Only a request whose ``status`` is ``stopped`` gets it, so ``status`` and
+    ``statusReason`` agree. Where the profile pins ``status`` to ``completed``
+    (JP-CLINS eCS) the reason goes in a note beside the actual-state note,
+    never in ``statusReason``, which would give a reason for ``completed``.
+    """
+    if not stop_reason or stop_reason not in STOP_REASONS or resource.get("status") != "stopped":
+        return
+    lang = lang_for(country)
+    text = t(f"fhir_emit_text.medication_stop_reason_{stop_reason}", lang)
+    if not text:
+        return
+    if country_profile(country).uses("jp_clins"):
+        resource.setdefault("note", []).append(
+            {"text": t("fhir_emit_text.medication_stop_reason_note", lang, reason=text)}
+        )
+    else:
+        resource["statusReason"] = {"text": text}
+    count(f"stop_marker.fhir_medication_request.reason_emitted.{stop_reason}")
+
+
 def _build_mr_dispense_request(
     order: dict,
     authored: str,
@@ -1004,11 +1051,15 @@ def _build_medication_request(
     earliest_admin_dt: str = "",
     body: tuple[float, float] | None = None,
     attribution: EncounterAttribution | None = None,
+    stop_reason: str = "",
 ) -> dict:
     """Build FHIR MedicationRequest resource.
 
     ``body`` is the patient's ``(height_cm, weight_kg)``, from which a per-kg /
     per-m² dose is stated as the absolute amount (Issue #2991).
+
+    ``stop_reason`` is the reason of the stop marker that stops this order
+    (``stop_reasons_by_stopped_order``); a stopped request states it (Issue #4300).
 
     The encounter and the requester (with the recorder that repeats it) are the
     ones ``attribution`` gives for ``authoredOn`` (``attributed_order``): an
@@ -1197,6 +1248,7 @@ def _build_medication_request(
     _notes = _build_mr_notes(order, _is_stop_order)
     if _notes:
         resource["note"] = _notes
+    _apply_mr_stop_reason(resource, stop_reason, country)
 
     _apply_rxnorm_scd(resource, country)
     return resource

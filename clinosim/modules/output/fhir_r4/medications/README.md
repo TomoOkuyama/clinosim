@@ -16,8 +16,19 @@ the builder-set status differs (e.g. `active`, or `stopped` for a
 narrowed / discontinued
 [`antibiotic`](../../../antibiotic/README.md) regimen), the original
 status is preserved in a `note[]` text (Issue #3130: an undefined
-`urn:` extension is not allowed by the eCS profile; no `statusReason` is
-emitted).
+`urn:` extension is not allowed by the eCS profile).
+
+A stopped request states why it was stopped (Issue #4300): the request of
+an order a stop marker names in `stops_order_id` carries the phrase of the
+marker's `stop_reason` (`fhir_emit_text.medication_stop_reason_<key>`, in the
+country's language, English where it has none) as `statusReason.text`, only
+when its `status` is `stopped`. No code is emitted: no concept of the HL7
+`medicationrequest-status-reason` code system says why a drug is stopped by a
+bleed, a plan or a switch. In JP, where the eCS profile pins `status` to
+`completed`, the reason is a note ("理由: ...") beside the actual-state
+note and `statusReason` is absent, because a reason for `completed` would
+contradict the status. A marker that names no order (`admission_hold`, a held
+prophylaxis the enricher did not place) gives no reason.
 
 A per-kg / per-m² prescription ("45mg/kg", "15-20mg/kg IV q12h") states
 the amount to give (Issue #2991): `doseQuantity` is the written dose x

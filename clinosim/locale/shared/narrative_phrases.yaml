@@ -4668,6 +4668,31 @@ fhir_emit_text:
   rehab_session_declined:
     ja: "患者がリハビリテーションの実施を拒否"
     en: "Patient declined the session"
+  # Issue #4300: why a stopped MedicationRequest was stopped, one phrase per
+  # key of ``order.stop_marker.STOP_REASONS`` (a guard test covers every key in
+  # en and ja). ``medication_stop_reason_note`` carries it in the JP note, where
+  # ``status`` is pinned to "completed".
+  medication_stop_reason_archetype_switch:
+    ja: "病態の経過に伴う治療の切り替えのため中止"
+    en: "Stopped as the treatment changed with the course of the disease"
+  medication_stop_reason_antithrombotic_plan:
+    ja: "抗血栓療法の方針に基づき中止"
+    en: "Stopped under the antithrombotic plan of the stay"
+  medication_stop_reason_complication_hold:
+    ja: "合併症（出血）のため保留"
+    en: "Held because of a complication (bleeding)"
+  medication_stop_reason_complication_stop:
+    ja: "合併症のため中止"
+    en: "Stopped because of a complication"
+  medication_stop_reason_interaction_yield:
+    ja: "併用する薬剤との相互作用のため中止"
+    en: "Stopped because of an interaction with another drug that is continued"
+  medication_stop_reason_admission_hold:
+    ja: "入院時に保留"
+    en: "Held on admission"
+  medication_stop_reason_note:
+    ja: "理由: {reason}"
+    en: "Reason: {reason}"
   section_title_suffix:
     ja: "セクション"
     en: " section"
