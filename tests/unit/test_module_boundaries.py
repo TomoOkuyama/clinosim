@@ -457,6 +457,17 @@ def test_no_rule_total_exceeds_its_stored_total(kind: str) -> None:
     )
 
 
+@pytest.mark.parametrize("kind", mb.KINDS)
+def test_every_rule_total_is_zero(kind: str) -> None:
+    found = dict(mb.current_scan()[kind])
+    assert mb.load_baseline()["totals"][kind] == 0
+    assert not found, (
+        f"{mb.RULES[kind]} — {kind} must stay at 0, found: {sorted(found)}. "
+        "Import the owner's public API, move the logic to the owning module, or read another "
+        "module's data through its accessor (implementation-rules, Module boundaries)."
+    )
+
+
 def test_new_content_keys_are_reported() -> None:
     verdict = mb.compare(mb.load_baseline(), mb.current_scan())
     if verdict.new_keys:

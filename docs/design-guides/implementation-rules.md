@@ -186,6 +186,10 @@ the baseline in a feature change; the stored totals are lowered by
 total. `python -m tests.unit.module_boundaries --clusters 10` prints the
 totals and the ten largest `<importing package> -> <target>` clusters per rule.
 
+All six totals are 0, and the test asserts it: a new violation is not
+recorded in the baseline, it is removed (import the owner's public API, move
+the logic to the owning module, or read the data through the owner's accessor).
+
 ## 3. Determinism (AD-16 / AD-59) — absolute rules
 
 **Normative spec:** [`determinism-and-rng-spec.md`](determinism-and-rng-spec.md) defines the generator factory, seed derivation, RNG-neutral changes and clock rules, with their guards. Below is a summary.

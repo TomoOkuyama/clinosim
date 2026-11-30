@@ -119,8 +119,8 @@ and counted by `tests/unit/test_module_boundaries.py`:
 5. `clinosim/eval/` and `clinosim/audit/` do not import `clinosim.simulator`;
 6. no package builds a path into another package's `reference_data` directory.
 
-Existing violations are recorded as totals per rule; a total may fall but not
-rise. `python -m tests.unit.module_boundaries --clusters 10` prints today's
-totals and the largest `<importing package> -> <target>` clusters per rule.
+Every rule's total is 0 and the test asserts it.
+`python -m tests.unit.module_boundaries --clusters 10` prints today's totals
+and the largest `<importing package> -> <target>` clusters per rule.
 
 ---

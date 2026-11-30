@@ -1,57 +1,18 @@
 {
   "entries": {
-    "foreign_reference_data": {
-      "foreign_reference_data::_document_loinc_from_yaml::Path(__file__).resolve().parents[1] / 'document' / 'reference_data' / 'document_type_specs.yaml'": 1,
-      "foreign_reference_data::_imaging_loinc_by_english_name::_LOCALE_DIR.parent / 'modules' / 'imaging' / 'reference_data' / 'body_sites.yaml'": 1
-    },
+    "foreign_reference_data": {},
     "foundation_imports": {},
-    "module_to_simulator": {
-      "module_to_simulator::_derive_true_labs_for_patient::from clinosim.simulator.lab_pipeline import patient_true_labs": 1,
-      "module_to_simulator::_relate_egfr_on_the_day::from clinosim.simulator.lab_pipeline import relate_egfr_to_creatinine": 1
-    },
+    "module_to_simulator": {},
     "output_to_simulator": {},
-    "private_cross_package": {
-      "private_cross_package::<module>::from clinosim.locale.free_text import _DOSAGE_PATTERNS_CACHE": 1,
-      "private_cross_package::<module>::from clinosim.locale.free_text import _DRUG_PATTERNS_CACHE": 1,
-      "private_cross_package::<module>::from clinosim.locale.free_text import _drug_name_patterns": 1,
-      "private_cross_package::<module>::from clinosim.locale.free_text import _localize_dosage_terms": 1,
-      "private_cross_package::<module>::from clinosim.locale.free_text import _localize_drug_name": 1,
-      "private_cross_package::<module>::from clinosim.locale.free_text import _localize_rate_adjustment": 1,
-      "private_cross_package::<module>::from clinosim.locale.free_text import _split_rate_adjustment_suffix": 1,
-      "private_cross_package::<module>::from clinosim.modules.allergy.engine import _make_nka": 1,
-      "private_cross_package::<module>::from clinosim.modules.clinical_course._complication_risk_conditions import ComplicationContext": 1,
-      "private_cross_package::<module>::from clinosim.modules.clinical_course._complication_risk_conditions import in_drug_class": 1,
-      "private_cross_package::<module>::from clinosim.modules.disease.localization import _country_to_yaml_key": 3,
-      "private_cross_package::<module>::from clinosim.modules.disease.localization import _disease_chief_complaint": 1,
-      "private_cross_package::<module>::from clinosim.modules.disease.localization import _disease_chief_complaint_ja": 1,
-      "private_cross_package::<module>::from clinosim.modules.disease.localization import _disease_to_department": 1,
-      "private_cross_package::<module>::from clinosim.modules.disease.severity import _evaluate_condition": 1,
-      "private_cross_package::<module>::from clinosim.modules.imaging.engine import _resolve_imaging_procedure_code_key": 2,
-      "private_cross_package::MedicationPlanRules._known_classes::from clinosim.codes.drugs import _raw_catalog": 1,
-      "private_cross_package::_add_base_chronic_meds_for_new_icd::from clinosim.modules.patient.activator import _derive_home_medications": 1,
-      "private_cross_package::_antibiogram_firing_proof_checks::from clinosim.modules.hai.enricher import _append_hai_culture": 1,
-      "private_cross_package::_build_imaging_study::from clinosim.modules.imaging.engine import _resolve_imaging_procedure_code_key": 1,
-      "private_cross_package::_dose_windows::from clinosim.modules.immunization.engine import _parse": 1,
-      "private_cross_package::_fhir_text_table::from clinosim.locale.table import _section": 1,
-      "private_cross_package::_log_treatment_change::from clinosim.locale.free_text import _localize_drug_name": 1,
-      "private_cross_package::_promote_stroke_sequela_at_discharge::from clinosim.modules.patient._severity_activation import I69_1_STAGE_WEIGHTS": 1,
-      "private_cross_package::_promote_stroke_sequela_at_discharge::from clinosim.modules.patient._severity_activation import I69_3_STAGES": 1,
-      "private_cross_package::_promote_stroke_sequela_at_discharge::from clinosim.modules.patient._severity_activation import I69_3_STAGE_WEIGHTS": 1,
-      "private_cross_package::_proof_triage_levels_1_and_5_ratio_min::from clinosim.modules.triage.audit import _build_triage_severity_proof": 1,
-      "private_cross_package::_run_check_narratives::from clinosim.types.config import _PATIENT_PROFILE_DIR": 1,
-      "private_cross_package::_run_regenerate_goldens::from clinosim.types.config import _PATIENT_PROFILE_DIR": 1,
-      "private_cross_package::drop_legacy_duplicate_imaging::from clinosim.modules.imaging.engine import _body_site_key_from_snomed": 1,
-      "private_cross_package::enrich_discontinue_flip::from clinosim.locale.free_text import _localize_drug_name": 1,
-      "private_cross_package::imaging_study_keys::from clinosim.modules.imaging.engine import _body_site_key_from_snomed": 1
-    },
+    "private_cross_package": {},
     "qa_to_simulator": {}
   },
   "totals": {
-    "foreign_reference_data": 2,
+    "foreign_reference_data": 0,
     "foundation_imports": 0,
-    "module_to_simulator": 2,
+    "module_to_simulator": 0,
     "output_to_simulator": 0,
-    "private_cross_package": 35,
+    "private_cross_package": 0,
     "qa_to_simulator": 0
   }
 }
