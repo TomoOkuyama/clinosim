@@ -274,6 +274,8 @@ Eight YAML files plus the drug catalog:
   with `acs_antithrombotic_plan` (acute MI), to the in-stay orders
   (`acs_plan_action`: aspirin / clopidogrel kept with the plan's caution,
   another P2Y12 inhibitor switched to clopidogrel).
+  Issue #4284 adds DOAC+DOAC, reconciled at discharge and listed in
+  `discharge_reconciliation_keeps_taken` (the agent the patient takes stays).
 - `reference_data/disease_contraindications.yaml` — drug class ×
   chronic-disease rules (7 rules: NSAID in heart failure / cirrhosis /
   CKD stage 4-5 by ICD prefix / CKD stage 4-5 by stage, metformin in

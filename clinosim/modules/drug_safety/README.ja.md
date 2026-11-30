@@ -255,6 +255,8 @@ YAML 8 ファイル + 薬剤カタログ:
   プロトコル (急性心筋梗塞) の入院中オーダー (`acs_plan_action`: アスピリン・
   クロピドグレルは plan の注意付きで継続、他の P2Y12 阻害薬はクロピドグレルに
   切替) に適用する。
+  Issue #4284 で DOAC+DOAC を追加。退院処方で照合し、
+  `discharge_reconciliation_keeps_taken` に載る (患者が服用している薬を残す)。
 - `reference_data/disease_contraindications.yaml` — 薬剤 class ×
   慢性疾患 rule (7 rule: 心不全 / 肝硬変 / CKD stage 4-5 (ICD prefix) /
   CKD stage 4-5 (stage 指定) での NSAID、CKD stage 3b-5 での
