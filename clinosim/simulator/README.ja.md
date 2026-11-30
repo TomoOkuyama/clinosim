@@ -209,6 +209,9 @@ clinosim/simulator/
                          から決める (Issue #3269)。R65.2x の重症度は
                          A41.x 感染症の後に続く副傷病コードとして記録する
                          (Issue #3448)
+  emergency.py (検査・治療) ED 受診のオーダーは 3 つの名前付きステップがこの順に受診の乱数列で作る:
+                         _ed_lab_orders (検査オーダーとその結果、検査オーダーごとのサブ RNG)、
+                         _ed_imaging_orders、_ed_treatment_orders (Issue #4197)
 ```
 
 forward ループとフェーズ (`phases/`、5 モジュール + `__init__.py`):
