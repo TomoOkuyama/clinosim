@@ -1117,6 +1117,7 @@ def _chemo_cycle(
     # .cycle_orders`` (Day-1 IV agents).
     chemo_mars: list = []
     if visit_type == "chemo_visit" and spec.get("chemo_regimen"):
+        count("outpatient.chemo_cycle.given")
         from clinosim.types.encounter import MedicationAdministration
         from clinosim.types.procedure import ProcedureRecord
 
@@ -1272,6 +1273,7 @@ def _radiation_therapy(
         # 5-7 weeks then off, folded into a per-visit probability here).
         _rt_cfg = load_chronic_followup().get("_radiation_therapy") or {}
         if _rt_rng.random() < float(_rt_cfg.get("visit_probability", 0.4)):
+            count("outpatient.radiation_therapy.given")
             _rt_code = radiation_therapy_code(country)
             _rt_start = visit_date + timedelta(minutes=OUTPATIENT_LAB_ORDER_OFFSET_MIN)
             procedures_list.append(
