@@ -57,6 +57,7 @@ from clinosim.modules._shared import get_attr_or_key as _o
 from clinosim.modules.output.fhir_r4.demographics.patient import patient_ref
 from clinosim.modules.output.fhir_r4.lib.common import display_entry, dual_slot_concept
 from clinosim.modules.output.fhir_r4.lib.context import BundleContext
+from clinosim.modules.output.fhir_r4.lib.ed_reattribution import attributed_encounter_id, encounter_attribution
 from clinosim.modules.output.fhir_r4.lib.fhir_time import to_fhir_datetime
 from clinosim.modules.output.fhir_r4.lib.ids import (
     derive_opaque_id,
@@ -260,6 +261,7 @@ def _typed_stay_resources(ctx: BundleContext, order: Any, abo_snomed: str, rh_sn
     when = ordered or resulted
     issued = resulted or when
     enc_id = str(_o(order, "encounter_id", "") or ctx.primary_enc_id)
+    attribution = encounter_attribution(ctx)
     performer = _blood_type_performer_ref(ctx)
     specs = [
         (_resolve_blood_abo_id(oid), BLOOD_ABO_KEY_SYSTEM, _LOINC_ABO_GROUP, "fhir_obs_text.abo_group", abo_snomed),
@@ -279,7 +281,8 @@ def _typed_stay_resources(ctx: BundleContext, order: Any, abo_snomed: str, rh_sn
         o = _build_blood_type_obs(obs_id, ctx.country, loinc_code, t(text_key, lang), value_snomed)
         o["identifier"] = [wrap_as_identifier(oid, key_system)]
         o["subject"] = patient_ref(ctx.patient_id)
-        o["encounter"] = encounter_ref(enc_id)
+        # Issue #4193: the encounter of the order (collection) time.
+        o["encounter"] = encounter_ref(attributed_encounter_id(attribution, enc_id, "Observation", when))
         o["basedOn"] = based_on
         if when:
             o["effectiveDateTime"] = when
@@ -304,7 +307,7 @@ def _typed_stay_resources(ctx: BundleContext, order: Any, abo_snomed: str, rh_sn
             "text": registry_display("loinc", _LOINC_TYPE_AND_SCREEN, lang) or _LOINC_TYPE_AND_SCREEN,
         },
         "subject": patient_ref(ctx.patient_id),
-        "encounter": encounter_ref(enc_id),
+        "encounter": encounter_ref(attributed_encounter_id(attribution, enc_id, "DiagnosticReport", when)),
         "basedOn": based_on,
         # Issue #3357: the hospital laboratory / blood bank reports it, as the
         # other in-house laboratory reports do.

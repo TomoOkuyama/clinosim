@@ -61,6 +61,11 @@ from clinosim.modules.output.fhir_r4.lib.common import (
     judged_reference_range,
 )
 from clinosim.modules.output.fhir_r4.lib.context import BundleContext
+from clinosim.modules.output.fhir_r4.lib.ed_reattribution import (
+    EncounterAttribution,
+    attributed_encounter_id,
+    encounter_attribution,
+)
 from clinosim.modules.output.fhir_r4.lib.fhir_time import to_fhir_datetime
 from clinosim.modules.output.fhir_r4.lib.ids import (
     derive_opaque_id,
@@ -197,12 +202,15 @@ def _build_lab_observation(
     patient_medications: Any = None,
     patient_age: int | None = None,
     encounter_clinician: str = "",
+    attribution: EncounterAttribution | None = None,
 ) -> dict | None:
     """Build FHIR Observation resource for a lab result.
 
     ``encounter_clinician`` is the practitioner the Encounter references (the
     attending); a questionnaire score is attributed to the orderer, else to
-    this clinician, and never to the laboratory technician (Issue #3807)."""
+    this clinician, and never to the laboratory technician (Issue #3807).
+    The encounter is the one ``attribution`` gives for the collection time
+    (``effectiveDateTime``, Issue #4193)."""
     value = result.get("value")
     if value is None:
         return None
@@ -392,7 +400,9 @@ def _build_lab_observation(
     # Encounter reference (use order's encounter_id, fallback to primary)
     enc_ref = order.get("encounter_id", "") or encounter_id
     if enc_ref:
-        resource["encounter"] = encounter_ref(enc_ref)
+        resource["encounter"] = encounter_ref(
+            attributed_encounter_id(attribution, enc_ref, "Observation", resource["effectiveDateTime"])
+        )
 
     # Performer (lab technician or ordering physician). A questionnaire score
     # is administered or reviewed by the clinician (Issue #3807): the
@@ -990,6 +1000,7 @@ def _bb_labs(ctx: BundleContext) -> list[dict[str, Any]]:
             ),
             patient_age=(ctx.patient_data or {}).get("age"),
             encounter_clinician=_attending_by_enc.get(_o(order, "encounter_id", "") or ctx.primary_enc_id, ""),
+            attribution=encounter_attribution(ctx),
         )
         if obs:
             if sr_id is not None:
