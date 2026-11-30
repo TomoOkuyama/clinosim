@@ -119,7 +119,10 @@ administration happens; a follow-up slice will expand multi-day
 infusion drugs (FOLFOX's 46-h 5-FU) into per-day records. A regimen with
 `administration: oral` (Temozolomide) has no administration procedure or
 administration record, and a cytotoxic regimen's `pretreatment_labs: [CBC]`
-orders a blood count resulted before dosing (Issue #3568).
+orders a blood count resulted before dosing (Issue #3568). Carboplatin,
+written as a target AUC ("AUC5"), is given and ordered as the Calvert dose in
+mg for the Cockcroft-Gault clearance from the creatinine CarboPem draws before
+dosing; the order keeps "AUC5" as its dose text (Issue #4292).
 
 ## Public API
 
@@ -185,6 +188,8 @@ from clinosim.modules.order.absolute_dose import (
     body_surface_area,                  # (height_cm, weight_kg) -> m2 (Mosteller)
     is_continuous_infusion,             # (frequency, name="") -> bool
     is_one_time_infusion,               # (name) -> bool — "IV over 2h" with no repeat: one dose (Issue #3043)
+    target_auc,                         # (text) -> float | None — the target AUC of "AUC5" (Issue #4292)
+    calvert_dose,                       # (auc, gfr_ml_min) -> mg — Calvert formula, GFR capped at 125 mL/min (Issue #4292)
 )
 
 # Administrations for orders placed outside the daily MAR loop (Issue #2607), RNG-free
@@ -413,6 +418,13 @@ from clinosim.modules.order.stop_marker import (
   is applied to ED treatment orders, ED / clinic take-home prescriptions and
   the postpartum take-home bundle; encounter-YAML prescriptions also carry
   the JP regimen as `locale_name` / `locale_frequency`.
+- **Calvert dosing** ([`reference_data/calvert_dosing.yaml`](reference_data/calvert_dosing.yaml),
+  read by `absolute_dose.calvert_dose`, validated by `CalvertDosing`, Issue
+  #4292): a carboplatin dose written as a target AUC is
+  `auc x (min(GFR, gfr_cap_ml_min) + nonrenal_clearance_ml_min)` mg (the
+  label's Calvert formula, the FDA's 125 mL/min cap on an estimated GFR). The
+  outpatient chemotherapy cycle passes the Cockcroft-Gault clearance from the
+  cycle's pre-treatment creatinine.
 - **Admission order sets** ([`reference_data/admission_order_sets.yaml`](reference_data/admission_order_sets.yaml),
   read by `engine.admission_care_supportive_types`, validated by
   `_AdmissionOrderSets`, `extra="forbid"`; Issue #3242): every order
@@ -463,7 +475,7 @@ clinosim/modules/order/
   mar.py                             generate_mar — the daily MAR of the placed medication orders (Issue #4206)
   renal_placement.py                 decide_renal_dose_at_placement — the renal dose of an antibiotic decided when it is placed (Issue #4179)
   _mar_thresholds.py                 constants of MAR generation (Issues #637, #4106, #4109)
-  absolute_dose.py                   absolute_dose + body_surface_area + is_continuous_infusion + is_one_time_infusion — per-kg / per-m2 dose amounts (Issue #2750), infusion kinds (Issue #3043)
+  absolute_dose.py                   absolute_dose + body_surface_area + is_continuous_infusion + is_one_time_infusion — per-kg / per-m2 dose amounts (Issue #2750), infusion kinds (Issue #3043); target_auc + calvert_dose — target-AUC doses in mg (Issue #4292)
   insulin_initiation.py              basal_insulin_start_dose — weight-based starting basal insulin (Issues #3462, #3450)
   entry_dose.py                      resolve_entry_dose — the dose of a protocol drug entry, shared by the discharge prescription and the ketoacidosis transition (Issue #4186)
   dose_range.py                      resolve_dose_ranges / resolve_protocol_dose_ranges — a protocol dose range becomes one dose (Issue #3265)
@@ -487,6 +499,7 @@ clinosim/modules/order/
     admission_order_sets.yaml        supportive order types that are ward care in the admission order set (Issue #3242)
     maintenance_iv_fluid.yaml        when the maintenance IV-fluid order is stopped, read by maintenance_iv_fluid.py (Issue #3409)
     permissive_hypertension_hold.yaml  antihypertensives held during permissive hypertension while SBP is below the limit, read by permissive_hypertension.py (Issue #3557)
+    calvert_dosing.yaml              Calvert formula constant and estimated-GFR cap read by absolute_dose.calvert_dose (Issue #4292)
   SPEC.md                            extended design reference (not runtime)
 ```
 

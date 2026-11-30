@@ -110,7 +110,9 @@ encounter builder が
 slice。
 `administration: oral` の regimen (Temozolomide) は投与 Procedure も投与 record も持たず、
 細胞傷害性 regimen の `pretreatment_labs: [CBC]` は投与前に結果が出る血算を order する
-(Issue #3568)。
+(Issue #3568)。目標 AUC (「AUC5」) で書かれたカルボプラチンは、CarboPem が投与前に採る
+クレアチニンからの Cockcroft-Gault クリアランスに対する Calvert の式の mg 量でオーダー・投与し、
+オーダーは用量テキストに「AUC5」を保つ (Issue #4292)。
 
 ## Public API
 
@@ -176,6 +178,8 @@ from clinosim.modules.order.absolute_dose import (
     body_surface_area,                  # (height_cm, weight_kg) -> m2 (Mosteller)
     is_continuous_infusion,             # (frequency, name="") -> bool
     is_one_time_infusion,               # (name) -> bool — 繰り返しのない「IV over 2h」は単回投与 (Issue #3043)
+    target_auc,                         # (text) -> float | None — 「AUC5」の目標 AUC (Issue #4292)
+    calvert_dose,                       # (auc, gfr_ml_min) -> mg — Calvert の式、GFR の上限 125 mL/min (Issue #4292)
 )
 
 # 日次 MAR loop 外で発注された order の投与記録 (Issue #2607)、RNG-free
@@ -389,6 +393,12 @@ from clinosim.modules.order.stop_marker import (
   まま)。ED の治療オーダー、ED / 外来の持ち帰り処方、産後の退院処方に適用。
   encounter YAML の処方も JP の用法を `locale_name` / `locale_frequency` で
   持つ。
+- **Calvert の式による用量** ([`reference_data/calvert_dosing.yaml`](reference_data/calvert_dosing.yaml)、
+  `absolute_dose.calvert_dose` が読み、`CalvertDosing` で検証、Issue #4292):
+  目標 AUC で書かれたカルボプラチンの用量は
+  `auc x (min(GFR, gfr_cap_ml_min) + nonrenal_clearance_ml_min)` mg (添付文書の
+  Calvert の式、推算 GFR への FDA の 125 mL/min の上限)。外来化学療法の
+  サイクルは、投与前に採ったクレアチニンからの Cockcroft-Gault クリアランスを渡す。
 - **入院時オーダーセット** ([`reference_data/admission_order_sets.yaml`](reference_data/admission_order_sets.yaml)、
   `engine.admission_care_supportive_types` が読み、`_AdmissionOrderSets`
   (`extra="forbid"`) で検証、Issue #3242): `place_admission_orders` が出す
@@ -435,7 +445,7 @@ clinosim/modules/order/
   mar.py                             generate_mar — 発注済み薬剤オーダーの日々の MAR (Issue #4206)
   renal_placement.py                 decide_renal_dose_at_placement — 抗菌薬の腎機能による用量をオーダーを出す時点で決める (Issue #4179)
   _mar_thresholds.py                 MAR 生成の定数 (Issue #637, #4106, #4109)
-  absolute_dose.py                   absolute_dose + body_surface_area + is_continuous_infusion + is_one_time_infusion — per-kg / per-m2 投与量の絶対量 (Issue #2750)、投与形態の判定 (Issue #3043)
+  absolute_dose.py                   absolute_dose + body_surface_area + is_continuous_infusion + is_one_time_infusion — per-kg / per-m2 投与量の絶対量 (Issue #2750)、投与形態の判定 (Issue #3043)。target_auc + calvert_dose — 目標 AUC の用量の mg 量 (Issue #4292)
   insulin_initiation.py              basal_insulin_start_dose — 体重換算の基礎インスリン開始量 (Issue #3462, #3450)
   entry_dose.py                      resolve_entry_dose — プロトコルの薬剤項目の用量。退院処方とケトアシドーシスの移行が共有 (Issue #4186)
   dose_range.py                      resolve_dose_ranges / resolve_protocol_dose_ranges — プロトコルの用量範囲を 1 つの用量にする (Issue #3265)
@@ -459,6 +469,7 @@ clinosim/modules/order/
     admission_order_sets.yaml        入院時オーダーセットのうち病棟ケアにあたる支持療法オーダーの種類 (Issue #3242)
     maintenance_iv_fluid.yaml        維持輸液オーダーの終了条件、maintenance_iv_fluid.py が読む (Issue #3409)
     permissive_hypertension_hold.yaml  許容性高血圧の間、収縮期血圧が上限未満なら保留する降圧薬、permissive_hypertension.py が読む (Issue #3557)
+    calvert_dosing.yaml              absolute_dose.calvert_dose が読む Calvert の式の定数と推算 GFR の上限 (Issue #4292)
   SPEC.md                            拡張設計参考 (runtime data ではない)
 ```
 

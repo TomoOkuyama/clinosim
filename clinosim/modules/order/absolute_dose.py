@@ -6,21 +6,30 @@ an absolute amount: the per-kg dose x weight, or the per-m2 dose x body
 surface area (Mosteller: sqrt(height_cm x weight_kg / 3600)). A rate
 ("0.5 mg/kg/h", "0.1 mcg/kg/min") is not a dose and has no absolute amount.
 A maximum written with the dose ("0.9 mg/kg IV (max 90mg)") caps the amount
-(Issue #2991).
+(Issue #2991). A target area under the curve ("AUC5", carboplatin) is given as
+the Calvert dose in mg for the patient's estimated GFR (Issue #4292).
 """
 
 from __future__ import annotations
 
 import math
 import re
+from functools import cache
+from pathlib import Path
+
+from pydantic import BaseModel, ConfigDict, Field
+
+from clinosim.datafiles import load_validated_yaml
 
 __all__ = [
     "absolute_dose",
     "absolute_rate",
     "body_surface_area",
+    "calvert_dose",
     "is_continuous_infusion",
     "is_one_time_infusion",
     "is_per_body_unit",
+    "target_auc",
     "written_maximum",
 ]
 
@@ -115,6 +124,41 @@ def absolute_dose(
     if cap_quantity is not None:
         amount = min(amount, float(cap_quantity))
     return amount, base
+
+
+# A target area under the curve, nothing else: "AUC5", "AUC 4.5".
+_AUC = re.compile(r"^\s*AUC\s*(\d+(?:\.\d+)?)\s*$", re.IGNORECASE)
+_CALVERT_REF = Path(__file__).resolve().parent / "reference_data" / "calvert_dosing.yaml"
+
+
+class CalvertDosing(BaseModel):
+    """Shape of ``calvert_dosing.yaml`` (Issue #4292)."""
+
+    model_config = ConfigDict(extra="forbid")
+    nonrenal_clearance_ml_min: float = Field(ge=0)
+    gfr_cap_ml_min: float = Field(gt=0)
+
+
+@cache
+def _calvert() -> CalvertDosing:
+    return CalvertDosing.model_validate(load_validated_yaml(_CALVERT_REF, CalvertDosing))
+
+
+def target_auc(text: str) -> float | None:
+    """The target AUC (mg·min/mL) a dose is written as ("AUC5" -> 5.0); ``None``
+    for any other dose text (Issue #4292)."""
+    m = _AUC.match(text or "")
+    return float(m.group(1)) if m else None
+
+
+def calvert_dose(auc: float, gfr_ml_min: float) -> float:
+    """The carboplatin dose in mg for a target AUC (Calvert formula of the
+    label): ``auc x (GFR + 25)``, the estimated GFR capped at the FDA's 125
+    mL/min (``calvert_dosing.yaml``), rounded as dispensed. Pure and RNG-free
+    (Issue #4292)."""
+    ref = _calvert()
+    gfr = min(max(float(gfr_ml_min), 0.0), ref.gfr_cap_ml_min)
+    return _rounded(float(auc) * (gfr + ref.nonrenal_clearance_ml_min))
 
 
 # Per-kg infusion rate: "<mass unit>/kg/h" (or /min), nothing after it.

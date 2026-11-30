@@ -48,7 +48,10 @@ regimens:
       - {drug_id: fluorouracil, dose: "400mg/m2 bolus + 2400mg/m2/46h", route: "IV"}
   CarboPem:                              # lung adjuvant / advanced
     administration: iv
-    pretreatment_labs: [CBC]
+    # Carboplatin is written as a target AUC and given as the Calvert dose for
+    # the creatinine clearance, so the cycle also draws a creatinine before
+    # dosing (Issue #4292; modules/order/reference_data/calvert_dosing.yaml).
+    pretreatment_labs: [CBC, Creatinine]
     cycle_interval_days: 21
     course_cycles: 4
     contains_drug_classes: [chemo.platinum, chemo.antifolate]
