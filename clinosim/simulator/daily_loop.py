@@ -1327,12 +1327,14 @@ def _apply_antithrombotic_plan(stay: _Stay, run: _Run, day: int) -> None:
     """Start or stop the stay's antithrombotic agents of ``day`` (Issue #3277,
     ``simulator.antithrombotic_plan``): aspirin (plus clopidogrel for a minor
     stroke) for a patient without an anticoagulant indication; for one with
-    it, aspirin until the anticoagulant starts. A new agent goes through the
-    drug-safety gate at once, so a contraindicated one is skipped (logged)
-    instead of given. A started agent gets the label's weight / interaction
-    dose (``dose_reductions``, Issue #4252) from the encounter's charted
-    weight and the home and running medications, the rule the discharge
-    prescription applies. Draws nothing."""
+    it, aspirin until the anticoagulant starts. The day's stops are placed
+    first; a new agent then goes through the drug-safety gate at once against
+    the home medications and the agents still running after those stops
+    (Issue #4265: the anticoagulant replaces the aspirin it stops), so a
+    contraindicated one is skipped (logged) instead of given. A started agent
+    gets the label's weight / interaction dose (``dose_reductions``, Issue
+    #4252) from the encounter's charted weight and the same medications, the
+    rule the discharge prescription applies. Draws nothing."""
     if stay.protocol.antithrombotic_plan is None:
         return
     from clinosim.locale.free_text import localize_drug_name
@@ -1354,39 +1356,52 @@ def _apply_antithrombotic_plan(stay: _Stay, run: _Run, day: int) -> None:
     if not steps:
         return
     when = stay.admission_time + (timedelta(days=day, hours=10) if day else timedelta(hours=2))
-    new_orders: list[Order] = []
+    stops: list[Order] = []
     for idx, step in enumerate(steps):
-        drug = protocol_drug_name(step.spec)
-        if step.action == "stop":
-            count("stop_marker.antithrombotic_plan.written")
-            # Issue #4180: the running order the step stops, looked up by the
-            # reference the plan's ``is_running`` was asked about.
-            stopped = running_order(run.orders, str(step.spec.get("drug_id", "")))
-            new_orders.append(
-                stop_marker_order(
-                    drug,
-                    stops_order_id=stopped.order_id if stopped is not None else "",
-                    stop_reason=STOP_REASON_ANTITHROMBOTIC_PLAN,
-                    encounter_id=stay.encounter_id,
-                    day=day,
-                    label=f"AT{idx}",
-                    patient_id=stay.patient.patient_id,
-                    urgency="routine",
-                    clinical_intent=t("order_intent.archetype_stop", "en", day=day, drug=drug),
-                    clinical_intent_ja=t(
-                        "order_intent.archetype_stop", "ja", day=day, drug=localize_drug_name(drug, "ja")
-                    ),
-                    ordered_datetime=when,
-                )
-            )
+        if step.action != "stop":
             continue
+        drug = protocol_drug_name(step.spec)
+        count("stop_marker.antithrombotic_plan.written")
+        # Issue #4180: the running order the step stops, looked up by the
+        # reference the plan's ``is_running`` was asked about.
+        stopped = running_order(run.orders, str(step.spec.get("drug_id", "")))
+        stops.append(
+            stop_marker_order(
+                drug,
+                stops_order_id=stopped.order_id if stopped is not None else "",
+                stop_reason=STOP_REASON_ANTITHROMBOTIC_PLAN,
+                encounter_id=stay.encounter_id,
+                day=day,
+                label=f"AT{idx}",
+                patient_id=stay.patient.patient_id,
+                urgency="routine",
+                clinical_intent=t("order_intent.archetype_stop", "en", day=day, drug=drug),
+                clinical_intent_ja=t("order_intent.archetype_stop", "ja", day=day, drug=localize_drug_name(drug, "ja")),
+                ordered_datetime=when,
+            )
+        )
+    count(
+        "stop_marker.antithrombotic_plan.accepted_filter",
+        when=any(is_stop_marker(o) for o in run.orders),
+    )
+    # Issue #4265: the step's stops take effect before its starts are dosed and
+    # gated, so the aspirin bridge the step stops is not running beside the
+    # anticoagulant that replaces it (``doac-plus-aspirin``,
+    # ``vka-plus-antiplatelet``). ``run.orders`` keeps the stops before the starts.
+    run.orders.extend(stops)
+    active = [*_home_medication_names(stay), *running_medication_names(run)]
+    starts: list[Order] = []
+    for step in steps:
+        if step.action == "stop":
+            continue
+        drug = protocol_drug_name(step.spec)
         spec = with_reduced_dose(
             step.spec,
             lambda: encounter_weight_kg(stay.patient, stay.encounter_id, stay.admission_time, stay.country_key),
-            [*_home_medication_names(stay), *running_medication_names(run)],
+            active,
         )
         count("antithrombotic_plan.dose_reduced", when=spec is not step.spec)
-        new_orders.extend(
+        starts.extend(
             protocol_medication_orders(
                 spec,
                 order_id=f"ORD-{stay.encounter_id}-ANTITHR-D{day}-{sanitize_id_token(drug, 8)}",
@@ -1399,16 +1414,7 @@ def _apply_antithrombotic_plan(stay: _Stay, run: _Run, day: int) -> None:
                 order_set="",
             )
         )
-    stops = [o for o in new_orders if is_stop_marker(o)]
-    starts = [o for o in new_orders if o not in stops]
-    count(
-        "stop_marker.antithrombotic_plan.accepted_filter",
-        when=any(is_stop_marker(o) for o in run.orders),
-    )
-    gated = _gate_medication_orders(
-        stay, starts, when, [*_home_medication_names(stay), *running_medication_names(run)], run
-    )
-    run.orders.extend([*stops, *gated])
+    run.orders.extend(_gate_medication_orders(stay, starts, when, active, run))
 
 
 def _escalate_treatment(stay: _Stay, run: _Run, day: int) -> None:
