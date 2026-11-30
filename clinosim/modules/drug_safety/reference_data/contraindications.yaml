@@ -164,6 +164,22 @@ rules:
     substitution_hint: null
     source: "EHRA 2021 practical guide on NOAC use in AF"
 
+  # Issue #4284: a patient on one DOAC left hospital with a second one (the
+  # protocol's). Two DOACs are one anticoagulant given twice: the EHRA guide
+  # ("co-administration of NOACs with other anticoagulants ... increases the
+  # risk of bleeding") and the apixaban label 2.4 ("Discontinue ELIQUIS and
+  # begin taking the new anticoagulant other than warfarin at the usual time of
+  # the next dose") give a switch, never the two together.
+  - id: doac-plus-doac
+    lhs: anticoagulant.doac
+    rhs: anticoagulant.doac
+    severity: contraindicated
+    rationale:
+      en: "Two DOACs are not given together (more bleeding); a switch stops one and starts the other at the time of its next dose."
+      ja: "DOAC 2 剤は併用しない (出血リスク増加)。切替時は一方を中止し、次の服用時刻から他方を開始する。"
+    substitution_hint: null
+    source: "EHRA 2021 practical guide on NOAC use in AF (pharmacodynamic interactions); ELIQUIS (apixaban) US label 2.4 Converting from or to ELIQUIS"
+
   # Issue #3003: with heparin no longer avoided beside aspirin, an ACS
   # patient on therapeutic unfractionated heparin must not also get
   # prophylactic enoxaparin: two heparins are one anticoagulant given twice.
@@ -335,6 +351,22 @@ discharge_reconciliation_rules:
   # Issue #3923: an NSAID does not leave beside an anticoagulant (the rule's own source);
   # the prescription keeps the anticoagulant and drops the NSAID.
   - anticoagulant-plus-nsaid
+  # Issue #4284: one DOAC on the prescription (see discharge_reconciliation_keeps_taken).
+  - doac-plus-doac
+
+# Issue #4284: reconciled rules whose two drugs are agents of one class and whose
+# discharge reconciliation keeps the agent the patient takes (a current home
+# medication) over the one only the protocol plans, whichever came first; the
+# planned agent is not prescribed and the decision is logged and stated in the
+# discharge summary. Modelling choice: a protocol that plans a DOAC does not
+# switch a patient already on another DOAC, as no protocol states a reason for
+# that switch (EHRA 2021: "No RCT evidence exists favouring one NOAC over another
+# or to switch one NOAC to another" after a stroke on NOAC therapy). When neither
+# or both drugs are taken, the earlier item is kept as for the other rules.
+# doac-plus-vka is not listed: the protocol's DOAC replaces home warfarin, the
+# switch its rationale states (Issue #2713).
+discharge_reconciliation_keeps_taken:
+  - doac-plus-doac
 
 # Issue #3923: a reconciled rule whose two sides are not alike names the class
 # the prescription keeps in the rule itself (`keeps`, Issue #4249); the other

@@ -172,6 +172,20 @@ def reconciliation_keeps_candidate(verdict: SafetyVerdict, candidate: str) -> bo
     return kept is not None and kept in resolve_classes(candidate)
 
 
+@lru_cache(maxsize=1)
+def discharge_reconciliation_keeps_taken() -> frozenset[str]:
+    """Rule ids of the reconciled rules whose discharge reconciliation keeps the agent the patient
+    takes over the one only the protocol plans (``discharge_reconciliation_keeps_taken``, Issue
+    #4284: two DOACs)."""
+    return frozenset(str(r) for r in _contraindications_file().get("discharge_reconciliation_keeps_taken") or [])
+
+
+def reconciliation_keeps_taken(verdict: SafetyVerdict) -> bool:
+    """True when ``verdict`` is a reconciled rule that keeps the agent the patient takes
+    (:func:`discharge_reconciliation_keeps_taken`); the caller tells which drug that is."""
+    return str(verdict.rule_id) in discharge_reconciliation_keeps_taken()
+
+
 def reconciliation_drops_candidate(verdict: SafetyVerdict, candidate: str) -> bool:
     """True when ``verdict`` is a reconciled rule (Issue #2713) the ``candidate`` loses: a second agent of
     the same class, or (Issue #3923) the side of the rule that is not its kept class."""

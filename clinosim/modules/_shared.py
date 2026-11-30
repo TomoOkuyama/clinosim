@@ -48,6 +48,12 @@ COMPLICATION_ANTICOAGULATION_WITHHELD_RULE: str = "complication-anticoagulation-
 # it: written by the simulator (``discharge_rx``), read by the discharge
 # summary's hospital course.
 DISCHARGE_RENAL_WITHHOLD_RULE: str = "discharge-renal-withhold"
+# ``VerdictRule.rule_id`` of the discharge hold that records the agent the protocol
+# planned and the discharge prescription leaves off because the patient already
+# takes another agent of the class (two DOACs; Issue #4284), logged whether or not
+# the patient took the planned one: written by the simulator (``discharge_rx``),
+# read by the discharge summary's hospital course.
+DISCHARGE_HOME_ANTICOAGULANT_KEPT_RULE: str = "discharge-home-anticoagulant-kept"
 
 # ``Order.order_set`` values (Issue #3242), shared by the writer (order
 # engine) and the readers (the ED note): the order set an admission order was

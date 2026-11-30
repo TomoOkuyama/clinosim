@@ -274,6 +274,48 @@ def _protocol_hold(state: _DischargeDraft, drug_name: str, drug_name_ja: str) ->
     return True
 
 
+def _keep_taken_agent(state: _DischargeDraft, verdict: Any, drug_name: str, drug_name_ja: str) -> str | None:
+    """Issue #4284: the reconciliation of a rule that keeps the agent the patient
+    takes (``drug_safety.reconciliation_keeps_taken``: two DOACs). When exactly
+    one of ``drug_name`` and the item it conflicts with is a current home
+    medication, that one stays and the other is left off, its hold queued under
+    ``DISCHARGE_HOME_ANTICOAGULANT_KEPT_RULE`` whether or not the patient took it
+    (the planned agent a protocol would have switched to). Returns
+    ``"candidate"`` when ``drug_name`` stays (the conflicting item is removed),
+    ``"on_rx"`` when it is dropped, and ``None`` when the rule is not one of
+    those or neither (or both) is taken: the caller's reconciliation decides.
+    Draws nothing."""
+    from clinosim.modules import drug_safety
+    from clinosim.modules._shared import DISCHARGE_HOME_ANTICOAGULANT_KEPT_RULE
+
+    if not drug_safety.reconciliation_keeps_taken(verdict):
+        return None
+    current = {m.drug_id or drug_key(m.drug_name) for m in state.patient.current_medications if m.drug_name}
+    other = drug_key(str(verdict.matched_active_drug or ""))
+    candidate_taken = drug_key(drug_name) in current
+    if candidate_taken == (other in current):
+        return None
+    if candidate_taken:
+        left_off = [it for it in state.items if drug_key(str(it.get("drug_name", ""))) == other]
+    else:
+        left_off = [{"drug_name": drug_name, "drug_name_ja": drug_name_ja}]
+    for it in left_off:
+        if candidate_taken:
+            state.items.remove(it)
+        count("discharge.reconcile.taken_agent_kept")
+        _record_hold(
+            state,
+            encounter_id=state.encounter_id,
+            held_drug_name=it["drug_name"],
+            held_drug_name_ja=it.get("drug_name_ja") or it["drug_name"],
+            hold_reason=verdict.rationale_en or str(verdict.rule_id),
+            hold_reason_ja=verdict.rationale_ja or str(verdict.rule_id),
+            taken=None,
+            rule_id=DISCHARGE_HOME_ANTICOAGULANT_KEPT_RULE,
+        )
+    return "candidate" if candidate_taken else "on_rx"
+
+
 def _reconcile_conflict(state: _DischargeDraft, drug_name: str, drug_name_ja: str) -> bool:
     """Issue #2713: True (and logged) when ``drug_name`` duplicates the
     class of an item already on this prescription (ACE inhibitor + ARB,
@@ -281,11 +323,19 @@ def _reconcile_conflict(state: _DischargeDraft, drug_name: str, drug_name_ja: st
 
     Issue #3923: a rule whose sides differ (anticoagulant + NSAID) keeps
     its named class whichever came first: an NSAID candidate is dropped, and
-    an anticoagulant candidate removes the NSAID item already listed."""
+    an anticoagulant candidate removes the NSAID item already listed.
+
+    Issue #4284: a rule that keeps the agent the patient takes (two DOACs)
+    keeps the home medication whichever came first (``_keep_taken_agent``)."""
     from clinosim.modules import drug_safety
 
     on_rx = [it["drug_name"] for it in state.items if it.get("drug_name")]
     for verdict in drug_safety.check_candidate_against_active(drug_name, on_rx):
+        taken_side = _keep_taken_agent(state, verdict, drug_name, drug_name_ja)
+        if taken_side is not None:
+            if taken_side == "candidate":
+                continue
+            return True
         if drug_safety.reconciliation_keeps_candidate(verdict, drug_name):
             evicted = drug_key(str(verdict.matched_active_drug or ""))
             for it in [it for it in state.items if drug_key(str(it.get("drug_name", ""))) == evicted]:

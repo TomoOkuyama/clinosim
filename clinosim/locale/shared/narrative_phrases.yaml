@@ -1094,6 +1094,11 @@ hospital_course:
   renal_withheld_follow_up:
     ja: "再開または代替薬の要否は外来で判断する"
     en: "whether to restart it or use an alternative is to be decided at follow-up"
+  # Issue #4284: the agent the protocol planned, left off because the patient
+  # already takes another oral anticoagulant ({list}), which continues.
+  home_anticoagulant_kept:
+    ja: "{drug}は退院時処方に含めず、抗凝固療法は常用の{list}で継続 (経口抗凝固薬は 2 剤併用しない)。"
+    en: "{drug} was not prescribed at discharge; anticoagulation continues with {list}, taken at home (two oral anticoagulants are not given together)."
   # Issue #3679: positive cultures and the last vital signs of the stay.
   microbiology_line:
     ja: "培養検査: {list}。"
