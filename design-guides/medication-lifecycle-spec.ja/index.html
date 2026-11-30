@@ -2606,6 +2606,11 @@
 <td><code>simulator/medication_pipeline.py::apply_drug_safety_gate_to_orders</code>, <code>_hold_leaving_continuations</code>, <code>_log_admission_yield_hold</code></td>
 <td><code>tests/unit/simulator/test_admission_anticoagulant_holds_nsaid_4258.py</code></td>
 </tr>
+<tr>
+<td>脳卒中の抗血栓療法計画で、同じ日にある薬を中止して別の薬を開始するステップ (抗凝固薬の開始日にアスピリンの橋渡しを中止する) は、中止マーカーを先に置く。開始する薬はそのあと、在宅薬とその中止後も投与中の薬に対して用量 (<code>dose_reductions</code>) を決め、薬剤安全性ゲートにかける (Issue #4265)。これで抗凝固薬は、そのステップが中止するアスピリンとの併用規則 (<code>doac-plus-aspirin</code>, <code>vka-plus-antiplatelet</code>) で却下されず、計画どおりアスピリンを置き換える (抗凝固薬の開始までアスピリン。プロトコル YAML が引く AHA/ASA 2019 6.6.2)。入院のオーダーは中止、開始の順に並び、どちらもステップの指示時刻を持つ。在宅薬のアスピリンと、そのステップが中止しないアスピリンのオーダーは引き続き照合の対象になる。乱数は引かない。</td>
+<td><code>simulator/daily_loop.py::_apply_antithrombotic_plan</code></td>
+<td><code>tests/unit/simulator/test_stroke_plan_anticoagulant_gate_4265.py</code></td>
+</tr>
 </tbody>
 </table>
 <h2 id="4-投与">4. 投与<a class="headerlink" href="#4-投与" title="Permanent link">&para;</a></h2>

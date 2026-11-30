@@ -2606,6 +2606,11 @@
 <td><code>simulator/medication_pipeline.py::apply_drug_safety_gate_to_orders</code>, <code>_hold_leaving_continuations</code>, <code>_log_admission_yield_hold</code></td>
 <td><code>tests/unit/simulator/test_admission_anticoagulant_holds_nsaid_4258.py</code></td>
 </tr>
+<tr>
+<td>A step of a stroke's antithrombotic plan that stops an agent and starts another on the same day (the aspirin bridge stopped on the anticoagulant start day) places its stop markers first; the started agents are then dosed (<code>dose_reductions</code>) and gated against the home medications and the agents still running after those stops (Issue #4265). The anticoagulant thus replaces the aspirin the step stops instead of being rejected against it (<code>doac-plus-aspirin</code>, <code>vka-plus-antiplatelet</code>), as the plan intends (aspirin until the anticoagulant starts; AHA/ASA 2019 6.6.2, quoted in the protocol YAML). The stay's orders keep the stops before the starts, both at the step's order time. A home aspirin, or an aspirin order the step does not stop, still counts for the gate. Draws nothing.</td>
+<td><code>simulator/daily_loop.py::_apply_antithrombotic_plan</code></td>
+<td><code>tests/unit/simulator/test_stroke_plan_anticoagulant_gate_4265.py</code></td>
+</tr>
 </tbody>
 </table>
 <h2 id="4-administrations">4. Administrations<a class="headerlink" href="#4-administrations" title="Permanent link">&para;</a></h2>
