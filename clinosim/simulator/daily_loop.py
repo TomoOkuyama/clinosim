@@ -12,7 +12,7 @@ Function bodies moved verbatim; byte-diff-neutral vs pre-extraction.
 from __future__ import annotations
 
 import re
-from collections.abc import Collection
+from collections.abc import Collection, Iterable
 from copy import deepcopy
 from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta
@@ -1107,7 +1107,7 @@ def _order_source(stay: _Stay, order: Order) -> str:
     return sanitize_id_token(rest.split("-")[0], 12) or "OTHER"
 
 
-def _place_medication_orders(stay: _Stay, run: _Run, orders: list[Order]) -> list[Order]:
+def _place_medication_orders(stay: _Stay, run: _Run, orders: Iterable[Order]) -> list[Order]:
     """Place ``orders`` started during the day, each medication gated first
     (Issue #4177, medication-lifecycle spec section 3): at its own order time,
     against the home medications and the medications running then (a stopped
