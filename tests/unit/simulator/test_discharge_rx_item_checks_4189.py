@@ -79,7 +79,10 @@ def test_renal_hold_removes_the_item(patient_factory) -> None:
     names, counts = _build(patient, _protocol("Metformin", "Acetaminophen"), final_renal_function=0.2)
     assert names == ["Acetaminophen"]
     assert _held(patient) == [("Metformin", t("order_intent.renal_impairment", "en"))]
-    assert counts == _only("discharge.hold.renal")
+    # One hold is logged for the drug, reached twice: as the protocol's item and as the
+    # home medication (Issue #4241); the counter, like the protocol and AKI ones, counts
+    # each entry of the check and the queue keeps the drug once.
+    assert counts == _only("discharge.hold.renal", 2)
 
 
 def test_protocol_hold_removes_the_item(patient_factory) -> None:
