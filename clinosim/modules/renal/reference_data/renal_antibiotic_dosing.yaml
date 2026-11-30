@@ -423,3 +423,47 @@ discharge_oral:
       withhold_max_crcl: 30
       bands:
         - {max_crcl: 50, dose_mg: 333, interval_hours: 8}
+  apixaban:
+    # JP: PMDA package insert エリキュース錠2.5mg/5mg (670605_3339004F1029_1_22,
+    #   2026年3月改訂 第9版, https://www.pmda.go.jp/PmdaSearch/iyakuDetail/670605_3339004F1029_1_22),
+    #   2.4 禁忌 (非弁膜症性心房細動): "腎不全（クレアチニンクリアランス（CLcr）
+    #   15mL/min未満）の患者" and 9.2.1 "腎不全（CLcr 15mL/min未満）の患者 投与しない
+    #   こと" (withheld, Issue #4285). No clearance band: the insert's dose
+    #   reduction (9.8, 7.: 80歳以上, 体重60kg以下, 血清クレアチニン1.5mg/dL以上) is
+    #   counted when the dose is chosen (Issue #4251). Not applied: 2.5 / 9.2.3,
+    #   the venous thromboembolism treatment limit "重度の腎障害（CLcr30mL/min
+    #   未満）", is for one indication, and the rule does not read the item's
+    #   indication (the edoxaban convention above).
+    # Not listed: US apixaban. ELIQUIS (E.R. Squibb & Sons, set id
+    #   e9481622-7cc6-418a-acb6-c5450daae9b0, openFDA effective 2026-08-17,
+    #   https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=e9481622-7cc6-418a-acb6-c5450daae9b0)
+    #   4 contraindicates "Active pathological bleeding" and hypersensitivity
+    #   only; 8.6 doses by age, weight and serum creatinine and, for ESRD on
+    #   hemodialysis, "administration of ELIQUIS at the usually recommended
+    #   dose ... will result in concentrations of apixaban and pharmacodynamic
+    #   activity similar to those observed in the ARISTOTLE study". The 2023
+    #   ACC/AHA/ACCP/HRS atrial fibrillation guideline (Circulation
+    #   2024;149(1):e1-e156, PMID 38033089, doi:10.1161/CIR.0000000000001193,
+    #   https://pmc.ncbi.nlm.nih.gov/articles/PMC11095842/), 6.8.4
+    #   recommendation 3 (2b B-NR): "it
+    #   might be reasonable to prescribe warfarin (INR 2.0-3.0) or an
+    #   evidence-based dose of apixaban" below a CrCl of 15 mL/min.
+    JP:
+      withhold_max_crcl: 14
+  warfarin:
+    # JP: PMDA package insert ワーファリン錠0.5mg/1mg/5mg・顆粒0.2% (300119_3332001D1023_2_01,
+    #   2026年4月改訂 第4版, https://www.pmda.go.jp/PmdaSearch/iyakuDetail/300119_3332001D1023_2_01),
+    #   2.3 禁忌 "重篤な腎障害のある患者" and 9.2.1 "重篤な腎障害のある患者 投与しない
+    #   こと。本剤の代謝・排泄の遅延で出血することがある。" (withheld, Issue #4285).
+    #   The insert (and its interview form, 2026年7月改訂 第28版) names no
+    #   clearance; "重篤な腎障害" is read as a clearance below 15 mL/min, the
+    #   腎不全 the edoxaban (2.4) and apixaban (2.4) inserts contraindicate, the
+    #   narrowest reading. No clearance band: the dose is titrated to the INR.
+    # Not listed: US warfarin. Warfarin sodium tablets (Teva, set id
+    #   0cbce382-9c88-4f58-ae0f-532a841e8f95, openFDA effective 2025-06-17), 8.6:
+    #   "No dosage adjustment is necessary for patients with renal impairment.
+    #   Instruct patients with renal impairment taking warfarin to monitor
+    #   their INR more frequently"; the guideline recommendation quoted under
+    #   apixaban keeps warfarin below 15 mL/min.
+    JP:
+      withhold_max_crcl: 14
