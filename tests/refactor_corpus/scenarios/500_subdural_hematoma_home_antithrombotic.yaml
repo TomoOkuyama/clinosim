@@ -1,0 +1,9 @@
+# The antithrombotic hold of a subdural hematoma (Issue #4242): a patient with
+# atrial fibrillation (a home oral anticoagulant) and coronary artery disease
+# (home aspirin) admitted for a subdural hematoma; the protocol holds both on
+# admission (logged on the safety-skip log, no counter) and at discharge.
+id: subdural_hematoma_home_antithrombotic
+disease: subdural_hematoma
+severity: moderate
+archetype: smooth_recovery
+patient: {age: 74, sex: M, chronic_conditions: [I48, I25]}
