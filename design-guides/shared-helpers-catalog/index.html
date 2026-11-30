@@ -3329,6 +3329,10 @@
 <td><code>clinosim/modules/output/fhir_r4/lib/ed_reattribution.py</code> <code>attributed_encounter_id(attribution, encounter_id, resource_type, clinical_time, doc_type)</code></td>
 <td>The encounter a FHIR builder references for a resource it would attach to <code>encounter_id</code>: the ED bridge for an ED-routed resource of a via-ED admission (by its own clinical time, or an ED document type), else <code>encounter_id</code>; never re-implement the ED window test in a builder (Issue #4193).</td>
 </tr>
+<tr>
+<td><code>clinosim/modules/output/fhir_r4/lib/ed_reattribution.py</code> <code>attributed_order(attribution, encounter_id, resource_type, clinical_time, requester_id)</code></td>
+<td>The encounter and the requester of a FHIR order (MedicationRequest, ServiceRequest): the encounter of <code>attributed_encounter_id</code>, and the stay's ED physician as requester of an order it puts on the ED bridge; an order builder calls it before <code>_finalize_resource</code> and writes the requester in every element that repeats it (Issue #4234).</td>
+</tr>
 </tbody>
 </table>
 <h2 id="9-narrative-wording-stage-2-templates">9. Narrative wording (Stage 2 templates)<a class="headerlink" href="#9-narrative-wording-stage-2-templates" title="Permanent link">&para;</a></h2>

@@ -3174,6 +3174,10 @@
 <td><code>clinosim/modules/output/fhir_r4/lib/ed_reattribution.py</code> <code>attributed_encounter_id(attribution, encounter_id, resource_type, clinical_time, doc_type)</code></td>
 <td>FHIR builder が <code>encounter_id</code> に付けるはずのリソースに参照させる encounter。ED 経由入院で ED に振り分けるリソース (自身の臨床時刻、または ED の文書種別による) は ED bridge、それ以外は <code>encounter_id</code>。builder の中で ED 窓の判定を書き直さない (Issue #4193)。</td>
 </tr>
+<tr>
+<td><code>clinosim/modules/output/fhir_r4/lib/ed_reattribution.py</code> <code>attributed_order(attribution, encounter_id, resource_type, clinical_time, requester_id)</code></td>
+<td>FHIR のオーダー (MedicationRequest、ServiceRequest) の encounter と requester。encounter は <code>attributed_encounter_id</code> のもの、ED bridge に載せるオーダーの requester はその入院の ED 医師。オーダーの builder は <code>_finalize_resource</code> の前にこれを呼び、requester を写す要素にも同じ値を書く (Issue #4234)。</td>
+</tr>
 </tbody>
 </table>
 <h2 id="9-narrative-の文言-stage-2-テンプレート">9. Narrative の文言 (Stage 2 テンプレート)<a class="headerlink" href="#9-narrative-の文言-stage-2-テンプレート" title="Permanent link">&para;</a></h2>

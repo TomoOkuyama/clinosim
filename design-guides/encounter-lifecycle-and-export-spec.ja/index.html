@@ -2638,7 +2638,7 @@
 </tr>
 <tr>
 <td>検査結果は検体を採取した Encounter に記録する: ED 経由の入院で ED 期間に採取した検体は、検査室が患者の病棟移動後に報告した場合も、オーダー、検体、Observation、DiagnosticReport を ED ブリッジ Encounter に置く。救急の Encounter (ED ブリッジを含む) の終了後に発行された検査結果は 2 時間まで許容する。上限は病院設定の通常検査のターンアラウンド上限 (<code>delay_limits.lab.max_delay_min.routine</code>、120 分) で、それより後は違反である。受診種別が重ならなければ、1 つの項目種別に複数の許容項目を置ける (Issue #4067)。</td>
-<td><code>fhir_r4/lib/ed_reattribution.py::reattribute_ed_phase_by_time</code> (採取時刻)。表 <code>modules/encounter/reference_data/rules/temporal_allowances.yaml</code> (<code>modules/encounter/temporal_allowances.py::ItemClassAllowances</code>)</td>
+<td><code>fhir_r4/lib/ed_reattribution.py::attributed_encounter_id</code> (採取時刻)。表 <code>modules/encounter/reference_data/rules/temporal_allowances.yaml</code> (<code>modules/encounter/temporal_allowances.py::ItemClassAllowances</code>)</td>
 <td><code>tests/unit/invariants/test_ed_lab_result_allowance_4067.py</code>、<code>tests/unit/modules/encounter/test_temporal_allowances_3983.py</code></td>
 </tr>
 <tr>
@@ -2662,7 +2662,7 @@
 <td><code>tests/unit/output/test_encounter_attribution_4192.py</code></td>
 </tr>
 <tr>
-<td>検査の Observation と DiagnosticReport、微生物の Observation とレポート、血液型の Observation とレポート、ImagingStudy、画像の DiagnosticReport と画像検査報告書 Composition、MedicationAdministration、Procedure (CIF の処置と処置オーダー)、ED 記録 / トリアージ記録の Composition と DocumentReference の builder は、自身が出力する臨床時刻 (walker と同じ優先順: 採取 / effective 時刻、検査の開始、投与時刻、処置の開始) を渡して <code>attributed_encounter_id(attribution, encounter_id, resource_type, clinical_time, doc_type)</code> で encounter を自ら設定する。付け替え walker はこれらを書き換えず、文書の walker (<code>reattribute_encounter_to_ed_bridge</code>。document engine が両方の ED 記録を CIF で bridge に書くため発火しなかった) は削除した。MedicationRequest と ServiceRequest は引き続き walker が移し、requester を ED 医師にする (<code>_name_ed_physician_as_requester</code>)。walker は <code>_finalize_resource</code> の Practitioner display 補完の後に走るためその requester には <code>display</code> が無く、builder が同じ出力で設定することはできない (Issue #4193)。</td>
+<td>検査の Observation と DiagnosticReport、微生物の Observation とレポート、血液型の Observation とレポート、ImagingStudy、画像の DiagnosticReport と画像検査報告書 Composition、MedicationAdministration、Procedure (CIF の処置と処置オーダー)、ED 記録 / トリアージ記録の Composition と DocumentReference の builder は、自身が出力する臨床時刻 (walker と同じ優先順: 採取 / effective 時刻、検査の開始、投与時刻、処置の開始) を渡して <code>attributed_encounter_id(attribution, encounter_id, resource_type, clinical_time, doc_type)</code> で encounter を自ら設定する。付け替え walker はこれらを書き換えず、文書の walker (<code>reattribute_encounter_to_ed_bridge</code>。document engine が両方の ED 記録を CIF で bridge に書くため発火しなかった) は削除した。MedicationRequest と ServiceRequest は次の行による (Issue #4193)。</td>
 <td><code>fhir_r4/lib/ed_reattribution.py::attributed_encounter_id</code> と上記の builder</td>
 <td><code>tests/unit/output/test_builder_encounter_attribution_4193.py</code></td>
 </tr>
@@ -2670,6 +2670,11 @@
 <td>受診の時刻を持つ項目は 1 つのヘルパで期間の中に置く: <code>encounter.timing.place_in_window(when, window, policy="clamp")</code> と <code>EncounterWindow(start, end=None)</code> (<code>end</code> が None なら上限なし)。<code>clamp</code> は抽選の後で、始点より前の時刻を始点に、閉じた終点より後の時刻を終点に留め、動かした回数を fired counter <code>encounter.window.clamped</code> として数える。<code>simulator/encounter_setup.py</code> の <code>clamp_to_window</code> を同じ結果で置き換え、救急の検査・画像・治療オーダー、入院時のワークアップオーダー、併存疾患のオーダーで使う。実装する方針は <code>clamp</code> だけで、ほかの配置方針は最初の呼び出し元と一緒に加える。入院は <code>admit_source_encounter_id</code> を <code>triage.engine.ed_bridge_encounter_id</code> (上の行) で書くので、上の行のガードテストに例外は残らない (Issue #4202)。</td>
 <td><code>modules/encounter/timing.py::place_in_window</code></td>
 <td><code>tests/unit/modules/encounter/test_encounter_window_4202.py</code>、<code>tests/unit/modules/triage/test_ed_bridge_encounter_id_4196.py</code></td>
+</tr>
+<tr>
+<td>ED 経由入院の ED 期間のオーダー (<code>authoredOn</code> が ED 窓に入る MedicationRequest (オーダーと退院処方) と ServiceRequest (検査と画像)) は ED ブリッジ Encounter に置き、その入院の ED 医師 (<code>ed_physician_id</code>) を requester とする。requester を写す MedicationRequest の <code>recorder</code> と ServiceRequest の <code>performer</code> も ED 医師とする。requester の無いオーダーと、ED 医師の無い入院のオーダーは requester を変えない。オーダーの builder は <code>_finalize_resource</code> の前に <code>attributed_order(attribution, encounter_id, resource_type, clinical_time, requester_id)</code> で両方を設定するため、requester には他の Practitioner 参照と同じく Practitioner の <code>display</code> が付く (display 補完の後に付け替えていた時刻の walker では display が無かった)。バイタル・看護スコア・リハビリ実施の builder も <code>attributed_encounter_id</code> で振り分ける。出力後に encounter 参照を書き換える walker は無い: <code>reattribute_ed_phase_by_time</code> とそのカウンタ <code>fhir.ed_reattribution.by_time</code> は削除し、ED 経由入院のすべてのリソースは <code>EncounterAttribution.encounter_for</code> の返す encounter に置く (Issue #4234)。</td>
+<td><code>fhir_r4/lib/ed_reattribution.py::attributed_order</code>、<code>fhir_r4/medications/medications.py::_build_medication_request</code>、<code>fhir_r4/labs/service_request.py::_build_sr_skeleton</code></td>
+<td><code>tests/unit/output/test_ed_order_requester_4234.py</code>、<code>tests/unit/output/test_ed_phase_builders_4234.py</code>、<code>tests/unit/output/test_builder_encounter_attribution_4193.py</code></td>
 </tr>
 </tbody>
 </table>
