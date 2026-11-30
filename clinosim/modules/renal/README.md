@@ -44,10 +44,9 @@ section 3.2). Everything here is RNG-free.
     rules in `reference_data/renal_replacement.yaml`.
 - **Out of scope**: the renal state and its coupling
   ([`physiology`](../physiology/README.md)); dose arithmetic of orders
-  ([`order`](../order/README.md)); the MAR hold chain, whose rules
-  (`simulator/reference_data/renal_medication_rules.yaml`, called from
-  `simulator/medication_pipeline.py`) move to
-  [`drug_safety`](../drug_safety/README.md) in a later step; the
+  ([`order`](../order/README.md)); the MAR hold chain and the admission
+  renal holds, whose drug list (`renal_medication_rules.yaml`) and readers
+  are [`drug_safety`](../drug_safety/README.md)'s (Issue #4207); the
   hyperkalemia response ([`drug_safety`](../drug_safety/README.md)); the
   inputs the VTE prophylaxis passes to `cockcroft_gault` (its age, weight,
   creatinine series and dose periods stay in

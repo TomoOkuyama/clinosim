@@ -174,6 +174,19 @@ The MAR hold checks are imported from their submodule
 mar_hold_flags, mar_hold_reason`; also `MarHoldFlags`), not re-exported;
 likewise `from clinosim.modules.drug_safety.vasoactive_hold import
 is_vasoactive_infusion, vasoactive_hold_reason, vasoactive_infusions`.
+The admission renal holds and the vital-sign dose holds (Issue #4207) are
+imported the same way: `from clinosim.modules.drug_safety.admission_holds
+import renal_medication_rules, renal_admission_hold_reason,
+metformin_admission_hold_threshold` (also `RenalMedicationRules`), `from
+clinosim.modules.drug_safety.vital_holds import apply_vital_holds,
+latest_vitals_at, mar_vital_hold_reason`, and `from
+clinosim.modules.drug_safety.hold_conditions import hold_conditions` (the
+`hold_conditions` entries of `locale/shared/chronic_medications.yaml`).
+The simulator applies the renal holds to the home medications at admission
+(`medication_pipeline._generate_home_medication_orders`; the same drug list is
+the discharge prescription's renal hold list, `discharge_rx.renal_hold_drugs`),
+and both inpatient loops call `apply_vital_holds` once the day's vital signs
+are recorded.
 The submodule `hyperkalemia.py` is imported directly. Its inpatient day
 response (Issue #4140) is
 `respond_to_hyperkalemia(results, day_results, *, hold, last_day, day,
@@ -223,11 +236,22 @@ day and orders to the stay.
   `hyperkalemia_rules` lazily, so neither side imports the other at import
   time).
 - `clinosim.fired_counters` — `count` (the `mar_hold.<kind>` counters).
+- `clinosim.modules.order.permissive_hypertension` — `permissive_hold_reason`,
+  `permissive_windows` (the permissive-hypertension dose hold of
+  `vital_holds.apply_vital_holds`).
+- `clinosim.modules.physiology.renal_thresholds` —
+  `METFORMIN_ADMISSION_HOLD_THRESHOLD` (the fallback of
+  `admission_holds.metformin_admission_hold_threshold`).
+- `clinosim.locale.loader` — `load_chronic_medications` (the
+  `hold_conditions` read by `hold_conditions.py`); `clinosim.codes.drugs` —
+  `same_drug`, `drug_key`; `clinosim.types.encounter` —
+  `MedicationAdministration`, `Order`, `VitalSignRecord`; `clinosim.fired_counters` —
+  `drug_safety.vital_hold.applied` (Issue #4207).
 - No other `clinosim.modules.*` is imported.
 
 ## 6. Constants and configuration
 
-Six YAML files plus the drug catalog:
+Eight YAML files plus the drug catalog:
 
 - Drug classes and aliases: the drug catalog
   (`clinosim/codes/data/drugs.yaml`, read through `clinosim.codes.drugs`).
@@ -285,6 +309,19 @@ Six YAML files plus the drug catalog:
   `held_classes` held while one runs, and the `reason` (a key of
   `locale/shared/medication_hold_reasons.yaml`), validated by
   `VasoactiveHoldRules` in `vasoactive_hold.py` (Issue #3233, #4209).
+- `reference_data/renal_medication_rules.yaml` — the admission action under
+  renal impairment (`hold` / `reduce`) of each renally relevant drug (NSAIDs,
+  metformin and alendronate held; enoxaparin, ACE inhibitors and ARBs
+  reduced), and the `admission_hold_reason` logged for a held drug (a key of
+  `locale/shared/medication_hold_reasons.yaml`); the discharge prescription
+  holds every listed drug below its renal threshold. Validated by
+  `RenalMedicationRules` in `admission_holds.py` (Issues #2296, #2956, #3641;
+  moved from the simulator in Issue #4207).
+- Not a file of this module: the `hold_conditions` of
+  `locale/shared/chronic_medications.yaml` (the vital-sign hold parameters
+  SBP < 90 and HR < 50, and the metformin renal threshold), read by
+  `hold_conditions.py`; the table stays in the locale because it is the
+  chronic regimen, not only its holds.
 
 Each file is validated at load by an `extra="forbid"` Pydantic model
 in `_models.py` (`ContraindicationsFile`,
@@ -311,6 +348,9 @@ clinosim/modules/drug_safety/
 ├── hyperkalemia.py        # potassium hold + hyperkalemia order set (Issue #2981)
 ├── mar_holds.py           # MAR dose holds: MarHolds + mar_hold_reason (Issue #4135)
 ├── vasoactive_hold.py     # vasoactive dose hold: rules model, infusions, reason (Issue #4209)
+├── hold_conditions.py     # reader of the hold_conditions of chronic_medications.yaml (Issue #4207)
+├── admission_holds.py     # admission renal holds: RenalMedicationRules, renal_medication_rules, metformin threshold (Issue #4207)
+├── vital_holds.py         # vital-sign dose holds: apply_vital_holds, latest_vitals_at, mar_vital_hold_reason (Issue #4207)
 ├── _hyperkalemia_thresholds.py  # order-timing offset
 ├── _models.py             # Pydantic models of the six reference YAMLs
 ├── audit.py               # audit_drug_safety(patients) → list[AuditFinding]
@@ -322,6 +362,7 @@ clinosim/modules/drug_safety/
 │   ├── drug_substitution.yaml
 │   ├── hyperkalemia_response.yaml
 │   ├── vasoactive_hold.yaml
+│   ├── renal_medication_rules.yaml
 │   ├── README.md          # YAML schemas
 │   └── README.ja.md
 ├── README.md              # this file
@@ -423,6 +464,12 @@ clinosim/modules/drug_safety/
   directly) and `tests/unit/simulator/test_mar_hold_both_loops_4135.py`
   (both inpatient loops chart through `generate_mar` and
   `apply_vital_holds`).
+- Admission renal and vital-sign holds:
+  `tests/unit/modules/drug_safety/test_hold_sources_owned_4207.py` (the renal
+  YAML and the readers are this module's, the simulator defines none),
+  `tests/unit/test_hold_rules_one_source_2296.py`,
+  `tests/unit/test_has_drug_logic_2377.py`; the both-loops guard checks that
+  both loops import `apply_vital_holds` from `vital_holds`.
 
 Cohort verification runs through `scripts/verify_medical_stats.py`
 which reports `contraindicated_pair_count` (target: 0).

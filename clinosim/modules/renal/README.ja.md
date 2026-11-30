@@ -38,10 +38,9 @@
     `decay_dialysis_clearance`)。規則は `reference_data/renal_replacement.yaml`。
 - **Out of scope**: 腎臓の状態とその結合
   ([`physiology`](../physiology/README.ja.md))、オーダーの用量算術
-  ([`order`](../order/README.ja.md))、MAR の保留チェーン (その規則
-  `simulator/reference_data/renal_medication_rules.yaml` は
-  `simulator/medication_pipeline.py` から呼ばれ、後続の段階で
-  [`drug_safety`](../drug_safety/README.ja.md) へ移る)、高カリウム血症への
+  ([`order`](../order/README.ja.md))、MAR の保留チェーンと入院時の腎機能による
+  保留 (その薬剤一覧 `renal_medication_rules.yaml` と読み込み関数は
+  [`drug_safety`](../drug_safety/README.ja.md) のもの、Issue #4207)、高カリウム血症への
   対応 ([`drug_safety`](../drug_safety/README.ja.md))、VTE 予防が
   `cockcroft_gault` に渡す入力 (その年齢・体重・クレアチニン系列・用量期間は
   [`prophylaxis`](../prophylaxis/README.ja.md) に残る)。保留関数 `holds_for_aki`・`holds_for_lactate` と

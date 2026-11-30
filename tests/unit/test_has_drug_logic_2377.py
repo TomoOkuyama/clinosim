@@ -5,8 +5,9 @@ from __future__ import annotations
 import pytest
 
 from clinosim.codes.drugs import drug_key, same_drug
+from clinosim.modules.drug_safety.admission_holds import renal_medication_rules
+from clinosim.modules.drug_safety.vital_holds import mar_vital_hold_reason
 from clinosim.simulator.discharge_rx import _dedup_key, renal_hold_drugs
-from clinosim.simulator.medication_pipeline import mar_vital_hold_reason, renal_medication_rules
 
 pytestmark = pytest.mark.unit
 

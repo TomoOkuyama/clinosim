@@ -117,8 +117,8 @@ def _simulate_unknown_condition(
     # Post-PR-B (`vitals_pipeline`) + PR-C (`medication_pipeline`), both
     # helpers live in their own topic modules and unknown_condition no longer
     # needs `inpatient.py` at all — direct imports from the topic modules.
+    from clinosim.modules.drug_safety.vital_holds import apply_vital_holds
     from clinosim.modules.order.mar import generate_mar
-    from clinosim.simulator.medication_pipeline import apply_vital_holds
     from clinosim.simulator.vitals_pipeline import _generate_vitals
 
     state = initialize_state(patient.physiological_profile, patient.chronic_conditions, patient.patient_id)

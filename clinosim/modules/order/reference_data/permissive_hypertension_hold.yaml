@@ -2,7 +2,7 @@
 # (Issue #3557).
 #
 # Read by clinosim/modules/order/permissive_hypertension.py and applied with
-# `apply_vital_holds` (medication_pipeline.py): a scheduled dose of a drug in
+# `apply_vital_holds` (modules/drug_safety/vital_holds.py): a scheduled dose of a drug in
 # `held_classes` (catalog classes, codes/data/drugs.yaml, matched with their
 # dotted ancestors) is recorded as held, with `reason`, while a disease
 # protocol's supportive item carries a `permissive_hypertension` block (see

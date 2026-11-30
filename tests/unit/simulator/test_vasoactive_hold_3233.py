@@ -17,10 +17,8 @@ from clinosim.modules.drug_safety.vasoactive_hold import (
     vasoactive_hold_rules,
     vasoactive_infusions,
 )
+from clinosim.modules.drug_safety.vital_holds import apply_vital_holds
 from clinosim.modules.order.mar import generate_mar
-from clinosim.simulator.medication_pipeline import (
-    apply_vital_holds,
-)
 from clinosim.types.encounter import MedicationAdministration, Order, OrderStatus, OrderType, VitalSignRecord
 from clinosim.types.patient import BaselineVitals, PatientProfile
 

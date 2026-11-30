@@ -160,6 +160,18 @@ MAR の保留チェックは再 export せず、サブモジュールから impo
 mar_hold_flags, mar_hold_reason`。ほかに `MarHoldFlags`)。
 `from clinosim.modules.drug_safety.vasoactive_hold import
 is_vasoactive_infusion, vasoactive_hold_reason, vasoactive_infusions` も同様。
+入院時の腎機能による保留とバイタルによる投与保留 (Issue #4207) も同じく
+サブモジュールから import する: `from clinosim.modules.drug_safety.admission_holds
+import renal_medication_rules, renal_admission_hold_reason,
+metformin_admission_hold_threshold` (ほかに `RenalMedicationRules`)、`from
+clinosim.modules.drug_safety.vital_holds import apply_vital_holds,
+latest_vitals_at, mar_vital_hold_reason`、`from
+clinosim.modules.drug_safety.hold_conditions import hold_conditions`
+(`locale/shared/chronic_medications.yaml` の `hold_conditions`)。
+シミュレータは入院時に在宅薬へ腎機能による保留を適用し
+(`medication_pipeline._generate_home_medication_orders`。同じ薬剤一覧が退院時
+処方の腎機能による保留一覧 `discharge_rx.renal_hold_drugs` になる)、2 つの
+入院ループはその日のバイタルを記録した後に `apply_vital_holds` を呼ぶ。
 サブモジュール `hyperkalemia.py` は直接 import する。入院日ごとの対応
 (Issue #4140) は
 `respond_to_hyperkalemia(results, day_results, *, hold, last_day, day,
@@ -205,11 +217,22 @@ HyperkalemiaResponse` (`hold`, `last_day`, `orders`)。`_run_daily_loop`
   `hyperkalemia_rules` を遅延 import するので、どちらも import 時には相手を
   import しない)。
 - `clinosim.fired_counters` — `count` (`mar_hold.<kind>` カウンタ)。
+- `clinosim.modules.order.permissive_hypertension` — `permissive_hold_reason`、
+  `permissive_windows` (`vital_holds.apply_vital_holds` の許容高血圧による
+  投与保留)。
+- `clinosim.modules.physiology.renal_thresholds` —
+  `METFORMIN_ADMISSION_HOLD_THRESHOLD`
+  (`admission_holds.metformin_admission_hold_threshold` の fallback)。
+- `clinosim.locale.loader` — `load_chronic_medications` (`hold_conditions.py`
+  が読む `hold_conditions`)。`clinosim.codes.drugs` — `same_drug`、
+  `drug_key`。`clinosim.types.encounter` — `MedicationAdministration`、
+  `Order`、`VitalSignRecord`。`clinosim.fired_counters` —
+  `drug_safety.vital_hold.applied` (Issue #4207)。
 - 他の `clinosim.modules.*` は import しない。
 
 ## 6. 定数と設定
 
-YAML 6 ファイル + 薬剤カタログ:
+YAML 8 ファイル + 薬剤カタログ:
 
 - 薬剤 class と alias: 薬剤カタログ
   (`clinosim/codes/data/drugs.yaml`、`clinosim.codes.drugs` 経由で読む)。
@@ -263,6 +286,17 @@ YAML 6 ファイル + 薬剤カタログ:
   `trigger_classes` (昇圧薬・強心薬)、持続静注の間保留する `held_classes`、
   `reason` (`locale/shared/medication_hold_reasons.yaml` のキー)。
   `vasoactive_hold.py` の `VasoactiveHoldRules` で検証する (Issue #3233, #4209)。
+- `reference_data/renal_medication_rules.yaml` — 腎機能低下時の入院時対応
+  (`hold` / `reduce`) を薬剤ごとに定める (NSAID、メトホルミン、アレンドロン酸は
+  保留。エノキサパリン、ACE 阻害薬、ARB は減量)。保留した薬に記録する
+  `admission_hold_reason` (`locale/shared/medication_hold_reasons.yaml` のキー)
+  も持つ。退院時処方は腎機能が閾値未満なら一覧の薬をすべて保留する。
+  `admission_holds.py` の `RenalMedicationRules` で検証する (Issue #2296,
+  #2956, #3641。Issue #4207 でシミュレータから移した)。
+- 本モジュールのファイルではないもの: `locale/shared/chronic_medications.yaml`
+  の `hold_conditions` (バイタルの保留条件 SBP < 90・HR < 50 と、メトホルミンの
+  腎機能閾値)。`hold_conditions.py` が読む。この表は慢性薬の処方表で保留だけの
+  表ではないので、ロケールに置いたままにする。
 
 各ファイルは load 時に `_models.py` の `extra="forbid"` Pydantic
 model (`ContraindicationsFile`, `DiseaseContraindicationsFile`,
@@ -288,6 +322,9 @@ clinosim/modules/drug_safety/
 ├── hyperkalemia.py        # K による休薬 + 高カリウム血症オーダーセット (Issue #2981)
 ├── mar_holds.py           # MAR の投与保留: MarHolds + mar_hold_reason (Issue #4135)
 ├── vasoactive_hold.py     # 昇圧薬・強心薬の投与保留: 規則 model、持続静注、理由 (Issue #4209)
+├── hold_conditions.py     # chronic_medications.yaml の hold_conditions の読み込み (Issue #4207)
+├── admission_holds.py     # 入院時の腎機能による保留: RenalMedicationRules、renal_medication_rules、メトホルミン閾値 (Issue #4207)
+├── vital_holds.py         # バイタルによる投与保留: apply_vital_holds、latest_vitals_at、mar_vital_hold_reason (Issue #4207)
 ├── _hyperkalemia_thresholds.py  # オーダー時刻のオフセット
 ├── _models.py             # reference YAML 6 種の Pydantic model
 ├── audit.py               # audit_drug_safety(patients) → list[AuditFinding]
@@ -299,6 +336,7 @@ clinosim/modules/drug_safety/
 │   ├── drug_substitution.yaml
 │   ├── hyperkalemia_response.yaml
 │   ├── vasoactive_hold.yaml
+│   ├── renal_medication_rules.yaml
 │   ├── README.md          # YAML スキーマ
 │   └── README.ja.md
 ├── README.md
@@ -397,6 +435,12 @@ clinosim/modules/drug_safety/
   (4 つの保留要因のすべての組み合わせを `generate_mar` 経由と直接で確認) と
   `tests/unit/simulator/test_mar_hold_both_loops_4135.py` (2 つの入院ループが
   どちらも `generate_mar` と `apply_vital_holds` で MAR を作る)。
+- 入院時の腎機能による保留とバイタルによる保留:
+  `tests/unit/modules/drug_safety/test_hold_sources_owned_4207.py` (腎の YAML と
+  読み込み関数が本モジュールのもので、シミュレータは定義しない)、
+  `tests/unit/test_hold_rules_one_source_2296.py`、
+  `tests/unit/test_has_drug_logic_2377.py`。2 ループの guard は、両ループが
+  `apply_vital_holds` を `vital_holds` から import することも確認する。
 
 コホート検証は `scripts/verify_medical_stats.py` で行い、
 `contraindicated_pair_count` (目標: 0) を報告する。

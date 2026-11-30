@@ -52,4 +52,4 @@ Decide what a patient's kidney function does to the care of an inpatient stay: t
 - The daily loop calls `renal_replacement_step` once per hospital day, after the hyperkalemia response and the AKI course of the day's results and before the lactate course; it returns the first indication day, the latest session day and the session's Procedure (or none), and the loop applies them to the stay. The session's state change happens inside the call (Issue #4140).
 
 ### Not in this module
-The hold chain of the MAR and `reference_data/renal_medication_rules.yaml` (to `drug_safety`), the unification of the two callers' Cockcroft-Gault inputs and edge policies and the dosing at placement (later, separately proven steps of the design, sections 5.1 and 5.2).
+The hold chain of the MAR and the renal drug list of the admission and discharge holds (`drug_safety/reference_data/renal_medication_rules.yaml`, moved to `drug_safety` in Issue #4207), the unification of the two callers' Cockcroft-Gault inputs and edge policies and the dosing at placement (later, separately proven steps of the design, sections 5.1 and 5.2).
