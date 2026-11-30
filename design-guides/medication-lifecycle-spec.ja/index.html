@@ -2597,7 +2597,7 @@
 <td><code>tests/unit/drug_safety/test_anticoagulant_keeps_over_nsaid_4249.py</code>, <code>tests/unit/simulator/test_day_loop_anticoagulant_stops_nsaid_4249.py</code></td>
 </tr>
 <tr>
-<td>脳卒中の抗血栓療法計画が入院中に開始する抗凝固薬にも、合併症の治療と退院処方と同じ <code>dose_reductions</code> の体重・併用薬による減量を適用する (Issue #4252)。日本のエドキサバンは、その入院で記録した体重が 60 kg 以下、または在宅薬か実行中の薬に規則の併用薬があるとき 30 mg 1 日 1 回で発注する (PMDA のエドキサバン添付文書 6 項「体重60kg以下：30mg 体重60kg超：60mg」、7.2 項 ベラパミル・エリスロマイシン・シクロスポリン併用時「本剤30mgを1日1回経口投与すること」。同じ項のキニジンは薬剤カタログに無い)。これで指示と退院処方の用量が一致する。減量した用量には記述済みの用法文を持たせず、他の用量と同じく用量文字列から生成する (FHIR の構造化 <code>doseAndRate</code>、生成される日本語の語順「30mg 経口 1日1回」)。体重は規則のある薬剤でだけ読む。乱数は引かない。</td>
+<td>脳卒中の抗血栓療法計画が入院中に開始する抗凝固薬にも、合併症の治療と退院処方と同じ <code>dose_reductions</code> の体重・併用薬による減量を適用する (Issue #4252)。日本のエドキサバンは、その入院で記録した体重が 60 kg 以下、または在宅薬か実行中の薬に規則の併用薬があるとき 30 mg 1 日 1 回で発注する (PMDA のエドキサバン添付文書 6 項「体重60kg以下：30mg 体重60kg超：60mg」、7.2 項 キニジン・ベラパミル・エリスロマイシン・シクロスポリン併用時「本剤30mgを1日1回経口投与すること」)。これで指示と退院処方の用量が一致する。減量した用量には記述済みの用法文を持たせず、他の用量と同じく用量文字列から生成する (FHIR の構造化 <code>doseAndRate</code>、生成される日本語の語順「30mg 経口 1日1回」)。体重は規則のある薬剤でだけ読む。乱数は引かない。</td>
 <td><code>modules/clinical_course/complication_actions.py::with_reduced_dose</code> (<code>reduced_dose</code>)、呼び出しは <code>simulator/daily_loop.py::_apply_antithrombotic_plan</code>。データは <code>complication_actions.yaml</code> (<code>dose_reductions</code>)</td>
 <td><code>tests/unit/simulator/test_inpatient_edoxaban_reductions_4252.py</code></td>
 </tr>
@@ -2620,6 +2620,11 @@
 <td>日次ループが出す (病態経過の <code>start:</code> の項目、3 日目の治療強化、入院中に認識した併存疾患のオーダー; <code>_place_medication_orders</code>) 腎機能による用量 rule をもつ静注抗菌薬は、腎機能による用量を決めた状態で出される (Issue #4179)。オーダーを出した時点で、その初回投与 (オーダー時刻。救急外来到着より前にはしない: <code>earliest_dose_time</code>) について、それまでの入院中の検査結果から <code>apply_renal_dose</code> を呼ぶ。このためオーダーは実際に投与する用量・間隔・名称・<code>renal_crcl_ml_min</code> を記し、初回投与より前にオーダーを読むどの処理もそれを見る。MAR は記録するだけである。3 日目の治療強化は、候補を同じように決めてから、その薬剤の実行中のオーダーと比べる (Issue #4083)。両方を出す形で比べるので、決めた用法が実行中のものと同じ治療強化は書かない。次の二つは従来どおり初回投与時に MAR が決める: 初回投与までにクレアチニンの結果が無いとき (このとき判断は入院中の最初の結果を読む)、添付文書が初回量を固定しているとき (<code>first_dose_unchanged</code>、米国のバンコマイシン: 出したオーダーは指示どおりの用量を記し、それが初回に投与される。表の用量はその投与時に決める)。入院時オーダー、合併症の抗菌薬、原因不明の病態の入院のオーダーは引き続き MAR が初回投与時に決める。院内感染の抗菌薬は指示を書いた時点で決める (上の行)。小児は体重で用量を決める。乱数は引かない。</td>
 <td><code>simulator/daily_loop.py::_decide_renal_dose</code> から <code>modules/renal/renal_antibiotic_dose.py::apply_renal_dose_at_placement</code> (<code>has_renal_dose_rule</code>)、<code>modules/order/mar.py::earliest_dose_time</code></td>
 <td><code>tests/unit/modules/renal/test_renal_dose_at_placement_4179.py</code>、<code>tests/unit/simulator/test_renal_dose_at_placement_4179.py</code></td>
+</tr>
+<tr>
+<td>エドキサバンの減量の併用薬 (<code>dose_reductions.edoxaban.interacting_drugs</code>) は、PMDA のエドキサバン添付文書 7.2 項の第 1 群の 4 剤すべてとする (Issue #4252):「キニジン硫酸塩水和物、ベラパミル塩酸塩、エリスロマイシン、シクロスポリン」→「併用する場合には、本剤30mgを1日1回経口投与すること。」規則が挙げる薬剤はすべて薬剤カタログに載せ、在宅薬や実行中の薬が名称・別名・添付文書の成分名のどれで与えられても一致させる。キニジンはどの疾患プロトコルも処方しない。規則だけが挙げる他の薬剤と同じく、名称・分類・別名を載せ RxNorm / YJ コードは持たせない (コード対応仕様の「捏造しない」に従う設計上の未コード)。7.2 項の第 2 群 (「考慮すること」) は適用しない。</td>
+<td>データ <code>complication_actions.yaml</code> (<code>dose_reductions</code>)、<code>codes/data/drugs.yaml</code> (<code>quinidine</code>)。読むのは <code>modules/clinical_course/complication_actions.py::reduced_dose</code></td>
+<td><code>tests/unit/modules/clinical_course/test_edoxaban_quinidine_4252.py</code></td>
 </tr>
 </tbody>
 </table>
