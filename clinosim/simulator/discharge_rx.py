@@ -717,6 +717,123 @@ def _add_continue_at_discharge(state: _DischargeDraft, rng: np.random.Generator)
             _append_item(state, picked, chronic_continuation=True)
 
 
+def _add_complication_continuation(
+    state: _DischargeDraft, extra_specs: Iterable[dict[str, Any]], held_anticoagulants: Iterable[str]
+) -> None:
+    """The drugs a complication of the stay decides (Issue #4190 step 4): the
+    anticoagulant it started, continued in place of an antiplatelet the
+    safety rules rule out with it; the triple-antithrombotic limit over the
+    whole list; and the decision on each home anticoagulant a bleed held.
+    Draws nothing."""
+    # Issue #3864: the anticoagulant a complication started in hospital is
+    # continued (``complication_actions.complication_discharge_specs``).
+    for spec in extra_specs:
+        before = len(state.items)
+        _append_item(state, spec, chronic_continuation=True)
+        if len(state.items) > before:
+            # The anticoagulant of the complication takes priority over an
+            # antiplatelet the safety rules rule out with it (the stroke plan's
+            # aspirin: "the anticoagulant alone"); the pair would be refused in
+            # hospital.
+            from clinosim.modules import drug_safety
+
+            added = str(state.items[-1]["drug_name"])
+            state.items[:] = [
+                it
+                for it in state.items[:-1]
+                if not (
+                    "antiplatelet" in drug_classes(str(it.get("drug_name", "")))
+                    and not drug_safety.check_pair(added, str(it["drug_name"])).is_allowed
+                )
+            ] + [state.items[-1]]
+
+    count("discharge.triple_antithrombotic.checked")
+    limit_triple_antithrombotic(state.items, home_medications=[m.drug_name for m in state.patient.current_medications])
+    for held_name in held_anticoagulants:
+        held_key = drug_key(held_name)
+        same = [it for it in state.items if drug_key(str(it["drug_name"])) == held_key]
+        if same:
+            same[0]["reconciliation"] = "resumed"
+        elif not any(drug_key(h["held_drug_name"]) == held_key for h in state.pending_holds):
+            _record_hold(
+                state,
+                encounter_id=state.encounter_id,
+                held_drug_name=held_name,
+                held_drug_name_ja=drug_display(held_name, "ja") or held_name,
+                hold_reason=t("order_intent.held_anticoagulant_not_resumed", "en"),
+                hold_reason_ja=t("order_intent.held_anticoagulant_not_resumed", "ja"),
+                taken=state.taken,
+            )
+
+
+def _dose_for_child(state: _DischargeDraft) -> None:
+    """A minor's weight-based discharge doses (Issue #4190 step 5). Draws
+    nothing."""
+    # Issue #3004: a minor's discharge doses are weight-based (weight charted
+    # at admission), like the inpatient orders.
+    if state.encounter_id:
+        from clinosim.modules.order.pediatric_dose import child_dosing, pediatric_dose_text
+
+        child = child_dosing(state.patient, state.encounter_id, state.admission_time, state.country_key)
+        count("order.child_dosing.discharge", when=child is not None)
+        if child is not None:
+            for item in state.items:
+                item["dose"] = pediatric_dose_text(str(item.get("drug_name", "")), str(item.get("dose", "")), *child)
+
+
+def _log_pending_holds(state: _DischargeDraft, hold_time: datetime) -> None:
+    """Log each queued hold whose drug the final item list lacks, at
+    ``hold_time`` (Issue #4190 step 6)."""
+    prescribed_keys = {drug_key(str(it.get("drug_name", ""))) for it in state.items}
+    for hold in state.pending_holds:
+        if drug_key(hold["held_drug_name"]) in prescribed_keys:
+            continue  # Issue #3441: on the final prescription, so not held
+        _log_discharge_hold(state.patient, timestamp=hold_time, **hold)
+
+
+def _taken_drug_keys(patient: PatientProfile, ordered_drugs: Iterable[str]) -> frozenset[str]:
+    """The drug keys of the home medications and the stay's medication
+    orders: the drugs a discharge hold may name (Issue #2992)."""
+    return frozenset(
+        k
+        for k in (
+            *(m.drug_id or drug_key(m.drug_name) for m in getattr(patient, "current_medications", None) or []),
+            *(drug_key(name) for name in ordered_drugs),
+        )
+        if k
+    )
+
+
+def _protocol_discharge_holds(protocol: DiseaseProtocol) -> set[str]:
+    """The drug keys of the protocol's ``medication_holds`` entries that
+    apply at discharge."""
+    # Issue #1335 (META #1392 Cluster A part 3): expose the disease
+    # protocol's ``medication_holds`` at discharge — this is the same
+    # data ``medication_pipeline`` consumes for inpatient order gating.
+    # Prior to this pass discharge_rx only knew a fixed
+    # ``renal_hold_drugs()`` set (Metformin, NSAIDs, Enoxaparin,
+    # Alendronate) plus renal-function threshold, so ACE-I / ARB /
+    # ARB-family drugs held during the inpatient AKI course were still
+    # transcribed onto the discharge Rx from the patient's home-med
+    # list. Reading the same protocol block keeps the inpatient and
+    # discharge-Rx hold sets in a single source of truth. Compared
+    # by drug identity (catalog drug_id, Issue #2377), as
+    # ``medication_pipeline`` does.
+    protocol_held: set[str] = set()
+    if protocol and getattr(protocol, "medication_holds", None):
+        for _hold in protocol.medication_holds or []:
+            # Issue #3441: a hold applies at discharge only when its YAML entry
+            # says so (``applies_at_discharge``); the default is admission only
+            # (e.g. oral -> IV diuretic during decompensation).
+            if not _hold.get("applies_at_discharge", False):
+                continue
+            for _d in _hold.get("drugs", []) or []:
+                _dk = drug_key(str(_d))
+                if _dk:
+                    protocol_held.add(_dk)
+    return protocol_held
+
+
 def build_discharge_rx(
     patient: PatientProfile,
     disease_id: str,
@@ -807,40 +924,8 @@ def build_discharge_rx(
             )
         rng = determinism.default_rng(discharge_prescription_seed(patient.patient_id, encounter_id))
 
-    taken = frozenset(
-        k
-        for k in (
-            *(m.drug_id or drug_key(m.drug_name) for m in getattr(patient, "current_medications", None) or []),
-            *(drug_key(name) for name in ordered_drugs),
-        )
-        if k
-    )
-
-    # Issue #1335 (META #1392 Cluster A part 3): expose the disease
-    # protocol's ``medication_holds`` at discharge — this is the same
-    # data ``medication_pipeline`` consumes for inpatient order gating.
-    # Prior to this pass discharge_rx only knew a fixed
-    # ``renal_hold_drugs()`` set (Metformin, NSAIDs, Enoxaparin,
-    # Alendronate) plus renal-function threshold, so ACE-I / ARB /
-    # ARB-family drugs held during the inpatient AKI course were still
-    # transcribed onto the discharge Rx from the patient's home-med
-    # list. Reading the same protocol block keeps the inpatient and
-    # discharge-Rx hold sets in a single source of truth. Compared
-    # by drug identity (catalog drug_id, Issue #2377), as
-    # ``medication_pipeline`` does.
-    protocol_held: set[str] = set()
-    if protocol and getattr(protocol, "medication_holds", None):
-        for _hold in protocol.medication_holds or []:
-            # Issue #3441: a hold applies at discharge only when its YAML entry
-            # says so (``applies_at_discharge``); the default is admission only
-            # (e.g. oral -> IV diuretic during decompensation).
-            if not _hold.get("applies_at_discharge", False):
-                continue
-            for _d in _hold.get("drugs", []) or []:
-                _dk = drug_key(str(_d))
-                if _dk:
-                    protocol_held.add(_dk)
-
+    taken = _taken_drug_keys(patient, ordered_drugs)
+    protocol_held = _protocol_discharge_holds(protocol)
     hold_time = discharge_time or admission_time
 
     # Home medications (the immutable baseline plus the current list) a
@@ -865,72 +950,16 @@ def build_discharge_rx(
         protocol_held=protocol_held,
         home_meds=home_meds,
     )
-    items, pending_holds = state.items, state.pending_holds
-
     _add_protocol_discharge_oral(state, rng)
-
     _add_chronic_continuation(state)
-
     _add_continue_at_discharge(state, rng)
-
-    # Issue #3864: the anticoagulant a complication started in hospital is
-    # continued (``complication_actions.complication_discharge_specs``).
-    for spec in extra_specs:
-        before = len(items)
-        _append_item(state, spec, chronic_continuation=True)
-        if len(items) > before:
-            # The anticoagulant of the complication takes priority over an
-            # antiplatelet the safety rules rule out with it (the stroke plan's
-            # aspirin: "the anticoagulant alone"); the pair would be refused in
-            # hospital.
-            from clinosim.modules import drug_safety
-
-            added = str(items[-1]["drug_name"])
-            items[:] = [
-                it
-                for it in items[:-1]
-                if not (
-                    "antiplatelet" in drug_classes(str(it.get("drug_name", "")))
-                    and not drug_safety.check_pair(added, str(it["drug_name"])).is_allowed
-                )
-            ] + [items[-1]]
-
-    count("discharge.triple_antithrombotic.checked")
-    limit_triple_antithrombotic(items, home_medications=[m.drug_name for m in patient.current_medications])
-    for held_name in held_anticoagulants:
-        held_key = drug_key(held_name)
-        same = [it for it in items if drug_key(str(it["drug_name"])) == held_key]
-        if same:
-            same[0]["reconciliation"] = "resumed"
-        elif not any(drug_key(h["held_drug_name"]) == held_key for h in pending_holds):
-            _record_hold(
-                state,
-                encounter_id=encounter_id,
-                held_drug_name=held_name,
-                held_drug_name_ja=drug_display(held_name, "ja") or held_name,
-                hold_reason=t("order_intent.held_anticoagulant_not_resumed", "en"),
-                hold_reason_ja=t("order_intent.held_anticoagulant_not_resumed", "ja"),
-                taken=taken,
-            )
-    # Issue #3004: a minor's discharge doses are weight-based (weight charted
-    # at admission), like the inpatient orders.
-    if encounter_id:
-        from clinosim.modules.order.pediatric_dose import child_dosing, pediatric_dose_text
-
-        child = child_dosing(patient, encounter_id, admission_time, country_key)
-        count("order.child_dosing.discharge", when=child is not None)
-        if child is not None:
-            for item in items:
-                item["dose"] = pediatric_dose_text(str(item.get("drug_name", "")), str(item.get("dose", "")), *child)
-    prescribed_keys = {drug_key(str(it.get("drug_name", ""))) for it in items}
-    for hold in pending_holds:
-        if drug_key(hold["held_drug_name"]) in prescribed_keys:
-            continue  # Issue #3441: on the final prescription, so not held
-        _log_discharge_hold(patient, timestamp=hold_time, **hold)
+    _add_complication_continuation(state, extra_specs, held_anticoagulants)
+    _dose_for_child(state)
+    _log_pending_holds(state, hold_time)
     return PrescriptionRecord(
         prescription_id=f"RX-{patient.patient_id}-DC",
         patient_id=patient.patient_id,
         prescriber_id=prescriber_id,
         issue_date=admission_time,
-        items=items,
+        items=state.items,
     )
