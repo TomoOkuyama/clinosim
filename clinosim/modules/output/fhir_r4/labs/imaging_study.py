@@ -49,6 +49,11 @@ from clinosim.modules.output.fhir_r4.encounters.encounter import encounter_ref
 from clinosim.modules.output.fhir_r4.labs.service_request import _resolve_service_request_id
 from clinosim.modules.output.fhir_r4.lib.common import display_entry
 from clinosim.modules.output.fhir_r4.lib.context import BundleContext
+from clinosim.modules.output.fhir_r4.lib.ed_reattribution import (
+    EncounterAttribution,
+    attributed_encounter_id,
+    encounter_attribution,
+)
 from clinosim.modules.output.fhir_r4.lib.fhir_time import to_fhir_datetime
 from clinosim.modules.output.fhir_r4.lib.ids import (
     derive_opaque_id,
@@ -149,11 +154,16 @@ def _bb_imaging_studies(ctx: BundleContext) -> list[dict[str, Any]]:
             _cc = localized_field(_enc, "chief_complaint", lang)
             if _cc:
                 _enc_reason_by_id[_eid] = [{"text": _cc}]
-    return [_build_imaging_study(s, lang, ctx.country, _enc_reason_by_id) for s in studies]
+    attribution = encounter_attribution(ctx)
+    return [_build_imaging_study(s, lang, ctx.country, _enc_reason_by_id, attribution) for s in studies]
 
 
 def _build_imaging_study(
-    study: Any, lang: str, country: str, enc_reason_by_id: dict[str, list[dict]] | None = None
+    study: Any,
+    lang: str,
+    country: str,
+    enc_reason_by_id: dict[str, list[dict]] | None = None,
+    attribution: EncounterAttribution | None = None,
 ) -> dict[str, Any]:
     """Build one FHIR R4 ImagingStudy resource from an ImagingStudyRecord.
 
@@ -204,6 +214,7 @@ def _build_imaging_study(
         if _cif_study_id.startswith(IMAGING_STUDY_ID_PREFIX)
         else _cif_study_id
     )
+    started = _isoformat_or_str(_o(study, "started_datetime", None))
     res: dict[str, Any] = {
         "resourceType": "ImagingStudy",
         "id": _resolve_imaging_study_id(_study_structural_key),
@@ -216,7 +227,10 @@ def _build_imaging_study(
         ],
         "status": _o(study, "status", "available"),
         "subject": patient_ref(_o(study, "patient_id", "")),
-        "encounter": encounter_ref(_o(study, "encounter_id", "")),
+        # Issue #4193: the encounter of the study's start.
+        "encounter": encounter_ref(
+            attributed_encounter_id(attribution, _o(study, "encounter_id", ""), "ImagingStudy", started or None)
+        ),
         # Issue #854 Bucket A: SR.id is now opaque, so basedOn goes through
         # the SAME resolver the SR builder uses (structural key = order_id
         # for imaging orders — 1 Order = 1 SR).
@@ -235,7 +249,6 @@ def _build_imaging_study(
     endpoint_id = _o(study, "endpoint_id", "")
     if endpoint_id:
         res["endpoint"] = [{"reference": f"Endpoint/{endpoint_id}"}]
-    started = _isoformat_or_str(_o(study, "started_datetime", None))
     if started:
         res["started"] = started
     # CY7-03 (Chain-7): reasonCode from encounter chief complaint (text-only
