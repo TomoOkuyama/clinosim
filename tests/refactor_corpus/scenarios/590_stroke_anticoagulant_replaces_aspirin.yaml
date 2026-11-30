@@ -1,0 +1,15 @@
+# The stroke antithrombotic plan's anticoagulant replaces the aspirin bridge
+# (Issue #4265): seven men aged 74 with a mild cerebral infarction; the
+# seventh has atrial fibrillation (implied I48, no home anticoagulant), so the
+# plan gives aspirin from day 1 and, on the anticoagulant start day, stops it
+# and starts the anticoagulant in one step (JP edoxaban on day 2, US apixaban
+# on day 4). The anticoagulant is gated against the medications running
+# after the step's stop, so it is placed instead of being rejected against
+# the aspirin it replaces.
+id: stroke_anticoagulant_replaces_aspirin
+disease: cerebral_infarction
+count: 7
+severity: mild
+patient: {age: 74, sex: M}
+expect:
+  all: [antithrombotic_plan.started_after_stop]
