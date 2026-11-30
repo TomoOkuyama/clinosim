@@ -1,0 +1,17 @@
+# Complication monitoring while the complication is active (Issue #4175): a
+# severe sepsis stay whose disseminated intravascular coagulation (DIC) begins
+# on day 2. Its DIC panel is drawn every morning from day 3 while the
+# complication is active. In the US stay the consumption fades, the stay
+# records the DIC resolved on the first morning its hold is gone, and that
+# morning's panel (the one showing the recovery) is the last one; in the JP
+# stay (seed 42) the septic inflammation, and so the consumption, lasts to
+# discharge, and the panel is drawn to the last day.
+id: dic_monitoring_through_resolution
+disease: sepsis
+severity: severe
+archetype: smooth_recovery
+patient: {age: 70, sex: M}
+force_complications: [{name: disseminated_intravascular_coagulation, day: 2}]
+expect:
+  all: [complication.label.monitoring_order, clinical_course.complication.monitored]
+  US: [clinical_course.complication.resolved]
