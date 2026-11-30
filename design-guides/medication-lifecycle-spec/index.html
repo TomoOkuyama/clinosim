@@ -3002,6 +3002,11 @@
 <td><code>modules/clinical_course/complication_actions.py::reduced_dose</code> / <code>with_reduced_dose</code> (<code>CountedCriteria</code>, <code>DoseReduction.protocols</code>), called by <code>simulator/discharge_rx.py::_append_item</code> and <code>simulator/daily_loop.py::_apply_antithrombotic_plan</code>; data <code>complication_actions.yaml</code> (<code>dose_reductions</code>)</td>
 <td><code>tests/unit/modules/clinical_course/test_apixaban_dose_criteria_4251.py</code>, <code>tests/unit/simulator/test_apixaban_dose_criteria_paths_4251.py</code>, <code>tests/unit/simulator/test_edoxaban_dose_text_4247.py</code></td>
 </tr>
+<tr>
+<td>The oral discharge renal rule applies to every item of the final discharge list, whatever its source: a continued home medication, the stroke plan's anticoagulant, a complication's or the protocol's entry (Issue #4285). A rule may be a withhold without a dose band (<code>bands</code> empty, <code>withhold_max_crcl</code> required). Japan: apixaban (エリキュース錠 2.4 / 9.2.1, CLcr below 15 mL/min, the non-valvular atrial fibrillation limit; the 30 mL/min venous thromboembolism limit of 2.5 / 9.2.3 is not applied because the rule does not read the indication) and warfarin (ワーファリン錠 2.3 / 9.2.1, "重篤な腎障害", read as below 15 mL/min since the insert names no clearance) are withheld at a rounded clearance of 14 or less and logged under <code>DISCHARGE_RENAL_WITHHOLD_RULE</code>; no other anticoagulant is substituted, so a patient whose only anticoagulant is withheld leaves without one. United States: no rule (ELIQUIS 8.6 and warfarin 8.6 state no renal withhold; the 2023 ACC/AHA/ACCP/HRS atrial fibrillation guideline 6.8.4, 2b, keeps warfarin or apixaban below 15 mL/min).</td>
+<td><code>simulator/discharge_rx.py::_dose_for_renal</code>, <code>modules/renal/renal_antibiotic_dose.py::discharge_renal_dose</code>; data <code>renal_antibiotic_dosing.yaml</code> (<code>discharge_oral</code>: <code>apixaban</code>, <code>warfarin</code>)</td>
+<td><code>tests/unit/simulator/test_discharge_renal_anticoagulants_4285.py</code>, <code>tests/unit/modules/renal/test_discharge_anticoagulant_bands_4285.py</code></td>
+</tr>
 </tbody>
 </table>
 <h2 id="7-product-coding">7. Product coding<a class="headerlink" href="#7-product-coding" title="Permanent link">&para;</a></h2>
