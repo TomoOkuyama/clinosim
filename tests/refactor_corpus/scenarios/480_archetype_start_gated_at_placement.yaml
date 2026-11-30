@@ -12,4 +12,4 @@ severity: moderate
 archetype: sudden_deterioration
 patient: {age: 80, sex: F}
 expect:
-  JP: [drug_safety_gate.yield.stopped.anticoagulant-plus-nsaid, stop_marker.drug_safety_gate.yield_written]
+  JP: [drug_safety_gate.yield.stopped.anticoagulant_plus_nsaid, stop_marker.drug_safety_gate.yield_written]

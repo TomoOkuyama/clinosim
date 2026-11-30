@@ -1160,7 +1160,7 @@ def _stop_yielding_drugs(
         kept_ja = drug_safety.japanese_display(keeper.display_name) or localize_drug_name(kept_en, "ja")
         intent = f"order_intent.{drug_safety.yield_stop_intent(str(verdict.rule_id))}"
         count("stop_marker.drug_safety_gate.yield_written")
-        count(f"drug_safety_gate.yield.stopped.{verdict.rule_id}")
+        count(f"drug_safety_gate.yield.stopped.{str(verdict.rule_id).replace('-', '_')}")
         run.orders.append(
             Order(
                 order_id=make_stop_order_id(stay.encounter_id, day, f"YIELD{len(stopped)}", drug),
