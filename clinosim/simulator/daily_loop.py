@@ -13,7 +13,7 @@ from __future__ import annotations
 
 import re
 from copy import deepcopy
-from dataclasses import dataclass, field, replace
+from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta
 from typing import Any
 
@@ -30,20 +30,11 @@ from clinosim.locale.localized import language_slot, localized
 from clinosim.modules._shared import (
     sanitize_id_token,
 )
-from clinosim.modules.clinical_course.complication_actions import (
-    complication_action_rules,
-)
 from clinosim.modules.clinical_course.complication_handlers import run_complication_handlers
 from clinosim.modules.clinical_course.complication_handlers.context import (
     OXYGEN_SUPPORT_NIV,
-    TREATMENT_ORDER,
     ComplicationActionContext,
     ComplicationActionEvent,
-)
-from clinosim.modules.clinical_course.complication_handlers.stop_orders import (
-    complication_stop_orders,
-    localize_complication_name,
-    log_anticoagulation_withhold,
 )
 from clinosim.modules.clinical_course.complication_risk_conditions import ComplicationContext, in_drug_class
 from clinosim.modules.clinical_course.complications import build_complication
@@ -1549,21 +1540,9 @@ class _StayComplicationActions:
         return running_medication_names(self._run)
 
     def gate_medication_orders(self, orders: list[Order], at: datetime, accepted: list[str]) -> list[Order]:
-        from clinosim.simulator.medication_pipeline import apply_drug_safety_gate_to_orders
-
-        stay = self._stay
-        return apply_drug_safety_gate_to_orders(
-            orders,
-            patient=stay.patient,
-            encounter_id=stay.encounter_id,
-            ordered_datetime=at,
-            attending_id=stay.attending_id,
-            protocol=stay.protocol,
-            country=stay.country_key,
-            already_accepted_meds=[
-                *(m.drug_name for m in stay.patient.current_medications or [] if m.drug_name),
-                *accepted,
-            ],
+        patient = self._stay.patient
+        return self.gate_medication_orders_against(
+            orders, at, [*(m.drug_name for m in patient.current_medications or [] if m.drug_name), *accepted]
         )
 
     def chart(self, orders: list[Order], seed: int) -> None:
@@ -1583,6 +1562,54 @@ class _StayComplicationActions:
 
     def log_safety_skip(self, entry: SafetySkipEntry) -> None:
         self._stay.patient.safety_skip_log.append(entry)
+
+    @property
+    def patient(self) -> PatientProfile:
+        return self._stay.patient
+
+    @property
+    def admission_time(self) -> datetime:
+        return self._stay.admission_time
+
+    @property
+    def lab_results(self) -> list[OrderResult]:
+        return self._run.lab_results
+
+    @property
+    def active_complications(self) -> set[str]:
+        return self._run.active_complications
+
+    @property
+    def principal_icd_code(self) -> str:
+        return str((self._stay.protocol.icd_codes or {}).get("primary") or "")
+
+    def encounter_weight_kg(self) -> float:
+        from clinosim.modules.population.encounter_anthropometry import encounter_weight_kg
+
+        stay = self._stay
+        return encounter_weight_kg(stay.patient, stay.encounter_id, stay.admission_time, stay.country_key)
+
+    def creatinine_clearance(self, at: datetime) -> float | None:
+        from clinosim.modules.renal.renal_antibiotic_dose import creatinine_clearance
+
+        stay = self._stay
+        renal = RenalDoseContext(self._run.lab_results, stay.country_key)
+        return creatinine_clearance(stay.patient, stay.encounter_id, stay.admission_time, at, renal)
+
+    def gate_medication_orders_against(self, orders: list[Order], at: datetime, active: list[str]) -> list[Order]:
+        from clinosim.simulator.medication_pipeline import apply_drug_safety_gate_to_orders
+
+        stay = self._stay
+        return apply_drug_safety_gate_to_orders(
+            orders,
+            patient=stay.patient,
+            encounter_id=stay.encounter_id,
+            ordered_datetime=at,
+            attending_id=stay.attending_id,
+            protocol=stay.protocol,
+            country=stay.country_key,
+            already_accepted_meds=active,
+        )
 
 
 def _apply_complications(stay: _Stay, run: _Run, day: int, comp_list: list) -> None:
@@ -1643,369 +1670,9 @@ def _apply_complications(stay: _Stay, run: _Run, day: int, comp_list: list) -> N
             lower_consciousness_from(
                 run.vitals, onset_dt, run.state, stay.disease_id, patient.patient_id, day, comp_name
             )
-        # Issue #4183 / #4182: the action kinds are the handlers of clinical_course, run in
-        # their order; the treatment / stop step (TREATMENT_ORDER) is still called directly
-        # between the antibiotic handler and the others.
-        event = ComplicationActionEvent(entry=comp, onset=onset_dt, day=day)
-        run_complication_handlers(event, actions, before=TREATMENT_ORDER)
-        _treat_complication(stay, run, actions, day, comp, onset_dt)
-        run_complication_handlers(event, actions, after=TREATMENT_ORDER)
-
-
-def _treat_complication(
-    stay: _Stay, run: _Run, actions: ComplicationActionContext, day: int, comp: dict, onset_dt: datetime
-) -> None:
-    """Execute the anticoagulation, acid-suppression and C. difficile actions a
-    complication declares (Issue #3864): the stop actions first (a held
-    anticoagulant, the stopped inciting antibiotic), then the treatment orders
-    (therapeutic anticoagulation, IV PPI, oral vancomycin)."""
-    from clinosim.modules.clinical_course.complication_actions import (
-        complication_action_rules,
-        declares_withheld_anticoagulation,
-        is_intracranial_hemorrhage,
-        stop_actions_of,
-        treatment_actions_of,
-    )
-
-    comp_name = comp.get("name", "unknown")
-    for action in stop_actions_of(comp):
-        _stop_complication_drugs(actions, day, comp_name, action, onset_dt)
-    for action in treatment_actions_of(comp):
-        _start_complication_treatment(stay, run, actions, day, comp_name, action, onset_dt)
-    # Issue #3972: an anticoagulation the protocol declares but a principal intracranial
-    # hemorrhage does not allow is not executed; the notes state that it was withheld.
-    if declares_withheld_anticoagulation(comp) and is_intracranial_hemorrhage(
-        str((stay.protocol.icd_codes or {}).get("primary") or "")
-    ):
-        rule = complication_action_rules().intracranial_hemorrhage_withhold
-        log_anticoagulation_withhold(
-            actions,
-            rule.regimen_action,
-            onset_dt,
-            rule.reason,
-            comp_name,
-            "intracranial_hemorrhage",
-            (onset_dt.date() - stay.admission_time.date()).days + 1,
-        )
-
-
-def _stop_complication_drugs(
-    actions: ComplicationActionContext, day: int, comp_name: str, action: str, onset_dt: datetime
-) -> None:
-    """Stop the running drugs a complication's stop action names (Issue #3864):
-    the markers of ``clinical_course.complication_handlers.stop_orders.complication_stop_orders``
-    (Issue #4184), appended to the stay's orders."""
-    actions.orders.extend(complication_stop_orders(actions, day, comp_name, action, onset_dt))
-
-
-def _start_complication_treatment(
-    stay: _Stay,
-    run: _Run,
-    actions: ComplicationActionContext,
-    day: int,
-    comp_name: str,
-    action: str,
-    onset_dt: datetime,
-) -> None:
-    """Order the treatment of a complication on its onset day (Issue #3864):
-    therapeutic anticoagulation of a venous thromboembolism or the IV PPI of a
-    gastrointestinal bleed, from the protocol the reference data names
-    (``complication_actions.treatment_actions``).
-
-    The first candidate entry the creatinine clearance allows (the entry's
-    ``renal_adjustment``: "avoid" moves on to the next entry, a dose text
-    replaces the dose) and the drug-safety gate passes is ordered; the orders
-    are charted for the rest of the onset day with an own sub-RNG, so no draw
-    of the stay's stream is added. Nothing is ordered while an active bleeding
-    complication rules the anticoagulant out, or while a therapeutic
-    anticoagulant already runs."""
-    from clinosim.modules._shared import COMPLICATION_TREATMENT_ORDER_ID_MARKER
-    from clinosim.modules.clinical_course.complication_actions import (
-        complication_note_entry,
-        dose_reduction_rule,
-        has_recurrence_risk,
-        is_therapeutic_anticoagulant_order,
-        oral_switch_start,
-        reduced_dose,
-        renal_decision,
-        step_down_candidates,
-        stop_parenteral_course_at,
-        treatment_candidates,
-        treatment_severity,
-    )
-    from clinosim.modules.order.engine import protocol_medication_orders
-    from clinosim.modules.renal.renal_antibiotic_dose import creatinine_clearance
-    from clinosim.seeding import complication_treatment_seed
-    from clinosim.simulator.medication_pipeline import apply_drug_safety_gate_to_orders
-
-    spec = complication_action_rules().treatment_actions[action]
-    blocked = set(spec.blocked_by) & run.active_complications
-    count(
-        "stop_marker.complication_treatment.running_filter",
-        when=any(is_stop_marker(o) for o in run.orders),
-    )
-    anticoagulant_running = spec.drug_class == "anticoagulant" and any(
-        is_therapeutic_anticoagulant_order(o)
-        and o.status == OrderStatus.PLACED
-        and _running_order(run.orders, o.drug_id or o.display_name) is not None
-        for o in run.orders
-        if o.order_type == OrderType.MEDICATION and not is_stop_marker(o)
-    )
-    if blocked and spec.drug_class == "anticoagulant" and not anticoagulant_running:
-        # Issue #3960: the anticoagulant withheld for an active bleed is stated in the notes.
-        log_anticoagulation_withhold(
-            actions, action, onset_dt, "anticoagulant_withheld_for_bleeding", sorted(blocked)[0], "bleeding", None
-        )
-    if blocked or anticoagulant_running:
-        return
-    when = onset_dt.replace(hour=complication_action_rules().order_hour)
-    renal = RenalDoseContext(run.lab_results, stay.country_key)
-    crcl = creatinine_clearance(stay.patient, stay.encounter_id, stay.admission_time, when, renal)
-    count(
-        "stop_marker.complication_treatment.accepted_filter",
-        when=any(is_stop_marker(o) for o in run.orders),
-    )
-    accepted = running_medication_names(run)
-    from clinosim.modules.population.encounter_anthropometry import encounter_weight_kg
-
-    candidates_of = treatment_candidates(
-        action,
-        stay.country_key,
-        treatment_severity(action, run.lab_results, when),
-        has_recurrence_risk(action, stay.patient, stay.admission_time, accepted),
-    )
-    weight_kg = (
-        float(encounter_weight_kg(stay.patient, stay.encounter_id, stay.admission_time, stay.country_key))
-        if any(dose_reduction_rule(str(e.get("drug_id"))) for e in candidates_of)
-        else None
-    )
-    complication = {lang: localize_complication_name(comp_name, lang) for lang in ("en", "ja")}
-    # Issue #3960: an NSAID beside the anticoagulant is the drug that leaves (the
-    # anticoagulant-plus-nsaid rule keeps the anticoagulant): its stop markers are
-    # kept for when the anticoagulant is ordered, and no NSAID counts as active
-    # for the gate (a home NSAID without a running order is not active either).
-    nsaid_stops: list[Order] = []
-    if spec.stops_interacting:
-        stop_spec = complication_action_rules().stop_actions[spec.stops_interacting]
-        nsaid_stops = complication_stop_orders(actions, day, comp_name, spec.stops_interacting, onset_dt)
-
-        def _leaves(name: str) -> bool:
-            classes = set(drug_classes(name))
-            return bool(classes & set(stop_spec.classes)) and not classes & set(stop_spec.spared_classes)
-
-        accepted = [n for n in accepted if not _leaves(n)]
-        home_names = [
-            m.drug_name for m in stay.patient.current_medications or [] if m.drug_name and not _leaves(m.drug_name)
-        ]
-    else:
-        home_names = [m.drug_name for m in stay.patient.current_medications or [] if m.drug_name]
-    active_names = [*home_names, *accepted]
-    intent_key = f"order_intent.{spec.intent}"
-    gated: list[Order] = []
-    chosen = 0
-    for idx, entry in enumerate(candidates_of):
-        if _running_order(run.orders, protocol_drug_name(entry)) is not None:
-            return
-        decision = renal_decision(entry.get("renal_adjustment"), crcl) or reduced_dose(
-            str(entry.get("drug_id")), weight_kg, active_names
-        )
-        if decision == "avoid":
-            continue
-        if decision:
-            entry = {**entry, "dose": decision}
-        candidates: list[Order] = []
-        for order in protocol_medication_orders(
-            entry,
-            order_id=(
-                f"ORD-{stay.encounter_id}{COMPLICATION_TREATMENT_ORDER_ID_MARKER}"
-                f"D{day}-{sanitize_id_token(comp_name, 12)}-{idx}"
-            ),
-            encounter_id=stay.encounter_id,
-            patient_id=stay.patient.patient_id,
-            country=stay.country_key,
-            ordered_datetime=when,
-            ordered_by=stay.attending_id,
-            urgency="urgent",
-            order_set="",
-        ):
-            order.clinical_intent = t(intent_key, "en", day=day, complication=complication["en"])
-            order.clinical_intent_ja = t(intent_key, "ja", day=day, complication=complication["ja"])
-            if crcl is not None:
-                order.renal_crcl_ml_min = round(crcl, 1)
-            if spec.course_days and not order.single_dose:
-                order.duration_days = spec.course_days
-            candidates.append(order)
-        gated = apply_drug_safety_gate_to_orders(
-            candidates,
-            patient=stay.patient,
-            encounter_id=stay.encounter_id,
-            ordered_datetime=when,
-            attending_id=stay.attending_id,
-            protocol=stay.protocol,
-            country=stay.country_key,
-            already_accepted_meds=[
-                *home_names,
-                *accepted,
-            ],
-        )
-        if gated:
-            chosen = idx
-            break
-    if not gated:
-        return
-    if nsaid_stops:
-        # Issue #3960: the NSAID is stopped from the anticoagulant's order time, with the reason.
-        count("complication.stop.nsaid_for_anticoagulation", len(nsaid_stops))
-        run.orders.extend(nsaid_stops)
-        for marker in nsaid_stops:
-            name = stopped_drug(marker)
-            count("stop_marker.complication_treatment.nsaid_named")
-            stay.patient.safety_skip_log.append(
-                complication_note_entry(
-                    event_type="switch",
-                    rule_id="anticoagulant-plus-nsaid",
-                    matched_classes=("anticoagulant", "nsaid"),
-                    encounter_id=stay.encounter_id,
-                    drug=name,
-                    drug_ja=localize_drug_name(name, "ja"),
-                    reason_key=complication_action_rules().stop_actions[spec.stops_interacting or ""].reason or "",
-                    complication=complication,
-                    stopped_on_day=(marker.ordered_datetime.date() - stay.admission_time.date()).days + 1,
-                    timestamp=marker.ordered_datetime,
-                    matched_active_drug=gated[0].display_name,
-                )
-            )
-    if spec.lead_in_days and str(candidates_of[chosen].get("route", "")).upper() == "IV":
-        # The parenteral agent runs for the lead-in; the oral agent the block
-        # lists after it is ordered with it and given from the lead-in's end.
-        for later in candidates_of[chosen + 1 :]:
-            if (
-                str(later.get("route", "")).upper() != "PO"
-                or renal_decision(later.get("renal_adjustment"), crcl) == "avoid"
-            ):
-                continue
-            decided = renal_decision(later.get("renal_adjustment"), crcl) or reduced_dose(
-                str(later.get("drug_id")), weight_kg, active_names
-            )
-            # Issue #4088: the infusion stops at the end of the lead-in and the
-            # oral agent starts the label's interval later, with a first dose.
-            lead_in_end = when + timedelta(days=spec.lead_in_days)
-            switch = spec.oral_switch.get(str(later.get("drug_id")))
-            if switch is None:
-                raise ValueError(f"no oral_switch rule for {later.get('drug_id')!r} after a lead-in")
-            oral_start = oral_switch_start(gated, lead_in_end, after_stop_hours=switch.after_infusion_stop_hours)
-            oral = [
-                replace(o, administer_from=oral_start, first_dose_at_start=True)
-                for o in protocol_medication_orders(
-                    {**later, "dose": decided} if decided else later,
-                    order_id=(
-                        f"ORD-{stay.encounter_id}{COMPLICATION_TREATMENT_ORDER_ID_MARKER}"
-                        f"D{day}-{sanitize_id_token(comp_name, 12)}-{chosen + 1}"
-                    ),
-                    encounter_id=stay.encounter_id,
-                    patient_id=stay.patient.patient_id,
-                    country=stay.country_key,
-                    ordered_datetime=when,
-                    ordered_by=stay.attending_id,
-                    urgency="urgent",
-                    order_set="",
-                )
-            ]
-            for order in oral:
-                order.clinical_intent = t(intent_key, "en", day=day, complication=complication["en"])
-                order.clinical_intent_ja = t(intent_key, "ja", day=day, complication=complication["ja"])
-                if crcl is not None:
-                    order.renal_crcl_ml_min = round(crcl, 1)
-            accepted_oral = apply_drug_safety_gate_to_orders(
-                oral,
-                patient=stay.patient,
-                encounter_id=stay.encounter_id,
-                ordered_datetime=when,
-                attending_id=stay.attending_id,
-                protocol=stay.protocol,
-                country=stay.country_key,
-                already_accepted_meds=[
-                    *home_names,
-                    *accepted,
-                    *(o.display_name for o in gated),
-                ],
-            )
-            if accepted_oral:
-                # The patient moves on to the oral agent: the parenteral one
-                # runs for the lead-in only. When the gate rules the oral agent
-                # out (aspirin with a DOAC), the heparin goes on.
-                for order in gated:
-                    if not order.single_dose:
-                        order.duration_days = spec.lead_in_days
-                stop_parenteral_course_at(gated, lead_in_end)
-                count("complication.treatment.lead_in_to_oral")
-                gated.extend(accepted_oral)
-            break
-    if spec.step_down is not None and spec.course_days:
-        # Issue #3896: the oral step-down is ordered with the IV course and given
-        # from its end until ``total_days`` after the onset. Issue #4104: the IV
-        # course runs until its stated end, and the oral drug, due when the
-        # infusion stops, is first given then.
-        course_end = when + timedelta(days=spec.course_days)
-        course = list(gated)
-        for index, entry in enumerate(step_down_candidates(action, stay.country_key)):
-            decided = renal_decision(entry.get("renal_adjustment"), crcl)
-            if decided == "avoid":
-                continue
-            oral_start = oral_switch_start(course, course_end)
-            oral = [
-                replace(
-                    o,
-                    administer_from=oral_start,
-                    duration_days=spec.step_down.total_days - spec.course_days,
-                    first_dose_at_start=True,
-                )
-                for o in protocol_medication_orders(
-                    {**entry, "dose": decided} if decided else entry,
-                    order_id=(
-                        f"ORD-{stay.encounter_id}{COMPLICATION_TREATMENT_ORDER_ID_MARKER}"
-                        f"D{day}-{sanitize_id_token(comp_name, 12)}-{len(candidates_of) + index}"
-                    ),
-                    encounter_id=stay.encounter_id,
-                    patient_id=stay.patient.patient_id,
-                    country=stay.country_key,
-                    ordered_datetime=when,
-                    ordered_by=stay.attending_id,
-                    urgency="urgent",
-                    order_set="",
-                )
-            ]
-            for order in oral:
-                order.clinical_intent = t(f"{intent_key}_step_down", "en", day=day, complication=complication["en"])
-                order.clinical_intent_ja = t(f"{intent_key}_step_down", "ja", day=day, complication=complication["ja"])
-                if crcl is not None:
-                    order.renal_crcl_ml_min = round(crcl, 1)
-            count("complication.treatment.step_down_built")
-            iv_names = {o.display_name for o in gated}
-            accepted_oral = apply_drug_safety_gate_to_orders(
-                oral,
-                patient=stay.patient,
-                encounter_id=stay.encounter_id,
-                ordered_datetime=when,
-                attending_id=stay.attending_id,
-                protocol=stay.protocol,
-                country=stay.country_key,
-                already_accepted_meds=[
-                    *home_names,
-                    *(a for a in accepted if a not in iv_names),
-                ],
-            )
-            if accepted_oral:
-                # The IV course stops when the oral drug starts; when the gate
-                # rules the oral drug out, the course keeps its days.
-                stop_parenteral_course_at(course, course_end)
-                count("complication.treatment.step_down_switch")
-            gated.extend(accepted_oral)
-    count(f"complication.treatment.{action}")
-    run.orders.extend(gated)
-    chart_new_orders(
-        stay, run, gated, day, complication_treatment_seed(stay.encounter_id, day, comp_name, action), renal=renal
-    )
+        # Issues #4183 / #4182 / #4185: every action kind is a handler of clinical_course,
+        # run in its order (antibiotic, treatment / stop, oxygen support, airway, ICU, AKI).
+        run_complication_handlers(ComplicationActionEvent(entry=comp, onset=onset_dt, day=day), actions)
 
 
 def _start_ventilation(stay: _Stay, run: _Run, day: int, intubated_at: datetime) -> None:

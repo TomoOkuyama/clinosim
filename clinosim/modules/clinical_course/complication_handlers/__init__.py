@@ -2,13 +2,12 @@
 
 For every complication triggered on an inpatient day, the day loop
 (``simulator/daily_loop.py::_apply_complications``) applies the state impact, the sustained
-holds, the complication record and the lowered consciousness, starts the complication's
-antibiotic and its treatment or stop (orders 10 and 20, still called directly), and then runs
+holds, the complication record and the lowered consciousness, and then runs
 ``run_complication_handlers``: every handler of ``COMPLICATION_ACTION_HANDLERS`` whose
-``applies(entry)`` is true, in ``order``. Since Issue #4182 the antibiotic is handler 10: the day
-loop runs the handlers below ``TREATMENT_ORDER``, then the treatment or stop step (20, still called
-directly), then the handlers after it. The handlers act on the stay only through the
-``ComplicationActionContext`` (``context.py``) the simulator passes.
+``applies(entry)`` is true, in ``order``. The antibiotic is handler 10 (Issue #4182) and the
+treatment or stop step handler 20 (``TREATMENT_ORDER``, Issue #4185), so every action kind is a
+registry entry. The handlers act on the stay only through the ``ComplicationActionContext``
+(``context.py``) the simulator passes.
 
 A new action kind is one file here with its ``ComplicationActionHandler`` and one entry in
 the list, at the ``order`` where it runs. A kind that draws a random number derives its seed
@@ -27,31 +26,20 @@ from clinosim.modules.clinical_course.complication_handlers.context import (
 )
 from clinosim.modules.clinical_course.complication_handlers.icu_transfer import ICU_TRANSFER
 from clinosim.modules.clinical_course.complication_handlers.niv import NIV
+from clinosim.modules.clinical_course.complication_handlers.treatment import TREATMENT
 
 COMPLICATION_ACTION_HANDLERS: tuple[ComplicationActionHandler, ...] = tuple(
-    sorted((ANTIBIOTIC, NIV, AIRWAY, ICU_TRANSFER, AKI_DRUG_CANCELLATION), key=lambda h: h.order)
+    sorted((ANTIBIOTIC, TREATMENT, NIV, AIRWAY, ICU_TRANSFER, AKI_DRUG_CANCELLATION), key=lambda h: h.order)
 )
 """The registered complication action handlers, in run order."""
 
 
-def run_complication_handlers(
-    event: ComplicationActionEvent,
-    ctx: ComplicationActionContext,
-    *,
-    before: int | None = None,
-    after: int | None = None,
-) -> None:
+def run_complication_handlers(event: ComplicationActionEvent, ctx: ComplicationActionContext) -> None:
     """Run, in ``order``, every handler that applies to the triggered complication ``event.entry``.
 
     Each ``applies`` is evaluated just before its handler would run, so a handler sees what the
-    handlers before it did (the ICU transfer sees the intubation of the airway handler). With
-    ``before`` / ``after``, only the handlers whose ``order`` is below ``before`` / above ``after``
-    run (the day loop passes ``TREATMENT_ORDER`` around its direct treatment / stop call).
+    handlers before it did (the ICU transfer sees the intubation of the airway handler).
     """
     for handler in COMPLICATION_ACTION_HANDLERS:
-        if before is not None and handler.order >= before:
-            continue
-        if after is not None and handler.order <= after:
-            continue
         if handler.applies(event.entry):
             handler.run(event, ctx)

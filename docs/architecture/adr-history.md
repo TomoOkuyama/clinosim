@@ -894,6 +894,8 @@ Negative/neutral:
 
 **Follow-up (Issue #4184):** the stop half of kind 20, which orders nothing, moved to `complication_handlers/stop_orders.py` (`complication_stop_orders`, `log_anticoagulation_withhold`, `localize_complication_name`) over the context; the context gained `still_running(drug)` (stop-marker aware, unlike `running`), `dvt_prophylaxis_planned`, `protocol_drugs` and `log_safety_skip(entry)`. The treatment orders of kind 20 are still in the day loop, which still calls the step directly.
 
+**Follow-up (Issue #4185):** the treatment orders of kind 20 moved to `complication_handlers/treatment.py` and kind 20 is a registered handler (`TREATMENT`, order `TREATMENT_ORDER`): every complication action kind is now a registry entry, and the day loop calls `run_complication_handlers(event, ctx)` once per triggered complication (the `before` / `after` arguments are removed). The context gained `patient`, `admission_time`, `lab_results`, `active_complications`, `principal_icd_code`, `encounter_weight_kg()`, `creatinine_clearance(at)` and `gate_medication_orders_against(orders, at, active)`. Its seed stays `complication_treatment_seed`.
+
 ---
 
 ### AD-73 · Course clock declared per authored day-keyed item, default calendar

@@ -92,10 +92,10 @@ def _medication(order_id: str, name: str, status: OrderStatus = OrderStatus.PLAC
 
 
 def test_the_registry_lists_the_kinds_in_todays_order() -> None:
-    # AD-72 point 4: antibiotic 10 is a handler since Issue #4182; treatment / stop 20 is still
-    # called directly, between the handlers below and above it.
+    # AD-72 point 4: antibiotic 10 is a handler since Issue #4182, treatment / stop 20 since Issue #4185.
     assert [(h.kind, h.order) for h in COMPLICATION_ACTION_HANDLERS] == [
         ("antibiotic", 10),
+        ("treatment", 20),
         ("niv", 30),
         ("airway", 40),
         ("icu_transfer", 50),
