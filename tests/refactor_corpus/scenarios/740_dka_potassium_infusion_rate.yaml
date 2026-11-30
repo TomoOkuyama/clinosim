@@ -1,0 +1,11 @@
+# The potassium replacement of a diabetic ketoacidosis stay (Issue #4291): the
+# protocol orders potassium chloride as an infusion rate (10 mEq/h), so the
+# order carries the rate, every administration states it, and the FHIR rate of
+# the request and the administrations is the CIF's, not an export default.
+id: dka_potassium_infusion_rate
+disease: diabetic_ketoacidosis
+severity: moderate
+patient: {age: 34, sex: F}
+expect:
+  all:
+    - order.protocol_medication.milliequivalent_dose
