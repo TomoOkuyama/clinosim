@@ -113,6 +113,7 @@ from clinosim.simulator.medication_pipeline import (
 )
 from clinosim.simulator.mixed_condition import (
     CO_DISEASE_ID_INFIX,
+    CoDiseaseCourse,
     co_disease_course,
     co_disease_orders,
     co_disease_recognised_late,
@@ -125,6 +126,7 @@ from clinosim.types.clinical import (
     PhysiologicalState,
 )
 from clinosim.types.config import HealthcareSystemConfig, SimulatorConfig
+from clinosim.types.diagnosis import DifferentialDiagnosis
 from clinosim.types.encounter import (
     Encounter,
     EncounterStatus,
@@ -136,7 +138,8 @@ from clinosim.types.encounter import (
     VitalSignRecord,
 )
 from clinosim.types.output import CIFPatientRecord
-from clinosim.types.patient import PatientProfile
+from clinosim.types.patient import HomeMedication, PatientProfile
+from clinosim.types.procedure import ProcedureRecord, RehabSession
 
 # ============================================================
 # Patient simulation
@@ -671,6 +674,16 @@ class _Admission:
     country_key: str
     los_cfg: dict
     target_los: int
+    ed_period: tuple[datetime, datetime] | None
+    admission_orders: list[Order]
+    imaging_seq_counter: dict[str, int]
+    co_course: CoDiseaseCourse | None
+    home_medications_at_admission: list[HomeMedication]
+    chronic_monitoring: list[dict]
+    procedures: list[ProcedureRecord]
+    rehab_sessions: list[RehabSession]
+    surgery_pain: tuple[int, float] | None
+    differential: DifferentialDiagnosis
 
 
 def _admit(
@@ -821,79 +834,6 @@ def _admit(
             if mod_days:
                 target_los = max(target_los, max(mod_days) + 2)
 
-    return _Admission(
-        severity=severity,
-        archetype=archetype,
-        state=state,
-        symptom_floor=symptom_floor,
-        secondary_disease_id=secondary_disease_id,
-        admission_time=admission_time,
-        encounter=encounter,
-        department=department,
-        attending_id=attending_id,
-        country_key=country_key,
-        los_cfg=los_cfg,
-        target_los=target_los,
-    )
-
-
-def _simulate_patient(
-    patient: PatientProfile,
-    event: LifeEvent,
-    disease_id: str,
-    protocol: DiseaseProtocol,
-    healthcare: HealthcareSystemConfig,
-    roster: StaffRoster,
-    config: SimulatorConfig,
-    rng: np.random.Generator,
-    forced_severity: str | None = None,
-    forced_archetype: str | None = None,
-    secondary_protocol: DiseaseProtocol | None = None,
-    is_readmission: bool = False,
-    prior_encounter_id: str | None = None,
-    readmission_number: int = 0,
-    hospital_state: Any = None,
-    hospital_ops: dict | None = None,
-    population_death_date: date | None = None,
-) -> CIFPatientRecord:
-    """Simulate one patient's complete hospital encounter.
-
-    ``population_death_date`` is the person's death date from the population
-    (Issue #3633): a stay that runs up to it ends as an in-hospital death on
-    that date, so no survivor stay holds a death inside it.
-
-    For mixed conditions, secondary_protocol provides the second disease's
-    state impact and a secondary diagnosis to track.
-    """
-
-    adm = _admit(
-        patient,
-        event,
-        disease_id,
-        protocol,
-        roster,
-        config,
-        rng,
-        forced_severity=forced_severity,
-        forced_archetype=forced_archetype,
-        secondary_protocol=secondary_protocol,
-        is_readmission=is_readmission,
-        readmission_number=readmission_number,
-        hospital_ops=hospital_ops,
-    )
-    severity = adm.severity
-    archetype = adm.archetype
-    state = adm.state
-    symptom_floor = adm.symptom_floor
-    secondary_disease_id = adm.secondary_disease_id
-    admission_time = adm.admission_time
-    encounter = adm.encounter
-    department = adm.department
-    attending_id = adm.attending_id
-    country_key = adm.country_key
-    los_cfg = adm.los_cfg
-    target_los = adm.target_los
-
     # Admission orders
     from clinosim.modules.order.pediatric_dose import child_dosing
 
@@ -1025,7 +965,6 @@ def _simulate_patient(
 
     # Tracking
     procedures, rehab_sessions = [], []
-    icu_transferred, death_occurred = False, False
 
     # Surgery (protocol-driven: requires_surgery flag in YAML)
     surgery_pain: tuple[int, float] | None = None  # Issue #2080: (operative day, pain level)
@@ -1101,6 +1040,101 @@ def _simulate_patient(
         patient=patient,
         admission_time=admission_time,
     )
+
+    return _Admission(
+        severity=severity,
+        archetype=archetype,
+        state=state,
+        symptom_floor=symptom_floor,
+        secondary_disease_id=secondary_disease_id,
+        admission_time=admission_time,
+        encounter=encounter,
+        department=department,
+        attending_id=attending_id,
+        country_key=country_key,
+        los_cfg=los_cfg,
+        target_los=target_los,
+        ed_period=ed_period,
+        admission_orders=admission_orders,
+        imaging_seq_counter=imaging_seq_counter,
+        co_course=co_course,
+        home_medications_at_admission=home_medications_at_admission,
+        chronic_monitoring=chronic_monitoring,
+        procedures=procedures,
+        rehab_sessions=rehab_sessions,
+        surgery_pain=surgery_pain,
+        differential=differential,
+    )
+
+
+def _simulate_patient(
+    patient: PatientProfile,
+    event: LifeEvent,
+    disease_id: str,
+    protocol: DiseaseProtocol,
+    healthcare: HealthcareSystemConfig,
+    roster: StaffRoster,
+    config: SimulatorConfig,
+    rng: np.random.Generator,
+    forced_severity: str | None = None,
+    forced_archetype: str | None = None,
+    secondary_protocol: DiseaseProtocol | None = None,
+    is_readmission: bool = False,
+    prior_encounter_id: str | None = None,
+    readmission_number: int = 0,
+    hospital_state: Any = None,
+    hospital_ops: dict | None = None,
+    population_death_date: date | None = None,
+) -> CIFPatientRecord:
+    """Simulate one patient's complete hospital encounter.
+
+    ``population_death_date`` is the person's death date from the population
+    (Issue #3633): a stay that runs up to it ends as an in-hospital death on
+    that date, so no survivor stay holds a death inside it.
+
+    For mixed conditions, secondary_protocol provides the second disease's
+    state impact and a secondary diagnosis to track.
+    """
+
+    adm = _admit(
+        patient,
+        event,
+        disease_id,
+        protocol,
+        roster,
+        config,
+        rng,
+        forced_severity=forced_severity,
+        forced_archetype=forced_archetype,
+        secondary_protocol=secondary_protocol,
+        is_readmission=is_readmission,
+        readmission_number=readmission_number,
+        hospital_ops=hospital_ops,
+    )
+    severity = adm.severity
+    archetype = adm.archetype
+    state = adm.state
+    symptom_floor = adm.symptom_floor
+    secondary_disease_id = adm.secondary_disease_id
+    admission_time = adm.admission_time
+    encounter = adm.encounter
+    department = adm.department
+    attending_id = adm.attending_id
+    country_key = adm.country_key
+    los_cfg = adm.los_cfg
+    target_los = adm.target_los
+    ed_period = adm.ed_period
+    admission_orders = adm.admission_orders
+    imaging_seq_counter = adm.imaging_seq_counter
+    co_course = adm.co_course
+    home_medications_at_admission = adm.home_medications_at_admission
+    chronic_monitoring = adm.chronic_monitoring
+    procedures = adm.procedures
+    rehab_sessions = adm.rehab_sessions
+    surgery_pain = adm.surgery_pain
+    differential = adm.differential
+
+    icu_transferred, death_occurred = False, False
 
     # Daily simulation loop
     # `target_los_config` (Issue #550) returns dict[str, float]; `min_los` param
