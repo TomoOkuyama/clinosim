@@ -609,9 +609,11 @@ course_archetypes:
         add_imaging: ["CT_pulmonary_angiography"]
     treatment_modifications:
       day_2:
+        # Issue #4249: the start names its route (an intravenous infusion), so the
+        # heparin is not charted by the oral default; no dose value changes.
         start:
-          japan: [{drug_id: heparin, dose: "Start anticoagulation per PE protocol"}]
-          us: [{drug_id: heparin, dose: "80U/kg bolus then 18U/kg/h"}]
+          japan: [{drug_id: heparin, dose: "Start anticoagulation per PE protocol (IV drip)"}]
+          us: [{drug_id: heparin, dose: "80U/kg IV bolus then 18U/kg/h IV drip"}]
     triggers:
       - day: 2
         condition: "acute_dyspnea_or_desaturation"

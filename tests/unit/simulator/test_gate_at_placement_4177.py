@@ -129,8 +129,12 @@ def test_a_substitute_of_a_placed_order_gets_an_id_of_its_own() -> None:
         },
     )
     dl._place_medication_orders(stay, run, [_order("ORD-E1-ESC-D3-AMPSUL", "Ampicillin/Sulbactam 3g IV")])
+    # Issue #4249: a running drug is no alternative, so the first substitute is
+    # stopped before the second start.
+    stop = _order("ORD-E1-STOP-D4-0-Levoflox", "DISCONTINUE: Levofloxacin", ADMIT + timedelta(days=3))
+    run.orders.append(stop)
     dl._place_medication_orders(stay, run, [_order("ORD-E1-START-D4-AMPSUL", "Ampicillin/Sulbactam 3g IV")])
-    ids = [o.order_id for o in run.orders]
+    ids = [o.order_id for o in run.orders if o is not stop]
     assert ids == ["ORD-E1-ESC-D3-AMPSUL-SUB", "ORD-E1-START-D4-AMPSUL-SUB"]
 
 
