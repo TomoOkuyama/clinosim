@@ -37,7 +37,9 @@ import re
 from dataclasses import dataclass, field
 from functools import cache
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
+
+from pydantic import BaseModel, ConfigDict, Field
 
 from clinosim.country_profile import register_implementation
 from clinosim.datafiles import load_data_yaml
@@ -497,6 +499,15 @@ def rxnorm_scd_products(drug_id: str) -> dict[str, tuple[tuple[str, float, str],
     return out
 
 
+def _whole_units(dose: float, strength: float, max_units: int, tol: float) -> int | None:
+    """The number of units of ``strength`` that make up ``dose`` (1..``max_units``,
+    within ``tol`` as a fraction of the count); None when the dose is not a
+    whole number of such units. The one fit rule of the RxNorm SCD and the JP
+    YJ product selections (Issues #2614, #4297)."""
+    k = round(dose / strength)
+    return k if 1 <= k <= max_units and abs(dose / strength - k) <= tol * k else None
+
+
 def rxnorm_scd_code(drug: str, route: str, dose_quantity: Any, dose_unit: str) -> str | None:
     """The RxNorm SCD a dose of ``drug`` by ``route`` is given as (Issue #2614).
 
@@ -549,8 +560,7 @@ def rxnorm_scd_code(drug: str, route: str, dose_quantity: Any, dose_unit: str) -
             for s in candidates:
                 if s <= 0:
                     continue
-                k = round(dose / s)
-                if 1 <= k <= max_units and abs(dose / s - k) <= tol * k:
+                if (k := _whole_units(dose, s, max_units, tol)) is not None:
                     best.setdefault(k, set()).add(str(entry["rxcui"]))
         if best:
             break
@@ -558,6 +568,87 @@ def rxnorm_scd_code(drug: str, route: str, dose_quantity: Any, dose_unit: str) -
         return None
     fewest = best[min(best)]
     return next(iter(fewest)) if len(fewest) == 1 else None
+
+
+_YJ_STRENGTH_FILE = Path(__file__).parent / "data" / "yj_strengths.yaml"
+_YJ_CODE = re.compile(r"^\d{7}[A-Z]\d{4}$")
+
+
+class _YjProduct(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    yj: str = Field(pattern=_YJ_CODE.pattern)
+    strength: float = Field(gt=0)
+    unit: Literal["mg"]
+
+
+class _YjStrengthTable(BaseModel):
+    """``yj_strengths.yaml``: drug_id -> route class -> products, validated at load."""
+
+    model_config = ConfigDict(extra="forbid")
+    drugs: dict[str, dict[str, list[_YjProduct]]]
+
+
+@cache
+def _yj_strength_table() -> dict[str, dict[str, tuple[_YjProduct, ...]]]:
+    """A drug's JP products per route class with their strengths (Issue #4297).
+    Fails loud on a missing file, a code twice in the table, or a catalog drug /
+    route class / default product it does not match."""
+    table = _YjStrengthTable.model_validate(load_data_yaml(_YJ_STRENGTH_FILE))
+    out: dict[str, dict[str, tuple[_YjProduct, ...]]] = {}
+    seen: dict[str, str] = {}
+    for drug_id, routes in table.drugs.items():
+        rec = resolve_drug(drug_id)
+        for rc, products in routes.items():
+            if rec.yj_by_route.get(rc) not in {p.yj for p in products}:
+                raise ValueError(f"yj_strengths.yaml: {drug_id}/{rc} does not list the catalog product")
+            for p in products:
+                if seen.setdefault(p.yj, drug_id) != drug_id:
+                    raise ValueError(f"yj_strengths.yaml: {p.yj} listed for {seen[p.yj]} and {drug_id}")
+        out[drug_id] = {rc: tuple(sorted(ps, key=lambda p: p.strength)) for rc, ps in routes.items()}
+    return out
+
+
+@cache
+def _yj_strength_index() -> dict[str, tuple[str, str]]:
+    """YJ code -> (drug_id, route class) for every product of the strength table."""
+    return {p.yj: (d, rc) for d, routes in _yj_strength_table().items() for rc, ps in routes.items() for p in ps}
+
+
+def jp_product_for_dose(yj_code: str, dose_quantity: Any, dose_unit: str) -> str | None:
+    """The JP YJ product a dose of the drug of ``yj_code`` is given as (Issue #4297).
+
+    A YJ code names one product, which fixes its strength. ``yj_strengths.yaml``
+    lists the strengths of the products of a drug; the dose must be 1..``max_units``
+    units of one strength (``yj_strength_selection``, the fit rule of the RxNorm SCD
+    selection with its own ``max_units``; the fewest units win). Returns that
+    product's code, which is ``yj_code`` itself when it fits; None when no listed product fits the dose
+    (the order is then emitted without a product code). ``yj_code`` is returned
+    unchanged when the strength table does not list it, or when the dose is not
+    an amount of mass that the strengths can be compared with (a volume, a rate,
+    a weight-based dose).
+    """
+    listed = _yj_strength_index().get(yj_code)
+    if listed is None:
+        return yj_code
+    sel = _scd_selection()
+    conv = (sel.get("dose_units") or {}).get(str(dose_unit or "").strip())
+    try:
+        value = float(dose_quantity)
+    except (TypeError, ValueError):
+        return yj_code
+    if not conv or conv[0] != "mg" or value <= 0:
+        return yj_code
+    dose = value * float(conv[1])
+    drug_id, rc = listed
+    yj_sel = raw_drug_catalog().get("yj_strength_selection") or {}
+    max_units = int(yj_sel.get("max_units", 16))
+    tol = float(yj_sel.get("tolerance", 0.02))
+    fits = [
+        (k, -p.strength, p.yj)
+        for p in _yj_strength_table()[drug_id][rc]
+        if (k := _whole_units(dose, p.strength, max_units, tol)) is not None
+    ]
+    return min(fits)[2] if fits else None
 
 
 from clinosim.codes.yj import _verified_yj_codes as _verified_yj_codes  # noqa: E402

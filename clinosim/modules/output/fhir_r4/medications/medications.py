@@ -1034,13 +1034,7 @@ def _apply_rxnorm_scd(resource: dict[str, Any], country: str) -> None:
     rx_uri = get_system_uri("rxnorm")
     if not codings or codings[0].get("system") != rx_uri:
         return
-    if resource.get("resourceType") == "MedicationAdministration":
-        dosage = resource.get("dosage") or {}
-        dose = dosage.get("dose") or {}
-    else:
-        dosage = (resource.get("dosageInstruction") or [{}])[0]
-        dose = ((dosage.get("doseAndRate") or [{}])[0] or {}).get("doseQuantity") or {}
-    route = str((dosage.get("route") or {}).get("text") or "")
+    dose, route = _stated_dose_and_route(resource)
     from clinosim.codes.drugs import drug_ref, rxnorm_scd_code
 
     drug = drug_ref(str(concept.get("text") or "")) or drug_ref(str(codings[0].get("display") or ""))
@@ -1048,6 +1042,65 @@ def _apply_rxnorm_scd(resource: dict[str, Any], country: str) -> None:
     if not scd or any(c.get("code") == scd for c in codings):
         return
     codings.insert(0, {"system": rx_uri, "code": scd, "display": code_lookup("rxnorm", scd, "en")})
+
+
+def _stated_dose_and_route(resource: dict[str, Any]) -> tuple[dict[str, Any], str]:
+    """The dose quantity and the route text a MedicationRequest / MedicationAdministration
+    states (``dosageInstruction[0]`` / ``dosage``): what a product is chosen from."""
+    if resource.get("resourceType") == "MedicationAdministration":
+        dosage = resource.get("dosage") or {}
+        dose = dosage.get("dose") or {}
+    else:
+        dosage = (resource.get("dosageInstruction") or [{}])[0]
+        dose = ((dosage.get("doseAndRate") or [{}])[0] or {}).get("doseQuantity") or {}
+    return dose, str((dosage.get("route") or {}).get("text") or "")
+
+
+def _apply_yj_product_by_dose(resource: dict[str, Any], country: str) -> None:
+    """Issue #4297: code a JP drug as the YJ product its dose is given as.
+
+    A YJ code names one product, which fixes its strength; the drug catalog
+    holds one product per drug and route class, chosen for the usual dose
+    (``jp_drug_code_table`` in ``_resolve_medication_concept``). The dose the
+    resource states picks the product of the drug's strengths
+    (``clinosim.codes.drugs.jp_product_for_dose``): the coded product is swapped
+    for the one the dose is a whole number of; when none fits, the YJ coding is
+    replaced by the eCS ``nocoded`` slice (the drug name stays in ``text``),
+    never a product of another strength. A code outside the strength table, and a
+    dose that is not an amount of mass, are left as resolved.
+    """
+    if system_key_for("drug", country) != "yj":
+        return
+    concept = resource.get("medicationCodeableConcept") or {}
+    codings = concept.get("coding") or []
+    if not codings or codings[0].get("system") != _JP_YJ_CODE_URI:
+        return
+    from clinosim.codes.drugs import jp_product_for_dose
+
+    dose, _route = _stated_dose_and_route(resource)
+    code = str(codings[0].get("code") or "")
+    product = jp_product_for_dose(code, dose.get("value"), str(dose.get("unit") or dose.get("code") or ""))
+    if product == code:
+        return
+    country_code = _country_code(country)
+    if product is not None:
+        count("medication.yj_product.by_dose")
+        codings[0] = {
+            "system": _JP_YJ_CODE_URI,
+            "code": product,
+            "display": code_lookup("yj", product, lang_for(country_code)),
+        }
+    elif country_profile(country_code).uses("jp_clins"):
+        count("medication.yj_product.no_fit")
+        concept["coding"] = [
+            {
+                "system": _JP_MEDICATION_CODE_NOCODED_CS,
+                "code": _JP_MEDICATION_CODE_NOCODED_CODE,
+                "display": _JP_MEDICATION_CODE_NOCODED_DISPLAY,
+            }
+        ]
+    else:
+        concept.pop("coding", None)
 
 
 def _build_medication_request(
@@ -1264,6 +1317,7 @@ def _build_medication_request(
     _apply_mr_stop_reason(resource, order_stop_reason(order, stop_reason), country)
 
     _apply_rxnorm_scd(resource, country)
+    _apply_yj_product_by_dose(resource, country)
     return resource
 
 
@@ -1569,6 +1623,7 @@ def _build_discharge_medication_request(
         resource["note"] = [{"text": _instruction}]
 
     _apply_rxnorm_scd(resource, country)
+    _apply_yj_product_by_dose(resource, country)
     return resource
 
 
@@ -1991,4 +2046,5 @@ def _build_medication_admin(
         resource["device"] = device_block
 
     _apply_rxnorm_scd(resource, country)
+    _apply_yj_product_by_dose(resource, country)
     return resource

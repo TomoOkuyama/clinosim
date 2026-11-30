@@ -89,6 +89,7 @@ Governing spec: [`code-mapping-and-localization-spec.md`](code-mapping-and-local
 | `clinosim/codes/drugs.py` `drug_display(ref, lang)` / `protocol_drug_name(spec)` | Drug names for output and for protocol entries. |
 | `clinosim/codes/drugs.py` `drug_system_key(code, country)` / `drug_system_uri(code, country)` | The drug code system (RxNorm for the US, YJ for Japan) of an emitted code. |
 | `clinosim/codes/drugs.py` `jp_drug_code(ref, route)` / `jp_drug_code_for_name(name, route)` / `rxnorm_scd_code(drug, route, dose, unit)` / `rxnorm_scd_codes(id)` | Product-level codes (YJ, RxNorm SCD). |
+| `clinosim/codes/drugs.py` `jp_product_for_dose(yj_code, dose, unit)` | The JP YJ product a dose is given as (a whole number of its tablets or capsules); None when no listed strength fits. |
 | `clinosim/codes/drugs.py` `route_class(route)` | The route class (oral, injection, inhalation, …) of a route string. |
 | `clinosim/codes/bcp47.py` `bcp47_display(tag, profile=)` | Display of a BCP 47 language tag. |
 | `clinosim/codes/hl7_encounter.py` `AdmitSource` / `DischargeDisposition` / `ActPriority` | HL7 encounter enumerations; use the enum members instead of string literals. |

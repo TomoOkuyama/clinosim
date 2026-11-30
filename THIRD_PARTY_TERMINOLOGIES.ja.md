@@ -42,7 +42,7 @@ clinosim は MIT ライセンスである ([`LICENSE`](LICENSE) 参照)。リポ
 | `snomed-ct.yaml` | SNOMED CT、SNOMED International | `2025-02-01` (スナップショット: 2025-02-01 / 20260701) | 289 | `en` = preferred term、synonym または FSN。`ja` の出典は記録なし | 289 件中 286 件 |
 | `rxnorm.yaml` | RxNorm、NLM | `RxNav 2026-10-28` (スナップショットが RxNav を読んだ日。RxNorm のリリースは記録なし) | 1,450 (`en`)、241 (`ja`) | `en` = 薬剤名 | `en` 1,450 件中 1,269 件が RxNav の name と一致 |
 | `rxnorm_scd.yaml` | NLM RxNav 経由の RxNorm SCD | 取得 2026-11-09 | 204 薬剤、1,225 RxCUI | RxCUI、規格量、単位 (名称なし) | — |
-| `yj.yaml` | YJ コード (厚労省 薬価基準 YJ / MEDIS HOT-YJ マスター / JP Core) | `2026-10-31` (名称のスナップショット。照合用サブセットは版 2026.8.31) | 272 | `ja` = 販売名、`en` = 英語の成分名 | `ja`: 268 件が MEDIS 2026-10-31 スナップショットと一致。272 コードすべてが `yj_medis_hot_used.json` にある |
+| `yj.yaml` | YJ コード (厚労省 薬価基準 YJ / MEDIS HOT-YJ マスター / JP Core) | `2026-10-31` (名称のスナップショット。照合用サブセットは版 2026.8.31) | 372 | `ja` = 販売名、`en` = 英語の成分名 | `ja`: 368 件が MEDIS 2026-10-31 スナップショットと一致。372 コードすべてが `yj_medis_hot_used.json` にある |
 | `jlac10.yaml` | JLAC10、JSLM | `137` | 53 | `ja` = マスターの名称または略称、`en` 英名 | `ja` 53 件中 48 件がマスターの名称または略称と一致 |
 | `k-codes.yaml` | 診療報酬点数表 (厚労省)。診療行為マスターで照合 | `2026-10-13` | 49 | `ja` = マスター名称、またはそれが始まる区分名 (ファイルヘッダー)。`en` = 英訳 (ファイルヘッダー) | `ja` 49 件中 23 件がマスター名称と完全一致 |
 | `cpt.yaml` | CPT、American Medical Association | `2024` | 95 | 英語と日本語のラベル。ヘッダーには "CPT is proprietary (AMA license)" と "not yet machine-verified" とある。`en` ラベルが AMA の descriptor の文言かどうかは記録なし | スナップショットなし |
@@ -96,7 +96,7 @@ tx.fhir.org、RxNav、`fhir.tx.support.r4` パッケージは入手経路とし�
 各項目は、それを提起する事実を挙げる。判断のための一覧であり、ここでは答えない。
 
 1. **完全版の YJ CodeSystem。** Issue #4026 まで、リポジトリは MEDIS 医薬品HOTコードマスターから作った完全なコード体系 `JP_MedicationCodeYJ_CS_full.json` (23,923 概念、`content` `complete`) を同梱し、実行時に読んでいた。その `copyright` フィールドは "MEDIS-DC retains ownership; clinosim redistributes for FHIR terminology resolution alongside the upstream tx-server fragment. Contact hot@medis.or.jp for licensing questions." と書いていた。このファイルはソースツリーにも、そこから作るパッケージにもない。`yj_medis_hot_used.json` が `yj.yaml` の 272 コード (いずれも完全版に載っていた) を、`yj.yaml` がすでに持っていた名称とともに収める。完全版のファイルは git の履歴と、その変更より前に作られたパッケージには残っている。MEDIS 標準マスターのページには 4 章に引用した使用許諾申請書と、それが必要なマスター種についての文がある。リポジトリには申請や許諾の記録がない。残る問いは、同梱している YJ コードと名称、および履歴と以前のパッケージにあるファイルについて、何らかの対応が要るかどうかである。
-2. **その他の MEDIS 由来の名称。** `yj_medis_hot_20261031.json` (販売名 268 件)、`yj.yaml` の `ja` (販売名 272 件。`yj_medis_hot_used.json` にも同じ名称がある)、`medis-disease-keyno.yaml` (病名 2 件) は MEDIS マスターの文言を複製している。MEDIS のページには「ダウンロードしたマスターを改変し配布する場合は、MEDIS-DCの標準マスターを利用したことを必ず明記してください。」(4 章) という文がある。[`NOTICE`](NOTICE) に MEDIS-DC 標準マスターの利用の明記を載せた (Issue #4027。問い 8 を参照)。
+2. **その他の MEDIS 由来の名称。** `yj_medis_hot_20261031.json` (販売名 368 件)、`yj.yaml` の `ja` (販売名 372 件。`yj_medis_hot_used.json` にも同じ名称がある)、`medis-disease-keyno.yaml` (病名 2 件) は MEDIS マスターの文言を複製している。MEDIS のページには「ダウンロードしたマスターを改変し配布する場合は、MEDIS-DCの標準マスターを利用したことを必ず明記してください。」(4 章) という文がある。[`NOTICE`](NOTICE) に MEDIS-DC 標準マスターの利用の明記を載せた (Issue #4027。問い 8 を参照)。
 3. **CPT の descriptor。** `cpt.yaml` は英語ラベル付きの CPT コード 95 件を同梱する。ヘッダーは CPT を "proprietary (AMA license)" と書く。AMA のライセンスページは読めなかった。ラベルが AMA の descriptor の文言かどうかは記録がない。
 4. **SNOMED CT の文言。** 288 + 12 概念を preferred term、synonym、fully specified name とともに同梱し、`snomed-ct.yaml` は 289 件の英語の語を持つ。SNOMED のページは Affiliate License を挙げ、Member countries に言及している。パッケージは国の制限なく PyPI と GitHub で配布されている。
 5. **LOINC の文言。** LONG_COMMON_NAME、SHORTNAME、その他の designation 付きの 373 コードを同梱している。LOINC のライセンスページは読めなかった。

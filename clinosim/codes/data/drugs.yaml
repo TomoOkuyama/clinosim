@@ -126,6 +126,15 @@ rxnorm_scd_selection:
     mEq: [meq, 1.0]
     "meq": [meq, 1.0]
 
+# Issue #4297: how a dose selects the JP YJ product of yj_strengths.yaml. The
+# fit rule is the one above (dose = n x strength within tolerance, the fewest
+# units win; the dose conversion is `dose_units` above); a dose is read as at
+# most max_units tablets or capsules (prednisolone 60 mg = twelve 5 mg tablets),
+# beyond that the strength is not the form the dose is given in.
+yj_strength_selection:
+  max_units: 16
+  tolerance: 0.02
+
 route_classes:
   oral: [PO, oral, SL, sublingual, NG, per os, 経口, 舌下]
   injection: [IV, IVPB, IV push, IV infusion, SC, SQ, subcutaneous, IM, intramuscular, IT, intrathecal, injection, epidural, infiltration, intra-articular, 静注, 点滴静注, 皮下注, 筋注, 髄注]
