@@ -12,6 +12,7 @@ Function bodies moved verbatim; byte-diff-neutral vs pre-extraction.
 from __future__ import annotations
 
 import re
+from collections.abc import Collection
 from copy import deepcopy
 from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta
@@ -1016,20 +1017,25 @@ def _start_archetype_treatments(stay: _Stay, run: _Run, day: int, mod: dict) -> 
                 if order_type == OrderType.MEDICATION and med.get("adjusts_active") is True
                 else {}
             )
-            run.orders.append(
-                Order(
-                    order_id=order_id,
-                    patient_id=stay.patient.patient_id,
-                    order_type=order_type,
-                    display_name=display,
-                    urgency="urgent",
-                    clinical_intent=t(intent_key, "en", day=day),
-                    # Issue #871: JA display for JP SR reasonCode.text.
-                    clinical_intent_ja=t(intent_key, "ja", day=day),
-                    ordered_datetime=stay.admission_time + timedelta(days=day, hours=10),
-                    status=OrderStatus.PLACED,
-                    **adjusted,
-                )
+            # Issue #4177: gated when placed, before a dose of it is charted.
+            _place_medication_orders(
+                stay,
+                run,
+                [
+                    Order(
+                        order_id=order_id,
+                        patient_id=stay.patient.patient_id,
+                        order_type=order_type,
+                        display_name=display,
+                        urgency="urgent",
+                        clinical_intent=t(intent_key, "en", day=day),
+                        # Issue #871: JA display for JP SR reasonCode.text.
+                        clinical_intent_ja=t(intent_key, "ja", day=day),
+                        ordered_datetime=stay.admission_time + timedelta(days=day, hours=10),
+                        status=OrderStatus.PLACED,
+                        **adjusted,
+                    )
+                ],
             )
         elif proc:
             # Procedure order (not a medication)
@@ -1064,6 +1070,86 @@ def running_medication_names(run: _Run) -> list[str]:
         and not is_stop_marker(o)
         and running_order(run.orders, o.drug_id or o.display_name) is not None
     ]
+
+
+def _home_medication_names(stay: _Stay) -> list[str]:
+    """The names of the patient's home medications, which every in-stay gate
+    checks a new order against."""
+    return [m.drug_name for m in stay.patient.current_medications or [] if m.drug_name]
+
+
+def _gate_medication_orders(
+    stay: _Stay,
+    orders: list[Order],
+    at: datetime,
+    active: list[str],
+    *,
+    accepted_ids: Collection[str] = (),
+    same_drug_reorder: bool = False,
+) -> list[Order]:
+    """The stay's drug-safety gate (``apply_drug_safety_gate_to_orders`` with
+    the stay's patient, encounter, attending, protocol and country) of
+    ``orders`` placed at ``at`` (the time of its safety-skip entries) against
+    the ``active`` medication names. Draws nothing."""
+    from clinosim.simulator.medication_pipeline import apply_drug_safety_gate_to_orders
+
+    return apply_drug_safety_gate_to_orders(
+        orders,
+        patient=stay.patient,
+        encounter_id=stay.encounter_id,
+        ordered_datetime=at,
+        attending_id=stay.attending_id,
+        protocol=stay.protocol,
+        country=stay.country_key,
+        already_accepted_meds=active,
+        already_accepted_ids=accepted_ids,
+        same_drug_reorder=same_drug_reorder,
+    )
+
+
+def _place_medication_orders(stay: _Stay, run: _Run, orders: list[Order]) -> list[Order]:
+    """Place ``orders`` started during the day, each medication gated first
+    (Issue #4177, medication-lifecycle spec section 3): at its own order time,
+    against the home medications and the medications running then (a stopped
+    drug no longer counts), a re-order of a running drug not checked against
+    that drug and a dose or rate change of a running order following its
+    verdict (Issue #3283). A rejected order is not placed, so no dose of it is
+    ever charted; a substitute takes its place under the id
+    ``<order id>-SUB``. An order that continues a rejected one of the same
+    call (``prior_order_id``: the infusion after its bolus) is not placed
+    either, as one gate call of both would decide. Other orders are placed
+    unchanged. Returns the placed orders; draws nothing."""
+    placed: list[Order] = []
+    rejected: set[str] = set()
+    for order in orders:
+        if order.order_type != OrderType.MEDICATION:
+            run.orders.append(order)
+            placed.append(order)
+            continue
+        source = _order_source(stay, order)
+        if order.prior_order_id and order.prior_order_id in rejected:
+            rejected.add(order.order_id)
+            count(f"drug_safety_gate.placement.dropped.{source}")
+            continue
+        gated = _gate_medication_orders(
+            stay,
+            [order],
+            order.ordered_datetime,
+            [*_home_medication_names(stay), *running_medication_names(run)],
+            accepted_ids={o.order_id for o in run.orders if o.order_type == OrderType.MEDICATION},
+            same_drug_reorder=True,
+        )
+        if all(kept is not order for kept in gated):
+            rejected.add(order.order_id)
+            count(f"drug_safety_gate.placement.dropped.{source}")
+        for kept in gated:
+            if kept is not order:
+                # Each gate call numbers its substitutes from 1 (``SUB-01``).
+                kept.order_id = f"{order.order_id}-SUB"
+                count(f"drug_safety_gate.placement.substituted.{source}")
+            run.orders.append(kept)
+            placed.append(kept)
+    return placed
 
 
 def chart_new_orders(
@@ -1122,9 +1208,10 @@ def _start_vasopressor_for_hypotension(stay: _Stay, run: _Run, day: int, vitals_
         dose_text_ja=language_slot(entry.get("dose_text"), "ja"),
         dose_text_en=language_slot(entry.get("dose_text"), "en"),
     )
-    count("response.vasopressor.started")
-    run.orders.append(order)
-    chart_new_orders(stay, run, [order], day, vasopressor_start_seed(stay.encounter_id, day))
+    placed = _place_medication_orders(stay, run, [order])
+    count("response.vasopressor.started", when=bool(placed))
+    if placed:
+        chart_new_orders(stay, run, placed, day, vasopressor_start_seed(stay.encounter_id, day))
 
 
 def _apply_antithrombotic_plan(stay: _Stay, run: _Run, day: int) -> None:
@@ -1139,7 +1226,6 @@ def _apply_antithrombotic_plan(stay: _Stay, run: _Run, day: int) -> None:
     from clinosim.locale.free_text import localize_drug_name
     from clinosim.modules.order.engine import protocol_medication_orders
     from clinosim.simulator.antithrombotic_plan import steps_for_day
-    from clinosim.simulator.medication_pipeline import apply_drug_safety_gate_to_orders
 
     steps = steps_for_day(
         stay.patient,
@@ -1194,20 +1280,7 @@ def _apply_antithrombotic_plan(stay: _Stay, run: _Run, day: int) -> None:
         "stop_marker.antithrombotic_plan.accepted_filter",
         when=any(is_stop_marker(o) for o in run.orders),
     )
-    accepted = running_medication_names(run)
-    gated = apply_drug_safety_gate_to_orders(
-        starts,
-        patient=stay.patient,
-        encounter_id=stay.encounter_id,
-        ordered_datetime=when,
-        attending_id=stay.attending_id,
-        protocol=stay.protocol,
-        country=stay.country_key,
-        already_accepted_meds=[
-            *(m.drug_name for m in stay.patient.current_medications or [] if m.drug_name),
-            *accepted,
-        ],
-    )
+    gated = _gate_medication_orders(stay, starts, when, [*_home_medication_names(stay), *running_medication_names(run)])
     run.orders.extend([*stops, *gated])
 
 
@@ -1283,7 +1356,8 @@ def _escalate_treatment(stay: _Stay, run: _Run, day: int) -> None:
         if order.order_type == OrderType.MEDICATION and running is not None and repeats_order(order, running):
             count("escalation.repeat_of_running_order_skipped")
             continue
-        run.orders.append(order)
+        # Issue #4177: gated when placed, before a dose of it is charted.
+        _place_medication_orders(stay, run, [order])
 
 
 def _append_diet_order(stay: _Stay, run: _Run, day: int, diet: str, when: datetime, suffix: str = "") -> None:
@@ -1524,10 +1598,7 @@ class _StayComplicationActions:
         return running_medication_names(self._run)
 
     def gate_medication_orders(self, orders: list[Order], at: datetime, accepted: list[str]) -> list[Order]:
-        patient = self._stay.patient
-        return self.gate_medication_orders_against(
-            orders, at, [*(m.drug_name for m in patient.current_medications or [] if m.drug_name), *accepted]
-        )
+        return self.gate_medication_orders_against(orders, at, [*_home_medication_names(self._stay), *accepted])
 
     def chart(self, orders: list[Order], seed: int) -> None:
         stay, run = self._stay, self._run
@@ -1581,19 +1652,7 @@ class _StayComplicationActions:
         return creatinine_clearance(stay.patient, stay.encounter_id, stay.admission_time, at, renal)
 
     def gate_medication_orders_against(self, orders: list[Order], at: datetime, active: list[str]) -> list[Order]:
-        from clinosim.simulator.medication_pipeline import apply_drug_safety_gate_to_orders
-
-        stay = self._stay
-        return apply_drug_safety_gate_to_orders(
-            orders,
-            patient=stay.patient,
-            encounter_id=stay.encounter_id,
-            ordered_datetime=at,
-            attending_id=stay.attending_id,
-            protocol=stay.protocol,
-            country=stay.country_key,
-            already_accepted_meds=active,
-        )
+        return _gate_medication_orders(self._stay, orders, at, active)
 
 
 def _apply_complications(stay: _Stay, run: _Run, day: int, comp_list: list) -> None:
@@ -1914,7 +1973,7 @@ def _transition_ketoacidosis_to_subcutaneous(stay: _Stay, run: _Run, day: int) -
             {**entry, "home_dose": "resume", "start_dose": {"rule": "basal_insulin"}}, home_meds, _weight
         )
         spec = {**entry, "dose": f"{regimen['dose']} {regimen['route']} {regimen['frequency']}".strip()}
-        for order in protocol_medication_orders(
+        basal = protocol_medication_orders(
             spec,
             order_id=f"ORD-{stay.encounter_id}-DKA-SC-D{day}",
             encounter_id=stay.encounter_id,
@@ -1924,11 +1983,13 @@ def _transition_ketoacidosis_to_subcutaneous(stay: _Stay, run: _Run, day: int) -
             ordered_by=stay.attending_id,
             urgency="urgent",
             order_set="",
-        ):
+        )
+        for order in basal:
             order.drug_id = str(entry.get("drug_id") or "")
             order.clinical_intent = t("order_intent.ketoacidosis_sc_transition", "en", day=day)
             order.clinical_intent_ja = t("order_intent.ketoacidosis_sc_transition", "ja", day=day)
-            run.orders.append(order)
+        # Issue #4177: gated when placed, before a dose of it is charted.
+        _place_medication_orders(stay, run, basal)
     stop_ketoacidosis_infusions(run.orders, day_start)
 
 
@@ -2141,7 +2202,7 @@ def _run_daily_loop(
         lab_state_pre_update = _advance_state(stay, run, day)
         if co_disease is not None:
             # Issue #3392: a late recognised co-disease is worked up and treated from today.
-            run.orders.extend(co_disease.orders_due(day))
+            _place_medication_orders(stay, run, co_disease.orders_due(day))
         if day >= 1:
             _place_daily_lab_and_imaging_orders(stay, run, day)
         # Chronic condition monitoring labs (additional to disease protocol)
@@ -2174,7 +2235,7 @@ def _run_daily_loop(
             parse_dose=parse_dose_string,
         )
         run.potassium_hold, run.hyperkalemia_last_day = hyperkalemia.hold, hyperkalemia.last_day
-        run.orders.extend(hyperkalemia.orders)
+        _place_medication_orders(stay, run, hyperkalemia.orders)
         run.aki = aki_course(run.lab_results)
         dialysis = renal_replacement_step(
             run.aki,
