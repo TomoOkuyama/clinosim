@@ -53,10 +53,6 @@ def _creatinine(value: float, at: datetime) -> OrderResult:
     return OrderResult(result_datetime=at, performed_by="T", lab_name="Creatinine", value=value, unit="mg/dL", flag="")
 
 
-def _patient(patient_factory, age: int, **kwargs):
-    return patient_factory(age=age, date_of_birth=date(ADMIT.year - age, 1, 1), **kwargs)
-
-
 def _discharge_items(patient, disease: str, results, *, encounter_id: str = "ENC-1", renal: bool = True):
     rx = build_discharge_rx(
         patient,
@@ -86,26 +82,30 @@ def _discharge_items(patient, disease: str, results, *, encounter_id: str = "ENC
 )
 def test_af_discharge_apixaban_states_one_dose(patient_factory, charted, age, kg, creatinine, dose) -> None:
     charted["kg"] = kg
-    items = _discharge_items(_patient(patient_factory, age), _AF, [_creatinine(creatinine, ADMIT + timedelta(hours=1))])
+    items = _discharge_items(
+        patient_factory(age=age, date_of_birth=date(ADMIT.year - age, 1, 1)),
+        _AF,
+        [_creatinine(creatinine, ADMIT + timedelta(hours=1))],
+    )
     assert [it["dose"] for it in items] == [dose]
     assert (items[0]["dose_en"], items[0]["dose_ja"]) == ("", "")
 
 
 def test_without_the_stays_results_the_creatinine_does_not_count(patient_factory, charted) -> None:
-    items = _discharge_items(_patient(patient_factory, 84), _AF, [], renal=False)
+    items = _discharge_items(patient_factory(age=84, date_of_birth=date(ADMIT.year - 84, 1, 1)), _AF, [], renal=False)
     assert [it["dose"] for it in items] == ["5mg PO BID"]
 
 
 def test_the_latest_creatinine_of_the_stay_decides_at_discharge(patient_factory, charted) -> None:
     results = [_creatinine(1.9, ADMIT + timedelta(hours=1)), _creatinine(1.2, ADMIT + timedelta(days=4))]
-    items = _discharge_items(_patient(patient_factory, 84), _AF, results)
+    items = _discharge_items(patient_factory(age=84, date_of_birth=date(ADMIT.year - 84, 1, 1)), _AF, results)
     assert [it["dose"] for it in items] == ["5mg PO BID"], "the admission value has resolved by discharge"
 
 
 def test_pulmonary_embolism_apixaban_is_not_reduced(patient_factory, charted) -> None:
     """The label has no such reduction for the treatment of DVT and PE."""
     charted["kg"] = 50.0
-    patient = _patient(patient_factory, 88)
+    patient = patient_factory(age=88, date_of_birth=date(ADMIT.year - 88, 1, 1))
     for seed in range(30):
         rx = build_discharge_rx(
             patient,
@@ -186,7 +186,7 @@ def test_the_reduced_item_is_rendered_from_the_structured_dose(patient_factory, 
     from clinosim.modules.output.fhir_r4.medications.medications import _build_discharge_rx_dosage
 
     charted["kg"] = 55.0
-    (item,) = _discharge_items(_patient(patient_factory, 84), _AF, [])
+    (item,) = _discharge_items(patient_factory(age=84, date_of_birth=date(ADMIT.year - 84, 1, 1)), _AF, [])
     dosage = _build_discharge_rx_dosage(item, item["dose"], item["route"], "Apixaban", "", "US")
     assert dosage["doseAndRate"] == [
         {"doseQuantity": {"value": 2.5, "unit": "mg", "system": "http://unitsofmeasure.org", "code": "mg"}}
