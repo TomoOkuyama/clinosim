@@ -836,7 +836,7 @@ def apply_drug_safety_gate_to_orders(
     # historical behavior). Otherwise use the caller-supplied set — it
     # already reflects home + admission + prior-day acceptance for
     # post-admission passes.
-    home_med_names: list[str] = [m.drug_name for m in (patient.current_medications or []) if m.drug_name]
+    home_med_names: list[str] = drug_safety.active_medications(patient)
     if already_accepted_meds is None:
         seed = list(home_med_names)
     else:

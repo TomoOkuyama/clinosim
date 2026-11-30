@@ -472,6 +472,11 @@ clinosim/modules/drug_safety/
   `tests/unit/test_hold_rules_one_source_2296.py`,
   `tests/unit/test_has_drug_logic_2377.py`; the both-loops guard checks that
   both loops import `apply_vital_holds` from `vital_holds`.
+- Active-medication list at the core gate sites:
+  `tests/unit/simulator/test_core_active_medications_4181.py` (the day loop,
+  admission gate, discharge prescription, complication discharge effects and
+  complication treatment build no home-name list inline; the helper returns the
+  list each built).
 
 Cohort verification runs through `scripts/verify_medical_stats.py`
 which reports `contraindicated_pair_count` (target: 0).

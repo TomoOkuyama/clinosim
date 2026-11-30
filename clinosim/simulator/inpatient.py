@@ -473,6 +473,7 @@ def _finalize_discharge(
     (``docs/history/plans-archive/p6-god-function-split-plan.md``).
     """
     final_renal = state.renal_function if state else 1.0
+    from clinosim.modules.drug_safety import active_medications
     from clinosim.modules.renal.renal_antibiotic_dose import RenalDoseContext
 
     discharge_rx = (
@@ -501,10 +502,9 @@ def _finalize_discharge(
                 country_key,
                 discharge_time=discharge_time,
                 weight_kg=float(encounter_weight_kg(patient, encounter.encounter_id, admission_time, country_key)),
-                active_drugs=[
-                    *(m.drug_name for m in patient.current_medications or [] if m.drug_name),
-                    *(o.display_name for o in all_orders if o.order_type == OrderType.MEDICATION),
-                ],
+                active_drugs=active_medications(
+                    patient, [o.display_name for o in all_orders if o.order_type == OrderType.MEDICATION]
+                ),
             ),
             # Issue #4176: the stay's results, read for the creatinine clearance
             # at discharge as the inpatient antibiotic dose reads them.

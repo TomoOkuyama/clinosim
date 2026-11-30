@@ -54,6 +54,7 @@ from clinosim.modules.clinical_course.complication_handlers.stop_orders import (
     localize_complication_name,
     log_anticoagulation_withhold,
 )
+from clinosim.modules.drug_safety import active_medications
 from clinosim.modules.order.stop_marker import is_stop_marker, stopped_drug
 from clinosim.seeding import complication_treatment_seed
 from clinosim.types.complication_discharge import ComplicationDischargeEffects
@@ -280,11 +281,9 @@ def _nsaid_stops_and_active(
             return bool(classes & set(stop_spec.classes)) and not classes & set(stop_spec.spared_classes)
 
         accepted = [n for n in accepted if not _leaves(n)]
-        home_names = [
-            m.drug_name for m in ctx.patient.current_medications or [] if m.drug_name and not _leaves(m.drug_name)
-        ]
+        home_names = active_medications(ctx.patient, exclude=_leaves)
     else:
-        home_names = [m.drug_name for m in ctx.patient.current_medications or [] if m.drug_name]
+        home_names = active_medications(ctx.patient)
     return nsaid_stops, accepted, home_names
 
 
