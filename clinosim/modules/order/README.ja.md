@@ -199,6 +199,7 @@ from clinosim.modules.order.mar_schedule import (
 
 # 発注済み薬剤オーダーの日々の MAR (Issue #4206、simulator の medication pipeline から移動)
 from clinosim.modules.order.mar import generate_mar  # (patient, orders, day, admission_time, *, department="internal_medicine", roster, rng, potassium_hold=None, child=None, aki=None, dose_floor=None, lactate=None, renal=None) -> list[MedicationAdministration]; draws from rng only for the staff assignment
+from clinosim.modules.order.mar import earliest_dose_time  # (order, admission_time, dose_floor=None) -> datetime — オーダーの最も早い投与時刻。腎機能による用量を決める初回投与 (Issue #4179)
 
 # 持ち帰り処方の更新、FHIR export 時に計算 (Issue #2610)
 from clinosim.modules.order.prescription_supersede import prescription_closures  # (records, run_end) -> {(encounter_id, seq): Closure}

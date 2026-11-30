@@ -63,6 +63,8 @@ from clinosim.modules.renal.renal_antibiotic_dose import (
     DischargeRenalDose,            # (withhold, dose, adjusted) — 退院処方の項目への腎機能による判断 (Issue #4176)
     has_discharge_band,            # (drug_id, country) -> bool — 経口の退院時区分がある薬剤か
     discharge_renal_dose,          # (drug_id, country, dose, per_day, crcl) -> DischargeRenalDose または None
+    apply_renal_dose_at_placement, # (order, patient, admission_time, first_dose_at, context) -> None — 日次ループがオーダーを出す時点での同じ判断 (Issue #4179)
+    has_renal_dose_rule,           # (order, country) -> bool — その国でその薬剤に腎機能による用量 rule がある
 )
 from clinosim.modules.renal.aki_response import (
     AkiResponseRules, LactateHoldRules,   # reference_data/aki_response.yaml のモデル
@@ -180,6 +182,7 @@ clinosim/modules/renal/
 | VTE 予防 | [`clinosim/modules/prophylaxis/engine.py`](../prophylaxis/engine.py) | エノキサパリンの腎機能別用量のための `cockcroft_gault` (端を守らない方針、Issue #4136)と、その用量の区間のための `creatinine_series`・`dose_periods` (Issue #4200)。 |
 | Narrative | [`clinosim/modules/document/narrative/`](../document/narrative/README.ja.md) | 退院指導と看護の退院行の `*_from_records` 判定。 |
 | 退院基準 | [`clinical_course/discharge_criteria.py`](../clinical_course/discharge_criteria.py) | `DISCHARGE_CRITERIA` の未解決所見の項目 (`findings_unresolved_blocks_release`、`findings_unresolved_keeps_at_ceiling`、Issue #4142)。 |
+| 日次ループでのオーダー発行 | [`clinosim/simulator/daily_loop.py`](../../simulator/daily_loop.py) | 日次ループが抗菌薬のオーダーを出すときの `has_renal_dose_rule`・`apply_renal_dose_at_placement` (`_decide_renal_dose`、Issue #4179)。 |
 
 ## テスト
 
