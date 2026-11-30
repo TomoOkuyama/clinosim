@@ -86,6 +86,7 @@ from clinosim.modules.order.maintenance_iv_fluid import (
     stop_maintenance_iv_fluid,
 )
 from clinosim.modules.order.mar import generate_mar
+from clinosim.modules.order.medication_course import has_placed_order, running_order
 from clinosim.modules.order.pediatric_dose import ChildDosing, child_dosing, dose_orders_for_child
 from clinosim.modules.order.stop_marker import (
     is_complication_hold,
@@ -925,7 +926,7 @@ def _stop_archetype_medications(stay: _Stay, run: _Run, day: int, mod: dict) -> 
         # Issue #3596: ``stop`` is not keyed by country, so it can name a drug
         # this stay never ordered (cefmetazole in a US stay); only a drug
         # actually running is stopped. No random draw.
-        if _running_order(run.orders, drug_name) is None:
+        if running_order(run.orders, drug_name) is None:
             continue
         count("stop_marker.archetype_stop.written")
         run.orders.append(
@@ -944,23 +945,6 @@ def _stop_archetype_medications(stay: _Stay, run: _Run, day: int, mod: dict) -> 
                 status=OrderStatus.PLACED,
             )
         )
-
-
-def _running_order(orders: list[Order], drug: str) -> Order | None:
-    """The latest order still giving ``drug`` (a catalog id or name), None
-    when there is none: a later ``DISCONTINUE: <drug>`` marker stops it."""
-    running: Order | None = None
-    for order in orders:
-        if order.order_type != OrderType.MEDICATION or order.status != OrderStatus.PLACED:
-            continue
-        name = order.display_name or ""
-        if is_stop_marker(name):
-            count("stop_marker.running_order.marker_seen")
-            if same_drug(stopped_drug(name), drug):
-                running = None
-        elif same_drug(order.drug_id or name, drug):
-            running = order
-    return running
 
 
 def _adjustment_of(running: Order | None) -> dict[str, Any]:
@@ -1001,7 +985,7 @@ def _start_archetype_treatments(stay: _Stay, run: _Run, day: int, mod: dict) -> 
         # (``_start_vasopressor_for_hypotension``), not on this day; a second
         # one only while a vasopressor runs and the pressure stays low.
         if is_vasopressor_start(med) and (
-            _running_drug(run.orders, str(med.get("drug_id") or protocol_drug_name(med)))
+            has_placed_order(run.orders, str(med.get("drug_id") or protocol_drug_name(med)))
             or not add_on_vasopressor_indicated(run.orders, run.vitals, day_time)
         ):
             continue
@@ -1023,7 +1007,7 @@ def _start_archetype_treatments(stay: _Stay, run: _Run, day: int, mod: dict) -> 
                 order_id = f"ORD-{encounter_id}-DEV-D{day}-{sanitize_id_token(drug, 8)}"
                 intent_key = "order_intent.archetype_device"
             adjusted = (
-                _adjustment_of(_running_order(run.orders, str(med.get("drug_id") or drug)))
+                _adjustment_of(running_order(run.orders, str(med.get("drug_id") or drug)))
                 if order_type == OrderType.MEDICATION and med.get("adjusts_active") is True
                 else {}
             )
@@ -1063,11 +1047,6 @@ def _start_archetype_treatments(stay: _Stay, run: _Run, day: int, mod: dict) -> 
         # Skip entries with neither drug nor procedure
 
 
-def _running_drug(orders: list[Order], drug: str) -> bool:
-    """Whether a placed order of ``drug`` (a drug id or name) exists."""
-    return any(o.status == OrderStatus.PLACED and same_drug(o.drug_id or o.display_name, drug) for o in orders)
-
-
 def running_medication_names(run: _Run) -> list[str]:
     """The names of the stay's medication orders whose drug still runs (no
     later stop marker), in order placed: the running medications a drug-safety
@@ -1078,7 +1057,7 @@ def running_medication_names(run: _Run) -> list[str]:
         if o.order_type == OrderType.MEDICATION
         and o.display_name
         and not is_stop_marker(o)
-        and _running_order(run.orders, o.drug_id or o.display_name) is not None
+        and running_order(run.orders, o.drug_id or o.display_name) is not None
     ]
 
 
@@ -1164,7 +1143,7 @@ def _apply_antithrombotic_plan(stay: _Stay, run: _Run, day: int) -> None:
         country_key=stay.country_key,
         encounter_id=stay.encounter_id,
         day=day,
-        is_running=lambda drug: _running_order(run.orders, drug) is not None,
+        is_running=lambda drug: running_order(run.orders, drug) is not None,
         hemorrhage="hemorrhagic_transformation" in run.active_complications,
     )
     if not steps:
@@ -1295,7 +1274,7 @@ def _escalate_treatment(stay: _Stay, run: _Run, day: int) -> None:
         # Issue #4083: an escalation that repeats the running order of its drug
         # (the day's archetype change ordered it already) changes nothing and
         # is not written. The probability draw above is taken either way.
-        running = _running_order(run.orders, order.drug_id or drug_name)
+        running = running_order(run.orders, order.drug_id or drug_name)
         if order.order_type == OrderType.MEDICATION and running is not None and repeats_order(order, running):
             count("escalation.repeat_of_running_order_skipped")
             continue
@@ -1534,7 +1513,7 @@ class _StayComplicationActions:
         return self._stay.attending_id
 
     def running(self, drug: str) -> bool:
-        return _running_drug(self._run.orders, drug)
+        return has_placed_order(self._run.orders, drug)
 
     def running_medication_names(self) -> list[str]:
         return running_medication_names(self._run)
@@ -1550,7 +1529,7 @@ class _StayComplicationActions:
         chart_new_orders(stay, run, orders, self._day, seed, renal=RenalDoseContext(run.lab_results, stay.country_key))
 
     def still_running(self, drug: str) -> bool:
-        return _running_order(self._run.orders, drug) is not None
+        return running_order(self._run.orders, drug) is not None
 
     @property
     def dvt_prophylaxis_planned(self) -> bool:
