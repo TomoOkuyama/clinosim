@@ -16,13 +16,14 @@ import pytest
 from clinosim.codes.drugs import all_drug_ids, drug_classes, drug_key
 from clinosim.locale.loaders.medical_display import hold_reason_display
 from clinosim.modules.disease.protocol import load_disease_protocol
-from clinosim.simulator.discharge_rx import _protocol_discharge_holds
+from clinosim.simulator.discharge_rx import _protocol_discharge_holds, build_discharge_rx
 from clinosim.simulator.medication_pipeline import _generate_home_medication_orders
 
 pytestmark = pytest.mark.unit
 
 DISEASE = "subdural_hematoma"
 ADMISSION = datetime(2026, 1, 1, 8, 0)
+DISCHARGE = datetime(2026, 1, 8, 13, 30)
 
 # Every catalog oral anticoagulant (vitamin K antagonist, DOAC) and antiplatelet.
 ANTITHROMBOTICS = sorted(
@@ -79,3 +80,26 @@ def test_the_home_antithrombotic_is_not_ordered_and_the_hold_is_logged(patient_f
     assert [drug_key(e.candidate_drug) for e in holds] == [drug_key(drug)]
     assert holds[0].verdict.rule_id == f"medication-hold:{DISEASE}"
     assert holds[0].timestamp == ADMISSION.isoformat()
+
+
+@pytest.mark.parametrize("country", ["us", "jp"])
+@pytest.mark.parametrize("home_med", ["Warfarin 3mg", "Apixaban 5mg", "Aspirin 100mg", "Clopidogrel 75mg"])
+def test_the_home_antithrombotic_is_not_prescribed_at_discharge(patient_factory, home_med: str, country: str) -> None:
+    patient = patient_factory(current_meds=[home_med, "Amlodipine 5mg"], chronic_icds=["I48", "I25", "I10"])
+    rx = build_discharge_rx(
+        patient,
+        DISEASE,
+        load_disease_protocol(DISEASE),
+        "PR-1",
+        ADMISSION,
+        np.random.default_rng(0),
+        country_key=country,
+        final_renal_function=1.0,
+        discharge_time=DISCHARGE,
+    )
+    drug = drug_key(home_med.split()[0])
+    prescribed = {drug_key(i["drug_name"]) for i in rx.items}
+    assert "amlodipine" in prescribed
+    assert drug not in prescribed
+    holds = [e for e in patient.safety_skip_log if e.event_type == "hold" and drug_key(e.candidate_drug) == drug]
+    assert [(e.verdict.rule_id, e.timestamp) for e in holds] == [("discharge-medication-hold", DISCHARGE.isoformat())]
