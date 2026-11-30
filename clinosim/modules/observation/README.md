@@ -21,7 +21,10 @@ Owns three related emission-layer concerns for observed clinical data:
    effect fades linearly over it (`remaining_effect_after_stop`, #4178).
    A home medication a disease protocol holds on admission follows the same
    rule from the admission day: its stop marker ends the course the patient
-   was on before admission (#4270).
+   was on before admission (#4270). Over that washout the drug still acts on
+   the value but is no longer given: from the day after the stop day the
+   result is judged against the general range, not the therapeutic range
+   (`medications_being_given`, #4280).
 2. **Nursing flowsheet observations** (`nursing.py` +
    `nursing_enricher.py`) — NEWS2 / GCS / Braden pressure-ulcer /
    Morse fall-risk score computation from vital + ADL data, plus
@@ -92,6 +95,7 @@ from clinosim.modules.observation.engine import (
     medications_in_effect,               # (home_medications, medication_orders=None, admission_date=None, current_day=None) -> list
     medication_effect_washout_days,      # () -> {drug_id: days a drug acts on lab values after its stop} (Issue #4178)
     remaining_effect_after_stop,         # (drug_id, medication_orders, admission_date, current_day) -> share 0.0-1.0 of the effect left (Issue #4178)
+    medications_being_given,             # (in-effect list) -> its entries still being given (a drug in washout dropped); sets the therapeutic range (Issue #4280)
 )
 
 # The one lab-panel definition (lab_panels.yaml): location and schema

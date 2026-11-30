@@ -64,7 +64,7 @@ path:
 | `imaging.py` | Imaging study / report types | ❌ import direct |
 | `longitudinal.py` | `YearSnapshot` (year-indexed longitudinal state) | ❌ import direct |
 | `triage.py` | ED triage types | ❌ import direct |
-| `medication_course.py` | `MedicationCourse` (one drug's course within an encounter, a read view built by `clinosim.modules.order.medication_course`; Issue #4187) | ❌ import direct |
+| `medication_course.py` | `MedicationCourse` (one drug's course within an encounter, a read view built by `clinosim.modules.order.medication_course`; Issue #4187), `MedicationsInEffect` (the medications acting on lab values on a stay day and which of them are in washout, returned by `observation.engine.medications_in_effect`; Issue #4280) | ❌ import direct |
 | `complication_discharge.py` | `ComplicationDischargeEffects` (what a stay's complications decide for its discharge prescription, built by `clinosim.modules.clinical_course.complication_handlers.complication_discharge_effects`; Issue #4201) | ❌ import direct |
 
 The "not re-exported" set is intentional: those domains are consumed

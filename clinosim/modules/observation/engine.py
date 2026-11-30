@@ -29,6 +29,7 @@ from clinosim.modules.observation.lab_panels import load_lab_panels
 from clinosim.modules.order.medication_course import medication_courses_in_time_order
 from clinosim.modules.order.stop_marker import is_stop_marker, stopped_drug
 from clinosim.types.encounter import Order, OrderStatus, OrderType
+from clinosim.types.medication_course import MedicationsInEffect
 
 _HERE = Path(__file__).resolve().parent
 _REF_DIR = _HERE / "reference_data"
@@ -455,6 +456,11 @@ def medications_in_effect(
     reaches 0.0), and from then on neither its home medication entry nor its
     order counts, until a new course of it begins. A drug without a washout
     stays in effect after a stop, as before.
+
+    The list returned for a stay day is a ``MedicationsInEffect`` whose
+    ``in_washout`` names the drugs from the day after their stop day until
+    their washout is over: in effect, but no longer given
+    (:func:`medications_being_given`, Issue #4280).
     """
     from clinosim.codes.drugs import same_drug
 
@@ -490,7 +496,26 @@ def medications_in_effect(
             if current_day - (ordered_date - admission_date).days >= loading_days:
                 meds.append(drug_id)
                 break
-    return meds
+    # Issue #4280: the drugs in their washout act on the value but are no longer given.
+    return MedicationsInEffect(meds, in_washout=[d for d, share in remaining.items() if 0.0 < share < 1.0])
+
+
+def medications_being_given(medications: Any) -> list[Any]:
+    """The entries of an in-effect list (:func:`medications_in_effect`) whose
+    drug is still being given on the day: every entry but those of a drug in
+    its washout after a stop (``MedicationsInEffect.in_washout``, Issue
+    #4280). The drug's effect on a lab value follows the in-effect list (the
+    INR falls over the washout); the range the value is judged by follows this
+    list, so from the day after a stop or an admission hold a PT-INR is judged
+    against the general reference range, not the warfarin therapeutic range.
+    :func:`therapeutic_range` reads it, so the simulator's flag and the FHIR
+    reference range agree. A plain list (no washout recorded) is given whole."""
+    from clinosim.codes.drugs import same_drug
+
+    washing_out = getattr(medications, "in_washout", ())
+    given = [m for m in medications or [] if not any(same_drug(medication_name(m), d) for d in washing_out)]
+    count("observation.medications_being_given.washout_dropped", when=len(given) < len(medications or []))
+    return given
 
 
 def therapeutic_range(
@@ -514,7 +539,8 @@ def therapeutic_range(
     rows = ((load_reference_ranges(country) or {}).get("therapeutic_ranges") or {}).get(lab_name) or []
     if not rows or not medications:
         return None
-    names = [medication_name(med) for med in medications]
+    # Issue #4280: only a drug still being given sets the range.
+    names = [medication_name(med) for med in medications_being_given(medications)]
     for row in rows:
         drugs = [str(d) for d in row.get("drugs") or []]
         if not any(same_drug(n, d) for d in drugs for n in names):
