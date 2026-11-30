@@ -2656,6 +2656,11 @@
 <td><code>modules/triage/engine.py::ed_bridge_encounter_id</code></td>
 <td><code>tests/unit/modules/triage/test_ed_bridge_encounter_id_4196.py</code></td>
 </tr>
+<tr>
+<td>ED の振り分けが判断に使うレコードの FHIR encounter 情報 (ED 経由入院の入院 encounter、その bridge encounter、ED 窓) は、どの builder よりも前にレコードごとに 1 回 <code>BundleContext.encounter_attribution</code> 上の <code>EncounterAttribution</code> に計算する。<code>encounter_for(resource_type, clinical_time, doc_type)</code> は、主 encounter に付けられたリソースに付け替え walker が最終的に残す encounter id を返す。walker はこれを読み (context にキャッシュ属性を持たない)、付け替えるたびに数える (<code>fhir.ed_reattribution.by_doc_type</code>、<code>fhir.ed_reattribution.by_time</code>)。これにより builder が <code>encounter_for</code> を使うようにする後続の変更で、walker を削除する前に発火 0 回を示せる (Issue #4192)。</td>
+<td><code>fhir_r4/lib/ed_reattribution.py</code> (<code>EncounterAttribution</code>, <code>encounter_attribution</code>)、<code>fhir_r4/builder.py::_build_bundle</code></td>
+<td><code>tests/unit/output/test_encounter_attribution_4192.py</code></td>
+</tr>
 </tbody>
 </table>
 <p>許容表 (<code>rules/temporal_allowances.yaml</code>) は <code>encounter/reference_data/</code> のサブディレクトリに置く。そのディレクトリ直下の <code>*.yaml</code> はすべて受診条件として読まれるため (<code>protocol.py::load_all_encounter_conditions</code>、<code>simulator/enumerate.py</code>、<code>modules/procedure/engine.py</code>)。各項目は、項目種別、終了後に続いてよい時間、任意で適用する受診種別、理由を持つ。<code>basis: modelling</code> は上限がシミュレータ自身の挙動であること (臨床の出典は読んでいない)、<code>basis: source</code> は出典が必須であることを示す。現在の項目 (いずれもモデル化上の許容):</p>

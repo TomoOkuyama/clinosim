@@ -2656,6 +2656,11 @@
 <td><code>modules/triage/engine.py::ed_bridge_encounter_id</code></td>
 <td><code>tests/unit/modules/triage/test_ed_bridge_encounter_id_4196.py</code></td>
 </tr>
+<tr>
+<td>The FHIR encounter facts of a record that the ED routing decides with (the inpatient encounter of a stay admitted through the ED, its bridge encounter and the ED window) are computed once per record into an <code>EncounterAttribution</code> on <code>BundleContext.encounter_attribution</code>, before any builder runs; <code>encounter_for(resource_type, clinical_time, doc_type)</code> gives the encounter id the re-attribution walker leaves on a resource attached to the primary encounter. The walker reads the attribution (no cache attributes on the context) and counts each rewrite (<code>fhir.ed_reattribution.by_doc_type</code>, <code>fhir.ed_reattribution.by_time</code>), so a later change that lets the builders ask <code>encounter_for</code> can show the walker firing zero times before it is removed (Issue #4192).</td>
+<td><code>fhir_r4/lib/ed_reattribution.py</code> (<code>EncounterAttribution</code>, <code>encounter_attribution</code>), <code>fhir_r4/builder.py::_build_bundle</code></td>
+<td><code>tests/unit/output/test_encounter_attribution_4192.py</code></td>
+</tr>
 </tbody>
 </table>
 <p>The allowance table (<code>rules/temporal_allowances.yaml</code>) sits in a subdirectory of <code>encounter/reference_data/</code> because every <code>*.yaml</code> directly in that directory is loaded as an encounter condition (<code>protocol.py::load_all_encounter_conditions</code>, <code>simulator/enumerate.py</code>, <code>modules/procedure/engine.py</code>). Each entry names an item class, the hours it may follow the end, optionally the encounter types it applies to, and its reason; <code>basis: modelling</code> states that the bound is the simulator's own behaviour (no clinical source was read), <code>basis: source</code> requires the source. Today's entries, all modelling allowances:</p>
