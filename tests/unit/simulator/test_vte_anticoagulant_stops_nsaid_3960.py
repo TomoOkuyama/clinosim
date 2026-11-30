@@ -16,7 +16,6 @@ from clinosim.codes.drugs import drug_classes
 from clinosim.modules.document.narrative._safety_skips import safety_skip_line
 from clinosim.modules.order.medication_course import running_order
 from clinosim.modules.order.supersede import drop_doses_after_stop
-from clinosim.simulator import daily_loop as dl
 from clinosim.types.encounter import MedicationAdministration, Order, OrderStatus, OrderType
 from tests.unit.simulator.test_complication_treatment_3864 import (  # noqa: F401
     ADMIT,
@@ -196,26 +195,6 @@ def test_the_discharge_prescription_keeps_the_anticoagulant_and_not_the_nsaid(mo
     )
     names = [i["drug_name"] for i in rx.items]
     assert "Edoxaban" in names and "Celecoxib" not in names
-
-
-def test_the_later_gate_of_the_stays_new_orders_keeps_the_anticoagulant(monkeypatch) -> None:
-    """The daily loop gates every order added after admission once more, against the admission
-    orders: the stopped NSAID (an admission order) must not count as active there, and the
-    stop marker must not stand in for it (it names the drug but gives none)."""
-    stay, run = _with_nsaid("japan")
-    _fire(monkeypatch, stay, run)
-    admission = [run.orders[0]]
-    kept = dl._gate_new_medication_orders(stay, admission, run.orders, {admission[0].order_id})
-    assert {
-        o.drug_id
-        for o in kept
-        if o.order_type == OrderType.MEDICATION and "anticoagulant" in drug_classes(o.drug_id or o.display_name)
-    } == {
-        "heparin",
-        "edoxaban",
-    }
-    assert [e for e in stay.patient.safety_skip_log if e.event_type == "avoid"] == []
-    assert any(o.display_name == "DISCONTINUE: Celecoxib" for o in kept)
 
 
 def test_a_stop_marker_is_neither_checked_nor_active_in_the_pair_rules() -> None:

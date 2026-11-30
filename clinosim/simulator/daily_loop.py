@@ -21,7 +21,7 @@ from typing import Any
 import numpy as np
 
 from clinosim import determinism
-from clinosim.codes.drugs import drug_classes, protocol_drug_name, same_drug
+from clinosim.codes.drugs import drug_classes, protocol_drug_name
 from clinosim.countries import country_code
 from clinosim.fired_counters import count, count_each
 from clinosim.locale.free_text import localize_drug_name
@@ -96,11 +96,9 @@ from clinosim.modules.order.mar import generate_mar
 from clinosim.modules.order.medication_course import has_placed_order, running_order
 from clinosim.modules.order.pediatric_dose import ChildDosing, child_dosing, dose_orders_for_child
 from clinosim.modules.order.stop_marker import (
-    is_complication_hold,
     is_stop_marker,
     make_stop_marker,
     make_stop_order_id,
-    stopped_drug,
 )
 from clinosim.modules.order.treatment_classifier import (
     classify_encounter_treatment,
@@ -409,9 +407,6 @@ class _Run:
     escalation_procedures: list = field(default_factory=list)  # Issue #2091: state-driven intubation records
     prev_diet: str = ""  # last diet ordered for this patient
     oral_diet_since_day: int | None = None  # Issue #3409: day the diet first became oral (None: not oral)
-    # Admission orders, including the components an admission panel order
-    # was expanded into (Issue #2582); the drug-safety gate checks the rest.
-    admission_order_ids: set[str] = field(default_factory=set)
     lab_time: datetime | None = None  # the most recent morning lab draw (none before day 1)
     potassium_hold: PotassiumHold | None = None  # Issue #2981: hyperkalemia hold, from the first K >= threshold
     hyperkalemia_last_day: int | None = None  # Issue #2981: last day with K >= threshold
@@ -734,9 +729,6 @@ def _result_labs(stay: _Stay, run: _Run, day: int, lab_state_pre_update: Physiol
     if panel_children_by_parent:
         # Each expanded panel order is replaced in place by its components.
         run.orders = [c for o in run.orders for c in panel_children_by_parent.get(o.order_id, [o])]
-        for parent_id, children in panel_children_by_parent.items():
-            if parent_id in run.admission_order_ids:
-                run.admission_order_ids.update(c.order_id for c in children)
     panel_child_ids = {c.order_id for c in panel_children}
 
     # Two-pass lab-result generation (Pass 1 scalar/non-panel + Pass 2
@@ -1105,6 +1097,14 @@ def _gate_medication_orders(
         already_accepted_ids=accepted_ids,
         same_drug_reorder=same_drug_reorder,
     )
+
+
+def _order_source(stay: _Stay, order: Order) -> str:
+    """The placing path of a day-loop order, from its id
+    (``ORD-<encounter>-<SOURCE>-...``): ``START``, ``ESC``, ``COMPTX``..."""
+    prefix = f"ORD-{stay.encounter_id}-"
+    rest = order.order_id[len(prefix) :] if order.order_id.startswith(prefix) else order.order_id
+    return sanitize_id_token(rest.split("-")[0], 12) or "OTHER"
 
 
 def _place_medication_orders(stay: _Stay, run: _Run, orders: list[Order]) -> list[Order]:
@@ -2001,101 +2001,6 @@ def _on_vasoactive_support(stay: _Stay, run: _Run, day: int) -> bool:
     return vasoactive_support_after(run.orders, hospital_day_start(stay.admission_time, day + 1 - off_days))
 
 
-def _gate_new_medication_orders(
-    stay: _Stay, admission_orders: list[Order], orders: list[Order], admission_ids: set[str]
-) -> list[Order]:
-    """C7b (#1100): drug_safety gate on post-admission MEDICATION Orders.
-
-    ``admission_orders`` were gated at admission time; anything the
-    daily loop appended afterwards (treatment_mod step-up meds,
-    complication-triggered add-ons) has never been checked. Partition
-    ``orders`` into (admission, new) and route the new ones through
-    the general gate, seeded with home + admission-accepted MEDICATION
-    names so a mid-encounter Aspirin request against an admission-time
-    Enoxaparin is skipped / substituted.
-    """
-    from clinosim.simulator.medication_pipeline import (
-        apply_drug_safety_gate_to_orders,
-    )
-
-    # By id: an expanded admission panel order is replaced in place by its
-    # components, which count as admission orders (Issue #2582).
-    pre_new = [o for o in orders if o.order_id in admission_ids]
-    new_orders = [o for o in orders if o.order_id not in admission_ids]
-    if not new_orders:
-        return orders
-    accepted = [o.display_name for o in pre_new if o.order_type == OrderType.MEDICATION and o.display_name]
-    # Issue #3960: a drug a complication stopped (the NSAID beside a therapeutic
-    # anticoagulant, a held anticoagulant) is no longer active for the new orders.
-    stopped = [
-        stopped_drug(o)
-        for o in new_orders
-        if o.order_type == OrderType.MEDICATION and is_stop_marker(o) and is_complication_hold(o)
-    ]
-    count("stop_marker.gate_new_orders.complication_hold", len(stopped))
-    accepted = [n for n in accepted if not any(same_drug(n, drug) for drug in stopped)]
-    # Issue #3283: a rate change of an admission order follows its verdict,
-    # and a re-order of an accepted drug is not checked against that drug.
-    gated_new = apply_drug_safety_gate_to_orders(
-        new_orders,
-        patient=stay.patient,
-        encounter_id=admission_orders[0].encounter_id if admission_orders else "",
-        ordered_datetime=stay.admission_time,
-        attending_id=stay.attending_id,
-        protocol=stay.protocol,
-        country=stay.country_key,
-        already_accepted_meds=accepted,
-        already_accepted_ids={o.order_id for o in pre_new if o.order_type == OrderType.MEDICATION},
-        same_drug_reorder=True,
-    )
-    return pre_new + gated_new
-
-
-def _order_source(stay: _Stay, order: Order) -> str:
-    """The placing path of a day-loop order, from its id
-    (``ORD-<encounter>-<SOURCE>-...``): ``START``, ``ESC``, ``COMPTX``..."""
-    prefix = f"ORD-{stay.encounter_id}-"
-    rest = order.order_id[len(prefix) :] if order.order_id.startswith(prefix) else order.order_id
-    return sanitize_id_token(rest.split("-")[0], 12) or "OTHER"
-
-
-def _count_end_of_stay_gate(
-    stay: _Stay, run: _Run, gated: list[Order], notes_before: dict[int, int], logged: int
-) -> None:
-    """Fired counters of what the end-of-stay drug-safety gate changes
-    (Issue #4177 measurement): medication orders it drops (by placing path,
-    stop markers apart), those of them already charted and their MAR rows,
-    the substitutes it adds, the caution notes and safety-skip entries it
-    writes, and whether it reorders the orders. Draws nothing."""
-    out_ids = {o.order_id for o in gated}
-    in_ids = {o.order_id for o in run.orders}
-    new = [o for o in run.orders if o.order_id not in run.admission_order_ids]
-    dropped = [o for o in new if o.order_type == OrderType.MEDICATION and o.order_id not in out_ids]
-    charted_ids = {m.order_id for m in run.mars}
-    for o in dropped:
-        kind = "stop_marker" if is_stop_marker(o) else _order_source(stay, o)
-        count(f"drug_safety_gate.end_of_stay.dropped.{kind}")
-        if o.order_id in charted_ids:
-            count(f"drug_safety_gate.end_of_stay.dropped_charted.{kind}")
-    count("drug_safety_gate.end_of_stay.dropped", len(dropped))
-    dropped_ids = {o.order_id for o in dropped}
-    count("drug_safety_gate.end_of_stay.dropped_charted", len(dropped_ids & charted_ids))
-    count("drug_safety_gate.end_of_stay.dropped_mar_rows", sum(1 for m in run.mars if m.order_id in dropped_ids))
-    substitutes = [o for o in gated if o.order_id not in in_ids]
-    count("drug_safety_gate.end_of_stay.substituted", len(substitutes))
-    noted = [o for o in gated if id(o) in notes_before and len(o.notes) > notes_before[id(o)]]
-    for o in noted:
-        count(f"drug_safety_gate.end_of_stay.noted.{_order_source(stay, o)}")
-    count("drug_safety_gate.end_of_stay.noted", len(noted))
-    count("drug_safety_gate.end_of_stay.skip_logged", logged)
-    kept = [o.order_id for o in run.orders if o.order_id in out_ids]
-    reordered = kept != [o.order_id for o in gated if o.order_id in in_ids]
-    count("drug_safety_gate.end_of_stay.reordered", when=reordered)
-    changed = bool(dropped or substitutes or noted or logged or reordered)
-    count("drug_safety_gate.end_of_stay.stays_changed", when=changed)
-    count("drug_safety_gate.end_of_stay.stays_gated")
-
-
 def _run_daily_loop(
     state: PhysiologicalState,
     patient: PatientProfile,
@@ -2172,7 +2077,6 @@ def _run_daily_loop(
         state=state,
         differential=differential,
         orders=list(admission_orders),
-        admission_order_ids={o.order_id for o in admission_orders},
         state_history=[deepcopy(state)],
         dvt_prophylaxis_planned=False,
     )
@@ -2375,10 +2279,8 @@ def _run_daily_loop(
         icu_discharge_day, _basis = step_down_day(
             run.icu_transferred_day, run.icu_support, actual_los, died=run.death_occurred
         )
-    notes_before = {id(o): len(o.notes) for o in run.orders}
-    log_before = len(patient.safety_skip_log)
-    orders = _gate_new_medication_orders(stay, admission_orders, run.orders, run.admission_order_ids)
-    _count_end_of_stay_gate(stay, run, orders, notes_before, len(patient.safety_skip_log) - log_before)
+    # Issue #4177: every medication was gated when it was placed.
+    orders = run.orders
     # Orders placed after the last day's administrations (and substitutes of
     # the gate) are a minor's weight-based doses too (Issue #3004).
     dose_orders_for_child(orders, stay.child)

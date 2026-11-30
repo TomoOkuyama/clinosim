@@ -23,7 +23,7 @@ from clinosim.modules import drug_safety
 from clinosim.modules.document.narrative._safety_skips import safety_skip_line
 from clinosim.modules.document.narrative.context import _build_safety_skips
 from clinosim.modules.order.engine import enrich_medication_order
-from clinosim.simulator.daily_loop import _gate_new_medication_orders, _start_archetype_treatments
+from clinosim.simulator.daily_loop import _start_archetype_treatments
 from clinosim.simulator.medication_pipeline import apply_drug_safety_gate_to_orders
 from clinosim.types.encounter import Order, OrderStatus, OrderType
 from clinosim.types.patient import ChronicCondition, PatientProfile
@@ -135,12 +135,11 @@ def test_start_entry_without_the_flag_is_a_new_order() -> None:
 
 
 def test_rate_change_of_admission_heparin_passes_the_gate() -> None:
+    # Issue #4177: the start is gated when it is placed.
     patient = PatientProfile(patient_id="PT-1", age=60, sex="M")
-    admission = [_med("ORD-HEP", "Heparin")]
-    run = SimpleNamespace(orders=list(admission))
+    run = SimpleNamespace(orders=[_med("ORD-HEP", "Heparin")])
     _start_archetype_treatments(_stay(patient), run, 3, _RATE_UP)
-    kept = _gate_new_medication_orders(_stay(patient), admission, run.orders, {"ORD-HEP"})
-    assert [o.display_name for o in kept] == ["Heparin", "Heparin increase_rate_by_20%"]
+    assert [o.display_name for o in run.orders] == ["Heparin", "Heparin increase_rate_by_20%"]
     assert patient.safety_skip_log == []
 
 
@@ -163,11 +162,9 @@ def test_gate_follows_the_verdict_of_an_already_accepted_prior_order() -> None:
 
 def test_new_heparin_is_still_checked_against_running_enoxaparin() -> None:
     patient = PatientProfile(patient_id="PT-1", age=60, sex="M")
-    admission = [_med("ORD-ENOX", "Enoxaparin 40mg SC daily")]
-    run = SimpleNamespace(orders=list(admission))
+    run = SimpleNamespace(orders=[_med("ORD-ENOX", "Enoxaparin 40mg SC daily")])
     _start_archetype_treatments(_stay(patient), run, 3, _RATE_UP)
-    kept = _gate_new_medication_orders(_stay(patient), admission, run.orders, {"ORD-ENOX"})
-    assert [o.display_name for o in kept] == ["Enoxaparin 40mg SC daily"]
+    assert [o.display_name for o in run.orders] == ["Enoxaparin 40mg SC daily"]
     [skip] = patient.safety_skip_log
     assert (skip.active_conflict, skip.verdict.rule_id) == ("Enoxaparin", "heparin-plus-heparin")
 
