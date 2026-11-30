@@ -14,6 +14,7 @@ from datetime import datetime
 from typing import Any, Protocol
 
 from clinosim.seeding import text_seed
+from clinosim.types.drug_safety import SafetySkipEntry
 from clinosim.types.encounter import Order
 
 OXYGEN_SUPPORT_NIV = "niv"
@@ -105,6 +106,25 @@ class ComplicationActionContext(Protocol):
     def chart(self, orders: list[Order], seed: int) -> None:
         """Chart today's doses of ``orders`` started today, renally dosed for the stay's results; the
         staff draw uses a generator of its own from ``seed``."""
+        ...
+
+    def still_running(self, drug: str) -> bool:
+        """Whether the latest medication order of ``drug`` (a drug id or name) still runs: no later
+        ``DISCONTINUE: <drug>`` marker stops it (unlike ``running``, which ignores the markers)."""
+        ...
+
+    @property
+    def dvt_prophylaxis_planned(self) -> bool:
+        """Whether the stay plans pharmacological VTE prophylaxis."""
+        ...
+
+    @property
+    def protocol_drugs(self) -> dict[str, Any]:
+        """The ``drugs`` blocks of the stay's disease protocol (empty when it has none)."""
+        ...
+
+    def log_safety_skip(self, entry: SafetySkipEntry) -> None:
+        """Append ``entry`` to the patient's safety-skip log (the notes render it)."""
         ...
 
 

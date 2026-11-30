@@ -28,7 +28,6 @@ from clinosim.locale.i18n import t
 from clinosim.locale.loader import load_care_practice, load_diet_type_display, narrative_label
 from clinosim.locale.localized import language_slot, localized
 from clinosim.modules._shared import (
-    COMPLICATION_ANTICOAGULATION_WITHHELD_RULE,
     sanitize_id_token,
 )
 from clinosim.modules.clinical_course.complication_actions import (
@@ -40,6 +39,11 @@ from clinosim.modules.clinical_course.complication_handlers.context import (
     TREATMENT_ORDER,
     ComplicationActionContext,
     ComplicationActionEvent,
+)
+from clinosim.modules.clinical_course.complication_handlers.stop_orders import (
+    complication_stop_orders,
+    localize_complication_name,
+    log_anticoagulation_withhold,
 )
 from clinosim.modules.clinical_course.complication_risk_conditions import ComplicationContext, in_drug_class
 from clinosim.modules.clinical_course.complications import build_complication
@@ -202,6 +206,7 @@ from clinosim.simulator.vitals_pipeline import (
 )
 from clinosim.types.clinical import PhysiologicalState
 from clinosim.types.config import HealthcareSystemConfig
+from clinosim.types.drug_safety import SafetySkipEntry
 from clinosim.types.encounter import (
     MedicationAdministration,
     Order,
@@ -1565,6 +1570,20 @@ class _StayComplicationActions:
         stay, run = self._stay, self._run
         chart_new_orders(stay, run, orders, self._day, seed, renal=RenalDoseContext(run.lab_results, stay.country_key))
 
+    def still_running(self, drug: str) -> bool:
+        return _running_order(self._run.orders, drug) is not None
+
+    @property
+    def dvt_prophylaxis_planned(self) -> bool:
+        return self._run.dvt_prophylaxis_planned
+
+    @property
+    def protocol_drugs(self) -> dict[str, Any]:
+        return self._stay.protocol.drugs or {}
+
+    def log_safety_skip(self, entry: SafetySkipEntry) -> None:
+        self._stay.patient.safety_skip_log.append(entry)
+
 
 def _apply_complications(stay: _Stay, run: _Run, day: int, comp_list: list) -> None:
     patient = stay.patient
@@ -1629,11 +1648,13 @@ def _apply_complications(stay: _Stay, run: _Run, day: int, comp_list: list) -> N
         # between the antibiotic handler and the others.
         event = ComplicationActionEvent(entry=comp, onset=onset_dt, day=day)
         run_complication_handlers(event, actions, before=TREATMENT_ORDER)
-        _treat_complication(stay, run, day, comp, onset_dt)
+        _treat_complication(stay, run, actions, day, comp, onset_dt)
         run_complication_handlers(event, actions, after=TREATMENT_ORDER)
 
 
-def _treat_complication(stay: _Stay, run: _Run, day: int, comp: dict, onset_dt: datetime) -> None:
+def _treat_complication(
+    stay: _Stay, run: _Run, actions: ComplicationActionContext, day: int, comp: dict, onset_dt: datetime
+) -> None:
     """Execute the anticoagulation, acid-suppression and C. difficile actions a
     complication declares (Issue #3864): the stop actions first (a held
     anticoagulant, the stopped inciting antibiotic), then the treatment orders
@@ -1648,17 +1669,17 @@ def _treat_complication(stay: _Stay, run: _Run, day: int, comp: dict, onset_dt: 
 
     comp_name = comp.get("name", "unknown")
     for action in stop_actions_of(comp):
-        _stop_complication_drugs(stay, run, day, comp_name, action, onset_dt)
+        _stop_complication_drugs(actions, day, comp_name, action, onset_dt)
     for action in treatment_actions_of(comp):
-        _start_complication_treatment(stay, run, day, comp_name, action, onset_dt)
+        _start_complication_treatment(stay, run, actions, day, comp_name, action, onset_dt)
     # Issue #3972: an anticoagulation the protocol declares but a principal intracranial
     # hemorrhage does not allow is not executed; the notes state that it was withheld.
     if declares_withheld_anticoagulation(comp) and is_intracranial_hemorrhage(
         str((stay.protocol.icd_codes or {}).get("primary") or "")
     ):
         rule = complication_action_rules().intracranial_hemorrhage_withhold
-        _log_anticoagulation_withhold(
-            stay,
+        log_anticoagulation_withhold(
+            actions,
             rule.regimen_action,
             onset_dt,
             rule.reason,
@@ -1668,127 +1689,23 @@ def _treat_complication(stay: _Stay, run: _Run, day: int, comp: dict, onset_dt: 
         )
 
 
-def _log_anticoagulation_withhold(
-    stay: _Stay,
-    regimen_action: str,
-    onset_dt: datetime,
-    reason_key: str,
-    complication_name: str,
-    blocker: str,
-    stopped_on_day: int | None,
+def _stop_complication_drugs(
+    actions: ComplicationActionContext, day: int, comp_name: str, action: str, onset_dt: datetime
 ) -> None:
-    """Record, in the stay's safety-skip log, that the therapeutic anticoagulant the
-    ``regimen_action`` would order is withheld, with the ``safety_text`` reason
-    ``reason_key`` (``{complication}`` is ``complication_name``); the existing withhold
-    note renders it (Issues #3960, #3972). Orders nothing, draws nothing."""
-    from clinosim.modules.clinical_course.complication_actions import complication_note_entry, treatment_candidates
-
-    first = next(iter(treatment_candidates(regimen_action, stay.country_key)), None)
-    if first is None:
-        return
-    held_name = protocol_drug_name(first)
-    count(f"complication.treatment.withheld_for_{blocker}")
-    stay.patient.safety_skip_log.append(
-        complication_note_entry(
-            event_type="hold",
-            rule_id=COMPLICATION_ANTICOAGULATION_WITHHELD_RULE,
-            matched_classes=("anticoagulant", blocker),
-            encounter_id=stay.encounter_id,
-            drug=held_name,
-            drug_ja=localize_drug_name(held_name, "ja"),
-            reason_key=reason_key,
-            complication={lang: _localize_complication_name(complication_name, lang) for lang in ("en", "ja")},
-            stopped_on_day=stopped_on_day,
-            timestamp=onset_dt,
-        )
-    )
-
-
-def _stop_complication_drugs(stay: _Stay, run: _Run, day: int, comp_name: str, action: str, onset_dt: datetime) -> None:
     """Stop the running drugs a complication's stop action names (Issue #3864):
-    the markers of :func:`_complication_stop_orders`, appended to the stay's orders."""
-    run.orders.extend(_complication_stop_orders(stay, run, day, comp_name, action, onset_dt))
-
-
-def _complication_stop_orders(
-    stay: _Stay, run: _Run, day: int, comp_name: str, action: str, onset_dt: datetime
-) -> list[Order]:
-    """The stop markers of a complication's stop action (Issue #3864):
-    a ``DISCONTINUE`` marker (``MED_STOP_ORDER_ID_MARKER`` +
-    ``COMPLICATION_HOLD_ORDER_ID_MARKER``) at the onset order time for every
-    running drug of the action's ``classes`` (not its ``spared_classes``) and,
-    with ``planned_prophylaxis``, for the planned VTE prophylaxis drug. The
-    marker stops the running order for the later actions at once; the post-stay
-    steps flip its status and cut the doses charted from the marker on
-    (``supersede.drop_doses_after_stop``), so the stay's MAR draws do not
-    move. Draws nothing."""
-    from clinosim.codes.drugs import get_drug
-    from clinosim.modules.clinical_course.complication_actions import complication_action_rules
-    from clinosim.modules.prophylaxis.engine import dvt_regimen
-
-    rules = complication_action_rules()
-    spec = rules.stop_actions[action]
-    when = onset_dt.replace(hour=rules.order_hour)
-    held: dict[str, str] = {}
-    count(
-        "stop_marker.complication_stop_orders.marker_skipped",
-        when=any(is_stop_marker(o) for o in run.orders),
-    )
-    for order in run.orders:
-        if order.order_type != OrderType.MEDICATION or is_stop_marker(order):
-            continue
-        ref = order.drug_id or order.display_name
-        classes = set(drug_classes(ref))
-        started = max(order.ordered_datetime, order.administer_from or order.ordered_datetime)
-        if order.duration_days and (when - started).days >= order.duration_days:
-            continue  # its stated course is over: nothing to stop
-        if (
-            not set(spec.classes) & classes
-            or set(spec.spared_classes) & classes
-            or _running_order(run.orders, ref) is None
-        ):
-            continue
-        record = get_drug(order.drug_id) if order.drug_id else None
-        held.setdefault(order.drug_id or ref, record.names.get("en", "") if record is not None else order.display_name)
-    if spec.planned_prophylaxis and run.dvt_prophylaxis_planned:
-        prophylaxis = str(dvt_regimen(country_code(stay.country_key))["drug"])
-        if not any(same_drug(prophylaxis, key) for key in held):
-            held.setdefault(prophylaxis, prophylaxis)
-    complication = {lang: _localize_complication_name(comp_name, lang) for lang in ("en", "ja")}
-    # Issue #3896: no protocol authors a replacement for the stopped drug (the
-    # block is absent), so none is ordered and the marker says so.
-    intent = spec.intent
-    if spec.replacement_block and not (stay.protocol.drugs or {}).get(spec.replacement_block):
-        intent = f"{spec.intent}_no_replacement"
-    markers: list[Order] = []
-    for idx, (key, name) in enumerate(held.items()):
-        count("stop_marker.complication_stop_orders.written")
-        markers.append(
-            Order(
-                order_id=make_stop_order_id(stay.encounter_id, day, str(idx), key, complication_hold=True),
-                patient_id=stay.patient.patient_id,
-                order_type=OrderType.MEDICATION,
-                display_name=make_stop_marker(name or key),
-                urgency="urgent",
-                clinical_intent=t(f"order_intent.{intent}", "en", day=day, complication=complication["en"]),
-                clinical_intent_ja=t(f"order_intent.{intent}", "ja", day=day, complication=complication["ja"]),
-                ordered_datetime=when,
-                status=OrderStatus.PLACED,
-            )
-        )
-    count(f"complication.stop_markers.{action}", len(markers))
-    return markers
-
-
-def _localize_complication_name(comp_name: str, lang: str) -> str:
-    from clinosim.modules.clinical_course.complication_labels import complication_label
-
-    count("complication.label.treatment_order")
-    return complication_label(comp_name, lang) or comp_name
+    the markers of ``clinical_course.complication_handlers.stop_orders.complication_stop_orders``
+    (Issue #4184), appended to the stay's orders."""
+    actions.orders.extend(complication_stop_orders(actions, day, comp_name, action, onset_dt))
 
 
 def _start_complication_treatment(
-    stay: _Stay, run: _Run, day: int, comp_name: str, action: str, onset_dt: datetime
+    stay: _Stay,
+    run: _Run,
+    actions: ComplicationActionContext,
+    day: int,
+    comp_name: str,
+    action: str,
+    onset_dt: datetime,
 ) -> None:
     """Order the treatment of a complication on its onset day (Issue #3864):
     therapeutic anticoagulation of a venous thromboembolism or the IV PPI of a
@@ -1836,8 +1753,8 @@ def _start_complication_treatment(
     )
     if blocked and spec.drug_class == "anticoagulant" and not anticoagulant_running:
         # Issue #3960: the anticoagulant withheld for an active bleed is stated in the notes.
-        _log_anticoagulation_withhold(
-            stay, action, onset_dt, "anticoagulant_withheld_for_bleeding", sorted(blocked)[0], "bleeding", None
+        log_anticoagulation_withhold(
+            actions, action, onset_dt, "anticoagulant_withheld_for_bleeding", sorted(blocked)[0], "bleeding", None
         )
     if blocked or anticoagulant_running:
         return
@@ -1862,7 +1779,7 @@ def _start_complication_treatment(
         if any(dose_reduction_rule(str(e.get("drug_id"))) for e in candidates_of)
         else None
     )
-    complication = {lang: _localize_complication_name(comp_name, lang) for lang in ("en", "ja")}
+    complication = {lang: localize_complication_name(comp_name, lang) for lang in ("en", "ja")}
     # Issue #3960: an NSAID beside the anticoagulant is the drug that leaves (the
     # anticoagulant-plus-nsaid rule keeps the anticoagulant): its stop markers are
     # kept for when the anticoagulant is ordered, and no NSAID counts as active
@@ -1870,7 +1787,7 @@ def _start_complication_treatment(
     nsaid_stops: list[Order] = []
     if spec.stops_interacting:
         stop_spec = complication_action_rules().stop_actions[spec.stops_interacting]
-        nsaid_stops = _complication_stop_orders(stay, run, day, comp_name, spec.stops_interacting, onset_dt)
+        nsaid_stops = complication_stop_orders(actions, day, comp_name, spec.stops_interacting, onset_dt)
 
         def _leaves(name: str) -> bool:
             classes = set(drug_classes(name))

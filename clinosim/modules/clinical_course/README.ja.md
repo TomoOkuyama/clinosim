@@ -124,10 +124,15 @@ from clinosim.modules.clinical_course.complication_handlers import (  # Issue #4
 from clinosim.modules.clinical_course.complication_handlers.context import (
     ComplicationActionHandler,       # (kind, order, applies(entry) -> bool, run(event, ctx) -> None)
     ComplicationActionEvent,         # (entry, onset, day) — 発生した合併症 1 件。entry は protocol の dict
-    ComplicationActionContext,       # simulator が実装する Protocol: orders, intubated, airway_escalation_allowed(), start_oxygen_support(kind, at), secure_airway(at), trigger_icu(day)。Issue #4182 から encounter_id, patient_id, country, attending_id, running(drug), running_medication_names(), gate_medication_orders(orders, at, accepted), chart(orders, seed) も
+    ComplicationActionContext,       # simulator が実装する Protocol: orders, intubated, airway_escalation_allowed(), start_oxygen_support(kind, at), secure_airway(at), trigger_icu(day)。Issue #4182 から encounter_id, patient_id, country, attending_id, running(drug), running_medication_names(), gate_medication_orders(orders, at, accepted), chart(orders, seed) も。Issue #4184 から still_running(drug), dvt_prophylaxis_planned, protocol_drugs, log_safety_skip(entry) も
     OXYGEN_SUPPORT_NIV,              # 非侵襲的陽圧換気を表す start_oxygen_support の kind
     TREATMENT_ORDER,                 # 20 — 日次ループがまだ直接呼ぶ治療 / 中止の段階の order (Issue #4182)
     complication_action_seed,        # (kind, encounter_id, day, complication) -> int — 種類の乱数の名前付き seed
+)
+from clinosim.modules.clinical_course.complication_handlers.stop_orders import (  # Issue #4184、乱数を引かない
+    complication_stop_orders,        # (ctx, day, complication, action, onset) -> list[Order] — 中止 action の DISCONTINUE マーカー (返すだけで入院には加えない)
+    log_anticoagulation_withhold,    # (ctx, regimen_action, onset, reason_key, complication, blocker, stopped_on_day) -> None — 見送った抗凝固薬を safety-skip ログに記録する
+    localize_complication_name,      # (complication, lang) -> str — 指示の意図文や記録に書く合併症の表示名
 )
 ```
 
@@ -182,6 +187,7 @@ from clinosim.modules.clinical_course.complication_handlers.context import (
 - `clinosim.modules.clinical_course.complication_actions` (Issue #4145) — `clinosim.codes.drugs` (`drug_classes`, `drug_key`, `all_drug_ids`)、`clinosim.codes.valuesets` (`has_condition`、lazy)、`clinosim.fired_counters` (`count`)、`clinosim.modules._shared` (`COMPLICATION_TREATMENT_ORDER_ID_MARKER`)、`clinosim.modules.order.stop_marker` (`is_complication_hold`, `is_stop_marker`, `stopped_drug`)、`clinosim.modules.order.absolute_dose` (`is_continuous_infusion`、lazy)、`clinosim.modules.disease.protocol` (`load_disease_protocol`、lazy)、`clinosim.locale.i18n` (`t`、lazy)、`clinosim.types.encounter` (`Order`)、`clinosim.types.drug_safety` (`SafetySkipEntry`, `SafetyVerdict`、lazy)。
 - `clinosim.modules.clinical_course.discharge_criteria` (Issue #4142) — `clinosim.modules.critical_care.discharge_holds` (`ventilation_blocks_release`, `ventilation_keeps_at_ceiling`, `vasoactive_support_blocks_release`, `vasoactive_support_keeps_at_ceiling`)、`clinosim.modules.observation.ventricular_rate` (`ventricular_rate_blocks_release`, `ventricular_rate_keeps_at_ceiling`)、`clinosim.modules.renal.aki_response` (`AkiCourse`, `findings_unresolved_blocks_release`, `findings_unresolved_keeps_at_ceiling`)、`clinosim.types.encounter` (`OrderResult`, `VitalSignRecord`)。
 - `clinosim.modules.clinical_course.complication_handlers.antibiotic` (Issue #4182) — `clinosim.modules.clinical_course.complication_actions` (`antibiotic_actions_of`、`complication_action_rules`、`first_line_antibiotics`、`regimen_protocol_id`)、`clinosim.modules.clinical_course.complication_labels` (`complication_label`、遅延 import)、`clinosim.modules.order.engine` (`protocol_medication_orders`、遅延 import)、`clinosim.modules.order.stop_marker` (`is_stop_marker`)、`clinosim.modules.disease.protocol` (`load_disease_protocol`、遅延 import)、`clinosim.modules._shared` (`sanitize_id_token`)、`clinosim.codes.drugs` (`protocol_drug_name`)、`clinosim.locale.i18n` (`t`)、`clinosim.fired_counters` (`count`)、`clinosim.seeding` (`complication_antibiotic_seed`、変更なし)、`clinosim.types.encounter` (`Order`)。
+- `clinosim.modules.clinical_course.complication_handlers.stop_orders` (Issue #4184) — `clinosim.modules.prophylaxis.engine` (`dvt_regimen`、遅延 import)、`clinosim.modules.order.stop_marker` (`is_stop_marker`、`make_stop_marker`、`make_stop_order_id`)、`clinosim.modules.clinical_course.complication_actions` (`complication_action_rules`、`complication_note_entry`、`treatment_candidates`)、`clinosim.modules.clinical_course.complication_labels` (`complication_label`、遅延 import)、`clinosim.modules._shared` (`COMPLICATION_ANTICOAGULATION_WITHHELD_RULE`)、`clinosim.codes.drugs` (`drug_classes`、`get_drug`、`protocol_drug_name`、`same_drug`)、`clinosim.countries` (`country_code`)、`clinosim.locale.free_text` (`localize_drug_name`)、`clinosim.locale.i18n` (`t`)、`clinosim.fired_counters` (`count`)、`clinosim.types.encounter` (`Order`, `OrderStatus`, `OrderType`)、`clinosim.types.drug_safety` (`SafetySkipEntry`、context)。
 - `clinosim.modules.clinical_course.complication_handlers` (Issue #4183) — `clinosim.modules.critical_care.oxygen_course` (`oxygen_course_rules`、NIV 開始のアクション)、`clinosim.modules.clinical_course.complication_actions` (`airway_actions_of`)、`clinosim.codes.drugs` (`has_drug`)、`clinosim.fired_counters` (`count`)、`clinosim.seeding` (`text_seed`)、`clinosim.types.encounter` (`Order`, `OrderStatus`, `OrderType`)。
 
 ## 定数と設定
@@ -296,7 +302,9 @@ clinosim/modules/clinical_course/
                          ComplicationActionContext Protocol、complication_action_seed) と種類ごとの
                          ファイル: antibiotic.py (10、Issue #4182)、niv.py (30)、
                          airway.py (40)、icu_transfer.py (50)、aki_drug_cancellation.py (60)。
-                         抗菌薬は complication_antibiotic_seed で投与を記録する
+                         抗菌薬は complication_antibiotic_seed で投与を記録する。
+                         stop_orders.py: 治療 / 中止の段階 (20) の中止マーカーと抗凝固の見送り。
+                         乱数を引かない (Issue #4184)
   reference_data/
     fallback_archetypes.yaml         built-in 6 archetype (trajectory + 確率)
     treatment_response.yaml          悪化型経過が反転する時点: 反応遅延日数と炎症の最小低下量
@@ -354,6 +362,8 @@ pytest tests/unit -k "clinical_course or diagnosis_feedback" -q
   — 登録された種類と順序、simulator を import する handler がないこと、fake context 上の各 handler (Issue #4183)。
 - [`tests/unit/modules/clinical_course/test_complication_antibiotic_handler_4182.py`](../../../tests/unit/modules/clinical_course/test_complication_antibiotic_handler_4182.py)
   — fake context 上の抗菌薬 handler: レジメンの指示、アレルギー時の代替薬、投与中の薬、レジメンなし (Issue #4182)。
+- [`tests/unit/modules/clinical_course/test_complication_stop_orders_4184.py`](../../../tests/unit/modules/clinical_course/test_complication_stop_orders_4184.py)
+  — fake context 上の中止マーカーと抗凝固の見送り: マーカーの id、名前、時刻、意図文 (`_no_replacement` の意図文)、予定の予防薬、既に中止された薬、ログの項目、カウンタ (Issue #4184)。
 
 ## Ownership
 

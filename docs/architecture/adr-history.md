@@ -892,6 +892,8 @@ Negative/neutral:
 
 **Follow-up (Issue #4182):** the antibiotic kind (10) is now a handler of the registry (`complication_handlers/antibiotic.py`); the treatment or stop kind (20, `TREATMENT_ORDER`) is still called directly, between `run_complication_handlers(..., before=TREATMENT_ORDER)` and `run_complication_handlers(..., after=TREATMENT_ORDER)`. Its seed stays `complication_antibiotic_seed`.
 
+**Follow-up (Issue #4184):** the stop half of kind 20, which orders nothing, moved to `complication_handlers/stop_orders.py` (`complication_stop_orders`, `log_anticoagulation_withhold`, `localize_complication_name`) over the context; the context gained `still_running(drug)` (stop-marker aware, unlike `running`), `dvt_prophylaxis_planned`, `protocol_drugs` and `log_safety_skip(entry)`. The treatment orders of kind 20 are still in the day loop, which still calls the step directly.
+
 ---
 
 ### AD-73 · Course clock declared per authored day-keyed item, default calendar

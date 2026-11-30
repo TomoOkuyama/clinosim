@@ -133,10 +133,15 @@ from clinosim.modules.clinical_course.complication_handlers import (  # Issue #4
 from clinosim.modules.clinical_course.complication_handlers.context import (
     ComplicationActionHandler,       # (kind, order, applies(entry) -> bool, run(event, ctx) -> None)
     ComplicationActionEvent,         # (entry, onset, day) — one triggered complication; entry is the protocol dict
-    ComplicationActionContext,       # Protocol the simulator implements: orders, intubated, airway_escalation_allowed(), start_oxygen_support(kind, at), secure_airway(at), trigger_icu(day); since Issue #4182 also encounter_id, patient_id, country, attending_id, running(drug), running_medication_names(), gate_medication_orders(orders, at, accepted), chart(orders, seed)
+    ComplicationActionContext,       # Protocol the simulator implements: orders, intubated, airway_escalation_allowed(), start_oxygen_support(kind, at), secure_airway(at), trigger_icu(day); since Issue #4182 also encounter_id, patient_id, country, attending_id, running(drug), running_medication_names(), gate_medication_orders(orders, at, accepted), chart(orders, seed); since Issue #4184 also still_running(drug), dvt_prophylaxis_planned, protocol_drugs, log_safety_skip(entry)
     OXYGEN_SUPPORT_NIV,              # the start_oxygen_support kind of non-invasive ventilation
     TREATMENT_ORDER,                 # 20 — the order of the treatment / stop step the day loop still calls directly (Issue #4182)
     complication_action_seed,        # (kind, encounter_id, day, complication) -> int — named seed of a kind's randomness
+)
+from clinosim.modules.clinical_course.complication_handlers.stop_orders import (  # Issue #4184; draws nothing
+    complication_stop_orders,        # (ctx, day, complication, action, onset) -> list[Order] — the DISCONTINUE markers of a stop action (returned, not added)
+    log_anticoagulation_withhold,    # (ctx, regimen_action, onset, reason_key, complication, blocker, stopped_on_day) -> None — the withheld anticoagulant in the safety-skip log
+    localize_complication_name,      # (complication, lang) -> str — the complication's display name of an order intent or note
 )
 ```
 
@@ -195,6 +200,7 @@ For every complication triggered on an inpatient day, the day loop (`simulator/d
 - `clinosim.modules.clinical_course.complication_actions` (Issue #4145) — `clinosim.codes.drugs` (`drug_classes`, `drug_key`, `all_drug_ids`), `clinosim.codes.valuesets` (`has_condition`, lazy), `clinosim.fired_counters` (`count`), `clinosim.modules._shared` (`COMPLICATION_TREATMENT_ORDER_ID_MARKER`), `clinosim.modules.order.stop_marker` (`is_complication_hold`, `is_stop_marker`, `stopped_drug`), `clinosim.modules.order.absolute_dose` (`is_continuous_infusion`, lazy), `clinosim.modules.disease.protocol` (`load_disease_protocol`, lazy), `clinosim.locale.i18n` (`t`, lazy), `clinosim.types.encounter` (`Order`), `clinosim.types.drug_safety` (`SafetySkipEntry`, `SafetyVerdict`, lazy).
 - `clinosim.modules.clinical_course.discharge_criteria` (Issue #4142) — `clinosim.modules.critical_care.discharge_holds` (`ventilation_blocks_release`, `ventilation_keeps_at_ceiling`, `vasoactive_support_blocks_release`, `vasoactive_support_keeps_at_ceiling`), `clinosim.modules.observation.ventricular_rate` (`ventricular_rate_blocks_release`, `ventricular_rate_keeps_at_ceiling`), `clinosim.modules.renal.aki_response` (`AkiCourse`, `findings_unresolved_blocks_release`, `findings_unresolved_keeps_at_ceiling`), `clinosim.types.encounter` (`OrderResult`, `VitalSignRecord`).
 - `clinosim.modules.clinical_course.complication_handlers.antibiotic` (Issue #4182) — `clinosim.modules.clinical_course.complication_actions` (`antibiotic_actions_of`, `complication_action_rules`, `first_line_antibiotics`, `regimen_protocol_id`), `clinosim.modules.clinical_course.complication_labels` (`complication_label`, lazy), `clinosim.modules.order.engine` (`protocol_medication_orders`, lazy), `clinosim.modules.order.stop_marker` (`is_stop_marker`), `clinosim.modules.disease.protocol` (`load_disease_protocol`, lazy), `clinosim.modules._shared` (`sanitize_id_token`), `clinosim.codes.drugs` (`protocol_drug_name`), `clinosim.locale.i18n` (`t`), `clinosim.fired_counters` (`count`), `clinosim.seeding` (`complication_antibiotic_seed`, unchanged), `clinosim.types.encounter` (`Order`).
+- `clinosim.modules.clinical_course.complication_handlers.stop_orders` (Issue #4184) — `clinosim.modules.prophylaxis.engine` (`dvt_regimen`, lazy), `clinosim.modules.order.stop_marker` (`is_stop_marker`, `make_stop_marker`, `make_stop_order_id`), `clinosim.modules.clinical_course.complication_actions` (`complication_action_rules`, `complication_note_entry`, `treatment_candidates`), `clinosim.modules.clinical_course.complication_labels` (`complication_label`, lazy), `clinosim.modules._shared` (`COMPLICATION_ANTICOAGULATION_WITHHELD_RULE`), `clinosim.codes.drugs` (`drug_classes`, `get_drug`, `protocol_drug_name`, `same_drug`), `clinosim.countries` (`country_code`), `clinosim.locale.free_text` (`localize_drug_name`), `clinosim.locale.i18n` (`t`), `clinosim.fired_counters` (`count`), `clinosim.types.encounter` (`Order`, `OrderStatus`, `OrderType`), `clinosim.types.drug_safety` (`SafetySkipEntry`, the context).
 - `clinosim.modules.clinical_course.complication_handlers` (Issue #4183) — `clinosim.modules.critical_care.oxygen_course` (`oxygen_course_rules`, the NIV start action), `clinosim.modules.clinical_course.complication_actions` (`airway_actions_of`), `clinosim.codes.drugs` (`has_drug`), `clinosim.fired_counters` (`count`), `clinosim.seeding` (`text_seed`), `clinosim.types.encounter` (`Order`, `OrderStatus`, `OrderType`).
 
 ## Constants and configuration
@@ -323,7 +329,9 @@ clinosim/modules/clinical_course/
                          ComplicationActionContext Protocol, complication_action_seed) and one
                          file per kind: antibiotic.py (10, Issue #4182), niv.py (30),
                          airway.py (40), icu_transfer.py (50), aki_drug_cancellation.py (60);
-                         the antibiotic charts its doses with complication_antibiotic_seed
+                         the antibiotic charts its doses with complication_antibiotic_seed;
+                         stop_orders.py: the stop markers and the anticoagulation withhold
+                         of the treatment / stop step (20), no draw (Issue #4184)
   reference_data/
     fallback_archetypes.yaml         six built-in archetypes (trajectory + probability)
     treatment_response.yaml          when a deteriorating course turns: response delay and
@@ -384,6 +392,8 @@ Individual files:
   — the registered kinds and orders, no handler imports the simulator, each handler over a fake context (Issue #4183).
 - [`tests/unit/modules/clinical_course/test_complication_antibiotic_handler_4182.py`](../../../tests/unit/modules/clinical_course/test_complication_antibiotic_handler_4182.py)
   — the antibiotic handler over a fake context: the regimen ordered, the allergy alternative, a running drug, no regimen (Issue #4182).
+- [`tests/unit/modules/clinical_course/test_complication_stop_orders_4184.py`](../../../tests/unit/modules/clinical_course/test_complication_stop_orders_4184.py)
+  — the stop markers and the anticoagulation withhold over a fake context: marker ids, names, times and intents (the `_no_replacement` intent), the planned prophylaxis, a drug already stopped, the log entries and the counters (Issue #4184).
 
 ## Ownership
 

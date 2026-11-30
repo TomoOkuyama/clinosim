@@ -1,0 +1,134 @@
+"""The stop markers and the anticoagulation withhold of a complication (Issues #3864, #3960, #3972;
+moved here from the day loop, Issue #4184).
+
+The half of the treatment / stop step (``TREATMENT_ORDER``) that orders nothing: the ``DISCONTINUE``
+markers of a stop action and the safety-skip record of a withheld therapeutic anticoagulant. Both
+act on the stay through the ``ComplicationActionContext``; neither draws a random number.
+"""
+
+from __future__ import annotations
+
+from datetime import datetime
+
+from clinosim.codes.drugs import drug_classes, protocol_drug_name, same_drug
+from clinosim.countries import country_code
+from clinosim.fired_counters import count
+from clinosim.locale.free_text import localize_drug_name
+from clinosim.locale.i18n import t
+from clinosim.modules._shared import COMPLICATION_ANTICOAGULATION_WITHHELD_RULE
+from clinosim.modules.clinical_course.complication_actions import (
+    complication_action_rules,
+    complication_note_entry,
+    treatment_candidates,
+)
+from clinosim.modules.clinical_course.complication_handlers.context import ComplicationActionContext
+from clinosim.modules.order.stop_marker import is_stop_marker, make_stop_marker, make_stop_order_id
+from clinosim.types.encounter import Order, OrderStatus, OrderType
+
+
+def log_anticoagulation_withhold(
+    ctx: ComplicationActionContext,
+    regimen_action: str,
+    onset: datetime,
+    reason_key: str,
+    complication_name: str,
+    blocker: str,
+    stopped_on_day: int | None,
+) -> None:
+    """Record, in the stay's safety-skip log, that the therapeutic anticoagulant the
+    ``regimen_action`` would order is withheld, with the ``safety_text`` reason
+    ``reason_key`` (``{complication}`` is ``complication_name``); the existing withhold
+    note renders it (Issues #3960, #3972). Orders nothing, draws nothing."""
+    first = next(iter(treatment_candidates(regimen_action, ctx.country)), None)
+    if first is None:
+        return
+    held_name = protocol_drug_name(first)
+    count(f"complication.treatment.withheld_for_{blocker}")
+    ctx.log_safety_skip(
+        complication_note_entry(
+            event_type="hold",
+            rule_id=COMPLICATION_ANTICOAGULATION_WITHHELD_RULE,
+            matched_classes=("anticoagulant", blocker),
+            encounter_id=ctx.encounter_id,
+            drug=held_name,
+            drug_ja=localize_drug_name(held_name, "ja"),
+            reason_key=reason_key,
+            complication={lang: localize_complication_name(complication_name, lang) for lang in ("en", "ja")},
+            stopped_on_day=stopped_on_day,
+            timestamp=onset,
+        )
+    )
+
+
+def complication_stop_orders(
+    ctx: ComplicationActionContext, day: int, complication_name: str, action: str, onset: datetime
+) -> list[Order]:
+    """The stop markers of a complication's stop action (Issue #3864):
+    a ``DISCONTINUE`` marker (``MED_STOP_ORDER_ID_MARKER`` +
+    ``COMPLICATION_HOLD_ORDER_ID_MARKER``) at the onset order time for every
+    running drug of the action's ``classes`` (not its ``spared_classes``) and,
+    with ``planned_prophylaxis``, for the planned VTE prophylaxis drug. The
+    marker stops the running order for the later actions at once; the post-stay
+    steps flip its status and cut the doses charted from the marker on
+    (``supersede.drop_doses_after_stop``), so the stay's MAR draws do not
+    move. The markers are returned, not added to the stay. Draws nothing."""
+    from clinosim.codes.drugs import get_drug
+    from clinosim.modules.prophylaxis.engine import dvt_regimen
+
+    rules = complication_action_rules()
+    spec = rules.stop_actions[action]
+    when = onset.replace(hour=rules.order_hour)
+    held: dict[str, str] = {}
+    count(
+        "stop_marker.complication_stop_orders.marker_skipped",
+        when=any(is_stop_marker(o) for o in ctx.orders),
+    )
+    for order in ctx.orders:
+        if order.order_type != OrderType.MEDICATION or is_stop_marker(order):
+            continue
+        ref = order.drug_id or order.display_name
+        classes = set(drug_classes(ref))
+        started = max(order.ordered_datetime, order.administer_from or order.ordered_datetime)
+        if order.duration_days and (when - started).days >= order.duration_days:
+            continue  # its stated course is over: nothing to stop
+        if not set(spec.classes) & classes or set(spec.spared_classes) & classes or not ctx.still_running(ref):
+            continue
+        record = get_drug(order.drug_id) if order.drug_id else None
+        held.setdefault(order.drug_id or ref, record.names.get("en", "") if record is not None else order.display_name)
+    if spec.planned_prophylaxis and ctx.dvt_prophylaxis_planned:
+        prophylaxis = str(dvt_regimen(country_code(ctx.country))["drug"])
+        if not any(same_drug(prophylaxis, key) for key in held):
+            held.setdefault(prophylaxis, prophylaxis)
+    complication = {lang: localize_complication_name(complication_name, lang) for lang in ("en", "ja")}
+    # Issue #3896: no protocol authors a replacement for the stopped drug (the
+    # block is absent), so none is ordered and the marker says so.
+    intent = spec.intent
+    if spec.replacement_block and not ctx.protocol_drugs.get(spec.replacement_block):
+        intent = f"{spec.intent}_no_replacement"
+    markers: list[Order] = []
+    for idx, (key, name) in enumerate(held.items()):
+        count("stop_marker.complication_stop_orders.written")
+        markers.append(
+            Order(
+                order_id=make_stop_order_id(ctx.encounter_id, day, str(idx), key, complication_hold=True),
+                patient_id=ctx.patient_id,
+                order_type=OrderType.MEDICATION,
+                display_name=make_stop_marker(name or key),
+                urgency="urgent",
+                clinical_intent=t(f"order_intent.{intent}", "en", day=day, complication=complication["en"]),
+                clinical_intent_ja=t(f"order_intent.{intent}", "ja", day=day, complication=complication["ja"]),
+                ordered_datetime=when,
+                status=OrderStatus.PLACED,
+            )
+        )
+    count(f"complication.stop_markers.{action}", len(markers))
+    return markers
+
+
+def localize_complication_name(complication_name: str, lang: str) -> str:
+    """The complication's display name in ``lang`` for an order intent or a note (the slug when
+    no label exists); counts ``complication.label.treatment_order``."""
+    from clinosim.modules.clinical_course.complication_labels import complication_label
+
+    count("complication.label.treatment_order")
+    return complication_label(complication_name, lang) or complication_name

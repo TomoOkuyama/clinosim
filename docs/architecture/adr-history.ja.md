@@ -1026,6 +1026,8 @@ Negative/neutral:
 
 **追記 (Issue #4182):** 抗菌薬の種類 (10) は registry の handler になった (`complication_handlers/antibiotic.py`)。治療または中止の種類 (20、`TREATMENT_ORDER`) は `run_complication_handlers(..., before=TREATMENT_ORDER)` と `run_complication_handlers(..., after=TREATMENT_ORDER)` の間で直接呼ばれたまま。その seed は `complication_antibiotic_seed` のまま。
 
+**追記 (Issue #4184):** 種類 20 のうち何も発注しない中止の半分は `complication_handlers/stop_orders.py` (`complication_stop_orders`、`log_anticoagulation_withhold`、`localize_complication_name`) に移り、context の上で動く。context には `still_running(drug)` (`running` と違い中止マーカーを見る)、`dvt_prophylaxis_planned`、`protocol_drugs`、`log_safety_skip(entry)` が加わった。種類 20 の治療の指示は日次ループに残り、日次ループはこの段階をまだ直接呼ぶ。
+
 ---
 
 ### AD-73 · Course clock は作成する day-keyed 項目ごとに宣言し、既定は calendar
