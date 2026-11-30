@@ -3047,6 +3047,10 @@
 <td>ED 経由入院の ED 期間 <code>(admission - admitted_ed_stay(), admission)</code> とその開始。端を含むかは呼び出し側の比較に従う (Issue #4137)。</td>
 </tr>
 <tr>
+<td><code>clinosim/modules/triage/engine.py</code> <code>ed_bridge_encounter_id(inpatient_encounter_id)</code></td>
+<td>ED 経由入院の合成 ED Encounter の id <code>{入院 id}-ED</code>。接尾辞を書く唯一の箇所 (Issue #4196)。</td>
+</tr>
+<tr>
 <td><code>clinosim/simulator/daily_loop.py</code> <code>running_medication_names(run)</code></td>
 <td>入院中の薬剤オーダーのうち、その薬剤がまだ続いている(後の中止マーカーがない)ものの名前を発注順に並べたもの。入院日の途中で始める投与(抗血栓療法計画の手順、合併症の抗菌薬・治療)の薬剤安全ゲートが新しいオーダーと照らし合わせる実施中の薬剤 (Issue #4133)。</td>
 </tr>

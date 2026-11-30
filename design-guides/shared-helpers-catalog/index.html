@@ -3202,6 +3202,10 @@
 <td>The ED phase of a stay admitted through the ED, <code>(admission - admitted_ed_stay(), admission)</code>, and its start; the comparison convention stays the caller's (Issue #4137).</td>
 </tr>
 <tr>
+<td><code>clinosim/modules/triage/engine.py</code> <code>ed_bridge_encounter_id(inpatient_encounter_id)</code></td>
+<td>The id of the synthesized ED encounter of a via-ED admission, <code>{inpatient id}-ED</code>; the one place the suffix is spelled (Issue #4196).</td>
+</tr>
+<tr>
 <td><code>clinosim/simulator/daily_loop.py</code> <code>running_medication_names(run)</code></td>
 <td>The names of a stay's medication orders whose drug still runs (no later stop marker), in order placed: the running medications the drug-safety gate of a start during a hospital day (an antithrombotic plan step, a complication's antibiotic or treatment) checks the new orders against (Issue #4133).</td>
 </tr>
