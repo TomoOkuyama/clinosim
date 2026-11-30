@@ -201,6 +201,7 @@ Governing specs: [`medication-lifecycle-spec.ja.md`](medication-lifecycle-spec.j
 | `clinosim/modules/metabolic/ketoacidosis_transition.py` `ketoacidosis_subcutaneous_orders(protocol_drugs, *, country_key, encounter_id, patient_id, attending_id, day, day_start, home_meds, weight_kg)` | 改善した糖尿病ケトアシドーシスの病日開始時点の皮下基礎インスリンのオーダー (プロトコルに基礎インスリンの項目がなければ None)。オーダーの配置と点滴の終了は呼び出し側が行う (Issue #4186)。 |
 | `clinosim/modules/order/stop_marker.py` `stop_marker_order(drug_name, *, stops_order_id, stop_reason, ...)` / `STOP_REASONS` | 中止マーカーを書く: `DISCONTINUE: <drug>` オーダーを作る唯一の関数。id (合併症の理由なら合併症保留の id) と型付きの中止イベント `Order.stops_order_id` (止める投与中のオーダー) と `Order.stop_reason` (`STOP_REASONS` のキー) を書く。両方とも必須で、未知の理由は例外になる (Issue #4180)。 |
 | `clinosim/modules/clinical_course/complication_handlers/__init__.py` `complication_discharge_effects(orders, patient, country, *, discharge_time, weight_kg, active_drugs)`、`clinosim/types/complication_discharge.py` `ComplicationDischargeEffects` | 入院中の合併症が退院処方について決めることを 1 つの値として求める (Issue #4201)。処方に加える項目、除外するクラスと除外しないクラス、出血で保留した在宅の抗凝固薬。`discharge_effects` を持つ合併症アクション handler が registry の順に寄与する。`build_discharge_rx(complication_effects=)` がこれを読む。simulator でその部分を計算し直さない。 |
+| `clinosim/modules/observation/engine.py` `remaining_effect_after_stop(drug_id, medication_orders, admission_date, current_day)` / `medication_effect_washout_days()` | 中止マーカーでコースが終わった薬について、入院中のある日に残っている検査値への作用の割合 (washout の間、Issue #4178)。 |
 
 ## 8. FHIR の組み立て (Layer 4)
 

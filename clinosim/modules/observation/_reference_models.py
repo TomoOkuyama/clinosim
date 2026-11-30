@@ -230,3 +230,17 @@ class NursingScores(BaseModel):
         if dup:
             raise ValueError(f"barthel_items: duplicate fields {dup}")
         return self
+
+
+# ---------------------------------------------------------------------------
+# medication_effect_washout.yaml
+# ---------------------------------------------------------------------------
+
+
+class MedicationEffectWashout(BaseModel):
+    """Shape of ``medication_effect_washout.yaml`` (Issue #4178): catalog drug
+    id → days the drug keeps acting on lab values after its stop."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    washout_days: dict[_Name, Annotated[StrictInt, Field(ge=1)]]
