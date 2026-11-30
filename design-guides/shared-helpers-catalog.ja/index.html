@@ -3098,6 +3098,10 @@
 <td><code>clinosim/modules/clinical_course/complication_handlers/treatment.py</code> <code>TREATMENT</code></td>
 <td>合併症アクション registry の handler 20: 合併症の中止 action の中止マーカー、治療の指示 (経口薬への導入期を伴う治療量の抗凝固、経口への切り替えを伴う PPI の静注、C. difficile の経口レジメン。出す時点で <code>ComplicationActionContext.gate_medication_orders_against</code> でゲートにかけ、<code>complication_treatment_seed</code> で投与を記録する)、頭蓋内出血による見送り。入院の乱数列からは引かない (Issue #4185)。</td>
 </tr>
+<tr>
+<td><code>clinosim/modules/drug_safety/active_medications.py</code> <code>active_medications(patient, running=(), *, exclude=None)</code></td>
+<td>薬剤安全ゲートが候補薬を照合する名前の一覧: 患者の持参薬(空の名前は除き、<code>exclude</code> が除く名前も除く)に、実行中の名前を続ける。ゲートを通る経路は「持参薬 + 実行中オーダー」をその場で組み立てず、これを呼ぶ(Issue #4191)。</td>
+</tr>
 </tbody>
 </table>
 <h2 id="8-fhir-の組み立て-layer-4">8. FHIR の組み立て (Layer 4)<a class="headerlink" href="#8-fhir-の組み立て-layer-4" title="Permanent link">&para;</a></h2>
@@ -3245,6 +3249,10 @@
 <tr>
 <td><code>clinosim/modules/order/mar_schedule.py</code> <code>admin_hours_from_frequency(freq_per_day)</code> / <code>first_dose_time(order, day, admission_time, *, given_from, order_day, admin_hours, patient_id)</code> / <code>first_dose_delay_min(patient_id, order_id, kind)</code> / <code>first_dose_spacing_sec(interval_hours)</code> / <code>start_day(order, admission_time)</code> / <code>given_dose_text(order, patient, weight_kg=None)</code> / <code>prn_category(drug_name)</code> / <code>is_triggered_prn(order)</code></td>
 <td>MAR の投与時刻枠: 処方の頻度の投与時刻の枠、定時から外れた初回投与 (オーダーのハッシュで、乱数は引かない)、その後の間隔、投与記録に書く用量、定時オーダーを最初に投与する入院日、PRN の発動の区分 (Issue #4208)。投薬パイプラインからそのまま移した。</td>
+</tr>
+<tr>
+<td><code>clinosim/modules/order/mar.py</code> <code>generate_mar(patient, orders, day, admission_time, *, roster, rng, ...)</code></td>
+<td>発注済み薬剤オーダーの日々の MAR。どちらの入院ループも、その日に開始したオーダーも、投与はこれで記録する (定時枠、定時から外れた初回投与、<code>drug_safety.mar_holds</code> の投与保留、腎機能による初回投与の調整)。<code>rng</code> から引くのは担当者の割り当てだけ (Issue #4206)。投薬パイプラインからそのまま移した。</td>
 </tr>
 </tbody>
 </table>

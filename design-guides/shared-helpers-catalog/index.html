@@ -3253,6 +3253,10 @@
 <td><code>clinosim/modules/clinical_course/complication_handlers/treatment.py</code> <code>TREATMENT</code></td>
 <td>Handler 20 of the complication action registry: the stop markers of a complication's stop actions, its treatment orders (therapeutic anticoagulation with a lead-in to an oral agent, the IV PPI with an oral step-down, the oral C. difficile regimen), gated at placement by <code>ComplicationActionContext.gate_medication_orders_against</code> and charted with <code>complication_treatment_seed</code>, and the intracranial-hemorrhage withhold; no draws from the stay's stream (Issue #4185).</td>
 </tr>
+<tr>
+<td><code>clinosim/modules/drug_safety/active_medications.py</code> <code>active_medications(patient, running=(), *, exclude=None)</code></td>
+<td>The names the drug-safety gate checks a candidate against: the patient's home medications (empty names dropped, <code>exclude</code> rejects), then the running names. A gate path calls this instead of building "home medications plus running orders" inline (Issue #4191).</td>
+</tr>
 </tbody>
 </table>
 <h2 id="8-fhir-building-layer-4">8. FHIR building (Layer 4)<a class="headerlink" href="#8-fhir-building-layer-4" title="Permanent link">&para;</a></h2>
@@ -3400,6 +3404,10 @@
 <tr>
 <td><code>clinosim/modules/order/mar_schedule.py</code> <code>admin_hours_from_frequency(freq_per_day)</code> / <code>first_dose_time(order, day, admission_time, *, given_from, order_day, admin_hours, patient_id)</code> / <code>first_dose_delay_min(patient_id, order_id, kind)</code> / <code>first_dose_spacing_sec(interval_hours)</code> / <code>start_day(order, admission_time)</code> / <code>given_dose_text(order, patient, weight_kg=None)</code> / <code>prn_category(drug_name)</code> / <code>is_triggered_prn(order)</code></td>
 <td>The MAR schedule: the admin-hour slots of a prescribed frequency, the first dose given off the schedule (a hash of the order, no random draw) and the spacing that follows it, the dose an administration records, the first hospital day of a scheduled order and the PRN trigger class (Issue #4208). Moved verbatim from the medication pipeline.</td>
+</tr>
+<tr>
+<td><code>clinosim/modules/order/mar.py</code> <code>generate_mar(patient, orders, day, admission_time, *, roster, rng, ...)</code></td>
+<td>The daily MAR of the placed medication orders: every inpatient loop and every order started during a day charts its doses through it (scheduled slots, the first dose off the schedule, the dose holds of <code>drug_safety.mar_holds</code>, the renal first-dose adjustment). Its only draw from <code>rng</code> is the staff assignment (Issue #4206). Moved verbatim from the medication pipeline.</td>
 </tr>
 </tbody>
 </table>

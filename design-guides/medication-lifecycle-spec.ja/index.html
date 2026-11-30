@@ -2553,7 +2553,7 @@
 </tr>
 <tr>
 <td>メロペネム(米国・日本)とピペラシリン・タゾバクタム(米国)は、Cockcroft-Gault のクレアチニンクリアランスに合わせて、指示ごとに最初の投与時に一度だけ、指示時刻までに結果が出た直近のクレアチニン(なければ入院中の最初の結果)から用量を決める。指示の用量・頻度・意図の注記を書き換え、MAR は調整後の間隔と、初回の投与から調整後の指示名を保つ(投与記録とそれを読む経過記録・看護記録は、調整前の用法を書かない)ので、指示・投与・MedicationRequest が一致する。区分は添付文書のもの(メロペネム: 50 mL/min 超は変更なし、26-50 は 12 時間毎、10-25 は半量を 12 時間毎、10 未満は半量を 24 時間毎。ピペラシリン・タゾバクタム 4.5 g 6 時間毎: 20-40 は 3.375 g、20 未満は 2.25 g)。添付文書を確認していない抗菌薬・国は調整しない(日本のピペラシリン・タゾバクタムの添付文書にはクリアランス別の区分がない)。未成年は体重で用量を決める。米国のバンコマイシン静注は添付文書のクリアランス別用量表に従う(100・90・…・10 mL/min の 1 日量 mg を 24 時間毎に 1 回。表の行の間のクリアランスは上側の行、10 未満は 10 の行、100 超は変更なし。すでに表の用量以下の指示は増量しない)。初回投与は指示どおり 15 mg/kg のままで、表の用量は翌日から。経口バンコマイシンは調整せず、日本のバンコマイシンも調整しない(添付文書の用量補正の目安は図のみで数値を読めない)。プロトコルが発注するその他の静注抗菌薬は、添付文書のクリアランス区分に従う(Issue #3971): 米国のセファゾリン(11-34 は半量を 12 時間毎、10 以下は半量を 24 時間毎)、米国のアンピシリン・スルバクタム(15-29 は 12 時間毎、15 未満は 24 時間毎)、米国のレボフロキサシン 750 mg(20-49 は 750 mg を 48 時間毎、20 未満は 500 mg を 48 時間毎)と日本のレボフロキサシン 500 mg(20-49 は 250 mg を 1 日 1 回、20 未満は 250 mg を 2 日に 1 回)、米国のシプロフロキサシン静注 400 mg(30 未満は 24 時間毎)と日本(30-60 は 200 mg を 12 時間毎、30 未満は 200 mg を 24 時間毎)、米国のセフォタキシム 2 g(20 未満は半量)、米国のアズトレオナム 2 g(10-30 は半量、10 未満は 4 分の 1、指示の間隔のまま)、米国のイミペネム・シラスタチン 500 mg 6 時間毎(60-89 は 400 mg、30-59 は 300 mg、30 未満は 200 mg)。区分は用量を mg で示せ(<code>dose_mg</code>)、間隔は 48 時間にできる(指示の日とその後 2 日毎に投与)。添付文書が初回量を定める薬(セファゾリン、アズトレオナム、レボフロキサシン)は、初回投与を指示どおりとし、1 日複数回の区分では指示当日の以降の投与枠を区分の用量で投与し、1 日 1 回以上の間隔の区分では翌日から調整後の用法とする。区分が指示より投与回数を増やすことはなく、単回投与は調整しない。日本のセファゾリン・セフォタキシム・アズトレオナム・アンピシリン・スルバクタム・セフメタゾールと日本のゲンタマイシン(クリアランスでなく血清クレアチニンで調節)は調整しない(添付文書の 7・9.2 にクリアランス別の区分がなく、16.6 の薬物動態の表は用量の規則として使わない)。後でクレアチニンが変わっても指示は再調整しない。</td>
-<td><code>modules/renal/renal_antibiotic_dose.py</code>(<code>apply_renal_dose</code>, <code>creatinine_clearance</code>)、<code>medication_pipeline.py::_generate_mar</code> で適用。データ <code>modules/renal/reference_data/renal_antibiotic_dosing.yaml</code></td>
+<td><code>modules/renal/renal_antibiotic_dose.py</code>(<code>apply_renal_dose</code>, <code>creatinine_clearance</code>)、<code>modules/order/mar.py::generate_mar</code> で適用。データ <code>modules/renal/reference_data/renal_antibiotic_dosing.yaml</code></td>
 <td><code>tests/unit/modules/renal/test_renal_antibiotic_dose_3638.py</code>, <code>tests/unit/modules/renal/test_vancomycin_renal_dose_3961.py</code>, <code>tests/unit/modules/renal/test_iv_antibiotic_renal_dose_3971.py</code></td>
 </tr>
 <tr>
@@ -2581,6 +2581,11 @@
 <td><code>modules/clinical_course/complication_handlers/treatment.py</code> (<code>TREATMENT</code>)。<code>simulator/daily_loop.py::_StayComplicationActions</code></td>
 <td><code>tests/unit/modules/clinical_course/test_complication_treatment_handler_4185.py</code></td>
 </tr>
+<tr>
+<td>薬剤安全ゲートが候補薬を照合する相手の一覧は、<code>drug_safety.active_medications(patient, running=(), *, exclude=None)</code> が一度だけ作る(Issue #4191)。患者の持参薬から空の名前(と <code>exclude</code> が除く名前)を外し、続けて実行中の名前を、この順に並べる。ゲートを通る経路はこの一覧をその場で組み立てない。持参薬を読む次の二つの一覧はゲートの入力ではないので、そのままにする: 退院処方の重複判定キーの集合と、入院サマリの薬剤一覧。</td>
+<td><code>clinosim/modules/drug_safety/active_medications.py::active_medications</code></td>
+<td><code>tests/unit/modules/drug_safety/test_active_medications_4191.py</code></td>
+</tr>
 </tbody>
 </table>
 <h2 id="4-投与">4. 投与<a class="headerlink" href="#4-投与" title="Permanent link">&para;</a></h2>
@@ -2595,12 +2600,12 @@
 <tbody>
 <tr>
 <td>日次ループが置いたオーダーの投与は、オーダーの頻度と患者状態(保留・拒否・頓用の契機)からループ内で作る。</td>
-<td><code>medication_pipeline.py::_generate_mar</code>, <code>generate_prn_administrations</code>, <code>prn_category</code></td>
+<td><code>modules/order/mar.py::generate_mar</code>, <code>generate_prn_administrations</code>, <code>prn_category</code></td>
 <td><code>tests/unit/test_prn_from_state.py</code>, <code>tests/unit/test_prn_inhaler_cadence_1318.py</code></td>
 </tr>
 <tr>
-<td>投与期間が明示された指示(<code>duration_days</code>、または用量文の「xN days」。「x5-7 days」は上限を採り、「x21 days, then ...」のようにその後も続く投与は期間を持たない)は、開始日(維持量は負荷量の翌日)からその日数だけ投与して終了する。<code>_generate_mar</code> は期間後の投与を作らず、指示の終了は最後の投与になる。期間のない指示は退院まで続く。</td>
-<td><code>modules/order/engine.py::parse_dose_string</code>, <code>enrich_medication_order</code>, <code>protocol_medication_orders</code>; <code>medication_pipeline.py::_generate_mar</code></td>
+<td>投与期間が明示された指示(<code>duration_days</code>、または用量文の「xN days」。「x5-7 days」は上限を採り、「x21 days, then ...」のようにその後も続く投与は期間を持たない)は、開始日(維持量は負荷量の翌日)からその日数だけ投与して終了する。<code>generate_mar</code> は期間後の投与を作らず、指示の終了は最後の投与になる。期間のない指示は退院まで続く。</td>
+<td><code>modules/order/engine.py::parse_dose_string</code>, <code>enrich_medication_order</code>, <code>protocol_medication_orders</code>; <code>modules/order/mar.py::generate_mar</code></td>
 <td><code>tests/unit/simulator/test_stated_duration_stops_mar_3640.py</code></td>
 </tr>
 <tr>
@@ -2610,12 +2615,12 @@
 </tr>
 <tr>
 <td>血清カリウムが治療閾値以上になると、薬剤を二つの範囲で保留する。<code>hold_classes</code> (ACE 阻害薬・ARB・カリウム保持性利尿薬) は結果が出てから退院まで、<code>hold_while_high_classes</code> (ジゴキシン) は投与前の直近のカリウムが閾値以上である間だけ保留する。保留した投与の理由は、その投与前に結果が出た直近のカリウムとする。オーダーセットは、インスリンと併用するデキストロースを単回投与として別に記録する。溶血したカリウム (flag <code>H*</code> / <code>L*</code>、<code>is_hemolyzed</code>) は、保留の契機にも治療の値にもカリウム履歴の値にもしない。日次ループはその <code>delay_minutes</code> 後に stat の再採血をオーダーし (<code>_redraw_hemolyzed</code>、<code>hemolysis_redraw.yaml</code>)、上限 <code>max_redraws</code> まで繰り返し、治療は再採血の結果に従う (Issue #3452)。</td>
-<td><code>modules/drug_safety/hyperkalemia.py</code> (<code>PotassiumHold.high_at</code>, <code>reason_at</code>, <code>hyperkalemia_treatment_orders</code>)、<code>modules/observation/hemolysis_redraw.py</code> (<code>is_hemolyzed</code>, <code>hemolysis_redraw_rules</code>)、<code>simulator/daily_loop.py::_redraw_hemolyzed</code>。データは <code>modules/drug_safety/reference_data/hyperkalemia_response.yaml</code>、<code>modules/observation/reference_data/hemolysis_redraw.yaml</code>。適用は <code>simulator/daily_loop.py::_respond_to_hyperkalemia</code> と <code>medication_pipeline.py::_generate_mar</code></td>
+<td><code>modules/drug_safety/hyperkalemia.py</code> (<code>PotassiumHold.high_at</code>, <code>reason_at</code>, <code>hyperkalemia_treatment_orders</code>)、<code>modules/observation/hemolysis_redraw.py</code> (<code>is_hemolyzed</code>, <code>hemolysis_redraw_rules</code>)、<code>simulator/daily_loop.py::_redraw_hemolyzed</code>。データは <code>modules/drug_safety/reference_data/hyperkalemia_response.yaml</code>、<code>modules/observation/reference_data/hemolysis_redraw.yaml</code>。適用は <code>simulator/daily_loop.py::_respond_to_hyperkalemia</code> と <code>modules/order/mar.py::generate_mar</code></td>
 <td><code>tests/unit/drug_safety/test_hyperkalemia_response_2981.py</code>, <code>tests/unit/drug_safety/test_hyperkalemia_dextrose_digoxin_3232.py</code>, <code>tests/unit/drug_safety/test_hemolyzed_potassium_redraw_3452.py</code></td>
 </tr>
 <tr>
 <td>昇圧薬・強心薬を持続投与している間(オーダー時刻から終了時刻まで)は、降圧薬・β遮断薬・利尿薬・硝酸薬の予定投与をすべて「昇圧薬・強心薬の持続投与中」を理由に保留する。経口の昇圧薬と単回投与は保留の契機にならない。バイタルの保留条件(SBP &lt; 90、HR &lt; 50)は、各投与の前に入院中に記録された最新のバイタルで判定する(最初の記録より前だけ入院前の基準値を使う)。その日のバイタルを記録した後に適用する。保留理由は <code>hold_reason_display</code> で記録の言語に表示する。</td>
-<td><code>modules/drug_safety/vasoactive_hold.py</code>(<code>vasoactive_infusions</code>, <code>vasoactive_hold_reason</code>)、<code>medication_pipeline.py</code>(<code>apply_vital_holds</code>, <code>latest_vitals_at</code>)。データ <code>modules/drug_safety/reference_data/vasoactive_hold.yaml</code>, <code>locale/shared/medication_hold_reasons.yaml</code>。<code>_generate_mar</code>、<code>daily_loop.py</code>、<code>unknown_condition.py</code> で適用</td>
+<td><code>modules/drug_safety/vasoactive_hold.py</code>(<code>vasoactive_infusions</code>, <code>vasoactive_hold_reason</code>)、<code>medication_pipeline.py</code>(<code>apply_vital_holds</code>, <code>latest_vitals_at</code>)。データ <code>modules/drug_safety/reference_data/vasoactive_hold.yaml</code>, <code>locale/shared/medication_hold_reasons.yaml</code>。<code>generate_mar</code>、<code>daily_loop.py</code>、<code>unknown_condition.py</code> で適用</td>
 <td><code>tests/unit/simulator/test_vasoactive_hold_3233.py</code></td>
 </tr>
 <tr>
@@ -2700,17 +2705,17 @@
 </tr>
 <tr>
 <td>KDIGO 2012 の AKI 定義(48 時間以内に 0.3 mg/dL 以上の上昇、または入院中のそれまでの最低値(基準値)の 1.5 倍以上)を最初に満たしたクレアチニンから、それ以降のピークから 10% 低下した結果が出るまで急性腎障害を継続とし(その後ピークの 10% 以内に戻れば再び継続)、クレアチニンの横ばいでは終了しない (Issue #3538)。継続している間は、NSAID(アスピリンを除く)・ACE 阻害薬・ARB・サイアザイド系またはカリウム保持性利尿薬・メトホルミンの予定投与をすべて<code>aki_response.yaml</code> の理由 (<code>reason</code>) をつけて保留し、継続が終われば再開する。退院処方も、最終クレアチニンの時点で継続している間は同じ薬剤を処方せず(保留として記録)、満たさなくなっていれば継続する。クレアチニンが定義を満たしピークから 10% 以上低下していない間、または直近 24 時間に 38.0 °C 以上の体温が記録された間は退院可としない。入院はサンプルした在院日数から最長 5 日延長し、上限に達しても未解決の場合は、本来の退院先をそのまま用い、最終クレアチニンが定義を満たしているときは退院時指導に、退院後 1 週間ほどでの外来クレアチニン再検査、約 3 か月後の腎機能再評価(KDIGO 2012 推奨 2.3.4)、保留した薬剤は再検査の結果を確認してから再開する旨を加える。 メトホルミンは、乳酸値が 4 mmol/L 以上となった最初の結果から、それより後の乳酸値が下回るまで、MAR と退院処方で別の理由 (<code>lactate_hold.reason</code>) により保留する (Issue #3539。閾値はモデル化上の選択で、FDA のメトホルミン添付文書がメトホルミン関連乳酸アシドーシスの特徴とする 5 mmol/L より低い)。</td>
-<td><code>modules/renal/aki_response.py</code>、<code>simulator/medication_pipeline.py::_generate_mar</code>、<code>simulator/discharge_gate.py</code>、<code>simulator/discharge_rx.py::build_discharge_rx</code>、値は <code>modules/renal/reference_data/aki_response.yaml</code></td>
+<td><code>modules/renal/aki_response.py</code>、<code>modules/order/mar.py::generate_mar</code>、<code>simulator/discharge_gate.py</code>、<code>simulator/discharge_rx.py::build_discharge_rx</code>、値は <code>modules/renal/reference_data/aki_response.yaml</code></td>
 <td><code>tests/unit/modules/renal/test_aki_response_3281.py</code></td>
 </tr>
 <tr>
 <td>1 日より長い間隔の頻度 (週 1 回・月 1 回・隔日) のオーダーは、オーダーした日とその後の間隔ごとに 1 回投与する。間隔は頻度トークン表から読むので、週 1 回の用量文字列が 1 日 1 回に置き換わることはない。</td>
-<td><code>modules/order/engine.py::dosing_interval_days</code>, <code>medication_pipeline.py::_generate_mar</code></td>
+<td><code>modules/order/engine.py::dosing_interval_days</code>, <code>modules/order/mar.py::generate_mar</code></td>
 <td><code>tests/unit/simulator/test_non_daily_mar_2982.py</code></td>
 </tr>
 <tr>
 <td>投与はオーダーより前に記録しない。オーダー時刻 (または入院時刻) より前の定時枠は投与せず、投与時刻のばらつきも前側はオーダー時刻で止める。オーダー開始日には、STAT オーダーはオーダーの 30-60 分後に初回投与し、その日の定時枠がすべてオーダー時刻より前のオーダーはオーダーの 30-60 分後に初回投与を 1 回行う。それ以外はオーダー時刻後の最初の定時枠が初回投与となる。</td>
-<td><code>medication_pipeline.py::_generate_mar</code></td>
+<td><code>modules/order/mar.py::generate_mar</code></td>
 <td><code>tests/unit/simulator/test_mar_not_before_order_3311.py</code>, <code>tests/unit/simulator/test_mar_late_admission_first_dose.py</code>、<code>tests/invariants/</code> (コホート、夜間)</td>
 </tr>
 <tr>
@@ -2740,12 +2745,12 @@
 </tr>
 <tr>
 <td>MAR は <code>administer_from</code> を持つオーダーを、その日付ではなくその時刻から投与する (Issue #4071)。ヘパリンの導入期間後の経口抗凝固薬と、静注期間後の経口への切り替えは、数日後の発症時の指示時刻 (13:00) から始まるので、その日のその時刻より前の定時枠は投与せず、初回投与はその時刻以後の最初の定時枠とし (その日に枠が残っていなければ翌日の最初の枠)、投与時刻のばらつきも前側はオーダー時刻と同じくその時刻で止める。ローディング量と一緒に書く維持量のオーダーは 0 時に始まり、最初の定時枠を保つ。記載された投与期間の日数は、引き続き <code>administer_from</code> の日から日単位で数える。定時枠は乱数を引かない (投与のハッシュのみ) ので、どの乱数列も動かない。</td>
-<td><code>medication_pipeline.py::_generate_mar</code></td>
+<td><code>modules/order/mar.py::generate_mar</code></td>
 <td><code>tests/unit/simulator/test_mar_not_before_administer_from_4071.py</code>、<code>tests/invariants/</code> (コホート、夜間)</td>
 </tr>
 <tr>
 <td>注射の導入期間のあとに経口抗凝固薬を続ける場合 (日本: 未分画ヘパリンの持続静注を <code>lead_in_days</code>、その後エドキサバン)、切り替えで空白を作らない (Issue #4088)。持続静注は記載された終了時刻、つまりオーダー時刻に <code>lead_in_days</code> を足した時刻まで続け (<code>administer_until</code>。その時刻以後の定時枠は投与せず、最後の投与はその前の最後の枠で、オーダーもその時刻で終わる)、経口薬はその <code>oral_switch.after_infusion_stop_hours</code> 後に開始し (<code>administer_from</code>)、その時刻に初回投与を記録する。初回投与の重複回避の時間内にある定時枠 (STAT の初回投与の規則) は投与せず、通常の投与は次の枠から続く。間隔は経口薬の添付文書による: エドキサバンはヘパリンの持続静注を中止して 4 時間後 (米国 Savaysa 添付文書 2.4「Discontinue the infusion and start SAVAYSA 4 hours later」、リクシアナ錠の添付文書 8.5.2「持続静注中止4±1時間後に本剤の投与を開始すること」)。プロトコルが注射の導入期間のあとに挙げる経口薬にはすべて項目がある。乱数は引かない。</td>
-<td><code>simulator/daily_loop.py::_start_complication_treatment</code>、<code>medication_pipeline.py::_generate_mar</code>、<code>modules/order/supersede.py::close_orders_at_discharge</code>。データは <code>modules/clinical_course/reference_data/complication_actions.yaml</code> の <code>start_anticoagulation</code> の <code>oral_switch</code></td>
+<td><code>simulator/daily_loop.py::_start_complication_treatment</code>、<code>modules/order/mar.py::generate_mar</code>、<code>modules/order/supersede.py::close_orders_at_discharge</code>。データは <code>modules/clinical_course/reference_data/complication_actions.yaml</code> の <code>start_anticoagulation</code> の <code>oral_switch</code></td>
 <td><code>tests/unit/simulator/test_oral_switch_after_lead_in_4088.py</code></td>
 </tr>
 <tr>
@@ -2755,7 +2760,7 @@
 </tr>
 <tr>
 <td>定時から外れて行う初回投与 (STAT オーダーの初回投与、経口への切り替えの開始 (Issue #4088)、その日の定時枠がすべてオーダー時刻より前のオーダーのオーダー 30-60 分後の初回投与) の重複回避の時間 (<code>MAR_STAT_DUPLICATE_AVOIDANCE_WINDOW_SEC</code>、90 分。初回投与の後は、投与間隔の半分がそれより長ければその長さ。Issue #4109) 内にある定時枠は、その日にも翌日にも投与しない (Issue #4106)。夜遅くに書かれたオーダー (23:31 のエスカレーションの抗菌薬、22:17 の昇圧薬の持続静注) は初回投与が深夜 0 時の直前または直後になり、翌日の 0:00 の枠をその横で投与しない。通常の投与は次の枠から続く。初回投与の時刻はオーダーのハッシュで、定時枠は乱数を引かないので、どの乱数列も動かない。</td>
-<td><code>modules/order/mar_schedule.py</code> (<code>first_dose_time</code>)、<code>medication_pipeline.py</code> (<code>_generate_mar</code>)、定数 <code>modules/order/_mar_thresholds.py::MAR_STAT_DUPLICATE_AVOIDANCE_WINDOW_SEC</code></td>
+<td><code>modules/order/mar_schedule.py</code> (<code>first_dose_time</code>)、<code>modules/order/mar.py</code> (<code>generate_mar</code>)、定数 <code>modules/order/_mar_thresholds.py::MAR_STAT_DUPLICATE_AVOIDANCE_WINDOW_SEC</code></td>
 <td><code>tests/unit/simulator/test_first_dose_window_next_day_4106.py</code></td>
 </tr>
 <tr>
@@ -2765,17 +2770,17 @@
 </tr>
 <tr>
 <td>消化管出血の静注 PPI の投与期間 (<code>IV_PPI</code>: プロトコルの「80mg IV bolus, then 8mg/h continuous infusion x 72h」、米国はパントプラゾール、日本はオメプラゾール、<code>course_days</code> 日) と経口への切り替え (<code>step_down</code>、Issue #3896) は、切り替えで空白を作らない (Issue #4104)。ゲートが経口薬を通したとき、持続静注は投与期間の記載された終了、つまりオーダー時刻に <code>course_days</code> を足した時刻まで続け (<code>administer_until</code>。上の導入期間の行の規則)、経口薬はその時刻に開始し (<code>administer_from</code>)、その時刻に初回投与を記録する (<code>first_dose_at_start</code>)。通常の 1 日 1 回の投与は次の枠から続く (STAT の初回投与の時間内の枠は投与しない)。間隔は出典ではなくオーダーから導く: 持続静注の次の投与は中止した時点で必要になるので、経口薬は持続静注を止めた時刻に投与する。添付文書が間隔を定める場合はそれを優先する (<code>oral_switch</code>、上の抗凝固薬の導入期間)。間欠投与の静注の次の投与は最後の投与から投与間隔の後だが、経口への切り替えの前に間欠投与を書く合併症は無いので、補助関数はその場合に例外を出す。合併症の治療で注射のあとに経口を続ける二つの書き手は一つの補助関数を使う。乱数は引かない。</td>
-<td><code>modules/clinical_course/complication_actions.py</code> (<code>oral_switch_start</code>, <code>stop_parenteral_course_at</code>)、呼び出しは <code>simulator/daily_loop.py::_start_complication_treatment</code>。<code>medication_pipeline.py::_generate_mar</code></td>
+<td><code>modules/clinical_course/complication_actions.py</code> (<code>oral_switch_start</code>, <code>stop_parenteral_course_at</code>)、呼び出しは <code>simulator/daily_loop.py::_start_complication_treatment</code>。<code>modules/order/mar.py::generate_mar</code></td>
 <td><code>tests/unit/simulator/test_no_gap_at_ppi_switch_4104.py</code></td>
 </tr>
 <tr>
 <td>定時から外れて行う初回投与 (STAT の初回投与、その日の定時枠がすべてオーダー時刻より前のオーダーの初回投与、切り替えの開始時の初回投与: <code>first_dose_at_start</code>、導入期間のあとの経口薬 (Issue #4088)、経口への切り替え (Issue #4104)) のあと、同じオーダーの次の定時投与はオーダーの投与間隔で間隔をあける (Issue #4109)。初回投与のあと投与間隔の半分以内にある定時枠は、初回投与の日にも翌日にも投与せず、その次の枠から通常の投与を再開する。06:26 に STAT で初回投与した 1 日 1 回の薬は 08:00 には再投与せず、翌朝に投与する。投与間隔は定時枠を作るのと同じもの: 1 日より長い投与頻度の間隔、カタログの <code>scheduled_interval_hours</code>、なければ 24 時間を処方の 1 日あたりの回数で割った時間 (q2h のオーダーや持続静注は 4 時間ごとの枠に記録されるが、処方の間隔を使う)、なければ既定の枠。上の行の 90 分 (<code>MAR_STAT_DUPLICATE_AVOIDANCE_WINDOW_SEC</code>) を下限とするので、3 時間より短い間隔では 90 分のままで、初回投与の前 90 分以内の枠も引き続き投与しない。時間は予定時刻どうし (初回投与の時刻と枠の定時の時刻) で測り、ゆらぎを加えた記録時刻では測らない。割合 (<code>MAR_FIRST_DOSE_SPACING_FRACTION_OF_INTERVAL</code>、0.5) は出典に基づく値ではなくモデル上の選択である: 定時から外れた投与のあとに予定を組み直す看護の運用 (前回の投与から投与間隔の半分より早く来る投与は省く) をモデル化したもの。このため、そうしたオーダーの初日は投与回数が頻度より 1 回少ないことがある。この規則は一つのオーダーの投与どうしの間隔だけを決める: 負荷投与とともに書かれた維持投与のオーダー (Issue #3002) は別のオーダーで、定時から外れた初回投与がなく、最初の枠 (負荷投与の翌日) をそのまま投与する。添付文書が初回投与量を定める腎機能調整の抗菌薬 (<code>first_dose_unchanged</code>、Issue #3961 / #3971) は、オーダーの日には記載された自身の規則 (1 日に複数回の区分では、その日の後の枠を調整後の用量で投与する) に従い、時間は 90 分だけを使う: 米国のアズトレオナム 2 g を 16:48 に STAT で投与し、20:00 に 1 g を投与する。乱数は引かない: 投与しない枠はどの乱数列も動かさない。</td>
-<td><code>modules/order/mar_schedule.py</code> (<code>first_dose_spacing_sec</code>)、<code>medication_pipeline.py</code> (<code>_generate_mar</code>)、定数 <code>modules/order/_mar_thresholds.py</code> (<code>MAR_FIRST_DOSE_SPACING_FRACTION_OF_INTERVAL</code>、<code>MAR_STAT_DUPLICATE_AVOIDANCE_WINDOW_SEC</code>)</td>
+<td><code>modules/order/mar_schedule.py</code> (<code>first_dose_spacing_sec</code>)、<code>modules/order/mar.py</code> (<code>generate_mar</code>)、定数 <code>modules/order/_mar_thresholds.py</code> (<code>MAR_FIRST_DOSE_SPACING_FRACTION_OF_INTERVAL</code>、<code>MAR_STAT_DUPLICATE_AVOIDANCE_WINDOW_SEC</code>)</td>
 <td><code>tests/unit/simulator/test_first_dose_spacing_by_interval_4109.py</code></td>
 </tr>
 <tr>
-<td>入院中の予定投与を保留するかは、<code>drug_safety</code> の 1 つの関数が固定順の 4 つのチェックで判定する: その投与の時点で動いている昇圧薬・強心薬の持続静注 (呼び出し自身のオーダーの持続静注)、高カリウム血症による休薬、AKI の経過、乳酸の経過。当てはまったチェックはそれぞれ <code>mar_hold.&lt;kind&gt;</code> を数え、最後に当てはまったチェックが理由になる。保留は拒薬より優先する。<code>MarHolds</code> は <code>_generate_mar</code> の呼び出しごとにその引数から 1 回作り (カリウムによる休薬、AKI の経過、乳酸の経過を渡すのは日次の主呼び出しだけで、合併症・昇圧薬・未知疾患の呼び出しは渡さない)、どのチェックがその薬を保留しうるかはオーダーごとに、オーダーされた薬から 1 回決める。2 つの入院ループ (<code>_run_daily_loop</code>、<code>_simulate_unknown_condition</code>) はどちらも <code>_generate_mar</code> のあと <code>apply_vital_holds</code> で MAR を作るので、そこに加えた保留規則は両方に届く (Issue #4135)。</td>
-<td><code>modules/drug_safety/mar_holds.py::mar_hold_reason</code>、<code>MarHolds</code>、<code>mar_hold_flags</code>。<code>medication_pipeline.py::_generate_mar</code></td>
+<td>入院中の予定投与を保留するかは、<code>drug_safety</code> の 1 つの関数が固定順の 4 つのチェックで判定する: その投与の時点で動いている昇圧薬・強心薬の持続静注 (呼び出し自身のオーダーの持続静注)、高カリウム血症による休薬、AKI の経過、乳酸の経過。当てはまったチェックはそれぞれ <code>mar_hold.&lt;kind&gt;</code> を数え、最後に当てはまったチェックが理由になる。保留は拒薬より優先する。<code>MarHolds</code> は <code>generate_mar</code> の呼び出しごとにその引数から 1 回作り (カリウムによる休薬、AKI の経過、乳酸の経過を渡すのは日次の主呼び出しだけで、合併症・昇圧薬・未知疾患の呼び出しは渡さない)、どのチェックがその薬を保留しうるかはオーダーごとに、オーダーされた薬から 1 回決める。2 つの入院ループ (<code>_run_daily_loop</code>、<code>_simulate_unknown_condition</code>) はどちらも <code>generate_mar</code> のあと <code>apply_vital_holds</code> で MAR を作るので、そこに加えた保留規則は両方に届く (Issue #4135)。</td>
+<td><code>modules/drug_safety/mar_holds.py::mar_hold_reason</code>、<code>MarHolds</code>、<code>mar_hold_flags</code>。<code>modules/order/mar.py::generate_mar</code></td>
 <td><code>tests/unit/modules/drug_safety/test_mar_hold_reason_4135.py</code>、<code>tests/unit/simulator/test_mar_hold_both_loops_4135.py</code></td>
 </tr>
 </tbody>
@@ -2821,7 +2826,7 @@
 <td><code>tests/unit/modules/order/test_stop_marker_helper_3989.py</code></td>
 </tr>
 <tr>
-<td>同時に出た同一薬剤(または同じ class 切替規則の薬剤)の 2 つのオーダーのうち、記載された投与期間が前後に続くものは重複ではなく連続である (Issue #4095)。オーダーの記載された投与期間は、オーダー時刻(<code>administer_from</code> の方が遅ければその時刻)から、記載された終了(<code>administer_until</code>、Issue #4088)まで、それが無ければ記載された投与日数(開始日から <code>duration_days</code> 暦日。<code>_generate_mar</code> が投与する期間。どちらも無ければ終わりは無い)の間とし、先の期間が後の期間の開始以前に終わるとき、どちらのオーダーも取り消さない(消化管出血の静注 PPI と、それと同時に出す経口への切り替え、Issue #3896)。同一薬剤の後のオーダーは先のオーダーを先行オーダーとして記録する(1 薬剤につき実行中のオーダーは一つ)。後のオーダーの記載された開始より前に入院が終わったときは、そのオーダーは退院時に取り消す(<code>close_orders_at_discharge</code>。この節の退院時の行)。同時に出て期間が重なるオーダー(終わりの無いオーダー、または他方の投与期間の中で始まるもの)はこれまでどおり重複である (Issue #2983)。</td>
+<td>同時に出た同一薬剤(または同じ class 切替規則の薬剤)の 2 つのオーダーのうち、記載された投与期間が前後に続くものは重複ではなく連続である (Issue #4095)。オーダーの記載された投与期間は、オーダー時刻(<code>administer_from</code> の方が遅ければその時刻)から、記載された終了(<code>administer_until</code>、Issue #4088)まで、それが無ければ記載された投与日数(開始日から <code>duration_days</code> 暦日。<code>generate_mar</code> が投与する期間。どちらも無ければ終わりは無い)の間とし、先の期間が後の期間の開始以前に終わるとき、どちらのオーダーも取り消さない(消化管出血の静注 PPI と、それと同時に出す経口への切り替え、Issue #3896)。同一薬剤の後のオーダーは先のオーダーを先行オーダーとして記録する(1 薬剤につき実行中のオーダーは一つ)。後のオーダーの記載された開始より前に入院が終わったときは、そのオーダーは退院時に取り消す(<code>close_orders_at_discharge</code>。この節の退院時の行)。同時に出て期間が重なるオーダー(終わりの無いオーダー、または他方の投与期間の中で始まるもの)はこれまでどおり重複である (Issue #2983)。</td>
 <td><code>modules/order/supersede.py::supersede_orders</code> (<code>_stated_period</code>、<code>_in_sequence</code>)、<code>close_orders_at_discharge</code></td>
 <td><code>tests/unit/modules/order/test_planned_oral_step_down_4095.py</code></td>
 </tr>
