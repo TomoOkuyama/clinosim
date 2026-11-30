@@ -644,11 +644,14 @@ def _run_post_encounter_stage(
                     continue
                 kept_hai.append(ev)
             if len(kept_hai) != len(ext_hai):
+                count("hai.snapshot.dropped", len(ext_hai) - len(kept_hai))
                 ext["hai"] = kept_hai
         if record.microbiology:
-            record.microbiology = [
+            kept_micro = [
                 m for m in record.microbiology if m.reported_datetime is None or m.reported_datetime <= snapshot_dt
             ]
+            count("hai.snapshot.dropped", len(record.microbiology) - len(kept_micro))
+            record.microbiology = kept_micro
 
     # Phase 3a (2026-06-25): apply HAI WBC + CRP forward-delta lift to
     # existing lab_results for any encounter day on/after each HAI

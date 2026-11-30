@@ -50,7 +50,16 @@ _COMMON_KEYS = {"id", "kind", "countries", "expect"}
 # The keys each kind of scenario accepts (the kind defaults to "forced").
 SCENARIO_KEYS: dict[str, set[str]] = {
     "forced": _COMMON_KEYS
-    | {"disease", "severity", "archetype", "patient", "count", "force_complications", "force_hai_event"},
+    | {
+        "disease",
+        "severity",
+        "archetype",
+        "patient",
+        "count",
+        "force_complications",
+        "force_hai_event",
+        "snapshot_date",
+    },
     "delivery": _COMMON_KEYS | {"count", "mother_age", "delivered_at", "snapshot_date"},
     "pregnancy_outcome": _COMMON_KEYS | {"count", "mother_ages", "years"},
     "lipid_followup": _COMMON_KEYS
@@ -167,7 +176,9 @@ def _forced_dataset(scenario: dict[str, Any], country: str) -> Any:
         force_hai_event=scenario.get("force_hai_event"),
         force_complications=list(scenario.get("force_complications") or []),
     )
-    return run_forced(forced, SimulatorConfig(random_seed=SEED, country=country))
+    return run_forced(
+        forced, SimulatorConfig(random_seed=SEED, country=country, snapshot_date=scenario.get("snapshot_date"))
+    )
 
 
 def _delivery_dataset(scenario: dict[str, Any], country: str) -> Any:
