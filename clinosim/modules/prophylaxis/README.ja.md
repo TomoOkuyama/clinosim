@@ -84,6 +84,10 @@ YAML の `dvt_prophylaxis.regimens` が国ごとのレジメンを持つ (無い
 もう一方の用量の新しい order (`...-DVT-02`、`prior_order_id` 設定) を置く。
 減量は一度だけで、以後は退院まで減量のまま (その後の値の揺れで増量に戻さない)。
 
+## 出血による保留マーカーは予防投与オーダーを指す (Issue #4299)
+
+出血の合併症は、予定された予防投与を `DISCONTINUE: <drug>` の中止マーカーで保留する。このマーカーは入院のループの間、この enricher がオーダーを置く前に書かれるため、`stops_order_id` は空で書かれる。enricher はオーダーを置くとき、オーダーを指していない予防投与薬の中止マーカーのそれぞれに、そのマーカーが終わらせる予防投与オーダーを書く: マーカーより厳密に前に置かれたオーダーを時刻順に読んだとき (`order.medication_course.medication_courses_in_time_order`、退院後の中止反映が終わらせるコース)、マーカーの時刻に投与中のその薬剤のコースの最後のオーダーである (`prophylaxis.hold_marker.named_order` を数える)。予防投与オーダーより前に置かれたマーカー (入院時刻の常用薬の入院時保留) はオーダーを指さない (`prophylaxis.hold_marker.no_order`)。マーカーの文言・id・時刻、オーダーの状態と投与は変わらない。
+
 ## 決定論
 
 純粋な YAML lookup + ルール dispatch。RNG は消費しない — MAR の
@@ -110,6 +114,7 @@ byte-identical である。
 - `clinosim.modules.population` — `age_at_measurement`, `encounter_weight_kg`（関数内の遅延 import）。
 - `clinosim.modules.renal.clearance` — `cockcroft_gault`、`clinosim.modules.renal.dose_tiers` — `creatinine_series`・`dose_periods`（関数内の遅延 import。`renal` は `prophylaxis` を import しない）。
 - `clinosim.fired_counters` — `count`（リファクタリング証明用のカウンタ `renal.cockcroft_gault.prophylaxis`）。
+- `clinosim.modules.order.medication_course` — `medication_courses_in_time_order`、`clinosim.modules.order.stop_marker` — `is_stop_marker`・`stopped_drug`、`clinosim.codes.drugs.drug_key`（保留マーカーのオーダー、Issue #4299。関数内の遅延 import）。
 
 ## 定数と設定
 
@@ -179,6 +184,9 @@ Unit test: `tests/unit/test_prophylaxis.py` が以下をカバー
 `tests/unit/modules/renal/test_prophylaxis_renal_dose_3449.py` は Cockcroft-Gault の値、US の
 40 mg / 30 mg の CrCl 別用量、クレアチニン上昇による order 分割 (減量は一度、回復しても維持)、order 期間ごとの
 MAR 用量、JP のヘパリンレジメンをカバーする。
+
+`tests/unit/modules/prophylaxis/test_hold_marker_names_order_4299.py` は保留マーカーのオーダー
+(US と JP、別の薬剤のマーカー、既にオーダーを指すマーカー、オーダーより前のマーカー、中止反映が終わらせるオーダー、両国の強制出血入院) をカバーする。
 
 ## Ownership
 

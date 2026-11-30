@@ -109,8 +109,9 @@ def complication_stop_orders(
     markers: list[Order] = []
     for idx, (key, name) in enumerate(held.items()):
         count("stop_marker.complication_stop_orders.written")
-        # Issue #4180: the running order the marker stops; none for the planned
-        # prophylaxis, which is ordered after the stay's loop.
+        # Issue #4180: the running order the marker stops; none yet for the
+        # planned prophylaxis, which is ordered after the stay's loop: the
+        # prophylaxis enricher names its order on the marker (Issue #4299).
         stopped = running_order(ctx.orders, key)
         markers.append(
             stop_marker_order(

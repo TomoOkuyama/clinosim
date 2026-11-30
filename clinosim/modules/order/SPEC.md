@@ -458,6 +458,8 @@ A stop marker (`DISCONTINUE: <drug>`) is written only by `stop_marker.stop_marke
 
 The reason `admission_hold` (Issue #4270) is the stop of a home medication a disease protocol holds on admission (`medication_holds`): the simulator's home-medication step writes the marker at the admission time with an empty `stops_order_id`, because the drug is not ordered in the stay. The marker ends no course of the stay's orders (no order of the drug runs), so the stop flip, the MAR and the running-order questions are unchanged by it; the observation module reads it as the end of the course the patient was on before admission.
 
+The bleed hold of the planned VTE prophylaxis (Issue #4299) is written with an empty `stops_order_id` because no order of the drug runs yet; the prophylaxis enricher, when it places the prophylaxis order after the stay's loop, sets on every stop marker of the prophylaxis drug that names no order the id of the prophylaxis order the marker ends: the last order of the drug's course running at the marker's time in `medication_course.medication_courses_in_time_order` over the orders placed strictly before the marker (the course the stop flip above ends). A hold whose prophylaxis the enricher does not place (a skip rule applies) keeps the empty value.
+
 ---
 
 ## Open Questions

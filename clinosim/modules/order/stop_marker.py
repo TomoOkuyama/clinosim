@@ -148,8 +148,13 @@ def stop_marker_order(
 
     Args:
         stops_order_id: the id of the order the marker stops, the running order
-            of the drug when the marker is written; ``""`` only when no order of
-            the drug runs yet (a planned order written after the stay's loop).
+            of the drug when the marker is written. ``""`` only when no order of
+            the drug runs then, in two cases: a home medication a disease
+            protocol holds on admission (``admission_hold``, Issue #4270), which
+            no order of the stay gives, so the field stays empty; and the
+            planned VTE prophylaxis a bleed holds during the stay's loop, whose
+            order the prophylaxis enricher places after the loop and names on
+            the marker when it places one (Issue #4299).
         stop_reason: a key of :data:`STOP_REASONS`.
 
     Raises:
