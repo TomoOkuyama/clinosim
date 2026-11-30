@@ -794,6 +794,31 @@ def missed_single_doses(
 # ---------------------------------------------------------------------------
 
 
+def _log_admission_yield_hold(
+    patient: PatientProfile,
+    held: str,
+    keeper: Order,
+    verdict: Any,
+    *,
+    encounter_id: str,
+    at: datetime,
+) -> None:
+    """Log the admission hold of the home medication ``held`` that leaves beside the
+    accepted ``keeper`` order under ``verdict``'s rule (Issue #4258): the rule's
+    ``yield_stop`` reason (``drug_safety.yield_stop_entry``) as a ``hold`` at the
+    admission, like the other admission holds; no hospital day, as the drug was never
+    ordered in the stay. Draws nothing."""
+    from dataclasses import replace
+
+    from clinosim.modules import drug_safety
+
+    entry = drug_safety.yield_stop_entry(
+        verdict, encounter_id=encounter_id, stopped=held, kept=keeper.display_name, at=at, hospital_day=1
+    )
+    patient.safety_skip_log.append(replace(entry, event_type="hold", stopped_on_day=None))
+    count(f"drug_safety_gate.admission_yield.held.{str(verdict.rule_id).replace('-', '_')}")
+
+
 def apply_drug_safety_gate_to_orders(
     candidate_orders: list[Order],
     *,
@@ -855,6 +880,19 @@ def apply_drug_safety_gate_to_orders(
     ``patient.safety_skip_log`` with ``encounter_id`` set and
     ``context_hint`` derived from the verdict's ``substitution_hint``.
 
+    Issue #4258: a pair rule's kept side wins over the active medications the
+    pass starts from (the seed: the home medications at admission), as in the
+    day loop (Issue #4249). A new order of the kept class
+    (``drug_safety.drugs_yielding_to``; a prophylactic dose a protocol orders
+    on admission included) is not checked against a seed drug of the
+    rule's other side (the home NSAID beside an admission anticoagulant). Once
+    that order is accepted, the seed drug leaves: its continuation order of
+    this pass (a home-medication order, one :func:`_generate_home_medication_orders`
+    made) is not placed and the hold is logged with the rule's reason
+    (:func:`_log_admission_yield_hold`). When the order is rejected for another
+    rule, the seed drug stays. The day loop removes the yielding drugs from
+    ``already_accepted_meds`` itself, so nothing yields there.
+
     Non-medication orders (labs, imaging, supportive/care-plan) pass
     through unchanged.
 
@@ -883,6 +921,12 @@ def apply_drug_safety_gate_to_orders(
 
     out: list[Order] = []
     accepted_med_names: list[str] = seed
+    # Issue #4258: the seed drugs that leave beside an accepted order of a rule's
+    # kept side, {seed name: (kept order, verdict)}, and the continuation orders
+    # of the seed drugs accepted in this pass.
+    seed_names = set(seed)
+    leaving: dict[str, tuple[Order, Any]] = {}
+    continuation_orders: list[Order] = []
     substitute_seq = 0
     # Issue #3002: a maintenance order that replaces an order of this pass
     # (``prior_order_id``, e.g. the loading dose of the same drug) follows
@@ -982,14 +1026,24 @@ def apply_drug_safety_gate_to_orders(
         # baseline.
         _canonical_candidate = drug_safety.canonical_name(candidate) or candidate.strip().lower()
         if _canonical_candidate in _canonical_home:
+            # Issue #4258: the continuation of a home drug that left is not placed
+            # (its hold is logged after the pass).
+            continuation_orders.append(order)
+            if _leaving_entry(leaving, candidate) is not None:
+                continue
             out.append(order)
             accepted_med_names.append(candidate)
             accepted_ids.add(order.order_id)
             _choose(order)
             continue
 
+        # Issue #4258: the seed drugs this order makes leave are not checked against.
+        yielding = drug_safety.drugs_yielding_to(candidate, [n for n in accepted_med_names if n in seed_names])
+        _yield_names = {name for name, _ in yielding}
         verdicts = drug_safety.check_candidate_against_active(
-            candidate, accepted_med_names, same_drug_reorder=same_drug_reorder
+            candidate,
+            [n for n in accepted_med_names if n not in _yield_names] if yielding else accepted_med_names,
+            same_drug_reorder=same_drug_reorder,
         )
         # Issue #2855: drug-vs-disease rules (e.g. oxidant drugs in G6PD
         # deficiency) apply to every new order, not only to chronic sampling.
@@ -1104,8 +1158,54 @@ def apply_drug_safety_gate_to_orders(
         accepted_med_names.append(candidate)
         accepted_ids.add(order.order_id)
         _choose(order)
+        if yielding:
+            # Issue #4258: the order is accepted, so the seed drugs it yields to leave.
+            accepted_med_names[:] = [n for n in accepted_med_names if n not in _yield_names]
+            for name, verdict in yielding:
+                leaving.setdefault(name, (order, verdict))
 
+    if leaving:
+        out = _hold_leaving_continuations(
+            out, continuation_orders, leaving, patient, encounter_id=encounter_id, at=ordered_datetime
+        )
     return out
+
+
+def _leaving_entry(leaving: dict[str, tuple[Order, Any]], name: str) -> tuple[str, Order, Any] | None:
+    """``(seed name, kept order, verdict)`` of the drug ``name`` names among ``leaving``
+    (catalog identity, ``same_drug``), or None."""
+    for seed_name, (keeper, verdict) in leaving.items():
+        if seed_name == name or same_drug(seed_name, name):
+            return seed_name, keeper, verdict
+    return None
+
+
+def _hold_leaving_continuations(
+    out: list[Order],
+    continuations: list[Order],
+    leaving: dict[str, tuple[Order, Any]],
+    patient: PatientProfile,
+    *,
+    encounter_id: str,
+    at: datetime,
+) -> list[Order]:
+    """``out`` without the continuation orders of the seed drugs that left (Issue #4258),
+    whichever came first in the pass; each drug's hold is logged once
+    (:func:`_log_admission_yield_hold`). A drug that left with no continuation order in
+    the pass (one an earlier admission hold already kept out) gets no second entry.
+    Draws nothing."""
+    dropped: set[str] = set()
+    held: set[str] = set()
+    for order in continuations:
+        found = _leaving_entry(leaving, order.display_name or "")
+        if found is None:
+            continue
+        seed_name, keeper, verdict = found
+        dropped.add(order.order_id)
+        if seed_name not in held:
+            held.add(seed_name)
+            _log_admission_yield_hold(patient, seed_name, keeper, verdict, encounter_id=encounter_id, at=at)
+    return [o for o in out if o.order_id not in dropped]
 
 
 def log_allergy_skip(

@@ -4072,10 +4072,13 @@ safety_text:
   nsaid_stopped_for_anticoagulation:
     ja: "{complication}に対する治療量の抗凝固療法を開始したため"
     en: "therapeutic anticoagulation started for {complication}"
-  # Issue #4249: the reason of that stop in the safety log.
+  # Issue #4249: the reason of that stop in the safety log. Issue #4258: also
+  # the reason of the admission hold of a home NSAID, where the anticoagulant
+  # may be a protocol's VTE prophylaxis, so the reason does not say
+  # "therapeutic".
   nsaid_stopped_for_started_anticoagulant:
-    ja: "{drug}による治療量の抗凝固療法を開始したため"
-    en: "therapeutic anticoagulation with {drug} started"
+    ja: "{drug}による抗凝固療法を開始したため"
+    en: "anticoagulation with {drug} started"
   anticoagulant_withheld_for_bleeding:
     ja: "{complication}の合併中で出血リスクが高く抗凝固療法を行わないため"
     en: "active {complication}, which rules out therapeutic anticoagulation"

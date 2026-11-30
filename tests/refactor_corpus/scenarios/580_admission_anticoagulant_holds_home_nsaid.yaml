@@ -1,0 +1,15 @@
+# The admission drug-safety gate keeps the anticoagulant (Issue #4258): JP
+# pulmonary embolisms of patients with knee osteoarthritis. The seventh patient
+# is the first whose derived home medications include celecoxib (an NSAID);
+# its admission heparin and warfarin are ordered and the home celecoxib is held
+# with the anticoagulant-plus-nsaid rule's reason instead of the anticoagulants
+# being rejected. JP only: the US cohort of the issue showed no such stay.
+id: admission_anticoagulant_holds_home_nsaid
+countries: [JP]
+disease: pulmonary_embolism
+severity: moderate
+archetype: smooth_recovery
+count: 7
+patient: {age: 72, sex: F, chronic_conditions: [M17]}
+expect:
+  JP: [drug_safety_gate.admission_yield.held.anticoagulant_plus_nsaid]
