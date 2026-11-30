@@ -2750,7 +2750,7 @@
 </tr>
 <tr>
 <td>定時から外れて行う初回投与 (STAT オーダーの初回投与、経口への切り替えの開始 (Issue #4088)、その日の定時枠がすべてオーダー時刻より前のオーダーのオーダー 30-60 分後の初回投与) の重複回避の時間 (<code>MAR_STAT_DUPLICATE_AVOIDANCE_WINDOW_SEC</code>、90 分。初回投与の後は、投与間隔の半分がそれより長ければその長さ。Issue #4109) 内にある定時枠は、その日にも翌日にも投与しない (Issue #4106)。夜遅くに書かれたオーダー (23:31 のエスカレーションの抗菌薬、22:17 の昇圧薬の持続静注) は初回投与が深夜 0 時の直前または直後になり、翌日の 0:00 の枠をその横で投与しない。通常の投与は次の枠から続く。初回投与の時刻はオーダーのハッシュで、定時枠は乱数を引かないので、どの乱数列も動かない。</td>
-<td><code>medication_pipeline.py</code> (<code>_first_dose_time</code>、<code>_generate_mar</code>)、定数 <code>simulator/_mar_thresholds.py::MAR_STAT_DUPLICATE_AVOIDANCE_WINDOW_SEC</code></td>
+<td><code>modules/order/mar_schedule.py</code> (<code>first_dose_time</code>)、<code>medication_pipeline.py</code> (<code>_generate_mar</code>)、定数 <code>modules/order/_mar_thresholds.py::MAR_STAT_DUPLICATE_AVOIDANCE_WINDOW_SEC</code></td>
 <td><code>tests/unit/simulator/test_first_dose_window_next_day_4106.py</code></td>
 </tr>
 <tr>
@@ -2765,7 +2765,7 @@
 </tr>
 <tr>
 <td>定時から外れて行う初回投与 (STAT の初回投与、その日の定時枠がすべてオーダー時刻より前のオーダーの初回投与、切り替えの開始時の初回投与: <code>first_dose_at_start</code>、導入期間のあとの経口薬 (Issue #4088)、経口への切り替え (Issue #4104)) のあと、同じオーダーの次の定時投与はオーダーの投与間隔で間隔をあける (Issue #4109)。初回投与のあと投与間隔の半分以内にある定時枠は、初回投与の日にも翌日にも投与せず、その次の枠から通常の投与を再開する。06:26 に STAT で初回投与した 1 日 1 回の薬は 08:00 には再投与せず、翌朝に投与する。投与間隔は定時枠を作るのと同じもの: 1 日より長い投与頻度の間隔、カタログの <code>scheduled_interval_hours</code>、なければ 24 時間を処方の 1 日あたりの回数で割った時間 (q2h のオーダーや持続静注は 4 時間ごとの枠に記録されるが、処方の間隔を使う)、なければ既定の枠。上の行の 90 分 (<code>MAR_STAT_DUPLICATE_AVOIDANCE_WINDOW_SEC</code>) を下限とするので、3 時間より短い間隔では 90 分のままで、初回投与の前 90 分以内の枠も引き続き投与しない。時間は予定時刻どうし (初回投与の時刻と枠の定時の時刻) で測り、ゆらぎを加えた記録時刻では測らない。割合 (<code>MAR_FIRST_DOSE_SPACING_FRACTION_OF_INTERVAL</code>、0.5) は出典に基づく値ではなくモデル上の選択である: 定時から外れた投与のあとに予定を組み直す看護の運用 (前回の投与から投与間隔の半分より早く来る投与は省く) をモデル化したもの。このため、そうしたオーダーの初日は投与回数が頻度より 1 回少ないことがある。この規則は一つのオーダーの投与どうしの間隔だけを決める: 負荷投与とともに書かれた維持投与のオーダー (Issue #3002) は別のオーダーで、定時から外れた初回投与がなく、最初の枠 (負荷投与の翌日) をそのまま投与する。添付文書が初回投与量を定める腎機能調整の抗菌薬 (<code>first_dose_unchanged</code>、Issue #3961 / #3971) は、オーダーの日には記載された自身の規則 (1 日に複数回の区分では、その日の後の枠を調整後の用量で投与する) に従い、時間は 90 分だけを使う: 米国のアズトレオナム 2 g を 16:48 に STAT で投与し、20:00 に 1 g を投与する。乱数は引かない: 投与しない枠はどの乱数列も動かさない。</td>
-<td><code>medication_pipeline.py</code> (<code>first_dose_spacing_sec</code>、<code>_generate_mar</code>)、定数 <code>simulator/_mar_thresholds.py</code> (<code>MAR_FIRST_DOSE_SPACING_FRACTION_OF_INTERVAL</code>、<code>MAR_STAT_DUPLICATE_AVOIDANCE_WINDOW_SEC</code>)</td>
+<td><code>modules/order/mar_schedule.py</code> (<code>first_dose_spacing_sec</code>)、<code>medication_pipeline.py</code> (<code>_generate_mar</code>)、定数 <code>modules/order/_mar_thresholds.py</code> (<code>MAR_FIRST_DOSE_SPACING_FRACTION_OF_INTERVAL</code>、<code>MAR_STAT_DUPLICATE_AVOIDANCE_WINDOW_SEC</code>)</td>
 <td><code>tests/unit/simulator/test_first_dose_spacing_by_interval_4109.py</code></td>
 </tr>
 <tr>

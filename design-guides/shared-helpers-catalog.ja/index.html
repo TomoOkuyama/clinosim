@@ -3226,6 +3226,10 @@
 <td><code>clinosim/modules/document/narrative/renderers/_shared_helpers.py</code> <code>ordered_chronic_conditions(ctx)</code></td>
 <td>記録に書く慢性疾患の問題リスト。全疾患を、その受診・入院自体の疾患を先頭にして返す。</td>
 </tr>
+<tr>
+<td><code>clinosim/modules/order/mar_schedule.py</code> <code>admin_hours_from_frequency(freq_per_day)</code> / <code>first_dose_time(order, day, admission_time, *, given_from, order_day, admin_hours, patient_id)</code> / <code>first_dose_delay_min(patient_id, order_id, kind)</code> / <code>first_dose_spacing_sec(interval_hours)</code> / <code>start_day(order, admission_time)</code> / <code>given_dose_text(order, patient, weight_kg=None)</code> / <code>prn_category(drug_name)</code> / <code>is_triggered_prn(order)</code></td>
+<td>MAR の投与時刻枠: 処方の頻度の投与時刻の枠、定時から外れた初回投与 (オーダーのハッシュで、乱数は引かない)、その後の間隔、投与記録に書く用量、定時オーダーを最初に投与する入院日、PRN の発動の区分 (Issue #4208)。投薬パイプラインからそのまま移した。</td>
+</tr>
 </tbody>
 </table>
 <p>English counterpart: <a href="../shared-helpers-catalog/"><code>shared-helpers-catalog.md</code></a>.</p>

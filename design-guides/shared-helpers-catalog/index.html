@@ -3381,6 +3381,10 @@
 <td><code>clinosim/modules/document/narrative/renderers/_shared_helpers.py</code> <code>ordered_chronic_conditions(ctx)</code></td>
 <td>The patient's chronic problem list for a note: every condition, the encounter's own problem first.</td>
 </tr>
+<tr>
+<td><code>clinosim/modules/order/mar_schedule.py</code> <code>admin_hours_from_frequency(freq_per_day)</code> / <code>first_dose_time(order, day, admission_time, *, given_from, order_day, admin_hours, patient_id)</code> / <code>first_dose_delay_min(patient_id, order_id, kind)</code> / <code>first_dose_spacing_sec(interval_hours)</code> / <code>start_day(order, admission_time)</code> / <code>given_dose_text(order, patient, weight_kg=None)</code> / <code>prn_category(drug_name)</code> / <code>is_triggered_prn(order)</code></td>
+<td>The MAR schedule: the admin-hour slots of a prescribed frequency, the first dose given off the schedule (a hash of the order, no random draw) and the spacing that follows it, the dose an administration records, the first hospital day of a scheduled order and the PRN trigger class (Issue #4208). Moved verbatim from the medication pipeline.</td>
+</tr>
 </tbody>
 </table>
 <p>Japanese counterpart: <a href="../shared-helpers-catalog.ja/"><code>shared-helpers-catalog.ja.md</code></a>.</p>
