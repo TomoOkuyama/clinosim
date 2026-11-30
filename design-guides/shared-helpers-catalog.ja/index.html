@@ -2963,10 +2963,6 @@
 <td>発注済みオーダーの許容性高血圧の期間と、期間内で収縮期血圧が上限未満のときの降圧薬の保留理由。</td>
 </tr>
 <tr>
-<td><code>clinosim/simulator/encounter_setup.py</code> <code>clamp_to_window(when, start, end)</code></td>
-<td>基準時刻に乱数オフセットを足した配置時刻を、抽選の後でエンカウンターの期間内に収める。オーダーがエンカウンター開始より前の日時にならない (<code>end</code> が None なら上限なし)。</td>
-</tr>
-<tr>
 <td><code>clinosim/simulator/encounter_setup.py</code> <code>extend_visit_to_procedures(encounter, procedures)</code></td>
 <td>受診が最後の処置の終了まで続くよう延長する。</td>
 </tr>
@@ -3109,6 +3105,10 @@
 <tr>
 <td><code>clinosim/modules/critical_care/oxygen_therapy.py</code> <code>o2_target(disease_id)</code> / <code>o2_for(spo2, disease_id, rng)</code> / <code>spo2_on_oxygen(room_air_spo2, flow, state, disease_id)</code></td>
 <td>室内気 SpO2 の 1 測定に対する酸素療法: 酸素を始める目標値、それを下回る測定の流量とデバイス (呼び出し側の generator から 1 回引く)、その流量で記録する SpO2。バイタルのループと終末期経過は結果を <code>OxygenCourse.resolve</code> に渡す (Issue #4188)。</td>
+</tr>
+<tr>
+<td><code>clinosim/modules/encounter/timing.py</code> <code>EncounterWindow(start, end=None)</code> / <code>place_in_window(when, window, policy="clamp")</code></td>
+<td>基準時刻に乱数オフセットを足した時刻を、抽選の後でエンカウンターの期間内に置く。オーダーがエンカウンター開始より前の日時にならない: <code>clamp</code> は始点 (閉じた終点があればその終点) に留め、動かした回数を <code>encounter.window.clamped</code> として数える (<code>end</code> が None なら上限なし)。</td>
 </tr>
 </tbody>
 </table>

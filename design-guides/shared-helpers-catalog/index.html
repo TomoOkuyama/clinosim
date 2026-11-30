@@ -3118,10 +3118,6 @@
 <td>The permissive-hypertension windows of the placed orders and the hold reason of an antihypertensive dose that falls in one while the systolic pressure is below the limit.</td>
 </tr>
 <tr>
-<td><code>clinosim/simulator/encounter_setup.py</code> <code>clamp_to_window(when, start, end)</code></td>
-<td>Holding a placement time (anchor plus a drawn offset) inside its encounter window after the draw, so an order is never dated before the encounter starts (<code>end</code> None: open).</td>
-</tr>
-<tr>
 <td><code>clinosim/simulator/encounter_setup.py</code> <code>extend_visit_to_procedures(encounter, procedures)</code></td>
 <td>Extending a visit so it lasts at least until its last procedure ends.</td>
 </tr>
@@ -3264,6 +3260,10 @@
 <tr>
 <td><code>clinosim/modules/critical_care/oxygen_therapy.py</code> <code>o2_target(disease_id)</code> / <code>o2_for(spo2, disease_id, rng)</code> / <code>spo2_on_oxygen(room_air_spo2, flow, state, disease_id)</code></td>
 <td>The oxygen therapy of one room-air SpO2 reading: the target below which oxygen starts, the flow and device of a reading below it (one draw from the caller's generator) and the SpO2 recorded on a flow; the vital-sign loop and the terminal course pass the result to <code>OxygenCourse.resolve</code> (Issue #4188).</td>
+</tr>
+<tr>
+<td><code>clinosim/modules/encounter/timing.py</code> <code>EncounterWindow(start, end=None)</code> / <code>place_in_window(when, window, policy="clamp")</code></td>
+<td>Placing a time (an anchor plus a drawn offset) in its encounter window after the draw, so an order is never dated before the encounter starts: <code>clamp</code> holds it at the start (or at a closed end) and counts the move as <code>encounter.window.clamped</code> (<code>end</code> None: open).</td>
 </tr>
 </tbody>
 </table>

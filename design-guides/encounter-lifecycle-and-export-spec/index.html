@@ -2488,8 +2488,8 @@
 <td><code>tests/unit/simulator/test_procedures_in_encounter_2863.py</code></td>
 </tr>
 <tr>
-<td>An order is never dated before the start of its encounter (the ED arrival for a stay admitted through the ED). A placement time drawn as an anchor plus a normal offset is held at the window start after the draw, so the random stream does not change; <code>clamp_to_window</code> enforces it at generation, at the ED lab, imaging and treatment orders and at the admission work-up orders (Issue #3957).</td>
-<td><code>simulator/encounter_setup.py::clamp_to_window</code></td>
+<td>An order is never dated before the start of its encounter (the ED arrival for a stay admitted through the ED). A placement time drawn as an anchor plus a normal offset is held at the window start after the draw, so the random stream does not change; <code>encounter.timing.place_in_window</code> enforces it at generation, at the ED lab, imaging and treatment orders and at the admission work-up orders (Issue #3957).</td>
+<td><code>modules/encounter/timing.py::place_in_window</code></td>
 <td><code>tests/unit/test_orders_not_before_encounter_start_3957.py</code></td>
 </tr>
 <tr>
@@ -2652,7 +2652,7 @@
 <td><code>tests/unit/modules/triage/test_ed_phase_window_4137.py</code></td>
 </tr>
 <tr>
-<td>The id of the synthesized ED encounter of a via-ED admission, <code>{inpatient encounter id}-ED</code>, is built in one place: <code>triage.engine.ed_bridge_encounter_id(inpatient_encounter_id)</code>. The FHIR bridge re-attribution (<code>ed_reattribution.py</code>) and the document engine call it; no other file under <code>clinosim/</code> spells the <code>-ED</code> suffix of that id (the <code>COND-...-ED</code> condition id is a different id). The writer of <code>admit_source_encounter_id</code> in <code>simulator/inpatient.py</code> is a named exception in the guard test until it is switched (Issue #4196).</td>
+<td>The id of the synthesized ED encounter of a via-ED admission, <code>{inpatient encounter id}-ED</code>, is built in one place: <code>triage.engine.ed_bridge_encounter_id(inpatient_encounter_id)</code>. The FHIR bridge re-attribution (<code>ed_reattribution.py</code>) and the document engine call it; no other file under <code>clinosim/</code> spells the <code>-ED</code> suffix of that id (the <code>COND-...-ED</code> condition id is a different id; Issue #4196).</td>
 <td><code>modules/triage/engine.py::ed_bridge_encounter_id</code></td>
 <td><code>tests/unit/modules/triage/test_ed_bridge_encounter_id_4196.py</code></td>
 </tr>
@@ -2665,6 +2665,11 @@
 <td>The builders of the lab Observation and DiagnosticReport, the microbiology Observations and report, the blood-type Observations and report, the ImagingStudy, the radiology DiagnosticReport and imaging-report Composition, the MedicationAdministration, the Procedure (CIF procedure and procedure order) and the ED note / ED triage note Composition and DocumentReference set their encounter themselves, through <code>attributed_encounter_id(attribution, encounter_id, resource_type, clinical_time, doc_type)</code> with the clinical time they emit (the walker's precedence: the collection / effective time, the study start, the administration time, the procedure start); the re-attribution walker rewrites none of them, and the document walker (<code>reattribute_encounter_to_ed_bridge</code>, which never fired because the document engine writes both ED notes on the bridge in the CIF) is removed. The MedicationRequest and the ServiceRequest are still moved by the walker, which also names the ED physician as their requester (<code>_name_ed_physician_as_requester</code>): its requester carries no <code>display</code> because the walker runs after the Practitioner display fill of <code>_finalize_resource</code>, so a builder cannot set it with identical output (Issue #4193).</td>
 <td><code>fhir_r4/lib/ed_reattribution.py::attributed_encounter_id</code> and the builders named</td>
 <td><code>tests/unit/output/test_builder_encounter_attribution_4193.py</code></td>
+</tr>
+<tr>
+<td>A timed item of an encounter is placed in its window by one helper: <code>encounter.timing.place_in_window(when, window, policy="clamp")</code> with <code>EncounterWindow(start, end=None)</code> (<code>end</code> None: open). <code>clamp</code> holds a time before the start at the start and a time after a closed end at the end, after the draw, and counts each moved time as the fired counter <code>encounter.window.clamped</code>; it replaces <code>clamp_to_window</code> of <code>simulator/encounter_setup.py</code> with the same results at the ED lab, imaging and treatment orders, the admission work-up orders and the co-disease orders. Only <code>clamp</code> is implemented; another placement policy is added with its first caller. The admission writes <code>admit_source_encounter_id</code> with <code>triage.engine.ed_bridge_encounter_id</code> (the row above), which leaves no exception in that row's guard test (Issue #4202).</td>
+<td><code>modules/encounter/timing.py::place_in_window</code></td>
+<td><code>tests/unit/modules/encounter/test_encounter_window_4202.py</code>, <code>tests/unit/modules/triage/test_ed_bridge_encounter_id_4196.py</code></td>
 </tr>
 </tbody>
 </table>

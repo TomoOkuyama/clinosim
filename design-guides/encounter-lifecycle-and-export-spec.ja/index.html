@@ -2488,8 +2488,8 @@
 <td><code>tests/unit/simulator/test_procedures_in_encounter_2863.py</code></td>
 </tr>
 <tr>
-<td>オーダーは、その受診の開始より前の日時にしない(救急経由の入院では救急の到着時刻)。基準時刻に正規乱数のオフセットを足して決める配置時刻は、抽選の後で期間の始点に留めるので、乱数列は変わらない。<code>clamp_to_window</code> が生成時にこれを守り、救急の検査・画像・治療オーダーと入院時のワークアップオーダーで使う (Issue #3957)。</td>
-<td><code>simulator/encounter_setup.py::clamp_to_window</code></td>
+<td>オーダーは、その受診の開始より前の日時にしない(救急経由の入院では救急の到着時刻)。基準時刻に正規乱数のオフセットを足して決める配置時刻は、抽選の後で期間の始点に留めるので、乱数列は変わらない。<code>encounter.timing.place_in_window</code> が生成時にこれを守り、救急の検査・画像・治療オーダーと入院時のワークアップオーダーで使う (Issue #3957)。</td>
+<td><code>modules/encounter/timing.py::place_in_window</code></td>
 <td><code>tests/unit/test_orders_not_before_encounter_start_3957.py</code></td>
 </tr>
 <tr>
@@ -2652,7 +2652,7 @@
 <td><code>tests/unit/modules/triage/test_ed_phase_window_4137.py</code></td>
 </tr>
 <tr>
-<td>ED 経由の入院の合成 ED Encounter の id <code>{入院の encounter id}-ED</code> は 1 か所で作る: <code>triage.engine.ed_bridge_encounter_id(inpatient_encounter_id)</code>。FHIR ブリッジの付け替え (<code>ed_reattribution.py</code>) と document engine がこれを呼び、<code>clinosim/</code> 配下のほかのファイルはこの id の <code>-ED</code> 接尾辞を書かない (<code>COND-...-ED</code> の Condition id は別の id)。<code>simulator/inpatient.py</code> の <code>admit_source_encounter_id</code> の書き込みは、切り替えるまでガードテストの名前付き例外 (Issue #4196)。</td>
+<td>ED 経由の入院の合成 ED Encounter の id <code>{入院の encounter id}-ED</code> は 1 か所で作る: <code>triage.engine.ed_bridge_encounter_id(inpatient_encounter_id)</code>。FHIR ブリッジの付け替え (<code>ed_reattribution.py</code>) と document engine がこれを呼び、<code>clinosim/</code> 配下のほかのファイルはこの id の <code>-ED</code> 接尾辞を書かない (<code>COND-...-ED</code> の Condition id は別の id。Issue #4196)。</td>
 <td><code>modules/triage/engine.py::ed_bridge_encounter_id</code></td>
 <td><code>tests/unit/modules/triage/test_ed_bridge_encounter_id_4196.py</code></td>
 </tr>
@@ -2665,6 +2665,11 @@
 <td>検査の Observation と DiagnosticReport、微生物の Observation とレポート、血液型の Observation とレポート、ImagingStudy、画像の DiagnosticReport と画像検査報告書 Composition、MedicationAdministration、Procedure (CIF の処置と処置オーダー)、ED 記録 / トリアージ記録の Composition と DocumentReference の builder は、自身が出力する臨床時刻 (walker と同じ優先順: 採取 / effective 時刻、検査の開始、投与時刻、処置の開始) を渡して <code>attributed_encounter_id(attribution, encounter_id, resource_type, clinical_time, doc_type)</code> で encounter を自ら設定する。付け替え walker はこれらを書き換えず、文書の walker (<code>reattribute_encounter_to_ed_bridge</code>。document engine が両方の ED 記録を CIF で bridge に書くため発火しなかった) は削除した。MedicationRequest と ServiceRequest は引き続き walker が移し、requester を ED 医師にする (<code>_name_ed_physician_as_requester</code>)。walker は <code>_finalize_resource</code> の Practitioner display 補完の後に走るためその requester には <code>display</code> が無く、builder が同じ出力で設定することはできない (Issue #4193)。</td>
 <td><code>fhir_r4/lib/ed_reattribution.py::attributed_encounter_id</code> と上記の builder</td>
 <td><code>tests/unit/output/test_builder_encounter_attribution_4193.py</code></td>
+</tr>
+<tr>
+<td>受診の時刻を持つ項目は 1 つのヘルパで期間の中に置く: <code>encounter.timing.place_in_window(when, window, policy="clamp")</code> と <code>EncounterWindow(start, end=None)</code> (<code>end</code> が None なら上限なし)。<code>clamp</code> は抽選の後で、始点より前の時刻を始点に、閉じた終点より後の時刻を終点に留め、動かした回数を fired counter <code>encounter.window.clamped</code> として数える。<code>simulator/encounter_setup.py</code> の <code>clamp_to_window</code> を同じ結果で置き換え、救急の検査・画像・治療オーダー、入院時のワークアップオーダー、併存疾患のオーダーで使う。実装する方針は <code>clamp</code> だけで、ほかの配置方針は最初の呼び出し元と一緒に加える。入院は <code>admit_source_encounter_id</code> を <code>triage.engine.ed_bridge_encounter_id</code> (上の行) で書くので、上の行のガードテストに例外は残らない (Issue #4202)。</td>
+<td><code>modules/encounter/timing.py::place_in_window</code></td>
+<td><code>tests/unit/modules/encounter/test_encounter_window_4202.py</code>、<code>tests/unit/modules/triage/test_ed_bridge_encounter_id_4196.py</code></td>
 </tr>
 </tbody>
 </table>
