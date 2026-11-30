@@ -5,7 +5,7 @@
 # and applied in the inpatient daily loop (simulator/daily_loop.py):
 #
 #   - Wean. At the start of each hospital day the running vasopressor and
-#     inotrope infusions (the `trigger_classes` of vasoactive_hold.yaml, given
+#     inotrope infusions (the `trigger_classes` of drug_safety's vasoactive_hold.yaml, given
 #     as continuous infusions) are stopped together when, over the
 #     `stable_hours` before, every blood pressure recorded has a mean arterial
 #     pressure of at least `map_target_mmhg`, at least `min_bp_readings` were

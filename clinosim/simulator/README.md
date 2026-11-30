@@ -315,7 +315,6 @@ Reference data (`reference_data/`, 16 YAMLs):
   reference_data/diagnosis_rules.yaml         diagnosis-coding rules (diagnosis_rules.py)
   reference_data/renal_medication_rules.yaml  renal dosing rules (medication_pipeline.py, discharge_rx.py)
   reference_data/sleep_study.yaml             AHI severity bands of the polysomnography result (sleep_study.py)
-  reference_data/vasoactive_hold.yaml         drugs held during vasopressor / inotrope infusions (medication_pipeline.py)
   reference_data/vasopressor_initiation.yaml  starting a vasopressor from low pressure after fluids (vasopressor_initiation.py)
   reference_data/vasoactive_weaning.yaml      vasopressor / inotrope weaning and the discharge gate after it (vasoactive_support.py)
   reference_data/outpatient_order_timing.yaml when an outpatient order is placed inside its visit (outpatient_order_timing.py)

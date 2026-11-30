@@ -31,12 +31,11 @@ from pathlib import Path
 from typing import Any, Literal, NamedTuple
 
 import numpy as np
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field
 
 from clinosim import determinism
-from clinosim.codes.drugs import all_drug_ids, drug_classes, drug_key, drug_ref, get_drug, same_drug
+from clinosim.codes.drugs import drug_classes, drug_key, drug_ref, get_drug, same_drug
 from clinosim.countries import country_slot, lang_for
-from clinosim.datafiles import load_data_yaml
 from clinosim.fired_counters import count
 from clinosim.locale.free_text import localize_drug_name
 from clinosim.locale.i18n import t
@@ -44,6 +43,7 @@ from clinosim.locale.loader import hold_reason_display, load_medication_hold_rea
 from clinosim.locale.localized import localized_field
 from clinosim.modules.drug_safety.hyperkalemia import PotassiumHold
 from clinosim.modules.drug_safety.mar_holds import MarHolds, mar_hold_flags, mar_hold_reason
+from clinosim.modules.drug_safety.vasoactive_hold import vasoactive_hold_reason, vasoactive_infusions
 from clinosim.modules.observation.order_routing import lab_analytes, lab_order_targets, placed_lab_analytes
 from clinosim.modules.order.pediatric_dose import ChildDosing, dose_orders_for_child
 from clinosim.modules.order.permissive_hypertension import permissive_hold_reason, permissive_windows
@@ -243,86 +243,6 @@ def apply_vital_holds(
         )
         if reason:
             mar.status, mar.hold_reason, mar.actual_datetime = "held", reason, None
-
-
-class VasoactiveHoldRules(BaseModel):
-    """Schema of ``reference_data/vasoactive_hold.yaml`` (Issue #3233)."""
-
-    model_config = ConfigDict(extra="forbid", frozen=True)
-
-    trigger_classes: tuple[str, ...] = Field(min_length=1)
-    held_classes: tuple[str, ...] = Field(min_length=1)
-    reason: str = Field(min_length=1)
-
-    @field_validator("trigger_classes", "held_classes")
-    @classmethod
-    def _catalog_classes(cls, v: tuple[str, ...]) -> tuple[str, ...]:
-        known = {c for d in all_drug_ids() for c in drug_classes(d)}
-        unknown = sorted(set(v) - known)
-        if unknown:
-            raise ValueError(f"drug classes {unknown} are not classes of any catalog drug")
-        return v
-
-    @field_validator("reason")
-    @classmethod
-    def _localized_reason(cls, v: str) -> str:
-        from clinosim.locale.loader import load_medication_hold_reasons
-
-        if v not in load_medication_hold_reasons():
-            raise ValueError(f"reason {v!r} is not in medication_hold_reasons.yaml")
-        return v
-
-
-@functools.cache
-def vasoactive_hold_rules() -> VasoactiveHoldRules:
-    """The validated vasopressor / inotrope hold rules."""
-    return VasoactiveHoldRules.model_validate(
-        load_data_yaml(Path(__file__).resolve().parent / "reference_data" / "vasoactive_hold.yaml")
-    )
-
-
-def is_vasoactive_infusion(order: Order) -> bool:
-    """A vasopressor / inotrope order (``trigger_classes``) given as a
-    continuous infusion — not an oral vasopressor, a one-time dose or a
-    ``DISCONTINUE:`` marker."""
-    from clinosim.modules.order.absolute_dose import is_continuous_infusion
-
-    if order.order_type != OrderType.MEDICATION or order.single_dose:
-        return False
-    if is_stop_marker(order):
-        count("stop_marker.is_vasoactive_infusion.marker")
-        return False
-    if not set(vasoactive_hold_rules().trigger_classes) & set(drug_classes(order.drug_id or order.display_name)):
-        return False
-    return is_continuous_infusion(order.frequency or "", order.display_name or "")
-
-
-def vasoactive_infusions(orders: Iterable[Order]) -> tuple[tuple[datetime, datetime | None], ...]:
-    """``(start, end)`` of every placed vasopressor / inotrope order that runs
-    as a continuous infusion (``trigger_classes``): from its order time, or
-    ``administer_from`` when later, to its end time (``None`` = still
-    running)."""
-    out: list[tuple[datetime, datetime | None]] = []
-    for o in orders:
-        if o.status != OrderStatus.PLACED or not is_vasoactive_infusion(o):
-            continue
-        start = max(o.ordered_datetime, o.administer_from) if o.administer_from else o.ordered_datetime
-        out.append((start, o.end_datetime))
-    return tuple(out)
-
-
-def vasoactive_hold_reason(
-    drug: str, at: datetime, infusions: Iterable[tuple[datetime, datetime | None]]
-) -> str | None:
-    """The hold reason of a dose of ``drug`` scheduled at ``at`` when it is in
-    ``held_classes`` and a vasopressor / inotrope infusion runs then, else
-    None (Issue #3233)."""
-    rules = vasoactive_hold_rules()
-    if not set(rules.held_classes) & set(drug_classes(drug)):
-        return None
-    if any(start <= at and (end is None or at < end) for start, end in infusions):
-        return rules.reason
-    return None
 
 
 def _log_disease_medication_hold(

@@ -45,8 +45,11 @@ rule engine によって 0 件に低減する。薬剤 × 疾患状態
   チェックが理由になる。`MarHolds` (持続静注、昇圧薬の規則、カリウムによる
   休薬、AKI の経過、乳酸の経過) は `_generate_mar` の呼び出しごとに 1 回作り、
   `mar_hold_flags(drug, holds)` (その薬を保留しうるチェック) はオーダーごとに
-  1 回評価する。昇圧薬の規則とその YAML は `simulator/medication_pipeline.py`
-  に残り、引数で渡す (`MarHolds.vasoactive_rule`)。RNG は消費しない。
+  1 回評価する。昇圧薬の規則はここが持ち (`vasoactive_hold.py`、Issue #4209:
+  `vasoactive_infusions`、`vasoactive_hold_reason`、`is_vasoactive_infusion`、
+  `vasoactive_hold_rules`。YAML は `reference_data/vasoactive_hold.yaml`、
+  model は `VasoactiveHoldRules`)、呼び出し側が引数で渡す
+  (`MarHolds.vasoactive_rule`)。RNG は消費しない。
 - 代替薬 substitution: Issue #437 の dead-data `alternative_*` block
   を revive + 新規 `modules/drug_safety/reference_data/drug_substitution.yaml`。
 - CIF trace (`PatientProfile.safety_skip_log`)。
@@ -142,6 +145,8 @@ drug_safety.japanese_display("Aspirin")   # → "アスピリン"
 MAR の保留チェックは再 export せず、サブモジュールから import する
 (`from clinosim.modules.drug_safety.mar_holds import MarHolds,
 mar_hold_flags, mar_hold_reason`。ほかに `MarHoldFlags`)。
+`from clinosim.modules.drug_safety.vasoactive_hold import
+is_vasoactive_infusion, vasoactive_hold_reason, vasoactive_infusions` も同様。
 サブモジュール `hyperkalemia.py` は直接 import する。入院日ごとの対応
 (Issue #4140) は
 `respond_to_hyperkalemia(results, day_results, *, hold, last_day, day,
@@ -241,6 +246,10 @@ YAML 6 ファイル + 薬剤カタログ:
   Association 2020 急性高カリウム血症ガイドライン)、休薬する class
   (`acei`、`arb`、`diuretic.k_sparing`)、US / JP の治療オーダーセット
   (Issue #2981)。オーダー時刻のオフセットは `_hyperkalemia_thresholds.py`。
+- `reference_data/vasoactive_hold.yaml` — 持続静注が投与保留の契機になる
+  `trigger_classes` (昇圧薬・強心薬)、持続静注の間保留する `held_classes`、
+  `reason` (`locale/shared/medication_hold_reasons.yaml` のキー)。
+  `vasoactive_hold.py` の `VasoactiveHoldRules` で検証する (Issue #3233, #4209)。
 
 各ファイルは load 時に `_models.py` の `extra="forbid"` Pydantic
 model (`ContraindicationsFile`, `DiseaseContraindicationsFile`,
@@ -264,6 +273,7 @@ clinosim/modules/drug_safety/
 ├── demographic.py         # check_demographic_gate + DemographicVerdict
 ├── hyperkalemia.py        # K による休薬 + 高カリウム血症オーダーセット (Issue #2981)
 ├── mar_holds.py           # MAR の投与保留: MarHolds + mar_hold_reason (Issue #4135)
+├── vasoactive_hold.py     # 昇圧薬・強心薬の投与保留: 規則 model、持続静注、理由 (Issue #4209)
 ├── _hyperkalemia_thresholds.py  # オーダー時刻のオフセット
 ├── _models.py             # reference YAML 6 種の Pydantic model
 ├── audit.py               # audit_drug_safety(patients) → list[AuditFinding]
@@ -274,6 +284,7 @@ clinosim/modules/drug_safety/
 │   ├── allergy_contraindications.yaml
 │   ├── drug_substitution.yaml
 │   ├── hyperkalemia_response.yaml
+│   ├── vasoactive_hold.yaml
 │   ├── README.md          # YAML スキーマ
 │   └── README.ja.md
 ├── README.md

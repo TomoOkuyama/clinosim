@@ -51,9 +51,11 @@ drug-vs-age/sex (`check_demographic_gate`) and drug-vs-recorded-allergy
   gives the reason. `MarHolds` (infusions, the vasoactive rule, the
   potassium hold, the AKI course, the lactate course) is built once per
   `_generate_mar` call; `mar_hold_flags(drug, holds)` (which checks can hold
-  the drug) is evaluated once per order. The vasoactive rule and its YAML
-  stay in `simulator/medication_pipeline.py` and are passed in
-  (`MarHolds.vasoactive_rule`). No RNG.
+  the drug) is evaluated once per order. The vasoactive rule is owned here
+  (`vasoactive_hold.py`, Issue #4209: `vasoactive_infusions`,
+  `vasoactive_hold_reason`, `is_vasoactive_infusion`, `vasoactive_hold_rules`;
+  YAML `reference_data/vasoactive_hold.yaml`, model `VasoactiveHoldRules`) and
+  the caller passes it in (`MarHolds.vasoactive_rule`). No RNG.
 - Alternative substitution: revives Issue #437 dead-data `alternative_*`
   blocks in disease YAML + new `modules/drug_safety/reference_data/drug_substitution.yaml`
   generic pool.
@@ -155,7 +157,9 @@ medications); types
 
 The MAR hold checks are imported from their submodule
 (`from clinosim.modules.drug_safety.mar_holds import MarHolds,
-mar_hold_flags, mar_hold_reason`; also `MarHoldFlags`), not re-exported.
+mar_hold_flags, mar_hold_reason`; also `MarHoldFlags`), not re-exported;
+likewise `from clinosim.modules.drug_safety.vasoactive_hold import
+is_vasoactive_infusion, vasoactive_hold_reason, vasoactive_infusions`.
 The submodule `hyperkalemia.py` is imported directly. Its inpatient day
 response (Issue #4140) is
 `respond_to_hyperkalemia(results, day_results, *, hold, last_day, day,
@@ -262,6 +266,11 @@ Six YAML files plus the drug catalog:
   held classes (`acei`, `arb`, `diuretic.k_sparing`) and the US / JP
   treatment order sets (Issue #2981). The order-timing offset lives in
   `_hyperkalemia_thresholds.py`.
+- `reference_data/vasoactive_hold.yaml` — the `trigger_classes` (vasopressor /
+  inotrope) whose continuous infusion starts the dose hold, the
+  `held_classes` held while one runs, and the `reason` (a key of
+  `locale/shared/medication_hold_reasons.yaml`), validated by
+  `VasoactiveHoldRules` in `vasoactive_hold.py` (Issue #3233, #4209).
 
 Each file is validated at load by an `extra="forbid"` Pydantic model
 in `_models.py` (`ContraindicationsFile`,
@@ -286,6 +295,7 @@ clinosim/modules/drug_safety/
 ├── demographic.py         # check_demographic_gate + DemographicVerdict
 ├── hyperkalemia.py        # potassium hold + hyperkalemia order set (Issue #2981)
 ├── mar_holds.py           # MAR dose holds: MarHolds + mar_hold_reason (Issue #4135)
+├── vasoactive_hold.py     # vasoactive dose hold: rules model, infusions, reason (Issue #4209)
 ├── _hyperkalemia_thresholds.py  # order-timing offset
 ├── _models.py             # Pydantic models of the six reference YAMLs
 ├── audit.py               # audit_drug_safety(patients) → list[AuditFinding]
@@ -296,6 +306,7 @@ clinosim/modules/drug_safety/
 │   ├── allergy_contraindications.yaml
 │   ├── drug_substitution.yaml
 │   ├── hyperkalemia_response.yaml
+│   ├── vasoactive_hold.yaml
 │   ├── README.md          # YAML schemas
 │   └── README.ja.md
 ├── README.md              # this file

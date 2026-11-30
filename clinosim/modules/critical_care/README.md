@@ -31,9 +31,9 @@ here (Issue #4000). Everything is RNG-free.
     per-reading oxygen dispatcher (a `_<topic>_thresholds` constants module,
     imported by `simulator/vitals_pipeline.py`, which the boundary rule allows).
 - **Out of scope**: vasoactive support and vasopressor initiation (they stay in
-  `clinosim/simulator/` until the MAR hold chain has its home in
-  [`drug_safety`](../drug_safety/README.md): `vasoactive_support.py` needs
-  `is_vasoactive_infusion`); the lactate course (it stays with the AKI response
+  `clinosim/simulator/`; `vasoactive_support.py` reads
+  `is_vasoactive_infusion` from
+  [`drug_safety`](../drug_safety/README.md)); the lactate course (it stays with the AKI response
   in [`renal`](../renal/README.md) until its own move); the physiological state
   and `perfusion_relative_to_baseline`
   ([`physiology`](../physiology/README.md)); the per-reading oxygen dispatcher

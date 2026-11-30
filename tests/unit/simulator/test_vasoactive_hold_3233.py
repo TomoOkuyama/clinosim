@@ -12,12 +12,14 @@ import numpy as np
 import pytest
 
 from clinosim.locale.loader import hold_reason_display
-from clinosim.simulator.medication_pipeline import (
-    _generate_mar,
-    apply_vital_holds,
+from clinosim.modules.drug_safety.vasoactive_hold import (
     vasoactive_hold_reason,
     vasoactive_hold_rules,
     vasoactive_infusions,
+)
+from clinosim.simulator.medication_pipeline import (
+    _generate_mar,
+    apply_vital_holds,
 )
 from clinosim.types.encounter import MedicationAdministration, Order, OrderStatus, OrderType, VitalSignRecord
 from clinosim.types.patient import BaselineVitals, PatientProfile

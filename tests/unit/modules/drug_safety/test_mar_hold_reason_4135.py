@@ -25,13 +25,13 @@ import clinosim
 from clinosim import fired_counters
 from clinosim.modules.drug_safety.hyperkalemia import PotassiumHold
 from clinosim.modules.drug_safety.mar_holds import MarHoldFlags, MarHolds, mar_hold_flags, mar_hold_reason
-from clinosim.modules.renal.aki_response import AkiCourse, LactateCourse, aki_response_rules
-from clinosim.simulator.medication_pipeline import (
-    _generate_mar,
+from clinosim.modules.drug_safety.vasoactive_hold import (
     vasoactive_hold_reason,
     vasoactive_hold_rules,
     vasoactive_infusions,
 )
+from clinosim.modules.renal.aki_response import AkiCourse, LactateCourse, aki_response_rules
+from clinosim.simulator.medication_pipeline import _generate_mar
 from clinosim.types.encounter import Order, OrderStatus, OrderType
 from clinosim.types.patient import PatientProfile
 

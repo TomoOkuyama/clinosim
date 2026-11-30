@@ -246,7 +246,7 @@ def urosepsis_with_norepinephrine():
 
 
 def test_simulated_stay_weans_norepinephrine_and_observes_before_discharge(urosepsis_with_norepinephrine) -> None:
-    from clinosim.simulator.medication_pipeline import is_vasoactive_infusion
+    from clinosim.modules.drug_safety.vasoactive_hold import is_vasoactive_infusion
 
     checked = 0
     for record in urosepsis_with_norepinephrine.patients:

@@ -26,9 +26,9 @@ device モジュールの抜去規則は ICU 述語と酸素経過をここか�
   - `_oxygen_therapy_thresholds.py` — 測定ごとの酸素デバイス選択の閾値
     (`_<topic>_thresholds` の定数モジュール。`simulator/vitals_pipeline.py` が
     import する。境界規則が許す例外)。
-- **Out of scope**: 昇圧薬・強心薬の離脱と昇圧薬の開始 (MAR の保留チェーンの移動先が
-  [`drug_safety`](../drug_safety/README.ja.md) にできるまで `clinosim/simulator/` に残す:
-  `vasoactive_support.py` は `is_vasoactive_infusion` を要する)、乳酸経過 (専用の移動まで
+- **Out of scope**: 昇圧薬・強心薬の離脱と昇圧薬の開始 (`clinosim/simulator/` に残す。
+  `vasoactive_support.py` は [`drug_safety`](../drug_safety/README.ja.md) の
+  `is_vasoactive_infusion` を読む)、乳酸経過 (専用の移動まで
   [`renal`](../renal/README.ja.md) の AKI 対応と同じファイルに残す)、生理状態と
   `perfusion_relative_to_baseline` ([`physiology`](../physiology/README.ja.md))、測定ごとの
   酸素ディスパッチャ `_o2_for` と酸素下の SpO2 (`simulator/vitals_pipeline.py`)、

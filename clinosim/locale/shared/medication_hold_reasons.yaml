@@ -73,7 +73,7 @@ reasons:
     en: "acute kidney injury / renal impairment"
     ja: "急性腎障害 / 腎機能低下"
   # Issue #3233: the MAR reason of a dose held while a vasopressor or
-  # inotrope infusion runs (simulator/reference_data/vasoactive_hold.yaml).
+  # inotrope infusion runs (modules/drug_safety/reference_data/vasoactive_hold.yaml).
   "On vasopressor or inotrope infusion":
     en: "on vasopressor or inotrope infusion"
     ja: "昇圧薬・強心薬の持続投与中"

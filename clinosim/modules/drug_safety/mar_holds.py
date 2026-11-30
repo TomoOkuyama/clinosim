@@ -7,8 +7,8 @@ checks run in a fixed order and each one that applies counts
 reason recorded is that of the last applying check:
 
 1. ``vasoactive`` — a vasopressor / inotrope infusion runs at the dose and the
-   drug is in the held classes (the rule is passed in by the caller,
-   ``MarHolds.vasoactive_rule``; its YAML still lives with the simulator);
+   drug is in the held classes (the rule is :func:`vasoactive_hold.vasoactive_hold_reason`,
+   passed in by the caller as ``MarHolds.vasoactive_rule``);
 2. ``potassium`` — a hyperkalemia hold: a ``hold_classes`` drug from the
    potassium result on, a ``hold_while_high_classes`` drug while the latest
    potassium is high; the reason is the latest potassium before the dose;

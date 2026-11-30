@@ -234,6 +234,14 @@ Inpatient response to a potassium result (Issue #2981), read by
   on consecutive days at or above the threshold. The dextrose given with
   the insulin is its own entry (`dextrose_50`, 50 mL IV; Issue #3232).
 
+## `vasoactive_hold.yaml`
+
+The vasopressor / inotrope dose hold (Issues #3233, #4209), read by `clinosim.modules.drug_safety.vasoactive_hold` and validated by `VasoactiveHoldRules`:
+
+- `trigger_classes` — catalog classes whose continuous infusion starts the hold (`inotrope`, `vasopressor`).
+- `held_classes` — catalog classes whose scheduled doses are held while one runs (`antihypertensive`, `beta_blocker`, `diuretic`, `nitrate`).
+- `reason` — a key of `locale/shared/medication_hold_reasons.yaml`, which gives its English and Japanese display.
+
 ## Adding a new rule
 
 1. Give the drugs the rule targets their classes in `codes/data/drugs.yaml`.

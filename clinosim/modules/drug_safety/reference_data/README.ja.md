@@ -232,6 +232,14 @@ active 薬と再照合する。最初に conflict の無い entry を採用す�
   繰り返す。インスリンとともに投与するブドウ糖は独立したエントリ
   (`dextrose_50`、50 mL 静注、Issue #3232)。
 
+## `vasoactive_hold.yaml`
+
+昇圧薬・強心薬の投与保留 (Issue #3233, #4209)。`clinosim.modules.drug_safety.vasoactive_hold` が読み、`VasoactiveHoldRules` で検証する:
+
+- `trigger_classes` — 持続静注が保留の契機になるカタログ class (`inotrope`、`vasopressor`)。
+- `held_classes` — 持続静注の間、予定投与を保留するカタログ class (`antihypertensive`、`beta_blocker`、`diuretic`、`nitrate`)。
+- `reason` — `locale/shared/medication_hold_reasons.yaml` のキー。英語と日本語の表示はそこにある。
+
 ## rule の追加手順
 
 1. rule の対象薬剤に `codes/data/drugs.yaml` で class を付与する。
