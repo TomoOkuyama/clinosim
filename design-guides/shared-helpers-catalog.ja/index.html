@@ -3110,6 +3110,10 @@
 <td><code>clinosim/modules/encounter/timing.py</code> <code>EncounterWindow(start, end=None)</code> / <code>place_in_window(when, window, policy="clamp")</code></td>
 <td>基準時刻に乱数オフセットを足した時刻を、抽選の後でエンカウンターの期間内に置く。オーダーがエンカウンター開始より前の日時にならない: <code>clamp</code> は始点 (閉じた終点があればその終点) に留め、動かした回数を <code>encounter.window.clamped</code> として数える (<code>end</code> が None なら上限なし)。</td>
 </tr>
+<tr>
+<td><code>clinosim/modules/drug_safety/engine.py</code> <code>rule_keeps()</code> / <code>drugs_yielding_to(candidate, active_meds)</code> / <code>yield_stop_intent(rule_id)</code> / <code>yield_stop_entry(verdict, *, encounter_id, stopped, kept, at, hospital_day)</code></td>
+<td>二剤 rule がどの経路でも残す側 (<code>keeps</code>)、その側の薬を入院中に開始したときに外れる投与中の薬、その中止のマーカーの intent phrase と <code>switch</code> の安全スキップ記録。日次ループのゲートは薬の組み合わせを個別に扱わずこれを呼ぶ。乱数は引かない (Issue #4249)。</td>
+</tr>
 </tbody>
 </table>
 <h2 id="8-fhir-の組み立て-layer-4">8. FHIR の組み立て (Layer 4)<a class="headerlink" href="#8-fhir-の組み立て-layer-4" title="Permanent link">&para;</a></h2>

@@ -3265,6 +3265,10 @@
 <td><code>clinosim/modules/encounter/timing.py</code> <code>EncounterWindow(start, end=None)</code> / <code>place_in_window(when, window, policy="clamp")</code></td>
 <td>Placing a time (an anchor plus a drawn offset) in its encounter window after the draw, so an order is never dated before the encounter starts: <code>clamp</code> holds it at the start (or at a closed end) and counts the move as <code>encounter.window.clamped</code> (<code>end</code> None: open).</td>
 </tr>
+<tr>
+<td><code>clinosim/modules/drug_safety/engine.py</code> <code>rule_keeps()</code> / <code>drugs_yielding_to(candidate, active_meds)</code> / <code>yield_stop_intent(rule_id)</code> / <code>yield_stop_entry(verdict, *, encounter_id, stopped, kept, at, hospital_day)</code></td>
+<td>The side a pair rule keeps on every path (<code>keeps</code>), the running drugs that leave when a drug of that side starts during the stay, and the stop marker's intent phrase and <code>switch</code> safety-skip entry of that stop; the day-loop gate calls these instead of special-casing a drug pair; no draws (Issue #4249).</td>
+</tr>
 </tbody>
 </table>
 <h2 id="8-fhir-building-layer-4">8. FHIR building (Layer 4)<a class="headerlink" href="#8-fhir-building-layer-4" title="Permanent link">&para;</a></h2>
