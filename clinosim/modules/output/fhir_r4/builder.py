@@ -80,9 +80,6 @@ from clinosim.modules.output.fhir_r4.lib.ed_reattribution import (
 from clinosim.modules.output.fhir_r4.lib.ed_reattribution import (
     reattribute_ed_phase_by_time as _reattribute_ed_phase_by_time,
 )
-from clinosim.modules.output.fhir_r4.lib.ed_reattribution import (
-    reattribute_encounter_to_ed_bridge as _reattribute_encounter_to_ed_bridge,
-)
 from clinosim.modules.output.fhir_r4.lib.fhir_time import to_fhir_deceased_datetime
 from clinosim.modules.output.fhir_r4.lib.generator_metadata import write_generator_metadata as _write_generator_metadata
 from clinosim.modules.output.fhir_r4.lib.inline_bb import (
@@ -925,15 +922,13 @@ def _build_bundle(
             if specimen is not None:
                 entries.append(entry(specimen))
             # Patient bundles only (the facility bundle has no encounters).
-            # N-3 fix (2026-08-19): route ED-attributable resources from
-            # the IMP encounter to the ``-ED`` bridge Encounter so the
-            # CY7-05 synth bridge no longer carries zero child resources.
-            # Doc-type trigger (ED_NOTE 34878-9 / ED_TRIAGE_NOTE 54094-8)
-            # is active today; timestamp trigger is future-proof for when
-            # the simulator emits ED-window vitals / meds / procedures.
-            _reattribute_encounter_to_ed_bridge(resource, ctx)
-            # Issue #3672: orders, results, doses and procedures dated in
-            # the ED window belong to the ED Encounter as well.
+            # Issue #3672: orders dated in the ED window of a via-ED
+            # admission belong to the ``-ED`` bridge Encounter. Issue #4193:
+            # the builders of every other ED-routed resource (results,
+            # reports, imaging, doses, procedures, ED documents) set it
+            # themselves (``attributed_encounter_id``); the walker still moves
+            # MedicationRequest / ServiceRequest, whose requester it renames
+            # after the display fill above.
             _reattribute_ed_phase_by_time(resource, ctx)
             entries.append(entry(resource))
 
