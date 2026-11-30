@@ -216,8 +216,8 @@ def _note_held_medications(person: Any, record: CIFPatientRecord, disease_id: st
     prescription. An open hold whose drug is a current medication again ends
     on the discharge date; a home medication the protocol held off this
     prescription (``disease.discharge_holds.held_home_medications``) is
-    recorded as held, unless an open hold already names the drug. Draws
-    nothing."""
+    recorded as held, unless an open hold already names the drug. A disease id
+    without a protocol file holds nothing. Draws nothing."""
     from clinosim.codes.drugs import drug_key
     from clinosim.modules.disease.discharge_holds import held_home_medications
 
@@ -233,9 +233,10 @@ def _note_held_medications(person: Any, record: CIFPatientRecord, disease_id: st
             count("held_medication.ended.prescribed")
     open_keys = {drug_key(h.medication.drug_name) for h in person.held_medications if h.ended_on is None}
     prescribed = [str(it.get("drug_name") or "") for it in rx.items if isinstance(it, dict)]
-    for med in held_home_medications(
-        load_disease_protocol(disease_id), record.home_medications_at_admission or [], prescribed
-    ):
+    from clinosim.modules.disease import known_disease_ids
+
+    protocol = load_disease_protocol(disease_id) if disease_id in known_disease_ids() else None
+    for med in held_home_medications(protocol, record.home_medications_at_admission or [], prescribed):
         if drug_key(med.drug_name) in open_keys:
             continue
         person.held_medications.append(
