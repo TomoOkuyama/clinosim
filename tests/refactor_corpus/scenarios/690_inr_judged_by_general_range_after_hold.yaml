@@ -1,0 +1,17 @@
+# The range a PT-INR is judged by after a warfarin hold (Issue #4280): a patient
+# under 70 with atrial fibrillation (home warfarin) and coronary artery disease
+# admitted for an intracerebral hemorrhage; the protocol holds the home
+# anticoagulant on admission. Over warfarin's washout the drug still acts on the
+# INR but is no longer given, so from the day after the admission day the
+# falling INR is judged against the general reference range (not the warfarin
+# therapeutic range, in JP the under-70 row), and the progress note names the
+# fall as an improving key lab, not a worsening one.
+id: inr_judged_by_general_range_after_hold
+disease: hemorrhagic_stroke
+severity: moderate
+patient: {age: 66, sex: M, chronic_conditions: [I48, I25]}
+expect:
+  all:
+    - medication.admission_hold.stop_marker
+    - observation.medications_being_given.washout_dropped
+    - narrative.lab_trend.prior_flag_of_other_range
