@@ -36,7 +36,7 @@ from clinosim.countries import country_slot
 from clinosim.country_profile import country_profile
 from clinosim.fired_counters import count
 from clinosim.locale.i18n import t
-from clinosim.locale.loader import load_perinatal_config
+from clinosim.locale.loader import load_delivery_order_sets, load_perinatal_config
 from clinosim.modules.encounter.engine import create_inpatient_encounter
 from clinosim.modules.population.encounter_anthropometry import age_at_measurement
 from clinosim.modules.staff.engine import FALLBACK_PHYSICIAN_ID, StaffRoster, assign_staff
@@ -885,31 +885,11 @@ def simulate_delivery_encounter(
         estimated_blood_loss_ml=_estimated_blood_loss_ml(encounter.encounter_id, is_cesarean),
     )
 
-    # Issue #1285: emit the full cesarean intraoperative medication
-    # bundle. Real-world US C-section deliveries are covered by ACOG /
-    # SCIP protocols with essentially 100 % compliance on:
-    #   1. Cefazolin 2 g IV single dose within 60 min preop
-    #      (SCIP-INF-1 antimicrobial prophylaxis).
-    #   2. Bupivacaine 0.5 % 12 mg intrathecal (spinal anesthesia,
-    #      the dominant anesthetic modality for elective C-section).
-    #   3. Fentanyl 25 mcg intrathecal adjunct (opioid potentiation
-    #      of the spinal block).
-    #   4. Ondansetron 4 mg IV pre-incision (5HT3 antiemetic
-    #      prophylaxis against spinal-induced hypotension nausea).
-    #   5. Oxytocin 10 U IV bolus after cord clamp (uterotonic
-    #      to promote uterine contraction + prevent PPH).
-    #   6. Ketorolac 30 mg IV postop (multimodal analgesia adjunct
-    #      to opioid, per ERAS obstetric pathway).
-    # Pre-fix (p=10k s=354): 37 US C-sections emitted zero of these
-    # meds. Drug codes registered 2026-09-12 (RxNorm + JP YJ) so
-    # `MedicationRequest.medicationCodeableConcept.coding` populates.
-    #
-    # Timing anchors: Cefazolin 30 min preop; bupivacaine + fentanyl +
-    # ondansetron at time of incision (visit_date); oxytocin at cord
-    # clamp (~10 min after incision, typical); ketorolac 60 min postop.
-    #
-    # Determinism: pure deterministic emissions (fixed doses, fixed
-    # timing anchors relative to visit_date). No RNG consumption.
+    # Issue #1285: the cesarean intraoperative medication bundle and the Issue
+    # #1336 vaginal intrapartum bundle are reference data (perinatal.yaml
+    # cesarean.intraoperative_orders / vaginal.intrapartum_orders, Issue #4199;
+    # sources and timing anchors are commented there). Pure deterministic
+    # emission, no RNG consumption.
     orders: list = []
     if is_cesarean:
         from clinosim.types.encounter import Order, OrderStatus
@@ -935,55 +915,17 @@ def simulate_delivery_encounter(
         _cs_ord_specs: list[tuple[str, str, str, str, float, str, str, timedelta]] = [
             # (id_suffix, display_name, intent_en, intent_ja, dose, unit, route, timing_delta)
             (
-                "CSCF",
-                "Cefazolin",
-                t("perinatal_intent.CSCF", "en"),
-                t("perinatal_intent.CSCF", "ja"),
-                2.0,
-                "g",
-                "IV",
-                timedelta(minutes=-30),
-            ),
-            (
-                "CSBP",
-                "Bupivacaine",
-                t("perinatal_intent.CSBP", "en"),
-                t("perinatal_intent.CSBP", "ja"),
-                12.0,
-                "mg",
-                "IT",
-                timedelta(minutes=0),
-            ),
-            (
-                "CSFN",
-                "Fentanyl",
-                t("perinatal_intent.CSFN", "en"),
-                t("perinatal_intent.CSFN", "ja"),
-                25.0,
-                "mcg",
-                "IT",
-                timedelta(minutes=0),
-            ),
-            (
-                "CSOD",
-                "Ondansetron",
-                t("perinatal_intent.CSOD", "en"),
-                t("perinatal_intent.CSOD", "ja"),
-                4.0,
-                "mg",
-                "IV",
-                timedelta(minutes=0),
-            ),
-            (
-                "CSOX",
-                "Oxytocin",
-                t("perinatal_intent.CSOX", "en"),
-                t("perinatal_intent.CSOX", "ja"),
-                10.0,
-                "U",
-                "IV",
-                timedelta(minutes=10),
-            ),
+                r["id_suffix"],
+                r["drug"],
+                t(f"perinatal_intent.{r['intent_key']}", "en"),
+                t(f"perinatal_intent.{r['intent_key']}", "ja"),
+                r["dose"],
+                r["unit"],
+                r["route"],
+                timedelta(minutes=r["offset_minutes"]),
+            )
+            for r in load_delivery_order_sets()["cesarean"]
+        ] + [
             # Issue #1315 / #2924: the postop analgesic chosen above.
             (
                 _analgesic_sfx,
@@ -1019,45 +961,22 @@ def simulate_delivery_encounter(
                 )
             )
     else:
-        # Issue #1336: vaginal delivery intrapartum bundle. Prior to this
-        # fix O80 delivery encounters emitted ZERO MedicationRequests
-        # while every O82 encounter fired the full 6-drug intraop bundle
-        # (PR #1285 / #1297). Real vaginal deliveries always receive a
-        # 3rd-stage management uterotonic (Oxytocin — Class IA evidence,
-        # AWHONN / WHO / ACOG universal recommendation for PPH
-        # prevention) and running IV crystalloid during labor. Emit
-        # those two universally; optional add-ons (epidural analgesia,
-        # GBS antibiotic prophylaxis, RhoGAM) require probability
-        # sampling / risk-factor flags and are deferred as separate
-        # follow-ups.
-        #
-        # Order-id suffix scheme parallels the C-section CS* family:
-        # VD*, encounter-scoped, byte-stable across re-runs.
         from clinosim.types.encounter import Order, OrderStatus
 
         _vd_attending = encounter.attending_physician_id
         _vd_ord_specs: list[tuple[str, str, str, str, float, str, str, timedelta]] = [
             # (id_suffix, display_name, intent_en, intent_ja, dose, unit, route, timing_delta)
             (
-                "VDIV",
-                "Lactated Ringer",
-                t("perinatal_intent.VDIV", "en"),
-                t("perinatal_intent.VDIV", "ja"),
-                125.0,
-                "mL/h",
-                "IV",
-                timedelta(hours=-2),
-            ),
-            (
-                "VDOX",
-                "Oxytocin",
-                t("perinatal_intent.VDOX", "en"),
-                t("perinatal_intent.VDOX", "ja"),
-                10.0,
-                "U",
-                "IM",
-                timedelta(minutes=0),
-            ),
+                r["id_suffix"],
+                r["drug"],
+                t(f"perinatal_intent.{r['intent_key']}", "en"),
+                t(f"perinatal_intent.{r['intent_key']}", "ja"),
+                r["dose"],
+                r["unit"],
+                r["route"],
+                timedelta(minutes=r["offset_minutes"]),
+            )
+            for r in load_delivery_order_sets()["vaginal"]
         ]
         for _sfx, _name, _intent_en, _intent_ja, _dose, _unit, _route, _delta in _vd_ord_specs:
             orders.append(

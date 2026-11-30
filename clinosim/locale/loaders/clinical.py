@@ -18,6 +18,8 @@ from collections.abc import Iterable
 from functools import lru_cache
 from typing import Any
 
+from pydantic import BaseModel, ConfigDict
+
 from clinosim.locale._io import _LOCALE_DIR, _country_dir, _load_yaml
 
 
@@ -83,6 +85,50 @@ def load_perinatal_config() -> dict[str, Any]:
     healthcare-calendar delivery-event scheduler.
     """
     return _load_yaml(_LOCALE_DIR / "shared" / "perinatal.yaml", fallback={})
+
+
+class DeliveryOrderRow(BaseModel):
+    """One medication of a delivery order set (perinatal.yaml, Issue #4199)."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    id_suffix: str
+    drug: str
+    dose: float
+    unit: str
+    route: str
+    offset_minutes: int
+    intent_key: str
+
+
+class _DeliveryOrderSets(BaseModel):
+    """The two order-set blocks of perinatal.yaml; the rest of the file is not modelled."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    cesarean: list[DeliveryOrderRow]
+    vaginal: list[DeliveryOrderRow]
+
+
+@lru_cache(maxsize=1)
+def load_delivery_order_sets() -> dict[str, list[dict[str, Any]]]:
+    """Load the delivery order sets, validated (Issue #4199).
+
+    Returns ``{"cesarean": [...], "vaginal": [...]}``: the rows of
+    ``cesarean.intraoperative_orders`` and ``vaginal.intrapartum_orders`` in file
+    order, each ``{id_suffix, drug, dose, unit, route, offset_minutes, intent_key}``.
+    """
+    cfg = load_perinatal_config()
+    sets = _DeliveryOrderSets.model_validate(
+        {
+            "cesarean": (cfg.get("cesarean") or {}).get("intraoperative_orders"),
+            "vaginal": (cfg.get("vaginal") or {}).get("intrapartum_orders"),
+        }
+    )
+    return {
+        "cesarean": [r.model_dump() for r in sets.cesarean],
+        "vaginal": [r.model_dump() for r in sets.vaginal],
+    }
 
 
 @lru_cache(maxsize=1)

@@ -356,6 +356,49 @@ cesarean:
     drugs:
       ketorolac: {order_suffix: CSKT, name: Ketorolac, dose: 30.0, unit: mg, route: IV}
       acetaminophen: {order_suffix: CSAM, name: Acetaminophen, dose: 1000.0, unit: mg, route: IV}
+  # Issue #1285 / #4199: the intraoperative medication bundle of every
+  # cesarean, in order, ahead of the postop analgesic above. Real-world US
+  # cesarean deliveries follow ACOG / SCIP protocols with essentially 100 %
+  # compliance on:
+  #   CSCF  Cefazolin 2 g IV single dose within 60 min preop (SCIP-INF-1
+  #         antimicrobial prophylaxis).
+  #   CSBP  Bupivacaine 0.5 % 12 mg intrathecal (spinal anesthesia, the
+  #         dominant anesthetic modality for elective cesarean).
+  #   CSFN  Fentanyl 25 mcg intrathecal adjunct (opioid potentiation of the
+  #         spinal block).
+  #   CSOD  Ondansetron 4 mg IV pre-incision (5HT3 antiemetic prophylaxis
+  #         against spinal-induced hypotension nausea).
+  #   CSOX  Oxytocin 10 U IV bolus after cord clamp (uterotonic to promote
+  #         uterine contraction and prevent PPH).
+  # The postop analgesic (ERAS obstetric pathway multimodal analgesia) is the
+  # `postop_analgesic` block above, 60 min after incision.
+  # `offset_minutes` is relative to the delivery start (incision): cefazolin
+  # 30 min preop; bupivacaine, fentanyl and ondansetron at incision; oxytocin
+  # at cord clamp (~10 min after incision, typical). `intent_key` is the
+  # perinatal_intent.<key> catalog text. Pure deterministic emission: fixed
+  # doses and timing anchors, no RNG consumption.
+  intraoperative_orders:
+    - {id_suffix: CSCF, drug: Cefazolin, dose: 2.0, unit: g, route: IV, offset_minutes: -30, intent_key: CSCF}
+    - {id_suffix: CSBP, drug: Bupivacaine, dose: 12.0, unit: mg, route: IT, offset_minutes: 0, intent_key: CSBP}
+    - {id_suffix: CSFN, drug: Fentanyl, dose: 25.0, unit: mcg, route: IT, offset_minutes: 0, intent_key: CSFN}
+    - {id_suffix: CSOD, drug: Ondansetron, dose: 4.0, unit: mg, route: IV, offset_minutes: 0, intent_key: CSOD}
+    - {id_suffix: CSOX, drug: Oxytocin, dose: 10.0, unit: U, route: IV, offset_minutes: 10, intent_key: CSOX}
+
+# ---------------------------------------------------------------------------
+# Vaginal delivery intrapartum medication bundle (Issue #1336 / #4199). Before
+# #1336 O80 delivery encounters emitted no MedicationRequest. Real vaginal
+# deliveries always receive a 3rd-stage management uterotonic (Oxytocin: Class
+# IA evidence, AWHONN / WHO / ACOG universal recommendation for PPH prevention)
+# and running IV crystalloid during labor. Optional add-ons (epidural
+# analgesia, GBS antibiotic prophylaxis, RhoGAM) need probability sampling or
+# risk-factor flags and are not modelled here. Order-id suffix scheme parallels
+# the cesarean CS* family: VD*, encounter-scoped, byte-stable across re-runs.
+# `offset_minutes` is relative to the delivery start; the "mL/h" row is a
+# continuous infusion. No RNG consumption.
+vaginal:
+  intrapartum_orders:
+    - {id_suffix: VDIV, drug: Lactated Ringer, dose: 125.0, unit: mL/h, route: IV, offset_minutes: -120, intent_key: VDIV}
+    - {id_suffix: VDOX, drug: Oxytocin, dose: 10.0, unit: U, route: IM, offset_minutes: 0, intent_key: VDOX}
 
 # ---------------------------------------------------------------------------
 # Abortion outcome for Z34 pregnancies (Issue #957 Tier-3-B slice 3).
