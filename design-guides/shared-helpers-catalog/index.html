@@ -3269,6 +3269,14 @@
 <td><code>clinosim/modules/drug_safety/engine.py</code> <code>rule_keeps()</code> / <code>drugs_yielding_to(candidate, active_meds)</code> / <code>yield_stop_intent(rule_id)</code> / <code>yield_stop_entry(verdict, *, encounter_id, stopped, kept, at, hospital_day)</code></td>
 <td>The side a pair rule keeps on every path (<code>keeps</code>), the running drugs that leave when a drug of that side starts during the stay, and the stop marker's intent phrase and <code>switch</code> safety-skip entry of that stop; the day-loop gate calls these instead of special-casing a drug pair; no draws (Issue #4249).</td>
 </tr>
+<tr>
+<td><code>clinosim/modules/order/entry_dose.py</code> <code>resolve_entry_dose(spec, home_meds, weight_kg)</code></td>
+<td>The dose, route and frequency of a protocol drug entry: the home regimen of the same drug resumed (<code>home_dose: resume</code>), else the entry's <code>start_dose</code> (the weight-based basal-insulin rule reads <code>weight_kg()</code> only then), else its own fields; shared by the discharge prescription and the ketoacidosis subcutaneous transition (Issue #4186).</td>
+</tr>
+<tr>
+<td><code>clinosim/modules/metabolic/ketoacidosis_transition.py</code> <code>ketoacidosis_subcutaneous_orders(protocol_drugs, *, country_key, encounter_id, patient_id, attending_id, day, day_start, home_meds, weight_kg)</code></td>
+<td>The subcutaneous basal-insulin order of a resolved diabetic ketoacidosis at the start of the day (None when the protocol lists no basal entry); the caller places it and ends the infusions (Issue #4186).</td>
+</tr>
 </tbody>
 </table>
 <h2 id="8-fhir-building-layer-4">8. FHIR building (Layer 4)<a class="headerlink" href="#8-fhir-building-layer-4" title="Permanent link">&para;</a></h2>
