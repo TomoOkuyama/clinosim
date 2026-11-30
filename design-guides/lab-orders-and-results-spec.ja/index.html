@@ -2509,6 +2509,11 @@
 <td><code>observation/engine.py</code>(<code>medications_in_effect</code>, <code>remaining_effect_after_stop</code>, <code>medication_effect_washout_days</code>)、<code>physiology/engine.py::medication_flags_from_context</code>(<code>warfarin_effect</code>)と <code>_add_pt_inr</code>。データ <code>observation/reference_data/medication_effect_washout.yaml</code></td>
 <td><code>tests/unit/observation/test_in_effect_honours_stops_4178.py</code></td>
 </tr>
+<tr>
+<td>疾患プロトコルが入院時に保留した常用薬は、入院日から上の washout の規則に従う (Issue #4270): その中止マーカー (理由 <code>admission_hold</code>、入院時刻) は入院中のどのコースも終わらせず、入院中のその薬の最初のコース以前 (またはコースがない) に置かれた薬のマーカーは、患者が入院前に服用していたコースを終わらせる。中止日は入院日とする: 最後の常用量は入院前に服用しているので入院時の INR は全量の作用を持ち、その後 washout の終わりのゼロまで直線的に減る (ワルファリンは 5 日)。入院中に後から始まったその薬のコースは再び作用中となる。シミュレータと FHIR の基準範囲は同じ判断を読む。</td>
+<td><code>observation/engine.py</code> (<code>_stop_day</code>、<code>remaining_effect_after_stop</code>、<code>medications_in_effect</code>)</td>
+<td><code>tests/unit/observation/test_admission_hold_in_effect_4270.py</code></td>
+</tr>
 </tbody>
 </table>
 <h2 id="3-同一性とパネル">3. 同一性とパネル<a class="headerlink" href="#3-同一性とパネル" title="Permanent link">&para;</a></h2>

@@ -2890,6 +2890,11 @@
 <td><code>modules/order/stop_marker.py::stop_marker_order</code>、<code>STOP_REASONS</code>。書き手 <code>simulator/daily_loop.py</code> (<code>_stop_archetype_medications</code>、<code>_apply_antithrombotic_plan</code>)、<code>modules/clinical_course/complication_handlers/stop_orders.py::complication_stop_orders</code>。フィールド <code>types/encounter.py::Order</code></td>
 <td><code>tests/unit/modules/order/test_typed_stop_event_4180.py</code></td>
 </tr>
+<tr>
+<td>疾患プロトコルによる常用薬の入院時保留 (<code>medication_holds</code>) は型付きの中止事象である (Issue #4270): 常用薬の工程は保留を記録するのに加え、入院時刻にその薬剤の中止マーカーを、理由 <code>admission_hold</code>、空の <code>stops_order_id</code> (入院中にその薬剤はオーダーされない) で書き、患者が入院前に服用していたコースは入院日に終わる。理由が中止ではなく変更を記録する保留 (<code>hold_reason_change</code>: 急性心不全入院の経口利尿薬は静注フロセミドに置き換わる) はマーカーを書かない。マーカーは薬剤を投与せず、入院中のオーダーを止めない: 退院後の中止反映、MAR、入院中オーダーの投与コースのビュー、FHIR MedicationRequest の出力には、終わらせる・出力する薬剤のオーダーがない。乱数は引かない。</td>
+<td><code>simulator/medication_pipeline.py</code> (<code>_generate_home_medication_orders</code>、<code>_admission_hold_stop_marker</code>)、<code>modules/order/stop_marker.py::STOP_REASON_ADMISSION_HOLD</code></td>
+<td><code>tests/unit/simulator/test_admission_hold_stop_marker_4270.py</code></td>
+</tr>
 </tbody>
 </table>
 <h2 id="6-退院処方と在宅薬">6. 退院処方と在宅薬<a class="headerlink" href="#6-退院処方と在宅薬" title="Permanent link">&para;</a></h2>

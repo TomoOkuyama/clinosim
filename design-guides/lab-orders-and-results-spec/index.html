@@ -2509,6 +2509,11 @@
 <td><code>observation/engine.py</code> (<code>medications_in_effect</code>, <code>remaining_effect_after_stop</code>, <code>medication_effect_washout_days</code>), <code>physiology/engine.py::medication_flags_from_context</code> (<code>warfarin_effect</code>) and <code>_add_pt_inr</code>; data <code>observation/reference_data/medication_effect_washout.yaml</code></td>
 <td><code>tests/unit/observation/test_in_effect_honours_stops_4178.py</code></td>
 </tr>
+<tr>
+<td>A home medication a disease protocol holds on admission follows the washout rule above from the admission day (Issue #4270): its stop marker (reason <code>admission_hold</code>, placed at the admission time) ends no course of the stay, and a marker of a drug placed no later than the drug's first course of the stay (or with no such course) ends the course the patient was on before admission. The admission day is the stop day: the last home dose was taken before admission, so the admission INR carries the full effect, which then falls linearly to none at the end of the washout (warfarin: 5 days); a course of the drug begun later in the stay is in effect again. The simulator and the FHIR reference range read the same decision.</td>
+<td><code>observation/engine.py</code> (<code>_stop_day</code>, <code>remaining_effect_after_stop</code>, <code>medications_in_effect</code>)</td>
+<td><code>tests/unit/observation/test_admission_hold_in_effect_4270.py</code></td>
+</tr>
 </tbody>
 </table>
 <h2 id="3-identity-and-panels">3. Identity and panels<a class="headerlink" href="#3-identity-and-panels" title="Permanent link">&para;</a></h2>

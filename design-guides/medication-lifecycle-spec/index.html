@@ -2890,6 +2890,11 @@
 <td><code>modules/order/stop_marker.py::stop_marker_order</code>, <code>STOP_REASONS</code>; writers <code>simulator/daily_loop.py</code> (<code>_stop_archetype_medications</code>, <code>_apply_antithrombotic_plan</code>), <code>modules/clinical_course/complication_handlers/stop_orders.py::complication_stop_orders</code>; field <code>types/encounter.py::Order</code></td>
 <td><code>tests/unit/modules/order/test_typed_stop_event_4180.py</code></td>
 </tr>
+<tr>
+<td>A disease-protocol admission hold of a home medication (<code>medication_holds</code>) is a typed stop event (Issue #4270): besides logging the hold, the home-medication step writes the drug's stop marker at the admission time with the reason <code>admission_hold</code> and an empty <code>stops_order_id</code> (the drug is not ordered in the stay), so the course the patient took before admission ends on the admission day. A hold whose reason records a change rather than a stop (<code>hold_reason_change</code>: the oral diuretic of an acute heart-failure admission, replaced by IV furosemide) writes no marker. The marker gives no drug and stops no order of the stay: the post-stay stop flip, the MAR, the course view of the stay's orders and the FHIR MedicationRequest emission see no order of the drug to end or to emit. Draws nothing.</td>
+<td><code>simulator/medication_pipeline.py</code> (<code>_generate_home_medication_orders</code>, <code>_admission_hold_stop_marker</code>), <code>modules/order/stop_marker.py::STOP_REASON_ADMISSION_HOLD</code></td>
+<td><code>tests/unit/simulator/test_admission_hold_stop_marker_4270.py</code></td>
+</tr>
 </tbody>
 </table>
 <h2 id="6-discharge-and-home-medications">6. Discharge and home medications<a class="headerlink" href="#6-discharge-and-home-medications" title="Permanent link">&para;</a></h2>
