@@ -2499,7 +2499,7 @@
 </tr>
 <tr>
 <td>No order is dated after the time of death: the death time is the midnight after the last hospital day, a hospital day runs 24 hours from the admission time, so an evening admission has the death day's escalation, archetype and medication-change orders after it; labs, results and administrations were already cut and <code>drop_orders_after_death</code> cuts every other order after the day's draws (Issue #4039).</td>
-<td><code>simulator/terminal_course.py::drop_orders_after_death</code>, <code>simulator/daily_loop.py::_drop_orders_after_death</code></td>
+<td><code>modules/clinical_course/terminal_course.py::drop_orders_after_death</code>, <code>simulator/daily_loop.py::_drop_orders_after_death</code></td>
 <td><code>tests/unit/simulator/test_no_order_after_death_4039.py</code></td>
 </tr>
 <tr>

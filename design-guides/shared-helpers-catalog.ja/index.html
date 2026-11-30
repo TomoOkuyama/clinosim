@@ -3031,7 +3031,7 @@
 <td>体重に基づく基礎インスリンの開始用量。</td>
 </tr>
 <tr>
-<td><code>clinosim/simulator/terminal_course.py</code> <code>drop_results_after_death(orders, lab_results, death_time)</code></td>
+<td><code>clinosim/modules/clinical_course/terminal_course.py</code> <code>drop_results_after_death(orders, lab_results, death_time)</code></td>
 <td>死亡後の日付の検査オーダーと結果を除く。</td>
 </tr>
 <tr>
@@ -3105,6 +3105,10 @@
 <tr>
 <td><code>clinosim/modules/order/medication_course.py</code> <code>medication_courses(orders)</code> / <code>running_order(orders, drug)</code> / <code>has_placed_order(orders, drug)</code></td>
 <td>1 入院のオーダーから見た薬剤の投与経過 (<code>clinosim/types/medication_course.py</code> <code>MedicationCourse</code>: <code>drug_id</code>、<code>orders</code> / <code>order_ids</code>、<code>start</code>、<code>stop</code>)。発注済みの薬剤オーダーと中止マーカー (<code>order.stop_marker</code> で読む。薬剤の同一性は <code>same_drug</code>) からリストの順に作る。ある薬剤をまだ投与している最新のオーダー (後の中止マーカーがそれを止める) と、その薬剤の発注済みオーダーがあるか (中止マーカーは考慮しない) を返す。<code>stop_marker.running_order.marker_seen</code> を数える。乱数は引かない (Issue #4187)。</td>
+</tr>
+<tr>
+<td><code>clinosim/modules/critical_care/oxygen_therapy.py</code> <code>o2_target(disease_id)</code> / <code>o2_for(spo2, disease_id, rng)</code> / <code>spo2_on_oxygen(room_air_spo2, flow, state, disease_id)</code></td>
+<td>室内気 SpO2 の 1 測定に対する酸素療法: 酸素を始める目標値、それを下回る測定の流量とデバイス (呼び出し側の generator から 1 回引く)、その流量で記録する SpO2。バイタルのループと終末期経過は結果を <code>OxygenCourse.resolve</code> に渡す (Issue #4188)。</td>
 </tr>
 </tbody>
 </table>

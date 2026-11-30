@@ -2499,7 +2499,7 @@
 </tr>
 <tr>
 <td>死亡時刻より後の日時のオーダーは作らない。死亡時刻は最後の入院日の翌日の真夜中で、入院日は入室時刻から 24 時間進むため、夕方入院では死亡日の治療エスカレーション・アーキタイプ追加検査・薬剤変更のオーダーが死亡より後になる。検査・結果・投与は従来から切り、それ以外の全オーダーを <code>drop_orders_after_death</code> がその日の抽選の後に切る(Issue #4039)。</td>
-<td><code>simulator/terminal_course.py::drop_orders_after_death</code>, <code>simulator/daily_loop.py::_drop_orders_after_death</code></td>
+<td><code>modules/clinical_course/terminal_course.py::drop_orders_after_death</code>, <code>simulator/daily_loop.py::_drop_orders_after_death</code></td>
 <td><code>tests/unit/simulator/test_no_order_after_death_4039.py</code></td>
 </tr>
 <tr>

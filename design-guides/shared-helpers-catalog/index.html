@@ -3186,7 +3186,7 @@
 <td>The weight-based basal insulin start dose.</td>
 </tr>
 <tr>
-<td><code>clinosim/simulator/terminal_course.py</code> <code>drop_results_after_death(orders, lab_results, death_time)</code></td>
+<td><code>clinosim/modules/clinical_course/terminal_course.py</code> <code>drop_results_after_death(orders, lab_results, death_time)</code></td>
 <td>Removing lab orders and results dated after death.</td>
 </tr>
 <tr>
@@ -3260,6 +3260,10 @@
 <tr>
 <td><code>clinosim/modules/order/medication_course.py</code> <code>medication_courses(orders)</code> / <code>running_order(orders, drug)</code> / <code>has_placed_order(orders, drug)</code></td>
 <td>The medication courses of one encounter's orders (<code>clinosim/types/medication_course.py</code> <code>MedicationCourse</code>: <code>drug_id</code>, <code>orders</code> / <code>order_ids</code>, <code>start</code>, <code>stop</code>), built in list order from the placed medication orders and the stop markers (read through <code>order.stop_marker</code>; the drug identity is <code>same_drug</code>); the latest order still giving a drug, which a later stop marker ends; and whether any placed order of a drug exists, markers not considered. Counts <code>stop_marker.running_order.marker_seen</code>; no draws (Issue #4187).</td>
+</tr>
+<tr>
+<td><code>clinosim/modules/critical_care/oxygen_therapy.py</code> <code>o2_target(disease_id)</code> / <code>o2_for(spo2, disease_id, rng)</code> / <code>spo2_on_oxygen(room_air_spo2, flow, state, disease_id)</code></td>
+<td>The oxygen therapy of one room-air SpO2 reading: the target below which oxygen starts, the flow and device of a reading below it (one draw from the caller's generator) and the SpO2 recorded on a flow; the vital-sign loop and the terminal course pass the result to <code>OxygenCourse.resolve</code> (Issue #4188).</td>
 </tr>
 </tbody>
 </table>
