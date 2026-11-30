@@ -581,11 +581,14 @@ def _build_vital_observations(
     birth_date: Any = None,
     age_years: int | None = None,
     encounter_end: datetime | None = None,
+    attribution: EncounterAttribution | None = None,
 ) -> list[dict]:
     """Build FHIR Observation resources for vital signs (one per parameter).
 
     ``encounter_end`` is the end of the Encounter the set is attributed to: a
     per-field time offset never carries an Observation past it (Issue #3959).
+    Each Observation references the encounter ``attribution`` gives for its
+    ``effectiveDateTime`` (``attributed_encounter_id``, Issue #4234).
 
     Blood-pressure special case (#210, 2026-07-17): systolic (LOINC 8480-6)
     and diastolic (LOINC 8462-4) are consolidated into a single Observation
@@ -663,7 +666,9 @@ def _build_vital_observations(
 
         # Encounter reference
         if encounter_id:
-            obs["encounter"] = encounter_ref(encounter_id)
+            obs["encounter"] = encounter_ref(
+                attributed_encounter_id(attribution, encounter_id, "Observation", obs.get("effectiveDateTime"))
+            )
 
         # Performer (nurse who measured)
         performer_id = vs.get("measured_by", "")
@@ -725,7 +730,9 @@ def _build_vital_observations(
             except (ValueError, TypeError):
                 bp_obs["effectiveDateTime"] = to_fhir_datetime(timestamp)
         if encounter_id:
-            bp_obs["encounter"] = encounter_ref(encounter_id)
+            bp_obs["encounter"] = encounter_ref(
+                attributed_encounter_id(attribution, encounter_id, "Observation", bp_obs.get("effectiveDateTime"))
+            )
         performer_id = vs.get("measured_by", "")
         if performer_id:
             bp_obs["performer"] = [{"reference": f"Practitioner/{performer_id}"}]
@@ -792,7 +799,9 @@ def _build_vital_observations(
         if timestamp:
             loc_obs["effectiveDateTime"] = to_fhir_datetime(timestamp)
         if encounter_id:
-            loc_obs["encounter"] = encounter_ref(encounter_id)
+            loc_obs["encounter"] = encounter_ref(
+                attributed_encounter_id(attribution, encounter_id, "Observation", loc_obs.get("effectiveDateTime"))
+            )
         # RM-1: forward performer (nurse measured_by) on LOC obs.
         _perf = vs.get("measured_by", "")
         if _perf:
@@ -828,7 +837,9 @@ def _build_vital_observations(
         if timestamp:
             pain_obs["effectiveDateTime"] = to_fhir_datetime(timestamp)
         if encounter_id:
-            pain_obs["encounter"] = encounter_ref(encounter_id)
+            pain_obs["encounter"] = encounter_ref(
+                attributed_encounter_id(attribution, encounter_id, "Observation", pain_obs.get("effectiveDateTime"))
+            )
         _perf = vs.get("measured_by", "")
         if _perf:
             pain_obs["performer"] = [{"reference": f"Practitioner/{_perf}"}]
@@ -893,7 +904,9 @@ def _build_vital_observations(
         if timestamp:
             o2_obs["effectiveDateTime"] = to_fhir_datetime(timestamp)
         if encounter_id:
-            o2_obs["encounter"] = encounter_ref(encounter_id)
+            o2_obs["encounter"] = encounter_ref(
+                attributed_encounter_id(attribution, encounter_id, "Observation", o2_obs.get("effectiveDateTime"))
+            )
         # RM-1: forward performer on O2 obs.
         _perf = vs.get("measured_by", "")
         if _perf:

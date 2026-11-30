@@ -29,6 +29,7 @@ from clinosim.modules.output.fhir_r4.demographics.patient import patient_ref
 from clinosim.modules.output.fhir_r4.encounters.encounter import encounter_ref
 from clinosim.modules.output.fhir_r4.lib.common import dual_slot_concept
 from clinosim.modules.output.fhir_r4.lib.context import BundleContext
+from clinosim.modules.output.fhir_r4.lib.ed_reattribution import attributed_encounter_id, encounter_attribution
 from clinosim.modules.output.fhir_r4.lib.fhir_time import to_fhir_datetime
 from clinosim.modules.output.fhir_r4.lib.ids import wrap_as_identifier
 from clinosim.modules.output.fhir_r4.lib.profile_meta import profile_meta
@@ -58,6 +59,7 @@ def _bb_rehab_sessions(ctx: BundleContext) -> list[dict[str, Any]]:
         return []
     lang = lang_for(ctx.country)
     roles = load_clinician_roles()
+    attribution = encounter_attribution(ctx)
     out: list[dict[str, Any]] = []
     for sess in sessions:
         start = _session_start(_o(sess, "session_date", None))
@@ -86,7 +88,10 @@ def _bb_rehab_sessions(ctx: BundleContext) -> list[dict[str, Any]]:
         if declined:
             procedure["statusReason"] = {"text": t("fhir_emit_text.rehab_session_declined", lang)}
         if enc_id:
-            procedure["encounter"] = encounter_ref(enc_id)
+            # The encounter ``attribution`` gives for the session start (Issue #4234).
+            procedure["encounter"] = encounter_ref(
+                attributed_encounter_id(attribution, enc_id, "Procedure", procedure["performedPeriod"]["start"])
+            )
             procedure["reasonReference"] = [
                 {"reference": f"Condition/{primary_condition_ref(ctx.record, ctx.patient_id, enc_id)}"}
             ]

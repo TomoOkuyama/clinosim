@@ -52,6 +52,11 @@ from clinosim.modules.output.fhir_r4.lib.common import (
     text_if_localized,
 )
 from clinosim.modules.output.fhir_r4.lib.context import BundleContext
+from clinosim.modules.output.fhir_r4.lib.ed_reattribution import (
+    EncounterAttribution,
+    attributed_order,
+    encounter_attribution,
+)
 from clinosim.modules.output.fhir_r4.lib.fhir_time import to_fhir_datetime
 from clinosim.modules.output.fhir_r4.lib.ids import (
     derive_opaque_id,
@@ -662,6 +667,7 @@ def _build_lab_service_requests(
             country,
             counter,
             earliest_dr_issued=_issued_map.get(sr_id, ""),
+            attribution=encounter_attribution(ctx),
         )
         if sr["status"] == "active" and _o(anchor, "encounter_id", "") in discharged:
             sr["status"] = "revoked"
@@ -673,7 +679,9 @@ def _build_lab_service_requests(
     culture_reported = culture_reported_order_ids(ctx.record)
     for o in sorted(standalone_orders, key=lambda x: _o(x, "order_id", "")):
         _sr_id = order_to_sr_id(o, counter)
-        sr = _build_standalone_sr(o, lang, country, earliest_dr_issued=_issued_map.get(_sr_id, ""))
+        sr = _build_standalone_sr(
+            o, lang, country, earliest_dr_issued=_issued_map.get(_sr_id, ""), attribution=encounter_attribution(ctx)
+        )
         if _o(o, "order_id", "") in culture_reported and sr["status"] == "active":
             sr["status"] = "completed"
         elif sr["status"] == "active" and _o(o, "encounter_id", "") in discharged:
@@ -733,7 +741,9 @@ def _build_imaging_service_requests(
     for o in sorted(orders, key=lambda x: _o(x, "order_id", "")):
         # imaging SR id = _resolve_service_request_id(order_id) (1 Order = 1 SR).
         _sr_id = _resolve_service_request_id(_o(o, "order_id", ""))
-        sr = _build_imaging_sr(o, lang, country, earliest_dr_issued=_issued_map.get(_sr_id, ""))
+        sr = _build_imaging_sr(
+            o, lang, country, earliest_dr_issued=_issued_map.get(_sr_id, ""), attribution=encounter_attribution(ctx)
+        )
         if sr["status"] == "active":
             # Issue #2796: a bedside examination has no study; it is done at the bedside.
             if _o(o, "order_id", "") in performed or (_o(o, "display_name", "") or "") in bedside_examination_names():
@@ -773,11 +783,16 @@ def _build_imaging_sr(
     lang: str,
     country: str,
     earliest_dr_issued: str = "",
+    attribution: EncounterAttribution | None = None,
 ) -> dict[str, Any]:
     """Build one ServiceRequest resource for an IMAGING Order.
 
     Accepts both Order dataclass instances and JSON-deserialized dicts
     (production CIF path). Uses ``_o()`` for dual field access.
+
+    The encounter and the requester (with the performer fallback that repeats
+    it) are the ones ``attribution`` gives for ``authoredOn``
+    (``attributed_order``, Issue #4234).
 
     category: SNOMED 363679005 + HL7 v2-0074 RAD (AD-46 dual coding).
     bodySite: SNOMED from imaging_body_site_code.
@@ -861,6 +876,25 @@ def _build_imaging_sr(
     encounter_id_val = _o(order, "encounter_id", "")
     assert patient_id, f"_build_imaging_sr: patient_id must be non-empty (sr_id={sr_id!r})"
     assert encounter_id_val, f"_build_imaging_sr: encounter_id must be non-empty (sr_id={sr_id!r})"
+    dt = _o(order, "ordered_datetime")
+    authored_on = occurrence_on = ""
+    if dt is not None:
+        # Issue #971: clamp authoredOn back to (min linked DR.issued − 1 min)
+        # when the raw ordered_datetime would post-date the report; keep
+        # occurrenceDateTime at the original ordered_datetime because
+        # occurrence-after-authored is the natural relationship (planned
+        # fulfillment follows the order stamp).
+        authored_on = to_fhir_datetime(_clamp_authored_to_earliest_report(_to_naive_iso(dt), earliest_dr_issued))
+        # CY7-02 (Chain-7): occurrenceDateTime = expected fulfillment time
+        # (same as authoredOn — see _build_sr_skeleton for rationale).
+        occurrence_on = to_fhir_datetime(dt)
+    routed_encounter_id, ordered_by = attributed_order(
+        attribution,
+        encounter_id_val,
+        "ServiceRequest",
+        authored_on or occurrence_on,
+        str(_o(order, "ordered_by", "") or ""),
+    )
 
     sr: dict[str, Any] = {
         "resourceType": "ServiceRequest",
@@ -911,7 +945,7 @@ def _build_imaging_sr(
             text=loinc_display if loinc_code else imaging_exam_display(_o(order, "display_name", ""), lang),
         ),
         "subject": patient_ref(patient_id),
-        "encounter": encounter_ref(encounter_id_val),
+        "encounter": encounter_ref(routed_encounter_id),
     }
 
     # bodySite: emit when imaging_body_site_code is populated.
@@ -938,20 +972,9 @@ def _build_imaging_sr(
             sr["bodySite"][0]["text"] = _t(f"imaging_side.{side}", lang, site=body_site_display, site_lower=_lower)
 
     # Optional fields
-    dt = _o(order, "ordered_datetime")
     if dt is not None:
-        # Issue #971: clamp authoredOn back to (min linked DR.issued − 1 min)
-        # when the raw ordered_datetime would post-date the report; keep
-        # occurrenceDateTime at the original ordered_datetime because
-        # occurrence-after-authored is the natural relationship (planned
-        # fulfillment follows the order stamp).
-        _authored_naive = _to_naive_iso(dt)
-        _authored_clamped = _clamp_authored_to_earliest_report(_authored_naive, earliest_dr_issued)
-        sr["authoredOn"] = to_fhir_datetime(_authored_clamped)
-        # CY7-02 (Chain-7): occurrenceDateTime = expected fulfillment time
-        # (same as authoredOn — see _build_sr_skeleton for rationale).
-        sr["occurrenceDateTime"] = to_fhir_datetime(dt)
-    ordered_by = _o(order, "ordered_by", "")
+        sr["authoredOn"] = authored_on
+        sr["occurrenceDateTime"] = occurrence_on
     if ordered_by:
         sr["requester"] = {"reference": f"Practitioner/{ordered_by}"}
         # CY7-01 (Chain-7): imaging SR.performer — requester fallback (no
@@ -976,6 +999,7 @@ def _build_panel_sr(
     country: str,
     panel_counter: dict[tuple[str, str, Any], int],
     earliest_dr_issued: str = "",
+    attribution: EncounterAttribution | None = None,
 ) -> dict[str, Any]:
     """Build one ServiceRequest resource for a panel (all members share the SR).
 
@@ -1005,6 +1029,7 @@ def _build_panel_sr(
         # JLAC10 codes analytes only: a panel is coded in LOINC on every locale.
         code_system_override_key="loinc",
         earliest_dr_issued=earliest_dr_issued,
+        attribution=attribution,
     )
 
 
@@ -1111,7 +1136,9 @@ def standalone_lab_order_code(o: Any, lang: str, country: str) -> LabOrderCode:
     )
 
 
-def _build_standalone_sr(o: Any, lang: str, country: str, earliest_dr_issued: str = "") -> dict[str, Any]:
+def _build_standalone_sr(
+    o: Any, lang: str, country: str, earliest_dr_issued: str = "", attribution: EncounterAttribution | None = None
+) -> dict[str, Any]:
     """Build one ServiceRequest resource for a stand-alone test.
 
     The code comes from :func:`standalone_lab_order_code`.
@@ -1138,6 +1165,7 @@ def _build_standalone_sr(o: Any, lang: str, country: str, earliest_dr_issued: st
         country=country,
         code_system_override_key=code.system_key if code.loinc_fallback else None,
         earliest_dr_issued=earliest_dr_issued,
+        attribution=attribution,
     )
 
 
@@ -1155,11 +1183,15 @@ def _build_sr_skeleton(
     country: str,
     code_system_override_key: str | None = None,
     earliest_dr_issued: str = "",
+    attribution: EncounterAttribution | None = None,
 ) -> dict[str, Any]:
     """Shared SR resource skeleton for panel + stand-alone.
 
     Accepts both Order dataclass instances and JSON-deserialized dicts.
     ``anchor.ordered_datetime`` may be a ``datetime`` object or an ISO string.
+    The encounter and the requester (with the performer fallback that repeats
+    it) are the ones ``attribution`` gives for ``authoredOn``
+    (``attributed_order``, Issue #4234).
     """
     # Fail-loud on empty subject/encounter — "Patient/" is FHIR-invalid (PR-90 lesson).
     patient_id = _o(anchor, "patient_id", "")
@@ -1204,6 +1236,13 @@ def _build_sr_skeleton(
     # the order stamp), and clamping both would silently drift the fulfillment
     # window backward.
     occurrence_on = to_fhir_datetime(_raw_ordered)
+    routed_encounter_id, ordered_by = attributed_order(
+        attribution,
+        encounter_id_val,
+        "ServiceRequest",
+        authored_on or occurrence_on,
+        str(_o(anchor, "ordered_by", "") or ""),
+    )
 
     sr: dict[str, Any] = {
         "resourceType": "ServiceRequest",
@@ -1257,11 +1296,10 @@ def _build_sr_skeleton(
             text=loinc_text,
         ),
         "subject": patient_ref(patient_id),
-        "encounter": encounter_ref(encounter_id_val),
+        "encounter": encounter_ref(routed_encounter_id),
     }
     if authored_on:
         sr["authoredOn"] = authored_on
-    ordered_by = _o(anchor, "ordered_by", "")
     if ordered_by:
         sr["requester"] = {"reference": f"Practitioner/{ordered_by}"}
         # CY7-01 (Chain-7): SR.performer — clinosim's simulator does not

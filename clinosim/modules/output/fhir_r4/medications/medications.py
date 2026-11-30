@@ -42,7 +42,11 @@ from clinosim.modules.output.fhir_r4.lib.dosage import (
     map_mar_status,
     strip_protocol_prefix,
 )
-from clinosim.modules.output.fhir_r4.lib.ed_reattribution import EncounterAttribution, attributed_encounter_id
+from clinosim.modules.output.fhir_r4.lib.ed_reattribution import (
+    EncounterAttribution,
+    attributed_encounter_id,
+    attributed_order,
+)
 from clinosim.modules.output.fhir_r4.lib.ids import (
     derive_opaque_id,
     structural_key_system,
@@ -999,11 +1003,17 @@ def _build_medication_request(
     chronic_condition_codes: list[str] | None = None,
     earliest_admin_dt: str = "",
     body: tuple[float, float] | None = None,
+    attribution: EncounterAttribution | None = None,
 ) -> dict:
     """Build FHIR MedicationRequest resource.
 
     ``body`` is the patient's ``(height_cm, weight_kg)``, from which a per-kg /
     per-m² dose is stated as the absolute amount (Issue #2991).
+
+    The encounter and the requester (with the recorder that repeats it) are the
+    ones ``attribution`` gives for ``authoredOn`` (``attributed_order``): an
+    order of the ED phase of a via-ED stay is on the ED bridge, requested by
+    the ED physician (Issue #4234).
 
     rp_number / order_in_rp (clinosim_feedback P1-4): JP Core
     JP_MedicationRequest.identifier:rpNumber と :orderInRp slice を満たす
@@ -1098,18 +1108,20 @@ def _build_medication_request(
     )
     resource["category"] = _build_category_block(_cat_code, _cat_display)
 
-    # Encounter reference
+    # Encounter reference and requester (ordering physician), Issue #4234.
     enc_ref = order.get("encounter_id", "") or encounter_id
+    ordered_by = str(order.get("ordered_by", "") or "")
     if enc_ref:
+        enc_ref, ordered_by = attributed_order(
+            attribution, enc_ref, "MedicationRequest", resource["authoredOn"], ordered_by
+        )
         resource["encounter"] = encounter_ref(enc_ref)
-
-    # Requester (ordering physician)
-    if order.get("ordered_by"):
-        resource["requester"] = {"reference": f"Practitioner/{order['ordered_by']}"}
+    if ordered_by:
+        resource["requester"] = {"reference": f"Practitioner/{ordered_by}"}
         # CY8-17 fix: MR.recorder = 記録者(オーダー入力者)。
         # clinosim では requester と同一 practitioner が入力する運用モデル、
         # ordered_by を fallback として emit(100% coverage)。
-        resource["recorder"] = {"reference": f"Practitioner/{order['ordered_by']}"}
+        resource["recorder"] = {"reference": f"Practitioner/{ordered_by}"}
 
     # CY8-18 fix: MR.courseOfTherapyType — acute /
     # continuous / seasonal 分類。Rule is `_course_for_order` (Issue #548
@@ -1339,8 +1351,12 @@ def _build_discharge_medication_request(
     authored_on: str,
     prescriber_id: str = "",
     body: tuple[float, float] | None = None,
+    attribution: EncounterAttribution | None = None,
 ) -> dict:
     """Build a MedicationRequest for one `discharge_prescription.items[]` entry (Issue #445).
+
+    The encounter and the requester are the ones ``attribution`` gives for
+    ``authored_on`` (``attributed_order``, Issue #4234), as for an order.
 
     A discharge prescription is not an inpatient Order: it has no `order_id`, no
     structured `dose_quantity` / `frequency`, and no `status` / `urgency`. Adapting it
@@ -1415,7 +1431,10 @@ def _build_discharge_medication_request(
         "authoredOn": authored_on,
     }
     if encounter_id:
-        resource["encounter"] = encounter_ref(encounter_id)
+        routed_id, prescriber_id = attributed_order(
+            attribution, encounter_id, "MedicationRequest", authored_on, prescriber_id
+        )
+        resource["encounter"] = encounter_ref(routed_id)
     if prescriber_id:
         resource["requester"] = {"reference": f"Practitioner/{prescriber_id}"}
         resource["recorder"] = {"reference": f"Practitioner/{prescriber_id}"}

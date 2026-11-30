@@ -66,11 +66,16 @@ reports, imaging studies and reports, doses, procedures and the ED documents
 call :func:`attributed_encounter_id` with the clinical time (or document type)
 they emit, so the walker rewrites none of them; the document walker
 (``reattribute_encounter_to_ed_bridge``, which never fired: the document
-engine writes both ED notes on the bridge) is gone. MedicationRequest and
-ServiceRequest are still moved by :func:`reattribute_ed_phase_by_time`: it
-also names the ED physician as their requester, and as it runs after the
-Practitioner display fill of ``_finalize_resource`` that requester has no
-``display``, which a builder cannot reproduce.
+engine writes both ED notes on the bridge) is gone.
+
+**Orders name the ED physician in their builders** (Issue #4234). The
+MedicationRequest and ServiceRequest builders call :func:`attributed_order`,
+which also gives the requester: an order of the ED phase is requested by the
+stay's ED physician (Issue #3888). The builders write it before
+``_finalize_resource``, so its reference carries the Practitioner ``display``
+like every other one (the walker, which renamed it after the display fill,
+left it without one). The vital-sign, nursing-score and rehabilitation-session
+builders call :func:`attributed_encounter_id` too.
 """
 
 from __future__ import annotations
@@ -246,13 +251,17 @@ class EncounterAttribution:
     ``imp_id`` is the same id when that encounter was admitted via the ED,
     else ``None``; ``bridge_id`` is its synthesized ED encounter
     (``ed_bridge_encounter_id``) or ``None``; ``ed_window`` is the ED window
-    ``[start, end)`` or ``None``. Built once per record by :meth:`of_record`.
+    ``[start, end)`` or ``None``; ``ed_physician_id`` is the ED physician of
+    that encounter (``ed_physician_id``, Issue #3874), ``""`` when none is
+    recorded or the stay was not admitted via the ED. Built once per record by
+    :meth:`of_record`.
     """
 
     primary_id: str
     imp_id: str | None
     bridge_id: str | None
     ed_window: tuple[datetime, datetime] | None
+    ed_physician_id: str = ""
 
     @classmethod
     def of_record(cls, record: Any) -> EncounterAttribution:
@@ -264,6 +273,9 @@ class EncounterAttribution:
             imp_id=imp_id,
             bridge_id=ed_bridge_encounter_id(imp_id) if imp_id is not None else None,
             ed_window=_ed_window_of_record(record, imp_id),
+            ed_physician_id=(
+                str(get_attr_or_key(encounters[0], "ed_physician_id", "") or "") if imp_id is not None else ""
+            ),
         )
 
     def encounter_for(self, resource_type: str, clinical_time: datetime | None, doc_type: str | None) -> str:
@@ -321,6 +333,30 @@ def attributed_encounter_id(
     routed = attribution.encounter_for(resource_type, at, doc_type)
     count("fhir.ed_attribution.by_builder", when=routed != encounter_id)
     return routed
+
+
+def attributed_order(
+    attribution: EncounterAttribution | None,
+    encounter_id: str,
+    resource_type: str,
+    clinical_time: Any,
+    requester_id: str,
+) -> tuple[str, str]:
+    """``(encounter id, requester Practitioner id)`` of an order (MedicationRequest,
+    ServiceRequest) a builder attaches to ``encounter_id`` and that names
+    ``requester_id`` as its requester (Issue #4234).
+
+    The encounter is :func:`attributed_encounter_id`'s. An order it puts on the
+    ED bridge is requested by the stay's ED physician (the bridge Encounter's
+    attender, Issue #3888), not by the inpatient attending the order carries,
+    when the stay records an ED physician and the order names a requester;
+    otherwise ``requester_id`` is kept. The builder writes the returned id in
+    every element that repeats the requester (``MedicationRequest.recorder``,
+    the ``ServiceRequest.performer`` fallback)."""
+    routed = attributed_encounter_id(attribution, encounter_id, resource_type, clinical_time)
+    if attribution is not None and routed != encounter_id and requester_id and attribution.ed_physician_id:
+        return routed, attribution.ed_physician_id
+    return routed, requester_id
 
 
 def _clinical_time(resource: dict) -> datetime | None:

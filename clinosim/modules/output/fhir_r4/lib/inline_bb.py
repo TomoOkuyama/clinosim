@@ -396,6 +396,7 @@ def _bb_vitals(ctx: BundleContext) -> list[dict]:
             birth_date=patient.get("date_of_birth"),
             age_years=patient.get("age"),
             encounter_end=vital_sign_encounter_end(vs, ctx),
+            attribution=encounter_attribution(ctx),
         ):
             out.append(bundle_entry["resource"])
     return out
@@ -471,6 +472,7 @@ def _bb_medication_requests(ctx: BundleContext) -> list[dict]:
                     chronic_condition_codes=_chronic_codes,
                     earliest_admin_dt=_earliest_admin_by_oid.get(_oid, ""),
                     body=_encounter_body(ctx, order.get("encounter_id", "") or ctx.primary_enc_id),
+                    attribution=encounter_attribution(ctx),
                 )
             )
     # Issue #4083: every CIF order is its own request; none is folded into
@@ -596,6 +598,7 @@ def _bb_discharge_medication_requests(ctx: BundleContext) -> list[dict]:
                 authored_on,
                 prescriber_id=prescriber_id,
                 body=_encounter_body(ctx, str(enc_id)),
+                attribution=encounter_attribution(ctx),
             )
         )
     # Issue #4083: every item is its own request; the class pairs a take-home

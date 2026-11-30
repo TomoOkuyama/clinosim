@@ -27,7 +27,11 @@ from clinosim.modules.output.fhir_r4.demographics.patient import patient_ref
 from clinosim.modules.output.fhir_r4.encounters.encounter import encounter_ref
 from clinosim.modules.output.fhir_r4.lib.common import dual_slot_concept, survey_category, system_coding
 from clinosim.modules.output.fhir_r4.lib.context import BundleContext
-from clinosim.modules.output.fhir_r4.lib.ed_reattribution import vital_sign_encounter_id
+from clinosim.modules.output.fhir_r4.lib.ed_reattribution import (
+    attributed_encounter_id,
+    encounter_attribution,
+    vital_sign_encounter_id,
+)
 from clinosim.modules.output.fhir_r4.lib.fhir_time import to_fhir_datetime
 from clinosim.modules.output.fhir_r4.lib.ids import (
     derive_opaque_id,
@@ -284,7 +288,7 @@ def _bb_nursing_observations(ctx: BundleContext) -> list[dict]:
     enc = ctx.primary_enc_id
     lang = lang_for(ctx.country)
     subject: dict[str, Any] = patient_ref(ctx.patient_id)
-    enc_ref: dict[str, Any] | None = encounter_ref(enc) if enc else None
+    attribution = encounter_attribution(ctx)
     # RM-1: primary_nurse_id as fallback performer for
     # nursing-observation Observations whose source record lacks a
     # measured_by field (nursing risk / ADL / intake-output).
@@ -292,9 +296,7 @@ def _bb_nursing_observations(ctx: BundleContext) -> list[dict]:
     default_nurse_id = encounters[0].get("primary_nurse_id", "") if encounters else ""
     out: list[dict] = []
 
-    def _obs_base(
-        obs_id: str, effective: str | None, performer_id: str = "", encounter: dict[str, Any] | None = None
-    ) -> dict[str, Any]:
+    def _obs_base(obs_id: str, effective: str | None, performer_id: str = "", encounter_id: str = "") -> dict[str, Any]:
         """Return the shared skeleton of a survey Observation.
 
         RM-1 (cycle 3 tail): performer forwarded when known
@@ -310,10 +312,10 @@ def _bb_nursing_observations(ctx: BundleContext) -> list[dict]:
             "category": survey_category(lang_for(ctx.country)),
             "subject": subject,
         }
-        if encounter or enc_ref:
-            resource["encounter"] = dict(
-                encounter or enc_ref or {}
-            )  # own copy: ED routing edits it in place (Issue #3919)
+        # The encounter ``attribution`` gives for the effective time (Issue #4234).
+        eid = encounter_id or enc
+        if eid:
+            resource["encounter"] = encounter_ref(attributed_encounter_id(attribution, eid, "Observation", effective))
         if effective:
             resource["effectiveDateTime"] = effective
         if performer_id:
@@ -335,12 +337,11 @@ def _bb_nursing_observations(ctx: BundleContext) -> list[dict]:
         performer_id = vs.get("measured_by", "") or ""
         # Issue #3243: the ED arrival set is scored on the ED bridge Encounter.
         vs_enc = vital_sign_encounter_id(vs, ctx)
-        vs_enc_ref = encounter_ref(vs_enc) if vs_enc else None
         news2 = vs.get("news2_score")
         if news2 is not None and score_news2:
             # Issue #854 Bucket A row 4 (PR-obs-vs): opaque NEWS2 Observation.id.
             _news2_structural_key = f"{enc or ctx.patient_id}-{i}"
-            obs = _obs_base(_resolve_news2_score_id(_news2_structural_key), effective, performer_id, vs_enc_ref)
+            obs = _obs_base(_resolve_news2_score_id(_news2_structural_key), effective, performer_id, vs_enc)
             obs["identifier"] = [wrap_as_identifier(_news2_structural_key, NEWS2_SCORE_KEY_SYSTEM)]
             # Issue #269: NEWS2 does NOT have a canonical LOINC
             # 2.82 code — the previously-used `90557-9` is not in LOINC
@@ -376,7 +377,7 @@ def _bb_nursing_observations(ctx: BundleContext) -> list[dict]:
         if gcs is not None:
             # Issue #854 Bucket A row 4 (PR-obs-vs): opaque GCS Observation.id.
             _gcs_structural_key = f"{enc or ctx.patient_id}-{i}"
-            obs = _obs_base(_resolve_gcs_score_id(_gcs_structural_key), effective, performer_id, vs_enc_ref)
+            obs = _obs_base(_resolve_gcs_score_id(_gcs_structural_key), effective, performer_id, vs_enc)
             obs["identifier"] = [wrap_as_identifier(_gcs_structural_key, GCS_SCORE_KEY_SYSTEM)]
             obs["code"] = {
                 "coding": [loinc_coding("9269-2", lang)],
