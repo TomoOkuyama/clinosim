@@ -133,6 +133,9 @@ drug_safety.discharge_reconciliation_keeps()  # → dict[str, str]
 # Does the candidate lose / win a reconciled verdict (same-class duplicate, or the non-kept side)?
 drug_safety.reconciliation_drops_candidate(verdict, "Celecoxib")  # → True
 drug_safety.reconciliation_keeps_candidate(verdict, "Enoxaparin")  # → True
+# Reconciled rules that keep the agent the patient takes (Issue #4284): {"doac-plus-doac"}
+drug_safety.discharge_reconciliation_keeps_taken()  # → frozenset[str]
+drug_safety.reconciliation_keeps_taken(verdict)  # → True for a doac-plus-doac verdict
 # The side every path keeps (rule `keeps`, Issue #4249) and the running drugs that leave
 # when a drug of that side starts during the stay (the day loop stops them)
 drug_safety.rule_keeps()  # → {"anticoagulant-plus-nsaid": "anticoagulant"}
@@ -154,6 +157,7 @@ The full `__all__`: functions `check_pair`,
 `suggest_alternative` (never a drug of `active_meds`, Issue #4249),
 `discharge_reconciliation_rules`, `discharge_reconciliation_keeps`,
 `reconciliation_drops_candidate`, `reconciliation_keeps_candidate`,
+`discharge_reconciliation_keeps_taken`, `reconciliation_keeps_taken` (Issue #4284),
 `rule_keeps`, `drugs_yielding_to`, `yield_stop_intent`,
 `yield_stop_entry` (Issue #4249),
 `resolve_classes`, `canonical_name`, `japanese_display`,

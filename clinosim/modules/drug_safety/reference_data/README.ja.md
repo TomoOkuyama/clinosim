@@ -73,6 +73,7 @@ rules:
       reason: <safety_text の phrase key>    # safety log の理由 ({drug})
 
 discharge_reconciliation_rules: [<rule id>, ...]   # 退院処方で reconcile する rule (Issue #2713)
+discharge_reconciliation_keeps_taken: [<rule id>, ...]   # 患者が服用している薬を残す reconcile rule (Issue #4284)
 
 triple_therapy_after_acs:          # ACS 後に抗凝固薬 + DAPT で退院する場合の抗血栓療法 plan
   aspirin_days: <1 以上の int>
@@ -93,6 +94,12 @@ map に当たる)。`keeps` のない reconcile rule は先の item を残し、
 ある rule はその class を残す (`anticoagulant-plus-nsaid` は抗凝固薬を残す)。
 Issue #4249: 同じ `keeps` が入院中の開始も決める。開始を見送るのではなく、
 他方の側の実施中の薬を中止する (`drugs_yielding_to`、`yield_stop` の phrase)。
+Issue #4284: `discharge_reconciliation_keeps_taken` は
+`discharge_reconciliation_rules` の rule を指す必要がある
+(`discharge_reconciliation_keeps_taken()` が読む)。その rule
+(`doac-plus-doac`) では、退院処方は先後に関わらず現在の常用薬である方を残し、
+他方を外す (投与していなくても記録する)。どちらも服用していない、または両方
+服用しているときは先の item を残す。
 `triple_therapy_after_acs` は `triple_therapy_after_acs_plan()` が
 読み、その `replaces_rules` も rule id を指す必要がある。Issue #3234:
 `acs_antithrombotic_plan: true` のプロトコルでは、抗血小板薬オーダーを

@@ -346,6 +346,8 @@ CLI サブコマンドハンドラ (12 ファイル):
 スナップショット時点で入院継続中の滞在は、臨床経過もそこで終わる (Issue #4298、AD-32)。受診後ステージの後で `_run_post_encounter_stage` が継続中の受診に `encounter_setup.cut_open_stay_course_at_snapshot` を呼び、スナップショット日より後の合併症・作業診断・生理状態と、その日より後の合併症の軽快の記録を落とす (仕様: `docs/design-guides/encounter-lifecycle-and-export-spec.ja.md` 3 節)。
 `_dose_for_renal` は最終的な項目一覧を読むため、継続する持参薬もプロトコルや計画の薬剤と同じ腎機能規則を通る (Issue #4285)。日本では持参のアピキサバン・ワルファリンと脳卒中計画のワルファリンを、添付文書のクリアランス制限未満で処方から外して記録する (持参薬なら `renal.discharge_dose.withheld_home_medication`)。他の抗凝固薬では置き換えない。
 
+退院時の照合は、`drug_safety.discharge_reconciliation_keeps_taken` に載る規則 (Issue #4284: DOAC 2 剤) では患者が服用している薬を残す。`_reconcile_conflict` が `_keep_taken_agent` を呼び、先後に関わらず現在の常用薬を残してプロトコルの薬を外し、投与の有無に関わらず `DISCHARGE_HOME_ANTICOAGULANT_KEPT_RULE` (`modules/_shared.py`、`discharge.reconcile.taken_agent_kept`) で記録する。退院時サマリーの入院経過が、継続する抗凝固薬とともに記載する。
+
 ## テスト
 
 ```bash

@@ -72,6 +72,7 @@ rules:
       reason: <safety_text phrase key>    # the reason in the safety log ({drug})
 
 discharge_reconciliation_rules: [<rule id>, ...]   # rules the discharge Rx reconciles (Issue #2713)
+discharge_reconciliation_keeps_taken: [<rule id>, ...]   # reconciled rules that keep the agent the patient takes (Issue #4284)
 
 triple_therapy_after_acs:          # antithrombotic plan: anticoagulant + DAPT after ACS
   aspirin_days: <int >= 1>
@@ -93,6 +94,12 @@ without `keeps` keeps the earlier item, one with `keeps` keeps that class
 `keeps` decides a day-loop start: the running drug of the other side is
 stopped (`drugs_yielding_to`, the `yield_stop` phrases) instead of the start
 being skipped;
+Issue #4284: `discharge_reconciliation_keeps_taken` must name rules of
+`discharge_reconciliation_rules` (read by
+`discharge_reconciliation_keeps_taken()`); for such a rule (`doac-plus-doac`)
+the discharge prescription keeps the drug that is a current home medication,
+whichever came first, and leaves the other off (logged even when never given);
+when neither or both are taken, the earlier item is kept;
 `triple_therapy_after_acs` is read by `triple_therapy_after_acs_plan()`;
 its `replaces_rules` must name rule ids too. Issue #3234: in-stay, a
 protocol with `acs_antithrombotic_plan: true` applies the plan when every
