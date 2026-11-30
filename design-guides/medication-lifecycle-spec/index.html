@@ -2907,6 +2907,11 @@
 <td><code>simulator/discharge_rx.py</code> (<code>_protocol_hold</code>, called by <code>_append_item</code> and <code>_add_chronic_continuation</code>); data <code>modules/disease/reference_data/hemorrhagic_stroke.yaml</code>, <code>acute_kidney_injury.yaml</code></td>
 <td><code>tests/unit/simulator/test_protocol_discharge_hold_home_meds_4221.py</code></td>
 </tr>
+<tr>
+<td>A disease protocol writes the dose of a drug that has a <code>dose_reductions</code> rule (Japanese edoxaban) as one plain dose ("60mg PO daily"), never as a condition ("60mg PO daily (30mg if ...)") and with no authored <code>dose_text</code> that states one (Issue #4247): the reduced dose comes only from <code>dose_reductions</code> (body weight, interacting drug), so every prescription item states one dose. The renal band of the insert (7.1: 30 mg for a CLcr of 15 to 50 mL/min) is not yet applied to these protocol discharge items, because the discharge prescription does not receive the stay's creatinine; until it does, a patient above 60 kg in that band without an interacting drug keeps 60 mg at discharge.</td>
+<td><code>modules/clinical_course/complication_actions.py::reduced_dose</code>; data <code>disease/reference_data/*.yaml</code>, <code>complication_actions.yaml</code> (<code>dose_reductions</code>)</td>
+<td><code>tests/unit/simulator/test_edoxaban_dose_text_4247.py</code></td>
+</tr>
 </tbody>
 </table>
 <h2 id="7-product-coding">7. Product coding<a class="headerlink" href="#7-product-coding" title="Permanent link">&para;</a></h2>
