@@ -50,7 +50,6 @@ from clinosim.modules.order.mar_schedule import (
 )
 from clinosim.modules.order.route import determine_route
 from clinosim.modules.order.stop_marker import is_stop_marker
-from clinosim.modules.physiology.renal_thresholds import METFORMIN_RENAL_RESERVE_THRESHOLD
 from clinosim.modules.renal.aki_response import (
     AkiCourse,
     holds_for_aki,
@@ -223,7 +222,7 @@ def _generate_home_medication_orders(
         for mon in spec.get("monitoring", []):
             monitoring.append(mon)
 
-    # Renal state (used by hold + dose-adjustment logic on current_meds below).
+    # Renal state (used by the renal hold logic on current_meds below).
     has_ckd = any(c.code.startswith("N18") for c in patient.chronic_conditions)
     renal_reserve = patient.physiological_profile.renal_reserve if hasattr(patient, "physiological_profile") else 1.0
     initial_renal = state.renal_function if state else renal_reserve
@@ -306,8 +305,11 @@ def _generate_home_medication_orders(
         # Issue #2296: one renal drug list shared with discharge.
         # Issue #3641: a ``hold`` drug (NSAID, alendronate) is held whenever the
         # kidneys are already impaired at admission (CKD diagnosis or low
-        # current renal function); the static reserve gates only the ``reduce``
-        # annotation. The hold is logged for the reconciliation.
+        # current renal function). The hold is logged for the reconciliation.
+        # Issue #4307: a ``reduce`` drug (ACE inhibitor, ARB, enoxaparin) is
+        # ordered at the home dose with no dose statement: no label read gives
+        # a reduced maintenance dose of a continued home drug, and an intent
+        # never states a dose change the order does not carry.
         action = renal_medication_rules().get(med_key) if has_renal_impairment else None
         if action == "hold":
             count("drug_safety.admission_hold.renal")
@@ -321,10 +323,6 @@ def _generate_home_medication_orders(
                 timestamp=admission_time,
             )
             continue  # held
-        if action == "reduce" and renal_reserve < METFORMIN_RENAL_RESERVE_THRESHOLD:
-            intent += t("order_intent.dose_reduced_renal", "en")
-            # Issue #871: mirror the annotation on the JA display.
-            intent_ja += t("order_intent.dose_reduced_renal", "ja")
 
         order = Order(
             order_id=f"ORD-{encounter_id}-HM-{med_idx:02d}",

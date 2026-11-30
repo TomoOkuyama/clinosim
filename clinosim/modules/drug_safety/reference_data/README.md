@@ -253,7 +253,7 @@ The vasopressor / inotrope dose hold (Issues #3233, #4209), read by `clinosim.mo
 
 The renal drug list of the admission and discharge holds (Issues #2296, #3641; moved from `clinosim/simulator/reference_data/` unchanged in Issue #4207), read by `clinosim.modules.drug_safety.admission_holds` and validated by `RenalMedicationRules`:
 
-- `renal_drugs` — drug (catalog id or name) → admission action when the kidneys are impaired at admission (CKD diagnosis or low current renal function): `hold` (not ordered, the hold logged) or `reduce` (ordered with a renal dose annotation when the static renal reserve is also low). At discharge every listed drug is held when the final renal function is below the discharge threshold (`simulator/discharge_rx.py::renal_hold_drugs`).
+- `renal_drugs` — drug (catalog id or name) → admission action when the kidneys are impaired at admission (CKD diagnosis or low current renal function): `hold` (not ordered, the hold logged) or `reduce` (ordered at the home dose with no dose statement, since no label read gives a reduced maintenance dose of a continued home drug; Issue #4307). At discharge every listed drug is held when the final renal function is below the discharge threshold (`simulator/discharge_rx.py::renal_hold_drugs`).
 - `admission_hold_reason` — the reason logged for a held drug, a key of `locale/shared/medication_hold_reasons.yaml`.
 
 ## Adding a new rule

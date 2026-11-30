@@ -16,12 +16,11 @@ Clinical citations:
   than the discharge threshold; on admission the medication pipeline holds
   metformin at initial_renal <0.4 to avoid lactic-acidosis risk during
   contrast studies or acute illness (FDA metformin label + JDS guideline).
-- ``METFORMIN_RENAL_RESERVE_THRESHOLD`` (0.5) — a second guard on top of the
-  admission threshold; used with ``has_renal_impairment`` to catch borderline
-  patients whose initial value passed but whose reserve is low (repeated-dose
-  safety margin).
 
-These three values are intentionally different — reconciling them into a
+The static renal reserve guard of the ``reduce`` home-drug annotation was
+removed with that annotation (Issue #4307).
+
+These two values are intentionally different — reconciling them into a
 single canonical threshold would be a data-quality decision (not byte-neutral)
 and is deferred to a follow-up Issue.
 """
@@ -31,7 +30,6 @@ from __future__ import annotations
 __all__ = [
     "DISCHARGE_RENAL_HOLD_THRESHOLD",
     "METFORMIN_ADMISSION_HOLD_THRESHOLD",
-    "METFORMIN_RENAL_RESERVE_THRESHOLD",
 ]
 
 DISCHARGE_RENAL_HOLD_THRESHOLD: float = 0.3
@@ -40,7 +38,3 @@ DISCHARGE_RENAL_HOLD_THRESHOLD: float = 0.3
 METFORMIN_ADMISSION_HOLD_THRESHOLD: float = 0.4
 """On admission, metformin is held when ``initial_renal < 0.4`` (FDA label
 guidance for reduced renal function during hospitalization)."""
-
-METFORMIN_RENAL_RESERVE_THRESHOLD: float = 0.5
-"""Secondary reserve guard applied together with :data:`METFORMIN_ADMISSION_HOLD_THRESHOLD`
-to catch borderline patients."""
