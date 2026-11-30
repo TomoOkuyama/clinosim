@@ -97,6 +97,7 @@ def test_the_daily_loop_starts_from_the_admission(monkeypatch: pytest.MonkeyPatc
         inputs["config"],
         rng,
     )
+    next_draw_after_admission = rng.random()
 
     def stub_loop(*args: object, **kwargs: object) -> None:
         raise _LoopReachedError(args, kwargs)
@@ -115,6 +116,9 @@ def test_the_daily_loop_starts_from_the_admission(monkeypatch: pytest.MonkeyPatc
             determinism.default_rng(11),
         )
     args, kwargs = reached.value.args_, reached.value.kwargs
+    # The stay's RNG reaches the loop exactly where the admission left it.
+    assert args[11].random() == next_draw_after_admission
+    assert [o.order_id for o in args[6]] == [o.order_id for o in admission.admission_orders]
     assert args[4] == admission.archetype
     assert args[7] == admission.admission_time
     assert args[8] == admission.target_los
@@ -123,3 +127,7 @@ def test_the_daily_loop_starts_from_the_admission(monkeypatch: pytest.MonkeyPatc
     assert kwargs["attending_id"] == admission.attending_id
     assert kwargs["severity"] == admission.severity
     assert kwargs["min_los"] == int(admission.los_cfg.get("min", 3))
+    assert kwargs["imaging_seq_counter"] == admission.imaging_seq_counter
+    assert kwargs["ed_start"] == (admission.ed_period[0] if admission.ed_period else None)
+    assert kwargs["surgery"] == admission.surgery_pain
+    assert [p.procedure_id for p in kwargs["prior_procedures"]] == [p.procedure_id for p in admission.procedures]
