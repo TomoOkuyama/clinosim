@@ -31,6 +31,7 @@ from clinosim.codes.drugs import drug_classes, drug_display, drug_key
 from clinosim.fired_counters import count
 from clinosim.locale.i18n import t
 from clinosim.locale.localized import language_slot
+from clinosim.modules.disease.discharge_holds import discharge_hold_drug_keys
 from clinosim.modules.disease.protocol import DiseaseProtocol
 from clinosim.modules.drug_safety import limit_triple_antithrombotic
 from clinosim.modules.order.entry_dose import resolve_entry_dose
@@ -969,32 +970,10 @@ def _taken_drug_keys(patient: PatientProfile, ordered_drugs: Iterable[str]) -> f
 
 def _protocol_discharge_holds(protocol: DiseaseProtocol) -> set[str]:
     """The drug keys of the protocol's ``medication_holds`` entries that
-    apply at discharge."""
-    # Issue #1335 (META #1392 Cluster A part 3): expose the disease
-    # protocol's ``medication_holds`` at discharge — this is the same
-    # data ``medication_pipeline`` consumes for inpatient order gating.
-    # Prior to this pass discharge_rx only knew a fixed
-    # ``renal_hold_drugs()`` set (Metformin, NSAIDs, Enoxaparin,
-    # Alendronate) plus renal-function threshold, so ACE-I / ARB /
-    # ARB-family drugs held during the inpatient AKI course were still
-    # transcribed onto the discharge Rx from the patient's home-med
-    # list. Reading the same protocol block keeps the inpatient and
-    # discharge-Rx hold sets in a single source of truth. Compared
-    # by drug identity (catalog drug_id, Issue #2377), as
-    # ``medication_pipeline`` does.
-    protocol_held: set[str] = set()
-    if protocol and getattr(protocol, "medication_holds", None):
-        for _hold in protocol.medication_holds or []:
-            # Issue #3441: a hold applies at discharge only when its YAML entry
-            # says so (``applies_at_discharge``); the default is admission only
-            # (e.g. oral -> IV diuretic during decompensation).
-            if not _hold.get("applies_at_discharge", False):
-                continue
-            for _d in _hold.get("drugs", []) or []:
-                _dk = drug_key(str(_d))
-                if _dk:
-                    protocol_held.add(_dk)
-    return protocol_held
+    apply at discharge: the one rule of
+    ``modules.disease.discharge_holds.discharge_hold_drug_keys`` (Issues
+    #1335, #3441, #4287), by drug identity as ``medication_pipeline`` does."""
+    return set(discharge_hold_drug_keys(protocol))
 
 
 def build_discharge_rx(
