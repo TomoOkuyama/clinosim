@@ -587,6 +587,7 @@ def _run_post_encounter_stage(
     ``docs/history/plans-archive/p6-god-function-split-plan.md`` remain as
     follow-up work).
     """
+    from clinosim.modules.hai import cut_at_snapshot
     from clinosim.simulator.enrichers import POST_ENCOUNTER, run_stage
     from clinosim.types.enricher import EnricherContext
 
@@ -626,32 +627,7 @@ def _run_post_encounter_stage(
     # re-run the microbiology truncation to catch HAI-appended cultures the
     # pre-POST_ENCOUNTER filter missed.
     if snapshot_dt is not None:
-        from datetime import date as _date
-
-        snapshot_date = snapshot_dt.date()
-        ext = record.extensions or {}
-        ext_hai = ext.get("hai") or []
-        if ext_hai:
-            kept_hai = []
-            for ev in ext_hai:
-                onset_str = getattr(ev, "onset_date", None) or ""
-                try:
-                    onset = _date.fromisoformat(onset_str)
-                except (TypeError, ValueError):
-                    kept_hai.append(ev)
-                    continue
-                if onset > snapshot_date:
-                    continue
-                kept_hai.append(ev)
-            if len(kept_hai) != len(ext_hai):
-                count("hai.snapshot.dropped", len(ext_hai) - len(kept_hai))
-                ext["hai"] = kept_hai
-        if record.microbiology:
-            kept_micro = [
-                m for m in record.microbiology if m.reported_datetime is None or m.reported_datetime <= snapshot_dt
-            ]
-            count("hai.snapshot.dropped", len(record.microbiology) - len(kept_micro))
-            record.microbiology = kept_micro
+        cut_at_snapshot(record, snapshot_dt)
 
     # Phase 3a (2026-06-25): apply HAI WBC + CRP forward-delta lift to
     # existing lab_results for any encounter day on/after each HAI
