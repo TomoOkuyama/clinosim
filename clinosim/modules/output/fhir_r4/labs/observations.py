@@ -231,8 +231,9 @@ def _build_lab_observation(
 
     # encounter_id must be non-empty: the production path always provides
     # ctx.primary_enc_id, and it participates in the opaque-id structural key
-    # (see ``_lab_observation_structural_key``) so the DR.result[] emit site
-    # can recompute the same Observation.id from (enc_id, idx). A patient_id
+    # (see ``_lab_observation_structural_key``, which falls back to it for an
+    # order without an id) so the reader sites recompute the same Observation.id
+    # from the order. A patient_id
     # fallback would silently produce a divergent id and break DR.result[]
     # linkage (PR-90 silent-no-op class).
     assert encounter_id, (
@@ -274,16 +275,16 @@ def _build_lab_observation(
             _profiles.append(_item_profile)
 
     # Issue #854 Bucket A row 4 (PR-obs-lab): opaque Observation.id.
-    # ``lab_observation_id(enc, idx)`` returns ``lab-<12hex>`` — same
+    # ``lab_observation_id(order, enc, idx)`` returns ``lab-<12hex>`` — same
     # resolver called by ``DiagnosticReport.result[]`` emit so the reference
-    # edge stays byte-consistent. The compound structural key
-    # ``{encounter_id}-{idx:04d}`` (pre-#854 id body) is preserved verbatim
-    # on ``identifier[]`` under ``LAB_OBSERVATION_KEY_SYSTEM`` so consumers
-    # can recover the source-path metadata without string-parsing the id.
-    _lab_obs_structural_key = _lab_observation_structural_key(encounter_id, index)
+    # edge stays byte-consistent. The structural key (the order's ``order_id``,
+    # Issue #4301) is preserved verbatim on ``identifier[]`` under
+    # ``LAB_OBSERVATION_KEY_SYSTEM`` so consumers can recover the source order
+    # without string-parsing the id.
+    _lab_obs_structural_key = _lab_observation_structural_key(order, encounter_id, index)
     resource: dict[str, Any] = {
         "resourceType": "Observation",
-        "id": lab_observation_id(encounter_id, index),
+        "id": lab_observation_id(order, encounter_id, index),
         "identifier": [wrap_as_identifier(_lab_obs_structural_key, LAB_OBSERVATION_KEY_SYSTEM)],
         # chain #2: JP Core Observation_LabResult profile.
         **({"meta": {"profile": _profiles}} if _profiles else {}),

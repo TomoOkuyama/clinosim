@@ -201,7 +201,7 @@ class _GroupedPanel(NamedTuple):
     # Issue #854 Bucket A row 4 (PR-obs-lab): carry the 0-based order-list
     # indices of the contributing lab Observations rather than pre-computed
     # id strings. The opaque Observation.id is derived at emit time via
-    # ``lab_observation_id(enc_id, idx)`` — this keeps the internal group
+    # ``lab_observation_id(order, enc_id, idx)`` — this keeps the internal group
     # representation independent of the id-emit format, so a future
     # format change ripples through a single call site (PR-90 silent-no-op
     # defense; supersedes the prior lab_obs_id / parse_lab_obs_id pair).
@@ -350,10 +350,12 @@ def group_lab_orders(
 # Same pattern as PR #357 (antibiotic MR) → #863 (all MR + MA) → #867
 # (Device + DUS) → #868 (Procedure) → #869 (ServiceRequest).
 #
-# Structural key = pre-#854 lab obs id body (without ``lab-`` prefix):
-#   ``{encounter_id}-{idx:04d}`` where ``idx`` is the 0-based position in the
-#   full lab-Order list. Kept as the input to ``derive_opaque_id`` so the
-#   opaque id is deterministic per (encounter, order-position).
+# Structural key = the lab order's own ``order_id`` (Issue #4301), as a
+# MedicationRequest id is derived from its ``order_id`` (Issue #853): one lab
+# order carries one result, so the order id identifies the Observation, and an
+# unrelated change to the record (a stop marker, a hold, an extra dose) renames
+# no Observation. Before #4301 the key was ``{encounter_id}-{idx:04d}`` with
+# ``idx`` the position in the record's whole order list.
 #
 # PUBLIC constants so downstream readers (Observation.identifier[]
 # round-trip, DR.result[] cross-ref emit, future audit tooling) can import
@@ -363,14 +365,16 @@ LAB_OBSERVATION_ID_PREFIX = "lab-"
 LAB_OBSERVATION_KEY_SYSTEM = structural_key_system("lab-observation-key")
 
 
-def _lab_observation_structural_key(encounter_id: str, idx: int) -> str:
+def _lab_observation_structural_key(order: Any, encounter_id: str, idx: int) -> str:
     """Compose the structural key that resolves a lab Observation.
 
-    Format ``{encounter_id}-{idx:04d}``. Matches the pre-#854 id body
-    (without the ``lab-`` prefix) verbatim so ``identifier[]`` round-trip
-    is human-recognizable to consumers migrating from the compound id.
+    The order's ``order_id``. Every order a simulation writes has one (unique
+    in the record); only a synthetic order without it (a unit-test fixture, the
+    release catalog's minimal order) falls back to the positional
+    ``{encounter_id}-{idx:04d}``, the pre-#4301 key.
     """
-    return f"{encounter_id}-{idx:04d}"
+    order_id = (_o(order, "order_id", "") or "") if order is not None else ""
+    return str(order_id) or f"{encounter_id}-{idx:04d}"
 
 
 def _resolve_lab_observation_id(structural_key: str) -> str:
@@ -382,10 +386,10 @@ def _resolve_lab_observation_id(structural_key: str) -> str:
     consistent with the sibling resolvers introduced in PR #863 / #867 /
     #868 / #869.
 
-    The compound structural key is preserved on
-    ``Observation.identifier[]`` via ``wrap_as_identifier`` under
-    :data:`LAB_OBSERVATION_KEY_SYSTEM` for round-trip. Every cross-reference
-    site (``DiagnosticReport.result[]``) funnels through the sibling
+    The structural key is preserved on ``Observation.identifier[]`` via
+    ``wrap_as_identifier`` under :data:`LAB_OBSERVATION_KEY_SYSTEM` for
+    round-trip. Every cross-reference site (``DiagnosticReport.result[]``,
+    ``ClinicalImpression.finding[]``) funnels through the sibling
     :func:`lab_observation_id` (which uses this resolver) so ``.id``
     derivations stay byte-consistent across every resource that references
     the same lab observation.
@@ -393,15 +397,24 @@ def _resolve_lab_observation_id(structural_key: str) -> str:
     return derive_opaque_id(LAB_OBSERVATION_ID_PREFIX, structural_key)
 
 
-def lab_observation_id(encounter_id: str, idx: int) -> str:
-    """Convenience wrapper: opaque lab Observation.id from (encounter_id, idx).
+def lab_observation_id(order: Any, encounter_id: str, idx: int) -> str:
+    """Convenience wrapper: opaque lab Observation.id of the lab ``order``.
+
+    ``idx`` is the order's position in the record's order list and matters only
+    to an order without an ``order_id`` (:func:`_lab_observation_structural_key`).
 
     Called by both the writer (``observations._build_lab_observation``)
-    AND every reader that needs to construct a DR.result[] reference to
-    a given lab observation. Never inline — a future format change ripples
+    AND every reader that needs to construct a reference to a given lab
+    observation. Never inline — a future format change ripples
     through this one call site (PR-90 silent-no-op defense).
     """
-    return _resolve_lab_observation_id(_lab_observation_structural_key(encounter_id, idx))
+    return _resolve_lab_observation_id(_lab_observation_structural_key(order, encounter_id, idx))
+
+
+def lab_observation_ref(orders: list[Any] | None, encounter_id: str, idx: int) -> str:
+    """``Observation/<id>`` of the lab order at position ``idx`` of ``orders``."""
+    order = orders[idx] if orders is not None and idx < len(orders) else None
+    return f"Observation/{lab_observation_id(order, encounter_id, idx)}"
 
 
 # HL7 v3 ObservationInterpretation abnormal group (per issue #846). Values
@@ -703,7 +716,7 @@ def _lab_report_resource(
         # ``lab_observation_id`` — the same resolver the writer
         # (``observations._build_lab_observation``) calls at Observation.id
         # emit time. Never inline the id format string here.
-        "result": [{"reference": f"Observation/{lab_observation_id(encounter_id, idx)}"} for idx in group.obs_idxs],
+        "result": [{"reference": lab_observation_ref(orders, encounter_id, idx)} for idx in group.obs_idxs],
     }
     # CY8-16 fix: lab DR.issued default = effectiveDateTime。
     # 従来 imaging DR のみ issued が入り lab DR は 0% だった (6.9% overall)。

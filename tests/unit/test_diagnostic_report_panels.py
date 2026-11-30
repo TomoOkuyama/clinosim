@@ -12,9 +12,9 @@ from clinosim.modules.output.fhir_r4.encounters.encounter import resolve_encount
 from clinosim.modules.output.fhir_r4.labs.diagnostic_report import lab_observation_id
 
 
-def _obs_ref(enc_id: str, idx: int) -> str:
+def _obs_ref(enc_id: str, idx: int, order: dict | None = None) -> str:
     """Convenience for DR.result[] reference assertions."""
-    return f"Observation/{lab_observation_id(enc_id, idx)}"
+    return f"Observation/{lab_observation_id(order, enc_id, idx)}"
 
 
 @pytest.mark.unit
@@ -224,6 +224,7 @@ class TestBuildDrResource:
     def test_shape_us(self):
         from clinosim.modules.output.fhir_r4.labs.diagnostic_report import build_dr_resource
 
+        orders = [_order(n, "2026-05-12T14:28:38", i) for i, n in enumerate(("WBC", "Hb", "Hct", "Plt"))]
         r = build_dr_resource(
             self._group(),
             patient_id="POP-000002",
@@ -232,6 +233,7 @@ class TestBuildDrResource:
             performer_ref="Practitioner/TECH-LAB-001",
             issued="2026-05-12T14:28:39",
             seq=0,
+            orders=orders,
         )
         assert r["resourceType"] == "DiagnosticReport"
         # Issue #854 Bucket B (PR-diagnostic-report): DR.id is opaque —
@@ -254,12 +256,7 @@ class TestBuildDrResource:
         assert r["performer"] == [{"reference": "Practitioner/TECH-LAB-001"}]
         # DR.result[] must resolve through the same lab_observation_id() the
         # Observation emit uses (Issue #854 Bucket A row 4 byte-consistency).
-        assert r["result"] == [
-            {"reference": _obs_ref("ENC-001", 0)},
-            {"reference": _obs_ref("ENC-001", 1)},
-            {"reference": _obs_ref("ENC-001", 2)},
-            {"reference": _obs_ref("ENC-001", 3)},
-        ]
+        assert r["result"] == [{"reference": _obs_ref("ENC-001", i, o)} for i, o in enumerate(orders)]
 
     def test_shape_jp_uses_japanese_display(self):
         from clinosim.modules.output.fhir_r4.labs.diagnostic_report import build_dr_resource

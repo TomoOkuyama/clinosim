@@ -65,7 +65,7 @@ def test_an_impression_names_its_problem_and_the_days_abnormal_results() -> None
     obs = {o["identifier"][0]["value"]: o["id"] for o in _bb_labs(ctx)}
     problem = {"reference": f"Condition/{primary_condition_ref(ctx.record, 'pt-1', 'ENC-1')}"}
     assert day1["problem"] == [problem] and day2["problem"] == [problem]
-    assert day1["finding"] == [{"itemReference": {"reference": f"Observation/{obs['ENC-1-0000']}"}}]
+    assert day1["finding"] == [{"itemReference": {"reference": f"Observation/{obs['O0']}"}}]
     assert "K 5.9" in day1["summary"] and "[H]" in day1["summary"]
     assert "finding" not in day2
     assert day2["summary"]  # a day without abnormal results still states so
