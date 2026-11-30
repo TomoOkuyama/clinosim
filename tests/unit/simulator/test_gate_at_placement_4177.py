@@ -1,0 +1,134 @@
+"""Issue #4177: a medication the daily loop starts passes the drug-safety gate when
+it is placed, before any dose of it is charted.
+
+The archetype starts, the day-3 escalation, the late co-disease orders, the
+hyperkalemia response, the vasopressor for hypotension and the subcutaneous
+insulin of a resolved ketoacidosis used to be gated once, after the last day,
+against the admission orders and with the admission time as the log time: an
+order dropped there kept the doses already charted for it. Each is now gated at
+its order time against the home medications and the medications running then,
+and the end-of-stay gate is gone.
+"""
+
+from __future__ import annotations
+
+from datetime import timedelta
+from types import SimpleNamespace
+
+import pytest
+
+from clinosim.simulator import daily_loop as dl
+from clinosim.types.encounter import Order, OrderStatus, OrderType
+from tests.unit.simulator.test_complication_treatment_3864 import (  # noqa: F401
+    ADMIT,
+    _run,
+    _stay,
+    _weight,
+)
+
+pytestmark = pytest.mark.unit
+
+
+def _order(order_id: str, name: str, at=ADMIT) -> Order:
+    return Order(
+        order_id=order_id,
+        encounter_id="E1",
+        patient_id="P1",
+        order_type=OrderType.MEDICATION,
+        display_name=name,
+        ordered_datetime=at,
+        status=OrderStatus.PLACED,
+    )
+
+
+def _on_enoxaparin():
+    stay = _stay()
+    return stay, _run([_order("ORD-E1-ADM-ENOX", "Enoxaparin 40mg SC daily")])
+
+
+_START_HEPARIN = {"start": {"us": [{"drug_id": "heparin", "dose": "5000 units SC q8h"}]}}
+
+
+def test_an_archetype_start_the_gate_rejects_is_not_placed() -> None:
+    stay, run = _on_enoxaparin()
+    dl._start_archetype_treatments(stay, run, 3, _START_HEPARIN)
+    assert [o.display_name for o in run.orders] == ["Enoxaparin 40mg SC daily"]
+    [skip] = stay.patient.safety_skip_log
+    assert skip.verdict.rule_id == "heparin-plus-heparin"
+    # Logged at the start's own order time, not at the admission.
+    assert skip.timestamp == (ADMIT + timedelta(days=3, hours=10)).isoformat()
+
+
+def test_an_accepted_archetype_start_is_placed() -> None:
+    stay, run = _stay(), _run()
+    dl._start_archetype_treatments(stay, run, 3, _START_HEPARIN)
+    assert [o.display_name for o in run.orders] == ["Heparin 5000 units SC q8h"]
+    assert stay.patient.safety_skip_log == []
+
+
+def test_a_start_is_checked_against_the_running_drugs_only() -> None:
+    """A stopped drug no longer conflicts with a start of a later day."""
+    stay, run = _on_enoxaparin()
+    run.orders.append(_order("ORD-E1-STOP-D2", "DISCONTINUE: Enoxaparin", ADMIT + timedelta(days=2)))
+    dl._start_archetype_treatments(stay, run, 3, _START_HEPARIN)
+    assert run.orders[-1].display_name == "Heparin 5000 units SC q8h"
+    assert stay.patient.safety_skip_log == []
+
+
+def test_a_rejected_escalation_is_not_placed() -> None:
+    stay, run = _on_enoxaparin()
+    stay.protocol = SimpleNamespace(
+        drugs={"escalation": {"us": [{"drug_id": "heparin", "dose": "5000 units SC q8h", "route": "SC"}]}}
+    )
+    dl._escalate_treatment(stay, run, 3)
+    assert [o.display_name for o in run.orders] == ["Enoxaparin 40mg SC daily"]
+    [skip] = stay.patient.safety_skip_log
+    assert skip.timestamp == (ADMIT + timedelta(days=3, hours=10)).isoformat()
+
+
+def test_placed_orders_are_gated_one_by_one_at_their_own_time() -> None:
+    """The co-disease, hyperkalemia and ketoacidosis orders: each medication is
+    gated at its order time, a later one against the earlier ones it accepted;
+    other orders pass unchanged."""
+    stay, run = _stay(), _run()
+    t1, t2 = ADMIT + timedelta(days=2, hours=1), ADMIT + timedelta(days=2, hours=3)
+    lab = Order(
+        order_id="ORD-E1-CO-LAB",
+        encounter_id="E1",
+        patient_id="P1",
+        order_type=OrderType.LAB,
+        display_name="CBC",
+        ordered_datetime=t1,
+        status=OrderStatus.PLACED,
+    )
+    dl._place_medication_orders(
+        stay,
+        run,
+        [lab, _order("ORD-E1-CO-ENOX", "Enoxaparin 40mg SC daily", t1), _order("ORD-E1-CO-HEP", "Heparin", t2)],
+    )
+    assert [o.order_id for o in run.orders] == ["ORD-E1-CO-LAB", "ORD-E1-CO-ENOX"]
+    [skip] = stay.patient.safety_skip_log
+    assert (skip.candidate_drug, skip.timestamp) == ("Heparin", t2.isoformat())
+
+
+def test_a_substitute_of_a_placed_order_gets_an_id_of_its_own() -> None:
+    """Every gate call numbers its substitutes from 1; a substitute of a placed
+    order is named after the order it replaces, so two never share an id."""
+    from clinosim.types.allergy import Allergy
+
+    stay, run = _stay(), _run()
+    # SNOMED CT 764146007 "Penicillin" (the allergen code of the allergy gate's tests).
+    stay.patient.allergies = [Allergy(allergy_id="1", allergen_code="764146007", category="medication")]
+    stay.protocol = SimpleNamespace(
+        disease_id="fixture",
+        drugs={
+            "alternative_penicillin_allergy": {
+                "_indication_tag": "antimicrobial_penicillin_class",
+                "us": [{"drug_id": "levofloxacin", "dose": "750mg IV daily"}],
+            }
+        },
+    )
+    dl._place_medication_orders(stay, run, [_order("ORD-E1-ESC-D3-AMPSUL", "Ampicillin/Sulbactam 3g IV")])
+    dl._place_medication_orders(stay, run, [_order("ORD-E1-START-D4-AMPSUL", "Ampicillin/Sulbactam 3g IV")])
+    ids = [o.order_id for o in run.orders]
+    assert ids == ["ORD-E1-ESC-D3-AMPSUL-SUB", "ORD-E1-START-D4-AMPSUL-SUB"]
