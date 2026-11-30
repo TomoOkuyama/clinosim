@@ -371,16 +371,27 @@ drugs:
         note: "For patients requiring bridging (cancer, renal failure)"
         pregnancy_safe: true
 
+  # Issue #4269: no path orders this block today. Its warfarin entries follow
+  # the one warfarin rule of the stroke plan (cerebral_infarction.yaml): the
+  # label's initial dose range, resolved to its starting end (Issue #3265) --
+  # PMDA ワーファリン錠 insert 6.「通常1～5mg1日1回」, US warfarin sodium label 2.3
+  # "usually 2 to 5 mg once daily" -- with the INR target as the instruction.
   alternative_doac_contraindicated:
     japan:
       - drug_id: warfarin
-        dose: "Initial 2-5mg PO daily, target INR 1.5-2.5 (JP) or 2.0-3.0"
+        dose: "1-5mg PO daily"
+        instruction:
+          en: "Titrate to INR 1.5-2.5 or 2.0-3.0"
+          ja: "INR 1.5-2.5 または 2.0-3.0 に調整"
         route: PO
         note: "Overlap with heparin until INR therapeutic for 24h"
         pregnancy_safe: false
     us:
       - drug_id: warfarin
-        dose: "Initial 5mg PO daily, target INR 2.0-3.0"
+        dose: "2-5mg PO daily"
+        instruction:
+          en: "Titrate to INR 2.0-3.0"
+          ja: "INR 2.0-3.0 に調整"
         route: PO
         note: "Overlap with heparin for minimum 5 days and INR >= 2.0 for 24h"
         pregnancy_safe: false
