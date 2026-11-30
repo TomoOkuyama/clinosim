@@ -239,6 +239,7 @@ from clinosim.modules.order.medication_course import (
     medication_courses,                 # (orders) -> list[MedicationCourse] (clinosim.types.medication_course): drug_id, orders / order_ids, start, stop | None, in order placed
     running_order,                      # (orders, drug) -> the latest placed order of the drug that no later stop marker ended, None when there is none
     has_placed_order,                   # (orders, drug) -> whether any placed order of the drug exists, stop markers not considered
+    medication_courses_in_time_order,   # (orders) -> the same courses read in time order (a marker before an order of the same time); the post-encounter stop flip reads it (Issue #4195)
 )
 ```
 
@@ -440,7 +441,7 @@ clinosim/modules/order/
   engine.py                          admission + daily + imaging order placement, result-time computation
   panel_grouping.py                  classify_lab_specs + load_panel_definitions + PANEL_PRIORITY_ORDER
   treatment_classifier.py            classify_{encounter,inpatient,escalation}_* keyword tables
-  discontinue_flip.py                POST_ENCOUNTER enricher: DISCONTINUE marker → original order STOPPED (Issue #1346); `align_switch_stop_days` dates a switch event by the day its drug last ran, called from `supersede_orders` (Issue #3914)
+  discontinue_flip.py                POST_ENCOUNTER enricher: DISCONTINUE marker → the orders of its drug placed before it STOPPED, read in time order (Issues #1346, #4195); `align_switch_stop_days` dates a switch event by the day its drug last ran, called from `supersede_orders` (Issue #3914)
   supersede.py                       POST_ENCOUNTER enricher: a newer order for the same drug / a listed class switch stops the earlier one (Issue #2615)
   stop_marker.py                     the one place that knows the DISCONTINUE: text and the -STOP- / -COMPHOLD- id markers (Issue #3989)
   prescription_supersede.py          prescription_closures — renewal / supply-end closure of take-home prescriptions at FHIR export (Issue #2610)
