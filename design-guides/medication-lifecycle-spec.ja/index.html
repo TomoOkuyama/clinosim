@@ -2616,6 +2616,11 @@
 <td><code>modules/order/engine.py::protocol_medication_orders</code>、<code>modules/order/dose_range.py::resolve_protocol_dose_ranges</code>。データは <code>cerebral_infarction.yaml</code>、<code>pulmonary_embolism.yaml</code>、<code>deep_vein_thrombosis.yaml</code> のワルファリンのエントリー</td>
 <td><code>tests/unit/simulator/test_stroke_plan_warfarin_dose_4269.py</code></td>
 </tr>
+<tr>
+<td>日次ループが出す (病態経過の <code>start:</code> の項目、3 日目の治療強化、入院中に認識した併存疾患のオーダー; <code>_place_medication_orders</code>) 腎機能による用量 rule をもつ静注抗菌薬は、腎機能による用量を決めた状態で出される (Issue #4179)。オーダーを出した時点で、その初回投与 (オーダー時刻。救急外来到着より前にはしない: <code>earliest_dose_time</code>) について、それまでの入院中の検査結果から <code>apply_renal_dose</code> を呼ぶ。このためオーダーは実際に投与する用量・間隔・名称・<code>renal_crcl_ml_min</code> を記し、初回投与より前にオーダーを読むどの処理もそれを見る。MAR は記録するだけである。3 日目の治療強化は、候補を同じように決めてから、その薬剤の実行中のオーダーと比べる (Issue #4083)。両方を出す形で比べるので、決めた用法が実行中のものと同じ治療強化は書かない。次の二つは従来どおり初回投与時に MAR が決める: 初回投与までにクレアチニンの結果が無いとき (このとき判断は入院中の最初の結果を読む)、添付文書が初回量を固定しているとき (<code>first_dose_unchanged</code>、米国のバンコマイシン: 出したオーダーは指示どおりの用量を記し、それが初回に投与される。表の用量はその投与時に決める)。入院時オーダー、合併症の抗菌薬、原因不明の病態の入院のオーダーは引き続き MAR が初回投与時に決める。院内感染の抗菌薬は指示を書いた時点で決める (上の行)。小児は体重で用量を決める。乱数は引かない。</td>
+<td><code>simulator/daily_loop.py::_decide_renal_dose</code> から <code>modules/renal/renal_antibiotic_dose.py::apply_renal_dose_at_placement</code> (<code>has_renal_dose_rule</code>)、<code>modules/order/mar.py::earliest_dose_time</code></td>
+<td><code>tests/unit/modules/renal/test_renal_dose_at_placement_4179.py</code>、<code>tests/unit/simulator/test_renal_dose_at_placement_4179.py</code></td>
+</tr>
 </tbody>
 </table>
 <h2 id="4-投与">4. 投与<a class="headerlink" href="#4-投与" title="Permanent link">&para;</a></h2>
