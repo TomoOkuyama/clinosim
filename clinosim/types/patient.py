@@ -190,6 +190,28 @@ class HomeMedication:
 
 
 @dataclass
+class HeldMedication:
+    """A home medication a disease protocol held at a discharge (Issue #4243).
+
+    The discharge prescription replaces the person's current medications, so
+    a held drug is not a current medication and no visit renews it; this
+    record keeps it on the patient's record instead: the drug with its home
+    regimen, the discharge date (``held_on``), the stay (``encounter_id``)
+    and the reason, the disease id whose protocol holds it at discharge
+    (``medication_holds`` with ``applies_at_discharge``). While open
+    (``ended_on`` is ``None``) whether and when to restart it is decided at a
+    follow-up visit. ``ended_on`` is the day the drug is a current medication
+    again (a later discharge prescription carries it, or a later year's
+    profile derives it again from the chronic conditions)."""
+
+    medication: HomeMedication = field(default_factory=HomeMedication)
+    held_on: date | None = None
+    encounter_id: str = ""
+    reason: str = ""
+    ended_on: date | None = None
+
+
+@dataclass
 class OutpatientVisitLedger:
     """Per-patient outpatient bookkeeping carried from one visit to the next.
 
@@ -307,6 +329,10 @@ class PatientProfile:
     # as a shallow copy of `current_medications` at activation time; never
     # mutated after that. Empty until the activator runs.
     baseline_chronic_medications: list[HomeMedication] = field(default_factory=list)
+    # Issue #4243: the home medications a disease protocol held at a discharge
+    # (``PersonRecord.held_medications``, the same entries); written to the
+    # CIF only when not empty.
+    held_medications: list[HeldMedication] = field(default_factory=list)
     smoking_status: str = "never"
     alcohol_use: str = "none"
 

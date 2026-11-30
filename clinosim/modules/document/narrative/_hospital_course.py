@@ -15,7 +15,9 @@ record has nothing for it (silence, never a filler):
   abnormality (``lab_timeseries.select_notable_labs`` day by day), with the
   drugs given for them;
 - :func:`medication_changes_sentence` — home medications at admission
-  against the discharge prescription;
+  against the discharge prescription; a home medication the protocol held at
+  discharge is listed as held (:func:`held_home_medications_at_discharge`,
+  Issue #4243);
 - :func:`withheld_anticoagulation_sentence` — a therapeutic anticoagulant a
   complication's treatment withheld, with the reason (Issue #3972);
 - :func:`renal_withheld_sentence` — a drug the discharge prescription left off
@@ -52,6 +54,7 @@ __all__ = [
     "HospitalCourseRules",
     "complications_sentence",
     "discharge_condition_sentence",
+    "held_home_medications_at_discharge",
     "hospital_course_rules",
     "medication_changes_sentence",
     "notable_labs_sentence",
@@ -405,6 +408,21 @@ def _strength(med: Any) -> str:
     return f"{match.group(1)}{match.group(2)}" if match else ""
 
 
+def held_home_medications_at_discharge(ctx: NarrativeContext) -> list[Any]:
+    """The home medications at admission that the stay's disease protocol held
+    off the discharge prescription (Issue #4243), read by the hospital course
+    and the discharge instructions; ``[]`` without the admission snapshot, a
+    discharge prescription or a protocol."""
+    from clinosim.modules.disease.discharge_holds import held_home_medications
+
+    home = getattr(ctx, "home_medications_at_admission", None)
+    discharge = list(getattr(ctx, "discharge_medications", None) or [])
+    protocol = getattr(ctx, "disease_protocol", None)
+    if not home or not discharge or protocol is None:
+        return []
+    return held_home_medications(protocol, home, [str(_o(m, "drug_name", "") or "") for m in discharge])
+
+
 def medication_changes_sentence(ctx: NarrativeContext) -> tuple[str, str]:
     """The home medications at admission against the discharge prescription:
     drugs started, stopped and with a changed strength. Written only when
@@ -424,7 +442,10 @@ def medication_changes_sentence(ctx: NarrativeContext) -> tuple[str, str]:
     before = {key(m): m for m in home if key(m)}
     after = {key(m): m for m in discharge if key(m)}
     started = [administered_drug_label(m, lang) for k, m in after.items() if k not in before]
-    stopped = [_render_home_med_name(m, lang=lang) for k, m in before.items() if k not in after]
+    # Issue #4243: a home medication the protocol held is held, not stopped.
+    held_keys = {key(m) for m in held_home_medications_at_discharge(ctx)}
+    held = [_render_home_med_name(m, lang=lang) for k, m in before.items() if k not in after and k in held_keys]
+    stopped = [_render_home_med_name(m, lang=lang) for k, m in before.items() if k not in after and k not in held_keys]
     changed: list[str] = []
     for k, m in before.items():
         if k not in after:
@@ -446,6 +467,7 @@ def medication_changes_sentence(ctx: NarrativeContext) -> tuple[str, str]:
         for phrase, names in (
             ("hospital_course.med_started", started),
             ("hospital_course.med_stopped", stopped),
+            ("hospital_course.med_held", held),
             ("hospital_course.med_dose_changed", changed),
             ("hospital_course.med_resumed", resumed),
         )

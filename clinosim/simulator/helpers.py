@@ -34,7 +34,7 @@ from clinosim.modules.disease.protocol import (
 from clinosim.modules.population.engine import HospitalizationSummary, LifeEvent
 from clinosim.types.clinical import PhysiologicalState
 from clinosim.types.output import CIFPatientRecord
-from clinosim.types.patient import HomeMedication, PatientProfile
+from clinosim.types.patient import HeldMedication, HomeMedication, PatientProfile
 
 __all__ = [
     "DiseaseProtocol",
@@ -210,6 +210,41 @@ def _persist_implied_chronic(person: Any, record: CIFPatientRecord, disease_id: 
         )
 
 
+def _note_held_medications(person: Any, record: CIFPatientRecord, disease_id: str) -> None:
+    """Issue #4243: keep on the person the home medications the stay's protocol
+    held at discharge, after ``person.current_medications`` took the discharge
+    prescription. An open hold whose drug is a current medication again ends
+    on the discharge date; a home medication the protocol held off this
+    prescription (``disease.discharge_holds.held_home_medications``) is
+    recorded as held, unless an open hold already names the drug. Draws
+    nothing."""
+    from clinosim.codes.drugs import drug_key
+    from clinosim.modules.disease.discharge_holds import held_home_medications
+
+    enc = record.encounters[0] if record.encounters else None
+    rx = record.discharge_prescription
+    if record.deceased or rx is None or enc is None or enc.discharge_datetime is None:
+        return
+    held_on = enc.discharge_datetime.date()
+    current = {drug_key(m.drug_name) for m in person.current_medications if m.drug_name}
+    for hold in person.held_medications:
+        if hold.ended_on is None and drug_key(hold.medication.drug_name) in current:
+            hold.ended_on = held_on
+            count("held_medication.ended.prescribed")
+    open_keys = {drug_key(h.medication.drug_name) for h in person.held_medications if h.ended_on is None}
+    prescribed = [str(it.get("drug_name") or "") for it in rx.items if isinstance(it, dict)]
+    for med in held_home_medications(
+        load_disease_protocol(disease_id), record.home_medications_at_admission or [], prescribed
+    ):
+        if drug_key(med.drug_name) in open_keys:
+            continue
+        person.held_medications.append(
+            HeldMedication(medication=med, held_on=held_on, encounter_id=enc.encounter_id, reason=disease_id)
+        )
+        open_keys.add(drug_key(med.drug_name))
+        count("held_medication.recorded")
+
+
 def _deactivate_to_layer1(
     person: Any,
     record: CIFPatientRecord,
@@ -313,6 +348,7 @@ def _deactivate_to_layer1(
                 )
             )
         person.current_medications = new_meds
+        _note_held_medications(person, record, disease_id)
 
     residual_infl = 0.0
     residual_renal = 1.0
@@ -384,6 +420,7 @@ def _deactivate_to_layer1(
     )
     for key in matching_keys:
         patient_cache[key].current_medications = list(person.current_medications)
+        patient_cache[key].held_medications = list(person.held_medications)
 
 
 def _select_secondary_disease(

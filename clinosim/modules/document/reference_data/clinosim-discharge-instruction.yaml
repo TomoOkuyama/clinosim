@@ -126,6 +126,17 @@ baseline:
     en: "Your kidney function was reduced during this stay. Have your blood creatinine rechecked at your follow-up visit about 1 week after discharge, and have your kidney function evaluated again about 3 months after this illness. Any medicines that were stopped because of the kidney injury (such as anti-inflammatory pain relievers, blood pressure medicines of the ACE inhibitor or ARB type, water pills and metformin) should not be restarted until your doctor has reviewed the recheck result."
     ja: "今回の入院中に腎機能が低下しました。退院後 1 週間ほどを目安に外来で血清クレアチニンを再検査し、この病気から約 3 か月後にも腎機能を再評価してください。腎機能低下のため中止した薬(消炎鎮痛薬、ACE 阻害薬・ARB などの降圧薬、利尿薬、メトホルミンなど)がある場合は、再検査の結果を主治医が確認するまで再開しないでください。"
     applies_when: {aki_at_discharge: true}
+  # Issue #4243: a home medication the stay's disease protocol held at
+  # discharge (medication_holds with applies_at_discharge: anticoagulants and
+  # antiplatelets after an intracranial hemorrhage, metformin, NSAIDs, ACE
+  # inhibitors and ARBs after an acute kidney injury). The protocols state no
+  # resumption at discharge (the sources are quoted in the protocol YAMLs:
+  # 2022 AHA/ASA ICH guideline 9.1.3, KDIGO 2012 AKI chapter 3.2), so the
+  # restart is left to the follow-up visit; no interval is stated.
+  held_home_medications:
+    en: "Medicines taken before admission that were held during this stay and are not on the discharge prescription: {held_drugs}. Do not restart them before the follow-up visit; the doctor will decide there whether and when to restart them."
+    ja: "入院前から服用していた薬のうち、入院中に中止し退院処方に含めていない薬: {held_drugs}。外来受診までは再開せず、再開するかどうかと再開の時期は外来受診時に医師が判断します。"
+    applies_when: {held_home_medications: true}
   # Issue #3830: discharged (to a facility) with the potassium still at or above the
   # hyperkalemia treatment threshold or the total CO2 still very low. A clinosim
   # modelling choice: the recheck interval is not taken from a guideline.

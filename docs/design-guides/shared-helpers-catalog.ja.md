@@ -206,6 +206,7 @@ Governing specs: [`medication-lifecycle-spec.ja.md`](medication-lifecycle-spec.j
 | `clinosim/modules/renal/renal_antibiotic_dose.py` `apply_renal_dose_at_placement(order, patient, admission_time, first_dose_at, context)` / `has_renal_dose_rule(order, country)`; `clinosim/modules/order/mar.py` `earliest_dose_time(order, admission_time, dose_floor=None)` | 静注抗菌薬の腎機能による用量を、オーダーを出した時点で初回投与 (そのオーダーの最も早い投与時刻) について決める。オーダーが実際に投与する用量を記すようにするため (Issue #4179)。その時点までに結果の出たクレアチニン、無ければ普段のクレアチニンから決める (次の行)。 |
 | `clinosim/modules/observation/engine.py` `medications_being_given(medications)` | 作用中の一覧のうち、その日にまだ投与している薬の項目 (中止後の washout 中の薬を除く): 検査の治療域を決める薬 (Issue #4280)。 |
 | `clinosim/modules/order/renal_placement.py` `decide_renal_dose_at_placement(order, patient, admission_time, context, *, dose_floor=None)`; `clinosim/modules/physiology/engine.py` `baseline_creatinine(patient)` | 抗菌薬を腎機能による用量を決めた状態で出す (Issue #4179)。どのオーダー発行箇所 (日次ループの入院時オーダーと開始、合併症の抗菌薬、原因不明の病態の入院) もこれを呼ぶ。初回投与までに結果の出たクレアチニン、無ければ患者の普段のクレアチニン (`baseline_creatinine`: 慢性期の基礎状態のクレアチニン。`RenalDoseContext.home_creatinine` として渡す) から決め、添付文書が初回量を固定するときは指示どおりの初回量を記録する (`Order.renal_first_dose`)。MAR 生成は用量を決めない。 |
+| `clinosim/modules/disease/discharge_holds.py` `discharge_hold_drug_keys(protocol)` / `held_home_medications(protocol, home_medications, prescribed)` | 疾患プロトコルが退院時に保留する薬のキー(`applies_at_discharge` の `medication_holds`)と、その保留で退院処方から外れた在宅薬。保留中の薬の記録(`types/patient.py` の `HeldMedication`)と退院時の文書はこの 1 つのリストを読む(Issue #4243)。 |
 
 ## 8. FHIR の組み立て (Layer 4)
 

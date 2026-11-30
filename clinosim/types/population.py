@@ -12,7 +12,7 @@ from datetime import date, datetime
 from typing import TYPE_CHECKING, Any
 
 from clinosim.types.identity import IdentityTimeline
-from clinosim.types.patient import HomeMedication, OutpatientVisitLedger, TemporalStatePeriod
+from clinosim.types.patient import HeldMedication, HomeMedication, OutpatientVisitLedger, TemporalStatePeriod
 
 if TYPE_CHECKING:
     from clinosim.types.longitudinal import YearSnapshot
@@ -106,6 +106,10 @@ class PersonRecord:
     # reuses this date, so every record of the person shows one onset.
     chronic_onset: dict[str, date] = field(default_factory=dict)
     current_medications: list[HomeMedication] = field(default_factory=list)  # active medications (see #452)
+    # Issue #4243: the home medications a disease protocol held at a discharge,
+    # kept off ``current_medications`` until the drug is a current medication
+    # again (``HeldMedication.ended_on``); copied to every activated profile.
+    held_medications: list[HeldMedication] = field(default_factory=list)
     # Occupation category (drives work-related injury risk); see PatientProfile.occupation
     occupation: str = "other"
     # Lifestyle attributes (set at generation time; drive disease risk multipliers)

@@ -1621,12 +1621,35 @@ def _med_key(med: Any) -> str:
     return administered_drug_key(med)
 
 
+def _open_held_medication_keys(ctx: NarrativeContext, when: Any) -> set[str]:
+    """The drug keys of the patient's held medications (``held_medications``,
+    Issue #4243) open at ``when``: held on or before its day and not ended by
+    then."""
+    from datetime import date as _date
+
+    if when is None:
+        return set()
+    day = when.date()
+    keys: set[str] = set()
+    for hold in _o(getattr(ctx, "patient", None), "held_medications", None) or []:
+        try:
+            held_on = _date.fromisoformat(str(_o(hold, "held_on", "") or "")[:10])
+        except ValueError:
+            continue
+        ended = str(_o(hold, "ended_on", None) or "")[:10]
+        if held_on <= day and (not ended or _date.fromisoformat(ended) > day):
+            keys.add(drug_key(str(_o(_o(hold, "medication", None), "drug_name", "") or "")))
+    return keys
+
+
 def _compose_safety_hold_lines(ctx: NarrativeContext) -> list[str]:
     """The Plan lines of the drugs held for a safety reason during an earlier
     encounter, within ``hold_followup_days`` of it (Issue #3250): the drug
     resumed on today's prescription (with the reason it was held), or still on
     hold (it is not on the prescription and not among the medications at the
-    start of the visit). The latest hold of a drug counts."""
+    start of the visit). The latest hold of a drug counts. A drug the
+    patient's record still holds (an open held medication, Issue #4243) is
+    stated after the window too."""
     from datetime import date as _date
 
     from clinosim.locale.free_text import localize_drug_name
@@ -1640,15 +1663,18 @@ def _compose_safety_hold_lines(ctx: NarrativeContext) -> list[str]:
     window = outpatient_results().hold_followup_days
     prescribed = {_med_key(m) for m in (getattr(ctx, "discharge_medications", None) or [])}
     at_start = {_med_key(m) for m in home_medications_at_admission(ctx)[0]}
+    still_held = _open_held_medication_keys(ctx, when)
     latest: dict[str, dict[str, Any]] = {}
     for hold in holds:
         try:
             held_on = _date.fromisoformat(str(hold.get("held_on", "")))
         except ValueError:
             continue
-        if when is not None and not 0 <= (when.date() - held_on).days <= window:
-            continue
         key = drug_key(str(hold.get("drug", "")))
+        if when is not None:
+            days = (when.date() - held_on).days
+            if days < 0 or (days > window and key not in still_held):
+                continue
         if key and (key not in latest or hold["held_on"] >= latest[key]["held_on"]):
             latest[key] = hold
     lines: list[str] = []
