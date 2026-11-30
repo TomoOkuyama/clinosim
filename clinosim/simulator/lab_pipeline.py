@@ -90,8 +90,8 @@ def _run_lab_result_pipeline(
         ``.result`` for panel children.
 
     ``medications`` is the in-effect list from
-    ``observation.engine.medications_in_effect`` (home medications plus drugs
-    started in hospital past their loading period, Issue #2293); results are
+    ``observation.engine.medications_in_effect`` (the medications acting on
+    lab values that day; that function owns the rule, Issue #2293); results are
     flagged against it. Defaults to the home medications.
 
     ``ed_window`` is ``[ED arrival, admission)`` of a stay admitted through the

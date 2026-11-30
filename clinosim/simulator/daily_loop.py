@@ -696,8 +696,8 @@ def _result_labs(stay: _Stay, run: _Run, day: int, lab_state_pre_update: Physiol
     # causes_vte, future additions) via one helper and splat with **flags
     # so every call site stays in sync. See physiology.engine docstring.
     # Phase 2b (2026-06-24): sibling helper medication_flags_from_context
-    # detects chronic warfarin from current_medications AND in-hospital
-    # warfarin orders >= 3 days old (loading-dose 3-day rule). Both
+    # detects warfarin from the medications in effect that day (the rule
+    # is owned by `observation.engine.medications_in_effect`). Both
     # helpers spread as **flags so a new flag added to derive_lab_values
     # reaches this site without touching the call.
     med_orders = [o for o in run.orders if o.order_type.value == "medication"]

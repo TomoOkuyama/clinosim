@@ -958,8 +958,7 @@ def _bb_labs(ctx: BundleContext) -> list[dict[str, Any]]:
 
     # Issue #2293: the therapeutic reference range follows the same
     # in-effect medication decision the simulator used to generate and flag
-    # the result (home medications plus drugs started in hospital past their
-    # loading period).
+    # the result (`observation.engine.medications_in_effect` owns the rule).
     home_medications = (ctx.patient_data or {}).get("current_medications")
     medication_orders = [o for o in orders if _o(o, "order_type") in (OrderType.MEDICATION, "medication")]
     encounters = ctx.record.get("encounters") or []
