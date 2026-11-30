@@ -71,6 +71,17 @@ conflict only on the same document. Resolve such a conflict by taking the base
 branch's files, rebasing, and regenerating that profile and variant; never merge
 the JSON by hand.
 
+### Record invariants (`tests/invariants`)
+
+The record invariants (timed items against encounter windows, the snapshot and death; duplicate draws; duplicate running ingredients) run over the forced-scenario corpus and a US and a JP cohort (population 200, seed 42) against the shrink-only baseline `tests/invariants/baseline.json`. A total above the baseline fails; a fall passes.
+
+```bash
+pytest tests/invariants -q --tb=short       # about 3 minutes
+python -m tests.invariants --examples 3     # counts with examples when a total rose
+```
+
+CI runs `pytest tests/invariants` on every pull request and push in the `invariants` job of `ci.yml`, in parallel with the unit and integration shards (about 3 minutes of one runner). The job is in the `needs` list of the `CI result` job, so a pull request that raises a total does not merge. The `invariants` job of `nightly.yml` runs the same command daily and is kept, so a run on the merged tree stays comparable.
+
 ### Refactoring proof (`scripts/refactor-diff.sh`)
 
 A refactoring must not change any output, and it is proven only on a run in

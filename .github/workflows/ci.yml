@@ -11,6 +11,10 @@
 #     test_identity_jp.py, ~1 min locally; Issue #3070). The slow e2e
 #     files (forced scenario ~3.5 min, US mode ~6 min, beta ~7.5 min
 #     locally) run nightly, see `nightly.yml`.
+#   - record invariants (Issue #4304, one job): `pytest tests/invariants` over
+#     the forced-scenario corpus and a US and a JP cohort against the
+#     shrink-only baseline tests/invariants/baseline.json (~3 minutes). The
+#     nightly run of the same command stays, see `nightly.yml`.
 #   - static checks (Issue #3771, one job): ruff check, ruff format --check,
 #     mypy strict, vulture dead-code, sdist + wheel build and twine check
 #
@@ -337,6 +341,35 @@ jobs:
         if: ${{ !cancelled() }}
         run: pytest tests/e2e/test_alpha_golden.py tests/e2e/test_identity_jp.py -q --tb=short
 
+  invariants:
+    # Issue #4304: the record invariants of tests/invariants/ (#3983) have a
+    # baseline that may only shrink, so they gate the pull request that would
+    # raise a total instead of failing the nightly run after the merge. Same
+    # command as the nightly job (`nightly.yml` `invariants`, kept) so the
+    # results are comparable; JP runs with --allow-legacy inside the suite
+    # (no JP-CLINS package on the runner). It needs no other job and runs
+    # beside the unit and integration shards: about 3 minutes of one runner.
+    # `python -m tests.invariants --examples 3` prints the counts with
+    # examples when a total rose.
+    name: Record invariants (corpus + US/JP p=200 seed=42)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v7
+        with:
+          version: "0.13.7"  # pinned: an unpinned "latest" lookup can fail the job; bump on purpose
+          enable-cache: true
+          cache-dependency-glob: pyproject.toml
+      - name: Install (with dev extras)
+        run: uv pip install --system -e ".[dev]"
+      - name: Run the record invariants
+        run: pytest tests/invariants -q --tb=short
+
   ci-result:
     # Issue #3765: one aggregate check whose name never changes, so the master
     # ruleset can require `CI result` instead of every shard name and the shard
@@ -346,7 +379,7 @@ jobs:
     name: CI result
     runs-on: ubuntu-latest
     timeout-minutes: 5
-    needs: [unit, integration, static-checks, fast-tests]
+    needs: [unit, integration, static-checks, fast-tests, invariants]
     if: always()
     steps:
       - name: Fail unless every required job succeeded
