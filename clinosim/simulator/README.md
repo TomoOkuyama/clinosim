@@ -358,6 +358,8 @@ What the stay's complications decide for the discharge prescription reaches it a
 
 The discharge prescription reads the creatinine clearance of the stay (Issue #4176): `_record_discharge` passes the daily loop's results to `_finalize_discharge(lab_results=)`, which hands them with the country to `build_discharge_rx(renal=RenalDoseContext(...))`. After every source step, `_dose_for_renal` doses each item of a drug with an oral discharge band (`renal.renal_antibiotic_dose.discharge_renal_dose`, bands in `renal/reference_data/renal_antibiotic_dosing.yaml` `discharge_oral`) for the clearance at the discharge time (`creatinine_clearance`, the inpatient antibiotic dose's function): the clearance is recorded on the item (`renal_crcl_ml_min`), a lowered dose replaces the item's dose and its authored dose texts (`renal_dose_adjusted`), and a drug the label rules out at that clearance is left off and logged as a discharge hold (`renal.discharge_dose.adjusted`, `renal.discharge_dose.withheld`).
 
+A drug `_dose_for_renal` leaves off for the clearance is logged whether or not the patient took it (Issue #4266): its hold passes no `taken` and the rule id `DISCHARGE_RENAL_WITHHOLD_RULE` (`modules/_shared.py`), and the discharge summary's hospital course states it with the reason and what the follow-up decides. Every other discharge hold still names only a drug the patient took (Issue #2992).
+
 ## Testing
 
 ```bash

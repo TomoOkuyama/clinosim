@@ -341,6 +341,8 @@ CLI サブコマンドハンドラ (12 ファイル):
 
 退院処方は入院中のクレアチニンクリアランスを読む (Issue #4176)。`_record_discharge` は日次ループの結果を `_finalize_discharge(lab_results=)` に渡し、`_finalize_discharge` はそれを国とともに `build_discharge_rx(renal=RenalDoseContext(...))` に渡す。すべての追加ステップの後、`_dose_for_renal` は経口の退院時区分がある薬剤 (`renal.renal_antibiotic_dose.discharge_renal_dose`、区分は `renal/reference_data/renal_antibiotic_dosing.yaml` の `discharge_oral`) の各項目を、退院時刻のクリアランス (入院中の抗菌薬用量と同じ関数 `creatinine_clearance`) で調整する。クリアランスは項目に記録し (`renal_crcl_ml_min`)、下げた用量は項目の用量と記述済みの用量テキストを置き換え (`renal_dose_adjusted`)、そのクリアランスで添付文書が投与対象外とする薬剤は処方から外して退院時保留として記録する (`renal.discharge_dose.adjusted`、`renal.discharge_dose.withheld`)。
 
+`_dose_for_renal` がクリアランスで外した薬剤は、患者が服用していたかどうかに関わらず記録する (Issue #4266)。その保留は `taken` を渡さず、規則 ID `DISCHARGE_RENAL_WITHHOLD_RULE` (`modules/_shared.py`) を使い、退院時サマリーの入院経過が理由と外来で判断する内容とともに記載する。ほかの退院時保留は従来どおり患者が服用した薬だけを記録する (Issue #2992)。
+
 ## テスト
 
 ```bash
