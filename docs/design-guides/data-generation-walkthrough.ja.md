@@ -151,7 +151,7 @@ Layer 1 → Layer 2 `PatientProfile` に厚くなる:身長/体重、**慢性疾
 ### 1d. 受診シミュレーション(daily loop)— `simulator/inpatient.py` ほか
 
 受診タイプ別に分岐:
-- **入院**: `inpatient.py:_simulate_patient()` → `daily_loop.py:_run_daily_loop()`。
+- **入院**: `inpatient.py:_simulate_patient()` → `inpatient.py:_admit()` (入院時の段階: 下の 1-2 と、encounter・入院時オーダー・処置) → `daily_loop.py:_run_daily_loop()`。
 - **ED**: `emergency.py`。**外来**: `outpatient.py`。
 
 入院の 1 日ループがデータの中心。おおまかに:

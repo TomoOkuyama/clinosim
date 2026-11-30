@@ -325,7 +325,7 @@ CLI サブコマンドハンドラ (12 ファイル):
 ```
 
 退院処方 (`discharge_rx.py`、Issue #4189): `build_discharge_rx` は `_DischargeDraft` を 1 つ作り (呼び出しの引数、保留が名指しできる薬剤キー、プロトコルの退院時保留、持参薬、それまでの処方項目・重複判定キー・保留の待ち行列)、候補項目をすべて、それを第 1 引数に取るモジュールレベルの判定関数に渡す: `_append_item` (アレルギー、中止クラス、腎機能による保留、AKI による保留、プロトコルによる保留、重複、抗血栓薬 3 剤併用、併用整理、用量)、`_allergy_conflict` (代替薬を `_append_item` 経由で処方する)、`_aki_hold`、`_reconcile_conflict`、`_record_hold`。各判定は項目を除く・置き換えるときに自身を数える (`discharge.hold.renal`、`discharge.hold.protocol`、`discharge.hold.aki`、`discharge.hold.allergy`、`discharge.reconcile.dropped`、`discharge.reconcile.evicted`。`clinosim/fired_counters.py`)。判定関数は乱数を引かない。乱数ストリームは `discharge_prescription_seed` による受診ごとのサブ RNG だけで、`build_discharge_rx` 内の `select_with_exclusive_classes` が引く。
-入院滞在 (`inpatient._simulate_patient`) は段階に分けて進む。入院時の段階は `inpatient._admit` (Issue #4204) で、重症度とアーキタイプ、再入院の持ち越しと発症を反映した生理状態、入院時刻・診療科・担当スタッフ・病棟・病床を持つ encounter、在院日数、入院時オーダーと画像検査、併存疾患のオーダー、入院時の薬剤安全ゲートと照合を経た持参薬、手術、ベッドサイド処置、鑑別診断、疾患が示唆する慢性疾患を扱う。これらをこの順に 5 つの段 (`_admission_state`、`_admission_encounter`、`_admission_orders`、`_admission_home_medications`、`_admission_procedures`) で実行し、戻り値は frozen な `inpatient._Admission` で、続く日次ループ (`daily_loop._run_daily_loop`) は入院時の段階が使い終えた位置から滞在の `rng` を引き継ぐため、乱数の引く順序は変わらない。
+入院滞在 (`inpatient._simulate_patient`) は段階に分けて進む。入院時の段階は `inpatient._admit` (Issue #4204) で、重症度とアーキタイプ、再入院の持ち越しと発症を反映した生理状態、入院時刻・診療科・担当スタッフ・病棟・病床を持つ encounter、在院日数、入院時オーダーと画像検査、併存疾患のオーダー、入院時の薬剤安全ゲートと照合を経た持参薬、手術、ベッドサイド処置、鑑別診断、疾患が示唆する慢性疾患を扱う。これらをこの順に 5 つの段 (`_admission_state`、`_admission_encounter`、`_admission_orders`、`_admission_home_medications`、`_admission_procedures`) で実行し、戻り値は frozen な `inpatient._Admission` で、続く日次ループ (`daily_loop._run_daily_loop`) は入院時の段階が使い終えた位置から滞在の `rng` を引き継ぐため、乱数を引く順序は変わらない。
 
 ## テスト
 
