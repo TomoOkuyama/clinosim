@@ -450,3 +450,36 @@ dose_reductions:
     weight_kg_at_most: 60
     interacting_drugs: [verapamil, erythromycin, ciclosporin]
     dose: "30mg PO daily"
+  # Issue #4251: the apixaban dose of nonvalvular atrial fibrillation, from the
+  # ELIQUIS US label (E.R. Squibb & Sons, DailyMed set id
+  # e9481622-7cc6-418a-acb6-c5450daae9b0, version 39, effective 2026-08-17,
+  # read through openFDA;
+  # https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=e9481622-7cc6-418a-acb6-c5450daae9b0),
+  # 2.1 "Reduction of Risk of Stroke and Systemic Embolism in Patients with
+  # Nonvalvular Atrial Fibrillation": "The recommended dose of ELIQUIS for most
+  # patients is 5 mg taken orally twice daily. The recommended dose of ELIQUIS
+  # is 2.5 mg twice daily in patients with at least two of the following
+  # characteristics: age greater than or equal to 80 years, body weight less
+  # than or equal to 60 kg, serum creatinine greater than or equal to 1.5
+  # mg/dL". The same section has no such reduction for the treatment of DVT and
+  # PE ("10 mg taken orally twice daily for the first 7 days of therapy. After
+  # 7 days, the recommended dose is 5 mg taken orally twice daily"), so the
+  # rule is limited to the protocols that give apixaban for atrial
+  # fibrillation (`protocols`): the atrial fibrillation protocol and the stroke
+  # protocol's anticoagulant for an atrial fibrillation source. The criteria:
+  # the age at admission in completed years, the weight charted on the
+  # encounter and the latest serum creatinine resulted by the decision time (the
+  # order time in hospital; at discharge the latest of the stay's results); a
+  # value that is not known does not count. The interaction reduction of 2.6
+  # (combined P-gp and strong CYP3A4 inhibitors) is not part of this rule.
+  #   at_least_of   the label's "at least two of": at_least, and the limits
+  #                 age_years_at_least (>=), weight_kg_at_most (<=),
+  #                 serum_creatinine_mg_dl_at_least (>=).
+  apixaban:
+    protocols: [atrial_fibrillation_rvr, cerebral_infarction]
+    at_least_of:
+      at_least: 2
+      age_years_at_least: 80
+      weight_kg_at_most: 60
+      serum_creatinine_mg_dl_at_least: 1.5
+    dose: "2.5mg PO BID"

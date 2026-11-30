@@ -1425,6 +1425,11 @@ def _apply_antithrombotic_plan(stay: _Stay, run: _Run, day: int) -> None:
             step.spec,
             lambda: encounter_weight_kg(stay.patient, stay.encounter_id, stay.admission_time, stay.country_key),
             active,
+            protocol=stay.disease_id,
+            patient=stay.patient,
+            admission_time=stay.admission_time,
+            results=run.lab_results,
+            at=when,
         )
         count("antithrombotic_plan.dose_reduced", when=spec is not step.spec)
         starts.extend(

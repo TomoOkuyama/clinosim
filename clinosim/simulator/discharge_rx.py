@@ -479,6 +479,12 @@ def _append_item(state: _DischargeDraft, drug_spec: dict, chronic_continuation: 
             _drug_id or drug_key(drug_name),
             _admission_weight_kg(state),
             [*(m.drug_name for m in state.home_meds if m.drug_name), *state.ordered_drugs],
+            # Issue #4251: a rule of the protocol's indication, counted from the
+            # age at admission, the weight and the latest creatinine of the stay.
+            protocol=state.disease_id,
+            patient=state.patient,
+            admission_time=state.admission_time,
+            results=state.renal.results if state.renal is not None else (),
         )
         if reduced:
             resolved = {**resolved, "dose": reduced}

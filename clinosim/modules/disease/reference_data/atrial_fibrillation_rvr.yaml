@@ -446,7 +446,11 @@ drugs:
         pregnancy_safe: false
       - drug_id: apixaban
         drug_class: "anticoagulant"
-        dose: "5mg PO BID (2.5mg BID if age>=80, weight<=60kg, or Cr>=1.5)"
+        # Issue #4251: one dose. The 2.5 mg of the label (at least two of age
+        # 80 or more, body weight 60 kg or less, serum creatinine 1.5 mg/dL or
+        # more) comes from `dose_reductions` in
+        # clinical_course/reference_data/complication_actions.yaml.
+        dose: "5mg PO BID"
         route: PO
         indication: "transition_from_heparin"
         pregnancy_safe: false

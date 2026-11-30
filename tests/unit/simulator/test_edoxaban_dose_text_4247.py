@@ -9,6 +9,7 @@ dose comes only from ``dose_reductions`` (body weight, interacting drug).
 
 from __future__ import annotations
 
+import re
 from datetime import datetime
 from pathlib import Path
 
@@ -101,3 +102,44 @@ def test_a_drug_with_dose_reductions_has_a_plain_base_dose_in_every_protocol() -
         and ("if " in entry["dose"] or "（" in (entry.get("dose_text") or {}).get("ja", ""))
     ]
     assert bad == []
+
+
+# Issue #4251: the condition words of a dose that a rule evaluates — "if", a
+# comparison, or a criterion of a counted rule (age, weight, creatinine).
+_CONDITION = re.compile(r"\bif\b|>=|<=|≥|≤|\bage\b|\bweight\b|\bCr\b|creatinine", re.IGNORECASE)
+
+
+def test_no_dose_of_a_drug_with_dose_reductions_states_a_condition() -> None:
+    """The guard above, for every rule shape (Issue #4251, the counted
+    criteria of apixaban): no condition word in the dose or its authored
+    texts of any protocol entry of a drug with a ``dose_reductions`` rule."""
+    reduced = set(complication_action_rules().dose_reductions)
+    root = Path("clinosim/modules/disease/reference_data")
+    bad = [
+        (path.name, entry["dose"])
+        for path in sorted(root.glob("*.yaml"))
+        for entry in _drug_entries(yaml.safe_load(path.read_text(encoding="utf-8")))
+        if entry["drug_id"] in reduced
+        and any(_CONDITION.search(str(text)) for text in [entry["dose"], *(entry.get("dose_text") or {}).values()])
+    ]
+    assert bad == []
+
+
+def test_a_protocol_scoped_rule_names_protocols_that_give_the_drug() -> None:
+    """A rule limited to ``protocols`` (the label's indication) names
+    protocols that list the drug, and the complication treatment protocol
+    (venous thromboembolism, a caller that names no protocol) does not list
+    a drug whose rule is scoped to another indication."""
+    from clinosim.modules.disease.protocol import load_disease_protocol
+
+    rules = complication_action_rules()
+    complication_protocol = rules.treatment_actions["start_anticoagulation"].protocol
+    for drug, rule in rules.dose_reductions.items():
+        for protocol in rule.protocols:
+            listed = [e for e in _drug_entries(load_disease_protocol(protocol).drugs) if e["drug_id"] == drug]
+            assert listed, (drug, protocol)
+        if rule.protocols:
+            assert complication_protocol not in rule.protocols
+            assert not [
+                e for e in _drug_entries(load_disease_protocol(complication_protocol).drugs) if e["drug_id"] == drug
+            ], (drug, complication_protocol)
