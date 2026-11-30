@@ -448,6 +448,7 @@ def _finalize_discharge(
     findings_unresolved_at_discharge: bool = False,
     lactate_high_at_discharge: bool = False,
     discharge_time: datetime | None = None,
+    lab_results: list[OrderResult] | None = None,
 ) -> Any:
     """Build the discharge prescription + populate discharge-related
     ``encounter`` fields (physicians, admit source, disposition,
@@ -472,6 +473,8 @@ def _finalize_discharge(
     (``docs/history/plans-archive/p6-god-function-split-plan.md``).
     """
     final_renal = state.renal_function if state else 1.0
+    from clinosim.modules.renal.renal_antibiotic_dose import RenalDoseContext
+
     discharge_rx = (
         build_discharge_rx(
             patient,
@@ -503,6 +506,9 @@ def _finalize_discharge(
                     *(o.display_name for o in all_orders if o.order_type == OrderType.MEDICATION),
                 ],
             ),
+            # Issue #4176: the stay's results, read for the creatinine clearance
+            # at discharge as the inpatient antibiotic dose reads them.
+            renal=RenalDoseContext(lab_results, country_key) if lab_results is not None else None,
         )
         if not death_occurred
         else None
@@ -1374,6 +1380,7 @@ def _record_discharge(
         findings_unresolved_at_discharge=loop_result.findings_unresolved_at_discharge,
         lactate_high_at_discharge=loop_result.lactate_high_at_discharge,
         discharge_time=planned_discharge,
+        lab_results=all_lab_results,
     )
 
     # Issue #3043: a one-time order placed on the last stay day but dated the

@@ -83,6 +83,9 @@ class _CountryRule(BaseModel):
     first_dose_unchanged: bool = False
     bands: list[_Band] = Field(min_length=1)
     columns: list[_Column] = Field(default_factory=list)
+    # A discharge band only (Issue #4176): at a rounded clearance up to this
+    # value the label contraindicates or does not recommend the drug.
+    withhold_max_crcl: int | None = Field(default=None, ge=0)
 
     @model_validator(mode="after")
     def _distinct_column_doses(self) -> _CountryRule:
@@ -99,6 +102,26 @@ class RenalAntibioticDosing(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
     cockcroft_gault: _CockcroftGault
     drugs: dict[str, dict[str, _CountryRule]] = Field(min_length=1)
+    # Issue #4176: the oral bands of discharge prescription items, in the
+    # schema of the antibiotic bands; each band states ``dose_mg``.
+    discharge_oral: dict[str, dict[str, _CountryRule]] = Field(default_factory=dict)
+
+    @model_validator(mode="after")
+    def _discharge_rules_apart(self) -> RenalAntibioticDosing:
+        for drug, by_country in self.drugs.items():
+            if any(rule.withhold_max_crcl is not None for rule in by_country.values()):
+                raise ValueError(f"{drug}: withhold_max_crcl is a discharge_oral rule only")
+        for drug, by_country in self.discharge_oral.items():
+            for country, rule in by_country.items():
+                if rule.columns or rule.first_dose_unchanged or rule.reference_dose_mg is not None:
+                    raise ValueError(f"discharge_oral {drug} {country}: bands and withhold_max_crcl only")
+                if any(band.dose_mg is None for band in rule.bands):
+                    raise ValueError(f"discharge_oral {drug} {country}: every band states dose_mg")
+                if rule.withhold_max_crcl is not None and rule.withhold_max_crcl >= min(
+                    band.max_crcl for band in rule.bands
+                ):
+                    raise ValueError(f"discharge_oral {drug} {country}: withhold_max_crcl lies below every band")
+        return self
 
 
 class RenalDoseContext(NamedTuple):
@@ -293,3 +316,56 @@ def apply_renal_dose(
     order.clinical_intent_ja = (order.clinical_intent_ja or "") + t(
         "order_intent.dose_adjusted_crcl", "ja", crcl=f"{crcl:.0f}"
     )
+
+
+class DischargeRenalDose(NamedTuple):
+    """The renal decision on one discharge prescription item (Issue #4176):
+    ``withhold`` (the label contraindicates or does not recommend the drug at
+    the clearance), else the ``dose`` text to state and whether it was
+    lowered (``adjusted``)."""
+
+    withhold: bool
+    dose: str
+    adjusted: bool
+
+
+def _discharge_rule(drug_id: str, country: str) -> _CountryRule | None:
+    return _rules().discharge_oral.get(drug_id, {}).get(country_code(country))
+
+
+def has_discharge_band(drug_id: str, country: str) -> bool:
+    """Whether ``drug_id`` has an oral discharge band for ``country``."""
+    return _discharge_rule(drug_id, country) is not None
+
+
+def discharge_renal_dose(
+    drug_id: str, country: str, dose: str, per_day: int | None, crcl: float
+) -> DischargeRenalDose | None:
+    """The renal decision on a discharge item of ``drug_id`` written as
+    ``dose`` (its text; the mg of its first strength) given ``per_day`` times
+    a day, at the creatinine clearance ``crcl``; ``None`` for a drug or
+    country without a discharge band. The band is the first whose
+    ``max_crcl`` the rounded clearance does not exceed (the convention of
+    ``apply_renal_dose``). The lowest applicable dose wins: an item written at
+    or below the band dose, an item whose cadence is not the band's interval,
+    and a clearance above every band keep the written dose."""
+    rule = _discharge_rule(drug_id, country)
+    if rule is None:
+        return None
+    rounded = round(crcl)
+    if rule.withhold_max_crcl is not None and rounded <= rule.withhold_max_crcl:
+        count("renal.discharge_dose.withheld")
+        return DischargeRenalDose(True, dose, False)
+    band = next((b for b in sorted(rule.bands, key=lambda b: b.max_crcl) if rounded <= b.max_crcl), None)
+    strength = _STRENGTH.search(dose)
+    if band is None or band.dose_mg is None or strength is None:
+        return DischargeRenalDose(False, dose, False)
+    written_mg = float(strength.group(1)) * _MG_PER_UNIT[strength.group(2).lower()]
+    if per_day is None or _HOURS_PER_DAY / per_day != band.interval_hours:
+        count("renal.discharge_dose.interval_differs")
+        return DischargeRenalDose(False, dose, False)
+    if written_mg <= band.dose_mg + _SAME_DOSE_TOLERANCE_MG:
+        count("renal.discharge_dose.at_or_below_band")
+        return DischargeRenalDose(False, dose, False)
+    count("renal.discharge_dose.adjusted")
+    return DischargeRenalDose(False, _STRENGTH.sub(f"{band.dose_mg:g}mg", dose, count=1), True)

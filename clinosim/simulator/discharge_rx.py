@@ -35,6 +35,7 @@ from clinosim.modules.disease.protocol import DiseaseProtocol
 from clinosim.modules.drug_safety import limit_triple_antithrombotic
 from clinosim.modules.order.entry_dose import resolve_entry_dose
 from clinosim.modules.physiology.renal_thresholds import DISCHARGE_RENAL_HOLD_THRESHOLD
+from clinosim.modules.renal.renal_antibiotic_dose import RenalDoseContext
 from clinosim.types.complication_discharge import ComplicationDischargeEffects
 from clinosim.types.encounter import PrescriptionRecord
 from clinosim.types.patient import PatientProfile
@@ -189,6 +190,7 @@ class _DischargeDraft:
     aki_active: bool
     lactate_high: bool
     complication_effects: ComplicationDischargeEffects
+    renal: RenalDoseContext | None
     severity: str
     taken: frozenset[str]
     protocol_held: set[str]
@@ -753,6 +755,65 @@ def _add_complication_continuation(state: _DischargeDraft) -> None:
             )
 
 
+def _dose_for_renal(state: _DischargeDraft, discharge_time: datetime) -> None:
+    """Each item of a drug with an oral discharge band dosed for the
+    creatinine clearance at ``discharge_time`` (Issue #4176), after every
+    source has added its items: the clearance is the inpatient antibiotic
+    dose's (``creatinine_clearance``, the stay's results of ``state.renal``),
+    recorded on the item (``renal_crcl_ml_min``); a lowered dose replaces the
+    item's dose and its authored dose texts (``renal_dose_adjusted``); a drug
+    the label rules out at that clearance is left off and queued as a
+    discharge hold. Without the stay's results, or for a minor, nothing
+    changes. Draws nothing."""
+    from clinosim.modules.order.engine import parse_dose_string
+    from clinosim.modules.renal.renal_antibiotic_dose import (
+        creatinine_clearance,
+        discharge_renal_dose,
+        has_discharge_band,
+    )
+
+    renal = state.renal
+    if renal is None:
+        return
+    banded = [
+        it
+        for it in state.items
+        if has_discharge_band(str(it.get("drug_id") or _dedup_key(it["drug_name"])), renal.country)
+    ]
+    if not banded:
+        return
+    crcl = creatinine_clearance(state.patient, state.encounter_id, state.admission_time, discharge_time, renal)
+    if crcl is None:
+        return
+    for item in banded:
+        drug_id = str(item.get("drug_id") or _dedup_key(item["drug_name"]))
+        dose = str(item.get("dose") or "")
+        per_day = parse_dose_string(f"{dose} {item.get('frequency') or ''}".strip()).get("frequency_per_day")
+        decision = discharge_renal_dose(drug_id, renal.country, dose, per_day, crcl)
+        if decision is None:
+            continue
+        count("renal.discharge_dose.clearance_recorded")
+        item["renal_crcl_ml_min"] = round(crcl, 1)
+        if decision.withhold:
+            state.items.remove(item)
+            _record_hold(
+                state,
+                encounter_id=state.encounter_id,
+                held_drug_name=item["drug_name"],
+                held_drug_name_ja=item.get("drug_name_ja") or item["drug_name"],
+                hold_reason=t("order_intent.renal_contraindicated_crcl", "en", crcl=f"{crcl:.0f}"),
+                hold_reason_ja=t("order_intent.renal_contraindicated_crcl", "ja", crcl=f"{crcl:.0f}"),
+                taken=state.taken,
+            )
+        elif decision.adjusted:
+            item["dose"] = decision.dose
+            item["renal_dose_adjusted"] = True
+            # An authored dose text would state the written dose (and the FHIR
+            # dosage would carry no structured dose); the dose field speaks.
+            for key in [k for k in item if k.startswith("dose_")]:
+                item[key] = ""
+
+
 def _dose_for_child(state: _DischargeDraft) -> None:
     """A minor's weight-based discharge doses (Issue #4190 step 5). Draws
     nothing."""
@@ -838,6 +899,7 @@ def build_discharge_rx(
     lactate_high: bool = False,
     discharge_time: datetime | None = None,
     complication_effects: ComplicationDischargeEffects = ComplicationDischargeEffects(),
+    renal: RenalDoseContext | None = None,
 ) -> PrescriptionRecord:
     """Build discharge prescription from protocol.
 
@@ -882,6 +944,12 @@ def build_discharge_rx(
     risk (the pathway's other branch; the simulator carries no CHA2DS2-VASc score)
     and a changed agent (the anticoagulant a complication starts is refused beside
     a home one by the safety rules, so the home drug stays). Draws nothing.
+
+    ``renal`` (Issue #4176): the stay's results and the country, the input of
+    the creatinine clearance at discharge by which the items of a drug with an
+    oral discharge band (``renal/reference_data/renal_antibiotic_dosing.yaml``
+    ``discharge_oral``) are dosed or withheld; ``None`` leaves every item as
+    written.
 
     ``discharge_time`` (Issue #3441): the discharge datetime, the timestamp of the
     discharge holds logged on ``patient.safety_skip_log`` (the admission time when
@@ -933,6 +1001,7 @@ def build_discharge_rx(
         aki_active=aki_active,
         lactate_high=lactate_high,
         complication_effects=complication_effects,
+        renal=renal,
         severity=severity,
         taken=taken,
         protocol_held=protocol_held,
@@ -942,6 +1011,7 @@ def build_discharge_rx(
     _add_chronic_continuation(state)
     _add_continue_at_discharge(state, rng)
     _add_complication_continuation(state)
+    _dose_for_renal(state, hold_time)
     _dose_for_child(state)
     _log_pending_holds(state, hold_time)
     return PrescriptionRecord(

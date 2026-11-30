@@ -3977,6 +3977,10 @@ order_intent:
   renal_impairment:
     ja: "腎機能低下"
     en: "renal function impairment"
+  # Issue #4176: a discharge drug the label rules out at the creatinine clearance.
+  renal_contraindicated_crcl:
+    ja: "腎機能低下 (CCr {crcl} mL/分、添付文書上の投与対象外)"
+    en: "renal function impairment (CrCl {crcl} mL/min, outside the label's use)"
 
 # Order intents of the admission, ED, outpatient and unknown-condition flows
 # (clinical_intent / clinical_intent_ja; Issue #2406).

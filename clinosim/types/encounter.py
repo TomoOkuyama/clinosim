@@ -230,6 +230,8 @@ class PrescriptionRecord:
     # Each item: {drug_name, drug_id, dose, frequency, route, duration_days, generic_name,
     # course?}; drug_id (catalog id) is filled from drug_name when missing (Issue #2297);
     # course is ACUTE_COURSE for a short course of an acute illness.
+    # renal_crcl_ml_min / renal_dose_adjusted: the clearance at discharge of an
+    # item with an oral renal band and whether it lowered the dose (Issue #4176).
 
     def __post_init__(self) -> None:
         from clinosim.codes.drugs import drug_ref
