@@ -507,9 +507,10 @@ drugs:
       - drug_id: edoxaban
         drug_class: "anticoagulant"
         probability: 0.8
-        dose: "60mg PO daily (30mg if CrCl 15-50 or weight <= 60kg)"
-        dose_text:
-          ja: "60mg 1日1回 経口（CrCl 15-50 mL/分または体重 60kg 以下では 30mg）"  # Issue #3107
+        # Issue #4247: one dose. The 30 mg of the PMDA insert (body weight
+        # 60 kg or less, a P-gp inhibitor) comes from `dose_reductions` in
+        # clinical_course/reference_data/complication_actions.yaml.
+        dose: "60mg PO daily"
         route: PO
         note: "DOAC first-line (JCS 2019 脳卒中治療ガイドライン)"
       - drug_id: warfarin
