@@ -71,7 +71,7 @@ from clinosim.modules.physiology.engine import (
 
     # Flag helper (AD-57 canonical single edit point)
     scenario_flags_from_protocol,     # (protocol) -> {"causes_X": bool, ...}
-    medication_flags_from_context,    # (patient, medication_orders, admission_date, current_day) -> {"on_warfarin": bool, "warfarin_effect": float, "ldl_reduction": float}。warfarin_effect は中止後に残っている作用の割合 (Issue #4178)
+    medication_flags_from_context,    # (patient, medication_orders, admission_date, current_day) -> {"on_warfarin": bool, "warfarin_effect": float, "ldl_reduction": float}。warfarin_effect はその日の作用の割合 (開始後は作用発現期間で上がり、中止後は washout で下がる、Issue #4178、#4274)
 
     # 導出
     derive_lab_values,                # (state, sex, age, has_diabetes=False, rng=None, hour=6, **flags,
@@ -149,7 +149,7 @@ from clinosim.modules.physiology.engine import (
   検証) を読み、`clinosim.codes.drugs` と `clinosim.determinism` を使う。
 - `clinosim.modules.observation.engine` — `medication_name`、
   `medications_in_effect` (薬剤 flag 判定)、
-  `remaining_effect_after_stop` (中止後のワルファリンの作用、Issue #4178)。
+  `medication_effect_share` (その日のワルファリンの作用: 開始後の作用発現、中止後の washout、Issue #4178、#4274)。
   `clinosim.modules.observation.pediatric_ranges` — 小児の lab /
   vital scaling (遅延 import)。
 - `clinosim.codes.drugs` (`same_drug`)、`clinosim.codes.valuesets`

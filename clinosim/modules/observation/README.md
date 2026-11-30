@@ -18,13 +18,17 @@ Owns three related emission-layer concerns for observed clinical data:
    therapeutic range instead (`therapeutic_range`, #2205). A drug a stop
    marker ended stays in effect for its washout after the stop
    (`medication_effect_washout.yaml`; warfarin 5 days, FDA label) and its
-   effect fades linearly over it (`remaining_effect_after_stop`, #4178).
+   effect fades linearly over it (`medication_effect_share`, #4178).
    A home medication a disease protocol holds on admission follows the same
    rule from the admission day: its stop marker ends the course the patient
    was on before admission (#4270). Over that washout the drug still acts on
    the value but is no longer given: from the day after the stop day the
    result is judged against the general range, not the therapeutic range
-   (`medications_being_given`, #4280).
+   (`medications_being_given`, #4280). A drug started in the stay rises to its
+   full effect over its onset (`medication_effect_onset.yaml`; warfarin 4
+   days, FDA label) and is in effect, and judged by the therapeutic range,
+   from the day after its order day; a stop or a restart moves the effect
+   from the level reached (#4274).
 2. **Nursing flowsheet observations** (`nursing.py` +
    `nursing_enricher.py`) — NEWS2 / GCS / Braden pressure-ulcer /
    Morse fall-risk score computation from vital + ADL data, plus
@@ -94,7 +98,8 @@ from clinosim.modules.observation.engine import (
     medication_name,                     # (med) -> drug name of a home medication / order
     medications_in_effect,               # (home_medications, medication_orders=None, admission_date=None, current_day=None) -> list
     medication_effect_washout_days,      # () -> {drug_id: days a drug acts on lab values after its stop} (Issue #4178)
-    remaining_effect_after_stop,         # (drug_id, medication_orders, admission_date, current_day) -> share 0.0-1.0 of the effect left (Issue #4178)
+    medication_effect_onset_days,        # () -> {drug_id: days from a course start to the full effect on lab values} (Issue #4274)
+    medication_effect_share,             # (drug_id, home_medications, medication_orders, admission_date, current_day) -> share 0.0-1.0 of the effect on the day (Issues #4178, #4274)
     medications_being_given,             # (in-effect list) -> its entries still being given (a drug in washout dropped); sets the therapeutic range (Issue #4280)
 )
 
@@ -243,6 +248,11 @@ from clinosim.modules.observation.true_labs import (
     values after a stop marker ended its course (warfarin 5 days: the FDA
     label's "may persist for about 2 to 5 days"; source quoted in the file),
     validated by `MedicationEffectWashout` (Issue #4178).
+  - `medication_effect_onset.yaml` — days from the start of a course to the
+    drug's full effect on lab values, the rise linear from the order day
+    (warfarin 4 days: the FDA label's "peak anticoagulant effect may be
+    delayed 72 to 96 hours"; source quoted in the file), validated by
+    `MedicationEffectOnset` (Issue #4274).
   - `lab_aliases.yaml`, `lab_constants.yaml` and `nursing_scores.yaml` are
     validated by the `LabAliases` / `LabConstants` / `NursingScores` models
     in `_reference_models.py`.
@@ -316,6 +326,7 @@ clinosim/modules/observation/
     fluid_balance.yaml               parameters of fluid_balance_model.py (kidney / loop / intake / feedback)
     hemolysis_redraw.yaml            hemolyzed flags, redrawn analytes and repeat-draw delay (hemolysis_redraw.py)
     medication_effect_washout.yaml   days a drug acts on lab values after its stop (Issue #4178)
+    medication_effect_onset.yaml     days from a course start to the drug's full effect on lab values (Issue #4274)
     microbiology.yaml                organism + susceptibility catalog
     nursing_scores.yaml              NEWS2 / GCS / Braden / Morse bands
     pediatric_reference_ranges.yaml  age-banded pediatric vital + lab ranges

@@ -21,7 +21,7 @@ spec
 | --- | --- | --- | --- | --- |
 | `myocardial_injury` (alias: disease YAML 上の `causes_myocardial_injury`) | scenario | `acute_mi.yaml` | `physiology.engine.derive_lab_values` | Troponin_I → ACS-grade (~10-100 ng/mL); CK_MB も上昇 |
 | `causes_vte` | scenario | `pulmonary_embolism.yaml`, `deep_vein_thrombosis.yaml`, `cerebral_infarction.yaml` (embolic) | `derive_lab_values` | D_dimer → VTE-positive (clamp 0.15-20 μg/mL FEU; PE/DVT/CI admit p50 ≥ 4) |
-| `on_warfarin` | medication | `PatientProfile.current_medications` (慢性 AF / post-VTE) **または** 入院中 warfarin order で ≥ 3 日経過 (loading-dose ルール) | `derive_lab_values` | PT_INR → 治療域 2.5 + half-gain 併存疾患摂動、PT も同時 (PT = 12 × PT_INR) |
+| `on_warfarin` | medication | `PatientProfile.current_medications` (慢性 AF / post-VTE) **または** 入院中 warfarin order のオーダー日の翌日から、作用の割合が 0 を超える間 (`observation.engine.medication_effect_share`、Issue #4274) | `derive_lab_values` | PT_INR → 治療域 2.5 + half-gain 併存疾患摂動。`warfarin_effect` に応じて非服用時の値から按分 (開始後 4 日の作用発現で直線的に上昇、中止後 5 日の washout で直線的に低下、Issue #4178、#4274)、PT も同時 (PT = 12 × PT_INR) |
 | `hai_inflammation_lift` | post-encounter (日次 loop flag ではない) | `hai` POST_ENCOUNTER enricher が populate する `extensions["hai"]` (Phase 3a) — `modules/hai/reference_data/hai_lab_lift.yaml` の CDC 重症度 proxy (現在 clabsi/vap 0.40、cauti 0.20) × ramp factor (`min(1.0, days_since_onset / ramp_peak_days)`、同 yaml で `ramp_peak_days` = 1) | `derive_lab_values` (kwarg) | `effective_infl = min(1.0, infl + lift)` を CRP + WBC 公式にのみ流す。**Phase 3a は日次 loop の merge 経由で本 kwarg 付きで `derive_lab_values` を呼ばない**。代わりに `modules/hai/lab_lift.apply_hai_lab_lift` が日次 loop 後に closed-form 順方向 delta を直接 obs.value に適用する (noise + circadian を保存)。本 kwarg は `_hai_lift_delta` が公式を正確に mirror できるように存在する。 |
 
 ## Helper アーキテクチャ

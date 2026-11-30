@@ -16,11 +16,14 @@
    患者は、その治療域で判定する (`therapeutic_range`、#2205)。中止マーカーで
    中止された薬は、中止後の washout の間は作用中のままとし
    (`medication_effect_washout.yaml`、ワルファリンは FDA 添付文書により 5 日)、
-   その間に作用は直線的に減衰する (`remaining_effect_after_stop`、#4178)。
+   その間に作用は直線的に減衰する (`medication_effect_share`、#4178)。
    疾患プロトコルが入院時に保留した常用薬も入院日から同じ規則に従う: その中止
    マーカーは患者が入院前に服用していたコースを終わらせる (#4270)。その washout の
    間、薬は値に作用し続けるが投与はされていない: 中止日の翌日からは治療域ではなく
-   一般の基準範囲で判定する (`medications_being_given`、#4280)。
+   一般の基準範囲で判定する (`medications_being_given`、#4280)。入院中に開始した薬は
+   作用発現期間 (`medication_effect_onset.yaml`、ワルファリンは FDA 添付文書により
+   4 日) をかけて全量の作用まで上がり、オーダー日の翌日から作用中として治療域で
+   判定する。中止や再開は、その時点の作用の水準から変化させる (#4274)。
 2. **看護 flowsheet 観測** (`nursing.py` + `nursing_enricher.py`)
    — vital + ADL データからの NEWS2 / GCS / Braden 褥瘡 / Morse
    転倒リスクスコア計算と、`simulator/enrichers.py` に `name="nursing"`
@@ -84,7 +87,8 @@ from clinosim.modules.observation.engine import (
     medication_name,                     # (med) -> drug name of a home medication / order
     medications_in_effect,               # (home_medications, medication_orders=None, admission_date=None, current_day=None) -> list
     medication_effect_washout_days,      # () -> {drug_id: 中止後も検査値に作用する日数} (Issue #4178)
-    remaining_effect_after_stop,         # (drug_id, medication_orders, admission_date, current_day) -> 残っている作用の割合 0.0-1.0 (Issue #4178)
+    medication_effect_onset_days,        # () -> {drug_id: コース開始から検査値への作用が全量になるまでの日数} (Issue #4274)
+    medication_effect_share,             # (drug_id, home_medications, medication_orders, admission_date, current_day) -> その日の作用の割合 0.0-1.0 (Issue #4178、#4274)
     medications_being_given,             # (作用中の一覧) -> そのうちまだ投与している項目 (washout 中の薬を除く)。治療域を決める (Issue #4280)
 )
 
@@ -227,6 +231,10 @@ from clinosim.modules.observation.true_labs import (
     中止後も検査値に作用する日数 (ワルファリン 5 日: FDA 添付文書の
     「may persist for about 2 to 5 days」、出典はファイル内に引用)。
     `MedicationEffectWashout` で検証 (Issue #4178)。
+  - `medication_effect_onset.yaml` — コース開始から薬の検査値への作用が全量に
+    なるまでの日数。オーダー日から直線的に上がる (ワルファリン 4 日: FDA 添付文書の
+    「peak anticoagulant effect may be delayed 72 to 96 hours」、出典はファイル内に
+    引用)。`MedicationEffectOnset` で検証 (Issue #4274)。
   - `lab_aliases.yaml`、`lab_constants.yaml`、`nursing_scores.yaml` は
     `_reference_models.py` の `LabAliases` / `LabConstants` /
     `NursingScores` model で検証される。
@@ -298,6 +306,7 @@ clinosim/modules/observation/
     fluid_balance.yaml               fluid_balance_model.py のパラメータ (腎 / ループ利尿 / 摂取 / feedback)
     hemolysis_redraw.yaml            溶血フラグ・再採血する検査項目・再採血までの遅れ (hemolysis_redraw.py)
     medication_effect_washout.yaml   中止後も薬が検査値に作用する日数 (Issue #4178)
+    medication_effect_onset.yaml     コース開始から検査値への作用が全量になるまでの日数 (Issue #4274)
     microbiology.yaml                organism + susceptibility カタログ
     nursing_scores.yaml              NEWS2 / GCS / Braden / Morse band
     pediatric_reference_ranges.yaml  年齢帯別の小児 vital + lab 範囲
