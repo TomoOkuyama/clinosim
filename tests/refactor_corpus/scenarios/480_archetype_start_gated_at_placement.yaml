@@ -3,8 +3,10 @@
 # a pulmonary embolism on day 2 while the admission's loxoprofen runs. The
 # anticoagulant + NSAID rule keeps the anticoagulant (Issue #4249): the heparin
 # is placed and charted, and the loxoprofen is stopped at the heparin's order
-# time with a stop marker and its reason. JP only: the US admission orders
-# carry no NSAID.
+# time with a stop marker and its reason. Issue #4302: the embolism is now
+# treated by the complication treatment the archetype day names, which stops
+# the NSAID for the anticoagulant itself (`stop_interacting_nsaid`). JP only:
+# the US admission orders carry no NSAID.
 id: archetype_start_gated_at_placement
 countries: [JP]
 disease: vertebral_compression_fracture
@@ -12,4 +14,4 @@ severity: moderate
 archetype: sudden_deterioration
 patient: {age: 80, sex: F}
 expect:
-  JP: [drug_safety_gate.yield.stopped.anticoagulant_plus_nsaid, stop_marker.drug_safety_gate.yield_written]
+  JP: [complication.stop.nsaid_for_anticoagulation, complication.stop_markers.stop_interacting_nsaid]

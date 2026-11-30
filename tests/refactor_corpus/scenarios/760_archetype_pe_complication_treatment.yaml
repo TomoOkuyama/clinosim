@@ -1,0 +1,15 @@
+# The pulmonary embolism a course archetype models is anticoagulated like the
+# complication (Issue #4302): the vertebral compression fracture's sudden
+# deterioration names the complication treatment `start_anticoagulation` on
+# day 2, and the complication handlers place the protocol regimen. JP: the
+# heparin bolus and infusion, edoxaban after the five-day lead-in; US: the
+# protocol's first-line rivaroxaban. Both carry the oral anticoagulant to the
+# discharge prescription.
+id: archetype_pe_complication_treatment
+disease: vertebral_compression_fracture
+severity: moderate
+archetype: sudden_deterioration
+patient: {age: 80, sex: F}
+expect:
+  all: [archetype.complication_treatment, complication.treatment.start_anticoagulation]
+  JP: [complication.treatment.lead_in_to_oral]
