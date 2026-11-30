@@ -110,6 +110,7 @@ def _stay(country: str = "us", allergies=None):
         department="internal_medicine",
         roster=None,
         child=None,
+        ed_start=None,  # the daily loop's stay field the renal dose placement reads (Issue #4179)
     )
 
 

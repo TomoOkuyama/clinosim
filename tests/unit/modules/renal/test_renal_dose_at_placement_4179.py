@@ -1,8 +1,9 @@
 """Issue #4179: the renal dose of an intravenous antibiotic is decided when the
 order is placed, from the creatinine resulted by its first dose, so the order
 states the dose that is given; the MAR only charts it. An order whose first
-dose comes before any creatinine, and an order whose label fixes the first
-dose, are still decided at the first dose."""
+dose comes before any creatinine is decided on the home creatinine (see
+``test_renal_dose_home_creatinine_4179``), and given as written when none is
+known; the MAR never decides it."""
 
 from __future__ import annotations
 
@@ -41,16 +42,8 @@ def _place(order, results, country: str) -> None:
     apply_renal_dose_at_placement(order, _patient(), _ADM, order.ordered_datetime, RenalDoseContext(results, country))
 
 
-def _chart(order, results, country: str):
-    return generate_mar(
-        _patient(),
-        [order],
-        0,
-        _ADM,
-        roster=StaffRoster(),
-        rng=np.random.default_rng(0),
-        renal=RenalDoseContext(results, country),
-    )
+def _chart(order):
+    return generate_mar(_patient(), [order], 0, _ADM, roster=StaffRoster(), rng=np.random.default_rng(0))
 
 
 def test_an_order_placed_after_a_creatinine_result_is_decided_at_placement() -> None:
@@ -60,32 +53,28 @@ def test_an_order_placed_after_a_creatinine_result_is_decided_at_placement() -> 
     assert (order.dose_quantity, order.dose_unit, order.frequency) == (500.0, "mg", "Q12H")
     assert order.renal_dose_adjusted and order.renal_crcl_ml_min == pytest.approx(16.4, abs=0.1)
     decided = replace(order)
-    given = _chart(order, results, "JP")
+    given = _chart(order)
     # The MAR charts the order as it was decided and does not change it again.
     assert order == decided
     assert given and all(m.drug_name == order.display_name and m.dose.startswith("500") for m in given)
 
 
-def test_no_creatinine_resulted_by_the_first_dose_leaves_the_decision_to_the_first_dose() -> None:
+def test_a_creatinine_resulted_after_the_first_dose_is_not_read_and_the_mar_does_not_decide() -> None:
     order = _placed("meropenem", "1g IV q8h", "JP")
     later = [_creatinine(3.96, _ADM + timedelta(hours=2))]  # resulted after the order
     _place(order, later, "JP")
     assert order.renal_crcl_ml_min is None and (order.dose_quantity, order.frequency) == (1.0, "Q8H")
-    _chart(order, later, "JP")
-    assert order.renal_dose_adjusted and (order.dose_quantity, order.frequency) == (500.0, "Q12H")
+    _chart(order)
+    assert order.renal_crcl_ml_min is None and (order.dose_quantity, order.frequency) == (1.0, "Q8H")
 
 
-def test_a_label_fixed_first_dose_is_decided_at_the_first_dose() -> None:
-    """US vancomycin: the order as placed states the written 15 mg/kg, which is
-    the first dose given; the table dose follows from the first dose on."""
+def test_a_label_fixed_first_dose_drug_is_decided_at_placement() -> None:
+    """US vancomycin: the order is placed with the table dose; the written
+    15 mg/kg first dose is recorded by the order module (see
+    ``tests/unit/modules/order/test_renal_dose_placement_4179.py``)."""
     order = _placed("vancomycin", "15mg/kg IV q8-12h", "US")
-    results = [_creatinine(3.0)]
-    _place(order, results, "US")
-    assert order.renal_crcl_ml_min is None and (order.dose_quantity, order.dose_unit) == (15.0, "mg/kg")
-    written_name = order.display_name
-    given = _chart(order, results, "US")
+    _place(order, [_creatinine(3.0)], "US")
     assert order.renal_dose_adjusted and order.dose_unit == "mg"
-    assert given[0].drug_name == written_name
 
 
 def test_has_renal_dose_rule_reads_the_drug_and_country() -> None:

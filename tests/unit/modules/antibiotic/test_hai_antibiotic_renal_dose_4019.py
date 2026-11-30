@@ -17,13 +17,13 @@ from clinosim.modules.antibiotic._narrow_dose_defaults import NARROW_DOSE_DEFAUL
 from clinosim.modules.antibiotic.engine import load_hai_empirical
 from clinosim.modules.antibiotic.enricher import enrich_antibiotic
 from clinosim.modules.order.engine import enrich_medication_order, protocol_medication_orders
-from clinosim.modules.order.mar import generate_mar
 from clinosim.modules.renal.renal_antibiotic_dose import RenalDoseContext, _rules
 from clinosim.types.encounter import Encounter, Order, OrderResult
 from clinosim.types.hai import HAIEvent
 from clinosim.types.microbiology import MicrobiologyResult, SusceptibilityResult
 from clinosim.types.output import CIFPatientRecord
 from clinosim.types.staff import StaffRoster
+from tests.unit.modules.renal.test_renal_antibiotic_dose_3638 import place_and_chart
 
 pytestmark = pytest.mark.unit
 
@@ -129,8 +129,8 @@ def _hai_orders(patient_factory, drug: str, crcl: float, country: str) -> tuple[
 
 
 def _protocol_order(patient_factory, drug: str, dose: str, crcl: float, country: str) -> Order:
-    """The same regimen ordered by a disease protocol, after the MAR's renal
-    decision at its first dose (``order.mar.generate_mar``)."""
+    """The same regimen ordered by a disease protocol, its renal dose decided
+    at placement (``order.renal_placement``, Issue #4179) and charted."""
     (order,) = protocol_medication_orders(
         {"drug_id": drug, "dose": dose},
         order_id="ORD-E1-ADM-M01",
@@ -143,7 +143,7 @@ def _protocol_order(patient_factory, drug: str, dose: str, crcl: float, country:
     order.display_name = f"{order.display_name} {dose}"
     enrich_medication_order(order)
     patient = patient_factory(patient_id="P1", age=_AGE, sex="M", date_of_birth=_DOB)
-    generate_mar(
+    place_and_chart(
         patient,
         [order],
         0,

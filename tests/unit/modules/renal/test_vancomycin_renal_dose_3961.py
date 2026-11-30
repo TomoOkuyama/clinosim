@@ -12,7 +12,6 @@ import pytest
 from pydantic import ValidationError
 
 from clinosim.modules.order.engine import enrich_medication_order, protocol_medication_orders
-from clinosim.modules.order.mar import generate_mar
 from clinosim.modules.renal.renal_antibiotic_dose import (
     RenalAntibioticDosing,
     RenalDoseContext,
@@ -21,6 +20,7 @@ from clinosim.modules.renal.renal_antibiotic_dose import (
 )
 from clinosim.types.encounter import Order, OrderResult
 from clinosim.types.staff import StaffRoster
+from tests.unit.modules.renal.test_renal_antibiotic_dose_3638 import place_and_chart
 
 pytestmark = pytest.mark.unit
 
@@ -140,7 +140,7 @@ def test_the_first_dose_is_15_mg_per_kg_then_the_label_dose_daily() -> None:
     ctx = RenalDoseContext([_creatinine(5.67)], "US")
     given = []
     for day in range(3):
-        given += generate_mar(
+        given += place_and_chart(
             _patient(), [order], day, _ADM, roster=StaffRoster(), rng=np.random.default_rng(day), renal=ctx
         )
     given.sort(key=lambda m: m.scheduled_datetime)

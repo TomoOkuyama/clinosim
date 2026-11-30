@@ -1211,25 +1211,35 @@ def _order_source(stay: _Stay, order: Order) -> str:
 
 def _decide_renal_dose(stay: _Stay, run: _Run, order: Order) -> None:
     """Decide the renal dose of an antibiotic the day loop places, when it is
-    placed (Issue #4179, ``apply_renal_dose_at_placement``): for its first
-    dose, from the stay's results so far, as the MAR would decide it on its
-    first day. A minor is dosed by weight instead (the MAR's child dosing)."""
-    from clinosim.modules.order.engine import enrich_medication_order
-    from clinosim.modules.order.mar import earliest_dose_time
-    from clinosim.modules.renal.renal_antibiotic_dose import apply_renal_dose_at_placement, has_renal_dose_rule
+    placed (Issue #4179, ``order.renal_placement``): for its first dose, from
+    the stay's results resulted by then, else the patient's home creatinine.
+    A minor is dosed by weight instead (the MAR's child dosing)."""
+    from clinosim.modules.order.renal_placement import decide_renal_dose_at_placement
+    from clinosim.modules.physiology.engine import baseline_creatinine
+    from clinosim.modules.renal.renal_antibiotic_dose import has_renal_dose_rule
 
     if order.order_type != OrderType.MEDICATION or not has_renal_dose_rule(order, stay.country_key):
         return
     if stay.child is not None:
         return
-    enrich_medication_order(order)
-    apply_renal_dose_at_placement(
+    decide_renal_dose_at_placement(
         order,
         stay.patient,
         stay.admission_time,
-        earliest_dose_time(order, stay.admission_time, stay.ed_start),
-        RenalDoseContext(run.lab_results, stay.country_key),
+        RenalDoseContext(run.lab_results, stay.country_key, baseline_creatinine(stay.patient)),
+        dose_floor=stay.ed_start,
     )
+
+
+def _decide_admission_renal_doses(stay: _Stay, run: _Run) -> None:
+    """Decide the renal dose of the admission orders (Issue #4179), placed
+    before the stay's loop, once the first day's results are drawn: each from
+    the creatinine resulted by its first dose (the work-up results of an ED
+    arrival come before the orders written after them), else the home
+    creatinine; a result dated after the first dose is not read. Orders
+    already decided are left as they are."""
+    for order in list(run.orders):
+        _decide_renal_dose(stay, run, order)
 
 
 def _place_medication_orders(stay: _Stay, run: _Run, orders: Iterable[Order]) -> list[Order]:
@@ -1281,18 +1291,15 @@ def _place_medication_orders(stay: _Stay, run: _Run, orders: Iterable[Order]) ->
     return placed
 
 
-def chart_new_orders(
-    stay: _Stay, run: _Run, orders: list[Order], day: int, seed: int, renal: RenalDoseContext | None = None
-) -> None:
+def chart_new_orders(stay: _Stay, run: _Run, orders: list[Order], day: int, seed: int) -> None:
     """Chart the doses of ``day`` of orders started during that day (a
     response, a complication's antibiotic or treatment) with the stay's
-    arguments. The staff draw uses a generator of its own from ``seed``, so no
-    draw of the stay's stream is added; ``renal`` doses an antibiotic for the
-    creatinine clearance and is passed only when given. The doses are judged
+    arguments, as placed (an antibiotic's renal dose is decided at placement,
+    Issue #4179). The staff draw uses a generator of its own from ``seed``, so
+    no draw of the stay's stream is added. The doses are judged
     against the stay's hyperkalemia hold, AKI course and lactate course, as the
     day's main MAR call judges the running orders, so a dose is held by the
     patient's state at its time whichever step placed the order (Issue #4174)."""
-    extra: dict[str, Any] = {} if renal is None else {"renal": renal}
     run.mars.extend(
         generate_mar(
             stay.patient,
@@ -1306,7 +1313,6 @@ def chart_new_orders(
             child=stay.child,
             aki=run.aki,
             lactate=run.lactate,
-            **extra,
         )
     )
 
@@ -1782,9 +1788,12 @@ class _StayComplicationActions:
         active = drug_safety.active_medications(self._stay.patient, accepted)
         return self.gate_medication_orders_against(orders, at, active)
 
+    def decide_renal_doses(self, orders: list[Order]) -> None:
+        for order in orders:
+            _decide_renal_dose(self._stay, self._run, order)
+
     def chart(self, orders: list[Order], seed: int) -> None:
-        stay, run = self._stay, self._run
-        chart_new_orders(stay, run, orders, self._day, seed, renal=RenalDoseContext(run.lab_results, stay.country_key))
+        chart_new_orders(self._stay, self._run, orders, self._day, seed)
 
     def still_running(self, drug: str) -> bool:
         return running_order(self._run.orders, drug) is not None
@@ -2296,6 +2305,8 @@ def _run_daily_loop(
                 )
             )
         day_results_start = _result_labs(stay, run, day, lab_state_pre_update)
+        if day == 0:
+            _decide_admission_renal_doses(stay, run)  # Issue #4179
         # Issue #4140: the after-results responses, in this fixed order (design section 4.4).
         hyperkalemia = respond_to_hyperkalemia(
             run.lab_results,
@@ -2357,7 +2368,6 @@ def _run_daily_loop(
             aki=run.aki,
             lactate=run.lactate,
             dose_floor=stay.ed_start,
-            renal=RenalDoseContext(run.lab_results, stay.country_key),
         )
         run.mars.extend(mars_today)
         _order_diet(stay, run, day)

@@ -106,9 +106,14 @@ class ComplicationActionContext(Protocol):
         medications and then ``accepted``; the orders are not added to the stay."""
         ...
 
+    def decide_renal_doses(self, orders: list[Order]) -> None:
+        """Decide the renal dose of each antibiotic of ``orders`` as it is placed (Issue #4179): for its
+        first dose, from the creatinine resulted by then, else the patient's home creatinine."""
+        ...
+
     def chart(self, orders: list[Order], seed: int) -> None:
-        """Chart today's doses of ``orders`` started today, renally dosed for the stay's results; the
-        staff draw uses a generator of its own from ``seed``."""
+        """Chart today's doses of ``orders`` started today, as placed; the staff draw uses a generator
+        of its own from ``seed``."""
         ...
 
     def still_running(self, drug: str) -> bool:

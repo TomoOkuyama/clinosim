@@ -51,17 +51,21 @@ def test_a_day_loop_start_is_placed_with_its_renal_dose_decided() -> None:
     assert snapshot().get("renal.antibiotic_dose.placement.decided") == 1
 
 
-def test_a_start_without_a_creatinine_is_placed_as_written() -> None:
+def test_a_start_without_a_creatinine_is_decided_on_the_home_creatinine() -> None:
+    """Issue #4179: no creatinine resulted yet, the patient's home creatinine
+    (renal reserve 0.8: about 1.0 mg/dL, above every band) decides."""
     order = _placed("meropenem", "2g IV q8h", None)
-    assert order.renal_crcl_ml_min is None and not order.renal_dose_adjusted
-    assert snapshot().get("renal.antibiotic_dose.placement.no_creatinine") == 1
+    assert order.renal_crcl_ml_min is not None and order.renal_crcl_ml_min > 50
+    assert not order.renal_dose_adjusted and (order.dose_quantity, order.frequency) == (2.0, "Q8H")
+    assert snapshot().get("renal.antibiotic_dose.placement.home_creatinine") == 1
 
 
-def test_a_start_whose_label_fixes_the_first_dose_is_placed_as_written() -> None:
-    """US vancomycin: the written 15 mg/kg is the first dose given; the table
-    dose is decided at that first dose (the MAR)."""
+def test_a_start_whose_label_fixes_the_first_dose_records_the_written_first_dose() -> None:
+    """US vancomycin: the order states the table dose from placement and
+    records the written 15 mg/kg (70 kg: 1050 mg) as the first dose given."""
     order = _placed("vancomycin", "15mg/kg IV q8-12h", 4.0)
-    assert order.renal_crcl_ml_min is None and (order.dose_quantity, order.dose_unit) == (15.0, "mg/kg")
+    assert order.renal_dose_adjusted and order.dose_unit == "mg"
+    assert order.renal_first_dose == "1050mg" and order.renal_first_dose_name == "Vancomycin"
     assert snapshot().get("renal.antibiotic_dose.placement.first_dose_label") == 1
 
 

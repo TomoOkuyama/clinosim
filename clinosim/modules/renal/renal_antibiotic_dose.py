@@ -3,13 +3,14 @@
 A listed antibiotic (``reference_data/renal_antibiotic_dosing.yaml``: the drugs
 and countries whose label was read and states creatinine-clearance bands) is
 given at a dose and interval chosen from the patient's creatinine clearance
-(Cockcroft-Gault). The decision is made once per order, for its first dose,
-from the latest creatinine resulted by then, else the stay's first result (the
-admission panel); the order's dose, frequency and intent note are then
-rewritten in place, so the order, the administrations and the MedicationRequest
-state the same regimen. An order the daily loop places is decided when it is
-placed (``apply_renal_dose_at_placement``, Issue #4179); the MAR decides the
-others at their first dose. A creatinine that changes later does not re-dose
+(Cockcroft-Gault). The decision is made once per order, when it is placed
+(``apply_renal_dose_at_placement``, Issue #4179), for its first dose, from what
+is known then: the latest creatinine resulted by the first dose, else the
+patient's home creatinine; the order's dose, frequency and intent note are
+then rewritten in place, so the order, the administrations and the
+MedicationRequest state the same regimen, and the MAR only charts it. An
+order written after the stay (the hospital-acquired infection antibiotics)
+uses ``apply_renal_dose``. A creatinine that changes later does not re-dose
 the order (a limitation: the regimen is reviewed once). RNG-free.
 """
 
@@ -135,11 +136,15 @@ class RenalAntibioticDosing(BaseModel):
 
 
 class RenalDoseContext(NamedTuple):
-    """What the MAR needs to decide an order's renal dose: the stay's results
-    (creatinine among them) and the country."""
+    """What an order's renal dose is decided from: the stay's results
+    (creatinine among them), the country and (Issue #4179) the patient's home
+    creatinine (mg/dL, the chronic baseline before the illness), read at
+    placement when no creatinine has been resulted by the order's first dose;
+    ``None`` when not known."""
 
     results: Sequence[OrderResult]
     country: str
+    home_creatinine: float | None = None
 
 
 @functools.cache
@@ -184,8 +189,19 @@ def creatinine_clearance(
     (under ``min_age_years``) or when no creatinine or weight gives one. Shared
     by the renal dosing of antibiotics and of the anticoagulants a complication
     starts (Issue #3864)."""
-    from clinosim.modules.population.encounter_anthropometry import encounter_weight_kg
     from clinosim.modules.renal.aki_response import aki_response_rules
+
+    creatinine = _creatinine_at(context.results, at, aki_response_rules().creatinine_lab)
+    return _clearance(patient, encounter_id, admission_time, creatinine, context.country)
+
+
+def _clearance(
+    patient: Any, encounter_id: str, admission_time: datetime, creatinine: float | None, country: str
+) -> float | None:
+    """The Cockcroft-Gault clearance of ``creatinine`` (mL/min): the age at
+    admission and the weight charted on the encounter; ``None`` for a minor or
+    without a creatinine or weight."""
+    from clinosim.modules.population.encounter_anthropometry import encounter_weight_kg
 
     rules = _rules()
     dob = getattr(patient, "date_of_birth", None)
@@ -194,10 +210,9 @@ def creatinine_clearance(
     )
     if age_years < rules.cockcroft_gault.min_age_years:
         return None
-    creatinine = _creatinine_at(context.results, at, aki_response_rules().creatinine_lab)
     if creatinine is None:
         return None
-    weight = encounter_weight_kg(patient, encounter_id, admission_time, context.country)
+    weight = encounter_weight_kg(patient, encounter_id, admission_time, country)
     count("renal.creatinine_clearance")
     count("renal.cockcroft_gault.antibiotic")
     cg = rules.cockcroft_gault
@@ -294,48 +309,71 @@ def _decidable_rule(order: Order, country: str) -> _CountryRule | None:
 
 def apply_renal_dose_at_placement(
     order: Order, patient: Any, admission_time: datetime, first_dose_at: datetime, context: RenalDoseContext
-) -> None:
+) -> bool:
     """Decide the renal dose of an antibiotic ``order`` when it is placed
-    (Issue #4179): ``apply_renal_dose`` for its first dose, at
-    ``first_dose_at``, so the order states the dose that is given before any
-    step reads it, and the MAR only charts it. Left to the first dose (the
-    MAR's ``apply_renal_dose``) when no creatinine was resulted by then (the
-    decision then reads the stay's first result, the admission panel) and when
-    the label fixes the first dose (``first_dose_unchanged``: the order as
-    placed states the written dose, which is the first dose given, and the
-    maintenance regimen is decided at that dose). ``order`` is an enriched
-    medication order; a no-op wherever ``apply_renal_dose`` leaves the order
-    as written."""
+    (Issue #4179), for its first dose at ``first_dose_at``, from what is known
+    then: the latest creatinine resulted by ``first_dose_at``, else the
+    patient's home creatinine (``context.home_creatinine``); a creatinine
+    resulted later is not read. The order then states the dose that is given
+    before any step reads it, and the MAR only charts it. A drug whose label
+    fixes the first dose (``first_dose_unchanged``) is decided too: the order
+    states the maintenance regimen and the caller records the written first
+    dose (``order.renal_placement``). Returns whether the order was decided
+    now; ``False`` for an order already decided, without a rule, or when
+    neither a result nor a home creatinine is known (the order is given as
+    written). ``order`` is an enriched medication order."""
     from clinosim.modules.renal.aki_response import aki_response_rules
 
     rule = _decidable_rule(order, context.country)
     if rule is None:
-        return
-    if rule.first_dose_unchanged:
-        count("renal.antibiotic_dose.placement.first_dose_label")
-        return
-    if not any(
-        when <= first_dose_at for when, _ in _creatinine_series(context.results, aki_response_rules().creatinine_lab)
-    ):
+        return False
+    resulted = [
+        value
+        for when, value in _creatinine_series(context.results, aki_response_rules().creatinine_lab)
+        if when <= first_dose_at
+    ]
+    if resulted:
+        creatinine: float | None = resulted[-1]
+        count("renal.antibiotic_dose.placement.decided")
+    elif context.home_creatinine is not None:
+        creatinine = context.home_creatinine
+        count("renal.antibiotic_dose.placement.home_creatinine")
+    else:
         count("renal.antibiotic_dose.placement.no_creatinine")
-        return
-    count("renal.antibiotic_dose.placement.decided")
-    apply_renal_dose(order, patient, admission_time, first_dose_at, context)
+        return False
+    count("renal.antibiotic_dose.placement.first_dose_label", when=rule.first_dose_unchanged)
+    crcl = _clearance(patient, order.encounter_id, admission_time, creatinine, context.country)
+    if crcl is None:
+        return False
+    _apply_band(order, patient, admission_time, crcl, rule, context)
+    return True
 
 
 def apply_renal_dose(
     order: Order, patient: Any, admission_time: datetime, at: datetime, context: RenalDoseContext
 ) -> None:
-    """Decide the renal dose of an antibiotic ``order`` at its first dose
-    (``at``), in place; a no-op for an order already decided, an unlisted drug
-    or country, or a patient without a clearance. Idempotent. The age is the
-    age at admission and the weight the one charted on the encounter."""
+    """Decide the renal dose of an antibiotic ``order`` for a first dose at
+    ``at``, in place, from the latest creatinine resulted by then, else the
+    stay's first; a no-op for an order already decided, an unlisted drug or
+    country, or a patient without a clearance. Idempotent. The age is the age
+    at admission and the weight the one charted on the encounter. Used for an
+    order written once the stay's results are known (the hospital-acquired
+    infection antibiotics, Issue #4019); an order the stay places is decided
+    by ``apply_renal_dose_at_placement``."""
     rule = _decidable_rule(order, context.country)
     if rule is None:
         return
     crcl = creatinine_clearance(patient, order.encounter_id, admission_time, at, context)
     if crcl is None:
         return
+    _apply_band(order, patient, admission_time, crcl, rule, context)
+
+
+def _apply_band(
+    order: Order, patient: Any, admission_time: datetime, crcl: float, rule: _CountryRule, context: RenalDoseContext
+) -> None:
+    """Rewrite ``order`` for the band of ``rule`` its clearance ``crcl`` falls
+    in (or keep it as written) and record the clearance."""
     order.renal_crcl_ml_min = round(crcl, 1)
     count("renal.antibiotic_dose.clearance_recorded")
     reference_dose_mg, bands = _column(rule, order)
