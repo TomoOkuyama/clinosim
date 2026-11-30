@@ -73,7 +73,7 @@ from clinosim.modules.physiology.engine import (
 
     # Flag helpers (AD-57 canonical single edit points)
     scenario_flags_from_protocol,     # (protocol) -> {"causes_X": bool, ...}
-    medication_flags_from_context,    # (patient, medication_orders, admission_date, current_day) -> {"on_warfarin": bool, "ldl_reduction": float}
+    medication_flags_from_context,    # (patient, medication_orders, admission_date, current_day) -> {"on_warfarin": bool, "warfarin_effect": float, "ldl_reduction": float}; warfarin_effect: share of the effect left after a stop (Issue #4178)
 
     # Derivations
     derive_lab_values,                # (state, sex, age, has_diabetes=False, rng=None, hour=6, **flags,
@@ -153,7 +153,8 @@ from clinosim.modules.physiology.engine import (
   `StatinLdlResponse`); uses `clinosim.codes.drugs` and
   `clinosim.determinism`.
 - `clinosim.modules.observation.engine` — `medication_name`,
-  `medications_in_effect` (medication flag detection);
+  `medications_in_effect` (medication flag detection),
+  `remaining_effect_after_stop` (warfarin effect after a stop, Issue #4178);
   `clinosim.modules.observation.pediatric_ranges` — pediatric lab /
   vital scaling (lazy import).
 - `clinosim.codes.drugs` (`same_drug`), `clinosim.codes.valuesets`

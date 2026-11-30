@@ -18,7 +18,7 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator, model_valida
 from clinosim.codes.drugs import same_drug
 from clinosim.codes.valuesets import concept_group, has_condition
 from clinosim.datafiles import load_data_yaml
-from clinosim.modules.observation.engine import medication_name, medications_in_effect
+from clinosim.modules.observation.engine import medication_name, medications_in_effect, remaining_effect_after_stop
 from clinosim.modules.physiology._coupling_coefficients import (
     AFIB_CARDIAC_COUPLING,
     ASTHMA_PH_COUPLING,
@@ -766,7 +766,10 @@ def medication_flags_from_context(
     `ldl_reduction` (float): the fraction of the untreated LDL the patient's
     statin removes at its intensity, and with Issue #2947 the further
     fraction an active ezetimibe removes (``statin_response.ldl_reduction``;
-    0.0 without either), detected by drug class. Extend the dict for future couplings (steroid →
+    0.0 without either), detected by drug class. Issue #4178 adds
+    `warfarin_effect` (float): the share of warfarin's effect left on the
+    day (``observation.engine.remaining_effect_after_stop``; 1.0 while it
+    runs, falling over the washout after a stop, 0.0 off warfarin). Extend the dict for future couplings (steroid →
     glucose, diuretic → K, antibiotic → CRP).
 
     Detection (Issue #2293): ``observation.engine.medications_in_effect`` —
@@ -785,15 +788,23 @@ def medication_flags_from_context(
     only the chronic path runs.
     """
     if patient is None:
-        return {"on_warfarin": False, "ldl_reduction": 0.0}
+        return {"on_warfarin": False, "warfarin_effect": 0.0, "ldl_reduction": 0.0}
     meds = medications_in_effect(
         getattr(patient, "current_medications", None),
         medication_orders,
         admission_date,
         current_day,
     )
+    on_warfarin = any(same_drug(medication_name(m), "warfarin") for m in meds)
     return {
-        "on_warfarin": any(same_drug(medication_name(m), "warfarin") for m in meds),
+        "on_warfarin": on_warfarin,
+        # Issue #4178: the share of warfarin's effect left after a stop (1.0
+        # while it runs), so the INR returns toward baseline over the washout.
+        "warfarin_effect": (
+            remaining_effect_after_stop("warfarin", medication_orders, admission_date, current_day)
+            if on_warfarin
+            else 0.0
+        ),
         "ldl_reduction": _ldl_reduction(str(getattr(patient, "patient_id", "") or ""), meds),
     }
 
@@ -1061,8 +1072,12 @@ def patient_lipid_panel(patient: Any) -> dict[str, float]:
     )
 
 
-def _add_pt_inr(labs: dict[str, float], state: PhysiologicalState, on_warfarin: bool) -> None:
-    """PT-INR."""
+def _add_pt_inr(
+    labs: dict[str, float], state: PhysiologicalState, on_warfarin: bool, warfarin_effect: float = 1.0
+) -> None:
+    """PT-INR. ``warfarin_effect`` (Issue #4178) is the share of warfarin's
+    effect left after a stop (1.0 while it runs): the INR lies that share of
+    the way from the patient's off-warfarin value to the on-warfarin value."""
     hepatic = state.hepatic_function
     # PT_INR: hepatic (cirrhosis factor depletion) + coagulation_status (DIC
     # consumption) drive baseline; therapeutic warfarin overrides to target
@@ -1083,7 +1098,9 @@ def _add_pt_inr(labs: dict[str, float], state: PhysiologicalState, on_warfarin: 
         + state.coagulation_status * PT_INR_COAGULATION_SCALE
     )
     if on_warfarin:
-        labs["PT_INR"] = PT_INR_WARFARIN_TARGET_CENTER + (base_inr - PT_INR_BASELINE) * PT_INR_WARFARIN_BASE_GAIN
+        on_inr = PT_INR_WARFARIN_TARGET_CENTER + (base_inr - PT_INR_BASELINE) * PT_INR_WARFARIN_BASE_GAIN
+        # A full effect keeps the on-warfarin value bit for bit.
+        labs["PT_INR"] = on_inr if warfarin_effect >= 1.0 else base_inr + warfarin_effect * (on_inr - base_inr)
     else:
         labs["PT_INR"] = base_inr
 
@@ -1324,6 +1341,7 @@ def derive_lab_values(
     myocardial_injury: bool = False,
     causes_vte: bool = False,
     on_warfarin: bool = False,
+    warfarin_effect: float = 1.0,
     hai_inflammation_lift: float = 0.0,
     has_dyslipidemia: bool = False,
     hba1c_latent: float | None = None,
@@ -1347,7 +1365,7 @@ def derive_lab_values(
     _add_cardiac_labs(labs, state, myocardial_injury)
     _add_hepatic_labs(labs, state, sex)
     labs.update(lipid_panel(sex, has_diabetes, has_dyslipidemia, ldl_reduction))
-    _add_pt_inr(labs, state, on_warfarin)
+    _add_pt_inr(labs, state, on_warfarin, warfarin_effect)
     _add_blood_count_labs(labs, state, sex)
     _add_coagulation_labs(labs, state, age, causes_vte)
     _add_perfusion_labs(labs, state)

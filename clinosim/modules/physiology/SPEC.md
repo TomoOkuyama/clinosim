@@ -98,7 +98,7 @@ The four symptom axes default to 0, are clamped to their range by `state_variabl
 > `_coupling_coefficients.py`, there is no `apply_chronic_condition`),
 > `derive_lab_values(state, sex, age, has_diabetes=False, rng=None,
 > hour=6, myocardial_injury=False, causes_vte=False, on_warfarin=False,
-> hai_inflammation_lift=0.0, has_dyslipidemia=False, hba1c_latent=None,
+> warfarin_effect=1.0, hai_inflammation_lift=0.0, has_dyslipidemia=False, hba1c_latent=None,
 > ldl_reduction=0.0)`
 > (circadian variation is applied inside it), `derive_vital_signs(state,
 > baseline, timestamp)` and `derive_observed_vitals(state, baseline,

@@ -15,7 +15,10 @@ Owns three related emission-layer concerns for observed clinical data:
    critical flag (a result at or above a `panic_thresholds` high cut-off,
    or below a low one, is critical: K >= 6.5 mmol/L, #3334). A patient on a drug listed under `therapeutic_ranges`
    in `reference_range_lab.yaml` (INR on warfarin) is judged against that
-   therapeutic range instead (`therapeutic_range`, #2205).
+   therapeutic range instead (`therapeutic_range`, #2205). A drug a stop
+   marker ended stays in effect for its washout after the stop
+   (`medication_effect_washout.yaml`; warfarin 5 days, FDA label) and its
+   effect fades linearly over it (`remaining_effect_after_stop`, #4178).
 2. **Nursing flowsheet observations** (`nursing.py` +
    `nursing_enricher.py`) — NEWS2 / GCS / Braden pressure-ulcer /
    Morse fall-risk score computation from vital + ADL data, plus
@@ -84,6 +87,8 @@ from clinosim.modules.observation.engine import (
     therapeutic_range,                   # (lab_name, country, *, medications, age) -> (low, high, text) | None
     medication_name,                     # (med) -> drug name of a home medication / order
     medications_in_effect,               # (home_medications, medication_orders=None, admission_date=None, current_day=None) -> list
+    medication_effect_washout_days,      # () -> {drug_id: days a drug acts on lab values after its stop} (Issue #4178)
+    remaining_effect_after_stop,         # (drug_id, medication_orders, admission_date, current_day) -> share 0.0-1.0 of the effect left (Issue #4178)
 )
 
 # The one lab-panel definition (lab_panels.yaml): location and schema
@@ -195,6 +200,7 @@ from clinosim.modules.observation.true_labs import (
   `clinosim.types.encounter` — `NursingRiskAssessment`.
 - `yaml`, `numpy`.
 - `clinosim.modules.order` — `is_stop_marker`.
+- `clinosim.modules.order` — also `medication_courses_in_time_order` and `stopped_drug` (`engine.py`, the stop of a drug in effect, Issue #4178); `clinosim.types.encounter` — `Order`, `OrderStatus`, `OrderType`.
 - `clinosim.modules.physiology` — also `CONSCIOUSNESS_AVPU_NOISE_SD`, `CONSCIOUSNESS_AVPU_P_THRESHOLD`, `CONSCIOUSNESS_AVPU_U_THRESHOLD`, `CONSCIOUSNESS_AVPU_V_THRESHOLD`.
 - `clinosim.modules.physiology` — also `derive_lab_values`, `hba1c_latent_at` (`engine.py`) and `estimated_gfr` (`egfr.py`), in `true_labs.py`; `clinosim.codes.valuesets` — `has_condition`; `clinosim.countries` — `country_code`; `clinosim.fired_counters` — `count`.
 
@@ -226,6 +232,10 @@ from clinosim.modules.observation.true_labs import (
     `PediatricReferenceRanges`); `physiology` uses it to scale child labs,
     cap child vitals and carry a child's baseline heart / respiratory rate
     to the age at each measurement (Issue #2988).
+  - `medication_effect_washout.yaml` — days a drug keeps acting on lab
+    values after a stop marker ended its course (warfarin 5 days: the FDA
+    label's "may persist for about 2 to 5 days"; source quoted in the file),
+    validated by `MedicationEffectWashout` (Issue #4178).
   - `lab_aliases.yaml`, `lab_constants.yaml` and `nursing_scores.yaml` are
     validated by the `LabAliases` / `LabConstants` / `NursingScores` models
     in `_reference_models.py`.
@@ -298,6 +308,7 @@ clinosim/modules/observation/
     lab_panels.yaml                  panel → components
     fluid_balance.yaml               parameters of fluid_balance_model.py (kidney / loop / intake / feedback)
     hemolysis_redraw.yaml            hemolyzed flags, redrawn analytes and repeat-draw delay (hemolysis_redraw.py)
+    medication_effect_washout.yaml   days a drug acts on lab values after its stop (Issue #4178)
     microbiology.yaml                organism + susceptibility catalog
     nursing_scores.yaml              NEWS2 / GCS / Braden / Morse bands
     pediatric_reference_ranges.yaml  age-banded pediatric vital + lab ranges

@@ -15,7 +15,7 @@ import numpy as np
 
 from clinosim.datafiles import load_validated_yaml
 from clinosim.fired_counters import count
-from clinosim.modules.observation._reference_models import LabAliases, LabConstants
+from clinosim.modules.observation._reference_models import LabAliases, LabConstants, MedicationEffectWashout
 from clinosim.modules.observation._variability_defaults import (
     DEFAULT_ANALYTICAL_CV,
     DEFAULT_BIOLOGICAL_CV,
@@ -26,7 +26,9 @@ from clinosim.modules.observation._variability_defaults import (
     URINE_DRUG_SCREEN_RESULT_DIST,
 )
 from clinosim.modules.observation.lab_panels import load_lab_panels
-from clinosim.modules.order.stop_marker import is_stop_marker
+from clinosim.modules.order.medication_course import medication_courses_in_time_order
+from clinosim.modules.order.stop_marker import is_stop_marker, stopped_drug
+from clinosim.types.encounter import Order, OrderStatus, OrderType
 
 _HERE = Path(__file__).resolve().parent
 _REF_DIR = _HERE / "reference_data"
@@ -325,6 +327,91 @@ def _as_date(value: Any) -> Any:
     return value.date() if hasattr(value, "date") else None
 
 
+@lru_cache(maxsize=1)
+def medication_effect_washout_days() -> dict[str, int]:
+    """Catalog drug id → days the drug keeps acting on lab values after its
+    stop (``reference_data/medication_effect_washout.yaml``, Issue #4178)."""
+    data = load_validated_yaml(_REF_DIR / "medication_effect_washout.yaml", MedicationEffectWashout)
+    return {str(k): int(v) for k, v in (data.get("washout_days") or {}).items()}
+
+
+def _course_view_orders(medication_orders: Any) -> list[Order]:
+    """The medication orders as typed placed ``Order`` objects for the course
+    view (``order.medication_course``): orders and CIF dicts alike, a datetime
+    or an ISO string. An order the post-stay flip marked ``stopped`` was placed
+    and counts; a cancelled one, or one without an order time, does not."""
+    from datetime import datetime
+
+    typed: list[Order] = []
+    for order in medication_orders or []:
+        get = order.get if isinstance(order, dict) else lambda key, o=order: getattr(o, key, None)
+        if str(get("order_type") or OrderType.MEDICATION) != OrderType.MEDICATION:
+            continue
+        if str(get("status") or OrderStatus.PLACED) not in (OrderStatus.PLACED, OrderStatus.STOPPED):
+            continue
+        ordered = get("ordered_datetime")
+        if isinstance(ordered, str):
+            try:
+                ordered = datetime.fromisoformat(ordered)
+            except ValueError:
+                continue
+        if not isinstance(ordered, datetime):
+            continue
+        typed.append(
+            Order(
+                order_id=str(get("order_id") or ""),
+                order_type=OrderType.MEDICATION,
+                display_name=str(get("display_name") or ""),
+                drug_id=str(get("drug_id") or ""),
+                ordered_datetime=ordered,
+                status=OrderStatus.PLACED,
+            )
+        )
+    return typed
+
+
+def _stop_day(drug_id: str, medication_orders: Any, admission_date: Any, current_day: int) -> int | None:
+    """The stay day of the stop that ended ``drug_id``'s latest course begun by
+    ``current_day``; ``None`` when that course still runs, or no course of the
+    drug began by then. Read from the course view
+    (``medication_courses_in_time_order``); a stop marker of another drug, or
+    no marker of this drug at all, leaves the drug running."""
+    from clinosim.codes.drugs import drug_key, same_drug
+
+    if not any(
+        is_stop_marker(medication_name(o)) and same_drug(stopped_drug(medication_name(o)), drug_id)
+        for o in medication_orders
+    ):
+        return None
+    key = drug_key(drug_id)
+    latest = None
+    for course in medication_courses_in_time_order(_course_view_orders(medication_orders)):
+        if course.drug_id == key and (course.start.date() - admission_date).days <= current_day:
+            latest = course
+    if latest is None or latest.stop is None:
+        return None
+    return (latest.stop.date() - admission_date).days
+
+
+def remaining_effect_after_stop(
+    drug_id: str, medication_orders: Any, admission_date: Any, current_day: int | None
+) -> float:
+    """The share (0.0 to 1.0) of ``drug_id``'s effect on lab values left on
+    ``current_day`` of a stay (Issue #4178): 1.0 while the drug's course runs,
+    then falling linearly from 1.0 on the stop day to 0.0 at the end of the
+    drug's washout (:func:`medication_effect_washout_days`). 1.0 for a drug
+    without a washout and without orders, admission date or day. Says nothing
+    about whether the drug is taken at all: read it for a drug
+    :func:`medications_in_effect` returns."""
+    washout = medication_effect_washout_days().get(drug_id)
+    if washout is None or not medication_orders or admission_date is None or current_day is None:
+        return 1.0
+    stop_day = _stop_day(drug_id, medication_orders, admission_date, current_day)
+    if stop_day is None:
+        return 1.0
+    return min(1.0, max(0.0, 1.0 - (current_day - stop_day) / washout))
+
+
 def medications_in_effect(
     home_medications: Any,
     medication_orders: Any = None,
@@ -333,7 +420,8 @@ def medications_in_effect(
 ) -> list[Any]:
     """The medications acting on lab values on ``current_day`` of a stay: the
     home medications plus the catalog id of each in-hospital drug ordered at
-    least its loading period ago (:data:`IN_HOSPITAL_LOADING_DAYS`).
+    least its loading period ago (:data:`IN_HOSPITAL_LOADING_DAYS`), less every
+    drug whose washout after a stop is over (Issue #4178).
 
     The one "is the patient on drug X" decision (Issue #2293): INR generation,
     result flagging and the FHIR therapeutic reference range all read it, via
@@ -342,13 +430,31 @@ def medications_in_effect(
     strings. Without orders, admission date or day, only home medications
     count (outpatient and ED paths). ``DISCONTINUE: X`` marker orders are
     not orders to give X and never count.
+
+    A stop marker ends the drug's course (``order.medication_course``); a drug
+    listed in :func:`medication_effect_washout_days` stays in effect from the
+    stop day until its washout is over (:func:`remaining_effect_after_stop`
+    reaches 0.0), and from then on neither its home medication entry nor its
+    order counts, until a new course of it begins. A drug without a washout
+    stays in effect after a stop, as before.
     """
     from clinosim.codes.drugs import same_drug
 
     meds = list(home_medications or [])
     if not medication_orders or admission_date is None or current_day is None:
         return meds
+    remaining = {
+        drug_id: remaining_effect_after_stop(drug_id, medication_orders, admission_date, current_day)
+        for drug_id in medication_effect_washout_days()
+    }
+    worn_off = [drug_id for drug_id, share in remaining.items() if share <= 0.0]
+    count("observation.medications_in_effect.in_washout", when=any(0.0 < s < 1.0 for s in remaining.values()))
+    count("observation.medications_in_effect.washout_over", when=bool(worn_off))
+    if worn_off:
+        meds = [m for m in meds if not any(same_drug(medication_name(m), d) for d in worn_off)]
     for drug_id, loading_days in IN_HOSPITAL_LOADING_DAYS.items():
+        if drug_id in worn_off:
+            continue
         if current_day < loading_days or any(same_drug(medication_name(m), drug_id) for m in meds):
             continue
         for order in medication_orders:

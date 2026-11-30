@@ -13,7 +13,10 @@
    H / L / critical flag は `determine_flag` が付与 (`panic_thresholds` の上限値以上、
    または下限値未満は critical。K 6.5 mmol/L 以上など、#3334)。`reference_range_lab.yaml`
    の `therapeutic_ranges` に載っている薬 (ワルファリン服用中の INR) を服用中の
-   患者は、その治療域で判定する (`therapeutic_range`、#2205)。
+   患者は、その治療域で判定する (`therapeutic_range`、#2205)。中止マーカーで
+   中止された薬は、中止後の washout の間は作用中のままとし
+   (`medication_effect_washout.yaml`、ワルファリンは FDA 添付文書により 5 日)、
+   その間に作用は直線的に減衰する (`remaining_effect_after_stop`、#4178)。
 2. **看護 flowsheet 観測** (`nursing.py` + `nursing_enricher.py`)
    — vital + ADL データからの NEWS2 / GCS / Braden 褥瘡 / Morse
    転倒リスクスコア計算と、`simulator/enrichers.py` に `name="nursing"`
@@ -76,6 +79,8 @@ from clinosim.modules.observation.engine import (
     therapeutic_range,                   # (lab_name, country, *, medications, age) -> (low, high, text) | None
     medication_name,                     # (med) -> drug name of a home medication / order
     medications_in_effect,               # (home_medications, medication_orders=None, admission_date=None, current_day=None) -> list
+    medication_effect_washout_days,      # () -> {drug_id: 中止後も検査値に作用する日数} (Issue #4178)
+    remaining_effect_after_stop,         # (drug_id, medication_orders, admission_date, current_day) -> 残っている作用の割合 0.0-1.0 (Issue #4178)
 )
 
 # 唯一の検査パネル定義 (lab_panels.yaml): 場所とスキーマ
@@ -183,6 +188,7 @@ from clinosim.modules.observation.true_labs import (
   `clinosim.types.encounter` — `NursingRiskAssessment`。
 - `yaml`, `numpy`。
 - `clinosim.modules.order` — `is_stop_marker`。
+- `clinosim.modules.order` — `medication_courses_in_time_order` と `stopped_drug` も (`engine.py`、作用中の薬の中止、Issue #4178)。`clinosim.types.encounter` — `Order`、`OrderStatus`、`OrderType`。
 - `clinosim.modules.physiology` — 追加で `CONSCIOUSNESS_AVPU_NOISE_SD`, `CONSCIOUSNESS_AVPU_P_THRESHOLD`, `CONSCIOUSNESS_AVPU_U_THRESHOLD`, `CONSCIOUSNESS_AVPU_V_THRESHOLD`。
 - `clinosim.modules.physiology` — 追加で `derive_lab_values`, `hba1c_latent_at` (`engine.py`) と `estimated_gfr` (`egfr.py`)。`true_labs.py` が使う。`clinosim.codes.valuesets` — `has_condition`、`clinosim.countries` — `country_code`、`clinosim.fired_counters` — `count`。
 
@@ -212,6 +218,10 @@ from clinosim.modules.observation.true_labs import (
     範囲。`pediatric_ranges.py` が読み `PediatricReferenceRanges` で検証。
     `physiology` が小児 lab の scaling、小児 vital の上限、小児の baseline
     心拍数 / 呼吸数を各測定時の月齢へ持ち越すのに使う (Issue #2988)。
+  - `medication_effect_washout.yaml` — 中止マーカーでコースが終わった薬が
+    中止後も検査値に作用する日数 (ワルファリン 5 日: FDA 添付文書の
+    「may persist for about 2 to 5 days」、出典はファイル内に引用)。
+    `MedicationEffectWashout` で検証 (Issue #4178)。
   - `lab_aliases.yaml`、`lab_constants.yaml`、`nursing_scores.yaml` は
     `_reference_models.py` の `LabAliases` / `LabConstants` /
     `NursingScores` model で検証される。
@@ -282,6 +292,7 @@ clinosim/modules/observation/
     lab_panels.yaml                  panel → components
     fluid_balance.yaml               fluid_balance_model.py のパラメータ (腎 / ループ利尿 / 摂取 / feedback)
     hemolysis_redraw.yaml            溶血フラグ・再採血する検査項目・再採血までの遅れ (hemolysis_redraw.py)
+    medication_effect_washout.yaml   中止後も薬が検査値に作用する日数 (Issue #4178)
     microbiology.yaml                organism + susceptibility カタログ
     nursing_scores.yaml              NEWS2 / GCS / Braden / Morse band
     pediatric_reference_ranges.yaml  年齢帯別の小児 vital + lab 範囲
