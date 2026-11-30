@@ -290,20 +290,27 @@ treatment_actions:
 #                              すること". The JP heparin insert (2024-12 revision, same
 #                              source) names aspirin among the platelet-aggregation
 #                              inhibitors but not NSAIDs as such.
+# `stop_reason` (Issue #4180) is the `Order.stop_reason` key of the action's
+# markers: `complication_hold` for a drug held while the complication lasts (a
+# bleed: the anticoagulant may be resumed, see the discharge decision below),
+# `complication_stop` for a drug stopped.
 stop_actions:
   hold_anticoagulation:
     classes: [anticoagulant]
     intent: complication_anticoagulant_hold
     planned_prophylaxis: true
+    stop_reason: complication_hold
   stop_interacting_nsaid:
     classes: [nsaid]
     spared_classes: [antiplatelet]
     intent: complication_nsaid_stop
     reason: nsaid_stopped_for_anticoagulation
+    stop_reason: complication_stop
   stop_offending_antibiotic:
     classes: [antibiotic]
     spared_classes: [antibiotic.nitroimidazole]
     intent: complication_antibiotic_stop
+    stop_reason: complication_stop
     # Issue #3896: a replacement antibiotic for the infection that is still
     # under treatment is ordered only when the protocol authors a lower-CDI-risk
     # alternative as this `drugs` block. No protocol does (a guard test fails

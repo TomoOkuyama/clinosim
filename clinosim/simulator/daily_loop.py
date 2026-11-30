@@ -96,9 +96,10 @@ from clinosim.modules.order.mar import generate_mar
 from clinosim.modules.order.medication_course import has_placed_order, running_order
 from clinosim.modules.order.pediatric_dose import ChildDosing, child_dosing, dose_orders_for_child
 from clinosim.modules.order.stop_marker import (
+    STOP_REASON_ANTITHROMBOTIC_PLAN,
+    STOP_REASON_ARCHETYPE_SWITCH,
     is_stop_marker,
-    make_stop_marker,
-    make_stop_order_id,
+    stop_marker_order,
 )
 from clinosim.modules.order.treatment_classifier import (
     classify_encounter_treatment,
@@ -929,15 +930,20 @@ def _stop_archetype_medications(stay: _Stay, run: _Run, day: int, mod: dict) -> 
         # Issue #3596: ``stop`` is not keyed by country, so it can name a drug
         # this stay never ordered (cefmetazole in a US stay); only a drug
         # actually running is stopped. No random draw.
-        if running_order(run.orders, drug_name) is None:
+        stopped = running_order(run.orders, drug_name)
+        if stopped is None:
             continue
         count("stop_marker.archetype_stop.written")
         run.orders.append(
-            Order(
-                order_id=make_stop_order_id(encounter_id, day, str(stop_idx), drug_name),
+            stop_marker_order(
+                drug_name,
+                # Issue #4180: the typed stop event (the running order it stops, why).
+                stops_order_id=stopped.order_id,
+                stop_reason=STOP_REASON_ARCHETYPE_SWITCH,
+                encounter_id=encounter_id,
+                day=day,
+                label=str(stop_idx),
                 patient_id=stay.patient.patient_id,
-                order_type=OrderType.MEDICATION,
-                display_name=make_stop_marker(drug_name),
                 urgency="routine",
                 clinical_intent=t("order_intent.archetype_stop", "en", day=day, drug=drug_name),
                 # Issue #871: JA display for JP SR reasonCode.text.
@@ -945,7 +951,6 @@ def _stop_archetype_medications(stay: _Stay, run: _Run, day: int, mod: dict) -> 
                     "order_intent.archetype_stop", "ja", day=day, drug=localize_drug_name(drug_name, "ja")
                 ),
                 ordered_datetime=stay.admission_time + timedelta(days=day, hours=10),
-                status=OrderStatus.PLACED,
             )
         )
 
@@ -1351,19 +1356,24 @@ def _apply_antithrombotic_plan(stay: _Stay, run: _Run, day: int) -> None:
         drug = protocol_drug_name(step.spec)
         if step.action == "stop":
             count("stop_marker.antithrombotic_plan.written")
+            # Issue #4180: the running order the step stops, looked up by the
+            # reference the plan's ``is_running`` was asked about.
+            stopped = running_order(run.orders, str(step.spec.get("drug_id", "")))
             new_orders.append(
-                Order(
-                    order_id=make_stop_order_id(stay.encounter_id, day, f"AT{idx}", drug),
+                stop_marker_order(
+                    drug,
+                    stops_order_id=stopped.order_id if stopped is not None else "",
+                    stop_reason=STOP_REASON_ANTITHROMBOTIC_PLAN,
+                    encounter_id=stay.encounter_id,
+                    day=day,
+                    label=f"AT{idx}",
                     patient_id=stay.patient.patient_id,
-                    order_type=OrderType.MEDICATION,
-                    display_name=make_stop_marker(drug),
                     urgency="routine",
                     clinical_intent=t("order_intent.archetype_stop", "en", day=day, drug=drug),
                     clinical_intent_ja=t(
                         "order_intent.archetype_stop", "ja", day=day, drug=localize_drug_name(drug, "ja")
                     ),
                     ordered_datetime=when,
-                    status=OrderStatus.PLACED,
                 )
             )
             continue

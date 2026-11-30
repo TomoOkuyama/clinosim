@@ -22,8 +22,9 @@ from clinosim.modules.clinical_course.complication_actions import (
     treatment_candidates,
 )
 from clinosim.modules.clinical_course.complication_handlers.context import ComplicationActionContext
-from clinosim.modules.order.stop_marker import is_stop_marker, make_stop_marker, make_stop_order_id
-from clinosim.types.encounter import Order, OrderStatus, OrderType
+from clinosim.modules.order.medication_course import running_order
+from clinosim.modules.order.stop_marker import is_stop_marker, stop_marker_order
+from clinosim.types.encounter import Order, OrderType
 
 
 def log_anticoagulation_withhold(
@@ -108,17 +109,23 @@ def complication_stop_orders(
     markers: list[Order] = []
     for idx, (key, name) in enumerate(held.items()):
         count("stop_marker.complication_stop_orders.written")
+        # Issue #4180: the running order the marker stops; none for the planned
+        # prophylaxis, which is ordered after the stay's loop.
+        stopped = running_order(ctx.orders, key)
         markers.append(
-            Order(
-                order_id=make_stop_order_id(ctx.encounter_id, day, str(idx), key, complication_hold=True),
+            stop_marker_order(
+                name or key,
+                stops_order_id=stopped.order_id if stopped is not None else "",
+                stop_reason=spec.stop_reason,
+                encounter_id=ctx.encounter_id,
+                day=day,
+                label=str(idx),
+                id_drug=key,
                 patient_id=ctx.patient_id,
-                order_type=OrderType.MEDICATION,
-                display_name=make_stop_marker(name or key),
                 urgency="urgent",
                 clinical_intent=t(f"order_intent.{intent}", "en", day=day, complication=complication["en"]),
                 clinical_intent_ja=t(f"order_intent.{intent}", "ja", day=day, complication=complication["ja"]),
                 ordered_datetime=when,
-                status=OrderStatus.PLACED,
             )
         )
     count(f"complication.stop_markers.{action}", len(markers))

@@ -235,6 +235,12 @@ from clinosim.modules.order.medication_course import (
     has_placed_order,                   # (orders, drug) -> その薬剤の発注済みオーダーがあるか。中止マーカーは考慮しない
     medication_courses_in_time_order,   # (orders) -> 同じ投与経過を時刻順に読んだもの (同時刻ではマーカーが先)。入院後の中止フリップが読む (Issue #4195)
 )
+
+# 中止マーカー: DISCONTINUE: オーダーと型付きの中止イベントを書く唯一の関数 (Issue #3989、#4180)
+from clinosim.modules.order.stop_marker import (
+    stop_marker_order,                  # (drug_name, *, stops_order_id, stop_reason, encounter_id, day, label, patient_id, ordered_datetime, urgency, clinical_intent, clinical_intent_ja, id_drug="") -> Order
+    STOP_REASONS,                       # frozenset: archetype_switch、antithrombotic_plan、complication_hold、complication_stop (Order.stop_reason)
+)
 ```
 
 ## 決定論

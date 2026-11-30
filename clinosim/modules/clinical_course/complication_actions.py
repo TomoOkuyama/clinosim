@@ -35,7 +35,13 @@ from clinosim.datafiles import load_data_yaml
 from clinosim.fired_counters import count
 from clinosim.modules._shared import COMPLICATION_TREATMENT_ORDER_ID_MARKER
 from clinosim.modules.drug_safety import active_medications
-from clinosim.modules.order.stop_marker import is_complication_hold, is_stop_marker, stopped_drug
+from clinosim.modules.order.stop_marker import (
+    STOP_REASON_COMPLICATION_HOLD,
+    STOP_REASON_COMPLICATION_STOP,
+    is_complication_hold,
+    is_stop_marker,
+    stopped_drug,
+)
 from clinosim.types.encounter import Order, OrderStatus, OrderType
 
 _Slug = StrictStr
@@ -207,6 +213,16 @@ class StopAction(BaseModel):
     # ``safety_text`` (``{complication}`` is the complication that started the
     # regimen); empty for a stop whose note is the generic plan change.
     reason: _Slug | None = None
+    # Issue #4180: the ``Order.stop_reason`` of the action's markers, a hold
+    # (``complication_hold``: the drug may be resumed) or a stop
+    # (``complication_stop``).
+    stop_reason: _Slug
+
+    @model_validator(mode="after")
+    def _complication_reason(self) -> StopAction:
+        if self.stop_reason not in (STOP_REASON_COMPLICATION_HOLD, STOP_REASON_COMPLICATION_STOP):
+            raise ValueError(f"stop_reason {self.stop_reason!r} is not a complication stop reason")
+        return self
 
 
 class IntracranialHemorrhageWithhold(BaseModel):

@@ -199,6 +199,7 @@ Governing specs: [`medication-lifecycle-spec.ja.md`](medication-lifecycle-spec.j
 | `clinosim/modules/drug_safety/engine.py` `rule_keeps()` / `drugs_yielding_to(candidate, active_meds)` / `yield_stop_intent(rule_id)` / `yield_stop_entry(verdict, *, encounter_id, stopped, kept, at, hospital_day)` | 二剤 rule がどの経路でも残す側 (`keeps`)、その側の薬を入院中に開始したときに外れる投与中の薬、その中止のマーカーの intent phrase と `switch` の安全スキップ記録。日次ループのゲートは薬の組み合わせを個別に扱わずこれを呼ぶ。乱数は引かない (Issue #4249)。 |
 | `clinosim/modules/order/entry_dose.py` `resolve_entry_dose(spec, home_meds, weight_kg)` | プロトコルの薬剤項目の用量・投与経路・頻度。同じ薬の在宅処方を引き継ぎ (`home_dose: resume`)、なければ項目の `start_dose` (体重に基づく基礎インスリンの規則のときだけ `weight_kg()` を読む)、どちらもなければ項目自身の値。退院処方とケトアシドーシスの皮下インスリン移行が共有する (Issue #4186)。 |
 | `clinosim/modules/metabolic/ketoacidosis_transition.py` `ketoacidosis_subcutaneous_orders(protocol_drugs, *, country_key, encounter_id, patient_id, attending_id, day, day_start, home_meds, weight_kg)` | 改善した糖尿病ケトアシドーシスの病日開始時点の皮下基礎インスリンのオーダー (プロトコルに基礎インスリンの項目がなければ None)。オーダーの配置と点滴の終了は呼び出し側が行う (Issue #4186)。 |
+| `clinosim/modules/order/stop_marker.py` `stop_marker_order(drug_name, *, stops_order_id, stop_reason, ...)` / `STOP_REASONS` | 中止マーカーを書く: `DISCONTINUE: <drug>` オーダーを作る唯一の関数。id (合併症の理由なら合併症保留の id) と型付きの中止イベント `Order.stops_order_id` (止める投与中のオーダー) と `Order.stop_reason` (`STOP_REASONS` のキー) を書く。両方とも必須で、未知の理由は例外になる (Issue #4180)。 |
 
 ## 8. FHIR の組み立て (Layer 4)
 
