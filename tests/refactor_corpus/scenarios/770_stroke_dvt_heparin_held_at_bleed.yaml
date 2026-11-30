@@ -1,0 +1,15 @@
+# An intracranial bleed holds every running antithrombotic (Issue #4295): an
+# ischemic stroke on the plan's antiplatelets gets a deep vein thrombosis on day
+# 3, treated with therapeutic anticoagulation (JP: a heparin infusion lead-in);
+# a hemorrhagic transformation on day 6 writes a `hold_antithrombotics` stop
+# marker (reason `complication_hold`) for each running anticoagulant and
+# antiplatelet at its onset, whichever path started it. The gradual course
+# keeps the US stay in hospital past day 6.
+id: stroke_dvt_heparin_held_at_bleed
+disease: cerebral_infarction
+severity: moderate
+archetype: gradual_deterioration
+patient: {age: 74, sex: M}
+force_complications: [{name: dvt, day: 3}, {name: hemorrhagic_transformation, day: 6}]
+expect:
+  all: [complication.stop_markers.hold_antithrombotics]
