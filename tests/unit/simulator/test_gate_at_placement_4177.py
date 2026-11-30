@@ -136,3 +136,20 @@ def test_a_substitute_of_a_placed_order_gets_an_id_of_its_own() -> None:
 
 def test_the_end_of_stay_gate_is_gone() -> None:
     assert not hasattr(dl, "_gate_new_medication_orders")
+
+
+def test_a_prn_order_placed_during_the_day_is_not_given_at_an_earlier_round() -> None:
+    """A gate substitute (acetaminophen PRN for a rejected start) is placed at
+    the start's order time and charted like any order: its on-demand doses
+    come from the vitals rounds at or after that time only."""
+    from clinosim.types.clinical import PhysiologicalState
+    from clinosim.types.encounter import VitalSignRecord
+
+    day = ADMIT.replace(hour=0) + timedelta(days=2)
+    prn = _order("ORD-E1-START-D2-HEPARIN-SUB", "Acetaminophen", day.replace(hour=20))
+    prn.frequency, prn.frequency_per_day, prn.dose_quantity, prn.dose_unit = "Q6H PRN", 4, 500.0, "mg"
+    run = _run([prn])
+    run.state, run.prn_last_given, run.aki = PhysiologicalState(), {}, None
+    vitals = [VitalSignRecord(timestamp=day.replace(hour=h), pain_score=8, measured_by="NS-1") for h in (6, 14, 22)]
+    dl._give_prn_doses(run, vitals)
+    assert [m.actual_datetime.hour for m in run.mars] == [22]

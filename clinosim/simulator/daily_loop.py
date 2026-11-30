@@ -1469,6 +1469,18 @@ def _loop_diuretic_given(mars: list[MedicationAdministration], day_date: Any) ->
     return False
 
 
+def _give_prn_doses(run: _Run, vitals_today: list[VitalSignRecord]) -> None:
+    """PRN analgesia / benzodiazepines on demand from today's pain scores and
+    autonomic state (Issue #2085), round by round in time order. A round offers
+    only the orders placed by its time (Issue #4177: a PRN order placed during
+    the day, such as a drug-safety substitute, is not given at an earlier
+    round; an order placed before every round is offered at each, as before).
+    Draws nothing."""
+    for vs in sorted(vitals_today, key=lambda v: v.timestamp):
+        placed = [o for o in run.orders if o.ordered_datetime <= vs.timestamp]
+        run.mars.extend(generate_prn_administrations(placed, [vs], run.state, run.prn_last_given, run.aki))
+
+
 def _record_bedside_observations(stay: _Stay, run: _Run, day: int) -> None:
     """Vitals, on-demand PRN doses, the daily I/O record and ADL assessment."""
     patient, rng = stay.patient, stay.rng
@@ -1488,9 +1500,7 @@ def _record_bedside_observations(stay: _Stay, run: _Run, day: int) -> None:
     )  # noqa: E501
     run.vitals.extend(vitals_today)
     _start_vasopressor_for_hypotension(stay, run, day, vitals_today)
-    # Issue #2085: PRN analgesia / benzodiazepines on demand from today's
-    # pain scores and autonomic state.
-    run.mars.extend(generate_prn_administrations(run.orders, vitals_today, run.state, run.prn_last_given, run.aki))
+    _give_prn_doses(run, vitals_today)
 
     # Daily I/O record
     # Issue #3271: the day's intake / output follows the disease, the loop
