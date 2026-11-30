@@ -42,6 +42,7 @@ from clinosim.modules.output.fhir_r4.lib.dosage import (
     map_mar_status,
     strip_protocol_prefix,
 )
+from clinosim.modules.output.fhir_r4.lib.ed_reattribution import EncounterAttribution, attributed_encounter_id
 from clinosim.modules.output.fhir_r4.lib.ids import (
     derive_opaque_id,
     structural_key_system,
@@ -1739,12 +1740,14 @@ def _build_medication_admin(
     parent_order: dict | None = None,
     patient_sex: str = "",  # Issue #957: threads sex to sex-conditional ICD-10-CM mapping (C50)
     encounter_type: str = "inpatient",
+    attribution: EncounterAttribution | None = None,
 ) -> dict:
     """Build FHIR MedicationAdministration resource.
 
     ``encounter_type`` is the class of the context Encounter; it decides the
     HL7 ``medication-admin-category`` (Issue #3690: inpatient stay → inpatient,
-    ED / clinic → outpatient).
+    ED / clinic → outpatient). The context Encounter is the one
+    ``attribution`` gives for the administration time (Issue #4193).
 
     rp_number / order_in_rp (clinosim_feedback P1-4): 対応する
     parent MedicationRequest と同じ値を渡すことで JP Core
@@ -1808,7 +1811,11 @@ def _build_medication_admin(
 
     # Encounter context
     if encounter_id:
-        resource["context"] = encounter_ref(encounter_id)
+        resource["context"] = encounter_ref(
+            attributed_encounter_id(
+                attribution, encounter_id, "MedicationAdministration", resource["effectiveDateTime"]
+            )
+        )
 
     # Cycle-1 C1-06/C1-07: MAR → MR audit-trail link. The MedicationRequest id
     # fix: MR resource id は order_id 単体(encounter-scoped で

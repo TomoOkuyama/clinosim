@@ -22,6 +22,7 @@ from clinosim.locale.loader import map_diagnosis_code, narrative_label
 from clinosim.modules.output.fhir_r4.demographics.patient import patient_ref
 from clinosim.modules.output.fhir_r4.encounters.encounter import encounter_ref
 from clinosim.modules.output.fhir_r4.lib.common import dual_slot_concept, system_coding
+from clinosim.modules.output.fhir_r4.lib.ed_reattribution import EncounterAttribution, attributed_encounter_id
 from clinosim.modules.output.fhir_r4.lib.fhir_time import to_fhir_datetime
 from clinosim.modules.output.fhir_r4.lib.ids import (
     derive_opaque_id,
@@ -104,8 +105,10 @@ def _build_procedure(
     index: int,
     country: str,
     record: dict | None = None,
+    attribution: EncounterAttribution | None = None,
 ) -> dict:
-    """Build FHIR Procedure resource."""
+    """Build FHIR Procedure resource; its encounter is the one ``attribution``
+    gives for the procedure's start (Issue #4193)."""
     code_system_key = system_key_for("procedure", country)
     code_system = get_system_uri(code_system_key)
     # Issue #3202: which CIF code is the country's own and whether a CPT
@@ -266,7 +269,9 @@ def _build_procedure(
         resource["performedDateTime"] = _start_fhir
 
     if proc.get("encounter_id"):
-        resource["encounter"] = encounter_ref(proc["encounter_id"])
+        resource["encounter"] = encounter_ref(
+            attributed_encounter_id(attribution, proc["encounter_id"], "Procedure", _start_fhir or None)
+        )
 
     # performer[] with function (surgeon, anesthesiologist)
     performers: list[dict[str, Any]] = []
