@@ -114,6 +114,7 @@ from clinosim.modules.clinical_course.complication_actions import (  # simulator
     complication_discharge_specs, held_home_anticoagulants, complication_stopped_antibiotic_classes,  # 退院時
     declares_withheld_anticoagulation, is_intracranial_hemorrhage, complication_note_entry,
     ComplicationActionRules, TreatmentAction, RecurrenceRisk,  # YAML のモデル
+    CountedCriteria, DoseReduction,  # dose_reductions の規則: 数える条件 (「N 個以上」) と適用するプロトコル (Issue #4251)
 )
 from clinosim.modules.clinical_course.discharge_criteria import (  # Issue #4142、RNG を使わない
     DISCHARGE_CRITERIA,              # tuple[DischargeCriterion, ...] — 名前付きの退院基準 (評価順)
@@ -220,6 +221,7 @@ from clinosim.modules.clinical_course.complication_monitoring import (  # Issue 
 - `clinosim.modules.clinical_course.complication_handlers` (Issue #4183) — `clinosim.modules.critical_care.oxygen_course` (`oxygen_course_rules`、NIV 開始のアクション)、`clinosim.modules.clinical_course.complication_actions` (`airway_actions_of`)、`clinosim.codes.drugs` (`has_drug`)、`clinosim.fired_counters` (`count`)、`clinosim.seeding` (`text_seed`)、`clinosim.types.encounter` (`Order`, `OrderStatus`, `OrderType`)、`clinosim.types.complication_discharge` (`ComplicationDischargeEffects`、Issue #4201)。
 - `clinosim.modules.clinical_course.sustained_complication` と `clinosim.modules.clinical_course.terminal_course` (Issue #4188) — `clinosim.modules.clinical_course.complication_entry` (`SustainedEffectSpec`)、`clinosim.modules.clinical_course.engine` (`treatment_response_rules`、遅延 import)、`clinosim.modules.physiology.engine` (`apply_state_delta`, `derive_observed_vitals`)、`clinosim.modules.critical_care.oxygen_course` (`OxygenCourse`, `oxygen_course_rules`, `round_oxygen_flow`)、`clinosim.modules.critical_care.oxygen_therapy` (`o2_for`, `o2_target`, `spo2_on_oxygen`)、`clinosim.modules.observation.avpu` (`avpu_from_state`)、`clinosim.modules.observation.pediatric_ranges` (`age_in_completed_months`)、`clinosim.modules.clinical_course._clinical_course_thresholds` (7 つの `TERMINAL_*` 定数)、`clinosim.determinism` (`default_rng`)、`clinosim.seeding` (`terminal_course_seed`)、`clinosim.fired_counters` (`count`)、`clinosim.types.clinical` (`PhysiologicalState`)、`clinosim.types.encounter` (`Order`, `OrderResult`, `OrderStatus`, `OrderType`, `VitalSignRecord`)、`clinosim.types.patient` (`PatientProfile`)。
 - `clinosim.modules.clinical_course.complication_monitoring` (Issue #4175) — `clinosim.fired_counters` (`count`)。
+- `clinosim.modules.clinical_course.complication_actions` (Issue #4251、`dose_reductions` の数える条件) — `clinosim.modules.renal.aki_response` (`aki_response_rules`、クレアチニンの検査名、遅延 import)、`clinosim.modules.observation.pediatric_ranges` (`age_in_completed_months`、遅延 import)、`clinosim.modules.disease.reference_ids` (`known_disease_ids`、遅延 import、規則の `protocols` の確認)。
 
 ## 定数と設定
 
