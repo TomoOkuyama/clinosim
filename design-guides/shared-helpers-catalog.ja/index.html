@@ -3063,6 +3063,10 @@
 <td>入院中の予定投与を保留するか (昇圧薬の持続静注、カリウム、AKI、乳酸。最後に当てはまったチェックが理由)。MAR はこれに問い合わせ、4 つのチェックをその場に書かない (Issue #4135)。</td>
 </tr>
 <tr>
+<td><code>clinosim/modules/drug_safety/vasoactive_hold.py</code> <code>vasoactive_infusions(orders)</code> / <code>vasoactive_hold_reason(drug, at, infusions)</code> / <code>is_vasoactive_infusion(order)</code></td>
+<td>昇圧薬・強心薬の投与保留。入院中の持続静注の <code>(開始, 終了)</code>、その間に予定された投与を保留する理由、オーダーがそのような持続静注か。<code>MarHolds</code> には前二者を渡し、シミュレータの昇圧薬離脱が後者を読む (Issue #4209)。</td>
+</tr>
+<tr>
 <td><code>clinosim/modules/renal/clearance.py</code> <code>cockcroft_gault(age_years, weight_kg, creatinine_mg_dl, sex, *, age_base, denominator, female_factor, guard)</code></td>
 <td>一つの Cockcroft-Gault のクレアチニンクリアランス (mL/min)。係数と端の方針は呼び出し側が渡す (<code>guard=True</code>: 体重かクレアチニンが正でない、または年齢が <code>age_base</code> 以上なら None)。式を書き直さない (Issue #4136)。</td>
 </tr>

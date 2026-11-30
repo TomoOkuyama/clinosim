@@ -2610,7 +2610,7 @@
 </tr>
 <tr>
 <td>昇圧薬・強心薬を持続投与している間(オーダー時刻から終了時刻まで)は、降圧薬・β遮断薬・利尿薬・硝酸薬の予定投与をすべて「昇圧薬・強心薬の持続投与中」を理由に保留する。経口の昇圧薬と単回投与は保留の契機にならない。バイタルの保留条件(SBP &lt; 90、HR &lt; 50)は、各投与の前に入院中に記録された最新のバイタルで判定する(最初の記録より前だけ入院前の基準値を使う)。その日のバイタルを記録した後に適用する。保留理由は <code>hold_reason_display</code> で記録の言語に表示する。</td>
-<td><code>medication_pipeline.py</code>(<code>vasoactive_infusions</code>, <code>vasoactive_hold_reason</code>, <code>apply_vital_holds</code>, <code>latest_vitals_at</code>)。データ <code>simulator/reference_data/vasoactive_hold.yaml</code>, <code>locale/shared/medication_hold_reasons.yaml</code>。<code>_generate_mar</code>、<code>daily_loop.py</code>、<code>unknown_condition.py</code> で適用</td>
+<td><code>modules/drug_safety/vasoactive_hold.py</code>(<code>vasoactive_infusions</code>, <code>vasoactive_hold_reason</code>)、<code>medication_pipeline.py</code>(<code>apply_vital_holds</code>, <code>latest_vitals_at</code>)。データ <code>modules/drug_safety/reference_data/vasoactive_hold.yaml</code>, <code>locale/shared/medication_hold_reasons.yaml</code>。<code>_generate_mar</code>、<code>daily_loop.py</code>、<code>unknown_condition.py</code> で適用</td>
 <td><code>tests/unit/simulator/test_vasoactive_hold_3233.py</code></td>
 </tr>
 <tr>
@@ -2645,7 +2645,7 @@
 </tr>
 <tr>
 <td>昇圧薬・強心薬の持続投与は、直前 24 時間に記録した血圧がすべて平均動脈圧 65 mmHg 以上(2 回以上の記録)、その間に新たな昇圧薬・強心薬の開始がなく、ショックを脱している(日次ループの <code>in_shock</code>)とき、その病日の開始時点で中止する。持続投与中の昇圧薬・強心薬はまとめて中止し(status stopped、終了時刻はその病日の開始)、以後は投与しない。最終病日に持続投与があった患者は退院可能とも自宅退院可能とも判定せず、そのために入院期間をプロトコルの最大在院日数から最大 <code>max_extension_days</code> 日まで延長する。</td>
-<td><code>simulator/vasoactive_support.py</code>(<code>stop_weaned_vasoactive_infusions</code>, <code>vasoactive_support_after</code>)、<code>medication_pipeline.py::is_vasoactive_infusion</code>。データ <code>simulator/reference_data/vasoactive_weaning.yaml</code>。<code>daily_loop.py</code>(<code>_wean_vasoactive_support</code>, <code>_on_vasoactive_support</code>)と <code>discharge_gate.py</code> で適用</td>
+<td><code>simulator/vasoactive_support.py</code>(<code>stop_weaned_vasoactive_infusions</code>, <code>vasoactive_support_after</code>)、<code>modules/drug_safety/vasoactive_hold.py::is_vasoactive_infusion</code>。データ <code>simulator/reference_data/vasoactive_weaning.yaml</code>。<code>daily_loop.py</code>(<code>_wean_vasoactive_support</code>, <code>_on_vasoactive_support</code>)と <code>discharge_gate.py</code> で適用</td>
 <td><code>tests/unit/simulator/test_vasoactive_weaning_3270.py</code></td>
 </tr>
 <tr>

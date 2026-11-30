@@ -3218,6 +3218,10 @@
 <td>Whether a scheduled inpatient dose is held (vasoactive infusion, potassium, AKI, lactate; the last applying check gives the reason) — the MAR asks this, never the four checks inline (Issue #4135).</td>
 </tr>
 <tr>
+<td><code>clinosim/modules/drug_safety/vasoactive_hold.py</code> <code>vasoactive_infusions(orders)</code> / <code>vasoactive_hold_reason(drug, at, infusions)</code> / <code>is_vasoactive_infusion(order)</code></td>
+<td>The vasopressor / inotrope dose hold: the <code>(start, end)</code> of a stay's continuous infusions, the reason a dose scheduled during one is held, and whether one order is such an infusion; <code>MarHolds</code> is handed the first two, the simulator's vasoactive weaning reads the third (Issue #4209).</td>
+</tr>
+<tr>
 <td><code>clinosim/modules/renal/clearance.py</code> <code>cockcroft_gault(age_years, weight_kg, creatinine_mg_dl, sex, *, age_base, denominator, female_factor, guard)</code></td>
 <td>The one Cockcroft-Gault creatinine clearance (mL/min); the caller passes its coefficients and edge policy (<code>guard=True</code>: None for a weight or creatinine that is not positive or an age at or above <code>age_base</code>). Never write the equation again (Issue #4136).</td>
 </tr>
