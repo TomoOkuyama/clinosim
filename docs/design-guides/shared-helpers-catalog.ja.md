@@ -89,6 +89,7 @@ Governing spec: [`code-mapping-and-localization-spec.ja.md`](code-mapping-and-lo
 | `clinosim/codes/drugs.py` `drug_display(ref, lang)` / `protocol_drug_name(spec)` | 出力用とプロトコル項目用の薬剤名。 |
 | `clinosim/codes/drugs.py` `drug_system_key(code, country)` / `drug_system_uri(code, country)` | 出力する薬剤コードの体系 (米国は RxNorm、日本は YJ)。 |
 | `clinosim/codes/drugs.py` `jp_drug_code(ref, route)` / `jp_drug_code_for_name(name, route)` / `rxnorm_scd_code(drug, route, dose, unit)` / `rxnorm_scd_codes(id)` | 製品レベルのコード (YJ、RxNorm SCD)。 |
+| `clinosim/codes/drugs.py` `jp_product_for_dose(yj_code, dose, unit)` | 用量に対応する JP の YJ 製品 (錠剤・カプセルの整数個分)。合う規格がなければ None。 |
 | `clinosim/codes/drugs.py` `route_class(route)` | 投与経路文字列の経路クラス (経口・注射・吸入 …)。 |
 | `clinosim/codes/bcp47.py` `bcp47_display(tag, profile=)` | BCP 47 言語タグの表示名。 |
 | `clinosim/codes/hl7_encounter.py` `AdmitSource` / `DischargeDisposition` / `ActPriority` | HL7 の encounter 列挙。文字列リテラルではなく列挙メンバーを使う。 |
