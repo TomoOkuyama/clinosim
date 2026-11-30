@@ -456,6 +456,8 @@ A stop marker (`DISCONTINUE: <drug>`) is written only by `stop_marker.stop_marke
 
 A stop marker (`DISCONTINUE: <drug>`) is written only by `stop_marker.stop_marker_order`, which sets two CIF fields of the marker order: `stops_order_id`, the id of the order it stops (the writer passes `running_order` of the course view above over the stay's orders as they stand when the marker is written: the last order of the drug's running course), and `stop_reason`, a key of `STOP_REASONS` (`archetype_switch`, `antithrombotic_plan`, `complication_hold`, `complication_stop`, `interaction_yield`). Both are required keyword arguments and an unknown reason raises, so no marker is written without them; a complication reason gives the marker the complication-hold id. `stops_order_id` is empty only when no order of the drug runs yet (the planned VTE prophylaxis held by a bleed, ordered by the prophylaxis enricher after the stay's loop). Every other order has both fields empty. The marker's text, id and time are those written before the fields existed, and no reader uses the fields yet.
 
+The reason `admission_hold` (Issue #4270) is the stop of a home medication a disease protocol holds on admission (`medication_holds`): the simulator's home-medication step writes the marker at the admission time with an empty `stops_order_id`, because the drug is not ordered in the stay. The marker ends no course of the stay's orders (no order of the drug runs), so the stop flip, the MAR and the running-order questions are unchanged by it; the observation module reads it as the end of the course the patient was on before admission.
+
 ---
 
 ## Open Questions

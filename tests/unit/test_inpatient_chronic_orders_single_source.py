@@ -25,6 +25,7 @@ from datetime import datetime
 
 import numpy as np
 
+from clinosim.modules.order.stop_marker import is_stop_marker
 from clinosim.simulator.medication_pipeline import _generate_home_medication_orders
 
 
@@ -76,7 +77,8 @@ def test_medication_hold_from_protocol_still_applies(patient_factory):
         rng=np.random.default_rng(0),
         protocol=_Protocol(),
     )
-    names = [o.display_name for o in orders]
+    # Issue #4270: the hold writes Warfarin's stop marker, not an order to give it.
+    names = [o.display_name for o in orders if not is_stop_marker(o)]
     assert not any("Warfarin" in n for n in names), f"Warfarin should be held by protocol hold, got: {names}"
 
 

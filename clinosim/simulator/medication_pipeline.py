@@ -269,6 +269,48 @@ def _hold_reason_japanese(reason: str) -> str:
     return hold_reason_display(reason, "ja")
 
 
+def _admission_hold_stop_marker(
+    drug_name: str,
+    hold_reason: str,
+    *,
+    encounter_id: str,
+    label: str,
+    id_drug: str,
+    patient_id: str,
+    admission_time: datetime,
+) -> Order | None:
+    """The stop marker of a home medication a disease protocol holds on
+    admission (Issue #4270): placed at the admission time with the reason
+    ``admission_hold`` and no order stopped (the drug is not ordered in the
+    stay), so the course the patient took before admission ends on the
+    admission day and the in-effect medication list applies the drug's washout
+    (``observation.engine.medications_in_effect``). ``None`` for a hold whose
+    reason records a change rather than a stop (``hold_reason_change``: the
+    oral diuretic of an acute heart-failure admission, replaced by IV
+    furosemide). Draws nothing."""
+    from clinosim.locale.loaders.medical_display import hold_reason_change
+    from clinosim.modules.order.stop_marker import STOP_REASON_ADMISSION_HOLD, stop_marker_order
+
+    if hold_reason_change(hold_reason, "en"):
+        count("medication.admission_hold.route_change_no_marker")
+        return None
+    count("medication.admission_hold.stop_marker")
+    return stop_marker_order(
+        drug_name,
+        stops_order_id="",
+        stop_reason=STOP_REASON_ADMISSION_HOLD,
+        encounter_id=encounter_id,
+        day=0,
+        label=label,
+        id_drug=id_drug,
+        patient_id=patient_id,
+        ordered_datetime=admission_time,
+        urgency="routine",
+        clinical_intent=t("order_intent.protocol_hold", "en", reason=_hold_reason_english(hold_reason)),
+        clinical_intent_ja=t("order_intent.protocol_hold", "ja", reason=_hold_reason_japanese(hold_reason)),
+    )
+
+
 def _generate_home_medication_orders(
     patient: PatientProfile,
     encounter_id: str,
@@ -299,6 +341,8 @@ def _generate_home_medication_orders(
     orders: list[Order] = []
     monitoring: list[dict] = []
     med_idx = 0
+    # Issue #4270: the stop markers of the home medications a protocol holds.
+    admission_hold_markers: list[Order] = []
 
     # Collect monitoring specs from every matching ICD block (unchanged).
     for condition in patient.chronic_conditions:
@@ -369,6 +413,19 @@ def _generate_home_medication_orders(
                 disease_id=disease_id,
                 timestamp=admission_time,
             )
+            # Issue #4270: the hold stops the drug's home course at admission
+            # (a typed stop event), unless its reason records a change of route.
+            hold_marker = _admission_hold_stop_marker(
+                drug_name,
+                hold_reasons.get(matched_hold_name, "disease-specific hold"),
+                encounter_id=encounter_id,
+                label=f"AH{len(admission_hold_markers)}",
+                id_drug=med_key,
+                patient_id=patient.patient_id,
+                admission_time=admission_time,
+            )
+            if hold_marker is not None:
+                admission_hold_markers.append(hold_marker)
             continue  # silently skip — not ordered (but now logged)
 
         # 2. Metformin: renal-function-based hold.
@@ -430,7 +487,7 @@ def _generate_home_medication_orders(
     # sampling that consumed it now lives in `_derive_home_medications`.
     _ = rng
 
-    return orders, monitoring
+    return [*orders, *admission_hold_markers], monitoring
 
 
 def _claim_draw(

@@ -16,6 +16,7 @@ import pytest
 from clinosim.codes.drugs import all_drug_ids, drug_classes, drug_key
 from clinosim.locale.loaders.medical_display import hold_reason_display
 from clinosim.modules.disease.protocol import load_disease_protocol
+from clinosim.modules.order.stop_marker import is_stop_marker
 from clinosim.simulator.discharge_rx import _protocol_discharge_holds, build_discharge_rx
 from clinosim.simulator.medication_pipeline import _generate_home_medication_orders
 
@@ -75,7 +76,8 @@ def test_the_home_antithrombotic_is_not_ordered_and_the_hold_is_logged(patient_f
         protocol=load_disease_protocol(DISEASE),
     )
     drug = home_med.split()[0]
-    assert [drug_key(o.display_name) for o in orders] == ["amlodipine"]
+    # Issue #4270: the hold writes the drug's stop marker, not an order to give it.
+    assert [drug_key(o.display_name) for o in orders if not is_stop_marker(o)] == ["amlodipine"]
     holds = [e for e in patient.safety_skip_log if e.event_type == "hold"]
     assert [drug_key(e.candidate_drug) for e in holds] == [drug_key(drug)]
     assert holds[0].verdict.rule_id == f"medication-hold:{DISEASE}"
