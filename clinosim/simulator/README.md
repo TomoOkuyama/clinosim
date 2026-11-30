@@ -223,6 +223,9 @@ clinosim/simulator/
                          stay's vitals, MAR and labs (Issue #3269); the
                          R65.2x severity is a secondary diagnosis code after
                          the A41.x infection (Issue #3448)
+  emergency.py (work-up) an ED visit's orders come from three named steps called in this order on the
+                         visit stream: _ed_lab_orders (lab orders and their results, one sub-RNG per
+                         lab order), _ed_imaging_orders, _ed_treatment_orders (Issue #4197)
 ```
 
 Forward loop and phases (`phases/`, 5 modules + `__init__.py`):
