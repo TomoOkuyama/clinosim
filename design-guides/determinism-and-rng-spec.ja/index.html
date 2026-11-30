@@ -2540,6 +2540,11 @@
 <td><code>seeding.derive_sub_seed</code>, <code>seeding.text_seed</code></td>
 <td><code>tests/unit/test_determinism_spec_guards.py::test_no_builtin_hash_call</code></td>
 </tr>
+<tr>
+<td>合併症アクションの種類 (<code>clinical_course.complication_handlers</code> の handler) が使う乱数は、<code>complication_action_seed(kind, encounter_id, day, complication)</code> で seed した生成器から引く。これは <code>complication-action:{kind}:{encounter_id}:{day}:{complication}</code> の <code>text_seed</code> であり、salt が種類を名指すので、新しい種類を加えても <code>seeding.py</code> に項目は増えない。handler は入院の RNG から引かない (AD-72)。抗菌薬と治療の段階は <code>complication_antibiotic_seed</code> と <code>complication_treatment_seed</code> のまま。</td>
+<td><code>clinosim/modules/clinical_course/complication_handlers/context.py</code> (<code>complication_action_seed</code>)</td>
+<td><code>tests/unit/modules/clinical_course/test_complication_handlers_4183.py::test_a_new_kind_seed_is_a_named_digest_of_the_kind</code>(式を固定)</td>
+</tr>
 </tbody>
 </table>
 <h2 id="4-変更で乱数をずらさない">4. 変更で乱数をずらさない<a class="headerlink" href="#4-変更で乱数をずらさない" title="Permanent link">&para;</a></h2>

@@ -3082,6 +3082,10 @@
 <td><code>clinosim/modules/clinical_course/discharge_criteria.py</code> <code>DISCHARGE_CRITERIA</code> / <code>DischargeCriterion(name, blocks_release, keeps_at_ceiling)</code> / <code>DischargeInputs</code></td>
 <td>入院患者の早期退院を妨げる、または入院期間の上限で引き留める名前付きの理由。日次ループはリストに対して <code>any(blocks_release)</code> と <code>any(keeps_at_ceiling)</code> を評価する。新しい理由は、関数を担当モジュールに置いた新しい項目として加える (Issue #4142)。</td>
 </tr>
+<tr>
+<td><code>clinosim/modules/clinical_course/complication_handlers/__init__.py</code> <code>COMPLICATION_ACTION_HANDLERS</code> / <code>run_complication_handlers(event, ctx)</code>; <code>clinosim/modules/clinical_course/complication_handlers/context.py</code> <code>ComplicationActionHandler(kind, order, applies, run)</code> / <code>ComplicationActionEvent</code> / <code>ComplicationActionContext</code> / <code>complication_action_seed(kind, encounter_id, day, complication)</code></td>
+<td>発生した合併症が抗菌薬と治療の段階の後に実行するアクションの種類 (非侵襲的陽圧換気、気道確保、ICU 転棟、AKI 時の薬剤キャンセル)。simulator が実装する context の上で <code>order</code> の順に実行する。新しい種類は handler のファイル 1 つと項目 1 つで加え、乱数は <code>complication_action_seed</code> を使い、入院の RNG からは引かない (Issue #4183)。</td>
+</tr>
 </tbody>
 </table>
 <h2 id="8-fhir-の組み立て-layer-4">8. FHIR の組み立て (Layer 4)<a class="headerlink" href="#8-fhir-の組み立て-layer-4" title="Permanent link">&para;</a></h2>

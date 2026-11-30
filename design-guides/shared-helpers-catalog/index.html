@@ -3237,6 +3237,10 @@
 <td><code>clinosim/modules/clinical_course/discharge_criteria.py</code> <code>DISCHARGE_CRITERIA</code> / <code>DischargeCriterion(name, blocks_release, keeps_at_ceiling)</code> / <code>DischargeInputs</code></td>
 <td>The named reasons that block an inpatient's early release or keep the patient at the stay ceiling; the day loop evaluates <code>any(blocks_release)</code> and <code>any(keeps_at_ceiling)</code> over the list, and a new reason is a new entry whose functions live in the owner module (Issue #4142).</td>
 </tr>
+<tr>
+<td><code>clinosim/modules/clinical_course/complication_handlers/__init__.py</code> <code>COMPLICATION_ACTION_HANDLERS</code> / <code>run_complication_handlers(event, ctx)</code>; <code>clinosim/modules/clinical_course/complication_handlers/context.py</code> <code>ComplicationActionHandler(kind, order, applies, run)</code> / <code>ComplicationActionEvent</code> / <code>ComplicationActionContext</code> / <code>complication_action_seed(kind, encounter_id, day, complication)</code></td>
+<td>The action kinds a triggered complication runs after its antibiotic and treatment steps (non-invasive ventilation, airway, ICU transfer, AKI drug cancellation), in <code>order</code>, over the context the simulator implements; a new kind is one handler file and one entry, and its randomness uses <code>complication_action_seed</code>, never the stay's RNG (Issue #4183).</td>
+</tr>
 </tbody>
 </table>
 <h2 id="8-fhir-building-layer-4">8. FHIR building (Layer 4)<a class="headerlink" href="#8-fhir-building-layer-4" title="Permanent link">&para;</a></h2>

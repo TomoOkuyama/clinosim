@@ -2540,6 +2540,11 @@
 <td><code>seeding.derive_sub_seed</code>, <code>seeding.text_seed</code></td>
 <td><code>tests/unit/test_determinism_spec_guards.py::test_no_builtin_hash_call</code></td>
 </tr>
+<tr>
+<td>A complication action kind's randomness (a handler of <code>clinical_course.complication_handlers</code>) comes from a generator seeded by <code>complication_action_seed(kind, encounter_id, day, complication)</code>, the <code>text_seed</code> of <code>complication-action:{kind}:{encounter_id}:{day}:{complication}</code>: the salt names the kind, so a new kind adds no entry to <code>seeding.py</code>, and no handler draws from the stay's RNG (AD-72). The antibiotic and treatment steps keep <code>complication_antibiotic_seed</code> and <code>complication_treatment_seed</code>.</td>
+<td><code>clinosim/modules/clinical_course/complication_handlers/context.py</code> (<code>complication_action_seed</code>)</td>
+<td><code>tests/unit/modules/clinical_course/test_complication_handlers_4183.py::test_a_new_kind_seed_is_a_named_digest_of_the_kind</code> (formula pinned)</td>
+</tr>
 </tbody>
 </table>
 <h2 id="4-keeping-changes-rng-neutral">4. Keeping changes RNG-neutral<a class="headerlink" href="#4-keeping-changes-rng-neutral" title="Permanent link">&para;</a></h2>
