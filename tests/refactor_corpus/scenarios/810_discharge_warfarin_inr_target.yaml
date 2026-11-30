@@ -1,0 +1,13 @@
+# The warfarin item of a discharge prescription states the INR target of its
+# protocol entry (Issue #4293), as the inpatient order's note does: nineteen men
+# aged 74 with a mild cerebral infarction; one of them (US: FORCED-0018, JP:
+# FORCED-0007) has atrial fibrillation, no home anticoagulant and the plan's
+# hash choice of warfarin. Its discharge item and MedicationRequest carry
+# "Titrate to INR 2.0-3.0" (JP: "INR 2.0-3.0 に調整（70歳以上は 1.6-2.6）").
+id: discharge_warfarin_inr_target
+disease: cerebral_infarction
+count: 19
+severity: mild
+patient: {age: 74, sex: M}
+expect:
+  all: [discharge.item.instruction]

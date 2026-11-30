@@ -952,6 +952,12 @@ class NarrativePass(ABC):
                     for key, value in item.items():
                         if re.fullmatch(r"dose_[a-z]{2}", str(key)) and key != "dose_en" and value:
                             entry[key] = str(value)
+                # Issue #4293: the protocol entry's instruction (the INR target
+                # of warfarin), the English base field and its other languages.
+                if isinstance(item, dict):
+                    for key in ("instruction", "instruction_ja"):
+                        if item.get(key):
+                            entry[key] = str(item[key])
                 for key in ("titrated_from_dose", "titration_ldl", "titration_panel_on"):
                     if _o(item, key, None) is not None:
                         entry[key] = _o(item, key, None)

@@ -26,7 +26,7 @@ from clinosim.country_profile import country_profile
 from clinosim.fired_counters import count
 from clinosim.locale.i18n import t
 from clinosim.locale.loader import load_code_mapping, map_diagnosis_code
-from clinosim.locale.localized import localized
+from clinosim.locale.localized import localized, localized_field
 from clinosim.modules._shared import get_attr_or_key
 from clinosim.modules.diagnosis.nonspecific_codes import is_visit_reason_zcode
 from clinosim.modules.order.absolute_dose import is_continuous_infusion
@@ -1549,6 +1549,11 @@ def _build_discharge_medication_request(
     dosage = _build_discharge_rx_dosage(item, dose, route, drug_name, rate_adjustment_note, country, body=body)
     if dosage:
         resource["dosageInstruction"] = [dosage]
+    # Issue #4293: the entry's instruction (the INR target of warfarin) is the
+    # prescription's note, in the output language, as the order's note is.
+    _instruction = localized_field(item, "instruction", lang_for(country_code))
+    if _instruction:
+        resource["note"] = [{"text": _instruction}]
 
     _apply_rxnorm_scd(resource, country)
     return resource
