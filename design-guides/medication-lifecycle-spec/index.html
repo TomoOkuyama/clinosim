@@ -2518,7 +2518,7 @@
 </tr>
 <tr>
 <td>A dose or rate change of a running drug (a disease-course <code>start:</code> entry with <code>adjusts_active: true</code>, the heparin rate increase of DVT / PE) replaces the drug's running order (<code>prior_order_id</code>) and follows that order's gate verdict; in the daily loop's gate a new order of a drug already given is not checked against that drug (<code>same_drug_reorder</code>). Rules between different drugs of a class (heparin and enoxaparin) still apply. A drug-condition skip records the condition as its reason (<code>condition</code> of the rule).</td>
-<td><code>simulator/daily_loop.py</code> (<code>_start_archetype_treatments</code>, <code>_gate_new_medication_orders</code>); <code>simulator/medication_pipeline.py::apply_drug_safety_gate_to_orders</code>; <code>modules/drug_safety/engine.py</code> (<code>check_candidate_against_active</code>, <code>conflict_display</code>)</td>
+<td><code>simulator/daily_loop.py</code> (<code>_start_archetype_treatments</code>, <code>_place_medication_orders</code>); <code>simulator/medication_pipeline.py::apply_drug_safety_gate_to_orders</code>; <code>modules/drug_safety/engine.py</code> (<code>check_candidate_against_active</code>, <code>conflict_display</code>)</td>
 <td><code>tests/unit/modules/drug_safety/test_self_conflict_3283.py</code></td>
 </tr>
 <tr>
@@ -2585,6 +2585,11 @@
 <td>The list a candidate drug is checked against by the drug-safety gate is built once, by <code>drug_safety.active_medications(patient, running=(), *, exclude=None)</code> (Issue #4191): the patient's home medications with an empty name dropped (and the names <code>exclude</code> rejects), then the running names, in that order. A gate path does not build the list inline. Two lists that read the home medications are not gate inputs and stay as they are: the dedup key set of the discharge prescription and the medication list of the hospitalization summary.</td>
 <td><code>clinosim/modules/drug_safety/active_medications.py::active_medications</code></td>
 <td><code>tests/unit/modules/drug_safety/test_active_medications_4191.py</code></td>
+</tr>
+<tr>
+<td>A medication the daily loop starts (an archetype <code>start:</code> entry, the day-3 escalation, the orders of a co-disease recognised during the stay, the hyperkalemia response, the vasopressor for hypotension, the subcutaneous insulin of a resolved ketoacidosis) passes the drug-safety gate when it is placed, before any dose of it is charted (Issue #4177): at its own order time, which is the time of its safety-skip entry, against the home medications and the medications running then (a drug a stop marker has ended no longer counts). A rejected order is not placed, so no administration refers to an order the stay does not have; a substitute takes its place under the id <code>&lt;order id&gt;-SUB</code> and is charted like it. The stay's orders are not gated a second time after the loop. The gate draws no random number.</td>
+<td><code>simulator/daily_loop.py::_place_medication_orders</code>, over <code>_gate_medication_orders</code> (the stay's arguments to <code>simulator/medication_pipeline.py::apply_drug_safety_gate_to_orders</code>, also used by the antithrombotic plan and the complication handlers' context)</td>
+<td><code>tests/unit/simulator/test_gate_at_placement_4177.py</code></td>
 </tr>
 </tbody>
 </table>
@@ -2782,6 +2787,11 @@
 <td>Whether a scheduled inpatient dose is held is answered by one function in <code>drug_safety</code> with four checks in a fixed order: a vasopressor / inotrope infusion running at the dose (the infusions of the call's own orders), the hyperkalemia hold, the AKI course, the lactate course. Each applying check counts <code>mar_hold.&lt;kind&gt;</code> and the last one that applies gives the reason; a held dose overrides a refusal. <code>MarHolds</code> is built once per <code>generate_mar</code> call from its arguments (only the main daily call passes the potassium hold, the AKI course and the lactate course; the complication, vasopressor and unknown-condition calls pass none), and which checks can hold a drug is decided once per order, from the drug as ordered. Both inpatient loops (<code>_run_daily_loop</code>, <code>_simulate_unknown_condition</code>) chart through <code>generate_mar</code> and then <code>apply_vital_holds</code>, so a hold rule added there reaches both (Issue #4135).</td>
 <td><code>modules/drug_safety/mar_holds.py::mar_hold_reason</code>, <code>MarHolds</code>, <code>mar_hold_flags</code>; <code>modules/order/mar.py::generate_mar</code></td>
 <td><code>tests/unit/modules/drug_safety/test_mar_hold_reason_4135.py</code>, <code>tests/unit/simulator/test_mar_hold_both_loops_4135.py</code></td>
+</tr>
+<tr>
+<td>An as-needed (PRN) order is offered at a vitals round only when it was placed by that round's time, so a PRN order placed during the day (a drug-safety substitute of a day-loop start) gets no on-demand dose at an earlier round of that day (Issue #4177); an order placed before every round is offered at each, as before.</td>
+<td><code>simulator/daily_loop.py::_give_prn_doses</code> (over <code>generate_prn_administrations</code>)</td>
+<td><code>tests/unit/simulator/test_gate_at_placement_4177.py</code></td>
 </tr>
 </tbody>
 </table>
