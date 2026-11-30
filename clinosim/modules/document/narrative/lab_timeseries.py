@@ -32,6 +32,7 @@ from dataclasses import dataclass
 from datetime import datetime, timedelta
 from typing import Any
 
+from clinosim.fired_counters import count
 from clinosim.modules._shared import get_attr_or_key as _get
 from clinosim.modules.observation.hemolysis_redraw import HEMOLYZED_FLAGS
 from clinosim.timeutil import parse_iso_datetime
@@ -174,9 +175,22 @@ def _classify_direction(
     3. Same severity, larger delta: for H / critical / H* labs, lower
        value = improving; for L / L* labs, higher value = improving.
        Empty-flag same-value cases fall through to stable.
+
+    Both values are compared against today's range (Issue #4280): a value
+    now flagged H that is lower than the previous one (or L and higher) was
+    out of today's range on the same side before, so a less severe previous
+    flag came from another range (a PT-INR judged against the warfarin
+    therapeutic range before a stop, the general range after it) and the
+    flags are compared as equal.
     """
     cur_sev = _flag_severity(current_flag)
     pri_sev = _flag_severity(prior_flag)
+    toward_range = (current_flag == "H" and current_value < prior_value) or (
+        current_flag == "L" and current_value > prior_value
+    )
+    count("narrative.lab_trend.prior_flag_of_other_range", when=toward_range and pri_sev < cur_sev)
+    if toward_range:
+        pri_sev = max(pri_sev, cur_sev)
     if cur_sev < pri_sev:
         return "improving"
     if cur_sev > pri_sev:

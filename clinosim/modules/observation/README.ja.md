@@ -18,7 +18,9 @@
    (`medication_effect_washout.yaml`、ワルファリンは FDA 添付文書により 5 日)、
    その間に作用は直線的に減衰する (`remaining_effect_after_stop`、#4178)。
    疾患プロトコルが入院時に保留した常用薬も入院日から同じ規則に従う: その中止
-   マーカーは患者が入院前に服用していたコースを終わらせる (#4270)。
+   マーカーは患者が入院前に服用していたコースを終わらせる (#4270)。その washout の
+   間、薬は値に作用し続けるが投与はされていない: 中止日の翌日からは治療域ではなく
+   一般の基準範囲で判定する (`medications_being_given`、#4280)。
 2. **看護 flowsheet 観測** (`nursing.py` + `nursing_enricher.py`)
    — vital + ADL データからの NEWS2 / GCS / Braden 褥瘡 / Morse
    転倒リスクスコア計算と、`simulator/enrichers.py` に `name="nursing"`
@@ -83,6 +85,7 @@ from clinosim.modules.observation.engine import (
     medications_in_effect,               # (home_medications, medication_orders=None, admission_date=None, current_day=None) -> list
     medication_effect_washout_days,      # () -> {drug_id: 中止後も検査値に作用する日数} (Issue #4178)
     remaining_effect_after_stop,         # (drug_id, medication_orders, admission_date, current_day) -> 残っている作用の割合 0.0-1.0 (Issue #4178)
+    medications_being_given,             # (作用中の一覧) -> そのうちまだ投与している項目 (washout 中の薬を除く)。治療域を決める (Issue #4280)
 )
 
 # 唯一の検査パネル定義 (lab_panels.yaml): 場所とスキーマ

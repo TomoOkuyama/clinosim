@@ -204,6 +204,7 @@ Governing specs: [`medication-lifecycle-spec.ja.md`](medication-lifecycle-spec.j
 | `clinosim/modules/observation/engine.py` `remaining_effect_after_stop(drug_id, medication_orders, admission_date, current_day)` / `medication_effect_washout_days()` | 中止マーカーでコースが終わった薬について、入院中のある日に残っている検査値への作用の割合 (washout の間、Issue #4178)。 |
 | `clinosim/modules/drug_safety/admission_holds.py` `renal_medication_rules()` / `renal_admission_hold_reason()` / `metformin_admission_hold_threshold()`、`clinosim/modules/drug_safety/vital_holds.py` `apply_vital_holds(mars, vitals, baseline, orders=())` / `mar_vital_hold_reason(drug_name, vitals)` / `latest_vitals_at(vitals, at, baseline)` | 在宅薬の入院時の腎機能による保留 (薬剤キー → `hold` / `reduce`、記録する理由、メトホルミンの腎機能閾値。退院時の腎機能による保留一覧も同じ薬剤一覧を読む) と、MAR のバイタルによる投与保留 (各投与の前の最新のバイタルで判定する SBP / HR の保留条件と、許容高血圧による保留)。シミュレータから移した (Issue #4207)。 |
 | `clinosim/modules/renal/renal_antibiotic_dose.py` `apply_renal_dose_at_placement(order, patient, admission_time, first_dose_at, context)` / `has_renal_dose_rule(order, country)`; `clinosim/modules/order/mar.py` `earliest_dose_time(order, admission_time, dose_floor=None)` | 静注抗菌薬の腎機能による用量を、オーダーを出した時点で初回投与 (そのオーダーの最も早い投与時刻) について決める。オーダーが実際に投与する用量を記すようにするため (Issue #4179)。その時点までにクレアチニンの結果が無いとき、添付文書が初回量を固定しているときは、MAR の初回投与時の判断に任せる。 |
+| `clinosim/modules/observation/engine.py` `medications_being_given(medications)` | 作用中の一覧のうち、その日にまだ投与している薬の項目 (中止後の washout 中の薬を除く): 検査の治療域を決める薬 (Issue #4280)。 |
 
 ## 8. FHIR の組み立て (Layer 4)
 

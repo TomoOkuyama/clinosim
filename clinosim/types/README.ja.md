@@ -61,7 +61,7 @@ from clinosim.types import Encounter          # 便宜的な再エクスポー�
 | `imaging.py` | 画像検査・レポート型 | ❌ 直接 import |
 | `longitudinal.py` | `YearSnapshot` (年次の縦断状態) | ❌ 直接 import |
 | `triage.py` | ED トリアージ型 | ❌ 直接 import |
-| `medication_course.py` | `MedicationCourse` (1 入院の中の 1 薬剤の投与経過。`clinosim.modules.order.medication_course` が作る読み取り用の view。Issue #4187) | ❌ 直接 import |
+| `medication_course.py` | `MedicationCourse` (1 入院の中の 1 薬剤の投与経過。`clinosim.modules.order.medication_course` が作る読み取り用の view。Issue #4187)、`MedicationsInEffect` (入院のある日に検査値に作用している薬と、そのうち washout 中の薬。`observation.engine.medications_in_effect` が返す。Issue #4280) | ❌ 直接 import |
 | `complication_discharge.py` | `ComplicationDischargeEffects` (入院中の合併症が退院処方について決めること。`clinosim.modules.clinical_course.complication_handlers.complication_discharge_effects` が作る。Issue #4201) | ❌ 直接 import |
 
 「非再エクスポート」集合は意図的です — これらのドメインは狭い呼出集合

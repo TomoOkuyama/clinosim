@@ -4,16 +4,21 @@ A read view built from the encounter's orders by
 ``clinosim.modules.order.medication_course.medication_courses``; it is not
 stored in CIF and generates nothing. It is not a ``TemporalStatePeriod``
 (AD-71), which stays the pattern for person-level time-boxed episodes.
+
+``MedicationsInEffect`` is the in-effect medication list of a stay day and the
+drugs of it in their washout after a stop (Issue #4280).
 """
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from dataclasses import dataclass
 from datetime import datetime
+from typing import Any
 
 from clinosim.types.encounter import Order
 
-__all__ = ["MedicationCourse"]
+__all__ = ["MedicationCourse", "MedicationsInEffect"]
 
 
 @dataclass(frozen=True)
@@ -41,3 +46,21 @@ class MedicationCourse:
     def order_ids(self) -> tuple[str, ...]:
         """The ``order_id`` of each order of the course, in order placed."""
         return tuple(o.order_id for o in self.orders)
+
+
+class MedicationsInEffect(list[Any]):
+    """The medications acting on lab values on a day of a stay, as
+    ``clinosim.modules.observation.engine.medications_in_effect`` returns them
+    (home medications, orders or drug ids), and which of their drugs are in
+    their washout after a stop (Issue #4280).
+
+    Attributes:
+        in_washout: catalog drug ids of the drugs that still act on lab values
+            but are no longer given (from the day after their stop day until
+            their washout is over); they set no therapeutic range
+            (``observation.engine.medications_being_given``).
+    """
+
+    def __init__(self, medications: Iterable[Any] = (), *, in_washout: Iterable[str] = ()) -> None:
+        super().__init__(medications)
+        self.in_washout: tuple[str, ...] = tuple(in_washout)
