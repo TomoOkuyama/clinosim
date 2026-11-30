@@ -40,6 +40,10 @@ STOP_MARKER_PREFIX = "DISCONTINUE:"
 """``display_name`` prefix of a medication stop marker (the order that records a stop)."""
 NEWBORN_SCREEN_KIND = "newborn_screening"
 """``result_kind`` of an order whose result is the newborn metabolic screen (a ``newborn_screening_result`` item)."""
+SNAPSHOT_ONLY_CLASSES = frozenset({"physiological_state"})
+"""Item classes checked against the snapshot alone (``window.after_snapshot``), not against the start, the end
+or the death (Issue #4298): a physiological state is the state of one hospital day, stamped at the admission
+clock time, so the state of the discharge or death day can carry a later clock time on that day."""
 
 
 def parse_time(value: Any) -> datetime | None:
@@ -310,6 +314,7 @@ def _timed_items(view: RecordView) -> Iterator[TimedItem]:
             yield TimedItem(
                 "rehab_session", str(session.get("session_id") or ""), at, str(session.get("encounter_id") or "")
             )
+    yield from _course_items(view)
     for r in rec.get("reports") or []:  # stated reports only (FHIR): a CIF report is one of the items above
         if (at := parse_time(r.get("effective_datetime"))) is not None:
             yield TimedItem(
@@ -318,6 +323,32 @@ def _timed_items(view: RecordView) -> Iterator[TimedItem]:
                 at,
                 str(r.get("encounter_id") or ""),
             )
+
+
+def _course_items(view: RecordView) -> Iterator[TimedItem]:
+    """The clinical course of a CIF record as timed items (Issue #4298): the onset
+    (``onset_datetime``) of each complication and of each working diagnosis, the
+    recorded resolution day of a complication (the start of that calendar day,
+    counted from the admission day of the primary encounter) and the time of each
+    physiological state. A FHIR record carries none of these fields."""
+    rec = view.record
+    admitted = parse_time(next(iter(view.encounters), {}).get("admission_datetime"))
+    for i, c in enumerate(rec.get("complications_occurred") or []):
+        if not isinstance(c, dict):
+            continue
+        cid = f"{c.get('name') or ''}#{i}"
+        if (at := parse_time(c.get("onset_datetime"))) is not None:
+            yield TimedItem("complication", cid, at, "")
+        resolved = c.get("resolution_day")
+        if admitted is not None and isinstance(resolved, int):
+            at = datetime.combine(admitted.date() + timedelta(days=resolved), time())
+            yield TimedItem("complication_resolution", cid, at, "")
+    for i, wd in enumerate((rec.get("clinical_diagnosis") or {}).get("working_diagnoses") or []):
+        if (at := parse_time(wd.get("onset_datetime"))) is not None:
+            yield TimedItem("working_diagnosis", f"{wd.get('disease_id') or ''}#{i}", at, "")
+    for state in rec.get("physiological_states") or []:
+        if (at := parse_time(state.get("timestamp"))) is not None:
+            yield TimedItem("physiological_state", iso(at), at, "")
 
 
 def read_cif(cif_dir: Path) -> tuple[date | None, list[dict[str, Any]]]:

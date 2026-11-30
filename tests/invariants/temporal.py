@@ -6,13 +6,14 @@
   may follow the end by at most its bound; nothing may precede the start.
   ``window.after_snapshot``: an item of an encounter still open at the snapshot
   (AD-32: no event after ``--end``) is dated after the snapshot day; no
-  allowance applies.
+  allowance applies. A class of ``cif.SNAPSHOT_ONLY_CLASSES`` (a physiological
+  state) is checked by ``window.after_snapshot`` alone.
 * ``sequence.*`` - a lab result is not timed before its order (the CIF order
   time is the collection time); a culture is not reported before its specimen
   was collected; an imaging study does not start before its order nor is read
   before it started.
 * ``after_death`` - no timed item follows the patient's death; no allowance
-  applies.
+  applies (a class of ``cif.SNAPSHOT_ONLY_CLASSES`` excepted).
 """
 
 from __future__ import annotations
@@ -20,7 +21,7 @@ from __future__ import annotations
 from collections.abc import Iterator
 from datetime import timedelta
 
-from tests.invariants.cif import RecordView, imaging_report_time, iso, parse_time
+from tests.invariants.cif import SNAPSHOT_ONLY_CLASSES, RecordView, imaging_report_time, iso, parse_time
 from tests.invariants.registry import Invariant, Violation, register_invariant
 
 
@@ -42,6 +43,10 @@ def window_violations(view: RecordView) -> Iterator[Violation]:
         if window is None:
             continue
         eid = view.encounter_of(item)
+        if item.item_class in SNAPSHOT_ONLY_CLASSES:
+            if window.open and item.at > window.end:
+                yield Violation("window.after_snapshot", eid, item.label, iso(item.at), str(window))
+            continue
         if item.at < window.start:
             yield Violation("window.before_start", eid, item.label, iso(item.at), str(window))
         elif window.open and item.at > window.end:
@@ -99,7 +104,7 @@ def death_violations(view: RecordView) -> Iterator[Violation]:
     if death is None:
         return
     for item in view.items:
-        if item.at > death:
+        if item.item_class not in SNAPSHOT_ONLY_CLASSES and item.at > death:
             yield Violation("after_death", view.encounter_of(item), item.label, iso(item.at), f"<= {iso(death)}")
 
 
