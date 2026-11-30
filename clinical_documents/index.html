@@ -3595,8 +3595,8 @@ FHIR export.</p>
 </ol>
 <p>Do <strong>not</strong> add the document type to <code>task_loincs.yaml</code>:
    <code>DOCUMENT_LOINC</code> takes the code of every document type from
-   <code>document_type_specs.yaml</code> (step 3), and <code>_document_loinc_from_yaml</code> raises
-   <code>ImportError</code> when <code>task_loincs.yaml</code> repeats one.</p>
+   <code>document_type_specs.yaml</code> (step 3), and <code>document_loinc_table()</code> raises
+   <code>ImportError</code> (on first use) when <code>task_loincs.yaml</code> repeats one.</p>
 <ol>
 <li><strong>Register the <code>DocumentTypeSpec</code></strong> in two places that must agree
    (<code>_validate_document_type_specs</code> raises <code>ValueError</code> "document_type_specs.yaml

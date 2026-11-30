@@ -3260,8 +3260,8 @@ Consultation Note、シフト別追加 note) を追加する際は、スコー�
 </ol>
 <p><code>task_loincs.yaml</code> には文書種別を<strong>追加しない</strong>: <code>DOCUMENT_LOINC</code> は全文書
    種別のコードを <code>document_type_specs.yaml</code> (手順 3) から取り、
-   <code>task_loincs.yaml</code> に重複があると <code>_document_loinc_from_yaml</code> が
-   <code>ImportError</code> を送出する。</p>
+   <code>task_loincs.yaml</code> に重複があると <code>document_loinc_table()</code> が
+   (初回使用時に) <code>ImportError</code> を送出する。</p>
 <ol>
 <li><strong><code>DocumentTypeSpec</code> を登録</strong> — 一致していなければならない 2 か所
    (<code>_validate_document_type_specs</code> が "document_type_specs.yaml ↔
