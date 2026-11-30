@@ -3245,6 +3245,10 @@
 <td><code>clinosim/modules/clinical_course/complication_handlers/antibiotic.py</code> <code>ANTIBIOTIC</code>; <code>clinosim/modules/clinical_course/complication_handlers/context.py</code> <code>TREATMENT_ORDER</code></td>
 <td>The empirical antibiotic of an infectious complication, handler 10 of the registry: the first-line antibiotic of the protocol <code>complication_actions.yaml</code> names, gated by the stay's drug-safety gate (<code>ComplicationActionContext.gate_medication_orders</code>), the protocol's <code>alternative_penicillin_allergy</code> agent when the gate rules the first line out, charted with <code>complication_antibiotic_seed</code>. The day loop runs the handlers below <code>TREATMENT_ORDER</code> (<code>run_complication_handlers(..., before=TREATMENT_ORDER)</code>), then the treatment / stop step, then the others (Issue #4182).</td>
 </tr>
+<tr>
+<td><code>clinosim/modules/clinical_course/complication_handlers/stop_orders.py</code> <code>complication_stop_orders(ctx, day, complication, action, onset)</code> / <code>log_anticoagulation_withhold(ctx, regimen_action, onset, reason_key, complication, blocker, stopped_on_day)</code> / <code>localize_complication_name(complication, lang)</code></td>
+<td>The stop markers of a complication's stop action (the running drugs of its classes and the planned VTE prophylaxis, built through <code>order.stop_marker</code>, returned to the caller) and the safety-skip record of a withheld therapeutic anticoagulant, over <code>ComplicationActionContext</code> (<code>still_running</code>, <code>dvt_prophylaxis_planned</code>, <code>protocol_drugs</code>, <code>log_safety_skip</code>); no draws (Issue #4184).</td>
+</tr>
 </tbody>
 </table>
 <h2 id="8-fhir-building-layer-4">8. FHIR building (Layer 4)<a class="headerlink" href="#8-fhir-building-layer-4" title="Permanent link">&para;</a></h2>
