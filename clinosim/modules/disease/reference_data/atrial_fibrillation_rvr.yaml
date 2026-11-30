@@ -431,9 +431,10 @@ drugs:
         pregnancy_safe: false
       - drug_id: edoxaban
         drug_class: "anticoagulant"
-        dose: "60mg PO daily (30mg if CrCl 15-50 or weight <= 60kg)"
-        dose_text:
-          ja: "60mg 1日1回 経口（CrCl 15-50 mL/分または体重 60kg 以下では 30mg）"  # Issue #3107
+        # Issue #4247: one dose. The 30 mg of the PMDA insert (body weight
+        # 60 kg or less, a P-gp inhibitor) comes from `dose_reductions` in
+        # clinical_course/reference_data/complication_actions.yaml.
+        dose: "60mg PO daily"
         route: PO
         indication: "transition_from_heparin"
         pregnancy_safe: false
