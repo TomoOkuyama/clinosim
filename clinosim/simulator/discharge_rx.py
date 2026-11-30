@@ -777,8 +777,12 @@ def _dose_for_renal(state: _DischargeDraft, discharge_time: datetime) -> None:
     the label rules out at that clearance is left off and queued as a
     discharge hold under ``DISCHARGE_RENAL_WITHHOLD_RULE``, logged even for a
     drug the patient never started (Issue #4266: the planned edoxaban of an
-    atrial fibrillation stay that gave only heparin). Without the stay's
-    results, or for a minor, nothing changes. Draws nothing."""
+    atrial fibrillation stay that gave only heparin). Every item passes, whatever
+    its source (Issue #4285): a continued home medication, the stroke plan's
+    anticoagulant and a protocol entry alike, so a Japanese home apixaban or
+    warfarin below the inserts' clearance limit is withheld and logged; no
+    other drug is substituted. Without the stay's results, or for a minor,
+    nothing changes. Draws nothing."""
     from clinosim.modules._shared import DISCHARGE_RENAL_WITHHOLD_RULE
     from clinosim.modules.order.engine import parse_dose_string
     from clinosim.modules.renal.renal_antibiotic_dose import (
@@ -812,6 +816,12 @@ def _dose_for_renal(state: _DischargeDraft, discharge_time: datetime) -> None:
         if decision.withhold:
             # Issue #4266: a planned drug the stay never gave is logged too.
             count("renal.discharge_dose.withheld_not_taken", when=_dedup_key(item["drug_name"]) not in state.taken)
+            # Issue #4285: a continued home medication (a home apixaban or
+            # warfarin in Japan) passes the same rule as a planned drug.
+            count(
+                "renal.discharge_dose.withheld_home_medication",
+                when=_dedup_key(item["drug_name"]) in {_dedup_key(m.drug_name) for m in state.home_meds if m.drug_name},
+            )
             state.items.remove(item)
             _record_hold(
                 state,

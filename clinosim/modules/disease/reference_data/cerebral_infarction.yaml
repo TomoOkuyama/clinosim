@@ -490,8 +490,15 @@ drugs:
   # Anticoagulation for cardioembolic stroke secondary prevention.
   # JP guideline: JCS 2019 脳卒中治療ガイドライン → DOAC (edoxaban / apixaban /
   # rivaroxaban / dabigatran) is first-line for non-valvular AF-source
-  # cerebral infarction; warfarin retained for mechanical valve, severe
-  # renal impairment (CrCl < 15), or DOAC contraindication. The 0.8/0.2
+  # cerebral infarction; warfarin retained for mechanical valve or DOAC
+  # contraindication. Not below a creatinine clearance of 15 mL/min in Japan
+  # (Issue #4285): the PMDA inserts contraindicate edoxaban and apixaban there
+  # (2.4 of each) and warfarin in severe renal impairment (ワーファリン錠 2.3 /
+  # 9.2.1 "重篤な腎障害"), so the discharge renal rule
+  # (renal/reference_data/renal_antibiotic_dosing.yaml discharge_oral) leaves
+  # each off with a documented hold; no other anticoagulant is substituted.
+  # In the US the 2023 ACC/AHA/ACCP/HRS AF guideline 6.8.4 (2b) keeps warfarin
+  # or apixaban below 15 mL/min. The 0.8/0.2
   # probability split mirrors PE (pulmonary_embolism.yaml discharge_oral)
   # and DVT (chronic_medications.yaml I82) to keep the "80% DOAC / 20%
   # warfarin" ratio consistent across cardioembolic indications.

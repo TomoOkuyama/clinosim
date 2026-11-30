@@ -360,6 +360,8 @@ The discharge prescription reads the creatinine clearance of the stay (Issue #41
 
 A drug `_dose_for_renal` leaves off for the clearance is logged whether or not the patient took it (Issue #4266): its hold passes no `taken` and the rule id `DISCHARGE_RENAL_WITHHOLD_RULE` (`modules/_shared.py`), and the discharge summary's hospital course states it with the reason and what the follow-up decides. Every other discharge hold still names only a drug the patient took (Issue #2992).
 
+`_dose_for_renal` reads the final item list, so a continued home medication passes the same renal rule as a protocol or plan drug (Issue #4285): in Japan a home apixaban or warfarin, and the stroke plan's warfarin, below the inserts' clearance limit are withheld and logged (`renal.discharge_dose.withheld_home_medication` for a home one); no other anticoagulant is substituted.
+
 ## Testing
 
 ```bash

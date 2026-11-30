@@ -83,11 +83,19 @@ class _CountryRule(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
     reference_dose_mg: float | None = Field(default=None, gt=0)
     first_dose_unchanged: bool = False
-    bands: list[_Band] = Field(min_length=1)
+    # Issue #4285: no band only for a discharge rule that withholds (a label
+    # that contraindicates the drug below a clearance and states no dose band).
+    bands: list[_Band] = Field(default_factory=list)
     columns: list[_Column] = Field(default_factory=list)
     # A discharge band only (Issue #4176): at a rounded clearance up to this
     # value the label contraindicates or does not recommend the drug.
     withhold_max_crcl: int | None = Field(default=None, ge=0)
+
+    @model_validator(mode="after")
+    def _bands_or_withhold(self) -> _CountryRule:
+        if not self.bands and self.withhold_max_crcl is None:
+            raise ValueError("a rule without bands states withhold_max_crcl")
+        return self
 
     @model_validator(mode="after")
     def _distinct_column_doses(self) -> _CountryRule:
@@ -120,7 +128,7 @@ class RenalAntibioticDosing(BaseModel):
                 if any(band.dose_mg is None for band in rule.bands):
                     raise ValueError(f"discharge_oral {drug} {country}: every band states dose_mg")
                 if rule.withhold_max_crcl is not None and rule.withhold_max_crcl >= min(
-                    band.max_crcl for band in rule.bands
+                    (band.max_crcl for band in rule.bands), default=rule.withhold_max_crcl + 1
                 ):
                     raise ValueError(f"discharge_oral {drug} {country}: withhold_max_crcl lies below every band")
         return self
@@ -410,6 +418,9 @@ def discharge_renal_dose(
     rounded = round(crcl)
     if rule.withhold_max_crcl is not None and rounded <= rule.withhold_max_crcl:
         count("renal.discharge_dose.withheld")
+        # Issue #4285: a label that contraindicates without a dose band (the
+        # Japanese apixaban and warfarin inserts).
+        count("renal.discharge_dose.withheld_without_band", when=not rule.bands)
         return DischargeRenalDose(True, dose, False)
     band = next((b for b in sorted(rule.bands, key=lambda b: b.max_crcl) if rounded <= b.max_crcl), None)
     strength = _STRENGTH.search(dose)

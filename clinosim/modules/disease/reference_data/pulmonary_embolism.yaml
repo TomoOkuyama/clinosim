@@ -426,8 +426,10 @@ drugs:
     exclusive_classes: ["anticoagulant"]
     japan:
       # JP: DOAC first-line for VTE per JCS 2017 (肺血栓塞栓症治療ガイドライン)
-      # + JAAM 2020; VKA (warfarin) is retained for mechanical valve, severe
-      # renal impairment, or DOAC contraindication. Probability split
+      # + JAAM 2020; VKA (warfarin) is retained for mechanical valve or DOAC
+      # contraindication; not in severe renal impairment, which the warfarin
+      # insert contraindicates (ワーファリン錠 2.3, Issue #4285; the discharge
+      # renal rule withholds it below a clearance of 15 mL/min). Probability split
       # mirrors chronic_medications.yaml I26/I82 (Rivaroxaban 0.5 + Apixaban 0.3
       # + Warfarin 0.2 → DOAC 0.8 / warfarin 0.2 for the JP 2-drug PE menu).
       - drug_id: edoxaban
