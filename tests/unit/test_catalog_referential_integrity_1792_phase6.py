@@ -117,6 +117,8 @@ _UNCODED_BY_DESIGN = {
     "selegiline",
     "diazepam",
     "clonazepam",
+    # Issue #4252: named only by the edoxaban interaction dose reduction.
+    "quinidine",
 }
 
 
