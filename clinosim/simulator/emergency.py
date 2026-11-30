@@ -662,6 +662,7 @@ def _simulate_ed_visit(
     lab_results: list[OrderResult] = []
 
     # Labs from protocol workup
+    count("ed.workup.labs")
     workup = (protocol or {}).get("workup", {})
     lab_specs = workup.get("labs", [])
     if not lab_specs and not protocol:
@@ -791,6 +792,7 @@ def _simulate_ed_visit(
     # Imaging from protocol. Issue #3238: a red flag orders the study even
     # when the probability draw skips it; that order's time comes from a
     # stream-free draw so the visit stream is consumed exactly as before.
+    count("ed.workup.imaging")
     for i, img_spec in enumerate(workup.get("imaging", [])):
         test = img_spec.get("test", "")
         if rng.random() > img_spec.get("probability", 1.0):
@@ -857,6 +859,7 @@ def _simulate_ed_visit(
     # Prednisone US for the same active corticosteroid). Old entries with
     # only ``name`` keep working unchanged. Country key mirrors the disease-
     # yaml supportive[] ``locale_detail`` split in modules/order/engine.py.
+    count("ed.workup.treatment")
     _tx_country_key = country_slot(country)
     for i, tx in enumerate((protocol or {}).get("treatment", [])):
         if rng.random() > tx.get("probability", 1.0):
