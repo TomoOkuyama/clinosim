@@ -2905,6 +2905,11 @@
 <td><code>simulator/medication_pipeline.py</code> (<code>_generate_home_medication_orders</code>、<code>_admission_hold_stop_marker</code>)、<code>modules/order/stop_marker.py::STOP_REASON_ADMISSION_HOLD</code></td>
 <td><code>tests/unit/simulator/test_admission_hold_stop_marker_4270.py</code></td>
 </tr>
+<tr>
+<td>出血による予定された VTE 予防投与の保留マーカーは、止めるオーダーを指す (Issue #4299): 予防投与の enricher は入院のループの後にオーダーを置くため、マーカーはループの中で空の <code>stops_order_id</code> で書かれる。enricher はオーダーを置くとき、オーダーを指していない予防投与薬の中止マーカーのそれぞれに、そのマーカーが終わらせる予防投与オーダーの id を書く: マーカーより厳密に前に置かれたオーダーを時刻順に読んだとき (<code>medication_courses_in_time_order</code>、退院後の中止反映が終わらせるコース)、マーカーの時刻に投与中のその薬剤のコースの最後のオーダーである。enricher が予防投与を置かない (skip 規則にあたる) 保留は空のままである。マーカーの文言・id・時刻、オーダーの状態・終了時刻・投与は変わらない。乱数は引かない。</td>
+<td><code>modules/prophylaxis/enricher.py::_name_stopped_prophylaxis</code> (<code>enrich_prophylaxis</code> から呼ぶ)、<code>modules/order/medication_course.py::medication_courses_in_time_order</code></td>
+<td><code>tests/unit/modules/prophylaxis/test_hold_marker_names_order_4299.py</code></td>
+</tr>
 </tbody>
 </table>
 <h2 id="6-退院処方と在宅薬">6. 退院処方と在宅薬<a class="headerlink" href="#6-退院処方と在宅薬" title="Permanent link">&para;</a></h2>

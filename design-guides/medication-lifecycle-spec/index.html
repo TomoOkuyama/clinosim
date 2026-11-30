@@ -2905,6 +2905,11 @@
 <td><code>simulator/medication_pipeline.py</code> (<code>_generate_home_medication_orders</code>, <code>_admission_hold_stop_marker</code>), <code>modules/order/stop_marker.py::STOP_REASON_ADMISSION_HOLD</code></td>
 <td><code>tests/unit/simulator/test_admission_hold_stop_marker_4270.py</code></td>
 </tr>
+<tr>
+<td>The bleed hold of the planned VTE prophylaxis names the order it stops (Issue #4299): the marker is written in the stay's loop with an empty <code>stops_order_id</code>, because the prophylaxis enricher places the order after the loop; when the enricher places its orders it sets, on every stop marker of the prophylaxis drug that names no order, the id of the prophylaxis order the marker ends: the last order of the drug's course running at the marker's time, read in time order over the orders placed strictly before the marker (<code>medication_courses_in_time_order</code>, the course the post-encounter stop flip ends). A hold whose prophylaxis the enricher does not place (a skip rule applies) keeps the empty value. The marker's text, id and time, and the order's status, end and doses do not change. Draws nothing.</td>
+<td><code>modules/prophylaxis/enricher.py::_name_stopped_prophylaxis</code> (called by <code>enrich_prophylaxis</code>), <code>modules/order/medication_course.py::medication_courses_in_time_order</code></td>
+<td><code>tests/unit/modules/prophylaxis/test_hold_marker_names_order_4299.py</code></td>
+</tr>
 </tbody>
 </table>
 <h2 id="6-discharge-and-home-medications">6. Discharge and home medications<a class="headerlink" href="#6-discharge-and-home-medications" title="Permanent link">&para;</a></h2>
