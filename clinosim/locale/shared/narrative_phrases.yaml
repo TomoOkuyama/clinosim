@@ -1084,6 +1084,9 @@ hospital_course:
   renal_withheld_anticoagulant_follow_up:
     ja: "抗凝固療法の要否は出血と血栓塞栓症のリスクを踏まえ外来で判断する"
     en: "whether to anticoagulate is to be decided at follow-up, weighing the risks of bleeding and thromboembolism"
+  renal_withheld_anticoagulant_continues:
+    ja: "抗凝固療法は{list}で継続"
+    en: "anticoagulation continues with {list}"
   renal_withheld_follow_up:
     ja: "再開または代替薬の要否は外来で判断する"
     en: "whether to restart it or use an alternative is to be decided at follow-up"

@@ -165,3 +165,16 @@ def test_the_progress_notes_leave_the_discharge_withhold_to_the_discharge_docume
     patient = patient_factory(age=80, sex="M")
     _discharge(patient, 5.0, ordered=("Heparin",))
     assert progress_note_safety_skips(_skips(patient)) == []
+
+
+@pytest.mark.parametrize(("lang", "other"), [("en", "Apixaban"), ("ja", "アピキサバン")])
+def test_an_anticoagulant_still_on_the_prescription_is_named_instead(patient_factory, lang, other) -> None:
+    """A stay that leaves on another anticoagulant (a home apixaban) does not
+    leave the anticoagulation decision to the follow-up: the sentence names the
+    anticoagulant that continues."""
+    patient = patient_factory(age=80, sex="M")
+    _discharge(patient, 5.0, ordered=("Heparin",))
+    ctx = _ctx(lang, safety_skips=_skips(patient), discharge_medications=[{"drug_name": "Apixaban", "dose": "5mg"}])
+    sentence, _ = hc.renal_withheld_sentence(ctx)
+    assert other in sentence
+    assert t("hospital_course.renal_withheld_anticoagulant_follow_up", lang) not in sentence
