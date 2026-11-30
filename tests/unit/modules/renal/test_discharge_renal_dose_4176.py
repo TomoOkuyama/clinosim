@@ -65,6 +65,31 @@ def test_band_with_another_interval_leaves_the_item() -> None:
         assert decision is not None and decision.dose == "60mg PO bid" and not decision.adjusted
 
 
+@pytest.mark.parametrize(
+    ("crcl", "dose", "withhold"),
+    [
+        (51.0, "666mg", False),
+        (50.0, "333mg", False),
+        (31.0, "333mg", False),
+        (30.4, "", True),  # rounds to 30: "creatinine clearance of <= 30 mL/min" contraindicated
+        (10.0, "", True),
+    ],
+)
+def test_acamprosate_us_bands(crcl: float, dose: str, withhold: bool) -> None:
+    decision = _decide("acamprosate", "US", "666mg", 3, crcl)
+    assert decision is not None
+    assert decision.withhold is withhold
+    if not withhold:
+        assert decision.dose == dose
+
+
+def test_acamprosate_band_with_another_interval_leaves_the_item() -> None:
+    # The 333 mg band is three times daily; an item written twice daily is not
+    # rewritten (the band states a dose for that interval only).
+    decision = _decide("acamprosate", "US", "666mg", 2, 40.0)
+    assert decision is not None and decision.dose == "666mg" and not decision.adjusted
+
+
 def test_unlisted_drug_or_country() -> None:
     # JP acamprosate: the PMDA insert names no clearance (9.2.2 "減量を考慮");
     # the antibiotics' injection bands are not discharge bands.
@@ -72,6 +97,7 @@ def test_unlisted_drug_or_country() -> None:
     assert discharge_renal_dose("acamprosate", "JP", "666mg", 3, 20.0) is None
     assert not has_discharge_band("levofloxacin", "JP")
     assert has_discharge_band("edoxaban", "JP") and has_discharge_band("edoxaban", "US")
+    assert has_discharge_band("acamprosate", "US")
 
 
 def test_withhold_only_in_discharge_bands() -> None:
