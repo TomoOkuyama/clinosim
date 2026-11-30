@@ -1,0 +1,12 @@
+# The renal dose of an admission antibiotic decided when it is placed (Issue
+# #4179): an 84-year-old woman with chronic kidney disease admitted with
+# sepsis; an antibiotic ordered before the admission creatinine is resulted is
+# decided on her home (chronic baseline) creatinine, not on the result that
+# comes after its first dose.
+id: renal_dose_admission_home_creatinine
+disease: sepsis
+severity: moderate
+archetype: smooth_recovery
+patient: {age: 84, sex: F, chronic_conditions: [N18]}
+expect:
+  all: [renal.antibiotic_dose.placement.home_creatinine]
