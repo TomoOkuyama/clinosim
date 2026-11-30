@@ -16,6 +16,7 @@ from datetime import datetime, timedelta
 from typing import Any
 
 from clinosim.codes import system_key_for
+from clinosim.fired_counters import count
 from clinosim.types.clinical import ClinicalDiagnosis
 from clinosim.types.encounter import Encounter, EncounterType, IntakeOutputRecord, Order
 from clinosim.types.procedure import ProcedureRecord, RehabSession
@@ -34,8 +35,10 @@ def clamp_to_window(when: datetime, start: datetime, end: datetime | None = None
     (the encounter-window design replaces it with ``place_in_window``).
     """
     if when < start:
+        count("encounter.window.clamped")
         return start
     if end is not None and when > end:
+        count("encounter.window.clamped")
         return end
     return when
 
