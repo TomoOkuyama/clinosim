@@ -122,6 +122,8 @@ class ContraindicationsFile(BaseModel):
     model_config = ConfigDict(extra="forbid")
     rules: list[_InteractionRule] = Field(min_length=1)
     discharge_reconciliation_rules: list[str] = []
+    # Issue #4284: reconciled rules whose discharge reconciliation keeps the agent the patient takes.
+    discharge_reconciliation_keeps_taken: list[str] = []
     triple_therapy_after_acs: _TripleTherapyPlan
 
     _ids = field_validator("rules")(classmethod(lambda cls, v: _unique_ids(v)))
@@ -132,6 +134,9 @@ class ContraindicationsFile(BaseModel):
         unknown = sorted(set(self.discharge_reconciliation_rules) - ids)
         if unknown:
             raise ValueError(f"discharge_reconciliation_rules names no rule: {unknown}")
+        unknown = sorted(set(self.discharge_reconciliation_keeps_taken) - set(self.discharge_reconciliation_rules))
+        if unknown:
+            raise ValueError(f"discharge_reconciliation_keeps_taken names no reconciled rule: {unknown}")
         unknown = sorted(set(self.triple_therapy_after_acs.replaces_rules) - ids)
         if unknown:
             raise ValueError(f"triple_therapy_after_acs.replaces_rules names no rule: {unknown}")

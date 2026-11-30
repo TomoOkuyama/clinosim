@@ -23,6 +23,9 @@ record has nothing for it (silence, never a filler):
 - :func:`renal_withheld_sentence` — a drug the discharge prescription left off
   for the creatinine clearance, with the reason and what the follow-up decides
   (Issue #4266);
+- :func:`home_anticoagulant_kept_sentence` — the oral anticoagulant the
+  protocol planned, left off because the patient already takes another, which
+  continues (Issue #4284);
 - :func:`discharge_condition_sentence` — disposition and the Barthel Index in
   force at discharge.
 
@@ -55,6 +58,7 @@ __all__ = [
     "complications_sentence",
     "discharge_condition_sentence",
     "held_home_medications_at_discharge",
+    "home_anticoagulant_kept_sentence",
     "hospital_course_rules",
     "medication_changes_sentence",
     "notable_labs_sentence",
@@ -545,6 +549,46 @@ def renal_withheld_sentence(ctx: NarrativeContext) -> tuple[str, str]:
         )
     if not sentences:
         return "", ""
+    return t("list_sep.sentence_gap", lang).join(sentences), "ctx.safety_skips"
+
+
+def home_anticoagulant_kept_sentence(ctx: NarrativeContext) -> tuple[str, str]:
+    """The oral anticoagulants the protocol planned and the discharge
+    prescription left off because the patient already takes another agent of
+    the class (Issue #4284, ``discharge_rx._keep_taken_agent``: two DOACs), each
+    with the anticoagulant taken at home that continues. ``""`` when the stay
+    recorded none."""
+    from clinosim.codes.drugs import drug_classes
+    from clinosim.locale.free_text import localize_drug_name
+    from clinosim.locale.localized import localized_field
+    from clinosim.modules.document.narrative._safety_skips import discharge_home_anticoagulant_kept_skips
+
+    lang = ctx.target_lang
+    skips = discharge_home_anticoagulant_kept_skips(list(getattr(ctx, "safety_skips", None) or []))
+    if not skips:
+        return "", ""
+
+    def name(raw: str) -> str:
+        return str(localize_drug_name(raw, lang) or raw)
+
+    continuing = list(
+        dict.fromkeys(
+            name(str(_o(med, "drug_name", "") or ""))
+            for med in getattr(ctx, "discharge_medications", None) or []
+            if "anticoagulant" in drug_classes(str(_o(med, "drug_name", "") or ""))
+        )
+    )
+    if not continuing:
+        return "", ""
+    sentences = [
+        t(
+            "hospital_course.home_anticoagulant_kept",
+            lang,
+            drug=name(localized_field(skip, "considered", lang)),
+            list=t("list_sep.serial", lang).join(continuing),
+        )
+        for skip in skips
+    ]
     return t("list_sep.sentence_gap", lang).join(sentences), "ctx.safety_skips"
 
 
