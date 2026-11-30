@@ -2992,6 +2992,11 @@
 <td><code>simulator/discharge_rx.py::_dose_for_renal</code>、<code>_log_discharge_hold</code>(<code>rule_id</code>)、<code>modules/document/narrative/_safety_skips.py::discharge_renal_withhold_skips</code>、<code>modules/document/narrative/_hospital_course.py::renal_withheld_sentence</code>、定数 <code>modules/_shared.py::DISCHARGE_RENAL_WITHHOLD_RULE</code></td>
 <td><code>tests/unit/simulator/test_discharge_renal_withhold_4266.py</code></td>
 </tr>
+<tr>
+<td><code>dose_reductions</code> の規則は条件の数を数えられる (Issue #4251)。<code>at_least_of</code> は、年齢の下限 (入院時の満年齢、以上)、体重の上限 (その入院で記録した体重、以下)、血清クレアチニンの下限 (判断時刻までに結果が出た最新のクレアチニン、以上、mg/dL) のうち <code>at_least</code> 個以上を満たすとき減量した用量にする。値が不明な条件は満たさないとみなす。<code>protocols</code> は規則を添付文書の適応の疾患プロトコルのエントリに限る。プロトコルを指定しない呼び出し (静脈血栓塞栓症の合併症治療) には適用しない。米国のアピキサバン: 80 歳以上、60 kg 以下、クレアチニン 1.5 mg/dL 以上のうち 2 つ以上で 2.5 mg 1 日 2 回 (ELIQUIS 米国添付文書 2.1、非弁膜症性心房細動)。心房細動と脳卒中のプロトコルだけに適用する (DVT・PE の治療には添付文書にこの減量が無い)。プロトコルの基本用量は単一の「5mg PO BID」。判断時刻は、脳卒中の抗血栓療法計画が入院中に開始する薬では発注時刻、退院時はその入院の結果の最新のクレアチニン。乱数は引かない。</td>
+<td><code>modules/clinical_course/complication_actions.py::reduced_dose</code> / <code>with_reduced_dose</code> (<code>CountedCriteria</code>、<code>DoseReduction.protocols</code>)、呼び出しは <code>simulator/discharge_rx.py::_append_item</code> と <code>simulator/daily_loop.py::_apply_antithrombotic_plan</code>。データは <code>complication_actions.yaml</code> (<code>dose_reductions</code>)</td>
+<td><code>tests/unit/modules/clinical_course/test_apixaban_dose_criteria_4251.py</code>、<code>tests/unit/simulator/test_apixaban_dose_criteria_paths_4251.py</code>、<code>tests/unit/simulator/test_edoxaban_dose_text_4247.py</code></td>
+</tr>
 </tbody>
 </table>
 <h2 id="7-製品コード">7. 製品コード<a class="headerlink" href="#7-製品コード" title="Permanent link">&para;</a></h2>
