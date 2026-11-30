@@ -281,6 +281,27 @@ def _aki_hold(state: _DischargeDraft, drug_name: str, drug_name_ja: str) -> bool
     return True
 
 
+def _protocol_hold(state: _DischargeDraft, drug_name: str, drug_name_ja: str) -> bool:
+    """True (and logged) when the protocol holds ``drug_name`` at discharge: a
+    ``medication_holds`` entry with ``applies_at_discharge`` names it, matched by
+    drug identity (Issues #1335, #2377). Every source of a discharge item calls
+    it, the home medications included (Issue #4221); the reason names the
+    protocol (Issue #3992)."""
+    if not (state.protocol_held and drug_key(drug_name) in state.protocol_held):
+        return False
+    count("discharge.hold.protocol")
+    _record_hold(
+        state,
+        encounter_id=state.encounter_id,
+        held_drug_name=drug_name,
+        held_drug_name_ja=drug_name_ja or drug_name,
+        hold_reason=_discharge_protocol_hold_reason_en(state.disease_id),
+        hold_reason_ja=_discharge_protocol_hold_reason_ja(state.disease_id),
+        taken=state.taken,
+    )
+    return True
+
+
 def _reconcile_conflict(state: _DischargeDraft, drug_name: str, drug_name_ja: str) -> bool:
     """Issue #2713: True (and logged) when ``drug_name`` duplicates the
     class of an item already on this prescription (ACE inhibitor + ARB,
@@ -431,21 +452,7 @@ def _append_item(state: _DischargeDraft, drug_spec: dict, chronic_continuation: 
         return
     if _aki_hold(state, drug_name, drug_name_ja or drug_name):
         return
-    # Issue #1335: apply the disease-protocol medication_holds at
-    # discharge as well, matched by drug identity (Issue #2377).
-    if state.protocol_held and drug_key(drug_name) in state.protocol_held:
-        # Issue #1403: log the silent protocol-driven hold at
-        # discharge for narrative surface.
-        count("discharge.hold.protocol")
-        _record_hold(
-            state,
-            encounter_id=state.encounter_id,
-            held_drug_name=drug_name,
-            held_drug_name_ja=drug_name_ja or drug_name,
-            hold_reason=_discharge_protocol_hold_reason_en(state.disease_id),
-            hold_reason_ja=_discharge_protocol_hold_reason_ja(state.disease_id),
-            taken=state.taken,
-        )
+    if _protocol_hold(state, drug_name, drug_name_ja or drug_name):
         return
     key = _dedup_key(drug_name)
     if key in state.seen_dedup_keys:
@@ -559,7 +566,9 @@ def _add_protocol_discharge_oral(state: _DischargeDraft, rng: np.random.Generato
 def _add_chronic_continuation(state: _DischargeDraft) -> None:
     """The patient's home medications continued at discharge (Issue #4190
     step 2): the baseline chronic list and the current list, each drug once,
-    28 days, with the regimen recorded at home. Draws nothing."""
+    28 days, with the regimen recorded at home, less the drugs a discharge
+    rule holds (renal threshold, AKI, the protocol's discharge holds, allergy,
+    reconciliation). Draws nothing."""
     # Continue chronic medications (with renal check + dedup vs protocol path).
     # The dedup keeps the FIRST occurrence, so a drug added by the protocol
     # discharge_oral wins over the chronic transcription (protocol carries the
@@ -607,6 +616,10 @@ def _add_chronic_continuation(state: _DischargeDraft) -> None:
             state, drug_name, med.drug_name_ja or drug_name
         ):
             continue  # Issue #3281: held while AKI persists
+        if _dedup_key(drug_name) not in state.seen_dedup_keys and _protocol_hold(
+            state, drug_name, med.drug_name_ja or drug_name
+        ):
+            continue  # Issue #4221: the protocol holds it at discharge
         if _dedup_key(drug_name) not in state.seen_dedup_keys and _allergy_conflict(state, drug_name, True):
             continue  # Issue #2924: not continued against a recorded allergy
         key = _dedup_key(drug_name)
