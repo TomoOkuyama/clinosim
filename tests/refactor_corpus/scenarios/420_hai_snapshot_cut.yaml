@@ -1,0 +1,13 @@
+# --- snapshot cut of a hospital-acquired infection ---------------------------
+# The record is cut at a date before the infection's onset (2024-06-19 for this
+# seed), so the cut drops the HAI event and the culture it appended.
+id: hai_snapshot_cut
+disease: asthma_exacerbation
+severity: severe
+archetype: dip_then_recovery
+patient: {age: 55, sex: M}
+force_complications: [{name: respiratory_failure, day: 1}]
+force_hai_event: {hai_type: clabsi, onset_offset_days: 3, organism_snomed: "3092008"}
+snapshot_date: "2024-06-18"
+expect:
+  all: [hai.event.clabsi, hai.snapshot.dropped]
