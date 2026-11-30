@@ -195,6 +195,7 @@ from clinosim.modules.order.mar_schedule import (
     given_dose_text,                    # (order, patient, weight_kg=None) -> str — the dose an administration records
     prn_category,                       # (drug_name) -> "opioid" | "non_opioid" | "benzodiazepine" | None
     is_triggered_prn,                   # (order) -> bool
+    no_amount_dose_text,                # (order) -> str — 量も速度も無いオーダーの投与記録の用量: 用量指示、無ければ "" (薬剤名にしない、Issue #4291)
 )
 
 # 発注済み薬剤オーダーの日々の MAR (Issue #4206、simulator の medication pipeline から移動)

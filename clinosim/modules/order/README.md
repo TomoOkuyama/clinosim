@@ -204,6 +204,7 @@ from clinosim.modules.order.mar_schedule import (
     given_dose_text,                    # (order, patient, weight_kg=None) -> str — the dose an administration records
     prn_category,                       # (drug_name) -> "opioid" | "non_opioid" | "benzodiazepine" | None
     is_triggered_prn,                   # (order) -> bool
+    no_amount_dose_text,                # (order) -> str — the dose of an order with no amount or rate: its dose instruction, else "" (never the drug name, Issue #4291)
 )
 
 # The daily MAR of the placed medication orders (Issue #4206; moved from the simulator's medication pipeline)

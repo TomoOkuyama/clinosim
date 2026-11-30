@@ -12,6 +12,7 @@ from __future__ import annotations
 from datetime import datetime, timedelta
 from typing import Any
 
+from clinosim.modules.order.mar_schedule import no_amount_dose_text
 from clinosim.types.encounter import MedicationAdministration
 
 
@@ -42,7 +43,7 @@ def administrations_for(order: Any, times: list[datetime], nurse_id: str) -> lis
     if order.dose_quantity is not None and order.dose_unit:
         dose = f"{order.dose_quantity}{order.dose_unit}" + (f" {order.frequency}" if order.frequency else "")
     else:
-        dose = order.display_name
+        dose = no_amount_dose_text(order)
     return [
         MedicationAdministration(
             order_id=order.order_id,

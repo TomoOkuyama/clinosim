@@ -14,6 +14,7 @@ from datetime import datetime, timedelta
 
 from clinosim import determinism
 from clinosim.codes.drugs import drug_classes
+from clinosim.fired_counters import count
 from clinosim.modules.order._mar_thresholds import (
     MAR_FIRST_DOSE_SPACING_FRACTION_OF_INTERVAL,
     MAR_STAT_DUPLICATE_AVOIDANCE_WINDOW_SEC,
@@ -30,6 +31,7 @@ __all__ = [
     "first_dose_time",
     "given_dose_text",
     "is_triggered_prn",
+    "no_amount_dose_text",
     "prn_category",
     "start_day",
 ]
@@ -133,6 +135,16 @@ def given_dose_text(order: Order, patient: PatientProfile, weight_kg: float | No
     if given is not None:
         return f"{given[0]:g}{given[1]}"
     return f"{order.dose_quantity}{order.dose_unit}"
+
+
+def no_amount_dose_text(order: Order) -> str:
+    """The dose an administration records when its order states no amount or
+    rate (Issue #4291): the order's authored dose instruction
+    (``dose_text_en``), else nothing. Never the drug name: the dose field of an
+    administration states a dose, and an empty one says that none was written
+    (the rule ``build_dosage_instruction`` follows for the request, Issue #467)."""
+    count("order.mar.dose_without_amount")
+    return order.dose_text_en or ""
 
 
 def start_day(order: Order, admission_time: datetime) -> int:

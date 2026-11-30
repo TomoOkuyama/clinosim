@@ -441,8 +441,13 @@ drugs:
       - drug_id: normal_saline
         dose: "1000mL/h x 1h, then 500mL/h x 4h, then 250mL/h"
         route: IV
+      # Issue #4291: ordered as an infusion rate, not as a strength of the IV
+      # fluids (the order engine has no per-litre concentration). PMDA KCL注
+      # package insert (2023-04 revision) 7.2: 「投与速度はカリウムイオンとして
+      # 20mEq/hrを超えないこと」, 7.3: 「カリウムイオンとしての投与量は1日100mEqを
+      # 超えないこと」. 4 mEq/h runs 96 mEq a day, within the daily maximum.
       - drug_id: potassium_chloride
-        dose: "20-40 mEq/L in IV fluids"
+        dose: "4 mEq/h IV continuous infusion"
         route: IV
         note: "Hold if K > 5.3; increase if K < 3.3"
 
@@ -454,8 +459,17 @@ drugs:
       - drug_id: normal_saline
         dose: "15-20 mL/kg/h x 1h (1-1.5L), then 250-500 mL/h"
         route: IV
+      # Issue #4291: ordered as an infusion rate, not as a strength of the IV
+      # fluids (the order engine has no per-litre concentration). ADA consensus
+      # 2024 (Umpierrez et al., Diabetes Care 2024;47:1257-1275, PMID 39052901):
+      # "For most patients with DKA, 20-30 mmol of potassium per liter of
+      # intravenous fluid is sufficient"; 20 mmol/L at the 250 mL/h maintenance
+      # rate above is 5 mmol/h. FDA potassium chloride injection label (DailyMed
+      # set id 559a0a8c-a8fe-40a5-b196-21f9308780ab): "potassium can be given at
+      # a rate not to exceed 10 mEq/hour"; "The 24-hour total dose should not
+      # exceed 200 mEq." 5 mEq/h runs 120 mEq a day.
       - drug_id: potassium_chloride
-        dose: "20-40 mEq/L added to IV fluids"
+        dose: "5 mEq/h IV continuous infusion"
         route: IV
 
   glucose_management:
