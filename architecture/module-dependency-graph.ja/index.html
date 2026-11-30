@@ -2686,7 +2686,7 @@
 <li>どのパッケージも、別のパッケージの <code>reference_data</code> ディレクトリへのパスを
    組み立てない。</li>
 </ol>
-<p>既存の違反は規則ごとの合計として記録し、合計は減ってよいが増えてはならない。
+<p>どの規則の合計も 0 で、テストがそれを検証する。
 <code>python -m tests.unit.module_boundaries --clusters 10</code> は、現在の合計と、規則ごとに
 件数の多い <code>&lt;import 元パッケージ&gt; -&gt; &lt;対象&gt;</code> のまとまりを表示する。</p>
 <hr />

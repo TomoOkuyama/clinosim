@@ -3075,6 +3075,9 @@ the baseline in a feature change; the stored totals are lowered by
 <code>python -m tests.unit.module_boundaries --write</code>, which refuses to raise a
 total. <code>python -m tests.unit.module_boundaries --clusters 10</code> prints the
 totals and the ten largest <code>&lt;importing package&gt; -&gt; &lt;target&gt;</code> clusters per rule.</p>
+<p>All six totals are 0, and the test asserts it: a new violation is not
+recorded in the baseline, it is removed (import the owner's public API, move
+the logic to the owning module, or read the data through the owner's accessor).</p>
 <h2 id="3-determinism-ad-16--ad-59--absolute-rules">3. Determinism (AD-16 / AD-59) — absolute rules<a class="headerlink" href="#3-determinism-ad-16--ad-59--absolute-rules" title="Permanent link">&para;</a></h2>
 <p><strong>Normative spec:</strong> <a href="../determinism-and-rng-spec/"><code>determinism-and-rng-spec.md</code></a> defines the generator factory, seed derivation, RNG-neutral changes and clock rules, with their guards. Below is a summary.</p>
 <ul>

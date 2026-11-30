@@ -2808,6 +2808,9 @@
 <code>python -m tests.unit.module_boundaries --write</code> で下げる (合計は上げられない)。
 <code>python -m tests.unit.module_boundaries --clusters 10</code> は、合計と、規則ごとに
 件数の多い <code>&lt;import 元パッケージ&gt; -&gt; &lt;対象&gt;</code> のまとまり上位 10 件を表示する。</p>
+<p>6 つの合計はすべて 0 で、テストがそれを検証する。新しい違反はベースラインに
+記録せず、取り除く (所有モジュールの公開 API を import する、ロジックを所有
+モジュールへ移す、データを所有モジュールのアクセサ経由で読む)。</p>
 <h2 id="3-決定性ad-16--ad-59-絶対規則">3. 決定性(AD-16 / AD-59)— 絶対規則<a class="headerlink" href="#3-決定性ad-16--ad-59-絶対規則" title="Permanent link">&para;</a></h2>
 <p><strong>規範仕様:</strong> <a href="../determinism-and-rng-spec.ja/"><code>determinism-and-rng-spec.ja.md</code></a> が生成器の生成元・シード導出・乱数をずらさない変更・時計の規則とそのガードを定める。以下は要約。</p>
 <ul>

@@ -2762,9 +2762,9 @@ and counted by <code>tests/unit/test_module_boundaries.py</code>:</p>
 <li><code>clinosim/eval/</code> and <code>clinosim/audit/</code> do not import <code>clinosim.simulator</code>;</li>
 <li>no package builds a path into another package's <code>reference_data</code> directory.</li>
 </ol>
-<p>Existing violations are recorded as totals per rule; a total may fall but not
-rise. <code>python -m tests.unit.module_boundaries --clusters 10</code> prints today's
-totals and the largest <code>&lt;importing package&gt; -&gt; &lt;target&gt;</code> clusters per rule.</p>
+<p>Every rule's total is 0 and the test asserts it.
+<code>python -m tests.unit.module_boundaries --clusters 10</code> prints today's totals
+and the largest <code>&lt;importing package&gt; -&gt; &lt;target&gt;</code> clusters per rule.</p>
 <hr />
 
 
