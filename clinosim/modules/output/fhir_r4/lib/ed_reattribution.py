@@ -342,10 +342,35 @@ def encounter_attribution(ctx: Any) -> EncounterAttribution:
     att = getattr(ctx, "encounter_attribution", None)
     if isinstance(att, EncounterAttribution):
         return att
-    att = EncounterAttribution.of_record(ctx.record)
+    att = EncounterAttribution.of_record(getattr(ctx, "record", None))
     if hasattr(ctx, "encounter_attribution"):
         ctx.encounter_attribution = att
     return att
+
+
+def attributed_encounter_id(
+    attribution: EncounterAttribution | None,
+    encounter_id: str,
+    resource_type: str,
+    clinical_time: Any,
+    doc_type: str | None = None,
+) -> str:
+    """The CIF encounter id a builder references for a resource it attaches to
+    ``encounter_id`` (Issue #4193): ``encounter_id`` itself, unless it is the
+    inpatient encounter of a via-ED admission, then
+    ``attribution.encounter_for(resource_type, clinical_time, doc_type)``.
+
+    ``clinical_time`` is the resource's own clinical time as the builder emits
+    it (an ISO dateTime string, of which a date without a time is no clinical
+    time, as for the walker; or a datetime). ``attribution`` None
+    (a caller without a bundle context) leaves ``encounter_id`` unchanged.
+    Counts ``fhir.ed_attribution.by_builder`` when the answer is the bridge."""
+    if attribution is None or attribution.imp_id is None or encounter_id != attribution.imp_id:
+        return encounter_id
+    at = _naive_local(clinical_time) if isinstance(clinical_time, str) else _as_datetime(clinical_time)
+    routed = attribution.encounter_for(resource_type, at, doc_type)
+    count("fhir.ed_attribution.by_builder", when=routed != encounter_id)
+    return routed
 
 
 def _clinical_time(resource: dict) -> datetime | None:
@@ -365,6 +390,12 @@ def _encounter_field(resource: dict) -> str:
     return "context" if resource.get("resourceType") == "MedicationAdministration" else "encounter"
 
 
+def imaging_study_start(study: Any) -> datetime | None:
+    """The start of a CIF imaging study (``started_datetime``, naive), the clinical
+    time of the study's imaging-report Composition (Issue #3866)."""
+    return _as_datetime(get_attr_or_key(study, "started_datetime", None))
+
+
 def _imaging_study_starts(ctx: Any) -> dict[str, datetime]:
     """FHIR ImagingStudy id -> start of the record's imaging studies, cached on ctx."""
     cached = getattr(ctx, "_imaging_study_starts_cache", None)
@@ -376,8 +407,7 @@ def _imaging_study_starts(ctx: Any) -> dict[str, datetime]:
     ext = ctx.record.get("extensions") if isinstance(ctx.record, dict) else None
     for study in (ext or {}).get("imaging") or []:
         sid = str(get_attr_or_key(study, "study_id", "") or "")
-        started = get_attr_or_key(study, "started_datetime", None)
-        at = _as_datetime(started)
+        at = imaging_study_start(study)
         if sid and at is not None:
             starts[imaging_study_id_for_cif_study_id(sid)] = at
     try:

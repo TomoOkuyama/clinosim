@@ -38,6 +38,7 @@ from clinosim.modules.output.fhir_r4.labs.diagnostic_report import (
 from clinosim.modules.output.fhir_r4.labs.service_request import build_panel_counter, order_to_sr_id
 from clinosim.modules.output.fhir_r4.lib.common import build_presented_form, dual_slot_concept, system_coding
 from clinosim.modules.output.fhir_r4.lib.context import BundleContext
+from clinosim.modules.output.fhir_r4.lib.ed_reattribution import attributed_encounter_id, encounter_attribution
 from clinosim.modules.output.fhir_r4.lib.ids import (
     derive_opaque_id,
     structural_key_system,
@@ -219,11 +220,9 @@ def _bb_microbiology(ctx: BundleContext) -> list[dict]:
         return []
     lang = lang_for(ctx.country)
     subject = patient_ref(ctx.patient_id)
-    # Each resource gets its own copy of this Reference (Issue #3919): the
-    # time-based ED routing rewrites ``encounter.reference`` in place, so one
-    # shared dict would carry an ED culture's rerouting to every later culture.
-    base_enc_ref = encounter_ref(ctx.primary_enc_id) if ctx.primary_enc_id else None
-    enc_ref = base_enc_ref
+    # Each resource gets its own Reference (Issue #3919), the one the
+    # attribution gives for the culture's collection time (Issue #4193).
+    attribution = encounter_attribution(ctx)
     # p=500 review finding (session 89): populate `.text` so the JP
     # post-process normalizer (`_normalize_jp_observation_category`)
     # carries a JP-language label forward on mb-org Observations. The
@@ -259,7 +258,12 @@ def _bb_microbiology(ctx: BundleContext) -> list[dict]:
         # The culture's own Encounter (the one its order is in) when the record
         # has it; the primary Encounter otherwise (Issue #3919).
         _mb_enc = str(mb.get("encounter_id") or "")
-        enc_ref = encounter_ref(_mb_enc) if _mb_enc in record_enc_ids else base_enc_ref
+        has_enc = _mb_enc in record_enc_ids or bool(ctx.primary_enc_id)
+        enc_id = _mb_enc if _mb_enc in record_enc_ids else (ctx.primary_enc_id or "")
+        # Issue #3039: a culture result is effective at the specimen
+        # collection (the physiologically relevant time); the report time is
+        # `issued`.
+        _effective, _issued = _culture_times(mb)
         # Issue #2585: the culture order(s) this result reports.
         based_on = [
             {"reference": f"ServiceRequest/{sid}"}
@@ -355,12 +359,10 @@ def _bb_microbiology(ctx: BundleContext) -> list[dict]:
         org_obs["identifier"] = [*hai_identifier, _mb_org_identifier]
         if based_on:
             org_obs["basedOn"] = based_on
-        if enc_ref:
-            org_obs["encounter"] = dict(enc_ref)
-        # Issue #3039: a culture result is effective at the specimen
-        # collection (the physiologically relevant time); the report time is
-        # `issued`.
-        _effective, _issued = _culture_times(mb)
+        if has_enc:
+            org_obs["encounter"] = encounter_ref(
+                attributed_encounter_id(attribution, enc_id, "Observation", _effective)
+            )
         if _effective:
             org_obs["effectiveDateTime"] = _effective
         if _issued:
@@ -431,8 +433,10 @@ def _bb_microbiology(ctx: BundleContext) -> list[dict]:
                 sus_obs["basedOn"] = based_on
             # Issue #2585: the susceptibility is of this isolate.
             sus_obs["derivedFrom"] = [{"reference": f"Observation/{org_id}"}]
-            if enc_ref:
-                sus_obs["encounter"] = dict(enc_ref)
+            if has_enc:
+                sus_obs["encounter"] = encounter_ref(
+                    attributed_encounter_id(attribution, enc_id, "Observation", _effective)
+                )
             # C1-13: the same times as the organism observation above (both
             # belong to the same reported result).
             if _effective:
@@ -496,8 +500,10 @@ def _bb_microbiology(ctx: BundleContext) -> list[dict]:
         report["identifier"] = [*hai_identifier, _mb_dr_identifier]
         if based_on:
             report["basedOn"] = based_on
-        if enc_ref:
-            report["encounter"] = dict(enc_ref)
+        if has_enc:
+            report["encounter"] = encounter_ref(
+                attributed_encounter_id(attribution, enc_id, "DiagnosticReport", _effective)
+            )
         if _effective:
             report["effectiveDateTime"] = _effective
         if _mb_performer_ref:

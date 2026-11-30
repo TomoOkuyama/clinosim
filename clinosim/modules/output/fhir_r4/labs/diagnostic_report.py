@@ -68,7 +68,13 @@ from clinosim.modules.output.fhir_r4.lib.common import (
     is_procedure_result,
     system_coding,
 )
-from clinosim.modules.output.fhir_r4.lib.ed_reattribution import ed_window_of_record, time_in_ed_window
+from clinosim.modules.output.fhir_r4.lib.ed_reattribution import (
+    EncounterAttribution,
+    attributed_encounter_id,
+    ed_window_of_record,
+    encounter_attribution,
+    time_in_ed_window,
+)
 from clinosim.modules.output.fhir_r4.lib.fhir_time import to_fhir_datetime
 from clinosim.modules.output.fhir_r4.lib.ids import (
     derive_opaque_id,
@@ -570,6 +576,7 @@ def build_dr_resource(
     issued: str | None,
     seq: int,
     orders: list[Any] | None = None,
+    attribution: EncounterAttribution | None = None,
 ) -> dict:
     """Build a single FHIR DiagnosticReport resource for a grouped panel.
 
@@ -620,6 +627,7 @@ def build_dr_resource(
         orders=orders,
         presented_text=_summary,
         presented_title=display,
+        attribution=attribution,
     )
 
 
@@ -638,11 +646,14 @@ def _lab_report_resource(
     presented_text: str,
     presented_title: str,
     questionnaire: bool = False,
+    attribution: EncounterAttribution | None = None,
 ) -> dict:
     """The lab DiagnosticReport shared by panel and single-test reports.
 
     ``group.obs_idxs`` are the reported Observations; ``issued`` falls back
-    to ``group.bucket`` when the caller has no report time.
+    to ``group.bucket`` when the caller has no report time. The encounter is
+    the one ``attribution`` gives for the report's ``effectiveDateTime``
+    (Issue #4193).
     """
     lang = lang_for(country)
     jp_core = country_profile(country).uses("jp_core")
@@ -678,7 +689,11 @@ def _lab_report_resource(
         ),
         "code": code,
         "subject": patient_ref(patient_id),
-        "encounter": encounter_ref(encounter_id),
+        "encounter": encounter_ref(
+            attributed_encounter_id(
+                attribution, encounter_id, "DiagnosticReport", group.effective_datetime or group.bucket
+            )
+        ),
         # Issue #821 (N-7): DR.effectiveDateTime carries the latest component
         # result_datetime (full precision) so consumer time-series UIs sort
         # correctly. Falls back to date-only bucket when no full datetime is
@@ -855,6 +870,7 @@ def build_single_test_report(
     encounter_id: str,
     country: str,
     performer_ref: str | None,
+    attribution: EncounterAttribution | None = None,
 ) -> dict:
     """Build the DiagnosticReport for one order that no panel report covers."""
     anchor = orders[report.group.obs_idxs[0]]
@@ -881,6 +897,7 @@ def build_single_test_report(
         presented_text=_lab_panel_presented_text({}, title, report.group, lang),
         presented_title=title,
         questionnaire=is_instrument_result(analyte),
+        attribution=attribution,
     )
 
 
@@ -983,6 +1000,7 @@ def build_lab_panel_reports(ctx) -> list[dict]:
             issued=panel_report_issued(g, orders),
             seq=seq,
             orders=orders,
+            attribution=encounter_attribution(ctx),
         )
         # basedOn: look up contributing orders via the (now opaque-emitted)
         # order-list indices carried on ``group.obs_idxs`` (post-#854 Bucket A
@@ -995,7 +1013,13 @@ def build_lab_panel_reports(ctx) -> list[dict]:
     # Issue #2586: every other resulted order is reported on its own.
     for single in single_test_report_groups(orders, groups, panel_counter):
         report = build_single_test_report(
-            single, orders, ctx.patient_id, enc_id, ctx.country, performer_ref=_lab_performer_ref or None
+            single,
+            orders,
+            ctx.patient_id,
+            enc_id,
+            ctx.country,
+            performer_ref=_lab_performer_ref or None,
+            attribution=encounter_attribution(ctx),
         )
         report["basedOn"] = [{"reference": f"ServiceRequest/{_resolve_service_request_id(single.sr_structural_key)}"}]
         out.append(report)
@@ -1243,7 +1267,12 @@ def _build_radiology_dr(study: Any, report: Any, ctx: Any) -> dict:
             "text": proc_display or t("diagnostic_report_fhir.radiology_title_bare", lang),
         },
         "subject": patient_ref(_o(study, "patient_id", "")),
-        "encounter": encounter_ref(_o(study, "encounter_id", "")),
+        # Issue #4193: the encounter of the study's start (``effectiveDateTime``).
+        "encounter": encounter_ref(
+            attributed_encounter_id(
+                encounter_attribution(ctx), _o(study, "encounter_id", ""), "DiagnosticReport", started_iso or None
+            )
+        ),
         # Issue #854 Bucket A: SR.id is opaque; radiology DR basedOn goes
         # through the same resolver the imaging SR builder uses (structural
         # key = order_id for imaging 1 Order = 1 SR).
