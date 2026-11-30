@@ -185,7 +185,7 @@ clinosim/simulator/
                          (プロトコルの `antithrombotic_plan`, Issue #3277)
   enrichers.py           enricher レジストリ (post-population / post-encounter / post-records)
   outpatient_dept.py     外来フォローアップ診療科リゾルバ
-  perinatal.py           分娩エンカウンター + 新生児 emit (母の退院処方 = 鎮痛薬 + 母の維持的な常用薬の継続)
+  perinatal.py           分娩エンカウンター + 新生児 emit (母の退院処方 = 鎮痛薬 + 母の維持的な常用薬の継続。帝王切開と経腟分娩のオーダーセットは `perinatal.yaml` の `cesarean.intraoperative_orders` と `vaginal.intrapartum_orders`、Issue #4199)
   _perinatal_complications.py  分娩合併症が記録に残すもの: `perinatal.yaml complications.effects` による
                          血圧の上書き・検査結果・薬剤オーダー (Issue #3661/#3662)
   unknown_condition.py   疾患プロトコルを持たない慢性疾患のハンドリング

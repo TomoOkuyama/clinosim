@@ -194,7 +194,7 @@ clinosim/simulator/
                          stroke (protocol `antithrombotic_plan`, Issue #3277)
   enrichers.py           enricher registry (post-population / post-encounter / post-records)
   outpatient_dept.py     outpatient follow-up department resolver
-  perinatal.py           delivery encounter + newborn emission (the mother's discharge Rx = analgesics + her maintenance home medications)
+  perinatal.py           delivery encounter + newborn emission (the mother's discharge Rx = analgesics + her maintenance home medications; the cesarean and vaginal delivery order sets are `perinatal.yaml` `cesarean.intraoperative_orders` / `vaginal.intrapartum_orders`, Issue #4199)
   _perinatal_complications.py  what a delivery complication leaves in the record: the
                          blood-pressure override, lab results and drug orders from
                          `perinatal.yaml complications.effects` (Issues #3661/#3662)
