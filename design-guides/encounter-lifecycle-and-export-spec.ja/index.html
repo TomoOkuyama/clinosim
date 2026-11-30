@@ -2507,6 +2507,11 @@
 <td><code>types/population.py::PersonRecord.record_death</code>、<code>modules/resuscitation/enricher.py::enrich_resuscitation</code></td>
 <td><code>tests/unit/test_death_record_2166.py</code>, <code>tests/unit/modules/resuscitation/test_resuscitation_3483.py</code></td>
 </tr>
+<tr>
+<td>入院日の終わりに退院判定を一度だけ行う。早期退院(初回退院可能日以降、状態に基づく退院を行うプロトコルのみ)には、退院を妨げる名前付きの退院基準が一つもなく、状態に基づく判定を満たすことが必要である。入院期間の上限では、判定自身の状態チェック(自律神経症状が帰宅に安全でない間、最大入院日数まで)またはいずれかの基準が引き留める間、1 日延長する。基準は <code>DISCHARGE_CRITERIA</code> で、理由ごとに 1 項目、各関数は担当モジュールにある: 人工呼吸または NIV(退院を妨げ、上限なく引き留める)、昇圧薬・強心薬(退院を妨げ、最大入院日数 + <code>max_extension_days</code> まで引き留める)、コントロール不良の心室レート(退院を妨げ、最大入院日数まで引き留める)、回復しない AKI・発熱・代謝異常・直近の透析(退院を妨げ、抽選した入院日数 + 発熱または腎の上限まで引き留める)。基準はループが渡す値(<code>DischargeInputs</code>)だけを読み、状態を変えず、乱数を引かない。リストは順に評価し、上限の読み取りで fired counter を数える所見の基準を最後に置く。新しい理由はループの分岐ではなく新しい項目として加える (Issue #4142)。</td>
+<td><code>clinical_course/discharge_criteria.py</code>(<code>DISCHARGE_CRITERIA</code>、<code>DischargeCriterion</code>、<code>DischargeInputs</code>)、<code>critical_care/discharge_holds.py</code>、<code>observation/ventricular_rate.py</code>、<code>renal/aki_response.py</code>。適用は <code>simulator/daily_loop.py::_run_daily_loop</code>、判定は <code>simulator/discharge_gate.py</code>(<code>_check_discharge_ready</code>、<code>extend_stay_for_symptoms</code>)</td>
+<td><code>tests/unit/simulator/test_discharge_decision_characterization.py</code>、<code>tests/unit/simulator/test_discharge_criteria_list_4142.py</code>、<code>tests/unit/modules/clinical_course/test_discharge_criteria_4142.py</code></td>
+</tr>
 </tbody>
 </table>
 <h2 id="3-出力時のスナップショット">3. 出力時のスナップショット<a class="headerlink" href="#3-出力時のスナップショット" title="Permanent link">&para;</a></h2>

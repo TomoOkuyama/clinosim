@@ -2507,6 +2507,11 @@
 <td><code>types/population.py::PersonRecord.record_death</code>, <code>modules/resuscitation/enricher.py::enrich_resuscitation</code></td>
 <td><code>tests/unit/test_death_record_2166.py</code>, <code>tests/unit/modules/resuscitation/test_resuscitation_3483.py</code></td>
 </tr>
+<tr>
+<td>An inpatient day ends with one discharge decision. An early release (from the first release day, for a protocol with state-based discharge) needs no named discharge criterion blocking release and the state-based gate met; at the stay ceiling the patient is kept one more day while the gate's own state check (autonomic symptoms unsafe for home, up to the maximum stay) or any criterion keeps them. The criteria are <code>DISCHARGE_CRITERIA</code>, one entry per reason, each function in its owner module: ventilation or NIV (blocks; keeps without a bound), vasoactive support (blocks; keeps up to the maximum stay plus <code>max_extension_days</code>), an uncontrolled ventricular rate (blocks; keeps up to the maximum stay), unresolved AKI, fever, metabolic findings or recent dialysis (blocks; keeps up to the sampled stay plus the fever or the kidney cap). Criteria read only the values the loop passes (<code>DischargeInputs</code>), change no state and draw nothing; the list is evaluated in order and the findings criterion, whose cap counts a fired counter, is last. A new reason is a new entry, not a branch in the loop (Issue #4142).</td>
+<td><code>clinical_course/discharge_criteria.py</code> (<code>DISCHARGE_CRITERIA</code>, <code>DischargeCriterion</code>, <code>DischargeInputs</code>); <code>critical_care/discharge_holds.py</code>, <code>observation/ventricular_rate.py</code>, <code>renal/aki_response.py</code>; applied in <code>simulator/daily_loop.py::_run_daily_loop</code>; gate <code>simulator/discharge_gate.py</code> (<code>_check_discharge_ready</code>, <code>extend_stay_for_symptoms</code>)</td>
+<td><code>tests/unit/simulator/test_discharge_decision_characterization.py</code>, <code>tests/unit/simulator/test_discharge_criteria_list_4142.py</code>, <code>tests/unit/modules/clinical_course/test_discharge_criteria_4142.py</code></td>
+</tr>
 </tbody>
 </table>
 <h2 id="3-snapshot-at-export">3. Snapshot at export<a class="headerlink" href="#3-snapshot-at-export" title="Permanent link">&para;</a></h2>

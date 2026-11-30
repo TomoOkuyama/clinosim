@@ -3066,6 +3066,10 @@
 <td><code>clinosim/modules/drug_safety/hyperkalemia.py</code> <code>respond_to_hyperkalemia(results, day_results, *, hold, last_day, day, ...)</code> / <code>clinosim/modules/renal/renal_replacement.py</code> <code>renal_replacement_step(aki, day_results, state, *, day, first_indication_day, last_session_day, ...)</code></td>
 <td>入院日の結果が出た後の対応。この順に呼び、間と後に AKI と乳酸の経過 (<code>aki_course</code>, <code>lactate_course</code>) を挟む。どちらも当日前の入院の値を受け取り、新しい値 (<code>HyperkalemiaResponse</code>, <code>RenalReplacementStep</code>) を返して呼び出し側が反映する。乱数は引かない (Issue #4140)。</td>
 </tr>
+<tr>
+<td><code>clinosim/modules/clinical_course/discharge_criteria.py</code> <code>DISCHARGE_CRITERIA</code> / <code>DischargeCriterion(name, blocks_release, keeps_at_ceiling)</code> / <code>DischargeInputs</code></td>
+<td>入院患者の早期退院を妨げる、または入院期間の上限で引き留める名前付きの理由。日次ループはリストに対して <code>any(blocks_release)</code> と <code>any(keeps_at_ceiling)</code> を評価する。新しい理由は、関数を担当モジュールに置いた新しい項目として加える (Issue #4142)。</td>
+</tr>
 </tbody>
 </table>
 <h2 id="8-fhir-の組み立て-layer-4">8. FHIR の組み立て (Layer 4)<a class="headerlink" href="#8-fhir-の組み立て-layer-4" title="Permanent link">&para;</a></h2>

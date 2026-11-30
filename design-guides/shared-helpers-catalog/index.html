@@ -3221,6 +3221,10 @@
 <td><code>clinosim/modules/drug_safety/hyperkalemia.py</code> <code>respond_to_hyperkalemia(results, day_results, *, hold, last_day, day, ...)</code> / <code>clinosim/modules/renal/renal_replacement.py</code> <code>renal_replacement_step(aki, day_results, state, *, day, first_indication_day, last_session_day, ...)</code></td>
 <td>The after-results responses of an inpatient day, called in this order with the AKI and lactate courses (<code>aki_course</code>, <code>lactate_course</code>) between and after them: each takes the stay's values before today and returns the new ones (<code>HyperkalemiaResponse</code>, <code>RenalReplacementStep</code>) for the caller to apply; no draws (Issue #4140).</td>
 </tr>
+<tr>
+<td><code>clinosim/modules/clinical_course/discharge_criteria.py</code> <code>DISCHARGE_CRITERIA</code> / <code>DischargeCriterion(name, blocks_release, keeps_at_ceiling)</code> / <code>DischargeInputs</code></td>
+<td>The named reasons that block an inpatient's early release or keep the patient at the stay ceiling; the day loop evaluates <code>any(blocks_release)</code> and <code>any(keeps_at_ceiling)</code> over the list, and a new reason is a new entry whose functions live in the owner module (Issue #4142).</td>
+</tr>
 </tbody>
 </table>
 <h2 id="8-fhir-building-layer-4">8. FHIR building (Layer 4)<a class="headerlink" href="#8-fhir-building-layer-4" title="Permanent link">&para;</a></h2>
