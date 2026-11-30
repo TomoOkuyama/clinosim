@@ -1,0 +1,11 @@
+# --- problem list: E11.9 beside a complication code -----------------------------
+# A patient whose problem list holds both E11.9 (type 2 diabetes without
+# complications) and E11.21 (with diabetic nephropathy): every emit site lists
+# only the complication code and drops the redundant E11.9.
+id: condition_mutex_diabetes
+disease: bacterial_pneumonia
+severity: moderate
+archetype: gradual_deterioration
+patient: {age: 68, sex: F, chronic_conditions: [E11.9, E11.21]}
+expect:
+  all: [population.condition_mutex.redundant_at_emit]
