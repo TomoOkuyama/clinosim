@@ -27,6 +27,7 @@ from clinosim.modules.clinical_course.complication_actions import (
 )
 from clinosim.modules.disease.protocol import load_disease_protocol
 from clinosim.modules.order.medication_course import running_order
+from clinosim.modules.renal.aki_response import AkiCourse, LactateCourse
 from clinosim.simulator import daily_loop as dl
 from clinosim.types.clinical import PhysiologicalState
 from clinosim.types.encounter import Order, OrderResult, OrderStatus, OrderType
@@ -146,6 +147,11 @@ def _run(orders=None, creatinine=None, prophylaxis=False):
         intubated_day=None,
         escalation_procedures=[],
         dvt_prophylaxis_planned=prophylaxis,
+        # The stay's hold state, as a new _Run holds it (Issue #4174: the day's
+        # starts are charted against it).
+        potassium_hold=None,
+        aki=AkiCourse(),
+        lactate=LactateCourse(),
     )
 
 
