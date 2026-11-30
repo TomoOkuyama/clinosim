@@ -35,6 +35,8 @@ Determine the trajectory of a patient's clinical course by selecting a course ar
 
 The label dose rule (`dose_reductions`, Issue #3896) is one rule for every path of a patient (Issue #4252): the complication treatment and its discharge continuation apply `reduced_dose`, and the in-stay agent of a stroke's antithrombotic plan (the simulator's `_apply_antithrombotic_plan`) is built with `with_reduced_dose`, which returns the entry with the reduced dose and without its authored `dose_text` (the text of the base dose). A reduced dose carries no authored text of its own; it is rendered from the dose string like any other dose.
 
+A rule may count criteria (Issue #4251): `at_least_of` (`CountedCriteria`) gives the reduced dose when at least `at_least` of an age limit (completed years at admission), a body-weight limit (the charted weight) and a serum creatinine limit (the latest creatinine resulted by the decision time, read from the results the caller passes) are met; an unknown value meets none. `protocols` limits a rule to the entries of the protocols of the label's indication, so the US apixaban rule of nonvalvular atrial fibrillation (2.5 mg twice daily with two of age 80 or more, 60 kg or less, creatinine 1.5 mg/dL or more) applies to the atrial fibrillation and stroke protocols and not to the treatment of a venous thromboembolism. The discharge prescription passes the stay's protocol and results; the antithrombotic plan passes the stay's protocol, results and the order time.
+
 ## Confirmed Specifications
 
 ### Clinical course archetypes

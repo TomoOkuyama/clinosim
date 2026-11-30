@@ -124,6 +124,7 @@ from clinosim.modules.clinical_course.complication_actions import (  # moved fro
     complication_discharge_specs, held_home_anticoagulants, complication_stopped_antibiotic_classes,  # discharge
     declares_withheld_anticoagulation, is_intracranial_hemorrhage, complication_note_entry,
     ComplicationActionRules, TreatmentAction, RecurrenceRisk,  # models of the YAML
+    CountedCriteria, DoseReduction,  # a dose_reductions rule: the counted ("at least N of") criteria and the protocols it is limited to (Issue #4251)
 )
 from clinosim.modules.clinical_course.discharge_criteria import (  # Issue #4142; RNG-free
     DISCHARGE_CRITERIA,              # tuple[DischargeCriterion, ...] — the named discharge criteria, in evaluation order
@@ -234,6 +235,7 @@ When the kind's actions carry over to the discharge prescription (a drug continu
 - `clinosim.modules.clinical_course.complication_handlers` (Issue #4183) — `clinosim.modules.critical_care.oxygen_course` (`oxygen_course_rules`, the NIV start action), `clinosim.modules.clinical_course.complication_actions` (`airway_actions_of`), `clinosim.codes.drugs` (`has_drug`), `clinosim.fired_counters` (`count`), `clinosim.seeding` (`text_seed`), `clinosim.types.encounter` (`Order`, `OrderStatus`, `OrderType`), `clinosim.types.complication_discharge` (`ComplicationDischargeEffects`, Issue #4201).
 - `clinosim.modules.clinical_course.sustained_complication` and `clinosim.modules.clinical_course.terminal_course` (Issue #4188) — `clinosim.modules.clinical_course.complication_entry` (`SustainedEffectSpec`), `clinosim.modules.clinical_course.engine` (`treatment_response_rules`, lazy), `clinosim.modules.physiology.engine` (`apply_state_delta`, `derive_observed_vitals`), `clinosim.modules.critical_care.oxygen_course` (`OxygenCourse`, `oxygen_course_rules`, `round_oxygen_flow`), `clinosim.modules.critical_care.oxygen_therapy` (`o2_for`, `o2_target`, `spo2_on_oxygen`), `clinosim.modules.observation.avpu` (`avpu_from_state`), `clinosim.modules.observation.pediatric_ranges` (`age_in_completed_months`), `clinosim.modules.clinical_course._clinical_course_thresholds` (the seven `TERMINAL_*` constants), `clinosim.determinism` (`default_rng`), `clinosim.seeding` (`terminal_course_seed`), `clinosim.fired_counters` (`count`), `clinosim.types.clinical` (`PhysiologicalState`), `clinosim.types.encounter` (`Order`, `OrderResult`, `OrderStatus`, `OrderType`, `VitalSignRecord`), `clinosim.types.patient` (`PatientProfile`).
 - `clinosim.modules.clinical_course.complication_monitoring` (Issue #4175) — `clinosim.fired_counters` (`count`).
+- `clinosim.modules.clinical_course.complication_actions` (Issue #4251, the counted criteria of `dose_reductions`) — `clinosim.modules.renal.aki_response` (`aki_response_rules`, the creatinine lab name, lazy), `clinosim.modules.observation.pediatric_ranges` (`age_in_completed_months`, lazy), `clinosim.modules.disease.reference_ids` (`known_disease_ids`, lazy, to check a rule's `protocols`).
 
 ## Constants and configuration
 
