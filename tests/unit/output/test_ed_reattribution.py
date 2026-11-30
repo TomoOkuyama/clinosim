@@ -1,27 +1,28 @@
-"""N-3 fix: ED bridge Encounter reattribution walker.
+"""N-3 fix: the ED bridge Encounter of a via-ED admission.
 
-Sole routing trigger is doc_type (LOINC 34878-9 ED note / 54094-8 ED
-triage note). Timestamp routing was explored and rejected — see the
-module docstring for why.
+The ED note (LOINC 34878-9) and the ED triage note (54094-8) are routed by
+their document type: their builders ask the record's encounter attribution
+(``attributed_encounter_id``) and reference the ``-ED`` bridge (Issue #4193;
+the document walker that used to rewrite them after the builder is gone).
+Timestamp routing of documents was explored and rejected — see the module
+docstring of ``ed_reattribution`` for why.
 """
 
 from __future__ import annotations
 
 from types import SimpleNamespace
 
+from clinosim.modules.output.fhir_r4.documents.composition import _build_composition
+from clinosim.modules.output.fhir_r4.documents.documents import _build_dref_from_clinical_doc
 from clinosim.modules.output.fhir_r4.encounters.encounter import resolve_encounter_id
-from clinosim.modules.output.fhir_r4.lib.ed_reattribution import (
-    encounter_attribution,
-    reattribute_encounter_to_ed_bridge,
-)
+from clinosim.modules.output.fhir_r4.lib.ed_reattribution import EncounterAttribution, encounter_attribution
 
 # Issue #854 PR-encounter: cross-refs use the shared opaque resolver.
-# Precompute the two references the walker matches / rewrites so tests
-# work at the emit-format layer.
 _IMP_CIF = "ENC-POP-000001-111"
 _IMP_REF = f"Encounter/{resolve_encounter_id(_IMP_CIF)}"
 _ED_REF = f"Encounter/{resolve_encounter_id(f'{_IMP_CIF}-ED')}"
-_OTHER_REF = f"Encounter/{resolve_encounter_id('OTHER-ENC-999')}"
+_OTHER_CIF = "OTHER-ENC-999"
+_OTHER_REF = f"Encounter/{resolve_encounter_id(_OTHER_CIF)}"
 
 
 def _ctx_with_ed_imp(imp_id: str = _IMP_CIF):
@@ -35,147 +36,87 @@ def _ctx_without_ed(imp_id: str = _IMP_CIF):
     return SimpleNamespace(record=record)
 
 
+def _doc(loinc: str, encounter_id: str, format_type: str) -> dict:
+    return {
+        "document_id": "doc-1",
+        "loinc_code": loinc,
+        "format_type": format_type,
+        "encounter_id": encounter_id,
+        "patient_id": "POP-000001",
+        "author_practitioner_id": "DR-1",
+        "authored_datetime": "2026-02-10T06:00:00",
+        "period_start": "2026-02-10T06:00:00",
+        "language": "en",
+    }
+
+
+def _composition_ref(loinc: str, ctx, encounter_id: str = _IMP_CIF) -> str:
+    comp = _build_composition(
+        _doc(loinc, encounter_id, "composition"),
+        {"body": "text"},
+        "en",
+        country="US",
+        attribution=encounter_attribution(ctx),
+    )
+    return comp["encounter"]["reference"]
+
+
+def _document_reference_ref(loinc: str, ctx, encounter_id: str = _IMP_CIF) -> str:
+    narrative = {"text": "note", "sections": {}, "structured": {}, "generator": "template"}
+    dref = _build_dref_from_clinical_doc(
+        _doc(loinc, encounter_id, "free_text"), narrative, "POP-000001", "us", encounter_attribution(ctx)
+    )
+    assert dref is not None and "encounter" not in dref  # R4: the encounter sits in context.encounter[]
+    return dref["context"]["encounter"][0]["reference"]
+
+
 # ---- doc_type trigger (ED_NOTE, ED_TRIAGE_NOTE) -------------------------------
 
 
-def test_ed_note_composition_rerouted_to_ed_bridge():
+def test_ed_note_composition_references_the_ed_bridge():
     """LOINC 34878-9 (ED note) on Composition → -ED."""
-    ctx = _ctx_with_ed_imp()
-    resource = {
-        "resourceType": "Composition",
-        "id": "comp-1",
-        "type": {"coding": [{"system": "http://loinc.org", "code": "34878-9"}]},
-        "encounter": {"reference": _IMP_REF},
-    }
-    reattribute_encounter_to_ed_bridge(resource, ctx)
-    assert resource["encounter"]["reference"] == _ED_REF
+    assert _composition_ref("34878-9", _ctx_with_ed_imp()) == _ED_REF
 
 
-def test_ed_triage_documentreference_top_level_encounter_rerouted():
-    """LOINC 54094-8 with top-level `encounter` field → -ED."""
-    ctx = _ctx_with_ed_imp()
-    resource = {
-        "resourceType": "DocumentReference",
-        "id": "doc-1",
-        "type": {"coding": [{"system": "http://loinc.org", "code": "54094-8"}]},
-        "encounter": {"reference": _IMP_REF},
-    }
-    reattribute_encounter_to_ed_bridge(resource, ctx)
-    assert resource["encounter"]["reference"] == _ED_REF
-
-
-def test_ed_triage_documentreference_context_encounter_rerouted():
-    """FHIR R4 DocumentReference emits encounter under context.encounter[]
-    (not a top-level `encounter` field). Walker must rewrite the nested
-    reference too — otherwise 22 ED_TRIAGE_NOTE per p=200 stay orphaned
-    on IMP."""
-    ctx = _ctx_with_ed_imp()
-    resource = {
-        "resourceType": "DocumentReference",
-        "id": "doc-triage",
-        "type": {"coding": [{"code": "54094-8"}]},
-        "context": {
-            "encounter": [{"reference": _IMP_REF}],
-            "period": {"start": "2026-02-10T06:00:00+09:00"},
-        },
-    }
-    reattribute_encounter_to_ed_bridge(resource, ctx)
-    assert resource["context"]["encounter"][0]["reference"] == _ED_REF
+def test_ed_triage_documentreference_context_encounter_references_the_ed_bridge():
+    """FHIR R4 DocumentReference carries its encounter under context.encounter[];
+    the ED triage note (54094-8) there references the -ED bridge."""
+    assert _document_reference_ref("54094-8", _ctx_with_ed_imp()) == _ED_REF
 
 
 def test_admission_hp_composition_stays_on_imp():
-    """LOINC 34117-2 (H&P) — NOT an ED type, must stay on IMP even
-    when timestamped at IMP admission (previous timestamp-based draft
-    misrouted these because their date == ED window end)."""
-    ctx = _ctx_with_ed_imp()
-    resource = {
-        "resourceType": "Composition",
-        "id": "comp-hp",
-        "type": {"coding": [{"code": "34117-2"}]},
-        "date": "2026-02-10T08:37:00+09:00",
-        "encounter": {"reference": _IMP_REF},
-    }
-    reattribute_encounter_to_ed_bridge(resource, ctx)
-    assert resource["encounter"]["reference"] == _IMP_REF
-
-
-def test_observation_stays_on_imp_regardless_of_timestamp():
-    """Observation is not a routed type — timestamp doesn't matter."""
-    ctx = _ctx_with_ed_imp()
-    resource = {
-        "resourceType": "Observation",
-        "effectiveDateTime": "2026-02-10T06:00:00+09:00",  # would be "in ED window"
-        "encounter": {"reference": _IMP_REF},
-    }
-    reattribute_encounter_to_ed_bridge(resource, ctx)
-    assert resource["encounter"]["reference"] == _IMP_REF
+    """LOINC 34117-2 (H&P) — NOT an ED type, stays on IMP even when timestamped
+    in the ED window (a timestamp-based draft misrouted these)."""
+    assert _composition_ref("34117-2", _ctx_with_ed_imp()) == _IMP_REF
 
 
 def test_nursing_documentreference_stays_on_imp():
-    """LOINC 34746-8 (nursing note) is not an ED type — must NOT route,
-    even if its timestamp happens to land in the ED window. Regression
-    guard for the pre-doc_type-only draft that misrouted nursing notes
-    stamped 08:00 (before an 08:37 admission) to the -ED bridge."""
-    ctx = _ctx_with_ed_imp()
-    resource = {
-        "resourceType": "DocumentReference",
-        "type": {"coding": [{"code": "34746-8"}]},
-        "context": {
-            "encounter": [{"reference": _IMP_REF}],
-            "period": {"start": "2026-02-10T08:00:00+09:00"},
-        },
-    }
-    reattribute_encounter_to_ed_bridge(resource, ctx)
-    assert resource["context"]["encounter"][0]["reference"] == _IMP_REF
+    """LOINC 34746-8 (nursing note) is not an ED type — never routed, even if
+    its timestamp lands in the ED window (an 08:00 nursing note before an 08:37
+    admission was misrouted by the pre-doc_type-only draft)."""
+    assert _document_reference_ref("34746-8", _ctx_with_ed_imp()) == _IMP_REF
 
 
 # ---- gate conditions ----------------------------------------------------------
 
 
-def test_no_op_when_not_ed_admission():
-    """admit_source != emd → walker does nothing."""
-    ctx = _ctx_without_ed()
-    resource = {
-        "resourceType": "Composition",
-        "type": {"coding": [{"code": "34878-9"}]},  # would trigger if EMD
-        "encounter": {"reference": _IMP_REF},
-    }
-    reattribute_encounter_to_ed_bridge(resource, ctx)
-    # No -ED bridge exists for outpatient admits.
-    assert resource["encounter"]["reference"] == _IMP_REF
+def test_no_bridge_when_not_ed_admission():
+    """admit_source != emd → no -ED bridge exists; the ED note stays on IMP."""
+    assert _composition_ref("34878-9", _ctx_without_ed()) == _IMP_REF
+    assert _document_reference_ref("54094-8", _ctx_without_ed()) == _IMP_REF
 
 
-def test_no_op_when_no_encounter_field():
-    """Patient / Practitioner have no encounter field → skipped cleanly."""
-    ctx = _ctx_with_ed_imp()
-    resource = {"resourceType": "Patient", "id": "POP-000001"}
-    reattribute_encounter_to_ed_bridge(resource, ctx)
-    assert "encounter" not in resource
+def test_document_of_another_encounter_keeps_it():
+    """A document attached to another encounter (e.g. a secondary one) keeps it."""
+    assert _composition_ref("34878-9", _ctx_with_ed_imp(), _OTHER_CIF) == _OTHER_REF
+    assert _document_reference_ref("54094-8", _ctx_with_ed_imp(), _OTHER_CIF) == _OTHER_REF
 
 
-def test_no_op_when_reference_targets_different_encounter():
-    """Reference already points elsewhere (e.g. secondary encounter) — respect it."""
-    ctx = _ctx_with_ed_imp()
-    resource = {
-        "resourceType": "Composition",
-        "type": {"coding": [{"code": "34878-9"}]},
-        "encounter": {"reference": _OTHER_REF},
-    }
-    reattribute_encounter_to_ed_bridge(resource, ctx)
-    assert resource["encounter"]["reference"] == _OTHER_REF
-
-
-def test_idempotent_on_already_routed_resource():
-    """Running the walker twice does not double-suffix."""
-    ctx = _ctx_with_ed_imp()
-    resource = {
-        "resourceType": "Composition",
-        "type": {"coding": [{"code": "34878-9"}]},
-        "encounter": {"reference": _IMP_REF},
-    }
-    reattribute_encounter_to_ed_bridge(resource, ctx)
-    reattribute_encounter_to_ed_bridge(resource, ctx)
-    assert resource["encounter"]["reference"] == _ED_REF
+def test_document_already_on_the_bridge_keeps_it():
+    """The document engine files both ED notes on the bridge in the CIF; they stay there."""
+    bridge = f"{_IMP_CIF}-ED"
+    assert _composition_ref("34878-9", _ctx_with_ed_imp(), bridge) == _ED_REF
+    assert _document_reference_ref("54094-8", _ctx_with_ed_imp(), bridge) == _ED_REF
 
 
 def test_imp_id_comes_from_the_encounter_attribution():
@@ -193,14 +134,9 @@ def test_no_imp_id_when_not_admitted_via_ed():
 
 def test_missing_encounter_id_disables_routing():
     """No encounter_id on IMP → cannot compute -ED target → no routing."""
-    ctx = SimpleNamespace(record={"encounters": [{"encounter_id": "", "admit_source": "emd"}]})
-    resource = {
-        "resourceType": "Composition",
-        "type": {"coding": [{"code": "34878-9"}]},
-        "encounter": {"reference": "Encounter/ENC-X"},
-    }
-    reattribute_encounter_to_ed_bridge(resource, ctx)
-    assert resource["encounter"]["reference"] == "Encounter/ENC-X"
+    att = EncounterAttribution.of_record({"encounters": [{"encounter_id": "", "admit_source": "emd"}]})
+    assert (att.imp_id, att.bridge_id) == (None, None)
+    assert att.encounter_for("Composition", None, "34878-9") == ""
 
 
 # ---- provenance trigger: ED arrival vitals (Issue #3243) ----------------------

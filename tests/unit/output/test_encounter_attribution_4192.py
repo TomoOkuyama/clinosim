@@ -29,7 +29,6 @@ from clinosim.modules.output.fhir_r4.lib.ed_reattribution import (
     _clinical_time,
     _imaging_report_time,
     reattribute_ed_phase_by_time,
-    reattribute_encounter_to_ed_bridge,
 )
 
 pytestmark = pytest.mark.unit
@@ -76,21 +75,15 @@ def _doc_type(resource: dict) -> str | None:
 def _walk_corpus(country: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> list[tuple[dict, str, str, Any]]:
     """(resource, reference before the walker, after it, ctx) for every resource of the scenarios."""
     seen: list[tuple[dict, str, str, Any]] = []
-    before: dict[int, list[str]] = {}
-    doc_walker = builder._reattribute_encounter_to_ed_bridge
     time_walker = builder._reattribute_ed_phase_by_time
 
-    def first(resource: dict, ctx: Any) -> None:
-        before[id(resource)] = [r.get("reference", "") for r in _refs(resource)]
-        doc_walker(resource, ctx)
-
-    def second(resource: dict, ctx: Any) -> None:
+    def walk(resource: dict, ctx: Any) -> None:
+        before = [r.get("reference", "") for r in _refs(resource)]
         time_walker(resource, ctx)
-        for pre, ref in zip(before.pop(id(resource)), _refs(resource), strict=True):
+        for pre, ref in zip(before, _refs(resource), strict=True):
             seen.append((resource, pre, ref.get("reference", ""), ctx))
 
-    monkeypatch.setattr(builder, "_reattribute_encounter_to_ed_bridge", first)
-    monkeypatch.setattr(builder, "_reattribute_ed_phase_by_time", second)
+    monkeypatch.setattr(builder, "_reattribute_ed_phase_by_time", walk)
     scenarios = {s["id"]: s for s in runner.load_scenarios()}
     for sid in _SCENARIOS:
         dataset = runner._forced_dataset(scenarios[sid], country)
@@ -161,10 +154,10 @@ def test_the_walker_reads_the_attribution_on_the_context():
         encounter_attribution=EncounterAttribution.of_record(_NOT_VIA_ED),
     )
     imp_ref = f"Encounter/{resolve_encounter_id('ENC-1')}"
-    doc = {"resourceType": "Composition", "type": {"coding": [{"code": next(iter(ED_DOC_TYPE_LOINC))}]}}
-    doc["encounter"] = {"reference": imp_ref}
-    reattribute_encounter_to_ed_bridge(doc, ctx)
-    assert doc["encounter"]["reference"] == imp_ref
+    obs = {"resourceType": "Observation", "effectiveDateTime": "2026-03-24T11:59:00"}
+    obs["encounter"] = {"reference": imp_ref}
+    reattribute_ed_phase_by_time(obs, ctx)
+    assert obs["encounter"]["reference"] == imp_ref
     assert not hasattr(ctx, "_ed_imp_id_cache") and not hasattr(ctx, "_ed_window_cache")
 
 
@@ -186,21 +179,16 @@ def test_each_rewrite_is_counted():
         patient_sex="",
     )
     imp_ref = f"Encounter/{resolve_encounter_id('ENC-1')}"
-    doc = {"resourceType": "DocumentReference", "type": {"coding": [{"code": next(iter(ED_DOC_TYPE_LOINC))}]}}
-    doc["context"] = {"encounter": [{"reference": imp_ref}]}
     obs = {
         "resourceType": "Observation",
         "effectiveDateTime": "2026-03-24T11:59:00",
         "encounter": {"reference": imp_ref},
     }
     late = {"resourceType": "Observation", "effectiveDateTime": _ADM, "encounter": {"reference": imp_ref}}
-    for resource in (doc, obs, late):
-        reattribute_encounter_to_ed_bridge(resource, ctx)
+    for resource in (obs, late):
         reattribute_ed_phase_by_time(resource, ctx)
-        reattribute_encounter_to_ed_bridge(resource, ctx)  # idempotent: not counted again
-        reattribute_ed_phase_by_time(resource, ctx)
+        reattribute_ed_phase_by_time(resource, ctx)  # idempotent: not counted again
     counts = fired_counters.snapshot()
-    assert counts.get("fhir.ed_reattribution.by_doc_type") == 1
     assert counts.get("fhir.ed_reattribution.by_time") == 1
     assert isinstance(ctx.encounter_attribution, EncounterAttribution)  # filled on first use
     fired_counters.reset()

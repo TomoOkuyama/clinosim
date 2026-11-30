@@ -10,15 +10,14 @@ every ED-time observation was silently attached to the IMP Encounter,
 losing the semantic distinction between "what happened in ED" and "what
 happened during the inpatient stay".
 
-This walker runs once per resource inside the bundle loop and rewrites
-``resource.encounter.reference`` (and ``context.encounter[].reference``
-for DocumentReference) from ``Encounter/{IMP_id}`` to
-``Encounter/{IMP_id}-ED`` for resources that semantically belong to the
-ED stay.
+Resources that semantically belong to the ED stay reference
+``Encounter/{IMP_id}-ED`` instead of ``Encounter/{IMP_id}``.
 
 **Document trigger: doc_type.** Composition / DocumentReference whose
 LOINC type code is 34878-9 (ED note, 救急科記録) or 54094-8 (ED triage note,
-トリアージ記録) is attributed to the ED bridge.
+トリアージ記録) is attributed to the ED bridge; the document builders ask
+:func:`attributed_encounter_id` for it (Issue #4193; the document engine
+already files both notes on the bridge in the CIF).
 
 **Vital-sign trigger: provenance** (Issue #3243). The ED arrival vital-sign
 set the triage enricher records for a via-ED admission carries
@@ -58,10 +57,20 @@ id of a via-ED admission, its bridge id and the ED window — is computed once
 per record into an :class:`EncounterAttribution`, stored on
 ``BundleContext.encounter_attribution``; its ``encounter_for`` gives the
 encounter id the walker leaves on a resource the builders attached to the
-IMP encounter. Each rewrite counts ``fhir.ed_reattribution.by_doc_type`` or
-``fhir.ed_reattribution.by_time`` (``clinosim.fired_counters``), so the step
-that lets the builders ask ``encounter_for`` can show the walker firing zero
-times before it is deleted.
+IMP encounter. Each rewrite counts ``fhir.ed_reattribution.by_time``
+(``clinosim.fired_counters``), so the step that lets the builders ask
+``encounter_for`` can show the walker firing zero times before it is deleted.
+
+**Builders set the encounter** (Issue #4193). The builders of results,
+reports, imaging studies and reports, doses, procedures and the ED documents
+call :func:`attributed_encounter_id` with the clinical time (or document type)
+they emit, so the walker rewrites none of them; the document walker
+(``reattribute_encounter_to_ed_bridge``, which never fired: the document
+engine writes both ED notes on the bridge) is gone. MedicationRequest and
+ServiceRequest are still moved by :func:`reattribute_ed_phase_by_time`: it
+also names the ED physician as their requester, and as it runs after the
+Practitioner display fill of ``_finalize_resource`` that requester has no
+``display``, which a builder cannot reproduce.
 """
 
 from __future__ import annotations
@@ -77,62 +86,14 @@ from clinosim.modules.document.narrative.registry import document_loinc
 from clinosim.modules.output.fhir_r4.encounters.encounter import resolve_encounter_id
 from clinosim.modules.triage.engine import ed_bridge_encounter_id, ed_phase_window
 
-# LOINC codes that semantically belong to the ED stay. Kept as a
-# module-level constant so the two builders that emit these types
-# (composition.py / documents.py) can import the same source of truth
-# if they ever grow their own routing hooks.
+# LOINC codes that semantically belong to the ED stay (the document types
+# ``EncounterAttribution.encounter_for`` routes to the bridge).
 ED_DOC_TYPE_LOINC: frozenset[str] = frozenset(
     {
         document_loinc("ed_note"),  # ED note (救急科記録)
         document_loinc("ed_triage_note"),  # ED triage note (トリアージ記録)
     }
 )
-
-
-def reattribute_encounter_to_ed_bridge(resource: dict, ctx: Any) -> None:
-    """Rewrite ``resource.encounter.reference`` in-place when the resource
-    is an ED-typed Composition / DocumentReference and the record's IMP
-    encounter was admitted via ED.
-
-    No-op when:
-      - the primary IMP encounter was not admitted via ED (admit_source != emd)
-      - the resource is not one of the ED doc types (LOINC 34878-9 / 54094-8)
-      - the resource has no ``encounter`` / ``context.encounter[]`` reference
-        that matches the IMP encounter id (already routed elsewhere —
-        respect existing attribution)
-    """
-    att = encounter_attribution(ctx)
-    imp_id = att.imp_id
-    if imp_id is None:
-        return
-    if not _is_ed_by_doc_type(resource):
-        return
-
-    # Issue #854 PR-encounter: cross-refs go through the shared resolver
-    # so the "opaque id" invariant holds — the IMP structural key is the
-    # CIF ``encounter_id``, the bridge structural key is ``{IMP_id}-ED``
-    # (built at inline_bb.py:334 via ``_make_synth_ed_enc_dict``).
-    imp_ref = f"Encounter/{resolve_encounter_id(imp_id)}"
-    ed_ref = f"Encounter/{resolve_encounter_id(ed_bridge_encounter_id(imp_id))}"
-    rewritten = False
-
-    # Top-level `encounter.reference` (Composition, Observation, Procedure,
-    # MedicationRequest, MedicationAdministration, DiagnosticReport,
-    # ClinicalImpression, ImagingStudy, Condition, …).
-    enc_ref = resource.get("encounter")
-    if isinstance(enc_ref, dict) and enc_ref.get("reference") == imp_ref:
-        enc_ref["reference"] = ed_ref
-        rewritten = True
-
-    # DocumentReference emits its encounter inside `context.encounter[]`
-    # (an array of Reference) per the R4 spec. Rewrite in place.
-    context = resource.get("context")
-    if isinstance(context, dict):
-        for ref in context.get("encounter") or []:
-            if isinstance(ref, dict) and ref.get("reference") == imp_ref:
-                ref["reference"] = ed_ref
-                rewritten = True
-    count("fhir.ed_reattribution.by_doc_type", when=rewritten)
 
 
 def vital_sign_encounter_id(vs: Any, ctx: Any) -> str:
@@ -209,17 +170,6 @@ def _ed_imp_id_of_record(record: Any) -> str | None:
             if raw:
                 return str(raw)
     return None
-
-
-def _is_ed_by_doc_type(resource: dict) -> bool:
-    rt = resource.get("resourceType")
-    if rt not in ("Composition", "DocumentReference"):
-        return False
-    type_field = resource.get("type") or {}
-    for coding in type_field.get("coding", []) or []:
-        if coding.get("code") in ED_DOC_TYPE_LOINC:
-            return True
-    return False
 
 
 # Resource types whose own clinical time places them in the ED window.
