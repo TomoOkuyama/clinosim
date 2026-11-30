@@ -98,6 +98,12 @@ def test_no_hold_without_a_protocol_discharge_hold() -> None:
     assert person.held_medications == []
 
 
+def test_a_disease_id_without_a_protocol_file_holds_nothing() -> None:
+    person = _person()
+    _write_back_stay(person, "hypertension", [STATIN_ITEM])
+    assert person.held_medications == []
+
+
 def test_a_later_discharge_that_prescribes_the_drug_ends_the_hold() -> None:
     person = _person()
     _write_back_stay(person, "hemorrhagic_stroke", [STATIN_ITEM])
