@@ -1,0 +1,16 @@
+# A bleed stops warfarin (Issue #4178): a patient with atrial fibrillation (home
+# warfarin) and coronary artery disease admitted for an acute myocardial
+# infarction, where warfarin is also ordered in hospital; a GI bleed on day 3
+# holds the running anticoagulants. Warfarin's effect on the INR stays in
+# effect for the washout after the stop (observation reference data) and fades
+# over it, so the INR results of the days after the bleed return toward the
+# patient's baseline.
+id: bleed_stops_warfarin
+disease: acute_mi
+severity: moderate
+archetype: smooth_recovery
+patient: {age: 74, sex: M, chronic_conditions: [I48, I25]}
+force_complications: [{name: gi_bleeding, day: 3}]
+expect:
+  all: [complication.stop_markers.hold_anticoagulation, observation.medications_in_effect.in_washout]
+  JP: [observation.medications_in_effect.washout_over]
