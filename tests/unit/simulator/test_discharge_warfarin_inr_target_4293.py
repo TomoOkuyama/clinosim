@@ -137,3 +137,11 @@ def test_no_discharge_item_of_an_entry_with_an_instruction_lacks_it() -> None:
         item = state.items[0]
         assert localized_field(item, "instruction", "en") == entry["instruction"]["en"], name
         assert localized_field(item, "instruction", "ja") == entry["instruction"]["ja"], name
+
+
+@pytest.mark.parametrize("country", ["JP", "US"])
+def test_the_discharge_summary_line_states_the_target_in_the_output_language(country: str) -> None:
+    from clinosim.modules.document.narrative._prescription_line import prescription_bits
+
+    bits = prescription_bits(_stroke_discharge(country), "ja" if country == "JP" else "en", drug_name="Warfarin")
+    assert bits[-1] == _TARGET[country]
