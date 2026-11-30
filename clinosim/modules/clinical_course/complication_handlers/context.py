@@ -15,14 +15,15 @@ from typing import Any, Protocol
 
 from clinosim.seeding import text_seed
 from clinosim.types.drug_safety import SafetySkipEntry
-from clinosim.types.encounter import Order
+from clinosim.types.encounter import Order, OrderResult
+from clinosim.types.patient import PatientProfile
 
 OXYGEN_SUPPORT_NIV = "niv"
 """The ``kind`` of ``ComplicationActionContext.start_oxygen_support`` that starts non-invasive ventilation."""
 
 TREATMENT_ORDER = 20
-"""The ``order`` of the treatment / stop step, which the day loop still calls directly (Issue #4182):
-the handlers below it run before that call, the others after it."""
+"""The ``order`` of the treatment / stop step (``treatment.py``; a handler since Issue #4185): after
+the antibiotic, before the oxygen support, airway, ICU and AKI kinds."""
 
 
 @dataclass(frozen=True)
@@ -125,6 +126,46 @@ class ComplicationActionContext(Protocol):
 
     def log_safety_skip(self, entry: SafetySkipEntry) -> None:
         """Append ``entry`` to the patient's safety-skip log (the notes render it)."""
+        ...
+
+    @property
+    def patient(self) -> PatientProfile:
+        """The patient (age, conditions and home medications of a treatment's recurrence risk and gate)."""
+        ...
+
+    @property
+    def admission_time(self) -> datetime:
+        """The stay's admission time (the age at admission, the hospital day of a note)."""
+        ...
+
+    @property
+    def lab_results(self) -> list[OrderResult]:
+        """The stay's lab results so far (live)."""
+        ...
+
+    @property
+    def active_complications(self) -> set[str]:
+        """The names of the stay's active complications (live; those triggered today included)."""
+        ...
+
+    @property
+    def principal_icd_code(self) -> str:
+        """The principal diagnosis code of the stay's disease protocol (empty when it has none)."""
+        ...
+
+    def encounter_weight_kg(self) -> float:
+        """The body weight (kg) charted on the encounter."""
+        ...
+
+    def creatinine_clearance(self, at: datetime) -> float | None:
+        """The patient's Cockcroft-Gault creatinine clearance (mL/min) at ``at`` from the stay's results
+        (``renal.renal_antibiotic_dose.creatinine_clearance``); ``None`` when none is known."""
+        ...
+
+    def gate_medication_orders_against(self, orders: list[Order], at: datetime, active: list[str]) -> list[Order]:
+        """The ``orders`` the stay's drug-safety gate accepts at ``at``, checked against the drug names
+        ``active`` only (the caller lists the home medications it counts); the orders are not added to
+        the stay."""
         ...
 
 

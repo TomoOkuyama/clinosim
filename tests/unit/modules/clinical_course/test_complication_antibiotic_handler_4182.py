@@ -161,11 +161,9 @@ def test_a_complication_without_a_named_regimen_orders_nothing() -> None:
     assert ctx.orders == [] and ctx.calls == []
 
 
-def test_the_registry_runs_the_handlers_before_or_after_the_treatment_step() -> None:
+def test_the_registry_runs_the_antibiotic_before_the_later_handlers() -> None:
+    # Issue #4185: one registry call runs every kind (the treatment step, 20, does not apply here).
     ctx = _FakeContext()
     entry = {"name": "aspiration_pneumonia", "actions": ["start_antibiotic", "icu_transfer"]}
-    run_complication_handlers(_event(entry), ctx, before=TREATMENT_ORDER)
-    assert [c[0] for c in ctx.calls] == ["running_medication_names", "gate", "chart"]
-    ctx.calls.clear()
-    run_complication_handlers(_event(entry), ctx, after=TREATMENT_ORDER)
-    assert ctx.calls == [("trigger_icu", _DAY)]
+    run_complication_handlers(_event(entry), ctx)
+    assert [c[0] for c in ctx.calls] == ["running_medication_names", "gate", "chart", "trigger_icu"]
