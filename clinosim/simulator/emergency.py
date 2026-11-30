@@ -650,17 +650,7 @@ def _simulate_ed_visit(
     lab_orders, lab_results = _ed_lab_orders(
         patient, protocol, _state, severity, visit_time, encounter, lab_tech_id, country, rng
     )
-    orders = lab_orders + _ed_imaging_orders(patient, protocol, visit_time, encounter, country, rng)
-
-    # Issue #1316 / #1328: demographic contraindication gate. Pediatric
-    # Aspirin (Reye's syndrome), pediatric Nitroglycerin, and non-adult-male
-    # Tamsulosin all leaked into ED treatment orders through this loop
-    # before the gate was wired. The gate runs on MEDICATION-classified
-    # entries only; PROCEDURE / THERAPY entries (e.g. "Foley catheter
-    # insertion", "IV normal saline") never carry age/sex contraindications
-    # in the current catalog. Gate rules are declarative
-    # (drug_safety/reference_data/demographic_gates.yaml); adding a new
-    # rule requires no changes to this dispatcher.
+    imaging_orders = _ed_imaging_orders(patient, protocol, visit_time, encounter, country, rng)
 
     # The visit's diagnosis code (one source for the drug-safety indications
     # here and the encounter diagnosis below).
@@ -671,82 +661,11 @@ def _simulate_ed_visit(
         if _cc_code:
             _indication_codes.append(str(_cc_code))
 
-    # Treatment orders from protocol — classify via the canonical
-    # treatment_classifier (single source of truth shared with the inpatient
-    # supportive path in modules/order/engine.py; J5 pattern prevention).
-    # Default is MEDICATION; non-drug names route to PROCEDURE or THERAPY.
-    # Issue #1323: locale-aware treatment name — a ``treatment[]`` item may
-    # carry an optional ``locale_name: {jp: "...", us: "..."}`` map that
-    # picks the country-appropriate drug string (e.g. Prednisolone JP /
-    # Prednisone US for the same active corticosteroid). Old entries with
-    # only ``name`` keep working unchanged. Country key mirrors the disease-
-    # yaml supportive[] ``locale_detail`` split in modules/order/engine.py.
-    count("ed.workup.treatment")
-    _tx_country_key = country_slot(country)
-    for i, tx in enumerate((protocol or {}).get("treatment", [])):
-        if rng.random() > tx.get("probability", 1.0):
-            continue
-        if country.upper() in {str(c).upper() for c in tx.get("locale_exclude") or []}:
-            continue  # not marketed in this country (Issue #2136); drawn above to keep the stream
-        _locale_name = tx.get("locale_name") or {}
-        _tx_name = str(_locale_name.get(_tx_country_key) or tx.get("name", ""))
-        _order_type = classify_encounter_treatment(_tx_name)
-        if _order_type == OrderType.MEDICATION:
-            # Issue #2857: a child gets a weight-based dose (or no dose below the drug's minimum age).
-            _ped_name = ed_pediatric_dose_name(_tx_name, patient, encounter, visit_time, country)
-            if _ped_name is None:
-                continue
-            # Issue #3012: a single dose within the country's label (JP ibuprofen 200 mg).
-            _tx_name = within_label(_ped_name, "", country)[0]
-            _active_ed = [m.drug_name for m in (patient.current_medications or []) if m.drug_name] + [
-                str(o.display_name) for o in orders if o.order_type == OrderType.MEDICATION and o.display_name
-            ]
-            if _ed_medication_skipped(
-                _tx_name,
-                patient,
-                _indication_codes,
-                _active_ed,
-                encounter.encounter_id,
-                visit_time,
-                cond_name,
-                "ed_treatment",
-                same_drug_reorder=True,
-            ):
-                continue
-        orders.append(
-            Order(
-                order_id=f"ORD-{encounter.encounter_id}-ED-T{i}",
-                patient_id=patient.patient_id,
-                order_type=_order_type,
-                display_name=_tx_name,
-                # Issue #2352: the protocol's declared route; without it the
-                # order fell to the name heuristic, which defaults to PO.
-                route=_ed_order_route(tx) if _order_type == OrderType.MEDICATION else "",
-                urgency="stat",
-                clinical_intent=t("encounter_intent.ed_treatment", "en", intent=tx.get("intent", _tx_name)),
-                # Issue #871: JA display for JP SR reasonCode.text. `tx["intent"]`
-                # or `_tx_name` are kept as-is (may be EN or already-JA
-                # depending on the source); the shell is translated.
-                # Issue #3107: without an authored intent the treatment is named
-                # in Japanese.
-                clinical_intent_ja=t(
-                    "encounter_intent.ed_treatment",
-                    "ja",
-                    intent=treatment_intent_display(tx["intent"], "ja")
-                    if tx.get("intent")
-                    else localize_free_text(_tx_name, "ja"),
-                ),
-                ordered_datetime=clamp_to_window(
-                    visit_time
-                    + timedelta(
-                        minutes=int(rng.normal(ED_TREATMENT_ORDER_OFFSET_MEAN_MIN, ED_TREATMENT_ORDER_OFFSET_STD_MIN))
-                    ),
-                    visit_time,
-                ),
-                ordered_by=encounter.attending_physician_id,
-                status=OrderStatus.PLACED,
-            )
-        )
+    orders = (
+        lab_orders
+        + imaging_orders
+        + _ed_treatment_orders(patient, protocol, visit_time, encounter, country, cond_name, _indication_codes, rng)
+    )
 
     # Vitals — physiology-driven via the same derivation path as inpatient (AD-57):
     # true values come from the comorbidity-adjusted state, then measurement noise.
@@ -1184,6 +1103,111 @@ def _ed_imaging_orders(
                 status=OrderStatus.PLACED,
                 # Issue #3294: the share of reads abnormal, by severity.
                 imaging_spec_meta={"abnormal_rate_by_severity": dict(img_spec.get("abnormal_rate_by_severity") or {})},
+            )
+        )
+    return orders
+
+
+def _ed_treatment_orders(
+    patient: PatientProfile,
+    protocol: dict | None,
+    visit_time: datetime,
+    encounter: Encounter,
+    country: str,
+    cond_name: str,
+    indication_codes: list[str],
+    rng: np.random.Generator,
+) -> list[Order]:
+    """The treatment orders of an ED visit: one probability and one order-time draw per item on the visit ``rng``.
+
+    A drug already ordered in the visit is one ordered by this step (the lab
+    and imaging steps order no drug).
+    """
+    orders: list[Order] = []
+    # Issue #1316 / #1328: demographic contraindication gate. Pediatric
+    # Aspirin (Reye's syndrome), pediatric Nitroglycerin, and non-adult-male
+    # Tamsulosin all leaked into ED treatment orders through this loop
+    # before the gate was wired. The gate runs on MEDICATION-classified
+    # entries only; PROCEDURE / THERAPY entries (e.g. "Foley catheter
+    # insertion", "IV normal saline") never carry age/sex contraindications
+    # in the current catalog. Gate rules are declarative
+    # (drug_safety/reference_data/demographic_gates.yaml); adding a new
+    # rule requires no changes to this dispatcher.
+
+    # Treatment orders from protocol — classify via the canonical
+    # treatment_classifier (single source of truth shared with the inpatient
+    # supportive path in modules/order/engine.py; J5 pattern prevention).
+    # Default is MEDICATION; non-drug names route to PROCEDURE or THERAPY.
+    # Issue #1323: locale-aware treatment name — a ``treatment[]`` item may
+    # carry an optional ``locale_name: {jp: "...", us: "..."}`` map that
+    # picks the country-appropriate drug string (e.g. Prednisolone JP /
+    # Prednisone US for the same active corticosteroid). Old entries with
+    # only ``name`` keep working unchanged. Country key mirrors the disease-
+    # yaml supportive[] ``locale_detail`` split in modules/order/engine.py.
+    count("ed.workup.treatment")
+    _tx_country_key = country_slot(country)
+    for i, tx in enumerate((protocol or {}).get("treatment", [])):
+        if rng.random() > tx.get("probability", 1.0):
+            continue
+        if country.upper() in {str(c).upper() for c in tx.get("locale_exclude") or []}:
+            continue  # not marketed in this country (Issue #2136); drawn above to keep the stream
+        _locale_name = tx.get("locale_name") or {}
+        _tx_name = str(_locale_name.get(_tx_country_key) or tx.get("name", ""))
+        _order_type = classify_encounter_treatment(_tx_name)
+        if _order_type == OrderType.MEDICATION:
+            # Issue #2857: a child gets a weight-based dose (or no dose below the drug's minimum age).
+            _ped_name = ed_pediatric_dose_name(_tx_name, patient, encounter, visit_time, country)
+            if _ped_name is None:
+                continue
+            # Issue #3012: a single dose within the country's label (JP ibuprofen 200 mg).
+            _tx_name = within_label(_ped_name, "", country)[0]
+            _active_ed = [m.drug_name for m in (patient.current_medications or []) if m.drug_name] + [
+                str(o.display_name) for o in orders if o.order_type == OrderType.MEDICATION and o.display_name
+            ]
+            if _ed_medication_skipped(
+                _tx_name,
+                patient,
+                indication_codes,
+                _active_ed,
+                encounter.encounter_id,
+                visit_time,
+                cond_name,
+                "ed_treatment",
+                same_drug_reorder=True,
+            ):
+                continue
+        orders.append(
+            Order(
+                order_id=f"ORD-{encounter.encounter_id}-ED-T{i}",
+                patient_id=patient.patient_id,
+                order_type=_order_type,
+                display_name=_tx_name,
+                # Issue #2352: the protocol's declared route; without it the
+                # order fell to the name heuristic, which defaults to PO.
+                route=_ed_order_route(tx) if _order_type == OrderType.MEDICATION else "",
+                urgency="stat",
+                clinical_intent=t("encounter_intent.ed_treatment", "en", intent=tx.get("intent", _tx_name)),
+                # Issue #871: JA display for JP SR reasonCode.text. `tx["intent"]`
+                # or `_tx_name` are kept as-is (may be EN or already-JA
+                # depending on the source); the shell is translated.
+                # Issue #3107: without an authored intent the treatment is named
+                # in Japanese.
+                clinical_intent_ja=t(
+                    "encounter_intent.ed_treatment",
+                    "ja",
+                    intent=treatment_intent_display(tx["intent"], "ja")
+                    if tx.get("intent")
+                    else localize_free_text(_tx_name, "ja"),
+                ),
+                ordered_datetime=clamp_to_window(
+                    visit_time
+                    + timedelta(
+                        minutes=int(rng.normal(ED_TREATMENT_ORDER_OFFSET_MEAN_MIN, ED_TREATMENT_ORDER_OFFSET_STD_MIN))
+                    ),
+                    visit_time,
+                ),
+                ordered_by=encounter.attending_physician_id,
+                status=OrderStatus.PLACED,
             )
         )
     return orders
