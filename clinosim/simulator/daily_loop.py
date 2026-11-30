@@ -63,6 +63,7 @@ from clinosim.modules.diagnosis.engine import update_differential
 from clinosim.modules.disease.localization import archetype_start_entries
 from clinosim.modules.disease.protocol import DiseaseProtocol
 from clinosim.modules.drug_safety.hyperkalemia import PotassiumHold, respond_to_hyperkalemia
+from clinosim.modules.drug_safety.vital_holds import apply_vital_holds
 from clinosim.modules.metabolic.ketoacidosis_resolution import (
     ketoacidosis_resolution_rules,
     ketoacidosis_transition_due,
@@ -170,7 +171,6 @@ from clinosim.simulator.discharge_gate import (
 from clinosim.simulator.lab_pipeline import _run_lab_result_pipeline
 from clinosim.simulator.medication_pipeline import (
     _place_chronic_monitoring_orders,
-    apply_vital_holds,
     generate_prn_administrations,
 )
 from clinosim.simulator.mixed_condition import CoDiseaseCourse

@@ -256,6 +256,7 @@ encounter simulator が直接呼び、`ModuleAuditSpec` も登録していない
 | Clinical course | [`clinosim/modules/clinical_course/engine.py`](../clinical_course/engine.py) | `canonical_state_vars`。 |
 | Discharge rx | [`clinosim/simulator/discharge_rx.py`](../../simulator/discharge_rx.py) | 退院処方に対する同 renal-hold gate。 |
 | Disease protocol 統合 | [`clinosim/modules/disease/protocol.py`](../disease/protocol.py) | load 時に `_validate_*_state_impact` validator を呼ぶ。 |
+| 入院時の腎機能による保留 | [`clinosim/modules/drug_safety/admission_holds.py`](../drug_safety/admission_holds.py) | `renal_thresholds` の `METFORMIN_ADMISSION_HOLD_THRESHOLD` をメトホルミンの入院時保留閾値の fallback にする (Issue #4207)。 |
 
 ## テスト
 

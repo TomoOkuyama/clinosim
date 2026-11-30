@@ -15,9 +15,9 @@ from types import SimpleNamespace
 import numpy as np
 import pytest
 
+from clinosim.modules.drug_safety.admission_holds import renal_medication_rules
 from clinosim.modules.order.engine import enrich_medication_order, parse_dose_string
 from clinosim.modules.order.mar import generate_mar
-from clinosim.simulator.medication_pipeline import renal_medication_rules
 from clinosim.types.encounter import Order, OrderStatus, OrderType
 from clinosim.types.staff import StaffRoster
 

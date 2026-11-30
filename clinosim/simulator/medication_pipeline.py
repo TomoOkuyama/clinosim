@@ -23,14 +23,11 @@ preserves the byte-neutral contract by moving them verbatim.
 
 from __future__ import annotations
 
-import functools
 from collections.abc import Collection, Iterable
 from datetime import datetime, timedelta
-from pathlib import Path
-from typing import Any, Literal, NamedTuple
+from typing import Any
 
 import numpy as np
-from pydantic import BaseModel, ConfigDict, Field
 
 from clinosim.codes.drugs import drug_key, same_drug
 from clinosim.countries import country_slot, lang_for
@@ -39,6 +36,11 @@ from clinosim.locale.free_text import localize_drug_name
 from clinosim.locale.i18n import t
 from clinosim.locale.loader import hold_reason_display, load_medication_hold_reasons, order_test_display
 from clinosim.locale.localized import localized_field
+from clinosim.modules.drug_safety.admission_holds import (
+    metformin_admission_hold_threshold,
+    renal_admission_hold_reason,
+    renal_medication_rules,
+)
 from clinosim.modules.observation.order_routing import lab_analytes, lab_order_targets, placed_lab_analytes
 from clinosim.modules.order.mar_schedule import (
     first_dose_delay_min,
@@ -46,13 +48,9 @@ from clinosim.modules.order.mar_schedule import (
     is_triggered_prn,
     prn_category,
 )
-from clinosim.modules.order.permissive_hypertension import permissive_hold_reason, permissive_windows
 from clinosim.modules.order.route import determine_route
 from clinosim.modules.order.stop_marker import is_stop_marker
-from clinosim.modules.physiology.renal_thresholds import (
-    METFORMIN_ADMISSION_HOLD_THRESHOLD,
-    METFORMIN_RENAL_RESERVE_THRESHOLD,
-)
+from clinosim.modules.physiology.renal_thresholds import METFORMIN_RENAL_RESERVE_THRESHOLD
 from clinosim.modules.renal.aki_response import (
     AkiCourse,
     holds_for_aki,
@@ -67,135 +65,6 @@ from clinosim.types.encounter import (
     VitalSignRecord,
 )
 from clinosim.types.patient import PatientProfile
-
-_VITAL_HOLD_LABELS: dict[str, str] = {"systolic_bp": "SBP", "heart_rate": "HR"}
-
-
-@functools.cache
-def _hold_conditions() -> tuple[dict, ...]:
-    from clinosim.locale.loader import load_chronic_medications
-
-    rules: list[dict] = []
-    for block in load_chronic_medications().values():
-        if isinstance(block, dict):
-            rules.extend(r for r in block.get("hold_conditions") or [] if isinstance(r, dict))
-    return tuple(rules)
-
-
-def metformin_admission_hold_threshold() -> float:
-    """Renal-function threshold for holding metformin on admission, from the
-    Metformin ``hold_conditions`` entry of ``chronic_medications.yaml``
-    (Issue #2296); the code constant is the fallback."""
-    for rule in _hold_conditions():
-        if str(rule.get("drug", "")).lower() == "metformin" and rule.get("field") == "renal_function":
-            return float(rule["threshold"])
-    return METFORMIN_ADMISSION_HOLD_THRESHOLD
-
-
-class RenalMedicationRules(BaseModel):
-    """Schema of ``reference_data/renal_medication_rules.yaml`` (Issue #2956)."""
-
-    model_config = ConfigDict(extra="forbid", frozen=True)
-
-    # Drug (catalog id or name) -> admission action for renal impairment.
-    renal_drugs: dict[str, Literal["hold", "reduce"]] = Field(min_length=1)
-    # The reason recorded when a ``hold`` drug is not ordered at admission
-    # (display table: ``locale/shared/medication_hold_reasons.yaml``).
-    admission_hold_reason: str = Field(min_length=1)
-
-
-@functools.cache
-def renal_medication_rules() -> dict[str, str]:
-    """Drug key (catalog drug_id, ``codes.drugs.drug_key``) -> admission action
-    ("hold" / "reduce") for renal impairment, from
-    ``renal_medication_rules.yaml`` (Issue #2296; keyed by identity, #2377)."""
-    from clinosim.codes.drugs import drug_key
-    from clinosim.datafiles import load_validated_yaml
-
-    data = load_validated_yaml(
-        Path(__file__).resolve().parent / "reference_data" / "renal_medication_rules.yaml", RenalMedicationRules
-    )
-    return {drug_key(str(k)): str(v) for k, v in (data.get("renal_drugs") or {}).items()}
-
-
-@functools.cache
-def renal_admission_hold_reason() -> str:
-    """The reason logged when a renal ``hold`` drug is not ordered at admission
-    (``renal_medication_rules.yaml``, Issue #3641)."""
-    from clinosim.datafiles import load_validated_yaml
-
-    data = load_validated_yaml(
-        Path(__file__).resolve().parent / "reference_data" / "renal_medication_rules.yaml", RenalMedicationRules
-    )
-    return str(data["admission_hold_reason"])
-
-
-def mar_vital_hold_reason(drug_name: str, vitals: Any) -> str | None:
-    """Hold reason ("SBP < 90") when a vital-sign hold parameter in
-    ``chronic_medications.yaml`` applies to ``drug_name``, else None."""
-    if vitals is None or not drug_name:
-        return None
-    for rule in _hold_conditions():
-        field = rule.get("field")
-        if field not in _VITAL_HOLD_LABELS or rule.get("direction") != "below":
-            continue
-        if not same_drug(str(rule.get("drug", "")), drug_name):
-            continue
-        value = getattr(vitals, field, None)
-        threshold = rule.get("threshold")
-        if value is not None and threshold is not None and value < threshold:
-            return f"{_VITAL_HOLD_LABELS[field]} < {threshold}"
-    return None
-
-
-class _LatestVitals(NamedTuple):
-    """The vital signs a dose is judged on (one field per hold parameter)."""
-
-    systolic_bp: float | None
-    heart_rate: float | None
-
-
-def latest_vitals_at(vitals: Iterable[VitalSignRecord], at: datetime, baseline: Any) -> _LatestVitals:
-    """Per hold-parameter field, the latest value recorded at or before ``at``
-    in ``vitals``; the patient's baseline value when none is recorded yet
-    (Issue #3233)."""
-    latest: dict[str, tuple[datetime, float]] = {}
-    for vs in vitals:
-        if vs.timestamp > at:
-            continue
-        for field in _VITAL_HOLD_LABELS:
-            value = getattr(vs, field, None)
-            if value is not None and (field not in latest or vs.timestamp >= latest[field][0]):
-                latest[field] = (vs.timestamp, value)
-    return _LatestVitals(**{f: latest[f][1] if f in latest else getattr(baseline, f, None) for f in _VITAL_HOLD_LABELS})
-
-
-def apply_vital_holds(
-    mars: Iterable[MedicationAdministration],
-    vitals: Iterable[VitalSignRecord],
-    baseline: Any,
-    orders: Iterable[Order] = (),
-) -> None:
-    """Hold the given doses in ``mars`` that a vital-sign hold parameter
-    (``mar_vital_hold_reason``) stops, judged on the latest vital signs
-    recorded before each dose (``latest_vitals_at``; Issue #3233 — formerly
-    the pre-admission baseline, which never changes during the stay). A
-    refused dose, or one already held for another reason, is left as it is.
-    ``orders``: a dose of an antihypertensive is also held while a
-    permissive-hypertension order of ``orders`` is in its window and the
-    latest systolic pressure is below its limit (Issue #3557). Draws nothing."""
-    records = list(vitals)
-    windows = permissive_windows(orders)
-    for mar in mars:
-        if mar.status != "given":
-            continue
-        latest = latest_vitals_at(records, mar.scheduled_datetime, baseline)
-        reason = mar_vital_hold_reason(mar.drug_name, latest) or permissive_hold_reason(
-            mar.drug_name, mar.scheduled_datetime, latest.systolic_bp, windows
-        )
-        if reason:
-            count("drug_safety.vital_hold.applied")
-            mar.status, mar.hold_reason, mar.actual_datetime = "held", reason, None
 
 
 def _log_disease_medication_hold(

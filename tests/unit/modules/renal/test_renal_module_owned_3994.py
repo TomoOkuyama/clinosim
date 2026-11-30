@@ -48,5 +48,5 @@ def test_the_simulator_no_longer_holds_the_renal_code() -> None:
         assert not (simulator / name).exists(), name
     for name in ("renal_antibiotic_dosing.yaml", "aki_response.yaml", "renal_replacement.yaml"):
         assert not (simulator / "reference_data" / name).exists(), name
-    # The MAR hold chain's rules stay until the hold home exists (the design, section 5.1).
-    assert (simulator / "reference_data" / "renal_medication_rules.yaml").exists()
+    # The renal drug list of the admission and discharge holds is drug_safety's (Issue #4207).
+    assert not (simulator / "reference_data" / "renal_medication_rules.yaml").exists()

@@ -4,7 +4,8 @@ from __future__ import annotations
 
 import pytest
 
-from clinosim.simulator import discharge_rx, medication_pipeline
+from clinosim.modules.drug_safety import admission_holds, vital_holds
+from clinosim.simulator import discharge_rx
 from clinosim.types.patient import BaselineVitals
 
 pytestmark = pytest.mark.unit
@@ -23,15 +24,15 @@ pytestmark = pytest.mark.unit
 def test_mar_vital_sign_holds_come_from_chronic_medications(
     drug: str, vitals: BaselineVitals, reason: str | None
 ) -> None:
-    assert medication_pipeline.mar_vital_hold_reason(drug, vitals) == reason
+    assert vital_holds.mar_vital_hold_reason(drug, vitals) == reason
 
 
 def test_admission_and_discharge_share_the_renal_drug_list() -> None:
-    rules = medication_pipeline.renal_medication_rules()
+    rules = admission_holds.renal_medication_rules()
     assert discharge_rx.renal_hold_drugs() == frozenset(rules)
     assert rules["celecoxib"] == "hold" and rules["ibuprofen"] == "hold"
     assert rules["enoxaparin"] == "reduce" and rules["enalapril"] == "reduce"
 
 
 def test_metformin_admission_threshold_is_the_yaml_value() -> None:
-    assert medication_pipeline.metformin_admission_hold_threshold() == 0.4
+    assert admission_holds.metformin_admission_hold_threshold() == 0.4

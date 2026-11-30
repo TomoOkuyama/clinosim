@@ -265,6 +265,7 @@ offset in `ENRICHER_SEED_OFFSETS`.
 | Clinical course | [`clinosim/modules/clinical_course/engine.py`](../clinical_course/engine.py) | `canonical_state_vars`. |
 | Discharge rx | [`clinosim/simulator/discharge_rx.py`](../../simulator/discharge_rx.py) | Same renal-hold gate for discharge medication. |
 | Disease protocol integration | [`clinosim/modules/disease/protocol.py`](../disease/protocol.py) | Calls the `_validate_*_state_impact` validators at load. |
+| Admission renal holds | [`clinosim/modules/drug_safety/admission_holds.py`](../drug_safety/admission_holds.py) | `METFORMIN_ADMISSION_HOLD_THRESHOLD` of `renal_thresholds` is the fallback of the metformin admission hold threshold (Issue #4207). |
 
 ## Testing
 

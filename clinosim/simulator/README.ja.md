@@ -125,6 +125,7 @@ clinosim test-disease bacterial_pneumonia --archetype treatment_resistant -n 5
 - `clinosim.modules.clinical_course.sustained_complication` と `clinosim.modules.clinical_course.terminal_course` (Issue #4188) — 合併症の持続効果 (`SustainedHold`, `start_holds`, `advance_holds`, `inflammation_push_hold`。`daily_loop` が読む) と院内死亡直前の終末期経過 (`apply_terminal_course`, `drop_results_after_death`, `drop_orders_after_death`。`daily_loop._record_terminal_course` と `_drop_orders_after_death` が呼ぶ)。`simulator/` から移した。`vitals_pipeline` は `o2_for`, `o2_target`, `spo2_on_oxygen` を `clinosim.modules.critical_care.oxygen_therapy` から読み、7 つの `TERMINAL_*` 定数は `_daily_loop_thresholds.py` から `clinical_course/_clinical_course_thresholds.py` へ移った。
 - `clinosim.modules.drug_safety` (Issue #4249) — `drugs_yielding_to`、`yield_stop_intent`、`yield_stop_entry`、`canonical_name`、`japanese_display`: `daily_loop._gate_medication_orders` (stay の `run` を受け取るようになった) は、二剤 rule が開始薬のために外す投与中の薬 (`keeps`) と開始薬を照合せず、`_stop_yielding_drugs` は開始が受け入れられたらその薬をマーカーと `switch` の安全スキップ記録で中止する。
 - `clinosim.modules.drug_safety` (Issue #4258) — `drugs_yielding_to`、`yield_stop_entry`: `medication_pipeline.apply_drug_safety_gate_to_orders` は、二剤 rule がそのオーダーのために外す在宅薬 (`keeps`) と入院時オーダーを照合せず、オーダーが受け入れられたらその在宅薬の継続オーダーを置かずに入院時の保留を記録する (`_hold_leaving_continuations`)。
+- `clinosim.modules.drug_safety.admission_holds` と `clinosim.modules.drug_safety.vital_holds` (Issue #4207) — 入院時の腎機能による保留 `renal_medication_rules`、`renal_admission_hold_reason`、`metformin_admission_hold_threshold` (`medication_pipeline._generate_home_medication_orders` が読む。`discharge_rx.renal_hold_drugs` は `renal_medication_rules` を読む) と、バイタルによる投与保留 `apply_vital_holds` (`daily_loop._run_daily_loop` と `unknown_condition._simulate_unknown_condition` が呼ぶ)。`renal_medication_rules.yaml` とともに `medication_pipeline.py` から移した (現在は `drug_safety/reference_data/`)。
 
 ## 定数と設定
 
@@ -301,7 +302,6 @@ CLI サブコマンドハンドラ (12 ファイル):
   reference_data/adl_functional_ceilings.yaml  認知症 CDR 病期による病前 Barthel 上限 (adl_ceiling.py)
   reference_data/chronic_propagation.yaml     慢性疾患の伝播 (helpers.py)
   reference_data/diagnosis_rules.yaml         診断コーディング規則 (diagnosis_rules.py)
-  reference_data/renal_medication_rules.yaml  腎機能別投与規則 (medication_pipeline.py, discharge_rx.py)
   reference_data/sleep_study.yaml             ポリソムノグラフィー結果の AHI 重症度帯 (sleep_study.py)
   reference_data/vasopressor_initiation.yaml  低血圧と輸液後の昇圧薬開始条件 (vasopressor_initiation.py)
   reference_data/vasoactive_weaning.yaml      昇圧薬・強心薬の離脱条件と離脱後の退院判定 (vasoactive_support.py)

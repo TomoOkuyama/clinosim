@@ -52,4 +52,4 @@
 - 日ごとのループは入院日ごとに 1 回 `renal_replacement_step` を呼ぶ。その日の結果に対する高カリウム血症への対応と AKI の経過の後、乳酸の経過の前。初めて適応を認めた日、直近の透析日、その日の透析の Procedure (なければなし) を返し、ループがそれを入院に反映する。透析による state の変化は呼び出しの中で起きる (Issue #4140)。
 
 ### このモジュールに含めないもの
-MAR の保留チェーンと `reference_data/renal_medication_rules.yaml` (`drug_safety` へ)、2 つの呼び出し側の Cockcroft-Gault の入力と端の方針の統一と指示時点での用量決定 (設計 5.1・5.2 節の、後続の別途証明する段階)。
+MAR の保留チェーンと入院時・退院時の腎機能による保留の薬剤一覧 (`drug_safety/reference_data/renal_medication_rules.yaml`。Issue #4207 で `drug_safety` へ移した)、2 つの呼び出し側の Cockcroft-Gault の入力と端の方針の統一と指示時点での用量決定 (設計 5.1・5.2 節の、後続の別途証明する段階)。

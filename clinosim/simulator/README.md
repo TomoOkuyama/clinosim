@@ -129,6 +129,7 @@ Concrete consequences:
 - `clinosim.modules.clinical_course.sustained_complication` and `clinosim.modules.clinical_course.terminal_course` (Issue #4188) — the sustained complication holds (`SustainedHold`, `start_holds`, `advance_holds`, `inflammation_push_hold`, read by `daily_loop`) and the terminal course before an in-hospital death (`apply_terminal_course`, `drop_results_after_death`, `drop_orders_after_death`, called by `daily_loop._record_terminal_course` and `_drop_orders_after_death`), moved from `simulator/`; `vitals_pipeline` reads `o2_for`, `o2_target` and `spo2_on_oxygen` from `clinosim.modules.critical_care.oxygen_therapy`, and the seven `TERMINAL_*` constants left `_daily_loop_thresholds.py` for `clinical_course/_clinical_course_thresholds.py`.
 - `clinosim.modules.drug_safety` (Issue #4249) — `drugs_yielding_to`, `yield_stop_intent`, `yield_stop_entry`, `canonical_name`, `japanese_display`: `daily_loop._gate_medication_orders` (now given the stay's `run`) does not check a started drug against the running drug a pair rule lets go for it (`keeps`), and `_stop_yielding_drugs` stops that drug with a marker and a `switch` safety-skip entry once the start is accepted.
 - `clinosim.modules.drug_safety` (Issue #4258) — `drugs_yielding_to`, `yield_stop_entry`: `medication_pipeline.apply_drug_safety_gate_to_orders` does not check an admission order against a home medication a pair rule lets go for it (`keeps`), and once the order is accepted it does not place that home medication's continuation order and logs its admission hold (`_hold_leaving_continuations`).
+- `clinosim.modules.drug_safety.admission_holds` and `clinosim.modules.drug_safety.vital_holds` (Issue #4207) — the admission renal holds `renal_medication_rules`, `renal_admission_hold_reason` and `metformin_admission_hold_threshold` (read by `medication_pipeline._generate_home_medication_orders`; `discharge_rx.renal_hold_drugs` reads `renal_medication_rules`) and the vital-sign dose holds `apply_vital_holds` (called by `daily_loop._run_daily_loop` and `unknown_condition._simulate_unknown_condition`), moved from `medication_pipeline.py` with `renal_medication_rules.yaml` (now `drug_safety/reference_data/`).
 
 ## Constants and configuration
 
@@ -318,7 +319,6 @@ Reference data (`reference_data/`, 16 YAMLs):
   reference_data/adl_functional_ceilings.yaml  premorbid Barthel ceiling by dementia CDR stage (adl_ceiling.py)
   reference_data/chronic_propagation.yaml     chronic-condition propagation (helpers.py)
   reference_data/diagnosis_rules.yaml         diagnosis-coding rules (diagnosis_rules.py)
-  reference_data/renal_medication_rules.yaml  renal dosing rules (medication_pipeline.py, discharge_rx.py)
   reference_data/sleep_study.yaml             AHI severity bands of the polysomnography result (sleep_study.py)
   reference_data/vasopressor_initiation.yaml  starting a vasopressor from low pressure after fluids (vasopressor_initiation.py)
   reference_data/vasoactive_weaning.yaml      vasopressor / inotrope weaning and the discharge gate after it (vasoactive_support.py)

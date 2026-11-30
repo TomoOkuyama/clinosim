@@ -282,7 +282,7 @@ def test_simulator_models_forbid_unknown_keys_and_are_frozen() -> None:
     [
         "chronic_propagation.yaml",
         "diagnosis_rules.yaml",
-        "renal_medication_rules.yaml",
+        "sleep_study.yaml",
     ],
 )
 def test_guard_sees_the_simulator_reference_yamls(name: str) -> None:
