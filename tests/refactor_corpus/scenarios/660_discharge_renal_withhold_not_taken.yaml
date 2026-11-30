@@ -1,0 +1,17 @@
+# The renal withhold of a planned discharge drug is a documented decision
+# (Issue #4266): a Japanese patient with atrial fibrillation whose creatinine
+# clearance at discharge is below 15 mL/min, at which the edoxaban package
+# insert contraindicates the drug, had only heparin in hospital; the planned
+# edoxaban is left off and the hold is logged although the drug was never
+# started (rule discharge-renal-withhold), and the discharge summary states it.
+# Three very old patients with stage 5 chronic kidney disease so that one is
+# below 15 mL/min (seed 42; the patients of scenario 491).
+id: discharge_renal_withhold_not_taken
+countries: [JP]
+disease: atrial_fibrillation_rvr
+severity: moderate
+count: 3
+patient: {age: 95, sex: M, chronic_conditions: [N18.5]}
+expect:
+  JP:
+    - renal.discharge_dose.withheld_not_taken
