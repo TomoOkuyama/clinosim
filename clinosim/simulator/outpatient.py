@@ -630,13 +630,14 @@ def _resume_held_medications(patient: PatientProfile, visit_date: datetime) -> N
     protocol's ``resume`` rule): the drug with its home regimen becomes a
     current medication again, so the renewal prescription carries it, and the
     hold ends on the visit day with the outcome ``resumed``. A drug the
-    patient's active allergies rule out is not restarted (the hold stays
-    open). Draws nothing."""
+    patient's active allergies rule out, or one whose class
+    (``held_drug_keys``) the patient takes already, is not restarted (the
+    hold stays open). Draws nothing."""
     import dataclasses
 
     from clinosim.codes.drugs import drug_key
     from clinosim.modules import drug_safety
-    from clinosim.modules.disease.discharge_holds import resumption_due
+    from clinosim.modules.disease.discharge_holds import held_drug_keys, resumption_due
 
     day = visit_date.date()
     for hold in patient.held_medications:
@@ -647,8 +648,11 @@ def _resume_held_medications(patient: PatientProfile, visit_date: datetime) -> N
             count("held_medication.resume.allergy_blocked")
             continue
         taking = {drug_key(m.drug_name) for m in patient.current_medications if m.drug_name}
-        if drug_key(med.drug_name) not in taking:
-            patient.current_medications = [*patient.current_medications, dataclasses.replace(med)]
+        if held_drug_keys(hold) & taking:
+            # Another drug of the held class is taken already: no second one.
+            count("held_medication.resume.class_already_taken")
+            continue
+        patient.current_medications = [*patient.current_medications, dataclasses.replace(med)]
         hold.ended_on = day
         hold.outcome = "resumed"
         count("held_medication.resumed")

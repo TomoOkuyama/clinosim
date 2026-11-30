@@ -338,7 +338,7 @@ CLI サブコマンドハンドラ (12 ファイル):
 
 救急のオーダー (検査、画像、治療)、入院時のワークアップオーダー、併存疾患のオーダーの時刻は、`encounter.timing.place_in_window` で受診の期間 (window) の中に置く (Issue #4202。`clamp` 方針は、抽選した時刻が期間の始点より前なら抽選の後で始点に留め、`encounter.window.clamped` として数える)。救急経由の入院では、ED ブリッジ Encounter の id を `triage.engine.ed_bridge_encounter_id` で記録する。
 
-入院の人物への書き戻し(`helpers._deactivate_to_layer1`)は現在の服用薬を退院処方で置き換え、`_note_held_medications`(Issue #4243)で、入院の疾患プロトコルが退院時に保留した在宅薬(`disease.discharge_holds.held_home_medications`)をそれぞれ `HeldMedication` として `PersonRecord.held_medications` に残し、キャッシュ済みのすべてのプロファイルに同期する。新しい処方がその薬を含む保留中の項目は退院日で終わる(`held_medication.recorded`、`held_medication.ended.prescribed`)。後の年のプロファイルは保留中の薬を除く(`patient.activator`、`held_medication.kept_off.derived`、Issue #4288)。乱数は引かない。
+入院の人物への書き戻し(`helpers._deactivate_to_layer1`)は現在の服用薬を退院処方で置き換え、`_note_held_medications`(Issue #4243)で、入院の疾患プロトコルが退院時に保留した在宅薬(`disease.discharge_holds.held_home_medications`)をそれぞれ `HeldMedication` として `PersonRecord.held_medications` に残し、キャッシュ済みのすべてのプロファイルに同期する。新しい処方がその薬を含む保留中の項目は退院日で終わる(`held_medication.recorded`、`held_medication.ended.prescribed`)。新しい処方が保留の覆うクラスの別の薬を含むときも保留は終わる(`disease.discharge_holds.held_drug_keys`、Issue #4288)。後の年のプロファイルは保留中の項目が覆う薬をすべて除く(`patient.activator`、`held_medication.kept_off.derived`、Issue #4288)。乱数は引かない。
 
 外来の継続処方は保留した在宅薬を規則で再開する(Issue #4288)。処方を継続する受診で、`outpatient._resume_held_medications` は保留中の項目ごとに `disease.discharge_holds.resumption_due` に問い合わせる(保留したプロトコルの `resume` 規則: 脳出血の在宅抗凝固薬は、心房細動があれば入院初日から 49 日後)。再開する薬は在宅の用法用量で再び現在の服用薬になり、`_renewal_prescription` がそれを処方に載せ、保留は受診日に結果 `resumed` で終わる(`held_medication.resumed`。有効なアレルギーが除外する薬は保留を続ける、`held_medication.resume.allergy_blocked`)。乱数は引かない。
 

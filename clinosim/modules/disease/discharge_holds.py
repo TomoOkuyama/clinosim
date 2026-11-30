@@ -54,6 +54,27 @@ def held_home_medications(protocol: Any, home_medications: Iterable[Any], prescr
     return out
 
 
+def held_drug_keys(hold: Any) -> frozenset[str]:
+    """The drug keys a held medication (``HeldMedication`` or dict) covers
+    (Issue #4288): every drug of the discharge-hold entry of its protocol
+    (``reason``) that names its drug, the class held together (all oral
+    anticoagulants after an intracerebral hemorrhage); the drug alone when
+    no protocol entry names it."""
+    from clinosim.modules.disease import known_disease_ids
+    from clinosim.modules.disease.protocol import load_disease_protocol
+
+    key = drug_key(str(_o(_o(hold, "medication", None), "drug_name", "") or ""))
+    reason = str(_o(hold, "reason", "") or "")
+    protocol = load_disease_protocol(reason) if reason in known_disease_ids() else None
+    for entry in _o(protocol, "medication_holds", None) or []:
+        if not entry.get("applies_at_discharge", False):
+            continue
+        keys = {k for d in entry.get("drugs", []) or [] if (k := drug_key(str(d)))}
+        if key in keys:
+            return frozenset(keys)
+    return frozenset({key}) if key else frozenset()
+
+
 def hold_resume_rule(protocol: Any, drug_name: str) -> HoldResumeSpec | None:
     """The ``resume`` rule of ``protocol``'s discharge hold of ``drug_name``
     (the first ``applies_at_discharge`` entry that names the drug), ``None``

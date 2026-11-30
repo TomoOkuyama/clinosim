@@ -136,3 +136,16 @@ def test_cif_writes_the_held_list_only_when_there_is_one() -> None:
     ]
     (row,) = cif_record_dict(_discharged_record(patient, [STATIN_ITEM]))["patient"]["held_medications"]
     assert row["medication"]["drug_name"] == "Apixaban" and row["reason"] == "hemorrhagic_stroke"
+
+
+def test_a_later_discharge_with_another_drug_of_the_held_class_ends_the_hold() -> None:
+    """Issue #4288: the hold covers the drugs its protocol entry holds
+    together; a later discharge prescription with another anticoagulant ends
+    the apixaban hold (the patient is anticoagulated again)."""
+    person = _person()
+    _write_back_stay(person, "hemorrhagic_stroke", [STATIN_ITEM])
+    edoxaban = {"drug_name": "Edoxaban", "dose": "60mg", "route": "PO", "frequency": "daily", "duration_days": 28}
+    later = datetime(2026, 3, 7, 10, 0)
+    _write_back_stay(person, "pulmonary_embolism", [STATIN_ITEM, edoxaban], enc="ENC-T-4243-2", discharge=later)
+    (held,) = person.held_medications
+    assert (held.ended_on, held.outcome) == (date(2026, 3, 7), "prescribed")
