@@ -450,7 +450,7 @@ drugs:
         # ワルファリンカリウムとして、通常1～5mg1日1回である。」, resolved to its
         # starting (lower) end, 1 mg, by the dose-range rule (Issue #3265), the
         # same warfarin rule as the stroke plan. The INR target is the entry's
-        # instruction, not its dose (the discharge item does not carry it yet).
+        # instruction, not its dose (the discharge item carries it, Issue #4293).
         dose: "1-5mg PO daily"
         instruction:
           en: "Titrate to INR 2.0-3.0 (1.5-2.5 if age >= 70)"
