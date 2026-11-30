@@ -1414,7 +1414,9 @@ def _apply_antithrombotic_plan(stay: _Stay, run: _Run, day: int) -> None:
                 order_set="",
             )
         )
-    run.orders.extend(_gate_medication_orders(stay, starts, when, active, run))
+    gated = _gate_medication_orders(stay, starts, when, active, run)
+    count("antithrombotic_plan.started_after_stop", when=bool(stops and gated))
+    run.orders.extend(gated)
 
 
 def _escalate_treatment(stay: _Stay, run: _Run, day: int) -> None:
