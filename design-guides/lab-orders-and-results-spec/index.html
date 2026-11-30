@@ -2504,6 +2504,11 @@
 <td><code>physiology/engine.py</code> (<code>lipid_panel</code>, <code>patient_lipid_panel</code>), <code>health_checkup/engine.py::_derive_checkup_values</code></td>
 <td><code>tests/unit/test_checkup_ldl_lipid_state_2941.py</code></td>
 </tr>
+<tr>
+<td>A stop marker that ends a drug's course (the course view, <code>order/medication_course.py::medication_courses_in_time_order</code>) ends its effect on lab values after the drug's washout, not at the stop: the drug stays in the in-effect list from the stop day until <code>washout_days</code> days later and then leaves it (its home medication entry too, until a new course of it begins), and its effect falls linearly from full on the stop day to none at the end of the washout, so the INR returns toward the patient's baseline over the washout. Warfarin: 5 days (FDA label, "the anticoagulant effects of warfarin sodium may persist for about 2 to 5 days" after discontinuation; the JP package insert states no duration). A drug without a washout keeps its effect after a stop. The simulator and the FHIR reference range read the same decision.</td>
+<td><code>observation/engine.py</code> (<code>medications_in_effect</code>, <code>remaining_effect_after_stop</code>, <code>medication_effect_washout_days</code>), <code>physiology/engine.py::medication_flags_from_context</code> (<code>warfarin_effect</code>) and <code>_add_pt_inr</code>; data <code>observation/reference_data/medication_effect_washout.yaml</code></td>
+<td><code>tests/unit/observation/test_in_effect_honours_stops_4178.py</code></td>
+</tr>
 </tbody>
 </table>
 <h2 id="3-identity-and-panels">3. Identity and panels<a class="headerlink" href="#3-identity-and-panels" title="Permanent link">&para;</a></h2>

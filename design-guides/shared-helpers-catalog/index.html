@@ -3285,6 +3285,10 @@
 <td><code>clinosim/modules/clinical_course/complication_handlers/__init__.py</code> <code>complication_discharge_effects(orders, patient, country, *, discharge_time, weight_kg, active_drugs)</code>; <code>clinosim/types/complication_discharge.py</code> <code>ComplicationDischargeEffects</code></td>
 <td>What the stay's complications decide for the discharge prescription, as one value (Issue #4201): the entries it adds, the drug classes it rules out and spares, and the home anticoagulants a bleed held; each complication action handler with a <code>discharge_effects</code> contributes, in registry order. <code>build_discharge_rx(complication_effects=)</code> reads it; never recompute its parts in the simulator.</td>
 </tr>
+<tr>
+<td><code>clinosim/modules/observation/engine.py</code> <code>remaining_effect_after_stop(drug_id, medication_orders, admission_date, current_day)</code> / <code>medication_effect_washout_days()</code></td>
+<td>The share of a drug's effect on lab values left on a day of a stay after a stop marker ended its course, over the drug's washout (Issue #4178).</td>
+</tr>
 </tbody>
 </table>
 <h2 id="8-fhir-building-layer-4">8. FHIR building (Layer 4)<a class="headerlink" href="#8-fhir-building-layer-4" title="Permanent link">&para;</a></h2>

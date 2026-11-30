@@ -3130,6 +3130,10 @@
 <td><code>clinosim/modules/clinical_course/complication_handlers/__init__.py</code> <code>complication_discharge_effects(orders, patient, country, *, discharge_time, weight_kg, active_drugs)</code>、<code>clinosim/types/complication_discharge.py</code> <code>ComplicationDischargeEffects</code></td>
 <td>入院中の合併症が退院処方について決めることを 1 つの値として求める (Issue #4201)。処方に加える項目、除外するクラスと除外しないクラス、出血で保留した在宅の抗凝固薬。<code>discharge_effects</code> を持つ合併症アクション handler が registry の順に寄与する。<code>build_discharge_rx(complication_effects=)</code> がこれを読む。simulator でその部分を計算し直さない。</td>
 </tr>
+<tr>
+<td><code>clinosim/modules/observation/engine.py</code> <code>remaining_effect_after_stop(drug_id, medication_orders, admission_date, current_day)</code> / <code>medication_effect_washout_days()</code></td>
+<td>中止マーカーでコースが終わった薬について、入院中のある日に残っている検査値への作用の割合 (washout の間、Issue #4178)。</td>
+</tr>
 </tbody>
 </table>
 <h2 id="8-fhir-の組み立て-layer-4">8. FHIR の組み立て (Layer 4)<a class="headerlink" href="#8-fhir-の組み立て-layer-4" title="Permanent link">&para;</a></h2>
