@@ -61,6 +61,7 @@ from clinosim.simulator.encounter_setup import (
     finalize_encounter,
 )
 from clinosim.simulator.medication_pipeline import allergy_blocked
+from clinosim.simulator.outpatient_oncology import chemo_cycle, radiation_therapy
 from clinosim.simulator.outpatient_order_timing import outpatient_order_time
 from clinosim.simulator.perinatal import epds_screening_cutoff, sample_epds_score
 from clinosim.simulator.sleep_study import sleep_study_result_order
@@ -283,14 +284,6 @@ def _sample_ambulatory_visit_length_minutes(
         sample = hi - math.sqrt((1.0 - u) * (hi - lo) * (hi - mode))
     minutes = int(round(sample))
     return max(1, minutes)
-
-
-def radiation_therapy_code(country: str) -> str:
-    """Billing code of an external-beam radiation-therapy session for ``country``
-    (``_radiation_therapy`` in ``chronic_followup.yaml``; Issue #2200)."""
-
-    cfg = load_chronic_followup().get("_radiation_therapy") or {}
-    return str(country_procedure_code(country, {"k-codes": cfg.get("jp_code"), "cpt": cfg.get("us_code")}) or "")
 
 
 def _visit_chief_complaint(
@@ -1092,209 +1085,6 @@ def _followup_procedures(
     return procedures_list
 
 
-def _chemo_cycle(
-    patient: PatientProfile,
-    spec: dict,
-    visit_type: str,
-    encounter: Encounter,
-    visit_date: datetime,
-    country: str,
-    department_id: str,
-    roster: StaffRoster,
-    rng: np.random.Generator,
-    opd_nurse_id: str,
-) -> tuple[list, list[Order], list]:
-    """The chemo visit's procedure, per-cycle drug orders and administrations."""
-    procedures_list: list = []
-    orders: list[Order] = []
-
-    # Issue #957 Tier-3-A: chemotherapy administration Procedure emit +
-    # per-cycle drug MedicationRequest (Order) + MedicationAdministration
-    # for chemo_visit encounters. Fires unconditionally (every chemo cycle
-    # visit administers chemo). Uses the JP/US billing code from
-    # ``chemo_regimens.yaml::procedure`` block for the Procedure resource;
-    # the per-cycle drugs come from ``chemo_regimens.yaml::regimens.<name>
-    # .cycle_orders`` (Day-1 IV agents).
-    chemo_mars: list = []
-    if visit_type == "chemo_visit" and spec.get("chemo_regimen"):
-        count("outpatient.chemo_cycle.given")
-        from clinosim.types.encounter import MedicationAdministration
-        from clinosim.types.procedure import ProcedureRecord
-
-        # Issue #3568: the administration procedure follows the regimen's route
-        # (``chemo_regimens.yaml`` ``administration``); an oral regimen has none,
-        # the patient takes the drug at home.
-        _chemo_proc = spec.get("chemo_procedure") or {}
-        _chemo_start = visit_date + timedelta(minutes=OUTPATIENT_LAB_ORDER_OFFSET_MIN)
-        _pretreatment = spec.get("pretreatment") or {}
-        if _pretreatment.get("result_minutes"):
-            # Dosing waits for the pre-treatment blood count.
-            _chemo_start = visit_date + timedelta(
-                minutes=float(_pretreatment["result_minutes"])
-                + float(_pretreatment.get("dosing_after_result_minutes") or 0)
-            )
-        if _chemo_proc:
-            _chemo_code_jp = str(_chemo_proc.get("jp_code") or "")
-            _chemo_code_us = str(_chemo_proc.get("us_code") or "")
-            _chemo_dur_min = int(_chemo_proc.get("duration_minutes") or 60)
-            _chemo_code = country_procedure_code(country, {"k-codes": _chemo_code_jp, "cpt": _chemo_code_us})
-            procedures_list.append(
-                ProcedureRecord(
-                    procedure_id=f"PROC-{patient.patient_id}-CHEMO-{encounter.encounter_id[:8]}",
-                    patient_id=patient.patient_id,
-                    encounter_id=encounter.encounter_id,
-                    procedure_type=str(_chemo_proc.get("procedure_type") or "chemotherapy_administration"),
-                    procedure_code=_chemo_code,
-                    procedure_code_jp=_chemo_code_jp,
-                    procedure_code_us=_chemo_code_us,
-                    start_datetime=_chemo_start,
-                    end_datetime=_chemo_start + timedelta(minutes=_chemo_dur_min),
-                    primary_surgeon_id=encounter.attending_physician_id,
-                    anesthesia_type=str(_chemo_proc.get("anesthesia") or ""),
-                )
-            )
-
-        # Per-cycle drug Order (MedicationRequest) + MedicationAdministration.
-        # Each drug on the regimen's ``cycle_orders`` list produces one Order
-        # (order_type=MEDICATION) and one MedicationAdministration record
-        # tied to the same encounter. The nurse assignment mirrors the
-        # inpatient MAR path (medication_administration / department).
-        chemo_admin_nurse = assign_staff("medication_administration", department_id, roster, rng).get(
-            "administering_nurse", opd_nurse_id
-        )
-        _cycle_orders = spec.get("chemo_regimen", {}).get("cycle_orders") or []
-        _oral_at_home = spec.get("chemo_regimen", {}).get("administration") == "oral"
-        for _i, _drug in enumerate(_cycle_orders):
-            if not isinstance(_drug, dict):
-                continue
-            # META #1804 Phase 2.c: prefer catalog resolve_drug when the
-            # cycle order carries drug_id; fall back to legacy drug /
-            # drug_ja fields for entries not yet migrated
-            # (Nab-paclitaxel SBD-formulation, BCG non-RXNORM-IN).
-            _drug_id = str(_drug.get("drug_id") or "")
-            if _drug_id:
-                from clinosim.codes.drugs import resolve_drug
-
-                _rec = resolve_drug(_drug_id)
-                _drug_name = _rec.names.get("en", "") or ""
-                _drug_ja = _rec.names.get("ja", "") or _drug_name
-            else:
-                from clinosim.codes.drugs import drug_display
-
-                _drug_name = str(_drug.get("drug") or "")
-                _drug_ja = drug_display(_drug_name, "ja") or _drug_name
-            if not _drug_name:
-                continue
-            _dose = str(_drug.get("dose") or "")
-            _route = str(_drug.get("route") or "IV")
-            _order_id = f"ORD-{encounter.encounter_id}-CHEMO-M{_i:02d}"
-            _admin_time = _chemo_start + timedelta(minutes=_i * 5)  # stagger 5-min per drug
-            _order = Order(
-                order_id=_order_id,
-                encounter_id=encounter.encounter_id,
-                patient_id=patient.patient_id,
-                order_type=OrderType.MEDICATION,
-                display_name=_drug_name,
-                urgency="routine",
-                clinical_intent=t("encounter_intent.chemo_cycle", "en", drug=_drug_name, dose=_dose).strip(),
-                clinical_intent_ja=t(
-                    "encounter_intent.chemo_cycle",
-                    "ja",
-                    drug=_drug_ja or _drug_name,
-                    dose=localize_dose_text(_dose, "ja"),
-                ).strip(),
-                ordered_datetime=visit_date + timedelta(minutes=OUTPATIENT_LAB_ORDER_OFFSET_MIN),
-                ordered_by=encounter.attending_physician_id,
-                status=OrderStatus.RESULTED,
-                dose_text_en=_dose,
-                # Issue #3107: the dose text in Japanese wording.
-                dose_text_ja=localize_dose_text(_dose, "ja"),
-                route=_route,
-                frequency="once",
-                frequency_per_day=1,
-                duration_days=1,
-            )
-            # Issue #1331: also populate structured dose_quantity /
-            # dose_unit from the ``chemo_regimens.yaml`` dose string
-            # (e.g. "85mg/m2" → 85 + "mg/m2"). Falls silently through
-            # for dose strings the parser cannot handle (Carboplatin
-            # "AUC5", 5-FU compound "400mg/m2 bolus + 2400mg/m2/46h",
-            # BCG "1 vial ..."), so those keep the pre-1331 text-only
-            # emit — no regression for un-parseable doses. The FHIR
-            # emit path picks up ``doseQuantity`` from these fields
-            # via ``clinosim.codes.ucum.ucum_quantity``.
-            enrich_medication_order(_order, dose_str=_dose)
-            orders.append(_order)
-            # Issue #2750: the administration records the absolute amount given
-            # (per-m² dose x body surface area); the order keeps the prescribed dose.
-            from clinosim.modules.order.absolute_dose import absolute_dose
-
-            _given = absolute_dose(
-                _order.dose_quantity, _order.dose_unit, patient.height_cm, patient.weight_kg, text=_dose
-            )
-            if _oral_at_home:
-                # An oral regimen is dispensed at the visit and taken at home:
-                # the order is the record, there is no administration to chart.
-                continue
-            chemo_mars.append(
-                MedicationAdministration(
-                    order_id=_order_id,
-                    drug_name=_drug_name,
-                    scheduled_datetime=_admin_time,
-                    actual_datetime=_admin_time,
-                    status="given",
-                    dose=f"{_given[0]:g}{_given[1]}" if _given else _dose,
-                    route=_route,
-                    administered_by=chemo_admin_nurse,
-                )
-            )
-
-    return procedures_list, orders, chemo_mars
-
-
-def _radiation_therapy(
-    patient: PatientProfile, spec: dict, chronic_code: str, encounter: Encounter, visit_date: datetime, country: str
-) -> list:
-    procedures_list: list = []
-
-    # Issue #957 slice 3: radiation-therapy Procedure emit for cancer
-    # follow-up encounters flagged ``radiation_therapy_eligible: true``.
-    # Fires per chronic-followup visit; the visit's ``ev_rng`` (already
-    # consumed for labs) is not re-used here — instead we key off a
-    # deterministic sub-rng from the encounter id so downstream RNG is
-    # untouched (feedback_rng_neutral_additive_field pattern).
-    if chronic_code and spec.get("radiation_therapy_eligible"):
-        from clinosim.seeding import radiation_therapy_seed
-        from clinosim.types.procedure import ProcedureRecord
-
-        _rt_rng = determinism.default_rng(radiation_therapy_seed(encounter.encounter_id))
-        # Fire on ~40 % of follow-up visits (approximate: active RT course
-        # is a subset of the follow-up window, real cadence is 5x/week for
-        # 5-7 weeks then off, folded into a per-visit probability here).
-        _rt_cfg = load_chronic_followup().get("_radiation_therapy") or {}
-        if _rt_rng.random() < float(_rt_cfg.get("visit_probability", 0.4)):
-            count("outpatient.radiation_therapy.given")
-            _rt_code = radiation_therapy_code(country)
-            _rt_start = visit_date + timedelta(minutes=OUTPATIENT_LAB_ORDER_OFFSET_MIN)
-            procedures_list.append(
-                ProcedureRecord(
-                    procedure_id=f"PROC-{patient.patient_id}-RT-{encounter.encounter_id[:8]}",
-                    patient_id=patient.patient_id,
-                    encounter_id=encounter.encounter_id,
-                    procedure_type="radiation_therapy",
-                    procedure_code=_rt_code,
-                    procedure_code_jp=str(_rt_cfg.get("jp_code") or ""),
-                    procedure_code_us=str(_rt_cfg.get("us_code") or ""),
-                    start_datetime=_rt_start,
-                    end_datetime=_rt_start + timedelta(minutes=int(_rt_cfg.get("duration_minutes", 20))),
-                    primary_surgeon_id=encounter.attending_physician_id,
-                    anesthesia_type=str(_rt_cfg.get("anesthesia") or ""),
-                )
-            )
-
-    return procedures_list
-
-
 def _visit_imaging_orders(
     patient: PatientProfile, spec: dict, encounter: Encounter, visit_date: datetime
 ) -> list[Order]:
@@ -1505,12 +1295,12 @@ def _simulate_outpatient_visit(
         patient, spec, encounter, visit_date, department_id, roster, rng, opd_nurse_id
     )
     orders.extend(sedation_orders)
-    chemo_procedures, chemo_orders, chemo_mars = _chemo_cycle(
+    chemo_procedures, chemo_orders, chemo_mars = chemo_cycle(
         patient, spec, visit_type, encounter, visit_date, country, department_id, roster, rng, opd_nurse_id
     )
     procedures_list.extend(chemo_procedures)
     orders.extend(chemo_orders)
-    procedures_list.extend(_radiation_therapy(patient, spec, chronic_code, encounter, visit_date, country))
+    procedures_list.extend(radiation_therapy(patient, spec, chronic_code, encounter, visit_date, country))
     # Issue #2863: a visit that includes a procedure lasts until it is done.
     extend_visit_to_procedures(encounter, procedures_list)
 

@@ -165,6 +165,7 @@ clinosim/simulator/
                          reference_data/oral_intake.yaml)
   outpatient_order_timing.py  外来オーダーを受診時間内に置く時刻: 10 分後を短い受診では受診時間の一定割合で頭打ちにする (Issue #3918;
                          reference_data/outpatient_order_timing.yaml)
+  outpatient_oncology.py   外来受診の腫瘍治療ステップ: 化学療法サイクル (手技・薬剤オーダー・投与記録) と放射線治療 (Issue #4198)
   stroke_onset.py        急性脳卒中入院の最終健常確認時刻: 来院時刻からハッシュで引いた発症から来院までの
                          時間を引く。乱数ストリームは消費しない (Issue #3558;
                          reference_data/stroke_onset_to_arrival.yaml)

@@ -6,7 +6,7 @@ import pytest
 
 from clinosim.codes import lookup
 from clinosim.locale.loader import load_chronic_followup
-from clinosim.simulator.outpatient import radiation_therapy_code
+from clinosim.simulator.outpatient_oncology import radiation_therapy_code
 
 pytestmark = pytest.mark.unit
 
