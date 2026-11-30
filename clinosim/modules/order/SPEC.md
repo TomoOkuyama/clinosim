@@ -444,6 +444,10 @@ def expand_medication_schedule(med_order: Order, encounter: Encounter) -> list[M
     return events
 ```
 
+### Medication course view (Issue #4187)
+
+`medication_course.py` answers "which order still gives this drug" from one encounter's order list, in list order, without writing an order or drawing a number. Only placed medication orders are read. A placed order starts the course of its drug or joins the drug's running course (the later order is the one that gives it); a `DISCONTINUE: <drug>` stop marker, read through `stop_marker.py`, ends the drug's running course, and a marker of a drug with no running course ends nothing. Two references are the same drug when `codes.drugs.same_drug` holds (equal non-empty `drug_key`), so a course is keyed by `drug_key`. `medication_courses(orders)` returns the courses (`MedicationCourse` in `clinosim/types/medication_course.py`: `drug_id`, `orders` / `order_ids`, `start`, `stop`); `running_order(orders, drug)` is the last order of the drug's course that no marker ended; `has_placed_order(orders, drug)` is the different question whether any placed order of the drug exists, markers not considered. Every marker seen counts `stop_marker.running_order.marker_seen`. The view is not a `TemporalStatePeriod` (AD-71). Time-based questions (running at a time, stopped between two times) are added when a consumer needs them.
+
 ---
 
 ## Open Questions

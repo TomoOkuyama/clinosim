@@ -233,6 +233,13 @@ from clinosim.modules.order.permissive_hypertension import permissive_hold_reaso
 
 # Per-country label dose limits (Issue #3012)
 from clinosim.modules.order.label_dose import within_label  # (name, frequency, country) -> (name, frequency) within the label
+
+# Medication courses of one encounter's orders: which order still gives a drug (Issue #4187)
+from clinosim.modules.order.medication_course import (
+    medication_courses,                 # (orders) -> list[MedicationCourse] (clinosim.types.medication_course): drug_id, orders / order_ids, start, stop | None, in order placed
+    running_order,                      # (orders, drug) -> the latest placed order of the drug that no later stop marker ended, None when there is none
+    has_placed_order,                   # (orders, drug) -> whether any placed order of the drug exists, stop markers not considered
+)
 ```
 
 ## Determinism
@@ -410,7 +417,7 @@ from clinosim.modules.order.label_dose import within_label  # (name, frequency, 
 - **Drugs-section pointer lines** (`drugs_section_pointer_phrases` in the same file, `engine.is_drugs_section_pointer`; Issue #3596): a supportive line whose detail holds one of these phrases ("... (see drugs section)") only points to the protocol's `drugs` section, so `place_admission_orders` does not turn it into a drug order (it would have named one alternative with a defaulted PO route); the drug, dose and route come from the patient's country entry in `drugs.first_line`.
 - **Supportive lines that name a drug** (Issue #3917): a supportive type in `MEDICATION_TYPE_HINTS` becomes a medication order (`stress_ulcer_prophylaxis`: famotidine injection 20 mg IV q12h x7 days, renally adjusted by `renal_antibiotic_dosing.yaml`). A line that names a catalogue drug and stays a therapy order must name a first-line drug of the protocol (a care-plan restatement, e.g. appendicitis `antibiotic_prophylaxis`) or be a listed non-prescription; `tests/unit/order/test_sepsis_stress_ulcer_order_3917.py` guards this over every protocol.
 - **One order per ingredient** (Issue #3915): a supportive medication is not ordered when a medication order of the same ingredient (drug catalogue identity) is already placed, the first-line drug or an earlier supportive line; the first order stays (`engine._ingredient_already_ordered`). The COPD exacerbation protocol therefore orders its corticosteroid once, from `drugs.first_line`.
-- **Archetype stop markers** (`daily_loop._stop_archetype_medications`; Issue #3596): `treatment_modifications.<day>.stop` is not keyed by country, so a `DISCONTINUE: <drug>` marker is written only when the stay has a running order of that drug (`_running_order`); a stop of a drug the country's regimen never gave (cefmetazole in a US stay) and a repeated stop of an already stopped drug write nothing. No random draw.
+- **Archetype stop markers** (`daily_loop._stop_archetype_medications`; Issue #3596): `treatment_modifications.<day>.stop` is not keyed by country, so a `DISCONTINUE: <drug>` marker is written only when the stay has a running order of that drug (`medication_course.running_order`); a stop of a drug the country's regimen never gave (cefmetazole in a US stay) and a repeated stop of an already stopped drug write nothing. No random draw.
 - **Via-ED order times** (Issue #3434): for a patient admitted through the ED
   the simulator passes `ed_period=(ED arrival, admission)` (the ED phase is
   `[admission - admitted_ed_stay(), admission]`) to `place_admission_orders`
@@ -450,6 +457,7 @@ clinosim/modules/order/
   maintenance_iv_fluid.py            stop of the admission maintenance IV-fluid order (Issue #3409, #3999)
   permissive_hypertension.py         permissive-hypertension order window and the antihypertensive hold (Issue #3557, #3999)
   label_dose.py                      within_label — per-country label dose limits (Issue #3012)
+  medication_course.py               medication_courses + running_order + has_placed_order — the course view of one encounter's orders (Issue #4187)
   audit.py                           AD-60 audit plug-in (per-module) — 7-check lift_firing_proof + basedon_coverage
   _lab_result_timing.py              STAT / routine / night-shift constants (Issue #637)
   _imaging_result_timing.py          scheduling + reporting delay constants (Issue #637)
