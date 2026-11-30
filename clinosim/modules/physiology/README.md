@@ -80,6 +80,7 @@ from clinosim.modules.physiology.engine import (
                                       #  hba1c_latent=None, ldl_reduction=0.0) -> dict[analyte, float]
     lipid_panel,                      # (sex, has_diabetes, has_dyslipidemia, ldl_reduction=0.0) -> {"TC", "HDL", "TG", "LDL"}
     patient_lipid_panel,              # (patient) -> lipid_panel(...) from home medications (health checkup)
+    baseline_creatinine,              # (patient) -> float | None — the home creatinine: the true creatinine of the chronic baseline state (Issue #4179)
     derive_vital_signs,               # (state, baseline: BaselineVitals, timestamp, *, age_months=None, pulmonary_inflammation=True, ventricular_rate=None) -> dict[str, float]
     derive_observed_vitals,           # (state, baseline: BaselineVitals, timestamp, rng, *, age_months=None, pulmonary_inflammation=True, ventricular_rate=None) -> dict[str, float]
     # Protocol-load YAML validation (called by the disease protocol)
@@ -263,6 +264,7 @@ offset in `ENRICHER_SEED_OFFSETS`.
 | Health checkup | [`clinosim/modules/health_checkup/engine.py`](../health_checkup/engine.py) | `hba1c_latent_at`, `hba1c_from_glycemic_control`, `HBA1C_NONDM_BASE`; `patient_lipid_panel` for the checkup LDL. |
 | HAI lab lift | [`clinosim/modules/hai/lab_lift.py`](../hai/lab_lift.py) | Re-uses the `WBC_*` constants from `_lab_derivation_thresholds.py`. |
 | Clinical course | [`clinosim/modules/clinical_course/engine.py`](../clinical_course/engine.py) | `canonical_state_vars`. |
+| Renal dose at placement | [`clinosim/simulator/{daily_loop,unknown_condition}.py`](../../simulator/) | `baseline_creatinine`, the home creatinine an antibiotic's renal dose is decided on when no creatinine of the stay has been resulted by its first dose (Issue #4179). |
 | Discharge rx | [`clinosim/simulator/discharge_rx.py`](../../simulator/discharge_rx.py) | Same renal-hold gate for discharge medication. |
 | Disease protocol integration | [`clinosim/modules/disease/protocol.py`](../disease/protocol.py) | Calls the `_validate_*_state_impact` validators at load. |
 | Admission renal holds | [`clinosim/modules/drug_safety/admission_holds.py`](../drug_safety/admission_holds.py) | `METFORMIN_ADMISSION_HOLD_THRESHOLD` of `renal_thresholds` is the fallback of the metformin admission hold threshold (Issue #4207). |

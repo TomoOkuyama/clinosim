@@ -4,9 +4,10 @@
 (the daily loop's admission orders and starts, a complication's antibiotic, the
 unknown-condition stay): the order's renal dose (``renal_antibiotic_dose``) is
 decided for its first dose from what is known then, and for a drug whose label
-fixes the first dose (US vancomycin, Issue #3961) the written first dose is
-recorded on the order (``renal_first_dose``, ``renal_first_dose_name``). The
-MAR generator only charts the order. Draws nothing.
+fixes the first dose (``first_dose_unchanged``, e.g. US vancomycin, Issue
+#3961) the written first dose is recorded on the order (``renal_first_dose``,
+``renal_first_dose_name``). The MAR generator only charts the order. Draws
+nothing.
 """
 
 from __future__ import annotations
