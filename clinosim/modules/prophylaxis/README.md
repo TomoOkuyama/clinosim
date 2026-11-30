@@ -95,6 +95,22 @@ below the threshold stops the order at its result time and places a new order
 once and stays reduced for the rest of the stay (a noisy later value does not
 step it back up).
 
+## The bleed hold names the prophylaxis order (Issue #4299)
+
+A bleeding complication holds the planned prophylaxis with a `DISCONTINUE:
+<drug>` stop marker written during the stay's loop, before this enricher
+places the order, so the marker is written with an empty `stops_order_id`.
+When the enricher places its orders it names, on every stop marker of the
+prophylaxis drug that names no order, the prophylaxis order the marker ends:
+the last order of the drug's course running at the marker's time, read in
+time order over the orders placed strictly before the marker
+(`order.medication_course.medication_courses_in_time_order`, the course the
+post-encounter stop flip ends), counted
+`prophylaxis.hold_marker.named_order`. A marker placed before the prophylaxis
+order (a home-medication admission hold at the admission time) names none
+(`prophylaxis.hold_marker.no_order`). The marker's text, id and time and the
+order's status and doses do not change.
+
 ## Determinism
 
 Pure YAML lookup + rule dispatch. No RNG consumption — the MAR
@@ -121,6 +137,7 @@ across runs.
 - `clinosim.modules.population` — `age_at_measurement`, `encounter_weight_kg` (lazy, in-function import).
 - `clinosim.modules.renal.clearance` — `cockcroft_gault`; `clinosim.modules.renal.dose_tiers` — `creatinine_series`, `dose_periods` (lazy, in-function imports; `renal` does not import `prophylaxis`).
 - `clinosim.fired_counters` — `count` (the refactoring-proof counter `renal.cockcroft_gault.prophylaxis`).
+- `clinosim.modules.order.medication_course` — `medication_courses_in_time_order`; `clinosim.modules.order.stop_marker` — `is_stop_marker`, `stopped_drug`; `clinosim.codes.drugs.drug_key` (the hold marker's order, Issue #4299; lazy, in-function imports).
 
 ## Constants and configuration
 
@@ -190,6 +207,11 @@ Unit tests: `tests/unit/test_prophylaxis.py` covering
 `tests/unit/modules/renal/test_prophylaxis_renal_dose_3449.py` covers the Cockcroft-Gault
 value, the US 40 mg / 30 mg doses by CrCl, the order split on a rising creatinine
 (reduced once, kept when it recovers), MAR doses per order period, and the JP heparin regimen.
+
+`tests/unit/modules/prophylaxis/test_hold_marker_names_order_4299.py` covers the
+hold marker's order (US and JP, a marker of another drug, an already named
+marker, a marker before the order, the order the stop flip ends, and forced
+bleed stays of both countries).
 
 ## Ownership
 
