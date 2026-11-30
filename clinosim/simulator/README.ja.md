@@ -324,6 +324,8 @@ CLI サブコマンドハンドラ (12 ファイル):
   _vitals_schedule_thresholds.py
 ```
 
+退院処方 (`discharge_rx.py`、Issue #4189): `build_discharge_rx` は `_DischargeDraft` を 1 つ作り (呼び出しの引数、保留が名指しできる薬剤キー、プロトコルの退院時保留、持参薬、それまでの処方項目・重複判定キー・保留の待ち行列)、候補項目をすべて、それを第 1 引数に取るモジュールレベルの判定関数に渡す: `_append_item` (アレルギー、中止クラス、腎機能による保留、AKI による保留、プロトコルによる保留、重複、抗血栓薬 3 剤併用、併用整理、用量)、`_allergy_conflict` (代替薬を `_append_item` 経由で処方する)、`_aki_hold`、`_reconcile_conflict`、`_record_hold`。各判定は項目を除く・置き換えるときに自身を数える (`discharge.hold.renal`、`discharge.hold.protocol`、`discharge.hold.aki`、`discharge.hold.allergy`、`discharge.reconcile.dropped`、`discharge.reconcile.evicted`。`clinosim/fired_counters.py`)。判定関数は乱数を引かない。乱数ストリームは `discharge_prescription_seed` による受診ごとのサブ RNG だけで、`build_discharge_rx` 内の `select_with_exclusive_classes` が引く。
+
 ## テスト
 
 ```bash

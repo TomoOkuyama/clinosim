@@ -19,7 +19,9 @@ Related design references (kept in one place for the discharge chain):
 from __future__ import annotations
 
 from collections.abc import Callable, Iterable
+from dataclasses import dataclass, field
 from datetime import datetime
+from functools import partial
 from typing import Any
 
 import numpy as np
@@ -200,6 +202,322 @@ def _resolve_item_dose(
     }
 
 
+@dataclass
+class _DischargeDraft:
+    """The state one ``build_discharge_rx`` call builds its prescription in
+    (Issue #4189): the call's arguments the per-item checks read, the drug keys
+    a hold may name (``taken``), the protocol's discharge holds
+    (``protocol_held``), the home medications a ``home_dose: resume`` entry
+    continues, and the draft itself: the items so far, their dedup keys and the
+    holds queued until the item list is final. The check functions below take
+    it as their first argument; it draws nothing."""
+
+    patient: PatientProfile
+    disease_id: str
+    protocol: DiseaseProtocol
+    admission_time: datetime
+    encounter_id: str
+    country_key: str
+    final_renal_function: float
+    ordered_drugs: Iterable[str]
+    aki_active: bool
+    lactate_high: bool
+    excluded_classes: frozenset[str]
+    spared_classes: frozenset[str]
+    taken: frozenset[str]
+    protocol_held: set[str]
+    home_meds: list[Any]
+    items: list[dict] = field(default_factory=list)
+    seen_dedup_keys: set[str] = field(default_factory=set)
+    pending_holds: list[dict] = field(default_factory=list)
+
+
+def _record_hold(state: _DischargeDraft, **kwargs: Any) -> None:
+    """Issue #3441: queue a discharge hold; ``pending_holds`` is logged
+    after the item list is final, for the drugs it does not contain. A drug
+    held twice (a protocol entry and its home-medication twin) is one hold."""
+    if any(drug_key(h["held_drug_name"]) == drug_key(kwargs["held_drug_name"]) for h in state.pending_holds):
+        return
+    state.pending_holds.append(kwargs)
+
+
+# A' Phase 1 (Issue #440) dedup: with `patient.current_medications` now
+# tracking newly started drugs across encounters, both the protocol
+# ``discharge_oral`` path AND the chronic-transcribe path below can
+# append the same drug name. Without dedup, the same drug accumulates on
+# every subsequent admission (2 admissions → 2 copies, 3 admissions → 3,
+# etc.). Match key is lowercase whitespace-normalized ``drug_name``. This
+# is an EXACT-name dedup: it does NOT collapse representational variants
+# ("Insulin glargine" vs "Insulin glargine 4 units/kg/day") because
+# dose/formulation differences are clinically meaningful and belong in
+# separate line items.
+
+
+def _aki_hold(state: _DischargeDraft, drug_name: str, drug_name_ja: str) -> bool:
+    """Issue #3281: True (and logged) when the final creatinine still
+    meets the AKI definition and ``drug_name`` is nephrotoxic or renally
+    cleared (``aki_response.yaml``); it continues once AKI has resolved."""
+    from clinosim.locale.loader import hold_reason_display
+    from clinosim.modules.renal.aki_response import aki_response_rules, holds_for_aki, holds_for_lactate
+
+    if state.lactate_high and holds_for_lactate(drug_name):
+        reason = aki_response_rules().lactate_hold.reason
+    elif state.aki_active and holds_for_aki(drug_name):
+        reason = aki_response_rules().reason
+    else:
+        return False
+    count("discharge.hold.aki")
+    _record_hold(
+        state,
+        encounter_id=state.encounter_id,
+        held_drug_name=drug_name,
+        held_drug_name_ja=drug_name_ja or drug_name,
+        hold_reason=hold_reason_display(reason, "en"),
+        hold_reason_ja=hold_reason_display(reason, "ja"),
+        taken=state.taken,
+    )
+    return True
+
+
+def _reconcile_conflict(state: _DischargeDraft, drug_name: str, drug_name_ja: str) -> bool:
+    """Issue #2713: True (and logged) when ``drug_name`` duplicates the
+    class of an item already on this prescription (ACE inhibitor + ARB,
+    two P2Y12 inhibitors, DOAC + warfarin); the earlier item is kept.
+
+    Issue #3923: a rule whose sides differ (anticoagulant + NSAID) keeps
+    its named class whichever came first: an NSAID candidate is dropped, and
+    an anticoagulant candidate removes the NSAID item already listed."""
+    from clinosim.modules import drug_safety
+
+    on_rx = [it["drug_name"] for it in state.items if it.get("drug_name")]
+    for verdict in drug_safety.check_candidate_against_active(drug_name, on_rx):
+        if drug_safety.reconciliation_keeps_candidate(verdict, drug_name):
+            evicted = drug_key(str(verdict.matched_active_drug or ""))
+            for it in [it for it in state.items if drug_key(str(it.get("drug_name", ""))) == evicted]:
+                state.items.remove(it)
+                count("discharge.reconcile.evicted")
+                _record_hold(
+                    state,
+                    encounter_id=state.encounter_id,
+                    held_drug_name=it["drug_name"],
+                    held_drug_name_ja=it.get("drug_name_ja") or it["drug_name"],
+                    hold_reason=verdict.rationale_en or str(verdict.rule_id),
+                    hold_reason_ja=verdict.rationale_ja or str(verdict.rule_id),
+                    taken=state.taken,
+                )
+        elif drug_safety.reconciliation_drops_candidate(verdict, drug_name):
+            count("discharge.reconcile.dropped")
+            _record_hold(
+                state,
+                encounter_id=state.encounter_id,
+                held_drug_name=drug_name,
+                held_drug_name_ja=drug_name_ja,
+                hold_reason=verdict.rationale_en or str(verdict.rule_id),
+                hold_reason_ja=verdict.rationale_ja or str(verdict.rule_id),
+                taken=state.taken,
+            )
+            return True
+    return False
+
+
+def _allergy_conflict(state: _DischargeDraft, drug_name: str, chronic_continuation: bool) -> bool:
+    """Issue #2924: True when the patient's active allergies rule out
+    ``drug_name``; the skip is logged and the alternative
+    ``suggest_alternative`` finds for the rule's indication, if any, is
+    prescribed in its place."""
+    from clinosim.modules import drug_safety
+
+    verdict = drug_safety.allergy_skip_verdict(drug_name, getattr(state.patient, "allergies", None) or [])
+    if verdict is None:
+        return False
+    count("discharge.hold.allergy")
+    alt = drug_safety.suggest_alternative(
+        drug_name,
+        verdict.substitution_hint,
+        active_meds=[it["drug_name"] for it in state.items if it.get("drug_name")],
+        disease_ctx=state.protocol,
+        country=state.country_key,
+        allergen_codes=drug_safety.allergy_entries(getattr(state.patient, "allergies", None) or []),
+    )
+    from clinosim.simulator.medication_pipeline import log_allergy_skip
+
+    log_allergy_skip(
+        state.patient,
+        drug_name,
+        verdict,
+        encounter_id=state.encounter_id,
+        timestamp=state.admission_time,
+        substituted_with=alt.drug if alt else None,
+    )
+    if alt is not None and (alt.default_route or "PO").upper() == "PO":
+        _append_item(
+            state,
+            {"drug": alt.drug, "dose": alt.default_dose, "frequency": alt.default_frequency, "route": "PO"},
+            chronic_continuation=chronic_continuation,
+        )
+    return True
+
+
+def _admission_weight_kg(state: _DischargeDraft) -> float:
+    from clinosim.modules.population.encounter_anthropometry import encounter_weight_kg
+
+    return float(encounter_weight_kg(state.patient, state.encounter_id, state.admission_time, state.country_key))
+
+
+def _append_item(state: _DischargeDraft, drug_spec: dict, chronic_continuation: bool = False) -> None:
+    """Renal-check + dedup + narrow drug_safety triple-antithrombotic
+    gate + append. Shared by exclusive & independent paths.
+
+    ``chronic_continuation`` = True for items sourced from a
+    ``continue_at_discharge`` category block (anticoagulation, statin,
+    antihypertensive, antiplatelet — lifelong secondary-prevention meds).
+    For those, the default ``duration_days`` is the chronic-renewal
+    length (28) rather than the acute-course default (7) — the
+    ``_deactivate_to_layer1`` carry-forward filter (``clinosim.types.encounter``
+    ``ACUTE_COURSE_MAX_DAYS = 14``) would otherwise drop them from
+    the next admission's home-medication orders. Explicit
+    ``duration_days`` in the YAML always wins over the default.
+    """
+    # META #1804 Phase 2.d: prefer catalog resolve_drug when the
+    # drug_spec carries drug_id; fall back to legacy drug / drug_ja
+    # fields for entries not yet migrated. The catalog is the
+    # display SoT once drug_id is set.
+    _drug_id = str(drug_spec.get("drug_id") or "")
+    if _drug_id:
+        from clinosim.codes.drugs import resolve_drug
+
+        _rec = resolve_drug(_drug_id)
+        drug_name = _rec.names.get("en", "") or ""
+        drug_name_ja = _rec.names.get("ja", "") or drug_name
+    else:
+        drug_name = drug_spec.get("drug", "")
+        drug_name_ja = drug_display(drug_name, "ja") or drug_name
+    if not drug_name:
+        return
+    if _allergy_conflict(state, drug_name, chronic_continuation):
+        return
+    _classes = set(drug_classes(drug_name))
+    if (
+        _classes & state.excluded_classes
+        and not _classes & state.spared_classes
+        and not drug_spec.get("from_complication")
+    ):
+        _record_hold(
+            state,
+            encounter_id=state.encounter_id,
+            held_drug_name=drug_name,
+            held_drug_name_ja=drug_name_ja or drug_name,
+            hold_reason=t("order_intent.antibiotic_stopped_for_complication", "en"),
+            hold_reason_ja=t("order_intent.antibiotic_stopped_for_complication", "ja"),
+            taken=state.taken,
+        )
+        return
+    if state.final_renal_function < DISCHARGE_RENAL_HOLD_THRESHOLD and drug_key(drug_name) in renal_hold_drugs():
+        # Issue #1403: log renal-driven hold for narrative surface
+        # (matches inpatient medication_pipeline._log_disease_medication_hold
+        # semantic — discharge Rx side).
+        count("discharge.hold.renal")
+        _record_hold(
+            state,
+            encounter_id=state.encounter_id,
+            held_drug_name=drug_name,
+            held_drug_name_ja=drug_name_ja or drug_name,
+            hold_reason=t("order_intent.renal_impairment", "en"),
+            hold_reason_ja=t("order_intent.renal_impairment", "ja"),
+            taken=state.taken,
+        )
+        return
+    if _aki_hold(state, drug_name, drug_name_ja or drug_name):
+        return
+    # Issue #1335: apply the disease-protocol medication_holds at
+    # discharge as well, matched by drug identity (Issue #2377).
+    if state.protocol_held and drug_key(drug_name) in state.protocol_held:
+        # Issue #1403: log the silent protocol-driven hold at
+        # discharge for narrative surface.
+        count("discharge.hold.protocol")
+        _record_hold(
+            state,
+            encounter_id=state.encounter_id,
+            held_drug_name=drug_name,
+            held_drug_name_ja=drug_name_ja or drug_name,
+            hold_reason=_discharge_protocol_hold_reason_en(state.disease_id),
+            hold_reason_ja=_discharge_protocol_hold_reason_ja(state.disease_id),
+            taken=state.taken,
+        )
+        return
+    key = _dedup_key(drug_name)
+    if key in state.seen_dedup_keys:
+        return
+    # Issue #1334 part 2 (META #1392 Cluster A): narrow, direction-
+    # aware drug_safety gate for the triple-antithrombotic pattern
+    # (DOAC + Aspirin + P2Y12 concurrently post-CVA). The gate:
+    # - fires only for the ``doac-plus-p2y12`` rule (not the older
+    #   ``anticoagulant-plus-nsaid`` rule, whose DOAC+Aspirin
+    #   combination remains permitted here — the cerebral_infarction
+    #   YAML's `antiplatelet` + `anticoagulation` continue_at_discharge
+    #   blocks intentionally emit both for post-CVA dual-secondary-
+    #   prevention);
+    # - is direction-aware — the CANDIDATE must be the P2Y12 side.
+    #   When the candidate is the anticoagulant (DOAC) and a P2Y12 is
+    #   already emitted, the DOAC is KEPT (anticoagulation is the
+    #   higher-priority antithrombotic for cardioembolic stroke), and
+    #   the residual P2Y12 stays. Clean triple → dual conversion when
+    #   the YAML order places anticoagulation BEFORE antiplatelet;
+    #   partial conversion (DOAC + P2Y12 dual, no ordering fix)
+    #   otherwise. A follow-up under META #1392 may reorder the
+    #   discharge iteration and gate both directions once a
+    #   cardioembolic-vs-atherothrombotic stroke discriminator is
+    #   surfaced on the encounter.
+    from clinosim.modules import drug_safety
+
+    _candidate_classes = set(drug_safety.resolve_classes(drug_name) or ())
+    if "antiplatelet.p2y12" in _candidate_classes:
+        already_emitted = [it["drug_name"] for it in state.items if it.get("drug_name")]
+        for active in already_emitted:
+            v = drug_safety.check_pair(drug_name, active)
+            if v.rule_id == "doac-plus-p2y12" and not v.is_allowed:
+                return  # drop the P2Y12 candidate that would form the triple
+    if _reconcile_conflict(state, drug_name, drug_name_ja or drug_name):
+        return
+    state.seen_dedup_keys.add(key)
+    default_duration = 28 if chronic_continuation else 7
+    # Issue #476: propagate authored localized dose instructions
+    # (`dose_ja` / `dose_en`) into the item dict so the discharge-Rx FHIR
+    # builder can emit them as country-scoped `dosageInstruction.text`.
+    # Empty for the ~all entries that carry a real numeric dose; only the
+    # 5 disease-YAML entries flagged by #476 populate these.
+    resolved = _resolve_item_dose(drug_spec, state.home_meds, partial(_admission_weight_kg, state))
+    # Issue #3896: the weight / interaction dose of the label (edoxaban).
+    from clinosim.modules.clinical_course.complication_actions import dose_reduction_rule, reduced_dose
+
+    dose_rule = dose_reduction_rule(_drug_id or drug_key(drug_name))
+    dose_en = language_slot(drug_spec.get("dose_text"), "en")
+    dose_ja = language_slot(drug_spec.get("dose_text"), "ja")
+    if dose_rule is not None:
+        reduced = reduced_dose(
+            _drug_id or drug_key(drug_name),
+            _admission_weight_kg(state),
+            [*(m.drug_name for m in state.home_meds if m.drug_name), *state.ordered_drugs],
+        )
+        if reduced:
+            resolved = {**resolved, "dose": reduced}
+            dose_en, dose_ja = dose_rule.dose_text.get("en", ""), dose_rule.dose_text.get("ja", "")
+    state.items.append(
+        {
+            "drug_name": drug_name,
+            "drug_name_ja": drug_name_ja,
+            "dose": resolved["dose"],
+            # Issue #2613: an entry whose dose text carries no cadence
+            # (warfarin "Titrate to INR ...") states it in `frequency`.
+            "frequency": resolved["frequency"],
+            "duration_days": drug_spec.get("duration_days", default_duration),
+            "route": resolved["route"],
+            "dose_ja": dose_ja,
+            "dose_en": dose_en,
+        }
+    )
+
+
 def build_discharge_rx(
     patient: PatientProfile,
     disease_id: str,
@@ -290,8 +608,6 @@ def build_discharge_rx(
             )
         rng = determinism.default_rng(discharge_prescription_seed(patient.patient_id, encounter_id))
 
-    items: list[dict] = []
-    seen_dedup_keys: set[str] = set()
     taken = frozenset(
         k
         for k in (
@@ -327,280 +643,29 @@ def build_discharge_rx(
                     protocol_held.add(_dk)
 
     hold_time = discharge_time or admission_time
-    pending_holds: list[dict] = []
-
-    def _record_hold(**kwargs: Any) -> None:
-        """Issue #3441: queue a discharge hold; ``pending_holds`` is logged
-        after the item list is final, for the drugs it does not contain. A drug
-        held twice (a protocol entry and its home-medication twin) is one hold."""
-        if any(drug_key(h["held_drug_name"]) == drug_key(kwargs["held_drug_name"]) for h in pending_holds):
-            return
-        pending_holds.append(kwargs)
-
-    # A' Phase 1 (Issue #440) dedup: with `patient.current_medications` now
-    # tracking newly started drugs across encounters, both the protocol
-    # ``discharge_oral`` path AND the chronic-transcribe path below can
-    # append the same drug name. Without dedup, the same drug accumulates on
-    # every subsequent admission (2 admissions → 2 copies, 3 admissions → 3,
-    # etc.). Match key is lowercase whitespace-normalized ``drug_name``. This
-    # is an EXACT-name dedup: it does NOT collapse representational variants
-    # ("Insulin glargine" vs "Insulin glargine 4 units/kg/day") because
-    # dose/formulation differences are clinically meaningful and belong in
-    # separate line items.
-
-    def _aki_hold(drug_name: str, drug_name_ja: str) -> bool:
-        """Issue #3281: True (and logged) when the final creatinine still
-        meets the AKI definition and ``drug_name`` is nephrotoxic or renally
-        cleared (``aki_response.yaml``); it continues once AKI has resolved."""
-        from clinosim.locale.loader import hold_reason_display
-        from clinosim.modules.renal.aki_response import aki_response_rules, holds_for_aki, holds_for_lactate
-
-        if lactate_high and holds_for_lactate(drug_name):
-            reason = aki_response_rules().lactate_hold.reason
-        elif aki_active and holds_for_aki(drug_name):
-            reason = aki_response_rules().reason
-        else:
-            return False
-        count("discharge.hold.aki")
-        _record_hold(
-            encounter_id=encounter_id,
-            held_drug_name=drug_name,
-            held_drug_name_ja=drug_name_ja or drug_name,
-            hold_reason=hold_reason_display(reason, "en"),
-            hold_reason_ja=hold_reason_display(reason, "ja"),
-            taken=taken,
-        )
-        return True
-
-    def _reconcile_conflict(drug_name: str, drug_name_ja: str) -> bool:
-        """Issue #2713: True (and logged) when ``drug_name`` duplicates the
-        class of an item already on this prescription (ACE inhibitor + ARB,
-        two P2Y12 inhibitors, DOAC + warfarin); the earlier item is kept.
-
-        Issue #3923: a rule whose sides differ (anticoagulant + NSAID) keeps
-        its named class whichever came first: an NSAID candidate is dropped, and
-        an anticoagulant candidate removes the NSAID item already listed."""
-        from clinosim.modules import drug_safety
-
-        on_rx = [it["drug_name"] for it in items if it.get("drug_name")]
-        for verdict in drug_safety.check_candidate_against_active(drug_name, on_rx):
-            if drug_safety.reconciliation_keeps_candidate(verdict, drug_name):
-                evicted = drug_key(str(verdict.matched_active_drug or ""))
-                for it in [it for it in items if drug_key(str(it.get("drug_name", ""))) == evicted]:
-                    items.remove(it)
-                    count("discharge.reconcile.evicted")
-                    _record_hold(
-                        encounter_id=encounter_id,
-                        held_drug_name=it["drug_name"],
-                        held_drug_name_ja=it.get("drug_name_ja") or it["drug_name"],
-                        hold_reason=verdict.rationale_en or str(verdict.rule_id),
-                        hold_reason_ja=verdict.rationale_ja or str(verdict.rule_id),
-                        taken=taken,
-                    )
-            elif drug_safety.reconciliation_drops_candidate(verdict, drug_name):
-                count("discharge.reconcile.dropped")
-                _record_hold(
-                    encounter_id=encounter_id,
-                    held_drug_name=drug_name,
-                    held_drug_name_ja=drug_name_ja,
-                    hold_reason=verdict.rationale_en or str(verdict.rule_id),
-                    hold_reason_ja=verdict.rationale_ja or str(verdict.rule_id),
-                    taken=taken,
-                )
-                return True
-        return False
-
-    def _allergy_conflict(drug_name: str, chronic_continuation: bool) -> bool:
-        """Issue #2924: True when the patient's active allergies rule out
-        ``drug_name``; the skip is logged and the alternative
-        ``suggest_alternative`` finds for the rule's indication, if any, is
-        prescribed in its place."""
-        from clinosim.modules import drug_safety
-
-        verdict = drug_safety.allergy_skip_verdict(drug_name, getattr(patient, "allergies", None) or [])
-        if verdict is None:
-            return False
-        count("discharge.hold.allergy")
-        alt = drug_safety.suggest_alternative(
-            drug_name,
-            verdict.substitution_hint,
-            active_meds=[it["drug_name"] for it in items if it.get("drug_name")],
-            disease_ctx=protocol,
-            country=country_key,
-            allergen_codes=drug_safety.allergy_entries(getattr(patient, "allergies", None) or []),
-        )
-        from clinosim.simulator.medication_pipeline import log_allergy_skip
-
-        log_allergy_skip(
-            patient,
-            drug_name,
-            verdict,
-            encounter_id=encounter_id,
-            timestamp=admission_time,
-            substituted_with=alt.drug if alt else None,
-        )
-        if alt is not None and (alt.default_route or "PO").upper() == "PO":
-            _append_item(
-                {"drug": alt.drug, "dose": alt.default_dose, "frequency": alt.default_frequency, "route": "PO"},
-                chronic_continuation=chronic_continuation,
-            )
-        return True
 
     # Home medications (the immutable baseline plus the current list) a
     # `home_dose: resume` entry continues; the admission weight is looked up
     # only when a weight-based start dose is needed.
     home_meds = list(patient.baseline_chronic_medications or []) + list(patient.current_medications or [])
-
-    def _admission_weight_kg() -> float:
-        from clinosim.modules.population.encounter_anthropometry import encounter_weight_kg
-
-        return float(encounter_weight_kg(patient, encounter_id, admission_time, country_key))
-
-    def _append_item(drug_spec: dict, chronic_continuation: bool = False) -> None:
-        """Renal-check + dedup + narrow drug_safety triple-antithrombotic
-        gate + append. Shared by exclusive & independent paths.
-
-        ``chronic_continuation`` = True for items sourced from a
-        ``continue_at_discharge`` category block (anticoagulation, statin,
-        antihypertensive, antiplatelet — lifelong secondary-prevention meds).
-        For those, the default ``duration_days`` is the chronic-renewal
-        length (28) rather than the acute-course default (7) — the
-        ``_deactivate_to_layer1`` carry-forward filter (``clinosim.types.encounter``
-        ``ACUTE_COURSE_MAX_DAYS = 14``) would otherwise drop them from
-        the next admission's home-medication orders. Explicit
-        ``duration_days`` in the YAML always wins over the default.
-        """
-        # META #1804 Phase 2.d: prefer catalog resolve_drug when the
-        # drug_spec carries drug_id; fall back to legacy drug / drug_ja
-        # fields for entries not yet migrated. The catalog is the
-        # display SoT once drug_id is set.
-        _drug_id = str(drug_spec.get("drug_id") or "")
-        if _drug_id:
-            from clinosim.codes.drugs import resolve_drug
-
-            _rec = resolve_drug(_drug_id)
-            drug_name = _rec.names.get("en", "") or ""
-            drug_name_ja = _rec.names.get("ja", "") or drug_name
-        else:
-            drug_name = drug_spec.get("drug", "")
-            drug_name_ja = drug_display(drug_name, "ja") or drug_name
-        if not drug_name:
-            return
-        if _allergy_conflict(drug_name, chronic_continuation):
-            return
-        _classes = set(drug_classes(drug_name))
-        if _classes & excluded_classes and not _classes & spared_classes and not drug_spec.get("from_complication"):
-            _record_hold(
-                encounter_id=encounter_id,
-                held_drug_name=drug_name,
-                held_drug_name_ja=drug_name_ja or drug_name,
-                hold_reason=t("order_intent.antibiotic_stopped_for_complication", "en"),
-                hold_reason_ja=t("order_intent.antibiotic_stopped_for_complication", "ja"),
-                taken=taken,
-            )
-            return
-        if final_renal_function < DISCHARGE_RENAL_HOLD_THRESHOLD and drug_key(drug_name) in renal_hold_drugs():
-            # Issue #1403: log renal-driven hold for narrative surface
-            # (matches inpatient medication_pipeline._log_disease_medication_hold
-            # semantic — discharge Rx side).
-            count("discharge.hold.renal")
-            _record_hold(
-                encounter_id=encounter_id,
-                held_drug_name=drug_name,
-                held_drug_name_ja=drug_name_ja or drug_name,
-                hold_reason=t("order_intent.renal_impairment", "en"),
-                hold_reason_ja=t("order_intent.renal_impairment", "ja"),
-                taken=taken,
-            )
-            return
-        if _aki_hold(drug_name, drug_name_ja or drug_name):
-            return
-        # Issue #1335: apply the disease-protocol medication_holds at
-        # discharge as well, matched by drug identity (Issue #2377).
-        if protocol_held and drug_key(drug_name) in protocol_held:
-            # Issue #1403: log the silent protocol-driven hold at
-            # discharge for narrative surface.
-            count("discharge.hold.protocol")
-            _record_hold(
-                encounter_id=encounter_id,
-                held_drug_name=drug_name,
-                held_drug_name_ja=drug_name_ja or drug_name,
-                hold_reason=_discharge_protocol_hold_reason_en(disease_id),
-                hold_reason_ja=_discharge_protocol_hold_reason_ja(disease_id),
-                taken=taken,
-            )
-            return
-        key = _dedup_key(drug_name)
-        if key in seen_dedup_keys:
-            return
-        # Issue #1334 part 2 (META #1392 Cluster A): narrow, direction-
-        # aware drug_safety gate for the triple-antithrombotic pattern
-        # (DOAC + Aspirin + P2Y12 concurrently post-CVA). The gate:
-        # - fires only for the ``doac-plus-p2y12`` rule (not the older
-        #   ``anticoagulant-plus-nsaid`` rule, whose DOAC+Aspirin
-        #   combination remains permitted here — the cerebral_infarction
-        #   YAML's `antiplatelet` + `anticoagulation` continue_at_discharge
-        #   blocks intentionally emit both for post-CVA dual-secondary-
-        #   prevention);
-        # - is direction-aware — the CANDIDATE must be the P2Y12 side.
-        #   When the candidate is the anticoagulant (DOAC) and a P2Y12 is
-        #   already emitted, the DOAC is KEPT (anticoagulation is the
-        #   higher-priority antithrombotic for cardioembolic stroke), and
-        #   the residual P2Y12 stays. Clean triple → dual conversion when
-        #   the YAML order places anticoagulation BEFORE antiplatelet;
-        #   partial conversion (DOAC + P2Y12 dual, no ordering fix)
-        #   otherwise. A follow-up under META #1392 may reorder the
-        #   discharge iteration and gate both directions once a
-        #   cardioembolic-vs-atherothrombotic stroke discriminator is
-        #   surfaced on the encounter.
-        from clinosim.modules import drug_safety
-
-        _candidate_classes = set(drug_safety.resolve_classes(drug_name) or ())
-        if "antiplatelet.p2y12" in _candidate_classes:
-            already_emitted = [it["drug_name"] for it in items if it.get("drug_name")]
-            for active in already_emitted:
-                v = drug_safety.check_pair(drug_name, active)
-                if v.rule_id == "doac-plus-p2y12" and not v.is_allowed:
-                    return  # drop the P2Y12 candidate that would form the triple
-        if _reconcile_conflict(drug_name, drug_name_ja or drug_name):
-            return
-        seen_dedup_keys.add(key)
-        default_duration = 28 if chronic_continuation else 7
-        # Issue #476: propagate authored localized dose instructions
-        # (`dose_ja` / `dose_en`) into the item dict so the discharge-Rx FHIR
-        # builder can emit them as country-scoped `dosageInstruction.text`.
-        # Empty for the ~all entries that carry a real numeric dose; only the
-        # 5 disease-YAML entries flagged by #476 populate these.
-        resolved = _resolve_item_dose(drug_spec, home_meds, _admission_weight_kg)
-        # Issue #3896: the weight / interaction dose of the label (edoxaban).
-        from clinosim.modules.clinical_course.complication_actions import dose_reduction_rule, reduced_dose
-
-        dose_rule = dose_reduction_rule(_drug_id or drug_key(drug_name))
-        dose_en = language_slot(drug_spec.get("dose_text"), "en")
-        dose_ja = language_slot(drug_spec.get("dose_text"), "ja")
-        if dose_rule is not None:
-            reduced = reduced_dose(
-                _drug_id or drug_key(drug_name),
-                _admission_weight_kg(),
-                [*(m.drug_name for m in home_meds if m.drug_name), *ordered_drugs],
-            )
-            if reduced:
-                resolved = {**resolved, "dose": reduced}
-                dose_en, dose_ja = dose_rule.dose_text.get("en", ""), dose_rule.dose_text.get("ja", "")
-        items.append(
-            {
-                "drug_name": drug_name,
-                "drug_name_ja": drug_name_ja,
-                "dose": resolved["dose"],
-                # Issue #2613: an entry whose dose text carries no cadence
-                # (warfarin "Titrate to INR ...") states it in `frequency`.
-                "frequency": resolved["frequency"],
-                "duration_days": drug_spec.get("duration_days", default_duration),
-                "route": resolved["route"],
-                "dose_ja": dose_ja,
-                "dose_en": dose_en,
-            }
-        )
+    state = _DischargeDraft(
+        patient=patient,
+        disease_id=disease_id,
+        protocol=protocol,
+        admission_time=admission_time,
+        encounter_id=encounter_id,
+        country_key=country_key,
+        final_renal_function=final_renal_function,
+        ordered_drugs=ordered_drugs,
+        aki_active=aki_active,
+        lactate_high=lactate_high,
+        excluded_classes=excluded_classes,
+        spared_classes=spared_classes,
+        taken=taken,
+        protocol_held=protocol_held,
+        home_meds=home_meds,
+    )
+    items, seen_dedup_keys, pending_holds = state.items, state.seen_dedup_keys, state.pending_holds
 
     # Issue #432: `discharge_oral` blocks may declare `exclusive_classes` +
     # per-entry `drug_class` (same schema as chronic_medications.yaml). The
@@ -630,7 +695,7 @@ def build_discharge_rx(
         context=f"disease {disease_id!r} discharge_oral",
         patient_age=_age_years_at(patient, admission_time),
     ):
-        _append_item(picked)
+        _append_item(state, picked)
 
     # Continue chronic medications (with renal check + dedup vs protocol path).
     # The dedup keeps the FIRST occurrence, so a drug added by the protocol
@@ -673,14 +738,14 @@ def build_discharge_rx(
             continue
         if final_renal_function < DISCHARGE_RENAL_HOLD_THRESHOLD and drug_key(drug_name) in renal_hold_drugs():
             continue  # do not restart nephrotoxic drug at discharge
-        if _dedup_key(drug_name) not in seen_dedup_keys and _aki_hold(drug_name, med.drug_name_ja or drug_name):
+        if _dedup_key(drug_name) not in seen_dedup_keys and _aki_hold(state, drug_name, med.drug_name_ja or drug_name):
             continue  # Issue #3281: held while AKI persists
-        if _dedup_key(drug_name) not in seen_dedup_keys and _allergy_conflict(drug_name, True):
+        if _dedup_key(drug_name) not in seen_dedup_keys and _allergy_conflict(state, drug_name, True):
             continue  # Issue #2924: not continued against a recorded allergy
         key = _dedup_key(drug_name)
         if key in seen_dedup_keys:
             continue
-        if _reconcile_conflict(drug_name, med.drug_name_ja or drug_name):
+        if _reconcile_conflict(state, drug_name, med.drug_name_ja or drug_name):
             continue
         seen_dedup_keys.add(key)
         items.append(
@@ -753,7 +818,7 @@ def build_discharge_rx(
         )
         if plan_specs is not None:
             for spec in plan_specs:
-                _append_item(spec, chronic_continuation=True)
+                _append_item(state, spec, chronic_continuation=True)
             continue
         cat_exclusive = set(block.get("exclusive_classes") or ())
         # Cross-source guard: chronic ICD already emitted a drug of this class.
@@ -774,13 +839,13 @@ def build_discharge_rx(
             # category is flagged for continuation.
             if str(picked.get("route", "PO")).upper() != "PO":
                 continue
-            _append_item(picked, chronic_continuation=True)
+            _append_item(state, picked, chronic_continuation=True)
 
     # Issue #3864: the anticoagulant a complication started in hospital is
     # continued (``complication_actions.complication_discharge_specs``).
     for spec in extra_specs:
         before = len(items)
-        _append_item(spec, chronic_continuation=True)
+        _append_item(state, spec, chronic_continuation=True)
         if len(items) > before:
             # The anticoagulant of the complication takes priority over an
             # antiplatelet the safety rules rule out with it (the stroke plan's
@@ -807,6 +872,7 @@ def build_discharge_rx(
             same[0]["reconciliation"] = "resumed"
         elif not any(drug_key(h["held_drug_name"]) == held_key for h in pending_holds):
             _record_hold(
+                state,
                 encounter_id=encounter_id,
                 held_drug_name=held_name,
                 held_drug_name_ja=drug_display(held_name, "ja") or held_name,

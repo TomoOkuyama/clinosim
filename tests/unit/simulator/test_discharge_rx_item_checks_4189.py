@@ -2,7 +2,8 @@
 
 ``build_discharge_rx`` passes every candidate item through the same checks:
 allergy, renal hold, AKI hold, disease-protocol hold, class reconciliation
-(drop the candidate or evict the listed item). Each check names itself with a
+(drop the candidate or evict the listed item). Each check is a module-level
+function over one draft state (``_DischargeDraft``) and names itself with a
 fired counter when it removes or substitutes an item. These tests pin each
 check's effect on the prescription, the hold log and its counter through
 ``build_discharge_rx``.
@@ -10,6 +11,8 @@ check's effect on the prescription, the hold log and its counter through
 
 from __future__ import annotations
 
+import inspect
+import types
 from datetime import datetime
 from types import SimpleNamespace
 
@@ -17,6 +20,7 @@ import pytest
 
 from clinosim import fired_counters
 from clinosim.locale.i18n import t
+from clinosim.simulator import discharge_rx
 from clinosim.simulator.discharge_rx import build_discharge_rx
 from clinosim.types.allergy import Allergy
 
@@ -126,3 +130,19 @@ def test_reconciliation_evicts_the_listed_nsaid(patient_factory) -> None:
     assert names == ["Enoxaparin"]
     assert [drug for drug, _ in _held(patient)] == ["Celecoxib"]
     assert counts == _only("discharge.reconcile.evicted")
+
+
+def test_the_checks_are_module_functions_over_one_draft() -> None:
+    """The checks are not closures of ``build_discharge_rx``: each is a
+    module-level function whose first parameter is the draft state."""
+    nested = [
+        c.co_name
+        for c in build_discharge_rx.__code__.co_consts
+        if isinstance(c, types.CodeType) and not c.co_name.startswith("<")
+    ]
+    assert nested == []
+    fields = set(discharge_rx._DischargeDraft.__dataclass_fields__)
+    assert {"items", "seen_dedup_keys", "pending_holds", "taken", "protocol_held"} <= fields
+    for name in ("_record_hold", "_aki_hold", "_reconcile_conflict", "_allergy_conflict", "_append_item"):
+        first = next(iter(inspect.signature(getattr(discharge_rx, name)).parameters))
+        assert first == "state", name
