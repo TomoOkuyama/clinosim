@@ -2902,6 +2902,11 @@
 <td><code>modules/order/prescription_supersede.py::prescription_closures</code>、<code>BundleContext.rx_closures</code> で渡す</td>
 <td><code>tests/unit/test_prescription_renewal_2610.py</code></td>
 </tr>
+<tr>
+<td>疾患プロトコルの退院時保留(<code>applies_at_discharge: true</code> の <code>medication_holds</code>)は、退院処方のすべての項目の出どころに適用し、患者の在宅薬も含む(Issue #4221)。保留対象の在宅薬は継続せず、他の規則(腎機能閾値、AKI の経過)が保留しない場合も、プロトコルの理由で退院時保留として記録する。プロトコルは退院時の再開を定めない。脳内出血の後は在宅の抗凝固薬と抗血小板薬を処方に載せない(2022 AHA/ASA ICH ガイドライン 9.1.3: 心房細動の抗凝固は「≈7 to 8 weeks after ICH」、抗血小板薬の再開時期は「has not been systematically studied」)。急性腎障害の後は、最終クレアチニンが AKI の定義を満たさなくなっていても、メトホルミン・NSAID・ACE 阻害薬・ARB の保留を適用する。乱数は引かない。</td>
+<td><code>simulator/discharge_rx.py</code>(<code>_protocol_hold</code>。<code>_append_item</code> と <code>_add_chronic_continuation</code> が呼ぶ)。データは <code>modules/disease/reference_data/hemorrhagic_stroke.yaml</code>、<code>acute_kidney_injury.yaml</code></td>
+<td><code>tests/unit/simulator/test_protocol_discharge_hold_home_meds_4221.py</code></td>
+</tr>
 </tbody>
 </table>
 <h2 id="7-製品コード">7. 製品コード<a class="headerlink" href="#7-製品コード" title="Permanent link">&para;</a></h2>
