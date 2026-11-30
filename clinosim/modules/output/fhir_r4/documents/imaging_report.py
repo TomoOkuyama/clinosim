@@ -44,6 +44,11 @@ from clinosim.modules.output.fhir_r4.labs.diagnostic_report import (  # type: ig
 )
 from clinosim.modules.output.fhir_r4.lib.common import _escape_html, display_entry, dual_slot_concept
 from clinosim.modules.output.fhir_r4.lib.context import BundleContext
+from clinosim.modules.output.fhir_r4.lib.ed_reattribution import (
+    attributed_encounter_id,
+    encounter_attribution,
+    imaging_study_start,
+)
 from clinosim.modules.output.fhir_r4.lib.fhir_time import to_fhir_datetime
 
 # LOINC "画像検査報告書" — the canonical Composition.type for radiology
@@ -203,7 +208,14 @@ def _build_imaging_report_composition(
         "title": _title,
     }
     if encounter_id:
-        resource["encounter"] = encounter_ref(encounter_id)
+        # Issue #4193: a report with sections describes its study, and is filed
+        # with the encounter of the study's start (its own date is the read).
+        _study_at = imaging_study_start(study) if sections and _o(study, "study_id", "") else None
+        resource["encounter"] = encounter_ref(
+            attributed_encounter_id(
+                encounter_attribution(ctx), encounter_id, "Composition", _study_at, _IMAGING_REPORT_LOINC
+            )
+        )
     if date_iso:
         resource["date"] = date_iso
     if attending_id:
