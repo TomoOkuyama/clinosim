@@ -17,8 +17,8 @@ class TestHoldReasonLocalization:
         expected_keys = {
             "AKI — lactic acidosis risk, renal clearance impaired",
             "AKI — NSAIDs contraindicated in renal impairment (afferent arteriolar vasoconstriction)",
-            "AKI — ACE-I blocks efferent arteriolar tone, worsens renal hemodynamics (KDIGO 2012 § 3.5.2)",
-            "AKI — ARB same efferent-arteriole mechanism as ACE-I (KDIGO 2012 § 3.5.2)",
+            "AKI — ACE-I blocks efferent arteriolar tone, worsens renal hemodynamics (KDIGO 2012, Chapter 3.2)",
+            "AKI — ARB same efferent-arteriole mechanism as ACE-I (KDIGO 2012, Chapter 3.2)",
             "Acute illness with lactic acidosis risk + NPO status",
             "Acute stroke — dysphagia / NG-tube risk contraindicates PO bisphosphonates (aspiration esophagitis)",
             "Active intracranial hemorrhage — anticoagulation contraindicated",

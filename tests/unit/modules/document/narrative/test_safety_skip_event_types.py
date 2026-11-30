@@ -109,7 +109,7 @@ def test_avoid_no_substitute_ja() -> None:
 def test_hold_en() -> None:
     skip = {
         "considered": "Enalapril",
-        "avoided_due_to": "AKI (KDIGO 2012 § 3.5.2 RAAS hold)",
+        "avoided_due_to": "AKI (KDIGO 2012, Chapter 3.2 RAAS hold)",
         "event_type": "hold",
     }
     out = _render([skip], target_lang="en")
