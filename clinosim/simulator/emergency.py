@@ -439,7 +439,7 @@ def _ed_discharge_prescription(
     )
     rng = determinism.default_rng(discharge_prescription_seed(patient.patient_id, encounter.encounter_id))
     country_key = country_slot(country)
-    active = [m.drug_name for m in (patient.current_medications or []) if m.drug_name]
+    active = drug_safety.active_medications(patient)
     items: list[dict] = []
 
     def _marketed(spec: dict) -> bool:
@@ -1123,6 +1123,8 @@ def _ed_treatment_orders(
     A drug already ordered in the visit is one ordered by this step (the lab
     and imaging steps order no drug).
     """
+    from clinosim.modules import drug_safety
+
     orders: list[Order] = []
     # Issue #1316 / #1328: demographic contraindication gate. Pediatric
     # Aspirin (Reye's syndrome), pediatric Nitroglycerin, and non-adult-male
@@ -1161,9 +1163,10 @@ def _ed_treatment_orders(
                 continue
             # Issue #3012: a single dose within the country's label (JP ibuprofen 200 mg).
             _tx_name = within_label(_ped_name, "", country)[0]
-            _active_ed = [m.drug_name for m in (patient.current_medications or []) if m.drug_name] + [
-                str(o.display_name) for o in orders if o.order_type == OrderType.MEDICATION and o.display_name
-            ]
+            _active_ed = drug_safety.active_medications(
+                patient,
+                [str(o.display_name) for o in orders if o.order_type == OrderType.MEDICATION and o.display_name],
+            )
             if _ed_medication_skipped(
                 _tx_name,
                 patient,

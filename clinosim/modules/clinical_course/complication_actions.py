@@ -34,6 +34,7 @@ from clinosim.codes.drugs import drug_classes
 from clinosim.datafiles import load_data_yaml
 from clinosim.fired_counters import count
 from clinosim.modules._shared import COMPLICATION_TREATMENT_ORDER_ID_MARKER
+from clinosim.modules.drug_safety import active_medications
 from clinosim.modules.order.stop_marker import is_complication_hold, is_stop_marker, stopped_drug
 from clinosim.types.encounter import Order, OrderStatus, OrderType
 
@@ -403,7 +404,7 @@ def has_recurrence_risk(action: str, patient: Any, admission_time: datetime, act
         return True
     if not rule.drug_classes:
         return False
-    names = [*(m.drug_name for m in patient.current_medications or [] if m.drug_name), *active_drugs]
+    names = active_medications(patient, active_drugs)
     return any(set(drug_classes(name)) & set(rule.drug_classes) for name in names)
 
 

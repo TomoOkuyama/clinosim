@@ -86,6 +86,9 @@ alt = drug_safety.suggest_alternative(
     allergen_codes=codes,  # アレルギーのある代替薬は選ばない
 )  # → AlternativeDrug(drug="Acetaminophen", ...)
 
+# 候補薬の照合相手の名前: 持参薬(空の名前と `exclude` が除く名前を除く)に実行中の名前を続ける (Issue #4191)
+active = drug_safety.active_medications(patient, ["Heparin"])
+
 # 薬剤 × 慢性疾患状態 — entry は ICD 文字列または (code, stage) tuple
 verdicts = drug_safety.check_candidate_against_disease_state(
     "Ibuprofen", ["I50.9"],
@@ -269,6 +272,7 @@ clinosim/modules/drug_safety/
 ├── __init__.py            # 公開 API 再 export
 ├── verdict.py             # SafetyVerdict + SafetySkipEntry + Severity + SEVERITY_RANK
 ├── classifier.py          # 薬剤名 → class[] resolver
+├── active_medications.py  # active_medications: ゲートの active 名一覧 (Issue #4191)
 ├── engine.py              # check_pair / check_candidate_against_active / check_candidate_against_disease_state / check_candidate_against_allergies / suggest_alternative / discharge_reconciliation_rules
 ├── demographic.py         # check_demographic_gate + DemographicVerdict
 ├── hyperkalemia.py        # K による休薬 + 高カリウム血症オーダーセット (Issue #2981)
@@ -354,6 +358,8 @@ clinosim/modules/drug_safety/
   field + narrative context filter (5 tests)。
 - `tests/modules/drug_safety/test_audit.py` — AD-60 audit plug-in
   (5 tests)。
+- `tests/unit/modules/drug_safety/test_active_medications_4191.py` —
+  `active_medications` がゲートの各箇所の組み立てた一覧と同じ一覧を返す。
 - `tests/integration/test_drug_safety_order_hook.py` — order module
   gate + substitution (6 tests)。
 - `tests/integration/test_drug_safety_patient_hook.py` — activator
