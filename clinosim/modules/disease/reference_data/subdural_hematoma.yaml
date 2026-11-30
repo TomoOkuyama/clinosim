@@ -16,6 +16,50 @@ requires_surgery: true
 minimum_severity: moderate
 readmission_eligible: true  # Chronic subdural may recur
 
+# Hold the home oral anticoagulants and antiplatelets on admission and at
+# discharge (Issue #4242; ``applies_at_discharge``: the hold is applied again
+# when the discharge prescription is built, omitted = admission only).
+# Sources read for this change:
+# - Wiegele M et al. Diagnostic and therapeutic approach in adult patients with
+#   traumatic brain injury receiving oral anticoagulant therapy: an Austrian
+#   interdisciplinary consensus statement. Crit Care 2019;23:62
+#   (PMID 30795779, doi:10.1186/s13054-019-2352-6). Its "anticoagulant" includes
+#   "platelet inhibitors (e.g., ASA, clopidogrel, prasugrel, ticagrelor), VKAs,
+#   and NOACs"; "In case of pathological findings in the initial CCT scan,
+#   (temporary) cessation of anticoagulant medication and reversal of
+#   anticoagulation should be considered." Resumption: "In patients with
+#   moderate or low risk of thromboembolic events, it may be more appropriate
+#   to resume anticoagulation after 4–8 weeks." Prophylaxis: "we recommend
+#   initiating thromboembolism prophylaxis 24 h after injury in patients who
+#   have a clinically and radiographically stable TBI ... LMWH as the agent of
+#   choice", so the post-operative enoxaparin below is not held.
+# - Fornebo I et al. Acta Neurochir (Wien) 2017;159:2045-52 (PMID 28956170,
+#   chronic subdural hematoma): "it is common practice to stop treatment and
+#   await drug clearance or reverse the AT effect at presentation and certainly
+#   before surgical treatment" (AT = antiplatelets and anticoagulants); time to
+#   resumption, days (IQR), "15 (7–30) in the early resumption group vs. 66
+#   (43–116) in the late resumption group".
+# - Raj R et al. RELACS trial protocol, Trials 2025;26:515 (PMID 41250110, chronic
+#   subdural hematoma with atrial fibrillation): "the standard approach is to
+#   withhold their anticoagulation therapy"; "Resumption of oral anticoagulants
+#   after 30 days is the conventional care in the participating sites"; early
+#   arm 5 days after surgery, under trial. "Currently, no evidence-based
+#   guidelines exist regarding the optimal timing for resuming anticoagulation
+#   therapy after surgery."
+# None places the resumption at discharge as a rule: it is a later,
+# individual decision, so both entries carry the flag. Not modelled: early
+# resumption for a high thromboembolic risk (mechanical valve).
+# The reason strings are those of hemorrhagic_stroke (a subdural hematoma is an
+# intracranial hemorrhage), whose Japanese display is in
+# locale/shared/medication_hold_reasons.yaml.
+medication_holds:
+  - drugs: ["Apixaban", "Rivaroxaban", "Dabigatran", "Edoxaban", "Warfarin"]
+    reason: "Active intracranial hemorrhage — anticoagulation contraindicated"
+    applies_at_discharge: true
+  - drugs: ["Aspirin", "Clopidogrel", "Prasugrel", "Ticagrelor"]
+    reason: "Active intracranial hemorrhage — antiplatelet contraindicated"
+    applies_at_discharge: true
+
 icd_codes:
   primary: "S06.5"
   variants:
