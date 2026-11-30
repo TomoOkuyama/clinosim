@@ -1,0 +1,77 @@
+"""A home medication dropped for renal function has a logged hold (Issue #4241).
+
+The discharge prescription leaves a home medication off when the stay's final
+renal function is below the drug's renal threshold. Like every other reason an
+item is left off, the drop is logged as a hold with its reason, so the
+safety-skip log, the discharge documents and the prescription agree.
+"""
+
+from __future__ import annotations
+
+from datetime import datetime
+
+import numpy as np
+import pytest
+
+from clinosim import fired_counters
+from clinosim.codes.drugs import drug_key
+from clinosim.locale.i18n import t
+from clinosim.modules.disease.protocol import load_disease_protocol
+from clinosim.simulator.discharge_rx import build_discharge_rx
+
+pytestmark = pytest.mark.unit
+
+ADMISSION = datetime(2026, 1, 1, 10, 30)
+DISCHARGE = datetime(2026, 1, 12, 13, 30)
+
+
+def _build(patient, disease_id: str, country_key: str, renal: float) -> tuple[set[str], int]:
+    fired_counters.reset()
+    try:
+        rx = build_discharge_rx(
+            patient,
+            disease_id,
+            load_disease_protocol(disease_id),
+            "PR-1",
+            ADMISSION,
+            np.random.default_rng(0),
+            country_key=country_key,
+            final_renal_function=renal,
+            aki_active=False,
+            discharge_time=DISCHARGE,
+        )
+        fired = fired_counters.snapshot().get("discharge.hold.renal", 0)
+    finally:
+        fired_counters.reset()
+    return {drug_key(it["drug_name"]) for it in rx.items}, fired
+
+
+def _holds(patient) -> dict[str, tuple[str, str, str]]:
+    return {
+        drug_key(e.candidate_drug): (e.active_conflict, e.active_conflict_ja, e.timestamp)
+        for e in patient.safety_skip_log
+        if e.event_type == "hold"
+    }
+
+
+@pytest.mark.parametrize("country", ["us", "jp"])
+def test_home_medication_dropped_for_renal_function_is_logged(patient_factory, country) -> None:
+    patient = patient_factory(current_meds=["Candesartan", "Metformin", "Amlodipine"], chronic_icds=["I10", "E11.9"])
+    prescribed, fired = _build(patient, "bacterial_pneumonia", country, renal=0.2)
+    dropped = {"candesartan", "metformin"}
+    assert not dropped & prescribed, "the renal threshold drops the drug from the prescription"
+    assert "amlodipine" in prescribed, "a drug the renal rule does not name is continued"
+    reason = (t("order_intent.renal_impairment", "en"), t("order_intent.renal_impairment", "ja"), DISCHARGE.isoformat())
+    logged = _holds(patient)
+    assert {k: logged.get(k) for k in dropped} == {k: reason for k in dropped}
+    assert "amlodipine" not in logged
+    assert fired == len(dropped)
+
+
+@pytest.mark.parametrize("country", ["us", "jp"])
+def test_preserved_renal_function_logs_no_renal_hold(patient_factory, country) -> None:
+    patient = patient_factory(current_meds=["Candesartan", "Metformin"], chronic_icds=["I10", "E11.9"])
+    prescribed, fired = _build(patient, "bacterial_pneumonia", country, renal=1.0)
+    assert {"candesartan", "metformin"} <= prescribed
+    assert not _holds(patient)
+    assert fired == 0
