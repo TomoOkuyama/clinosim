@@ -69,6 +69,19 @@ def _reset_perinatal_baseline_tracker() -> None:
     reset_perinatal_baseline_tracker()
 
 
+@pytest.fixture(autouse=True)
+def _reset_practitioner_emit_tracker() -> None:
+    """Issue #4245 — the FHIR export builds each Practitioner once per
+    process (``inline_bb._PRACTITIONER_EMITTED``) and clears that tracker at
+    the start of every export. A test that calls a bundle builder directly
+    does not, so a staff id emitted by an earlier test of the same worker was
+    not emitted again and the later test failed depending on the xdist split.
+    Clear it before every test, as production does before every export."""
+    from clinosim.modules.output.fhir_r4.lib.inline_bb import reset_practitioner_cache
+
+    reset_practitioner_cache()
+
+
 @pytest.fixture
 def patient_factory():
     """Return a callable that builds a ``PatientProfile`` from a kwargs subset.
