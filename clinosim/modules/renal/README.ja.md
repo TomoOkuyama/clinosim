@@ -61,6 +61,9 @@ from clinosim.modules.renal.renal_antibiotic_dose import (
     creatinine_clearance,          # (patient, encounter_id, admission_time, at, context) -> mL/min または None
     keeps_first_dose,              # (order, country) -> bool — 添付文書が初回用量を区分と別に定める
     apply_renal_dose,              # (order, patient, admission_time, at, context) -> None — オーダーをその場で書き換える
+    DischargeRenalDose,            # (withhold, dose, adjusted) — 退院処方の項目への腎機能による判断 (Issue #4176)
+    has_discharge_band,            # (drug_id, country) -> bool — 経口の退院時区分がある薬剤か
+    discharge_renal_dose,          # (drug_id, country, dose, per_day, crcl) -> DischargeRenalDose または None
 )
 from clinosim.modules.renal.aki_response import (
     AkiResponseRules, LactateHoldRules,   # reference_data/aki_response.yaml のモデル
@@ -135,7 +138,9 @@ state だけで決まる純関数。seed offset は登録しない。
   — Cockcroft-Gault のパラメータと、薬剤・国ごとの、確認できた添付文書の
   クリアランス区分 (用量係数、1 日の絶対用量または 1 回 mg、間隔)
   (Issue #3638, #3961, #3971)。同じ表の別の用量の列は `columns` に書く
-  (Issue #4063)。
+  (Issue #4063)。`discharge_oral` は退院処方の項目の経口の区分を同じスキーマで
+  持ち、添付文書が投与対象外とするクリアランスを `withhold_max_crcl` で示す
+  (Issue #4176)。
 - [`reference_data/aki_response.yaml`](reference_data/aki_response.yaml) — AKI の
   定義 (絶対上昇・比・回復の低下率)、AKI 中に保留する薬剤、乳酸による保留、
   発熱、退院判定の延長上限 (Issue #3281, #3538, #3539, #3637, #3642, #3830)。
@@ -170,7 +175,7 @@ clinosim/modules/renal/
 |---|---|---|
 | 入院日次ループ | [`clinosim/simulator/daily_loop.py`](../../simulator/daily_loop.py) | 日々の結果の後の `aki_course`、透析の実施とその効果の減衰、退院判定と延長、合併症が始める抗凝固薬のための `creatinine_clearance`。 |
 | MAR 生成 | [`clinosim/simulator/medication_pipeline.py`](../../simulator/medication_pipeline.py) | オーダーの初回投与時の `apply_renal_dose`・`keeps_first_dose`、予定投与の AKI・乳酸による保留。 |
-| 退院処方 | [`clinosim/simulator/discharge_rx.py`](../../simulator/discharge_rx.py) | AKI 中・乳酸高値中に退院時に保留する薬剤。 |
+| 退院処方 | [`clinosim/simulator/discharge_rx.py`](../../simulator/discharge_rx.py) | AKI 中・乳酸高値中に退院時に保留する薬剤。経口の退院時区分がある薬剤の項目に対する退院時の `creatinine_clearance` と `discharge_renal_dose` (Issue #4176)。 |
 | 不明病名の経路 | [`clinosim/simulator/unknown_condition.py`](../../simulator/unknown_condition.py) | MAR 用の `RenalDoseContext` を作る。 |
 | 抗菌薬 enricher (院内感染) | [`clinosim/modules/antibiotic/enricher.py`](../antibiotic/enricher.py) | HAI の empirical / narrowed order を書くときの `apply_renal_dose`・`keeps_first_dose` (Issue #4019)。 |
 | VTE 予防 | [`clinosim/modules/prophylaxis/engine.py`](../prophylaxis/engine.py) | エノキサパリンの腎機能別用量のための `cockcroft_gault` (端を守らない方針、Issue #4136)と、その用量の区間のための `creatinine_series`・`dose_periods` (Issue #4200)。 |

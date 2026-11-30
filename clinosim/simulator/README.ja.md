@@ -339,6 +339,8 @@ CLI サブコマンドハンドラ (12 ファイル):
 
 入院中の合併症が退院処方について決めることは 1 つの値として届く (Issue #4201)。`_finalize_discharge` は死亡で終わらない入院について `clinical_course.complication_handlers.complication_discharge_effects` を呼び、その `ComplicationDischargeEffects` (加える項目、除外するクラスと除外しないクラス、出血で保留した在宅の抗凝固薬) を `build_discharge_rx(complication_effects=)` に渡す。`build_discharge_rx` はこれを `_DischargeDraft` に持ち、`_append_item` のクラスの確認と `_add_complication_continuation(state)` がそのフィールドを読む。合併症アクションの新しい退院時の帰結は `clinical_course` のその handler の `discharge_effects` であり、`inpatient.py` と `discharge_rx.py` は編集しない。
 
+退院処方は入院中のクレアチニンクリアランスを読む (Issue #4176)。`_record_discharge` は日次ループの結果を `_finalize_discharge(lab_results=)` に渡し、`_finalize_discharge` はそれを国とともに `build_discharge_rx(renal=RenalDoseContext(...))` に渡す。すべての追加ステップの後、`_dose_for_renal` は経口の退院時区分がある薬剤 (`renal.renal_antibiotic_dose.discharge_renal_dose`、区分は `renal/reference_data/renal_antibiotic_dosing.yaml` の `discharge_oral`) の各項目を、退院時刻のクリアランス (入院中の抗菌薬用量と同じ関数 `creatinine_clearance`) で調整する。クリアランスは項目に記録し (`renal_crcl_ml_min`)、下げた用量は項目の用量と記述済みの用量テキストを置き換え (`renal_dose_adjusted`)、そのクリアランスで添付文書が投与対象外とする薬剤は処方から外して退院時保留として記録する (`renal.discharge_dose.adjusted`、`renal.discharge_dose.withheld`)。
+
 ## テスト
 
 ```bash
