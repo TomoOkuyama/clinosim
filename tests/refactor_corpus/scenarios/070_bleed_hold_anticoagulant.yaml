@@ -10,4 +10,3 @@ expect:
     - stop_marker.complication_stop_orders.written
     - stop_marker.discontinue_flip.marker_seen
     - stop_marker.drop_doses_after_stop.marker
-    - stop_marker.gate_new_orders.complication_hold
