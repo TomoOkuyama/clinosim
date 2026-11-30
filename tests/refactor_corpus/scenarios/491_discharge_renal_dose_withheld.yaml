@@ -1,0 +1,14 @@
+# The oral discharge renal band (Issue #4176): a Japanese patient with atrial
+# fibrillation whose creatinine clearance at discharge is below 15 mL/min, at
+# which the edoxaban package insert contraindicates the drug, is discharged
+# without it and the hold is logged. Three very old patients with stage 5
+# chronic kidney disease so that one is below 15 mL/min (seed 42).
+id: discharge_renal_dose_withheld
+countries: [JP]
+disease: atrial_fibrillation_rvr
+severity: moderate
+count: 3
+patient: {age: 95, sex: M, chronic_conditions: [N18.5]}
+expect:
+  JP:
+    - renal.discharge_dose.withheld
