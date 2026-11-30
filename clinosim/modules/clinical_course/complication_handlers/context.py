@@ -19,6 +19,10 @@ from clinosim.types.encounter import Order
 OXYGEN_SUPPORT_NIV = "niv"
 """The ``kind`` of ``ComplicationActionContext.start_oxygen_support`` that starts non-invasive ventilation."""
 
+TREATMENT_ORDER = 20
+"""The ``order`` of the treatment / stop step, which the day loop still calls directly (Issue #4182):
+the handlers below it run before that call, the others after it."""
+
 
 @dataclass(frozen=True)
 class ComplicationActionEvent:
@@ -63,6 +67,44 @@ class ComplicationActionContext(Protocol):
 
     def trigger_icu(self, day: int) -> None:
         """Mark ``day`` as a day an ICU-transfer complication began; the first such day is the transfer day."""
+        ...
+
+    @property
+    def encounter_id(self) -> str:
+        """The stay's encounter id (order ids, seeds)."""
+        ...
+
+    @property
+    def patient_id(self) -> str:
+        """The patient's id (the ``patient_id`` of a new order)."""
+        ...
+
+    @property
+    def country(self) -> str:
+        """The stay's country key (``us``, ``japan``): the country slot of a protocol drug block."""
+        ...
+
+    @property
+    def attending_id(self) -> str:
+        """The attending physician's id (the ``ordered_by`` of a new order)."""
+        ...
+
+    def running(self, drug: str) -> bool:
+        """Whether a placed order of ``drug`` (a drug id or name) exists among the stay's orders."""
+        ...
+
+    def running_medication_names(self) -> list[str]:
+        """The names of the stay's medication orders whose drug still runs, in order placed."""
+        ...
+
+    def gate_medication_orders(self, orders: list[Order], at: datetime, accepted: list[str]) -> list[Order]:
+        """The ``orders`` the stay's drug-safety gate accepts at ``at``, checked against the home
+        medications and then ``accepted``; the orders are not added to the stay."""
+        ...
+
+    def chart(self, orders: list[Order], seed: int) -> None:
+        """Chart today's doses of ``orders`` started today, renally dosed for the stay's results; the
+        staff draw uses a generator of its own from ``seed``."""
         ...
 
 

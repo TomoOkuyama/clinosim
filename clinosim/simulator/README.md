@@ -121,6 +121,7 @@ Concrete consequences:
 - `clinosim.codes` — code lookup at emit time.
 - `clinosim.log` — the structured JSONL simulation log (`simulator.log`; Issue #3993): `configure`, `info`, `debug`, `record_stage_call`, `flush_stage_totals` (`engine.py`, `enrichers.py`, `cli_simulate.py`, `phases/_forward_loop.py`).
 - `clinosim.modules.clinical_course.complication_handlers` — the complication action handlers (`run_complication_handlers`; `context.ComplicationActionContext`, `ComplicationActionEvent`, `OXYGEN_SUPPORT_NIV`), run by `daily_loop._apply_complications` over `_StayComplicationActions` (Issue #4183).
+- `clinosim.modules.clinical_course.complication_handlers` (Issue #4182) — `context.TREATMENT_ORDER`: `daily_loop._apply_complications` runs the handlers below it (the complication antibiotic), then `_treat_complication`, then the handlers after it; `_StayComplicationActions` also implements `encounter_id`, `patient_id`, `country`, `attending_id`, `running`, `running_medication_names`, `gate_medication_orders` (over `medication_pipeline.apply_drug_safety_gate_to_orders`) and `chart` (over `chart_new_orders`).
 
 ## Constants and configuration
 

@@ -32,14 +32,12 @@ from clinosim.modules._shared import (
     sanitize_id_token,
 )
 from clinosim.modules.clinical_course.complication_actions import (
-    antibiotic_actions_of,
     complication_action_rules,
-    first_line_antibiotics,
-    regimen_protocol_id,
 )
 from clinosim.modules.clinical_course.complication_handlers import run_complication_handlers
 from clinosim.modules.clinical_course.complication_handlers.context import (
     OXYGEN_SUPPORT_NIV,
+    TREATMENT_ORDER,
     ComplicationActionContext,
     ComplicationActionEvent,
 )
@@ -61,7 +59,7 @@ from clinosim.modules.critical_care.icu_step_down import day_has_icu_support, st
 from clinosim.modules.critical_care.oxygen_course import OxygenCourse, oxygen_course_rules
 from clinosim.modules.diagnosis.engine import update_differential
 from clinosim.modules.disease.localization import archetype_start_entries
-from clinosim.modules.disease.protocol import DiseaseProtocol, load_disease_protocol
+from clinosim.modules.disease.protocol import DiseaseProtocol
 from clinosim.modules.drug_safety.hyperkalemia import PotassiumHold, respond_to_hyperkalemia
 from clinosim.modules.metabolic.ketoacidosis_resolution import (
     basal_regimen_entry,
@@ -130,7 +128,7 @@ from clinosim.modules.staff.engine import (
     StaffRoster,
     assign_staff,
 )
-from clinosim.seeding import adl_discharge_seed, complication_antibiotic_seed, vasopressor_start_seed
+from clinosim.seeding import adl_discharge_seed, vasopressor_start_seed
 from clinosim.simulator._daily_loop_thresholds import (
     AIRWAY_ESCALATION_HOUR,
     ARCHETYPE_DAY_SHIFT_PROBABILITY,
@@ -1523,6 +1521,50 @@ class _StayComplicationActions:
             run.icu_transferred_day = day
         run.icu_transferred = True
 
+    @property
+    def encounter_id(self) -> str:
+        return self._stay.encounter_id
+
+    @property
+    def patient_id(self) -> str:
+        return self._stay.patient.patient_id
+
+    @property
+    def country(self) -> str:
+        return self._stay.country_key
+
+    @property
+    def attending_id(self) -> str:
+        return self._stay.attending_id
+
+    def running(self, drug: str) -> bool:
+        return _running_drug(self._run.orders, drug)
+
+    def running_medication_names(self) -> list[str]:
+        return running_medication_names(self._run)
+
+    def gate_medication_orders(self, orders: list[Order], at: datetime, accepted: list[str]) -> list[Order]:
+        from clinosim.simulator.medication_pipeline import apply_drug_safety_gate_to_orders
+
+        stay = self._stay
+        return apply_drug_safety_gate_to_orders(
+            orders,
+            patient=stay.patient,
+            encounter_id=stay.encounter_id,
+            ordered_datetime=at,
+            attending_id=stay.attending_id,
+            protocol=stay.protocol,
+            country=stay.country_key,
+            already_accepted_meds=[
+                *(m.drug_name for m in stay.patient.current_medications or [] if m.drug_name),
+                *accepted,
+            ],
+        )
+
+    def chart(self, orders: list[Order], seed: int) -> None:
+        stay, run = self._stay, self._run
+        chart_new_orders(stay, run, orders, self._day, seed, renal=RenalDoseContext(run.lab_results, stay.country_key))
+
 
 def _apply_complications(stay: _Stay, run: _Run, day: int, comp_list: list) -> None:
     patient = stay.patient
@@ -1582,98 +1624,13 @@ def _apply_complications(stay: _Stay, run: _Run, day: int, comp_list: list) -> N
             lower_consciousness_from(
                 run.vitals, onset_dt, run.state, stay.disease_id, patient.patient_id, day, comp_name
             )
-        for antibiotic_action in antibiotic_actions_of(comp):
-            _start_complication_antibiotic(stay, run, day, comp_name, antibiotic_action, onset_dt)
+        # Issue #4183 / #4182: the action kinds are the handlers of clinical_course, run in
+        # their order; the treatment / stop step (TREATMENT_ORDER) is still called directly
+        # between the antibiotic handler and the others.
+        event = ComplicationActionEvent(entry=comp, onset=onset_dt, day=day)
+        run_complication_handlers(event, actions, before=TREATMENT_ORDER)
         _treat_complication(stay, run, day, comp, onset_dt)
-        # Issue #4183: NIV, airway, ICU transfer and the AKI drug cancellation are
-        # the handlers of clinical_course, run in their order.
-        run_complication_handlers(ComplicationActionEvent(entry=comp, onset=onset_dt, day=day), actions)
-
-
-def _start_complication_antibiotic(
-    stay: _Stay, run: _Run, day: int, comp_name: str, action: str, onset_dt: datetime
-) -> None:
-    """Order the empirical antibiotic of an infectious complication on its
-    onset day (Issue #3543) and chart its doses of the rest of the day.
-
-    The regimen is the first-line antibiotic of the protocol the reference data
-    names for the complication (``complication_actions``); it goes through the
-    drug-safety gate (allergy, interaction, disease rules) like every daily-loop
-    order. When the gate rules the whole first line out (a penicillin
-    allergy), the protocol's own ``alternative_penicillin_allergy`` agent is
-    ordered instead. Nothing is ordered when no regimen is named or the drug
-    already runs. The staff draw of the doses uses an own sub-RNG, so no draw
-    of the stay's stream is added."""
-    from clinosim.modules.clinical_course.complication_labels import complication_label
-    from clinosim.modules.order.engine import protocol_medication_orders
-    from clinosim.simulator.medication_pipeline import apply_drug_safety_gate_to_orders
-
-    protocol_id = regimen_protocol_id(action, comp_name)
-    if protocol_id is None:
-        return
-    drugs = load_disease_protocol(protocol_id).drugs
-    when = onset_dt.replace(hour=complication_action_rules().order_hour)
-    count(
-        "stop_marker.complication_antibiotic.accepted_filter",
-        when=any(is_stop_marker(o) for o in run.orders),
-    )
-    accepted = running_medication_names(run)
-    gated: list[Order] = []
-    for block in ("first_line", "alternative_penicillin_allergy"):
-        entries = first_line_antibiotics(drugs.get(block), stay.country_key)
-        if any(_running_drug(run.orders, protocol_drug_name(e)) for e in entries):
-            return
-        candidates: list[Order] = []
-        for idx, entry in enumerate(entries):
-            for order in protocol_medication_orders(
-                entry,
-                order_id=f"ORD-{stay.encounter_id}-COMPABX-D{day}-{sanitize_id_token(comp_name, 12)}-{idx}",
-                encounter_id=stay.encounter_id,
-                patient_id=stay.patient.patient_id,
-                country=stay.country_key,
-                ordered_datetime=when,
-                ordered_by=stay.attending_id,
-                urgency="urgent",
-                order_set="",
-            ):
-                count("complication.label.treatment_order")
-                complication = {lang: complication_label(comp_name, lang) or comp_name for lang in ("en", "ja")}
-                order.clinical_intent = t(
-                    "order_intent.complication_antibiotic", "en", day=day, complication=complication["en"]
-                )
-                order.clinical_intent_ja = t(
-                    "order_intent.complication_antibiotic", "ja", day=day, complication=complication["ja"]
-                )
-                candidates.append(order)
-        if not candidates:
-            continue
-        gated = apply_drug_safety_gate_to_orders(
-            candidates,
-            patient=stay.patient,
-            encounter_id=stay.encounter_id,
-            ordered_datetime=when,
-            attending_id=stay.attending_id,
-            protocol=stay.protocol,
-            country=stay.country_key,
-            already_accepted_meds=[
-                *(m.drug_name for m in stay.patient.current_medications or [] if m.drug_name),
-                *accepted,
-            ],
-        )
-        if gated:
-            break
-    if not gated:
-        return
-    count("complication.antibiotic.ordered")
-    run.orders.extend(gated)
-    chart_new_orders(
-        stay,
-        run,
-        gated,
-        day,
-        complication_antibiotic_seed(stay.encounter_id, day, comp_name),
-        renal=RenalDoseContext(run.lab_results, stay.country_key),
-    )
+        run_complication_handlers(event, actions, after=TREATMENT_ORDER)
 
 
 def _treat_complication(stay: _Stay, run: _Run, day: int, comp: dict, onset_dt: datetime) -> None:
