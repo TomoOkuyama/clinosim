@@ -60,7 +60,7 @@ HAI cascade.
 ## Public API
 
 ```python
-# Package __all__ (9 names)
+# Package __all__ (10 names)
 from clinosim.modules.hai import (
     HAI_TYPES,                                     # ("clabsi", "cauti", "vap")
     load_hai_antibiogram,                          # () -> dict (@lru_cache, validated)
@@ -71,6 +71,7 @@ from clinosim.modules.hai import (
     load_hai_organisms,                            # () -> dict (@lru_cache)
     load_hai_specimens,                            # () -> dict (@lru_cache)
     enrich_hai,                                    # POST_ENCOUNTER entry (from enricher.py)
+    cut_at_snapshot,                               # (record, snapshot_dt) -> None; AD-32 cut of HAI events + cultures (snapshot.py)
 )
 # Not re-exported by the package:
 from clinosim.modules.hai.lab_lift import (
@@ -164,6 +165,7 @@ clinosim/modules/hai/
   engine.py                      sample_hai_onset + loaders + validators + _sample_organism
   enricher.py                    POST_ENCOUNTER enrich_hai
   lab_lift.py                    apply_hai_lab_lift + _hai_lift_delta (Phase 3a)
+  snapshot.py                    cut_at_snapshot (AD-32 snapshot cut of HAI events + cultures)
   audit.py                       AD-60 audit plug-in (first per-Module) — lift_firing_proof
   reference_data/
     hai_organisms.yaml           organism SNOMED catalog
@@ -192,7 +194,7 @@ Registered in
 | Enricher registry | [`clinosim/simulator/enrichers.py`](../../simulator/enrichers.py) | POST_ENCOUNTER order=80 registration. |
 | Audit registry | [`clinosim/modules/hai/audit.py`](audit.py) | AD-60 audit plug-in — lift_firing_proof + canonical / structural / clinical checks. |
 | Antibiotic enricher | [`clinosim/modules/antibiotic/enricher.py`](../antibiotic/enricher.py) | Reads `extensions["hai"]` for empirical regimen selection. |
-| Inpatient simulator | [`clinosim/simulator/inpatient.py`](../../simulator/inpatient.py) | Truncates future HAI events / cultures at the snapshot, then calls `apply_hai_lab_lift`. |
+| Inpatient simulator | [`clinosim/simulator/inpatient.py`](../../simulator/inpatient.py) | Calls `cut_at_snapshot` (drops future HAI events / cultures at the snapshot; the microbiology part is not HAI-specific and re-runs for HAI-appended cultures), then `apply_hai_lab_lift`. |
 | Observation microbiology emitter | [`clinosim/modules/observation/microbiology.py`](../observation/microbiology.py) | Emits `Observation.specimen.reference` and the `HAI_EVENT_ID_SYSTEM` identifier on HAI-derived cultures. |
 | FHIR microbiology / diagnostic-report / servicerequest / document chain | integration tests (see below) | End-to-end HAI cascade emission. |
 

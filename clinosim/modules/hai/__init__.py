@@ -30,6 +30,7 @@ from clinosim.modules.hai.engine import (  # noqa: E402
     sample_hai_onset,
 )
 from clinosim.modules.hai.enricher import enrich_hai  # noqa: E402
+from clinosim.modules.hai.snapshot import cut_at_snapshot  # noqa: E402
 
 _HERE = Path(__file__).resolve().parent
 _REF_DIR = _HERE / "reference_data"
@@ -147,4 +148,5 @@ __all__ = [
     "load_hai_specimens",
     "sample_hai_onset",
     "enrich_hai",
+    "cut_at_snapshot",
 ]
