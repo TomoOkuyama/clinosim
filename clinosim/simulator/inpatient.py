@@ -43,6 +43,7 @@ from clinosim.modules.disease.localization import (
 from clinosim.modules.disease.protocol import DiseaseProtocol, working_diagnosis_code
 from clinosim.modules.disease.severity import category_from_score
 from clinosim.modules.encounter.engine import create_inpatient_encounter
+from clinosim.modules.encounter.timing import EncounterWindow, place_in_window
 from clinosim.modules.order.engine import (
     drop_legacy_duplicate_imaging,
     first_line_alternative_groups,
@@ -68,7 +69,7 @@ from clinosim.modules.staff.engine import (
     assign_staff,
     select_surgical_team,
 )
-from clinosim.modules.triage.engine import ed_arrival, ed_phase_window
+from clinosim.modules.triage.engine import ed_arrival, ed_bridge_encounter_id, ed_phase_window
 from clinosim.simulator._stay_thresholds import (
     ELECTIVE_SURGERY_ADMISSION_HOUR_WEIGHTS,
     ELECTIVE_SURGERY_ADMISSION_HOURS,
@@ -94,7 +95,6 @@ from clinosim.simulator.discharge_rx import build_discharge_rx
 from clinosim.simulator.encounter_setup import (
     align_echo_procedures_to_imaging,
     attach_orders,
-    clamp_to_window,
     cut_open_stay_at_snapshot,
     encounter_diagnosis,
     fit_procedures_in_stay,
@@ -535,7 +535,7 @@ def _finalize_discharge(
     # the record.encounters[0] contract breakage (many downstream sites assume
     # singleton) and avoids extra doc stubs for the synthesized ED.
     if encounter.admit_source == AdmitSource.EMD and not encounter.admit_source_encounter_id:
-        encounter.admit_source_encounter_id = f"{encounter.encounter_id}-ED"
+        encounter.admit_source_encounter_id = ed_bridge_encounter_id(encounter.encounter_id)
     if encounter.last_known_well is None:
         # Issue #3558: an acute stroke admission records when the patient was
         # last known well (arrival minus the onset-to-arrival interval; the ED
@@ -919,8 +919,9 @@ def _admission_orders(
     admission_orders.extend(adm_imaging)
     # Issue #3957: a negative placement draw does not date a work-up order
     # before the stay (or, through the ED, before the ED arrival).
+    work_up_window = EncounterWindow(ed_period[0] if ed_period else admission_time)
     for _o in admission_orders:
-        _o.ordered_datetime = clamp_to_window(_o.ordered_datetime, ed_period[0] if ed_period else admission_time)
+        _o.ordered_datetime = place_in_window(_o.ordered_datetime, work_up_window)
 
     # Issue #3392: the co-disease of a mixed admission is worked up and
     # treated by its own protocol's admission orders, from the admission or,

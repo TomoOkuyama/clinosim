@@ -4,7 +4,8 @@ ED lab, imaging and treatment order times are the arrival plus a normal draw,
 and the admission work-up times are the admission plus a normal draw: a draw
 below zero put the order (and the specimen, result and report that inherit its
 time) a few minutes before the encounter. The draw is unchanged; the time is
-held at the window start by :func:`clamp_to_window`.
+held at the window start by ``encounter.timing.place_in_window`` (Issue #4202,
+whose unit tests are in ``tests/unit/modules/encounter/test_encounter_window_4202.py``).
 """
 
 from __future__ import annotations
@@ -24,7 +25,6 @@ from clinosim.modules.population.engine import LifeEvent
 from clinosim.modules.staff.engine import generate_roster
 from clinosim.simulator import emergency
 from clinosim.simulator.emergency import _simulate_ed_visit
-from clinosim.simulator.encounter_setup import clamp_to_window
 from clinosim.simulator.enrichers import register_builtin_enrichers
 from clinosim.simulator.inpatient import _simulate_patient
 from clinosim.types.config import SimulatorConfig
@@ -34,26 +34,6 @@ from clinosim.types.population import PersonRecord
 pytestmark = pytest.mark.unit
 
 _START = datetime(2026, 3, 1, 21, 49)
-
-
-# --- the helper ---------------------------------------------------------------
-
-
-def test_a_time_before_the_start_is_held_at_the_start() -> None:
-    assert clamp_to_window(_START - timedelta(minutes=5), _START) == _START
-
-
-def test_a_time_inside_the_window_is_unchanged() -> None:
-    inside = _START + timedelta(minutes=7)
-    assert clamp_to_window(inside, _START) == inside
-    assert clamp_to_window(_START, _START) == _START
-
-
-def test_an_end_holds_a_late_time_and_no_end_leaves_it() -> None:
-    end = _START + timedelta(hours=3)
-    late = end + timedelta(minutes=1)
-    assert clamp_to_window(late, _START, end) == end
-    assert clamp_to_window(late, _START) == late
 
 
 # --- ED visit -------------------------------------------------------------------

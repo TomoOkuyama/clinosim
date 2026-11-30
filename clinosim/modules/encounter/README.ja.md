@@ -126,6 +126,11 @@ from clinosim.modules.encounter.discharge_outcome import discharge_outcome
 # unchanged / worsened / death_from_condition / death_other / other)。DPC 様式1 の
 # 退院時転帰で、locale/shared/discharge_outcomes.yaml の順序付き規則で経過から導く
 # (Issue #3150)。国ごとの符号化は locale/<cc>/code_mapping_discharge_disposition.yaml。
+from clinosim.modules.encounter.timing import (
+    EncounterWindow,                 # frozen dataclass (start, end=None): 受診の期間。end が None なら上限なし
+    place_in_window,                 # (when, window, policy="clamp") -> datetime。clamp は始点より前の時刻を始点に、閉じた終点より
+                                     # 後の時刻を終点に留める (encounter.window.clamped として数える)、Issue #4202
+)
 ```
 
 ## 決定論
@@ -165,6 +170,7 @@ from clinosim.modules.encounter.discharge_outcome import discharge_outcome
   `clinosim.age_bands.parse_closed_age_band` (lazy)、
   `clinosim.datafiles.load_data_yaml`、`clinosim.datafiles.load_validated_yaml`
   (時間許容表)。
+- `clinosim.fired_counters.count` — `timing.place_in_window` の `encounter.window.clamped` カウンタ。
 - `clinosim.modules.population` — `age_at_measurement`（関数内の遅延 import）。
 
 ## 定数と設定
@@ -230,6 +236,7 @@ clinosim/modules/encounter/
   engine.py                       入院 encounter 生成 + 日次 cycle timeline
   protocol.py                     EncounterConditionProtocol + child model + loader
   temporal_allowances.py          TemporalAllowanceTable + load_temporal_allowances (Issue #3983)
+  timing.py                       EncounterWindow + place_in_window — 時刻を持つ項目を受診の期間に置く (Issue #4202)
   discharge_outcome.py            discharge_outcome — 完了した入院の DPC 退院時転帰 (locale/shared/discharge_outcomes.yaml の規則、Issue #3150)
   reference_data/
     <condition_id>.yaml           52 file (外来 / ED / screening condition ごと 1 file)
@@ -253,6 +260,7 @@ clinosim/modules/encounter/
 | Triage | [`clinosim/modules/triage/engine.py`](../triage/engine.py) | `load_all_encounter_conditions` を読む。 |
 | Narrative | [`clinosim/modules/document/narrative/passes.py`](../document/narrative/passes.py) | 外来 / ED template flow で `EncounterConditionProtocol.narrative` を read。 |
 | Encounter-type FHIR mapping | [`clinosim/modules/output/fhir_r4/encounters/`](../output/fhir_r4/encounters/) | protocol が持つ encounter class + type 文字列を消費。 |
+| オーダーの配置 | [`clinosim/simulator/{emergency,inpatient,mixed_condition}.py`](../../simulator/) | 救急・入院時ワークアップ・併存疾患のオーダー時刻を `timing.place_in_window` で期間の中に置く (Issue #4202)。 |
 
 ## テスト
 
@@ -274,7 +282,7 @@ pytest tests/unit -k encounter -q
   — FHIR 側統合 guard (encounter reason code JP、ED delegation、
   type codes YAML)。
 - [`tests/unit/modules/encounter/`](../../../tests/unit/modules/encounter/)
-  — module-scoped unit test (`test_temporal_allowances_3983.py`: 許容表の model と loader)。
+  — module-scoped unit test (`test_temporal_allowances_3983.py`: 許容表の model と loader。`test_encounter_window_4202.py`: `place_in_window`)。
 
 ## Ownership
 

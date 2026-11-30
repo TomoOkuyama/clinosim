@@ -137,6 +137,11 @@ from clinosim.modules.encounter.discharge_outcome import discharge_outcome
 # death_other / other), the DPC 退院時転帰, derived from the course by the
 # ordered rules of locale/shared/discharge_outcomes.yaml (Issue #3150).
 # Each country codes it through locale/<cc>/code_mapping_discharge_disposition.yaml.
+from clinosim.modules.encounter.timing import (
+    EncounterWindow,                 # frozen dataclass (start, end=None): the window of an encounter, end None = open
+    place_in_window,                 # (when, window, policy="clamp") -> datetime; clamp holds a time before the start at the start
+                                     # and one after a closed end at the end (counted as encounter.window.clamped), Issue #4202
+)
 ```
 
 ## Determinism
@@ -178,6 +183,7 @@ from clinosim.modules.encounter.discharge_outcome import discharge_outcome
   `clinosim.age_bands.parse_closed_age_band` (lazy),
   `clinosim.datafiles.load_data_yaml`, `clinosim.datafiles.load_validated_yaml`
   (the allowance table).
+- `clinosim.fired_counters.count` — the `encounter.window.clamped` counter of `timing.place_in_window`.
 - `clinosim.modules.population` — `age_at_measurement` (lazy, in-function import).
 
 ## Constants and configuration
@@ -250,6 +256,7 @@ clinosim/modules/encounter/
   engine.py                       inpatient encounter creation + daily-cycle timeline
   protocol.py                     EncounterConditionProtocol + child models + loaders
   temporal_allowances.py          TemporalAllowanceTable + load_temporal_allowances (Issue #3983)
+  timing.py                       EncounterWindow + place_in_window — a timed item placed in its encounter window (Issue #4202)
   discharge_outcome.py            discharge_outcome — the DPC discharge outcome of a finished stay (rules of locale/shared/discharge_outcomes.yaml, Issue #3150)
   reference_data/
     <condition_id>.yaml           52 files (one per outpatient / ED / screening condition)
@@ -274,6 +281,7 @@ what it needs directly.
 | Triage | [`clinosim/modules/triage/engine.py`](../triage/engine.py) | Reads `load_all_encounter_conditions`. |
 | Narrative | [`clinosim/modules/document/narrative/passes.py`](../document/narrative/passes.py) | Reads `EncounterConditionProtocol.narrative` for the outpatient / ED template flow. |
 | Encounter-type FHIR mapping | [`clinosim/modules/output/fhir_r4/encounters/`](../output/fhir_r4/encounters/) | Consumes the encounter class + type strings the protocol carries. |
+| Order placement | [`clinosim/simulator/{emergency,inpatient,mixed_condition}.py`](../../simulator/) | Place the ED, admission work-up and co-disease order times in their window with `timing.place_in_window` (Issue #4202). |
 
 ## Testing
 
@@ -295,7 +303,7 @@ Individual files:
   — FHIR-side integration guards (encounter reason code JP, ED
   delegation, type codes YAML).
 - [`tests/unit/modules/encounter/`](../../../tests/unit/modules/encounter/)
-  — module-scoped unit tests (`test_temporal_allowances_3983.py`: the allowance model and loader).
+  — module-scoped unit tests (`test_temporal_allowances_3983.py`: the allowance model and loader; `test_encounter_window_4202.py`: `place_in_window`).
 
 ## Ownership
 
