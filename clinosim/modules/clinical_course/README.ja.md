@@ -109,6 +109,7 @@ from clinosim.modules.clinical_course.complication_actions import (  # simulator
     treatment_candidates,            # (action, country_key, severity=None, recurrence_risk=False) -> レジメンのエントリ
     treatment_severity, has_recurrence_risk, renal_decision, step_down_candidates, candidates_in,
     dose_reduction_rule, reduced_dose,  # 添付文書の減量 (エドキサバン, Issue #3896)
+    with_reduced_dose,               # (entry, weight_kg: () -> float, active_drugs) -> 減量した用量のエントリ、記述済みの用法文は持たない (Issue #4252)
     is_therapeutic_anticoagulant_order, oral_switch_start, stop_parenteral_course_at,
     complication_discharge_specs, held_home_anticoagulants, complication_stopped_antibiotic_classes,  # 退院時
     declares_withheld_anticoagulation, is_intracranial_hemorrhage, complication_note_entry,
