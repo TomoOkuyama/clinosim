@@ -501,8 +501,25 @@ def _append_item(state: _DischargeDraft, drug_spec: dict, chronic_continuation: 
             "route": resolved["route"],
             "dose_ja": dose_ja,
             "dose_en": dose_en,
+            **_instruction_fields(drug_spec),
         }
     )
+
+
+def _instruction_fields(drug_spec: dict) -> dict[str, str]:
+    """Issue #4293: the entry's ``instruction`` (a language map, the INR target
+    of warfarin), the one the inpatient order states as its note
+    (``protocol_medication_orders``), as the item's ``instruction`` (English,
+    the base field) and ``instruction_ja`` (code-mapping spec 5.2). Nothing for
+    an entry with none."""
+    instruction = drug_spec.get("instruction")
+    count("discharge.item.instruction", when=bool(instruction))
+    if not instruction:
+        return {}
+    return {
+        "instruction": language_slot(instruction, "en"),
+        "instruction_ja": language_slot(instruction, "ja"),
+    }
 
 
 def _add_protocol_discharge_oral(state: _DischargeDraft, rng: np.random.Generator) -> None:

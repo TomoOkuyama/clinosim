@@ -53,7 +53,8 @@ def prescription_bits(
     already carries (``"200mg 経口 1日1回"``, ``"100mg PO TID"``) is not
     repeated, and a dose already part of ``drug_name`` (``"Ibuprofen 600mg"``)
     is left out. A dose instruction authored for ``lang`` (Issue #3107) is the
-    whole instruction and carries the schedule itself.
+    whole instruction and carries the schedule itself. The protocol entry's
+    ``instruction`` (Issue #4293) follows the days.
     """
     from clinosim.locale.free_text import localize_dose_text
 
@@ -83,4 +84,8 @@ def prescription_bits(
             bits.append(shown)
     if isinstance(days, (int, float)) and days > 0:
         bits.append(t("prescription.days_supply_suffix", lang, days=int(days)))
+    # Issue #4293: the entry's instruction (the INR target of warfarin).
+    instruction = str(localized_field(med, "instruction", lang) or "").strip()
+    if instruction:
+        bits.append(instruction)
     return bits
