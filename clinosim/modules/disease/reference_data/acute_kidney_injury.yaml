@@ -28,10 +28,9 @@ readmission_eligible: true
 #     Suppl 2012;2:1-138, Chapter 3.2: management of AKI includes "the
 #     knowledge of the changes in pharmacokinetics of many drugs with
 #     discontinuation of all potentially nephrotoxic drugs". The guideline
-#     states no rule for restarting them. (Its Recommendation 3.5.2, cited in
-#     the ACE-I / ARB reasons below, is "We suggest not using fenoldopam to
-#     prevent or treat AKI"; it does not concern RAAS blockade. The reason
-#     strings are unchanged here because the admission hold log reads them.)
+#     states no rule for restarting them. The ACE-I / ARB reasons below cite this
+#     chapter (Issue #4244; they formerly cited the fenoldopam recommendation of
+#     the guideline, "We suggest not using fenoldopam to prevent or treat AKI").
 #   - Ashley, Ostermann, Shaw, Guidelines for Medicines Optimisation in
 #     Patients with Acute Kidney Injury in Secondary Care (Think Kidneys /
 #     NHS England, 2015), pro forma: ACE inhibitors, NSAIDs, diuretics and ARBs
@@ -47,17 +46,18 @@ medication_holds:
     reason: "AKI — NSAIDs contraindicated in renal impairment (afferent arteriolar vasoconstriction)"
     applies_at_discharge: true
   # Issue #1335 (META #1392 Cluster A part 3): ACE-I / ARB block efferent
-  # arteriolar tone and worsen intraglomerular hemodynamics in AKI. KDIGO
-  # 2012 § 3.5.2 recommends holding RAAS blockade until renal function
-  # recovers. Prior YAML omitted these; p=10k random-sample review flagged
+  # arteriolar tone and worsen intraglomerular hemodynamics in AKI. The
+  # reasons cite KDIGO 2012 Chapter 3.2 (discontinuation of all potentially
+  # nephrotoxic drugs; the guideline names no RAAS-specific recommendation).
+  # Prior YAML omitted these; p=10k random-sample review flagged
   # Enalapril started in an N17.9 admission (pt-678f0f38f932). Include
   # DHP-CCB Amlodipine only where clinically appropriate — Amlodipine
   # remains safe in AKI so is NOT added here.
   - drugs: ["Enalapril", "Lisinopril", "Captopril", "Ramipril", "Perindopril", "Benazepril"]
-    reason: "AKI — ACE-I blocks efferent arteriolar tone, worsens renal hemodynamics (KDIGO 2012 § 3.5.2)"
+    reason: "AKI — ACE-I blocks efferent arteriolar tone, worsens renal hemodynamics (KDIGO 2012, Chapter 3.2)"
     applies_at_discharge: true
   - drugs: ["Losartan", "Valsartan", "Candesartan", "Olmesartan", "Telmisartan", "Irbesartan", "Azilsartan"]
-    reason: "AKI — ARB same efferent-arteriole mechanism as ACE-I (KDIGO 2012 § 3.5.2)"
+    reason: "AKI — ARB same efferent-arteriole mechanism as ACE-I (KDIGO 2012, Chapter 3.2)"
     applies_at_discharge: true
 
 icd_codes:

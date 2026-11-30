@@ -9,12 +9,12 @@ metadata:
   source: clinosim
 
 reasons:
-  "AKI — ACE-I blocks efferent arteriolar tone, worsens renal hemodynamics (KDIGO 2012 § 3.5.2)":
-    en: "acute kidney injury (ACE-I blocks efferent arteriolar tone — KDIGO 2012 § 3.5.2)"
-    ja: "急性腎障害 (ACE 阻害薬 — 輸出細動脈トーン抑制、腎血行動態悪化、KDIGO 2012 § 3.5.2)"
-  "AKI — ARB same efferent-arteriole mechanism as ACE-I (KDIGO 2012 § 3.5.2)":
-    en: "acute kidney injury (ARB — same efferent-arteriole mechanism as ACE-I, KDIGO 2012 § 3.5.2)"
-    ja: "急性腎障害 (ARB — ACE 阻害薬と同じ輸出細動脈機序、KDIGO 2012 § 3.5.2)"
+  "AKI — ACE-I blocks efferent arteriolar tone, worsens renal hemodynamics (KDIGO 2012, Chapter 3.2)":
+    en: "acute kidney injury (ACE-I blocks efferent arteriolar tone — KDIGO 2012, Chapter 3.2)"
+    ja: "急性腎障害 (ACE 阻害薬 — 輸出細動脈トーン抑制、腎血行動態悪化、KDIGO 2012 第 3.2 章)"
+  "AKI — ARB same efferent-arteriole mechanism as ACE-I (KDIGO 2012, Chapter 3.2)":
+    en: "acute kidney injury (ARB — same efferent-arteriole mechanism as ACE-I, KDIGO 2012, Chapter 3.2)"
+    ja: "急性腎障害 (ARB — ACE 阻害薬と同じ輸出細動脈機序、KDIGO 2012 第 3.2 章)"
   "AKI — NSAIDs contraindicated in renal impairment (afferent arteriolar vasoconstriction)":
     en: "acute kidney injury (NSAID contraindication — afferent arteriolar vasoconstriction)"
     ja: "急性腎障害 (NSAID — 輸入細動脈収縮のため腎機能低下下では禁忌)"
@@ -24,9 +24,9 @@ reasons:
   "AKI: NSAIDs held (worsen renal perfusion)":
     en: "AKI (NSAID renal-perfusion hold)"
     ja: "急性腎障害 (NSAID による腎灌流悪化)"
-  "AKI: RAAS blockade held per KDIGO 2012 § 3.5.2":
-    en: "AKI (KDIGO 2012 § 3.5.2 RAAS hold)"
-    ja: "急性腎障害 (KDIGO 2012 § 3.5.2 に基づく RAAS 阻害薬)"
+  "AKI: RAAS blockade held per KDIGO 2012, Chapter 3.2":
+    en: "AKI (KDIGO 2012, Chapter 3.2 RAAS hold)"
+    ja: "急性腎障害 (KDIGO 2012 第 3.2 章に基づく RAAS 阻害薬)"
   # Issue #3281: the MAR / discharge reason of a drug held during acute kidney
   # injury (modules/renal/reference_data/aki_response.yaml).
   "Acute kidney injury: nephrotoxic or renally cleared drug held (KDIGO 2012)":

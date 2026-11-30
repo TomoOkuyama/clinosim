@@ -15,7 +15,7 @@ from clinosim.modules.document.narrative._template_helpers import _render_safety
 from clinosim.modules.document.narrative.renderers._composers import compose_progress_plan_from_state
 
 _HF_REASON = "Acute HF exacerbation — oral diuretic replaced by IV furosemide"
-_AKI_REASON = "AKI: RAAS blockade held per KDIGO 2012 § 3.5.2"
+_AKI_REASON = "AKI: RAAS blockade held per KDIGO 2012, Chapter 3.2"
 
 
 def _skip(drug: str, ja: str, reason: str, reason_ja: str, rule_id: str, key: str = "") -> dict:
