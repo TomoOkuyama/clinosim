@@ -1,0 +1,16 @@
+# One oral anticoagulant at discharge (Issue #4284): Japanese patients aged 88
+# with atrial fibrillation and stage 5 chronic kidney disease, whose home
+# anticoagulant is apixaban or warfarin (seed 42: the third takes apixaban). The
+# protocol plans edoxaban; beside the home apixaban the reconciliation keeps
+# apixaban (doac-plus-doac, a rule that keeps the agent the patient takes),
+# leaves edoxaban off and logs the decision although edoxaban was never given
+# (rule discharge-home-anticoagulant-kept); the discharge summary states it.
+id: af_home_doac_kept_at_discharge
+countries: [JP]
+disease: atrial_fibrillation_rvr
+severity: moderate
+count: 3
+patient: {age: 88, sex: M, chronic_conditions: [I48.91, N18.5]}
+expect:
+  JP:
+    - discharge.reconcile.taken_agent_kept
