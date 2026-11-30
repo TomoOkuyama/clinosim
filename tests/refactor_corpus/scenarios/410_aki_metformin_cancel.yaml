@@ -1,0 +1,13 @@
+# The AKI drug cancellation of the complication action handlers (Issue #4183):
+# a diabetic patient on metformin whose pneumonia stay develops an acute kidney
+# injury on day 2; every placed metformin order of the stay is cancelled.
+# Severe, so that the US stay lasts past day 2 (a moderate one was discharged
+# on day 1 with seed 42).
+id: aki_metformin_cancel
+disease: bacterial_pneumonia
+severity: severe
+archetype: smooth_recovery
+patient: {age: 68, sex: M, chronic_conditions: [E11.9]}
+force_complications: [{name: acute_kidney_injury, day: 2}]
+expect:
+  all: [complication.aki.metformin_cancelled]
