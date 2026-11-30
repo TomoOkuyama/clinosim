@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from dataclasses import dataclass
 from datetime import date, datetime, timedelta
 from typing import Any
 
@@ -121,9 +122,11 @@ from clinosim.simulator.sepsis_severity import sepsis_severity_code
 from clinosim.types.clinical import (
     ClinicalDiagnosis,
     ConditionEvent,
+    PhysiologicalState,
 )
 from clinosim.types.config import HealthcareSystemConfig, SimulatorConfig
 from clinosim.types.encounter import (
+    Encounter,
     EncounterStatus,
     MedicationAdministration,
     Order,
@@ -645,33 +648,51 @@ def _run_post_encounter_stage(
     )
 
 
-def _simulate_patient(
+@dataclass(frozen=True)
+class _Admission:
+    """What the admission phase of a stay (``_admit``) hands to the daily loop
+    and to the record assembly after it (Issue #4204).
+
+    Frozen: the phase's values are not reassigned afterwards. The mutable
+    objects it holds (the physiological state, the encounter, the order and
+    procedure lists) are the same objects the loop and the record assembly
+    keep working on.
+    """
+
+    severity: str
+    archetype: str
+    state: PhysiologicalState
+    symptom_floor: dict[str, float]
+    secondary_disease_id: str | None
+    admission_time: datetime
+    encounter: Encounter
+    department: str
+    attending_id: str
+    country_key: str
+    los_cfg: dict
+    target_los: int
+
+
+def _admit(
     patient: PatientProfile,
     event: LifeEvent,
     disease_id: str,
     protocol: DiseaseProtocol,
-    healthcare: HealthcareSystemConfig,
     roster: StaffRoster,
     config: SimulatorConfig,
     rng: np.random.Generator,
+    *,
     forced_severity: str | None = None,
     forced_archetype: str | None = None,
     secondary_protocol: DiseaseProtocol | None = None,
     is_readmission: bool = False,
-    prior_encounter_id: str | None = None,
     readmission_number: int = 0,
-    hospital_state: Any = None,
     hospital_ops: dict | None = None,
-    population_death_date: date | None = None,
-) -> CIFPatientRecord:
-    """Simulate one patient's complete hospital encounter.
+) -> _Admission:
+    """Admission phase of an inpatient stay: everything before the daily loop.
 
-    ``population_death_date`` is the person's death date from the population
-    (Issue #3633): a stay that runs up to it ends as an in-hospital death on
-    that date, so no survivor stay holds a death inside it.
-
-    For mixed conditions, secondary_protocol provides the second disease's
-    state impact and a secondary diagnosis to track.
+    Draws from the stay's ``rng`` in the order ``_simulate_patient`` always
+    drew them (Issue #4204); the daily loop continues the same stream.
     """
 
     # Severity & archetype (may be forced)
@@ -799,6 +820,79 @@ def _simulate_patient(
             mod_days = [int(k.split("_")[1]) for k in treatment_mods if k.startswith("day_")]
             if mod_days:
                 target_los = max(target_los, max(mod_days) + 2)
+
+    return _Admission(
+        severity=severity,
+        archetype=archetype,
+        state=state,
+        symptom_floor=symptom_floor,
+        secondary_disease_id=secondary_disease_id,
+        admission_time=admission_time,
+        encounter=encounter,
+        department=department,
+        attending_id=attending_id,
+        country_key=country_key,
+        los_cfg=los_cfg,
+        target_los=target_los,
+    )
+
+
+def _simulate_patient(
+    patient: PatientProfile,
+    event: LifeEvent,
+    disease_id: str,
+    protocol: DiseaseProtocol,
+    healthcare: HealthcareSystemConfig,
+    roster: StaffRoster,
+    config: SimulatorConfig,
+    rng: np.random.Generator,
+    forced_severity: str | None = None,
+    forced_archetype: str | None = None,
+    secondary_protocol: DiseaseProtocol | None = None,
+    is_readmission: bool = False,
+    prior_encounter_id: str | None = None,
+    readmission_number: int = 0,
+    hospital_state: Any = None,
+    hospital_ops: dict | None = None,
+    population_death_date: date | None = None,
+) -> CIFPatientRecord:
+    """Simulate one patient's complete hospital encounter.
+
+    ``population_death_date`` is the person's death date from the population
+    (Issue #3633): a stay that runs up to it ends as an in-hospital death on
+    that date, so no survivor stay holds a death inside it.
+
+    For mixed conditions, secondary_protocol provides the second disease's
+    state impact and a secondary diagnosis to track.
+    """
+
+    adm = _admit(
+        patient,
+        event,
+        disease_id,
+        protocol,
+        roster,
+        config,
+        rng,
+        forced_severity=forced_severity,
+        forced_archetype=forced_archetype,
+        secondary_protocol=secondary_protocol,
+        is_readmission=is_readmission,
+        readmission_number=readmission_number,
+        hospital_ops=hospital_ops,
+    )
+    severity = adm.severity
+    archetype = adm.archetype
+    state = adm.state
+    symptom_floor = adm.symptom_floor
+    secondary_disease_id = adm.secondary_disease_id
+    admission_time = adm.admission_time
+    encounter = adm.encounter
+    department = adm.department
+    attending_id = adm.attending_id
+    country_key = adm.country_key
+    los_cfg = adm.los_cfg
+    target_los = adm.target_los
 
     # Admission orders
     from clinosim.modules.order.pediatric_dose import child_dosing
