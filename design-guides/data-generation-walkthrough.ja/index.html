@@ -2717,7 +2717,7 @@ Layer 1 → Layer 2 <code>PatientProfile</code> に厚くなる:身長/体重、
 例:高血圧 Stage 2 → 高い baseline 血圧)、常用薬、アレルギー、baseline vitals。</p>
 <h3 id="1d-受診シミュレーションdaily-loop-simulatorinpatientpy-ほか">1d. 受診シミュレーション(daily loop)— <code>simulator/inpatient.py</code> ほか<a class="headerlink" href="#1d-受診シミュレーションdaily-loop-simulatorinpatientpy-ほか" title="Permanent link">&para;</a></h3>
 <p>受診タイプ別に分岐:
-- <strong>入院</strong>: <code>inpatient.py:_simulate_patient()</code> → <code>daily_loop.py:_run_daily_loop()</code>。
+- <strong>入院</strong>: <code>inpatient.py:_simulate_patient()</code> → <code>inpatient.py:_admit()</code> (入院時の段階: 下の 1-2 と、encounter・入院時オーダー・処置) → <code>daily_loop.py:_run_daily_loop()</code>。
 - <strong>ED</strong>: <code>emergency.py</code>。<strong>外来</strong>: <code>outpatient.py</code>。</p>
 <p>入院の 1 日ループがデータの中心。おおまかに:</p>
 <ol>

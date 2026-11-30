@@ -2986,6 +2986,8 @@ medications, allergies, baseline vitals.</p>
 <h3 id="1d-encounter-simulation-daily-loop--simulatorinpatientpy-and-siblings">1d. Encounter simulation (daily loop) — <code>simulator/inpatient.py</code> and siblings<a class="headerlink" href="#1d-encounter-simulation-daily-loop--simulatorinpatientpy-and-siblings" title="Permanent link">&para;</a></h3>
 <p>Dispatch by visit type:
 - <strong>Inpatient</strong>: <code>inpatient.py:_simulate_patient()</code> →
+  <code>inpatient.py:_admit()</code> (the admission phase: steps 1-2 below, then the
+  encounter, admission orders and procedures) →
   <code>daily_loop.py:_run_daily_loop()</code>.
 - <strong>ED</strong>: <code>emergency.py</code>. <strong>Outpatient</strong>: <code>outpatient.py</code>.</p>
 <p>The inpatient daily loop is the heart of the data. Roughly:</p>
