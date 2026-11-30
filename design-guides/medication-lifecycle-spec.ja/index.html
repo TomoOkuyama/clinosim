@@ -2803,6 +2803,11 @@
 <td><code>simulator/daily_loop.py::_give_prn_doses</code> (<code>generate_prn_administrations</code> の上)</td>
 <td><code>tests/unit/simulator/test_gate_at_placement_4177.py</code></td>
 </tr>
+<tr>
+<td>入院中の予定投与は、そのオーダーをどの段階が置いたかにかかわらず、その時点の患者の状態で保留する (Issue #4174)。入院日の途中で開始したオーダー (合併症の抗菌薬や治療薬、低血圧に対する昇圧薬。日次 MAR の後に <code>chart_new_orders</code> が記録する) のその日の投与は、日次 MAR が投与中のオーダーを判定するのと同じく、入院の高カリウム血症による休薬、AKI の経過、乳酸の経過で判定する。したがって、そのオーダーは同じ投与をそれより前に置いた場合とちょうど同じときに保留される。これらの呼び出しについては、上の保留関数の行の「この 3 つを渡すのは日次の主呼び出しだけ」という注記に代わる。未知疾患のループは保留の状態を持たない (その支持療法の薬剤、アセトアミノフェン、輸液、セフトリアキソンはいずれの保留の対象でもない)。</td>
+<td><code>simulator/daily_loop.py::chart_new_orders</code> (<code>modules/order/mar.py::generate_mar</code> の上)</td>
+<td><code>tests/unit/simulator/test_day_start_holds_4174.py</code></td>
+</tr>
 </tbody>
 </table>
 <h2 id="5-オーダーの中止">5. オーダーの中止<a class="headerlink" href="#5-オーダーの中止" title="Permanent link">&para;</a></h2>

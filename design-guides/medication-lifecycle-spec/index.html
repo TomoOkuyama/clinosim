@@ -2803,6 +2803,11 @@
 <td><code>simulator/daily_loop.py::_give_prn_doses</code> (over <code>generate_prn_administrations</code>)</td>
 <td><code>tests/unit/simulator/test_gate_at_placement_4177.py</code></td>
 </tr>
+<tr>
+<td>A scheduled inpatient dose is held by the patient's state at its time, whichever step placed its order (Issue #4174): the doses an order started during the hospital day gets on that day (a complication's antibiotic or treatment, a vasopressor for hypotension; charted by <code>chart_new_orders</code> after the daily MAR pass) are judged against the stay's hyperkalemia hold, AKI course and lactate course, as the daily MAR pass judges the running orders, so such an order is held exactly when the same dose placed earlier would be. This supersedes, for those calls, the note of the hold-function row above that only the main daily call passes these three; the unknown-condition loop keeps no hold state (its supportive drugs, acetaminophen, IV fluid and ceftriaxone, are held by none of them).</td>
+<td><code>simulator/daily_loop.py::chart_new_orders</code> (over <code>modules/order/mar.py::generate_mar</code>)</td>
+<td><code>tests/unit/simulator/test_day_start_holds_4174.py</code></td>
+</tr>
 </tbody>
 </table>
 <h2 id="5-stopping-orders">5. Stopping orders<a class="headerlink" href="#5-stopping-orders" title="Permanent link">&para;</a></h2>
