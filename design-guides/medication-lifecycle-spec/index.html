@@ -2596,6 +2596,11 @@
 <td><code>modules/drug_safety/engine.py</code> (<code>rule_keeps</code>, <code>drugs_yielding_to</code>, <code>yield_stop_entry</code>, <code>suggest_alternative</code>); <code>simulator/daily_loop.py::_gate_medication_orders</code>, <code>_stop_yielding_drugs</code></td>
 <td><code>tests/unit/drug_safety/test_anticoagulant_keeps_over_nsaid_4249.py</code>, <code>tests/unit/simulator/test_day_loop_anticoagulant_stops_nsaid_4249.py</code></td>
 </tr>
+<tr>
+<td>The in-stay anticoagulant of a stroke's antithrombotic plan gets the label's weight / interaction dose of <code>dose_reductions</code> (Issue #4252), the rule the complication treatment and the discharge prescription apply: the Japanese edoxaban is ordered at 30 mg once daily when the encounter's charted body weight is 60 kg or less or a home or running medication is one of the rule's interacting drugs (PMDA package insert of edoxaban, section 6 "体重60kg以下：30mg 体重60kg超：60mg", section 7.2 "本剤30mgを1日1回経口投与すること" with verapamil, erythromycin or ciclosporin; quinidine, also named there, is not in the drug catalog), so the order and the discharge prescription carry one dose. A reduced dose has no authored dose text: it is rendered from the dose string like any other dose (structured FHIR <code>doseAndRate</code>, the generated Japanese word order "30mg 経口 1日1回"). The body weight is read only for a drug with a rule; nothing is drawn.</td>
+<td><code>modules/clinical_course/complication_actions.py::with_reduced_dose</code> (<code>reduced_dose</code>), called by <code>simulator/daily_loop.py::_apply_antithrombotic_plan</code>; data <code>complication_actions.yaml</code> (<code>dose_reductions</code>)</td>
+<td><code>tests/unit/simulator/test_inpatient_edoxaban_reductions_4252.py</code></td>
+</tr>
 </tbody>
 </table>
 <h2 id="4-administrations">4. Administrations<a class="headerlink" href="#4-administrations" title="Permanent link">&para;</a></h2>

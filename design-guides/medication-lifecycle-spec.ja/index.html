@@ -2596,6 +2596,11 @@
 <td><code>modules/drug_safety/engine.py</code> (<code>rule_keeps</code>, <code>drugs_yielding_to</code>, <code>yield_stop_entry</code>, <code>suggest_alternative</code>); <code>simulator/daily_loop.py::_gate_medication_orders</code>, <code>_stop_yielding_drugs</code></td>
 <td><code>tests/unit/drug_safety/test_anticoagulant_keeps_over_nsaid_4249.py</code>, <code>tests/unit/simulator/test_day_loop_anticoagulant_stops_nsaid_4249.py</code></td>
 </tr>
+<tr>
+<td>脳卒中の抗血栓療法計画が入院中に開始する抗凝固薬にも、合併症の治療と退院処方と同じ <code>dose_reductions</code> の体重・併用薬による減量を適用する (Issue #4252)。日本のエドキサバンは、その入院で記録した体重が 60 kg 以下、または在宅薬か実行中の薬に規則の併用薬があるとき 30 mg 1 日 1 回で発注する (PMDA のエドキサバン添付文書 6 項「体重60kg以下：30mg 体重60kg超：60mg」、7.2 項 ベラパミル・エリスロマイシン・シクロスポリン併用時「本剤30mgを1日1回経口投与すること」。同じ項のキニジンは薬剤カタログに無い)。これで指示と退院処方の用量が一致する。減量した用量には記述済みの用法文を持たせず、他の用量と同じく用量文字列から生成する (FHIR の構造化 <code>doseAndRate</code>、生成される日本語の語順「30mg 経口 1日1回」)。体重は規則のある薬剤でだけ読む。乱数は引かない。</td>
+<td><code>modules/clinical_course/complication_actions.py::with_reduced_dose</code> (<code>reduced_dose</code>)、呼び出しは <code>simulator/daily_loop.py::_apply_antithrombotic_plan</code>。データは <code>complication_actions.yaml</code> (<code>dose_reductions</code>)</td>
+<td><code>tests/unit/simulator/test_inpatient_edoxaban_reductions_4252.py</code></td>
+</tr>
 </tbody>
 </table>
 <h2 id="4-投与">4. 投与<a class="headerlink" href="#4-投与" title="Permanent link">&para;</a></h2>
