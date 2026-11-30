@@ -58,6 +58,12 @@ rules:
     # being skipped. The anticoagulant those paths start is a treatment course
     # (a thromboembolism, atrial fibrillation); VTE prophylaxis is decided by
     # the prophylaxis module, which withholds it beside an NSAID.
+    # Issue #4258: the admission drug-safety gate keeps the anticoagulant an
+    # admission orders too and holds the home NSAID (logged as an admission
+    # hold); that includes the VTE prophylaxis a disease protocol orders on
+    # admission (the hip fracture's enoxaparin), as the Lovenox label below
+    # names the initiation of any Lovenox therapy. The prophylaxis module's
+    # own decision for the other stays is unchanged.
     # Sources read 2026-11-30 (openFDA drug label API). Lovenox US label (set id
     # 3d263380-4f44-4fd8-aa2a-e69702ab258f, effective 2026-04-27), 7 DRUG
     # INTERACTIONS: "Whenever possible, agents which may enhance the risk of
