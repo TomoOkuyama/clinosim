@@ -162,7 +162,7 @@ def _fire(monkeypatch, stay, run, name="dvt", actions=("start_anticoagulation",)
     monkeypatch.setattr(dl, "_complication_context", lambda *a, **k: None)
     monkeypatch.setattr(
         dl,
-        "_generate_mar",
+        "generate_mar",
         lambda patient, orders, *a, **k: [
             SimpleNamespace(order_id=o.order_id, scheduled_datetime=ONSET_ORDER)
             for o in orders

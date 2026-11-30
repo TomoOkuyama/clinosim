@@ -251,7 +251,7 @@ def _install(monkeypatch: pytest.MonkeyPatch, case: Case) -> None:
     monkeypatch.setattr(daily_loop, "_planned_dvt_prophylaxis", lambda *a, **k: False)
     monkeypatch.setattr(daily_loop, "_dies_today", lambda *a, **k: False)
     monkeypatch.setattr(daily_loop, "_advance_state", lambda stay, run, day: None)
-    monkeypatch.setattr(daily_loop, "_generate_mar", lambda *a, **k: [])
+    monkeypatch.setattr(daily_loop, "generate_mar", lambda *a, **k: [])
 
     def arrive(stay, run) -> None:  # type: ignore[no-untyped-def]
         if case.ventilation_until == NEVER:

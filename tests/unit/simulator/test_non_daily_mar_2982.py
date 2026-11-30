@@ -16,7 +16,8 @@ import numpy as np
 import pytest
 
 from clinosim.modules.order.engine import enrich_medication_order, parse_dose_string
-from clinosim.simulator.medication_pipeline import _generate_mar, renal_medication_rules
+from clinosim.modules.order.mar import generate_mar
+from clinosim.simulator.medication_pipeline import renal_medication_rules
 from clinosim.types.encounter import Order, OrderStatus, OrderType
 from clinosim.types.staff import StaffRoster
 
@@ -44,7 +45,7 @@ def _given(order: Order, days: int) -> list:
     patient = SimpleNamespace(patient_id="P1", current_medications=[], age=78, baseline_vitals=None)
     out: list = []
     for day in range(days):
-        out += _generate_mar(patient, [order], day, _ADM, roster=StaffRoster(), rng=np.random.default_rng(day))
+        out += generate_mar(patient, [order], day, _ADM, roster=StaffRoster(), rng=np.random.default_rng(day))
     return out
 
 

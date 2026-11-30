@@ -12,7 +12,7 @@ import numpy as np
 import pytest
 
 from clinosim.modules.order.engine import enrich_medication_order, parse_dose_string, protocol_medication_orders
-from clinosim.simulator.medication_pipeline import _generate_mar
+from clinosim.modules.order.mar import generate_mar
 from clinosim.types.encounter import Order, OrderStatus, OrderType
 from clinosim.types.staff import StaffRoster
 
@@ -39,7 +39,7 @@ def _days_given(order: Order, stay_days: int) -> list[int]:
     patient = SimpleNamespace(patient_id="P1", current_medications=[], age=70, baseline_vitals=None)
     days: list[int] = []
     for day in range(stay_days):
-        if _generate_mar(patient, [order], day, _ADM, roster=StaffRoster(), rng=np.random.default_rng(day)):
+        if generate_mar(patient, [order], day, _ADM, roster=StaffRoster(), rng=np.random.default_rng(day)):
             days.append(day)
     return days
 

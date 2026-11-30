@@ -85,6 +85,7 @@ from clinosim.modules.order.maintenance_iv_fluid import (
     maintenance_iv_fluid_stopped,
     stop_maintenance_iv_fluid,
 )
+from clinosim.modules.order.mar import generate_mar
 from clinosim.modules.order.pediatric_dose import ChildDosing, child_dosing, dose_orders_for_child
 from clinosim.modules.order.stop_marker import (
     is_complication_hold,
@@ -160,7 +161,6 @@ from clinosim.simulator.discharge_gate import (
 )
 from clinosim.simulator.lab_pipeline import _run_lab_result_pipeline
 from clinosim.simulator.medication_pipeline import (
-    _generate_mar,
     _place_chronic_monitoring_orders,
     apply_vital_holds,
     generate_prn_administrations,
@@ -1092,7 +1092,7 @@ def chart_new_orders(
     creatinine clearance and is passed only when given."""
     extra: dict[str, Any] = {} if renal is None else {"renal": renal}
     run.mars.extend(
-        _generate_mar(
+        generate_mar(
             stay.patient,
             orders,
             day,
@@ -2179,7 +2179,7 @@ def _run_daily_loop(
         stop_maintenance_iv_fluid(
             run.orders, day, run.oral_diet_since_day, hospital_day_start(stay.admission_time, day)
         )
-        mars_today = _generate_mar(
+        mars_today = generate_mar(
             patient,
             run.orders,
             day,

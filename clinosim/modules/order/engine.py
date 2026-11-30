@@ -358,7 +358,7 @@ def enrich_medication_order(order: Order, dose_str: str = "") -> Order:
     # (from ``HomeMedication.frequency = "daily"`` upstream), but
     # ``parse_dose_string("50mcg")`` finds no frequency token in the numeric
     # dose string, so ``frequency_per_day`` stays None. That defaults the
-    # MAR scheduler in ``_generate_mar`` to ``[8, 14, 20]`` (TID PO) — a
+    # MAR scheduler in ``generate_mar`` to ``[8, 14, 20]`` (TID PO) — a
     # doubled-to-tripled-dose emit for every once-daily home med
     # (Levothyroxine 100 % of 26 JP encounters, Enalapril, Sodium bicarb,
     # …). Fill from the label directly here when parse_dose_string missed.

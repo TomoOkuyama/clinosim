@@ -28,8 +28,8 @@ def test_mar_draws_do_not_consume_the_stream() -> None:
     alone put it: refusal and jitter take nothing from it."""
     import inspect
 
-    from clinosim.simulator import medication_pipeline
+    from clinosim.modules.order import mar
 
-    src = inspect.getsource(medication_pipeline._generate_mar)
+    src = inspect.getsource(mar.generate_mar)
     assert "rng.random() < MAR_PATIENT_REFUSAL_PROBABILITY" not in src
     assert "rng.normal(MAR_JITTER_MEAN_MIN" not in src

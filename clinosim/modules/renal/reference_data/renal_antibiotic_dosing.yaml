@@ -1,7 +1,7 @@
 # Renal dose adjustment of inpatient antibiotics (Issue #3638).
 #
 # Read by clinosim/modules/renal/renal_antibiotic_dose.py and applied by the
-# inpatient MAR generator (simulator/medication_pipeline.py `_generate_mar`)
+# inpatient MAR generator (modules/order/mar.py `generate_mar`)
 # and by the antibiotic enricher of hospital-acquired infections
 # (modules/antibiotic/enricher.py, Issue #4019) once per order, at its first
 # dose, from the creatinine resulted by then. The

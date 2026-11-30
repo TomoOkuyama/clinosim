@@ -18,7 +18,7 @@ from types import SimpleNamespace
 import numpy as np
 import pytest
 
-from clinosim.simulator.medication_pipeline import _generate_mar
+from clinosim.modules.order.mar import generate_mar
 from clinosim.types.encounter import Order, OrderStatus, OrderType
 from clinosim.types.staff import StaffRoster
 
@@ -55,7 +55,7 @@ def _mar(order: Order, days: int) -> list:
     patient = SimpleNamespace(patient_id="P1", current_medications=[], age=70, baseline_vitals=None)
     out: list = []
     for day in range(days):
-        out += _generate_mar(patient, [order], day, _ADM, roster=StaffRoster(), rng=np.random.default_rng(day))
+        out += generate_mar(patient, [order], day, _ADM, roster=StaffRoster(), rng=np.random.default_rng(day))
     return out
 
 

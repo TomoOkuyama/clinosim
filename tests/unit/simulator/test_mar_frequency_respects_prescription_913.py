@@ -19,10 +19,8 @@ from datetime import datetime
 
 import numpy as np
 
+from clinosim.modules.order.mar import generate_mar
 from clinosim.modules.order.mar_schedule import admin_hours_from_frequency
-from clinosim.simulator.medication_pipeline import (
-    _generate_mar,
-)
 from clinosim.types.encounter import Order, OrderStatus, OrderType
 from clinosim.types.patient import PatientProfile
 
@@ -90,7 +88,7 @@ def test_issue_913_amlodipine_1_per_day_emits_1_admin() -> None:
     emit exactly 1."""
     admission_time = datetime(2026, 6, 30, 0, 0)
     order = _order("ORD-AML", "アムロジピン 5mg", 1)
-    mars = _generate_mar(
+    mars = generate_mar(
         PatientProfile(patient_id="POP-913"),
         [order],
         day=0,
@@ -104,7 +102,7 @@ def test_issue_913_amlodipine_1_per_day_emits_1_admin() -> None:
 def test_issue_913_bid_med_emits_2_admins() -> None:
     admission_time = datetime(2026, 6, 30, 0, 0)
     order = _order("ORD-BID", "Med BID", 2)
-    mars = _generate_mar(
+    mars = generate_mar(
         PatientProfile(patient_id="POP-913"),
         [order],
         day=0,
@@ -118,7 +116,7 @@ def test_issue_913_bid_med_emits_2_admins() -> None:
 def test_issue_913_q6h_med_emits_4_admins() -> None:
     admission_time = datetime(2026, 6, 30, 0, 0)
     order = _order("ORD-Q6", "Med Q6H", 4)
-    mars = _generate_mar(
+    mars = generate_mar(
         PatientProfile(patient_id="POP-913"),
         [order],
         day=0,
@@ -134,7 +132,7 @@ def test_issue_913_continuous_infusion_emits_capped_admins() -> None:
     admin). Post-fix must emit 6/day (q4h nurse-observation cap)."""
     admission_time = datetime(2026, 6, 30, 0, 0)
     order = _order("ORD-DRIP", "ノルエピネフリン drip", 24)
-    mars = _generate_mar(
+    mars = generate_mar(
         PatientProfile(patient_id="POP-913"),
         [order],
         day=0,
@@ -153,7 +151,7 @@ def test_issue_913_no_frequency_falls_back_to_drug_name_dispatch() -> None:
     admission_time = datetime(2026, 6, 30, 0, 0)
     order = _order("ORD-MERO", "Meropenem 1g", None)
     order.route = "IV"
-    mars = _generate_mar(
+    mars = generate_mar(
         PatientProfile(patient_id="POP-913"),
         [order],
         day=0,

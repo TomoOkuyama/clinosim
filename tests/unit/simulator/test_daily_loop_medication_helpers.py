@@ -77,7 +77,7 @@ def _capture(monkeypatch) -> list[tuple[tuple, dict]]:
         calls.append((args, kwargs))
         return [f"dose:{o.display_name}" for o in args[1]]
 
-    monkeypatch.setattr(dl, "_generate_mar", fake_generate_mar)
+    monkeypatch.setattr(dl, "generate_mar", fake_generate_mar)
     return calls
 
 

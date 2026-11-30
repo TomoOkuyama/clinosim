@@ -2,7 +2,7 @@
 #
 # Read by clinosim/modules/drug_safety/vasoactive_hold.py (`vasoactive_hold_rules`,
 # `vasoactive_infusions`, `vasoactive_hold_reason`) and applied in the
-# inpatient MAR (`_generate_mar`): a scheduled dose of a drug in
+# inpatient MAR (`generate_mar`): a scheduled dose of a drug in
 # `held_classes` (catalog classes, codes/data/drugs.yaml, matched with their
 # dotted ancestors) is recorded as held, with `reason`, while an order of a
 # drug in `trigger_classes` runs as a continuous infusion — from its order

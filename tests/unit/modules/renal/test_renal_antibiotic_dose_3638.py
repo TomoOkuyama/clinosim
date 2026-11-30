@@ -11,13 +11,13 @@ import numpy as np
 import pytest
 
 from clinosim.modules.order.engine import enrich_medication_order, protocol_medication_orders
+from clinosim.modules.order.mar import generate_mar
 from clinosim.modules.renal.clearance import cockcroft_gault
 from clinosim.modules.renal.renal_antibiotic_dose import (
     RenalDoseContext,
     _rules,
     apply_renal_dose,
 )
-from clinosim.simulator.medication_pipeline import _generate_mar
 from clinosim.types.encounter import Order, OrderResult
 from clinosim.types.staff import StaffRoster
 
@@ -151,7 +151,7 @@ def test_the_mar_gives_the_adjusted_interval_not_the_catalog_q8h() -> None:
     ctx = RenalDoseContext([_creatinine(3.96)], "JP")
     given = []
     for day in range(3):
-        given += _generate_mar(
+        given += generate_mar(
             patient, [order], day, _ADM, roster=StaffRoster(), rng=np.random.default_rng(day), renal=ctx
         )
     assert order.renal_dose_adjusted
@@ -178,7 +178,7 @@ def test_the_first_day_mar_names_the_adjusted_regimen_issue_3871(
     order.display_name = f"{order.display_name} {dose}"  # the antibiotic enricher writes the regimen into the name
     enrich_medication_order(order)
     standard_name = order.display_name
-    given = _generate_mar(
+    given = generate_mar(
         _patient(),
         [order],
         0,
@@ -197,7 +197,7 @@ def test_a_progress_note_of_the_first_day_states_the_adjusted_interval_issue_387
     order = _order("meropenem", "1g IV q8h", "JP")
     order.display_name = "Meropenem 1g IV q8h"
     enrich_medication_order(order)
-    given = _generate_mar(
+    given = generate_mar(
         _patient(),
         [order],
         1,

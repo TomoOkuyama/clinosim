@@ -17,8 +17,8 @@ from clinosim.modules.drug_safety.vasoactive_hold import (
     vasoactive_hold_rules,
     vasoactive_infusions,
 )
+from clinosim.modules.order.mar import generate_mar
 from clinosim.simulator.medication_pipeline import (
-    _generate_mar,
     apply_vital_holds,
 )
 from clinosim.types.encounter import MedicationAdministration, Order, OrderStatus, OrderType, VitalSignRecord
@@ -64,7 +64,7 @@ _HELD_DRUGS = {
 
 
 def _mar(orders: list[Order], day: int, patient: PatientProfile | None = None) -> list[MedicationAdministration]:
-    return _generate_mar(
+    return generate_mar(
         patient or PatientProfile(patient_id="POP-3233"),
         orders,
         day,

@@ -134,9 +134,7 @@ def _fire(monkeypatch, stay, run, name="aspiration_pneumonia", actions=("start_a
     comp = {"name": name, "state_impact": {"inflammation_level": 0.2}, "actions": list(actions)}
     monkeypatch.setattr(dl, "evaluate_complications", lambda *a, **k: [comp])
     monkeypatch.setattr(dl, "_complication_context", lambda *a, **k: None)
-    monkeypatch.setattr(
-        dl, "_generate_mar", lambda patient, orders, *a, **k: [f"dose:{o.display_name}" for o in orders]
-    )
+    monkeypatch.setattr(dl, "generate_mar", lambda patient, orders, *a, **k: [f"dose:{o.display_name}" for o in orders])
     dl._apply_complications(stay, run, DAY, [comp])
 
 

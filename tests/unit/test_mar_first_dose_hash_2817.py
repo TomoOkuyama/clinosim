@@ -31,6 +31,6 @@ def test_the_kind_of_dose_gives_an_independent_delay() -> None:
 def test_the_mar_draws_nothing_from_the_stay_stream_for_first_doses() -> None:
     import inspect
 
-    from clinosim.simulator import medication_pipeline
+    from clinosim.modules.order import mar
 
-    assert "rng.integers(MAR_STAT_FIRST_DOSE_DELAY_MIN" not in inspect.getsource(medication_pipeline._generate_mar)
+    assert "rng.integers(MAR_STAT_FIRST_DOSE_DELAY_MIN" not in inspect.getsource(mar.generate_mar)

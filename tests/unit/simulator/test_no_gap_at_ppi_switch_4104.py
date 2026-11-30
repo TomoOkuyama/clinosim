@@ -29,7 +29,7 @@ from clinosim.modules.clinical_course.complication_actions import (
 )
 from clinosim.modules.order.absolute_dose import is_continuous_infusion
 from clinosim.modules.order.engine import protocol_medication_orders
-from clinosim.simulator.medication_pipeline import _generate_mar
+from clinosim.modules.order.mar import generate_mar
 from clinosim.types.encounter import Order, OrderStatus, OrderType
 from clinosim.types.staff import StaffRoster
 from tests.unit.simulator.test_complication_treatment_3864 import (
@@ -51,7 +51,7 @@ _COURSE_END = ONSET_ORDER + timedelta(days=3)  # "x 72h": the order time plus co
 def _mar(patient, orders: list[Order], days: int) -> list:
     out: list = []
     for day in range(days):
-        out += _generate_mar(patient, orders, day, ADMIT, roster=StaffRoster(), rng=np.random.default_rng(day))
+        out += generate_mar(patient, orders, day, ADMIT, roster=StaffRoster(), rng=np.random.default_rng(day))
     return out
 
 

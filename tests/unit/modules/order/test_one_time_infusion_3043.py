@@ -13,7 +13,7 @@ import yaml
 
 from clinosim.modules.order.absolute_dose import is_one_time_infusion
 from clinosim.modules.order.engine import enrich_medication_order
-from clinosim.simulator.medication_pipeline import _generate_mar
+from clinosim.modules.order.mar import generate_mar
 from clinosim.types.encounter import Order, OrderStatus, OrderType
 from clinosim.types.patient import PatientProfile
 
@@ -46,7 +46,7 @@ def _order(name: str, ordered: datetime = _ADMIT) -> Order:
 def _given(order: Order, days: int) -> int:
     return sum(
         len(
-            _generate_mar(
+            generate_mar(
                 PatientProfile(patient_id="P1"),
                 [order],
                 day,
@@ -131,7 +131,7 @@ def test_a_one_time_order_placed_on_the_last_stay_day_is_still_given() -> None:
     daily = [
         m
         for day in range(4)
-        for m in _generate_mar(
+        for m in generate_mar(
             PatientProfile(patient_id="P1"),
             [order],
             day,

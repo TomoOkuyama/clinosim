@@ -12,6 +12,7 @@ import pytest
 from clinosim.codes.drugs import drug_key
 from clinosim.codes.hl7_encounter import DischargeDisposition
 from clinosim.modules.disease.protocol import load_disease_protocol
+from clinosim.modules.order.mar import generate_mar
 from clinosim.modules.renal.aki_response import (
     aki_course,
     aki_response_rules,
@@ -24,7 +25,6 @@ from clinosim.modules.renal.aki_response import (
 )
 from clinosim.simulator.discharge_gate import _check_discharge_ready, discharge_disposition_for
 from clinosim.simulator.discharge_rx import build_discharge_rx
-from clinosim.simulator.medication_pipeline import _generate_mar
 from clinosim.types.clinical import PhysiologicalState
 from clinosim.types.encounter import Order, OrderResult, OrderStatus, OrderType, VitalSignRecord
 from clinosim.types.patient import PatientProfile
@@ -124,7 +124,7 @@ def test_mar_holds_doses_only_while_aki_is_active() -> None:
     reason = aki_response_rules().reason
 
     def mar(day: int):
-        return _generate_mar(
+        return generate_mar(
             PatientProfile(patient_id="POP-3281"),
             orders,
             day,
@@ -252,7 +252,7 @@ def test_mar_holds_metformin_on_lactate_and_not_alternating_on_a_creatinine_plat
     reason = aki_response_rules().lactate_hold.reason
     statuses = []
     for day in range(1, 9):
-        for m in _generate_mar(
+        for m in generate_mar(
             PatientProfile(patient_id="POP-3539"),
             orders,
             day,

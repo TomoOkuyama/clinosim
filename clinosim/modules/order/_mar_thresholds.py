@@ -1,7 +1,7 @@
 """Medication-Administration Record (MAR) generation thresholds (Issue #637).
 
 Lifts the previously-inline scalars from
-:func:`clinosim.simulator.medication_pipeline._generate_mar` and its
+:func:`clinosim.modules.order.mar.generate_mar` and its
 STAT ad-hoc dose pre-scheduling per policy §5.
 
 Every scalar here fires deterministically off the master RNG

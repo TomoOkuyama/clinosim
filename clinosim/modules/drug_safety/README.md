@@ -50,7 +50,7 @@ drug-vs-age/sex (`check_demographic_gate`) and drug-vs-recorded-allergy
   lactate); each applying check counts `mar_hold.<kind>` and the last one
   gives the reason. `MarHolds` (infusions, the vasoactive rule, the
   potassium hold, the AKI course, the lactate course) is built once per
-  `_generate_mar` call; `mar_hold_flags(drug, holds)` (which checks can hold
+  `generate_mar` call; `mar_hold_flags(drug, holds)` (which checks can hold
   the drug) is evaluated once per order. The vasoactive rule is owned here
   (`vasoactive_hold.py`, Issue #4209: `vasoactive_infusions`,
   `vasoactive_hold_reason`, `is_vasoactive_infusion`, `vasoactive_hold_rules`;
@@ -402,9 +402,9 @@ clinosim/modules/drug_safety/
   (rules, NKA / unrelated allergies, order / ED / discharge / activator
   wiring, YAML model).
 - MAR dose holds: `tests/unit/modules/drug_safety/test_mar_hold_reason_4135.py`
-  (every combination of the four hold sources, through `_generate_mar` and
+  (every combination of the four hold sources, through `generate_mar` and
   directly) and `tests/unit/simulator/test_mar_hold_both_loops_4135.py`
-  (both inpatient loops chart through `_generate_mar` and
+  (both inpatient loops chart through `generate_mar` and
   `apply_vital_holds`).
 
 Cohort verification runs through `scripts/verify_medical_stats.py`

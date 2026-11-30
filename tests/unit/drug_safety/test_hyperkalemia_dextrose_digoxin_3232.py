@@ -20,7 +20,7 @@ from clinosim.modules.drug_safety.hyperkalemia import (
     potassium_hold_from_results,
 )
 from clinosim.modules.order.engine import parse_dose_string
-from clinosim.simulator.medication_pipeline import _generate_mar
+from clinosim.modules.order.mar import generate_mar
 from clinosim.types.encounter import Order, OrderResult, OrderStatus, OrderType
 from clinosim.types.patient import PatientProfile
 
@@ -58,7 +58,7 @@ def _mar(orders: list[Order], day: int, results: list[OrderResult]):
     hold = potassium_hold_from_results(results)
     assert hold is not None
     hold = replace(hold, history=potassium_history(results))
-    return _generate_mar(
+    return generate_mar(
         PatientProfile(patient_id="POP-3232"),
         orders,
         day,
@@ -84,7 +84,7 @@ def test_dextrose_is_ordered_with_the_insulin(country: str) -> None:
     # The dose is the 50 mL volume, not the 50% strength in the drug name.
     assert (dextrose.dose_quantity, dextrose.dose_unit, dextrose.route) == (50.0, "mL", "IV")
     # Given once, on the day ordered, like the insulin.
-    mars = _generate_mar(
+    mars = generate_mar(
         PatientProfile(patient_id="POP-3232"),
         orders,
         1,

@@ -13,9 +13,9 @@ import yaml
 
 from clinosim.codes.drugs import drug_ref
 from clinosim.modules.order.engine import is_drugs_section_pointer, place_admission_orders
+from clinosim.modules.order.mar import generate_mar
 from clinosim.modules.order.treatment_classifier import classify_inpatient_supportive
 from clinosim.modules.output.fhir_r4.medications.medications import _resolve_medication_concept
-from clinosim.simulator.medication_pipeline import _generate_mar
 from clinosim.types.encounter import OrderType
 from clinosim.types.staff import StaffRoster
 
@@ -80,7 +80,7 @@ def test_the_sepsis_bolus_is_one_weight_based_dose() -> None:
     order = _bolus_order()
     assert (order.dose_quantity, order.dose_unit, order.single_dose) == (2100.0, "mL", True)
     patient = SimpleNamespace(patient_id="P1", current_medications=[], age=60)
-    day0 = _generate_mar(patient, [order], 0, _ADM, roster=StaffRoster(), rng=np.random.default_rng(2))
-    day1 = _generate_mar(patient, [order], 1, _ADM, roster=StaffRoster(), rng=np.random.default_rng(3))
+    day0 = generate_mar(patient, [order], 0, _ADM, roster=StaffRoster(), rng=np.random.default_rng(2))
+    day1 = generate_mar(patient, [order], 1, _ADM, roster=StaffRoster(), rng=np.random.default_rng(3))
     assert len(day0) == 1 and day1 == []
     assert _ADM <= day0[0].actual_datetime <= _ADM.replace(hour=13)

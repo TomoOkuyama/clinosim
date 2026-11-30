@@ -43,7 +43,7 @@ rule engine によって 0 件に低減する。薬剤 × 疾患状態
   チェック (昇圧薬・強心薬の持続静注、カリウム、AKI、乳酸) で判定する。
   当てはまったチェックはそれぞれ `mar_hold.<kind>` を数え、最後に当てはまった
   チェックが理由になる。`MarHolds` (持続静注、昇圧薬の規則、カリウムによる
-  休薬、AKI の経過、乳酸の経過) は `_generate_mar` の呼び出しごとに 1 回作り、
+  休薬、AKI の経過、乳酸の経過) は `generate_mar` の呼び出しごとに 1 回作り、
   `mar_hold_flags(drug, holds)` (その薬を保留しうるチェック) はオーダーごとに
   1 回評価する。昇圧薬の規則はここが持ち (`vasoactive_hold.py`、Issue #4209:
   `vasoactive_infusions`、`vasoactive_hold_reason`、`is_vasoactive_infusion`、
@@ -378,9 +378,9 @@ clinosim/modules/drug_safety/
   (rule、NKA / 無関係アレルギー、order / ED / 退院処方 / activator 配線、
   YAML model)。
 - MAR の投与保留: `tests/unit/modules/drug_safety/test_mar_hold_reason_4135.py`
-  (4 つの保留要因のすべての組み合わせを `_generate_mar` 経由と直接で確認) と
+  (4 つの保留要因のすべての組み合わせを `generate_mar` 経由と直接で確認) と
   `tests/unit/simulator/test_mar_hold_both_loops_4135.py` (2 つの入院ループが
-  どちらも `_generate_mar` と `apply_vital_holds` で MAR を作る)。
+  どちらも `generate_mar` と `apply_vital_holds` で MAR を作る)。
 
 コホート検証は `scripts/verify_medical_stats.py` で行い、
 `contraindicated_pair_count` (目標: 0) を報告する。
