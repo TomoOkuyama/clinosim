@@ -126,15 +126,16 @@ from clinosim.modules.clinical_course.discharge_criteria import (  # Issue #4142
     DischargeCriterion,              # (name, blocks_release(inputs) -> bool, keeps_at_ceiling(inputs, los_ceiling) -> bool)
     DischargeInputs,                 # the values of one hospital day the criteria read, built once by the day loop
 )
-from clinosim.modules.clinical_course.complication_handlers import (  # Issue #4183; RNG-free
+from clinosim.modules.clinical_course.complication_handlers import (  # Issue #4183; no draw from the stay's RNG
     COMPLICATION_ACTION_HANDLERS,    # tuple[ComplicationActionHandler, ...] — the complication action kinds, in run order
-    run_complication_handlers,       # (event, ctx) -> None — run every handler that applies, in order
+    run_complication_handlers,       # (event, ctx, *, before=None, after=None) -> None — run every handler that applies, in order (only those below before / above after, Issue #4182)
 )
 from clinosim.modules.clinical_course.complication_handlers.context import (
     ComplicationActionHandler,       # (kind, order, applies(entry) -> bool, run(event, ctx) -> None)
     ComplicationActionEvent,         # (entry, onset, day) — one triggered complication; entry is the protocol dict
-    ComplicationActionContext,       # Protocol the simulator implements: orders, intubated, airway_escalation_allowed(), start_oxygen_support(kind, at), secure_airway(at), trigger_icu(day)
+    ComplicationActionContext,       # Protocol the simulator implements: orders, intubated, airway_escalation_allowed(), start_oxygen_support(kind, at), secure_airway(at), trigger_icu(day); since Issue #4182 also encounter_id, patient_id, country, attending_id, running(drug), running_medication_names(), gate_medication_orders(orders, at, accepted), chart(orders, seed)
     OXYGEN_SUPPORT_NIV,              # the start_oxygen_support kind of non-invasive ventilation
+    TREATMENT_ORDER,                 # 20 — the order of the treatment / stop step the day loop still calls directly (Issue #4182)
     complication_action_seed,        # (kind, encounter_id, day, complication) -> int — named seed of a kind's randomness
 )
 ```
@@ -145,7 +146,7 @@ The reasons that block an inpatient's early release or keep the patient at the s
 
 ### Adding a complication action kind
 
-For every complication triggered on an inpatient day, the day loop (`simulator/daily_loop.py::_apply_complications`) applies the state impact, the sustained holds, the complication record and the lowered consciousness, starts the complication's antibiotic and its treatment or stop (kinds 10 and 20, still called directly), and then calls `run_complication_handlers`: every entry of `COMPLICATION_ACTION_HANDLERS` whose `applies(entry)` is true runs, in `order` (non-invasive ventilation 30, airway 40, ICU transfer 50, AKI drug cancellation 60). To add a kind, write one file in `complication_handlers/` with its `applies` and `run` and a `ComplicationActionHandler(kind, order, applies, run)`, and add it to the list at the `order` where it must run. A handler reads and changes the stay only through `ComplicationActionContext`; when it needs a capability the context does not have, add the method to the Protocol and implement it in the simulator's context (`daily_loop.py::_StayComplicationActions`). A handler never imports the simulator and never draws from the stay's RNG: its randomness comes from a generator seeded by `complication_action_seed`. Pin it with a unit test over a fake context (`tests/unit/modules/clinical_course/test_complication_handlers_4183.py`) and a corpus scenario that fires its counter.
+For every complication triggered on an inpatient day, the day loop (`simulator/daily_loop.py::_apply_complications`) applies the state impact, the sustained holds, the complication record and the lowered consciousness, and then calls `run_complication_handlers`: every entry of `COMPLICATION_ACTION_HANDLERS` whose `applies(entry)` is true runs, in `order` (antibiotic 10, non-invasive ventilation 30, airway 40, ICU transfer 50, AKI drug cancellation 60). The treatment or stop step (kind 20, `TREATMENT_ORDER`) is still called directly: the loop runs the handlers below it (`before=TREATMENT_ORDER`), then the treatment step, then the others (`after=TREATMENT_ORDER`), Issue #4182. To add a kind, write one file in `complication_handlers/` with its `applies` and `run` and a `ComplicationActionHandler(kind, order, applies, run)`, and add it to the list at the `order` where it must run. A handler reads and changes the stay only through `ComplicationActionContext`; when it needs a capability the context does not have, add the method to the Protocol and implement it in the simulator's context (`daily_loop.py::_StayComplicationActions`). A handler never imports the simulator and never draws from the stay's RNG: its randomness comes from a generator seeded by `complication_action_seed`. Pin it with a unit test over a fake context (`tests/unit/modules/clinical_course/test_complication_handlers_4183.py`) and a corpus scenario that fires its counter.
 
 ## Determinism
 
@@ -193,6 +194,7 @@ For every complication triggered on an inpatient day, the day loop (`simulator/d
 - `clinosim.modules.disease.reference_ids` — `disease_yaml_path` (lazy import in `complication_entry.validate_complication_entries`, to name the file of a rejected block).
 - `clinosim.modules.clinical_course.complication_actions` (Issue #4145) — `clinosim.codes.drugs` (`drug_classes`, `drug_key`, `all_drug_ids`), `clinosim.codes.valuesets` (`has_condition`, lazy), `clinosim.fired_counters` (`count`), `clinosim.modules._shared` (`COMPLICATION_TREATMENT_ORDER_ID_MARKER`), `clinosim.modules.order.stop_marker` (`is_complication_hold`, `is_stop_marker`, `stopped_drug`), `clinosim.modules.order.absolute_dose` (`is_continuous_infusion`, lazy), `clinosim.modules.disease.protocol` (`load_disease_protocol`, lazy), `clinosim.locale.i18n` (`t`, lazy), `clinosim.types.encounter` (`Order`), `clinosim.types.drug_safety` (`SafetySkipEntry`, `SafetyVerdict`, lazy).
 - `clinosim.modules.clinical_course.discharge_criteria` (Issue #4142) — `clinosim.modules.critical_care.discharge_holds` (`ventilation_blocks_release`, `ventilation_keeps_at_ceiling`, `vasoactive_support_blocks_release`, `vasoactive_support_keeps_at_ceiling`), `clinosim.modules.observation.ventricular_rate` (`ventricular_rate_blocks_release`, `ventricular_rate_keeps_at_ceiling`), `clinosim.modules.renal.aki_response` (`AkiCourse`, `findings_unresolved_blocks_release`, `findings_unresolved_keeps_at_ceiling`), `clinosim.types.encounter` (`OrderResult`, `VitalSignRecord`).
+- `clinosim.modules.clinical_course.complication_handlers.antibiotic` (Issue #4182) — `clinosim.modules.clinical_course.complication_actions` (`antibiotic_actions_of`, `complication_action_rules`, `first_line_antibiotics`, `regimen_protocol_id`), `clinosim.modules.clinical_course.complication_labels` (`complication_label`, lazy), `clinosim.modules.order.engine` (`protocol_medication_orders`, lazy), `clinosim.modules.order.stop_marker` (`is_stop_marker`), `clinosim.modules.disease.protocol` (`load_disease_protocol`, lazy), `clinosim.modules._shared` (`sanitize_id_token`), `clinosim.codes.drugs` (`protocol_drug_name`), `clinosim.locale.i18n` (`t`), `clinosim.fired_counters` (`count`), `clinosim.seeding` (`complication_antibiotic_seed`, unchanged), `clinosim.types.encounter` (`Order`).
 - `clinosim.modules.clinical_course.complication_handlers` (Issue #4183) — `clinosim.modules.critical_care.oxygen_course` (`oxygen_course_rules`, the NIV start action), `clinosim.modules.clinical_course.complication_actions` (`airway_actions_of`), `clinosim.codes.drugs` (`has_drug`), `clinosim.fired_counters` (`count`), `clinosim.seeding` (`text_seed`), `clinosim.types.encounter` (`Order`, `OrderStatus`, `OrderType`).
 
 ## Constants and configuration
@@ -319,8 +321,9 @@ clinosim/modules/clinical_course/
                          (COMPLICATION_ACTION_HANDLERS, run_complication_handlers), context.py
                          (ComplicationActionHandler, ComplicationActionEvent, the
                          ComplicationActionContext Protocol, complication_action_seed) and one
-                         file per kind: niv.py (30), airway.py (40), icu_transfer.py (50),
-                         aki_drug_cancellation.py (60); no RNG
+                         file per kind: antibiotic.py (10, Issue #4182), niv.py (30),
+                         airway.py (40), icu_transfer.py (50), aki_drug_cancellation.py (60);
+                         the antibiotic charts its doses with complication_antibiotic_seed
   reference_data/
     fallback_archetypes.yaml         six built-in archetypes (trajectory + probability)
     treatment_response.yaml          when a deteriorating course turns: response delay and
@@ -379,6 +382,8 @@ Individual files:
   — complication block model; the loaded lists serialize as written (Issue #4138).
 - [`tests/unit/modules/clinical_course/test_complication_handlers_4183.py`](../../../tests/unit/modules/clinical_course/test_complication_handlers_4183.py)
   — the registered kinds and orders, no handler imports the simulator, each handler over a fake context (Issue #4183).
+- [`tests/unit/modules/clinical_course/test_complication_antibiotic_handler_4182.py`](../../../tests/unit/modules/clinical_course/test_complication_antibiotic_handler_4182.py)
+  — the antibiotic handler over a fake context: the regimen ordered, the allergy alternative, a running drug, no regimen (Issue #4182).
 
 ## Ownership
 
