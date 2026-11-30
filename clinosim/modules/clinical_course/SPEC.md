@@ -33,6 +33,8 @@ Determine the trajectory of a patient's clinical course by selecting a course ar
 
 `complication_actions.py` holds the pure decisions of the `actions` a complication declares (the canonical spelling of an action, the regimen of an antibiotic, airway, treatment or stop action, the renal and label dose rules, the discharge continuation of a started drug, the withhold note entry) and the models of their table `reference_data/complication_actions.yaml`. It was moved from `clinosim/simulator/` unchanged; it draws from no RNG and imports no simulator code. The handlers that act on these decisions (order placement through the drug-safety gate, MAR charting, ICU transfer, airway and oxygen support) stay in `clinosim/simulator/daily_loop.py` until the handler registry moves them here.
 
+The label dose rule (`dose_reductions`, Issue #3896) is one rule for every path of a patient (Issue #4252): the complication treatment and its discharge continuation apply `reduced_dose`, and the in-stay agent of a stroke's antithrombotic plan (the simulator's `_apply_antithrombotic_plan`) is built with `with_reduced_dose`, which returns the entry with the reduced dose and without its authored `dose_text` (the text of the base dose). A reduced dose carries no authored text of its own; it is rendered from the dose string like any other dose.
+
 ## Confirmed Specifications
 
 ### Clinical course archetypes
