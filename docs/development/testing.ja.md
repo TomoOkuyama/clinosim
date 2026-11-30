@@ -70,6 +70,17 @@ document のファイルを削除し、変更が無ければ no-op (`git status`
 動かした 2 つの PR だけです。衝突は base 側のファイルを採り、rebase して該当
 profile と variant を再生成して解消します。JSON を手で merge しないこと。
 
+### レコード不変条件 (`tests/invariants`)
+
+レコード不変条件 (時刻付き項目と encounter 期間・スナップショット・死亡との整合、重複 draw、重複する実行中成分) は、forced-scenario corpus と US・JP コホート (人口 200、seed 42) に対して、縮小のみ可能な baseline `tests/invariants/baseline.json` と比較して実行されます。合計が baseline を超えると失敗し、減る場合は通ります。
+
+```bash
+pytest tests/invariants -q --tb=short       # 約 3 分
+python -m tests.invariants --examples 3     # 合計が増えたときに件数と例を表示
+```
+
+CI は `ci.yml` の `invariants` ジョブで、全 pull request と push に対して `pytest tests/invariants` を実行します。unit / integration の shard と並列で動き (runner 1 台で約 3 分)、`CI result` ジョブの `needs` に含まれるため、合計を増やす pull request は merge できません。`nightly.yml` の `invariants` ジョブは同じコマンドを毎日実行しており、merge 後のツリーでの結果を比較できるよう残しています。
+
 ### リファクタリングの検証 (`scripts/refactor-diff.sh`)
 
 リファクタリングは出力を一切変えてはならず、その証明は移したコードが実際に
