@@ -209,6 +209,7 @@ Governing guide: [`fhir-data-generation-logic.ja.md`](fhir-data-generation-logic
 | `clinosim/modules/output/fhir_r4/lib/ecs_extensions.py` `attach_ecs_institutional_extensions` / `build_ecs_institution_extension` / `build_ecs_department_extension` | JP eCS の医療機関・診療科 extension。 |
 | `clinosim/modules/output/fhir_r4/demographics/patient.py` `patient_ref` / `clinosim/modules/output/fhir_r4/encounters/encounter.py` `encounter_ref` / `clinosim/modules/output/fhir_r4/conditions/primary_ref.py` `primary_condition_ref` | 患者・encounter・主病名への参照。`"Patient/" + id` を手で組まない。 |
 | `clinosim/modules/output/fhir_r4/labs/coding_package.py` `load_lab_coding_package(...)` | 国ごとの検査コード (LOINC / JLAC10)。 |
+| `clinosim/modules/output/fhir_r4/lib/ed_reattribution.py` `EncounterAttribution` / `encounter_attribution(ctx)` | ED 経由入院のリソースが最終的に付く encounter (入院または ED bridge)。`BundleContext.encounter_attribution` にレコードごとに 1 回決め (`EncounterAttribution.of_record(record)`)、`EncounterAttribution.encounter_for(resource_type, clinical_time, doc_type)` で問い合わせる。IMP id・bridge id・ED 窓をリソースごとに導出し直さない (Issue #4192)。 |
 
 ## 9. Narrative の文言 (Stage 2 テンプレート)
 

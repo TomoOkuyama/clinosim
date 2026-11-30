@@ -3,7 +3,10 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from typing import Any
+from typing import TYPE_CHECKING, Any
+
+if TYPE_CHECKING:
+    from clinosim.modules.output.fhir_r4.lib.ed_reattribution import EncounterAttribution
 
 __all__ = [
     "BundleContext",
@@ -66,3 +69,10 @@ class BundleContext:
     # records (key "") and per chronic condition code (problem-list Conditions
     # are dated at first recording); empty when unknown.
     first_seen: dict[str, str] = field(default_factory=dict)
+    # Issue #4192: the record's encounter attribution (the IMP encounter of a
+    # via-ED admission, its ED bridge encounter and the ED window), built once
+    # by ``_build_bundle`` before the builders run; the ED re-attribution
+    # walker and the vital-sign encounter helpers read it. ``None`` when the
+    # caller did not fill it (unit tests, audit plug-ins): the first reader
+    # builds it from ``record`` and stores it here.
+    encounter_attribution: EncounterAttribution | None = None

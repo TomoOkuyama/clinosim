@@ -11,6 +11,7 @@ from types import SimpleNamespace
 
 from clinosim.modules.output.fhir_r4.encounters.encounter import resolve_encounter_id
 from clinosim.modules.output.fhir_r4.lib.ed_reattribution import (
+    encounter_attribution,
     reattribute_encounter_to_ed_bridge,
 )
 
@@ -177,18 +178,17 @@ def test_idempotent_on_already_routed_resource():
     assert resource["encounter"]["reference"] == _ED_REF
 
 
-def test_imp_id_cached_on_ctx():
-    """_resolve_ed_imp_id sets a cache attribute so repeated walker calls are cheap."""
+def test_imp_id_comes_from_the_encounter_attribution():
+    """The IMP id is read from the record's encounter attribution (Issue #4192)."""
     ctx = _ctx_with_ed_imp()
-    reattribute_encounter_to_ed_bridge({"resourceType": "Patient"}, ctx)
-    assert getattr(ctx, "_ed_imp_id_cache", None) == "ENC-POP-000001-111"
+    assert encounter_attribution(ctx).imp_id == "ENC-POP-000001-111"
+    assert not hasattr(ctx, "_ed_imp_id_cache")
 
 
-def test_imp_id_cache_negative_sentinel_when_not_ed():
-    """Non-EMD ctx caches a False sentinel so we don't re-parse per resource."""
+def test_no_imp_id_when_not_admitted_via_ed():
+    """A record not admitted via the ED has no IMP id to route from."""
     ctx = _ctx_without_ed()
-    reattribute_encounter_to_ed_bridge({"resourceType": "Patient"}, ctx)
-    assert ctx._ed_imp_id_cache is False
+    assert encounter_attribution(ctx).imp_id is None
 
 
 def test_missing_encounter_id_disables_routing():
