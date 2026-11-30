@@ -120,6 +120,9 @@ drug_safety.discharge_reconciliation_keeps()  # → dict[str, str]
 # 候補が reconcile の verdict に負ける / 残る (同 class の重複、または残す class でない側)
 drug_safety.reconciliation_drops_candidate(verdict, "Celecoxib")  # → True
 drug_safety.reconciliation_keeps_candidate(verdict, "Enoxaparin")  # → True
+# 患者が服用している薬を残す reconcile rule (Issue #4284): {"doac-plus-doac"}
+drug_safety.discharge_reconciliation_keeps_taken()  # → frozenset[str]
+drug_safety.reconciliation_keeps_taken(verdict)  # → doac-plus-doac の verdict で True
 # どの経路でも残す側 (rule の `keeps`、Issue #4249) と、その側の薬を入院中に
 # 開始したときに外れる実施中の薬 (day loop が中止する)
 drug_safety.rule_keeps()  # → {"anticoagulant-plus-nsaid": "anticoagulant"}
@@ -141,6 +144,7 @@ drug_safety.japanese_display("Aspirin")   # → "アスピリン"
 `suggest_alternative` (`active_meds` の薬は返さない、Issue #4249),
 `discharge_reconciliation_rules`, `discharge_reconciliation_keeps`,
 `reconciliation_drops_candidate`, `reconciliation_keeps_candidate`,
+`discharge_reconciliation_keeps_taken`, `reconciliation_keeps_taken` (Issue #4284),
 `rule_keeps`, `drugs_yielding_to`, `yield_stop_intent`,
 `yield_stop_entry` (Issue #4249),
 `resolve_classes`, `canonical_name`, `japanese_display`,
