@@ -23,6 +23,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Any
 
+from clinosim.fired_counters import count
 from clinosim.modules.clinical_course.complication_entry import SustainedEffectSpec
 from clinosim.modules.physiology.engine import apply_state_delta
 from clinosim.types.clinical import PhysiologicalState
@@ -60,6 +61,7 @@ def start_holds(complication: dict[str, Any], state: PhysiologicalState) -> dict
             else 0.0
         )
         holds[var] = SustainedHold(spec=spec, reference=reference)
+    count("clinical_course.sustained.started", len(holds))
     return holds
 
 
@@ -95,6 +97,7 @@ def advance_holds(state: PhysiologicalState, holds: dict[tuple[str, str], Sustai
     below its release point is dropped once it is back at zero."""
     for key in list(holds):
         hold = holds[key]
+        count("clinical_course.sustained.advanced")
         hold.days += 1
         wanted = _target(hold, state) - hold.held
         before = float(getattr(state, key[1]))
