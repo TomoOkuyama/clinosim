@@ -2953,7 +2953,7 @@
 <td><code>tests/unit/simulator/test_protocol_discharge_hold_home_meds_4221.py</code></td>
 </tr>
 <tr>
-<td><code>dose_reductions</code> の規則を持つ薬(日本のエドキサバン)の用量は、疾患プロトコルに単一の用量(「60mg PO daily」)で書き、条件(「60mg PO daily (30mg if ...)」)や条件を述べる <code>dose_text</code> は書かない(Issue #4247)。減量は <code>dose_reductions</code>(体重・併用薬)だけから決まり、処方項目は常に 1 つの用量を持つ。添付文書の腎機能の区分(7.1: CLcr 15〜50 mL/分で 30 mg)は、退院処方が入院中のクレアチニンを受け取らないため、これらのプロトコルの退院処方項目にはまだ適用しない。それまでは、この区分に入り体重 60 kg 超で併用薬のない患者の退院処方は 60 mg のまま。</td>
+<td><code>dose_reductions</code> の規則を持つ薬(日本のエドキサバン)の用量は、疾患プロトコルに単一の用量(「60mg PO daily」)で書き、条件(「60mg PO daily (30mg if ...)」)や条件を述べる <code>dose_text</code> は書かない(Issue #4247)。減量は <code>dose_reductions</code>(体重・併用薬)だけから決まり、処方項目は常に 1 つの用量を持つ。添付文書の腎機能の区分(7.1: CLcr 15〜50 mL/分で 30 mg)は、退院時に経口の退院時区分の規則(Issue #4176、下記)で適用する。</td>
 <td><code>modules/clinical_course/complication_actions.py::reduced_dose</code>、データは <code>disease/reference_data/*.yaml</code>、<code>complication_actions.yaml</code>(<code>dose_reductions</code>)</td>
 <td><code>tests/unit/simulator/test_edoxaban_dose_text_4247.py</code></td>
 </tr>
@@ -2961,6 +2961,11 @@
 <td>入院中の合併症が退院処方について決めることは 1 つの値 <code>ComplicationDischargeEffects(extra_specs, excluded_classes, spared_classes, held_anticoagulants)</code> で、退院時に <code>clinical_course</code> で 1 回求め、そのまま処方に渡す(Issue #4201)。<code>complication_discharge_effects</code> は <code>discharge_effects</code> を持つ合併症アクション handler をすべて registry の順に呼び、結果を合わせる(項目と保留薬はその順に後ろへ加え、保留薬は 1 回だけ名指しする。クラスの集合は和をとる)。現在寄与するのは治療・中止の handler(order 20)だけで、<code>stop_offending_antibiotic</code> のマーカーが除外する抗菌薬のクラスと除外しないクラス(<code>complication_stopped_antibiotic_classes</code>)、<code>complication_discharge_specs</code> の項目、<code>held_home_anticoagulants</code> の在宅の抗凝固薬である。上の行が挙げるキーワード(<code>extra_specs</code>、<code>excluded_classes</code>、<code>spared_classes</code>、<code>held_anticoagulants</code>)はこの値のフィールドである(<code>build_discharge_rx(complication_effects=)</code>)。新しい種類の退院時の帰結はその handler の <code>discharge_effects</code> に書き、simulator は編集しない。死亡で終わる入院は退院処方がなく、この値を求めない。</td>
 <td><code>modules/clinical_course/complication_handlers/__init__.py::complication_discharge_effects</code>、<code>complication_handlers/treatment.py::_discharge_effects</code>、<code>types/complication_discharge.py::ComplicationDischargeEffects</code>、<code>simulator/inpatient.py::_finalize_discharge</code>、<code>discharge_rx.py::build_discharge_rx(complication_effects=)</code></td>
 <td><code>tests/unit/modules/clinical_course/test_complication_discharge_effects_4201.py</code>、corpus シナリオ <code>441_bleed_hold_home_anticoagulant</code></td>
+</tr>
+<tr>
+<td>経口の退院時区分がある薬剤(<code>renal/reference_data/renal_antibiotic_dosing.yaml</code> の <code>discharge_oral</code>: エドキサバン 米国・日本、アカンプロサート 米国。各区分に添付文書を引用)の退院処方の項目は、退院時刻の Cockcroft-Gault クレアチニンクリアランスで用量を決める(Issue #4176)。クリアランスは入院中の抗菌薬用量と同じ <code>creatinine_clearance</code> で入院中の結果から求める: 退院までに結果が出た直近のクレアチニン、入院時の年齢、受診に記録された体重、成人のみ、区分は <code>round(crcl) &lt;= max_crcl</code> で選ぶ。クリアランスは項目に記録する(<code>renal_crcl_ml_min</code>)。適用される最も低い用量をとる: 項目より低い区分の用量は項目の用量と記述済みの用量テキストを置き換え(<code>renal_dose_adjusted</code>。FHIR の用法に構造化した用量が出る)、すでにその用量以下の項目(エドキサバンの体重・併用薬による減量)や別の投与間隔で書かれた項目は保つ。<code>withhold_max_crcl</code> 以下のクリアランス(添付文書が禁忌または推奨しない)では項目を外し、退院時保留として記録する。</td>
+<td><code>simulator/discharge_rx.py::_dose_for_renal</code>、<code>modules/renal/renal_antibiotic_dose.py::discharge_renal_dose</code>、データは <code>renal_antibiotic_dosing.yaml</code>(<code>discharge_oral</code>)</td>
+<td><code>tests/unit/simulator/test_discharge_renal_dose_4176.py</code>、<code>tests/unit/modules/renal/test_discharge_renal_dose_4176.py</code></td>
 </tr>
 </tbody>
 </table>
