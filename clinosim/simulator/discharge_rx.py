@@ -35,6 +35,7 @@ from clinosim.modules.disease.protocol import DiseaseProtocol
 from clinosim.modules.drug_safety import limit_triple_antithrombotic
 from clinosim.modules.order.entry_dose import resolve_entry_dose
 from clinosim.modules.physiology.renal_thresholds import DISCHARGE_RENAL_HOLD_THRESHOLD
+from clinosim.types.complication_discharge import ComplicationDischargeEffects
 from clinosim.types.encounter import PrescriptionRecord
 from clinosim.types.patient import PatientProfile
 
@@ -172,8 +173,10 @@ class _DischargeDraft:
     drug keys a hold may name (``taken``), the protocol's discharge holds
     (``protocol_held``), the home medications a ``home_dose: resume`` entry
     continues, and the draft itself: the items so far, their dedup keys and the
-    holds queued until the item list is final. The check functions and the
-    source steps below take it as their first argument; it draws nothing."""
+    holds queued until the item list is final. ``complication_effects`` are the
+    discharge consequences of the stay's complications (Issue #4201). The check
+    functions and the source steps below take it as their first argument; it
+    draws nothing."""
 
     patient: PatientProfile
     disease_id: str
@@ -185,8 +188,7 @@ class _DischargeDraft:
     ordered_drugs: Iterable[str]
     aki_active: bool
     lactate_high: bool
-    excluded_classes: frozenset[str]
-    spared_classes: frozenset[str]
+    complication_effects: ComplicationDischargeEffects
     severity: str
     taken: frozenset[str]
     protocol_held: set[str]
@@ -383,8 +385,8 @@ def _append_item(state: _DischargeDraft, drug_spec: dict, chronic_continuation: 
         return
     _classes = set(drug_classes(drug_name))
     if (
-        _classes & state.excluded_classes
-        and not _classes & state.spared_classes
+        _classes & state.complication_effects.excluded_classes
+        and not _classes & state.complication_effects.spared_classes
         and not drug_spec.get("from_complication")
     ):
         _record_hold(
@@ -704,9 +706,7 @@ def _add_continue_at_discharge(state: _DischargeDraft, rng: np.random.Generator)
             _append_item(state, picked, chronic_continuation=True)
 
 
-def _add_complication_continuation(
-    state: _DischargeDraft, extra_specs: Iterable[dict[str, Any]], held_anticoagulants: Iterable[str]
-) -> None:
+def _add_complication_continuation(state: _DischargeDraft) -> None:
     """The drugs a complication of the stay decides (Issue #4190 step 4): the
     anticoagulant it started, continued in place of an antiplatelet the
     safety rules rule out with it; the triple-antithrombotic limit over the
@@ -714,7 +714,7 @@ def _add_complication_continuation(
     Draws nothing."""
     # Issue #3864: the anticoagulant a complication started in hospital is
     # continued (``complication_actions.complication_discharge_specs``).
-    for spec in extra_specs:
+    for spec in state.complication_effects.extra_specs:
         before = len(state.items)
         _append_item(state, spec, chronic_continuation=True)
         if len(state.items) > before:
@@ -736,7 +736,7 @@ def _add_complication_continuation(
 
     count("discharge.triple_antithrombotic.checked")
     limit_triple_antithrombotic(state.items, home_medications=[m.drug_name for m in state.patient.current_medications])
-    for held_name in held_anticoagulants:
+    for held_name in state.complication_effects.held_anticoagulants:
         held_key = drug_key(held_name)
         same = [it for it in state.items if drug_key(str(it["drug_name"])) == held_key]
         if same:
@@ -837,10 +837,7 @@ def build_discharge_rx(
     aki_active: bool = False,
     lactate_high: bool = False,
     discharge_time: datetime | None = None,
-    extra_specs: Iterable[dict[str, Any]] = (),
-    excluded_classes: frozenset[str] = frozenset(),
-    spared_classes: frozenset[str] = frozenset(),
-    held_anticoagulants: Iterable[str] = (),
+    complication_effects: ComplicationDischargeEffects = ComplicationDischargeEffects(),
 ) -> PrescriptionRecord:
     """Build discharge prescription from protocol.
 
@@ -857,6 +854,11 @@ def build_discharge_rx(
     ``lactate_high`` (Issue #3539): the final lactate is at or above the metformin
     hold threshold (``aki_response.yaml`` ``lactate_hold``) — metformin is held
     and logged until a later lactate is below it.
+
+    ``complication_effects`` (Issue #4201): the discharge consequences of the
+    stay's complications, one value computed in ``clinical_course``
+    (``complication_handlers.complication_discharge_effects``) and read here
+    unchanged:
 
     ``extra_specs`` (Issue #3864): ``discharge_oral``-style entries added to the
     prescription, the anticoagulant a complication started in hospital; they
@@ -930,8 +932,7 @@ def build_discharge_rx(
         ordered_drugs=ordered_drugs,
         aki_active=aki_active,
         lactate_high=lactate_high,
-        excluded_classes=excluded_classes,
-        spared_classes=spared_classes,
+        complication_effects=complication_effects,
         severity=severity,
         taken=taken,
         protocol_held=protocol_held,
@@ -940,7 +941,7 @@ def build_discharge_rx(
     _add_protocol_discharge_oral(state, rng)
     _add_chronic_continuation(state)
     _add_continue_at_discharge(state, rng)
-    _add_complication_continuation(state, extra_specs, held_anticoagulants)
+    _add_complication_continuation(state)
     _dose_for_child(state)
     _log_pending_holds(state, hold_time)
     return PrescriptionRecord(

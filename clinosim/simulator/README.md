@@ -354,6 +354,8 @@ The record assembly phase after the daily loop is `inpatient._assemble_record` (
 
 The time of an ED order (lab, imaging, treatment), of an admission work-up order and of a co-disease order is placed in its encounter window by `encounter.timing.place_in_window` (Issue #4202; the `clamp` policy holds a drawn time that falls before the window start at the start, after the draw, and counts it as `encounter.window.clamped`), and the admission records the id of the ED bridge encounter of a via-ED stay with `triage.engine.ed_bridge_encounter_id`.
 
+What the stay's complications decide for the discharge prescription reaches it as one value (Issue #4201): `_finalize_discharge` calls `clinical_course.complication_handlers.complication_discharge_effects` for a stay that does not end in death and passes the `ComplicationDischargeEffects` (the entries to add, the classes ruled out and spared, the home anticoagulants a bleed held) to `build_discharge_rx(complication_effects=)`, which keeps it on the `_DischargeDraft`; the class check of `_append_item` and `_add_complication_continuation(state)` read its fields. A new discharge consequence of a complication action is a `discharge_effects` of its handler in `clinical_course`, with no edit of `inpatient.py` or `discharge_rx.py`.
+
 ## Testing
 
 ```bash

@@ -337,6 +337,8 @@ CLI サブコマンドハンドラ (12 ファイル):
 
 救急のオーダー (検査、画像、治療)、入院時のワークアップオーダー、併存疾患のオーダーの時刻は、`encounter.timing.place_in_window` で受診の期間 (window) の中に置く (Issue #4202。`clamp` 方針は、抽選した時刻が期間の始点より前なら抽選の後で始点に留め、`encounter.window.clamped` として数える)。救急経由の入院では、ED ブリッジ Encounter の id を `triage.engine.ed_bridge_encounter_id` で記録する。
 
+入院中の合併症が退院処方について決めることは 1 つの値として届く (Issue #4201)。`_finalize_discharge` は死亡で終わらない入院について `clinical_course.complication_handlers.complication_discharge_effects` を呼び、その `ComplicationDischargeEffects` (加える項目、除外するクラスと除外しないクラス、出血で保留した在宅の抗凝固薬) を `build_discharge_rx(complication_effects=)` に渡す。`build_discharge_rx` はこれを `_DischargeDraft` に持ち、`_append_item` のクラスの確認と `_add_complication_continuation(state)` がそのフィールドを読む。合併症アクションの新しい退院時の帰結は `clinical_course` のその handler の `discharge_effects` であり、`inpatient.py` と `discharge_rx.py` は編集しない。
+
 ## テスト
 
 ```bash

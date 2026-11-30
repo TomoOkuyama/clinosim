@@ -62,6 +62,7 @@ from clinosim.types import Encounter          # 便宜的な再エクスポー�
 | `longitudinal.py` | `YearSnapshot` (年次の縦断状態) | ❌ 直接 import |
 | `triage.py` | ED トリアージ型 | ❌ 直接 import |
 | `medication_course.py` | `MedicationCourse` (1 入院の中の 1 薬剤の投与経過。`clinosim.modules.order.medication_course` が作る読み取り用の view。Issue #4187) | ❌ 直接 import |
+| `complication_discharge.py` | `ComplicationDischargeEffects` (入院中の合併症が退院処方について決めること。`clinosim.modules.clinical_course.complication_handlers.complication_discharge_effects` が作る。Issue #4201) | ❌ 直接 import |
 
 「非再エクスポート」集合は意図的です — これらのドメインは狭い呼出集合
 (imaging 出力、triage 判定、diagnosis 履歴ビルダー) にのみ消費され、
@@ -118,7 +119,8 @@ clinosim/types/
   imaging.py            画像検査・レポート (86 行)
   identity.py, staff.py, microbiology.py, allergy.py, antibiotic.py,
   diagnosis.py, hai.py, device.py, triage.py, family_history.py,
-  drug_safety.py, longitudinal.py, enricher.py, medication_course.py
+  drug_safety.py, longitudinal.py, enricher.py, medication_course.py,
+  complication_discharge.py
                         臨床ドメインごとに 1 ファイル (上表参照)
 ```
 

@@ -624,7 +624,7 @@ def held_home_anticoagulants(orders: Iterable[Order], patient: Any) -> list[str]
     """The home anticoagulants a complication held (Issue #3896): the drugs of
     the ``hold_anticoagulation`` stop markers that the patient takes at home
     (the stay's own prophylaxis is not a home medication). Each needs an
-    explicit discharge decision (``build_discharge_rx(held_anticoagulants=)``).
+    explicit discharge decision (``ComplicationDischargeEffects.held_anticoagulants``).
     In marker order, without repeats; draws nothing."""
     from clinosim.codes.drugs import drug_key
 

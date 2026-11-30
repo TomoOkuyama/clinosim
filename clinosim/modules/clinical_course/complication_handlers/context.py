@@ -1,19 +1,21 @@
 """The contract between the complication action handlers and the stay (Issue #4183, AD-72).
 
 A handler is a ``ComplicationActionHandler``: a kind, an ``order`` and two functions,
-``applies(entry)`` over the triggered complication entry and ``run(event, ctx)``. The
+``applies(entry)`` over the triggered complication entry and ``run(event, ctx)``, and, when its
+actions have a discharge consequence, a third, ``discharge_effects`` (Issue #4201). The
 handlers do not import the simulator; the simulator passes a ``ComplicationActionContext``
 that exposes exactly the capabilities the handlers use, implemented over the stay it runs.
 """
 
 from __future__ import annotations
 
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from datetime import datetime
 from typing import Any, Protocol
 
 from clinosim.seeding import text_seed
+from clinosim.types.complication_discharge import ComplicationDischargeEffects
 from clinosim.types.drug_safety import SafetySkipEntry
 from clinosim.types.encounter import Order, OrderResult
 from clinosim.types.patient import PatientProfile
@@ -169,14 +171,36 @@ class ComplicationActionContext(Protocol):
         ...
 
 
+class ComplicationDischargeContribution(Protocol):
+    """A handler's part of the discharge consequences of the stay's complications (Issue #4201):
+    computed once at discharge from the stay's ``orders`` (the kind's own markers and orders among
+    them), the patient, the country, the discharge time, the admission weight and the drug names
+    active at discharge. Draws nothing."""
+
+    def __call__(
+        self,
+        orders: list[Order],
+        patient: PatientProfile,
+        country: str,
+        *,
+        discharge_time: datetime | None,
+        weight_kg: float | None,
+        active_drugs: Sequence[str],
+    ) -> ComplicationDischargeEffects: ...
+
+
 @dataclass(frozen=True)
 class ComplicationActionHandler:
-    """One kind of complication action, run for a triggered complication when ``applies(entry)``."""
+    """One kind of complication action, run for a triggered complication when ``applies(entry)``.
+
+    ``discharge_effects`` is the kind's contribution to the discharge prescription
+    (``complication_discharge_effects``), ``None`` for a kind with no discharge consequence."""
 
     kind: str
     order: int
     applies: Callable[[dict[str, Any]], bool]
     run: Callable[[ComplicationActionEvent, ComplicationActionContext], None]
+    discharge_effects: ComplicationDischargeContribution | None = None
 
 
 def complication_action_seed(kind: str, encounter_id: str, day: int, complication: str) -> int:
