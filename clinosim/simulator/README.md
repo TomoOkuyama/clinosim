@@ -356,6 +356,8 @@ The time of an ED order (lab, imaging, treatment), of an admission work-up order
 
 What the stay's complications decide for the discharge prescription reaches it as one value (Issue #4201): `_finalize_discharge` calls `clinical_course.complication_handlers.complication_discharge_effects` for a stay that does not end in death and passes the `ComplicationDischargeEffects` (the entries to add, the classes ruled out and spared, the home anticoagulants a bleed held) to `build_discharge_rx(complication_effects=)`, which keeps it on the `_DischargeDraft`; the class check of `_append_item` and `_add_complication_continuation(state)` read its fields. A new discharge consequence of a complication action is a `discharge_effects` of its handler in `clinical_course`, with no edit of `inpatient.py` or `discharge_rx.py`.
 
+The discharge prescription reads the creatinine clearance of the stay (Issue #4176): `_record_discharge` passes the daily loop's results to `_finalize_discharge(lab_results=)`, which hands them with the country to `build_discharge_rx(renal=RenalDoseContext(...))`. After every source step, `_dose_for_renal` doses each item of a drug with an oral discharge band (`renal.renal_antibiotic_dose.discharge_renal_dose`, bands in `renal/reference_data/renal_antibiotic_dosing.yaml` `discharge_oral`) for the clearance at the discharge time (`creatinine_clearance`, the inpatient antibiotic dose's function): the clearance is recorded on the item (`renal_crcl_ml_min`), a lowered dose replaces the item's dose and its authored dose texts (`renal_dose_adjusted`), and a drug the label rules out at that clearance is left off and logged as a discharge hold (`renal.discharge_dose.adjusted`, `renal.discharge_dose.withheld`).
+
 ## Testing
 
 ```bash

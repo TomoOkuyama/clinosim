@@ -28,6 +28,11 @@
 - 規則の `columns` は同じ添付文書の表の別の列。列の `reference_dose_mg` ちょうどで書いたオーダーはその列の区分、それ以外は規則自身の区分をとる (Issue #4063: 米国のピペラシリン・タゾバクタム 3.375 g と 4.5 g)。列は書かれた用量だけで選び、オーダーの適応では選ばない。
 - Cockcroft-Gault の値は `clearance.py` の一つの式 (`cockcroft_gault`、Issue #4136) で、`renal_antibiotic_dosing.yaml` の係数と端を守る方針 (`guard=True`: 体重かクレアチニンが正でない、または年齢が `age_base` 以上なら `None`) で呼ぶ。
 
+### 経口の退院時区分 (`renal_antibiotic_dose.py`、Issue #4176)
+- `renal_antibiotic_dosing.yaml` の `discharge_oral` に載る薬剤 (エドキサバン 米国・日本、アカンプロサート 米国) の退院処方の項目は、退院時のクレアチニンクリアランスについて `discharge_renal_dose` で判断する。クリアランスは `creatinine_clearance` (退院時刻までに結果が出た直近のクレアチニン、入院時の年齢、受診に記録された体重、成人のみ) で求め、1 回の入院の入院中の用量と退院処方の項目は同じクリアランスを読む。
+- 区分は、丸めたクリアランスが `max_crcl` を超えない最初のもので、添付文書の `interval_hours` での `dose_mg` を示す。適用される最も低い用量をとる: 区分の用量以下で書かれた項目 (体重によるエドキサバン減量など、別の規則ですでに下げた用量) や別の投与間隔で書かれた項目は用量を保ち、どの区分より高いクリアランスも同様。
+- `withhold_max_crcl`: 丸めたクリアランスがこれ以下では添付文書が禁忌または推奨しないため、項目を処方から外し、退院時保留として記録する。区分と添付文書の引用は YAML にある。クリアランスを示さない添付文書の薬剤 (日本のアカンプロサート) は載せない。
+
 ### Cockcroft-Gault の式 (`clearance.py`)
 - `cockcroft_gault(age_years, weight_kg, creatinine_mg_dl, sex, *, age_base, denominator, female_factor, guard)` は `(age_base - 年齢) x 体重 / (denominator x クレアチニン)` で、性別が "F" で始まる (大文字小文字を問わない) ときは `female_factor` を掛ける。この順に計算するので、共通化しても各呼び出し側の浮動小数点の結果は変わらない。
 - 係数と端の方針は呼び出し側が渡す。抗菌薬と抗凝固薬の用量 (`renal_antibiotic_dose.creatinine_clearance`) は `renal_antibiotic_dosing.yaml` の `cockcroft_gault` を `guard=True` で、VTE 予防 (`prophylaxis/engine.py`) は `prophylaxis_rules.yaml` の `creatinine_clearance` を `guard=False` で渡す (端を守らない: 体重の確認と正のクレアチニンだけを残す処理は呼び出し側が行い、年齢の項を超える年齢では負の値になる)。各呼び出し側が選ぶ年齢・体重・クレアチニンは呼び出し側のままで、その統一は後続の挙動を変える段階で行う。
