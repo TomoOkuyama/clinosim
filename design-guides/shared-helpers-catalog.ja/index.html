@@ -3131,8 +3131,8 @@
 <td>入院中の合併症が退院処方について決めることを 1 つの値として求める (Issue #4201)。処方に加える項目、除外するクラスと除外しないクラス、出血で保留した在宅の抗凝固薬。<code>discharge_effects</code> を持つ合併症アクション handler が registry の順に寄与する。<code>build_discharge_rx(complication_effects=)</code> がこれを読む。simulator でその部分を計算し直さない。</td>
 </tr>
 <tr>
-<td><code>clinosim/modules/observation/engine.py</code> <code>remaining_effect_after_stop(drug_id, medication_orders, admission_date, current_day)</code> / <code>medication_effect_washout_days()</code></td>
-<td>中止マーカーでコースが終わった薬について、入院中のある日に残っている検査値への作用の割合 (washout の間、Issue #4178)。</td>
+<td><code>clinosim/modules/observation/engine.py</code> <code>medication_effect_share(drug_id, home_medications, medication_orders, admission_date, current_day)</code> / <code>medication_effect_washout_days()</code> / <code>medication_effect_onset_days()</code></td>
+<td>入院中のある日の、薬の検査値への作用の割合。コース開始後は作用発現期間で直線的に上がり、中止マーカーでコースが終わった後は washout で直線的に下がる (いずれもその時点の水準から)。常用薬は全量の作用から始まる (Issue #4178、#4274)。</td>
 </tr>
 <tr>
 <td><code>clinosim/modules/drug_safety/admission_holds.py</code> <code>renal_medication_rules()</code> / <code>renal_admission_hold_reason()</code> / <code>metformin_admission_hold_threshold()</code>、<code>clinosim/modules/drug_safety/vital_holds.py</code> <code>apply_vital_holds(mars, vitals, baseline, orders=())</code> / <code>mar_vital_hold_reason(drug_name, vitals)</code> / <code>latest_vitals_at(vitals, at, baseline)</code></td>

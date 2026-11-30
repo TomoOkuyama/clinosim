@@ -2506,18 +2506,23 @@
 </tr>
 <tr>
 <td>薬のコースを終わらせる中止マーカー(コースの見方、<code>order/medication_course.py::medication_courses_in_time_order</code>)は、中止の時点ではなくその薬の washout の後に検査値への作用を終わらせる: 薬は中止日から <code>washout_days</code> 日後まで作用中の薬の一覧に残り、その後は一覧から外れる(新しいコースが始まるまでは常用薬の記載も同様)。作用は中止日の全量から washout の終わりのゼロまで直線的に減り、INR は washout の間に患者の基線へ戻っていく。ワルファリンは 5 日(FDA 添付文書「the anticoagulant effects of warfarin sodium may persist for about 2 to 5 days」。国内添付文書には中止後の作用持続期間の記載なし)。washout のない薬は中止後も作用を保つ。シミュレータと FHIR の基準範囲は同じ判断を読む。</td>
-<td><code>observation/engine.py</code>(<code>medications_in_effect</code>, <code>remaining_effect_after_stop</code>, <code>medication_effect_washout_days</code>)、<code>physiology/engine.py::medication_flags_from_context</code>(<code>warfarin_effect</code>)と <code>_add_pt_inr</code>。データ <code>observation/reference_data/medication_effect_washout.yaml</code></td>
+<td><code>observation/engine.py</code>(<code>medications_in_effect</code>, <code>medication_effect_share</code>, <code>medication_effect_washout_days</code>)、<code>physiology/engine.py::medication_flags_from_context</code>(<code>warfarin_effect</code>)と <code>_add_pt_inr</code>。データ <code>observation/reference_data/medication_effect_washout.yaml</code></td>
 <td><code>tests/unit/observation/test_in_effect_honours_stops_4178.py</code></td>
 </tr>
 <tr>
 <td>疾患プロトコルが入院時に保留した常用薬は、入院日から上の washout の規則に従う (Issue #4270): その中止マーカー (理由 <code>admission_hold</code>、入院時刻) は入院中のどのコースも終わらせず、入院中のその薬の最初のコース以前 (またはコースがない) に置かれた薬のマーカーは、患者が入院前に服用していたコースを終わらせる。中止日は入院日とする: 最後の常用量は入院前に服用しているので入院時の INR は全量の作用を持ち、その後 washout の終わりのゼロまで直線的に減る (ワルファリンは 5 日)。入院中に後から始まったその薬のコースは再び作用中となる。シミュレータと FHIR の基準範囲は同じ判断を読む。</td>
-<td><code>observation/engine.py</code> (<code>_stop_day</code>、<code>remaining_effect_after_stop</code>、<code>medications_in_effect</code>)</td>
+<td><code>observation/engine.py</code> (<code>_effect_course</code>、<code>medication_effect_share</code>、<code>medications_in_effect</code>)</td>
 <td><code>tests/unit/observation/test_admission_hold_in_effect_4270.py</code></td>
 </tr>
 <tr>
 <td>PT-INR をワルファリンの治療域で判定するのは、ワルファリンを投与している間だけである (Issue #4280)。薬が値に及ぼす作用と、値を判定する基準範囲は別の判断である: 中止または入院時保留の後の washout の間、薬は作用中の一覧に残る (INR は徐々に下がる) が、中止日の翌日からはwashout 中の薬として記録され (<code>MedicationsInEffect.in_washout</code>) 治療域を決めなくなるため、下がっていく INR は一般の基準範囲で判定される (治療域に対する L ではなく H)。中止日そのものは治療域のままとする (その日の INR は全量の作用を持ち、シミュレータが朝の検査を結果化する時点ではその日の中止をまだ持たないことがある)。継続中のコース、中止のないワルファリン服用患者、中止後に再開したコースは治療域のままである。CIF の flag と FHIR の基準範囲・interpretation は <code>therapeutic_range</code> を通して同じ判断を読む。</td>
 <td><code>observation/engine.py</code> (<code>medications_being_given</code>、<code>therapeutic_range</code>、型 <code>types/medication_course.py::MedicationsInEffect</code>)</td>
 <td><code>tests/unit/observation/test_judged_range_after_stop_4280.py</code></td>
+</tr>
+<tr>
+<td>入院中に始まった薬のコースは、検査値への作用を作用発現期間で直線的に上げる (Issue #4274): オーダー日の水準から 1 入院日あたり 1 / <code>onset_days</code> ずつ上がるので、その薬を服用していない患者ではオーダー日に作用はなく、<code>onset_days</code> 日後に全量となる。ワルファリンは 4 日 (FDA 添付文書 12.2「An anticoagulation effect generally occurs within 24 hours after warfarin administration. However, peak anticoagulant effect may be delayed 72 to 96 hours.」の上限をとる。日本の添付文書は作用発現や最大効果までの時間を記載せず、数日間かけて目標治療域に入るよう用量を調節するとのみ記載)。直線の形はモデル上の選択で、washout と同じ。作用の割合が 0.0 を超える間 (オーダー日の翌日から) その薬は作用中の薬の一覧に入るので、INR の値、フラグ、FHIR の治療域の基準範囲は同じ曲線に従う。作用発現の途中の薬は投与中で washout 中ではない (<code>MedicationsInEffect.in_washout</code> は中止日の翌日から作用が残る間だけその薬を挙げる) ので、その INR は治療域で判定する。常用薬は入院日に全量の作用で、入院中のそのオーダーで作用発現をやり直さない。中止は到達した水準から 1 日あたり 1 / <code>washout_days</code> で下がり、再開は washout が残した水準から上がる。全量の作用での値は用量によらず服用時の値 (用量はモデル化しない)。</td>
+<td><code>observation/engine.py</code> (<code>medication_effect_share</code>、<code>_effect_course</code>、<code>medication_effect_onset_days</code>、<code>medications_in_effect</code>)、<code>physiology/engine.py::medication_flags_from_context</code> (<code>warfarin_effect</code>)。データ <code>observation/reference_data/medication_effect_onset.yaml</code></td>
+<td><code>tests/unit/observation/test_warfarin_onset_ramp_4274.py</code></td>
 </tr>
 </tbody>
 </table>
@@ -2649,6 +2654,10 @@
 <tr>
 <td>スタチンとエゼチミブの LDL 効果は初日から全量で効く。完全な効果までの 4〜6 週は模していない(変更後のパネルは 4 週以上後に採る)。</td>
 <td><code>physiology/statin_response.py</code></td>
+</tr>
+<tr>
+<td>全量の作用でのワルファリンの INR は用量によらず服用時の値で、作用発現 (4 日) も用量によらない (Issue #4274)。用量反応は模していない。</td>
+<td><code>physiology/engine.py::_add_pt_inr</code>、<code>observation/reference_data/medication_effect_onset.yaml</code></td>
 </tr>
 </tbody>
 </table>

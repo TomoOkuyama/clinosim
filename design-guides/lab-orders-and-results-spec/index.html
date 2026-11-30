@@ -2506,18 +2506,23 @@
 </tr>
 <tr>
 <td>A stop marker that ends a drug's course (the course view, <code>order/medication_course.py::medication_courses_in_time_order</code>) ends its effect on lab values after the drug's washout, not at the stop: the drug stays in the in-effect list from the stop day until <code>washout_days</code> days later and then leaves it (its home medication entry too, until a new course of it begins), and its effect falls linearly from full on the stop day to none at the end of the washout, so the INR returns toward the patient's baseline over the washout. Warfarin: 5 days (FDA label, "the anticoagulant effects of warfarin sodium may persist for about 2 to 5 days" after discontinuation; the JP package insert states no duration). A drug without a washout keeps its effect after a stop. The simulator and the FHIR reference range read the same decision.</td>
-<td><code>observation/engine.py</code> (<code>medications_in_effect</code>, <code>remaining_effect_after_stop</code>, <code>medication_effect_washout_days</code>), <code>physiology/engine.py::medication_flags_from_context</code> (<code>warfarin_effect</code>) and <code>_add_pt_inr</code>; data <code>observation/reference_data/medication_effect_washout.yaml</code></td>
+<td><code>observation/engine.py</code> (<code>medications_in_effect</code>, <code>medication_effect_share</code>, <code>medication_effect_washout_days</code>), <code>physiology/engine.py::medication_flags_from_context</code> (<code>warfarin_effect</code>) and <code>_add_pt_inr</code>; data <code>observation/reference_data/medication_effect_washout.yaml</code></td>
 <td><code>tests/unit/observation/test_in_effect_honours_stops_4178.py</code></td>
 </tr>
 <tr>
 <td>A home medication a disease protocol holds on admission follows the washout rule above from the admission day (Issue #4270): its stop marker (reason <code>admission_hold</code>, placed at the admission time) ends no course of the stay, and a marker of a drug placed no later than the drug's first course of the stay (or with no such course) ends the course the patient was on before admission. The admission day is the stop day: the last home dose was taken before admission, so the admission INR carries the full effect, which then falls linearly to none at the end of the washout (warfarin: 5 days); a course of the drug begun later in the stay is in effect again. The simulator and the FHIR reference range read the same decision.</td>
-<td><code>observation/engine.py</code> (<code>_stop_day</code>, <code>remaining_effect_after_stop</code>, <code>medications_in_effect</code>)</td>
+<td><code>observation/engine.py</code> (<code>_effect_course</code>, <code>medication_effect_share</code>, <code>medications_in_effect</code>)</td>
 <td><code>tests/unit/observation/test_admission_hold_in_effect_4270.py</code></td>
 </tr>
 <tr>
 <td>A PT-INR is judged against the warfarin therapeutic range only while warfarin is being given (Issue #4280). The drug's effect on the value and the range the value is judged by are two decisions: over the washout after a stop or an admission hold the drug stays in the in-effect list (the INR falls gradually), but from the day after the stop day it is listed as in washout (<code>MedicationsInEffect.in_washout</code>) and no longer sets the therapeutic range, so the falling INR is judged against the general reference range (H, not L against the therapeutic range). The stop day itself keeps the range (its INR carries the full effect, and the simulator may not yet hold that day's stop when it results the morning labs). A running course, a patient on warfarin without a stop, and a course begun again after the stop keep the therapeutic range. The CIF flag and the FHIR reference range and interpretation read the same decision through <code>therapeutic_range</code>.</td>
 <td><code>observation/engine.py</code> (<code>medications_being_given</code>, <code>therapeutic_range</code>; type <code>types/medication_course.py::MedicationsInEffect</code>)</td>
 <td><code>tests/unit/observation/test_judged_range_after_stop_4280.py</code></td>
+</tr>
+<tr>
+<td>A course of a drug begun in the stay raises the drug's effect on lab values linearly over its onset (Issue #4274): from the level on the order day by 1 / <code>onset_days</code> per stay day, so a patient not taking the drug has none on the order day and the full effect <code>onset_days</code> days later. Warfarin: 4 days (FDA label 12.2, "An anticoagulation effect generally occurs within 24 hours after warfarin administration. However, peak anticoagulant effect may be delayed 72 to 96 hours."; the upper bound is taken; the JP package insert states no time to onset or peak, only that the dose is adjusted into the target range over several days); the linear shape is a modelling choice, the same as the washout's. The drug is in the in-effect list while its share is above 0.0, from the day after its order day, so the INR value, its flag and the FHIR therapeutic reference range follow the same curve; a drug rising over its onset is being given, not in its washout (<code>MedicationsInEffect.in_washout</code> names a drug only from the day after its stop day while some effect is left), so its INR is judged against the therapeutic range. A home medication is at full effect on the admission day and an order of it in the stay does not restart the onset; a stop falls at 1 / <code>washout_days</code> per day from the level reached, and a restart rises from the level the washout left. The level at full effect is the on-drug value whatever the dose (the dose is not modelled).</td>
+<td><code>observation/engine.py</code> (<code>medication_effect_share</code>, <code>_effect_course</code>, <code>medication_effect_onset_days</code>, <code>medications_in_effect</code>), <code>physiology/engine.py::medication_flags_from_context</code> (<code>warfarin_effect</code>); data <code>observation/reference_data/medication_effect_onset.yaml</code></td>
+<td><code>tests/unit/observation/test_warfarin_onset_ramp_4274.py</code></td>
 </tr>
 </tbody>
 </table>
@@ -2649,6 +2654,10 @@
 <tr>
 <td>The statin's and ezetimibe's LDL effect is in full from the first day; the 4-6 weeks to the full response are not modelled (the panels after a change are drawn 4 weeks or more later).</td>
 <td><code>physiology/statin_response.py</code></td>
+</tr>
+<tr>
+<td>The warfarin INR at full effect is the on-warfarin value whatever the dose, and the onset (4 days) does not depend on the dose either (Issue #4274); the dose-response is not modelled.</td>
+<td><code>physiology/engine.py::_add_pt_inr</code>, <code>observation/reference_data/medication_effect_onset.yaml</code></td>
 </tr>
 </tbody>
 </table>

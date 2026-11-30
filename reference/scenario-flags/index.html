@@ -2431,9 +2431,9 @@ master-RNG-cascade defect documented in spec
 <tr>
 <td><code>on_warfarin</code></td>
 <td>medication</td>
-<td><code>PatientProfile.current_medications</code> (chronic AF/post-VTE) <strong>OR</strong> in-hospital warfarin order ≥ 3 days old (loading-dose rule)</td>
+<td><code>PatientProfile.current_medications</code> (chronic AF/post-VTE) <strong>OR</strong> in-hospital warfarin order from the day after its order day, while its effect share is above 0 (<code>observation.engine.medication_effect_share</code>, Issue #4274)</td>
 <td><code>derive_lab_values</code></td>
-<td>PT_INR → therapeutic 2.5 + half-gain comorbidity perturbation; PT also (PT = 12 × PT_INR)</td>
+<td>PT_INR → therapeutic 2.5 + half-gain comorbidity perturbation, scaled by <code>warfarin_effect</code> from the off-warfarin value (linear rise over the 4-day onset after a start, linear fall over the 5-day washout after a stop; Issues #4178, #4274); PT also (PT = 12 × PT_INR)</td>
 </tr>
 <tr>
 <td><code>hai_inflammation_lift</code></td>

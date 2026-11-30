@@ -2413,9 +2413,9 @@ spec
 <tr>
 <td><code>on_warfarin</code></td>
 <td>medication</td>
-<td><code>PatientProfile.current_medications</code> (慢性 AF / post-VTE) <strong>または</strong> 入院中 warfarin order で ≥ 3 日経過 (loading-dose ルール)</td>
+<td><code>PatientProfile.current_medications</code> (慢性 AF / post-VTE) <strong>または</strong> 入院中 warfarin order のオーダー日の翌日から、作用の割合が 0 を超える間 (<code>observation.engine.medication_effect_share</code>、Issue #4274)</td>
 <td><code>derive_lab_values</code></td>
-<td>PT_INR → 治療域 2.5 + half-gain 併存疾患摂動、PT も同時 (PT = 12 × PT_INR)</td>
+<td>PT_INR → 治療域 2.5 + half-gain 併存疾患摂動。<code>warfarin_effect</code> に応じて非服用時の値から按分 (開始後 4 日の作用発現で直線的に上昇、中止後 5 日の washout で直線的に低下、Issue #4178、#4274)、PT も同時 (PT = 12 × PT_INR)</td>
 </tr>
 <tr>
 <td><code>hai_inflammation_lift</code></td>
