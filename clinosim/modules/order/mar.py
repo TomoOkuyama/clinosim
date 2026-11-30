@@ -49,7 +49,16 @@ from clinosim.modules.staff.engine import FALLBACK_NURSE_ID, StaffRoster, assign
 from clinosim.types.encounter import MedicationAdministration, Order, OrderStatus, OrderType
 from clinosim.types.patient import PatientProfile
 
-__all__ = ["generate_mar"]
+__all__ = ["earliest_dose_time", "generate_mar"]
+
+
+def earliest_dose_time(order: Order, admission_time: datetime, dose_floor: datetime | None = None) -> datetime:
+    """The earliest time a dose of ``order`` is given (Issue #3311): its order
+    time (the admission when it has none), not before ``dose_floor`` (the ED
+    arrival of a patient admitted through the ED, Issue #3434; the admission
+    when ``None``). The renal dose of an antibiotic is decided for a first
+    dose at this time, at placement or in ``generate_mar`` (Issue #4179)."""
+    return max(getattr(order, "ordered_datetime", None) or admission_time, dose_floor or admission_time)
 
 
 def generate_mar(
@@ -71,9 +80,11 @@ def generate_mar(
     """Generate MAR entries for medication orders on this day.
 
     ``renal`` (Issue #3638): the stay's results and the country; an antibiotic
-    order with a renal dosing rule (``renal_antibiotic_dose``) is dosed for the
-    creatinine clearance on the day it starts, before its first dose, and then
-    keeps that dose and interval.
+    order with a renal dosing rule (``renal_antibiotic_dose``) that was not
+    decided when it was placed (Issue #4179: no creatinine resulted by its first
+    dose, a label-fixed first dose, an order placed outside the daily loop's
+    placement) is dosed for the creatinine clearance on the day it starts,
+    before its first dose, and then keeps that dose and interval.
 
     ``lactate`` (Issue #3539): metformin doses are held while the latest lactate
     resulted before the dose is at or above the hold threshold, with their own
@@ -180,7 +191,7 @@ def generate_mar(
         # "day N + 10 h" after an evening admission falls on the next calendar
         # day, and a continued home medication is ordered an hour after
         # admission; slots before the order time are not given.
-        not_before = max(getattr(order, "ordered_datetime", None) or admission_time, dose_floor or admission_time)
+        not_before = earliest_dose_time(order, admission_time, dose_floor)
         # An order written in the ED the evening before is a day-0 order.
         order_day = max(0, (not_before.date() - admission_time.date()).days)
         # Issue #3640: an order with a stated course (``duration_days``, set
