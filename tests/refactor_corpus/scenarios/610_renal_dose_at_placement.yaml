@@ -1,0 +1,13 @@
+# The renal dose of a day-loop antibiotic decided when the order is placed
+# (Issue #4179): an 84-year-old woman with chronic kidney disease whose septic
+# course worsens; the meropenem its deterioration starts is placed already dosed for her
+# creatinine clearance, and the US vancomycin, whose label fixes the first
+# dose, is placed as written and decided at that first dose.
+id: renal_dose_at_placement
+disease: sepsis
+severity: severe
+archetype: gradual_deterioration
+patient: {age: 84, sex: F, chronic_conditions: [N18]}
+expect:
+  all: [renal.antibiotic_dose.placement.decided]
+  US: [renal.antibiotic_dose.placement.first_dose_label, renal.antibiotic_dose.first_dose_kept]
