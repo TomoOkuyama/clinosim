@@ -46,7 +46,8 @@ def test_in_hospital_warfarin_inr_is_judged_against_the_therapeutic_range(countr
         ([HomeMedication(drug_name="ワルファリン錠 1mg")], [], 0, True),
         ([HomeMedication(drug_name="Coumadin 5mg")], [], 0, True),
         ([], ["order"], 4, True),
-        ([], ["order"], 2, False),  # inside the 3-day loading period
+        ([], ["order"], 2, True),  # rising over the onset (Issue #4274)
+        ([], ["order"], 0, False),  # the order day: no effect yet (Issue #4274)
         ([HomeMedication(drug_name="Apixaban 5mg")], [], 0, False),
     ],
 )

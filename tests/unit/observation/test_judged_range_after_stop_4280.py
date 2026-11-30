@@ -19,11 +19,11 @@ import pytest
 from clinosim.codes.drugs import same_drug
 from clinosim.modules.observation.engine import (
     determine_flag,
+    medication_effect_share,
     medication_effect_washout_days,
     medication_name,
     medications_being_given,
     medications_in_effect,
-    remaining_effect_after_stop,
     therapeutic_range,
 )
 from clinosim.modules.order.stop_marker import STOP_REASON_ADMISSION_HOLD, stop_marker_order
@@ -102,7 +102,7 @@ def test_held_warfarin_stays_in_effect_but_is_judged_by_the_general_range_after_
         meds = medications_in_effect(HOME, orders, ADMIT, day)
         # The effect on the value is unchanged: still in effect, fading.
         assert _in_effect(meds), day
-        assert 0.0 < remaining_effect_after_stop("warfarin", orders, ADMIT, day) < 1.0, day
+        assert 0.0 < medication_effect_share("warfarin", HOME, orders, ADMIT, day) < 1.0, day
         # The range is the general one: an INR of 1.6 is high, not low.
         assert not _judged_therapeutic(meds), day
         assert not any(same_drug(medication_name(m), "warfarin") for m in medications_being_given(meds)), day

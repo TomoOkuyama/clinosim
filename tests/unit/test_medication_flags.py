@@ -1,5 +1,6 @@
 """Unit tests for `medication_flags_from_context` — Phase 2b on_warfarin
-detection (chronic + in-hospital ramp at day ≥ 3). DOAC is intentionally
+detection (chronic + in-hospital warfarin from the day after its order day,
+its effect rising over the 4-day onset, Issue #4274). DOAC is intentionally
 NOT detected (INR is not clinically monitored for DOAC).
 """
 
@@ -76,13 +77,17 @@ def test_none_patient_returns_false():
 
 
 @pytest.mark.unit
-def test_in_hospital_warfarin_day_2_not_yet():
+def test_in_hospital_warfarin_rises_over_its_onset():
     p = _StubPatient(current_medications=[])
     admission = date(2026, 6, 1)
-    # warfarin ordered on day 0 (admission), current day = 2 → not yet therapeutic
+    # Warfarin ordered on day 0 (admission): no effect on the order day, then
+    # rising by a quarter a day (Issue #4274: onset 4 days, FDA label 12.2).
     orders = [_StubOrder(display_name="Warfarin 3mg", ordered_datetime=datetime(2026, 6, 1, 10, 0))]
-    flags = medication_flags_from_context(p, medication_orders=orders, admission_date=admission, current_day=2)
+    flags = medication_flags_from_context(p, medication_orders=orders, admission_date=admission, current_day=0)
     assert flags["on_warfarin"] is False
+    flags = medication_flags_from_context(p, medication_orders=orders, admission_date=admission, current_day=2)
+    assert flags["on_warfarin"] is True
+    assert flags["warfarin_effect"] == pytest.approx(0.5)
 
 
 @pytest.mark.unit
@@ -104,13 +109,16 @@ def test_in_hospital_apixaban_never_triggers():
 
 
 @pytest.mark.unit
-def test_in_hospital_warfarin_ordered_day_5_current_day_6_not_yet():
-    """warfarin ordered late (day 5); current day 6 → 1 day elapsed → not therapeutic."""
+def test_in_hospital_warfarin_ordered_day_5_counts_from_its_order_day():
+    """warfarin ordered late (day 5): none on day 5, a quarter of the effect on day 6 (Issue #4274)."""
     p = _StubPatient(current_medications=[])
     admission = date(2026, 6, 1)
     orders = [_StubOrder(display_name="Warfarin 3mg", ordered_datetime=datetime(2026, 6, 6, 10, 0))]
-    flags = medication_flags_from_context(p, medication_orders=orders, admission_date=admission, current_day=6)
+    flags = medication_flags_from_context(p, medication_orders=orders, admission_date=admission, current_day=5)
     assert flags["on_warfarin"] is False
+    flags = medication_flags_from_context(p, medication_orders=orders, admission_date=admission, current_day=6)
+    assert flags["on_warfarin"] is True
+    assert flags["warfarin_effect"] == pytest.approx(0.25)
 
 
 @pytest.mark.unit

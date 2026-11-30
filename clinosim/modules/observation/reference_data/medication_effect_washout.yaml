@@ -1,12 +1,14 @@
 # Days a drug keeps acting on lab values after its stop (Issue #4178).
 #
 # Consumed by clinosim.modules.observation.engine (`medications_in_effect`,
-# `remaining_effect_after_stop`). A stop marker ends the drug's course
+# `medication_effect_share`). A stop marker ends the drug's course
 # (clinosim.modules.order.medication_course); the drug stays in the in-effect
 # list from the stop day until `washout_days` days later, and its effect on the
 # lab value falls linearly from full on the stop day to none at the end of the
 # washout (the falling shape is a clinosim modelling choice; the label gives
-# the duration only). A drug not listed here keeps its effect after a stop for
+# the duration only). A stop before the drug reached its full effect
+# (medication_effect_onset.yaml, Issue #4274) falls at the same rate,
+# 1 / `washout_days` per day, from the level reached. A drug not listed here keeps its effect after a stop for
 # the rest of the stay, as before this file existed. Keys are catalog drug ids
 # (clinosim/codes/data/drugs.yaml). Unit: days.
 metadata:

@@ -19,10 +19,10 @@ import pytest
 
 from clinosim.codes.drugs import get_drug, same_drug
 from clinosim.modules.observation.engine import (
+    medication_effect_share,
     medication_effect_washout_days,
     medication_name,
     medications_in_effect,
-    remaining_effect_after_stop,
 )
 from clinosim.modules.order.stop_marker import STOP_REASON_COMPLICATION_HOLD, stop_marker_order
 from clinosim.modules.output.fhir_r4.labs.observations import _medications_on_result_day
@@ -34,7 +34,9 @@ from clinosim.types.patient import HomeMedication
 pytestmark = pytest.mark.unit
 
 ADMIT = date(2026, 3, 1)
-STOP_DAY = 3
+# After warfarin's onset (Issue #4274: full effect 4 days after the order day),
+# so the stop falls from the full effect.
+STOP_DAY = 6
 
 
 def _order(order_id: str, name: str, day: int, drug_id: str = "warfarin", hour: int = 9) -> Order:
@@ -98,7 +100,7 @@ def test_stopped_warfarin_counts_until_the_washout_ends_and_not_after() -> None:
 def test_never_stopped_warfarin_is_in_effect_as_before() -> None:
     orders = [_order("o1", "Warfarin 5mg PO daily", 0)]
     assert _on_warfarin(medications_in_effect([], orders, ADMIT, 20))
-    assert remaining_effect_after_stop("warfarin", orders, ADMIT, 20) == 1.0
+    assert medication_effect_share("warfarin", [], orders, ADMIT, 20) == 1.0
 
 
 def test_home_warfarin_whose_course_a_stop_ended_follows_the_same_rule() -> None:
@@ -124,18 +126,20 @@ def test_a_drug_without_a_washout_keeps_todays_behavior() -> None:
 def test_remaining_effect_falls_linearly_over_the_washout() -> None:
     orders = _stopped_warfarin()
     washout = medication_effect_washout_days()["warfarin"]
-    assert remaining_effect_after_stop("warfarin", orders, ADMIT, STOP_DAY - 1) == 1.0
-    assert remaining_effect_after_stop("warfarin", orders, ADMIT, STOP_DAY) == 1.0
+    assert medication_effect_share("warfarin", [], orders, ADMIT, STOP_DAY - 1) == 1.0
+    assert medication_effect_share("warfarin", [], orders, ADMIT, STOP_DAY) == 1.0
     for k in range(1, washout):
-        assert remaining_effect_after_stop("warfarin", orders, ADMIT, STOP_DAY + k) == pytest.approx(1 - k / washout)
-    assert remaining_effect_after_stop("warfarin", orders, ADMIT, STOP_DAY + washout) == 0.0
+        assert medication_effect_share("warfarin", [], orders, ADMIT, STOP_DAY + k) == pytest.approx(1 - k / washout)
+    assert medication_effect_share("warfarin", [], orders, ADMIT, STOP_DAY + washout) == 0.0
 
 
 def test_a_new_course_after_the_stop_is_in_effect_again() -> None:
     orders = [*_stopped_warfarin(), _order("o2", "Warfarin 3mg PO daily", STOP_DAY + 2)]
     washout = medication_effect_washout_days()["warfarin"]
-    assert remaining_effect_after_stop("warfarin", orders, ADMIT, STOP_DAY + 1) == pytest.approx(1 - 1 / washout)
-    assert remaining_effect_after_stop("warfarin", orders, ADMIT, STOP_DAY + 2) == 1.0
+    assert medication_effect_share("warfarin", [], orders, ADMIT, STOP_DAY + 1) == pytest.approx(1 - 1 / washout)
+    # Issue #4274: the new course rises over the onset from the level the
+    # washout left, not to the full effect at once.
+    assert medication_effect_share("warfarin", [], orders, ADMIT, STOP_DAY + 2) == pytest.approx(1 - 2 / washout)
     assert _on_warfarin(medications_in_effect([], orders, ADMIT, STOP_DAY + washout + 1))
 
 

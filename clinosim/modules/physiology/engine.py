@@ -18,7 +18,7 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator, model_valida
 from clinosim.codes.drugs import same_drug
 from clinosim.codes.valuesets import concept_group, has_condition
 from clinosim.datafiles import load_data_yaml
-from clinosim.modules.observation.engine import medication_name, medications_in_effect, remaining_effect_after_stop
+from clinosim.modules.observation.engine import medication_effect_share, medication_name, medications_in_effect
 from clinosim.modules.physiology._coupling_coefficients import (
     AFIB_CARDIAC_COUPLING,
     ASTHMA_PH_COUPLING,
@@ -767,15 +767,17 @@ def medication_flags_from_context(
     statin removes at its intensity, and with Issue #2947 the further
     fraction an active ezetimibe removes (``statin_response.ldl_reduction``;
     0.0 without either), detected by drug class. Issue #4178 adds
-    `warfarin_effect` (float): the share of warfarin's effect left on the
-    day (``observation.engine.remaining_effect_after_stop``; 1.0 while it
-    runs, falling over the washout after a stop, 0.0 off warfarin). Extend the dict for future couplings (steroid →
+    `warfarin_effect` (float): the share of warfarin's effect on the day
+    (``observation.engine.medication_effect_share``; rising over the onset
+    after a start (Issue #4274), 1.0 at steady state, falling over the
+    washout after a stop, 0.0 off warfarin). Extend the dict for future couplings (steroid →
     glucose, diuretic → K, antibiotic → CRP).
 
     Detection (Issue #2293): ``observation.engine.medications_in_effect`` —
-    home medications, plus an in-hospital warfarin order once
-    ``current_day - (order_date - admission_date).days >= 3`` (loading-dose
-    3-day rule) — matched by drug identity (``codes.drugs.same_drug``). The
+    home medications, plus an in-hospital warfarin order from the day after
+    its order day, while its effect share is above 0.0 (Issue #4274; the
+    onset of ``observation/reference_data/medication_effect_onset.yaml``) —
+    matched by drug identity (``codes.drugs.same_drug``). The
     flagging and therapeutic-range paths read the same decision.
 
     DOAC (apixaban / rivaroxaban / edoxaban / dabigatran) is intentionally
@@ -798,10 +800,17 @@ def medication_flags_from_context(
     on_warfarin = any(same_drug(medication_name(m), "warfarin") for m in meds)
     return {
         "on_warfarin": on_warfarin,
-        # Issue #4178: the share of warfarin's effect left after a stop (1.0
-        # while it runs), so the INR returns toward baseline over the washout.
+        # Issues #4178 / #4274: the share of warfarin's effect on the day,
+        # rising over its onset after a start and falling over its washout
+        # after a stop (1.0 at steady state), so the INR moves gradually.
         "warfarin_effect": (
-            remaining_effect_after_stop("warfarin", medication_orders, admission_date, current_day)
+            medication_effect_share(
+                "warfarin",
+                getattr(patient, "current_medications", None),
+                medication_orders,
+                admission_date,
+                current_day,
+            )
             if on_warfarin
             else 0.0
         ),
@@ -1075,9 +1084,11 @@ def patient_lipid_panel(patient: Any) -> dict[str, float]:
 def _add_pt_inr(
     labs: dict[str, float], state: PhysiologicalState, on_warfarin: bool, warfarin_effect: float = 1.0
 ) -> None:
-    """PT-INR. ``warfarin_effect`` (Issue #4178) is the share of warfarin's
-    effect left after a stop (1.0 while it runs): the INR lies that share of
-    the way from the patient's off-warfarin value to the on-warfarin value."""
+    """PT-INR. ``warfarin_effect`` (Issues #4178, #4274) is the share of
+    warfarin's effect on the day (rising over the onset after a start, 1.0 at
+    steady state, falling over the washout after a stop): the INR lies that
+    share of the way from the patient's off-warfarin value to the on-warfarin
+    value."""
     hepatic = state.hepatic_function
     # PT_INR: hepatic (cirrhosis factor depletion) + coagulation_status (DIC
     # consumption) drive baseline; therapeutic warfarin overrides to target

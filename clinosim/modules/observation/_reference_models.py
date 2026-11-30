@@ -244,3 +244,17 @@ class MedicationEffectWashout(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     washout_days: dict[_Name, Annotated[StrictInt, Field(ge=1)]]
+
+
+# ---------------------------------------------------------------------------
+# medication_effect_onset.yaml
+# ---------------------------------------------------------------------------
+
+
+class MedicationEffectOnset(BaseModel):
+    """Shape of ``medication_effect_onset.yaml`` (Issue #4274): catalog drug id
+    → days from the start of a course to the drug's full effect on lab values."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    onset_days: dict[_Name, Annotated[StrictInt, Field(ge=1)]]

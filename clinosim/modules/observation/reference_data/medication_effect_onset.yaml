@@ -1,0 +1,41 @@
+# Days from the start of a drug's course to its full effect on lab values
+# (Issue #4274), the mirror of medication_effect_washout.yaml.
+#
+# Consumed by clinosim.modules.observation.engine (`medication_effect_share`,
+# `medications_in_effect`). A course of the drug begun in the stay (its first
+# order; clinosim.modules.order.medication_course) raises the drug's effect on
+# the lab value linearly from the level on the order day (none for a patient not
+# taking the drug; what is left of an earlier course otherwise) by
+# 1 / `onset_days` per stay day, to full `onset_days` days after an order day
+# without any effect (the rising shape is a clinosim modelling choice, the same
+# linear shape as the washout; the label gives the time points only). The drug
+# counts as in effect from the first day its effect is above none, so the INR,
+# its flag and the therapeutic reference range follow the same curve. A home
+# medication taken before admission is at full effect on the admission day; an
+# order of it in the stay does not restart the onset. The dose does not change
+# the curve (the level at full effect is the on-drug value whatever the dose).
+# Keys are catalog drug ids (clinosim/codes/data/drugs.yaml). Unit: days.
+metadata:
+  kind: reference
+  name: medication_effect_onset
+  source: "FDA warfarin sodium label (DailyMed set id 0cbce382-9c88-4f58-ae0f-532a841e8f95), section 12.2"
+
+onset_days:
+  # Warfarin: FDA label (warfarin sodium tablets, Teva; DailyMed
+  # https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=0cbce382-9c88-4f58-ae0f-532a841e8f95,
+  # openFDA effective 2025-06-17), section 12.2 Pharmacodynamics: "An
+  # anticoagulation effect generally occurs within 24 hours after warfarin
+  # administration. However, peak anticoagulant effect may be delayed 72 to 96
+  # hours." Section 2.8: "Since the full anticoagulant effect of warfarin sodium
+  # tablets is not achieved for several days, heparin is preferred for initial
+  # rapid anticoagulation." The upper bound, 96 hours, is taken (as the washout
+  # takes the upper bound of its 2 to 5 days): full effect 4 days after the
+  # order day, a quarter of it on the next day (an effect within 24 hours). The
+  # JP package insert (ワーファリン, PMDA 300119_3332001D1023_2_01, 2026-04
+  # revision 4) states no time to onset or peak in humans; section 6:
+  # 「初回投与量を1日1回経口投与した後、数日間かけて血液凝固能検査で目標治療域に
+  # 入るように用量調節し、維持投与量を決定する。」「抗凝固効果の発現を急ぐ場合には、
+  # 初回投与時ヘパリン等の併用を考慮する。」, consistent with an effect reached
+  # over days. The value is a property of the drug and is used for both
+  # countries.
+  warfarin: 4
