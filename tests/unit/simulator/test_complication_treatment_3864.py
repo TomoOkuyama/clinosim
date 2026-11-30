@@ -118,6 +118,7 @@ def _stay(country: str = "us", allergies=None):
         department="internal_medicine",
         roster=None,
         child=None,
+        ed_start=None,
     )
 
 

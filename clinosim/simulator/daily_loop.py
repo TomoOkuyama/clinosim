@@ -1209,6 +1209,29 @@ def _order_source(stay: _Stay, order: Order) -> str:
     return sanitize_id_token(rest.split("-")[0], 12) or "OTHER"
 
 
+def _decide_renal_dose(stay: _Stay, run: _Run, order: Order) -> None:
+    """Decide the renal dose of an antibiotic the day loop places, when it is
+    placed (Issue #4179, ``apply_renal_dose_at_placement``): for its first
+    dose, from the stay's results so far, as the MAR would decide it on its
+    first day. A minor is dosed by weight instead (the MAR's child dosing)."""
+    from clinosim.modules.order.engine import enrich_medication_order
+    from clinosim.modules.order.mar import earliest_dose_time
+    from clinosim.modules.renal.renal_antibiotic_dose import apply_renal_dose_at_placement, has_renal_dose_rule
+
+    if order.order_type != OrderType.MEDICATION or not has_renal_dose_rule(order, stay.country_key):
+        return
+    if stay.child is not None:
+        return
+    enrich_medication_order(order)
+    apply_renal_dose_at_placement(
+        order,
+        stay.patient,
+        stay.admission_time,
+        earliest_dose_time(order, stay.admission_time, stay.ed_start),
+        RenalDoseContext(run.lab_results, stay.country_key),
+    )
+
+
 def _place_medication_orders(stay: _Stay, run: _Run, orders: Iterable[Order]) -> list[Order]:
     """Place ``orders`` started during the day, each medication gated first
     (Issue #4177, medication-lifecycle spec section 3): at its own order time,
@@ -1220,7 +1243,9 @@ def _place_medication_orders(stay: _Stay, run: _Run, orders: Iterable[Order]) ->
     ``<order id>-SUB``. An order that continues a rejected one of the same
     call (``prior_order_id``: the infusion after its bolus) is not placed
     either, as one gate call of both would decide. Other orders are placed
-    unchanged. Returns the placed orders; draws nothing."""
+    unchanged. A placed antibiotic with a renal dose rule carries its renal
+    dose from placement (``_decide_renal_dose``, Issue #4179). Returns the
+    placed orders; draws nothing."""
     placed: list[Order] = []
     rejected: set[str] = set()
     for order in orders:
@@ -1250,6 +1275,7 @@ def _place_medication_orders(stay: _Stay, run: _Run, orders: Iterable[Order]) ->
                 # Each gate call numbers its substitutes from 1 (``SUB-01``).
                 kept.order_id = f"{order.order_id}-SUB"
                 count(f"drug_safety_gate.placement.substituted.{source}")
+            _decide_renal_dose(stay, run, kept)
             run.orders.append(kept)
             placed.append(kept)
     return placed
@@ -1487,6 +1513,8 @@ def _escalate_treatment(stay: _Stay, run: _Run, day: int) -> None:
         # Issue #4083: an escalation that repeats the running order of its drug
         # (the day's archetype change ordered it already) changes nothing and
         # is not written. The probability draw above is taken either way.
+        # Compared as placed, its renal dose decided like the running order's (Issue #4179).
+        _decide_renal_dose(stay, run, order)
         running = running_order(run.orders, order.drug_id or drug_name)
         if order.order_type == OrderType.MEDICATION and running is not None and repeats_order(order, running):
             count("escalation.repeat_of_running_order_skipped")

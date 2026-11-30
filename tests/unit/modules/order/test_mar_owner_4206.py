@@ -11,7 +11,7 @@ pytestmark = pytest.mark.unit
 
 
 def test_generate_mar_is_defined_in_order() -> None:
-    assert mar.__all__ == ["generate_mar"]
+    assert mar.__all__ == ["earliest_dose_time", "generate_mar"]
     assert mar.generate_mar.__module__ == "clinosim.modules.order.mar"
 
 

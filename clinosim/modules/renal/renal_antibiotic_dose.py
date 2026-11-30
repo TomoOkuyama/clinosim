@@ -3,12 +3,14 @@
 A listed antibiotic (``reference_data/renal_antibiotic_dosing.yaml``: the drugs
 and countries whose label was read and states creatinine-clearance bands) is
 given at a dose and interval chosen from the patient's creatinine clearance
-(Cockcroft-Gault). The decision is made once per order, at its first dose, from
-the latest creatinine resulted by the order time, else the stay's first result
-(the admission panel); the order's dose, frequency and intent note are then
+(Cockcroft-Gault). The decision is made once per order, for its first dose,
+from the latest creatinine resulted by then, else the stay's first result (the
+admission panel); the order's dose, frequency and intent note are then
 rewritten in place, so the order, the administrations and the MedicationRequest
-state the same regimen. A creatinine that changes later does not re-dose the
-order (a limitation: the regimen is reviewed once). RNG-free.
+state the same regimen. An order the daily loop places is decided when it is
+placed (``apply_renal_dose_at_placement``, Issue #4179); the MAR decides the
+others at their first dose. A creatinine that changes later does not re-dose
+the order (a limitation: the regimen is reviewed once). RNG-free.
 """
 
 from __future__ import annotations
@@ -137,13 +139,18 @@ def _rules() -> RenalAntibioticDosing:
     return RenalAntibioticDosing.model_validate(load_validated_yaml(_REF, RenalAntibioticDosing))
 
 
-def _creatinine_at(results: Sequence[OrderResult], at: datetime, lab: str) -> float | None:
-    """The latest creatinine resulted at or before ``at``, else the stay's first."""
-    series = sorted(
+def _creatinine_series(results: Sequence[OrderResult], lab: str) -> list[tuple[datetime, float]]:
+    """The stay's resulted creatinine values, oldest first."""
+    return sorted(
         (r.result_datetime, float(r.value))
         for r in results
         if r.lab_name == lab and isinstance(r.value, (int, float)) and r.result_datetime is not None
     )
+
+
+def _creatinine_at(results: Sequence[OrderResult], at: datetime, lab: str) -> float | None:
+    """The latest creatinine resulted at or before ``at``, else the stay's first."""
+    series = _creatinine_series(results, lab)
     if not series:
         return None
     before = [v for when, v in series if when <= at]
@@ -245,13 +252,67 @@ def _column(rule: _CountryRule, order: Order) -> tuple[float | None, list[_Band]
     return rule.reference_dose_mg, rule.bands
 
 
+def _rule(order: Order, country: str) -> _CountryRule | None:
+    """The renal dose rule of ``order``'s drug in ``country``; ``None`` when
+    its label was not read for that country."""
+    return _rules().drugs.get(order.drug_id or drug_ref(order.display_name or ""), {}).get(country_code(country))
+
+
+def has_renal_dose_rule(order: Order, country: str) -> bool:
+    """Whether ``order``'s drug has a renal dose rule in ``country`` (read from
+    the drug alone: the order need not be enriched)."""
+    return _rule(order, country) is not None
+
+
 def keeps_first_dose(order: Order, country: str) -> bool:
     """Whether the label of ``order``'s drug fixes the first dose apart from
     the renal maintenance regimen (``first_dose_unchanged``)."""
-    rule = _rules().drugs.get(order.drug_id or drug_ref(order.display_name or ""), {}).get(country_code(country))
+    rule = _rule(order, country)
     kept = bool(rule and rule.first_dose_unchanged)
     count("renal.antibiotic_dose.first_dose_kept", when=kept)
     return kept
+
+
+def _decidable_rule(order: Order, country: str) -> _CountryRule | None:
+    """The rule that decides ``order``'s renal dose; ``None`` for an order
+    already decided, without a parsed dose, a one-time dose, an oral order or
+    a drug and country whose label was not read."""
+    if order.renal_crcl_ml_min is not None or order.dose_quantity is None or order.single_dose:
+        return None  # a one-time dose has no interval to adjust (the labels' tables follow the initial dose)
+    if str(order.route or "").upper() == "PO":
+        return None  # the labels' tables are for the injections (oral vancomycin is not absorbed)
+    return _rule(order, country)
+
+
+def apply_renal_dose_at_placement(
+    order: Order, patient: Any, admission_time: datetime, first_dose_at: datetime, context: RenalDoseContext
+) -> None:
+    """Decide the renal dose of an antibiotic ``order`` when it is placed
+    (Issue #4179): ``apply_renal_dose`` for its first dose, at
+    ``first_dose_at``, so the order states the dose that is given before any
+    step reads it, and the MAR only charts it. Left to the first dose (the
+    MAR's ``apply_renal_dose``) when no creatinine was resulted by then (the
+    decision then reads the stay's first result, the admission panel) and when
+    the label fixes the first dose (``first_dose_unchanged``: the order as
+    placed states the written dose, which is the first dose given, and the
+    maintenance regimen is decided at that dose). ``order`` is an enriched
+    medication order; a no-op wherever ``apply_renal_dose`` leaves the order
+    as written."""
+    from clinosim.modules.renal.aki_response import aki_response_rules
+
+    rule = _decidable_rule(order, context.country)
+    if rule is None:
+        return
+    if rule.first_dose_unchanged:
+        count("renal.antibiotic_dose.placement.first_dose_label")
+        return
+    if not any(
+        when <= first_dose_at for when, _ in _creatinine_series(context.results, aki_response_rules().creatinine_lab)
+    ):
+        count("renal.antibiotic_dose.placement.no_creatinine")
+        return
+    count("renal.antibiotic_dose.placement.decided")
+    apply_renal_dose(order, patient, admission_time, first_dose_at, context)
 
 
 def apply_renal_dose(
@@ -261,13 +322,7 @@ def apply_renal_dose(
     (``at``), in place; a no-op for an order already decided, an unlisted drug
     or country, or a patient without a clearance. Idempotent. The age is the
     age at admission and the weight the one charted on the encounter."""
-    if order.renal_crcl_ml_min is not None or order.dose_quantity is None or order.single_dose:
-        return  # a one-time dose has no interval to adjust (the labels' tables follow the initial dose)
-    if str(order.route or "").upper() == "PO":
-        return  # the labels' tables are for the injections (oral vancomycin is not absorbed)
-    rules = _rules()
-    key = order.drug_id or drug_ref(order.display_name or "")
-    rule = rules.drugs.get(key, {}).get(country_code(context.country))
+    rule = _decidable_rule(order, context.country)
     if rule is None:
         return
     crcl = creatinine_clearance(patient, order.encounter_id, admission_time, at, context)
@@ -291,7 +346,7 @@ def apply_renal_dose(
         mg = band.daily_dose_mg * band.interval_hours / _HOURS_PER_DAY
     else:
         per_unit = _MG_PER_UNIT.get(str(order.dose_unit).lower())
-        if per_unit is None:
+        if per_unit is None or order.dose_quantity is None:
             return
         written_mg = float(order.dose_quantity) * per_unit
         if reference_dose_mg is not None and abs(written_mg - reference_dose_mg) > _SAME_DOSE_TOLERANCE_MG:
