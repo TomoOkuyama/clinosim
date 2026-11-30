@@ -2977,6 +2977,11 @@
 <td><code>simulator/discharge_rx.py::_dose_for_renal</code>, <code>modules/renal/renal_antibiotic_dose.py::discharge_renal_dose</code>; data <code>renal_antibiotic_dosing.yaml</code> (<code>discharge_oral</code>)</td>
 <td><code>tests/unit/simulator/test_discharge_renal_dose_4176.py</code>, <code>tests/unit/modules/renal/test_discharge_renal_dose_4176.py</code></td>
 </tr>
+<tr>
+<td>The home-medication derivation resolves a pair rule the same way (Issue #4258): a candidate of the kept class (<code>keeps</code>, an anticoagulant) is not checked against a drug of the rule's other side already derived for the patient (<code>drug_safety.drugs_yielding_to</code> over the drugs accepted so far). Once the candidate is accepted, that drug is taken off the home list and logged as a derivation skip with its verdict against the kept drug, the entry it gets when it is derived second, so both orders give the same list (the anticoagulant, no NSAID) and the same log. When the candidate is rejected for another rule (an antiplatelet beside warfarin) nothing leaves. Decided after the ICD block's draws, which do not read the list: no draw is added or removed.</td>
+<td><code>modules/patient/activator.py::derive_home_medications</code>, <code>_home_med_derivation_skip</code></td>
+<td><code>tests/unit/modules/patient/test_home_med_anticoagulant_over_nsaid_4258.py</code></td>
+</tr>
 </tbody>
 </table>
 <h2 id="7-product-coding">7. Product coding<a class="headerlink" href="#7-product-coding" title="Permanent link">&para;</a></h2>

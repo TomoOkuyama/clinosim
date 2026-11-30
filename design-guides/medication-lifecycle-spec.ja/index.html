@@ -2977,6 +2977,11 @@
 <td><code>simulator/discharge_rx.py::_dose_for_renal</code>、<code>modules/renal/renal_antibiotic_dose.py::discharge_renal_dose</code>、データは <code>renal_antibiotic_dosing.yaml</code>(<code>discharge_oral</code>)</td>
 <td><code>tests/unit/simulator/test_discharge_renal_dose_4176.py</code>、<code>tests/unit/modules/renal/test_discharge_renal_dose_4176.py</code></td>
 </tr>
+<tr>
+<td>在宅薬の導出もペア規則を同じように解決する(Issue #4258)。残す側のクラス(<code>keeps</code>、抗凝固薬)の候補は、その患者に既に導出された規則の他方の側の薬とは照合しない(それまでに採用した薬に対する <code>drug_safety.drugs_yielding_to</code>)。候補を採用したら、その薬を在宅薬リストから外し、残す薬に対する判定とともに導出時のスキップとして記録する。後から導出された場合と同じ記録になるため、どちらの順でも同じリスト(抗凝固薬あり、NSAID なし)と同じ記録になる。候補が別の規則で却下された場合(ワルファリンと抗血小板薬)は何も外さない。判定は ICD ブロックの乱数を引いた後に行い、乱数はリストを読まないため、乱数の追加も削除もない。</td>
+<td><code>modules/patient/activator.py::derive_home_medications</code>、<code>_home_med_derivation_skip</code></td>
+<td><code>tests/unit/modules/patient/test_home_med_anticoagulant_over_nsaid_4258.py</code></td>
+</tr>
 </tbody>
 </table>
 <h2 id="7-製品コード">7. 製品コード<a class="headerlink" href="#7-製品コード" title="Permanent link">&para;</a></h2>
