@@ -1,0 +1,16 @@
+# The counted apixaban dose criteria of the label (Issue #4251): three US women
+# aged 84 with atrial fibrillation with rapid ventricular response; the first
+# and the third have a charted weight of 60 kg or less (54.4 and 55.2 kg, seed
+# 42), so with the age they meet two of the three criteria (age 80 or more,
+# 60 kg or less, serum creatinine 1.5 mg/dL or more) and are discharged on
+# apixaban 2.5 mg twice daily (`dose_reductions` `at_least_of`); the second
+# (63.8 kg) meets one and keeps 5 mg. US only: the Japanese protocol gives
+# edoxaban.
+id: af_apixaban_counted_criteria
+countries: [US]
+disease: atrial_fibrillation_rvr
+severity: moderate
+count: 3
+patient: {age: 84, sex: F}
+expect:
+  US: [dose_reduction.at_least_of.met]
