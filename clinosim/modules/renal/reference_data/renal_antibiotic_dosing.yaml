@@ -351,3 +351,53 @@ drugs:
       bands:
         - {max_crcl: 30, dose_factor: 0.25, interval_hours: 24}
         - {max_crcl: 59, dose_factor: 0.5, interval_hours: 12}
+
+# Issue #4176: oral discharge renal bands. The discharge prescription
+# (simulator/discharge_rx.py `_dose_for_renal`) doses each item of a drug
+# listed here for the Cockcroft-Gault clearance at discharge, computed by
+# `creatinine_clearance` above (the latest creatinine resulted by the
+# discharge time, the age at admission, the weight charted on the encounter,
+# min_age_years), so the inpatient dose and the discharge item of one stay read
+# one clearance. The schema is the antibiotic bands' (`bands`: the first whose
+# `max_crcl` the rounded clearance does not exceed), each band stating
+# `dose_mg` per administration at the label's `interval_hours`; an item
+# written with another cadence, or at or below the band dose (a lower dose
+# from another rule, e.g. the edoxaban weight reduction of
+# clinical_course/reference_data/complication_actions.yaml `dose_reductions`),
+# keeps its dose: the lowest applicable dose wins. `withhold_max_crcl`: at a
+# rounded clearance up to this value the label contraindicates the drug or
+# does not recommend it, and the item is left off the prescription and logged
+# as a discharge hold. A clearance above every band leaves the item as
+# written. Labels read on 2026-11-30.
+discharge_oral:
+  edoxaban:
+    # US: openFDA drug label SAVAYSA (set id
+    #   e77d3400-56ad-11e3-949a-0800200c9a66, effective 2025-07-10,
+    #   https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=e77d3400-56ad-11e3-949a-0800200c9a66),
+    #   2.1 (NVAF): "Reduce SAVAYSA dose to 30 mg once daily in patients with
+    #   CrCL 15 to 50 mL/min"; 2.2 (DVT / PE): "Reduce SAVAYSA dose to 30 mg once
+    #   daily in patients with CrCL 15 to 50 mL/min, patients who weigh less than
+    #   or equal to 60 kg, or patients who are taking certain concomitant P-gp
+    #   inhibitor medications"; 8.6: "There are limited clinical data with
+    #   SAVAYSA in patients with CrCL < 15 mL/min; SAVAYSA is therefore not
+    #   recommended in these patients" (withheld). Not applied: the NVAF limit
+    #   "Do not use SAVAYSA in patients with CrCL > 95 mL/min" (2.1, boxed
+    #   warning) is for one indication, and the rule does not read the item's
+    #   indication (no US protocol prescribes edoxaban).
+    US:
+      withhold_max_crcl: 14
+      bands:
+        - {max_crcl: 50, dose_mg: 30, interval_hours: 24}
+    # JP: PMDA package insert リクシアナ錠 (430574_3339002F1020_1_19, 2025年11月改訂
+    #   第8版, https://www.pmda.go.jp/PmdaSearch/iyakuDetail/430574_3339002F1020_1_19),
+    #   7.1 (NVAF, VTE, CTEPH): "30≦CLcr≦50 30mgを1日1回経口投与すること。
+    #   15≦CLcr＜30 有効性及び安全性は確立していないので、本剤投与の適否を慎重に
+    #   判断すること。投与する場合は30mgを1日1回経口投与すること" (a drug the stay
+    #   gave is continued at 30 mg: the insert's dose "if given"); 2.4 禁忌 "腎不全
+    #   （クレアチニンクリアランス15mL/min未満）のある患者" and 9.2.2 "投与しないこと"
+    #   (withheld). The 15 mg of note 3 / 7.3 is "考慮" (a consideration) and is not
+    #   applied.
+    JP:
+      withhold_max_crcl: 14
+      bands:
+        - {max_crcl: 50, dose_mg: 30, interval_hours: 24}
