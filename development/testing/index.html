@@ -2095,6 +2095,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#record-invariants-testsinvariants" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Record invariants (tests/invariants)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#refactoring-proof-scriptsrefactor-diffsh" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2465,6 +2476,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#record-invariants-testsinvariants" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Record invariants (tests/invariants)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#refactoring-proof-scriptsrefactor-diffsh" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2558,6 +2580,12 @@ therefore changes only the files of the documents it moves; two pull requests
 conflict only on the same document. Resolve such a conflict by taking the base
 branch's files, rebasing, and regenerating that profile and variant; never merge
 the JSON by hand.</p>
+<h3 id="record-invariants-testsinvariants">Record invariants (<code>tests/invariants</code>)<a class="headerlink" href="#record-invariants-testsinvariants" title="Permanent link">&para;</a></h3>
+<p>The record invariants (timed items against encounter windows, the snapshot and death; duplicate draws; duplicate running ingredients) run over the forced-scenario corpus and a US and a JP cohort (population 200, seed 42) against the shrink-only baseline <code>tests/invariants/baseline.json</code>. A total above the baseline fails; a fall passes.</p>
+<div class="highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>pytest<span class="w"> </span>tests/invariants<span class="w"> </span>-q<span class="w"> </span>--tb<span class="o">=</span>short<span class="w">       </span><span class="c1"># about 3 minutes</span>
+</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>python<span class="w"> </span>-m<span class="w"> </span>tests.invariants<span class="w"> </span>--examples<span class="w"> </span><span class="m">3</span><span class="w">     </span><span class="c1"># counts with examples when a total rose</span>
+</span></code></pre></div>
+<p>CI runs <code>pytest tests/invariants</code> on every pull request and push in the <code>invariants</code> job of <code>ci.yml</code>, in parallel with the unit and integration shards (about 3 minutes of one runner). The job is in the <code>needs</code> list of the <code>CI result</code> job, so a pull request that raises a total does not merge. The <code>invariants</code> job of <code>nightly.yml</code> runs the same command daily and is kept, so a run on the merged tree stays comparable.</p>
 <h3 id="refactoring-proof-scriptsrefactor-diffsh">Refactoring proof (<code>scripts/refactor-diff.sh</code>)<a class="headerlink" href="#refactoring-proof-scriptsrefactor-diffsh" title="Permanent link">&para;</a></h3>
 <p>A refactoring must not change any output, and it is proven only on a run in
 which the moved code executed: a cohort of a few hundred patients can be
@@ -2592,7 +2620,7 @@ stays. Three pieces work together (Issue #3976):</p>
   and exits non-zero on any difference or on an expected path that did not
   fire on <code>&lt;head&gt;</code>.</li>
 </ul>
-<div class="highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>scripts/refactor-diff.sh<span class="w"> </span>origin/master<span class="w"> </span>HEAD<span class="w">   </span><span class="c1"># about 3 minutes on a laptop</span>
+<div class="highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>scripts/refactor-diff.sh<span class="w"> </span>origin/master<span class="w"> </span>HEAD<span class="w">   </span><span class="c1"># about 3 minutes on a laptop</span>
 </span></code></pre></div>
 <p>The corpus definition and runner of <code>&lt;head&gt;</code> are run against both commits, so
 both generate the same scenarios; <code>&lt;base&gt;</code> must contain the corpus (a base
