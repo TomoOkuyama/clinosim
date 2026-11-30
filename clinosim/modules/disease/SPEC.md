@@ -186,6 +186,10 @@ course_archetypes:                 # archetype → probability + per-day state d
         # a vasopressor listed in `start` (or in an escalation block) is not started on its day: it starts when the
         # recorded MAP is low despite fluids (simulator/vasopressor_initiation.py, Issue #3332); a second one only on
         # persisting hypotension while a vasopressor runs
+      # day_N may instead name the treatment of a complication the course models (Issue #4302):
+      #   complication_treatment: {complication: pulmonary_embolism, actions: [start_anticoagulation]}
+      # run by the complication handlers (regimen, oral switch, discharge item as for the complication);
+      # every action is a `treatment_actions` key of clinical_course complication_actions.yaml
   # also: plateau_then_recovery, treatment_resistant, gradual_deterioration, sudden_deterioration
 
 archetype_modifiers:

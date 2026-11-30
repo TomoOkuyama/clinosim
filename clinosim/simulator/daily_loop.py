@@ -1059,6 +1059,24 @@ def _start_archetype_treatments(stay: _Stay, run: _Run, day: int, mod: dict) -> 
                 )
             )
         # Skip entries with neither drug nor procedure
+    # Issue #4302: a complication the course models (a pulmonary embolism) is treated by the
+    # complication handlers, as when it fires as a complication; the day's medication record
+    # charts the orders. No draw of the stay's stream is added here.
+    treatment = mod.get("complication_treatment")
+    if treatment:
+        from clinosim.modules.clinical_course.complication_actions import complication_action_rules
+
+        unexecuted = sorted(set(treatment["actions"]) - set(complication_action_rules().treatment_actions))
+        if unexecuted:
+            raise ValueError(f"complication_treatment names actions no handler executes: {unexecuted}")
+        onset = (stay.admission_time + timedelta(days=day)).replace(hour=12, minute=0, second=0, microsecond=0)
+        count("archetype.complication_treatment")
+        run_complication_handlers(
+            ComplicationActionEvent(
+                entry={"name": treatment["complication"], "actions": list(treatment["actions"])}, onset=onset, day=day
+            ),
+            _ArchetypeComplicationActions(stay, run, day),
+        )
 
 
 def running_medication_names(run: _Run) -> list[str]:
@@ -1844,6 +1862,15 @@ class _StayComplicationActions:
 
     def gate_medication_orders_against(self, orders: list[Order], at: datetime, active: list[str]) -> list[Order]:
         return _gate_medication_orders(self._stay, orders, at, active, self._run)
+
+
+class _ArchetypeComplicationActions(_StayComplicationActions):
+    """The context of a complication treatment an archetype day names (Issue #4302): the
+    archetype step runs before the day's medication record, which charts the placed orders, so
+    the handlers' own charting of the onset day is not done again."""
+
+    def chart(self, orders: list[Order], seed: int) -> None:
+        return None
 
 
 def _apply_complications(stay: _Stay, run: _Run, day: int, comp_list: list) -> None:

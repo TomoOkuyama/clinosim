@@ -841,6 +841,7 @@ class DiseaseProtocol(BaseModel):
                     f"or lacks presenting_bpm for severities {missing}"
                 )
         _validate_treatment_start_keys(self.disease_id, self.course_archetypes)
+        _validate_complication_treatments(self.disease_id, self.course_archetypes)
         if self.antithrombotic_plan is not None:
             _validate_antithrombotic_plan(self.disease_id, self.antithrombotic_plan, self.drugs, self.severity)
         return self
@@ -896,6 +897,36 @@ def _validate_treatment_start_keys(disease_id: str, course_archetypes: dict[str,
         raise ValueError(
             f"{disease_id}: treatment_modifications start blocks must be keyed by "
             f"{sorted(allowed)}; unread keys: {', '.join(offenders)}"
+        )
+
+
+def _validate_complication_treatments(disease_id: str, course_archetypes: dict[str, Any]) -> None:
+    """Every ``course_archetypes.<name>.treatment_modifications.day_N.complication_treatment``
+    (Issue #4302) names exactly a ``complication`` and a non-empty list of ``actions``; anything
+    else would treat nothing. That each action is a treatment action the complication handlers
+    execute (``complication_actions.yaml`` ``treatment_actions``) is checked by the daily loop
+    when it runs one and by a guard test over every protocol."""
+    offenders: list[str] = []
+    for arch_name, arch in course_archetypes.items():
+        mods = (arch or {}).get("treatment_modifications") if isinstance(arch, dict) else None
+        for day, mod in (mods or {}).items():
+            block = mod.get("complication_treatment") if isinstance(mod, dict) else None
+            if block is None:
+                continue
+            actions = block.get("actions") if isinstance(block, dict) else None
+            if (
+                not isinstance(block, dict)
+                or set(block) != {"complication", "actions"}
+                or not isinstance(block["complication"], str)
+                or not isinstance(actions, list)
+                or not actions
+                or not all(isinstance(a, str) for a in actions)
+            ):
+                offenders.append(f"{arch_name}.{day}.complication_treatment")
+    if offenders:
+        raise ValueError(
+            f"{disease_id}: a complication_treatment block names exactly `complication` and a "
+            f"non-empty `actions` list of treatment action keys; invalid: {', '.join(offenders)}"
         )
 
 

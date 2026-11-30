@@ -609,11 +609,13 @@ course_archetypes:
         add_imaging: ["CT_pulmonary_angiography"]
     treatment_modifications:
       day_2:
-        # Issue #4249: the start names its route (an intravenous infusion), so the
-        # heparin is not charted by the oral default; no dose value changes.
-        start:
-          japan: [{drug_id: heparin, dose: "Start anticoagulation per PE protocol (IV drip)"}]
-          us: [{drug_id: heparin, dose: "80U/kg IV bolus then 18U/kg/h IV drip"}]
+        # Issue #4302: the pulmonary embolism is anticoagulated like the complication
+        # of the same name (complication_actions.yaml `start_anticoagulation`): the
+        # protocol regimen with its heparin bolus and infusion, the oral agent after
+        # the lead-in, and the oral anticoagulant on the discharge prescription.
+        complication_treatment:
+          complication: pulmonary_embolism
+          actions: [start_anticoagulation]
     triggers:
       - day: 2
         condition: "acute_dyspnea_or_desaturation"
