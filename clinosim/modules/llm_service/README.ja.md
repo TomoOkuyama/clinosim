@@ -100,6 +100,7 @@ from clinosim.modules.llm_service import (
 - `clinosim.codes` — `lookup` (task の LOINC code が登録済みか検証)。
 - `clinosim.types.document` — `DocumentType` (task と文書種別の同期
   検査)。
+- `clinosim.modules.document` — `load_document_type_specs` (文書コード。`document` パッケージが本モジュールを import するため `document_loinc_table()` の関数内で import)。
 - `hashlib.sha256` — cache key 導出。
 - `yaml` — `factory.py` の config file loader と `prompt_registry.py`
   の prompt manifest、`pydantic` — reference YAML model。
