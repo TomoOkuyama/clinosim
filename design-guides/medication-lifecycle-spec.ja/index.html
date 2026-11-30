@@ -2855,6 +2855,11 @@
 <td><code>modules/order/medication_course.py::medication_courses</code>、<code>running_order</code>、<code>has_placed_order</code>。型は <code>types/medication_course.py::MedicationCourse</code></td>
 <td><code>tests/unit/modules/order/test_medication_course_4187.py</code></td>
 </tr>
+<tr>
+<td>入院終了後、中止マーカー (<code>DISCONTINUE: &lt;薬剤&gt;</code>) は、その薬剤の発注済みオーダーのうち、時刻順に読んだときにそのマーカーが投与経過を終えるものを中止にする (Issue #4195)。時刻順とは <code>ordered_datetime</code> の順で、同時刻ではマーカーをオーダーより先に、それ以外はリストの順に読む。マーカーより厳密に前に発注されたその薬剤のオーダーは、リストのどこにあってもすべて中止になる (日次ループの出血による休薬の後に POST_ENCOUNTER の enricher が追加した VTE 予防オーダーも中止になる)。マーカーと同時刻以降に発注されたその薬剤のオーダーは新しい投与経過として継続する (静注バンコマイシンを休薬した時刻に C. difficile 腸炎の治療として開始した経口バンコマイシン)。これは <code>drop_doses_after_stop</code> が投与記録を打ち切る規則と同じで、オーダーの状態と投与記録が一致する。投与経路は区別しない。二つの参照が同じ薬剤であるのは <code>same_drug</code> が成り立つときである。安全ログの薬剤ごと 1 件の切替エントリも同じキーで数える。乱数は引かない。</td>
+<td><code>modules/order/discontinue_flip.py::enrich_discontinue_flip</code>、<code>modules/order/medication_course.py::medication_courses_in_time_order</code></td>
+<td><code>tests/unit/modules/order/test_stop_flip_time_order_4195.py</code></td>
+</tr>
 </tbody>
 </table>
 <h2 id="6-退院処方と在宅薬">6. 退院処方と在宅薬<a class="headerlink" href="#6-退院処方と在宅薬" title="Permanent link">&para;</a></h2>

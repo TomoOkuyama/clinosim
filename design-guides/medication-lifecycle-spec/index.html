@@ -2855,6 +2855,11 @@
 <td><code>modules/order/medication_course.py::medication_courses</code>, <code>running_order</code>, <code>has_placed_order</code>; type <code>types/medication_course.py::MedicationCourse</code></td>
 <td><code>tests/unit/modules/order/test_medication_course_4187.py</code></td>
 </tr>
+<tr>
+<td>After the stay, a stop marker (<code>DISCONTINUE: &lt;drug&gt;</code>) sets to stopped the placed orders of its drug whose course it ends, read in time order (Issue #4195): by <code>ordered_datetime</code>, a marker before an order of the same time, list order otherwise. It stops every order of the drug placed strictly before it, wherever the order is listed (the VTE prophylaxis order appended by a POST_ENCOUNTER enricher after the day loop's bleed hold is stopped), and leaves an order of the drug placed at its time or later running as a new course (oral vancomycin started for C. difficile at the moment the intravenous vancomycin is held), the rule <code>drop_doses_after_stop</code> cuts doses by, so the order's status and its doses agree. Route does not matter; two references are the same drug when <code>same_drug</code> holds. The once-per-drug switch entry of the safety log is keyed the same way. Draws nothing.</td>
+<td><code>modules/order/discontinue_flip.py::enrich_discontinue_flip</code>, <code>modules/order/medication_course.py::medication_courses_in_time_order</code></td>
+<td><code>tests/unit/modules/order/test_stop_flip_time_order_4195.py</code></td>
+</tr>
 </tbody>
 </table>
 <h2 id="6-discharge-and-home-medications">6. Discharge and home medications<a class="headerlink" href="#6-discharge-and-home-medications" title="Permanent link">&para;</a></h2>
