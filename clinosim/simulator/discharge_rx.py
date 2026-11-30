@@ -18,7 +18,7 @@ Related design references (kept in one place for the discharge chain):
 
 from __future__ import annotations
 
-from collections.abc import Callable, Iterable
+from collections.abc import Iterable
 from dataclasses import dataclass, field
 from datetime import datetime
 from functools import partial
@@ -33,6 +33,7 @@ from clinosim.locale.i18n import t
 from clinosim.locale.localized import language_slot
 from clinosim.modules.disease.protocol import DiseaseProtocol
 from clinosim.modules.drug_safety import limit_triple_antithrombotic
+from clinosim.modules.order.entry_dose import resolve_entry_dose
 from clinosim.modules.physiology.renal_thresholds import DISCHARGE_RENAL_HOLD_THRESHOLD
 from clinosim.types.encounter import PrescriptionRecord
 from clinosim.types.patient import PatientProfile
@@ -161,45 +162,6 @@ def _log_discharge_hold(
             event_type="hold",
         )
     )
-
-
-def _resolve_item_dose(
-    spec: dict[str, Any],
-    home_meds: Iterable[Any],
-    weight_kg: Callable[[], float],
-) -> dict[str, str]:
-    """The ``dose`` / ``route`` / ``frequency`` of a ``discharge_oral`` entry
-    (Issues #3461, #3462).
-
-    An entry with ``home_dose: resume`` continues the regimen of the patient's
-    home medication of the same drug when it has a recorded dose. Otherwise an
-    entry's ``start_dose`` (a structured dose, or the weight-based basal-insulin
-    rule of ``insulin_initiation.yaml`` applied to the weight charted at
-    admission) is started. An entry with neither keeps its own fields. Draws
-    nothing.
-    """
-    own = {
-        "dose": str(spec.get("dose", "") or ""),
-        "route": str(spec.get("route", "PO")),
-        "frequency": str(spec.get("frequency", "") or ""),
-    }
-    start = spec.get("start_dose")
-    if not start:
-        return own
-    if spec.get("home_dose") == "resume":
-        wanted = drug_key(str(spec.get("drug_id") or spec.get("drug") or ""))
-        for med in home_meds:
-            if med.dose and _dedup_key(med.drug_name) == wanted:
-                return {"dose": med.dose, "route": med.route or own["route"], "frequency": med.frequency}
-    if "rule" in start:
-        from clinosim.modules.order.insulin_initiation import basal_insulin_start_dose
-
-        return basal_insulin_start_dose(weight_kg())
-    return {
-        "dose": str(start["dose"]),
-        "route": str(start.get("route") or own["route"]),
-        "frequency": str(start.get("frequency") or own["frequency"]),
-    }
 
 
 @dataclass
@@ -495,7 +457,7 @@ def _append_item(state: _DischargeDraft, drug_spec: dict, chronic_continuation: 
     # builder can emit them as country-scoped `dosageInstruction.text`.
     # Empty for the ~all entries that carry a real numeric dose; only the
     # 5 disease-YAML entries flagged by #476 populate these.
-    resolved = _resolve_item_dose(drug_spec, state.home_meds, partial(_admission_weight_kg, state))
+    resolved = resolve_entry_dose(drug_spec, state.home_meds, partial(_admission_weight_kg, state))
     # Issue #3896: the weight / interaction dose of the label (edoxaban).
     from clinosim.modules.clinical_course.complication_actions import dose_reduction_rule, reduced_dose
 

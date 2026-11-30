@@ -64,11 +64,11 @@ from clinosim.modules.disease.localization import archetype_start_entries
 from clinosim.modules.disease.protocol import DiseaseProtocol
 from clinosim.modules.drug_safety.hyperkalemia import PotassiumHold, respond_to_hyperkalemia
 from clinosim.modules.metabolic.ketoacidosis_resolution import (
-    basal_regimen_entry,
     ketoacidosis_resolution_rules,
     ketoacidosis_transition_due,
     stop_ketoacidosis_infusions,
 )
+from clinosim.modules.metabolic.ketoacidosis_transition import ketoacidosis_subcutaneous_orders
 from clinosim.modules.observation.engine import canonical_lab_name, lab_panel_components, medications_in_effect
 from clinosim.modules.observation.fluid_balance_model import fluid_params, volume_status_shift
 from clinosim.modules.observation.hemolysis_redraw import hemolysis_redraw_rules, is_hemolyzed
@@ -2063,38 +2063,27 @@ def _transition_ketoacidosis_to_subcutaneous(stay: _Stay, run: _Run, day: int) -
     if not ketoacidosis_transition_due(run.orders, run.lab_results, day_start):
         return
     count("response.ketoacidosis.subcutaneous_transition")
-    from clinosim.modules.order.engine import protocol_medication_orders
-    from clinosim.simulator.discharge_rx import _resolve_item_dose
+    patient = stay.patient
 
-    entry = basal_regimen_entry(stay.protocol.drugs or {}, stay.country_key)
-    if entry is not None:
-        patient = stay.patient
-        home_meds = list(patient.baseline_chronic_medications or []) + list(patient.current_medications or [])
+    def _weight() -> float:
+        from clinosim.modules.population.encounter_anthropometry import encounter_weight_kg
 
-        def _weight() -> float:
-            from clinosim.modules.population.encounter_anthropometry import encounter_weight_kg
+        return float(encounter_weight_kg(patient, stay.encounter_id, stay.admission_time, stay.country_key))
 
-            return float(encounter_weight_kg(patient, stay.encounter_id, stay.admission_time, stay.country_key))
-
-        regimen = _resolve_item_dose(
-            {**entry, "home_dose": "resume", "start_dose": {"rule": "basal_insulin"}}, home_meds, _weight
-        )
-        spec = {**entry, "dose": f"{regimen['dose']} {regimen['route']} {regimen['frequency']}".strip()}
-        basal = protocol_medication_orders(
-            spec,
-            order_id=f"ORD-{stay.encounter_id}-DKA-SC-D{day}",
-            encounter_id=stay.encounter_id,
-            patient_id=patient.patient_id,
-            country=stay.country,
-            ordered_datetime=day_start,
-            ordered_by=stay.attending_id,
-            urgency="urgent",
-            order_set="",
-        )
-        for order in basal:
-            order.drug_id = str(entry.get("drug_id") or "")
-            order.clinical_intent = t("order_intent.ketoacidosis_sc_transition", "en", day=day)
-            order.clinical_intent_ja = t("order_intent.ketoacidosis_sc_transition", "ja", day=day)
+    # Issue #4186: metabolic builds the basal order (home dose, else the
+    # weight-based start dose); None when the protocol lists no basal entry.
+    basal = ketoacidosis_subcutaneous_orders(
+        stay.protocol.drugs or {},
+        country_key=stay.country_key,
+        encounter_id=stay.encounter_id,
+        patient_id=patient.patient_id,
+        attending_id=stay.attending_id,
+        day=day,
+        day_start=day_start,
+        home_meds=list(patient.baseline_chronic_medications or []) + list(patient.current_medications or []),
+        weight_kg=_weight,
+    )
+    if basal is not None:
         # Issue #4177: gated when placed, before a dose of it is charted.
         _place_medication_orders(stay, run, basal)
     stop_ketoacidosis_infusions(run.orders, day_start)
