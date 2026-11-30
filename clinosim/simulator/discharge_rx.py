@@ -361,6 +361,7 @@ def build_discharge_rx(
             reason = aki_response_rules().reason
         else:
             return False
+        count("discharge.hold.aki")
         _record_hold(
             encounter_id=encounter_id,
             held_drug_name=drug_name,
@@ -387,6 +388,7 @@ def build_discharge_rx(
                 evicted = drug_key(str(verdict.matched_active_drug or ""))
                 for it in [it for it in items if drug_key(str(it.get("drug_name", ""))) == evicted]:
                     items.remove(it)
+                    count("discharge.reconcile.evicted")
                     _record_hold(
                         encounter_id=encounter_id,
                         held_drug_name=it["drug_name"],
@@ -396,6 +398,7 @@ def build_discharge_rx(
                         taken=taken,
                     )
             elif drug_safety.reconciliation_drops_candidate(verdict, drug_name):
+                count("discharge.reconcile.dropped")
                 _record_hold(
                     encounter_id=encounter_id,
                     held_drug_name=drug_name,
@@ -417,6 +420,7 @@ def build_discharge_rx(
         verdict = drug_safety.allergy_skip_verdict(drug_name, getattr(patient, "allergies", None) or [])
         if verdict is None:
             return False
+        count("discharge.hold.allergy")
         alt = drug_safety.suggest_alternative(
             drug_name,
             verdict.substitution_hint,
@@ -499,6 +503,7 @@ def build_discharge_rx(
             # Issue #1403: log renal-driven hold for narrative surface
             # (matches inpatient medication_pipeline._log_disease_medication_hold
             # semantic — discharge Rx side).
+            count("discharge.hold.renal")
             _record_hold(
                 encounter_id=encounter_id,
                 held_drug_name=drug_name,
@@ -515,6 +520,7 @@ def build_discharge_rx(
         if protocol_held and drug_key(drug_name) in protocol_held:
             # Issue #1403: log the silent protocol-driven hold at
             # discharge for narrative surface.
+            count("discharge.hold.protocol")
             _record_hold(
                 encounter_id=encounter_id,
                 held_drug_name=drug_name,
