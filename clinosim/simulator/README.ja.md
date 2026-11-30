@@ -116,6 +116,7 @@ clinosim test-disease bacterial_pneumonia --archetype treatment_resistant -n 5
 - `clinosim.locale` — 国別データ。
 - `clinosim.codes` — emit 時のコード lookup。
 - `clinosim.log` — 構造化 JSONL シミュレーションログ (`simulator.log`。Issue #3993): `configure`, `info`, `debug`, `record_stage_call`, `flush_stage_totals` (`engine.py`, `enrichers.py`, `cli_simulate.py`, `phases/_forward_loop.py`)。
+- `clinosim.modules.clinical_course.complication_handlers` — 合併症アクションの handler (`run_complication_handlers`、`context.ComplicationActionContext`、`ComplicationActionEvent`、`OXYGEN_SUPPORT_NIV`)。`daily_loop._apply_complications` が `_StayComplicationActions` の上で実行する (Issue #4183)。
 
 ## 定数と設定
 

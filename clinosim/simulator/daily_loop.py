@@ -20,7 +20,7 @@ from typing import Any
 import numpy as np
 
 from clinosim import determinism
-from clinosim.codes.drugs import drug_classes, has_drug, protocol_drug_name, same_drug
+from clinosim.codes.drugs import drug_classes, protocol_drug_name, same_drug
 from clinosim.countries import country_code
 from clinosim.fired_counters import count, count_each
 from clinosim.locale.free_text import localize_drug_name
@@ -32,11 +32,16 @@ from clinosim.modules._shared import (
     sanitize_id_token,
 )
 from clinosim.modules.clinical_course.complication_actions import (
-    airway_actions_of,
     antibiotic_actions_of,
     complication_action_rules,
     first_line_antibiotics,
     regimen_protocol_id,
+)
+from clinosim.modules.clinical_course.complication_handlers import run_complication_handlers
+from clinosim.modules.clinical_course.complication_handlers.context import (
+    OXYGEN_SUPPORT_NIV,
+    ComplicationActionContext,
+    ComplicationActionEvent,
 )
 from clinosim.modules.clinical_course.complication_risk_conditions import ComplicationContext, in_drug_class
 from clinosim.modules.clinical_course.complications import build_complication
@@ -1478,6 +1483,47 @@ def _assess_adl_at_discharge(stay: _Stay, run: _Run, actual_los: int) -> None:
         run.adl_assessments.append(adl)
 
 
+class _StayComplicationActions:
+    """The ``ComplicationActionContext`` of the complication action handlers
+    (Issue #4183) over one stay on one hospital day: the capabilities the
+    handlers of ``clinical_course.complication_handlers`` use, delegated to the
+    day loop's own functions."""
+
+    def __init__(self, stay: _Stay, run: _Run, day: int) -> None:
+        self._stay = stay
+        self._run = run
+        self._day = day
+
+    @property
+    def orders(self) -> list[Order]:
+        return self._run.orders
+
+    @property
+    def intubated(self) -> bool:
+        return self._run.intubated
+
+    def airway_escalation_allowed(self) -> bool:
+        return _airway_escalation_allowed(self._stay, self._run)
+
+    def start_oxygen_support(self, kind: str, at: datetime) -> None:
+        if kind != OXYGEN_SUPPORT_NIV:
+            raise ValueError(f"unknown oxygen support kind: {kind!r}")
+        _start_niv(self._stay, self._run, self._day, at)
+
+    def secure_airway(self, at: datetime) -> None:
+        _secure_airway(self._stay, self._run, self._day, at)
+
+    def trigger_icu(self, day: int) -> None:
+        run = self._run
+        run.icu_trigger_days.add(day)
+        if not run.icu_transferred:
+            # C5-22: capture day of transfer for Encounter.classHistory. First
+            # trigger wins; subsequent ICU-triggering complications on later
+            # days do not overwrite (the patient is already in ICU by then).
+            run.icu_transferred_day = day
+        run.icu_transferred = True
+
+
 def _apply_complications(stay: _Stay, run: _Run, day: int, comp_list: list) -> None:
     patient = stay.patient
     triggered = evaluate_complications(
@@ -1499,6 +1545,7 @@ def _apply_complications(stay: _Stay, run: _Run, day: int, comp_list: list) -> N
             dvt_prophylaxis=run.dvt_prophylaxis_planned,
         ),
     )
+    actions: ComplicationActionContext = _StayComplicationActions(stay, run, day)
     for comp in triggered:
         comp_name = comp.get("name", "unknown")
         count_each("complication.action", comp.get("actions", []))
@@ -1538,33 +1585,9 @@ def _apply_complications(stay: _Stay, run: _Run, day: int, comp_list: list) -> N
         for antibiotic_action in antibiotic_actions_of(comp):
             _start_complication_antibiotic(stay, run, day, comp_name, antibiotic_action, onset_dt)
         _treat_complication(stay, run, day, comp, onset_dt)
-        if oxygen_course_rules().niv.start_action in comp.get("actions", []):
-            _start_niv(stay, run, day, onset_dt)
-        # Issue #3639: a complication that requires intubation secures the airway
-        # at its onset (the patient is then ventilated and in the ICU), unless
-        # the patient is already intubated or has declined intubation.
-        intubate = bool(airway_actions_of(comp))
-        if intubate and not run.intubated and _airway_escalation_allowed(stay, run):
-            count("complication.airway.secured")
-            _secure_airway(stay, run, day, onset_dt)
-        if "icu_transfer" in comp.get("actions", []) or (intubate and run.intubated):
-            count("complication.icu_transfer")
-            run.icu_trigger_days.add(day)
-            if not run.icu_transferred:
-                # C5-22: capture day of transfer for
-                # Encounter.classHistory. First trigger wins;
-                # subsequent ICU-triggering complications on later
-                # days do not overwrite (the patient is already in
-                # ICU by then).
-                run.icu_transferred_day = day
-            run.icu_transferred = True
-        # Cancel contraindicated meds when AKI develops as complication
-        if comp_name == "acute_kidney_injury":
-            for o in run.orders:
-                if o.order_type == OrderType.MEDICATION and o.status == OrderStatus.PLACED:
-                    if has_drug([o], "metformin"):
-                        count("complication.aki.metformin_cancelled")
-                        o.status = OrderStatus.CANCELLED
+        # Issue #4183: NIV, airway, ICU transfer and the AKI drug cancellation are
+        # the handlers of clinical_course, run in their order.
+        run_complication_handlers(ComplicationActionEvent(entry=comp, onset=onset_dt, day=day), actions)
 
 
 def _start_complication_antibiotic(
