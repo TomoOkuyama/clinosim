@@ -22,8 +22,6 @@ _LITERAL = re.compile(r"""-ED["']""")
 # Other ids that legitimately end in ``-ED`` (not the bridge encounter id).
 _ALLOWED_LINES = {
     "clinosim/simulator/emergency.py": ('condition_id=f"COND-{patient.patient_id}-ED"',),
-    # Switched to the helper by Issue #4202 (serial file); named exception until then.
-    "clinosim/simulator/inpatient.py": ('admit_source_encounter_id = f"{encounter.encounter_id}-ED"',),
 }
 
 

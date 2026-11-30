@@ -750,6 +750,20 @@ Example timing table (inpatient, Japan, medium hospital):
 | discharge_decision → actual_discharge | 180 min | 60 min | Deferred to morning | Deferred to Monday (JP trend) |
 | deterioration_detected → ICU_transfer | 30 min | 15 min | same | same |
 
+**Implemented: placement in the encounter window** (Issue #4202). A timed item
+of an encounter lies in its window. `timing.py` holds the window
+(`EncounterWindow(start, end=None)`, `end` None leaves it open) and the one
+placement function `place_in_window(when, window, policy="clamp")`: a time
+drawn as an anchor plus a normal offset is placed after the draw, so the
+random stream does not change; `clamp` holds a time before the start at the
+start and a time after a closed end at the end, and counts each moved time as
+the fired counter `encounter.window.clamped`. The callers are the ED lab,
+imaging and treatment orders (window start = the arrival), the admission
+work-up orders (the ED arrival for a stay admitted through the ED, else the
+admission) and the co-disease orders of a mixed admission. Only `clamp` is
+implemented; another policy of the encounter-window design is added with its
+first caller (an unknown policy raises `ValueError`).
+
 ### Discharge Criteria Evaluation
 
 Checked daily during morning rounds:

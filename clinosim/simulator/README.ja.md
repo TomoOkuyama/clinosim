@@ -333,6 +333,8 @@ CLI サブコマンドハンドラ (12 ファイル):
 
 日次ループの後の記録組み立ての段階は `inpatient._assemble_record` (Issue #4205) である。`_Admission` と日次ループの `daily_loop.DailyLoopResult` を受け取り、導出したせん妄とエスカレーションの処置を加えてから、次の 4 つの段をこの順に実行する: `_record_diagnosis` (最終診断、コード化した合併症、正解データ)、`_record_discharge` (退院時刻、退院処方を作る `_finalize_discharge`、投与漏れの単回投与、スナップショットでの打ち切り)、`_record_procedures` (処置とリハビリの在院期間への当てはめ、心エコーの時刻合わせ、微生物検査)、`_record_death` (院内死亡を患者の死亡とする)。その後 `CIFPatientRecord` を組み立て、encounter 後の段階 (`_run_post_encounter_stage`) を実行する。滞在の `rng` から引くのは最終診断とその後の退院時刻だけで、退院時刻は `_finalize_discharge` の直前のままである。
 
+救急のオーダー (検査、画像、治療)、入院時のワークアップオーダー、併存疾患のオーダーの時刻は、`encounter.timing.place_in_window` で受診の期間 (window) の中に置く (Issue #4202。`clamp` 方針は、抽選した時刻が期間の始点より前なら抽選の後で始点に留め、`encounter.window.clamped` として数える)。救急経由の入院では、ED ブリッジ Encounter の id を `triage.engine.ed_bridge_encounter_id` で記録する。
+
 ## テスト
 
 ```bash

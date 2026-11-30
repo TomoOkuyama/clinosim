@@ -350,6 +350,8 @@ An inpatient stay (`inpatient._simulate_patient`) runs in phases. The admission 
 
 The record assembly phase after the daily loop is `inpatient._assemble_record` (Issue #4205): it receives the `_Admission` and the loop's `daily_loop.DailyLoopResult`, adds the derived delirium and the escalation procedures, and runs four steps in this order: `_record_diagnosis` (the final diagnosis, the coded complications and the ground truth), `_record_discharge` (the discharge hour, `_finalize_discharge` with the discharge prescription, the missed single doses and the snapshot cut), `_record_procedures` (the procedure and rehabilitation fits, the echo alignment and microbiology) and `_record_death` (an in-hospital death becomes the patient's death); then it builds the `CIFPatientRecord` and runs the post-encounter stage (`_run_post_encounter_stage`). It draws from the stay's `rng` only for the final diagnosis and then the discharge hour, which stays directly before `_finalize_discharge`.
 
+The time of an ED order (lab, imaging, treatment), of an admission work-up order and of a co-disease order is placed in its encounter window by `encounter.timing.place_in_window` (Issue #4202; the `clamp` policy holds a drawn time that falls before the window start at the start, after the draw, and counts it as `encounter.window.clamped`), and the admission records the id of the ED bridge encounter of a via-ED stay with `triage.engine.ed_bridge_encounter_id`.
+
 ## Testing
 
 ```bash

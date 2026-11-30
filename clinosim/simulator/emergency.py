@@ -26,6 +26,7 @@ from clinosim.modules.encounter.protocol import (
     study_in_country,
     study_in_site,
 )
+from clinosim.modules.encounter.timing import EncounterWindow, place_in_window
 from clinosim.modules.imaging.engine import load_impression_templates
 from clinosim.modules.observation.avpu import avpu_from_state
 from clinosim.modules.observation.engine import get_lab_unit
@@ -68,7 +69,7 @@ from clinosim.simulator._ed_thresholds import (
     ED_TREATMENT_ORDER_OFFSET_STD_MIN,
     ED_TREATMENT_RESPONSE_FACTOR,
 )
-from clinosim.simulator.encounter_setup import attach_orders, clamp_to_window, encounter_diagnosis, finalize_encounter
+from clinosim.simulator.encounter_setup import attach_orders, encounter_diagnosis, finalize_encounter
 from clinosim.types.clinical import ConditionEvent, PhysiologicalState
 from clinosim.types.encounter import (
     ED_DEPARTMENT_ID,
@@ -1005,10 +1006,10 @@ def _ed_lab_orders(
             # Issue #871: JA display for JP SR reasonCode.text.
             clinical_intent_ja=t("encounter_intent.ed_workup", "ja", test=order_test_display(test, "ja")),
             # Issue #3957: a negative draw does not place the order before the arrival.
-            ordered_datetime=clamp_to_window(
+            ordered_datetime=place_in_window(
                 visit_time
                 + timedelta(minutes=int(lab_rng.normal(ED_LAB_ORDER_OFFSET_MEAN_MIN, ED_LAB_ORDER_OFFSET_STD_MIN))),
-                visit_time,
+                EncounterWindow(visit_time),
             ),
             ordered_by=encounter.attending_physician_id,
             status=OrderStatus.PLACED,
@@ -1098,7 +1099,9 @@ def _ed_imaging_orders(
                 clinical_intent=t("encounter_intent.ed_imaging", "en", test=test),
                 # Issue #871: JA display for JP SR reasonCode.text.
                 clinical_intent_ja=t("encounter_intent.ed_imaging", "ja", test=order_test_display(test, "ja")),
-                ordered_datetime=clamp_to_window(visit_time + timedelta(minutes=int(order_offset)), visit_time),
+                ordered_datetime=place_in_window(
+                    visit_time + timedelta(minutes=int(order_offset)), EncounterWindow(visit_time)
+                ),
                 ordered_by=encounter.attending_physician_id,
                 status=OrderStatus.PLACED,
                 # Issue #3294: the share of reads abnormal, by severity.
@@ -1202,12 +1205,12 @@ def _ed_treatment_orders(
                     if tx.get("intent")
                     else localize_free_text(_tx_name, "ja"),
                 ),
-                ordered_datetime=clamp_to_window(
+                ordered_datetime=place_in_window(
                     visit_time
                     + timedelta(
                         minutes=int(rng.normal(ED_TREATMENT_ORDER_OFFSET_MEAN_MIN, ED_TREATMENT_ORDER_OFFSET_STD_MIN))
                     ),
-                    visit_time,
+                    EncounterWindow(visit_time),
                 ),
                 ordered_by=encounter.attending_physician_id,
                 status=OrderStatus.PLACED,

@@ -159,7 +159,6 @@ Governing specs: [`medication-lifecycle-spec.ja.md`](medication-lifecycle-spec.j
 | `clinosim/modules/order/route.py` `determine_route(drug_name, clinical_intent, drug_id="")` | オーダーの投与経路。オーダーに書かれた経路語、なければ薬剤カタログの既定経路、なければ PO。オーダーエンジン・MAR・JP 薬剤オーダーコードが共有する。 |
 | `clinosim/modules/order/maintenance_iv_fluid.py` `is_maintenance_iv_fluid_name(name)` / `stop_maintenance_iv_fluid(orders, day, oral_diet_since_day, day_start)` | 維持輸液か (ボーラスや用量調整の輸液は除く) の判定と、食事が経口になった後または最大日数で入院時の維持輸液オーダーを中止する処理。 |
 | `clinosim/modules/order/permissive_hypertension.py` `permissive_windows(orders)` / `permissive_hold_reason(drug, at, systolic_bp, windows)` | 発注済みオーダーの許容性高血圧の期間と、期間内で収縮期血圧が上限未満のときの降圧薬の保留理由。 |
-| `clinosim/simulator/encounter_setup.py` `clamp_to_window(when, start, end)` | 基準時刻に乱数オフセットを足した配置時刻を、抽選の後でエンカウンターの期間内に収める。オーダーがエンカウンター開始より前の日時にならない (`end` が None なら上限なし)。 |
 | `clinosim/simulator/encounter_setup.py` `extend_visit_to_procedures(encounter, procedures)` | 受診が最後の処置の終了まで続くよう延長する。 |
 | `clinosim/simulator/encounter_setup.py` `fit_procedures_in_stay(procedures, start, end)` | 各処置を在院期間内に収める (`end` が None なら在院中)。 |
 | `clinosim/simulator/encounter_setup.py` `fit_rehab_sessions_in_stay(sessions, start, end)` | 在院期間内にあるリハビリテーションセッションだけを残す。収まらないセッションは移動せず除外する (`end` が None なら在院中)。 |
@@ -196,6 +195,7 @@ Governing specs: [`medication-lifecycle-spec.ja.md`](medication-lifecycle-spec.j
 | `clinosim/modules/drug_safety/active_medications.py` `active_medications(patient, running=(), *, exclude=None)` | 薬剤安全ゲートが候補薬を照合する名前の一覧: 患者の持参薬(空の名前は除き、`exclude` が除く名前も除く)に、実行中の名前を続ける。ゲートを通る経路は「持参薬 + 実行中オーダー」をその場で組み立てず、これを呼ぶ(Issue #4191)。 |
 | `clinosim/modules/order/medication_course.py` `medication_courses(orders)` / `running_order(orders, drug)` / `has_placed_order(orders, drug)` | 1 入院のオーダーから見た薬剤の投与経過 (`clinosim/types/medication_course.py` `MedicationCourse`: `drug_id`、`orders` / `order_ids`、`start`、`stop`)。発注済みの薬剤オーダーと中止マーカー (`order.stop_marker` で読む。薬剤の同一性は `same_drug`) からリストの順に作る。ある薬剤をまだ投与している最新のオーダー (後の中止マーカーがそれを止める) と、その薬剤の発注済みオーダーがあるか (中止マーカーは考慮しない) を返す。`stop_marker.running_order.marker_seen` を数える。乱数は引かない (Issue #4187)。 |
 | `clinosim/modules/critical_care/oxygen_therapy.py` `o2_target(disease_id)` / `o2_for(spo2, disease_id, rng)` / `spo2_on_oxygen(room_air_spo2, flow, state, disease_id)` | 室内気 SpO2 の 1 測定に対する酸素療法: 酸素を始める目標値、それを下回る測定の流量とデバイス (呼び出し側の generator から 1 回引く)、その流量で記録する SpO2。バイタルのループと終末期経過は結果を `OxygenCourse.resolve` に渡す (Issue #4188)。 |
+| `clinosim/modules/encounter/timing.py` `EncounterWindow(start, end=None)` / `place_in_window(when, window, policy="clamp")` | 基準時刻に乱数オフセットを足した時刻を、抽選の後でエンカウンターの期間内に置く。オーダーがエンカウンター開始より前の日時にならない: `clamp` は始点 (閉じた終点があればその終点) に留め、動かした回数を `encounter.window.clamped` として数える (`end` が None なら上限なし)。 |
 
 ## 8. FHIR の組み立て (Layer 4)
 

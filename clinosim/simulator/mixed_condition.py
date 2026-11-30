@@ -32,6 +32,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from clinosim import determinism
 from clinosim.datafiles import load_data_yaml
 from clinosim.modules._shared import CO_DISEASE_SEVERITY, ORDER_SET_ADMISSION_CARE, ORDER_SET_ADMISSION_INITIAL
+from clinosim.modules.encounter.timing import EncounterWindow, place_in_window
 from clinosim.modules.order.engine import (
     drop_legacy_duplicate_imaging,
     imaging_study_keys,
@@ -40,7 +41,6 @@ from clinosim.modules.order.engine import (
 )
 from clinosim.modules.order.supersede import orders_replace_each_other
 from clinosim.seeding import co_disease_orders_seed
-from clinosim.simulator.encounter_setup import clamp_to_window
 from clinosim.types.encounter import Order, OrderType
 
 CO_DISEASE_ID_INFIX = "C"
@@ -230,8 +230,9 @@ def co_disease_orders(
         sequence_counter=imaging_seq,
     )
     # Issue #3957: a negative placement draw does not date an order before the start.
+    window = EncounterWindow(start)
     for _o in (*orders, *imaging):
-        _o.ordered_datetime = clamp_to_window(_o.ordered_datetime, start)
+        _o.ordered_datetime = place_in_window(_o.ordered_datetime, window)
     merged = merge_co_disease_orders(existing, orders, imaging)
     if treat_day > 0:
         # A late recognition is not part of the initial (ED) orders.
