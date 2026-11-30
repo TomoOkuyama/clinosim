@@ -10,11 +10,18 @@ registry entry. The handlers act on the stay only through the ``ComplicationActi
 (``context.py``) the simulator passes.
 
 A new action kind is one file here with its ``ComplicationActionHandler`` and one entry in
-the list, at the ``order`` where it runs. A kind that draws a random number derives its seed
-with ``context.complication_action_seed`` and never draws from the stay's RNG.
+the list, at the ``order`` where it runs. A kind whose actions carry over to the discharge
+prescription also sets the handler's ``discharge_effects``: at discharge the simulator calls
+``complication_discharge_effects``, which combines the contributions in ``order`` into the one
+``ComplicationDischargeEffects`` value ``build_discharge_rx`` takes (Issue #4201). A kind that
+draws a random number derives its seed with ``context.complication_action_seed`` and never draws
+from the stay's RNG.
 """
 
 from __future__ import annotations
+
+from collections.abc import Sequence
+from datetime import datetime
 
 from clinosim.modules.clinical_course.complication_handlers.airway import AIRWAY
 from clinosim.modules.clinical_course.complication_handlers.aki_drug_cancellation import AKI_DRUG_CANCELLATION
@@ -27,6 +34,9 @@ from clinosim.modules.clinical_course.complication_handlers.context import (
 from clinosim.modules.clinical_course.complication_handlers.icu_transfer import ICU_TRANSFER
 from clinosim.modules.clinical_course.complication_handlers.niv import NIV
 from clinosim.modules.clinical_course.complication_handlers.treatment import TREATMENT
+from clinosim.types.complication_discharge import ComplicationDischargeEffects
+from clinosim.types.encounter import Order
+from clinosim.types.patient import PatientProfile
 
 COMPLICATION_ACTION_HANDLERS: tuple[ComplicationActionHandler, ...] = tuple(
     sorted((ANTIBIOTIC, TREATMENT, NIV, AIRWAY, ICU_TRANSFER, AKI_DRUG_CANCELLATION), key=lambda h: h.order)
@@ -43,3 +53,31 @@ def run_complication_handlers(event: ComplicationActionEvent, ctx: ComplicationA
     for handler in COMPLICATION_ACTION_HANDLERS:
         if handler.applies(event.entry):
             handler.run(event, ctx)
+
+
+def complication_discharge_effects(
+    orders: list[Order],
+    patient: PatientProfile,
+    country: str,
+    *,
+    discharge_time: datetime | None,
+    weight_kg: float | None,
+    active_drugs: Sequence[str],
+) -> ComplicationDischargeEffects:
+    """The discharge consequences of the stay's complications (Issue #4201): the
+    ``discharge_effects`` of every handler that has one, called in ``order`` with the stay's
+    ``orders`` and combined (``ComplicationDischargeEffects.combined_with``). Draws nothing."""
+    effects = ComplicationDischargeEffects()
+    for handler in COMPLICATION_ACTION_HANDLERS:
+        if handler.discharge_effects is not None:
+            effects = effects.combined_with(
+                handler.discharge_effects(
+                    orders,
+                    patient,
+                    country,
+                    discharge_time=discharge_time,
+                    weight_kg=weight_kg,
+                    active_drugs=active_drugs,
+                )
+            )
+    return effects

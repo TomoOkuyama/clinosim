@@ -10,6 +10,7 @@ from datetime import timedelta
 import pytest
 
 from clinosim.simulator import daily_loop as dl
+from clinosim.types.complication_discharge import ComplicationDischargeEffects
 from clinosim.types.encounter import OrderResult, OrderStatus
 from clinosim.types.patient import ChronicCondition
 from tests.unit.simulator.test_complication_treatment_3864 import (  # noqa: F401
@@ -276,8 +277,7 @@ def _rx(patient, held=(), final_renal=1.0, extra=()):
         encounter_id="E1",
         country_key="us",
         final_renal_function=final_renal,
-        held_anticoagulants=held,
-        extra_specs=extra,
+        complication_effects=ComplicationDischargeEffects(extra_specs=tuple(extra), held_anticoagulants=tuple(held)),
     )
 
 

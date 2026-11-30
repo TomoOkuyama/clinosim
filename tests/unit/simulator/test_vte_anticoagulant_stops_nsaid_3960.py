@@ -16,6 +16,7 @@ from clinosim.codes.drugs import drug_classes
 from clinosim.modules.document.narrative._safety_skips import safety_skip_line
 from clinosim.modules.order.medication_course import running_order
 from clinosim.modules.order.supersede import drop_doses_after_stop
+from clinosim.types.complication_discharge import ComplicationDischargeEffects
 from clinosim.types.encounter import MedicationAdministration, Order, OrderStatus, OrderType
 from tests.unit.simulator.test_complication_treatment_3864 import (  # noqa: F401
     ADMIT,
@@ -191,7 +192,7 @@ def test_the_discharge_prescription_keeps_the_anticoagulant_and_not_the_nsaid(mo
         np.random.default_rng(0),
         encounter_id="E1",
         country_key="japan",
-        extra_specs=specs,
+        complication_effects=ComplicationDischargeEffects(extra_specs=tuple(specs)),
     )
     names = [i["drug_name"] for i in rx.items]
     assert "Edoxaban" in names and "Celecoxib" not in names

@@ -30,6 +30,7 @@ from clinosim.modules.order.medication_course import running_order
 from clinosim.modules.renal.aki_response import AkiCourse, LactateCourse
 from clinosim.simulator import daily_loop as dl
 from clinosim.types.clinical import PhysiologicalState
+from clinosim.types.complication_discharge import ComplicationDischargeEffects
 from clinosim.types.encounter import Order, OrderResult, OrderStatus, OrderType
 from clinosim.types.patient import PatientProfile
 
@@ -380,7 +381,7 @@ def test_the_discharge_prescription_lists_the_started_anticoagulant() -> None:
         np.random.default_rng(0),
         encounter_id="E1",
         country_key="us",
-        extra_specs=[spec],
+        complication_effects=ComplicationDischargeEffects(extra_specs=(spec,)),
     )
     assert [i["drug_name"] for i in rx.items if i["drug_name"] == "Rivaroxaban"] == ["Rivaroxaban"]
 
@@ -453,7 +454,14 @@ def test_the_complication_anticoagulant_replaces_an_antiplatelet_the_safety_rule
     assert "Aspirin" in [i["drug_name"] for i in plain.items]
     spec = {"drug_id": "edoxaban", "dose": "60mg PO daily", "route": "PO"}
     rx = build_discharge_rx(
-        patient, "cerebral_infarction", cerebral, "DR1", ADMIT, np.random.default_rng(0), extra_specs=[spec], **base
+        patient,
+        "cerebral_infarction",
+        cerebral,
+        "DR1",
+        ADMIT,
+        np.random.default_rng(0),
+        complication_effects=ComplicationDischargeEffects(extra_specs=(spec,)),
+        **base,
     )
     names = [i["drug_name"] for i in rx.items]
     assert "Edoxaban" in names and "Aspirin" not in names  # aspirin + DOAC is contraindicated (doac-plus-aspirin)
@@ -570,9 +578,11 @@ def test_the_stopped_antibiotic_is_not_prescribed_at_discharge_and_the_cdiff_cou
         "DR1",
         ADMIT,
         np.random.default_rng(0),
-        extra_specs=[spec],
-        excluded_classes=frozenset({"antibiotic"}),
-        spared_classes=frozenset({"antibiotic.nitroimidazole"}),
+        complication_effects=ComplicationDischargeEffects(
+            extra_specs=(spec,),
+            excluded_classes=frozenset({"antibiotic"}),
+            spared_classes=frozenset({"antibiotic.nitroimidazole"}),
+        ),
         **kwargs,
     )
     names = [i["drug_name"] for i in rx.items]

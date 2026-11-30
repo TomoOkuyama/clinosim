@@ -200,6 +200,7 @@ Governing specs: [`medication-lifecycle-spec.ja.md`](medication-lifecycle-spec.j
 | `clinosim/modules/order/entry_dose.py` `resolve_entry_dose(spec, home_meds, weight_kg)` | プロトコルの薬剤項目の用量・投与経路・頻度。同じ薬の在宅処方を引き継ぎ (`home_dose: resume`)、なければ項目の `start_dose` (体重に基づく基礎インスリンの規則のときだけ `weight_kg()` を読む)、どちらもなければ項目自身の値。退院処方とケトアシドーシスの皮下インスリン移行が共有する (Issue #4186)。 |
 | `clinosim/modules/metabolic/ketoacidosis_transition.py` `ketoacidosis_subcutaneous_orders(protocol_drugs, *, country_key, encounter_id, patient_id, attending_id, day, day_start, home_meds, weight_kg)` | 改善した糖尿病ケトアシドーシスの病日開始時点の皮下基礎インスリンのオーダー (プロトコルに基礎インスリンの項目がなければ None)。オーダーの配置と点滴の終了は呼び出し側が行う (Issue #4186)。 |
 | `clinosim/modules/order/stop_marker.py` `stop_marker_order(drug_name, *, stops_order_id, stop_reason, ...)` / `STOP_REASONS` | 中止マーカーを書く: `DISCONTINUE: <drug>` オーダーを作る唯一の関数。id (合併症の理由なら合併症保留の id) と型付きの中止イベント `Order.stops_order_id` (止める投与中のオーダー) と `Order.stop_reason` (`STOP_REASONS` のキー) を書く。両方とも必須で、未知の理由は例外になる (Issue #4180)。 |
+| `clinosim/modules/clinical_course/complication_handlers/__init__.py` `complication_discharge_effects(orders, patient, country, *, discharge_time, weight_kg, active_drugs)`、`clinosim/types/complication_discharge.py` `ComplicationDischargeEffects` | 入院中の合併症が退院処方について決めることを 1 つの値として求める (Issue #4201)。処方に加える項目、除外するクラスと除外しないクラス、出血で保留した在宅の抗凝固薬。`discharge_effects` を持つ合併症アクション handler が registry の順に寄与する。`build_discharge_rx(complication_effects=)` がこれを読む。simulator でその部分を計算し直さない。 |
 
 ## 8. FHIR の組み立て (Layer 4)
 

@@ -11,6 +11,7 @@ placement (``ComplicationActionContext.gate_medication_orders_against``) and is 
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from dataclasses import replace
 from datetime import datetime, timedelta
 from typing import Any
@@ -23,10 +24,13 @@ from clinosim.modules._shared import COMPLICATION_TREATMENT_ORDER_ID_MARKER, san
 from clinosim.modules.clinical_course.complication_actions import (
     TreatmentAction,
     complication_action_rules,
+    complication_discharge_specs,
     complication_note_entry,
+    complication_stopped_antibiotic_classes,
     declares_withheld_anticoagulation,
     dose_reduction_rule,
     has_recurrence_risk,
+    held_home_anticoagulants,
     is_intracranial_hemorrhage,
     is_therapeutic_anticoagulant_order,
     oral_switch_start,
@@ -52,7 +56,9 @@ from clinosim.modules.clinical_course.complication_handlers.stop_orders import (
 )
 from clinosim.modules.order.stop_marker import is_stop_marker, stopped_drug
 from clinosim.seeding import complication_treatment_seed
+from clinosim.types.complication_discharge import ComplicationDischargeEffects
 from clinosim.types.encounter import Order, OrderStatus, OrderType
+from clinosim.types.patient import PatientProfile
 
 
 def _applies(entry: dict[str, Any]) -> bool:
@@ -471,4 +477,32 @@ def _add_oral_step_down(
         gated.extend(accepted_oral)
 
 
-TREATMENT = ComplicationActionHandler(kind="treatment", order=TREATMENT_ORDER, applies=_applies, run=_run)
+def _discharge_effects(
+    orders: list[Order],
+    patient: PatientProfile,
+    country: str,
+    *,
+    discharge_time: datetime | None,
+    weight_kg: float | None,
+    active_drugs: Sequence[str],
+) -> ComplicationDischargeEffects:
+    """The discharge consequences of the treatment / stop step (Issue #4201): the systemic
+    antibiotic classes a ``stop_offending_antibiotic`` marker rules out (and spares), the
+    anticoagulant and the rest of an oral antibiotic or PPI course a complication started
+    (``complication_discharge_specs``), and the home anticoagulants a bleed held. Draws
+    nothing."""
+    excluded, spared = complication_stopped_antibiotic_classes(orders)
+    specs = complication_discharge_specs(
+        orders, country, discharge_time=discharge_time, weight_kg=weight_kg, active_drugs=active_drugs
+    )
+    return ComplicationDischargeEffects(
+        extra_specs=tuple(specs),
+        excluded_classes=excluded,
+        spared_classes=spared,
+        held_anticoagulants=tuple(held_home_anticoagulants(orders, patient)),
+    )
+
+
+TREATMENT = ComplicationActionHandler(
+    kind="treatment", order=TREATMENT_ORDER, applies=_applies, run=_run, discharge_effects=_discharge_effects
+)

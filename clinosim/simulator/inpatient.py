@@ -13,12 +13,8 @@ from clinosim.codes.valuesets import code_by_chronic_prefix, iter_chronic_codes
 from clinosim.countries import country_slot
 from clinosim.fired_counters import count
 from clinosim.modules._shared import CO_DISEASE_SEVERITY
-from clinosim.modules.clinical_course.complication_actions import (
-    complication_discharge_specs,
-    complication_stopped_antibiotic_classes,
-    held_home_anticoagulants,
-)
 from clinosim.modules.clinical_course.complication_dx import complication_diagnoses
+from clinosim.modules.clinical_course.complication_handlers import complication_discharge_effects
 from clinosim.modules.clinical_course.complications import complication_names
 from clinosim.modules.clinical_course.delirium import delirium_code, derive_delirium, has_delirium
 from clinosim.modules.clinical_course.engine import (
@@ -476,7 +472,6 @@ def _finalize_discharge(
     (``docs/history/plans-archive/p6-god-function-split-plan.md``).
     """
     final_renal = state.renal_function if state else 1.0
-    _stopped_classes = complication_stopped_antibiotic_classes(all_orders)
     discharge_rx = (
         build_discharge_rx(
             patient,
@@ -493,9 +488,13 @@ def _finalize_discharge(
             # Issue #2992: a discharge hold names only a drug the patient took.
             ordered_drugs=[o.display_name for o in all_orders if o.order_type == OrderType.MEDICATION],
             severity=str(getattr(encounter, "severity", "") or ""),
-            # Issue #3864: the anticoagulant a complication started continues.
-            extra_specs=complication_discharge_specs(
+            # Issues #3864, #3896, #4201: what the stay's complications decide for
+            # the prescription (the anticoagulant a complication started continues,
+            # the antibiotics a C. difficile stop rules out, the decision on each
+            # home anticoagulant a bleed held), one value from clinical_course.
+            complication_effects=complication_discharge_effects(
                 all_orders,
+                patient,
                 country_key,
                 discharge_time=discharge_time,
                 weight_kg=float(encounter_weight_kg(patient, encounter.encounter_id, admission_time, country_key)),
@@ -504,10 +503,6 @@ def _finalize_discharge(
                     *(o.display_name for o in all_orders if o.order_type == OrderType.MEDICATION),
                 ],
             ),
-            excluded_classes=_stopped_classes[0],
-            spared_classes=_stopped_classes[1],
-            # Issue #3896: each home anticoagulant a bleed held gets a discharge decision.
-            held_anticoagulants=held_home_anticoagulants(all_orders, patient),
         )
         if not death_occurred
         else None
