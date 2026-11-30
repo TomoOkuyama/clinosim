@@ -430,7 +430,8 @@ def _jp_discharge_edoxaban(disease: str, weight: float, home=()):
 @pytest.mark.parametrize("disease", ["pulmonary_embolism", "atrial_fibrillation_rvr"])
 def test_the_edoxaban_discharge_dose_of_every_protocol_follows_the_weight_and_the_interactions(disease) -> None:
     light = _jp_discharge_edoxaban(disease, 55.0)
-    assert light["dose"].startswith("30mg") and light["dose_ja"].startswith("30mg")
+    # Issue #4252: no authored text; the Japanese text is rendered from the dose like any other.
+    assert light["dose"] == "30mg PO daily" and (light["dose_ja"], light["dose_en"]) == ("", "")
     assert _jp_discharge_edoxaban(disease, 80.0)["dose"].startswith("60mg")
     with_verapamil = _jp_discharge_edoxaban(disease, 80.0, home=["Verapamil"])
     assert with_verapamil["dose"].startswith("30mg")

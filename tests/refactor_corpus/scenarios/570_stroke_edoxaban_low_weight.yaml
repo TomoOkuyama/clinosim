@@ -1,0 +1,16 @@
+# The weight dose of the in-stay anticoagulant of a stroke's antithrombotic
+# plan (Issue #4252): seven Japanese women aged 84 with a moderate cerebral
+# infarction; the seventh has atrial fibrillation (implied I48, no home
+# anticoagulant) and a charted weight of 47.6 kg, so the plan's edoxaban is
+# built with the 30 mg dose of the package insert (`dose_reductions`), as at
+# discharge. JP only: the US plan gives apixaban or warfarin, which have no
+# rule.
+id: stroke_edoxaban_low_weight
+countries: [JP]
+disease: cerebral_infarction
+count: 7
+severity: moderate
+archetype: smooth_recovery
+patient: {age: 84, sex: F}
+expect:
+  JP: [antithrombotic_plan.dose_reduced]

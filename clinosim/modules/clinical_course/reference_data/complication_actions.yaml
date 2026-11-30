@@ -430,9 +430,16 @@ intracranial_hemorrhage_withhold:
 # consideration, not an instruction, and is not applied. The renal limits are
 # the protocol entries' renal_adjustment (7.1: CLcr 30-50 30 mg; 15 to under 30
 # 30 mg if given; 2.4: CLcr under 15 contraindicated).
+# Issue #4252: the same rule is applied to the in-stay anticoagulant order of a
+# stroke's antithrombotic plan (simulator daily loop, `with_reduced_dose`), so
+# the order and the discharge prescription give one dose. The 7.2 table was
+# re-read for that change (same edition): quinidine ("キニジン硫酸塩水和物") is
+# still absent from the drug catalog (clinosim/codes/data/drugs.yaml), so no
+# patient can take it and it is not listed. The reduced dose has no authored
+# text: it is rendered from `dose` like any other dose (structured FHIR dose,
+# the generated Japanese word order "30mg 経口 1日1回").
 dose_reductions:
   edoxaban:
     weight_kg_at_most: 60
     interacting_drugs: [verapamil, erythromycin, ciclosporin]
     dose: "30mg PO daily"
-    dose_text: {en: "30mg PO daily", ja: "30mg 1日1回 経口"}

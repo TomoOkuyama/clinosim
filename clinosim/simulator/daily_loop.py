@@ -1310,11 +1310,16 @@ def _apply_antithrombotic_plan(stay: _Stay, run: _Run, day: int) -> None:
     stroke) for a patient without an anticoagulant indication; for one with
     it, aspirin until the anticoagulant starts. A new agent goes through the
     drug-safety gate at once, so a contraindicated one is skipped (logged)
-    instead of given. Draws nothing."""
+    instead of given. A started agent gets the label's weight / interaction
+    dose (``dose_reductions``, Issue #4252) from the encounter's charted
+    weight and the home and running medications, the rule the discharge
+    prescription applies. Draws nothing."""
     if stay.protocol.antithrombotic_plan is None:
         return
     from clinosim.locale.free_text import localize_drug_name
+    from clinosim.modules.clinical_course.complication_actions import with_reduced_dose
     from clinosim.modules.order.engine import protocol_medication_orders
+    from clinosim.modules.population.encounter_anthropometry import encounter_weight_kg
     from clinosim.simulator.antithrombotic_plan import steps_for_day
 
     steps = steps_for_day(
@@ -1351,9 +1356,15 @@ def _apply_antithrombotic_plan(stay: _Stay, run: _Run, day: int) -> None:
                 )
             )
             continue
+        spec = with_reduced_dose(
+            step.spec,
+            lambda: encounter_weight_kg(stay.patient, stay.encounter_id, stay.admission_time, stay.country_key),
+            [*_home_medication_names(stay), *running_medication_names(run)],
+        )
+        count("antithrombotic_plan.dose_reduced", when=spec is not step.spec)
         new_orders.extend(
             protocol_medication_orders(
-                step.spec,
+                spec,
                 order_id=f"ORD-{stay.encounter_id}-ANTITHR-D{day}-{sanitize_id_token(drug, 8)}",
                 encounter_id=stay.encounter_id,
                 patient_id=stay.patient.patient_id,

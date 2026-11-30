@@ -23,7 +23,7 @@ from __future__ import annotations
 import functools
 import math
 import re
-from collections.abc import Iterable
+from collections.abc import Callable, Iterable
 from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Any
@@ -70,14 +70,20 @@ class SeverityRule(BaseModel):
 class DoseReduction(BaseModel):
     """A drug's reduced dose by patient state (Issue #3896): ``dose`` replaces
     the entry's dose when the body weight is at most ``weight_kg_at_most`` or
-    the patient takes one of ``interacting_drugs`` (catalog drug ids)."""
+    the patient takes one of ``interacting_drugs`` (catalog drug ids).
+
+    ``dose_text`` is empty (Issue #4252): the reduced dose is a dose string
+    like any other, so every path renders it from the structured dose (FHIR
+    ``doseAndRate``, the generated Japanese word order). The field stays only
+    because the discharge builder still reads it; an authored text there
+    would replace the generated one."""
 
     model_config = ConfigDict(extra="forbid", frozen=True)
 
     weight_kg_at_most: float = Field(gt=0)
     interacting_drugs: tuple[_Slug, ...] = ()
     dose: _Slug
-    dose_text: dict[_Slug, _Slug]
+    dose_text: dict[_Slug, _Slug] = Field(default_factory=dict)
 
 
 class StepDown(BaseModel):
@@ -465,6 +471,25 @@ def reduced_dose(drug_id: str, weight_kg: float | None, active_drugs: Iterable[s
         return rule.dose
     active = {drug_key(name) for name in active_drugs if name}
     return rule.dose if active & {drug_key(d) for d in rule.interacting_drugs} else None
+
+
+def with_reduced_dose(
+    entry: dict[str, Any], weight_kg: Callable[[], float | None], active_drugs: Iterable[str]
+) -> dict[str, Any]:
+    """``entry`` (a protocol drug entry) with the reduced dose of
+    ``dose_reductions`` when one applies (:func:`reduced_dose`; Issue #4252,
+    the in-stay order of a stroke's antithrombotic plan), else ``entry``
+    itself. The reduced entry carries no ``dose_text``: the authored text
+    describes the base dose, and the reduced dose is rendered from the dose
+    string. ``weight_kg`` is called only for a drug with a rule. Draws
+    nothing."""
+    drug_id = str(entry.get("drug_id") or "")
+    if dose_reduction_rule(drug_id) is None:
+        return entry
+    reduced = reduced_dose(drug_id, weight_kg(), active_drugs)
+    if reduced is None:
+        return entry
+    return {**{key: value for key, value in entry.items() if key != "dose_text"}, "dose": reduced}
 
 
 def step_down_candidates(action: str, country_key: str) -> list[dict[str, Any]]:
