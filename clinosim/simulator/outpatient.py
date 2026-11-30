@@ -1296,7 +1296,17 @@ def _simulate_outpatient_visit(
     )
     orders.extend(sedation_orders)
     chemo_procedures, chemo_orders, chemo_mars = chemo_cycle(
-        patient, spec, visit_type, encounter, visit_date, country, department_id, roster, rng, opd_nurse_id
+        patient,
+        spec,
+        visit_type,
+        encounter,
+        visit_date,
+        country,
+        department_id,
+        roster,
+        rng,
+        opd_nurse_id,
+        lab_results=lab_results,
     )
     procedures_list.extend(chemo_procedures)
     orders.extend(chemo_orders)

@@ -7,6 +7,7 @@ No other reader exists, so they live beside the driver rather than in a module.
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from datetime import datetime, timedelta
 
 import numpy as np
@@ -20,7 +21,7 @@ from clinosim.locale.loader import load_chronic_followup
 from clinosim.modules.order.engine import enrich_medication_order
 from clinosim.modules.staff.engine import StaffRoster, assign_staff
 from clinosim.simulator._outpatient_thresholds import OUTPATIENT_LAB_ORDER_OFFSET_MIN
-from clinosim.types.encounter import Encounter, Order, OrderStatus, OrderType
+from clinosim.types.encounter import Encounter, Order, OrderResult, OrderStatus, OrderType
 from clinosim.types.patient import PatientProfile
 
 
@@ -30,6 +31,30 @@ def radiation_therapy_code(country: str) -> str:
 
     cfg = load_chronic_followup().get("_radiation_therapy") or {}
     return str(country_procedure_code(country, {"k-codes": cfg.get("jp_code"), "cpt": cfg.get("us_code")}) or "")
+
+
+def _calvert_amount(
+    patient: PatientProfile,
+    auc: float,
+    encounter: Encounter,
+    visit_date: datetime,
+    at: datetime,
+    country: str,
+    lab_results: Sequence[OrderResult],
+) -> tuple[float, str] | None:
+    """``(mg, "mg")`` of a target-AUC dose (carboplatin "AUC5") given at ``at``:
+    the Calvert dose for the Cockcroft-Gault clearance from the visit's
+    creatinine (Issue #4292). ``None`` when no clearance can be estimated (no
+    creatinine resulted, a minor). Draws no randomness."""
+    from clinosim.modules.order.absolute_dose import calvert_dose
+    from clinosim.modules.renal.renal_antibiotic_dose import RenalDoseContext, creatinine_clearance
+
+    crcl = creatinine_clearance(patient, encounter.encounter_id, visit_date, at, RenalDoseContext(lab_results, country))
+    if crcl is None:
+        count("outpatient.chemo_cycle.calvert_dose.no_clearance")
+        return None
+    count("outpatient.chemo_cycle.calvert_dose")
+    return calvert_dose(auc, crcl), "mg"
 
 
 def chemo_cycle(
@@ -43,8 +68,12 @@ def chemo_cycle(
     roster: StaffRoster,
     rng: np.random.Generator,
     opd_nurse_id: str,
+    *,
+    lab_results: Sequence[OrderResult] = (),
 ) -> tuple[list, list[Order], list]:
-    """The chemo visit's procedure, per-cycle drug orders and administrations."""
+    """The chemo visit's procedure, per-cycle drug orders and administrations.
+    ``lab_results`` are the visit's results; a target-AUC dose reads its
+    creatinine (Issue #4292)."""
     procedures_list: list = []
     orders: list[Order] = []
 
@@ -167,11 +196,19 @@ def chemo_cycle(
             orders.append(_order)
             # Issue #2750: the administration records the absolute amount given
             # (per-m² dose x body surface area); the order keeps the prescribed dose.
-            from clinosim.modules.order.absolute_dose import absolute_dose
+            from clinosim.modules.order.absolute_dose import absolute_dose, target_auc
 
             _given = absolute_dose(
                 _order.dose_quantity, _order.dose_unit, patient.height_cm, patient.weight_kg, text=_dose
             )
+            # Issue #4292: a target AUC (carboplatin "AUC5") is given as the
+            # Calvert dose in mg; the order states that amount as its dose and
+            # keeps the prescribed target as its text.
+            _auc = target_auc(_dose)
+            if _auc is not None:
+                _given = _calvert_amount(patient, _auc, encounter, visit_date, _admin_time, country, lab_results)
+                if _given is not None:
+                    _order.dose_quantity, _order.dose_unit = _given
             if _oral_at_home:
                 # An oral regimen is dispensed at the visit and taken at home:
                 # the order is the record, there is no administration to chart.

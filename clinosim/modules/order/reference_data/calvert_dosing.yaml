@@ -1,0 +1,33 @@
+# Carboplatin dose from a target area under the curve (Issue #4292).
+#
+# A regimen writes carboplatin as a target AUC ("AUC5", chemo_regimens.yaml);
+# the amount given is the Calvert dose
+# (`clinosim.modules.order.absolute_dose.calvert_dose`):
+#   dose (mg) = target AUC x (min(GFR, gfr_cap_ml_min) + nonrenal_clearance_ml_min)
+# where GFR is the patient's Cockcroft-Gault creatinine clearance at the
+# visit (`renal_antibiotic_dose.creatinine_clearance`, from the cycle's
+# pre-treatment creatinine).
+#
+# Sources (read on 2026-12-01):
+#   - Formula: carboplatin injection US label (Apotex Corp., DailyMed set id
+#     1c275825-0275-4c73-b650-e4c1519f13b8, openFDA effective 2024-01-07),
+#     Dosage and Administration: "CALVERT FORMULA FOR CARBOPLATIN DOSING Total
+#     Dose (mg) = (target AUC) × (GFR + 25) Note: With the Calvert formula, the
+#     total dose of carboplatin is calculated in mg, not mg/m2". The label
+#     states no cap on the GFR.
+#   - Cap: FDA CDER "Carboplatin dosing" communication
+#     (http://www.fda.gov/AboutFDA/CentersOffices/OfficeofMedicalProductsandTobacco/CDER/ucm228974.htm,
+#     read from the Internet Archive copy of 2013-12-09): "If a patient's GFR
+#     is estimated based on serum creatinine measurements by the IDMS method,
+#     FDA recommends that physicians consider capping the dose of carboplatin
+#     for desired exposure (AUC) to avoid potential toxicity due to
+#     overdosing." ... "The maximum dose is based on a GFR estimate that is
+#     capped at 125 mL/min for patients with normal renal function. No higher
+#     estimated GFR values should be used."
+metadata:
+  kind: reference
+  name: calvert_dosing
+  source: "Carboplatin injection US label (DailyMed 1c275825-0275-4c73-b650-e4c1519f13b8); FDA CDER Carboplatin dosing communication (ucm228974)"
+
+nonrenal_clearance_ml_min: 25
+gfr_cap_ml_min: 125
