@@ -1,0 +1,16 @@
+# A warfarin start rises over its onset (Issue #4274): a JP pulmonary embolism,
+# whose admission orders start heparin and warfarin together. Warfarin's effect
+# on the INR rises linearly from none on the order day to full four days later
+# (observation reference data medication_effect_onset.yaml, the FDA label's
+# "peak anticoagulant effect may be delayed 72 to 96 hours"), so the INR
+# results of the first days lie between the patient's baseline and the
+# on-warfarin value. JP only: the US protocol starts enoxaparin and
+# rivaroxaban, no warfarin.
+id: warfarin_onset_ramp
+countries: [JP]
+disease: pulmonary_embolism
+severity: moderate
+archetype: smooth_recovery
+patient: {age: 72, sex: F}
+expect:
+  JP: [observation.medications_in_effect.in_onset]
