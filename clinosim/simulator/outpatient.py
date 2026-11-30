@@ -624,6 +624,36 @@ def _result_followup_labs(
     return orders, [r for r in lab_results if id(r) not in dropped]
 
 
+def _resume_held_medications(patient: PatientProfile, visit_date: datetime) -> None:
+    """Issue #4288: restart each held home medication whose restart is due at
+    this visit (``disease.discharge_holds.resumption_due``, the holding
+    protocol's ``resume`` rule): the drug with its home regimen becomes a
+    current medication again, so the renewal prescription carries it, and the
+    hold ends on the visit day with the outcome ``resumed``. A drug the
+    patient's active allergies rule out is not restarted (the hold stays
+    open). Draws nothing."""
+    import dataclasses
+
+    from clinosim.codes.drugs import drug_key
+    from clinosim.modules import drug_safety
+    from clinosim.modules.disease.discharge_holds import resumption_due
+
+    day = visit_date.date()
+    for hold in patient.held_medications:
+        if not resumption_due(hold, day, patient.chronic_conditions):
+            continue
+        med = hold.medication
+        if drug_safety.allergy_skip_verdict(med.drug_name, list(patient.allergies or [])) is not None:
+            count("held_medication.resume.allergy_blocked")
+            continue
+        taking = {drug_key(m.drug_name) for m in patient.current_medications if m.drug_name}
+        if drug_key(med.drug_name) not in taking:
+            patient.current_medications = [*patient.current_medications, dataclasses.replace(med)]
+        hold.ended_on = day
+        hold.outcome = "resumed"
+        count("held_medication.resumed")
+
+
 def _renewal_prescription(
     patient: PatientProfile, spec: dict, encounter: Encounter, visit_date: datetime
 ) -> PrescriptionRecord | None:
@@ -636,6 +666,8 @@ def _renewal_prescription(
     # PR both types silently landed with an empty route (100% of outpatient
     # rxopd-* MedicationRequest at JP p=200 seed=42).
     rx = None
+    if spec.get("prescriptions_renewed"):
+        _resume_held_medications(patient, visit_date)
     if spec.get("prescriptions_renewed") and patient.current_medications:
         # Issue #452 PR 3: readers now access `HomeMedication.drug_name` directly.
         # The `_normalize_home_medications` shim previously called here (PR 2)

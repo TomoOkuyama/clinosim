@@ -214,8 +214,8 @@ def _note_held_medications(person: Any, record: CIFPatientRecord, disease_id: st
     """Issue #4243: keep on the person the home medications the stay's protocol
     held at discharge, after ``person.current_medications`` took the discharge
     prescription. An open hold whose drug is a current medication again ends
-    on the discharge date; a home medication the protocol held off this
-    prescription (``disease.discharge_holds.held_home_medications``) is
+    on the discharge date (outcome ``prescribed``); a home medication the
+    protocol held off this prescription (``disease.discharge_holds.held_home_medications``) is
     recorded as held, unless an open hold already names the drug. A disease id
     without a protocol file holds nothing. Draws nothing."""
     from clinosim.codes.drugs import drug_key
@@ -230,6 +230,7 @@ def _note_held_medications(person: Any, record: CIFPatientRecord, disease_id: st
     for hold in person.held_medications:
         if hold.ended_on is None and drug_key(hold.medication.drug_name) in current:
             hold.ended_on = held_on
+            hold.outcome = "prescribed"
             count("held_medication.ended.prescribed")
     open_keys = {drug_key(h.medication.drug_name) for h in person.held_medications if h.ended_on is None}
     prescribed = [str(it.get("drug_name") or "") for it in rx.items if isinstance(it, dict)]
@@ -240,7 +241,13 @@ def _note_held_medications(person: Any, record: CIFPatientRecord, disease_id: st
         if drug_key(med.drug_name) in open_keys:
             continue
         person.held_medications.append(
-            HeldMedication(medication=med, held_on=held_on, encounter_id=enc.encounter_id, reason=disease_id)
+            HeldMedication(
+                medication=med,
+                held_on=held_on,
+                encounter_id=enc.encounter_id,
+                reason=disease_id,
+                admitted_on=enc.admission_datetime.date() if enc.admission_datetime else None,
+            )
         )
         open_keys.add(drug_key(med.drug_name))
         count("held_medication.recorded")

@@ -6,9 +6,10 @@ home anticoagulant held after an intracerebral hemorrhage used to leave the
 record without a trace. The write-back of the stay now keeps it as a held
 medication (the drug and its home regimen, the date of the discharge, the
 holding protocol and the encounter), shared by the person and every cached
-profile; it is not a current medication, so no visit renews it. The hold ends
-when the drug is a current medication again: a later discharge prescription
-that carries it, or a later year's profile that derives it again.
+profile; it is not a current medication, so no visit renews it. A later
+discharge prescription that carries the drug ends the hold (outcome
+``prescribed``); the restart by rule and the yearly profile are covered by
+``test_held_anticoagulant_restart_4288.py`` (Issue #4288).
 """
 
 from __future__ import annotations
@@ -17,9 +18,7 @@ from datetime import date, datetime
 
 import pytest
 
-from clinosim.locale.loader import load_demographics
 from clinosim.modules.output.cif_writer import cif_record_dict
-from clinosim.simulator._setup import _activate_cached_person
 from clinosim.simulator.helpers import _deactivate_to_layer1
 from clinosim.types.encounter import Encounter, EncounterType, PrescriptionRecord
 from clinosim.types.output import CIFPatientRecord
@@ -84,7 +83,11 @@ def test_a_protocol_held_home_anticoagulant_is_recorded_as_held() -> None:
     assert [m.drug_name for m in person.current_medications] == ["Atorvastatin"]
     (held,) = person.held_medications
     assert held == HeldMedication(
-        medication=APIXABAN, held_on=date(2025, 8, 8), encounter_id="ENC-T-4243-1", reason="hemorrhagic_stroke"
+        medication=APIXABAN,
+        held_on=date(2025, 8, 8),
+        encounter_id="ENC-T-4243-1",
+        reason="hemorrhagic_stroke",
+        admitted_on=date(2025, 8, 4),
     )
     assert held.ended_on is None
     profile = cache[(person.person_id, 2025)]
@@ -112,7 +115,7 @@ def test_a_later_discharge_that_prescribes_the_drug_ends_the_hold() -> None:
         person, "atrial_fibrillation_rvr", [STATIN_ITEM, APIXABAN_ITEM], enc="ENC-T-4243-2", discharge=later
     )
     (held,) = person.held_medications
-    assert held.ended_on == date(2025, 11, 2)
+    assert (held.ended_on, held.outcome) == (date(2025, 11, 2), "prescribed")
 
 
 def test_a_drug_held_again_keeps_its_first_hold_date() -> None:
@@ -123,35 +126,6 @@ def test_a_drug_held_again_keeps_its_first_hold_date() -> None:
     )
     (held,) = person.held_medications
     assert (held.held_on, held.reason, held.ended_on) == (date(2025, 8, 8), "hemorrhagic_stroke", None)
-
-
-def test_a_later_profile_that_derives_the_drug_again_ends_the_hold() -> None:
-    """The yearly profile derives the home medications of the chronic
-    conditions again (atrial fibrillation: an anticoagulant); a held drug it
-    puts back is no longer held, from the first day of that year."""
-    person = _person(["I48.91"])
-    person.current_medications = []
-    demo = load_demographics("US")
-    cache: dict = {}
-    profile = None
-    for i in range(1, 40):
-        person.person_id = f"T-4243-{i:03d}"
-        profile = _activate_cached_person(person, as_of_year=2026, patient_cache=cache, master_seed=42, demo=demo)
-        derived = [m for m in profile.current_medications if m.drug_name in ("Apixaban", "Warfarin")]
-        if derived:
-            break
-    assert profile is not None and derived
-    drug = derived[0]
-    person.held_medications = [
-        HeldMedication(medication=drug, held_on=date(2025, 8, 8), encounter_id="E1", reason="hemorrhagic_stroke"),
-        HeldMedication(medication=STATIN, held_on=date(2025, 8, 8), encounter_id="E1", reason="hemorrhagic_stroke"),
-    ]
-    profile = _activate_cached_person(person, as_of_year=2026, patient_cache={}, master_seed=42, demo=demo)
-    ended = {h.medication.drug_name: h.ended_on for h in profile.held_medications}
-    assert profile.held_medications == person.held_medications
-    assert ended[drug.drug_name] == date(2026, 1, 1)
-    if not any(m.drug_name == "Atorvastatin" for m in profile.current_medications):
-        assert ended["Atorvastatin"] is None
 
 
 def test_cif_writes_the_held_list_only_when_there_is_one() -> None:

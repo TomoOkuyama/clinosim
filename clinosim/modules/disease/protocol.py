@@ -716,6 +716,49 @@ class AntithromboticPlanSpec(BaseModel):
     by_country: dict[str, AntithromboticCountryPlan] = Field(min_length=1)
 
 
+class HoldResumeSpec(BaseModel):
+    """``resume`` of a ``medication_holds`` entry (Issue #4288): a home drug
+    the entry held at discharge is restarted at the first outpatient visit at
+    least ``after_days`` after the first day of the stay, for a patient with a
+    chronic condition of the ``indication`` group (``codes/data/valuesets.yaml``,
+    a patient condition group). Read by
+    ``disease.discharge_holds.resumption_due``."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    after_days: int = Field(gt=0)
+    indication: str = Field(min_length=1)
+
+    @model_validator(mode="after")
+    def _indication_is_a_patient_condition_group(self) -> HoldResumeSpec:
+        from clinosim.codes.valuesets import patient_condition_names
+
+        if self.indication not in patient_condition_names():
+            raise ValueError(f"resume.indication {self.indication!r} is not a patient condition group")
+        return self
+
+
+class MedicationHoldSpec(BaseModel):
+    """One ``medication_holds`` entry of a protocol: the drugs held on
+    admission (and at discharge with ``applies_at_discharge``), the reason,
+    and, for a discharge hold, an optional ``resume`` rule (Issue #4288). The
+    protocol keeps the entries as the plain dicts its readers use; each one is
+    validated against this model at load."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    drugs: list[str] = Field(min_length=1)
+    reason: str = Field(min_length=1)
+    applies_at_discharge: bool = False
+    resume: HoldResumeSpec | None = None
+
+    @model_validator(mode="after")
+    def _resume_needs_a_discharge_hold(self) -> MedicationHoldSpec:
+        if self.resume is not None and not self.applies_at_discharge:
+            raise ValueError("a medication hold with a resume rule must apply at discharge")
+        return self
+
+
 class DiseaseProtocol(BaseModel):
     """Loaded disease protocol from YAML. Validated by Pydantic."""
 
@@ -844,6 +887,15 @@ class DiseaseProtocol(BaseModel):
         _validate_complication_treatments(self.disease_id, self.course_archetypes)
         if self.antithrombotic_plan is not None:
             _validate_antithrombotic_plan(self.disease_id, self.antithrombotic_plan, self.drugs, self.severity)
+        return self
+
+    @model_validator(mode="after")
+    def _medication_holds_are_valid(self) -> DiseaseProtocol:
+        """Every ``medication_holds`` entry is a :class:`MedicationHoldSpec`
+        (an unknown key or a malformed ``resume`` rule raises at load, Issue
+        #4288); the entries stay plain dicts for their readers."""
+        for hold in self.medication_holds:
+            MedicationHoldSpec.model_validate(hold)
         return self
 
 
