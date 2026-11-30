@@ -2601,6 +2601,11 @@
 <td><code>modules/clinical_course/complication_actions.py::with_reduced_dose</code> (<code>reduced_dose</code>), called by <code>simulator/daily_loop.py::_apply_antithrombotic_plan</code>; data <code>complication_actions.yaml</code> (<code>dose_reductions</code>)</td>
 <td><code>tests/unit/simulator/test_inpatient_edoxaban_reductions_4252.py</code></td>
 </tr>
+<tr>
+<td>The admission drug-safety gate resolves a pair rule the same way (Issue #4258): an admission order of the kept class (an anticoagulant, the VTE prophylaxis a protocol orders on admission included) is not checked against a home medication of the rule's other side (<code>drug_safety.drugs_yielding_to</code> over the seed of the pass, the home medications). Once that order is accepted, the home drug leaves: its home-medication continuation order is not placed (wherever it stands in the pass) and the hold is logged once per drug as an admission <code>hold</code> with the rule's <code>yield_stop.reason</code> at the admission time, no hospital day (<code>drug_safety.yield_stop_entry</code>, re-typed). When the order is rejected for another rule the home drug is continued. Two admission orders of the pass are checked against each other as before (the later one is avoided); only a home medication yields. The discharge prescription keeps the anticoagulant and drops the NSAID (<code>discharge_reconciliation_keeps</code>). Draws nothing.</td>
+<td><code>simulator/medication_pipeline.py::apply_drug_safety_gate_to_orders</code>, <code>_hold_leaving_continuations</code>, <code>_log_admission_yield_hold</code></td>
+<td><code>tests/unit/simulator/test_admission_anticoagulant_holds_nsaid_4258.py</code></td>
+</tr>
 </tbody>
 </table>
 <h2 id="4-administrations">4. Administrations<a class="headerlink" href="#4-administrations" title="Permanent link">&para;</a></h2>
