@@ -3122,6 +3122,10 @@
 <td><code>clinosim/modules/metabolic/ketoacidosis_transition.py</code> <code>ketoacidosis_subcutaneous_orders(protocol_drugs, *, country_key, encounter_id, patient_id, attending_id, day, day_start, home_meds, weight_kg)</code></td>
 <td>改善した糖尿病ケトアシドーシスの病日開始時点の皮下基礎インスリンのオーダー (プロトコルに基礎インスリンの項目がなければ None)。オーダーの配置と点滴の終了は呼び出し側が行う (Issue #4186)。</td>
 </tr>
+<tr>
+<td><code>clinosim/modules/order/stop_marker.py</code> <code>stop_marker_order(drug_name, *, stops_order_id, stop_reason, ...)</code> / <code>STOP_REASONS</code></td>
+<td>中止マーカーを書く: <code>DISCONTINUE: &lt;drug&gt;</code> オーダーを作る唯一の関数。id (合併症の理由なら合併症保留の id) と型付きの中止イベント <code>Order.stops_order_id</code> (止める投与中のオーダー) と <code>Order.stop_reason</code> (<code>STOP_REASONS</code> のキー) を書く。両方とも必須で、未知の理由は例外になる (Issue #4180)。</td>
+</tr>
 </tbody>
 </table>
 <h2 id="8-fhir-の組み立て-layer-4">8. FHIR の組み立て (Layer 4)<a class="headerlink" href="#8-fhir-の組み立て-layer-4" title="Permanent link">&para;</a></h2>

@@ -3277,6 +3277,10 @@
 <td><code>clinosim/modules/metabolic/ketoacidosis_transition.py</code> <code>ketoacidosis_subcutaneous_orders(protocol_drugs, *, country_key, encounter_id, patient_id, attending_id, day, day_start, home_meds, weight_kg)</code></td>
 <td>The subcutaneous basal-insulin order of a resolved diabetic ketoacidosis at the start of the day (None when the protocol lists no basal entry); the caller places it and ends the infusions (Issue #4186).</td>
 </tr>
+<tr>
+<td><code>clinosim/modules/order/stop_marker.py</code> <code>stop_marker_order(drug_name, *, stops_order_id, stop_reason, ...)</code> / <code>STOP_REASONS</code></td>
+<td>Writing a stop marker: the one builder of a <code>DISCONTINUE: &lt;drug&gt;</code> order, with its id (a complication-hold id for a complication reason) and the typed stop event <code>Order.stops_order_id</code> (the running order it stops) and <code>Order.stop_reason</code> (a key of <code>STOP_REASONS</code>); both are required and an unknown reason raises (Issue #4180).</td>
+</tr>
 </tbody>
 </table>
 <h2 id="8-fhir-building-layer-4">8. FHIR building (Layer 4)<a class="headerlink" href="#8-fhir-building-layer-4" title="Permanent link">&para;</a></h2>

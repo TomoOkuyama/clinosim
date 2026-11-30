@@ -2870,6 +2870,11 @@
 <td><code>modules/order/discontinue_flip.py::enrich_discontinue_flip</code>、<code>modules/order/medication_course.py::medication_courses_in_time_order</code></td>
 <td><code>tests/unit/modules/order/test_stop_flip_time_order_4195.py</code></td>
 </tr>
+<tr>
+<td>中止マーカーは、止めるオーダーとその理由を型付きの CIF フィールドに持つ (Issue #4180)。<code>Order.stops_order_id</code> はマーカーを書く時点でその薬剤を投与中のオーダー (上の投与コースのビューの <code>running_order</code> を、その時点の入院のオーダーに対して求めたもの。その薬剤のコースの最後のオーダー)、<code>Order.stop_reason</code> は文ではなくキーで、<code>archetype_switch</code> (病態経過の <code>stop:</code> エントリ)、<code>antithrombotic_plan</code> (脳卒中の抗血栓療法計画)、<code>complication_hold</code> または <code>complication_stop</code> (合併症の中止 action。<code>complication_actions.yaml</code> のその action の <code>stop_reason</code>。<code>interaction_yield</code> は、併用規則により開始薬に譲って中止する薬剤、Issue #4249。合併症保留の id 標識は理由から決まる)。マーカーはすべて一つの関数が作り、その関数は両フィールドを必須とし、未知の理由を拒否する。<code>stops_order_id</code> が空になるのは、その薬剤のオーダーがまだ一つも投与中でないときだけである: 出血で保留する予定の VTE 予防薬は、入院のループの後に予防投与の enricher がオーダーする。ほかのオーダーでは両フィールドとも空。マーカーの文言・id・時刻は変わらず、まだどの読み手もこのフィールドを使わない (中止の反映、投与コースのビュー、ナラティブはマーカーの薬剤名で照合する)。乱数は引かない。</td>
+<td><code>modules/order/stop_marker.py::stop_marker_order</code>、<code>STOP_REASONS</code>。書き手 <code>simulator/daily_loop.py</code> (<code>_stop_archetype_medications</code>、<code>_apply_antithrombotic_plan</code>)、<code>modules/clinical_course/complication_handlers/stop_orders.py::complication_stop_orders</code>。フィールド <code>types/encounter.py::Order</code></td>
+<td><code>tests/unit/modules/order/test_typed_stop_event_4180.py</code></td>
+</tr>
 </tbody>
 </table>
 <h2 id="6-退院処方と在宅薬">6. 退院処方と在宅薬<a class="headerlink" href="#6-退院処方と在宅薬" title="Permanent link">&para;</a></h2>
