@@ -2749,6 +2749,11 @@
 <td><code>clinosim/locale/ordinal.py::ordinal_suffix</code> (規則は <code>locale/shared/ordinal_suffixes.yaml</code>)</td>
 <td><code>tests/unit/locale/test_ordinal_suffix_3701.py</code></td>
 </tr>
+<tr>
+<td>検査値の推移 (経過記録の主要検査の経過、LLM の検査推移コンテキスト) は、2 つの結果を当日の基準範囲で比べる (Issue #4280)。いま H の値が前回より低い (または L で前回より高い) なら、前回の値も当日の範囲で同じ側に外れていたので、前回のより軽いフラグは別の範囲によるものであり、2 つのフラグは同じとみなす。方向は値に従う (H で低下、L で上昇: 改善)。ワルファリンの中止・保留の後に下がる PT-INR (中止日は治療域、翌日は一般の基準範囲で判定) は「主要検査は改善傾向 (PT-INR 2.0 → 1.6)」/ "Key labs improving (PT-INR 2.0 → 1.6)" となり、増悪とは書かない。新たに H へ上がった値、新たに L へ下がった値は従来どおり増悪である。</td>
+<td><code>clinosim/modules/document/narrative/lab_timeseries.py::_classify_direction</code></td>
+<td><code>tests/unit/modules/document/narrative/test_lab_trend_across_ranges_4280.py</code></td>
+</tr>
 </tbody>
 </table>
 <h2 id="4-本書の対象外">4. 本書の対象外<a class="headerlink" href="#4-本書の対象外" title="Permanent link">&para;</a></h2>

@@ -3142,6 +3142,10 @@
 <td><code>clinosim/modules/renal/renal_antibiotic_dose.py</code> <code>apply_renal_dose_at_placement(order, patient, admission_time, first_dose_at, context)</code> / <code>has_renal_dose_rule(order, country)</code>; <code>clinosim/modules/order/mar.py</code> <code>earliest_dose_time(order, admission_time, dose_floor=None)</code></td>
 <td>静注抗菌薬の腎機能による用量を、オーダーを出した時点で初回投与 (そのオーダーの最も早い投与時刻) について決める。オーダーが実際に投与する用量を記すようにするため (Issue #4179)。その時点までにクレアチニンの結果が無いとき、添付文書が初回量を固定しているときは、MAR の初回投与時の判断に任せる。</td>
 </tr>
+<tr>
+<td><code>clinosim/modules/observation/engine.py</code> <code>medications_being_given(medications)</code></td>
+<td>作用中の一覧のうち、その日にまだ投与している薬の項目 (中止後の washout 中の薬を除く): 検査の治療域を決める薬 (Issue #4280)。</td>
+</tr>
 </tbody>
 </table>
 <h2 id="8-fhir-の組み立て-layer-4">8. FHIR の組み立て (Layer 4)<a class="headerlink" href="#8-fhir-の組み立て-layer-4" title="Permanent link">&para;</a></h2>

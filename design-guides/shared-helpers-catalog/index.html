@@ -3297,6 +3297,10 @@
 <td><code>clinosim/modules/renal/renal_antibiotic_dose.py</code> <code>apply_renal_dose_at_placement(order, patient, admission_time, first_dose_at, context)</code> / <code>has_renal_dose_rule(order, country)</code>; <code>clinosim/modules/order/mar.py</code> <code>earliest_dose_time(order, admission_time, dose_floor=None)</code></td>
 <td>Deciding the renal dose of an intravenous antibiotic when the order is placed, for its first dose (the earliest time a dose of the order is given), so the order states the dose that is given (Issue #4179); left to the MAR's first-dose decision when no creatinine was resulted by then or the label fixes the first dose.</td>
 </tr>
+<tr>
+<td><code>clinosim/modules/observation/engine.py</code> <code>medications_being_given(medications)</code></td>
+<td>The entries of an in-effect list whose drug is still being given on the day (a drug in its washout after a stop dropped): the medications that set a lab's therapeutic range (Issue #4280).</td>
+</tr>
 </tbody>
 </table>
 <h2 id="8-fhir-building-layer-4">8. FHIR building (Layer 4)<a class="headerlink" href="#8-fhir-building-layer-4" title="Permanent link">&para;</a></h2>

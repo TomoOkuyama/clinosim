@@ -2514,6 +2514,11 @@
 <td><code>observation/engine.py</code> (<code>_stop_day</code>, <code>remaining_effect_after_stop</code>, <code>medications_in_effect</code>)</td>
 <td><code>tests/unit/observation/test_admission_hold_in_effect_4270.py</code></td>
 </tr>
+<tr>
+<td>A PT-INR is judged against the warfarin therapeutic range only while warfarin is being given (Issue #4280). The drug's effect on the value and the range the value is judged by are two decisions: over the washout after a stop or an admission hold the drug stays in the in-effect list (the INR falls gradually), but from the day after the stop day it is listed as in washout (<code>MedicationsInEffect.in_washout</code>) and no longer sets the therapeutic range, so the falling INR is judged against the general reference range (H, not L against the therapeutic range). The stop day itself keeps the range (its INR carries the full effect, and the simulator may not yet hold that day's stop when it results the morning labs). A running course, a patient on warfarin without a stop, and a course begun again after the stop keep the therapeutic range. The CIF flag and the FHIR reference range and interpretation read the same decision through <code>therapeutic_range</code>.</td>
+<td><code>observation/engine.py</code> (<code>medications_being_given</code>, <code>therapeutic_range</code>; type <code>types/medication_course.py::MedicationsInEffect</code>)</td>
+<td><code>tests/unit/observation/test_judged_range_after_stop_4280.py</code></td>
+</tr>
 </tbody>
 </table>
 <h2 id="3-identity-and-panels">3. Identity and panels<a class="headerlink" href="#3-identity-and-panels" title="Permanent link">&para;</a></h2>
