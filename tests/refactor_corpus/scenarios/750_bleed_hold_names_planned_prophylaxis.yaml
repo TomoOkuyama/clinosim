@@ -1,0 +1,14 @@
+# A bleed hold of the planned VTE prophylaxis names the order it stops (Issue
+# #4299): a man of 71 admitted for a moderate acute kidney injury bleeds from
+# uremic platelet dysfunction on day 3, before any anticoagulant is ordered.
+# The hold of the planned prophylaxis is written in the stay's loop with no
+# order to name; the prophylaxis enricher places the prophylaxis order (US
+# enoxaparin, JP heparin) and names it on the marker, and the stop flip stops
+# that order at the marker's time.
+id: bleed_hold_names_planned_prophylaxis
+disease: acute_kidney_injury
+severity: moderate
+patient: {age: 71, sex: M}
+force_complications: [{name: bleeding_uremic_platelet_dysfunction, day: 3}]
+expect:
+  all: [complication.stop_markers.hold_anticoagulation, prophylaxis.hold_marker.named_order]
