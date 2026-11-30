@@ -194,6 +194,7 @@ def apply_vital_holds(
             mar.drug_name, mar.scheduled_datetime, latest.systolic_bp, windows
         )
         if reason:
+            count("drug_safety.vital_hold.applied")
             mar.status, mar.hold_reason, mar.actual_datetime = "held", reason, None
 
 
@@ -383,6 +384,7 @@ def _generate_home_medication_orders(
         # annotation. The hold is logged for the reconciliation.
         action = renal_medication_rules().get(med_key) if has_renal_impairment else None
         if action == "hold":
+            count("drug_safety.admission_hold.renal")
             _log_disease_medication_hold(
                 patient,
                 encounter_id=encounter_id,
