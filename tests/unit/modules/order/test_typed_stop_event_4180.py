@@ -215,6 +215,7 @@ def test_every_stop_action_declares_a_complication_reason() -> None:
     reasons = {name: spec.stop_reason for name, spec in complication_action_rules().stop_actions.items()}
     assert reasons == {
         "hold_anticoagulation": "complication_hold",
+        "hold_antithrombotics": "complication_hold",  # Issue #4295: an intracranial bleed
         "stop_interacting_nsaid": "complication_stop",
         "stop_offending_antibiotic": "complication_stop",
     }

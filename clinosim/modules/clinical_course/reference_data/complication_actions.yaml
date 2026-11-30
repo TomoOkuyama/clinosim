@@ -260,6 +260,27 @@ treatment_actions:
 # and logged: `complication_actions.complication_stopped_antibiotics`).
 #   hold_anticoagulation       a bleed holds the running anticoagulants, and the
 #                              planned VTE prophylaxis (`planned_prophylaxis`).
+#   hold_antithrombotics       (Issue #4295) an intracranial bleed (the hemorrhagic
+#                              transformation of a cerebral infarction) holds every
+#                              running anticoagulant and antiplatelet at its onset,
+#                              whichever path started it (a complication's
+#                              therapeutic heparin and its oral follow-on, the
+#                              stroke plan's agents, a home drug): the protocol's
+#                              own decision `hemorrhagic_transformation_detected ->
+#                              hold_all_antithrombotics` (cerebral_infarction.yaml
+#                              `trigger_orders`). Sources read 2026-12-01: US heparin
+#                              label (openFDA, set id
+#                              02fb700d-a28c-4d45-b78d-382dc0d5986c, 5.6): "If the
+#                              coagulation test is unduly prolonged or if hemorrhage
+#                              occurs, discontinue heparin promptly"; US clopidogrel
+#                              label (openFDA, set id
+#                              0078fb3d-3595-4ae1-a059-1d5e81c879cf, 4.1):
+#                              "contraindicated in patients with active pathological
+#                              bleeding such as peptic ulcer or intracranial
+#                              hemorrhage". The planned VTE prophylaxis is not held
+#                              here (no `planned_prophylaxis`): whether a
+#                              prophylactic dose continues after the bleed is a
+#                              separate decision that needs its own source.
 #   stop_offending_antibiotic  C. difficile colitis: the inciting antibiotic is
 #                              stopped. IDSA/SHEA 2017: "Discontinue therapy with
 #                              the inciting antibiotic agent(s) as soon as
@@ -299,6 +320,10 @@ stop_actions:
     classes: [anticoagulant]
     intent: complication_anticoagulant_hold
     planned_prophylaxis: true
+    stop_reason: complication_hold
+  hold_antithrombotics:
+    classes: [anticoagulant, antiplatelet]
+    intent: complication_antithrombotic_hold
     stop_reason: complication_hold
   stop_interacting_nsaid:
     classes: [nsaid]
