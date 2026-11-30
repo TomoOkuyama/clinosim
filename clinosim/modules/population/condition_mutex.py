@@ -38,6 +38,8 @@ from __future__ import annotations
 from collections.abc import Sequence
 from typing import Any
 
+from clinosim.fired_counters import count
+
 #: Depressive episode, single — subsumed by F33.
 F32_CODE = "F32"
 
@@ -65,9 +67,11 @@ def apply_depression_mutex(chronic_conditions: list[str]) -> None:
         for code in (F32_CODE, F33_CODE):
             if code in chronic_conditions:
                 chronic_conditions.remove(code)
+                count("population.condition_mutex.dropped")
         return
     if F33_CODE in chronic_conditions and F32_CODE in chronic_conditions:
         chronic_conditions.remove(F32_CODE)
+        count("population.condition_mutex.dropped")
 
 
 #: Type 2 diabetes mellitus without complications — redundant once the
@@ -102,7 +106,9 @@ def redundant_uncomplicated_diabetes_indices(chronic: Sequence[Any]) -> frozense
     codes = [_code_of(c) for c in chronic]
     if not any(is_complicated_diabetes_code(c) for c in codes):
         return frozenset()
-    return frozenset(i for i, c in enumerate(codes) if c.startswith(E11_UNCOMPLICATED_CODE))
+    redundant = frozenset(i for i, c in enumerate(codes) if c.startswith(E11_UNCOMPLICATED_CODE))
+    count("population.condition_mutex.redundant_at_emit", len(redundant))
+    return redundant
 
 
 def without_redundant_uncomplicated_diabetes(chronic: Sequence[Any]) -> list[Any]:
