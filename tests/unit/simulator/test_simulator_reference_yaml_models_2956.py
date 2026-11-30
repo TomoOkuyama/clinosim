@@ -16,7 +16,7 @@ from clinosim.simulator.adl_ceiling import AdlCeilingRules
 from clinosim.simulator.diagnosis_rules import DiagnosisRulesFile
 from clinosim.simulator.helpers import ChronicPropagationRules
 from clinosim.simulator.implied_chronic import ImpliedChronicPrevalence
-from clinosim.simulator.medication_pipeline import RenalMedicationRules, VasoactiveHoldRules
+from clinosim.simulator.medication_pipeline import RenalMedicationRules
 from clinosim.simulator.mixed_condition import MixedConditionRules
 from clinosim.simulator.oral_intake import OralIntakeRules
 from clinosim.simulator.outpatient_order_timing import OutpatientOrderTiming
@@ -40,7 +40,6 @@ _MODELS: dict[str, type[BaseModel]] = {
     "renal_medication_rules.yaml": RenalMedicationRules,
     "sleep_study.yaml": SleepStudyRules,
     "stroke_onset_to_arrival.yaml": StrokeOnsetRules,
-    "vasoactive_hold.yaml": VasoactiveHoldRules,
     "vasoactive_weaning.yaml": VasoactiveWeaningRules,
     "vasopressor_initiation.yaml": VasopressorInitiationRules,
 }
@@ -85,7 +84,6 @@ _NESTED: dict[str, Callable[[dict[str, Any]], None]] = {
     "renal_medication_rules.yaml": lambda d: d["renal_drugs"].update(metformin="hld"),
     "sleep_study.yaml": lambda d: d.update(abnormal_from="high"),
     "stroke_onset_to_arrival.yaml": lambda d: d["countries"]["us"].update(median_minute=155),
-    "vasoactive_hold.yaml": lambda d: d["held_classes"].append("antihypertensives"),
     "vasoactive_weaning.yaml": lambda d: d.update(stable_hours={"hours": 24}),
     "vasopressor_initiation.yaml": lambda d: d["fluid_drug_ids"].append({"drug": "normal_saline"}),
 }

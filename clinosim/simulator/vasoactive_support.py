@@ -2,7 +2,7 @@
 (Issue #3270).
 
 A vasopressor or inotrope (``trigger_classes`` of
-``reference_data/vasoactive_hold.yaml``) given as a continuous infusion runs
+drug_safety's ``vasoactive_hold.yaml``) given as a continuous infusion runs
 until the patient no longer needs it: at the start of a hospital day the
 running infusions stop together once the recorded pressures of the preceding
 window met the mean-arterial-pressure target and the patient is out of shock
@@ -23,8 +23,8 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from clinosim.codes.drugs import drug_ref
 from clinosim.datafiles import load_data_yaml
+from clinosim.modules.drug_safety.vasoactive_hold import is_vasoactive_infusion
 from clinosim.simulator._discharge_gate_thresholds import MAP_PULSE_PRESSURE_FRACTION
-from clinosim.simulator.medication_pipeline import is_vasoactive_infusion
 from clinosim.types.encounter import MedicationAdministration, Order, OrderStatus, VitalSignRecord
 
 

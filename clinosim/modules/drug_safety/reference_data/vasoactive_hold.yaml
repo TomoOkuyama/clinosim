@@ -1,6 +1,6 @@
 # Medications held while a vasopressor or inotrope infusion runs (Issue #3233).
 #
-# Read by clinosim/simulator/medication_pipeline.py (`vasoactive_hold_rules`,
+# Read by clinosim/modules/drug_safety/vasoactive_hold.py (`vasoactive_hold_rules`,
 # `vasoactive_infusions`, `vasoactive_hold_reason`) and applied in the
 # inpatient MAR (`_generate_mar`): a scheduled dose of a drug in
 # `held_classes` (catalog classes, codes/data/drugs.yaml, matched with their
