@@ -47,6 +47,11 @@ from clinosim.modules.output.fhir_r4.demographics.patient import patient_ref
 from clinosim.modules.output.fhir_r4.encounters.encounter import encounter_ref
 from clinosim.modules.output.fhir_r4.lib.common import _sha1_b64, display_entry
 from clinosim.modules.output.fhir_r4.lib.context import BundleContext
+from clinosim.modules.output.fhir_r4.lib.ed_reattribution import (
+    EncounterAttribution,
+    attributed_encounter_id,
+    encounter_attribution,
+)
 from clinosim.modules.output.fhir_r4.lib.fhir_time import to_fhir_instant
 from clinosim.modules.output.fhir_r4.lib.ids import (
     derive_opaque_id,
@@ -144,7 +149,7 @@ def _bb_document_references(ctx: BundleContext) -> list[dict[str, Any]]:
                 _o(doc, "document_id", ""),
             )
             continue
-        resource = _build_dref_from_clinical_doc(doc, narrative, patient_id, country)
+        resource = _build_dref_from_clinical_doc(doc, narrative, patient_id, country, encounter_attribution(ctx))
         if resource:
             # Issue #854 Bucket B (PR-document-reference): both the
             # lookup key AND the prior value are CIF-doc-id (pre-#854
@@ -192,8 +197,13 @@ def _build_prior_doc_chain(raw_docs: list[Any]) -> dict[str, str]:
     return prior
 
 
-def _build_dref_from_clinical_doc(doc: Any, narrative: Any, patient_id: str, country: str) -> dict[str, Any] | None:
+def _build_dref_from_clinical_doc(
+    doc: Any, narrative: Any, patient_id: str, country: str, attribution: EncounterAttribution | None = None
+) -> dict[str, Any] | None:
     """Build DocumentReference from a ClinicalDocument stub + its narrative.
+
+    Its ``context.encounter`` is the one ``attribution`` gives for the document
+    type (Issue #4193).
 
     ``narrative`` is the already-resolved ``doc["narrative"]`` subtree
     (extracted by ``_bb_document_references`` so this function stays
@@ -363,7 +373,11 @@ def _build_dref_from_clinical_doc(doc: Any, narrative: Any, patient_id: str, cou
     # Encounter context
     enc_id = _o(doc, "encounter_id", "")
     if enc_id:
-        context: dict[str, Any] = {"encounter": [encounter_ref(enc_id)]}
+        context: dict[str, Any] = {
+            "encounter": [
+                encounter_ref(attributed_encounter_id(attribution, enc_id, "DocumentReference", None, loinc_code))
+            ]
+        }
         period_start = _o(doc, "period_start", "")
         period_end = _o(doc, "period_end", "")
         if period_start and period_end:

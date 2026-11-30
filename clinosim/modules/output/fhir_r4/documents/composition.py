@@ -93,6 +93,11 @@ from clinosim.modules.output.fhir_r4.documents.referral_orgs import (
 from clinosim.modules.output.fhir_r4.encounters.encounter import encounter_ref, resolve_encounter_id
 from clinosim.modules.output.fhir_r4.lib.common import _escape_html, display_entry, dual_slot_concept
 from clinosim.modules.output.fhir_r4.lib.context import BundleContext
+from clinosim.modules.output.fhir_r4.lib.ed_reattribution import (
+    EncounterAttribution,
+    attributed_encounter_id,
+    encounter_attribution,
+)
 from clinosim.modules.output.fhir_r4.lib.fhir_time import derive_meta_last_updated
 from clinosim.modules.output.fhir_r4.lib.ids import derive_opaque_id
 from clinosim.modules.output.fhir_r4.lib.jp_profiles import (
@@ -592,6 +597,7 @@ def _bb_compositions(ctx: BundleContext) -> list[dict[str, Any]]:
                 country=ctx.country,
                 roster_map=ctx.roster_map,
                 encounter_index=enc_index,
+                attribution=encounter_attribution(ctx),
             )
         )
         # Track sampled external org for referral letters (JP-CLINS
@@ -633,6 +639,7 @@ def _build_composition(
     country: str,
     roster_map: dict[str, dict] | None = None,
     encounter_index: dict[str, dict[str, list[dict[str, str]]]] | None = None,
+    attribution: EncounterAttribution | None = None,
 ) -> dict[str, Any]:
     """Build one FHIR R4 Composition resource from a ClinicalDocument + its sections.
 
@@ -719,14 +726,26 @@ def _build_composition(
         # 直下(clinicaldocument 経由でない)ため、それらの dispatch path は
         # 変更せず(既存 profile は追加の意味を提供済み)。
         comp = _build_composition_generic(
-            doc, sections, lang, country=country, roster_map=roster_map, encounter_index=encounter_index
+            doc,
+            sections,
+            lang,
+            country=country,
+            roster_map=roster_map,
+            encounter_index=encounter_index,
+            attribution=attribution,
         )
         profs = comp.setdefault("meta", {}).setdefault("profile", [])
         if _CLINICALDOCUMENT_PROFILE not in profs:
             profs.append(_CLINICALDOCUMENT_PROFILE)
         return comp
     return _build_composition_generic(
-        doc, sections, lang, country=country, roster_map=roster_map, encounter_index=encounter_index
+        doc,
+        sections,
+        lang,
+        country=country,
+        roster_map=roster_map,
+        encounter_index=encounter_index,
+        attribution=attribution,
     )
 
 
@@ -738,8 +757,12 @@ def _build_composition_generic(
     country: str,
     roster_map: dict[str, dict] | None = None,
     encounter_index: dict[str, dict[str, list[dict[str, str]]]] | None = None,
+    attribution: EncounterAttribution | None = None,
 ) -> dict[str, Any]:
     """Locale-neutral Composition builder — used by non-JP-CLINS paths.
+
+    Its ``encounter`` is the one ``attribution`` gives for the document type
+    (an ED note or ED triage note of a via-ED stay: the ED bridge, Issue #4193).
 
     ``sections`` is the already-resolved ``doc["narrative"]["sections"]`` dict
     (extracted by ``_bb_compositions`` so this function stays narrative-shape
@@ -842,7 +865,9 @@ def _build_composition_generic(
     }
 
     if encounter_id:
-        res["encounter"] = encounter_ref(encounter_id)
+        res["encounter"] = encounter_ref(
+            attributed_encounter_id(attribution, encounter_id, "Composition", None, loinc_code or None)
+        )
         # CY7-11 (Chain-7): Composition.event — the clinical event(s) the
         # composition documents. For discharge summary / progress note /
         # H&P etc., this is the encounter the doc summarizes, with the
