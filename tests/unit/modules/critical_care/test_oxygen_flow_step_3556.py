@@ -37,6 +37,6 @@ def test_course_keeps_unrounded_flow_and_spo2_uses_it() -> None:
     on, flow, _device, spo2 = resolved[0]
     assert on and flow == 2.9
     assert round_oxygen_flow(flow) == 3.0
-    from clinosim.simulator.vitals_pipeline import spo2_on_oxygen
+    from clinosim.modules.critical_care.oxygen_therapy import spo2_on_oxygen
 
     assert spo2 == spo2_on_oxygen(85.0, 2.9, _S(), "pneumonia")

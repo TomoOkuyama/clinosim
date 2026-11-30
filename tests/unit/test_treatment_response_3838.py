@@ -65,7 +65,7 @@ def test_other_archetypes_are_untouched() -> None:
 
 
 def test_a_complication_inflammation_push_is_held_then_fades_at_the_resolution_rate() -> None:
-    from clinosim.simulator.sustained_complication import advance_holds, inflammation_push_hold
+    from clinosim.modules.clinical_course.sustained_complication import advance_holds, inflammation_push_hold
     from clinosim.types.clinical import PhysiologicalState
 
     rules = treatment_response_rules()

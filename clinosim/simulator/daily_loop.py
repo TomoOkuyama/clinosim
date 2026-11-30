@@ -47,6 +47,12 @@ from clinosim.modules.clinical_course.engine import (
     get_daily_directive,
     natural_recovery_directive,
 )
+from clinosim.modules.clinical_course.sustained_complication import (
+    SustainedHold,
+    advance_holds,
+    inflammation_push_hold,
+    start_holds,
+)
 from clinosim.modules.code_status.engine import airway_declined
 from clinosim.modules.critical_care.discharge_holds import on_ventilator_or_niv
 from clinosim.modules.critical_care.escalation import airway_escalation_needed, icu_escalation_needed, in_shock
@@ -173,7 +179,6 @@ from clinosim.simulator.oral_intake import (
     npo_reason_at,
     oral_intake_rules,
 )
-from clinosim.simulator.sustained_complication import SustainedHold, advance_holds, inflammation_push_hold, start_holds
 from clinosim.simulator.vasoactive_support import (
     hospital_day_start,
     stop_weaned_vasoactive_infusions,
@@ -1842,8 +1847,8 @@ def _drop_orders_after_death(stay: _Stay, run: _Run, day: int) -> None:
     """No order is placed after the death (Issue #4039): the day's escalation,
     archetype and medication-change orders of the death day's hospital day that
     are dated after the death time are removed. Draws nothing."""
+    from clinosim.modules.clinical_course.terminal_course import drop_orders_after_death
     from clinosim.simulator.inpatient import _planned_discharge_datetime
-    from clinosim.simulator.terminal_course import drop_orders_after_death
 
     drop_orders_after_death(run.orders, _planned_discharge_datetime(stay.admission_time, day + 1, 0))
 
@@ -1852,8 +1857,8 @@ def _record_terminal_course(stay: _Stay, run: _Run, day: int) -> None:
     """Issue #2985: the final hours before a death drawn today deteriorate
     (``terminal_course.apply_terminal_course``). The death time is the one
     the inpatient simulator records (00:mm after the last hospital day)."""
+    from clinosim.modules.clinical_course.terminal_course import apply_terminal_course, drop_results_after_death
     from clinosim.simulator.inpatient import _planned_discharge_datetime
-    from clinosim.simulator.terminal_course import apply_terminal_course, drop_results_after_death
 
     death_time = _planned_discharge_datetime(stay.admission_time, day + 1, 0)
     # Issue #3280: no lab result is timed after the death.

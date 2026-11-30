@@ -1,6 +1,6 @@
 """Oxygen therapy device selection thresholds (Issue #637).
 
-``clinosim/simulator/vitals_pipeline.py::_o2_for`` dispatches an
+``clinosim/modules/critical_care/oxygen_therapy.py::o2_for`` dispatches an
 oxygen-therapy device (nasal cannula / simple mask / non-rebreather)
 based on the patient's SpO2 severity band. Each band samples a flow
 rate from a bounded uniform distribution and picks the device from

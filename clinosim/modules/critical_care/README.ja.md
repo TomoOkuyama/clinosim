@@ -8,7 +8,8 @@
 複数ファイルと `daily_loop.py` に散らばっていたが、このモジュールに集約した
 (Issue #3995、設計 `docs/superpowers/specs/2026-11-28-modular-hooks-design.md` 3.2 節)。
 device モジュールの抜去規則は ICU 述語と酸素経過をここから読む (Issue #4000)。
-乱数は一切使わない。
+乱数を引くのは呼び出し側が渡す generator から引く `oxygen_therapy.o2_for` だけで、
+それ以外は乱数を使わない。
 
 ## Scope
 
@@ -23,15 +24,18 @@ device モジュールの抜去規則は ICU 述語と酸素経過をここか�
     `reference_data/icu_step_down.yaml`。
   - `escalation.py` — `airway_escalation_needed`, `in_shock`, `icu_escalation_needed`。
     `PhysiologicalState` の純関数で、6 つの定数は `_critical_care_thresholds.py`。
+  - `oxygen_therapy.py` — 室内気 SpO2 の 1 測定に対する酸素療法: 酸素を始める
+    目標値 (`o2_target`)、測定ごとの流量とデバイスの決定 (`o2_for`)、その流量での
+    記録 SpO2 (`spo2_on_oxygen`)。バイタルのループと終末期経過が呼ぶ
+    (`simulator/vitals_pipeline.py` から移した。Issue #4188)。
   - `_oxygen_therapy_thresholds.py` — 測定ごとの酸素デバイス選択の閾値
-    (`_<topic>_thresholds` の定数モジュール。`simulator/vitals_pipeline.py` が
-    import する。境界規則が許す例外)。
+    (`_<topic>_thresholds` の定数モジュール。`oxygen_therapy.py` が読む)。
 - **Out of scope**: 昇圧薬・強心薬の離脱と昇圧薬の開始 (`clinosim/simulator/` に残す。
   `vasoactive_support.py` は [`drug_safety`](../drug_safety/README.ja.md) の
   `is_vasoactive_infusion` を読む)、乳酸経過 (専用の移動まで
   [`renal`](../renal/README.ja.md) の AKI 対応と同じファイルに残す)、生理状態と
-  `perfusion_relative_to_baseline` ([`physiology`](../physiology/README.ja.md))、測定ごとの
-  酸素ディスパッチャ `_o2_for` と酸素下の SpO2 (`simulator/vitals_pipeline.py`)、
+  `perfusion_relative_to_baseline` ([`physiology`](../physiology/README.ja.md))、測定値を
+  引くバイタルのループ (`simulator/vitals_pipeline.py`)、
   これらを呼ぶ日次ループ (`simulator/daily_loop.py`)。
 
 ## Public API
@@ -65,12 +69,19 @@ from clinosim.modules.critical_care.discharge_holds import (  # 退院基準 (Is
     vasoactive_support_blocks_release,  # (on_support) -> bool
     vasoactive_support_keeps_at_ceiling,  # (on_support, los_ceiling, max_los, max_extension_days) -> bool
 )
+from clinosim.modules.critical_care.oxygen_therapy import (  # Issue #4188
+    o2_target,                 # (disease_id) -> 酸素を始める室内気 SpO2 (COPD 増悪は 88、それ以外は 92)
+    o2_for,                    # (spo2, disease_id, rng) -> (on, flow, device)。目標未満で rng.uniform を 1 回引く
+    spo2_on_oxygen,            # (room_air_spo2, flow, state, disease_id) -> その流量で記録する SpO2
+)
 ```
 
 ## 決定論
 
-該当なし — 乱数を引かない。測定ごとの酸素の抽選は呼び出し側が行い、
-`OxygenCourse.resolve` に渡す。seed offset は登録しない。
+seed を導出せず、seed offset も登録しない。乱数を引くのは `oxygen_therapy.o2_for` だけで、
+目標未満の測定について呼び出し側が渡す generator (バイタルのループでは入院のストリーム、
+死亡時は終末期経過のサブストリーム) から流量を `rng.uniform` で 1 回引き、それ以外は
+引かない。呼び出し側はその結果を `OxygenCourse.resolve` に渡す。それ以外は乱数を使わない。
 
 ## 依存
 
@@ -78,6 +89,8 @@ from clinosim.modules.critical_care.discharge_holds import (  # 退院基準 (Is
 - `clinosim.fired_counters` — `count` (リファクタリング証明用のカウンタ)。
 - `clinosim.modules.physiology.engine` — `perfusion_relative_to_baseline`
   (`escalation.in_shock`)。
+- `clinosim.modules.observation.oxygenation` — `SPO2_HYPOXEMIA_TRIGGER`、
+  `SPO2_SEVERE_HYPOXEMIA` (`oxygen_therapy.py`、Issue #4188)。
 - `clinosim.types.clinical` — `PhysiologicalState`。
 - `pydantic` — 規則モデル (`extra="forbid"`、frozen)。
 
@@ -105,6 +118,7 @@ clinosim/modules/critical_care/
   icu_step_down.py                  日ごとの ICU 水準の支持と退室日
   escalation.py                     airway_escalation_needed, in_shock, icu_escalation_needed
   discharge_holds.py                人工呼吸と昇圧薬・強心薬の退院基準 (Issue #4142)
+  oxygen_therapy.py                 o2_target, o2_for, spo2_on_oxygen: 1 測定の酸素療法 (Issue #4188)
   _critical_care_thresholds.py      判定の 6 定数
   _oxygen_therapy_thresholds.py     酸素デバイス選択の閾値
   reference_data/
@@ -122,8 +136,8 @@ clinosim/modules/critical_care/
 | Consumer | Where | Role |
 |---|---|---|
 | 入院日次ループ | [`clinosim/simulator/daily_loop.py`](../../simulator/daily_loop.py) | 日々の生理更新後の気道・ICU 述語、昇圧薬の判断のための `in_shock`、測定を通した酸素経過、抜管と NIV の規則、ICU 退室の記録。 |
-| 終末期経過 | [`clinosim/simulator/terminal_course.py`](../../simulator/terminal_course.py) | 死亡直前の測定の酸素経過。 |
-| バイタル pipeline | [`clinosim/simulator/vitals_pipeline.py`](../../simulator/vitals_pipeline.py) | 測定ごとの酸素経過、人工呼吸器・NIV への書き換え、酸素の閾値。 |
+| 終末期経過 | [`clinical_course/terminal_course.py`](../clinical_course/terminal_course.py) | 死亡直前の測定の酸素経過と `oxygen_therapy`。 |
+| バイタル pipeline | [`clinosim/simulator/vitals_pipeline.py`](../../simulator/vitals_pipeline.py) | 測定ごとの酸素経過と `oxygen_therapy`、人工呼吸器・NIV への書き換え。 |
 | 不明病名の経路 | [`clinosim/simulator/unknown_condition.py`](../../simulator/unknown_condition.py) | 入院の測定を通した `OxygenCourse`。 |
 | デバイス抜去 | [`clinosim/modules/device/device_removal.py`](../device/device_removal.py) | `icu_escalation_needed` と人工呼吸・NIV の規則。 |
 | 退院基準 | [`clinical_course/discharge_criteria.py`](../clinical_course/discharge_criteria.py) | `DISCHARGE_CRITERIA` の人工呼吸と昇圧薬・強心薬の項目 (`discharge_holds.py`)。日次ループは人工呼吸のフラグを `on_ventilator_or_niv` で求める (Issue #4142)。 |

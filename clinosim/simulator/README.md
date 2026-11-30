@@ -126,6 +126,7 @@ Concrete consequences:
 - `clinosim.modules.clinical_course.complication_handlers.treatment` (Issue #4185) — the treatment / stop step is handler 20 (`TREATMENT`): `daily_loop._apply_complications` now makes one `run_complication_handlers(event, actions)` call (the `before` / `after` split, `_treat_complication`, `_stop_complication_drugs` and `_start_complication_treatment` are gone), and `_StayComplicationActions` also implements `patient`, `admission_time`, `lab_results`, `active_complications`, `principal_icd_code`, `encounter_weight_kg` (over `population.encounter_anthropometry.encounter_weight_kg`), `creatinine_clearance` (over `renal.renal_antibiotic_dose.creatinine_clearance`) and `gate_medication_orders_against` (over `medication_pipeline.apply_drug_safety_gate_to_orders`; `gate_medication_orders` adds the home medications and calls it).
 - `clinosim.modules.order.mar` (Issue #4206) — `generate_mar`, the daily MAR (moved from `medication_pipeline.py`), called by `daily_loop._run_daily_loop`, `daily_loop.chart_new_orders` and `unknown_condition._simulate_unknown_condition`.
 - `clinosim.modules.order.medication_course` (Issue #4187) — `running_order` and `has_placed_order`, the stay's running-order questions over `run.orders` (they replace the removed private `_running_order` and `_running_drug`); `_StayComplicationActions.still_running` is `running_order(...) is not None` and `_StayComplicationActions.running` is `has_placed_order`.
+- `clinosim.modules.clinical_course.sustained_complication` and `clinosim.modules.clinical_course.terminal_course` (Issue #4188) — the sustained complication holds (`SustainedHold`, `start_holds`, `advance_holds`, `inflammation_push_hold`, read by `daily_loop`) and the terminal course before an in-hospital death (`apply_terminal_course`, `drop_results_after_death`, `drop_orders_after_death`, called by `daily_loop._record_terminal_course` and `_drop_orders_after_death`), moved from `simulator/`; `vitals_pipeline` reads `o2_for`, `o2_target` and `spo2_on_oxygen` from `clinosim.modules.critical_care.oxygen_therapy`, and the seven `TERMINAL_*` constants left `_daily_loop_thresholds.py` for `clinical_course/_clinical_course_thresholds.py`.
 
 ## Constants and configuration
 
@@ -162,9 +163,6 @@ clinosim/simulator/
   _dispatch.py           hospital-event dispatch + overlap handling
                          (`_dispatch_hospital_events`)
   daily_loop.py          per-day loop extracted from engine
-  terminal_course.py     final hours before an in-hospital death: terminal
-                         state + the last 12 h of vitals follow it (Issue #2985);
-                         no lab order or result is timed after the death (Issue #3280)
   hospital_ops.py        hospital operations orchestration
   inpatient.py           inpatient encounter simulator
   outpatient.py          outpatient encounter simulator
@@ -188,11 +186,6 @@ clinosim/simulator/
                          hospital day 1-3 when recognised late), and its onset axes
                          returned to baseline over the days after treatment starts
                          (Issue #3392)
-  sustained_complication.py  a complication's `sustained_state`: an effect on a state variable
-                         held while its driver lasts (DIC consumption follows the septic
-                         inflammation), full for `full_days` then fading to a release
-                         point; the complication's `monitoring_labs` are drawn meanwhile;
-                         no RNG (Issue #3827)
   vasopressor_initiation.py  starts a vasopressor from the recorded mean arterial
                          pressure (low despite fluids) instead of a fixed day
                          (Issue #3332)

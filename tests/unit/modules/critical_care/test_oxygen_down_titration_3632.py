@@ -7,7 +7,7 @@ from datetime import datetime, timedelta
 import pytest
 
 from clinosim.modules.critical_care.oxygen_course import OxygenCourse, oxygen_course_rules
-from clinosim.simulator.vitals_pipeline import o2_target
+from clinosim.modules.critical_care.oxygen_therapy import o2_target
 
 pytestmark = pytest.mark.unit
 

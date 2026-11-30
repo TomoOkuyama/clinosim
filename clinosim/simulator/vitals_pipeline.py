@@ -5,7 +5,7 @@ changes. Groups the 5 per-day physiological-observation producers plus
 their supporting frozensets into a single topic-owned module.
 
 The functions here consume the master RNG in a specific order (the
-`_generate_vitals` inner `_emit` closure calls `_o2_for` and `avpu_from_state`
+`_generate_vitals` inner `_emit` closure calls `o2_for` and `avpu_from_state`
 which draw from the same RNG). Extraction preserves the byte-neutral
 contract: no reordering, no logic changes, only a name move.
 
@@ -21,7 +21,9 @@ from `unknown_condition.py::_simulate_unknown_condition`):
 Internal helpers (kept private to this module):
 
 * ``_make_raw`` — a thin wrapper around ``derive_observed_vitals``.
-* ``_o2_for`` — the SpO2 → oxygen-therapy dispatcher.
+
+The SpO2 → oxygen-therapy dispatcher ``o2_for``, ``o2_target`` and
+``spo2_on_oxygen`` live in ``clinosim.modules.critical_care.oxygen_therapy``.
 
 Supporting sets:
 
@@ -46,20 +48,8 @@ import numpy as np
 
 from clinosim import determinism
 from clinosim.fired_counters import count
-from clinosim.modules.critical_care._oxygen_therapy_thresholds import (
-    O2_COPD_SPO2_CAP,
-    O2_MODERATE_FLOW_LPM_MAX,
-    O2_MODERATE_FLOW_LPM_MIN,
-    O2_NASAL_CANNULA_FLOW_MAX_LPM,
-    O2_NON_REBREATHER_FLOW_MIN_LPM,
-    O2_REFRACTORY_SHUNT_FACTOR,
-    O2_SEVERE_FLOW_LPM_MAX,
-    O2_SEVERE_FLOW_LPM_MIN,
-    O2_SPO2_CAP,
-    O2_SPO2_GAIN_PER_LPM,
-    SPO2_TARGET_COPD,
-)
 from clinosim.modules.critical_care.oxygen_course import OxygenCourse, oxygen_course_rules, round_oxygen_flow
+from clinosim.modules.critical_care.oxygen_therapy import o2_for, o2_target, spo2_on_oxygen
 from clinosim.modules.disease.acuity import CRITICAL_MONITORING_DISEASES
 from clinosim.modules.observation.avpu import avpu_from_state
 from clinosim.modules.observation.fluid_balance import (
@@ -81,7 +71,6 @@ from clinosim.modules.observation.fluid_balance_model import (
     urine_mean_ml,
     weight_scale,
 )
-from clinosim.modules.observation.oxygenation import SPO2_HYPOXEMIA_TRIGGER, SPO2_SEVERE_HYPOXEMIA
 from clinosim.modules.observation.pediatric_ranges import age_in_completed_months
 from clinosim.modules.observation.ventricular_rate import VentricularRateCourse
 from clinosim.modules.observation.vitals_thresholds import (
@@ -415,18 +404,13 @@ def _make_raw(state, patient, vit_time, rng, ventricular_rate: VentricularRateCo
     )
 
 
-def o2_target(disease_id: str) -> float:
-    """Room-air SpO2 below which oxygen starts (88% for a COPD exacerbation)."""
-    return SPO2_TARGET_COPD if disease_id == "copd_exacerbation" else SPO2_HYPOXEMIA_TRIGGER
-
-
 def resolve_oxygen(
     course: OxygenCourse,
     readings: list[tuple[int, datetime, float, tuple[bool, float | None, str]]],
     state,
     disease_id: str,
 ) -> dict[int, tuple[bool, float | None, str, float]]:
-    """Run ``readings`` (key, time, room-air SpO2, per-reading ``_o2_for``
+    """Run ``readings`` (key, time, room-air SpO2, per-reading ``o2_for``
     draw) through ``course`` in time order: key -> (on, flow, device, SpO2
     recorded). The draws were already made, so no stream moves (Issue #3469)."""
     target = o2_target(disease_id)
@@ -507,35 +491,6 @@ def lower_consciousness_from(
             vitals[i] = replace(v, consciousness_level=new_level)
 
 
-def _o2_for(spo2, disease_id, rng):
-    """Return (on_o2, flow, device) for a room-air SpO2 reading.
-
-    Oxygen starts only below the target (92%; 88% for COPD exacerbation) and is
-    weaned as the room-air SpO2 recovers (Issue #2083). Previously every
-    respiratory / heart-failure patient received oxygen at every round.
-    """
-    target = o2_target(disease_id)
-    if spo2 >= target:
-        return False, None, ""
-    if spo2 < SPO2_SEVERE_HYPOXEMIA and disease_id != "copd_exacerbation":
-        flow = float(rng.uniform(O2_SEVERE_FLOW_LPM_MIN, O2_SEVERE_FLOW_LPM_MAX))
-        device = "non-rebreather" if flow >= O2_NON_REBREATHER_FLOW_MIN_LPM else "simple_mask"
-    else:
-        flow = float(rng.uniform(O2_MODERATE_FLOW_LPM_MIN, O2_MODERATE_FLOW_LPM_MAX))
-        device = "nasal_cannula" if flow <= O2_NASAL_CANNULA_FLOW_MAX_LPM else "simple_mask"
-    return True, flow, device
-
-
-def spo2_on_oxygen(room_air_spo2: float, flow: float, state, disease_id: str) -> float:
-    """SpO2 recorded on supplemental oxygen (Issue #2083): the room-air value
-    plus a flow-proportional rise, reduced in shunt physiology (high
-    ``oxygenation_impairment``); COPD is titrated to the 88-92% band."""
-    impairment = getattr(state, "oxygenation_impairment", 0.0)
-    gain = flow * O2_SPO2_GAIN_PER_LPM * (1.0 - impairment * O2_REFRACTORY_SHUNT_FACTOR)
-    cap = O2_COPD_SPO2_CAP if disease_id == "copd_exacerbation" else O2_SPO2_CAP
-    return max(room_air_spo2, min(cap, room_air_spo2 + gain))
-
-
 def oxygen_saturation_for_lab(course: OxygenCourse, when: datetime, state, disease_id: str) -> float | None:
     """The arterial saturation a blood gas drawn at ``when`` should reflect while
     the stay is on oxygen or the ventilator (Issue #3649): the noise-free
@@ -604,7 +559,7 @@ def _generate_vitals(
 
     ``oxygen`` is the stay's oxygen course (Issue #3469): the on / off state,
     device and flow carry across the readings and days; without one the day
-    starts on room air. The per-reading ``_o2_for`` draws are still made, so
+    starts on room air. The per-reading ``o2_for`` draws are still made, so
     the RNG stream is the same with or without it.
 
     ``ventricular_rate`` is the stay's ventricular-rate course of an
@@ -670,7 +625,7 @@ def _generate_vitals(
         if "spo2" in fields:
             # The draw is consumed here; the oxygen state it feeds is resolved
             # in time order once the day's readings are all made (below).
-            o2_draws.append((len(vitals), time, raw["spo2"], _o2_for(raw["spo2"], disease_id, rng)))
+            o2_draws.append((len(vitals), time, raw["spo2"], o2_for(raw["spo2"], disease_id, rng)))
         # Issue #911: preserve master-rng consumption for downstream
         # determinism (call avpu_from_state and discard) but return the per-day
         # stable AVPU. See the ``_stable_day_avpu`` derivation above.

@@ -5,7 +5,7 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
-from clinosim.simulator.vitals_pipeline import _o2_for, spo2_on_oxygen
+from clinosim.modules.critical_care.oxygen_therapy import o2_for, spo2_on_oxygen
 from clinosim.types.clinical import PhysiologicalState
 
 pytestmark = pytest.mark.unit
@@ -14,14 +14,14 @@ pytestmark = pytest.mark.unit
 def test_no_oxygen_at_target_even_for_respiratory_disease() -> None:
     rng = np.random.default_rng(1)
     for disease in ("bacterial_pneumonia", "copd_exacerbation", "heart_failure_exacerbation"):
-        assert _o2_for(95.0, disease, rng) == (False, None, "")
+        assert o2_for(95.0, disease, rng) == (False, None, "")
 
 
 def test_oxygen_below_target_and_copd_target_is_lower() -> None:
     rng = np.random.default_rng(1)
-    assert _o2_for(90.0, "bacterial_pneumonia", rng)[0]
-    assert not _o2_for(90.0, "copd_exacerbation", rng)[0]
-    assert _o2_for(86.0, "copd_exacerbation", rng)[0]
+    assert o2_for(90.0, "bacterial_pneumonia", rng)[0]
+    assert not o2_for(90.0, "copd_exacerbation", rng)[0]
+    assert o2_for(86.0, "copd_exacerbation", rng)[0]
 
 
 def test_oxygen_raises_recorded_spo2() -> None:

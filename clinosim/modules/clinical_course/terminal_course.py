@@ -23,12 +23,7 @@ from datetime import datetime, timedelta
 
 from clinosim import determinism
 from clinosim.fired_counters import count
-from clinosim.modules.critical_care.oxygen_course import OxygenCourse, oxygen_course_rules, round_oxygen_flow
-from clinosim.modules.observation.avpu import avpu_from_state
-from clinosim.modules.observation.pediatric_ranges import age_in_completed_months
-from clinosim.modules.physiology.engine import derive_observed_vitals
-from clinosim.seeding import terminal_course_seed
-from clinosim.simulator._daily_loop_thresholds import (
+from clinosim.modules.clinical_course._clinical_course_thresholds import (
     TERMINAL_CONSCIOUSNESS_MIN,
     TERMINAL_OBSERVATION_GAP_HOURS,
     TERMINAL_OBSERVATION_MINUTES_BEFORE_DEATH,
@@ -37,7 +32,12 @@ from clinosim.simulator._daily_loop_thresholds import (
     TERMINAL_VOLUME_MAX,
     TERMINAL_WINDOW_HOURS,
 )
-from clinosim.simulator.vitals_pipeline import _o2_for, o2_target, spo2_on_oxygen
+from clinosim.modules.critical_care.oxygen_course import OxygenCourse, oxygen_course_rules, round_oxygen_flow
+from clinosim.modules.critical_care.oxygen_therapy import o2_for, o2_target, spo2_on_oxygen
+from clinosim.modules.observation.avpu import avpu_from_state
+from clinosim.modules.observation.pediatric_ranges import age_in_completed_months
+from clinosim.modules.physiology.engine import derive_observed_vitals
+from clinosim.seeding import terminal_course_seed
 from clinosim.types.clinical import PhysiologicalState
 from clinosim.types.encounter import Order, OrderResult, OrderStatus, OrderType, VitalSignRecord
 from clinosim.types.patient import PatientProfile
@@ -99,7 +99,7 @@ def apply_terminal_course(
         if spo2 is not None:
             # The draw is consumed here; the oxygen state it feeds is resolved
             # in time order after the loop (Issue #3469).
-            draws.append((len(rewritten), record.timestamp, raw["spo2"], _o2_for(raw["spo2"], disease_id, rng)))
+            draws.append((len(rewritten), record.timestamp, raw["spo2"], o2_for(raw["spo2"], disease_id, rng)))
             states[len(rewritten)] = state
             spo2 = round(raw["spo2"], 1)
             on_o2, flow, device = False, None, ""

@@ -4,9 +4,9 @@ from __future__ import annotations
 
 import pytest
 
+from clinosim.modules.clinical_course.sustained_complication import advance_holds, start_holds
 from clinosim.modules.disease.protocol import load_disease_protocol
 from clinosim.modules.physiology.engine import derive_lab_values
-from clinosim.simulator.sustained_complication import advance_holds, start_holds
 from clinosim.types.clinical import PhysiologicalState
 
 
@@ -83,10 +83,10 @@ def test_clamped_hold_does_not_over_release() -> None:
 
 
 def test_every_sustained_state_and_monitoring_lab_in_the_disease_yaml_is_valid() -> None:
+    from clinosim.modules.clinical_course.sustained_complication import sustained_specs
     from clinosim.modules.disease.protocol import load_all_disease_protocols
     from clinosim.modules.observation.order_routing import lab_order_targets
     from clinosim.modules.physiology.engine import canonical_state_vars
-    from clinosim.simulator.sustained_complication import sustained_specs
 
     checked = 0
     for disease_id, protocol in load_all_disease_protocols().items():

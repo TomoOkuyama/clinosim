@@ -34,7 +34,9 @@ vector に適用する日次 `StateChangeDirective` を評価し、疾患スコ�
   `build_complication`, `complication_names`, `normalized_complications`,
   `normalize_complication`)、合併症のコード化した診断 (`complication_dx.py`)、
   意識レベル低下の持続から導出するせん妄 (`delirium.py`。Issue #3991, #3519, #3673)と、合併症トークンの表示ラベル
-  (`complication_labels.py`、Issue #3992)。
+  (`complication_labels.py`、Issue #3992)。合併症の持続効果
+  (`sustained_complication.py`) と院内死亡直前の終末期経過 (`terminal_course.py`)。
+  `clinosim/simulator/` から移した (Issue #4188)。
 - **Out of scope**: state vector 意味論 + coupling
   ([`clinosim.modules.physiology`](../physiology/README.ja.md))、disease
   YAML schema 本体
@@ -96,7 +98,7 @@ from clinosim.modules.clinical_course.delirium import (
 from clinosim.modules.clinical_course.complication_entry import (
     validate_complication_entries,   # (disease_id, entries, *, source="") -> None — プロトコルの合併症ブロックの形の fail-loud check。entries は変更しない (Issue #4138)
     ComplicationEntry,               # 合併症ブロック 1 件のモデル (extra="forbid"、strict。入れ子は ComplicationDetection / ComplicationRiskFactor / SustainedEffectSpec)
-    SustainedEffectSpec,             # `sustained_state` 1 件のモデル (simulator/sustained_complication.py が読む)
+    SustainedEffectSpec,             # `sustained_state` 1 件のモデル (sustained_complication.py が読む)
 )
 from clinosim.modules.clinical_course.complication_actions import (  # simulator/ から移動 (Issue #4145)。乱数なし
     complication_action_rules,       # () -> ComplicationActionRules (reference_data/complication_actions.yaml)
@@ -133,6 +135,19 @@ from clinosim.modules.clinical_course.complication_handlers.stop_orders import (
     complication_stop_orders,        # (ctx, day, complication, action, onset) -> list[Order] — 中止 action の DISCONTINUE マーカー (返すだけで入院には加えない)
     log_anticoagulation_withhold,    # (ctx, regimen_action, onset, reason_key, complication, blocker, stopped_on_day) -> None — 見送った抗凝固薬を safety-skip ログに記録する
     localize_complication_name,      # (complication, lang) -> str — 指示の意図文や記録に書く合併症の表示名
+)
+from clinosim.modules.clinical_course.sustained_complication import (  # simulator/ から移動 (Issue #4188)、乱数を使わない
+    SustainedHold,                   # 合併症が保つ 1 つの状態変数の量 (spec, reference, held, days)
+    sustained_specs,                 # (complication) -> {変数: SustainedEffectSpec}。`sustained_state` の検証済みモデル
+    start_holds,                     # (complication, state) -> 発症時の {変数: SustainedHold}。clinical_course.sustained.started を数える
+    inflammation_push_hold,          # (level) -> 合併症が加える炎症の SustainedHold (Issue #3838)
+    advance_holds,                   # (state, holds) -> None — 1 日分: 各 hold を目標へ動かし、解除済みを除く。clinical_course.sustained.advanced を数える
+)
+from clinosim.modules.clinical_course.terminal_course import (  # simulator/ から移動 (Issue #4188)
+    terminal_state,                  # (state) -> 死亡時の状態 (どの軸も終末期の境界より良くならない)
+    apply_terminal_course,           # (vitals, state_history, patient, *, disease_id, encounter_id, death_time, stay_oxygen=None) -> None — 最期の数時間。seeding.terminal_course_seed を使う
+    drop_results_after_death,        # (orders, lab_results, death_time) -> None — 死亡後の検査オーダー・結果を置かない (Issue #3280)
+    drop_orders_after_death,         # (orders, death_time) -> None — 死亡後にどのオーダーも置かない (Issue #4039)
 )
 ```
 
@@ -190,6 +205,7 @@ from clinosim.modules.clinical_course.complication_handlers.stop_orders import (
 - `clinosim.modules.clinical_course.complication_handlers.stop_orders` (Issue #4184) — `clinosim.modules.prophylaxis.engine` (`dvt_regimen`、遅延 import)、`clinosim.modules.order.stop_marker` (`is_stop_marker`、`make_stop_marker`、`make_stop_order_id`)、`clinosim.modules.clinical_course.complication_actions` (`complication_action_rules`、`complication_note_entry`、`treatment_candidates`)、`clinosim.modules.clinical_course.complication_labels` (`complication_label`、遅延 import)、`clinosim.modules._shared` (`COMPLICATION_ANTICOAGULATION_WITHHELD_RULE`)、`clinosim.codes.drugs` (`drug_classes`、`get_drug`、`protocol_drug_name`、`same_drug`)、`clinosim.countries` (`country_code`)、`clinosim.locale.free_text` (`localize_drug_name`)、`clinosim.locale.i18n` (`t`)、`clinosim.fired_counters` (`count`)、`clinosim.types.encounter` (`Order`, `OrderStatus`, `OrderType`)、`clinosim.types.drug_safety` (`SafetySkipEntry`、context)。
 - `clinosim.modules.clinical_course.complication_handlers.treatment` (Issue #4185) — `clinosim.modules.clinical_course.complication_actions` (`complication_action_rules`、`complication_note_entry`、`declares_withheld_anticoagulation`、`dose_reduction_rule`、`has_recurrence_risk`、`is_intracranial_hemorrhage`、`is_therapeutic_anticoagulant_order`、`oral_switch_start`、`reduced_dose`、`renal_decision`、`step_down_candidates`、`stop_actions_of`、`stop_parenteral_course_at`、`treatment_actions_of`、`treatment_candidates`、`treatment_severity`)、`clinosim.modules.clinical_course.complication_handlers.stop_orders` (`complication_stop_orders`、`localize_complication_name`、`log_anticoagulation_withhold`)、`clinosim.modules.order.engine` (`protocol_medication_orders`、遅延 import)、`clinosim.modules.order.stop_marker` (`is_stop_marker`、`stopped_drug`)、`clinosim.modules._shared` (`COMPLICATION_TREATMENT_ORDER_ID_MARKER`、`sanitize_id_token`)、`clinosim.codes.drugs` (`drug_classes`、`protocol_drug_name`)、`clinosim.locale.free_text` (`localize_drug_name`)、`clinosim.locale.i18n` (`t`)、`clinosim.fired_counters` (`count`)、`clinosim.seeding` (`complication_treatment_seed`、変更なし)、`clinosim.types.encounter` (`Order`, `OrderStatus`, `OrderType`)、`clinosim.types.patient` (`PatientProfile`、context)。
 - `clinosim.modules.clinical_course.complication_handlers` (Issue #4183) — `clinosim.modules.critical_care.oxygen_course` (`oxygen_course_rules`、NIV 開始のアクション)、`clinosim.modules.clinical_course.complication_actions` (`airway_actions_of`)、`clinosim.codes.drugs` (`has_drug`)、`clinosim.fired_counters` (`count`)、`clinosim.seeding` (`text_seed`)、`clinosim.types.encounter` (`Order`, `OrderStatus`, `OrderType`)。
+- `clinosim.modules.clinical_course.sustained_complication` と `clinosim.modules.clinical_course.terminal_course` (Issue #4188) — `clinosim.modules.clinical_course.complication_entry` (`SustainedEffectSpec`)、`clinosim.modules.clinical_course.engine` (`treatment_response_rules`、遅延 import)、`clinosim.modules.physiology.engine` (`apply_state_delta`, `derive_observed_vitals`)、`clinosim.modules.critical_care.oxygen_course` (`OxygenCourse`, `oxygen_course_rules`, `round_oxygen_flow`)、`clinosim.modules.critical_care.oxygen_therapy` (`o2_for`, `o2_target`, `spo2_on_oxygen`)、`clinosim.modules.observation.avpu` (`avpu_from_state`)、`clinosim.modules.observation.pediatric_ranges` (`age_in_completed_months`)、`clinosim.modules.clinical_course._clinical_course_thresholds` (7 つの `TERMINAL_*` 定数)、`clinosim.determinism` (`default_rng`)、`clinosim.seeding` (`terminal_course_seed`)、`clinosim.fired_counters` (`count`)、`clinosim.types.clinical` (`PhysiologicalState`)、`clinosim.types.encounter` (`Order`, `OrderResult`, `OrderStatus`, `OrderType`, `VitalSignRecord`)、`clinosim.types.patient` (`PatientProfile`)。
 
 ## 定数と設定
 
@@ -223,7 +239,8 @@ from clinosim.modules.clinical_course.complication_handlers.stop_orders import (
   Issue #637): `ARCHETYPE_PROBABILITY_DEFAULT` /
   `ARCHETYPE_WEIGHT_FLOOR` (archetype 確率欠落時の default と floor)、
   bump-day noise、合併症 default、診断有効度係数、自然回復 / 貧血 /
-  症状軸の回復率。
+  症状軸の回復率。終末期経過の 7 つの `TERMINAL_*` 定数 (終末期状態の境界と最後の観察、
+  Issue #2985。`simulator/_daily_loop_thresholds.py` から値を変えずに移した、Issue #4188)。
 - **合併症 risk factor 語彙**
   ([`complication_risk_conditions.py`](complication_risk_conditions.py)、
   Issue #2093): `PATIENT_CONDITIONS` (`codes/data/valuesets.yaml` の internal value set、severity modifier と共通)、`STATE_ALIASES`、
@@ -308,6 +325,8 @@ clinosim/modules/clinical_course/
                          乱数を引かない (Issue #4184)。
                          treatment.py: handler 20。中止 action、治療の指示、見送りを行い、
                          complication_treatment_seed で投与を記録する (Issue #4185)
+  sustained_complication.py          合併症の `sustained_state` と炎症の上乗せを原因が続く間保つ。乱数なし (Issue #3827, #3838, #4188)
+  terminal_course.py                 院内死亡直前の数時間と、死亡後のオーダー・結果を置かないこと (Issue #2985, #3280, #4039, #4188)
   reference_data/
     fallback_archetypes.yaml         built-in 6 archetype (trajectory + 確率)
     treatment_response.yaml          悪化型経過が反転する時点: 反応遅延日数と炎症の最小低下量
@@ -336,6 +355,7 @@ disease YAML (`clinosim/modules/disease/reference_data/`) に在る。
 | Daily loop | [`clinosim/simulator/daily_loop.py`](../../simulator/daily_loop.py) (`L21` 付近) | 入院日ごとに `get_daily_directive` → `compute_diagnosis_effectiveness` / `apply_diagnosis_modifier` → `natural_recovery_directive` を呼び、合算 directive を `physiology.update` に渡す。`ComplicationContext` 付きで `evaluate_complications` を呼ぶ。 |
 | 退院判定 | [`clinosim/simulator/daily_loop.py`](../../simulator/daily_loop.py) (`_run_daily_loop`) | 入院日ごとに `DischargeInputs` を 1 回作り、`DISCHARGE_CRITERIA` に対して `any(blocks_release)` / `any(keeps_at_ceiling)` を評価する (Issue #4142)。 |
 | 合併症アクション | [`clinosim/simulator/daily_loop.py`](../../simulator/daily_loop.py) (`_apply_complications`) | 発生した合併症ごとに、その `ComplicationActionContext` である `_StayComplicationActions` の上で `run_complication_handlers` を実行する (Issue #4183)。 |
+| 持続 hold と終末期経過 | [`clinosim/simulator/daily_loop.py`](../../simulator/daily_loop.py) (`_advance_state`, `_apply_complications`, `_record_terminal_course`, `_drop_orders_after_death`) | 入院の持続 hold を開始・前進させ、その日に死亡が決まったら終末期経過を適用し、死亡後のオーダーと結果を除く (Issue #4188)。 |
 | Disease-protocol integration | [`clinosim/modules/disease/protocol.py`](../disease/protocol.py) | 全 disease YAML に対し load 時に `validate_archetype_modifiers`、`validate_course_archetypes`、`validate_complication_risk_factors` を実行。 |
 | Complication block shape | [`clinosim/modules/disease/protocol.py`](../disease/protocol.py) | 全 disease YAML に対し load 時に `validate_complication_entries` を実行 (Issue #4138)。 |
 

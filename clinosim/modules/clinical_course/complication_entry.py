@@ -39,7 +39,7 @@ Probability = Annotated[float, Field(ge=0.0, le=1.0)]
 class SustainedEffectSpec(BaseModel):
     """One ``sustained_state`` entry of a complication: the amount of a state
     variable held while the complication's cause lasts (Issue #3827; applied by
-    ``simulator/sustained_complication.py``)."""
+    ``clinical_course/sustained_complication.py``)."""
 
     model_config = ConfigDict(extra="forbid", frozen=True)
 

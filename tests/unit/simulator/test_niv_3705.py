@@ -8,10 +8,10 @@ from types import SimpleNamespace
 import numpy as np
 import pytest
 
+from clinosim.modules.clinical_course.terminal_course import apply_terminal_course
 from clinosim.modules.critical_care.oxygen_course import OxygenCourse, oxygen_course_rules
 from clinosim.simulator import daily_loop as dl
 from clinosim.simulator.oral_intake import npo_reason_at
-from clinosim.simulator.terminal_course import apply_terminal_course
 from clinosim.simulator.vitals_pipeline import put_on_niv
 from clinosim.types.clinical import PhysiologicalState
 from clinosim.types.encounter import OrderStatus, OrderType, VitalSignRecord

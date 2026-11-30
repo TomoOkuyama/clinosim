@@ -18,9 +18,9 @@ disease-YAML `supportive_care` section.
 
 Historical shape of the CIF: only the 9 respiratory / cardiac diseases whose
 YAML included `{type: "O2", …}` produced an O2 Order. The vitals pipeline
-(`simulator/vitals_pipeline.py::_o2_for`) independently places any inpatient
-on supplemental O2 when SpO2 drops below the hypoxemia threshold — so
-patients with pyelonephritis, stroke, DKA, hip fracture, influenza, etc.
+(`simulator/vitals_pipeline.py`, through `critical_care/oxygen_therapy.py::o2_for`)
+independently places any inpatient on supplemental O2 when SpO2 drops below
+the hypoxemia threshold — so patients with pyelonephritis, stroke, DKA, hip fracture, influenza, etc.
 receive supplemental O2 in the vitals record without an accompanying Order.
 Restricting Procedure emission to encounters with an O2 Order missed ~34%
 of these episodes.

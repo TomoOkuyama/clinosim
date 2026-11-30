@@ -122,6 +122,7 @@ clinosim test-disease bacterial_pneumonia --archetype treatment_resistant -n 5
 - `clinosim.modules.clinical_course.complication_handlers.treatment` (Issue #4185) — 治療 / 中止の段階は handler 20 (`TREATMENT`) になった。`daily_loop._apply_complications` は `run_complication_handlers(event, actions)` を 1 回だけ呼ぶ (`before` / `after` の分割、`_treat_complication`、`_stop_complication_drugs`、`_start_complication_treatment` はなくなった)。`_StayComplicationActions` は `patient`、`admission_time`、`lab_results`、`active_complications`、`principal_icd_code`、`encounter_weight_kg` (`population.encounter_anthropometry.encounter_weight_kg` の上)、`creatinine_clearance` (`renal.renal_antibiotic_dose.creatinine_clearance` の上)、`gate_medication_orders_against` (`medication_pipeline.apply_drug_safety_gate_to_orders` の上。`gate_medication_orders` は在宅薬を加えてこれを呼ぶ) も実装する。
 - `clinosim.modules.order.mar` (Issue #4206) — `generate_mar`、日々の MAR (`medication_pipeline.py` から移動)。`daily_loop._run_daily_loop`、`daily_loop.chart_new_orders`、`unknown_condition._simulate_unknown_condition` が呼ぶ。
 - `clinosim.modules.order.medication_course` (Issue #4187) — `running_order` と `has_placed_order`。`run.orders` に対する入院中の実施中オーダーの問い (削除した非公開の `_running_order` と `_running_drug` に代わる)。`_StayComplicationActions.still_running` は `running_order(...) is not None`、`_StayComplicationActions.running` は `has_placed_order` である。
+- `clinosim.modules.clinical_course.sustained_complication` と `clinosim.modules.clinical_course.terminal_course` (Issue #4188) — 合併症の持続効果 (`SustainedHold`, `start_holds`, `advance_holds`, `inflammation_push_hold`。`daily_loop` が読む) と院内死亡直前の終末期経過 (`apply_terminal_course`, `drop_results_after_death`, `drop_orders_after_death`。`daily_loop._record_terminal_course` と `_drop_orders_after_death` が呼ぶ)。`simulator/` から移した。`vitals_pipeline` は `o2_for`, `o2_target`, `spo2_on_oxygen` を `clinosim.modules.critical_care.oxygen_therapy` から読み、7 つの `TERMINAL_*` 定数は `_daily_loop_thresholds.py` から `clinical_course/_clinical_course_thresholds.py` へ移った。
 
 ## 定数と設定
 
@@ -158,9 +159,6 @@ clinosim/simulator/
   _dispatch.py           病院イベント dispatch + 重複処理
                          (`_dispatch_hospital_events`)
   daily_loop.py          engine から抽出した per-day ループ
-  terminal_course.py     院内死亡の直前数時間: 終末期の状態と、それに沿う
-                         最終 12 時間の vitals (Issue #2985);
-                         死亡時刻より後の検査オーダー・結果は作らない (Issue #3280)
   hospital_ops.py        病院運用オーケストレーション
   inpatient.py           入院エンカウンターシミュレータ
   outpatient.py          外来エンカウンターシミュレータ
@@ -181,10 +179,6 @@ clinosim/simulator/
                          コード化し、その疾患プロトコルの入院時オーダーを入院の
                          オーダーに統合し (入院時から、遅れて認識した場合は病日 1-3 から)、
                          治療開始後の数日で発症時の生理軸を元に戻す (Issue #3392)
-  sustained_complication.py  合併症の `sustained_state`: 原因が続く間保たれる状態変数への効果
-                         (DIC の消費は敗血症の炎症に従う)。`full_days` の間は全量、その後は
-                         解除点へ向けて減衰。その間は合併症の `monitoring_labs` を採血。
-                         乱数なし (Issue #3827)
   vasopressor_initiation.py  記録された平均血圧が輸液後も低い場合に昇圧薬を開始する
                          (固定病日ではなく生理状態駆動, Issue #3332)
   discharge_rx.py        退院時処方ビルダー
