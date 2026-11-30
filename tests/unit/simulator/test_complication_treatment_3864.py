@@ -26,6 +26,7 @@ from clinosim.modules.clinical_course.complication_actions import (
     treatment_candidates,
 )
 from clinosim.modules.disease.protocol import load_disease_protocol
+from clinosim.modules.order.medication_course import running_order
 from clinosim.simulator import daily_loop as dl
 from clinosim.types.clinical import PhysiologicalState
 from clinosim.types.encounter import Order, OrderResult, OrderStatus, OrderType
@@ -293,7 +294,7 @@ def test_a_gi_bleed_orders_the_iv_ppi_and_a_stop_marker_for_each_running_anticoa
         MED_STOP_ORDER_ID_MARKER in o.order_id and COMPLICATION_HOLD_ORDER_ID_MARKER in o.order_id for o in stops
     )
     assert stops[0].ordered_datetime == ONSET_ORDER
-    assert dl._running_order(run.orders, "enoxaparin") is None
+    assert running_order(run.orders, "enoxaparin") is None
 
 
 def test_the_prophylaxis_drug_is_stopped_when_a_bleed_holds_it(monkeypatch) -> None:
@@ -336,7 +337,7 @@ def test_the_protocol_hold_order_of_a_dvt_patient_stops_the_treatment_anticoagul
     (treat,) = _meds(run, "anticoagulant")
     run.active_complications = set()
     _fire(monkeypatch, stay, run, "major_bleeding", ("hold_anticoagulation", "transfuse_if_needed"))
-    assert dl._running_order(run.orders, "rivaroxaban") is None
+    assert running_order(run.orders, "rivaroxaban") is None
     assert any(o.display_name == "DISCONTINUE: Rivaroxaban" for o in run.orders)
 
 
@@ -505,8 +506,8 @@ def test_the_offending_antibiotics_are_stopped_and_the_cdiff_agents_are_spared(m
     _fire(monkeypatch, stay, run, "c_diff_colitis", _CDIFF)
     stops = {o.display_name for o in run.orders if o.display_name.startswith("DISCONTINUE:")}
     assert stops == {"DISCONTINUE: Levofloxacin", "DISCONTINUE: Vancomycin"}
-    assert dl._running_order(run.orders, "metronidazole") is not None
-    assert dl._running_order(run.orders, "enoxaparin") is not None
+    assert running_order(run.orders, "metronidazole") is not None
+    assert running_order(run.orders, "enoxaparin") is not None
     # the IV vancomycin is stopped and the oral vancomycin is ordered after it
     assert [o.route for o in _meds(run, "antibiotic.glycopeptide") if o.order_id.startswith("ORD-E1-COMPTX")] == ["PO"]
 

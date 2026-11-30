@@ -14,6 +14,7 @@ import pytest
 
 from clinosim.codes.drugs import drug_classes
 from clinosim.modules.document.narrative._safety_skips import safety_skip_line
+from clinosim.modules.order.medication_course import running_order
 from clinosim.modules.order.supersede import drop_doses_after_stop
 from clinosim.simulator import daily_loop as dl
 from clinosim.types.encounter import MedicationAdministration, Order, OrderStatus, OrderType
@@ -76,7 +77,7 @@ def test_the_anticoagulant_is_ordered_and_the_nsaid_stopped(monkeypatch, country
     assert stop.display_name == f"DISCONTINUE: {nsaid}"
     assert "-STOP-" in stop.order_id and "-COMPHOLD-" in stop.order_id
     assert stop.ordered_datetime == ONSET_ORDER
-    assert dl._running_order(run.orders, nsaid) is None
+    assert running_order(run.orders, nsaid) is None
     assert "NSAID stopped" in stop.clinical_intent and "anticoagulation" in stop.clinical_intent
     assert "NSAID" in stop.clinical_intent_ja and "抗凝固" in stop.clinical_intent_ja
     # nothing is skipped or swapped for an analgesic
