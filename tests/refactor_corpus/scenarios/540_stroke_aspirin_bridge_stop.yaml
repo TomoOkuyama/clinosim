@@ -1,9 +1,11 @@
-# The typed stop event of the stroke antithrombotic plan (Issue #4180): an
-# ischemic stroke without an oral-anticoagulant indication gets aspirin from
-# day 1; a hemorrhagic transformation on day 3 makes the plan stop the running
+# The typed stop event of a bleed in the stroke antithrombotic course (Issue
+# #4180): an ischemic stroke without an oral-anticoagulant indication gets
+# aspirin from day 1; a hemorrhagic transformation on day 3 stops the running
 # aspirin, with a stop marker that names the running aspirin order
-# (`stops_order_id`) and the reason `antithrombotic_plan`. No other corpus
-# scenario reaches this marker writer.
+# (`stops_order_id`). Since Issue #4295 the bleed's own `hold_antithrombotics`
+# action writes that marker at the onset (reason `complication_hold`), so the
+# plan's next-day stop finds nothing running; the plan's marker writer is still
+# reached when the anticoagulant replaces the aspirin bridge (scenario 590).
 id: stroke_aspirin_bridge_stop
 disease: cerebral_infarction
 severity: moderate
@@ -11,4 +13,4 @@ archetype: smooth_recovery
 patient: {age: 74, sex: M, chronic_conditions: [I10]}
 force_complications: [{name: hemorrhagic_transformation, day: 3}]
 expect:
-  all: [stop_marker.antithrombotic_plan.written]
+  all: [complication.stop_markers.hold_antithrombotics]
