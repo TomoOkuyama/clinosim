@@ -1,0 +1,16 @@
+# A continued home anticoagulant passes the renal discharge rule (Issue #4285):
+# a Japanese man aged 80 with atrial fibrillation and stage 5 chronic kidney
+# disease, admitted with a cerebral infarction, takes warfarin at home; his
+# creatinine clearance at discharge is below 15 mL/min, and the warfarin
+# package insert contraindicates the drug in severe renal impairment (2.3,
+# 9.2.1), so the home warfarin is left off with the documented renal hold
+# (rule discharge-renal-withhold) and no other anticoagulant (seed 42).
+id: jp_home_warfarin_renal_withhold
+countries: [JP]
+disease: cerebral_infarction
+count: 1
+patient: {age: 80, sex: M, chronic_conditions: [N18.5, I48]}
+expect:
+  JP:
+    - renal.discharge_dose.withheld_home_medication
+    - renal.discharge_dose.withheld_without_band
