@@ -43,7 +43,7 @@ def test_normal_renal_function_keeps_the_nsaid(patient_factory):
 
 
 def test_reduce_drug_keeps_the_reserve_guard(patient_factory):
-    """ACE inhibitors are annotated only with a low reserve, as before."""
+    """An ACE inhibitor is not annotated as reduced (Issue #4307)."""
     p = patient_factory(current_meds=["Enalapril 5mg"], chronic_icds=["N18.3"])
     orders = _orders(p, renal_function=0.5, reserve=0.6)
     (order,) = [o for o in orders if "Enalapril" in o.display_name]

@@ -250,7 +250,7 @@ active 薬と再照合する。最初に conflict の無い entry を採用す�
 
 入院時と退院時の腎機能による保留の薬剤一覧 (Issue #2296, #3641。Issue #4207 で `clinosim/simulator/reference_data/` から変更せずに移した)。`clinosim.modules.drug_safety.admission_holds` が読み、`RenalMedicationRules` で検証する:
 
-- `renal_drugs` — 薬剤 (カタログ id または名前) → 入院時に腎機能がすでに低下している (CKD の診断または現在の腎機能低下) ときの入院時対応。`hold` (オーダーせず、保留を記録する) または `reduce` (静的な腎予備能も低いときに腎機能による減量の注記を付けてオーダーする)。退院時は、最終の腎機能が退院時の閾値未満なら一覧の薬をすべて保留する (`simulator/discharge_rx.py::renal_hold_drugs`)。
+- `renal_drugs` — 薬剤 (カタログ id または名前) → 入院時に腎機能がすでに低下している (CKD の診断または現在の腎機能低下) ときの入院時対応。`hold` (オーダーせず、保留を記録する) または `reduce` (在宅での用量のまま、用量の記述なしにオーダーする。読んだ添付文書に継続中の在宅薬の維持量を減らす記載が無いため。Issue #4307)。退院時は、最終の腎機能が退院時の閾値未満なら一覧の薬をすべて保留する (`simulator/discharge_rx.py::renal_hold_drugs`)。
 - `admission_hold_reason` — 保留した薬に記録する理由。`locale/shared/medication_hold_reasons.yaml` のキー。
 
 ## rule の追加手順

@@ -3891,9 +3891,6 @@ order_intent:
   home_medication_covers_as_needed:
     ja: "持参薬の{drug} を定時で継続し、別の頓用指示は出さない"
     en: "Scheduled home medication {drug} continued; no separate as-needed order written"
-  dose_reduced_renal:
-    ja: " [腎機能低下のため減量]"
-    en: " [dose reduced for renal impairment]"
   # Issue #3638: an antibiotic dosed for the creatinine clearance.
   dose_adjusted_crcl:
     ja: " [腎機能 (CCr {crcl} mL/分) に応じて用量・投与間隔を調整]"

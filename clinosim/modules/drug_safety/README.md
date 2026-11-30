@@ -312,7 +312,8 @@ Eight YAML files plus the drug catalog:
 - `reference_data/renal_medication_rules.yaml` — the admission action under
   renal impairment (`hold` / `reduce`) of each renally relevant drug (NSAIDs,
   metformin and alendronate held; enoxaparin, ACE inhibitors and ARBs
-  reduced), and the `admission_hold_reason` logged for a held drug (a key of
+  marked `reduce`, ordered at the home dose until a sourced renal dose rule
+  exists, Issue #4307), and the `admission_hold_reason` logged for a held drug (a key of
   `locale/shared/medication_hold_reasons.yaml`); the discharge prescription
   holds every listed drug below its renal threshold. Validated by
   `RenalMedicationRules` in `admission_holds.py` (Issues #2296, #2956, #3641;

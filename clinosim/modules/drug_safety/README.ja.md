@@ -288,7 +288,7 @@ YAML 8 ファイル + 薬剤カタログ:
   `vasoactive_hold.py` の `VasoactiveHoldRules` で検証する (Issue #3233, #4209)。
 - `reference_data/renal_medication_rules.yaml` — 腎機能低下時の入院時対応
   (`hold` / `reduce`) を薬剤ごとに定める (NSAID、メトホルミン、アレンドロン酸は
-  保留。エノキサパリン、ACE 阻害薬、ARB は減量)。保留した薬に記録する
+  保留。エノキサパリン、ACE 阻害薬、ARB は `reduce` だが、出典のある腎機能用量の規則ができるまでは在宅での用量のままオーダーする。Issue #4307)。保留した薬に記録する
   `admission_hold_reason` (`locale/shared/medication_hold_reasons.yaml` のキー)
   も持つ。退院時処方は腎機能が閾値未満なら一覧の薬をすべて保留する。
   `admission_holds.py` の `RenalMedicationRules` で検証する (Issue #2296,
