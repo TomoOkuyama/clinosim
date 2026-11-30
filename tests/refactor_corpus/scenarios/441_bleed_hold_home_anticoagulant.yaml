@@ -1,0 +1,14 @@
+# The discharge decision on a home anticoagulant a bleed held (Issue #3896):
+# a patient with atrial fibrillation who takes an anticoagulant at home has a
+# bleed on day 2; the stop marker of the hold names the home drug, so the
+# discharge prescription gets an explicit decision on it (resumed, or held
+# and logged).
+id: bleed_hold_home_anticoagulant
+disease: atrial_fibrillation_rvr
+severity: moderate
+archetype: treatment_resistant
+patient: {age: 74, sex: M, chronic_conditions: [I48]}
+force_complications: [{name: bleeding_on_anticoagulation, day: 2}]
+expect:
+  all:
+    - stop_marker.held_home_anticoagulants.held
