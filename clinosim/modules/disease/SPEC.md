@@ -248,6 +248,8 @@ applied again when the discharge prescription is built (the default, omitted, is
 admission only, e.g. the oral to IV diuretic change of acute heart failure). A discharge
 hold is logged on `safety_skip_log` (`discharge-medication-hold`, stamped with the
 discharge time) only for a drug that the final discharge prescription does not contain.
+A discharge hold applies to every source of a discharge item, the patient's home
+medications included (Issue #4221).
 
 ---
 

@@ -1,0 +1,12 @@
+# The protocol discharge hold of a home medication (Issue #4221): a patient
+# with atrial fibrillation and coronary artery disease (home anticoagulant)
+# admitted for an intracerebral hemorrhage; the hemorrhagic stroke protocol
+# holds anticoagulants and antiplatelets at discharge, so the home
+# anticoagulant is not on the discharge prescription and the hold is logged.
+id: hemorrhagic_stroke_home_anticoagulant
+disease: hemorrhagic_stroke
+severity: moderate
+archetype: smooth_recovery
+patient: {age: 72, sex: M, chronic_conditions: [I48.91, I25.10]}
+expect:
+  all: [discharge.hold.protocol]

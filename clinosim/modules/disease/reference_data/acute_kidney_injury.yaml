@@ -20,6 +20,25 @@ readmission_eligible: true
 # discharge prescription is built (omitted = admission only). AKI holds carry it
 # on every entry: the renal contraindication persists until renal function
 # recovers, which the discharge does not decide.
+# Issue #4221: the hold applies to every source of a discharge item, the home
+# medications included, also when the final creatinine no longer meets the AKI
+# definition (aki_response.yaml then no longer holds them); no entry states a
+# restart at discharge. Sources read in full text on 2026-11-30:
+#   - KDIGO Clinical Practice Guideline for Acute Kidney Injury, Kidney Int
+#     Suppl 2012;2:1-138, Chapter 3.2: management of AKI includes "the
+#     knowledge of the changes in pharmacokinetics of many drugs with
+#     discontinuation of all potentially nephrotoxic drugs". The guideline
+#     states no rule for restarting them. (Its Recommendation 3.5.2, cited in
+#     the ACE-I / ARB reasons below, is "We suggest not using fenoldopam to
+#     prevent or treat AKI"; it does not concern RAAS blockade. The reason
+#     strings are unchanged here because the admission hold log reads them.)
+#   - Ashley, Ostermann, Shaw, Guidelines for Medicines Optimisation in
+#     Patients with Acute Kidney Injury in Secondary Care (Think Kidneys /
+#     NHS England, 2015), pro forma: ACE inhibitors, NSAIDs, diuretics and ARBs
+#     "Consider withholding these agents during an episode of AKI", and
+#     "Educate the patient before discharge about which medications to restart
+#     and when" -> the restart is a decision communicated at discharge, not
+#     stated by a rule here; the drugs stay off the discharge prescription.
 medication_holds:
   - drugs: ["Metformin"]
     reason: "AKI — lactic acidosis risk, renal clearance impaired"

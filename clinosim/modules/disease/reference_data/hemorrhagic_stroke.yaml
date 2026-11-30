@@ -22,6 +22,24 @@ minimum_severity: moderate
 # prescription is built; omitted = admission only. Issue #3441: the
 # antithrombotic contraindication of an intracranial hemorrhage is not lifted
 # by the discharge itself, so both entries carry the flag.)
+# Issue #4221: the hold applies to every source of a discharge item, the home
+# medications included; no entry states a resumption at discharge. Source read
+# in full text on 2026-11-30: 2022 AHA/ASA Guideline for the Management of
+# Patients With Spontaneous Intracerebral Hemorrhage (Greenberg et al., Stroke
+# 2022;53:e282-e361, doi:10.1161/STR.0000000000000407), section 9.1.3,
+# Management of Antithrombotic Agents. Recommendation 4: "In patients with AF
+# and spontaneous ICH in whom the decision is made to restart anticoagulation,
+# initiation of anticoagulation ≈7 to 8 weeks after ICH may be considered";
+# supportive text 4: "Before 4 to 8 weeks, there appears to be a significant
+# increase in bleeding risk." Recommendation 2: resumption of antiplatelet
+# therapy "may be reasonable ... based on consideration of benefit and risk";
+# supportive text 2: the one RCT (RESTART) randomized "at a median of 76 days
+# after ICH onset", and "The optimal timing for resuming antiplatelet therapy
+# has not been systematically studied." -> both classes stay off the discharge
+# prescription; a resumption is a later, individual decision. Not modelled:
+# recommendation 1, "early resumption of anticoagulation" for a mechanical
+# valve or LVAD (supportive text: e.g. at 14 days for an LVAD, as early as
+# day 6 for a mechanical valve).
 medication_holds:
   - drugs: ["Apixaban", "Rivaroxaban", "Dabigatran", "Edoxaban", "Warfarin", "Heparin", "Enoxaparin"]
     reason: "Active intracranial hemorrhage — anticoagulation contraindicated"
