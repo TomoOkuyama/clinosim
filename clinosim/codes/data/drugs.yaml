@@ -1968,6 +1968,17 @@ drugs:
     names: {en: "Ciclosporin", ja: "シクロスポリン"}
     classes: ["immunosuppressant.calcineurin_inhibitor"]
     aliases: ["Cyclosporine", "Neoral", "ネオーラル"]
+  # Issue #4252: quinidine, one of the P-glycoprotein inhibitors with which the
+  # PMDA package insert of edoxaban (7.2) gives 30 mg once daily
+  # (`dose_reductions` of clinical_course complication_actions.yaml). Named by
+  # that rule only and not ordered by any protocol, so no RxNorm / YJ code
+  # (uncoded by design). Aliases: the insert's ingredient name
+  # (キニジン硫酸塩水和物) and the RxNorm salt forms (quinidine sulfate RxCUI 9069,
+  # quinidine gluconate 35220, RxNav /REST/rxcui.json?name=, 2026-12-01).
+  quinidine:
+    names: {en: "Quinidine", ja: "キニジン"}
+    classes: ["antiarrhythmic.class_ia"]
+    aliases: ["Quinidine sulfate", "Quinidine gluconate", "キニジン硫酸塩水和物"]
 
   # Issue #2423: protocol drugs that were missing from the catalog. RxCUIs
   # verified Active on RxNav /REST/rxcui/<cui>/historystatus (2026-11-01);
