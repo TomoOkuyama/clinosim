@@ -1,0 +1,25 @@
+"""Non-invasive ventilation started by a complication (Issue #3705; handler since Issue #4183)."""
+
+from __future__ import annotations
+
+from typing import Any
+
+from clinosim.modules.clinical_course.complication_handlers.context import (
+    OXYGEN_SUPPORT_NIV,
+    ComplicationActionContext,
+    ComplicationActionEvent,
+    ComplicationActionHandler,
+)
+from clinosim.modules.critical_care.oxygen_course import oxygen_course_rules
+
+
+def _applies(entry: dict[str, Any]) -> bool:
+    """The complication declares the NIV start action of ``critical_care/reference_data/oxygen_course.yaml``."""
+    return oxygen_course_rules().niv.start_action in entry.get("actions", [])
+
+
+def _run(event: ComplicationActionEvent, ctx: ComplicationActionContext) -> None:
+    ctx.start_oxygen_support(OXYGEN_SUPPORT_NIV, event.onset)
+
+
+NIV = ComplicationActionHandler(kind="niv", order=30, applies=_applies, run=_run)

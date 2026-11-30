@@ -120,6 +120,7 @@ Concrete consequences:
 - `clinosim.locale` — country-specific data.
 - `clinosim.codes` — code lookup at emit time.
 - `clinosim.log` — the structured JSONL simulation log (`simulator.log`; Issue #3993): `configure`, `info`, `debug`, `record_stage_call`, `flush_stage_totals` (`engine.py`, `enrichers.py`, `cli_simulate.py`, `phases/_forward_loop.py`).
+- `clinosim.modules.clinical_course.complication_handlers` — the complication action handlers (`run_complication_handlers`; `context.ComplicationActionContext`, `ComplicationActionEvent`, `OXYGEN_SUPPORT_NIV`), run by `daily_loop._apply_complications` over `_StayComplicationActions` (Issue #4183).
 
 ## Constants and configuration
 

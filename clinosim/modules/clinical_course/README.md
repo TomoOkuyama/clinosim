@@ -126,11 +126,26 @@ from clinosim.modules.clinical_course.discharge_criteria import (  # Issue #4142
     DischargeCriterion,              # (name, blocks_release(inputs) -> bool, keeps_at_ceiling(inputs, los_ceiling) -> bool)
     DischargeInputs,                 # the values of one hospital day the criteria read, built once by the day loop
 )
+from clinosim.modules.clinical_course.complication_handlers import (  # Issue #4183; RNG-free
+    COMPLICATION_ACTION_HANDLERS,    # tuple[ComplicationActionHandler, ...] — the complication action kinds, in run order
+    run_complication_handlers,       # (event, ctx) -> None — run every handler that applies, in order
+)
+from clinosim.modules.clinical_course.complication_handlers.context import (
+    ComplicationActionHandler,       # (kind, order, applies(entry) -> bool, run(event, ctx) -> None)
+    ComplicationActionEvent,         # (entry, onset, day) — one triggered complication; entry is the protocol dict
+    ComplicationActionContext,       # Protocol the simulator implements: orders, intubated, airway_escalation_allowed(), start_oxygen_support(kind, at), secure_airway(at), trigger_icu(day)
+    OXYGEN_SUPPORT_NIV,              # the start_oxygen_support kind of non-invasive ventilation
+    complication_action_seed,        # (kind, encounter_id, day, complication) -> int — named seed of a kind's randomness
+)
 ```
 
 ### Adding a discharge criterion
 
 The reasons that block an inpatient's early release or keep the patient at the stay ceiling are the entries of `DISCHARGE_CRITERIA` in `discharge_criteria.py`; the day loop releases a patient early only when no entry blocks release and the state-based gate (`_check_discharge_ready`) is met, and keeps the patient one more day at the ceiling when the gate's own state check (`extend_stay_for_symptoms`) or any entry keeps them. To add a reason, write its two functions in the module that owns it (`<reason>_blocks_release(...)` and `<reason>_keeps_at_ceiling(..., los_ceiling, ...)`, with narrow explicit arguments, side-effect free and drawing nothing), add one `DischargeCriterion(name, blocks_release, keeps_at_ceiling)` entry that reads its arguments from `DischargeInputs`, and, when the reason needs a value the loop does not pass yet, add a field to `DischargeInputs` and fill it where the loop builds it (`simulator/daily_loop.py`, with a `discharge.held.<name>` fired counter next to the value). The owner module must not import the simulator. Entries are evaluated in list order and the evaluation stops at the first that keeps the patient; a criterion whose keep check counts a fired counter (the findings cap) goes last so that counter is unchanged. Pin the new reason with a row of `tests/unit/simulator/test_discharge_decision_characterization.py` and unit tests of its functions.
+
+### Adding a complication action kind
+
+For every complication triggered on an inpatient day, the day loop (`simulator/daily_loop.py::_apply_complications`) applies the state impact, the sustained holds, the complication record and the lowered consciousness, starts the complication's antibiotic and its treatment or stop (kinds 10 and 20, still called directly), and then calls `run_complication_handlers`: every entry of `COMPLICATION_ACTION_HANDLERS` whose `applies(entry)` is true runs, in `order` (non-invasive ventilation 30, airway 40, ICU transfer 50, AKI drug cancellation 60). To add a kind, write one file in `complication_handlers/` with its `applies` and `run` and a `ComplicationActionHandler(kind, order, applies, run)`, and add it to the list at the `order` where it must run. A handler reads and changes the stay only through `ComplicationActionContext`; when it needs a capability the context does not have, add the method to the Protocol and implement it in the simulator's context (`daily_loop.py::_StayComplicationActions`). A handler never imports the simulator and never draws from the stay's RNG: its randomness comes from a generator seeded by `complication_action_seed`. Pin it with a unit test over a fake context (`tests/unit/modules/clinical_course/test_complication_handlers_4183.py`) and a corpus scenario that fires its counter.
 
 ## Determinism
 
@@ -178,6 +193,7 @@ The reasons that block an inpatient's early release or keep the patient at the s
 - `clinosim.modules.disease.reference_ids` — `disease_yaml_path` (lazy import in `complication_entry.validate_complication_entries`, to name the file of a rejected block).
 - `clinosim.modules.clinical_course.complication_actions` (Issue #4145) — `clinosim.codes.drugs` (`drug_classes`, `drug_key`, `all_drug_ids`), `clinosim.codes.valuesets` (`has_condition`, lazy), `clinosim.fired_counters` (`count`), `clinosim.modules._shared` (`COMPLICATION_TREATMENT_ORDER_ID_MARKER`), `clinosim.modules.order.stop_marker` (`is_complication_hold`, `is_stop_marker`, `stopped_drug`), `clinosim.modules.order.absolute_dose` (`is_continuous_infusion`, lazy), `clinosim.modules.disease.protocol` (`load_disease_protocol`, lazy), `clinosim.locale.i18n` (`t`, lazy), `clinosim.types.encounter` (`Order`), `clinosim.types.drug_safety` (`SafetySkipEntry`, `SafetyVerdict`, lazy).
 - `clinosim.modules.clinical_course.discharge_criteria` (Issue #4142) — `clinosim.modules.critical_care.discharge_holds` (`ventilation_blocks_release`, `ventilation_keeps_at_ceiling`, `vasoactive_support_blocks_release`, `vasoactive_support_keeps_at_ceiling`), `clinosim.modules.observation.ventricular_rate` (`ventricular_rate_blocks_release`, `ventricular_rate_keeps_at_ceiling`), `clinosim.modules.renal.aki_response` (`AkiCourse`, `findings_unresolved_blocks_release`, `findings_unresolved_keeps_at_ceiling`), `clinosim.types.encounter` (`OrderResult`, `VitalSignRecord`).
+- `clinosim.modules.clinical_course.complication_handlers` (Issue #4183) — `clinosim.modules.critical_care.oxygen_course` (`oxygen_course_rules`, the NIV start action), `clinosim.modules.clinical_course.complication_actions` (`airway_actions_of`), `clinosim.codes.drugs` (`has_drug`), `clinosim.fired_counters` (`count`), `clinosim.seeding` (`text_seed`), `clinosim.types.encounter` (`Order`, `OrderStatus`, `OrderType`).
 
 ## Constants and configuration
 
@@ -299,6 +315,12 @@ clinosim/modules/clinical_course/
   discharge_criteria.py  the named discharge criteria of an inpatient stay (DISCHARGE_CRITERIA,
                          DischargeCriterion, DischargeInputs); each function lives in its owner
                          module (critical_care, observation, renal); no RNG (Issue #4142)
+  complication_handlers/ the complication action handler registry (Issue #4183): __init__.py
+                         (COMPLICATION_ACTION_HANDLERS, run_complication_handlers), context.py
+                         (ComplicationActionHandler, ComplicationActionEvent, the
+                         ComplicationActionContext Protocol, complication_action_seed) and one
+                         file per kind: niv.py (30), airway.py (40), icu_transfer.py (50),
+                         aki_drug_cancellation.py (60); no RNG
   reference_data/
     fallback_archetypes.yaml         six built-in archetypes (trajectory + probability)
     treatment_response.yaml          when a deteriorating course turns: response delay and
@@ -328,6 +350,7 @@ has no seed offset in `ENRICHER_SEED_OFFSETS`.
 | Inpatient encounter | [`clinosim/simulator/inpatient.py`](../../simulator/inpatient.py) (`~L12`, `~L643`) | Calls `select_archetype` at admission, writes the result to `encounter.clinical_course_archetype`. |
 | Daily loop | [`clinosim/simulator/daily_loop.py`](../../simulator/daily_loop.py) (`~L21`) | Calls `get_daily_directive` → `compute_diagnosis_effectiveness` / `apply_diagnosis_modifier` → `natural_recovery_directive` per admission day and feeds the summed directive into `physiology.update`; calls `evaluate_complications` with a `ComplicationContext`. |
 | Discharge decision | [`clinosim/simulator/daily_loop.py`](../../simulator/daily_loop.py) (`_run_daily_loop`) | Builds `DischargeInputs` once per hospital day and evaluates `any(blocks_release)` / `any(keeps_at_ceiling)` over `DISCHARGE_CRITERIA` (Issue #4142). |
+| Complication actions | [`clinosim/simulator/daily_loop.py`](../../simulator/daily_loop.py) (`_apply_complications`) | Runs `run_complication_handlers` for every triggered complication over `_StayComplicationActions`, its `ComplicationActionContext` (Issue #4183). |
 | Disease-protocol integration | [`clinosim/modules/disease/protocol.py`](../disease/protocol.py) | Load-time runs `validate_archetype_modifiers`, `validate_course_archetypes` and `validate_complication_risk_factors` on every disease YAML. |
 | Complication block shape | [`clinosim/modules/disease/protocol.py`](../disease/protocol.py) | Load-time runs `validate_complication_entries` on every disease YAML (Issue #4138). |
 
@@ -354,6 +377,8 @@ Individual files:
   — `natural_recovery_directive` symptom-axis scaling (Issue #2097).
 - [`tests/unit/modules/clinical_course/test_complication_entry_model_4138.py`](../../../tests/unit/modules/clinical_course/test_complication_entry_model_4138.py)
   — complication block model; the loaded lists serialize as written (Issue #4138).
+- [`tests/unit/modules/clinical_course/test_complication_handlers_4183.py`](../../../tests/unit/modules/clinical_course/test_complication_handlers_4183.py)
+  — the registered kinds and orders, no handler imports the simulator, each handler over a fake context (Issue #4183).
 
 ## Ownership
 
