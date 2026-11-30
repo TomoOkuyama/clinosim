@@ -2533,7 +2533,7 @@
 </tr>
 <tr>
 <td>保留規則は入院時・投与時・退院時で一つの出所から読む(薬剤ごとの腎機能対応、バイタルの保留条件、メトホルミンの腎機能閾値)。入院時、<code>hold</code> の腎薬(NSAID、アレンドロン酸)は、静的な腎予備能にかかわらず、入院時にすでに腎機能が低下している(CKD の診断または現在の腎機能低下)場合に保留して記録する。予備能は <code>reduce</code> の注記だけを左右する。</td>
-<td><code>medication_pipeline.py</code>(<code>renal_medication_rules</code>, <code>mar_vital_hold_reason</code>, <code>metformin_admission_hold_threshold</code>)、<code>discharge_rx.py::renal_hold_drugs</code>。データ <code>simulator/reference_data/renal_medication_rules.yaml</code>, <code>locale/shared/chronic_medications.yaml</code></td>
+<td><code>modules/drug_safety/admission_holds.py</code>(<code>renal_medication_rules</code>, <code>metformin_admission_hold_threshold</code>)、<code>modules/drug_safety/vital_holds.py</code>(<code>mar_vital_hold_reason</code>)、<code>discharge_rx.py::renal_hold_drugs</code>。データ <code>modules/drug_safety/reference_data/renal_medication_rules.yaml</code>, <code>locale/shared/chronic_medications.yaml</code></td>
 <td><code>tests/unit/test_hold_rules_one_source_2296.py</code>, <code>tests/unit/test_medication_holds_acute_illness_1335.py</code></td>
 </tr>
 <tr>
@@ -2650,7 +2650,7 @@
 </tr>
 <tr>
 <td>昇圧薬・強心薬を持続投与している間(オーダー時刻から終了時刻まで)は、降圧薬・β遮断薬・利尿薬・硝酸薬の予定投与をすべて「昇圧薬・強心薬の持続投与中」を理由に保留する。経口の昇圧薬と単回投与は保留の契機にならない。バイタルの保留条件(SBP &lt; 90、HR &lt; 50)は、各投与の前に入院中に記録された最新のバイタルで判定する(最初の記録より前だけ入院前の基準値を使う)。その日のバイタルを記録した後に適用する。保留理由は <code>hold_reason_display</code> で記録の言語に表示する。</td>
-<td><code>modules/drug_safety/vasoactive_hold.py</code>(<code>vasoactive_infusions</code>, <code>vasoactive_hold_reason</code>)、<code>medication_pipeline.py</code>(<code>apply_vital_holds</code>, <code>latest_vitals_at</code>)。データ <code>modules/drug_safety/reference_data/vasoactive_hold.yaml</code>, <code>locale/shared/medication_hold_reasons.yaml</code>。<code>generate_mar</code>、<code>daily_loop.py</code>、<code>unknown_condition.py</code> で適用</td>
+<td><code>modules/drug_safety/vasoactive_hold.py</code>(<code>vasoactive_infusions</code>, <code>vasoactive_hold_reason</code>)、<code>modules/drug_safety/vital_holds.py</code>(<code>apply_vital_holds</code>, <code>latest_vitals_at</code>)。データ <code>modules/drug_safety/reference_data/vasoactive_hold.yaml</code>, <code>locale/shared/medication_hold_reasons.yaml</code>。<code>generate_mar</code>、<code>daily_loop.py</code>、<code>unknown_condition.py</code> で適用</td>
 <td><code>tests/unit/simulator/test_vasoactive_hold_3233.py</code></td>
 </tr>
 <tr>

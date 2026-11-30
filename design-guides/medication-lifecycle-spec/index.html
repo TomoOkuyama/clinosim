@@ -2533,7 +2533,7 @@
 </tr>
 <tr>
 <td>Hold rules come from one source at admission, administration and discharge: renal actions per drug, vital-sign hold parameters, the metformin renal threshold. At admission a <code>hold</code> renal drug (NSAIDs, alendronate) is held, and logged, whenever the kidneys are already impaired (CKD diagnosis or low current renal function), whatever the static renal reserve; the reserve gates only the <code>reduce</code> annotation.</td>
-<td><code>medication_pipeline.py</code> (<code>renal_medication_rules</code>, <code>mar_vital_hold_reason</code>, <code>metformin_admission_hold_threshold</code>), <code>discharge_rx.py::renal_hold_drugs</code>; data <code>simulator/reference_data/renal_medication_rules.yaml</code>, <code>locale/shared/chronic_medications.yaml</code></td>
+<td><code>modules/drug_safety/admission_holds.py</code> (<code>renal_medication_rules</code>, <code>metformin_admission_hold_threshold</code>), <code>modules/drug_safety/vital_holds.py</code> (<code>mar_vital_hold_reason</code>), <code>discharge_rx.py::renal_hold_drugs</code>; data <code>modules/drug_safety/reference_data/renal_medication_rules.yaml</code>, <code>locale/shared/chronic_medications.yaml</code></td>
 <td><code>tests/unit/test_hold_rules_one_source_2296.py</code>, <code>tests/unit/test_medication_holds_acute_illness_1335.py</code></td>
 </tr>
 <tr>
@@ -2650,7 +2650,7 @@
 </tr>
 <tr>
 <td>While a vasopressor or inotrope runs as a continuous infusion (from its order time to its end time), every scheduled dose of an antihypertensive, beta-blocker, diuretic or nitrate is held with the reason "on vasopressor or inotrope infusion"; an oral vasopressor or a one-time dose holds nothing. The vital-sign hold parameters (SBP &lt; 90, HR &lt; 50) are judged on the latest vital signs recorded in the stay before each dose (the pre-admission baseline only before the first ones), applied once the day's vital signs are recorded. A hold reason is displayed in the note's language through <code>hold_reason_display</code>.</td>
-<td><code>modules/drug_safety/vasoactive_hold.py</code> (<code>vasoactive_infusions</code>, <code>vasoactive_hold_reason</code>), <code>medication_pipeline.py</code> (<code>apply_vital_holds</code>, <code>latest_vitals_at</code>); data <code>modules/drug_safety/reference_data/vasoactive_hold.yaml</code>, <code>locale/shared/medication_hold_reasons.yaml</code>; applied in <code>generate_mar</code>, <code>daily_loop.py</code>, <code>unknown_condition.py</code></td>
+<td><code>modules/drug_safety/vasoactive_hold.py</code> (<code>vasoactive_infusions</code>, <code>vasoactive_hold_reason</code>), <code>modules/drug_safety/vital_holds.py</code> (<code>apply_vital_holds</code>, <code>latest_vitals_at</code>); data <code>modules/drug_safety/reference_data/vasoactive_hold.yaml</code>, <code>locale/shared/medication_hold_reasons.yaml</code>; applied in <code>generate_mar</code>, <code>daily_loop.py</code>, <code>unknown_condition.py</code></td>
 <td><code>tests/unit/simulator/test_vasoactive_hold_3233.py</code></td>
 </tr>
 <tr>

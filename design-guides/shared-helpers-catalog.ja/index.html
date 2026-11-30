@@ -3134,6 +3134,10 @@
 <td><code>clinosim/modules/observation/engine.py</code> <code>remaining_effect_after_stop(drug_id, medication_orders, admission_date, current_day)</code> / <code>medication_effect_washout_days()</code></td>
 <td>中止マーカーでコースが終わった薬について、入院中のある日に残っている検査値への作用の割合 (washout の間、Issue #4178)。</td>
 </tr>
+<tr>
+<td><code>clinosim/modules/drug_safety/admission_holds.py</code> <code>renal_medication_rules()</code> / <code>renal_admission_hold_reason()</code> / <code>metformin_admission_hold_threshold()</code>、<code>clinosim/modules/drug_safety/vital_holds.py</code> <code>apply_vital_holds(mars, vitals, baseline, orders=())</code> / <code>mar_vital_hold_reason(drug_name, vitals)</code> / <code>latest_vitals_at(vitals, at, baseline)</code></td>
+<td>在宅薬の入院時の腎機能による保留 (薬剤キー → <code>hold</code> / <code>reduce</code>、記録する理由、メトホルミンの腎機能閾値。退院時の腎機能による保留一覧も同じ薬剤一覧を読む) と、MAR のバイタルによる投与保留 (各投与の前の最新のバイタルで判定する SBP / HR の保留条件と、許容高血圧による保留)。シミュレータから移した (Issue #4207)。</td>
+</tr>
 </tbody>
 </table>
 <h2 id="8-fhir-の組み立て-layer-4">8. FHIR の組み立て (Layer 4)<a class="headerlink" href="#8-fhir-の組み立て-layer-4" title="Permanent link">&para;</a></h2>
