@@ -151,6 +151,7 @@ from clinosim.modules.disease.localization import (
 from clinosim.modules.disease.discharge_holds import (
     discharge_hold_drug_keys,     # (protocol) -> 退院時に保留する薬のキー (applies_at_discharge)
     held_home_medications,        # (protocol, home_medications, prescribed) -> 保留で処方から外れた在宅薬
+    held_drug_keys,               # (hold) -> 保留が覆う薬のキー (プロトコル項目のクラス、Issue #4288)
     hold_resume_rule,             # (protocol, drug_name) -> HoldResumeSpec | None (Issue #4288)
     resumption_due,               # (hold, visit_day, chronic_conditions) -> bool: この受診で再開するか (Issue #4288)
 )

@@ -213,13 +213,14 @@ def _persist_implied_chronic(person: Any, record: CIFPatientRecord, disease_id: 
 def _note_held_medications(person: Any, record: CIFPatientRecord, disease_id: str) -> None:
     """Issue #4243: keep on the person the home medications the stay's protocol
     held at discharge, after ``person.current_medications`` took the discharge
-    prescription. An open hold whose drug is a current medication again ends
-    on the discharge date (outcome ``prescribed``); a home medication the
+    prescription. An open hold whose drug, or another drug of the class it
+    covers (``held_drug_keys``, Issue #4288), is a current medication again
+    ends on the discharge date (outcome ``prescribed``); a home medication the
     protocol held off this prescription (``disease.discharge_holds.held_home_medications``) is
     recorded as held, unless an open hold already names the drug. A disease id
     without a protocol file holds nothing. Draws nothing."""
     from clinosim.codes.drugs import drug_key
-    from clinosim.modules.disease.discharge_holds import held_home_medications
+    from clinosim.modules.disease.discharge_holds import held_drug_keys, held_home_medications
 
     enc = record.encounters[0] if record.encounters else None
     rx = record.discharge_prescription
@@ -228,7 +229,7 @@ def _note_held_medications(person: Any, record: CIFPatientRecord, disease_id: st
     held_on = enc.discharge_datetime.date()
     current = {drug_key(m.drug_name) for m in person.current_medications if m.drug_name}
     for hold in person.held_medications:
-        if hold.ended_on is None and drug_key(hold.medication.drug_name) in current:
+        if hold.ended_on is None and held_drug_keys(hold) & current:
             hold.ended_on = held_on
             hold.outcome = "prescribed"
             count("held_medication.ended.prescribed")

@@ -175,3 +175,28 @@ def test_the_yearly_profile_derives_the_drug_again_once_the_hold_ended() -> None
     profile = _activate_cached_person(person, as_of_year=2026, patient_cache={}, master_seed=42, demo=demo)
     assert drug.drug_name in [m.drug_name for m in profile.current_medications]
     assert hold.ended_on == date(2025, 9, 22)
+
+
+def test_the_yearly_profile_derives_no_other_drug_of_the_held_class() -> None:
+    """The hold covers the class its protocol entry holds: with an open hold
+    on one anticoagulant, the yearly profile derives no other anticoagulant
+    either (a cohort patient held on edoxaban was given warfarin on
+    1 January and then restarted on edoxaban as well)."""
+    person = _person()
+    drug = _derived_anticoagulant(person)
+    other = HomeMedication(
+        drug_name="Warfarin" if drug.drug_name == "Apixaban" else "Apixaban", dose="5mg", route="PO", frequency="daily"
+    )
+    person.held_medications = [_hold(other)]
+    demo = load_demographics("US")
+    profile = _activate_cached_person(person, as_of_year=2026, patient_cache={}, master_seed=42, demo=demo)
+    assert drug.drug_name not in [m.drug_name for m in profile.current_medications]
+
+
+def test_no_second_anticoagulant_is_restarted() -> None:
+    patient = _patient()
+    warfarin = HomeMedication(drug_name="Warfarin", dose="3mg", route="PO", frequency="daily")
+    patient.current_medications = [STATIN, warfarin]
+    rx = _rx(_visit(patient, date(2025, 12, 1)))
+    assert "Apixaban" not in rx and "Warfarin" in rx
+    assert [m.drug_name for m in patient.current_medications] == ["Atorvastatin", "Warfarin"]

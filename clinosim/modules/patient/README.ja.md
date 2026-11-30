@@ -172,6 +172,7 @@ from clinosim.modules.patient.activator import (
 - `clinosim.modules.longitudinal` — 追加で `MarkovSpec`, `load_attribute_specs`（関数内の遅延 import）。
 - `clinosim.modules.observation` — `PEDIATRIC_UPPER_AGE_MONTHS`, `pediatric_vital_range`（関数内の遅延 import）。
 - `clinosim.modules.population` — 追加で `pediatric_height_params`, `pediatric_upper_age`。
+- `clinosim.modules.disease` — `discharge_holds.held_drug_keys`(関数内の遅延 import。Issue #4288: 年次のプロファイルは保留中の項目が覆う薬を除く)。
 
 ## 定数と設定
 

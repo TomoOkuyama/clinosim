@@ -619,10 +619,14 @@ def _without_open_holds(current_meds: list[Any], held: list[Any]) -> list[Any]:
     or by a later discharge prescription; the yearly profile, which derives the
     home medications of the chronic conditions again, does not put it back
     (Issue #4243 ended the hold on 1 January instead, a restart no document
-    stated). Filtering only: the derivation's draws are unchanged."""
+    stated), nor another drug of the class the hold covers
+    (``disease.discharge_holds.held_drug_keys``: no warfarin derived while
+    apixaban is held after an intracerebral hemorrhage). Filtering only: the
+    derivation's draws are unchanged."""
     from clinosim.codes.drugs import drug_key
+    from clinosim.modules.disease.discharge_holds import held_drug_keys
 
-    open_keys = {drug_key(h.medication.drug_name) for h in held if h.ended_on is None}
+    open_keys = {k for h in held if h.ended_on is None for k in held_drug_keys(h)}
     if not open_keys:
         return current_meds
     kept = []
