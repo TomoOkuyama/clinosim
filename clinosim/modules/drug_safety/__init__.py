@@ -3,6 +3,7 @@
 See docs/superpowers/specs/2026-09-03-drug-safety-module-design.md for design.
 """
 
+from clinosim.modules.drug_safety.active_medications import active_medications
 from clinosim.modules.drug_safety.classifier import (
     canonical_name,
     japanese_display,
@@ -52,6 +53,7 @@ __all__ = [
     "acs_plan_p2y12_alternative",
     "acs_plan_p2y12_names",
     "acs_plan_verdict",
+    "active_medications",
     "allergy_entries",
     "allergy_skip_verdict",
     "canonical_name",

@@ -97,6 +97,10 @@ alt = drug_safety.suggest_alternative(
     allergen_codes=codes,  # an alternative the patient is allergic to is skipped
 )  # → AlternativeDrug(drug="Acetaminophen", ...)
 
+# The names a candidate is checked against: home medications (empty names
+# dropped, `exclude` rejects), then the running names (Issue #4191)
+active = drug_safety.active_medications(patient, ["Heparin"])
+
 # Drug-vs-chronic-disease-state — entries are ICD strings or (code, stage) tuples
 verdicts = drug_safety.check_candidate_against_disease_state(
     "Ibuprofen", ["I50.9"],
@@ -291,6 +295,7 @@ clinosim/modules/drug_safety/
 ├── __init__.py            # public API re-export
 ├── verdict.py             # SafetyVerdict + SafetySkipEntry + Severity + SEVERITY_RANK
 ├── classifier.py          # drug-name → class[] resolver
+├── active_medications.py  # active_medications: the gate's active-name list (Issue #4191)
 ├── engine.py              # check_pair / check_candidate_against_active / check_candidate_against_disease_state / check_candidate_against_allergies / suggest_alternative / discharge_reconciliation_rules
 ├── demographic.py         # check_demographic_gate + DemographicVerdict
 ├── hyperkalemia.py        # potassium hold + hyperkalemia order set (Issue #2981)
@@ -378,6 +383,8 @@ clinosim/modules/drug_safety/
   + narrative context filter (5 tests).
 - `tests/modules/drug_safety/test_audit.py` — AD-60 audit plug-in (5
   tests).
+- `tests/unit/modules/drug_safety/test_active_medications_4191.py` —
+  `active_medications` returns the lists the gate sites built inline.
 - `tests/integration/test_drug_safety_order_hook.py` — order module
   gate + substitution (6 tests).
 - `tests/integration/test_drug_safety_patient_hook.py` — activator
