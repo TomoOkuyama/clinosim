@@ -16,9 +16,15 @@ from clinosim.codes.drugs import drug_key
 from clinosim.locale.i18n import t
 from clinosim.locale.loader import hold_reason_change
 from clinosim.locale.localized import localized_field
-from clinosim.modules._shared import COMPLICATION_ANTICOAGULATION_WITHHELD_RULE
+from clinosim.modules._shared import COMPLICATION_ANTICOAGULATION_WITHHELD_RULE, DISCHARGE_RENAL_WITHHOLD_RULE
 
-__all__ = ["complication_withhold_skips", "known_by_hospital_day", "progress_note_safety_skips", "safety_skip_line"]
+__all__ = [
+    "complication_withhold_skips",
+    "discharge_renal_withhold_skips",
+    "known_by_hospital_day",
+    "progress_note_safety_skips",
+    "safety_skip_line",
+]
 
 # event_type -> phrase-key stem; an absent or unknown event is the legacy
 # pair-conflict avoidance (Issue #1403).
@@ -36,6 +42,9 @@ _AVOID_KIND_STEMS = {"allergy": "avoid_allergy", "disease": "avoid_condition"}
 # (``simulator/discharge_rx.py``): a decision about the prescription, not a
 # hold during the stay.
 _DISCHARGE_HOLD_RULE = "discharge-medication-hold"
+# Issue #4266: the discharge holds, the renal withhold of a planned drug included
+# (stated by the discharge summary's hospital course, not by the progress notes).
+_DISCHARGE_RULES = frozenset({_DISCHARGE_HOLD_RULE, DISCHARGE_RENAL_WITHHOLD_RULE})
 # Issue #3458: only a rule of ``contraindicated`` severity is a contraindication;
 # a drug-drug avoidance of a lower severity is an interaction risk.
 _INTERACTION_SEVERITIES = frozenset({"minor", "moderate", "major"})
@@ -65,6 +74,22 @@ def complication_withhold_skips(skips: list[dict]) -> list[dict]:
     seen: set[str] = set()
     for skip in skips:
         if skip.get("rule_id") != COMPLICATION_ANTICOAGULATION_WITHHELD_RULE:
+            continue
+        ref = _identity(skip.get("considered"))
+        if ref not in seen:
+            seen.add(ref)
+            out.append(skip)
+    return out
+
+
+def discharge_renal_withhold_skips(skips: list[dict]) -> list[dict]:
+    """The drugs the discharge prescription left off for the creatinine
+    clearance (Issue #4266), one per drug (the first), for the discharge
+    summary's hospital course."""
+    out: list[dict] = []
+    seen: set[str] = set()
+    for skip in skips:
+        if skip.get("rule_id") != DISCHARGE_RENAL_WITHHOLD_RULE:
             continue
         ref = _identity(skip.get("considered"))
         if ref not in seen:
@@ -112,7 +137,7 @@ def progress_note_safety_skips(
     held = set(held_refs)
     seen: set[tuple] = set()
     for skip in skips:
-        if skip.get("rule_id") == _DISCHARGE_HOLD_RULE:
+        if skip.get("rule_id") in _DISCHARGE_RULES:
             continue
         # The same event logged twice (a candidate drug avoided for the same
         # reason on two orders, or one drug under two raw names; Issue #3458)

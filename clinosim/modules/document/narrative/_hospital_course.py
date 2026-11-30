@@ -18,6 +18,9 @@ record has nothing for it (silence, never a filler):
   against the discharge prescription;
 - :func:`withheld_anticoagulation_sentence` — a therapeutic anticoagulant a
   complication's treatment withheld, with the reason (Issue #3972);
+- :func:`renal_withheld_sentence` — a drug the discharge prescription left off
+  for the creatinine clearance, with the reason and what the follow-up decides
+  (Issue #4266);
 - :func:`discharge_condition_sentence` — disposition and the Barthel Index in
   force at discharge.
 
@@ -54,6 +57,7 @@ __all__ = [
     "notable_labs_sentence",
     "procedures_sentence",
     "readmission_sentence",
+    "renal_withheld_sentence",
     "treatments_sentence",
     "withheld_anticoagulation_sentence",
 ]
@@ -466,6 +470,40 @@ def withheld_anticoagulation_sentence(ctx: NarrativeContext) -> tuple[str, str]:
         return "", ""
     lines = _render_safety_skips_line(skips, ctx.target_lang).splitlines()
     return " ".join(re.sub(r"^\W+", "", line) for line in lines), "ctx.safety_skips"
+
+
+def renal_withheld_sentence(ctx: NarrativeContext) -> tuple[str, str]:
+    """The drugs the discharge prescription left off for the creatinine
+    clearance (Issue #4266: the label contraindicates or does not recommend the
+    drug there, ``discharge_rx._dose_for_renal``), each with the reason and what
+    the follow-up decides: for an anticoagulant, whether to anticoagulate,
+    weighing bleeding against thromboembolism (2023 ACC/AHA/ACCP/HRS atrial
+    fibrillation guideline 6.8.4, synopsis of end-stage CKD: shared decision
+    making "incorporating risks of bleeding and thromboembolism is encouraged").
+    ``""`` when the stay recorded none."""
+    from clinosim.codes.drugs import drug_classes
+    from clinosim.locale.free_text import localize_drug_name
+    from clinosim.locale.localized import localized_field
+    from clinosim.modules.document.narrative._safety_skips import discharge_renal_withhold_skips
+
+    lang = ctx.target_lang
+    sentences: list[str] = []
+    for skip in discharge_renal_withhold_skips(list(getattr(ctx, "safety_skips", None) or [])):
+        drug = localized_field(skip, "considered", lang)
+        anticoagulant = "anticoagulant" in drug_classes(str(skip.get("considered") or ""))
+        follow_up = "renal_withheld_anticoagulant_follow_up" if anticoagulant else "renal_withheld_follow_up"
+        sentences.append(
+            t(
+                "hospital_course.renal_withheld",
+                lang,
+                drug=str(localize_drug_name(drug, lang) or drug),
+                reason=localized_field(skip, "avoided_due_to", lang).rstrip(" .。"),
+                follow_up=t(f"hospital_course.{follow_up}", lang),
+            )
+        )
+    if not sentences:
+        return "", ""
+    return t("list_sep.sentence_gap", lang).join(sentences), "ctx.safety_skips"
 
 
 def stay_vaccines(ctx: NarrativeContext) -> list[tuple[str, int | None]]:
