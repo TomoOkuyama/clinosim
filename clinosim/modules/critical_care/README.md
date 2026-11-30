@@ -10,7 +10,8 @@ ICU care. They were spread over `clinosim/simulator/` and `daily_loop.py`; one
 module now holds them (Issue #3995, design
 `docs/superpowers/specs/2026-11-28-modular-hooks-design.md` section 3.2). The
 device module's removal rule reads the ICU predicate and the oxygen course from
-here (Issue #4000). Everything is RNG-free.
+here (Issue #4000). Only `oxygen_therapy.o2_for` draws, from the generator its
+caller passes; everything else is RNG-free.
 
 ## Scope
 
@@ -27,18 +28,23 @@ here (Issue #4000). Everything is RNG-free.
   - `escalation.py` — `airway_escalation_needed`, `in_shock` and
     `icu_escalation_needed`, pure functions of a `PhysiologicalState`, with their
     six constants in `_critical_care_thresholds.py`.
+  - `oxygen_therapy.py` — the oxygen therapy of one room-air SpO2 reading: the
+    target below which oxygen starts (`o2_target`), the per-reading dispatch of
+    flow and device (`o2_for`) and the SpO2 recorded on a flow
+    (`spo2_on_oxygen`), called by the vital-sign loop and the terminal course
+    (moved from `simulator/vitals_pipeline.py`, Issue #4188).
   - `_oxygen_therapy_thresholds.py` — the device-selection thresholds of the
     per-reading oxygen dispatcher (a `_<topic>_thresholds` constants module,
-    imported by `simulator/vitals_pipeline.py`, which the boundary rule allows).
+    read by `oxygen_therapy.py`).
 - **Out of scope**: vasoactive support and vasopressor initiation (they stay in
   `clinosim/simulator/`; `vasoactive_support.py` reads
   `is_vasoactive_infusion` from
   [`drug_safety`](../drug_safety/README.md)); the lactate course (it stays with the AKI response
   in [`renal`](../renal/README.md) until its own move); the physiological state
   and `perfusion_relative_to_baseline`
-  ([`physiology`](../physiology/README.md)); the per-reading oxygen dispatcher
-  `_o2_for` and the SpO2 on oxygen (`simulator/vitals_pipeline.py`); the daily
-  loop that calls these functions (`simulator/daily_loop.py`).
+  ([`physiology`](../physiology/README.md)); the vital-sign loop that draws the
+  readings (`simulator/vitals_pipeline.py`); the daily loop that calls these
+  functions (`simulator/daily_loop.py`).
 
 ## Public API
 
@@ -71,13 +77,20 @@ from clinosim.modules.critical_care.discharge_holds import (  # discharge criter
     vasoactive_support_blocks_release,  # (on_support) -> bool
     vasoactive_support_keeps_at_ceiling,  # (on_support, los_ceiling, max_los, max_extension_days) -> bool
 )
+from clinosim.modules.critical_care.oxygen_therapy import (  # Issue #4188
+    o2_target,                 # (disease_id) -> room-air SpO2 below which oxygen starts (88 for a COPD exacerbation, else 92)
+    o2_for,                    # (spo2, disease_id, rng) -> (on, flow, device); one rng.uniform draw below the target
+    spo2_on_oxygen,            # (room_air_spo2, flow, state, disease_id) -> SpO2 recorded on that flow
+)
 ```
 
 ## Determinism
 
-Not applicable — the module draws no random number. The per-reading oxygen draw
-stays with the caller, which passes it to `OxygenCourse.resolve`. It registers no
-seed offset.
+The module derives no seed and registers no seed offset. Only `oxygen_therapy.o2_for`
+draws: one `rng.uniform` flow from the generator its caller passes (the stay's
+stream in the vital-sign loop, the terminal-course sub-stream at a death) for a
+reading below the target, none otherwise; the caller passes the result to
+`OxygenCourse.resolve`. Everything else is RNG-free.
 
 ## Dependencies
 
@@ -85,6 +98,8 @@ seed offset.
 - `clinosim.fired_counters` — `count` (the refactoring-proof counters).
 - `clinosim.modules.physiology.engine` — `perfusion_relative_to_baseline`
   (`escalation.in_shock`).
+- `clinosim.modules.observation.oxygenation` — `SPO2_HYPOXEMIA_TRIGGER`,
+  `SPO2_SEVERE_HYPOXEMIA` (`oxygen_therapy.py`, Issue #4188).
 - `clinosim.types.clinical` — `PhysiologicalState`.
 - `pydantic` — the rules models (`extra="forbid"`, frozen).
 
@@ -114,6 +129,7 @@ clinosim/modules/critical_care/
   icu_step_down.py                  ICU-level support per day and the step-down day
   escalation.py                     airway_escalation_needed, in_shock, icu_escalation_needed
   discharge_holds.py                the ventilation and vasoactive-support discharge criteria (Issue #4142)
+  oxygen_therapy.py                 o2_target, o2_for, spo2_on_oxygen: the oxygen therapy of one reading (Issue #4188)
   _critical_care_thresholds.py      the six escalation constants
   _oxygen_therapy_thresholds.py     oxygen device-selection thresholds
   reference_data/
@@ -133,8 +149,8 @@ registered with `register_builtin_enrichers`.
 |---|---|---|
 | Inpatient daily loop | [`clinosim/simulator/daily_loop.py`](../../simulator/daily_loop.py) | The airway and ICU predicates after each day's physiology, `in_shock` for the vasopressor decision, the oxygen course across readings, the extubation and NIV rules, and the ICU step-down record. |
 | Discharge criteria | [`clinical_course/discharge_criteria.py`](../clinical_course/discharge_criteria.py) | The ventilation and vasoactive-support entries of `DISCHARGE_CRITERIA` (`discharge_holds.py`); the day loop computes the ventilation flag with `on_ventilator_or_niv` (Issue #4142). |
-| Terminal course | [`clinosim/simulator/terminal_course.py`](../../simulator/terminal_course.py) | The oxygen course of the final readings of a death. |
-| Vitals pipeline | [`clinosim/simulator/vitals_pipeline.py`](../../simulator/vitals_pipeline.py) | The oxygen course per reading, the ventilator and NIV rewrite, and the oxygen thresholds. |
+| Terminal course | [`clinical_course/terminal_course.py`](../clinical_course/terminal_course.py) | The oxygen course and `oxygen_therapy` of the final readings of a death. |
+| Vitals pipeline | [`clinosim/simulator/vitals_pipeline.py`](../../simulator/vitals_pipeline.py) | The oxygen course per reading, `oxygen_therapy` per reading, and the ventilator and NIV rewrite. |
 | Unknown-condition path | [`clinosim/simulator/unknown_condition.py`](../../simulator/unknown_condition.py) | An `OxygenCourse` across the stay's readings. |
 | Device removal | [`clinosim/modules/device/device_removal.py`](../device/device_removal.py) | `icu_escalation_needed` and the ventilation and NIV rules. |
 

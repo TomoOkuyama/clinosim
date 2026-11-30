@@ -15,6 +15,9 @@ lifts the previously-inline scalars from three remaining functions in
    independent of treatment (immune-driven inflammation resolution,
    volume normalization, bone-marrow erythropoiesis).
 
+It also holds the bounds of the terminal state and the timing of the final
+observation of ``terminal_course.py`` (Issue #2985).
+
 Byte-diff verification: swapping the inline literals for these named
 constants MUST NOT change any RNG-consuming call. ``rng.random`` /
 ``rng.normal`` consume identical bytes whether their arguments come
@@ -64,6 +67,13 @@ __all__ = [
     "VOLUME_RECOVERY_RATE_PER_UNIT_SEVERITY",
     "SYMPTOM_AXIS_DAILY_RECOVERY",
     "SYMPTOM_AXIS_SPONTANEOUS_FRACTION",
+    "TERMINAL_CONSCIOUSNESS_MIN",
+    "TERMINAL_OBSERVATION_GAP_HOURS",
+    "TERMINAL_OBSERVATION_MINUTES_BEFORE_DEATH",
+    "TERMINAL_OXYGENATION_MIN",
+    "TERMINAL_PERFUSION_MAX",
+    "TERMINAL_VOLUME_MAX",
+    "TERMINAL_WINDOW_HOURS",
 ]
 
 
@@ -362,3 +372,34 @@ SYMPTOM_AXIS_SPONTANEOUS_FRACTION: float = 0.4
 treatment (spontaneous resolution); the rest scales with the day's
 diagnosis / treatment effectiveness (Issue #2097), so a missed diagnosis
 leaves pain, hypoxemia and confusion improving more slowly."""
+
+
+# ---------------------------------------------------------------------------
+# Terminal course before an in-hospital death (Issue #2985, ``terminal_course.py``)
+# ---------------------------------------------------------------------------
+
+TERMINAL_WINDOW_HOURS: int = 12
+"""Hours before an in-hospital death over which the state moves from the
+day's state to the terminal state; vitals charted in them follow it."""
+
+TERMINAL_PERFUSION_MAX: float = 0.1
+"""``perfusion_status`` at death (at most): circulatory failure. With the
+volume below, a baseline SBP of 125 mmHg reads about 85 mmHg and the HR
+about 140/min (physiology engine)."""
+
+TERMINAL_VOLUME_MAX: float = -0.3
+"""``volume_status`` at death (at most): effective hypovolaemia of the
+failing circulation."""
+
+TERMINAL_OXYGENATION_MIN: float = 0.5
+"""``oxygenation_impairment`` at death (at least): room-air SpO2 about 85 %."""
+
+TERMINAL_CONSCIOUSNESS_MIN: float = 0.75
+"""``consciousness_impairment`` at death (at least): unresponsive (AVPU U)."""
+
+TERMINAL_OBSERVATION_GAP_HOURS: int = 2
+"""A full set of vitals is charted before death when the last one is more
+than this many hours earlier."""
+
+TERMINAL_OBSERVATION_MINUTES_BEFORE_DEATH: int = 30
+"""Minutes before death of that final set of vitals."""

@@ -39,7 +39,7 @@ __all__ = [
     "round_oxygen_flow",
 ]
 
-# (on, flow L/min, device) as _o2_for returns them.
+# (on, flow L/min, device) as oxygen_therapy.o2_for returns them.
 O2Draw = tuple[bool, float | None, str]
 
 
@@ -122,7 +122,7 @@ def round_oxygen_flow(flow: float | None) -> float | None:
 
 def device_for_flow(flow: float) -> str:
     """The delivery device for ``flow`` L/min, by the same cut-offs as the
-    per-reading dispatcher (``_o2_for``): nasal cannula up to
+    per-reading dispatcher (``oxygen_therapy.o2_for``): nasal cannula up to
     ``O2_NASAL_CANNULA_FLOW_MAX_LPM``, non-rebreather from
     ``O2_NON_REBREATHER_FLOW_MIN_LPM``, a simple mask between (Issue #3632)."""
     count("oxygen.device_for_flow")

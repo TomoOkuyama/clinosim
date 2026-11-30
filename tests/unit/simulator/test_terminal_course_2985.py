@@ -13,8 +13,8 @@ from datetime import date, datetime, timedelta
 
 import pytest
 
+from clinosim.modules.clinical_course.terminal_course import apply_terminal_course, terminal_state
 from clinosim.modules.observation.nursing import compute_news2
-from clinosim.simulator.terminal_course import apply_terminal_course, terminal_state
 from clinosim.types.clinical import PhysiologicalState
 from clinosim.types.encounter import VitalSignRecord
 from clinosim.types.patient import BaselineVitals, PatientProfile

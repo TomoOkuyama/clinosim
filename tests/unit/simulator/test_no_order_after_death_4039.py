@@ -15,6 +15,7 @@ import pytest
 
 from clinosim import determinism
 from clinosim.locale.loader import load_demographics
+from clinosim.modules.clinical_course.terminal_course import drop_orders_after_death
 from clinosim.modules.disease.protocol import load_disease_protocol
 from clinosim.modules.healthcare_system.loader import load_healthcare_config
 from clinosim.modules.patient.activator import activate_patient
@@ -22,7 +23,6 @@ from clinosim.modules.population.engine import LifeEvent
 from clinosim.modules.staff.engine import generate_roster
 from clinosim.simulator.enrichers import register_builtin_enrichers
 from clinosim.simulator.inpatient import _simulate_patient
-from clinosim.simulator.terminal_course import drop_orders_after_death
 from clinosim.types.config import SimulatorConfig
 from clinosim.types.encounter import Order, OrderType
 from clinosim.types.output import CIFPatientRecord

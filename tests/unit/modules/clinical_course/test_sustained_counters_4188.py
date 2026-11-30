@@ -9,8 +9,8 @@ they acted. The counters draw nothing.
 from __future__ import annotations
 
 from clinosim import fired_counters
+from clinosim.modules.clinical_course.sustained_complication import advance_holds, inflammation_push_hold, start_holds
 from clinosim.modules.disease.protocol import load_disease_protocol
-from clinosim.simulator.sustained_complication import advance_holds, inflammation_push_hold, start_holds
 from clinosim.types.clinical import PhysiologicalState
 
 

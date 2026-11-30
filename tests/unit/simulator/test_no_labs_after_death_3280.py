@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from datetime import datetime, timedelta
 
-from clinosim.simulator.terminal_course import drop_results_after_death
+from clinosim.modules.clinical_course.terminal_course import drop_results_after_death
 from clinosim.types.encounter import Order, OrderResult, OrderStatus, OrderType
 
 DEATH = datetime(2026, 1, 15, 0, 3)

@@ -176,7 +176,7 @@ Governing specs: [`medication-lifecycle-spec.ja.md`](medication-lifecycle-spec.j
 | `clinosim/modules/longitudinal/stage_refresh.py` `creatinine_egfr(patient, creatinine, at, unit=None)` | クレアチニン結果の eGFR を国ごとの式で求める。病期更新 enricher と H&P の既往歴で共有する。 |
 | `clinosim/modules/order/dose_range.py` `resolve_dose_ranges(text)` | プロトコルの用量の範囲を一つの用量にする。 |
 | `clinosim/modules/order/insulin_initiation.py` `basal_insulin_start_dose(weight_kg)` | 体重に基づく基礎インスリンの開始用量。 |
-| `clinosim/simulator/terminal_course.py` `drop_results_after_death(orders, lab_results, death_time)` | 死亡後の日付の検査オーダーと結果を除く。 |
+| `clinosim/modules/clinical_course/terminal_course.py` `drop_results_after_death(orders, lab_results, death_time)` | 死亡後の日付の検査オーダーと結果を除く。 |
 | `clinosim/modules/order/engine.py` `repeats_order(candidate, order)` | 新しい薬剤オーダーが実施中のオーダーを完全に繰り返すか(薬剤・用量・用量単位・経路・頻度が同じ)。そのオーダーは書かない (Issue #4083)。 |
 | `clinosim/modules/order/engine.py` `lab_result_time(order, delay_min, cap_min, *, after_run_min=0.0, ed_collected=False)` / `lab_turnaround_cap_min(urgency, hospital_ops)` / `morning_run_start(order)`、`clinosim/modules/facility/hospital_state.py` `delay_cap_min(resource, urgency, hospital_ops)` | 検体検査オーダーの結果時刻。単独モデルと病院状態モデルに共通の唯一の規則: 所要時間を設定の `delay_limits` の上限で抑え、次に routine の夜間オーダーを朝の測定まで待たせる (Issue #4082)。ED 経由入院の ED の間に採取した検体は待たせない (Issue #4099)。 |
 | `clinosim/modules/triage/engine.py` `ed_phase_window(admission)` / `ed_arrival(admission)` | ED 経由入院の ED 期間 `(admission - admitted_ed_stay(), admission)` とその開始。端を含むかは呼び出し側の比較に従う (Issue #4137)。 |
@@ -195,6 +195,7 @@ Governing specs: [`medication-lifecycle-spec.ja.md`](medication-lifecycle-spec.j
 | `clinosim/modules/clinical_course/complication_handlers/treatment.py` `TREATMENT` | 合併症アクション registry の handler 20: 合併症の中止 action の中止マーカー、治療の指示 (経口薬への導入期を伴う治療量の抗凝固、経口への切り替えを伴う PPI の静注、C. difficile の経口レジメン。出す時点で `ComplicationActionContext.gate_medication_orders_against` でゲートにかけ、`complication_treatment_seed` で投与を記録する)、頭蓋内出血による見送り。入院の乱数列からは引かない (Issue #4185)。 |
 | `clinosim/modules/drug_safety/active_medications.py` `active_medications(patient, running=(), *, exclude=None)` | 薬剤安全ゲートが候補薬を照合する名前の一覧: 患者の持参薬(空の名前は除き、`exclude` が除く名前も除く)に、実行中の名前を続ける。ゲートを通る経路は「持参薬 + 実行中オーダー」をその場で組み立てず、これを呼ぶ(Issue #4191)。 |
 | `clinosim/modules/order/medication_course.py` `medication_courses(orders)` / `running_order(orders, drug)` / `has_placed_order(orders, drug)` | 1 入院のオーダーから見た薬剤の投与経過 (`clinosim/types/medication_course.py` `MedicationCourse`: `drug_id`、`orders` / `order_ids`、`start`、`stop`)。発注済みの薬剤オーダーと中止マーカー (`order.stop_marker` で読む。薬剤の同一性は `same_drug`) からリストの順に作る。ある薬剤をまだ投与している最新のオーダー (後の中止マーカーがそれを止める) と、その薬剤の発注済みオーダーがあるか (中止マーカーは考慮しない) を返す。`stop_marker.running_order.marker_seen` を数える。乱数は引かない (Issue #4187)。 |
+| `clinosim/modules/critical_care/oxygen_therapy.py` `o2_target(disease_id)` / `o2_for(spo2, disease_id, rng)` / `spo2_on_oxygen(room_air_spo2, flow, state, disease_id)` | 室内気 SpO2 の 1 測定に対する酸素療法: 酸素を始める目標値、それを下回る測定の流量とデバイス (呼び出し側の generator から 1 回引く)、その流量で記録する SpO2。バイタルのループと終末期経過は結果を `OxygenCourse.resolve` に渡す (Issue #4188)。 |
 
 ## 8. FHIR の組み立て (Layer 4)
 

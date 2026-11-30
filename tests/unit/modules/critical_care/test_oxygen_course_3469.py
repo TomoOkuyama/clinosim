@@ -8,7 +8,8 @@ import numpy as np
 import pytest
 
 from clinosim.modules.critical_care.oxygen_course import OxygenCourse, oxygen_course_rules
-from clinosim.simulator.vitals_pipeline import _o2_for, o2_target, resolve_oxygen
+from clinosim.modules.critical_care.oxygen_therapy import o2_for, o2_target
+from clinosim.simulator.vitals_pipeline import resolve_oxygen
 
 pytestmark = pytest.mark.unit
 
@@ -106,9 +107,9 @@ def test_resolve_oxygen_orders_readings_by_time_and_keeps_draws() -> None:
 def test_o2_for_draws_are_unchanged() -> None:
     """The per-reading dispatcher draws exactly as before (flow only below target)."""
     a, b = np.random.default_rng(1), np.random.default_rng(1)
-    _o2_for(95.0, "pneumonia", a)
+    o2_for(95.0, "pneumonia", a)
     assert a.random() == b.random()  # no draw above the target
-    _o2_for(85.0, "pneumonia", a)
+    o2_for(85.0, "pneumonia", a)
     b.uniform(0, 1)
     assert a.random() == b.random()  # one draw below it
 

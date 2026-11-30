@@ -20,7 +20,7 @@ from clinosim.modules.output.fhir_r4.labs.observations import _build_vital_obser
 
 pytestmark = pytest.mark.unit
 
-# The keys the vitals pipeline writes (vitals_pipeline._o2_for).
+# The keys the vitals pipeline writes (critical_care.oxygen_therapy.o2_for).
 _GENERATED = ("nasal_cannula", "simple_mask", "non-rebreather")
 
 
