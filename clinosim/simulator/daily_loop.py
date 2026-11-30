@@ -1990,6 +1990,51 @@ def _gate_new_medication_orders(
     return pre_new + gated_new
 
 
+def _order_source(stay: _Stay, order: Order) -> str:
+    """The placing path of a day-loop order, from its id
+    (``ORD-<encounter>-<SOURCE>-...``): ``START``, ``ESC``, ``COMPTX``..."""
+    prefix = f"ORD-{stay.encounter_id}-"
+    rest = order.order_id[len(prefix) :] if order.order_id.startswith(prefix) else order.order_id
+    return sanitize_id_token(rest.split("-")[0], 12) or "OTHER"
+
+
+def _count_end_of_stay_gate(
+    stay: _Stay, run: _Run, gated: list[Order], notes_before: dict[int, int], logged: int
+) -> None:
+    """Fired counters of what the end-of-stay drug-safety gate changes
+    (Issue #4177 measurement): medication orders it drops (by placing path,
+    stop markers apart), those of them already charted and their MAR rows,
+    the substitutes it adds, the caution notes and safety-skip entries it
+    writes, and whether it reorders the orders. Draws nothing."""
+    out_ids = {o.order_id for o in gated}
+    in_ids = {o.order_id for o in run.orders}
+    new = [o for o in run.orders if o.order_id not in run.admission_order_ids]
+    dropped = [o for o in new if o.order_type == OrderType.MEDICATION and o.order_id not in out_ids]
+    charted_ids = {m.order_id for m in run.mars}
+    for o in dropped:
+        kind = "stop_marker" if is_stop_marker(o) else _order_source(stay, o)
+        count(f"drug_safety_gate.end_of_stay.dropped.{kind}")
+        if o.order_id in charted_ids:
+            count(f"drug_safety_gate.end_of_stay.dropped_charted.{kind}")
+    count("drug_safety_gate.end_of_stay.dropped", len(dropped))
+    dropped_ids = {o.order_id for o in dropped}
+    count("drug_safety_gate.end_of_stay.dropped_charted", len(dropped_ids & charted_ids))
+    count("drug_safety_gate.end_of_stay.dropped_mar_rows", sum(1 for m in run.mars if m.order_id in dropped_ids))
+    substitutes = [o for o in gated if o.order_id not in in_ids]
+    count("drug_safety_gate.end_of_stay.substituted", len(substitutes))
+    noted = [o for o in gated if id(o) in notes_before and len(o.notes) > notes_before[id(o)]]
+    for o in noted:
+        count(f"drug_safety_gate.end_of_stay.noted.{_order_source(stay, o)}")
+    count("drug_safety_gate.end_of_stay.noted", len(noted))
+    count("drug_safety_gate.end_of_stay.skip_logged", logged)
+    kept = [o.order_id for o in run.orders if o.order_id in out_ids]
+    reordered = kept != [o.order_id for o in gated if o.order_id in in_ids]
+    count("drug_safety_gate.end_of_stay.reordered", when=reordered)
+    changed = bool(dropped or substitutes or noted or logged or reordered)
+    count("drug_safety_gate.end_of_stay.stays_changed", when=changed)
+    count("drug_safety_gate.end_of_stay.stays_gated")
+
+
 def _run_daily_loop(
     state: PhysiologicalState,
     patient: PatientProfile,
@@ -2269,7 +2314,10 @@ def _run_daily_loop(
         icu_discharge_day, _basis = step_down_day(
             run.icu_transferred_day, run.icu_support, actual_los, died=run.death_occurred
         )
+    notes_before = {id(o): len(o.notes) for o in run.orders}
+    log_before = len(patient.safety_skip_log)
     orders = _gate_new_medication_orders(stay, admission_orders, run.orders, run.admission_order_ids)
+    _count_end_of_stay_gate(stay, run, orders, notes_before, len(patient.safety_skip_log) - log_before)
     # Orders placed after the last day's administrations (and substitutes of
     # the gate) are a minor's weight-based doses too (Issue #3004).
     dose_orders_for_child(orders, stay.child)
