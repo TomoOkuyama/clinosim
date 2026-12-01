@@ -11,6 +11,10 @@ import subprocess
 from pathlib import Path
 from typing import Any
 
+# The window end used when a test gives none (Issue #4327): a fixed date, so
+# that no integration test's input depends on the wall-clock date.
+DEFAULT_END = "2026-11-29"
+
 
 def run_generate(
     country: str,
@@ -41,8 +45,10 @@ def run_generate(
         "--output",
         str(out),
     ]
-    if end:
-        cmd += ["--end", end]
+    # Issue #4327: without --end the CLI ends the window on the day before
+    # today, so two generations of one test differed when the date changed
+    # between them. Every call gets an explicit end date.
+    cmd += ["--end", end or DEFAULT_END]
     result = subprocess.run(cmd, capture_output=True, text=True)
     assert result.returncode == 0, f"generate failed (returncode={result.returncode}):\n{result.stderr}"
 
