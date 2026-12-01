@@ -219,6 +219,7 @@ AGENTS-specific additions on top of the contributor workflow:
 - **scope-discipline**: 1 PR = 1 topic (split cross-cutting work such as a silent-drop fix /
   lint sweep into separate PRs). When advancing multiple chains, use a separate branch +
   separate PR per chain.
+- **Spec table rows**: add a new row of a specification table, the shared-helpers catalog or an append-only README section as a fragment file in [`docs/design-guides/pending-rows/`](docs/design-guides/pending-rows/README.md), never by editing the shared table.
 
 ### ★ Don't stall waiting for CI — work on another Issue on another branch in parallel
 

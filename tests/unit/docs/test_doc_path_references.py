@@ -11,6 +11,11 @@ contributor lands from a stack trace.
 A path that is named on purpose although it does not exist (a placeholder in
 a how-to, a file a build step creates, a retired file named as retired) goes
 in ``_ALLOWED`` with its reason.
+
+A pending row fragment (``docs/design-guides/pending-rows/``, Issue #4357) is checked
+in the document it targets: each document is read with its pending fragments applied, so
+a relative link in a fragment resolves from the target document, as it will after the
+consolidation.
 """
 
 from __future__ import annotations
@@ -19,6 +24,8 @@ import re
 from pathlib import Path
 
 import pytest
+
+from tests.unit.docs.spec_documents import consolidate_spec_rows, read_document
 
 pytestmark = pytest.mark.unit
 
@@ -90,7 +97,8 @@ def _live_docs() -> list[Path]:
     docs = [p for p in (_ROOT / "docs").rglob("*.md") if not str(p.relative_to(_ROOT)).startswith(_ARCHIVE_PREFIXES)]
     docs += [_ROOT / name for name in _ROOT_DOCS if (_ROOT / name).exists()]
     docs += list((_ROOT / "clinosim").rglob("*.md"))
-    return sorted(docs)
+    fragments = set(consolidate_spec_rows.fragment_files(_ROOT))
+    return sorted(d for d in docs if d not in fragments)
 
 
 def _code_files() -> list[Path]:
@@ -113,7 +121,7 @@ def _missing_in_docs() -> list[str]:
     missing: list[str] = []
     for doc in _live_docs():
         rel = str(doc.relative_to(_ROOT))
-        text = doc.read_text(encoding="utf-8", errors="ignore")
+        text = read_document(doc)
         for match in _REPO_PATH.finditer(text):
             path = match.group(1).rstrip(".,:;)")
             if not _exists(path) and (rel, path) not in _ALLOWED:

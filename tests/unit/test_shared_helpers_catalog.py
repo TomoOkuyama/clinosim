@@ -2,7 +2,8 @@
 
 The catalog (``docs/design-guides/shared-helpers-catalog.md``) is the lookup
 table contributors use instead of re-implementing a helper; a row that points
-at a renamed or moved symbol sends them back to writing a copy.
+at a renamed or moved symbol sends them back to writing a copy. The catalog is
+read with its pending rows (``docs/design-guides/pending-rows/``, Issue #4357).
 """
 
 from __future__ import annotations
@@ -12,6 +13,8 @@ import re
 from pathlib import Path
 
 import pytest
+
+from tests.unit.docs.spec_documents import read_document
 
 pytestmark = pytest.mark.unit
 
@@ -34,7 +37,7 @@ def _module_name(token: str) -> str | None:
 
 def _catalog_refs(path: Path) -> list[tuple[str, str]]:
     refs: list[tuple[str, str]] = []
-    for line in path.read_text(encoding="utf-8").splitlines():
+    for line in read_document(path).splitlines():
         if not line.startswith("| `clinosim"):
             continue
         first_cell = line.split("|")[1]
