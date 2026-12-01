@@ -337,7 +337,8 @@ def _course_items(view: RecordView) -> Iterator[TimedItem]:
     (``onset_datetime``) of each complication and of each working diagnosis, the
     recorded resolution day of a complication (the start of that calendar day,
     counted from the admission day of the primary encounter) and the time of each
-    physiological state. A FHIR record carries none of these fields."""
+    physiological state. A FHIR record carries none of these fields. The ICU
+    course follows (``_icu_items``, both layers)."""
     rec = view.record
     admitted = parse_time(next(iter(view.encounters), {}).get("admission_datetime"))
     for i, c in enumerate(rec.get("complications_occurred") or []):
@@ -356,6 +357,29 @@ def _course_items(view: RecordView) -> Iterator[TimedItem]:
     for state in rec.get("physiological_states") or []:
         if (at := parse_time(state.get("timestamp"))) is not None:
             yield TimedItem("physiological_state", iso(at), at, "")
+    yield from _icu_items(view, admitted)
+
+
+def _icu_items(view: RecordView, admitted: datetime | None) -> Iterator[TimedItem]:
+    """The ICU transfer and the ICU discharge (step-down) of a stay as timed items (Issue #4343).
+
+    CIF: the hospital days ``icu_transferred_day`` and ``icu_discharge_day`` of
+    the record, at the admission clock time of that day (as FHIR places them).
+    FHIR: the start of each ``Encounter.classHistory`` period after the first
+    (``class_history`` of the encounter), an ICU class (``ACUTE``) a transfer
+    and a ward class after it a discharge.
+    """
+    rec = view.record
+    for item_class, field_name in (("icu_transfer", "icu_transferred_day"), ("icu_discharge", "icu_discharge_day")):
+        day = rec.get(field_name)
+        if admitted is not None and isinstance(day, int) and day >= 0:
+            at = admitted + timedelta(days=day)
+            yield TimedItem(item_class, iso(at), at, view.primary_id)
+    for enc in view.encounters:
+        for period in (enc.get("class_history") or [])[1:]:
+            if (at := parse_time(period.get("start"))) is not None:
+                item_class = "icu_transfer" if period.get("class") == "ACUTE" else "icu_discharge"
+                yield TimedItem(item_class, iso(at), at, str(enc.get("encounter_id") or ""))
 
 
 def read_cif(cif_dir: Path) -> tuple[date | None, list[dict[str, Any]]]:

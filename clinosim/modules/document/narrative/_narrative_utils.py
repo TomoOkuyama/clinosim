@@ -41,6 +41,14 @@ def encounter_died(encounter: Any) -> bool:
     return encounter is not None and _o(encounter, "discharge_disposition", "") == DischargeDisposition.EXP
 
 
+def encounter_open(encounter: Any) -> bool:
+    """True when the encounter is a stay still open at the snapshot (status
+    ``in_progress``): its length is not known yet, so no narrative states an
+    expected length or a phase measured against one (AD-32, Issue #4343)."""
+    status = _o(encounter, "status", None) if encounter is not None else None
+    return str(getattr(status, "value", status) or "") == "in_progress"
+
+
 def _entry_items(entry: dict[str, Any], field: str, lang: str, smoker: bool) -> list[str]:
     """The ``lang`` items of ``field`` in one nursing-content entry. A flat
     ``care_plan`` is derived from ``care_plan_detail`` (observation, care and

@@ -22,6 +22,7 @@ from clinosim.countries import country_code
 from clinosim.datafiles import load_validated_yaml
 from clinosim.locale.i18n import t
 from clinosim.modules._shared import get_attr_or_key as _get
+from clinosim.modules.document.narrative._narrative_utils import encounter_open
 from clinosim.modules.document.narrative._patient_info_renderers import (
     _WRITING_DAY_SCOPE,
     _health_literacy_tag,
@@ -194,7 +195,18 @@ def _build_extra_context(
         scenario_bits.append(f"severity={sev_label}")
     if scenario_bits:
         extra["clinical_scenario"] = " / ".join(scenario_bits)
-    if ctx.los_days and ctx.los_days > 0:
+    stay_open = encounter_open(getattr(ctx, "encounter", None))
+    if ctx.los_days and ctx.los_days > 0 and stay_open:
+        # Issue #4343 (AD-32): a stay still open at the snapshot has no known
+        # length; its states end at the snapshot, so a length and a phase
+        # measured against them would name the snapshot day as the discharge.
+        extra["stay_progress"] = t(
+            "narrative_text.stay_progress_open",
+            ctx.target_lang,
+            day=ctx.day_index + 1,
+            day_index=ctx.day_index,
+        )
+    elif ctx.los_days and ctx.los_days > 0:
         phase = _stay_phase(ctx.day_index, ctx.los_days, ctx.target_lang)
         # Phase 1d-79: locale-aware stay_progress. Pre-1d-79 the value was
         # hard-coded English ("day N of expected M (middle / stabilisation
@@ -251,7 +263,7 @@ def _build_extra_context(
             if adm:
                 extra["admission_datetime"] = str(adm)[:20]
         los = ctx.los_days
-        if los and los > 0:
+        if los and los > 0 and not stay_open:
             extra["length_of_stay_days"] = str(los)
 
     # ---- v6 inpatient blocker fix (2026-08-16) ---------------------

@@ -3801,12 +3801,21 @@ clinical_impression:
   description:
     ja: "{enc}第{day}病日／全{los}病日 臨床評価{dx_part}{sev_part} — {phase}。バイタル・薬効反応・合併症リスク・退院基準への進捗を主治医が評価。"
     en: "Day {day} of {los} {enc} clinical assessment{dx_part}{sev_part} — {phase}. Attending review of vitals, medication response, complication risk, and progress toward discharge criteria."
+  # Issue #4343: a stay still open at the snapshot has no known length (AD-32).
+  description_open:
+    ja: "{enc}第{day}病日 臨床評価{dx_part}{sev_part} — {phase}。バイタル・薬効反応・合併症リスク・退院基準への進捗を主治医が評価。"
+    en: "Day {day} {enc} clinical assessment{dx_part}{sev_part} — {phase}. Attending review of vitals, medication response, complication risk, and progress toward discharge criteria."
 
 # Narrative builder phrases moved out of Python (Issue #2400).
 narrative_text:
   stay_progress:
     ja: "入院{day}日目 / 予定{los}日 ({phase})"
     en: "day {day_index} of expected {los} ({phase})"
+  # Issue #4343: a stay still open at the snapshot states no expected length
+  # and no phase measured against one (AD-32).
+  stay_progress_open:
+    ja: "入院{day}日目 (入院継続中)"
+    en: "day {day_index} of an ongoing stay"
   hospital_day_label:
     first:
       ja: "入院初日"

@@ -153,7 +153,12 @@ def cut_open_stay_course_at_snapshot(record: CIFPatientRecord, snapshot_dt: date
     - a working diagnosis whose onset is after the snapshot day is dropped;
     - a carried complication of a dropped complication is dropped, and so is the
       delirium secondary code when only a dropped complication named a delirium;
-    - a physiological state timed after ``snapshot_dt`` is dropped.
+    - a physiological state timed after ``snapshot_dt`` is dropped;
+    - an ICU discharge day (``icu_discharge_day``, the step-down to the ward)
+      after the snapshot day is dropped, so the patient is still in the ICU at
+      the snapshot; an ICU transfer day after it is dropped with the transfer
+      (``icu_transferred`` False, Issue #4343; also counted as
+      ``simulator.snapshot.icu_course_cut``).
 
     The day of an onset is its ``onset_datetime``, else the admission day plus
     its ``onset_day``; an entry with neither is kept. Every dropped or shortened
@@ -196,7 +201,32 @@ def cut_open_stay_course_at_snapshot(record: CIFPatientRecord, snapshot_dt: date
     states = [s for s in record.physiological_states if s.timestamp <= snapshot_dt]
     cut += len(record.physiological_states) - len(states)
     record.physiological_states = states
+    cut += _cut_icu_course(record, snapshot_day)
     count("simulator.snapshot.course_cut", cut)
+
+
+def _cut_icu_course(record: CIFPatientRecord, snapshot_day: date) -> int:
+    """Drop the ICU transfer and discharge days of ``record`` after ``snapshot_day``; the number dropped (Issue #4343).
+
+    Both are hospital days counted from the admission day (``fhir_r4`` places
+    them at the admission clock time of that day).
+    """
+    if not record.encounters:
+        return 0
+    admitted = record.encounters[0].admission_datetime.date()
+
+    def after(day: int | None) -> bool:
+        return day is not None and day >= 0 and admitted + timedelta(days=day) > snapshot_day
+
+    cut = 0
+    if after(record.icu_discharge_day):
+        record.icu_discharge_day = None
+        cut += 1
+    if after(record.icu_transferred_day):
+        record.icu_transferred, record.icu_transferred_day = False, -1
+        cut += 1
+    count("simulator.snapshot.icu_course_cut", cut)
+    return cut
 
 
 def _resolved_after(entry: dict[str, Any], admitted: date | None, day: date) -> bool:

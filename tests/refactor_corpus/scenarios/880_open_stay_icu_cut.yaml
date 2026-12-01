@@ -1,0 +1,14 @@
+# The ICU course of a stay still open at the snapshot (Issue #4343, AD-32): a
+# severe myocardial infarction in cardiogenic shock goes to the ICU on the
+# admission day and steps down to the ward on hospital day 5, after a snapshot
+# three days after the admission. The record keeps the ICU transfer and drops
+# the step-down, so FHIR Encounter.classHistory ends with an open ICU period;
+# the clinical impressions state the hospital day without a planned total.
+id: open_stay_icu_cut
+disease: acute_mi
+severity: severe
+patient: {age: 66, sex: M}
+force_complications: [{name: cardiogenic_shock, day: 1}]
+snapshot_date: "2024-06-18"
+expect:
+  all: [simulator.snapshot.icu_course_cut, simulator.snapshot.course_cut]
