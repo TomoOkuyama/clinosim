@@ -58,7 +58,7 @@ def lab_orders(
     ordered_by: str,
 ) -> list[Order]:
     """The resulted laboratory orders of the kept complications."""
-    from clinosim.modules.observation.engine import determine_flag, get_lab_unit
+    from clinosim.modules.observation.engine import anticoagulation_indication, determine_flag, get_lab_unit
 
     loinc = load_code_mapping("lab", "US")
     out: list[Order] = []
@@ -101,6 +101,7 @@ def lab_orders(
                     country=country,
                     medications=patient.current_medications,
                     age=patient.age,
+                    indication=anticoagulation_indication(chronic_conditions=patient.chronic_conditions),  # Issue #4372
                 ),
             )
             out.append(order)

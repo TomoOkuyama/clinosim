@@ -46,6 +46,7 @@ from clinosim.modules.observation.engine import (
     generate_lab_result,
     get_lab_unit,
     is_qualitative_test,
+    record_anticoagulation_indication,
 )
 from clinosim.modules.observation.engine import determine_flag as _determine_flag
 from clinosim.seeding import ENRICHER_SEED_OFFSETS, derive_sub_seed, individual_lab_seed
@@ -332,6 +333,8 @@ def _inject_one_lab(
         country=country,
         medications=getattr(patient, "current_medications", None),
         age=getattr(patient, "age", None),
+        # Issue #4372: the record's indication, as the FHIR export reads it.
+        indication=record_anticoagulation_indication(record),
     )
 
     # Issue #871: bilingual `clinical_intent` — EN stays as the CIF canonical

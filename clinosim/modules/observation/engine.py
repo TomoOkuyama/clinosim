@@ -16,6 +16,7 @@ import numpy as np
 from clinosim.datafiles import load_validated_yaml
 from clinosim.fired_counters import count
 from clinosim.modules.observation._reference_models import (
+    AnticoagulationIndications,
     LabAliases,
     LabConstants,
     MedicationEffectOnset,
@@ -541,12 +542,68 @@ def medications_being_given(medications: Any) -> list[Any]:
     return given
 
 
+@lru_cache(maxsize=1)
+def anticoagulation_indications() -> list[dict[str, Any]]:
+    """The indications a patient is anticoagulated for, in lookup order
+    (``reference_data/anticoagulation_indications.yaml``, Issue #4372): each
+    ``{"id", "diseases", "chronic_conditions"}``."""
+    data = load_validated_yaml(_REF_DIR / "anticoagulation_indications.yaml", AnticoagulationIndications)
+    return [dict(entry) for entry in data.get("indications") or []]
+
+
+def _condition_code(condition: Any) -> str:
+    if isinstance(condition, str):
+        return condition
+    if isinstance(condition, dict):
+        return str(condition.get("code") or "")
+    return str(getattr(condition, "code", "") or "")
+
+
+def anticoagulation_indication(diseases: Any = (), chronic_conditions: Any = ()) -> str | None:
+    """The indication a result of a patient on an anticoagulant is judged by
+    (Issue #4372): the indication of the stay's disease protocol
+    (``diseases``, protocol ids), else the first indication of
+    ``anticoagulation_indications.yaml`` whose ICD-10 category one of
+    ``chronic_conditions`` (objects, dicts or codes) has, else ``None`` (the
+    rows without an indication apply). The stay's protocol wins: its order
+    states the target the stay titrates to. Pass it to
+    :func:`therapeutic_range` / :func:`determine_flag` as ``indication``."""
+    table = anticoagulation_indications()
+    for disease in diseases or ():
+        for entry in table:
+            if str(disease) in entry["diseases"]:
+                return str(entry["id"])
+    codes = [_condition_code(c) for c in chronic_conditions or ()]
+    for entry in table:
+        if any(code.startswith(str(category)) for category in entry["chronic_conditions"] for code in codes):
+            return str(entry["id"])
+    return None
+
+
+def record_anticoagulation_indication(record: Any) -> str | None:
+    """:func:`anticoagulation_indication` of a CIF record (object or dict):
+    its first ground-truth disease (the stay's protocol id for an inpatient
+    stay; an ICD-10 code or an encounter condition, which names no indication,
+    for other visits) and its patient's chronic conditions. The FHIR export and
+    the post-record enrichers read it; the simulator passes the same inputs
+    while the encounter runs (Issue #4372)."""
+
+    def _get(obj: Any, key: str) -> Any:
+        return obj.get(key) if isinstance(obj, dict) else getattr(obj, key, None)
+
+    event = _get(record, "condition_event") or {}
+    diseases = list(_get(event, "ground_truth_diseases") or [])[:1]
+    patient = _get(record, "patient") or {}
+    return anticoagulation_indication(diseases, _get(patient, "chronic_conditions") or [])
+
+
 def therapeutic_range(
     lab_name: str,
     country: str,
     *,
     medications: Any = None,
     age: int | None = None,
+    indication: str | None = None,
 ) -> tuple[float, float, str] | None:
     """``(low, high, text)`` of the drug-specific therapeutic range for the
     patient, or ``None`` when no listed drug is taken (Issue #2205).
@@ -555,6 +612,9 @@ def therapeutic_range(
     (e.g. INR on warfarin). ``drugs`` are catalog drug ids, matched against
     ``medications`` through the catalog names (Issue #2293); pass
     :func:`medications_in_effect` so a drug started in hospital counts.
+    A row with an ``indication`` applies only to a patient anticoagulated for
+    it (``indication``, from :func:`anticoagulation_indication`); a row
+    without one applies to any (Issue #4372). The first matching row wins.
     """
     from clinosim.codes.drugs import same_drug
     from clinosim.locale.loader import load_reference_ranges
@@ -568,8 +628,11 @@ def therapeutic_range(
         drugs = [str(d) for d in row.get("drugs") or []]
         if not any(same_drug(n, d) for d in drugs for n in names):
             continue
+        if row.get("indication") is not None and row["indication"] != indication:
+            continue
         if row.get("age_min") is not None and (age is None or age < int(row["age_min"])):
             continue
+        count("observation.therapeutic_range.indication_row", when=row.get("indication") is not None)
         return float(row["low"]), float(row["high"]), str(row.get("text") or "")
     return None
 
@@ -582,6 +645,7 @@ def determine_flag(
     country: str,
     medications: Any = None,
     age: int | None = None,
+    indication: str | None = None,
 ) -> str | None:
     """Determine H/L/critical flag for a lab value.
 
@@ -618,7 +682,8 @@ def determine_flag(
         low, high = pediatric[0], pediatric[1]
     # Issue #2205: a patient on e.g. warfarin is judged against the
     # therapeutic range, so a therapeutic INR is not flagged high.
-    therapeutic = therapeutic_range(lab_name, country, medications=medications, age=age)
+    # Issue #4372: the row of the indication the patient is anticoagulated for.
+    therapeutic = therapeutic_range(lab_name, country, medications=medications, age=age, indication=indication)
     if therapeutic is not None:
         low, high = therapeutic[0], therapeutic[1]
 

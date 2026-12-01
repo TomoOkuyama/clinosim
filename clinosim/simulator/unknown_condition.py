@@ -39,6 +39,7 @@ from clinosim.locale.i18n import t
 from clinosim.modules.critical_care.oxygen_course import OxygenCourse
 from clinosim.modules.encounter.engine import create_inpatient_encounter
 from clinosim.modules.observation.engine import (
+    anticoagulation_indication,
     canonical_lab_name,
     determine_flag,
     generate_lab_result,
@@ -353,6 +354,8 @@ def _simulate_unknown_condition(
                     country=config.country if config else "US",
                     medications=patient.current_medications,
                     age=patient.age,
+                    # Issue #4372: no protocol names an indication here.
+                    indication=anticoagulation_indication(chronic_conditions=patient.chronic_conditions),
                 )
                 tech_id = assign_staff("lab_result", "", roster, lab_rng).get("performing_technician", FALLBACK_TECH_ID)
                 order.result = OrderResult(

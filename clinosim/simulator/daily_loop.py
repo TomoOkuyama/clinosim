@@ -70,7 +70,12 @@ from clinosim.modules.metabolic.ketoacidosis_resolution import (
     stop_ketoacidosis_infusions,
 )
 from clinosim.modules.metabolic.ketoacidosis_transition import ketoacidosis_subcutaneous_orders
-from clinosim.modules.observation.engine import canonical_lab_name, lab_panel_components, medications_in_effect
+from clinosim.modules.observation.engine import (
+    anticoagulation_indication,
+    canonical_lab_name,
+    lab_panel_components,
+    medications_in_effect,
+)
 from clinosim.modules.observation.fluid_balance_model import fluid_params, volume_status_shift
 from clinosim.modules.observation.hemolysis_redraw import hemolysis_redraw_rules, is_hemolyzed
 from clinosim.modules.observation.order_routing import lab_analytes, lab_order_targets, placed_lab_analytes
@@ -716,6 +721,9 @@ def _result_labs(stay: _Stay, run: _Run, day: int, lab_state_pre_update: Physiol
     # Issue #2293: the same in-effect medication list drives INR generation
     # (the warfarin flag below) and result flagging / therapeutic ranges.
     meds_in_effect = medications_in_effect(patient.current_medications, med_orders, admission_time.date(), day)
+    # Issue #4372: the therapeutic range row is the one of the indication the
+    # stay's protocol treats, else of the patient's chronic condition.
+    indication = anticoagulation_indication([stay.disease_id], patient.chronic_conditions)
     flags = {
         **scenario_flags_from_protocol(stay.protocol),
         **medication_flags_from_context(
@@ -768,9 +776,10 @@ def _result_labs(stay: _Stay, run: _Run, day: int, lab_state_pre_update: Physiol
             stay.hospital_ops,
             medications=meds_in_effect,
             ed_window=stay.ed_window,
+            indication=indication,
         )
     )
-    _redraw_hemolyzed(stay, run, day_results_start, true_labs, meds_in_effect)
+    _redraw_hemolyzed(stay, run, day_results_start, true_labs, meds_in_effect, indication)
     return day_results_start
 
 
@@ -780,6 +789,7 @@ def _redraw_hemolyzed(
     day_results_start: int,
     true_labs: dict[str, float],
     medications: list,
+    indication: str | None = None,
 ) -> None:
     """Issue #3452: a hemolyzed specimen of a redrawn analyte (potassium) is
     repeated. The repeat is a new stat lab order placed ``delay_minutes`` after
@@ -828,6 +838,7 @@ def _redraw_hemolyzed(
                 stay.hospital_state,
                 stay.hospital_ops,
                 medications=medications,
+                indication=indication,
             )
             run.lab_results.extend(produced)
             if produced and not is_hemolyzed(produced[0].flag):
