@@ -1,0 +1,23 @@
+# The held home medications followed past the discharge (Issue #4351): a
+# patient with type 2 diabetes and hypertension (home metformin and a
+# renin-angiotensin blocker) admitted for an acute kidney injury; the protocol
+# holds both at discharge (Issue #4243) and sets no restart rule, so the holds
+# stay open through the post-discharge visit and the follow-up visits (a visit
+# that renews prescriptions does not restart them), and the next year's profile
+# leaves out the drugs the open holds cover (Issue #4288).
+id: aki_home_metformin_arb_held_and_kept_off
+kind: stay_followup
+disease: acute_kidney_injury
+severity: moderate
+archetype: smooth_recovery
+patient: {age: 70, sex: M, chronic_conditions: [E11.9, I10]}
+followup_condition: E11.9
+post_discharge_days: 14
+followup_every_days: 60
+until: "2025-03-31"
+expect:
+  all:
+    - held_medication.recorded
+    - held_medication.kept_off.derived
+  US: [discharge.hold.protocol]
+  JP: [discharge.hold.aki]

@@ -1,0 +1,23 @@
+# The held home anticoagulant followed past the discharge (Issue #4351): a
+# patient with atrial fibrillation (home anticoagulant) admitted for an
+# intracerebral hemorrhage; the protocol holds it at discharge, the write-back
+# records the hold (Issue #4243), the visits that follow state that it
+# continues, and the first prescription-renewing visit on or after day 49
+# restarts it (Issue #4288). The stay of this kind ends at its discharge in the
+# other scenarios; here the post-discharge visit and a chronic follow-up
+# visit every 60 days to the next year are run too.
+id: ich_home_apixaban_held_and_restarted
+kind: stay_followup
+disease: hemorrhagic_stroke
+severity: moderate
+archetype: smooth_recovery
+patient: {age: 72, sex: M, chronic_conditions: [I48.91, I25.10]}
+followup_condition: I48
+post_discharge_days: 14
+followup_every_days: 60
+until: "2025-03-31"
+expect:
+  all:
+    - discharge.hold.protocol
+    - held_medication.recorded
+    - held_medication.resumed

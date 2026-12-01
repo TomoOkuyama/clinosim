@@ -100,6 +100,14 @@ CI は `ci.yml` の `invariants` ジョブで、全 pull request と push に対
   `ForcedScenario.force_complications` で指定日に発症させます (これを読むのは
   `run_forced` だけです)。`tests/refactor_corpus/run_corpus.py` が生成します
   (CIF、テンプレート narrative、FHIR R4。シナリオごとに 1 ディレクトリ)。
+  `kind: stay_followup` のシナリオ (Issue #4351) は、強制入院を退院の後まで、
+  前進ループ自身の手順で追います。患者キャッシュからの人物のプロファイル、入院、
+  人物への書き戻し (`helpers._deactivate_to_layer1`)、`post_discharge_days` 日後の
+  退院後外来、その後 `until` まで `followup_every_days` 日ごとの
+  `followup_condition` の慢性疾患外来で、各外来はその年のプロファイルを同じ
+  キャッシュから取ります。入院だけでは通らない、在宅薬の保留 (記録、翌年の
+  プロファイルから除く、外来での再開) の経路に届きます。コーパスの実行時間は
+  1 国あたり約 20 秒増えます。
 - **発火カウンタ** — `clinosim/fired_counters.py`: 各経路が作用する箇所に
   `count("<path>")` を 1 つ置きます。カウンタは乱数を消費せず、CIF にも FHIR に
   も書かれず、実行の開始ごとにリセットされます。ランナーが出力ツリーの外の JSON
