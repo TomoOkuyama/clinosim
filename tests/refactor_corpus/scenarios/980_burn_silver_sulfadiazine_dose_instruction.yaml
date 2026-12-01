@@ -1,0 +1,11 @@
+# A topical protocol drug states its application (Issue #4335): a 50-year-old
+# man with a severe industrial burn; silver sulfadiazine has no mass dose, so
+# the order carries the label application (US about 1/16 inch twice daily, JP
+# about 2-3 mm once daily) and every administration records it as its dose.
+id: burn_silver_sulfadiazine_dose_instruction
+disease: industrial_burn_severe
+severity: moderate
+patient: {age: 50, sex: M}
+expect:
+  all:
+    - order.protocol_medication.dose_instruction
