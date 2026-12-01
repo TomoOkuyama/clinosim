@@ -564,7 +564,9 @@ def build_hearing_screen_procedure(record: Any) -> ProcedureRecord | None:
     )
 
 
-def build_metabolic_screen_procedure(record: Any, country: str) -> ProcedureRecord | None:
+def build_metabolic_screen_procedure(
+    record: Any, country: str, snapshot_dt: datetime | None = None
+) -> ProcedureRecord | None:
     """Tandem-MS newborn metabolic screening `ProcedureRecord` (#1252 N6).
 
     Universal newborn metabolic mass-screening — heel-stick capillary
@@ -584,6 +586,12 @@ def build_metabolic_screen_procedure(record: Any, country: str) -> ProcedureReco
     Sampled via a fresh sub-seed keyed on `patient_id`. Skipped when
     the target day falls past discharge (defensive; applies to LOS <
     schedule_day edge cases).
+
+    ``Procedure.outcome`` of the screen is the screening verdict (pass /
+    refer), so it follows the result: when the result is reported after
+    ``snapshot_dt`` (``_metabolic_screen_result_pending``, the same decision as
+    the workflow payload's ``result_pending``, Issue #4387) ``outcome_code`` is
+    left empty and ``outcome_pending`` is set; the draw is kept.
     """
     if not is_newborn_birth_record(record):
         return None
@@ -627,6 +635,11 @@ def build_metabolic_screen_procedure(record: Any, country: str) -> ProcedureReco
     outcome_key = str(outcomes[int(rng.choice(len(outcomes), p=probs))])
 
     outcome_code = str(cfg.get("outcome_pass" if outcome_key == "pass" else "outcome_refer") or "")
+    pending = _metabolic_screen_result_pending(
+        _metabolic_screen_result_datetime(cfg, pid, sched, locale_key), snapshot_dt
+    )
+    if pending:
+        outcome_code = ""
     proc_code = str(cfg.get("procedure_code") or snomed_for("newborn_screen", "metabolic"))
     category_code = str(cfg.get("category_code") or snomed_for("procedure_category", "evaluation"))
 
@@ -646,6 +659,7 @@ def build_metabolic_screen_procedure(record: Any, country: str) -> ProcedureReco
         anesthesia_type=procedure_anesthesia("metabolic_screen_tandem_ms"),
         category_code=category_code,
         outcome_code=outcome_code,
+        outcome_pending=pending,
     )
 
 
@@ -739,7 +753,7 @@ def build_metabolic_screen_workflow_data(
         "ordered_datetime": admit_dt,
         "collected_datetime": sched,
     }
-    if snapshot_dt is not None and result_dt > snapshot_dt:
+    if _metabolic_screen_result_pending(result_dt, snapshot_dt):
         # Reported after the snapshot (Issue #4344): pending at it, no result is known.
         payload["result_pending"] = True
         count("newborn.metabolic_screen.result_pending")
@@ -783,6 +797,14 @@ def build_metabolic_screen_workflow_data(
         "dr_category_code": str(dr_cfg.get("category_code") or "LAB"),
         "dr_category_display": str(dr_cfg.get("category_display") or "Laboratory"),
     }
+
+
+def _metabolic_screen_result_pending(result_dt: datetime, snapshot_dt: datetime | None) -> bool:
+    """Whether a screen reported at ``result_dt`` is still pending at the snapshot (AD-32).
+
+    The one decision behind both the workflow payload's ``result_pending`` (Issue #4344) and
+    the heel-stick Procedure's withheld outcome (Issue #4387). No snapshot: nothing is pending."""
+    return snapshot_dt is not None and result_dt > snapshot_dt
 
 
 def _metabolic_screen_result_datetime(cfg: dict[str, Any], pid: str, collected: datetime, locale_key: str) -> datetime:
