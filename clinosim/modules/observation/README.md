@@ -28,7 +28,13 @@ Owns three related emission-layer concerns for observed clinical data:
    full effect over its onset (`medication_effect_onset.yaml`; warfarin 4
    days, FDA label) and is in effect, and judged by the therapeutic range,
    from the day after its order day; a stop or a restart moves the effect
-   from the level reached (#4274).
+   from the level reached (#4274). A row may name the indication the patient
+   is anticoagulated for and then applies only to it (Japanese venous
+   thromboembolism 1.5-2.5 beside the atrial fibrillation rows): the
+   indication is the stay's disease protocol, else the patient's chronic
+   condition (`anticoagulation_indication`,
+   `anticoagulation_indications.yaml`, #4372); without one the rows without
+   an indication apply.
 2. **Nursing flowsheet observations** (`nursing.py` +
    `nursing_enricher.py`) — NEWS2 / GCS / Braden pressure-ulcer /
    Morse fall-risk score computation from vital + ADL data, plus
@@ -93,14 +99,17 @@ from clinosim.modules.observation.engine import (
     panic_side,                          # (lab_name, value) -> "low" | "high" | None (side of a panic result)
     is_qualitative_test,                 # (lab_name) -> bool
     generate_lab_result,                 # (lab_name, true_value, rng, *, serial=False) -> float | str
-    determine_flag,                      # (lab_name, value, sex="F", *, country, medications=None, age=None) -> "L" | "H" | "critical" | None
-    therapeutic_range,                   # (lab_name, country, *, medications, age) -> (low, high, text) | None
+    determine_flag,                      # (lab_name, value, sex="F", *, country, medications=None, age=None, indication=None) -> "L" | "H" | "critical" | None
+    therapeutic_range,                   # (lab_name, country, *, medications, age, indication=None) -> (low, high, text) | None
     medication_name,                     # (med) -> drug name of a home medication / order
     medications_in_effect,               # (home_medications, medication_orders=None, admission_date=None, current_day=None) -> list
     medication_effect_washout_days,      # () -> {drug_id: days a drug acts on lab values after its stop} (Issue #4178)
     medication_effect_onset_days,        # () -> {drug_id: days from a course start to the full effect on lab values} (Issue #4274)
     medication_effect_share,             # (drug_id, home_medications, medication_orders, admission_date, current_day) -> share 0.0-1.0 of the effect on the day (Issues #4178, #4274)
     medications_being_given,             # (in-effect list) -> its entries still being given (a drug in washout dropped); sets the therapeutic range (Issue #4280)
+    anticoagulation_indications,         # () -> [{id, diseases, chronic_conditions}] in lookup order (Issue #4372)
+    anticoagulation_indication,          # (diseases=(), chronic_conditions=()) -> indication id | None: the stay's protocol, else the chronic condition (Issue #4372)
+    record_anticoagulation_indication,   # (record) -> the same from a CIF record: first ground-truth disease + patient's conditions (Issue #4372)
 )
 
 # The one lab-panel definition (lab_panels.yaml): location and schema
@@ -253,6 +262,12 @@ from clinosim.modules.observation.true_labs import (
     (warfarin 4 days: the FDA label's "peak anticoagulant effect may be
     delayed 72 to 96 hours"; source quoted in the file), validated by
     `MedicationEffectOnset` (Issue #4274).
+  - `anticoagulation_indications.yaml` — the indications a patient is
+    anticoagulated for (atrial fibrillation, venous thromboembolism), each
+    with the disease protocols whose stay names it and the ICD-10 categories
+    of the chronic conditions that name it, in lookup order; chooses a
+    `therapeutic_ranges` row that names an indication. Validated by
+    `AnticoagulationIndications` (Issue #4372).
   - `lab_aliases.yaml`, `lab_constants.yaml` and `nursing_scores.yaml` are
     validated by the `LabAliases` / `LabConstants` / `NursingScores` models
     in `_reference_models.py`.
@@ -327,6 +342,7 @@ clinosim/modules/observation/
     hemolysis_redraw.yaml            hemolyzed flags, redrawn analytes and repeat-draw delay (hemolysis_redraw.py)
     medication_effect_washout.yaml   days a drug acts on lab values after its stop (Issue #4178)
     medication_effect_onset.yaml     days from a course start to the drug's full effect on lab values (Issue #4274)
+    anticoagulation_indications.yaml indications that choose a therapeutic range row (Issue #4372)
     microbiology.yaml                organism + susceptibility catalog
     nursing_scores.yaml              NEWS2 / GCS / Braden / Morse bands
     pediatric_reference_ranges.yaml  age-banded pediatric vital + lab ranges
