@@ -138,7 +138,7 @@ drug_safety.discharge_reconciliation_keeps_taken()  # → frozenset[str]
 drug_safety.reconciliation_keeps_taken(verdict)  # → True for a doac-plus-doac verdict
 # The side every path keeps (rule `keeps`, Issue #4249) and the running drugs that leave
 # when a drug of that side starts during the stay (the day loop stops them)
-drug_safety.rule_keeps()  # → {"anticoagulant-plus-nsaid": "anticoagulant"}
+drug_safety.rule_keeps()  # → {"anticoagulant-plus-nsaid": "anticoagulant", "doac-plus-aspirin": "anticoagulant.doac"}
 drug_safety.drugs_yielding_to("Heparin 80U/kg IV bolus", ["Loxoprofen", "Acetaminophen"])  # → [("Loxoprofen", verdict)]
 drug_safety.yield_stop_intent("anticoagulant-plus-nsaid")  # → order_intent phrase key of the stop marker
 drug_safety.yield_stop_entry(verdict, encounter_id=..., stopped="Loxoprofen", kept="Heparin", at=..., hospital_day=3)  # → SafetySkipEntry (switch)

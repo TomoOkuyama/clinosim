@@ -125,13 +125,16 @@ def test_the_plan_line_says_the_nsaid_was_stopped_because_of_the_anticoagulation
         assert entry.stopped_on_day == (ONSET_ORDER.date() - ADMIT.date()).days + 1  # the hospital day of the onset
 
 
-def test_aspirin_is_not_stopped_for_the_anticoagulant(monkeypatch) -> None:
-    """Aspirin is an NSAID by class only; with an anticoagulant it is an antiplatelet question."""
+def test_aspirin_is_not_stopped_as_an_nsaid(monkeypatch) -> None:
+    """Aspirin is an NSAID by class only; with an anticoagulant it is an antiplatelet question:
+    the NSAID stop action spares it, and (Issue #4296) the DOAC's antiplatelet rule
+    (``doac-plus-aspirin``) is the one that stops it."""
     stay = _stay("japan")
     stay.patient.current_medications = [_med("Aspirin")]
     run = _run([_home_nsaid("Aspirin")], creatinine=0.9)
     _fire(monkeypatch, stay, run)
-    assert not _stops(run)
+    assert [o for o in _stops(run) if "-COMPHOLD-" in o.order_id] == []
+    assert {e.verdict.rule_id for e in stay.patient.safety_skip_log} == {"doac-plus-aspirin"}
     assert "antiplatelet" in drug_classes("Aspirin")
 
 

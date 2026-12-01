@@ -91,7 +91,9 @@ def test_the_complication_stop_action_is_the_rules_leaving_side() -> None:
     assert spec.drug_class == kept
     assert tuple(stop.classes) == ("nsaid",)
     # The spared class is the one the rule exempts beside every anticoagulant.
-    assert drug_safety.drugs_yielding_to("Edoxaban", ["Aspirin"]) == []
+    assert drug_safety.drugs_yielding_to(_HEPARIN, ["Aspirin"]) == []
+    # Issue #4296: aspirin leaves beside a DOAC by the antiplatelet rule, not as an NSAID.
+    assert [v.rule_id for _, v in drug_safety.drugs_yielding_to("Edoxaban", ["Aspirin"])] == ["doac-plus-aspirin"]
     assert "antiplatelet" in stop.spared_classes
 
 
