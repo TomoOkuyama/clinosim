@@ -266,11 +266,12 @@ def _route_tokens() -> list[str]:
 
 def _medications(emit: Emit, country: str, lang: str) -> None:
     """Every drug name with every order route, resolved as an order is, plus
-    each RxNorm product (SCD) of the drug for a dose of it."""
-    from clinosim.codes.drugs import find_drug, route_class, rxnorm_scd_products
+    each RxNorm product (SCD) and each JP YJ product of the drug for a dose of it."""
+    from clinosim.codes.drugs import find_drug, jp_strength_products, route_class, rxnorm_scd_products
     from clinosim.modules.output.fhir_r4.lib.dosage import build_route_concept
     from clinosim.modules.output.fhir_r4.medications.medications import (
         _apply_rxnorm_scd,
+        _apply_yj_product_by_dose,
         _resolve_medication_concept,
     )
 
@@ -291,6 +292,7 @@ def _medications(emit: Emit, country: str, lang: str) -> None:
     for name in _medication_names():
         record = find_drug(name)
         products = rxnorm_scd_products(record.drug_id) if record else {}
+        yj_products = jp_strength_products(record.drug_id) if record else {}
         for token in tokens:
             concept, _note = _resolve_medication_concept(name, "", country, route=token)
             emit(medication_request(concept, token))
@@ -299,6 +301,14 @@ def _medications(emit: Emit, country: str, lang: str) -> None:
                 scd_request["medicationCodeableConcept"] = {**concept, "coding": [dict(c) for c in concept["coding"]]}
                 _apply_rxnorm_scd(scd_request, country)
                 emit(scd_request)
+            for _yj, strength in yj_products.get(route_class(token), ()):
+                yj_request = medication_request(concept, token, {"value": strength, "unit": "mg", "code": "mg"})
+                yj_request["medicationCodeableConcept"] = {
+                    **concept,
+                    "coding": [dict(c) for c in concept.get("coding") or []],
+                }
+                _apply_yj_product_by_dose(yj_request, country)
+                emit(yj_request)
 
 
 def build_release_catalog(country: str) -> UsedCodesCatalog:

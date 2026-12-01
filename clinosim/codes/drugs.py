@@ -616,6 +616,15 @@ def _yj_strength_index() -> dict[str, tuple[str, str]]:
     return {p.yj: (d, rc) for d, routes in _yj_strength_table().items() for rc, ps in routes.items() for p in ps}
 
 
+def jp_strength_products(drug_id: str) -> dict[str, tuple[tuple[str, float], ...]]:
+    """A drug's JP YJ products by route class as ``(YJ code, strength in mg)`` pairs
+    (``yj_strengths.yaml``, Issue #4297): what a dose of the drug can be coded as."""
+    return {
+        rc: tuple((p.yj, p.strength) for p in products)
+        for rc, products in (_yj_strength_table().get(drug_id) or {}).items()
+    }
+
+
 def jp_product_for_dose(yj_code: str, dose_quantity: Any, dose_unit: str) -> str | None:
     """The JP YJ product a dose of the drug of ``yj_code`` is given as (Issue #4297).
 
