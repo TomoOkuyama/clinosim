@@ -271,6 +271,7 @@ def generate_mar(
                 MedicationAdministration(
                     order_id=order.order_id,
                     drug_name=drug_name,
+                    drug_id=order.drug_id,
                     scheduled_datetime=given,
                     actual_datetime=given,
                     status="given",
@@ -409,6 +410,7 @@ def generate_mar(
                 MedicationAdministration(
                     order_id=order.order_id,
                     drug_name=written_first[1] if written_first is not None else drug_name,
+                    drug_id=order.drug_id,
                     scheduled_datetime=scheduled,
                     actual_datetime=actual,
                     status=status,

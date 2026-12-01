@@ -182,7 +182,7 @@ order_protocols:
       - {test: "Echocardiography_TTE", urgency: "within_48h"}
       - {test: "ECG_12lead", urgency: "stat"}
     supportive:
-      - {type: "IV_fluid", detail: "NS 80 mL/h (avoid hypotonic fluids)"}
+      - {type: "IV_fluid", drug_id: normal_saline, detail: "NS 80 mL/h (avoid hypotonic fluids)"}
       - {type: "NPO", detail: "NPO until swallowing assessment completed"}
       - {type: "DVT_prophylaxis", detail: "Sequential compression devices (avoid anticoagulant DVT prophylaxis first 24h)"}
       - {type: "BP_management", detail: "Permissive hypertension: allow SBP < 220 (or < 185 if tPA given)", permissive_hypertension: {sbp_limit_mmhg: 220, sbp_limit_thrombolysed_mmhg: 185, window_hours: 48}}

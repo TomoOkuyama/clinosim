@@ -153,7 +153,7 @@ order_protocols:
     supportive:
       - {type: "NPO", detail: "Nothing by mouth"}
       - {type: "NG_tube", detail: "Nasogastric tube to low intermittent suction"}
-      - {type: "IV_fluid", detail: "Lactated Ringer 125-250 mL/h"}
+      - {type: "IV_fluid", drug_id: lactated_ringer_solution, detail: "Lactated Ringer 125-250 mL/h"}
       - {type: "DVT_prophylaxis", detail: "Enoxaparin 2000IU SC daily"}
 
   daily_monitoring:

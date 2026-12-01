@@ -147,7 +147,7 @@ order_protocols:
       - {test: "Compression_Ultrasound_Lower_Extremity", urgency: "stat"}
       - {test: "CT_Angiography_Chest", urgency: "stat", probability: 0.50}  # rule out concurrent PE
     supportive:
-      - {type: "IV_fluid", detail: "NS 80 mL/h"}
+      - {type: "IV_fluid", drug_id: normal_saline, detail: "NS 80 mL/h"}
       - {type: "leg_elevation", detail: "Elevate affected limb above heart level"}
       - {type: "compression_stocking", detail: "Graduated compression stocking on unaffected leg"}
 

@@ -213,7 +213,7 @@ order_protocols:
       - {test: "ECG_12lead", urgency: "stat"}
       - {test: "Chest_Xray", urgency: "stat"}
     supportive:
-      - {type: "IV_fluid", detail: "NS 150-200 mL/h, target UOP > 1-1.5 mL/kg/h"}
+      - {type: "IV_fluid", drug_id: normal_saline, detail: "NS 150-200 mL/h, target UOP > 1-1.5 mL/kg/h"}
       - {type: "cardiac_monitoring", detail: "Telemetry for 24-48h"}
       - {type: "pain_management", detail: "Acetaminophen + fentanyl PRN"}
       - {type: "wound_care", detail: "Clean and dress entry/exit wounds"}

@@ -283,6 +283,7 @@ order_protocols:
       # A titrated resuscitation fluid has no fixed rate: the order states
       # its instruction (Issue #4335; modelling choice, no source read).
       - type: "IV_fluid"
+        drug_id: normal_saline
         detail: "NS wide open, titrate to MAP > 65"
         dose_text: {en: "Wide open, titrate to MAP > 65 mmHg", ja: "全開投与 (MAP > 65 mmHg を目標に調整)"}
       - {type: "massive_transfusion_protocol", detail: "Activate if hemorrhagic shock"}

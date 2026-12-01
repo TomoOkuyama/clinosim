@@ -260,7 +260,7 @@ order_protocols:
       - {test: "Hip_Xray_AP_Lateral", urgency: "stat"}
       - {test: "Chest_Xray_preop", urgency: "urgent"}
     supportive:
-      - {type: "IV_fluid", detail: "NS 80-125 mL/h"}
+      - {type: "IV_fluid", drug_id: normal_saline, detail: "NS 80-125 mL/h"}
       - {type: "pain_management", detail: "Acetaminophen 1000mg IV q6h + PRN opioid"}
       - {type: "DVT_prophylaxis", detail: "Enoxaparin 2000IU SC daily (hold 12h pre-op)"}
       - {type: "urinary_catheter", detail: "Foley catheter for perioperative period"}

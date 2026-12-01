@@ -1202,6 +1202,10 @@ def place_admission_orders(
             order_type=order_type,
             order_code="",
             display_name=f"{sup['type']}: {detail_raw}",
+            # Issue #4398: the drug a protocol line declares (``drug_id``), not
+            # the catalog name found first in its free-text detail ("NS with
+            # thiamine given first" is saline); "" resolves from the name.
+            drug_id=str(sup.get("drug_id") or "") if order_type == OrderType.MEDICATION else "",
             urgency="routine",
             clinical_intent=t("encounter_intent.supportive", "en", type=sup["type"]),
             # Issue #871: JA display for JP SR reasonCode.text.
@@ -1226,6 +1230,7 @@ def place_admission_orders(
             dose_text_en=language_slot(sup.get("dose_text"), "en"),
         )
         count("order.supportive.dose_instruction", when=bool(sup.get("dose_text")))
+        count("order.supportive.declared_drug", when=bool(sup.get("drug_id")))
         if sup.get("permissive_hypertension"):
             # Issue #3557: the structured limits (not parsed from the text).
             from clinosim.modules.order.permissive_hypertension import PermissiveHypertension

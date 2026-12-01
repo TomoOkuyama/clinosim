@@ -401,6 +401,46 @@ def _validate_no_name_only_drug(disease_id: str, node: Any, path: str = "") -> N
             _validate_no_name_only_drug(disease_id, item, f"{path}[{i}]")
 
 
+def _validate_supportive_drug_identity(disease_id: str, node: Any, path: str = "") -> None:
+    """A supportive ``IV_fluid`` line names its fluid through ``drug_id`` (Issue #4398).
+
+    The order of a supportive line is named ``"<type>: <detail>"``; its drug
+    must come from a declared catalog id, never from a catalog name found inside
+    the free-text detail ("NS with thiamine given first" is saline, not
+    thiamine). A ``drug_id`` on any supportive line must be a catalog drug, and
+    an ``IV_fluid`` line's must be an electrolyte solution.
+    """
+    from clinosim.codes.drugs import drug_classes, get_drug
+
+    if isinstance(node, dict):
+        supportive = node.get("supportive")
+        if isinstance(supportive, list):
+            for i, item in enumerate(supportive):
+                if not isinstance(item, dict):
+                    continue
+                where = f"{path}.supportive[{i}]" if path else f"supportive[{i}]"
+                declared = item.get("drug_id")
+                if item.get("type") == "IV_fluid" and not declared:
+                    raise ValueError(
+                        f"disease {disease_id!r}: {where} (IV_fluid: {item.get('detail')!r}) declares no drug_id; "
+                        "name its fluid (normal_saline, lactated_ringer_solution), the order's drug is not read "
+                        "from the detail text (Issue #4398)."
+                    )
+                if declared and get_drug(str(declared)) is None:
+                    raise ValueError(
+                        f"disease {disease_id!r}: {where} drug_id {declared!r} is not in the drug catalog."
+                    )
+                if item.get("type") == "IV_fluid" and "electrolyte_solution" not in drug_classes(str(declared)):
+                    raise ValueError(
+                        f"disease {disease_id!r}: {where} IV_fluid drug_id {declared!r} is not an electrolyte solution."
+                    )
+        for key, value in node.items():
+            _validate_supportive_drug_identity(disease_id, value, f"{path}.{key}" if path else str(key))
+    elif isinstance(node, list):
+        for i, item in enumerate(node):
+            _validate_supportive_drug_identity(disease_id, item, f"{path}[{i}]")
+
+
 def _validate_discharge_dose_schema(disease_id: str, drugs: dict[str, Any]) -> None:
     """Fail loudly on a malformed `home_dose` / `start_dose` of a `discharge_oral`
     entry (Issues #3461, #3462).
@@ -1078,6 +1118,7 @@ def load_disease_protocol(disease_id: str) -> DiseaseProtocol:
     _validate_escalation_type_signal(disease_id, data.get("drugs", {}) or {})
     validate_first_line_select(disease_id, data.get("drugs", {}) or {})
     _validate_no_name_only_drug(disease_id, data)
+    _validate_supportive_drug_identity(disease_id, data.get("order_protocols", {}) or {})
 
     # Issue #458: import-time route vocabulary validation. Walks every `route:`
     # value in the whole YAML (not only `drugs`) so newly-added blocks are

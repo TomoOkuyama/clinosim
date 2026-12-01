@@ -169,7 +169,7 @@ order_protocols:
          note: "If diagnosis unclear or severe; best at 72h for necrosis assessment"}
     supportive:
       - {type: "NPO", detail: "Nothing by mouth initially"}
-      - {type: "IV_fluid", detail: "Lactated Ringer 250-500 mL/h for first 12-24h (aggressive hydration)"}
+      - {type: "IV_fluid", drug_id: lactated_ringer_solution, detail: "Lactated Ringer 250-500 mL/h for first 12-24h (aggressive hydration)"}
       - {type: "pain_management", detail: "Hydromorphone 0.5-1mg IV q3h PRN or PCA"}
       - {type: "DVT_prophylaxis", detail: "Enoxaparin 2000IU SC daily"}
 
