@@ -39,6 +39,7 @@ def test_an_aki_admission_antibiotic_is_changed_when_the_panel_is_resulted() -> 
     stay = _stay()
     order = _admission("meropenem", "2g IV q8h")
     run = _run(orders=[order], creatinine=4.0)
+    run.rrt_last_session_day = None
     dl._decide_admission_renal_doses(stay, run)
     assert not order.renal_dose_adjusted
     dl._review_renal_doses(stay, run, 0)
@@ -56,8 +57,26 @@ def test_a_minor_is_not_reviewed() -> None:
     stay.child = object()
     order = _admission("meropenem", "2g IV q8h")
     run = _run(orders=[order], creatinine=4.0)
+    run.rrt_last_session_day = None
     dl._review_renal_doses(stay, run, 0)
     assert run.orders == [order]
+
+
+def test_a_stay_with_a_dialysis_session_is_not_reviewed() -> None:
+    """Modelling choice (Issue #4316): once the stay has had a hemodialysis
+    session, the creatinine follows the sessions, not the kidneys, so the
+    placement decision stands for the rest of the stay."""
+    from clinosim import fired_counters
+
+    stay = _stay()
+    order = _admission("meropenem", "2g IV q8h")
+    run = _run(orders=[order], creatinine=4.0)
+    run.rrt_last_session_day = 0
+    dl._decide_admission_renal_doses(stay, run)
+    fired_counters.reset()
+    dl._review_renal_doses(stay, run, 1)
+    assert run.orders == [order]
+    assert fired_counters.snapshot().get("renal.antibiotic_dose.review.skipped_renal_replacement") == 1
 
 
 def test_the_review_follows_the_day_results_and_precedes_the_mar() -> None:

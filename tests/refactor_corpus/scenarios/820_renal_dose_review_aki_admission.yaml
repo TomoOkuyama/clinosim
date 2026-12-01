@@ -10,4 +10,4 @@ severity: severe
 archetype: gradual_deterioration
 patient: {age: 77, sex: M}
 expect:
-  all: [renal.antibiotic_dose.review.changed]
+  all: [renal.antibiotic_dose.review.written]

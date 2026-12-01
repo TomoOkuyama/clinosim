@@ -436,10 +436,8 @@ def review_renal_dose(
         count("renal.antibiotic_dose.review.same_regimen")
         return None
     if not regimen.renal_dose_adjusted:
-        count("renal.antibiotic_dose.review.written_regimen_restored")
         regimen.clinical_intent += t("order_intent.dose_restored_crcl", "en", crcl=f"{crcl:.0f}")
         regimen.clinical_intent_ja += t("order_intent.dose_restored_crcl", "ja", crcl=f"{crcl:.0f}")
-    count("renal.antibiotic_dose.review.changed")
     return RenalDoseReview(resulted_at, crcl, regimen)
 
 
