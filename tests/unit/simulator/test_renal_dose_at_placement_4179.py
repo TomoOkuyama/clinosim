@@ -65,7 +65,7 @@ def test_a_start_whose_label_fixes_the_first_dose_records_the_written_first_dose
     records the written 15 mg/kg (70 kg: 1050 mg) as the first dose given."""
     order = _placed("vancomycin", "15mg/kg IV q8-12h", 4.0)
     assert order.renal_dose_adjusted and order.dose_unit == "mg"
-    assert order.renal_first_dose == "1050mg" and order.renal_first_dose_name == "Vancomycin"
+    assert order.renal_first_dose == "1050mg" and order.renal_first_dose_name == "Vancomycin 15mg/kg IV q8-12h"
     assert snapshot().get("renal.antibiotic_dose.placement.first_dose_label") == 1
 
 

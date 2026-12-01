@@ -38,7 +38,7 @@ def test_admission_order_from_a_drug_id_entry() -> None:
     protocol = {"drugs": {"first_line": {"us": [{"drug_id": "ceftriaxone", "dose": "1g IV q24h"}]}}}
     orders = place_admission_orders(protocol, "P1", "E1", datetime(2025, 3, 1, 9), "us", np.random.default_rng(0))
     meds = [o for o in orders if o.order_type.value == "medication"]
-    cef = [o for o in meds if o.display_name == "Ceftriaxone"]
+    cef = [o for o in meds if o.display_name == "Ceftriaxone 1g IV q24h"]
     assert len(cef) == 1
     assert cef[0].order_code_system == "rxnorm"
 

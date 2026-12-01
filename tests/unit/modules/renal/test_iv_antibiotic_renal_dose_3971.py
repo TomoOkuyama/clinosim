@@ -58,7 +58,6 @@ def _order(drug: str, dose: str, country: str) -> Order:
         ordered_datetime=_ADM + timedelta(hours=1),
         ordered_by="DR",
     )
-    order.display_name = f"{order.display_name} {dose}"  # the regimen the order names
     return enrich_medication_order(order)  # as the MAR does before the renal decision
 
 

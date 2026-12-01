@@ -114,14 +114,14 @@ def test_the_first_line_regimen_is_gated_ordered_and_charted() -> None:
     ctx = _FakeContext(running_names=["Amlodipine"])
     _antibiotic().run(_event(), ctx)
     (order,) = ctx.orders
-    assert order.display_name == "Ampicillin/Sulbactam"
+    assert order.display_name == "Ampicillin/Sulbactam 3g IV q6h"
     assert order.order_id == "ORD-E1-COMPABX-D4-aspiration-p-0"
     assert order.ordered_datetime == _ONSET.replace(hour=13)
     assert order.ordered_by == "DR1" and order.patient_id == "P1" and order.encounter_id == "E1"
     assert order.clinical_intent and order.clinical_intent_ja
     assert ctx.calls == [
         ("running_medication_names",),
-        ("gate", ["Ampicillin/Sulbactam"], _ONSET.replace(hour=13), ["Amlodipine"]),
+        ("gate", ["Ampicillin/Sulbactam 3g IV q6h"], _ONSET.replace(hour=13), ["Amlodipine"]),
         # Issue #4179: the renal dose is decided before the order joins the stay's orders.
         ("decide_renal_doses", [order.order_id], []),
         ("chart", [order.order_id], complication_antibiotic_seed("E1", _DAY, "aspiration_pneumonia")),
@@ -130,11 +130,11 @@ def test_the_first_line_regimen_is_gated_ordered_and_charted() -> None:
 
 
 def test_a_first_line_ruled_out_by_the_gate_falls_back_to_the_allergy_alternative() -> None:
-    ctx = _FakeContext(reject=("Ampicillin/Sulbactam",))
+    ctx = _FakeContext(reject=("Ampicillin/Sulbactam 3g IV q6h",))
     _antibiotic().run(_event(), ctx)
-    assert [o.display_name for o in ctx.orders] == ["Clindamycin"]
+    assert [o.display_name for o in ctx.orders] == ["Clindamycin 600mg IV q8h"]
     gates = [c[1] for c in ctx.calls if c[0] == "gate"]
-    assert gates == [["Ampicillin/Sulbactam"], ["Clindamycin"]]
+    assert gates == [["Ampicillin/Sulbactam 3g IV q6h"], ["Clindamycin 600mg IV q8h"]]
 
 
 def test_a_running_antibiotic_is_not_ordered_again() -> None:
@@ -154,7 +154,7 @@ def test_a_running_antibiotic_is_not_ordered_again() -> None:
 
 
 def test_nothing_is_ordered_when_the_gate_rules_out_every_block() -> None:
-    ctx = _FakeContext(reject=("Ampicillin/Sulbactam", "Clindamycin"))
+    ctx = _FakeContext(reject=("Ampicillin/Sulbactam 3g IV q6h", "Clindamycin 600mg IV q8h"))
     _antibiotic().run(_event(), ctx)
     assert ctx.orders == []
     assert [c for c in ctx.calls if c[0] == "chart"] == []
