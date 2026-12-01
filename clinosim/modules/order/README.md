@@ -219,6 +219,7 @@ from clinosim.modules.order.mar_schedule import (
 from clinosim.modules.order.mar import generate_mar  # (patient, orders, day, admission_time, *, department="internal_medicine", roster, rng, potassium_hold=None, child=None, aki=None, dose_floor=None, lactate=None) -> list[MedicationAdministration]; draws from rng only for the staff assignment
 from clinosim.modules.order.mar import earliest_dose_time  # (order, admission_time, dose_floor=None) -> datetime — the earliest time a dose of the order is given; the first dose a renal dose is decided for (Issue #4179)
 from clinosim.modules.order.renal_placement import decide_renal_dose_at_placement  # (order, patient, admission_time, context, *, dose_floor=None) -> None — the renal dose decided when the order is placed, the label-fixed first dose recorded (Issue #4179)
+from clinosim.modules.order.renal_placement import decide_home_medication_renal_dose  # (drug_id, dose, frequency, patient, encounter_id, admission_time, ordered_at, context) -> OralRenalDose or None — the admission order of a continued home drug decided by the oral band its discharge item reads (Issue #4319)
 
 # Take-home prescription renewals, computed at FHIR export (Issue #2610)
 from clinosim.modules.order.prescription_supersede import prescription_closures  # (records, run_end) -> {(encounter_id, seq): Closure}
@@ -478,6 +479,7 @@ clinosim/modules/order/
   mar_schedule.py                    admin_hours_from_frequency + first_dose_time + first_dose_delay_min + first_dose_spacing_sec + start_day + given_dose_text + prn_category + is_triggered_prn — the pure MAR schedule helpers (Issue #4208)
   mar.py                             generate_mar — the daily MAR of the placed medication orders (Issue #4206)
   renal_placement.py                 decide_renal_dose_at_placement — the renal dose of an antibiotic decided when it is placed (Issue #4179)
+                                     decide_home_medication_renal_dose — a home drug's admission order by its oral renal band (Issue #4319)
   _mar_thresholds.py                 constants of MAR generation (Issues #637, #4106, #4109)
   absolute_dose.py                   absolute_dose + body_surface_area + is_continuous_infusion + is_one_time_infusion — per-kg / per-m2 dose amounts (Issue #2750), infusion kinds (Issue #3043); target_auc + calvert_dose — target-AUC doses in mg (Issue #4292)
   insulin_initiation.py              basal_insulin_start_dose — weight-based starting basal insulin (Issues #3462, #3450)

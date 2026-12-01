@@ -277,7 +277,10 @@ def test_the_bands_are_loaded_as_the_labels_state() -> None:
 
 
 def test_a_band_gives_exactly_one_dose_rule() -> None:
-    base = {"cockcroft_gault": _rules().cockcroft_gault.model_dump()}
+    base = {
+        "cockcroft_gault": _rules().cockcroft_gault.model_dump(),
+        "oral_withhold_reason": _rules().oral_withhold_reason,
+    }
     with pytest.raises(ValidationError):
         RenalAntibioticDosing.model_validate(
             {

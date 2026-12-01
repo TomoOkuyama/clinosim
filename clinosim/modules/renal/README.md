@@ -75,6 +75,9 @@ from clinosim.modules.renal.renal_antibiotic_dose import (
     DischargeRenalDose,            # (withhold, dose, adjusted) — the renal decision on a discharge item (Issue #4176)
     has_discharge_band,            # (drug_id, country) -> bool — the drug has an oral discharge band
     discharge_renal_dose,          # (drug_id, country, dose, per_day, crcl) -> DischargeRenalDose or None
+    OralRenalDose,                 # (decision, crcl) — the oral band decision on a home drug's admission order (Issue #4319)
+    oral_renal_dose_at_placement,  # (drug_id, dose, per_day, patient, encounter_id, admission_time, first_dose_at, context) -> OralRenalDose or None — the discharge item's band, decided when the order is placed
+    oral_withhold_reason,          # () -> str — the reason logged when the band withholds a home drug at admission
     apply_renal_dose_at_placement, # (order, patient, admission_time, first_dose_at, context) -> bool — the decision when an order is placed, from the creatinine resulted by its first dose, else the home creatinine (Issue #4179)
     has_renal_dose_rule,           # (order, country) -> bool — the drug has a renal dose rule in that country
 )

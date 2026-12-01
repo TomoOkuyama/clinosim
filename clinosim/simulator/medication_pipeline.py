@@ -200,7 +200,10 @@ def _generate_home_medication_orders(
     fibrillation, edoxaban) is ordered at the rule's dose for the charted
     weight of the encounter (``country_key``) and the patient's usual
     creatinine (the order is written before any result of the stay), and its
-    intent names that dose and the home dose.
+    intent names that dose and the home dose. Issue #4319: a home drug with an
+    oral renal band (``discharge_oral``, the rule of its discharge item) is
+    then ordered at the band's dose for the clearance of the usual creatinine,
+    or withheld (logged) where the label rules it out.
 
     Returns:
         (medication_orders, chronic_monitoring_specs)
@@ -259,6 +262,8 @@ def _generate_home_medication_orders(
     from clinosim.locale.loaders.medical_display import home_medication_max_order_interval_days
     from clinosim.modules.clinical_course.complication_actions import reduced_home_dose
     from clinosim.modules.order.engine import dosing_interval_days, enrich_medication_order, parse_dose_string
+    from clinosim.modules.order.renal_placement import decide_home_medication_renal_dose
+    from clinosim.modules.renal.renal_antibiotic_dose import RenalDoseContext, has_discharge_band, oral_withhold_reason
 
     def _charted_weight_kg() -> float | None:
         from clinosim.modules.population.encounter_anthropometry import encounter_weight_kg
@@ -369,6 +374,48 @@ def _generate_home_medication_orders(
                 "order_intent.home_med_label_dose", "ja", home=med.dose
             )
 
+        # 5. Issue #4319: the oral renal band of the drug, the rule its
+        # discharge item reads (`renal_antibiotic_dosing.yaml` `discharge_oral`),
+        # decided at placement from the usual creatinine. A band below the
+        # dose orders the band's dose; a clearance the label rules out
+        # withholds the drug, logged like a renal admission hold.
+        renal = (
+            decide_home_medication_renal_dose(
+                med_key,
+                label_dose if label_dose is not None else med.dose or "",
+                "" if label_dose is not None else med.frequency or "",
+                patient,
+                encounter_id,
+                admission_time,
+                admission_time + timedelta(minutes=60),
+                RenalDoseContext([], country_key, _home_creatinine()),
+            )
+            if has_discharge_band(med_key, country_key)
+            else None
+        )
+        if renal is not None and renal.decision.withhold:
+            _log_disease_medication_hold(
+                patient,
+                encounter_id=encounter_id,
+                held_drug_name=drug_name,
+                held_drug_name_ja=getattr(med, "drug_name_ja", "") or drug_name,
+                hold_reason=oral_withhold_reason(),
+                disease_id="renal_impairment",
+                timestamp=admission_time,
+            )
+            continue  # withheld
+        if renal is not None and renal.decision.adjusted:
+            label_dose = renal.decision.dose
+            parsed = parse_dose_string(label_dose)
+            ordered_drug = f"{drug_name} {parsed['dose_quantity']:g}{parsed['dose_unit']}"
+            crcl_text = f"{renal.crcl:.0f}"
+            intent = t("order_intent.home_med_continue", "en", drug=ordered_drug) + t(
+                "order_intent.home_med_renal_label_dose", "en", crcl=crcl_text, home=med.dose
+            )
+            intent_ja = t("order_intent.home_med_continue", "ja", drug=localize_drug_name(ordered_drug, "ja")) + t(
+                "order_intent.home_med_renal_label_dose", "ja", crcl=crcl_text, home=med.dose
+            )
+
         order = Order(
             order_id=f"ORD-{encounter_id}-HM-{med_idx:02d}",
             encounter_id=encounter_id,
@@ -390,6 +437,9 @@ def _generate_home_medication_orders(
             enrich_medication_order(order, label_dose)
         elif med.dose:
             enrich_medication_order(order, med.dose)
+        if renal is not None:
+            order.renal_crcl_ml_min = round(renal.crcl, 1)
+            order.renal_dose_adjusted = renal.decision.adjusted
         # Issue #3912: a home medication due less often than any stay (a 6-monthly
         # denosumab) is not ordered in the stay; it stays on the home-medication
         # list and is continued on the discharge prescription.

@@ -35,6 +35,7 @@
 - 区分は、丸めたクリアランスが `max_crcl` を超えない最初のもので、添付文書の `interval_hours` での `dose_mg` を示す。適用される最も低い用量をとる: 区分の用量以下で書かれた項目 (体重によるエドキサバン減量など、別の規則ですでに下げた用量) や別の投与間隔で書かれた項目は用量を保ち、どの区分より高いクリアランスも同様。
 - `withhold_max_crcl`: 丸めたクリアランスがこれ以下では添付文書が禁忌または推奨しないため、項目を処方から外し、退院時保留として記録する。区分と添付文書の引用は YAML にある。クリアランスを示さない添付文書の薬剤 (日本のアカンプロサート) は載せない。
 - 退院時の規則は区分を持たず `withhold_max_crcl` だけでもよい (Issue #4285): 日本のアピキサバンとワルファリン。添付文書はクリアランス 15mL/min 未満または重篤な腎障害で禁忌とし、クリアランス別の用量を示さない。抗菌薬の規則と `withhold_max_crcl` のない規則は少なくとも 1 つの区分を示す。規則は継続する持参薬を含むすべての退院処方の項目に適用する。米国のアピキサバンとワルファリンは載せない (添付文書が腎機能による投与中止を示さない)。
+- 同じ区分が、載っている薬剤の継続する持参薬の入院中のオーダーも決める (Issue #4319)。`oral_renal_dose_at_placement` (`order.renal_placement.decide_home_medication_renal_dose` から呼ぶ) は、オーダーを出す時点で初回投与について、それまでに結果が出たクレアチニン、無ければ患者の普段のクレアチニン (`apply_renal_dose_at_placement` と同じクレアチニンの選び方) から、`discharge_renal_dose` と同じ区分の関数を適用する。区分の用量が用量より低ければ区分の用量とし、クリアランスが `withhold_max_crcl` 以下なら投与を見合わせ、オーダーせずに `oral_withhold_reason` で記録する。これで 1 つの区分が薬剤に入院中と退院時で 1 つの腎機能による用量を与え、持参薬に新しい区分を加えるのはデータの変更 (添付文書を引用した `discharge_oral` の項目) だけで済む。区分のある薬剤は `drug_safety` の `renal_medication_rules.yaml` に処置を持たない (1 つの薬剤に入院時の腎機能の規則は 1 つ)。
 
 ### Cockcroft-Gault の式 (`clearance.py`)
 - `cockcroft_gault(age_years, weight_kg, creatinine_mg_dl, sex, *, age_base, denominator, female_factor, guard)` は `(age_base - 年齢) x 体重 / (denominator x クレアチニン)` で、性別が "F" で始まる (大文字小文字を問わない) ときは `female_factor` を掛ける。この順に計算するので、共通化しても各呼び出し側の浮動小数点の結果は変わらない。

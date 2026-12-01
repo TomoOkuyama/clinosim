@@ -207,6 +207,7 @@ from clinosim.modules.order.mar_schedule import (
 from clinosim.modules.order.mar import generate_mar  # (patient, orders, day, admission_time, *, department="internal_medicine", roster, rng, potassium_hold=None, child=None, aki=None, dose_floor=None, lactate=None) -> list[MedicationAdministration]; draws from rng only for the staff assignment
 from clinosim.modules.order.mar import earliest_dose_time  # (order, admission_time, dose_floor=None) -> datetime — オーダーの最も早い投与時刻。腎機能による用量を決める初回投与 (Issue #4179)
 from clinosim.modules.order.renal_placement import decide_renal_dose_at_placement  # (order, patient, admission_time, context, *, dose_floor=None) -> None — オーダーを出す時点で腎機能による用量を決め、添付文書が固定する初回量を記録する (Issue #4179)
+from clinosim.modules.order.renal_placement import decide_home_medication_renal_dose  # (drug_id, dose, frequency, patient, encounter_id, admission_time, ordered_at, context) -> OralRenalDose または None — 継続する持参薬の入院時オーダーを、退院処方の項目が読む経口区分で決める (Issue #4319)
 
 # 持ち帰り処方の更新、FHIR export 時に計算 (Issue #2610)
 from clinosim.modules.order.prescription_supersede import prescription_closures  # (records, run_end) -> {(encounter_id, seq): Closure}
@@ -446,6 +447,7 @@ clinosim/modules/order/
   mar_schedule.py                    admin_hours_from_frequency + first_dose_time + first_dose_delay_min + first_dose_spacing_sec + start_day + given_dose_text + prn_category + is_triggered_prn — MAR の純粋な投与時刻枠 helper (Issue #4208)
   mar.py                             generate_mar — 発注済み薬剤オーダーの日々の MAR (Issue #4206)
   renal_placement.py                 decide_renal_dose_at_placement — 抗菌薬の腎機能による用量をオーダーを出す時点で決める (Issue #4179)
+                                     decide_home_medication_renal_dose — 持参薬の入院時オーダーを経口の腎機能区分で決める (Issue #4319)
   _mar_thresholds.py                 MAR 生成の定数 (Issue #637, #4106, #4109)
   absolute_dose.py                   absolute_dose + body_surface_area + is_continuous_infusion + is_one_time_infusion — per-kg / per-m2 投与量の絶対量 (Issue #2750)、投与形態の判定 (Issue #3043)。target_auc + calvert_dose — 目標 AUC の用量の mg 量 (Issue #4292)
   insulin_initiation.py              basal_insulin_start_dose — 体重換算の基礎インスリン開始量 (Issue #3462, #3450)

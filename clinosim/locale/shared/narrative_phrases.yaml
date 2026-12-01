@@ -3919,6 +3919,12 @@ order_intent:
   home_med_label_dose:
     ja: " [添付文書の基準による用量。在宅での用量は {home}]"
     en: " [label dose for this patient's criteria; home dose {home}]"
+  # Issue #4319: a continued home medication ordered at the dose of its oral
+  # renal band (renal_antibiotic_dosing.yaml `discharge_oral`), which differs
+  # from the home dose.
+  home_med_renal_label_dose:
+    ja: " [添付文書の腎機能 (CCr {crcl} mL/分) の基準による用量。在宅での用量は {home}]"
+    en: " [label dose for creatinine clearance {crcl} mL/min; home dose {home}]"
   # Issue #3638: an antibiotic dosed for the creatinine clearance.
   dose_adjusted_crcl:
     ja: " [腎機能 (CCr {crcl} mL/分) に応じて用量・投与間隔を調整]"
