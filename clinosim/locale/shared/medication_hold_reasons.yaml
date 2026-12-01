@@ -41,8 +41,8 @@ reasons:
   # clearance is at or below the withhold limit of its oral band
   # (modules/renal/reference_data/renal_antibiotic_dosing.yaml `discharge_oral`).
   "Creatinine clearance outside the label's use: drug withheld":
-    en: "creatinine clearance outside the label's use (drug withheld)"
-    ja: "クレアチニンクリアランスが添付文書上の投与対象外 (投与を見合わせ)"
+    en: "creatinine clearance outside the label's use"
+    ja: "クレアチニンクリアランスが添付文書上の投与対象外"
   # Issue #3539: metformin held while the latest lactate is high
   # (modules/renal/reference_data/aki_response.yaml `lactate_hold`).
   "Lactate at or above the threshold: metformin held (lactic acidosis risk)":
