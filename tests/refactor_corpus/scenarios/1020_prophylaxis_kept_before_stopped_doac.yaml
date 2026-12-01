@@ -1,0 +1,20 @@
+# VTE prophylaxis given before a thrombosis stays on the record when the
+# thrombosis's anticoagulant is later stopped for a bleed (Issue #4379): a mild
+# acute kidney injury stay gets the country's prophylaxis from admission, a deep
+# vein thrombosis on day 3 starts therapeutic anticoagulation (US rivaroxaban;
+# JP a heparin lead-in with edoxaban), which ends the prophylaxis (stop reason
+# `therapeutic_anticoagulation`); a uremic bleed on day 5 stops the
+# anticoagulant with a `DISCONTINUE` marker. The marker is not a running
+# anticoagulant, so the prophylaxis before day 3 is still written, and it is not
+# given again after the bleed.
+id: prophylaxis_kept_before_stopped_doac
+disease: acute_kidney_injury
+severity: mild
+archetype: smooth_recovery
+patient: {age: 50, sex: M}
+force_complications: [{name: dvt, day: 3}, {name: bleeding_uremic_platelet_dysfunction, day: 5}]
+expect:
+  all:
+    - complication.treatment.start_anticoagulation
+    - complication.stop_markers.hold_anticoagulation
+    - order.stop_reason.recorded.therapeutic_anticoagulation

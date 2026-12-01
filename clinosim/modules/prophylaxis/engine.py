@@ -284,16 +284,20 @@ def should_skip_dvt_prophylaxis(
 
 
 def _started_for_complication(orders: list[Any]) -> list[Any]:
-    """The active therapeutic-anticoagulant orders a complication started during
-    the stay (``COMPLICATION_TREATMENT_ORDER_ID_MARKER``, Issue #3864): they do
-    not remove the prophylaxis given before them, it ends at the first of them."""
+    """The therapeutic-anticoagulant orders a complication started during the
+    stay (``COMPLICATION_TREATMENT_ORDER_ID_MARKER``, Issue #3864): they do not
+    remove the prophylaxis given before them, it ends at the first of them.
+
+    An order stopped later in the stay (by a bleed's stop marker or by a later
+    order) still started the anticoagulation; a cancelled order never did
+    (Issue #4379)."""
     from clinosim.types.encounter import OrderStatus, OrderType
 
     return [
         o
         for o in orders
         if getattr(o, "order_type", None) == OrderType.MEDICATION
-        and getattr(o, "status", None) not in (OrderStatus.CANCELLED, OrderStatus.STOPPED)
+        and getattr(o, "status", None) != OrderStatus.CANCELLED
         and COMPLICATION_TREATMENT_ORDER_ID_MARKER in str(getattr(o, "order_id", ""))
         and "anticoagulant" in drug_classes(getattr(o, "drug_id", "") or getattr(o, "display_name", "") or "")
     ]
@@ -314,26 +318,28 @@ def dvt_prophylaxis_skip(
     only for a prophylaxis that will be ordered (Issue #4318).
 
     The medications the rule looks at are the patient's home medications and the
-    stay's medication orders that are neither cancelled nor stopped (Issue
-    #1087, C1), except an anticoagulant a complication started
-    (:func:`_started_for_complication`, Issue #3864): the therapeutic-anticoagulant
-    rule sees a heparin infusion of the stay, and the ``drug_safety`` gate sees an
-    aspirin or NSAID the candidate drug (the ``country`` regimen's) would clash with.
+    drugs that run in the stay's orders (Issue #1087, C1), except an
+    anticoagulant a complication started (:func:`_started_for_complication`,
+    Issue #3864): the therapeutic-anticoagulant rule sees a heparin infusion of
+    the stay, and the ``drug_safety`` gate sees an aspirin or NSAID the candidate
+    drug (the ``country`` regimen's) would clash with.
+
+    The drugs that run are the orders of the medication courses of ``orders``
+    (``order.medication_course.medication_courses``, Issue #4379): the placed
+    medication orders, whether or not a stop marker ends their course later in
+    the orders read (the drug ran in the stay); a ``DISCONTINUE: <drug>`` stop
+    marker ends a course and is not a drug, and an order whose status is
+    cancelled or stopped is not read, as before.
     """
-    from clinosim.types.encounter import OrderStatus, OrderType
+    from clinosim.modules.order.medication_course import medication_courses
 
     chronic = [
         getattr(m, "drug_name", None) or getattr(m, "drug", None) or ""
         for m in (getattr(patient, "current_medications", None) or [])
     ]
     started = {id(o) for o in _started_for_complication(orders or [])}
-    in_encounter = [
-        (getattr(o, "display_name", "") or "")
-        for o in (orders or [])
-        if getattr(o, "order_type", None) == OrderType.MEDICATION
-        and getattr(o, "status", None) not in (OrderStatus.CANCELLED, OrderStatus.STOPPED)
-        and id(o) not in started
-    ]
+    running = {id(o) for course in medication_courses(list(orders or [])) for o in course.orders}
+    in_encounter = [o.display_name or "" for o in (orders or []) if id(o) in running and id(o) not in started]
     return should_skip_dvt_prophylaxis(
         patient=patient,
         encounter=encounter,
