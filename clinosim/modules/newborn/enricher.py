@@ -17,6 +17,7 @@ references Vitamin K administration has the MAR entry in hand.
 from __future__ import annotations
 
 import logging
+from datetime import date, datetime
 from typing import Any
 
 from clinosim.modules._shared import get_attr_or_key as _get
@@ -81,6 +82,14 @@ def _derive_jaundice(record: Any, bilirubin: list[dict[str, Any]]) -> None:
         )
 
 
+def _snapshot_end(snapshot_date: Any) -> datetime | None:
+    """The end of the snapshot day (23:59:59, as the simulator's snapshot cut), or None without a snapshot."""
+    if not snapshot_date:
+        return None
+    day = snapshot_date if isinstance(snapshot_date, date) else date.fromisoformat(str(snapshot_date)[:10])
+    return datetime(day.year, day.month, day.day, 23, 59, 59)
+
+
 def enrich_newborn(ctx: Any) -> None:
     """POST_ENCOUNTER entrypoint. Iterates `ctx.records`, no-ops on
     non-newborn records, and appends the newborn workup listed in the
@@ -91,6 +100,7 @@ def enrich_newborn(ctx: Any) -> None:
     """
     records = _get(ctx, "records", None) or []
     country = str(_get(_get(ctx, "config", None), "country", "US") or "US")
+    snapshot_dt = _snapshot_end(_get(_get(ctx, "config", None), "snapshot_date", None))
     for record in records:
         if not is_newborn_birth_record(record):
             continue
@@ -100,7 +110,9 @@ def enrich_newborn(ctx: Any) -> None:
             new_apgar = build_apgar_scores(record=record)
             new_hearing = build_hearing_screen_procedure(record=record)
             new_metabolic = build_metabolic_screen_procedure(record=record, country=country)
-            new_metabolic_workflow = build_metabolic_screen_workflow_data(record=record, country=country)
+            new_metabolic_workflow = build_metabolic_screen_workflow_data(
+                record=record, country=country, snapshot_dt=snapshot_dt
+            )
             new_bili = build_bilirubin_observations(record=record)
             new_cchd = build_cchd_pulse_ox(record=record)
             new_oph = build_ophthalmic_prophylaxis(record=record, country=country)

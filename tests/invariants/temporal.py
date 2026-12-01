@@ -19,9 +19,16 @@
 from __future__ import annotations
 
 from collections.abc import Iterator
-from datetime import timedelta
+from datetime import datetime, time, timedelta
 
-from tests.invariants.cif import SNAPSHOT_ONLY_CLASSES, RecordView, imaging_report_time, iso, parse_time
+from tests.invariants.cif import (
+    NEWBORN_SCREEN_CLASS,
+    SNAPSHOT_ONLY_CLASSES,
+    RecordView,
+    imaging_report_time,
+    iso,
+    parse_time,
+)
 from tests.invariants.registry import Invariant, Violation, register_invariant
 
 
@@ -53,6 +60,19 @@ def window_violations(view: RecordView) -> Iterator[Violation]:
             yield Violation("window.after_snapshot", eid, item.label, iso(item.at), str(window))
         elif item.at > window.end + timedelta(hours=allowance_hours(view, item.item_class, window.encounter_type)):
             yield Violation("window.after_end", eid, item.label, iso(item.at), str(window))
+
+
+def snapshot_result_violations(view: RecordView) -> Iterator[Violation]:
+    """A newborn screening result reported after the snapshot day (AD-32, Issue #4344): whatever the window of
+    its encounter (a closed birth stay too), nothing is known after the snapshot."""
+    if view.snapshot is None:
+        return
+    end = datetime.combine(view.snapshot + timedelta(days=1), time()) - timedelta(microseconds=1)
+    for item in view.items:
+        if item.item_class == NEWBORN_SCREEN_CLASS and item.at > end:
+            yield Violation(
+                "result.after_snapshot", view.encounter_of(item), item.label, iso(item.at), f"<= {iso(end)}"
+            )
 
 
 def _sequence(rule: str, eid: str, item: str, later, earlier) -> Iterator[Violation]:
@@ -133,4 +153,11 @@ for _rule, _desc, _check in (
     ("sequence.report_before_study", "an imaging report is issued before its study started", sequence_violations),
 ):
     register_invariant(Invariant(_rule, _desc, _only(_rule, _check)))
+register_invariant(
+    Invariant(
+        "result.after_snapshot",
+        "a newborn screening result is reported after the snapshot day",
+        snapshot_result_violations,
+    )
+)
 register_invariant(Invariant("after_death", "a timed item follows the patient's death", death_violations))

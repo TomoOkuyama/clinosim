@@ -30,6 +30,7 @@ from clinosim.codes.loinc import loinc_for
 from clinosim.codes.procedures import procedure_anesthesia
 from clinosim.codes.snomed import snomed_for, snomed_map
 from clinosim.datafiles import load_data_yaml
+from clinosim.fired_counters import count
 from clinosim.locale.i18n import t
 from clinosim.locale.localized import language_slot, localized_field
 from clinosim.modules._shared import get_attr_or_key as _get
@@ -648,7 +649,9 @@ def build_metabolic_screen_procedure(record: Any, country: str) -> ProcedureReco
     )
 
 
-def build_metabolic_screen_workflow_data(record: Any, country: str) -> dict[str, Any] | None:
+def build_metabolic_screen_workflow_data(
+    record: Any, country: str, snapshot_dt: datetime | None = None
+) -> dict[str, Any] | None:
     """Companion `ServiceRequest` + `Specimen` + `DiagnosticReport` payload
     for the tandem-MS newborn metabolic screen (#1252 N6b).
 
@@ -675,6 +678,12 @@ def build_metabolic_screen_workflow_data(record: Any, country: str) -> dict[str,
     empty pid / when the screen slot falls past discharge (mirrors the
     gate on ``build_metabolic_screen_procedure`` so the two either both
     emit or both skip).
+
+    ``snapshot_dt`` (the end of the snapshot day, AD-32, Issue #4344): a result
+    reported after it is not known at the snapshot, so the payload keeps the
+    order and the collection and carries ``result_pending`` instead of
+    ``result_datetime`` / ``outcome_key`` / ``outcome_code``. None keeps every
+    result.
     """
     if not is_newborn_birth_record(record):
         return None
@@ -722,16 +731,25 @@ def build_metabolic_screen_workflow_data(record: Any, country: str) -> dict[str,
     spec_cfg = cfg.get("specimen") or {}
     dr_cfg = cfg.get("diagnostic_report") or {}
 
-    return {
+    result_dt = _metabolic_screen_result_datetime(cfg, pid, sched, locale_key)
+    payload: dict[str, Any] = {
         "patient_id": pid,
         "encounter_id": enc_id,
         # The order is authored at admission and completed at heel-stick.
         "ordered_datetime": admit_dt,
         "collected_datetime": sched,
+    }
+    if snapshot_dt is not None and result_dt > snapshot_dt:
+        # Reported after the snapshot (Issue #4344): pending at it, no result is known.
+        payload["result_pending"] = True
+        count("newborn.metabolic_screen.result_pending")
+    else:
         # Reported days after the draw (Issue #3358); the FHIR ``issued`` reads this.
-        "result_datetime": _metabolic_screen_result_datetime(cfg, pid, sched, locale_key),
-        "outcome_key": outcome_key,
-        "outcome_code": outcome_code,
+        payload["result_datetime"] = result_dt
+        payload["outcome_key"] = outcome_key
+        payload["outcome_code"] = outcome_code
+    return {
+        **payload,
         # Copy through the yaml codes so the FHIR emit does not need
         # to re-load the config — same pattern as other newborn
         # extension slots (bilirubin, cchd_pulse_ox).
