@@ -125,7 +125,7 @@ drug_safety.discharge_reconciliation_keeps_taken()  # → frozenset[str]
 drug_safety.reconciliation_keeps_taken(verdict)  # → doac-plus-doac の verdict で True
 # どの経路でも残す側 (rule の `keeps`、Issue #4249) と、その側の薬を入院中に
 # 開始したときに外れる実施中の薬 (day loop が中止する)
-drug_safety.rule_keeps()  # → {"anticoagulant-plus-nsaid": "anticoagulant"}
+drug_safety.rule_keeps()  # → {"anticoagulant-plus-nsaid": "anticoagulant", "doac-plus-aspirin": "anticoagulant.doac"}
 drug_safety.drugs_yielding_to("Heparin 80U/kg IV bolus", ["Loxoprofen", "Acetaminophen"])  # → [("Loxoprofen", verdict)]
 drug_safety.yield_stop_intent("anticoagulant-plus-nsaid")  # → 中止マーカーの order_intent phrase key
 drug_safety.yield_stop_entry(verdict, encounter_id=..., stopped="Loxoprofen", kept="Heparin", at=..., hospital_day=3)  # → SafetySkipEntry (switch)

@@ -109,6 +109,41 @@ rules:
       ja: "DOAC とアスピリンの併用は虚血イベントを減らさずに重大出血リスクを上昇させる。ACS / PCI 後は抗凝固薬と P2Y12 阻害薬に加え、アスピリンは PCI 周術期の短期間に限る。"
     substitution_hint: null
     source: "AUGUSTUS (Lopes RD et al. N Engl J Med 2019;380:1509-1524)"
+    # Issue #4296: the DOAC is the side every path keeps (`keeps`, Issue #4249).
+    # A VTE treated in the stay had its DOAC refused beside a running home
+    # aspirin while the discharge prescription kept the DOAC and dropped the
+    # aspirin. The paths that place a DOAC through the stay's gate (complication
+    # treatment, day-loop starts, admission orders, the home-medication
+    # derivation) now stop or hold the aspirin, with the reason below; an
+    # aspirin order beside a running DOAC is still the order avoided.
+    # Source read 2026-12-01: 2020 ACC Expert Consensus Decision Pathway for
+    # Anticoagulant and Antiplatelet Therapy in Patients With AF or VTE
+    # Undergoing PCI or With ASCVD (Kumbhani DJ et al., J Am Coll Cardiol 2020,
+    # DOI 10.1016/j.jacc.2020.09.011), ACC "Ten Points to Remember" page: "For
+    # patients on antiplatelet therapy who develop a new VTE event, use of
+    # anticoagulation plus single antiplatelet medication is generally
+    # recommended. Patients using antiplatelet therapy for primary
+    # cardiovascular disease prevention or >12 months from the most recent PCI
+    # or acute coronary syndrome can be treated with anticoagulation
+    # monotherapy."; for new AF, "For primary cardiovascular prevention, switch
+    # to anticoagulation monotherapy is recommended." and "For patients with
+    # cerebrovascular disease without carotid stenting, oral anticoagulation
+    # monotherapy is recommended."; and "When combined with an anticoagulant,
+    # clopidogrel is the recommended antiplatelet agent for most patients."
+    # Modelling: the indication that would continue an antiplatelet (a PCI or
+    # an ACS within 12 months) is not in a patient's chronic conditions, whose
+    # onsets lie at least a year before the stay (activator, implied
+    # conditions); the simulator's marker of a recent PCI is a home P2Y12
+    # inhibitor, which is the antiplatelet the pathway keeps with an
+    # anticoagulant and which `doac-plus-p2y12` decides on its own (no kept
+    # side: the DOAC is refused and the aspirin runs on). The ACS stay is the
+    # `triple_therapy_after_acs` plan below (aspirin up to 7 days beside an
+    # anticoagulant the patient takes); no protocol with that plan places a
+    # DOAC (guard: test_doac_keeps_over_aspirin_4296.py).
+    keeps: anticoagulant.doac
+    yield_stop:
+      intent: anticoagulant_start_aspirin_stop
+      reason: aspirin_stopped_for_started_anticoagulant
 
   - id: bb-plus-non-dhp-ccb
     lhs: beta_blocker

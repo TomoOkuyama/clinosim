@@ -1,0 +1,14 @@
+# A VTE treated in the stay keeps its DOAC beside a home aspirin (Issue #4296):
+# a patient with coronary artery disease (home aspirin from the I25 block) gets
+# a DVT on day 2 of a urinary tract infection stay. The complication's DOAC (JP edoxaban
+# after the heparin lead-in, US rivaroxaban) is placed and the running aspirin
+# is stopped with the doac-plus-aspirin rule's reason, as the discharge
+# prescription of the stay keeps the DOAC and drops the aspirin.
+id: vte_doac_stops_home_aspirin
+disease: urinary_tract_infection
+severity: moderate
+archetype: smooth_recovery
+patient: {age: 72, sex: M, chronic_conditions: [I25]}
+force_complications: [{name: dvt, day: 2}]
+expect:
+  all: [complication.treatment.start_anticoagulation, drug_safety_gate.yield.stopped.doac_plus_aspirin]
