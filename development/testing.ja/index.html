@@ -2502,7 +2502,15 @@ profile と variant を再生成して解消します。JSON を手で merge し
   <code>run_forced</code> の上に作られ、合併症はテスト専用の
   <code>ForcedScenario.force_complications</code> で指定日に発症させます (これを読むのは
   <code>run_forced</code> だけです)。<code>tests/refactor_corpus/run_corpus.py</code> が生成します
-  (CIF、テンプレート narrative、FHIR R4。シナリオごとに 1 ディレクトリ)。</li>
+  (CIF、テンプレート narrative、FHIR R4。シナリオごとに 1 ディレクトリ)。
+  <code>kind: stay_followup</code> のシナリオ (Issue #4351) は、強制入院を退院の後まで、
+  前進ループ自身の手順で追います。患者キャッシュからの人物のプロファイル、入院、
+  人物への書き戻し (<code>helpers._deactivate_to_layer1</code>)、<code>post_discharge_days</code> 日後の
+  退院後外来、その後 <code>until</code> まで <code>followup_every_days</code> 日ごとの
+  <code>followup_condition</code> の慢性疾患外来で、各外来はその年のプロファイルを同じ
+  キャッシュから取ります。入院だけでは通らない、在宅薬の保留 (記録、翌年の
+  プロファイルから除く、外来での再開) の経路に届きます。コーパスの実行時間は
+  1 国あたり約 20 秒増えます。</li>
 <li><strong>発火カウンタ</strong> — <code>clinosim/fired_counters.py</code>: 各経路が作用する箇所に
   <code>count("&lt;path&gt;")</code> を 1 つ置きます。カウンタは乱数を消費せず、CIF にも FHIR に
   も書かれず、実行の開始ごとにリセットされます。ランナーが出力ツリーの外の JSON
