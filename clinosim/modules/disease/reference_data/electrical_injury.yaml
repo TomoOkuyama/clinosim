@@ -241,11 +241,15 @@ drugs:
     japan:
       - {drug_id: acetaminophen, dose: "1000mg IV q6h", route: "IV"}
       - {drug_id: fentanyl, dose: "25-50mcg IV PRN", route: "IV"}
-      - {drug_id: sodium_bicarbonate, dose: "as needed for urine alkalinization", note: "rhabdo"}
+    # No sodium bicarbonate for urine alkalinization (Issue #4335): it had no
+    # dose, and the AAST Critical Care Committee consensus on rhabdomyolysis
+    # (Trauma Surg Acute Care Open 2022, PMID 35136842) states "the use of
+    # sodium bicarbonate or diuretics for prevention of AKI in rhabdomyolysis
+    # is not recommended"; the IV fluid of the supportive block is the
+    # treatment.
     us:
       - {drug_id: acetaminophen, dose: "1000mg IV q6h", route: "IV"}
       - {drug_id: fentanyl, dose: "25-100mcg IV PRN", route: "IV"}
-      - {drug_id: sodium_bicarbonate, dose: "as needed", note: "urine alkalinization"}
   post_op:
     japan:
       - {drug_id: acetaminophen, dose: "1000mg PO q6h"}
