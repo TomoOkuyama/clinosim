@@ -79,6 +79,7 @@ SCENARIO_KEYS: dict[str, set[str]] = {
         "post_discharge_days",
         "followup_every_days",
         "until",
+        "force_complications",
     },
 }
 DEFAULT_KEYS = {"countries"}
@@ -477,7 +478,9 @@ def _stay_followup_dataset(scenario: dict[str, Any], country: str) -> Any:
     ``followup_condition`` every ``followup_every_days`` days up to ``until``.
     Every visit takes its profile from the same cache keyed by the visit's
     year, so a later year's profile is activated from the person the write-back
-    changed. Nothing here names the module that holds a rule."""
+    changed. ``force_complications`` (optional) makes each named complication of
+    the stay fire on its day, as in a forced scenario (Issue #4337). Nothing here
+    names the module that holds a rule."""
     from datetime import date, timedelta
 
     from clinosim import __version__, determinism
@@ -534,11 +537,18 @@ def _stay_followup_dataset(scenario: dict[str, Any], country: str) -> Any:
         requires_hospital=True,
         condition_type="known_disease",
     )
+    protocol = load_disease_protocol(disease_id)
+    if scenario.get("force_complications"):
+        from clinosim.simulator.forced_complications import forced_complication_protocol
+        from clinosim.types.config import ForcedComplication
+
+        forced = [ForcedComplication.model_validate(f) for f in scenario["force_complications"]]
+        protocol = forced_complication_protocol(protocol, forced)
     stay = _simulate_patient(
         profile,
         event,
         disease_id,
-        load_disease_protocol(disease_id),
+        protocol,
         healthcare,
         roster,
         config,
