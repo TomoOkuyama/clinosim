@@ -19,6 +19,11 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from clinosim.datafiles import load_data_yaml
 from clinosim.fired_counters import count
+from clinosim.modules.order.stop_marker import (
+    STOP_REASON_MAINTENANCE_FLUID_DAY_LIMIT,
+    STOP_REASON_ORAL_INTAKE_RESUMED,
+    stop_order,
+)
 from clinosim.types.encounter import Order, OrderStatus, OrderType
 
 
@@ -69,14 +74,16 @@ def stop_maintenance_iv_fluid(
     maintenance IV-fluid order when the diet has been oral for ``grace_days``
     days (``oral_diet_since_day``: the day the diet first reached an oral diet,
     None while it has not) or ``day`` reached ``max_days``; return the stopped
-    orders."""
+    orders. Each records why (Issue #4353): ``oral_intake_resumed`` when the
+    diet is oral, else ``maintenance_fluid_day_limit``."""
     rules = maintenance_iv_fluid_rules()
     oral_done = oral_diet_since_day is not None and day - oral_diet_since_day >= rules.grace_days
     if not (oral_done or day >= rules.max_days):
         return []
     running = [o for o in orders if o.status == OrderStatus.PLACED and is_maintenance_iv_fluid(o)]
+    reason = STOP_REASON_ORAL_INTAKE_RESUMED if oral_done else STOP_REASON_MAINTENANCE_FLUID_DAY_LIMIT
     for order in running:
-        order.status = OrderStatus.STOPPED
+        stop_order(order, stop_reason=reason)
         order.end_datetime = max(day_start, order.ordered_datetime)
         count("order.maintenance_iv_fluid.stopped")
     return running

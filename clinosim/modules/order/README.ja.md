@@ -246,7 +246,8 @@ from clinosim.modules.order.medication_course import (
 # 中止マーカー: DISCONTINUE: オーダーと型付きの中止イベントを書く唯一の関数 (Issue #3989、#4180)
 from clinosim.modules.order.stop_marker import (
     stop_marker_order,                  # (drug_name, *, stops_order_id, stop_reason, encounter_id, day, label, patient_id, ordered_datetime, urgency, clinical_intent, clinical_intent_ja, id_drug="") -> Order
-    STOP_REASONS,                       # frozenset: archetype_switch、antithrombotic_plan、complication_hold、complication_stop、interaction_yield、admission_hold (Order.stop_reason)
+    STOP_REASONS,                       # frozenset: archetype_switch、antithrombotic_plan、complication_hold、complication_stop、interaction_yield、admission_hold、および (Issue #4353) superseded、oral_intake_resumed、maintenance_fluid_day_limit、subcutaneous_insulin_transition、hemodynamics_stable、de_escalation、renal_dose_change、therapeutic_anticoagulation (Order.stop_reason)
+    stop_order,                         # (order, *, stop_reason) -> None: マーカーなしでオーダーを中止し、その理由を記録する (Issue #4353)
 )
 ```
 

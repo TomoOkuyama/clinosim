@@ -22,7 +22,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from clinosim.countries import country_slot
 from clinosim.datafiles import load_data_yaml
 from clinosim.fired_counters import count
-from clinosim.modules.order.stop_marker import is_stop_marker
+from clinosim.modules.order.stop_marker import STOP_REASON_SUBCUTANEOUS_INSULIN_TRANSITION, is_stop_marker, stop_order
 from clinosim.types.encounter import Order, OrderResult, OrderStatus, OrderType
 
 
@@ -129,11 +129,12 @@ def basal_regimen_entry(protocol_drugs: dict[str, Any], country_key: str) -> dic
 
 def stop_ketoacidosis_infusions(orders: Iterable[Order], at: datetime) -> list[Order]:
     """End every running ketoacidosis infusion order ``overlap_hours`` after
-    ``at`` (its order time when that is later); return them."""
+    ``at`` (its order time when that is later); return them. Each records the
+    transition to subcutaneous insulin as its stop reason (Issue #4353)."""
     end = at + timedelta(hours=ketoacidosis_resolution_rules().overlap_hours)
     stopped = running_ketoacidosis_infusions(orders)
     for order in stopped:
-        order.status = OrderStatus.STOPPED
+        stop_order(order, stop_reason=STOP_REASON_SUBCUTANEOUS_INSULIN_TRANSITION)
         order.end_datetime = max(end, order.ordered_datetime)
     count("ketoacidosis.infusions.stopped", len(stopped))
     return stopped

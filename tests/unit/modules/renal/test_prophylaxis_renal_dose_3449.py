@@ -97,6 +97,7 @@ def test_us_creatinine_rising_during_the_stay_splits_the_order() -> None:
     assert second.ordered_datetime == ADM + timedelta(hours=50)
     assert first.end_datetime == second.ordered_datetime
     assert first.status.value == "stopped"
+    assert first.stop_reason == "renal_dose_change"  # Issue #4353
 
 
 def test_us_the_dose_stays_reduced_when_the_creatinine_recovers() -> None:

@@ -24,6 +24,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from clinosim.codes.drugs import drug_ref
 from clinosim.datafiles import load_data_yaml
 from clinosim.modules.drug_safety.vasoactive_hold import is_vasoactive_infusion
+from clinosim.modules.order.stop_marker import STOP_REASON_HEMODYNAMICS_STABLE, stop_order
 from clinosim.simulator._discharge_gate_thresholds import MAP_PULSE_PRESSURE_FRACTION
 from clinosim.types.encounter import MedicationAdministration, Order, OrderStatus, VitalSignRecord
 
@@ -99,7 +100,8 @@ def stop_weaned_vasoactive_infusions(
 
     A stopped order gets ``status`` STOPPED and ``end_datetime`` ``at`` (its
     order time when that is later — a dose charted before the order was
-    written), so no dose of it is given from then on.
+    written), so no dose of it is given from then on, and the stop reason
+    ``hemodynamics_stable`` (Issue #4353).
     """
     running = [o for o in orders if o.status == OrderStatus.PLACED and is_vasoactive_infusion(o)]
     if not running or shock:
@@ -116,7 +118,7 @@ def stop_weaned_vasoactive_infusions(
     if not _map_target_met(vitals, since, at):
         return []
     for order in running:
-        order.status = OrderStatus.STOPPED
+        stop_order(order, stop_reason=STOP_REASON_HEMODYNAMICS_STABLE)
         order.end_datetime = max(at, order.ordered_datetime)
     return running
 

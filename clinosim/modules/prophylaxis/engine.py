@@ -18,6 +18,11 @@ from clinosim.datafiles import load_data_yaml
 from clinosim.fired_counters import count
 from clinosim.locale.localized import language_slot, localized_field
 from clinosim.modules._shared import COMPLICATION_TREATMENT_ORDER_ID_MARKER
+from clinosim.modules.order.stop_marker import (
+    STOP_REASON_RENAL_DOSE_CHANGE,
+    STOP_REASON_THERAPEUTIC_ANTICOAGULATION,
+    stop_order,
+)
 
 _HERE = Path(__file__).resolve().parent
 _YAML_PATH = _HERE / "reference_data" / "prophylaxis_rules.yaml"
@@ -536,10 +541,10 @@ def build_dvt_prophylaxis_orders(
         if orders:
             # The dose changed: this order replaces the one before it.
             order.prior_order_id = orders[-1].order_id
-            orders[-1].status = OrderStatus.STOPPED
+            stop_order(orders[-1], stop_reason=STOP_REASON_RENAL_DOSE_CHANGE)
             orders[-1].end_datetime = since
         orders.append(order)
     if therapeutic_start is not None and orders:
-        orders[-1].status = OrderStatus.STOPPED
+        stop_order(orders[-1], stop_reason=STOP_REASON_THERAPEUTIC_ANTICOAGULATION)
         orders[-1].end_datetime = therapeutic_start
     return orders

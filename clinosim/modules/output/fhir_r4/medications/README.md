@@ -30,6 +30,12 @@ note and `statusReason` is absent, because a reason for `completed` would
 contradict the status. A marker that names no order (`admission_hold`, a held
 prophylaxis the enricher did not place) gives no reason.
 
+An order stopped without a marker records its own reason in the CIF
+(`Order.stop_reason`, Issue #4353: `superseded`, `oral_intake_resumed`,
+`de_escalation`, ...; the post-stay flip writes the reason of the marker that
+ends the order). The request states the order's own reason first and the
+naming marker's otherwise (`order_stop_reason`), in the same slot.
+
 A per-kg / per-m² prescription ("45mg/kg", "15-20mg/kg IV q12h") states
 the amount to give (Issue #2991): `doseQuantity` is the written dose x
 the patient's profile weight (or body surface area), capped by a written

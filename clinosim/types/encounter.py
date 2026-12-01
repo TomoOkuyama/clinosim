@@ -364,7 +364,10 @@ class Order:
     # runs yet (the planned VTE prophylaxis held by a bleed, ordered after the
     # stay's loop). ``stop_reason``: why, a key of ``stop_marker.STOP_REASONS``
     # (``archetype_switch``, ``antithrombotic_plan``, ``complication_hold``,
-    # ``complication_stop``); ``""`` on every other order.
+    # ``complication_stop``). Issue #4353: a stopped order records why too,
+    # written only by ``stop_marker.stop_order``: the reason of the decision
+    # that stopped it (``superseded``, ``oral_intake_resumed``, ``de_escalation``,
+    # ...; the marker's reason when a marker ends it); ``""`` on every other order.
     stops_order_id: str = ""
     stop_reason: str = ""
     # Issue #4179: the first dose of a renally adjusted antibiotic whose label

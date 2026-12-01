@@ -48,7 +48,13 @@ from clinosim.codes.drugs import drug_key
 from clinosim.fired_counters import count
 from clinosim.locale.i18n import t
 from clinosim.modules.order.medication_course import medication_courses_in_time_order
-from clinosim.modules.order.stop_marker import is_stop_marker, is_stop_order_id_lenient, stopped_drug
+from clinosim.modules.order.stop_marker import (
+    is_stop_marker,
+    is_stop_marker_lenient,
+    is_stop_order_id_lenient,
+    stop_order,
+    stopped_drug,
+)
 from clinosim.types.encounter import OrderStatus, OrderType
 from clinosim.types.enricher import EnricherContext
 
@@ -144,6 +150,14 @@ def enrich_discontinue_flip(ctx: EnricherContext) -> None:
             continue
         courses = medication_courses_in_time_order(orders)
         ended = {id(o) for course in courses if course.stop is not None for o in course.orders}
+        # Issue #4353: the reason of the marker that ends each course.
+        reason_of = _marker_reasons_by_course_end(orders)
+        stop_reason = {
+            id(o): reason_of.get((course.drug_id, course.stop), "")
+            for course in courses
+            if course.stop is not None
+            for o in course.orders
+        }
         # Flip original matching orders to STOPPED and log the
         # treatment-change event for narrative surface (Issue #1403,
         # semantics revised in #1413).
@@ -181,11 +195,7 @@ def enrich_discontinue_flip(ctx: EnricherContext) -> None:
             if key in stop_drug_info:
                 # Direct attribute set — the CIF is mutable and this only
                 # runs POST_ENCOUNTER (after per-day MAR generation).
-                try:
-                    o.status = OrderStatus.STOPPED
-                except AttributeError:
-                    # Defensive: fall through for immutable Order proxies.
-                    pass
+                _stop_flipped_order(o, stop_reason.get(id(o), ""))
                 # Log once per stopped drug (avoid duplicate skip_log
                 # entries when the same drug had multiple parallel
                 # orders — clinically all-stop, one narrative bullet).
@@ -231,6 +241,39 @@ def enrich_discontinue_flip(ctx: EnricherContext) -> None:
                         timestamp=getattr(o, "ordered_datetime", None) or adm_dt,
                     )
                     logged_keys.add(key)
+
+
+def _stop_flipped_order(order, reason: str) -> None:
+    """Stop an order a marker's course ends, with the marker's reason (Issue #4353).
+
+    A one-time dose (a loading dose, a bolus) was given and ended before the
+    marker: it ran its course, so it is not stopped (the rule
+    ``supersede.drop_doses_after_stop`` cuts doses by) and its request is
+    completed. A marker without a reason (a hand-built record) stops the order
+    without one.
+    """
+    one_time = bool(getattr(order, "single_dose", False))
+    count("stop_marker.discontinue_flip.one_time_dose_kept", when=one_time)
+    if one_time:
+        return
+    count("stop_marker.discontinue_flip.reason_recorded", when=bool(reason))
+    if reason:
+        stop_order(order, stop_reason=reason)
+    else:
+        order.status = OrderStatus.STOPPED
+
+
+def _marker_reasons_by_course_end(orders) -> dict[tuple[str, datetime], str]:
+    """``{(drug key, marker time): stop_reason}`` of the stay's stop markers, the
+    key a ``MedicationCourse`` that a marker ended carries (``drug_id``,
+    ``stop``); the first marker of a drug and time wins (Issue #4353)."""
+    reasons: dict[tuple[str, datetime], str] = {}
+    for o in orders:
+        when = getattr(o, "ordered_datetime", None)
+        if getattr(o, "order_type", None) != OrderType.MEDICATION or when is None or not is_stop_marker_lenient(o):
+            continue
+        reasons.setdefault((drug_key(stopped_drug(o)), when), str(getattr(o, "stop_reason", "") or ""))
+    return reasons
 
 
 def _stop_already_stated(patient, encounter_id: str, stopped_key: str) -> bool:

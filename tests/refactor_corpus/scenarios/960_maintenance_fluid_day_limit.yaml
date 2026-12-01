@@ -1,0 +1,16 @@
+# The maintenance IV fluid of a stay whose diet never becomes oral by the
+# fluid's last day (Issue #4353): an elderly man with a severe asthma
+# exacerbation that does not respond, ventilated for respiratory failure from
+# hospital day 1, nil by mouth through day 7. The order is stopped at the cap
+# and records the reason maintenance_fluid_day_limit (the corpus otherwise only
+# stops the fluid once the patient eats). JP only: with seed 42 the US stay of
+# these settings eats again before the cap.
+id: maintenance_fluid_day_limit
+disease: asthma_exacerbation
+severity: severe
+archetype: treatment_resistant
+patient: {age: 80, sex: M}
+force_complications: [{name: respiratory_failure, day: 1}]
+countries: [JP]
+expect:
+  JP: [order.stop_reason.recorded.maintenance_fluid_day_limit]
