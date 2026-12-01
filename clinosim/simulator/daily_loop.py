@@ -100,7 +100,7 @@ from clinosim.modules.order.maintenance_iv_fluid import (
 )
 from clinosim.modules.order.mar import generate_mar
 from clinosim.modules.order.medication_course import has_placed_order, running_order
-from clinosim.modules.order.pediatric_dose import ChildDosing, child_dosing, dose_orders_for_child
+from clinosim.modules.order.pediatric_dose import ChildDosing, child_dosing
 from clinosim.modules.order.stop_marker import (
     STOP_REASON_ANTITHROMBOTIC_PLAN,
     STOP_REASON_ARCHETYPE_SWITCH,
@@ -1245,37 +1245,36 @@ def _order_source(stay: _Stay, order: Order) -> str:
     return sanitize_id_token(rest.split("-")[0], 12) or "OTHER"
 
 
-def _decide_renal_dose(stay: _Stay, run: _Run, order: Order) -> None:
-    """Decide the renal dose of an antibiotic the day loop places, when it is
-    placed (Issue #4179, ``order.renal_placement``): for its first dose, from
-    the stay's results resulted by then, else the patient's home creatinine.
-    A minor is dosed by weight instead (the MAR's child dosing)."""
-    from clinosim.modules.order.renal_placement import decide_renal_dose_at_placement
+def _decide_dose_at_placement(stay: _Stay, run: _Run, order: Order) -> None:
+    """Decide the dose of a medication the day loop places, when it is placed
+    (Issues #4179, #4340, ``order.dose_placement``): a minor's weight-based
+    dose, else the renal dose of an antibiotic for its first dose, from the
+    stay's results resulted by then, else the patient's home creatinine. A
+    minor is dosed by weight instead of by kidney function."""
+    from clinosim.modules.order.dose_placement import decide_dose_at_placement
     from clinosim.modules.physiology.engine import baseline_creatinine
-    from clinosim.modules.renal.renal_antibiotic_dose import has_renal_dose_rule
 
-    if order.order_type != OrderType.MEDICATION or not has_renal_dose_rule(order, stay.country_key):
-        return
-    if stay.child is not None:
-        return
-    decide_renal_dose_at_placement(
+    decide_dose_at_placement(
         order,
         stay.patient,
         stay.admission_time,
-        RenalDoseContext(run.lab_results, stay.country_key, baseline_creatinine(stay.patient)),
+        lambda: RenalDoseContext(run.lab_results, stay.country_key, baseline_creatinine(stay.patient)),
+        child=stay.child,
+        country=stay.country_key,
         dose_floor=stay.ed_start,
     )
 
 
 def _decide_admission_renal_doses(stay: _Stay, run: _Run) -> None:
-    """Decide the renal dose of the admission orders (Issue #4179), placed
-    before the stay's loop, once the first day's results are drawn: each from
+    """Decide the dose of the admission orders (Issues #4179, #4340), placed
+    before the stay's loop, once the first day's results are drawn: a minor's
+    from the weight, an adult's antibiotic each from
     the creatinine resulted by its first dose (the work-up results of an ED
     arrival come before the orders written after them), else the home
     creatinine; a result dated after the first dose is not read. Orders
     already decided are left as they are."""
     for order in list(run.orders):
-        _decide_renal_dose(stay, run, order)
+        _decide_dose_at_placement(stay, run, order)
 
 
 def _review_renal_doses(stay: _Stay, run: _Run, day: int) -> None:
@@ -1312,8 +1311,8 @@ def _repeats_running_order(stay: _Stay, run: _Run, order: Order, drug: str) -> b
     """Whether the medication ``order`` repeats the running order of ``drug``
     (``order.engine.repeats_order``: same drug, dose, dose unit, route and
     frequency), compared as both are placed: the renal dose of ``order`` is
-    decided first (``_decide_renal_dose``), like the running order's was
-    (Issues #4083, #4179, #4339). Such an order changes nothing and is not
+    decided first (``_decide_dose_at_placement``: a minor's weight-based dose, else
+    the renal dose), like the running order's was (Issues #4083, #4179, #4339, #4340). Such an order changes nothing and is not
     placed. A one-time dose (``single_dose``: a bolus given again on a later
     day) runs no course and is never a repeat. Draws nothing."""
     from dataclasses import replace
@@ -1322,7 +1321,7 @@ def _repeats_running_order(stay: _Stay, run: _Run, order: Order, drug: str) -> b
 
     if order.order_type != OrderType.MEDICATION or enrich_medication_order(replace(order)).single_dose:
         return False
-    _decide_renal_dose(stay, run, order)
+    _decide_dose_at_placement(stay, run, order)
     running = running_order(run.orders, order.drug_id or drug)
     return running is not None and repeats_order(order, running)
 
@@ -1339,7 +1338,8 @@ def _place_medication_orders(stay: _Stay, run: _Run, orders: Iterable[Order]) ->
     call (``prior_order_id``: the infusion after its bolus) is not placed
     either, as one gate call of both would decide. Other orders are placed
     unchanged. A placed antibiotic with a renal dose rule carries its renal
-    dose from placement (``_decide_renal_dose``, Issue #4179). Returns the
+    dose from placement, and a minor's order its weight-based dose
+    (``_decide_dose_at_placement``, Issues #4179, #4340). Returns the
     placed orders; draws nothing."""
     from clinosim.modules import drug_safety
 
@@ -1372,7 +1372,7 @@ def _place_medication_orders(stay: _Stay, run: _Run, orders: Iterable[Order]) ->
                 # Each gate call numbers its substitutes from 1 (``SUB-01``).
                 kept.order_id = f"{order.order_id}-SUB"
                 count(f"drug_safety_gate.placement.substituted.{source}")
-            _decide_renal_dose(stay, run, kept)
+            _decide_dose_at_placement(stay, run, kept)
             run.orders.append(kept)
             placed.append(kept)
     return placed
@@ -1578,6 +1578,8 @@ def _apply_antithrombotic_plan(stay: _Stay, run: _Run, day: int) -> None:
         )
     gated = _gate_medication_orders(stay, starts, when, active, run)
     count("antithrombotic_plan.started_after_stop", when=bool(stops and gated))
+    for order in gated:
+        _decide_dose_at_placement(stay, run, order)  # Issue #4340
     run.orders.extend(gated)
 
 
@@ -1650,7 +1652,7 @@ def _escalate_treatment(stay: _Stay, run: _Run, day: int) -> None:
         # (the day's archetype change ordered it already) changes nothing and
         # is not written. The probability draw above is taken either way.
         # Compared as placed, its renal dose decided like the running order's (Issue #4179).
-        _decide_renal_dose(stay, run, order)
+        _decide_dose_at_placement(stay, run, order)
         running = running_order(run.orders, order.drug_id or drug_name)
         if order.order_type == OrderType.MEDICATION and running is not None and repeats_order(order, running):
             count("escalation.repeat_of_running_order_skipped")
@@ -1912,9 +1914,9 @@ class _StayComplicationActions:
         active = drug_safety.active_medications(self._stay.patient, accepted)
         return self.gate_medication_orders_against(orders, at, active)
 
-    def decide_renal_doses(self, orders: list[Order]) -> None:
+    def decide_doses_at_placement(self, orders: list[Order]) -> None:
         for order in orders:
-            _decide_renal_dose(self._stay, self._run, order)
+            _decide_dose_at_placement(self._stay, self._run, order)
 
     def chart(self, orders: list[Order], seed: int) -> None:
         chart_new_orders(self._stay, self._run, orders, self._day, seed)
@@ -2598,9 +2600,6 @@ def _run_daily_loop(
         )
     # Issue #4177: every medication was gated when it was placed.
     orders = run.orders
-    # Orders placed after the last day's administrations (and substitutes of
-    # the gate) are a minor's weight-based doses too (Issue #3004).
-    dose_orders_for_child(orders, stay.child)
     return DailyLoopResult(
         orders=orders,
         lab_results=run.lab_results,

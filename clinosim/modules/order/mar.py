@@ -42,7 +42,7 @@ from clinosim.modules.order.mar_schedule import (
 from clinosim.modules.order.mar_schedule import (
     first_dose_time as _first_dose_time,
 )
-from clinosim.modules.order.pediatric_dose import ChildDosing, dose_orders_for_child
+from clinosim.modules.order.pediatric_dose import ChildDosing
 from clinosim.modules.order.route import determine_route
 from clinosim.modules.order.stop_marker import is_stop_marker
 from clinosim.modules.renal.aki_response import AkiCourse, LactateCourse
@@ -95,8 +95,10 @@ def generate_mar(
     ``None``.
 
     ``child`` (Issue #3004): a minor's ``(age in months, weight at admission)``
-    (``child_dosing``); the orders are re-dosed by weight before they are
-    given, and a per-kg dose is given per kg of that weight.
+    (``child_dosing``); a per-kg dose is given per kg of that weight. The
+    orders are dosed by weight when they are placed
+    (``dose_placement.decide_dose_at_placement``, Issue #4340); the MAR only
+    charts them.
 
     ``potassium_hold`` (Issue #2981): doses of a drug held for hyperkalemia
     (ACE inhibitors, ARBs, potassium-sparing diuretics) scheduled at or after
@@ -142,7 +144,6 @@ def generate_mar(
     # Ensure medication orders are enriched (idempotent) so MAR can use structured dose
     for o in med_orders:
         enrich_medication_order(o)
-    dose_orders_for_child(med_orders, child)
     child_weight = child.weight_kg if child else None
     nurse_id = assign_staff("medication_administration", department, roster, rng).get(
         "administering_nurse", FALLBACK_NURSE_ID

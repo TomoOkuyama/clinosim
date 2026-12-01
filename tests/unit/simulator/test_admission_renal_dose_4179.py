@@ -86,7 +86,7 @@ def test_a_complication_antibiotic_is_decided_when_placed() -> None:
     stay = _stay()
     run = _run(creatinine=4.0)
     order = _admission("meropenem", "2g IV q8h", minutes=60 * 24 * 2)
-    dl._StayComplicationActions(stay, run, 2).decide_renal_doses([order])
+    dl._StayComplicationActions(stay, run, 2).decide_doses_at_placement([order])
     assert order.renal_dose_adjusted and (order.dose_quantity, order.frequency) == (1.0, "Q12H")
 
 

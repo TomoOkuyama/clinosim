@@ -106,9 +106,10 @@ class ComplicationActionContext(Protocol):
         medications and then ``accepted``; the orders are not added to the stay."""
         ...
 
-    def decide_renal_doses(self, orders: list[Order]) -> None:
-        """Decide the renal dose of each antibiotic of ``orders`` as it is placed (Issue #4179): for its
-        first dose, from the creatinine resulted by then, else the patient's home creatinine."""
+    def decide_doses_at_placement(self, orders: list[Order]) -> None:
+        """Decide the dose of each of ``orders`` as it is placed (Issues #4179, #4340): a minor's
+        weight-based dose, else for an antibiotic the renal dose for its first dose, from the
+        creatinine resulted by then, else the patient's home creatinine."""
         ...
 
     def chart(self, orders: list[Order], seed: int) -> None:

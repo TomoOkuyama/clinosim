@@ -344,8 +344,8 @@ def child_dosing(
 
 def dose_orders_for_child(orders: list[Order], child: ChildDosing | None) -> None:
     """Re-dose a minor's medication orders by weight in place (Issue #3004);
-    a no-op for an adult (``child`` None). Idempotent, so it may run every day
-    over the stay's growing order list."""
+    a no-op for an adult (``child`` None). Idempotent. Called when an order is
+    placed (``dose_placement.decide_dose_at_placement``, Issue #4340)."""
     if child is None:
         return
     from clinosim.modules.order.engine import enrich_medication_order
