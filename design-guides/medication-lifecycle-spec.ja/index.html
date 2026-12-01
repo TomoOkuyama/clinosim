@@ -3052,6 +3052,11 @@
 <td><code>modules/disease/discharge_holds.py</code>(<code>discharge_hold_drug_keys</code>、<code>held_home_medications</code>)、<code>simulator/helpers.py::_deactivate_to_layer1</code>(<code>_note_held_medications</code>)、<code>modules/patient/activator.py::activate_patient</code>(<code>_end_holds_derived_again</code>)、型 <code>types/patient.py::HeldMedication</code>、<code>modules/output/cif_writer.py::cif_record_dict</code></td>
 <td><code>tests/unit/simulator/test_held_home_medication_record_4243.py</code>、<code>tests/unit/modules/disease/test_held_home_medications_4243.py</code></td>
 </tr>
+<tr>
+<td>退院時処方の DOAC は 1 剤まで(Issue #4284)。DOAC 2 剤は禁忌の組み合わせ(<code>doac-plus-doac</code>。EHRA 2021 実践ガイド: NOAC と他の抗凝固薬の併用は出血を増やす。アピキサバン米国添付文書 2.4: 切替は一方を中止し次の服用時刻から他方を開始する)で、退院時の照合が解消する。この規則は <code>discharge_reconciliation_keeps_taken</code> に載り、先後に関わらず患者が服用している薬(現在の常用薬)を残し、プロトコルが予定しただけの薬(常用のアピキサバンと並ぶ日本の心房細動プロトコルのエドキサバン)は処方しない。モデル上の選択: DOAC から別の DOAC へ切り替える理由を述べるプロトコルはない。どちらも服用していない、または両方服用しているときは、ほかの照合規則と同じく先の項目を残す。<code>doac-plus-vka</code> は服用薬を残す規則ではない(プロトコルの DOAC が常用のワルファリンを置き換える、Issue #2713)。外した薬は投与の有無に関わらず <code>DISCHARGE_HOME_ANTICOAGULANT_KEPT_RULE</code>(<code>discharge-home-anticoagulant-kept</code>)で記録し、経過記録には書かず退院時文書に任せ、退院時サマリーの入院経過が薬剤ごとに 1 回、継続する常用の抗凝固薬とともに記載する。乱数は引かない。</td>
+<td><code>modules/drug_safety/engine.py::discharge_reconciliation_keeps_taken</code>、<code>reconciliation_keeps_taken</code>、<code>simulator/discharge_rx.py::_keep_taken_agent</code>(<code>_reconcile_conflict</code> から呼ぶ)、<code>modules/document/narrative/_safety_skips.py::discharge_home_anticoagulant_kept_skips</code>、<code>modules/document/narrative/_hospital_course.py::home_anticoagulant_kept_sentence</code>、定数 <code>modules/_shared.py::DISCHARGE_HOME_ANTICOAGULANT_KEPT_RULE</code></td>
+<td><code>tests/unit/simulator/test_one_oral_anticoagulant_at_discharge_4284.py</code></td>
+</tr>
 </tbody>
 </table>
 <h2 id="7-製品コード">7. 製品コード<a class="headerlink" href="#7-製品コード" title="Permanent link">&para;</a></h2>
