@@ -2035,9 +2035,11 @@ chronic_assessment:
   ldl_threshold_below_severe_hypercholesterolemia:
     ja: "高度高コレステロール血症の閾値 {ldl} mg/dL 未満"
     en: "below the {ldl} mg/dL threshold for severe hypercholesterolemia"
-  inr_target_standard:
-    ja: "目標 2.0-3.0"
-    en: "target 2.0-3.0"
+  # Issue #4372: the warfarin therapeutic range the INR was judged by
+  # (reference_range_lab.yaml therapeutic_ranges, by indication and age).
+  inr_target:
+    ja: "目標 {low}-{high}"
+    en: "target {low}-{high}"
   # Issue #2993: DOAC follow-up (no INR target).
   doac_renal_bleeding_review:
     ja: "DOAC 用量に関わる腎機能・出血徴候を確認"

@@ -319,7 +319,9 @@ def test_warfarin_af_assessment_states_the_latest_earlier_inr_with_its_date(coun
     s = _soap(ctx)
     assert "PT-INR 2.5" in s["A"], s["A"]
     assert "2025-12-15" in s["A"], s["A"]
-    assert "2.6" not in s["A"]
+    # Issue #4372: the JP target of this 70-plus patient is 1.6-2.6, so the
+    # visit's own value is looked for as a cited result.
+    assert "PT-INR 2.6" not in s["A"]
 
 
 def test_warfarin_af_assessment_flags_a_subtherapeutic_prior_inr():
