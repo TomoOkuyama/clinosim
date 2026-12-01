@@ -1088,3 +1088,4 @@ _.encounter_for  # EncounterAttribution.encounter_for: the attribution query the
 _.washout_days  # MedicationEffectWashout field (medication_effect_washout.yaml, read through the dict, Issue #4178)
 _.onset_days  # MedicationEffectOnset field (medication_effect_onset.yaml, read through the dict, Issue #4274)
 _.reason_text_ja  # HeldMedication field, read through the CIF dict by the narrative (context._renal_holds_not_logged, Issue #4331)
+_.outcome_pending  # ProcedureRecord field, read through the CIF dict by the FHIR Procedure builder (Issue #4387)
