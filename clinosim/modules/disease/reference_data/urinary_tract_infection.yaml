@@ -160,7 +160,7 @@ order_protocols:
       - {test: "Renal_ultrasound", urgency: "routine", probability: 0.40}
       - {test: "CT_abdomen_pelvis", urgency: "stat", probability: 0.30, condition: "complicated or obstructive suspected"}
     supportive:
-      - {type: "IV_fluid", detail: "NS or LR 100-150 mL/h"}
+      - {type: "IV_fluid", drug_id: normal_saline, detail: "NS or LR 100-150 mL/h"}
       - {type: "antipyretic", detail: "Acetaminophen 500mg PO q6h PRN temp >= 38.5"}
       - {type: "DVT_prophylaxis", detail: "Enoxaparin 2000IU SC daily"}
 

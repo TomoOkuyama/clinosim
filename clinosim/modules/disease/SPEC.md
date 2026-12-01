@@ -114,7 +114,7 @@ order_protocols:
   admission_orders:
     labs:       [{test: CRP, urgency: stat}, …]
     imaging:    [{test: Chest_Xray_PA_Lateral, urgency: stat}]
-    supportive: [{type: IV_fluid, detail: "NS 80-125 mL/h"}, …]
+    supportive: [{type: IV_fluid, drug_id: normal_saline, detail: "NS 80-125 mL/h"}, …]
                 # one supportive `detail` is one concrete instruction. Write no
                 # "A or B" alternative: the order engine keeps only A, and only
                 # for "<drug A> or <drug B> <dose>" (B one name + the dose) does

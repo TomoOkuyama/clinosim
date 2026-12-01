@@ -152,7 +152,7 @@ order_protocols:
     imaging:
       - {test: "Chest_Xray_PA_Lateral", urgency: "stat", probability: 0.80}  # rule out pneumonia
     supportive:
-      - {type: "IV_fluid", detail: "NS 80-125 mL/h"}
+      - {type: "IV_fluid", drug_id: normal_saline, detail: "NS 80-125 mL/h"}
       - {type: "antipyretic", detail: "Acetaminophen 500mg PO q6h PRN temp >= 38.5"}
       - {type: "isolation", detail: "Droplet precautions"}
 

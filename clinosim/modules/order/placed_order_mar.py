@@ -48,6 +48,7 @@ def administrations_for(order: Any, times: list[datetime], nurse_id: str) -> lis
         MedicationAdministration(
             order_id=order.order_id,
             drug_name=order.display_name,
+            drug_id=order.drug_id,
             scheduled_datetime=t,
             actual_datetime=t,
             status="given",

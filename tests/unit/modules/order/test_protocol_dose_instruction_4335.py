@@ -132,8 +132,9 @@ def test_silver_sulfadiazine_states_the_label_application(country_key: str, freq
         ("traffic_accident_severe", "JP"),
         ("fall_from_height", "US"),
         ("fall_from_height", "JP"),
-        # The US protocol orders thiamine, which the saline line repeats by name
-        # (Issue #3915 keeps the first order of an ingredient); JP orders the line.
+        # Issue #4398: the saline line is saline (not thiamine, which the US
+        # protocol orders on its own), so both countries order it.
+        ("alcohol_withdrawal", "US"),
         ("alcohol_withdrawal", "JP"),
     ],
 )

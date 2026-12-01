@@ -201,7 +201,7 @@ order_protocols:
       - {service: "neurosurgery", urgency: "stat"}
       - {service: "neurology", urgency: "stat", probability: 0.80}
     supportive:
-      - {type: "IV_fluid", detail: "NS 80 mL/h"}
+      - {type: "IV_fluid", drug_id: normal_saline, detail: "NS 80 mL/h"}
       - {type: "BP_management", detail: "Target SBP < 140 mmHg per AHA/ASA guidelines"}
       - {type: "DVT_prophylaxis", detail: "Pneumatic compression devices (SCDs) — delay pharmacologic prophylaxis 24-48h"}
       - {type: "NPO", detail: "NPO until swallowing assessment"}

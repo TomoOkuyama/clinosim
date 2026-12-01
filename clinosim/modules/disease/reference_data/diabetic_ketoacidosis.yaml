@@ -176,7 +176,7 @@ order_protocols:
       - {test: "Chest_Xray_PA", urgency: "stat", probability: 0.70}  # infection screen
       - {test: "ECG", urgency: "stat"}   # K+ effects, cardiac assessment
     supportive:
-      - {type: "IV_fluid", detail: "NS 1000mL/h x 1h, then 500mL/h x 4h, then 250mL/h"}
+      - {type: "IV_fluid", drug_id: normal_saline, detail: "NS 1000mL/h x 1h, then 500mL/h x 4h, then 250mL/h"}
       - {type: "IV_insulin", detail: "Regular insulin 0.1 U/kg/h continuous drip (after K >= 3.3)"}
       - {type: "K_replacement", detail: "KCl 20-40 mEq/L in IV fluids, target K 4.0-5.0"}
       - {type: "monitoring", detail: "Continuous cardiac monitoring"}

@@ -154,7 +154,7 @@ order_protocols:
          note: "Preferred in children and pregnant women"}
     supportive:
       - {type: "NPO", detail: "Nothing by mouth for surgery"}
-      - {type: "IV_fluid", detail: "Lactated Ringer 125 mL/h"}
+      - {type: "IV_fluid", drug_id: lactated_ringer_solution, detail: "Lactated Ringer 125 mL/h"}
       # Issue #3917: the plan names the drug the country's first-line block orders
       # (JP cefmetazole, not cefazolin); this line is the care-plan wording of it.
       - type: "antibiotic_prophylaxis"
