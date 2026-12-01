@@ -187,3 +187,47 @@ def vital_set_occurrences(vital_signs: Sequence[Any], scope_of: Callable[[Any], 
         ranks.append(seen.get(twin, 0))
         seen[twin] = ranks[-1] + 1
     return ranks
+
+
+def _mar_scheduled_stamp(mar: Any) -> str:
+    """The administration's scheduled time as ``YYYYMMDDTHHMMSS`` ("" when it has none)."""
+    raw = get_attr_or_key(mar, "scheduled_datetime", None)
+    if isinstance(raw, str):
+        try:
+            raw = datetime.fromisoformat(raw)
+        except ValueError:
+            raw = None
+    return raw.strftime("%Y%m%dT%H%M%S") if isinstance(raw, datetime) else ""
+
+
+def medication_administration_structural_key(mar: Any, scope_id: str, index: int, *, occurrence: int = 0) -> str:
+    """Structural key of one MedicationAdministration (Issue #4390).
+
+    Shape: ``{scope}-{order_id}-{scheduled time as YYYYMMDDTHHMMSS}`` with
+    ``scope`` the encounter id (the patient id when there is none), plus ``-n{occurrence}``
+    for the second and later administrations identical in order and scheduled time
+    (``occurrence`` is the rank from :func:`medication_administration_occurrences`;
+    it does not depend on the position among other administrations). Only an
+    administration without an order id or without a scheduled time (synthetic
+    fixtures) falls back to ``index``.
+    """
+    order_id = str(get_attr_or_key(mar, "order_id", "") or "")
+    stamp = _mar_scheduled_stamp(mar)
+    if not order_id or not stamp:
+        return f"{scope_id}-{index:05d}"
+    key = f"{scope_id}-{order_id}-{stamp}"
+    return f"{key}-n{occurrence}" if occurrence else key
+
+
+def medication_administration_occurrences(mars: Sequence[Any]) -> list[int]:
+    """Rank of each administration among those identical in order id and scheduled time.
+
+    The first of such twins has rank 0 (and no key suffix), the next 1, ...
+    """
+    seen: dict[tuple[str, str], int] = {}
+    ranks: list[int] = []
+    for mar in mars:
+        twin = (str(get_attr_or_key(mar, "order_id", "") or ""), _mar_scheduled_stamp(mar))
+        ranks.append(seen.get(twin, 0))
+        seen[twin] = ranks[-1] + 1
+    return ranks

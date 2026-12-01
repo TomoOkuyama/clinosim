@@ -7,13 +7,17 @@ start of the heparin infusion written with it ("bolus, then infusion", Issue
 #3865), given minutes apart in the same hour. The CIF is the record: a dose
 that should not exist is not written to it (the first-dose window of the MAR,
 ``tests/unit/simulator/test_first_dose_window_next_day_4106.py``), and every
-administration it holds is exported, keyed by its CIF index.
+administration it holds is exported, keyed by its order and scheduled time (Issue #4390).
 """
 
 from __future__ import annotations
 
 import pytest
 
+from clinosim.modules.output.fhir_r4.lib.ids import (
+    medication_administration_occurrences,
+    medication_administration_structural_key,
+)
 from clinosim.modules.output.fhir_r4.lib.inline_bb import _bb_medication_admins
 from tests.unit.output.test_every_order_own_request_4070 import ENC, _ctx, _mar, _order
 
@@ -32,7 +36,12 @@ def _exported_keys(resources: list[dict]) -> set[str]:
 
 
 def _cif_keys(mars: list[dict]) -> set[str]:
-    return {f"{ENC}-{i:05d}" for i, m in enumerate(mars) if (m.get("drug_name") or "").strip()}
+    ranks = medication_administration_occurrences(mars)
+    return {
+        medication_administration_structural_key(m, ENC, i, occurrence=ranks[i])
+        for i, m in enumerate(mars)
+        if (m.get("drug_name") or "").strip()
+    }
 
 
 def test_a_bolus_and_its_infusion_in_one_hour_are_both_exported() -> None:

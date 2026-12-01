@@ -49,6 +49,7 @@ from clinosim.modules.output.fhir_r4.lib.ed_reattribution import (
 )
 from clinosim.modules.output.fhir_r4.lib.ids import (
     derive_opaque_id,
+    medication_administration_structural_key,
     structural_key_system,
     wrap_as_identifier,
 )
@@ -263,9 +264,9 @@ MEDICATION_REQUEST_KEY_SYSTEM = structural_key_system("medication-request-key")
 
 # === Issue #854 remainder (PR-medication-administration): opaque MA.id ===
 # Discovered post-#854-close via p=500 review: MedicationAdministration
-# was overlooked in the original sweep. Structural key = pre-#854 id body
-# `{encounter_id or patient_id}-{index:05d}` (`mar-` prefix stripped);
-# post-#854 every `.id` is `mar-<12hex>` (16 chars, fixed). Cross-refs
+# was overlooked in the original sweep. Structural key (Issue #4390):
+# `{encounter_id or patient_id}-{order_id}-{scheduled time}`, see
+# `medication_administration_structural_key`; post-#854 every `.id` is `mar-<12hex>` (16 chars, fixed). Cross-refs
 # (`.subject`, `.context`, `.request`) already route through the shared
 # resolvers (Patient / Encounter / MR migrated earlier), so this is a
 # stand-alone-tail migration — no downstream cascade needed.
@@ -1834,8 +1835,13 @@ def _build_medication_admin(
     patient_sex: str = "",  # Issue #957: threads sex to sex-conditional ICD-10-CM mapping (C50)
     encounter_type: str = "inpatient",
     attribution: EncounterAttribution | None = None,
+    occurrence: int = 0,
 ) -> dict:
     """Build FHIR MedicationAdministration resource.
+
+    The id comes from the administration's order id and scheduled time, not from
+    ``index`` (Issue #4390); ``occurrence`` is its rank among administrations
+    identical in both (``medication_administration_occurrences``).
 
     ``encounter_type`` is the class of the context Encounter; it decides the
     HL7 ``medication-admin-category`` (Issue #3690: inpatient stay → inpatient,
@@ -1865,7 +1871,9 @@ def _build_medication_admin(
 
     # Issue #854 (PR-medication-administration): opaque MA.id + structural
     # key round-trip. See MEDICATION_ADMINISTRATION_KEY_SYSTEM docstring.
-    _ma_structural_key = f"{encounter_id or patient_id}-{index:05d}"
+    _ma_structural_key = medication_administration_structural_key(
+        mar, encounter_id or patient_id, index, occurrence=occurrence
+    )
     ma_identifiers: list[dict[str, Any]] = [
         wrap_as_identifier(_ma_structural_key, MEDICATION_ADMINISTRATION_KEY_SYSTEM)
     ]
