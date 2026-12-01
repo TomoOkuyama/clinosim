@@ -709,8 +709,9 @@ def _clinical_impression_records(
         _code_loinc_display = loinc_display(_code_loinc, lang_for(country)) or ""
 
         def _describe(lang: str) -> str:
+            # Issue #4343 (AD-32): an open stay states no planned length.
             return t(
-                "clinical_impression.description",
+                "clinical_impression.description_open" if is_in_progress else "clinical_impression.description",
                 lang,
                 enc=t(f"clinical_impression.enc_label.{_enc_key}", lang),
                 day=day + 1,

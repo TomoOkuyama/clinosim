@@ -383,6 +383,11 @@ def _encounter(enc: Mapping[str, Any]) -> dict[str, Any]:
         "encounter_type": ENCOUNTER_TYPES.get(cls, cls.lower()),
         "admission_datetime": period.get("start"),
         "discharge_datetime": period.get("end"),
+        # Issue #4343: the ward / ICU periods of a stay (cif._icu_items).
+        "class_history": [
+            {"class": str((h.get("class") or {}).get("code") or ""), "start": (h.get("period") or {}).get("start")}
+            for h in enc.get("classHistory") or []
+        ],
     }
 
 

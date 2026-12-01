@@ -33,6 +33,7 @@ from clinosim.modules.document.narrative._narrative_utils import (
     _pick_from_pool_by_encounter,
     _rewrite_pe_clause,
     encounter_died,
+    encounter_open,
     is_neonate,
 )
 from clinosim.modules.document.narrative._progress_symptoms import respiratory_symptom_line
@@ -417,6 +418,9 @@ def pick_stable_progress_phrase(ctx: NarrativeContext, *, lang: str) -> str:
       - mid:    days 3..(los-2)
       - late:   penultimate day
       - eve:    last inpatient day (near discharge)
+
+    A stay still open at the snapshot has no known last day, so it never
+    reaches late / eve (AD-32, Issue #4343).
     """
     from clinosim.locale.loader import load_inpatient_subjective_pool, resolve_localized_display
 
@@ -426,6 +430,8 @@ def pick_stable_progress_phrase(ctx: NarrativeContext, *, lang: str) -> str:
         phase = "mid"
     elif day <= 2:
         phase = "early"
+    elif encounter_open(ctx.encounter):
+        phase = "mid"
     elif day >= los:
         phase = "eve"
     elif day == los - 1:
