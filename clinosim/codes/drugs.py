@@ -631,9 +631,9 @@ def jp_product_for_dose(yj_code: str, dose_quantity: Any, dose_unit: str) -> str
     A YJ code names one product, which fixes its strength. ``yj_strengths.yaml``
     lists the strengths of the products of a drug; the dose must be a whole number
     of units of one strength (the fit rule of the RxNorm SCD selection with its own
-    ``yj_strength_selection.tolerance``, with no limit on the number of units: the
-    fewest units win, so the largest listed strength that divides the dose is
-    chosen). Returns that product's code, which is ``yj_code`` itself when it fits;
+    ``yj_strength_selection.tolerance``, and at most ``yj_strength_selection.max_units``
+    units, a modelling choice: the fewest units win, so the largest listed
+    strength that divides the dose is chosen). Returns that product's code, which is ``yj_code`` itself when it fits;
     None when no listed product fits the dose
     (the order is then emitted without a product code). ``yj_code`` is returned
     unchanged when the strength table does not list it, or when the dose is not
@@ -653,11 +653,13 @@ def jp_product_for_dose(yj_code: str, dose_quantity: Any, dose_unit: str) -> str
         return yj_code
     dose = value * float(conv[1])
     drug_id, rc = listed
-    tol = float((raw_drug_catalog().get("yj_strength_selection") or {}).get("tolerance", 0.0005))
+    yj_sel = raw_drug_catalog().get("yj_strength_selection") or {}
+    tol = float(yj_sel.get("tolerance", 0.0005))
+    max_units = int(yj_sel.get("max_units", 10))
     fits = [
         (k, -p.strength, p.yj)
         for p in _yj_strength_table()[drug_id][rc]
-        if (k := _whole_units(dose, p.strength, None, tol)) is not None
+        if (k := _whole_units(dose, p.strength, max_units, tol)) is not None
     ]
     return min(fits)[2] if fits else None
 

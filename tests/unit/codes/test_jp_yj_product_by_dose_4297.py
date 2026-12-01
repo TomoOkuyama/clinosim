@@ -71,7 +71,8 @@ def test_a_dose_is_given_as_the_product_it_is_a_whole_number_of() -> None:
     assert jp_product_for_dose("1179045F3026", 15, "mg") == "1179045F1023"  # 5 x 3 mg
     assert jp_product_for_dose("6241008F2020", 500, "mg") == "6241008F1023"  # 5 x 100 mg
     assert jp_product_for_dose("2456001F1345", 30, "mg") == "2456001F1345"  # prednisolone: 6 x 5 mg
-    assert jp_product_for_dose("2456001F1345", 60, "mg") == "2456001F1345"  # twelve 5 mg tablets: no limit
+
+    # no unit limit beyond the modelling choice (yj_strength_selection.max_units): see the test below
 
 
 @pytest.mark.parametrize(
@@ -220,3 +221,27 @@ def test_a_strength_agrees_with_the_strength_in_the_product_name() -> None:
         assert stated == pytest.approx(strength), f"{drug_id} {code} {name}: table says {strength} mg"
         checked += 1
     assert checked > 100
+
+
+def test_a_dose_of_dozens_of_tablets_has_no_product() -> None:
+    """The unit limit is a modelling choice (``yj_strength_selection.max_units``)."""
+    from clinosim.codes.drugs import raw_drug_catalog
+
+    limit = raw_drug_catalog()["yj_strength_selection"]["max_units"]
+    assert limit == 10
+    prednisolone_5 = "2456001F1345"  # プレドニゾロン錠５ｍｇ（旭化成）; the table also lists the 1 mg tablet
+    assert jp_product_for_dose(prednisolone_5, 30, "mg") == prednisolone_5  # six 5 mg tablets
+    assert jp_product_for_dose(prednisolone_5, 50, "mg") == prednisolone_5  # ten 5 mg tablets, the limit
+    assert jp_product_for_dose(prednisolone_5, 23, "mg") is None  # twenty-three 1 mg tablets
+    assert jp_product_for_dose(prednisolone_5, 16, "mg") is None
+    assert jp_product_for_dose("3339002F3022", 500, "mg") is None  # not a whole number of any edoxaban tablet
+
+
+def test_the_adult_strengths_of_lamotrigine_are_listed_with_the_pediatric_ones() -> None:
+    from clinosim.codes.drugs import jp_drug_code
+
+    assert jp_drug_code("lamotrigine", "PO") == "1139009F1021"  # the catalog's pediatric 2 mg chewable tablet
+    assert jp_product_for_dose("1139009F1021", 200, "mg") == "1139009F4020"  # ラミクタール錠１００ｍｇ x 2
+    assert jp_product_for_dose("1139009F1021", 25, "mg") == "1139009F3024"  # ラミクタール錠２５ｍｇ
+    assert jp_product_for_dose("1139009F1021", 5, "mg") == "1139009F2028"  # ラミクタール錠小児用５ｍｇ
+    assert jp_product_for_dose("1139009F1021", 2, "mg") == "1139009F1021"

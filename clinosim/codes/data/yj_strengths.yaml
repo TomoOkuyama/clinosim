@@ -219,6 +219,8 @@ drugs:
     oral:
     - {yj: 1139009F1021, strength: 2.0, unit: mg}
     - {yj: 1139009F2028, strength: 5.0, unit: mg}
+    - {yj: 1139009F3024, strength: 25.0, unit: mg}
+    - {yj: 1139009F4020, strength: 100.0, unit: mg}
   lansoprazole:
     oral:
     - {yj: 2329023F1020, strength: 15.0, unit: mg}

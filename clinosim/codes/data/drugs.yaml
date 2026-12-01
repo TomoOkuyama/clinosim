@@ -127,13 +127,21 @@ rxnorm_scd_selection:
     "meq": [meq, 1.0]
 
 # Issue #4297: how a dose selects the JP YJ product of yj_strengths.yaml. The
-# dose must be a whole number of tablets or capsules, with no limit on their
-# number (the fewest units win, so the largest listed strength that divides the
-# dose is chosen). tolerance (fraction of the count) is only for the rounding of
-# a stated dose (0.0625 mg digoxin); the RxNorm SCD tolerance above is not used
-# because 2 % of 33 tablets would call 500 mg a whole number of 15 mg tablets.
+# dose must be a whole number of tablets or capsules (the fewest units win, so
+# the largest listed strength that divides the dose is chosen).
+# tolerance (fraction of the count) is only for the rounding of a stated dose
+# (0.0625 mg digoxin); the RxNorm SCD tolerance above is not used because 2 % of
+# 33 tablets would call 500 mg a whole number of 15 mg tablets.
+# max_units is a MODELLING CHOICE, not a sourced figure: a single dose of dozens
+# of tablets is not dispensed, so beyond it no product is coded (the eCS nocoded
+# slice). It was set from the units chosen without a limit in the JP cohort
+# (seed 45, population 200: at most 6) and the forced-scenario corpus (at most 6
+# but for prednisolone 16 mg and 23 mg given as sixteen and twenty-three 1 mg
+# tablets): above every choice the data makes (prednisolone 30 mg = six 5 mg
+# tablets) and below the absurd ones. Revisit it when the reference doses change.
 yj_strength_selection:
   tolerance: 0.0005
+  max_units: 10
 
 route_classes:
   oral: [PO, oral, SL, sublingual, NG, per os, 経口, 舌下]
