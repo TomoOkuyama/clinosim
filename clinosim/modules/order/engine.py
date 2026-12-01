@@ -17,7 +17,7 @@ from pydantic import BaseModel, ConfigDict, Field, StrictStr
 
 from clinosim.codes import display as registry_display
 from clinosim.codes import system_key_for
-from clinosim.codes.drugs import drug_ref, protocol_drug_name, same_drug
+from clinosim.codes.drugs import drug_classes, drug_ref, protocol_drug_name, same_drug
 from clinosim.countries import country_slot, lang_for
 from clinosim.country_profile import implementation, register_implementation
 from clinosim.datafiles import load_validated_yaml
@@ -801,6 +801,13 @@ def first_line_alternative_groups(
     return (ids,) if len(ids) > 1 else ()
 
 
+def regimen_order_name(drug: str, dose: str) -> str:
+    """The display name of an order that states its regimen: the drug, then
+    the dose as written ("Meropenem 500mg IV q12h"); the drug alone without a
+    dose (Issue #4341)."""
+    return f"{drug} {dose}".strip()
+
+
 def protocol_medication_orders(
     med_spec: dict[str, Any],
     *,
@@ -866,6 +873,14 @@ def protocol_medication_orders(
         order_set=order_set,
         notes=[{"text": _instruction}] if _instruction else [],
     )
+    # Issue #4341: an antibiotic is named with its regimen, as the day loop
+    # names the antibiotics it starts (``regimen_order_name``), so a note lists
+    # every antibiotic the same way; the renal dose decided at placement
+    # rewrites the strength and interval in this name.
+    _states_regimen = "antibiotic" in drug_classes(drug_name) and bool(dose_str)
+    count("order.protocol_medication.regimen_named", when=_states_regimen)
+    if _states_regimen:
+        order.display_name = regimen_order_name(drug_name, dose_str)
     out: list[Order] = []
     _bolus = split_bolus_then_infusion(dose_str)
     if _bolus:
@@ -917,6 +932,9 @@ def protocol_medication_orders(
             single_dose=True,
             notes=[],
         )
+        if _states_regimen:
+            loading.display_name = regimen_order_name(drug_name, _loading[0])
+            order.display_name = regimen_order_name(drug_name, _loading[1])
         out.append(loading)
         order.order_id = f"{order_id}-MAINT"
         order.urgency = "routine"

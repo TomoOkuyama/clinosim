@@ -1,0 +1,12 @@
+# An admission antibiotic is named with its regimen (Issue #4341): an 84-year-old
+# woman with chronic kidney disease admitted with sepsis; her admission
+# antibiotics (US piperacillin/tazobactam and vancomycin, JP meropenem and
+# vancomycin) are named "<drug> <dose>" like the antibiotics the day loop
+# starts, and the renal dose decided at placement is in the name.
+id: admission_antibiotic_regimen_name
+disease: sepsis
+severity: moderate
+archetype: smooth_recovery
+patient: {age: 84, sex: F, chronic_conditions: [N18]}
+expect:
+  all: [order.protocol_medication.regimen_named, renal.antibiotic_dose.adjusted]
