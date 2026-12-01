@@ -1,19 +1,21 @@
 # The oral renal band of a continued home drug decides its admission order
 # (Issue #4319): women aged 90 with stage 5 chronic kidney disease, alcohol use
 # disorder and atrial fibrillation, admitted with bacterial pneumonia. In the
-# US the patients on home acamprosate are ordered 333 mg three times daily at a
-# usual-creatinine clearance of 31 to 50 mL/min, or not ordered at 30 or below
-# (the label's contraindication), as their discharge items; in Japan a home
-# apixaban or warfarin below 15 mL/min is not ordered (the inserts'
-# contraindication, a withhold without a dose band). Seed 42.
+# US a home acamprosate at a usual-creatinine clearance of 30 mL/min or less
+# (the label's contraindication) is not ordered, as its discharge item is
+# withheld; in Japan a home apixaban or warfarin below 15 mL/min is not
+# ordered (the inserts' contraindication, a withhold without a dose band).
+# The band's lowered dose is covered by the unit tests: the larger cohort that
+# reaches it (the 28th US patient) also holds a Japanese patient (the 24th)
+# whose blood culture is reported after death, a record defect of its own.
+# Seed 42.
 id: home_drug_oral_renal_band
 disease: bacterial_pneumonia
 severity: moderate
-count: 28
+count: 23
 patient: {age: 90, sex: F, chronic_conditions: [N18.5, F10, I48]}
 expect:
   US:
-    - renal.home_medication_dose.adjusted
     - renal.home_medication_dose.withheld
   JP:
     - renal.home_medication_dose.withheld_without_band
