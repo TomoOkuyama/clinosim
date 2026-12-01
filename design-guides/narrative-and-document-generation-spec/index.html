@@ -2754,6 +2754,11 @@
 <td><code>clinosim/modules/document/narrative/lab_timeseries.py::_classify_direction</code></td>
 <td><code>tests/unit/modules/document/narrative/test_lab_trend_across_ranges_4280.py</code></td>
 </tr>
+<tr>
+<td>The documents state the fate of a home medication the stay's disease protocol held at discharge (Issue #4243), from one list, <code>held_home_medications_at_discharge(ctx)</code> (the home medications at admission the protocol holds at discharge and the discharge prescription lacks, <code>disease.discharge_holds.held_home_medications</code>): the hospital course of the discharge summary lists them as held with the restart decided at follow-up (<code>hospital_course.med_held</code>), not as stopped; the discharge instructions name them and say that they are not restarted before the follow-up visit, where the doctor decides whether and when to restart them (baseline entry <code>held_home_medications</code>, gate <code>applies_when.held_home_medications</code>, placeholder <code>{held_drugs}</code>). An outpatient visit states a drug held in an earlier admission (<code>safety_skip_log</code>, type <code>hold</code>) after the 90-day window too while the patient's record still holds it (an open <code>held_medications</code> entry at the note's date).</td>
+<td><code>clinosim/modules/document/narrative/_hospital_course.py</code> (<code>held_home_medications_at_discharge</code>, <code>medication_changes_sentence</code>), <code>renderers/_resolvers.py</code> (<code>_instruction_applies</code>, <code>_fill_held_drugs</code>), <code>section_builders/outpatient_soap.py</code> (<code>_compose_safety_hold_lines</code>, <code>_open_held_medication_keys</code>); data <code>reference_data/clinosim-discharge-instruction.yaml</code>, <code>locale/shared/narrative_phrases.yaml</code></td>
+<td><code>tests/unit/modules/document/narrative/test_held_home_medication_documents_4243.py</code></td>
+</tr>
 </tbody>
 </table>
 <h2 id="4-not-in-scope-here">4. Not in scope here<a class="headerlink" href="#4-not-in-scope-here" title="Permanent link">&para;</a></h2>

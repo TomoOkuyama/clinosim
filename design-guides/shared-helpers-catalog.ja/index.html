@@ -3150,6 +3150,10 @@
 <td><code>clinosim/modules/order/renal_placement.py</code> <code>decide_renal_dose_at_placement(order, patient, admission_time, context, *, dose_floor=None)</code>; <code>clinosim/modules/physiology/engine.py</code> <code>baseline_creatinine(patient)</code></td>
 <td>抗菌薬を腎機能による用量を決めた状態で出す (Issue #4179)。どのオーダー発行箇所 (日次ループの入院時オーダーと開始、合併症の抗菌薬、原因不明の病態の入院) もこれを呼ぶ。初回投与までに結果の出たクレアチニン、無ければ患者の普段のクレアチニン (<code>baseline_creatinine</code>: 慢性期の基礎状態のクレアチニン。<code>RenalDoseContext.home_creatinine</code> として渡す) から決め、添付文書が初回量を固定するときは指示どおりの初回量を記録する (<code>Order.renal_first_dose</code>)。MAR 生成は用量を決めない。</td>
 </tr>
+<tr>
+<td><code>clinosim/modules/disease/discharge_holds.py</code> <code>discharge_hold_drug_keys(protocol)</code> / <code>held_home_medications(protocol, home_medications, prescribed)</code></td>
+<td>疾患プロトコルが退院時に保留する薬のキー(<code>applies_at_discharge</code> の <code>medication_holds</code>)と、その保留で退院処方から外れた在宅薬。保留中の薬の記録(<code>types/patient.py</code> の <code>HeldMedication</code>)と退院時の文書はこの 1 つのリストを読む(Issue #4243)。</td>
+</tr>
 </tbody>
 </table>
 <h2 id="8-fhir-の組み立て-layer-4">8. FHIR の組み立て (Layer 4)<a class="headerlink" href="#8-fhir-の組み立て-layer-4" title="Permanent link">&para;</a></h2>

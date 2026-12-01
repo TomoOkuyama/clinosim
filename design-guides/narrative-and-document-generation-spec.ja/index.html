@@ -2754,6 +2754,11 @@
 <td><code>clinosim/modules/document/narrative/lab_timeseries.py::_classify_direction</code></td>
 <td><code>tests/unit/modules/document/narrative/test_lab_trend_across_ranges_4280.py</code></td>
 </tr>
+<tr>
+<td>入院の疾患プロトコルが退院時に保留した在宅薬の扱いを、文書は 1 つのリスト <code>held_home_medications_at_discharge(ctx)</code>(入院時の在宅薬のうちプロトコルが退院時に保留し退院処方にない薬、<code>disease.discharge_holds.held_home_medications</code>)から述べる(Issue #4243)。退院サマリーの入院経過は中止ではなく、再開を外来で判断する休薬として挙げる(<code>hospital_course.med_held</code>)。退院指示はその薬を挙げ、外来受診までは再開せず、再開するかどうかと時期は外来受診時に医師が判断すると書く(baseline の <code>held_home_medications</code>、ゲート <code>applies_when.held_home_medications</code>、プレースホルダ <code>{held_drugs}</code>)。外来受診は、以前の入院で保留した薬(<code>safety_skip_log</code> の <code>hold</code>)を、患者の記録がまだ保留している間(記録日時点で終わっていない <code>held_medications</code>)は 90 日を過ぎても述べる。</td>
+<td><code>clinosim/modules/document/narrative/_hospital_course.py</code>(<code>held_home_medications_at_discharge</code>、<code>medication_changes_sentence</code>)、<code>renderers/_resolvers.py</code>(<code>_instruction_applies</code>、<code>_fill_held_drugs</code>)、<code>section_builders/outpatient_soap.py</code>(<code>_compose_safety_hold_lines</code>、<code>_open_held_medication_keys</code>)、データ <code>reference_data/clinosim-discharge-instruction.yaml</code>、<code>locale/shared/narrative_phrases.yaml</code></td>
+<td><code>tests/unit/modules/document/narrative/test_held_home_medication_documents_4243.py</code></td>
+</tr>
 </tbody>
 </table>
 <h2 id="4-本書の対象外">4. 本書の対象外<a class="headerlink" href="#4-本書の対象外" title="Permanent link">&para;</a></h2>
