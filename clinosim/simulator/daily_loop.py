@@ -1027,31 +1027,32 @@ def _start_archetype_treatments(stay: _Stay, run: _Run, day: int, mod: dict) -> 
             else:
                 order_id = f"ORD-{encounter_id}-DEV-D{day}-{sanitize_id_token(drug, 8)}"
                 intent_key = "order_intent.archetype_device"
+            changes_running = order_type == OrderType.MEDICATION and med.get("adjusts_active") is True
             adjusted = (
-                _adjustment_of(running_order(run.orders, str(med.get("drug_id") or drug)))
-                if order_type == OrderType.MEDICATION and med.get("adjusts_active") is True
-                else {}
+                _adjustment_of(running_order(run.orders, str(med.get("drug_id") or drug))) if changes_running else {}
             )
+            order = Order(
+                order_id=order_id,
+                patient_id=stay.patient.patient_id,
+                order_type=order_type,
+                display_name=display,
+                urgency="urgent",
+                clinical_intent=t(intent_key, "en", day=day),
+                # Issue #871: JA display for JP SR reasonCode.text.
+                clinical_intent_ja=t(intent_key, "ja", day=day),
+                ordered_datetime=stay.admission_time + timedelta(days=day, hours=10),
+                status=OrderStatus.PLACED,
+                **adjusted,
+            )
+            # Issue #4339: a start that repeats the running order of its drug (the
+            # admission order, or the same start a day earlier) changes nothing and
+            # is not placed; a change of the running order (``adjusts_active``) is
+            # given like it but is a change. No draw.
+            if not changes_running and _repeats_running_order(stay, run, order, str(med.get("drug_id") or drug)):
+                count("archetype.start.repeat_of_running_order_skipped")
+                continue
             # Issue #4177: gated when placed, before a dose of it is charted.
-            _place_medication_orders(
-                stay,
-                run,
-                [
-                    Order(
-                        order_id=order_id,
-                        patient_id=stay.patient.patient_id,
-                        order_type=order_type,
-                        display_name=display,
-                        urgency="urgent",
-                        clinical_intent=t(intent_key, "en", day=day),
-                        # Issue #871: JA display for JP SR reasonCode.text.
-                        clinical_intent_ja=t(intent_key, "ja", day=day),
-                        ordered_datetime=stay.admission_time + timedelta(days=day, hours=10),
-                        status=OrderStatus.PLACED,
-                        **adjusted,
-                    )
-                ],
-            )
+            _place_medication_orders(stay, run, [order])
         elif proc:
             # Procedure order (not a medication)
             detail = med.get("detail", "")
@@ -1264,6 +1265,20 @@ def _decide_admission_renal_doses(stay: _Stay, run: _Run) -> None:
     already decided are left as they are."""
     for order in list(run.orders):
         _decide_renal_dose(stay, run, order)
+
+
+def _repeats_running_order(stay: _Stay, run: _Run, order: Order, drug: str) -> bool:
+    """Whether the medication ``order`` repeats the running order of ``drug``
+    (``order.engine.repeats_order``: same drug, dose, dose unit, route and
+    frequency), compared as both are placed: the renal dose of ``order`` is
+    decided first (``_decide_renal_dose``), like the running order's was
+    (Issues #4083, #4179, #4339). Such an order changes nothing and is not
+    placed. Draws nothing."""
+    if order.order_type != OrderType.MEDICATION:
+        return False
+    _decide_renal_dose(stay, run, order)
+    running = running_order(run.orders, order.drug_id or drug)
+    return running is not None and repeats_order(order, running)
 
 
 def _place_medication_orders(stay: _Stay, run: _Run, orders: Iterable[Order]) -> list[Order]:
