@@ -33,6 +33,10 @@ class ComplicationDischargeEffects:
             and that no order of the stay gives again (Issue #4294), in marker order: the stroke
             plan prescribes none at discharge, and each one that is not a home medication is
             logged as not restarted.
+        discharge_held: ``(drug, reason phrase)`` of each drug of ``held_antithrombotics`` whose
+            hold is kept at discharge (Issue #4337: an intracranial bleed's hold, the stop
+            action's ``discharge_hold``), in marker order: a home medication among them is left off
+            the discharge prescription and logged with the reason instead of being resumed.
     """
 
     extra_specs: tuple[dict[str, Any], ...] = ()
@@ -40,6 +44,7 @@ class ComplicationDischargeEffects:
     spared_classes: frozenset[str] = frozenset()
     held_anticoagulants: tuple[str, ...] = ()
     held_antithrombotics: tuple[str, ...] = ()
+    discharge_held: tuple[tuple[str, str], ...] = ()
 
     def combined_with(self, other: ComplicationDischargeEffects) -> ComplicationDischargeEffects:
         """These effects followed by ``other``'s: the entries and held drugs of ``other``
@@ -52,4 +57,6 @@ class ComplicationDischargeEffects:
             + tuple(name for name in other.held_anticoagulants if name not in self.held_anticoagulants),
             held_antithrombotics=self.held_antithrombotics
             + tuple(name for name in other.held_antithrombotics if name not in self.held_antithrombotics),
+            discharge_held=self.discharge_held
+            + tuple(pair for pair in other.discharge_held if pair[0] not in {n for n, _ in self.discharge_held}),
         )

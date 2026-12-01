@@ -193,6 +193,13 @@ class HomeMedication:
 # withheld for renal function (Issue #4331); a protocol hold's reason is the
 # holding disease id.
 RENAL_HOLD_REASON = "renal"
+# ``HeldMedication.reason`` of a home anticoagulant or antiplatelet the discharge
+# prescription left off because an intracranial bleed of the stay held it
+# (Issue #4337); no rule restarts it, a follow-up decides.
+BLEED_HOLD_REASON = "bleed"
+# The reasons whose hold is stated by its logged reason text (``reason_text``),
+# not by a disease protocol (Issues #4331, #4337).
+LOGGED_REASON_HOLD_REASONS: frozenset[str] = frozenset({RENAL_HOLD_REASON, BLEED_HOLD_REASON})
 
 
 @dataclass
@@ -223,7 +230,14 @@ class HeldMedication:
     limit). Its hold ends when a prescription carries the drug because the
     renal rule no longer withholds it: a later discharge prescription
     (``"prescribed"``) or an outpatient renewal that re-evaluates the rule
-    with the visit's creatinine (``"resumed"``)."""
+    with the visit's creatinine (``"resumed"``).
+
+    Issue #4337: a home anticoagulant or antiplatelet the discharge prescription
+    left off because an intracranial bleed of the stay held it
+    (``discharge-bleed-withhold``) is the same record with the reason
+    ``BLEED_HOLD_REASON`` and the logged reason. No rule restarts it (no source
+    gives a restart timing after a hemorrhagic transformation); its hold ends
+    when a later discharge prescription carries the drug (``"prescribed"``)."""
 
     medication: HomeMedication = field(default_factory=HomeMedication)
     held_on: date | None = None

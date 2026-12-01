@@ -123,6 +123,8 @@ from clinosim.modules.clinical_course.complication_actions import (  # moved fro
     is_therapeutic_anticoagulant_order, oral_switch_start, stop_parenteral_course_at,
     complication_discharge_specs, held_home_anticoagulants, complication_stopped_antibiotic_classes,  # discharge
     held_antithrombotics,            # (orders) -> anticoagulants / antiplatelets a bleed held and nothing restarted (Issue #4294)
+    stop_action_of_marker,           # (order) -> the stop action whose marker it is, from its intent text, or None (Issue #4337)
+    discharge_held_antithrombotics,  # (orders) -> (drug, reason phrase) of the held antithrombotics whose hold is kept at discharge (Issue #4337)
     declares_withheld_anticoagulation, is_intracranial_hemorrhage, complication_note_entry,
     ComplicationActionRules, TreatmentAction, RecurrenceRisk,  # models of the YAML
     CountedCriteria, DoseReduction,  # a dose_reductions rule: the counted ("at least N of") criteria and the protocols it is limited to (Issue #4251)

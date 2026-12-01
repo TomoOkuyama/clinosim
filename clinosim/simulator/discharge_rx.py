@@ -764,13 +764,37 @@ def _hold_bleed_antithrombotics(state: _DischargeDraft) -> None:
     a held complication anticoagulant is not continued, and the discharge
     documents state that the drug was stopped for the bleed and is not
     prescribed. A home medication is left to its own decision (the held home
-    anticoagulant, Issue #3896). Logged like every hold: only for a drug the
-    patient took, and only when the final prescription lacks it. Draws nothing."""
+    anticoagulant, Issue #3896), except one whose hold is kept at discharge
+    (Issue #4337, ``complication_effects.discharge_held``: an intracranial
+    bleed's hold): the continued home item is taken off the prescription and
+    the hold is queued under the same rule with the reason the hold action names,
+    so the held home anticoagulant is not resumed. Logged like every hold: only
+    for a drug the patient took, and only when the final prescription lacks it.
+    Draws nothing."""
     from clinosim.modules._shared import DISCHARGE_BLEED_WITHHOLD_RULE
 
     home = {drug_key(m.drug_name) for m in state.home_meds if m.drug_name}
+    kept_held = {drug_key(name): reason for name, reason in state.complication_effects.discharge_held}
     for name in state.complication_effects.held_antithrombotics:
-        if drug_key(name) in home:
+        key = drug_key(name)
+        if key in home:
+            reason = kept_held.get(key)
+            if reason is None:
+                continue
+            # Its dedup key stays seen, so no later source adds the drug again.
+            state.items[:] = [it for it in state.items if drug_key(str(it.get("drug_name", ""))) != key]
+            state.seen_dedup_keys.add(key)
+            count("discharge.hold.bleed.home_medication")
+            _record_hold(
+                state,
+                encounter_id=state.encounter_id,
+                held_drug_name=name,
+                held_drug_name_ja=drug_display(name, "ja") or name,
+                hold_reason=t(f"order_intent.{reason}", "en"),
+                hold_reason_ja=t(f"order_intent.{reason}", "ja"),
+                taken=state.taken,
+                rule_id=DISCHARGE_BLEED_WITHHOLD_RULE,
+            )
             continue
         count("discharge.hold.bleed")
         _record_hold(
@@ -885,8 +909,10 @@ def _add_complication_continuation(state: _DischargeDraft) -> None:
     """The drugs a complication of the stay decides (Issue #4190 step 4): the
     anticoagulant it started, continued in place of an antiplatelet the
     safety rules rule out with it; the triple-antithrombotic limit over the
-    whole list; and the decision on each home anticoagulant a bleed held.
-    Draws nothing."""
+    whole list; and the decision on each home anticoagulant a bleed held. A
+    drug whose hold is kept at discharge (Issue #4337, an intracranial bleed) is
+    off the list by now, its hold queued by ``_hold_bleed_antithrombotics``, so
+    it is neither resumed nor held a second time. Draws nothing."""
     # Issue #3864: the anticoagulant a complication started in hospital is
     # continued (``complication_actions.complication_discharge_specs``).
     for spec in state.complication_effects.extra_specs:
@@ -1109,7 +1135,12 @@ def build_discharge_rx(
     do so". The item of a drug still on the prescription says ``reconciliation:
     "resumed"``; a drug a discharge rule keeps off the prescription is stopped and
     logged like any other discharge hold (renal, AKI, protocol, or, with none of
-    those, "not resumed"). Not modelled: discontinuation for a low thromboembolic
+    those, "not resumed"). A drug whose hold the bleed keeps at discharge
+    (``discharge_held``, Issue #4337: the hemorrhagic transformation's
+    ``hold_antithrombotics``, an intracranial bleed) is not resumed: it is left
+    off and logged under ``DISCHARGE_BLEED_WITHHOLD_RULE`` with its reason, home
+    antiplatelets included; the restart is decided at follow-up.
+    Not modelled: discontinuation for a low thromboembolic
     risk (the pathway's other branch; the simulator carries no CHA2DS2-VASc score)
     and a changed agent (the anticoagulant a complication starts is refused beside
     a home one by the safety rules, so the home drug stays). Draws nothing.

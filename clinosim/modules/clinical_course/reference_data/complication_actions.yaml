@@ -325,6 +325,23 @@ stop_actions:
     classes: [anticoagulant, antiplatelet]
     intent: complication_antithrombotic_hold
     stop_reason: complication_hold
+    # Issue #4337: the hold of an intracranial bleed (the hemorrhagic
+    # transformation of a cerebral infarction) is kept at discharge for a home
+    # anticoagulant or antiplatelet too, as the intracerebral hemorrhage
+    # protocol keeps it (`hemorrhagic_stroke.yaml` `medication_holds`,
+    # `applies_at_discharge`): the drug is left off the discharge prescription
+    # and logged with this `order_intent` reason, and the write-back records it
+    # as a held medication. No restart timing: the 2022 AHA/ASA guideline whose
+    # "≈7 to 8 weeks after ICH" the hemorrhagic stroke protocol's `resume` reads
+    # (Greenberg et al., Stroke 2022;53:e282-e361, section 1.4, Scope of the
+    # Guideline, read in full text) "is limited explicitly to spontaneous ICHs
+    # that are not caused by head trauma and do not have a visualized structural
+    # cause"; the only place it names "ischemic stroke with hemorrhagic
+    # transformation" is Table 3 (initial workup), as a cause of a slower-onset
+    # headache to tell apart, with no recommendation for it. Its restart window
+    # is therefore not applied to a hemorrhagic transformation: the hold stays
+    # open and the restart is decided at follow-up.
+    discharge_hold: intracranial_hemorrhage_during_stay
   stop_interacting_nsaid:
     classes: [nsaid]
     spared_classes: [antiplatelet]
@@ -354,6 +371,9 @@ stop_actions:
 # so) unless a discharge rule (renal, AKI, protocol, allergy) keeps the drug off
 # the prescription, then `stopped` and logged. The low-risk branch needs a
 # CHA2DS2-VASc score the simulator does not carry and is not modelled.
+# Issue #4337: a stop action with a `discharge_hold` (the intracranial bleed's
+# `hold_antithrombotics`) is not resumed at discharge: its held home drugs are
+# left off and logged (see the action above).
 
 # C. difficile infection regimen (Issues #3864, #3896). No disease protocol
 # carries one, so it is authored here under `start_oral_vancomycin`, by severity

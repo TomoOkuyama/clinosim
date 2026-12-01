@@ -113,6 +113,8 @@ from clinosim.modules.clinical_course.complication_actions import (  # simulator
     is_therapeutic_anticoagulant_order, oral_switch_start, stop_parenteral_course_at,
     complication_discharge_specs, held_home_anticoagulants, complication_stopped_antibiotic_classes,  # 退院時
     held_antithrombotics,            # (orders) -> 出血が保留し何も再開していない抗凝固薬・抗血小板薬 (Issue #4294)
+    stop_action_of_marker,           # (order) -> 意図の文から読んだ、そのマーカーを書いた中止アクション。なければ None (Issue #4337)
+    discharge_held_antithrombotics,  # (orders) -> 保留した抗血栓薬のうち退院時にも保留を続けるものと理由の句 (Issue #4337)
     declares_withheld_anticoagulation, is_intracranial_hemorrhage, complication_note_entry,
     ComplicationActionRules, TreatmentAction, RecurrenceRisk,  # YAML のモデル
     CountedCriteria, DoseReduction,  # dose_reductions の規則: 数える条件 (「N 個以上」) と適用するプロトコル (Issue #4251)
