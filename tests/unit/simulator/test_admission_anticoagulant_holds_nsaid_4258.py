@@ -56,7 +56,14 @@ def _admit(patient, country: str, *specs: dict) -> list[Order]:
     """Admission step 4: the home-medication orders, the gate and the reconciliation."""
     admission = _protocol_orders(country, *specs)
     home, _ = _generate_home_medication_orders(
-        patient, _ENC, _ADMIT, "PR-1", np.random.default_rng(0), state=None, disease_id="pulmonary_embolism"
+        patient,
+        _ENC,
+        _ADMIT,
+        "PR-1",
+        np.random.default_rng(0),
+        state=None,
+        disease_id="pulmonary_embolism",
+        country_key="us",
     )
     gated = apply_drug_safety_gate_to_admission_orders(
         [*admission, *home], patient, _ENC, _ADMIT, "PR-1", country=country
@@ -76,7 +83,7 @@ _ENOXAPARIN_TREATMENT = {"drug_id": "enoxaparin", "dose": "1mg/kg SC q12h"}
 def test_home_nsaid_generates_a_continuation_order(patient_factory) -> None:
     """The home-medication generation itself continues the NSAID; the gate decides."""
     p = patient_factory(current_meds=["Celecoxib"], chronic_icds=["M17"])
-    home, _ = _generate_home_medication_orders(p, _ENC, _ADMIT, "PR-1", np.random.default_rng(0))
+    home, _ = _generate_home_medication_orders(p, _ENC, _ADMIT, "PR-1", np.random.default_rng(0), country_key="us")
     assert _names(home) == ["Celecoxib"]
 
 

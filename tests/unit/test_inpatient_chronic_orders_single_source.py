@@ -41,6 +41,7 @@ def test_orders_match_current_medications_exactly(patient_factory):
         admission_time=datetime(2026, 1, 1, 8, 0),
         attending_id="PR-1",
         rng=np.random.default_rng(0),
+        country_key="us",
     )
     names = [o.display_name for o in orders]
     assert any("Warfarin" in n for n in names), f"Warfarin missing from orders: {names}"
@@ -57,6 +58,7 @@ def test_empty_current_medications_produces_zero_home_orders(patient_factory):
         admission_time=datetime(2026, 1, 1, 8, 0),
         attending_id="PR-1",
         rng=np.random.default_rng(0),
+        country_key="us",
     )
     assert len(orders) == 0, f"empty current_meds should yield 0 orders, got {len(orders)}"
 
@@ -76,6 +78,7 @@ def test_medication_hold_from_protocol_still_applies(patient_factory):
         attending_id="PR-1",
         rng=np.random.default_rng(0),
         protocol=_Protocol(),
+        country_key="us",
     )
     # Issue #4270: the hold writes Warfarin's stop marker, not an order to give it.
     names = [o.display_name for o in orders if not is_stop_marker(o)]
@@ -91,6 +94,7 @@ def test_multiple_home_meds_all_ordered(patient_factory):
         admission_time=datetime(2026, 1, 1, 8, 0),
         attending_id="PR-1",
         rng=np.random.default_rng(0),
+        country_key="us",
     )
     names = [o.display_name for o in orders]
     for drug in ("Furosemide", "Carvedilol", "Enalapril"):
@@ -108,6 +112,7 @@ def test_current_medications_not_in_yaml_still_ordered(patient_factory):
         admission_time=datetime(2026, 1, 1, 8, 0),
         attending_id="PR-1",
         rng=np.random.default_rng(0),
+        country_key="us",
     )
     names = [o.display_name for o in orders]
     assert any("Some Unusual Drug" in n for n in names), f"custom current_med not ordered: {names}"

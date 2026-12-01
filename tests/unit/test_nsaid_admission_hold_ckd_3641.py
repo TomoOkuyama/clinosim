@@ -23,6 +23,7 @@ def _orders(patient, *, renal_function: float, reserve: float):
         attending_id="PR-1",
         rng=np.random.default_rng(0),
         state=SimpleNamespace(renal_function=renal_function),
+        country_key="us",
     )[0]
 
 

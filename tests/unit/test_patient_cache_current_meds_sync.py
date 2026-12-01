@@ -164,6 +164,7 @@ def test_a_prime_anticoag_from_discharge_appears_as_home_med_next_encounter():
         admission_time=datetime(2025, 6, 10, 12, 0),
         attending_id="ATTEND-01",
         rng=rng,
+        country_key="us",
     )
 
     order_names = [o.display_name for o in orders]
