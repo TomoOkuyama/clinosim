@@ -67,6 +67,26 @@ def _distinct_anticoag_tokens(names_lower: list[str]) -> int:
 
 
 @pytest.mark.integration
+def _bleed_held_antithrombotic(record) -> bool:
+    """A complication-hold stop marker (a bleed, Issue #4295) of an antithrombotic,
+    with no dose of that drug given after the marker (Issue #4294)."""
+    from clinosim.codes.drugs import drug_classes, drug_key
+    from clinosim.modules.order.stop_marker import is_stop_marker, stopped_drug
+
+    for o in record.orders:
+        if not (is_stop_marker(o) and o.stop_reason == "complication_hold"):
+            continue
+        drug = stopped_drug(o)
+        if not {"anticoagulant", "antiplatelet"} & set(drug_classes(drug)):
+            continue
+        if not any(
+            m.status == "given" and drug_key(m.drug_name) == drug_key(drug) and m.actual_datetime > o.ordered_datetime
+            for m in record.medication_administrations
+        ):
+            return True
+    return False
+
+
 def test_cerebral_infarction_no_prior_ac_discharge_rx_includes_chronic_continuation():
     """cerebral_infarction admission without prior chronic AC condition.
 
@@ -114,13 +134,25 @@ def test_cerebral_infarction_no_prior_ac_discharge_rx_includes_chronic_continuat
     )
 
     # One antithrombotic strategy per patient (Issue #3277): an anticoagulant
-    # (AF) or aspirin, never both and never neither.
+    # (AF) or aspirin, never both and never neither, except after a bleed
+    # (Issue #4294): a hemorrhagic transformation held the stay's antithrombotic
+    # with a complication-hold stop marker and the drug was not given after it,
+    # so the discharge prescription carries none.
     has_aspirin = [any("アスピリン" in n or "aspirin" in n for n in names) for names in per_patient_names]
-    missing = [i for i, (c, a) in enumerate(zip(anticoag_counts, has_aspirin)) if c == 0 and not a]
+    bled = [_bleed_held_antithrombotic(r) for r in survivors]
+    missing = [
+        i
+        for i, (c, a, b) in enumerate(zip(anticoag_counts, has_aspirin, bled, strict=True))
+        if c == 0 and not a and not b
+    ]
+    held_but_prescribed = [
+        i for i, (c, a, b) in enumerate(zip(anticoag_counts, has_aspirin, bled, strict=True)) if b and (c or a)
+    ]
+    assert not held_but_prescribed, f"antithrombotic after a bleed held it in patients {held_but_prescribed}"
     both = [i for i, (c, a) in enumerate(zip(anticoag_counts, has_aspirin)) if c >= 1 and a]
     assert not missing, f"no antithrombotic in patients {missing}. names_per_patient={per_patient_names}"
     assert not both, f"anticoagulant plus aspirin in patients {both}. names_per_patient={per_patient_names}"
-    assert aspirin_seen + sum(1 for c in anticoag_counts if c >= 1) == len(survivors)
+    assert aspirin_seen + sum(1 for c in anticoag_counts if c >= 1) + sum(bled) == len(survivors)
     # Statin, antihypertensive: independent-always → every patient.
     assert statin_seen == len(survivors), f"Atorvastatin absent in {len(survivors) - statin_seen} patients"
     assert antihyp_seen == len(survivors), f"antihypertensive absent in {len(survivors) - antihyp_seen} patients"
