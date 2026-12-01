@@ -953,6 +953,18 @@ def _medications_on_result_day(
     return medications_in_effect(home_medications, medication_orders, admission_date, day)
 
 
+def _encounter_home_medications(ctx: BundleContext) -> Any:
+    """The medications the encounter started with: the record's own list
+    (``home_medications_at_admission``, the list the simulator judged its
+    results with), else the patient block for a record written without one.
+    The patient block is the list when the record was written, which a later
+    stay may have changed (Issue #4332). An empty list is a list."""
+    snapshot = ctx.record.get("home_medications_at_admission")
+    if snapshot is not None:
+        return snapshot
+    return (ctx.patient_data or {}).get("current_medications")
+
+
 def _bb_labs(ctx: BundleContext) -> list[dict[str, Any]]:
     """Build FHIR Observation resources for lab results.
 
@@ -977,7 +989,7 @@ def _bb_labs(ctx: BundleContext) -> list[dict[str, Any]]:
     # Issue #2293: the therapeutic reference range follows the same
     # in-effect medication decision the simulator used to generate and flag
     # the result (`observation.engine.medications_in_effect` owns the rule).
-    home_medications = (ctx.patient_data or {}).get("current_medications")
+    home_medications = _encounter_home_medications(ctx)
     medication_orders = [o for o in orders if _o(o, "order_type") in (OrderType.MEDICATION, "medication")]
     encounters = ctx.record.get("encounters") or []
     admission_date = _date_of(_o(encounters[0], "admission_datetime")) if encounters else None
