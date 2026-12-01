@@ -16,14 +16,16 @@ _ENGLISH = re.compile(r"\b(?!mg\b|kg\b|mL\b|BCG\b|INR\b|CrCl\b|TICE\b|Connaught\
 
 def test_a_jp_intravesical_bcg_order_has_japanese_route_and_dose_text() -> None:
     assert build_route_concept("intravesical", "JP")["text"] == "膀胱内注入"
-    text = localize_dosage_terms("1 vial (81mg TICE / 27mg Connaught)", "ja")
-    assert "バイアル" in text and not _ENGLISH.search(text), text
+    # Issue #4348: the JP BCG dose is the 80 mg of one Immunobladder vial.
+    text = localize_dosage_terms("80mg", "ja")
+    assert text == "80mg" and not _ENGLISH.search(text), text
 
 
 @pytest.mark.parametrize(
     ("dose", "expected"),
     [
-        ("400mg/m2 bolus + 2400mg/m2/46h", "46時間"),
+        ("400mg/m2 bolus", "急速静注"),
+        ("2400mg/m2 over 46h", "46時間"),
         ("150mg/m2 PO daily x 5 days", "5日間"),
         ("60mg PO daily (30mg if CrCl 15-50 or weight <= 60kg)", "体重"),
         ("Titrate to INR 2.0-3.0 (1.6-2.6 if age >= 70)", "70歳以上"),
@@ -61,8 +63,8 @@ def test_a_jp_chemotherapy_order_dose_text_is_japanese() -> None:
         "dose_unit": "mg/m2",
         "route": "IV",
         "frequency": "once",
-        "dose_text_ja": "400mg/m2 bolus + 2400mg/m2/46h",
-        "dose_text_en": "400mg/m2 bolus + 2400mg/m2/46h",
+        "dose_text_ja": "2400mg/m2 over 46h",
+        "dose_text_en": "2400mg/m2 over 46h",
     }
-    assert build_dosage_instruction(order, "JP")["text"] == "400mg/m² 急速静注後 2400mg/m² 46時間持続静注"
-    assert build_dosage_instruction(order, "US")["text"] == "400mg/m2 bolus + 2400mg/m2/46h"
+    assert build_dosage_instruction(order, "JP")["text"] == "2400mg/m² 46時間持続静注"
+    assert build_dosage_instruction(order, "US")["text"] == "2400mg/m2 over 46h"

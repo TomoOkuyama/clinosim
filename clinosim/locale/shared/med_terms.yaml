@@ -29,8 +29,9 @@ metadata:
 categories:
   # Issue #3033: regimen and conditional dose phrases written in English in
   # the protocols, in Japanese chart notation (units stay in Latin script).
-  400mg/m2 bolus + 2400mg/m2/46h: {ja: 400mg/m² 急速静注後 2400mg/m² 46時間持続静注}
-  1 vial (81mg TICE / 27mg Connaught: {ja: 1バイアル (TICE株 81mg または Connaught株 27mg}
+  # Issue #4348: the FOLFOX fluorouracil bolus and 46-hour infusion are two orders.
+  400mg/m2 bolus: {ja: 400mg/m² 急速静注}
+  2400mg/m2 over 46h: {ja: 2400mg/m² 46時間持続静注}
   150mg/m2 PO daily x 5 days: {ja: 150mg/m² 経口 1日1回 5日間}
   30mg if CrCl 15-50 or weight <= 60kg: {ja: CrCl 15-50 または体重 60kg 以下は 30mg}
   Titrate to INR 2.0-3.0: {ja: INR 2.0-3.0 を目標に用量調節}

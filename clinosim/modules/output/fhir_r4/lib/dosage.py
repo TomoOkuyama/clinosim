@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import re
 from collections.abc import Callable
+from datetime import datetime
 from functools import cache
 from pathlib import Path
 from typing import Any
@@ -26,6 +27,7 @@ from clinosim.modules.output.fhir_r4.lib.localization import (
 )
 
 __all__ = [
+    "apply_timed_infusion",
     "augment_iv_dosage_with_rate",
     "build_dosage_instruction",
     "build_route_concept",
@@ -542,6 +544,33 @@ def augment_iv_dosage_with_rate(
     # mode == "push" (or unrecognized): intentional no-op.
 
 
+def _as_datetime(value: Any) -> datetime | None:
+    if isinstance(value, datetime):
+        return value
+    if isinstance(value, str) and value:
+        return datetime.fromisoformat(value.replace("Z", "+00:00"))
+    return None
+
+
+def apply_timed_infusion(dosage: dict[str, Any], order: dict | None) -> None:
+    """State the run of a one-time infusion its order times (Issue #4348): a
+    single-dose order with ``administer_from`` and ``administer_until`` (FOLFOX's
+    46-hour fluorouracil) runs for that time, so ``timing.repeat.duration`` is
+    that length in hours, replacing the catalog's default infusion time. The
+    MedicationAdministration turns it into its ``effectivePeriod``. No-op for
+    any other order."""
+    order = order or {}
+    if not order.get("single_dose"):
+        return
+    start, until = _as_datetime(order.get("administer_from")), _as_datetime(order.get("administer_until"))
+    if start is None or until is None or until <= start:
+        return
+    hours = (until - start).total_seconds() / 3600
+    repeat = dosage.setdefault("timing", {}).setdefault("repeat", {})
+    repeat["duration"] = int(hours) if hours.is_integer() else round(hours, 2)
+    repeat["durationUnit"] = "h"
+
+
 # Issue #1348: frequency-label → FHIR Dosage.timing.repeat (frequency, period, periodUnit).
 # Case-insensitive lookup. UCUM units: "h" hour, "d" day, "wk" week, "mo" month.
 # `nightly` is once-daily at hs; not a distinct cadence from `qhs` but the label
@@ -929,6 +958,7 @@ def build_dosage_instruction(
         drug_id=str(order.get("drug_id") or ""),
         frequency=str(order.get("frequency") or ""),
     )
+    apply_timed_infusion(dosage, order)
 
     return dosage if dosage else None
 

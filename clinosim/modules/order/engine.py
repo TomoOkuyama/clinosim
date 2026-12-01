@@ -588,15 +588,18 @@ def parse_dose_string(dose_str: str) -> dict[str, Any]:
         # (the plain pattern below would take the second number).
         m = re.search(r"(\d+(?:\.\d+)?)\s*/\s*\d+(?:\.\d+)?\s*(mg|g|mcg|ug)\b", s, re.IGNORECASE)
     if not m:
+        # Issue #4348: a count of vials ("1 vial", BCG) is a dose.
         m = re.search(
-            r"(\d+(?:\.\d+)?)\s*(mg|g|mcg|ug|mL|ml|L|IU|U|unit|units|%|puffs?|mEq(?!\s*/\s*m?L\b))", s, re.IGNORECASE
+            r"(\d+(?:\.\d+)?)\s*(mg|g|mcg|ug|mL|ml|L|IU|U|unit|units|%|puffs?|vials?\b|mEq(?!\s*/\s*m?L\b))",
+            s,
+            re.IGNORECASE,
         )
     if m:
         try:
             result["dose_quantity"] = float(m.group(1))
             result["dose_unit"] = re.sub(r"\s+", "", m.group(2)).replace("/hr", "/h")
-            if result["dose_unit"].lower() == "puffs":  # Issue #3594: 2 puffs -> 2 puff
-                result["dose_unit"] = "puff"
+            if result["dose_unit"].lower() in ("puffs", "vials"):  # Issue #3594: 2 puffs -> 2 puff
+                result["dose_unit"] = result["dose_unit"][:-1]
         except ValueError:
             pass
 

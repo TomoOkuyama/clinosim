@@ -115,8 +115,11 @@ Tamoxifen, Anastrozole, Bicalutamide) continues to flow through the
 existing `chronic_medications.yaml` home-medication path — those
 ARE daily home meds, not cycle drugs. The MRs / MARs carry
 `intent="order"` / `status="completed"` on the day the
-administration happens; a follow-up slice will expand multi-day
-infusion drugs (FOLFOX's 46-h 5-FU) into per-day records. A regimen with
+administration happens. A drug given in parts is one entry per part:
+FOLFOX's fluorouracil is the bolus and the 46-hour infusion, a one-time order
+from the pump connection at the visit until 46 hours later, charted at its
+start and stated in FHIR as a 46-hour `effectivePeriod`; BCG is one vial of
+the product coded in the country (Issue #4348). A regimen with
 `administration: oral` (Temozolomide) has no administration procedure or
 administration record, and a cytotoxic regimen's `pretreatment_labs: [CBC]`
 orders a blood count resulted before dosing (Issue #3568). Carboplatin,
