@@ -277,6 +277,11 @@ class StopAction(BaseModel):
     # (``complication_hold``: the drug may be resumed) or a stop
     # (``complication_stop``).
     stop_reason: _Slug
+    # Issue #4337: the ``order_intent`` phrase of the reason a home
+    # anticoagulant or antiplatelet the action held is left off the discharge
+    # prescription (an intracranial bleed's hold is kept at discharge); ``None``
+    # for a hold whose held home anticoagulant is resumed (Issue #3896).
+    discharge_hold: _Slug | None = None
 
     @model_validator(mode="after")
     def _complication_reason(self) -> StopAction:
@@ -891,6 +896,60 @@ def held_antithrombotics(orders: Iterable[Order]) -> list[str]:
             count("stop_marker.held_antithrombotics.held")
             out.setdefault(drug_key(o.drug_id or name), name)
     return list(out.values())
+
+
+@functools.cache
+def _stop_intent_patterns() -> tuple[tuple[str, re.Pattern[str]], ...]:
+    """``(stop action, pattern)`` of the English intent text each stop action
+    writes on its markers (``complication_stop_orders``: the action's
+    ``intent`` phrase, or its ``_no_replacement`` variant, with the day and the
+    complication filled in)."""
+    from clinosim.locale.i18n import t
+
+    out: list[tuple[str, re.Pattern[str]]] = []
+    for name, spec in complication_action_rules().stop_actions.items():
+        intents = [spec.intent] + ([f"{spec.intent}_no_replacement"] if spec.replacement_block else [])
+        for intent in intents:
+            text = t(f"order_intent.{intent}", "en", day="DAYSLOT", complication="COMPLICATIONSLOT")
+            pattern = re.escape(text).replace("DAYSLOT", r"\d+").replace("COMPLICATIONSLOT", ".+")
+            out.append((name, re.compile(f"^{pattern}$")))
+    return tuple(out)
+
+
+def stop_action_of_marker(order: Order) -> str | None:
+    """The stop action (a key of ``stop_actions``) whose stop marker ``order``
+    is, read from the intent text the action writes on it (Issue #4337: the
+    markers of the bleed holds share their stop reason); ``None`` for an order
+    that is not the marker of a stop action. Draws nothing."""
+    if not is_stop_marker(order):
+        return None
+    intent = order.clinical_intent or ""
+    return next((name for name, pattern in _stop_intent_patterns() if pattern.match(intent)), None)
+
+
+def discharge_held_antithrombotics(orders: Iterable[Order]) -> list[tuple[str, str]]:
+    """``(drug, reason phrase)`` of each antithrombotic of ``held_antithrombotics``
+    whose hold is kept at discharge (Issue #4337): a ``complication_hold`` stop
+    marker of a stop action that declares a ``discharge_hold`` (the intracranial
+    bleed's ``hold_antithrombotics``) held it; the phrase is that
+    ``discharge_hold``. The discharge prescription leaves such a home medication
+    off instead of resuming it. In the order of ``held_antithrombotics``; draws
+    nothing."""
+    from clinosim.codes.drugs import drug_key
+
+    orders = list(orders)
+    stops = complication_action_rules().stop_actions
+    reasons: dict[str, str] = {}
+    for o in orders:
+        if o.order_type != OrderType.MEDICATION or o.stop_reason != STOP_REASON_COMPLICATION_HOLD:
+            continue
+        action = stop_action_of_marker(o)
+        reason = stops[action].discharge_hold if action is not None else None
+        if reason:
+            reasons.setdefault(drug_key(o.drug_id or stopped_drug(o)), reason)
+    out = [(name, reasons[drug_key(name)]) for name in held_antithrombotics(orders) if drug_key(name) in reasons]
+    count("stop_marker.discharge_held_antithrombotics.held", len(out))
+    return out
 
 
 def complication_stopped_antibiotic_classes(orders: Iterable[Order]) -> tuple[frozenset[str], frozenset[str]]:

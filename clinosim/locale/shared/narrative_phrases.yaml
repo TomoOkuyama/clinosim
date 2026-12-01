@@ -4002,6 +4002,13 @@ order_intent:
   held_antithrombotic_not_restarted:
     ja: "出血のため入院中に中止した抗血栓薬を退院時に再開しない"
     en: "antithrombotic stopped in hospital for bleeding, not restarted at discharge"
+  # Issue #4337: the reason of the discharge hold of a home anticoagulant or
+  # antiplatelet an intracranial bleed held (`complication_actions.yaml`
+  # `hold_antithrombotics.discharge_hold`), a noun phrase: the follow-up visit
+  # states "held on {date} for {reason}" / 「{reason}のため保留」.
+  intracranial_hemorrhage_during_stay:
+    ja: "入院中の頭蓋内出血"
+    en: "an intracranial hemorrhage during the admission"
   complication_ppi_step_down:
     ja: "第{day}病日 {complication}の発症に対し静脈内投与の終了後に経口プロトンポンプ阻害薬へ切り替え"
     en: "Day {day}: oral proton pump inhibitor after the intravenous course for {complication}"

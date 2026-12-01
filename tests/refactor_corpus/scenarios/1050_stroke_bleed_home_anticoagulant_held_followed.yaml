@@ -1,0 +1,29 @@
+# A home anticoagulant an intracranial bleed held is not resumed at discharge
+# (Issue #4337), followed past the discharge: a man aged 74 with atrial
+# fibrillation (home anticoagulant) admitted for a cerebral infarction; a
+# hemorrhagic transformation on day 2 holds the running antithrombotics
+# (`hold_antithrombotics`, `complication_hold` stop markers). The hold action
+# keeps its hold at discharge (`discharge_hold`): the home anticoagulant is
+# left off the discharge prescription and logged under
+# `discharge-bleed-withhold` with the intracranial reason, the write-back
+# records it as a held medication (reason `bleed`), and no visit restarts it:
+# the intracerebral hemorrhage protocol's day-49 restart is for a spontaneous
+# hemorrhage. The post-discharge visit and a chronic follow-up visit every 60
+# days to the next year are run, so the visits state the open hold, the last
+# ones from a later year's profile.
+id: stroke_bleed_home_anticoagulant_held_followed
+kind: stay_followup
+disease: cerebral_infarction
+severity: moderate
+archetype: gradual_deterioration
+patient: {age: 74, sex: M, chronic_conditions: [I48]}
+force_complications: [{name: hemorrhagic_transformation, day: 2}]
+followup_condition: I48
+post_discharge_days: 14
+followup_every_days: 60
+until: "2025-03-31"
+expect:
+  all:
+    - stop_marker.discharge_held_antithrombotics.held
+    - discharge.hold.bleed.home_medication
+    - held_medication.recorded.bleed

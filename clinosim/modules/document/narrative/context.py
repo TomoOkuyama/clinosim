@@ -552,7 +552,9 @@ def _renal_holds_not_logged(
     patient: Any, logged: list[dict[str, Any]], spans: dict[str, tuple[str, str]]
 ) -> list[dict[str, Any]]:
     """Issue #4331: the renal holds of ``patient.held_medications`` (reason
-    ``RENAL_HOLD_REASON``) that no hold entry of the profile's safety-skip log
+    ``RENAL_HOLD_REASON``; and, Issue #4337, the holds of a home antithrombotic
+    an intracranial bleed kept off the discharge, ``BLEED_HOLD_REASON``: the
+    reasons of ``LOGGED_REASON_HOLD_REASONS``) that no hold entry of the profile's safety-skip log
     states, as entries of :func:`build_prior_safety_holds` (the drug, the
     logged reason ``reason_text`` / ``reason_text_ja``, the discharge day). A
     profile of a later calendar year starts a new log, so without them a visit
@@ -560,12 +562,12 @@ def _renal_holds_not_logged(
     entry is returned whether or not the hold has ended; the Plan decides by
     the note's date (``outpatient_soap._compose_safety_hold_lines``)."""
     from clinosim.codes.drugs import drug_key
-    from clinosim.types.patient import RENAL_HOLD_REASON
+    from clinosim.types.patient import LOGGED_REASON_HOLD_REASONS
 
     stated = {(drug_key(str(h["drug"])), str(h["held_on"])) for h in logged}
     out: list[dict[str, Any]] = []
     for hold in _o(patient, "held_medications", None) or []:
-        if _o(hold, "reason", "") != RENAL_HOLD_REASON:
+        if _o(hold, "reason", "") not in LOGGED_REASON_HOLD_REASONS:
             continue
         drug = str(_o(_o(hold, "medication", None), "drug_name", "") or "")
         held_on = str(_o(hold, "held_on", "") or "")[:10]
