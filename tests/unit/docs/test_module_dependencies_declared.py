@@ -11,7 +11,8 @@ inside prose, or in a token such as ``clinosim.types.order``, does not count. ``
 the foundation packages (``codes``, ``locale``, ``types``, ...) are L0 and need no declaration.
 
 There is no allow-list: every edge is declared. Add the new module to the section when you add an
-import, and list the imported names with it.
+import, and list the imported names with it. The READMEs are read with their pending fragments
+(``docs/design-guides/pending-rows/``, Issue #4357), so a line added as a fragment counts.
 """
 
 from __future__ import annotations
@@ -21,6 +22,7 @@ from pathlib import Path
 
 import pytest
 
+from tests.unit.docs.spec_documents import read_document
 from tests.unit.module_edges import edge_kinds, import_edges, module_names
 
 pytestmark = pytest.mark.unit
@@ -80,7 +82,7 @@ def _missing() -> dict[str, dict[str, list[str]]]:
     out: dict[str, dict[str, list[str]]] = {}
     for module in sorted(modules):
         for name in _FILES:
-            text = (_MODULES / module / name).read_text(encoding="utf-8")
+            text = read_document(_MODULES / module / name)
             section = _section(text)
             if section is None:
                 gap = sorted(imports.get(module, set())) or ["(no Dependencies section)"]
@@ -103,10 +105,7 @@ def test_every_imported_module_is_declared() -> None:
 def test_every_module_has_a_dependencies_section() -> None:
     """A module that imports nothing still says so (and the ``newborn`` gap of #4010 stays closed)."""
     absent = [
-        f"{m}/{name}"
-        for m in module_names()
-        for name in _FILES
-        if _section((_MODULES / m / name).read_text(encoding="utf-8")) is None
+        f"{m}/{name}" for m in module_names() for name in _FILES if _section(read_document(_MODULES / m / name)) is None
     ]
     assert not absent, f"no Dependencies section in: {absent}"
 

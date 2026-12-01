@@ -101,6 +101,7 @@ exclude_docs: |
   design-notes/
   superpowers/
   history/
+  design-guides/pending-rows/
   /README.md
   /README.ja.md
 
@@ -108,6 +109,10 @@ exclude_docs: |
 # docs/; the site's home page is docs/index.md, and both would map to the site
 # root, so the README pair is excluded from the site (a link to it from a page
 # goes to GitHub through the hook below).
+#
+# design-guides/pending-rows/ holds specification rows waiting for consolidation
+# (Issue #4357): a fragment is not a page, and its row reaches the site once it
+# is consolidated into its document.
 
 # Links from pages (and from transcluded root files) to repository files that
 # are not site pages — source files, module READMEs, .github/ templates,

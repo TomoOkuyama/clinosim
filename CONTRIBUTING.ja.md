@@ -200,6 +200,7 @@ block します。
   配置。
 - CI が dead-code baseline (`ruff` F401 / F841) と DCO signoff を
   強制。
+- 仕様書の表・共有ヘルパーカタログ・README の追記専用の節への新しい行は、共有の表を編集せず、[`docs/design-guides/pending-rows/`](docs/design-guides/pending-rows/README.ja.md) に断片ファイルとして追加する。断片は定期的な統合で表へ移す。
 
 ドキュメント追加 / 変更を含む PR は開く前に完全なポリシーを一読
 してください。

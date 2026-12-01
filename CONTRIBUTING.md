@@ -205,6 +205,7 @@ The short version:
   annotated (purpose / unit / source), and located in the right place per
   the policy.
 - CI enforces the dead-code baseline (`ruff` F401 / F841) and DCO signoff.
+- A new row of a specification table, of the shared-helpers catalog or of an append-only README section is added as a fragment file in [`docs/design-guides/pending-rows/`](docs/design-guides/pending-rows/README.md), not by editing the shared table; a periodic consolidation moves the fragments into the tables.
 
 Read the full policy before opening a PR that adds or changes documentation.
 
