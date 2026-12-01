@@ -843,6 +843,10 @@ def protocol_medication_orders(
         localized(med_spec["instruction"], lang_for(country_slot(country))) if med_spec.get("instruction") else ""
     )
     count("order.protocol_medication.instruction_note", when=bool(_instruction))
+    # Issue #4335: an entry whose dose is not an amount (a topical application)
+    # states its dose instruction (``dose_text``), which the order and its
+    # administrations record.
+    count("order.protocol_medication.dose_instruction", when=bool(med_spec.get("dose_text")))
     # Issue #4291: a milliequivalent dose or rate (potassium, bicarbonate).
     count("order.protocol_medication.milliequivalent_dose", when=str(parsed.get("dose_unit", "")).startswith("mEq"))
     drug_name = protocol_drug_name(med_spec) or "Unknown"
@@ -875,6 +879,8 @@ def protocol_medication_orders(
         dose_max_quantity=parsed.get("dose_max_quantity"),
         order_set=order_set,
         notes=[{"text": _instruction}] if _instruction else [],
+        dose_text_ja=language_slot(med_spec.get("dose_text"), "ja"),
+        dose_text_en=language_slot(med_spec.get("dose_text"), "en"),
     )
     # Issue #4341: an antibiotic is named with its regimen, as the day loop
     # names the antibiotics it starts (``regimen_order_name``), so a note lists
@@ -1215,7 +1221,11 @@ def place_admission_orders(
                 if sup_type in admission_care_supportive_types()
                 else ORDER_SET_ADMISSION_INITIAL
             ),
+            # Issue #4335: a titrated fluid states its dose instruction.
+            dose_text_ja=language_slot(sup.get("dose_text"), "ja"),
+            dose_text_en=language_slot(sup.get("dose_text"), "en"),
         )
+        count("order.supportive.dose_instruction", when=bool(sup.get("dose_text")))
         if sup.get("permissive_hypertension"):
             # Issue #3557: the structured limits (not parsed from the text).
             from clinosim.modules.order.permissive_hypertension import PermissiveHypertension

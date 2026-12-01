@@ -287,12 +287,26 @@ drugs:
       - {drug_id: fentanyl, dose: "25-50mcg IV q1h PRN", route: "IV"}
       - {drug_id: acetaminophen, dose: "1000mg IV q6h", route: "IV"}
       - {drug_id: cefazolin, dose: "1g IV q8h", note: "surgical prophylaxis for grafting"}
-      - {drug_id: silver_sulfadiazine, dose: "topical BID", route: "topical"}
+      # Silver sulfadiazine has no mass dose; the order states the application
+      # (Issue #4335). JP package insert of Geben Cream 1% (PMDA, revised
+      # 2025-12, 2nd ed.), Dosage and Administration: "1日1回、滅菌手袋などを
+      # 用いて、創面を覆うに必要かつ十分な厚さ（約2～3mm）に直接塗布する。"
+      - drug_id: silver_sulfadiazine
+        dose: "topical daily"
+        route: "topical"
+        dose_text: {en: "Apply about 2-3 mm thick to cover the burn, once daily", ja: "1日1回 創面を覆うように約2～3mmの厚さに塗布"}
     us:
       - {drug_id: fentanyl, dose: "25-100mcg IV q1h PRN", route: "IV"}
       - {drug_id: acetaminophen, dose: "1000mg IV q6h", route: "IV"}
       - {drug_id: cefazolin, dose: "2g IV q8h"}
-      - {drug_id: silver_sulfadiazine, dose: "topical BID", route: "topical"}
+      # US label (silver sulfadiazine cream 1%, DailyMed set id
+      # 067895f9-a797-4cbd-a3d2-d611d512fe5b, effective 2025-06-17), Dosage
+      # and Administration: "The cream should be applied once to twice daily
+      # to a thickness of approximately one sixteenth of an inch." (Issue #4335)
+      - drug_id: silver_sulfadiazine
+        dose: "topical BID"
+        route: "topical"
+        dose_text: {en: "Apply about 1/16 inch thick to cover the burn, twice daily", ja: "1日2回 創面を覆うように約1/16 インチの厚さに塗布"}
   post_op:
     japan:
       - {drug_id: acetaminophen, dose: "1000mg PO q6h"}

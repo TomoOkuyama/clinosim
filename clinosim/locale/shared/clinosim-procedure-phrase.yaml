@@ -335,3 +335,8 @@ dose_phrases:
   "Percutaneous vertebroplasty under fluoroscopy": {ja: "経皮的椎体形成術 (透視下)"}
   "Balloon kyphoplasty under fluoroscopy": {ja: "バルーン椎体形成術 (透視下)"}
   "1 cm ribbon each eye": {ja: "両眼に 1 cm ずつ"}
+  # Issue #4335: dose instructions of protocol orders without an amount.
+  "Apply about 2-3 mm thick to cover the burn, once daily": {ja: "1日1回 創面を覆うように約2～3mmの厚さに塗布"}
+  "Apply about 1/16 inch thick to cover the burn, twice daily": {ja: "1日2回 創面を覆うように約1/16 インチの厚さに塗布"}
+  "Wide open, titrate to MAP > 65 mmHg": {ja: "全開投与 (MAP > 65 mmHg を目標に調整)"}
+  "Give after thiamine": {ja: "チアミン投与後に投与"}
