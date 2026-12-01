@@ -11,8 +11,12 @@
 #            and the JP package inserts of both adjust the initial dose only,
 #            or name no number), and an order intent never states a dose change
 #            the order does not carry. A sourced renal dose needs a new rule.
-# At discharge every listed drug is held when the final renal function is
-# below DISCHARGE_RENAL_HOLD_THRESHOLD (KDIGO stage 3b+ or active AKI).
+# Issue #4394: whether a listed drug is held for renal function at admission,
+# at discharge and at the outpatient visit that re-evaluates a renal hold is
+# decided per country by the label, below (`withhold_max_crcl`,
+# `renal_state_rule`); a drug and country in neither is not held for renal
+# function (the AKI holds of renal/reference_data/aki_response.yaml and the
+# metformin admission hold of chronic_medications.yaml still apply).
 #
 # Rationale: NSAIDs are nephrotoxic; metformin carries a lactic-acidosis
 # risk; enoxaparin is renally cleared; ACE inhibitors and ARBs act on
@@ -54,3 +58,99 @@ renal_drugs:
   telmisartan: reduce
   irbesartan: reduce
   azilsartan: reduce
+
+# Issue #4394: the label's creatinine-clearance limit of a listed drug, per
+# country. The drug is held when the Cockcroft-Gault clearance
+# (renal.renal_antibiotic_dose, the one clearance function of the renal dose
+# rules) rounded to a whole number is at or below the value (the convention of
+# `withhold_max_crcl` in renal_antibiotic_dosing.yaml: "below 30 mL/min" is 29).
+# The clearance is taken at each decision: admission, the patient's usual
+# creatinine (the order is written before any result of the stay); discharge,
+# the latest creatinine resulted by the discharge; the outpatient visit, the
+# visit's creatinine. Without a clearance (no creatinine, or no weight) the
+# decision falls back to the renal state rule of that decision point (discharge
+# and visit: renal function below DISCHARGE_RENAL_HOLD_THRESHOLD; admission: a
+# `hold` drug under renal impairment). A label stated in eGFR (metformin) is
+# read with the same clearance: the decision points chart no eGFR, and one
+# clearance function serves every renal rule.
+# Sources read on 2026-12-02 (US: openFDA drug label endpoint; JP: PMDA
+# package inserts, https://www.pmda.go.jp/PmdaSearch/iyakuDetail/<id>):
+#   metformin US: Metformin Hydrochloride Tablets (set id
+#     011de1a5-1ac0-4831-9e8d-26ec79ba2205, effective 2024-08-21), 4:
+#     "contraindicated in patients with: Severe renal impairment (eGFR below 30
+#     mL/min/1.73 m2)"; 2.3: "Discontinue metformin hydrochloride tablets if the
+#     patient's eGFR later falls below 30 mL/minute/1.73 m2".
+#   metformin JP: メトグルコ錠250mg/500mg (400093_3962002F2027_1_22, 2023年11月
+#     改訂 第5版), 2.1 禁忌 "重度の腎機能障害（eGFR 30mL/min/1.73m2未満）のある患者
+#     又は透析患者", 9.2.1 "投与しないこと".
+#   naproxen US: Naproxen Tablets (set id 000155a8-709c-44e5-a75f-cd890f3a7caf,
+#     effective 2026-01-29), 8.7: "Naproxen-containing products are not
+#     recommended for use in patients with moderate to severe and severe renal
+#     impairment (creatinine clearance <30 mL/min)".
+#   alendronate US: FOSAMAX PLUS D (set id 10307e7e-9a84-4aa1-8c5c-4b209cffe4d1,
+#     effective 2026-02-03), 5.6 / 8.6: "not recommended for patients with
+#     creatinine clearance less than 35 mL/min".
+#   perindopril US: Perindopril Erbumine Tablets (set id
+#     87768fbf-7c63-47da-8925-0316f343d6ef, effective 2024-03-13), 2: "not
+#     recommended in patients with creatinine clearance <30 mL/min".
+#   enoxaparin US: Enoxaparin Sodium Injection (set id
+#     014c6710-f2c4-fd1e-e063-6394a90ae525, effective 2024-06-21), 2.3 / 8.7:
+#     "a dosage adjustment is recommended" below a creatinine clearance of 30
+#     mL/min (Table 1: 30 mg once daily for prophylaxis, 1 mg/kg once daily for
+#     treatment). The label reduces, it does not withhold; a discharge item
+#     cannot carry that dose (no dose band of a subcutaneous drug), so the drug
+#     is held there rather than given at a dose the label rules out.
+#   enoxaparin JP: クレキサン皮下注キット2000IU (780069_3334406G1020_1_13, 2020年
+#     1月改訂 第1版), 2.4 禁忌 "重度の腎障害（クレアチニンクリアランス30mL/min
+#     未満）のある患者", 9.2.1 "投与しないこと".
+withhold_max_crcl:
+  metformin: {US: 29, JP: 29}
+  naproxen: {US: 29}
+  alendronate: {US: 34}
+  perindopril: {US: 29}
+  enoxaparin: {US: 29, JP: 29}
+
+# Issue #4394: the drugs whose label contraindicates them, or does not
+# recommend them, in severe or advanced renal impairment without naming a
+# clearance, per country. No clearance is invented for them: they keep the
+# renal state rule of each decision point (discharge and visit: renal function
+# below DISCHARGE_RENAL_HOLD_THRESHOLD; admission: a `hold` drug under renal
+# impairment), the reading of that statement before Issue #4394.
+#   US (openFDA, read on 2026-12-02): celecoxib CELEBREX (set id
+#     2d6675e4-5859-4be2-8037-a20ce9f707aa) 8.7 "not recommended in patients
+#     with severe renal insufficiency"; meloxicam (06a401f0-4380-4081-86ed-
+#     a309a25abf6b) 2.5 "The use of meloxicam in subjects with severe renal
+#     impairment is not recommended"; ketorolac (004588ba-e109-4a53-9c9d-
+#     a42dea9bb848) "CONTRAINDICATED in patients with advanced renal
+#     impairment"; ibuprofen (00872852-680a-41b3-901b-b991b12a176d) "not
+#     recommended in these patients with advanced renal disease"; diclofenac
+#     sodium delayed-release (03c4f06f-6a49-4404-bf3b-0aafa33c81ef) and
+#     indomethacin (009097a5-2c1e-4f5d-8054-896cf896cb3d) "Avoid the use ... in
+#     patients with advanced renal disease unless the benefits are expected to
+#     outweigh the risk of worsening renal function".
+#   JP (PMDA, read on 2026-12-02), 2. 禁忌 and 9.2.1 "投与しないこと" for "重篤な
+#     腎障害" / "重篤な腎機能障害" without a clearance: セレコックス錠
+#     (671450_1149037F1020_2_05), ブルフェン錠 (200022_1149001D1160_1_12), ナイキ
+#     サン錠 (530100_1149007F1142_3_01), ボルタレン錠 (300242_1147002F1560_1_11),
+#     ロキソニン錠 (430574_1149019C1149_1_13).
+# Not held for renal function (no rule above; the labels read give no withhold):
+#   ACE inhibitors and ARBs, US and JP. The US labels adjust the initial dose
+#     only (Zestril 2.4, enalapril, Lotensin 2.2: "the recommended initial dose
+#     is 5 mg") or name none (candesartan, Cozaar, Diovan, Avapro, Benicar,
+#     Micardis HCT), and say "Consider withholding or discontinuing therapy in
+#     patients who develop a clinically significant decrease in renal
+#     function" (an acute decline: the AKI hold of aki_response.yaml); the JP
+#     inserts of enalapril (レニベース錠, 181615_2144002F1024_3_04) and lisinopril
+#     (ロンゲス錠, 672173_2144006F1030_3_07) 9.2.1 reduce the dose or extend the
+#     interval at a clearance of 30 mL/min or less, candesartan (ブロプレス錠,
+#     400061_2149040F1026_2_09) 9.2.1 starts low; none contraindicates.
+#   alendronate JP: フォサマック錠35mg (181615_3999018F2028_3_02) 9.2.1 states no
+#     study in severe renal impairment and a reported hypocalcaemia risk at an
+#     eGFR below 30, not a withhold.
+#   The JP inserts of meloxicam, ketorolac, indomethacin and of the ACE
+#     inhibitors and ARBs other than enalapril, lisinopril and candesartan were
+#     not read: the drug catalog gives them no YJ code and no Japanese protocol
+#     prescribes them.
+renal_state_rule:
+  US: [celecoxib, meloxicam, ketorolac, ibuprofen, diclofenac, indomethacin]
+  JP: [celecoxib, ibuprofen, naproxen, diclofenac, loxoprofen]

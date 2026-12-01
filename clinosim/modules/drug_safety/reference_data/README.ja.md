@@ -257,8 +257,10 @@ active 薬と再照合する。最初に conflict の無い entry を採用す�
 
 入院時と退院時の腎機能による保留の薬剤一覧 (Issue #2296, #3641。Issue #4207 で `clinosim/simulator/reference_data/` から変更せずに移した)。`clinosim.modules.drug_safety.admission_holds` が読み、`RenalMedicationRules` で検証する:
 
-- `renal_drugs` — 薬剤 (カタログ id または名前) → 入院時に腎機能がすでに低下している (CKD の診断または現在の腎機能低下) ときの入院時対応。`hold` (オーダーせず、保留を記録する) または `reduce` (在宅での用量のまま、用量の記述なしにオーダーする。読んだ添付文書に継続中の在宅薬の維持量を減らす記載が無いため。Issue #4307)。退院時は、最終の腎機能が退院時の閾値未満なら一覧の薬をすべて保留する (`simulator/discharge_rx.py::renal_hold_drugs`)。
+- `renal_drugs` — 薬剤 (カタログ id または名前) → 入院時に腎機能がすでに低下している (CKD の診断または現在の腎機能低下) ときの入院時対応。`hold` (オーダーせず、保留を記録する) または `reduce` (在宅での用量のまま、用量の記述なしにオーダーする。読んだ添付文書に継続中の在宅薬の維持量を減らす記載が無いため。Issue #4307)。一覧の薬を入院時・退院時 (`simulator/discharge_rx.py::renal_hold_drugs`)・腎機能による保留を見直す外来受診で腎機能を理由に保留するかは、下の 2 つのキーで決める (`admission_holds.renal_list_hold`、Issue #4394)。どちらにもない薬と国の組み合わせは腎機能を理由に保留しない。
 - `admission_hold_reason` — 保留した薬に記録する理由。`locale/shared/medication_hold_reasons.yaml` のキー。
+- `withhold_max_crcl` — 薬剤 → 国 (`US` / `JP`) → 添付文書のクレアチニンクリアランスの上限 (mL/min)。判断時点の Cockcroft-Gault クリアランスを四捨五入した値がそれ以下なら保留する (「30 mL/min 未満」は 29)。腎機能状態の規則はクリアランスを計算できないときだけ判断する。値ごとに添付文書の記載をコメントで引用する (Issue #4394)。
+- `renal_state_rule` — 国 → 添付文書がクリアランスを示さずに重度 (または進行した) 腎障害で禁忌または推奨しないとする薬。各判断時点の腎機能状態の規則に従う (退院時と受診時は腎機能が `DISCHARGE_RENAL_HOLD_THRESHOLD` 未満、入院時は腎機能低下時の `hold` の薬)。同じ薬と国を両方のキーに置くことはできない (Issue #4394)。
 
 ## rule の追加手順
 

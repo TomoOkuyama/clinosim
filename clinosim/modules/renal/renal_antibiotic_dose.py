@@ -213,6 +213,18 @@ def creatinine_clearance(
     return _clearance(patient, encounter_id, admission_time, creatinine, context.country)
 
 
+def clearance_of_creatinine(
+    patient: Any, encounter_id: str, admission_time: datetime, creatinine: float | None, country: str
+) -> float | None:
+    """The Cockcroft-Gault creatinine clearance (mL/min) of a creatinine the
+    caller chose (mg/dL), by the formula and inputs of
+    :func:`creatinine_clearance`: the age at admission and the weight charted on
+    the encounter; ``None`` for a minor or without a creatinine or weight.
+    Issue #4394: the renal hold of a home medication at admission reads the
+    patient's usual creatinine (the order is written before any result)."""
+    return _clearance(patient, encounter_id, admission_time, creatinine, country)
+
+
 def _clearance(
     patient: Any, encounter_id: str, admission_time: datetime, creatinine: float | None, country: str
 ) -> float | None:

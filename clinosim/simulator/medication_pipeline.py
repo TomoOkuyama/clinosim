@@ -39,7 +39,9 @@ from clinosim.locale.localized import localized_field
 from clinosim.modules.drug_safety.admission_holds import (
     metformin_admission_hold_threshold,
     renal_admission_hold_reason,
+    renal_list_hold,
     renal_medication_rules,
+    renal_withhold_max_crcl,
 )
 from clinosim.modules.observation.order_routing import lab_analytes, lab_order_targets, placed_lab_analytes
 from clinosim.modules.order.mar_schedule import (
@@ -275,6 +277,12 @@ def _generate_home_medication_orders(
 
         return baseline_creatinine(patient)
 
+    def _usual_creatinine_clearance() -> float | None:
+        # Issue #4394: the clearance of the renal hold at admission.
+        from clinosim.modules.renal.renal_antibiotic_dose import clearance_of_creatinine
+
+        return clearance_of_creatinine(patient, encounter_id, admission_time, _home_creatinine(), country_key)
+
     for med in getattr(patient, "current_medications", None) or []:
         drug_name = med.drug_name
         if not drug_name:
@@ -336,8 +344,19 @@ def _generate_home_medication_orders(
         # ordered at the home dose with no dose statement: no label read gives
         # a reduced maintenance dose of a continued home drug, and an intent
         # never states a dose change the order does not carry.
-        action = renal_medication_rules().get(med_key) if has_renal_impairment else None
-        if action == "hold":
+        # Issue #4394: whether a listed drug is held is its label's rule
+        # (``drug_safety.renal_list_hold``): the clearance limit at the
+        # clearance of the usual creatinine (no result of the stay exists yet),
+        # else, for a label without a clearance, a ``hold`` drug under renal
+        # impairment; a drug whose label gives no withhold is ordered.
+        listed_action = renal_medication_rules().get(med_key)
+        action = listed_action if has_renal_impairment else None
+        if listed_action is not None and renal_list_hold(
+            med_key,
+            country_key,
+            _usual_creatinine_clearance() if renal_withhold_max_crcl(med_key, country_key) is not None else None,
+            impaired=action == "hold",
+        ):
             count("drug_safety.admission_hold.renal")
             _log_disease_medication_hold(
                 patient,

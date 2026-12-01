@@ -181,7 +181,8 @@ is_vasoactive_infusion, vasoactive_hold_reason, vasoactive_infusions`.
 The admission renal holds and the vital-sign dose holds (Issue #4207) are
 imported the same way: `from clinosim.modules.drug_safety.admission_holds
 import renal_medication_rules, renal_admission_hold_reason,
-metformin_admission_hold_threshold` (also `RenalMedicationRules`), `from
+metformin_admission_hold_threshold, renal_list_hold, renal_withhold_max_crcl`
+(also `RenalMedicationRules`), `from
 clinosim.modules.drug_safety.vital_holds import apply_vital_holds,
 latest_vitals_at, mar_vital_hold_reason`, and `from
 clinosim.modules.drug_safety.hold_conditions import hold_conditions` (the
@@ -190,7 +191,16 @@ The simulator applies the renal holds to the home medications at admission
 (`medication_pipeline._generate_home_medication_orders`; the same drug list is
 the discharge prescription's renal hold list, `discharge_rx.renal_hold_drugs`),
 and both inpatient loops call `apply_vital_holds` once the day's vital signs
-are recorded.
+are recorded. Whether a listed drug is held for renal function at admission,
+at discharge and at the outpatient visit that re-evaluates a renal hold is
+`renal_list_hold(drug, country, crcl, *, impaired) -> bool` (Issue #4394): the
+caller passes the Cockcroft-Gault clearance of its decision
+(`renal.renal_antibiotic_dose`: the usual creatinine at admission, the latest
+resulted at discharge, the visit's at the visit) and its renal state rule; a
+drug whose label names a clearance (`withhold_max_crcl`) is held at a rounded
+clearance at or below it, the state rule deciding only without a clearance; a
+drug whose label rules it out in severe renal impairment without a clearance
+(`renal_state_rule`) follows the state rule; any other drug is not held.
 The submodule `hyperkalemia.py` is imported directly. Its inpatient day
 response (Issue #4140) is
 `respond_to_hyperkalemia(results, day_results, *, hold, last_day, day,
@@ -320,8 +330,10 @@ Eight YAML files plus the drug catalog:
   metformin and alendronate held; enoxaparin, ACE inhibitors and ARBs
   marked `reduce`, ordered at the home dose until a sourced renal dose rule
   exists, Issue #4307), and the `admission_hold_reason` logged for a held drug (a key of
-  `locale/shared/medication_hold_reasons.yaml`); the discharge prescription
-  holds every listed drug below its renal threshold. Validated by
+  `locale/shared/medication_hold_reasons.yaml`); per country, the label's
+  clearance limit of a drug (`withhold_max_crcl`) and the drugs whose label
+  names none but rules them out in severe renal impairment
+  (`renal_state_rule`), each with the label quoted (Issue #4394). Validated by
   `RenalMedicationRules` in `admission_holds.py` (Issues #2296, #2956, #3641;
   moved from the simulator in Issue #4207).
 - Not a file of this module: the `hold_conditions` of

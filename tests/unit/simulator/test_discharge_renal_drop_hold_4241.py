@@ -58,9 +58,11 @@ def _holds(patient) -> dict[str, tuple[str, str, str]]:
 def test_home_medication_dropped_for_renal_function_is_logged(patient_factory, country) -> None:
     patient = patient_factory(current_meds=["Candesartan", "Metformin", "Amlodipine"], chronic_icds=["I10", "E11.9"])
     prescribed, fired = _build(patient, "bacterial_pneumonia", country, renal=0.2)
-    dropped = {"candesartan", "metformin"}
+    dropped = {"metformin"}
     assert not dropped & prescribed, "the renal threshold drops the drug from the prescription"
     assert "amlodipine" in prescribed, "a drug the renal rule does not name is continued"
+    # Issue #4394: no candesartan label withholds it for renal function.
+    assert "candesartan" in prescribed
     reason = (t("order_intent.renal_impairment", "en"), t("order_intent.renal_impairment", "ja"), DISCHARGE.isoformat())
     logged = _holds(patient)
     assert {k: logged.get(k) for k in dropped} == {k: reason for k in dropped}

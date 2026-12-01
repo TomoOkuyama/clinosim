@@ -683,11 +683,13 @@ def _renal_rule_at_visit(
     (``renal.discharge_renal_dose``, the oral discharge band of the drug in
     ``country``) reads the Cockcroft-Gault clearance of the visit's creatinine
     (``renal.creatinine_clearance``, the weight charted on the visit) and may
-    lower the dose; the renal hold list (``discharge_rx.renal_hold_drugs``)
-    reads the visit's renal function against
-    ``DISCHARGE_RENAL_HOLD_THRESHOLD``, as the discharge does with the stay's
-    final state. Draws nothing."""
+    lower the dose; a drug of the renal hold list (``discharge_rx.renal_hold_drugs``)
+    is decided by ``drug_safety.renal_list_hold`` as the discharge decides it
+    (Issue #4394): the label's clearance limit at that clearance, else (no
+    clearance, or a label without one) the visit's renal function against
+    ``DISCHARGE_RENAL_HOLD_THRESHOLD``. Draws nothing."""
     from clinosim.codes.drugs import drug_key
+    from clinosim.modules.drug_safety.admission_holds import renal_list_hold
     from clinosim.modules.order.engine import parse_dose_string
     from clinosim.modules.physiology.renal_thresholds import DISCHARGE_RENAL_HOLD_THRESHOLD
     from clinosim.modules.renal.aki_response import aki_response_rules
@@ -704,10 +706,16 @@ def _renal_rule_at_visit(
         return None
     key = med.drug_id or drug_key(med.drug_name)
     dose = str(med.dose or "")
-    if has_discharge_band(key, country):
-        crcl = creatinine_clearance(
+    banded = has_discharge_band(key, country)
+    listed = key in renal_hold_drugs()
+    crcl = (
+        creatinine_clearance(
             patient, encounter.encounter_id, visit_date, visit_date, RenalDoseContext(lab_results, country)
         )
+        if banded or listed
+        else None
+    )
+    if banded:
         if crcl is None:
             return None
         per_day = parse_dose_string(f"{dose} {med.frequency or ''}".strip()).get("frequency_per_day")
@@ -716,10 +724,11 @@ def _renal_rule_at_visit(
             return True, dose
         if decision is not None:
             dose = decision.dose
-    if key in renal_hold_drugs():
-        if renal_function is None:
+    if listed:
+        if crcl is None and renal_function is None:
             return None
-        if renal_function < DISCHARGE_RENAL_HOLD_THRESHOLD:
+        impaired = renal_function is not None and renal_function < DISCHARGE_RENAL_HOLD_THRESHOLD
+        if renal_list_hold(key, country, crcl, impaired=impaired):
             return True, dose
     return False, dose
 

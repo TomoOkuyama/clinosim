@@ -53,10 +53,11 @@ def _age_years_at(patient: PatientProfile, when: datetime) -> int | None:
 
 
 def renal_hold_drugs() -> frozenset[str]:
-    """Drugs held at discharge when renal function is impaired: the shared
-    renal drug list (``simulator/reference_data/renal_medication_rules.yaml``; Issue
-    #2296), used with ``final_renal_function < DISCHARGE_RENAL_HOLD_THRESHOLD``
-    (KDIGO stage 3b+ CKD or active AKI)."""
+    """The drugs of the shared renal drug list
+    (``modules/drug_safety/reference_data/renal_medication_rules.yaml``; Issue
+    #2296), each held at discharge by ``drug_safety.renal_list_hold`` (Issue
+    #4394: the label's clearance limit, else the renal state rule of a label
+    without a clearance, else not held)."""
     from clinosim.modules.drug_safety.admission_holds import renal_medication_rules
 
     return frozenset(renal_medication_rules())  # drug keys (Issue #2377)
@@ -202,6 +203,10 @@ class _DischargeDraft:
     taken: frozenset[str]
     protocol_held: set[str]
     home_meds: list[Any]
+    # Issue #4394: the time of the renal hold's clearance (the discharge), and
+    # the clearance once a renal-list drug needed it (a 1-tuple; None before).
+    discharge_time: datetime | None = None
+    discharge_crcl: tuple[float | None] | None = None
     items: list[dict] = field(default_factory=list)
     seen_dedup_keys: set[str] = field(default_factory=set)
     pending_holds: list[dict] = field(default_factory=list)
@@ -410,6 +415,41 @@ def _admission_weight_kg(state: _DischargeDraft) -> float:
     return float(encounter_weight_kg(state.patient, state.encounter_id, state.admission_time, state.country_key))
 
 
+def _renal_list_hold(state: _DischargeDraft, drug_name: str) -> bool:
+    """Whether the discharge holds ``drug_name`` for renal function (Issue
+    #4394): a drug of the renal list, decided by ``drug_safety.renal_list_hold``
+    with the clearance at discharge (``state.discharge_crcl``) and, as the
+    fallback and the rule of a label without a clearance, the final renal
+    function below ``DISCHARGE_RENAL_HOLD_THRESHOLD``. Draws nothing."""
+    from clinosim.modules.drug_safety.admission_holds import renal_list_hold
+
+    key = drug_key(drug_name)
+    if key not in renal_hold_drugs():
+        return False
+    if state.discharge_crcl is None:
+        # The function and the creatinine the oral discharge bands read: the
+        # latest resulted by the discharge; without the stay's results, none.
+        from clinosim.modules.renal.renal_antibiotic_dose import creatinine_clearance
+
+        state.discharge_crcl = (
+            creatinine_clearance(
+                state.patient,
+                state.encounter_id,
+                state.admission_time,
+                state.discharge_time or state.admission_time,
+                state.renal,
+            )
+            if state.renal is not None
+            else None,
+        )
+    return renal_list_hold(
+        key,
+        state.country_key,
+        state.discharge_crcl[0],
+        impaired=state.final_renal_function < DISCHARGE_RENAL_HOLD_THRESHOLD,
+    )
+
+
 def _append_item(state: _DischargeDraft, drug_spec: dict, chronic_continuation: bool = False) -> None:
     """Renal-check + dedup + narrow drug_safety triple-antithrombotic
     gate + append. Shared by exclusive & independent paths.
@@ -458,7 +498,7 @@ def _append_item(state: _DischargeDraft, drug_spec: dict, chronic_continuation: 
             taken=state.taken,
         )
         return
-    if state.final_renal_function < DISCHARGE_RENAL_HOLD_THRESHOLD and drug_key(drug_name) in renal_hold_drugs():
+    if _renal_list_hold(state, drug_name):
         # Issue #1403: log renal-driven hold for narrative surface
         # (matches inpatient medication_pipeline._log_disease_medication_hold
         # semantic — discharge Rx side).
@@ -660,7 +700,7 @@ def _add_chronic_continuation(state: _DischargeDraft) -> None:
             for v in _ds.check_candidate_against_active(drug_name, _current_names)
         ):
             continue
-        if state.final_renal_function < DISCHARGE_RENAL_HOLD_THRESHOLD and drug_key(drug_name) in renal_hold_drugs():
+        if _renal_list_hold(state, drug_name):
             # Issue #4241: the drop is a hold like every other reason, logged
             # with the renal reason (as ``_append_item`` words it).
             count("discharge.hold.renal")
@@ -1087,7 +1127,11 @@ def build_discharge_rx(
 
     Applies renal contraindication checks so that nephrotoxic drugs or drugs
     requiring renal clearance are not prescribed at discharge if the patient's
-    renal function is impaired.
+    renal function is impaired: a drug of the renal list is held by its label's
+    clearance limit at the clearance of ``renal`` at ``discharge_time``, else
+    (no clearance, or a label without one) by ``final_renal_function`` below
+    ``DISCHARGE_RENAL_HOLD_THRESHOLD`` where the label rules the drug out
+    (Issue #4394).
 
     Issue #439 P1: per-(patient, encounter) sub-RNG derived internally from
     ``discharge_prescription_seed`` so YAML edits to ``drugs.discharge_oral`` /
@@ -1135,6 +1179,7 @@ def build_discharge_rx(
         taken=taken,
         protocol_held=protocol_held,
         home_meds=home_meds,
+        discharge_time=hold_time,
     )
     _add_protocol_discharge_oral(state, rng)
     _add_chronic_continuation(state)

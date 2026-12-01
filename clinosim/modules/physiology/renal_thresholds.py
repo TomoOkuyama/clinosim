@@ -8,10 +8,15 @@ the discharge and admission paths.
 Clinical citations:
 
 - ``DISCHARGE_RENAL_HOLD_THRESHOLD`` (0.3) — corresponds to KDIGO CKD stage
-  3b+ (eGFR <45 mL/min/1.73m²) or an active AKI equivalent. Below this the
-  discharge Rx builder withholds any drug from :data:`_RENAL_HOLD_DRUGS`
-  (see ``clinosim/simulator/discharge_rx.py``): metformin, spironolactone,
-  and similar nephrotoxic / renally-cleared agents.
+  3b+ (eGFR <45 mL/min/1.73m²) or an active AKI equivalent. Issue #4394: the
+  renal hold of a drug of the renal list (``drug_safety``
+  ``renal_medication_rules.yaml``; NSAIDs, metformin, alendronate, enoxaparin,
+  ACE inhibitors, ARBs) at discharge and at the outpatient visit is decided by
+  the drug's label (``drug_safety.admission_holds.renal_list_hold``): a label
+  that names a creatinine clearance is read with the Cockcroft-Gault clearance
+  of the charted creatinine, and this threshold decides only without a
+  clearance (no creatinine resulted) or for a label that rules the drug out in
+  severe renal impairment without naming one (the NSAIDs).
 - ``METFORMIN_ADMISSION_HOLD_THRESHOLD`` (0.4) — slightly more conservative
   than the discharge threshold; on admission the medication pipeline holds
   metformin at initial_renal <0.4 to avoid lactic-acidosis risk during
