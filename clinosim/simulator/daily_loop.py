@@ -1273,8 +1273,13 @@ def _repeats_running_order(stay: _Stay, run: _Run, order: Order, drug: str) -> b
     frequency), compared as both are placed: the renal dose of ``order`` is
     decided first (``_decide_renal_dose``), like the running order's was
     (Issues #4083, #4179, #4339). Such an order changes nothing and is not
-    placed. Draws nothing."""
-    if order.order_type != OrderType.MEDICATION:
+    placed. A one-time dose (``single_dose``: a bolus given again on a later
+    day) runs no course and is never a repeat. Draws nothing."""
+    from dataclasses import replace
+
+    from clinosim.modules.order.engine import enrich_medication_order
+
+    if order.order_type != OrderType.MEDICATION or enrich_medication_order(replace(order)).single_dose:
         return False
     _decide_renal_dose(stay, run, order)
     running = running_order(run.orders, order.drug_id or drug)
