@@ -157,7 +157,7 @@ CRP: "5C070"
 - **照合**: すべて MHLW YJ マスタ (スナップショット `codes/authoritative/yj_mhlw_snapshot.json`) と MEDIS 医薬品HOTコードマスターに載っている。同梱するのは clinosim が使うコードだけで (`codes/authoritative/yj_medis_hot_used.json`。`is_verified_yj` が読む。Issue #4026)、コード体系全体は同梱しない。カタログのコードがそこに欠けると `tests/unit/codes/test_yj_used_subset_4026.py` が失敗し、新しいコードの手順は `codes/authoritative/README.ja.md` の「新しい YJ コードの照合」にある。
 - **製品がない場合**: その経路に収載製品のない薬はコードを持たず、eCS の `nocoded` slice で出力する。
 - **使わないもの**: YJ の 7 桁接頭辞はコードとして使わない。`hot7.yaml` にはコードを登録しない。
-- **用量による規格**: カタログのコードは標準用量の製品である。FHIR の医薬品は、記載された用量が質量のとき、その用量が整数個分になる製品でコード化する (`yj_strength_selection` の `max_units` (16) 個まで、個数が最少のものを採る。`rxnorm_scd_selection` の適合規則)。`jp_product_for_dose` が `codes/data/yj_strengths.yaml` (薬と経路区分ごとの製品コードと錠剤・カプセル 1 個あたりの規格。MEDIS マスタから `scripts/refresh_yj_strengths.py` で生成し、先発品の製品だけを載せる) から選ぶ。用量に合う収載製品がないときは製品コードを付けず (eCS の `nocoded` slice)、別の規格の製品は付けない。表にないコードと、質量でない用量 (容量・速度・体重あたり) はカタログのコードのままにする。表のコードはすべて `yj.yaml` と照合済みの部分集合にある (Issue #4297)。
+- **用量による規格**: カタログのコードは標準用量の製品である。FHIR の医薬品は、記載された用量が質量のとき、その用量が整数個分になる製品でコード化する (`rxnorm_scd_selection` の適合規則に固有の `yj_strength_selection.tolerance` (個数の 0.05 %、丸めの許容) を用い、個数の上限は設けず、個数が最少のもの、つまり用量を割り切れる最大の規格を採る)。`jp_product_for_dose` が `codes/data/yj_strengths.yaml` (薬と経路区分ごとの製品コードと錠剤・カプセル 1 個あたりの規格。MEDIS マスタから `scripts/refresh_yj_strengths.py` で生成し、先発品の製品だけを載せる) から選ぶ。用量に合う収載製品がないときは製品コードを付けず (eCS の `nocoded` slice)、別の規格の製品は付けない。表にないコードと、質量でない用量 (容量・速度・体重あたり) はカタログのコードのままにする。表のコードはすべて `yj.yaml` と照合済みの部分集合にある (Issue #4297)。
 
 ### 3.6 Value set
 

@@ -127,13 +127,13 @@ rxnorm_scd_selection:
     "meq": [meq, 1.0]
 
 # Issue #4297: how a dose selects the JP YJ product of yj_strengths.yaml. The
-# fit rule is the one above (dose = n x strength within tolerance, the fewest
-# units win; the dose conversion is `dose_units` above); a dose is read as at
-# most max_units tablets or capsules (prednisolone 60 mg = twelve 5 mg tablets),
-# beyond that the strength is not the form the dose is given in.
+# dose must be a whole number of tablets or capsules, with no limit on their
+# number (the fewest units win, so the largest listed strength that divides the
+# dose is chosen). tolerance (fraction of the count) is only for the rounding of
+# a stated dose (0.0625 mg digoxin); the RxNorm SCD tolerance above is not used
+# because 2 % of 33 tablets would call 500 mg a whole number of 15 mg tablets.
 yj_strength_selection:
-  max_units: 16
-  tolerance: 0.02
+  tolerance: 0.0005
 
 route_classes:
   oral: [PO, oral, SL, sublingual, NG, per os, 経口, 舌下]
