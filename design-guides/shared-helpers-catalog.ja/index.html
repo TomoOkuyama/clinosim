@@ -3203,8 +3203,8 @@
 <td>すべての FHIR の date・dateTime・instant (国のタイムゾーン付き)。</td>
 </tr>
 <tr>
-<td><code>clinosim/modules/output/fhir_r4/lib/ids.py</code> <code>derive_opaque_id</code> / <code>structural_key_system</code> / <code>wrap_as_identifier</code></td>
-<td>リソース id と、構造キーを往復できる identifier。</td>
+<td><code>clinosim/modules/output/fhir_r4/lib/ids.py</code> <code>derive_opaque_id</code> / <code>structural_key_system</code> / <code>wrap_as_identifier</code> / <code>vital_sign_structural_key</code> / <code>vital_set_occurrences</code></td>
+<td>リソース id と、構造キーを往復できる identifier。バイタルサインのセットから作る Observation のキー (受診・測定時刻・項目。リスト位置は使わない、Issue #4347)。</td>
 </tr>
 <tr>
 <td><code>clinosim/modules/output/fhir_r4/lib/ecs_extensions.py</code> <code>attach_ecs_institutional_extensions</code> / <code>build_ecs_institution_extension</code> / <code>build_ecs_department_extension</code></td>

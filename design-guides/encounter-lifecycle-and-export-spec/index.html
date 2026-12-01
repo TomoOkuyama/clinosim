@@ -2576,6 +2576,11 @@
 <td><code>fhir_r4/labs/observations.py::_shifted_vital_time</code>, <code>fhir_r4/lib/ed_reattribution.py::vital_sign_encounter_end</code></td>
 <td><code>tests/unit/output/test_fhir_vitals_inside_short_visit_3959.py</code></td>
 </tr>
+<tr>
+<td>A FHIR resource id is a hash of a structural key built from stable facts of the item it names, never from the item's position among other items: a change that adds or removes another item must not rename it nor break the references to it. A lab Observation hashes its order's <code>order_id</code> (<code>lab_observation_id</code>; the writer, the DiagnosticReport result and the ClinicalImpression finding read it through that one helper; Issue #4301). A vital-sign, blood-pressure panel, consciousness, oxygen, pain, NEWS2 and GCS Observation hashes <code>{encounter id or patient id}-{measurement time as YYYYMMDDTHHMMSS}-{field}</code> (<code>vital_sign_structural_key</code>); two sets of one encounter stamped with the same time are told apart by their <code>data_source</code> (when not <code>manual</code>) and then by their rank among the sets identical in encounter, time and source (<code>vital_set_occurrences</code>), not by their list position. The position is used only where an item has no stable field: a vital-sign set without a timestamp, a lab order without an <code>order_id</code> (synthetic fixtures only), and the families of the gap table in section 7. The key is kept on the resource as an <code>identifier</code> (Issue #4347).</td>
+<td><code>fhir_r4/labs/diagnostic_report.py::lab_observation_id</code>, <code>fhir_r4/lib/ids.py</code> (<code>vital_sign_structural_key</code>, <code>vital_set_occurrences</code>)</td>
+<td><code>tests/unit/test_encounter_export_spec_guards.py::test_observation_ids_are_never_built_from_list_position</code>, <code>tests/unit/output/test_vital_observation_stable_id_4347.py</code>, <code>tests/unit/output/test_lab_observation_stable_id_4301.py</code></td>
+</tr>
 </tbody>
 </table>
 <h2 id="5-reading-a-cohort">5. Reading a cohort<a class="headerlink" href="#5-reading-a-cohort" title="Permanent link">&para;</a></h2>
@@ -2686,6 +2691,11 @@
 <td><code>tests/invariants/cif.py::_course_items</code>, <code>tests/invariants/temporal.py::window_violations</code></td>
 <td><code>tests/unit/invariants/test_course_items_after_snapshot_4298.py</code>, <code>tests/invariants/test_cohort_invariants.py</code></td>
 </tr>
+<tr>
+<td>A newborn metabolic screen whose result would be reported after the snapshot is pending at it (Issue #4344, AD-32): the CIF keeps the order and the collection and writes no result (<code>result_datetime</code>, <code>outcome_key</code>, <code>outcome_code</code>), only <code>result_pending</code>, counted as <code>newborn.metabolic_screen.result_pending</code>. FHIR then states the DiagnosticReport as <code>registered</code> (no conclusion, result or <code>issued</code>), the ServiceRequest as <code>active</code> and emits no result Observation. The invariant <code>result.after_snapshot</code> flags a result time after the snapshot day in a CIF record, whatever the window of its stay.</td>
+<td><code>modules/newborn/engine.py::build_metabolic_screen_workflow_data</code>, <code>modules/newborn/enricher.py::_snapshot_end</code>, <code>modules/newborn/fhir_emit.py</code>, <code>tests/invariants/temporal.py::snapshot_result_violations</code></td>
+<td><code>tests/unit/modules/newborn/test_metabolic_screen_snapshot_4344.py</code>, <code>tests/unit/invariants/test_newborn_screen_after_snapshot_4344.py</code></td>
+</tr>
 </tbody>
 </table>
 <p>The allowance table (<code>rules/temporal_allowances.yaml</code>) sits in a subdirectory of <code>encounter/reference_data/</code> because every <code>*.yaml</code> directly in that directory is loaded as an encounter condition (<code>protocol.py::load_all_encounter_conditions</code>, <code>simulator/enumerate.py</code>, <code>modules/procedure/engine.py</code>). Each entry names an item class, the hours it may follow the end, optionally the encounter types it applies to, and its reason; <code>basis: modelling</code> states that the bound is the simulator's own behaviour (no clinical source was read), <code>basis: source</code> requires the source. Today's entries, all modelling allowances:</p>
@@ -2749,6 +2759,10 @@
 <tr>
 <td>Inpatient and unknown-condition admissions set their route fields in their own code, with no shared helper.</td>
 <td><code>simulator/inpatient.py</code>, <code>simulator/unknown_condition.py</code></td>
+</tr>
+<tr>
+<td>The ids of these resources are still derived from list position (the rule of section 4 does not hold for them yet): the Braden, Morse, Barthel, intake, urine and output Observations (<code>fhir_r4/procedures/nursing.py</code>), the Immunization, the microbiology Observations, the MedicationAdministration, the panel ServiceRequest, the CIF-procedure fallback id and the chronic problem-list Condition.</td>
+<td><code>fhir_r4/procedures/nursing.py</code>, <code>procedures/immunization.py</code>, <code>labs/microbiology.py</code>, <code>medications/medications.py</code>, <code>labs/service_request.py</code>, <code>procedures/procedures.py</code>, <code>conditions/primary_ref.py</code></td>
 </tr>
 </tbody>
 </table>

@@ -2576,6 +2576,11 @@
 <td><code>fhir_r4/labs/observations.py::_shifted_vital_time</code>, <code>fhir_r4/lib/ed_reattribution.py::vital_sign_encounter_end</code></td>
 <td><code>tests/unit/output/test_fhir_vitals_inside_short_visit_3959.py</code></td>
 </tr>
+<tr>
+<td>FHIR リソースの id は、それが指す項目の安定した事実から作る構造キーのハッシュであり、他の項目の中での位置からは作らない: 別の項目の追加や削除で id が変わらず、それへの参照も壊れない。検査の Observation はオーダーの <code>order_id</code> をハッシュする (<code>lab_observation_id</code>。書き出し側、DiagnosticReport の result、ClinicalImpression の finding がこの一つの関数を通して読む。Issue #4301)。バイタルサイン、血圧パネル、意識レベル、酸素、疼痛、NEWS2、GCS の Observation は <code>{受診 id または患者 id}-{測定時刻 YYYYMMDDTHHMMSS}-{項目}</code> をハッシュする (<code>vital_sign_structural_key</code>)。同一受診で同じ時刻のセットは、<code>data_source</code> (<code>manual</code> 以外のとき)、次いで受診・時刻・出所が同じセットの中での順位 (<code>vital_set_occurrences</code>) で区別し、リスト上の位置は使わない。位置を使うのは、項目に安定した事実が無い場合だけである: タイムスタンプの無いバイタルサインのセット、<code>order_id</code> の無い検査オーダー (合成の fixture のみ)、7 節の未対応表に挙げた系統。キーはリソースの <code>identifier</code> に残す (Issue #4347)。</td>
+<td><code>fhir_r4/labs/diagnostic_report.py::lab_observation_id</code>, <code>fhir_r4/lib/ids.py</code> (<code>vital_sign_structural_key</code>, <code>vital_set_occurrences</code>)</td>
+<td><code>tests/unit/test_encounter_export_spec_guards.py::test_observation_ids_are_never_built_from_list_position</code>, <code>tests/unit/output/test_vital_observation_stable_id_4347.py</code>, <code>tests/unit/output/test_lab_observation_stable_id_4301.py</code></td>
+</tr>
 </tbody>
 </table>
 <h2 id="5-コホートの読み取り">5. コホートの読み取り<a class="headerlink" href="#5-コホートの読み取り" title="Permanent link">&para;</a></h2>
@@ -2686,6 +2691,11 @@
 <td><code>tests/invariants/cif.py::_course_items</code>、<code>tests/invariants/temporal.py::window_violations</code></td>
 <td><code>tests/unit/invariants/test_course_items_after_snapshot_4298.py</code>、<code>tests/invariants/test_cohort_invariants.py</code></td>
 </tr>
+<tr>
+<td>結果の報告がスナップショットより後になる新生児マススクリーニングは、スナップショット時点では結果待ちとする (Issue #4344, AD-32)。CIF はオーダーと採取を残し、結果 (<code>result_datetime</code>・<code>outcome_key</code>・<code>outcome_code</code>) は書かず <code>result_pending</code> だけを持つ (<code>newborn.metabolic_screen.result_pending</code> として数える)。FHIR は DiagnosticReport を <code>registered</code> (conclusion・result・<code>issued</code> なし)、ServiceRequest を <code>active</code> とし、結果の Observation は出さない。不変条件 <code>result.after_snapshot</code> は、受診の窓によらず、スナップショット日より後の結果時刻を持つ CIF レコードを検出する。</td>
+<td><code>modules/newborn/engine.py::build_metabolic_screen_workflow_data</code>, <code>modules/newborn/enricher.py::_snapshot_end</code>, <code>modules/newborn/fhir_emit.py</code>, <code>tests/invariants/temporal.py::snapshot_result_violations</code></td>
+<td><code>tests/unit/modules/newborn/test_metabolic_screen_snapshot_4344.py</code>, <code>tests/unit/invariants/test_newborn_screen_after_snapshot_4344.py</code></td>
+</tr>
 </tbody>
 </table>
 <p>許容表 (<code>rules/temporal_allowances.yaml</code>) は <code>encounter/reference_data/</code> のサブディレクトリに置く。そのディレクトリ直下の <code>*.yaml</code> はすべて受診条件として読まれるため (<code>protocol.py::load_all_encounter_conditions</code>、<code>simulator/enumerate.py</code>、<code>modules/procedure/engine.py</code>)。各項目は、項目種別、終了後に続いてよい時間、任意で適用する受診種別、理由を持つ。<code>basis: modelling</code> は上限がシミュレータ自身の挙動であること (臨床の出典は読んでいない)、<code>basis: source</code> は出典が必須であることを示す。現在の項目 (いずれもモデル化上の許容):</p>
@@ -2749,6 +2759,10 @@
 <tr>
 <td>入院・不明疾患の入院は経路の項目を自前のコードで設定し、共通の補助関数は無い。</td>
 <td><code>simulator/inpatient.py</code>, <code>simulator/unknown_condition.py</code></td>
+</tr>
+<tr>
+<td>次のリソースの id はまだリスト上の位置から作っている (4 節の規則はこれらには未適用): Braden、Morse、Barthel、摂取量、尿量、排出量の Observation (<code>fhir_r4/procedures/nursing.py</code>)、Immunization、微生物検査の Observation、MedicationAdministration、パネルの ServiceRequest、CIF の処置の代替 id、慢性問題リストの Condition。</td>
+<td><code>fhir_r4/procedures/nursing.py</code>, <code>procedures/immunization.py</code>, <code>labs/microbiology.py</code>, <code>medications/medications.py</code>, <code>labs/service_request.py</code>, <code>procedures/procedures.py</code>, <code>conditions/primary_ref.py</code></td>
 </tr>
 </tbody>
 </table>
