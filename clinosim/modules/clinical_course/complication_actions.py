@@ -26,9 +26,9 @@ import re
 from collections.abc import Callable, Iterable
 from datetime import datetime, timedelta
 from pathlib import Path
-from typing import Any
+from typing import Annotated, Any
 
-from pydantic import BaseModel, ConfigDict, Field, StrictStr, model_validator
+from pydantic import BaseModel, ConfigDict, Field, StrictStr, StringConstraints, model_validator
 
 from clinosim.codes.drugs import drug_classes
 from clinosim.datafiles import load_data_yaml
@@ -45,6 +45,8 @@ from clinosim.modules.order.stop_marker import (
 from clinosim.types.encounter import Order, OrderStatus, OrderType
 
 _Slug = StrictStr
+# An ICD-10 category (three characters, Issue #4303).
+_IcdCategory = Annotated[StrictStr, StringConstraints(pattern=r"^[A-Z][0-9]{2}$")]
 
 
 class SeverityCriterion(BaseModel):
@@ -118,7 +120,9 @@ class DoseReduction(BaseModel):
     patient takes one of ``interacting_drugs`` (catalog drug ids), or (Issue
     #4251) the patient meets ``at_least_of`` (:class:`CountedCriteria`).
     ``protocols`` limits the rule to the entries of those disease protocols
-    (the label's indication; empty: every entry of the drug).
+    (the label's indication; empty: every entry of the drug). ``chronic_conditions``
+    (Issue #4303, ICD-10 categories) extends that scope to a continued home
+    medication of a patient who carries one of those chronic diagnoses.
 
     ``dose_text`` is empty (Issue #4252): the reduced dose is a dose string
     like any other, so every path renders it from the structured dose (FHIR
@@ -129,6 +133,7 @@ class DoseReduction(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
 
     protocols: tuple[_Slug, ...] = ()
+    chronic_conditions: tuple[_IcdCategory, ...] = ()
     weight_kg_at_most: float | None = Field(default=None, gt=0)
     interacting_drugs: tuple[_Slug, ...] = ()
     at_least_of: CountedCriteria | None = None
@@ -559,21 +564,29 @@ def reduced_dose(
     admission_time: datetime | None = None,
     results: Iterable[Any] = (),
     at: datetime | None = None,
+    conditions: Iterable[str] = (),
+    home_creatinine: float | None = None,
 ) -> str | None:
     """The reduced dose text of ``drug_id`` under ``dose_reductions`` (Issue
     #3896): the body weight at or below the limit, or an interacting drug among
     ``active_drugs`` (names or ids), or (Issue #4251) the rule's counted
     criteria met by the patient's age at admission, ``weight_kg`` and the
     latest serum creatinine of ``results`` resulted by ``at`` (the latest of
-    them when ``at`` is ``None``). A rule limited to ``protocols`` applies only
-    to an entry of the named ``protocol``. ``None`` when the drug has no rule or
-    none applies. Draws nothing."""
+    them when ``at`` is ``None``; Issue #4303: ``home_creatinine``, the
+    patient's usual value, when none is resulted). A rule limited to
+    ``protocols`` applies only to an entry of the named ``protocol`` or (Issue
+    #4303, a continued home medication) to a patient whose chronic condition
+    codes ``conditions`` include a category of the rule's
+    ``chronic_conditions``. ``None`` when the drug has no rule or none applies.
+    Draws nothing."""
     from clinosim.codes.drugs import drug_key
 
     rule = dose_reduction_rule(drug_id)
     if rule is None:
         return None
-    if rule.protocols and protocol not in rule.protocols:
+    if (rule.protocols or rule.chronic_conditions) and not (
+        protocol in rule.protocols or {str(c).split(".")[0] for c in conditions} & set(rule.chronic_conditions)
+    ):
         return None
     if weight_kg is not None and rule.weight_kg_at_most is not None and weight_kg <= rule.weight_kg_at_most:
         return rule.dose
@@ -582,7 +595,9 @@ def reduced_dose(
 
         creatinine = _latest_lab_values(results, at).get(aki_response_rules().creatinine_lab)
         met = rule.at_least_of.met(
-            _age_years_at_admission(patient, admission_time), weight_kg, creatinine[1] if creatinine else None
+            _age_years_at_admission(patient, admission_time),
+            weight_kg,
+            creatinine[1] if creatinine else home_creatinine,
         )
         count("dose_reduction.at_least_of.met", when=met >= rule.at_least_of.at_least)
         if met >= rule.at_least_of.at_least:
@@ -625,6 +640,58 @@ def with_reduced_dose(
     if reduced is None:
         return entry
     return {**{key: value for key, value in entry.items() if key != "dose_text"}, "dose": reduced}
+
+
+def reduced_home_dose(
+    med: Any,
+    weight_kg: Callable[[], float | None],
+    active_drugs: Iterable[str],
+    *,
+    protocol: str | None,
+    patient: Any,
+    admission_time: datetime | None,
+    home_creatinine: Callable[[], float | None],
+    results: Iterable[Any] = (),
+    at: datetime | None = None,
+) -> str | None:
+    """The dose of ``dose_reductions`` a continued home medication ``med`` (a
+    ``HomeMedication``) is ordered or prescribed at (Issue #4303), else
+    ``None``: :func:`reduced_dose` with the stay's ``protocol`` and the
+    patient's chronic condition codes as the indication, the creatinine of
+    ``results`` resulted by ``at`` and else the patient's usual creatinine
+    (``home_creatinine``). A rule's dose that is not below the home dose (the
+    same unit) is not applied: the rule never raises a home dose, and a home
+    dose already at the rule's dose stays as recorded. ``weight_kg`` and
+    ``home_creatinine`` are called only for a drug with a rule. Draws
+    nothing."""
+    from clinosim.codes.drugs import drug_key
+    from clinosim.modules.order.engine import parse_dose_string
+
+    drug_id = str(getattr(med, "drug_id", "") or "") or drug_key(str(getattr(med, "drug_name", "") or ""))
+    if dose_reduction_rule(drug_id) is None:
+        return None
+    reduced = reduced_dose(
+        drug_id,
+        weight_kg(),
+        active_drugs,
+        protocol=protocol,
+        patient=patient,
+        admission_time=admission_time,
+        results=results,
+        at=at,
+        conditions=[c.code for c in getattr(patient, "chronic_conditions", None) or []],
+        home_creatinine=home_creatinine(),
+    )
+    if reduced is None:
+        return None
+    to, home = parse_dose_string(reduced), parse_dose_string(str(getattr(med, "dose", "") or ""))
+    if (
+        home.get("dose_quantity") is not None
+        and home.get("dose_unit") == to.get("dose_unit")
+        and float(home["dose_quantity"]) <= float(to.get("dose_quantity") or 0)
+    ):
+        return None
+    return reduced
 
 
 def step_down_candidates(action: str, country_key: str) -> list[dict[str, Any]]:

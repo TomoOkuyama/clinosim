@@ -611,9 +611,11 @@ def _add_protocol_discharge_oral(state: _DischargeDraft, rng: np.random.Generato
 def _add_chronic_continuation(state: _DischargeDraft) -> None:
     """The patient's home medications continued at discharge (Issue #4190
     step 2): the baseline chronic list and the current list, each drug once,
-    28 days, with the regimen recorded at home, less the drugs a discharge
-    rule holds (renal threshold, AKI, the protocol's discharge holds, allergy,
-    reconciliation). Draws nothing."""
+    28 days, with the regimen recorded at home (Issue #4303: at the dose of
+    the label's patient criteria where ``dose_reductions`` gives one, as the
+    in-hospital order), less the drugs a discharge rule holds (renal
+    threshold, AKI, the protocol's discharge holds, allergy, reconciliation).
+    Draws nothing."""
     # Continue chronic medications (with renal check + dedup vs protocol path).
     # The dedup keeps the FIRST occurrence, so a drug added by the protocol
     # discharge_oral wins over the chronic transcription (protocol carries the
@@ -641,6 +643,8 @@ def _add_chronic_continuation(state: _DischargeDraft) -> None:
 
     _current_names = [m.drug_name for m in state.patient.current_medications if m.drug_name]
     _current_keys = {_dedup_key(n) for n in _current_names}
+    from clinosim.modules.clinical_course.complication_actions import reduced_home_dose
+    from clinosim.modules.physiology.engine import baseline_creatinine
     from clinosim.simulator.antithrombotic_plan import started_in_stay_keys
 
     plan_agents = started_in_stay_keys(state.protocol, state.country_key)
@@ -685,13 +689,27 @@ def _add_chronic_continuation(state: _DischargeDraft) -> None:
         if _reconcile_conflict(state, drug_name, med.drug_name_ja or drug_name):
             continue
         state.seen_dedup_keys.add(key)
+        # Issue #4303: the dose of the label's patient criteria
+        # (`dose_reductions`), from the stay's latest creatinine, else the
+        # patient's usual one; the reduced dose text states its own cadence.
+        label_dose = reduced_home_dose(
+            med,
+            partial(_admission_weight_kg, state),
+            [*(m.drug_name for m in state.home_meds if m.drug_name), *state.ordered_drugs],
+            protocol=state.disease_id,
+            patient=state.patient,
+            admission_time=state.admission_time,
+            home_creatinine=partial(baseline_creatinine, state.patient),
+            results=state.renal.results if state.renal is not None else (),
+        )
+        count("discharge.chronic_continuation.dose_reduction.applied", when=label_dose is not None)
         state.items.append(
             {
                 "drug_name": drug_name,
                 "drug_name_ja": med.drug_name_ja,
-                "dose": med.dose,
+                "dose": label_dose if label_dose is not None else med.dose,
                 "route": med.route,
-                "frequency": med.frequency,
+                "frequency": "" if label_dose is not None else med.frequency,
                 "duration_days": 28,
             }
         )

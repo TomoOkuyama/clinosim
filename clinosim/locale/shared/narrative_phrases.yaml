@@ -3900,6 +3900,11 @@ order_intent:
   home_medication_covers_as_needed:
     ja: "持参薬の{drug} を定時で継続し、別の頓用指示は出さない"
     en: "Scheduled home medication {drug} continued; no separate as-needed order written"
+  # Issue #4303: a continued home medication ordered at the dose the label's
+  # patient criteria give (`dose_reductions`), which differs from the home dose.
+  home_med_label_dose:
+    ja: " [添付文書の基準による用量。在宅での用量は {home}]"
+    en: " [label dose for this patient's criteria; home dose {home}]"
   # Issue #3638: an antibiotic dosed for the creatinine clearance.
   dose_adjusted_crcl:
     ja: " [腎機能 (CCr {crcl} mL/分) に応じて用量・投与間隔を調整]"

@@ -501,8 +501,17 @@ dose_reductions:
   #   at_least_of   the label's "at least two of": at_least, and the limits
   #                 age_years_at_least (>=), weight_kg_at_most (<=),
   #                 serum_creatinine_mg_dl_at_least (>=).
+  # Issue #4303: `chronic_conditions` (ICD-10 categories) gives the rule a
+  # continued home medication's indication: a home apixaban of a patient with
+  # atrial fibrillation (I48) is ordered in hospital and continued at discharge
+  # at the dose of this rule (in an admission of any protocol). The Japanese
+  # package insert (エリキュース錠, revised March 2026, 9th ed., read on KEGG
+  # MEDICUS japic_code 00061145) states the same criteria, 7.1: "次の基準の2つ以上に
+  # 該当する患者は、出血のリスクが高く、本剤の血中濃度が上昇するおそれがあるため、1回2.5mg
+  # 1日2回経口投与する。 ・80歳以上 ・体重60kg以下 ・血清クレアチニン1.5mg/dL以上".
   apixaban:
     protocols: [atrial_fibrillation_rvr, cerebral_infarction]
+    chronic_conditions: [I48]
     at_least_of:
       at_least: 2
       age_years_at_least: 80
