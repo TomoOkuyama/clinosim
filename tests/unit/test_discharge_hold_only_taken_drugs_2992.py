@@ -21,18 +21,21 @@ pytestmark = pytest.mark.unit
 
 
 def _holds(patient, ordered: tuple[str, ...] = ()) -> set[str]:
-    protocol = load_disease_protocol("heart_failure_exacerbation")
+    # Issue #4394: the Japanese knee arthroplasty prescribes celecoxib at
+    # discharge, a drug the renal state rule holds (the insert contraindicates
+    # it in severe renal impairment without a clearance).
+    protocol = load_disease_protocol("elective_knee_arthroplasty")
     held: set[str] = set()
     for seed in range(30):
         patient.safety_skip_log.clear()
         build_discharge_rx(
             patient,
-            "heart_failure_exacerbation",
+            "elective_knee_arthroplasty",
             protocol,
             "PR-1",
             datetime(2026, 1, 1),
             np.random.default_rng(seed),
-            country_key="us",
+            country_key="japan",
             final_renal_function=0.2,
             ordered_drugs=ordered,
         )
@@ -41,15 +44,15 @@ def _holds(patient, ordered: tuple[str, ...] = ()) -> set[str]:
 
 
 def test_a_protocol_drug_the_patient_never_took_has_no_hold(patient_factory) -> None:
-    assert "lisinopril" not in _holds(patient_factory())
+    assert "celecoxib" not in _holds(patient_factory())
 
 
 def test_a_home_medication_held_at_discharge_is_logged(patient_factory) -> None:
-    assert "lisinopril" in _holds(patient_factory(current_meds=["Lisinopril"]))
+    assert "celecoxib" in _holds(patient_factory(current_meds=["Celecoxib"]))
 
 
 def test_a_drug_ordered_during_the_stay_held_at_discharge_is_logged(patient_factory) -> None:
-    assert "lisinopril" in _holds(patient_factory(), ordered=("Lisinopril 10mg PO daily",))
+    assert "celecoxib" in _holds(patient_factory(), ordered=("Celecoxib 200mg PO daily",))
 
 
 def test_a_hold_reason_ending_in_a_period_is_not_doubled() -> None:

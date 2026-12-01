@@ -43,6 +43,7 @@ WARFARIN = HomeMedication(drug_name="Warfarin", dose="3mg", route="PO", frequenc
 CANDESARTAN = HomeMedication(drug_name="Candesartan", dose="8mg", route="PO", frequency="daily")
 HCTZ = HomeMedication(drug_name="Hydrochlorothiazide", dose="12.5mg", route="PO", frequency="daily")
 AMLODIPINE = HomeMedication(drug_name="Amlodipine", dose="5mg", route="PO", frequency="daily")
+METFORMIN = HomeMedication(drug_name="Metformin", dose="500mg", route="PO", frequency="bid")
 HOME = [WARFARIN, CANDESARTAN, HCTZ, AMLODIPINE]
 AMLODIPINE_ITEM = {"drug_name": "Amlodipine", "dose": "5mg", "route": "PO", "frequency": "daily", "duration_days": 28}
 
@@ -206,8 +207,10 @@ def _held_patient(patient_factory) -> PatientProfile:
             encounter_id=STAY,
             reason=RENAL_HOLD_REASON,
         ),
+        # Issue #4394: metformin, a renal-list drug with the insert's clearance
+        # limit (eGFR below 30); the candesartan inserts give no renal withhold.
         HeldMedication(
-            medication=CANDESARTAN,
+            medication=METFORMIN,
             held_on=DISCHARGE.date(),
             admitted_on=ADMIT.date(),
             encounter_id=STAY,
@@ -259,7 +262,7 @@ def test_a_visit_whose_creatinine_still_withholds_keeps_the_hold(patient_factory
 
 def test_a_visit_whose_renal_function_no_longer_withholds_restarts_the_home_regimen(patient_factory) -> None:
     patient = _held_patient(patient_factory)
-    assert _renew(patient, 0.9, 0.8) == ["Amlodipine", "Warfarin", "Candesartan"]
+    assert _renew(patient, 0.9, 0.8) == ["Amlodipine", "Warfarin", "Metformin"]
     assert [(h.ended_on, h.outcome) for h in patient.held_medications] == [
         (VISIT.date(), "resumed"),
         (VISIT.date(), "resumed"),
@@ -267,11 +270,14 @@ def test_a_visit_whose_renal_function_no_longer_withholds_restarts_the_home_regi
     assert patient.current_medications[1] == WARFARIN
 
 
-def test_each_renal_rule_is_evaluated_for_its_own_drug(patient_factory) -> None:
-    """A clearance above the warfarin insert's limit with a renal function
-    still below the hold threshold restarts warfarin only."""
+def test_each_renal_rule_is_evaluated_for_its_own_drug(patient_factory, monkeypatch) -> None:
+    """A clearance above the warfarin insert's limit (below 15 mL/min) and at
+    or below the metformin insert's (below 30, Issue #4394) restarts warfarin
+    only, whatever the renal function."""
+    monkeypatch.setattr("clinosim.modules.population.encounter_anthropometry.encounter_weight_kg", lambda *a, **k: 60.0)
     patient = _held_patient(patient_factory)
-    assert _renew(patient, 0.9, 0.1) == ["Amlodipine", "Warfarin"]
+    # (140 - 80) x 60 / (72 x 2.5) = 20 mL/min.
+    assert _renew(patient, 2.5, 0.8) == ["Amlodipine", "Warfarin"]
     assert patient.held_medications[1].ended_on is None
 
 

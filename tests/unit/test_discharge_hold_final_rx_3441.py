@@ -64,15 +64,16 @@ def test_antithrombotic_holds_of_intracranial_hemorrhage_apply_at_discharge() ->
 
 
 def test_a_discharge_hold_is_stamped_at_discharge(patient_factory) -> None:
-    patient = patient_factory(current_meds=["Lisinopril"])
+    # Issue #4394: metformin, held by the renal state without the stay's results.
+    patient = patient_factory(current_meds=["Metformin"])
     _rx(patient, "heart_failure_exacerbation", renal=0.2)
     entries = [e for e in patient.safety_skip_log if e.event_type == "hold"]
-    assert entries, "the renal-impairment hold of Lisinopril is logged"
+    assert entries, "the renal-impairment hold of Metformin is logged"
     assert {e.timestamp for e in entries} == {DISCHARGE.isoformat()}
 
 
 def test_discharge_time_defaults_to_admission(patient_factory) -> None:
-    patient = patient_factory(current_meds=["Lisinopril"])
+    patient = patient_factory(current_meds=["Metformin"])
     build_discharge_rx(
         patient,
         "heart_failure_exacerbation",
