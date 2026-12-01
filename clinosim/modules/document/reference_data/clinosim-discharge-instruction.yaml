@@ -39,6 +39,9 @@
 #   drug_course: chronic - only discharge drugs on a continuing prescription
 #     match (Issue #3554); a prescription of at most `fixed_course_max_days`
 #     days is a fixed course ("do not stop" does not fit it).
+#   withheld_for_bleed: true — the discharge prescription left off an
+#     anticoagulant or antiplatelet a bleed held in hospital (Issue #4294; the
+#     discharge hold `discharge-bleed-withhold`). `{drugs}` names the held drugs.
 # Write one patient-specific statement per entry (smoking, alcohol, sex-
 # specific care, a named drug) so each can be gated on its own.
 #
@@ -148,6 +151,12 @@ baseline:
     en: "You still had a fever when you left the hospital. Check your temperature at least twice a day, and tell your doctor or the facility physician promptly if it stays at 38°C or above, or if your breathing, alertness or urine output worsens."
     ja: "退院時にもまだ発熱が続いていました。1 日 2 回以上体温を測り、38℃ 以上の発熱が続く場合や、息苦しさ・意識の変化・尿量の減少がある場合は、速やかに主治医または施設の医師に連絡してください。"
     applies_when: {fever_at_discharge: true}
+  # Issue #4294: an anticoagulant or antiplatelet a bleed held in hospital is not
+  # on the discharge prescription; when to restart it is the follow-up's decision.
+  bleed_withheld:
+    en: "Stopped in hospital because of bleeding and not prescribed at discharge: {drugs}. Do not take these medicines until your doctor tells you to restart them."
+    ja: "出血のため入院中に中止した{drugs}は退院時の処方に含まれていません。主治医の指示があるまで服用しないでください。"
+    applies_when: {withheld_for_bleed: true}
   medications:
     en: "Take all prescribed medications as directed. Do not stop early without consulting your doctor."
     ja: "処方された薬はすべて指示通りに内服してください。医師に相談なく中止しないでください。"

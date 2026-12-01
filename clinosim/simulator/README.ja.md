@@ -351,6 +351,7 @@ CLI サブコマンドハンドラ (12 ファイル):
 同じ切り取りで、継続中の滞在の ICU の経過もスナップショットで終わる (Issue #4343)。スナップショット日より後の ICU 退室日を落とし (患者はまだ ICU におり、FHIR `Encounter.classHistory` は終わりの無い ICU の期間で終わる)、その日より後の ICU 入室日は入室ごと落とす (仕様: `docs/design-guides/encounter-lifecycle-and-export-spec.ja.md` 3 節)。
 
 退院時の照合は、`drug_safety.discharge_reconciliation_keeps_taken` に載る規則 (Issue #4284: DOAC 2 剤) では患者が服用している薬を残す。`_reconcile_conflict` が `_keep_taken_agent` を呼び、先後に関わらず現在の常用薬を残してプロトコルの薬を外し、投与の有無に関わらず `DISCHARGE_HOME_ANTICOAGULANT_KEPT_RULE` (`modules/_shared.py`、`discharge.reconcile.taken_agent_kept`) で記録する。退院時サマリーの入院経過が、継続する抗凝固薬とともに記載する。
+出血による抗血栓薬の保留は、その中止マーカーを通じて退院処方に届く (Issue #4294): `complication_discharge_effects` が `held_antithrombotics` (`clinical_course.complication_actions.held_antithrombotics`: `complication_hold` のマーカーが経口オーダーまたは合併症の治療オーダーを止め、何も再開していない抗凝固薬・抗血小板薬) を与える。`_add_continue_at_discharge` は計画の `discharge_specs` に `hemorrhage=` を渡し、計画は抗凝固薬も抗血小板薬も出さない。`_hold_bleed_antithrombotics` は在宅薬でない各保留薬を `DISCHARGE_BLEED_WITHHOLD_RULE` の退院時保留として記録し (`discharge.hold.bleed`)、退院時サマリーと退院時指導がこれを記載する。
 
 ## テスト
 

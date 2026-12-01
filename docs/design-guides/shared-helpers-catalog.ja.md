@@ -209,6 +209,7 @@ Governing specs: [`medication-lifecycle-spec.ja.md`](medication-lifecycle-spec.j
 | `clinosim/modules/disease/discharge_holds.py` `discharge_hold_drug_keys(protocol)` / `held_home_medications(protocol, home_medications, prescribed)` | 疾患プロトコルが退院時に保留する薬のキー(`applies_at_discharge` の `medication_holds`)と、その保留で退院処方から外れた在宅薬。保留中の薬の記録(`types/patient.py` の `HeldMedication`)と退院時の文書はこの 1 つのリストを読む(Issue #4243)。 |
 | `clinosim/modules/order/absolute_dose.py` `target_auc(text)` / `calvert_dose(auc, gfr_ml_min)` | 用量として書かれた目標 AUC(「AUC5」→ 5.0)と、添付文書の Calvert の式 `auc x (GFR + 25)` によるカルボプラチンの mg 量。推算 GFR の上限は 125 mL/min(`calvert_dosing.yaml`)。乱数を使わない (Issue #4292)。 |
 | `clinosim/modules/disease/discharge_holds.py` `resumption_due(hold, visit_day, chronic_conditions)` / `hold_resume_rule(protocol, drug_name)` / `held_drug_keys(hold)` | 保留した在宅薬を受診で再開するか(保留したプロトコルの `resume` 規則: 入院初日からの日数、適応グループ)、その規則、保留が覆う薬のキー(プロトコル項目のすべての薬、ともに保留するクラス) (Issue #4288)。 |
+| `clinosim/modules/clinical_course/complication_actions.py` `held_antithrombotics(orders)` | 入院中に出血が保留し (止めた経口オーダーまたは合併症の治療オーダーを指す `complication_hold` の中止マーカー)、その後どのオーダーも再び投与していない抗凝固薬・抗血小板薬。入院後の状態書き換えの前に退院時に読む (Issue #4294)。退院処方はこれがあると脳卒中計画の薬を処方せず、各薬を `DISCHARGE_BLEED_WITHHOLD_RULE` で記録する。 |
 
 ## 8. FHIR の組み立て (Layer 4)
 

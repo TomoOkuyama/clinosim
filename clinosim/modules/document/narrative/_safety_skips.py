@@ -18,6 +18,7 @@ from clinosim.locale.loader import hold_reason_change
 from clinosim.locale.localized import localized_field
 from clinosim.modules._shared import (
     COMPLICATION_ANTICOAGULATION_WITHHELD_RULE,
+    DISCHARGE_BLEED_WITHHOLD_RULE,
     DISCHARGE_HOME_ANTICOAGULANT_KEPT_RULE,
     DISCHARGE_RENAL_WITHHOLD_RULE,
 )
@@ -25,6 +26,7 @@ from clinosim.modules._shared import (
 __all__ = [
     "complication_withhold_skips",
     "discharge_home_anticoagulant_kept_skips",
+    "discharge_bleed_withhold_skips",
     "discharge_renal_withhold_skips",
     "known_by_hospital_day",
     "progress_note_safety_skips",
@@ -50,8 +52,14 @@ _DISCHARGE_HOLD_RULE = "discharge-medication-hold"
 # Issue #4266: the discharge holds, the renal withhold of a planned drug included
 # (stated by the discharge summary's hospital course, not by the progress notes).
 # Issue #4284: and the planned agent left off for the one the patient takes.
+# Issue #4294: and an antithrombotic a bleed held, not restarted at discharge.
 _DISCHARGE_RULES = frozenset(
-    {_DISCHARGE_HOLD_RULE, DISCHARGE_RENAL_WITHHOLD_RULE, DISCHARGE_HOME_ANTICOAGULANT_KEPT_RULE}
+    {
+        _DISCHARGE_HOLD_RULE,
+        DISCHARGE_RENAL_WITHHOLD_RULE,
+        DISCHARGE_HOME_ANTICOAGULANT_KEPT_RULE,
+        DISCHARGE_BLEED_WITHHOLD_RULE,
+    }
 )
 # Issue #3458: only a rule of ``contraindicated`` severity is a contraindication;
 # a drug-drug avoidance of a lower severity is an interaction risk.
@@ -116,6 +124,23 @@ def discharge_home_anticoagulant_kept_skips(skips: list[dict]) -> list[dict]:
     patient already takes another of the class (Issue #4284), one per drug
     (the first), for the discharge summary's hospital course."""
     return _first_per_drug(skips, DISCHARGE_HOME_ANTICOAGULANT_KEPT_RULE)
+
+
+def discharge_bleed_withhold_skips(skips: list[dict]) -> list[dict]:
+    """The anticoagulants and antiplatelets a bleed held in hospital and the
+    discharge prescription did not restart (Issue #4294), one per drug (the
+    first), for the discharge summary's hospital course and the discharge
+    instructions."""
+    out: list[dict] = []
+    seen: set[str] = set()
+    for skip in skips:
+        if skip.get("rule_id") != DISCHARGE_BLEED_WITHHOLD_RULE:
+            continue
+        ref = _identity(skip.get("considered"))
+        if ref not in seen:
+            seen.add(ref)
+            out.append(skip)
+    return out
 
 
 def known_by_hospital_day(skips: list[dict], hospital_day: int | None) -> list[dict]:

@@ -342,6 +342,11 @@ def _instruction_applies(gate: dict[str, Any] | None, ctx: NarrativeContext) -> 
             return False
     if gate.get("setting") and gate["setting"] != discharge_setting(ctx):
         return False
+    if gate.get("withheld_for_bleed"):
+        from clinosim.modules.document.narrative._safety_skips import discharge_bleed_withhold_skips
+
+        if not discharge_bleed_withhold_skips(list(getattr(ctx, "safety_skips", None) or [])):
+            return False
     refs = gate.get("discharge_drugs") or []
     return not refs or bool(_gate_drugs(ctx, refs, chronic_only=gate.get("drug_course") == "chronic"))
 
@@ -353,6 +358,14 @@ def _fill_drugs(entry: dict[str, Any], ctx: NarrativeContext) -> dict[str, str]:
     if not any("{drugs}" in text for text in texts.values()):
         return texts
     gate = entry.get("applies_when") or {}
+    if gate.get("withheld_for_bleed"):
+        # Issue #4294: the drugs a bleed held, which the prescription does not hold.
+        from clinosim.modules.document.narrative._hospital_course import bleed_withheld_drug_names
+
+        return {
+            lang: text.replace("{drugs}", t("list_sep.serial", lang).join(bleed_withheld_drug_names(ctx, lang)))
+            for lang, text in texts.items()
+        }
     refs = gate.get("discharge_drugs") or []
     names: list[str] = []
     seen: set[str] = set()

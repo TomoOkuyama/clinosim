@@ -10,7 +10,7 @@ country and severity. This module turns it into
 - the drugs of the discharge prescription (:func:`discharge_specs`), so the
   discharge regimen continues the in-stay one: an anticoagulant for a patient
   with an indication, otherwise aspirin (plus clopidogrel for a minor stroke),
-  never both for the same indication.
+  never both for the same indication, and none after a bleed held them.
 
 Nothing here draws from a random stream: the anticoagulant of a stay is chosen
 by a hash of the patient and encounter ids, the same choice in the stay and at
@@ -193,6 +193,7 @@ def discharge_specs(
     country_key: str,
     encounter_id: str,
     prescribed: list[str],
+    hemorrhage: bool = False,
 ) -> list[dict[str, Any]] | None:
     """The drug entries the plan gives to the discharge prescription from the
     protocol's ``block_name`` block; ``None`` when the block is not one of the
@@ -202,10 +203,20 @@ def discharge_specs(
     an indication (nothing when ``prescribed`` already holds an anticoagulant,
     the home one); the antiplatelet block yields aspirin, plus clopidogrel for
     a minor stroke, for a patient without one.
+
+    ``hemorrhage`` (Issue #4294): a bleed held the stay's antithrombotics (the
+    hemorrhagic transformation's ``hold_antithrombotics`` stop markers, read by
+    ``complication_actions.held_antithrombotics``). As in the stay
+    (:func:`steps_for_day`: after the hemorrhage every agent is stopped and none
+    is started), neither block yields anything: the protocol's own decision
+    ``hemorrhagic_transformation_detected`` -> ``hold_all_antithrombotics``. When
+    to restart is a later decision, not the discharge prescription's.
     """
     plan = getattr(protocol, "antithrombotic_plan", None)
     if plan is None or block_name not in (plan.antiplatelet_block, plan.anticoagulant_block):
         return None
+    if hemorrhage:
+        return []
     indicated = anticoagulant_indicated(patient, protocol, plan)
     if block_name == plan.antiplatelet_block:
         if indicated:

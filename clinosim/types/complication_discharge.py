@@ -29,12 +29,17 @@ class ComplicationDischargeEffects:
         spared_classes: the classes of ``excluded_classes`` the stop action spares.
         held_anticoagulants: the home anticoagulants a complication held in hospital, in
             marker order; each gets an explicit discharge decision (Issue #3896).
+        held_antithrombotics: the anticoagulants and antiplatelets a bleed held in hospital
+            and that no order of the stay gives again (Issue #4294), in marker order: the stroke
+            plan prescribes none at discharge, and each one that is not a home medication is
+            logged as not restarted.
     """
 
     extra_specs: tuple[dict[str, Any], ...] = ()
     excluded_classes: frozenset[str] = frozenset()
     spared_classes: frozenset[str] = frozenset()
     held_anticoagulants: tuple[str, ...] = ()
+    held_antithrombotics: tuple[str, ...] = ()
 
     def combined_with(self, other: ComplicationDischargeEffects) -> ComplicationDischargeEffects:
         """These effects followed by ``other``'s: the entries and held drugs of ``other``
@@ -45,4 +50,6 @@ class ComplicationDischargeEffects:
             spared_classes=self.spared_classes | other.spared_classes,
             held_anticoagulants=self.held_anticoagulants
             + tuple(name for name in other.held_anticoagulants if name not in self.held_anticoagulants),
+            held_antithrombotics=self.held_antithrombotics
+            + tuple(name for name in other.held_antithrombotics if name not in self.held_antithrombotics),
         )

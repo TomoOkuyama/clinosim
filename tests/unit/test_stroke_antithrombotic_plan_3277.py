@@ -352,7 +352,20 @@ def test_simulated_ischemic_stroke_stays_get_aspirin_within_48_hours_and_an_anti
             c["name"] in ("dvt", "pulmonary_embolism", "venous_thromboembolism")
             for c in record.get("complications_occurred") or []
         )
-        if vte:
+        # Issue #4294: a bleed (a hemorrhagic transformation) held an antithrombotic
+        # of the stay with a complication-hold stop marker and the drug was not
+        # given after it: none at discharge.
+        bleed = any(
+            o.get("stop_reason") == "complication_hold"
+            and any(a in o["display_name"] for a in (*_ANTICOAGULANTS, *_ANTIPLATELETS, "Heparin"))
+            and not any(
+                m["drug_name"] in o["display_name"] and m["actual_datetime"] > o["ordered_datetime"] for m in given
+            )
+            for o in record["orders"]
+        )
+        if bleed:
+            assert n_anticoagulants == 0 and n_antiplatelets == 0, names
+        elif vte:
             assert n_anticoagulants >= 1, names
         elif has_af:
             assert n_anticoagulants == 1 and n_antiplatelets == 0, names
