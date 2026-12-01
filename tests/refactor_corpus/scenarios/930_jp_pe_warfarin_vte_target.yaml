@@ -1,0 +1,13 @@
+# A Japanese pulmonary embolism stay's warfarin states the INR target of the
+# Japanese venous thromboembolism guideline, "INR 1.5-2.5 に調整", on its
+# in-stay order and on the discharge item (Issue #4346): three women aged 60
+# with a moderate pulmonary embolism; each gets the protocol's warfarin order,
+# and one of them (FORCED-0003) the warfarin of the discharge prescription.
+id: jp_pe_warfarin_vte_target
+disease: pulmonary_embolism
+count: 3
+severity: moderate
+patient: {age: 60, sex: F}
+countries: [JP]
+expect:
+  all: [order.protocol_medication.instruction_note, discharge.item.instruction]
