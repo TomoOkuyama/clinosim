@@ -116,3 +116,13 @@ def test_a_change_of_the_running_order_is_placed_although_it_is_given_like_it() 
     mod = {"start": {"us": [{"drug_id": "heparin", "dose": "increase_rate_by_20%", "adjusts_active": True}]}}
     dl._start_archetype_treatments(stay, run, 3, mod)
     assert run.orders[-1].prior_order_id == "ORD-E1-ADM-heparin"
+
+
+def test_a_one_time_dose_given_again_on_a_later_day_is_placed() -> None:
+    """A one-time infusion (hypertonic saline over 15 minutes) runs no course:
+    the same bolus on the next day is a new dose, not a repeat."""
+    stay, run = _stay(), _run()
+    bolus = {"start": {"us": [{"drug": "Sodium Chloride 23.4% Injectable Solution", "dose": "30mL IV over 15min"}]}}
+    dl._start_archetype_treatments(stay, run, 1, bolus)
+    dl._start_archetype_treatments(stay, run, 2, bolus)
+    assert [o.order_id[-11:] for o in run.orders] == ["D1-Sodium-C", "D2-Sodium-C"]
