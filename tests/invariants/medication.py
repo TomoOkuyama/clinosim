@@ -18,6 +18,10 @@
   An order runs from its time to its ``end_datetime``, the first stop marker of
   its drug after it, or the end of its encounter, whichever is first. One-time
   doses, cancelled orders and stop markers are not running orders.
+* ``medication.stop_before_stopped_order`` - a stop marker is not dated before
+  the order it names as stopped (``stops_order_id``): a marker ends only the
+  orders placed before it (Issue #4195), so one dated earlier stops nothing and
+  the doses of the order it names go on (Issue #4336).
 """
 
 from __future__ import annotations
@@ -107,6 +111,21 @@ def running_twice_violations(view: RecordView) -> Iterator[Violation]:
                     )
 
 
+def stop_before_stopped_order_violations(view: RecordView) -> Iterator[Violation]:
+    for marker in _medication_orders(view):
+        target = view.orders.get(str(marker.get("stops_order_id") or "")) if is_stop_marker(marker) else None
+        at = parse_time(marker.get("ordered_datetime"))
+        ordered = parse_time(target.get("ordered_datetime")) if target is not None else None
+        if at is not None and ordered is not None and at < ordered:
+            yield Violation(
+                "medication.stop_before_stopped_order",
+                str(target.get("encounter_id") or marker.get("encounter_id") or view.primary_id),
+                f"stop {marker.get('order_id')}@{iso(at)}",
+                iso(at),
+                f">= {iso(ordered)} ({target.get('order_id')})",
+            )
+
+
 def _only(rule: str, check):
     def run(view: RecordView) -> Iterator[Violation]:
         return (v for v in check(view) if v.rule == rule)
@@ -130,5 +149,12 @@ register_invariant(
         "medication.ingredient_running_twice",
         "two orders of one drug run at once and the later does not replace the earlier",
         running_twice_violations,
+    )
+)
+register_invariant(
+    Invariant(
+        "medication.stop_before_stopped_order",
+        "a stop marker is dated before the order it names as stopped",
+        stop_before_stopped_order_violations,
     )
 )
