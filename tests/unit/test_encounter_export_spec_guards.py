@@ -80,3 +80,12 @@ def test_observation_ids_are_never_built_from_list_position() -> None:
         assert re.search(rf"{var} = vital_sign_structural_key\(", nursing), var
     for var in ("_vs", "_bp", "_loc", "_pain", "_o2"):
         assert re.search(rf"{var}_structural_key = vital_sign_structural_key\(", obs), var
+
+
+def test_medication_administration_ids_are_never_built_from_list_position() -> None:
+    """The key of a MedicationAdministration comes from `medication_administration_structural_key` (Issue #4390)."""
+    meds = (_PKG / "modules/output/fhir_r4/medications/medications.py").read_text(encoding="utf-8")
+    inline = (_PKG / "modules/output/fhir_r4/lib/inline_bb.py").read_text(encoding="utf-8")
+    assert not re.search(r"_ma_structural_key = f\"", meds), "a MedicationAdministration key built from `index`"
+    assert re.search(r"_ma_structural_key = medication_administration_structural_key\(", meds)
+    assert "occurrence=_ma_occurrences[i]" in inline

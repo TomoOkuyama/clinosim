@@ -62,7 +62,11 @@ from clinosim.modules.output.fhir_r4.lib.ed_reattribution import (
     vital_sign_encounter_end,
     vital_sign_encounter_id,
 )
-from clinosim.modules.output.fhir_r4.lib.ids import vital_set_occurrences, wrap_as_identifier
+from clinosim.modules.output.fhir_r4.lib.ids import (
+    medication_administration_occurrences,
+    vital_set_occurrences,
+    wrap_as_identifier,
+)
 from clinosim.modules.output.fhir_r4.lib.profile_meta import profile_meta
 from clinosim.modules.output.fhir_r4.medications.medications import (
     _build_discharge_medication_request,
@@ -725,7 +729,9 @@ def _bb_medication_admins(ctx: BundleContext) -> list[dict]:
         (_ma_enc.get("encounter_type", "") if isinstance(_ma_enc, dict) else getattr(_ma_enc, "encounter_type", ""))
         or "inpatient"
     )
-    for i, mar in enumerate(ctx.record.get("medication_administrations", [])):
+    _ma_records = ctx.record.get("medication_administrations", [])
+    _ma_occurrences = medication_administration_occurrences(_ma_records)
+    for i, mar in enumerate(_ma_records):
         if not (mar.get("drug_name") or "").strip():
             continue
         # Inject the parent Order's code_yj so MAR emits authoritative coding.
@@ -748,6 +754,7 @@ def _bb_medication_admins(ctx: BundleContext) -> list[dict]:
             patient_sex=str((ctx.patient_data or {}).get("sex", "") or ""),
             encounter_type=_ma_encounter_type,
             attribution=encounter_attribution(ctx),
+            occurrence=_ma_occurrences[i],
         )
         _req = _resource.get("request") if isinstance(_resource, dict) else None
         if _req and isinstance(_req, dict):
