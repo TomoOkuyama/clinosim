@@ -121,7 +121,9 @@ STOP_REASON_MAINTENANCE_FLUID_DAY_LIMIT = "maintenance_fluid_day_limit"  # maint
 STOP_REASON_SUBCUTANEOUS_INSULIN_TRANSITION = "subcutaneous_insulin_transition"  # ketoacidosis infusions end
 STOP_REASON_HEMODYNAMICS_STABLE = "hemodynamics_stable"  # a vasopressor weaned off: out of shock at the MAP target
 STOP_REASON_DE_ESCALATION = "de_escalation"  # an empirical antibiotic narrowed by the culture's susceptibilities
-STOP_REASON_RENAL_DOSE_CHANGE = "renal_dose_change"  # the prophylaxis dose reduced for the creatinine clearance
+# A dose changed for the creatinine clearance: the prophylaxis dose reduced, and (Issue #4316) the marker of a
+# running drug whose renal dose band a creatinine result changed, with the order that replaces it.
+STOP_REASON_RENAL_DOSE_CHANGE = "renal_dose_change"
 STOP_REASON_THERAPEUTIC_ANTICOAGULATION = "therapeutic_anticoagulation"  # prophylaxis ends at the therapeutic start
 STOP_REASONS: frozenset[str] = frozenset(
     {
