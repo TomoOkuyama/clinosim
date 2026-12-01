@@ -1,0 +1,24 @@
+# The drugs held for an acute kidney injury restarted at the creatinine
+# recheck (Issue #4350): a patient with type 2 diabetes and hypertension (home
+# metformin and a renin-angiotensin blocker) admitted for an acute kidney
+# injury; the protocol holds both at discharge (Issue #4243) with a restart on
+# renal recovery. The post-discharge visit, the recheck the discharge
+# instruction announces, results a creatinine; below 1.5 times the stay's
+# lowest creatinine the AKI definition is no longer met, so the visit restarts
+# both drugs with their home regimen and renews the prescription, and the
+# follow-up visits renew them. Scenario 941 follows the same stay.
+id: aki_home_metformin_arb_restarted_on_recovery
+kind: stay_followup
+disease: acute_kidney_injury
+severity: moderate
+archetype: smooth_recovery
+patient: {age: 68, sex: F, chronic_conditions: [E11.9, I10]}
+followup_condition: E11.9
+post_discharge_days: 14
+followup_every_days: 60
+until: "2025-05-31"
+expect:
+  all:
+    - held_medication.recorded
+    - held_medication.resumed
+    - held_medication.resumed.renal_recovered
