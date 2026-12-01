@@ -2759,6 +2759,11 @@
 <td><code>clinosim/modules/document/narrative/_hospital_course.py</code>(<code>held_home_medications_at_discharge</code>、<code>medication_changes_sentence</code>)、<code>renderers/_resolvers.py</code>(<code>_instruction_applies</code>、<code>_fill_held_drugs</code>)、<code>section_builders/outpatient_soap.py</code>(<code>_compose_safety_hold_lines</code>、<code>_open_held_medication_keys</code>)、データ <code>reference_data/clinosim-discharge-instruction.yaml</code>、<code>locale/shared/narrative_phrases.yaml</code></td>
 <td><code>tests/unit/modules/document/narrative/test_held_home_medication_documents_4243.py</code></td>
 </tr>
+<tr>
+<td>保留した在宅薬を規則で再開する受診(Issue #4288: 保留は受診日に結果 <code>resumed</code> で終わり、受診の処方は来院時に服用していなかったその薬を載せる)は、90 日の期間の後でも Plan で再開を述べる(<code>outpatient_results.hold_resumed</code> / <code>hold_resumed_span</code>)。ノートの日付に終わる保留は、そのノートでは保留中として数える。以後の受診では述べない。</td>
+<td><code>clinosim/modules/document/narrative/renderers/section_builders/outpatient_soap.py</code>(<code>_open_held_medication_keys</code>、<code>_compose_safety_hold_lines</code>)</td>
+<td><code>tests/unit/modules/document/narrative/test_held_anticoagulant_restart_plan_4288.py</code></td>
+</tr>
 </tbody>
 </table>
 <h2 id="4-本書の対象外">4. 本書の対象外<a class="headerlink" href="#4-本書の対象外" title="Permanent link">&para;</a></h2>
