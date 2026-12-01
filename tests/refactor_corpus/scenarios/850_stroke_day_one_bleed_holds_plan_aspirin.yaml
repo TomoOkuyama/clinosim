@@ -1,0 +1,20 @@
+# A bleed on the day the stroke plan starts aspirin (Issue #4336): an ischemic
+# stroke without an oral-anticoagulant indication gets the plan's aspirin at
+# the first morning round at least one day after admission, on the loop day of
+# that date. A hemorrhagic transformation forced on day 1 (onset at noon)
+# either holds the aspirin ordered that morning with a `hold_antithrombotics`
+# stop marker dated after it (an admission before noon), or comes before
+# the plan's step, which then starts nothing; no aspirin dose is charted after
+# the bleed's hold. The forced stay is admitted in the afternoon, so the plan's
+# first step runs after the bleed and starts nothing
+# (`antithrombotic_plan.step_after_bleed`); the gradual course keeps both stays
+# in hospital past day 2. The record invariant
+# `medication.stop_before_stopped_order` runs on the corpus.
+id: stroke_day_one_bleed_holds_plan_aspirin
+disease: cerebral_infarction
+severity: moderate
+archetype: gradual_deterioration
+patient: {age: 74, sex: M, chronic_conditions: [I10]}
+force_complications: [{name: hemorrhagic_transformation, day: 1}]
+expect:
+  all: [antithrombotic_plan.step_after_bleed]

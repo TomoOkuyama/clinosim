@@ -12,7 +12,7 @@ anticoagulant for an indication, otherwise aspirin; maintenance doses only.
 
 from __future__ import annotations
 
-from datetime import datetime
+from datetime import datetime, timedelta
 
 import numpy as np
 import pytest
@@ -321,7 +321,16 @@ def test_simulated_ischemic_stroke_stays_get_aspirin_within_48_hours_and_an_anti
         admitted = datetime.fromisoformat(enc["admission_datetime"])
         given = [m for m in record["medication_administrations"] if m["status"] == "given"]
         antiplatelet = [m for m in given if "spirin" in m["drug_name"]]
-        assert antiplatelet, "no aspirin given in the stay"
+        if not antiplatelet:
+            # Issue #4336: an intracranial bleed before the aspirin is due (its
+            # onset within 48 hours of admission) forestalls the plan's start.
+            onsets = [
+                datetime.fromisoformat(c["onset_datetime"])
+                for c in record["complications_occurred"]
+                if isinstance(c, dict) and c.get("name") == "hemorrhagic_transformation" and c.get("onset_datetime")
+            ]
+            assert onsets and min(onsets) - admitted < timedelta(hours=48), "no aspirin given in the stay"
+            continue
         first_h = (datetime.fromisoformat(min(m["actual_datetime"] for m in antiplatelet)) - admitted).total_seconds()
         assert 24 <= first_h / 3600 <= 48
         if record["deceased"]:
