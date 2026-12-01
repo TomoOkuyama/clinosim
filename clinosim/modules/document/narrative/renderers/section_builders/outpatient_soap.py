@@ -1677,7 +1677,10 @@ def _compose_safety_hold_lines(ctx: NarrativeContext) -> list[str]:
     hold (it is not on the prescription and not among the medications at the
     start of the visit). The latest hold of a drug counts. A drug the
     patient's record still holds (an open held medication, Issue #4243) is
-    stated after the window too."""
+    stated after the window too. Issue #4350: a restart decided on renal
+    recovery states the visit's creatinine and the stay's baseline
+    (``_renal_recovery_basis``); a drug whose restart rule keeps it stopped (an
+    NSAID after acute kidney injury) is stated as stopped, not on hold."""
     from datetime import date as _date
 
     from clinosim.locale.free_text import localize_drug_name
@@ -1709,10 +1712,13 @@ def _compose_safety_hold_lines(ctx: NarrativeContext) -> list[str]:
     for key, hold in latest.items():
         reason = str(hold.get(f"reason_{lang}") or hold.get("reason", ""))
         drug = str(localize_drug_name(str(hold.get("drug", "")), lang))
+        record = _held_medication_record(ctx, key, str(hold.get("held_on", "")))
         if key in prescribed and key not in at_start:
             phrase = "outpatient_results.hold_resumed"
         elif key not in prescribed and key not in at_start:
             phrase = "outpatient_results.hold_continued"
+            if record is not None and _stays_stopped(record):
+                phrase = "outpatient_results.hold_stopped"
         else:
             continue
         # Issue #3699: the drug was held for the whole admission, so the line
@@ -1722,7 +1728,66 @@ def _compose_safety_hold_lines(ctx: NarrativeContext) -> list[str]:
             lines.append(t(f"{phrase}_span", lang, drug=drug, start=start, end=end, reason=reason))
         else:
             lines.append(t(phrase, lang, drug=drug, date=hold["held_on"], reason=reason))
+        if phrase == "outpatient_results.hold_resumed" and record is not None and when is not None:
+            basis = _renal_recovery_basis(ctx, record, when.date(), lang)
+            if basis:
+                lines[-1] = join_sentences([lines[-1], basis], lang)
     return lines
+
+
+def _held_medication_record(ctx: NarrativeContext, key: str, held_on: str) -> Any:
+    """The patient's held medication (``held_medications``, Issue #4243) of
+    the drug ``key`` held on ``held_on`` (ISO date), ``None`` when the record
+    holds none (Issue #4350)."""
+    for hold in _o(getattr(ctx, "patient", None), "held_medications", None) or []:
+        drug = str(_o(_o(hold, "medication", None), "drug_name", "") or "")
+        if drug_key(drug) == key and str(_o(hold, "held_on", "") or "")[:10] == held_on[:10]:
+            return hold
+    return None
+
+
+def _stays_stopped(hold: Any) -> bool:
+    """Issue #4350: the held medication's restart rule keeps it stopped
+    (``when: never``: an NSAID held for acute kidney injury)."""
+    from clinosim.modules.disease.discharge_holds import resume_rule
+    from clinosim.types.patient import RESUME_WHEN_NEVER
+
+    rule = resume_rule(hold)
+    return rule is not None and rule.when == RESUME_WHEN_NEVER
+
+
+def _renal_recovery_basis(ctx: NarrativeContext, hold: Any, day: Any, lang: str) -> str:
+    """Issue #4350: the sentence that states what a held medication restarted
+    at this visit on renal recovery (``resumed_creatinine``, the hold ended
+    ``day``) was based on: the stay's lowest creatinine
+    (``baseline_creatinine``) and the AKI definition's ratio
+    (``aki_response.yaml``), with the visit's creatinine when the note knows
+    its result (``known_labs``), else the creatinine below which the restart
+    applies (the result is reported after the note). ``""`` for a restart not
+    decided on renal recovery."""
+    from clinosim.modules.renal.aki_response import aki_response_rules
+
+    value, baseline = _o(hold, "resumed_creatinine", None), _o(hold, "baseline_creatinine", None)
+    if value is None or baseline is None or str(_o(hold, "ended_on", "") or "")[:10] != day.isoformat():
+        return ""
+    rules = aki_response_rules()
+    lab = rules.creatinine_lab.lower()
+    known = any(str(_o(r, "lab_name", "") or "").lower() == lab for r in known_labs(ctx))
+    if known:
+        return t(
+            "outpatient_results.hold_resumed_renal_recovered",
+            lang,
+            creatinine=f"{float(value):.2f}",
+            baseline=f"{float(baseline):.2f}",
+            ratio=f"{rules.ratio:g}",
+        )
+    return t(
+        "outpatient_results.hold_resumed_renal_recovery_pending",
+        lang,
+        threshold=f"{rules.ratio * float(baseline):.2f}",
+        baseline=f"{float(baseline):.2f}",
+        ratio=f"{rules.ratio:g}",
+    )
 
 
 def _compose_medication_changes_line(ctx: NarrativeContext) -> str:

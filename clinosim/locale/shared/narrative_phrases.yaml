@@ -1982,6 +1982,24 @@ outpatient_results:
   hold_continued_span:
     ja: "{drug}: {start}〜{end} の入院中に保留 ({reason})、本日も保留を継続。"
     en: "{drug}: held during the admission {start} to {end} ({reason}), hold continued today."
+  # Issue #4350: a drug held for acute kidney injury restarted at the visit
+  # whose creatinine no longer meets the AKI definition, and an NSAID that
+  # stays stopped after it.
+  # The first states the visit's creatinine when the note knows its result;
+  # the second, while it is still pending, the value below which the restart
+  # applies.
+  hold_resumed_renal_recovered:
+    ja: "本日のクレアチニン {creatinine} mg/dL は入院中の最低値 {baseline} mg/dL の {ratio} 倍未満で、急性腎障害の基準を満たさない。"
+    en: "Creatinine today {creatinine} mg/dL, below {ratio} times the lowest value of the admission ({baseline} mg/dL): the acute kidney injury criteria are no longer met."
+  hold_resumed_renal_recovery_pending:
+    ja: "本日採血のクレアチニンが {threshold} mg/dL 未満 (入院中の最低値 {baseline} mg/dL の {ratio} 倍未満) であれば急性腎障害の基準を満たさないため再開とする。"
+    en: "The restart applies once the creatinine drawn today is reported below {threshold} mg/dL ({ratio} times the lowest value of the admission, {baseline} mg/dL), when the acute kidney injury criteria are no longer met."
+  hold_stopped:
+    ja: "{drug}: {date} に{reason}のため中止、再開せず中止を継続。"
+    en: "{drug}: stopped on {date} for {reason}, remains stopped (not restarted)."
+  hold_stopped_span:
+    ja: "{drug}: {start}〜{end} の入院中に中止 ({reason})、再開せず中止を継続。"
+    en: "{drug}: stopped during the admission {start} to {end} ({reason}), remains stopped (not restarted)."
   med_unchanged:
     ja: "来院時の内服から処方の変更なし。"
     en: "Prescription unchanged from the medications at the start of the visit."
