@@ -107,10 +107,16 @@ def test_a_home_anticoagulant_continues_and_nothing_is_added(patient_factory):
         assert _steps(patient, protocol, day=day) == []
 
 
-def test_hemorrhagic_transformation_stops_running_agents_and_starts_none(patient_factory):
+@pytest.mark.parametrize("af", [False, True])
+@pytest.mark.parametrize("running", [(), ("aspirin",), ("aspirin", "clopidogrel")])
+def test_a_day_after_a_hemorrhagic_transformation_has_no_step(patient_factory, af, running):
+    """The complication's ``hold_antithrombotics`` already stopped every running
+    agent at its onset (Issue #4295), so the plan has nothing to stop and starts
+    none: no step on any day, running or not."""
     protocol = _protocol()
-    steps = _steps(_af(patient_factory, False), protocol, day=1, running=("aspirin",), hemorrhage=True)
-    assert [(s.action, s.spec["drug_id"]) for s in steps] == [("stop", "aspirin")]
+    patient = _af(patient_factory, af)
+    for day in range(0, 8):
+        assert _steps(patient, protocol, day=day, running=running, hemorrhage=True) == []
 
 
 def test_a_protocol_without_a_plan_has_no_steps(patient_factory):

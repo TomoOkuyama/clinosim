@@ -136,9 +136,12 @@ def steps_for_day(
     gets aspirin from the antiplatelet start day until the anticoagulant starts
     on the start day of the severity, then the anticoagulant alone. Every other
     patient gets aspirin, plus clopidogrel for a minor stroke. After an
-    intracranial hemorrhage (hemorrhagic transformation) running agents are
-    stopped and none is started. ``is_running`` tells whether a drug's order
-    is running.
+    intracranial hemorrhage (hemorrhagic transformation) none is started, and
+    none is stopped: the complication's ``hold_antithrombotics`` stopped every
+    running agent at its onset (Issue #4295), and the plan step of a loop day
+    runs before the complications of that day, so a step that sees the
+    hemorrhage is of a later day and nothing of the plan is running.
+    ``is_running`` tells whether a drug's order is running.
     """
     plan = getattr(protocol, "antithrombotic_plan", None)
     if plan is None:
@@ -146,12 +149,11 @@ def steps_for_day(
     country_plan = plan.by_country.get(country_key)
     if country_plan is None:
         return []
+    if hemorrhage:
+        return []
     dapt = is_dapt(plan, severity)
     single = _antiplatelets(protocol, plan, country_key, dapt=dapt)
     anticoagulant = chosen_anticoagulant(protocol, plan, country_key, patient.patient_id, encounter_id)
-    if hemorrhage:
-        everything = [*single, *([anticoagulant] if anticoagulant else [])]
-        return [PlanStep("stop", e) for e in everything if is_running(str(e.get("drug_id", "")))]
     if home_anticoagulant(patient):
         return []
     steps: list[PlanStep] = []
