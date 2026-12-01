@@ -11,6 +11,7 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from clinosim.codes.icd10 import is_icd10_shaped
 from clinosim.datafiles import load_data_yaml
+from clinosim.types.patient import ResumeWhen
 
 # reference_data is in the same package: clinosim/modules/disease/reference_data/
 _HERE = Path(__file__).resolve().parent
@@ -762,19 +763,35 @@ class HoldResumeSpec(BaseModel):
     least ``after_days`` after the first day of the stay, for a patient with a
     chronic condition of the ``indication`` group (``codes/data/valuesets.yaml``,
     a patient condition group). Read by
-    ``disease.discharge_holds.resumption_due``."""
+    ``disease.discharge_holds.resumption_due``.
+
+    Issue #4350: a rule on renal recovery instead of a number of days, ``when``
+    (``types.patient.ResumeWhen``): ``renal_recovered`` restarts the drug at a
+    visit whose creatinine no longer meets the acute kidney injury definition
+    against the stay's baseline (``renal.aki_response.renal_recovered``);
+    ``never`` keeps it stopped. A rule is either ``after_days`` with
+    ``indication`` or ``when``."""
 
     model_config = ConfigDict(extra="forbid", frozen=True)
 
-    after_days: int = Field(gt=0)
-    indication: str = Field(min_length=1)
+    after_days: int | None = Field(default=None, gt=0)
+    indication: str | None = Field(default=None, min_length=1)
+    when: ResumeWhen | None = None
 
     @model_validator(mode="after")
     def _indication_is_a_patient_condition_group(self) -> HoldResumeSpec:
         from clinosim.codes.valuesets import patient_condition_names
 
-        if self.indication not in patient_condition_names():
+        if self.indication is not None and self.indication not in patient_condition_names():
             raise ValueError(f"resume.indication {self.indication!r} is not a patient condition group")
+        return self
+
+    @model_validator(mode="after")
+    def _one_kind_of_rule(self) -> HoldResumeSpec:
+        timed = self.after_days is not None and self.indication is not None
+        partial = (self.after_days is None) != (self.indication is None)
+        if partial or timed == (self.when is not None):
+            raise ValueError("a resume rule is either after_days with indication, or when")
         return self
 
 

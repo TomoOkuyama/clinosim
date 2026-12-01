@@ -119,8 +119,9 @@ def test_a_renal_withhold_is_recorded_as_a_held_medication() -> None:
     person = _person()
     patient = _discharge_with_renal_holds(person, planned_withheld="Edoxaban")
     held = {h.medication.drug_name: h for h in person.held_medications}
-    # The AKI hold has its own restart issue; a planned drug the patient never
-    # took is not a home medication and is not recorded.
+    # The hold logged as "acute kidney injury" is not the AKI course's reason
+    # (Issue #4350 records that one); a planned drug the patient never took is
+    # not a home medication and is not recorded.
     assert sorted(held) == ["Candesartan", "Warfarin"]
     warfarin = held["Warfarin"]
     assert warfarin.medication == WARFARIN
@@ -241,6 +242,7 @@ def _renew(patient: PatientProfile, creatinine: float | None, renal_function: fl
         lab_results=results,
         renal_function=renal_function,
         country="JP",
+        post_discharge=False,
     )
     return [it["drug_name"] for it in rx.items] if rx else []
 

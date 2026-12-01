@@ -29,6 +29,7 @@ from clinosim.codes.drugs import all_drug_ids, drug_classes, drug_key
 from clinosim.datafiles import load_data_yaml
 from clinosim.fired_counters import count
 from clinosim.types.encounter import OrderResult, VitalSignRecord
+from clinosim.types.patient import RESUME_WHEN_NEVER, ResumeWhen
 
 
 class LactateHoldRules(BaseModel):
@@ -59,6 +60,28 @@ class LactateHoldRules(BaseModel):
         return v
 
 
+class AkiHoldResume(BaseModel):
+    """The ``resume`` block of ``aki_response.yaml`` (Issue #4350): the restart
+    rule of a home medication the AKI course held at discharge, in the
+    vocabulary of a protocol hold's ``resume`` (``types.patient.ResumeWhen``):
+    ``when`` for every held drug except those of ``stopped_classes`` (catalog
+    classes), which stay stopped."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    when: ResumeWhen
+    stopped_classes: tuple[str, ...] = ()
+
+    @field_validator("stopped_classes")
+    @classmethod
+    def _catalog_classes(cls, v: tuple[str, ...]) -> tuple[str, ...]:
+        known = {c for d in all_drug_ids() for c in drug_classes(d)}
+        unknown = sorted(set(v) - known)
+        if unknown:
+            raise ValueError(f"drug classes {unknown} are not classes of any catalog drug")
+        return v
+
+
 class AkiResponseRules(BaseModel):
     """Schema of ``reference_data/aki_response.yaml`` (Issue #3281)."""
 
@@ -81,6 +104,7 @@ class AkiResponseRules(BaseModel):
     total_co2_lab: str = Field(min_length=1)
     unresolved_total_co2_mmol_l: float = Field(gt=0)
     lactate_hold: LactateHoldRules
+    resume: AkiHoldResume
 
     @field_validator("hold_classes")
     @classmethod
@@ -123,6 +147,37 @@ def holds_for_aki(drug: str) -> bool:
     if set(drug_classes(drug)) & set(rules.hold_classes):
         return True
     return drug_key(drug) in rules.hold_drugs
+
+
+def aki_hold_resume_when(drug: str) -> ResumeWhen:
+    """The restart rule (``types.patient.ResumeWhen``) of a home medication the
+    AKI course held at discharge (Issue #4350): ``never`` for a drug of the
+    ``resume`` block's ``stopped_classes`` (the NSAIDs), else its ``when``."""
+    resume = aki_response_rules().resume
+    if set(drug_classes(drug)) & set(resume.stopped_classes):
+        return RESUME_WHEN_NEVER
+    return resume.when
+
+
+def stay_baseline_creatinine(results: Iterable[OrderResult]) -> float | None:
+    """The lowest creatinine (``creatinine_lab``) of a stay's results, the
+    baseline the AKI definition reads (``aki_course``: the lowest result of the
+    stay; a pre-admission value is not modelled); ``None`` without one
+    (Issue #4350)."""
+    lab = aki_response_rules().creatinine_lab
+    values = [float(r.value) for r in results if r.lab_name == lab and isinstance(r.value, (int, float))]
+    return min(values) if values else None
+
+
+def renal_recovered(creatinine: float, baseline: float) -> bool:
+    """True when a creatinine drawn after the stay no longer meets the AKI
+    definition against the stay's ``baseline`` (Issue #4350): it is below
+    ``ratio`` times the baseline (KDIGO 2012 recommendation 2.1.1, "Increase in
+    SCr to >=1.5 times baseline"). The definition's other creatinine criterion,
+    a rise of ``abs_rise_mg_dl`` within ``abs_rise_window_hours``, has no
+    earlier result within its window at a visit after the discharge. That this
+    restarts a held drug is a clinosim modelling choice (``aki_response.yaml``)."""
+    return creatinine < aki_response_rules().ratio * baseline - 1e-9
 
 
 @dataclass(frozen=True)

@@ -7,8 +7,9 @@ hemorrhage, section 9.1.3, recommendation 4: in atrial fibrillation,
 "initiation of anticoagulation ≈7 to 8 weeks after ICH may be considered"):
 the restart is due from 49 days after the hemorrhage (the day of admission)
 for a patient with atrial fibrillation. ``resumption_due`` reads it. The
-antiplatelet entry, the subdural hematoma and the acute kidney injury holds
-have no such block and are never due. The block is validated at load
+antiplatelet entry and the subdural hematoma holds have no such block and
+are never due (the acute kidney injury holds restart on renal recovery, Issue
+#4350, ``test_aki_hold_restart_rule_4350.py``). The block is validated at load
 (``extra="forbid"``, an indication that is a patient condition group).
 """
 
@@ -54,15 +55,14 @@ def test_no_resume_rule_for_antiplatelets_or_other_holding_protocols() -> None:
     assert hold_resume_rule(load_disease_protocol("hemorrhagic_stroke"), "Aspirin") is None
     assert hold_resume_rule(load_disease_protocol("hemorrhagic_stroke"), "Clopidogrel") is None
     assert hold_resume_rule(load_disease_protocol("subdural_hematoma"), "Apixaban") is None
-    assert hold_resume_rule(load_disease_protocol("acute_kidney_injury"), "Metformin") is None
 
 
-def test_only_the_ich_anticoagulant_entry_declares_a_resume_block() -> None:
+def test_only_the_ich_anticoagulant_entry_declares_a_timed_resume_block() -> None:
     declared = {
         (disease_id, tuple(entry["drugs"]))
         for disease_id, protocol in load_all_disease_protocols().items()
         for entry in protocol.medication_holds
-        if entry.get("resume")
+        if (entry.get("resume") or {}).get("after_days")
     }
     assert declared == {
         (
@@ -74,31 +74,31 @@ def test_only_the_ich_anticoagulant_entry_declares_a_resume_block() -> None:
 
 def test_due_from_day_49_after_the_hemorrhage() -> None:
     hold = _hold()
-    assert not resumption_due(hold, ADMIT + timedelta(days=48), AF)
-    assert resumption_due(hold, ADMIT + timedelta(days=49), AF)
-    assert resumption_due(hold, ADMIT + timedelta(days=200), AF)
+    assert not resumption_due(hold, ADMIT + timedelta(days=48), AF, creatinine=None)
+    assert resumption_due(hold, ADMIT + timedelta(days=49), AF, creatinine=None)
+    assert resumption_due(hold, ADMIT + timedelta(days=200), AF, creatinine=None)
 
 
 def test_the_day_count_starts_at_the_discharge_when_the_admission_is_unknown() -> None:
     hold = _hold(admitted_on=None)
-    assert not resumption_due(hold, DISCHARGE + timedelta(days=48), AF)
-    assert resumption_due(hold, DISCHARGE + timedelta(days=49), AF)
+    assert not resumption_due(hold, DISCHARGE + timedelta(days=48), AF, creatinine=None)
+    assert resumption_due(hold, DISCHARGE + timedelta(days=49), AF, creatinine=None)
 
 
 def test_not_due_without_atrial_fibrillation() -> None:
     later = ADMIT + timedelta(days=120)
-    assert not resumption_due(_hold(), later, [ChronicCondition(code="I25.10", system="icd-10-cm")])
-    assert not resumption_due(_hold(), later, [])
-    assert resumption_due(_hold(), later, ["I48.0"])
+    assert not resumption_due(_hold(), later, [ChronicCondition(code="I25.10", system="icd-10-cm")], creatinine=None)
+    assert not resumption_due(_hold(), later, [], creatinine=None)
+    assert resumption_due(_hold(), later, ["I48.0"], creatinine=None)
 
 
 def test_never_due_for_an_ended_hold_an_antiplatelet_or_another_protocol() -> None:
     later = ADMIT + timedelta(days=120)
-    assert not resumption_due(_hold(ended_on=ADMIT + timedelta(days=60)), later, AF)
-    assert not resumption_due(_hold("Aspirin"), later, AF)
-    assert not resumption_due(_hold(reason="subdural_hematoma"), later, AF)
-    assert not resumption_due(_hold("Metformin", reason="acute_kidney_injury"), later, AF)
-    assert not resumption_due(_hold(reason="no_such_disease"), later, AF)
+    assert not resumption_due(_hold(ended_on=ADMIT + timedelta(days=60)), later, AF, creatinine=None)
+    assert not resumption_due(_hold("Aspirin"), later, AF, creatinine=None)
+    assert not resumption_due(_hold(reason="subdural_hematoma"), later, AF, creatinine=None)
+    assert not resumption_due(_hold("Metformin", reason="acute_kidney_injury"), later, AF, creatinine=None)
+    assert not resumption_due(_hold(reason="no_such_disease"), later, AF, creatinine=None)
 
 
 def test_the_resume_block_is_validated() -> None:
