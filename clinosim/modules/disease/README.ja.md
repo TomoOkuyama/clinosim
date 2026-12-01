@@ -153,7 +153,8 @@ from clinosim.modules.disease.discharge_holds import (
     held_home_medications,        # (protocol, home_medications, prescribed) -> 保留で処方から外れた在宅薬
     held_drug_keys,               # (hold) -> 保留が覆う薬のキー (プロトコル項目のクラス、Issue #4288)
     hold_resume_rule,             # (protocol, drug_name) -> HoldResumeSpec | None (Issue #4288)
-    resumption_due,               # (hold, visit_day, chronic_conditions) -> bool: この受診で再開するか (Issue #4288)
+    resumption_due,               # (hold, visit_day, chronic_conditions, *, creatinine) -> bool: この受診で再開するか (Issue #4288、腎機能の回復は Issue #4350)
+    resume_rule,                  # (hold) -> HoldResumeSpec | None: 保留中の薬の再開規則 (プロトコル項目または AKI 経過、Issue #4350)
 )
 ```
 

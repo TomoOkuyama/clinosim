@@ -78,6 +78,9 @@ from clinosim.modules.renal.aki_response import (
     aki_course,                    # (results) -> AkiCourse — クレアチニン結果への KDIGO 2012
     date_aki_complications,        # (complications, results, admission_time) -> AKI の発症日を検査で確定した合併症
     holds_for_aki,                 # (drug) -> bool
+    AkiHoldResume, aki_hold_resume_when,  # AKI 経過が退院時に保留した薬の再開規則 (Issue #4350)
+    stay_baseline_creatinine,      # (results) -> float | None — 入院中のクレアチニンの最低値
+    renal_recovered,               # (creatinine, baseline) -> bool — baseline の ratio 倍未満: AKI の定義を満たさない
     LactateCourse, lactate_course, holds_for_lactate,
     fever_persists,                # (vitals) -> bool
     metabolic_findings_unresolved, # (results) -> bool — 腎不全のカリウム・総 CO2

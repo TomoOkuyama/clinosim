@@ -90,6 +90,9 @@ from clinosim.modules.renal.aki_response import (
     aki_course,                    # (results) -> AkiCourse — KDIGO 2012 over the creatinine results
     date_aki_complications,        # (complications, results, admission_time) -> complications with AKI dated by the lab
     holds_for_aki,                 # (drug) -> bool
+    AkiHoldResume, aki_hold_resume_when,  # the restart rule of a drug the AKI course held at discharge (Issue #4350)
+    stay_baseline_creatinine,      # (results) -> float | None — the stay's lowest creatinine
+    renal_recovered,               # (creatinine, baseline) -> bool — below ratio x baseline: the AKI definition no longer met
     LactateCourse, lactate_course, holds_for_lactate,
     fever_persists,                # (vitals) -> bool
     metabolic_findings_unresolved, # (results) -> bool — potassium / total CO2 of kidney failure
