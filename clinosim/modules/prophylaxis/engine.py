@@ -278,6 +278,66 @@ def should_skip_dvt_prophylaxis(
     return False, ""
 
 
+def _started_for_complication(orders: list[Any]) -> list[Any]:
+    """The active therapeutic-anticoagulant orders a complication started during
+    the stay (``COMPLICATION_TREATMENT_ORDER_ID_MARKER``, Issue #3864): they do
+    not remove the prophylaxis given before them, it ends at the first of them."""
+    from clinosim.types.encounter import OrderStatus, OrderType
+
+    return [
+        o
+        for o in orders
+        if getattr(o, "order_type", None) == OrderType.MEDICATION
+        and getattr(o, "status", None) not in (OrderStatus.CANCELLED, OrderStatus.STOPPED)
+        and COMPLICATION_TREATMENT_ORDER_ID_MARKER in str(getattr(o, "order_id", ""))
+        and "anticoagulant" in drug_classes(getattr(o, "drug_id", "") or getattr(o, "display_name", "") or "")
+    ]
+
+
+def dvt_prophylaxis_skip(
+    *,
+    patient: Any,
+    encounter: Any,
+    admission_dx_code: str = "",
+    orders: list[Any] | None = None,
+    country: str,
+) -> tuple[bool, str]:
+    """``(skip, reason)`` of the stay's pharmacologic VTE prophylaxis: the one
+    eligibility rule, read by the enricher (:func:`build_dvt_prophylaxis_orders`,
+    over the stay's final orders) and by the simulator's planning check at the
+    start of the stay (over the admission orders), so a bleed hold is written
+    only for a prophylaxis that will be ordered (Issue #4318).
+
+    The medications the rule looks at are the patient's home medications and the
+    stay's medication orders that are neither cancelled nor stopped (Issue
+    #1087, C1), except an anticoagulant a complication started
+    (:func:`_started_for_complication`, Issue #3864): the therapeutic-anticoagulant
+    rule sees a heparin infusion of the stay, and the ``drug_safety`` gate sees an
+    aspirin or NSAID the candidate drug (the ``country`` regimen's) would clash with.
+    """
+    from clinosim.types.encounter import OrderStatus, OrderType
+
+    chronic = [
+        getattr(m, "drug_name", None) or getattr(m, "drug", None) or ""
+        for m in (getattr(patient, "current_medications", None) or [])
+    ]
+    started = {id(o) for o in _started_for_complication(orders or [])}
+    in_encounter = [
+        (getattr(o, "display_name", "") or "")
+        for o in (orders or [])
+        if getattr(o, "order_type", None) == OrderType.MEDICATION
+        and getattr(o, "status", None) not in (OrderStatus.CANCELLED, OrderStatus.STOPPED)
+        and id(o) not in started
+    ]
+    return should_skip_dvt_prophylaxis(
+        patient=patient,
+        encounter=encounter,
+        admission_dx_code=admission_dx_code,
+        active_medications=[m for m in chronic + in_encounter if m],
+        candidate_drug=dvt_regimen(country)["drug"],
+    )
+
+
 def _encounter_los_hours(encounter: Any) -> float:
     adm = getattr(encounter, "admission_datetime", None) or (
         encounter.get("admission_datetime") if isinstance(encounter, dict) else None
@@ -387,41 +447,13 @@ def build_dvt_prophylaxis_orders(
     patient = getattr(record, "patient", None)
     admission_dx = _admission_dx_from_record(record)
 
-    # #1087 (C1): union chronic (patient.current_medications) + in-encounter
-    # (record.orders where OrderType is MEDICATION and not cancelled/stopped).
-    # This lets the drug_safety gate see the aspirin / NSAID that the
-    # prophylaxis Enoxaparin would clash with.
-    from clinosim.types.encounter import OrderStatus, OrderType
-
-    chronic = [
-        getattr(m, "drug_name", None) or getattr(m, "drug", None) or ""
-        for m in (getattr(patient, "current_medications", None) or [])
-    ]
-    # Issue #3864: a therapeutic anticoagulant a complication started during
-    # the stay (``COMPLICATION_TREATMENT_ORDER_ID_MARKER``) does not remove the
-    # prophylaxis given before it: the prophylaxis ends at that order.
-    started_for_complication: list[Any] = []
-    in_encounter = []
-    for o in getattr(record, "orders", None) or []:
-        if getattr(o, "order_type", None) != OrderType.MEDICATION or getattr(o, "status", None) in (
-            OrderStatus.CANCELLED,
-            OrderStatus.STOPPED,
-        ):
-            continue
-        if COMPLICATION_TREATMENT_ORDER_ID_MARKER in str(getattr(o, "order_id", "")) and "anticoagulant" in (
-            drug_classes(getattr(o, "drug_id", "") or getattr(o, "display_name", "") or "")
-        ):
-            started_for_complication.append(o)
-            continue
-        in_encounter.append(getattr(o, "display_name", "") or "")
-    active_meds = [m for m in chronic + in_encounter if m]
-
-    skip, reason = should_skip_dvt_prophylaxis(
+    stay_orders = getattr(record, "orders", None) or []
+    skip, reason = dvt_prophylaxis_skip(
         patient=patient,
         encounter=enc,
         admission_dx_code=admission_dx,
-        active_medications=active_meds,
-        candidate_drug=regimen["drug"],
+        orders=stay_orders,
+        country=country,
     )
     if skip:
         return []
@@ -446,7 +478,11 @@ def build_dvt_prophylaxis_orders(
     # Issue #3864: the prophylaxis ends when the stay's therapeutic
     # anticoagulation starts, and is not given at all when that was before it.
     therapeutic_start = min(
-        (o.ordered_datetime for o in started_for_complication if getattr(o, "ordered_datetime", None) is not None),
+        (
+            o.ordered_datetime
+            for o in _started_for_complication(stay_orders)
+            if getattr(o, "ordered_datetime", None) is not None
+        ),
         default=None,
     )
     if therapeutic_start is not None and therapeutic_start <= ordered_dt:
@@ -474,7 +510,7 @@ def build_dvt_prophylaxis_orders(
 
     # Emit as real Order dataclasses so downstream CLI debug printers and
     # any consumer expecting attribute access work uniformly.
-    from clinosim.types.encounter import Order
+    from clinosim.types.encounter import Order, OrderStatus, OrderType
 
     orders: list[Order] = []
     for i, (since, reduced) in enumerate(periods, start=1):

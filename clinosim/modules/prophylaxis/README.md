@@ -46,6 +46,7 @@ doses after the stay (`order.supersede.drop_doses_after_stop`).
 
 ```python
 from clinosim.modules.prophylaxis import (
+    dvt_prophylaxis_skip,
     build_dvt_prophylaxis_orders,
     should_skip_dvt_prophylaxis,
 )
@@ -110,6 +111,10 @@ post-encounter stop flip ends), counted
 order (a home-medication admission hold at the admission time) names none
 (`prophylaxis.hold_marker.no_order`). The marker's text, id and time and the
 order's status and doses do not change.
+
+## The planned prophylaxis uses this rule (Issue #4318)
+
+`dvt_prophylaxis_skip(patient, encounter, admission_dx_code, orders, country)` is the one eligibility rule of the stay's prophylaxis: it feeds `should_skip_dvt_prophylaxis` with the patient's home medications and the stay's medication orders that are neither cancelled nor stopped (an anticoagulant a complication started during the stay is left out: it ends the prophylaxis instead of removing it) and the candidate drug of the country's regimen. `build_dvt_prophylaxis_orders` reads it over the stay's final orders; the simulator's planning check at the start of the stay (`daily_loop._planned_dvt_prophylaxis`) reads it over the admission orders, so a stay that runs a therapeutic anticoagulation from admission (a heparin infusion) plans no prophylaxis and a bleed holds none (no hold marker for a prophylaxis that is never ordered).
 
 ## Determinism
 

@@ -216,19 +216,31 @@ from clinosim.types.encounter import (
 from clinosim.types.patient import PatientProfile
 
 
-def _planned_dvt_prophylaxis(patient: Any, protocol: Any, admission_time: datetime, target_los: int) -> bool:
+def _planned_dvt_prophylaxis(
+    patient: Any,
+    protocol: Any,
+    admission_time: datetime,
+    target_los: int,
+    *,
+    orders: list[Order],
+    country: str,
+) -> bool:
     """Whether the prophylaxis module will order pharmacologic VTE prophylaxis
-    for this stay (its order is added after the loop): same skip rules,
-    evaluated with the planned LOS and the protocol's primary diagnosis."""
+    for this stay (its order is added after the loop): the module's own
+    eligibility rule (``dvt_prophylaxis_skip``), evaluated with the planned LOS,
+    the protocol's primary diagnosis and the admission ``orders`` (a stay on a
+    therapeutic anticoagulation plans none, Issue #4318)."""
     from types import SimpleNamespace
 
-    from clinosim.modules.prophylaxis.engine import should_skip_dvt_prophylaxis
+    from clinosim.modules.prophylaxis.engine import dvt_prophylaxis_skip
 
     encounter = SimpleNamespace(
         admission_datetime=admission_time, discharge_datetime=admission_time + timedelta(days=max(target_los, 1))
     )
     primary = str(((getattr(protocol, "icd_codes", None) or {}).get("primary")) or "")
-    skip, _reason = should_skip_dvt_prophylaxis(patient=patient, encounter=encounter, admission_dx_code=primary)
+    skip, _reason = dvt_prophylaxis_skip(
+        patient=patient, encounter=encounter, admission_dx_code=primary, orders=orders, country=country
+    )
     return not skip
 
 
@@ -2288,7 +2300,9 @@ def _run_daily_loop(
         dvt_prophylaxis_planned=False,
     )
     expected_mortality_multiplier = expected_state_multiplier(protocol)
-    run.dvt_prophylaxis_planned = _planned_dvt_prophylaxis(patient, protocol, admission_time, target_los)
+    run.dvt_prophylaxis_planned = _planned_dvt_prophylaxis(
+        patient, protocol, admission_time, target_los, orders=admission_orders, country=country_key
+    )
     _escalate_on_arrival(stay, run)
 
     comp_list = protocol.complications if protocol.complications else []

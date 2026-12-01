@@ -88,6 +88,10 @@ YAML の `dvt_prophylaxis.regimens` が国ごとのレジメンを持つ (無い
 
 出血の合併症は、予定された予防投与を `DISCONTINUE: <drug>` の中止マーカーで保留する。このマーカーは入院のループの間、この enricher がオーダーを置く前に書かれるため、`stops_order_id` は空で書かれる。enricher はオーダーを置くとき、オーダーを指していない予防投与薬の中止マーカーのそれぞれに、そのマーカーが終わらせる予防投与オーダーを書く: マーカーより厳密に前に置かれたオーダーを時刻順に読んだとき (`order.medication_course.medication_courses_in_time_order`、退院後の中止反映が終わらせるコース)、マーカーの時刻に投与中のその薬剤のコースの最後のオーダーである (`prophylaxis.hold_marker.named_order` を数える)。予防投与オーダーより前に置かれたマーカー (入院時刻の常用薬の入院時保留) はオーダーを指さない (`prophylaxis.hold_marker.no_order`)。マーカーの文言・id・時刻、オーダーの状態と投与は変わらない。
 
+## 予定された予防投与も同じ規則を使う (Issue #4318)
+
+`dvt_prophylaxis_skip(patient, encounter, admission_dx_code, orders, country)` が入院の予防投与の唯一の適格性規則である。常用薬と、取り消し・中止されていない入院の薬剤オーダー (入院中に合併症が始めた抗凝固薬は、予防投与を取り除かず終わらせるので除く)、その国のレジメンの候補薬を `should_skip_dvt_prophylaxis` に渡す。`build_dvt_prophylaxis_orders` は入院の最終オーダーに対して、simulator の入院開始時の計画判定 (`daily_loop._planned_dvt_prophylaxis`) は入院時オーダーに対してこれを読む。したがって入院時から治療量の抗凝固 (ヘパリン持続静注) を受ける入院は予防投与を計画せず、出血が保留するものもない (出されない予防投与の保留マーカーは書かれない)。
+
 ## 決定論
 
 純粋な YAML lookup + ルール dispatch。RNG は消費しない — MAR の
