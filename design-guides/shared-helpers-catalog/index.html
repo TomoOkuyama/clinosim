@@ -3309,6 +3309,10 @@
 <td><code>clinosim/modules/disease/discharge_holds.py</code> <code>discharge_hold_drug_keys(protocol)</code> / <code>held_home_medications(protocol, home_medications, prescribed)</code></td>
 <td>The drug keys a disease protocol holds at discharge (<code>medication_holds</code> with <code>applies_at_discharge</code>), and the home medications such a hold kept off a discharge prescription: the record of the held medications (<code>types/patient.py</code> <code>HeldMedication</code>) and the discharge documents read this one list (Issue #4243).</td>
 </tr>
+<tr>
+<td><code>clinosim/modules/order/absolute_dose.py</code> <code>target_auc(text)</code> / <code>calvert_dose(auc, gfr_ml_min)</code></td>
+<td>The target AUC a dose is written as ("AUC5" -&gt; 5.0) and its carboplatin dose in mg by the label's Calvert formula, <code>auc x (GFR + 25)</code>, the estimated GFR capped at 125 mL/min (<code>calvert_dosing.yaml</code>); RNG-free (Issue #4292).</td>
+</tr>
 </tbody>
 </table>
 <h2 id="8-fhir-building-layer-4">8. FHIR building (Layer 4)<a class="headerlink" href="#8-fhir-building-layer-4" title="Permanent link">&para;</a></h2>

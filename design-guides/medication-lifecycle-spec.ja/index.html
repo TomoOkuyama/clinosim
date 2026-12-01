@@ -2853,6 +2853,11 @@
 <td><code>modules/order/engine.py::parse_dose_string</code>、<code>modules/order/mar_schedule.py::no_amount_dose_text</code> (<code>modules/order/mar.py::generate_mar</code> と <code>modules/order/placed_order_mar.py::administrations_for</code> が使う)。データ <code>modules/disease/reference_data/diabetic_ketoacidosis.yaml</code></td>
 <td><code>tests/unit/modules/order/test_protocol_dose_amount_4291.py</code></td>
 </tr>
+<tr>
+<td>目標 AUC で書かれた化学療法サイクルの用量(<code>chemo_regimens.yaml</code> の CarboPem レジメンのカルボプラチン「AUC5」)は、カルボプラチン添付文書の Calvert の式「Total Dose (mg) = (target AUC) × (GFR + 25)」の量を投与する (Issue #4292)。GFR は投与時刻の Cockcroft-Gault クレアチニンクリアランスで、抗菌薬用量と同じ <code>creatinine_clearance</code> から求める(サイクルが投与前に採るクレアチニン <code>pretreatment_labs</code>、受診で記録した体重、受診時の年齢、成人のみ)。推算 GFR には FDA のカルボプラチン用量に関する通知の推奨どおり 125 mL/min の上限を設ける(<code>calvert_dosing.yaml</code>)。量は調剤どおりに丸める。オーダーはその量を mg の構造化用量とし、目標 AUC を用量テキストに保ち、投与記録も同じ量を記録するので、MedicationRequest の <code>doseQuantity</code> と MedicationAdministration の <code>dose</code> が一致する。クリアランスが得られないとき(クレアチニンの結果がない、未成年)は、オーダーと投与記録は書かれた目標のままとする。計算は乱数を使わない。</td>
+<td><code>modules/order/absolute_dose.py</code>(<code>target_auc</code>, <code>calvert_dose</code>)、<code>simulator/outpatient_oncology.py::chemo_cycle</code>。データ <code>modules/order/reference_data/calvert_dosing.yaml</code></td>
+<td><code>tests/unit/modules/order/test_calvert_dose_4292.py</code>、<code>tests/unit/simulator/test_carboplatin_auc_dose_4292.py</code></td>
+</tr>
 </tbody>
 </table>
 <h2 id="5-オーダーの中止">5. オーダーの中止<a class="headerlink" href="#5-オーダーの中止" title="Permanent link">&para;</a></h2>

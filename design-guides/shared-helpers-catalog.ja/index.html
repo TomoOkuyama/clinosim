@@ -3154,6 +3154,10 @@
 <td><code>clinosim/modules/disease/discharge_holds.py</code> <code>discharge_hold_drug_keys(protocol)</code> / <code>held_home_medications(protocol, home_medications, prescribed)</code></td>
 <td>疾患プロトコルが退院時に保留する薬のキー(<code>applies_at_discharge</code> の <code>medication_holds</code>)と、その保留で退院処方から外れた在宅薬。保留中の薬の記録(<code>types/patient.py</code> の <code>HeldMedication</code>)と退院時の文書はこの 1 つのリストを読む(Issue #4243)。</td>
 </tr>
+<tr>
+<td><code>clinosim/modules/order/absolute_dose.py</code> <code>target_auc(text)</code> / <code>calvert_dose(auc, gfr_ml_min)</code></td>
+<td>用量として書かれた目標 AUC(「AUC5」→ 5.0)と、添付文書の Calvert の式 <code>auc x (GFR + 25)</code> によるカルボプラチンの mg 量。推算 GFR の上限は 125 mL/min(<code>calvert_dosing.yaml</code>)。乱数を使わない (Issue #4292)。</td>
+</tr>
 </tbody>
 </table>
 <h2 id="8-fhir-の組み立て-layer-4">8. FHIR の組み立て (Layer 4)<a class="headerlink" href="#8-fhir-の組み立て-layer-4" title="Permanent link">&para;</a></h2>

@@ -2853,6 +2853,11 @@
 <td><code>modules/order/engine.py::parse_dose_string</code>, <code>modules/order/mar_schedule.py::no_amount_dose_text</code> (used by <code>modules/order/mar.py::generate_mar</code> and <code>modules/order/placed_order_mar.py::administrations_for</code>); data <code>modules/disease/reference_data/diabetic_ketoacidosis.yaml</code></td>
 <td><code>tests/unit/modules/order/test_protocol_dose_amount_4291.py</code></td>
 </tr>
+<tr>
+<td>A chemotherapy cycle dose written as a target area under the curve ("AUC5", carboplatin of the CarboPem regimen in <code>chemo_regimens.yaml</code>) is given as the Calvert dose of the carboplatin label, "Total Dose (mg) = (target AUC) × (GFR + 25)" (Issue #4292). The GFR is the Cockcroft-Gault creatinine clearance at the administration time from the antibiotic dose's <code>creatinine_clearance</code> (the creatinine the cycle draws before dosing, <code>pretreatment_labs</code>, the weight charted on the visit, the age at the visit, adults only), capped at 125 mL/min as the FDA carboplatin dosing communication recommends for an estimated GFR (<code>calvert_dosing.yaml</code>); the amount is rounded as dispensed. The order states the amount as its structured dose in mg and keeps the target as its dose text, and the administration charts the same amount, so the MedicationRequest <code>doseQuantity</code> and the MedicationAdministration <code>dose</code> agree. Without a clearance (no creatinine resulted, a minor) the order and the administration keep the written target. The calculation draws no random number.</td>
+<td><code>modules/order/absolute_dose.py</code> (<code>target_auc</code>, <code>calvert_dose</code>), <code>simulator/outpatient_oncology.py::chemo_cycle</code>; data <code>modules/order/reference_data/calvert_dosing.yaml</code></td>
+<td><code>tests/unit/modules/order/test_calvert_dose_4292.py</code>, <code>tests/unit/simulator/test_carboplatin_auc_dose_4292.py</code></td>
+</tr>
 </tbody>
 </table>
 <h2 id="5-stopping-orders">5. Stopping orders<a class="headerlink" href="#5-stopping-orders" title="Permanent link">&para;</a></h2>
