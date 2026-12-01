@@ -1,0 +1,18 @@
+# A continued home apixaban dosed by the label's counted criteria (Issue
+# #4303): eight women aged 84 with atrial fibrillation (chronic I48) admitted
+# with atrial fibrillation with rapid ventricular response. The patients whose
+# derived home anticoagulant is apixaban and whose charted weight is 60 kg or
+# less meet two of the three criteria (age 80 or more, 60 kg or less, serum
+# creatinine 1.5 mg/dL or more): the home apixaban is ordered in hospital at
+# 2.5 mg twice daily and continued at that dose on the discharge prescription
+# (`dose_reductions` `apixaban`, `chronic_conditions`). In the US the
+# protocol's own apixaban takes the discharge item; the Japanese protocol gives
+# edoxaban, so the home apixaban is continued by the chronic continuation.
+id: af_home_apixaban_counted_criteria
+disease: atrial_fibrillation_rvr
+severity: moderate
+count: 8
+patient: {age: 84, sex: F, chronic_conditions: [I48]}
+expect:
+  all: [home_medication.dose_reduction.applied]
+  JP: [discharge.chronic_continuation.dose_reduction.applied]
