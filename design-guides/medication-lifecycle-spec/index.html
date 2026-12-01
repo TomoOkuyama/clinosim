@@ -2950,6 +2950,11 @@
 <td><code>modules/prophylaxis/engine.py::dvt_prophylaxis_skip</code>, <code>daily_loop.py::_planned_dvt_prophylaxis</code></td>
 <td><code>tests/unit/modules/prophylaxis/test_planned_prophylaxis_eligibility_4318.py</code></td>
 </tr>
+<tr>
+<td>A stop marker is never dated before the order it stops (Issue #4336). A step of a stroke's antithrombotic plan for plan day N &gt;= 1 is ordered at the first time at least N days after admission that lies in the morning window from 10:00 to noon (<code>_ANTITHROMBOTIC_PLAN_ROUND</code>; noon is the onset time of a complication of the day), so the day-1 aspirin still starts 24 to 48 hours after admission, and it runs on the loop day of that calendar date (<code>hospital_day_start</code>, the day that loop day's MAR covers); an admission after noon shifts the plan by one loop day. The step thus lies before the noon onset of a complication of its loop day, and the loop's order (plan step, then complications) is also the time order: a hemorrhagic transformation of that day holds the agent ordered that morning at the onset order time, and one of an earlier loop day is seen by the plan (<code>steps_for_day(hemorrhage=...)</code>), which then starts nothing. The step of plan day 0 stays two hours after admission. The record invariant <code>medication.stop_before_stopped_order</code> checks every marker against the order of its <code>stops_order_id</code>. Draws nothing.</td>
+<td><code>simulator/daily_loop.py::_apply_antithrombotic_plan</code>, <code>_antithrombotic_plan_step</code> (over <code>simulator/vasoactive_support.py::hospital_day_start</code>); invariant <code>tests/invariants/medication.py::stop_before_stopped_order_violations</code></td>
+<td><code>tests/unit/simulator/test_stroke_plan_step_on_its_calendar_day_4336.py</code>, <code>tests/unit/invariants/test_stop_before_stopped_order_4336.py</code></td>
+</tr>
 </tbody>
 </table>
 <h2 id="6-discharge-and-home-medications">6. Discharge and home medications<a class="headerlink" href="#6-discharge-and-home-medications" title="Permanent link">&para;</a></h2>

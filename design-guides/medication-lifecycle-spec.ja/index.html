@@ -2950,6 +2950,11 @@
 <td><code>modules/prophylaxis/engine.py::dvt_prophylaxis_skip</code>、<code>daily_loop.py::_planned_dvt_prophylaxis</code></td>
 <td><code>tests/unit/modules/prophylaxis/test_planned_prophylaxis_eligibility_4318.py</code></td>
 </tr>
+<tr>
+<td>中止マーカーは、止めるオーダーより前の時刻にならない (Issue #4336)。脳卒中の抗血栓療法計画の計画日 N (N &gt;= 1) の手順は、入院から N 日以上経った時刻のうち、10 時から正午までの朝の時間帯 (<code>_ANTITHROMBOTIC_PLAN_ROUND</code>。正午はその日の合併症の発症時刻) に入る最初の時刻に処方し (したがって第 1 病日のアスピリンは従来どおり入院の 24〜48 時間後に始まる)、その暦日のループ日 (<code>hospital_day_start</code>。そのループ日の MAR が対象とする日) に実行する。正午より後の入院では計画が 1 ループ日ずれる。これで手順はそのループ日の合併症の発症 (正午) より前になり、ループの順序 (計画の手順、次に合併症) が時刻の順序とも一致する: その日の出血性変化は、その朝に処方した薬を発症日の指示時刻に保留し、それより前のループ日の出血性変化は計画が見て (<code>steps_for_day(hemorrhage=...)</code>) 何も開始しない。計画日 0 の手順は入院の 2 時間後のまま。記録不変条件 <code>medication.stop_before_stopped_order</code> が、すべてのマーカーを <code>stops_order_id</code> のオーダーと照合する。乱数は引かない。</td>
+<td><code>simulator/daily_loop.py::_apply_antithrombotic_plan</code>、<code>_antithrombotic_plan_step</code> (<code>simulator/vasoactive_support.py::hospital_day_start</code> を使う)。不変条件 <code>tests/invariants/medication.py::stop_before_stopped_order_violations</code></td>
+<td><code>tests/unit/simulator/test_stroke_plan_step_on_its_calendar_day_4336.py</code>、<code>tests/unit/invariants/test_stop_before_stopped_order_4336.py</code></td>
+</tr>
 </tbody>
 </table>
 <h2 id="6-退院処方と在宅薬">6. 退院処方と在宅薬<a class="headerlink" href="#6-退院処方と在宅薬" title="Permanent link">&para;</a></h2>
