@@ -138,7 +138,7 @@ from clinosim.modules.staff.engine import (
     StaffRoster,
     assign_staff,
 )
-from clinosim.seeding import adl_discharge_seed, vasopressor_start_seed
+from clinosim.seeding import adl_discharge_seed, ketoacidosis_transition_seed, vasopressor_start_seed
 from clinosim.simulator._daily_loop_thresholds import (
     AIRWAY_ESCALATION_HOUR,
     ARCHETYPE_DAY_SHIFT_PROBABILITY,
@@ -2239,11 +2239,14 @@ def _wean_vasoactive_support(stay: _Stay, run: _Run, day: int) -> None:
     )
 
 
-def _transition_ketoacidosis_to_subcutaneous(stay: _Stay, run: _Run, day: int) -> None:
+def _transition_ketoacidosis_to_subcutaneous(stay: _Stay, run: _Run, day: int, *, discharge_day: bool = False) -> None:
     """Switch a diabetic-ketoacidosis stay to subcutaneous basal insulin at the
     start of the day once the resulted labs meet the resolution criteria (or the
     infusion reached its day cap), and end the intravenous insulin, saline and
-    potassium orders after the overlap (Issue #3450). Draws nothing."""
+    potassium orders after the overlap (Issue #3450). The basal order's first
+    dose is given at the switch (Issue #4402); on ``discharge_day``, which no
+    day-loop MAR call charts, it is charted here with its own sub-seed. Draws
+    nothing from the stay's stream."""
     if day == 0 or stay.disease_id not in ketoacidosis_resolution_rules().disease_ids:
         return
     day_start = hospital_day_start(stay.admission_time, day)
@@ -2272,7 +2275,12 @@ def _transition_ketoacidosis_to_subcutaneous(stay: _Stay, run: _Run, day: int) -
     )
     if basal is not None:
         # Issue #4177: gated when placed, before a dose of it is charted.
-        _place_medication_orders(stay, run, basal)
+        placed = _place_medication_orders(stay, run, basal)
+        if discharge_day and placed:
+            # Issue #4402: the first basal dose, given before the infusions
+            # end, is on the record of a stay discharged that day.
+            count("ketoacidosis.basal_first_dose.charted_on_discharge_day")
+            chart_new_orders(stay, run, placed, day, ketoacidosis_transition_seed(stay.encounter_id, day))
     stop_ketoacidosis_infusions(run.orders, day_start)
 
 
@@ -2557,7 +2565,7 @@ def _run_daily_loop(
     if not run.death_occurred:
         # Issue #3450: the discharge day starts like any day, so a resolved
         # ketoacidosis goes home on subcutaneous insulin, not on the infusion.
-        _transition_ketoacidosis_to_subcutaneous(stay, run, day + 1)
+        _transition_ketoacidosis_to_subcutaneous(stay, run, day + 1, discharge_day=True)
     if not run.death_occurred:
         _assess_adl_at_discharge(stay, run, actual_los)
     icu_discharge_day = None

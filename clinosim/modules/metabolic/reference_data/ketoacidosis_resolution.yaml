@@ -16,6 +16,9 @@
 #     `transition_to_subcutaneous` entry of `basal_drug_id`, dosed by
 #     insulin_initiation.yaml or the home dose) is placed at the start of the
 #     day, and the infusion orders end `overlap_hours` later (1-2 h overlap).
+#     The basal order's first dose is given at its order time, before the
+#     infusions end, not at its daily slot; a stay discharged that day has it
+#     charted too (Issue #4402).
 #   - Cap. When DKA is not resolved `max_infusion_days` days after the insulin
 #     infusion began, the same transition is made (model choice).
 #   - Scope. Only the stays of `disease_ids`; the orders stopped are the
@@ -30,6 +33,9 @@
 # "it is important to allow an overlap of 1-2 h between the administration of
 # subcutaneous insulin and the discontinuation of intravenous insulin."; basal
 # insulin "started 1-2 h before cessation of intravenous insulin".
+# Re-read for Issue #4402 (Europe PMC full text of PMC11343900): "a multidose
+# insulin regimen should be started, with basal insulin initiated at least 1–2 h
+# before cessation of intravenous insulin infusion."
 # clinosim's `pH` lab is an arterial gas value, used for the venous pH criterion
 # (arterial is slightly higher). `max_infusion_days` and `stop_drug_ids` are
 # clinosim modelling choices; the consensus text read does not say when

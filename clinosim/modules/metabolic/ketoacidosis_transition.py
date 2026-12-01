@@ -6,7 +6,11 @@ switches at the start of a hospital day, the protocol's basal entry of
 ``transition_to_subcutaneous`` is ordered at the patient's home dose, else at
 the weight-based start dose (``order.entry_dose.resolve_entry_dose``). The
 caller places the orders and ends the infusions
-(``ketoacidosis_resolution.stop_ketoacidosis_infusions``). Draws nothing.
+(``ketoacidosis_resolution.stop_ketoacidosis_infusions``) ``overlap_hours``
+later. The first basal dose is given at the order time, before the infusions
+end (Issue #4402: the consensus report's 1-2 h overlap of subcutaneous and
+intravenous insulin), not at the order's daily slot; the daily schedule follows
+from the next day. Draws nothing.
 """
 
 from __future__ import annotations
@@ -16,6 +20,7 @@ from datetime import datetime
 from typing import Any
 
 from clinosim.countries import country_code
+from clinosim.fired_counters import count
 from clinosim.locale.i18n import t
 from clinosim.modules.metabolic.ketoacidosis_resolution import basal_regimen_entry
 from clinosim.modules.order.engine import protocol_medication_orders
@@ -36,8 +41,9 @@ def ketoacidosis_subcutaneous_orders(
     weight_kg: Callable[[], float],
 ) -> list[Order] | None:
     """The subcutaneous basal-insulin order(s) started at ``day_start`` of
-    hospital day ``day``; ``None`` when the protocol lists no basal entry for
-    ``country_key``. ``weight_kg`` is called only when the weight-based start
+    hospital day ``day``, first given at ``day_start`` (``administer_from`` with
+    ``first_dose_at_start``, Issue #4402); ``None`` when the protocol lists no
+    basal entry for ``country_key``. ``weight_kg`` is called only when the weight-based start
     dose is resolved (no home dose to resume). Draws nothing."""
     entry = basal_regimen_entry(protocol_drugs or {}, country_key)
     if entry is None:
@@ -61,4 +67,9 @@ def ketoacidosis_subcutaneous_orders(
         order.drug_id = str(entry.get("drug_id") or "")
         order.clinical_intent = t("order_intent.ketoacidosis_sc_transition", "en", day=day)
         order.clinical_intent_ja = t("order_intent.ketoacidosis_sc_transition", "ja", day=day)
+        # Issue #4402: the first dose at the transition, before the infusions
+        # end, whatever the daily slot of the order's frequency.
+        order.administer_from = day_start
+        order.first_dose_at_start = True
+    count("ketoacidosis.basal_first_dose.at_transition", len(basal))
     return basal
