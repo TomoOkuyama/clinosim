@@ -80,7 +80,12 @@ from clinosim.simulator._unknown_condition_thresholds import (
     UNK_WARD_CAPACITY_DEFAULT,
 )
 from clinosim.simulator.diagnosis_rules import unknown_condition_codes
-from clinosim.simulator.encounter_setup import attach_orders, encounter_diagnosis
+from clinosim.simulator.encounter_setup import (
+    attach_orders,
+    cut_open_stay_course_at_snapshot,
+    encounter_diagnosis,
+    snapshot_end_of_day,
+)
 from clinosim.simulator.hospital_ops import pick_ward, resolve_department
 from clinosim.types.clinical import ConditionEvent
 from clinosim.types.config import HealthcareSystemConfig, SimulatorConfig
@@ -389,8 +394,22 @@ def _simulate_unknown_condition(
         apply_vital_holds(mars_today, all_vitals, patient.baseline_vitals, all_orders)
         all_mars.extend(mars_today)
 
-    encounter.status = EncounterStatus.COMPLETED
-    encounter.discharge_datetime = admission_time + timedelta(days=target_los, hours=UNK_DISCHARGE_HOUR)
+    planned_discharge = admission_time + timedelta(days=target_los, hours=UNK_DISCHARGE_HOUR)
+    # Issue #4345 (AD-32): a stay whose planned discharge is after the snapshot is still open at it,
+    # as for a known disease (``inpatient._record_discharge``): in progress, no discharge, and nothing
+    # generated after the snapshot day.
+    snapshot_dt = snapshot_end_of_day(config.snapshot_date) if config is not None else None
+    if snapshot_dt is not None and planned_discharge > snapshot_dt:
+        encounter.status = EncounterStatus.IN_PROGRESS
+        encounter.discharge_datetime = None
+        all_orders = [o for o in all_orders if o.ordered_datetime <= snapshot_dt]
+        all_vitals = [v for v in all_vitals if v.timestamp <= snapshot_dt]
+        all_lab_results = [r for r in all_lab_results if r.result_datetime <= snapshot_dt]
+        all_mars = [m for m in all_mars if (m.actual_datetime or m.scheduled_datetime) <= snapshot_dt]
+        count("simulator.snapshot.unknown_condition_open_stay")
+    else:
+        encounter.status = EncounterStatus.COMPLETED
+        encounter.discharge_datetime = planned_discharge
 
     # The stay ends unresolved, or the workup finds something short of a
     # definitive diagnosis and a nonspecific code is assigned.
@@ -460,5 +479,13 @@ def _simulate_unknown_condition(
                 roster=roster,
             ),
         )
+        # Issue #4345: the cut of the stay's enricher outputs and course, as after the stage of a known disease
+        # (``inpatient._run_post_encounter_stage``).
+        if snapshot_dt is not None:
+            from clinosim.modules.hai import cut_at_snapshot
+
+            cut_at_snapshot(record, snapshot_dt)
+            if encounter.status == EncounterStatus.IN_PROGRESS:
+                cut_open_stay_course_at_snapshot(record, snapshot_dt)
 
     return record
