@@ -9,6 +9,9 @@ worktree per commit) and writes the fired counters of what it ran
       Generate every scenario of ``scenarios/`` (CIF, template
       narratives, FHIR R4), one output directory per scenario.
 
+      A ``stay_followup`` scenario follows one forced stay through its
+      write-back to the person and the outpatient visits after it.
+
   python tests/refactor_corpus/run_corpus.py cohort --counters FILE -- <clinosim simulate args>
       Run ``clinosim simulate`` in this process and write its counters.
 
@@ -65,6 +68,17 @@ SCENARIO_KEYS: dict[str, set[str]] = {
     "lipid_followup": _COMMON_KEYS
     | {"chronic_conditions", "statin", "statin_dose", "age", "panel_ldl", "visits", "profiles"},
     "ed_visit": _COMMON_KEYS | {"condition", "count", "patient", "visit_time"},
+    "stay_followup": _COMMON_KEYS
+    | {
+        "disease",
+        "severity",
+        "archetype",
+        "patient",
+        "followup_condition",
+        "post_discharge_days",
+        "followup_every_days",
+        "until",
+    },
 }
 DEFAULT_KEYS = {"countries"}
 _FILE_NAME = re.compile(r"^(?P<order>\d+)_(?P<id>[A-Za-z0-9_]+)\.yaml$")
@@ -389,6 +403,129 @@ def _ed_visit_dataset(scenario: dict[str, Any], country: str) -> Any:
     return CIFDataset(metadata=metadata, patients=records, hospital_roster=list(roster.members), hospital_config={})
 
 
+def _stay_followup_dataset(scenario: dict[str, Any], country: str) -> Any:
+    """One forced stay followed through what the forward loop does after it.
+
+    The steps are the simulator's own, in the forward loop's order: the
+    person's profile from the patient cache, the inpatient stay, the write-back
+    of the stay to the person (``_deactivate_to_layer1``: current medications,
+    held home medications), the post-discharge visit ``post_discharge_days``
+    after the discharge, then a chronic follow-up visit of
+    ``followup_condition`` every ``followup_every_days`` days up to ``until``.
+    Every visit takes its profile from the same cache keyed by the visit's
+    year, so a later year's profile is activated from the person the write-back
+    changed. Nothing here names the module that holds a rule."""
+    from datetime import date, timedelta
+
+    from clinosim import __version__, determinism
+    from clinosim.countries import lang_for
+    from clinosim.locale.i18n import t
+    from clinosim.locale.loader import load_chronic_followup, load_demographics
+    from clinosim.modules.disease.protocol import load_disease_protocol
+    from clinosim.modules.healthcare_system.loader import load_healthcare_config
+    from clinosim.modules.population.engine import PersonRecord
+    from clinosim.modules.staff.engine import generate_roster
+    from clinosim.simulator._forced_scenario_thresholds import (
+        FORCED_SCENARIO_EVENT_DATE,
+        FORCED_SCENARIO_SEVERITY_FRACTIONS,
+    )
+    from clinosim.simulator._setup import _activate_cached_person
+    from clinosim.simulator.enrichers import register_builtin_enrichers
+    from clinosim.simulator.helpers import _deactivate_to_layer1
+    from clinosim.simulator.inpatient import _simulate_patient
+    from clinosim.simulator.outpatient import _simulate_outpatient_visit
+    from clinosim.types.config import SimulatorConfig
+    from clinosim.types.output import CIFDataset, CIFMetadata, distinct_patient_count
+    from clinosim.types.population import LifeEvent
+
+    register_builtin_enrichers()
+    config = SimulatorConfig(random_seed=SEED, country=country)
+    rng = determinism.default_rng(SEED)
+    roster = generate_roster(config.hospital_scale, country, rng)
+    demo = load_demographics(country)
+    healthcare = load_healthcare_config(country)
+    followup_data = load_chronic_followup()
+    disease_id = scenario["disease"]
+    overrides = dict(scenario.get("patient") or {})
+    age, sex = int(overrides.get("age", 70)), str(overrides.get("sex", "M"))
+    person = PersonRecord(
+        person_id="CORPUS-STAY-0001",
+        household_id="HH-CORPUS-STAY-0001",
+        age=age,
+        sex=sex,
+        date_of_birth=date(FORCED_SCENARIO_EVENT_DATE.year - age, 1, 1),
+        family_name=t("module_text.test_family", lang_for(country)),
+        given_name=t("module_text.test_given", lang_for(country), n=1),
+        chronic_conditions=list(overrides.get("chronic_conditions", [])),
+    )
+    cache: dict[Any, Any] = {}
+    profile = _activate_cached_person(
+        person, as_of_year=FORCED_SCENARIO_EVENT_DATE.year, patient_cache=cache, master_seed=SEED, demo=demo
+    )
+    event = LifeEvent(
+        person_id=profile.patient_id,
+        event_type="forced",
+        timestamp=FORCED_SCENARIO_EVENT_DATE,
+        severity=FORCED_SCENARIO_SEVERITY_FRACTIONS[scenario.get("severity", "moderate")],
+        disease_id=disease_id,
+        requires_hospital=True,
+        condition_type="known_disease",
+    )
+    stay = _simulate_patient(
+        profile,
+        event,
+        disease_id,
+        load_disease_protocol(disease_id),
+        healthcare,
+        roster,
+        config,
+        rng,
+        forced_severity=scenario.get("severity"),
+        forced_archetype=scenario.get("archetype"),
+    )
+    records = [stay]
+    _deactivate_to_layer1(person, stay, disease_id, patient_cache=cache)
+    discharge = stay.encounters[0].discharge_datetime
+    assert discharge is not None, "the forced stay has no discharge"
+
+    def visit(visit_type: str, when: datetime, **kwargs: Any) -> None:
+        # The patient of the visit's year, from the cache the write-back synced.
+        patient = _activate_cached_person(
+            person, as_of_year=when.year, patient_cache=cache, master_seed=SEED, demo=demo
+        )
+        visit_rng = determinism.default_rng(SEED + len(records))
+        records.append(
+            _simulate_outpatient_visit(
+                patient, visit_type, when, roster, visit_rng, country=country, config=config, **kwargs
+            )
+        )
+
+    first = discharge + timedelta(days=int(scenario.get("post_discharge_days", 14)))
+    visit(
+        "post_discharge",
+        first,
+        followup_spec=dict(followup_data.get("_post_discharge", {})),
+        post_discharge_disease=disease_id,
+    )
+    code = scenario["followup_condition"]
+    every = timedelta(days=int(scenario["followup_every_days"]))
+    until = datetime.fromisoformat(str(scenario["until"]))
+    when = first + every
+    while when <= until:
+        visit("chronic_followup", when, chronic_code=code, followup_spec=followup_data[code])
+        when += every
+    metadata = CIFMetadata(
+        clinosim_version=__version__,
+        random_seed=SEED,
+        country=country,
+        hospital_scale=config.hospital_scale,
+        total_patients=distinct_patient_count(records),
+        total_records=len(records),
+        llm_mode="none",
+    )
+    return CIFDataset(metadata=metadata, patients=records, hospital_roster=list(roster.members), hospital_config={})
+
+
 def run_corpus(country: str, out: Path, scenarios: list[dict[str, Any]]) -> dict[str, Any]:
     """Generate every scenario of ``country``; returns the counters per scenario."""
     per_scenario: dict[str, dict[str, int] | None] = {}
@@ -409,6 +546,8 @@ def run_corpus(country: str, out: Path, scenarios: list[dict[str, Any]]) -> dict
             dataset = _ed_visit_dataset(scenario, country)
         elif kind == "lipid_followup":
             dataset = _lipid_followup_dataset(scenario, country)
+        elif kind == "stay_followup":
+            dataset = _stay_followup_dataset(scenario, country)
         else:
             dataset = _forced_dataset(scenario, country)
 
