@@ -115,10 +115,11 @@ class TestFileSeparation:
         - #3896: fidaxomicin (Dafclir tablets 200 mg, 6119001F1025) → 272.
         - #4297: +100 other strengths of the catalog drugs' tablets and capsules
           (yj_strengths.yaml, selected by the dose) → 372.
+        - #4297 (adult lamotrigine strengths): +2 → 374.
         """
         yj_n = len(_load(_YJ_FILE).get("codes") or {})
         hot7_n = len(_load(_HOT7_FILE).get("codes") or {})
-        assert yj_n == 372, f"yj.yaml YJ12 count expected 372, got {yj_n}"
+        assert yj_n == 374, f"yj.yaml YJ12 count expected 374, got {yj_n}"
         assert hot7_n == 0, f"hot7.yaml HOT7 count expected 0, got {hot7_n}"
 
 
