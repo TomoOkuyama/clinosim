@@ -2940,6 +2940,11 @@
 <td><code>fhir_r4/medications/medications.py::_apply_mr_stop_reason</code>, <code>stop_reasons_by_stopped_order</code></td>
 <td><code>tests/unit/output/test_medication_request_stop_reason_4300.py</code></td>
 </tr>
+<tr>
+<td>The planned VTE prophylaxis of a stay is decided by the prophylaxis module's own eligibility rule (Issue #4318): <code>prophylaxis.engine.dvt_prophylaxis_skip</code> over the patient's home medications and the stay's medication orders that are neither cancelled nor stopped (an anticoagulant a complication started is left out: it ends the prophylaxis) is read by the enricher over the final orders and by the planning check at the start of the stay (<code>daily_loop._planned_dvt_prophylaxis</code>) over the admission orders, so a stay on a therapeutic anticoagulation from admission (a heparin infusion) plans no prophylaxis and a bleed writes no hold marker for a prophylaxis that is never ordered. Draws nothing.</td>
+<td><code>modules/prophylaxis/engine.py::dvt_prophylaxis_skip</code>, <code>daily_loop.py::_planned_dvt_prophylaxis</code></td>
+<td><code>tests/unit/modules/prophylaxis/test_planned_prophylaxis_eligibility_4318.py</code></td>
+</tr>
 </tbody>
 </table>
 <h2 id="6-discharge-and-home-medications">6. Discharge and home medications<a class="headerlink" href="#6-discharge-and-home-medications" title="Permanent link">&para;</a></h2>

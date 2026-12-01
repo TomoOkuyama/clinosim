@@ -2940,6 +2940,11 @@
 <td><code>fhir_r4/medications/medications.py::_apply_mr_stop_reason</code>、<code>stop_reasons_by_stopped_order</code></td>
 <td><code>tests/unit/output/test_medication_request_stop_reason_4300.py</code></td>
 </tr>
+<tr>
+<td>入院の予定された VTE 予防投与は、予防投与モジュール自身の適格性規則で決める (Issue #4318): 常用薬と、取り消し・中止されていない入院の薬剤オーダー (合併症が始めた抗凝固薬は予防投与を終わらせるので除く) に対する <code>prophylaxis.engine.dvt_prophylaxis_skip</code> を、enricher は最終オーダーに対して、入院開始時の計画判定 (<code>daily_loop._planned_dvt_prophylaxis</code>) は入院時オーダーに対して読む。したがって入院時から治療量の抗凝固 (ヘパリン持続静注) を受ける入院は予防投与を計画せず、出血は出されない予防投与の保留マーカーを書かない。乱数は引かない。</td>
+<td><code>modules/prophylaxis/engine.py::dvt_prophylaxis_skip</code>、<code>daily_loop.py::_planned_dvt_prophylaxis</code></td>
+<td><code>tests/unit/modules/prophylaxis/test_planned_prophylaxis_eligibility_4318.py</code></td>
+</tr>
 </tbody>
 </table>
 <h2 id="6-退院処方と在宅薬">6. 退院処方と在宅薬<a class="headerlink" href="#6-退院処方と在宅薬" title="Permanent link">&para;</a></h2>
