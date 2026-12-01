@@ -205,7 +205,7 @@ registered with `register_builtin_enrichers`.
 | VTE prophylaxis | [`clinosim/modules/prophylaxis/engine.py`](../prophylaxis/engine.py) | `cockcroft_gault` (unguarded) for the enoxaparin renal dose (Issue #4136); `creatinine_series` and `dose_periods` for its dose tiers (Issue #4200). |
 | Narrative | [`clinosim/modules/document/narrative/`](../document/narrative/README.md) | `*_from_records` gates of the discharge instructions and the nursing discharge line. |
 | Discharge criteria | [`clinical_course/discharge_criteria.py`](../clinical_course/discharge_criteria.py) | The unresolved-findings entry of `DISCHARGE_CRITERIA` (`findings_unresolved_blocks_release`, `findings_unresolved_keeps_at_ceiling`, Issue #4142). |
-| Daily-loop placement | [`clinosim/simulator/daily_loop.py`](../../simulator/daily_loop.py) | `has_renal_dose_rule` and `apply_renal_dose_at_placement` when the daily loop places an antibiotic (`_decide_renal_dose`, Issue #4179). |
+| Daily-loop placement | [`clinosim/simulator/daily_loop.py`](../../simulator/daily_loop.py) | `has_renal_dose_rule` and `apply_renal_dose_at_placement` when the daily loop places an antibiotic (`_decide_dose_at_placement`, Issue #4179). |
 | Placement of every order | [`clinosim/modules/order/renal_placement.py`](../order/renal_placement.py) | `has_renal_dose_rule`, `apply_renal_dose_at_placement` and `keeps_first_dose` for every placed order (`decide_renal_dose_at_placement`, Issue #4179). |
 | Renal dose review | [`clinosim/modules/order/renal_placement.py`](../order/renal_placement.py) | `review_renal_dose` for each running order once a later creatinine is resulted (`renal_dose_changes`, called by `simulator/daily_loop.py::_review_renal_doses`, Issue #4316). |
 
