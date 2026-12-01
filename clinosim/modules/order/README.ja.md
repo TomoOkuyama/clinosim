@@ -105,9 +105,10 @@ encounter builder が
 経口毎日 chemo (Capecitabine、Tamoxifen、Anastrozole、Bicalutamide)
 は従来通り `chronic_medications.yaml` 経由の常用薬 path を流れる —
 これらは日常常用薬であって cycle 薬ではない。MR / MAR は投与日に
-`intent="order"` / `status="completed"` を付与する。FOLFOX の 46 時間
-5-FU 持続投与のような複日 infusion 薬の per-day record 展開は follow-up
-slice。
+`intent="order"` / `status="completed"` を付与する。部分に分けて投与する薬は部分ごとの
+項目とし、FOLFOX のフルオロウラシルは急速静注と 46 時間持続静注 (受診中のポンプ接続から
+46 時間後までの単回オーダー、開始時刻に記録し、FHIR では 46 時間の `effectivePeriod`)、
+BCG は国でコードされた製品の 1 バイアル (Issue #4348)。
 `administration: oral` の regimen (Temozolomide) は投与 Procedure も投与 record も持たず、
 細胞傷害性 regimen の `pretreatment_labs: [CBC]` は投与前に結果が出る血算を order する
 (Issue #3568)。目標 AUC (「AUC5」) で書かれたカルボプラチンは、CarboPem が投与前に採る

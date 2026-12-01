@@ -72,9 +72,9 @@ def test_a_central_line_infusion_reads_whole_without_a_repeated_strength() -> No
     assert old == ja
 
 
-def test_the_bcg_dose_reads_in_japanese() -> None:
-    ja = localize_dose_text("1 vial (81mg TICE / 27mg Connaught)", "ja")
-    assert ja == "1バイアル（TICE株 81mg または Connaught株 27mg）"
+def test_the_fluorouracil_infusion_dose_reads_in_japanese() -> None:
+    # Issue #4348: the 46-hour infusion is its own order.
+    assert localize_dose_text("2400mg/m2 over 46h", "ja") == "2400mg/m² 46時間持続静注"
 
 
 def test_the_hypertonic_saline_protocol_dose_does_not_repeat_the_strength() -> None:

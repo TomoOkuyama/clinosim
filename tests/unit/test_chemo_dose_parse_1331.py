@@ -60,21 +60,15 @@ def test_auc_dose_unparseable_returns_no_dose():
     assert "dose_quantity" not in r
 
 
-def test_vial_dose_unparseable_returns_no_dose():
-    # BCG "1 vial (81mg TICE / 27mg Connaught)" — the parser DOES pick
-    # up the first mg-quantity, but that's an acceptable graceful
-    # degradation (the ``81mg`` refers to the TICE vial content, not a
-    # scalar patient dose). The important guarantee here is that no
-    # exception is raised.
-    r = parse_dose_string("1 vial (81mg TICE / 27mg Connaught)")
-    # Just confirm it doesn't crash; content is not asserted.
-    assert isinstance(r, dict)
+def test_a_vial_count_is_a_dose():
+    # Issue #4348: BCG is dosed as one vial of the product (TICE BCG label).
+    r = parse_dose_string("1 vial")
+    assert (r["dose_quantity"], r["dose_unit"]) == (1.0, "vial")
 
 
-def test_compound_dose_string_matches_first_component():
-    # 5-FU "400mg/m2 bolus + 2400mg/m2/46h" — the first component
-    # (bolus 400mg/m2) is captured; the 46h infusion component is
-    # not scalar-representable.
-    r = parse_dose_string("400mg/m2 bolus + 2400mg/m2/46h")
-    assert r["dose_quantity"] == 400.0
-    assert r["dose_unit"] == "mg/m2"
+def test_the_fluorouracil_parts_parse_separately():
+    # Issue #4348: the FOLFOX bolus and the 46-hour infusion are two entries;
+    # a regimen dose text states one amount (test_chemo_regimen_dose_texts_4348).
+    assert parse_dose_string("400mg/m2 bolus")["dose_quantity"] == 400.0
+    r = parse_dose_string("2400mg/m2 over 46h")
+    assert (r["dose_quantity"], r["dose_unit"]) == (2400.0, "mg/m2")

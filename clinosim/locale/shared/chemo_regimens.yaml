@@ -21,9 +21,11 @@
 # ---------------------------------------------------------------------------
 # Regimen library. Each regimen names its cycle interval (days), the number
 # of cycles in a typical course, and the drugs administered on Day 1 of the
-# cycle. Drugs infused on Days 2+ of the same cycle (e.g. FOLFOX's 46-h
-# 5-FU infusion) are represented as a single Day-1 entry — the MedicationAdmin
-# slice will expand them into per-day records.
+# cycle. A drug infused over Days 1-3 of the cycle (FOLFOX's 46-h 5-FU
+# infusion) is an entry with ``infusion_hours``: one administration started at
+# the visit that runs that long (Issue #4348). Each ``dose`` (and each
+# ``locale_dose`` value) states one amount: the structured dose is parsed from
+# it (tests/unit/locale/test_chemo_regimen_dose_texts_4348.py).
 # ``contains_drug_classes`` on each regimen exposes the drug classes an
 # active regimen represents so the chronic-med sampler
 # (`patient/activator.derive_home_medications`) can gate mutually-
@@ -45,7 +47,15 @@ regimens:
     cycle_orders:
       - {drug_id: oxaliplatin,  dose: "85mg/m2",                        route: "IV"}
       - {drug_id: leucovorin,   dose: "400mg/m2",                       route: "IV"}
-      - {drug_id: fluorouracil, dose: "400mg/m2 bolus + 2400mg/m2/46h", route: "IV"}
+      # Fluorouracil is given in two parts, each its own order and administration
+      # (Issue #4348): the bolus, then the 46-hour infusion through an ambulatory
+      # pump connected at the visit (``infusion_hours``: the infusion runs that
+      # long from its start). Fluorouracil US label (Xiromed, DailyMed set id
+      # 19735014-c6fb-0a05-c330-2e9389c71216), 2.2: "400 mg/m 2 by intravenous
+      # bolus on Day 1, followed by 2400 mg/m 2 to 3000 mg/m 2 intravenously as a
+      # continuous infusion over 46 hours every two weeks."
+      - {drug_id: fluorouracil, dose: "400mg/m2 bolus",     route: "IV"}
+      - {drug_id: fluorouracil, dose: "2400mg/m2 over 46h", route: "IV", infusion_hours: 46}
   CarboPem:                              # lung adjuvant / advanced
     administration: iv
     # Carboplatin is written as a target AUC and given as the Calvert dose for
@@ -106,7 +116,21 @@ regimens:
       # this entry stays on the legacy drug/drug_ja fields. The
       # dual-path resolver carries it transparently; a dedicated
       # vaccine-code catalog follow-up will register BCG properly.
-      - {drug: "BCG", dose: "1 vial (81mg TICE / 27mg Connaught)", route: "intravesical"}
+      #
+      # The dose is one vial of the product the country codes (Issue #4348);
+      # ``locale_dose`` is the dose of a country whose product states it in mg.
+      #   US: TICE BCG (RxNorm 221050). US label (DailyMed set id
+      #     c9b74876-e665-442b-87ad-b7333bc9a67a), Dosage and Administration: "The
+      #     dose for the intravesical treatment of carcinoma in situ and for the
+      #     prophylaxis of recurrent papillary tumors consists of 1 vial of TICE
+      #     BCG suspended in 50 mL preservative-free saline"; How Supplied: "Each
+      #     vial contains 1 to 8 x 10^8 CFU, which is equivalent to approximately
+      #     50 mg (wet weight)".
+      #   JP: イムノブラダー膀注用80mg (YJ 6391700X4026). PMDA 添付文書 (2026年8月改訂
+      #     第4版) 6. 用法及び用量: 「通常、本品1本（80mg）に添付の溶剤（日本薬局方生理
+      #     食塩液）2mLを加え40mg/mLの懸濁液とする」「通常80mgのBCGを含有している希釈液を
+      #     同カテーテルより膀胱内にできるだけゆっくりと注入し」.
+      - {drug: "BCG", dose: "1 vial", locale_dose: {JP: "80mg"}, route: "intravesical"}
   Temozolomide_stupp:                    # glioblastoma adjuvant (Stupp EORTC 22981)
     # Adjuvant Temozolomide 150-200 mg/m2 PO daily × 5 days q28d × 6 cycles
     # after concurrent chemoradiation. Sim emits one Day-1 chemo_visit per

@@ -57,6 +57,20 @@ def _calvert_amount(
     return calvert_dose(auc, crcl), "mg"
 
 
+def _timed_infusion(order: Order, start: datetime, hours: float) -> None:
+    """Make ``order`` one infusion that runs ``hours`` from ``start`` (Issue
+    #4348, FOLFOX's 46-hour fluorouracil through an ambulatory pump): a one-time
+    order given from ``start`` until ``start + hours``, when it ends. The pump
+    is connected during the visit, so the administration is charted at its
+    start, within the visit; the infusion runs on after the visit ends. Draws
+    no randomness."""
+    order.single_dose = True
+    order.administer_from = start
+    order.administer_until = start + timedelta(hours=hours)
+    order.end_datetime = order.administer_until
+    count("outpatient.chemo_cycle.timed_infusion")
+
+
 def chemo_cycle(
     patient: PatientProfile,
     spec: dict,
@@ -154,7 +168,9 @@ def chemo_cycle(
                 _drug_ja = drug_display(_drug_name, "ja") or _drug_name
             if not _drug_name:
                 continue
-            _dose = str(_drug.get("dose") or "")
+            # Issue #4348: a country whose product states the dose in mg has its
+            # own dose (BCG: one 80 mg vial of the JP product).
+            _dose = str((_drug.get("locale_dose") or {}).get(country.upper()) or _drug.get("dose") or "")
             _route = str(_drug.get("route") or "IV")
             _order_id = f"ORD-{encounter.encounter_id}-CHEMO-M{_i:02d}"
             _admin_time = _chemo_start + timedelta(minutes=_i * 5)  # stagger 5-min per drug
@@ -185,14 +201,13 @@ def chemo_cycle(
             )
             # Issue #1331: also populate structured dose_quantity /
             # dose_unit from the ``chemo_regimens.yaml`` dose string
-            # (e.g. "85mg/m2" → 85 + "mg/m2"). Falls silently through
-            # for dose strings the parser cannot handle (Carboplatin
-            # "AUC5", 5-FU compound "400mg/m2 bolus + 2400mg/m2/46h",
-            # BCG "1 vial ..."), so those keep the pre-1331 text-only
-            # emit — no regression for un-parseable doses. The FHIR
-            # emit path picks up ``doseQuantity`` from these fields
+            # (e.g. "85mg/m2" → 85 + "mg/m2", "1 vial" → 1 vial). A target AUC
+            # ("AUC5") is not parsed; it is given as the Calvert dose below.
+            # The FHIR emit path picks up ``doseQuantity`` from these fields
             # via ``clinosim.codes.ucum.ucum_quantity``.
             enrich_medication_order(_order, dose_str=_dose)
+            if _drug.get("infusion_hours"):
+                _timed_infusion(_order, _admin_time, float(_drug["infusion_hours"]))
             orders.append(_order)
             # Issue #2750: the administration records the absolute amount given
             # (per-m² dose x body surface area); the order keeps the prescribed dose.
