@@ -38,13 +38,30 @@ readmission_eligible: true
 #     "Educate the patient before discharge about which medications to restart
 #     and when" -> the restart is a decision communicated at discharge, not
 #     stated by a rule here; the drugs stay off the discharge prescription.
+# Issue #4350: `resume` restarts a held home drug after the discharge.
+# `when: renal_recovered` (metformin, ACE inhibitors, ARBs): at the
+# post-discharge visit (the creatinine recheck the discharge instruction
+# `aki_recheck` announces) or a visit that renews prescriptions, whose
+# creatinine is below 1.5 times the stay's lowest creatinine, so that the KDIGO
+# AKI definition (recommendation 2.1.1, "Increase in SCr to >=1.5 times
+# baseline"; aki_response.yaml `ratio`) is no longer met, unless the discharge's
+# renal hold rule still withholds the drug at the visit's renal function.
+# `when: never` (NSAIDs): the drug stays stopped. KDIGO 2012, re-read in full
+# text on 2026-12-02, gives no restart criterion for these drugs (its text
+# names a restart only for renal replacement therapy) and asks for an
+# evaluation "3 months after AKI for resolution, new onset, or worsening of
+# pre-existing CKD" (recommendation 2.3.4); the restart at the first creatinine
+# that no longer meets the definition is therefore a clinosim modelling choice,
+# not a guideline rule.
 medication_holds:
   - drugs: ["Metformin"]
     reason: "AKI — lactic acidosis risk, renal clearance impaired"
     applies_at_discharge: true
+    resume: {when: renal_recovered}
   - drugs: ["Celecoxib", "Ibuprofen", "Naproxen", "Diclofenac", "Loxoprofen", "Meloxicam", "Ketorolac", "Indomethacin"]
     reason: "AKI — NSAIDs contraindicated in renal impairment (afferent arteriolar vasoconstriction)"
     applies_at_discharge: true
+    resume: {when: never}
   # Issue #1335 (META #1392 Cluster A part 3): ACE-I / ARB block efferent
   # arteriolar tone and worsen intraglomerular hemodynamics in AKI. The
   # reasons cite KDIGO 2012 Chapter 3.2 (discontinuation of all potentially
@@ -56,9 +73,11 @@ medication_holds:
   - drugs: ["Enalapril", "Lisinopril", "Captopril", "Ramipril", "Perindopril", "Benazepril"]
     reason: "AKI — ACE-I blocks efferent arteriolar tone, worsens renal hemodynamics (KDIGO 2012, Chapter 3.2)"
     applies_at_discharge: true
+    resume: {when: renal_recovered}
   - drugs: ["Losartan", "Valsartan", "Candesartan", "Olmesartan", "Telmisartan", "Irbesartan", "Azilsartan"]
     reason: "AKI — ARB same efferent-arteriole mechanism as ACE-I (KDIGO 2012, Chapter 3.2)"
     applies_at_discharge: true
+    resume: {when: renal_recovered}
 
 icd_codes:
   primary: "N17.9"  # Acute kidney failure, unspecified

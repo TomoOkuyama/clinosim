@@ -35,7 +35,15 @@ from clinosim.modules.disease.protocol import (
 from clinosim.modules.population.engine import HospitalizationSummary, LifeEvent
 from clinosim.types.clinical import PhysiologicalState
 from clinosim.types.output import CIFPatientRecord
-from clinosim.types.patient import BLEED_HOLD_REASON, RENAL_HOLD_REASON, HeldMedication, HomeMedication, PatientProfile
+from clinosim.types.patient import (
+    AKI_HOLD_REASON,
+    BLEED_HOLD_REASON,
+    RENAL_HOLD_REASON,
+    RESUME_WHEN_RENAL_RECOVERED,
+    HeldMedication,
+    HomeMedication,
+    PatientProfile,
+)
 
 __all__ = [
     "DiseaseProtocol",
@@ -222,9 +230,14 @@ def _note_held_medications(person: Any, record: CIFPatientRecord, disease_id: st
     without a protocol file holds nothing. A home medication the discharge
     withheld for renal function is recorded the same way with the reason
     ``RENAL_HOLD_REASON`` and the logged reason text (Issue #4331,
-    ``_renal_withheld_home_medications``), and one it left off because an
+    ``_renal_withheld_home_medications``), one it left off because an
     intracranial bleed of the stay held it with ``BLEED_HOLD_REASON`` (Issue
-    #4337, ``_bleed_withheld_home_medications``). Draws nothing."""
+    #4337, ``_bleed_withheld_home_medications``), and one the discharge held
+    because the final creatinine still met the acute kidney injury definition
+    with the reason ``AKI_HOLD_REASON`` (Issue #4350,
+    ``_aki_held_home_medications``). A hold of this stay whose restart rule
+    reads the renal recovery carries the stay's lowest creatinine
+    (``_note_baseline_creatinine``). Draws nothing."""
     from clinosim.codes.drugs import drug_key
     from clinosim.modules.disease.discharge_holds import held_drug_keys, held_home_medications
 
@@ -261,6 +274,7 @@ def _note_held_medications(person: Any, record: CIFPatientRecord, disease_id: st
     for reason, counter, withheld in (
         (RENAL_HOLD_REASON, "held_medication.recorded.renal", _renal_withheld_home_medications(record, prescribed)),
         (BLEED_HOLD_REASON, "held_medication.recorded.bleed", _bleed_withheld_home_medications(record, prescribed)),
+        (AKI_HOLD_REASON, "held_medication.recorded.aki", _aki_held_home_medications(record, prescribed)),
     ):
         for med, entry in withheld:
             if drug_key(med.drug_name) in open_keys:
@@ -278,6 +292,24 @@ def _note_held_medications(person: Any, record: CIFPatientRecord, disease_id: st
             )
             open_keys.add(drug_key(med.drug_name))
             count(counter)
+    _note_baseline_creatinine(person.held_medications, enc.encounter_id, record.lab_results)
+
+
+def _note_baseline_creatinine(holds: list[HeldMedication], encounter_id: str, results: list[Any]) -> None:
+    """Issue #4350: give each hold the stay ``encounter_id`` recorded whose
+    restart rule reads the renal recovery (``RESUME_WHEN_RENAL_RECOVERED``)
+    the stay's lowest creatinine (``renal.aki_response.stay_baseline_creatinine``),
+    the baseline the AKI definition is read against at a later visit. Draws
+    nothing."""
+    from clinosim.modules.disease.discharge_holds import resume_rule
+    from clinosim.modules.renal.aki_response import stay_baseline_creatinine
+
+    for hold in holds:
+        if hold.encounter_id != encounter_id or hold.ended_on is not None or hold.baseline_creatinine is not None:
+            continue
+        rule = resume_rule(hold)
+        if rule is not None and rule.when == RESUME_WHEN_RENAL_RECOVERED:
+            hold.baseline_creatinine = stay_baseline_creatinine(results or [])
 
 
 def _logged_home_medication_holds(
@@ -343,6 +375,20 @@ def _renal_withheld_home_medications(record: CIFPatientRecord, prescribed: list[
             entry.verdict.rule_id == DISCHARGE_RENAL_WITHHOLD_RULE or entry.active_conflict == renal_impairment
         ),
     )
+
+
+def _aki_held_home_medications(record: CIFPatientRecord, prescribed: list[str]) -> list[tuple[Any, Any]]:
+    """Issue #4350: the home medications at admission that the stay's
+    discharge prescription held because the final creatinine still met the
+    acute kidney injury definition (``discharge_rx._aki_hold``, logged with the
+    AKI course's reason of ``renal/reference_data/aki_response.yaml``), and not
+    on the prescription; each with its logged hold, as
+    :func:`_renal_withheld_home_medications` returns them."""
+    from clinosim.locale.loader import hold_reason_display
+    from clinosim.modules.renal.aki_response import aki_response_rules
+
+    aki_reason = hold_reason_display(aki_response_rules().reason, "en")
+    return _logged_home_medication_holds(record, prescribed, lambda entry: entry.active_conflict == aki_reason)
 
 
 def _deactivate_to_layer1(

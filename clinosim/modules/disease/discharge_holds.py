@@ -7,7 +7,8 @@ identity; :func:`held_home_medications` names the home medications it kept off
 a discharge prescription. The simulator's write-back of the stay records them
 as held medications and the discharge documents name them, from this one
 function. :func:`resumption_due` is the restart rule of such a hold (an
-entry's ``resume`` block, Issue #4288), applied by the outpatient renewal.
+entry's ``resume`` block, Issue #4288; a renal-recovery condition for the
+holds of an acute kidney injury, Issue #4350), applied at an outpatient visit.
 Draws nothing.
 """
 
@@ -88,24 +89,60 @@ def hold_resume_rule(protocol: Any, drug_name: str) -> HoldResumeSpec | None:
     return None
 
 
-def resumption_due(hold: Any, visit_day: date, chronic_conditions: Iterable[Any]) -> bool:
-    """Whether an outpatient visit on ``visit_day`` restarts the held home
-    medication ``hold`` (``HeldMedication`` or dict, Issue #4288): the hold is
-    open, the protocol of its ``reason`` (the holding disease id) gives its
-    drug a ``resume`` rule, the patient has a chronic condition of the rule's
-    ``indication`` group, and ``visit_day`` is at least ``after_days`` after the
-    first day of the stay (``admitted_on``; the discharge day ``held_on`` when
-    the stay's start is not recorded)."""
+def resume_rule(hold: Any) -> HoldResumeSpec | None:
+    """The restart rule of the held medication ``hold`` (``HeldMedication`` or
+    dict): for a protocol hold (``reason`` a disease id) the ``resume`` block of
+    the protocol's discharge hold of its drug (:func:`hold_resume_rule`); for
+    a hold of the acute kidney injury course (``AKI_HOLD_REASON``, Issue
+    #4350) the ``resume`` block of ``renal/reference_data/aki_response.yaml``
+    for its drug (``renal.aki_response.aki_hold_resume_when``); ``None``
+    otherwise (a renal hold is re-evaluated by the discharge's renal rules)."""
     from clinosim.modules.disease import known_disease_ids
     from clinosim.modules.disease.protocol import load_disease_protocol
+    from clinosim.types.patient import AKI_HOLD_REASON
 
     reason = str(_o(hold, "reason", "") or "")
-    if _o(hold, "ended_on", None) is not None or reason not in known_disease_ids():
-        return False
     drug = str(_o(_o(hold, "medication", None), "drug_name", "") or "")
-    rule = hold_resume_rule(load_disease_protocol(reason), drug)
+    if reason == AKI_HOLD_REASON:
+        from clinosim.modules.renal.aki_response import aki_hold_resume_when
+
+        return HoldResumeSpec(when=aki_hold_resume_when(drug)) if drug else None
+    if reason not in known_disease_ids():
+        return None
+    return hold_resume_rule(load_disease_protocol(reason), drug)
+
+
+def resumption_due(hold: Any, visit_day: date, chronic_conditions: Iterable[Any], *, creatinine: float | None) -> bool:
+    """Whether an outpatient visit on ``visit_day`` restarts the held home
+    medication ``hold`` (``HeldMedication`` or dict, Issue #4288): the hold is
+    open and its restart rule (:func:`resume_rule`) is met.
+
+    - ``after_days`` with ``indication``: the patient has a chronic condition
+      of the ``indication`` group and ``visit_day`` is at least ``after_days``
+      after the first day of the stay (``admitted_on``; the discharge day
+      ``held_on`` when the stay's start is not recorded).
+    - ``when: renal_recovered`` (Issue #4350): the visit resulted a
+      ``creatinine`` (mg/dL) that no longer meets the acute kidney injury
+      definition against the hold's ``baseline_creatinine``
+      (``renal.aki_response.renal_recovered``). Without either value the hold
+      stays open.
+    - ``when: never``: never due."""
+    from clinosim.types.patient import RESUME_WHEN_RENAL_RECOVERED
+
+    if _o(hold, "ended_on", None) is not None:
+        return False
+    rule = resume_rule(hold)
+    if rule is None:
+        return False
+    if rule.when is not None:
+        baseline = _o(hold, "baseline_creatinine", None)
+        if rule.when != RESUME_WHEN_RENAL_RECOVERED or creatinine is None or baseline is None:
+            return False
+        from clinosim.modules.renal.aki_response import renal_recovered
+
+        return renal_recovered(float(creatinine), float(baseline))
     start = _o(hold, "admitted_on", None) or _o(hold, "held_on", None)
-    if rule is None or start is None:
+    if start is None or rule.indication is None or rule.after_days is None:
         return False
     group = concept_group(rule.indication)
     if not any(group.contains(code) for code in iter_chronic_codes(chronic_conditions)):

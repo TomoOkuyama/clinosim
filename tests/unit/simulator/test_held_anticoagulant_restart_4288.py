@@ -107,7 +107,14 @@ def test_a_visit_that_renews_no_prescription_restarts_nothing(patient_factory) -
     enc = Encounter(encounter_id="E", patient_id=patient.patient_id, encounter_type=EncounterType.OUTPATIENT)
     assert (
         _renewal_prescription(
-            patient, {}, enc, datetime(2025, 12, 1, 10), lab_results=(), renal_function=None, country="US"
+            patient,
+            {},
+            enc,
+            datetime(2025, 12, 1, 10),
+            lab_results=(),
+            renal_function=None,
+            country="US",
+            post_discharge=False,
         )
         is None
     )

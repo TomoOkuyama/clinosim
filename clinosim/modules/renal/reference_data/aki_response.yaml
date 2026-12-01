@@ -132,3 +132,31 @@ lactate_hold:
   hold_at_or_above_mmol_l: 4.0
   hold_drugs: [metformin]
   reason: "Lactate at or above the threshold: metformin held (lactic acidosis risk)"
+# The restart of a home medication the AKI course held at discharge (Issue
+# #4350). The write-back of the stay records such a drug as a held medication
+# (reason `aki`) with the stay's lowest creatinine as its baseline; the
+# post-discharge visit (the recheck `aki_recheck` announces) and every visit
+# that renews prescriptions read the visit's creatinine against it. `when`
+# uses the vocabulary of a protocol hold's `resume` block:
+#   - renal_recovered: restart at a visit whose creatinine is below `ratio`
+#     times the baseline, so that the AKI definition above is no longer met,
+#     unless the discharge's renal hold rule still withholds the drug at the
+#     visit's renal function; a visit without a creatinine keeps the hold.
+#   - never: the drugs of `stopped_classes` stay stopped (the NSAIDs; no
+#     source read supports restarting an NSAID after AKI).
+# Source read in full text on 2026-12-02: KDIGO Clinical Practice Guideline
+# for Acute Kidney Injury, Kidney Int Suppl 2012;2:1-138
+# (https://kdigo.org/wp-content/uploads/2016/10/KDIGO-2012-AKI-Guideline-English.pdf).
+# Recommendation 2.1.1: AKI is an "Increase in SCr to >=1.5 times baseline,
+# which is known or presumed to have occurred within the prior 7 days".
+# Recommendation 2.3.4: "Evaluate patients 3 months after AKI for resolution,
+# new onset, or worsening of pre-existing CKD. (Not Graded)". Chapter 3.2
+# names "discontinuation of all potentially nephrotoxic drugs, and dose
+# adaptation of drugs excreted by the kidneys to the patient's renal
+# function". The guideline gives no criterion for restarting these drugs (its
+# text names a restart only for renal replacement therapy), so restarting at
+# the first creatinine that no longer meets the definition is a clinosim
+# modelling choice, not a guideline rule.
+resume:
+  when: renal_recovered
+  stopped_classes: [nsaid]
