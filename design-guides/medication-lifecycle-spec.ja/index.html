@@ -2532,9 +2532,9 @@
 <td><code>tests/unit/modules/observation/test_af_ventricular_rate_3274.py</code></td>
 </tr>
 <tr>
-<td>保留規則は入院時・投与時・退院時で一つの出所から読む(薬剤ごとの腎機能対応、バイタルの保留条件、メトホルミンの腎機能閾値)。入院時、<code>hold</code> の腎薬(NSAID、アレンドロン酸)は、静的な腎予備能にかかわらず、入院時にすでに腎機能が低下している(CKD の診断または現在の腎機能低下)場合に保留して記録する。予備能は <code>reduce</code> の注記だけを左右する。</td>
+<td>保留規則は入院時・投与時・退院時で一つの出所から読む(薬剤ごとの腎機能対応、バイタルの保留条件、メトホルミンの腎機能閾値)。入院時、<code>hold</code> の腎薬(NSAID、アレンドロン酸)は、静的な腎予備能にかかわらず、入院時にすでに腎機能が低下している(CKD の診断または現在の腎機能低下)場合に保留して記録する。<code>reduce</code> の薬剤 (ACE 阻害薬、ARB、エノキサパリン) は在宅での用量のままオーダーし、指示目的に用量の変更を書かない (Issue #4307)。読んだ添付文書は初回量だけを調整しており、静的な腎予備能は何も決めない。</td>
 <td><code>modules/drug_safety/admission_holds.py</code>(<code>renal_medication_rules</code>, <code>metformin_admission_hold_threshold</code>)、<code>modules/drug_safety/vital_holds.py</code>(<code>mar_vital_hold_reason</code>)、<code>discharge_rx.py::renal_hold_drugs</code>。データ <code>modules/drug_safety/reference_data/renal_medication_rules.yaml</code>, <code>locale/shared/chronic_medications.yaml</code></td>
-<td><code>tests/unit/test_hold_rules_one_source_2296.py</code>, <code>tests/unit/test_medication_holds_acute_illness_1335.py</code></td>
+<td><code>tests/unit/test_hold_rules_one_source_2296.py</code>, <code>tests/unit/test_medication_holds_acute_illness_1335.py</code>, <code>tests/unit/simulator/test_home_renal_reduce_4307.py</code></td>
 </tr>
 <tr>
 <td>疾患プロトコルの <code>medication_holds</code> は <code>applies_at_discharge: true</code> の項目だけ退院時にも適用する(既定は入院中のみ)。退院時の保留は、最終的な退院処方に含まれない薬剤についてだけ、退院日時で記録する。</td>
