@@ -91,6 +91,7 @@ from clinosim.modules.order.engine import (
     place_imaging_orders,
     protocol_drug_order_code,
     protocol_drug_order_code_system,
+    regimen_order_name,
     repeats_order,
 )
 from clinosim.modules.order.maintenance_iv_fluid import (
@@ -1030,7 +1031,7 @@ def _start_archetype_treatments(stay: _Stay, run: _Run, day: int, mod: dict) -> 
             # canonical treatment_classifier (single source of
             # truth; J5 pattern prevention — this was C4-28's
             # RM-6b sibling gap in).
-            display = f"{drug} {med.get('dose', '')}".strip()
+            display = regimen_order_name(drug, med.get("dose", ""))
             order_type = classify_encounter_treatment(drug)
             if order_type == OrderType.MEDICATION:
                 order_id = f"ORD-{encounter_id}-START-D{day}-{sanitize_id_token(drug, 8)}"
@@ -1426,7 +1427,7 @@ def _start_vasopressor_for_hypotension(stay: _Stay, run: _Run, day: int, vitals_
         order_type=OrderType.MEDICATION,
         order_code=protocol_drug_order_code(entry, stay.country_key),
         order_code_system=protocol_drug_order_code_system(entry, stay.country_key),
-        display_name=f"{drug_name} {dose}".strip(),
+        display_name=regimen_order_name(drug_name, dose),
         urgency="urgent",
         clinical_intent=t("order_intent.vasopressor_for_hypotension", "en", day=day, target=target),
         clinical_intent_ja=t("order_intent.vasopressor_for_hypotension", "ja", day=day, target=target),
@@ -1625,7 +1626,7 @@ def _escalate_treatment(stay: _Stay, run: _Run, day: int) -> None:
             order_type=classify_escalation_treatment(esc_drug),
             order_code=protocol_drug_order_code(esc_drug, country_key),
             order_code_system=protocol_drug_order_code_system(esc_drug, country_key),
-            display_name=f"{drug_name} {dose}".strip(),
+            display_name=regimen_order_name(drug_name, dose),
             urgency="urgent",
             clinical_intent=t("order_intent.escalation", "en", day=day, drug=drug_name, indication=indication),
             # Issue #871: JA display for JP SR reasonCode.text.
@@ -1653,9 +1654,7 @@ def _escalate_treatment(stay: _Stay, run: _Run, day: int) -> None:
         # (the day's archetype change ordered it already) changes nothing and
         # is not written. The probability draw above is taken either way.
         # Compared as placed, its renal dose decided like the running order's (Issue #4179).
-        _decide_dose_at_placement(stay, run, order)
-        running = running_order(run.orders, order.drug_id or drug_name)
-        if order.order_type == OrderType.MEDICATION and running is not None and repeats_order(order, running):
+        if _repeats_running_order(stay, run, order, drug_name):
             count("escalation.repeat_of_running_order_skipped")
             continue
         # Issue #4177: gated when placed, before a dose of it is charted.
