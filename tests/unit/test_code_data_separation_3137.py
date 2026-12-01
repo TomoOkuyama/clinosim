@@ -81,8 +81,9 @@ def _baseline_of(root: Path) -> dict:
 def test_the_stored_totals_reproduce_the_counts_before_the_format_change() -> None:
     # Totals per rule measured on the per-file baseline this format replaced
     # (numeric literals 165; 164 since the administration de-duplication of the
-    # FHIR export was removed, Issue #4106).
-    assert cds.load_baseline()["totals"] == {"country_branches": 35, "numeric_literals": 164}
+    # FHIR export was removed, Issue #4106; 163 since the outpatient atrial
+    # fibrillation note reads its INR range from the table, Issue #4372).
+    assert cds.load_baseline()["totals"] == {"country_branches": 35, "numeric_literals": 163}
     assert cds.totals(cds.current_scan()) == cds.load_baseline()["totals"]
 
 

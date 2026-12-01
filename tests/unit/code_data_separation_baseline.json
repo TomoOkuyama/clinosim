@@ -43,8 +43,6 @@
       "numeric_literals::_FallbackArchetypes._probabilities_sum_to_one::abs(total - 1.0) > 1e-06": 1,
       "numeric_literals::_Organism._sir_triples::len(triple) != 3": 1,
       "numeric_literals::_ResourceRule._three_levels::len(levels) != 3": 1,
-      "numeric_literals::_admin_hours_from_frequency::freq_per_day <= 8": 1,
-      "numeric_literals::_admin_hours_from_frequency::freq_per_day >= 12": 1,
       "numeric_literals::_altered_consciousness_for_encounter::gcs < 13": 1,
       "numeric_literals::_append_tz_if_missing::len(s) >= 5": 1,
       "numeric_literals::_append_tz_if_missing::len(s) >= 6": 1,
@@ -62,7 +60,6 @@
       "numeric_literals::_check_vital_ranges::vs.spo2 > 100.1": 1,
       "numeric_literals::_check_vital_ranges::vs.systolic_bp < 40": 1,
       "numeric_literals::_check_vital_ranges::vs.systolic_bp > 300": 1,
-      "numeric_literals::_chronic_assessment::2.0 <= vf <= 3.0": 1,
       "numeric_literals::_chronic_assessment::_hba1c_val >= 8.0": 1,
       "numeric_literals::_compute_encounter_length::total_min >= 1440": 1,
       "numeric_literals::_contains_japanese_char::12352 <= cp <= 12447": 2,
@@ -126,6 +123,8 @@
       "numeric_literals::_validate_section_catalog::len(incomplete) > 20": 1,
       "numeric_literals::_validate_section_catalog::len(missing) > 20": 1,
       "numeric_literals::activate_patient::_it.get('duration_days') != 28": 1,
+      "numeric_literals::admin_hours_from_frequency::freq_per_day <= 8": 1,
+      "numeric_literals::admin_hours_from_frequency::freq_per_day >= 12": 1,
       "numeric_literals::build_adl_assessment::barthel >= 21": 1,
       "numeric_literals::build_adl_assessment::barthel >= 41": 1,
       "numeric_literals::build_adl_assessment::barthel >= 61": 1,
@@ -189,6 +188,6 @@
   },
   "totals": {
     "country_branches": 35,
-    "numeric_literals": 164
+    "numeric_literals": 163
   }
 }
