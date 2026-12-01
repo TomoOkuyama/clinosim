@@ -22,6 +22,7 @@ _ROOT = Path(__file__).resolve().parents[3]
 # (file, qualified function name) of every site the issue switches.
 _SITES = [
     ("clinosim/simulator/daily_loop.py", "_apply_antithrombotic_plan"),
+    ("clinosim/simulator/daily_loop.py", "_place_medication_orders"),
     ("clinosim/simulator/daily_loop.py", "_StayComplicationActions.gate_medication_orders"),
     ("clinosim/simulator/medication_pipeline.py", "apply_drug_safety_gate_to_orders"),
     ("clinosim/simulator/discharge_rx.py", "_add_complication_continuation"),

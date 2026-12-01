@@ -1105,12 +1105,6 @@ def running_medication_names(run: _Run) -> list[str]:
     ]
 
 
-def _home_medication_names(stay: _Stay) -> list[str]:
-    """The names of the patient's home medications, which every in-stay gate
-    checks a new order against."""
-    return [m.drug_name for m in stay.patient.current_medications or [] if m.drug_name]
-
-
 def _gate_medication_orders(
     stay: _Stay,
     orders: list[Order],
@@ -1286,6 +1280,8 @@ def _place_medication_orders(stay: _Stay, run: _Run, orders: Iterable[Order]) ->
     unchanged. A placed antibiotic with a renal dose rule carries its renal
     dose from placement (``_decide_renal_dose``, Issue #4179). Returns the
     placed orders; draws nothing."""
+    from clinosim.modules import drug_safety
+
     placed: list[Order] = []
     rejected: set[str] = set()
     for order in orders:
@@ -1302,7 +1298,7 @@ def _place_medication_orders(stay: _Stay, run: _Run, orders: Iterable[Order]) ->
             stay,
             [order],
             order.ordered_datetime,
-            [*_home_medication_names(stay), *running_medication_names(run)],
+            drug_safety.active_medications(stay.patient, running_medication_names(run)),
             run,
             accepted_ids={o.order_id for o in run.orders if o.order_type == OrderType.MEDICATION},
             same_drug_reorder=True,
