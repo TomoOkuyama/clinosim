@@ -2925,6 +2925,11 @@
 <td><code>modules/clinical_course/complication_handlers/stop_orders.py::complication_stop_orders</code>。データ <code>complication_actions.yaml</code> (<code>stop_actions.hold_antithrombotics</code>)</td>
 <td><code>tests/unit/modules/clinical_course/test_hold_antithrombotics_on_bleed_4295.py</code></td>
 </tr>
+<tr>
+<td>中止された MedicationRequest は中止の理由を述べる (Issue #4300): <code>fhir_r4/medications/medications.py::stop_reasons_by_stopped_order</code> が record の中止マーカーを <code>stops_order_id</code> で引き、マーカーが指すオーダーのリクエストのうち <code>status</code> が <code>stopped</code> のものは、<code>statusReason.text</code> に文言 <code>fhir_emit_text.medication_stop_reason_&lt;stop_reason&gt;</code> を国の言語で持つ (英語へ fallback。<code>STOP_REASONS</code> の全キーが両言語を持つ)。コードは出さない: HL7 <code>medicationrequest-status-reason</code> コードシステムに、これらの理由に合う概念がない (example binding の値集合は再開を前提とした保留のためのもの)。profile が <code>status</code> を <code>completed</code> に固定する場合 (JP-CLINS eCS) は理由を note <code>medication_stop_reason_note</code> とし、<code>statusReason</code> は出さない。<code>stops_order_id</code> が空のマーカー (<code>admission_hold</code>、enricher が予防投与を置かなかった保留) は理由を与えない。FHIR のみで、CIF は変わらない。</td>
+<td><code>fhir_r4/medications/medications.py::_apply_mr_stop_reason</code>、<code>stop_reasons_by_stopped_order</code></td>
+<td><code>tests/unit/output/test_medication_request_stop_reason_4300.py</code></td>
+</tr>
 </tbody>
 </table>
 <h2 id="6-退院処方と在宅薬">6. 退院処方と在宅薬<a class="headerlink" href="#6-退院処方と在宅薬" title="Permanent link">&para;</a></h2>

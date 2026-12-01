@@ -2925,6 +2925,11 @@
 <td><code>modules/clinical_course/complication_handlers/stop_orders.py::complication_stop_orders</code>; data <code>complication_actions.yaml</code> (<code>stop_actions.hold_antithrombotics</code>)</td>
 <td><code>tests/unit/modules/clinical_course/test_hold_antithrombotics_on_bleed_4295.py</code></td>
 </tr>
+<tr>
+<td>A stopped MedicationRequest states why it was stopped (Issue #4300): <code>fhir_r4/medications/medications.py::stop_reasons_by_stopped_order</code> indexes the record's stop markers by <code>stops_order_id</code>; the request of a named order whose <code>status</code> is <code>stopped</code> gets <code>statusReason.text</code>, the phrase <code>fhir_emit_text.medication_stop_reason_&lt;stop_reason&gt;</code> in the country's language (English fallback; every key of <code>STOP_REASONS</code> has both). No code: no concept of the HL7 <code>medicationrequest-status-reason</code> code system fits these reasons (the example-bound value set is for suspensions to be resumed). Where the profile pins <code>status</code> to <code>completed</code> (JP-CLINS eCS) the reason is a note <code>medication_stop_reason_note</code> and <code>statusReason</code> is absent. A marker with an empty <code>stops_order_id</code> (<code>admission_hold</code>; a hold whose prophylaxis the enricher did not place) gives no reason. FHIR only; the CIF is unchanged.</td>
+<td><code>fhir_r4/medications/medications.py::_apply_mr_stop_reason</code>, <code>stop_reasons_by_stopped_order</code></td>
+<td><code>tests/unit/output/test_medication_request_stop_reason_4300.py</code></td>
+</tr>
 </tbody>
 </table>
 <h2 id="6-discharge-and-home-medications">6. Discharge and home medications<a class="headerlink" href="#6-discharge-and-home-medications" title="Permanent link">&para;</a></h2>
