@@ -394,7 +394,8 @@ def _build_procedure(
     # Procedure.status == "completed" and no explicit outcome_code. Reflects
     # the majority clinical reality (few procedures fail without explicit
     # complication).
-    if not resource.get("outcome") and resource.get("status") == "completed":
+    # An outcome not yet known at the snapshot (a pending newborn screen, Issue #4387) is not defaulted.
+    if not resource.get("outcome") and resource.get("status") == "completed" and not proc.get("outcome_pending"):
         _succ_code = "385669000"
         resource["outcome"] = dual_slot_concept("snomed-ct", _succ_code, lang, fallback_display="Successful")
 

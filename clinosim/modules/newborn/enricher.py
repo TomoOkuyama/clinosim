@@ -109,7 +109,7 @@ def enrich_newborn(ctx: Any) -> None:
             new_vitals = build_newborn_shift_vitals(record=record)
             new_apgar = build_apgar_scores(record=record)
             new_hearing = build_hearing_screen_procedure(record=record)
-            new_metabolic = build_metabolic_screen_procedure(record=record, country=country)
+            new_metabolic = build_metabolic_screen_procedure(record=record, country=country, snapshot_dt=snapshot_dt)
             new_metabolic_workflow = build_metabolic_screen_workflow_data(
                 record=record, country=country, snapshot_dt=snapshot_dt
             )

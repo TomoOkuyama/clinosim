@@ -124,12 +124,16 @@ def cif_record_dict(record: Any) -> dict[str, Any]:
     internal per-patient bookkeeping (``PatientProfile.visit_ledger``,
     ``PatientProfile.chronic_onset``). ``PatientProfile.held_medications``
     (Issue #4243) is written only when the patient has one, so the record of
-    a patient without a held medication keeps its content."""
+    a patient without a held medication keeps its content. ``ProcedureRecord.outcome_pending``
+    (Issue #4387) likewise only when set."""
     record_dict = asdict(record)
     (record_dict.get("patient") or {}).pop("visit_ledger", None)
     (record_dict.get("patient") or {}).pop("chronic_onset", None)
     if not (record_dict.get("patient") or {}).get("held_medications"):
         (record_dict.get("patient") or {}).pop("held_medications", None)
+    for procedure in record_dict.get("procedures") or []:
+        if not procedure.get("outcome_pending"):
+            procedure.pop("outcome_pending", None)
     return record_dict
 
 

@@ -88,6 +88,10 @@ class ProcedureRecord:
     target_vessel: str = ""
     # outcome_code: 385669000 successful / 385670004 partial / 385671000 unsuccessful
     outcome_code: str = ""
+    # True while the outcome is not known at the snapshot (a newborn metabolic screen whose
+    # result is reported later, Issue #4387): the FHIR Procedure states no outcome, not even
+    # the default "Successful". Written to the CIF only when set (``cif_record_dict``).
+    outcome_pending: bool = False
     complication_codes: list[str] = field(default_factory=list)  # SNOMED complication codes
     location_id: str = ""  # FHIR Location id (e.g. "loc-or-1" for operating rooms)
 
