@@ -991,6 +991,7 @@ def _admission_home_medications(
         state=state,
         disease_id=disease_id,
         protocol=protocol,
+        country_key=country_key,
     )
     admission_orders.extend(home_med_orders)
 

@@ -189,8 +189,16 @@ def _generate_home_medication_orders(
     state: Any = None,
     disease_id: str = "",
     protocol: Any = None,
+    country_key: str = "",
 ) -> tuple[list[Order], list[dict]]:
     """Generate medication orders for home meds (chronic condition continuation).
+
+    Issue #4303: a home drug with a ``dose_reductions`` rule whose indication
+    the stay or the patient's chronic diagnoses give (apixaban for atrial
+    fibrillation, edoxaban) is ordered at the rule's dose for the charted
+    weight of the encounter (``country_key``; without it the weight is not
+    known) and the patient's usual creatinine (the order is written before
+    any result of the stay), and its intent names that dose and the home dose.
 
     Returns:
         (medication_orders, chronic_monitoring_specs)
@@ -247,7 +255,18 @@ def _generate_home_medication_orders(
     # enrich_medication_order. clinical_intent re-appends dose for narrative
     # continuity ("Home medication (continue): Amlodipine 5mg").
     from clinosim.locale.loaders.medical_display import home_medication_max_order_interval_days
-    from clinosim.modules.order.engine import dosing_interval_days, enrich_medication_order
+    from clinosim.modules.clinical_course.complication_actions import reduced_home_dose
+    from clinosim.modules.order.engine import dosing_interval_days, enrich_medication_order, parse_dose_string
+
+    def _charted_weight_kg() -> float | None:
+        from clinosim.modules.population.encounter_anthropometry import encounter_weight_kg
+
+        return encounter_weight_kg(patient, encounter_id, admission_time, country_key) if country_key else None
+
+    def _home_creatinine() -> float | None:
+        from clinosim.modules.physiology.engine import baseline_creatinine
+
+        return baseline_creatinine(patient)
 
     for med in getattr(patient, "current_medications", None) or []:
         drug_name = med.drug_name
@@ -325,6 +344,29 @@ def _generate_home_medication_orders(
             continue  # held
         count("drug_safety.admission_renal.reduce_home_dose", when=action == "reduce")
 
+        # 4. Issue #4303: the dose of the label's patient criteria
+        # (`dose_reductions`, the rule the protocol entries and the discharge
+        # prescription apply). The home regimen record is not rewritten.
+        label_dose = reduced_home_dose(
+            med,
+            _charted_weight_kg,
+            [m.drug_name for m in patient.current_medications if m.drug_name],
+            protocol=disease_id or None,
+            patient=patient,
+            admission_time=admission_time,
+            home_creatinine=_home_creatinine,
+        )
+        count("home_medication.dose_reduction.applied", when=label_dose is not None)
+        if label_dose is not None:
+            parsed = parse_dose_string(label_dose)
+            ordered_drug = f"{drug_name} {parsed['dose_quantity']:g}{parsed['dose_unit']}"
+            intent = t("order_intent.home_med_continue", "en", drug=ordered_drug) + t(
+                "order_intent.home_med_label_dose", "en", home=med.dose
+            )
+            intent_ja = t("order_intent.home_med_continue", "ja", drug=localize_drug_name(ordered_drug, "ja")) + t(
+                "order_intent.home_med_label_dose", "ja", home=med.dose
+            )
+
         order = Order(
             order_id=f"ORD-{encounter_id}-HM-{med_idx:02d}",
             encounter_id=encounter_id,
@@ -342,7 +384,9 @@ def _generate_home_medication_orders(
             route=med.route,
             frequency=med.frequency.upper() if med.frequency else "",
         )
-        if med.dose:
+        if label_dose is not None:
+            enrich_medication_order(order, label_dose)
+        elif med.dose:
             enrich_medication_order(order, med.dose)
         # Issue #3912: a home medication due less often than any stay (a 6-monthly
         # denosumab) is not ordered in the stay; it stays on the home-medication
