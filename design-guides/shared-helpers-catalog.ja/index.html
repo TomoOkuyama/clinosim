@@ -3140,11 +3140,15 @@
 </tr>
 <tr>
 <td><code>clinosim/modules/renal/renal_antibiotic_dose.py</code> <code>apply_renal_dose_at_placement(order, patient, admission_time, first_dose_at, context)</code> / <code>has_renal_dose_rule(order, country)</code>; <code>clinosim/modules/order/mar.py</code> <code>earliest_dose_time(order, admission_time, dose_floor=None)</code></td>
-<td>静注抗菌薬の腎機能による用量を、オーダーを出した時点で初回投与 (そのオーダーの最も早い投与時刻) について決める。オーダーが実際に投与する用量を記すようにするため (Issue #4179)。その時点までにクレアチニンの結果が無いとき、添付文書が初回量を固定しているときは、MAR の初回投与時の判断に任せる。</td>
+<td>静注抗菌薬の腎機能による用量を、オーダーを出した時点で初回投与 (そのオーダーの最も早い投与時刻) について決める。オーダーが実際に投与する用量を記すようにするため (Issue #4179)。その時点までに結果の出たクレアチニン、無ければ普段のクレアチニンから決める (次の行)。</td>
 </tr>
 <tr>
 <td><code>clinosim/modules/observation/engine.py</code> <code>medications_being_given(medications)</code></td>
 <td>作用中の一覧のうち、その日にまだ投与している薬の項目 (中止後の washout 中の薬を除く): 検査の治療域を決める薬 (Issue #4280)。</td>
+</tr>
+<tr>
+<td><code>clinosim/modules/order/renal_placement.py</code> <code>decide_renal_dose_at_placement(order, patient, admission_time, context, *, dose_floor=None)</code>; <code>clinosim/modules/physiology/engine.py</code> <code>baseline_creatinine(patient)</code></td>
+<td>抗菌薬を腎機能による用量を決めた状態で出す (Issue #4179)。どのオーダー発行箇所 (日次ループの入院時オーダーと開始、合併症の抗菌薬、原因不明の病態の入院) もこれを呼ぶ。初回投与までに結果の出たクレアチニン、無ければ患者の普段のクレアチニン (<code>baseline_creatinine</code>: 慢性期の基礎状態のクレアチニン。<code>RenalDoseContext.home_creatinine</code> として渡す) から決め、添付文書が初回量を固定するときは指示どおりの初回量を記録する (<code>Order.renal_first_dose</code>)。MAR 生成は用量を決めない。</td>
 </tr>
 </tbody>
 </table>

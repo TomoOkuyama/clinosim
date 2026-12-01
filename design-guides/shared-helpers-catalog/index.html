@@ -3295,11 +3295,15 @@
 </tr>
 <tr>
 <td><code>clinosim/modules/renal/renal_antibiotic_dose.py</code> <code>apply_renal_dose_at_placement(order, patient, admission_time, first_dose_at, context)</code> / <code>has_renal_dose_rule(order, country)</code>; <code>clinosim/modules/order/mar.py</code> <code>earliest_dose_time(order, admission_time, dose_floor=None)</code></td>
-<td>Deciding the renal dose of an intravenous antibiotic when the order is placed, for its first dose (the earliest time a dose of the order is given), so the order states the dose that is given (Issue #4179); left to the MAR's first-dose decision when no creatinine was resulted by then or the label fixes the first dose.</td>
+<td>Deciding the renal dose of an intravenous antibiotic when the order is placed, for its first dose (the earliest time a dose of the order is given), so the order states the dose that is given (Issue #4179); from the creatinine resulted by then, else the home creatinine (row below).</td>
 </tr>
 <tr>
 <td><code>clinosim/modules/observation/engine.py</code> <code>medications_being_given(medications)</code></td>
 <td>The entries of an in-effect list whose drug is still being given on the day (a drug in its washout after a stop dropped): the medications that set a lab's therapeutic range (Issue #4280).</td>
+</tr>
+<tr>
+<td><code>clinosim/modules/order/renal_placement.py</code> <code>decide_renal_dose_at_placement(order, patient, admission_time, context, *, dose_floor=None)</code>; <code>clinosim/modules/physiology/engine.py</code> <code>baseline_creatinine(patient)</code></td>
+<td>Placing an antibiotic with its renal dose decided (Issue #4179): the one call of every placement site (the daily loop's admission orders and starts, a complication's antibiotic, the unknown-condition stay), from the creatinine resulted by the first dose, else the patient's home creatinine (<code>baseline_creatinine</code>, the chronic baseline state's creatinine, passed as <code>RenalDoseContext.home_creatinine</code>); records the written first dose of a label-fixed first dose (<code>Order.renal_first_dose</code>). The MAR generator decides no dose.</td>
 </tr>
 </tbody>
 </table>
