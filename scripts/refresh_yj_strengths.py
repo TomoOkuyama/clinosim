@@ -76,8 +76,11 @@ def _nf(text: str) -> str:
 
 
 def _stem(product: str) -> str:
-    """The brand stem: 販売名 without its digit runs and units, spaces removed."""
-    return _DIGITS_UNITS.sub("", _nf(product)).replace(" ", "")
+    """The brand stem: 販売名 without its digit runs and units, spaces removed, and
+    without 小児用 (a pediatric tablet is a strength of the same brand: ラミクタール錠
+    小児用５ｍｇ and ラミクタール錠２５ｍｇ; the fewest units then keep an adult dose
+    off the small pediatric strengths)."""
+    return _DIGITS_UNITS.sub("", _nf(product)).replace(" ", "").replace("小児用", "")
 
 
 def _read_master(path: Path) -> dict[str, list[tuple[str, str]]]:
@@ -96,10 +99,13 @@ def _product(master: dict[str, list[tuple[str, str]]], code: str) -> tuple[str, 
     """``(販売名, strength in mg, form)`` of a code the master lists with one
     販売名 and one strength per tablet / capsule; None otherwise."""
     rows = master.get(code) or []
-    names = {n for n, _ in rows}
+    names = sorted({n for n, _ in rows}, key=len)
     specs = {_nf(s) for _, s in rows}
-    if len(names) != 1 or len(specs) != 1:
+    # One product may carry several names that extend the first (ラミクタール錠２５ｍｇ
+    # and its （スターターパックＡ） pack names): the shortest is the product.
+    if not names or len(specs) != 1 or any(not n.startswith(names[0]) for n in names):
         return None
+    names = names[:1]
     m = _SPEC.match(next(iter(specs)))
     if not m:
         return None
@@ -127,7 +133,10 @@ def build(source: dict, display: dict) -> tuple[dict[str, dict[str, list[dict]]]
         if base is None:
             continue
         strengths: dict[float, str] = {base[1]: default}
-        for code in sorted(by_prefix[default[:8]]):
+        # a pediatric product after the others of its strength, so it never takes the strength's place
+        for code in sorted(
+            by_prefix[default[:8]], key=lambda c: ((_product(source, c) or ("",))[0].find("小児用") >= 0, c)
+        ):
             prod = _product(source, code)
             shown = _product(display, code)
             if prod is None or shown is None or prod[0] != shown[0] or prod[1] != shown[1]:
