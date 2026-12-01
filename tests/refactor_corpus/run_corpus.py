@@ -68,6 +68,7 @@ SCENARIO_KEYS: dict[str, set[str]] = {
     "lipid_followup": _COMMON_KEYS
     | {"chronic_conditions", "statin", "statin_dose", "age", "panel_ldl", "visits", "profiles"},
     "ed_visit": _COMMON_KEYS | {"condition", "count", "patient", "visit_time"},
+    "unknown_condition": _COMMON_KEYS | {"pattern", "count", "patient", "admitted", "snapshot_date"},
     "stay_followup": _COMMON_KEYS
     | {
         "disease",
@@ -193,6 +194,68 @@ def _forced_dataset(scenario: dict[str, Any], country: str) -> Any:
     return run_forced(
         forced, SimulatorConfig(random_seed=SEED, country=country, snapshot_date=scenario.get("snapshot_date"))
     )
+
+
+def _unknown_condition_dataset(scenario: dict[str, Any], country: str) -> Any:
+    """Admissions of an unknown condition (``condition_type: unknown``, symptom pattern ``pattern``) of ``count``
+    patients on the day ``admitted``, simulated by the unknown-condition simulator with the post-encounter
+    enrichers and, when the scenario names one, a snapshot."""
+    from datetime import date
+
+    from clinosim import __version__, determinism
+    from clinosim.locale.loader import load_demographics
+    from clinosim.modules.healthcare_system.loader import load_healthcare_config
+    from clinosim.modules.patient.activator import activate_patient
+    from clinosim.modules.population.engine import PersonRecord
+    from clinosim.modules.staff.engine import generate_roster
+    from clinosim.simulator.enrichers import register_builtin_enrichers
+    from clinosim.simulator.unknown_condition import _simulate_unknown_condition
+    from clinosim.types.config import SimulatorConfig
+    from clinosim.types.output import CIFDataset, CIFMetadata, distinct_patient_count
+    from clinosim.types.population import LifeEvent
+
+    register_builtin_enrichers()
+    config = SimulatorConfig(random_seed=SEED, country=country, snapshot_date=scenario.get("snapshot_date"))
+    rng = determinism.default_rng(SEED)
+    roster = generate_roster(config.hospital_scale, country, rng)
+    healthcare = load_healthcare_config(country)
+    demo = load_demographics(country)
+    admitted = date.fromisoformat(str(scenario["admitted"]))
+    overrides = dict(scenario.get("patient") or {})
+    age = int(overrides.get("age", 55))
+    sex = str(overrides.get("sex", "M"))
+    records = []
+    for i in range(int(scenario.get("count", 1))):
+        person = PersonRecord(
+            person_id=f"CORPUS-UNK-{i + 1:04d}",
+            household_id=f"HH-CORPUS-UNK-{i + 1:04d}",
+            age=age,
+            sex=sex,
+            date_of_birth=date(admitted.year - age, 1, 1),
+        )
+        patient = activate_patient(person, rng, demo)
+        event = LifeEvent(
+            person_id=patient.patient_id,
+            event_type="unknown_condition",
+            timestamp=admitted,
+            condition_type="unknown",
+            disease_id=f"unknown_{scenario['pattern']}",
+            requires_hospital=True,
+        )
+        record = _simulate_unknown_condition(patient, event, rng, healthcare, roster, config=config)
+        assert record is not None
+        records.append(record)
+    metadata = CIFMetadata(
+        clinosim_version=__version__,
+        random_seed=SEED,
+        country=country,
+        hospital_scale=config.hospital_scale,
+        snapshot_date=config.snapshot_date,
+        total_patients=distinct_patient_count(records),
+        total_records=len(records),
+        llm_mode="none",
+    )
+    return CIFDataset(metadata=metadata, patients=records, hospital_roster=list(roster.members), hospital_config={})
 
 
 def _delivery_dataset(scenario: dict[str, Any], country: str) -> Any:
@@ -544,6 +607,8 @@ def run_corpus(country: str, out: Path, scenarios: list[dict[str, Any]]) -> dict
             dataset = _delivery_dataset(scenario, country)
         elif kind == "ed_visit":
             dataset = _ed_visit_dataset(scenario, country)
+        elif kind == "unknown_condition":
+            dataset = _unknown_condition_dataset(scenario, country)
         elif kind == "lipid_followup":
             dataset = _lipid_followup_dataset(scenario, country)
         elif kind == "stay_followup":
