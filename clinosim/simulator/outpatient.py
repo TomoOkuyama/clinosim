@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import math
+from collections.abc import Sequence
 from datetime import datetime, timedelta
 from typing import Any, NamedTuple
 
@@ -658,9 +659,123 @@ def _resume_held_medications(patient: PatientProfile, visit_date: datetime) -> N
         count("held_medication.resumed")
 
 
+def _renal_rule_at_visit(
+    med: Any,
+    patient: PatientProfile,
+    encounter: Encounter,
+    visit_date: datetime,
+    lab_results: Sequence[OrderResult],
+    renal_function: float | None,
+    country: str,
+) -> tuple[bool, str] | None:
+    """Issue #4331: the discharge's renal rules for the held home medication
+    ``med``, re-evaluated with the visit's own renal function: ``None`` when the
+    visit resulted no creatinine (or no clearance can be computed), else
+    ``(withheld, dose)``. The insert's clearance limit
+    (``renal.discharge_renal_dose``, the oral discharge band of the drug in
+    ``country``) reads the Cockcroft-Gault clearance of the visit's creatinine
+    (``renal.creatinine_clearance``, the weight charted on the visit) and may
+    lower the dose; the renal hold list (``discharge_rx.renal_hold_drugs``)
+    reads the visit's renal function against
+    ``DISCHARGE_RENAL_HOLD_THRESHOLD``, as the discharge does with the stay's
+    final state. Draws nothing."""
+    from clinosim.codes.drugs import drug_key
+    from clinosim.modules.order.engine import parse_dose_string
+    from clinosim.modules.physiology.renal_thresholds import DISCHARGE_RENAL_HOLD_THRESHOLD
+    from clinosim.modules.renal.aki_response import aki_response_rules
+    from clinosim.modules.renal.renal_antibiotic_dose import (
+        RenalDoseContext,
+        creatinine_clearance,
+        discharge_renal_dose,
+        has_discharge_band,
+    )
+    from clinosim.simulator.discharge_rx import renal_hold_drugs
+
+    lab = aki_response_rules().creatinine_lab
+    if not country or not any(r.lab_name == lab and isinstance(r.value, (int, float)) for r in lab_results):
+        return None
+    key = med.drug_id or drug_key(med.drug_name)
+    dose = str(med.dose or "")
+    if has_discharge_band(key, country):
+        crcl = creatinine_clearance(
+            patient, encounter.encounter_id, visit_date, visit_date, RenalDoseContext(lab_results, country)
+        )
+        if crcl is None:
+            return None
+        per_day = parse_dose_string(f"{dose} {med.frequency or ''}".strip()).get("frequency_per_day")
+        decision = discharge_renal_dose(key, country, dose, per_day, crcl)
+        if decision is not None and decision.withhold:
+            return True, dose
+        if decision is not None:
+            dose = decision.dose
+    if key in renal_hold_drugs():
+        if renal_function is None:
+            return None
+        if renal_function < DISCHARGE_RENAL_HOLD_THRESHOLD:
+            return True, dose
+    return False, dose
+
+
+def _restart_renal_holds(
+    patient: PatientProfile,
+    encounter: Encounter,
+    visit_date: datetime,
+    lab_results: Sequence[OrderResult],
+    renal_function: float | None,
+    country: str,
+) -> None:
+    """Issue #4331: end each open renal hold (``RENAL_HOLD_REASON``) whose
+    drug the discharge's renal rules no longer withhold at this visit
+    (``_renal_rule_at_visit``): the drug becomes a current medication again
+    with its home regimen (the dose the clearance band gives, when it lowers
+    it), so the renewal prescription carries it, and the hold ends on the
+    visit day with the outcome ``resumed``. A visit without a creatinine, a
+    drug the rules still withhold, or one the patient's active allergies rule
+    out keeps the hold open. Draws nothing."""
+    import dataclasses
+
+    from clinosim.modules import drug_safety
+    from clinosim.types.patient import RENAL_HOLD_REASON
+
+    day = visit_date.date()
+    for hold in patient.held_medications:
+        if hold.ended_on is not None or hold.reason != RENAL_HOLD_REASON:
+            continue
+        med = hold.medication
+        verdict = _renal_rule_at_visit(med, patient, encounter, visit_date, lab_results, renal_function, country)
+        if verdict is None:
+            count("held_medication.renal.not_evaluated")
+            continue
+        withheld, dose = verdict
+        if withheld:
+            count("held_medication.renal.still_withheld")
+            continue
+        if drug_safety.allergy_skip_verdict(med.drug_name, list(patient.allergies or [])) is not None:
+            count("held_medication.resume.allergy_blocked")
+            continue
+        patient.current_medications = [*patient.current_medications, dataclasses.replace(med, dose=dose)]
+        hold.ended_on = day
+        hold.outcome = "resumed"
+        count("held_medication.renal.resumed")
+
+
 def _renewal_prescription(
-    patient: PatientProfile, spec: dict, encounter: Encounter, visit_date: datetime
+    patient: PatientProfile,
+    spec: dict,
+    encounter: Encounter,
+    visit_date: datetime,
+    *,
+    lab_results: Sequence[OrderResult] = (),
+    renal_function: float | None = None,
+    country: str = "",
 ) -> PrescriptionRecord | None:
+    """The visit's renewal prescription. Before it is built, the held home
+    medications due for a restart become current medications again: by the
+    holding protocol's rule (``_resume_held_medications``, Issue #4288) and,
+    for a renal hold, when the visit's creatinine (``lab_results``) and renal
+    function (``renal_function``, the visit's state) no longer meet the renal
+    rule that withheld the drug in ``country`` (``_restart_renal_holds``,
+    Issue #4331)."""
     # Prescription renewal.
     # Issue #452 PR 2: `patient.current_medications` is `list[HomeMedication]`
     # (introduced in PR #498). Thread `route` / `dose` / `frequency` through
@@ -672,6 +787,7 @@ def _renewal_prescription(
     rx = None
     if spec.get("prescriptions_renewed"):
         _resume_held_medications(patient, visit_date)
+        _restart_renal_holds(patient, encounter, visit_date, lab_results, renal_function, country)
     if spec.get("prescriptions_renewed") and patient.current_medications:
         # Issue #452 PR 3: readers now access `HomeMedication.drug_name` directly.
         # The `_normalize_home_medications` shim previously called here (PR 2)
@@ -1300,7 +1416,15 @@ def _simulate_outpatient_visit(
     orders.extend(_visit_imaging_orders(patient, spec, encounter, visit_date))
     if statin_monitored:
         statin_monitoring.note_lipid_panel(patient, visit_date, lab_results)
-    rx = _renewal_prescription(patient, spec, encounter, visit_date)
+    rx = _renewal_prescription(
+        patient,
+        spec,
+        encounter,
+        visit_date,
+        lab_results=lab_results,
+        renal_function=visit_state.renal_function,
+        country=country,
+    )
     if rx is None and presentation is not None:
         rx = _acute_visit_prescription(patient, presentation, encounter, visit_date)
     statin_monitoring.annotate_titration(rx, titration)
