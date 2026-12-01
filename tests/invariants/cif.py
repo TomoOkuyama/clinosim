@@ -40,6 +40,8 @@ STOP_MARKER_PREFIX = "DISCONTINUE:"
 """``display_name`` prefix of a medication stop marker (the order that records a stop)."""
 NEWBORN_SCREEN_KIND = "newborn_screening"
 """``result_kind`` of an order whose result is the newborn metabolic screen (a ``newborn_screening_result`` item)."""
+NEWBORN_SCREEN_CLASS = "newborn_screening_result"
+"""Item class of the newborn screen result time (CIF ``extensions.newborn.metabolic_screen``; FHIR order result)."""
 SNAPSHOT_ONLY_CLASSES = frozenset({"physiological_state"})
 """Item classes checked against the snapshot alone (``window.after_snapshot``), not against the start, the end
 or the death (Issue #4298): a physiological state is the state of one hospital day, stamped at the admission
@@ -273,8 +275,13 @@ def _timed_items(view: RecordView) -> Iterator[TimedItem]:
             yield TimedItem(f"order.{o.get('order_type') or 'unknown'}", oid, at, eid)
         result = o.get("result") or {}
         if (at := parse_time(result.get("result_datetime"))) is not None:
-            result_class = "newborn_screening_result" if o.get("result_kind") == NEWBORN_SCREEN_KIND else "lab_result"
+            result_class = NEWBORN_SCREEN_CLASS if o.get("result_kind") == NEWBORN_SCREEN_KIND else "lab_result"
             yield TimedItem(result_class, oid, at, str(result.get("encounter_id") or eid))
+    screen = ((rec.get("extensions") or {}).get("newborn") or {}).get("metabolic_screen") or {}
+    if (at := parse_time(screen.get("result_datetime"))) is not None:
+        yield TimedItem(
+            NEWBORN_SCREEN_CLASS, str(screen.get("patient_id") or ""), at, str(screen.get("encounter_id") or "")
+        )
     for mar in rec.get("medication_administrations") or []:
         if (at := administration_time(mar)) is not None:
             oid = str(mar.get("order_id") or "")

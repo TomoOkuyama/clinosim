@@ -430,7 +430,8 @@ def _bb_newborn_metabolic_screen_service_request(ctx: Any) -> list[dict]:
                 "value": f"{patient_id}-nmscr-sr",
             }
         ],
-        "status": "completed",
+        # A screen whose result is not known at the snapshot is still active.
+        "status": "active" if ext.get("result_pending") else "completed",
         "intent": "order",
         "category": [
             {
@@ -643,6 +644,8 @@ def _bb_newborn_metabolic_screen_observation(ctx: Any) -> list[dict]:
     if parsed is None:
         return []
     ext, patient_id, encounter_id, lang = parsed
+    if ext.get("result_pending"):
+        return []  # no result is known at the snapshot (Issue #4344)
 
     loinc = loinc_for("newborn_screen", "overall_interpretation")
     display_en = "Newborn screening report - overall interpretation"
@@ -717,6 +720,7 @@ def _bb_newborn_metabolic_screen_diagnostic_report(ctx: Any) -> list[dict]:
     dr_cat_code = str(ext.get("dr_category_code") or "LAB")
     dr_cat_display = str(ext.get("dr_category_display") or "Laboratory")
 
+    pending = bool(ext.get("result_pending"))
     outcome_key = str(ext.get("outcome_key") or "")
     conclusion = t(
         "newborn_screen.conclusion_pass" if outcome_key == "pass" else "newborn_screen.conclusion_refer",
@@ -732,7 +736,7 @@ def _bb_newborn_metabolic_screen_diagnostic_report(ctx: Any) -> list[dict]:
                 "value": f"{patient_id}-nmscr-dr",
             }
         ],
-        "status": "final",
+        "status": "registered" if pending else "final",
         "category": [
             {
                 "coding": [
@@ -759,10 +763,16 @@ def _bb_newborn_metabolic_screen_diagnostic_report(ctx: Any) -> list[dict]:
         "subject": patient_ref(patient_id),
         "basedOn": [{"reference": f"ServiceRequest/{sr_id}"}],
         "specimen": [{"reference": f"Specimen/{spec_id}"}],
-        "conclusion": conclusion,
     }
     if performer := _screening_lab_performer(ctx):
         resource["performer"] = performer
+    if pending:
+        # Collected, not yet reported at the snapshot (Issue #4344): no conclusion, result or issued time.
+        resource["effectiveDateTime"] = _iso(ext.get("collected_datetime"))
+        if encounter_id:
+            resource["encounter"] = _encounter_ref(encounter_id)
+        return [resource]
+    resource["conclusion"] = conclusion
     outcome_concept = _metabolic_screen_outcome_concept(ext, lang)
     if outcome_concept is not None:
         resource["conclusionCode"] = [outcome_concept]
