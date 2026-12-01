@@ -2764,6 +2764,11 @@
 <td><code>clinosim/modules/document/narrative/renderers/section_builders/outpatient_soap.py</code>(<code>_open_held_medication_keys</code>、<code>_compose_safety_hold_lines</code>)</td>
 <td><code>tests/unit/modules/document/narrative/test_held_anticoagulant_restart_plan_4288.py</code></td>
 </tr>
+<tr>
+<td>スナップショット時点で入院継続中の滞在は長さが決まっていない (AD-32、Issue #4343) ため、その文書は入院期間を書かない。臨床印象は予定の全病日を付けずに病日を書き (<code>clinical_impression.description_open</code>: 「入院第5病日 臨床評価…」、"Day 5 inpatient clinical assessment ...")、文書の LLM プロンプト文脈は継続中の滞在の病日 (<code>narrative_text.stay_progress_open</code>) を渡し、長さに対する時期と <code>length_of_stay_days</code> を渡さない。安定日の経過記録の定型文は退院前のプール (<code>late</code>、<code>eve</code>) を使わない。継続中の滞在とは status が <code>in_progress</code> の受診をいう (<code>encounter_open</code>)。文章化の処理はこの滞在の長さをスナップショットで終わる生理状態から数えるので、そこから出した長さや時期はスナップショット日を退院日として書いてしまう。</td>
+<td><code>modules/document/engine.py::_clinical_impression_records</code>、<code>narrative/_narrative_utils.py::encounter_open</code>、<code>narrative/_extra_context_builder.py::_build_extra_context</code>、<code>narrative/renderers/_composers.py::pick_stable_progress_phrase</code></td>
+<td><code>tests/unit/modules/document/test_open_stay_no_planned_length_4343.py</code></td>
+</tr>
 </tbody>
 </table>
 <h2 id="4-本書の対象外">4. 本書の対象外<a class="headerlink" href="#4-本書の対象外" title="Permanent link">&para;</a></h2>

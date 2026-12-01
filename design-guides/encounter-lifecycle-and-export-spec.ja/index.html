@@ -2549,6 +2549,11 @@
 <td><code>simulator/encounter_setup.py::cut_open_stay_course_at_snapshot</code> (<code>simulator/inpatient.py::_run_post_encounter_stage</code> が呼ぶ)</td>
 <td><code>tests/unit/simulator/test_open_stay_course_cut_4298.py</code>、コーパスシナリオ <code>790_open_stay_course_cut</code></td>
 </tr>
+<tr>
+<td>スナップショット時点で入院継続中の滞在は、ICU の経過もそこで終わる (Issue #4343): 同じ切り取りで、日 (入院日に病日を足した日) がスナップショット日より後の ICU 退室日 (<code>icu_discharge_day</code>、一般病棟への転棟) を落とす。患者はスナップショット時点でまだ ICU におり、FHIR <code>Encounter.classHistory</code> は終わりの無い ICU (<code>ACUTE</code>) の期間で終わる。スナップショット日より後の ICU 入室日は入室ごと落とす (<code>icu_transferred</code> は false、<code>icu_transferred_day</code> は -1、ICU 退室日なし)。発火カウンタ <code>simulator.snapshot.icu_course_cut</code> (<code>simulator.snapshot.course_cut</code> にも数える)。このような滞在の文書も予定の入院期間を書かない (文書仕様の 3 節)。</td>
+<td><code>simulator/encounter_setup.py::cut_open_stay_course_at_snapshot</code> (<code>_cut_icu_course</code>)</td>
+<td><code>tests/unit/simulator/test_open_stay_icu_cut_4343.py</code>、コーパスシナリオ <code>880_open_stay_icu_cut</code></td>
+</tr>
 </tbody>
 </table>
 <h2 id="4-fhir-の仕上げ">4. FHIR の仕上げ<a class="headerlink" href="#4-fhir-の仕上げ" title="Permanent link">&para;</a></h2>
@@ -2695,6 +2700,11 @@
 <td>結果の報告がスナップショットより後になる新生児マススクリーニングは、スナップショット時点では結果待ちとする (Issue #4344, AD-32)。CIF はオーダーと採取を残し、結果 (<code>result_datetime</code>・<code>outcome_key</code>・<code>outcome_code</code>) は書かず <code>result_pending</code> だけを持つ (<code>newborn.metabolic_screen.result_pending</code> として数える)。FHIR は DiagnosticReport を <code>registered</code> (conclusion・result・<code>issued</code> なし)、ServiceRequest を <code>active</code> とし、結果の Observation は出さない。不変条件 <code>result.after_snapshot</code> は、受診の窓によらず、スナップショット日より後の結果時刻を持つ CIF レコードを検出する。</td>
 <td><code>modules/newborn/engine.py::build_metabolic_screen_workflow_data</code>, <code>modules/newborn/enricher.py::_snapshot_end</code>, <code>modules/newborn/fhir_emit.py</code>, <code>tests/invariants/temporal.py::snapshot_result_violations</code></td>
 <td><code>tests/unit/modules/newborn/test_metabolic_screen_snapshot_4344.py</code>, <code>tests/unit/invariants/test_newborn_screen_after_snapshot_4344.py</code></td>
+</tr>
+<tr>
+<td>滞在の ICU の経過も時刻付き項目とする (Issue #4343): CIF レコードでは入院時刻に <code>icu_transferred_day</code> / <code>icu_discharge_day</code> 日を足した ICU 入室 (<code>icu_transfer</code>) と ICU 退室 (<code>icu_discharge</code>、転棟)、FHIR レコードでは最初より後の各 <code>Encounter.classHistory</code> 期間の開始 (<code>ACUTE</code> の期間は入室、それ以外は退室)。入院継続中の滞在がスナップショット日より後のものを持てば <code>window.after_snapshot</code> 違反とする。</td>
+<td><code>tests/invariants/cif.py::_icu_items</code>、<code>tests/invariants/fhir.py::_encounter</code></td>
+<td><code>tests/unit/invariants/test_icu_course_after_snapshot_4343.py</code>、<code>tests/invariants/test_cohort_invariants.py</code></td>
 </tr>
 </tbody>
 </table>

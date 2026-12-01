@@ -2764,6 +2764,11 @@
 <td><code>clinosim/modules/document/narrative/renderers/section_builders/outpatient_soap.py</code> (<code>_open_held_medication_keys</code>, <code>_compose_safety_hold_lines</code>)</td>
 <td><code>tests/unit/modules/document/narrative/test_held_anticoagulant_restart_plan_4288.py</code></td>
 </tr>
+<tr>
+<td>A stay still open at the snapshot has no known length (AD-32, Issue #4343), so no document of it states one. Its clinical impressions state the hospital day without the planned total (<code>clinical_impression.description_open</code>: "Day 5 inpatient clinical assessment ...", "入院第5病日 臨床評価..."); the LLM prompt context of its documents gives the hospital day of an ongoing stay (<code>narrative_text.stay_progress_open</code>), with no phase measured against a length and no <code>length_of_stay_days</code>; the stable-day progress phrase never takes the pre-discharge pools (<code>late</code>, <code>eve</code>). An open stay is an encounter with status <code>in_progress</code> (<code>encounter_open</code>). The narrative pass sizes such a stay from its states, which end at the snapshot, so a length or a phase derived from them would name the snapshot day as the discharge.</td>
+<td><code>modules/document/engine.py::_clinical_impression_records</code>, <code>narrative/_narrative_utils.py::encounter_open</code>, <code>narrative/_extra_context_builder.py::_build_extra_context</code>, <code>narrative/renderers/_composers.py::pick_stable_progress_phrase</code></td>
+<td><code>tests/unit/modules/document/test_open_stay_no_planned_length_4343.py</code></td>
+</tr>
 </tbody>
 </table>
 <h2 id="4-not-in-scope-here">4. Not in scope here<a class="headerlink" href="#4-not-in-scope-here" title="Permanent link">&para;</a></h2>

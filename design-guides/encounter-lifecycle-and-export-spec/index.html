@@ -2549,6 +2549,11 @@
 <td><code>simulator/encounter_setup.py::cut_open_stay_course_at_snapshot</code> (called by <code>simulator/inpatient.py::_run_post_encounter_stage</code>)</td>
 <td><code>tests/unit/simulator/test_open_stay_course_cut_4298.py</code>, corpus scenario <code>790_open_stay_course_cut</code></td>
 </tr>
+<tr>
+<td>The ICU course of a stay still open at the snapshot ends at it too (Issue #4343): in the same cut, an ICU discharge day (<code>icu_discharge_day</code>, the step-down to the ward) whose day (the admission day plus the hospital day) is after the snapshot day is dropped, so the patient is still in the ICU at the snapshot and FHIR <code>Encounter.classHistory</code> ends with an open ICU (<code>ACUTE</code>) period; an ICU transfer day after the snapshot day is dropped with the transfer (<code>icu_transferred</code> false, <code>icu_transferred_day</code> -1, no ICU discharge day). Fired counter <code>simulator.snapshot.icu_course_cut</code> (also counted in <code>simulator.snapshot.course_cut</code>). The documents of such a stay state no planned length either (narrative spec section 3).</td>
+<td><code>simulator/encounter_setup.py::cut_open_stay_course_at_snapshot</code> (<code>_cut_icu_course</code>)</td>
+<td><code>tests/unit/simulator/test_open_stay_icu_cut_4343.py</code>, corpus scenario <code>880_open_stay_icu_cut</code></td>
+</tr>
 </tbody>
 </table>
 <h2 id="4-fhir-finishing">4. FHIR finishing<a class="headerlink" href="#4-fhir-finishing" title="Permanent link">&para;</a></h2>
@@ -2695,6 +2700,11 @@
 <td>A newborn metabolic screen whose result would be reported after the snapshot is pending at it (Issue #4344, AD-32): the CIF keeps the order and the collection and writes no result (<code>result_datetime</code>, <code>outcome_key</code>, <code>outcome_code</code>), only <code>result_pending</code>, counted as <code>newborn.metabolic_screen.result_pending</code>. FHIR then states the DiagnosticReport as <code>registered</code> (no conclusion, result or <code>issued</code>), the ServiceRequest as <code>active</code> and emits no result Observation. The invariant <code>result.after_snapshot</code> flags a result time after the snapshot day in a CIF record, whatever the window of its stay.</td>
 <td><code>modules/newborn/engine.py::build_metabolic_screen_workflow_data</code>, <code>modules/newborn/enricher.py::_snapshot_end</code>, <code>modules/newborn/fhir_emit.py</code>, <code>tests/invariants/temporal.py::snapshot_result_violations</code></td>
 <td><code>tests/unit/modules/newborn/test_metabolic_screen_snapshot_4344.py</code>, <code>tests/unit/invariants/test_newborn_screen_after_snapshot_4344.py</code></td>
+</tr>
+<tr>
+<td>The ICU course of a stay is timed too (Issue #4343): the ICU transfer (<code>icu_transfer</code>) and the ICU discharge (<code>icu_discharge</code>, the step-down) of a CIF record at the admission time plus <code>icu_transferred_day</code> / <code>icu_discharge_day</code> days, and of a FHIR record the start of each <code>Encounter.classHistory</code> period after the first (an <code>ACUTE</code> period a transfer, any other a discharge). An open stay that keeps one after the snapshot day is a <code>window.after_snapshot</code> violation.</td>
+<td><code>tests/invariants/cif.py::_icu_items</code>, <code>tests/invariants/fhir.py::_encounter</code></td>
+<td><code>tests/unit/invariants/test_icu_course_after_snapshot_4343.py</code>, <code>tests/invariants/test_cohort_invariants.py</code></td>
 </tr>
 </tbody>
 </table>
