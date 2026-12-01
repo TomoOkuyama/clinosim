@@ -764,6 +764,8 @@ def _bb_newborn_metabolic_screen_diagnostic_report(ctx: Any) -> list[dict]:
         "basedOn": [{"reference": f"ServiceRequest/{sr_id}"}],
         "specimen": [{"reference": f"Specimen/{spec_id}"}],
     }
+    if not pending:
+        resource["conclusion"] = conclusion
     if performer := _screening_lab_performer(ctx):
         resource["performer"] = performer
     if pending:
@@ -772,7 +774,6 @@ def _bb_newborn_metabolic_screen_diagnostic_report(ctx: Any) -> list[dict]:
         if encounter_id:
             resource["encounter"] = _encounter_ref(encounter_id)
         return [resource]
-    resource["conclusion"] = conclusion
     outcome_concept = _metabolic_screen_outcome_concept(ext, lang)
     if outcome_concept is not None:
         resource["conclusionCode"] = [outcome_concept]
