@@ -1,0 +1,13 @@
+# The renal dose of a running antibiotic reviewed when the creatinine of the
+# stay is resulted (Issue #4316): a 77-year-old man admitted with severe
+# sepsis and acute kidney injury; the antibiotic ordered before the admission
+# creatinine is resulted is decided on his home creatinine, and the result
+# that puts him in a lower dose band changes the regimen from the next dose
+# (a stop marker naming the running order and a replacement order).
+id: renal_dose_review_aki_admission
+disease: sepsis
+severity: severe
+archetype: gradual_deterioration
+patient: {age: 77, sex: M}
+expect:
+  all: [renal.antibiotic_dose.review.changed]
