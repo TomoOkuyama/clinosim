@@ -211,6 +211,8 @@ from clinosim.modules.order.renal_placement import decide_home_medication_renal_
 
 from clinosim.modules.order.renal_placement import renal_dose_changes  # (orders, patient, admission_time, context, *, day, not_before, encounter_id, patient_id, ordered_by, dose_floor=None) -> list[Order] — 後のクレアチニンで腎機能の用量区分が変わった実行中の薬剤ごとの中止マーカーと置き換えオーダー (Issue #4316)
 
+from clinosim.modules.order.dose_placement import decide_dose_at_placement  # (order, patient, admission_time, renal_context, *, child, country, dose_floor=None) -> None — オーダーを出す時点で、未成年は体重換算の用量、成人は腎機能による用量を決める (Issue #4340)
+
 # 持ち帰り処方の更新、FHIR export 時に計算 (Issue #2610)
 from clinosim.modules.order.prescription_supersede import prescription_closures  # (records, run_end) -> {(encounter_id, seq): Closure}
 
@@ -452,6 +454,8 @@ clinosim/modules/order/
                                      decide_home_medication_renal_dose — 持参薬の入院時オーダーを経口の腎機能区分で決める (Issue #4319)
 
                                      + renal_dose_changes — 後のクレアチニンで区分が変わったときに腎機能による用量を見直す (Issue #4316)
+
+  dose_placement.py                  decide_dose_at_placement — オーダーを出す時点で、未成年は体重換算の用量、成人は腎機能による用量を決める (Issue #4340)
   _mar_thresholds.py                 MAR 生成の定数 (Issue #637, #4106, #4109)
   absolute_dose.py                   absolute_dose + body_surface_area + is_continuous_infusion + is_one_time_infusion — per-kg / per-m2 投与量の絶対量 (Issue #2750)、投与形態の判定 (Issue #3043)。target_auc + calvert_dose — 目標 AUC の用量の mg 量 (Issue #4292)
   insulin_initiation.py              basal_insulin_start_dose — 体重換算の基礎インスリン開始量 (Issue #3462, #3450)

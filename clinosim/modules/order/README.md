@@ -223,6 +223,8 @@ from clinosim.modules.order.renal_placement import decide_home_medication_renal_
 
 from clinosim.modules.order.renal_placement import renal_dose_changes  # (orders, patient, admission_time, context, *, day, not_before, encounter_id, patient_id, ordered_by, dose_floor=None) -> list[Order] — the stop marker and replacement order of each running drug whose renal dose band a later creatinine changes (Issue #4316)
 
+from clinosim.modules.order.dose_placement import decide_dose_at_placement  # (order, patient, admission_time, renal_context, *, child, country, dose_floor=None) -> None — a minor's weight-based dose, else the renal dose, decided when the order is placed (Issue #4340)
+
 # Take-home prescription renewals, computed at FHIR export (Issue #2610)
 from clinosim.modules.order.prescription_supersede import prescription_closures  # (records, run_end) -> {(encounter_id, seq): Closure}
 
@@ -484,6 +486,8 @@ clinosim/modules/order/
                                      decide_home_medication_renal_dose — a home drug's admission order by its oral renal band (Issue #4319)
 
                                      + renal_dose_changes — the renal dose reviewed when a later creatinine changes its band (Issue #4316)
+
+  dose_placement.py                  decide_dose_at_placement — a minor's weight-based dose, else the renal dose, decided when an order is placed (Issue #4340)
   _mar_thresholds.py                 constants of MAR generation (Issues #637, #4106, #4109)
   absolute_dose.py                   absolute_dose + body_surface_area + is_continuous_infusion + is_one_time_infusion — per-kg / per-m2 dose amounts (Issue #2750), infusion kinds (Issue #3043); target_auc + calvert_dose — target-AUC doses in mg (Issue #4292)
   insulin_initiation.py              basal_insulin_start_dose — weight-based starting basal insulin (Issues #3462, #3450)

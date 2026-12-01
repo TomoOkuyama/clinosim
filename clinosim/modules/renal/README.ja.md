@@ -187,7 +187,7 @@ clinosim/modules/renal/
 | VTE 予防 | [`clinosim/modules/prophylaxis/engine.py`](../prophylaxis/engine.py) | エノキサパリンの腎機能別用量のための `cockcroft_gault` (端を守らない方針、Issue #4136)と、その用量の区間のための `creatinine_series`・`dose_periods` (Issue #4200)。 |
 | Narrative | [`clinosim/modules/document/narrative/`](../document/narrative/README.ja.md) | 退院指導と看護の退院行の `*_from_records` 判定。 |
 | 退院基準 | [`clinical_course/discharge_criteria.py`](../clinical_course/discharge_criteria.py) | `DISCHARGE_CRITERIA` の未解決所見の項目 (`findings_unresolved_blocks_release`、`findings_unresolved_keeps_at_ceiling`、Issue #4142)。 |
-| 日次ループでのオーダー発行 | [`clinosim/simulator/daily_loop.py`](../../simulator/daily_loop.py) | 日次ループが抗菌薬のオーダーを出すときの `has_renal_dose_rule`・`apply_renal_dose_at_placement` (`_decide_renal_dose`、Issue #4179)。 |
+| 日次ループでのオーダー発行 | [`clinosim/simulator/daily_loop.py`](../../simulator/daily_loop.py) | 日次ループが抗菌薬のオーダーを出すときの `has_renal_dose_rule`・`apply_renal_dose_at_placement` (`_decide_dose_at_placement`、Issue #4179)。 |
 | すべてのオーダー発行 | [`clinosim/modules/order/renal_placement.py`](../order/renal_placement.py) | 出すオーダーごとの `has_renal_dose_rule`・`apply_renal_dose_at_placement`・`keeps_first_dose` (`decide_renal_dose_at_placement`、Issue #4179)。 |
 | 腎機能による用量の見直し | [`clinosim/modules/order/renal_placement.py`](../order/renal_placement.py) | 後のクレアチニンの結果が出たときの実行中オーダーごとの `review_renal_dose` (`renal_dose_changes`、呼び出しは `simulator/daily_loop.py::_review_renal_doses`、Issue #4316)。 |
 
