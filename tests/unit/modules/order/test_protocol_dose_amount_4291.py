@@ -9,6 +9,7 @@ drug name; the FHIR export filled the catalog infusion rate the CIF lacked.
 
 from __future__ import annotations
 
+import ast
 import re
 from datetime import datetime
 from pathlib import Path
@@ -159,3 +160,51 @@ def test_the_mar_records_the_authored_dose_instruction(patient_factory) -> None:
 def test_placed_order_administrations_never_record_the_drug_name_as_the_dose() -> None:
     (mar,) = administrations_for(_dose_less_order(), [datetime(2025, 7, 1, 9, 0)], "RN-1")
     assert mar.dose == ""
+
+
+@pytest.mark.parametrize("dose_text", ["", "Give 1 tablet"])
+def test_a_missed_single_dose_never_records_the_drug_name_as_the_dose(patient_factory, dose_text: str) -> None:
+    # The one-time order is dated after the last stay day, so the daily MAR never
+    # reaches it and ``missed_single_doses`` builds its administration (Issue #4334).
+    from clinosim.simulator.medication_pipeline import missed_single_doses
+
+    order = _dose_less_order(single_dose=True, dose_text_en=dose_text)
+    order.frequency = "ONCE"
+    (caught,) = missed_single_doses(
+        patient_factory(patient_id="POP-4291"),
+        [order],
+        [],
+        datetime(2025, 7, 1, 5, 0),
+        datetime(2025, 7, 3, 5, 0),
+        roster=None,
+    )
+    assert caught.dose == dose_text
+
+
+_SRC_ROOT = Path(__file__).resolve().parents[4] / "clinosim"
+_NAME_ATTRS = {"display_name", "drug_name"}
+
+
+def _drug_name_dose_writers() -> list[str]:
+    """Every ``MedicationAdministration(... dose=<expr>)`` whose expression reads a
+    drug name attribute (``display_name`` / ``drug_name``)."""
+    bad = []
+    for path in sorted(_SRC_ROOT.rglob("*.py")):
+        if "types" in path.relative_to(_SRC_ROOT).parts[:1]:
+            continue
+        tree = ast.parse(path.read_text(encoding="utf-8"))
+        for node in ast.walk(tree):
+            if not (isinstance(node, ast.Call) and getattr(node.func, "id", "") == "MedicationAdministration"):
+                continue
+            for kw in node.keywords:
+                if kw.arg != "dose":
+                    continue
+                names = {n.attr for n in ast.walk(kw.value) if isinstance(n, ast.Attribute)}
+                names |= {n.id for n in ast.walk(kw.value) if isinstance(n, ast.Name)}
+                if names & _NAME_ATTRS:
+                    bad.append(f"{path.relative_to(_SRC_ROOT)}:{node.lineno}")
+    return bad
+
+
+def test_no_writer_of_an_administration_uses_the_drug_name_as_the_dose() -> None:
+    assert _drug_name_dose_writers() == []

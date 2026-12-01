@@ -46,6 +46,7 @@ from clinosim.modules.order.mar_schedule import (
     first_dose_delay_min,
     given_dose_text,
     is_triggered_prn,
+    no_amount_dose_text,
     prn_category,
 )
 from clinosim.modules.order.route import determine_route
@@ -707,7 +708,7 @@ def missed_single_doses(
                 scheduled_datetime=given,
                 actual_datetime=given,
                 status="given",
-                dose=given_dose_text(order, patient) if order.dose_quantity else order.display_name,
+                dose=given_dose_text(order, patient) if order.dose_quantity else no_amount_dose_text(order),
                 route=order.route or determine_route(order.display_name, order.clinical_intent, order.drug_id),
                 administered_by=stable_nurse(roster, order.order_id, ward=ward, department=department)
                 or FALLBACK_NURSE_ID,
