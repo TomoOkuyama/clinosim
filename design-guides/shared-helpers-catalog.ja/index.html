@@ -3310,6 +3310,10 @@
 <td><code>clinosim/modules/order/mar.py</code> <code>generate_mar(patient, orders, day, admission_time, *, roster, rng, ...)</code></td>
 <td>発注済み薬剤オーダーの日々の MAR。どちらの入院ループも、その日に開始したオーダーも、投与はこれで記録する (定時枠、定時から外れた初回投与、<code>drug_safety.mar_holds</code> の投与保留、腎機能による初回投与の調整)。<code>rng</code> から引くのは担当者の割り当てだけ (Issue #4206)。投薬パイプラインからそのまま移した。</td>
 </tr>
+<tr>
+<td><code>clinosim/modules/order/mar_schedule.py</code> <code>no_amount_dose_text(order)</code></td>
+<td>量も速度も示さないオーダーの投与記録に書く用量。オーダーに記載された用量指示 (<code>dose_text_en</code>)、無ければ空。薬剤名にはしない (Issue #4291)。構造化した用量の無い MAR の書き手はこれを使う。</td>
+</tr>
 </tbody>
 </table>
 <p>English counterpart: <a href="../shared-helpers-catalog/"><code>shared-helpers-catalog.md</code></a>.</p>

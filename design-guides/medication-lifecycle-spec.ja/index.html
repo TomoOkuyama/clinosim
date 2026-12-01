@@ -2838,6 +2838,11 @@
 <td><code>simulator/daily_loop.py::chart_new_orders</code> (<code>modules/order/mar.py::generate_mar</code> の上)</td>
 <td><code>tests/unit/simulator/test_day_start_holds_4174.py</code></td>
 </tr>
+<tr>
+<td>ミリ当量で書いたプロトコルの用量はオーダーの用量である (Issue #4291)。量 (「100 mEq IV」) や速度 (「5 mEq/h IV continuous infusion」) は <code>dose_quantity</code> / <code>dose_unit</code> として解析し、1 L あたりの濃度 (「20 mEq/L in IV fluids」) は用量ではない。オーダーエンジンは濃度を表せないため、プロトコルの項目は濃度で書かない。糖尿病性ケトアシドーシスの塩化カリウムは持続静注の速度とし、US は 5 mEq/h (ADA 2024 コンセンサスの輸液 1 L あたり 20-30 mmol を維持輸液 250 mL/h で投与した値。FDA 添付文書の上限 10 mEq/hour、1 日 200 mEq 以内)、JP は 4 mEq/h (PMDA KCL注 添付文書の上限 20 mEq/hr、1 日 100 mEq 以内) である。これで CIF のオーダー、各投与記録、FHIR の速度が同じ速度を示す。量も速度も示さないオーダーの投与記録は、オーダーに記載された用量指示 (<code>dose_text_en</code>) を記録し、無ければ空にする。薬剤名を用量にしない。</td>
+<td><code>modules/order/engine.py::parse_dose_string</code>、<code>modules/order/mar_schedule.py::no_amount_dose_text</code> (<code>modules/order/mar.py::generate_mar</code> と <code>modules/order/placed_order_mar.py::administrations_for</code> が使う)。データ <code>modules/disease/reference_data/diabetic_ketoacidosis.yaml</code></td>
+<td><code>tests/unit/modules/order/test_protocol_dose_amount_4291.py</code></td>
+</tr>
 </tbody>
 </table>
 <h2 id="5-オーダーの中止">5. オーダーの中止<a class="headerlink" href="#5-オーダーの中止" title="Permanent link">&para;</a></h2>

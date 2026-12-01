@@ -3465,6 +3465,10 @@
 <td><code>clinosim/modules/order/mar.py</code> <code>generate_mar(patient, orders, day, admission_time, *, roster, rng, ...)</code></td>
 <td>The daily MAR of the placed medication orders: every inpatient loop and every order started during a day charts its doses through it (scheduled slots, the first dose off the schedule, the dose holds of <code>drug_safety.mar_holds</code>, the renal first-dose adjustment). Its only draw from <code>rng</code> is the staff assignment (Issue #4206). Moved verbatim from the medication pipeline.</td>
 </tr>
+<tr>
+<td><code>clinosim/modules/order/mar_schedule.py</code> <code>no_amount_dose_text(order)</code></td>
+<td>The dose an administration records when its order states no amount or rate: the order's authored dose instruction (<code>dose_text_en</code>), else empty; never the drug name (Issue #4291). Every MAR writer that has no structured dose uses it.</td>
+</tr>
 </tbody>
 </table>
 <p>Japanese counterpart: <a href="../shared-helpers-catalog.ja/"><code>shared-helpers-catalog.ja.md</code></a>.</p>
