@@ -560,7 +560,9 @@ def _renal_holds_not_logged(
     profile of a later calendar year starts a new log, so without them a visit
     after the year's turn would not state the hold. Like a log entry, an
     entry is returned whether or not the hold has ended; the Plan decides by
-    the note's date (``outpatient_soap._compose_safety_hold_lines``)."""
+    the note's date (``outpatient_soap._compose_safety_hold_lines``). A hold
+    of the acute kidney injury course (``AKI_HOLD_REASON``, Issue #4350)
+    carries its logged reason the same way and is added too."""
     from clinosim.codes.drugs import drug_key
     from clinosim.types.patient import LOGGED_REASON_HOLD_REASONS
 
