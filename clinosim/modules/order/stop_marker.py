@@ -24,7 +24,8 @@ stops) and ``Order.stop_reason`` (a key of :data:`STOP_REASONS`). Both are
 required keyword arguments and an unknown reason raises, so no marker is written
 without them.
 
-The helpers draw nothing and change no order.
+The helpers draw nothing and change no order, except :func:`stop_order`, which
+stops the order it is given and records why (Issue #4353).
 """
 
 from __future__ import annotations
@@ -32,6 +33,7 @@ from __future__ import annotations
 from datetime import datetime
 from typing import Any
 
+from clinosim.fired_counters import count
 from clinosim.modules._shared import COMPLICATION_HOLD_ORDER_ID_MARKER, MED_STOP_ORDER_ID_MARKER, sanitize_id_token
 from clinosim.types.encounter import Order, OrderStatus, OrderType
 
@@ -111,6 +113,16 @@ STOP_REASON_COMPLICATION_HOLD = "complication_hold"  # a complication holds the 
 STOP_REASON_COMPLICATION_STOP = "complication_stop"  # a complication stops the drug (C. difficile, an NSAID)
 STOP_REASON_INTERACTION_YIELD = "interaction_yield"  # the drug yields to a started drug a pair rule keeps (Issue #4249)
 STOP_REASON_ADMISSION_HOLD = "admission_hold"  # a disease protocol holds the home medication on admission (Issue #4270)
+# Issue #4353: why an order a module stops itself, without a marker, was stopped
+# (``Order.stop_reason`` of the stopped order, written by :func:`stop_order`).
+STOP_REASON_SUPERSEDED = "superseded"  # a later order of the drug, or of a drug that replaces it, took over
+STOP_REASON_ORAL_INTAKE_RESUMED = "oral_intake_resumed"  # maintenance IV fluid once the diet is oral
+STOP_REASON_MAINTENANCE_FLUID_DAY_LIMIT = "maintenance_fluid_day_limit"  # maintenance IV fluid at its last day
+STOP_REASON_SUBCUTANEOUS_INSULIN_TRANSITION = "subcutaneous_insulin_transition"  # ketoacidosis infusions end
+STOP_REASON_HEMODYNAMICS_STABLE = "hemodynamics_stable"  # a vasopressor weaned off: out of shock at the MAP target
+STOP_REASON_DE_ESCALATION = "de_escalation"  # an empirical antibiotic narrowed by the culture's susceptibilities
+STOP_REASON_RENAL_DOSE_CHANGE = "renal_dose_change"  # the prophylaxis dose reduced for the creatinine clearance
+STOP_REASON_THERAPEUTIC_ANTICOAGULATION = "therapeutic_anticoagulation"  # prophylaxis ends at the therapeutic start
 STOP_REASONS: frozenset[str] = frozenset(
     {
         STOP_REASON_ARCHETYPE_SWITCH,
@@ -119,6 +131,14 @@ STOP_REASONS: frozenset[str] = frozenset(
         STOP_REASON_COMPLICATION_STOP,
         STOP_REASON_INTERACTION_YIELD,
         STOP_REASON_ADMISSION_HOLD,
+        STOP_REASON_SUPERSEDED,
+        STOP_REASON_ORAL_INTAKE_RESUMED,
+        STOP_REASON_MAINTENANCE_FLUID_DAY_LIMIT,
+        STOP_REASON_SUBCUTANEOUS_INSULIN_TRANSITION,
+        STOP_REASON_HEMODYNAMICS_STABLE,
+        STOP_REASON_DE_ESCALATION,
+        STOP_REASON_RENAL_DOSE_CHANGE,
+        STOP_REASON_THERAPEUTIC_ANTICOAGULATION,
     }
 )
 # The reasons whose marker id carries ``COMPLICATION_HOLD_ORDER_ID_MARKER``.
@@ -184,3 +204,22 @@ def stop_marker_order(
         stops_order_id=stops_order_id,
         stop_reason=stop_reason,
     )
+
+
+def stop_order(order: Any, *, stop_reason: str) -> None:
+    """Stop ``order`` and record why (Issue #4353): ``status`` stopped and
+    ``Order.stop_reason`` ``stop_reason``, a key of :data:`STOP_REASONS`.
+
+    Every site that stops an order without a stop marker calls it, and the
+    post-stay stop flip calls it with the reason of the marker that ends the
+    order, so a stopped order carries the reason of the decision that ended it.
+    The order's end time is the caller's. Draws nothing.
+
+    Raises:
+        ValueError: ``stop_reason`` is not a key of :data:`STOP_REASONS`.
+    """
+    if stop_reason not in STOP_REASONS:
+        raise ValueError(f"unknown stop reason {stop_reason!r}; expected one of {sorted(STOP_REASONS)}")
+    order.status = OrderStatus.STOPPED
+    order.stop_reason = stop_reason
+    count(f"order.stop_reason.recorded.{stop_reason}")

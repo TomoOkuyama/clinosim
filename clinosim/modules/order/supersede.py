@@ -32,9 +32,11 @@ from clinosim.datafiles import load_validated_yaml
 from clinosim.fired_counters import count
 from clinosim.modules.order._supersede_thresholds import SWITCH_SLOT_WINDOW_MIN
 from clinosim.modules.order.stop_marker import (
+    STOP_REASON_SUPERSEDED,
     is_stop_marker,
     is_stop_marker_lenient,
     is_stop_order_id_lenient,
+    stop_order,
     stopped_drug,
 )
 from clinosim.types.encounter import OrderStatus, OrderType
@@ -235,6 +237,21 @@ def _end_replaced_orders(orders: list[Any], ended_at: dict[str, Any]) -> None:
             order.end_datetime = cut
 
 
+def _stop_at_switch(old: Any, switch: datetime) -> None:
+    """Stop ``old``, which a newer order replaces at ``switch`` (Issue #4353): the
+    switch ends it and is its stop reason (``superseded``), unless the order had
+    already ended at or before the switch with a reason of its own (a stop
+    marker's hold, a maintenance fluid stopped when the patient ate), which it
+    keeps."""
+    end = getattr(old, "end_datetime", None)
+    kept = end is not None and end <= switch and bool(getattr(old, "stop_reason", ""))
+    count("supersede.stop_reason.earlier_stop_kept", when=kept)
+    if kept:
+        old.status = OrderStatus.STOPPED
+        return
+    stop_order(old, stop_reason=STOP_REASON_SUPERSEDED)
+
+
 def supersede_orders(orders: list[Any], administrations: list[Any]) -> list[Any]:
     """Stop superseded orders in place; return the administrations kept."""
     meds = sorted(
@@ -304,7 +321,7 @@ def supersede_orders(orders: list[Any], administrations: list[Any]) -> list[Any]
                 # Started while the new drug was already being given: an
                 # addition to it, not the drug it replaced (Issue #2983).
                 continue
-            old.status = OrderStatus.STOPPED
+            _stop_at_switch(old, switch)
             ended_at[old.order_id] = min(ended_at.get(old.order_id, switch), switch)
             # Issue #2983: the old drug's dose in the switch's slot is replaced.
             switch -= timedelta(minutes=SWITCH_SLOT_WINDOW_MIN)

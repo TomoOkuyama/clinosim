@@ -28,6 +28,12 @@ emit しない: HL7 `medicationrequest-status-reason` コードシステムに�
 status と矛盾するため)。オーダーを指さないマーカー (`admission_hold`、
 enricher が置かなかった保留中の予防投与) は理由を与えない。
 
+マーカーなしで中止されたオーダーは自身の理由を CIF に記録する
+(`Order.stop_reason`、Issue #4353: `superseded`、`oral_intake_resumed`、
+`de_escalation` など。入院後のフリップは、オーダーを終えるマーカーの理由を書く)。
+リクエストはオーダー自身の理由を先に、なければオーダーを指すマーカーの理由を、
+同じ箇所に述べる (`order_stop_reason`)。
+
 体重 / 体表面積あたりの処方 ("45mg/kg"、"15-20mg/kg IV q12h") は投与する
 絶対量を記載する (Issue #2991): `doseQuantity` は処方量 × 患者 profile の
 体重 (または体表面積) で、記載された上限で頭打ちにし、MedicationAdministration

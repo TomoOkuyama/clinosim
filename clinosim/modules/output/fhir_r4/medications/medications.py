@@ -916,6 +916,17 @@ def stop_reasons_by_stopped_order(orders: list[dict]) -> dict[str, str]:
     return reasons
 
 
+def order_stop_reason(order: dict, marker_reason: str = "") -> str:
+    """Why ``order`` was stopped (Issue #4353): the order's own ``stop_reason``,
+    recorded by the decision that stopped it (``order.stop_marker.stop_order``:
+    a module's own stop, or the post-stay flip with the reason of the marker
+    that ends it), else ``marker_reason``, the reason of the stop marker that
+    names the order (``stop_reasons_by_stopped_order``)."""
+    own = str(order.get("stop_reason") or "")
+    count("stop_marker.fhir_medication_request.own_reason", when=bool(own))
+    return own or marker_reason
+
+
 def _apply_mr_stop_reason(resource: dict[str, Any], stop_reason: str, country: str) -> None:
     """State why a stopped MedicationRequest was stopped (Issue #4300).
 
@@ -1059,7 +1070,8 @@ def _build_medication_request(
     per-m² dose is stated as the absolute amount (Issue #2991).
 
     ``stop_reason`` is the reason of the stop marker that stops this order
-    (``stop_reasons_by_stopped_order``); a stopped request states it (Issue #4300).
+    (``stop_reasons_by_stopped_order``); a stopped request states it (Issue #4300),
+    or the order's own reason when it has one (``order_stop_reason``, Issue #4353).
 
     The encounter and the requester (with the recorder that repeats it) are the
     ones ``attribution`` gives for ``authoredOn`` (``attributed_order``): an
@@ -1248,7 +1260,7 @@ def _build_medication_request(
     _notes = _build_mr_notes(order, _is_stop_order)
     if _notes:
         resource["note"] = _notes
-    _apply_mr_stop_reason(resource, stop_reason, country)
+    _apply_mr_stop_reason(resource, order_stop_reason(order, stop_reason), country)
 
     _apply_rxnorm_scd(resource, country)
     return resource

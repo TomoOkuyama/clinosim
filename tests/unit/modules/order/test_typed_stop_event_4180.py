@@ -91,6 +91,15 @@ def test_the_reasons_are_the_four_keys_of_the_design() -> None:
             "interaction_yield",
             # Issue #4270: a disease protocol holds a home medication on admission.
             "admission_hold",
+            # Issue #4353: the reasons of a stop without a marker.
+            "superseded",
+            "oral_intake_resumed",
+            "maintenance_fluid_day_limit",
+            "subcutaneous_insulin_transition",
+            "hemodynamics_stable",
+            "de_escalation",
+            "renal_dose_change",
+            "therapeutic_anticoagulation",
         }
     )
 

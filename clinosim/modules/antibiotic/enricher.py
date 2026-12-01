@@ -46,6 +46,7 @@ from clinosim.modules.antibiotic.engine import (
     select_narrow_target,
 )
 from clinosim.modules.order.engine import parse_dose_string
+from clinosim.modules.order.stop_marker import STOP_REASON_DE_ESCALATION, stop_order
 from clinosim.modules.renal.renal_antibiotic_dose import RenalDoseContext, apply_renal_dose, keeps_first_dose
 from clinosim.types.antibiotic import AntibioticRegimen
 from clinosim.types.encounter import Order, OrderStatus, OrderType
@@ -283,12 +284,13 @@ def _truncate_mar(record, regimen: AntibioticRegimen) -> None:
 
 
 def _mark_order_stopped(record, regimen: AntibioticRegimen) -> None:
-    """Set the matching Order.status to OrderStatus.STOPPED."""
+    """Stop the matching Order: the culture narrowed the empirical regimen, so
+    its stop reason is ``de_escalation`` (Issue #4353)."""
     order_id = f"req-{regimen.regimen_id}"
     orders = _get(record, "orders", [])
     for o in orders:
         if o.order_id == order_id:
-            o.status = OrderStatus.STOPPED
+            stop_order(o, stop_reason=STOP_REASON_DE_ESCALATION)
             return
 
 

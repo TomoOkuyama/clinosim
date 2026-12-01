@@ -4713,6 +4713,32 @@ fhir_emit_text:
   medication_stop_reason_admission_hold:
     ja: "入院時に保留"
     en: "Held on admission"
+  # Issue #4353: the reasons an order stopped without a marker records itself
+  # (``order.stop_marker.stop_order``).
+  medication_stop_reason_superseded:
+    ja: "新しいオーダーへの切り替えのため中止"
+    en: "Stopped as a new order replaced it"
+  medication_stop_reason_oral_intake_resumed:
+    ja: "経口摂取が可能となったため中止"
+    en: "Stopped as the patient was eating and drinking"
+  medication_stop_reason_maintenance_fluid_day_limit:
+    ja: "維持輸液の投与日数の上限のため中止"
+    en: "Stopped at the last day of maintenance IV fluid"
+  medication_stop_reason_subcutaneous_insulin_transition:
+    ja: "皮下注射インスリンへの移行に伴い中止"
+    en: "Stopped at the transition to subcutaneous insulin"
+  medication_stop_reason_hemodynamics_stable:
+    ja: "ショックを離脱し血圧が目標を維持したため中止"
+    en: "Stopped as the blood pressure stayed at target out of shock"
+  medication_stop_reason_de_escalation:
+    ja: "培養の感受性結果に基づく抗菌薬の狭域化のため中止"
+    en: "Stopped to narrow the antibiotic to the culture susceptibilities"
+  medication_stop_reason_renal_dose_change:
+    ja: "腎機能に応じた用量変更のため中止"
+    en: "Stopped for a dose change for kidney function"
+  medication_stop_reason_therapeutic_anticoagulation:
+    ja: "治療量の抗凝固療法の開始のため中止"
+    en: "Stopped as therapeutic anticoagulation started"
   medication_stop_reason_note:
     ja: "理由: {reason}"
     en: "Reason: {reason}"
