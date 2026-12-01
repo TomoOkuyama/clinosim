@@ -77,7 +77,7 @@ ServiceRequest / Specimen / DiagnosticReport の payload を構築する。paylo
 Issue #3358) を持つ。結果は採血の数日後で、`metabolic_screen.result_turnaround`
 (国別。US は ACHDNC の time-frame goals、JP は札幌市の公表値に基づく) から
 専用の sha256 サブ RNG で引く。FHIR の DiagnosticReport / Observation の `issued` は
-`result_datetime` を読む。この時刻より前に書かれる文書は結果待ちと記述する。全文書は単一の状態関数 `document.narrative.context.newborn_metabolic_status` で扱う (未採取: 記載なし、採取後: 提出済・結果待ち、`result_datetime` 以降: 結果)。
+`result_datetime` を読む。この時刻より前に書かれる文書は結果待ちと記述する。スナップショットより後に報告される結果は書かない (AD-32, Issue #4344): payload は `result_datetime` / `outcome_key` / `outcome_code` の代わりに `result_pending` を持ち (カウンタ `newborn.metabolic_screen.result_pending`)、FHIR は DiagnosticReport を `registered`、ServiceRequest を `active` とし、結果の Observation は出さない。全文書は単一の状態関数 `document.narrative.context.newborn_metabolic_status` で扱う (未採取: 記載なし、採取後: 提出済・結果待ち、`result_datetime` 以降: 結果)。
 
 ## 出力先
 
