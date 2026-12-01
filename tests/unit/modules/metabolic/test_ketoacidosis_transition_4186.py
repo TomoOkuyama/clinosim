@@ -60,6 +60,9 @@ def test_insulin_naive_stay_gets_the_weight_based_basal_order(country_key: str, 
     expected.drug_id = "insulin_glargine"
     expected.clinical_intent = t("order_intent.ketoacidosis_sc_transition", "en", day=2)
     expected.clinical_intent_ja = t("order_intent.ketoacidosis_sc_transition", "ja", day=2)
+    # Issue #4402: first given at the order time, before the infusions end.
+    expected.administer_from = DAY_START
+    expected.first_dose_at_start = True
     assert order == expected
     assert order.order_id == "ORD-ENC-1-DKA-SC-D2"
     assert order.ordered_datetime == DAY_START
