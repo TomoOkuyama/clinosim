@@ -110,6 +110,13 @@ def fit_rehab_sessions_in_stay(
     ]
 
 
+def snapshot_end_of_day(snapshot_date: str | None) -> datetime | None:
+    """The last second of the snapshot day (``YYYY-MM-DD``), where an open stay is cut; None without one."""
+    if not snapshot_date:
+        return None
+    return datetime.strptime(snapshot_date, "%Y-%m-%d").replace(hour=23, minute=59, second=59)
+
+
 def cut_open_stay_at_snapshot(
     snapshot_dt: datetime,
     procedures: Iterable[ProcedureRecord],
