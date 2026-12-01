@@ -317,3 +317,7 @@ pytest tests/unit -k disease -q
 急性期脳卒中患者の最終健常確認時刻 (`Encounter.last_known_well`、Issue #3558) は、来院時刻 (救急経由入院では入院時刻から救急滞在時間を引いたもの) から発症〜来院間隔を引いた時刻である。間隔は国別の対数正規分布 (`simulator/reference_data/stroke_onset_to_arrival.yaml`。米国は AHA Get With The Guidelines-Stroke の中央値 155 分、日本は Japan Standard Stroke Registry Study で虚血性脳卒中の 38% が 3 時間以内に入院したことに合わせた中央値 285 分) から、encounter id のハッシュで乱数を引かずに決める (`simulator/stroke_onset.py`)。入院時 H&P と救急記録がこれを記載し (「最終健常確認時刻: 2026-06-20 14:30。」)、主病名 Condition の `onsetDateTime` はこの時刻になる (`recordedDate` は入院時刻のまま)。血栓溶解療法はモデル化していないため、治療判断はこの間隔に依存しない。
 
 記録の完成後、`simulator/chronic_reconcile.py` が、同一患者の先行する受診で未記載だった慢性疾患の発症日を、その受診の翌日 (後から初めて記録) に移す。どの受診も発症日と矛盾しない。
+
+## 体重あたりヘパリン投与レジメンの出典 (Issue #4349)
+
+`pulmonary_embolism.yaml`、`deep_vein_thrombosis.yaml`、`atrial_fibrillation_rvr.yaml` にある未分画ヘパリン「80 U/kg IV bolus, then 18 U/kg/h」(肺塞栓の合併症アクションは肺塞栓プロトコルのレジメンを使う)、および `locale/shared/iv_infusion_defaults.yaml` の 18 U/kg/h は、Raschke RA ら, Ann Intern Med 1993;119:874-881 (PMID 8214998) の体重別ノモグラム (「starting dose, 80 units/kg body weight bolus, 18 units/kg per hour infusion」、aPTT を 6 時間ごとに測定、治療域は対照の 1.5〜2.3 倍) に従う。米国の Heparin Sodium Injection 添付文書の成人用量表 (2.4 項 Table 1) は「150 lb (68 kg) の患者」を基準とした固定用量 (5,000 単位静注、続いて 24 時間あたり 20,000〜40,000 単位の持続投与) で、aPTT は正常の 1.5〜2 倍 (2.3 項) であり、体重あたりの用量は小児用である。日本の添付文書 (ヘパリンナトリウム注N1万単位/10mL「YD」、6. 用法及び用量) は 1,000 mL に 10,000〜30,000 単位を希釈し、全血 APTT を投与前の 2〜3 倍とするもので、成人の体重あたり用量はない。プロトコルは試験に従い、用量の値は添付文書から取っていない。

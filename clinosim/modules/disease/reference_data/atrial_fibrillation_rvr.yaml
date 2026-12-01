@@ -439,6 +439,7 @@ drugs:
         indication: "transition_from_heparin"
         pregnancy_safe: false
     us:
+      # Regimen source: Raschke RA et al., Ann Intern Med 1993;119:874-881 (PMID 8214998), weight-based nomogram arm (80 units/kg bolus, 18 units/kg/h); the US label's adult table is fixed doses per 68 kg, not per kg.
       - drug_id: heparin
         dose: "80IU/kg bolus, then 18IU/kg/h (adjust by APTT)"
         route: IV

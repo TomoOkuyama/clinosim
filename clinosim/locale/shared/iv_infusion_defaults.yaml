@@ -183,6 +183,11 @@ drugs:
     note: "5 mg IV push over 2 min, may repeat x3."
 
   # ── anticoagulation / thrombolysis ─────────────────────────────────
+  # Heparin 18 U/kg/h: the maintenance rate of the weight-based nomogram of Raschke RA et al.,
+  # Ann Intern Med 1993;119:874-881 (PMID 8214998): "80 units/kg body weight bolus, 18 units/kg per hour
+  # infusion". The US label's adult table is fixed doses per 68 kg and the Japanese insert gives fixed
+  # units per 1,000 mL, so neither is the source of this rate; see the disease protocols
+  # (pulmonary_embolism.yaml, deep_vein_thrombosis.yaml).
   "heparin":
     mode: continuous
     rate_value: 18
