@@ -1,0 +1,20 @@
+# No antithrombotic at discharge after a bleed held it (Issue #4294): seven men
+# aged 74 with a mild cerebral infarction; the seventh has atrial fibrillation
+# (implied I48, no home anticoagulant), so the plan gives an aspirin bridge and
+# then its anticoagulant (JP edoxaban on day 2, US warfarin on day 4, the
+# hash-weighted choice of the stay), the others aspirin and clopidogrel. A
+# hemorrhagic transformation on day 6 holds the running agents
+# (`complication_hold` stop markers). The discharge
+# prescription reads the markers: the plan gives no anticoagulant or
+# antiplatelet, and each held drug is logged as a discharge hold
+# (`discharge-bleed-withhold`) that the discharge summary and instructions
+# state. The gradual course keeps the US stays in hospital past day 6.
+id: stroke_no_anticoagulant_after_bleed
+disease: cerebral_infarction
+count: 7
+severity: mild
+archetype: gradual_deterioration
+patient: {age: 74, sex: M}
+force_complications: [{name: hemorrhagic_transformation, day: 6}]
+expect:
+  all: [discharge.hold.bleed, stop_marker.held_antithrombotics.held]
