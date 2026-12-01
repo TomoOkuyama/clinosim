@@ -2641,6 +2641,11 @@
 <td><code>simulator/daily_loop.py::_start_archetype_treatments</code>, <code>modules/disease/protocol.py::_validate_complication_treatments</code></td>
 <td><code>tests/unit/simulator/test_archetype_pe_anticoagulation_4302.py</code></td>
 </tr>
+<tr>
+<td>An antibiotic order states its regimen in its display name, whichever path places it (Issue #4341): <code>order.engine.regimen_order_name(drug, dose)</code> is the drug, then the dose as written ("Meropenem 500mg IV q12h"). The admission medication orders (<code>protocol_medication_orders</code>) name a catalog-class antibiotic with it, a "X loading, then Y" dose giving each of its two orders its own dose; the renal dose decided at placement rewrites the strength and interval in the name (<code>Order.renal_first_dose_name</code> keeps the regimen as written for a label-fixed first dose), so the name is the regimen the patient receives. A drug that is not an antibiotic keeps the drug name alone (its dose is on the structured fields). Notes and medication lists that quote the name therefore state every antibiotic the same way and do not add the dose a second time.</td>
+<td><code>order/engine.py::regimen_order_name</code>, <code>protocol_medication_orders</code></td>
+<td><code>tests/unit/order/test_admission_antibiotic_regimen_name_4341.py</code>; corpus scenario <code>870_admission_antibiotic_regimen_name</code></td>
+</tr>
 </tbody>
 </table>
 <h2 id="4-administrations">4. Administrations<a class="headerlink" href="#4-administrations" title="Permanent link">&para;</a></h2>

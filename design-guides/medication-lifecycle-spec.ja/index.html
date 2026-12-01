@@ -2641,6 +2641,11 @@
 <td><code>simulator/daily_loop.py::_start_archetype_treatments</code>、<code>modules/disease/protocol.py::_validate_complication_treatments</code></td>
 <td><code>tests/unit/simulator/test_archetype_pe_anticoagulation_4302.py</code></td>
 </tr>
+<tr>
+<td>抗菌薬のオーダーは、どの経路で出しても表示名に用法を記す (Issue #4341): <code>order.engine.regimen_order_name(drug, dose)</code> は薬剤名に書かれた用量を続けた名前 (「Meropenem 500mg IV q12h」)。入院時の薬剤オーダー (<code>protocol_medication_orders</code>) は、薬剤カタログの抗菌薬クラスの薬をこれで命名し、「X loading, then Y」の用量では 2 つのオーダーがそれぞれの用量を持つ。オーダーを出す時点で決めた腎機能による用量は名前の強さと間隔を書き換える (添付文書が初回量を固定する薬の初回量は <code>Order.renal_first_dose_name</code> が書かれた用法のまま保つ) ので、名前は患者が受ける用法である。抗菌薬でない薬は薬剤名のみ (用量は構造化項目にある)。名前を引くノートや薬剤一覧はどの抗菌薬も同じ形で記し、用量を二重に書かない。</td>
+<td><code>order/engine.py::regimen_order_name</code>、<code>protocol_medication_orders</code></td>
+<td><code>tests/unit/order/test_admission_antibiotic_regimen_name_4341.py</code>; corpus scenario <code>870_admission_antibiotic_regimen_name</code></td>
+</tr>
 </tbody>
 </table>
 <h2 id="4-投与">4. 投与<a class="headerlink" href="#4-投与" title="Permanent link">&para;</a></h2>
