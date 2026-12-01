@@ -369,6 +369,15 @@ drugs:
 # does not recommend it, and the item is left off the prescription and logged
 # as a discharge hold. A clearance above every band leaves the item as
 # written. Labels read on 2026-11-30.
+# Issue #4319: the same bands dose the in-hospital order of a continued home
+# medication of a listed drug (simulator/medication_pipeline.py
+# `_generate_home_medication_orders`, through `oral_renal_dose_at_placement`),
+# decided when the order is placed, from the latest creatinine resulted by its
+# first dose, else the patient's usual creatinine; a drug withheld there is not
+# ordered and is logged with `oral_withhold_reason`. One band therefore gives
+# a drug one renal dose in hospital and at discharge, and a new band for a
+# home drug is a data change: an entry here with its label quoted.
+oral_withhold_reason: "Creatinine clearance outside the label's use: drug withheld"
 discharge_oral:
   edoxaban:
     # US: openFDA drug label SAVAYSA (set id

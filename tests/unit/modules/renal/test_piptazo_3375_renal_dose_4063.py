@@ -131,7 +131,10 @@ def test_the_3375_column_is_loaded_as_the_label_states() -> None:
 
 
 def test_a_column_needs_its_own_distinct_reference_dose() -> None:
-    base = {"cockcroft_gault": _rules().cockcroft_gault.model_dump()}
+    base = {
+        "cockcroft_gault": _rules().cockcroft_gault.model_dump(),
+        "oral_withhold_reason": _rules().oral_withhold_reason,
+    }
     band = {"max_crcl": 40, "dose_mg": 2250, "interval_hours": 6}
 
     def rule(**kwargs) -> dict:

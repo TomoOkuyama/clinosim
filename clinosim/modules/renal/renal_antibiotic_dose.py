@@ -116,6 +116,9 @@ class RenalAntibioticDosing(BaseModel):
     # Issue #4176: the oral bands of discharge prescription items, in the
     # schema of the antibiotic bands; each band states ``dose_mg``.
     discharge_oral: dict[str, dict[str, _CountryRule]] = Field(default_factory=dict)
+    # Issue #4319: the reason logged when the admission order of a home drug
+    # is withheld by its oral band (display: ``medication_hold_reasons.yaml``).
+    oral_withhold_reason: str = Field(min_length=1)
 
     @model_validator(mode="after")
     def _discharge_rules_apart(self) -> RenalAntibioticDosing:
@@ -322,24 +325,12 @@ def apply_renal_dose_at_placement(
     now; ``False`` for an order already decided, without a rule, or when
     neither a result nor a home creatinine is known (the order is given as
     written). ``order`` is an enriched medication order."""
-    from clinosim.modules.renal.aki_response import aki_response_rules
-
     rule = _decidable_rule(order, context.country)
     if rule is None:
         return False
-    resulted = [
-        value
-        for when, value in _creatinine_series(context.results, aki_response_rules().creatinine_lab)
-        if when <= first_dose_at
-    ]
-    if resulted:
-        creatinine: float | None = resulted[-1]
-        count("renal.antibiotic_dose.placement.decided")
-    elif context.home_creatinine is not None:
-        creatinine = context.home_creatinine
-        count("renal.antibiotic_dose.placement.home_creatinine")
-    else:
-        count("renal.antibiotic_dose.placement.no_creatinine")
+    creatinine, source = _placement_creatinine(context, first_dose_at)
+    count(f"renal.antibiotic_dose.placement.{source}")
+    if creatinine is None:
         return False
     count("renal.antibiotic_dose.placement.first_dose_label", when=rule.first_dose_unchanged)
     crcl = _clearance(patient, order.encounter_id, admission_time, creatinine, context.country)
@@ -434,9 +425,53 @@ def _discharge_rule(drug_id: str, country: str) -> _CountryRule | None:
     return _rules().discharge_oral.get(drug_id, {}).get(country_code(country))
 
 
+def oral_withhold_reason() -> str:
+    """The reason logged when the admission order of a continued home drug
+    is withheld by its oral band (Issue #4319)."""
+    return _rules().oral_withhold_reason
+
+
 def has_discharge_band(drug_id: str, country: str) -> bool:
     """Whether ``drug_id`` has an oral discharge band for ``country``."""
     return _discharge_rule(drug_id, country) is not None
+
+
+def _oral_band_decision(
+    drug_id: str, country: str, dose: str, per_day: int | None, crcl: float
+) -> tuple[DischargeRenalDose, str] | None:
+    """The oral band decision on ``drug_id`` written as ``dose`` given
+    ``per_day`` times a day at the clearance ``crcl``, with its outcome
+    (``withheld``, ``no_band``, ``interval_differs``, ``at_or_below_band``,
+    ``adjusted``); ``None`` for a drug or country without an oral band. The
+    band is the first whose ``max_crcl`` the rounded clearance does not
+    exceed (the convention of ``apply_renal_dose``). The lowest applicable
+    dose wins: a dose at or below the band dose, a cadence that is not the
+    band's interval and a clearance above every band keep the written dose.
+    Counts nothing (the caller counts its own path)."""
+    rule = _discharge_rule(drug_id, country)
+    if rule is None:
+        return None
+    rounded = round(crcl)
+    if rule.withhold_max_crcl is not None and rounded <= rule.withhold_max_crcl:
+        return DischargeRenalDose(True, dose, False), "withheld"
+    band = next((b for b in sorted(rule.bands, key=lambda b: b.max_crcl) if rounded <= b.max_crcl), None)
+    strength = _STRENGTH.search(dose)
+    if band is None or band.dose_mg is None or strength is None:
+        return DischargeRenalDose(False, dose, False), "no_band"
+    written_mg = float(strength.group(1)) * _MG_PER_UNIT[strength.group(2).lower()]
+    if per_day is None or _HOURS_PER_DAY / per_day != band.interval_hours:
+        return DischargeRenalDose(False, dose, False), "interval_differs"
+    if written_mg <= band.dose_mg + _SAME_DOSE_TOLERANCE_MG:
+        return DischargeRenalDose(False, dose, False), "at_or_below_band"
+    return DischargeRenalDose(False, _STRENGTH.sub(f"{band.dose_mg:g}mg", dose, count=1), True), "adjusted"
+
+
+def _count_oral_band(prefix: str, outcome: str, rule_has_bands: bool) -> None:
+    """Count the outcome of an oral band decision under ``prefix``."""
+    count(f"{prefix}.{outcome}", when=outcome != "no_band")
+    # Issue #4285: a label that contraindicates without a dose band (the
+    # Japanese apixaban and warfarin inserts).
+    count(f"{prefix}.withheld_without_band", when=outcome == "withheld" and not rule_has_bands)
 
 
 def discharge_renal_dose(
@@ -445,31 +480,76 @@ def discharge_renal_dose(
     """The renal decision on a discharge item of ``drug_id`` written as
     ``dose`` (its text; the mg of its first strength) given ``per_day`` times
     a day, at the creatinine clearance ``crcl``; ``None`` for a drug or
-    country without a discharge band. The band is the first whose
-    ``max_crcl`` the rounded clearance does not exceed (the convention of
-    ``apply_renal_dose``). The lowest applicable dose wins: an item written at
-    or below the band dose, an item whose cadence is not the band's interval,
-    and a clearance above every band keep the written dose."""
+    country without a discharge band (``_oral_band_decision``, the one rule
+    the admission order of a home drug reads too, Issue #4319)."""
+    decided = _oral_band_decision(drug_id, country, dose, per_day, crcl)
+    if decided is None:
+        return None
+    decision, outcome = decided
     rule = _discharge_rule(drug_id, country)
+    _count_oral_band("renal.discharge_dose", outcome, bool(rule and rule.bands))
+    return decision
+
+
+class OralRenalDose(NamedTuple):
+    """The renal decision on the admission order of a continued home drug
+    with an oral band (Issue #4319): the band decision and the clearance
+    (mL/min) it was made at."""
+
+    decision: DischargeRenalDose
+    crcl: float
+
+
+def _placement_creatinine(context: RenalDoseContext, first_dose_at: datetime) -> tuple[float | None, str]:
+    """The creatinine an order placed for a first dose at ``first_dose_at`` is
+    decided from, and its source: the latest creatinine resulted by then
+    (``decided``), else the patient's home creatinine (``home_creatinine``),
+    else none (``no_creatinine``)."""
+    from clinosim.modules.renal.aki_response import aki_response_rules
+
+    resulted = [
+        value
+        for when, value in _creatinine_series(context.results, aki_response_rules().creatinine_lab)
+        if when <= first_dose_at
+    ]
+    if resulted:
+        return resulted[-1], "decided"
+    if context.home_creatinine is not None:
+        return context.home_creatinine, "home_creatinine"
+    return None, "no_creatinine"
+
+
+def oral_renal_dose_at_placement(
+    drug_id: str,
+    dose: str,
+    per_day: int | None,
+    patient: Any,
+    encounter_id: str,
+    admission_time: datetime,
+    first_dose_at: datetime,
+    context: RenalDoseContext,
+) -> OralRenalDose | None:
+    """The oral band decision (``discharge_oral`` of
+    ``renal_antibiotic_dosing.yaml``, the discharge item's rule) on the
+    admission order of a continued home drug ``drug_id`` written as ``dose``
+    given ``per_day`` times a day (Issue #4319), decided when the order is
+    placed for its first dose at ``first_dose_at``: from the latest creatinine
+    resulted by then, else the patient's home creatinine
+    (``context.home_creatinine``), the clearance of ``apply_renal_dose_at_placement``.
+    ``None`` for a drug or country without an oral band, or without a
+    clearance (a minor, no creatinine). Draws nothing."""
+    rule = _discharge_rule(drug_id, context.country)
     if rule is None:
         return None
-    rounded = round(crcl)
-    if rule.withhold_max_crcl is not None and rounded <= rule.withhold_max_crcl:
-        count("renal.discharge_dose.withheld")
-        # Issue #4285: a label that contraindicates without a dose band (the
-        # Japanese apixaban and warfarin inserts).
-        count("renal.discharge_dose.withheld_without_band", when=not rule.bands)
-        return DischargeRenalDose(True, dose, False)
-    band = next((b for b in sorted(rule.bands, key=lambda b: b.max_crcl) if rounded <= b.max_crcl), None)
-    strength = _STRENGTH.search(dose)
-    if band is None or band.dose_mg is None or strength is None:
-        return DischargeRenalDose(False, dose, False)
-    written_mg = float(strength.group(1)) * _MG_PER_UNIT[strength.group(2).lower()]
-    if per_day is None or _HOURS_PER_DAY / per_day != band.interval_hours:
-        count("renal.discharge_dose.interval_differs")
-        return DischargeRenalDose(False, dose, False)
-    if written_mg <= band.dose_mg + _SAME_DOSE_TOLERANCE_MG:
-        count("renal.discharge_dose.at_or_below_band")
-        return DischargeRenalDose(False, dose, False)
-    count("renal.discharge_dose.adjusted")
-    return DischargeRenalDose(False, _STRENGTH.sub(f"{band.dose_mg:g}mg", dose, count=1), True)
+    creatinine, source = _placement_creatinine(context, first_dose_at)
+    count(f"renal.home_medication_dose.placement.{source}")
+    crcl = _clearance(patient, encounter_id, admission_time, creatinine, context.country)
+    if crcl is None:
+        return None
+    decided = _oral_band_decision(drug_id, context.country, dose, per_day, crcl)
+    if decided is None:
+        return None
+    decision, outcome = decided
+    count("renal.home_medication_dose.clearance_recorded")
+    _count_oral_band("renal.home_medication_dose", outcome, bool(rule.bands))
+    return OralRenalDose(decision, crcl)
