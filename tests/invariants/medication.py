@@ -22,6 +22,14 @@
   the order it names as stopped (``stops_order_id``): a marker ends only the
   orders placed before it (Issue #4195), so one dated earlier stops nothing and
   the doses of the order it names go on (Issue #4336).
+* ``medication.repeat_of_running_order`` - no order repeats the running order of
+  its drug (spec section 3, Issues #4083 / #4339): a later order of one drug with
+  the same regimen (dose, dose unit, route, frequency; in FHIR the first
+  dosage's dose or rate, route and timing) placed while the earlier still runs
+  (not ended before it, no stop marker of the drug between them) changes nothing.
+  An order ended at the later order's time by the supersede pass still runs
+  then. One-time doses, cancelled orders, stop markers and orders without a
+  stated dose are not compared.
 """
 
 from __future__ import annotations
@@ -126,6 +134,52 @@ def stop_before_stopped_order_violations(view: RecordView) -> Iterator[Violation
             )
 
 
+def _regimen(order: dict[str, Any]) -> Any:
+    """The regimen an order states (the FHIR reader gives ``regimen``), None without a dose."""
+    if "regimen" in order:
+        return order["regimen"]
+    if order.get("dose_quantity") is None:
+        return None
+    return [
+        order.get("dose_quantity"),
+        str(order.get("dose_unit") or "").lower(),
+        str(order.get("route") or "").upper(),
+        str(order.get("frequency") or "").upper(),
+    ]
+
+
+def repeat_violations(view: RecordView) -> Iterator[Violation]:
+    stops = _stops(view)
+    by_drug: dict[tuple[str, str], list[tuple[datetime, dict[str, Any]]]] = defaultdict(list)
+    for o in _medication_orders(view):
+        start = parse_time(o.get("ordered_datetime"))
+        if (
+            start is None
+            or not o.get("drug_id")
+            or is_stop_marker(o)
+            or o.get("single_dose")
+            or o.get("status") == "cancelled"
+            or _regimen(o) is None
+        ):
+            continue
+        by_drug[(str(o.get("encounter_id") or ""), str(o["drug_id"]))].append((start, o))
+    for (eid, drug), orders in by_drug.items():
+        orders.sort(key=lambda r: (r[0], str(r[1].get("order_id"))))
+        for j, (b_start, b) in enumerate(orders):
+            for _, a in orders[:j]:
+                end = parse_time(a.get("end_datetime"))
+                stop = _stop_after(stops, a)
+                if (end is None or end >= b_start) and (stop is None or stop > b_start) and _regimen(a) == _regimen(b):
+                    yield Violation(
+                        "medication.repeat_of_running_order",
+                        eid,
+                        f"{drug} {a.get('order_id')}+{b.get('order_id')}",
+                        iso(b_start),
+                        "a new regimen or a stop before it",
+                    )
+                    break
+
+
 def _only(rule: str, check):
     def run(view: RecordView) -> Iterator[Violation]:
         return (v for v in check(view) if v.rule == rule)
@@ -156,5 +210,12 @@ register_invariant(
         "medication.stop_before_stopped_order",
         "a stop marker is dated before the order it names as stopped",
         stop_before_stopped_order_violations,
+    )
+)
+register_invariant(
+    Invariant(
+        "medication.repeat_of_running_order",
+        "an order repeats the regimen of the running order of its drug",
+        repeat_violations,
     )
 )

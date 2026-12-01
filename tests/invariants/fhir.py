@@ -263,6 +263,28 @@ def _repeat(mr: Mapping[str, Any]) -> dict[str, Any]:
     return dict(((dosages[0] or {}).get("timing") or {}).get("repeat") or {})
 
 
+def _regimen(mr: Mapping[str, Any]) -> list[Any] | None:
+    """The regimen the first dosage states (dose or rate, route, timing), compared
+    between requests of one export only (Issue #4339); None without a stated dose
+    and for a discharge prescription (the CIF keeps it apart from the stay's orders)."""
+    if "discharge" in {_code(c) for c in mr.get("category") or [] if isinstance(c, Mapping)}:
+        return None
+    dosage = (mr.get("dosageInstruction") or [{}])[0] or {}
+    rate = (dosage.get("doseAndRate") or [{}])[0] or {}
+    dose = rate.get("doseQuantity") or rate.get("rateQuantity")
+    if not isinstance(dose, Mapping) or dose.get("value") is None:
+        return None
+    timing = dosage.get("timing") or {}
+    repeat = timing.get("repeat") or {}
+    return [
+        dose.get("value"),
+        str(dose.get("unit") or dose.get("code") or "").lower(),
+        _code(dosage.get("route")),
+        _code(timing.get("code")),
+        [repeat.get(k) for k in ("frequency", "period", "periodUnit")],
+    ]
+
+
 def _medication_order(idx: _Index, mr: Mapping[str, Any]) -> dict[str, Any]:
     key = key_of(mr)
     drug = str((mr.get("medicationCodeableConcept") or {}).get("text") or _code(mr.get("medicationCodeableConcept")))
@@ -283,6 +305,7 @@ def _medication_order(idx: _Index, mr: Mapping[str, Any]) -> dict[str, Any]:
         "end_datetime": bounds.get("end") or validity.get("end"),
         "status": medication_request_status(mr),
         "single_dose": repeat.get("count") == 1,
+        "regimen": _regimen(mr),
         "prior_order_id": idx.key("MedicationRequest", prior) if prior else "",
         "result": None,
         "panel_key": "",
