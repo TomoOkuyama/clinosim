@@ -1381,6 +1381,35 @@ def _start_vasopressor_for_hypotension(stay: _Stay, run: _Run, day: int, vitals_
         chart_new_orders(stay, run, placed, day, vasopressor_start_seed(stay.encounter_id, day))
 
 
+_ANTITHROMBOTIC_PLAN_ROUND = (timedelta(hours=10), timedelta(hours=12))
+"""The morning window in which a stroke plan step of day 1 or later is ordered: from the
+morning round up to noon, the onset time of a complication of the day (``_apply_complications``)."""
+
+
+def _antithrombotic_plan_step(admission_time: datetime, day: int) -> tuple[int, datetime] | None:
+    """The plan day whose step the loop day ``day`` executes and its order time,
+    ``None`` when the loop day executes none (Issue #4336).
+
+    The step of plan day 0 is ordered two hours after admission, on loop day 0.
+    The step of plan day N >= 1 is ordered at the first time at least N days
+    after admission that lies in the morning window ``_ANTITHROMBOTIC_PLAN_ROUND``
+    (so the day-1 aspirin starts 24 to 48 hours after admission) and runs on the
+    loop day of that calendar date: an admission after noon shifts the plan by
+    one loop day. A step of loop day 1 or later therefore lies within its
+    calendar day, the day its MAR covers, before the noon onset of a complication of that day and
+    after those of the earlier days, which the plan sees
+    (``steps_for_day(hemorrhage=...)``): a same-day hold is dated after the agent
+    it stops."""
+    if day == 0:
+        return 0, admission_time + timedelta(hours=2)
+    opens, closes = _ANTITHROMBOTIC_PLAN_ROUND
+    clock = admission_time - datetime.combine(admission_time.date(), datetime.min.time())
+    plan_day = day - 1 if clock >= closes else day
+    if plan_day < 1:
+        return None
+    return plan_day, hospital_day_start(admission_time, day) + (clock if opens <= clock < closes else opens)
+
+
 def _apply_antithrombotic_plan(stay: _Stay, run: _Run, day: int) -> None:
     """Start or stop the stay's antithrombotic agents of ``day`` (Issue #3277,
     ``simulator.antithrombotic_plan``): aspirin (plus clopidogrel for a minor
@@ -1392,9 +1421,18 @@ def _apply_antithrombotic_plan(stay: _Stay, run: _Run, day: int) -> None:
     contraindicated one is skipped (logged) instead of given. A started agent
     gets the label's weight / interaction dose (``dose_reductions``, Issue
     #4252) from the encounter's charted weight and the same medications, the
-    rule the discharge prescription applies. Draws nothing."""
+    rule the discharge prescription applies. ``day`` is the loop day; the
+    plan day it executes and the order time are those of
+    :func:`_antithrombotic_plan_step` (Issue #4336). Draws nothing."""
     if stay.protocol.antithrombotic_plan is None:
         return
+    timing = _antithrombotic_plan_step(stay.admission_time, day)
+    if timing is None:
+        return
+    plan_day, when = timing
+    hemorrhage = "hemorrhagic_transformation" in run.active_complications
+    # Issue #4336: a step after a bleed of an earlier loop day starts nothing.
+    count("antithrombotic_plan.step_after_bleed", when=hemorrhage)
     from clinosim.locale.free_text import localize_drug_name
     from clinosim.modules import drug_safety
     from clinosim.modules.clinical_course.complication_actions import with_reduced_dose
@@ -1408,13 +1446,12 @@ def _apply_antithrombotic_plan(stay: _Stay, run: _Run, day: int) -> None:
         severity=stay.severity,
         country_key=stay.country_key,
         encounter_id=stay.encounter_id,
-        day=day,
+        day=plan_day,
         is_running=lambda drug: running_order(run.orders, drug) is not None,
-        hemorrhage="hemorrhagic_transformation" in run.active_complications,
+        hemorrhage=hemorrhage,
     )
     if not steps:
         return
-    when = stay.admission_time + (timedelta(days=day, hours=10) if day else timedelta(hours=2))
     stops: list[Order] = []
     for idx, step in enumerate(steps):
         if step.action != "stop":
