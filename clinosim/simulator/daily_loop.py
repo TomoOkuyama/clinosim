@@ -1273,7 +1273,8 @@ def _review_renal_doses(stay: _Stay, run: _Run, day: int) -> None:
     creatinine resulted after an order's first dose that gives another regimen
     stops the order (a stop marker naming it) and places the new regimen from
     the next dose, before the day's doses are charted. A minor is dosed by
-    weight instead."""
+    weight instead; a stay with a hemodialysis session is not reviewed (its
+    creatinine follows the sessions)."""
     from clinosim.modules.order.renal_placement import renal_dose_changes
     from clinosim.modules.physiology.engine import baseline_creatinine
 
@@ -1291,6 +1292,7 @@ def _review_renal_doses(stay: _Stay, run: _Run, day: int) -> None:
             patient_id=stay.patient.patient_id,
             ordered_by=stay.attending_id,
             dose_floor=stay.ed_start,
+            renal_replacement=run.rrt_last_session_day is not None,
         )
     )
 

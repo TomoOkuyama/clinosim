@@ -167,6 +167,7 @@ def renal_dose_changes(
     patient_id: str,
     ordered_by: str,
     dose_floor: datetime | None = None,
+    renal_replacement: bool = False,
 ) -> list[Order]:
     """The orders that change the renal dose of the running drugs of
     ``orders`` (Issue #4316): for each running order with a renal dose rule
@@ -184,7 +185,12 @@ def renal_dose_changes(
     own schedule follows. It repeats a label-fixed first dose only when no
     dose of the running order was due before the change (the result came
     before the first dose). A stated course keeps its remaining days, and an
-    order with no dose left is not changed. Returns the new orders in the
+    order with no dose left is not changed. A stay that has had a
+    hemodialysis session (``renal_replacement``) is not reviewed: a modelling
+    choice (Issue #4316), because its creatinine follows the sessions, not
+    the kidneys, and the repository has no dosing rule for a dialysed patient;
+    the placement decision stands. Counts each written change
+    (``renal.antibiotic_dose.review.written``). Returns the new orders in the
     order to append them (marker, replacement); the caller leaves out a
     minor. Draws nothing."""
     from clinosim.modules.order.mar import earliest_dose_time
@@ -192,6 +198,9 @@ def renal_dose_changes(
     from clinosim.modules.order.medication_course import medication_courses
     from clinosim.modules.order.stop_marker import STOP_REASON_RENAL_DOSE_CHANGE, stop_marker_order
 
+    if renal_replacement:
+        count("renal.antibiotic_dose.review.skipped_renal_replacement")
+        return []
     changes: list[Order] = []
     done = sum(1 for o in orders if o.stop_reason == STOP_REASON_RENAL_DOSE_CHANGE)
     for course in medication_courses(orders):
@@ -254,5 +263,7 @@ def renal_dose_changes(
             written = replace(new, **new.renal_written_regimen)
             new.renal_first_dose = given_dose_text(written, patient)
             new.renal_first_dose_name = written.display_name
+        count("renal.antibiotic_dose.review.written")
+        count("renal.antibiotic_dose.review.written_regimen_restored", when=not new.renal_dose_adjusted)
         changes += [marker, new]
     return changes

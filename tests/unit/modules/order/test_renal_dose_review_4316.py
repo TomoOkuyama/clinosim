@@ -210,3 +210,36 @@ def test_a_change_around_a_due_dose_gives_that_dose_once(minutes: int) -> None:
         m for m in kept if abs((m.scheduled_datetime - (_day_start(2) + timedelta(hours=16))).total_seconds()) <= 3600
     ]
     assert len(around) == 1
+
+
+def test_a_dialysed_stay_writes_no_change() -> None:
+    order = _placed("meropenem", "2g IV q8h", "US")
+    changes = renal_dose_changes(
+        [order],
+        _patient(),
+        _ADM,
+        RenalDoseContext([_creatinine(4.0, _ADM + timedelta(hours=2))], "US", _HOME),
+        day=0,
+        not_before=_day_start(0),
+        encounter_id="E1",
+        patient_id="P1",
+        ordered_by="DR",
+        renal_replacement=True,
+    )
+    assert changes == []
+
+
+def test_the_counter_counts_written_changes_only() -> None:
+    """A review that finds another regimen for an order with no dose left
+    writes nothing and does not count as a written change."""
+    from clinosim import fired_counters
+
+    order = _placed("meropenem", "2g IV q8h", "US")
+    order.duration_days = 1
+    fired_counters.reset()
+    assert _review([order], [_creatinine(4.0, _day_start(3) + timedelta(hours=8))], "US", 3) == []
+    counts = fired_counters.snapshot()
+    assert "renal.antibiotic_dose.review.written" not in counts
+    assert counts.get("renal.antibiotic_dose.review.course_over") == 1
+    _review([_placed("meropenem", "2g IV q8h", "US")], [_creatinine(4.0, _ADM + timedelta(hours=2))], "US", 0)
+    assert fired_counters.snapshot().get("renal.antibiotic_dose.review.written") == 1

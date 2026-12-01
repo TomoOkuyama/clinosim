@@ -53,6 +53,13 @@
 # choices; no source read in this work fixes them. The medical hyperkalemia response
 # does not lower the potassium in the model (the shift of potassium into the cells
 # is not modelled).
+#
+# Issue #4316 (a clinosim modelling choice, no source): once the stay has had a
+# session, the renal dose of a running antibiotic is no longer reviewed from the
+# creatinine (order.renal_placement.renal_dose_changes, `renal_replacement`) for
+# the rest of the stay: the creatinine then follows the sessions and their decay,
+# not the kidneys (it swung across a dose band almost daily), and the repository
+# has no dosing rule for a dialysed patient. The regimen in force stays.
 metadata:
   kind: reference
   name: renal_replacement
