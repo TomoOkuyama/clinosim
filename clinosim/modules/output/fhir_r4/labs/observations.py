@@ -70,6 +70,7 @@ from clinosim.modules.output.fhir_r4.lib.fhir_time import to_fhir_datetime
 from clinosim.modules.output.fhir_r4.lib.ids import (
     derive_opaque_id,
     structural_key_system,
+    vital_sign_structural_key,
     wrap_as_identifier,
 )
 from clinosim.modules.output.fhir_r4.lib.profile_meta import declared_profiles, profile_meta
@@ -88,8 +89,8 @@ def _o(order: Any, name: str, default: Any = None) -> Any:
 # per-parameter vitals (heart rate / temp / spo2 / RR), the BP-panel
 # consolidated Observation, the AVPU "loc" Observation, and the
 # supplemental-oxygen "o2" Observation. All 4 share the same
-# ``{encounter_id or patient_id}-{index:04d}-{suffix}`` structural key
-# body (pre-#854 id without the ``vs-`` prefix) so a single resolver +
+# ``{encounter_id or patient_id}-{timestamp}-{suffix}`` structural key
+# body (Issue #4347; never the set's list position) so a single resolver +
 # a single ``VITAL_SIGN_OBSERVATION_KEY_SYSTEM`` cover every emit site.
 #
 # PUBLIC constants so downstream readers (identifier[] round-trip,
@@ -108,8 +109,8 @@ def _resolve_vital_sign_observation_id(structural_key: str) -> str:
     glance) — consistent with the sibling resolvers introduced in
     PR #863 / #867 / #868 / #869 / #878.
 
-    Structural key = pre-#854 vs-* id body (without ``vs-`` prefix):
-        ``{encounter_id or patient_id}-{index:04d}-{suffix}``
+    Structural key = :func:`vital_sign_structural_key`:
+        ``{encounter_id or patient_id}-{timestamp}-{suffix}``
     where ``suffix`` is one of ``{sanitize_id_token(field), bp-panel,
     loc, o2}``. The 4 emit sites in this module all funnel through this
     resolver so a future format change ripples through a single call
@@ -583,8 +584,14 @@ def _build_vital_observations(
     age_years: int | None = None,
     encounter_end: datetime | None = None,
     attribution: EncounterAttribution | None = None,
+    occurrence: int = 0,
 ) -> list[dict]:
     """Build FHIR Observation resources for vital signs (one per parameter).
+
+    The Observation ids hash :func:`vital_sign_structural_key` (encounter, the
+    set's time, the field); ``index`` is used only for a set without a
+    timestamp and ``occurrence`` ranks sets identical in encounter, time and
+    source (Issue #4347).
 
     ``encounter_end`` is the end of the Encounter the set is attributed to: a
     per-field time offset never carries an Observation past it (Issue #3959).
@@ -638,7 +645,9 @@ def _build_vital_observations(
         # forbidden in FHIR R4 ids); ``systolic_bp`` → ``systolic-bp`` etc.
         # This normalized token participates in the structural key so
         # equivalent inputs produce equivalent opaque ids.
-        _vs_structural_key = f"{encounter_id or patient_id}-{index:04d}-{sanitize_id_token(field)}"
+        _vs_structural_key = vital_sign_structural_key(
+            vs, encounter_id or patient_id, index, sanitize_id_token(field), occurrence=occurrence
+        )
         obs: dict[str, Any] = {
             "resourceType": "Observation",
             "id": _resolve_vital_sign_observation_id(_vs_structural_key),
@@ -702,7 +711,9 @@ def _build_vital_observations(
     dbp = vs.get("diastolic_bp")
     if sbp is not None and dbp is not None:
         bp_display = t("fhir_obs_text.bp_panel", lang_for(country))
-        _bp_structural_key = f"{encounter_id or patient_id}-{index:04d}-bp-panel"
+        _bp_structural_key = vital_sign_structural_key(
+            vs, encounter_id or patient_id, index, "bp-panel", occurrence=occurrence
+        )
         bp_obs: dict[str, Any] = {
             "resourceType": "Observation",
             "id": _resolve_vital_sign_observation_id(_bp_structural_key),
@@ -750,7 +761,9 @@ def _build_vital_observations(
         }
         loc_display, loc_snomed = loc_display_map.get(loc, ("Alert", "248234008"))
         display = t(f"fhir_obs_text.avpu_{loc}", lang_for(country)) or loc_display
-        _loc_structural_key = f"{encounter_id or patient_id}-{index:04d}-loc"
+        _loc_structural_key = vital_sign_structural_key(
+            vs, encounter_id or patient_id, index, "loc", occurrence=occurrence
+        )
         loc_obs: dict[str, Any] = {
             "resourceType": "Observation",
             "id": _resolve_vital_sign_observation_id(_loc_structural_key),
@@ -813,7 +826,9 @@ def _build_vital_observations(
     # Verified via tx.fhir.org $lookup (LOINC 2.83).
     pain = vs.get("pain_score")
     if pain is not None:
-        _pain_structural_key = f"{encounter_id or patient_id}-{index:04d}-pain"
+        _pain_structural_key = vital_sign_structural_key(
+            vs, encounter_id or patient_id, index, "pain", occurrence=occurrence
+        )
         pain_obs: dict[str, Any] = {
             "resourceType": "Observation",
             "id": _resolve_vital_sign_observation_id(_pain_structural_key),
@@ -850,7 +865,9 @@ def _build_vital_observations(
     if vs.get("on_supplemental_oxygen"):
         flow = vs.get("oxygen_flow_rate_lpm")
         device = vs.get("oxygen_delivery_device", "")
-        _o2_structural_key = f"{encounter_id or patient_id}-{index:04d}-o2"
+        _o2_structural_key = vital_sign_structural_key(
+            vs, encounter_id or patient_id, index, "o2", occurrence=occurrence
+        )
         o2_obs: dict[str, Any] = {
             "resourceType": "Observation",
             "id": _resolve_vital_sign_observation_id(_o2_structural_key),

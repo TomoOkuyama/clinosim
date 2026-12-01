@@ -69,3 +69,14 @@ def test_finishing_passes_run_only_in_finalize_resource() -> None:
     outside = text[:start] + text[end:]
     calls = [p for p in _FINISH_PASSES if re.search(rf"\b{p}\(", outside)]
     assert not calls, calls
+
+
+def test_observation_ids_are_never_built_from_list_position() -> None:
+    """The structural key of a vital-sign set Observation comes from `vital_sign_structural_key` (Issue #4347)."""
+    obs = (_PKG / "modules/output/fhir_r4/labs/observations.py").read_text(encoding="utf-8")
+    nursing = (_PKG / "modules/output/fhir_r4/procedures/nursing.py").read_text(encoding="utf-8")
+    assert not re.search(r"_structural_key = f\".*index", obs), "a vital-sign key built from `index`"
+    for var in ("_news2_structural_key", "_gcs_structural_key"):
+        assert re.search(rf"{var} = vital_sign_structural_key\(", nursing), var
+    for var in ("_vs", "_bp", "_loc", "_pain", "_o2"):
+        assert re.search(rf"{var}_structural_key = vital_sign_structural_key\(", obs), var

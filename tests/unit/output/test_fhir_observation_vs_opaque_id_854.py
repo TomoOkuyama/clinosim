@@ -146,7 +146,7 @@ def test_build_vital_observations_per_param_id_opaque_us() -> None:
         idents = r.get("identifier") or []
         vs_key_idents = [i for i in idents if i.get("system") == VITAL_SIGN_OBSERVATION_KEY_SYSTEM]
         assert len(vs_key_idents) == 1, f"expected exactly 1 vs-key identifier, got {idents!r}"
-        assert vs_key_idents[0]["value"].startswith("ENC-001-0005-")
+        assert vs_key_idents[0]["value"].startswith("ENC-001-20260512T142838-")
 
 
 def test_build_vital_observations_bp_panel_present_when_both_systolic_and_diastolic() -> None:
@@ -162,7 +162,7 @@ def test_build_vital_observations_bp_panel_present_when_both_systolic_and_diasto
     # Identifier round-trip carries the pre-#854 structural key.
     vs_key_idents = [i for i in bp.get("identifier", []) if i.get("system") == VITAL_SIGN_OBSERVATION_KEY_SYSTEM]
     assert len(vs_key_idents) == 1
-    assert vs_key_idents[0]["value"] == "ENC-001-0005-bp-panel"
+    assert vs_key_idents[0]["value"] == "ENC-001-20260512T142838-bp-panel"
 
 
 def test_build_vital_observations_loc_present_when_consciousness_level_set() -> None:
@@ -176,7 +176,7 @@ def test_build_vital_observations_loc_present_when_consciousness_level_set() -> 
     assert _OPAQUE_VS_PATTERN.match(loc["id"]), f"non-opaque loc id: {loc['id']!r}"
     vs_key_idents = [i for i in loc.get("identifier", []) if i.get("system") == VITAL_SIGN_OBSERVATION_KEY_SYSTEM]
     assert len(vs_key_idents) == 1
-    assert vs_key_idents[0]["value"] == "ENC-001-0005-loc"
+    assert vs_key_idents[0]["value"] == "ENC-001-20260512T142838-loc"
 
 
 def test_build_vital_observations_o2_present_when_on_supplemental_oxygen() -> None:
@@ -194,7 +194,7 @@ def test_build_vital_observations_o2_present_when_on_supplemental_oxygen() -> No
     assert _OPAQUE_VS_PATTERN.match(o2["id"]), f"non-opaque o2 id: {o2['id']!r}"
     vs_key_idents = [i for i in o2.get("identifier", []) if i.get("system") == VITAL_SIGN_OBSERVATION_KEY_SYSTEM]
     assert len(vs_key_idents) == 1
-    assert vs_key_idents[0]["value"] == "ENC-001-0005-o2"
+    assert vs_key_idents[0]["value"] == "ENC-001-20260512T142838-o2"
 
 
 def test_build_vital_observations_falls_back_to_patient_id_when_encounter_missing() -> None:
@@ -205,7 +205,7 @@ def test_build_vital_observations_falls_back_to_patient_id_when_encounter_missin
         vs_key_idents = [i for i in idents if i.get("system") == VITAL_SIGN_OBSERVATION_KEY_SYSTEM]
         assert len(vs_key_idents) == 1
         # patient_id fallback ⇒ structural key body starts with the patient id.
-        assert vs_key_idents[0]["value"].startswith("POP-000002-0005-"), (
+        assert vs_key_idents[0]["value"].startswith("POP-000002-20260512T142838-"), (
             f"structural key did not fall back to patient_id: {vs_key_idents[0]!r}"
         )
 
@@ -246,7 +246,7 @@ def test_bb_nursing_gcs_id_is_opaque_and_carries_identifier() -> None:
     idents = r.get("identifier") or []
     gcs_key_idents = [i for i in idents if i.get("system") == GCS_SCORE_KEY_SYSTEM]
     assert len(gcs_key_idents) == 1
-    assert gcs_key_idents[0]["value"] == "ENC-001-0"
+    assert gcs_key_idents[0]["value"] == "ENC-001-20260512T142838-gcs"
 
 
 def test_bb_nursing_news2_id_is_opaque_and_carries_identifier() -> None:
@@ -259,7 +259,7 @@ def test_bb_nursing_news2_id_is_opaque_and_carries_identifier() -> None:
     idents = r.get("identifier") or []
     news2_key_idents = [i for i in idents if i.get("system") == NEWS2_SCORE_KEY_SYSTEM]
     assert len(news2_key_idents) == 1
-    assert news2_key_idents[0]["value"] == "ENC-001-0"
+    assert news2_key_idents[0]["value"] == "ENC-001-20260512T142838-news2"
 
 
 def test_bb_nursing_multiple_vital_signs_produce_distinct_opaque_ids() -> None:
@@ -286,10 +286,10 @@ def test_bb_nursing_falls_back_to_patient_id_when_encounter_missing() -> None:
     for r in resources:
         if r["id"].startswith("gcs-"):
             idents = [i for i in r.get("identifier", []) if i.get("system") == GCS_SCORE_KEY_SYSTEM]
-            assert idents and idents[0]["value"] == "POP-000002-0"
+            assert idents and idents[0]["value"].startswith("POP-000002-20260512T142838-")
         elif r["id"].startswith("news2-"):
             idents = [i for i in r.get("identifier", []) if i.get("system") == NEWS2_SCORE_KEY_SYSTEM]
-            assert idents and idents[0]["value"] == "POP-000002-0"
+            assert idents and idents[0]["value"].startswith("POP-000002-20260512T142838-")
 
 
 # === Coverage guard — no compound id shape leaks back in ===

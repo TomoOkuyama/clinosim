@@ -62,7 +62,7 @@ from clinosim.modules.output.fhir_r4.lib.ed_reattribution import (
     vital_sign_encounter_end,
     vital_sign_encounter_id,
 )
-from clinosim.modules.output.fhir_r4.lib.ids import wrap_as_identifier
+from clinosim.modules.output.fhir_r4.lib.ids import vital_set_occurrences, wrap_as_identifier
 from clinosim.modules.output.fhir_r4.lib.profile_meta import profile_meta
 from clinosim.modules.output.fhir_r4.medications.medications import (
     _build_discharge_medication_request,
@@ -387,17 +387,23 @@ def _bb_vitals(ctx: BundleContext) -> list[dict]:
     # resources so the registry's single entry() wrap applies uniformly.
     out: list[dict] = []
     patient = ctx.patient_data or {}
-    for i, vs in enumerate(ctx.record.get("vital_signs", [])):
+    sets = ctx.record.get("vital_signs", [])
+    # The rank among sets identical in encounter, time and source, not the list
+    # position, tells twins apart in the Observation id (Issue #4347).
+    ranks = vital_set_occurrences(sets, lambda vs: vital_sign_encounter_id(vs, ctx))
+    for i, vs in enumerate(sets):
+        enc_id = vital_sign_encounter_id(vs, ctx)
         for bundle_entry in _build_vital_observations(
             vs,
             ctx.patient_id,
             i,
             ctx.country,
-            vital_sign_encounter_id(vs, ctx),
+            enc_id,
             birth_date=patient.get("date_of_birth"),
             age_years=patient.get("age"),
             encounter_end=vital_sign_encounter_end(vs, ctx),
             attribution=encounter_attribution(ctx),
+            occurrence=ranks[i],
         ):
             out.append(bundle_entry["resource"])
     return out

@@ -36,6 +36,8 @@ from clinosim.modules.output.fhir_r4.lib.fhir_time import to_fhir_datetime
 from clinosim.modules.output.fhir_r4.lib.ids import (
     derive_opaque_id,
     structural_key_system,
+    vital_set_occurrences,
+    vital_sign_structural_key,
     wrap_as_identifier,
 )
 from clinosim.modules.output.fhir_r4.lib.profile_meta import profile_meta
@@ -138,9 +140,9 @@ def _resolve_admission_datetime(encounters: list[dict[str, Any]] | None) -> date
 # glance; a single generic ``score-observation-key`` would collapse the
 # semantic distinction that today's ``gcs-`` / ``news2-`` prefixes carry.
 #
-# Structural key = pre-#854 id body (without ``gcs-`` / ``news2-`` prefix):
-#     ``{enc or patient_id}-{i}``
-# where ``i`` is the 0-based index in the ``vital_signs`` list.
+# Structural key = :func:`vital_sign_structural_key` (Issue #4347):
+#     ``{enc or patient_id}-{timestamp}-{gcs|news2}``
+# never the 0-based index in the ``vital_signs`` list.
 #
 # Braden / Morse / Barthel / intake / urine / output scoring
 # Observations emitted below stay on their pre-#854 compound id in this
@@ -330,7 +332,9 @@ def _bb_nursing_observations(ctx: BundleContext) -> list[dict]:
     score_news2 = not _enc_types or bool(_enc_types & _NEWS2_SETTINGS)
 
     # --- Vital signs: NEWS2 and GCS ---
-    for i, vs in enumerate(ctx.record.get("vital_signs") or []):
+    _vital_sets = ctx.record.get("vital_signs") or []
+    _vital_ranks = vital_set_occurrences(_vital_sets, lambda _vs: enc or ctx.patient_id)
+    for i, vs in enumerate(_vital_sets):
         ts = vs.get("timestamp")
         effective = to_fhir_datetime(ts) or None
 
@@ -340,7 +344,9 @@ def _bb_nursing_observations(ctx: BundleContext) -> list[dict]:
         news2 = vs.get("news2_score")
         if news2 is not None and score_news2:
             # Issue #854 Bucket A row 4 (PR-obs-vs): opaque NEWS2 Observation.id.
-            _news2_structural_key = f"{enc or ctx.patient_id}-{i}"
+            _news2_structural_key = vital_sign_structural_key(
+                vs, enc or ctx.patient_id, i, "news2", occurrence=_vital_ranks[i]
+            )
             obs = _obs_base(_resolve_news2_score_id(_news2_structural_key), effective, performer_id, vs_enc)
             obs["identifier"] = [wrap_as_identifier(_news2_structural_key, NEWS2_SCORE_KEY_SYSTEM)]
             # Issue #269: NEWS2 does NOT have a canonical LOINC
@@ -376,7 +382,9 @@ def _bb_nursing_observations(ctx: BundleContext) -> list[dict]:
         gcs = vs.get("gcs_score")
         if gcs is not None:
             # Issue #854 Bucket A row 4 (PR-obs-vs): opaque GCS Observation.id.
-            _gcs_structural_key = f"{enc or ctx.patient_id}-{i}"
+            _gcs_structural_key = vital_sign_structural_key(
+                vs, enc or ctx.patient_id, i, "gcs", occurrence=_vital_ranks[i]
+            )
             obs = _obs_base(_resolve_gcs_score_id(_gcs_structural_key), effective, performer_id, vs_enc)
             obs["identifier"] = [wrap_as_identifier(_gcs_structural_key, GCS_SCORE_KEY_SYSTEM)]
             obs["code"] = {
