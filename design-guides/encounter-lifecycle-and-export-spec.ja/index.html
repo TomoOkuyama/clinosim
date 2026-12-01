@@ -2530,7 +2530,7 @@
 <td><code>tests/unit/output/test_fhir_after_snapshot_filter.py</code>, <code>tests/unit/output/test_fhir_encounter_hospitalization_941.py</code></td>
 </tr>
 <tr>
-<td>スナップショット時点で入院継続中の滞在は、CIF にスナップショット日より後の日付の記録を持たない。滞在は予定された終わりまで生成し、スナップショットの区間で検査・バイタル・オーダー・投与・評価を切り、<code>cut_open_stay_at_snapshot</code> が処置(スナップショット時点で実施中のものはそこで終える)・リハビリセッション・水分出納記録を切り、文書エンリッチャーはスナップショット日より後に作成される文書・臨床印象を書かない(その日より後に終わる勤務帯の記録はまだ書かれていない)。生理状態は潜在的な正解であり切らない(Issue #4038)。</td>
+<td>スナップショット時点で入院継続中の滞在は、CIF にスナップショット日より後の日付の記録を持たない。滞在は予定された終わりまで生成し、スナップショットの区間で検査・バイタル・オーダー・投与・評価を切り、<code>cut_open_stay_at_snapshot</code> が処置(スナップショット時点で実施中のものはそこで終える)・リハビリセッション・水分出納記録を切り、文書エンリッチャーはスナップショット日より後に作成される文書・臨床印象を書かない(その日より後に終わる勤務帯の記録はまだ書かれていない)。臨床経過 (合併症・作業診断・生理状態) はこの表の最後の行のとおり切る (Issue #4298)。</td>
 <td><code>simulator/encounter_setup.py::cut_open_stay_at_snapshot</code>, <code>modules/document/engine.py::_through_snapshot</code></td>
 <td><code>tests/unit/simulator/test_open_stay_nothing_after_snapshot_4038.py</code>, <code>tests/unit/modules/document/test_engine_open_stay_snapshot_4038.py</code></td>
 </tr>
@@ -2543,6 +2543,11 @@
 <td>退院処方の状態は、バンドル作成の前にその患者の全記録にわたって計算する。</td>
 <td><code>order/prescription_supersede.py::prescription_closures</code></td>
 <td>薬剤の仕様を参照</td>
+</tr>
+<tr>
+<td>スナップショット時点で入院継続中の滞在は、臨床経過もそこで終わる (Issue #4298)。受診後ステージの後で (デバイスと HAI の処理は従来と同じ経過を見る)、発症 (<code>onset_datetime</code>、無ければ入院日に <code>onset_day</code> を足した日) がスナップショット日より後の合併症と作業診断を落とし、スナップショット日より後に治まる合併症は <code>resolution_day</code> / <code>duration_days</code> を持たない。落とした合併症の carried complication と、落とした合併症だけが付けたせん妄の副診断コードも落とし、スナップショットより後の時刻の生理状態を落とす。発症の無い項目は残す。発火カウンタ <code>simulator.snapshot.course_cut</code>。</td>
+<td><code>simulator/encounter_setup.py::cut_open_stay_course_at_snapshot</code> (<code>simulator/inpatient.py::_run_post_encounter_stage</code> が呼ぶ)</td>
+<td><code>tests/unit/simulator/test_open_stay_course_cut_4298.py</code>、コーパスシナリオ <code>790_open_stay_course_cut</code></td>
 </tr>
 </tbody>
 </table>
@@ -2675,6 +2680,11 @@
 <td>ED 経由入院の ED 期間のオーダー (<code>authoredOn</code> が ED 窓に入る MedicationRequest (オーダーと退院処方) と ServiceRequest (検査と画像)) は ED ブリッジ Encounter に置き、その入院の ED 医師 (<code>ed_physician_id</code>) を requester とする。requester を写す MedicationRequest の <code>recorder</code> と ServiceRequest の <code>performer</code> も ED 医師とする。requester の無いオーダーと、ED 医師の無い入院のオーダーは requester を変えない。オーダーの builder は <code>_finalize_resource</code> の前に <code>attributed_order(attribution, encounter_id, resource_type, clinical_time, requester_id)</code> で両方を設定するため、requester には他の Practitioner 参照と同じく Practitioner の <code>display</code> が付く (display 補完の後に付け替えていた時刻の walker では display が無かった)。バイタル・看護スコア・リハビリ実施の builder も <code>attributed_encounter_id</code> で振り分ける。出力後に encounter 参照を書き換える walker は無い: <code>reattribute_ed_phase_by_time</code> とそのカウンタ <code>fhir.ed_reattribution.by_time</code> は削除し、ED 経由入院のすべてのリソースは <code>EncounterAttribution.encounter_for</code> の返す encounter に置く (Issue #4234)。</td>
 <td><code>fhir_r4/lib/ed_reattribution.py::attributed_order</code>、<code>fhir_r4/medications/medications.py::_build_medication_request</code>、<code>fhir_r4/labs/service_request.py::_build_sr_skeleton</code></td>
 <td><code>tests/unit/output/test_ed_order_requester_4234.py</code>、<code>tests/unit/output/test_ed_phase_builders_4234.py</code>、<code>tests/unit/output/test_builder_encounter_attribution_4193.py</code></td>
+</tr>
+<tr>
+<td>CIF レコードの臨床経過も時刻付き項目とする (Issue #4298): 合併症と作業診断の発症 (<code>onset_datetime</code>)、合併症の記録された軽快日 (入院日に <code>resolution_day</code> を足した日の始まり)、生理状態の時刻。生理状態は入院時刻の時計で刻んだ 1 病日の状態なので、<code>window.after_snapshot</code> だけで検査し (<code>SNAPSHOT_ONLY_CLASSES</code>)、開始・終了・死亡とは比べない。FHIR のレコードはこれらの項目を持たない。</td>
+<td><code>tests/invariants/cif.py::_course_items</code>、<code>tests/invariants/temporal.py::window_violations</code></td>
+<td><code>tests/unit/invariants/test_course_items_after_snapshot_4298.py</code>、<code>tests/invariants/test_cohort_invariants.py</code></td>
 </tr>
 </tbody>
 </table>
