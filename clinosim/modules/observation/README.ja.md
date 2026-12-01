@@ -23,7 +23,11 @@
    一般の基準範囲で判定する (`medications_being_given`、#4280)。入院中に開始した薬は
    作用発現期間 (`medication_effect_onset.yaml`、ワルファリンは FDA 添付文書により
    4 日) をかけて全量の作用まで上がり、オーダー日の翌日から作用中として治療域で
-   判定する。中止や再開は、その時点の作用の水準から変化させる (#4274)。
+   判定する。中止や再開は、その時点の作用の水準から変化させる (#4274)。行は患者が
+   抗凝固療法を受けている適応を持つことができ、その適応にだけ適用する (日本の
+   静脈血栓塞栓症 1.5-2.5 と心房細動の行)。適応は入院の疾患プロトコル、無ければ
+   患者の慢性疾患から決まり (`anticoagulation_indication`、
+   `anticoagulation_indications.yaml`、#4372)、無ければ適応を持たない行を使う。
 2. **看護 flowsheet 観測** (`nursing.py` + `nursing_enricher.py`)
    — vital + ADL データからの NEWS2 / GCS / Braden 褥瘡 / Morse
    転倒リスクスコア計算と、`simulator/enrichers.py` に `name="nursing"`
@@ -82,14 +86,17 @@ from clinosim.modules.observation.engine import (
     panic_side,                          # (lab_name, value) -> "low" | "high" | None (パニック値の側)
     is_qualitative_test,                 # (lab_name) -> bool
     generate_lab_result,                 # (lab_name, true_value, rng, *, serial=False) -> float | str
-    determine_flag,                      # (lab_name, value, sex="F", *, country, medications=None, age=None) -> "L" | "H" | "critical" | None
-    therapeutic_range,                   # (lab_name, country, *, medications, age) -> (low, high, text) | None
+    determine_flag,                      # (lab_name, value, sex="F", *, country, medications=None, age=None, indication=None) -> "L" | "H" | "critical" | None
+    therapeutic_range,                   # (lab_name, country, *, medications, age, indication=None) -> (low, high, text) | None
     medication_name,                     # (med) -> drug name of a home medication / order
     medications_in_effect,               # (home_medications, medication_orders=None, admission_date=None, current_day=None) -> list
     medication_effect_washout_days,      # () -> {drug_id: 中止後も検査値に作用する日数} (Issue #4178)
     medication_effect_onset_days,        # () -> {drug_id: コース開始から検査値への作用が全量になるまでの日数} (Issue #4274)
     medication_effect_share,             # (drug_id, home_medications, medication_orders, admission_date, current_day) -> その日の作用の割合 0.0-1.0 (Issue #4178、#4274)
     medications_being_given,             # (作用中の一覧) -> そのうちまだ投与している項目 (washout 中の薬を除く)。治療域を決める (Issue #4280)
+    anticoagulation_indications,         # () -> 照合順の [{id, diseases, chronic_conditions}] (Issue #4372)
+    anticoagulation_indication,          # (diseases=(), chronic_conditions=()) -> 適応 id | None。入院のプロトコル、無ければ慢性疾患 (Issue #4372)
+    record_anticoagulation_indication,   # (record) -> CIF レコードから同じ判断。最初の ground-truth 疾患と患者の慢性疾患 (Issue #4372)
 )
 
 # 唯一の検査パネル定義 (lab_panels.yaml): 場所とスキーマ
@@ -235,6 +242,10 @@ from clinosim.modules.observation.true_labs import (
     なるまでの日数。オーダー日から直線的に上がる (ワルファリン 4 日: FDA 添付文書の
     「peak anticoagulant effect may be delayed 72 to 96 hours」、出典はファイル内に
     引用)。`MedicationEffectOnset` で検証 (Issue #4274)。
+  - `anticoagulation_indications.yaml` — 患者が抗凝固療法を受けている適応
+    (心房細動・静脈血栓塞栓症) と、その適応を示す入院の疾患プロトコル、慢性疾患の
+    ICD-10 カテゴリ (照合順)。適応を持つ `therapeutic_ranges` の行を選ぶ。
+    `AnticoagulationIndications` で検証 (Issue #4372)。
   - `lab_aliases.yaml`、`lab_constants.yaml`、`nursing_scores.yaml` は
     `_reference_models.py` の `LabAliases` / `LabConstants` /
     `NursingScores` model で検証される。
@@ -307,6 +318,7 @@ clinosim/modules/observation/
     hemolysis_redraw.yaml            溶血フラグ・再採血する検査項目・再採血までの遅れ (hemolysis_redraw.py)
     medication_effect_washout.yaml   中止後も薬が検査値に作用する日数 (Issue #4178)
     medication_effect_onset.yaml     コース開始から検査値への作用が全量になるまでの日数 (Issue #4274)
+    anticoagulation_indications.yaml 治療域の行を選ぶ適応 (Issue #4372)
     microbiology.yaml                organism + susceptibility カタログ
     nursing_scores.yaml              NEWS2 / GCS / Braden / Morse band
     pediatric_reference_ranges.yaml  年齢帯別の小児 vital + lab 範囲
