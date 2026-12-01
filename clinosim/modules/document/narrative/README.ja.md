@@ -264,6 +264,7 @@ clinosim/modules/document/narrative/
   _chronic_soap.py                         chronic-disease SOAP resolver (v9 density fix)
   _visit_reason.py                         visit_kind / kind_lines / vital_findings / next_visit_line / join_sentences / known_conditions_tail — 受診理由別の外来 SOAP (Issue #3249、#3251、#3252)。join_sentences は文末記号を重ねずに文を連結する (Issue #3410)
   _medication_plan.py                      note_medications / drug_stop_status / ranked_medication_names / cap_names — 日々の記録の計画が挙げる薬剤を階層別に選ぶ (Issue #3247)。記録時刻における中止指示を一つの源とし、継続・中止の一覧と中止の行が共用する (Issue #3963)
+                                           + renal_dose_changes_in_period — 記録の期間の腎機能による用量の変更を新しい用法とともに書く。用量の変更は中止ではない (Issue #4316)
   _nursing_shift_items.py                  nursing_shift_item_lines — 看護勤務帯記録の項目を順序付きレジストリから作る (Issues #3478 以降)
   _progress_course.py                      post_procedure_line / lab_course_lines / diet_line / rehab_line / discharge_planning_line — 日々の記録の入院経過
   _progress_state.py                       finding_states — 日々の記録の各バイタル所見を 1 つの状態 (新規/持続/改善/消失) にする。限界値と `exit_margin` の間は境界域とする (Issue #3964)

@@ -378,6 +378,13 @@ class Order:
     # the adjusted regimen after it. ``""`` on every other order.
     renal_first_dose: str = ""
     renal_first_dose_name: str = ""
+    # Issue #4316: the regimen as written before a renal dose band rewrote it
+    # (dose, unit, maximum, frequency, name, intent notes), recorded when the
+    # band adjusts the order (``renal_antibiotic_dose``), so a later creatinine
+    # that moves the patient into another band (or out of every band) changes
+    # the regimen from what was written. Empty on every order the band did
+    # not rewrite.
+    renal_written_regimen: dict[str, Any] = field(default_factory=dict)
 
     def __post_init__(self) -> None:
         if not self.drug_id and self.order_type == OrderType.MEDICATION and self.display_name:

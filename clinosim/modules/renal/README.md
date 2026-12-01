@@ -80,6 +80,8 @@ from clinosim.modules.renal.renal_antibiotic_dose import (
     oral_withhold_reason,          # () -> str — the reason logged when the band withholds a home drug at admission
     apply_renal_dose_at_placement, # (order, patient, admission_time, first_dose_at, context) -> bool — the decision when an order is placed, from the creatinine resulted by its first dose, else the home creatinine (Issue #4179)
     has_renal_dose_rule,           # (order, country) -> bool — the drug has a renal dose rule in that country
+    RenalDoseReview,               # (resulted_at, crcl, regimen) — a later creatinine that changes an order's regimen (Issue #4316)
+    review_renal_dose,             # (order, patient, admission_time, context, *, decided_at) -> RenalDoseReview or None — the review of a running order from the latest creatinine resulted after decided_at, from its written regimen (Issue #4316)
 )
 from clinosim.modules.renal.aki_response import (
     AkiResponseRules, LactateHoldRules,   # models of reference_data/aki_response.yaml
@@ -205,6 +207,7 @@ registered with `register_builtin_enrichers`.
 | Discharge criteria | [`clinical_course/discharge_criteria.py`](../clinical_course/discharge_criteria.py) | The unresolved-findings entry of `DISCHARGE_CRITERIA` (`findings_unresolved_blocks_release`, `findings_unresolved_keeps_at_ceiling`, Issue #4142). |
 | Daily-loop placement | [`clinosim/simulator/daily_loop.py`](../../simulator/daily_loop.py) | `has_renal_dose_rule` and `apply_renal_dose_at_placement` when the daily loop places an antibiotic (`_decide_renal_dose`, Issue #4179). |
 | Placement of every order | [`clinosim/modules/order/renal_placement.py`](../order/renal_placement.py) | `has_renal_dose_rule`, `apply_renal_dose_at_placement` and `keeps_first_dose` for every placed order (`decide_renal_dose_at_placement`, Issue #4179). |
+| Renal dose review | [`clinosim/modules/order/renal_placement.py`](../order/renal_placement.py) | `review_renal_dose` for each running order once a later creatinine is resulted (`renal_dose_changes`, called by `simulator/daily_loop.py::_review_renal_doses`, Issue #4316). |
 
 ## Testing
 

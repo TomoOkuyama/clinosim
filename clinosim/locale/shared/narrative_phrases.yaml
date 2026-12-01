@@ -315,6 +315,13 @@ progress:
   meds_continue:
     ja: "薬物療法継続: {list}。"
     en: "Continue current medications: {list}."
+  # Issue #4316: a running drug whose regimen a creatinine result changed.
+  meds_renal_dose_changed:
+    ja: "腎機能に応じた用量変更: {list}。"
+    en: "Dose changed for renal function: {list}."
+  renal_dose_change_item:
+    ja: "{drug} {regimen} (CCr {crcl} mL/分)"
+    en: "{drug} {regimen} (CrCl {crcl} mL/min)"
   meds_given_once:
     ja: "単回投与: {list}。"
     en: "Given once: {list}."
@@ -3929,6 +3936,14 @@ order_intent:
   dose_adjusted_crcl:
     ja: " [腎機能 (CCr {crcl} mL/分) に応じて用量・投与間隔を調整]"
     en: " [dose and interval adjusted for renal function (CrCl {crcl} mL/min)]"
+  # Issue #4316: a later creatinine returned the clearance above every band.
+  dose_restored_crcl:
+    ja: " [腎機能 (CCr {crcl} mL/分) の改善により通常の用量・投与間隔に戻す]"
+    en: " [renal function improved (CrCl {crcl} mL/min): usual dose and interval]"
+  # Issue #4316: the stop of a running antibiotic whose renal dose band changed.
+  renal_dose_change_stop:
+    ja: "第{day}病日 腎機能 (CCr {crcl} mL/分) の変化に伴い{drug}の用量・投与間隔を変更"
+    en: "Day {day}: {drug} dose and interval changed for renal function (CrCl {crcl} mL/min)"
   chronic_monitoring:
     ja: "慢性モニタリング: {test}"
     en: "Chronic monitoring: {test}"

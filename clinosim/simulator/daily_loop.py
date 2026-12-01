@@ -1267,6 +1267,34 @@ def _decide_admission_renal_doses(stay: _Stay, run: _Run) -> None:
         _decide_renal_dose(stay, run, order)
 
 
+def _review_renal_doses(stay: _Stay, run: _Run, day: int) -> None:
+    """Review the renal dose of the running antibiotics once the day's results
+    are drawn (Issue #4316, ``order.renal_placement.renal_dose_changes``): a
+    creatinine resulted after an order's first dose that gives another regimen
+    stops the order (a stop marker naming it) and places the new regimen from
+    the next dose, before the day's doses are charted. A minor is dosed by
+    weight instead."""
+    from clinosim.modules.order.renal_placement import renal_dose_changes
+    from clinosim.modules.physiology.engine import baseline_creatinine
+
+    if stay.child is not None:
+        return
+    run.orders.extend(
+        renal_dose_changes(
+            run.orders,
+            stay.patient,
+            stay.admission_time,
+            RenalDoseContext(run.lab_results, stay.country_key, baseline_creatinine(stay.patient)),
+            day=day,
+            not_before=hospital_day_start(stay.admission_time, day),
+            encounter_id=stay.encounter_id,
+            patient_id=stay.patient.patient_id,
+            ordered_by=stay.attending_id,
+            dose_floor=stay.ed_start,
+        )
+    )
+
+
 def _repeats_running_order(stay: _Stay, run: _Run, order: Order, drug: str) -> bool:
     """Whether the medication ``order`` repeats the running order of ``drug``
     (``order.engine.repeats_order``: same drug, dose, dose unit, route and
@@ -2401,6 +2429,7 @@ def _run_daily_loop(
         day_results_start = _result_labs(stay, run, day, lab_state_pre_update)
         if day == 0:
             _decide_admission_renal_doses(stay, run)  # Issue #4179
+        _review_renal_doses(stay, run, day)  # Issue #4316
         # Issue #4140: the after-results responses, in this fixed order (design section 4.4).
         hyperkalemia = respond_to_hyperkalemia(
             run.lab_results,

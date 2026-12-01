@@ -32,6 +32,7 @@ from clinosim.datafiles import load_validated_yaml
 from clinosim.fired_counters import count
 from clinosim.modules.order._supersede_thresholds import SWITCH_SLOT_WINDOW_MIN
 from clinosim.modules.order.stop_marker import (
+    STOP_REASON_RENAL_DOSE_CHANGE,
     STOP_REASON_SUPERSEDED,
     is_stop_marker,
     is_stop_marker_lenient,
@@ -273,6 +274,13 @@ def supersede_orders(orders: list[Any], administrations: list[Any]) -> list[Any]
     cancelled: set[str] = set()
     linked: set[str] = set()
     ended_at: dict[str, Any] = {}
+    # Issue #4316: a renal dose change stops its order by a stop marker and
+    # applies from the next dose, so the doses given before it stand.
+    dose_changed = {
+        o.stops_order_id
+        for o in orders
+        if getattr(o, "stop_reason", "") == STOP_REASON_RENAL_DOSE_CHANGE and getattr(o, "stops_order_id", "")
+    }
     for i, new in enumerate(meds):
         new_id = _drug_id(new)
         if not new_id or _is_one_time(new):
@@ -293,6 +301,9 @@ def supersede_orders(orders: list[Any], administrations: list[Any]) -> list[Any]
                 continue
             old_id = _drug_id(old)
             if not (old_id and _supersedes(new_id, old_id)):
+                continue
+            if old.order_id in dose_changed and getattr(new, "prior_order_id", "") == old.order_id:
+                count("supersede.renal_dose_change.doses_before_change_kept")
                 continue
             if old.ordered_datetime == new.ordered_datetime:
                 sequence = _in_sequence(old, new)

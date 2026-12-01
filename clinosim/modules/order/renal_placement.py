@@ -10,6 +10,12 @@ fixes the first dose (``first_dose_unchanged``, e.g. US vancomycin, Issue
 ``decide_home_medication_renal_dose`` (Issue #4319) decides the admission
 order of a continued home drug by the oral band its discharge item reads.
 Draws nothing.
+
+``renal_dose_changes`` (Issue #4316) reviews the running antibiotics once a
+creatinine of the stay is resulted: when the result gives another regimen
+(``renal_antibiotic_dose.review_renal_dose``), the running order is stopped by
+a stop marker naming it (reason ``renal_dose_change``) and a replacement order
+carries the new regimen from the next dose. Draws nothing.
 """
 
 from __future__ import annotations
@@ -18,6 +24,10 @@ from dataclasses import replace
 from datetime import datetime
 from typing import Any
 
+from clinosim.codes.drugs import drug_display
+from clinosim.fired_counters import count
+from clinosim.locale.i18n import t
+from clinosim.modules._shared import sanitize_id_token
 from clinosim.modules.renal.renal_antibiotic_dose import (
     OralRenalDose,
     RenalDoseContext,
@@ -25,10 +35,11 @@ from clinosim.modules.renal.renal_antibiotic_dose import (
     has_renal_dose_rule,
     keeps_first_dose,
     oral_renal_dose_at_placement,
+    review_renal_dose,
 )
 from clinosim.types.encounter import Order, OrderStatus, OrderType
 
-__all__ = ["decide_home_medication_renal_dose", "decide_renal_dose_at_placement"]
+__all__ = ["decide_home_medication_renal_dose", "decide_renal_dose_at_placement", "renal_dose_changes"]
 
 
 def decide_renal_dose_at_placement(
@@ -97,3 +108,151 @@ def decide_home_medication_renal_dose(
     return oral_renal_dose_at_placement(
         drug_id, dose, per_day, patient, encounter_id, admission_time, ordered_at, context
     )
+
+
+def _doses_at(
+    order: Order, patient: Any, admission_time: datetime, days: range, dose_floor: datetime | None
+) -> list[tuple[datetime, datetime]]:
+    """``(charted, scheduled)`` times of ``order``'s doses on hospital ``days``
+    as the MAR charts them, in time order: the charted time is the given time,
+    else the scheduled one (the time a stop marker cuts doses by,
+    ``supersede.drop_doses_after_stop``). The order is charted alone, with a
+    generator of its own: the dose times are hashes of the order, so the
+    stay's stream is not touched."""
+    from clinosim import determinism
+    from clinosim.modules.order.mar import generate_mar
+    from clinosim.types.staff import StaffRoster
+
+    times: list[tuple[datetime, datetime]] = []
+    for day in days:
+        charted = generate_mar(
+            patient,
+            [replace(order, notes=list(order.notes))],
+            day,
+            admission_time,
+            roster=StaffRoster(),
+            rng=determinism.default_rng(0),
+            dose_floor=dose_floor,
+        )
+        times += [(m.actual_datetime or m.scheduled_datetime, m.scheduled_datetime) for m in charted]
+    return sorted(times)
+
+
+def _remaining_days(order: Order, admission_time: datetime, change_at: datetime, dose_floor: datetime | None) -> int:
+    """The days of ``order``'s stated course left from ``change_at``'s day
+    (the MAR's count: from the day it is first given); 0 when it is over, -1
+    for an open-ended order."""
+    from clinosim.modules.order.mar import earliest_dose_time
+    from clinosim.modules.order.mar_schedule import start_day
+
+    if order.administer_until is not None and order.administer_until <= change_at:
+        return 0
+    if not order.duration_days:
+        return -1  # open-ended
+    order_day = max(0, (earliest_dose_time(order, admission_time, dose_floor).date() - admission_time.date()).days)
+    first_day = max(order_day, start_day(order, admission_time))
+    change_day = (change_at.date() - admission_time.date()).days
+    return max(0, order.duration_days - max(0, change_day - first_day))
+
+
+def renal_dose_changes(
+    orders: list[Order],
+    patient: Any,
+    admission_time: datetime,
+    context: RenalDoseContext,
+    *,
+    day: int,
+    not_before: datetime,
+    encounter_id: str,
+    patient_id: str,
+    ordered_by: str,
+    dose_floor: datetime | None = None,
+) -> list[Order]:
+    """The orders that change the renal dose of the running drugs of
+    ``orders`` (Issue #4316): for each running order with a renal dose rule
+    whose regimen a creatinine resulted after its first dose changes
+    (``review_renal_dose``: the latest such result, a band change in either
+    direction), a stop marker naming it (``stops_order_id``, reason
+    ``renal_dose_change``) and a replacement order (``prior_order_id``) with
+    the regimen for that clearance, both at the result time (not before
+    ``not_before``, the start of the loop day), written by ``ordered_by`` with
+    ids of ``encounter_id`` (the marker's patient is ``patient_id``; the
+    replacement keeps the running order's encounter and patient, so its
+    clearance reads the same charted weight). The change applies from the
+    next dose: the replacement's first dose is given when the running order's
+    next dose was due (``administer_from``, ``first_dose_at_start``) and its
+    own schedule follows. It repeats a label-fixed first dose only when no
+    dose of the running order was due before the change (the result came
+    before the first dose). A stated course keeps its remaining days, and an
+    order with no dose left is not changed. Returns the new orders in the
+    order to append them (marker, replacement); the caller leaves out a
+    minor. Draws nothing."""
+    from clinosim.modules.order.mar import earliest_dose_time
+    from clinosim.modules.order.mar_schedule import given_dose_text, is_triggered_prn
+    from clinosim.modules.order.medication_course import medication_courses
+    from clinosim.modules.order.stop_marker import STOP_REASON_RENAL_DOSE_CHANGE, stop_marker_order
+
+    changes: list[Order] = []
+    done = sum(1 for o in orders if o.stop_reason == STOP_REASON_RENAL_DOSE_CHANGE)
+    for course in medication_courses(orders):
+        running = course.orders[-1]
+        if course.stop is not None or not has_renal_dose_rule(running, context.country) or is_triggered_prn(running):
+            continue
+        decided_at = earliest_dose_time(running, admission_time, dose_floor)
+        review = review_renal_dose(running, patient, admission_time, context, decided_at=decided_at)
+        if review is None:
+            continue
+        change_at = max(review.resulted_at, not_before)
+        change_day = (change_at.date() - admission_time.date()).days
+        first_day = max(0, (decided_at.date() - admission_time.date()).days)
+        # The running order's doses up to the next one after the change (a
+        # cadence of up to two days: q48h).
+        doses = _doses_at(running, patient, admission_time, range(first_day, change_day + 3), dose_floor)
+        # The next dose is the first the marker cuts (charted at or after the change).
+        next_dose = next((max(scheduled, change_at) for when, scheduled in doses if when >= change_at), None)
+        remaining = _remaining_days(running, admission_time, next_dose, dose_floor) if next_dose else 0
+        if remaining == 0 or next_dose is None:
+            count("renal.antibiotic_dose.review.course_over")
+            continue
+        before_first_dose = doses[0][0] >= change_at
+        count("renal.antibiotic_dose.review.before_first_dose", when=before_first_dose)
+        label = f"RENAL{done}"
+        done += 1
+        name_en = drug_display(running.drug_id, "en") or running.display_name
+        name_ja = drug_display(running.drug_id, "ja") or name_en
+        crcl = f"{review.crcl:.0f}"
+        marker = stop_marker_order(
+            name_en,
+            stops_order_id=running.order_id,
+            stop_reason=STOP_REASON_RENAL_DOSE_CHANGE,
+            encounter_id=encounter_id,
+            day=day,
+            label=label,
+            patient_id=patient_id,
+            ordered_datetime=change_at,
+            urgency="routine",
+            clinical_intent=t("order_intent.renal_dose_change_stop", "en", day=day, drug=name_en, crcl=crcl),
+            clinical_intent_ja=t("order_intent.renal_dose_change_stop", "ja", day=day, drug=name_ja, crcl=crcl),
+            id_drug=running.drug_id or name_en,
+        )
+        marker.ordered_by = ordered_by
+        new = review.regimen
+        new.order_id = f"ORD-{encounter_id}-{label}-D{day}-{sanitize_id_token(running.drug_id or name_en, 8)}"
+        new.prior_order_id = running.order_id
+        new.ordered_datetime = change_at
+        new.ordered_by = ordered_by
+        new.order_set = ""
+        new.status = OrderStatus.PLACED
+        new.end_datetime = None
+        # The new regimen's first dose is the running order's next dose, its
+        # own schedule after it.
+        new.administer_from = next_dose
+        new.first_dose_at_start = True
+        new.duration_days = remaining if remaining > 0 else running.duration_days
+        new.urgency = "routine"
+        if before_first_dose and new.renal_dose_adjusted and keeps_first_dose(new, context.country):
+            written = replace(new, **new.renal_written_regimen)
+            new.renal_first_dose = given_dose_text(written, patient)
+            new.renal_first_dose_name = written.display_name
+        changes += [marker, new]
+    return changes

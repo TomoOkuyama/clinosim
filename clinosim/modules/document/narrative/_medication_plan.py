@@ -24,7 +24,12 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 from clinosim.datafiles import load_validated_yaml
 from clinosim.fired_counters import count
 from clinosim.modules._shared import get_attr_or_key as _o
-from clinosim.modules.order.stop_marker import is_stop_marker, is_stop_order_id_lenient, stopped_drug
+from clinosim.modules.order.stop_marker import (
+    STOP_REASON_RENAL_DOSE_CHANGE,
+    is_stop_marker,
+    is_stop_order_id_lenient,
+    stopped_drug,
+)
 from clinosim.timeutil import parse_iso_datetime
 
 if TYPE_CHECKING:
@@ -39,6 +44,7 @@ __all__ = [
     "medication_plan_rules",
     "note_medications",
     "ranked_medication_names",
+    "renal_dose_changes_in_period",
 ]
 
 _RULES_YAML = Path(__file__).resolve().parents[1] / "reference_data" / "drug_plan_priority.yaml"
@@ -174,23 +180,23 @@ def drug_stop_status(ctx: NarrativeContext) -> dict[str, str]:
     ``window_hours`` up to the authored time) and ``"earlier"`` when before
     it, so an earlier note reported it. An order placed after the note is not
     a stop yet, and a dose given after the order (up to the note) means the
-    drug still runs: neither has an entry.
+    drug still runs: neither has an entry. The stop of a renal dose change
+    (Issue #4316) is not a stop: the drug runs on at its new regimen
+    (``renal_dose_changes_in_period``).
     """
     from clinosim.codes.drugs import drug_key
 
-    as_of = getattr(ctx, "authored_datetime", None)
-    if as_of is not None:
-        start, end = as_of - timedelta(hours=_window_hours()), as_of
-    else:
-        admitted = _admission(ctx)
-        if admitted is None:
-            return {}
-        day = admitted.replace(hour=0, minute=0, second=0, microsecond=0) + timedelta(days=ctx.day_index)
-        start, end = day, day + timedelta(days=1) - timedelta(microseconds=1)
+    bounds = _note_period(ctx)
+    if bounds is None:
+        return {}
+    start, end = bounds
     stops: dict[str, datetime] = {}
     for order in list(getattr(ctx, "orders", None) or []):
         name = str(_o(order, "display_name", "") or "")
         if not is_stop_order_id_lenient(order) or not is_stop_marker(name):
+            continue
+        if _o(order, "stop_reason", "") == STOP_REASON_RENAL_DOSE_CHANGE:
+            count("stop_marker.drug_stop_status.renal_dose_change")
             continue
         placed = parse_iso_datetime(_o(order, "ordered_datetime", None), lenient=True)
         count("stop_marker.drug_stop_status.marker")
@@ -205,6 +211,76 @@ def drug_stop_status(ctx: NarrativeContext) -> dict[str, str]:
         if ref in stops and when is not None and stops[ref] < when <= end and _o(m, "status", "given") == "given":
             del stops[ref]
     return {ref: "now" if placed > start else "earlier" for ref, placed in stops.items()}
+
+
+def _note_period(ctx: NarrativeContext) -> tuple[datetime, datetime] | None:
+    """``(start, end]`` of a daily note's period: the ``window_hours`` up to
+    its authored time, else its hospital day as a calendar day; ``None``
+    without either."""
+    as_of = getattr(ctx, "authored_datetime", None)
+    if as_of is not None:
+        return as_of - timedelta(hours=_window_hours()), as_of
+    admitted = _admission(ctx)
+    if admitted is None:
+        return None
+    day = admitted.replace(hour=0, minute=0, second=0, microsecond=0) + timedelta(days=ctx.day_index)
+    return day, day + timedelta(days=1) - timedelta(microseconds=1)
+
+
+def renal_dose_changes_in_period(ctx: NarrativeContext) -> list[str]:
+    """The renal dose changes of a daily note's period (Issue #4316), in the
+    note's language: for each stop marker with the reason
+    ``renal_dose_change`` placed in the period (``drug_stop_status``'s
+    period), the drug, the regimen of the order that replaces the stopped one
+    (``prior_order_id``) and the clearance it was decided for ("Meropenem 1g
+    q12h (CrCl 16 mL/min)"), in the order placed."""
+    from clinosim.locale.free_text import localize_dose_text, localize_drug_name
+    from clinosim.locale.i18n import t
+
+    bounds = _note_period(ctx)
+    if bounds is None:
+        return []
+    start, end = bounds
+    orders = list(getattr(ctx, "orders", None) or [])
+    out: list[str] = []
+    for marker in orders:
+        if _o(marker, "stop_reason", "") != STOP_REASON_RENAL_DOSE_CHANGE:
+            continue
+        placed = parse_iso_datetime(_o(marker, "ordered_datetime", None), lenient=True)
+        stopped = str(_o(marker, "stops_order_id", "") or "")
+        if placed is None or not start < placed <= end or not stopped:
+            continue
+        new = next(
+            (
+                o
+                for o in orders
+                if _o(o, "prior_order_id", "") == stopped
+                and not _is_marker(o)
+                and parse_iso_datetime(_o(o, "ordered_datetime", None), lenient=True) == placed
+            ),
+            None,
+        )
+        quantity, crcl = _o(new, "dose_quantity", None), _o(new, "renal_crcl_ml_min", None)
+        if new is None or quantity is None or crcl is None:
+            continue
+        frequency = str(_o(new, "frequency", "") or "").lower()
+        regimen = f"{float(quantity):g}{_o(new, 'dose_unit', '') or ''} {frequency}".strip()
+        count("stop_marker.renal_dose_change.note_line")
+        out.append(
+            t(
+                "progress.renal_dose_change_item",
+                ctx.target_lang,
+                drug=localize_drug_name(stopped_drug(str(_o(marker, "display_name", ""))), ctx.target_lang),
+                regimen=localize_dose_text(regimen, ctx.target_lang),
+                crcl=f"{float(crcl):.0f}",
+            )
+        )
+    return out
+
+
+def _is_marker(order: Any) -> bool:
+    """Whether a record order (an ``Order`` or its CIF dict) is a stop marker."""
+    return is_stop_marker(str(_o(order, "display_name", "") or ""))
 
 
 def _window_hours() -> int:
