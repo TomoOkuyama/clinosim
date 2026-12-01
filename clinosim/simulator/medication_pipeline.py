@@ -190,16 +190,17 @@ def _generate_home_medication_orders(
     state: Any = None,
     disease_id: str = "",
     protocol: Any = None,
-    country_key: str = "",
+    *,
+    country_key: str,
 ) -> tuple[list[Order], list[dict]]:
     """Generate medication orders for home meds (chronic condition continuation).
 
     Issue #4303: a home drug with a ``dose_reductions`` rule whose indication
     the stay or the patient's chronic diagnoses give (apixaban for atrial
     fibrillation, edoxaban) is ordered at the rule's dose for the charted
-    weight of the encounter (``country_key``; without it the weight is not
-    known) and the patient's usual creatinine (the order is written before
-    any result of the stay), and its intent names that dose and the home dose.
+    weight of the encounter (``country_key``) and the patient's usual
+    creatinine (the order is written before any result of the stay), and its
+    intent names that dose and the home dose.
 
     Returns:
         (medication_orders, chronic_monitoring_specs)
@@ -262,7 +263,7 @@ def _generate_home_medication_orders(
     def _charted_weight_kg() -> float | None:
         from clinosim.modules.population.encounter_anthropometry import encounter_weight_kg
 
-        return encounter_weight_kg(patient, encounter_id, admission_time, country_key) if country_key else None
+        return encounter_weight_kg(patient, encounter_id, admission_time, country_key)
 
     def _home_creatinine() -> float | None:
         from clinosim.modules.physiology.engine import baseline_creatinine

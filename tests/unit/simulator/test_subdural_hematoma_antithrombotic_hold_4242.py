@@ -74,6 +74,7 @@ def test_the_home_antithrombotic_is_not_ordered_and_the_hold_is_logged(patient_f
         rng=np.random.default_rng(0),
         disease_id=DISEASE,
         protocol=load_disease_protocol(DISEASE),
+        country_key="us",
     )
     drug = home_med.split()[0]
     # Issue #4270: the hold writes the drug's stop marker, not an order to give it.

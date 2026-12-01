@@ -44,6 +44,7 @@ def _orders(patient, disease_id: str):
         rng=np.random.default_rng(0),
         disease_id=disease_id,
         protocol=load_disease_protocol(disease_id),
+        country_key="us",
     )
     return orders
 
