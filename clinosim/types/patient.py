@@ -189,6 +189,12 @@ class HomeMedication:
             self.drug_id = drug_ref(self.drug_name)
 
 
+# ``HeldMedication.reason`` of a home medication the discharge prescription
+# withheld for renal function (Issue #4331); a protocol hold's reason is the
+# holding disease id.
+RENAL_HOLD_REASON = "renal"
+
+
 @dataclass
 class HeldMedication:
     """A home medication a disease protocol held at a discharge (Issue #4243).
@@ -207,7 +213,17 @@ class HeldMedication:
     later discharge prescription carries it. ``admitted_on`` is the first day
     of the stay, the day the rule counts from (the bleed, for an intracerebral
     hemorrhage). A later year's profile does not derive a drug with an open
-    hold again."""
+    hold again.
+
+    Issue #4331: a home medication the discharge prescription withheld for
+    renal function (the insert's clearance limit, ``discharge-renal-withhold``,
+    or the renal hold list below the renal function threshold) is the same
+    record with the reason ``RENAL_HOLD_REASON`` and the reason the discharge
+    logged (``reason_text``, ``reason_text_ja``: the clearance for the insert's
+    limit). Its hold ends when a prescription carries the drug because the
+    renal rule no longer withholds it: a later discharge prescription
+    (``"prescribed"``) or an outpatient renewal that re-evaluates the rule
+    with the visit's creatinine (``"resumed"``)."""
 
     medication: HomeMedication = field(default_factory=HomeMedication)
     held_on: date | None = None
@@ -216,6 +232,8 @@ class HeldMedication:
     ended_on: date | None = None
     admitted_on: date | None = None
     outcome: str = ""
+    reason_text: str = ""
+    reason_text_ja: str = ""
 
 
 @dataclass

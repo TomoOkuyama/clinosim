@@ -515,7 +515,8 @@ def build_prior_safety_holds(patient: Any, encounter: Any, encounters: Any = ())
     written while the discharge prescription is built; the drug was held for
     the whole stay, so ``admitted_on`` / ``discharged_on`` give the span of the
     holding encounter among ``encounters`` (Issue #3699), ``""`` when it is not
-    among them."""
+    among them. An open renal hold of the patient's held medications that the
+    log does not state is added (Issue #4331, ``_renal_holds_not_logged``)."""
     if patient is None or encounter is None:
         return []
     encounter_id = _o(encounter, "id", None) or _o(encounter, "encounter_id", None)
@@ -539,6 +540,45 @@ def build_prior_safety_holds(patient: Any, encounter: Any, encounters: Any = ())
                 "reason": _o(entry, "active_conflict", None) or "",
                 "reason_ja": _o(entry, "active_conflict_ja", None) or "",
                 "held_on": str(_o(entry, "timestamp", "") or "")[:10],
+                "admitted_on": admitted_on,
+                "discharged_on": discharged_on,
+            }
+        )
+    out.extend(_renal_holds_not_logged(patient, out, spans))
+    return out
+
+
+def _renal_holds_not_logged(
+    patient: Any, logged: list[dict[str, Any]], spans: dict[str, tuple[str, str]]
+) -> list[dict[str, Any]]:
+    """Issue #4331: the renal holds of ``patient.held_medications`` (reason
+    ``RENAL_HOLD_REASON``) that no hold entry of the profile's safety-skip log
+    states, as entries of :func:`build_prior_safety_holds` (the drug, the
+    logged reason ``reason_text`` / ``reason_text_ja``, the discharge day). A
+    profile of a later calendar year starts a new log, so without them a visit
+    after the year's turn would not state the hold. Like a log entry, an
+    entry is returned whether or not the hold has ended; the Plan decides by
+    the note's date (``outpatient_soap._compose_safety_hold_lines``)."""
+    from clinosim.codes.drugs import drug_key
+    from clinosim.types.patient import RENAL_HOLD_REASON
+
+    stated = {(drug_key(str(h["drug"])), str(h["held_on"])) for h in logged}
+    out: list[dict[str, Any]] = []
+    for hold in _o(patient, "held_medications", None) or []:
+        if _o(hold, "reason", "") != RENAL_HOLD_REASON:
+            continue
+        drug = str(_o(_o(hold, "medication", None), "drug_name", "") or "")
+        held_on = str(_o(hold, "held_on", "") or "")[:10]
+        if not drug or (drug_key(drug), held_on) in stated:
+            continue
+        admitted_on, discharged_on = spans.get(str(_o(hold, "encounter_id", "") or ""), ("", ""))
+        out.append(
+            {
+                "drug": drug,
+                "drug_ja": "",
+                "reason": str(_o(hold, "reason_text", "") or ""),
+                "reason_ja": str(_o(hold, "reason_text_ja", "") or ""),
+                "held_on": held_on,
                 "admitted_on": admitted_on,
                 "discharged_on": discharged_on,
             }

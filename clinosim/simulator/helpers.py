@@ -34,7 +34,7 @@ from clinosim.modules.disease.protocol import (
 from clinosim.modules.population.engine import HospitalizationSummary, LifeEvent
 from clinosim.types.clinical import PhysiologicalState
 from clinosim.types.output import CIFPatientRecord
-from clinosim.types.patient import HeldMedication, HomeMedication, PatientProfile
+from clinosim.types.patient import RENAL_HOLD_REASON, HeldMedication, HomeMedication, PatientProfile
 
 __all__ = [
     "DiseaseProtocol",
@@ -218,7 +218,10 @@ def _note_held_medications(person: Any, record: CIFPatientRecord, disease_id: st
     ends on the discharge date (outcome ``prescribed``); a home medication the
     protocol held off this prescription (``disease.discharge_holds.held_home_medications``) is
     recorded as held, unless an open hold already names the drug. A disease id
-    without a protocol file holds nothing. Draws nothing."""
+    without a protocol file holds nothing. A home medication the discharge
+    withheld for renal function is recorded the same way with the reason
+    ``RENAL_HOLD_REASON`` and the logged reason text (Issue #4331,
+    ``_renal_withheld_home_medications``). Draws nothing."""
     from clinosim.codes.drugs import drug_key
     from clinosim.modules.disease.discharge_holds import held_drug_keys, held_home_medications
 
@@ -252,6 +255,53 @@ def _note_held_medications(person: Any, record: CIFPatientRecord, disease_id: st
         )
         open_keys.add(drug_key(med.drug_name))
         count("held_medication.recorded")
+    for med, entry in _renal_withheld_home_medications(record, prescribed):
+        if drug_key(med.drug_name) in open_keys:
+            continue
+        person.held_medications.append(
+            HeldMedication(
+                medication=med,
+                held_on=held_on,
+                encounter_id=enc.encounter_id,
+                reason=RENAL_HOLD_REASON,
+                admitted_on=enc.admission_datetime.date() if enc.admission_datetime else None,
+                reason_text=str(entry.active_conflict or ""),
+                reason_text_ja=str(entry.active_conflict_ja or ""),
+            )
+        )
+        open_keys.add(drug_key(med.drug_name))
+        count("held_medication.recorded.renal")
+
+
+def _renal_withheld_home_medications(record: CIFPatientRecord, prescribed: list[str]) -> list[tuple[Any, Any]]:
+    """Issue #4331: the home medications at admission that the stay's
+    discharge prescription withheld for renal function, each with the hold
+    the discharge logged on the patient's safety-skip log (``event_type``
+    ``hold``, this stay): the insert's clearance limit (rule id
+    ``DISCHARGE_RENAL_WITHHOLD_RULE``, ``discharge_rx._dose_for_renal``) or the
+    renal hold list below the renal function threshold (the reason
+    ``order_intent.renal_impairment`` that ``discharge_rx`` logs), and not on
+    the prescription. Each drug once, in home-list order. A drug the patient
+    did not take at home is not renewed by any visit and is not returned."""
+    from clinosim.codes.drugs import drug_key
+    from clinosim.locale.i18n import t
+    from clinosim.modules._shared import DISCHARGE_RENAL_WITHHOLD_RULE
+
+    enc_id = record.encounters[0].encounter_id
+    renal_impairment = t("order_intent.renal_impairment", "en")
+    logged: dict[str, Any] = {}
+    for entry in getattr(record.patient, "safety_skip_log", None) or []:
+        if entry.event_type != "hold" or entry.encounter_id != enc_id:
+            continue
+        if entry.verdict.rule_id == DISCHARGE_RENAL_WITHHOLD_RULE or entry.active_conflict == renal_impairment:
+            logged.setdefault(drug_key(entry.candidate_drug), entry)
+    on_rx = {drug_key(name) for name in prescribed}
+    out: list[tuple[Any, Any]] = []
+    for med in record.home_medications_at_admission or []:
+        key = drug_key(str(getattr(med, "drug_name", "") or ""))
+        if key in logged and key not in on_rx:
+            out.append((med, logged.pop(key)))
+    return out
 
 
 def _deactivate_to_layer1(
