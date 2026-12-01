@@ -765,9 +765,9 @@ def _renewal_prescription(
     encounter: Encounter,
     visit_date: datetime,
     *,
-    lab_results: Sequence[OrderResult] = (),
-    renal_function: float | None = None,
-    country: str = "",
+    lab_results: Sequence[OrderResult],
+    renal_function: float | None,
+    country: str,
 ) -> PrescriptionRecord | None:
     """The visit's renewal prescription. Before it is built, the held home
     medications due for a restart become current medications again: by the
