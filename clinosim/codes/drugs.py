@@ -623,8 +623,9 @@ def jp_product_for_dose(yj_code: str, dose_quantity: Any, dose_unit: str) -> str
     lists the strengths of the products of a drug; the dose must be a whole number
     of units of one strength (the fit rule of the RxNorm SCD selection with its own
     ``yj_strength_selection.tolerance``, with no limit on the number of units: the
-    fewest units win, so the largest listed strength that divides the dose is chosen). Returns that product's code, which is
-    ``yj_code`` itself when it fits; None when no listed product fits the dose
+    fewest units win, so the largest listed strength that divides the dose is
+    chosen). Returns that product's code, which is ``yj_code`` itself when it fits;
+    None when no listed product fits the dose
     (the order is then emitted without a product code). ``yj_code`` is returned
     unchanged when the strength table does not list it, or when the dose is not
     an amount of mass that the strengths can be compared with (a volume, a rate,
