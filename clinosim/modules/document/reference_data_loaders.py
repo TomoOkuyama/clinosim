@@ -285,7 +285,10 @@ class DischargeInstructionGate(BaseModel):
     still that of unrecovered kidney failure (Issue #3830);
     ``held_home_medications`` for a stay whose disease protocol held a home
     medication off the discharge prescription — the drugs fill
-    ``{held_drugs}`` (Issue #4243)."""
+    ``{held_drugs}`` (Issue #4243);
+    ``withheld_for_bleed`` for one whose discharge prescription left off an
+    anticoagulant or antiplatelet a bleed held in hospital (Issue #4294), the
+    drugs filling ``{drugs}``."""
 
     model_config = ConfigDict(extra="forbid")
 
@@ -309,6 +312,8 @@ class DischargeInstructionGate(BaseModel):
     metabolic_at_discharge: bool = False
     # Issue #4243: the stay's protocol held a home medication at discharge.
     held_home_medications: bool = False
+    # Issue #4294: an anticoagulant or antiplatelet a bleed held was not restarted at discharge.
+    withheld_for_bleed: bool = False
     # Issue #3554: where the patient goes after discharge ("home" = a private
     # residence, "facility" = a nursing facility or another hospital; the
     # dispositions that count as a facility are the file's
@@ -328,10 +333,11 @@ class _BilingualText(BaseModel):
 
     @model_validator(mode="after")
     def _drugs_placeholder_needs_gate(self) -> _BilingualText:
+        # Issue #4294: or ``withheld_for_bleed``, whose held drugs fill ``{drugs}``.
         if any("{drugs}" in str(text) for text in (self.en, self.ja)) and not (
-            self.applies_when and self.applies_when.discharge_drugs
+            self.applies_when and (self.applies_when.discharge_drugs or self.applies_when.withheld_for_bleed)
         ):
-            raise ValueError("an instruction with {drugs} needs applies_when.discharge_drugs")
+            raise ValueError("an instruction with {drugs} needs applies_when.discharge_drugs or withheld_for_bleed")
         if any("{held_drugs}" in str(text) for text in (self.en, self.ja)) and not (
             self.applies_when and self.applies_when.held_home_medications
         ):

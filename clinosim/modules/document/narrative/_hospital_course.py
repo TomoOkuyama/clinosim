@@ -20,6 +20,8 @@ record has nothing for it (silence, never a filler):
   Issue #4243);
 - :func:`withheld_anticoagulation_sentence` — a therapeutic anticoagulant a
   complication's treatment withheld, with the reason (Issue #3972);
+- :func:`bleed_withheld_sentence` — an anticoagulant or antiplatelet a bleed held in
+  hospital, not prescribed at discharge (Issue #4294).
 - :func:`renal_withheld_sentence` — a drug the discharge prescription left off
   for the creatinine clearance, with the reason and what the follow-up decides
   (Issue #4266);
@@ -55,6 +57,8 @@ if TYPE_CHECKING:
 
 __all__ = [
     "HospitalCourseRules",
+    "bleed_withheld_drug_names",
+    "bleed_withheld_sentence",
     "complications_sentence",
     "discharge_condition_sentence",
     "held_home_medications_at_discharge",
@@ -590,6 +594,36 @@ def home_anticoagulant_kept_sentence(ctx: NarrativeContext) -> tuple[str, str]:
         for skip in skips
     ]
     return t("list_sep.sentence_gap", lang).join(sentences), "ctx.safety_skips"
+
+
+def bleed_withheld_drug_names(ctx: NarrativeContext, lang: str) -> list[str]:
+    """The anticoagulants and antiplatelets a bleed held in hospital and the
+    discharge prescription did not restart (Issue #4294,
+    ``discharge_bleed_withhold_skips``), named in ``lang``, in log order."""
+    from clinosim.locale.free_text import localize_drug_name
+    from clinosim.locale.localized import localized_field
+    from clinosim.modules.document.narrative._safety_skips import discharge_bleed_withhold_skips
+
+    names: list[str] = []
+    for skip in discharge_bleed_withhold_skips(list(getattr(ctx, "safety_skips", None) or [])):
+        raw = localized_field(skip, "considered", lang)
+        name = str(localize_drug_name(raw, lang) or raw)
+        if name and name not in names:
+            names.append(name)
+    return names
+
+
+def bleed_withheld_sentence(ctx: NarrativeContext) -> tuple[str, str]:
+    """The anticoagulants and antiplatelets a bleed held in hospital and the
+    discharge prescription did not restart (Issue #4294: the stroke plan's agents
+    and a complication's anticoagulant after a hemorrhagic transformation,
+    ``discharge_rx._hold_bleed_antithrombotics``), with the decision left to the
+    follow-up. ``""`` when the stay recorded none."""
+    lang = ctx.target_lang
+    names = bleed_withheld_drug_names(ctx, lang)
+    if not names:
+        return "", ""
+    return t("hospital_course.bleed_withheld", lang, list=t("list_sep.serial", lang).join(names)), "ctx.safety_skips"
 
 
 def stay_vaccines(ctx: NarrativeContext) -> list[tuple[str, int | None]]:

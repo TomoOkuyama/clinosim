@@ -30,6 +30,7 @@ from clinosim.modules.clinical_course.complication_actions import (
     declares_withheld_anticoagulation,
     dose_reduction_rule,
     has_recurrence_risk,
+    held_antithrombotics,
     held_home_anticoagulants,
     is_intracranial_hemorrhage,
     is_therapeutic_anticoagulant_order,
@@ -488,8 +489,8 @@ def _discharge_effects(
     """The discharge consequences of the treatment / stop step (Issue #4201): the systemic
     antibiotic classes a ``stop_offending_antibiotic`` marker rules out (and spares), the
     anticoagulant and the rest of an oral antibiotic or PPI course a complication started
-    (``complication_discharge_specs``), and the home anticoagulants a bleed held. Draws
-    nothing."""
+    (``complication_discharge_specs``), the home anticoagulants a bleed held, and every
+    antithrombotic a bleed held and nothing restarted (Issue #4294). Draws nothing."""
     excluded, spared = complication_stopped_antibiotic_classes(orders)
     specs = complication_discharge_specs(
         orders, country, discharge_time=discharge_time, weight_kg=weight_kg, active_drugs=active_drugs
@@ -499,6 +500,7 @@ def _discharge_effects(
         excluded_classes=excluded,
         spared_classes=spared,
         held_anticoagulants=tuple(held_home_anticoagulants(orders, patient)),
+        held_antithrombotics=tuple(held_antithrombotics(orders)),
     )
 
 

@@ -716,12 +716,46 @@ def _add_chronic_continuation(state: _DischargeDraft) -> None:
         )
 
 
+def _hold_bleed_antithrombotics(state: _DischargeDraft) -> None:
+    """Queue a discharge hold for each anticoagulant and antiplatelet a bleed held
+    in hospital and nothing restarted (Issue #4294,
+    ``complication_effects.held_antithrombotics``), under
+    ``DISCHARGE_BLEED_WITHHOLD_RULE``: the stroke plan prescribes none of them and
+    a held complication anticoagulant is not continued, and the discharge
+    documents state that the drug was stopped for the bleed and is not
+    prescribed. A home medication is left to its own decision (the held home
+    anticoagulant, Issue #3896). Logged like every hold: only for a drug the
+    patient took, and only when the final prescription lacks it. Draws nothing."""
+    from clinosim.modules._shared import DISCHARGE_BLEED_WITHHOLD_RULE
+
+    home = {drug_key(m.drug_name) for m in state.home_meds if m.drug_name}
+    for name in state.complication_effects.held_antithrombotics:
+        if drug_key(name) in home:
+            continue
+        count("discharge.hold.bleed")
+        _record_hold(
+            state,
+            encounter_id=state.encounter_id,
+            held_drug_name=name,
+            held_drug_name_ja=drug_display(name, "ja") or name,
+            hold_reason=t("order_intent.held_antithrombotic_not_restarted", "en"),
+            hold_reason_ja=t("order_intent.held_antithrombotic_not_restarted", "ja"),
+            taken=state.taken,
+            rule_id=DISCHARGE_BLEED_WITHHOLD_RULE,
+        )
+
+
 def _add_continue_at_discharge(state: _DischargeDraft, rng: np.random.Generator) -> None:
     """The protocol's drug categories flagged ``continue_at_discharge``
     (Issue #4190 step 3): a stroke protocol's antithrombotic plan, else the
     category's oral entries, at most one per exclusive class and each other
     entry by its probability, drawn from the sub-RNG after the
-    ``discharge_oral`` selection. Each item passes ``_append_item``."""
+    ``discharge_oral`` selection. Each item passes ``_append_item``.
+
+    Issue #4294: after a bleed held the stay's antithrombotics
+    (``complication_effects.held_antithrombotics``) the plan gives none, and each
+    held drug is queued as a discharge hold (``_hold_bleed_antithrombotics``)."""
+    _hold_bleed_antithrombotics(state)
     # Issues #417 stage 1 / #437: continue_at_discharge — data-declared chronic
     # continuation categories in disease YAML (e.g. cerebral_infarction's
     # `drugs.anticoagulation` / `drugs.statin` / `drugs.antihypertensive` /
@@ -779,6 +813,7 @@ def _add_continue_at_discharge(state: _DischargeDraft, rng: np.random.Generator)
             country_key=state.country_key,
             encounter_id=state.encounter_id,
             prescribed=[str(it.get("drug_name", "")) for it in state.items],
+            hemorrhage=bool(state.complication_effects.held_antithrombotics),
         )
         if plan_specs is not None:
             for spec in plan_specs:

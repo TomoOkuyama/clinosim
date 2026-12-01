@@ -54,6 +54,12 @@ DISCHARGE_RENAL_WITHHOLD_RULE: str = "discharge-renal-withhold"
 # the patient took the planned one: written by the simulator (``discharge_rx``),
 # read by the discharge summary's hospital course.
 DISCHARGE_HOME_ANTICOAGULANT_KEPT_RULE: str = "discharge-home-anticoagulant-kept"
+# ``VerdictRule.rule_id`` of the discharge hold that records an anticoagulant or
+# antiplatelet a bleed complication held in hospital and that the discharge
+# prescription does not restart (Issue #4294): written by the simulator
+# (``discharge_rx``), read by the discharge summary's hospital course and the
+# discharge instructions.
+DISCHARGE_BLEED_WITHHOLD_RULE: str = "discharge-bleed-withhold"
 
 # ``Order.order_set`` values (Issue #3242), shared by the writer (order
 # engine) and the readers (the ED note): the order set an admission order was

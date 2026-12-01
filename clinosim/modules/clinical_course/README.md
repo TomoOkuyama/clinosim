@@ -122,6 +122,7 @@ from clinosim.modules.clinical_course.complication_actions import (  # moved fro
     with_reduced_dose,               # (entry, weight_kg: () -> float, active_drugs) -> entry with the reduced dose, no authored dose text (Issue #4252)
     is_therapeutic_anticoagulant_order, oral_switch_start, stop_parenteral_course_at,
     complication_discharge_specs, held_home_anticoagulants, complication_stopped_antibiotic_classes,  # discharge
+    held_antithrombotics,            # (orders) -> anticoagulants / antiplatelets a bleed held and nothing restarted (Issue #4294)
     declares_withheld_anticoagulation, is_intracranial_hemorrhage, complication_note_entry,
     ComplicationActionRules, TreatmentAction, RecurrenceRisk,  # models of the YAML
     CountedCriteria, DoseReduction,  # a dose_reductions rule: the counted ("at least N of") criteria and the protocols it is limited to (Issue #4251)

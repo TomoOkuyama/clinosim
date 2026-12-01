@@ -776,15 +776,18 @@ def complication_discharge_specs(
     started and that still runs at discharge (Issue #3864): the anticoagulant
     (:func:`_anticoagulant_discharge_specs`) and the rest of an oral antibiotic
     (C. difficile) or PPI (step-down, Issue #3896) course, which ends
-    ``duration_days`` after it starts (``discharge_time`` is needed for it); a held (stopped) order is not continued."""
+    ``duration_days`` after it starts (``discharge_time`` is needed for it); a held (stopped) order is not continued:
+    an order whose course a stop marker ended (``_running_order_ids``), read before the post-stay
+    status flip (Issue #4294)."""
     orders = list(orders)
     out = _anticoagulant_discharge_specs(orders, country_key, weight_kg, active_drugs)
     if discharge_time is not None:
+        running = _running_order_ids(orders)
         for o in orders:
             if (
                 o.order_type == OrderType.MEDICATION
                 and COMPLICATION_TREATMENT_ORDER_ID_MARKER in o.order_id
-                and o.status == OrderStatus.PLACED
+                and o.order_id in running
                 and o.duration_days
                 and o.route.upper() == "PO"
                 and {"antibiotic", "ppi"} & set(drug_classes(o.drug_id or o.display_name or ""))
@@ -834,6 +837,62 @@ def held_home_anticoagulants(orders: Iterable[Order], patient: Any) -> list[str]
     return list(out.values())
 
 
+def _running_order_ids(orders: list[Order]) -> frozenset[str]:
+    """The ids of the orders whose medication course no stop marker ended
+    (``medication_courses_in_time_order``, the courses the post-stay stop flip
+    ends): the orders still giving their drug at discharge, before that flip
+    sets the status of a stopped order (Issue #4294)."""
+    from clinosim.modules.order.medication_course import medication_courses_in_time_order
+
+    return frozenset(
+        order_id
+        for course in medication_courses_in_time_order(orders)
+        if course.stop is None
+        for order_id in course.order_ids
+    )
+
+
+def held_antithrombotics(orders: Iterable[Order]) -> list[str]:
+    """The anticoagulants and antiplatelets a bleed complication held in the
+    stay and that no order gives again by its end (Issue #4294): the drug of each
+    stop marker whose typed reason is ``complication_hold`` (a bleed, Issue
+    #4180) and that names the order it stopped, an oral order (a discharge
+    prescription is oral only: an in-hospital heparin or enoxaparin infusion or
+    injection is not a drug to restart at home) or a complication's treatment
+    (its anticoagulation would have continued at discharge, Issue #3864), of the
+    classes of the
+    ``hold_antithrombotics`` stop action, whose course no later order of the stay
+    restarted. The planned VTE prophylaxis a bleed holds before it is ordered
+    names no order and is not read. In marker order, without repeats; draws
+    nothing."""
+    from clinosim.codes.drugs import drug_key
+
+    orders = list(orders)
+    classes = set(complication_action_rules().stop_actions["hold_antithrombotics"].classes)
+    running_ids = _running_order_ids(orders)
+    running = {drug_key(o.drug_id or o.display_name or "") for o in orders if o.order_id in running_ids}
+    readable = {
+        o.order_id
+        for o in orders
+        if (o.route or "").upper() == "PO" or COMPLICATION_TREATMENT_ORDER_ID_MARKER in o.order_id
+    }
+    out: dict[str, str] = {}
+    for o in orders:
+        name = stopped_drug(o)
+        if (
+            o.order_type == OrderType.MEDICATION
+            and o.status == OrderStatus.PLACED
+            and is_stop_marker(o)
+            and o.stop_reason == STOP_REASON_COMPLICATION_HOLD
+            and o.stops_order_id in readable
+            and classes & set(drug_classes(o.drug_id or name))
+            and drug_key(o.drug_id or name) not in running
+        ):
+            count("stop_marker.held_antithrombotics.held")
+            out.setdefault(drug_key(o.drug_id or name), name)
+    return list(out.values())
+
+
 def complication_stopped_antibiotic_classes(orders: Iterable[Order]) -> tuple[frozenset[str], frozenset[str]]:
     """``(excluded classes, spared classes)`` of the discharge prescription of
     a stay in which a complication stopped the inciting antibiotic (a
@@ -864,16 +923,18 @@ def _anticoagulant_discharge_specs(
     BID x21 days, then 20mg daily": the course is not complete at discharge),
     the entry's own dose otherwise (heparin in hospital, edoxaban at home).
     The entry's ``renal_adjustment`` is applied with the clearance the order was
-    decided on. A held (stopped) order is not continued. Draws nothing."""
+    decided on. A held (stopped) order is not continued: one whose course a stop
+    marker ended (a bleed's hold, Issue #4294). Draws nothing."""
     from clinosim.modules.disease.protocol import load_disease_protocol
 
     spec = complication_action_rules().treatment_actions["start_anticoagulation"]
+    running = _running_order_ids(orders)
     started = [
         o
         for o in orders
         if o.order_type == OrderType.MEDICATION
         and COMPLICATION_TREATMENT_ORDER_ID_MARKER in o.order_id
-        and o.status == OrderStatus.PLACED
+        and o.order_id in running
         and "anticoagulant" in drug_classes(o.drug_id or o.display_name or "")
     ]
     if not started or spec.discharge_block is None or spec.protocol is None or spec.block is None:

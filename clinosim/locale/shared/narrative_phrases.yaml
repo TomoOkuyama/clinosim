@@ -1099,6 +1099,11 @@ hospital_course:
   home_anticoagulant_kept:
     ja: "{drug}は退院時処方に含めず、抗凝固療法は常用の{list}で継続 (経口抗凝固薬は 2 剤併用しない)。"
     en: "{drug} was not prescribed at discharge; anticoagulation continues with {list}, taken at home (two oral anticoagulants are not given together)."
+  # Issue #4294: an anticoagulant or antiplatelet a bleed held in hospital is not
+  # restarted at discharge (discharge_rx._hold_bleed_antithrombotics).
+  bleed_withheld:
+    ja: "{list}は入院中に出血のため中止し、退院時処方に含めていない。再開の時期は外来で判断する。"
+    en: "Stopped in hospital for bleeding and not prescribed at discharge: {list}; when to restart is to be decided at follow-up."
   # Issue #3679: positive cultures and the last vital signs of the stay.
   microbiology_line:
     ja: "培養検査: {list}。"
@@ -3969,6 +3974,11 @@ order_intent:
   held_anticoagulant_not_resumed:
     ja: "出血のため入院中に中止した抗凝固薬を退院時に再開しない"
     en: "anticoagulant stopped in hospital for bleeding, not resumed at discharge"
+  # Issue #4294: an anticoagulant or antiplatelet a bleed held (the stroke plan's,
+  # a complication's), not restarted at discharge.
+  held_antithrombotic_not_restarted:
+    ja: "出血のため入院中に中止した抗血栓薬を退院時に再開しない"
+    en: "antithrombotic stopped in hospital for bleeding, not restarted at discharge"
   complication_ppi_step_down:
     ja: "第{day}病日 {complication}の発症に対し静脈内投与の終了後に経口プロトンポンプ阻害薬へ切り替え"
     en: "Day {day}: oral proton pump inhibitor after the intravenous course for {complication}"
