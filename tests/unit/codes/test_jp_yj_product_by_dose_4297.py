@@ -71,6 +71,7 @@ def test_a_dose_is_given_as_the_product_it_is_a_whole_number_of() -> None:
     assert jp_product_for_dose("1179045F3026", 15, "mg") == "1179045F1023"  # 5 x 3 mg
     assert jp_product_for_dose("6241008F2020", 500, "mg") == "6241008F1023"  # 5 x 100 mg
     assert jp_product_for_dose("2456001F1345", 30, "mg") == "2456001F1345"  # prednisolone: 6 x 5 mg
+    assert jp_product_for_dose("2456001F1345", 60, "mg") == "2456001F1345"  # twelve 5 mg tablets: no limit
 
 
 @pytest.mark.parametrize(
