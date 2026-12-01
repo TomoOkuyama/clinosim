@@ -11,4 +11,4 @@ patient: {age: 66, sex: M}
 force_complications: [{name: cardiogenic_shock, day: 1}]
 snapshot_date: "2024-06-18"
 expect:
-  all: [simulator.snapshot.icu_course_cut, simulator.snapshot.course_cut]
+  all: [simulator.snapshot.icu_course_cut, simulator.snapshot.course_cut, document.clinical_impression.in_progress_moved_to_snapshot_day]

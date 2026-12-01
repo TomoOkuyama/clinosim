@@ -69,6 +69,7 @@ from typing import Any
 from clinosim.codes.loinc import loinc_display
 from clinosim.codes.snomed_concepts import SURGICAL_PROCEDURE
 from clinosim.countries import lang_for
+from clinosim.fired_counters import count
 from clinosim.locale.i18n import t
 from clinosim.modules._shared import admitted_via_ed
 from clinosim.modules._shared import get_attr_or_key as _o
@@ -671,10 +672,23 @@ def _clinical_impression_records(
     is_in_progress: bool,
     attending_id: str,
     country: str,
+    snapshot_day: date | None = None,
 ) -> list[ClinicalImpressionRecord]:
     """One ClinicalImpressionRecord per LOS day for an inpatient / ICU /
-    rehab stay (spec §3.3)."""
+    rehab stay (spec §3.3).
+
+    The "in-progress" flag of a stay still open (AD-32, Issue #4388) belongs on
+    the last impression that exists: the snapshot day's when a snapshot cuts
+    the stay (the planned last day is cut with the days after it), else the
+    planned last day."""
     records: list[ClinicalImpressionRecord] = []
+    last_day = los_days - 1
+    if snapshot_day is not None:
+        last_day = max(0, min(last_day, (snapshot_day - admission_dt.date()).days))
+    count(
+        "document.clinical_impression.in_progress_moved_to_snapshot_day",
+        when=is_in_progress and last_day < los_days - 1,
+    )
     # C4-11: richer template description.
     # Pre-fix was a 25-char stub ("Day N clinical assessment").
     # Now includes disease id + severity + phase hint. Purely
@@ -690,7 +704,7 @@ def _clinical_impression_records(
         day_dt = admission_dt + timedelta(days=day)
         # AD-32: the last day of an in-progress encounter is "in-progress"
         # (encounter still open; prior days remain "completed").
-        last_day_of_in_progress = is_in_progress and (day == los_days - 1)
+        last_day_of_in_progress = is_in_progress and (day == last_day)
         # Phase hint (deterministic by day-index vs LOS) and the LOINC
         # visit-type code per phase (session-88j P1-12).
         if los_days <= 2:
@@ -882,6 +896,7 @@ def document_enricher(ctx: Any) -> None:
                         is_in_progress,
                         attending_id,
                         country,
+                        snapshot_day,
                     ),
                     snapshot_day,
                     lambda c: c.date.date(),

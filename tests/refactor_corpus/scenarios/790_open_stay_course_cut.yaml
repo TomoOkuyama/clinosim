@@ -15,4 +15,4 @@ force_complications:
   - {name: c_diff_colitis, day: 6}
 snapshot_date: "2024-06-18"
 expect:
-  all: [simulator.snapshot.course_cut]
+  all: [simulator.snapshot.course_cut, document.clinical_impression.in_progress_moved_to_snapshot_day]
