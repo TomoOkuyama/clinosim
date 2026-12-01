@@ -1,0 +1,18 @@
+# The renal hold of a renal-list drug judged by the label's clearance (Issue
+# #4394): a pneumonia stay of an 86-year-old woman with chronic kidney disease
+# stage 3, type 2 diabetes, hypertension, osteoporosis and osteoarthritis, whose
+# home drugs include metformin, alendronate and candesartan. Metformin (both
+# countries) and alendronate (US) are decided by the Cockcroft-Gault clearance
+# against the label's limit at admission (usual creatinine) and at discharge
+# (latest result); candesartan, whose labels give no renal withhold, is not
+# held for renal function.
+id: renal_hold_by_clearance
+disease: bacterial_pneumonia
+severity: moderate
+archetype: smooth_recovery
+count: 4
+patient: {age: 86, sex: F, chronic_conditions: [N18.3, E11.9, I10, M81, M17]}
+expect:
+  all:
+    - drug_safety.renal_hold.clearance
+    - drug_safety.renal_hold.no_label_rule
