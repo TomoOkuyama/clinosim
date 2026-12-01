@@ -211,7 +211,7 @@ def _serial_repeat(
     raised = canon in ED_REPEAT_ON_RAISED_LABS and str(flag or "").upper() in ("H", "HH")
     if not (lab_spec.get("serial") or raised):
         return None
-    from clinosim.modules.observation.engine import determine_flag, generate_lab_result
+    from clinosim.modules.observation.engine import anticoagulation_indication, determine_flag, generate_lab_result
     from clinosim.seeding import individual_lab_seed
 
     repeat_id = f"{first.order_id}-R"
@@ -239,6 +239,7 @@ def _serial_repeat(
                 country=country,
                 medications=patient.current_medications,
                 age=patient.age,
+                indication=anticoagulation_indication(chronic_conditions=patient.chronic_conditions),
             ),
         ),
     )
@@ -928,6 +929,7 @@ def _ed_lab_orders(
     (AD-16), so the visit stream is consumed exactly as when this ran inline.
     """
     from clinosim.modules.observation.engine import (
+        anticoagulation_indication,
         canonical_lab_name,
         determine_flag,
         generate_lab_result,
@@ -1027,8 +1029,15 @@ def _ed_lab_orders(
             observed = str(lab_rng.choice(list(dist["options"]), p=list(dist["weights"])))
         else:
             observed = generate_lab_result(canon, true_val, lab_rng)
+        # Issue #4372: an ED visit's indication is the patient's chronic condition.
         flag = determine_flag(
-            canon, observed, sex=patient.sex, country=country, medications=patient.current_medications, age=patient.age
+            canon,
+            observed,
+            sex=patient.sex,
+            country=country,
+            medications=patient.current_medications,
+            age=patient.age,
+            indication=anticoagulation_indication(chronic_conditions=patient.chronic_conditions),
         )
         order.result = OrderResult(
             result_datetime=ed_lab_result_time(

@@ -1,0 +1,36 @@
+# The indications a patient is anticoagulated for (Issue #4372): the key that
+# chooses a `therapeutic_ranges` row of reference_range_lab.yaml carrying an
+# `indication`.
+#
+# Consumed by clinosim.modules.observation.engine (`anticoagulation_indication`,
+# `record_anticoagulation_indication`). The indication of a result is:
+#   1. the indication whose `diseases` lists the stay's disease protocol (the
+#      protocol whose order states the INR target the stay titrates to), else
+#   2. the first indication, in the order of this list, whose
+#      `chronic_conditions` (ICD-10 categories, matched as a code prefix) the
+#      patient has (outpatient, ED and other visits, and a stay whose
+#      protocol is none of these), else
+#   3. none: the rows without an `indication` apply, as before.
+# The stay's protocol wins over a chronic condition because the order placed in
+# the stay states that protocol's target. Atrial fibrillation is listed first,
+# so a patient with both conditions keeps the rows that applied before
+# indications existed (the outpatient atrial fibrillation note states them).
+# `diseases` are disease protocol ids (modules/disease/reference_data), never
+# encounter condition ids (a guard test checks it).
+metadata:
+  kind: reference
+  name: anticoagulation_indications
+  source: clinosim
+
+indications:
+  # Non-valvular atrial fibrillation and the secondary prevention of a
+  # cardioembolic stroke (the stroke protocol's warfarin follows the JCS/JHRS
+  # 2020 atrial fibrillation target). The rows without an indication are
+  # these targets.
+  - id: atrial_fibrillation
+    diseases: [cerebral_infarction, atrial_fibrillation_rvr]
+    chronic_conditions: [I48, I63]
+  # Pulmonary embolism and deep vein thrombosis.
+  - id: venous_thromboembolism
+    diseases: [pulmonary_embolism, deep_vein_thrombosis]
+    chronic_conditions: [I26, I82]

@@ -80,6 +80,7 @@ def _run_lab_result_pipeline(
     hospital_ops: dict | None,
     medications: list | None = None,
     ed_window: tuple[datetime, datetime] | None = None,
+    indication: str | None = None,
 ) -> list[OrderResult]:
     """Run Pass 1 (scalar / non-panel orders) + Pass 2 (panel children) and
     return the ``OrderResult`` records produced.
@@ -97,6 +98,10 @@ def _run_lab_result_pipeline(
     ``ed_window`` is ``[ED arrival, admission)`` of a stay admitted through the
     ED (None otherwise): an order collected inside it is resulted as an ED
     specimen, not deferred to the morning run (Issue #4099).
+
+    ``indication`` is the indication the patient is anticoagulated for
+    (``observation.engine.anticoagulation_indication``); it chooses the
+    therapeutic range row a result is judged by (Issue #4372).
 
     Returns:
       Flat list of ``OrderResult`` records, in the exact order they were
@@ -190,6 +195,7 @@ def _run_lab_result_pipeline(
                 country=country_code(country_key),
                 medications=medications,
                 age=patient.age,
+                indication=indication,
             )
             lab_tech = assign_staff("lab_result", "", roster, lab_rng).get("performing_technician", FALLBACK_TECH_ID)
             order.result = OrderResult(
@@ -254,6 +260,7 @@ def _run_lab_result_pipeline(
                     country=country_code(country_key),
                     medications=medications,
                     age=patient.age,
+                    indication=indication,
                 )
                 child.result = OrderResult(
                     result_datetime=result_time,

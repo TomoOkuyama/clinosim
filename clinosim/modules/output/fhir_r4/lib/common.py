@@ -474,6 +474,7 @@ def build_reference_range(
     *,
     medications: Any = None,
     age: int | None = None,
+    indication: str | None = None,
 ) -> list[dict[str, Any]] | None:
     """Build FHIR referenceRange from locale reference range data.
 
@@ -481,7 +482,9 @@ def build_reference_range(
     Sex-specific ranges are filtered by patient sex with appliesTo.
     When the patient takes a drug with a therapeutic range for this lab
     (e.g. INR on warfarin), that range is added with
-    ``type = therapeutic`` (Issue #2205).
+    ``type = therapeutic`` (Issue #2205): the row of ``indication``, the
+    indication the patient is anticoagulated for, as the simulator's flag
+    reads it (Issue #4372).
     """
     ref_data = load_reference_ranges(country_code)
     if not ref_data:
@@ -555,7 +558,7 @@ def build_reference_range(
 
     from clinosim.modules.observation.engine import therapeutic_range
 
-    therapeutic = therapeutic_range(lab_name, country_code, medications=medications, age=age)
+    therapeutic = therapeutic_range(lab_name, country_code, medications=medications, age=age, indication=indication)
     if therapeutic is not None:
         unit_str = (ranges[0] or {}).get("unit", "")
         result.append(

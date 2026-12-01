@@ -29,6 +29,7 @@ from clinosim.locale.localized import localized
 from clinosim.modules.encounter.engine import create_inpatient_encounter
 from clinosim.modules.metabolic import statin_monitoring
 from clinosim.modules.observation.engine import (
+    anticoagulation_indication,
     canonical_lab_name,
     determine_flag,
     generate_lab_result,
@@ -601,8 +602,15 @@ def _result_followup_labs(
             if band_baseline is not None:
                 true_val = band_baseline
         observed = generate_lab_result(canon, true_val, lab_rng)
+        # Issue #4372: outside a stay the chronic condition names the indication.
         flag = determine_flag(
-            canon, observed, sex=patient.sex, country=country, medications=patient.current_medications, age=patient.age
+            canon,
+            observed,
+            sex=patient.sex,
+            country=country,
+            medications=patient.current_medications,
+            age=patient.age,
+            indication=anticoagulation_indication(chronic_conditions=patient.chronic_conditions),
         )
         if epds_score is not None:
             # A positive screen (the country's cutoff) is flagged H.

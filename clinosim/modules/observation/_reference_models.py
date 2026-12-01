@@ -258,3 +258,42 @@ class MedicationEffectOnset(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     onset_days: dict[_Name, Annotated[StrictInt, Field(ge=1)]]
+
+
+# ---------------------------------------------------------------------------
+# anticoagulation_indications.yaml
+# ---------------------------------------------------------------------------
+
+
+class AnticoagulationIndication(BaseModel):
+    """One indication of ``anticoagulation_indications.yaml`` (Issue #4372):
+    its id, the disease protocols whose stay names it and the ICD-10
+    categories of the chronic conditions that name it."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    id: _Name
+    diseases: list[_Name] = Field(min_length=1)
+    chronic_conditions: list[_Name] = Field(min_length=1)
+
+
+class AnticoagulationIndications(BaseModel):
+    """Shape of ``anticoagulation_indications.yaml`` (Issue #4372): the
+    indications in the order a chronic condition is looked up; ids, diseases
+    and condition codes each appear once."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    indications: list[AnticoagulationIndication] = Field(min_length=1)
+
+    @model_validator(mode="after")
+    def _unique(self) -> AnticoagulationIndications:
+        for name, values in (
+            ("id", [i.id for i in self.indications]),
+            ("disease", [d for i in self.indications for d in i.diseases]),
+            ("chronic condition", [c for i in self.indications for c in i.chronic_conditions]),
+        ):
+            repeated = sorted({v for v in values if values.count(v) > 1})
+            if repeated:
+                raise ValueError(f"anticoagulation indication {name} listed more than once: {repeated}")
+        return self

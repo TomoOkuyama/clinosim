@@ -27,7 +27,7 @@ from clinosim.locale.i18n import t
 from clinosim.locale.loader import checkup_criterion, lab_display, lab_result_display, oxygen_device_label
 from clinosim.locale.localized import localized_field
 from clinosim.modules._shared import get_attr_or_key, sanitize_id_token
-from clinosim.modules.observation.engine import medications_in_effect
+from clinosim.modules.observation.engine import medications_in_effect, record_anticoagulation_indication
 from clinosim.modules.observation.pediatric_ranges import (
     PediatricVitalRange,
     age_in_completed_months,
@@ -204,6 +204,7 @@ def _build_lab_observation(
     patient_age: int | None = None,
     encounter_clinician: str = "",
     attribution: EncounterAttribution | None = None,
+    anticoagulation_indication: str | None = None,
 ) -> dict | None:
     """Build FHIR Observation resource for a lab result.
 
@@ -211,7 +212,8 @@ def _build_lab_observation(
     attending); a questionnaire score is attributed to the orderer, else to
     this clinician, and never to the laboratory technician (Issue #3807).
     The encounter is the one ``attribution`` gives for the collection time
-    (``effectiveDateTime``, Issue #4193)."""
+    (``effectiveDateTime``, Issue #4193). ``anticoagulation_indication``
+    chooses the therapeutic range row (Issue #4372)."""
     value = result.get("value")
     if value is None:
         return None
@@ -343,7 +345,12 @@ def _build_lab_observation(
         ref_range = [_checkup_rng] if _checkup_rng else None
     else:
         ref_range = build_reference_range(
-            lab_name, patient_sex, country_code, medications=patient_medications, age=patient_age
+            lab_name,
+            patient_sex,
+            country_code,
+            medications=patient_medications,
+            age=patient_age,
+            indication=anticoagulation_indication,
         )
     if ref_range:
         resource["referenceRange"] = ref_range
@@ -994,6 +1001,10 @@ def _bb_labs(ctx: BundleContext) -> list[dict[str, Any]]:
     encounters = ctx.record.get("encounters") or []
     admission_date = _date_of(_o(encounters[0], "admission_datetime")) if encounters else None
 
+    # Issue #4372: the indication the simulator judged the record's results by
+    # (the stay's protocol, else the patient's chronic condition).
+    indication = record_anticoagulation_indication(ctx.record)
+
     # The practitioner each Encounter references, for a questionnaire score's performer.
     _attending_by_enc: dict[str, str] = {}
     for _enc in encounters:
@@ -1043,6 +1054,7 @@ def _bb_labs(ctx: BundleContext) -> list[dict[str, Any]]:
             patient_age=(ctx.patient_data or {}).get("age"),
             encounter_clinician=_attending_by_enc.get(_o(order, "encounter_id", "") or ctx.primary_enc_id, ""),
             attribution=encounter_attribution(ctx),
+            anticoagulation_indication=indication,
         )
         if obs:
             if sr_id is not None:
