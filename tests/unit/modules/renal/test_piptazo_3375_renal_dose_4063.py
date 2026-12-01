@@ -44,7 +44,6 @@ def _order(dose: str) -> Order:
         ordered_datetime=_ADM + timedelta(hours=1),
         ordered_by="DR",
     )
-    order.display_name = f"{order.display_name} {dose}"  # the regimen is written into the name
     return order
 
 

@@ -157,7 +157,7 @@ def test_aspiration_pneumonia_gets_its_first_line_antibiotic_at_onset(monkeypatc
     stay, run = _stay(), _run()
     _fire(monkeypatch, stay, run)
     orders = _antibiotic_orders(run)
-    assert [o.display_name for o in orders] == ["Ampicillin/Sulbactam"]
+    assert [o.display_name for o in orders] == ["Ampicillin/Sulbactam 3g IV q6h"]
     assert orders[0].status == OrderStatus.PLACED
     assert orders[0].ordered_datetime == (ADMIT + timedelta(days=DAY)).replace(hour=13, minute=0)
     assert run.mars  # the doses of the onset day are charted
@@ -166,7 +166,7 @@ def test_aspiration_pneumonia_gets_its_first_line_antibiotic_at_onset(monkeypatc
 def test_japan_uses_the_japan_first_line(monkeypatch) -> None:
     stay, run = _stay("japan"), _run()
     _fire(monkeypatch, stay, run, "urinary_tract_infection", ("start_antibiotics",))
-    assert [o.display_name for o in _antibiotic_orders(run)] == ["Ceftriaxone"]
+    assert [o.display_name for o in _antibiotic_orders(run)] == ["Ceftriaxone 1g IV daily"]
 
 
 def test_a_running_antibiotic_of_the_same_drug_is_not_ordered_twice(monkeypatch) -> None:
@@ -204,4 +204,4 @@ def test_a_penicillin_allergy_gets_the_protocols_alternative(monkeypatch) -> Non
     _fire(monkeypatch, stay, run)
     assert stay.patient.safety_skip_log  # the penicillin was ruled out and logged
     given = [o.display_name for o in _antibiotic_orders(run)]
-    assert given == ["Clindamycin"]  # the protocol's own penicillin-allergy alternative
+    assert given == ["Clindamycin 600mg IV q8h"]  # the protocol's own penicillin-allergy alternative
