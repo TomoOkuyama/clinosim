@@ -683,11 +683,19 @@ def compose_progress_plan_from_state(ctx: NarrativeContext) -> str:
     period — started, continued, given once, held and stopped, each ranked
     by clinical priority (Issue #3247, ``_medication_plan.note_medications``)
     — and today's procedures."""
-    from clinosim.modules.document.narrative._medication_plan import cap_names, note_medications
+    from clinosim.modules.document.narrative._medication_plan import (
+        cap_names,
+        note_medications,
+        renal_dose_changes_in_period,
+    )
 
     lang = ctx.target_lang
     parts: list[str] = []
     meds = note_medications(ctx)
+    changes = renal_dose_changes_in_period(ctx)
+    if changes:
+        # Issue #4316: a renal dose change of a continued drug, with its new regimen.
+        changes_line = t("progress.meds_renal_dose_changed", lang, list=t("list_sep.serial", lang).join(changes))
     for key, names in (
         ("progress.meds_started", meds.started),
         ("progress.meds_continue", meds.continued),
@@ -698,6 +706,8 @@ def compose_progress_plan_from_state(ctx: NarrativeContext) -> str:
     ):
         if names:
             parts.append(t(key, lang, list=cap_names(names, lang)))
+        if key == "progress.meds_continue" and changes:
+            parts.append(changes_line)
     # Today's procedures only, named from their codes (Issue #3246).
     # Done by the authored time; a later one the same day is planned (Issue #3468).
     _proc_kw: dict[str, Any] = {

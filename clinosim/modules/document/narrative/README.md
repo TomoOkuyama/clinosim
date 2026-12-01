@@ -281,6 +281,7 @@ clinosim/modules/document/narrative/
   _chronic_soap.py                         chronic-disease SOAP resolver (v9 density fix)
   _visit_reason.py                         visit_kind / kind_lines / vital_findings / next_visit_line / join_sentences / known_conditions_tail — outpatient SOAP by visit reason (Issues #3249, #3251, #3252); join_sentences joins sentences without doubling a terminator (Issue #3410)
   _medication_plan.py                      note_medications / drug_stop_status / ranked_medication_names / cap_names — the drugs a daily note's plan names, by tier (Issue #3247); the stop orders as of the note's time, one source of the continue / stopped lists and the stop lines (Issue #3963)
+                                           + renal_dose_changes_in_period — the renal dose changes of the note's period, stated with their new regimen; a dose change is not a stop (Issue #4316)
   _nursing_shift_items.py                  nursing_shift_item_lines — the ordered registry of nursing-shift-note items (Issues #3478 and after)
   _progress_course.py                      post_procedure_line / lab_course_lines / diet_line / rehab_line / discharge_planning_line — the hospital course in the daily note
   _progress_state.py                       finding_states — one state per vital finding of a daily note, with a borderline band between the entry limit and the `exit_margin` (Issue #3964)

@@ -68,6 +68,8 @@ from clinosim.modules.renal.renal_antibiotic_dose import (
     oral_withhold_reason,          # () -> str — 区分が入院時に持参薬の投与を見合わせるときに記録する理由
     apply_renal_dose_at_placement, # (order, patient, admission_time, first_dose_at, context) -> bool — オーダーを出す時点の判断。初回投与までに結果の出たクレアチニン、無ければ普段のクレアチニンから (Issue #4179)
     has_renal_dose_rule,           # (order, country) -> bool — その国でその薬剤に腎機能による用量 rule がある
+    RenalDoseReview,               # (resulted_at, crcl, regimen) — オーダーの用法を変える後のクレアチニン (Issue #4316)
+    review_renal_dose,             # (order, patient, admission_time, context, *, decided_at) -> RenalDoseReview または None — decided_at より後に結果の出た最新のクレアチニンによる実行中オーダーの見直し。書かれた用法から決める (Issue #4316)
 )
 from clinosim.modules.renal.aki_response import (
     AkiResponseRules, LactateHoldRules,   # reference_data/aki_response.yaml のモデル
@@ -187,6 +189,7 @@ clinosim/modules/renal/
 | 退院基準 | [`clinical_course/discharge_criteria.py`](../clinical_course/discharge_criteria.py) | `DISCHARGE_CRITERIA` の未解決所見の項目 (`findings_unresolved_blocks_release`、`findings_unresolved_keeps_at_ceiling`、Issue #4142)。 |
 | 日次ループでのオーダー発行 | [`clinosim/simulator/daily_loop.py`](../../simulator/daily_loop.py) | 日次ループが抗菌薬のオーダーを出すときの `has_renal_dose_rule`・`apply_renal_dose_at_placement` (`_decide_renal_dose`、Issue #4179)。 |
 | すべてのオーダー発行 | [`clinosim/modules/order/renal_placement.py`](../order/renal_placement.py) | 出すオーダーごとの `has_renal_dose_rule`・`apply_renal_dose_at_placement`・`keeps_first_dose` (`decide_renal_dose_at_placement`、Issue #4179)。 |
+| 腎機能による用量の見直し | [`clinosim/modules/order/renal_placement.py`](../order/renal_placement.py) | 後のクレアチニンの結果が出たときの実行中オーダーごとの `review_renal_dose` (`renal_dose_changes`、呼び出しは `simulator/daily_loop.py::_review_renal_doses`、Issue #4316)。 |
 
 ## テスト
 

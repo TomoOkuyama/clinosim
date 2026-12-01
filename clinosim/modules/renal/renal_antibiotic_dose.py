@@ -10,8 +10,10 @@ patient's home creatinine; the order's dose, frequency and intent note are
 then rewritten in place, so the order, the administrations and the
 MedicationRequest state the same regimen, and the MAR only charts it. An
 order written after the stay (the hospital-acquired infection antibiotics)
-uses ``apply_renal_dose``. A creatinine that changes later does not re-dose
-the order (a limitation: the regimen is reviewed once). RNG-free.
+uses ``apply_renal_dose``. A creatinine resulted later is reviewed
+(``review_renal_dose``, Issue #4316): a result that gives another regimen
+changes it by a new order from the written regimen
+(``Order.renal_written_regimen``). RNG-free.
 """
 
 from __future__ import annotations
@@ -19,6 +21,7 @@ from __future__ import annotations
 import functools
 import re
 from collections.abc import Sequence
+from dataclasses import replace
 from datetime import datetime
 from pathlib import Path
 from typing import Any, NamedTuple
@@ -44,6 +47,18 @@ _HOURS_PER_DAY = 24
 # A band's interval: a whole fraction of a day or a whole number of days (q48h).
 _MAX_INTERVAL_HOURS = 48
 _DAYS_PER_YEAR = 365.25
+# Issue #4316: the order fields a band rewrites (``_apply_band``), recorded as
+# written in ``Order.renal_written_regimen``.
+_REGIMEN_FIELDS = (
+    "dose_quantity",
+    "dose_unit",
+    "dose_max_quantity",
+    "frequency",
+    "frequency_per_day",
+    "display_name",
+    "clinical_intent",
+    "clinical_intent_ja",
+)
 
 
 class _CockcroftGault(BaseModel):
@@ -360,13 +375,90 @@ def apply_renal_dose(
     _apply_band(order, patient, admission_time, crcl, rule, context)
 
 
+class RenalDoseReview(NamedTuple):
+    """A creatinine resulted after an order was decided that changes its
+    regimen (Issue #4316): when it was resulted, the clearance it gives and
+    the regimen for that clearance (a copy of the order as written, decided
+    for it)."""
+
+    resulted_at: datetime
+    crcl: float
+    regimen: Order
+
+
+def review_renal_dose(
+    order: Order, patient: Any, admission_time: datetime, context: RenalDoseContext, *, decided_at: datetime
+) -> RenalDoseReview | None:
+    """Review the renal dose of a running antibiotic ``order`` decided for its
+    first dose at ``decided_at`` (Issue #4316): the latest creatinine resulted
+    after then gives the clearance, and the order as written
+    (``Order.renal_written_regimen``, else the order itself) is decided for it
+    by the same bands. Returns the review when that regimen differs from the
+    order's (dose, unit or frequency: a band change in either direction, a
+    recovered clearance giving the written regimen again), else ``None``: no
+    result after ``decided_at``, the same regimen, an order never decided
+    (``renal_crcl_ml_min`` unset: a minor, or nothing known at placement), a
+    one-time, oral or rule-less order, or no clearance. Draws nothing."""
+    from clinosim.modules.renal.aki_response import aki_response_rules
+
+    if order.renal_crcl_ml_min is None:
+        return None
+    later = [
+        (when, value)
+        for when, value in _creatinine_series(context.results, aki_response_rules().creatinine_lab)
+        if when > decided_at
+    ]
+    if not later:
+        return None
+    regimen = replace(
+        order,
+        **order.renal_written_regimen,
+        notes=list(order.notes),
+        renal_crcl_ml_min=None,
+        renal_dose_adjusted=False,
+        renal_first_dose="",
+        renal_first_dose_name="",
+        renal_written_regimen={},
+    )
+    rule = _decidable_rule(regimen, context.country)
+    if rule is None:
+        return None
+    resulted_at, creatinine = later[-1]
+    crcl = _clearance(patient, order.encounter_id, admission_time, creatinine, context.country)
+    if crcl is None:
+        return None
+    _apply_band(regimen, patient, admission_time, crcl, rule, context, counted=False)
+    if (regimen.dose_quantity, regimen.dose_unit, regimen.frequency) == (
+        order.dose_quantity,
+        order.dose_unit,
+        order.frequency,
+    ):
+        count("renal.antibiotic_dose.review.same_regimen")
+        return None
+    if not regimen.renal_dose_adjusted:
+        count("renal.antibiotic_dose.review.written_regimen_restored")
+        regimen.clinical_intent += t("order_intent.dose_restored_crcl", "en", crcl=f"{crcl:.0f}")
+        regimen.clinical_intent_ja += t("order_intent.dose_restored_crcl", "ja", crcl=f"{crcl:.0f}")
+    count("renal.antibiotic_dose.review.changed")
+    return RenalDoseReview(resulted_at, crcl, regimen)
+
+
 def _apply_band(
-    order: Order, patient: Any, admission_time: datetime, crcl: float, rule: _CountryRule, context: RenalDoseContext
+    order: Order,
+    patient: Any,
+    admission_time: datetime,
+    crcl: float,
+    rule: _CountryRule,
+    context: RenalDoseContext,
+    *,
+    counted: bool = True,
 ) -> None:
     """Rewrite ``order`` for the band of ``rule`` its clearance ``crcl`` falls
-    in (or keep it as written) and record the clearance."""
+    in (or keep it as written) and record the clearance. ``counted``: whether
+    the decision counts as one of an order (a review's candidate regimen,
+    Issue #4316, counts its own paths)."""
     order.renal_crcl_ml_min = round(crcl, 1)
-    count("renal.antibiotic_dose.clearance_recorded")
+    count("renal.antibiotic_dose.clearance_recorded", when=counted)
     reference_dose_mg, bands = _column(rule, order)
     band = next((b for b in sorted(bands, key=lambda b: b.max_crcl) if round(crcl) <= b.max_crcl), None)
     if band is None:
@@ -393,6 +485,9 @@ def _apply_band(
     frequency, per_day = _frequency(band.interval_hours)
     if abs(mg - written_mg) < _SAME_DOSE_TOLERANCE_MG and (order.frequency or "").upper() == frequency:
         return
+    if not order.renal_written_regimen:
+        # Issue #4316: the regimen as written, for a later band change.
+        order.renal_written_regimen = {name: getattr(order, name) for name in _REGIMEN_FIELDS}
     in_mg = mg < _MG_PER_G or band.daily_dose_mg is not None  # a label table stated in mg stays in mg
     order.dose_unit = "mg" if in_mg else "g"
     order.dose_quantity = round(mg if in_mg else mg / _MG_PER_G, 3)
@@ -401,7 +496,7 @@ def _apply_band(
     order.frequency_per_day = per_day
     order.display_name = _rewritten_name(order.display_name or "", mg, frequency, in_mg=in_mg)
     order.renal_dose_adjusted = True
-    count("renal.antibiotic_dose.adjusted")
+    count("renal.antibiotic_dose.adjusted", when=counted)
     order.clinical_intent = (order.clinical_intent or "") + t(
         "order_intent.dose_adjusted_crcl", "en", crcl=f"{crcl:.0f}"
     )

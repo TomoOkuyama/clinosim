@@ -49,6 +49,7 @@ from clinosim.fired_counters import count
 from clinosim.locale.i18n import t
 from clinosim.modules.order.medication_course import medication_courses_in_time_order
 from clinosim.modules.order.stop_marker import (
+    STOP_REASON_RENAL_DOSE_CHANGE,
     is_stop_marker,
     is_stop_marker_lenient,
     is_stop_order_id_lenient,
@@ -123,6 +124,14 @@ def enrich_discontinue_flip(ctx: EnricherContext) -> None:
             if encs:
                 encounter = encs[0]
         adm_dt = getattr(encounter, "admission_datetime", None) if encounter else None
+        # Issue #4316: the orders a renal dose change replaced. Their stop is a
+        # change of regimen, not of treatment: they are stopped but not logged,
+        # and the change's marker does not stand for a later stop of the drug.
+        dose_changed = {
+            getattr(o, "stops_order_id", "")
+            for o in orders
+            if getattr(o, "stop_reason", "") == STOP_REASON_RENAL_DOSE_CHANGE
+        }
         for o in orders:
             if getattr(o, "order_type", None) != OrderType.MEDICATION:
                 continue
@@ -131,6 +140,7 @@ def enrich_discontinue_flip(ctx: EnricherContext) -> None:
             display = str(getattr(o, "display_name", "") or "")
             if not is_stop_marker(display):
                 continue
+            renal_change = getattr(o, "stop_reason", "") == STOP_REASON_RENAL_DOSE_CHANGE
             # Strip the marker prefix and take the drug name.
             drug = stopped_drug(display)
             count("stop_marker.discontinue_flip.marker_seen")
@@ -145,6 +155,8 @@ def enrich_discontinue_flip(ctx: EnricherContext) -> None:
                     stop_day = max(0, int(delta.total_seconds() // 86400) + 1)
                 except (AttributeError, TypeError):
                     stop_day = None
+            if renal_change and key in stop_drug_info:
+                continue
             stop_drug_info[key] = (drug, stop_day)
         if not stop_drug_info:
             continue
@@ -199,8 +211,11 @@ def enrich_discontinue_flip(ctx: EnricherContext) -> None:
                 # Log once per stopped drug (avoid duplicate skip_log
                 # entries when the same drug had multiple parallel
                 # orders — clinically all-stop, one narrative bullet).
+                changed = getattr(o, "order_id", "") in dose_changed
+                count("stop_marker.discontinue_flip.renal_dose_change_not_logged", when=changed)
                 if (
                     patient is not None
+                    and not changed
                     and key not in logged_keys
                     and not _stop_already_stated(patient, encounter_id, key)
                 ):
@@ -407,6 +422,8 @@ def _marker_clinical_intent(orders, stopped_key: str) -> str:
         count("stop_marker.marker_clinical_intent.marker_seen")
         if drug_key(drug) != stopped_key:
             continue
+        if getattr(o, "stop_reason", "") == STOP_REASON_RENAL_DOSE_CHANGE:
+            continue  # a dose change (Issue #4316), not the stop's reason
         intent = str(getattr(o, "clinical_intent", "") or "")
         if intent:
             return intent
