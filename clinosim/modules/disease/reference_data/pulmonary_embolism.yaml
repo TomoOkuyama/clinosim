@@ -358,6 +358,12 @@ expected_vital_distributions:
 drugs:
   first_line:
     japan:
+      # Weight-based unfractionated heparin regimen (80 U/kg bolus, 18 U/kg/h): Raschke RA et al., Ann Intern Med 1993;119:874-881
+      # (PMID 8214998), weight-based nomogram arm: "starting dose, 80 units/kg body weight bolus, 18 units/kg per hour infusion"; the trial's
+      # therapeutic range was aPTT 1.5 to 2.3 times control. Neither the US label (Heparin Sodium Injection, section 2.4, Table 1: fixed adult doses
+      # "based on 150 lb (68 kg) patient", 5,000 units IV then 20,000 to 40,000 units/24 hours; section 2.3: aPTT 1.5 to 2 times normal) nor the
+      # Japanese insert (ヘパリンナトリウム注N1万単位/10mL「YD」, 6. 用法及び用量: 10,000-30,000 units in 1,000 mL; WBAPTT 2 to 3 times the pre-dose value)
+      # states a per-kg regimen for adults. The protocol follows the trial; the label and insert statements are not used for the dose.
       - drug_id: heparin
         dose: "80 units/kg IV bolus then 18 units/kg/h IV drip"
         route: IV
