@@ -159,7 +159,8 @@ from clinosim.modules.disease.discharge_holds import (
     held_home_medications,        # (protocol, home_medications, prescribed) -> home medications the hold kept off
     held_drug_keys,               # (hold) -> drug keys the hold covers (its protocol entry's class, Issue #4288)
     hold_resume_rule,             # (protocol, drug_name) -> HoldResumeSpec | None (Issue #4288)
-    resumption_due,               # (hold, visit_day, chronic_conditions) -> bool: restart due at this visit (Issue #4288)
+    resumption_due,               # (hold, visit_day, chronic_conditions, *, creatinine) -> bool: restart due at this visit (Issue #4288; renal recovery, Issue #4350)
+    resume_rule,                  # (hold) -> HoldResumeSpec | None: the restart rule of a held medication (protocol entry or AKI course, Issue #4350)
 )
 ```
 
