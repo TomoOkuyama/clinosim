@@ -1,0 +1,14 @@
+# A Japanese pulmonary embolism stay's INR results are judged against the
+# venous thromboembolism row of the warfarin therapeutic range, PT-INR 1.5-2.5
+# for every age, the target the stay's warfarin order states (Issue #4372):
+# three men aged 75 with a moderate pulmonary embolism and chronic atrial
+# fibrillation. The stay's protocol names the indication, so the atrial
+# fibrillation row of their age (1.6-2.6) is not used while the stay runs.
+id: jp_pe_inr_judged_by_vte_range
+disease: pulmonary_embolism
+count: 3
+severity: moderate
+patient: {age: 75, sex: M, chronic_conditions: [I48]}
+countries: [JP]
+expect:
+  all: [order.protocol_medication.instruction_note, observation.therapeutic_range.indication_row]
