@@ -102,6 +102,16 @@ stays. Three pieces work together (Issue #3976):
   with the test-only `ForcedScenario.force_complications`, which only
   `run_forced` reads. `tests/refactor_corpus/run_corpus.py` generates it (CIF,
   template narratives, FHIR R4, one directory per scenario).
+  A scenario of `kind: stay_followup` (Issue #4351) follows one forced stay past
+  its discharge with the forward loop's own steps: the person's profile from the
+  patient cache, the stay, the write-back to the person
+  (`helpers._deactivate_to_layer1`), the post-discharge visit
+  `post_discharge_days` later, then a chronic follow-up visit of
+  `followup_condition` every `followup_every_days` days up to `until`, each visit
+  taking its year's profile from the same cache. It reaches the paths of a held
+  home medication (recorded, kept off the next year's profile, restarted at a
+  visit) that a stay alone never runs. It adds about 20 seconds of corpus time
+  per country.
 - **Fired counters** — `clinosim/fired_counters.py`: one `count("<path>")`
   call where each such path acts. The counters draw no random number, are not
   written into CIF or FHIR, and are reset at the start of every run; the
