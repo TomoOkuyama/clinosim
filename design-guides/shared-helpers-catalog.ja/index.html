@@ -3162,6 +3162,10 @@
 <td><code>clinosim/modules/disease/discharge_holds.py</code> <code>resumption_due(hold, visit_day, chronic_conditions)</code> / <code>hold_resume_rule(protocol, drug_name)</code> / <code>held_drug_keys(hold)</code></td>
 <td>保留した在宅薬を受診で再開するか(保留したプロトコルの <code>resume</code> 規則: 入院初日からの日数、適応グループ)、その規則、保留が覆う薬のキー(プロトコル項目のすべての薬、ともに保留するクラス) (Issue #4288)。</td>
 </tr>
+<tr>
+<td><code>clinosim/modules/clinical_course/complication_actions.py</code> <code>held_antithrombotics(orders)</code></td>
+<td>入院中に出血が保留し (止めた経口オーダーまたは合併症の治療オーダーを指す <code>complication_hold</code> の中止マーカー)、その後どのオーダーも再び投与していない抗凝固薬・抗血小板薬。入院後の状態書き換えの前に退院時に読む (Issue #4294)。退院処方はこれがあると脳卒中計画の薬を処方せず、各薬を <code>DISCHARGE_BLEED_WITHHOLD_RULE</code> で記録する。</td>
+</tr>
 </tbody>
 </table>
 <h2 id="8-fhir-の組み立て-layer-4">8. FHIR の組み立て (Layer 4)<a class="headerlink" href="#8-fhir-の組み立て-layer-4" title="Permanent link">&para;</a></h2>
