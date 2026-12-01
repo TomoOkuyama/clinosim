@@ -137,7 +137,7 @@ from clinosim.modules.order.engine import (
     enrich_medication_order,            # (order, dose_str="") -> Order
     parse_dose_string,                  # (dose_str) -> dict: dose_quantity, dose_unit, frequency, frequency_per_day, route、および文中に投与期間があれば duration_days (Issue #3640)
     repeats_order,                      # (candidate, order) -> candidate が order を完全に繰り返すか (薬剤・用量・単位・経路・頻度が同じ)。そのオーダーは書かない (Issue #4083)
-    protocol_medication_orders,         # (med_spec, *, order_id, encounter_id, patient_id, country, ordered_datetime, ordered_by, urgency="stat", order_set=...) -> list[Order]; 1 件のオーダー、または初回投与 + 維持のオーダー (Issue #3002)。用量に投与間隔がなければエントリーの `frequency` キー、`instruction` はオーダーの注記 (Issue #4269)
+    protocol_medication_orders,         # (med_spec, *, order_id, encounter_id, patient_id, country, ordered_datetime, ordered_by, urgency="stat", order_set=...) -> list[Order]; 1 件のオーダー、または初回投与 + 維持のオーダー (Issue #3002)。用量に投与間隔がなければエントリーの `frequency` キー、`instruction` はオーダーの注記 (Issue #4269)。抗菌薬は用法を記した名前 `regimen_order_name` (Issue #4341)
     first_line_alternative_groups,      # (protocol, encounter_id, country, id_infix="") -> tuple[tuple[order_id, ...], ...]; `select: one_of` と宣言した `drugs.first_line` のオーダー ID (Issue #3274)
     protocol_drug_order_code,           # (spec, country) -> 疾患 YAML の薬剤項目のオーダーコード (Issue #2351)
     protocol_drug_order_code_system,    # (spec, country) -> その code system キー、コードが無ければ "" (Issue #2378)
