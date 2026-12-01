@@ -1087,3 +1087,4 @@ _.redundant_at_emit  # _ConditionMutexTable field (validated yaml key, read by k
 _.encounter_for  # EncounterAttribution.encounter_for: the attribution query the FHIR builders adopt next, asserted against the ED re-attribution walker by its guard test (Issue #4192)
 _.washout_days  # MedicationEffectWashout field (medication_effect_washout.yaml, read through the dict, Issue #4178)
 _.onset_days  # MedicationEffectOnset field (medication_effect_onset.yaml, read through the dict, Issue #4274)
+_.reason_text_ja  # HeldMedication field, read through the CIF dict by the narrative (context._renal_holds_not_logged, Issue #4331)
