@@ -279,3 +279,62 @@ def test_jp_fhir_range_and_interpretation_follow_the_indication(
     assert (rng["low"]["value"], rng["high"]["value"]) == (low, high)
     assert obs["interpretation"][0]["coding"][0]["code"] == interpretation
 
+
+# --- the outpatient atrial fibrillation note states the judged range ----------
+
+
+def _af_note(locale: str, age: int, inr: float, chronic: tuple[str, ...] = ("I48.91",)) -> str:
+    from datetime import date, datetime
+    from types import SimpleNamespace
+
+    from clinosim.modules.document.narrative.template_generator import TemplateNarrativeGenerator
+    from clinosim.types.document import DocumentType, NarrativeContext
+    from clinosim.types.patient import HomeMedication, PatientProfile
+
+    patient = PatientProfile(patient_id="pt-4372")
+    patient.chronic_conditions = [ChronicCondition(code=c) for c in chronic]
+    patient.current_medications = [HomeMedication(drug_name="Warfarin", route="PO")]
+    patient.age = age
+    patient.sex = "F"
+    patient.date_of_birth = date(2026 - age, 1, 1)
+    ctx = NarrativeContext(
+        patient=patient,
+        encounter=SimpleNamespace(encounter_id="enc-4372", admission_datetime=datetime(2026, 8, 1, 10)),
+        encounter_type=None,
+        disease_protocol=None,
+        encounter_protocol=None,
+        clinical_course_archetype="uncomplicated_improvement",
+        severity="moderate",
+        day_index=0,
+        los_days=1,
+        vitals=[],
+        lab_results=[SimpleNamespace(lab_name="PT-INR", value=inr, unit="")],
+        medications=[],
+        diagnoses=[],
+        procedures=[],
+        allergies=[],
+        document_type=DocumentType.OUTPATIENT_SOAP,
+        target_lang="ja" if locale == "jp" else "en",
+        locale=locale,
+    )
+    return TemplateNarrativeGenerator()._compose_chronic_assessment_integrated(ctx)
+
+
+def test_jp_af_note_aged_75_states_1_6_to_2_6_and_judges_by_it() -> None:
+    text = _af_note("jp", 75, 2.8)
+    assert "目標 1.6-2.6" in text and "2.0-3.0" not in text
+    assert determine_flag("PT_INR", 2.8, sex="F", country="JP", medications=_WARFARIN, age=75) == "H"
+    assert "PT-INR 2.8 — 目標 1.6-2.6 — " in text
+
+
+def test_jp_af_note_under_70_and_us_note_state_2_to_3() -> None:
+    assert "目標 2.0-3.0" in _af_note("jp", 60, 2.4)
+    assert "target 2.0-3.0" in _af_note("us", 75, 2.4)
+
+
+def test_the_note_judges_control_against_the_stated_range() -> None:
+    from clinosim.locale.i18n import t
+
+    assert t("control_status.inr_therapeutic", "ja") in _af_note("jp", 75, 2.2)
+    assert t("control_status.inr_supratherapeutic", "ja") in _af_note("jp", 75, 2.8)
+    assert t("control_status.inr_subtherapeutic", "ja") in _af_note("jp", 60, 1.8)

@@ -748,6 +748,24 @@ def _treating_medications(code: str, med_rows: list[Any], med_names: list[str]) 
     ]
 
 
+def _warfarin_inr_range(ctx: NarrativeContext, medications: list, conditions: list) -> tuple[float, float] | None:
+    """``(low, high)`` of the warfarin therapeutic INR range the visit's result
+    is judged by (Issue #4372): the row of the patient's indication (their
+    chronic conditions, ``observation.engine.anticoagulation_indication``) and
+    the record's age (the age the simulator's flag and the FHIR reference range
+    read), for the visit's medications; ``None`` when no row applies."""
+    from clinosim.modules.observation.engine import anticoagulation_indication, therapeutic_range
+
+    rng = therapeutic_range(
+        "PT_INR",
+        country_code(ctx.locale),
+        medications=medications,
+        age=_o(ctx.patient, "age", None),
+        indication=anticoagulation_indication(chronic_conditions=conditions),
+    )
+    return (rng[0], rng[1]) if rng is not None else None
+
+
 def _chronic_assessment(ctx: NarrativeContext, skip_code: str = "") -> _ChronicAssessment:
     """SOAP Assessment enriched with today's vitals + labs + target
     comparison prose (Issue #985 personalization).
@@ -1037,8 +1055,10 @@ def _chronic_assessment(ctx: NarrativeContext, skip_code: str = "") -> _ChronicA
 
         # ── I48: Atrial fibrillation / flutter ─────────────────────
         # Anticoagulation is the primary monitoring axis. INR is the
-        # therapeutic marker for warfarin only (2.0-3.0 for non-valvular
-        # AFib per ACC/AHA + JCS guidelines). A DOAC is not monitored by
+        # therapeutic marker for warfarin only: the target is the therapeutic
+        # range the result was judged by (Issue #4372: the row of the
+        # patient's indication and age in reference_range_lab.yaml, read by
+        # `observation.engine.therapeutic_range`). A DOAC is not monitored by
         # INR: its follow-up reviews renal function, the blood count and
         # bleeding (Issue #2993; 2023 ACC/AHA/ACCP/HRS AF guideline, 2021
         # EHRA practical guide). The med-continuation tail records the drug.
@@ -1050,19 +1070,26 @@ def _chronic_assessment(ctx: NarrativeContext, skip_code: str = "") -> _ChronicA
             if inr and on_warfarin:
                 v, u = inr
                 out.cited.update(("pt-inr", "pt_inr", "inr"))
-                try:
-                    vf = float(v)
-                    if 2.0 <= vf <= 3.0:
-                        ctrl = t("control_status.inr_therapeutic", lang)
-                    elif vf < 2.0:
-                        ctrl = t("control_status.inr_subtherapeutic", lang)
-                    else:
-                        ctrl = t("control_status.inr_supratherapeutic", lang)
-                except (TypeError, ValueError):
-                    ctrl = ""
-                target = t("chronic_assessment.inr_target_standard", lang)
                 when = _when("pt-inr", "pt_inr", "inr")
-                parts_afib.append(f"PT-INR {v}{when} — {target} — {ctrl}" if ctrl else f"PT-INR {v}{when} — {target}")
+                inr_range = _warfarin_inr_range(ctx, cur_meds, conditions)
+                if inr_range is None:
+                    parts_afib.append(f"PT-INR {v}{when}")
+                else:
+                    low, high = inr_range
+                    try:
+                        vf = float(v)
+                        if low <= vf <= high:
+                            ctrl = t("control_status.inr_therapeutic", lang)
+                        elif vf < low:
+                            ctrl = t("control_status.inr_subtherapeutic", lang)
+                        else:
+                            ctrl = t("control_status.inr_supratherapeutic", lang)
+                    except (TypeError, ValueError):
+                        ctrl = ""
+                    target = t("chronic_assessment.inr_target", lang, low=f"{low:.1f}", high=f"{high:.1f}")
+                    parts_afib.append(
+                        f"PT-INR {v}{when} — {target} — {ctrl}" if ctrl else f"PT-INR {v}{when} — {target}"
+                    )
             elif on_doac:
                 parts_afib.extend(_doac_monitoring_values(lab_by_name, measured_on, lang))
                 out.cited.update(("egfr", "creatinine", "cr", "hb", "hemoglobin"))
