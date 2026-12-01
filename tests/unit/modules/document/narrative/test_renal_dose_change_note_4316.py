@@ -24,7 +24,7 @@ NAMES = {"en": "Piperacillin/Tazobactam", "ja": "ピペラシリン/タゾバク
 
 def _dose(order_id: str, when: datetime, dose: str) -> dict:
     return {
-        "drug_name": "Piperacillin/Tazobactam",
+        "drug_name": f"Piperacillin/Tazobactam {dose.split()[0]} IV q6h",
         "drug_id": "piperacillin_tazobactam",
         "scheduled_datetime": when.isoformat(),
         "actual_datetime": when.isoformat(),
@@ -58,7 +58,7 @@ def _ctx(lang: str, authored: datetime) -> SimpleNamespace:
         {
             "order_id": "O-NEW",
             "order_type": "medication",
-            "display_name": "Piperacillin/Tazobactam",
+            "display_name": "Piperacillin/Tazobactam 2.25g IV q6h",
             "drug_id": "piperacillin_tazobactam",
             "ordered_datetime": CHANGE.isoformat(),
             "prior_order_id": "O-OLD",
@@ -95,6 +95,10 @@ def test_the_note_of_the_change_states_the_new_regimen_and_continues_the_drug(la
     continued = _line(plan, "Continue current medications:" if lang == "en" else "薬物療法継続:")
     changed = _line(plan, "Dose changed for renal function:" if lang == "en" else "腎機能に応じた用量変更:")
     assert NAMES[lang] in continued
+    # Issue #4341: the continued drug is named by the regimen in force (the
+    # replacement), not by the period's first dose of the stopped order.
+    regimen = {"en": "Piperacillin/Tazobactam 2.25g IV q6h", "ja": "ピペラシリン/タゾバクタム 2.25g 静注 6時間毎"}
+    assert regimen[lang] in continued and "3.375g" not in continued
     expected = {
         "en": "Piperacillin/Tazobactam 2.25g q6h (CrCl 15 mL/min)",
         "ja": "ピペラシリン/タゾバクタム 2.25g 6時間毎 (CCr 15 mL/分)",

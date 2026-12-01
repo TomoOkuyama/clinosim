@@ -227,22 +227,18 @@ def _note_period(ctx: NarrativeContext) -> tuple[datetime, datetime] | None:
     return day, day + timedelta(days=1) - timedelta(microseconds=1)
 
 
-def renal_dose_changes_in_period(ctx: NarrativeContext) -> list[str]:
-    """The renal dose changes of a daily note's period (Issue #4316), in the
-    note's language: for each stop marker with the reason
-    ``renal_dose_change`` placed in the period (``drug_stop_status``'s
-    period), the drug, the regimen of the order that replaces the stopped one
-    (``prior_order_id``) and the clearance it was decided for ("Meropenem 1g
-    q12h (CrCl 16 mL/min)"), in the order placed."""
-    from clinosim.locale.free_text import localize_dose_text, localize_drug_name
-    from clinosim.locale.i18n import t
-
+def _renal_changes_in_period(ctx: NarrativeContext) -> list[tuple[Any, Any]]:
+    """``(marker, replacement)`` of each renal dose change (Issue #4316)
+    placed in a daily note's period (``drug_stop_status``'s period), in the
+    order placed: the stop marker with the reason ``renal_dose_change`` and
+    the order placed with it that replaces the stopped one (``prior_order_id``,
+    same time)."""
     bounds = _note_period(ctx)
     if bounds is None:
         return []
     start, end = bounds
     orders = list(getattr(ctx, "orders", None) or [])
-    out: list[str] = []
+    out: list[tuple[Any, Any]] = []
     for marker in orders:
         if _o(marker, "stop_reason", "") != STOP_REASON_RENAL_DOSE_CHANGE:
             continue
@@ -260,8 +256,23 @@ def renal_dose_changes_in_period(ctx: NarrativeContext) -> list[str]:
             ),
             None,
         )
+        if new is not None:
+            out.append((marker, new))
+    return out
+
+
+def renal_dose_changes_in_period(ctx: NarrativeContext) -> list[str]:
+    """The renal dose changes of a daily note's period (Issue #4316), in the
+    note's language: the drug, the regimen of the replacement order and the
+    clearance it was decided for ("Meropenem 1g q12h (CrCl 16 mL/min)"), in
+    the order placed (``_renal_changes_in_period``)."""
+    from clinosim.locale.free_text import localize_dose_text, localize_drug_name
+    from clinosim.locale.i18n import t
+
+    out: list[str] = []
+    for marker, new in _renal_changes_in_period(ctx):
         quantity, crcl = _o(new, "dose_quantity", None), _o(new, "renal_crcl_ml_min", None)
-        if new is None or quantity is None or crcl is None:
+        if quantity is None or crcl is None:
             continue
         frequency = str(_o(new, "frequency", "") or "").lower()
         regimen = f"{float(quantity):g}{_o(new, 'dose_unit', '') or ''} {frequency}".strip()
@@ -391,9 +402,18 @@ def note_medications(ctx: NarrativeContext) -> NoteMedications:
             drug.previous_scheduled = True
             drug.previous_as_needed_only = drug.previous_as_needed_only and as_needed
 
+    # Issue #4316: a drug whose renal dose changed in the period is named by
+    # the regimen in force at the note (the replacement order), not by the
+    # first dose of the period.
+    changed_name = {
+        drug_key(stopped_drug(str(_o(marker, "display_name", "")))): str(_o(new, "display_name", "") or "")
+        for marker, new in _renal_changes_in_period(ctx)
+    }
     out = NoteMedications()
     for drug in _ranked(list(drugs.values()), keys):
-        shown = localize_drug_name(drug.name, lang)
+        renamed = changed_name.get(drug_key(keys[drug.position])) if drug.current else None
+        count("stop_marker.renal_dose_change.note_name", when=bool(renamed))
+        shown = localize_drug_name(renamed or drug.name, lang)
         # Issue #3963: a drug whose stop an earlier note reported is not listed
         # again; one stopped in this period is stopped, not continued.
         stop = stop_status.get(drug_key(keys[drug.position]))

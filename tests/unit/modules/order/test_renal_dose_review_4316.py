@@ -73,7 +73,9 @@ def test_a_creatinine_resulted_after_placement_changes_the_regimen() -> None:
     assert (replacement.dose_quantity, replacement.dose_unit, replacement.frequency) == (1.0, "g", "Q12H")
     assert replacement.renal_dose_adjusted and replacement.renal_crcl_ml_min == pytest.approx(16.2, abs=0.1)
     assert "CrCl 16" in replacement.clinical_intent and "CCr 16" in replacement.clinical_intent_ja
-    assert replacement.display_name == "Meropenem" and replacement.urgency == "routine"
+    # Issue #4341: the order name states the regimen ordered after the change.
+    assert order.display_name == "Meropenem 2g IV q8h"
+    assert replacement.display_name == "Meropenem 1g IV q12h" and replacement.urgency == "routine"
     # From the next dose: the running order's 00:00 dose of the next day (its
     # first, STAT-free dose was at 16:00 on the admission day).
     assert replacement.first_dose_at_start and replacement.administer_from == _day_start(1)
@@ -110,6 +112,9 @@ def test_a_recovered_clearance_gives_the_written_regimen_again() -> None:
     assert marker.stops_order_id == order.order_id
     assert (replacement.dose_quantity, replacement.dose_unit, replacement.frequency) == (2.0, "g", "Q8H")
     assert not replacement.renal_dose_adjusted and replacement.renal_written_regimen == {}
+    assert order.display_name == "Meropenem 1g IV q12h"
+    assert order.renal_written_regimen["display_name"] == "Meropenem 2g IV q8h"
+    assert replacement.display_name == "Meropenem 2g IV q8h"
     assert "improved" in replacement.clinical_intent and "改善" in replacement.clinical_intent_ja
     assert "CrCl 72" in replacement.clinical_intent
 
@@ -157,7 +162,10 @@ def test_a_change_before_the_first_dose_gives_the_first_dose() -> None:
     stat_dose = generate_mar(_patient(), [order], 0, _ADM, roster=StaffRoster(), rng=np.random.default_rng(0))[0]
     assert replacement.administer_from == stat_dose.scheduled_datetime > early.result_datetime
     assert (replacement.dose_quantity, replacement.dose_unit, replacement.frequency) == (1.0, "g", "Q12H")
-    assert replacement.renal_first_dose == "2.0g" and replacement.renal_first_dose_name == "Cefazolin"
+    # The first dose is given as written, under the written regimen's name;
+    # the order names the band regimen (Issues #3961, #4341).
+    assert replacement.renal_first_dose == "2.0g" and replacement.renal_first_dose_name == "Cefazolin 2g IV q8h"
+    assert replacement.display_name == "Cefazolin 1g IV q12h"
     late = _creatinine(3.0, order.ordered_datetime + timedelta(hours=3))
     _marker, replacement = _review([order], [late], "US", 0)
     assert replacement.renal_first_dose == ""
