@@ -27,7 +27,7 @@ ADMIT = datetime(2026, 6, 25, 10, 0)
 PID = "POP-000023-BABY"
 
 
-def _record() -> CIFPatientRecord:
+def _birth_record() -> CIFPatientRecord:
     enc = Encounter(
         encounter_id=f"ENC-{PID}-01",
         patient_id=PID,
@@ -46,7 +46,7 @@ def _record() -> CIFPatientRecord:
 
 def _screen(snapshot: str | None) -> dict:
     reset_perinatal_baseline_tracker()  # the screen is once per baby id; each call is a fresh cohort
-    rec = _record()
+    rec = _birth_record()
     config = SimpleNamespace(country="JP", snapshot_date=snapshot)
     enrich_newborn(SimpleNamespace(records=[rec], config=config))
     return rec.extensions["newborn"]["metabolic_screen"]
@@ -86,7 +86,7 @@ def test_result_on_the_snapshot_day_end_is_kept() -> None:
 
 
 def test_engine_takes_the_snapshot_directly() -> None:
-    out = build_metabolic_screen_workflow_data(_record(), "JP", snapshot_dt=datetime(2026, 6, 30, 23, 59, 59))
+    out = build_metabolic_screen_workflow_data(_birth_record(), "JP", snapshot_dt=datetime(2026, 6, 30, 23, 59, 59))
     assert out is not None and out["result_pending"] is True
 
 

@@ -75,7 +75,7 @@ laboratory reports, Issue #3358): days after collection, drawn from
 `metabolic_screen.result_turnaround` (per country, ACHDNC time-frame goals for the
 US, a Sapporo City figure for JP) with its own sha256 sub-RNG. The FHIR
 DiagnosticReport and Observation `issued` read `result_datetime`; a narrative
-written before that time says the result is pending. Every document reads the screen through the one status helper `document.narrative.context.newborn_metabolic_status` (not collected: nothing is said; collected: submitted, result pending; at or after `result_datetime`: the result).
+written before that time says the result is pending. A result that would be reported after the snapshot (AD-32, Issue #4344) is not written: the payload carries `result_pending` instead of `result_datetime` / `outcome_key` / `outcome_code` (counter `newborn.metabolic_screen.result_pending`), FHIR emits the DiagnosticReport as `registered`, the ServiceRequest as `active` and no result Observation. Every document reads the screen through the one status helper `document.narrative.context.newborn_metabolic_status` (not collected: nothing is said; collected: submitted, result pending; at or after `result_datetime`: the result).
 
 ## Where outputs land
 
