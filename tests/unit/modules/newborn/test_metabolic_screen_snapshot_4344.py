@@ -108,3 +108,21 @@ def test_resulted_screen_in_fhir_is_unchanged() -> None:
     assert dr["status"] == "final" and dr["result"] and dr["issued"]
     assert _bb_newborn_metabolic_screen_observation(ctx)
     assert _bb_newborn_metabolic_screen_service_request(ctx)[0]["status"] == "completed"
+
+
+def test_resulted_report_keeps_its_field_order() -> None:
+    dr = _bb_newborn_metabolic_screen_diagnostic_report(_ctx(_screen("2026-12-31")))[0]
+    keys = list(dr)
+    assert keys[:10] == [
+        "resourceType",
+        "id",
+        "identifier",
+        "status",
+        "category",
+        "code",
+        "subject",
+        "basedOn",
+        "specimen",
+        "conclusion",
+    ]
+    assert keys.index("performer") == 10
