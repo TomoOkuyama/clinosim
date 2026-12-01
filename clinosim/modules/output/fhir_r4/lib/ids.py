@@ -37,6 +37,11 @@ default 12-hex digest gives a 15-char Resource.id — well under FHIR R4's
 from __future__ import annotations
 
 import hashlib
+from collections.abc import Callable, Sequence
+from datetime import datetime
+from typing import Any
+
+from clinosim.modules._shared import get_attr_or_key, sanitize_id_token
 
 CLINOSIM_IDENTIFIER_SYSTEM_PREFIX = "urn:clinosim:identifier:"
 """Base URI for clinosim-authored FHIR ``Identifier.system`` values.
@@ -132,3 +137,53 @@ def wrap_as_identifier(structural_key: str, system: str) -> dict[str, str]:
     if not system:
         raise ValueError("wrap_as_identifier system must be non-empty")
     return {"system": system, "value": structural_key}
+
+
+def vital_sign_structural_key(vs: Any, scope_id: str, index: int, suffix: str, *, occurrence: int = 0) -> str:
+    """Structural key of one Observation derived from a vital-sign set (Issue #4347).
+
+    The single place that shapes the key of the vital-sign, blood-pressure,
+    consciousness, oxygen, pain, NEWS2 and GCS Observations. Shape:
+    ``{scope}-{timestamp}-{suffix}`` with ``scope`` the encounter id (the
+    patient id when the set has none), ``timestamp`` the set's measurement time
+    as ``YYYYMMDDTHHMMSS`` and ``suffix`` the field token. A set stamped with
+    the same time as another of the same scope is told apart by its
+    ``data_source`` (when not ``manual``) and then by ``occurrence`` (its rank
+    among the sets identical in scope, time and source, from
+    :func:`vital_set_occurrences`); neither depends on the set's position among
+    other sets. Only a set without a timestamp (synthetic fixtures) falls back
+    to ``index``.
+    """
+    raw = get_attr_or_key(vs, "timestamp", None)
+    if isinstance(raw, str):
+        try:
+            raw = datetime.fromisoformat(raw)
+        except ValueError:
+            raw = None
+    stamp = raw.strftime("%Y%m%dT%H%M%S") if isinstance(raw, datetime) else f"idx{index:04d}"
+    key = f"{scope_id}-{stamp}"
+    source = str(get_attr_or_key(vs, "data_source", "") or "")
+    if source and source != "manual":
+        key += f"-{sanitize_id_token(source)}"
+    if occurrence:
+        key += f"-n{occurrence}"
+    return f"{key}-{suffix}"
+
+
+def vital_set_occurrences(vital_signs: Sequence[Any], scope_of: Callable[[Any], str]) -> list[int]:
+    """Rank of each vital-sign set among the sets identical in scope, time and source.
+
+    ``scope_of(vs)`` is the scope id :func:`vital_sign_structural_key` is called
+    with. The first of such twins has rank 0 (and no key suffix), the next 1, ...
+    """
+    seen: dict[tuple[str, str, str], int] = {}
+    ranks: list[int] = []
+    for vs in vital_signs:
+        twin = (
+            scope_of(vs),
+            str(get_attr_or_key(vs, "timestamp", "")),
+            str(get_attr_or_key(vs, "data_source", "")),
+        )
+        ranks.append(seen.get(twin, 0))
+        seen[twin] = ranks[-1] + 1
+    return ranks
