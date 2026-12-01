@@ -282,9 +282,7 @@ dose_phrases:
   "15-20mg/kg IV q8-12h (AUC/MIC guided)": {ja: "15-20mg/kg 静注 8-12時間毎 (AUC/MIC を指標に投与)"}
   "DS 1 tab PO BID": {ja: "DS 錠 1 錠 経口 1日2回"}
   "60mg PO daily (after 5+ days heparin)": {ja: "60mg 経口 1日1回 (ヘパリン 5 日間以上投与後)"}
-  "Initial 2-5mg PO daily, target INR 1.5-2.5 (JP) or 2.0-3.0": {ja: "初回 2-5mg 経口 1日1回、目標 INR 1.5-2.5 (日本) または 2.0-3.0"}
   "Initial 5mg PO daily, target INR 2.0-3.0": {ja: "初回 5mg 経口 1日1回、目標 INR 2.0-3.0"}
-  "Start 3-5mg PO daily, target INR 2.0-3.0 (JP: 1.5-2.5 for age>70)": {ja: "3-5mg 経口 1日1回で開始、目標 INR 2.0-3.0 (70 歳超は 1.5-2.5)"}
   "Urokinase 60,000-240,000 IU via catheter": {ja: "ウロキナーゼ 60,000-240,000 IU カテーテル経由"}
   "20mg PO daily with food": {ja: "20mg 経口 1日1回 食後"}
   "0.5mg PO PRN anxiety": {ja: "0.5mg 経口 不安時 頓用"}

@@ -209,7 +209,7 @@ order_protocols:
     japan:
       - "Hemodynamically stable for 48 hours"
       - "SpO2 >= 95% on room air"
-      - "Therapeutic anticoagulation established (INR 2.0-3.0 or DOAC started)"
+      - "Therapeutic anticoagulation established (INR 1.5-2.5 or DOAC started)"  # Issue #4346: JCS/JPCPHS 2025 VTE target
       - "Pain controlled with oral analgesics"
       - "No ongoing RV dysfunction on echo"
       - "Education on anticoagulation therapy"
@@ -364,10 +364,16 @@ drugs:
       # "based on 150 lb (68 kg) patient", 5,000 units IV then 20,000 to 40,000 units/24 hours; section 2.3: aPTT 1.5 to 2 times normal) nor the
       # Japanese insert (ヘパリンナトリウム注N1万単位/10mL「YD」, 6. 用法及び用量: 10,000-30,000 units in 1,000 mL; WBAPTT 2 to 3 times the pre-dose value)
       # states a per-kg regimen for adults. The protocol follows the trial; the label and insert statements are not used for the dose.
+      # Issue #4346: the aPTT target is the Japanese guideline's ratio, not an absolute time (APTT reagents are not standardized):
+      # JCS/JPCPHS 2025 Guideline on the Management of Pulmonary Thromboembolism, Deep Venous Thrombosis, and Pulmonary Hypertension
+      # (https://www.j-circ.or.jp/cms/wp-content/uploads/2025/03/JCS2025_Tamura.pdf), 推奨表 9 footnote ＊1: 「未分画ヘパリンは APTT が
+      # 対照値の 1.5 〜 2.5 倍を治療目標とする．」; 4.3.1: 「APTT 値は試薬の異なりを含めて値が標準化されていないため，抗 Xa 因子
+      # ヘパリン濃度が 0.3 〜 0.7 単位 /mL に相当する治療域，すなわち APTT が対照値の 1.5 〜 2.5 倍となるように用量を調節する」.
+      # The trial's 1.5-2.3 times control lies inside it; the insert's 2-3 times is a whole-blood test (WBAPTT), not the plasma aPTT.
       - drug_id: heparin
         dose: "80 units/kg IV bolus then 18 units/kg/h IV drip"
         route: IV
-        note: "Monitor aPTT q6h, target 60-80s"
+        note: "Monitor aPTT q6h, target 1.5-2.5x control"
         renal_adjustment: {}
         pregnancy_safe: true
       - drug_id: warfarin
@@ -378,10 +384,18 @@ drugs:
         # starting (lower) end, 1 mg, by the dose-range rule (Issue #3265), the
         # same warfarin rule as the stroke plan. The INR target is the order's
         # instruction, not its dose.
+        # Issue #4346: the target is the Japanese VTE guideline's, for every age
+        # (JCS/JPCPHS 2025, 推奨表 9: 「ワルファリンの治療域は，PT-INR が 1.5 〜 2.5
+        # となるように調節することを考慮する．」 class IIa; 4.3.3: 「欧米ではワルファリン
+        # の至適治療域は … 2.0 〜 3.0 とされている．わが国では歴史的に PT-INR 1.5 〜 2.5
+        # が用いられてきている」). The insert leaves the range to the guidelines (7.2:
+        # 「年齢、疾患及び併用薬等を勘案して治療域を決定すること」). The INR results
+        # are still judged against the warfarin rows of reference_range_lab.yaml, which
+        # are the atrial fibrillation target (rows are chosen by drug and age only).
         dose: "1-5mg PO daily"
         instruction:
-          en: "Titrate to INR 2.0-3.0 (1.5-2.5 if age >= 70)"
-          ja: "INR 2.0-3.0 に調整 (70 歳以上は 1.5-2.5)"
+          en: "Titrate to INR 1.5-2.5"
+          ja: "INR 1.5-2.5 に調整"
         route: PO
         note: "Overlap with heparin for >= 5 days and INR >= 2.0 for 24h"
         pregnancy_safe: false
@@ -457,10 +471,18 @@ drugs:
         # starting (lower) end, 1 mg, by the dose-range rule (Issue #3265), the
         # same warfarin rule as the stroke plan. The INR target is the entry's
         # instruction, not its dose (the discharge item carries it, Issue #4293).
+        # Issue #4346: the target is the Japanese VTE guideline's, for every age
+        # (JCS/JPCPHS 2025, 推奨表 9: 「ワルファリンの治療域は，PT-INR が 1.5 〜 2.5
+        # となるように調節することを考慮する．」 class IIa; 4.3.3: 「欧米ではワルファリン
+        # の至適治療域は … 2.0 〜 3.0 とされている．わが国では歴史的に PT-INR 1.5 〜 2.5
+        # が用いられてきている」). The insert leaves the range to the guidelines (7.2:
+        # 「年齢、疾患及び併用薬等を勘案して治療域を決定すること」). The INR results
+        # are still judged against the warfarin rows of reference_range_lab.yaml, which
+        # are the atrial fibrillation target (rows are chosen by drug and age only).
         dose: "1-5mg PO daily"
         instruction:
-          en: "Titrate to INR 2.0-3.0 (1.5-2.5 if age >= 70)"
-          ja: "INR 2.0-3.0 に調整 (70 歳以上は 1.5-2.5)"
+          en: "Titrate to INR 1.5-2.5"
+          ja: "INR 1.5-2.5 に調整"
         duration_days: 90
         note: "Used if mechanical valve or DOAC contraindicated (JCS 2017)"
     us:

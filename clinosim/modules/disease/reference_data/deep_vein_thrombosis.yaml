@@ -349,6 +349,10 @@ drugs:
       # "based on 150 lb (68 kg) patient", 5,000 units IV then 20,000 to 40,000 units/24 hours; section 2.3: aPTT 1.5 to 2 times normal) nor the
       # Japanese insert (ヘパリンナトリウム注N1万単位/10mL「YD」, 6. 用法及び用量: 10,000-30,000 units in 1,000 mL; WBAPTT 2 to 3 times the pre-dose value)
       # states a per-kg regimen for adults. The protocol follows the trial for both countries; the label and insert statements are not used for the dose.
+      # The aPTT target is the Japanese guideline's (Issue #4346): JCS/JPCPHS 2025 Guideline on the Management of Pulmonary Thromboembolism,
+      # Deep Venous Thrombosis, and Pulmonary Hypertension (https://www.j-circ.or.jp/cms/wp-content/uploads/2025/03/JCS2025_Tamura.pdf),
+      # 推奨表 10 footnote ＊1: 「未分画ヘパリンは APTT が対照値の 1.5 〜 2.5 倍を治療目標とする．」 The trial's 1.5-2.3 times control lies
+      # inside it; the insert's 2-3 times is a whole-blood test (WBAPTT), not the plasma aPTT.
       - drug_id: heparin
         dose: "80 U/kg IV bolus, then 18 U/kg/h infusion"
         route: IV
@@ -383,13 +387,18 @@ drugs:
   # label's initial dose range, resolved to its starting end (Issue #3265) --
   # PMDA ワーファリン錠 insert 6.「通常1～5mg1日1回」, US warfarin sodium label 2.3
   # "usually 2 to 5 mg once daily" -- with the INR target as the instruction.
+  # Issue #4346: the Japanese target is the Japanese VTE guideline's, for every age
+  # (JCS/JPCPHS 2025, 推奨表 10: 「ワルファリンの治療域は，PT-INR が 1.5 〜 2.5 と
+  # なるように調節することを考慮する．」 class IIa); the US target is the US label's
+  # (warfarin sodium 2.2: "Adjust the warfarin dose to maintain a target INR of 2.5
+  # (INR range, 2 to 3) for all treatment durations").
   alternative_doac_contraindicated:
     japan:
       - drug_id: warfarin
         dose: "1-5mg PO daily"
         instruction:
-          en: "Titrate to INR 1.5-2.5 or 2.0-3.0"
-          ja: "INR 1.5-2.5 または 2.0-3.0 に調整"
+          en: "Titrate to INR 1.5-2.5"
+          ja: "INR 1.5-2.5 に調整"
         route: PO
         note: "Overlap with heparin until INR therapeutic for 24h"
         pregnancy_safe: false
