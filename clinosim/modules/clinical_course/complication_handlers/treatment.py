@@ -234,6 +234,7 @@ def _start_complication_treatment(
             intent_key=intent_key,
         )
     count(f"complication.treatment.{action}")
+    ctx.decide_doses_at_placement(gated)  # Issue #4340: a minor's weight-based dose at placement
     ctx.orders.extend(gated)
     ctx.chart(gated, complication_treatment_seed(ctx.encounter_id, day, comp_name, action))
 

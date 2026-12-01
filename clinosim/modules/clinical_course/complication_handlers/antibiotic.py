@@ -101,8 +101,8 @@ def _start_complication_antibiotic(
     if not gated:
         return
     count("complication.antibiotic.ordered")
-    # Issue #4179: placed with its renal dose decided; the MAR only charts it.
-    ctx.decide_renal_doses(gated)
+    # Issues #4179, #4340: placed with its dose decided; the MAR only charts it.
+    ctx.decide_doses_at_placement(gated)
     ctx.orders.extend(gated)
     ctx.chart(gated, complication_antibiotic_seed(ctx.encounter_id, day, comp_name))
 
