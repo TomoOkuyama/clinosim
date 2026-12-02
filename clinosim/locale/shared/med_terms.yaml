@@ -184,6 +184,8 @@ terms:
   q6h: {ja: 6時間毎}
   q8h: {ja: 8時間毎}
   q12h: {ja: 12時間毎}
+  q24h: {ja: 24時間毎}  # Issue #4395: renal-adjusted intervals of the JP protocol entries
+  q48h: {ja: 48時間毎}
   q1h: {ja: 1時間毎}
   q6months: {ja: 6ヶ月毎}
   tablet: {ja: 錠}
