@@ -245,3 +245,18 @@ def test_the_adult_strengths_of_lamotrigine_are_listed_with_the_pediatric_ones()
     assert jp_product_for_dose("1139009F1021", 25, "mg") == "1139009F3024"  # ラミクタール錠２５ｍｇ
     assert jp_product_for_dose("1139009F1021", 5, "mg") == "1139009F2028"  # ラミクタール錠小児用５ｍｇ
     assert jp_product_for_dose("1139009F1021", 2, "mg") == "1139009F1021"
+
+
+def test_a_selection_does_not_reparse_the_drug_catalog(monkeypatch: pytest.MonkeyPatch) -> None:
+    """``raw_drug_catalog`` parses drugs.yaml on every call and the selection runs for every
+    JP medication: it must read its settings once (the cohort slowed down when it did not)."""
+    import clinosim.codes.drugs as drugs
+
+    jp_product_for_dose(_EDOXABAN_60, 60, "mg")  # warm every cache
+    calls: list[int] = []
+    real = drugs.raw_drug_catalog
+    monkeypatch.setattr(drugs, "raw_drug_catalog", lambda: calls.append(1) or real())
+    for _ in range(50):
+        jp_product_for_dose(_EDOXABAN_60, 30, "mg")
+        jp_product_for_dose("3339002F1020", 60, "mg")
+    assert calls == []
