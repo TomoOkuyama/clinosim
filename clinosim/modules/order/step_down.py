@@ -17,7 +17,14 @@ methylprednisolone, then oral prednisolone / prednisone):
   follows the course's drug-safety verdict;
 * at discharge the days of the oral course that remain are continued
   (:func:`step_down_days_left`: its days less the days the stay charted a dose
-  of it), none once the course ended in hospital.
+  of it), none once the course ended in hospital;
+* while the patient cannot take the oral drug (nil by mouth: on the
+  ventilator, on non-invasive ventilation, a reduced level of consciousness,
+  Issue #3552), the parenteral drug is given instead
+  (:func:`continue_parenteral_while_nil_by_mouth`, Issue #4466): the course
+  continues and the switch moves to the oral drug's slot of the next day, or,
+  after the switch, the parenteral drug is given again from the oral dose
+  time until the next one, day by day.
 
 The switch is placed on the oral drug's own schedule, so its first dose is a
 regular dose and every later dose keeps that time of day. Nothing draws a
@@ -26,8 +33,9 @@ random number.
 
 from __future__ import annotations
 
-from collections.abc import Iterable, Mapping
-from datetime import datetime, time, timedelta
+from collections.abc import Callable, Iterable, Mapping
+from dataclasses import replace
+from datetime import date, datetime, time, timedelta
 from typing import Any
 
 from clinosim.fired_counters import count
@@ -35,7 +43,9 @@ from clinosim.modules.order.mar_schedule import admin_hours_from_frequency
 from clinosim.types.encounter import MedicationAdministration, Order, OrderStatus, OrderType
 
 __all__ = [
+    "RESUMED_ORDER_ID_INFIX",
     "STEP_DOWN_ORDER_ID_SUFFIX",
+    "continue_parenteral_while_nil_by_mouth",
     "link_step_down",
     "step_down_days_left",
     "step_down_entry",
@@ -44,6 +54,10 @@ __all__ = [
 # The order id of a step-down: the id of the parenteral course order it
 # replaces plus this suffix.
 STEP_DOWN_ORDER_ID_SUFFIX = "-STEPDOWN"
+# The order id of the parenteral drug given again while the patient cannot
+# take its oral step-down (Issue #4466): the id of the parenteral course plus
+# this infix and the number of the resumption (1, 2, ...).
+RESUMED_ORDER_ID_INFIX = "-RESUMED-"
 
 
 def _entries(block: Any, country: str) -> list[dict[str, Any]]:
@@ -118,3 +132,85 @@ def step_down_days_left(orders: Iterable[Order], administrations: Iterable[Medic
         out[order.drug_id] = max(0, order.duration_days - len(charted.get(order.order_id, ())))
         count("order.step_down.days_left_at_discharge", when=out[order.drug_id] > 0)
     return out
+
+
+def _step_down_pairs(orders: list[Order]) -> list[tuple[Order, Order]]:
+    """(oral step-down, the parenteral course it replaces) of ``orders``, both
+    still in force (not cancelled or stopped)."""
+    ended = (OrderStatus.CANCELLED, OrderStatus.STOPPED)
+    by_id = {o.order_id: o for o in orders}
+    pairs: list[tuple[Order, Order]] = []
+    for oral in orders:
+        if (
+            oral.order_type != OrderType.MEDICATION
+            or not oral.order_id.endswith(STEP_DOWN_ORDER_ID_SUFFIX)
+            or oral.administer_from is None
+            or oral.status in ended
+        ):
+            continue
+        course = by_id.get(oral.prior_order_id)
+        if course is not None and course.status not in ended:
+            pairs.append((oral, course))
+    return pairs
+
+
+def continue_parenteral_while_nil_by_mouth(
+    orders: list[Order], on_date: date, nil_by_mouth_at: Callable[[datetime], bool]
+) -> list[Order]:
+    """Give the parenteral drug of a step-down while the patient cannot take
+    its oral drug (Issue #4466), for the MAR of ``on_date``; called before the
+    day's MAR with what is known then (``nil_by_mouth_at``: the patient is nil
+    by mouth at a time). GINA 2023 report, chapter 4: intravenous
+    corticosteroids when the patient is too dyspneic to swallow or needs
+    non-invasive ventilation or intubation.
+
+    * The switch falls on ``on_date`` and the patient is nil by mouth then: the
+      parenteral course continues (``administer_until``) and the oral drug
+      starts (``administer_from``) at the same time of the next day; checked
+      again that day.
+    * The oral drug has started, its course has a day on ``on_date`` and the
+      patient is nil by mouth at its dose time: the parenteral drug is given
+      from that dose until the same time of the next day — a parenteral order
+      running until that dose time is extended by a day, else a new one (the
+      course's order, id ``<course>-RESUMED-<n>``) is returned. The oral
+      doses due meanwhile stay on the record, held (Issue #3552).
+
+    Changes the orders in place and returns the new parenteral orders, for
+    the caller to add. Draws nothing."""
+    added: list[Order] = []
+    for oral, course in _step_down_pairs(orders):
+        start = oral.administer_from
+        assert start is not None  # _step_down_pairs
+        if start.date() == on_date:
+            if course.administer_until == start and nil_by_mouth_at(start):
+                course.administer_until = oral.administer_from = start + timedelta(days=1)
+                count("order.step_down.switch_deferred")
+            continue
+        days_in = (on_date - start.date()).days
+        if days_in <= 0 or not oral.duration_days or days_in >= oral.duration_days:
+            continue
+        due = datetime.combine(on_date, start.time())
+        if not nil_by_mouth_at(due):
+            continue
+        prefix = f"{course.order_id}{RESUMED_ORDER_ID_INFIX}"
+        resumed = [o for o in [*orders, *added] if o.order_id.startswith(prefix)]
+        running = next((o for o in resumed if o.administer_until == due), None)
+        if running is not None:
+            running.administer_until = due + timedelta(days=1)
+            count("order.step_down.parenteral_extended")
+            continue
+        added.append(
+            replace(
+                course,
+                order_id=f"{prefix}{len(resumed) + 1}",
+                ordered_datetime=due,
+                administer_from=due,
+                administer_until=due + timedelta(days=1),
+                first_dose_at_start=True,
+                urgency="routine",
+                duration_days=None,
+                end_datetime=None,
+            )
+        )
+        count("order.step_down.parenteral_resumed")
+    return added
