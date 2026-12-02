@@ -19,8 +19,8 @@ Owns three related emission-layer concerns for observed clinical data:
    marker ended stays in effect for its washout after the stop
    (`medication_effect_washout.yaml`; warfarin 5 days, FDA label) and its
    effect fades linearly over it (`medication_effect_share`, #4178).
-   A home medication a disease protocol holds on admission follows the same
-   rule from the admission day: its stop marker ends the course the patient
+   A home medication held on admission (by a disease protocol or for the
+   kidneys) follows the same rule from the admission day: its stop marker ends the course the patient
    was on before admission (#4270). Over that washout the drug still acts on
    the value but is no longer given: from the day after the stop day the
    result is judged against the general range, not the therapeutic range

@@ -31,6 +31,7 @@ from clinosim.modules.drug_safety.admission_holds import (
     renal_medication_rules,
     renal_withhold_max_crcl,
 )
+from clinosim.modules.order.stop_marker import is_stop_marker
 from clinosim.modules.renal.renal_antibiotic_dose import RenalDoseContext
 from clinosim.simulator.discharge_rx import build_discharge_rx
 from clinosim.types.encounter import Encounter, EncounterType, OrderResult
@@ -204,7 +205,8 @@ def _admission_orders(patient, country: str, usual_creatinine: float, monkeypatc
         state=SimpleNamespace(renal_function=0.6),
         country_key=_KEY[country],
     )[0]
-    return [drug_key(o.display_name) for o in orders]
+    # The drugs ordered: a held drug's admission stop marker (Issue #4270) gives none.
+    return [drug_key(o.display_name) for o in orders if not is_stop_marker(o)]
 
 
 @pytest.mark.parametrize(
