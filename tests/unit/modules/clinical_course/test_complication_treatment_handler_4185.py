@@ -84,6 +84,9 @@ class _FakeContext:
                 running = True
         return running
 
+    def decide_doses_at_placement(self, orders: list[Order]) -> None:
+        self.calls.append(("decide_doses_at_placement", [o.order_id for o in orders]))
+
     def running(self, drug: str) -> bool:
         return any(o.status == OrderStatus.PLACED and same_drug(o.drug_id or o.display_name, drug) for o in self.orders)
 
