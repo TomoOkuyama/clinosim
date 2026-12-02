@@ -112,9 +112,13 @@ order (a home-medication admission hold at the admission time) names none
 (`prophylaxis.hold_marker.no_order`). The marker's text, id and time and the
 order's status and doses do not change.
 
+A bleed's hold ends the prophylaxis for the rest of the stay (Issue #4384): `build_dvt_prophylaxis_orders` starts no order at or after the first `complication_hold` stop marker of the regimen drug (`bleed_hold_time`, counted `prophylaxis.bleed_hold.found`), so a renal dose change after the bleed does not start the drug again, and a bleed before the prophylaxis would start leaves it unordered. The bleed's stop action writes no hold of the planned prophylaxis when a complication's anticoagulant ordered at or before the onset already ended it (`prophylaxis_ended_by_anticoagulation`, counted `prophylaxis.planned_course.ended_by_anticoagulation`). The intracranial bleed of a stroke (`hold_antithrombotics`) holds the planned prophylaxis as the other bleeds do; no restart and no mechanical prophylaxis are modelled.
+
 ## The planned prophylaxis uses this rule (Issue #4318)
 
 `dvt_prophylaxis_skip(patient, encounter, admission_dx_code, orders, country)` is the one eligibility rule of the stay's prophylaxis: it feeds `should_skip_dvt_prophylaxis` with the patient's home medications and the stay's medication orders that are neither cancelled nor stopped (an anticoagulant a complication started during the stay is left out: it ends the prophylaxis instead of removing it) and the candidate drug of the country's regimen. `build_dvt_prophylaxis_orders` reads it over the stay's final orders; the simulator's planning check at the start of the stay (`daily_loop._planned_dvt_prophylaxis`) reads it over the admission orders, so a stay that runs a therapeutic anticoagulation from admission (a heparin infusion) plans no prophylaxis and a bleed holds none (no hold marker for a prophylaxis that is never ordered).
+
+The stay's medication orders the rule reads are the orders of their medication courses (`order.medication_course.medication_courses`, Issue #4379): a `DISCONTINUE: <drug>` stop marker ends a course and is not a drug, so the stop of an anticoagulant is never read as a running one. An anticoagulant a complication started ends the prophylaxis at its order time even when a bleed stops it later: the prophylaxis given before it stays on the record (its last order stopped with the reason `therapeutic_anticoagulation`), and no prophylaxis is ordered again after the stop.
 
 ## Determinism
 
@@ -217,6 +221,10 @@ value, the US 40 mg / 30 mg doses by CrCl, the order split on a rising creatinin
 hold marker's order (US and JP, a marker of another drug, an already named
 marker, a marker before the order, the order the stop flip ends, and forced
 bleed stays of both countries).
+
+`tests/unit/modules/prophylaxis/test_stop_marker_not_running_4379.py` covers the stop marker that is not a running anticoagulant (the rule and the planning check, US and JP), a running anticoagulant that still skips, the prophylaxis and its doses kept until a complication's anticoagulant starts when a bleed stops it later, a complication's anticoagulant stopped during the stay, and a cancelled one.
+
+`tests/unit/modules/prophylaxis/test_bleed_hold_ends_prophylaxis_4384.py` covers the bleed hold that ends the prophylaxis: a renal dose change after the hold starts no order, a hold before the prophylaxis would start leaves it unordered (US and JP drugs), and an admission hold or a hold of another drug changes nothing.
 
 ## Ownership
 

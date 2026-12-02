@@ -203,6 +203,7 @@ any schema or validation failure.
 - `clinosim.modules.order` — `START_DOSE_RULES`, `resolve_protocol_dose_ranges` (lazy, in-function import).
 - `clinosim.codes.drugs` — `drug_key` (`discharge_holds.py`).
 - `clinosim.codes.valuesets` — `concept_group`, `iter_chronic_codes` (`discharge_holds.py`), `patient_condition_names` (`protocol.py`, lazy; Issue #4288).
+- `clinosim.modules.renal` — `aki_hold_resume_when`, `renal_recovered` (`discharge_holds.py`, lazy, in-function import; Issue #4350).
 
 ## Constants and configuration
 

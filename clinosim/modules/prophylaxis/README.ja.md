@@ -88,9 +88,13 @@ YAML の `dvt_prophylaxis.regimens` が国ごとのレジメンを持つ (無い
 
 出血の合併症は、予定された予防投与を `DISCONTINUE: <drug>` の中止マーカーで保留する。このマーカーは入院のループの間、この enricher がオーダーを置く前に書かれるため、`stops_order_id` は空で書かれる。enricher はオーダーを置くとき、オーダーを指していない予防投与薬の中止マーカーのそれぞれに、そのマーカーが終わらせる予防投与オーダーを書く: マーカーより厳密に前に置かれたオーダーを時刻順に読んだとき (`order.medication_course.medication_courses_in_time_order`、退院後の中止反映が終わらせるコース)、マーカーの時刻に投与中のその薬剤のコースの最後のオーダーである (`prophylaxis.hold_marker.named_order` を数える)。予防投与オーダーより前に置かれたマーカー (入院時刻の常用薬の入院時保留) はオーダーを指さない (`prophylaxis.hold_marker.no_order`)。マーカーの文言・id・時刻、オーダーの状態と投与は変わらない。
 
+出血による保留は入院の残りの期間、予防投与を終わらせる (Issue #4384)。`build_dvt_prophylaxis_orders` はレジメン薬の最初の `complication_hold` 中止マーカー (`bleed_hold_time`、カウンタ `prophylaxis.bleed_hold.found`) の時刻以降にオーダーを開始しないので、出血後の腎機能による用量変更で再開されず、予防投与の開始前の出血では予防投与はオーダーされない。発症時刻までにオーダーされた合併症の抗凝固薬がすでに予防投与を終わらせていれば (`prophylaxis_ended_by_anticoagulation`、カウンタ `prophylaxis.planned_course.ended_by_anticoagulation`)、出血の中止 action は予定の予防投与の保留を書かない。脳卒中の頭蓋内出血 (`hold_antithrombotics`) も他の出血と同じく予定の予防投与を保留する。再開と機械的予防はモデル化しない。
+
 ## 予定された予防投与も同じ規則を使う (Issue #4318)
 
 `dvt_prophylaxis_skip(patient, encounter, admission_dx_code, orders, country)` が入院の予防投与の唯一の適格性規則である。常用薬と、取り消し・中止されていない入院の薬剤オーダー (入院中に合併症が始めた抗凝固薬は、予防投与を取り除かず終わらせるので除く)、その国のレジメンの候補薬を `should_skip_dvt_prophylaxis` に渡す。`build_dvt_prophylaxis_orders` は入院の最終オーダーに対して、simulator の入院開始時の計画判定 (`daily_loop._planned_dvt_prophylaxis`) は入院時オーダーに対してこれを読む。したがって入院時から治療量の抗凝固 (ヘパリン持続静注) を受ける入院は予防投与を計画せず、出血が保留するものもない (出されない予防投与の保留マーカーは書かれない)。
+
+規則が読む入院の薬剤オーダーは、その投与コースのオーダーである (`order.medication_course.medication_courses`、Issue #4379)。`DISCONTINUE: <drug>` の中止マーカーはコースを終わらせるもので薬ではないため、抗凝固薬の中止を実行中の抗凝固薬と読むことはない。合併症が始めた抗凝固薬は、後で出血により中止されても、その指示時刻で予防投与を終わらせる: それより前の予防投与は記録に残り (最後のオーダーは理由 `therapeutic_anticoagulation` で中止)、中止の後に予防投与を再び発注することはない。
 
 ## 決定論
 
@@ -191,6 +195,10 @@ MAR 用量、JP のヘパリンレジメンをカバーする。
 
 `tests/unit/modules/prophylaxis/test_hold_marker_names_order_4299.py` は保留マーカーのオーダー
 (US と JP、別の薬剤のマーカー、既にオーダーを指すマーカー、オーダーより前のマーカー、中止反映が終わらせるオーダー、両国の強制出血入院) をカバーする。
+
+`tests/unit/modules/prophylaxis/test_stop_marker_not_running_4379.py` は、実行中の抗凝固薬ではない中止マーカー (規則と計画判定、US と JP)、引き続き予防投与を止める実行中の抗凝固薬、後で出血により中止される合併症の抗凝固薬の開始までの予防投与とその投与、入院中に中止された合併症の抗凝固薬、取り消された抗凝固薬をカバーする。
+
+`tests/unit/modules/prophylaxis/test_bleed_hold_ends_prophylaxis_4384.py` は、予防投与を終わらせる出血の保留をカバーする: 保留後の腎機能による用量変更はオーダーを開始しない、予防投与の開始前の保留ではオーダーされない (US と JP の薬)、入院時保留や他の薬の保留は何も変えない。
 
 ## Ownership
 

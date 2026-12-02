@@ -177,6 +177,8 @@ from clinosim.modules.clinical_course.complication_monitoring import (  # Issue 
 )
 ```
 
+`terminal_course` also gives the enrichers that run after a stay the death rule of reported results (Issue #4448): `record_death_time(record) -> datetime | None` (the `patient.death_datetime` of a deceased record) and `drop_reports_after_death(orders, reports, death_time, *, reported_at, order_id, counter) -> None` (a report timed after the death is removed and its order cancelled; draws nothing). The `hai` enricher applies it to its cultures and the `imaging` enricher to its reports.
+
 ### Adding a discharge criterion
 
 The reasons that block an inpatient's early release or keep the patient at the stay ceiling are the entries of `DISCHARGE_CRITERIA` in `discharge_criteria.py`; the day loop releases a patient early only when no entry blocks release and the state-based gate (`_check_discharge_ready`) is met, and keeps the patient one more day at the ceiling when the gate's own state check (`extend_stay_for_symptoms`) or any entry keeps them. To add a reason, write its two functions in the module that owns it (`<reason>_blocks_release(...)` and `<reason>_keeps_at_ceiling(..., los_ceiling, ...)`, with narrow explicit arguments, side-effect free and drawing nothing), add one `DischargeCriterion(name, blocks_release, keeps_at_ceiling)` entry that reads its arguments from `DischargeInputs`, and, when the reason needs a value the loop does not pass yet, add a field to `DischargeInputs` and fill it where the loop builds it (`simulator/daily_loop.py`, with a `discharge.held.<name>` fired counter next to the value). The owner module must not import the simulator. Entries are evaluated in list order and the evaluation stops at the first that keeps the patient; a criterion whose keep check counts a fired counter (the findings cap) goes last so that counter is unchanged. Pin the new reason with a row of `tests/unit/simulator/test_discharge_decision_characterization.py` and unit tests of its functions.
@@ -246,6 +248,7 @@ When the kind's actions carry over to the discharge prescription (a drug continu
 - `clinosim.modules.clinical_course.complication_actions` (Issue #4251, the counted criteria of `dose_reductions`) — `clinosim.modules.renal.aki_response` (`aki_response_rules`, the creatinine lab name, lazy), `clinosim.modules.observation.pediatric_ranges` (`age_in_completed_months`, lazy), `clinosim.modules.disease.reference_ids` (`known_disease_ids`, lazy, to check a rule's `protocols`).
 - `clinosim.modules.clinical_course.complication_actions` (Issue #4303, the dose of a continued home medication) — `clinosim.modules.order.engine` (`parse_dose_string`, lazy, to compare the rule's dose with the home dose).
 - `clinosim.modules.clinical_course.complication_handlers.treatment` (Issue #4181) — also `clinosim.modules.drug_safety` (`active_medications`, the home medication names the gate counts as active).
+- `clinosim.modules.clinical_course.terminal_course` (Issue #4420, `drop_cultures_after_death`) — `clinosim.modules.observation.microbiology` (`specimen_for_order`), `clinosim.types.microbiology` (`MicrobiologyResult`).
 
 ## Constants and configuration
 
@@ -452,6 +455,7 @@ Individual files:
   — the treatment / stop handler over a fake context: blocked by a bleed, an anticoagulant already running, an entry the clearance avoids, the lead-in and the step-down, the NSAID switch, the intracranial-hemorrhage withhold, the conditional weight read (Issue #4185).
 - [`tests/unit/modules/clinical_course/test_complication_monitoring_4175.py`](../../../tests/unit/modules/clinical_course/test_complication_monitoring_4175.py)
   — the monitoring days of a complication (from the day after onset, through a recorded resolution or to discharge) and the resolution of a declared course (Issue #4175).
+- [`tests/unit/modules/clinical_course/test_reports_after_death_4448.py`](../../../tests/unit/modules/clinical_course/test_reports_after_death_4448.py) — no HAI culture and no imaging report after the death: the report due after it is removed and its order cancelled, a report before it and a survivor's are kept (Issue #4448).
 
 ## Ownership
 

@@ -124,6 +124,7 @@ from clinosim.modules.hai.lab_lift import (
 - `numpy`, `pydantic` (`engine.py` の reference YAML model)。
 - `clinosim.modules.observation` — 追加で `clamp_to_physiologic_limits`。
 - `clinosim.modules.physiology` — 追加で `WBC_BASE`, `WBC_CIRCADIAN_AMPLITUDE`, `WBC_CIRCADIAN_HOUR_OFFSET`, `WBC_CIRCADIAN_HOUR_PERIOD`, `WBC_HIGH_INFLAMMATION_LEUKOPENIA_SCALE`, `WBC_HIGH_INFLAMMATION_THRESHOLD`, `WBC_INFLAMMATION_SCALE`, `WBC_LEUKOPENIA_FLOOR`, `pediatric_lab_scale`。
+- `clinosim.modules.clinical_course` — `terminal_course.drop_reports_after_death`、`terminal_course.record_death_time` (enricher 内の遅延 import。死亡後に院内感染の培養を報告しない、Issue #4448)。
 
 ## 定数と設定
 

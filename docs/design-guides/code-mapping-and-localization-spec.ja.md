@@ -303,6 +303,7 @@ Guard: `tests/unit/output/test_encounter_type_3657.py`。`tests/unit/modules/ped
 | `localize_dose_text(text, lang)`、期間サフィックス | `localize_dosage_terms`: `x` の後の空白の有無を問わず期間サフィックス `x<N> day(s)` (`x10 days`・`x 10 days`・`x1 day`) を、単語単位の用語より先に `<N>` と `med_terms.yaml` の `days` 用語 (`10日間`) へ一括で置換する。翻訳後の用量に `x<N>` は残らない。ガード `tests/unit/locale/test_dose_duration_4160.py`。`tests/unit/locale/test_dose_phrases_3428.py` の用量文走査は simulator と全モジュールの reference_data を対象とする (Issue #4160) | `lang` での用量テキスト。英語はそのまま |
 | `localize_allergen_name(name, lang)` | アレルゲン・物質名 (`load_allergen_display_dict`) | 同上 |
 | `localize_free_text(text, lang)` | すべての表 (`load_narrative_display_dict`) と用量・経路・頻度の用語 (`med_terms.yaml`) | 同上 |
+| `localize_dose_text(text, lang)`、投与間隔トークン | reference-data の `japan` キー配下のプロトコル用量文・腎調整文に書かれるすべての間隔トークン (`q<N>h`、`q<N>-<M>h`) は `med_terms.yaml` に `ja` スロット付きの項目を持ち (`q24h` は `24時間毎`)、語ではない句 (`monitor levels`) は `dose_phrases` に文全体の項目を持つ。これにより、ローカライズ後の JP 用量に ASCII の間隔トークンが残らない。ガード `tests/unit/locale/test_jp_interval_tokens_4395.py` (Issue #4395) | `lang` での用量文。英語はテキストをそのまま保持 |
 
 コードやカタログ id を持っている呼び出し側は §4.1 を使う。これらの関数はコードの表示名を訳さない。
 

@@ -82,6 +82,7 @@ from clinosim.modules.metabolic.ketoacidosis_transition import (
 - `ketoacidosis_transition.py`: `clinosim.countries.country_code`、`clinosim.locale.i18n.t` (オーダーの意図の文)、`clinosim.types.encounter.Order`。
 
 モジュール間 import は上に挙げた `population`、`longitudinal`、`drug_safety`、`order` のみ。登録側 (`clinosim/simulator/enrichers.py`) が 4 enricher を import する。シミュレータはスタチンの規則 (`simulator/outpatient.py`、`simulator/_setup.py`) とケトアシドーシスの規則 (`simulator/daily_loop.py`) を、外来 SOAP ノートはスタチンの規則 (`document/narrative/renderers/section_builders/outpatient_soap.py`) を読む。
+- `ketoacidosis_transition.py` (Issue #4402): `clinosim.fired_counters` (`ketoacidosis.basal_first_dose.at_transition`)。
 
 ## 定数と設定
 
@@ -156,6 +157,7 @@ clinosim/modules/metabolic/
 合計 75 件 (collect 数)。全 1 秒未満で実行完了; local `_person` + `_Ctx` dataclass 以外の fixture なし。
 
 E2E 検証は `scripts/engine-fingerprint.sh` を US s42 + JP s17 p=500 コホートペアに実行 — 軸毎の commit 履歴にバイト同一性保持の TOTAL ハッシュ before / after を記録。
+- `test_ketoacidosis_basal_first_dose_4402.py` — 切り替えの基礎インスリンの初回投与はオーダー時刻、点滴の終了前に行い、切り替えの日に退院する入院でも記録する (Issue #4402)。
 
 ## オーナーシップ
 
