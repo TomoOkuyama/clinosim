@@ -117,10 +117,11 @@ class TestFileSeparation:
           (yj_strengths.yaml, selected by the dose) → 372.
         - #4297 (adult lamotrigine strengths): +2 → 374.
         - #4426: thiamine injection (Metabolin injection 50 mg, 3121400A4070) → 375.
+        - #4306: andexanet alfa (オンデキサ) and IV vitamin K (ケイツーN) injections → 377.
         """
         yj_n = len(_load(_YJ_FILE).get("codes") or {})
         hot7_n = len(_load(_HOT7_FILE).get("codes") or {})
-        assert yj_n == 375, f"yj.yaml YJ12 count expected 375, got {yj_n}"
+        assert yj_n == 377, f"yj.yaml YJ12 count expected 377, got {yj_n}"
         assert hot7_n == 0, f"hot7.yaml HOT7 count expected 0, got {hot7_n}"
 
 
