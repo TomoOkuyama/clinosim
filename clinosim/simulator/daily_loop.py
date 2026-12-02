@@ -1608,15 +1608,20 @@ def _apply_antithrombotic_plan(stay: _Stay, run: _Run, day: int) -> None:
     #4252) from the encounter's charted weight and the same medications, the
     rule the discharge prescription applies. ``day`` is the loop day; the
     plan day it executes and the order time are those of
-    :func:`_antithrombotic_plan_step` (Issue #4336). Draws nothing."""
+    :func:`_antithrombotic_plan_step` (Issue #4336). After the stay's
+    intracranial-bleed hold (Issue #4457) a step starts nothing. Draws nothing."""
     if stay.protocol.antithrombotic_plan is None:
         return
     timing = _antithrombotic_plan_step(stay.admission_time, day)
     if timing is None:
         return
     plan_day, when = timing
-    hemorrhage = "hemorrhagic_transformation" in run.active_complications
-    # Issue #4336: a step after a bleed of an earlier loop day starts nothing.
+    from clinosim.modules.clinical_course.complication_actions import classes_held_for_stay
+
+    # Issue #4336: a step after a bleed of an earlier loop day starts nothing. Issue #4457: the
+    # bleed is the stay's intracranial-bleed hold, a hemorrhagic transformation's or the course
+    # archetype's stop (the sudden decline of a cerebral infarction), read from its time on.
+    hemorrhage = bool(classes_held_for_stay(run.bleed_hold, when))
     count("antithrombotic_plan.step_after_bleed", when=hemorrhage)
     from clinosim.locale.free_text import localize_drug_name
     from clinosim.modules import drug_safety
