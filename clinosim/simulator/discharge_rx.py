@@ -780,14 +780,28 @@ def _hold_bleed_antithrombotics(state: _DischargeDraft) -> None:
     (Issue #4337, ``complication_effects.discharge_held``: an intracranial
     bleed's hold): the continued home item is taken off the prescription and
     the hold is queued under the same rule with the reason the hold action names,
-    so the held home anticoagulant is not resumed. Logged like every hold: only
-    for a drug the patient took, and only when the final prescription lacks it.
-    Draws nothing."""
+    so the held home anticoagulant is not resumed. Issue #4457: the stay's
+    intracranial-bleed hold (``complication_effects.bleed_hold``,
+    ``classes_held_for_stay``) does the same for every home medication of a class it
+    holds, also one no order of the stay gave or held, with the hold's reason.
+    Logged like every hold: only for a drug the patient took, and only when the
+    final prescription lacks it. Draws nothing."""
     from clinosim.modules._shared import DISCHARGE_BLEED_WITHHOLD_RULE
+    from clinosim.modules.clinical_course.complication_actions import classes_held_for_stay
 
     home = {drug_key(m.drug_name) for m in state.home_meds if m.drug_name}
     kept_held = {drug_key(name): reason for name, reason in state.complication_effects.discharge_held}
-    for name in state.complication_effects.held_antithrombotics:
+    stay_hold = state.complication_effects.bleed_hold
+    held_classes = classes_held_for_stay(stay_hold)
+    held_names = list(state.complication_effects.held_antithrombotics)
+    for med in state.home_meds:
+        if stay_hold is None or not med.drug_name or not held_classes & set(drug_classes(med.drug_name)):
+            continue
+        kept_held.setdefault(drug_key(med.drug_name), stay_hold.discharge_reason)
+        if drug_key(med.drug_name) not in {drug_key(n) for n in held_names}:
+            count("discharge.hold.bleed.stay_hold_home_medication")
+            held_names.append(med.drug_name)
+    for name in held_names:
         key = drug_key(name)
         if key in home:
             reason = kept_held.get(key)
@@ -830,7 +844,9 @@ def _add_continue_at_discharge(state: _DischargeDraft, rng: np.random.Generator)
 
     Issue #4294: after a bleed held the stay's antithrombotics
     (``complication_effects.held_antithrombotics``) the plan gives none, and each
-    held drug is queued as a discharge hold (``_hold_bleed_antithrombotics``)."""
+    held drug is queued as a discharge hold (``_hold_bleed_antithrombotics``).
+    Issue #4457: so does the stay's intracranial-bleed hold
+    (``complication_effects.bleed_hold``) when it held no order."""
     _hold_bleed_antithrombotics(state)
     # Issues #417 stage 1 / #437: continue_at_discharge — data-declared chronic
     # continuation categories in disease YAML (e.g. cerebral_infarction's
@@ -857,6 +873,7 @@ def _add_continue_at_discharge(state: _DischargeDraft, rng: np.random.Generator)
     # PR body). Refs #442.
     from clinosim.locale.loader import load_chronic_medications
     from clinosim.modules._shared import select_with_exclusive_classes
+    from clinosim.modules.clinical_course.complication_actions import classes_held_for_stay
 
     _chronic_data = load_chronic_medications()
     covered_exclusive_classes: set[str] = set()
@@ -889,7 +906,11 @@ def _add_continue_at_discharge(state: _DischargeDraft, rng: np.random.Generator)
             country_key=state.country_key,
             encounter_id=state.encounter_id,
             prescribed=[str(it.get("drug_name", "")) for it in state.items],
-            hemorrhage=bool(state.complication_effects.held_antithrombotics),
+            # Issue #4457: the stay's intracranial-bleed hold, also one that held no order.
+            hemorrhage=bool(
+                state.complication_effects.held_antithrombotics
+                or classes_held_for_stay(state.complication_effects.bleed_hold)
+            ),
         )
         if plan_specs is not None:
             for spec in plan_specs:

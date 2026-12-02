@@ -34,7 +34,7 @@ from clinosim.modules.clinical_course.complication_handlers.context import (
 from clinosim.modules.clinical_course.complication_handlers.icu_transfer import ICU_TRANSFER
 from clinosim.modules.clinical_course.complication_handlers.niv import NIV
 from clinosim.modules.clinical_course.complication_handlers.treatment import TREATMENT
-from clinosim.types.complication_discharge import ComplicationDischargeEffects
+from clinosim.types.complication_discharge import ComplicationDischargeEffects, StayBleedHold
 from clinosim.types.encounter import Order
 from clinosim.types.patient import PatientProfile
 
@@ -63,10 +63,13 @@ def complication_discharge_effects(
     discharge_time: datetime | None,
     weight_kg: float | None,
     active_drugs: Sequence[str],
+    bleed_hold: StayBleedHold | None = None,
 ) -> ComplicationDischargeEffects:
     """The discharge consequences of the stay's complications (Issue #4201): the
     ``discharge_effects`` of every handler that has one, called in ``order`` with the stay's
-    ``orders`` and combined (``ComplicationDischargeEffects.combined_with``). Draws nothing."""
+    ``orders`` and combined (``ComplicationDischargeEffects.combined_with``). ``bleed_hold`` is the
+    stay's hold of antithrombotics for an intracranial bleed (Issue #4457), which the stay records
+    whether or not an order was there to hold. Draws nothing."""
     effects = ComplicationDischargeEffects()
     for handler in COMPLICATION_ACTION_HANDLERS:
         if handler.discharge_effects is not None:
@@ -78,6 +81,7 @@ def complication_discharge_effects(
                     discharge_time=discharge_time,
                     weight_kg=weight_kg,
                     active_drugs=active_drugs,
+                    bleed_hold=bleed_hold,
                 )
             )
     return effects

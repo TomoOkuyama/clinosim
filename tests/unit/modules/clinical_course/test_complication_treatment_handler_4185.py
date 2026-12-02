@@ -23,6 +23,7 @@ import pytest
 
 from clinosim import fired_counters
 from clinosim.codes.drugs import same_drug
+from clinosim.modules.clinical_course.complication_actions import record_stay_bleed_hold
 from clinosim.modules.clinical_course.complication_handlers import (
     COMPLICATION_ACTION_HANDLERS,
     run_complication_handlers,
@@ -34,6 +35,7 @@ from clinosim.modules.clinical_course.complication_handlers.context import (
 )
 from clinosim.modules.order.stop_marker import is_stop_marker, stopped_drug
 from clinosim.seeding import complication_treatment_seed
+from clinosim.types.complication_discharge import StayBleedHold
 from clinosim.types.encounter import Order, OrderResult, OrderStatus, OrderType
 from clinosim.types.patient import PatientProfile
 
@@ -71,6 +73,7 @@ class _FakeContext:
     reject: tuple[str, ...] = ()
     calls: list[tuple[Any, ...]] = field(default_factory=list)
     skips: list[Any] = field(default_factory=list)
+    bleed_hold: StayBleedHold | None = None  # Issue #4457
 
     def still_running(self, drug: str) -> bool:
         running = False
@@ -119,6 +122,9 @@ class _FakeContext:
 
     def log_safety_skip(self, entry: Any) -> None:
         self.skips.append(entry)
+
+    def record_bleed_hold(self, stop_action: str, at: datetime) -> None:
+        self.bleed_hold = record_stay_bleed_hold(self.bleed_hold, stop_action, at)
 
     # the rest of the Protocol, unused here
     def airway_escalation_allowed(self) -> bool:

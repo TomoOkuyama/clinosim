@@ -15,7 +15,7 @@ from datetime import datetime
 from typing import Any, Protocol
 
 from clinosim.seeding import text_seed
-from clinosim.types.complication_discharge import ComplicationDischargeEffects
+from clinosim.types.complication_discharge import ComplicationDischargeEffects, StayBleedHold
 from clinosim.types.drug_safety import SafetySkipEntry
 from clinosim.types.encounter import Order, OrderResult
 from clinosim.types.patient import PatientProfile
@@ -176,12 +176,24 @@ class ComplicationActionContext(Protocol):
         the stay."""
         ...
 
+    @property
+    def bleed_hold(self) -> StayBleedHold | None:
+        """The stay's hold of antithrombotics for an intracranial bleed, ``None`` without one (Issue
+        #4457, ``complication_actions.classes_held_for_stay`` reads it)."""
+        ...
+
+    def record_bleed_hold(self, stop_action: str, at: datetime) -> None:
+        """Record that the stop action ``stop_action`` took effect at ``at``: the stay's bleed hold
+        when it is the first whose hold is kept at discharge
+        (``complication_actions.record_stay_bleed_hold``)."""
+        ...
+
 
 class ComplicationDischargeContribution(Protocol):
     """A handler's part of the discharge consequences of the stay's complications (Issue #4201):
     computed once at discharge from the stay's ``orders`` (the kind's own markers and orders among
-    them), the patient, the country, the discharge time, the admission weight and the drug names
-    active at discharge. Draws nothing."""
+    them), the patient, the country, the discharge time, the admission weight, the drug names
+    active at discharge and the stay's bleed hold (Issue #4457). Draws nothing."""
 
     def __call__(
         self,
@@ -192,6 +204,7 @@ class ComplicationDischargeContribution(Protocol):
         discharge_time: datetime | None,
         weight_kg: float | None,
         active_drugs: Sequence[str],
+        bleed_hold: StayBleedHold | None,
     ) -> ComplicationDischargeEffects: ...
 
 

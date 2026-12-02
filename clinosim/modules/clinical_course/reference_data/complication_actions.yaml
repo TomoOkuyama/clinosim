@@ -183,9 +183,20 @@ treatment_actions:
       - major_bleeding
       - bleeding_complication
       - bleeding_uremic_platelet_dysfunction
-      # Issue #3960: the antithrombotic plan already withholds its agents for this
-      # intracranial bleed (`antithrombotic_plan.steps_for_day`, `hemorrhage=`).
-      - hemorrhagic_transformation
+      # Issue #4457: an intracranial bleed (the hemorrhagic transformation, as a
+      # complication or as the cerebral infarction's `sudden_deterioration` stop)
+      # is not listed here: its `hold_antithrombotics` records the stay's bleed hold
+      # (`discharge_hold`), which rules the anticoagulant out for the rest of the
+      # stay (`complication_actions.classes_held_for_stay`), whether or not the
+      # complication is active and whether or not an order was there to hold. The
+      # treatment is recorded as withheld for the intracranial hemorrhage
+      # (`intracranial_hemorrhage_withhold.reason`). No anticoagulant, no inferior
+      # vena cava filter and no mechanical prophylaxis is ordered for a venous
+      # thromboembolism after it; the decision is left to the follow-up. A
+      # modelling choice: the guideline read for the hold (2022 AHA/ASA, see
+      # `hold_antithrombotics` below) is limited to spontaneous intracerebral
+      # hemorrhage, so no source read gives the treatment of a venous
+      # thromboembolism after a hemorrhagic transformation.
   start_oral_vancomycin:
     # The C. difficile regimen (Issue #3896): chosen by country and severity.
     drug_class: antibiotic
