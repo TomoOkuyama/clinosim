@@ -37,6 +37,8 @@ from clinosim.types.clinical import PhysiologicalState
 from clinosim.types.output import CIFPatientRecord
 from clinosim.types.patient import (
     AKI_HOLD_REASON,
+    BASELINE_CREATININE_STAY_MINIMUM,
+    BASELINE_CREATININE_USUAL,
     BLEED_HOLD_REASON,
     RENAL_HOLD_REASON,
     RESUME_WHEN_RENAL_RECOVERED,
@@ -236,8 +238,9 @@ def _note_held_medications(person: Any, record: CIFPatientRecord, disease_id: st
     because the final creatinine still met the acute kidney injury definition
     with the reason ``AKI_HOLD_REASON`` (Issue #4350,
     ``_aki_held_home_medications``). A hold of this stay whose restart rule
-    reads the renal recovery carries the stay's lowest creatinine
-    (``_note_baseline_creatinine``). Draws nothing."""
+    reads the renal recovery carries the patient's usual creatinine, or the
+    stay's lowest creatinine without a physiological profile
+    (``_note_baseline_creatinine``, Issue #4433). Draws nothing."""
     from clinosim.codes.drugs import drug_key
     from clinosim.modules.disease.discharge_holds import held_drug_keys, held_home_medications
 
@@ -292,24 +295,41 @@ def _note_held_medications(person: Any, record: CIFPatientRecord, disease_id: st
             )
             open_keys.add(drug_key(med.drug_name))
             count(counter)
-    _note_baseline_creatinine(person.held_medications, enc.encounter_id, record.lab_results)
+    _note_baseline_creatinine(person.held_medications, enc.encounter_id, record.lab_results, record.patient)
 
 
-def _note_baseline_creatinine(holds: list[HeldMedication], encounter_id: str, results: list[Any]) -> None:
+def _note_baseline_creatinine(holds: list[HeldMedication], encounter_id: str, results: list[Any], patient: Any) -> None:
     """Issue #4350: give each hold the stay ``encounter_id`` recorded whose
     restart rule reads the renal recovery (``RESUME_WHEN_RENAL_RECOVERED``)
-    the stay's lowest creatinine (``renal.aki_response.stay_baseline_creatinine``),
-    the baseline the AKI definition is read against at a later visit. Draws
-    nothing."""
+    the baseline creatinine the AKI definition is read against at a later
+    visit. Issue #4433: the baseline is the patient's usual creatinine
+    (``physiology.engine.baseline_creatinine``, the value the outpatient
+    chemistries of the patient are drawn around); KDIGO 2012 notes that the
+    lowest creatinine of a hospitalization "is usually equal to or greater
+    than the baseline", so the stay's lowest creatinine
+    (``renal.aki_response.stay_baseline_creatinine``) is only the fallback for
+    a patient without a physiological profile. The hold records which one it
+    carries (``baseline_creatinine_source``). Draws nothing."""
     from clinosim.modules.disease.discharge_holds import resume_rule
+    from clinosim.modules.physiology.engine import baseline_creatinine
     from clinosim.modules.renal.aki_response import stay_baseline_creatinine
 
+    due = []
     for hold in holds:
         if hold.encounter_id != encounter_id or hold.ended_on is not None or hold.baseline_creatinine is not None:
             continue
         rule = resume_rule(hold)
         if rule is not None and rule.when == RESUME_WHEN_RENAL_RECOVERED:
-            hold.baseline_creatinine = stay_baseline_creatinine(results or [])
+            due.append(hold)
+    if not due:
+        return
+    value, source = baseline_creatinine(patient), BASELINE_CREATININE_USUAL
+    if value is None:
+        value, source = stay_baseline_creatinine(results or []), BASELINE_CREATININE_STAY_MINIMUM
+    for hold in due:
+        hold.baseline_creatinine = value
+        hold.baseline_creatinine_source = source if value is not None else ""
+        count(f"held_medication.baseline_creatinine.{source if value is not None else 'none'}")
 
 
 def _logged_home_medication_holds(

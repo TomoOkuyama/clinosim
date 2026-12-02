@@ -134,7 +134,10 @@ lactate_hold:
   reason: "Lactate at or above the threshold: metformin held (lactic acidosis risk)"
 # The restart of a home medication the AKI course held at discharge (Issue
 # #4350). The write-back of the stay records such a drug as a held medication
-# (reason `aki`) with the stay's lowest creatinine as its baseline; the
+# (reason `aki`) with a baseline creatinine (Issue #4433): the patient's usual
+# creatinine (`physiology.engine.baseline_creatinine`, the value the outpatient
+# chemistries of the patient are drawn around), or the stay's lowest creatinine
+# for a patient without a physiological profile; the hold records which. The
 # post-discharge visit (the recheck `aki_recheck` announces) and every visit
 # that renews prescriptions read the visit's creatinine against it. `when`
 # uses the vocabulary of a protocol hold's `resume` block:
@@ -149,7 +152,14 @@ lactate_hold:
 # (https://kdigo.org/wp-content/uploads/2016/10/KDIGO-2012-AKI-Guideline-English.pdf).
 # Recommendation 2.1.1: AKI is an "Increase in SCr to >=1.5 times baseline,
 # which is known or presumed to have occurred within the prior 7 days".
-# Recommendation 2.3.4: "Evaluate patients 3 months after AKI for resolution,
+# Chapter 2.4 (Estimating baseline SCr) on the baseline: "the lowest SCr
+# obtained during a hospitalization is usually equal to or greater than the
+# baseline"; "Fortunately, when there is a history of CKD, a baseline SCr is
+# usually available"; "it is reasonable in patients without CKD to assume that
+# SCr will be stable over several months or even years, so that a SCr obtained
+# 6 months or even 1 year previously would reasonable reflect the patient's
+# premorbid baseline". So the known usual creatinine is the baseline, and the
+# stay's lowest value only the fallback. Recommendation 2.3.4: "Evaluate patients 3 months after AKI for resolution,
 # new onset, or worsening of pre-existing CKD. (Not Graded)". Chapter 3.2
 # names "discontinuation of all potentially nephrotoxic drugs, and dose
 # adaptation of drugs excreted by the kidneys to the patient's renal

@@ -162,8 +162,10 @@ def aki_hold_resume_when(drug: str) -> ResumeWhen:
 def stay_baseline_creatinine(results: Iterable[OrderResult]) -> float | None:
     """The lowest creatinine (``creatinine_lab``) of a stay's results, the
     baseline the AKI definition reads (``aki_course``: the lowest result of the
-    stay; a pre-admission value is not modelled); ``None`` without one
-    (Issue #4350)."""
+    stay; a pre-admission value is not read during the stay); ``None``
+    without one (Issue #4350). A held medication's restart
+    reads it only for a patient without a physiological profile (Issue
+    #4433)."""
     lab = aki_response_rules().creatinine_lab
     values = [float(r.value) for r in results if r.lab_name == lab and isinstance(r.value, (int, float))]
     return min(values) if values else None
@@ -171,7 +173,8 @@ def stay_baseline_creatinine(results: Iterable[OrderResult]) -> float | None:
 
 def renal_recovered(creatinine: float, baseline: float) -> bool:
     """True when a creatinine drawn after the stay no longer meets the AKI
-    definition against the stay's ``baseline`` (Issue #4350): it is below
+    definition against the hold's ``baseline`` (Issue #4350; the patient's
+    usual creatinine, Issue #4433): it is below
     ``ratio`` times the baseline (KDIGO 2012 recommendation 2.1.1, "Increase in
     SCr to >=1.5 times baseline"). The definition's other creatinine criterion,
     a rise of ``abs_rise_mg_dl`` within ``abs_rise_window_hours``, has no

@@ -3,8 +3,8 @@ the creatinine recheck that shows recovery (Issue #4350).
 
 The write-back of the stay records the AKI protocol's holds (metformin, ACE
 inhibitors, ARBs, NSAIDs) and the AKI course's discharge holds of a home
-medication with the stay's lowest creatinine (the baseline the AKI definition
-reads). The post-discharge visit, the recheck the discharge instruction
+medication with the baseline the AKI definition reads: the patient's usual
+creatinine (Issue #4433). The post-discharge visit, the recheck the discharge instruction
 announces, and every visit that renews prescriptions re-evaluate them: a drug
 whose rule is ``renal_recovered`` restarts with its home regimen when the
 visit's creatinine is below 1.5 times that baseline and the discharge's renal
@@ -21,6 +21,7 @@ import numpy as np
 import pytest
 
 from clinosim.locale.loader import hold_reason_display
+from clinosim.modules.physiology.engine import baseline_creatinine
 from clinosim.modules.renal.aki_response import aki_response_rules
 from clinosim.simulator.discharge_rx import _log_discharge_hold
 from clinosim.simulator.helpers import _deactivate_to_layer1
@@ -60,8 +61,20 @@ def _creatinine(day: int, value: float) -> OrderResult:
     return OrderResult(result_datetime=datetime(2025, 1, day, 6), lab_name="Creatinine", value=value)
 
 
-def _write_back(person: PersonRecord, disease_id: str, home: list[HomeMedication], log_aki: list) -> PatientProfile:
-    patient = PatientProfile(patient_id=person.person_id, current_medications=list(home))
+def _write_back(
+    person: PersonRecord,
+    disease_id: str,
+    home: list[HomeMedication],
+    log_aki: list,
+    patient: PatientProfile | None = None,
+) -> PatientProfile:
+    """The stay's write-back to ``person`` (creatinine 3.1, 1.9, 1.4 mg/dL);
+    ``patient`` is the stay's profile (default: one of the person's age and
+    sex with the default physiological profile)."""
+    if patient is None:
+        patient = PatientProfile(
+            patient_id=person.person_id, age=person.age, sex=person.sex, current_medications=list(home)
+        )
     reason = aki_response_rules().reason
     for med in log_aki:
         _log_discharge_hold(
@@ -98,22 +111,25 @@ def _write_back(person: PersonRecord, disease_id: str, home: list[HomeMedication
     return patient
 
 
-def test_the_aki_protocol_holds_carry_the_stays_baseline_creatinine() -> None:
+def test_the_aki_protocol_holds_carry_the_baseline_creatinine() -> None:
     home = [METFORMIN, CANDESARTAN, IBUPROFEN, AMLODIPINE]
     person = _person(home)
-    _write_back(person, "acute_kidney_injury", home, [])
+    patient = _write_back(person, "acute_kidney_injury", home, [])
     held = {h.medication.drug_name: h for h in person.held_medications}
     assert sorted(held) == ["Candesartan", "Ibuprofen", "Metformin"]
     assert {h.reason for h in held.values()} == {"acute_kidney_injury"}
-    # The lowest creatinine of the stay; the NSAID is never restarted and needs none.
-    assert (held["Metformin"].baseline_creatinine, held["Candesartan"].baseline_creatinine) == (1.4, 1.4)
+    # The patient's usual creatinine (Issue #4433), not the stay's lowest
+    # (1.4); the NSAID is never restarted and needs none.
+    usual = baseline_creatinine(patient)
+    assert usual is not None and usual != 1.4
+    assert (held["Metformin"].baseline_creatinine, held["Candesartan"].baseline_creatinine) == (usual, usual)
     assert held["Ibuprofen"].baseline_creatinine is None
 
 
 def test_an_aki_course_discharge_hold_is_recorded_as_a_held_medication() -> None:
     home = [HCTZ, IBUPROFEN, AMLODIPINE]
     person = _person(home)
-    _write_back(person, "bacterial_pneumonia", home, [HCTZ, IBUPROFEN])
+    patient = _write_back(person, "bacterial_pneumonia", home, [HCTZ, IBUPROFEN])
     held = {h.medication.drug_name: h for h in person.held_medications}
     assert sorted(held) == ["Hydrochlorothiazide", "Ibuprofen"]
     hctz = held["Hydrochlorothiazide"]
@@ -125,7 +141,7 @@ def test_an_aki_course_discharge_hold_is_recorded_as_a_held_medication() -> None
     )
     assert hctz.reason_text == "acute kidney injury (nephrotoxic or renally cleared drug held, KDIGO 2012)"
     assert hctz.reason_text_ja == "急性腎障害 (腎毒性または腎排泄性の薬剤、KDIGO 2012)"
-    assert hctz.baseline_creatinine == 1.4
+    assert hctz.baseline_creatinine == baseline_creatinine(patient)
     assert held["Ibuprofen"].baseline_creatinine is None
 
 

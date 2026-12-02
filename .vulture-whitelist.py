@@ -1090,3 +1090,4 @@ _.onset_days  # MedicationEffectOnset field (medication_effect_onset.yaml, read 
 _.reason_text_ja  # HeldMedication field, read through the CIF dict by the narrative (context._renal_holds_not_logged, Issue #4331)
 _.outcome_pending  # ProcedureRecord field, read through the CIF dict by the FHIR Procedure builder (Issue #4387)
 _.resumed_creatinine  # HeldMedication field, read through the CIF dict by the narrative (outpatient_soap._renal_recovery_basis, Issue #4350)
+_.baseline_creatinine_source  # HeldMedication field, read through the CIF dict by the narrative (outpatient_soap._renal_recovery_basis, Issue #4433)
