@@ -22,7 +22,7 @@
     "sections": {
       "admission_status": "Hospital stay: 3 days. Admission reason: Nausea, vomiting, abdominal pain, polyuria, altered consciousness. Discharge criteria met.",
       "discharge_readiness": "Discharge readiness: Discharge Barthel 85/100.",
-      "nursing_interventions_provided": "Medication administration: 40 doses (5 drugs); Vital-sign monitoring: 12 sets; Procedures: Central venous catheter insertion; Cumulative IN 5597 mL / OUT 5497 mL (net +100 mL); Education: Explain hypo- and hyperglycemia symptoms and ask the patient to report feeling unwell early.",
+      "nursing_interventions_provided": "Medication administration: 41 doses (5 drugs); Vital-sign monitoring: 12 sets; Procedures: Central venous catheter insertion; Cumulative IN 5597 mL / OUT 5497 mL (net +100 mL); Education: Explain hypo- and hyperglycemia symptoms and ask the patient to report feeling unwell early.",
       "patient_education": "Patient education: sick-day rules (insulin dose + when to seek care during illness); self blood-glucose monitoring + urine-ketone strips; hypoglycemia recognition + rescue (glucose tabs / glucagon); importance of routine follow-up + insulin adherence."
     },
     "text": ""
