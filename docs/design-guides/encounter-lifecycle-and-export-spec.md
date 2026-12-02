@@ -93,4 +93,4 @@ The allowance table (`rules/temporal_allowances.yaml`) sits in a subdirectory of
 | Gap | Where |
 |---|---|
 | Inpatient and unknown-condition admissions set their route fields in their own code, with no shared helper. | `simulator/inpatient.py`, `simulator/unknown_condition.py` |
-| The ids of these resources are still derived from list position (the rule of section 4 does not hold for them yet): the Braden, Morse, Barthel, intake, urine and output Observations (`fhir_r4/procedures/nursing.py`), the Immunization, the microbiology Observations. | `fhir_r4/procedures/nursing.py`, `procedures/immunization.py`, `labs/microbiology.py` |
+| The ids of these resources are still derived from list position (the rule of section 4 does not hold for them yet): the Procedure built from an order that has no order id (`proc-order-{patient}-{seq}`). | `lib/inline_bb.py` |
