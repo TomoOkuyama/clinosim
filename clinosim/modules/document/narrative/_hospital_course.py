@@ -50,6 +50,7 @@ from clinosim.countries import country_code
 from clinosim.datafiles import load_validated_yaml
 from clinosim.locale.i18n import t
 from clinosim.modules._shared import get_attr_or_key as _o
+from clinosim.modules.order.dose_text import StrengthVariant, parse_strength
 from clinosim.timeutil import parse_iso_datetime
 
 if TYPE_CHECKING:
@@ -74,9 +75,6 @@ __all__ = [
 ]
 
 _RULES_YAML = Path(__file__).resolve().parents[1] / "reference_data" / "hospital_course.yaml"
-
-# Strength of a dose instruction ("25mg", "81mg PO daily", "8.4 g").
-_STRENGTH = re.compile(r"(\d+(?:\.\d+)?)\s*(mg|mcg|μg|g|units?|IU|mL)\b", re.IGNORECASE)
 
 
 class _Response(BaseModel):
@@ -412,7 +410,8 @@ def notable_labs_sentence(ctx: NarrativeContext) -> tuple[str, str]:
 
 
 def _strength(med: Any) -> str:
-    match = _STRENGTH.search(str(_o(med, "dose", "") or ""))
+    # Strength of a dose instruction ("25mg", "81mg PO daily", "8.4 g").
+    match = parse_strength(str(_o(med, "dose", "") or ""), variant=StrengthVariant.NARRATIVE_UNITS)
     return f"{match.group(1)}{match.group(2)}" if match else ""
 
 

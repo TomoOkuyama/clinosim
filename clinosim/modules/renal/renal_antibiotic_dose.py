@@ -33,12 +33,11 @@ from clinosim.countries import country_code
 from clinosim.datafiles import load_validated_yaml
 from clinosim.fired_counters import count
 from clinosim.locale.i18n import t
+from clinosim.modules.order.dose_text import StrengthVariant, parse_strength, rewrite_dose
 from clinosim.modules.renal.clearance import cockcroft_gault
 from clinosim.types.encounter import Order, OrderResult
 
 _REF = Path(__file__).resolve().parent / "reference_data" / "renal_antibiotic_dosing.yaml"
-_STRENGTH = re.compile(r"(\d+(?:\.\d+)?)\s*(mg|g)\b", re.IGNORECASE)
-_PER_KG_STRENGTH = re.compile(r"(\d+(?:\.\d+)?)\s*mg\s*/\s*kg\b", re.IGNORECASE)
 _INTERVAL = re.compile(r"\bq\d+(?:-\d+)?h\b|\bdaily\b", re.IGNORECASE)
 _MG_PER_UNIT = {"mg": 1.0, "g": 1000.0}
 _MG_PER_G = _MG_PER_UNIT["g"]
@@ -214,9 +213,8 @@ def _creatinine_at(results: Sequence[OrderResult], at: datetime, lab: str) -> fl
 def _rewritten_name(name: str, mg: float, interval: str, *, in_mg: bool = False) -> str:
     """``name`` with a written strength and interval following the new regimen."""
     new = f"{mg / _MG_PER_G:g}g" if mg >= _MG_PER_G and not in_mg else f"{mg:g}mg"
-    name = (
-        _PER_KG_STRENGTH.sub(new, name, count=1) if _PER_KG_STRENGTH.search(name) else _STRENGTH.sub(new, name, count=1)
-    )
+    per_kg = parse_strength(name, variant=StrengthVariant.MG_PER_KG)
+    name = rewrite_dose(name, new, variant=StrengthVariant.MG_PER_KG if per_kg else StrengthVariant.MG_OR_G)
     # A once-daily regimen drops the written "q12h" for "daily" (Issue #3917).
     return _INTERVAL.sub("daily" if interval.upper() == "DAILY" else interval.lower(), name, count=1)
 
@@ -642,7 +640,7 @@ def _oral_band_decision(
     if any(limit is not None and rounded <= limit for limit in limits):
         return DischargeRenalDose(True, dose, False), "withheld"
     band = next((b for b in sorted(rule.bands, key=lambda b: b.max_crcl) if rounded <= b.max_crcl), None)
-    strength = _STRENGTH.search(dose)
+    strength = parse_strength(dose, variant=StrengthVariant.MG_OR_G)
     if band is None or band.dose_mg is None or strength is None:
         return DischargeRenalDose(False, dose, False), "no_band"
     written_mg = float(strength.group(1)) * _MG_PER_UNIT[strength.group(2).lower()]
@@ -650,7 +648,9 @@ def _oral_band_decision(
         return DischargeRenalDose(False, dose, False), "interval_differs"
     if written_mg <= band.dose_mg + _SAME_DOSE_TOLERANCE_MG:
         return DischargeRenalDose(False, dose, False), "at_or_below_band"
-    return DischargeRenalDose(False, _STRENGTH.sub(f"{band.dose_mg:g}mg", dose, count=1), True), "adjusted"
+    return DischargeRenalDose(
+        False, rewrite_dose(dose, f"{band.dose_mg:g}mg", variant=StrengthVariant.MG_OR_G), True
+    ), "adjusted"
 
 
 def _count_oral_band(prefix: str, outcome: str, rule: _CountryRule, crcl: float) -> None:
@@ -791,17 +791,17 @@ def _review_oral_band(
     crcl_text = f"{crcl:.0f}"
     if decision.adjusted:
         regimen.renal_written_regimen = written_renal_regimen(regimen)
-        band = _STRENGTH.search(decision.dose)
+        band = parse_strength(decision.dose, variant=StrengthVariant.MG_OR_G)
         if band is None:  # an adjusted dose states the band's mg
             return None
         band_dose = band.group(0)
         regimen.dose_quantity = float(band.group(1))
         regimen.dose_unit = band.group(2).lower()
         regimen.dose_max_quantity = None
-        regimen.display_name = _STRENGTH.sub(band_dose, regimen.display_name or "", count=1)
+        regimen.display_name = rewrite_dose(regimen.display_name or "", band_dose, variant=StrengthVariant.MG_OR_G)
         regimen.renal_dose_adjusted = True
         for lang, field in (("en", "clinical_intent"), ("ja", "clinical_intent_ja")):
-            text = _STRENGTH.sub(band_dose, getattr(regimen, field) or "", count=1)
+            text = rewrite_dose(getattr(regimen, field) or "", band_dose, variant=StrengthVariant.MG_OR_G)
             setattr(
                 regimen,
                 field,
