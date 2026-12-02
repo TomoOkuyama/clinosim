@@ -10,7 +10,7 @@ import pytest
 
 from clinosim.modules.disease.protocol import load_disease_protocol
 from clinosim.modules.order.mar import generate_mar
-from clinosim.modules.order.pediatric_dose import child_dosing
+from clinosim.modules.order.pediatric_dose import child_dosing, dose_orders_for_child
 from clinosim.modules.population.encounter_anthropometry import encounter_weight_kg
 from clinosim.simulator.discharge_rx import build_discharge_rx
 from clinosim.types.encounter import Order, OrderStatus, OrderType
@@ -68,6 +68,8 @@ def test_the_inpatient_administrations_carry_the_childs_doses() -> None:
         "ORD-M01", "Oseltamivir", dose_quantity=75.0, dose_unit="mg", frequency="BID", frequency_per_day=2, route="PO"
     )
     fluid = _order("ORD-S00", "IV_fluid: NS 80-125 mL/h", route="IV")
+    # Issue #4340: the weight-based dose is decided when the orders are placed; the MAR charts it.
+    dose_orders_for_child([oseltamivir, fluid], child)
     mars = generate_mar(
         patient,
         [oseltamivir, fluid],

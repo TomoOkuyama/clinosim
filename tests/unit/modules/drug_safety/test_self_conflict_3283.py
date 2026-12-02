@@ -54,6 +54,8 @@ def _stay(patient: PatientProfile) -> SimpleNamespace:
         admission_time=_ADM,
         attending_id="DR-1",
         protocol=None,
+        child=None,
+        ed_start=None,
     )
 
 
