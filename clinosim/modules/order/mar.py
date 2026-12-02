@@ -32,6 +32,7 @@ from clinosim.modules.order._mar_thresholds import (
 )
 from clinosim.modules.order.mar_schedule import (
     admin_hours_from_frequency,
+    anchored_dose_times,
     first_dose_delay_min,
     first_dose_spacing_sec,
     given_dose_text,
@@ -228,7 +229,11 @@ def generate_mar(
         if _interval:
             _ordered = getattr(order, "ordered_datetime", None) or admission_time
             _order_day = max(0, (_ordered.date() - admission_time.date()).days)
-            if day < _order_day or (day - _order_day) % _interval:
+            # An order with a first dose at its start keeps that dose's cadence
+            # instead (Issue #4440, ``anchored_dose_times``).
+            if (day < _order_day or (day - _order_day) % _interval) and not (
+                order.first_dose_at_start and order.administer_from is not None
+            ):
                 continue
             admin_hours = [8]
             interval_hours = 24.0 * _interval
@@ -331,11 +336,26 @@ def generate_mar(
             else first_dose_spacing_sec(interval_hours)
         )
 
-        for hour in admin_hours:
-            scheduled = datetime(admission_time.year, admission_time.month, admission_time.day, hour, 0) + timedelta(
-                days=day
-            )
-
+        # Issue #4440: after a first dose at the start of the order
+        # (``first_dose_at_start``) the doses follow one interval of the order's
+        # slots apart from it, at its clock time, not at the regular slots (a
+        # once-daily slot after a 00:00 first dose came 32 hours later).
+        anchored = anchored_dose_times(
+            order,
+            day,
+            admission_time,
+            24.0 * _interval if _interval else 24.0 / len(admin_hours),
+            first_dose_at=given_from,
+        )
+        slots = (
+            anchored
+            if anchored is not None
+            else [
+                datetime(admission_time.year, admission_time.month, admission_time.day, hour, 0) + timedelta(days=day)
+                for hour in admin_hours
+            ]
+        )
+        for scheduled in slots:
             if scheduled < given_from or (until is not None and scheduled >= until):
                 continue
             # Skip the scheduled-grid slot within the spacing after the first

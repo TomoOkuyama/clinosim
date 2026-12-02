@@ -9,8 +9,8 @@ caller places the orders and ends the infusions
 (``ketoacidosis_resolution.stop_ketoacidosis_infusions``) ``overlap_hours``
 later. The first basal dose is given at the order time, before the infusions
 end (Issue #4402: the consensus report's 1-2 h overlap of subcutaneous and
-intravenous insulin), not at the order's daily slot; the daily schedule follows
-from the next day. Draws nothing.
+intravenous insulin), not at the order's daily slot; the next doses follow every
+24 hours at that time (Issue #4440). Draws nothing.
 """
 
 from __future__ import annotations

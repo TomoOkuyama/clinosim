@@ -2,7 +2,9 @@
 # #4402) is given at the switch, before the insulin infusion ends
 # (`overlap_hours`), not at the daily slot. In the US the stay is discharged on
 # the day of the switch, which no day-loop MAR call charts, so the dose is
-# charted with the transition; in JP the switch is a day of the loop.
+# charted with the transition; in JP the switch is a day of the loop, and the
+# next basal dose follows 24 hours after the first, at its clock time (Issue
+# #4440: the doses after a first dose at the start keep its time).
 id: dka_basal_insulin_before_infusion_stop
 disease: diabetic_ketoacidosis
 severity: moderate
@@ -12,3 +14,5 @@ expect:
     - ketoacidosis.basal_first_dose.at_transition
   US:
     - ketoacidosis.basal_first_dose.charted_on_discharge_day
+  JP:
+    - order.mar.dose_anchored_to_first_dose

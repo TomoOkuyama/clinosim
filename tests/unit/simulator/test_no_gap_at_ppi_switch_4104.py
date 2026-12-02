@@ -8,8 +8,8 @@ counted in whole days, so its last dose was charted the evening before the
 oral start, and the once-daily oral drug was first given the next morning
 (about 36 hours with no PPI). The infusion now runs until the stated end of
 its course (``administer_until``), and the oral drug, due when the infusion
-stops, is first given at that time (``first_dose_at_start``), the regular
-schedule following from the next slot. The switch is one helper for the two
+stops, is first given at that time (``first_dose_at_start``), the following
+doses one dosing interval apart (Issue #4440). The switch is one helper for the two
 "parenteral course, then oral" writers of the complication actions (the
 anticoagulant lead-in of Issue #4088 and this step-down).
 """
@@ -73,7 +73,8 @@ def test_the_iv_course_runs_until_the_oral_start_and_the_oral_ppi_is_first_given
     iv, po = _times(mars, infusion), _times(mars, oral)
     assert iv[-1] == datetime(2026, 6, 25, 12, 0)  # the last infusion slot before the 13:00 stop
     assert all(m.actual_datetime <= _COURSE_END for m in mars if m.order_id == infusion.order_id and m.actual_datetime)
-    assert po[:2] == [_COURSE_END, datetime(2026, 6, 26, 8, 0)]  # at the stop, then the daily slot
+    # at the stop, then 24 hours later (Issue #4440; was the 08:00 slot, 19 hours later)
+    assert po[:2] == [_COURSE_END, _COURSE_END + timedelta(days=1)]
     assert po[0] - iv[-1] == timedelta(hours=1)  # was the next morning: 36 hours without PPI
 
 

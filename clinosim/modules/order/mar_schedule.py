@@ -2,7 +2,8 @@
 
 Pure helpers of ``clinosim.modules.order.mar.generate_mar``,
 moved verbatim: the administration-hour slots of a prescribed frequency, the
-first dose given off the schedule and the spacing that follows it, the dose
+first dose given off the schedule and the spacing that follows it (or, after a
+first dose at the start of an order, the doses at its clock time, Issue #4440), the dose
 text an administration records, the first hospital day of a scheduled order
 and the PRN trigger class. None of them draws from a random stream: the first
 dose delay is a hash of the patient, the order and the kind of dose.
@@ -26,6 +27,7 @@ from clinosim.types.patient import PatientProfile
 
 __all__ = [
     "admin_hours_from_frequency",
+    "anchored_dose_times",
     "first_dose_delay_min",
     "first_dose_spacing_sec",
     "first_dose_time",
@@ -197,6 +199,38 @@ def first_dose_time(
             kind = "day0" if order_day == 0 else "first"
             return given_from + timedelta(minutes=first_dose_delay_min(patient_id, order.order_id, kind))
     return None
+
+
+def anchored_dose_times(
+    order: Order,
+    day: int,
+    admission_time: datetime,
+    interval_hours: float,
+    *,
+    first_dose_at: datetime | None = None,
+) -> list[datetime] | None:
+    """The scheduled times on hospital ``day`` of the doses that follow a first
+    dose given at the start of ``order`` (``first_dose_at_start``), or ``None``
+    for any other order (Issue #4440): one dosing interval (``interval_hours``,
+    the spacing of the order's slots) after the first dose and every interval
+    after it, so the following doses keep the first dose's clock time and every
+    gap is the interval. ``first_dose_at`` is the time that first dose is given
+    (``administer_from`` when ``None``). The first dose itself is
+    ``first_dose_time``'s. Draws nothing."""
+    start = getattr(order, "administer_from", None)
+    if not order.first_dose_at_start or start is None or interval_hours <= 0:
+        return None
+    anchor = first_dose_at or start
+    step = timedelta(hours=interval_hours)
+    day_start = datetime(admission_time.year, admission_time.month, admission_time.day) + timedelta(days=day)
+    # The first multiple of the interval after the anchor that is on this day.
+    k = max(1, -((anchor - day_start) // step))
+    times: list[datetime] = []
+    while (when := anchor + k * step) < day_start + timedelta(days=1):
+        times.append(when)
+        k += 1
+    count("order.mar.dose_anchored_to_first_dose", len(times))
+    return times
 
 
 def first_dose_spacing_sec(interval_hours: float) -> float:
