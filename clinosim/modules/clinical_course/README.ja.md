@@ -156,6 +156,7 @@ from clinosim.modules.clinical_course.terminal_course import (  # simulator/ か
     apply_terminal_course,           # (vitals, state_history, patient, *, disease_id, encounter_id, death_time, stay_oxygen=None) -> None — 最期の数時間。seeding.terminal_course_seed を使う
     drop_results_after_death,        # (orders, lab_results, death_time) -> None — 死亡後の検査オーダー・結果を置かない (Issue #3280)
     drop_orders_after_death,         # (orders, death_time) -> None — 死亡後にどのオーダーも置かない (Issue #4039)
+    drop_cultures_after_death,       # (orders, microbiology, death_time) -> None — 死亡後に報告される培養を置かず、そのオーダーを取り消す (Issue #4420)
 )
 from clinosim.modules.clinical_course.complication_monitoring import (  # Issue #4175、乱数なし
     record_complication_resolutions, # (occurred, entries, held, day) -> None — hold が残っていない宣言済みの経過に resolution_day / duration_days を記録する。clinical_course.complication.resolved を数える

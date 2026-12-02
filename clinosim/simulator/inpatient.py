@@ -365,6 +365,7 @@ def _derive_microbiology(
     config: SimulatorConfig,
     snapshot_dt: datetime | None,
     orders: list[Order],
+    death_time: datetime | None,
 ) -> list:
     """The encounter's culture results, one per culture draw (Issue #2640).
 
@@ -373,7 +374,8 @@ def _derive_microbiology(
     calls for (``microbiology.yaml`` ``cultures``) that no protocol order
     placed near admission is ordered at admission (appended to ``orders``).
     Seeded off the config master seed per draw, so the main simulation RNG
-    stream is not consumed (AD-16).
+    stream is not consumed (AD-16). A stay that ends in death at
+    ``death_time`` has no culture reported after it (Issue #4420).
     """
     from clinosim.locale.i18n import t
     from clinosim.locale.loader import order_test_display
@@ -415,6 +417,10 @@ def _derive_microbiology(
     if snapshot_dt:
         # drop cultures not yet resulted as of snapshot
         microbiology = [m for m in microbiology if m.reported_datetime is None or m.reported_datetime <= snapshot_dt]
+    if death_time is not None:
+        from clinosim.modules.clinical_course.terminal_course import drop_cultures_after_death
+
+        drop_cultures_after_death(orders, microbiology, death_time)
     return microbiology
 
 
@@ -1459,6 +1465,7 @@ def _record_procedures(
     rehab_sessions: list[RehabSession],
     all_io: list,
     all_orders: list[Order],
+    death_time: datetime | None,
 ) -> tuple[list[ProcedureRecord], list[RehabSession], list, list]:
     """Record assembly step 3 (Issue #4205): procedures and rehabilitation in the stay, and microbiology."""
 
@@ -1482,6 +1489,7 @@ def _record_procedures(
         config=config,
         snapshot_dt=snapshot_dt,
         orders=all_orders,
+        death_time=death_time,
     )
     # Issue #3645: an organism-specific pneumonia code follows an isolate of the
     # stay's cultures (not the diagnostic confidence).
@@ -1596,6 +1604,7 @@ def _assemble_record(
         rehab_sessions=rehab_sessions,
         all_io=all_io,
         all_orders=all_orders,
+        death_time=encounter.discharge_datetime if death_occurred else None,
     )
 
     _record_death(patient, encounter, death_occurred)
