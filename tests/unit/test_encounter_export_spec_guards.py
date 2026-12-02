@@ -80,6 +80,17 @@ def test_observation_ids_are_never_built_from_list_position() -> None:
         assert re.search(rf"{var} = vital_sign_structural_key\(", nursing), var
     for var in ("_vs", "_bp", "_loc", "_pain", "_o2"):
         assert re.search(rf"{var}_structural_key = vital_sign_structural_key\(", obs), var
+    for var, measure in (
+        ("_braden", "braden"),
+        ("_morse", "morse"),
+        ("_barthel", "barthel"),
+        ("_intake", "intake"),
+        ("_urine", "urine"),
+        ("_output", "output"),
+    ):
+        assert re.search(rf"{var}_key = dated_record_structural_key\(", nursing), var
+        assert f'"{measure}"' in nursing, measure
+    assert not re.search(r"_key = f\".*-\{i\}", nursing), "a nursing key built from the list position"
 
 
 def test_medication_administration_ids_are_never_built_from_list_position() -> None:

@@ -38,7 +38,7 @@ from __future__ import annotations
 
 import hashlib
 from collections.abc import Callable, Sequence
-from datetime import datetime
+from datetime import date, datetime
 from typing import Any
 
 from clinosim.modules._shared import get_attr_or_key, sanitize_id_token
@@ -228,6 +228,50 @@ def medication_administration_occurrences(mars: Sequence[Any]) -> list[int]:
     ranks: list[int] = []
     for mar in mars:
         twin = (str(get_attr_or_key(mar, "order_id", "") or ""), _mar_scheduled_stamp(mar))
+        ranks.append(seen.get(twin, 0))
+        seen[twin] = ranks[-1] + 1
+    return ranks
+
+
+def _record_day(record: Any) -> str:
+    """The record's ``date`` as ``YYYYMMDD`` (empty when it has none)."""
+    raw = get_attr_or_key(record, "date", None)
+    if isinstance(raw, str):
+        try:
+            raw = datetime.fromisoformat(raw)
+        except ValueError:
+            raw = None
+    return raw.strftime("%Y%m%d") if isinstance(raw, date) else ""
+
+
+def dated_record_structural_key(record: Any, scope_id: str, index: int, measure: str, *, occurrence: int = 0) -> str:
+    """Structural key of one Observation derived from a dated record (Issue #4389).
+
+    The single place that shapes the key of the Braden, Morse, Barthel, fluid
+    intake, urine output and fluid output Observations. Shape:
+    ``{scope}-{date}-{measure}`` with ``scope`` the encounter id (the patient id
+    when there is none), ``date`` the record's ``date`` as ``YYYYMMDD`` and
+    ``measure`` the family token. A record dated like another of the same list
+    is told apart by ``occurrence`` (its rank among the records identical in
+    scope and date, from :func:`dated_record_occurrences`), not by its list
+    position. Only a record without a date (synthetic fixtures) falls back to
+    ``index``.
+    """
+    key = f"{scope_id}-{_record_day(record) or f'idx{index:04d}'}"
+    if occurrence:
+        key += f"-n{occurrence}"
+    return f"{key}-{measure}"
+
+
+def dated_record_occurrences(records: Sequence[Any], scope_id: str) -> list[int]:
+    """Rank of each record among the records of one list identical in scope and date.
+
+    The first of such twins has rank 0 (and no key suffix), the next 1, ...
+    """
+    seen: dict[tuple[str, str], int] = {}
+    ranks: list[int] = []
+    for rec in records:
+        twin = (scope_id, _record_day(rec))
         ranks.append(seen.get(twin, 0))
         seen[twin] = ranks[-1] + 1
     return ranks

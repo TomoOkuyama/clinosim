@@ -34,6 +34,8 @@ from clinosim.modules.output.fhir_r4.lib.ed_reattribution import (
 )
 from clinosim.modules.output.fhir_r4.lib.fhir_time import to_fhir_datetime
 from clinosim.modules.output.fhir_r4.lib.ids import (
+    dated_record_occurrences,
+    dated_record_structural_key,
     derive_opaque_id,
     structural_key_system,
     vital_set_occurrences,
@@ -400,7 +402,9 @@ def _bb_nursing_observations(ctx: BundleContext) -> list[dict]:
             out.append(obs)
 
     # --- Nursing risk assessments: Braden and Morse ---
-    for i, nra in enumerate(ctx.record.get("nursing_risk_assessments") or []):
+    _nra_records = ctx.record.get("nursing_risk_assessments") or []
+    _nra_ranks = dated_record_occurrences(_nra_records, enc or ctx.patient_id)
+    for i, nra in enumerate(_nra_records):
         nra_date = nra.get("date")
         # Issue #1437: date-only assessment records emitted at midnight
         # precede the encounter's actual admission hour. Combine with
@@ -409,7 +413,7 @@ def _bb_nursing_observations(ctx: BundleContext) -> list[dict]:
 
         braden = nra.get("braden_total")
         if braden is not None:
-            _braden_key = f"{enc or ctx.patient_id}-{i}"
+            _braden_key = dated_record_structural_key(nra, enc or ctx.patient_id, i, "braden", occurrence=_nra_ranks[i])
             obs = _obs_base(_resolve_braden_score_id(_braden_key), effective, default_nurse_id)
             obs["identifier"] = [wrap_as_identifier(_braden_key, BRADEN_SCORE_KEY_SYSTEM)]
             obs["code"] = {
@@ -428,7 +432,7 @@ def _bb_nursing_observations(ctx: BundleContext) -> list[dict]:
 
         morse = nra.get("morse_total")
         if morse is not None:
-            _morse_key = f"{enc or ctx.patient_id}-{i}"
+            _morse_key = dated_record_structural_key(nra, enc or ctx.patient_id, i, "morse", occurrence=_nra_ranks[i])
             obs = _obs_base(_resolve_morse_score_id(_morse_key), effective, default_nurse_id)
             obs["identifier"] = [wrap_as_identifier(_morse_key, MORSE_SCORE_KEY_SYSTEM)]
             morse_text = registry_display("loinc", "59460-6", lang) or "Fall risk total [Morse Fall Scale]"
@@ -466,14 +470,18 @@ def _bb_nursing_observations(ctx: BundleContext) -> list[dict]:
             out.append(obs)
 
     # --- ADL assessments: Barthel index ---
-    for i, adl in enumerate(ctx.record.get("adl_assessments") or []):
+    _adl_records = ctx.record.get("adl_assessments") or []
+    _adl_ranks = dated_record_occurrences(_adl_records, enc or ctx.patient_id)
+    for i, adl in enumerate(_adl_records):
         adl_date = adl.get("date")
         # Issue #1437: see nursing_risk_assessments comment above.
         effective = _resolve_assessment_effective(adl_date, encounters) or None
 
         barthel = adl.get("barthel_score")
         if barthel is not None:
-            _barthel_key = f"{enc or ctx.patient_id}-{i}"
+            _barthel_key = dated_record_structural_key(
+                adl, enc or ctx.patient_id, i, "barthel", occurrence=_adl_ranks[i]
+            )
             obs = _obs_base(_resolve_barthel_score_id(_barthel_key), effective, default_nurse_id)
             obs["identifier"] = [wrap_as_identifier(_barthel_key, BARTHEL_SCORE_KEY_SYSTEM)]
             obs["code"] = {
@@ -488,7 +496,9 @@ def _bb_nursing_observations(ctx: BundleContext) -> list[dict]:
             out.append(obs)
 
     # --- Intake and output records ---
-    for i, io in enumerate(ctx.record.get("intake_output_records") or []):
+    _io_records = ctx.record.get("intake_output_records") or []
+    _io_ranks = dated_record_occurrences(_io_records, enc or ctx.patient_id)
+    for i, io in enumerate(_io_records):
         io_date = io.get("date")
         # Issue #1437: see nursing_risk_assessments comment above.
         effective = _resolve_assessment_effective(io_date, encounters) or None
@@ -499,7 +509,7 @@ def _bb_nursing_observations(ctx: BundleContext) -> list[dict]:
         other_in_ml = io.get("intake_other_ml") or 0
         intake_total = iv_ml + oral_ml + other_in_ml
         if intake_total > 0:
-            _intake_key = f"{enc or ctx.patient_id}-{i}"
+            _intake_key = dated_record_structural_key(io, enc or ctx.patient_id, i, "intake", occurrence=_io_ranks[i])
             obs = _obs_base(_resolve_intake_observation_id(_intake_key), effective, default_nurse_id)
             obs["identifier"] = [wrap_as_identifier(_intake_key, INTAKE_OBSERVATION_KEY_SYSTEM)]
             obs["code"] = {
@@ -512,7 +522,7 @@ def _bb_nursing_observations(ctx: BundleContext) -> list[dict]:
         # Urine output 24h (component; LOINC 9192-6)
         urine_ml = io.get("output_urine_ml")
         if urine_ml is not None:
-            _urine_key = f"{enc or ctx.patient_id}-{i}"
+            _urine_key = dated_record_structural_key(io, enc or ctx.patient_id, i, "urine", occurrence=_io_ranks[i])
             obs = _obs_base(_resolve_urine_output_observation_id(_urine_key), effective, default_nurse_id)
             obs["identifier"] = [wrap_as_identifier(_urine_key, URINE_OUTPUT_OBSERVATION_KEY_SYSTEM)]
             obs["code"] = {
@@ -527,7 +537,7 @@ def _bb_nursing_observations(ctx: BundleContext) -> list[dict]:
         other_out_ml = io.get("output_other_ml") or 0
         output_total = (urine_ml or 0) + drain_ml + other_out_ml
         if output_total > 0:
-            _output_key = f"{enc or ctx.patient_id}-{i}"
+            _output_key = dated_record_structural_key(io, enc or ctx.patient_id, i, "output", occurrence=_io_ranks[i])
             obs = _obs_base(_resolve_output_observation_id(_output_key), effective, default_nurse_id)
             obs["identifier"] = [wrap_as_identifier(_output_key, OUTPUT_OBSERVATION_KEY_SYSTEM)]
             obs["code"] = {
