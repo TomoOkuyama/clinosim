@@ -82,6 +82,7 @@ No entry in `ENRICHER_SEED_OFFSETS` is required for axes 1-4 (SHA-based or RNG-f
 - `ketoacidosis_transition.py`: `clinosim.countries.country_code`, `clinosim.locale.i18n.t` (the order's intent text), `clinosim.types.encounter.Order`.
 
 Cross-module imports are those listed above: `population`, `longitudinal`, `drug_safety` and `order`. Register side (`clinosim/simulator/enrichers.py`) imports the four enrichers; the simulator reads the statin rules (`simulator/outpatient.py`, `simulator/_setup.py`) and the ketoacidosis rules (`simulator/daily_loop.py`), and the outpatient SOAP note reads the statin rules (`document/narrative/renderers/section_builders/outpatient_soap.py`).
+- `ketoacidosis_transition.py` (Issue #4402): `clinosim.fired_counters` (`ketoacidosis.basal_first_dose.at_transition`).
 
 ## Constants and configuration
 
@@ -156,6 +157,7 @@ Axis 5 is served by the standard medication activator reading `chronic_medicatio
 Total: 75 collected tests. All run in < 1 s; no fixtures beyond local `_person` + `_Ctx` dataclasses.
 
 End-to-end verification uses `scripts/engine-fingerprint.sh` on the US s42 + JP s17 p=500 cohort pair — the per-axis commit history records byte-identity-preserving TOTAL hashes before / after.
+- `test_ketoacidosis_basal_first_dose_4402.py` — the first basal insulin dose of the transition is given at the order time, before the infusions end, and a stay discharged on the day of the switch has it charted (Issue #4402).
 
 ## Ownership
 

@@ -196,6 +196,7 @@ schema / validation 失敗時に `ValueError` / Pydantic
 - `clinosim.modules.order` — `START_DOSE_RULES`, `resolve_protocol_dose_ranges`（関数内の遅延 import）。
 - `clinosim.codes.drugs` — `drug_key`(`discharge_holds.py`)。
 - `clinosim.codes.valuesets` — `concept_group`、`iter_chronic_codes`(`discharge_holds.py`)、`patient_condition_names`(`protocol.py`、遅延 import。Issue #4288)。
+- `clinosim.modules.renal` — `aki_hold_resume_when`、`renal_recovered`(`discharge_holds.py`、関数内の遅延 import。Issue #4350)。
 
 ## 定数と設定
 

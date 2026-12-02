@@ -136,6 +136,7 @@ impression (`{side}` 置換後を含む) は異常読影)。どの template も�
 - `clinosim.modules.disease` — `load_disease_protocol`, `stroke_lesion_side`（関数内の遅延 import）。
 - `clinosim.modules.document` — `load_disease_exam`（関数内の遅延 import）。
 - `clinosim.modules.output` — 追加で `DICOM_UID_SYSTEM`, `DICOM_WADO_RS_CONNECTION_TYPE`, `IMAGING_CATEGORY_SNOMED`, `IMAGING_CATEGORY_V2_0074`, `SR_ID_PREFIX`、`BundleContext`（関数内の遅延 import）。
+- `clinosim.modules.clinical_course` — `terminal_course.drop_reports_after_death`、`terminal_course.record_death_time` (関数内の遅延 import。死亡後に画像検査のレポートを発行しない、Issue #4448)。
 
 ## 定数と設定
 

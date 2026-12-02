@@ -143,6 +143,7 @@ classifier in `imaging-impression-keywords.yaml`.
 - `clinosim.modules.disease` — `load_disease_protocol`, `stroke_lesion_side` (lazy, in-function import).
 - `clinosim.modules.document` — `load_disease_exam` (lazy, in-function import).
 - `clinosim.modules.output` — also `DICOM_UID_SYSTEM`, `DICOM_WADO_RS_CONNECTION_TYPE`, `IMAGING_CATEGORY_SNOMED`, `IMAGING_CATEGORY_V2_0074`, `SR_ID_PREFIX`; `BundleContext` (lazy, in-function import).
+- `clinosim.modules.clinical_course` — `terminal_course.drop_reports_after_death`, `terminal_course.record_death_time` (lazy, in-function import: no imaging report issued after the death, Issue #4448).
 
 ## Constants and configuration
 

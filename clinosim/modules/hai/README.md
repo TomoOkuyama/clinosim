@@ -132,6 +132,7 @@ from clinosim.modules.hai.lab_lift import (
 - `numpy`, `pydantic` (reference-YAML models in `engine.py`).
 - `clinosim.modules.observation` — also `clamp_to_physiologic_limits`.
 - `clinosim.modules.physiology` — also `WBC_BASE`, `WBC_CIRCADIAN_AMPLITUDE`, `WBC_CIRCADIAN_HOUR_OFFSET`, `WBC_CIRCADIAN_HOUR_PERIOD`, `WBC_HIGH_INFLAMMATION_LEUKOPENIA_SCALE`, `WBC_HIGH_INFLAMMATION_THRESHOLD`, `WBC_INFLAMMATION_SCALE`, `WBC_LEUKOPENIA_FLOOR`, `pediatric_lab_scale`.
+- `clinosim.modules.clinical_course` — `terminal_course.drop_reports_after_death`, `terminal_course.record_death_time` (lazy import in the enricher: no HAI culture reported after the death, Issue #4448).
 
 ## Constants and configuration
 

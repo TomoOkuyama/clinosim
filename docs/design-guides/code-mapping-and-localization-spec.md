@@ -304,6 +304,7 @@ For names that reach the generator as English free text and have no code or cata
 | `localize_dose_text(text, lang)`, duration suffix | `localize_dosage_terms`: a duration suffix `x<N> day(s)` with or without a space after `x` (`x10 days`, `x 10 days`, `x1 day`) reads as `<N>` plus the `days` term of `med_terms.yaml` (`10日間`) in one step before the single-word terms, so no `x<N>` survives in a localized dose. Guard `tests/unit/locale/test_dose_duration_4160.py`; the dose-string scan of `tests/unit/locale/test_dose_phrases_3428.py` covers the simulator and every module reference-data tree (Issue #4160) | the dose text in `lang`; English keeps the text |
 | `localize_allergen_name(name, lang)` | allergen and substance names (`load_allergen_display_dict`) | same |
 | `localize_free_text(text, lang)` | every table (`load_narrative_display_dict`) and the dosage / route / frequency terms (`med_terms.yaml`) | same |
+| `localize_dose_text(text, lang)`, interval tokens | every interval token (`q<N>h`, `q<N>-<M>h`) written in a protocol dose text or renal adjustment under a `japan` key of a reference-data tree has a `med_terms.yaml` entry with a `ja` slot (`q24h` reads `24時間毎`), and a clause that is not a term (`monitor levels`) has a whole `dose_phrases` entry, so no ASCII interval token survives in a localized JP dose. Guard `tests/unit/locale/test_jp_interval_tokens_4395.py` (Issue #4395) | the dose text in `lang`; English keeps the text |
 
 A caller that holds a code or a catalog id uses §4.1 instead. These resolvers never translate a code display.
 

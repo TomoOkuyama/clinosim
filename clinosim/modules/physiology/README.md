@@ -268,6 +268,7 @@ offset in `ENRICHER_SEED_OFFSETS`.
 | Discharge rx | [`clinosim/simulator/discharge_rx.py`](../../simulator/discharge_rx.py) | Same renal-hold gate for discharge medication. |
 | Disease protocol integration | [`clinosim/modules/disease/protocol.py`](../disease/protocol.py) | Calls the `_validate_*_state_impact` validators at load. |
 | Admission renal holds | [`clinosim/modules/drug_safety/admission_holds.py`](../drug_safety/admission_holds.py) | `METFORMIN_ADMISSION_HOLD_THRESHOLD` of `renal_thresholds` is the fallback of the metformin admission hold threshold (Issue #4207). |
+| Restart of a drug held for acute kidney injury | [`clinosim/simulator/helpers.py`](../../simulator/helpers.py) | `baseline_creatinine`, the baseline a home medication held at discharge for acute kidney injury restarts against at a visit (`_note_baseline_creatinine`, Issue #4433). |
 
 ## Testing
 

@@ -167,6 +167,8 @@ from clinosim.modules.clinical_course.complication_monitoring import (  # Issue 
 )
 ```
 
+`terminal_course` は入院の後に動く enricher にも、報告される結果の死亡の規則を提供する (Issue #4448): `record_death_time(record) -> datetime | None` (死亡した記録の `patient.death_datetime`) と `drop_reports_after_death(orders, reports, death_time, *, reported_at, order_id, counter) -> None` (死亡より後の報告を除き、そのオーダーを取り消す。乱数は引かない)。`hai` enricher は培養に、`imaging` enricher はレポートにこれを適用する。
+
 ### 退院基準の追加
 
 入院患者の早期退院を妨げる理由、または入院期間の上限で引き留める理由は、`discharge_criteria.py` の `DISCHARGE_CRITERIA` の項目である。日次ループは、退院を妨げる項目が一つもなく状態に基づく判定 (`_check_discharge_ready`) を満たすときだけ早期退院させ、上限では判定自身の状態チェック (`extend_stay_for_symptoms`) またはいずれかの項目が引き留めるとき 1 日延長する。理由を加えるには、その理由を担当するモジュールに 2 つの関数 (`<reason>_blocks_release(...)` と `<reason>_keeps_at_ceiling(..., los_ceiling, ...)`。狭い明示的な引数を取り、副作用がなく、乱数を引かない) を書き、引数を `DischargeInputs` から読む `DischargeCriterion(name, blocks_release, keeps_at_ceiling)` の項目を 1 つ加える。ループがまだ渡していない値が必要なら、`DischargeInputs` にフィールドを加え、ループがそれを作る箇所 (`simulator/daily_loop.py`) で値を入れる (値の隣に `discharge.held.<name>` の fired counter を置く)。担当モジュールは simulator を import しない。項目はリストの順に評価し、引き留める最初の項目で評価を止める。引き留めの判定で fired counter を数える基準 (所見の上限) は、そのカウンタが変わらないよう最後に置く。新しい理由は `tests/unit/simulator/test_discharge_decision_characterization.py` の行と、その関数の単体テストで固定する。
@@ -232,6 +234,7 @@ from clinosim.modules.clinical_course.complication_monitoring import (  # Issue 
 - `clinosim.modules.clinical_course.complication_actions` (Issue #4251、`dose_reductions` の数える条件) — `clinosim.modules.renal.aki_response` (`aki_response_rules`、クレアチニンの検査名、遅延 import)、`clinosim.modules.observation.pediatric_ranges` (`age_in_completed_months`、遅延 import)、`clinosim.modules.disease.reference_ids` (`known_disease_ids`、遅延 import、規則の `protocols` の確認)。
 - `clinosim.modules.clinical_course.complication_actions` (Issue #4303、継続する持参薬の用量) — `clinosim.modules.order.engine` (`parse_dose_string`、遅延 import、規則の用量と在宅での用量の比較)。
 - `clinosim.modules.clinical_course.complication_handlers.treatment` (Issue #4181) — 追加で `clinosim.modules.drug_safety` (`active_medications`、ゲートが active とみなす持参薬の名前)。
+- `clinosim.modules.clinical_course.terminal_course` (Issue #4420、`drop_cultures_after_death`) — `clinosim.modules.observation.microbiology` (`specimen_for_order`)、`clinosim.types.microbiology` (`MicrobiologyResult`)。
 
 ## 定数と設定
 
@@ -420,6 +423,7 @@ pytest tests/unit -k "clinical_course or diagnosis_feedback" -q
   — fake context 上の治療 / 中止の handler: 出血による見送り、投与中の抗凝固薬、クリアランスで避ける項目、導入期と経口への切り替え、NSAID の切り替え、頭蓋内出血による見送り、条件付きの体重の読み取り (Issue #4185)。
 - [`tests/unit/modules/clinical_course/test_complication_monitoring_4175.py`](../../../tests/unit/modules/clinical_course/test_complication_monitoring_4175.py)
   — 合併症のモニタリング日 (発症の翌日から、記録された消退まで、または退院まで) と、宣言済みの経過の消退 (Issue #4175)。
+- [`tests/unit/modules/clinical_course/test_reports_after_death_4448.py`](../../../tests/unit/modules/clinical_course/test_reports_after_death_4448.py) — 死亡後に院内感染の培養も画像検査のレポートもない: 死亡後に報告される結果は除かれそのオーダーは取り消され、死亡前の報告と生存者の報告は残る (Issue #4448)。
 
 ## Ownership
 
