@@ -812,13 +812,12 @@ def _resolve_medication_concept(
 def _clamp_authored_to_earliest_admin(authored_naive: str, earliest_admin_dt: str) -> str:
     """Return an ``authoredOn`` value guaranteed to be ≤ the earliest linked MA.
 
-    Issue #967: some daily-loop paths anchor add-on medication orders to
+    Issue #967: daily-loop paths used to anchor add-on medication orders to
     ``admission_time + timedelta(days=N, hours=10)`` while the MAR anchors its
-    q6h/q8h admin grid to ``datetime(admission_date, hour, 0) + timedelta(days=N)``.
-    When admission_time is late in the day (e.g. 16:37), the order's authored
-    stamp lands the next calendar day while the day-N MA slots stay on the
-    admission_date+N calendar day — producing MAs that ostensibly precede the
-    parent MR by up to ~24h. FHIR-emit-only clamp: if any linked MA precedes
+    q6h/q8h admin grid to the calendar day, so an order of a late admission
+    could be stamped after doses of its own day. The loop now times its orders
+    on the loop day's calendar date (``daily_loop.loop_day_order_time``,
+    Issue #4385); the clamp stays as a guard. FHIR-emit-only clamp: if any linked MA precedes
     the naive authoredOn, pull authoredOn back to (earliest MA − 1 minute) so
     the temporal invariant ``MR.authoredOn ≤ min(MA.effectiveDateTime)`` holds.
 
