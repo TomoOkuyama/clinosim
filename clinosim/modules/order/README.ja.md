@@ -213,7 +213,7 @@ from clinosim.modules.order.mar import earliest_dose_time  # (order, admission_t
 from clinosim.modules.order.renal_placement import decide_renal_dose_at_placement  # (order, patient, admission_time, context, *, dose_floor=None) -> None — オーダーを出す時点で腎機能による用量を決め、添付文書が固定する初回量を記録する (Issue #4179)
 from clinosim.modules.order.renal_placement import decide_home_medication_renal_dose  # (drug_id, dose, frequency, patient, encounter_id, admission_time, ordered_at, context) -> OralRenalDose または None — 継続する持参薬の入院時オーダーを、退院処方の項目が読む経口区分で決める (Issue #4319)
 
-from clinosim.modules.order.renal_placement import renal_dose_changes  # (orders, patient, admission_time, context, *, day, not_before, encounter_id, patient_id, ordered_by, dose_floor=None) -> list[Order] — 後のクレアチニンで腎機能の用量区分が変わった実行中の薬剤ごとの中止マーカーと置き換えオーダー (Issue #4316)
+from clinosim.modules.order.renal_placement import renal_dose_changes  # (orders, patient, admission_time, context, *, day, not_before, encounter_id, patient_id, ordered_by, dose_floor=None, renal_replacement=False, disease_id="") -> list[Order] — 後のクレアチニンで腎機能の用量区分が変わった実行中の薬剤ごとの中止マーカーと置き換えオーダー (Issue #4316)。経口の区分が投与対象外とする実行中の経口薬の中止マーカー (理由 renal_withhold、Issue #4422)
 
 from clinosim.modules.order.dose_placement import decide_dose_at_placement  # (order, patient, admission_time, renal_context, *, child, country, dose_floor=None) -> None — オーダーを出す時点で、未成年は体重換算の用量、成人は腎機能による用量を決める (Issue #4340)
 
@@ -256,7 +256,7 @@ from clinosim.modules.order.medication_course import (
 # 中止マーカー: DISCONTINUE: オーダーと型付きの中止イベントを書く唯一の関数 (Issue #3989、#4180)
 from clinosim.modules.order.stop_marker import (
     stop_marker_order,                  # (drug_name, *, stops_order_id, stop_reason, encounter_id, day, label, patient_id, ordered_datetime, urgency, clinical_intent, clinical_intent_ja, id_drug="") -> Order
-    STOP_REASONS,                       # frozenset: archetype_switch、antithrombotic_plan、complication_hold、complication_stop、interaction_yield、admission_hold、および (Issue #4353) superseded、oral_intake_resumed、maintenance_fluid_day_limit、subcutaneous_insulin_transition、hemodynamics_stable、de_escalation、renal_dose_change、therapeutic_anticoagulation (Order.stop_reason)
+    STOP_REASONS,                       # frozenset: archetype_switch、antithrombotic_plan、complication_hold、complication_stop、interaction_yield、admission_hold、および (Issue #4353) superseded、oral_intake_resumed、maintenance_fluid_day_limit、subcutaneous_insulin_transition、hemodynamics_stable、de_escalation、renal_dose_change、therapeutic_anticoagulation、および (Issue #4422) renal_withhold (Order.stop_reason)
     stop_order,                         # (order, *, stop_reason) -> None: マーカーなしでオーダーを中止し、その理由を記録する (Issue #4353)
 )
 ```

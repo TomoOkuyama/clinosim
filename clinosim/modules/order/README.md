@@ -226,7 +226,7 @@ from clinosim.modules.order.mar import earliest_dose_time  # (order, admission_t
 from clinosim.modules.order.renal_placement import decide_renal_dose_at_placement  # (order, patient, admission_time, context, *, dose_floor=None) -> None — the renal dose decided when the order is placed, the label-fixed first dose recorded (Issue #4179)
 from clinosim.modules.order.renal_placement import decide_home_medication_renal_dose  # (drug_id, dose, frequency, patient, encounter_id, admission_time, ordered_at, context) -> OralRenalDose or None — the admission order of a continued home drug decided by the oral band its discharge item reads (Issue #4319)
 
-from clinosim.modules.order.renal_placement import renal_dose_changes  # (orders, patient, admission_time, context, *, day, not_before, encounter_id, patient_id, ordered_by, dose_floor=None) -> list[Order] — the stop marker and replacement order of each running drug whose renal dose band a later creatinine changes (Issue #4316)
+from clinosim.modules.order.renal_placement import renal_dose_changes  # (orders, patient, admission_time, context, *, day, not_before, encounter_id, patient_id, ordered_by, dose_floor=None, renal_replacement=False, disease_id="") -> list[Order] — the stop marker and replacement order of each running drug whose renal dose band a later creatinine changes (Issue #4316); the stop marker (reason renal_withhold) of a running oral drug its oral band rules out (Issue #4422)
 
 from clinosim.modules.order.dose_placement import decide_dose_at_placement  # (order, patient, admission_time, renal_context, *, child, country, dose_floor=None) -> None — a minor's weight-based dose, else the renal dose, decided when the order is placed (Issue #4340)
 
@@ -269,7 +269,7 @@ from clinosim.modules.order.medication_course import (
 # The stop marker: the one writer of a DISCONTINUE: order and its typed stop event (Issues #3989, #4180)
 from clinosim.modules.order.stop_marker import (
     stop_marker_order,                  # (drug_name, *, stops_order_id, stop_reason, encounter_id, day, label, patient_id, ordered_datetime, urgency, clinical_intent, clinical_intent_ja, id_drug="") -> Order
-    STOP_REASONS,                       # frozenset: archetype_switch, antithrombotic_plan, complication_hold, complication_stop, interaction_yield, admission_hold, and (Issue #4353) superseded, oral_intake_resumed, maintenance_fluid_day_limit, subcutaneous_insulin_transition, hemodynamics_stable, de_escalation, renal_dose_change, therapeutic_anticoagulation (Order.stop_reason)
+    STOP_REASONS,                       # frozenset: archetype_switch, antithrombotic_plan, complication_hold, complication_stop, interaction_yield, admission_hold, and (Issue #4353) superseded, oral_intake_resumed, maintenance_fluid_day_limit, subcutaneous_insulin_transition, hemodynamics_stable, de_escalation, renal_dose_change, therapeutic_anticoagulation, and (Issue #4422) renal_withhold (Order.stop_reason)
     stop_order,                         # (order, *, stop_reason) -> None: stop an order without a marker and record why (Issue #4353)
 )
 ```
