@@ -12,6 +12,9 @@ Used by ``tests/unit/test_loose_fields.py``. Reads every Python file under
   ``dict[str, Any]`` is loose through its ``Any``. A string (forward-reference)
   annotation is parsed; ``Literal[...]`` arguments and ``Annotated`` metadata are
   not annotations. A ``ClassVar`` is not a field. One finding per field.
+  The ``planned`` field (``clinosim.datafiles.PLANNED_KEY``) is not counted: it
+  holds authored-but-unmodelled keys that no generator reads (design section 6.4),
+  so it is open on purpose.
 
 The content key is ``loose_field::<qualified class name>::<field name>`` (the
 qualified name is the enclosing class chain without the module path), so a moved
@@ -35,6 +38,7 @@ from functools import cache
 from pathlib import Path
 
 import clinosim
+from clinosim.datafiles import PLANNED_KEY
 from tests.unit.ratchet_baseline import Ratchet, Scan, content_key, walk_qualified
 from tests.unit.test_configuration_spec_guards import _pydantic_model_names
 
@@ -100,6 +104,8 @@ def findings(tree: ast.AST, models: set[str]) -> Iterator[Finding]:
         # (an annotated local of a method has the method name last, which is not a model)
         cls = qual.rsplit(".", 1)[-1]
         if cls not in models or _is_class_var(node.annotation) or not is_loose(node.annotation):
+            continue
+        if node.target.id == PLANNED_KEY:
             continue
         yield "loose_field", qual, node.target.id
 
