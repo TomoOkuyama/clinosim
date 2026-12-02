@@ -48,7 +48,7 @@ def test_the_baseline_holds_a_total_per_source_and_rule(baseline: Path, tmp_path
     out = _tree(tmp_path / "out", {"cohort_US": [_early_order_record()], "corpus_JP": [sample_record()]})
     assert run.main(["--from", str(out), "--write"]) == 0
     stored = json.loads(baseline.read_text(encoding="utf-8"))
-    assert set(stored["totals"]) == set(run.kinds())
+    assert set(stored["totals"]) == {"cohort_US/window.before_start"}
     assert stored["totals"]["cohort_US/window.before_start"] == 1
     assert stored["entries"]["cohort_US/window.before_start"] == {
         "cohort_US/window.before_start::ENC-1::order.lab L2": 1
@@ -69,9 +69,52 @@ def test_a_new_violation_fails_and_a_fixed_one_passes(baseline: Path, tmp_path: 
 def test_writing_never_raises_a_stored_total(baseline: Path, tmp_path: Path) -> None:
     assert run.main(["--from", str(_tree(tmp_path / "a", {})), "--write"]) == 0
     assert run.main(["--from", str(_tree(tmp_path / "b", {"cohort_JP": [_early_order_record()]})), "--write"]) == 1
-    assert json.loads(baseline.read_text(encoding="utf-8"))["totals"]["cohort_JP/window.before_start"] == 0
+    assert json.loads(baseline.read_text(encoding="utf-8"))["totals"].get("cohort_JP/window.before_start", 0) == 0
 
 
-def test_the_committed_baseline_names_every_source_and_rule() -> None:
-    stored = json.loads(run._HERE.joinpath("baseline.json").read_text(encoding="utf-8"))
+def _stored() -> dict:
+    return json.loads(run._HERE.joinpath("baseline.json").read_text(encoding="utf-8"))
+
+
+def test_every_committed_key_is_a_known_source_and_rule() -> None:
+    """Issue #4401: a rule absent from the baseline means 0, so the file only has to avoid stale keys."""
+    known = set(run.kinds())
+    stored = _stored()
+    assert set(stored["totals"]) <= known
+    assert set(stored["entries"]) <= known
+
+
+def test_the_committed_baseline_stores_only_what_is_not_zero() -> None:
+    stored = _stored()
+    assert all(total > 0 for total in stored["totals"].values())
+    assert all(entries for entries in stored["entries"].values())
+
+
+def test_a_rule_missing_from_the_baseline_reads_as_zero(baseline: Path) -> None:
+    baseline.write_text(json.dumps({"totals": {}, "entries": {}}), encoding="utf-8")
+    stored = run.stored_baseline(run.ratchet())
     assert set(stored["totals"]) == set(run.kinds())
+    assert set(stored["totals"].values()) == {0}
+
+
+def test_a_missing_rule_with_violations_fails_and_without_passes(baseline: Path, tmp_path: Path) -> None:
+    baseline.write_text(json.dumps({"totals": {}, "entries": {}}), encoding="utf-8")
+    assert run.main(["--from", str(_tree(tmp_path / "clean", {"cohort_US": [sample_record()]}))]) == 0
+    dirty = _tree(tmp_path / "dirty", {"cohort_US": [_early_order_record()]})
+    assert run.main(["--from", str(dirty)]) == 1
+
+
+def test_writing_stores_only_non_zero_totals(baseline: Path, tmp_path: Path) -> None:
+    out = _tree(tmp_path / "out", {"cohort_US": [_early_order_record()]})
+    assert run.main(["--from", str(out), "--write"]) == 0
+    stored = json.loads(baseline.read_text(encoding="utf-8"))
+    assert stored["totals"] == {"cohort_US/window.before_start": 1}
+    assert list(stored["entries"]) == ["cohort_US/window.before_start"]
+
+
+def test_a_rule_enters_a_present_baseline_only_when_named(baseline: Path, tmp_path: Path) -> None:
+    baseline.write_text(json.dumps({"totals": {}, "entries": {}}), encoding="utf-8")
+    out = _tree(tmp_path / "out", {"cohort_US": [_early_order_record()]})
+    assert run.main(["--from", str(out), "--write"]) == 1
+    assert run.main(["--from", str(out), "--write", "--enter", "window.before_start"]) == 0
+    assert json.loads(baseline.read_text(encoding="utf-8"))["totals"] == {"cohort_US/window.before_start": 1}

@@ -72,7 +72,7 @@ profile と variant を再生成して解消します。JSON を手で merge し
 
 ### レコード不変条件 (`tests/invariants`)
 
-レコード不変条件 (時刻付き項目と encounter 期間・スナップショット・死亡との整合、重複 draw、重複する実行中成分) は、forced-scenario corpus と US・JP コホート (人口 200、seed 42) に対して、縮小のみ可能な baseline `tests/invariants/baseline.json` と比較して実行されます。合計が baseline を超えると失敗し、減る場合は通ります。
+レコード不変条件 (時刻付き項目と encounter 期間・スナップショット・死亡との整合、重複 draw、重複する実行中成分) は、forced-scenario corpus と US・JP コホート (人口 200、seed 42) に対して、縮小のみ可能な baseline `tests/invariants/baseline.json` と比較して実行されます。合計が baseline を超えると失敗し、減る場合は通ります。baseline は 0 でない合計だけを保持し、載っていない規則は 0 として読みます。規則は `tests/invariants/rules/` の 1 モジュールとして registry が見つけるので、規則の追加で共有ファイルは編集しません (`tests/README.ja.md` を参照)。
 
 ```bash
 pytest tests/invariants -q --tb=short       # 約 3 分

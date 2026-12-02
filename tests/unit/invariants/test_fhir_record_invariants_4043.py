@@ -388,5 +388,4 @@ def test_the_fhir_export_beside_a_cif_tree_is_its_own_source(tmp_path: Path, mon
         (fhir_dir / f"{resource_type}.ndjson").write_text(lines, encoding="utf-8")
     assert run.main(["--from", str(tmp_path / "out"), "--write"]) == 0
     totals = json.loads((tmp_path / "baseline.json").read_text(encoding="utf-8"))["totals"]
-    assert {k: v for k, v in totals.items() if v} == {"fhir_cohort_US/window.before_start": 1}
-    assert set(totals) == set(run.kinds())
+    assert totals == {"fhir_cohort_US/window.before_start": 1}
