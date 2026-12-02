@@ -132,6 +132,7 @@ def _run(orders=None):
         # The stay's hold state, as a new _Run holds it (Issue #4174: the day's
         # starts are charted against it).
         potassium_hold=None,
+        bleed_hold=None,  # Issue #4457: the stay's intracranial-bleed hold
         aki=AkiCourse(),
         lactate=LactateCourse(),
     )

@@ -23,6 +23,7 @@ from clinosim.locale.i18n import t
 from clinosim.modules._shared import COMPLICATION_TREATMENT_ORDER_ID_MARKER, sanitize_id_token
 from clinosim.modules.clinical_course.complication_actions import (
     TreatmentAction,
+    classes_held_for_stay,
     complication_action_rules,
     complication_discharge_specs,
     complication_note_entry,
@@ -59,7 +60,7 @@ from clinosim.modules.clinical_course.complication_handlers.stop_orders import (
 from clinosim.modules.drug_safety import active_medications
 from clinosim.modules.order.stop_marker import is_stop_marker, stopped_drug
 from clinosim.seeding import complication_treatment_seed
-from clinosim.types.complication_discharge import ComplicationDischargeEffects
+from clinosim.types.complication_discharge import ComplicationDischargeEffects, StayBleedHold
 from clinosim.types.encounter import Order, OrderStatus, OrderType
 from clinosim.types.patient import PatientProfile
 
@@ -80,6 +81,8 @@ def _run(event: ComplicationActionEvent, ctx: ComplicationActionContext) -> None
     comp_name = comp.get("name", "unknown")
     for action in stop_actions_of(comp):
         ctx.orders.extend(complication_stop_orders(ctx, day, comp_name, action, onset_dt))
+        # Issue #4457: an intracranial bleed's hold is the stay's, also when nothing ran to hold.
+        ctx.record_bleed_hold(action, onset_dt.replace(hour=complication_action_rules().order_hour))
     for action in treatment_actions_of(comp):
         _start_complication_treatment(ctx, day, comp_name, action, onset_dt)
     # Issue #3972: an anticoagulation the protocol declares but a principal intracranial
@@ -114,12 +117,17 @@ def _start_complication_treatment(
     replaces the dose) and the drug-safety gate passes is ordered; the orders
     are charted for the rest of the onset day with an own sub-RNG, so no draw
     of the stay's stream is added. Nothing is ordered while an active bleeding
-    complication rules the anticoagulant out, or while a therapeutic
+    complication rules the anticoagulant out, once the stay's intracranial-bleed
+    hold rules its class out (Issue #4457), or while a therapeutic
     anticoagulant already runs."""
     from clinosim.modules.order.engine import protocol_medication_orders
 
     spec = complication_action_rules().treatment_actions[action]
+    when = onset_dt.replace(hour=complication_action_rules().order_hour)
     blocked = set(spec.blocked_by) & ctx.active_complications
+    # Issue #4457: the stay's hold for an intracranial bleed (a complication's or the course
+    # archetype's stop) rules the class out from its time on.
+    held_for_stay = not blocked and spec.drug_class in classes_held_for_stay(ctx.bleed_hold, when)
     count(
         "stop_marker.complication_treatment.running_filter",
         when=any(is_stop_marker(o) for o in ctx.orders),
@@ -130,9 +138,12 @@ def _start_complication_treatment(
         log_anticoagulation_withhold(
             ctx, action, onset_dt, "anticoagulant_withheld_for_bleeding", sorted(blocked)[0], "bleeding", None
         )
-    if blocked or anticoagulant_running:
+    if held_for_stay and spec.drug_class == "anticoagulant" and not anticoagulant_running:
+        # The withhold of the intracranial hemorrhage of the stay, stated as for a principal one.
+        rule = complication_action_rules().intracranial_hemorrhage_withhold
+        log_anticoagulation_withhold(ctx, action, onset_dt, rule.reason, comp_name, "intracranial_hemorrhage", None)
+    if blocked or held_for_stay or anticoagulant_running:
         return
-    when = onset_dt.replace(hour=complication_action_rules().order_hour)
     crcl = ctx.creatinine_clearance(when)
     count(
         "stop_marker.complication_treatment.accepted_filter",
@@ -487,13 +498,15 @@ def _discharge_effects(
     discharge_time: datetime | None,
     weight_kg: float | None,
     active_drugs: Sequence[str],
+    bleed_hold: StayBleedHold | None,
 ) -> ComplicationDischargeEffects:
     """The discharge consequences of the treatment / stop step (Issue #4201): the systemic
     antibiotic classes a ``stop_offending_antibiotic`` marker rules out (and spares), the
     anticoagulant and the rest of an oral antibiotic or PPI course a complication started
     (``complication_discharge_specs``), the home anticoagulants a bleed held, and every
-    antithrombotic a bleed held and nothing restarted (Issue #4294), and those whose hold is
-    kept at discharge (an intracranial bleed, Issue #4337). Draws nothing."""
+    antithrombotic a bleed held and nothing restarted (Issue #4294), those whose hold is
+    kept at discharge (an intracranial bleed, Issue #4337), and the stay's hold of
+    antithrombotics for an intracranial bleed (Issue #4457). Draws nothing."""
     excluded, spared = complication_stopped_antibiotic_classes(orders)
     specs = complication_discharge_specs(
         orders, country, discharge_time=discharge_time, weight_kg=weight_kg, active_drugs=active_drugs
@@ -505,6 +518,7 @@ def _discharge_effects(
         held_anticoagulants=tuple(held_home_anticoagulants(orders, patient)),
         held_antithrombotics=tuple(held_antithrombotics(orders)),
         discharge_held=tuple(discharge_held_antithrombotics(orders)),
+        bleed_hold=bleed_hold,
     )
 
 

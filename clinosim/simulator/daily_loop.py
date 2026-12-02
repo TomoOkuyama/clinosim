@@ -210,6 +210,7 @@ from clinosim.simulator.vitals_pipeline import (
     put_on_ventilator,
 )
 from clinosim.types.clinical import PhysiologicalState
+from clinosim.types.complication_discharge import StayBleedHold
 from clinosim.types.config import HealthcareSystemConfig
 from clinosim.types.drug_safety import SafetySkipEntry, SafetyVerdict
 from clinosim.types.encounter import (
@@ -348,6 +349,8 @@ class DailyLoopResult:
     # Issue #4430: the doses of the whole calendar day of the discharge (empty
     # after a death); the record keeps those at or before the discharge time.
     discharge_day_mars: list[MedicationAdministration] = field(default_factory=list)
+    # Issue #4457: the stay's hold of antithrombotics for an intracranial bleed (None: none).
+    bleed_hold: StayBleedHold | None = None
 
 
 @dataclass
@@ -439,6 +442,7 @@ class _Run:
     lactate: LactateCourse = field(default_factory=LactateCourse)  # Issue #3539: lactate course
     aki: AkiCourse = field(default_factory=AkiCourse)  # Issue #3281: creatinine course, KDIGO AKI per result
     oxygen: OxygenCourse = field(default_factory=OxygenCourse)  # Issue #3469: supplemental-oxygen state
+    bleed_hold: StayBleedHold | None = None  # Issue #4457: the stay's intracranial-bleed hold, recorded once
 
 
 def _airway_escalation_allowed(stay: _Stay, run: _Run) -> bool:
@@ -957,7 +961,10 @@ def _stop_archetype_medications(stay: _Stay, run: _Run, day: int, mod: dict) -> 
     ``stop_action`` beside the list names the complication stop action the stop is (the
     sudden decline of a cerebral infarction is the hemorrhagic transformation's
     ``hold_antithrombotics``); each marker carries it (``Order.stop_action``), so the
-    discharge reads the hold as that action's. Draws nothing."""
+    discharge reads the hold as that action's. Issue #4457: such a stop also records the
+    stay's bleed hold (``record_stay_bleed_hold``), whether or not a drug of the list runs, so a
+    later anticoagulant of the stay is blocked and the discharge holds the antithrombotics.
+    Draws nothing."""
     from clinosim.locale.free_text import localize_drug_name
 
     encounter_id = stay.encounter_id
@@ -967,6 +974,11 @@ def _stop_archetype_medications(stay: _Stay, run: _Run, day: int, mod: dict) -> 
 
         if stop_action not in complication_action_rules().stop_actions:
             raise ValueError(f"an archetype stop names {stop_action!r}, which is not a stop action")
+        from clinosim.modules.clinical_course.complication_actions import record_stay_bleed_hold
+
+        run.bleed_hold = record_stay_bleed_hold(
+            run.bleed_hold, stop_action, stay.admission_time + timedelta(days=day, hours=10)
+        )
     for stop_idx, drug_name in enumerate(mod.get("stop", [])):
         # Issue #3596: ``stop`` is not keyed by country, so it can name a drug
         # this stay never ordered (cefmetazole in a US stay); only a drug
@@ -2096,6 +2108,15 @@ class _StayComplicationActions:
     def gate_medication_orders_against(self, orders: list[Order], at: datetime, active: list[str]) -> list[Order]:
         return _gate_medication_orders(self._stay, orders, at, active, self._run)
 
+    @property
+    def bleed_hold(self) -> StayBleedHold | None:
+        return self._run.bleed_hold
+
+    def record_bleed_hold(self, stop_action: str, at: datetime) -> None:
+        from clinosim.modules.clinical_course.complication_actions import record_stay_bleed_hold
+
+        self._run.bleed_hold = record_stay_bleed_hold(self._run.bleed_hold, stop_action, at)
+
 
 class _ArchetypeComplicationActions(_StayComplicationActions):
     """The context of a complication treatment an archetype day names (Issue #4302): the
@@ -2809,6 +2830,7 @@ def _run_daily_loop(
         )
         and not run.death_occurred,
         airway_declined=run.airway_declined,
+        bleed_hold=run.bleed_hold,
         lactate_high_at_discharge=bool(run.lactate.points)
         and run.lactate.active_at(run.lactate.points[-1][0])
         and not run.death_occurred,

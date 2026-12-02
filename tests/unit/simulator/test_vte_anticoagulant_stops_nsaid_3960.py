@@ -152,6 +152,11 @@ def test_an_nsaid_that_was_not_running_blocks_nothing(monkeypatch) -> None:
 def test_an_active_bleed_still_withholds_the_anticoagulant_and_the_note_says_so(monkeypatch, bleed) -> None:
     stay, run = _with_nsaid("japan")
     run.active_complications = {bleed}
+    if bleed == "hemorrhagic_transformation":
+        # Issue #4457: the intracranial bleed withholds through the stay's hold its stop recorded.
+        from clinosim.modules.clinical_course.complication_actions import record_stay_bleed_hold
+
+        run.bleed_hold = record_stay_bleed_hold(None, "hold_antithrombotics", ADMIT)
     _fire(monkeypatch, stay, run)
     assert not _meds(run, "anticoagulant")
     assert not _stops(run), "the NSAID is not stopped for an anticoagulant that is not given"

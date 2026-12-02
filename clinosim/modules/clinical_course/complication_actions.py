@@ -42,6 +42,7 @@ from clinosim.modules.order.stop_marker import (
     is_stop_marker,
     stopped_drug,
 )
+from clinosim.types.complication_discharge import StayBleedHold
 from clinosim.types.encounter import Order, OrderStatus, OrderType
 
 _Slug = StrictStr
@@ -997,6 +998,41 @@ def discharge_held_antithrombotics(orders: Iterable[Order]) -> list[tuple[str, s
     out = [(name, reasons[drug_key(name)]) for name in held_antithrombotics(orders) if drug_key(name) in reasons]
     count("stop_marker.discharge_held_antithrombotics.held", len(out))
     return out
+
+
+def record_stay_bleed_hold(current: StayBleedHold | None, stop_action: str, at: datetime) -> StayBleedHold | None:
+    """The stay's bleed hold once the stop action ``stop_action`` took effect at ``at`` (Issue
+    #4457): ``current`` when the stay already recorded one (the first hold is the stay's), else
+    the hold of an action that keeps its hold at discharge (``discharge_hold``: the intracranial
+    bleed's ``hold_antithrombotics``, a complication's or a course archetype's stop), which
+    therefore holds its ``classes`` for the rest of the stay too, else ``None``. It is recorded
+    whether or not a running order was there to hold. The complication handlers
+    (``ComplicationActionContext.record_bleed_hold``) and the archetype stop of the day loop are
+    its writers. Draws nothing."""
+    if current is not None:
+        return current
+    spec = complication_action_rules().stop_actions.get(stop_action)
+    if spec is None or not spec.discharge_hold:
+        return None
+    count("complication.stay_bleed_hold.recorded")
+    return StayBleedHold(
+        stop_action=stop_action, at=at, classes=frozenset(spec.classes), discharge_reason=spec.discharge_hold
+    )
+
+
+def classes_held_for_stay(hold: StayBleedHold | None, at: datetime | None = None) -> frozenset[str]:
+    """The drug classes the stay's bleed hold rules out at ``at`` (Issue #4457; ``None``: at
+    discharge): the hold's classes once it took effect, else none. The one reader of the hold: a
+    complication's treatment of such a class is blocked and recorded as withheld
+    (``complication_handlers.treatment``), the stroke plan starts none of its agents in the stay or
+    at discharge, and the discharge leaves a home medication of such a class off with the hold's
+    reason. No anticoagulant or antiplatelet is given for the rest of the stay and the decision is
+    left to the follow-up: a modelling choice (the source read for the hold, the 2022 AHA/ASA
+    intracerebral hemorrhage guideline, is limited to spontaneous hemorrhage; see
+    ``complication_actions.yaml`` ``hold_antithrombotics``). Draws nothing."""
+    held = hold.classes if hold is not None and (at is None or hold.at <= at) else frozenset()
+    count("complication.stay_bleed_hold.rules_out", when=bool(held))
+    return held
 
 
 def complication_stopped_antibiotic_classes(orders: Iterable[Order]) -> tuple[frozenset[str], frozenset[str]]:

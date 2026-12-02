@@ -9,9 +9,31 @@ CIF; it generates nothing.
 from __future__ import annotations
 
 from dataclasses import dataclass
+from datetime import datetime
 from typing import Any
 
-__all__ = ["ComplicationDischargeEffects"]
+__all__ = ["ComplicationDischargeEffects", "StayBleedHold"]
+
+
+@dataclass(frozen=True)
+class StayBleedHold:
+    """The stay's hold of antithrombotics for an intracranial bleed (Issue #4457), recorded once,
+    by the first stop whose action keeps its hold at discharge (``complication_actions.yaml``
+    ``stop_actions.<action>.discharge_hold``: the hemorrhagic transformation's
+    ``hold_antithrombotics``), whether a complication or a course archetype's stop wrote it and
+    whether or not a running order was there to hold. Not stored in CIF.
+
+    Attributes:
+        stop_action: the key of the stop action.
+        at: the time the hold takes effect (the time of the action's stop markers).
+        classes: the drug classes it holds (the action's ``classes``).
+        discharge_reason: the ``order_intent`` phrase of the action's ``discharge_hold``.
+    """
+
+    stop_action: str
+    at: datetime
+    classes: frozenset[str]
+    discharge_reason: str
 
 
 @dataclass(frozen=True)
@@ -37,6 +59,10 @@ class ComplicationDischargeEffects:
             hold is kept at discharge (Issue #4337: an intracranial bleed's hold, the stop
             action's ``discharge_hold``), in marker order: a home medication among them is left off
             the discharge prescription and logged with the reason instead of being resumed.
+        bleed_hold: the stay's hold of antithrombotics for an intracranial bleed (Issue #4457),
+            ``None`` without one: the stroke plan prescribes no antithrombotic at discharge and a
+            home medication of its classes is left off with its reason, even when no order was
+            there to hold.
     """
 
     extra_specs: tuple[dict[str, Any], ...] = ()
@@ -45,10 +71,12 @@ class ComplicationDischargeEffects:
     held_anticoagulants: tuple[str, ...] = ()
     held_antithrombotics: tuple[str, ...] = ()
     discharge_held: tuple[tuple[str, str], ...] = ()
+    bleed_hold: StayBleedHold | None = None
 
     def combined_with(self, other: ComplicationDischargeEffects) -> ComplicationDischargeEffects:
         """These effects followed by ``other``'s: the entries and held drugs of ``other``
-        after these (a held drug already named is not repeated), the class sets united."""
+        after these (a held drug already named is not repeated), the class sets united, the
+        stay's bleed hold of these, else of ``other``."""
         return ComplicationDischargeEffects(
             extra_specs=self.extra_specs + other.extra_specs,
             excluded_classes=self.excluded_classes | other.excluded_classes,
@@ -59,4 +87,5 @@ class ComplicationDischargeEffects:
             + tuple(name for name in other.held_antithrombotics if name not in self.held_antithrombotics),
             discharge_held=self.discharge_held
             + tuple(pair for pair in other.discharge_held if pair[0] not in {n for n, _ in self.discharge_held}),
+            bleed_hold=self.bleed_hold or other.bleed_hold,
         )

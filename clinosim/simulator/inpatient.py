@@ -123,6 +123,7 @@ from clinosim.types.clinical import (
     ConditionEvent,
     PhysiologicalState,
 )
+from clinosim.types.complication_discharge import StayBleedHold
 from clinosim.types.config import HealthcareSystemConfig, SimulatorConfig
 from clinosim.types.diagnosis import DifferentialDiagnosis
 from clinosim.types.encounter import (
@@ -458,6 +459,7 @@ def _finalize_discharge(
     discharge_time: datetime | None = None,
     lab_results: list[OrderResult] | None = None,
     administrations: list[MedicationAdministration] | None = None,
+    bleed_hold: StayBleedHold | None = None,
 ) -> Any:
     """Build the discharge prescription + populate discharge-related
     ``encounter`` fields (physicians, admit source, disposition,
@@ -514,6 +516,8 @@ def _finalize_discharge(
                 active_drugs=active_medications(
                     patient, [o.display_name for o in all_orders if o.order_type == OrderType.MEDICATION]
                 ),
+                # Issue #4457: the stay's intracranial-bleed hold, also when it held no order.
+                bleed_hold=bleed_hold,
             ),
             # Issue #4176: the stay's results, read for the creatinine clearance
             # at discharge as the inpatient antibiotic dose reads them.
@@ -1399,6 +1403,7 @@ def _record_discharge(
         discharge_time=planned_discharge,
         lab_results=all_lab_results,
         administrations=all_mars,
+        bleed_hold=loop_result.bleed_hold,
     )
 
     # Issue #4430: the doses of the discharge day up to the discharge (the day
