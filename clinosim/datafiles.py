@@ -17,16 +17,18 @@ This module imports nothing from clinosim, so every layer may use it.
 
 from __future__ import annotations
 
+import datetime
 from collections.abc import Iterable, Iterator, Mapping
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 
 import yaml
-from pydantic import BaseModel, ValidationError
+from pydantic import BaseModel, ConfigDict, ValidationError
 
 __all__ = [
     "DATA_KINDS",
     "PLANNED_KEY",
+    "DataSource",
     "data_metadata",
     "load_data_yaml",
     "load_validated_yaml",
@@ -53,6 +55,36 @@ DATA_KINDS = frozenset(
 )
 
 
+class DataSource(BaseModel):
+    """One entry of a data file's optional ``metadata.sources`` list: where the
+    file's values were read (file-level provenance, never a path to one value)."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    id: str
+    kind: Literal["guideline", "label", "statistic", "paper", "terminology", "other"]
+    title: str
+    version: str | None = None
+    read_on: datetime.date | None = None
+    url: str | None = None
+
+
+def _check_sources(meta: dict[str, Any], path: Path) -> None:
+    """Validate ``metadata.sources`` when present: a list of ``DataSource`` with
+    unique ids. A failure raises ``ValueError`` naming the file."""
+    if "sources" not in meta:
+        return
+    sources = meta["sources"]
+    try:
+        if not isinstance(sources, list):
+            raise ValueError("metadata.sources must be a list")
+        ids = [DataSource.model_validate(entry).id for entry in sources]
+        if len(set(ids)) != len(ids):
+            raise ValueError("metadata.sources ids must be unique")
+    except (ValidationError, ValueError) as exc:
+        raise ValueError(f"invalid metadata.sources in {path}: {exc}") from exc
+
+
 def _parse(path: Path) -> Any:
     with open(path, encoding="utf-8") as f:
         return yaml.safe_load(f)
@@ -63,6 +95,8 @@ def load_data_yaml(path: Path) -> dict[str, Any]:
     (``{}`` for an empty file); ``FileNotFoundError`` when it does not exist."""
     data = _parse(path) or {}
     if isinstance(data, dict) and "metadata" in data:
+        if isinstance(data["metadata"], dict):
+            _check_sources(data["metadata"], path)
         return {k: v for k, v in data.items() if k != "metadata"}
     return data
 
@@ -83,10 +117,15 @@ def load_validated_yaml(path: Path, model: type[BaseModel]) -> dict[str, Any]:
 
 
 def data_metadata(path: Path) -> dict[str, Any]:
-    """The ``metadata`` header of the data YAML at ``path`` (``{}`` when absent)."""
+    """The ``metadata`` header of the data YAML at ``path`` (``{}`` when absent).
+    An optional ``sources`` list is validated (``DataSource``); an invalid one
+    raises ``ValueError`` naming the file."""
     data = _parse(path) or {}
     meta = data.get("metadata") if isinstance(data, dict) else None
-    return dict(meta) if isinstance(meta, dict) else {}
+    if not isinstance(meta, dict):
+        return {}
+    _check_sources(meta, path)
+    return dict(meta)
 
 
 PLANNED_KEY = "planned"

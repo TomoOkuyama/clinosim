@@ -47,13 +47,33 @@ metadata:
   name: anthropometric_reference
   description: Reference height / weight / BMI / head-circumference for FHIR anthropometric Observations.
   sources:
-    - "WHO Child Growth Standards (0-5 y): https://www.who.int/tools/child-growth-standards"
-    - "CDC Growth Charts (2-20 y, US, 2000): https://www.cdc.gov/growthcharts/cdc_charts.htm"
-    - "MHLW 乳幼児身体発育調査 2010 (JP < 6 y): https://www.mhlw.go.jp/toukei/list/73-22.html"
-    - "文部科学省 学校保健統計調査 令和4年度 (JP 6-17 y): https://www.mext.go.jp/b_menu/toukei/chousa05/hoken/"
-    - "WHO Child Growth Standards LMS tables (length/height, weight, head circumference for age; S ≈ CV): https://www.who.int/tools/child-growth-standards/standards"
-    - "CDC 2000 growth charts LMS data files (statage, wtage): https://www.cdc.gov/growthcharts/percentile_data_files.htm"
-    - "de Onis M et al. Measurement and standardization protocols for anthropometry used in the construction of a new international growth reference. Food Nutr Bull 2004;25(1 Suppl):S27-36"
+    - id: who-child-growth-standards
+      kind: statistic
+      title: WHO Child Growth Standards (0-5 y)
+      url: https://www.who.int/tools/child-growth-standards
+    - id: cdc-growth-charts-2000
+      kind: statistic
+      title: CDC Growth Charts (2-20 y, US, 2000)
+      url: https://www.cdc.gov/growthcharts/cdc_charts.htm
+    - id: mhlw-infant-growth-2010
+      kind: statistic
+      title: MHLW 乳幼児身体発育調査 2010 (JP < 6 y)
+      url: https://www.mhlw.go.jp/toukei/list/73-22.html
+    - id: mext-school-health-2022
+      kind: statistic
+      title: 文部科学省 学校保健統計調査 令和4年度 (JP 6-17 y)
+      url: https://www.mext.go.jp/b_menu/toukei/chousa05/hoken/
+    - id: who-growth-lms-tables
+      kind: statistic
+      title: WHO Child Growth Standards LMS tables (length/height, weight, head circumference for age; S ≈ CV)
+      url: https://www.who.int/tools/child-growth-standards/standards
+    - id: cdc-2000-lms-files
+      kind: statistic
+      title: CDC 2000 growth charts LMS data files (statage, wtage)
+      url: https://www.cdc.gov/growthcharts/percentile_data_files.htm
+    - id: de-onis-2004
+      kind: paper
+      title: de Onis M et al. Measurement and standardization protocols for anthropometry used in the construction of a new international growth reference. Food Nutr Bull 2004;25(1 Suppl):S27-36
 
 # Physiological clamps applied to every emitted value (defence against
 # outlier profiles / floating-point noise). Values outside these bounds

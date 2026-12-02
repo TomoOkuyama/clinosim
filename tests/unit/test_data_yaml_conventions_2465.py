@@ -130,3 +130,58 @@ def test_no_language_suffixed_key_in_any_data_yaml() -> None:
         _rel(p): keys for p in sorted(_ROOT.rglob("*.yaml")) if (keys := _language_suffixed_keys(load_data_yaml(p)))
     }
     assert not offenders, offenders
+
+
+# --- metadata.sources (Issue #4498, configuration spec §2) ---
+
+
+def _write(tmp_path: Path, sources: str) -> Path:
+    path = tmp_path / "f.yaml"
+    path.write_text(f"metadata:\n  kind: reference\n  sources:\n{sources}\nx: 1\n", encoding="utf-8")
+    return path
+
+
+_GOOD = (
+    "    - {id: a, kind: guideline, title: T, version: '2020', read_on: 2026-12-01, url: 'https://x'}\n"
+    "    - {id: b, kind: other, title: U}"
+)
+
+
+def test_valid_sources_load(tmp_path: Path) -> None:
+    path = _write(tmp_path, _GOOD)
+    assert [s["id"] for s in data_metadata(path)["sources"]] == ["a", "b"]
+    assert load_data_yaml(path) == {"x": 1}
+
+
+@pytest.mark.parametrize(
+    "sources",
+    [
+        "    - {id: a, kind: guideline, title: T, page: 3}",  # unknown key
+        "    - {id: a, kind: blog, title: T}",  # kind outside the vocabulary
+        "    - {id: a, kind: paper}",  # missing title
+        "    - free text",  # the old free-text list form
+        "    - {id: a, kind: paper, title: T}\n    - {id: a, kind: paper, title: U}",  # duplicate id
+    ],
+)
+def test_invalid_sources_fail_naming_the_file(tmp_path: Path, sources: str) -> None:
+    path = _write(tmp_path, sources)
+    for read in (data_metadata, load_data_yaml):
+        with pytest.raises(ValueError, match="f.yaml"):
+            read(path)
+
+
+def test_free_text_source_stays_accepted(tmp_path: Path) -> None:
+    path = tmp_path / "f.yaml"
+    path.write_text("metadata:\n  kind: reference\n  source: clinosim\nx: 1\n", encoding="utf-8")
+    assert data_metadata(path)["source"] == "clinosim"
+
+
+def test_every_data_yaml_under_clinosim_has_valid_sources() -> None:
+    for path in sorted(_ROOT.rglob("*.yaml")):
+        data_metadata(path)
+
+
+def test_anthropometric_reference_sources_are_converted() -> None:
+    meta = data_metadata(_ROOT / "modules/population/reference_data/anthropometric_reference.yaml")
+    assert len(meta["sources"]) == 7
+    assert all(isinstance(s, dict) for s in meta["sources"])
