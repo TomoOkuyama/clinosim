@@ -1405,10 +1405,9 @@ def _build_discharge_rx_dosage(
     authored_text = localized({"ja": dose_text_ja, "en": dose_text_en}, lang_for(country))
     # Issue #2991: a per-kg / per-m² dose is prescribed as the amount to give.
     from clinosim.modules.order.engine import parse_dose_string
+    from clinosim.modules.order.frequency import frequency_in_text, resolve_timing_repeat
     from clinosim.modules.output.fhir_r4.lib.dosage import (
-        frequency_in_text,
         prescribed_absolute_dose,
-        resolve_timing_repeat,
         with_absolute_dose,
     )
 

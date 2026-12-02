@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from clinosim.modules.output.fhir_r4.lib.dosage import resolve_timing_repeat
+from clinosim.modules.order.frequency import resolve_timing_repeat
 
 pytestmark = pytest.mark.unit
 
@@ -30,7 +30,7 @@ def test_the_label_resolves_to_a_timing(label: str, repeat: dict, prn: bool) -> 
 
 
 def test_a_frequency_written_in_the_dose_text_is_used() -> None:
-    from clinosim.modules.output.fhir_r4.lib.dosage import frequency_in_text
+    from clinosim.modules.order.frequency import frequency_in_text
 
     assert frequency_in_text("70mg PO weekly") == "weekly"
     assert frequency_in_text("5mg PO q4-6h PRN") == "q4-6h PRN"

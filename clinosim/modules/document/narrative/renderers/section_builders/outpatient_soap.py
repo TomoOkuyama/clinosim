@@ -732,7 +732,7 @@ def _treating_medications(code: str, med_rows: list[Any], med_names: list[str]) 
     three-character block), leaving out the as-needed ones, which are no
     continued therapy of the problem (the predicate of #3878)."""
     from clinosim.locale.loaders.clinical import load_chronic_medications
-    from clinosim.modules.output.fhir_r4.lib.dosage import is_as_needed_frequency
+    from clinosim.modules.order.frequency import is_as_needed_frequency
 
     table = load_chronic_medications()
     entry = table.get(code) or table.get(code.split(".")[0]) or {}
@@ -1811,7 +1811,7 @@ def _compose_medication_changes_line(ctx: NarrativeContext) -> str:
     # Issue #3878: an as-needed drug (a rescue inhaler) is not re-prescribed at
     # each visit (the simulator leaves it off the outpatient prescription, the
     # same predicate), so its absence is no change to report.
-    from clinosim.modules.output.fhir_r4.lib.dosage import is_as_needed_frequency
+    from clinosim.modules.order.frequency import is_as_needed_frequency
 
     home = {
         _med_key(m): m

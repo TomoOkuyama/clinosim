@@ -955,7 +955,7 @@ def _renewal_prescription(
             # Issue #2613: any as-needed frequency, as the prescription timing
             # reads it; the note's medication comparison shares the predicate
             # (Issue #3878).
-            from clinosim.modules.output.fhir_r4.lib.dosage import is_as_needed_frequency
+            from clinosim.modules.order.frequency import is_as_needed_frequency
 
             return is_as_needed_frequency(getattr(med, "frequency", ""))
 
