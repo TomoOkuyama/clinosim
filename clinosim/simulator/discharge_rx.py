@@ -970,14 +970,18 @@ def _dose_for_renal(state: _DischargeDraft, discharge_time: datetime) -> None:
     its source (Issue #4285): a continued home medication, the stroke plan's
     anticoagulant and a protocol entry alike, so a Japanese home apixaban or
     warfarin below the inserts' clearance limit is withheld and logged; no
-    other drug is substituted. Without the stay's results, or for a minor,
-    nothing changes. Draws nothing."""
+    other drug is substituted. An item that treats venous thromboembolism (the
+    stay or a chronic condition, ``treats_venous_thromboembolism``) meets the
+    stricter limit of that indication (the Japanese apixaban and rivaroxaban
+    inserts, the US rivaroxaban label). Without the stay's results, or for a
+    minor, nothing changes. Draws nothing."""
     from clinosim.modules._shared import DISCHARGE_RENAL_WITHHOLD_RULE
     from clinosim.modules.order.engine import parse_dose_string
     from clinosim.modules.renal.renal_antibiotic_dose import (
         creatinine_clearance,
         discharge_renal_dose,
         has_discharge_band,
+        treats_venous_thromboembolism,
     )
 
     renal = state.renal
@@ -993,11 +997,12 @@ def _dose_for_renal(state: _DischargeDraft, discharge_time: datetime) -> None:
     crcl = creatinine_clearance(state.patient, state.encounter_id, state.admission_time, discharge_time, renal)
     if crcl is None:
         return
+    vte = treats_venous_thromboembolism(state.patient, state.disease_id)
     for item in banded:
         drug_id = str(item.get("drug_id") or _dedup_key(item["drug_name"]))
         dose = str(item.get("dose") or "")
         per_day = parse_dose_string(f"{dose} {item.get('frequency') or ''}".strip()).get("frequency_per_day")
-        decision = discharge_renal_dose(drug_id, renal.country, dose, per_day, crcl)
+        decision = discharge_renal_dose(drug_id, renal.country, dose, per_day, crcl, vte=vte)
         if decision is None:
             continue
         count("renal.discharge_dose.clearance_recorded")

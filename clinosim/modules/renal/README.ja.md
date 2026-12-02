@@ -62,9 +62,10 @@ from clinosim.modules.renal.renal_antibiotic_dose import (
     apply_renal_dose,              # (order, patient, admission_time, at, context) -> None — オーダーをその場で書き換える
     DischargeRenalDose,            # (withhold, dose, adjusted) — 退院処方の項目への腎機能による判断 (Issue #4176)
     has_discharge_band,            # (drug_id, country) -> bool — 経口の退院時区分がある薬剤か
-    discharge_renal_dose,          # (drug_id, country, dose, per_day, crcl) -> DischargeRenalDose または None
+    discharge_renal_dose,          # (drug_id, country, dose, per_day, crcl, *, vte=False) -> DischargeRenalDose または None
+    treats_venous_thromboembolism, # (patient, disease_id="") -> bool — 抗凝固薬が静脈血栓塞栓症を対象とし、vte_withhold_max_crcl を適用するかどうか (Issue #4285)
     OralRenalDose,                 # (decision, crcl) — 持参薬の入院時オーダーに対する経口区分の判断 (Issue #4319)
-    oral_renal_dose_at_placement,  # (drug_id, dose, per_day, patient, encounter_id, admission_time, first_dose_at, context) -> OralRenalDose または None — 退院処方の項目と同じ区分を、オーダーを出す時点で判断する
+    oral_renal_dose_at_placement,  # (drug_id, dose, per_day, patient, encounter_id, admission_time, first_dose_at, context, disease_id="") -> OralRenalDose または None — 退院処方の項目と同じ区分を、オーダーを出す時点で判断する
     oral_withhold_reason,          # () -> str — 区分が入院時に持参薬の投与を見合わせるときに記録する理由
     apply_renal_dose_at_placement, # (order, patient, admission_time, first_dose_at, context) -> bool — オーダーを出す時点の判断。初回投与までに結果の出たクレアチニン、無ければ普段のクレアチニンから (Issue #4179)
     has_renal_dose_rule,           # (order, country) -> bool — その国でその薬剤に腎機能による用量 rule がある

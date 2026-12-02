@@ -90,6 +90,7 @@ def decide_home_medication_renal_dose(
     admission_time: datetime,
     ordered_at: datetime,
     context: RenalDoseContext,
+    disease_id: str = "",
 ) -> OralRenalDose | None:
     """The renal decision on the admission order of a continued home drug
     ``drug_id`` written as ``dose`` (its text, the frequency in it or in
@@ -101,12 +102,13 @@ def decide_home_medication_renal_dose(
     decision withholds the drug, or gives the dose text to order and whether
     it was lowered. ``None`` for a drug without a band in the country or a
     patient without a clearance (a minor, no creatinine): the order keeps its
-    dose. Draws nothing."""
+    dose. ``disease_id`` is the stay's: a venous thromboembolism stay applies
+    that indication's limit (Issue #4285). Draws nothing."""
     from clinosim.modules.order.engine import parse_dose_string
 
     per_day = parse_dose_string(f"{dose} {frequency}".strip()).get("frequency_per_day")
     return oral_renal_dose_at_placement(
-        drug_id, dose, per_day, patient, encounter_id, admission_time, ordered_at, context
+        drug_id, dose, per_day, patient, encounter_id, admission_time, ordered_at, context, disease_id
     )
 
 

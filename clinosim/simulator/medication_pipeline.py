@@ -408,6 +408,7 @@ def _generate_home_medication_orders(
                 admission_time,
                 admission_time + timedelta(minutes=60),
                 RenalDoseContext([], country_key, _home_creatinine()),
+                disease_id,
             )
             if has_discharge_band(med_key, country_key)
             else None
