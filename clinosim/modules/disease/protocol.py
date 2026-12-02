@@ -942,6 +942,7 @@ class DiseaseProtocol(BaseModel):
                 )
         _validate_treatment_start_keys(self.disease_id, self.course_archetypes)
         _validate_complication_treatments(self.disease_id, self.course_archetypes)
+        _validate_archetype_stop_actions(self.disease_id, self.course_archetypes)
         if self.antithrombotic_plan is not None:
             _validate_antithrombotic_plan(self.disease_id, self.antithrombotic_plan, self.drugs, self.severity)
         return self
@@ -1036,6 +1037,28 @@ def _validate_complication_treatments(disease_id: str, course_archetypes: dict[s
         raise ValueError(
             f"{disease_id}: a complication_treatment block names exactly `complication` and a "
             f"non-empty `actions` list of treatment action keys; invalid: {', '.join(offenders)}"
+        )
+
+
+def _validate_archetype_stop_actions(disease_id: str, course_archetypes: dict[str, Any]) -> None:
+    """Every ``course_archetypes.<name>.treatment_modifications.day_N.stop_action`` (Issue
+    #4429) is a stop action key, a string, beside a non-empty ``stop`` list whose markers
+    it names; without the list it would hold nothing. That the key is a stop action of the
+    complication handlers (``complication_actions.yaml`` ``stop_actions``) is checked by the
+    daily loop when it writes the markers and by a guard test over every protocol."""
+    offenders: list[str] = []
+    for arch_name, arch in course_archetypes.items():
+        mods = (arch or {}).get("treatment_modifications") if isinstance(arch, dict) else None
+        for day, mod in (mods or {}).items():
+            if not isinstance(mod, dict) or "stop_action" not in mod:
+                continue
+            action, stop = mod["stop_action"], mod.get("stop")
+            if not isinstance(action, str) or not action or not isinstance(stop, list) or not stop:
+                offenders.append(f"{arch_name}.{day}.stop_action")
+    if offenders:
+        raise ValueError(
+            f"{disease_id}: a stop_action names one stop action key beside a non-empty `stop` "
+            f"list; invalid: {', '.join(offenders)}"
         )
 
 

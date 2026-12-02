@@ -947,9 +947,20 @@ def _add_archetype_workup(stay: _Stay, run: _Run, day: int, mod: dict) -> None:
 
 
 def _stop_archetype_medications(stay: _Stay, run: _Run, day: int, mod: dict) -> None:
+    """The day's ``stop`` entries of the archetype as stop markers. Issue #4429: a
+    ``stop_action`` beside the list names the complication stop action the stop is (the
+    sudden decline of a cerebral infarction is the hemorrhagic transformation's
+    ``hold_antithrombotics``); each marker carries it (``Order.stop_action``), so the
+    discharge reads the hold as that action's. Draws nothing."""
     from clinosim.locale.free_text import localize_drug_name
 
     encounter_id = stay.encounter_id
+    stop_action = str(mod.get("stop_action") or "")
+    if stop_action:
+        from clinosim.modules.clinical_course.complication_actions import complication_action_rules
+
+        if stop_action not in complication_action_rules().stop_actions:
+            raise ValueError(f"an archetype stop names {stop_action!r}, which is not a stop action")
     for stop_idx, drug_name in enumerate(mod.get("stop", [])):
         # Issue #3596: ``stop`` is not keyed by country, so it can name a drug
         # this stay never ordered (cefmetazole in a US stay); only a drug
@@ -958,12 +969,14 @@ def _stop_archetype_medications(stay: _Stay, run: _Run, day: int, mod: dict) -> 
         if stopped is None:
             continue
         count("stop_marker.archetype_stop.written")
+        count("stop_marker.archetype_stop.stop_action", when=bool(stop_action))
         run.orders.append(
             stop_marker_order(
                 drug_name,
                 # Issue #4180: the typed stop event (the running order it stops, why).
                 stops_order_id=stopped.order_id,
                 stop_reason=STOP_REASON_ARCHETYPE_SWITCH,
+                stop_action=stop_action,
                 encounter_id=encounter_id,
                 day=day,
                 label=str(stop_idx),

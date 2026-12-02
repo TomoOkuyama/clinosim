@@ -373,7 +373,9 @@ class Order:
     # Issue #4337: the complication stop action (a key of
     # ``complication_actions.yaml`` ``stop_actions``, e.g.
     # ``hold_antithrombotics``) whose stop marker this is, written only by
-    # ``stop_marker.stop_marker_order``; ``""`` on every other order.
+    # ``stop_marker.stop_marker_order``: by a complication's stop, and (Issue
+    # #4429) by an archetype's stop that names the action it is
+    # (``treatment_modifications.day_N.stop_action``); ``""`` on every other order.
     # Simulator-internal: the discharge reads it in the same run, and the CIF
     # writer does not write it (``output.cif_writer.cif_record_dict``).
     stop_action: str = ""
