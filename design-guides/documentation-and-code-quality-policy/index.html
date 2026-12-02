@@ -2912,6 +2912,8 @@ validated at load against every identifier it references:</p>
 <li>epidemiology and calibration values a domain expert tunes against
   published statistics — prevalence, incidence, rates, distributions;</li>
 <li>any value that differs by country.</li>
+<li>measured-value cut-offs, doses, age tiers and criteria that a guideline,
+  label or statistic states, with the source in the file's <code>metadata</code>.</li>
 </ul>
 <p><strong>Python</strong> — constants of an algorithm, in a private module next to the
 code that reads them:</p>
@@ -2920,7 +2922,9 @@ code that reads them:</p>
   meaning is the formula itself (changing one without the formula makes no
   sense);</li>
 <li>RNG salts and seed offsets;</li>
-<li>the fallback default of a YAML key (the YAML value wins);</li>
+<li>the fallback default of a YAML key (the YAML value wins), kept in
+  <code>_&lt;topic&gt;_defaults.py</code> or in the model default, never in both and never
+  restated by <code>.get(key, default)</code>;</li>
 <li>enums, dictionary keys and format strings.</li>
 </ul>
 <p>Python keeps these type-checked, navigable by name and documented where
