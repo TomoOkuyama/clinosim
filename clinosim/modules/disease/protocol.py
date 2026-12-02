@@ -939,6 +939,11 @@ class DiseaseProtocol(BaseModel):
     # discharge_instructions.  Optional default = None so existing disease YAMLs without
     # a narrative: block continue to validate without error.
     narrative: NarrativeSpec | None = None
+    # Issue #4482: authored data for behavior that is intended but not yet
+    # modelled, at the path it will have once modelled (configuration spec §2).
+    # Accepted and reported (``clinosim.datafiles.planned_keys``), never read by
+    # generation, and left out of ``model_dump()``.
+    planned: dict[str, Any] = Field(default_factory=dict, exclude=True)
 
     @model_validator(mode="after")
     def _course_archetypes_and_modifiers_are_wired(self) -> DiseaseProtocol:

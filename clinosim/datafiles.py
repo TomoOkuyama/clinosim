@@ -7,18 +7,33 @@ returns the block. The codes layer, the locale layer and module reference
 data all read through these functions, so the header rule is applied the
 same way everywhere. Callers keep their own caches.
 
+A protocol may hold a ``planned:`` block: authored data for behavior that is
+intended but not yet modelled (configuration spec §2). Its typed model accepts
+the block, ``planned_keys`` / ``planned_keys_report`` list what it holds, and
+no generator reads it; this module is the only one that names the key.
+
 This module imports nothing from clinosim, so every layer may use it.
 """
 
 from __future__ import annotations
 
+from collections.abc import Iterable, Iterator, Mapping
 from pathlib import Path
 from typing import Any
 
 import yaml
 from pydantic import BaseModel, ValidationError
 
-__all__ = ["DATA_KINDS", "data_metadata", "load_data_yaml", "load_validated_yaml"]
+__all__ = [
+    "DATA_KINDS",
+    "PLANNED_KEY",
+    "data_metadata",
+    "load_data_yaml",
+    "load_validated_yaml",
+    "planned_keys",
+    "planned_keys_report",
+    "without_planned",
+]
 
 # The kinds of data file (spec §3.2).
 DATA_KINDS = frozenset(
@@ -72,3 +87,50 @@ def data_metadata(path: Path) -> dict[str, Any]:
     data = _parse(path) or {}
     meta = data.get("metadata") if isinstance(data, dict) else None
     return dict(meta) if isinstance(meta, dict) else {}
+
+
+PLANNED_KEY = "planned"
+"""Top-level key of the block that holds intended-but-unmodelled data (Issue #4482).
+Its content mirrors the path the data will have once modelled, e.g.
+``planned: {order_protocols: {trigger_orders: [...]}}``."""
+
+
+def _leaf_paths(block: Mapping[Any, Any], prefix: str) -> Iterator[str]:
+    for key, value in block.items():
+        path = f"{prefix}.{key}" if prefix else str(key)
+        if isinstance(value, Mapping) and value:
+            yield from _leaf_paths(value, path)
+        else:
+            yield path
+
+
+def planned_keys(data: Mapping[str, Any]) -> list[str]:
+    """Dotted paths of the leaves under the ``planned:`` block of loaded data, in
+    document order (``[]`` without the block). A leaf is a value that is not a
+    non-empty mapping: a list (e.g. ``order_protocols.trigger_orders``) is one
+    leaf. ``TypeError`` when the block is not a mapping."""
+    if PLANNED_KEY not in data:
+        return []
+    block = data[PLANNED_KEY]
+    if not isinstance(block, Mapping):
+        raise TypeError(f"{PLANNED_KEY}: expected a mapping, got {type(block).__name__}")
+    return list(_leaf_paths(block, ""))
+
+
+def planned_keys_report(paths: Iterable[Path]) -> dict[str, list[str]]:
+    """``planned_keys`` of each data YAML in ``paths``, keyed by ``str(path)``;
+    files without a ``planned:`` block are left out (Issue #4482)."""
+    report: dict[str, list[str]] = {}
+    for path in paths:
+        keys = planned_keys(load_data_yaml(path))
+        if keys:
+            report[str(path)] = keys
+    return report
+
+
+def without_planned(data: dict[str, Any]) -> dict[str, Any]:
+    """``data`` without its ``planned:`` block, for a loader that hands the raw
+    content to generation (a copy; ``data`` itself when it has no block)."""
+    if PLANNED_KEY not in data:
+        return data
+    return {k: v for k, v in data.items() if k != PLANNED_KEY}
