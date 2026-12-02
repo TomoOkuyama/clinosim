@@ -13,6 +13,7 @@ from datetime import date, datetime, timedelta
 from typing import Any
 
 from clinosim import log as sim_log
+from clinosim.age_bands import age_in_years
 from clinosim.fired_counters import count
 from clinosim.modules.population.pediatric_anthropometry import (
     pediatric_snapshot_profile as _peds_snapshot_profile,
@@ -91,7 +92,7 @@ def _apply_baby_snapshot_anthropometry(
             return
     if snap_d < dob_d:
         return
-    age = snap_d.year - dob_d.year - ((snap_d.month, snap_d.day) < (dob_d.month, dob_d.day))
+    age = age_in_years(dob_d, snap_d)
     patient_dict["age"] = age
     if age >= _peds_upper_age():
         return

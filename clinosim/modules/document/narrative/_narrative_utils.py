@@ -26,6 +26,7 @@ from functools import cache
 from pathlib import Path
 from typing import Any
 
+from clinosim.age_bands import age_in_years
 from clinosim.codes.hl7_encounter import DischargeDisposition
 from clinosim.modules._shared import get_attr_or_key as _o
 from clinosim.modules.document.reference_data_loaders import CcPeConsistencyKeywords
@@ -355,11 +356,8 @@ def _age_at(ctx: NarrativeContext) -> int | None:
     if dates is None:
         return static_age
     dob, ref = dates
-    try:
-        years = ref.year - dob.year - (1 if (ref.month, ref.day) < (dob.month, dob.day) else 0)
-    except (AttributeError, TypeError):
-        return static_age
-    if years < 0:
+    years = age_in_years(dob, ref)
+    if years is None or years < 0:
         return static_age
     return years
 

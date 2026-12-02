@@ -12,10 +12,12 @@ layer can use it.
 from __future__ import annotations
 
 from collections.abc import Iterable, Mapping, Sequence
-from typing import TypeVar
+from datetime import date, datetime
+from typing import TypeVar, overload
 
 __all__ = [
     "age_band_covers",
+    "age_in_years",
     "find_age_band",
     "find_age_band_or_last",
     "lookup_age_band",
@@ -93,3 +95,41 @@ def lookup_age_band(
         return default
     key = find_age_band(table, age, skip_malformed=skip_malformed)
     return default if key is None else table[key]
+
+
+def _as_date(value: date | datetime | str | None) -> date | None:
+    if isinstance(value, datetime):
+        return value.date()
+    if isinstance(value, date):
+        return value
+    if isinstance(value, str) and value:
+        try:
+            return datetime.fromisoformat(value.replace("Z", "+00:00")).date()
+        except ValueError:
+            return None
+    return None
+
+
+@overload
+def age_in_years(dob: date | datetime, at: date | datetime) -> int: ...
+
+
+@overload
+def age_in_years(dob: date | datetime | str | None, at: date | datetime | str | None) -> int | None: ...
+
+
+def age_in_years(dob: date | datetime | str | None, at: date | datetime | str | None) -> int | None:
+    """Completed years of age on ``at`` (Issue #4504): the one entry point for
+    "age on a date".
+
+    Either date may be a ``date``, a ``datetime`` (its time of day is
+    ignored) or an ISO string (a ``Z`` suffix is accepted). ``None`` when
+    either date is unknown or unparseable. A date before the date of birth
+    gives a negative number: the caller states its own fallback for that and
+    for a missing date of birth, and tests the result with ``is None`` (an age
+    of 0 is a real age).
+    """
+    born, on = _as_date(dob), _as_date(at)
+    if born is None or on is None:
+        return None
+    return on.year - born.year - ((on.month, on.day) < (born.month, born.day))

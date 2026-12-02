@@ -48,6 +48,7 @@ from datetime import date, datetime
 from functools import lru_cache
 from typing import Any
 
+from clinosim.age_bands import age_in_years
 from clinosim.countries import country_code as _country_code
 from clinosim.determinism import sha_normal
 from clinosim.modules._shared import get_attr_or_key
@@ -127,10 +128,7 @@ def _parse_date_of_birth(raw: Any) -> date | None:
 
 
 def _age_at(dob: date, when: datetime) -> int:
-    yrs = when.year - dob.year
-    if (when.month, when.day) < (dob.month, dob.day):
-        yrs -= 1
-    return max(0, yrs)
+    return max(0, age_in_years(dob, when))
 
 
 def _age_in_months(dob: date, when: datetime) -> float:

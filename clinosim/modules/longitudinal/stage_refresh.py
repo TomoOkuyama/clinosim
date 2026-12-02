@@ -20,6 +20,7 @@ from typing import Any
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
+from clinosim.age_bands import age_in_years
 from clinosim.datafiles import load_data_yaml
 from clinosim.timeutil import parse_iso_datetime
 
@@ -94,7 +95,7 @@ def _age_at(patient: Any, at: datetime) -> int | None:
     stored age)."""
     dob = _get(patient, "date_of_birth", None)
     if dob is not None and hasattr(dob, "year"):
-        return int(at.year - dob.year - ((at.month, at.day) < (dob.month, dob.day)))
+        return age_in_years(dob, at)
     age = _get(patient, "age", None)
     return int(age) if isinstance(age, (int, float)) else None
 

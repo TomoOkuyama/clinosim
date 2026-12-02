@@ -11,6 +11,7 @@ from __future__ import annotations
 
 from datetime import date
 
+from clinosim.age_bands import age_in_years
 from clinosim.country_profile import register_implementation
 from clinosim.fired_counters import count
 from clinosim.locale.loader import load_identity_config
@@ -18,10 +19,7 @@ from clinosim.locale.loader import load_identity_config
 
 def age_on(dob: date, when: date) -> int:
     """Age in whole years on `when` (birthday-adjusted, standard convention)."""
-    years = when.year - dob.year
-    if (when.month, when.day) < (dob.month, dob.day):
-        years -= 1
-    return years
+    return age_in_years(dob, when)
 
 
 def age_gate_config(country: str) -> dict[str, int]:

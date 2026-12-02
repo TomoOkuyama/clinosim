@@ -17,6 +17,7 @@ from __future__ import annotations
 
 from typing import Any
 
+from clinosim.age_bands import age_in_years
 from clinosim.locale.i18n import t
 from clinosim.modules._shared import get_attr_or_key as _get
 
@@ -91,10 +92,8 @@ def _render_patient_demographics(patient: Any, lang: str, encounter: Any = None)
                     ref_date = _adm.date()
                 else:
                     ref_date = _adm
-                _computed = (
-                    ref_date.year - dob.year - (1 if (ref_date.month, ref_date.day) < (dob.month, dob.day) else 0)
-                )
-                if _computed >= 0:
+                _computed = age_in_years(dob, ref_date)
+                if _computed is not None and _computed >= 0:
                     age = _computed
             except (AttributeError, TypeError, ValueError):
                 pass
