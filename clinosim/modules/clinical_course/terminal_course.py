@@ -35,11 +35,13 @@ from clinosim.modules.clinical_course._clinical_course_thresholds import (
 from clinosim.modules.critical_care.oxygen_course import OxygenCourse, oxygen_course_rules, round_oxygen_flow
 from clinosim.modules.critical_care.oxygen_therapy import o2_for, o2_target, spo2_on_oxygen
 from clinosim.modules.observation.avpu import avpu_from_state
+from clinosim.modules.observation.microbiology import specimen_for_order
 from clinosim.modules.observation.pediatric_ranges import age_in_completed_months
 from clinosim.modules.physiology.engine import derive_observed_vitals
 from clinosim.seeding import terminal_course_seed
 from clinosim.types.clinical import PhysiologicalState
 from clinosim.types.encounter import Order, OrderResult, OrderStatus, OrderType, VitalSignRecord
+from clinosim.types.microbiology import MicrobiologyResult
 from clinosim.types.patient import PatientProfile
 
 # A recovering note does not belong to the final hours.
@@ -210,3 +212,29 @@ def drop_orders_after_death(orders: list[Order], death_time: datetime) -> None:
     an evening admission has them dated after the death (the midnight after the
     last hospital day). Draws nothing: runs after the day's draws."""
     orders[:] = [o for o in orders if o.ordered_datetime <= death_time]
+
+
+def drop_cultures_after_death(
+    orders: list[Order], microbiology: list[MicrobiologyResult], death_time: datetime
+) -> None:
+    """Issue #4420: no culture is reported after the patient died.
+
+    A culture is reported two or three days after its collection, so one
+    drawn on the last days of a stay that ends in death would be reported
+    after the death. As for a lab result (``drop_results_after_death``), a
+    culture whose report is timed after ``death_time`` is removed from
+    ``microbiology`` and the culture orders of its draw (its specimen, ordered
+    at its collection time) are cancelled. Draws nothing: the cultures were
+    drawn per culture sub-seed before. Counts ``microbiology.after_death.dropped``."""
+    dropped = [m for m in microbiology if m.reported_datetime is not None and m.reported_datetime > death_time]
+    if not dropped:
+        return
+    count("microbiology.after_death.dropped", len(dropped))
+    late = {(m.specimen, m.collected_datetime): m.encounter_id for m in dropped}
+    microbiology[:] = [m for m in microbiology if m.reported_datetime is None or m.reported_datetime <= death_time]
+    for order in orders:
+        if order.order_type != OrderType.LAB or order.status == OrderStatus.CANCELLED:
+            continue
+        enc = late.get((specimen_for_order(order.display_name), order.ordered_datetime))
+        if enc is not None and order.encounter_id in ("", enc):
+            order.status = OrderStatus.CANCELLED

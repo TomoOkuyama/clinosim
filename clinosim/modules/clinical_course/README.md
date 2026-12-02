@@ -166,6 +166,7 @@ from clinosim.modules.clinical_course.terminal_course import (  # moved from sim
     apply_terminal_course,           # (vitals, state_history, patient, *, disease_id, encounter_id, death_time, stay_oxygen=None) -> None — the final hours, on seeding.terminal_course_seed
     drop_results_after_death,        # (orders, lab_results, death_time) -> None — no lab order or result after the death (Issue #3280)
     drop_orders_after_death,         # (orders, death_time) -> None — no order of any kind after the death (Issue #4039)
+    drop_cultures_after_death,       # (orders, microbiology, death_time) -> None — no culture reported after the death, its order cancelled (Issue #4420)
 )
 from clinosim.modules.clinical_course.complication_monitoring import (  # Issue #4175; RNG-free
     record_complication_resolutions, # (occurred, entries, held, day) -> None — records resolution_day / duration_days of a declared course no longer held; counts clinical_course.complication.resolved
