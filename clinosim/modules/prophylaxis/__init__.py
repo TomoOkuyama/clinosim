@@ -20,11 +20,13 @@ for design + spec.
 from clinosim.modules.prophylaxis.engine import (
     build_dvt_prophylaxis_orders,
     dvt_prophylaxis_skip,
+    prophylaxis_ended_by_anticoagulation,
     should_skip_dvt_prophylaxis,
 )
 
 __all__ = [
     "build_dvt_prophylaxis_orders",
     "dvt_prophylaxis_skip",
+    "prophylaxis_ended_by_anticoagulation",
     "should_skip_dvt_prophylaxis",
 ]

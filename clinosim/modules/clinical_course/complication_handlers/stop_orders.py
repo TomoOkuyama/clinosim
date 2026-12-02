@@ -74,6 +74,7 @@ def complication_stop_orders(
     (``supersede.drop_doses_after_stop``), so the stay's MAR draws do not
     move. The markers are returned, not added to the stay. Draws nothing."""
     from clinosim.codes.drugs import get_drug
+    from clinosim.modules.prophylaxis import prophylaxis_ended_by_anticoagulation
     from clinosim.modules.prophylaxis.engine import dvt_regimen
 
     rules = complication_action_rules()
@@ -96,7 +97,12 @@ def complication_stop_orders(
             continue
         record = get_drug(order.drug_id) if order.drug_id else None
         held.setdefault(order.drug_id or ref, record.names.get("en", "") if record is not None else order.display_name)
-    if spec.planned_prophylaxis and ctx.dvt_prophylaxis_planned:
+    # Issue #4384: a prophylaxis a complication's anticoagulant already ended is not held.
+    if (
+        spec.planned_prophylaxis
+        and ctx.dvt_prophylaxis_planned
+        and not prophylaxis_ended_by_anticoagulation(ctx.orders, when)
+    ):
         prophylaxis = str(dvt_regimen(country_code(ctx.country))["drug"])
         if not any(same_drug(prophylaxis, key) for key in held):
             held.setdefault(prophylaxis, prophylaxis)

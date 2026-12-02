@@ -277,10 +277,15 @@ treatment_actions:
 #                              0078fb3d-3595-4ae1-a059-1d5e81c879cf, 4.1):
 #                              "contraindicated in patients with active pathological
 #                              bleeding such as peptic ulcer or intracranial
-#                              hemorrhage". The planned VTE prophylaxis is not held
-#                              here (no `planned_prophylaxis`): whether a
-#                              prophylactic dose continues after the bleed is a
-#                              separate decision that needs its own source.
+#                              hemorrhage". Issue #4384: the planned VTE
+#                              prophylaxis is held too (`planned_prophylaxis`), for
+#                              the rest of the stay: no prophylactic dose is given
+#                              from the onset on and none is ordered again. A
+#                              modelling choice: no source read gives a time at which
+#                              pharmacologic prophylaxis may start again after the
+#                              hemorrhagic transformation of an infarct (it is not a
+#                              spontaneous intracerebral hemorrhage), and no
+#                              mechanical prophylaxis is ordered.
 #   stop_offending_antibiotic  C. difficile colitis: the inciting antibiotic is
 #                              stopped. IDSA/SHEA 2017: "Discontinue therapy with
 #                              the inciting antibiotic agent(s) as soon as
@@ -323,6 +328,7 @@ stop_actions:
     stop_reason: complication_hold
   hold_antithrombotics:
     classes: [anticoagulant, antiplatelet]
+    planned_prophylaxis: true
     intent: complication_antithrombotic_hold
     stop_reason: complication_hold
     # Issue #4337: the hold of an intracranial bleed (the hemorrhagic

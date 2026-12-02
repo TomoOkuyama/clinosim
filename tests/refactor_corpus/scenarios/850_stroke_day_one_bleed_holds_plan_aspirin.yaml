@@ -9,7 +9,9 @@
 # first step runs after the bleed and starts nothing
 # (`antithrombotic_plan.step_after_bleed`); the gradual course keeps both stays
 # in hospital past day 2. The record invariant
-# `medication.stop_before_stopped_order` runs on the corpus.
+# `medication.stop_before_stopped_order` runs on the corpus. Issue #4384: the
+# bleed also holds the planned VTE prophylaxis, and the prophylaxis enricher
+# names the prophylaxis order the hold ends.
 id: stroke_day_one_bleed_holds_plan_aspirin
 disease: cerebral_infarction
 severity: moderate
@@ -17,4 +19,4 @@ archetype: gradual_deterioration
 patient: {age: 74, sex: M, chronic_conditions: [I10]}
 force_complications: [{name: hemorrhagic_transformation, day: 1}]
 expect:
-  all: [antithrombotic_plan.step_after_bleed]
+  all: [antithrombotic_plan.step_after_bleed, prophylaxis.hold_marker.named_order]

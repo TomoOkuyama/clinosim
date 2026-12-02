@@ -303,6 +303,48 @@ def _started_for_complication(orders: list[Any]) -> list[Any]:
     ]
 
 
+def prophylaxis_ended_by_anticoagulation(orders: list[Any], at: datetime) -> bool:
+    """Whether the stay's planned prophylaxis no longer runs at ``at`` because a
+    complication's therapeutic anticoagulant (:func:`_started_for_complication`)
+    was ordered at or before ``at``: :func:`build_dvt_prophylaxis_orders` ends the
+    prophylaxis at the first such order's time (or orders none when that time is
+    before the prophylaxis order), so a bleed at ``at`` has no prophylaxis to hold
+    (Issue #4384, the hold marker that named no order, Issue #4379). Counts
+    ``prophylaxis.planned_course.ended_by_anticoagulation``; draws nothing."""
+    ended = any(
+        getattr(o, "ordered_datetime", None) is not None and o.ordered_datetime <= at
+        for o in _started_for_complication(orders)
+    )
+    count("prophylaxis.planned_course.ended_by_anticoagulation", when=ended)
+    return ended
+
+
+def bleed_hold_time(orders: list[Any], drug: str) -> datetime | None:
+    """The time of the first stop marker of ``drug`` among ``orders`` whose typed
+    reason is ``complication_hold`` (a bleed's hold, written during the stay's
+    loop: ``complication_handlers.stop_orders.complication_stop_orders``), or
+    None. :func:`build_dvt_prophylaxis_orders` starts no prophylaxis order at or
+    after it: the bleed holds the prophylaxis for the rest of the stay (Issue
+    #4384; a modelling choice, no restart time is sourced). Counts
+    ``prophylaxis.bleed_hold.found``; draws nothing."""
+    from clinosim.codes.drugs import same_drug
+    from clinosim.modules.order.stop_marker import STOP_REASON_COMPLICATION_HOLD, is_stop_marker, stopped_drug
+
+    held = min(
+        (
+            o.ordered_datetime
+            for o in orders
+            if is_stop_marker(o)
+            and getattr(o, "stop_reason", None) == STOP_REASON_COMPLICATION_HOLD
+            and getattr(o, "ordered_datetime", None) is not None
+            and same_drug(stopped_drug(o), drug)
+        ),
+        default=None,
+    )
+    count("prophylaxis.bleed_hold.found", when=held is not None)
+    return held
+
+
 def dvt_prophylaxis_skip(
     *,
     patient: Any,
@@ -437,7 +479,8 @@ def build_dvt_prophylaxis_orders(
     heparin 5,000 IU SC every 12 hours. The matching MedicationAdministration rows are added by the enricher.
 
     Never raises. Returns ``[]`` when the encounter should be skipped
-    (short LOS, contraindication, therapeutic AC already on board).
+    (short LOS, contraindication, therapeutic AC already on board, or a
+    bleed that held the prophylaxis before it would start, Issue #4384).
     """
     encounters = getattr(record, "encounters", []) or []
     if not encounters:
@@ -518,6 +561,11 @@ def build_dvt_prophylaxis_orders(
 
     if therapeutic_start is not None:
         periods = [p for p in periods if p[0] < therapeutic_start]
+    # Issue #4384: a bleed's hold of the prophylaxis drug holds it for the rest
+    # of the stay: no order (a renal dose change included) starts at or after it.
+    held_at = bleed_hold_time(stay_orders, regimen["drug"])
+    if held_at is not None:
+        periods = [p for p in periods if p[0] < held_at]
 
     # Emit as real Order dataclasses so downstream CLI debug printers and
     # any consumer expecting attribute access work uniformly.

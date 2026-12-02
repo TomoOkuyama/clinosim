@@ -364,7 +364,7 @@ clinosim/modules/clinical_course/
                          WBC >= 15,000/uL or creatinine > 1.5 mg/dL; US oral vancomycin) and `stop_offending_antibiotic` (stop markers for the
                          running antibiotics but nitroimidazoles; no other systemic antibiotic at
                          discharge, the rest of the course continues); moved from simulator/ (Issue #4145)
-                         `hold_antithrombotics` (Issue #4295, an intracranial bleed): a stop marker per running anticoagulant and antiplatelet, whichever path started it (not the planned prophylaxis)
+                         `hold_antithrombotics` (Issue #4295, an intracranial bleed): a stop marker per running anticoagulant and antiplatelet, whichever path started it, and the planned prophylaxis (Issue #4384)
   discharge_criteria.py  the named discharge criteria of an inpatient stay (DISCHARGE_CRITERIA,
                          DischargeCriterion, DischargeInputs); each function lives in its owner
                          module (critical_care, observation, renal); no RNG (Issue #4142)

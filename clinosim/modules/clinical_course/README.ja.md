@@ -335,7 +335,7 @@ clinosim/modules/clinical_course/
                          経口 125 mg 1 日 4 回 10 日間。米国はバンコマイシン経口) と
                          `stop_offending_antibiotic` (ニトロイミダゾール以外の実行中の抗菌薬に
                          中止マーカー。退院処方には他の全身抗菌薬を載せず、投与の残りを継続)。simulator/ から移動 (Issue #4145)
-                         `hold_antithrombotics` (Issue #4295、頭蓋内出血): 投与中の抗凝固薬と抗血小板薬すべてに中止マーカー (始めた経路を問わない。予定の予防投与は含まない)
+                         `hold_antithrombotics` (Issue #4295、頭蓋内出血): 投与中の抗凝固薬と抗血小板薬すべてに中止マーカー (始めた経路を問わない)。予定の予防投与も保留する (Issue #4384)
   discharge_criteria.py  入院の名前付き退院基準 (DISCHARGE_CRITERIA、DischargeCriterion、
                          DischargeInputs)。各関数は担当モジュール (critical_care、observation、
                          renal) にある。RNG を使わない (Issue #4142)

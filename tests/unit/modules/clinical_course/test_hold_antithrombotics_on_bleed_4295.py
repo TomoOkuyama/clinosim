@@ -4,7 +4,8 @@ The hemorrhagic transformation of a cerebral infarction declares ``hold_antithro
 an executed stop action: every running anticoagulant and antiplatelet, whichever path started it
 (a complication's therapeutic heparin, the stroke plan's agents, a home drug), gets a
 ``DISCONTINUE`` marker at the onset order time that names the stopped order and the reason
-``complication_hold``. The planned VTE prophylaxis is not part of it.
+``complication_hold``. The planned VTE prophylaxis is held too since Issue #4384
+(``test_prophylaxis_held_at_brain_bleed_4384.py``).
 """
 
 from __future__ import annotations
@@ -51,7 +52,7 @@ def test_the_hemorrhagic_transformation_declares_an_executed_hold_of_every_antit
     spec = complication_action_rules().stop_actions["hold_antithrombotics"]
     assert set(spec.classes) == {"anticoagulant", "antiplatelet"}
     assert spec.stop_reason == STOP_REASON_COMPLICATION_HOLD
-    assert spec.planned_prophylaxis is False
+    assert spec.planned_prophylaxis is True  # Issue #4384
 
 
 def test_a_running_complication_heparin_infusion_and_the_plan_agents_are_held_at_the_bleed() -> None:
@@ -81,6 +82,7 @@ def test_a_running_complication_heparin_infusion_and_the_plan_agents_are_held_at
     ) == len(markers)
 
 
-def test_the_planned_vte_prophylaxis_alone_gets_no_marker() -> None:
-    ctx = _FakeContext(country="japan", dvt_prophylaxis_planned=True)
+def test_no_planned_vte_prophylaxis_and_no_running_agent_gets_no_marker() -> None:
+    # Issue #4384: a planned prophylaxis is held (see test_prophylaxis_held_at_brain_bleed_4384.py).
+    ctx = _FakeContext(country="japan", dvt_prophylaxis_planned=False)
     assert complication_stop_orders(ctx, _DAY, "hemorrhagic_transformation", "hold_antithrombotics", _ONSET) == []
