@@ -4,8 +4,18 @@ culture and no imaging report reported after the death.
 Severe sepsis in a man of 90 with CKD stage 5, sudden deterioration, with a
 central-line infection forced two days after the line is placed. With seed 42
 two US stays and one JP stay die less than two days after the infection's onset
-(the culture is reported two days after it), and the 23rd US stay dies at the
-time of the death day's archetype CT and ultrasound (read 30-90 minutes later).
+(the culture is reported two days after it).
+
+The imaging side: before Issue #4385 the 23rd US stay died at the time of the
+death day's archetype CT and ultrasound (ordered at the admission time plus N
+days and 10 hours, read 30-90 minutes later), which exercised the imaging drop
+here. The day loop now orders an archetype study of loop day N >= 1 between
+10:00 and noon of its calendar date (``loop_day_order_time``) and a death is
+recorded at 00:mm after the last hospital day, so no study of the day loop is
+read after the death in this scenario (80 seed-42 US stays, 28 deaths, checked).
+The stays' studies are still required to exist and to be read before the death;
+the drop of a study read after the death runs through ``imaging_enricher`` in
+``tests/unit/modules/clinical_course/test_reports_after_death_4448.py``.
 """
 
 from __future__ import annotations
@@ -15,13 +25,12 @@ import pytest
 from clinosim import fired_counters
 from clinosim.simulator import run_forced
 from clinosim.types.config import ForcedScenario, SimulatorConfig
-from clinosim.types.encounter import OrderStatus
 
 pytestmark = pytest.mark.integration
 
 
-@pytest.mark.parametrize(("country", "count", "imaging_cut"), [("US", 23, True), ("JP", 4, False)])
-def test_a_forced_death_has_no_report_after_it(country: str, count: int, imaging_cut: bool) -> None:
+@pytest.mark.parametrize(("country", "count"), [("US", 23), ("JP", 4)])
+def test_a_forced_death_has_no_report_after_it(country: str, count: int) -> None:
     scenario = ForcedScenario(
         disease_id="sepsis",
         count=count,
@@ -44,11 +53,7 @@ def test_a_forced_death_has_no_report_after_it(country: str, count: int, imaging
             if s.report is not None and s.report.issued_datetime is not None and s.report.issued_datetime > death
         ]
         assert late_reports == [], rec.patient.patient_id
+    # The imaging check above is not vacuous: the dead stays have read studies.
+    assert any((rec.extensions or {}).get("imaging") for rec in dead)
     fired = fired_counters.snapshot()
     assert fired.get("hai.culture.after_death.dropped", 0) >= 1
-    if imaging_cut:
-        assert fired.get("imaging.report.after_death.dropped", 0) >= 1
-        cancelled = {
-            o.order_id for r in dead for o in r.orders if o.status == OrderStatus.CANCELLED and "-MOD-D" in o.order_id
-        }
-        assert any("-IMG-" in oid for oid in cancelled)
