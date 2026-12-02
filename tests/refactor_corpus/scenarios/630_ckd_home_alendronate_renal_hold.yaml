@@ -4,10 +4,15 @@
 # admission (CKD diagnosis) the home alendronate is not ordered and the hold is
 # logged. No other corpus scenario has a `hold` drug at admission in a patient
 # with renal impairment (metformin is held by its own check first).
+# Issue #4394: the hold follows the label of the country. The US label does
+# not recommend alendronate below a creatinine clearance of 35 mL/min, read
+# with the clearance of the usual creatinine; the Japanese insert gives no
+# renal withhold, so the Japanese stay orders it and no hold is logged.
 id: ckd_home_alendronate_renal_hold
 disease: bacterial_pneumonia
 severity: moderate
 archetype: smooth_recovery
 patient: {age: 76, sex: F, chronic_conditions: [N18, M81]}
 expect:
-  all: [drug_safety.admission_hold.renal]
+  US: [drug_safety.admission_hold.renal, drug_safety.renal_hold.clearance]
+  JP: [drug_safety.renal_hold.no_label_rule]
