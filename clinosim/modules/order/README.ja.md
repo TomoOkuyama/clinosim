@@ -223,6 +223,11 @@ from clinosim.modules.order.prescription_supersede import prescription_closures 
 # プロトコルの薬剤項目の用量: 在宅処方の継続、なければ開始量、なければ項目自身の値 (Issue #4186)、乱数なし
 from clinosim.modules.order.entry_dose import resolve_entry_dose  # (spec, home_meds, weight_kg) -> {"dose", "route", "frequency"}; weight_kg() は基礎インスリンの規則のときだけ呼ぶ
 
+# プロトコルの注射の投与期間のあとの院内の経口への切り替え (Issue #4113)。乱数を引かない
+from clinosim.modules.order.step_down import step_down_entry  # (drugs, country, drug_id) -> `first_line` の項目の `step_down` が指定する `discharge_oral` の項目、無ければ None
+from clinosim.modules.order.step_down import link_step_down  # (course_orders, oral_orders, admission_time) -> None。投与期間は最終日の翌日の経口薬の最初の定時投与まで続き、経口のオーダーはそのときに開始してそれを置き換える
+from clinosim.modules.order.step_down import step_down_days_left  # (orders, administrations) -> {drug_id: 日数}。経口への切り替えの各投与期間の退院時の残り日数
+
 # 小児 ED 投与量の体重換算 (Issue #2857)
 from clinosim.modules.order.pediatric_dose import pediatric_order_name  # (name, age_months, weight_kg, country, age_days=None) -> 再計算した名称 (成人 / 非掲載薬はそのまま) | None (最低年齢未満)
 from clinosim.modules.order.pediatric_dose import redose_order_for_child  # (order, age_months, weight_kg, country, age_days=None) -> None; 未成年の入院オーダーをその場で再計算 (Issue #3004)
@@ -464,6 +469,7 @@ clinosim/modules/order/
   absolute_dose.py                   absolute_dose + body_surface_area + is_continuous_infusion + is_one_time_infusion — per-kg / per-m2 投与量の絶対量 (Issue #2750)、投与形態の判定 (Issue #3043)。target_auc + calvert_dose — 目標 AUC の用量の mg 量 (Issue #4292)
   insulin_initiation.py              basal_insulin_start_dose — 体重換算の基礎インスリン開始量 (Issue #3462, #3450)
   entry_dose.py                      resolve_entry_dose — プロトコルの薬剤項目の用量。退院処方とケトアシドーシスの移行が共有 (Issue #4186)
+  step_down.py                       step_down_entry + link_step_down + step_down_days_left — `first_line` の項目が指定する院内の経口への切り替えと、その退院時の残り日数 (Issue #4113)
   dose_range.py                      resolve_dose_ranges / resolve_protocol_dose_ranges — プロトコルの用量範囲を 1 つの用量にする (Issue #3265)
   pediatric_dose.py                  pediatric_order_name / redose_order_for_child / pediatric_dose_text — 小児投与量の体重換算 (Issue #2857, #3004); child_dosing / dose_orders_for_child — 未成年の入院時用量の基準になる年齢と入院時体重 (Issue #3999)
   route.py                           determine_route — 投与経路のヒューリスティック (Issue #2295, #3999)

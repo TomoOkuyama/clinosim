@@ -236,6 +236,11 @@ from clinosim.modules.order.prescription_supersede import prescription_closures 
 # The dose of a protocol drug entry: home regimen resumed, else start dose, else own fields (Issue #4186), RNG-free
 from clinosim.modules.order.entry_dose import resolve_entry_dose  # (spec, home_meds, weight_kg) -> {"dose", "route", "frequency"}; weight_kg() is called only for the basal-insulin rule
 
+# The in-hospital oral step-down of a protocol's parenteral course (Issue #4113), RNG-free
+from clinosim.modules.order.step_down import step_down_entry  # (drugs, country, drug_id) -> the `discharge_oral` entry a `first_line` entry's `step_down` names, or None
+from clinosim.modules.order.step_down import link_step_down  # (course_orders, oral_orders, admission_time) -> None; the course runs until the oral drug's first scheduled dose on the day after its last day, the oral orders start then and replace it
+from clinosim.modules.order.step_down import step_down_days_left  # (orders, administrations) -> {drug_id: days}; the days of each oral step-down course left at discharge
+
 # Weight-based ED doses for children (Issue #2857)
 from clinosim.modules.order.pediatric_dose import pediatric_order_name  # (name, age_months, weight_kg, country, age_days=None) -> re-dosed name (unchanged for adults / unlisted drugs) | None (below minimum age)
 from clinosim.modules.order.pediatric_dose import redose_order_for_child  # (order, age_months, weight_kg, country, age_days=None) -> None; a minor's inpatient order re-dosed in place (Issue #3004)
@@ -497,6 +502,7 @@ clinosim/modules/order/
   absolute_dose.py                   absolute_dose + body_surface_area + is_continuous_infusion + is_one_time_infusion — per-kg / per-m2 dose amounts (Issue #2750), infusion kinds (Issue #3043); target_auc + calvert_dose — target-AUC doses in mg (Issue #4292)
   insulin_initiation.py              basal_insulin_start_dose — weight-based starting basal insulin (Issues #3462, #3450)
   entry_dose.py                      resolve_entry_dose — the dose of a protocol drug entry, shared by the discharge prescription and the ketoacidosis transition (Issue #4186)
+  step_down.py                       step_down_entry + link_step_down + step_down_days_left — the in-hospital oral step-down a `first_line` entry names, and its days left at discharge (Issue #4113)
   dose_range.py                      resolve_dose_ranges / resolve_protocol_dose_ranges — a protocol dose range becomes one dose (Issue #3265)
   pediatric_dose.py                  pediatric_order_name / redose_order_for_child / pediatric_dose_text — weight-based doses for children (Issue #2857, #3004); child_dosing / dose_orders_for_child — the age and charted weight a minor's inpatient doses use (Issue #3999)
   route.py                           determine_route — the medication route heuristic (Issue #2295, #3999)

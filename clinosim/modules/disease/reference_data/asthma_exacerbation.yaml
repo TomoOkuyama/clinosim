@@ -330,6 +330,17 @@ drugs:
         route: IV
         duration_days: 3
         note: "Switch to oral prednisolone when improving"
+        # Issue #4113: the oral corticosteroid follows the IV course in
+        # hospital, from its first daily dose at or after the end of the
+        # course (the IV course runs until then), for the course of its
+        # `discharge_oral` entry; the discharge prescription continues the
+        # days left. GINA 2023 report, section 4 (p.153): "Route of delivery:
+        # oral administration is as effective as intravenous"; "Dosage: daily
+        # doses of OCS equivalent to 50 mg prednisolone as a single morning
+        # dose ... are typically used for adults"; "Duration: 5- and 7-day
+        # courses in adults have been found to be as effective as 10- and
+        # 14-day courses". Guard: test_asthma_steroid_step_down_4113.py.
+        step_down: prednisolone
       - drug_id: albuterol
         dose: "2.5mg NEB q1-4h"
         route: NEB
@@ -341,6 +352,7 @@ drugs:
         dose: "125mg IV, then 40-80mg IV q6-8h"
         route: IV
         duration_days: 3
+        step_down: prednisone   # Issue #4113 (see the japan entry)
       - drug_id: albuterol
         dose: "2.5mg NEB q20min x3, then q1-4h"
         route: NEB

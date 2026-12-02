@@ -18,7 +18,7 @@ Related design references (kept in one place for the discharge chain):
 
 from __future__ import annotations
 
-from collections.abc import Iterable
+from collections.abc import Iterable, Mapping
 from dataclasses import dataclass, field
 from datetime import datetime
 from functools import partial
@@ -207,6 +207,9 @@ class _DischargeDraft:
     # the clearance once a renal-list drug needed it (a 1-tuple; None before).
     discharge_time: datetime | None = None
     discharge_crcl: tuple[float | None] | None = None
+    # Issue #4113: the days left at discharge of the oral courses begun in
+    # hospital, by drug id (``order.step_down.step_down_days_left``).
+    course_days_left: Mapping[str, int] = field(default_factory=dict)
     items: list[dict] = field(default_factory=list)
     seen_dedup_keys: set[str] = field(default_factory=set)
     pending_holds: list[dict] = field(default_factory=list)
@@ -646,6 +649,15 @@ def _add_protocol_discharge_oral(state: _DischargeDraft, rng: np.random.Generato
         context=f"disease {state.disease_id!r} discharge_oral",
         patient_age=_age_years_at(state.patient, state.admission_time),
     ):
+        # Issue #4113: an oral course begun in hospital (the step-down of a
+        # parenteral course) continues for the days it has left; it is not
+        # prescribed again once it ended in hospital.
+        left = state.course_days_left.get(str(picked.get("drug_id") or ""))
+        if left is not None:
+            count("discharge.step_down.course_ended_in_hospital", when=left <= 0)
+            if left <= 0:
+                continue
+            picked = {**picked, "duration_days": left}
         _append_item(state, picked)
 
 
@@ -1082,6 +1094,24 @@ def _protocol_discharge_holds(protocol: DiseaseProtocol) -> set[str]:
     return set(discharge_hold_drug_keys(protocol))
 
 
+def _discharge_rng(patient: PatientProfile, encounter_id: str, rng: np.random.Generator | None) -> np.random.Generator:
+    """The sub-RNG of a ``build_discharge_rx`` call: ``rng`` when a test passes
+    one, else derived from ``discharge_prescription_seed`` of the patient and
+    the encounter (Issue #439 P1)."""
+    if rng is not None:
+        return rng
+    from clinosim.seeding import discharge_prescription_seed
+
+    if not encounter_id:
+        raise ValueError(
+            "build_discharge_rx: either `rng` or `encounter_id` must be "
+            "provided (encounter_id is required so the sub-RNG is stable "
+            "across runs; rng override is intended for test property "
+            "exploration only)."
+        )
+    return determinism.default_rng(discharge_prescription_seed(patient.patient_id, encounter_id))
+
+
 def build_discharge_rx(
     patient: PatientProfile,
     disease_id: str,
@@ -1100,6 +1130,7 @@ def build_discharge_rx(
     discharge_time: datetime | None = None,
     complication_effects: ComplicationDischargeEffects = ComplicationDischargeEffects(),
     renal: RenalDoseContext | None = None,
+    course_days_left: Mapping[str, int] | None = None,
 ) -> PrescriptionRecord:
     """Build discharge prescription from protocol.
 
@@ -1156,6 +1187,9 @@ def build_discharge_rx(
     ``discharge_oral``) are dosed or withheld; ``None`` leaves every item as
     written.
 
+    ``course_days_left`` (Issue #4113): by drug id, the days left of an oral course begun in hospital
+    (``order.step_down.step_down_days_left``); its entry continues for them, none once 0.
+
     ``discharge_time`` (Issue #3441): the discharge datetime, the timestamp of the
     discharge holds logged on ``patient.safety_skip_log`` (the admission time when
     not given). A hold is logged only once the final item list is known to lack
@@ -1178,18 +1212,7 @@ def build_discharge_rx(
     invariants across a range of RNG streams; when both are provided the
     explicit ``rng`` wins (test-only escape hatch).
     """
-    if rng is None:
-        from clinosim.seeding import discharge_prescription_seed
-
-        if not encounter_id:
-            raise ValueError(
-                "build_discharge_rx: either `rng` or `encounter_id` must be "
-                "provided (encounter_id is required so the sub-RNG is stable "
-                "across runs; rng override is intended for test property "
-                "exploration only)."
-            )
-        rng = determinism.default_rng(discharge_prescription_seed(patient.patient_id, encounter_id))
-
+    rng = _discharge_rng(patient, encounter_id, rng)
     taken = _taken_drug_keys(patient, ordered_drugs)
     protocol_held = _protocol_discharge_holds(protocol)
     hold_time = discharge_time or admission_time
@@ -1216,6 +1239,7 @@ def build_discharge_rx(
         protocol_held=protocol_held,
         home_meds=home_meds,
         discharge_time=hold_time,
+        course_days_left=dict(course_days_left or {}),
     )
     _add_protocol_discharge_oral(state, rng)
     _add_chronic_continuation(state)
