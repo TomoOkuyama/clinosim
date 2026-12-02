@@ -1,0 +1,17 @@
+# A home anticoagulant for venous thromboembolism meets that indication's
+# clearance limit (Issue #4285): a Japanese man aged 90 with deep vein
+# thrombosis and stage 4 chronic kidney disease, admitted with pneumonia,
+# takes rivaroxaban at home; his creatinine clearance is 22 mL/min, below the
+# 30 mL/min at which the rivaroxaban package insert contraindicates the venous
+# thromboembolism indication (2.13, 9.2.2), so the admission order is not
+# placed and the discharge item is left off with the documented renal hold
+# (rule discharge-renal-withhold) and no other anticoagulant (seed 42).
+id: jp_home_rivaroxaban_vte_renal_withhold
+countries: [JP]
+disease: bacterial_pneumonia
+count: 1
+patient: {age: 90, sex: M, chronic_conditions: [N18.4, I82]}
+expect:
+  JP:
+    - renal.discharge_dose.withheld_vte_limit
+    - renal.home_medication_dose.withheld_vte_limit
