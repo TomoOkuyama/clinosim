@@ -1,0 +1,142 @@
+# The clinical findings of a vital sign (Issue #4502): one table of the
+# cut-offs at which a reading is a fever, a tachycardia, a low SpO2 and so on,
+# read through observation/findings.py (``has_finding``, ``finding_threshold``,
+# ``exit_threshold``). A reader names the finding it uses; it never writes
+# the number itself.
+#
+# Each finding:
+#   vital       the reading it judges (a vital-sign field name of the record).
+#   side        high: a value above the threshold is the finding; low: below.
+#   threshold   the adult cut-off, in the vital's unit.
+#   inclusive   a value AT the threshold is the finding too.
+#   child_edge  how a child is judged where observation/reference_data/
+#               pediatric_reference_ranges.yaml lists the vital for the age:
+#               ``none`` (the adult threshold at every age), ``normal`` (the
+#               band's normal-range ``high`` / ``low``, strictly beyond it) or
+#               ``critical_low`` (low side only: at or below the band's
+#               ``critical_low``, the PALS 2020 hypotension threshold, Issue
+#               #3402; a band without one uses its ``low``).
+#   exit_margin hysteresis of a course statement (Issue #3964): a finding
+#               entered at the threshold is left only once the value is this
+#               far inside it (``exit_threshold``). The progress note applies it
+#               relative to the threshold it uses for the patient (a child's
+#               band, a COPD patient's own SpO2 target).
+#
+# Several findings judge the same vital at different cut-offs. Where two of
+# them look like one clinical finding (fever 38.0 against an unresolved fever
+# of 37.5; SpO2 94 / 92 / 95), each reader keeps the number it used before this
+# table existed; aligning them is a behavior change outside this table's
+# introduction.
+
+metadata:
+  kind: reference
+  name: clinical_findings
+  source: clinosim
+
+findings:
+  # Fever at or above 38.0 °C, the fever definition used across the pediatric
+  # and adult vital ranges (pediatric_reference_ranges.yaml) and the CDC / IDSA
+  # clinical definition of fever (100.4 °F). Read by the progress-note exam
+  # and Subjective, the printed extremes, the nursing shift note, the
+  # outpatient SOAP Assessment and the vitals generator's "febrile" note. The
+  # exit margin (37.7 °C) is a clinosim modelling choice (about half of the
+  # course item's ``min_change``); no clinical source gives such a number and
+  # none was verified.
+  fever:
+    vital: temperature_celsius
+    side: high
+    threshold: 38.0
+    inclusive: true
+    exit_margin: 0.3
+  # A previous-period fever counts as resolving once the period's maximum is
+  # below 37.5 °C (progress-note Subjective), and the first reading of an
+  # encounter at or above it denies a "no fever" pertinent negative (Issue
+  # #3558). No source was recorded for 37.5; it is not the fever threshold
+  # above.
+  fever_unresolved:
+    vital: temperature_celsius
+    side: high
+    threshold: 37.5
+    inclusive: true
+  # Hypothermia: "an unintentional fall in core body temperature below 35 °C"
+  # (Epstein E, Anna K. Accidental hypothermia. BMJ 2006;332:706-9). The record
+  # does not say which site a temperature was taken at, so this is the
+  # conservative end of the definition (Issue #3453).
+  hypothermia:
+    vital: temperature_celsius
+    side: low
+    threshold: 35.0
+  # Heart rate 60-100 /min: the AHA/ACC adult resting definition of brady- /
+  # tachycardia (strictly beyond it; 100 itself is within the normal range,
+  # Issue #3570). Exit margins: clinosim modelling choices (Issues #3964,
+  # #4016), unverified.
+  tachycardia:
+    vital: heart_rate
+    side: high
+    threshold: 100
+    child_edge: normal
+    exit_margin: 5
+  bradycardia:
+    vital: heart_rate
+    side: low
+    threshold: 60
+    child_edge: normal
+    exit_margin: 5
+  # Respiratory rate: adult reference 12-20 /min. Exit margins: clinosim
+  # modelling choices, unverified.
+  tachypnea:
+    vital: respiratory_rate
+    side: high
+    threshold: 20
+    child_edge: normal
+    exit_margin: 2
+  bradypnea:
+    vital: respiratory_rate
+    side: low
+    threshold: 12
+    child_edge: normal
+    exit_margin: 2
+  # Systolic pressure below 90 mmHg: hypotension (shock work-up cut-off). A
+  # child: the age band's critical_low (PALS 2020), not its normal-range low
+  # (a newborn baseline of 68 mmHg lies just above the 0-0 band's low of 67,
+  # Issue #3402). Exit margin: clinosim modelling choice (Issue #4016),
+  # unverified.
+  hypotension:
+    vital: systolic_bp
+    side: low
+    threshold: 90
+    child_edge: critical_low
+    exit_margin: 5
+  # SpO2 below 94 %: below the BTS 2017 target range of 94-98 % for adults not
+  # at risk of hypercapnia (O'Driscoll BR et al., Thorax 2017;72:i1-i90).
+  # Progress-note exam and course, printed extremes, nursing desaturation.
+  # Exit margin: clinosim modelling choice, unverified.
+  low_spo2:
+    vital: spo2
+    side: low
+    threshold: 94
+    exit_margin: 1
+  # SpO2 desaturation of the progress-note Subjective: a period minimum below
+  # 92 % (the oxygen-start trigger of the vitals generator), recovered when the
+  # minimum is back at 94 % or more (``exit_threshold``).
+  spo2_desaturation:
+    vital: spo2
+    side: low
+    threshold: 92
+    exit_margin: 2
+  # Hypoxemia and severe hypoxemia of the outpatient SOAP Assessment (below
+  # 95 % / 90 %). No source was recorded for these two numbers.
+  hypoxemia:
+    vital: spo2
+    side: low
+    threshold: 95
+  severe_hypoxemia:
+    vital: spo2
+    side: low
+    threshold: 90
+  # Notable pain: a pain score (0-10 NRS) of 4 or more, the progress note's
+  # exam threshold (the Subjective's pain threshold, composers._SUBJ_PAIN_NOTABLE).
+  notable_pain:
+    vital: pain_score
+    side: high
+    threshold: 3

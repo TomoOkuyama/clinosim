@@ -21,13 +21,14 @@ from __future__ import annotations
 
 from functools import lru_cache
 from pathlib import Path
-from typing import Literal
+from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import AfterValidator, BaseModel, ConfigDict, Field, model_validator
 
 from clinosim.countries import country_slot
 from clinosim.datafiles import load_validated_yaml
 from clinosim.modules.disease import known_disease_ids
+from clinosim.modules.observation.findings import clinical_finding
 
 __all__ = [
     "ChronicControlTargets",
@@ -45,18 +46,12 @@ __all__ = [
     "NARRATIVE_LDL_BORDERLINE_THRESHOLD",
     "NARRATIVE_LDL_ELEVATED_THRESHOLD",
     "NARRATIVE_LDL_HIGH_THRESHOLD",
-    "NARRATIVE_ADULT_TACHYCARDIA_HR",
-    "is_tachycardic_hr",
-    "NARRATIVE_FEVER_C",
-    "NARRATIVE_HYPOXEMIA_SPO2",
-    "NARRATIVE_SEVERE_HYPOXEMIA_SPO2",
     "NUTRITION_ENERGY_KCAL_PER_KG_MIDPOINT",
     "NUTRITION_PROTEIN_G_PER_KG_MIDPOINT",
     "bmi_band",
     "NotableLabFindingRule",
     "NotableLabRules",
     "notable_lab_rules",
-    "ProgressVitalExtreme",
     "ProgressVitalsRules",
     "progress_vitals_rules",
 ]
@@ -346,38 +341,6 @@ mild-elevation boundary (120-139)."""
 
 
 # ---------------------------------------------------------------------------
-# Heart rate interpretation
-# ---------------------------------------------------------------------------
-
-NARRATIVE_ADULT_TACHYCARDIA_HR: int = 100
-"""Heart rate (/min) above which (strictly: > 100, never = 100) an adult's
-SOAP Assessment notes tachycardia (the conventional adult definition,
-> 100 /min resting; AHA/ACC). A child's limit is the upper end of the
-normal range for the age in ``observation.pediatric_ranges`` (Issue #2986).
-Compare through ``is_tachycardic_hr`` so every consumer uses the same
-strict test (Issue #3570)."""
-
-
-def is_tachycardic_hr(hr: float, upper_limit: float | None = None) -> bool:
-    """Whether ``hr`` is strictly above the upper limit: ``upper_limit`` (a
-    child's age-banded high) when given, else ``NARRATIVE_ADULT_TACHYCARDIA_HR``.
-    A rate equal to the limit is within the normal range."""
-    return hr > (NARRATIVE_ADULT_TACHYCARDIA_HR if upper_limit is None else upper_limit)
-
-
-NARRATIVE_FEVER_C: float = 38.0
-"""Body temperature (°C) at or above which the outpatient SOAP Assessment
-notes a fever (the conventional clinical fever threshold)."""
-
-NARRATIVE_HYPOXEMIA_SPO2: float = 95.0
-"""SpO2 (%) below which the outpatient SOAP Assessment notes hypoxemia."""
-
-NARRATIVE_SEVERE_HYPOXEMIA_SPO2: float = 90.0
-"""SpO2 (%) below which the outpatient SOAP Assessment notes severe
-hypoxemia."""
-
-
-# ---------------------------------------------------------------------------
 # Nutrition care plan energy + protein estimation
 # ---------------------------------------------------------------------------
 
@@ -394,28 +357,24 @@ midpoint (design spec §3c)."""
 
 
 class _ProgressVitalsTrend(BaseModel):
+    """The changes between periods that make a trend word; the thresholds are
+    the findings of ``observation/reference_data/clinical_findings.yaml``
+    (Issue #4502)."""
+
     model_config = ConfigDict(extra="forbid")
-    fever_c: float
-    fever_resolved_below_c: float
     fever_rise_c: float = Field(gt=0)
-    hypothermia_below_c: float
-    spo2_desaturation_below: float
-    spo2_recovered_at_least: float
     spo2_drop: float = Field(gt=0)
 
 
-class ProgressVitalExtreme(BaseModel):
-    """An extreme value of a note's period printed when beyond ``limit`` (or
-    at it, with ``inclusive``)."""
+# The vitals whose extremes the Objective can print (a
+# ``progress.vital_extreme.<vital>_<max|min>`` phrase exists for each).
+_EXTREME_VITALS = frozenset({"temperature_celsius", "heart_rate", "respiratory_rate", "systolic_bp", "spo2"})
 
-    model_config = ConfigDict(extra="forbid")
-    vital: Literal["temperature_celsius", "heart_rate", "respiratory_rate", "systolic_bp", "spo2"]
-    side: Literal["max", "min"]
-    limit: float
-    inclusive: bool = False
-    # Low side of a child: the age band's normal-range ``low`` or its
-    # ``critical_low`` (hypotension); see progress_exam.yaml.
-    child_low: Literal["low", "critical_low"] = "low"
+
+def _known_extreme_finding(name: str) -> str:
+    if clinical_finding(name).vital not in _EXTREME_VITALS:
+        raise ValueError(f"progress_vitals.yaml: extreme {name} judges a vital the Objective does not print")
+    return name
 
 
 class ComplaintPainSite(BaseModel):
@@ -438,7 +397,8 @@ class ProgressVitalsRules(BaseModel):
     model_config = ConfigDict(extra="forbid")
     trend: _ProgressVitalsTrend
     self_report_avpu: list[Literal["A", "V", "P", "U"]] = Field(min_length=1)
-    extremes: list[ProgressVitalExtreme] = Field(min_length=1)
+    # The findings of clinical_findings.yaml whose extreme value is printed.
+    extremes: list[Annotated[str, AfterValidator(_known_extreme_finding)]] = Field(min_length=1)
     pain_sites: dict[str, dict[str, str]]
     complaint_pain_sites: list[ComplaintPainSite] = Field(default_factory=list)
 

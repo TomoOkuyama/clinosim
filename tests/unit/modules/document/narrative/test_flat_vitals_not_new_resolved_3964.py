@@ -13,6 +13,7 @@ import pytest
 from clinosim.modules.document.narrative import _progress_exam
 from clinosim.modules.document.narrative._progress_exam import course_line, progress_exam_rules
 from clinosim.modules.document.narrative._progress_state import finding_states
+from clinosim.modules.observation.findings import clinical_finding
 from tests.unit.modules.document.narrative.test_progress_exam_course_3235_3247 import _ctx, _v
 
 pytestmark = pytest.mark.unit
@@ -94,16 +95,25 @@ def test_the_other_vitals_share_the_rule(vital: str, series: list[float]) -> Non
 
 
 def test_the_exit_margins_are_yaml_data() -> None:
+    # The margins are those of the findings the limits name (clinical_findings.yaml, Issue #4502).
     limits = progress_exam_rules().limits
-    for vital in ("heart_rate", "respiratory_rate", "temperature_celsius", "spo2"):
-        assert (limits[vital].exit_margin or 0) > 0, vital
-    assert limits["pain_score"].exit_margin is None
+    for vital, side in (
+        ("heart_rate", "high"),
+        ("heart_rate", "low"),
+        ("respiratory_rate", "high"),
+        ("temperature_celsius", "high"),
+        ("spo2", "low"),
+    ):
+        assert (clinical_finding(limits[vital].finding(side)).exit_margin or 0) > 0, vital
+    assert clinical_finding(limits["pain_score"].finding("high")).exit_margin is None
 
 
 def test_without_a_margin_the_flat_heart_rate_flips(monkeypatch: pytest.MonkeyPatch) -> None:
     """The margin is what prevents the flip: with none, 100 then 103 is a new tachycardia."""
-    rules = progress_exam_rules()
-    limits = {k: v.model_copy(update={"exit_margin": None}) for k, v in rules.limits.items()}
-    monkeypatch.setattr(_progress_exam, "progress_exam_rules", lambda: rules.model_copy(update={"limits": limits}))
+    monkeypatch.setattr(
+        _progress_exam,
+        "clinical_finding",
+        lambda name: clinical_finding(name).model_copy(update={"exit_margin": None}),
+    )
     states, _line = _transition("heart_rate", 100, 103)
     assert states[_HR] == "new"

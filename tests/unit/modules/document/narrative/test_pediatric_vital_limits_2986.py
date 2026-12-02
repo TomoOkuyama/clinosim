@@ -83,9 +83,12 @@ def test_adult_hr_100_is_not_tachycardia_101_is_3570(lang: str) -> None:
 
 
 def test_is_tachycardic_hr_strict_3570() -> None:
-    from clinosim.modules.document.narrative._narrative_interpretation_thresholds import is_tachycardic_hr
+    # The tachycardia finding of clinical_findings.yaml (Issue #4502): strictly above the limit.
+    from clinosim.modules.observation.findings import has_finding
 
-    assert not is_tachycardic_hr(100)
-    assert is_tachycardic_hr(101)
-    assert not is_tachycardic_hr(140, 140)
-    assert is_tachycardic_hr(141, 140)
+    assert not has_finding("tachycardia", 100)
+    assert has_finding("tachycardia", 101)
+    band = pediatric_vital_range("heart_rate", 60)
+    assert band is not None
+    assert not has_finding("tachycardia", band.high, age_months=60)
+    assert has_finding("tachycardia", band.high + 1, age_months=60)

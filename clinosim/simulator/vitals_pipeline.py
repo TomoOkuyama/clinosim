@@ -52,6 +52,7 @@ from clinosim.modules.critical_care.oxygen_course import OxygenCourse, oxygen_co
 from clinosim.modules.critical_care.oxygen_therapy import o2_for, o2_target, spo2_on_oxygen
 from clinosim.modules.disease.acuity import CRITICAL_MONITORING_DISEASES
 from clinosim.modules.observation.avpu import avpu_from_state
+from clinosim.modules.observation.findings import has_finding
 from clinosim.modules.observation.fluid_balance import (
     AGGRESSIVE_IV_ML,
     AGGRESSIVE_IV_SD,
@@ -76,7 +77,6 @@ from clinosim.modules.observation.ventricular_rate import VentricularRateCourse
 from clinosim.modules.observation.vitals_thresholds import (
     FEBRILE_RECHECK_PROB,
     FEBRILE_RECHECK_WINDOW_MIN,
-    FEVER_THRESHOLD_C,
     HIGH_FEVER_RECHECK_C,
 )
 from clinosim.modules.order.maintenance_iv_fluid import maintenance_iv_fluid_rules
@@ -671,7 +671,7 @@ def _generate_vitals(
 
         # CIF stores English nursing notes (AD-30). JP translation at FHIR output.
         note_parts = []
-        if raw["temperature"] >= FEVER_THRESHOLD_C:
+        if has_finding("fever", raw["temperature"]):
             note_parts.append("febrile")
         if raw["spo2"] < VITALS_SPO2_LOW_NOTE_THRESHOLD:
             note_parts.append("SpO2 low, O2 adjusted")

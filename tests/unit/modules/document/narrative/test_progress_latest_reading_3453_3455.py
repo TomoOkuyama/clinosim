@@ -8,9 +8,6 @@ from types import SimpleNamespace
 
 import pytest
 
-from clinosim.modules.document.narrative._narrative_interpretation_thresholds import (
-    progress_vitals_rules,
-)
 from clinosim.modules.document.narrative._progress_exam import course_line, progress_exam_rules
 from clinosim.modules.document.narrative.renderers._composers import compose_progress_subjective_from_state
 from tests.unit.modules.document.narrative.test_progress_exam_course_3235_3247 import _ctx, _v
@@ -23,7 +20,10 @@ def _subj(vitals: list[dict], lang: str, day: int = 2) -> str:
 
 
 def test_hypothermia_threshold_is_the_core_definition() -> None:
-    assert progress_vitals_rules().trend.hypothermia_below_c == 35.0
+    from clinosim.modules.observation.findings import clinical_finding
+
+    hypothermia = clinical_finding("hypothermia")
+    assert (hypothermia.side, hypothermia.threshold, hypothermia.inclusive) == ("low", 35.0, False)
 
 
 @pytest.mark.parametrize("lang,word", [("ja", "低体温"), ("en", "ypothermia")])

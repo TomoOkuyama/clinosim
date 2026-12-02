@@ -130,6 +130,15 @@ from clinosim.modules.observation.pediatric_ranges import (
     pediatric_lab_center,                # (lab_name, age_years, sex) -> float | None
 )
 
+# バイタルの臨床所見: 閾値の 1 つの表 (Issue #4502)
+from clinosim.modules.observation.findings import (
+    has_finding,                         # (name, value, *, age_months=None) -> bool: 測定値が名前つきの所見 (fever, tachycardia, low_spo2 など) に当たるか
+    finding_threshold,                   # (name, *, age_months=None) -> float: その年齢の閾値 (小児規則のある所見では年齢帯の端)
+    exit_threshold,                      # (name) -> float: 経過の記述が所見を解除する成人の値
+    clinical_finding,                    # (name) -> ClinicalFinding (vital, side, threshold, inclusive, child_edge, exit_margin)
+    child_low_bound,                     # (band, edge) -> float: 小児の測定値を低値とする境界
+)
+
 # Microbiology
 from clinosim.modules.observation.microbiology import (
     has_microbiology,                    # (disease_id) -> bool
@@ -231,6 +240,12 @@ from clinosim.modules.observation.true_labs import (
     院内せん妄) を定める (Issue #3307)。
   - `lab_constants.yaml` — lab ごとの単位 / CV / 精度 / limit /
     正常値 / panic 値。
+  - `clinical_findings.yaml` — バイタルの臨床所見 (発熱、解熱前の発熱、
+    低体温、頻脈、徐脈、頻呼吸、徐呼吸、低血圧、SpO2 低下、SpO2 の低下傾向、
+    低酸素血症、重度の低酸素血症、強い疼痛) のバイタル・側・成人の閾値・
+    閾値を含むか・小児の規則・解除マージン。`findings.py` が読み
+    `ClinicalFindings` で検証する (Issue #4502)。経過記録、看護 shift 記録、
+    ROS、外来 SOAP、バイタル生成は数値を書かず所見の名前を指定する。
   - `pediatric_reference_ranges.yaml` — 年齢帯別の小児 vital / lab
     範囲。`pediatric_ranges.py` が読み `PediatricReferenceRanges` で検証。
     `physiology` が小児 lab の scaling、小児 vital の上限、小児の baseline
@@ -279,8 +294,7 @@ from clinosim.modules.observation.true_labs import (
     `max_redraws`)。溶血した K は治療・hold の根拠にせず、daily loop が再採血
     orderを出し、治療は再採血値に従う。
   - [`vitals_thresholds.py`](vitals_thresholds.py) (Issue #561) —
-    発熱判定と発熱時再検 cadence (`FEVER_THRESHOLD_C = 38.0`、
-    `HIGH_FEVER_RECHECK_C = 38.5`、`FEBRILE_RECHECK_PROB`、
+    発熱時再検 cadence (`HIGH_FEVER_RECHECK_C = 38.5`、`FEBRILE_RECHECK_PROB`、
     `FEBRILE_RECHECK_WINDOW_MIN`)。
   - [`_nursing_score_thresholds.py`](_nursing_score_thresholds.py)
     — compute_* 関数のスコア band 境界。
@@ -305,7 +319,8 @@ clinosim/modules/observation/
   oxygenation.py                     SpO₂ escalation trigger (Issue #561)
   pre_analytical.py                  specimen error rate (Issue #561)
   hemolysis_redraw.py                溶血フラグ + 再採血の規則 (Issue #3452)
-  vitals_thresholds.py               発熱 / 再検閾値 (Issue #561)
+  vitals_thresholds.py               発熱時再検閾値 (Issue #561)
+  findings.py                        clinical_findings.yaml の has_finding / finding_threshold / exit_threshold (Issue #4502)
   _nursing_score_thresholds.py       スコア band 境界 (Issue #637)
   _variability_defaults.py           default CV + qualitative 分布 (Issue #637)
   pediatric_ranges.py                年齢帯別の小児 vital / lab 基準範囲
@@ -328,6 +343,7 @@ clinosim/modules/observation/
     microbiology.yaml                organism + susceptibility カタログ
     nursing_scores.yaml              NEWS2 / GCS / Braden / Morse band
     pediatric_reference_ranges.yaml  年齢帯別の小児 vital + lab 範囲
+    clinical_findings.yaml           バイタルの所見: 閾値・側・閾値を含むか・小児規則・解除マージン (Issue #4502)
   SPEC.md                            拡張設計参考 (runtime data ではない)
 ```
 

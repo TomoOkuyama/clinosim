@@ -11,7 +11,8 @@ import pytest
 
 from clinosim.modules.document.narrative._narrative_interpretation_thresholds import progress_vitals_rules
 from clinosim.modules.document.narrative._progress_exam import period_states, progress_exam_rules
-from clinosim.modules.document.narrative.renderers._composers import _vital_limit, compose_today_vitals_line
+from clinosim.modules.document.narrative.renderers._composers import compose_today_vitals_line
+from clinosim.modules.observation.findings import child_low_bound, clinical_finding, finding_threshold
 from clinosim.modules.observation.pediatric_ranges import pediatric_vital_range
 
 pytestmark = pytest.mark.unit
@@ -49,10 +50,10 @@ def test_adult_systolic_state_unchanged() -> None:
 
 
 def test_newborn_extreme_limit_is_hypotension_bound() -> None:
-    ctx = _ctx("2026-05-01", 63)
-    assert _vital_limit(ctx, "systolic_bp", "min", 90, "critical_low") == 60
-    assert _vital_limit(ctx, "systolic_bp", "min", 90) == 67  # normal-range edge when not asked for
-    assert _vital_limit(_ctx("1950-01-01", 63), "systolic_bp", "min", 90, "critical_low") == 90
+    # The printed extreme is the hypotension finding of clinical_findings.yaml (Issue #4502).
+    assert finding_threshold("hypotension", age_months=0) == 60
+    assert child_low_bound(pediatric_vital_range("systolic_bp", 0), "normal") == 67  # normal-range edge
+    assert finding_threshold("hypotension", age_months=None) == 90
 
 
 @pytest.mark.parametrize("lang, word", [("ja", "収縮期血圧"), ("en", "systolic")])
@@ -69,8 +70,9 @@ def test_newborn_vitals_line_has_no_low_bp_extreme_at_63(lang: str, word: str) -
 
 
 def test_child_low_edges_name_a_vital_the_pediatric_ranges_list() -> None:
-    named = [v for v, lim in progress_exam_rules().limits.items() if lim.child_low == "critical_low"]
-    named += [r.vital for r in progress_vitals_rules().extremes if r.child_low == "critical_low"]
+    limits = progress_exam_rules().limits
+    names = [lim.low for lim in limits.values() if lim.low] + list(progress_vitals_rules().extremes)
+    named = [clinical_finding(n).vital for n in names if clinical_finding(n).child_edge == "critical_low"]
     assert "systolic_bp" in named
     for vital in set(named):
         band = pediatric_vital_range(vital, 0)

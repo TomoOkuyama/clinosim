@@ -121,13 +121,16 @@ def compose_progress_subjective_from_state(ctx: NarrativeContext) -> str:
     from clinosim.modules.document.narrative._progress_state import finding_states
 
     states = finding_states(ctx, picks, prev) if picks else {}
-    spo2_floor = spo2_low_override(ctx)
-    spo2_below = trend.spo2_desaturation_below if spo2_floor is None else spo2_floor
-    spo2_recovered = trend.spo2_recovered_at_least if spo2_floor is None else spo2_floor
+    # Issue #4502: the cut-offs are the named findings of clinical_findings.yaml.
+    from clinosim.modules.observation.findings import exit_threshold, finding_threshold, has_finding
 
-    if tmax is not None and tmax >= trend.fever_c:
+    spo2_floor = spo2_low_override(ctx)
+    spo2_below = finding_threshold("spo2_desaturation") if spo2_floor is None else spo2_floor
+    spo2_recovered = exit_threshold("spo2_desaturation") if spo2_floor is None else spo2_floor
+
+    if tmax is not None and has_finding("fever", tmax):
         now_t = tmax if cur_t is None else cur_t
-        if now_t < trend.fever_c:
+        if not has_finding("fever", now_t):
             parts.append(t("progress.fever_peak_resolved", lang, tmax=tmax, t=now_t, when=when))
         else:
             peak = t("progress.fever_peak", lang, tmax=tmax, when=when) if round(tmax, 1) != round(now_t, 1) else ""
@@ -138,11 +141,11 @@ def compose_progress_subjective_from_state(ctx: NarrativeContext) -> str:
             else:
                 parts.append(t("progress.fever_persistent", lang, t=now_t, peak=peak))
         abnormal_added = True
-    elif tmin is not None and tmin < trend.hypothermia_below_c:
+    elif tmin is not None and has_finding("hypothermia", tmin):
         # Issue #3453: the core-temperature definition, on the latest reading;
         # a lower minimum earlier in the period is time-qualified.
         now_t = tmin if cur_t is None else cur_t
-        if now_t >= trend.hypothermia_below_c:
+        if not has_finding("hypothermia", now_t):
             parts.append(t("progress.hypothermia_transient_low", lang, tmin=tmin, t=now_t, when=when))
         else:
             peak = (
@@ -152,9 +155,9 @@ def compose_progress_subjective_from_state(ctx: NarrativeContext) -> str:
         abnormal_added = True
     elif (
         prev_tmax is not None
-        and prev_tmax >= trend.fever_c
+        and has_finding("fever", prev_tmax)
         and tmax is not None
-        and tmax < trend.fever_resolved_below_c
+        and not has_finding("fever_unresolved", tmax)
     ):
         parts.append(t("progress.fever_resolving", lang, pt=prev_tmax, t=tmax))
         abnormal_added = True
@@ -786,40 +789,27 @@ def compose_today_vitals_line(ctx: NarrativeContext) -> str:
         bits.append(t("progress.vitals_o2_weaned", lang))
     line = PROGRESS_DAY.separator.join(b for b in bits if b)
 
+    from clinosim.modules.observation.findings import clinical_finding, has_finding
+    from clinosim.modules.observation.pediatric_ranges import age_in_completed_months
+
+    # Issue #4502: each extreme is a named finding of clinical_findings.yaml,
+    # judged for the patient's age (a child's band where the finding has one).
+    as_of = getattr(ctx, "authored_datetime", None) or _o(getattr(ctx, "encounter", None), "admission_datetime", None)
+    months = age_in_completed_months(_o(getattr(ctx, "patient", None), "date_of_birth", None), as_of)
     shown: list[str] = []
-    for rule in progress_vitals_rules().extremes:
-        value = _extreme(readings, rule.vital, max if rule.side == "max" else min)
-        if value is None or value == latest.get(rule.vital):
+    for name in progress_vitals_rules().extremes:
+        finding = clinical_finding(name)
+        side = "max" if finding.side == "high" else "min"
+        value = _extreme(readings, finding.vital, max if side == "max" else min)
+        if value is None or value == latest.get(finding.vital):
             continue
-        limit = _vital_limit(ctx, rule.vital, rule.side, rule.limit, rule.child_low)
-        beyond = value > limit if rule.side == "max" else value < limit
-        if beyond or (rule.inclusive and value == limit):
-            shown.append(t(f"progress.vital_extreme.{rule.vital}_{rule.side}", lang, v=value))
+        if has_finding(name, value, age_months=months):
+            shown.append(t(f"progress.vital_extreme.{finding.vital}_{side}", lang, v=value))
     if shown:
         key = "progress.vitals_extremes_recent" if timed else "progress.vitals_extremes_today"
         extremes = t(key, lang, hours=hours, list=t("list_sep.serial", lang).join(shown))
         line = f"{line} {extremes}" if line else extremes
     return line
-
-
-def _vital_limit(ctx: NarrativeContext, vital: str, side: str, adult: float, child_low: str = "low") -> float:
-    """The limit of ``vital`` on ``side`` for the patient: the age-banded
-    pediatric range where it lists the vital, else the adult ``limit``. The
-    temperature limit (fever) is the same at any age."""
-    from clinosim.modules.observation.pediatric_ranges import age_in_completed_months, pediatric_vital_range
-
-    if vital == "temperature_celsius":
-        return adult
-    as_of = getattr(ctx, "authored_datetime", None) or _o(getattr(ctx, "encounter", None), "admission_datetime", None)
-    months = age_in_completed_months(_o(getattr(ctx, "patient", None), "date_of_birth", None), as_of)
-    child = pediatric_vital_range(vital, months)
-    if child is None:
-        return adult
-    if side == "max":
-        return child.high
-    from clinosim.modules.document.narrative._progress_exam import child_low_bound
-
-    return child_low_bound(child, child_low)
 
 
 def pe_vitals_reading(ctx: NarrativeContext) -> Any | None:
