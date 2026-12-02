@@ -12,7 +12,7 @@ Two Condition emit paths in ``conditions/conditions.py``:
 - encounter-primary (per-encounter): structural key
   ``{encounter_id}-primary`` (or ``{patient_id}-primary`` fallback).
 - chronic problem-list (patient-scoped): structural key
-  ``chronic-{patient_id}-{idx:02d}``.
+  ``chronic-{patient_id}-{ICD code}``.
 
 Cross-ref cascade (largest single Bucket B PR): every reference funnels
 through the shared resolver in ``conditions/primary_ref.py``:

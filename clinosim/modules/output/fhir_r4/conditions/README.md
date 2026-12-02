@@ -117,7 +117,7 @@ the emitted NDJSON by resource id so line order is deterministic.
     `chronic_conditions[].code`: an exact code match wins, otherwise the
     first chronic with the same 3-char ICD base.
   - **Match** → return the patient-scoped chronic Condition id
-    (structural key `chronic-{patient_id}-{index:02d}`). Emitting a
+    (structural key `chronic-{patient_id}-{ICD code}`, `-n{rank}` among entries of the same code). Emitting a
     parallel encounter-primary Condition would duplicate the row and
     drift ICD granularity (e.g. I50 vs I50.9).
   - **No match** → return the encounter-scoped id (structural key

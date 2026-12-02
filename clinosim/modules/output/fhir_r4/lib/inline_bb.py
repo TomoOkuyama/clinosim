@@ -538,9 +538,9 @@ def _build_earliest_admin_map(mars: list) -> dict[str, str]:
 def _extract_chronic_codes(patient_data: dict) -> list[str]:
     """Return the ordered list of chronic-condition ICD codes for a patient.
 
-    Order matters — `primary_condition_ref_from_codes` uses the list index
-    as the chronic Condition's suffix (`cond-chronic-{pat}-{i:02d}`), which
-    must line up with `_build_conditions`' own iteration.
+    Order matters only for ranking identical codes — the chronic Condition's
+    id follows its code (`cond-chronic-{pat}-{ICD code}`, `-n{rank}` among
+    the same code), which must line up with `_build_conditions`' own list.
     """
     out: list[str] = []
     for _c in (patient_data or {}).get("chronic_conditions", []) or []:

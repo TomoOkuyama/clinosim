@@ -12,7 +12,7 @@ admission fallback), compare its 3-char ICD base against the patient's
 
 - **Match** — encounter's primary is a documented chronic problem
   (HTN follow-up, DM control visit, HF exacerbation admission, …). Return
-  the patient-scoped chronic Condition id (`cond-chronic-{patient}-{i:02d}`).
+  the patient-scoped chronic Condition id (`cond-chronic-{patient}-{ICD code}`).
   The chronic Condition already models the ongoing disease; emitting a
   parallel `cond-{enc}-primary` would duplicate the row and can drift ICD
   granularity (I50 vs I50.9) across the two entries.

@@ -3,7 +3,7 @@
 When an outpatient encounter's primary (encounter) diagnosis is a chronic
 condition the patient already carries (e.g. a diabetes follow-up visit
 coding E11.9), NO separate `cond-{enc}-primary` Condition is emitted —
-the chronic `cond-chronic-{patient}-{i:02d}` Condition already models the
+the chronic `cond-chronic-{patient}-{code}` Condition already models the
 ongoing disease, and `Encounter.diagnosis[].use=DD` (emitted by the
 encounter builder) conveys the encounter-role.
 
@@ -25,7 +25,7 @@ def _by_id_suffix(conditions: list[dict], needle: str) -> dict | None:
     (`cond-<12hex>`), so substring matching on the id no longer works.
     Look the resource up via the pre-#854 structural key that the writer
     now carries on `identifier[]` under `CONDITION_KEY_SYSTEM`. Callers
-    still pass the pre-#854 id-body substring (e.g. `chronic-pat-1-00`
+    still pass the pre-#854 id-body substring (e.g. `chronic-pat-1-E11.9`
     or `enc-1-primary`) — the leading `cond-` prefix on the needle is
     stripped so both old-shape needles (`cond-chronic-...`) and new
     structural-key needles (`chronic-...`) resolve identically."""
@@ -63,7 +63,7 @@ def test_outpatient_chronic_primary_merges_into_chronic_condition() -> None:
     # No encounter-primary Condition emitted.
     assert _by_id_suffix(conds, "enc-1-primary") is None
     # Exactly one chronic Condition emitted for E11.9.
-    chronic = _by_id_suffix(conds, "cond-chronic-pat-1-00")
+    chronic = _by_id_suffix(conds, "cond-chronic-pat-1-E11.9")
     assert chronic is not None
     assert _status(chronic) == "active"
     assert chronic["onsetDateTime"] == "2020-03-15"
@@ -116,7 +116,7 @@ def test_chronic_primary_with_finer_encounter_code_still_merges() -> None:
     }
     conds = _build_conditions(record, "pat-3", "JP")
     assert _by_id_suffix(conds, "enc-hf-primary") is None
-    chronic = _by_id_suffix(conds, "cond-chronic-pat-3-00")
+    chronic = _by_id_suffix(conds, "cond-chronic-pat-3-I50")
     assert chronic is not None
     # Chronic keeps its own base code, lifted by code_mapping_diagnosis to
     # the billable leaf. Since Issue #1320 JP maps I50 → I50.9 (same target
