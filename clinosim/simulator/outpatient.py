@@ -746,6 +746,7 @@ def _renal_rule_at_visit(
         creatinine_clearance,
         discharge_renal_dose,
         has_discharge_band,
+        treats_venous_thromboembolism,
     )
     from clinosim.simulator.discharge_rx import renal_hold_drugs
 
@@ -766,7 +767,7 @@ def _renal_rule_at_visit(
         if crcl is None:
             return None
         per_day = parse_dose_string(f"{dose} {med.frequency or ''}".strip()).get("frequency_per_day")
-        decision = discharge_renal_dose(key, country, dose, per_day, crcl)
+        decision = discharge_renal_dose(key, country, dose, per_day, crcl, vte=treats_venous_thromboembolism(patient))
         if decision is not None and decision.withhold:
             return True, dose
         if decision is not None:

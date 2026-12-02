@@ -378,6 +378,16 @@ drugs:
 # a drug one renal dose in hospital and at discharge, and a new band for a
 # home drug is a data change: an entry here with its label quoted.
 oral_withhold_reason: "Creatinine clearance outside the label's use: drug withheld"
+# Issue #4285: an anticoagulant item treats venous thromboembolism (deep vein
+# thrombosis or pulmonary embolism, the indication "静脈血栓塞栓症の治療及び
+# 再発抑制" / "Treatment of DVT and/or PE" of the labels above) when the stay is
+# one of `disease_ids` or the patient carries a chronic condition whose ICD-10
+# code starts with one of `icd_prefixes`; its `vte_withhold_max_crcl` then
+# applies on top of `withhold_max_crcl`. A patient with another indication too
+# (atrial fibrillation) gets the stricter limit: the drug treats both.
+venous_thromboembolism:
+  disease_ids: [pulmonary_embolism, deep_vein_thrombosis]
+  icd_prefixes: [I26, I80.1, I80.2, I82]
 discharge_oral:
   edoxaban:
     # US: openFDA drug label SAVAYSA (set id
@@ -439,10 +449,12 @@ discharge_oral:
     #   15mL/min未満）の患者" and 9.2.1 "腎不全（CLcr 15mL/min未満）の患者 投与しない
     #   こと" (withheld, Issue #4285). No clearance band: the insert's dose
     #   reduction (9.8, 7.: 80歳以上, 体重60kg以下, 血清クレアチニン1.5mg/dL以上) is
-    #   counted when the dose is chosen (Issue #4251). Not applied: 2.5 / 9.2.3,
-    #   the venous thromboembolism treatment limit "重度の腎障害（CLcr30mL/min
-    #   未満）", is for one indication, and the rule does not read the item's
-    #   indication (the edoxaban convention above).
+    #   counted when the dose is chosen (Issue #4251). For the venous
+    #   thromboembolism indication (＜静脈血栓塞栓症（深部静脈血栓症及び肺血栓塞栓症）
+    #   の治療及び再発抑制＞), 2.5 禁忌 "重度の腎障害（CLcr30mL/min未満）の患者" and
+    #   9.2.3 "重度の腎障害（CLcr 30mL/min未満）のある患者 投与しないこと"
+    #   (`vte_withhold_max_crcl`, withheld at 29 or below when the item treats
+    #   venous thromboembolism, `venous_thromboembolism` above; Issue #4285).
     # Not listed: US apixaban. ELIQUIS (E.R. Squibb & Sons, set id
     #   e9481622-7cc6-418a-acb6-c5450daae9b0, openFDA effective 2026-08-17,
     #   https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=e9481622-7cc6-418a-acb6-c5450daae9b0)
@@ -459,6 +471,32 @@ discharge_oral:
     #   evidence-based dose of apixaban" below a CrCl of 15 mL/min.
     JP:
       withhold_max_crcl: 14
+      vte_withhold_max_crcl: 29
+  rivaroxaban:
+    # JP: PMDA package insert イグザレルト錠10mg/15mg (630004_3339003F1024_1_29,
+    #   2026年10月改訂 第11版, https://www.pmda.go.jp/PmdaSearch/iyakuDetail/630004_3339003F1024_1_29),
+    #   2.12 禁忌 (非弁膜症性心房細動): "腎不全（クレアチニンクリアランス15mL/min未満）
+    #   の患者" and 9.2.1 "腎不全の患者 投与しないこと" (withheld at 14 or below);
+    #   2.13 禁忌 (静脈血栓塞栓症の治療及び再発抑制): "重度の腎障害（成人では
+    #   クレアチニンクリアランス30mL/min未満…）のある患者" and 9.2.2 (the same
+    #   indication) "投与しないこと" (withheld at 29 or below when the item treats
+    #   venous thromboembolism; Issue #4285). Not applied: the atrial
+    #   fibrillation dose of 7.1 / 7.2 (10 mg once daily at 15-49 mL/min); no
+    #   protocol or home profile prescribes rivaroxaban for atrial fibrillation.
+    JP:
+      withhold_max_crcl: 14
+      vte_withhold_max_crcl: 29
+    # US: openFDA drug label XARELTO (Janssen Pharmaceuticals, set id
+    #   10db92f9-2300-4a80-836b-673e1ae91610, effective 2026-09-10,
+    #   https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=10db92f9-2300-4a80-836b-673e1ae91610),
+    #   2.1 Table 1, Treatment of DVT and/or PE: "CrCl <15 mL/min Avoid Use";
+    #   8.6 (the same indication): "Avoid the use of XARELTO in patients with
+    #   CrCl <15 mL/min" (withheld at 14 or below when the item treats venous
+    #   thromboembolism, the "not recommended" convention of edoxaban above).
+    #   No limit for non-valvular atrial fibrillation (2.1: "CrCl ≤50 mL/min
+    #   15 mg once daily"; not applied, no protocol prescribes it for AF).
+    US:
+      vte_withhold_max_crcl: 14
   warfarin:
     # JP: PMDA package insert ワーファリン錠0.5mg/1mg/5mg・顆粒0.2% (300119_3332001D1023_2_01,
     #   2026年4月改訂 第4版, https://www.pmda.go.jp/PmdaSearch/iyakuDetail/300119_3332001D1023_2_01),

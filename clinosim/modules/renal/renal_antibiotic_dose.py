@@ -106,11 +106,21 @@ class _CountryRule(BaseModel):
     # A discharge band only (Issue #4176): at a rounded clearance up to this
     # value the label contraindicates or does not recommend the drug.
     withhold_max_crcl: int | None = Field(default=None, ge=0)
+    # Issue #4285: a discharge band only: the limit when the item treats
+    # venous thromboembolism (``venous_thromboembolism``), applied on top of
+    # ``withhold_max_crcl``.
+    vte_withhold_max_crcl: int | None = Field(default=None, ge=0)
 
     @model_validator(mode="after")
     def _bands_or_withhold(self) -> _CountryRule:
-        if not self.bands and self.withhold_max_crcl is None:
+        if not self.bands and self.withhold_max_crcl is None and self.vte_withhold_max_crcl is None:
             raise ValueError("a rule without bands states withhold_max_crcl")
+        if (
+            self.vte_withhold_max_crcl is not None
+            and self.withhold_max_crcl is not None
+            and self.vte_withhold_max_crcl < self.withhold_max_crcl
+        ):
+            raise ValueError("vte_withhold_max_crcl is not below withhold_max_crcl")
         return self
 
     @model_validator(mode="after")
@@ -120,6 +130,16 @@ class _CountryRule(BaseModel):
             if self.reference_dose_mg is None or len(set(doses)) != len(doses):
                 raise ValueError("a rule with columns states its own reference_dose_mg and every column another one")
         return self
+
+
+class _VenousThromboembolism(BaseModel):
+    """When an anticoagulant item treats venous thromboembolism (Issue #4285):
+    a stay of one of ``disease_ids`` or a chronic condition whose ICD-10 code
+    starts with one of ``icd_prefixes``."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+    disease_ids: list[str] = Field(min_length=1)
+    icd_prefixes: list[str] = Field(min_length=1)
 
 
 class RenalAntibioticDosing(BaseModel):
@@ -134,11 +154,15 @@ class RenalAntibioticDosing(BaseModel):
     # Issue #4319: the reason logged when the admission order of a home drug
     # is withheld by its oral band (display: ``medication_hold_reasons.yaml``).
     oral_withhold_reason: str = Field(min_length=1)
+    venous_thromboembolism: _VenousThromboembolism
 
     @model_validator(mode="after")
     def _discharge_rules_apart(self) -> RenalAntibioticDosing:
         for drug, by_country in self.drugs.items():
-            if any(rule.withhold_max_crcl is not None for rule in by_country.values()):
+            if any(
+                rule.withhold_max_crcl is not None or rule.vte_withhold_max_crcl is not None
+                for rule in by_country.values()
+            ):
                 raise ValueError(f"{drug}: withhold_max_crcl is a discharge_oral rule only")
         for drug, by_country in self.discharge_oral.items():
             for country, rule in by_country.items():
@@ -146,10 +170,9 @@ class RenalAntibioticDosing(BaseModel):
                     raise ValueError(f"discharge_oral {drug} {country}: bands and withhold_max_crcl only")
                 if any(band.dose_mg is None for band in rule.bands):
                     raise ValueError(f"discharge_oral {drug} {country}: every band states dose_mg")
-                if rule.withhold_max_crcl is not None and rule.withhold_max_crcl >= min(
-                    (band.max_crcl for band in rule.bands), default=rule.withhold_max_crcl + 1
-                ):
-                    raise ValueError(f"discharge_oral {drug} {country}: withhold_max_crcl lies below every band")
+                for limit in (rule.withhold_max_crcl, rule.vte_withhold_max_crcl):
+                    if limit is not None and limit >= min((band.max_crcl for band in rule.bands), default=limit + 1):
+                        raise ValueError(f"discharge_oral {drug} {country}: withhold_max_crcl lies below every band")
         return self
 
 
@@ -536,13 +559,27 @@ def oral_withhold_reason() -> str:
     return _rules().oral_withhold_reason
 
 
+def treats_venous_thromboembolism(patient: Any, disease_id: str = "") -> bool:
+    """Whether an anticoagulant of ``patient`` treats venous thromboembolism
+    (Issue #4285): the stay's ``disease_id`` is a venous thromboembolism
+    disease, or the patient carries a chronic condition of a venous
+    thromboembolism code (``venous_thromboembolism`` of
+    ``renal_antibiotic_dosing.yaml``). The labels' stricter clearance limit of
+    that indication (``vte_withhold_max_crcl``) then applies."""
+    vte = _rules().venous_thromboembolism
+    if disease_id in vte.disease_ids:
+        return True
+    prefixes = tuple(vte.icd_prefixes)
+    return any(str(c.code).startswith(prefixes) for c in getattr(patient, "chronic_conditions", None) or [])
+
+
 def has_discharge_band(drug_id: str, country: str) -> bool:
     """Whether ``drug_id`` has an oral discharge band for ``country``."""
     return _discharge_rule(drug_id, country) is not None
 
 
 def _oral_band_decision(
-    drug_id: str, country: str, dose: str, per_day: int | None, crcl: float
+    drug_id: str, country: str, dose: str, per_day: int | None, crcl: float, vte: bool = False
 ) -> tuple[DischargeRenalDose, str] | None:
     """The oral band decision on ``drug_id`` written as ``dose`` given
     ``per_day`` times a day at the clearance ``crcl``, with its outcome
@@ -552,12 +589,15 @@ def _oral_band_decision(
     exceed (the convention of ``apply_renal_dose``). The lowest applicable
     dose wins: a dose at or below the band dose, a cadence that is not the
     band's interval and a clearance above every band keep the written dose.
-    Counts nothing (the caller counts its own path)."""
+    ``vte``: the item treats venous thromboembolism
+    (``treats_venous_thromboembolism``), so the rule's ``vte_withhold_max_crcl``
+    applies too (Issue #4285). Counts nothing (the caller counts its own path)."""
     rule = _discharge_rule(drug_id, country)
     if rule is None:
         return None
     rounded = round(crcl)
-    if rule.withhold_max_crcl is not None and rounded <= rule.withhold_max_crcl:
+    limits = [rule.withhold_max_crcl, rule.vte_withhold_max_crcl if vte else None]
+    if any(limit is not None and rounded <= limit for limit in limits):
         return DischargeRenalDose(True, dose, False), "withheld"
     band = next((b for b in sorted(rule.bands, key=lambda b: b.max_crcl) if rounded <= b.max_crcl), None)
     strength = _STRENGTH.search(dose)
@@ -571,28 +611,36 @@ def _oral_band_decision(
     return DischargeRenalDose(False, _STRENGTH.sub(f"{band.dose_mg:g}mg", dose, count=1), True), "adjusted"
 
 
-def _count_oral_band(prefix: str, outcome: str, rule_has_bands: bool) -> None:
-    """Count the outcome of an oral band decision under ``prefix``."""
+def _count_oral_band(prefix: str, outcome: str, rule: _CountryRule, crcl: float) -> None:
+    """Count the outcome of an oral band decision under ``prefix`` at the
+    clearance ``crcl``."""
     count(f"{prefix}.{outcome}", when=outcome != "no_band")
     # Issue #4285: a label that contraindicates without a dose band (the
     # Japanese apixaban and warfarin inserts).
-    count(f"{prefix}.withheld_without_band", when=outcome == "withheld" and not rule_has_bands)
+    count(f"{prefix}.withheld_without_band", when=outcome == "withheld" and not rule.bands)
+    # Issue #4285: withheld only by the venous thromboembolism limit.
+    count(
+        f"{prefix}.withheld_vte_limit",
+        when=outcome == "withheld" and (rule.withhold_max_crcl is None or round(crcl) > rule.withhold_max_crcl),
+    )
 
 
 def discharge_renal_dose(
-    drug_id: str, country: str, dose: str, per_day: int | None, crcl: float
+    drug_id: str, country: str, dose: str, per_day: int | None, crcl: float, *, vte: bool = False
 ) -> DischargeRenalDose | None:
     """The renal decision on a discharge item of ``drug_id`` written as
     ``dose`` (its text; the mg of its first strength) given ``per_day`` times
-    a day, at the creatinine clearance ``crcl``; ``None`` for a drug or
-    country without a discharge band (``_oral_band_decision``, the one rule
-    the admission order of a home drug reads too, Issue #4319)."""
-    decided = _oral_band_decision(drug_id, country, dose, per_day, crcl)
+    a day, at the creatinine clearance ``crcl``, ``vte`` when the item treats
+    venous thromboembolism; ``None`` for a drug or country without a
+    discharge band (``_oral_band_decision``, the one rule the admission order
+    of a home drug reads too, Issue #4319)."""
+    decided = _oral_band_decision(drug_id, country, dose, per_day, crcl, vte)
     if decided is None:
         return None
     decision, outcome = decided
     rule = _discharge_rule(drug_id, country)
-    _count_oral_band("renal.discharge_dose", outcome, bool(rule and rule.bands))
+    if rule is not None:
+        _count_oral_band("renal.discharge_dose", outcome, rule, crcl)
     return decision
 
 
@@ -633,6 +681,7 @@ def oral_renal_dose_at_placement(
     admission_time: datetime,
     first_dose_at: datetime,
     context: RenalDoseContext,
+    disease_id: str = "",
 ) -> OralRenalDose | None:
     """The oral band decision (``discharge_oral`` of
     ``renal_antibiotic_dosing.yaml``, the discharge item's rule) on the
@@ -642,7 +691,9 @@ def oral_renal_dose_at_placement(
     resulted by then, else the patient's home creatinine
     (``context.home_creatinine``), the clearance of ``apply_renal_dose_at_placement``.
     ``None`` for a drug or country without an oral band, or without a
-    clearance (a minor, no creatinine). Draws nothing."""
+    clearance (a minor, no creatinine). The venous thromboembolism limit
+    applies when the stay (``disease_id``) or a chronic condition is one
+    (``treats_venous_thromboembolism``, Issue #4285). Draws nothing."""
     rule = _discharge_rule(drug_id, context.country)
     if rule is None:
         return None
@@ -651,10 +702,11 @@ def oral_renal_dose_at_placement(
     crcl = _clearance(patient, encounter_id, admission_time, creatinine, context.country)
     if crcl is None:
         return None
-    decided = _oral_band_decision(drug_id, context.country, dose, per_day, crcl)
+    vte = treats_venous_thromboembolism(patient, disease_id)
+    decided = _oral_band_decision(drug_id, context.country, dose, per_day, crcl, vte)
     if decided is None:
         return None
     decision, outcome = decided
     count("renal.home_medication_dose.clearance_recorded")
-    _count_oral_band("renal.home_medication_dose", outcome, bool(rule.bands))
+    _count_oral_band("renal.home_medication_dose", outcome, rule, crcl)
     return OralRenalDose(decision, crcl)
