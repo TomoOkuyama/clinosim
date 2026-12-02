@@ -616,6 +616,13 @@ def _yj_strength_index() -> dict[str, tuple[str, str]]:
     return {p.yj: (d, rc) for d, routes in _yj_strength_table().items() for rc, ps in routes.items() for p in ps}
 
 
+@cache
+def _yj_strength_selection() -> dict[str, Any]:
+    """``yj_strength_selection`` of drugs.yaml, read once (``raw_drug_catalog`` parses the
+    file on every call, and ``jp_product_for_dose`` runs for every JP medication)."""
+    return dict(raw_drug_catalog().get("yj_strength_selection") or {})
+
+
 def jp_strength_products(drug_id: str) -> dict[str, tuple[tuple[str, float], ...]]:
     """A drug's JP YJ products by route class as ``(YJ code, strength in mg)`` pairs
     (``yj_strengths.yaml``, Issue #4297): what a dose of the drug can be coded as."""
@@ -653,7 +660,7 @@ def jp_product_for_dose(yj_code: str, dose_quantity: Any, dose_unit: str) -> str
         return yj_code
     dose = value * float(conv[1])
     drug_id, rc = listed
-    yj_sel = raw_drug_catalog().get("yj_strength_selection") or {}
+    yj_sel = _yj_strength_selection()
     tol = float(yj_sel.get("tolerance", 0.0005))
     max_units = int(yj_sel.get("max_units", 10))
     fits = [
