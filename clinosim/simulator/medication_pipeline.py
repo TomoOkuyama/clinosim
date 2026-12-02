@@ -813,6 +813,18 @@ def generate_prn_administrations(
     return out
 
 
+def doses_before_discharge(
+    administrations: list[MedicationAdministration], discharge: datetime
+) -> list[MedicationAdministration]:
+    """The administrations of the discharge day's MAR (``daily_loop._discharge_day_doses``,
+    which charts the whole calendar day) given or held at or before ``discharge``
+    (Issue #4430): the dose time is the time given, else the scheduled time, so a
+    dose whose timing jitter falls after the discharge is not kept. Draws nothing."""
+    kept = [m for m in administrations if (m.actual_datetime or m.scheduled_datetime) <= discharge]
+    count("discharge_day.mar.kept_before_discharge", len(kept))
+    return kept
+
+
 def missed_single_doses(
     patient: PatientProfile,
     orders: list[Order],
@@ -831,7 +843,10 @@ def missed_single_doses(
     calendar day (a late-evening admission's escalation order at "day N
     10:00") falls after the last day and was never given. Each such order
     ordered before ``stay_end`` (the discharge) gets its single dose. No
-    draws: the time and the nurse come from hashes."""
+    draws: the time and the nurse come from hashes. Since Issue #4430 the
+    discharge day's MAR charts a one-time order dated on the discharge day
+    before this runs; what remains is a one-time order placed on an earlier day
+    after that day's MAR call."""
     from clinosim.modules.order.placed_order_mar import stable_nurse
 
     given_ids = {m.order_id for m in administrations}
@@ -850,6 +865,7 @@ def missed_single_doses(
         )
         if given >= stay_end:
             continue
+        count("medication.missed_single_dose.charted")
         out.append(
             MedicationAdministration(
                 order_id=order.order_id,

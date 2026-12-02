@@ -1,8 +1,8 @@
 # The first basal insulin dose of a resolved diabetic ketoacidosis (Issue
 # #4402) is given at the switch, before the insulin infusion ends
 # (`overlap_hours`), not at the daily slot. In the US the stay is discharged on
-# the day of the switch, which no day-loop MAR call charts, so the dose is
-# charted with the transition; in JP the switch is a day of the loop, and the
+# the day of the switch, so the dose is charted with the other doses of the
+# discharge day (Issue #4430); in JP the switch is a day of the loop, and the
 # next basal dose follows 24 hours after the first, at its clock time (Issue
 # #4440: the doses after a first dose at the start keep its time).
 id: dka_basal_insulin_before_infusion_stop

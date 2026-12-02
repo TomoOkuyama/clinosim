@@ -487,12 +487,13 @@ def complication_treatment_seed(encounter_id: str, day: int, complication: str, 
     return _digest_int(f"complication-treatment:{encounter_id}:{day}:{complication}:{action}", 8)
 
 
-def ketoacidosis_transition_seed(encounter_id: str, day: int) -> int:
-    """Per-(encounter, hospital day) seed of the staff draw of the first basal
-    insulin dose of a ketoacidosis transition on the discharge day, which no
-    day-loop MAR call charts (Issue #4402, 64-bit); the stay's own RNG is not
-    read."""
-    return _digest_int(f"ketoacidosis-transition:{encounter_id}:{day}", 8)
+def discharge_day_mar_seed(encounter_id: str) -> int:
+    """Per-encounter seed of the staff draw of the medication administrations
+    of the discharge day, charted after the day loop up to the discharge time
+    (Issue #4430, 64-bit; it replaces the seed of the first basal insulin dose
+    of a ketoacidosis transition on that day, Issue #4402); the stay's own RNG
+    is not read."""
+    return _digest_int(f"discharge-day-mar:{encounter_id}", 8)
 
 
 def co_disease_orders_seed(encounter_id: str) -> int:

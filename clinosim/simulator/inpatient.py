@@ -1401,10 +1401,13 @@ def _record_discharge(
         administrations=all_mars,
     )
 
-    # Issue #3043: a one-time order placed on the last stay day but dated the
-    # next calendar day is still given before discharge.
-    from clinosim.simulator.medication_pipeline import missed_single_doses
+    # Issue #4430: the doses of the discharge day up to the discharge (the day
+    # loop charted that calendar day whole; none after a death).
+    from clinosim.simulator.medication_pipeline import doses_before_discharge, missed_single_doses
 
+    all_mars = all_mars + doses_before_discharge(loop_result.discharge_day_mars, planned_discharge)
+    # Issue #3043: a one-time order the daily MAR never reached is still given
+    # before discharge.
     all_mars = all_mars + missed_single_doses(
         patient,
         all_orders,
