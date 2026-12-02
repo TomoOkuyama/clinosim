@@ -72,7 +72,7 @@ from clinosim.modules.output.fhir_r4.labs.stage_scale_observations import _bb_st
 # and `convert_cif_to_fhir` (this module's public surface) actually call —
 # the historical facade re-export block (marked with `noqa` directives) was
 # dropped once tests migrated to canonical imports.
-from clinosim.modules.output.fhir_r4.lib.common import entry
+from clinosim.modules.output.fhir_r4.lib.common import dual_slot_concept, entry
 from clinosim.modules.output.fhir_r4.lib.context import BundleContext
 from clinosim.modules.output.fhir_r4.lib.ed_reattribution import (
     EncounterAttribution,
@@ -989,6 +989,7 @@ def _build_bundle(
         # reverts to "in-progress" and period.end / length / status-
         # History-past-snapshot are cleared.
         entries = _reconcile_encounters_at_snapshot(entries, ctx.snapshot_date)
+        entries = _reconcile_conditions_at_snapshot(entries, ctx.snapshot_date, lang_for(country))
         entries, _snap_dropped, _snap_scrubbed = _drop_entries_after_snapshot(entries, ctx.snapshot_date)
         if _snap_dropped and snapshot_drop_counter is not None:
             for _rt, _cnt in _snap_dropped.items():
@@ -1072,6 +1073,34 @@ def _reconcile_encounters_at_snapshot(entries: list[dict], snapshot_iso: str) ->
                 kept.append(entry)
             if len(kept) != len(sh):
                 res["statusHistory"] = kept
+    return entries
+
+
+def _reconcile_conditions_at_snapshot(entries: list[dict], snapshot_iso: str, lang: str) -> list[dict]:
+    """Show a Condition that abates after the snapshot as it stood at the snapshot.
+
+    Issue #4477. A Condition's ``abatementDateTime`` is the end of the
+    diagnosis (an encounter diagnosis abates at the discharge), not an event
+    of its own. For a stay still open at the snapshot that end lies in the
+    future: at the snapshot the diagnosis has not abated, so the Condition
+    is ``active`` with no ``abatementDateTime``, like the Encounter that
+    :func:`_reconcile_encounters_at_snapshot` reverts to ``in-progress``.
+    Without this, ``_drop_entries_after_snapshot`` read the future end as a
+    future event and dropped the whole Condition, leaving the stay's
+    ClinicalImpression ``problem`` (and Encounter ``diagnosis``) pointing at
+    a diagnosis the export no longer held. A Condition whose onset or
+    recording is after the snapshot is still dropped by that filter.
+    Runs in place; called before ``_drop_entries_after_snapshot``.
+    """
+    for e in entries:
+        res = e.get("resource") if isinstance(e, dict) else None
+        if not isinstance(res, dict) or res.get("resourceType") != "Condition":
+            continue
+        end = res.get("abatementDateTime")
+        if not isinstance(end, str) or end[:10] <= snapshot_iso:
+            continue
+        res.pop("abatementDateTime")
+        res["clinicalStatus"] = dual_slot_concept("hl7-condition-clinical", "active", lang)
     return entries
 
 
@@ -1287,6 +1316,9 @@ _SCRUB_LIST_REF_FIELDS_BY_TYPE: dict[str, tuple[str, ...]] = {
     # may drop via `_dt_fields` gate, leaving dangling refs. Symmetric
     # scrub with the diagnosis[] walker below.
     "Encounter": ("reasonReference",),
+    # Issue #4477: the problem a ClinicalImpression assesses is a Condition;
+    # one dropped at the cutoff leaves the impression without that item.
+    "ClinicalImpression": ("problem",),
 }
 _CASCADE_SINGLE_REF_BY_TYPE: dict[str, str] = {
     # Dropping the referenced MedicationRequest orphans the
