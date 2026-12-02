@@ -37,8 +37,10 @@ _STAYS = {
         dict(disease_id="diabetic_ketoacidosis", severity="moderate", patient_overrides={"age": 34, "sex": "F"}),
         {"subcutaneous_insulin_transition"},
     ),
-    # a severe sepsis weaned off the vasopressor, with a class switch and a
-    # renal dose change of the prophylaxis
+    # a severe sepsis weaned off the vasopressor, with a class switch, a renal
+    # dose change of the prophylaxis and (Issue #4316) of the antibiotics. The
+    # day-3 vancomycin start repeats the regimen the renal dose review already
+    # set, so it is not placed and supersedes nothing (Issue #4339).
     "sepsis_weaned": (
         "US",
         dict(
@@ -48,7 +50,18 @@ _STAYS = {
             patient_overrides={"age": 70, "sex": "M"},
             force_complications=[{"name": "acute_respiratory_distress_syndrome", "day": 1}],
         ),
-        {"hemodynamics_stable", "superseded", "renal_dose_change"},
+        {"hemodynamics_stable", "archetype_switch", "renal_dose_change"},
+    ),
+    # a later order of the running ceftriaxone replaces it: superseded
+    "pneumonia_superseded": (
+        "US",
+        dict(
+            disease_id="bacterial_pneumonia",
+            severity="severe",
+            archetype="treatment_resistant",
+            patient_overrides={"age": 60, "sex": "M"},
+        ),
+        {"superseded", "oral_intake_resumed"},
     ),
     "hai_clabsi": (
         "US",
