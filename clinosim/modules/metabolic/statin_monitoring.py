@@ -31,7 +31,6 @@ from __future__ import annotations
 
 import dataclasses
 import functools
-import re
 from datetime import date, datetime
 from pathlib import Path
 from typing import Any, Literal
@@ -43,11 +42,11 @@ from clinosim.codes.valuesets import concept_group, has_condition
 from clinosim.datafiles import load_data_yaml
 from clinosim.fired_counters import count
 from clinosim.modules.longitudinal.med_lookup import resolve_med_name
+from clinosim.modules.order.dose_text import StrengthVariant, parse_strength
 from clinosim.types.patient import HomeMedication
 
 _YAML = Path(__file__).resolve().parent / "reference_data" / "statin_monitoring.yaml"
 _STATIN_CLASS = "statin"
-_DOSE_MG = re.compile(r"^\s*(\d+(?:\.\d+)?)\s*mg\b", re.IGNORECASE)
 
 
 LdlTargetTier = Literal["secondary_prevention", "high_risk_primary_prevention", "primary_prevention"]
@@ -131,7 +130,7 @@ class StatinTitration:
 
 
 def _dose_mg(dose: str) -> float | None:
-    match = _DOSE_MG.match(dose or "")
+    match = parse_strength(dose or "", variant=StrengthVariant.MG_ONLY_ANCHORED)
     return float(match.group(1)) if match else None
 
 

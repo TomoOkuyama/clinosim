@@ -18,7 +18,6 @@ lipid-lowering model sets both the encounter and the checkup LDL.
 from __future__ import annotations
 
 import functools
-import re
 from pathlib import Path
 from typing import Any, Literal
 
@@ -27,10 +26,10 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 from clinosim import determinism
 from clinosim.codes.drugs import all_drug_ids, drug_classes, drug_ref, find_drug
 from clinosim.datafiles import load_data_yaml
+from clinosim.modules.order.dose_text import StrengthVariant, parse_strength
 
 _YAML = Path(__file__).resolve().parent / "reference_data" / "statin_ldl_response.yaml"
 _STATIN_CLASS = "statin"
-_DOSE_MG = re.compile(r"(\d+(?:\.\d+)?)\s*mg\b", re.IGNORECASE)
 
 # Lowest LDL (mg/dL) a statin brings the untreated LDL down to.
 STATIN_TREATED_LDL_FLOOR = 30.0
@@ -129,7 +128,7 @@ def statin_intensity(med: Any) -> Intensity | None:
     bands = data.intensity.get(drug_id)
     # The dose field, else a dose written into the drug name ("Atorvastatin 40mg").
     text = med if isinstance(med, str) else _field(med, "dose") or _field(med, "drug_name")
-    match = _DOSE_MG.search(text)
+    match = parse_strength(text, variant=StrengthVariant.MG_ONLY)
     if bands is None or match is None:
         return data.default_intensity
     mg = float(match.group(1))

@@ -18,9 +18,9 @@ from clinosim.codes.drugs import drug_ref, get_drug
 from clinosim.countries import country_code
 from clinosim.country_profile import supported_countries
 from clinosim.datafiles import load_data_yaml
+from clinosim.modules.order.dose_text import StrengthVariant, parse_strength, rewrite_dose
 
 _REF = Path(__file__).resolve().parent / "reference_data" / "label_dose_limits.yaml"
-_STRENGTH = re.compile(r"(\d+(?:\.\d+)?)\s*mg\b", re.IGNORECASE)
 _INTERVAL = re.compile(r"^q(\d+)(?:\s*-\s*\d+)?\s*h$")
 _PRN_SUFFIX = re.compile(r"\s+(prn|as needed)$", re.IGNORECASE)
 # Frequency label written for N doses a day when a regimen is reduced.
@@ -75,12 +75,12 @@ def within_label(name: str, frequency: str, country: str) -> tuple[str, str]:
     stays PRN) when the daily total is still above the label maximum.
     Unchanged for a drug the country does not limit."""
     limit = _limits().limits.get(country_code(country), {}).get(drug_ref(name))
-    m = _STRENGTH.search(name)
+    m = parse_strength(name, variant=StrengthVariant.MG_ONLY)
     if limit is None or m is None:
         return name, frequency
     dose = min(float(m.group(1)), limit.dose_mg)
     if dose < float(m.group(1)):
-        name = _STRENGTH.sub(f"{dose:g}mg", name, count=1)
+        name = rewrite_dose(name, f"{dose:g}mg", variant=StrengthVariant.MG_ONLY)
     if dose * doses_per_day(frequency) > limit.max_mg_per_day:
         n = min(limit.max_doses_per_day, int(limit.max_mg_per_day // dose))
         prn = _PRN_SUFFIX.search(frequency.strip())

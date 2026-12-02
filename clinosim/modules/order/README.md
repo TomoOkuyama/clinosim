@@ -271,6 +271,11 @@ from clinosim.modules.order.permissive_hypertension import permissive_hold_reaso
 # Per-country label dose limits (Issue #3012)
 from clinosim.modules.order.label_dose import within_label  # (name, frequency, country) -> (name, frequency) within the label
 
+# The strength of a dose text by a named variant (Issue #4507); the only place a strength pattern is written
+from clinosim.modules.order.dose_text import StrengthVariant  # MG_ONLY, MG_ONLY_ANCHORED, MG_OR_G, COMBINATION, VOLUME, RATE_ML_H, MG_PER_KG, NARRATIVE_UNITS
+from clinosim.modules.order.dose_text import parse_strength  # (text, *, variant) -> the first strength as a re.Match | None
+from clinosim.modules.order.dose_text import rewrite_dose  # (text, replacement, *, variant) -> text with its first strength replaced
+
 # Reversal of a home anticoagulant held at a bleed admission (Issue #4306), RNG-free
 from clinosim.modules.order.anticoagulant_reversal import anticoagulant_reversal_orders  # (block, held home meds, results, ...) -> one-time orders
 from clinosim.modules.order.anticoagulant_reversal import prothrombin_complex_units_per_kg  # (pre-treatment PT-INR) -> units/kg | None
@@ -531,6 +536,7 @@ clinosim/modules/order/
   maintenance_iv_fluid.py            stop of the admission maintenance IV-fluid order (Issue #3409, #3999)
   permissive_hypertension.py         permissive-hypertension order window and the antihypertensive hold (Issue #3557, #3999)
   label_dose.py                      within_label — per-country label dose limits (Issue #3012)
+  dose_text.py                       StrengthVariant + parse_strength + rewrite_dose — the strength of a dose text by a named variant, the only strength patterns (Issue #4507)
   anticoagulant_reversal.py          anticoagulant_reversal_orders — the reversal of a held home anticoagulant at a bleed admission (Issue #4306)
   medication_course.py               medication_courses + running_order + has_placed_order — the course view of one encounter's orders (Issue #4187)
   audit.py                           AD-60 audit plug-in (per-module) — 7-check lift_firing_proof + basedon_coverage

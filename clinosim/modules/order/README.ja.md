@@ -258,6 +258,11 @@ from clinosim.modules.order.permissive_hypertension import permissive_hold_reaso
 # 国別の添付文書用量上限 (Issue #3012)
 from clinosim.modules.order.label_dose import within_label  # (name, frequency, country) -> 添付文書内に収めた (name, frequency)
 
+# 用量テキストの強度を名前付き変種で読む (Issue #4507)。強度パターンを書く唯一の場所
+from clinosim.modules.order.dose_text import StrengthVariant  # MG_ONLY、MG_ONLY_ANCHORED、MG_OR_G、COMBINATION、VOLUME、RATE_ML_H、MG_PER_KG、NARRATIVE_UNITS
+from clinosim.modules.order.dose_text import parse_strength  # (text, *, variant) -> 最初の強度 (re.Match | None)
+from clinosim.modules.order.dose_text import rewrite_dose  # (text, replacement, *, variant) -> 最初の強度を置き換えたテキスト
+
 # 出血での入院時に保留した在宅抗凝固薬の中和 (Issue #4306)、乱数なし
 from clinosim.modules.order.anticoagulant_reversal import anticoagulant_reversal_orders  # (block, 保留した在宅薬, 検査結果, ...) -> 単回オーダー
 from clinosim.modules.order.anticoagulant_reversal import prothrombin_complex_units_per_kg  # (投与前 PT-INR) -> 単位/kg | None
@@ -497,6 +502,7 @@ clinosim/modules/order/
   maintenance_iv_fluid.py            入院時の維持輸液オーダーの中止 (Issue #3409, #3999)
   permissive_hypertension.py         許容性高血圧オーダーの期間と降圧薬の保留 (Issue #3557, #3999)
   label_dose.py                      within_label — 国別の添付文書用量上限 (Issue #3012)
+  dose_text.py                       StrengthVariant + parse_strength + rewrite_dose — 用量テキストの強度を名前付き変種で読む。強度パターンはここだけ (Issue #4507)
   anticoagulant_reversal.py          anticoagulant_reversal_orders — 出血での入院時に保留した在宅抗凝固薬の中和 (Issue #4306)
   medication_course.py               medication_courses + running_order + has_placed_order — 1 入院のオーダーから見た薬剤の投与経過 (Issue #4187)
   audit.py                           AD-60 audit plug-in (per-module) — 7-check lift_firing_proof + basedon_coverage

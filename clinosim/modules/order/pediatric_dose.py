@@ -30,24 +30,15 @@ from clinosim.codes.drugs import drug_key
 from clinosim.countries import country_code
 from clinosim.datafiles import load_validated_yaml
 from clinosim.fired_counters import count
+from clinosim.modules.order.dose_text import StrengthVariant, parse_strength, rewrite_dose
 from clinosim.modules.order.stop_marker import is_stop_marker
 from clinosim.types.encounter import Order, OrderType
 from clinosim.types.patient import PatientProfile
 
 _REF = Path(__file__).resolve().parent / "reference_data" / "pediatric_dosing.yaml"
-_STRENGTH = re.compile(r"(\d+(?:\.\d+)?)\s*mg\b", re.IGNORECASE)
-# A strength in milligrams or grams ("1g", "3.375 g", "500mg"); grams are how
-# the adult antibiotic regimens are written (Issue #3082).
-_MG_OR_G = re.compile(r"(\d+(?:\.\d+)?)\s*(mg|g)\b", re.IGNORECASE)
 _MG_PER_UNIT = {"mg": 1.0, "g": 1000.0}
-# A combination strength ("875/125mg", "160/800mg"): one tablet of two
-# ingredients, dosed on the first (Issue #2861, #3829).
-_COMBO = re.compile(r"(\d+(?:\.\d+)?)\s*/\s*(\d+(?:\.\d+)?)\s*(mg|g)\b", re.IGNORECASE)
-_VOLUME = re.compile(r"(\d+(?:\.\d+)?)\s*(mL|L)\b", re.IGNORECASE)
-# An hourly rate as written, a range ("80-125 mL/h") or one value.
 # A written dosing interval ("q6h"), replaced by a neonatal band's (Issue #3063).
 _INTERVAL = re.compile(r"\bq\d+h\b", re.IGNORECASE)
-_RATE = re.compile(r"\d+(?:\.\d+)?(?:\s*-\s*\d+(?:\.\d+)?)?\s*mL/h\b", re.IGNORECASE)
 
 
 class _PediatricDose(BaseModel):
@@ -118,15 +109,17 @@ def _rounded(mg: float) -> str:
     return str(int(round(mg)))
 
 
-def _strength_span(text: str, pattern: re.Pattern[str]) -> tuple[int, int, float, float | None, str] | None:
+def _strength_span(text: str, variant: StrengthVariant) -> tuple[int, int, float, float | None, str] | None:
     """(start, end, first amount, second amount or None, unit) of the first
-    strength in ``text``: a combination ("875/125mg") as one strength, else
-    ``pattern`` (amount then unit as groups 1 and 2). Amounts are in the
-    written unit."""
-    m = _COMBO.search(text)
+    strength in ``text``: a combination ("875/125mg", one tablet of two
+    ingredients dosed on the first, Issue #2861, #3829) as one strength, else
+    ``variant`` (amount then unit as groups 1 and 2; grams are how the adult
+    antibiotic regimens are written, Issue #3082). Amounts are in the written
+    unit."""
+    m = parse_strength(text, variant=StrengthVariant.COMBINATION)
     if m:
         return m.start(), m.end(), float(m.group(1)), float(m.group(2)), m.group(3).lower()
-    m = pattern.search(text)
+    m = parse_strength(text, variant=variant)
     if not m:
         return None
     unit = m.group(2).lower() if m.re.groups >= 2 else "mg"
@@ -144,7 +137,7 @@ def _strength_text(mg: float, first: float, second: float | None) -> str:
 def _fluid_bolus_name(name: str, ml_per_kg: float, weight_kg: float | None) -> str:
     """``name`` with its bolus volume re-sized to ``ml_per_kg`` × weight (whole
     mL), capped at the written volume; unchanged without a volume or weight."""
-    m = _VOLUME.search(name)
+    m = parse_strength(name, variant=StrengthVariant.VOLUME)
     if not m or not weight_kg or weight_kg <= 0:
         return name
     written_ml = float(m.group(1)) * (1000.0 if m.group(2).lower() == "l" else 1.0)
@@ -201,7 +194,7 @@ def pediatric_order_name(
         return None if withheld is not None and age_months < int(withheld) else name
     if age_months < int(rule["min_age_months"]):
         return None
-    span = _strength_span(name, _STRENGTH)
+    span = _strength_span(name, StrengthVariant.MG_ONLY)
     if span is None or not weight_kg or weight_kg <= 0:
         return name
     start, end, first, second, _ = span
@@ -251,7 +244,7 @@ def pediatric_dose_text(
     #3063). Unchanged for an adult, an unlisted drug, a dose not written in
     mg or g, or a child dose no lower than the written one."""
     dose = dose or ""
-    span = _strength_span(dose, _MG_OR_G)
+    span = _strength_span(dose, StrengthVariant.MG_OR_G)
     if span is None:
         return dose
     start, end, amount, second, unit = span
@@ -286,7 +279,7 @@ def redose_order_for_child(
         rate = float(min(maintenance_fluid_ml_per_h(weight_kg), order.dose_quantity))
         if rate < order.dose_quantity:
             order.dose_quantity = rate
-            order.display_name = _RATE.sub(f"{rate:g} mL/h", name, count=1)
+            order.display_name = rewrite_dose(name, f"{rate:g} mL/h", variant=StrengthVariant.RATE_ML_H)
         return
     per_unit = _MG_PER_UNIT.get(unit.lower())
     if per_unit is None:
@@ -302,7 +295,7 @@ def redose_order_for_child(
         return
     order.dose_quantity = mg
     order.dose_unit = "mg"
-    span = _strength_span(name, _MG_OR_G)
+    span = _strength_span(name, StrengthVariant.MG_OR_G)
     if span is None:
         return
     start, end, amount, second, unit = span
