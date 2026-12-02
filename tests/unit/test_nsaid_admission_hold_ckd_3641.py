@@ -9,6 +9,7 @@ from types import SimpleNamespace
 import numpy as np
 import pytest
 
+from clinosim.modules.order.stop_marker import STOP_REASON_ADMISSION_HOLD, is_stop_marker
 from clinosim.simulator.medication_pipeline import _generate_home_medication_orders
 
 pytestmark = pytest.mark.unit
@@ -30,7 +31,9 @@ def _orders(patient, *, renal_function: float, reserve: float):
 def test_ckd_with_reserve_above_half_holds_the_nsaid_and_logs_it(patient_factory):
     p = patient_factory(current_meds=["Celecoxib 200mg"], chronic_icds=["N18.4"])
     orders = _orders(p, renal_function=0.07, reserve=0.6)
-    assert not any("Celecoxib" in o.display_name for o in orders)
+    assert not any("Celecoxib" in o.display_name for o in orders if not is_stop_marker(o))
+    # Issue #4270: the hold ends the home course with an admission stop marker.
+    assert [o.stop_reason for o in orders if is_stop_marker(o)] == [STOP_REASON_ADMISSION_HOLD]
     holds = [e for e in p.safety_skip_log if e.event_type == "hold"]
     assert [h.candidate_drug.split()[0] for h in holds] == ["Celecoxib"]
     assert "renal" in holds[0].active_conflict.lower()

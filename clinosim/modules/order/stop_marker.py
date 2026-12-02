@@ -112,7 +112,7 @@ STOP_REASON_ANTITHROMBOTIC_PLAN = "antithrombotic_plan"  # the stroke antithromb
 STOP_REASON_COMPLICATION_HOLD = "complication_hold"  # a complication holds the drug (a bleed)
 STOP_REASON_COMPLICATION_STOP = "complication_stop"  # a complication stops the drug (C. difficile, an NSAID)
 STOP_REASON_INTERACTION_YIELD = "interaction_yield"  # the drug yields to a started drug a pair rule keeps (Issue #4249)
-STOP_REASON_ADMISSION_HOLD = "admission_hold"  # a disease protocol holds the home medication on admission (Issue #4270)
+STOP_REASON_ADMISSION_HOLD = "admission_hold"  # a protocol or renal rule holds the home medication on admission (#4270)
 # Issue #4353: why an order a module stops itself, without a marker, was stopped
 # (``Order.stop_reason`` of the stopped order, written by :func:`stop_order`).
 STOP_REASON_SUPERSEDED = "superseded"  # a later order of the drug, or of a drug that replaces it, took over
@@ -172,8 +172,9 @@ def stop_marker_order(
     Args:
         stops_order_id: the id of the order the marker stops, the running order
             of the drug when the marker is written. ``""`` only when no order of
-            the drug runs then, in two cases: a home medication a disease
-            protocol holds on admission (``admission_hold``, Issue #4270), which
+            the drug runs then, in two cases: a home medication held on
+            admission by a disease protocol or for the kidneys
+            (``admission_hold``, Issue #4270), which
             no order of the stay gives, so the field stays empty; and the
             planned VTE prophylaxis a bleed holds during the stay's loop, whose
             order the prophylaxis enricher places after the loop and names on

@@ -151,8 +151,10 @@ def _admission_hold_stop_marker(
     patient_id: str,
     admission_time: datetime,
 ) -> Order | None:
-    """The stop marker of a home medication a disease protocol holds on
-    admission (Issue #4270): placed at the admission time with the reason
+    """The stop marker of a home medication held on admission (Issue #4270):
+    by a disease protocol (``medication_holds``) or for the kidneys (the
+    renal drug list, the oral renal band of the drug's label). Placed at the
+    admission time with the reason
     ``admission_hold`` and no order stopped (the drug is not ordered in the
     stay), so the course the patient took before admission ends on the
     admission day and the in-effect medication list applies the drug's washout
@@ -296,6 +298,21 @@ def _generate_home_medication_orders(
         # Issue #3107: the drug named in Japanese.
         intent_ja = t("order_intent.home_med_continue", "ja", drug=localize_drug_name(intent_drug, "ja"))
 
+        def _write_admission_hold_marker(hold_reason: str, drug_name: str = drug_name, med_key: str = med_key) -> None:
+            # Issue #4270: every logged admission hold of the home drug (protocol,
+            # renal list, oral renal band) ends its home course with a stop marker.
+            hold_marker = _admission_hold_stop_marker(
+                drug_name,
+                hold_reason,
+                encounter_id=encounter_id,
+                label=f"AH{len(admission_hold_markers)}",
+                id_drug=med_key,
+                patient_id=patient.patient_id,
+                admission_time=admission_time,
+            )
+            if hold_marker is not None:
+                admission_hold_markers.append(hold_marker)
+
         # 1. Protocol-driven disease-specific holds.
         yaml_held = False
         matched_hold_name = med_key if med_key in held_drugs else ""
@@ -318,17 +335,7 @@ def _generate_home_medication_orders(
             )
             # Issue #4270: the hold stops the drug's home course at admission
             # (a typed stop event), unless its reason records a change of route.
-            hold_marker = _admission_hold_stop_marker(
-                drug_name,
-                hold_reasons.get(matched_hold_name, "disease-specific hold"),
-                encounter_id=encounter_id,
-                label=f"AH{len(admission_hold_markers)}",
-                id_drug=med_key,
-                patient_id=patient.patient_id,
-                admission_time=admission_time,
-            )
-            if hold_marker is not None:
-                admission_hold_markers.append(hold_marker)
+            _write_admission_hold_marker(hold_reasons.get(matched_hold_name, "disease-specific hold"))
             continue  # silently skip — not ordered (but now logged)
 
         # 2. Metformin: renal-function-based hold.
@@ -367,6 +374,8 @@ def _generate_home_medication_orders(
                 disease_id="renal_impairment",
                 timestamp=admission_time,
             )
+            # Issue #4270: a renal hold stops the home course at admission too.
+            _write_admission_hold_marker(renal_admission_hold_reason())
             continue  # held
         count("drug_safety.admission_renal.reduce_home_dose", when=action == "reduce")
 
@@ -423,6 +432,8 @@ def _generate_home_medication_orders(
                 disease_id="renal_impairment",
                 timestamp=admission_time,
             )
+            # Issue #4270: the withheld home course ends at admission (the JP warfarin's washout applies).
+            _write_admission_hold_marker(oral_withhold_reason())
             continue  # withheld
         if renal is not None and renal.decision.adjusted:
             label_dose = renal.decision.dose
