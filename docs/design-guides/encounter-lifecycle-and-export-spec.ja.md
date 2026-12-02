@@ -93,4 +93,4 @@
 | 未対応 | 場所 |
 |---|---|
 | 入院・不明疾患の入院は経路の項目を自前のコードで設定し、共通の補助関数は無い。 | `simulator/inpatient.py`, `simulator/unknown_condition.py` |
-| 次のリソースの id はまだリスト上の位置から作っている (4 節の規則はこれらには未適用): Braden、Morse、Barthel、摂取量、尿量、排出量の Observation (`fhir_r4/procedures/nursing.py`)、Immunization、微生物検査の Observation、パネルの ServiceRequest、CIF の処置の代替 id、慢性問題リストの Condition。 | `fhir_r4/procedures/nursing.py`, `procedures/immunization.py`, `labs/microbiology.py`, `labs/service_request.py`, `procedures/procedures.py`, `conditions/primary_ref.py` |
+| 次のリソースの id はまだリスト上の位置から作っている (4 節の規則はこれらには未適用): Immunization、微生物検査の Observation、パネルの ServiceRequest、CIF の処置の代替 id、慢性問題リストの Condition。 | `procedures/immunization.py`, `labs/microbiology.py`, `labs/service_request.py`, `procedures/procedures.py`, `conditions/primary_ref.py` |
