@@ -1,11 +1,21 @@
 """Tests for Observation.basedOn linkage to ServiceRequest (PR1)."""
 
+import hashlib
 from datetime import datetime
 
 from clinosim.modules.output.fhir_r4.labs.observations import _bb_labs
 from clinosim.modules.output.fhir_r4.labs.service_request import _resolve_service_request_id
 from clinosim.modules.output.fhir_r4.lib.context import BundleContext
 from clinosim.types.encounter import Order, OrderResult, OrderStatus, OrderType
+
+
+def _panel_sr_ref(enc: str, panel: str, order_ids: list[str]) -> str:
+    return f"ServiceRequest/{_resolve_service_request_id(_panel_key(enc, panel, order_ids))}"
+
+
+def _panel_key(enc: str, panel: str, order_ids: list[str]) -> str:
+    """Structural key of a panel ServiceRequest: the hash of its sorted member order ids (Issue #4392)."""
+    return f"{enc}-{panel}-" + hashlib.sha256("|".join(sorted(order_ids)).encode()).hexdigest()[:12]
 
 
 def _make_lab_order(order_id, panel_key, lab_name, value, t):
@@ -59,7 +69,7 @@ def test_lab_observation_has_basedon_panel():
     assert len(lab_obs) == 4
     for o in lab_obs:
         assert "basedOn" in o
-        assert o["basedOn"] == [{"reference": f"ServiceRequest/{_resolve_service_request_id('enc1-CBC-1')}"}]
+        assert o["basedOn"] == [{"reference": _panel_sr_ref("enc1", "CBC", ["O0", "O1", "O2", "O3"])}]
 
 
 def test_lab_observation_has_basedon_standalone():
@@ -111,7 +121,7 @@ def test_lab_observation_basedon_dict_input_panel():
     assert len(lab_obs) > 0
     for o in lab_obs:
         assert "basedOn" in o, f"basedOn missing from {o.get('id')}"
-        assert o["basedOn"][0]["reference"] == f"ServiceRequest/{_resolve_service_request_id('enc1-CBC-1')}"
+        assert o["basedOn"][0]["reference"] == _panel_sr_ref("enc1", "CBC", ["O0", "O1", "O2", "O3"])
 
 
 def test_lab_observation_basedon_dict_input_standalone():

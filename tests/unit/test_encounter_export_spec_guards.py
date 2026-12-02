@@ -112,3 +112,16 @@ def test_immunization_and_culture_ids_are_never_built_from_list_position() -> No
     assert re.search(r"\bbase = culture_structural_key\(", mb)
     assert not re.search(r"_mb_sus_structural_key = f\"", mb), "a susceptibility key built from `j`"
     assert re.search(r"_mb_sus_structural_key = susceptibility_structural_key\(", mb)
+
+
+def test_panel_procedure_and_problem_list_ids_are_never_built_from_list_position() -> None:
+    """Panel, CIF-procedure fallback and chronic keys come from stable facts (Issue #4392)."""
+    sr = (_PKG / "modules/output/fhir_r4/labs/service_request.py").read_text(encoding="utf-8")
+    procs = (_PKG / "modules/output/fhir_r4/procedures/procedures.py").read_text(encoding="utf-8")
+    refs = (_PKG / "modules/output/fhir_r4/conditions/primary_ref.py").read_text(encoding="utf-8")
+    assert "{idx}" not in sr.split("def _order_to_sr_structural_key", 1)[1].split("def order_to_sr_id", 1)[0]
+    assert re.search(r"if not code and not stamp:\n\s+base_pid = f\"proc-\{patient_id\}-\{index", procs), (
+        "the `index` fallback of a Procedure key must stay behind the no-code-no-time condition"
+    )
+    assert not re.search(r"chronic-\{patient_id\}-\{idx", refs), "a chronic Condition key built from `idx`"
+    assert "def chronic_condition_ids(" in refs and "def procedure_occurrences(" in procs

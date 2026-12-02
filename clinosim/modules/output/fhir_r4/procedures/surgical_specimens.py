@@ -32,7 +32,11 @@ from clinosim.modules.output.fhir_r4.lib.context import BundleContext
 from clinosim.modules.output.fhir_r4.lib.fhir_time import to_fhir_datetime
 from clinosim.modules.output.fhir_r4.lib.ids import wrap_as_identifier
 from clinosim.modules.output.fhir_r4.post_process.specimen import SPECIMEN_KEY_SYSTEM, _resolve_specimen_id
-from clinosim.modules.output.fhir_r4.procedures.procedures import _resolve_procedure_id, procedure_structural_key
+from clinosim.modules.output.fhir_r4.procedures.procedures import (
+    _resolve_procedure_id,
+    procedure_occurrences,
+    procedure_structural_key,
+)
 
 # R5 ``Specimen.collection.procedure`` (Reference(Procedure)) carried in R4 as
 # its cross-version extension.
@@ -43,11 +47,13 @@ def _bb_procedure_specimens(ctx: BundleContext) -> list[dict]:
     """One Specimen per ``specimens_sent`` entry of every CIF procedure."""
     lang = lang_for(ctx.country)
     out: list[dict] = []
-    for index, proc in enumerate(ctx.record.get("procedures", []) or []):
+    procs = ctx.record.get("procedures", []) or []
+    ranks = procedure_occurrences(procs, ctx.patient_id)
+    for index, proc in enumerate(procs):
         slugs = [str(s) for s in (proc.get("specimens_sent") or []) if s]
         if not slugs:
             continue
-        proc_key = procedure_structural_key(proc, ctx.patient_id, index)
+        proc_key = procedure_structural_key(proc, ctx.patient_id, index, occurrence=ranks[index])
         collection: dict[str, Any] = {
             "extension": [
                 {

@@ -6,6 +6,7 @@ types must produce correct basedOn references to prevent a silent-no-op
 regression where one access style works but the other is ignored.
 """
 
+import hashlib
 from datetime import datetime
 
 from clinosim.modules.output.fhir_r4.labs.diagnostic_report import build_lab_panel_reports
@@ -14,6 +15,17 @@ from clinosim.modules.output.fhir_r4.lib.context import BundleContext
 from clinosim.types.encounter import Order, OrderResult, OrderStatus, OrderType
 
 # CBC components matching lab_panels.yaml
+
+
+def _panel_sr_ref(enc: str, panel: str, order_ids: list[str]) -> str:
+    return f"ServiceRequest/{_resolve_service_request_id(_panel_key(enc, panel, order_ids))}"
+
+
+def _panel_key(enc: str, panel: str, order_ids: list[str]) -> str:
+    """Structural key of a panel ServiceRequest: the hash of its sorted member order ids (Issue #4392)."""
+    return f"{enc}-{panel}-" + hashlib.sha256("|".join(sorted(order_ids)).encode()).hexdigest()[:12]
+
+
 _CBC_MEMBERS = ["WBC", "Hb", "Hct", "Plt"]
 _ENC_ID = "enc1"
 _PATIENT_ID = "pt1"
@@ -52,7 +64,7 @@ def _make_panel_orders_dict(panel_key: str, members: list[str], t_iso: str) -> l
     """Create dict-style orders with results (JSON-deserialized production path)."""
     return [
         {
-            "order_id": f"D{i}",
+            "order_id": f"D{i}-{t_iso[:10]}",
             "encounter_id": _ENC_ID,
             "patient_id": _PATIENT_ID,
             "order_type": "lab",
@@ -118,9 +130,7 @@ def test_diagnostic_report_basedon_single_panel_dataclass():
     cbc_reports = [r for r in reports if _has_cbc_key(r)]
     assert len(cbc_reports) == 1, f"Expected 1 CBC DR, got {len(cbc_reports)}"
     assert "basedOn" in cbc_reports[0], "basedOn missing from CBC DiagnosticReport"
-    assert cbc_reports[0]["basedOn"] == [
-        {"reference": f"ServiceRequest/{_resolve_service_request_id(f'{_ENC_ID}-CBC-1')}"}
-    ]
+    assert cbc_reports[0]["basedOn"] == [{"reference": _panel_sr_ref(_ENC_ID, "CBC", ["O0", "O1", "O2", "O3"])}]
 
 
 def test_diagnostic_report_basedon_present_on_all_panels_dataclass():
@@ -157,7 +167,7 @@ def test_diagnostic_report_basedon_single_panel_dict():
     assert len(cbc_reports) == 1, f"Expected 1 CBC DR, got {len(cbc_reports)}"
     assert "basedOn" in cbc_reports[0], "basedOn missing from CBC DiagnosticReport"
     assert cbc_reports[0]["basedOn"] == [
-        {"reference": f"ServiceRequest/{_resolve_service_request_id(f'{_ENC_ID}-CBC-1')}"}
+        {"reference": _panel_sr_ref(_ENC_ID, "CBC", [f"D{i}-{_T_ISO[:10]}" for i in range(4)])}
     ]
 
 
@@ -263,5 +273,5 @@ def test_diagnostic_report_basedon_multi_day_two_srs_dict():
     # Each report has exactly one basedOn reference
     # Day-1 report references the opaque form of `enc1-CBC-1`; day-2 references `enc1-CBC-2`
     sr_refs = {r["basedOn"][0]["reference"] for r in cbc_reports}
-    assert f"ServiceRequest/{_resolve_service_request_id('enc1-CBC-1')}" in sr_refs
-    assert f"ServiceRequest/{_resolve_service_request_id('enc1-CBC-2')}" in sr_refs
+    assert _panel_sr_ref("enc1", "CBC", ["D0-2026-06-29", "D1-2026-06-29", "D2-2026-06-29", "D3-2026-06-29"]) in sr_refs
+    assert _panel_sr_ref("enc1", "CBC", ["D0-2026-06-30", "D1-2026-06-30", "D2-2026-06-30", "D3-2026-06-30"]) in sr_refs

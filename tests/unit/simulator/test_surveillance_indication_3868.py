@@ -116,7 +116,7 @@ def test_fhir_reason_prefers_the_indication_over_the_visits_diagnosis(country: s
     res = _build_procedure(_proc("C18"), "POP-T-3868", 0, country, record=_record(["I10", "C18"]))
     code = res["reasonCode"][0]["coding"][0]["code"]
     assert code.startswith("C18"), res["reasonCode"]
-    assert res["reasonReference"] == [{"reference": f"Condition/{chronic_condition_id('POP-T-3868', 1)}"}]
+    assert res["reasonReference"] == [{"reference": f"Condition/{chronic_condition_id('POP-T-3868', 'C18')}"}]
 
 
 def test_fhir_reason_without_an_indication_is_the_visits_diagnosis() -> None:

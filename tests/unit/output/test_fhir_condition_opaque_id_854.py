@@ -91,7 +91,7 @@ def test_encounter_primary_condition_key_falls_back_to_patient() -> None:
 
 
 def test_chronic_condition_key_shape() -> None:
-    assert chronic_condition_key("POP-1", 3) == "chronic-POP-1-03"
+    assert chronic_condition_key("POP-1", "I25.9") == "chronic-POP-1-I25.9"
 
 
 def test_encounter_primary_condition_id_matches_key_via_resolver() -> None:
@@ -99,13 +99,13 @@ def test_encounter_primary_condition_id_matches_key_via_resolver() -> None:
 
 
 def test_chronic_condition_id_matches_key_via_resolver() -> None:
-    assert chronic_condition_id("POP-1", 3) == _resolve_condition_id("chronic-POP-1-03")
+    assert chronic_condition_id("POP-1", "I25.9") == _resolve_condition_id("chronic-POP-1-I25.9")
 
 
 def test_encounter_primary_and_chronic_produce_distinct_ids() -> None:
     """Distinct structural keys must yield distinct opaque ids."""
     a = encounter_primary_condition_id("POP-1", "ENC-1")
-    b = chronic_condition_id("POP-1", 0)
+    b = chronic_condition_id("POP-1", "I25.9")
     assert a != b
 
 
@@ -126,9 +126,9 @@ def test_primary_condition_ref_routes_to_chronic_id_on_match() -> None:
         "clinical_diagnosis": {"discharge_diagnosis_code": "I50.9"},
         "patient": {"chronic_conditions": [{"code": "I25.9"}, {"code": "I50.5"}]},
     }
-    # I50 base matches chronic index 1 (I50.5).
+    # I50 base matches the chronic I50.5.
     result = primary_condition_ref(record, "POP-1", "ENC-1")
-    assert result == chronic_condition_id("POP-1", 1)
+    assert result == chronic_condition_id("POP-1", "I50.5")
 
 
 def test_primary_condition_ref_from_codes_returns_opaque_id() -> None:
@@ -138,7 +138,7 @@ def test_primary_condition_ref_from_codes_returns_opaque_id() -> None:
 
 def test_primary_condition_ref_from_codes_routes_to_chronic() -> None:
     result = primary_condition_ref_from_codes("I50.9", ["I25.9", "I50.5"], "POP-1", "ENC-1")
-    assert result == chronic_condition_id("POP-1", 1)
+    assert result == chronic_condition_id("POP-1", "I50.5")
 
 
 # === Emit path — conditions.py ===
@@ -184,11 +184,11 @@ def test_build_conditions_emits_opaque_chronic_id_with_identifier() -> None:
     resources = _build_conditions(record, "POP-1", country="US")
     chronics = [r for r in resources if r["category"][0]["coding"][0]["code"] == "problem-list-item"]
     assert len(chronics) == 2
-    for idx, r in enumerate(chronics):
+    for code, r in zip(["I25.9", "E11.9"], chronics):
         assert _OPAQUE_CONDITION_PATTERN.match(r["id"]), f"non-opaque chronic Condition id: {r['id']!r}"
         key_idents = [i for i in r.get("identifier", []) if i.get("system") == CONDITION_KEY_SYSTEM]
         assert len(key_idents) == 1
-        assert key_idents[0]["value"] == f"chronic-POP-1-{idx:02d}"
+        assert key_idents[0]["value"] == f"chronic-POP-1-{code}"
 
 
 def test_build_conditions_same_input_reproduces_same_id() -> None:
@@ -247,7 +247,7 @@ def test_encounter_reason_reference_matches_condition_writer_output() -> None:
 def test_encounter_diagnosis_chronic_condition_reference_uses_shared_resolver() -> None:
     """`Encounter.diagnosis[].condition.reference` for the chronic-as-secondary
     fan-out must resolve via `chronic_condition_id` (was pre-#854 inline
-    `f"Condition/cond-chronic-{patient_id}-{i:02d}"`)."""
+    `f"Condition/cond-chronic-{patient_id}-{code}"`)."""
     from clinosim.modules.output.fhir_r4.encounters.encounter import _build_encounter
 
     enc = {
@@ -272,5 +272,5 @@ def test_encounter_diagnosis_chronic_condition_reference_uses_shared_resolver() 
         e["condition"]["reference"] for e in dx_entries if e.get("use", {}).get("coding", [{}])[0].get("code") == "CM"
     ]
     assert len(chronic_refs) == 2
-    for idx, ref in enumerate(chronic_refs):
-        assert ref == f"Condition/{chronic_condition_id('POP-1', idx)}"
+    for code, ref in zip(["I25.9", "E11.9"], chronic_refs):
+        assert ref == f"Condition/{chronic_condition_id('POP-1', code)}"
