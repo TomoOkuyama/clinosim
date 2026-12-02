@@ -217,6 +217,16 @@ pseudocode, not real function names. The encounter flow is implemented in
 `phases/_forward_loop.py`); this module only provides the protocol registry
 and the inpatient daily-cycle primitives (see `README.md`).
 
+An encounter condition protocol (`EncounterConditionProtocol`, `extra="forbid"`)
+may hold a top-level `planned:` block: authored data for behavior that is intended
+but not yet modelled, at the path it will have once modelled (Issue #4482,
+configuration spec §2). The model accepts any content there; the loaders
+(`load_encounter_condition`, `load_all_encounter_conditions`) validate the file
+with it and return the protocol without the block (`clinosim.datafiles.without_planned`),
+so no generator reads it, and `clinosim.datafiles.planned_keys` /
+`planned_keys_report` list the dotted paths of its leaves per file. An unknown key
+outside `planned:` still fails the load.
+
 ### Core Concept: Encounter as Timeline Driver
 
 The encounter module generates a **timeline of events** by walking a state machine. At each state, it calls other modules to generate clinical content. This is the central orchestration logic within a single patient's hospital visit.

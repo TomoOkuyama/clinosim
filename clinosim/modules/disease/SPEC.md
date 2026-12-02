@@ -64,6 +64,15 @@ validation. Required keys are `disease_id`, `icd_codes`, `incidence` and
 `severity`; every other block is optional. Below is a trimmed copy of
 `reference_data/bacterial_pneumonia.yaml` (`…` marks removed entries):
 
+Authored data for behavior that is intended but not yet modelled goes under a
+top-level `planned:` block, at the path it will have once modelled (for example
+`planned: {order_protocols: {trigger_orders: [...]}}`; Issue #4482, configuration
+spec §2). The model accepts any content there (`DiseaseProtocol.planned`, left out
+of `model_dump()`), no generator code reads it (guard:
+`tests/unit/test_configuration_spec_guards.py::test_no_generator_reads_the_planned_block`),
+and `clinosim.datafiles.planned_keys` / `planned_keys_report` list the dotted paths
+of its leaves per file. An unknown key outside `planned:` still fails the load.
+
 ```yaml
 metadata: {kind: protocol, name: bacterial_pneumonia, source: clinosim}
 

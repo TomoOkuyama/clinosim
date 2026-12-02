@@ -12,7 +12,7 @@ from typing import Any, Literal
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 from clinosim.country_profile import SupportedCountry, supported_countries
-from clinosim.datafiles import load_data_yaml
+from clinosim.datafiles import load_data_yaml, without_planned
 
 _HERE = Path(__file__).resolve().parent
 _REF_DIR = _HERE / "reference_data"
@@ -740,6 +740,11 @@ class EncounterConditionProtocol(BaseModel):
     # Issue #3681: follow-up that depends on the closure ordered; ``follow_up``
     # is then the advice for a visit with none of those closures.
     follow_up_by_closure: list[_FollowUpByClosure] = []
+    # Issue #4482: authored data for behavior that is intended but not yet
+    # modelled, at the path it will have once modelled (configuration spec §2).
+    # Accepted and reported (``clinosim.datafiles.planned_keys``); the loaders
+    # return the protocol without it, so generation never reads it.
+    planned: dict[str, Any] = Field(default_factory=dict, exclude=True)
 
     @model_validator(mode="after")
     def _follow_up_closures_exist(self) -> EncounterConditionProtocol:
@@ -915,7 +920,7 @@ def load_encounter_condition(condition_id: str) -> dict[str, Any]:
     data = load_data_yaml(path)
     EncounterConditionProtocol.model_validate(data)
     _validate_encounter_route_vocabulary(condition_id, data)
-    return data
+    return without_planned(data)
 
 
 @lru_cache(maxsize=1)
@@ -930,7 +935,7 @@ def load_all_encounter_conditions() -> dict[str, dict[str, Any]]:
             raise ValueError(f"Invalid encounter condition YAML: {yaml_file.name}") from exc
         cid = data.get("condition_id", yaml_file.stem)
         _validate_encounter_route_vocabulary(cid, data)
-        conditions[cid] = data
+        conditions[cid] = without_planned(data)
     return conditions
 
 

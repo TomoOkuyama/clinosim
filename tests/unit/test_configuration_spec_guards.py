@@ -352,3 +352,83 @@ def test_no_ad_hoc_age_band_parsing() -> None:
         if pattern.search(line)
     ]
     assert not offenders, offenders
+
+
+# The one module that reads the ``planned:`` block of a data YAML (Issue #4482):
+# the report helper and the loaders' strip helper live there.
+_PLANNED_READERS = {"datafiles.py"}
+
+
+def _planned_reads(tree: ast.Module) -> list[int]:
+    """Lines that read a ``planned`` block: ``x.planned``, ``x["planned"]``,
+    ``x.get("planned"...)`` / ``.pop`` / ``.setdefault``, ``"planned" in x`` and
+    any use of ``PLANNED_KEY``."""
+    lines: list[int] = []
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Attribute) and node.attr in ("planned", "PLANNED_KEY"):
+            lines.append(node.lineno)
+        elif isinstance(node, ast.Name) and node.id == "PLANNED_KEY":
+            lines.append(node.lineno)
+        elif isinstance(node, ast.alias) and node.name == "PLANNED_KEY":
+            lines.append(node.lineno)
+        elif isinstance(node, ast.Subscript) and isinstance(node.slice, ast.Constant) and node.slice.value == "planned":
+            lines.append(node.lineno)
+        elif (
+            isinstance(node, ast.Call)
+            and isinstance(node.func, ast.Attribute)
+            and node.func.attr in ("get", "pop", "setdefault")
+            and node.args
+            and isinstance(node.args[0], ast.Constant)
+            and node.args[0].value == "planned"
+        ):
+            lines.append(node.lineno)
+        elif (
+            isinstance(node, ast.Compare)
+            and isinstance(node.left, ast.Constant)
+            and node.left.value == "planned"
+            and any(isinstance(op, (ast.In, ast.NotIn)) for op in node.ops)
+        ):
+            lines.append(node.lineno)
+    return lines
+
+
+def test_no_generator_reads_the_planned_block() -> None:
+    """Spec §2: the ``planned:`` block of a protocol is accepted by the typed
+    model and reported, never read by generation (Issue #4482). Only
+    ``clinosim/datafiles.py`` names it; the models declare the field."""
+    offenders = [
+        f"{p.relative_to(_PKG)}:{line}"
+        for p in sorted(_PKG.rglob("*.py"))
+        if str(p.relative_to(_PKG)) not in _PLANNED_READERS
+        for line in _planned_reads(ast.parse(p.read_text(encoding="utf-8")))
+    ]
+    assert not offenders, f"generator code reads the planned block: {offenders}"
+
+
+def test_the_guard_sees_a_planned_read() -> None:
+    """The reader scan of the guard above finds each form it names."""
+    source = (
+        "from clinosim.datafiles import PLANNED_KEY\n"
+        "a = p.planned\n"
+        "b = d['planned']\n"
+        "c = d.get('planned', {})\n"
+        "e = 'planned' in d\n"
+        "f = d[PLANNED_KEY]\n"
+        "g = datafiles.PLANNED_KEY\n"
+        "h = d.get('status')\n"
+    )
+    assert sorted(set(_planned_reads(ast.parse(source)))) == [1, 2, 3, 4, 5, 6, 7]
+
+
+def test_planned_keys_report() -> None:
+    """Spec §2: the dotted paths under ``planned:`` of every reference YAML,
+    per file; their total is printed for the stage checkpoint (Issue #4482).
+    Each is a key the model accepts only because it sits under ``planned:``."""
+    from clinosim.datafiles import planned_keys_report
+
+    report = planned_keys_report(_reference_yamls().values())
+    total = sum(len(keys) for keys in report.values())
+    print(f"planned keys: {total} in {len(report)} files")
+    for path, keys in report.items():
+        print(f"  {Path(path).relative_to(_PKG)}: {', '.join(keys)}")
+    assert all(keys for keys in report.values())
