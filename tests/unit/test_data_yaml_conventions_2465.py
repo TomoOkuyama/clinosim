@@ -43,11 +43,9 @@ _DIRECT_PARSES = {
     "dataset/__init__.py": 1,  # dataset preset spec
     "determinism.py": 1,  # determinism configuration
     "modules/document/narrative/semantic_check.py": 1,  # a narrative file passed in by the caller
-    "modules/facility/hospital_state.py": 1,  # hospital operations configuration
     "modules/healthcare_system/loader.py": 1,  # healthcare-system configuration
     "modules/llm_service/factory.py": 1,  # LLM service configuration
     "modules/llm_service/prompt_registry.py": 1,  # LLM prompt templates
-    "simulator/_setup.py": 1,  # hospital configuration passed on the command line
     "types/config.py": 1,  # simulation configuration
 }
 
