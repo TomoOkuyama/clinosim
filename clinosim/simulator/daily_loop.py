@@ -38,7 +38,7 @@ from clinosim.modules.clinical_course.complication_handlers.context import (
     ComplicationActionEvent,
 )
 from clinosim.modules.clinical_course.complication_risk_conditions import ComplicationContext, in_drug_class
-from clinosim.modules.clinical_course.complications import build_complication
+from clinosim.modules.clinical_course.complications import build_complication, complication_names
 from clinosim.modules.clinical_course.discharge_criteria import DISCHARGE_CRITERIA, DischargeInputs
 from clinosim.modules.clinical_course.engine import (
     apply_diagnosis_modifier,
@@ -1107,12 +1107,18 @@ def _start_archetype_treatments(stay: _Stay, run: _Run, day: int, mod: dict) -> 
         unexecuted = sorted(set(treatment["actions"]) - set(complication_action_rules().treatment_actions))
         if unexecuted:
             raise ValueError(f"complication_treatment names actions no handler executes: {unexecuted}")
-        onset = (stay.admission_time + timedelta(days=day)).replace(hour=12, minute=0, second=0, microsecond=0)
+        name = treatment["complication"]
+        # Issue #4400: the complication is recorded as when it fires (``_record_complication``),
+        # so the anticoagulant has its indication; one the stay already has is not recorded again.
+        if name in run.active_complications or _has_complication(run, name):
+            count("archetype.complication_treatment.already_recorded")
+            onset = _complication_onset(stay, day)
+        else:
+            onset = _record_complication(stay, run, day, name)
+            count("archetype.complication_treatment.recorded")
         count("archetype.complication_treatment")
         run_complication_handlers(
-            ComplicationActionEvent(
-                entry={"name": treatment["complication"], "actions": list(treatment["actions"])}, onset=onset, day=day
-            ),
+            ComplicationActionEvent(entry={"name": name, "actions": list(treatment["actions"])}, onset=onset, day=day),
             _ArchetypeComplicationActions(stay, run, day),
         )
 
@@ -1998,6 +2004,32 @@ class _ArchetypeComplicationActions(_StayComplicationActions):
         return None
 
 
+def _complication_onset(stay: _Stay, day: int) -> datetime:
+    """The onset of a complication of hospital day ``day``: noon of the day (Phase 1a). The
+    daily loop is per-day, not per-hour, so noon is a stable within-day anchor."""
+    return (stay.admission_time + timedelta(days=day)).replace(hour=12, minute=0, second=0, microsecond=0)
+
+
+def _has_complication(run: _Run, name: str) -> bool:
+    """Whether the stay's complication record already has complication ``name``."""
+    return name in complication_names(run.complications)
+
+
+def _record_complication(stay: _Stay, run: _Run, day: int, name: str) -> datetime:
+    """Record complication ``name`` of hospital day ``day`` and return its onset: the onset day
+    and the noon-of-day timestamp (``_complication_onset``) go on the stay's complication record,
+    from which the dated working diagnosis, the Condition and the narrative read when it fired.
+    The one writer of a complication the daily loop records, whether drawn
+    (``_apply_complications``) or named by the course (an archetype day's
+    ``complication_treatment``, Issue #4400). It does not touch the active set the protocol's
+    draws read, so the draws of the stay are unchanged. Draws nothing."""
+    onset = _complication_onset(stay, day)
+    run.complications.append(
+        build_complication(name=name, onset_day=day, onset_datetime=onset.isoformat(), source="daily_loop")
+    )
+    return onset
+
+
 def _apply_complications(stay: _Stay, run: _Run, day: int, comp_list: list) -> None:
     patient = stay.patient
     triggered = evaluate_complications(
@@ -2022,6 +2054,12 @@ def _apply_complications(stay: _Stay, run: _Run, day: int, comp_list: list) -> N
     actions: ComplicationActionContext = _StayComplicationActions(stay, run, day)
     for comp in triggered:
         comp_name = comp.get("name", "unknown")
+        # Issue #4400: a complication the course already recorded (an archetype day's
+        # ``complication_treatment``) is not recorded or treated again when the protocol's
+        # draw of it fires; the draw itself is made as before.
+        if _has_complication(run, comp_name):
+            count("complication.already_recorded_by_course")
+            continue
         count_each("complication.action", comp.get("actions", []))
         own_holds = comp.get("sustained_state") or {}
         for var, delta in comp.get("state_impact", {}).items():
@@ -2034,22 +2072,7 @@ def _apply_complications(stay: _Stay, run: _Run, day: int, comp_list: list) -> N
         for var, hold in start_holds(comp, run.state).items():
             run.sustained[(comp_name, var)] = hold
         advance_holds(run.state, run.sustained)
-        # Phase 1a: record the onset day + a canonical noon-of-day
-        # timestamp so downstream (narrative context filter,
-        # hospital_course_extractor ordering, future FHIR Condition
-        # .onsetDateTime emit) knows WHEN the complication fired.
-        # The daily loop is per-day, not per-hour, so noon is used
-        # as a stable within-day anchor.
-        onset_dt = stay.admission_time + timedelta(days=day)
-        onset_dt = onset_dt.replace(hour=12, minute=0, second=0, microsecond=0)
-        run.complications.append(
-            build_complication(
-                name=comp_name,
-                onset_day=day,
-                onset_datetime=onset_dt.isoformat(),
-                source="daily_loop",
-            )
-        )
+        onset_dt = _record_complication(stay, run, day, comp_name)
         # Issue #3540: the day's vitals were charted before this impact was
         # applied; the readings from the onset carry the lowered level.
         if comp.get("state_impact", {}).get("consciousness_impairment", 0.0) > 0:

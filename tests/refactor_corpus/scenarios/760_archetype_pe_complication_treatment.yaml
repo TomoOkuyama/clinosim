@@ -4,12 +4,13 @@
 # day 2, and the complication handlers place the protocol regimen. JP: the
 # heparin bolus and infusion, edoxaban after the five-day lead-in; US: the
 # protocol's first-line rivaroxaban. Both carry the oral anticoagulant to the
-# discharge prescription.
+# discharge prescription. The embolism itself is recorded as a complication
+# of day 2 (Issue #4400), so the anticoagulant has its indication.
 id: archetype_pe_complication_treatment
 disease: vertebral_compression_fracture
 severity: moderate
 archetype: sudden_deterioration
 patient: {age: 80, sex: F}
 expect:
-  all: [archetype.complication_treatment, complication.treatment.start_anticoagulation]
+  all: [archetype.complication_treatment, archetype.complication_treatment.recorded, complication.treatment.start_anticoagulation]
   JP: [complication.treatment.lead_in_to_oral]
