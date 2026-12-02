@@ -172,6 +172,8 @@ validated at load against every identifier it references:
 - epidemiology and calibration values a domain expert tunes against
   published statistics — prevalence, incidence, rates, distributions;
 - any value that differs by country.
+- measured-value cut-offs, doses, age tiers and criteria that a guideline,
+  label or statistic states, with the source in the file's `metadata`.
 
 **Python** — constants of an algorithm, in a private module next to the
 code that reads them:
@@ -180,7 +182,9 @@ code that reads them:
   meaning is the formula itself (changing one without the formula makes no
   sense);
 - RNG salts and seed offsets;
-- the fallback default of a YAML key (the YAML value wins);
+- the fallback default of a YAML key (the YAML value wins), kept in
+  `_<topic>_defaults.py` or in the model default, never in both and never
+  restated by `.get(key, default)`;
 - enums, dictionary keys and format strings.
 
 Python keeps these type-checked, navigable by name and documented where
