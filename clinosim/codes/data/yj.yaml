@@ -898,6 +898,13 @@ codes:
   3399412A1027:
     en: "Idarucizumab"
     ja: "プリズバインド静注液２．５ｇ"
+  # Issue #4306: the Japanese reversal products (MEDIS 医薬品HOTコードマスター 2026.10.31).
+  3399414D1022:
+    en: "Andexanet alfa"
+    ja: "オンデキサ静注用２００ｍｇ"
+  3160401A6041:
+    en: "Menatetrenone injection"
+    ja: "ケイツーＮ静注１０ｍｇ"
   3929004F1025:
     en: "Leucovorin"
     ja: "ロイコボリン錠５ｍｇ"

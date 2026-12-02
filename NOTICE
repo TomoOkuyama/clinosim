@@ -17,8 +17,8 @@ MEDIS-DC 医薬品HOTコードマスター and 標準病名マスター
 -------------------------------------------------------
 Owner: 一般財団法人医療情報システム開発センター (MEDIS-DC)
 Bundled: YJ codes and product names (販売名) of the 医薬品HOTコードマスター,
-  editions 2026-08-31 (clinosim/codes/authoritative/yj_medis_hot_used.json)
-  and 2026-10-31 (yj_medis_hot_20261031.json; clinosim/codes/data/yj.yaml);
+  edition 2026-10-31 (clinosim/codes/authoritative/yj_medis_hot_used.json and
+  yj_medis_hot_20261031.json; clinosim/codes/data/yj.yaml);
   2 disease names of the 標準病名マスター 5.18 as packaged in jpfhir-terminology
   2.2606.0 (clinosim/codes/data/medis-disease-keyno.yaml).
 Statement of use (written for clinosim; MEDIS-DC asks that use of its

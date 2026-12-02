@@ -1,0 +1,98 @@
+# Reversal of a home anticoagulant held at a bleed admission (Issue #4306).
+#
+# Consumed by clinosim.modules.order.anticoagulant_reversal. A disease
+# protocol that authors a `drugs.anticoagulant_reversal` block (the
+# hemorrhagic stroke protocol) orders, on the admission day once the day's
+# results are drawn, the block's entries that reverse a home anticoagulant the
+# protocol held at admission: an entry reverses the held drug when its catalog
+# drug carries the `antidote_class` listed for that drug here
+# (clinosim/codes/data/drugs.yaml `classes`). Every reversal order is one dose
+# (the labels below give one dose and do not recommend a repeat). The dose of
+# a drug named under `inr_weight_dosing` or `factor_xa_regimens` is computed
+# from the tables below; every other entry is ordered at the dose the protocol
+# writes. Keys are catalog drug ids; countries are upper-case codes.
+metadata:
+  kind: reference
+  name: anticoagulant_reversal
+  source: "FDA labels of KCENTRA, ANDEXXA and PRAXBIND (openFDA); PMDA package inserts of ケイセントラ, オンデキサ and プリズバインド"
+
+# The antidote class that reverses each held home anticoagulant, and the
+# countries whose label indicates it.
+#   - warfarin: KCENTRA (openFDA set id eee1afb8-324c-42e4-8bf0-f0c9da5e6d42,
+#     effective 2023-05-16), 1: "indicated for the urgent reversal of acquired
+#     coagulation factor deficiency induced by Vitamin K antagonist (VKA,
+#     e.g., warfarin) therapy in adult patients with: acute major bleeding";
+#     2.1: "Administer Vitamin K concurrently to patients receiving KCENTRA".
+#     ケイセントラ静注用 (PMDA 100806_6343449D1024_1_06, 2025年5月改訂 第3版)
+#     4: "ビタミンK拮抗薬投与中の患者における、急性重篤出血時 ... の出血傾向の抑制";
+#     7: "本剤の投与を受ける患者には、ビタミンK製剤の併用を考慮すること".
+#   - dabigatran: PRAXBIND (set id c7400f8a-dcf4-a6df-6d07-983081b1bf34,
+#     effective 2024-01-23), 1: reversal of dabigatran "In life-threatening or
+#     uncontrolled bleeding"; プリズバインド静注液 (PMDA
+#     650168_3399412A1027_1_08, 2025年12月改訂 第6版) 6: "1回5g".
+#   - apixaban, rivaroxaban: ANDEXXA (set id 2d9d90a6-63e6-46ef-96ff-dd6519ae7b6c,
+#     effective 2025-05-23), 1: "indicated for patients treated with
+#     rivaroxaban or apixaban, when reversal of anticoagulation is needed due
+#     to life-threatening or uncontrolled bleeding"; "not indicated for, the
+#     treatment of bleeding related to any FXa inhibitors other than apixaban
+#     or rivaroxaban" (so edoxaban is JP only). オンデキサ静注用200mg (PMDA
+#     670227_3399414D1022_2_05, 2025年11月改訂 第6版) 4: "直接作用型第Xa因子
+#     阻害剤（アピキサバン、リバーロキサバン又はエドキサバントシル酸塩水和物）
+#     投与中の患者における、生命を脅かす出血又は止血困難な出血の発現時の抗凝固
+#     作用の中和".
+reversals:
+  warfarin: {antidote_class: antidote.warfarin_reversal, countries: [US, JP]}
+  dabigatran: {antidote_class: antidote.dabigatran_reversal, countries: [US, JP]}
+  apixaban: {antidote_class: antidote.factor_xa_inhibitor_reversal, countries: [US, JP]}
+  rivaroxaban: {antidote_class: antidote.factor_xa_inhibitor_reversal, countries: [US, JP]}
+  edoxaban: {antidote_class: antidote.factor_xa_inhibitor_reversal, countries: [JP]}
+
+# Minutes from the admission day's PT-INR result (the work-up drawn before the
+# reversal is dosed) to the reversal orders; from the admission time when no
+# PT-INR is resulted that day. A clinosim modelling choice: KCENTRA 2.1
+# "Measurement of INR prior to treatment and close to the time of dosing is
+# important" (no interval is given).
+order_delay_minutes: 10
+
+# Prothrombin complex concentrate dosed by the pre-treatment INR and the body
+# weight. KCENTRA Table 1 "Dosage Required for Reversal of VKA
+# Anticoagulation": pre-treatment INR "2–< 4 / 4–6 / > 6", dose "25 / 35 / 50"
+# units of Factor IX per kg, "Dose is based on body weight up to but not
+# exceeding 100 kg" ("Not to exceed 2500 / 3500 / 5000"). The JP insert
+# (ケイセントラ 6) gives the same table: "2〜＜4 25IU/kg 2500IU / 4〜6 35IU/kg
+# 3500IU / ＞6 50IU/kg 5000IU" (体重100kg以下 / 100kgを超える場合). Below an INR of
+# 2 neither label gives a dose, so no prothrombin complex is ordered (vitamin K
+# still is). A band applies from `inr_above` (inclusive when `inclusive`); the
+# last band the INR reaches is used.
+inr_weight_dosing:
+  drugs: [prothrombin_complex_concentrate, kcentra]
+  dose_unit: IU
+  max_weight_kg: 100
+  bands:
+    - {inr_above: 2.0, inclusive: true, units_per_kg: 25}
+    - {inr_above: 4.0, inclusive: true, units_per_kg: 35}
+    - {inr_above: 6.0, inclusive: false, units_per_kg: 50}
+
+# Andexanet alfa: a bolus, then a two-hour infusion. ANDEXXA Table 1: "Low
+# Dose 400 mg at a target rate of 30 mg/min / 4 mg/min for 120 minutes (480
+# mg)"; "High Dose 800 mg at a target rate of 30 mg/min / 8 mg/min for 120
+# minutes (960 mg)". オンデキサ 6: "A法：400mgを30mg/分の速度で静脈内投与し、続いて
+# 480mgを4mg/分の速度で2時間静脈内投与する。B法：800mgを30mg/分の速度で静脈内投与し、
+# 続いて960mgを8mg/分の速度で2時間静脈内投与する。"
+#
+# `low_dose_max_mg`: the largest last single dose of the inhibitor given the
+# low dose; a larger dose, or an inhibitor not listed, takes the high dose. The
+# time since the last dose is not modelled, so the labels' "< 8 Hours or
+# Unknown" column applies. ANDEXXA Table 2: "Rivaroxaban ≤ 10 mg Low Dose, >
+# 10 mg or Unknown High Dose; Apixaban ≤ 5 mg Low Dose, > 5 mg or Unknown High
+# Dose". オンデキサ 7.1 ("8時間未満又は不明"): アピキサバン "2.5mg、5mg A法 / 10mg、
+# 不明 B法"; リバーロキサバン "2.5mg A法 / 10mg、15mg、不明 B法"; エドキサバン
+# "15mg、30mg、60mg、不明 B法".
+factor_xa_regimens:
+  drugs: [andexanet_alfa]
+  regimens:
+    low: {bolus_mg: 400, infusion_mg: 480, infusion_minutes: 120}
+    high: {bolus_mg: 800, infusion_mg: 960, infusion_minutes: 120}
+  low_dose_max_mg:
+    US: {apixaban: 5, rivaroxaban: 10}
+    JP: {apixaban: 5, rivaroxaban: 2.5}

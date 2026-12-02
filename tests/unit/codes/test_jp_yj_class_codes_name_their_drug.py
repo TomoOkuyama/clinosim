@@ -77,7 +77,7 @@ _BRANDS: dict[str, tuple[str, ...]] = {
     "Leucovorin": ("ホリナート",),
     "Insulin, Regular, Human": ("インスリンヒト",),
     "Sliding scale insulin": ("インスリンヒト",),
-    "Vitamin K": ("フィトナジオン",),
+    "Vitamin K": ("フィトナジオン", "メナテトレノン"),  # Issue #4306: the injection is vitamin K2 (ケイツーN)
     # Issue #3232: the catalog name leads with the strength (50%ブドウ糖液).
     "Dextrose 50%": ("ブドウ糖",),
 }

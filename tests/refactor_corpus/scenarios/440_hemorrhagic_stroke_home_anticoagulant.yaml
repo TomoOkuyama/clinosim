@@ -3,10 +3,12 @@
 # admitted for an intracerebral hemorrhage; the hemorrhagic stroke protocol
 # holds anticoagulants and antiplatelets at discharge, so the home
 # anticoagulant is not on the discharge prescription and the hold is logged.
+# Issue #4306: the protocol's reversal of the held anticoagulant is ordered on
+# the admission day (`order.anticoagulant_reversal.ordered`).
 id: hemorrhagic_stroke_home_anticoagulant
 disease: hemorrhagic_stroke
 severity: moderate
 archetype: smooth_recovery
 patient: {age: 72, sex: M, chronic_conditions: [I48.91, I25.10]}
 expect:
-  all: [discharge.hold.protocol]
+  all: [discharge.hold.protocol, order.anticoagulant_reversal.ordered]

@@ -261,6 +261,29 @@ class MedicationEffectOnset(BaseModel):
 
 
 # ---------------------------------------------------------------------------
+# medication_effect_reversal.yaml
+# ---------------------------------------------------------------------------
+
+
+class MedicationEffectReversal(BaseModel):
+    """Shape of ``medication_effect_reversal.yaml`` (Issue #4306): catalog drug
+    id → the catalog drug ids whose order ends its effect on lab values."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    reversed_by: dict[_Name, Annotated[list[_Name], Field(min_length=1)]]
+
+    @model_validator(mode="after")
+    def _catalog_drugs(self) -> MedicationEffectReversal:
+        from clinosim.codes.drugs import get_drug
+
+        unknown = sorted({d for drug, by in self.reversed_by.items() for d in (drug, *by) if get_drug(d) is None})
+        if unknown:
+            raise ValueError(f"not catalog drug ids (codes/data/drugs.yaml): {unknown}")
+        return self
+
+
+# ---------------------------------------------------------------------------
 # anticoagulation_indications.yaml
 # ---------------------------------------------------------------------------
 

@@ -1299,6 +1299,56 @@ def _decide_admission_renal_doses(stay: _Stay, run: _Run) -> None:
         _decide_dose_at_placement(stay, run, order)
 
 
+def _reverse_held_anticoagulants(stay: _Stay, run: _Run) -> None:
+    """Order the protocol's reversal of the home anticoagulants it held at
+    admission (Issue #4306, ``order.anticoagulant_reversal``) once the admission
+    day's results are drawn: the latest PT-INR doses a prothrombin complex
+    concentrate, and the orders are placed through the stay's drug-safety gate
+    (``_place_medication_orders``) before the day's doses are charted. A
+    protocol without an ``anticoagulant_reversal`` block, or a stay with no
+    held anticoagulant, places nothing. Draws nothing."""
+    from clinosim.codes.drugs import same_drug
+    from clinosim.modules.order.anticoagulant_reversal import anticoagulant_reversal_orders
+    from clinosim.modules.order.stop_marker import STOP_REASON_ADMISSION_HOLD, is_stop_marker, stopped_drug
+    from clinosim.modules.population.encounter_anthropometry import encounter_weight_kg
+
+    block = (stay.protocol.drugs or {}).get("anticoagulant_reversal")
+    if not block:
+        return
+    held = [
+        o
+        for o in run.orders
+        if o.stop_reason == STOP_REASON_ADMISSION_HOLD and is_stop_marker(o.display_name) and not o.stops_order_id
+    ]
+    home = [
+        m
+        for m in getattr(stay.patient, "current_medications", None) or []
+        if m.drug_name and any(same_drug(stopped_drug(o), m.drug_id or m.drug_name) for o in held)
+    ]
+    if not home:
+        return
+    weight = (
+        stay.child.weight_kg
+        if stay.child is not None
+        else encounter_weight_kg(stay.patient, stay.encounter_id, stay.admission_time, stay.country_key)
+    )
+    _place_medication_orders(
+        stay,
+        run,
+        anticoagulant_reversal_orders(
+            block,
+            home,
+            run.lab_results,
+            country=stay.country,
+            weight_kg=weight,
+            admission_time=stay.admission_time,
+            encounter_id=stay.encounter_id,
+            patient_id=stay.patient.patient_id,
+            ordered_by=stay.attending_id,
+        ),
+    )
+
+
 def _review_renal_doses(stay: _Stay, run: _Run, day: int) -> None:
     """Review the renal dose of the running antibiotics once the day's results
     are drawn (Issue #4316, ``order.renal_placement.renal_dose_changes``): a
@@ -2526,6 +2576,7 @@ def _run_daily_loop(
         day_results_start = _result_labs(stay, run, day, lab_state_pre_update)
         if day == 0:
             _decide_admission_renal_doses(stay, run)  # Issue #4179
+            _reverse_held_anticoagulants(stay, run)  # Issue #4306
         _review_renal_doses(stay, run, day)  # Issue #4316
         # Issue #4140: the after-results responses, in this fixed order (design section 4.4).
         hyperkalemia = respond_to_hyperkalemia(

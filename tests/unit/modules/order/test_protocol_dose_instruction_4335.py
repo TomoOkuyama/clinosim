@@ -172,8 +172,10 @@ _DISCHARGE_PRESCRIPTION_BLOCK = "discharge_oral"
 # Entries that state no dose and that no order path places. Each stays listed
 # only while it still states no dose (``test_known_exceptions_are_still_unordered_and_undosed``).
 _UNORDERED_WITHOUT_DOSE: dict[tuple[str, str, str], str] = {
-    # No path reads ``drugs.reversal_agents``; ordering the reversal and its
-    # weight-based dose is Issue #4306.
+    # No path reads ``drugs.reversal_agents``. Issue #4306 orders the per-country
+    # ``anticoagulant_reversal`` block of the hemorrhagic stroke protocol only;
+    # the gastrointestinal bleeding list (no country split, no prothrombin
+    # complex, no dose for andexanet alfa) is left for a later change.
     ("gi_bleeding", "reversal_agents", "andexanet_alfa"): "#4306",
     # The ketoacidosis transition places the basal insulin only
     # (``basal_regimen_entry``); the prandial entry is never ordered (#4335).

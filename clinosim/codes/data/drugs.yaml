@@ -961,9 +961,13 @@ drugs:
     classes: ["monoclonal_antibody", "antidote.dabigatran_reversal"]
   vitamin_k:
     names: {en: "Vitamin K", ja: "ビタミンK"}
+    # Issue #4306: the injection is ケイツーN静注10mg (menatetrenone, YJ
+    # 3160401A6041; MEDIS 医薬品HOTコードマスター 2026.10.31 and the MHLW
+    # 薬価基準収載品目リスト of 2026-06-12), the IV vitamin K of the Japanese
+    # warfarin reversal (insert 6: "1日1回メナテトレノンとして10～20mgを静注").
     codes:
       rxnorm: "11258"
-      yj: {oral: "3160001F1311"}
+      yj: {oral: "3160001F1311", injection: "3160401A6041"}
     classes: ["vitamin", "antidote.warfarin_reversal"]
   milnacipran:
     names: {en: "Milnacipran", ja: "ミルナシプラン"}
@@ -2001,12 +2005,16 @@ drugs:
   # Issue #2423: protocol drugs that were missing from the catalog. RxCUIs
   # verified Active on RxNav /REST/rxcui/<cui>/historystatus (2026-11-01);
   # YJ codes from the MHLW YJ master snapshot. Not marketed in Japan
-  # (no YJ): andexanet alfa, terlipressin, oxycodone/acetaminophen; D5 ½NS
+  # (no YJ): terlipressin, oxycodone/acetaminophen; D5 ½NS
   # is a US product (Japanese maintenance fluids differ in composition).
   andexanet_alfa:
     names: {en: "Andexanet alfa", ja: "アンデキサネット アルファ"}
+    # Issue #4306: marketed in Japan as オンデキサ静注用200mg (YJ 3399414D1022;
+    # MEDIS 医薬品HOTコードマスター 2026.10.31 and the MHLW 薬価基準収載品目リスト of
+    # 2026-06-12).
     codes:
       rxnorm: "2045114"
+      yj: {injection: "3399414D1022"}
     classes: ["antidote.factor_xa_inhibitor_reversal"]
   imipenem_cilastatin:
     names: {en: "Imipenem/Cilastatin", ja: "イミペネム/シラスタチン"}
