@@ -275,3 +275,96 @@ def dated_record_occurrences(records: Sequence[Any], scope_id: str) -> list[int]
         ranks.append(seen.get(twin, 0))
         seen[twin] = ranks[-1] + 1
     return ranks
+
+
+def _stamp_of(raw: Any, fmt: str) -> str:
+    """``raw`` (a date, a datetime or an ISO string) formatted with ``fmt`` ("" when it is none of these)."""
+    if isinstance(raw, str):
+        try:
+            raw = datetime.fromisoformat(raw)
+        except ValueError:
+            return ""
+    return raw.strftime(fmt) if isinstance(raw, date) else ""
+
+
+def _ranks(twins: Sequence[tuple[str, ...]]) -> list[int]:
+    seen: dict[tuple[str, ...], int] = {}
+    ranks: list[int] = []
+    for twin in twins:
+        ranks.append(seen.get(twin, 0))
+        seen[twin] = ranks[-1] + 1
+    return ranks
+
+
+def _immunization_twin(imm: Any) -> tuple[str, ...]:
+    return (
+        sanitize_id_token(str(get_attr_or_key(imm, "vaccine_cvx", "") or "")),
+        _stamp_of(get_attr_or_key(imm, "occurrence_date", None), "%Y%m%d"),
+    )
+
+
+def immunization_structural_key(imm: Any, patient_id: str, index: int, *, occurrence: int = 0) -> str:
+    """Structural key of one Immunization (Issue #4391).
+
+    Shape: ``{patient id}-{vaccine code}-{occurrence date as YYYYMMDD}``, plus ``-n{occurrence}`` for
+    the second and later immunizations identical in vaccine and date (``occurrence`` is the rank from
+    :func:`immunization_occurrences`, not the position among other immunizations). Only an immunization
+    without a vaccine code or a date (synthetic fixtures) falls back to ``index``.
+    """
+    cvx, stamp = _immunization_twin(imm)
+    if not cvx or not stamp:
+        return f"{patient_id}-{index}"
+    key = f"{patient_id}-{cvx}-{stamp}"
+    return f"{key}-n{occurrence}" if occurrence else key
+
+
+def immunization_occurrences(immunizations: Sequence[Any]) -> list[int]:
+    """Rank of each immunization among those identical in vaccine code and date (first = 0)."""
+    return _ranks([_immunization_twin(i) for i in immunizations])
+
+
+def _culture_twin(mb: Any) -> tuple[str, ...]:
+    return (
+        sanitize_id_token(str(get_attr_or_key(mb, "specimen", "") or "")),
+        _stamp_of(get_attr_or_key(mb, "collected_datetime", None), "%Y%m%dT%H%M%S"),
+    )
+
+
+def culture_structural_key(mb: Any, scope_id: str, index: int, *, occurrence: int = 0) -> str:
+    """Structural key of one microbiology culture (Issue #4391).
+
+    Shape: ``{scope}-{specimen}-{collection time as YYYYMMDDTHHMMSS}`` with ``scope`` the culture's
+    encounter id (the patient id when there is none), plus ``-n{occurrence}`` for the second and later
+    cultures identical in specimen and collection time (``occurrence`` is the rank from
+    :func:`culture_occurrences`). The culture Specimen, organism Observation, susceptibility
+    Observations and DiagnosticReport all derive from this key. Only a culture without a specimen or
+    a collection time falls back to ``index``.
+    """
+    specimen, stamp = _culture_twin(mb)
+    if not specimen or not stamp:
+        return f"{scope_id}-{index}"
+    key = f"{scope_id}-{specimen}-{stamp}"
+    return f"{key}-n{occurrence}" if occurrence else key
+
+
+def culture_occurrences(cultures: Sequence[Any]) -> list[int]:
+    """Rank of each culture among those identical in encounter, specimen and collection time (first = 0)."""
+    return _ranks([(str(get_attr_or_key(c, "encounter_id", "") or ""), *_culture_twin(c)) for c in cultures])
+
+
+def susceptibility_structural_key(culture_key: str, sus: Any, index: int, *, occurrence: int = 0) -> str:
+    """Structural key of one susceptibility result: its culture's key plus the antibiotic (Issue #4391).
+
+    ``occurrence`` ranks repeats of one antibiotic within the culture; a result without an antibiotic
+    code falls back to ``index``.
+    """
+    abx = sanitize_id_token(str(get_attr_or_key(sus, "antibiotic_loinc", "") or ""))
+    if not abx:
+        return f"{culture_key}-{index}"
+    key = f"{culture_key}-{abx}"
+    return f"{key}-n{occurrence}" if occurrence else key
+
+
+def susceptibility_occurrences(susceptibilities: Sequence[Any]) -> list[int]:
+    """Rank of each susceptibility result among those of the same antibiotic in one culture (first = 0)."""
+    return _ranks([(str(get_attr_or_key(s, "antibiotic_loinc", "") or ""),) for s in susceptibilities])

@@ -152,7 +152,7 @@ def test_microbiology_specimen_id_is_opaque_with_identifier() -> None:
     assert _OPAQUE_SPECIMEN_PATTERN.match(s["id"]), f"non-opaque mb Specimen id: {s['id']!r}"
     key_idents = [i for i in s.get("identifier", []) if i.get("system") == SPECIMEN_KEY_SYSTEM]
     assert len(key_idents) == 1
-    assert key_idents[0]["value"] == "ENC-001-0"
+    assert key_idents[0]["value"] == "ENC-001-blood-20260512T142838"  # Issue #4391: encounter-specimen-collection time
 
 
 def test_microbiology_hai_identifier_preserved_alongside_structural_key() -> None:
