@@ -1119,3 +1119,4 @@ _.base_processing_time  # HospitalConfig field (config/hospital_*.yaml, validate
 _.delay_limits  # HospitalConfig field (config/hospital_*.yaml, validated at load, read through the dict, Issue #4496)
 _.reporting_time  # HospitalConfig field (config/hospital_*.yaml, validated at load, read through the dict, Issue #4496)
 _.validate_hospital_ops  # simulator/hospital_ops.py: the hospital-config check kept for callers that hold a dict, exercised by tests (Issue #4496)
+_.read_on  # DataSource field (metadata.sources, validated at load and never read by the generator, Issue #4498)
