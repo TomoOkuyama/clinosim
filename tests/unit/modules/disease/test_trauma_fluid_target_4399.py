@@ -22,6 +22,7 @@ import pytest
 import clinosim
 from clinosim.datafiles import load_data_yaml
 from clinosim.locale.free_text import localize_drug_name
+from clinosim.modules.document.narrative._drug_names import administered_drug_label
 from clinosim.modules.order.engine import place_admission_orders
 from clinosim.modules.order.maintenance_iv_fluid import is_maintenance_iv_fluid_name
 from clinosim.types.encounter import Order, OrderType
@@ -69,6 +70,17 @@ def test_fluid_line_reads_as_japanese(disease: str) -> None:
         assert not _english_words(text), text
     assert "平均動脈圧 50-60 mmHg" in fluid.dose_text_ja
     assert "GCS 8 以下" in fluid.dose_text_ja
+
+
+@pytest.mark.parametrize("disease", _TRAUMA)
+def test_administered_fluid_label_reads_as_japanese(disease: str) -> None:
+    """The nursing and progress notes list the fluid by its order text without the
+    "IV_fluid:" label; that text is one phrase, not a word-by-word substitution."""
+    fluid = _fluid_order(disease, "JP")
+    label = administered_drug_label({"drug_name": fluid.display_name, "drug_id": fluid.drug_id}, "ja")
+    assert label.startswith("生理食塩液 制限輸液 (")
+    assert "収縮期血圧 80-90 mmHg" in label and "平均動脈圧 80 mmHg 以上" in label
+    assert not _english_words(label), label
 
 
 @pytest.mark.parametrize("disease", _TRAUMA)

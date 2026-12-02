@@ -338,5 +338,7 @@ dose_phrases:
   # Issue #4335: dose instructions of protocol orders without an amount.
   "Apply about 2-3 mm thick to cover the burn, once daily": {ja: "1日1回 創面を覆うように約2～3mmの厚さに塗布"}
   "Apply about 1/16 inch thick to cover the burn, twice daily": {ja: "1日2回 創面を覆うように約1/16 インチの厚さに塗布"}
+  # Issue #4399: the same line as an administered-drug label ("NS <instruction>").
+  "restricted volume, titrate to SBP 80-90 mmHg until bleeding controlled; MAP >= 80 mmHg if severe TBI": {ja: "制限輸液 (止血まで収縮期血圧 80-90 mmHg を目標に調整、重症頭部外傷では平均動脈圧 80 mmHg 以上)"}
   "Restricted volume, titrate to systolic BP 80-90 mmHg (MAP 50-60 mmHg) until major bleeding is controlled; with severe TBI (GCS <= 8) maintain MAP >= 80 mmHg": {ja: "制限輸液: 大出血の止血まで収縮期血圧 80-90 mmHg (平均動脈圧 50-60 mmHg) を目標に調整、重症頭部外傷 (GCS 8 以下) では平均動脈圧 80 mmHg 以上を維持"}
   "Give after thiamine": {ja: "チアミン投与後に投与"}
