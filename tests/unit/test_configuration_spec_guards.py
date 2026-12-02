@@ -223,6 +223,42 @@ def test_guard_sees_the_temporal_allowance_table() -> None:
     assert ("encounter", "temporal_allowances.yaml") in covered
 
 
+_CONFIG_DIR = _PKG / "config"
+
+
+def _validating_units(path: Path) -> list[ast.AST]:
+    """Functions of ``path`` that call ``load_validated_yaml`` and name ``HospitalConfig``."""
+    return [
+        fn
+        for fn in ast.walk(ast.parse(path.read_text(encoding="utf-8")))
+        if isinstance(fn, ast.FunctionDef)
+        and any(isinstance(n, ast.Name) and n.id == "HospitalConfig" for n in ast.walk(fn))
+        and _validates(fn, {"HospitalConfig"})
+    ]
+
+
+@pytest.mark.parametrize("path", sorted(_CONFIG_DIR.glob("hospital_*.yaml")), ids=lambda p: p.name)
+def test_hospital_config_yaml_has_a_model(path: Path) -> None:
+    """Spec §2 (Issue #4496): every ``config/hospital_*.yaml`` is valid under ``HospitalConfig``."""
+    from clinosim.datafiles import load_validated_yaml
+    from clinosim.modules.facility.hospital_config import HospitalConfig
+
+    load_validated_yaml(path, HospitalConfig)
+
+
+def test_hospital_config_loaders_validate_through_the_model() -> None:
+    """Both loaders of a hospital configuration (the default file and a
+    ``--hospital-config`` path) load it through ``load_validated_yaml`` with
+    ``HospitalConfig`` (Issue #4496)."""
+    loaders = {
+        "modules/facility/hospital_state.py": "load_hospital_operations",
+        "simulator/_setup.py": "_load_hospital_ops",
+    }
+    for rel, name in loaders.items():
+        units = [u.name for u in _validating_units(_PKG / rel) if isinstance(u, ast.FunctionDef)]
+        assert name in units, f"{rel}::{name} does not validate through HospitalConfig"
+
+
 # Module models that may still accept unknown keys (spec §2). Shrink-only:
 # a fixed entry must be removed, and no entry may be added (Issue #2845).
 _EXTRA_FORBID_RATCHET: dict[str, str] = {}

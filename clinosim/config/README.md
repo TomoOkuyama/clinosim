@@ -32,8 +32,10 @@ read the YAMLs through their own loaders:
 - `hospital_*.yaml` — `clinosim.simulator._setup._load_hospital_ops`
   (explicit `--hospital-config` path) or
   `clinosim.modules.facility.hospital_state.load_hospital_operations`
-  (default `hospital_operations.yaml`), both validated by
-  `clinosim.simulator.hospital_ops.validate_hospital_ops`.
+  (default `hospital_operations.yaml`), both validated at load by
+  `clinosim.modules.facility.hospital_config.HospitalConfig` through
+  `load_validated_yaml` (no unknown key at any level; the error names
+  the file).
 - `japan.yaml` / `us.yaml` —
   `clinosim.modules.healthcare_system.loader.load_healthcare_config`
   → `clinosim.types.config.HealthcareSystemConfig`.

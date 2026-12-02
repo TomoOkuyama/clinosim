@@ -13,8 +13,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Any
 
-import yaml
-
+from clinosim.datafiles import load_validated_yaml
 from clinosim.modules.facility._hospital_state_thresholds import (
     DELAY_CONGESTION_CAP,
     DELAY_CONGESTION_UTILIZATION_FLOOR,
@@ -41,6 +40,7 @@ from clinosim.modules.facility._hospital_state_thresholds import (
     SHIFT_EVENING_START_HOUR,
     WEEKEND_WEEKDAY_MIN,
 )
+from clinosim.modules.facility.hospital_config import HospitalConfig
 
 # See clinosim/types/clinical.py for rationale (determinism chain, 2026-07-04).
 _UNSET_DATETIME = datetime(1970, 1, 1)
@@ -322,6 +322,5 @@ def load_hospital_operations() -> dict[str, Any]:
     a fresh dict directly and is unaffected by this cache.)
     """
     if _HOSPITAL_OPERATIONS_PATH.exists():
-        with open(_HOSPITAL_OPERATIONS_PATH, encoding="utf-8") as f:
-            return yaml.safe_load(f) or {}
+        return load_validated_yaml(_HOSPITAL_OPERATIONS_PATH, HospitalConfig)
     return {}

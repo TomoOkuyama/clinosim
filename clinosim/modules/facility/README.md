@@ -70,7 +70,7 @@ docstring for the byte-diff contract).
 
 - `clinosim.modules.facility._hospital_state_thresholds` — every
   clamp, cap, fallback, and shift-boundary constant.
-- `yaml` — YAML parser for the default hospital-operations file.
+- `clinosim.datafiles.load_validated_yaml` — reads and validates the default hospital-operations file with `HospitalConfig` (`hospital_config.py`).
 - **`_UNSET_DATETIME = datetime(1970, 1, 1)`** — sentinel default for
   `HospitalState.timestamp` (see `clinosim/types/clinical.py` for the
   determinism-chain rationale, 2026-07-04).
@@ -129,6 +129,7 @@ docstring for the byte-diff contract).
 clinosim/modules/facility/
   __init__.py                     empty
   hospital_state.py               HospitalState + load_hospital_operations
+  hospital_config.py              HospitalConfig: typed, validated model of config/hospital_*.yaml
   _hospital_state_thresholds.py   named threshold constants (shift + queueing)
   SPEC.md                         extended design reference (per-department layout — not runtime)
 ```
@@ -149,7 +150,7 @@ computed.
 
 | Consumer | Where | Role |
 |---|---|---|
-| Simulator boot | [`clinosim/simulator/_setup.py`](../../simulator/_setup.py) (`_load_hospital_ops`) + [`clinosim/simulator/engine.py`](../../simulator/engine.py) | `_load_hospital_ops` loads `hospital_ops` (either from `--hospital-config PATH` or from `load_hospital_operations()`) and validates it; `engine.py` constructs one per-run `HospitalState`. |
+| Simulator boot | [`clinosim/simulator/_setup.py`](../../simulator/_setup.py) (`_load_hospital_ops`) + [`clinosim/simulator/engine.py`](../../simulator/engine.py) | `_load_hospital_ops` loads `hospital_ops` (either from `--hospital-config PATH` or from `load_hospital_operations()`) and validates it with `HospitalConfig`; `engine.py` constructs one per-run `HospitalState`. |
 | Order-result timing | [`clinosim/modules/order/engine.py`](../order/engine.py) (`calculate_result_time_from_state`) | Calls `update_for_time`, `calculate_delay` and `add_to_queue` to timestamp lab / imaging / OR results. Called by `simulator/lab_pipeline.py` + `simulator/unknown_condition.py`. |
 | Lab result-time cap | [`clinosim/modules/order/engine.py`](../order/engine.py) (`lab_turnaround_cap_min`, `calculate_result_time_from_state`) | Reads `delay_cap_min` for the lab cap of both timing models, and `load_hospital_operations()` when no hospital configuration is given (forced scenarios, unknown-condition admissions; Issue #4082). |
 | Event dispatch | [`clinosim/simulator/_dispatch.py`](../../simulator/_dispatch.py) | Calls `update_for_time` at each dispatched event time. |
