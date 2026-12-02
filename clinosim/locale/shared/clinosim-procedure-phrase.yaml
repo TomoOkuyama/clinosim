@@ -262,6 +262,7 @@ dose_phrases:
   "PRN emergency (max 2/day)": {ja: "アナフィラキシー時 頓用（1日最大2回）"}
   "30mL IV over 15min via central line": {ja: "30mL 中心静脈ラインから15分かけて静注"}
   "23.4% 30mL IV over 15min via central line": {ja: "30mL 中心静脈ラインから15分かけて静注"}
+  "15mg/kg IV q48h, monitor levels": {ja: "15mg/kg 静注 48時間毎、血中濃度モニタリング"}  # Issue #4395: JP vancomycin renal adjustment
   "1 vial": {ja: "1バイアル"}  # Issue #4348: BCG, one vial of the product
   "2g IV (single preoperative dose)": {ja: "2g 静注 (術前単回投与)"}
   "50mg suppository PRN": {ja: "50mg 坐剤 頓用"}
