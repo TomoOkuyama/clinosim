@@ -1759,13 +1759,16 @@ def _stays_stopped(hold: Any) -> bool:
 def _renal_recovery_basis(ctx: NarrativeContext, hold: Any, day: Any, lang: str) -> str:
     """Issue #4350: the sentence that states what a held medication restarted
     at this visit on renal recovery (``resumed_creatinine``, the hold ended
-    ``day``) was based on: the stay's lowest creatinine
+    ``day``) was based on: the hold's baseline creatinine
     (``baseline_creatinine``) and the AKI definition's ratio
     (``aki_response.yaml``), with the visit's creatinine when the note knows
     its result (``known_labs``), else the creatinine below which the restart
     applies (the result is reported after the note). ``""`` for a restart not
-    decided on renal recovery."""
+    decided on renal recovery. Issue #4433: the baseline is named as the
+    patient's usual value when the hold says so (``baseline_creatinine_source``
+    ``BASELINE_CREATININE_USUAL``), else as the lowest value of the admission."""
     from clinosim.modules.renal.aki_response import aki_response_rules
+    from clinosim.types.patient import BASELINE_CREATININE_USUAL
 
     value, baseline = _o(hold, "resumed_creatinine", None), _o(hold, "baseline_creatinine", None)
     if value is None or baseline is None or str(_o(hold, "ended_on", "") or "")[:10] != day.isoformat():
@@ -1773,16 +1776,21 @@ def _renal_recovery_basis(ctx: NarrativeContext, hold: Any, day: Any, lang: str)
     rules = aki_response_rules()
     lab = rules.creatinine_lab.lower()
     known = any(str(_o(r, "lab_name", "") or "").lower() == lab for r in known_labs(ctx))
+    usual = _o(hold, "baseline_creatinine_source", "") == BASELINE_CREATININE_USUAL
     if known:
         return t(
-            "outpatient_results.hold_resumed_renal_recovered",
+            "outpatient_results.hold_resumed_renal_recovered_usual"
+            if usual
+            else "outpatient_results.hold_resumed_renal_recovered",
             lang,
             creatinine=f"{float(value):.2f}",
             baseline=f"{float(baseline):.2f}",
             ratio=f"{rules.ratio:g}",
         )
     return t(
-        "outpatient_results.hold_resumed_renal_recovery_pending",
+        "outpatient_results.hold_resumed_renal_recovery_pending_usual"
+        if usual
+        else "outpatient_results.hold_resumed_renal_recovery_pending",
         lang,
         threshold=f"{rules.ratio * float(baseline):.2f}",
         baseline=f"{float(baseline):.2f}",

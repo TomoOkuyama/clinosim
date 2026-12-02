@@ -265,7 +265,8 @@ the first day of the stay, for a patient with a chronic condition of the `indica
 group (`resumption_due`). Only the hemorrhagic stroke anticoagulant entry has one (49
 days, atrial fibrillation; 2022 AHA/ASA ICH guideline 9.1.3, recommendation 4).
 Issue #4350: a rule may instead be `resume: {when: renal_recovered}` (restart at a visit
-whose creatinine is below 1.5 times the stay's lowest creatinine, the KDIGO 2012 AKI
+whose creatinine is below 1.5 times the patient's usual creatinine (Issue #4433; the
+stay's lowest creatinine without a physiological profile), the KDIGO 2012 AKI
 definition no longer met, unless the discharge's renal hold rule still withholds the
 drug; a clinosim modelling choice, the guideline gives no restart criterion) or
 `resume: {when: never}` (the drug stays stopped). The acute kidney injury entries carry

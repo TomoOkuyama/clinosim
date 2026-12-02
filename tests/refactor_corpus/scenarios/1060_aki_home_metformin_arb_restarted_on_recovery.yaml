@@ -3,8 +3,9 @@
 # metformin and a renin-angiotensin blocker) admitted for an acute kidney
 # injury; the protocol holds both at discharge (Issue #4243) with a restart on
 # renal recovery. The post-discharge visit, the recheck the discharge
-# instruction announces, results a creatinine; below 1.5 times the stay's
-# lowest creatinine the AKI definition is no longer met, so the visit restarts
+# instruction announces, results a creatinine; below 1.5 times the patient's
+# usual creatinine (Issue #4433) the AKI definition is no longer met, so the
+# visit restarts
 # both drugs with their home regimen and renews the prescription, and the
 # follow-up visits renew them. Scenario 941 follows the same stay.
 id: aki_home_metformin_arb_restarted_on_recovery

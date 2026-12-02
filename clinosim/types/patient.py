@@ -200,10 +200,16 @@ RENAL_HOLD_REASON = "renal"
 AKI_HOLD_REASON = "aki"
 # The ``when`` vocabulary of a held medication's restart rule (Issue #4350):
 # restart at a visit whose creatinine no longer meets the AKI definition
-# against the stay's baseline, or never (the drug stays stopped).
+# against the hold's baseline creatinine, or never (the drug stays stopped).
 ResumeWhen = Literal["renal_recovered", "never"]
 RESUME_WHEN_RENAL_RECOVERED: ResumeWhen = "renal_recovered"
 RESUME_WHEN_NEVER: ResumeWhen = "never"
+# ``HeldMedication.baseline_creatinine_source``: which creatinine a hold whose
+# rule is ``RESUME_WHEN_RENAL_RECOVERED`` carries as its baseline (Issue
+# #4433): the patient's usual creatinine (``physiology.engine.baseline_creatinine``)
+# or, for a patient without a physiological profile, the stay's lowest one.
+BASELINE_CREATININE_USUAL = "usual"
+BASELINE_CREATININE_STAY_MINIMUM = "stay_minimum"
 # ``HeldMedication.reason`` of a home anticoagulant or antiplatelet the discharge
 # prescription left off because an intracranial bleed of the stay held it
 # (Issue #4337); no rule restarts it, a follow-up decides.
@@ -253,10 +259,14 @@ class HeldMedication:
     Issue #4350: a home medication held for acute kidney injury (the acute
     kidney injury protocol's holds, or the AKI course's discharge hold with
     the reason ``AKI_HOLD_REASON``) whose restart rule is
-    ``RESUME_WHEN_RENAL_RECOVERED`` carries the stay's lowest creatinine
+    ``RESUME_WHEN_RENAL_RECOVERED`` carries a baseline creatinine
     (``baseline_creatinine``, mg/dL), the baseline the AKI definition is read
     against at a visit; ``resumed_creatinine`` is the visit's creatinine
-    (mg/dL) that restarted it."""
+    (mg/dL) that restarted it. Issue #4433: the baseline is the patient's usual
+    creatinine, or the stay's lowest creatinine for a patient without a
+    physiological profile; ``baseline_creatinine_source`` says which
+    (``BASELINE_CREATININE_USUAL``, ``BASELINE_CREATININE_STAY_MINIMUM``;
+    empty without a baseline)."""
 
     medication: HomeMedication = field(default_factory=HomeMedication)
     held_on: date | None = None
@@ -269,6 +279,7 @@ class HeldMedication:
     reason_text_ja: str = ""
     baseline_creatinine: float | None = None
     resumed_creatinine: float | None = None
+    baseline_creatinine_source: str = ""
 
 
 @dataclass

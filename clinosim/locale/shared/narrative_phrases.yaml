@@ -1994,6 +1994,15 @@ outpatient_results:
   hold_resumed_renal_recovery_pending:
     ja: "本日採血のクレアチニンが {threshold} mg/dL 未満 (入院中の最低値 {baseline} mg/dL の {ratio} 倍未満) であれば急性腎障害の基準を満たさないため再開とする。"
     en: "The restart applies once the creatinine drawn today is reported below {threshold} mg/dL ({ratio} times the lowest value of the admission, {baseline} mg/dL), when the acute kidney injury criteria are no longer met."
+  # Issue #4433: the same two lines when the hold's baseline is the patient's
+  # usual creatinine (``baseline_creatinine_source: usual``); the two above
+  # name the fallback, the lowest creatinine of the admission.
+  hold_resumed_renal_recovered_usual:
+    ja: "本日のクレアチニン {creatinine} mg/dL は平常時の値 {baseline} mg/dL の {ratio} 倍未満で、急性腎障害の基準を満たさない。"
+    en: "Creatinine today {creatinine} mg/dL, below {ratio} times the patient's usual value ({baseline} mg/dL): the acute kidney injury criteria are no longer met."
+  hold_resumed_renal_recovery_pending_usual:
+    ja: "本日採血のクレアチニンが {threshold} mg/dL 未満 (平常時の値 {baseline} mg/dL の {ratio} 倍未満) であれば急性腎障害の基準を満たさないため再開とする。"
+    en: "The restart applies once the creatinine drawn today is reported below {threshold} mg/dL ({ratio} times the patient's usual value, {baseline} mg/dL), when the acute kidney injury criteria are no longer met."
   hold_stopped:
     ja: "{drug}: {date} に{reason}のため中止、再開せず中止を継続。"
     en: "{drug}: stopped on {date} for {reason}, remains stopped (not restarted)."
