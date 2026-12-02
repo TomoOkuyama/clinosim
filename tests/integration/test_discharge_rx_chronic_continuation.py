@@ -150,7 +150,13 @@ def test_cerebral_infarction_no_prior_ac_discharge_rx_includes_chronic_continuat
     # with a complication-hold stop marker and the drug was not given after it,
     # so the discharge prescription carries none.
     has_aspirin = [any("アスピリン" in n or "aspirin" in n for n in names) for names in per_patient_names]
-    bled = [_bleed_held_antithrombotic(r) for r in survivors]
+    # Issue #4457: a hemorrhagic transformation holds the stay's antithrombotics also when
+    # it came before the plan's aspirin and no marker held an order.
+    bled = [
+        _bleed_held_antithrombotic(r)
+        or any(isinstance(c, dict) and c.get("name") == "hemorrhagic_transformation" for c in r.complications_occurred)
+        for r in survivors
+    ]
     missing = [
         i
         for i, (c, a, b) in enumerate(zip(anticoag_counts, has_aspirin, bled, strict=True))
