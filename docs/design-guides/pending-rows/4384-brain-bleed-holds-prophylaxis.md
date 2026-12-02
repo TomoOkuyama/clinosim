@@ -1,0 +1,15 @@
+---
+target: docs/design-guides/medication-lifecycle-spec.md
+section: "## 5. Stopping orders"
+section_ja: "## 5. オーダーの中止"
+kind: row
+table: 2
+---
+
+## en
+
+| An intracranial bleed holds the planned VTE prophylaxis for the rest of the stay (Issue #4384): `stop_actions.hold_antithrombotics` (the hemorrhagic transformation of a cerebral infarction) sets `planned_prophylaxis`, so at the onset order time it writes a `DISCONTINUE:` marker (reason `complication_hold`) for the country's prophylaxis drug (US enoxaparin, JP subcutaneous heparin), which the prophylaxis enricher names with the prophylaxis order it ends (Issue #4299); the doses from the marker on are cut. `build_dvt_prophylaxis_orders` starts no prophylaxis order at or after the first `complication_hold` marker of the regimen drug (`bleed_hold_time`), so a renal dose change after the bleed does not start the drug again and a bleed before the prophylaxis would start leaves it unordered; this applies to the `hold_anticoagulation` bleeds too. A held prophylaxis is not restarted in the stay and no mechanical prophylaxis is ordered: a modelling choice, since no source read gives a restart time after the hemorrhagic transformation of an infarct, which is not a spontaneous intracerebral hemorrhage. A bleed writes no hold of the planned prophylaxis when a complication's anticoagulant ordered at or before the onset already ended it (`prophylaxis_ended_by_anticoagulation`), so no prophylaxis hold marker names no order. Draws nothing. | `modules/clinical_course/complication_handlers/stop_orders.py::complication_stop_orders`, `modules/prophylaxis/engine.py` (`prophylaxis_ended_by_anticoagulation`, `bleed_hold_time`, `build_dvt_prophylaxis_orders`); data `complication_actions.yaml` (`stop_actions.hold_antithrombotics`) | `tests/unit/modules/clinical_course/test_prophylaxis_held_at_brain_bleed_4384.py`, `tests/unit/modules/prophylaxis/test_bleed_hold_ends_prophylaxis_4384.py` |
+
+## ja
+
+| 頭蓋内出血は予定の VTE 予防投与を入院の残りの期間保留する (Issue #4384)。`stop_actions.hold_antithrombotics` (脳梗塞の出血性変化) は `planned_prophylaxis` を設定するので、発症日の指示時刻に国別の予防投与薬 (US エノキサパリン、JP ヘパリン皮下注) の `DISCONTINUE:` マーカー (理由 `complication_hold`) を書き、予防投与の enricher がそれが終わらせる予防投与オーダーを名指す (Issue #4299)。マーカー以降の投与は削られる。`build_dvt_prophylaxis_orders` はレジメン薬の最初の `complication_hold` マーカー (`bleed_hold_time`) の時刻以降に予防投与オーダーを開始しないので、出血後の腎機能による用量変更で再開されず、予防投与の開始前の出血では予防投与はオーダーされない。`hold_anticoagulation` の出血にも同じく適用する。保留した予防投与は入院中に再開せず、機械的予防もオーダーしない。これはモデル上の選択であり、梗塞の出血性変化 (特発性脳内出血ではない) の後の再開時期を示す出典は読んでいない。発症時刻までにオーダーされた合併症の抗凝固薬がすでに予防投与を終わらせていれば (`prophylaxis_ended_by_anticoagulation`)、出血は予定の予防投与の保留を書かないので、どのオーダーも指さない予防投与の保留マーカーは生じない。乱数は引かない。 | `modules/clinical_course/complication_handlers/stop_orders.py::complication_stop_orders`、`modules/prophylaxis/engine.py` (`prophylaxis_ended_by_anticoagulation`、`bleed_hold_time`、`build_dvt_prophylaxis_orders`)。データ `complication_actions.yaml` (`stop_actions.hold_antithrombotics`) | `tests/unit/modules/clinical_course/test_prophylaxis_held_at_brain_bleed_4384.py`、`tests/unit/modules/prophylaxis/test_bleed_hold_ends_prophylaxis_4384.py` |
