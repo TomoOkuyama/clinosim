@@ -902,7 +902,8 @@ def _apply_archetype_modifications(stay: _Stay, run: _Run, day: int) -> None:
 
 def _add_archetype_workup(stay: _Stay, run: _Run, day: int, mod: dict) -> None:
     encounter_id = stay.encounter_id
-    ordered_at = stay.admission_time + timedelta(days=day, hours=10)
+    # Issue #4385: the loop day's order clock, before the noon onset of a complication of the day.
+    ordered_at = loop_day_order_time(stay.admission_time, day)
     # Add labs. An entry may route to imaging, to several component labs, or
     # to nothing (a vital sign) — see observation/order_routing.py (Issue #2583).
     for lab_name in mod.get("add_labs", []):
@@ -988,7 +989,7 @@ def _stop_archetype_medications(stay: _Stay, run: _Run, day: int, mod: dict) -> 
                 clinical_intent_ja=t(
                     "order_intent.archetype_stop", "ja", day=day, drug=localize_drug_name(drug_name, "ja")
                 ),
-                ordered_datetime=stay.admission_time + timedelta(days=day, hours=10),
+                ordered_datetime=loop_day_order_time(stay.admission_time, day),  # Issue #4385
             )
         )
 
@@ -1023,7 +1024,8 @@ def _start_archetype_treatments(stay: _Stay, run: _Run, day: int, mod: dict) -> 
     against itself (Issue #3283).
     """
     encounter_id = stay.encounter_id
-    day_time = stay.admission_time + timedelta(days=day, hours=10)
+    # Issue #4385: the loop day's order clock, before the noon onset of a complication of the day.
+    day_time = loop_day_order_time(stay.admission_time, day)
     for med in archetype_start_entries(mod, stay.country_key):
         if not isinstance(med, dict):
             continue
@@ -1065,7 +1067,7 @@ def _start_archetype_treatments(stay: _Stay, run: _Run, day: int, mod: dict) -> 
                 clinical_intent=t(intent_key, "en", day=day),
                 # Issue #871: JA display for JP SR reasonCode.text.
                 clinical_intent_ja=t(intent_key, "ja", day=day),
-                ordered_datetime=stay.admission_time + timedelta(days=day, hours=10),
+                ordered_datetime=day_time,
                 status=OrderStatus.PLACED,
                 **adjusted,
             )
@@ -1092,7 +1094,7 @@ def _start_archetype_treatments(stay: _Stay, run: _Run, day: int, mod: dict) -> 
                     clinical_intent=t("order_intent.archetype_procedure", "en", day=day),
                     # Issue #871: JA display for JP SR reasonCode.text.
                     clinical_intent_ja=t("order_intent.archetype_procedure", "ja", day=day),
-                    ordered_datetime=stay.admission_time + timedelta(days=day, hours=10),
+                    ordered_datetime=day_time,
                     status=OrderStatus.PLACED,
                 )
             )
@@ -1351,12 +1353,16 @@ def _place_medication_orders(stay: _Stay, run: _Run, orders: Iterable[Order]) ->
     ever charted; a substitute takes its place under the id
     ``<order id>-SUB``. An order that continues a rejected one of the same
     call (``prior_order_id``: the infusion after its bolus) is not placed
-    either, as one gate call of both would decide. Other orders are placed
+    either, as one gate call of both would decide. A medication of a drug
+    class a complication's hold or stop marker dated before it holds
+    (``clinical_course.complication_hold_on``, Issue #4385) is not placed
+    either: no rule restarts it in the stay. Other orders are placed
     unchanged. A placed antibiotic with a renal dose rule carries its renal
     dose from placement, and a minor's order its weight-based dose
     (``_decide_dose_at_placement``, Issues #4179, #4340). Returns the
     placed orders; draws nothing."""
     from clinosim.modules import drug_safety
+    from clinosim.modules.clinical_course.complication_actions import complication_hold_on
 
     placed: list[Order] = []
     rejected: set[str] = set()
@@ -1369,6 +1375,12 @@ def _place_medication_orders(stay: _Stay, run: _Run, orders: Iterable[Order]) ->
         if order.prior_order_id and order.prior_order_id in rejected:
             rejected.add(order.order_id)
             count(f"drug_safety_gate.placement.dropped.{source}")
+            continue
+        # Issue #4385: a drug class a complication held or stopped earlier in the stay
+        # (a bleed's anticoagulant, a C. difficile colitis's antibiotic) is not started again.
+        if complication_hold_on(run.orders, order) is not None:
+            rejected.add(order.order_id)
+            count(f"drug_safety_gate.placement.held_by_complication.{source}")
             continue
         gated = _gate_medication_orders(
             stay,
@@ -1462,6 +1474,27 @@ _ANTITHROMBOTIC_PLAN_ROUND = (timedelta(hours=10), timedelta(hours=12))
 morning round up to noon, the onset time of a complication of the day (``_apply_complications``)."""
 
 
+def loop_day_order_time(admission_time: datetime, day: int) -> datetime:
+    """The time an order of loop day ``day`` is placed (Issues #4336, #4385): the
+    stroke plan step, the disease-course (archetype) work-up, stop and start and
+    the treatment escalation.
+
+    Loop day 0 orders two hours after admission. Loop day N >= 1 orders on its
+    calendar date (``hospital_day_start``, the day its MAR covers) at the
+    admission's clock time when that lies in the morning window
+    ``_ANTITHROMBOTIC_PLAN_ROUND``, else at the window's opening (10:00): after
+    the day's early-morning laboratory draw and before noon, the onset of a
+    complication of the day (``_apply_complications``). The loop's call order
+    (course changes, then complications) is thus also the time order, and a
+    complication's hold of day N (at ``complication_actions.yaml`` ``order_hour``)
+    stops an order of that morning. Draws nothing."""
+    if day == 0:
+        return admission_time + timedelta(hours=2)
+    opens, closes = _ANTITHROMBOTIC_PLAN_ROUND
+    clock = admission_time - datetime.combine(admission_time.date(), datetime.min.time())
+    return hospital_day_start(admission_time, day) + (clock if opens <= clock < closes else opens)
+
+
 def _antithrombotic_plan_step(admission_time: datetime, day: int) -> tuple[int, datetime] | None:
     """The plan day whose step the loop day ``day`` executes and its order time,
     ``None`` when the loop day executes none (Issue #4336).
@@ -1477,13 +1510,14 @@ def _antithrombotic_plan_step(admission_time: datetime, day: int) -> tuple[int, 
     (``steps_for_day(hemorrhage=...)``): a same-day hold is dated after the agent
     it stops."""
     if day == 0:
-        return 0, admission_time + timedelta(hours=2)
-    opens, closes = _ANTITHROMBOTIC_PLAN_ROUND
+        return 0, loop_day_order_time(admission_time, 0)
+    closes = _ANTITHROMBOTIC_PLAN_ROUND[1]
     clock = admission_time - datetime.combine(admission_time.date(), datetime.min.time())
     plan_day = day - 1 if clock >= closes else day
     if plan_day < 1:
         return None
-    return plan_day, hospital_day_start(admission_time, day) + (clock if opens <= clock < closes else opens)
+    # Issue #4385: the loop day's order clock, shared with the course changes.
+    return plan_day, loop_day_order_time(admission_time, day)
 
 
 def _apply_antithrombotic_plan(stay: _Stay, run: _Run, day: int) -> None:
@@ -1653,7 +1687,7 @@ def _escalate_treatment(stay: _Stay, run: _Run, day: int) -> None:
                 # Issue #3107: the indication in clinical Japanese.
                 indication=narrative_label("escalation_indication", str(indication), "ja"),
             ),
-            ordered_datetime=stay.admission_time + timedelta(days=day, hours=10),
+            ordered_datetime=loop_day_order_time(stay.admission_time, day),  # Issue #4385
             ordered_by=stay.attending_id,
             status=OrderStatus.PLACED,
             route=esc_drug.get("route", "IV"),

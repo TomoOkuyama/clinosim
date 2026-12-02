@@ -116,6 +116,8 @@ from clinosim.modules.clinical_course.complication_actions import (  # simulator
     stop_action_of_marker,           # (order) -> `Order.stop_action` から読んだ、そのマーカーを書いた中止アクション。なければ None (Issue #4337)
     discharge_held_antithrombotics,  # (orders) -> 保留した抗血栓薬のうち退院時にも保留を続けるものと理由の句 (Issue #4337)
     is_hold_marker,                  # (order) -> 中止マーカーが出血のために薬を保留するか: `complication_hold`、またはそのようなアクションを名指す archetype の中止 (Issue #4429)
+    complication_held_classes,       # (marker) -> 合併症の保留・中止マーカーが保留する薬効分類と除外する分類 (Issue #4385)
+    complication_hold_on,            # (orders, order) -> 薬剤オーダーより前の時刻で、その薬効分類を保留する合併症の保留・中止マーカー。なければ None (Issue #4385)
     declares_withheld_anticoagulation, is_intracranial_hemorrhage, complication_note_entry,
     ComplicationActionRules, TreatmentAction, RecurrenceRisk,  # YAML のモデル
     CountedCriteria, DoseReduction,  # dose_reductions の規則: 数える条件 (「N 個以上」) と適用するプロトコル (Issue #4251)

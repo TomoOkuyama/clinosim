@@ -925,6 +925,54 @@ def is_hold_marker(order: Order) -> bool:
     )
 
 
+def complication_held_classes(marker: Order) -> tuple[frozenset[str], frozenset[str]]:
+    """``(held classes, spared classes)`` of a complication's stop marker (Issue #4385):
+    the classes of the drug the marker stops that its stop action lists, and that
+    action's ``spared_classes``. The action is the marker's ``Order.stop_action``; a
+    marker without one (the CIF reader's view) takes the stop action of its
+    ``stop_reason`` (``complication_hold`` / ``complication_stop``) that lists a class
+    of the drug. Both empty for any other order. Draws nothing."""
+    if not is_stop_marker(marker) or marker.stop_reason not in (
+        STOP_REASON_COMPLICATION_HOLD,
+        STOP_REASON_COMPLICATION_STOP,
+    ):
+        return frozenset(), frozenset()
+    stops = complication_action_rules().stop_actions
+    classes = set(drug_classes(marker.drug_id or stopped_drug(marker)))
+    named = stop_action_of_marker(marker)
+    candidates = [stops[named]] if named is not None else list(stops.values())
+    for spec in candidates:
+        if spec.stop_reason == marker.stop_reason and set(spec.classes) & classes:
+            return frozenset(set(spec.classes) & classes), frozenset(spec.spared_classes)
+    return frozenset(), frozenset()
+
+
+def complication_hold_on(orders: Iterable[Order], order: Order) -> Order | None:
+    """The complication stop marker among ``orders`` that holds the drug class of the
+    medication ``order`` and is dated before it, else ``None`` (Issue #4385).
+
+    A complication's hold or stop (``complication_hold`` / ``complication_stop``, e.g.
+    a bleed's ``hold_anticoagulation``, a C. difficile colitis's
+    ``stop_offending_antibiotic``) holds each class of
+    :func:`complication_held_classes` for the rest of the stay: an order of a drug of
+    such a class that is not of the action's spared classes, dated after the marker,
+    would start the held drug again. No in-stay restart rule names such a drug; a
+    complication's own treatment (its treatment action, with its ``blocked_by``) is
+    ordered by the complication handlers, not through this check. Draws nothing."""
+    if order.order_type != OrderType.MEDICATION or is_stop_marker(order):
+        return None
+    classes = set(drug_classes(order.drug_id or order.display_name or ""))
+    if not classes:
+        return None
+    for marker in orders:
+        if marker.ordered_datetime >= order.ordered_datetime or marker.status != OrderStatus.PLACED:
+            continue
+        held, spared = complication_held_classes(marker)
+        if classes & held and not classes & spared:
+            return marker
+    return None
+
+
 def discharge_held_antithrombotics(orders: Iterable[Order]) -> list[tuple[str, str]]:
     """``(drug, reason phrase)`` of each antithrombotic of ``held_antithrombotics``
     whose hold is kept at discharge (Issue #4337): a hold marker
