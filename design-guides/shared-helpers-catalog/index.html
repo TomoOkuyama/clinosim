@@ -3344,8 +3344,8 @@
 <td>The target AUC a dose is written as ("AUC5" -&gt; 5.0) and its carboplatin dose in mg by the label's Calvert formula, <code>auc x (GFR + 25)</code>, the estimated GFR capped at 125 mL/min (<code>calvert_dosing.yaml</code>); RNG-free (Issue #4292).</td>
 </tr>
 <tr>
-<td><code>clinosim/modules/disease/discharge_holds.py</code> <code>resumption_due(hold, visit_day, chronic_conditions)</code> / <code>hold_resume_rule(protocol, drug_name)</code> / <code>held_drug_keys(hold)</code></td>
-<td>Whether a visit restarts a held home medication by its holding protocol's <code>resume</code> rule (days after the first day of the stay, indication group), that rule, and the drug keys a hold covers (every drug of its protocol entry: the class held together) (Issue #4288).</td>
+<td><code>clinosim/modules/disease/discharge_holds.py</code> <code>resumption_due(hold, visit_day, chronic_conditions, *, creatinine)</code> / <code>hold_resume_rule(protocol, drug_name)</code> / <code>held_drug_keys(hold)</code></td>
+<td>Whether a visit restarts a held home medication by its holding protocol's <code>resume</code> rule (days after the first day of the stay, indication group; or the renal recovery of an acute kidney injury hold, Issue #4350), that rule, and the drug keys a hold covers (every drug of its protocol entry: the class held together) (Issue #4288).</td>
 </tr>
 <tr>
 <td><code>clinosim/modules/clinical_course/complication_actions.py</code> <code>held_antithrombotics(orders)</code></td>

@@ -3189,8 +3189,8 @@
 <td>用量として書かれた目標 AUC(「AUC5」→ 5.0)と、添付文書の Calvert の式 <code>auc x (GFR + 25)</code> によるカルボプラチンの mg 量。推算 GFR の上限は 125 mL/min(<code>calvert_dosing.yaml</code>)。乱数を使わない (Issue #4292)。</td>
 </tr>
 <tr>
-<td><code>clinosim/modules/disease/discharge_holds.py</code> <code>resumption_due(hold, visit_day, chronic_conditions)</code> / <code>hold_resume_rule(protocol, drug_name)</code> / <code>held_drug_keys(hold)</code></td>
-<td>保留した在宅薬を受診で再開するか(保留したプロトコルの <code>resume</code> 規則: 入院初日からの日数、適応グループ)、その規則、保留が覆う薬のキー(プロトコル項目のすべての薬、ともに保留するクラス) (Issue #4288)。</td>
+<td><code>clinosim/modules/disease/discharge_holds.py</code> <code>resumption_due(hold, visit_day, chronic_conditions, *, creatinine)</code> / <code>hold_resume_rule(protocol, drug_name)</code> / <code>held_drug_keys(hold)</code></td>
+<td>保留した在宅薬を受診で再開するか(保留したプロトコルの <code>resume</code> 規則: 入院初日からの日数、適応グループ。急性腎障害の保留では腎機能の回復、Issue #4350)、その規則、保留が覆う薬のキー(プロトコル項目のすべての薬、ともに保留するクラス) (Issue #4288)。</td>
 </tr>
 <tr>
 <td><code>clinosim/modules/clinical_course/complication_actions.py</code> <code>held_antithrombotics(orders)</code></td>
