@@ -1,0 +1,14 @@
+---
+target: docs/design-guides/medication-lifecycle-spec.md
+section: "## 4. Administrations"
+section_ja: "## 4. 投与"
+kind: row
+---
+
+## en
+
+| The scheduled doses of the discharge day are charted up to the discharge (Issue #4430): the discharge falls on the calendar day admission date + length of stay (09:00-16:00), which no loop day charts, so after the loop that hospital day starts like any other (the vasoactive wean, the ketoacidosis transition, the maintenance IV-fluid stop at its start) and the orders still running are charted for it by `generate_mar` with the stay's holds (hyperkalemia, AKI, lactate, vasoactive infusion; the vital-sign hold parameters on the latest vital signs before each dose); the record keeps the doses given or held at or before the discharge time (the time given, else the scheduled time). The first basal insulin dose of a ketoacidosis transition on that day (Issue #4402) and a one-time order dated on that day are charted the same way; `missed_single_doses` (Issue #3043) remains for a one-time order placed on an earlier day after that day's MAR call. A stay that ends in death charts no discharge day, and a stay open at the snapshot keeps nothing after the snapshot. The staff draw comes from `discharge_day_mar_seed`; no draw from the stay's stream. Forced moderate bacterial pneumonia (smooth recovery, woman aged 70 with I10, seed 42, 20 stays per country, deaths excluded): stays with no dose on the discharge day before the discharge US 17 of 17 before, 0 after (0 to 68 doses); JP 4 of 18 before, 0 after (14 to 84 doses). | `simulator/daily_loop.py::_discharge_day_doses`; `simulator/medication_pipeline.py::doses_before_discharge`; `seeding.py::discharge_day_mar_seed` | `tests/unit/simulator/test_discharge_day_mar_4430.py`, `tests/integration/test_discharge_day_doses_4430.py` |
+
+## ja
+
+| 退院日の定時の投与は退院時刻まで記録する (Issue #4430)。退院は入院日 + 在院日数の暦日 (09:00-16:00) で、この日はループのどの日も記録しないので、ループのあとにその病日を他の日と同じく始め (日の開始時点の昇圧薬の離脱、ケトアシドーシスの切り替え、維持輸液の中止)、まだ続いているオーダーを `generate_mar` で入院の保留 (高カリウム血症、AKI、乳酸、昇圧薬・強心薬の持続投与。バイタルサインによる保留基準は各投与の前の最新のバイタルサインで判断) とともに記録する。記録に残すのは退院時刻以前に投与または保留した投与 (投与時刻、なければ予定時刻) である。その日のケトアシドーシスの切り替えでの基礎インスリン初回投与 (Issue #4402) とその日付の単回オーダーも同じく記録する。`missed_single_doses` (Issue #3043) は、それより前の病日にその日の MAR の記録のあとに出た単回オーダーのために残す。死亡で終わる入院は退院日を記録せず、スナップショット時点で入院中の入院はスナップショット以後を何も残さない。職員の抽選は `discharge_day_mar_seed` から行い、入院の乱数列からは引かない。中等症の細菌性肺炎の強制シナリオ (順調な回復、I10 のある 70 歳女性、シード 42、各国 20 例、死亡を除く) で退院日の退院前の投与がない入院は、米国で修正前 17 例中 17 例、修正後 0 例 (投与 0 件から 68 件)、日本で修正前 18 例中 4 例、修正後 0 例 (14 件から 84 件)。 | `simulator/daily_loop.py::_discharge_day_doses`; `simulator/medication_pipeline.py::doses_before_discharge`; `seeding.py::discharge_day_mar_seed` | `tests/unit/simulator/test_discharge_day_mar_4430.py`, `tests/integration/test_discharge_day_doses_4430.py` |

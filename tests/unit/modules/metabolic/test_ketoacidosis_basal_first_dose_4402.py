@@ -10,7 +10,7 @@ at the start of the hospital day and the infusions end ``overlap_hours`` later,
 so its first dose is charted at the order time (``first_dose_at_start``), not
 at the daily slot (08:00, six hours after the infusion stopped); the next doses
 follow every 24 hours at that time (Issue #4440). A stay discharged on the day of the transition gets
-that first dose charted too (the day loop charts no other dose of that day).
+that first dose charted too, with the other doses of the discharge day (Issue #4430).
 """
 
 from __future__ import annotations
@@ -21,11 +21,11 @@ from types import SimpleNamespace
 import numpy as np
 import pytest
 
+from clinosim import fired_counters
 from clinosim.modules.disease.protocol import load_disease_protocol
 from clinosim.modules.metabolic.ketoacidosis_resolution import ketoacidosis_resolution_rules
 from clinosim.modules.metabolic.ketoacidosis_transition import ketoacidosis_subcutaneous_orders
 from clinosim.modules.order.mar import generate_mar
-from clinosim.seeding import ketoacidosis_transition_seed
 from clinosim.simulator import daily_loop as dl
 from clinosim.types.staff import StaffRoster
 
@@ -93,12 +93,11 @@ def _discharge_day_stay():  # type: ignore[no-untyped-def]
 
 
 @pytest.mark.parametrize("discharge_day", [True, False])
-def test_transition_on_the_discharge_day_charts_the_basal_dose(
-    monkeypatch: pytest.MonkeyPatch, discharge_day: bool
-) -> None:
-    """On the discharge day (no day-loop MAR call follows) the placed basal
-    order is charted with its own sub-seed; on a loop day the day's MAR call
-    charts it, so it is not charted here."""
+def test_transition_leaves_the_basal_dose_to_the_day_mar(monkeypatch: pytest.MonkeyPatch, discharge_day: bool) -> None:
+    """The transition charts no dose itself: on a loop day the day's MAR call
+    charts the placed basal order, on the discharge day the discharge day's MAR
+    (``_discharge_day_doses``, Issue #4430; it was charted here before). The
+    discharge-day case is counted."""
     basal = _basal()
     charted: list[tuple] = []
     monkeypatch.setattr(dl, "ketoacidosis_transition_due", lambda *a, **k: True)
@@ -109,8 +108,9 @@ def test_transition_on_the_discharge_day_charts_the_basal_dose(
         dl, "chart_new_orders", lambda stay, run, orders, day, seed: charted.append((list(orders), day, seed))
     )
     run = SimpleNamespace(orders=[], lab_results=[])
+    fired_counters.reset()
     dl._transition_ketoacidosis_to_subcutaneous(_discharge_day_stay(), run, DAY, discharge_day=discharge_day)
-    if discharge_day:
-        assert charted == [([basal], DAY, ketoacidosis_transition_seed("ENC-1", DAY))]
-    else:
-        assert charted == []
+    assert charted == []
+    assert fired_counters.snapshot().get("ketoacidosis.basal_first_dose.charted_on_discharge_day", 0) == int(
+        discharge_day
+    )

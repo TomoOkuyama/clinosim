@@ -139,7 +139,7 @@ from clinosim.modules.staff.engine import (
     StaffRoster,
     assign_staff,
 )
-from clinosim.seeding import adl_discharge_seed, ketoacidosis_transition_seed, vasopressor_start_seed
+from clinosim.seeding import adl_discharge_seed, discharge_day_mar_seed, vasopressor_start_seed
 from clinosim.simulator._daily_loop_thresholds import (
     AIRWAY_ESCALATION_HOUR,
     ARCHETYPE_DAY_SHIFT_PROBABILITY,
@@ -344,6 +344,9 @@ class DailyLoopResult:
     # from the ICU; None while in the ICU at discharge or death, or without a
     # transfer.
     icu_discharge_day: int | None = None
+    # Issue #4430: the doses of the whole calendar day of the discharge (empty
+    # after a death); the record keeps those at or before the discharge time.
+    discharge_day_mars: list[MedicationAdministration] = field(default_factory=list)
 
 
 @dataclass
@@ -2350,9 +2353,9 @@ def _transition_ketoacidosis_to_subcutaneous(stay: _Stay, run: _Run, day: int, *
     start of the day once the resulted labs meet the resolution criteria (or the
     infusion reached its day cap), and end the intravenous insulin, saline and
     potassium orders after the overlap (Issue #3450). The basal order's first
-    dose is given at the switch (Issue #4402); on ``discharge_day``, which no
-    day-loop MAR call charts, it is charted here with its own sub-seed. Draws
-    nothing from the stay's stream."""
+    dose is given at the switch (Issue #4402); on ``discharge_day`` it is
+    charted with the other doses of that day (``_discharge_day_doses``, Issue
+    #4430). Draws nothing from the stay's stream."""
     if day == 0 or stay.disease_id not in ketoacidosis_resolution_rules().disease_ids:
         return
     day_start = hospital_day_start(stay.admission_time, day)
@@ -2382,11 +2385,10 @@ def _transition_ketoacidosis_to_subcutaneous(stay: _Stay, run: _Run, day: int, *
     if basal is not None:
         # Issue #4177: gated when placed, before a dose of it is charted.
         placed = _place_medication_orders(stay, run, basal)
-        if discharge_day and placed:
-            # Issue #4402: the first basal dose, given before the infusions
-            # end, is on the record of a stay discharged that day.
-            count("ketoacidosis.basal_first_dose.charted_on_discharge_day")
-            chart_new_orders(stay, run, placed, day, ketoacidosis_transition_seed(stay.encounter_id, day))
+        # Issue #4402: the first basal dose, given before the infusions end, is
+        # on the record of a stay discharged that day (Issue #4430: charted
+        # with the discharge day's doses).
+        count("ketoacidosis.basal_first_dose.charted_on_discharge_day", when=discharge_day and bool(placed))
     stop_ketoacidosis_infusions(run.orders, day_start)
 
 
@@ -2396,6 +2398,42 @@ def _on_vasoactive_support(stay: _Stay, run: _Run, day: int) -> bool:
     (Issue #3270)."""
     off_days = vasoactive_weaning_rules().off_support_days_before_discharge
     return vasoactive_support_after(run.orders, hospital_day_start(stay.admission_time, day + 1 - off_days))
+
+
+def _discharge_day_doses(stay: _Stay, run: _Run, day: int) -> list[MedicationAdministration]:
+    """The doses of the discharge day, hospital ``day`` (= the length of stay),
+    which no loop day charts (Issue #4430): the day starts like any other (the
+    vasoactive wean, the ketoacidosis transition and the maintenance IV-fluid
+    stop at its start), then the orders still running are charted for the whole
+    calendar day with the day's holds (hyperkalemia, AKI, lactate, vasoactive
+    infusion; the vital-sign hold parameters on the latest vital signs before
+    each dose). The caller keeps the doses at or before the discharge time
+    (``medication_pipeline.doses_before_discharge``), which is drawn after the
+    loop. The staff draw comes from ``discharge_day_mar_seed``, so no draw of the
+    stay's stream is added. A stay that ended in death has no discharge day."""
+    if run.death_occurred:
+        return []
+    _wean_vasoactive_support(stay, run, day)
+    # Issue #3450: a resolved ketoacidosis goes home on subcutaneous insulin, not on the infusion.
+    _transition_ketoacidosis_to_subcutaneous(stay, run, day, discharge_day=True)
+    stop_maintenance_iv_fluid(run.orders, day, run.oral_diet_since_day, hospital_day_start(stay.admission_time, day))
+    mars = generate_mar(
+        stay.patient,
+        run.orders,
+        day,
+        stay.admission_time,
+        department=stay.department,
+        roster=stay.roster,
+        rng=determinism.default_rng(discharge_day_mar_seed(stay.encounter_id)),
+        potassium_hold=run.potassium_hold,
+        child=stay.child,
+        aki=run.aki,
+        lactate=run.lactate,
+        dose_floor=stay.ed_start,
+    )
+    apply_vital_holds(mars, run.vitals, stay.patient.baseline_vitals, run.orders)
+    count("discharge_day.mar.charted", len(mars))
+    return mars
 
 
 def _run_daily_loop(
@@ -2669,10 +2707,8 @@ def _run_daily_loop(
     # Issue #3642: the diagnosis is made from the creatinine, so the AKI is
     # dated at the first result that meets the definition.
     run.complications = date_aki_complications(run.complications, run.lab_results, stay.admission_time)
-    if not run.death_occurred:
-        # Issue #3450: the discharge day starts like any day, so a resolved
-        # ketoacidosis goes home on subcutaneous insulin, not on the infusion.
-        _transition_ketoacidosis_to_subcutaneous(stay, run, day + 1, discharge_day=True)
+    # Issue #4430: the discharge day is charted up to the discharge.
+    discharge_day_mars = _discharge_day_doses(stay, run, day + 1)
     if not run.death_occurred:
         _assess_adl_at_discharge(stay, run, actual_los)
     icu_discharge_day = None
@@ -2687,6 +2723,7 @@ def _run_daily_loop(
         lab_results=run.lab_results,
         vitals=run.vitals,
         mars=run.mars,
+        discharge_day_mars=discharge_day_mars,
         io_records=run.io_records,
         adl_assessments=run.adl_assessments,
         state_history=run.state_history,
