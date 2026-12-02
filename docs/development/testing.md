@@ -73,7 +73,7 @@ the JSON by hand.
 
 ### Record invariants (`tests/invariants`)
 
-The record invariants (timed items against encounter windows, the snapshot and death; duplicate draws; duplicate running ingredients) run over the forced-scenario corpus and a US and a JP cohort (population 200, seed 42) against the shrink-only baseline `tests/invariants/baseline.json`. A total above the baseline fails; a fall passes.
+The record invariants (timed items against encounter windows, the snapshot and death; duplicate draws; duplicate running ingredients) run over the forced-scenario corpus and a US and a JP cohort (population 200, seed 42) against the shrink-only baseline `tests/invariants/baseline.json`. A total above the baseline fails; a fall passes. The baseline stores only non-zero totals; a rule it does not name reads as 0, and each rule is a module of `tests/invariants/rules/` found by the registry, so adding a rule edits no shared file (see `tests/README.md`).
 
 ```bash
 pytest tests/invariants -q --tb=short       # about 3 minutes

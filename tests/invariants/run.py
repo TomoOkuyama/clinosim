@@ -8,14 +8,17 @@ Every invariant runs on both layers (Issue #4043): the CIF records
 (``<source>``) and the FHIR export read through ``fhir.py`` (``fhir_<source>``),
 so a violation only in FHIR points at the export. The baseline
 (``baseline.json``, the shared format of ``tests/unit/ratchet_baseline.py``)
-holds the violation total of each ``<source>/<rule>``; a total may not rise, a
-fall passes, and ``--write`` lowers the stored totals (a rule that the baseline
-does not hold yet enters at its current total).
+holds the violation total of each ``<source>/<rule>`` that is not zero (Issue
+#4401: a rule the file does not name reads as 0, so a rule module added without
+violations needs no line there); a total may not rise, a fall passes, and
+``--write`` lowers the stored totals and drops the ones that reached 0. A rule
+that already has violations enters with ``--write --enter <rule>``.
 
   python -m tests.invariants                 generate into a temporary directory and compare
   python -m tests.invariants --out DIR       generate into DIR (kept) and compare
   python -m tests.invariants --from DIR      scan outputs already generated into DIR
   python -m tests.invariants --write ...     lower the stored totals to the current counts
+  python -m tests.invariants --write --enter RULE ...   also enter RULE at its current counts
   python -m tests.invariants --examples 3    print up to 3 examples per rule and source
 """
 
@@ -152,8 +155,18 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--from", dest="source_dir", type=Path, help="scan outputs already generated here")
     parser.add_argument("--out", type=Path, help="generate into this directory (kept)")
     parser.add_argument("--write", action="store_true", help="lower the stored totals to the current counts")
+    parser.add_argument(
+        "--enter",
+        action="append",
+        default=[],
+        metavar="RULE",
+        help="with --write: store the current counts of this rule, which the baseline does not name yet",
+    )
     parser.add_argument("--examples", type=int, default=0, metavar="N", help="print N examples per rule and source")
     args = parser.parse_args(argv)
+    unknown = sorted(set(args.enter) - set(registry.rule_ids()))
+    if unknown:
+        parser.error(f"--enter names no registered rule: {unknown}")
     if args.source_dir is not None:
         out = args.source_dir
     else:
@@ -166,15 +179,20 @@ def main(argv: list[str] | None = None) -> int:
         print(line)
     if args.write:
         known = set(json.loads(BASELINE.read_text(encoding="utf-8"))["totals"]) if BASELINE.is_file() else set()
-        # A rule the baseline does not hold yet enters at its current total.
+        # Without a baseline file every rule enters at its current total; with one, only the rules named by
+        # --enter do (an absent rule is 0, so a rise must be asked for).
         for kind, total in r.totals(findings.scan).items():
-            if kind not in known:
+            if kind not in known and (not BASELINE.is_file() or kind.split("/", 1)[1] in args.enter):
                 stored["totals"][kind] = total
         try:
             new = r.lowered_baseline(stored, findings.scan)
         except ValueError as exc:
             print(exc, file=sys.stderr)
             return 1
+        new = {
+            "totals": {k: v for k, v in new["totals"].items() if v},
+            "entries": {k: v for k, v in new["entries"].items() if v},
+        }
         BASELINE.write_text(json.dumps(new, indent=2, sort_keys=True) + "\n", encoding="utf-8")
         print(f"wrote {BASELINE}")
         return 0
