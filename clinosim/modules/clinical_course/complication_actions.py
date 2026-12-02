@@ -948,9 +948,13 @@ def complication_held_classes(marker: Order) -> tuple[frozenset[str], frozenset[
     return frozenset(), frozenset()
 
 
-def complication_hold_on(orders: Iterable[Order], order: Order) -> Order | None:
-    """The complication stop marker among ``orders`` that holds the drug class of the
-    medication ``order`` and is dated before it, else ``None`` (Issue #4385).
+def complication_hold_on(orders: Iterable[Order], order: Order, bleed_hold: StayBleedHold | None = None) -> bool:
+    """Whether a complication's hold or stop rules the medication ``order`` out
+    (Issue #4385): a complication stop marker among ``orders`` dated before it holds
+    its drug class, or (Issue #4457) the stay's intracranial-bleed hold ``bleed_hold``
+    rules its class out at its time (:func:`classes_held_for_stay`; the hold of a
+    course archetype's stop, the sudden decline of a cerebral infarction, included,
+    also when no order was there to hold).
 
     A complication's hold or stop (``complication_hold`` / ``complication_stop``, e.g.
     a bleed's ``hold_anticoagulation``, a C. difficile colitis's
@@ -961,17 +965,17 @@ def complication_hold_on(orders: Iterable[Order], order: Order) -> Order | None:
     complication's own treatment (its treatment action, with its ``blocked_by``) is
     ordered by the complication handlers, not through this check. Draws nothing."""
     if order.order_type != OrderType.MEDICATION or is_stop_marker(order):
-        return None
+        return False
     classes = set(drug_classes(order.drug_id or order.display_name or ""))
     if not classes:
-        return None
+        return False
     for marker in orders:
         if marker.ordered_datetime >= order.ordered_datetime or marker.status != OrderStatus.PLACED:
             continue
         held, spared = complication_held_classes(marker)
         if classes & held and not classes & spared:
-            return marker
-    return None
+            return True
+    return bool(classes & classes_held_for_stay(bleed_hold, order.ordered_datetime))
 
 
 def discharge_held_antithrombotics(orders: Iterable[Order]) -> list[tuple[str, str]]:

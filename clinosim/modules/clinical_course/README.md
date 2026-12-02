@@ -127,7 +127,7 @@ from clinosim.modules.clinical_course.complication_actions import (  # moved fro
     discharge_held_antithrombotics,  # (orders) -> (drug, reason phrase) of the held antithrombotics whose hold is kept at discharge (Issue #4337)
     is_hold_marker,                  # (order) -> whether a stop marker holds its drug for a bleed: `complication_hold`, or an archetype stop naming such an action (Issue #4429)
     complication_held_classes,       # (marker) -> (held classes, spared classes) of a complication hold / stop marker (Issue #4385)
-    complication_hold_on,            # (orders, order) -> the complication hold / stop marker dated before a medication order of a class it holds, or None (Issue #4385)
+    complication_hold_on,            # (orders, order, bleed_hold=None) -> whether a complication hold / stop marker dated before a medication order holds its class (Issue #4385) or the stay's intracranial-bleed hold rules it out (Issue #4457)
     declares_withheld_anticoagulation, is_intracranial_hemorrhage, complication_note_entry,
     ComplicationActionRules, TreatmentAction, RecurrenceRisk,  # models of the YAML
     CountedCriteria, DoseReduction,  # a dose_reductions rule: the counted ("at least N of") criteria and the protocols it is limited to (Issue #4251)

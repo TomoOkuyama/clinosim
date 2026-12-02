@@ -205,3 +205,53 @@ def test_without_the_stop_action_the_plan_goes_on(country: str) -> None:
     run = _stroke_plan_run(country, {"stop": list(_DECLINE["stop"])})
     day_2 = ADMIT + timedelta(days=2, hours=10)
     assert [o for o in run.orders if o.ordered_datetime >= day_2 and o.order_id in set(_antithrombotic_orders(run))]
+
+
+# --- the day loop's placement gate (Issue #4385) reads the same hold ---
+
+
+def _day_loop_order(drug: str, day: int, country: str = "us"):  # type: ignore[no-untyped-def]
+    from clinosim.modules.order.engine import protocol_medication_orders
+
+    return protocol_medication_orders(
+        {"drug_id": drug, "dose": "100mg PO daily" if drug == "aspirin" else "5mg PO daily"},
+        order_id=f"ORD-E1-START-D{day}-{drug}",
+        encounter_id="E1",
+        patient_id="P1",
+        country=country,
+        ordered_datetime=dl.loop_day_order_time(ADMIT, day),
+        ordered_by="DR1",
+    )
+
+
+def test_the_archetype_hold_is_timed_on_the_loop_day_clock() -> None:
+    stay, run = _stay_run("us")
+    dl._stop_archetype_medications(stay, run, 2, _DECLINE)
+    assert run.bleed_hold is not None
+    assert run.bleed_hold.at == dl.loop_day_order_time(ADMIT, 2)
+
+
+@pytest.mark.parametrize("drug", ["aspirin", "warfarin"])
+def test_the_day_loop_places_no_antithrombotic_after_the_archetype_hold(drug: str) -> None:
+    """Nothing ran to hold, so no marker exists: the placement gate reads the stay's hold."""
+    stay, run = _stay_run("us")
+    dl._stop_archetype_medications(stay, run, 2, _DECLINE)
+    placed = dl._place_medication_orders(stay, run, _day_loop_order(drug, 4))
+    assert placed == []
+    assert _antithrombotic_orders(run) == []
+
+
+def test_the_day_loop_does_not_restart_a_drug_the_archetype_held() -> None:
+    """The archetype's marker of the running warfarin is not a complication marker; the stay's
+    hold still keeps the drug from being placed again."""
+    stay, run = _stay_run("us")
+    (running,) = _day_loop_order("warfarin", 1)
+    run.orders.append(running)
+    dl._stop_archetype_medications(stay, run, 2, _DECLINE)
+    assert dl._place_medication_orders(stay, run, _day_loop_order("warfarin", 5)) == []
+
+
+def test_without_the_hold_the_day_loop_places_the_antithrombotic() -> None:
+    stay, run = _stay_run("us")
+    dl._stop_archetype_medications(stay, run, 2, {"stop": list(_DECLINE["stop"])})
+    assert dl._place_medication_orders(stay, run, _day_loop_order("aspirin", 4))

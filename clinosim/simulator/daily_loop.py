@@ -967,6 +967,7 @@ def _stop_archetype_medications(stay: _Stay, run: _Run, day: int, mod: dict) -> 
     from clinosim.locale.free_text import localize_drug_name
 
     encounter_id = stay.encounter_id
+    ordered_at = loop_day_order_time(stay.admission_time, day)  # Issue #4385
     stop_action = str(mod.get("stop_action") or "")
     if stop_action:
         from clinosim.modules.clinical_course.complication_actions import complication_action_rules
@@ -975,9 +976,8 @@ def _stop_archetype_medications(stay: _Stay, run: _Run, day: int, mod: dict) -> 
             raise ValueError(f"an archetype stop names {stop_action!r}, which is not a stop action")
         from clinosim.modules.clinical_course.complication_actions import record_stay_bleed_hold
 
-        run.bleed_hold = record_stay_bleed_hold(
-            run.bleed_hold, stop_action, stay.admission_time + timedelta(days=day, hours=10)
-        )
+        # Issue #4457: the hold takes effect at the stop's own order time.
+        run.bleed_hold = record_stay_bleed_hold(run.bleed_hold, stop_action, ordered_at)
     for stop_idx, drug_name in enumerate(mod.get("stop", [])):
         # Issue #3596: ``stop`` is not keyed by country, so it can name a drug
         # this stay never ordered (cefmetazole in a US stay); only a drug
@@ -1004,7 +1004,7 @@ def _stop_archetype_medications(stay: _Stay, run: _Run, day: int, mod: dict) -> 
                 clinical_intent_ja=t(
                     "order_intent.archetype_stop", "ja", day=day, drug=localize_drug_name(drug_name, "ja")
                 ),
-                ordered_datetime=loop_day_order_time(stay.admission_time, day),  # Issue #4385
+                ordered_datetime=ordered_at,
             )
         )
 
@@ -1430,8 +1430,10 @@ def _place_medication_orders(stay: _Stay, run: _Run, orders: Iterable[Order]) ->
     call (``prior_order_id``: the infusion after its bolus) is not placed
     either, as one gate call of both would decide. A medication of a drug
     class a complication's hold or stop marker dated before it holds
-    (``clinical_course.complication_hold_on``, Issue #4385) is not placed
-    either: no rule restarts it in the stay. Other orders are placed
+    (``clinical_course.complication_hold_on``, Issue #4385), or of a class the
+    stay's intracranial-bleed hold rules out from its time on (a course
+    archetype's included, Issue #4457), is not placed either: no rule restarts
+    it in the stay. Other orders are placed
     unchanged. A placed antibiotic with a renal dose rule carries its renal
     dose from placement, and a minor's order its weight-based dose
     (``_decide_dose_at_placement``, Issues #4179, #4340). Returns the
@@ -1453,7 +1455,8 @@ def _place_medication_orders(stay: _Stay, run: _Run, orders: Iterable[Order]) ->
             continue
         # Issue #4385: a drug class a complication held or stopped earlier in the stay
         # (a bleed's anticoagulant, a C. difficile colitis's antibiotic) is not started again.
-        if complication_hold_on(run.orders, order) is not None:
+        # Issue #4457: and nothing of a class the stay's intracranial-bleed hold rules out.
+        if complication_hold_on(run.orders, order, run.bleed_hold):
             rejected.add(order.order_id)
             count(f"drug_safety_gate.placement.held_by_complication.{source}")
             continue
