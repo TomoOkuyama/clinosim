@@ -8,8 +8,8 @@ insulin" and that basal insulin is "initiated at least 1–2 h before cessation
 of intravenous insulin infusion". The basal order of the transition is placed
 at the start of the hospital day and the infusions end ``overlap_hours`` later,
 so its first dose is charted at the order time (``first_dose_at_start``), not
-at the daily slot (08:00, six hours after the infusion stopped); the daily slot
-follows from the next day. A stay discharged on the day of the transition gets
+at the daily slot (08:00, six hours after the infusion stopped); the next doses
+follow every 24 hours at that time (Issue #4440). A stay discharged on the day of the transition gets
 that first dose charted too (the day loop charts no other dose of that day).
 """
 
@@ -73,8 +73,9 @@ def test_first_basal_dose_is_charted_before_the_infusion_stop(country_key: str) 
     # infusions end; the 08:00 daily slot is within the spacing after it.
     assert [m.scheduled_datetime for m in doses] == [DAY_START]
     assert doses[0].scheduled_datetime + timedelta(hours=ketoacidosis_resolution_rules().overlap_hours) == stop
-    # The daily schedule follows from the next day.
-    assert [m.scheduled_datetime.hour for m in _mar(order, DAY + 1)] == [8]
+    # The next dose 24 hours after the first, at its clock time (Issue #4440;
+    # was the 08:00 slot of the next day, 32 hours after the first).
+    assert [m.scheduled_datetime for m in _mar(order, DAY + 1)] == [DAY_START + timedelta(days=1)]
     # Nothing before the order.
     assert _mar(order, DAY - 1) == []
 

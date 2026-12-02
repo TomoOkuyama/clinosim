@@ -292,7 +292,8 @@ class Order:
     # the order runs to its stated course in days, its stop or discharge.
     administer_until: datetime | None = None
     # Issue #4088: the first dose is charted at ``administer_from`` itself (the
-    # switch from a lead-in), the regular schedule from the next slot.
+    # switch from a lead-in), the following doses one dosing interval apart at
+    # its clock time (Issue #4440, ``mar_schedule.anchored_dose_times``).
     first_dose_at_start: bool = False
     # Issue #3865: the maximum written with the dose ("60U/kg bolus (max
     # 4000U)"), in the dose's mass or activity unit (an infusion rate's

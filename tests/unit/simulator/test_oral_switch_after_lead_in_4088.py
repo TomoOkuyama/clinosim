@@ -8,8 +8,8 @@ oral start, and the once-daily oral drug was first given the next morning
 stated end (``administer_until``: the order time plus the lead-in days), the
 oral agent starts the label's interval after the infusion stops (edoxaban:
 4 hours, the Savaysa label 2.4 and the Lixiana package insert 8.5.2), and its
-first dose is charted at that time, the regular schedule following from the
-next slot.
+first dose is charted at that time, the following doses one dosing interval
+apart at that clock time (Issue #4440).
 """
 
 from __future__ import annotations
@@ -92,7 +92,8 @@ def test_the_oral_agent_is_first_given_at_its_start_then_on_its_schedule() -> No
         first_dose_at_start=True,
     )
     doses = sorted(m.scheduled_datetime for m in _mar(oral, 8))
-    assert doses[:2] == [start, datetime(2026, 4, 1, 8, 0)]
+    # Issue #4440: the next dose 24 hours after the first (was the 08:00 slot, 15 hours later).
+    assert doses[:2] == [start, start + timedelta(days=1)]
 
 
 def test_a_twice_daily_oral_agent_skips_the_slot_within_the_first_dose_window() -> None:
@@ -108,7 +109,10 @@ def test_a_twice_daily_oral_agent_skips_the_slot_within_the_first_dose_window() 
         first_dose_at_start=True,
     )
     doses = sorted(m.scheduled_datetime for m in _mar(oral, 8))
-    assert doses[:2] == [start, datetime(2026, 4, 1, 8, 0)]
+    # The 20:00 slot an hour after the first dose is not given; Issue #4440: the
+    # next dose 12 hours after the first (was the 08:00 slot, 13 hours later).
+    assert datetime(2026, 3, 31, 20, 0) not in doses
+    assert doses[:2] == [start, datetime(2026, 4, 1, 7, 0)]
 
 
 def test_the_lead_in_order_ends_at_its_stated_end_when_the_stay_runs_past_it() -> None:
