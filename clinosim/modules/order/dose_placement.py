@@ -1,8 +1,9 @@
-"""The dose of an order decided when it is placed (Issues #4179, #4340).
+"""The dose of an order decided when it is placed (Issues #4179, #4340, #4427).
 
 ``decide_dose_at_placement`` is the one call every placement site of the daily
 loop makes (the admission orders, the starts, the escalation, a complication's
-orders, the antithrombotic plan): an order leaves its placement with the dose
+orders, the antithrombotic plan), and the unknown-condition stay for its
+supportive orders (Issue #4427): an order leaves its placement with the dose
 that is given, and the MAR generator only charts it. A minor's medication
 order is dosed by weight (``pediatric_dose.dose_orders_for_child``, Issue
 #3004) and nothing else: the renal dose of an antibiotic

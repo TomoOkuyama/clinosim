@@ -125,8 +125,9 @@ def _simulate_unknown_condition(
     # helpers live in their own topic modules and unknown_condition no longer
     # needs `inpatient.py` at all — direct imports from the topic modules.
     from clinosim.modules.drug_safety.vital_holds import apply_vital_holds
+    from clinosim.modules.order.dose_placement import decide_dose_at_placement
     from clinosim.modules.order.mar import generate_mar
-    from clinosim.modules.order.renal_placement import decide_renal_dose_at_placement
+    from clinosim.modules.order.pediatric_dose import child_dosing
     from clinosim.simulator.vitals_pipeline import _generate_vitals
 
     state = initialize_state(patient.physiological_profile, patient.chronic_conditions, patient.patient_id)
@@ -230,6 +231,12 @@ def _simulate_unknown_condition(
             )
         )
 
+    # Issue #4427: a minor's doses are based on the age and the weight charted at admission, as on every
+    # other inpatient path (Issue #3004); None for an adult.
+    country = config.country if config else "US"
+    child = child_dosing(patient, encounter.encounter_id, admission_time, country)
+    count("order.child_dosing.unknown_condition", when=child is not None)
+
     # Supportive medications (even unknown conditions need basic care)
     supportive_meds = [
         {"drug": "Acetaminophen 500mg PO q6h PRN", "intent": "antipyretic for fever"},
@@ -262,13 +269,16 @@ def _simulate_unknown_condition(
                 status=OrderStatus.PLACED,
             )
         )
-        # Issue #4179: an antibiotic with a renal dose rule is placed with its
-        # dose decided; nothing is resulted yet, so the home creatinine decides.
-        decide_renal_dose_at_placement(
+        # Issues #4179, #4340, #4427: the order is placed with its dose decided, a minor's by the weight
+        # charted at admission; an adult's antibiotic with a renal dose rule by the home creatinine, as
+        # nothing is resulted yet.
+        decide_dose_at_placement(
             all_orders[-1],
             patient,
             admission_time,
-            RenalDoseContext([], config.country if config else "US", baseline_creatinine(patient)),
+            lambda: RenalDoseContext([], country, baseline_creatinine(patient)),
+            child=child,
+            country=country,
         )
     all_mars: list[MedicationAdministration] = []
 
@@ -392,6 +402,7 @@ def _simulate_unknown_condition(
             department=department,
             roster=roster,
             rng=rng,
+            child=child,
         )
         # Issue #3233: vital-sign holds read the vital signs recorded before each dose.
         apply_vital_holds(mars_today, all_vitals, patient.baseline_vitals, all_orders)
