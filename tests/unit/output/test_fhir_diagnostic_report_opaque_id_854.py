@@ -158,7 +158,7 @@ def test_bb_microbiology_dr_id_is_opaque_with_identifier() -> None:
     assert _OPAQUE_MB_DR_PATTERN.match(r["id"]), f"non-opaque mb DR id: {r['id']!r}"
     key_idents = [i for i in r.get("identifier", []) if i.get("system") == MB_DR_KEY_SYSTEM]
     assert len(key_idents) == 1
-    assert key_idents[0]["value"] == "ENC-001-0"
+    assert key_idents[0]["value"] == "ENC-001-blood-20260512T142838"  # Issue #4391: encounter-specimen-collection time
 
 
 def test_bb_microbiology_dr_hai_identifier_coexists_with_structural_key() -> None:

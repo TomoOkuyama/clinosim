@@ -40,8 +40,12 @@ from clinosim.modules.output.fhir_r4.lib.common import build_presented_form, dua
 from clinosim.modules.output.fhir_r4.lib.context import BundleContext
 from clinosim.modules.output.fhir_r4.lib.ed_reattribution import attributed_encounter_id, encounter_attribution
 from clinosim.modules.output.fhir_r4.lib.ids import (
+    culture_occurrences,
+    culture_structural_key,
     derive_opaque_id,
     structural_key_system,
+    susceptibility_occurrences,
+    susceptibility_structural_key,
     wrap_as_identifier,
 )
 from clinosim.modules.output.fhir_r4.lib.localization import localize_fixed_label
@@ -84,9 +88,10 @@ MB_SUS_ID_PREFIX = "mb-sus-"
 # with the writer by construction (PR-90 silent-no-op defense).
 #
 # Structural keys = pre-#854 id bodies (without prefix):
-#     mb-org: ``{enc or patient_id}-{i}``
-#     mb-sus: ``{enc or patient_id}-{i}-{j}``  where j is the 0-based
-#             index into the per-culture ``susceptibilities`` list.
+#     mb-org: ``{enc or patient_id}-{specimen}-{collection time}``
+#             (``culture_structural_key``, Issue #4391)
+#     mb-sus: the culture key plus the antibiotic code
+#             (``susceptibility_structural_key``).
 #
 # PUBLIC constants so downstream readers (identifier[] round-trip, future
 # audit tooling) can import them.
@@ -253,11 +258,16 @@ def _bb_microbiology(ctx: BundleContext) -> list[dict]:
     )
 
     record_enc_ids = {str(get_attr_or_key(e, "encounter_id", "") or "") for e in ctx.record.get("encounters", []) or []}
+    culture_ranks = culture_occurrences(cultures)
     for i, mb in enumerate(cultures):
-        base = f"{ctx.primary_enc_id or ctx.patient_id}-{i}"
         # The culture's own Encounter (the one its order is in) when the record
         # has it; the primary Encounter otherwise (Issue #3919).
         _mb_enc = str(mb.get("encounter_id") or "")
+        # Issue #4391: the key names the culture by encounter, specimen and
+        # collection time, never by its position among the cultures.
+        base = culture_structural_key(
+            mb, _mb_enc or ctx.primary_enc_id or ctx.patient_id, i, occurrence=culture_ranks[i]
+        )
         has_enc = _mb_enc in record_enc_ids or bool(ctx.primary_enc_id)
         enc_id = _mb_enc if _mb_enc in record_enc_ids else (ctx.primary_enc_id or "")
         # Issue #3039: a culture result is effective at the specimen
@@ -391,10 +401,12 @@ def _bb_microbiology(ctx: BundleContext) -> list[dict]:
         result_refs.append({"reference": f"Observation/{org_id}"})
         member_refs: list[dict] = []
 
-        for j, sus in enumerate(mb.get("susceptibilities") or []):
+        _susceptibilities = mb.get("susceptibilities") or []
+        _sus_ranks = susceptibility_occurrences(_susceptibilities)
+        for j, sus in enumerate(_susceptibilities):
             interp = sus.get("interpretation", "")
             # Issue #854 Bucket A row 4 (PR-obs-microbiology): opaque mb-sus id.
-            _mb_sus_structural_key = f"{base}-{j}"
+            _mb_sus_structural_key = susceptibility_structural_key(base, sus, j, occurrence=_sus_ranks[j])
             sus_id = _resolve_mb_sus_id(_mb_sus_structural_key)
             _mb_sus_identifier = wrap_as_identifier(_mb_sus_structural_key, MB_SUS_KEY_SYSTEM)
             antibiotic_loinc = sus.get("antibiotic_loinc", "")

@@ -100,3 +100,15 @@ def test_medication_administration_ids_are_never_built_from_list_position() -> N
     assert not re.search(r"_ma_structural_key = f\"", meds), "a MedicationAdministration key built from `index`"
     assert re.search(r"_ma_structural_key = medication_administration_structural_key\(", meds)
     assert "occurrence=_ma_occurrences[i]" in inline
+
+
+def test_immunization_and_culture_ids_are_never_built_from_list_position() -> None:
+    """The keys of an Immunization and of a culture come from `ids.py` helpers, not the list index (Issue #4391)."""
+    imm = (_PKG / "modules/output/fhir_r4/procedures/immunization.py").read_text(encoding="utf-8")
+    mb = (_PKG / "modules/output/fhir_r4/labs/microbiology.py").read_text(encoding="utf-8")
+    assert not re.search(r"_imm_structural_key = f\"", imm), "an Immunization key built from `i`"
+    assert re.search(r"_imm_structural_key = immunization_structural_key\(", imm)
+    assert not re.search(r"\bbase = f\"", mb), "a culture key built from `i`"
+    assert re.search(r"\bbase = culture_structural_key\(", mb)
+    assert not re.search(r"_mb_sus_structural_key = f\"", mb), "a susceptibility key built from `j`"
+    assert re.search(r"_mb_sus_structural_key = susceptibility_structural_key\(", mb)

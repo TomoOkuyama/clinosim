@@ -28,14 +28,16 @@ from clinosim.modules.output.fhir_r4.lib.context import BundleContext
 from clinosim.modules.output.fhir_r4.lib.fhir_time import to_fhir_datetime
 from clinosim.modules.output.fhir_r4.lib.ids import (
     derive_opaque_id,
+    immunization_occurrences,
+    immunization_structural_key,
     structural_key_system,
     wrap_as_identifier,
 )
 from clinosim.modules.output.fhir_r4.lib.profile_meta import profile_meta
 
 # === Issue #854 Bucket C (PR-immunization): opaque Immunization.id ===
-# Structural key = pre-#854 id body `{patient_id}-{i}` (`imm-` prefix
-# stripped); post-#854 every `.id` is `imm-<12hex>` (16 chars, fixed).
+# Structural key = `{patient_id}-{vaccine}-{date}` (Issue #4391);
+# post-#854 every `.id` is `imm-<12hex>` (16 chars, fixed).
 # Immunization is stand-alone (no cross-ref cascade). The compound key
 # round-trips on `.identifier[]` under IMMUNIZATION_KEY_SYSTEM.
 IMMUNIZATION_ID_PREFIX = "imm-"
@@ -140,7 +142,9 @@ def _bb_immunizations(ctx: BundleContext) -> list[dict]:
     birth_date = (ctx.patient_data or {}).get("date_of_birth")
     encounters = ctx.record.get("encounters", []) or []
 
-    for i, imm in enumerate(ctx.record.get("immunizations") or []):
+    immunizations = ctx.record.get("immunizations") or []
+    ranks = immunization_occurrences(immunizations)
+    for i, imm in enumerate(immunizations):
         cvx = get_attr_or_key(imm, "vaccine_cvx", "")
         occurrence = get_attr_or_key(imm, "occurrence_date", "")
         status = get_attr_or_key(imm, "status", "completed")
@@ -164,7 +168,7 @@ def _bb_immunizations(ctx: BundleContext) -> list[dict]:
         # occurrence_date may be a date object or ISO string; normalize via FP-UNIFY-2 helper
         occ_str = to_fhir_datetime(occurrence)
 
-        _imm_structural_key = f"{ctx.patient_id}-{i}"
+        _imm_structural_key = immunization_structural_key(imm, ctx.patient_id, i, occurrence=ranks[i])
         resource: dict[str, Any] = {
             "resourceType": "Immunization",
             "id": _resolve_immunization_id(_imm_structural_key),

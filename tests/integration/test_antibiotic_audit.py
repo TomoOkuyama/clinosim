@@ -946,8 +946,8 @@ def test_fhir_microbiology_emits_hai_event_id_identifier() -> None:
     # opaque (`mb-org-<12hex>` / `mb-sus-<12hex>` / `spec-<12hex>` /
     # `dr-mb-<12hex>`). Culture 0 (HAI) and culture 1 (community) are
     # identified via structural-key identifier value
-    # (`{primary_enc_id}-{i}[-{j}]`) which is unchanged from pre-#854
-    # semantics.
+    # (`{primary_enc_id}-{specimen}-{collection time}[-{antibiotic}]`,
+    # Issue #4391).
     from clinosim.modules.output.fhir_r4.labs.diagnostic_report import MB_DR_KEY_SYSTEM
     from clinosim.modules.output.fhir_r4.labs.microbiology import (
         MB_ORG_KEY_SYSTEM,
@@ -964,13 +964,13 @@ def test_fhir_microbiology_emits_hai_event_id_identifier() -> None:
                     return r
         raise AssertionError(f"no resource with prefix {prefix!r} + {key_system}={structural_value!r} in emit set")
 
-    spec_hai = _by_structural("spec-", SPECIMEN_KEY_SYSTEM, "E1-0")
-    spec_comm = _by_structural("spec-", SPECIMEN_KEY_SYSTEM, "E1-1")
-    org_hai = _by_structural("mb-org-", MB_ORG_KEY_SYSTEM, "E1-0")
-    org_comm = _by_structural("mb-org-", MB_ORG_KEY_SYSTEM, "E1-1")
-    sus_hai = _by_structural("mb-sus-", MB_SUS_KEY_SYSTEM, "E1-0-0")
-    dr_hai = _by_structural("dr-mb-", MB_DR_KEY_SYSTEM, "E1-0")
-    dr_comm = _by_structural("dr-mb-", MB_DR_KEY_SYSTEM, "E1-1")
+    spec_hai = _by_structural("spec-", SPECIMEN_KEY_SYSTEM, "E1-blood-20260110T080000")
+    spec_comm = _by_structural("spec-", SPECIMEN_KEY_SYSTEM, "E1-urine-20260110T080000")
+    org_hai = _by_structural("mb-org-", MB_ORG_KEY_SYSTEM, "E1-blood-20260110T080000")
+    org_comm = _by_structural("mb-org-", MB_ORG_KEY_SYSTEM, "E1-urine-20260110T080000")
+    sus_hai = _by_structural("mb-sus-", MB_SUS_KEY_SYSTEM, "E1-blood-20260110T080000-10-9")
+    dr_hai = _by_structural("dr-mb-", MB_DR_KEY_SYSTEM, "E1-blood-20260110T080000")
+    dr_comm = _by_structural("dr-mb-", MB_DR_KEY_SYSTEM, "E1-urine-20260110T080000")
 
     # HAI side: HAI identifier present + (post-#854) structural-key
     # identifier present on every opaque-migrated resource.

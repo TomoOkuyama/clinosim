@@ -93,4 +93,4 @@ The allowance table (`rules/temporal_allowances.yaml`) sits in a subdirectory of
 | Gap | Where |
 |---|---|
 | Inpatient and unknown-condition admissions set their route fields in their own code, with no shared helper. | `simulator/inpatient.py`, `simulator/unknown_condition.py` |
-| The ids of these resources are still derived from list position (the rule of section 4 does not hold for them yet): the Immunization, the microbiology Observations, the panel ServiceRequest, the CIF-procedure fallback id and the chronic problem-list Condition. | `procedures/immunization.py`, `labs/microbiology.py`, `labs/service_request.py`, `procedures/procedures.py`, `conditions/primary_ref.py` |
+| The ids of these resources are still derived from list position (the rule of section 4 does not hold for them yet): the panel ServiceRequest, the CIF-procedure fallback id and the chronic problem-list Condition. | `labs/service_request.py`, `procedures/procedures.py`, `conditions/primary_ref.py` |
