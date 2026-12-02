@@ -251,16 +251,17 @@ def _assert_family_shape(resource: dict, prefix: str, key_system: str, expected_
 def test_bb_nursing_emit_all_6_families_have_opaque_ids_with_identifier() -> None:
     ctx = _nursing_ctx()
     resources = _bb_nursing_observations(ctx)
-    for prefix, key_system in [
-        ("braden-", BRADEN_SCORE_KEY_SYSTEM),
-        ("morse-", MORSE_SCORE_KEY_SYSTEM),
-        ("barthel-", BARTHEL_SCORE_KEY_SYSTEM),
-        ("intake-", INTAKE_OBSERVATION_KEY_SYSTEM),
-        ("urine-", URINE_OUTPUT_OBSERVATION_KEY_SYSTEM),
-        ("output-", OUTPUT_OBSERVATION_KEY_SYSTEM),
+    # Issue #4389: the key is {encounter}-{record date}-{measure}, not the list position.
+    for prefix, key_system, measure in [
+        ("braden-", BRADEN_SCORE_KEY_SYSTEM, "braden"),
+        ("morse-", MORSE_SCORE_KEY_SYSTEM, "morse"),
+        ("barthel-", BARTHEL_SCORE_KEY_SYSTEM, "barthel"),
+        ("intake-", INTAKE_OBSERVATION_KEY_SYSTEM, "intake"),
+        ("urine-", URINE_OUTPUT_OBSERVATION_KEY_SYSTEM, "urine"),
+        ("output-", OUTPUT_OBSERVATION_KEY_SYSTEM, "output"),
     ]:
         r = _find_by_prefix(resources, prefix)
-        _assert_family_shape(r, prefix, key_system, "ENC-001-0")
+        _assert_family_shape(r, prefix, key_system, f"ENC-001-20260512-{measure}")
 
 
 def _sdoh_ctx() -> SimpleNamespace:
