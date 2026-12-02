@@ -2880,8 +2880,8 @@
 </tr>
 <tr>
 <td>The FHIR timing of an order states its frequency once: ranges ("q4-6h") and PRN caps come from one resolver, and a frequency already in the dose text is not repeated.</td>
-<td><code>modules/output/fhir_r4/lib/dosage.py</code> (<code>resolve_timing_repeat</code>, <code>frequency_in_text</code>)</td>
-<td><code>tests/unit/output/test_prn_timing_2613.py</code></td>
+<td><code>modules/order/frequency.py</code> (<code>resolve_timing_repeat</code>, <code>frequency_in_text</code>)</td>
+<td><code>tests/unit/modules/order/test_frequency_2613.py</code></td>
 </tr>
 <tr>
 <td>No dose is charted before the start an order states for its period when that start is later than the order: <code>administer_from</code> in CIF (the maintenance order written with a loading dose, Issue #3002), the <code>boundsPeriod.start</code> of the dosage timing in FHIR. The MAR gives such an order from the full timestamp of <code>administer_from</code> (Issue #4071).</td>

@@ -2880,8 +2880,8 @@
 </tr>
 <tr>
 <td>オーダーの FHIR timing は頻度を一度だけ述べる。範囲指定("q4-6h")と頓用の上限は一つの解決関数から得る。用量テキストに既にある頻度は繰り返さない。</td>
-<td><code>modules/output/fhir_r4/lib/dosage.py</code>(<code>resolve_timing_repeat</code>, <code>frequency_in_text</code>)</td>
-<td><code>tests/unit/output/test_prn_timing_2613.py</code></td>
+<td><code>modules/order/frequency.py</code>(<code>resolve_timing_repeat</code>, <code>frequency_in_text</code>)</td>
+<td><code>tests/unit/modules/order/test_frequency_2613.py</code></td>
 </tr>
 <tr>
 <td>オーダーが記述する期間の開始がオーダー時刻より後のとき、その開始より前の投与は記録しない。開始は CIF では <code>administer_from</code> (ローディング量と一緒に書く維持量のオーダー、Issue #3002)、FHIR では用法 timing の <code>boundsPeriod.start</code>。MAR はそのオーダーを <code>administer_from</code> の時刻から投与する (Issue #4071)。</td>
