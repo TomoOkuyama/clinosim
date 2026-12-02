@@ -2801,8 +2801,8 @@
 <td><code>simulator/inpatient.py</code>, <code>simulator/unknown_condition.py</code></td>
 </tr>
 <tr>
-<td>次のリソースの id はまだリスト上の位置から作っている (4 節の規則はこれらには未適用): パネルの ServiceRequest、CIF の処置の代替 id、慢性問題リストの Condition。</td>
-<td><code>labs/service_request.py</code>, <code>procedures/procedures.py</code>, <code>conditions/primary_ref.py</code></td>
+<td>次のリソースの id はまだリスト上の位置から作っている (4 節の規則はこれらには未適用): order id のないオーダーから作る Procedure (<code>proc-order-{patient}-{seq}</code>)。</td>
+<td><code>lib/inline_bb.py</code></td>
 </tr>
 </tbody>
 </table>
