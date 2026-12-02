@@ -125,5 +125,6 @@ def test_a_real_recovery_from_a_low_is_still_resolved(vital: str, before: float,
 
 def test_the_blood_pressure_exit_margin_is_yaml_data() -> None:
     from clinosim.modules.document.narrative._progress_exam import progress_exam_rules
+    from clinosim.modules.observation.findings import clinical_finding
 
-    assert (progress_exam_rules().limits["systolic_bp"].exit_margin or 0) > 0
+    assert (clinical_finding(progress_exam_rules().limits["systolic_bp"].finding("low")).exit_margin or 0) > 0

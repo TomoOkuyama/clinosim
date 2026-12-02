@@ -58,7 +58,6 @@ from clinosim.modules.document.narrative._narrative_interpretation_thresholds im
     bp_control,
     bp_target,
     chronic_control_targets,
-    is_tachycardic_hr,
 )
 from clinosim.modules.document.narrative._narrative_utils import _age_at
 from clinosim.modules.document.narrative._next_visit import next_visit_days
@@ -101,7 +100,8 @@ from clinosim.modules.document.reference_data_loaders import AsthmaControlInstru
 from clinosim.modules.metabolic.statin_monitoring import ldl_risk_threshold as statin_ldl_risk_threshold
 from clinosim.modules.metabolic.statin_monitoring import ldl_target as statin_ldl_target
 from clinosim.modules.metabolic.statin_monitoring import on_maximal_statin, statin_monitoring_rules
-from clinosim.modules.observation.pediatric_ranges import age_in_completed_months, pediatric_vital_range
+from clinosim.modules.observation.findings import has_finding
+from clinosim.modules.observation.pediatric_ranges import age_in_completed_months
 from clinosim.reference_data import load_reference_yaml
 from clinosim.types.document import DocumentType, NarrativeContext
 
@@ -1376,14 +1376,14 @@ def _ldl_threshold_variant(ctx: NarrativeContext, cur_meds: list[Any]) -> str:
 
 
 def _is_tachycardic(hr: float, patient: Any, vital: Any, ctx: NarrativeContext) -> bool:
-    """Whether ``hr`` is above normal: above the pediatric heart-rate range
-    for the age on the measurement day, else (adults, unknown age) the adult
-    limit ``NARRATIVE_ADULT_TACHYCARDIA_HR`` (Issue #2986)."""
+    """Whether ``hr`` is above normal: the ``tachycardia`` finding of
+    ``observation/reference_data/clinical_findings.yaml`` for the age on the
+    measurement day (above the pediatric heart-rate range of a child, else the
+    adult limit; Issues #2986, #4502)."""
     when = _o(vital, "timestamp", None) if vital is not None else None
     if when is None:
         when = _o(ctx.encounter, "admission_datetime", None) if ctx.encounter is not None else None
-    rng = pediatric_vital_range("heart_rate", age_in_completed_months(_o(patient, "date_of_birth", None), when))
-    return is_tachycardic_hr(hr, rng.high if rng is not None else None)
+    return has_finding("tachycardia", hr, age_months=age_in_completed_months(_o(patient, "date_of_birth", None), when))
 
 
 def _doac_monitoring_values(

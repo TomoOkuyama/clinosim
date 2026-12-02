@@ -32,6 +32,7 @@ from clinosim.modules.document.narrative._narrative_utils import is_neonate
 from clinosim.modules.document.narrative._progress_course import diet_display, diet_order_at
 from clinosim.modules.document.narrative._progress_exam import _limit, progress_exam_rules
 from clinosim.modules.document.narrative._vitals_line import VENTILATOR_DEVICE, oxygen_text
+from clinosim.modules.observation.findings import has_finding
 from clinosim.modules.observation.nursing import news2_urgent_response_threshold
 from clinosim.timeutil import parse_iso_datetime
 from clinosim.types.document import NarrativeContext
@@ -230,12 +231,12 @@ def _item_pain(d: ShiftData) -> str | None:
 
 
 def _item_fever(d: ShiftData) -> str | None:
-    fever_c = progress_vitals_rules().trend.fever_c
+    # The progress note's fever finding (clinical_findings.yaml, Issue #4502).
     temps = [(i, float(x)) for i, v in enumerate(d.readings) if (x := _o(v, "temperature_celsius", None)) is not None]
     if not temps:
         return None
     peak_i, tmax = max(temps, key=lambda p: (p[1], -p[0]))
-    if tmax < fever_c:
+    if not has_finding("fever", tmax):
         return None
     lang = d.lang
     if not d.doses:
@@ -249,7 +250,9 @@ def _item_fever(d: ShiftData) -> str | None:
     if not later:
         return t("nursing_shift_items.fever.given", lang, tmax=f"{tmax:.1f}", drug=drug)
     after = later[0]
-    key = "improved" if after < tmax and after < fever_c else ("lower" if after < tmax else "persisting")
+    key = (
+        "improved" if after < tmax and not has_finding("fever", after) else ("lower" if after < tmax else "persisting")
+    )
     return t(f"nursing_shift_items.fever.{key}", lang, tmax=f"{tmax:.1f}", drug=drug, after=f"{after:.1f}")
 
 

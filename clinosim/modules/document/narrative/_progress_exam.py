@@ -24,7 +24,12 @@ from clinosim.locale.i18n import t
 from clinosim.locale.localized import normalize_lang
 from clinosim.modules._shared import get_attr_or_key as _o
 from clinosim.modules.document.narrative._vitals_line import latest_vitals_set
-from clinosim.modules.observation.pediatric_ranges import age_in_completed_months, pediatric_vital_range
+from clinosim.modules.observation.findings import child_low_bound, clinical_finding
+from clinosim.modules.observation.pediatric_ranges import (
+    PEDIATRIC_VITAL_SIGNS,
+    age_in_completed_months,
+    pediatric_vital_range,
+)
 from clinosim.timeutil import parse_iso_datetime
 
 if TYPE_CHECKING:
@@ -62,17 +67,16 @@ _Localized = Annotated[dict[str, Any], AfterValidator(_has_english)]
 
 
 class _Limit(BaseModel):
+    """The findings of ``clinical_findings.yaml`` a vital is judged by on its
+    low and high side (Issue #4502)."""
+
     model_config = ConfigDict(extra="forbid", frozen=True)
-    low: float | None = None
-    high: float | None = None
-    high_inclusive: bool = False
-    # Which edge of a child's age-banded range is the low limit: the band's
-    # normal-range ``low``, or its ``critical_low`` (hypotension).
-    child_low: Literal["low", "critical_low"] = "low"
-    # Hysteresis of a course statement (Issue #3964): a finding entered at the
-    # limit is left only once the value is this far (the vital's unit) inside
-    # it, so a value in between is borderline, neither new nor resolved.
-    exit_margin: float | None = Field(default=None, gt=0)
+    low: str | None = None
+    high: str | None = None
+
+    def finding(self, side: str) -> str | None:
+        """The finding name of ``side`` ("low" / "high")."""
+        return self.high if side == "high" else self.low
 
 
 class _LimitOverride(BaseModel):
@@ -183,6 +187,22 @@ class ProgressExamRules(BaseModel):
         named |= {f.vital for f in self.state_findings} | {c.vital for c in self.course_items}
         if named - known:
             raise ValueError(f"progress_exam.yaml: vitals without a limit {sorted(named - known)}")
+        for vital, limit in self.limits.items():
+            for side in ("low", "high"):
+                name = limit.finding(side)
+                if name is None:
+                    continue
+                finding = clinical_finding(name)
+                if (finding.vital, finding.side) != (vital, side):
+                    raise ValueError(
+                        f"progress_exam.yaml: {vital} {side} names {name}, a {finding.side} {finding.vital}"
+                    )
+                # The low side is compared strictly, and a banded vital follows
+                # the child's band (``_limit``).
+                if side == "low" and finding.inclusive:
+                    raise ValueError(f"progress_exam.yaml: low finding {name} must not be inclusive")
+                if vital in PEDIATRIC_VITAL_SIGNS and finding.child_edge == "none":
+                    raise ValueError(f"progress_exam.yaml: {name} of a banded vital needs a child_edge")
         unmeasured = sorted(c.vital for c in self.course_items if c.vital in self.limits and c.min_change is None)
         if unmeasured:
             raise ValueError(f"progress_exam.yaml: course items of a measured vital need min_change {unmeasured}")
@@ -226,16 +246,6 @@ def _terms(code: str) -> tuple[_Term, ...]:
     return tuple(sorted(out, key=lambda term: -len(term.text)))
 
 
-def child_low_bound(child: Any, edge: str) -> float:
-    """The value below which a child's reading is "low": the band's normal-range
-    ``low``, or for ``critical_low`` the first value above it (the YAML flags a
-    value at or below ``critical_low``, so a reading is low when strictly
-    below ``critical_low + 1``). A band without a ``critical_low`` uses ``low``."""
-    if edge == "critical_low" and child.critical_low is not None:
-        return float(child.critical_low) + 1
-    return float(child.low)
-
-
 def _override_low(ctx: NarrativeContext, vital: str) -> float | None:
     """The patient-specific ``low`` limit of ``vital`` (``limit_overrides``),
     ``None`` when no override applies."""
@@ -260,14 +270,22 @@ def spo2_low_override(ctx: NarrativeContext) -> float | None:
 
 def _limit(ctx: NarrativeContext, vital: str, limit: _Limit, when: Any) -> tuple[float | None, float | None, bool]:
     """``(low, high, high_inclusive)`` of ``vital`` for the patient: the
-    age-banded pediatric range where it lists the vital, else the adult
-    limit (a patient's own target range replacing the adult ``low``)."""
+    age-banded pediatric range where it lists the vital (its low edge chosen
+    by the low finding's ``child_edge``), else the thresholds of the vital's
+    findings (a patient's own target range replacing the adult ``low``)."""
     months = age_in_completed_months(_o(getattr(ctx, "patient", None), "date_of_birth", None), when)
     child = pediatric_vital_range(vital, months)
     if child is not None:
-        return child_low_bound(child, limit.child_low), child.high, False
+        edge = clinical_finding(limit.low).child_edge if limit.low is not None else "normal"
+        return child_low_bound(child, edge), child.high, False
     override = _override_low(ctx, vital)
-    return (limit.low if override is None else override), limit.high, limit.high_inclusive
+    low = None if limit.low is None else clinical_finding(limit.low).threshold
+    high = None if limit.high is None else clinical_finding(limit.high)
+    return (
+        (low if override is None else override),
+        (None if high is None else high.threshold),
+        (high is not None and high.inclusive),
+    )
 
 
 def _abnormal(ctx: NarrativeContext, reading: Any, vital: str, when: Any) -> bool:
@@ -283,17 +301,20 @@ def _abnormal(ctx: NarrativeContext, reading: Any, vital: str, when: Any) -> boo
 
 def in_exit_band(ctx: NarrativeContext, reading: Any, vital: str, state: str, when: Any) -> bool:
     """Whether ``reading`` records ``vital`` inside its limits but within the
-    ``exit_margin`` of the ``state`` ("high" / "low") limit (Issue #3964): not
-    abnormal, yet not clear of it either. ``False`` for a vital without a margin."""
+    ``exit_margin`` of the ``state`` ("high" / "low") finding (Issue #3964): not
+    abnormal, yet not clear of it either. ``False`` for a side without a finding
+    or a finding without a margin."""
     value = _o(reading, vital, None)
     limit = progress_exam_rules().limits.get(vital)
-    if value is None or limit is None or limit.exit_margin is None or _abnormal(ctx, reading, vital, when):
+    name = None if limit is None else limit.finding(state)
+    margin = None if name is None else clinical_finding(name).exit_margin
+    if value is None or limit is None or margin is None or _abnormal(ctx, reading, vital, when):
         return False
     low, high, _inclusive = _limit(ctx, vital, limit, when)
     x = float(value)
     if state == "high":
-        return high is not None and x >= high - limit.exit_margin
-    return low is not None and x <= low + limit.exit_margin
+        return high is not None and x >= high - margin
+    return low is not None and x <= low + margin
 
 
 def _low_marks(ctx: NarrativeContext, vital: str, rows: list, when: Any) -> list[bool]:

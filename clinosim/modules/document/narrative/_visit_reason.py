@@ -28,12 +28,8 @@ from clinosim.datafiles import load_validated_yaml
 from clinosim.locale.i18n import t
 from clinosim.locale.localized import localized
 from clinosim.modules._shared import get_attr_or_key as _o
-from clinosim.modules.document.narrative._narrative_interpretation_thresholds import (
-    NARRATIVE_FEVER_C,
-    NARRATIVE_HYPOXEMIA_SPO2,
-    NARRATIVE_SEVERE_HYPOXEMIA_SPO2,
-)
 from clinosim.modules.document.reference_data_loaders import _EnglishLangMap
+from clinosim.modules.observation.findings import has_finding
 
 _REF_FILE = Path(__file__).resolve().parents[1] / "reference_data" / "visit_reason_soap.yaml"
 
@@ -872,7 +868,8 @@ def vital_findings(
         str(_o(c, "code", "") or (c if isinstance(c, str) else ""))
         for c in (_o(ctx.patient, "chronic_conditions", []) or [] if ctx.patient is not None else [])
     ]
-    febrile = temp is not None and temp >= NARRATIVE_FEVER_C
+    # Issue #4502: the findings of observation/reference_data/clinical_findings.yaml.
+    febrile = temp is not None and has_finding("fever", temp)
     out: list[tuple[str, str]] = []
 
     def _add(finding: Any, **kwargs: Any) -> None:
@@ -899,10 +896,10 @@ def vital_findings(
         else:
             variant = "default"
         _add(data.vital_findings.tachycardia[variant], hr=int(round(hr)))  # type: ignore[index]
-    if spo2 is not None and spo2 < NARRATIVE_HYPOXEMIA_SPO2:
+    if spo2 is not None and has_finding("hypoxemia", spo2):
         table = (
             data.vital_findings.hypoxemia_severe
-            if spo2 < NARRATIVE_SEVERE_HYPOXEMIA_SPO2
+            if has_finding("severe_hypoxemia", spo2)
             else data.vital_findings.hypoxemia
         )
         known = next((c for c in codes if _code_matches(c, links.chronic_cardiopulmonary)), "")

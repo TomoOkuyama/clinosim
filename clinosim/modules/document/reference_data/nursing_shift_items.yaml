@@ -17,10 +17,11 @@
 #              (the newborn set replaces the adult assessments; default false)
 #   only_postpartum: the item is written only for a delivery stay (default false)
 #
-# Thresholds are not repeated here: fever is the ``trend.fever_c`` of
-# progress_vitals.yaml, the SpO2 floor is the ``limits.spo2`` of
-# progress_exam.yaml (a COPD patient's own floor replacing it), the NEWS2
-# urgent-response level is observation/reference_data scores ``news2``.
+# Thresholds are not repeated here: fever is the ``fever`` finding of
+# observation/reference_data/clinical_findings.yaml, the SpO2 floor is the
+# finding ``limits.spo2`` of progress_exam.yaml names (a COPD patient's own
+# floor replacing it), the NEWS2 urgent-response level is
+# observation/reference_data scores ``news2``.
 # Nothing is written for a reading the shift does not have; no response to an
 # abnormal vital is stated beyond what the record shows (a dose on the MAR, the
 # oxygen of a reading).

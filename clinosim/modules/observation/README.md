@@ -143,6 +143,15 @@ from clinosim.modules.observation.pediatric_ranges import (
     pediatric_lab_center,                # (lab_name, age_years, sex) -> float | None
 )
 
+# Clinical findings of a vital sign: one table of cut-offs (Issue #4502)
+from clinosim.modules.observation.findings import (
+    has_finding,                         # (name, value, *, age_months=None) -> bool: the reading is the named finding (fever, tachycardia, low_spo2, ...)
+    finding_threshold,                   # (name, *, age_months=None) -> float: the cut-off for the age (a child's band edge where the finding has a child rule)
+    exit_threshold,                      # (name) -> float: the adult value at which a course statement leaves the finding
+    clinical_finding,                    # (name) -> ClinicalFinding (vital, side, threshold, inclusive, child_edge, exit_margin)
+    child_low_bound,                     # (band, edge) -> float: the value below which a child's reading is low
+)
+
 # Microbiology
 from clinosim.modules.observation.microbiology import (
     has_microbiology,                    # (disease_id) -> bool
@@ -249,6 +258,14 @@ from clinosim.modules.observation.true_labs import (
     onset (Issue #3307).
   - `lab_constants.yaml` — per-lab units / CVs / precision / limits /
     normals / panic values.
+  - `clinical_findings.yaml` — the clinical findings of a vital sign (fever,
+    unresolved fever, hypothermia, tachycardia, bradycardia, tachypnea,
+    bradypnea, hypotension, low SpO2, SpO2 desaturation, hypoxemia, severe
+    hypoxemia, notable pain): vital, side, adult threshold, inclusive flag,
+    child rule and exit margin, read through `findings.py` and validated by
+    `ClinicalFindings` (Issue #4502). The progress note, the nursing shift
+    note, the ROS, the outpatient SOAP and the vitals generator name a finding
+    instead of writing its number.
   - `pediatric_reference_ranges.yaml` — age-banded pediatric vital and
     lab ranges, read by `pediatric_ranges.py` (validated by
     `PediatricReferenceRanges`); `physiology` uses it to scale child labs,
@@ -305,8 +322,7 @@ from clinosim.modules.observation.true_labs import (
     `delay_minutes`, `max_redraws`). A hemolyzed potassium is never acted
     on; the daily loop orders a repeat draw and treatment follows it.
   - [`vitals_thresholds.py`](vitals_thresholds.py) (Issue #561) —
-    fever detection and febrile-recheck cadence
-    (`FEVER_THRESHOLD_C = 38.0`, `HIGH_FEVER_RECHECK_C = 38.5`,
+    febrile-recheck cadence (`HIGH_FEVER_RECHECK_C = 38.5`,
     `FEBRILE_RECHECK_PROB`, `FEBRILE_RECHECK_WINDOW_MIN`).
   - [`_nursing_score_thresholds.py`](_nursing_score_thresholds.py)
     — score-band boundaries for the compute_* functions.
@@ -330,7 +346,8 @@ clinosim/modules/observation/
   oxygenation.py                     SpO₂ escalation triggers (Issue #561)
   pre_analytical.py                  specimen-error rates (Issue #561)
   hemolysis_redraw.py                hemolyzed flags + repeat-draw rules (Issue #3452)
-  vitals_thresholds.py               fever / febrile-recheck thresholds (Issue #561)
+  vitals_thresholds.py               febrile-recheck thresholds (Issue #561)
+  findings.py                        has_finding / finding_threshold / exit_threshold over clinical_findings.yaml (Issue #4502)
   _nursing_score_thresholds.py       score-band boundaries (Issue #637)
   _variability_defaults.py           default CVs + qualitative distributions (Issue #637)
   pediatric_ranges.py                pediatric vital / lab reference ranges by age band
@@ -353,6 +370,7 @@ clinosim/modules/observation/
     microbiology.yaml                organism + susceptibility catalog
     nursing_scores.yaml              NEWS2 / GCS / Braden / Morse bands
     pediatric_reference_ranges.yaml  age-banded pediatric vital + lab ranges
+    clinical_findings.yaml           vital-sign findings: threshold, side, inclusive, child rule, exit margin (Issue #4502)
   SPEC.md                            extended design reference (not runtime)
 ```
 

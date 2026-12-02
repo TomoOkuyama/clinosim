@@ -1,10 +1,11 @@
-"""Nursing vital-sign thresholds — fever detection and recheck cadence (Issue #561).
+"""Nursing vital-sign thresholds — febrile recheck cadence (Issue #561).
+
+Fever itself (38.0 °C, at or above which the nursing note surfaces as
+"febrile") is the ``fever`` finding of ``reference_data/clinical_findings.yaml``
+(``observation.findings``, Issue #4502).
 
 Clinical citations:
 
-- ``FEVER_THRESHOLD_C`` (38.0 °C, ``100.4 °F``) — CDC / IDSA standard clinical
-  definition of fever in an inpatient setting. Below this the vitals record
-  reads as normothermic; at or above, the nursing note surfaces as "febrile".
 - ``HIGH_FEVER_RECHECK_C`` (38.5 °C) — commonly used cutoff for provider
   notification and short-interval recheck (JCS / AHA analgesic and antipyretic
   protocol). At or above, nursing protocol pulls a recheck vitals reading
@@ -22,12 +23,8 @@ from __future__ import annotations
 __all__ = [
     "FEBRILE_RECHECK_PROB",
     "FEBRILE_RECHECK_WINDOW_MIN",
-    "FEVER_THRESHOLD_C",
     "HIGH_FEVER_RECHECK_C",
 ]
-
-FEVER_THRESHOLD_C: float = 38.0
-"""Fever threshold (°C) — nursing note surfaces "febrile" at or above."""
 
 HIGH_FEVER_RECHECK_C: float = 38.5
 """High-fever cutoff (°C) — triggers short-interval recheck at

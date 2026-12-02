@@ -24,36 +24,21 @@ metadata:
   name: progress_vitals
   source: clinosim
 
-# Subjective trend thresholds (the values the progress-note composer used
-# inline before Issue #3235).
-#   fever_c: fever at or above 38.0 °C (fever definition used across the
-#     pediatric and adult vital ranges, observation/reference_data/
-#     pediatric_reference_ranges.yaml).
-#   fever_resolved_below_c: a previous-period fever counts as resolving when
-#     the period's maximum is below this.
+# Subjective trend words (Issue #3235). The thresholds are findings of
+# observation/reference_data/clinical_findings.yaml (Issue #4502), named by
+# narrative/renderers/_composers.py: ``fever`` (38.0 °C), ``fever_unresolved``
+# (a previous-period fever is resolving once the period's maximum is no longer
+# this finding, below 37.5 °C), ``hypothermia`` (below 35.0 °C, judged on the
+# latest reading like the fever and SpO2 trends; a lower minimum earlier in the
+# period is stated time-qualified, Issue #3453) and ``spo2_desaturation`` (a
+# period minimum below 92 %, recovered at its exit threshold, 94 %). Here only
+# the changes between periods:
 #   fever_rise_c: a period maximum this much above the previous maximum is a
 #     worsening fever.
-#   hypothermia_below_c: a latest reading below this is hypothermia. 35.0 °C
-#     is the clinical definition, "an unintentional fall in core body
-#     temperature below 35 °C" (Epstein E, Anna K. Accidental hypothermia.
-#     BMJ 2006;332:706-9; mild 32.2-35 °C). Readings of 35.0-35.9 °C are not
-#     hypothermia and are not named (Issue #3453). The note records an
-#     oral / axillary / core temperature without saying which, so this is the
-#     conservative end of the definition. Judged on the latest reading like
-#     the fever and SpO2 trends; a lower minimum earlier in the period is
-#     stated time-qualified.
-#   spo2_desaturation_below / spo2_recovered_at_least / spo2_drop: SpO2
-#     desaturation is a period minimum below 92 % (the oxygen-start trigger of
-#     the vitals generator); recovered when the minimum is back at 94 % or
-#     more; worsening when it fell more than spo2_drop points below the
-#     previous minimum.
+#   spo2_drop: an SpO2 desaturation is worsening when the minimum fell more
+#     than this many points below the previous minimum.
 trend:
-  fever_c: 38.0
-  fever_resolved_below_c: 37.5
   fever_rise_c: 0.3
-  hypothermia_below_c: 35.0
-  spo2_desaturation_below: 92
-  spo2_recovered_at_least: 94
   spo2_drop: 2
 
 # A self-reported pain score (NRS) is quoted only while the patient's latest
@@ -65,42 +50,22 @@ trend:
 # and feeding / mobility are stated as full assistance, not independence.
 self_report_avpu: [A, V]
 
-# Extreme values of the period printed after the latest values, when beyond
-# these adult limits (a child is judged against the age-banded range of
-# pediatric_reference_ranges.yaml where it lists the vital). Temperature and
-# SpO2 limits do not depend on age.
-#   temperature_celsius high 38.0: fever.
-#   heart_rate 60-100 /min: AHA/ACC adult resting definition of brady- /
-#     tachycardia.
-#   respiratory_rate high 20 /min: adult reference 12-20 /min.
-#   systolic_bp low 90 mmHg: hypotension (shock work-up cut-off); a child's
-#     low limit is the age band's critical_low (hypotension, see
-#     progress_exam.yaml), not its normal-range low.
-#   spo2 low 94 %: below the BTS 2017 target range of 94-98 % for adults not
-#     at risk of hypercapnia (O'Driscoll BR et al., Thorax 2017;72:i1-i90).
-# Each entry names the side printed (max for a high limit, min for a low one);
-# a value strictly beyond `limit` is printed, or at it too with `inclusive`.
+# Extreme values of the period printed after the latest values: the findings
+# of observation/reference_data/clinical_findings.yaml (Issue #4502) whose
+# extreme is printed, in this order. The side printed follows the finding (max
+# for a high finding, min for a low one); a value that is the finding for the
+# patient's age is printed (a child is judged against the age-banded range of
+# pediatric_reference_ranges.yaml where the finding has a child rule; a
+# child's systolic low edge is the band's critical_low, hypotension, see
+# progress_exam.yaml). A patient's own SpO2 target (progress_exam.yaml
+# limit_overrides) does not apply here.
 extremes:
-  - vital: temperature_celsius
-    side: max
-    limit: 38.0
-    inclusive: true
-  - vital: heart_rate
-    side: max
-    limit: 100
-  - vital: heart_rate
-    side: min
-    limit: 60
-  - vital: respiratory_rate
-    side: max
-    limit: 20
-  - vital: systolic_bp
-    side: min
-    limit: 90
-    child_low: critical_low
-  - vital: spo2
-    side: min
-    limit: 94
+  - fever
+  - tachycardia
+  - bradycardia
+  - tachypnea
+  - hypotension
+  - low_spo2
 
 # The pain a progress note names with its pain score, by the encounter's
 # disease (disease_id of disease/reference_data/<id>.yaml). A disease not

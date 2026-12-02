@@ -17,44 +17,35 @@ metadata:
   name: progress_exam
   source: clinosim
 
-# A reading of the period is abnormal when it is below ``low`` or above
-# ``high`` (at ``high`` too with ``high_inclusive``); the period's state of a
-# vital is that of its most abnormal reading (high / low, else normal).
-#   temperature_celsius high 38.0 inclusive: fever (progress_vitals.yaml
-#     trend.fever_c).
-#   heart_rate 60-100 /min: AHA/ACC adult resting definition of brady- /
-#     tachycardia.
-#   respiratory_rate high 20 /min: adult reference 12-20 /min.
-#   spo2 low 94 %: below the BTS 2017 target range of 94-98 % for adults not
-#     at risk of hypercapnia (O'Driscoll BR et al., Thorax 2017;72:i1-i90).
-#   systolic_bp low 90 mmHg: hypotension (shock work-up cut-off). For a
-#     child the low limit is the age band's ``critical_low`` (``child_low:
-#     critical_low``), the PALS 2020 hypotension threshold documented in
-#     pediatric_reference_ranges.yaml, not the band's normal-range ``low``
-#     (a newborn baseline of 68 mmHg lies just above the 0-0 band's low of 67,
-#     so ordinary readings would otherwise be called hypotension; Issue #3402).
-#   pain_score high 3 (0-10 NRS): a score of 4 or more is notable pain
-#     (the Subjective's pain threshold, composers._SUBJ_PAIN_NOTABLE).
+# The findings each vital of the period is judged by: ``low`` / ``high`` name
+# a finding of observation/reference_data/clinical_findings.yaml (Issue #4502),
+# which holds the thresholds, their sources, whether a value at the threshold
+# counts and the exit margins. A reading of the period is abnormal when it is
+# the finding of either side; the period's state of a vital is that of its most
+# abnormal reading (high / low, else normal). The low side is judged strictly.
+#
 # A child is judged against the age-banded range of
 # observation/reference_data/pediatric_reference_ranges.yaml where it lists
-# the vital (not temperature, pain).
+# the vital (not temperature, SpO2, pain): both edges of the band apply (a
+# child's systolic pressure above the band's ``high`` is "high" although an
+# adult has no high limit), the low edge chosen by the low finding's
+# ``child_edge`` (``critical_low`` for hypotension, Issue #3402), each edge
+# strict. A patient's own target range (``limit_overrides``) replaces the adult
+# low threshold.
 #
-# ``exit_margin`` (Issue #3964): hysteresis of the course statements. A finding
-# is entered at the limit above and left only once the value is ``exit_margin``
-# (the vital's unit) inside it: heart rate 100 -> exit below 95, respiratory
-# rate 20 -> below 18, temperature 38.0 -> below 37.7, SpO2 94 -> above 95
-# (the low edge of the heart rate, 60, is left above 65; systolic blood
-# pressure 90 -> exit above 95, Issue #4016). A value between
-# the two is borderline: the Assessment states neither "new" nor "resolved"
-# for it, so a heart rate of 98-104 over several days is not reported as
-# tachycardia appearing and disappearing on alternate days. The margins are
-# clinosim modelling choices (about half of the vital's ``min_change`` in
-# ``course_items``); no clinical source gives such a number and none was
-# verified. A vital without a margin (pain) keeps the single limit. The
-# Subjective's respiratory line (narrative/_progress_symptoms.py) reads the
-# same limits and margins through narrative/_progress_state.py (Issue #4016).
-# A margin is relative to the limit, so it follows the child's age band and a
-# patient's own SpO2 target.
+# Exit margins (Issue #3964): a finding is entered at its threshold and left
+# only once the value is the finding's ``exit_margin`` inside it (heart rate
+# 100 -> exit below 95, respiratory rate 20 -> below 18, temperature 38.0 ->
+# below 37.7, SpO2 94 -> above 95; the low edge of the heart rate, 60, is left
+# above 65; systolic blood pressure 90 -> exit above 95, Issue #4016). A value
+# between the two is borderline: the Assessment states neither "new" nor
+# "resolved" for it, so a heart rate of 98-104 over several days is not
+# reported as tachycardia appearing and disappearing on alternate days. A
+# finding without a margin (pain) keeps the single limit. The Subjective's
+# respiratory line (narrative/_progress_symptoms.py) reads the same limits and
+# margins through narrative/_progress_state.py (Issue #4016). A margin is
+# relative to the limit the patient is judged by, so it follows the child's age
+# band and a patient's own SpO2 target.
 #
 # Statements about how the patient is NOW (an added exam finding, the
 # Assessment's course line) are judged on the latest reading of each vital,
@@ -63,12 +54,12 @@ metadata:
 # (``period_states``). A peak earlier in the period is stated only
 # time-qualified (Issue #3401).
 limits:
-  temperature_celsius: {high: 38.0, high_inclusive: true, exit_margin: 0.3}
-  heart_rate: {low: 60, high: 100, exit_margin: 5}
-  respiratory_rate: {low: 12, high: 20, exit_margin: 2}
-  spo2: {low: 94, exit_margin: 1}
-  systolic_bp: {low: 90, child_low: critical_low, exit_margin: 5}
-  pain_score: {high: 3}
+  temperature_celsius: {high: fever}
+  heart_rate: {low: bradycardia, high: tachycardia}
+  respiratory_rate: {low: bradypnea, high: tachypnea}
+  spo2: {low: low_spo2}
+  systolic_bp: {low: hypotension}
+  pain_score: {high: notable_pain}
 
 # A low reading of a newborn is stated (an added exam finding, the course line)
 # only when it is sustained (Issue #3563). A newborn's baseline systolic

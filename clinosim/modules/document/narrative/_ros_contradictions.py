@@ -63,16 +63,16 @@ def consciousness_impaired(ctx: Any) -> bool:
 
 def fever_present(ctx: Any) -> bool:
     """The first recorded temperature of the encounter (the arrival or
-    admission reading) is a fever: at or above the temperature below which a
-    fever counts as resolved (``progress_vitals.yaml``; 37.5 °C), so "no
-    fever" is not written next to "T 38.5°C" (Issue #3558)."""
-    from clinosim.modules.document.narrative._narrative_interpretation_thresholds import progress_vitals_rules
+    admission reading) is a fever: the ``fever_unresolved`` finding of
+    ``observation/reference_data/clinical_findings.yaml`` (at or above 37.5 °C,
+    the temperature below which a progress note counts a fever as resolved),
+    so "no fever" is not written next to "T 38.5°C" (Issues #3558, #4502)."""
+    from clinosim.modules.observation.findings import has_finding
 
-    limit = progress_vitals_rules().trend.fever_resolved_below_c
     for vital in getattr(ctx, "vitals", None) or []:
         temp = _o(vital, "temperature_celsius", None)
         if isinstance(temp, (int, float)):
-            return float(temp) >= limit
+            return has_finding("fever_unresolved", float(temp))
     return False
 
 
