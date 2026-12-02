@@ -189,6 +189,7 @@ nav:
       - Testing: development/testing.md
       - Reproducibility: development/reproducibility.md
       - Release checklist: development/release-checklist.md
+      - Issue severity: development/issue-severity.md
       - Publishing to PyPI: development/publishing-to-pypi.md
       - Changelog: development/changelog.md
   - Governance:

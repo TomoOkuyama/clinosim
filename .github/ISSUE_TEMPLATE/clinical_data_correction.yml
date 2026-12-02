@@ -11,6 +11,20 @@ body:
 
         Do not paste real patient data. clinosim output is synthetic; a synthetic record id is fine.
 
+  - type: dropdown
+    id: severity
+    attributes:
+      label: Severity
+      description: "How wrong the generated record is, as defined in docs/development/issue-severity.md. Leave it as a best guess; the maintainers may change it."
+      options:
+        - "Critical: harmful care or an impossible sequence of events"
+        - "High: a clinical contradiction a clinician sees at once, or most records of a common path"
+        - "Medium: plausible but less realistic than practice or a source"
+        - "Low: no visible effect on the output"
+        - "Not sure"
+    validations:
+      required: false
+
   - type: textarea
     id: wrong
     attributes:

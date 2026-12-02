@@ -214,6 +214,8 @@ Read the full policy before opening a PR that adds or changes documentation.
 ## Reporting bugs and requesting features
 
 Use the [issue templates](https://github.com/TomoOkuyama/clinosim/issues/new/choose).
+A bug or data-quality issue states its severity (Critical, High, Medium or Low) as defined in
+[`docs/development/issue-severity.md`](docs/development/issue-severity.md).
 For security issues, see [`SECURITY.md`](SECURITY.md) — please do **not**
 open a public issue.
 

@@ -210,7 +210,8 @@ block します。
 ## バグ報告 + 機能要望
 
 [issue templates](https://github.com/TomoOkuyama/clinosim/issues/new/choose)
-を使用。セキュリティ問題は [`SECURITY.ja.md`](SECURITY.ja.md) 参照
+を使用。不具合とデータ品質の Issue には、[`docs/development/issue-severity.ja.md`](docs/development/issue-severity.ja.md)
+の定義に従って重大度 (Critical、High、Medium、Low) を書く。セキュリティ問題は [`SECURITY.ja.md`](SECURITY.ja.md) 参照
 — 公開 issue は **開かないでください**。
 
 ---
