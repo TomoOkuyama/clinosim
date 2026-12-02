@@ -105,6 +105,7 @@ from clinosim.modules.observation.engine import (
     medications_in_effect,               # (home_medications, medication_orders=None, admission_date=None, current_day=None) -> list
     medication_effect_washout_days,      # () -> {drug_id: days a drug acts on lab values after its stop} (Issue #4178)
     medication_effect_onset_days,        # () -> {drug_id: days from a course start to the full effect on lab values} (Issue #4274)
+    medication_effect_reversal_drugs,    # () -> {drug_id: drug ids whose order ends its effect from the next day} (Issue #4306)
     medication_effect_share,             # (drug_id, home_medications, medication_orders, admission_date, current_day) -> share 0.0-1.0 of the effect on the day (Issues #4178, #4274)
     medications_being_given,             # (in-effect list) -> its entries still being given (a drug in washout dropped); sets the therapeutic range (Issue #4280)
     anticoagulation_indications,         # () -> [{id, diseases, chronic_conditions}] in lookup order (Issue #4372)
@@ -262,6 +263,11 @@ from clinosim.modules.observation.true_labs import (
     (warfarin 4 days: the FDA label's "peak anticoagulant effect may be
     delayed 72 to 96 hours"; source quoted in the file), validated by
     `MedicationEffectOnset` (Issue #4274).
+  - `medication_effect_reversal.yaml` — the drugs whose order in the stay
+    ends another drug's effect on lab values from the day after the order
+    day (warfarin: prothrombin complex concentrate or vitamin K; the KCENTRA
+    and phytonadione labels quoted in the file), validated by
+    `MedicationEffectReversal` (Issue #4306).
   - `anticoagulation_indications.yaml` — the indications a patient is
     anticoagulated for (atrial fibrillation, venous thromboembolism), each
     with the disease protocols whose stay names it and the ICD-10 categories
@@ -342,6 +348,7 @@ clinosim/modules/observation/
     hemolysis_redraw.yaml            hemolyzed flags, redrawn analytes and repeat-draw delay (hemolysis_redraw.py)
     medication_effect_washout.yaml   days a drug acts on lab values after its stop (Issue #4178)
     medication_effect_onset.yaml     days from a course start to the drug's full effect on lab values (Issue #4274)
+    medication_effect_reversal.yaml  drugs whose order ends another drug's effect on lab values (Issue #4306)
     anticoagulation_indications.yaml indications that choose a therapeutic range row (Issue #4372)
     microbiology.yaml                organism + susceptibility catalog
     nursing_scores.yaml              NEWS2 / GCS / Braden / Morse bands

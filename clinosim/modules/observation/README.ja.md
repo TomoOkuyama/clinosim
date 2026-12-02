@@ -92,6 +92,7 @@ from clinosim.modules.observation.engine import (
     medications_in_effect,               # (home_medications, medication_orders=None, admission_date=None, current_day=None) -> list
     medication_effect_washout_days,      # () -> {drug_id: 中止後も検査値に作用する日数} (Issue #4178)
     medication_effect_onset_days,        # () -> {drug_id: コース開始から検査値への作用が全量になるまでの日数} (Issue #4274)
+    medication_effect_reversal_drugs,    # () -> {drug_id: オーダーの翌日からその作用をなくす薬} (Issue #4306)
     medication_effect_share,             # (drug_id, home_medications, medication_orders, admission_date, current_day) -> その日の作用の割合 0.0-1.0 (Issue #4178、#4274)
     medications_being_given,             # (作用中の一覧) -> そのうちまだ投与している項目 (washout 中の薬を除く)。治療域を決める (Issue #4280)
     anticoagulation_indications,         # () -> 照合順の [{id, diseases, chronic_conditions}] (Issue #4372)
@@ -242,6 +243,10 @@ from clinosim.modules.observation.true_labs import (
     なるまでの日数。オーダー日から直線的に上がる (ワルファリン 4 日: FDA 添付文書の
     「peak anticoagulant effect may be delayed 72 to 96 hours」、出典はファイル内に
     引用)。`MedicationEffectOnset` で検証 (Issue #4274)。
+  - `medication_effect_reversal.yaml` — 入院中のオーダーが、オーダー日の翌日から
+    他の薬の検査値への作用をなくす薬 (ワルファリン: プロトロンビン複合体製剤または
+    ビタミン K。KCENTRA とフィトナジオンの添付文書をファイル内に引用)。
+    `MedicationEffectReversal` で検証 (Issue #4306)。
   - `anticoagulation_indications.yaml` — 患者が抗凝固療法を受けている適応
     (心房細動・静脈血栓塞栓症) と、その適応を示す入院の疾患プロトコル、慢性疾患の
     ICD-10 カテゴリ (照合順)。適応を持つ `therapeutic_ranges` の行を選ぶ。
@@ -318,6 +323,7 @@ clinosim/modules/observation/
     hemolysis_redraw.yaml            溶血フラグ・再採血する検査項目・再採血までの遅れ (hemolysis_redraw.py)
     medication_effect_washout.yaml   中止後も薬が検査値に作用する日数 (Issue #4178)
     medication_effect_onset.yaml     コース開始から検査値への作用が全量になるまでの日数 (Issue #4274)
+    medication_effect_reversal.yaml  オーダーが他の薬の検査値への作用をなくす薬 (Issue #4306)
     anticoagulation_indications.yaml 治療域の行を選ぶ適応 (Issue #4372)
     microbiology.yaml                organism + susceptibility カタログ
     nursing_scores.yaml              NEWS2 / GCS / Braden / Morse band

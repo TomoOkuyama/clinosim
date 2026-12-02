@@ -465,6 +465,10 @@ An order a module stops itself records why, through `stop_marker.stop_order(orde
 
 ---
 
+### Reversal of a held home anticoagulant (Issue #4306)
+
+`anticoagulant_reversal.anticoagulant_reversal_orders` reads a disease protocol's per-country `drugs.anticoagulant_reversal` block (the hemorrhagic stroke protocol). The daily loop calls it on the admission day once the day's results are drawn, with the home medications whose `admission_hold` stop marker the protocol hold wrote, and places what it returns through the stay's drug-safety gate. For each held drug listed in `reference_data/anticoagulant_reversal.yaml` `reversals` for the country, every entry of the block whose catalog drug carries the drug's antidote class is ordered as one dose (`single_dose`), `order_delay_minutes` after the latest PT-INR (after the admission time without one): a prothrombin complex concentrate at the units per kg of the pre-treatment PT-INR band times the weight capped at `max_weight_kg` (no order below the first band or without an INR), andexanet alfa as the `low` or `high` regimen (a bolus, then a follow-on infusion written one first-dose delay span later so its dose is charted after the bolus; `prior_order_id` names the bolus), every other entry at the dose the protocol writes. The clinical intent names the held drug and, for the prothrombin complex, the pre-treatment PT-INR and the units per kg. The observation module ends warfarin's effect on the INR from the day after such an order (`medication_effect_reversal.yaml`). Pure function; draws nothing.
+
 ## Open Questions
 - [ ] Order modification/cancellation rates (estimated 5–10% of orders are modified or cancelled)
 - [ ] Verbal orders in ED: physician gives verbal order → nurse enters → physician co-signs within 24h

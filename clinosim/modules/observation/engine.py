@@ -20,6 +20,7 @@ from clinosim.modules.observation._reference_models import (
     LabAliases,
     LabConstants,
     MedicationEffectOnset,
+    MedicationEffectReversal,
     MedicationEffectWashout,
 )
 from clinosim.modules.observation._variability_defaults import (
@@ -332,6 +333,15 @@ def medication_effect_onset_days() -> dict[str, int]:
     return {str(k): int(v) for k, v in (data.get("onset_days") or {}).items()}
 
 
+@lru_cache(maxsize=1)
+def medication_effect_reversal_drugs() -> dict[str, tuple[str, ...]]:
+    """Catalog drug id → the catalog drug ids whose order in the stay ends its
+    effect on lab values from the day after the order day
+    (``reference_data/medication_effect_reversal.yaml``, Issue #4306)."""
+    data = load_validated_yaml(_REF_DIR / "medication_effect_reversal.yaml", MedicationEffectReversal)
+    return {str(k): tuple(str(d) for d in v) for k, v in (data.get("reversed_by") or {}).items()}
+
+
 def _course_view_orders(medication_orders: Any) -> list[Order]:
     """The medication orders as typed placed ``Order`` objects for the course
     view (``order.medication_course``): orders and CIF dicts alike, a datetime
@@ -396,6 +406,8 @@ def _effect_course(
     the stay starts on its first order's day and ends on its stop marker's day.
     Between these days the share moves by :func:`_advance_effect`, so a start
     rises from the level the drug is at and a stop falls from the level reached.
+    An order of a drug that reverses it (:func:`medication_effect_reversal_drugs`,
+    Issue #4306) leaves no effect from the day after its order day.
     Day counts are stay days, as for the washout (Issue #4178)."""
     from clinosim.codes.drugs import drug_key, same_drug
 
@@ -420,16 +432,33 @@ def _effect_course(
         events.append(((course.start.date() - admission_date).days, True))
         if course.stop is not None:
             events.append(((course.stop.date() - admission_date).days, False))
+    # Issue #4306: a reversal of the drug ends its effect from the day after the
+    # reversal's order day (an order before the admission date is a day-0 order).
+    reversing = {drug_key(d) for d in medication_effect_reversal_drugs().get(drug_id, ())}
+    reset_days = sorted(
+        {
+            max(0, (o.ordered_datetime.date() - admission_date).days) + 1
+            for o in typed
+            if reversing and not is_stop_marker(o.display_name) and drug_key(o.drug_id or o.display_name) in reversing
+        }
+    )
+    count("observation.medications_in_effect.reversal", when=bool(reset_days))
+    timeline: list[tuple[int, bool | None]] = list(events)
+    if reset_days:
+        timeline = sorted([*timeline, *((day, None) for day in reset_days)], key=lambda event: event[0])
     onset = medication_effect_onset_days().get(drug_id)
     washout = medication_effect_washout_days().get(drug_id)
     level = 1.0 if on_home else 0.0
     running = taken = on_home
     last_day = min([0, *(day for day, _ in events)])
-    for day, starts in events:
+    for day, starts in timeline:
         if day > current_day:
             break
         level = _advance_effect(level, running, day - last_day, onset, washout)
         last_day = day
+        if starts is None:
+            level = 0.0  # reversed: no effect is left; a running course rises again over its onset
+            continue
         running = starts
         taken = taken or starts
     share = _advance_effect(level, running, current_day - last_day, onset, washout)

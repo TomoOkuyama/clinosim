@@ -250,6 +250,11 @@ from clinosim.modules.order.permissive_hypertension import permissive_hold_reaso
 # 国別の添付文書用量上限 (Issue #3012)
 from clinosim.modules.order.label_dose import within_label  # (name, frequency, country) -> 添付文書内に収めた (name, frequency)
 
+# 出血での入院時に保留した在宅抗凝固薬の中和 (Issue #4306)、乱数なし
+from clinosim.modules.order.anticoagulant_reversal import anticoagulant_reversal_orders  # (block, 保留した在宅薬, 検査結果, ...) -> 単回オーダー
+from clinosim.modules.order.anticoagulant_reversal import prothrombin_complex_units_per_kg  # (投与前 PT-INR) -> 単位/kg | None
+from clinosim.modules.order.anticoagulant_reversal import factor_xa_reversal_regimen  # (薬, 在宅の用量, 国) -> "low" | "high"
+
 # 1 入院のオーダーから見た薬剤の投与経過: どのオーダーがまだ薬剤を投与しているか (Issue #4187)
 from clinosim.modules.order.medication_course import (
     medication_courses,                 # (orders) -> list[MedicationCourse] (clinosim.types.medication_course): drug_id、orders / order_ids、start、stop | None。発注順
@@ -401,6 +406,13 @@ from clinosim.modules.order.stop_marker import (
   生後 1 週以内は 12 時間ごと、それ以降は 8 時間ごと。ED と入院は
   `child_dosing` (`age_days`) から同じ rule 解決を通り、入院オーダーは帯の
   投与間隔を頻度とする。
+- **抗凝固薬の中和** ([`reference_data/anticoagulant_reversal.yaml`](reference_data/anticoagulant_reversal.yaml)、
+  `anticoagulant_reversal.py` が読み、`AnticoagulantReversalFile` で検証):
+  保留した在宅抗凝固薬ごとの中和薬クラスと添付文書が適応とする国、PT-INR から
+  オーダーまでの分数、投与前 PT-INR 区分ごとのプロトロンビン複合体製剤の単位/kg
+  (体重は 100 kg まで)、阻害薬と最終の 1 回量ごとのアンデキサネット アルファの
+  低用量・高用量 (KCENTRA・ANDEXXA・PRAXBIND の添付文書とケイセントラ・オンデキサ・
+  プリズバインドの添付文書をファイル内に引用、Issue #4306)。
 - **添付文書の用量上限** ([`reference_data/label_dose_limits.yaml`](reference_data/label_dose_limits.yaml)、
   `label_dose.py` が読み、`LabelDoseLimitsFile` で検証): 国別・カタログ薬剤
   ごとの 1 回量・1 日回数・1 日最大量 (JP イブプロフェン 200 mg、1 日 3 回、
@@ -476,6 +488,7 @@ clinosim/modules/order/
   maintenance_iv_fluid.py            入院時の維持輸液オーダーの中止 (Issue #3409, #3999)
   permissive_hypertension.py         許容性高血圧オーダーの期間と降圧薬の保留 (Issue #3557, #3999)
   label_dose.py                      within_label — 国別の添付文書用量上限 (Issue #3012)
+  anticoagulant_reversal.py          anticoagulant_reversal_orders — 出血での入院時に保留した在宅抗凝固薬の中和 (Issue #4306)
   medication_course.py               medication_courses + running_order + has_placed_order — 1 入院のオーダーから見た薬剤の投与経過 (Issue #4187)
   audit.py                           AD-60 audit plug-in (per-module) — 7-check lift_firing_proof + basedon_coverage
   _lab_result_timing.py              STAT / routine / 夜勤 定数 (Issue #637)
@@ -488,6 +501,7 @@ clinosim/modules/order/
     dose_range_resolution.yaml       プロトコルの用量範囲のどちらの端を示すか (単位別、Issue #3265)
     pediatric_dosing.yaml            pediatric_dose.py が読む薬剤ごとの mg/kg・上限・最低年齢、輸液ごとの mL/kg、国別上書き、Holliday-Segar 帯、新生児の生後日数帯 (Issue #2857, #2977, #3012, #3004, #3082, #3063)
     label_dose_limits.yaml           label_dose.py が読む国別の 1 回量・1 日回数・1 日最大量 (Issue #3012)
+    anticoagulant_reversal.yaml      anticoagulant_reversal.py が読む中和薬クラス・PCC の INR 区分・アンデキサネットの用法 (Issue #4306)
     admission_order_sets.yaml        入院時オーダーセットのうち病棟ケアにあたる支持療法オーダーの種類 (Issue #3242)
     maintenance_iv_fluid.yaml        維持輸液オーダーの終了条件、maintenance_iv_fluid.py が読む (Issue #3409)
     permissive_hypertension_hold.yaml  許容性高血圧の間、収縮期血圧が上限未満なら保留する降圧薬、permissive_hypertension.py が読む (Issue #3557)

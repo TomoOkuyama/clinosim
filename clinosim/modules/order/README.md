@@ -263,6 +263,11 @@ from clinosim.modules.order.permissive_hypertension import permissive_hold_reaso
 # Per-country label dose limits (Issue #3012)
 from clinosim.modules.order.label_dose import within_label  # (name, frequency, country) -> (name, frequency) within the label
 
+# Reversal of a home anticoagulant held at a bleed admission (Issue #4306), RNG-free
+from clinosim.modules.order.anticoagulant_reversal import anticoagulant_reversal_orders  # (block, held home meds, results, ...) -> one-time orders
+from clinosim.modules.order.anticoagulant_reversal import prothrombin_complex_units_per_kg  # (pre-treatment PT-INR) -> units/kg | None
+from clinosim.modules.order.anticoagulant_reversal import factor_xa_reversal_regimen  # (drug, home dose, country) -> "low" | "high"
+
 # Medication courses of one encounter's orders: which order still gives a drug (Issue #4187)
 from clinosim.modules.order.medication_course import (
     medication_courses,                 # (orders) -> list[MedicationCourse] (clinosim.types.medication_course): drug_id, orders / order_ids, start, stop | None, in order placed
@@ -428,6 +433,14 @@ from clinosim.modules.order.stop_marker import (
   first week and q8h after it. The ED and the inpatient path resolve them in
   the same rule lookup from `child_dosing` (`age_days`); an inpatient
   order also takes the band's interval as its frequency.
+- **Anticoagulant reversal** ([`reference_data/anticoagulant_reversal.yaml`](reference_data/anticoagulant_reversal.yaml),
+  read by `anticoagulant_reversal.py`, validated by `AnticoagulantReversalFile`):
+  the antidote class that reverses each held home anticoagulant and the
+  countries whose label indicates it, the minutes from the PT-INR to the
+  orders, the prothrombin complex units per kg by pre-treatment PT-INR band
+  (weight capped at 100 kg) and the andexanet alfa low / high regimens by
+  inhibitor and last dose (KCENTRA, ANDEXXA, PRAXBIND labels and the
+  ケイセントラ / オンデキサ / プリズバインド inserts, quoted in the file; Issue #4306).
 - **Label dose limits** ([`reference_data/label_dose_limits.yaml`](reference_data/label_dose_limits.yaml),
   read by `label_dose.py`, validated by `LabelDoseLimitsFile`): per country
   and catalog drug the label's single dose, doses a day and daily maximum
@@ -509,6 +522,7 @@ clinosim/modules/order/
   maintenance_iv_fluid.py            stop of the admission maintenance IV-fluid order (Issue #3409, #3999)
   permissive_hypertension.py         permissive-hypertension order window and the antihypertensive hold (Issue #3557, #3999)
   label_dose.py                      within_label — per-country label dose limits (Issue #3012)
+  anticoagulant_reversal.py          anticoagulant_reversal_orders — the reversal of a held home anticoagulant at a bleed admission (Issue #4306)
   medication_course.py               medication_courses + running_order + has_placed_order — the course view of one encounter's orders (Issue #4187)
   audit.py                           AD-60 audit plug-in (per-module) — 7-check lift_firing_proof + basedon_coverage
   _lab_result_timing.py              STAT / routine / night-shift constants (Issue #637)
@@ -521,6 +535,7 @@ clinosim/modules/order/
     dose_range_resolution.yaml       which end of a protocol dose range is stated, by unit (Issue #3265)
     pediatric_dosing.yaml            per-drug mg/kg, max mg, minimum age; per-fluid mL/kg, per-country overrides, Holliday-Segar bands, neonatal postnatal-age bands (Issue #2857, #2977, #3012, #3004, #3082, #3063)
     label_dose_limits.yaml           per-country label dose, doses a day, daily max read by label_dose.py (Issue #3012)
+    anticoagulant_reversal.yaml      reversal classes, PCC INR bands, andexanet regimens read by anticoagulant_reversal.py (Issue #4306)
     admission_order_sets.yaml        supportive order types that are ward care in the admission order set (Issue #3242)
     maintenance_iv_fluid.yaml        when the maintenance IV-fluid order is stopped, read by maintenance_iv_fluid.py (Issue #3409)
     permissive_hypertension_hold.yaml  antihypertensives held during permissive hypertension while SBP is below the limit, read by permissive_hypertension.py (Issue #3557)

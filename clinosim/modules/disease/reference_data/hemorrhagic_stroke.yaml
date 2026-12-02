@@ -419,6 +419,20 @@ drugs:
         route: IV
         note: "Alternative BP management"
 
+  # Issue #4306: ordered on the admission day (once the day's results are
+  # drawn) for a home anticoagulant the protocol holds (medication_holds), as
+  # one-time doses, by clinosim.modules.order.anticoagulant_reversal: an entry
+  # reverses the held drug when its catalog drug carries the antidote class of
+  # that drug (order/reference_data/anticoagulant_reversal.yaml, which quotes
+  # the labels). The prothrombin complex concentrate is dosed by the
+  # pre-treatment PT-INR and the weight (KCENTRA Table 1; ケイセントラ 6:
+  # "2〜＜4 25IU/kg / 4〜6 35IU/kg / ＞6 50IU/kg"), andexanet alfa by the label's
+  # low or high regimen; the dose written here is the range those tables cover.
+  # Vitamin K is given with it (KCENTRA 2.1 "Administer Vitamin K concurrently";
+  # phytonadione injectable emulsion, Fresenius Kabi, openFDA set id
+  # 02a39690-38e6-42e9-9897-391c2df9e07e: "2.5 to 10 mg or up to 25 mg
+  # initially"; ケイツーN静注10mg, PMDA 170033_3160401A6041_1_04, 2023年5月改訂
+  # 第1版, 6: "通常、成人には1日1回メナテトレノンとして10～20mgを静注する").
   anticoagulant_reversal:
     japan:
       - drug_id: vitamin_k
@@ -433,6 +447,15 @@ drugs:
         dose: "5g IV"
         route: IV
         indication: "dabigatran_reversal"
+      # Issue #4306: オンデキサ静注用200mg (PMDA 670227_3399414D1022_2_05,
+      # 2025年11月改訂 第6版), 4: "直接作用型第Xa因子阻害剤（アピキサバン、
+      # リバーロキサバン又はエドキサバントシル酸塩水和物）投与中の患者における、
+      # 生命を脅かす出血又は止血困難な出血の発現時の抗凝固作用の中和"; 6: A法 400mg
+      # then 480mg over 2 hours, B法 800mg then 960mg over 2 hours.
+      - drug_id: andexanet_alfa
+        dose: "400-800mg IV bolus then infusion"
+        route: IV
+        indication: "factor_xa_inhibitor_reversal"
     us:
       - drug_id: vitamin_k
         dose: "10mg IV"

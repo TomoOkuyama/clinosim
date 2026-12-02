@@ -13,7 +13,7 @@ pytestmark = pytest.mark.unit
 @pytest.mark.parametrize(
     ("drug_id", "rxnorm", "yj"),
     [
-        ("andexanet_alfa", "2045114", None),
+        ("andexanet_alfa", "2045114", "3399414D1022"),  # Issue #4306: オンデキサ静注用200mg
         ("imipenem_cilastatin", "34482", "6139501D2105"),
         ("terlipressin", "57048", None),
         ("rebamipide", None, "2329021F1102"),
