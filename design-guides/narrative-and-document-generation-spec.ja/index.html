@@ -2804,6 +2804,16 @@
 <td><code>modules/document/narrative/_medication_plan.py</code> (<code>renal_dose_changes_in_period</code>、<code>drug_stop_status</code>)、<code>renderers/_composers.py::compose_progress_plan_from_state</code>。文言 <code>progress.meds_renal_dose_changed</code>、<code>progress.renal_dose_change_item</code></td>
 <td><code>tests/unit/modules/document/narrative/test_renal_dose_change_note_4316.py</code></td>
 </tr>
+<tr>
+<td>退院時に腎機能を理由に外した薬は、受診のプロファイルが後の暦年のもの(安全スキップログに入院の記録を持たない)でも外来受診で述べる(Issue #4331)。患者の保留中の薬のうち腎機能による保留(理由 <code>renal</code>)で、ログのどの保留記録にも書かれていないものは、記録された理由(<code>reason_text</code> / <code>reason_text_ja</code>、添付文書の制限ではクリアランスを含む)と退院日を持つ以前の受診の保留として扱い、上の行の規則により、Plan は保留の継続(<code>outpatient_results.hold_continued</code>)または本日の処方での再開(<code>outpatient_results.hold_resumed</code>)を述べる。</td>
+<td><code>clinosim/modules/document/narrative/context.py</code>(<code>build_prior_safety_holds</code>、<code>_renal_holds_not_logged</code>)、<code>section_builders/outpatient_soap.py::_compose_safety_hold_lines</code></td>
+<td><code>tests/unit/modules/document/narrative/test_renal_hold_plan_4331.py</code></td>
+</tr>
+<tr>
+<td>急性腎障害のため保留した薬を再開する受診の Plan は、再開の根拠を述べる(Issue #4350)。この日に <code>resumed_creatinine</code> を持って終わった保留の <code>outpatient_results.hold_resumed</code> の行に続けて、記録がその結果を知っていれば受診のクレアチニンを保留の基準値(<code>baseline_creatinine</code>)と AKI 定義の倍率に対して述べ(<code>outpatient_results.hold_resumed_renal_recovered</code>)、クレアチニンの報告が記録の後になる場合は再開の条件となる値(基準値の倍率倍、<code>outpatient_results.hold_resumed_renal_recovery_pending</code>)を述べる。基準値は、保留が平常時の値を持つときはそう呼び(<code>baseline_creatinine_source</code> が <code>usual</code>、両文言の <code>_usual</code> 版、Issue #4433)、それ以外は入院中の最低値と呼ぶ。再開規則が中止を続ける薬(<code>when: never</code>、急性腎障害で保留した NSAIDs)は保留の継続ではなく中止の継続として述べる(<code>outpatient_results.hold_stopped</code>)。プロファイルの安全スキップログに書かれていない AKI 経過の保留(理由 <code>aki</code>)は、腎機能の保留と同じく保留中の薬から読む。</td>
+<td><code>clinosim/modules/document/narrative/renderers/section_builders/outpatient_soap.py::_compose_safety_hold_lines</code>(<code>_renal_recovery_basis</code>、<code>_stays_stopped</code>、<code>_held_medication_record</code>)、<code>clinosim/modules/document/narrative/context.py::_renal_holds_not_logged</code></td>
+<td><code>tests/unit/modules/document/narrative/test_aki_hold_plan_4350.py</code>、<code>tests/unit/modules/document/narrative/test_aki_hold_plan_usual_creatinine_4433.py</code></td>
+</tr>
 </tbody>
 </table>
 <h2 id="4-本書の対象外">4. 本書の対象外<a class="headerlink" href="#4-本書の対象外" title="Permanent link">&para;</a></h2>

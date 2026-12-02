@@ -3539,6 +3539,11 @@
 <td>every table (<code>load_narrative_display_dict</code>) and the dosage / route / frequency terms (<code>med_terms.yaml</code>)</td>
 <td>same</td>
 </tr>
+<tr>
+<td><code>localize_dose_text(text, lang)</code>, interval tokens</td>
+<td>every interval token (<code>q&lt;N&gt;h</code>, <code>q&lt;N&gt;-&lt;M&gt;h</code>) written in a protocol dose text or renal adjustment under a <code>japan</code> key of a reference-data tree has a <code>med_terms.yaml</code> entry with a <code>ja</code> slot (<code>q24h</code> reads <code>24時間毎</code>), and a clause that is not a term (<code>monitor levels</code>) has a whole <code>dose_phrases</code> entry, so no ASCII interval token survives in a localized JP dose. Guard <code>tests/unit/locale/test_jp_interval_tokens_4395.py</code> (Issue #4395)</td>
+<td>the dose text in <code>lang</code>; English keeps the text</td>
+</tr>
 </tbody>
 </table>
 <p>A caller that holds a code or a catalog id uses §4.1 instead. These resolvers never translate a code display.</p>

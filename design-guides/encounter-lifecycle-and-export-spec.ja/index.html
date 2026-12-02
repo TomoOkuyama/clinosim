@@ -2542,6 +2542,16 @@
 <td><code>clinical_course/discharge_criteria.py</code>(<code>DISCHARGE_CRITERIA</code>、<code>DischargeCriterion</code>、<code>DischargeInputs</code>)、<code>critical_care/discharge_holds.py</code>、<code>observation/ventricular_rate.py</code>、<code>renal/aki_response.py</code>。適用は <code>simulator/daily_loop.py::_run_daily_loop</code>、判定は <code>simulator/discharge_gate.py</code>(<code>_check_discharge_ready</code>、<code>extend_stay_for_symptoms</code>)</td>
 <td><code>tests/unit/simulator/test_discharge_decision_characterization.py</code>、<code>tests/unit/simulator/test_discharge_criteria_list_4142.py</code>、<code>tests/unit/modules/clinical_course/test_discharge_criteria_4142.py</code></td>
 </tr>
+<tr>
+<td>患者の死亡より後に培養を報告しない (Issue #4420)。培養は採取の 2〜3 日後に報告されるため、死亡で終わる入院の最後の数日に採取した培養は死亡より後の報告になる。検査の規則 (<code>drop_results_after_death</code>、Issue #3280) を同じく適用する: 報告時刻が死亡より後の培養はレコード (<code>CIFPatientRecord.microbiology</code>) に残さず、その採取の培養オーダー (同じ検体で、採取時刻に出したもの) を取り消す。死亡時刻以前に報告される培養は残す。入院の培養を導出する箇所でスナップショットでの打ち切りの後に行い、乱数は引かない (培養ごとに専用のサブシードを使う)。発火カウンタ <code>microbiology.after_death.dropped</code>。</td>
+<td><code>modules/clinical_course/terminal_course.py::drop_cultures_after_death</code>, <code>simulator/inpatient.py::_derive_microbiology</code></td>
+<td><code>tests/unit/simulator/test_no_culture_after_death_4420.py</code></td>
+</tr>
+<tr>
+<td>入院後に作られる結果は患者の死亡後に報告されない (Issue #4448): 院内感染の培養 (発症の 2 日後に報告) と画像検査のレポート (読影時間の後に発行) は検査結果と同じ規則 <code>drop_reports_after_death</code> に従う。死亡 (<code>record_death_time</code>、死亡した記録の <code>patient.death_datetime</code>) より後に報告される結果は除かれ (培養は <code>microbiology</code> から、画像検査はレポートごと <code>extensions["imaging"]</code> から)、それが答えるオーダーは取り消される。死亡時刻ちょうどの報告は残り、感染そのものも残る。enricher は乱数を引いた後に適用するので、どの乱数列も動かない。</td>
+<td><code>modules/clinical_course/terminal_course.py::drop_reports_after_death</code>, <code>modules/clinical_course/terminal_course.py::record_death_time</code>, <code>modules/hai/enricher.py::drop_hai_cultures_after_death</code>, <code>modules/imaging/engine.py::_drop_reports_after_death</code></td>
+<td><code>tests/unit/modules/clinical_course/test_reports_after_death_4448.py</code>, <code>tests/integration/test_no_report_after_death_4448.py</code></td>
+</tr>
 </tbody>
 </table>
 <h2 id="3-出力時のスナップショット">3. 出力時のスナップショット<a class="headerlink" href="#3-出力時のスナップショット" title="Permanent link">&para;</a></h2>
@@ -2584,6 +2594,21 @@
 <td><code>simulator/encounter_setup.py::cut_open_stay_course_at_snapshot</code> (<code>_cut_icu_course</code>)</td>
 <td><code>tests/unit/simulator/test_open_stay_icu_cut_4343.py</code>、コーパスシナリオ <code>880_open_stay_icu_cut</code></td>
 </tr>
+<tr>
+<td>原因不明の状態の滞在も、既知疾患の滞在と同じくスナップショットで切る (Issue #4345): 退院予定 (入院日に目標在院日数を足した日) がスナップショット日より後なら、入院は継続中で退院なしとし、スナップショット日より後のオーダー・バイタルサイン・検査結果・投与は残さない。受診後ステージの後で <code>hai.cut_at_snapshot</code> と <code>cut_open_stay_course_at_snapshot</code> をレコードに適用する (既知疾患と同じ関数を同じ位置で呼ぶ)。発火カウンタ <code>simulator.snapshot.unknown_condition_open_stay</code>。</td>
+<td><code>simulator/unknown_condition.py::_simulate_unknown_condition</code>, <code>simulator/encounter_setup.py::snapshot_end_of_day</code></td>
+<td><code>tests/unit/simulator/test_open_unknown_condition_stay_cut_4345.py</code>、コーパスのシナリオ <code>1000_open_unknown_condition_stay_cut</code></td>
+</tr>
+<tr>
+<td>新生児代謝スクリーニングの足底採血 <code>Procedure</code> は、結果が分かっているときだけ outcome を述べる(Issue #4387、AD-32)。スクリーニングの <code>Procedure.outcome</code> は「採血に成功した」ではなくスクリーニングの判定(pass は SNOMED の Successful、refer は Unsuccessful)で、結果と同じ乱数から引く。スナップショット時点で結果が未報告の間(結果ペイロードの <code>result_pending</code> と共有する唯一の判定 <code>modules/newborn/engine.py::_metabolic_screen_result_pending</code>)、CIF の procedure は <code>outcome_code</code> が空で <code>outcome_pending: true</code>(設定時のみ書く)、FHIR の Procedure は <code>completed</code> のまま <code>outcome</code> を持たない。outcome コードのない completed の Procedure に FHIR ビルダーが付ける既定の "Successful" は、<code>outcome_pending</code> の procedure には適用しない。引きは保つので乱数列は動かない。</td>
+<td><code>modules/newborn/engine.py::build_metabolic_screen_procedure</code>、<code>modules/newborn/engine.py::_metabolic_screen_result_pending</code>、<code>modules/newborn/enricher.py::enrich_newborn</code>、<code>types/procedure.py::ProcedureRecord</code>、<code>modules/output/cif_writer.py::cif_record_dict</code>、<code>modules/output/fhir_r4/procedures/procedures.py::_build_procedure</code></td>
+<td><code>tests/unit/modules/newborn/test_metabolic_screen_procedure_outcome_4387.py</code></td>
+</tr>
+<tr>
+<td>スナップショット時点で入院継続中の滞在の「in-progress」の ClinicalImpression は、存在する最後の評価である (Issue #4388、AD-32)。予定の最終日ではなく、スナップショット日の評価で、予定の最終日はスナップショットの切り取りで落ちる。スナップショットが無ければ予定の最終日が印を持つ。それ以前の日と、退院済みの滞在のすべての評価は <code>completed</code>。FHIR <code>ClinicalImpression.status</code> は記録の印に従う。発火カウンタ <code>document.clinical_impression.in_progress_moved_to_snapshot_day</code> (予定の最終日がスナップショットより後の継続中の滞在)。</td>
+<td><code>modules/document/engine.py::_clinical_impression_records</code></td>
+<td><code>tests/unit/modules/document/test_open_stay_impression_in_progress_4388.py</code>、コーパスシナリオ <code>790_open_stay_course_cut</code> と <code>880_open_stay_icu_cut</code></td>
+</tr>
 </tbody>
 </table>
 <h2 id="4-fhir-の仕上げ">4. FHIR の仕上げ<a class="headerlink" href="#4-fhir-の仕上げ" title="Permanent link">&para;</a></h2>
@@ -2615,6 +2640,26 @@
 <td>FHIR リソースの id は、それが指す項目の安定した事実から作る構造キーのハッシュであり、他の項目の中での位置からは作らない: 別の項目の追加や削除で id が変わらず、それへの参照も壊れない。検査の Observation はオーダーの <code>order_id</code> をハッシュする (<code>lab_observation_id</code>。書き出し側、DiagnosticReport の result、ClinicalImpression の finding がこの一つの関数を通して読む。Issue #4301)。バイタルサイン、血圧パネル、意識レベル、酸素、疼痛、NEWS2、GCS の Observation は <code>{受診 id または患者 id}-{測定時刻 YYYYMMDDTHHMMSS}-{項目}</code> をハッシュする (<code>vital_sign_structural_key</code>)。同一受診で同じ時刻のセットは、<code>data_source</code> (<code>manual</code> 以外のとき)、次いで受診・時刻・出所が同じセットの中での順位 (<code>vital_set_occurrences</code>) で区別し、リスト上の位置は使わない。位置を使うのは、項目に安定した事実が無い場合だけである: タイムスタンプの無いバイタルサインのセット、<code>order_id</code> の無い検査オーダー (合成の fixture のみ)、7 節の未対応表に挙げた系統。キーはリソースの <code>identifier</code> に残す (Issue #4347)。</td>
 <td><code>fhir_r4/labs/diagnostic_report.py::lab_observation_id</code>, <code>fhir_r4/lib/ids.py</code> (<code>vital_sign_structural_key</code>, <code>vital_set_occurrences</code>)</td>
 <td><code>tests/unit/test_encounter_export_spec_guards.py::test_observation_ids_are_never_built_from_list_position</code>, <code>tests/unit/output/test_vital_observation_stable_id_4347.py</code>, <code>tests/unit/output/test_lab_observation_stable_id_4301.py</code></td>
+</tr>
+<tr>
+<td>Braden、Morse、Barthel、摂取量、尿量、排出量の Observation は <code>{受診 id または患者 id}-{記録日 YYYYMMDD}-{測定項目}</code> をハッシュする (<code>dated_record_structural_key</code>)。同じ一覧で同じ日付の記録は、受診と日付が同じ記録の中での順位 (<code>dated_record_occurrences</code>) で区別し、リスト上の位置は使わない。キーは <code>identifier</code> としてリソースに残す (Issue #4389)。</td>
+<td><code>fhir_r4/lib/ids.py</code> (<code>dated_record_structural_key</code>, <code>dated_record_occurrences</code>), <code>fhir_r4/procedures/nursing.py</code></td>
+<td><code>tests/unit/test_encounter_export_spec_guards.py::test_observation_ids_are_never_built_from_list_position</code>, <code>tests/unit/output/test_nursing_observation_stable_id_4389.py</code></td>
+</tr>
+<tr>
+<td>MedicationAdministration は <code>{受診 id (なければ患者 id)}-{order_id}-{予定時刻 YYYYMMDDTHHMMSS}</code> をハッシュする (<code>medication_administration_structural_key</code>)。オーダーと予定時刻が同じ投与は、その双子の中での順位で区別し (<code>medication_administration_occurrences</code>)、リスト位置は使わない。ほかの投与の追加・削除・並べ替えで id は変わらない。位置を使うのは order id か予定時刻のない投与 (合成フィクスチャ) だけ。キーは <code>identifier</code> としてリソースに残す (Issue #4390)。</td>
+<td><code>fhir_r4/lib/ids.py</code> (<code>medication_administration_structural_key</code>, <code>medication_administration_occurrences</code>), <code>fhir_r4/lib/inline_bb.py::_bb_medication_admins</code></td>
+<td><code>tests/unit/test_encounter_export_spec_guards.py::test_medication_administration_ids_are_never_built_from_list_position</code>, <code>tests/unit/output/test_medication_administration_stable_id_4390.py</code></td>
+</tr>
+<tr>
+<td>Immunization は <code>{患者 id}-{ワクチンコード}-{実施日 YYYYMMDD}</code> をハッシュする (<code>immunization_structural_key</code>)。微生物検査の培養は <code>{受診 id}-{検体}-{採取時刻 YYYYMMDDTHHMMSS}</code> をハッシュし (<code>culture_structural_key</code>)、培養の Specimen・菌の Observation・DiagnosticReport はこのキーを使い、感受性の Observation は培養キーに抗菌薬コードを足したキーを使う (<code>susceptibility_structural_key</code>)。これらの事実が同じ項目は、双子の中での順位で区別し (<code>immunization_occurrences</code>, <code>culture_occurrences</code>, <code>susceptibility_occurrences</code>)、リスト位置は使わない。ほかの項目の追加・削除・並べ替えで id は変わらない。位置を使うのは事実の欠けた項目 (合成フィクスチャ) だけ。キーは <code>identifier</code> としてリソースに残す (Issue #4391)。</td>
+<td><code>fhir_r4/lib/ids.py</code> (<code>immunization_structural_key</code>, <code>culture_structural_key</code>, <code>susceptibility_structural_key</code> と <code>*_occurrences</code> の順位), <code>fhir_r4/procedures/immunization.py::_bb_immunizations</code>, <code>fhir_r4/labs/microbiology.py::_bb_microbiology</code></td>
+<td><code>tests/unit/test_encounter_export_spec_guards.py::test_immunization_and_culture_ids_are_never_built_from_list_position</code>, <code>tests/unit/output/test_immunization_culture_stable_id_4391.py</code></td>
+</tr>
+<tr>
+<td>パネルの ServiceRequest、CIF の処置の代替 id、慢性問題リストの Condition にも同じ規則が成り立つ (Issue #4392)。パネルの ServiceRequest は <code>{受診 id}-{パネルキー}-{所属オーダー id を並べ替えたもののハッシュ}</code> をハッシュする (<code>_order_to_sr_structural_key</code>。<code>build_panel_counter</code> が各パネルの所属オーダーを列挙する)。<code>procedure_id</code> のない CIF の処置は <code>{受診 id または患者 id}-{処置コード (なければ種別)}-{開始時刻 YYYYMMDDTHHMMSS}</code> をハッシュし、これらが同じ 2 件目以降には <code>-n{順位}</code> が付く (<code>procedure_structural_key</code>, <code>procedure_occurrences</code>)。リスト上の添字を使うのは、コードも開始時刻もない処置 (合成フィクスチャ) だけである。慢性問題リストの Condition は <code>chronic-{患者 id}-{ICD コード}</code> をハッシュし、同じコードの項目の間では <code>-n{順位}</code> が付く (<code>chronic_condition_key</code>, <code>chronic_condition_ids</code>)。それへの参照 (<code>Encounter.diagnosis</code>、<code>Procedure.reasonReference</code>、主診断の解決関数) はすべて <code>chronic_condition_ids</code> を通して id を読む。キーは <code>identifier</code> として残す。</td>
+<td><code>fhir_r4/labs/service_request.py::_order_to_sr_structural_key</code>, <code>fhir_r4/procedures/procedures.py::procedure_structural_key</code>, <code>fhir_r4/conditions/primary_ref.py::chronic_condition_ids</code></td>
+<td><code>tests/unit/test_encounter_export_spec_guards.py::test_panel_procedure_and_problem_list_ids_are_never_built_from_list_position</code>, <code>tests/unit/output/test_panel_procedure_problem_stable_id_4392.py</code></td>
 </tr>
 </tbody>
 </table>

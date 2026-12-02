@@ -2592,6 +2592,10 @@
 <td><code>clinosim/log.py</code> <code>info(module, event, **fields)</code> / <code>debug(module, event, **fields)</code> / <code>phase(module, event)</code></td>
 <td>構造化 JSONL イベントを <code>simulator.log</code> に 1 行書く (Issue #3993)。基盤モジュールなので、出力アダプタ・ナラティブパス・各モジュールはシミュレータを import せずに呼べる。</td>
 </tr>
+<tr>
+<td><code>clinosim/seeding.py</code> <code>discharge_day_mar_seed(encounter_id)</code></td>
+<td>退院日の投与記録の職員の抽選の seed。退院日の投与は日ごとのループのあとに退院時刻まで記録する (Issue #4430。その日のケトアシドーシスの切り替えでの基礎インスリン初回投与の seed (Issue #4402) に代わる)。入院の乱数列は読まない。</td>
+</tr>
 </tbody>
 </table>
 <h2 id="2-参照データ設定年齢帯">2. 参照データ・設定・年齢帯<a class="headerlink" href="#2-参照データ設定年齢帯" title="Permanent link">&para;</a></h2>
@@ -3204,6 +3208,86 @@
 <td><code>clinosim/modules/order/renal_placement.py</code> <code>renal_dose_changes(orders, patient, admission_time, context, *, day, not_before, encounter_id, patient_id, ordered_by, dose_floor=None)</code>; <code>clinosim/modules/renal/renal_antibiotic_dose.py</code> <code>review_renal_dose(order, patient, admission_time, context, *, decided_at)</code></td>
 <td>後のクレアチニンの結果が出たときに実行中の薬剤の腎機能による用量を見直す (Issue #4316): 最新の結果で用法が変わる実行中オーダーごとの中止マーカー (理由 <code>renal_dose_change</code>) と置き換えオーダー。書かれた用法 (<code>Order.renal_written_regimen</code>) から決め、次の投与から適用する。オーダーをその場で再調整したり、用量変更のオーダーを手で書いたりしない。</td>
 </tr>
+<tr>
+<td><code>clinosim/modules/order/step_down.py</code> <code>step_down_entry</code> / <code>link_step_down</code> / <code>step_down_days_left</code></td>
+<td>プロトコルの注射の <code>first_line</code> の項目が指定する院内の経口への切り替え (<code>step_down</code>、Issue #4113): 指定された <code>discharge_oral</code> の項目、切り替え (投与期間は最終日の翌日の経口薬の最初の定時投与まで続き、経口のオーダーはそのときに開始してそれを置き換える)、退院時に残る経口の投与期間の日数。</td>
+</tr>
+<tr>
+<td><code>clinosim/modules/renal/renal_antibiotic_dose.py</code> <code>treats_venous_thromboembolism(patient, disease_id="")</code></td>
+<td>患者の抗凝固薬が静脈血栓塞栓症を対象とするかどうか (Issue #4285): 入院の疾患が静脈血栓塞栓症の疾患であるか、患者が静脈血栓塞栓症のコードの慢性疾患を持つ場合 (<code>renal_antibiotic_dosing.yaml</code> の <code>venous_thromboembolism</code>)。経口の腎機能規則 (<code>discharge_renal_dose(..., vte=...)</code>、<code>oral_renal_dose_at_placement(..., disease_id)</code>) はそのとき、その適応のより厳しい制限 (<code>vte_withhold_max_crcl</code>) を適用する。</td>
+</tr>
+<tr>
+<td><code>clinosim/modules/order/anticoagulant_reversal.py</code> <code>anticoagulant_reversal_orders(reversal_block, home_medications, results, *, country, weight_kg, admission_time, encounter_id, patient_id, ordered_by)</code>、<code>prothrombin_complex_units_per_kg(inr)</code>、<code>factor_xa_reversal_regimen(drug, home_dose, country)</code></td>
+<td>プロトコルの <code>anticoagulant_reversal</code> から保留した在宅抗凝固薬の単回の中和オーダー、投与前 PT-INR に対するプロトロンビン複合体製剤の単位/kg、第Xa因子阻害薬とその用量に対するアンデキサネット アルファの用法 (<code>low</code> / <code>high</code>) (Issue #4306)。</td>
+</tr>
+<tr>
+<td><code>clinosim/modules/order/renal_placement.py</code> <code>decide_home_medication_renal_dose(drug_id, dose, frequency, patient, encounter_id, admission_time, ordered_at, context)</code>、<code>clinosim/modules/renal/renal_antibiotic_dose.py</code> <code>oral_renal_dose_at_placement(drug_id, dose, per_day, patient, encounter_id, admission_time, first_dose_at, context)</code></td>
+<td>継続する持参薬の入院時オーダーを、その退院処方の項目が読む経口の腎機能区分で決める (Issue #4319、<code>discharge_oral</code>)。初回投与までに結果が出たクレアチニン、無ければ普段のクレアチニンから決め、区分の判断 (投与見合わせ、または用量の文と下げたかどうか) とクリアランスを返す。区分かクリアランスが無ければ <code>None</code>。退院処方の項目の <code>discharge_renal_dose</code> も同じ区分の関数を使う。</td>
+</tr>
+<tr>
+<td><code>clinosim/modules/clinical_course/complication_actions.py</code> <code>stop_action_of_marker(order)</code> / <code>discharge_held_antithrombotics(orders)</code></td>
+<td>オーダーがどの中止アクションのマーカーかを、マーカーを書くときに設定する <code>Order.stop_action</code> から読む (出血による保留は中止理由が共通。このフィールドは CIF に書かない内部値)。また <code>held_antithrombotics</code> の薬のうち退院時にも保留を続けるものを、アクションの <code>discharge_hold</code> の理由の句とともに挙げる (頭蓋内出血の <code>hold_antithrombotics</code>)。退院処方はそのような在宅薬を再開せず外す (Issue #4337)。</td>
+</tr>
+<tr>
+<td><code>clinosim/modules/disease/discharge_holds.py</code> <code>resume_rule(hold)</code>、<code>clinosim/modules/renal/aki_response.py</code> <code>aki_hold_resume_when(drug)</code> / <code>stay_baseline_creatinine(results)</code> / <code>renal_recovered(creatinine, baseline)</code></td>
+<td>保留中の薬の再開規則(プロトコル項目の <code>resume</code>、AKI 経過の保留では <code>aki_response.yaml</code> の <code>resume</code> ブロック)、入院中のクレアチニンの最低値(AKI 定義の基準値)、後のクレアチニンがそれに対して AKI 定義を満たさなくなったか(基準値の <code>ratio</code> 倍未満) (Issue #4350)。</td>
+</tr>
+<tr>
+<td><code>clinosim/modules/order/stop_marker.py</code> <code>stop_order(order, *, stop_reason)</code></td>
+<td>中止マーカーなしでオーダーを中止する: <code>status</code> を stopped にし、<code>Order.stop_reason</code> (<code>STOP_REASONS</code> のキー。未知のキーは例外) を設定し、<code>order.stop_reason.recorded.&lt;key&gt;</code> を数える。オーダーを自ら中止するすべての箇所がこれを呼び、入院後の中止フリップはオーダーを終える中止マーカーの理由でこれを呼ぶ。終了時刻は呼び出し側が決める。乱数は引かない (Issue #4353)。</td>
+</tr>
+<tr>
+<td><code>clinosim/modules/observation/engine.py</code> <code>anticoagulation_indication(diseases, chronic_conditions)</code></td>
+<td>抗凝固薬を服用している患者の適応 (入院の疾患プロトコル、無ければ患者の慢性疾患)。<code>determine_flag</code> / <code>therapeutic_range</code> に <code>indication</code> として渡し、治療域の行を選ぶ (Issue #4372)。</td>
+</tr>
+<tr>
+<td><code>clinosim/modules/observation/engine.py</code> <code>record_anticoagulation_indication(record)</code></td>
+<td>同じ適応を CIF レコード (最初の ground-truth 疾患と患者の慢性疾患) から読む。シミュレーション後に動くコード (FHIR の基準範囲、enricher) が使う (Issue #4372)。</td>
+</tr>
+<tr>
+<td><code>clinosim/modules/prophylaxis/engine.py</code> <code>prophylaxis_ended_by_anticoagulation(orders, at)</code>、<code>bleed_hold_time(orders, drug)</code></td>
+<td><code>at</code> までにオーダーされた合併症の治療的抗凝固薬が入院の予定の VTE 予防投与をすでに終わらせたか (その場合、出血は予防投与の保留を書かない)、および予防投与薬の最初の <code>complication_hold</code> 中止マーカーの時刻 (これ以降に予防投与オーダーは開始しない) (Issue #4384)。</td>
+</tr>
+<tr>
+<td><code>clinosim/modules/clinical_course/complication_actions.py</code> <code>complication_held_classes(marker)</code> / <code>complication_hold_on(orders, order, bleed_hold=None)</code></td>
+<td>合併症の保留・中止マーカーが入院の残りの期間保留する薬効分類 (止めた薬の分類のうち中止アクションが挙げるもの。アクションの除外分類とともに返す) と、入院のオーダーのうち薬剤オーダーより前の時刻でその分類を保留するマーカーがあるか、または入院の頭蓋内出血による保留がその時刻にその分類を除外するか (Issue #4457)。日次ループはそのようなオーダーを置かない (Issue #4385)。</td>
+</tr>
+<tr>
+<td><code>clinosim/simulator/daily_loop.py</code> <code>loop_day_order_time(admission_time, day)</code></td>
+<td>ループ日のオーダーを置く時刻 (脳卒中計画の手順、アーキタイプの追加検査・中止・開始、治療強化)。ループ日 0 は入院の 2 時間後、ループ日 N (N &gt;= 1) はその暦日の 10 時から正午までで、その日の合併症の発症時刻である正午より前 (Issues #4336、#4385)。</td>
+</tr>
+<tr>
+<td><code>clinosim/modules/drug_safety/admission_holds.py</code> <code>renal_list_hold(drug, country, crcl, *, impaired)</code> / <code>renal_withhold_max_crcl(drug, country)</code>、<code>clinosim/modules/renal/renal_antibiotic_dose.py</code> <code>clearance_of_creatinine(patient, encounter_id, admission_time, creatinine, country)</code></td>
+<td>腎機能の薬剤一覧の薬を入院時・退院時・腎機能による保留を見直す外来受診で腎機能を理由に保留するかを、その国の添付文書 (<code>renal_medication_rules.yaml</code>: クリアランスの上限、クリアランスを示さない添付文書では腎機能状態の規則、どちらもなければ保留しない) で決める関数と、呼び出し側が選んだクレアチニン (入院時は普段のクレアチニン) の Cockcroft-Gault クリアランスを <code>creatinine_clearance</code> と同じ式と入力で求める関数 (Issue #4394)。</td>
+</tr>
+<tr>
+<td><code>clinosim/modules/renal/renal_antibiotic_dose.py</code> <code>has_renal_review_rule(order, country)</code>、<code>written_renal_regimen(order)</code></td>
+<td>毎日の腎機能による見直しがオーダーを読むかどうか (抗菌薬の規則、または経口の区分を持つ薬剤の経口オーダー、Issue #4422) と、区分が書き換える前の書かれたとおりのオーダーの用法の項目 (<code>Order.renal_written_regimen</code>)。規則の表を直接調べたり、用法の項目を手で写したりしない。</td>
+</tr>
+<tr>
+<td><code>clinosim/modules/clinical_course/complication_actions.py</code> <code>is_hold_marker(order)</code></td>
+<td>中止マーカーが出血のために薬を保留するか: 型付きの理由が <code>complication_hold</code> であるか、<code>stop_reason</code> が <code>complication_hold</code> の中止アクションを持つ (<code>Order.stop_action</code>。<code>hold_antithrombotics</code> を名指す病態経過の中止、Issue #4429)。<code>held_antithrombotics</code> と <code>discharge_held_antithrombotics</code> が使う唯一の判定。</td>
+</tr>
+<tr>
+<td><code>clinosim/simulator/daily_loop.py</code> <code>_discharge_day_doses(stay, run, day)</code>、<code>clinosim/simulator/medication_pipeline.py</code> <code>doses_before_discharge(administrations, discharge)</code></td>
+<td>退院日の投与 (Issue #4430)。日ごとのループのあとにその病日を始め、暦日全体を入院の保留とともに記録する。記録の組み立てで退院時刻以前の投与を残す。</td>
+</tr>
+<tr>
+<td><code>clinosim/modules/clinical_course/terminal_course.py</code> <code>drop_reports_after_death(orders, reports, death_time, *, reported_at, order_id, counter)</code></td>
+<td>enricher が作った報告のうち死亡より後のもの (院内感染の培養、画像検査のレポート) を除き、それが答えるオーダーを取り消す。死亡時刻ちょうどの報告と時刻のない報告は残す。<code>counter</code> を数える。乱数は引かない (Issue #4448)。</td>
+</tr>
+<tr>
+<td><code>clinosim/modules/clinical_course/terminal_course.py</code> <code>record_death_time(record)</code></td>
+<td>入院の後に動く enricher のための、記録の入院が終わった死亡の時刻: <code>deceased</code> の記録の <code>patient.death_datetime</code>、それ以外は None (Issue #4448)。</td>
+</tr>
+<tr>
+<td><code>clinosim/modules/clinical_course/complication_actions.py</code> <code>record_stay_bleed_hold(current, stop_action, at)</code> / <code>classes_held_for_stay(hold, at=None)</code></td>
+<td>入院の頭蓋内出血による抗血栓薬の保留 (<code>StayBleedHold</code>)。退院時にも保留を続ける (<code>discharge_hold</code>) 中止アクションの最初の中止が、合併症か病態経過の中止かを問わず、保留するオーダーの有無にかかわらず一度だけ記録する。もうひとつはそれを読む唯一の関数で、ある時刻 (<code>at</code> を省くと退院時) に除外する薬効分類を返す。後の合併症の抗凝固薬、脳卒中の計画のステップ、日次ループの配置ゲート (<code>complication_hold_on</code>)、退院処方が読む (Issue #4457)。</td>
+</tr>
+<tr>
+<td><code>clinosim/modules/order/step_down.py</code> <code>continue_parenteral_while_nil_by_mouth</code></td>
+<td>その日の MAR の前に、経口薬の投与時刻に患者が絶飲食であれば経口への切り替えの注射薬を投与する (Issue #4466): 切り替えを翌日に移すか、次の経口投与まで注射薬を再び投与する (<code>RESUMED_ORDER_ID_INFIX</code>)。</td>
+</tr>
 </tbody>
 </table>
 <h2 id="8-fhir-の組み立て-layer-4">8. FHIR の組み立て (Layer 4)<a class="headerlink" href="#8-fhir-の組み立て-layer-4" title="Permanent link">&para;</a></h2>
@@ -3271,6 +3355,26 @@
 <tr>
 <td><code>clinosim/modules/output/fhir_r4/lib/ed_reattribution.py</code> <code>attributed_order(attribution, encounter_id, resource_type, clinical_time, requester_id)</code></td>
 <td>FHIR のオーダー (MedicationRequest、ServiceRequest) の encounter と requester。encounter は <code>attributed_encounter_id</code> のもの、ED bridge に載せるオーダーの requester はその入院の ED 医師。オーダーの builder は <code>_finalize_resource</code> の前にこれを呼び、requester を写す要素にも同じ値を書く (Issue #4234)。</td>
+</tr>
+<tr>
+<td><code>clinosim/modules/output/fhir_r4/lib/dosage.py</code> <code>apply_timed_infusion(dosage, order)</code></td>
+<td>オーダーが時間を定める単回の持続静注(<code>administer_from</code> と <code>administer_until</code> を持つ <code>single_dose</code>、FOLFOX の 46 時間フルオロウラシル)の投与時間: MedicationRequest と MedicationAdministration の dosage に <code>timing.repeat.duration</code> を時間で記し、後者では <code>effectivePeriod</code> になる。それ以外のオーダーには何もしない (Issue #4348)。</td>
+</tr>
+<tr>
+<td><code>clinosim/modules/output/fhir_r4/lib/ids.py</code> <code>dated_record_structural_key</code> / <code>dated_record_occurrences</code></td>
+<td>Braden、Morse、Barthel、摂取量、尿量、排出量の Observation のキー (受診、記録日、測定項目。同日の記録は順位で区別し、リスト上の位置は使わない。Issue #4389)。</td>
+</tr>
+<tr>
+<td><code>clinosim/modules/output/fhir_r4/lib/ids.py</code> <code>medication_administration_structural_key</code> / <code>medication_administration_occurrences</code></td>
+<td>MedicationAdministration のキー (受診・order id・予定時刻、同じオーダーと時刻の双子の中での順位。リスト位置は使わない、Issue #4390)。</td>
+</tr>
+<tr>
+<td><code>clinosim/modules/output/fhir_r4/lib/ids.py</code> <code>immunization_structural_key</code> / <code>immunization_occurrences</code>, <code>culture_structural_key</code> / <code>culture_occurrences</code>, <code>susceptibility_structural_key</code> / <code>susceptibility_occurrences</code></td>
+<td>Immunization (患者・ワクチンコード・日付)、微生物検査の培養 (受診・検体・採取時刻。Specimen・菌・感受性・レポートの id はこれから導く)、感受性結果 (培養キー・抗菌薬) のキー。双子の中での順位を使い、リスト位置は使わない (Issue #4391)。</td>
+</tr>
+<tr>
+<td><code>clinosim/modules/output/fhir_r4/lib/dosage.py</code> <code>iv_administration_minutes(display_name, *, route, drug_id, frequency, dose_text)</code></td>
+<td>1 回の静注の投与時間(分)を <code>augment_iv_dosage_with_rate</code> と同じ判断で返す: オーダーが決める投与方式で時間を定める(<code>bolus</code>)静注ならカタログの <code>duration_min</code>。静注以外の経路、速度を書いた用量テキスト、ワンショット(push)、持続静注では <code>None</code>。化学療法の受診は薬の順序と Procedure の長さをこれで決める (Issue #4397)。</td>
 </tr>
 </tbody>
 </table>
@@ -3367,6 +3471,10 @@
 <tr>
 <td><code>clinosim/modules/order/mar_schedule.py</code> <code>no_amount_dose_text(order)</code></td>
 <td>量も速度も示さないオーダーの投与記録に書く用量。オーダーに記載された用量指示 (<code>dose_text_en</code>)、無ければ空。薬剤名にはしない (Issue #4291)。構造化した用量の無い MAR の書き手はこれを使う。</td>
+</tr>
+<tr>
+<td><code>clinosim/modules/order/mar_schedule.py</code> <code>anchored_dose_times(order, day, admission_time, interval_hours, *, first_dose_at=None)</code></td>
+<td>オーダーの開始時の初回投与 (<code>first_dose_at_start</code>) に続く投与の、ある入院日の予定時刻: 初回投与に投与間隔の倍数を足した時刻で、初回投与の時刻を保つ。それ以外のオーダーは <code>None</code> (Issue #4440)。</td>
 </tr>
 </tbody>
 </table>

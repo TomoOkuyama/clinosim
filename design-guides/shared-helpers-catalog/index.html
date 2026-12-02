@@ -2747,6 +2747,10 @@
 <td><code>clinosim/log.py</code> <code>info(module, event, **fields)</code> / <code>debug(module, event, **fields)</code> / <code>phase(module, event)</code></td>
 <td>Write one structured JSONL event to <code>simulator.log</code> (Issue #3993). A foundation module: output adapters, narrative passes and modules call it without importing the simulator.</td>
 </tr>
+<tr>
+<td><code>clinosim/seeding.py</code> <code>discharge_day_mar_seed(encounter_id)</code></td>
+<td>The seed of the staff draw of the medication administrations of the discharge day, charted after the day loop up to the discharge time (Issue #4430; it replaces the seed of the first basal insulin dose of a ketoacidosis transition on that day, Issue #4402); the stay's own stream is not read.</td>
+</tr>
 </tbody>
 </table>
 <h2 id="2-reference-data-configuration-and-age-bands">2. Reference data, configuration and age bands<a class="headerlink" href="#2-reference-data-configuration-and-age-bands" title="Permanent link">&para;</a></h2>
@@ -3359,6 +3363,86 @@
 <td><code>clinosim/modules/order/renal_placement.py</code> <code>renal_dose_changes(orders, patient, admission_time, context, *, day, not_before, encounter_id, patient_id, ordered_by, dose_floor=None)</code>; <code>clinosim/modules/renal/renal_antibiotic_dose.py</code> <code>review_renal_dose(order, patient, admission_time, context, *, decided_at)</code></td>
 <td>Reviewing the renal dose of the running drugs when a later creatinine is resulted (Issue #4316): the stop marker (reason <code>renal_dose_change</code>) and the replacement order of each running order whose regimen the latest result changes, from the written regimen (<code>Order.renal_written_regimen</code>), applied from the next dose. Never re-dose an order in place or write a dose-change order by hand.</td>
 </tr>
+<tr>
+<td><code>clinosim/modules/order/step_down.py</code> <code>step_down_entry</code> / <code>link_step_down</code> / <code>step_down_days_left</code></td>
+<td>The in-hospital oral step-down a protocol's parenteral <code>first_line</code> entry names (<code>step_down</code>, Issue #4113): the <code>discharge_oral</code> entry it names, the switch (the course runs until the oral drug's first scheduled dose on the day after its last day, the oral order starts then and replaces it) and the days of the oral course left at discharge.</td>
+</tr>
+<tr>
+<td><code>clinosim/modules/renal/renal_antibiotic_dose.py</code> <code>treats_venous_thromboembolism(patient, disease_id="")</code></td>
+<td>Whether a patient's anticoagulant treats venous thromboembolism (Issue #4285): the stay's disease is a venous thromboembolism disease or the patient carries a chronic condition of a venous thromboembolism code (<code>renal_antibiotic_dosing.yaml</code> <code>venous_thromboembolism</code>). The oral renal rules (<code>discharge_renal_dose(..., vte=...)</code>, <code>oral_renal_dose_at_placement(..., disease_id)</code>) then apply the stricter limit of that indication (<code>vte_withhold_max_crcl</code>).</td>
+</tr>
+<tr>
+<td><code>clinosim/modules/order/anticoagulant_reversal.py</code> <code>anticoagulant_reversal_orders(reversal_block, home_medications, results, *, country, weight_kg, admission_time, encounter_id, patient_id, ordered_by)</code>, <code>prothrombin_complex_units_per_kg(inr)</code>, <code>factor_xa_reversal_regimen(drug, home_dose, country)</code></td>
+<td>The one-time reversal orders of the held home anticoagulants from a protocol's <code>anticoagulant_reversal</code> block, the prothrombin complex units per kg of a pre-treatment PT-INR, and the andexanet alfa regimen (<code>low</code> / <code>high</code>) of a factor Xa inhibitor and its dose (Issue #4306).</td>
+</tr>
+<tr>
+<td><code>clinosim/modules/order/renal_placement.py</code> <code>decide_home_medication_renal_dose(drug_id, dose, frequency, patient, encounter_id, admission_time, ordered_at, context)</code>; <code>clinosim/modules/renal/renal_antibiotic_dose.py</code> <code>oral_renal_dose_at_placement(drug_id, dose, per_day, patient, encounter_id, admission_time, first_dose_at, context)</code></td>
+<td>Deciding the admission order of a continued home drug by the oral renal band its discharge item reads (Issue #4319, <code>discharge_oral</code>): from the creatinine resulted by the first dose, else the home creatinine; returns the band decision (withhold, or the dose text and whether it was lowered) with the clearance, <code>None</code> without a band or a clearance. The discharge item's <code>discharge_renal_dose</code> applies the same band function.</td>
+</tr>
+<tr>
+<td><code>clinosim/modules/clinical_course/complication_actions.py</code> <code>stop_action_of_marker(order)</code> / <code>discharge_held_antithrombotics(orders)</code></td>
+<td>The stop action whose marker an order is, read from <code>Order.stop_action</code>, which the action's marker writer sets (the bleed holds share their stop reason; the field is simulator-internal, not written to CIF), and the drugs of <code>held_antithrombotics</code> whose hold is kept at discharge, each with the action's <code>discharge_hold</code> reason phrase (the intracranial bleed's <code>hold_antithrombotics</code>): the discharge prescription leaves such a home medication off instead of resuming it (Issue #4337).</td>
+</tr>
+<tr>
+<td><code>clinosim/modules/disease/discharge_holds.py</code> <code>resume_rule(hold)</code>; <code>clinosim/modules/renal/aki_response.py</code> <code>aki_hold_resume_when(drug)</code> / <code>stay_baseline_creatinine(results)</code> / <code>renal_recovered(creatinine, baseline)</code></td>
+<td>The restart rule of a held medication (its protocol entry's <code>resume</code>, or for an AKI-course hold the <code>resume</code> block of <code>aki_response.yaml</code>), the stay's lowest creatinine (the AKI definition's baseline), and whether a later creatinine no longer meets the AKI definition against it (below <code>ratio</code> times the baseline) (Issue #4350).</td>
+</tr>
+<tr>
+<td><code>clinosim/modules/order/stop_marker.py</code> <code>stop_order(order, *, stop_reason)</code></td>
+<td>Stopping an order without a stop marker: sets <code>status</code> stopped and <code>Order.stop_reason</code> (a key of <code>STOP_REASONS</code>; an unknown key raises) and counts <code>order.stop_reason.recorded.&lt;key&gt;</code>. Every site that stops an order itself calls it, and the post-stay stop flip calls it with the reason of the marker that ends the order; the end time is the caller's. No draws (Issue #4353).</td>
+</tr>
+<tr>
+<td><code>clinosim/modules/observation/engine.py</code> <code>anticoagulation_indication(diseases, chronic_conditions)</code></td>
+<td>The indication a patient on an anticoagulant is treated for (the stay's disease protocol, else the patient's chronic condition), passed as <code>indication</code> to <code>determine_flag</code> / <code>therapeutic_range</code> to choose the therapeutic range row (Issue #4372).</td>
+</tr>
+<tr>
+<td><code>clinosim/modules/observation/engine.py</code> <code>record_anticoagulation_indication(record)</code></td>
+<td>The same indication read from a CIF record (its first ground-truth disease and its patient's chronic conditions), for code that runs after the simulation: the FHIR reference range and the enrichers (Issue #4372).</td>
+</tr>
+<tr>
+<td><code>clinosim/modules/prophylaxis/engine.py</code> <code>prophylaxis_ended_by_anticoagulation(orders, at)</code>, <code>bleed_hold_time(orders, drug)</code></td>
+<td>Whether a complication's therapeutic anticoagulant ordered at or before <code>at</code> already ended the stay's planned VTE prophylaxis (a bleed then writes no hold of it), and the time of the first <code>complication_hold</code> stop marker of the prophylaxis drug, from which no prophylaxis order starts (Issue #4384).</td>
+</tr>
+<tr>
+<td><code>clinosim/modules/clinical_course/complication_actions.py</code> <code>complication_held_classes(marker)</code> / <code>complication_hold_on(orders, order, bleed_hold=None)</code></td>
+<td>The drug classes a complication's hold or stop marker holds for the rest of the stay (the stopped drug's classes that its stop action lists, with the action's spared classes), and whether a marker among a stay's orders, dated before a medication order, holds that order's class, or the stay's intracranial-bleed hold rules it out at its time (Issue #4457): the day loop does not place such an order (Issue #4385).</td>
+</tr>
+<tr>
+<td><code>clinosim/simulator/daily_loop.py</code> <code>loop_day_order_time(admission_time, day)</code></td>
+<td>The time an order of a loop day is placed (the stroke plan step, the archetype work-up, stop and start, the escalation): day 0 two hours after admission, day N &gt;= 1 between 10:00 and noon of its calendar date, before the noon onset of a complication of that day (Issues #4336, #4385).</td>
+</tr>
+<tr>
+<td><code>clinosim/modules/drug_safety/admission_holds.py</code> <code>renal_list_hold(drug, country, crcl, *, impaired)</code> / <code>renal_withhold_max_crcl(drug, country)</code>; <code>clinosim/modules/renal/renal_antibiotic_dose.py</code> <code>clearance_of_creatinine(patient, encounter_id, admission_time, creatinine, country)</code></td>
+<td>Whether a drug of the renal drug list is held for renal function at admission, at discharge or at the outpatient visit that re-evaluates a renal hold, by the country's label (<code>renal_medication_rules.yaml</code>: the clearance limit, else the renal state rule of a label that names no clearance, else no hold), and the Cockcroft-Gault clearance of a creatinine the caller chose (the usual creatinine at admission) by the formula and inputs of <code>creatinine_clearance</code> (Issue #4394).</td>
+</tr>
+<tr>
+<td><code>clinosim/modules/renal/renal_antibiotic_dose.py</code> <code>has_renal_review_rule(order, country)</code>, <code>written_renal_regimen(order)</code></td>
+<td>Whether the daily renal review reads an order (an antibiotic rule, or an oral order of a drug with an oral band, Issue #4422), and the regimen fields of an order as written before a band rewrites it (<code>Order.renal_written_regimen</code>). Never test the rule tables or copy the regimen fields by hand.</td>
+</tr>
+<tr>
+<td><code>clinosim/modules/clinical_course/complication_actions.py</code> <code>is_hold_marker(order)</code></td>
+<td>Whether a stop marker holds its drug for a bleed: its typed reason is <code>complication_hold</code>, or it carries a stop action (<code>Order.stop_action</code>) whose <code>stop_reason</code> is <code>complication_hold</code> (a course archetype's stop that names <code>hold_antithrombotics</code>, Issue #4429); the one test <code>held_antithrombotics</code> and <code>discharge_held_antithrombotics</code> apply.</td>
+</tr>
+<tr>
+<td><code>clinosim/simulator/daily_loop.py</code> <code>_discharge_day_doses(stay, run, day)</code>; <code>clinosim/simulator/medication_pipeline.py</code> <code>doses_before_discharge(administrations, discharge)</code></td>
+<td>The doses of the discharge day (Issue #4430): the day loop starts that hospital day and charts the whole calendar day with the stay's holds after the loop; the record assembly keeps the doses at or before the discharge time.</td>
+</tr>
+<tr>
+<td><code>clinosim/modules/clinical_course/terminal_course.py</code> <code>drop_reports_after_death(orders, reports, death_time, *, reported_at, order_id, counter)</code></td>
+<td>Removing the reports an enricher made that are timed after the death (an HAI culture, an imaging study's report) and cancelling the orders they answer; a report at the death or without a time is kept; counts <code>counter</code>. No draws (Issue #4448).</td>
+</tr>
+<tr>
+<td><code>clinosim/modules/clinical_course/terminal_course.py</code> <code>record_death_time(record)</code></td>
+<td>The time of the death a record's stay ended in, for an enricher that runs after the stay: <code>patient.death_datetime</code> of a record marked <code>deceased</code>, else None (Issue #4448).</td>
+</tr>
+<tr>
+<td><code>clinosim/modules/clinical_course/complication_actions.py</code> <code>record_stay_bleed_hold(current, stop_action, at)</code> / <code>classes_held_for_stay(hold, at=None)</code></td>
+<td>The stay's hold of antithrombotics for an intracranial bleed (<code>StayBleedHold</code>), recorded once by the first stop whose action keeps its hold at discharge (<code>discharge_hold</code>), from a complication or a course archetype's stop, whether or not an order was there to hold; and the one reader of it, the classes it rules out at a time (at discharge when <code>at</code> is omitted): a later complication's anticoagulant, the stroke plan's steps, the day loop's placement gate (<code>complication_hold_on</code>) and the discharge prescription read it (Issue #4457).</td>
+</tr>
+<tr>
+<td><code>clinosim/modules/order/step_down.py</code> <code>continue_parenteral_while_nil_by_mouth</code></td>
+<td>Before a day's MAR, the parenteral drug of an oral step-down is given while the patient is nil by mouth at the oral drug's dose time (Issue #4466): the switch moves to the next day, or the parenteral drug is given again until the next oral dose (<code>RESUMED_ORDER_ID_INFIX</code>).</td>
+</tr>
 </tbody>
 </table>
 <h2 id="8-fhir-building-layer-4">8. FHIR building (Layer 4)<a class="headerlink" href="#8-fhir-building-layer-4" title="Permanent link">&para;</a></h2>
@@ -3426,6 +3510,26 @@
 <tr>
 <td><code>clinosim/modules/output/fhir_r4/lib/ed_reattribution.py</code> <code>attributed_order(attribution, encounter_id, resource_type, clinical_time, requester_id)</code></td>
 <td>The encounter and the requester of a FHIR order (MedicationRequest, ServiceRequest): the encounter of <code>attributed_encounter_id</code>, and the stay's ED physician as requester of an order it puts on the ED bridge; an order builder calls it before <code>_finalize_resource</code> and writes the requester in every element that repeats it (Issue #4234).</td>
+</tr>
+<tr>
+<td><code>clinosim/modules/output/fhir_r4/lib/dosage.py</code> <code>apply_timed_infusion(dosage, order)</code></td>
+<td>The run of a one-time infusion its order times (<code>single_dose</code> with <code>administer_from</code> and <code>administer_until</code>, FOLFOX's 46-hour fluorouracil): <code>timing.repeat.duration</code> in hours on the MedicationRequest dosage and on the MedicationAdministration dosage, whose <code>effectivePeriod</code> it becomes; a no-op for any other order (Issue #4348).</td>
+</tr>
+<tr>
+<td><code>clinosim/modules/output/fhir_r4/lib/ids.py</code> <code>dated_record_structural_key</code> / <code>dated_record_occurrences</code></td>
+<td>The key of a Braden, Morse, Barthel, fluid intake, urine output or fluid output Observation (encounter, record date, measure; twins of one date told apart by rank; never list position, Issue #4389).</td>
+</tr>
+<tr>
+<td><code>clinosim/modules/output/fhir_r4/lib/ids.py</code> <code>medication_administration_structural_key</code> / <code>medication_administration_occurrences</code></td>
+<td>The key of a MedicationAdministration (encounter, order id, scheduled time; a rank among twins of one order and time; never list position, Issue #4390).</td>
+</tr>
+<tr>
+<td><code>clinosim/modules/output/fhir_r4/lib/ids.py</code> <code>immunization_structural_key</code> / <code>immunization_occurrences</code>, <code>culture_structural_key</code> / <code>culture_occurrences</code>, <code>susceptibility_structural_key</code> / <code>susceptibility_occurrences</code></td>
+<td>The keys of an Immunization (patient, vaccine code, date), of a microbiology culture (encounter, specimen, collection time; the Specimen, organism, susceptibility and report ids derive from it) and of a susceptibility result (culture key, antibiotic); a rank among twins, never list position (Issue #4391).</td>
+</tr>
+<tr>
+<td><code>clinosim/modules/output/fhir_r4/lib/dosage.py</code> <code>iv_administration_minutes(display_name, *, route, drug_id, frequency, dose_text)</code></td>
+<td>Minutes one IV administration runs for, as <code>augment_iv_dosage_with_rate</code> times it: the catalog's <code>duration_min</code> of a timed (<code>bolus</code>) infusion in the mode the order decides; <code>None</code> for another route, a dose text that states a rate, a push or a continuous infusion. The chemotherapy visit sequences its drugs and sizes its Procedure from it (Issue #4397).</td>
 </tr>
 </tbody>
 </table>
@@ -3522,6 +3626,10 @@
 <tr>
 <td><code>clinosim/modules/order/mar_schedule.py</code> <code>no_amount_dose_text(order)</code></td>
 <td>The dose an administration records when its order states no amount or rate: the order's authored dose instruction (<code>dose_text_en</code>), else empty; never the drug name (Issue #4291). Every MAR writer that has no structured dose uses it.</td>
+</tr>
+<tr>
+<td><code>clinosim/modules/order/mar_schedule.py</code> <code>anchored_dose_times(order, day, admission_time, interval_hours, *, first_dose_at=None)</code></td>
+<td>The scheduled times on a hospital day of the doses that follow a first dose at the start of an order (<code>first_dose_at_start</code>): the first dose plus every multiple of the interval, so the doses keep its clock time; <code>None</code> for any other order (Issue #4440).</td>
 </tr>
 </tbody>
 </table>

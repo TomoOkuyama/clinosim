@@ -3538,6 +3538,11 @@
 <td>すべての表 (<code>load_narrative_display_dict</code>) と用量・経路・頻度の用語 (<code>med_terms.yaml</code>)</td>
 <td>同上</td>
 </tr>
+<tr>
+<td><code>localize_dose_text(text, lang)</code>、投与間隔トークン</td>
+<td>reference-data の <code>japan</code> キー配下のプロトコル用量文・腎調整文に書かれるすべての間隔トークン (<code>q&lt;N&gt;h</code>、<code>q&lt;N&gt;-&lt;M&gt;h</code>) は <code>med_terms.yaml</code> に <code>ja</code> スロット付きの項目を持ち (<code>q24h</code> は <code>24時間毎</code>)、語ではない句 (<code>monitor levels</code>) は <code>dose_phrases</code> に文全体の項目を持つ。これにより、ローカライズ後の JP 用量に ASCII の間隔トークンが残らない。ガード <code>tests/unit/locale/test_jp_interval_tokens_4395.py</code> (Issue #4395)</td>
+<td><code>lang</code> での用量文。英語はテキストをそのまま保持</td>
+</tr>
 </tbody>
 </table>
 <p>コードやカタログ id を持っている呼び出し側は §4.1 を使う。これらの関数はコードの表示名を訳さない。</p>
