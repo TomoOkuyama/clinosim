@@ -62,6 +62,7 @@ from clinosim.modules.renal.renal_antibiotic_dose import (
     apply_renal_dose,              # (order, patient, admission_time, at, context) -> None — オーダーをその場で書き換える
     DischargeRenalDose,            # (withhold, dose, adjusted) — 退院処方の項目への腎機能による判断 (Issue #4176)
     has_discharge_band,            # (drug_id, country) -> bool — 経口の退院時区分がある薬剤か
+    has_renal_review_rule,         # (order, country) -> bool — 毎日の腎機能による見直しがオーダーを読むか: 抗菌薬の規則、または経口の区分を持つ薬剤の経口オーダー (Issue #4422)
     discharge_renal_dose,          # (drug_id, country, dose, per_day, crcl, *, vte=False) -> DischargeRenalDose または None
     treats_venous_thromboembolism, # (patient, disease_id="") -> bool — 抗凝固薬が静脈血栓塞栓症を対象とし、vte_withhold_max_crcl を適用するかどうか (Issue #4285)
     OralRenalDose,                 # (decision, crcl) — 持参薬の入院時オーダーに対する経口区分の判断 (Issue #4319)
@@ -70,7 +71,8 @@ from clinosim.modules.renal.renal_antibiotic_dose import (
     apply_renal_dose_at_placement, # (order, patient, admission_time, first_dose_at, context) -> bool — オーダーを出す時点の判断。初回投与までに結果の出たクレアチニン、無ければ普段のクレアチニンから (Issue #4179)
     has_renal_dose_rule,           # (order, country) -> bool — その国でその薬剤に腎機能による用量 rule がある
     RenalDoseReview,               # (resulted_at, crcl, regimen) — オーダーの用法を変える後のクレアチニン (Issue #4316)
-    review_renal_dose,             # (order, patient, admission_time, context, *, decided_at) -> RenalDoseReview または None — decided_at より後に結果の出た最新のクレアチニンによる実行中オーダーの見直し。書かれた用法から決める (Issue #4316)
+    review_renal_dose,             # (order, patient, admission_time, context, *, decided_at, disease_id="") -> RenalDoseReview または None — decided_at より後に結果の出た最新のクレアチニンによる実行中オーダーの見直し。書かれた用法から決める (Issue #4316)。経口の区分のオーダーは入院中の最新のクレアチニンで、投与見合わせを含めて見直す (Issue #4422)
+    written_renal_regimen,         # (order) -> dict — 区分が書き換える前の書かれたとおりのオーダーの用法の項目 (Order.renal_written_regimen)
 )
 from clinosim.modules.renal.aki_response import (
     AkiResponseRules, LactateHoldRules,   # reference_data/aki_response.yaml のモデル

@@ -50,7 +50,7 @@ def home_cr(monkeypatch: pytest.MonkeyPatch) -> dict[str, float]:
     return values
 
 
-def _patient(patient_factory, drug: str, dose: str, frequency: str):
+def _admitted_on(patient_factory, drug: str, dose: str, frequency: str):
     p = patient_factory(age=_AGE, sex="M", date_of_birth=date(ADMIT.year - _AGE, 1, 1), chronic_icds=["N18.4"])
     p.current_medications = [HomeMedication(drug_name=drug, dose=dose, route="PO", frequency=frequency)]
     return p
@@ -96,7 +96,7 @@ def test_a_clearance_the_japanese_label_rules_out_stops_the_home_drug(
     14: the running order is stopped from the result, with the renal reason,
     and nothing replaces it."""
     home_cr["cr"] = 2.0
-    patient = _patient(patient_factory, drug, dose, frequency)
+    patient = _admitted_on(patient_factory, drug, dose, frequency)
     order = _home_order(patient, "jp")
     assert order.renal_crcl_ml_min == pytest.approx(38.7, abs=0.1)
     result = _creatinine(6.0, _day_start(1) + timedelta(hours=7))
@@ -116,7 +116,7 @@ def test_a_clearance_the_japanese_label_rules_out_stops_the_home_drug(
 
 def test_no_dose_of_the_stopped_home_drug_is_given_after_the_result(patient_factory, home_cr) -> None:
     home_cr["cr"] = 2.0
-    patient = _patient(patient_factory, "Apixaban", "5mg", "bid")
+    patient = _admitted_on(patient_factory, "Apixaban", "5mg", "bid")
     order = _home_order(patient, "jp")
     result = _creatinine(6.0, _day_start(1) + timedelta(hours=12))
     orders = [order, *_review(patient, [order], [result], "JP", 1)]
@@ -130,7 +130,7 @@ def test_no_dose_of_the_stopped_home_drug_is_given_after_the_result(patient_fact
 
 def test_a_result_in_the_same_band_keeps_the_home_drug(patient_factory, home_cr) -> None:
     home_cr["cr"] = 2.0
-    patient = _patient(patient_factory, "Apixaban", "5mg", "bid")
+    patient = _admitted_on(patient_factory, "Apixaban", "5mg", "bid")
     order = _home_order(patient, "jp")
     assert _review(patient, [order], [_creatinine(2.6, _day_start(1) + timedelta(hours=7))], "JP", 1) == []
 
@@ -140,7 +140,7 @@ def test_a_result_before_the_order_is_read(patient_factory, home_cr) -> None:
     result: a creatinine resulted before it (an emergency work-up) is
     reviewed, and the stop is written from the order on."""
     home_cr["cr"] = 2.0
-    patient = _patient(patient_factory, "Warfarin", "3mg", "daily")
+    patient = _admitted_on(patient_factory, "Warfarin", "3mg", "daily")
     order = _home_order(patient, "jp")
     early = _creatinine(6.0, ADMIT - timedelta(minutes=30))
     orders = [order, *_review(patient, [order], [early], "JP", 0)]
@@ -159,7 +159,7 @@ def test_the_venous_thromboembolism_limit_applies_in_a_vte_stay(patient_factory,
     fibrillation use of the JP apixaban insert but below its venous
     thromboembolism limit (29)."""
     home_cr["cr"] = 1.0
-    patient = _patient(patient_factory, "Apixaban", "5mg", "bid")
+    patient = _admitted_on(patient_factory, "Apixaban", "5mg", "bid")
     result = _creatinine(3.0, _day_start(1) + timedelta(hours=7))
     order = _home_order(patient, "jp")
     assert _review(patient, [order], [result], "JP", 1) == []
@@ -173,7 +173,7 @@ def test_a_band_change_replaces_the_home_drug_and_a_recovery_restores_it(patient
     (38.7 mL/min) gives the 15-50 band's 30 mg from the next dose, and a
     recovered creatinine of 1.0 the written 60 mg again."""
     home_cr["cr"] = 1.0
-    patient = _patient(patient_factory, "Edoxaban", "60mg", "daily")
+    patient = _admitted_on(patient_factory, "Edoxaban", "60mg", "daily")
     order = _home_order(patient, "us")
     assert (order.dose_quantity, order.renal_dose_adjusted) == (60.0, False)
     worse = _creatinine(2.0, _day_start(1) + timedelta(hours=7))
@@ -200,7 +200,7 @@ def test_a_home_drug_lowered_at_admission_is_restored_from_its_home_dose(patient
     """Placed at the band's 30 mg (usual creatinine 2.0); the stay's
     creatinine of 1.0 gives the home 60 mg again."""
     home_cr["cr"] = 2.0
-    patient = _patient(patient_factory, "Edoxaban", "60mg", "daily")
+    patient = _admitted_on(patient_factory, "Edoxaban", "60mg", "daily")
     order = _home_order(patient, "us")
     assert (order.dose_quantity, order.renal_dose_adjusted) == (30.0, True)
     assert order.renal_written_regimen["dose_quantity"] == 60.0
@@ -211,7 +211,7 @@ def test_a_home_drug_lowered_at_admission_is_restored_from_its_home_dose(patient
 
 def test_a_home_drug_without_a_band_in_the_country_is_not_reviewed(patient_factory, home_cr) -> None:
     home_cr["cr"] = 1.0
-    patient = _patient(patient_factory, "Warfarin", "3mg", "daily")
+    patient = _admitted_on(patient_factory, "Warfarin", "3mg", "daily")
     order = _home_order(patient, "us")
     assert _review(patient, [order], [_creatinine(6.0, _day_start(1) + timedelta(hours=7))], "US", 1) == []
 
