@@ -68,8 +68,10 @@ from clinosim.modules.clinical_course.engine import (
     compute_diagnosis_effectiveness, # (working_diagnosis, ground_truth_disease, diagnosis_confidence, day, diagnostic_difficulty=0.3) -> float
     apply_diagnosis_modifier,        # (directive, effectiveness, current_volume=0.0, current_ph=0.0) -> StateChangeDirective
     natural_recovery_directive,      # (day, disease_id, severity, profile, treatment_effectiveness=1.0, time_scale=1.0) -> StateChangeDirective
-    validate_complication_risk_factors,  # (disease_id, complications) -> None — fail-loud vocabulary check
-    is_supported_risk_condition,     # (condition) -> bool
+    validate_complication_risk_factors,  # (disease_id, complications, *, source="") -> None — fail-loud vocabulary check naming file and key path
+    is_supported_risk_condition,     # (condition) -> bool — a name that evaluates (not unknown, not planned)
+    RISK_FACTOR_PREDICATES,          # PredicateRegistry — the risk-factor vocabulary in resolution order (Issue #4488)
+    planned_risk_factor_report,      # () -> dict[str, int] — planned (always-False) names and their YAML entry counts
     validate_course_archetypes,      # (disease_id, course_archetypes) -> None — fail-loud check of the `course_archetypes[].trajectory[]` state-variable keys (called by the disease protocol at load)
     validate_archetype_modifiers,    # (disease_id, modifiers, archetype_names) -> None — fail-loud check of a disease's `archetype_modifiers`
     FALLBACK_PROBABILITIES,          # dict[str, float] — generic severity-archetype probabilities (reference_data/fallback_archetypes.yaml)
@@ -294,7 +296,11 @@ When the kind's actions carry over to the discharge prescription (a drug continu
   `SEVERITY_ALIASES`, `CONTEXT_RESOLVED` (resolved from
   `ComplicationContext`), `CONTEXT_CONDITIONS` (declared but evaluate
   False), `DRUG_CLASSES` (context drug class → catalog drug ids / classes,
-  checked with `in_drug_class`; Issue #2372).
+  checked with `in_drug_class`; Issue #2372). The names are entries of a
+  named-predicate registry ([`predicates.py`](predicates.py), Issue #4488):
+  `build_risk_factor_registry` registers them in the resolution order and the
+  engine holds it as `RISK_FACTOR_PREDICATES`; `CONTEXT_CONDITIONS` are its
+  `planned` entries, counted by `planned_risk_factor_report`.
 - **Load-time validators** (`validate_course_archetypes`,
   `validate_archetype_modifiers`, `validate_complication_risk_factors`,
   called from `clinosim/modules/disease/protocol.py`) fail loud when a
@@ -318,6 +324,7 @@ clinosim/modules/clinical_course/
   _archetype_modifiers.py            severity + age multiplier constants (Issue #637)
   _clinical_course_thresholds.py     residual threshold constants (Issue #637)
   complication_risk_conditions.py   complication risk-factor vocabulary + ComplicationContext (Issue #2093)
+  predicates.py                      named-predicate registry + comparison parser for condition vocabularies (Issue #4488)
   complications.py       complication-event schema helpers (moved from simulator/, Issue #3991)
   complication_labels.py             complication_label: the display label of a complication token (Issue #3992)
   complication_entry.py              ComplicationEntry: the model of one complication block of a disease protocol (Issue #4138)

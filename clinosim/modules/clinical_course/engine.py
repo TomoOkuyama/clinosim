@@ -7,6 +7,7 @@ defaults if YAML doesn't define them. Supports complication evaluation.
 from __future__ import annotations
 
 import re
+from collections import Counter
 from functools import cache
 from pathlib import Path
 from typing import Any
@@ -14,7 +15,6 @@ from typing import Any
 import numpy as np
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
-from clinosim.codes.valuesets import has_condition
 from clinosim.datafiles import load_data_yaml
 from clinosim.modules._shared import normalize_probabilities
 from clinosim.modules.clinical_course._archetype_modifiers import (
@@ -74,17 +74,12 @@ from clinosim.modules.clinical_course._clinical_course_thresholds import (
     VOLUME_RECOVERY_RATE_PER_UNIT_SEVERITY,
 )
 from clinosim.modules.clinical_course.complication_risk_conditions import (
-    CONTEXT_CONDITIONS,
-    CONTEXT_RESOLVED,
-    IMMOBILITY_DEFAULT_DAYS,
-    MALNUTRITION_BMI_MAX,
-    PATIENT_CONDITIONS,
-    SEVERITY_ALIASES,
-    STATE_ALIASES,
     ComplicationContext,
-    resolve_context_condition,
+    RiskFactorFacts,
+    build_risk_factor_registry,
 )
-from clinosim.modules.disease.severity import EVALUABLE_CONDITIONS as PERSON_CONDITIONS
+from clinosim.modules.clinical_course.predicates import PLANNED, PredicateRegistry
+from clinosim.modules.disease.reference_ids import disease_yaml_path, known_disease_ids
 from clinosim.modules.disease.severity import evaluate_condition
 from clinosim.modules.physiology.engine import canonical_state_vars
 from clinosim.types.clinical import StateChangeDirective
@@ -569,64 +564,53 @@ def evaluate_complications(
     return triggered
 
 
-_STATE_THRESHOLD_RE = re.compile(r"^\s*([a-z_]+)\s*(<=|>=|<|>)\s*(-?\d+(?:\.\d+)?)\s*$")
-_COMPARE = {
-    "<": lambda a, b: a < b,
-    "<=": lambda a, b: a <= b,
-    ">": lambda a, b: a > b,
-    ">=": lambda a, b: a >= b,
-}
-_PROFILE_SUSCEPTIBILITIES = ("delirium_susceptibility", "dvt_susceptibility")
-
-
-def _patient_codes(patient: Any) -> list[str]:
-    return [str(getattr(c, "code", c) or "") for c in (getattr(patient, "chronic_conditions", None) or [])]
-
-
-def _person_view(patient: Any) -> Any:
-    """``severity.evaluate_condition`` expects ICD strings in ``chronic_conditions``;
-    inpatient patients carry ``ChronicCondition`` objects."""
-    from types import SimpleNamespace
-
-    return SimpleNamespace(
-        age=getattr(patient, "age", 0),
-        sex=getattr(patient, "sex", ""),
-        bmi=getattr(patient, "bmi", 0.0),
-        smoking_status=getattr(patient, "smoking_status", "never"),
-        chronic_conditions=_patient_codes(patient),
-    )
+RISK_FACTOR_PREDICATES: PredicateRegistry[RiskFactorFacts] = build_risk_factor_registry(canonical_state_vars())
+"""Every complication risk-factor name, in resolution order (Issue #4488)."""
 
 
 def is_supported_risk_condition(condition: str) -> bool:
-    """True iff ``_evaluate_risk_condition`` can resolve ``condition`` (Issue #2093)."""
-    if condition.startswith(("age_over_", "age_under_")) or condition in ("severity_severe", "female"):
-        return True
-    if condition.startswith("immobility_days") or condition == "immobility":
-        return True
-    m = _STATE_THRESHOLD_RE.match(condition)
-    if m and (m.group(1) in canonical_state_vars() or m.group(1) in _PROFILE_SUSCEPTIBILITIES):
-        return True
-    if condition in STATE_ALIASES or condition in PATIENT_CONDITIONS or condition in SEVERITY_ALIASES:
-        return True
-    if condition in CONTEXT_RESOLVED:
-        return True
-    if condition in ("malnutrition", "baseline_malnutrition"):
-        return True
-    return condition in PERSON_CONDITIONS
+    """True iff ``condition`` is a risk-factor name that evaluates (not unknown, not ``planned``)
+    (Issues #2093, #4488)."""
+    predicate = RISK_FACTOR_PREDICATES.resolve(condition)
+    return predicate is not None and predicate.kind != PLANNED
 
 
-def validate_complication_risk_factors(disease_id: str, complications: list[dict[str, Any]]) -> None:
-    """Fail loud on a complication risk-factor condition that is neither
-    resolvable nor declared context (Issue #2093): a typo used to disable the
-    factor silently."""
-    for comp in complications or []:
-        for rf in comp.get("risk_factors") or []:
+def validate_complication_risk_factors(
+    disease_id: str, complications: list[dict[str, Any]], *, source: str = ""
+) -> None:
+    """Fail loud on a complication risk-factor condition that is not in the vocabulary
+    (Issues #2093, #4488): a typo used to disable the factor silently. The error names
+    the file (``source``, default the disease's reference YAML) and the key path of
+    every unknown name; ``planned`` names are accepted."""
+    problems: list[str] = []
+    for i, comp in enumerate(complications or []):
+        for j, rf in enumerate(comp.get("risk_factors") or []):
             cond = str(rf.get("condition", ""))
-            if not is_supported_risk_condition(cond) and cond not in CONTEXT_CONDITIONS:
-                raise ValueError(
-                    f"{disease_id}: complication {comp.get('name')!r} has unknown risk factor {cond!r} "
-                    "(add it to complication_risk_conditions.py)"
+            if RISK_FACTOR_PREDICATES.resolve(cond) is None:
+                problems.append(
+                    f"complications[{i}].risk_factors[{j}].condition: unknown risk factor {cond!r} "
+                    f"of complication {comp.get('name')!r}"
                 )
+    if problems:
+        where = source or disease_yaml_path(disease_id).name
+        raise ValueError(
+            f"{where}: " + "; ".join(problems) + " (register the name in complication_risk_conditions.py, "
+            "as planned when it cannot be evaluated yet)"
+        )
+
+
+def planned_risk_factor_report() -> dict[str, int]:
+    """How many risk-factor entries of the shipped disease YAMLs name each ``planned``
+    condition: the always-False complication risk factors (checkpoint metric of the
+    modular-structure design, section 9.5)."""
+    uses: Counter[str] = Counter()
+    for disease_id in known_disease_ids():
+        for comp in (load_data_yaml(disease_yaml_path(disease_id)) or {}).get("complications") or []:
+            for rf in comp.get("risk_factors") or []:
+                predicate = RISK_FACTOR_PREDICATES.resolve(str(rf.get("condition", "")))
+                if predicate is not None and predicate.kind == PLANNED:
+                    uses[predicate.name] += 1
+    return dict(sorted(uses.items()))
 
 
 def _evaluate_risk_condition(
@@ -639,46 +623,17 @@ def _evaluate_risk_condition(
 ) -> bool:
     """Evaluate a complication risk-factor condition against the day's state and the patient.
 
-    Vocabulary and resolution order: ``complication_risk_conditions`` (Issue #2093).
-    Declared context conditions and anything unsupported evaluate False.
+    A lookup in ``RISK_FACTOR_PREDICATES`` (``complication_risk_conditions``,
+    Issues #2093, #4488). ``planned`` and unknown names, and a predicate that
+    cannot read what it needs, evaluate False.
     """
     try:
-        if condition.startswith("age_over_"):
-            return int(getattr(patient, "age", 0)) >= int(condition.split("_")[-1])
-        if condition.startswith("age_under_"):
-            return int(getattr(patient, "age", 999)) < int(condition.split("_")[-1])
-        if condition == "severity_severe" or condition in SEVERITY_ALIASES:
-            return severity == "severe"
-        if condition == "female":
-            return getattr(patient, "sex", "") == "F"
-        if condition == "immobility":
-            return day > IMMOBILITY_DEFAULT_DAYS
-        if condition.startswith("immobility_days"):
-            parts = condition.split(">")
-            return len(parts) == 2 and day > int(parts[1].strip())
-        m = _STATE_THRESHOLD_RE.match(condition)
-        if m:
-            var, op, value = m.group(1), m.group(2), float(m.group(3))
-            if var in _PROFILE_SUSCEPTIBILITIES:
-                profile = getattr(patient, "physiological_profile", None)
-                return profile is not None and _COMPARE[op](float(getattr(profile, var)), value)
-            if var in canonical_state_vars():
-                return _COMPARE[op](float(getattr(state, var)), value)
+        predicate = RISK_FACTOR_PREDICATES.resolve(condition)
+        if predicate is None:
             return False
-        if condition in STATE_ALIASES:
-            var, op, value = STATE_ALIASES[condition]
-            return _COMPARE[op](float(getattr(state, var)), value)
-        if condition in CONTEXT_RESOLVED:
-            return resolve_context_condition(condition, context, day)
-        if condition in PATIENT_CONDITIONS:
-            return has_condition(patient, condition)
-        if condition in ("malnutrition", "baseline_malnutrition"):
-            return 0 < float(getattr(patient, "bmi", 0.0) or 0.0) < MALNUTRITION_BMI_MAX
-        if condition in PERSON_CONDITIONS:
-            return evaluate_condition(condition, _person_view(patient))
+        return bool(predicate.evaluate(RiskFactorFacts(state, patient, day, severity, context)))
     except (ValueError, AttributeError):
-        pass
-    return False
+        return False
 
 
 class TreatmentResponseRules(BaseModel):

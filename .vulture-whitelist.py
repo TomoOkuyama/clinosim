@@ -1120,3 +1120,6 @@ _.delay_limits  # HospitalConfig field (config/hospital_*.yaml, validated at loa
 _.reporting_time  # HospitalConfig field (config/hospital_*.yaml, validated at load, read through the dict, Issue #4496)
 _.validate_hospital_ops  # simulator/hospital_ops.py: the hospital-config check kept for callers that hold a dict, exercised by tests (Issue #4496)
 _.read_on  # DataSource field (metadata.sources, validated at load and never read by the generator, Issue #4498)
+_.is_supported_risk_condition  # clinical_course/engine.py public API: a risk-factor name that evaluates (not unknown, not planned), used by the disease-YAML authoring tests (Issue #4488)
+_.planned_risk_factor_report  # clinical_course/engine.py: the always-False risk-factor entries, the stage checkpoint metric, pinned by its test (Issue #4488)
+_.names_of_kind  # clinical_course/predicates.py PredicateRegistry: the names of one kind, read by the registry guard tests (Issue #4488)
