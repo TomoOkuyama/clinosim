@@ -21,7 +21,10 @@
 # "reduced level of consciousness" of NEWS2). No list of "essential drugs
 # given with sips" is applied to an unresponsive patient, because a sip is not
 # safe for one; a clinician would convert the drug to an intravenous or
-# enteral route, which this model does not do (the dose is recorded as held).
+# enteral route, which this model does not do (the dose is recorded as held),
+# except for the oral step-down of a parenteral course: its parenteral drug is
+# given while the patient is nil by mouth (Issue #4466,
+# order/step_down.py::continue_parenteral_while_nil_by_mouth).
 metadata:
   kind: reference
   name: oral_intake
