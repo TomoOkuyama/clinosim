@@ -104,3 +104,19 @@ def test_no_aspirin_at_discharge_after_a_bleed_that_held_nothing() -> None:
         SimulatorConfig(random_seed=901, country="JP"),
     )
     assert _check(dataset.patients) >= 1
+
+
+def test_the_stroke_plan_starts_no_anticoagulant_after_the_sudden_decline() -> None:
+    """Mild strokes on the sudden decline: the plan's anticoagulant for atrial fibrillation
+    (seventh stay, apixaban on day 4) is not started after the day-2 hold."""
+    dataset = run_forced(
+        ForcedScenario(
+            disease_id="cerebral_infarction",
+            count=7,
+            severity="mild",
+            archetype="sudden_deterioration",
+            patient_overrides={"age": 74, "sex": "M"},
+        ),
+        SimulatorConfig(random_seed=42, country="US"),
+    )
+    assert _check(dataset.patients) >= 5

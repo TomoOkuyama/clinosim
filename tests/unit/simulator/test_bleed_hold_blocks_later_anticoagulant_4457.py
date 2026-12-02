@@ -166,3 +166,42 @@ def test_a_home_antithrombotic_no_order_held_is_left_off_with_the_intracranial_r
     assert hold.verdict.rule_id == DISCHARGE_BLEED_WITHHOLD_RULE
     assert hold.active_conflict == t("order_intent.intracranial_hemorrhage_during_stay", "en")
     assert hold.active_conflict_ja == t("order_intent.intracranial_hemorrhage_during_stay", "ja")
+
+
+# --- the stroke plan in the stay ---
+
+
+def _stroke_plan_run(country: str, decline: dict):  # type: ignore[no-untyped-def]
+    """A stroke stay with atrial fibrillation whose plan runs days 1 to 10 around the day-2 stop."""
+    from clinosim.types.patient import ChronicCondition
+
+    stay, run = _stay_run(country)
+    stay.protocol = load_disease_protocol("cerebral_infarction")
+    stay.disease_id = "cerebral_infarction"
+    stay.patient.chronic_conditions = [ChronicCondition(code="I48.91")]
+    for day in range(1, 11):
+        if day == 2:
+            dl._stop_archetype_medications(stay, run, day, decline)
+        dl._apply_antithrombotic_plan(stay, run, day)
+    return run
+
+
+@pytest.mark.parametrize("country", ["us", "japan"])
+def test_the_stroke_plan_starts_no_antithrombotic_after_the_decline(country: str) -> None:
+    run = _stroke_plan_run(country, _DECLINE)
+    hold = run.bleed_hold
+    assert hold is not None
+    later = [
+        o.order_id
+        for o in run.orders
+        if o.ordered_datetime >= hold.at and o.order_id in set(_antithrombotic_orders(run))
+    ]
+    assert later == []
+
+
+@pytest.mark.parametrize("country", ["us", "japan"])
+def test_without_the_stop_action_the_plan_goes_on(country: str) -> None:
+    """Control: the plan of the same stay places its agents after day 2."""
+    run = _stroke_plan_run(country, {"stop": list(_DECLINE["stop"])})
+    day_2 = ADMIT + timedelta(days=2, hours=10)
+    assert [o for o in run.orders if o.ordered_datetime >= day_2 and o.order_id in set(_antithrombotic_orders(run))]
