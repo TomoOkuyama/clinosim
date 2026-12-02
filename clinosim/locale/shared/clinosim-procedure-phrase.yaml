@@ -226,7 +226,8 @@ medication_orders:
   "DVT_prophylaxis: Enoxaparin 2000IU SC daily (hold 12h pre-op)": {ja: "DVT予防: エノキサパリン 2000IU 皮下注 1日1回 (術前 12 時間は休薬)"}
   "IV_fluid: Lactated Ringer's 75-100 mL/h until oral intake": {ja: "輸液: 乳酸リンゲル液 75-100 mL/h (経口摂取が可能になるまで)"}
   "IV_fluid: NS with thiamine given first": {ja: "輸液: 生理食塩液 (チアミンを先に投与)"}
-  "IV_fluid: NS wide open, titrate to MAP > 65": {ja: "輸液: 生理食塩液 全開投与 (MAP > 65 を目標に調整)"}
+  # Issue #4399: permissive hypotension of the trauma resuscitation fluid.
+  "IV_fluid: NS restricted volume, titrate to SBP 80-90 mmHg until bleeding controlled; MAP >= 80 mmHg if severe TBI": {ja: "輸液: 生理食塩液 制限輸液 (止血まで収縮期血圧 80-90 mmHg を目標に調整、重症頭部外傷では平均動脈圧 80 mmHg 以上)"}
   "IV_fluid: NS 150-200 mL/h, target UOP > 1-1.5 mL/kg/h": {ja: "輸液: 生理食塩液 150-200 mL/h、目標尿量 > 1-1.5 mL/kg/h"}
   "IV_fluid: Lactated Ringer 250-500 mL/h for first 12-24h (aggressive hydration)": {ja: "輸液: 乳酸リンゲル液 250-500 mL/h (最初の 12-24 時間、積極的補液)"}
   "IV_fluid: Lactated Ringer 30 mL/kg bolus within 3 hours": {ja: "輸液: 乳酸リンゲル液 30 mL/kg ボーラス (3 時間以内)"}
@@ -337,5 +338,5 @@ dose_phrases:
   # Issue #4335: dose instructions of protocol orders without an amount.
   "Apply about 2-3 mm thick to cover the burn, once daily": {ja: "1日1回 創面を覆うように約2～3mmの厚さに塗布"}
   "Apply about 1/16 inch thick to cover the burn, twice daily": {ja: "1日2回 創面を覆うように約1/16 インチの厚さに塗布"}
-  "Wide open, titrate to MAP > 65 mmHg": {ja: "全開投与 (MAP > 65 mmHg を目標に調整)"}
+  "Restricted volume, titrate to systolic BP 80-90 mmHg (MAP 50-60 mmHg) until major bleeding is controlled; with severe TBI (GCS <= 8) maintain MAP >= 80 mmHg": {ja: "制限輸液: 大出血の止血まで収縮期血圧 80-90 mmHg (平均動脈圧 50-60 mmHg) を目標に調整、重症頭部外傷 (GCS 8 以下) では平均動脈圧 80 mmHg 以上を維持"}
   "Give after thiamine": {ja: "チアミン投与後に投与"}
