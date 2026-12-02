@@ -27,6 +27,7 @@ Compliance:
 from __future__ import annotations
 
 import dataclasses
+import hashlib
 from collections import defaultdict
 from functools import lru_cache
 from typing import Any, NamedTuple
@@ -494,71 +495,66 @@ def aggregate_panel_status(member_orders: list[Any]) -> str:
     return "completed"
 
 
+PanelMembers = dict[tuple[str, str, Any], tuple[str, ...]]
+"""Panel instance ``(encounter_id, panel_key, ordered_datetime)`` -> its sorted member order ids."""
+
+
 def build_panel_counter(
     orders: list[Any],
-) -> dict[tuple[str, str, Any], int]:
-    """Build encounter-scoped panel instance counter.
+) -> PanelMembers:
+    """Group panel Orders into panel instances and list each one's member order ids.
 
-    For panel Orders (non-empty panel_key), assign sequential index N per
-    distinct (encounter_id, panel_key, ordered_datetime) tuple. Stand-alone
-    Orders are not indexed (their SR id uses order_id directly).
-
-    Deterministic: input Orders are sorted by (encounter_id, panel_key,
-    ordered_datetime) before assigning N.
+    For panel Orders (non-empty panel_key), one entry per distinct
+    (encounter_id, panel_key, ordered_datetime) tuple; the value is the sorted
+    tuple of the member ``order_id`` (Issue #4392: the panel's identity is its
+    members, not the order in which the builder meets the panels). Stand-alone
+    Orders are not listed (their SR id uses order_id directly).
 
     Accepts both Order dataclass instances and JSON-deserialized dicts
     (production CIF path). ``ordered_datetime`` may be a ``datetime`` object
     or an ISO-string; both are hashable and consistent within a single run.
     """
-    counter: dict[tuple[str, str, Any], int] = {}
-    panel_orders = [o for o in orders if _o(o, "panel_key", "")]
-    panel_orders_sorted = sorted(
-        panel_orders,
-        key=lambda o: (
-            str(_o(o, "encounter_id", "")),
-            str(_o(o, "panel_key", "")),
-            str(_o(o, "ordered_datetime", "")),
-        ),
-    )
-    seen: dict[tuple[str, str], int] = defaultdict(int)
-    for o in panel_orders_sorted:
-        key = (_o(o, "encounter_id", ""), _o(o, "panel_key", ""), _o(o, "ordered_datetime"))
-        if key not in counter:
-            scope = (_o(o, "encounter_id", ""), _o(o, "panel_key", ""))
-            seen[scope] += 1
-            counter[key] = seen[scope]
-    return counter
+    members: dict[tuple[str, str, Any], set[str]] = defaultdict(set)
+    for o in orders:
+        panel_key = _o(o, "panel_key", "")
+        if panel_key:
+            key = (_o(o, "encounter_id", ""), panel_key, _o(o, "ordered_datetime"))
+            members[key].add(str(_o(o, "order_id", "") or ""))
+    return {key: tuple(sorted(ids)) for key, ids in members.items()}
 
 
 def _order_to_sr_structural_key(
     order: Any,
-    panel_counter: dict[tuple[str, str, Any], int],
+    panel_counter: PanelMembers,
 ) -> str:
-    """Compute the SR structural key (pre-#854 id body without ``sr-`` prefix).
+    """Compute the SR structural key (id body without the ``sr-`` prefix).
 
-    Same 2-branch derivation the pre-#854 ``order_to_sr_id`` used:
-    stand-alone → ``order_id``; panel → ``{encounter_id}-{panel_key}-{N}``.
-    Split out so :func:`order_to_sr_id` (opaque id) and callers that need
-    the compound (identifier[] wrap-site) both consult a single source of
-    truth. Accepts both Order dataclass instances and JSON-deserialized dicts.
+    Stand-alone → ``order_id``; panel →
+    ``{encounter_id}-{panel_key}-{first 12 hex of sha256 of the sorted member
+    order ids joined by "|"}`` (Issue #4392). Split out so :func:`order_to_sr_id`
+    (opaque id) and callers that need the compound (identifier[] wrap-site) both
+    consult a single source of truth. Accepts both Order dataclass instances and
+    JSON-deserialized dicts.
     """
     panel_key = _o(order, "panel_key", "")
     if panel_key:
         enc_id = _o(order, "encounter_id", "")
         dt = _o(order, "ordered_datetime")
-        idx = panel_counter[(enc_id, panel_key, dt)]
-        return f"{enc_id}-{panel_key}-{idx}"
+        member_ids = panel_counter[(enc_id, panel_key, dt)]
+        # Only synthetic orders carry no id: the panel time then tells the panels apart.
+        basis = "|".join(member_ids) if any(member_ids) else str(dt)
+        return f"{enc_id}-{panel_key}-{hashlib.sha256(basis.encode('utf-8')).hexdigest()[:12]}"
     return _o(order, "order_id", "") or ""
 
 
 def order_to_sr_id(
     order: Any,
-    panel_counter: dict[tuple[str, str, Any], int],
+    panel_counter: PanelMembers,
 ) -> str:
     """Compute the FHIR ServiceRequest.id for an Order (deterministic, stateless).
 
     Post-Issue-#854: returns ``sr-<12hex>`` (opaque). The pre-#854 compound
-    (``sr-{order_id}`` or ``sr-{encounter_id}-{panel_key}-{N}``) is
+    (``sr-{order_id}`` or ``sr-{encounter_id}-{panel_key}-{member hash}``) is
     preserved on the emitted ServiceRequest's ``identifier[]`` under
     :data:`SERVICE_REQUEST_KEY_SYSTEM` (see :func:`_bb_service_requests`
     for the wrap-site). Every cross-referencing reader
@@ -997,7 +993,7 @@ def _build_panel_sr(
     panel_def: dict[str, Any],
     lang: str,
     country: str,
-    panel_counter: dict[tuple[str, str, Any], int],
+    panel_counter: PanelMembers,
     earliest_dr_issued: str = "",
     attribution: EncounterAttribution | None = None,
 ) -> dict[str, Any]:

@@ -79,9 +79,9 @@ def test_condition_list_has_no_e119_beside_a_complication(country: str) -> None:
     emitted = _codes(conds)
     assert not any(c.startswith("E11.9") for c in emitted)
     assert len(emitted) == 2
-    # the complication keeps the id of its position in chronic_conditions
+    # the complication keeps the id of its code
     ids = {c["id"] for c in conds}
-    assert any(chronic_condition_id("pat-1", 1) in i for i in ids)
+    assert any(chronic_condition_id("pat-1", "E11.311") in i for i in ids)
 
 
 def test_condition_list_keeps_e119_without_a_complication() -> None:
@@ -90,7 +90,7 @@ def test_condition_list_keeps_e119_without_a_complication() -> None:
 
 def test_followup_whose_principal_is_e119_resolves_to_the_complication() -> None:
     ref = primary_condition_ref_from_codes("E11.9", ["E11.9", "E11.311"], "pat-1", "enc-1")
-    assert ref == chronic_condition_id("pat-1", 1)
+    assert ref == chronic_condition_id("pat-1", "E11.311")
     conds = _build_conditions(_record(["E11.9", "E11.311"], primary="E11.9"), "pat-1", "US")
     assert _codes(conds) == ["E11.311"]
 
@@ -109,9 +109,9 @@ def _diagnosis_refs(chronic: list[str], primary: str) -> list[str]:
 
 def test_encounter_diagnosis_never_pairs_e119_with_a_complication() -> None:
     refs = _diagnosis_refs(["E11.9", "E11.311", "E11.42"], "E11.9")
-    assert chronic_condition_id("pat-1", 0) not in refs
-    assert refs[0] == chronic_condition_id("pat-1", 1)  # principal = the complication
-    assert chronic_condition_id("pat-1", 2) in refs
+    assert chronic_condition_id("pat-1", "E11.9") not in refs
+    assert refs[0] == chronic_condition_id("pat-1", "E11.311")  # principal = the complication
+    assert chronic_condition_id("pat-1", "E11.42") in refs
     assert len(refs) == len(set(refs))
 
 

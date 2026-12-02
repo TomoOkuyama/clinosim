@@ -6,6 +6,7 @@ leaf data, shared helpers, and stdlib/first-party deps — never the adapter.
 
 from __future__ import annotations
 
+from datetime import datetime
 from typing import Any
 
 from clinosim.codes import display as registry_display
@@ -89,14 +90,58 @@ def _resolve_procedure_id(structural_key: str) -> str:
     return derive_opaque_id("proc-", structural_key)
 
 
-def procedure_structural_key(proc: dict, patient_id: str, index: int) -> str:
-    """Structural key of the Procedure built from CIF procedure ``proc`` (the
-    ``index``-th of the record): ``{encounter_id}-{procedure_id}``, or the
-    procedure id alone without an encounter. The one composition behind
-    ``Procedure.id`` and every reference to it (Issue #854, #3284)."""
+def _procedure_start_stamp(proc: dict) -> str:
+    """The procedure's start as ``YYYYMMDDTHHMMSS`` ("" when it has none or it does not parse)."""
+    raw = proc.get("start_datetime")
+    if isinstance(raw, str):
+        try:
+            raw = datetime.fromisoformat(raw)
+        except ValueError:
+            raw = None
+    return raw.strftime("%Y%m%dT%H%M%S") if isinstance(raw, datetime) else ""
+
+
+def _procedure_fallback_twin(proc: dict, patient_id: str) -> tuple[str, str, str]:
+    """(scope, code, start stamp) of a CIF procedure without ``procedure_id``."""
+    code = str(proc.get("procedure_code") or proc.get("procedure_type") or "")
+    return (str(proc.get("encounter_id") or patient_id), code, _procedure_start_stamp(proc))
+
+
+def procedure_occurrences(procs: list[dict], patient_id: str) -> list[int]:
+    """Rank of each CIF procedure among those identical in scope, code and start time.
+
+    Only a procedure without ``procedure_id`` is keyed by these (see
+    :func:`procedure_structural_key`); the first of such twins has rank 0 (no key
+    suffix), the next 1, ... Independent of the position among other procedures.
+    """
+    seen: dict[tuple[str, str, str], int] = {}
+    ranks: list[int] = []
+    for proc in procs:
+        twin = _procedure_fallback_twin(proc, patient_id)
+        ranks.append(seen.get(twin, 0))
+        seen[twin] = ranks[-1] + 1
+    return ranks
+
+
+def procedure_structural_key(proc: dict, patient_id: str, index: int, *, occurrence: int = 0) -> str:
+    """Structural key of the Procedure built from CIF procedure ``proc``:
+    ``{encounter_id}-{procedure_id}``, or the procedure id alone without an
+    encounter. A procedure without ``procedure_id`` is keyed by its facts,
+    ``{encounter id or patient id}-{code}-{start time as YYYYMMDDTHHMMSS}`` (plus
+    ``-n{occurrence}`` for the second and later ones identical in these; the rank
+    from :func:`procedure_occurrences`); only one without a code and a start time
+    (synthetic fixtures) falls back to ``index``. The one composition behind
+    ``Procedure.id`` and every reference to it (Issue #854, #3284, #4392)."""
     enc_id = proc.get("encounter_id", "")
-    base_pid = proc.get("procedure_id") or f"proc-{patient_id}-{index:03d}"
-    return f"{enc_id}-{base_pid}" if enc_id else base_pid
+    procedure_id = proc.get("procedure_id")
+    if procedure_id:
+        return f"{enc_id}-{procedure_id}" if enc_id else str(procedure_id)
+    scope, code, stamp = _procedure_fallback_twin(proc, patient_id)
+    if not code and not stamp:
+        base_pid = f"proc-{patient_id}-{index:03d}"
+        return f"{enc_id}-{base_pid}" if enc_id else base_pid
+    key = f"{scope}-{code}-{stamp}"
+    return f"{key}-n{occurrence}" if occurrence else key
 
 
 def _build_procedure(
@@ -106,9 +151,11 @@ def _build_procedure(
     country: str,
     record: dict | None = None,
     attribution: EncounterAttribution | None = None,
+    occurrence: int = 0,
 ) -> dict:
     """Build FHIR Procedure resource; its encounter is the one ``attribution``
-    gives for the procedure's start (Issue #4193)."""
+    gives for the procedure's start (Issue #4193). ``occurrence`` is the rank
+    from :func:`procedure_occurrences` (Issue #4392)."""
     code_system_key = system_key_for("procedure", country)
     code_system = get_system_uri(code_system_key)
     # Issue #3202: which CIF code is the country's own and whether a CPT
@@ -129,7 +176,7 @@ def _build_procedure(
     # (same base_pid across encounters hashes to different opaque ids because
     # enc_id is part of the key when populated).
     enc_id = proc.get("encounter_id", "")
-    structural_key = procedure_structural_key(proc, patient_id, index)
+    structural_key = procedure_structural_key(proc, patient_id, index, occurrence=occurrence)
     resource_id = _resolve_procedure_id(structural_key)
 
     # Per AD-30, CIF stores only codes. Displays resolved via code_lookup.
@@ -320,7 +367,7 @@ def _build_procedure(
     if _indication:
         from clinosim.modules.output.fhir_r4.conditions.primary_ref import (
             _matching_chronic_index,
-            chronic_condition_id,
+            chronic_condition_ids,
         )
 
         _chronic_codes = [
@@ -329,7 +376,9 @@ def _build_procedure(
         ]
         _idx = _matching_chronic_index(_indication, _chronic_codes)
         if _idx is not None:
-            resource["reasonReference"] = [{"reference": f"Condition/{chronic_condition_id(patient_id, _idx)}"}]
+            resource["reasonReference"] = [
+                {"reference": f"Condition/{chronic_condition_ids(patient_id, _chronic_codes)[_idx]}"}
+            ]
     elif enc_id and not (_primary_dx_code and is_visit_reason_zcode(_primary_dx_code)):
         # Issue #854 Bucket B (PR-condition): route through the shared
         # resolver so `.reasonReference[]` stays byte-consistent with the

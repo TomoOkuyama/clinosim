@@ -62,7 +62,7 @@ from clinosim.modules.output.fhir_r4.conditions.primary_ref import (
     primary_condition_ref,             # (record, patient_id, encounter_id) -> Condition.id
     primary_condition_ref_from_codes,  # (record, patient_id, encounter_id, primary_code, admission_code)
     is_chronic_primary,                # (record) -> bool  (encounter primary is a chronic problem)
-    chronic_condition_id,              # (patient_id, idx) -> opaque Condition.id
+    chronic_condition_id,              # (patient_id, code, rank) -> opaque Condition.id
     encounter_primary_condition_id,    # (patient_id, encounter_id) -> opaque Condition.id
 )
 ```

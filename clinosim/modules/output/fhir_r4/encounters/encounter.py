@@ -27,7 +27,7 @@ from clinosim.locale.loader import map_diagnosis_code, vocab_display
 from clinosim.locale.localized import localized_field
 from clinosim.modules.diagnosis.nonspecific_codes import is_never_principal_dx, is_visit_reason_zcode
 from clinosim.modules.output.fhir_r4.conditions.primary_ref import (
-    chronic_condition_id,
+    chronic_condition_ids,
     encounter_admission_condition_id,
     needs_admission_diagnosis_condition,
     primary_condition_ref_from_codes,
@@ -553,11 +553,12 @@ def _set_diagnoses(
             _rank = 2
             # Issue #3873: a redundant E11.9 is not an emitted Condition.
             _redundant_e119 = redundant_uncomplicated_diabetes_indices(chronic_condition_codes)
+            _chronic_ids = chronic_condition_ids(patient_id, [str(c or "") for c in chronic_condition_codes])
             for _i, _ccode in enumerate(chronic_condition_codes):
                 if not _ccode or _i in _redundant_e119:
                     continue
                 _emitted_code = map_diagnosis_code(_ccode, country, sex=patient_sex) or _ccode
-                if chronic_condition_id(patient_id, _i) == _dd_ref:
+                if _chronic_ids[_i] == _dd_ref:
                     _emitted_codes.add(_emitted_code)
                     continue  # already emitted as primary rank=1
                 # Issue #3333: chronic codes that share an ICD-10 category
@@ -573,7 +574,7 @@ def _set_diagnoses(
                 diagnosis_list.append(
                     {
                         "condition": {
-                            "reference": f"Condition/{chronic_condition_id(patient_id, _i)}",
+                            "reference": f"Condition/{_chronic_ids[_i]}",
                         },
                         "use": dual_slot_concept("hl7-diagnosis-role", "CM", lang_for(country)),
                         "rank": _rank,

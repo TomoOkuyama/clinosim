@@ -63,21 +63,23 @@ def test_specific_primary_does_not_merge_into_other_specific_chronic() -> None:
     conds = _build_conditions(_record(["E11.9"], primary="E11.65"), "pat-1", "US")
     assert sorted(_codes(conds)) == ["E11.65", "E11.9"]
     ref = primary_condition_ref_from_codes("E11.65", ["E11.9"], "pat-1", "enc-1")
-    assert ref != chronic_condition_id("pat-1", 0)
+    assert ref != chronic_condition_id("pat-1", "E11.9")
 
 
 def test_specific_primary_merges_into_bare_category_chronic() -> None:
     """Chronic ``I50`` / primary ``I50.9`` is one disease at two granularities."""
     conds = _build_conditions(_record(["I50"], primary="I50.9"), "pat-1", "US")
     assert len(conds) == 1
-    assert primary_condition_ref_from_codes("I50.9", ["I50"], "pat-1", "enc-1") == chronic_condition_id("pat-1", 0)
+    assert primary_condition_ref_from_codes("I50.9", ["I50"], "pat-1", "enc-1") == chronic_condition_id("pat-1", "I50")
 
 
 def test_unspecified_primary_merges_into_specific_chronic_of_the_category() -> None:
     """Primary I50.9 (unspecified) is superseded by the chronic I50.5."""
     conds = _build_conditions(_record(["I50.5"], primary="I50.9"), "pat-1", "US")
     assert len(conds) == 1
-    assert primary_condition_ref_from_codes("I50.9", ["I50.5"], "pat-1", "enc-1") == chronic_condition_id("pat-1", 0)
+    assert primary_condition_ref_from_codes("I50.9", ["I50.5"], "pat-1", "enc-1") == chronic_condition_id(
+        "pat-1", "I50.5"
+    )
 
 
 def test_acute_primary_of_other_category_is_unaffected() -> None:
@@ -87,9 +89,9 @@ def test_acute_primary_of_other_category_is_unaffected() -> None:
 
 def test_primary_resolves_to_exact_chronic_not_first_of_category() -> None:
     record = _record(["E11.9", "E11.311"], primary="E11.311")
-    assert primary_condition_ref(record, "pat-1", "enc-1") == chronic_condition_id("pat-1", 1)
+    assert primary_condition_ref(record, "pat-1", "enc-1") == chronic_condition_id("pat-1", "E11.311")
     assert primary_condition_ref_from_codes("E11.311", ["E11.9", "E11.311"], "pat-1", "enc-1") == chronic_condition_id(
-        "pat-1", 1
+        "pat-1", "E11.311"
     )
 
 

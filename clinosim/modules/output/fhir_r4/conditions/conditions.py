@@ -27,6 +27,7 @@ from clinosim.modules.output.fhir_r4.conditions.primary_ref import (
     CONDITION_KEY_SYSTEM,
     chronic_condition_id,
     chronic_condition_key,
+    chronic_condition_ranks,
     encounter_admission_condition_id,
     encounter_admission_condition_key,
     encounter_primary_condition_id,
@@ -683,6 +684,8 @@ def _chronic_conditions(ctx: _ConditionContext, chronic_list: list, seen_codes: 
     # E11.9 (its own snapshot has no complication): that entry is superseded
     # from the day the patient's records first carry a complication code.
     superseded_from = min((ctx.first_seen[c] for c in ctx.first_seen if is_complicated_diabetes_code(c)), default="")
+    # Issue #4392: an id follows the entry's ICD code, not its list position.
+    ranks = chronic_condition_ranks([_chronic_fields(c)[0] for c in chronic_list])
     for i, chronic in enumerate(chronic_list):
         code, onset, severity, stage = _chronic_fields(chronic)
         if not code or i in redundant:
@@ -696,8 +699,8 @@ def _chronic_conditions(ctx: _ConditionContext, chronic_list: list, seen_codes: 
             ctx,
             # C4-02: patient-scoped id so the per-encounter re-emissions collapse
             # in the adapter's dedup (was 10x the realistic problem-list count).
-            condition_id=chronic_condition_id(ctx.patient_id, i),
-            structural_key=chronic_condition_key(ctx.patient_id, i),
+            condition_id=chronic_condition_id(ctx.patient_id, code, ranks[i]),
+            structural_key=chronic_condition_key(ctx.patient_id, code, ranks[i]),
             # Issue #744: a general clinical finding, not the encounter's reason.
             diagnosis_type="clinical",
             clinical_status="inactive" if superseded else "active",

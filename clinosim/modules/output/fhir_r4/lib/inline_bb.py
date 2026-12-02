@@ -79,6 +79,7 @@ from clinosim.modules.output.fhir_r4.procedures.procedures import (
     PROCEDURE_KEY_SYSTEM,
     _build_procedure,
     _resolve_procedure_id,
+    procedure_occurrences,
     procedure_reason_codes,
 )
 from clinosim.modules.triage.engine import ed_arrival
@@ -803,9 +804,16 @@ def _bb_procedures(ctx: BundleContext) -> list[dict]:
                 proc = dict(proc)
                 proc["primary_surgeon_id"] = _att
         _enriched.append(proc)
+    _proc_ranks = procedure_occurrences(_enriched, ctx.patient_id)
     out = [
         _build_procedure(
-            proc, ctx.patient_id, i, ctx.country, record=ctx.record, attribution=encounter_attribution(ctx)
+            proc,
+            ctx.patient_id,
+            i,
+            ctx.country,
+            record=ctx.record,
+            attribution=encounter_attribution(ctx),
+            occurrence=_proc_ranks[i],
         )
         for i, proc in enumerate(_enriched)
     ]

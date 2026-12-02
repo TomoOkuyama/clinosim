@@ -51,7 +51,7 @@ from clinosim.modules.population.condition_mutex import (
 #   - encounter-primary: ``{encounter_id}-primary`` (or ``{patient_id}-primary``
 #     when the encounter is missing an id — fallback used by outpatient /
 #     partial-record paths).
-#   - chronic: ``chronic-{patient_id}-{idx:02d}`` (patient-scoped so
+#   - chronic: ``chronic-{patient_id}-{ICD code}`` (patient-scoped so
 #     duplicated per-encounter emits collapse via the write() dedup).
 #
 # PUBLIC constants so downstream readers (Encounter.diagnosis[] walkers,
@@ -74,7 +74,8 @@ def _resolve_condition_id(structural_key: str) -> str:
     Structural keys (pre-#854 id body without ``cond-`` prefix):
     - encounter-primary: ``{encounter_id}-primary`` (or
       ``{patient_id}-primary`` when the encounter has no id).
-    - chronic problem-list: ``chronic-{patient_id}-{idx:02d}``.
+    - chronic problem-list: ``chronic-{patient_id}-{ICD code}`` (``-n{rank}``
+      for the second and later entries of the same code; Issue #4392).
 
     Every cross-reference reader either funnels through
     :func:`primary_condition_ref` / :func:`primary_condition_ref_from_codes`
@@ -93,9 +94,25 @@ def encounter_primary_condition_key(patient_id: str, encounter_id: str) -> str:
     return f"{patient_id}-primary"
 
 
-def chronic_condition_key(patient_id: str, idx: int) -> str:
-    """Structural key for the ``idx``-th chronic-condition list entry."""
-    return f"chronic-{patient_id}-{idx:02d}"
+def chronic_condition_key(patient_id: str, code: str, rank: int = 0) -> str:
+    """Structural key for a chronic-condition list entry: ``chronic-{patient}-{ICD code}``.
+
+    ``rank`` is the entry's rank among those of the same code (0 for the first,
+    which adds no suffix); neither depends on the entry's position among the
+    patient's other chronic conditions (Issue #4392).
+    """
+    key = f"chronic-{patient_id}-{code}"
+    return f"{key}-n{rank}" if rank else key
+
+
+def chronic_condition_ranks(codes: list[str]) -> list[int]:
+    """Rank of each chronic-condition code among the entries of the same code."""
+    seen: dict[str, int] = {}
+    ranks: list[int] = []
+    for code in codes:
+        ranks.append(seen.get(code, 0))
+        seen[code] = ranks[-1] + 1
+    return ranks
 
 
 def encounter_admission_condition_key(patient_id: str, encounter_id: str) -> str:
@@ -117,9 +134,19 @@ def encounter_primary_condition_id(patient_id: str, encounter_id: str) -> str:
     return _resolve_condition_id(encounter_primary_condition_key(patient_id, encounter_id))
 
 
-def chronic_condition_id(patient_id: str, idx: int) -> str:
-    """Return the opaque Condition.id for the ``idx``-th chronic condition."""
-    return _resolve_condition_id(chronic_condition_key(patient_id, idx))
+def chronic_condition_id(patient_id: str, code: str, rank: int = 0) -> str:
+    """Return the opaque Condition.id for a chronic condition of ``code``."""
+    return _resolve_condition_id(chronic_condition_key(patient_id, code, rank))
+
+
+def chronic_condition_ids(patient_id: str, codes: list[str]) -> list[str]:
+    """The opaque Condition.id of every entry of the patient's chronic-condition code list.
+
+    The one place a list position is turned into an id: the entry's id follows
+    its code and its rank among the same code, so it survives another entry being
+    added or removed (Issue #4392).
+    """
+    return [chronic_condition_id(patient_id, c, r) for c, r in zip(codes, chronic_condition_ranks(codes))]
 
 
 def encounter_admission_condition_id(patient_id: str, encounter_id: str) -> str:
@@ -252,14 +279,18 @@ def primary_merges_into_chronic(primary_dx_code: str, chronic_condition_codes: l
     return _matching_chronic_index(primary_dx_code or "", [c for c in (chronic_condition_codes or []) if c]) is not None
 
 
+def _chronic_codes_of(record: dict) -> list[str]:
+    """The ICD codes of ``patient.chronic_conditions``, in list order."""
+    chronics = (record.get("patient") or {}).get("chronic_conditions", []) or []
+    return [str(chronic if isinstance(chronic, str) else (_o(chronic, "code", "") or "")) for chronic in chronics]
+
+
 def _chronic_index_for_primary(record: dict, primary_dx_code: str) -> int | None:
     """Return the 0-based index into `patient.chronic_conditions` that the
     primary diagnosis merges into (exact code, else same ICD base). None if no
     match.
     """
-    chronics = (record.get("patient") or {}).get("chronic_conditions", []) or []
-    codes = [str(chronic if isinstance(chronic, str) else (_o(chronic, "code", "") or "")) for chronic in chronics]
-    return _matching_chronic_index(primary_dx_code, codes)
+    return _matching_chronic_index(primary_dx_code, _chronic_codes_of(record))
 
 
 def primary_condition_ref(record: dict, patient_id: str, encounter_id: str) -> str:
@@ -277,7 +308,7 @@ def primary_condition_ref(record: dict, patient_id: str, encounter_id: str) -> s
     dx_code = dx.get("discharge_diagnosis_code") or dx.get("admission_diagnosis_code", "") or ""
     idx = _chronic_index_for_primary(record, str(dx_code))
     if idx is not None:
-        return chronic_condition_id(patient_id, idx)
+        return chronic_condition_ids(patient_id, _chronic_codes_of(record))[idx]
     return encounter_primary_condition_id(patient_id, encounter_id)
 
 
@@ -292,13 +323,13 @@ def primary_condition_ref_from_codes(
     builder, encounter-scoped procedure/order builders).
 
     Same rule: match encounter dx base against chronic bases; on match
-    return `cond-chronic-{patient}-{i:02d}` (i = index in the passed
-    chronic list), else return `cond-{enc}-primary`.
+    return `cond-chronic-{patient}-{code}` (the id of the matched
+    entry of the passed chronic list), else return `cond-{enc}-primary`.
     """
     if chronic_condition_codes:
         idx = _matching_chronic_index(str(primary_dx_code or ""), [str(c or "") for c in chronic_condition_codes])
         if idx is not None:
-            return chronic_condition_id(patient_id, idx)
+            return chronic_condition_ids(patient_id, [str(c or "") for c in chronic_condition_codes])[idx]
     return encounter_primary_condition_id(patient_id, encounter_id)
 
 

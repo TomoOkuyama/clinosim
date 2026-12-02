@@ -113,16 +113,14 @@ def test_build_procedure_structural_key_without_encounter_id_falls_back_to_base_
     assert structural[0]["value"] == "PROC-POP-000003-002"
 
 
-def test_build_procedure_structural_key_uses_index_when_procedure_id_missing() -> None:
-    """When procedure_id is empty, base_pid defaults to `proc-{patient_id}-{index:03d}`."""
-    resource = _build_procedure(_cif_proc(procedure_id="__empty__"), patient_id="POP-000003", index=7, country="US")
-    # procedure_id="__empty__" is truthy; test the empty-string case explicitly
+def test_build_procedure_structural_key_uses_code_and_start_when_procedure_id_missing() -> None:
+    """When procedure_id is empty, the key is `{encounter}-{code}-{start time}`, not the list index (Issue #4392)."""
     proc = _cif_proc()
     proc["procedure_id"] = ""
     resource = _build_procedure(proc, patient_id="POP-000003", index=7, country="US")
     idents = resource["identifier"]
     structural = [i for i in idents if i.get("system") == PROCEDURE_KEY_SYSTEM]
-    assert structural[0]["value"] == "ENC-POP-000003-635459597438-proc-POP-000003-007"
+    assert structural[0]["value"] == "ENC-POP-000003-635459597438-cholecystectomy-20260615T090000"
 
 
 def test_build_procedure_same_key_reproduces_same_id() -> None:

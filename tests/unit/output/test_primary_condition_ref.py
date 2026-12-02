@@ -37,19 +37,19 @@ def _record(dx: str, chronic_codes: list[str] | None = None) -> dict:
 
 def test_chronic_primary_resolves_to_chronic_id() -> None:
     """Encounter dx `I10` matches chronic `I10` at index 0 → chronic id."""
-    assert primary_condition_ref(_record("I10", ["I10", "E11"]), "PAT", "ENC-1") == chronic_condition_id("PAT", 0)
+    assert primary_condition_ref(_record("I10", ["I10", "E11"]), "PAT", "ENC-1") == chronic_condition_id("PAT", "I10")
     # Chronic at index 1
-    assert primary_condition_ref(_record("E11.9", ["I10", "E11"]), "PAT", "ENC-1") == chronic_condition_id("PAT", 1)
+    assert primary_condition_ref(_record("E11.9", ["I10", "E11"]), "PAT", "ENC-1") == chronic_condition_id("PAT", "E11")
 
 
 def test_specific_dx_matches_base_chronic() -> None:
     """Encounter dx `I50.9` matches chronic `I50` (base I50) → chronic id."""
-    assert primary_condition_ref(_record("I50.9", ["I50"]), "PAT", "ENC-HF") == chronic_condition_id("PAT", 0)
+    assert primary_condition_ref(_record("I50.9", ["I50"]), "PAT", "ENC-HF") == chronic_condition_id("PAT", "I50")
 
 
 def test_base_chronic_matches_specific_dx() -> None:
     """Encounter dx `I50` matches chronic `I50.9` (base I50) → chronic id."""
-    assert primary_condition_ref(_record("I50", ["I50.9"]), "PAT", "ENC-HF") == chronic_condition_id("PAT", 0)
+    assert primary_condition_ref(_record("I50", ["I50.9"]), "PAT", "ENC-HF") == chronic_condition_id("PAT", "I50.9")
 
 
 def test_no_chronic_match_returns_encounter_scoped_id() -> None:
@@ -75,7 +75,7 @@ def test_admission_dx_fallback_when_discharge_missing() -> None:
         "clinical_diagnosis": {"admission_diagnosis_code": "E11.9"},
         "patient": {"chronic_conditions": [{"code": "E11"}]},
     }
-    assert primary_condition_ref(record, "PAT", "ENC-1") == chronic_condition_id("PAT", 0)
+    assert primary_condition_ref(record, "PAT", "ENC-1") == chronic_condition_id("PAT", "E11")
 
 
 def test_is_chronic_primary_bool_predicate() -> None:
@@ -90,7 +90,7 @@ def test_from_codes_variant_matches_full_record_variant() -> None:
     rec = _record("I50.9", ["I50"])
     from_full = primary_condition_ref(rec, "PAT", "ENC-1")
     from_codes = primary_condition_ref_from_codes("I50.9", ["I50"], "PAT", "ENC-1")
-    assert from_full == from_codes == chronic_condition_id("PAT", 0)
+    assert from_full == from_codes == chronic_condition_id("PAT", "I50")
 
 
 def test_from_codes_variant_handles_none_and_empty() -> None:
@@ -159,4 +159,4 @@ def test_string_chronic_entry() -> None:
         "clinical_diagnosis": {"discharge_diagnosis_code": "I10"},
         "patient": {"chronic_conditions": ["I10", "E11"]},
     }
-    assert primary_condition_ref(record, "PAT", "ENC-1") == chronic_condition_id("PAT", 0)
+    assert primary_condition_ref(record, "PAT", "ENC-1") == chronic_condition_id("PAT", "I10")

@@ -1,5 +1,6 @@
 """Unit tests for ServiceRequest FHIR builder (PR1)."""
 
+import hashlib
 from datetime import datetime
 
 from clinosim.modules.output.fhir_r4.labs.service_request import (
@@ -51,16 +52,17 @@ def test_order_to_sr_id_standalone():
 
 
 def test_order_to_sr_id_panel():
-    """Panel Order → sr-{enc}-{panel_key}-{N}, N is encounter-scoped index."""
+    """Panel Order -> sr-{enc}-{panel_key}-{hash of the sorted member order ids}."""
     t = datetime(2026, 6, 29, 8, 5)
     orders = [_make_order(order_id=f"O{i}", panel_key="CBC", encounter_id="enc1", ordered_datetime=t) for i in range(4)]
     counter = build_panel_counter(orders)
+    digest = hashlib.sha256(b"O0|O1|O2|O3").hexdigest()[:12]
     for o in orders:
-        assert order_to_sr_id(o, counter) == _resolve_service_request_id("enc1-CBC-1")
+        assert order_to_sr_id(o, counter) == _resolve_service_request_id(f"enc1-CBC-{digest}")
 
 
-def test_panel_counter_increments_per_panel_instance():
-    """Same panel ordered twice in same encounter → counter 1, 2."""
+def test_panel_instances_are_told_apart_by_their_members():
+    """Same panel ordered twice in the same encounter -> two instances, two ids."""
     t1 = datetime(2026, 6, 29, 8, 5)
     t2 = datetime(2026, 7, 2, 8, 5)  # day 3
     orders = [
@@ -69,16 +71,13 @@ def test_panel_counter_increments_per_panel_instance():
         _make_order(order_id=f"O{i + 10}", panel_key="CBC", encounter_id="enc1", ordered_datetime=t2) for i in range(4)
     ]
     counter = build_panel_counter(orders)
-    # First instance (t1) = 1, second (t2) = 2
-    assert counter[("enc1", "CBC", t1)] == 1
-    assert counter[("enc1", "CBC", t2)] == 2
-    assert order_to_sr_id(orders[0], counter) == _resolve_service_request_id("enc1-CBC-1")
-    assert order_to_sr_id(orders[4], counter) == _resolve_service_request_id("enc1-CBC-2")
+    assert counter[("enc1", "CBC", t1)] == ("O0", "O1", "O2", "O3")
+    assert counter[("enc1", "CBC", t2)] == ("O10", "O11", "O12", "O13")
+    assert order_to_sr_id(orders[0], counter) != order_to_sr_id(orders[4], counter)
 
 
 def test_build_panel_counter_input_order_independent():
-    """build_panel_counter sorts internally; counter result is the same
-    regardless of input list ordering."""
+    """The panel members do not depend on the input list ordering."""
     t1 = datetime(2026, 6, 29, 8, 5)
     t2 = datetime(2026, 7, 2, 8, 5)
     orders_chronological = [
@@ -86,14 +85,8 @@ def test_build_panel_counter_input_order_independent():
     ] + [
         _make_order(order_id=f"O{i + 10}", panel_key="CBC", encounter_id="enc1", ordered_datetime=t2) for i in range(4)
     ]
-    # Reverse the input
     orders_reversed = list(reversed(orders_chronological))
-    counter_chrono = build_panel_counter(orders_chronological)
-    counter_reversed = build_panel_counter(orders_reversed)
-    assert counter_chrono == counter_reversed
-    # Both must assign the same N to the t1 and t2 panel instances
-    assert counter_chrono[("enc1", "CBC", t1)] == 1
-    assert counter_chrono[("enc1", "CBC", t2)] == 2
+    assert build_panel_counter(orders_chronological) == build_panel_counter(orders_reversed)
 
 
 def test_aggregate_panel_status_all_resulted():
@@ -182,7 +175,7 @@ def test_bb_service_requests_panel_emits_single_sr():
     assert len(resources) == 1
     sr = resources[0]
     assert sr["resourceType"] == "ServiceRequest"
-    assert sr["id"] == _resolve_service_request_id("enc1-CBC-1")
+    assert sr["id"] == _resolve_service_request_id(f"enc1-CBC-{hashlib.sha256(b'O0|O1|O2|O3').hexdigest()[:12]}")
     assert sr["intent"] == "order"
     assert sr["code"]["text"] == "Complete blood count (hemogram) panel - Blood by Automated count"  # Issue #2632
     assert sr["code"]["coding"][0]["code"] == "58410-2"  # CBC LOINC panel code
@@ -302,7 +295,9 @@ def test_bb_service_requests_dict_input_panel():
     resources = _bb_service_requests(ctx)
     assert len(resources) == 1
     assert resources[0]["resourceType"] == "ServiceRequest"
-    assert resources[0]["id"] == _resolve_service_request_id("enc1-CBC-1")
+    assert resources[0]["id"] == _resolve_service_request_id(
+        f"enc1-CBC-{hashlib.sha256(b'O0|O1|O2|O3').hexdigest()[:12]}"
+    )
     assert resources[0]["code"]["text"] == "Complete blood count (hemogram) panel - Blood by Automated count"
 
 
