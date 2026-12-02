@@ -1003,6 +1003,29 @@ def _stay_diagnosis_code(record: Any) -> str:
     return str(_o(_o(record, "clinical_diagnosis", None), "admission_diagnosis_code", "") or "")
 
 
+def _drop_reports_after_death(record: Any, orders: list, studies: list[ImagingStudyRecord]) -> None:
+    """Issue #4448: no imaging report is issued after the patient died.
+
+    A study started shortly before an in-hospital death (an archetype work-up
+    ordered at the death time) would be read after it. The terminal-course rule
+    (``drop_reports_after_death``) removes such a study with its report and
+    cancels its order. Runs after the record's draws; draws nothing. Counts
+    ``imaging.report.after_death.dropped``."""
+    from clinosim.modules.clinical_course.terminal_course import drop_reports_after_death, record_death_time
+
+    death = record_death_time(record)
+    if death is None:
+        return
+    drop_reports_after_death(
+        orders,
+        studies,
+        death,
+        reported_at=lambda s: s.report.issued_datetime if s.report is not None else None,
+        order_id=lambda s: s.order_id,
+        counter="imaging.report.after_death.dropped",
+    )
+
+
 def imaging_enricher(ctx: Any) -> None:
     """POST_ENCOUNTER enricher: Order(IMAGING) → ImagingStudyRecord in extensions['imaging'].
 
@@ -1302,6 +1325,7 @@ def imaging_enricher(ctx: Any) -> None:
         # Back to the order list's numbering (a stable sort: the processed order
         # is kept for equal numbers).
         studies[n_before:] = sorted(studies[n_before:], key=lambda st: listed_at[id(st)])
+        _drop_reports_after_death(record, orders, studies)
 
         # Write back — create extensions dict on SimpleNamespace stubs if absent.
         extensions = _o(record, "extensions", None)

@@ -192,6 +192,31 @@ def enrich_hai(ctx) -> None:
             append_hai_culture(rec, ev, specimens_cfg[hai_type], onset_date, antibiogram_cfg, rng)
         if hai_events:
             get_or_create_container(rec, "extensions", dict)["hai"] = hai_events
+            drop_hai_cultures_after_death(rec)
+
+
+def drop_hai_cultures_after_death(rec) -> None:
+    """Issue #4448: no HAI culture is reported after the patient died.
+
+    The culture is reported two days after the onset, so an infection that
+    starts less than two days before an in-hospital death would be reported
+    after it. The terminal-course rule (``drop_reports_after_death``) removes
+    such a culture and cancels its order (``hai_culture_order_id``). The
+    infection itself, its onset before the death, stays. Runs after the
+    record's draws; draws nothing. Counts ``hai.culture.after_death.dropped``."""
+    from clinosim.modules.clinical_course.terminal_course import drop_reports_after_death, record_death_time
+
+    death = record_death_time(rec)
+    if death is None:
+        return
+    drop_reports_after_death(
+        _get(rec, "orders", None) or [],
+        get_or_create_container(rec, "microbiology", list),
+        death,
+        reported_at=lambda m: m.reported_datetime if m.hai_event_id else None,
+        order_id=lambda m: hai_culture_order_id(m.encounter_id, m.hai_event_id),
+        counter="hai.culture.after_death.dropped",
+    )
 
 
 def append_hai_culture(

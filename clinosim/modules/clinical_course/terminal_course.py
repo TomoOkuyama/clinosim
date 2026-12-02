@@ -17,9 +17,11 @@ draws of every other patient and of this stay are unchanged.
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from copy import deepcopy
 from dataclasses import replace
 from datetime import datetime, timedelta
+from typing import Any, TypeVar
 
 from clinosim import determinism
 from clinosim.fired_counters import count
@@ -200,6 +202,54 @@ def drop_results_after_death(orders: list[Order], lab_results: list[OrderResult]
     for order in orders:
         if order.result is not None and id(order.result) in late:
             order.result = None
+            order.status = OrderStatus.CANCELLED
+
+
+_Report = TypeVar("_Report")
+
+
+def record_death_time(record: Any) -> datetime | None:
+    """Issue #4448: the time of the death a record's stay ended in, for the
+    enrichers that run after the stay: ``patient.death_datetime`` of a record
+    marked ``deceased`` (the time the inpatient simulator records, Issue #2984),
+    else None. Attribute or key access, so a test's plain namespace works."""
+
+    def get(obj: Any, key: str) -> Any:
+        return obj.get(key) if isinstance(obj, dict) else getattr(obj, key, None)
+
+    if not get(record, "deceased"):
+        return None
+    patient = get(record, "patient")
+    death = get(patient, "death_datetime") if patient is not None else None
+    return death if isinstance(death, datetime) else None
+
+
+def drop_reports_after_death(
+    orders: list[Order],
+    reports: list[_Report],
+    death_time: datetime,
+    *,
+    reported_at: Callable[[_Report], datetime | None],
+    order_id: Callable[[_Report], str],
+    counter: str,
+) -> None:
+    """Issue #4448: a report due after the patient died is not issued.
+
+    The rule of ``drop_results_after_death`` for the reported results an
+    enricher makes after the stay (the culture of a hospital-acquired
+    infection, the report of an imaging study): a report whose time
+    (``reported_at``) is after ``death_time`` is removed from ``reports`` and
+    the order it answers (``order_id``) is cancelled. A report at the death or
+    without a time is kept. Draws nothing: run after the producer's draws, so
+    no stream moves. Counts ``counter`` per removed report."""
+    late = [r for r in reports if (at := reported_at(r)) is not None and at > death_time]
+    if not late:
+        return
+    count(counter, len(late))
+    cancelled = {order_id(r) for r in late}
+    reports[:] = [r for r in reports if not any(r is x for x in late)]
+    for order in orders:
+        if order.order_id in cancelled:
             order.status = OrderStatus.CANCELLED
 
 
