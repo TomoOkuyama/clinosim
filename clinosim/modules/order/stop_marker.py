@@ -180,8 +180,9 @@ def stop_marker_order(
             the marker when it places one (Issue #4299).
         stop_reason: a key of :data:`STOP_REASONS`.
         stop_action: the complication stop action that writes the marker
-            (Issue #4337, ``Order.stop_action``; not written to CIF), ``""``
-            for every other writer.
+            (Issue #4337, ``Order.stop_action``; not written to CIF), or that an
+            archetype's stop names (Issue #4429, ``stop_action`` beside the
+            ``stop`` list), ``""`` for every other writer.
 
     Raises:
         TypeError: ``stops_order_id`` is not a string.

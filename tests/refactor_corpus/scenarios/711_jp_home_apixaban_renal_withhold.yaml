@@ -4,11 +4,15 @@
 # apixaban at home and his creatinine clearance at discharge is below
 # 15 mL/min, at which the apixaban package insert contraindicates the drug
 # (2.4, 9.2.1), so it is left off with the documented renal hold (rule
-# discharge-renal-withhold) and no other anticoagulant (seed 42).
+# discharge-renal-withhold) and no other anticoagulant (seed 42). The course
+# is pinned (Issue #4429): the drawn one of FORCED-0002 was the sudden decline,
+# whose hold of the home apixaban for the hemorrhagic transformation is kept at
+# discharge before the renal rule reads it.
 id: jp_home_apixaban_renal_withhold
 countries: [JP]
 disease: cerebral_infarction
 count: 2
+archetype: smooth_recovery
 patient: {age: 95, sex: M, chronic_conditions: [N18.5, I48]}
 expect:
   JP:

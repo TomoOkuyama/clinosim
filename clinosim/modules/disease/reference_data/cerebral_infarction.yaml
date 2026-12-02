@@ -817,7 +817,7 @@ course_archetypes:
 
   sudden_deterioration:
     probability: 0.031
-    description: "Sudden worsening from hemorrhagic transformation or recurrent stroke"
+    description: "Sudden worsening from hemorrhagic transformation"
     trajectory:
       perfusion_status: {0: -0.03, 1: 0.02, 2: -0.25, 3: -0.05, 5: 0.03, 7: 0.03, 10: 0.02, 14: 0.01, 21: 0.01, 28: 0.00}
       inflammation_level: {0: 0.02, 1: -0.01, 2: 0.15, 3: 0.05, 5: -0.03, 7: -0.03, 10: -0.02, 14: -0.01, 21: -0.01, 28: 0.00}
@@ -830,6 +830,17 @@ course_archetypes:
     treatment_modifications:
       day_2:
         stop: ["Aspirin", "Clopidogrel", "Apixaban", "Edoxaban", "Warfarin"]
+        # Issue #4429: this decline is modelled as the hemorrhagic
+        # transformation. Its day-2 workup and consult are a bleed's (stat head
+        # CT, PT/INR, aPTT, fibrinogen, type and screen, the neurosurgical
+        # consult for the hemorrhagic transformation) and it stops the
+        # antiplatelets too, which a recurrent ischemic stroke would not. The
+        # stop is therefore the `hold_antithrombotics` action of the hemorrhagic
+        # transformation complication (`complication_actions.yaml`): its markers
+        # carry the action, so the discharge keeps a home anticoagulant or
+        # antiplatelet held for the intracranial bleed (Issue #4337) instead of
+        # continuing it.
+        stop_action: hold_antithrombotics
         action: "icu_transfer"
         evaluate: "neurosurgery_consult_for_hemorrhagic_transformation"
     triggers:

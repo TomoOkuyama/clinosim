@@ -860,9 +860,10 @@ def _running_order_ids(orders: list[Order]) -> frozenset[str]:
 def held_antithrombotics(orders: Iterable[Order]) -> list[str]:
     """The anticoagulants and antiplatelets a bleed complication held in the
     stay and that no order gives again by its end (Issue #4294): the drug of each
-    stop marker whose typed reason is ``complication_hold`` (a bleed, Issue
-    #4180) and that names the order it stopped, an oral order (a discharge
-    prescription is oral only: an in-hospital heparin or enoxaparin infusion or
+    stop marker that holds for a bleed (:func:`is_hold_marker`: the typed reason
+    ``complication_hold``, Issue #4180, or an archetype's stop that names such a
+    stop action, Issue #4429) and that names the order it stopped, an oral
+    order (a discharge prescription is oral only: an in-hospital heparin or enoxaparin infusion or
     injection is not a drug to restart at home) or a complication's treatment
     (its anticoagulation would have continued at discharge, Issue #3864), of the
     classes of the
@@ -887,8 +888,7 @@ def held_antithrombotics(orders: Iterable[Order]) -> list[str]:
         if (
             o.order_type == OrderType.MEDICATION
             and o.status == OrderStatus.PLACED
-            and is_stop_marker(o)
-            and o.stop_reason == STOP_REASON_COMPLICATION_HOLD
+            and is_hold_marker(o)
             and o.stops_order_id in readable
             and classes & set(drug_classes(o.drug_id or name))
             and drug_key(o.drug_id or name) not in running
@@ -909,11 +909,28 @@ def stop_action_of_marker(order: Order) -> str | None:
     return order.stop_action
 
 
+def is_hold_marker(order: Order) -> bool:
+    """Whether ``order`` is a stop marker that holds its drug for a bleed: its typed
+    reason is ``complication_hold`` (Issue #4180), or it names a stop action whose
+    markers hold (Issue #4429: an archetype's stop that is a complication's
+    ``hold_antithrombotics``, the sudden decline of a cerebral infarction, keeps its
+    ``archetype_switch`` reason and carries the action). Draws nothing."""
+    if not is_stop_marker(order):
+        return False
+    if order.stop_reason == STOP_REASON_COMPLICATION_HOLD:
+        return True
+    action = stop_action_of_marker(order)
+    return action is not None and complication_action_rules().stop_actions[action].stop_reason == (
+        STOP_REASON_COMPLICATION_HOLD
+    )
+
+
 def discharge_held_antithrombotics(orders: Iterable[Order]) -> list[tuple[str, str]]:
     """``(drug, reason phrase)`` of each antithrombotic of ``held_antithrombotics``
-    whose hold is kept at discharge (Issue #4337): a ``complication_hold`` stop
-    marker of a stop action that declares a ``discharge_hold`` (the intracranial
-    bleed's ``hold_antithrombotics``) held it; the phrase is that
+    whose hold is kept at discharge (Issue #4337): a hold marker
+    (:func:`is_hold_marker`, an archetype's stop included, Issue #4429) of a
+    stop action that declares a ``discharge_hold`` (the intracranial bleed's
+    ``hold_antithrombotics``) held it; the phrase is that
     ``discharge_hold``. The discharge prescription leaves such a home medication
     off instead of resuming it. In the order of ``held_antithrombotics``; draws
     nothing."""
@@ -923,7 +940,7 @@ def discharge_held_antithrombotics(orders: Iterable[Order]) -> list[tuple[str, s
     stops = complication_action_rules().stop_actions
     reasons: dict[str, str] = {}
     for o in orders:
-        if o.order_type != OrderType.MEDICATION or o.stop_reason != STOP_REASON_COMPLICATION_HOLD:
+        if o.order_type != OrderType.MEDICATION or not is_hold_marker(o):
             continue
         action = stop_action_of_marker(o)
         reason = stops[action].discharge_hold if action is not None else None
