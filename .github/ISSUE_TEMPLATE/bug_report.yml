@@ -15,6 +15,20 @@ body:
         stop here and follow [SECURITY.md](https://github.com/TomoOkuyama/clinosim/blob/master/SECURITY.md)
         instead — please do not describe the vulnerability publicly.
 
+  - type: dropdown
+    id: severity
+    attributes:
+      label: Severity
+      description: "How wrong the generated record is, as defined in docs/development/issue-severity.md. Leave it as a best guess; the maintainers may change it."
+      options:
+        - "Critical: harmful care or an impossible sequence of events"
+        - "High: a clinical contradiction a clinician sees at once, or most records of a common path"
+        - "Medium: plausible but less realistic than practice or a source"
+        - "Low: no visible effect on the output"
+        - "Not sure"
+    validations:
+      required: false
+
   - type: textarea
     id: what-happened
     attributes:
