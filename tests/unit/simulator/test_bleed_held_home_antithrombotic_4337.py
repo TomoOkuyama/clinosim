@@ -29,10 +29,12 @@ from clinosim.modules.clinical_course.complication_actions import (
     discharge_held_antithrombotics,
     stop_action_of_marker,
 )
+from clinosim.modules.clinical_course.complication_handlers.stop_orders import complication_stop_orders
 from clinosim.modules.disease.discharge_holds import resumption_due
 from clinosim.modules.disease.protocol import load_disease_protocol
 from clinosim.modules.document.narrative.context import build_prior_safety_holds
-from clinosim.modules.order.stop_marker import STOP_REASON_COMPLICATION_HOLD, stop_marker_order
+from clinosim.modules.order.stop_marker import STOP_REASON_COMPLICATION_HOLD
+from clinosim.modules.output.cif_writer import cif_record_dict
 from clinosim.simulator.discharge_rx import _log_discharge_hold, build_discharge_rx
 from clinosim.simulator.helpers import _deactivate_to_layer1
 from clinosim.types.complication_discharge import ComplicationDischargeEffects
@@ -40,6 +42,7 @@ from clinosim.types.encounter import Encounter, EncounterType, Order, OrderStatu
 from clinosim.types.output import CIFPatientRecord
 from clinosim.types.patient import BLEED_HOLD_REASON, HomeMedication, PatientProfile
 from clinosim.types.population import PersonRecord
+from tests.unit.modules.clinical_course.test_complication_stop_orders_4184 import _FakeContext
 
 pytestmark = pytest.mark.unit
 
@@ -47,7 +50,6 @@ _ADMIT = datetime(2024, 6, 15, 14, 0)
 _ONSET = datetime(2024, 6, 19, 13, 0)
 _DISCHARGE = datetime(2024, 6, 22, 11, 0)
 _REASON_KEY = "intracranial_hemorrhage_during_stay"
-_COMPLICATION = "hemorrhagic transformation"
 
 
 def _order(order_id: str, name: str, drug_id: str) -> Order:
@@ -63,24 +65,10 @@ def _order(order_id: str, name: str, drug_id: str) -> Order:
     )
 
 
-def _marker(stopped: Order, action: str) -> Order:
-    """The stop marker ``action`` writes for ``stopped`` (its intent text, as
-    ``complication_stop_orders`` writes it)."""
-    intent = complication_action_rules().stop_actions[action].intent
-    return stop_marker_order(
-        stopped.display_name,
-        stops_order_id=stopped.order_id,
-        stop_reason=STOP_REASON_COMPLICATION_HOLD,
-        encounter_id="E1",
-        day=4,
-        label="0",
-        patient_id="P1",
-        ordered_datetime=_ONSET,
-        urgency="urgent",
-        clinical_intent=t(f"order_intent.{intent}", "en", day=4, complication=_COMPLICATION),
-        clinical_intent_ja=t(f"order_intent.{intent}", "ja", day=4, complication="出血性変化"),
-        id_drug=stopped.drug_id,
-    )
+def _markers(orders: list[Order], action: str) -> list[Order]:
+    """The stop markers ``action`` writes for the running ``orders`` (the real writer)."""
+    ctx = _FakeContext(orders=list(orders), country="us")
+    return complication_stop_orders(ctx, 4, "hemorrhagic_transformation", action, _ONSET)
 
 
 # --- the decision per hold action (complication_actions.yaml) ---
@@ -96,19 +84,36 @@ def test_only_the_intracranial_hold_declares_a_discharge_hold() -> None:
 
 
 def test_a_marker_names_the_stop_action_that_wrote_it() -> None:
+    """Read from the marker's structured field, not from its intent text."""
     warfarin = _order("ORD-E1-ADM-M01", "Warfarin", "warfarin")
-    assert stop_action_of_marker(_marker(warfarin, "hold_antithrombotics")) == "hold_antithrombotics"
-    assert stop_action_of_marker(_marker(warfarin, "hold_anticoagulation")) == "hold_anticoagulation"
+    (held,) = _markers([warfarin], "hold_antithrombotics")
+    assert held.stop_action == "hold_antithrombotics"
+    assert stop_action_of_marker(held) == "hold_antithrombotics"
+    assert stop_action_of_marker(dataclasses.replace(held, clinical_intent="reworded")) == "hold_antithrombotics"
+    (other,) = _markers([warfarin], "hold_anticoagulation")
+    assert stop_action_of_marker(other) == "hold_anticoagulation"
     assert stop_action_of_marker(warfarin) is None, "not a stop marker"
+    assert stop_action_of_marker(dataclasses.replace(held, stop_action="")) is None, "a marker of no stop action"
 
 
 def test_the_drugs_an_intracranial_hold_keeps_off_the_discharge() -> None:
     warfarin = _order("ORD-E1-ADM-M01", "Warfarin", "warfarin")
     aspirin = _order("ORD-E1-ADM-M02", "Aspirin", "aspirin")
-    held = [warfarin, aspirin, _marker(warfarin, "hold_antithrombotics"), _marker(aspirin, "hold_antithrombotics")]
+    held = [warfarin, aspirin, *_markers([warfarin, aspirin], "hold_antithrombotics")]
     assert discharge_held_antithrombotics(held) == [("Warfarin", _REASON_KEY), ("Aspirin", _REASON_KEY)]
-    other_bleed = [warfarin, _marker(warfarin, "hold_anticoagulation")]
+    other_bleed = [warfarin, *_markers([warfarin], "hold_anticoagulation")]
     assert discharge_held_antithrombotics(other_bleed) == []
+
+
+def test_the_stop_action_is_not_written_to_cif() -> None:
+    """Simulator-internal: the CIF record of a marker has no ``stop_action`` key."""
+    warfarin = _order("ORD-E1-ADM-M01", "Warfarin", "warfarin")
+    record = CIFPatientRecord(
+        patient=PatientProfile(patient_id="P1"), orders=[warfarin, *_markers([warfarin], "hold_antithrombotics")]
+    )
+    orders = cif_record_dict(record)["orders"]
+    assert len(orders) == 2 and all("stop_action" not in o for o in orders)
+    assert orders[1]["stop_reason"] == STOP_REASON_COMPLICATION_HOLD, "the CIF stop fields are kept"
 
 
 # --- the discharge prescription ---

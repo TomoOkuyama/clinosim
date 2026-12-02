@@ -161,6 +161,7 @@ def stop_marker_order(
     clinical_intent: str,
     clinical_intent_ja: str,
     id_drug: str = "",
+    stop_action: str = "",
 ) -> Order:
     """The stop marker of ``drug_name``: a placed medication ``Order`` named
     ``DISCONTINUE: <drug_name>`` (:func:`make_stop_marker`) with the id
@@ -178,6 +179,9 @@ def stop_marker_order(
             order the prophylaxis enricher places after the loop and names on
             the marker when it places one (Issue #4299).
         stop_reason: a key of :data:`STOP_REASONS`.
+        stop_action: the complication stop action that writes the marker
+            (Issue #4337, ``Order.stop_action``; not written to CIF), ``""``
+            for every other writer.
 
     Raises:
         TypeError: ``stops_order_id`` is not a string.
@@ -205,6 +209,7 @@ def stop_marker_order(
         status=OrderStatus.PLACED,
         stops_order_id=stops_order_id,
         stop_reason=stop_reason,
+        stop_action=stop_action,
     )
 
 
