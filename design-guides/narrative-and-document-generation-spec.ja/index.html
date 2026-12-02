@@ -2769,6 +2769,11 @@
 <td><code>modules/document/engine.py::_clinical_impression_records</code>、<code>narrative/_narrative_utils.py::encounter_open</code>、<code>narrative/_extra_context_builder.py::_build_extra_context</code>、<code>narrative/renderers/_composers.py::pick_stable_progress_phrase</code></td>
 <td><code>tests/unit/modules/document/test_open_stay_no_planned_length_4343.py</code></td>
 </tr>
+<tr>
+<td>実行中の薬剤の腎機能による用量の変更 (Issue #4316: 理由 <code>renal_dose_change</code> の中止マーカーと置き換えオーダー) は用法の変更であって中止ではない: 日々の経過記録はそのマーカーを中止として読まず (<code>drug_stop_status</code>)、薬剤を「薬物療法継続」に、記録の時点で有効な用法の名前 (置き換えオーダーの名前、Issue #4341。止めたオーダーのその期間の最初の投与の名前ではない) で残し、変更を出した期間の記録では「薬物療法継続」の行の後に、薬剤・新しい用法・決めたときのクリアランスを書く (「腎機能に応じた用量変更: ピペラシリン/タゾバクタム 2.25g 6時間毎 (CCr 15 mL/分)。」、英語は "Dose changed for renal function: Piperacillin/Tazobactam 2.25g q6h (CrCl 15 mL/min)."、用法は <code>localize_dose_text</code> を通す)。後の記録では繰り返さない。中止の反映は置き換えたオーダーについて「中止」の安全記録を残さないので、中止の行も書かない。</td>
+<td><code>modules/document/narrative/_medication_plan.py</code> (<code>renal_dose_changes_in_period</code>、<code>drug_stop_status</code>)、<code>renderers/_composers.py::compose_progress_plan_from_state</code>。文言 <code>progress.meds_renal_dose_changed</code>、<code>progress.renal_dose_change_item</code></td>
+<td><code>tests/unit/modules/document/narrative/test_renal_dose_change_note_4316.py</code></td>
+</tr>
 </tbody>
 </table>
 <h2 id="4-本書の対象外">4. 本書の対象外<a class="headerlink" href="#4-本書の対象外" title="Permanent link">&para;</a></h2>

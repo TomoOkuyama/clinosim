@@ -3166,6 +3166,10 @@
 <td><code>clinosim/modules/clinical_course/complication_actions.py</code> <code>held_antithrombotics(orders)</code></td>
 <td>入院中に出血が保留し (止めた経口オーダーまたは合併症の治療オーダーを指す <code>complication_hold</code> の中止マーカー)、その後どのオーダーも再び投与していない抗凝固薬・抗血小板薬。入院後の状態書き換えの前に退院時に読む (Issue #4294)。退院処方はこれがあると脳卒中計画の薬を処方せず、各薬を <code>DISCHARGE_BLEED_WITHHOLD_RULE</code> で記録する。</td>
 </tr>
+<tr>
+<td><code>clinosim/modules/order/renal_placement.py</code> <code>renal_dose_changes(orders, patient, admission_time, context, *, day, not_before, encounter_id, patient_id, ordered_by, dose_floor=None)</code>; <code>clinosim/modules/renal/renal_antibiotic_dose.py</code> <code>review_renal_dose(order, patient, admission_time, context, *, decided_at)</code></td>
+<td>後のクレアチニンの結果が出たときに実行中の薬剤の腎機能による用量を見直す (Issue #4316): 最新の結果で用法が変わる実行中オーダーごとの中止マーカー (理由 <code>renal_dose_change</code>) と置き換えオーダー。書かれた用法 (<code>Order.renal_written_regimen</code>) から決め、次の投与から適用する。オーダーをその場で再調整したり、用量変更のオーダーを手で書いたりしない。</td>
+</tr>
 </tbody>
 </table>
 <h2 id="8-fhir-の組み立て-layer-4">8. FHIR の組み立て (Layer 4)<a class="headerlink" href="#8-fhir-の組み立て-layer-4" title="Permanent link">&para;</a></h2>

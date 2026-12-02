@@ -2769,6 +2769,11 @@
 <td><code>modules/document/engine.py::_clinical_impression_records</code>, <code>narrative/_narrative_utils.py::encounter_open</code>, <code>narrative/_extra_context_builder.py::_build_extra_context</code>, <code>narrative/renderers/_composers.py::pick_stable_progress_phrase</code></td>
 <td><code>tests/unit/modules/document/test_open_stay_no_planned_length_4343.py</code></td>
 </tr>
+<tr>
+<td>A renal dose change of a running drug (Issue #4316: the stop marker with the reason <code>renal_dose_change</code> and the replacement order) is a change of regimen, not a stop: the daily progress note does not read its marker as a stop (<code>drug_stop_status</code>), keeps the drug under "Continue" named by the regimen in force at the note (the replacement order's name, Issue #4341; not the name of the period's first dose of the stopped order), and in the note of the period in which the change was placed states, after the "Continue" line, the drug, the new regimen and the clearance it was decided for ("Dose changed for renal function: Piperacillin/Tazobactam 2.25g q6h (CrCl 15 mL/min)."; JA 「腎機能に応じた用量変更: ピペラシリン/タゾバクタム 2.25g 6時間毎 (CCr 15 mL/分)。」, the regimen through <code>localize_dose_text</code>); a later note does not repeat it. The stop flip logs no "discontinued" safety entry for the replaced order, so no stop line is written either.</td>
+<td><code>modules/document/narrative/_medication_plan.py</code> (<code>renal_dose_changes_in_period</code>, <code>drug_stop_status</code>), <code>renderers/_composers.py::compose_progress_plan_from_state</code>; phrases <code>progress.meds_renal_dose_changed</code>, <code>progress.renal_dose_change_item</code></td>
+<td><code>tests/unit/modules/document/narrative/test_renal_dose_change_note_4316.py</code></td>
+</tr>
 </tbody>
 </table>
 <h2 id="4-not-in-scope-here">4. Not in scope here<a class="headerlink" href="#4-not-in-scope-here" title="Permanent link">&para;</a></h2>
