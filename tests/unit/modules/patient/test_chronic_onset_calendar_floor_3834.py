@@ -12,6 +12,7 @@ from datetime import date, timedelta
 
 import pytest
 
+from clinosim.age_bands import age_in_years
 from clinosim.eval.axes import clinical as eval_clinical
 from clinosim.locale.loader import load_chronic_age_limits
 from clinosim.modules.patient.activator import _clamp_chronic_onset
@@ -30,7 +31,7 @@ def test_leap_day_birth_never_floors_before_the_birthday() -> None:
     floor = _clamp_chronic_onset(dob + timedelta(days=30), dob, "I10")
     assert floor >= date(2016, 2, 28)
     # age in completed years on the floor date is at least 12 by the eval's rule
-    assert eval_clinical._age_on(dob, floor) >= 12
+    assert age_in_years(dob, floor) >= 12
 
 
 def test_sampled_onset_after_the_floor_is_kept() -> None:

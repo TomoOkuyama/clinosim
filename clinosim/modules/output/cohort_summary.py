@@ -38,7 +38,7 @@ from collections.abc import Iterable
 from datetime import datetime
 from typing import Any
 
-from clinosim.age_bands import find_age_band_or_last, parse_closed_age_band
+from clinosim.age_bands import age_in_years, find_age_band_or_last, parse_closed_age_band
 from clinosim.codes import display as code_display
 from clinosim.codes import get_system_uri, system_key_for
 from clinosim.countries import lang_for
@@ -67,15 +67,9 @@ def _parse_dt(value: Any) -> datetime | None:
 
 
 def _age_on(patient: dict[str, Any], snapshot: str) -> int | None:
-    dob = _date_part(patient.get("date_of_birth"))
-    snap = _date_part(snapshot)
-    if dob and snap:
-        try:
-            by, bm, bd = (int(x) for x in dob.split("-"))
-            sy, sm, sd = (int(x) for x in snap.split("-"))
-            return sy - by - ((sm, sd) < (bm, bd))
-        except ValueError:
-            pass
+    years = age_in_years(_date_part(patient.get("date_of_birth")), _date_part(snapshot))
+    if years is not None:
+        return years
     age = patient.get("age")
     return int(age) if isinstance(age, (int, float)) else None
 

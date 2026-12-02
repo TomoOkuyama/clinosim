@@ -8,6 +8,7 @@ from functools import cache
 from pathlib import Path
 from typing import Any
 
+from clinosim.age_bands import age_in_years
 from clinosim.audit.types import Cohort
 from clinosim.codes import get_system_uri
 from clinosim.codes.drugs import resolve_drug
@@ -363,7 +364,7 @@ def _check_age_condition_consistency(cohort: Cohort, country: str) -> EvalCheck:
         birth, when = births.get(pid), _condition_date(row)
         if birth is None or when is None:
             continue
-        age = _age_on(birth, when)
+        age = age_in_years(birth, when)
         codes = (row.get("code") or {}).get("coding") or []
         for c in codes:
             code = c.get("code", "")
@@ -511,10 +512,6 @@ def _condition_date(row: dict) -> date | None:
         return date.fromisoformat(str(raw)[:10]) if raw else None
     except ValueError:
         return None
-
-
-def _age_on(birth: date, when: date) -> int:
-    return when.year - birth.year - int((when.month, when.day) < (birth.month, birth.day))
 
 
 def _bounds_summary() -> dict[str, dict[str, str]]:

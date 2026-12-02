@@ -10,6 +10,7 @@ from typing import Any, NamedTuple
 import numpy as np
 
 from clinosim import determinism
+from clinosim.age_bands import age_in_years
 from clinosim.codes.hl7_encounter import ActPriority, AdmitSource, DischargeDisposition
 from clinosim.codes.procedures import country_procedure_code
 from clinosim.codes.valuesets import concept_group
@@ -1049,9 +1050,8 @@ def _age_on(patient: PatientProfile, when: datetime) -> int:
     """The patient's age in completed years on ``when`` (the profile age when
     the date of birth is unknown)."""
     dob = patient.date_of_birth
-    if dob is None:
-        return int(patient.age)
-    return when.year - dob.year - ((when.month, when.day) < (dob.month, dob.day))
+    years = age_in_years(dob, when)
+    return int(patient.age) if years is None else years
 
 
 def home_medication_continuation_items(

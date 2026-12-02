@@ -13,6 +13,7 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
+from clinosim.age_bands import age_in_years
 from clinosim.codes.drugs import drug_classes
 from clinosim.datafiles import load_data_yaml
 from clinosim.fired_counters import count
@@ -224,9 +225,7 @@ def should_skip_dvt_prophylaxis(
                 try:
                     dob_dt = datetime.fromisoformat(dob).date()
                     adm_date = adm.date() if isinstance(adm, datetime) else datetime.fromisoformat(str(adm)).date()
-                    pat_age = (
-                        adm_date.year - dob_dt.year - ((adm_date.month, adm_date.day) < (dob_dt.month, dob_dt.day))
-                    )
+                    pat_age = age_in_years(dob_dt, adm_date)
                 except (TypeError, ValueError):
                     pat_age = None
         if isinstance(pat_age, int) and pat_age < int(peds_ceiling):

@@ -17,7 +17,7 @@ from typing import Any, NamedTuple
 
 import numpy as np
 
-from clinosim.age_bands import lookup_age_band
+from clinosim.age_bands import age_in_years, lookup_age_band
 from clinosim.country_profile import country_profile
 from clinosim.datafiles import load_data_yaml
 from clinosim.modules._shared import get_attr_or_key as _get
@@ -287,9 +287,8 @@ def vaccine_administration(country: str, cvx: str, age_months: int | None) -> Va
 
 
 def _age_on(dob: date | None, on: date, fallback_age: int) -> int:
-    if dob is None:
-        return fallback_age
-    return on.year - dob.year - ((on.month, on.day) < (dob.month, dob.day))
+    years = age_in_years(dob, on)
+    return fallback_age if years is None else years
 
 
 def _coverage(cov: dict, age: int, sex: str) -> float:
