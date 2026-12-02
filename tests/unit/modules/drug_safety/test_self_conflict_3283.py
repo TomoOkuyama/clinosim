@@ -93,7 +93,7 @@ def test_rate_change_links_to_the_running_order() -> None:
     running = _med("ORD-HEP", "Heparin")
     running.dose_quantity, running.dose_unit, running.route = 18.0, "U/kg/h", "IV"
     running.frequency, running.frequency_per_day = "CONTINUOUS", 24
-    run = SimpleNamespace(orders=[running])
+    run = SimpleNamespace(orders=[running], bleed_hold=None)
     _start_archetype_treatments(_stay(patient), run, 3, _RATE_UP)
     new = run.orders[-1]
     assert new.display_name == "Heparin increase_rate_by_20%"
@@ -117,7 +117,8 @@ def test_rate_change_links_to_the_latest_running_order_only() -> None:
             _med("ORD-HEP-1", "Heparin"),
             _med("ORD-STOP", "DISCONTINUE: Heparin", 1),
             _med("ORD-RIVA", "Rivaroxaban 15mg PO BID", 1),
-        ]
+        ],
+        bleed_hold=None,  # Issue #4457: the stay's intracranial-bleed hold (none)
     )
     _start_archetype_treatments(_stay(patient), run, 3, _RATE_UP)
     assert run.orders[-1].prior_order_id == "", "a stopped heparin is not running; there is nothing to adjust"
@@ -131,7 +132,7 @@ def test_rate_change_links_to_the_latest_running_order_only() -> None:
 
 def test_start_entry_without_the_flag_is_a_new_order() -> None:
     patient = PatientProfile(patient_id="PT-1", age=60, sex="M")
-    run = SimpleNamespace(orders=[_med("ORD-HEP", "Heparin")])
+    run = SimpleNamespace(orders=[_med("ORD-HEP", "Heparin")], bleed_hold=None)
     _start_archetype_treatments(_stay(patient), run, 3, {"start": {"us": [{"drug_id": "heparin"}]}})
     assert run.orders[-1].prior_order_id == ""
 
@@ -139,7 +140,7 @@ def test_start_entry_without_the_flag_is_a_new_order() -> None:
 def test_rate_change_of_admission_heparin_passes_the_gate() -> None:
     # Issue #4177: the start is gated when it is placed.
     patient = PatientProfile(patient_id="PT-1", age=60, sex="M")
-    run = SimpleNamespace(orders=[_med("ORD-HEP", "Heparin")])
+    run = SimpleNamespace(orders=[_med("ORD-HEP", "Heparin")], bleed_hold=None)
     _start_archetype_treatments(_stay(patient), run, 3, _RATE_UP)
     assert [o.display_name for o in run.orders] == ["Heparin", "Heparin increase_rate_by_20%"]
     assert patient.safety_skip_log == []
@@ -164,7 +165,7 @@ def test_gate_follows_the_verdict_of_an_already_accepted_prior_order() -> None:
 
 def test_new_heparin_is_still_checked_against_running_enoxaparin() -> None:
     patient = PatientProfile(patient_id="PT-1", age=60, sex="M")
-    run = SimpleNamespace(orders=[_med("ORD-ENOX", "Enoxaparin 40mg SC daily")])
+    run = SimpleNamespace(orders=[_med("ORD-ENOX", "Enoxaparin 40mg SC daily")], bleed_hold=None)
     _start_archetype_treatments(_stay(patient), run, 3, _RATE_UP)
     assert [o.display_name for o in run.orders] == ["Enoxaparin 40mg SC daily"]
     [skip] = patient.safety_skip_log
