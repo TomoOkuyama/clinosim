@@ -102,6 +102,7 @@ from clinosim.modules.order.maintenance_iv_fluid import (
 from clinosim.modules.order.mar import generate_mar
 from clinosim.modules.order.medication_course import has_placed_order, running_order
 from clinosim.modules.order.pediatric_dose import ChildDosing, child_dosing
+from clinosim.modules.order.step_down import continue_parenteral_while_nil_by_mouth
 from clinosim.modules.order.stop_marker import (
     STOP_REASON_ANTITHROMBOTIC_PLAN,
     STOP_REASON_ARCHETYPE_SWITCH,
@@ -1826,6 +1827,20 @@ def _order_diet(stay: _Stay, run: _Run, day: int) -> None:
         run.oral_diet_since_day = day
 
 
+def _continue_parenteral_step_down(stay: _Stay, run: _Run, day: int) -> None:
+    """Issue #4466: before the day's MAR, the parenteral drug of an oral
+    step-down (Issue #4113) is given while the patient is nil by mouth at the
+    oral drug's dose time (``npo_reason_at``: the ventilator, non-invasive
+    ventilation, a P / U reading, as known at the start of the day)
+    instead of the oral drug alone being held. Draws nothing."""
+    added = continue_parenteral_while_nil_by_mouth(
+        run.orders,
+        hospital_day_start(stay.admission_time, day).date(),
+        lambda at: npo_reason_at(run.vitals, at, run.oxygen.ventilated_at, niv_at=run.oxygen.niv_at) is not None,
+    )
+    run.orders.extend(added)
+
+
 def _hold_oral_intake(stay: _Stay, run: _Run, day: int) -> None:
     """Issue #3552: at each reading of the day at a level that makes the
     patient nil by mouth (P / U) while the diet in force is oral, an NPO diet
@@ -2664,6 +2679,7 @@ def _run_daily_loop(
         stop_maintenance_iv_fluid(
             run.orders, day, run.oral_diet_since_day, hospital_day_start(stay.admission_time, day)
         )
+        _continue_parenteral_step_down(stay, run, day)
         mars_today = generate_mar(
             patient,
             run.orders,
