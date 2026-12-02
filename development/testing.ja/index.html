@@ -2510,7 +2510,7 @@ document のファイルを削除し、変更が無ければ no-op (<code>git st
 動かした 2 つの PR だけです。衝突は base 側のファイルを採り、rebase して該当
 profile と variant を再生成して解消します。JSON を手で merge しないこと。</p>
 <h3 id="レコード不変条件-testsinvariants">レコード不変条件 (<code>tests/invariants</code>)<a class="headerlink" href="#レコード不変条件-testsinvariants" title="Permanent link">&para;</a></h3>
-<p>レコード不変条件 (時刻付き項目と encounter 期間・スナップショット・死亡との整合、重複 draw、重複する実行中成分) は、forced-scenario corpus と US・JP コホート (人口 200、seed 42) に対して、縮小のみ可能な baseline <code>tests/invariants/baseline.json</code> と比較して実行されます。合計が baseline を超えると失敗し、減る場合は通ります。</p>
+<p>レコード不変条件 (時刻付き項目と encounter 期間・スナップショット・死亡との整合、重複 draw、重複する実行中成分) は、forced-scenario corpus と US・JP コホート (人口 200、seed 42) に対して、縮小のみ可能な baseline <code>tests/invariants/baseline.json</code> と比較して実行されます。合計が baseline を超えると失敗し、減る場合は通ります。baseline は 0 でない合計だけを保持し、載っていない規則は 0 として読みます。規則は <code>tests/invariants/rules/</code> の 1 モジュールとして registry が見つけるので、規則の追加で共有ファイルは編集しません (<code>tests/README.ja.md</code> を参照)。</p>
 <div class="highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>pytest<span class="w"> </span>tests/invariants<span class="w"> </span>-q<span class="w"> </span>--tb<span class="o">=</span>short<span class="w">       </span><span class="c1"># 約 3 分</span>
 </span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>python<span class="w"> </span>-m<span class="w"> </span>tests.invariants<span class="w"> </span>--examples<span class="w"> </span><span class="m">3</span><span class="w">     </span><span class="c1"># 合計が増えたときに件数と例を表示</span>
 </span></code></pre></div>
