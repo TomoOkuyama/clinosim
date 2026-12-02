@@ -223,12 +223,20 @@ def test_a_visit_without_a_creatinine_keeps_the_hold(patient_factory) -> None:
 
 
 def test_the_discharge_renal_hold_rule_still_applies(patient_factory) -> None:
-    """Recovered from the AKI, but the visit's renal function is below the
-    discharge renal hold threshold: the renal hold list withholds metformin and
-    the ARB, so they stay held."""
+    """Recovered from the AKI against a high baseline (3.0 mg/dL; 3.0 is below
+    1.5 times it), but at 70 years a creatinine of 3.0 mg/dL gives a
+    Cockcroft-Gault clearance below the metformin label's limit of 30 mL/min:
+    the discharge's renal hold rule (``drug_safety.renal_list_hold``, Issue
+    #4394) still withholds metformin, so its hold stays; the ARB, which the
+    label does not withhold at that clearance, restarts."""
     patient = _held_patient(patient_factory)
-    assert _visit(patient, 1.1, 0.1, post_discharge=True) is None
-    assert all(h.ended_on is None for h in patient.held_medications)
+    for hold in patient.held_medications:
+        if hold.baseline_creatinine is not None:
+            hold.baseline_creatinine = 3.0
+    assert _visit(patient, 3.0, 0.1, post_discharge=True) == ["Amlodipine", "Candesartan"]
+    states = _states(patient)
+    assert states["Metformin"] == (None, "", None)
+    assert states["Candesartan"] == (VISIT.date(), "resumed", 3.0)
 
 
 def test_a_chronic_follow_up_that_renews_restarts_too(patient_factory) -> None:
