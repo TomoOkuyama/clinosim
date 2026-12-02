@@ -8,6 +8,7 @@ No other reader exists, so they live beside the driver rather than in a module.
 from __future__ import annotations
 
 from collections.abc import Sequence
+from dataclasses import dataclass
 from datetime import datetime, timedelta
 
 import numpy as np
@@ -21,7 +22,7 @@ from clinosim.locale.loader import load_chronic_followup
 from clinosim.modules.order.engine import enrich_medication_order
 from clinosim.modules.staff.engine import StaffRoster, assign_staff
 from clinosim.simulator._outpatient_thresholds import OUTPATIENT_LAB_ORDER_OFFSET_MIN
-from clinosim.types.encounter import Encounter, Order, OrderResult, OrderStatus, OrderType
+from clinosim.types.encounter import Encounter, MedicationAdministration, Order, OrderResult, OrderStatus, OrderType
 from clinosim.types.patient import PatientProfile
 
 
@@ -71,6 +72,66 @@ def _timed_infusion(order: Order, start: datetime, hours: float) -> None:
     count("outpatient.chemo_cycle.timed_infusion")
 
 
+# ``starts`` of a regimen's cycle entry (``chemo_regimens.yaml``, Issue #4397).
+_STARTS = ("with_previous", "after_previous")
+
+
+@dataclass
+class _DosingSchedule:
+    """When each drug of a chemotherapy visit is given and when the last one
+    given in the clinic has run (Issue #4397). An entry with ``starts:
+    with_previous`` starts with the previous drug (a separate bag),
+    ``after_previous`` when every earlier drug has run; any other starts 5
+    minutes per entry after dosing begins. A drug runs for the IV infusion
+    time its administration is charted with (``iv_administration_minutes``);
+    an infusion its order times (the 46-hour fluorouracil pump) runs on at home
+    and is in the clinic only at its start. Draws no randomness."""
+
+    dosing_start: datetime
+    previous_start: datetime | None = None
+    clinic_end: datetime | None = None
+    timed: bool = False
+
+    def start_of(self, drug: dict, index: int) -> datetime:
+        starts = str(drug.get("starts") or "")
+        if starts and starts not in _STARTS:
+            raise ValueError(f"chemo_regimens.yaml: unknown starts {starts!r} (expected one of {_STARTS})")
+        if starts == "with_previous" and self.previous_start is not None:
+            count("outpatient.chemo_cycle.starts_with_previous")
+            return self.previous_start
+        if starts == "after_previous" and self.clinic_end is not None:
+            count("outpatient.chemo_cycle.starts_after_previous")
+            return self.clinic_end
+        return self.dosing_start + timedelta(minutes=index * 5)  # stagger 5-min per drug
+
+    def given(self, mar: MedicationAdministration, order: Order) -> None:
+        """Record ``mar`` (of ``order``) as given at its time."""
+        from clinosim.modules.output.fhir_r4.lib.dosage import iv_administration_minutes
+
+        start = mar.actual_datetime or mar.scheduled_datetime
+        end = start
+        if not order.single_dose:
+            minutes = iv_administration_minutes(
+                mar.drug_name, route=mar.route, drug_id=mar.drug_id, frequency=order.frequency, dose_text=mar.dose
+            )
+            if minutes is not None:
+                end = start + timedelta(minutes=minutes)
+                self.timed = True
+        self.previous_start = start
+        self.clinic_end = end if self.clinic_end is None else max(self.clinic_end, end)
+
+    def procedure_end(self, fallback_end: datetime) -> datetime:
+        """End of the visit's administration Procedure: when the last drug given
+        in the clinic has run; the configured length (``fallback_end``) when no
+        drug has an infusion time, never before the last drug is started."""
+        if self.clinic_end is None:
+            return fallback_end
+        if self.timed:
+            count("outpatient.chemo_cycle.procedure_from_administrations")
+            return self.clinic_end
+        return max(fallback_end, self.clinic_end)
+
+
 def chemo_cycle(
     patient: PatientProfile,
     spec: dict,
@@ -101,7 +162,6 @@ def chemo_cycle(
     chemo_mars: list = []
     if visit_type == "chemo_visit" and spec.get("chemo_regimen"):
         count("outpatient.chemo_cycle.given")
-        from clinosim.types.encounter import MedicationAdministration
         from clinosim.types.procedure import ProcedureRecord
 
         # Issue #3568: the administration procedure follows the regimen's route
@@ -116,9 +176,12 @@ def chemo_cycle(
                 minutes=float(_pretreatment["result_minutes"])
                 + float(_pretreatment.get("dosing_after_result_minutes") or 0)
             )
+        _schedule = _DosingSchedule(_chemo_start)
         if _chemo_proc:
             _chemo_code_jp = str(_chemo_proc.get("jp_code") or "")
             _chemo_code_us = str(_chemo_proc.get("us_code") or "")
+            # Issue #4397: the configured length is the fallback; the Procedure
+            # is sized from the drugs given in the clinic below.
             _chemo_dur_min = int(_chemo_proc.get("duration_minutes") or 60)
             _chemo_code = country_procedure_code(country, {"k-codes": _chemo_code_jp, "cpt": _chemo_code_us})
             procedures_list.append(
@@ -173,7 +236,7 @@ def chemo_cycle(
             _dose = str((_drug.get("locale_dose") or {}).get(country.upper()) or _drug.get("dose") or "")
             _route = str(_drug.get("route") or "IV")
             _order_id = f"ORD-{encounter.encounter_id}-CHEMO-M{_i:02d}"
-            _admin_time = _chemo_start + timedelta(minutes=_i * 5)  # stagger 5-min per drug
+            _admin_time = _schedule.start_of(_drug, _i)
             _order = Order(
                 order_id=_order_id,
                 encounter_id=encounter.encounter_id,
@@ -240,6 +303,11 @@ def chemo_cycle(
                     administered_by=chemo_admin_nurse,
                 )
             )
+            _schedule.given(chemo_mars[-1], _order)
+        # Issue #4397: the administration Procedure covers the drugs given in the
+        # clinic (the visit then lasts until it ends, ``extend_visit_to_procedures``).
+        for _proc in procedures_list:
+            _proc.end_datetime = _schedule.procedure_end(_proc.end_datetime)
 
     return procedures_list, orders, chemo_mars
 

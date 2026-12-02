@@ -26,6 +26,11 @@
 # the visit that runs that long (Issue #4348). Each ``dose`` (and each
 # ``locale_dose`` value) states one amount: the structured dose is parsed from
 # it (tests/unit/locale/test_chemo_regimen_dose_texts_4348.py).
+# ``starts`` says when an entry is given relative to the entries before it
+# (Issue #4397): ``with_previous`` at the same time as the previous entry (a
+# separate bag), ``after_previous`` when every earlier entry given in the
+# clinic has run its infusion time (``iv_infusion_defaults.yaml``); an entry
+# without it starts 5 minutes after the previous one.
 # ``contains_drug_classes`` on each regimen exposes the drug classes an
 # active regimen represents so the chronic-med sampler
 # (`patient/activator.derive_home_medications`) can gate mutually-
@@ -45,8 +50,16 @@ regimens:
     course_cycles: 12                    # ~6 months adjuvant
     contains_drug_classes: [antineoplastic.fluoropyrimidine, chemo.platinum]  # catalog classes (Issue #2388)
     cycle_orders:
+      # Oxaliplatin and leucovorin over 120 minutes at the same time in separate
+      # bags, then the fluorouracil bolus, then the infusion (Issue #4397). US
+      # oxaliplatin label (Meitheal, openFDA set id
+      # 11377169-7986-45b1-8298-6f0533efa3c3), 2: "Administer oxaliplatin
+      # injection 85 mg/m 2 as an intravenous infusion over 120 minutes and
+      # leucovorin 200 mg/m 2 as an intravenous infusion over 120 minutes at the
+      # same time in separate bags, followed by fluorouracil 400 mg/m 2 as
+      # intravenous bolus over 2-4 minutes, followed by fluorouracil ...".
       - {drug_id: oxaliplatin,  dose: "85mg/m2",                        route: "IV"}
-      - {drug_id: leucovorin,   dose: "400mg/m2",                       route: "IV"}
+      - {drug_id: leucovorin,   dose: "400mg/m2",                       route: "IV", starts: with_previous}
       # Fluorouracil is given in two parts, each its own order and administration
       # (Issue #4348): the bolus, then the 46-hour infusion through an ambulatory
       # pump connected at the visit (``infusion_hours``: the infusion runs that
@@ -54,8 +67,8 @@ regimens:
       # 19735014-c6fb-0a05-c330-2e9389c71216), 2.2: "400 mg/m 2 by intravenous
       # bolus on Day 1, followed by 2400 mg/m 2 to 3000 mg/m 2 intravenously as a
       # continuous infusion over 46 hours every two weeks."
-      - {drug_id: fluorouracil, dose: "400mg/m2 bolus",     route: "IV"}
-      - {drug_id: fluorouracil, dose: "2400mg/m2 over 46h", route: "IV", infusion_hours: 46}
+      - {drug_id: fluorouracil, dose: "400mg/m2 bolus",     route: "IV", starts: after_previous}
+      - {drug_id: fluorouracil, dose: "2400mg/m2 over 46h", route: "IV", infusion_hours: 46, starts: after_previous}
   CarboPem:                              # lung adjuvant / advanced
     administration: iv
     # Carboplatin is written as a target AUC and given as the Calvert dose for
@@ -227,7 +240,7 @@ administration:
       jp_display: "点滴注射"
       us_code: "96413"              # US CPT: Chemotherapy administration, IV infusion, first hour
       us_display: "Chemotherapy administration, IV infusion, up to 1 hour"
-      duration_minutes: 60          # infusion duration; encounter length includes prep/monitor
+      duration_minutes: 60          # fallback length: the Procedure runs until the last drug given in the clinic has run (Issue #4397)
       anesthesia: none
   oral:
     visit_reason:

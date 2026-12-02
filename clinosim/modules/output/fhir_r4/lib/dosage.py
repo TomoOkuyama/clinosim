@@ -32,6 +32,7 @@ __all__ = [
     "build_dosage_instruction",
     "build_route_concept",
     "canonicalize_route",
+    "iv_administration_minutes",
     "map_mar_status",
     "resolve_iv_infusion_default",
     "strip_protocol_prefix",
@@ -427,6 +428,54 @@ def resolve_iv_infusion_default(display_name: str, drug_id: str = "") -> dict[st
     return default
 
 
+def _iv_infusion_mode(display_name: str, drug_id: str, frequency: str) -> tuple[dict[str, Any], str] | None:
+    """The catalog entry and infusion mode an IV order of this drug and
+    frequency is given in, or ``None`` when the catalog states no infusion for
+    it. The order decides the infusion mode (Issue #2436): a continuous order
+    is never turned into a timed bolus, and a one-off order (ONCE / STAT, e.g.
+    an IV dose of a drug that is also run as a drip) never gets the drip rate.
+    Other frequencies do not decide it: drips carry the enricher's DAILY
+    default."""
+    entry = resolve_iv_infusion_default(display_name, drug_id)
+    if not entry:
+        return None
+    mode = str(entry.get("mode", "") or "").lower()
+    freq = (frequency or "").strip().upper()
+    if freq == "CONTINUOUS" and mode != "continuous":
+        return None
+    if freq in ("ONCE", "STAT") and mode == "continuous":
+        from clinosim.locale.loader import load_iv_infusion_defaults
+
+        # Issue #3483: a drug given as a push when ordered once (epinephrine
+        # in a cardiac arrest) names that mode; no timed bolus is invented.
+        one_off_mode = str(entry.get("one_off_mode", "") or "").lower()
+        if one_off_mode:
+            mode = one_off_mode
+        else:
+            entry = (load_iv_infusion_defaults() or {}).get("default") or {}
+            mode = str(entry.get("mode", "") or "").lower()
+    return entry, mode
+
+
+def iv_administration_minutes(
+    display_name: str, *, route: str | None, drug_id: str = "", frequency: str = "", dose_text: str = ""
+) -> float | None:
+    """Minutes one IV administration of this drug runs for, as
+    ``augment_iv_dosage_with_rate`` times it (Issue #4397): the catalog's
+    ``duration_min`` of a timed (``bolus``) infusion. ``None`` for a route
+    other than IV, a dose text that states its own rate, a push and a
+    continuous infusion (no length). The chemotherapy visit sequences its
+    drugs and sizes its Procedure from it, so the record and the FHIR
+    administration period agree."""
+    if canonicalize_route(route) != "IV" or (dose_text and _IV_RATE_TEXT_RE.search(dose_text)):
+        return None
+    resolved = _iv_infusion_mode(display_name, drug_id, frequency)
+    if resolved is None or resolved[1] != "bolus":
+        return None
+    duration = resolved[0].get("duration_min")
+    return float(duration) if duration is not None else None
+
+
 def augment_iv_dosage_with_rate(
     dosage: dict[str, Any],
     dose_text: str,
@@ -480,29 +529,12 @@ def augment_iv_dosage_with_rate(
                 dar[0]["rateQuantity"] = ucum_quantity(rate_value, rate_unit)
                 return
 
-    # Priority 2/3: catalog lookup + default fallback. The order decides the
-    # infusion mode (Issue #2436): a continuous order is never turned into a
-    # timed bolus, and a one-off order (ONCE / STAT, e.g. an IV dose of a drug
-    # that is also run as a drip) never gets the drip rate. Other frequencies
-    # do not decide it: drips carry the enricher's DAILY default.
-    entry = resolve_iv_infusion_default(display_name, drug_id)
-    if not entry:
+    # Priority 2/3: catalog lookup + default fallback, in the mode the order
+    # decides (``_iv_infusion_mode``).
+    resolved = _iv_infusion_mode(display_name, drug_id, frequency)
+    if resolved is None:
         return
-    mode = str(entry.get("mode", "") or "").lower()
-    freq = (frequency or "").strip().upper()
-    if freq == "CONTINUOUS" and mode != "continuous":
-        return
-    if freq in ("ONCE", "STAT") and mode == "continuous":
-        from clinosim.locale.loader import load_iv_infusion_defaults
-
-        # Issue #3483: a drug given as a push when ordered once (epinephrine
-        # in a cardiac arrest) names that mode; no timed bolus is invented.
-        one_off_mode = str(entry.get("one_off_mode", "") or "").lower()
-        if one_off_mode:
-            mode = one_off_mode
-        else:
-            entry = (load_iv_infusion_defaults() or {}).get("default") or {}
-            mode = str(entry.get("mode", "") or "").lower()
+    entry, mode = resolved
     if mode == "continuous":
         # Issue #3865: a rate the order itself states (its dose is a rate unit,
         # e.g. the protocol's heparin 12 U/kg/h) wins over the catalog default

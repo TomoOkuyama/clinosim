@@ -344,10 +344,28 @@ drugs:
     rate_unit: "U/min"
     note: "0.03-0.04 U/min fixed rate for septic shock second-line."
   # ── chemotherapy (short infusions) ─────────────────────────────────
+  # FOLFOX (Issue #4397), keyed by catalog id. US oxaliplatin label (Meitheal,
+  # openFDA set id 11377169-7986-45b1-8298-6f0533efa3c3, effective 2024-10-03),
+  # 2 Dosage and Administration: "Administer oxaliplatin injection 85 mg/m 2 as
+  # an intravenous infusion over 120 minutes and leucovorin 200 mg/m 2 as an
+  # intravenous infusion over 120 minutes at the same time in separate bags,
+  # followed by fluorouracil 400 mg/m 2 as intravenous bolus over 2-4 minutes,
+  # followed by fluorouracil 600 mg/m 2 as a 22-hour continuous infusion."
+  # The fluorouracil entry times the bolus (3 minutes, the middle of 2-4); the
+  # 46-hour infusion's run comes from its order (``administer_from`` /
+  # ``administer_until``, ``dosage.apply_timed_infusion``, Issue #4348).
   "oxaliplatin":
     mode: bolus
     duration_min: 120
     note: "85-100 mg/m² IV over 2 h (peripheral neuropathy risk if faster)."
+  "leucovorin":
+    mode: bolus
+    duration_min: 120
+    note: "FOLFOX: IV over 120 minutes, at the same time as oxaliplatin in a separate bag (oxaliplatin label 2)."
+  "fluorouracil":
+    mode: bolus
+    duration_min: 3
+    note: "FOLFOX: IV bolus over 2-4 minutes after oxaliplatin and leucovorin (oxaliplatin label 2)."
   "carboplatin":
     mode: bolus
     duration_min: 30
@@ -368,11 +386,6 @@ drugs:
     mode: bolus
     duration_min: 120
     note: "50-100 mg/m² IV over 1-2 h with vigorous hydration."
-  "5-fluorouracil":
-    mode: continuous
-    rate_value: 250
-    rate_unit: "mg/m2/24h"
-    note: "continuous infusion 46 h at 2400 mg/m² is standard FOLFOX/FOLFIRI."
 
 # Common inpatient shorthand aliases → catalog keys above. Applied AFTER
 # prefix / token normalization but BEFORE the ``default`` fallback.

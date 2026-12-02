@@ -108,7 +108,10 @@ encounter builder が
 `intent="order"` / `status="completed"` を付与する。部分に分けて投与する薬は部分ごとの
 項目とし、FOLFOX のフルオロウラシルは急速静注と 46 時間持続静注 (受診中のポンプ接続から
 46 時間後までの単回オーダー、開始時刻に記録し、FHIR では 46 時間の `effectivePeriod`)、
-BCG は国でコードされた製品の 1 バイアル (Issue #4348)。
+BCG は国でコードされた製品の 1 バイアル (Issue #4348)。薬はレジメンの順序と時間で投与し
+(`cycle_orders` の項目の `starts`。FOLFOX はオキサリプラチンとロイコボリンを同時に 120 分、
+続いてフルオロウラシル急速静注、その後ポンプ)、投与の Procedure は受診内で投与した最後の薬が
+終わるまで続く (Issue #4397)。
 `administration: oral` の regimen (Temozolomide) は投与 Procedure も投与 record も持たず、
 細胞傷害性 regimen の `pretreatment_labs: [CBC]` は投与前に結果が出る血算を order する
 (Issue #3568)。目標 AUC (「AUC5」) で書かれたカルボプラチンは、CarboPem が投与前に採る

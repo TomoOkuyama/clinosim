@@ -20,7 +20,7 @@ _AMOUNT = re.compile(
     r"\d+(?:\.\d+)?\s*(?:mg|g|mcg|ug|mL|ml|L|IU|U|units?|%|puffs?|vials?|mEq)\b(?:\s*/\s*(?:m2|kg))?",
     re.IGNORECASE,
 )
-_KEYS = {"drug", "drug_id", "dose", "locale_dose", "route", "infusion_hours"}
+_KEYS = {"drug", "drug_id", "dose", "locale_dose", "route", "infusion_hours", "starts"}  # starts: Issue #4397
 
 
 def _dose_texts() -> list[tuple[str, str]]:
