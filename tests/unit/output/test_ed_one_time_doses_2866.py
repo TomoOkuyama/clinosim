@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from clinosim.modules.output.fhir_r4.lib.dosage import resolve_timing_repeat
+from clinosim.modules.order.frequency import resolve_timing_repeat
 
 pytestmark = pytest.mark.unit
 

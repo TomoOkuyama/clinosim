@@ -158,6 +158,13 @@ from clinosim.modules.order.engine import (
     replay_order_to_state,              # (order, hospital_state, hospital_ops) -> None
 )
 
+# Frequency labels (cadence and as-needed facts)
+from clinosim.modules.order.frequency import (
+    frequency_in_text,                  # (text) -> 用量文の中に書かれた頻度ラベル ("70mg PO weekly" -> "weekly")、無ければ ""。末尾の PRN は残す (Issue #2613)
+    is_as_needed_frequency,             # (freq_raw) -> 頻度ラベルが頓用か ("prn", "q4-6h PRN", "PRN up to 3x/day")。外来処方とそのノートの唯一の PRN 判定 (Issue #1318, #3878)
+    resolve_timing_repeat,              # (freq_raw, freq_per_day=None) -> (FHIR timing.repeat 形の頻度 dict | None, is_prn)。FHIR アダプターはこれから Timing を組み立てる (Issue #1348, #4508)
+)
+
 # Treatment classifier (単一情報源 keyword 表)
 from clinosim.modules.order.treatment_classifier import (
     classify_encounter_treatment,       # (display_name) -> OrderType
@@ -480,6 +487,7 @@ clinosim/modules/order/
   dose_placement.py                  decide_dose_at_placement — オーダーを出す時点で、未成年は体重換算の用量、成人は腎機能による用量を決める (Issue #4340)
   _mar_thresholds.py                 MAR 生成の定数 (Issue #637, #4106, #4109)
   absolute_dose.py                   absolute_dose + body_surface_area + is_continuous_infusion + is_one_time_infusion — per-kg / per-m2 投与量の絶対量 (Issue #2750)、投与形態の判定 (Issue #3043)。target_auc + calvert_dose — 目標 AUC の用量の mg 量 (Issue #4292)
+  frequency.py                       is_as_needed_frequency + frequency_in_text + resolve_timing_repeat — 頻度ラベルの頻度と頓用 (PRN) の判定。simulator・narrative・FHIR アダプターが読む (Issue #4508)
   insulin_initiation.py              basal_insulin_start_dose — 体重換算の基礎インスリン開始量 (Issue #3462, #3450)
   entry_dose.py                      resolve_entry_dose — プロトコルの薬剤項目の用量。退院処方とケトアシドーシスの移行が共有 (Issue #4186)
   step_down.py                       step_down_entry + link_step_down + step_down_days_left — `first_line` の項目が指定する院内の経口への切り替えと、その退院時の残り日数 (Issue #4113)。continue_parenteral_while_nil_by_mouth — 絶飲食の間の注射薬 (Issue #4466)

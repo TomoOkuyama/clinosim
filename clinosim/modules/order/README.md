@@ -171,6 +171,13 @@ from clinosim.modules.order.engine import (
     replay_order_to_state,              # (order, hospital_state, hospital_ops) -> None
 )
 
+# Frequency labels (cadence and as-needed facts)
+from clinosim.modules.order.frequency import (
+    frequency_in_text,                  # (text) -> the frequency label written inside a dose text ("70mg PO weekly" -> "weekly"), "" when none; a trailing PRN is kept (Issue #2613)
+    is_as_needed_frequency,             # (freq_raw) -> whether a frequency label is an as-needed one ("prn", "q4-6h PRN", "PRN up to 3x/day"); the one PRN predicate of the outpatient prescription and of its note (Issue #1318, #3878)
+    resolve_timing_repeat,              # (freq_raw, freq_per_day=None) -> (cadence dict in the shape of a FHIR timing.repeat | None, is_prn); the FHIR adapter builds the Timing from it (Issue #1348, #4508)
+)
+
 # Treatment classifier (single-source keyword tables)
 from clinosim.modules.order.treatment_classifier import (
     classify_encounter_treatment,       # (display_name) -> OrderType
@@ -514,6 +521,7 @@ clinosim/modules/order/
   dose_placement.py                  decide_dose_at_placement — a minor's weight-based dose, else the renal dose, decided when an order is placed (Issue #4340)
   _mar_thresholds.py                 constants of MAR generation (Issues #637, #4106, #4109)
   absolute_dose.py                   absolute_dose + body_surface_area + is_continuous_infusion + is_one_time_infusion — per-kg / per-m2 dose amounts (Issue #2750), infusion kinds (Issue #3043); target_auc + calvert_dose — target-AUC doses in mg (Issue #4292)
+  frequency.py                       is_as_needed_frequency + frequency_in_text + resolve_timing_repeat — the cadence and as-needed (PRN) facts of a frequency label, read by the simulator, the narrative and the FHIR adapter (Issue #4508)
   insulin_initiation.py              basal_insulin_start_dose — weight-based starting basal insulin (Issues #3462, #3450)
   entry_dose.py                      resolve_entry_dose — the dose of a protocol drug entry, shared by the discharge prescription and the ketoacidosis transition (Issue #4186)
   step_down.py                       step_down_entry + link_step_down + step_down_days_left — the in-hospital oral step-down a `first_line` entry names, and its days left at discharge (Issue #4113); continue_parenteral_while_nil_by_mouth — the parenteral drug while the patient is nil by mouth (Issue #4466)

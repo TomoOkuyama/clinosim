@@ -381,7 +381,7 @@ def test_scheduled_drug_missing_from_the_prescription_keeps_the_line():
     ],
 )
 def test_one_as_needed_predicate(freq, expected):
-    from clinosim.modules.output.fhir_r4.lib.dosage import is_as_needed_frequency
+    from clinosim.modules.order.frequency import is_as_needed_frequency
 
     assert is_as_needed_frequency(freq) is expected
 

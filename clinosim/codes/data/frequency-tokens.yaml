@@ -5,7 +5,7 @@
 # etc.) consumed by:
 #   - `clinosim/modules/order/engine.py` (per-day count for order
 #     scheduling)
-#   - `clinosim/modules/output/fhir_r4/lib/common.py::resolve_timing_repeat`
+#   - `clinosim/modules/order/frequency.py::resolve_timing_repeat`
 #     (full FHIR Timing.repeat with period + periodUnit)
 #
 # Pre-#1880 both call sites held parallel copies of the same taxonomy
