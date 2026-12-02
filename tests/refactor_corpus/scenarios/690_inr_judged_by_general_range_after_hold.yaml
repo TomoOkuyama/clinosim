@@ -1,17 +1,21 @@
 # The range a PT-INR is judged by after a warfarin hold (Issue #4280): a patient
 # under 70 with atrial fibrillation (home warfarin) and coronary artery disease
-# admitted for an intracerebral hemorrhage; the protocol holds the home
-# anticoagulant on admission. Over warfarin's washout the drug still acts on the
-# INR but is no longer given, so from the day after the admission day the
-# falling INR is judged against the general reference range (not the warfarin
-# therapeutic range, in JP the under-70 row), and the progress note names the
-# fall as an improving key lab, not a worsening one.
+# admitted for a subdural hematoma; the protocol holds the home anticoagulant on
+# admission. Over warfarin's washout the drug still acts on the INR but is no
+# longer given, so from the day after the admission day the falling INR is
+# judged against the general reference range (not the warfarin therapeutic
+# range, in JP the under-70 row). Issue #4306: the intracerebral hemorrhage
+# protocol, this scenario's disease before, now reverses the held warfarin
+# (the INR is the off-warfarin value from the next day, no washout), so the
+# subdural hematoma protocol, which holds warfarin and orders no structured
+# reversal, carries the washout; the progress-note trend of the fall
+# (`narrative.lab_trend.prior_flag_of_other_range`) is expected of
+# `bleed_stops_warfarin`, whose warfarin washout follows a bleed hold.
 id: inr_judged_by_general_range_after_hold
-disease: hemorrhagic_stroke
-severity: moderate
+disease: subdural_hematoma
+severity: severe
 patient: {age: 66, sex: M, chronic_conditions: [I48, I25]}
 expect:
   all:
     - medication.admission_hold.stop_marker
     - observation.medications_being_given.washout_dropped
-    - narrative.lab_trend.prior_flag_of_other_range

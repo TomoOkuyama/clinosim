@@ -1,13 +1,17 @@
 # A protocol admission hold ends warfarin's effect after its washout (Issue
 # #4270): a patient with atrial fibrillation (home warfarin) and coronary artery
-# disease admitted for an intracerebral hemorrhage; the hemorrhagic stroke
-# protocol holds the home anticoagulant on admission and writes its stop marker
-# (reason admission_hold) at the admission time. The marker ends the course the
-# patient was on before admission, so the INR results fall over warfarin's
-# washout from the admission day and are judged against the general range after.
+# disease admitted for a subdural hematoma; the protocol holds the home
+# anticoagulant on admission and writes its stop marker (reason admission_hold)
+# at the admission time. The marker ends the course the patient was on before
+# admission, so the INR results fall over warfarin's washout from the admission
+# day and are judged against the general range after. Issue #4306: the
+# intracerebral hemorrhage protocol, this scenario's disease before, now
+# reverses the held warfarin, so the subdural hematoma protocol (a warfarin
+# hold, no structured reversal) carries the washout; a severe stay lasts past
+# the 5-day washout in both countries.
 id: admission_hold_warfarin_washout
-disease: hemorrhagic_stroke
-severity: moderate
+disease: subdural_hematoma
+severity: severe
 patient: {age: 74, sex: M, chronic_conditions: [I48, I25]}
 expect:
   all:
