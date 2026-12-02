@@ -1510,6 +1510,7 @@ drugs:
     names: {en: "Thiamine", ja: "チアミン"}
     codes:
       rxnorm: "10454"
+      yj: {injection: "3121400A4070"}
     classes: ["vitamin"]
   lenvatinib:
     names: {en: "Lenvatinib", ja: "レンバチニブ"}

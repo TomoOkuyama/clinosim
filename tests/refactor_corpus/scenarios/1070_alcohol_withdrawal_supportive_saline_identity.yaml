@@ -2,7 +2,8 @@
 # drug named in the line's text (Issue #4398): a 55-year-old man with a moderate
 # alcohol withdrawal. The line "IV_fluid: NS with thiamine given first" is
 # normal saline (its administrations and MedicationRequest are saline, in both
-# countries); the US protocol also orders thiamine as its own first-line drug.
+# countries); both protocols also order thiamine as its own first-line drug
+# (the JP protocol since Issue #4426).
 id: alcohol_withdrawal_supportive_saline_identity
 disease: alcohol_withdrawal
 severity: moderate
