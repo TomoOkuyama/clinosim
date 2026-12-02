@@ -79,9 +79,10 @@ def test_full_code_system_is_not_shipped() -> None:
 
 def test_subset_records_its_master_edition() -> None:
     meta = _subset()["metadata"]
-    assert meta["source_file"] == "MEDIS20260831.TXT"
-    assert meta["edition"] == "2026.8.31"
-    assert meta["fetched"] is None  # the removed file recorded no fetch date
+    # Refreshed with scripts/refresh_authoritative_yj_used.py (Issue #4426).
+    assert meta["source_file"] == "MEDIS20261031.TXT"
+    assert meta["edition"] == "2026.10.31"
+    assert meta["fetched"] == "2026-12-02"
     assert meta["verify_new_code"]
 
 

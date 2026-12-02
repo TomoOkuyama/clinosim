@@ -846,6 +846,10 @@ codes:
   3112001B4036:
     en: "Alfacalcidol"
     ja: "アルファロール散１μｇ／ｇ"
+  # Issue #4426: MEDIS HOT master 2026-10-31 (告示名称 （局）チアミン塩化物塩酸塩注射液).
+  3121400A4070:
+    en: "Thiamine chloride hydrochloride injection"
+    ja: "メタボリン注射液５０ｍｇ"
   3135002B1036:
     en: "Folic acid"
     ja: "フォリアミン散１００ｍｇ／ｇ"

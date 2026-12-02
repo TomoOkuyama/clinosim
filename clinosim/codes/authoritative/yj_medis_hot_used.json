@@ -3,11 +3,11 @@
   "system": "http://capstandard.jp/iyaku.info/CodeSystem/YJ-code",
   "scope": "subset: the YJ codes of clinosim/codes/data/yj.yaml that the MEDIS master lists (Issue #4026)",
   "source_package": "MEDIS-DC 医薬品HOTコードマスター",
-  "source_file": "MEDIS20260831.TXT",
-  "edition": "2026.8.31",
-  "fetched": null,
-  "extracted_at": "2026-11-28",
-  "provenance": "Filtered from JP_MedicationCodeYJ_CS_full.json, the complete YJ CodeSystem that scripts/refresh_authoritative_yj_full.py had built from MEDIS20260831.TXT (CodeSystem version 2026.8.31, 23,923 concepts; it recorded no fetch date and named https://www2.medis.or.jp/hcode/ as the source). That file was removed when this subset replaced it.",
+  "source_file": "MEDIS20261031.TXT",
+  "edition": "2026.10.31",
+  "fetched": "2026-12-02",
+  "extracted_at": "2026-12-02",
+  "provenance": "Codes of yj.yaml checked against the 個別医薬品コード column of MEDIS20261031.TXT.",
   "name": "the ja name of the code in codes/data/yj.yaml (clinosim-curated); no other text of the master is copied",
   "verify_new_code": "clinosim/codes/authoritative/README.md, section 'Verifying a new YJ code'"
  },
@@ -903,6 +903,10 @@
   {
    "code": "3112001M4037",
    "name": "アルファロールカプセル３μｇ"
+  },
+  {
+   "code": "3121400A4070",
+   "name": "メタボリン注射液５０ｍｇ"
   },
   {
    "code": "3135001F1025",

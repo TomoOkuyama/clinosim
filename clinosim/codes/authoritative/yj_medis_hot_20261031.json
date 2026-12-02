@@ -4,7 +4,7 @@
     "source_url": "https://www2.medis.or.jp/hcode/moto_data/h20261031.zip",
     "source_file": "MEDIS20261031.TXT (columns 個別医薬品コード / 販売名); CodeSystem-jp-medicationcodeyj-cs.json and -active-cs.json (fragment, 2,000 codes each)",
     "extracted_at": "2026-11-10",
-    "note": "YJ codes (個別医薬品コード) of codes/data/yj.yaml with their published product name (販売名). The JP YJ-code CodeSystem displays the MEDIS 販売名 (2,219 of the 2,224 codes of its fragments that the MEDIS master lists match verbatim); display is the CodeSystem's name where its fragment has the code (the JP validator checks against it), else the MEDIS 販売名; designation lists other MEDIS 販売名 of the code. The yj.yaml ja display must be one of them (Issue #3127)."
+    "note": "YJ codes (個別医薬品コード) of codes/data/yj.yaml with their published product name (販売名). The JP YJ-code CodeSystem displays the MEDIS 販売名 (2,219 of the 2,224 codes of its fragments that the MEDIS master lists match verbatim); display is the CodeSystem's name where its fragment has the code (the JP validator checks against it), else the MEDIS 販売名; designation lists other MEDIS 販売名 of the code. The yj.yaml ja display must be one of them (Issue #3127). 3121400A4070 was added on 2026-12-02 from the same master edition (downloaded that day; Issue #4426)."
   },
   "concept": [
     {
@@ -902,6 +902,10 @@
     {
       "code": "3112001M4037",
       "display": "アルファロールカプセル３μｇ"
+    },
+    {
+      "code": "3121400A4070",
+      "display": "メタボリン注射液５０ｍｇ"
     },
     {
       "code": "3135001F1025",

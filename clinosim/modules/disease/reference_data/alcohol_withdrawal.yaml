@@ -180,6 +180,15 @@ drugs:
   first_line:
     japan:
       - {drug_id: lorazepam, dose: "1-2mg IV q1h PRN per CIWA-Ar", route: "IV"}
+      # Issue #4426: the saline line is given after thiamine, so thiamine is
+      # ordered here (the first-line block is placed before the supportive
+      # block). 厚生労働科学研究「アルコール・薬物使用障害の診断治療ガイドライン」
+      # 表1 (アルコール解毒に関して推奨される薬物治療): 「患者の栄養状態を考慮し、
+      # 必要な場合にはチアミノン [sic] を投与する。」 Dose: PMDA package insert of
+      # メタボリン注射液50mg (チアミン塩化物塩酸塩), 6. 用法及び用量:
+      # 「通常、成人1日1～50mgを皮下、筋肉内又は静脈内注射する。」
+      # The 3-day course mirrors the US line (modelling choice, no JP source).
+      - {drug_id: thiamine, dose: "50mg IV daily x3 days", route: "IV"}
       - {drug_id: folic_acid, dose: "1mg PO daily"}
     us:
       - {drug_id: lorazepam, dose: "1-2mg IV q1h PRN per CIWA-Ar", route: "IV"}

@@ -110,8 +110,8 @@ def test_alcohol_withdrawal_saline_is_saline_and_thiamine_is_its_own_order(count
     (fluid,) = [o for o in orders if o.display_name.startswith("IV_fluid:")]
     assert fluid.drug_id == "normal_saline"
     thiamine = [o for o in orders if o.drug_id == "thiamine"]
-    # The US protocol orders thiamine as a first-line drug; JP's has none.
-    assert len(thiamine) == (1 if country == "US" else 0)
+    # Both protocols order thiamine as a first-line drug (JP since Issue #4426).
+    assert len(thiamine) == 1
     assert all(not o.display_name.startswith("IV_fluid:") for o in thiamine)
 
 
