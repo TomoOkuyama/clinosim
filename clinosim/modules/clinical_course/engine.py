@@ -16,6 +16,7 @@ import numpy as np
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 from clinosim.datafiles import load_data_yaml
+from clinosim.fired_counters import count
 from clinosim.modules._shared import normalize_probabilities
 from clinosim.modules.clinical_course._archetype_modifiers import (
     AGE_SPEED_FACTOR_BANDS,
@@ -625,15 +626,19 @@ def _evaluate_risk_condition(
 
     A lookup in ``RISK_FACTOR_PREDICATES`` (``complication_risk_conditions``,
     Issues #2093, #4488). ``planned`` and unknown names, and a predicate that
-    cannot read what it needs, evaluate False.
+    cannot read what it needs, evaluate False. Fired counters
+    ``complication.risk_factor.<kind>`` (evaluated) and ``.<kind>.holds`` (True).
     """
     try:
         predicate = RISK_FACTOR_PREDICATES.resolve(condition)
         if predicate is None:
             return False
-        return bool(predicate.evaluate(RiskFactorFacts(state, patient, day, severity, context)))
+        holds = bool(predicate.evaluate(RiskFactorFacts(state, patient, day, severity, context)))
     except (ValueError, AttributeError):
         return False
+    count(f"complication.risk_factor.{predicate.kind}")
+    count(f"complication.risk_factor.{predicate.kind}.holds", when=holds)
+    return holds
 
 
 class TreatmentResponseRules(BaseModel):
