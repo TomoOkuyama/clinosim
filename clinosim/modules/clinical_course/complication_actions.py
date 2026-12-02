@@ -898,33 +898,15 @@ def held_antithrombotics(orders: Iterable[Order]) -> list[str]:
     return list(out.values())
 
 
-@functools.cache
-def _stop_intent_patterns() -> tuple[tuple[str, re.Pattern[str]], ...]:
-    """``(stop action, pattern)`` of the English intent text each stop action
-    writes on its markers (``complication_stop_orders``: the action's
-    ``intent`` phrase, or its ``_no_replacement`` variant, with the day and the
-    complication filled in)."""
-    from clinosim.locale.i18n import t
-
-    out: list[tuple[str, re.Pattern[str]]] = []
-    for name, spec in complication_action_rules().stop_actions.items():
-        intents = [spec.intent] + ([f"{spec.intent}_no_replacement"] if spec.replacement_block else [])
-        for intent in intents:
-            text = t(f"order_intent.{intent}", "en", day="DAYSLOT", complication="COMPLICATIONSLOT")
-            pattern = re.escape(text).replace("DAYSLOT", r"\d+").replace("COMPLICATIONSLOT", ".+")
-            out.append((name, re.compile(f"^{pattern}$")))
-    return tuple(out)
-
-
 def stop_action_of_marker(order: Order) -> str | None:
     """The stop action (a key of ``stop_actions``) whose stop marker ``order``
-    is, read from the intent text the action writes on it (Issue #4337: the
-    markers of the bleed holds share their stop reason); ``None`` for an order
-    that is not the marker of a stop action. Draws nothing."""
-    if not is_stop_marker(order):
+    is (Issue #4337: the markers of the bleed holds share their stop reason):
+    ``Order.stop_action``, which ``complication_stop_orders`` writes on each
+    marker; ``None`` for an order that is not the marker of a stop action.
+    Draws nothing."""
+    if not is_stop_marker(order) or order.stop_action not in complication_action_rules().stop_actions:
         return None
-    intent = order.clinical_intent or ""
-    return next((name for name, pattern in _stop_intent_patterns() if pattern.match(intent)), None)
+    return order.stop_action
 
 
 def discharge_held_antithrombotics(orders: Iterable[Order]) -> list[tuple[str, str]]:

@@ -370,6 +370,13 @@ class Order:
     # ...; the marker's reason when a marker ends it); ``""`` on every other order.
     stops_order_id: str = ""
     stop_reason: str = ""
+    # Issue #4337: the complication stop action (a key of
+    # ``complication_actions.yaml`` ``stop_actions``, e.g.
+    # ``hold_antithrombotics``) whose stop marker this is, written only by
+    # ``stop_marker.stop_marker_order``; ``""`` on every other order.
+    # Simulator-internal: the discharge reads it in the same run, and the CIF
+    # writer does not write it (``output.cif_writer.cif_record_dict``).
+    stop_action: str = ""
     # Issue #4179: the first dose of a renally adjusted antibiotic whose label
     # fixes it apart from the adjusted regimen (``first_dose_unchanged``: US
     # vancomycin 15 mg/kg, Issues #3961 / #3971), recorded when the order is placed

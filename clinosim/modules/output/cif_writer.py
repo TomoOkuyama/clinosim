@@ -125,8 +125,12 @@ def cif_record_dict(record: Any) -> dict[str, Any]:
     ``PatientProfile.chronic_onset``). ``PatientProfile.held_medications``
     (Issue #4243) is written only when the patient has one, so the record of
     a patient without a held medication keeps its content. ``ProcedureRecord.outcome_pending``
-    (Issue #4387) likewise only when set."""
+    (Issue #4387) likewise only when set. ``Order.stop_action`` (Issue #4337,
+    the complication stop action of a stop marker, read by the discharge in the
+    same run) is simulator-internal and not written."""
     record_dict = asdict(record)
+    for order in record_dict.get("orders") or []:
+        order.pop("stop_action", None)
     (record_dict.get("patient") or {}).pop("visit_ledger", None)
     (record_dict.get("patient") or {}).pop("chronic_onset", None)
     if not (record_dict.get("patient") or {}).get("held_medications"):

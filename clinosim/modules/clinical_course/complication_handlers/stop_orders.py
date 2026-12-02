@@ -127,6 +127,7 @@ def complication_stop_orders(
                 clinical_intent=t(f"order_intent.{intent}", "en", day=day, complication=complication["en"]),
                 clinical_intent_ja=t(f"order_intent.{intent}", "ja", day=day, complication=complication["ja"]),
                 ordered_datetime=when,
+                stop_action=action,
             )
         )
     count(f"complication.stop_markers.{action}", len(markers))
