@@ -69,12 +69,23 @@ def _distinct_anticoag_tokens(names_lower: list[str]) -> int:
 @pytest.mark.integration
 def _bleed_held_antithrombotic(record) -> bool:
     """A complication-hold stop marker (a bleed, Issue #4295) of an antithrombotic,
-    with no dose of that drug given after the marker (Issue #4294)."""
+    with no dose of that drug given after the marker (Issue #4294). As in
+    ``complication_actions.held_antithrombotics``, only the hold of an oral order or
+    of a complication's treatment counts: the hold of the in-hospital VTE
+    prophylaxis (subcutaneous, Issue #4384) is not the stay's antithrombotic strategy."""
     from clinosim.codes.drugs import drug_classes, drug_key
+    from clinosim.modules._shared import COMPLICATION_TREATMENT_ORDER_ID_MARKER
     from clinosim.modules.order.stop_marker import is_stop_marker, stopped_drug
 
+    strategy = {
+        o.order_id
+        for o in record.orders
+        if (o.route or "").upper() == "PO" or COMPLICATION_TREATMENT_ORDER_ID_MARKER in o.order_id
+    }
     for o in record.orders:
         if not (is_stop_marker(o) and o.stop_reason == "complication_hold"):
+            continue
+        if o.stops_order_id and o.stops_order_id not in strategy:
             continue
         drug = stopped_drug(o)
         if not {"anticoagulant", "antiplatelet"} & set(drug_classes(drug)):
