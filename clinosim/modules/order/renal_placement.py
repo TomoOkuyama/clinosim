@@ -15,13 +15,16 @@ Draws nothing.
 creatinine of the stay is resulted: when the result gives another regimen
 (``renal_antibiotic_dose.review_renal_dose``), the running order is stopped by
 a stop marker naming it (reason ``renal_dose_change``) and a replacement order
-carries the new regimen from the next dose. Draws nothing.
+carries the new regimen from the next dose. The same review reads the oral
+band of a running oral drug (Issue #4422, a continued home drug): a clearance
+its label rules out stops it (reason ``renal_withhold``), with no
+replacement. Draws nothing.
 """
 
 from __future__ import annotations
 
 from dataclasses import replace
-from datetime import datetime
+from datetime import datetime, timedelta
 from typing import Any
 
 from clinosim.codes.drugs import drug_display
@@ -33,6 +36,7 @@ from clinosim.modules.renal.renal_antibiotic_dose import (
     RenalDoseContext,
     apply_renal_dose_at_placement,
     has_renal_dose_rule,
+    has_renal_review_rule,
     keeps_first_dose,
     oral_renal_dose_at_placement,
     review_renal_dose,
@@ -40,6 +44,11 @@ from clinosim.modules.renal.renal_antibiotic_dose import (
 from clinosim.types.encounter import Order, OrderStatus, OrderType
 
 __all__ = ["decide_home_medication_renal_dose", "decide_renal_dose_at_placement", "renal_dose_changes"]
+
+# Issue #4422: the stop of an order whose review reads a result from before
+# it was placed comes this long after the order (an ordering tie-break: a
+# marker at the order's own time ends no course of it).
+_AFTER_PLACEMENT = timedelta(minutes=1)
 
 
 def decide_renal_dose_at_placement(
@@ -170,6 +179,7 @@ def renal_dose_changes(
     ordered_by: str,
     dose_floor: datetime | None = None,
     renal_replacement: bool = False,
+    disease_id: str = "",
 ) -> list[Order]:
     """The orders that change the renal dose of the running drugs of
     ``orders`` (Issue #4316): for each running order with a renal dose rule
@@ -192,28 +202,44 @@ def renal_dose_changes(
     choice (Issue #4316), because its creatinine follows the sessions, not
     the kidneys, and the repository has no dosing rule for a dialysed patient;
     the placement decision stands. Counts each written change
-    (``renal.antibiotic_dose.review.written``). Returns the new orders in the
-    order to append them (marker, replacement); the caller leaves out a
-    minor. Draws nothing."""
+    (``renal.antibiotic_dose.review.written``). A running oral drug with an
+    oral band (Issue #4422) is reviewed by that band from every result of the
+    stay (``disease_id``: the stay's, for the venous thromboembolism limit):
+    a clearance its label rules out stops it by a marker with the reason
+    ``renal_withhold`` at the result time and nothing replaces it; a band
+    change is written as above. Returns the new orders in the order to
+    append them (marker, replacement); the caller leaves out a minor. Draws
+    nothing."""
     from clinosim.modules.order.mar import earliest_dose_time
     from clinosim.modules.order.mar_schedule import given_dose_text, is_triggered_prn
     from clinosim.modules.order.medication_course import medication_courses
-    from clinosim.modules.order.stop_marker import STOP_REASON_RENAL_DOSE_CHANGE, stop_marker_order
+    from clinosim.modules.order.stop_marker import (
+        STOP_REASON_RENAL_DOSE_CHANGE,
+        STOP_REASON_RENAL_WITHHOLD,
+        stop_marker_order,
+    )
 
     if renal_replacement:
         count("renal.antibiotic_dose.review.skipped_renal_replacement")
         return []
     changes: list[Order] = []
-    done = sum(1 for o in orders if o.stop_reason == STOP_REASON_RENAL_DOSE_CHANGE)
+    done = sum(1 for o in orders if o.stop_reason in (STOP_REASON_RENAL_DOSE_CHANGE, STOP_REASON_RENAL_WITHHOLD))
     for course in medication_courses(orders):
         running = course.orders[-1]
-        if course.stop is not None or not has_renal_dose_rule(running, context.country) or is_triggered_prn(running):
+        if course.stop is not None or not has_renal_review_rule(running, context.country) or is_triggered_prn(running):
             continue
         decided_at = earliest_dose_time(running, admission_time, dose_floor)
-        review = review_renal_dose(running, patient, admission_time, context, decided_at=decided_at)
+        review = review_renal_dose(
+            running, patient, admission_time, context, decided_at=decided_at, disease_id=disease_id
+        )
         if review is None:
             continue
         change_at = max(review.resulted_at, not_before)
+        if change_at <= running.ordered_datetime:
+            # Issue #4422: a result known before an oral band order (decided
+            # from the usual creatinine) stops it just after it is placed; a
+            # marker at the order's own time would start a new course.
+            change_at = running.ordered_datetime + _AFTER_PLACEMENT
         change_day = (change_at.date() - admission_time.date()).days
         first_day = max(0, (decided_at.date() - admission_time.date()).days)
         # The running order's doses up to the next one after the change (a
@@ -232,6 +258,13 @@ def renal_dose_changes(
         name_en = drug_display(running.drug_id, "en") or running.display_name
         name_ja = drug_display(running.drug_id, "ja") or name_en
         crcl = f"{review.crcl:.0f}"
+        if review.regimen is None:
+            changes.append(
+                _renal_withhold_marker(
+                    running, name_en, name_ja, crcl, change_at, day, label, encounter_id, patient_id, ordered_by
+                )
+            )
+            continue
         marker = stop_marker_order(
             name_en,
             stops_order_id=running.order_id,
@@ -269,3 +302,39 @@ def renal_dose_changes(
         count("renal.antibiotic_dose.review.written_regimen_restored", when=not new.renal_dose_adjusted)
         changes += [marker, new]
     return changes
+
+
+def _renal_withhold_marker(
+    running: Order,
+    name_en: str,
+    name_ja: str,
+    crcl: str,
+    change_at: datetime,
+    day: int,
+    label: str,
+    encounter_id: str,
+    patient_id: str,
+    ordered_by: str,
+) -> Order:
+    """The stop marker of a running oral drug whose label rules it out at the
+    clearance ``crcl`` of a creatinine resulted at ``change_at`` (Issue
+    #4422): reason ``renal_withhold``, the doses from then on cut. Counts it."""
+    from clinosim.modules.order.stop_marker import STOP_REASON_RENAL_WITHHOLD, stop_marker_order
+
+    marker = stop_marker_order(
+        name_en,
+        stops_order_id=running.order_id,
+        stop_reason=STOP_REASON_RENAL_WITHHOLD,
+        encounter_id=encounter_id,
+        day=day,
+        label=label,
+        patient_id=patient_id,
+        ordered_datetime=change_at,
+        urgency="routine",
+        clinical_intent=t("order_intent.renal_withhold_stop", "en", day=day, drug=name_en, crcl=crcl),
+        clinical_intent_ja=t("order_intent.renal_withhold_stop", "ja", day=day, drug=name_ja, crcl=crcl),
+        id_drug=running.drug_id or name_en,
+    )
+    marker.ordered_by = ordered_by
+    count("renal.home_medication_dose.review.stopped")
+    return marker

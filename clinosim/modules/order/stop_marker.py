@@ -125,6 +125,8 @@ STOP_REASON_DE_ESCALATION = "de_escalation"  # an empirical antibiotic narrowed 
 # running drug whose renal dose band a creatinine result changed, with the order that replaces it.
 STOP_REASON_RENAL_DOSE_CHANGE = "renal_dose_change"
 STOP_REASON_THERAPEUTIC_ANTICOAGULATION = "therapeutic_anticoagulation"  # prophylaxis ends at the therapeutic start
+# Issue #4422: a creatinine result puts the clearance where the label of a running oral drug rules it out.
+STOP_REASON_RENAL_WITHHOLD = "renal_withhold"
 STOP_REASONS: frozenset[str] = frozenset(
     {
         STOP_REASON_ARCHETYPE_SWITCH,
@@ -141,6 +143,7 @@ STOP_REASONS: frozenset[str] = frozenset(
         STOP_REASON_DE_ESCALATION,
         STOP_REASON_RENAL_DOSE_CHANGE,
         STOP_REASON_THERAPEUTIC_ANTICOAGULATION,
+        STOP_REASON_RENAL_WITHHOLD,
     }
 )
 # The reasons whose marker id carries ``COMPLICATION_HOLD_ORDER_ID_MARKER``.

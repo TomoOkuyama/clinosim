@@ -100,6 +100,8 @@ def test_the_reasons_are_the_four_keys_of_the_design() -> None:
             "de_escalation",
             "renal_dose_change",
             "therapeutic_anticoagulation",
+            # Issue #4422: a creatinine of the stay puts a running oral drug outside its label.
+            "renal_withhold",
         }
     )
 

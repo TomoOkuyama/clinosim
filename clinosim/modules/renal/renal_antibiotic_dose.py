@@ -414,15 +414,47 @@ class RenalDoseReview(NamedTuple):
     """A creatinine resulted after an order was decided that changes its
     regimen (Issue #4316): when it was resulted, the clearance it gives and
     the regimen for that clearance (a copy of the order as written, decided
-    for it)."""
+    for it). ``withhold`` (Issue #4422): the oral band of a drug rules it out
+    at that clearance, so the order stops and ``regimen`` is ``None``."""
 
     resulted_at: datetime
     crcl: float
-    regimen: Order
+    regimen: Order | None
+    withhold: bool = False
+
+
+def written_renal_regimen(order: Order) -> dict[str, Any]:
+    """The regimen fields of ``order`` as written (``Order.renal_written_regimen``,
+    Issue #4316), recorded before a renal band rewrites them."""
+    return {name: getattr(order, name) for name in _REGIMEN_FIELDS}
+
+
+def has_renal_review_rule(order: Order, country: str) -> bool:
+    """Whether the renal dose of ``order`` is reviewed when a creatinine
+    results (``review_renal_dose``): its drug has an antibiotic renal dose
+    rule in ``country`` or (Issue #4422) an oral band (``discharge_oral``)
+    and the order is oral (read from the drug and route alone)."""
+    return has_renal_dose_rule(order, country) or _oral_band_order(order, country)
+
+
+def _oral_band_order(order: Order, country: str) -> bool:
+    """Whether ``order`` is an oral order of a drug with an oral band in
+    ``country`` and without an antibiotic rule (Issue #4422)."""
+    return (
+        _rule(order, country) is None
+        and str(order.route or "").upper() == "PO"
+        and _discharge_rule(order.drug_id or drug_ref(order.display_name or ""), country) is not None
+    )
 
 
 def review_renal_dose(
-    order: Order, patient: Any, admission_time: datetime, context: RenalDoseContext, *, decided_at: datetime
+    order: Order,
+    patient: Any,
+    admission_time: datetime,
+    context: RenalDoseContext,
+    *,
+    decided_at: datetime,
+    disease_id: str = "",
 ) -> RenalDoseReview | None:
     """Review the renal dose of a running antibiotic ``order`` decided for its
     first dose at ``decided_at`` (Issue #4316): the latest creatinine resulted
@@ -433,15 +465,20 @@ def review_renal_dose(
     recovered clearance giving the written regimen again), else ``None``: no
     result after ``decided_at``, the same regimen, an order never decided
     (``renal_crcl_ml_min`` unset: a minor, or nothing known at placement), a
-    one-time, oral or rule-less order, or no clearance. Draws nothing."""
+    one-time or rule-less order, or no clearance. An oral order of a drug
+    with an oral band (Issue #4422: a continued home drug) is reviewed by that
+    band instead (``_review_oral_band``), from every result of the stay.
+    ``disease_id`` is the stay's (the venous thromboembolism limit of the
+    oral bands). Draws nothing."""
     from clinosim.modules.renal.aki_response import aki_response_rules
 
     if order.renal_crcl_ml_min is None:
         return None
+    oral = _oral_band_order(order, context.country)
     later = [
         (when, value)
         for when, value in _creatinine_series(context.results, aki_response_rules().creatinine_lab)
-        if when > decided_at
+        if oral or when > decided_at
     ]
     if not later:
         return None
@@ -455,6 +492,11 @@ def review_renal_dose(
         renal_first_dose_name="",
         renal_written_regimen={},
     )
+    if oral:
+        resulted_at, creatinine = later[-1]
+        return _review_oral_band(
+            order, regimen, patient, admission_time, context, max(resulted_at, decided_at), creatinine, disease_id
+        )
     rule = _decidable_rule(regimen, context.country)
     if rule is None:
         return None
@@ -520,7 +562,7 @@ def _apply_band(
         return
     if not order.renal_written_regimen:
         # Issue #4316: the regimen as written, for a later band change.
-        order.renal_written_regimen = {name: getattr(order, name) for name in _REGIMEN_FIELDS}
+        order.renal_written_regimen = written_renal_regimen(order)
     in_mg = mg < _MG_PER_G or band.daily_dose_mg is not None  # a label table stated in mg stays in mg
     order.dose_unit = "mg" if in_mg else "g"
     order.dose_quantity = round(mg if in_mg else mg / _MG_PER_G, 3)
@@ -710,3 +752,70 @@ def oral_renal_dose_at_placement(
     count("renal.home_medication_dose.clearance_recorded")
     _count_oral_band("renal.home_medication_dose", outcome, rule, crcl)
     return OralRenalDose(decision, crcl)
+
+
+def _review_oral_band(
+    order: Order,
+    regimen: Order,
+    patient: Any,
+    admission_time: datetime,
+    context: RenalDoseContext,
+    resulted_at: datetime,
+    creatinine: float,
+    disease_id: str,
+) -> RenalDoseReview | None:
+    """The review of a running oral ``order`` of a drug with an oral band
+    (Issue #4422) at the latest creatinine of the stay: ``regimen`` (the order
+    as written) decided by the band (``_oral_band_decision``, the rule of the
+    admission order and of the discharge item). A clearance the label rules
+    out withholds the drug (``withhold``); a band dose below the written dose
+    gives that dose, else the written regimen; ``None`` when that is the
+    order's regimen, or without a clearance. ``resulted_at`` is the result's
+    time, not before the order's first dose (the placement read no result).
+    Counts each outcome under ``renal.home_medication_dose.review``."""
+    drug_id = order.drug_id or drug_ref(order.display_name or "")
+    rule = _discharge_rule(drug_id, context.country)
+    crcl = _clearance(patient, order.encounter_id, admission_time, creatinine, context.country)
+    if rule is None or crcl is None or regimen.dose_quantity is None:
+        return None
+    vte = treats_venous_thromboembolism(patient, disease_id)
+    written_dose = f"{regimen.dose_quantity:g}{regimen.dose_unit}"
+    decided = _oral_band_decision(drug_id, context.country, written_dose, regimen.frequency_per_day, crcl, vte)
+    if decided is None:
+        return None
+    decision, outcome = decided
+    if decision.withhold:
+        _count_oral_band("renal.home_medication_dose.review", outcome, rule, crcl)
+        return RenalDoseReview(resulted_at, crcl, None, withhold=True)
+    regimen.renal_crcl_ml_min = round(crcl, 1)
+    crcl_text = f"{crcl:.0f}"
+    if decision.adjusted:
+        regimen.renal_written_regimen = written_renal_regimen(regimen)
+        band = _STRENGTH.search(decision.dose)
+        if band is None:  # an adjusted dose states the band's mg
+            return None
+        band_dose = band.group(0)
+        regimen.dose_quantity = float(band.group(1))
+        regimen.dose_unit = band.group(2).lower()
+        regimen.dose_max_quantity = None
+        regimen.display_name = _STRENGTH.sub(band_dose, regimen.display_name or "", count=1)
+        regimen.renal_dose_adjusted = True
+        for lang, field in (("en", "clinical_intent"), ("ja", "clinical_intent_ja")):
+            text = _STRENGTH.sub(band_dose, getattr(regimen, field) or "", count=1)
+            setattr(
+                regimen,
+                field,
+                text + t("order_intent.oral_band_dose_crcl", lang, crcl=crcl_text, written=written_dose),
+            )
+    if (regimen.dose_quantity, regimen.dose_unit, regimen.frequency) == (
+        order.dose_quantity,
+        order.dose_unit,
+        order.frequency,
+    ):
+        count("renal.home_medication_dose.review.same_regimen")
+        return None
+    _count_oral_band("renal.home_medication_dose.review", outcome, rule, crcl)
+    if not regimen.renal_dose_adjusted:
+        regimen.clinical_intent += t("order_intent.dose_restored_crcl", "en", crcl=crcl_text)
+        regimen.clinical_intent_ja += t("order_intent.dose_restored_crcl", "ja", crcl=crcl_text)
+    return RenalDoseReview(resulted_at, crcl, regimen)

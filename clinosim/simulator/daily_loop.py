@@ -1296,9 +1296,12 @@ def _review_renal_doses(stay: _Stay, run: _Run, day: int) -> None:
     are drawn (Issue #4316, ``order.renal_placement.renal_dose_changes``): a
     creatinine resulted after an order's first dose that gives another regimen
     stops the order (a stop marker naming it) and places the new regimen from
-    the next dose, before the day's doses are charted. A minor is dosed by
-    weight instead; a stay with a hemodialysis session is not reviewed (its
-    creatinine follows the sessions)."""
+    the next dose, before the day's doses are charted. The oral band of a
+    running home drug is reviewed the same way (Issue #4422): a clearance its
+    label rules out stops it, the stay's disease giving the venous
+    thromboembolism limit. A minor is dosed by weight instead; a stay with a
+    hemodialysis session is not reviewed (its creatinine follows the
+    sessions)."""
     from clinosim.modules.order.renal_placement import renal_dose_changes
     from clinosim.modules.physiology.engine import baseline_creatinine
 
@@ -1317,6 +1320,7 @@ def _review_renal_doses(stay: _Stay, run: _Run, day: int) -> None:
             ordered_by=stay.attending_id,
             dose_floor=stay.ed_start,
             renal_replacement=run.rrt_last_session_day is not None,
+            disease_id=stay.disease_id,
         )
     )
 
