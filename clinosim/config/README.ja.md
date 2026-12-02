@@ -30,8 +30,10 @@ Python API はありません。`__init__.py` は意図的に空。consumer は
 - `hospital_*.yaml` — `clinosim.simulator._setup._load_hospital_ops`
   (`--hospital-config` の明示パス) または
   `clinosim.modules.facility.hospital_state.load_hospital_operations`
-  (既定の `hospital_operations.yaml`)。いずれも
-  `clinosim.simulator.hospital_ops.validate_hospital_ops` で検証。
+  (既定の `hospital_operations.yaml`)。いずれも読み込み時に
+  `clinosim.modules.facility.hospital_config.HospitalConfig` を
+  `load_validated_yaml` 経由で検証 (どの階層でも未知のキーは不可。
+  エラーはファイル名を示す)。
 - `japan.yaml` / `us.yaml` —
   `clinosim.modules.healthcare_system.loader.load_healthcare_config`
   → `clinosim.types.config.HealthcareSystemConfig`。

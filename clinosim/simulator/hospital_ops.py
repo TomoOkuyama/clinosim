@@ -10,6 +10,10 @@ from __future__ import annotations
 
 from typing import Any
 
+from pydantic import ValidationError
+
+from clinosim.modules.facility.hospital_config import HospitalConfig, is_outpatient_area
+
 
 def resolve_department(
     granular_dept: str,
@@ -62,49 +66,21 @@ def inpatient_departments(hospital_ops: dict | None) -> frozenset[str]:
     """Departments with at least one inpatient ward (Issue #2132): an
     outpatient-only service line (``OPD-*``) does not admit."""
     wards = (hospital_ops or {}).get("wards", {}) or {}
-    return frozenset(d for d, ws in wards.items() if any(not _is_outpatient_area(w) for w in ws))
-
-
-_REQUIRED_KEYS = ("available_departments", "department_rollup", "wards", "ward_capacity", "resource_capacity")
-
-
-def _is_outpatient_area(ward: str) -> bool:
-    return ward in ("ER", "OPD") or ward.startswith("OPD-")
+    return frozenset(d for d, ws in wards.items() if any(not is_outpatient_area(w) for w in ws))
 
 
 def validate_hospital_ops(hospital_ops: dict[str, Any], source: str) -> None:
     """Fail loudly on an incomplete or inconsistent hospital config (Issue #2128).
 
-    A config missing ``wards`` / ``available_departments`` used to fall back
-    silently to a hard-coded ward ("4E") and an internal-medicine-only roster.
-    Checks: required keys; every ward department is an available department;
-    every inpatient ward has a capacity and every capacity a ward; capacities
-    sum to ``resource_capacity.inpatient_beds``; rollup targets are available.
+    The rules live in ``HospitalConfig`` (Issue #4496): required keys, no
+    unknown key at any level, every ward department available, every
+    inpatient ward with a capacity and every capacity with a ward, capacities
+    summing to the bed count, perinatal wards with a capacity, rollup targets
+    available. The ``pydantic.ValidationError`` (a ``ValueError``) carries the
+    note ``in <source>``.
     """
-    missing = [k for k in _REQUIRED_KEYS if not hospital_ops.get(k)]
-    if missing:
-        raise ValueError(f"hospital config {source}: missing {missing}")
-    available = set(hospital_ops["available_departments"])
-    wards: dict[str, list[str]] = hospital_ops["wards"]
-    capacity: dict[str, int] = hospital_ops["ward_capacity"]
-    unknown_depts = sorted(set(wards) - available)
-    if unknown_depts:
-        raise ValueError(f"hospital config {source}: wards for unavailable departments {unknown_depts}")
-    inpatient_wards = {w for ws in wards.values() for w in ws if not _is_outpatient_area(w)}
-    if inpatient_wards != set(capacity):
-        raise ValueError(
-            f"hospital config {source}: wards without capacity {sorted(inpatient_wards - set(capacity))}, "
-            f"capacity without ward {sorted(set(capacity) - inpatient_wards)}"
-        )
-    # Issue #2641: maternity beds and nursery bassinets are counted apart from
-    # the general-ward beds (``perinatal_beds``).
-    beds = int(hospital_ops["resource_capacity"].get("inpatient_beds", 0))
-    beds += int(hospital_ops["resource_capacity"].get("perinatal_beds", 0))
-    if sum(capacity.values()) != beds:
-        raise ValueError(f"hospital config {source}: ward capacities sum to {sum(capacity.values())}, not {beds} beds")
-    for role, ward in (hospital_ops.get("perinatal_wards") or {}).items():
-        if ward not in capacity:
-            raise ValueError(f"hospital config {source}: perinatal {role} ward {ward!r} has no capacity")
-    bad_rollup = sorted(k for k, v in hospital_ops["department_rollup"].items() if v not in available)
-    if bad_rollup:
-        raise ValueError(f"hospital config {source}: rollup to unavailable departments for {bad_rollup}")
+    try:
+        HospitalConfig.model_validate(hospital_ops)
+    except ValidationError as exc:
+        exc.add_note(f"in {source}")
+        raise

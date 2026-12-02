@@ -66,7 +66,7 @@ docstring 参照)。
 
 - `clinosim.modules.facility._hospital_state_thresholds` — 全 clamp /
   cap / fallback / shift 境界の定数。
-- `yaml` — default hospital-operations file の YAML パーサ。
+- `clinosim.datafiles.load_validated_yaml` — default hospital-operations file を `HospitalConfig` (`hospital_config.py`) で読み込み検証する。
 - **`_UNSET_DATETIME = datetime(1970, 1, 1)`** — `HospitalState.timestamp`
   の sentinel default (決定論 chain の rationale は
   `clinosim/types/clinical.py` 2026-07-04 を参照)。
@@ -122,6 +122,7 @@ docstring 参照)。
 clinosim/modules/facility/
   __init__.py                     空
   hospital_state.py               HospitalState + load_hospital_operations
+  hospital_config.py              HospitalConfig: config/hospital_*.yaml の型付き検証モデル
   _hospital_state_thresholds.py   named threshold 定数 (shift + queueing)
   SPEC.md                         拡張設計参考 (部門レイアウト — runtime data ではない)
 ```
