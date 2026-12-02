@@ -323,6 +323,31 @@ def validate_first_line_select(disease_id: str, drugs: dict[str, Any]) -> None:
         )
 
 
+def validate_first_line_step_down(disease_id: str, drugs: dict[str, Any]) -> None:
+    """Fail loudly on a ``drugs.first_line`` entry whose ``step_down`` (Issue
+    #4113) names no oral ``drugs.discharge_oral`` entry with ``duration_days``
+    of its country, or that states no ``duration_days`` of its own (the
+    switch follows the stated end of the course)."""
+    from clinosim.modules.order.step_down import step_down_entry
+
+    block = drugs.get("first_line") if isinstance(drugs, dict) else None
+    if not isinstance(block, dict):
+        return
+    for country, entries in block.items():
+        for entry in [entries] if isinstance(entries, dict) else entries if isinstance(entries, list) else []:
+            if not isinstance(entry, dict) or not entry.get("step_down"):
+                continue
+            where = f"disease {disease_id!r}: drugs.first_line.{country} {entry.get('drug_id')!r}"
+            if not entry.get("duration_days"):
+                raise ValueError(f"{where}: a step_down follows a course with duration_days")
+            oral = step_down_entry(drugs, country, str(entry["step_down"]))
+            if oral is None or str(oral.get("route", "PO")).upper() != "PO" or not oral.get("duration_days"):
+                raise ValueError(
+                    f"{where}: step_down {entry['step_down']!r} names no oral discharge_oral entry "
+                    "with duration_days of the country"
+                )
+
+
 def _validate_escalation_type_signal(disease_id: str, drugs: dict[str, Any]) -> None:
     """3-layer validation of drugs.escalation[*] entries (Issue #460).
 
@@ -1157,6 +1182,7 @@ def load_disease_protocol(disease_id: str) -> DiseaseProtocol:
     # follow-up commit after the 3 shipped YAMLs are migrated (Task 5).
     _validate_escalation_type_signal(disease_id, data.get("drugs", {}) or {})
     validate_first_line_select(disease_id, data.get("drugs", {}) or {})
+    validate_first_line_step_down(disease_id, data.get("drugs", {}) or {})
     _validate_no_name_only_drug(disease_id, data)
     _validate_supportive_drug_identity(disease_id, data.get("order_protocols", {}) or {})
 

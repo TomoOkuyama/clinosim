@@ -46,6 +46,7 @@ from clinosim.modules.order.engine import (
     place_admission_orders,
     place_imaging_orders,
 )
+from clinosim.modules.order.step_down import step_down_days_left
 from clinosim.modules.physiology.engine import (
     apply_disease_onset,
     apply_state_delta,
@@ -456,6 +457,7 @@ def _finalize_discharge(
     lactate_high_at_discharge: bool = False,
     discharge_time: datetime | None = None,
     lab_results: list[OrderResult] | None = None,
+    administrations: list[MedicationAdministration] | None = None,
 ) -> Any:
     """Build the discharge prescription + populate discharge-related
     ``encounter`` fields (physicians, admit source, disposition,
@@ -516,6 +518,8 @@ def _finalize_discharge(
             # Issue #4176: the stay's results, read for the creatinine clearance
             # at discharge as the inpatient antibiotic dose reads them.
             renal=RenalDoseContext(lab_results, country_key) if lab_results is not None else None,
+            # Issue #4113: an oral course begun in hospital continues for its days left.
+            course_days_left=step_down_days_left(all_orders, administrations or ()),
         )
         if not death_occurred
         else None
@@ -1394,6 +1398,7 @@ def _record_discharge(
         lactate_high_at_discharge=loop_result.lactate_high_at_discharge,
         discharge_time=planned_discharge,
         lab_results=all_lab_results,
+        administrations=all_mars,
     )
 
     # Issue #3043: a one-time order placed on the last stay day but dated the

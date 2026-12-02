@@ -1,0 +1,120 @@
+"""The in-hospital oral step-down of a protocol's parenteral course (Issue #4113).
+
+A ``drugs.first_line`` entry of a disease protocol may name its oral step-down
+(``step_down``: the ``drug_id`` of a ``drugs.discharge_oral`` entry of the
+same country). The oral drug is then ordered with the parenteral course and
+given in hospital, so the drug class does not pause between the end of the
+parenteral course and the discharge (the asthma exacerbation's IV
+methylprednisolone, then oral prednisolone / prednisone):
+
+* the switch is the oral drug's first scheduled dose on the day after the
+  parenteral course's last day (its ``duration_days`` calendar days from the
+  day it starts, the course the MAR gives, Issue #3640); the parenteral course
+  runs until then (``administer_until``) and the oral drug starts then
+  (``administer_from`` and ``first_dose_at_start``), for the ``duration_days``
+  of its ``discharge_oral`` entry;
+* the oral order replaces the parenteral course (``prior_order_id``), so it
+  follows the course's drug-safety verdict;
+* at discharge the days of the oral course that remain are continued
+  (:func:`step_down_days_left`: its days less the days the stay charted a dose
+  of it), none once the course ended in hospital.
+
+The switch is placed on the oral drug's own schedule, so its first dose is a
+regular dose and every later dose keeps that time of day. Nothing draws a
+random number.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Iterable, Mapping
+from datetime import datetime, time, timedelta
+from typing import Any
+
+from clinosim.fired_counters import count
+from clinosim.modules.order.mar_schedule import admin_hours_from_frequency
+from clinosim.types.encounter import MedicationAdministration, Order, OrderStatus, OrderType
+
+__all__ = [
+    "STEP_DOWN_ORDER_ID_SUFFIX",
+    "link_step_down",
+    "step_down_days_left",
+    "step_down_entry",
+]
+
+# The order id of a step-down: the id of the parenteral course order it
+# replaces plus this suffix.
+STEP_DOWN_ORDER_ID_SUFFIX = "-STEPDOWN"
+
+
+def _entries(block: Any, country: str) -> list[dict[str, Any]]:
+    entries = (block or {}).get(country, []) if isinstance(block, dict) else []
+    if isinstance(entries, dict):
+        entries = [entries]
+    return [e for e in entries if isinstance(e, dict)]
+
+
+def step_down_entry(drugs: Mapping[str, Any], country: str, drug_id: str) -> dict[str, Any] | None:
+    """The ``drugs.discharge_oral`` entry of ``country`` (``us`` / ``japan``)
+    whose ``drug_id`` is ``drug_id``: the oral step-down a ``first_line``
+    entry names (``step_down``); ``None`` when there is none."""
+    return next(
+        (e for e in _entries(drugs.get("discharge_oral"), country.lower()) if e.get("drug_id") == drug_id),
+        None,
+    )
+
+
+def _switch_time(course: Order, oral: Order, admission_time: datetime) -> datetime:
+    """The oral drug's first scheduled dose (the first slot of its frequency)
+    on the day after the last day of ``course``: ``duration_days`` calendar
+    days from the day it starts, the admission day for an order written in
+    the emergency department the evening before (the course the MAR gives)."""
+    first_day = max(course.ordered_datetime.date(), admission_time.date())
+    hours = admin_hours_from_frequency(int(oral.frequency_per_day or 1))
+    return datetime.combine(first_day + timedelta(days=course.duration_days or 0), time()) + timedelta(hours=hours[0])
+
+
+def link_step_down(course_orders: list[Order], oral_orders: list[Order], admission_time: datetime) -> None:
+    """Join the oral step-down orders to the parenteral course they follow
+    (Issue #4113): the course runs until the switch (``administer_until`` on
+    every order of it but a one-time dose), and each oral order starts then
+    (``administer_from``, ``first_dose_at_start``), replaces the course
+    (``prior_order_id``) and takes the id of the course plus
+    :data:`STEP_DOWN_ORDER_ID_SUFFIX`. Draws nothing."""
+    course = [o for o in course_orders if not o.single_dose]
+    if len(course) != 1 or not course[0].duration_days:
+        raise ValueError(f"a step-down follows one parenteral course with duration_days: {course_orders}")
+    (iv,) = course
+    for oral in oral_orders:
+        switch = _switch_time(iv, oral, admission_time)
+        iv.administer_until = switch
+        oral.administer_from = switch
+        oral.first_dose_at_start = True
+        oral.prior_order_id = iv.order_id
+        oral.order_id = f"{iv.order_id}{STEP_DOWN_ORDER_ID_SUFFIX}"
+        oral.urgency = "routine"
+        count("order.step_down.linked")
+
+
+def step_down_days_left(orders: Iterable[Order], administrations: Iterable[MedicationAdministration]) -> dict[str, int]:
+    """The days of each oral step-down course (by ``drug_id``) left at the
+    discharge (Issue #4113): the course's ``duration_days`` less the days on
+    which the stay charted a dose of it (given, held or refused: a day of the
+    course passed); the whole course when the stay ends before it starts, 0
+    once it ended in hospital. A cancelled order is no course. Draws nothing."""
+    charted: dict[str, set[Any]] = {}
+    for mar in administrations:
+        charted.setdefault(mar.order_id, set()).add(mar.scheduled_datetime.date())
+    out: dict[str, int] = {}
+    for order in orders:
+        if (
+            order.order_type != OrderType.MEDICATION
+            or not order.order_id.endswith(STEP_DOWN_ORDER_ID_SUFFIX)
+            or order.status == OrderStatus.CANCELLED
+            or order.administer_from is None
+            or not order.duration_days
+            or not order.drug_id
+        ):
+            continue
+        out[order.drug_id] = max(0, order.duration_days - len(charted.get(order.order_id, ())))
+        count("order.step_down.days_left_at_discharge", when=out[order.drug_id] > 0)
+    return out

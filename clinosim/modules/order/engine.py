@@ -1160,19 +1160,38 @@ def place_admission_orders(
     for med_idx, med_spec in enumerate(first_line_raw):
         if not isinstance(med_spec, dict):
             continue
-        orders.extend(
-            protocol_medication_orders(
-                med_spec,
+        course = protocol_medication_orders(
+            med_spec,
+            order_id=_first_line_order_id(encounter_id, med_idx, id_infix),
+            encounter_id=encounter_id,
+            patient_id=patient_id,
+            country=country,
+            ordered_datetime=_workup_time(
+                int(rng.normal(ADMISSION_MED_PLACEMENT_MEAN_MIN, ADMISSION_MED_PLACEMENT_STD_MIN))
+            ),
+            ordered_by=ordered_by,
+        )
+        orders.extend(course)
+        # Issue #4113: the oral step-down the entry names (a ``discharge_oral``
+        # entry) is ordered with the parenteral course and given in hospital
+        # from the course's end (``step_down.link_step_down``). No RNG draw.
+        if med_spec.get("step_down"):
+            from clinosim.modules.order.step_down import link_step_down, step_down_entry
+
+            oral_spec = step_down_entry(drugs, country, str(med_spec["step_down"]))
+            if oral_spec is None:
+                raise ValueError(f"no discharge_oral entry for step_down {med_spec['step_down']!r}")
+            oral = protocol_medication_orders(
+                oral_spec,
                 order_id=_first_line_order_id(encounter_id, med_idx, id_infix),
                 encounter_id=encounter_id,
                 patient_id=patient_id,
                 country=country,
-                ordered_datetime=_workup_time(
-                    int(rng.normal(ADMISSION_MED_PLACEMENT_MEAN_MIN, ADMISSION_MED_PLACEMENT_STD_MIN))
-                ),
+                ordered_datetime=course[0].ordered_datetime,
                 ordered_by=ordered_by,
             )
-        )
+            link_step_down(course, oral, admission_time)
+            orders.extend(oral)
 
     from clinosim.modules.order.maintenance_iv_fluid import is_maintenance_iv_fluid_name
 
