@@ -1,27 +1,48 @@
-"""Vocabulary for disease-YAML ``complications[].risk_factors[].condition`` (Issue #2093).
+"""Vocabulary for disease-YAML ``complications[].risk_factors[].condition`` (Issues #2093, #4488).
 
-``_evaluate_risk_condition`` resolves a condition string in this order:
+Every name is an entry of the named-predicate registry (``predicates.py``)
+that :func:`build_risk_factor_registry` builds and ``engine.RISK_FACTOR_PREDICATES``
+holds. A name resolves to the first step that knows it,
+in this order:
 
-1. existing special forms (``age_over_N``, ``severity_severe``, ``immobility_days > n``,
-   ``delirium_susceptibility`` / ``dvt_susceptibility > x``);
-2. ``<state variable> <op> <number>`` for any canonical physiology state variable;
-3. :data:`PATIENT_CONDITIONS` / :data:`STATE_ALIASES` / :data:`SEVERITY_ALIASES` below;
+1. ``age_over_<N>`` / ``age_under_<N>``; ``severity_severe`` and
+   :data:`SEVERITY_ALIASES`; ``female``; ``immobility`` and
+   ``immobility_days > <n>``;
+2. ``<variable> <op> <number>`` (:data:`RISK_FACTOR_COMPARISON_VARS`,
+   :data:`RISK_FACTOR_COMPARISON_OPS`) for ``delirium_susceptibility`` /
+   ``dvt_susceptibility`` of the patient's profile, then for any canonical
+   physiology state variable;
+3. :data:`STATE_ALIASES`, :data:`CONTEXT_RESOLVED`, :data:`PATIENT_CONDITIONS`,
+   ``malnutrition`` / ``baseline_malnutrition``;
 4. the patient-level vocabulary of ``clinosim.modules.disease.severity``
-   (``dementia``, ``diabetes``, ``CKD``, ``obesity``, ...).
+   (``obesity``, ``smoking_current``, ``multiple_comorbidities``, ...);
+5. :data:`CONTEXT_CONDITIONS`, registered as ``planned``: names that need stay
+   or scenario context the complication evaluator does not have yet (drug
+   exposure, devices, procedures, imaging findings, disease sub-types). They
+   evaluate False and are listed by ``engine.planned_risk_factor_report``.
 
-Strings that need stay or scenario context the complication evaluator does not
-have yet (drug exposure, devices, procedures, imaging findings, disease
-sub-types) are listed in :data:`CONTEXT_CONDITIONS`: they evaluate False by
-design. Any other string is rejected by the unit test that scans every YAML,
-so a typo can no longer silently disable a risk factor.
+Any other name is unknown: the disease-protocol loader rejects it naming the
+file and the key path, so a typo can no longer silently disable a risk factor.
 """
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass, field
+from types import SimpleNamespace
+from typing import Any, NamedTuple
 
 from clinosim.codes.drugs import drug_classes, medication_matches
-from clinosim.codes.valuesets import patient_condition_names
+from clinosim.codes.valuesets import has_condition, patient_condition_names
+from clinosim.modules.clinical_course.predicates import (
+    PLANNED,
+    Comparison,
+    PredicateRegistry,
+    compare,
+    parse_comparison,
+)
+from clinosim.modules.disease.severity import EVALUABLE_CONDITIONS as PERSON_CONDITIONS
+from clinosim.modules.disease.severity import evaluate_condition
 
 PATIENT_CONDITIONS: frozenset[str] = patient_condition_names()
 """Condition names resolved from the patient's chronic problem list: the
@@ -191,7 +212,8 @@ CONTEXT_CONDITIONS: frozenset[str] = frozenset(
     }
 )
 """Conditions that need stay / scenario context not yet available to the
-complication evaluator; they evaluate False until that context is wired."""
+complication evaluator: the ``planned`` entries of the registry,
+False until that context is wired."""
 
 
 @dataclass
@@ -298,3 +320,122 @@ def resolve_context_condition(condition: str, ctx: ComplicationContext | None, d
             present = True  # planned prophylaxis counts only against "no prophylaxis"
         return not present if kind == "no_drug" else present
     return arg in ctx.procedure_types
+
+
+# --- The risk-factor vocabulary as a named-predicate registry (Issue #4488) ---
+
+
+class RiskFactorFacts(NamedTuple):
+    """What a risk-factor predicate reads: the day's state, the patient, the stay
+    day, the stay's severity category and the stay context (None when absent)."""
+
+    state: Any
+    patient: Any
+    day: int
+    severity: str
+    context: ComplicationContext | None
+
+
+RiskEvaluate = Callable[[RiskFactorFacts], bool]
+
+RISK_FACTOR_COMPARISON_VARS: str = r"[a-z_]+"
+"""Variable names of the risk-factor comparison form: lower case and ``_`` only."""
+
+RISK_FACTOR_COMPARISON_OPS: tuple[str, ...] = ("<=", ">=", "<", ">")
+"""Operators of the risk-factor comparison form (no ``==``)."""
+
+PROFILE_SUSCEPTIBILITIES: tuple[str, ...] = ("delirium_susceptibility", "dvt_susceptibility")
+"""Comparison variables read from the patient's physiological profile, not the day's state."""
+
+
+def _person_view(patient: Any) -> Any:
+    """``severity.evaluate_condition`` expects ICD strings in ``chronic_conditions``;
+    inpatient patients carry ``ChronicCondition`` objects."""
+    return SimpleNamespace(
+        age=getattr(patient, "age", 0),
+        sex=getattr(patient, "sex", ""),
+        bmi=getattr(patient, "bmi", 0.0),
+        smoking_status=getattr(patient, "smoking_status", "never"),
+        chronic_conditions=[
+            str(getattr(c, "code", c) or "") for c in (getattr(patient, "chronic_conditions", None) or [])
+        ],
+    )
+
+
+def _age_over(name: str) -> RiskEvaluate | None:
+    if not name.startswith("age_over_"):
+        return None
+    return lambda f: int(getattr(f.patient, "age", 0)) >= int(name.split("_")[-1])
+
+
+def _age_under(name: str) -> RiskEvaluate | None:
+    if not name.startswith("age_under_"):
+        return None
+    return lambda f: int(getattr(f.patient, "age", 999)) < int(name.split("_")[-1])
+
+
+def _immobility_days(name: str) -> RiskEvaluate | None:
+    if not name.startswith("immobility_days"):
+        return None
+    parts = name.split(">")
+    return lambda f: len(parts) == 2 and f.day > int(parts[1].strip())
+
+
+def _comparison(name: str) -> Comparison | None:
+    return parse_comparison(name, allowed_vars=RISK_FACTOR_COMPARISON_VARS, allowed_ops=RISK_FACTOR_COMPARISON_OPS)
+
+
+def _profile_comparison(name: str) -> RiskEvaluate | None:
+    c = _comparison(name)
+    if c is None or c.var not in PROFILE_SUSCEPTIBILITIES:
+        return None
+    var, op, value = c
+
+    def evaluate(f: RiskFactorFacts) -> bool:
+        profile = getattr(f.patient, "physiological_profile", None)
+        return profile is not None and compare(op, float(getattr(profile, var)), value)
+
+    return evaluate
+
+
+def _state_comparison(state_vars: frozenset[str]) -> Callable[[str], RiskEvaluate | None]:
+    def resolve(name: str) -> RiskEvaluate | None:
+        c = _comparison(name)
+        if c is None or c.var not in state_vars:
+            return None
+        var, op, value = c
+        return lambda f: compare(op, float(getattr(f.state, var)), value)
+
+    return resolve
+
+
+def _state_alias(name: str) -> RiskEvaluate:
+    var, op, value = STATE_ALIASES[name]
+    return lambda f: compare(op, float(getattr(f.state, var)), value)
+
+
+def build_risk_factor_registry(state_vars: frozenset[str]) -> PredicateRegistry[RiskFactorFacts]:
+    """The risk-factor vocabulary in resolution order; ``state_vars`` are the
+    physiology state variables the comparison form may name (the physiology
+    module's ``canonical_state_vars()``, passed in by the engine so that this
+    vocabulary does not import the physiology engine)."""
+    registry: PredicateRegistry[RiskFactorFacts] = PredicateRegistry("complication risk factors")
+    registry.add_family("age_over_<N>", "age", _age_over)
+    registry.add_family("age_under_<N>", "age", _age_under)
+    registry.add_names("severity", {"severity_severe"} | SEVERITY_ALIASES, lambda _n: lambda f: f.severity == "severe")
+    registry.add_names("sex", ["female"], lambda _n: lambda f: getattr(f.patient, "sex", "") == "F")
+    registry.add_names("immobility", ["immobility"], lambda _n: lambda f: f.day > IMMOBILITY_DEFAULT_DAYS)
+    registry.add_family("immobility_days > <n>", "immobility", _immobility_days)
+    registry.add_family("<profile susceptibility> <op> <number>", "profile_threshold", _profile_comparison)
+    registry.add_family("<state variable> <op> <number>", "state_threshold", _state_comparison(state_vars))
+    registry.add_names("state_alias", STATE_ALIASES, _state_alias)
+    registry.add_names("context", CONTEXT_RESOLVED, lambda n: lambda f: resolve_context_condition(n, f.context, f.day))
+    registry.add_names("patient_condition", PATIENT_CONDITIONS, lambda n: lambda f: has_condition(f.patient, n))
+    registry.add_names(
+        "malnutrition",
+        ["malnutrition", "baseline_malnutrition"],
+        lambda _n: lambda f: 0 < float(getattr(f.patient, "bmi", 0.0) or 0.0) < MALNUTRITION_BMI_MAX,
+    )
+    registry.add_names("person", PERSON_CONDITIONS, lambda n: lambda f: evaluate_condition(n, _person_view(f.patient)))
+    registry.add_names(PLANNED, CONTEXT_CONDITIONS, lambda _n: lambda _f: False)
+    return registry

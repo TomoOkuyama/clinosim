@@ -58,8 +58,10 @@ from clinosim.modules.clinical_course.engine import (
     compute_diagnosis_effectiveness, # (working_diagnosis, ground_truth_disease, diagnosis_confidence, day, diagnostic_difficulty=0.3) -> float
     apply_diagnosis_modifier,        # (directive, effectiveness, current_volume=0.0, current_ph=0.0) -> StateChangeDirective
     natural_recovery_directive,      # (day, disease_id, severity, profile, treatment_effectiveness=1.0, time_scale=1.0) -> StateChangeDirective
-    validate_complication_risk_factors,  # (disease_id, complications) -> None — 語彙の fail-loud check
-    is_supported_risk_condition,     # (condition) -> bool
+    validate_complication_risk_factors,  # (disease_id, complications, *, source="") -> None — ファイルとキーのパスを示す語彙の fail-loud check
+    is_supported_risk_condition,     # (condition) -> bool — 評価される名前 (未知でも planned でもない)
+    RISK_FACTOR_PREDICATES,          # PredicateRegistry — 解決順に並べた risk factor 語彙 (Issue #4488)
+    planned_risk_factor_report,      # () -> dict[str, int] — planned (常に False) の名前と YAML のエントリ数
     validate_course_archetypes,      # (disease_id, course_archetypes) -> None — `course_archetypes[].trajectory[]` の state-variable キーの fail-loud check (disease protocol が load 時に呼ぶ)
     validate_archetype_modifiers,    # (disease_id, modifiers, archetype_names) -> None — 疾患の `archetype_modifiers` の fail-loud check
     FALLBACK_PROBABILITIES,          # dict[str, float] — 汎用の重症度 archetype 確率 (reference_data/fallback_archetypes.yaml)
@@ -274,7 +276,11 @@ from clinosim.modules.clinical_course.complication_monitoring import (  # Issue 
   ([`complication_risk_conditions.py`](complication_risk_conditions.py)、
   Issue #2093): `PATIENT_CONDITIONS` (`codes/data/valuesets.yaml` の internal value set、severity modifier と共通)、`STATE_ALIASES`、
   `SEVERITY_ALIASES`、`CONTEXT_RESOLVED` (`ComplicationContext` から
-  解決)、`CONTEXT_CONDITIONS` (宣言済みだが False 評価)、`DRUG_CLASSES` (文脈の薬分類 → カタログの drug id / 分類、`in_drug_class` で判定、Issue #2372)。
+  解決)、`CONTEXT_CONDITIONS` (宣言済みだが False 評価)、`DRUG_CLASSES` (文脈の薬分類 → カタログの drug id / 分類、`in_drug_class` で判定、Issue #2372)。名前は名前付き述語レジストリ
+  ([`predicates.py`](predicates.py)、Issue #4488) のエントリで、
+  `build_risk_factor_registry` が解決順に登録し、engine が `RISK_FACTOR_PREDICATES`
+  として保持する。`CONTEXT_CONDITIONS` はその `planned` エントリで、
+  `planned_risk_factor_report` が数える。
 - **Load 時 validator** (`validate_course_archetypes`、
   `validate_archetype_modifiers`、`validate_complication_risk_factors`、
   `clinosim/modules/disease/protocol.py` から呼ばれる) は disease YAML
@@ -297,6 +303,7 @@ clinosim/modules/clinical_course/
   _archetype_modifiers.py            重症度 + 年齢 multiplier 定数 (Issue #637)
   _clinical_course_thresholds.py     残余 threshold 定数 (Issue #637)
   complication_risk_conditions.py   合併症 risk factor 語彙 + ComplicationContext (Issue #2093)
+  predicates.py                      条件語彙の名前付き述語レジストリ + 比較式パーサ (Issue #4488)
   complications.py       合併症イベントスキーマヘルパー (simulator/ から移動, Issue #3991)
   complication_labels.py             complication_label: 合併症トークンの表示ラベル (Issue #3992)
   complication_entry.py              ComplicationEntry: disease プロトコルの合併症ブロック 1 件のモデル (Issue #4138)
