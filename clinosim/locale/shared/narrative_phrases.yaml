@@ -3973,6 +3973,15 @@ order_intent:
   renal_dose_change_stop:
     ja: "第{day}病日 腎機能 (CCr {crcl} mL/分) の変化に伴い{drug}の用量・投与間隔を変更"
     en: "Day {day}: {drug} dose and interval changed for renal function (CrCl {crcl} mL/min)"
+  # Issue #4422: the stop of a running oral drug whose label rules it out at
+  # the clearance of a creatinine of the stay.
+  renal_withhold_stop:
+    ja: "第{day}病日 腎機能 (CCr {crcl} mL/分) が添付文書の使用範囲外のため{drug}を中止"
+    en: "Day {day}: {drug} stopped: creatinine clearance {crcl} mL/min is outside the label's use"
+  # Issue #4422: an oral drug's dose changed by its renal band in the stay.
+  oral_band_dose_crcl:
+    ja: " [添付文書の腎機能 (CCr {crcl} mL/分) の基準による用量。指示時の用量は {written}]"
+    en: " [label dose for creatinine clearance {crcl} mL/min; dose as ordered {written}]"
   chronic_monitoring:
     ja: "慢性モニタリング: {test}"
     en: "Chronic monitoring: {test}"
@@ -4815,6 +4824,10 @@ fhir_emit_text:
   medication_stop_reason_therapeutic_anticoagulation:
     ja: "治療量の抗凝固療法の開始のため中止"
     en: "Stopped as therapeutic anticoagulation started"
+  # Issue #4422: ``order.stop_marker.STOP_REASON_RENAL_WITHHOLD``.
+  medication_stop_reason_renal_withhold:
+    ja: "腎機能 (クレアチニンクリアランス) が添付文書の使用範囲外のため中止"
+    en: "Stopped as the creatinine clearance is outside the label's use"
   medication_stop_reason_note:
     ja: "理由: {reason}"
     en: "Reason: {reason}"

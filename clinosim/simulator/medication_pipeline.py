@@ -263,11 +263,18 @@ def _generate_home_medication_orders(
     # path; structured dose is plumbed into Order.dose_quantity/dose_unit via
     # enrich_medication_order. clinical_intent re-appends dose for narrative
     # continuity ("Home medication (continue): Amlodipine 5mg").
+    from dataclasses import replace
+
     from clinosim.locale.loaders.medical_display import home_medication_max_order_interval_days
     from clinosim.modules.clinical_course.complication_actions import reduced_home_dose
     from clinosim.modules.order.engine import dosing_interval_days, enrich_medication_order, parse_dose_string
     from clinosim.modules.order.renal_placement import decide_home_medication_renal_dose
-    from clinosim.modules.renal.renal_antibiotic_dose import RenalDoseContext, has_discharge_band, oral_withhold_reason
+    from clinosim.modules.renal.renal_antibiotic_dose import (
+        RenalDoseContext,
+        has_discharge_band,
+        oral_withhold_reason,
+        written_renal_regimen,
+    )
 
     def _charted_weight_kg() -> float | None:
         from clinosim.modules.population.encounter_anthropometry import encounter_weight_kg
@@ -435,6 +442,13 @@ def _generate_home_medication_orders(
             # Issue #4270: the withheld home course ends at admission (the JP warfarin's washout applies).
             _write_admission_hold_marker(oral_withhold_reason())
             continue  # withheld
+        # Issue #4422: the regimen as ordered before the band lowered it, for
+        # the stay's renal review (``order.renal_placement.renal_dose_changes``).
+        written_dose, written_intent, written_intent_ja = (
+            (label_dose if label_dose is not None else med.dose or ""),
+            intent,
+            intent_ja,
+        )
         if renal is not None and renal.decision.adjusted:
             label_dose = renal.decision.dose
             parsed = parse_dose_string(label_dose)
@@ -471,6 +485,15 @@ def _generate_home_medication_orders(
         if renal is not None:
             order.renal_crcl_ml_min = round(renal.crcl, 1)
             order.renal_dose_adjusted = renal.decision.adjusted
+            if renal.decision.adjusted:
+                written = replace(
+                    order,
+                    dose_quantity=None,
+                    dose_unit="",
+                    clinical_intent=written_intent,
+                    clinical_intent_ja=written_intent_ja,
+                )
+                order.renal_written_regimen = written_renal_regimen(enrich_medication_order(written, written_dose))
         # Issue #3912: a home medication due less often than any stay (a 6-monthly
         # denosumab) is not ordered in the stay; it stays on the home-medication
         # list and is continued on the discharge prescription.
