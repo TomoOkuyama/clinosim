@@ -154,3 +154,158 @@ def test_electrical_injury_orders_no_urine_alkalinization() -> None:
     drugs = load_disease_protocol("electrical_injury").drugs
     for country_key in _COUNTRIES:
         assert "sodium_bicarbonate" not in {e.get("drug_id") for e in drugs["first_line"][country_key]}
+
+
+# --- Every protocol medication entry an order path reaches (Issue #4335) ---
+#
+# The guards above cover the first-line and admission supportive paths. The
+# daily loop also orders from the other ``drugs`` blocks (escalation, the
+# antithrombotic plan, complication treatments and antibiotics, the
+# ketoacidosis subcutaneous transition), from the course archetypes'
+# ``treatment_modifications.day_N.start`` entries, and from the regimens of
+# ``complication_actions.yaml``. ``drugs.discharge_oral`` is a discharge
+# prescription (its dose is resolved by ``resolve_entry_dose`` and it is never
+# administered in the stay), so it is not scanned here.
+
+_DISCHARGE_PRESCRIPTION_BLOCK = "discharge_oral"
+
+# Entries that state no dose and that no order path places. Each stays listed
+# only while it still states no dose (``test_known_exceptions_are_still_unordered_and_undosed``).
+_UNORDERED_WITHOUT_DOSE: dict[tuple[str, str, str], str] = {
+    # No path reads ``drugs.reversal_agents``; ordering the reversal and its
+    # weight-based dose is Issue #4306.
+    ("gi_bleeding", "reversal_agents", "andexanet_alfa"): "#4306",
+    # The ketoacidosis transition places the basal insulin only
+    # (``basal_regimen_entry``); the prandial entry is never ordered (#4335).
+    ("diabetic_ketoacidosis", "transition_to_subcutaneous", "insulin_aspart"): "#4335",
+    ("diabetic_ketoacidosis", "transition_to_subcutaneous", "insulin_lispro"): "#4335",
+}
+
+
+def _drug_block_entries() -> list[tuple[str, str, str, dict]]:
+    """(disease, block, country, entry) of every drug entry of every ``drugs``
+    block but the discharge prescription; a block without country keys is a
+    list both countries order from."""
+    out = []
+    for path in sorted(_DISEASES.glob("*.yaml")):
+        for block, value in (load_disease_protocol(path.stem).drugs or {}).items():
+            if block == _DISCHARGE_PRESCRIPTION_BLOCK:
+                continue
+            if isinstance(value, dict):
+                by_country = [(c, value.get(k)) for k, c in _COUNTRIES.items()]
+            else:
+                by_country = [(c, value) for c in _COUNTRIES.values()]
+            for country, entries in by_country:
+                for entry in [entries] if isinstance(entries, dict) else entries or []:
+                    if isinstance(entry, dict) and (entry.get("drug_id") or entry.get("drug")):
+                        out.append((path.stem, block, country, entry))
+    return out
+
+
+def _protocol_orders(entry: dict, country: str) -> list[Order]:
+    return [
+        enrich_medication_order(o)
+        for o in protocol_medication_orders(
+            entry,
+            order_id="ORD-4335",
+            encounter_id="ENC-4335",
+            patient_id="POP-4335",
+            country=country,
+            ordered_datetime=datetime(2025, 7, 1, 10, 0),
+            ordered_by="DR-1",
+        )
+    ]
+
+
+def _entry_key(disease: str, block: str, entry: dict) -> tuple[str, str, str]:
+    return (disease, block, str(entry.get("drug_id") or entry.get("drug")))
+
+
+def test_drug_block_scan_reaches_the_ordered_blocks() -> None:
+    # The scan is not vacuous: it sees the blocks the daily loop orders from.
+    blocks = {block for _, block, _, _ in _drug_block_entries()}
+    assert {"first_line", "escalation", "post_op", "transition_to_subcutaneous", "vasopressors"} <= blocks
+    assert _DISCHARGE_PRESCRIPTION_BLOCK not in blocks
+
+
+def test_every_drug_block_entry_states_a_dose_or_an_instruction() -> None:
+    missing = sorted(
+        {
+            (_entry_key(disease, block, entry), country, str(entry.get("dose")))
+            for disease, block, country, entry in _drug_block_entries()
+            if _entry_key(disease, block, entry) not in _UNORDERED_WITHOUT_DOSE
+            for o in _protocol_orders(entry, country)
+            if not _states_a_dose(o)
+        }
+    )
+    assert missing == []
+
+
+def test_known_exceptions_are_still_unordered_and_undosed() -> None:
+    from clinosim.modules.metabolic.ketoacidosis_resolution import basal_regimen_entry
+
+    seen = {
+        _entry_key(disease, block, entry): [o for o in _protocol_orders(entry, country)]
+        for disease, block, country, entry in _drug_block_entries()
+        if _entry_key(disease, block, entry) in _UNORDERED_WITHOUT_DOSE
+    }
+    assert set(seen) == set(_UNORDERED_WITHOUT_DOSE)
+    assert all(not _states_a_dose(o) for orders in seen.values() for o in orders)
+    # No module reads the reversal block; the transition orders the basal entry only.
+    sources = "\n".join(p.read_text() for p in Path(clinosim.__file__).parent.rglob("*.py"))
+    assert "reversal_agents" not in sources
+    drugs = load_disease_protocol("diabetic_ketoacidosis").drugs
+    for country_key in _COUNTRIES:
+        assert (basal_regimen_entry(drugs, country_key) or {}).get("drug_id") == "insulin_glargine"
+
+
+def test_every_complication_regimen_entry_states_a_dose_or_an_instruction() -> None:
+    from clinosim.modules.clinical_course.complication_actions import complication_action_rules
+
+    entries: list[tuple[str, str, dict]] = []
+    for action, spec in complication_action_rules().treatment_actions.items():
+        tables = [spec.regimen or {}]
+        tables += list((spec.regimen_by_severity or {}).values())
+        tables += list((spec.regimen_at_recurrence_risk or {}).values())
+        for table in tables:
+            for country_key, rows in table.items():
+                entries += [(action, _COUNTRIES[country_key], e) for e in rows]
+    assert entries
+    missing = [
+        (action, country, e.get("drug_id"), e.get("dose"))
+        for action, country, e in entries
+        for o in _protocol_orders(e, country)
+        if not _states_a_dose(o)
+    ]
+    assert missing == []
+
+
+def test_every_archetype_start_medication_states_a_dose_or_an_instruction() -> None:
+    # The archetype start is ordered as "<drug> <dose>" and enriched from that
+    # name (``daily_loop._start_archetype_treatments``).
+    from clinosim.codes.drugs import protocol_drug_name
+    from clinosim.modules.disease.localization import archetype_start_entries
+    from clinosim.modules.order.treatment_classifier import classify_encounter_treatment
+
+    checked, missing = 0, []
+    for path in sorted(_DISEASES.glob("*.yaml")):
+        for name, archetype in (load_disease_protocol(path.stem).course_archetypes or {}).items():
+            for day, mod in ((archetype or {}).get("treatment_modifications") or {}).items():
+                for country in _COUNTRIES.values():
+                    for med in archetype_start_entries(mod, country):
+                        drug = protocol_drug_name(med).strip() if isinstance(med, dict) else ""
+                        if not drug or classify_encounter_treatment(drug) != OrderType.MEDICATION:
+                            continue
+                        order = enrich_medication_order(
+                            Order(
+                                order_id="ORD-4335",
+                                patient_id="POP-4335",
+                                order_type=OrderType.MEDICATION,
+                                display_name=f"{drug} {med.get('dose', '')}".strip(),
+                            )
+                        )
+                        checked += 1
+                        if not _states_a_dose(order):
+                            missing.append((path.stem, name, day, country, order.display_name))
+    assert checked > 100
+    assert missing == []
