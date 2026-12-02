@@ -544,7 +544,7 @@ def _set_diagnoses(
         # by the patient at encounter time contribute Encounter.diagnosis[]
         # with `use=CM` (Comorbidity, from HL7 diagnosis-role valueset) and
         # rank 2..N. References the patient-scoped chronic Condition ids
-        # emitted by _fhir_conditions (`cond-chronic-{patient}-{i:02d}`).
+        # emitted by _fhir_conditions (`cond-chronic-{patient}-{ICD code}`).
         # De-dupe when the chronic Condition is the one the primary dx already
         # resolved to (rank=1), and when an earlier chronic emits the same
         # code (the builder keeps one Condition per emitted code).

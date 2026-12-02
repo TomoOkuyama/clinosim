@@ -551,7 +551,7 @@ def _bb_compositions(ctx: BundleContext) -> list[dict[str, Any]]:
     # Pre-compute encounter_id → primary Condition id so JP-CLINS eDS
     # `diagnosesOnDischargeSection.entry` slice resolves to the correct
     # Condition. For chronic-primary encounters that resolves to
-    # `cond-chronic-{patient}-{i:02d}` (the encounter-specific
+    # `cond-chronic-{patient}-{ICD code}` (the encounter-specific
     # `cond-{enc}-primary` is no longer emitted — session 88j Condition
     # dedup).
     from clinosim.modules.output.fhir_r4.conditions.primary_ref import primary_condition_ref

@@ -113,7 +113,7 @@ sort するため line 順は決定論的。
     `chronic_conditions[].code` と比較。完全一致を優先し、無ければ
     3 文字 ICD base が同じ最初の chronic に一致させる。
   - **一致** → 患者スコープの chronic Condition id (structural key
-    `chronic-{patient_id}-{index:02d}`) を返す。別途
+    `chronic-{patient_id}-{ICD コード}`、同じコードの項目の間では `-n{順位}`) を返す。別途
     encounter-primary Condition を emit すると row 重複や ICD 粒度
     drift (I50 vs I50.9) が発生する。
   - **不一致** → encounter スコープ id (structural key
