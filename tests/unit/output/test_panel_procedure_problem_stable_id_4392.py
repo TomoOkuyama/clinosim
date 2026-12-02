@@ -144,7 +144,7 @@ def test_primary_reference_follows_the_code_not_the_index() -> None:
     assert ref == chronic_condition_id("P1", "I50.5")
 
 
-def _record(chronic: list[str]) -> dict:
+def _patient_with(chronic: list[str]) -> dict:
     return {
         "patient": {"patient_id": "P1", "sex": "F", "chronic_conditions": chronic},
         "encounters": [
@@ -163,7 +163,7 @@ def _record(chronic: list[str]) -> dict:
 
 def test_emitted_chronic_condition_id_survives_an_earlier_insertion() -> None:
     def ids(chronic: list[str]) -> dict[str, str]:
-        res = _build_conditions(_record(chronic), "P1", country="US")
+        res = _build_conditions(_patient_with(chronic), "P1", country="US")
         out = {}
         for r in res:
             if r["category"][0]["coding"][0]["code"] == "problem-list-item":
