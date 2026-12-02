@@ -12,7 +12,6 @@ reason in the safety log.
 
 from __future__ import annotations
 
-from datetime import timedelta
 from types import SimpleNamespace
 
 import pytest
@@ -31,7 +30,8 @@ pytestmark = pytest.mark.unit
 
 _THERAPEUTIC = "80U/kg bolus then 18U/kg/h"
 _START = {"start": {"us": [{"drug_id": "heparin", "dose": _THERAPEUTIC}]}}
-_AT = ADMIT + timedelta(days=2, hours=10)
+# The loop-day order clock of day 2 (Issue #4385).
+_AT = dl.loop_day_order_time(ADMIT, 2)
 
 
 def _order(order_id: str, name: str, at=ADMIT) -> Order:

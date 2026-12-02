@@ -56,7 +56,7 @@ def test_an_archetype_start_the_gate_rejects_is_not_placed() -> None:
     [skip] = stay.patient.safety_skip_log
     assert skip.verdict.rule_id == "heparin-plus-heparin"
     # Logged at the start's own order time, not at the admission.
-    assert skip.timestamp == (ADMIT + timedelta(days=3, hours=10)).isoformat()
+    assert skip.timestamp == dl.loop_day_order_time(ADMIT, 3).isoformat()  # Issue #4385: the loop-day clock
 
 
 def test_an_accepted_archetype_start_is_placed() -> None:
@@ -83,7 +83,7 @@ def test_a_rejected_escalation_is_not_placed() -> None:
     dl._escalate_treatment(stay, run, 3)
     assert [o.display_name for o in run.orders] == ["Enoxaparin 40mg SC daily"]
     [skip] = stay.patient.safety_skip_log
-    assert skip.timestamp == (ADMIT + timedelta(days=3, hours=10)).isoformat()
+    assert skip.timestamp == dl.loop_day_order_time(ADMIT, 3).isoformat()  # Issue #4385: the loop-day clock
 
 
 def test_placed_orders_are_gated_one_by_one_at_their_own_time() -> None:
