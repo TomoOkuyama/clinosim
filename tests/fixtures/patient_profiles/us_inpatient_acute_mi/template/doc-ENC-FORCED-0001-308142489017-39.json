@@ -22,7 +22,7 @@
     "sections": {
       "admission_status": "Hospital stay: 9 days. Admission reason: Chest pain, diaphoresis, dyspnea. Discharge criteria met.",
       "discharge_readiness": "Discharge readiness: Discharge Barthel 70/100.",
-      "nursing_interventions_provided": "Medication administration: 129 doses (5 drugs); Vital-sign monitoring: 175 sets; Oxygen therapy: observed on 104 sets of vital signs; Procedures: Urinary catheter insertion, Arterial line insertion, Transthoracic echocardiography, Percutaneous coronary intervention (PCI); Cumulative IN 11667 mL / OUT 10133 mL (net +1534 mL); Education: Explain that chest pain or palpitations should be reported at once by call bell.",
+      "nursing_interventions_provided": "Medication administration: 137 doses (5 drugs); Vital-sign monitoring: 175 sets; Oxygen therapy: observed on 104 sets of vital signs; Procedures: Urinary catheter insertion, Arterial line insertion, Transthoracic echocardiography, Percutaneous coronary intervention (PCI); Cumulative IN 11667 mL / OUT 10133 mL (net +1534 mL); Education: Explain that chest pain or palpitations should be reported at once by call bell.",
       "patient_education": "Patient education: continuing prescribed drugs (e.g. antiplatelets) and watching for bleeding; cardiac rehabilitation and pacing of activity; calling emergency services if chest pain recurs."
     },
     "text": ""

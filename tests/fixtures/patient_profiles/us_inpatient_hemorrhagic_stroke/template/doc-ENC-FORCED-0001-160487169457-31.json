@@ -22,7 +22,7 @@
     "sections": {
       "admission_status": "Hospital stay: 7 days. Admission reason: Sudden severe headache, vomiting, altered consciousness. Discharge criteria met.",
       "discharge_readiness": "Discharge readiness: Discharge Barthel 75/100.",
-      "nursing_interventions_provided": "Medication administration: 60 doses (4 drugs); Vital-sign monitoring: 104 sets; Oxygen therapy: observed on 86 sets of vital signs; Procedures: Urinary catheter insertion, Nasogastric tube insertion, Transthoracic echocardiography, Central venous catheter insertion, Craniotomy for intracranial hematoma evacuation; Cumulative IN 8760 mL / OUT 8275 mL (net +485 mL); Education: Ask the patient to report headache, nausea or weakness at once.",
+      "nursing_interventions_provided": "Medication administration: 63 doses (4 drugs); Vital-sign monitoring: 104 sets; Oxygen therapy: observed on 86 sets of vital signs; Procedures: Urinary catheter insertion, Nasogastric tube insertion, Transthoracic echocardiography, Central venous catheter insertion, Craniotomy for intracranial hematoma evacuation; Cumulative IN 8760 mL / OUT 8275 mL (net +485 mL); Education: Ask the patient to report headache, nausea or weakness at once.",
       "patient_education": "Patient education: BP control, salt restriction and medication adherence; recurrence signs and when to call for help; continuing rehabilitation and home safety."
     },
     "text": ""
