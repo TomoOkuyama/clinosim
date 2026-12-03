@@ -80,7 +80,11 @@ slice list): [`docs/reference/oncology-obstetric-service-lines.md`](../../../doc
   `archetype_modifiers` / `course_archetypes` / complication risk-factor
   vocabulary (validators in `clinosim.modules.clinical_course.engine`),
   and unknown state-var keys in `initial_state_impact` / `complications`
-  (validators in `clinosim.modules.physiology.engine`).
+  (validators in `clinosim.modules.physiology.engine`). Last, it checks the
+  nested protocol blocks against the models of `protocol_blocks.py`
+  (`validate_blocks`; design section 6.5): an unknown key or a wrong type at
+  any depth names the file and the key path, and the protocol keeps the
+  blocks as the dicts written.
 - **Out of scope**: the physiology-state update mechanics that read
   a protocol at simulation time
   ([`clinosim.modules.physiology`](../physiology/README.md)),
@@ -270,6 +274,7 @@ clinosim/modules/disease/
   __init__.py                     empty
   protocol.py                     DiseaseProtocol + child models + loaders + drug validators
   severity.py                     severity categories / ranges / sampler / modifier evaluator
+  protocol_blocks.py              typed models of the nested protocol blocks, checked at load (validate_blocks; Issues #4491-#4495)
   acuity.py                       EMERGENCY_PRIORITY / CRITICAL_MONITORING sets (the neuro-LOC set is observation.avpu._NEURO_DISEASES)
   localization.py                 country → YAML key + chief complaint + department + target_los
   discharge_holds.py              drug keys held at discharge + the home medications such a hold kept off (Issue #4243) + the restart rule of a held drug (Issue #4288)

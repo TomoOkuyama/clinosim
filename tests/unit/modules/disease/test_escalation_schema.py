@@ -19,7 +19,7 @@ disease_id: test_disease
 chief_complaint: {en: test, ja: test}
 department: internal_medicine
 icd_codes: {primary: "Z00.0"}
-target_los: {mean: 5, sd: 1, min: 1, max: 30}
+target_los: {us: {moderate: {mean: 5, sd: 1, min: 1, max: 30}}}
 course_archetypes:
   typical: {trajectory: {}, probability: 1.0}
 outcome_benchmarks: {}

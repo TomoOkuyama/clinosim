@@ -21,7 +21,8 @@ import pytest
 from pydantic import ValidationError
 
 from clinosim.modules.disease.discharge_holds import hold_resume_rule, resume_rule, resumption_due
-from clinosim.modules.disease.protocol import MedicationHoldSpec, load_disease_protocol
+from clinosim.modules.disease.protocol import load_disease_protocol
+from clinosim.modules.disease.protocol_blocks import MedicationHoldSpec
 from clinosim.modules.renal.aki_response import aki_hold_resume_when, renal_recovered, stay_baseline_creatinine
 from clinosim.types.encounter import OrderResult
 from clinosim.types.patient import (

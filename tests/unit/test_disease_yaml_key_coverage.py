@@ -98,7 +98,8 @@ COMPLICATION_ENTRY_KEYS = frozenset(
     }
 )
 
-OUTCOME_BENCHMARKS_KEYS = frozenset({"japan", "us"})
+# Issue #4491: ``outcome_benchmarks`` (and the other identity blocks) are
+# checked at load by the models of ``disease/protocol_blocks.py``.
 
 # Issue #4483: the admission lab names only; the distributions (and the
 # discharge block) are under ``planned:``, which this test does not walk.
@@ -181,19 +182,6 @@ class TestComplicationEntryKeyCoverage:
                 if unknown:
                     name = c.get("name") or f"[{i}]"
                     offenders.append((path, f"complications[{name!r}]", unknown))
-        assert not offenders, _report(offenders)
-
-
-class TestOutcomeBenchmarksKeyCoverage:
-    def test_outcome_benchmarks_keys_allowlisted(self) -> None:
-        offenders = []
-        for path in DISEASE_YAMLS:
-            ob = _yaml(path).get("outcome_benchmarks") or {}
-            if not isinstance(ob, dict):
-                continue
-            unknown = set(ob.keys()) - OUTCOME_BENCHMARKS_KEYS
-            if unknown:
-                offenders.append((path, "outcome_benchmarks", unknown))
         assert not offenders, _report(offenders)
 
 
@@ -309,7 +297,6 @@ class TestAllowlistsAreNonEmpty:
         assert len(ORDER_PROTOCOLS_DAILY_MONITORING_KEYS) == 1
         assert len(DIAGNOSTIC_KEYS) >= 3
         assert len(COMPLICATION_ENTRY_KEYS) >= 8
-        assert len(OUTCOME_BENCHMARKS_KEYS) == 2
         assert len(EXPECTED_LAB_DISTRIBUTIONS_KEYS) == 1
         assert len(ENCOUNTER_TOP_KEYS) >= 15
         assert len(ENCOUNTER_WORKUP_KEYS) == 3

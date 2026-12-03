@@ -1,0 +1,340 @@
+"""Typed models of the nested blocks of a disease protocol (design section 6.5).
+
+``DiseaseProtocol`` keeps exposing these blocks as the plain dicts and lists
+they were written as (their readers use ``.get`` and key order), so the models
+here only *check* a block: :func:`validate_blocks` validates every block of a
+loaded protocol YAML against its model and raises naming the file and the key
+path of every error, the form of
+``clinical_course.complication_entry.validate_complication_entries`` (Issue
+#4138). An unknown or misspelled key fails at any depth (``extra="forbid"``)
+and a quoted number is a wrong type, not a value to coerce (``strict=True``; an
+int is accepted where a float is expected). The validated copy is discarded:
+no default is added to the dicts the simulation reads, so an absent key still
+means the reader's fallback.
+
+Optional keys default to ``None`` / empty only so a model can be built; the
+protocol never uses these defaults.
+"""
+
+from __future__ import annotations
+
+from typing import Annotated, Any, Literal
+
+from pydantic import AfterValidator, BaseModel, ConfigDict, Field, TypeAdapter, ValidationError, model_validator
+
+from clinosim.codes.icd10 import is_icd10_shaped
+from clinosim.types.patient import ResumeWhen
+
+__all__ = [
+    "HoldResumeSpec",
+    "IcdCodesBlock",
+    "MedicationHoldSpec",
+    "NormalBand",
+    "OutcomeBenchmarks",
+    "ProcedureBlock",
+    "ProcedureOverride",
+    "WeightedCode",
+    "block_problems",
+    "validate_blocks",
+]
+
+Severity = Literal["mild", "moderate", "severe"]
+Probability = Annotated[float, Field(ge=0.0, le=1.0)]
+
+
+def _icd_shaped(code: str) -> str:
+    if not is_icd10_shaped(code):
+        raise ValueError(f"{code!r} is not an ICD-10 shaped code")
+    return code
+
+
+IcdCode = Annotated[str, AfterValidator(_icd_shaped)]
+"""An ICD-10 / ICD-10-CM shaped code (``clinosim.codes.icd10.is_icd10_shaped``)."""
+
+
+def _country_slots(scheme: Literal["code", "legacy_japan"]) -> frozenset[str]:
+    from clinosim.countries import country_slot
+    from clinosim.country_profile import supported_countries
+
+    return frozenset(country_slot(c, scheme=scheme) for c in supported_countries())
+
+
+def _legacy_slot_keys(value: dict[str, Any]) -> dict[str, Any]:
+    """Keys are the disease-YAML country slots (``country_slot(..., scheme="legacy_japan")``:
+    ``japan`` / ``us``); any other key is read by no one."""
+    unknown = sorted(set(value) - _country_slots("legacy_japan"))
+    if unknown:
+        raise ValueError(f"unknown country slot(s) {unknown}; expected {sorted(_country_slots('legacy_japan'))}")
+    return value
+
+
+def _code_slot_keys(value: dict[str, Any]) -> dict[str, Any]:
+    """Keys are the lower-case country codes (``country_slot(...)``: ``jp`` / ``us``)."""
+    unknown = sorted(set(value) - _country_slots("code"))
+    if unknown:
+        raise ValueError(f"unknown country slot(s) {unknown}; expected {sorted(_country_slots('code'))}")
+    return value
+
+
+# --- icd_codes (Issue #4491) ---
+
+
+class IcdVariant(BaseModel):
+    """One ``icd_codes.variants`` entry: a code the stay may be coded with and
+    its relative weight (``simulator.injury_coding.stay_primary_code`` draws by
+    the weights when ``sample_variants`` is set; they need not sum to one)."""
+
+    model_config = ConfigDict(extra="forbid", strict=True, frozen=True)
+
+    code: IcdCode
+    name: str = Field(min_length=1)
+    probability: float = Field(ge=0.0)
+
+
+class IcdCodesBlock(BaseModel):
+    """``icd_codes``: the primary code of the disease, its variants, the codes
+    the discharge diagnosis may be refined to (``diagnosis.engine``), the code
+    taken for a patient with a chronic condition of a prefix
+    (``by_chronic_prefix``), and whether the variant is drawn per stay."""
+
+    model_config = ConfigDict(extra="forbid", strict=True, frozen=True)
+
+    primary: IcdCode
+    variants: list[IcdVariant] = []
+    discharge_refinements: list[IcdCode] = []
+    by_chronic_prefix: dict[IcdCode, IcdCode] = {}
+    sample_variants: bool = False
+
+
+# --- target_los (Issue #4491) ---
+
+
+class NormalBand(BaseModel):
+    """A value drawn normal around ``mean`` with ``sd``, within ``[min, max]``."""
+
+    model_config = ConfigDict(extra="forbid", strict=True, frozen=True)
+
+    mean: float
+    sd: float = Field(ge=0.0)
+    min: float
+    max: float
+
+    @model_validator(mode="after")
+    def _ordered(self) -> NormalBand:
+        if not self.min <= self.mean <= self.max:
+            raise ValueError(f"needs min <= mean <= max, got {self.min} / {self.mean} / {self.max}")
+        return self
+
+
+TargetLosBlock = Annotated[dict[str, dict[Severity, NormalBand]], AfterValidator(_legacy_slot_keys)]
+"""``target_los``: per country slot and severity, the length of stay in days
+(``disease.localization.target_los_config``)."""
+
+
+# --- outcome_benchmarks (Issue #4491) ---
+
+
+class OutcomeBenchmarks(BaseModel):
+    """One country's ``outcome_benchmarks``: the in-hospital mortality and the
+    30-day readmission rate the simulator reads (Issue #4483 moved the other
+    targets under ``planned:``)."""
+
+    model_config = ConfigDict(extra="forbid", strict=True, frozen=True)
+
+    in_hospital_mortality: Probability
+    thirty_day_readmission: Probability
+
+
+OutcomeBenchmarksBlock = Annotated[dict[str, OutcomeBenchmarks], AfterValidator(_legacy_slot_keys)]
+
+
+# --- procedure (Issue #4491) ---
+
+
+class TimeToSurgery(BaseModel):
+    """``procedure.time_to_surgery.<slot>``: hours from admission to incision
+    (``procedure.engine._hours_to_surgery``)."""
+
+    model_config = ConfigDict(extra="forbid", strict=True, frozen=True)
+
+    mean_hours: float = Field(gt=0.0)
+    sd_hours: float = Field(ge=0.0)
+    note: str | None = None
+
+
+class ProcedureOverride(BaseModel):
+    """The keys of an operation: the protocol's own ``procedure`` and an
+    operation of ``procedure.by_diagnosis``, which ``procedure.engine.simulate_surgery``
+    merges over it."""
+
+    model_config = ConfigDict(extra="forbid", strict=True, frozen=True)
+
+    type: str | None = None
+    procedure_code_jp: str | None = None
+    procedure_code_us: str | None = None
+    # A key of the procedure code maps (``locale/<cc>/code_mapping_procedure.yaml``)
+    # that names the codes instead of ``procedure_code_jp`` / ``_us``.
+    procedure_mapping_key: str | None = None
+    typical_duration_minutes: NormalBand | None = None
+    anesthesia: str | None = None
+    estimated_blood_loss_ml: NormalBand | None = None
+    # Operative-day pain floor (Issue #2080).
+    postoperative_pain_level: Probability | None = None
+    # The approach, or a map from the procedure type to its approach.
+    approach: str | dict[str, str] | None = None
+    implants: list[str] | None = None
+    time_to_surgery: Annotated[dict[str, TimeToSurgery], AfterValidator(_legacy_slot_keys)] | None = None
+
+
+NoSurgery = Literal["none"]
+"""An operation written as ``none``: the diagnosis (or its severity) is not
+operated on (``simulator.injury_coding.NO_SURGERY``)."""
+
+
+class ProcedureBySeverity(BaseModel):
+    """A ``procedure.by_diagnosis`` entry that depends on the severity."""
+
+    model_config = ConfigDict(extra="forbid", strict=True, frozen=True)
+
+    by_severity: dict[Severity, ProcedureOverride | NoSurgery]
+
+
+class ProcedureBlock(ProcedureOverride):
+    """``procedure``: the protocol's operation and, per sampled diagnosis code,
+    a different operation or none (Issue #3258, ``simulator.injury_coding.surgery_for_diagnosis``)."""
+
+    by_diagnosis: dict[IcdCode, ProcedureOverride | NoSurgery | ProcedureBySeverity] = {}
+
+
+# --- external_cause / secondary_diagnosis (Issue #4491) ---
+
+
+class WeightedCode(BaseModel):
+    """A code drawn with a relative weight (``determinism.sha_weighted_choice``)."""
+
+    model_config = ConfigDict(extra="forbid", strict=True, frozen=True)
+
+    code: IcdCode
+    weight: float = Field(gt=0.0)
+
+
+ExternalCauseBlock = Annotated[dict[str, list[WeightedCode]], AfterValidator(_code_slot_keys)]
+"""``external_cause``: per country (lower-case code, the slot
+``simulator.injury_coding.external_cause_code`` reads) the weighted
+external-cause codes of an injury admission."""
+
+
+# --- medication_holds (Issue #4288, moved here by Issue #4491) ---
+
+
+class HoldResumeSpec(BaseModel):
+    """``resume`` of a ``medication_holds`` entry (Issue #4288): a home drug
+    the entry held at discharge is restarted at the first outpatient visit at
+    least ``after_days`` after the first day of the stay, for a patient with a
+    chronic condition of the ``indication`` group (``codes/data/valuesets.yaml``,
+    a patient condition group). Read by
+    ``disease.discharge_holds.resumption_due``.
+
+    Issue #4350: a rule on renal recovery instead of a number of days, ``when``
+    (``types.patient.ResumeWhen``): ``renal_recovered`` restarts the drug at a
+    visit whose creatinine no longer meets the acute kidney injury definition
+    against the stay's baseline (``renal.aki_response.renal_recovered``);
+    ``never`` keeps it stopped. A rule is either ``after_days`` with
+    ``indication`` or ``when``."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    after_days: int | None = Field(default=None, gt=0)
+    indication: str | None = Field(default=None, min_length=1)
+    when: ResumeWhen | None = None
+
+    @model_validator(mode="after")
+    def _indication_is_a_patient_condition_group(self) -> HoldResumeSpec:
+        from clinosim.codes.valuesets import patient_condition_names
+
+        if self.indication is not None and self.indication not in patient_condition_names():
+            raise ValueError(f"resume.indication {self.indication!r} is not a patient condition group")
+        return self
+
+    @model_validator(mode="after")
+    def _one_kind_of_rule(self) -> HoldResumeSpec:
+        timed = self.after_days is not None and self.indication is not None
+        partial = (self.after_days is None) != (self.indication is None)
+        if partial or timed == (self.when is not None):
+            raise ValueError("a resume rule is either after_days with indication, or when")
+        return self
+
+
+class MedicationHoldSpec(BaseModel):
+    """One ``medication_holds`` entry of a protocol: the drugs held on
+    admission (and at discharge with ``applies_at_discharge``), the reason,
+    and, for a discharge hold, an optional ``resume`` rule (Issue #4288). The
+    protocol keeps the entries as the plain dicts its readers use; each one is
+    validated against this model at load."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    drugs: list[str] = Field(min_length=1)
+    reason: str = Field(min_length=1)
+    applies_at_discharge: bool = False
+    resume: HoldResumeSpec | None = None
+
+    @model_validator(mode="after")
+    def _resume_needs_a_discharge_hold(self) -> MedicationHoldSpec:
+        if self.resume is not None and not self.applies_at_discharge:
+            raise ValueError("a medication hold with a resume rule must apply at discharge")
+        return self
+
+
+# --- validation ---
+
+_BLOCKS: dict[str, TypeAdapter[Any]] = {
+    "icd_codes": TypeAdapter(IcdCodesBlock),
+    "target_los": TypeAdapter(TargetLosBlock),
+    "outcome_benchmarks": TypeAdapter(OutcomeBenchmarksBlock),
+    "procedure": TypeAdapter(ProcedureBlock),
+    "external_cause": TypeAdapter(ExternalCauseBlock),
+    "secondary_diagnosis": TypeAdapter(list[WeightedCode]),
+    "medication_holds": TypeAdapter(list[MedicationHoldSpec]),
+}
+"""The protocol blocks :func:`validate_blocks` checks, by top-level key."""
+
+
+def _key_path(block: str, loc: tuple[int | str, ...]) -> str:
+    path = block
+    for part in loc:
+        path += f"[{part}]" if isinstance(part, int) else f".{part}"
+    return path
+
+
+def block_problems(block: str, adapter: TypeAdapter[Any], value: Any) -> list[str]:
+    """``<key path>: <message>`` of every error of ``value`` (the protocol's
+    ``block``) against ``adapter``; empty when it validates. A message raised by
+    a validator is given without pydantic's ``Value error,`` prefix."""
+    try:
+        adapter.validate_python(value)
+    except ValidationError as exc:
+        problems = []
+        for error in exc.errors():
+            cause = (error.get("ctx") or {}).get("error")
+            message = str(cause) if error["type"] == "value_error" and cause is not None else error["msg"]
+            problems.append(f"{_key_path(block, tuple(error['loc']))}: {message}")
+        return problems
+    return []
+
+
+def validate_blocks(disease_id: str, data: dict[str, Any], *, source: str = "") -> None:
+    """Fail loud on a block of the protocol YAML ``data`` of ``disease_id`` that
+    its model rejects, naming the file (``source``, default the disease's
+    reference YAML) and the key path of every error. ``data`` is only read; an
+    absent block is not checked (the protocol's default applies)."""
+    problems: list[str] = []
+    for block, adapter in _BLOCKS.items():
+        if block in data:
+            problems += block_problems(block, adapter, data[block])
+    if problems:
+        if not source:
+            from clinosim.modules.disease.reference_ids import disease_yaml_path
+
+            source = disease_yaml_path(disease_id).name
+        raise ValueError(f"{source}: invalid protocol blocks: " + "; ".join(problems))

@@ -11,7 +11,7 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from clinosim.codes.icd10 import is_icd10_shaped
 from clinosim.datafiles import load_data_yaml
-from clinosim.types.patient import ResumeWhen
+from clinosim.modules.disease.protocol_blocks import validate_blocks
 
 # reference_data is in the same package: clinosim/modules/disease/reference_data/
 _HERE = Path(__file__).resolve().parent
@@ -782,65 +782,6 @@ class AntithromboticPlanSpec(BaseModel):
     by_country: dict[str, AntithromboticCountryPlan] = Field(min_length=1)
 
 
-class HoldResumeSpec(BaseModel):
-    """``resume`` of a ``medication_holds`` entry (Issue #4288): a home drug
-    the entry held at discharge is restarted at the first outpatient visit at
-    least ``after_days`` after the first day of the stay, for a patient with a
-    chronic condition of the ``indication`` group (``codes/data/valuesets.yaml``,
-    a patient condition group). Read by
-    ``disease.discharge_holds.resumption_due``.
-
-    Issue #4350: a rule on renal recovery instead of a number of days, ``when``
-    (``types.patient.ResumeWhen``): ``renal_recovered`` restarts the drug at a
-    visit whose creatinine no longer meets the acute kidney injury definition
-    against the stay's baseline (``renal.aki_response.renal_recovered``);
-    ``never`` keeps it stopped. A rule is either ``after_days`` with
-    ``indication`` or ``when``."""
-
-    model_config = ConfigDict(extra="forbid", frozen=True)
-
-    after_days: int | None = Field(default=None, gt=0)
-    indication: str | None = Field(default=None, min_length=1)
-    when: ResumeWhen | None = None
-
-    @model_validator(mode="after")
-    def _indication_is_a_patient_condition_group(self) -> HoldResumeSpec:
-        from clinosim.codes.valuesets import patient_condition_names
-
-        if self.indication is not None and self.indication not in patient_condition_names():
-            raise ValueError(f"resume.indication {self.indication!r} is not a patient condition group")
-        return self
-
-    @model_validator(mode="after")
-    def _one_kind_of_rule(self) -> HoldResumeSpec:
-        timed = self.after_days is not None and self.indication is not None
-        partial = (self.after_days is None) != (self.indication is None)
-        if partial or timed == (self.when is not None):
-            raise ValueError("a resume rule is either after_days with indication, or when")
-        return self
-
-
-class MedicationHoldSpec(BaseModel):
-    """One ``medication_holds`` entry of a protocol: the drugs held on
-    admission (and at discharge with ``applies_at_discharge``), the reason,
-    and, for a discharge hold, an optional ``resume`` rule (Issue #4288). The
-    protocol keeps the entries as the plain dicts its readers use; each one is
-    validated against this model at load."""
-
-    model_config = ConfigDict(extra="forbid", frozen=True)
-
-    drugs: list[str] = Field(min_length=1)
-    reason: str = Field(min_length=1)
-    applies_at_discharge: bool = False
-    resume: HoldResumeSpec | None = None
-
-    @model_validator(mode="after")
-    def _resume_needs_a_discharge_hold(self) -> MedicationHoldSpec:
-        if self.resume is not None and not self.applies_at_discharge:
-            raise ValueError("a medication hold with a resume rule must apply at discharge")
-        return self
-
-
 class DiseaseProtocol(BaseModel):
     """Loaded disease protocol from YAML. Validated by Pydantic."""
 
@@ -979,15 +920,6 @@ class DiseaseProtocol(BaseModel):
         _validate_archetype_stop_actions(self.disease_id, self.course_archetypes)
         if self.antithrombotic_plan is not None:
             _validate_antithrombotic_plan(self.disease_id, self.antithrombotic_plan, self.drugs, self.severity)
-        return self
-
-    @model_validator(mode="after")
-    def _medication_holds_are_valid(self) -> DiseaseProtocol:
-        """Every ``medication_holds`` entry is a :class:`MedicationHoldSpec`
-        (an unknown key or a malformed ``resume`` rule raises at load, Issue
-        #4288); the entries stay plain dicts for their readers."""
-        for hold in self.medication_holds:
-            MedicationHoldSpec.model_validate(hold)
         return self
 
 
@@ -1185,6 +1117,12 @@ def load_disease_protocol(disease_id: str) -> DiseaseProtocol:
     # covered without maintenance here.
     _validate_drug_route_vocabulary(disease_id, data)
     _validate_no_inline_jp_drug_codes(disease_id, data)
+
+    # Fail-loud shape of the nested protocol blocks (design section 6.5): an
+    # unknown key or a wrong type at any depth names the file and the key path.
+    # Validation only — the protocol keeps the blocks as written. Last, so a
+    # block an earlier check rejects keeps that check's message.
+    validate_blocks(disease_id, data, source=filename)
     return protocol
 
 
