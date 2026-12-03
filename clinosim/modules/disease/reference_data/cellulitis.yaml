@@ -380,9 +380,6 @@ complications:
       - {condition: "injection_drug_use", multiplier: 3.0}
     state_impact:
       inflammation_level: 0.10
-    detection:
-      test: "soft_tissue_ultrasound"
-      finding: "fluid_collection"
     actions: ["incision_and_drainage", "wound_culture", "wound_packing"]
 
   - name: "necrotizing_fasciitis"
@@ -396,9 +393,6 @@ complications:
     state_impact:
       inflammation_level: 0.30
       perfusion_status: -0.20
-    detection:
-      test: "clinical_exam_and_CT"
-      finding: "crepitus_or_gas_on_imaging"
     actions: ["emergent_surgical_debridement", "icu_transfer", "start_broad_spectrum_antibiotic"]
 
   - name: "sepsis"
@@ -413,9 +407,6 @@ complications:
       inflammation_level: 0.20
       perfusion_status: -0.15
       renal_function: -0.10
-    detection:
-      test: "lactate_and_vitals"
-      finding: "lactate_above_2_and_hypotension"
     actions: ["IV_fluid_resuscitation", "blood_cultures", "escalate_antibiotics"]
 
   - name: "lymphedema"
@@ -426,9 +417,6 @@ complications:
       - {condition: "prior_cellulitis", multiplier: 3.0}
       - {condition: "obesity", multiplier: 2.0}
     state_impact: {}
-    detection:
-      test: "clinical_exam"
-      finding: "persistent_edema"
     actions: ["compression_therapy", "skin_care_education", "prophylactic_antibiotic_discussion"]
 
   - name: "acute_kidney_injury"
@@ -441,9 +429,6 @@ complications:
       - {condition: "age_over_75", multiplier: 1.5}
     state_impact:
       renal_function: -0.15
-    detection:
-      test: "creatinine"
-      finding: "rise_above_0.3_from_baseline"
     actions: ["IV_fluid_bolus", "hold_nephrotoxic_drugs", "monitor_urine_output"]
 
   - name: "c_diff_colitis"
@@ -457,9 +442,6 @@ complications:
     state_impact:
       inflammation_level: 0.10
       volume_status: -0.10
-    detection:
-      test: "c_diff_toxin"
-      finding: "positive"
     actions: ["stop_offending_antibiotic", "start_oral_vancomycin", "contact_precautions"]
 
   - name: "dvt"
@@ -472,9 +454,6 @@ complications:
       - {condition: "obesity", multiplier: 1.5}
     state_impact:
       coagulation_status: 0.05
-    detection:
-      test: "d_dimer_then_ultrasound"
-      finding: "dvt_confirmed"
     actions: ["start_anticoagulation"]
 
 # ============================================================
@@ -729,3 +708,36 @@ planned:
         day_1:
           action: "icu_transfer"
           action_2: "emergent_surgical_debridement"
+
+  # The test that reveals each complication and what it shows (Issue #4486): clinical
+  # intent that no code models yet, keyed by the complication's name. A detection
+  # test already drawn as the block's monitoring_labs is not repeated here.
+  complications:
+    abscess_formation:
+      detection:
+        test: "soft_tissue_ultrasound"
+        finding: "fluid_collection"
+    necrotizing_fasciitis:
+      detection:
+        test: "clinical_exam_and_CT"
+        finding: "crepitus_or_gas_on_imaging"
+    sepsis:
+      detection:
+        test: "lactate_and_vitals"
+        finding: "lactate_above_2_and_hypotension"
+    lymphedema:
+      detection:
+        test: "clinical_exam"
+        finding: "persistent_edema"
+    acute_kidney_injury:
+      detection:
+        test: "creatinine"
+        finding: "rise_above_0.3_from_baseline"
+    c_diff_colitis:
+      detection:
+        test: "c_diff_toxin"
+        finding: "positive"
+    dvt:
+      detection:
+        test: "d_dimer_then_ultrasound"
+        finding: "dvt_confirmed"

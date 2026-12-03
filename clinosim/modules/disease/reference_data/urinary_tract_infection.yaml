@@ -483,9 +483,6 @@ complications:
       perfusion_status: -0.20
       renal_function: -0.10
       ph_status: -0.05
-    detection:
-      test: "lactate_and_blood_culture"
-      finding: "lactate_above_2_or_positive_culture"
     actions: ["iv_fluid_resuscitation", "escalate_antibiotic", "vasopressor_if_refractory", "consider_icu"]
     cascade: ["dic", "multiorgan_failure"]
 
@@ -500,9 +497,6 @@ complications:
     state_impact:
       inflammation_level: 0.15
       renal_function: -0.10
-    detection:
-      test: "ct_abdomen_with_contrast"
-      finding: "renal_abscess"
     actions: ["percutaneous_drainage_if_over_3cm", "escalate_antibiotic", "urology_consult"]
 
   - name: "bacteremia"
@@ -516,9 +510,6 @@ complications:
     state_impact:
       inflammation_level: 0.10
       perfusion_status: -0.05
-    detection:
-      test: "blood_culture"
-      finding: "positive_gram_negative_rods"
     actions: ["confirm_antibiotic_sensitivity", "repeat_blood_culture_48h", "evaluate_source_control"]
     cascade: ["urosepsis"]
 
@@ -534,9 +525,6 @@ complications:
     state_impact:
       renal_function: -0.15
       ph_status: -0.05
-    detection:
-      test: "creatinine"
-      finding: "rise_above_0.3_from_baseline"
     actions: ["iv_fluid_bolus", "hold_nephrotoxic_drugs", "adjust_antibiotic_dose", "monitor_urine_output"]
 
   - name: "delirium"
@@ -549,9 +537,6 @@ complications:
       - {condition: "icu_stay", multiplier: 2.0}
       - {condition: "delirium_susceptibility > 0.3", multiplier: 2.0}
     state_impact: {consciousness_impairment: 0.2}  # fluctuating attention; some assessments only rouse to voice
-    detection:
-      test: "CAM_screening"
-      finding: "positive"
     actions: ["reorientation", "sleep_hygiene", "avoid_benzodiazepines", "consider_haloperidol"]
 
   - name: "c_diff_colitis"
@@ -565,9 +550,6 @@ complications:
     state_impact:
       inflammation_level: 0.10
       volume_status: -0.10        # diarrhea -> dehydration
-    detection:
-      test: "c_diff_toxin"
-      finding: "positive"
     actions: ["stop_offending_antibiotic", "start_oral_vancomycin", "contact_precautions"]
 
   - name: "dvt"
@@ -580,9 +562,6 @@ complications:
       - {condition: "no_dvt_prophylaxis", multiplier: 3.0}
     state_impact:
       coagulation_status: 0.05
-    detection:
-      test: "d_dimer_then_ultrasound"
-      finding: "dvt_confirmed"
     actions: ["start_anticoagulation"]
     cascade: ["pulmonary_embolism"]
 
@@ -925,3 +904,36 @@ planned:
         day_2:
           action: "icu_transfer"
           action_2: "central_line_placement"
+
+  # The test that reveals each complication and what it shows (Issue #4486): clinical
+  # intent that no code models yet, keyed by the complication's name. A detection
+  # test already drawn as the block's monitoring_labs is not repeated here.
+  complications:
+    urosepsis:
+      detection:
+        test: "lactate_and_blood_culture"
+        finding: "lactate_above_2_or_positive_culture"
+    renal_abscess:
+      detection:
+        test: "ct_abdomen_with_contrast"
+        finding: "renal_abscess"
+    bacteremia:
+      detection:
+        test: "blood_culture"
+        finding: "positive_gram_negative_rods"
+    acute_kidney_injury:
+      detection:
+        test: "creatinine"
+        finding: "rise_above_0.3_from_baseline"
+    delirium:
+      detection:
+        test: "CAM_screening"
+        finding: "positive"
+    c_diff_colitis:
+      detection:
+        test: "c_diff_toxin"
+        finding: "positive"
+    dvt:
+      detection:
+        test: "d_dimer_then_ultrasound"
+        finding: "dvt_confirmed"

@@ -403,9 +403,6 @@ complications:
       - {condition: "conversion_to_open", multiplier: 2.0}
     state_impact:
       inflammation_level: 0.15
-    detection:
-      test: "intraoperative_cholangiogram_or_ct"
-      finding: "bile_leak_or_stricture"
     actions: ["ercp_with_stenting", "hepaticojejunostomy_if_major"]
 
   - name: "bile_leak"
@@ -417,9 +414,6 @@ complications:
       - {condition: "severe_inflammation", multiplier: 2.0}
     state_impact:
       inflammation_level: 0.10
-    detection:
-      test: "ct_abdomen_or_hida"
-      finding: "bile_collection_or_free_fluid"
     actions: ["percutaneous_drainage", "ercp_with_stenting"]
 
   - name: "cholangitis"
@@ -432,9 +426,6 @@ complications:
     state_impact:
       inflammation_level: 0.25
       perfusion_status: -0.10
-    detection:
-      test: "clinical_and_labs"
-      finding: "Charcot_triad_fever_jaundice_rlq_pain"
     actions: ["emergent_ercp", "start_broad_spectrum_antibiotic"]
     cascade: ["sepsis"]
 
@@ -448,9 +439,6 @@ complications:
       - {condition: "diabetes", multiplier: 1.5}
     state_impact:
       inflammation_level: 0.05
-    detection:
-      test: "wound_inspection"
-      finding: "erythema_drainage_warmth"
     actions: ["wound_opening_and_drainage", "wound_culture", "antibiotics_if_cellulitis"]
 
   - name: "postoperative_pancreatitis"
@@ -463,9 +451,6 @@ complications:
     state_impact:
       inflammation_level: 0.20
       volume_status: -0.10
-    detection:
-      test: "lipase"
-      finding: "above_3x_uln"
     actions: ["NPO", "aggressive_iv_fluids", "pain_management"]
 
   - name: "dvt"
@@ -478,9 +463,6 @@ complications:
       - {condition: "obesity", multiplier: 1.5}
     state_impact:
       coagulation_status: 0.05
-    detection:
-      test: "d_dimer_then_ultrasound"
-      finding: "dvt_confirmed"
     actions: ["start_anticoagulation"]
     cascade: ["pulmonary_embolism"]
 
@@ -493,9 +475,6 @@ complications:
       - {condition: "no_preoperative_mrcp", multiplier: 2.0}
     state_impact:
       inflammation_level: 0.08
-    detection:
-      test: "liver_function_tests"
-      finding: "rising_bilirubin_and_alp"
     actions: ["mrcp", "ercp_with_stone_extraction"]
 
 # ============================================================
@@ -794,3 +773,36 @@ planned:
         day_1:
           action: "emergent_cholecystectomy_or_drainage"
           action_2: "icu_transfer"
+
+  # The test that reveals each complication and what it shows (Issue #4486): clinical
+  # intent that no code models yet, keyed by the complication's name. A detection
+  # test already drawn as the block's monitoring_labs is not repeated here.
+  complications:
+    bile_duct_injury:
+      detection:
+        test: "intraoperative_cholangiogram_or_ct"
+        finding: "bile_leak_or_stricture"
+    bile_leak:
+      detection:
+        test: "ct_abdomen_or_hida"
+        finding: "bile_collection_or_free_fluid"
+    cholangitis:
+      detection:
+        test: "clinical_and_labs"
+        finding: "Charcot_triad_fever_jaundice_rlq_pain"
+    wound_infection:
+      detection:
+        test: "wound_inspection"
+        finding: "erythema_drainage_warmth"
+    postoperative_pancreatitis:
+      detection:
+        test: "lipase"
+        finding: "above_3x_uln"
+    dvt:
+      detection:
+        test: "d_dimer_then_ultrasound"
+        finding: "dvt_confirmed"
+    retained_cbd_stone:
+      detection:
+        test: "liver_function_tests"
+        finding: "rising_bilirubin_and_alp"

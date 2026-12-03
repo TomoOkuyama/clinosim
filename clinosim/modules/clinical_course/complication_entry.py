@@ -23,7 +23,6 @@ from typing import Annotated, Any
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_validator
 
 __all__ = [
-    "ComplicationDetection",
     "ComplicationEntry",
     "ComplicationRiskFactor",
     "SustainedEffectSpec",
@@ -58,15 +57,6 @@ class SustainedEffectSpec(BaseModel):
         return self
 
 
-class ComplicationDetection(BaseModel):
-    """The test that detects the complication and what it shows."""
-
-    model_config = ConfigDict(extra="forbid", strict=True, frozen=True)
-
-    test: str
-    finding: str
-
-
 class ComplicationRiskFactor(BaseModel):
     """A condition that multiplies the daily probability while it holds."""
 
@@ -85,7 +75,11 @@ class ComplicationEntry(BaseModel):
 
     Optional keys default to ``None`` / empty only so the model can be built;
     the protocol never uses these defaults (an absent key stays absent in the
-    dict the engine reads)."""
+    dict the engine reads).
+
+    There is no ``detection`` key: the test that reveals a complication is
+    clinical intent no code models, kept under
+    ``planned.complications.<name>.detection`` of the disease YAML (Issue #4486)."""
 
     model_config = ConfigDict(extra="forbid", strict=True, frozen=True)
 
@@ -97,7 +91,6 @@ class ComplicationEntry(BaseModel):
     probability_per_day: Probability | None = None
     onset_day_range: DayRange | None = None
     risk_factors: list[ComplicationRiskFactor] = []
-    detection: ComplicationDetection | None = None
     # Names of the complications this one can lead to.
     cascade: list[str] = []
     # A cascade child fires only while its parent is active.

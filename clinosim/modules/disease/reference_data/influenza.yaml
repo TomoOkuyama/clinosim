@@ -373,9 +373,6 @@ complications:
     state_impact:
       inflammation_level: 0.15
       perfusion_status: -0.10
-    detection:
-      test: "chest_xray"
-      finding: "bilateral_infiltrates"
     actions: ["increase_O2", "consider_ICU", "add_steroids_if_ARDS"]
     cascade: ["ards"]
 
@@ -390,9 +387,6 @@ complications:
     state_impact:
       inflammation_level: 0.20
       perfusion_status: -0.05
-    detection:
-      test: "procalcitonin_and_culture"
-      finding: "PCT_elevated_with_new_infiltrate"
     actions: ["start_antibiotic", "repeat_cultures"]
 
   - name: "ards"
@@ -416,9 +410,6 @@ complications:
     state_impact:
       perfusion_status: -0.15
       cardiac_function: -0.15
-    detection:
-      test: "troponin_and_echocardiogram"
-      finding: "elevated_troponin_with_wall_motion_abnormality"
     actions: ["echocardiogram", "cardiology_consult", "hemodynamic_support"]
 
   - name: "delirium"
@@ -430,9 +421,6 @@ complications:
       - {condition: "age_over_75", multiplier: 2.5}
       - {condition: "dementia", multiplier: 3.0}
     state_impact: {consciousness_impairment: 0.2}
-    detection:
-      test: "CAM_screening"
-      finding: "positive"
     actions: ["reorientation", "fever_control", "avoid_benzodiazepines"]
 
   - name: "acute_kidney_injury"
@@ -445,9 +433,6 @@ complications:
       - {condition: "age_over_75", multiplier: 1.5}
     state_impact:
       renal_function: -0.12
-    detection:
-      test: "creatinine"
-      finding: "rise_above_0.3_from_baseline"
     actions: ["iv_fluid_bolus", "monitor_urine_output"]
 
 # ============================================================
@@ -693,3 +678,28 @@ planned:
         day_2:
           action: "icu_transfer"
           action_2: "intubation_evaluation"
+
+  # The test that reveals each complication and what it shows (Issue #4486): clinical
+  # intent that no code models yet, keyed by the complication's name. A detection
+  # test already drawn as the block's monitoring_labs is not repeated here.
+  complications:
+    viral_pneumonia:
+      detection:
+        test: "chest_xray"
+        finding: "bilateral_infiltrates"
+    bacterial_superinfection:
+      detection:
+        test: "procalcitonin_and_culture"
+        finding: "PCT_elevated_with_new_infiltrate"
+    myocarditis:
+      detection:
+        test: "troponin_and_echocardiogram"
+        finding: "elevated_troponin_with_wall_motion_abnormality"
+    delirium:
+      detection:
+        test: "CAM_screening"
+        finding: "positive"
+    acute_kidney_injury:
+      detection:
+        test: "creatinine"
+        finding: "rise_above_0.3_from_baseline"

@@ -149,9 +149,6 @@ complications:
       volume_status: -0.15
       perfusion_status: -0.15
       anemia_level: 0.10
-    detection:
-      test: "Hb"
-      finding: "falling_hemoglobin"
     actions: ["icu_transfer", "activate_massive_transfusion"]
 
   - name: "acute_respiratory_distress"
@@ -164,9 +161,6 @@ complications:
       oxygenation_impairment: 0.6
       perfusion_status: -0.12
       inflammation_level: 0.05
-    detection:
-      test: "Chest_Xray"
-      finding: "bilateral_infiltrates"
     actions: ["icu_transfer", "lung_protective_ventilation"]
 
   - name: "acute_kidney_injury"
@@ -178,9 +172,6 @@ complications:
       - {condition: "perfusion_status < 0.3", multiplier: 2.0}
     state_impact:
       renal_function: -0.06
-    detection:
-      test: "Creatinine"
-      finding: "rising_creatinine"
     actions: ["order_renal_panel"]
 
   - name: "venous_thromboembolism"
@@ -191,9 +182,6 @@ complications:
       - {condition: "immobility_days > 3", multiplier: 2.5}
     state_impact:
       perfusion_status: -0.04
-    detection:
-      test: "lower_extremity_doppler"
-      finding: "deep_vein_thrombosis"
     actions: ["order_doppler"]
 
   - name: "surgical_site_infection"
@@ -205,9 +193,6 @@ complications:
       - {condition: "immobility_days > 3", multiplier: 1.5}
     state_impact:
       inflammation_level: 0.06
-    detection:
-      test: "CRP"
-      finding: "rising_crp"
     actions: ["order_wound_culture", "start_antibiotic"]
 
 order_protocols:
@@ -456,3 +441,28 @@ planned:
       order_modifications:
         day_3:
           add_consult: ["trauma_surgery"]
+
+  # The test that reveals each complication and what it shows (Issue #4486): clinical
+  # intent that no code models yet, keyed by the complication's name. A detection
+  # test already drawn as the block's monitoring_labs is not repeated here.
+  complications:
+    hemorrhagic_shock:
+      detection:
+        test: "Hb"
+        finding: "falling_hemoglobin"
+    acute_respiratory_distress:
+      detection:
+        test: "Chest_Xray"
+        finding: "bilateral_infiltrates"
+    acute_kidney_injury:
+      detection:
+        test: "Creatinine"
+        finding: "rising_creatinine"
+    venous_thromboembolism:
+      detection:
+        test: "lower_extremity_doppler"
+        finding: "deep_vein_thrombosis"
+    surgical_site_infection:
+      detection:
+        test: "CRP"
+        finding: "rising_crp"

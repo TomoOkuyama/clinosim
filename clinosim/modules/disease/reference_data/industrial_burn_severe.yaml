@@ -179,9 +179,6 @@ complications:
       - {condition: "immobility_days > 3", multiplier: 1.3}
     state_impact:
       inflammation_level: 0.06
-    detection:
-      test: "WBC"
-      finding: "leukocytosis"
     actions: ["order_wound_culture", "escalate_antibiotics"]
 
   - name: "sepsis"
@@ -194,9 +191,6 @@ complications:
     state_impact:
       perfusion_status: -0.15
       inflammation_level: 0.10
-    detection:
-      test: "Lactate"
-      finding: "elevated_lactate"
     actions: ["icu_transfer", "start_broad_spectrum_antibiotic"]
 
   - name: "acute_kidney_injury"
@@ -208,9 +202,6 @@ complications:
       - {condition: "age_over_75", multiplier: 1.5}
     state_impact:
       renal_function: -0.08
-    detection:
-      test: "Creatinine"
-      finding: "rising_creatinine"
     actions: ["order_renal_panel"]
 
   - name: "inhalation_injury_respiratory_failure"
@@ -420,3 +411,20 @@ planned:
       order_modifications:
         day_3:
           add_consult: ["general_surgery"]
+
+  # The test that reveals each complication and what it shows (Issue #4486): clinical
+  # intent that no code models yet, keyed by the complication's name. A detection
+  # test already drawn as the block's monitoring_labs is not repeated here.
+  complications:
+    burn_wound_infection:
+      detection:
+        test: "WBC"
+        finding: "leukocytosis"
+    sepsis:
+      detection:
+        test: "Lactate"
+        finding: "elevated_lactate"
+    acute_kidney_injury:
+      detection:
+        test: "Creatinine"
+        finding: "rising_creatinine"

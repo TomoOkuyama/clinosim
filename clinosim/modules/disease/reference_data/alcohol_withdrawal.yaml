@@ -100,9 +100,6 @@ complications:
       sympathetic_activation: 0.25
       perfusion_status: -0.05
       volume_status: -0.05
-    detection:
-      test: "cam_icu"
-      finding: "delirium"
     actions: ["icu_transfer", "order_delirium_assessment"]
 
   - name: "withdrawal_seizure"
@@ -283,3 +280,12 @@ planned:
         - "CIWA-Ar < 8 off benzodiazepines for 24 h"
         - "Tolerating oral intake, electrolytes corrected"
         - "Outpatient addiction treatment referral in place"
+
+  # The test that reveals each complication and what it shows (Issue #4486): clinical
+  # intent that no code models yet, keyed by the complication's name. A detection
+  # test already drawn as the block's monitoring_labs is not repeated here.
+  complications:
+    delirium_tremens:
+      detection:
+        test: "cam_icu"
+        finding: "delirium"

@@ -89,7 +89,6 @@ COMPLICATION_ENTRY_KEYS = frozenset(
         "probability_per_day",
         "onset_day_range",
         "risk_factors",
-        "detection",
         "note",
         # Effect held while its driver lasts, and the labs ordered meanwhile (Issue #3827)
         "sustained_state",

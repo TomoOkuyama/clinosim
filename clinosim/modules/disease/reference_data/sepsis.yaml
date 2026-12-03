@@ -581,9 +581,6 @@ complications:
     sustained_state:
       coagulation_status: {level: 0.85, driver: inflammation_level, release_below: 0.30, full_days: 3}
     monitoring_labs: ["DIC_panel"]
-    detection:
-      test: "DIC_panel"
-      finding: "ISTH_DIC_score_gte_5"
     actions: ["transfuse_FFP_if_bleeding", "transfuse_platelets_if_below_20k", "heparin_if_thrombotic_dominant", "treat_underlying_cause"]
 
   - name: "acute_respiratory_distress_syndrome"
@@ -599,9 +596,6 @@ complications:
       perfusion_status: -0.15
       ph_status: -0.10
       inflammation_level: 0.10
-    detection:
-      test: "chest_xray_and_abg"
-      finding: "bilateral_infiltrates_and_pao2_fio2_below_300"
     actions: ["intubation_mechanical_ventilation", "lung_protective_ventilation_6ml_kg", "prone_positioning_if_severe", "conservative_fluid_strategy"]
 
   - name: "acute_kidney_injury"
@@ -618,9 +612,6 @@ complications:
       renal_function: -0.20
       ph_status: -0.08
       volume_status: 0.10  # fluid overload when kidneys fail
-    detection:
-      test: "creatinine_and_urine_output"
-      finding: "KDIGO_stage_2_or_3"
     actions: ["optimize_volume_status", "hold_nephrotoxic_drugs", "adjust_drug_dosing", "consider_rrt_if_stage_3"]
 
   - name: "hepatic_dysfunction"
@@ -634,9 +625,6 @@ complications:
     state_impact:
       hepatic_function: -0.20
       coagulation_status: 0.10
-    detection:
-      test: "liver_function_tests"
-      finding: "AST_ALT_above_5x_ULN_or_bilirubin_above_4"
     actions: ["supportive_care", "avoid_hepatotoxic_drugs", "monitor_coagulation", "lactulose_if_encephalopathy"]
 
   - name: "icu_delirium"
@@ -652,9 +640,6 @@ complications:
       - {condition: "benzodiazepine_use", multiplier: 2.0}
       - {condition: "delirium_susceptibility > 0.3", multiplier: 2.0}
     state_impact: {consciousness_impairment: 0.2}  # delirium doesn't directly change physiological state
-    detection:
-      test: "CAM_ICU_screening"
-      finding: "positive"
     actions: ["reorientation", "sleep_hygiene", "minimize_sedation", "avoid_benzodiazepines", "early_mobilization", "consider_haloperidol_or_quetiapine"]
 
   - name: "central_line_associated_bloodstream_infection"
@@ -668,9 +653,6 @@ complications:
     state_impact:
       inflammation_level: 0.15
       perfusion_status: -0.05
-    detection:
-      test: "blood_culture_differential_time_to_positivity"
-      finding: "central_line_culture_positive_2h_before_peripheral"
     actions: ["remove_central_line", "new_blood_cultures", "targeted_antibiotic"]
 
   - name: "c_diff_colitis"
@@ -685,9 +667,6 @@ complications:
     state_impact:
       inflammation_level: 0.10
       volume_status: -0.10
-    detection:
-      test: "c_diff_toxin_pcr"
-      finding: "positive"
     actions: ["stop_offending_antibiotic", "start_oral_vancomycin", "contact_precautions"]
 
   - name: "stress_cardiomyopathy"
@@ -701,9 +680,6 @@ complications:
     state_impact:
       perfusion_status: -0.15
       volume_status: 0.05   # fluid overload from pump failure
-    detection:
-      test: "echocardiogram_and_troponin"
-      finding: "reduced_LVEF_and_elevated_troponin"
     actions: ["dobutamine_if_low_CO", "reduce_fluid_rate", "careful_vasopressor_titration"]
 
   - name: "critical_illness_polyneuropathy"
@@ -716,9 +692,6 @@ complications:
       - {condition: "corticosteroid_use", multiplier: 1.5}
       - {condition: "hyperglycemia", multiplier: 1.5}
     state_impact: {}  # functional impairment, not captured in physiological state
-    detection:
-      test: "clinical_exam_and_emg"
-      finding: "diffuse_weakness_and_reduced_reflexes"
     actions: ["early_mobilization", "physical_therapy", "glycemic_control", "minimize_sedation"]
 
 # ============================================================
@@ -1166,3 +1139,40 @@ planned:
         day_1:
           action: "consider_rrt"
           note: "Aggressive multi-organ support"
+
+  # The test that reveals each complication and what it shows (Issue #4486): clinical
+  # intent that no code models yet, keyed by the complication's name. A detection
+  # test already drawn as the block's monitoring_labs is not repeated here.
+  complications:
+    acute_respiratory_distress_syndrome:
+      detection:
+        test: "chest_xray_and_abg"
+        finding: "bilateral_infiltrates_and_pao2_fio2_below_300"
+    acute_kidney_injury:
+      detection:
+        test: "creatinine_and_urine_output"
+        finding: "KDIGO_stage_2_or_3"
+    hepatic_dysfunction:
+      detection:
+        test: "liver_function_tests"
+        finding: "AST_ALT_above_5x_ULN_or_bilirubin_above_4"
+    icu_delirium:
+      detection:
+        test: "CAM_ICU_screening"
+        finding: "positive"
+    central_line_associated_bloodstream_infection:
+      detection:
+        test: "blood_culture_differential_time_to_positivity"
+        finding: "central_line_culture_positive_2h_before_peripheral"
+    c_diff_colitis:
+      detection:
+        test: "c_diff_toxin_pcr"
+        finding: "positive"
+    stress_cardiomyopathy:
+      detection:
+        test: "echocardiogram_and_troponin"
+        finding: "reduced_LVEF_and_elevated_troponin"
+    critical_illness_polyneuropathy:
+      detection:
+        test: "clinical_exam_and_emg"
+        finding: "diffuse_weakness_and_reduced_reflexes"

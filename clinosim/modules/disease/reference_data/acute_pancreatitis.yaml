@@ -397,9 +397,6 @@ complications:
       - {condition: "alcohol_etiology", multiplier: 1.5}
     state_impact:
       inflammation_level: 0.05
-    detection:
-      test: "ct_abdomen"
-      finding: "encapsulated_fluid_collection"
     actions: ["observe_if_asymptomatic", "consider_drainage_if_symptomatic"]
 
   - name: "infected_necrosis"
@@ -412,9 +409,6 @@ complications:
     state_impact:
       inflammation_level: 0.25
       perfusion_status: -0.10
-    detection:
-      test: "ct_guided_fna"
-      finding: "positive_gram_stain_or_culture"
     actions: ["antibiotics_carbapenem", "consider_necrosectomy", "percutaneous_drainage"]
     cascade: ["sepsis"]
 
@@ -429,9 +423,6 @@ complications:
     state_impact:
       renal_function: -0.15
       ph_status: -0.05
-    detection:
-      test: "creatinine"
-      finding: "rise_above_0.3_from_baseline"
     actions: ["aggressive_iv_fluids", "hold_nephrotoxic_drugs", "monitor_urine_output"]
 
   - name: "ARDS"
@@ -444,9 +435,6 @@ complications:
     state_impact:
       perfusion_status: -0.15
       ph_status: -0.10
-    detection:
-      test: "ABG_and_chest_xray"
-      finding: "PaO2_FiO2_below_300_bilateral_infiltrates"
     actions: ["icu_transfer", "mechanical_ventilation", "lung_protective_ventilation"]
 
   - name: "splenic_vein_thrombosis"
@@ -457,9 +445,6 @@ complications:
       - {condition: "necrotizing_pancreatitis", multiplier: 3.0}
     state_impact:
       coagulation_status: 0.05
-    detection:
-      test: "ct_abdomen_with_contrast"
-      finding: "splenic_vein_filling_defect"
     actions: ["anticoagulation_consideration", "monitor_for_portal_hypertension"]
 
   - name: "pancreatic_duct_disruption"
@@ -470,9 +455,6 @@ complications:
       - {condition: "necrotizing_pancreatitis", multiplier: 4.0}
     state_impact:
       inflammation_level: 0.10
-    detection:
-      test: "MRCP_or_ERCP"
-      finding: "contrast_extravasation"
     actions: ["ERCP_with_stenting", "consider_surgery"]
 
   - name: "delirium"
@@ -484,9 +466,6 @@ complications:
       - {condition: "age_over_75", multiplier: 2.0}
       - {condition: "icu_stay", multiplier: 2.0}
     state_impact: {consciousness_impairment: 0.2}
-    detection:
-      test: "CAM_screening"
-      finding: "positive"
     actions: ["benzodiazepines_if_alcohol_withdrawal", "reorientation", "thiamine"]
 
 # ============================================================
@@ -800,3 +779,36 @@ planned:
       treatment_modifications:
         day_1:
           action: "icu_transfer"
+
+  # The test that reveals each complication and what it shows (Issue #4486): clinical
+  # intent that no code models yet, keyed by the complication's name. A detection
+  # test already drawn as the block's monitoring_labs is not repeated here.
+  complications:
+    pancreatic_pseudocyst:
+      detection:
+        test: "ct_abdomen"
+        finding: "encapsulated_fluid_collection"
+    infected_necrosis:
+      detection:
+        test: "ct_guided_fna"
+        finding: "positive_gram_stain_or_culture"
+    acute_kidney_injury:
+      detection:
+        test: "creatinine"
+        finding: "rise_above_0.3_from_baseline"
+    ARDS:
+      detection:
+        test: "ABG_and_chest_xray"
+        finding: "PaO2_FiO2_below_300_bilateral_infiltrates"
+    splenic_vein_thrombosis:
+      detection:
+        test: "ct_abdomen_with_contrast"
+        finding: "splenic_vein_filling_defect"
+    pancreatic_duct_disruption:
+      detection:
+        test: "MRCP_or_ERCP"
+        finding: "contrast_extravasation"
+    delirium:
+      detection:
+        test: "CAM_screening"
+        finding: "positive"

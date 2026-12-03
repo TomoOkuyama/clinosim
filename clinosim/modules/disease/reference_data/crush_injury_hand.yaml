@@ -129,9 +129,6 @@ complications:
       - {condition: "severity_severe", multiplier: 2.5}
     state_impact:
       inflammation_level: 0.06
-    detection:
-      test: "CRP"
-      finding: "wound_infection"
     actions: ["order_wound_culture", "start_antibiotic"]
 
   - name: "wound_dehiscence"
@@ -143,9 +140,6 @@ complications:
     state_impact:
       inflammation_level: 0.04
       perfusion_status: -0.03
-    detection:
-      test: "wound_inspection"
-      finding: "dehiscence"
     actions: ["orthopedics_consult", "reoperation"]
 
   - name: "compartment_syndrome"
@@ -158,9 +152,6 @@ complications:
     state_impact:
       perfusion_status: -0.20
       inflammation_level: 0.05
-    detection:
-      test: "compartment_pressure"
-      finding: "elevated_pressure"
     actions: ["icu_transfer", "emergent_fasciotomy"]
 
 order_protocols:
@@ -337,3 +328,20 @@ planned:
       order_modifications:
         day_3:
           add_consult: ["orthopedics"]
+
+  # The test that reveals each complication and what it shows (Issue #4486): clinical
+  # intent that no code models yet, keyed by the complication's name. A detection
+  # test already drawn as the block's monitoring_labs is not repeated here.
+  complications:
+    surgical_site_infection:
+      detection:
+        test: "CRP"
+        finding: "wound_infection"
+    wound_dehiscence:
+      detection:
+        test: "wound_inspection"
+        finding: "dehiscence"
+    compartment_syndrome:
+      detection:
+        test: "compartment_pressure"
+        finding: "elevated_pressure"

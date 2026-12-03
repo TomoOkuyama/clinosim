@@ -420,9 +420,6 @@ complications:
       perfusion_status: -0.20
       ph_status: -0.05
       inflammation_level: 0.05
-    detection:
-      test: "ct_angiography"
-      finding: "filling_defect_in_pulmonary_arteries"
     actions: ["increase_anticoagulation", "consider_thrombolysis_if_massive", "icu_transfer_if_hemodynamically_unstable"]
 
   - name: "heparin_induced_thrombocytopenia"
@@ -434,9 +431,6 @@ complications:
       - {condition: "surgical_patient", multiplier: 2.0}
     state_impact:
       coagulation_status: 0.15
-    detection:
-      test: "platelet_count"
-      finding: "drop_above_50_percent_from_baseline"
     actions: ["stop_all_heparin", "start_argatroban_or_fondaparinux", "send_HIT_antibody"]
 
   - name: "major_bleeding"
@@ -451,9 +445,6 @@ complications:
     state_impact:
       volume_status: -0.10
       perfusion_status: -0.05
-    detection:
-      test: "hb_drop_or_clinical_bleeding"
-      finding: "Hb drop > 2 g/dL or overt bleeding"
     actions: ["hold_anticoagulation", "transfuse_if_needed", "consider_reversal", "consider_IVC_filter"]
 
   - name: "post_thrombotic_syndrome"
@@ -465,9 +456,6 @@ complications:
       - {condition: "recurrent_dvt", multiplier: 3.0}
       - {condition: "obesity", multiplier: 1.5}
     state_impact: {}
-    detection:
-      test: "clinical_assessment"
-      finding: "chronic_swelling_skin_changes"
     actions: ["compression_therapy", "elevation", "exercise_program"]
 
   - name: "phlegmasia_cerulea_dolens"
@@ -480,9 +468,6 @@ complications:
     state_impact:
       perfusion_status: -0.20
       volume_status: -0.10
-    detection:
-      test: "clinical_exam"
-      finding: "massively_swollen_cyanotic_limb"
     actions: ["emergent_catheter_thrombolysis", "surgical_thrombectomy", "fasciotomy_if_compartment_syndrome"]
 
   - name: "thrombus_extension"
@@ -495,9 +480,6 @@ complications:
     state_impact:
       inflammation_level: 0.05
       coagulation_status: 0.05
-    detection:
-      test: "repeat_compression_ultrasound"
-      finding: "proximal_extension"
     actions: ["optimize_anticoagulation", "consider_catheter_thrombolysis", "IVC_filter_if_continued_progression"]
 
 # ============================================================
@@ -780,3 +762,32 @@ planned:
         day_2:
           action: "icu_transfer"
           action_2: "consider_systemic_thrombolysis"
+
+  # The test that reveals each complication and what it shows (Issue #4486): clinical
+  # intent that no code models yet, keyed by the complication's name. A detection
+  # test already drawn as the block's monitoring_labs is not repeated here.
+  complications:
+    pulmonary_embolism:
+      detection:
+        test: "ct_angiography"
+        finding: "filling_defect_in_pulmonary_arteries"
+    heparin_induced_thrombocytopenia:
+      detection:
+        test: "platelet_count"
+        finding: "drop_above_50_percent_from_baseline"
+    major_bleeding:
+      detection:
+        test: "hb_drop_or_clinical_bleeding"
+        finding: "Hb drop > 2 g/dL or overt bleeding"
+    post_thrombotic_syndrome:
+      detection:
+        test: "clinical_assessment"
+        finding: "chronic_swelling_skin_changes"
+    phlegmasia_cerulea_dolens:
+      detection:
+        test: "clinical_exam"
+        finding: "massively_swollen_cyanotic_limb"
+    thrombus_extension:
+      detection:
+        test: "repeat_compression_ultrasound"
+        finding: "proximal_extension"

@@ -483,9 +483,6 @@ complications:
     state_impact:
       perfusion_status: -0.20
       ph_status: -0.10
-    detection:
-      test: "chest_xray"
-      finding: "pneumothorax"
     actions: ["chest_tube_insertion", "icu_transfer"]
 
   - name: "respiratory_failure_requiring_niv"
@@ -500,9 +497,6 @@ complications:
       oxygenation_impairment: 0.2
       ph_status: -0.10
       perfusion_status: -0.05
-    detection:
-      test: "ABG"
-      finding: "pH < 7.30 and pCO2 > 55"
     actions: ["initiate_NIV_BiPAP", "continuous_monitoring", "ABG_q2h"]
     cascade: ["intubation_required"]
 
@@ -528,9 +522,6 @@ complications:
       - {condition: "hypokalemia", multiplier: 1.8}
     state_impact:
       perfusion_status: -0.10
-    detection:
-      test: "ecg_or_telemetry"
-      finding: "atrial_fibrillation_or_flutter"
     actions: ["rate_control_with_diltiazem_or_amiodarone", "correct_electrolytes", "ecg_monitoring"]
 
   - name: "pulmonary_embolism"
@@ -545,9 +536,6 @@ complications:
       perfusion_status: -0.20
       ph_status: -0.05
       inflammation_level: 0.05
-    detection:
-      test: "ct_angiography"
-      finding: "pulmonary_embolism_confirmed"
     actions: ["start_anticoagulation", "consider_icu", "echocardiography"]
 
   - name: "acute_kidney_injury"
@@ -561,9 +549,6 @@ complications:
     state_impact:
       renal_function: -0.15
       ph_status: -0.05
-    detection:
-      test: "creatinine"
-      finding: "rise_above_0.3_from_baseline"
     actions: ["iv_fluid_bolus", "hold_nephrotoxic_drugs", "monitor_urine_output"]
 
   - name: "delirium"
@@ -577,9 +562,6 @@ complications:
       - {condition: "hypercapnia", multiplier: 2.0}
       - {condition: "steroid_use", multiplier: 1.5}
     state_impact: {consciousness_impairment: 0.2}
-    detection:
-      test: "CAM_screening"
-      finding: "positive"
     actions: ["reorientation", "sleep_hygiene", "avoid_benzodiazepines", "consider_haloperidol"]
 
   - name: "steroid_hyperglycemia"
@@ -590,9 +572,6 @@ complications:
       - {condition: "diabetes", multiplier: 3.0}
       - {condition: "age_over_65", multiplier: 1.3}
     state_impact: {}     # hyperglycemia managed separately from core physiological state
-    detection:
-      test: "glucose"
-      finding: "above_200_mg_dL"
     actions: ["sliding_scale_insulin", "endocrine_consult_if_severe", "monitor_glucose_q6h"]
 
 # ============================================================
@@ -976,3 +955,36 @@ planned:
         day_2:
           action: "icu_transfer"
           action_2: "intubation"
+
+  # The test that reveals each complication and what it shows (Issue #4486): clinical
+  # intent that no code models yet, keyed by the complication's name. A detection
+  # test already drawn as the block's monitoring_labs is not repeated here.
+  complications:
+    pneumothorax:
+      detection:
+        test: "chest_xray"
+        finding: "pneumothorax"
+    respiratory_failure_requiring_niv:
+      detection:
+        test: "ABG"
+        finding: "pH < 7.30 and pCO2 > 55"
+    cardiac_arrhythmia:
+      detection:
+        test: "ecg_or_telemetry"
+        finding: "atrial_fibrillation_or_flutter"
+    pulmonary_embolism:
+      detection:
+        test: "ct_angiography"
+        finding: "pulmonary_embolism_confirmed"
+    acute_kidney_injury:
+      detection:
+        test: "creatinine"
+        finding: "rise_above_0.3_from_baseline"
+    delirium:
+      detection:
+        test: "CAM_screening"
+        finding: "positive"
+    steroid_hyperglycemia:
+      detection:
+        test: "glucose"
+        finding: "above_200_mg_dL"

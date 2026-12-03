@@ -120,9 +120,6 @@ complications:
       - {condition: "age_over_75", multiplier: 1.3}
     state_impact:
       inflammation_level: 0.06
-    detection:
-      test: "CRP"
-      finding: "rising_crp"
     actions: ["order_wound_culture", "start_antibiotic"]
 
   - name: "venous_thromboembolism"
@@ -133,9 +130,6 @@ complications:
       - {condition: "immobility_days > 3", multiplier: 2.0}
     state_impact:
       perfusion_status: -0.03
-    detection:
-      test: "lower_extremity_doppler"
-      finding: "deep_vein_thrombosis"
     actions: ["order_doppler"]
 
   - name: "median_nerve_dysfunction"
@@ -146,9 +140,6 @@ complications:
       - {condition: "severity_severe", multiplier: 2.0}
     state_impact:
       inflammation_level: 0.02
-    detection:
-      test: "nerve_conduction_study"
-      finding: "median_neuropathy"
     actions: ["order_nerve_conduction_study", "orthopedics_consult"]
 
 order_protocols:
@@ -362,3 +353,20 @@ planned:
       order_modifications:
         day_3:
           add_consult: ["orthopedics"]
+
+  # The test that reveals each complication and what it shows (Issue #4486): clinical
+  # intent that no code models yet, keyed by the complication's name. A detection
+  # test already drawn as the block's monitoring_labs is not repeated here.
+  complications:
+    surgical_site_infection:
+      detection:
+        test: "CRP"
+        finding: "rising_crp"
+    venous_thromboembolism:
+      detection:
+        test: "lower_extremity_doppler"
+        finding: "deep_vein_thrombosis"
+    median_nerve_dysfunction:
+      detection:
+        test: "nerve_conduction_study"
+        finding: "median_neuropathy"

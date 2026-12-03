@@ -165,9 +165,6 @@ complications:
       - {condition: "age_over_75", multiplier: 1.5}
     state_impact:
       renal_function: -0.05
-    detection:
-      test: "Basic_metabolic_panel"
-      finding: "rising_creatinine"
     actions: ["order_renal_panel"]
 
   - name: "atrial_fibrillation_rvr"
@@ -179,9 +176,6 @@ complications:
     state_impact:
       cardiac_function: -0.03
       perfusion_status: -0.03
-    detection:
-      test: "ecg"
-      finding: "atrial_fibrillation"
     actions: ["order_ecg", "rate_control"]
 
   - name: "cardiogenic_shock"
@@ -436,3 +430,16 @@ planned:
       order_modifications:
         day_3:
           add_consult: ["cardiology"]
+
+  # The test that reveals each complication and what it shows (Issue #4486): clinical
+  # intent that no code models yet, keyed by the complication's name. A detection
+  # test already drawn as the block's monitoring_labs is not repeated here.
+  complications:
+    acute_kidney_injury:
+      detection:
+        test: "Basic_metabolic_panel"
+        finding: "rising_creatinine"
+    atrial_fibrillation_rvr:
+      detection:
+        test: "ecg"
+        finding: "atrial_fibrillation"

@@ -73,9 +73,8 @@ def _index_of(entries: list[dict[str, Any]], key: str) -> int:
     ("disease_id", "key", "edit", "path"),
     [
         # An unknown top-level key of a block.
-        ("sepsis", "detection", lambda e, i: e[i].update(onset_day_rnage=[1, 3]), "onset_day_rnage"),
+        ("sepsis", "risk_factors", lambda e, i: e[i].update(onset_day_rnage=[1, 3]), "onset_day_rnage"),
         # An unknown key inside a nested mapping.
-        ("sepsis", "detection", lambda e, i: e[i]["detection"].update(tset="lactate"), "detection.tset"),
         (
             "sepsis",
             "risk_factors",

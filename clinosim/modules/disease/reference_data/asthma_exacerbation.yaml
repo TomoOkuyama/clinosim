@@ -402,9 +402,6 @@ complications:
     state_impact:
       perfusion_status: -0.15
       ph_status: -0.05
-    detection:
-      test: "chest_xray"
-      finding: "pneumothorax"
     actions: ["chest_tube", "surgery_consult"]
 
   - name: "steroid_hyperglycemia"
@@ -415,9 +412,6 @@ complications:
       - {condition: "diabetes", multiplier: 3.0}
       - {condition: "obesity_bmi_over_30", multiplier: 1.5}
     state_impact: {}
-    detection:
-      test: "glucose"
-      finding: "glucose > 200 mg/dL"
     actions: ["sliding_scale_insulin", "monitor_glucose_qid"]
 
   - name: "hypokalemia"
@@ -428,9 +422,6 @@ complications:
       - {condition: "baseline_K_low", multiplier: 2.0}
       - {condition: "diuretic_use", multiplier: 2.0}
     state_impact: {}
-    detection:
-      test: "potassium"
-      finding: "K < 3.0"
     actions: ["IV_KCl_replacement", "recheck_K_in_4h"]
 
   - name: "respiratory_failure"
@@ -444,9 +435,6 @@ complications:
       oxygenation_impairment: 0.65
       ph_status: -0.15
       perfusion_status: -0.10
-    detection:
-      test: "ABG"
-      finding: "pCO2 > 50 and rising"
     actions: ["icu_transfer", "intubation", "mechanical_ventilation"]
 
   - name: "atelectasis"
@@ -458,9 +446,6 @@ complications:
       - {condition: "thick_secretions", multiplier: 2.0}
     state_impact:
       inflammation_level: 0.03
-    detection:
-      test: "chest_xray"
-      finding: "lobar_atelectasis"
     actions: ["chest_physiotherapy", "bronchoscopy_if_refractory"]
 
   - name: "delirium"
@@ -473,9 +458,6 @@ complications:
       - {condition: "dementia", multiplier: 3.0}
       - {condition: "icu_stay", multiplier: 2.0}
     state_impact: {consciousness_impairment: 0.2}
-    detection:
-      test: "CAM_screening"
-      finding: "positive"
     actions: ["reorientation", "minimize_sedation", "sleep_hygiene"]
 
 # ============================================================
@@ -765,3 +747,32 @@ planned:
         day_1:
           action: "icu_transfer"
           action_2: "emergent_intubation"
+
+  # The test that reveals each complication and what it shows (Issue #4486): clinical
+  # intent that no code models yet, keyed by the complication's name. A detection
+  # test already drawn as the block's monitoring_labs is not repeated here.
+  complications:
+    pneumothorax:
+      detection:
+        test: "chest_xray"
+        finding: "pneumothorax"
+    steroid_hyperglycemia:
+      detection:
+        test: "glucose"
+        finding: "glucose > 200 mg/dL"
+    hypokalemia:
+      detection:
+        test: "potassium"
+        finding: "K < 3.0"
+    respiratory_failure:
+      detection:
+        test: "ABG"
+        finding: "pCO2 > 50 and rising"
+    atelectasis:
+      detection:
+        test: "chest_xray"
+        finding: "lobar_atelectasis"
+    delirium:
+      detection:
+        test: "CAM_screening"
+        finding: "positive"

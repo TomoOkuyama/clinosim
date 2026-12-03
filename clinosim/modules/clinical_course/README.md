@@ -115,7 +115,7 @@ from clinosim.modules.clinical_course.delirium import (
 )
 from clinosim.modules.clinical_course.complication_entry import (
     validate_complication_entries,   # (disease_id, entries, *, source="") -> None — fail-loud shape check of a protocol's complication blocks, entries untouched (Issue #4138)
-    ComplicationEntry,               # model of one complication block (extra="forbid", strict; nested ComplicationDetection / ComplicationRiskFactor / SustainedEffectSpec)
+    ComplicationEntry,               # model of one complication block (extra="forbid", strict; nested ComplicationRiskFactor / SustainedEffectSpec)
     SustainedEffectSpec,             # model of one `sustained_state` entry (read by sustained_complication.py)
 )
 from clinosim.modules.clinical_course.complication_actions import (  # moved from simulator/ (Issue #4145); RNG-free

@@ -432,9 +432,6 @@ complications:
     state_impact:
       volume_status: 0.05         # fluid accumulation
       inflammation_level: 0.03   # continued inflammation
-    detection:
-      test: "chest_xray"
-      finding: "pleural_effusion"
     actions: ["order_chest_xray", "consider_thoracentesis"]
     cascade: ["empyema"]          # can lead to empyema
 
@@ -459,9 +456,6 @@ complications:
     state_impact:
       renal_function: -0.15
       ph_status: -0.05
-    detection:
-      test: "creatinine"
-      finding: "rise_above_0.3_from_baseline"
     actions: ["iv_fluid_bolus", "hold_nephrotoxic_drugs", "monitor_urine_output"]
 
   - name: "delirium"
@@ -475,9 +469,6 @@ complications:
       - {condition: "icu_stay", multiplier: 2.0}
       - {condition: "delirium_susceptibility > 0.3", multiplier: 2.0}
     state_impact: {consciousness_impairment: 0.2}  # fluctuating attention; some assessments only rouse to voice
-    detection:
-      test: "CAM_screening"
-      finding: "positive"
     actions: ["reorientation", "sleep_hygiene", "avoid_benzodiazepines", "consider_haloperidol"]
 
   - name: "c_diff_colitis"
@@ -491,9 +482,6 @@ complications:
     state_impact:
       inflammation_level: 0.10
       volume_status: -0.10        # diarrhea → dehydration
-    detection:
-      test: "c_diff_toxin"
-      finding: "positive"
     actions: ["stop_offending_antibiotic", "start_oral_vancomycin", "contact_precautions"]
 
   - name: "dvt"
@@ -506,9 +494,6 @@ complications:
       - {condition: "no_dvt_prophylaxis", multiplier: 3.0}
     state_impact:
       coagulation_status: 0.05
-    detection:
-      test: "d_dimer_then_ultrasound"
-      finding: "dvt_confirmed"
     actions: ["start_anticoagulation"]
     cascade: ["pulmonary_embolism"]
 
@@ -847,3 +832,28 @@ planned:
         day_2:
           action: "icu_transfer"
           action_2: "intubation_evaluation"
+
+  # The test that reveals each complication and what it shows (Issue #4486): clinical
+  # intent that no code models yet, keyed by the complication's name. A detection
+  # test already drawn as the block's monitoring_labs is not repeated here.
+  complications:
+    parapneumonic_effusion:
+      detection:
+        test: "chest_xray"
+        finding: "pleural_effusion"
+    acute_kidney_injury:
+      detection:
+        test: "creatinine"
+        finding: "rise_above_0.3_from_baseline"
+    delirium:
+      detection:
+        test: "CAM_screening"
+        finding: "positive"
+    c_diff_colitis:
+      detection:
+        test: "c_diff_toxin"
+        finding: "positive"
+    dvt:
+      detection:
+        test: "d_dimer_then_ultrasound"
+        finding: "dvt_confirmed"
