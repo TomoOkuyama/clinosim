@@ -59,10 +59,8 @@ discharge_prescriptions:
   - {drug: "Acetaminophen 500mg", route: "PO", frequency: "tid PRN", duration_days: 7, probability: 0.5}
   - {drug: "Cyclobenzaprine 5mg", locale_name: {jp: "Eperisone 50mg"}, route: "PO", frequency: "tid PRN", duration_days: 5, probability: 0.3}
 
-incidence_modifier: 1.0
 probability: 0.05  # relative frequency among ED visits
 age_distribution: all
-sex_ratio_female: 0.9
 seasonal: {1: 1.1, 2: 1.0, 3: 1.0, 4: 1.0, 5: 1.1, 6: 1.2, 7: 1.3, 8: 1.3, 9: 1.1, 10: 1.0, 11: 1.0, 12: 1.2}
 
 narrative:
@@ -93,3 +91,7 @@ narrative:
     common_triage_levels:
     - '3'
     - '4'
+
+# Authored but not yet modelled (configuration spec: planned); no code reads it.
+planned:
+  sex_ratio_female: 0.9

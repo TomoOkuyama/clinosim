@@ -73,13 +73,11 @@ discharge_prescriptions:
   - {drug: "Ondansetron 4mg", route: "PO", frequency: "q8h PRN", duration_days: 5, probability: 0.4}
   - {drug: "Naloxone 4mg nasal spray", locale_exclude: [JP], route: "nasal", frequency: "once PRN overdose (may repeat)", duration_days: 30, probability: 0.4}
 
-incidence_modifier: 1.0
 # The visit's resident is drawn before the condition, so a chronic-gated
 # weight only re-mixes the visits of F11 residents (~0.7% of the population):
 # overdose + withdrawal take ~40% of those visits, ~0.3% of all ED visits.
 probability: 0.003  # ~0.1% of ED visits
 age_distribution: adults
-sex_ratio_female: 0.45
 seasonal: {1: 1.0, 2: 1.0, 3: 1.0, 4: 1.0, 5: 1.0, 6: 1.0, 7: 1.0, 8: 1.0, 9: 1.0, 10: 1.0, 11: 1.0, 12: 1.0}
 
 narrative:
@@ -108,3 +106,7 @@ narrative:
     common_triage_levels:
     - '3'
     - '4'
+
+# Authored but not yet modelled (configuration spec: planned); no code reads it.
+planned:
+  sex_ratio_female: 0.45

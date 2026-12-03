@@ -22,7 +22,6 @@
       "loose_field::DiseaseProtocol::secondary_diagnosis": 1,
       "loose_field::DiseaseProtocol::severity": 1,
       "loose_field::DiseaseProtocol::target_los": 1,
-      "loose_field::EncounterConditionProtocol::admitted_with_inpatient_unit": 1,
       "loose_field::ForcedScenario::force_hai_event": 1,
       "loose_field::ForcedScenario::patient_overrides": 1,
       "loose_field::IntervalEventsConfig::metadata": 1,
@@ -95,6 +94,6 @@
     }
   },
   "totals": {
-    "loose_field": 91
+    "loose_field": 90
   }
 }

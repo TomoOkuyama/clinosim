@@ -52,30 +52,6 @@ treatment:
   - {name: "Acetaminophen 1000mg", probability: 0.5, route: "IV", intent: "analgesic"}
   - {name: "Buscopan 20mg", probability: 0.3, route: "IV", intent: "antispasmodic"}
 
-scenarios:
-  benign_self_limiting:
-    probability: 0.50
-    description: "Non-specific pain, resolves with observation"
-    additional_labs: []
-    additional_imaging: []
-    duration_modifier: 0.7
-    discharge_note: "Pain resolved, no acute pathology. Follow up if recurs."
-  requires_imaging:
-    probability: 0.35
-    description: "Persistent pain, CT/US to rule out surgical abdomen"
-    additional_labs: [{test: "Lipase", probability: 0.5}]
-    additional_imaging: [{test: "CT_abdomen_pelvis", probability: 0.8}]
-    duration_modifier: 1.3
-    discharge_note: "CT negative for acute pathology. GI follow-up if persistent."
-  concerning:
-    probability: 0.15
-    description: "High WBC or imaging findings, surgical consult"
-    additional_labs: [{test: "Lipase", probability: 0.8}, {test: "Lactate", probability: 0.5}]
-    additional_imaging: [{test: "CT_abdomen_pelvis", probability: 0.95}]
-    additional_treatment: [{name: "Surgical consult", probability: 0.7}]
-    duration_modifier: 2.0
-    discharge_note: "Surgical consult completed, outpatient follow-up arranged."
-
 discharge_instructions:
   - {en: "Return if pain worsens, fever develops, or vomiting persists", ja: "腹痛の増悪、発熱、嘔吐の持続があれば再受診"}
   - {en: "Bland diet for 24 hours", ja: "24時間は消化のよい食事とする"}
@@ -85,10 +61,8 @@ discharge_prescriptions:
   - {drug: "Acetaminophen 500mg", route: "PO", frequency: "q6h PRN", duration_days: 5, probability: 0.5}
   - {drug: "Buscopan 10mg", route: "PO", frequency: "tid PRN", duration_days: 3, probability: 0.3}
 
-incidence_modifier: 1.0
 probability: 0.08
 age_distribution: all
-sex_ratio_female: 1.2
 seasonal: {1: 1.0, 2: 1.0, 3: 1.0, 4: 1.0, 5: 1.0, 6: 1.0, 7: 1.0, 8: 1.0, 9: 1.0, 10: 1.0, 11: 1.0, 12: 1.0}
 
 narrative:
@@ -123,3 +97,30 @@ narrative:
     common_triage_levels:
     - '3'
     - '4'
+
+# Authored but not yet modelled (configuration spec: planned); no code reads it.
+planned:
+  scenarios:
+    benign_self_limiting:
+      probability: 0.50
+      description: "Non-specific pain, resolves with observation"
+      additional_labs: []
+      additional_imaging: []
+      duration_modifier: 0.7
+      discharge_note: "Pain resolved, no acute pathology. Follow up if recurs."
+    requires_imaging:
+      probability: 0.35
+      description: "Persistent pain, CT/US to rule out surgical abdomen"
+      additional_labs: [{test: "Lipase", probability: 0.5}]
+      additional_imaging: [{test: "CT_abdomen_pelvis", probability: 0.8}]
+      duration_modifier: 1.3
+      discharge_note: "CT negative for acute pathology. GI follow-up if persistent."
+    concerning:
+      probability: 0.15
+      description: "High WBC or imaging findings, surgical consult"
+      additional_labs: [{test: "Lipase", probability: 0.8}, {test: "Lactate", probability: 0.5}]
+      additional_imaging: [{test: "CT_abdomen_pelvis", probability: 0.95}]
+      additional_treatment: [{name: "Surgical consult", probability: 0.7}]
+      duration_modifier: 2.0
+      discharge_note: "Surgical consult completed, outpatient follow-up arranged."
+  sex_ratio_female: 1.2

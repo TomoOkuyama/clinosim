@@ -227,6 +227,14 @@ so no generator reads it, and `clinosim.datafiles.planned_keys` /
 `planned_keys_report` list the dotted paths of its leaves per file. An unknown key
 outside `planned:` still fails the load.
 
+Issue #4487 resolved the fields no code reads: `incidence_modifier` (1.0 in every
+file, a neutral multiplier of the ED draw weight that `probability` already carries)
+was deleted; `sex_ratio_female`, `scenarios`, `followup_instructions`, `prescriptions`
+and `visit_duration_minutes` hold authored content that no read field duplicates and
+moved under `planned:` in the files that carried them. `admitted_with_inpatient_unit`
+is a typed block (`department`, `severities` of `mild` / `moderate` / `severe`,
+`extra="forbid"`); `phases/_ed_slot.py` still reads the validated raw dict.
+
 ### Core Concept: Encounter as Timeline Driver
 
 The encounter module generates a **timeline of events** by walking a state machine. At each state, it calls other modules to generate clinical content. This is the central orchestration logic within a single patient's hospital visit.

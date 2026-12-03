@@ -244,12 +244,11 @@ ENCOUNTER_TOP_KEYS = frozenset(
         "max_age_days",  # Issue #3063 (phases/_ed_slot.py neonatal_ed_onsets / neonate_excluded)
         "procedures_by_age_days",  # Issue #3063 (simulator/emergency.py age_gated_procedures)
         "triage_temperature_c",  # Issue #3063 (simulator/emergency.py presenting_temperature)
-        "incidence_modifier",
         "narrative",
         "seasonal",
-        "sex_ratio_female",
         "treatment",
         "workup",
+        "planned",  # Issue #4482/#4487: authored, not yet modelled (configuration spec §2)
         # Common but optional
         "discharge_instructions",  # Issue #2871 (document ed_note.build_ed_disposition)
         "follow_up",  # Issue #2871 (document ed_note.build_ed_disposition)
@@ -258,11 +257,7 @@ ENCOUNTER_TOP_KEYS = frozenset(
         "ed_stay_hours",
         "severity_distribution",
         "probability",
-        "scenarios",
         "initial_state_impact",
-        "followup_instructions",
-        "prescriptions",
-        "visit_duration_minutes",
         "acid_base_type",
         # Consumer-wired special cases
         "prescriptions_renewed",  # consumed by outpatient.py:212
