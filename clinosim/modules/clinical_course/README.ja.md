@@ -63,12 +63,18 @@ from clinosim.modules.clinical_course.engine import (
     RISK_FACTOR_PREDICATES,          # PredicateRegistry — 解決順に並べた risk factor 語彙 (Issue #4488)
     planned_risk_factor_report,      # () -> dict[str, int] — planned (常に False) の名前と YAML のエントリ数
     validate_course_archetypes,      # (disease_id, course_archetypes) -> None — `course_archetypes[].trajectory[]` の state-variable キーの fail-loud check (disease protocol が load 時に呼ぶ)
-    validate_archetype_modifiers,    # (disease_id, modifiers, archetype_names) -> None — 疾患の `archetype_modifiers` の fail-loud check
+    validate_archetype_modifiers,    # (disease_id, modifiers, archetype_names, *, source="") -> None — 疾患の `archetype_modifiers` の fail-loud check (ファイルとキーパスを示す)
     FALLBACK_PROBABILITIES,          # dict[str, float] — 汎用の重症度 archetype 確率 (reference_data/fallback_archetypes.yaml)
 )
 from clinosim.modules.clinical_course.complication_risk_conditions import (
     ComplicationContext,             # context risk factor 用の stay context (薬剤 / device / 処置)
     DRUG_CLASSES,
+)
+from clinosim.modules.clinical_course.modifier_conditions import (
+    SEVERITY_MODIFIER_PREDICATES,    # PredicateRegistry — severity modifier の語彙 (facts: person record 1 件、Issue #4489)
+    ARCHETYPE_MODIFIER_PREDICATES,   # PredicateRegistry — archetype modifier の語彙 (facts: ArchetypeFacts(profile, patient))
+    PERSON_CONDITIONS,               # frozenset[str] — person record で評価する患者レベルの名前
+    evaluate_person_condition,       # (condition, person) -> bool — planned と未知の名前は False
 )
 from clinosim.modules.clinical_course.complications import (
     SOURCES,                         # 合併症エントリの `source` に許す値
@@ -208,8 +214,6 @@ from clinosim.modules.clinical_course.complication_monitoring import (  # Issue 
   (Issue #637 refactor)。
 - `clinosim.modules.clinical_course.complication_risk_conditions` —
   合併症 risk factor 語彙 + `ComplicationContext` (Issue #2093)。
-- `clinosim.modules.disease.severity` — `EVALUABLE_CONDITIONS` /
-  `evaluate_condition` (患者レベル risk factor 語彙)。
 - `clinosim.modules.physiology.engine` — `canonical_state_vars`。
 - `clinosim.types.clinical` — `StateChangeDirective`。
 - `clinosim.types.patient` — `PatientPhysiologicalProfile`。
@@ -219,7 +223,6 @@ from clinosim.modules.clinical_course.complication_monitoring import (  # Issue 
   (`complication_dx._table()` での lazy import。`protocol_codes` の項目が
   トークンを宣言するプロトコルを指すことの検査)。
 - `numpy` — `np.random.Generator`; `yaml`。
-- `clinosim.modules.disease` — 追加で `KNOWN_MODIFIER_CONDITIONS`（関数内の遅延 import）。
 - `clinosim.modules.disease.reference_ids` — `disease_yaml_path`（`complication_entry.validate_complication_entries` 内の遅延 import。拒否したブロックのファイル名を示すため）。
 - `clinosim.modules.clinical_course.complication_actions` (Issue #4145) — `clinosim.codes.drugs` (`drug_classes`, `drug_key`, `all_drug_ids`)、`clinosim.codes.valuesets` (`has_condition`、lazy)、`clinosim.fired_counters` (`count`)、`clinosim.modules._shared` (`COMPLICATION_TREATMENT_ORDER_ID_MARKER`)、`clinosim.modules.order.stop_marker` (`STOP_REASON_COMPLICATION_HOLD`、`STOP_REASON_COMPLICATION_STOP`、`is_complication_hold`, `is_stop_marker`, `stopped_drug`)、`clinosim.modules.drug_safety` (`active_medications`、Issue #4191)、`clinosim.modules.order.absolute_dose` (`is_continuous_infusion`、lazy)、`clinosim.modules.disease.protocol` (`load_disease_protocol`、lazy)、`clinosim.locale.i18n` (`t`、lazy)、`clinosim.types.encounter` (`Order`)、`clinosim.types.drug_safety` (`SafetySkipEntry`, `SafetyVerdict`、lazy)。
 - `clinosim.modules.clinical_course.discharge_criteria` (Issue #4142) — `clinosim.modules.critical_care.discharge_holds` (`ventilation_blocks_release`, `ventilation_keeps_at_ceiling`, `vasoactive_support_blocks_release`, `vasoactive_support_keeps_at_ceiling`)、`clinosim.modules.observation.ventricular_rate` (`ventricular_rate_blocks_release`, `ventricular_rate_keeps_at_ceiling`)、`clinosim.modules.renal.aki_response` (`AkiCourse`, `findings_unresolved_blocks_release`, `findings_unresolved_keeps_at_ceiling`)、`clinosim.types.encounter` (`OrderResult`, `VitalSignRecord`)。
@@ -281,6 +284,17 @@ from clinosim.modules.clinical_course.complication_monitoring import (  # Issue 
   `build_risk_factor_registry` が解決順に登録し、engine が `RISK_FACTOR_PREDICATES`
   として保持する。`CONTEXT_CONDITIONS` はその `planned` エントリで、
   `planned_risk_factor_report` が数える。
+- **severity modifier と archetype modifier の語彙**
+  ([`modifier_conditions.py`](modifier_conditions.py)、Issue #4489):
+  `severity.modifiers` と `archetype_modifiers` の条件名はレジストリ
+  `SEVERITY_MODIFIER_PREDICATES` (患者レベルの名前、患者 value set、
+  `planned` としての `RESERVED_INTRINSIC_CONDITIONS`) と
+  `ARCHETYPE_MODIFIER_PREDICATES` (`age`・`immune_reactivity`・
+  `treatment_sensitivity` の比較式、`planned` としての
+  `prior_dka_episodes` / `prior_abdominal_surgery` の比較式、患者レベルの名前、
+  `planned` としての `ARCHETYPE_RESERVED_CONDITIONS`) のエントリ。
+  `clinosim.modules.disease.severity` は modifier をこのモジュールで評価し、
+  risk factor のレジストリは `PERSON_CONDITIONS` を再利用する。
 - **Load 時 validator** (`validate_course_archetypes`、
   `validate_archetype_modifiers`、`validate_complication_risk_factors`、
   `clinosim/modules/disease/protocol.py` から呼ばれる) は disease YAML
@@ -304,6 +318,7 @@ clinosim/modules/clinical_course/
   _clinical_course_thresholds.py     残余 threshold 定数 (Issue #637)
   complication_risk_conditions.py   合併症 risk factor 語彙 + ComplicationContext (Issue #2093)
   predicates.py                      条件語彙の名前付き述語レジストリ + 比較式パーサ (Issue #4488)
+  modifier_conditions.py             レジストリ上の severity modifier / archetype modifier 語彙 (Issue #4489)
   complications.py       合併症イベントスキーマヘルパー (simulator/ から移動, Issue #3991)
   complication_labels.py             complication_label: 合併症トークンの表示ラベル (Issue #3992)
   complication_entry.py              ComplicationEntry: disease プロトコルの合併症ブロック 1 件のモデル (Issue #4138)

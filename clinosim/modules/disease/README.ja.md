@@ -221,7 +221,12 @@ schema / validation 失敗時に `ValueError` / Pydantic
     — caller 側に評価を委ねる予約 token (例
     `anterior_wall_MI`); `KNOWN_MODIFIER_CONDITIONS =
     EVALUABLE_CONDITIONS | RESERVED_INTRINSIC_CONDITIONS`。YAML
-    modifier key がこの union 外なら load 時に raise。
+    modifier key がこの union 外なら、ファイルと
+    `severity.modifiers[i].condition` を示して load 時に raise。
+    Issue #4489 以降、3 つの集合はレジストリ
+    `clinical_course.modifier_conditions.SEVERITY_MODIFIER_PREDICATES`
+    から導出し (予約名はその `planned` エントリ)、`evaluate_condition`
+    はその lookup。
 - **Acuity 別 canonical 集合** (`acuity.py`, Issue #563):
   重複を含む 2 つの `frozenset[str]` — 疾患 ID の集合参加は load-bearing
   な臨床事実。追加 / 削除は data-quality PR (refactor ではない)。
@@ -282,7 +287,7 @@ clinosim/modules/disease/
 | Simulator helper | [`clinosim/simulator/helpers.py`](../../simulator/helpers.py) | `disease.localization` helper + `load_all_disease_protocols` の後方互換再 export (Issue #544)。 |
 | Population | [`clinosim/modules/population/engine.py`](../population/engine.py) | 入院 gate 用 `sample_severity`。 |
 | Drug safety | [`clinosim/modules/drug_safety/engine.py`](../drug_safety/engine.py) | `suggest_alternative` 用 `alternatives_by_indication`。 |
-| Clinical course / procedure | [`clinosim/modules/clinical_course/engine.py`](../clinical_course/engine.py), [`clinosim/modules/procedure/engine.py`](../procedure/engine.py) | modifier 条件語彙 (`EVALUABLE_CONDITIONS`, `KNOWN_MODIFIER_CONDITIONS`)。 |
+| Clinical course / procedure | [`clinosim/modules/clinical_course/engine.py`](../clinical_course/engine.py), [`clinosim/modules/procedure/engine.py`](../procedure/engine.py) | modifier 条件語彙: Issue #4489 以降は `clinical_course/modifier_conditions.py` にあり、`severity.py` がそれを import する。 |
 | Narrative | [`clinosim/modules/document/narrative/{passes,template_generator}.py`](../document/narrative/) | `DiseaseProtocol.narrative` template + `HpiTemplate` + `DischargeInstructions` を read。 |
 
 ## テスト

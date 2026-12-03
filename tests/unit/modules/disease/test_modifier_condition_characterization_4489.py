@@ -30,6 +30,7 @@ import clinosim
 from clinosim.codes.valuesets import concept_group, patient_condition_names
 from clinosim.datafiles import load_data_yaml
 from clinosim.modules.clinical_course import engine as course
+from clinosim.modules.clinical_course import modifier_conditions
 from clinosim.modules.disease import severity
 
 pytestmark = pytest.mark.unit
@@ -58,7 +59,6 @@ _ARCHETYPE_EDGES = (
     "age <= 4",
     "age < -1",
     "  age>=70 ",
-    "Age >= 80",
     "age >= x",
     "age => 80",
     "immune_reactivity <= 0.3",
@@ -71,7 +71,12 @@ _ARCHETYPE_EDGES = (
     "age_over_70",
 )
 
-UNKNOWN_EXPRESSION_VARIABLE_EDGES: tuple[str, ...] = ("unknown_var > 0.1", "bmi >= 30", "renal_function < 0.5")
+UNKNOWN_EXPRESSION_VARIABLE_EDGES: tuple[str, ...] = (
+    "unknown_var > 0.1",
+    "bmi >= 30",
+    "renal_function < 0.5",
+    "Age >= 80",
+)
 """Comparisons on a variable that no archetype vocabulary knows. The validation
 accepted them before Issue #4489 and rejects them since (no shipped YAML has
 one); they evaluate False before and after."""
@@ -99,7 +104,7 @@ def archetype_names() -> list[str]:
     return sorted(
         arch
         | set(severity.KNOWN_MODIFIER_CONDITIONS)
-        | set(course.ARCHETYPE_RESERVED_CONDITIONS)
+        | set(modifier_conditions.ARCHETYPE_RESERVED_CONDITIONS)
         | set(_ARCHETYPE_EDGES)
         | set(UNKNOWN_EXPRESSION_VARIABLE_EDGES)
     )

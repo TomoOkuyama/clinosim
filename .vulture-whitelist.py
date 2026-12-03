@@ -520,7 +520,10 @@ _.feature  # country_profile.py CountryProfile.feature
 _.RADIOLOGY_DR_ID_PREFIX  # fhir_r4/labs/diagnostic_report.py:54 (tests/unit/output/test_fhir_radiology_dr.py imports)
 _.ABX_NARROW_SUFFIX  # modules/antibiotic/engine.py:52 (tests/unit/test_antibiotic_id_length.py imports)
 _.ICD_COUGH  # modules/diagnosis/nonspecific_codes.py:33 (tests/unit/simulator/test_r05_cough_not_wrong_diagnosis.py)
-_.ARCHETYPE_EXPRESSION_VARS  # modules/clinical_course/engine.py:86 (tests/unit/modules/clinical_course/test_archetype_modifiers.py)
+_.ARCHETYPE_EXPRESSION_VARS  # modules/clinical_course/modifier_conditions.py (tests/unit/modules/clinical_course/test_archetype_modifiers.py)
+_._eval_archetype_condition  # modules/clinical_course/engine.py: one archetype condition through the registry (tests/unit/modules/clinical_course/test_archetype_modifiers.py, Issue #4489)
+_.evaluate_condition  # modules/disease/severity.py public API: one severity-modifier condition (tests/unit/modules/disease/test_severity_modifiers.py, Issue #4489)
+_.KNOWN_MODIFIER_CONDITIONS  # modules/disease/severity.py: every accepted severity-modifier name, derived from the registry (tests/unit/modules/disease/test_severity_modifiers.py, Issue #4489)
 
 # session-88j: hedging helpers only called from tests today (template
 # generator will consume them in a follow-up PR when the hedging

@@ -6,7 +6,6 @@ defaults if YAML doesn't define them. Supports complication evaluation.
 
 from __future__ import annotations
 
-import re
 from collections import Counter
 from functools import cache
 from pathlib import Path
@@ -79,9 +78,9 @@ from clinosim.modules.clinical_course.complication_risk_conditions import (
     RiskFactorFacts,
     build_risk_factor_registry,
 )
+from clinosim.modules.clinical_course.modifier_conditions import ARCHETYPE_MODIFIER_PREDICATES, ArchetypeFacts
 from clinosim.modules.clinical_course.predicates import PLANNED, PredicateRegistry
 from clinosim.modules.disease.reference_ids import disease_yaml_path, known_disease_ids
-from clinosim.modules.disease.severity import evaluate_condition
 from clinosim.modules.physiology.engine import canonical_state_vars
 from clinosim.types.clinical import StateChangeDirective
 from clinosim.types.patient import PatientPhysiologicalProfile
@@ -157,70 +156,21 @@ def validate_course_archetypes(
         )
 
 
-# --- archetype_modifiers condition evaluation (FP-YAML-2b) ---
-ARCHETYPE_EXPRESSION_VARS: frozenset[str] = frozenset(
-    {"age", "immune_reactivity", "treatment_sensitivity", "prior_dka_episodes"}
-)
-
-# Disease sub-type / scenario-specific conditions used only in archetype_modifiers,
-# not derivable from patient/profile. KNOWN (validation won't raise) but skipped this
-# chain (reserved for the shared scenario-flag mechanism — see TODO).
-ARCHETYPE_RESERVED_CONDITIONS: frozenset[str] = frozenset(
-    {
-        "dysphagia_known",
-        "troponin_elevated_and_rv_dysfunction",
-        "tpa_received",
-        "injection_drug_use",
-        "antiviral_within_48h",
-        "prerenal_etiology",
-        "active_infection",
-        "hematoma_volume_above_30mL",
-        "acalculous_cholecystitis",
-        "prior_vte",
-        "iliofemoral_location",
-        "symptom_duration_over_72h",
-        "symptom_duration_over_48h",
-        "prior_stroke",
-        "peptic_ulcer_history",
-        "anterior_wall_MI",
-        "prior_abdominal_surgery",
-        "hernia_incarcerated",
-        "medication_noncompliance",
-        "sepsis",
-        "prior_icu_admission",
-        "prior_icu_for_asthma",
-    }
-)
-
-_EXPR_RE = re.compile(r"^\s*(\w+)\s*(<=|>=|<|>|==)\s*(-?\d+(?:\.\d+)?)\s*$")
-_OPS = {
-    "<": lambda a, b: a < b,
-    "<=": lambda a, b: a <= b,
-    ">": lambda a, b: a > b,
-    ">=": lambda a, b: a >= b,
-    "==": lambda a, b: a == b,
-}
+# --- archetype_modifiers condition evaluation (FP-YAML-2b, Issue #4489) ---
+# The vocabulary is ``modifier_conditions.ARCHETYPE_MODIFIER_PREDICATES``.
 
 
 def _eval_archetype_condition(condition: str, profile: Any, patient: Any) -> bool:
     """True iff an archetype_modifier condition is active.
 
-    Expression form (``<var> <op> <number>``) reads age (patient) or
-    immune_reactivity / treatment_sensitivity (profile); unmodeled expression vars
-    (prior_dka_episodes) return False. Named form delegates to the severity
-    comorbidity vocabulary; reserved-intrinsic and unknown named conditions are False.
+    A lookup in ``ARCHETYPE_MODIFIER_PREDICATES``: the expression form
+    (``<var> <op> <number>``) reads age (patient) or immune_reactivity /
+    treatment_sensitivity (profile); a named condition is the patient-level
+    vocabulary shared with the severity modifiers. ``planned`` names (scenario
+    conditions, expressions on unmodelled variables) and unknown names are False.
     """
-    m = _EXPR_RE.match(condition or "")
-    if m:
-        var, op, num = m.group(1), m.group(2), float(m.group(3))
-        if var == "age":
-            val = float(getattr(patient, "age", 0))
-        elif var in ("immune_reactivity", "treatment_sensitivity"):
-            val = float(getattr(profile, var, 0.0))
-        else:
-            return False
-        return bool(_OPS[op](val, num))
-    return evaluate_condition(condition, patient)
+    predicate = ARCHETYPE_MODIFIER_PREDICATES.resolve(condition or "")
+    return predicate is not None and bool(predicate.evaluate(ArchetypeFacts(profile, patient)))
 
 
 def _apply_archetype_modifiers(
@@ -232,7 +182,13 @@ def _apply_archetype_modifiers(
     to a non-existent archetype (silent phantom) cannot occur; guard with ``in probs``.
     """
     for mod in modifiers or []:
-        if not _eval_archetype_condition(mod.get("condition", ""), profile, patient):
+        predicate = ARCHETYPE_MODIFIER_PREDICATES.resolve(mod.get("condition", "") or "")
+        if predicate is None:
+            continue
+        holds = bool(predicate.evaluate(ArchetypeFacts(profile, patient)))
+        count(f"archetype.modifier.{predicate.kind}")
+        count(f"archetype.modifier.{predicate.kind}.holds", when=holds)
+        if not holds:
             continue
         for arch, delta in (mod.get("effect") or {}).items():
             if arch in probs:
@@ -240,20 +196,27 @@ def _apply_archetype_modifiers(
     return probs
 
 
-def validate_archetype_modifiers(disease_id: str, modifiers: list[dict[str, Any]], archetype_names: set[str]) -> None:
+def validate_archetype_modifiers(
+    disease_id: str, modifiers: list[dict[str, Any]], archetype_names: set[str], *, source: str = ""
+) -> None:
     """Fail-loud validation of an archetype_modifiers block at load time.
 
     Catches: an effect targeting an archetype the disease doesn't define (silent
-    phantom), a typo'd condition (neither a parseable expression nor a known named
-    condition), and a non-numeric delta.
+    phantom), a typo'd condition (not a name of ``ARCHETYPE_MODIFIER_PREDICATES``,
+    including a comparison on a variable outside ``ARCHETYPE_EXPRESSION_VARS``),
+    and a non-numeric delta. An unknown condition names the file (``source``,
+    default the disease's reference YAML) and the key path
+    ``archetype_modifiers[i].condition``.
     """
-    from clinosim.modules.disease.severity import KNOWN_MODIFIER_CONDITIONS
-
-    known_named = ARCHETYPE_RESERVED_CONDITIONS | KNOWN_MODIFIER_CONDITIONS
-    for mod in modifiers or []:
+    for i, mod in enumerate(modifiers or []):
         cond = mod.get("condition", "")
-        if not _EXPR_RE.match(cond) and cond not in known_named:
-            raise ValueError(f"{disease_id}: unknown archetype_modifier condition {cond!r}")
+        if ARCHETYPE_MODIFIER_PREDICATES.resolve(cond) is None:
+            where = source or disease_yaml_path(disease_id).name
+            raise ValueError(
+                f"{where}: archetype_modifiers[{i}].condition: unknown archetype_modifier condition {cond!r} "
+                f"(register it in clinical_course/modifier_conditions.py, as planned when it cannot be "
+                f"evaluated yet)"
+            )
         for arch, delta in (mod.get("effect") or {}).items():
             if arch not in archetype_names:
                 raise ValueError(
