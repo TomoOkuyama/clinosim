@@ -155,6 +155,7 @@ from clinosim.modules.document.engine import document_enricher
 - `clinosim.modules.triage` — 追加で `ed_arrival`。
 - `clinosim.modules.disease` — 追加で `known_disease_ids`。
 - `clinosim.modules.disease` — 追加で `held_home_medications`（関数内の遅延 import、Issue #4243）。
+- `clinosim.modules.clinical_course.predicates` — `ROS_CONTRADICTION`、`named_conditions` (`reference_data_loaders.py`、モジュールレベルの import: `contradicted_by` の規則名は条件名レジストリの項目、Issue #4490)。`clinosim.fired_counters` — `count` (`narrative/_ros_contradictions.py`)。
 
 ## 定数と設定
 

@@ -79,6 +79,7 @@ Internal helpers (in `engine.py`): `_evaluate_indications`,
 - `clinosim.types.clinical` — `PhysiologicalState` (peak state
   evaluation input).
 - `pydantic` — `devices.yaml` schema validation.
+- `clinosim.modules.clinical_course.predicates` — `DEVICE_PLACEMENT`, `named_conditions` (`engine.py`, module-level import: the placement-criterion names are entries of the condition-name registry, Issue #4490); `clinosim.fired_counters` — also `count_each`.
 
 ## Constants and configuration
 

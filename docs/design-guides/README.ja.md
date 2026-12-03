@@ -27,6 +27,7 @@
 | 受診を作る/終える・スナップショットを当てる・FHIR リソースを仕上げる | [`encounter-lifecycle-and-export-spec.ja.md`](encounter-lifecycle-and-export-spec.ja.md) |
 | FHIR 完全性の修正(読まれない YAML キー・消費されない要素・`extra="forbid"`・病期・as-of 年齢)を実装する | [`data-model-and-completeness-conventions.ja.md`](data-model-and-completeness-conventions.ja.md) |
 | コード表示名を権威ある出典(LOINC・YJ・ICD-10・厚労省の表)と同期する | [`code-display-authoritative-sync.ja.md`](code-display-authoritative-sync.ja.md) |
+| 参照 YAML に書く条件名 (合併症の危険因子、重症度・アーキタイプの修飾因子、デバイスの留置条件、ROS の矛盾規則) を足す/改名する/検証する | [`condition-vocabulary-spec.ja.md`](condition-vocabulary-spec.ja.md) |
 
 ## 3. 背景とオンボーディング
 

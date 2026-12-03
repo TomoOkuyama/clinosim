@@ -140,6 +140,7 @@ state だけで決まる純関数。seed offset は登録しない。
 - `clinosim.modules.procedure.engine` — `build_dialysis_session_procedure`
   (血液透析 1 回の Procedure、Issue #4140)、
   `clinosim.types.procedure` — `ProcedureRecord`。
+- `clinosim.modules.order.dose_text` — `parse_strength`、`rewrite_dose`、`StrengthVariant` (`renal_antibiotic_dose.py`、腎用量帯が読み書きする記載強度、Issue #4507)。
 
 ## 定数と設定
 

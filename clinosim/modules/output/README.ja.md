@@ -134,6 +134,7 @@ adapter は本 facade を編集せず新 `format_id` を import 時に登録で�
 - `clinosim.modules.staff` — `roster_departments`。
 - `clinosim.modules.triage` — `admitted_ed_stay`。
 - `clinosim.modules.imaging` — 追加で `imaging_impression_keywords`。
+- `clinosim.modules.order.dose_text` — `parse_strength`、`parse_route`、`StrengthVariant`、`RouteVariant` (`fhir_r4/lib/dosage.py`、MAR 用量テキストの量と投与経路、Issue #4509)。
 
 ## 定数と設定
 

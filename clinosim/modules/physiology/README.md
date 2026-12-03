@@ -169,6 +169,7 @@ from clinosim.modules.physiology.engine import (
 - `numpy` — `np.random.Generator`, `math` for exponential /
   logarithmic couplings.
 - `clinosim.modules.observation` — also `carry_vital_centile`, `pediatric_lab_center`, `pediatric_vital_max` (lazy, in-function import).
+- `clinosim.modules.order.dose_text` — `parse_strength`, `StrengthVariant` (`statin_response.py`, the milligram strength of a statin dose, Issue #4507).
 
 ## Constants and configuration
 

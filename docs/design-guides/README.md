@@ -27,6 +27,7 @@ Each spec states rules, the canonical code that implements them and the guard te
 | create or finish an encounter, apply the snapshot or finish a FHIR resource | [`encounter-lifecycle-and-export-spec.md`](encounter-lifecycle-and-export-spec.md) |
 | implement a FHIR completeness fix (unread YAML keys, unconsumed elements, `extra="forbid"`, stages, as-of age) | [`data-model-and-completeness-conventions.md`](data-model-and-completeness-conventions.md) |
 | sync code displays with an authoritative source (LOINC, YJ, ICD-10, MHLW tables) | [`code-display-authoritative-sync.md`](code-display-authoritative-sync.md) |
+| add, rename or validate a condition name a reference YAML writes (complication risk factor, severity or archetype modifier, device placement criterion, review-of-systems contradiction rule) | [`condition-vocabulary-spec.md`](condition-vocabulary-spec.md) |
 
 ## 3. Background and onboarding
 

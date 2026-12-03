@@ -163,6 +163,7 @@ from clinosim.modules.physiology.engine import (
   `ChronicCondition`, `BaselineVitals`。
 - `numpy` — `np.random.Generator`、`math` (exp / log coupling)。
 - `clinosim.modules.observation` — 追加で `carry_vital_centile`, `pediatric_lab_center`, `pediatric_vital_max`（関数内の遅延 import）。
+- `clinosim.modules.order.dose_text` — `parse_strength`、`StrengthVariant` (`statin_response.py`、スタチン用量のミリグラム強度、Issue #4507)。
 
 ## 定数と設定
 

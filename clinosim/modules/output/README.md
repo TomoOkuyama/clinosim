@@ -138,6 +138,7 @@ forward-compatible for format-specific settings but currently unused.
 - `clinosim.modules.staff` — `roster_departments`.
 - `clinosim.modules.triage` — `admitted_ed_stay`.
 - `clinosim.modules.imaging` — also `imaging_impression_keywords`.
+- `clinosim.modules.order.dose_text` — `parse_strength`, `parse_route`, `StrengthVariant`, `RouteVariant` (`fhir_r4/lib/dosage.py`, the amount and route of a MAR dose text, Issue #4509).
 
 ## Constants and configuration
 
