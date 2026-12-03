@@ -15,9 +15,9 @@ from datetime import date, timedelta
 
 from clinosim import determinism
 from clinosim.age_bands import lookup_age_band
+from clinosim.countries import country_slot
 from clinosim.fired_counters import count
 from clinosim.locale.loader import load_perinatal_config
-from clinosim.modules._shared import is_jp
 from clinosim.seeding import perinatal_delivery_seed, pregnancy_outcome_seed
 from clinosim.types.population import LifeEvent, PersonRecord, TemporalStatePeriod
 
@@ -31,7 +31,7 @@ def _annual_conception_rate(lc: dict, country: str, age: int) -> float:
     Bands in yaml are inclusive ranges like ``"25-29": 0.075``. Returns
     ``0.0`` for ages outside the eligible window or when config missing.
     """
-    rates = (lc.get("annual_conception_rate") or {}).get("jp" if is_jp(country) else "us") or {}
+    rates = (lc.get("annual_conception_rate") or {}).get(country_slot(country)) or {}
     return float(lookup_age_band(rates, age, 0.0, skip_malformed=True))
 
 

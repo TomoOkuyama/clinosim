@@ -13,7 +13,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Any
 
-from clinosim.countries import is_jp
+from clinosim.countries import country_slot
 from clinosim.country_profile import register_implementation
 from clinosim.datafiles import load_data_yaml
 
@@ -23,7 +23,7 @@ _LOCALE = Path(__file__).resolve().parents[2] / "locale"
 @lru_cache(maxsize=2)
 def egfr_equations(country: str) -> dict[str, Any]:
     """The country's ``egfr_equation.yaml`` (adult + pediatric equations)."""
-    key = "jp" if is_jp(country) else "us"
+    key = country_slot(country)
     return load_data_yaml(_LOCALE / key / "egfr_equation.yaml") or {}
 
 

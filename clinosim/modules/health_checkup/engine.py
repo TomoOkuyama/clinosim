@@ -31,9 +31,9 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from clinosim import determinism
 from clinosim.codes.valuesets import concept_group
+from clinosim.countries import lang_for
 from clinosim.locale.i18n import t
 from clinosim.modules._shared import get_attr_or_key as _o
-from clinosim.modules._shared import is_jp
 from clinosim.modules.document.narrative.registry import document_loinc
 from clinosim.modules.health_checkup._checkup_thresholds import (
     BMI_MEASUREMENT_NOISE_SD,
@@ -440,7 +440,7 @@ def enrich_health_checkup(ctx: Any) -> None:
         snapshot_date = snapshot_date.date()
     # _pick_checkup_date が str も許容するため、そのままでも動く。
 
-    lang = "ja" if is_jp(_o(ctx.config, "country", "")) else "en"
+    lang = lang_for(_o(ctx.config, "country", ""))
 
     # 患者 id ごとに 1 度だけ健診レコードを追加する(年 1 回想定)。
     # dataset.patients は encounter 種別ごとに record を分けているため、

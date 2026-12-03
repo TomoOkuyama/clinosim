@@ -10,6 +10,7 @@ import numpy as np
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 from clinosim.age_bands import lookup_age_band
+from clinosim.countries import country_slot
 from clinosim.datafiles import load_data_yaml
 from clinosim.modules._shared import is_jp, is_us, normalize_probabilities
 from clinosim.types.family_history import FamilyMemberHistoryRecord
@@ -91,7 +92,7 @@ def load_prevalence(country: str) -> dict:
     review)."""
     if not (is_us(country) or is_jp(country)):
         return {}
-    key = "jp" if is_jp(country) else "us"
+    key = country_slot(country)
     return (load_data_yaml(_LOCALE / key / "family_history_prevalence.yaml") or {}).get("prevalence", {})
 
 

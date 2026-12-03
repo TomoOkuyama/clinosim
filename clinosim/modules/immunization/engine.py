@@ -18,6 +18,7 @@ from typing import Any, NamedTuple
 import numpy as np
 
 from clinosim.age_bands import age_in_years, lookup_age_band
+from clinosim.countries import country_slot
 from clinosim.country_profile import country_profile
 from clinosim.datafiles import load_data_yaml
 from clinosim.modules._shared import get_attr_or_key as _get
@@ -186,7 +187,7 @@ def load_schedule(country: str) -> dict:
     2026-07-02 grand design review)."""
     if not (is_us(country) or is_jp(country)):
         return {}
-    key = "jp" if is_jp(country) else "us"
+    key = country_slot(country)
     vaccines = (load_data_yaml(_LOCALE / key / "immunization_schedule.yaml") or {}).get("vaccines", {})
     _check_programs(vaccines)
     return vaccines
@@ -229,7 +230,7 @@ def _administration_sites(country: str) -> dict[str, list[dict]]:
     """Route key -> age-banded SNOMED sites of ``country``'s schedule (Issue #3005)."""
     if not (is_us(country) or is_jp(country)):
         return {}
-    key = "jp" if is_jp(country) else "us"
+    key = country_slot(country)
     return (load_data_yaml(_LOCALE / key / "immunization_schedule.yaml") or {}).get("administration_sites", {}) or {}
 
 
