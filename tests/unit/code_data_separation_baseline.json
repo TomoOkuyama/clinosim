@@ -145,7 +145,6 @@
       "numeric_literals::evaluate_condition::int(getattr(person, 'age', 999)) < 5": 1,
       "numeric_literals::evaluate_condition::len(getattr(person, 'chronic_conditions', []) or []) >= 3": 1,
       "numeric_literals::find_household_father::getattr(m, 'age', 0) >= 18": 1,
-      "numeric_literals::g47_30_osa_enricher::age < 18": 1,
       "numeric_literals::generate_healthcare_calendar::month <= 12": 1,
       "numeric_literals::generate_pediatric_events::age > 18": 1,
       "numeric_literals::group_lab_orders::len(when) < 10": 1,
@@ -180,6 +179,6 @@
   },
   "totals": {
     "country_branches": 23,
-    "numeric_literals": 163
+    "numeric_literals": 162
   }
 }

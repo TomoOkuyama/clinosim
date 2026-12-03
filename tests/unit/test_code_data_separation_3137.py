@@ -84,8 +84,9 @@ def test_the_stored_totals_reproduce_the_counts_before_the_format_change() -> No
     # FHIR export was removed, Issue #4106; 163 since the outpatient atrial
     # fibrillation note reads its INR range from the table, Issue #4372; country
     # branches 23 since twelve inline jp/us slot choices call ``country_slot`` /
-    # ``lang_for``, Issue #4506).
-    assert cds.load_baseline()["totals"] == {"country_branches": 23, "numeric_literals": 163}
+    # ``lang_for``, Issue #4506; numeric literals 162 since the pediatric cut-off
+    # is read from one shared value, Issue #4505).
+    assert cds.load_baseline()["totals"] == {"country_branches": 23, "numeric_literals": 162}
     assert cds.totals(cds.current_scan()) == cds.load_baseline()["totals"]
 
 
