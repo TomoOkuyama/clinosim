@@ -24,10 +24,9 @@ if TYPE_CHECKING:
     from clinosim.modules.llm_service.engine import LLMService
 
 from clinosim import log as sim_log
-from clinosim.countries import lang_for
+from clinosim.countries import country_slot, lang_for
 from clinosim.country_profile import country_profile
 from clinosim.modules._shared import get_attr_or_key as _o
-from clinosim.modules._shared import is_jp
 from clinosim.modules.clinical_course.complications import complication_names, normalized_complications
 from clinosim.modules.document import specs_for_country
 from clinosim.modules.document.narrative.context import (
@@ -667,7 +666,7 @@ class NarrativePass(ABC):
             allergies=_o(patient_dict.get("patient") or {}, "allergies", []) or [],
             document_type=DocumentType(spec.type_key),
             target_lang=language,
-            locale="jp" if is_jp(self.country) else "us",
+            locale=country_slot(self.country),
             # Phase 1a: on-disk CIF now carries structured dict entries;
             # project to bare names so ctx.complications_occurred stays a
             # ``list[str]`` for the existing template consumers. The

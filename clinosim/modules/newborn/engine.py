@@ -29,12 +29,12 @@ from clinosim.codes import code_exists
 from clinosim.codes.loinc import loinc_for
 from clinosim.codes.procedures import procedure_anesthesia
 from clinosim.codes.snomed import snomed_for, snomed_map
+from clinosim.countries import country_slot
 from clinosim.datafiles import load_data_yaml
 from clinosim.fired_counters import count
 from clinosim.locale.i18n import t
 from clinosim.locale.localized import language_slot, localized_field
 from clinosim.modules._shared import get_attr_or_key as _get
-from clinosim.modules._shared import is_jp
 from clinosim.seeding import text_seed
 from clinosim.types.encounter import MedicationAdministration, VitalSignRecord
 from clinosim.types.procedure import ProcedureRecord
@@ -294,7 +294,7 @@ def build_vitamin_k_administrations(
         return []
     discharge_dt = _get(birth_enc, "discharge_datetime", None)
 
-    cfg = (load_newborn_config().get("vitamin_k") or {}).get("jp" if is_jp(country) else "us") or {}
+    cfg = (load_newborn_config().get("vitamin_k") or {}).get(country_slot(country)) or {}
     if not cfg:
         return []
     schedule_days = list(cfg.get("schedule_days") or [])
@@ -612,7 +612,7 @@ def build_metabolic_screen_procedure(
     if not cfg:
         return None
     sched_cfg = cfg.get("schedule_day", 4)
-    locale_key = "jp" if is_jp(country) else "us"
+    locale_key = country_slot(country)
     if isinstance(sched_cfg, dict):
         schedule_day = int(sched_cfg.get(locale_key, sched_cfg.get("jp", 4)) or 4)
     else:
@@ -718,7 +718,7 @@ def build_metabolic_screen_workflow_data(
     if not cfg:
         return None
     sched_cfg = cfg.get("schedule_day", 4)
-    locale_key = "jp" if is_jp(country) else "us"
+    locale_key = country_slot(country)
     if isinstance(sched_cfg, dict):
         schedule_day = int(sched_cfg.get(locale_key, sched_cfg.get("jp", 4)) or 4)
     else:
@@ -968,7 +968,7 @@ def build_ophthalmic_prophylaxis(record: Any, country: str) -> list[MedicationAd
     admit_dt = _get(birth_enc, "admission_datetime", None)
     if not isinstance(admit_dt, datetime):
         return []
-    cfg = (load_newborn_config().get("ophthalmic_prophylaxis") or {}).get("jp" if is_jp(country) else "us") or {}
+    cfg = (load_newborn_config().get("ophthalmic_prophylaxis") or {}).get(country_slot(country)) or {}
     drug_name = str(cfg.get("drug_name") or "")
     if not drug_name:
         return []

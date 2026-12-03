@@ -12,6 +12,7 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator
 from clinosim import determinism
 from clinosim.age_bands import find_age_band_or_last, parse_closed_age_band
 from clinosim.codes import code_exists
+from clinosim.countries import country_slot
 from clinosim.datafiles import load_data_yaml
 from clinosim.modules._shared import is_jp, is_us, normalize_probabilities
 from clinosim.seeding import airway_declined_seed
@@ -79,7 +80,7 @@ def load_rates(country: str) -> dict:
     unsupported-country contract, 2026-07-02 grand design review)."""
     if not (is_us(country) or is_jp(country)):
         return {}
-    key = "jp" if is_jp(country) else "us"
+    key = country_slot(country)
     return (load_data_yaml(_LOCALE / key / "code_status_rates.yaml") or {}).get("weights", {})
 
 
