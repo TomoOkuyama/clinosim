@@ -158,9 +158,12 @@ _FLAG_SEVERITY = {"": 0, "H": 1, "L": 1, "H*": 1, "L*": 1, "critical": 2, "!": 2
 
 # Flags of a value below / above its range (``LabFlagTrendRule``): for a
 # same-severity move past the stable band, a higher low value is improving, a
-# lower high value is improving; a normal value is stable.
+# lower high value is improving; a normal value is stable. A panic flag is set
+# on either side of the range (``observation/engine.py``), so it names no side:
+# the trend reads the side of its value (``flag_side``, Issue #4524).
 _LOW_FLAGS = frozenset({"L", "L*"})
-_HIGH_FLAGS = frozenset({"H", "H*", "critical", "!"})
+_HIGH_FLAGS = frozenset({"H", "H*"})
+_PANIC_FLAGS = frozenset({"critical", "!"})
 
 _STABLE_RELATIVE_DELTA = 0.10  # ±10% window; see module docstring.
 
@@ -172,6 +175,7 @@ LAB_FLAG_TREND = LabFlagTrendRule(
     stable_relative_delta=_STABLE_RELATIVE_DELTA,
     low_flags=_LOW_FLAGS,
     high_flags=_HIGH_FLAGS,
+    panic_flags=_PANIC_FLAGS,
 )
 
 
@@ -241,7 +245,8 @@ def lab_trend(
         prior_value = _get(prior_lab, "value")
         prior_flag = _get(prior_lab, "flag") or ""
         try:
-            prior, current = LabReading(prior_flag, float(prior_value)), LabReading(current_flag, float(current_value))
+            prior = LabReading(prior_flag, float(prior_value), flag_side(prior_lab))
+            current = LabReading(current_flag, float(current_value), flag_side(today_lab))
             direction = classify_transition(prior, current, LAB_FLAG_TREND)
         except (TypeError, ValueError):
             direction = Transition.STABLE
@@ -279,7 +284,6 @@ class NotableLab:
 # (hemolysed) specimen, which outranks an ordinary H / L.
 _DRAW_SEVERITY = {"critical": 3, "!": 3, "H*": 2, "L*": 2}
 _HEMOLYZED_FLAGS = HEMOLYZED_FLAGS
-_PANIC_FLAGS = frozenset({"critical", "!"})
 
 
 def _lab_name(lab: Any) -> str:
