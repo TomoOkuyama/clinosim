@@ -30,6 +30,7 @@ from clinosim.modules.document.narrative._replacement_localization import (
     localize_oxygen_device,
     localize_token,
 )
+from clinosim.modules.document.narrative._state_change import Transition
 from clinosim.modules.document.narrative._vitals_line import LLM_ARRIVAL, LLM_DAY, format_vitals_line
 from clinosim.modules.document.narrative.template_generator import _filter_vitals_for_day
 
@@ -390,7 +391,7 @@ def _render_lab_trend_today(
     prior_word = t("list_sep.prior_word", lang)
     parts: list[str] = []
     for row in trend_rows:
-        if row["direction"] == "initial":
+        if row["direction"] == Transition.INITIAL:
             continue
         name = lab_display(str(row["name"]), lang)
         cur_flag_part = f" [{row['current_flag']}]" if row["current_flag"] else ""

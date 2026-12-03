@@ -23,14 +23,19 @@ States of an ``progress_exam.yaml`` course item:
                    Subjective, not as a course)
 ``unobserved_before`` present now, the previous period did not record the vital
 ``unknown``        the period did not record the vital
+
+The states are :class:`~clinosim.modules.document.narrative._state_change.Transition`
+members, chosen by its ``FindingCourseRule`` (Issue #4503).
 """
 
 from __future__ import annotations
 
 from datetime import timedelta
+from functools import cached_property
 from typing import TYPE_CHECKING, Any
 
 from clinosim.modules._shared import get_attr_or_key as _o
+from clinosim.modules.document.narrative._state_change import FindingCourseRule, classify_transition
 from clinosim.timeutil import parse_iso_datetime
 
 if TYPE_CHECKING:
@@ -68,7 +73,7 @@ def finding_states(ctx: NarrativeContext, readings: list, previous: list) -> dic
     """The state of each course item, keyed ``(vital, state)`` as in
     ``progress_exam.yaml`` ``course_items``, from the readings of the note's
     period and of the previous one (oldest first)."""
-    from clinosim.modules.document.narrative._progress_exam import in_exit_band, progress_exam_rules
+    from clinosim.modules.document.narrative._progress_exam import progress_exam_rules
 
     rules = progress_exam_rules()
     window = rules.course_state
@@ -83,41 +88,63 @@ def finding_states(ctx: NarrativeContext, readings: list, previous: list) -> dic
             if (ts := parse_iso_datetime(_o(r, "timestamp", None), lenient=True)) is not None and ts > start
         ]
     when = as_of or _o(getattr(ctx, "encounter", None), "admission_datetime", None)
+    rule = FindingCourseRule(resolved_min_readings=window.resolved_min_readings)
     out: dict[tuple[str, str], str] = {}
     for item in rules.course_items:
-        key = (item.vital, item.state)
-
-        def flags(rows: list, series: list[dict[str, set[str]]], idx: list[int] | None = None) -> list[bool]:
-            picked = range(len(rows)) if idx is None else idx
-            return [item.state in series[i].get(item.vital, set()) for i in picked if _measured(rows[i], item.vital)]
-
-        def borderline(rows: list, idx: list[int] | None = None) -> list[bool]:
-            """Per measured reading: inside the limit but within the exit margin."""
-            picked = range(len(rows)) if idx is None else idx
-            return [
-                in_exit_band(ctx, rows[i], item.vital, item.state, when)
-                for i in picked
-                if _measured(rows[i], item.vital)
-            ]
-
-        cur, prev = flags(readings, cur_series), flags(previous, prev_series)
-        if not cur:
-            out[key] = "unknown"
-        elif cur[-1]:
-            # Issue #3964: a previous period that only came near the limit is
-            # not clear of it, so the finding is not new.
-            clear = not any(borderline(previous))
-            out[key] = "persisting" if any(prev) or not clear else ("new" if prev else "unobserved_before")
-        elif any(prev):
-            # Issue #3964: the course is stated only once the value left the
-            # limit by its margin, over the whole sustained window.
-            held = flags(readings, cur_series, sustained)
-            near = borderline(readings, sustained)
-            if borderline(readings)[-1]:
-                out[key] = "borderline"
-            else:
-                ok = len(held) >= window.resolved_min_readings and not any(held) and not any(near)
-                out[key] = "resolved" if ok else "improving"
-        else:
-            out[key] = "absent"
+        cur = _ItemPeriod(ctx, item.vital, item.state, when, readings, cur_series, sustained)
+        prev = _ItemPeriod(ctx, item.vital, item.state, when, previous, prev_series, None)
+        out[(item.vital, item.state)] = classify_transition(prev, cur, rule)
     return out
+
+
+class _ItemPeriod:
+    """One period's readings of one course item as a ``FindingPeriod``; each
+    flag list is computed on first use (Issue #4503)."""
+
+    def __init__(
+        self,
+        ctx: NarrativeContext,
+        vital: str,
+        state: str,
+        when: Any,
+        rows: list,
+        series: list[dict[str, set[str]]],
+        sustained: list[int] | None,
+    ) -> None:
+        self._ctx, self._vital, self._state, self._when = ctx, vital, state, when
+        self._rows, self._series, self._sustained = rows, series, sustained
+
+    def _flags(self, idx: list[int] | None) -> list[bool]:
+        picked = range(len(self._rows)) if idx is None else idx
+        return [
+            self._state in self._series[i].get(self._vital, set())
+            for i in picked
+            if _measured(self._rows[i], self._vital)
+        ]
+
+    def _borderline(self, idx: list[int] | None) -> list[bool]:
+        """Per measured reading: inside the limit but within the exit margin."""
+        from clinosim.modules.document.narrative._progress_exam import in_exit_band
+
+        picked = range(len(self._rows)) if idx is None else idx
+        return [
+            in_exit_band(self._ctx, self._rows[i], self._vital, self._state, self._when)
+            for i in picked
+            if _measured(self._rows[i], self._vital)
+        ]
+
+    @cached_property
+    def present(self) -> list[bool]:
+        return self._flags(None)
+
+    @cached_property
+    def near(self) -> list[bool]:
+        return self._borderline(None)
+
+    @cached_property
+    def sustained_present(self) -> list[bool]:
+        return self._flags(self._sustained)
+
+    @cached_property
+    def sustained_near(self) -> list[bool]:
+        return self._borderline(self._sustained)

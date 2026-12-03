@@ -287,6 +287,7 @@ clinosim/modules/document/narrative/
   _progress_state.py                       finding_states — one state per vital finding of a daily note, with a borderline band between the entry limit and the `exit_margin` (Issue #3964)
   _progress_exam.py                        progress_exam_findings / course_line / consciousness_assessment_line / agreeing_clauses — the daily note's exam and course against the period's vitals
   _progress_symptoms.py                    respiratory_symptom_line — the breathing course in the daily note's Subjective, new / resolved by the same `finding_states` as the Objective (Issue #4016)
+  _state_change.py                         Transition / classify_transition — the course words of the notes (new, persisting, improving, worsening, resolved, stable, ...) and the named rules that choose them: FindingCourseRule, LabFlagTrendRule, LabMeaningfulChangeRule, RespiratoryDirectionRule (Issue #4503)
   _outpatient_results.py                   known_labs / latest_lab_stage / note_time — the results and chronic stages known at an outpatient note
   _interval_events.py                      interval_event_line — the admissions and ED visits since the previous visit (Issue #3407)
   _next_visit.py                           next_visit_days — the scheduled next visit (Issue #3465)

@@ -23,6 +23,7 @@ from clinosim.datafiles import load_validated_yaml
 from clinosim.locale.i18n import t
 from clinosim.locale.localized import normalize_lang
 from clinosim.modules._shared import get_attr_or_key as _o
+from clinosim.modules.document.narrative._state_change import Transition
 from clinosim.modules.document.narrative._vitals_line import latest_vitals_set
 from clinosim.modules.observation.findings import child_low_bound, clinical_finding
 from clinosim.modules.observation.pediatric_ranges import (
@@ -546,14 +547,14 @@ def course_line(ctx: NarrativeContext, readings: list, previous: list, lang: str
     worsening: list[str] = []
     for i in items:
         label = i.name.get(code) or i.name["en"]
-        state = states.get((i.vital, i.state), "unknown")
-        if state == "resolved":
+        state = states.get((i.vital, i.state), Transition.UNKNOWN)
+        if state == Transition.RESOLVED:
             resolved.append(label)
-        elif state == "improving":
+        elif state == Transition.IMPROVING:
             easing.append(label)
-        elif state == "new":
+        elif state == Transition.NEW:
             new.append(label)
-        elif state == "persisting":
+        elif state == Transition.PERSISTING:
             a, b = _o(prev, i.vital, None), _o(cur, i.vital, None)
             if i.min_change is None or a is None or b is None or abs(float(b) - float(a)) < i.min_change:
                 persisting.append(label)

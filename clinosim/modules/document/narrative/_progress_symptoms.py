@@ -20,6 +20,12 @@ from clinosim.locale.i18n import t
 from clinosim.locale.localized import normalize_lang
 from clinosim.modules._shared import get_attr_or_key as _o
 from clinosim.modules.disease import known_disease_ids
+from clinosim.modules.document.narrative._state_change import (
+    RespiratoryDirectionRule,
+    RespiratoryPeriod,
+    Transition,
+    classify_transition,
+)
 
 if TYPE_CHECKING:
     from clinosim.types.document import NarrativeContext
@@ -74,8 +80,8 @@ def _min_change(vital: str) -> float:
 # (``_PRESENT``) or was present, or still within its exit margin, over the
 # previous period (``_PRIOR``).
 _BREATHING_ITEMS = (("respiratory_rate", "high"), ("spo2", "low"), ("on_oxygen", "high"))
-_PRESENT = frozenset({"new", "persisting", "unobserved_before"})
-_PRIOR = frozenset({"persisting", "improving", "resolved", "borderline"})
+_PRESENT = frozenset({Transition.NEW, Transition.PERSISTING, Transition.UNOBSERVED_BEFORE})
+_PRIOR = frozenset({Transition.PERSISTING, Transition.IMPROVING, Transition.RESOLVED, Transition.BORDERLINE})
 
 
 def _breathing_state(states: dict[tuple[str, str], str]) -> str:
@@ -84,31 +90,27 @@ def _breathing_state(states: dict[tuple[str, str], str]) -> str:
     Objective's findings do, with the same entry limit and exit margin.
     ``"stable"`` when nothing is present and no course is to be stated (a value
     inside the exit margin is borderline, neither resolved nor new)."""
-    seen = {states.get(item, "unknown") for item in _BREATHING_ITEMS}
+    seen = {states.get(item, Transition.UNKNOWN) for item in _BREATHING_ITEMS}
     now, prior = bool(seen & _PRESENT), bool(seen & _PRIOR)
     if now and prior:
         return "present_both"
     if now:
-        return "new" if "new" in seen else "present"
-    if "improving" in seen:
-        return "improving"
-    return "resolved" if "resolved" in seen and "borderline" not in seen else "stable"
+        return Transition.NEW if Transition.NEW in seen else "present"
+    if Transition.IMPROVING in seen:
+        return Transition.IMPROVING
+    if Transition.RESOLVED in seen and Transition.BORDERLINE not in seen:
+        return Transition.RESOLVED
+    return Transition.STABLE
 
 
-def _direction(prev: dict[str, Any], cur: dict[str, Any], prev_oxygen: bool, cur_oxygen: bool) -> int:
-    """+1 improving, -1 worsening, 0 unchanged between the two periods'
-    latest readings (respiratory rate, SpO2, oxygen therapy)."""
-    score = 0
-    for vital, sign in (("respiratory_rate", -1), ("spo2", 1)):
-        a, b = _o(prev, vital, None), _o(cur, vital, None)
-        if a is None or b is None or abs(float(b) - float(a)) < _min_change(vital):
-            continue
-        score += sign if float(b) > float(a) else -sign
-    if prev_oxygen and not cur_oxygen:
-        score += 1
-    elif cur_oxygen and not prev_oxygen:
-        score -= 1
-    return (score > 0) - (score < 0)
+def _direction_rule() -> RespiratoryDirectionRule:
+    """The breathing direction between two periods (Issue #4503): the
+    respiratory rate is better lower, the SpO2 higher, each by its
+    ``min_change``."""
+    return RespiratoryDirectionRule(
+        better_when_higher={"respiratory_rate": False, "spo2": True},
+        min_change={vital: _min_change(vital) for vital in ("respiratory_rate", "spo2")},
+    )
 
 
 def _detail(prev: dict[str, Any], cur: dict[str, Any], lang: str, *, with_prev: bool) -> str:
@@ -150,13 +152,13 @@ def respiratory_symptom_line(ctx: NarrativeContext, today: list, prev: list) -> 
     detail = _detail(before, cur, lang, with_prev=bool(prev))
     state = _breathing_state(finding_states(ctx, today, prev))
     if state == "present_both":
-        move = _direction(
-            before,
-            cur,
-            bool(_o(before, "on_supplemental_oxygen", False)),
-            bool(_o(cur, "on_supplemental_oxygen", False)),
+        move = classify_transition(
+            RespiratoryPeriod(before, bool(_o(before, "on_supplemental_oxygen", False))),
+            RespiratoryPeriod(cur, bool(_o(cur, "on_supplemental_oxygen", False))),
+            _direction_rule(),
         )
-        state = {1: "improving", -1: "worsening", 0: "persistent"}[move]
-    if state == "stable":
+        # The phrase keys spell an unchanged present-both course "persistent".
+        state = "persistent" if move is Transition.PERSISTING else move
+    if state == Transition.STABLE:
         return t("progress.resp_status_stable", lang, detail=detail)
     return t(f"progress.resp_{family}_{state}", lang, detail=detail)

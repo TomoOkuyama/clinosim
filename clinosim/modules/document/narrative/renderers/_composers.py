@@ -37,6 +37,7 @@ from clinosim.modules.document.narrative._narrative_utils import (
     is_neonate,
 )
 from clinosim.modules.document.narrative._progress_symptoms import respiratory_symptom_line
+from clinosim.modules.document.narrative._state_change import Transition
 from clinosim.modules.document.narrative._vitals_line import (
     PHYSICAL_EXAM,
     PROGRESS_DAY,
@@ -134,7 +135,7 @@ def compose_progress_subjective_from_state(ctx: NarrativeContext) -> str:
             parts.append(t("progress.fever_peak_resolved", lang, tmax=tmax, t=now_t, when=when))
         else:
             peak = t("progress.fever_peak", lang, tmax=tmax, when=when) if round(tmax, 1) != round(now_t, 1) else ""
-            if states.get(("temperature_celsius", "high")) == "new":
+            if states.get(("temperature_celsius", "high")) == Transition.NEW:
                 parts.append(t("progress.fever_new_onset", lang, t=now_t, peak=peak))
             elif prev_tmax is not None and now_t > prev_tmax + trend.fever_rise_c:
                 parts.append(t("progress.fever_worsening", lang, t=now_t, peak=peak))
@@ -354,7 +355,7 @@ def _progress_symptom_phrases(
 
     if avpu and avpu != "A":
         state = (states or {}).get(("consciousness", "high"))
-        persistent = state == "persisting" if state else bool(prev_avpu and prev_avpu != "A")
+        persistent = state == Transition.PERSISTING if state else bool(prev_avpu and prev_avpu != "A")
         key = "progress.confusion_persistent" if persistent else "progress.confusion_new"
         peak = t("progress.consciousness_peak", lang, w=worst, when=when) if worst != avpu else ""
         out.append(t(key, lang, a=avpu, peak=peak))

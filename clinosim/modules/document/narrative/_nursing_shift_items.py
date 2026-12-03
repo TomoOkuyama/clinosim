@@ -31,6 +31,7 @@ from clinosim.modules.document.narrative._narrative_interpretation_thresholds im
 from clinosim.modules.document.narrative._narrative_utils import is_neonate
 from clinosim.modules.document.narrative._progress_course import diet_display, diet_order_at
 from clinosim.modules.document.narrative._progress_exam import _limit, progress_exam_rules
+from clinosim.modules.document.narrative._state_change import Transition
 from clinosim.modules.document.narrative._vitals_line import VENTILATOR_DEVICE, oxygen_text
 from clinosim.modules.observation.findings import has_finding
 from clinosim.modules.observation.nursing import news2_urgent_response_threshold
@@ -251,7 +252,9 @@ def _item_fever(d: ShiftData) -> str | None:
         return t("nursing_shift_items.fever.given", lang, tmax=f"{tmax:.1f}", drug=drug)
     after = later[0]
     key = (
-        "improved" if after < tmax and not has_finding("fever", after) else ("lower" if after < tmax else "persisting")
+        "improved"
+        if after < tmax and not has_finding("fever", after)
+        else ("lower" if after < tmax else Transition.PERSISTING)
     )
     return t(f"nursing_shift_items.fever.{key}", lang, tmax=f"{tmax:.1f}", drug=drug, after=f"{after:.1f}")
 
