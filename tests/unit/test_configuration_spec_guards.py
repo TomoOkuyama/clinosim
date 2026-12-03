@@ -121,19 +121,18 @@ def _validates(node: ast.AST, models: set[str]) -> bool:
     return False
 
 
-def _validated_reference_yamls() -> tuple[set[tuple[str, str]], set[str]]:
-    """``(module, file name)`` pairs some code unit both names and validates,
-    and the modules whose reference YAML is validated by pattern.
+def _validating_unit_refs() -> list[tuple[str | None, set[_Ref], bool]]:
+    """For every code unit that validates through a model: ``(home module or
+    None, YAML files it names, whether it names files by pattern)``.
 
     A code unit is one function (with what it nests) or the module-level
-    statements of a file. A file belongs to the module named next to it (see
-    ``_yaml_refs``), else to the module the unit lives in.
+    statements of a file. ``home`` is the module (or ``simulator``) the unit
+    lives in, ``None`` elsewhere in the package.
     """
     trees = {p: ast.parse(p.read_text(encoding="utf-8")) for p in sorted(_PKG.rglob("*.py"))}
     models = _pydantic_model_names(trees)
     module_names = {p.name for p in (_PKG / "modules").iterdir() if p.is_dir()} | {_SIMULATOR}
-    covered: set[tuple[str, str]] = set()
-    pattern_modules: set[str] = set()
+    found: list[tuple[str | None, set[_Ref], bool]] = []
     for path, tree in trees.items():
         rel = path.relative_to(_PKG).parts
         home = rel[1] if rel[0] == "modules" and len(rel) > 2 else _SIMULATOR if rel[0] == _SIMULATOR else None
@@ -160,12 +159,25 @@ def _validated_reference_yamls() -> tuple[set[tuple[str, str]], set[str]]:
         )
         units = [top] + [n for n in ast.walk(tree) if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef))]
         for unit in units:
-            if not _validates(unit, models):
-                continue
-            refs, pattern = _yaml_refs(unit, names, module_names)
-            covered |= {(owner or home, f) for owner, f in refs if owner or home}
-            if pattern and home:
-                pattern_modules.add(home)
+            if _validates(unit, models):
+                refs, pattern = _yaml_refs(unit, names, module_names)
+                found.append((home, refs, pattern))
+    return found
+
+
+def _validated_reference_yamls() -> tuple[set[tuple[str, str]], set[str]]:
+    """``(module, file name)`` pairs some code unit both names and validates,
+    and the modules whose reference YAML is validated by pattern.
+
+    A file belongs to the module named next to it (see ``_yaml_refs``), else
+    to the module the unit lives in.
+    """
+    covered: set[tuple[str, str]] = set()
+    pattern_modules: set[str] = set()
+    for home, refs, pattern in _validating_unit_refs():
+        covered |= {(owner or home, f) for owner, f in refs if owner or home}
+        if pattern and home:
+            pattern_modules.add(home)
     return covered, pattern_modules
 
 
@@ -221,6 +233,60 @@ def test_guard_sees_the_temporal_allowance_table() -> None:
     assert rel in _reference_yamls()
     covered, _ = _validated_reference_yamls()
     assert ("encounter", "temporal_allowances.yaml") in covered
+
+
+_LOCALE_DIR = _PKG / "locale"
+_UNVALIDATED_LOCALE_LIST = Path(__file__).resolve().parent / "unvalidated_locale_yamls.txt"
+
+
+def _unvalidated_locale_yamls() -> set[str]:
+    """Locale YAMLs (``clinosim/locale/**``, as paths relative to it) that no
+    code unit names together with a model validation: the §2 rule of the
+    reference YAMLs, applied to the locale tree (Issue #4497). A file counts
+    as validated when its name is named by such a unit anywhere in the package."""
+    validated = {name for _, refs, _ in _validating_unit_refs() for _, name in refs}
+    return {p.relative_to(_LOCALE_DIR).as_posix() for p in _LOCALE_DIR.rglob("*.yaml") if p.name not in validated}
+
+
+def _listed_unvalidated_locale_yamls() -> set[str]:
+    lines = (line.strip() for line in _UNVALIDATED_LOCALE_LIST.read_text(encoding="utf-8").splitlines())
+    return {line for line in lines if line and not line.startswith("#")}
+
+
+def _locale_list_problems(listed: set[str], actual: set[str]) -> tuple[list[str], list[str]]:
+    """``(new, now_validated)``: unvalidated files missing from the list, and
+    listed files that are validated (or gone) and must be dropped."""
+    return sorted(actual - listed), sorted(listed - actual)
+
+
+def test_unvalidated_locale_yamls_list_only_shrinks() -> None:
+    """Spec §5 (Issue #4497): a locale YAML that no model validates is in the
+    committed list ``tests/unit/unvalidated_locale_yamls.txt``. A new unvalidated
+    file fails here (give it a model); a listed file that now has a model fails
+    too (remove it from the list in the same pull request). The count is
+    printed for the stage checkpoint."""
+    actual = _unvalidated_locale_yamls()
+    listed = _listed_unvalidated_locale_yamls()
+    print(f"unvalidated locale YAMLs: {len(listed)} of {len(list(_LOCALE_DIR.rglob('*.yaml')))}")
+    new, fixed = _locale_list_problems(listed, actual)
+    assert not new, f"locale YAML without a model, not in unvalidated_locale_yamls.txt (add a model): {new}"
+    assert not fixed, f"now validated (or removed); drop from unvalidated_locale_yamls.txt: {fixed}"
+
+
+def test_the_locale_list_guard_fails_on_a_new_file_and_on_a_fixed_one() -> None:
+    """The comparison of the guard above reports both directions."""
+    listed = {"jp/a.yaml", "us/b.yaml"}
+    assert _locale_list_problems(listed, listed) == ([], [])
+    assert _locale_list_problems(listed, listed | {"shared/new.yaml"}) == (["shared/new.yaml"], [])
+    assert _locale_list_problems(listed, {"jp/a.yaml"}) == ([], ["us/b.yaml"])
+
+
+def test_the_locale_scan_sees_validated_and_unvalidated_files() -> None:
+    """Spec the scan with known files: validated through a model today, and not."""
+    actual = _unvalidated_locale_yamls()
+    assert "jp/care_practice.yaml" not in actual
+    assert "shared/ordinal_suffixes.yaml" not in actual
+    assert "shared/chronic_followup.yaml" in actual
 
 
 _CONFIG_DIR = _PKG / "config"
