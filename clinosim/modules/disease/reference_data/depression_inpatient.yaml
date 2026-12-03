@@ -97,17 +97,6 @@ order_protocols:
       - {type: "monitoring", detail: "q15min checks until suicide risk reassessed"}
   daily_monitoring:
     labs: []
-    vitals:
-      stable: "q8h"
-  discharge_criteria:
-    japan:
-      - "希死念慮が消失し、安全計画を共有できている"
-      - "睡眠・食事が回復している"
-      - "外来通院先が確保されている"
-    us:
-      - "No active suicidal ideation; safety plan in place"
-      - "Sleep and oral intake restored"
-      - "Outpatient psychiatry follow-up within 7 days"
 
 drugs:
   first_line:
@@ -222,3 +211,21 @@ planned:
     us:
       median_los: 6
       mean_age_admitted: 42
+
+  # Order-protocol rules that no code evaluates yet (Issue #4484): the monitoring
+  # and admission items beyond the placed labs, imaging and supportive orders, the
+  # trigger orders and the free-text discharge criteria.
+  order_protocols:
+    daily_monitoring:
+      vitals:
+        stable: "q8h"
+
+    discharge_criteria:
+      japan:
+        - "希死念慮が消失し、安全計画を共有できている"
+        - "睡眠・食事が回復している"
+        - "外来通院先が確保されている"
+      us:
+        - "No active suicidal ideation; safety plan in place"
+        - "Sleep and oral intake restored"
+        - "Outpatient psychiatry follow-up within 7 days"

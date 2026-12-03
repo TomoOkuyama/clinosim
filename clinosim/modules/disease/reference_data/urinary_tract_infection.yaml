@@ -110,48 +110,6 @@ order_protocols:
       - {test: "CRP", frequency: "daily"}
       - {test: "WBC", frequency: "daily"}
       - {test: "Creatinine", frequency: "daily"}
-    vitals:
-      stable: "q4h"
-      unstable: "q1h"
-    imaging:
-      - {test: "Renal_ultrasound", frequency: "prn", condition: "worsening or persistent fever"}
-
-  trigger_orders:
-    no_defervescence_72h:
-      condition: "inflammation_level > 0.4 at Day 3"
-      actions:
-        - {type: "lab", test: "Blood_culture_repeat"}
-        - {type: "lab", test: "Urine_culture_repeat"}
-        - {type: "imaging", test: "CT_abdomen_pelvis_with_contrast"}
-        - {type: "medication_change", action: "escalate_antibiotic"}
-        - {type: "consult", target: "urology"}
-    renal_deterioration:
-      condition: "Creatinine rise > 0.3 from baseline"
-      actions:
-        - {type: "medication_change", action: "adjust_antibiotic_for_renal"}
-        - {type: "fluid", action: "reassess_volume_status"}
-        - {type: "evaluate", action: "consider_nephrology_consult"}
-    hemodynamic_instability:
-      condition: "systolic_bp < 90 or MAP < 65"
-      actions:
-        - {type: "lab", test: "Lactate"}
-        - {type: "lab", test: "ABG"}
-        - {type: "fluid", action: "NS_500mL_bolus"}
-        - {type: "evaluate", action: "consider_ICU_transfer"}
-
-  discharge_criteria:
-    japan:
-      - "Afebrile (< 37.0C) for 48 hours"
-      - "CRP declining and < 50% of peak"
-      - "Oral antibiotic tolerated for 24 hours"
-      - "Creatinine stable or improving"
-      - "Urine culture sensitivity confirmed, appropriate oral agent selected"
-      - "ADL independent or with available support"
-    us:
-      - "Afebrile (< 37.5C) for 24 hours"
-      - "Oral antibiotic tolerated"
-      - "Clinically stable (no escalation in 24h)"
-      - "Creatinine stable or improving"
 
 # ============================================================
 # LIKELIHOOD RATIO TABLE
@@ -444,10 +402,6 @@ course_archetypes:
         start:
           japan: [{drug_id: meropenem, dose: "1g IV q8h"}]
           us: [{drug_id: meropenem, dose: "1g IV q8h"}]
-    triggers:
-      - day: 3
-        condition: "inflammation_level > 0.4"
-        actions: ["escalate_antibiotic", "order_ct", "consult_infectious_disease"]
 
   gradual_deterioration:
     probability: 0.019
@@ -473,10 +427,6 @@ course_archetypes:
         start:
           japan: [{drug_id: norepinephrine, dose: "0.05ug/kg/min IV drip"}]
         action: "icu_transfer"
-    triggers:
-      - day: 5
-        condition: "perfusion_status < 0.4"
-        actions: ["icu_transfer"]
 
   sudden_deterioration:
     probability: 0.014
@@ -502,10 +452,6 @@ course_archetypes:
             - {drug_id: norepinephrine, dose: "0.1ug/kg/min IV drip"}
         action: "icu_transfer"
         action_2: "central_line_placement"
-    triggers:
-      - day: 2
-        condition: "perfusion_status < 0.4"
-        actions: ["icu_transfer", "start_vasopressor", "evaluate_source_control"]
 
 # Archetype selection modifiers (patient profile dependent)
 archetype_modifiers:
@@ -901,3 +847,70 @@ planned:
       mean_time_to_first_abx_hours: 2.0
       mean_age_admitted: 70
       female_ratio: 0.70
+
+  # Order-protocol rules that no code evaluates yet (Issue #4484): the monitoring
+  # and admission items beyond the placed labs, imaging and supportive orders, the
+  # trigger orders and the free-text discharge criteria.
+  order_protocols:
+    daily_monitoring:
+      vitals:
+        stable: "q4h"
+        unstable: "q1h"
+      imaging:
+        - {test: "Renal_ultrasound", frequency: "prn", condition: "worsening or persistent fever"}
+
+    trigger_orders:
+      no_defervescence_72h:
+        condition: "inflammation_level > 0.4 at Day 3"
+        actions:
+          - {type: "lab", test: "Blood_culture_repeat"}
+          - {type: "lab", test: "Urine_culture_repeat"}
+          - {type: "imaging", test: "CT_abdomen_pelvis_with_contrast"}
+          - {type: "medication_change", action: "escalate_antibiotic"}
+          - {type: "consult", target: "urology"}
+      renal_deterioration:
+        condition: "Creatinine rise > 0.3 from baseline"
+        actions:
+          - {type: "medication_change", action: "adjust_antibiotic_for_renal"}
+          - {type: "fluid", action: "reassess_volume_status"}
+          - {type: "evaluate", action: "consider_nephrology_consult"}
+      hemodynamic_instability:
+        condition: "systolic_bp < 90 or MAP < 65"
+        actions:
+          - {type: "lab", test: "Lactate"}
+          - {type: "lab", test: "ABG"}
+          - {type: "fluid", action: "NS_500mL_bolus"}
+          - {type: "evaluate", action: "consider_ICU_transfer"}
+
+    discharge_criteria:
+      japan:
+        - "Afebrile (< 37.0C) for 48 hours"
+        - "CRP declining and < 50% of peak"
+        - "Oral antibiotic tolerated for 24 hours"
+        - "Creatinine stable or improving"
+        - "Urine culture sensitivity confirmed, appropriate oral agent selected"
+        - "ADL independent or with available support"
+      us:
+        - "Afebrile (< 37.5C) for 24 hours"
+        - "Oral antibiotic tolerated"
+        - "Clinically stable (no escalation in 24h)"
+        - "Creatinine stable or improving"
+
+  # Course-archetype triggers (day, condition, actions) that no code evaluates yet
+  # (Issue #4484).
+  course_archetypes:
+    treatment_resistant:
+      triggers:
+        - day: 3
+          condition: "inflammation_level > 0.4"
+          actions: ["escalate_antibiotic", "order_ct", "consult_infectious_disease"]
+    gradual_deterioration:
+      triggers:
+        - day: 5
+          condition: "perfusion_status < 0.4"
+          actions: ["icu_transfer"]
+    sudden_deterioration:
+      triggers:
+        - day: 2
+          condition: "perfusion_status < 0.4"
+          actions: ["icu_transfer", "start_vasopressor", "evaluate_source_control"]

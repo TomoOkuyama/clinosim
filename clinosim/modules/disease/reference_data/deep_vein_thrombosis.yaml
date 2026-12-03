@@ -95,51 +95,6 @@ order_protocols:
       - {test: "PT_INR", frequency: "daily_if_warfarin_started"}
       - {test: "CBC", frequency: "daily", note: "monitor for HIT"}
       - {test: "Creatinine", frequency: "every_other_day"}
-    vitals:
-      stable: "q6h"
-      unstable: "q2h"
-    assessments:
-      - {test: "Leg_circumference_measurement", frequency: "daily"}
-      - {test: "Signs_of_PE", frequency: "q4h", note: "dyspnea, chest pain, tachycardia"}
-
-  trigger_orders:
-    pe_suspected:
-      condition: "New dyspnea, chest pain, tachycardia, or SpO2 decline"
-      actions:
-        - {type: "imaging", test: "CT_Angiography_Chest_stat"}
-        - {type: "lab", test: "ABG"}
-        - {type: "lab", test: "Troponin"}
-        - {type: "lab", test: "BNP"}
-    hit_suspected:
-      condition: "Platelet drop > 50% from baseline or new thrombosis on heparin"
-      actions:
-        - {type: "lab", test: "HIT_antibody_PF4"}
-        - {type: "medication_change", action: "stop_heparin_start_argatroban"}
-    thrombus_extension:
-      condition: "Worsening swelling or pain despite anticoagulation"
-      actions:
-        - {type: "imaging", test: "Repeat_compression_ultrasound"}
-        - {type: "evaluate", action: "consider_catheter_directed_thrombolysis"}
-    bleeding_complication:
-      condition: "Active bleeding or Hb drop > 2 g/dL"
-      actions:
-        - {type: "medication_change", action: "hold_anticoagulation"}
-        - {type: "lab", test: "CBC_stat_type_and_screen"}
-        - {type: "evaluate", action: "IVC_filter_consideration"}
-
-  discharge_criteria:
-    japan:
-      - "Therapeutic anticoagulation achieved"
-      - "No signs of PE"
-      - "Pain and swelling improving"
-      - "Oral anticoagulation stable"
-      - "Patient educated on signs of PE, bleeding precautions"
-      - "Follow-up appointment within 1 week"
-    us:
-      - "Therapeutic anticoagulation achieved (INR 2-3 if warfarin, or stable on DOAC)"
-      - "No signs of PE"
-      - "Ambulatory"
-      - "Outpatient anticoagulation monitoring arranged"
 
 # ============================================================
 # LIKELIHOOD RATIO TABLE
@@ -407,10 +362,6 @@ course_archetypes:
     treatment_modifications:
       day_3:
         action: "increase_anticoagulation_or_switch"
-    triggers:
-      - day: 3
-        condition: "worsening_swelling_despite_therapeutic_anticoagulation"
-        actions: ["repeat_ultrasound", "consider_catheter_thrombolysis"]
 
   gradual_deterioration:
     probability: 0.06
@@ -425,10 +376,6 @@ course_archetypes:
       day_5:
         add_imaging: ["CT_Angiography_Chest"]
     treatment_modifications: {}
-    triggers:
-      - day: 5
-        condition: "new_dyspnea_or_chest_pain"
-        actions: ["rule_out_PE"]
 
   sudden_deterioration:
     probability: 0.03
@@ -450,10 +397,6 @@ course_archetypes:
           japan: [{drug_id: heparin, dose: "increase_rate_by_20%", adjusts_active: true}]
           us: [{drug_id: heparin, dose: "increase_rate_by_20%", adjusts_active: true}]
         action_2: "consider_systemic_thrombolysis"
-    triggers:
-      - day: 2
-        condition: "acute_dyspnea_hypotension_or_desaturation"
-        actions: ["icu_transfer", "emergent_ct_angiography", "consider_thrombolysis"]
 
 # Archetype selection modifiers
 archetype_modifiers:
@@ -761,3 +704,73 @@ planned:
       major_bleeding_rate: 0.02
       mean_age_admitted: 60
       male_ratio: 0.42
+
+  # Order-protocol rules that no code evaluates yet (Issue #4484): the monitoring
+  # and admission items beyond the placed labs, imaging and supportive orders, the
+  # trigger orders and the free-text discharge criteria.
+  order_protocols:
+    daily_monitoring:
+      vitals:
+        stable: "q6h"
+        unstable: "q2h"
+      assessments:
+        - {test: "Leg_circumference_measurement", frequency: "daily"}
+        - {test: "Signs_of_PE", frequency: "q4h", note: "dyspnea, chest pain, tachycardia"}
+
+    trigger_orders:
+      pe_suspected:
+        condition: "New dyspnea, chest pain, tachycardia, or SpO2 decline"
+        actions:
+          - {type: "imaging", test: "CT_Angiography_Chest_stat"}
+          - {type: "lab", test: "ABG"}
+          - {type: "lab", test: "Troponin"}
+          - {type: "lab", test: "BNP"}
+      hit_suspected:
+        condition: "Platelet drop > 50% from baseline or new thrombosis on heparin"
+        actions:
+          - {type: "lab", test: "HIT_antibody_PF4"}
+          - {type: "medication_change", action: "stop_heparin_start_argatroban"}
+      thrombus_extension:
+        condition: "Worsening swelling or pain despite anticoagulation"
+        actions:
+          - {type: "imaging", test: "Repeat_compression_ultrasound"}
+          - {type: "evaluate", action: "consider_catheter_directed_thrombolysis"}
+      bleeding_complication:
+        condition: "Active bleeding or Hb drop > 2 g/dL"
+        actions:
+          - {type: "medication_change", action: "hold_anticoagulation"}
+          - {type: "lab", test: "CBC_stat_type_and_screen"}
+          - {type: "evaluate", action: "IVC_filter_consideration"}
+
+    discharge_criteria:
+      japan:
+        - "Therapeutic anticoagulation achieved"
+        - "No signs of PE"
+        - "Pain and swelling improving"
+        - "Oral anticoagulation stable"
+        - "Patient educated on signs of PE, bleeding precautions"
+        - "Follow-up appointment within 1 week"
+      us:
+        - "Therapeutic anticoagulation achieved (INR 2-3 if warfarin, or stable on DOAC)"
+        - "No signs of PE"
+        - "Ambulatory"
+        - "Outpatient anticoagulation monitoring arranged"
+
+  # Course-archetype triggers (day, condition, actions) that no code evaluates yet
+  # (Issue #4484).
+  course_archetypes:
+    treatment_resistant:
+      triggers:
+        - day: 3
+          condition: "worsening_swelling_despite_therapeutic_anticoagulation"
+          actions: ["repeat_ultrasound", "consider_catheter_thrombolysis"]
+    gradual_deterioration:
+      triggers:
+        - day: 5
+          condition: "new_dyspnea_or_chest_pain"
+          actions: ["rule_out_PE"]
+    sudden_deterioration:
+      triggers:
+        - day: 2
+          condition: "acute_dyspnea_hypotension_or_desaturation"
+          actions: ["icu_transfer", "emergent_ct_angiography", "consider_thrombolysis"]

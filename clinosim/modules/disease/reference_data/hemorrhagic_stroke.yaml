@@ -141,9 +141,6 @@ order_protocols:
     imaging:
       - {test: "CT_Head_NonContrast", urgency: "stat"}
       - {test: "CT_Angiography_Head", urgency: "stat", probability: 0.70}  # spot sign for expansion risk
-    consults:
-      - {service: "neurosurgery", urgency: "stat"}
-      - {service: "neurology", urgency: "stat", probability: 0.80}
     supportive:
       - {type: "IV_fluid", drug_id: normal_saline, detail: "NS 80 mL/h"}
       - {type: "BP_management", detail: "Target SBP < 140 mmHg per AHA/ASA guidelines"}
@@ -159,54 +156,6 @@ order_protocols:
       - {test: "Creatinine", frequency: "daily"}
       - {test: "Na", frequency: "daily"}
       - {test: "Glucose", frequency: "q6h"}
-    vitals:
-      stable: "q1h for 24h then q2h"
-      unstable: "q15min"
-    neurological:
-      - {test: "GCS", frequency: "q1h for 24h then q2h"}
-      - {test: "Pupil_check", frequency: "q1h for 24h then q2h"}
-      - {test: "NIHSS", frequency: "q4h", probability: 0.70}
-    imaging:
-      - {test: "CT_Head_repeat", frequency: "6-24h", condition: "neurological deterioration or routine 24h follow-up"}
-
-  trigger_orders:
-    neurological_deterioration:
-      condition: "GCS drop >= 2 points from baseline"
-      actions:
-        - {type: "imaging", test: "CT_Head_stat"}
-        - {type: "consult", target: "neurosurgery_stat"}
-        - {type: "evaluate", action: "consider_surgical_evacuation"}
-        - {type: "medication", action: "osmotic_therapy_mannitol_or_hypertonic_saline"}
-    hematoma_expansion:
-      condition: "Repeat CT shows > 33% volume increase or > 6mL growth"
-      actions:
-        - {type: "consult", target: "neurosurgery_stat"}
-        - {type: "medication", action: "reverse_anticoagulation_if_applicable"}
-        - {type: "evaluate", action: "surgical_evacuation_vs_EVD"}
-    sbp_over_180:
-      condition: "SBP > 180 mmHg despite initial treatment"
-      actions:
-        - {type: "medication", action: "IV_nicardipine_or_labetalol_infusion"}
-    seizure:
-      condition: "New seizure activity"
-      actions:
-        - {type: "medication", action: "Levetiracetam_1000mg_IV"}
-        - {type: "lab", test: "EEG_if_persistent_altered_consciousness"}
-
-  discharge_criteria:
-    japan:
-      - "Neurologically stable for 48+ hours"
-      - "BP controlled on oral medications"
-      - "No further hematoma expansion on imaging"
-      - "Rehabilitation plan established"
-      - "Swallowing safe or tube feeding arranged"
-      - "ADL assessment completed"
-    us:
-      - "Neurologically stable for 24+ hours"
-      - "BP controlled on oral medications"
-      - "No hematoma expansion on follow-up CT"
-      - "Safe disposition plan (rehab facility, SNF, or home with services)"
-      - "Swallowing assessment completed"
 
 # ============================================================
 # LIKELIHOOD RATIO TABLE
@@ -480,10 +429,6 @@ course_archetypes:
         start:
           japan: [{drug_id: sodium_chloride_234_injectable_solution, dose: "30mL IV over 15min"}]
           us: [{drug_id: sodium_chloride_234_injectable_solution, dose: "30mL IV over 15min"}]
-    triggers:
-      - day: 1
-        condition: "hematoma_expansion > 33%"
-        actions: ["neurosurgery_consult", "consider_evacuation"]
 
   gradual_deterioration:
     probability: 0.13
@@ -507,10 +452,6 @@ course_archetypes:
           japan: [{drug_id: mannitol, dose: "200mL 20% IV q6h"}]
       day_3:
         action: "icu_transfer"
-    triggers:
-      - day: 3
-        condition: "GCS < 9"
-        actions: ["icu_transfer", "intubation_evaluation"]
 
   sudden_deterioration:
     probability: 0.10
@@ -533,10 +474,6 @@ course_archetypes:
           japan:
             - {drug_id: sodium_chloride_234_injectable_solution, dose: "30mL IV stat"}
             - {drug_id: mannitol, dose: "300mL 20% IV rapid"}
-    triggers:
-      - day: 1
-        condition: "GCS drop >= 4 points"
-        actions: ["icu_transfer", "emergent_ct", "surgical_evacuation_evaluation"]
 
 # Archetype selection modifiers
 archetype_modifiers:
@@ -881,3 +818,81 @@ planned:
       hematoma_expansion_rate: 0.25
       mean_age_admitted: 67
       male_ratio: 0.52
+
+  # Order-protocol rules that no code evaluates yet (Issue #4484): the monitoring
+  # and admission items beyond the placed labs, imaging and supportive orders, the
+  # trigger orders and the free-text discharge criteria.
+  order_protocols:
+    admission_orders:
+      consults:
+        - {service: "neurosurgery", urgency: "stat"}
+        - {service: "neurology", urgency: "stat", probability: 0.80}
+
+    daily_monitoring:
+      vitals:
+        stable: "q1h for 24h then q2h"
+        unstable: "q15min"
+      neurological:
+        - {test: "GCS", frequency: "q1h for 24h then q2h"}
+        - {test: "Pupil_check", frequency: "q1h for 24h then q2h"}
+        - {test: "NIHSS", frequency: "q4h", probability: 0.70}
+      imaging:
+        - {test: "CT_Head_repeat", frequency: "6-24h", condition: "neurological deterioration or routine 24h follow-up"}
+
+    trigger_orders:
+      neurological_deterioration:
+        condition: "GCS drop >= 2 points from baseline"
+        actions:
+          - {type: "imaging", test: "CT_Head_stat"}
+          - {type: "consult", target: "neurosurgery_stat"}
+          - {type: "evaluate", action: "consider_surgical_evacuation"}
+          - {type: "medication", action: "osmotic_therapy_mannitol_or_hypertonic_saline"}
+      hematoma_expansion:
+        condition: "Repeat CT shows > 33% volume increase or > 6mL growth"
+        actions:
+          - {type: "consult", target: "neurosurgery_stat"}
+          - {type: "medication", action: "reverse_anticoagulation_if_applicable"}
+          - {type: "evaluate", action: "surgical_evacuation_vs_EVD"}
+      sbp_over_180:
+        condition: "SBP > 180 mmHg despite initial treatment"
+        actions:
+          - {type: "medication", action: "IV_nicardipine_or_labetalol_infusion"}
+      seizure:
+        condition: "New seizure activity"
+        actions:
+          - {type: "medication", action: "Levetiracetam_1000mg_IV"}
+          - {type: "lab", test: "EEG_if_persistent_altered_consciousness"}
+
+    discharge_criteria:
+      japan:
+        - "Neurologically stable for 48+ hours"
+        - "BP controlled on oral medications"
+        - "No further hematoma expansion on imaging"
+        - "Rehabilitation plan established"
+        - "Swallowing safe or tube feeding arranged"
+        - "ADL assessment completed"
+      us:
+        - "Neurologically stable for 24+ hours"
+        - "BP controlled on oral medications"
+        - "No hematoma expansion on follow-up CT"
+        - "Safe disposition plan (rehab facility, SNF, or home with services)"
+        - "Swallowing assessment completed"
+
+  # Course-archetype triggers (day, condition, actions) that no code evaluates yet
+  # (Issue #4484).
+  course_archetypes:
+    treatment_resistant:
+      triggers:
+        - day: 1
+          condition: "hematoma_expansion > 33%"
+          actions: ["neurosurgery_consult", "consider_evacuation"]
+    gradual_deterioration:
+      triggers:
+        - day: 3
+          condition: "GCS < 9"
+          actions: ["icu_transfer", "intubation_evaluation"]
+    sudden_deterioration:
+      triggers:
+        - day: 1
+          condition: "GCS drop >= 4 points"
+          actions: ["icu_transfer", "emergent_ct", "surgical_evacuation_evaluation"]

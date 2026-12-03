@@ -122,16 +122,8 @@ order_protocols:
                 # "A or B" alternative: the order engine keeps only A, and only
                 # for "<drug A> or <drug B> <dose>" (B one name + the dose) does
                 # the dose carry over to A (Issue #3427); pick one measure instead.
-  daily_monitoring:
+  daily_monitoring:                # only the labs are read (order engine); the other rules are under planned:
     labs:   [{test: CRP, frequency: daily}, …]
-    vitals: {stable: q4h, unstable: q1h}
-  trigger_orders:
-    spo2_below_90:
-      condition: "SpO2 < 90% on supplemental O2"
-      actions: [{type: lab, test: ABG}, …]
-  discharge_criteria:
-    japan: ["Afebrile (< 37.0C) for 48 hours", …]
-    us: […]
 
 likelihood_ratios:                 # some YAMLs nest this under `diagnostic:` instead
   chest_xray_consolidation:
@@ -236,9 +228,36 @@ planned:                           # intended, not modelled; no generator code r
   outcome_benchmarks:              # benchmark targets no code compares yet
     japan: {median_los: 14, los_iqr: [10, 18], icu_transfer_rate: 0.07, …}
     us: {…}
+  order_protocols:                 # rules no code evaluates yet (Issue #4484)
+    daily_monitoring:
+      vitals: {stable: q4h, unstable: q1h}
+      imaging: […]
+    trigger_orders:
+      spo2_below_90:
+        condition: "SpO2 < 90% on supplemental O2"
+        actions: [{type: lab, test: ABG}, …]
+    discharge_criteria:            # free text per country
+      japan: ["Afebrile (< 37.0C) for 48 hours", …]
+      us: […]
+  course_archetypes:
+    treatment_resistant:
+      triggers:                    # day, state condition or free text, action names
+        - {day: 3, condition: "inflammation_level > 0.5", actions: [escalate_antibiotic, order_ct, …]}
 ```
 
 Some YAMLs also hold `presenting_symptoms` under `planned:`.
+
+`order_protocols` holds what the order engine places: `admission_orders.labs`,
+`imaging` and `supportive` (`order.engine.place_admission_orders`) and
+`daily_monitoring.labs` (`order.engine.place_daily_lab_orders`). Nothing evaluates
+the trigger orders, the free-text discharge criteria (the discharge decision uses the
+country's `care_practice` criteria and the named criteria of
+`clinical_course/discharge_criteria.py`), the other monitoring and admission items
+(vitals frequency, daily imaging, assessments, fluid balance, procedures, consults,
+pulmonary function tests) or the `triggers` of a course archetype; they are kept
+under `planned.order_protocols` and `planned.course_archetypes.<name>.triggers`
+(Issue #4484). Implementing them is a new clinical rule set, per disease and with
+sources.
 
 `implied_chronic_codes` are chronic conditions a stay surfaces. A code carried by
 only part of the disease's patients is listed in
@@ -404,10 +423,9 @@ modelled; the authored effectiveness and duration per vaccine are kept under
 
 ### → encounter
 The disease protocol's `order_protocols` define what the encounter module orders at each stage:
-- `admission_orders` → placed when encounter enters ADMISSION state
-- `daily_monitoring` → drives the daily cycle's morning labs and vitals frequency
-- `trigger_orders` → evaluated during morning rounds; if condition met, orders are placed
-- `discharge_criteria` → provides discharge criteria for encounter's discharge evaluation
+- `admission_orders` (`labs`, `imaging`, `supportive`) → placed when encounter enters ADMISSION state
+- `daily_monitoring.labs` → the daily cycle's morning labs
+- the trigger orders, discharge criteria, vitals frequency and other monitoring items are not evaluated; they are under `planned.order_protocols` (Issue #4484)
 
 ### → diagnosis
 - `diagnostic.differential` → initial prior probabilities for Bayesian engine
@@ -417,7 +435,7 @@ The disease protocol's `order_protocols` define what the encounter module orders
 ### → clinical_course
 - `course_archetypes` with `trajectory` → drives the `StateChangeDirective` generation
 - `archetype_modifiers` → modified by patient's physiological profile
-- `trigger_orders` conditions → may trigger treatment changes during daily evaluation
+- the `triggers` of a course archetype are not evaluated; they are under `planned.course_archetypes` (Issue #4484)
 
 ### → treatment
 - `drugs.first_line` / `drugs.alternative_*` → first-line and alternative drugs. Every first-line entry is ordered unless the block sets `select: one_of`: the entries are then alternatives in order of preference, and the admission drug-safety gate gives the first one that passes (`order.engine.first_line_alternative_groups`; Issue #3274). A parenteral first-line entry with `duration_days` may name its oral step-down (`step_down`: the `drug_id` of an oral `drugs.discharge_oral` entry of the same country with `duration_days`, load-time validation): the oral drug is ordered with the course and given in hospital from its first scheduled dose on the day after the course's last day, and the discharge prescription continues the days left (`order.step_down`; Issue #4113, the asthma exacerbation's IV methylprednisolone)

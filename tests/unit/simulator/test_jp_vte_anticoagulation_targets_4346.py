@@ -60,8 +60,9 @@ def test_jp_heparin_states_the_guideline_aptt_ratio(disease: str) -> None:
 
 
 def test_jp_pe_discharge_criterion_states_the_same_inr_range() -> None:
-    criteria = yaml.safe_load((_DISEASES / "pulmonary_embolism.yaml").read_text(encoding="utf-8"))["order_protocols"][
-        "discharge_criteria"
-    ]
+    # The free-text discharge criteria are under ``planned:`` (Issue #4484).
+    criteria = yaml.safe_load((_DISEASES / "pulmonary_embolism.yaml").read_text(encoding="utf-8"))["planned"][
+        "order_protocols"
+    ]["discharge_criteria"]
     inr = [c for c in criteria["japan"] if "INR" in c]
     assert inr == ["Therapeutic anticoagulation established (INR 1.5-2.5 or DOAC started)"]

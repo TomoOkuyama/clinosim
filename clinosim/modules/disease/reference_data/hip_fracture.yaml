@@ -232,21 +232,6 @@ order_protocols:
       - {test: "CRP", frequency: "daily"}
       - {test: "Hb", frequency: "daily", note: "monitor for bleeding"}
       - {test: "Creatinine", frequency: "daily"}
-    vitals:
-      stable: "q4h"
-      post_op_24h: "q2h"
-  discharge_criteria:
-    japan:
-      - "Pain controlled with oral analgesics"
-      - "Independent transfer with walker"
-      - "Wound clean, no signs of infection"
-      - "Stable hemoglobin"
-      - "Rehab goals progressing"
-    us:
-      - "Medically stable"
-      - "Safe for SNF/rehab facility discharge"
-      - "Pain controlled on oral meds"
-      - "DVT prophylaxis plan in place"
 
 drugs:
   first_line:
@@ -431,3 +416,25 @@ planned:
       delirium_rate: 0.20
       mean_age_admitted: 80
       female_ratio: 0.70
+
+  # Order-protocol rules that no code evaluates yet (Issue #4484): the monitoring
+  # and admission items beyond the placed labs, imaging and supportive orders, the
+  # trigger orders and the free-text discharge criteria.
+  order_protocols:
+    daily_monitoring:
+      vitals:
+        stable: "q4h"
+        post_op_24h: "q2h"
+
+    discharge_criteria:
+      japan:
+        - "Pain controlled with oral analgesics"
+        - "Independent transfer with walker"
+        - "Wound clean, no signs of infection"
+        - "Stable hemoglobin"
+        - "Rehab goals progressing"
+      us:
+        - "Medically stable"
+        - "Safe for SNF/rehab facility discharge"
+        - "Pain controlled on oral meds"
+        - "DVT prophylaxis plan in place"

@@ -105,9 +105,6 @@ order_protocols:
     imaging:
       - {test: "Abdominal_ultrasound", urgency: "stat"}
       - {test: "Chest_Xray_PA", urgency: "stat"}
-    procedures:
-      - {test: "Diagnostic_paracentesis", urgency: "stat", probability: 0.80}
-      - {test: "Ascitic_fluid_analysis", urgency: "stat", note: "cell count, albumin, culture, total protein"}
     supportive:
       - {type: "fluid_restriction", detail: "1-1.5L/day if Na < 125"}
       - {type: "sodium_restriction", detail: "<2g Na/day"}
@@ -123,59 +120,6 @@ order_protocols:
       - {test: "Albumin", frequency: "every_other_day"}
       - {test: "PT_INR", frequency: "every_other_day"}
       - {test: "Ammonia", frequency: "daily_if_encephalopathy"}
-    vitals:
-      stable: "q4h"
-      unstable: "q1h"
-    fluid_balance:
-      - {task: "strict_intake_output", frequency: "q8h"}
-      - {task: "daily_weight", frequency: "daily"}
-      - {task: "abdominal_girth", frequency: "daily"}
-
-  trigger_orders:
-    suspected_sbp:
-      condition: "ascitic_fluid_PMN > 250 or new_fever_or_abdominal_pain"
-      actions:
-        - {type: "lab", test: "ascitic_fluid_culture"}
-        - {type: "medication", action: "start_IV_cefotaxime"}
-        - {type: "lab", test: "Blood_culture_x2"}
-    variceal_bleeding:
-      condition: "hematemesis or melena or Hb_drop > 2g"
-      actions:
-        - {type: "procedure", action: "emergent_EGD"}
-        - {type: "medication", action: "octreotide_50ug_bolus_then_50ug_h"}
-        - {type: "medication", action: "ceftriaxone_1g_IV_daily"}
-        - {type: "fluid", action: "blood_transfusion_target_Hb_7"}
-    hepatorenal_syndrome:
-      condition: "creatinine_rise > 0.3 with no response to albumin challenge"
-      actions:
-        - {type: "medication", action: "albumin_1g_kg_day1_then_20_40g_daily"}
-        - {type: "medication", action: "terlipressin_or_midodrine_octreotide"}
-        - {type: "consult", target: "nephrology"}
-        - {type: "evaluate", action: "consider_liver_transplant_evaluation"}
-    worsening_encephalopathy:
-      condition: "West_Haven_grade >= 3 or rapid_deterioration"
-      actions:
-        - {type: "lab", test: "Ammonia"}
-        - {type: "medication", action: "increase_lactulose"}
-        - {type: "medication", action: "add_rifaximin"}
-        - {type: "evaluate", action: "exclude_other_causes_infection_GI_bleed"}
-
-  discharge_criteria:
-    japan:
-      - "Ascites controlled (weight stable, no tense ascites)"
-      - "Encephalopathy resolved (West Haven grade 0-1)"
-      - "Creatinine stable"
-      - "INR stable (may not normalize)"
-      - "Na > 130 mEq/L"
-      - "Oral medications tolerated"
-      - "Adequate caloric intake"
-      - "Follow-up hepatology arranged"
-    us:
-      - "Ascites managed (stable weight, on diuretic regimen)"
-      - "Encephalopathy controlled"
-      - "Creatinine stable"
-      - "Hemodynamically stable"
-      - "Outpatient follow-up within 7 days"
 
 # ============================================================
 # DIAGNOSTIC SECTION
@@ -470,10 +414,6 @@ course_archetypes:
         add: [{drug_id: midodrine, dose: "7.5mg PO TID"}]
       day_7:
         evaluate: "consider_TIPS_or_transplant"
-    triggers:
-      - day: 5
-        condition: "refractory_ascites and renal_function < 0.4"
-        actions: ["hepatorenal_syndrome_protocol", "transplant_evaluation"]
 
   gradual_deterioration:
     probability: 0.10
@@ -495,10 +435,6 @@ course_archetypes:
           us: [{drug_id: midodrine, dose: "12.5mg PO TID"}, {drug_id: octreotide, dose: "200ug SC TID"}, {drug_id: albumin_human, dose: "25g IV daily"}]
       day_5:
         action: "icu_transfer"
-    triggers:
-      - day: 5
-        condition: "renal_function < 0.3 or perfusion_status < 0.4"
-        actions: ["icu_transfer", "CRRT_consideration"]
 
   sudden_deterioration:
     probability: 0.05
@@ -523,10 +459,6 @@ course_archetypes:
             - {procedure: "Packed_RBC_transfusion", detail: "transfuse to Hb 7"}
         action: "icu_transfer"
         action_2: "emergent_endoscopy_band_ligation"
-    triggers:
-      - day: 2
-        condition: "Hb_drop > 3 or perfusion_status < 0.3"
-        actions: ["icu_transfer", "blood_transfusion", "emergent_EGD"]
 
 archetype_modifiers:
   - condition: "alcohol_dependence_active"
@@ -877,3 +809,86 @@ planned:
       hepatorenal_syndrome_rate: 0.06
       mean_age_admitted: 62
       male_ratio: 0.62
+
+  # Order-protocol rules that no code evaluates yet (Issue #4484): the monitoring
+  # and admission items beyond the placed labs, imaging and supportive orders, the
+  # trigger orders and the free-text discharge criteria.
+  order_protocols:
+    admission_orders:
+      procedures:
+        - {test: "Diagnostic_paracentesis", urgency: "stat", probability: 0.80}
+        - {test: "Ascitic_fluid_analysis", urgency: "stat", note: "cell count, albumin, culture, total protein"}
+
+    daily_monitoring:
+      vitals:
+        stable: "q4h"
+        unstable: "q1h"
+      fluid_balance:
+        - {task: "strict_intake_output", frequency: "q8h"}
+        - {task: "daily_weight", frequency: "daily"}
+        - {task: "abdominal_girth", frequency: "daily"}
+
+    trigger_orders:
+      suspected_sbp:
+        condition: "ascitic_fluid_PMN > 250 or new_fever_or_abdominal_pain"
+        actions:
+          - {type: "lab", test: "ascitic_fluid_culture"}
+          - {type: "medication", action: "start_IV_cefotaxime"}
+          - {type: "lab", test: "Blood_culture_x2"}
+      variceal_bleeding:
+        condition: "hematemesis or melena or Hb_drop > 2g"
+        actions:
+          - {type: "procedure", action: "emergent_EGD"}
+          - {type: "medication", action: "octreotide_50ug_bolus_then_50ug_h"}
+          - {type: "medication", action: "ceftriaxone_1g_IV_daily"}
+          - {type: "fluid", action: "blood_transfusion_target_Hb_7"}
+      hepatorenal_syndrome:
+        condition: "creatinine_rise > 0.3 with no response to albumin challenge"
+        actions:
+          - {type: "medication", action: "albumin_1g_kg_day1_then_20_40g_daily"}
+          - {type: "medication", action: "terlipressin_or_midodrine_octreotide"}
+          - {type: "consult", target: "nephrology"}
+          - {type: "evaluate", action: "consider_liver_transplant_evaluation"}
+      worsening_encephalopathy:
+        condition: "West_Haven_grade >= 3 or rapid_deterioration"
+        actions:
+          - {type: "lab", test: "Ammonia"}
+          - {type: "medication", action: "increase_lactulose"}
+          - {type: "medication", action: "add_rifaximin"}
+          - {type: "evaluate", action: "exclude_other_causes_infection_GI_bleed"}
+
+    discharge_criteria:
+      japan:
+        - "Ascites controlled (weight stable, no tense ascites)"
+        - "Encephalopathy resolved (West Haven grade 0-1)"
+        - "Creatinine stable"
+        - "INR stable (may not normalize)"
+        - "Na > 130 mEq/L"
+        - "Oral medications tolerated"
+        - "Adequate caloric intake"
+        - "Follow-up hepatology arranged"
+      us:
+        - "Ascites managed (stable weight, on diuretic regimen)"
+        - "Encephalopathy controlled"
+        - "Creatinine stable"
+        - "Hemodynamically stable"
+        - "Outpatient follow-up within 7 days"
+
+  # Course-archetype triggers (day, condition, actions) that no code evaluates yet
+  # (Issue #4484).
+  course_archetypes:
+    treatment_resistant:
+      triggers:
+        - day: 5
+          condition: "refractory_ascites and renal_function < 0.4"
+          actions: ["hepatorenal_syndrome_protocol", "transplant_evaluation"]
+    gradual_deterioration:
+      triggers:
+        - day: 5
+          condition: "renal_function < 0.3 or perfusion_status < 0.4"
+          actions: ["icu_transfer", "CRRT_consideration"]
+    sudden_deterioration:
+      triggers:
+        - day: 2
+          condition: "Hb_drop > 3 or perfusion_status < 0.3"
+          actions: ["icu_transfer", "blood_transfusion", "emergent_EGD"]

@@ -138,61 +138,6 @@ order_protocols:
       - {test: "PT_INR", frequency: "daily_if_on_anticoagulation"}
       - {test: "Creatinine", frequency: "daily"}
       - {test: "CBC", frequency: "daily_first_3_days"}
-    vitals:
-      stable: "q4h"
-      unstable: "q1h"
-    neuro_assessment:
-      first_24h: "q2h"
-      after_24h: "q4h"
-    imaging:
-      - {test: "CT_head_noncontrast", frequency: "prn", condition: "neurological deterioration"}
-      - {test: "MRI_brain", frequency: "day_1_to_3", condition: "if not done at admission"}
-
-  trigger_orders:
-    neurological_deterioration:
-      condition: "NIHSS increase >= 4 points from baseline"
-      actions:
-        - {type: "imaging", test: "CT_head_noncontrast_stat"}
-        - {type: "lab", test: "Glucose_stat"}
-        - {type: "lab", test: "PT_INR_stat"}
-        - {type: "evaluate", action: "consider_hemorrhagic_transformation"}
-        - {type: "evaluate", action: "consider_malignant_edema"}
-    hemorrhagic_transformation_detected:
-      condition: "New hemorrhage on repeat CT"
-      actions:
-        - {type: "medication_change", action: "hold_all_antithrombotics"}
-        - {type: "lab", test: "PT_INR_aPTT_fibrinogen_stat"}
-        - {type: "consult", target: "neurosurgery"}
-        - {type: "evaluate", action: "consider_ICU_transfer"}
-    swallowing_failure:
-      condition: "Failed bedside swallowing assessment"
-      actions:
-        - {type: "diet", action: "maintain_NPO"}
-        - {type: "consult", target: "speech_therapy_formal_swallow_eval"}
-        - {type: "nutrition", action: "consider_NG_tube_if_prolonged"}
-    atrial_fibrillation_detected:
-      condition: "New AF on telemetry"
-      actions:
-        - {type: "lab", test: "TSH"}
-        - {type: "medication_change", action: "plan_anticoagulation_after_acute_phase"}
-        - {type: "evaluate", action: "CHA2DS2_VASc_score"}
-
-  discharge_criteria:
-    japan:
-      - "Neurologically stable (NIHSS not worsening) for >= 48 hours"
-      - "Swallowing assessment passed or alternative nutrition established"
-      - "Rehabilitation plan established (often continues as inpatient)"
-      - "Secondary prevention medications optimized"
-      - "BP controlled (< 140/90 or per target)"
-      - "Stroke etiology workup complete"
-      - "Family education on stroke signs completed"
-    us:
-      - "Neurologically stable for >= 24 hours"
-      - "Swallowing assessment passed or alternative nutrition established"
-      - "Able to participate in rehabilitation (or transfer to rehab facility)"
-      - "Secondary prevention medications started"
-      - "Follow-up arranged"
-      - "DVT prophylaxis plan for post-discharge if immobile"
 
 # ============================================================
 # LIKELIHOOD RATIO TABLE
@@ -546,10 +491,6 @@ course_archetypes:
     treatment_modifications:
       day_1:
         evaluate: "thrombectomy_candidacy"
-    triggers:
-      - day: 1
-        condition: "perfusion_status < 0.3 and large_vessel_occlusion"
-        actions: ["consider_thrombectomy", "interventional_neuroradiology_consult"]
 
   gradual_deterioration:
     probability: 0.045
@@ -575,13 +516,6 @@ course_archetypes:
       day_5:
         action: "icu_transfer"
         evaluate: "decompressive_craniectomy_if_malignant_MCA"
-    triggers:
-      - day: 3
-        condition: "midline_shift > 5mm on CT"
-        actions: ["neurosurgery_consult", "consider_decompressive_craniectomy"]
-      - day: 5
-        condition: "perfusion_status < 0.3"
-        actions: ["icu_transfer"]
 
   sudden_deterioration:
     probability: 0.031
@@ -611,10 +545,6 @@ course_archetypes:
         stop_action: hold_antithrombotics
         action: "icu_transfer"
         evaluate: "neurosurgery_consult_for_hemorrhagic_transformation"
-    triggers:
-      - day: 2
-        condition: "acute_neurological_decline"
-        actions: ["stat_ct_head", "hold_antithrombotics", "icu_transfer", "neurosurgery_consult"]
 
 # Archetype selection modifiers (patient profile dependent)
 archetype_modifiers:
@@ -1105,3 +1035,86 @@ planned:
       mean_nihss_at_admission: 8
       mean_age_admitted: 70
       male_ratio: 0.52
+
+  # Order-protocol rules that no code evaluates yet (Issue #4484): the monitoring
+  # and admission items beyond the placed labs, imaging and supportive orders, the
+  # trigger orders and the free-text discharge criteria.
+  order_protocols:
+    daily_monitoring:
+      vitals:
+        stable: "q4h"
+        unstable: "q1h"
+      neuro_assessment:
+        first_24h: "q2h"
+        after_24h: "q4h"
+      imaging:
+        - {test: "CT_head_noncontrast", frequency: "prn", condition: "neurological deterioration"}
+        - {test: "MRI_brain", frequency: "day_1_to_3", condition: "if not done at admission"}
+
+    trigger_orders:
+      neurological_deterioration:
+        condition: "NIHSS increase >= 4 points from baseline"
+        actions:
+          - {type: "imaging", test: "CT_head_noncontrast_stat"}
+          - {type: "lab", test: "Glucose_stat"}
+          - {type: "lab", test: "PT_INR_stat"}
+          - {type: "evaluate", action: "consider_hemorrhagic_transformation"}
+          - {type: "evaluate", action: "consider_malignant_edema"}
+      hemorrhagic_transformation_detected:
+        condition: "New hemorrhage on repeat CT"
+        actions:
+          - {type: "medication_change", action: "hold_all_antithrombotics"}
+          - {type: "lab", test: "PT_INR_aPTT_fibrinogen_stat"}
+          - {type: "consult", target: "neurosurgery"}
+          - {type: "evaluate", action: "consider_ICU_transfer"}
+      swallowing_failure:
+        condition: "Failed bedside swallowing assessment"
+        actions:
+          - {type: "diet", action: "maintain_NPO"}
+          - {type: "consult", target: "speech_therapy_formal_swallow_eval"}
+          - {type: "nutrition", action: "consider_NG_tube_if_prolonged"}
+      atrial_fibrillation_detected:
+        condition: "New AF on telemetry"
+        actions:
+          - {type: "lab", test: "TSH"}
+          - {type: "medication_change", action: "plan_anticoagulation_after_acute_phase"}
+          - {type: "evaluate", action: "CHA2DS2_VASc_score"}
+
+    discharge_criteria:
+      japan:
+        - "Neurologically stable (NIHSS not worsening) for >= 48 hours"
+        - "Swallowing assessment passed or alternative nutrition established"
+        - "Rehabilitation plan established (often continues as inpatient)"
+        - "Secondary prevention medications optimized"
+        - "BP controlled (< 140/90 or per target)"
+        - "Stroke etiology workup complete"
+        - "Family education on stroke signs completed"
+      us:
+        - "Neurologically stable for >= 24 hours"
+        - "Swallowing assessment passed or alternative nutrition established"
+        - "Able to participate in rehabilitation (or transfer to rehab facility)"
+        - "Secondary prevention medications started"
+        - "Follow-up arranged"
+        - "DVT prophylaxis plan for post-discharge if immobile"
+
+  # Course-archetype triggers (day, condition, actions) that no code evaluates yet
+  # (Issue #4484).
+  course_archetypes:
+    treatment_resistant:
+      triggers:
+        - day: 1
+          condition: "perfusion_status < 0.3 and large_vessel_occlusion"
+          actions: ["consider_thrombectomy", "interventional_neuroradiology_consult"]
+    gradual_deterioration:
+      triggers:
+        - day: 3
+          condition: "midline_shift > 5mm on CT"
+          actions: ["neurosurgery_consult", "consider_decompressive_craniectomy"]
+        - day: 5
+          condition: "perfusion_status < 0.3"
+          actions: ["icu_transfer"]
+    sudden_deterioration:
+      triggers:
+        - day: 2
+          condition: "acute_neurological_decline"
+          actions: ["stat_ct_head", "hold_antithrombotics", "icu_transfer", "neurosurgery_consult"]

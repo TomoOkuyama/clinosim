@@ -290,7 +290,7 @@ what it needs directly.
 | Simulator boot | [`clinosim/simulator/engine.py`](../../simulator/engine.py) | Loads `load_all_disease_protocols()` once per run (imported via the `simulator/helpers.py` re-export). |
 | Inpatient encounter | [`clinosim/simulator/inpatient.py`](../../simulator/inpatient.py) | Reads `DiseaseProtocol` for admission orders, daily trajectory, drug protocols, target LOS; consults the acuity-tier sets to gate `Encounter.priority` and vitals sampling frequency. |
 | Emergency / daily loop / vitals | [`clinosim/simulator/{emergency,daily_loop,vitals_pipeline}.py`](../../simulator/) | ED severity draw (`sample_severity_category`), `DiseaseProtocol` reads in the daily loop, `CRITICAL_MONITORING_DISEASES` for vitals frequency. |
-| Discharge gate + rx | [`clinosim/simulator/{discharge_gate,discharge_rx}.py`](../../simulator/) | Uses `DiseaseProtocol.discharge_criteria` + `discharge_oral` drug block. |
+| Discharge gate + rx | [`clinosim/simulator/{discharge_gate,discharge_rx}.py`](../../simulator/) | Uses `DiseaseProtocol.outcome_benchmarks` (`thirty_day_readmission`) + `discharge_oral` drug block; the authored free-text discharge criteria are under `planned:` and not read (Issue #4484). |
 | Simulator helpers | [`clinosim/simulator/helpers.py`](../../simulator/helpers.py) | Backward-compat re-export of `disease.localization` helpers + `load_all_disease_protocols` (Issue #544). |
 | Population | [`clinosim/modules/population/engine.py`](../population/engine.py) | `sample_severity` for the hospitalization gate. |
 | Drug safety | [`clinosim/modules/drug_safety/engine.py`](../drug_safety/engine.py) | `alternatives_by_indication` for `suggest_alternative`. |

@@ -206,19 +206,6 @@ order_protocols:
       - {test: "CK", frequency: "q6-8h until trending down"}
       - {test: "Creatinine", frequency: "daily"}
       - {test: "Urinalysis", frequency: "daily"}
-    vitals:
-      stable: "q4h"
-      telemetry: "continuous"
-  discharge_criteria:
-    japan:
-      - "Normal sinus rhythm for 24h"
-      - "CK trending down, no rhabdomyolysis"
-      - "Wound healing"
-      - "Renal function stable"
-    us:
-      - "Normal cardiac rhythm"
-      - "CK/creatinine normalized"
-      - "Wounds appropriately managed"
 
 drugs:
   first_line:
@@ -334,3 +321,23 @@ planned:
       median_los: 3
       mean_age_admitted: 36
       female_ratio: 0.15
+
+  # Order-protocol rules that no code evaluates yet (Issue #4484): the monitoring
+  # and admission items beyond the placed labs, imaging and supportive orders, the
+  # trigger orders and the free-text discharge criteria.
+  order_protocols:
+    daily_monitoring:
+      vitals:
+        stable: "q4h"
+        telemetry: "continuous"
+
+    discharge_criteria:
+      japan:
+        - "Normal sinus rhythm for 24h"
+        - "CK trending down, no rhabdomyolysis"
+        - "Wound healing"
+        - "Renal function stable"
+      us:
+        - "Normal cardiac rhythm"
+        - "CK/creatinine normalized"
+        - "Wounds appropriately managed"

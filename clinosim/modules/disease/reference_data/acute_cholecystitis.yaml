@@ -123,43 +123,6 @@ order_protocols:
       - {test: "Total_bilirubin", frequency: "daily"}
       - {test: "ALP", frequency: "daily", condition: "if elevated at admission"}
       - {test: "Creatinine", frequency: "daily"}
-    vitals:
-      stable: "q4h"
-      unstable: "q2h"
-    imaging: []
-
-  trigger_orders:
-    cbd_stone_suspected:
-      condition: "Total bilirubin > 4 or dilated CBD on US (>8mm)"
-      actions:
-        - {type: "imaging", test: "MRCP"}
-        - {type: "procedure", test: "ERCP_with_stone_extraction"}
-        - {type: "consult", target: "gastroenterology"}
-    failed_conservative_or_grade_iii:
-      condition: "Organ dysfunction, worsening despite antibiotics 48-72h"
-      actions:
-        - {type: "procedure", test: "percutaneous_cholecystostomy_drainage"}
-        - {type: "consult", target: "interventional_radiology"}
-    gangrenous_cholecystitis:
-      condition: "Fever persists, WBC rising, CT suggests wall necrosis"
-      actions:
-        - {type: "imaging", test: "CT_abdomen_with_contrast"}
-        - {type: "evaluate", action: "emergent_cholecystectomy"}
-
-  discharge_criteria:
-    japan:
-      - "Tolerating oral diet for 24-48 hours"
-      - "Afebrile (< 37.0C) for 48 hours"
-      - "Pain controlled with oral analgesics"
-      - "Wound clean and dry"
-      - "WBC normalizing and CRP declining"
-      - "Biliary drainage removed (if placed)"
-    us:
-      - "Tolerating oral diet"
-      - "Afebrile"
-      - "Pain controlled with oral analgesics"
-      - "Ambulating"
-      - "Same-day discharge for uncomplicated laparoscopic cases (selected patients)"
 
 # ============================================================
 # LIKELIHOOD RATIO TABLE
@@ -382,10 +345,6 @@ course_archetypes:
         start:
           japan: [{drug_id: piperacillin_tazobactam, dose: "4.5g IV q8h"}]
           us: [{drug_id: piperacillin_tazobactam, dose: "3.375g IV q6h"}]
-    triggers:
-      - day: 2
-        condition: "gangrenous_changes_on_ct"
-        actions: ["escalate_antibiotic", "emergent_cholecystectomy"]
 
   gradual_deterioration:
     probability: 0.07
@@ -404,10 +363,6 @@ course_archetypes:
           us: [{drug_id: meropenem, dose: "1g IV q8h"}]
       day_2:
         action: "emergent_ercp_or_percutaneous_drainage"
-    triggers:
-      - day: 1
-        condition: "Charcot_triad_or_Reynolds_pentad"
-        actions: ["emergent_ercp", "icu_transfer"]
 
   sudden_deterioration:
     probability: 0.05
@@ -429,10 +384,6 @@ course_archetypes:
             - {drug_id: meropenem, dose: "1g IV q8h"}
         action: "emergent_cholecystectomy_or_drainage"
         action_2: "icu_transfer"
-    triggers:
-      - day: 1
-        condition: "peritoneal_signs_or_hemodynamic_instability"
-        actions: ["emergent_surgery", "icu_transfer"]
 
 # Archetype selection modifiers
 archetype_modifiers:
@@ -770,3 +721,64 @@ planned:
       bile_duct_injury_rate: 0.003
       mean_age_admitted: 55
       male_ratio: 0.42
+
+  # Order-protocol rules that no code evaluates yet (Issue #4484): the monitoring
+  # and admission items beyond the placed labs, imaging and supportive orders, the
+  # trigger orders and the free-text discharge criteria.
+  order_protocols:
+    daily_monitoring:
+      vitals:
+        stable: "q4h"
+        unstable: "q2h"
+
+    trigger_orders:
+      cbd_stone_suspected:
+        condition: "Total bilirubin > 4 or dilated CBD on US (>8mm)"
+        actions:
+          - {type: "imaging", test: "MRCP"}
+          - {type: "procedure", test: "ERCP_with_stone_extraction"}
+          - {type: "consult", target: "gastroenterology"}
+      failed_conservative_or_grade_iii:
+        condition: "Organ dysfunction, worsening despite antibiotics 48-72h"
+        actions:
+          - {type: "procedure", test: "percutaneous_cholecystostomy_drainage"}
+          - {type: "consult", target: "interventional_radiology"}
+      gangrenous_cholecystitis:
+        condition: "Fever persists, WBC rising, CT suggests wall necrosis"
+        actions:
+          - {type: "imaging", test: "CT_abdomen_with_contrast"}
+          - {type: "evaluate", action: "emergent_cholecystectomy"}
+
+    discharge_criteria:
+      japan:
+        - "Tolerating oral diet for 24-48 hours"
+        - "Afebrile (< 37.0C) for 48 hours"
+        - "Pain controlled with oral analgesics"
+        - "Wound clean and dry"
+        - "WBC normalizing and CRP declining"
+        - "Biliary drainage removed (if placed)"
+      us:
+        - "Tolerating oral diet"
+        - "Afebrile"
+        - "Pain controlled with oral analgesics"
+        - "Ambulating"
+        - "Same-day discharge for uncomplicated laparoscopic cases (selected patients)"
+
+  # Course-archetype triggers (day, condition, actions) that no code evaluates yet
+  # (Issue #4484).
+  course_archetypes:
+    treatment_resistant:
+      triggers:
+        - day: 2
+          condition: "gangrenous_changes_on_ct"
+          actions: ["escalate_antibiotic", "emergent_cholecystectomy"]
+    gradual_deterioration:
+      triggers:
+        - day: 1
+          condition: "Charcot_triad_or_Reynolds_pentad"
+          actions: ["emergent_ercp", "icu_transfer"]
+    sudden_deterioration:
+      triggers:
+        - day: 1
+          condition: "peritoneal_signs_or_hemodynamic_instability"
+          actions: ["emergent_surgery", "icu_transfer"]

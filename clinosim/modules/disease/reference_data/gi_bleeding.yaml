@@ -108,13 +108,6 @@ order_protocols:
       - {test: "Total_bilirubin", urgency: "stat", probability: 0.60}
     imaging:
       - {test: "Chest_Xray_PA", urgency: "routine", probability: 0.50}
-    procedures:
-      - {test: "Upper_endoscopy_EGD", urgency: "urgent", probability: 0.80,
-         note: "Within 24h for non-variceal; within 12h for variceal"}
-      - {test: "Colonoscopy", urgency: "semi_urgent", probability: 0.30,
-         note: "If upper GI source not identified"}
-      - {test: "CT_angiography_abdomen_pelvis", urgency: "stat", probability: 0.10,
-         note: "If massive bleeding with hemodynamic instability"}
     supportive:
       - {type: "IV_fluid", drug_id: normal_saline, detail: "NS or LR 500-1000mL bolus, then 125-250mL/h"}
       - {type: "NPO", detail: "Nothing by mouth pending endoscopy"}
@@ -130,50 +123,6 @@ order_protocols:
       - {test: "BUN", frequency: "daily"}
       - {test: "Creatinine", frequency: "daily"}
       - {test: "PT_INR", frequency: "daily", condition: "if on anticoagulant or coagulopathy"}
-    vitals:
-      stable: "q4h"
-      unstable: "q1h"
-      note: "Include orthostatic vitals when able to stand"
-    stool:
-      - {test: "Stool_color_and_consistency", frequency: "each_bowel_movement"}
-
-  trigger_orders:
-    hb_drop_2_from_baseline:
-      condition: "Hb drop >= 2 g/dL from admission"
-      actions:
-        - {type: "lab", test: "Hb_stat"}
-        - {type: "lab", test: "Type_and_crossmatch_recheck"}
-        - {type: "transfusion", action: "transfuse_pRBC"}
-        - {type: "evaluate", action: "consider_repeat_endoscopy_or_interventional_radiology"}
-    hemodynamic_instability:
-      condition: "SBP < 90 or HR > 110 despite resuscitation"
-      actions:
-        - {type: "fluid", action: "aggressive_IV_resuscitation"}
-        - {type: "transfusion", action: "transfuse_pRBC_and_FFP"}
-        - {type: "imaging", test: "CT_angiography_abdomen_pelvis"}
-        - {type: "evaluate", action: "consider_ICU_transfer"}
-    rebleeding:
-      condition: "Recurrent hematemesis or melena with Hb drop after initial stabilization"
-      actions:
-        - {type: "procedure", test: "Repeat_endoscopy"}
-        - {type: "evaluate", action: "consider_interventional_radiology_embolization"}
-        - {type: "evaluate", action: "consider_surgical_consult"}
-
-  discharge_criteria:
-    japan:
-      - "No evidence of active bleeding for >= 72 hours"
-      - "Hb stable (< 0.5 g/dL drop over 24h) for 48 hours"
-      - "Tolerating oral diet for 24 hours"
-      - "Hemodynamically stable off IV fluids"
-      - "PT-INR corrected (if applicable)"
-      - "Endoscopic hemostasis confirmed successful"
-      - "ADL independent or with available support"
-    us:
-      - "No evidence of active bleeding for >= 24 hours"
-      - "Hb stable for 24 hours"
-      - "Tolerating oral PPI and diet"
-      - "Hemodynamically stable"
-      - "Follow-up arranged within 7 days"
 
 # ============================================================
 # LIKELIHOOD RATIO TABLE
@@ -427,10 +376,6 @@ course_archetypes:
       day_2:
         add_transfusion: {detail: "pRBC 4 units, FFP 2 units (massive transfusion protocol)"}
         action: "interventional_radiology_embolization"
-    triggers:
-      - day: 2
-        condition: "anemia_level > 0.7 and perfusion_status < 0.4"
-        actions: ["interventional_radiology", "consider_surgery"]
 
   gradual_deterioration:
     probability: 0.07
@@ -453,10 +398,6 @@ course_archetypes:
       day_5:
         action: "icu_transfer"
         add_transfusion: {detail: "massive_transfusion_protocol"}
-    triggers:
-      - day: 5
-        condition: "perfusion_status < 0.35"
-        actions: ["icu_transfer", "interventional_radiology_or_surgery"]
 
   sudden_deterioration:
     probability: 0.03
@@ -481,10 +422,6 @@ course_archetypes:
           us:
             - {drug_id: norepinephrine, dose: "0.05ug/kg/min IV drip"}
         action_2: "intubation_evaluation"
-    triggers:
-      - day: 1
-        condition: "perfusion_status < 0.3"
-        actions: ["icu_transfer", "massive_transfusion", "emergency_endoscopy", "intubation_evaluation"]
 
 # Archetype selection modifiers (patient profile dependent)
 archetype_modifiers:
@@ -852,3 +789,81 @@ planned:
       mean_units_prbc_transfused: 2.8
       mean_age_admitted: 65
       male_ratio: 0.58
+
+  # Order-protocol rules that no code evaluates yet (Issue #4484): the monitoring
+  # and admission items beyond the placed labs, imaging and supportive orders, the
+  # trigger orders and the free-text discharge criteria.
+  order_protocols:
+    admission_orders:
+      procedures:
+        - {test: "Upper_endoscopy_EGD", urgency: "urgent", probability: 0.80,
+           note: "Within 24h for non-variceal; within 12h for variceal"}
+        - {test: "Colonoscopy", urgency: "semi_urgent", probability: 0.30,
+           note: "If upper GI source not identified"}
+        - {test: "CT_angiography_abdomen_pelvis", urgency: "stat", probability: 0.10,
+           note: "If massive bleeding with hemodynamic instability"}
+
+    daily_monitoring:
+      vitals:
+        stable: "q4h"
+        unstable: "q1h"
+        note: "Include orthostatic vitals when able to stand"
+      stool:
+        - {test: "Stool_color_and_consistency", frequency: "each_bowel_movement"}
+
+    trigger_orders:
+      hb_drop_2_from_baseline:
+        condition: "Hb drop >= 2 g/dL from admission"
+        actions:
+          - {type: "lab", test: "Hb_stat"}
+          - {type: "lab", test: "Type_and_crossmatch_recheck"}
+          - {type: "transfusion", action: "transfuse_pRBC"}
+          - {type: "evaluate", action: "consider_repeat_endoscopy_or_interventional_radiology"}
+      hemodynamic_instability:
+        condition: "SBP < 90 or HR > 110 despite resuscitation"
+        actions:
+          - {type: "fluid", action: "aggressive_IV_resuscitation"}
+          - {type: "transfusion", action: "transfuse_pRBC_and_FFP"}
+          - {type: "imaging", test: "CT_angiography_abdomen_pelvis"}
+          - {type: "evaluate", action: "consider_ICU_transfer"}
+      rebleeding:
+        condition: "Recurrent hematemesis or melena with Hb drop after initial stabilization"
+        actions:
+          - {type: "procedure", test: "Repeat_endoscopy"}
+          - {type: "evaluate", action: "consider_interventional_radiology_embolization"}
+          - {type: "evaluate", action: "consider_surgical_consult"}
+
+    discharge_criteria:
+      japan:
+        - "No evidence of active bleeding for >= 72 hours"
+        - "Hb stable (< 0.5 g/dL drop over 24h) for 48 hours"
+        - "Tolerating oral diet for 24 hours"
+        - "Hemodynamically stable off IV fluids"
+        - "PT-INR corrected (if applicable)"
+        - "Endoscopic hemostasis confirmed successful"
+        - "ADL independent or with available support"
+      us:
+        - "No evidence of active bleeding for >= 24 hours"
+        - "Hb stable for 24 hours"
+        - "Tolerating oral PPI and diet"
+        - "Hemodynamically stable"
+        - "Follow-up arranged within 7 days"
+
+  # Course-archetype triggers (day, condition, actions) that no code evaluates yet
+  # (Issue #4484).
+  course_archetypes:
+    treatment_resistant:
+      triggers:
+        - day: 2
+          condition: "anemia_level > 0.7 and perfusion_status < 0.4"
+          actions: ["interventional_radiology", "consider_surgery"]
+    gradual_deterioration:
+      triggers:
+        - day: 5
+          condition: "perfusion_status < 0.35"
+          actions: ["icu_transfer", "interventional_radiology_or_surgery"]
+    sudden_deterioration:
+      triggers:
+        - day: 1
+          condition: "perfusion_status < 0.3"
+          actions: ["icu_transfer", "massive_transfusion", "emergency_endoscopy", "intubation_evaluation"]

@@ -178,58 +178,6 @@ order_protocols:
       - {test: "Na", frequency: "daily"}
       - {test: "CO2", frequency: "daily"}
       - {test: "Phosphate", frequency: "daily"}
-    vitals:
-      stable: "q4h"
-      unstable: "q1h"
-    fluid_balance:
-      - {task: "strict_intake_output", frequency: "q1h"}
-      - {task: "daily_weight", frequency: "daily"}
-
-  trigger_orders:
-    hyperkalemia:
-      condition: "K > 5.5 mEq/L"
-      actions:
-        - {type: "lab", test: "ECG_12lead"}
-        - {type: "medication", action: "calcium_gluconate_IV_if_ecg_changes"}
-        - {type: "medication", action: "insulin_dextrose_for_K_shift"}
-        - {type: "medication", action: "sodium_polystyrene_or_patiromer"}
-        - {type: "evaluate", action: "consider_emergent_dialysis"}
-    metabolic_acidosis:
-      condition: "pH < 7.2 or CO2 < 15"
-      actions:
-        - {type: "lab", test: "ABG"}
-        - {type: "medication", action: "sodium_bicarbonate_IV_if_pH_below_7.1"}
-        - {type: "evaluate", action: "consider_emergent_dialysis"}
-    fluid_overload:
-      condition: "pulmonary_edema or SpO2 < 92%"
-      actions:
-        - {type: "imaging", test: "Chest_Xray"}
-        - {type: "medication", action: "furosemide_IV_high_dose"}
-        - {type: "evaluate", action: "consider_emergent_dialysis"}
-    no_improvement_48h:
-      condition: "creatinine still rising at 48h"
-      actions:
-        - {type: "lab", test: "Urinalysis_with_microscopy"}
-        - {type: "lab", test: "complement_C3_C4"}
-        - {type: "lab", test: "ANCA"}
-        - {type: "lab", test: "anti_GBM"}
-        - {type: "consult", target: "nephrology"}
-        - {type: "evaluate", action: "consider_renal_biopsy"}
-
-  discharge_criteria:
-    japan:
-      - "Creatinine trending toward baseline or stable"
-      - "K stable between 3.5-5.0 mEq/L"
-      - "No fluid overload (edema resolving, no pulmonary edema)"
-      - "Urine output > 0.5 mL/kg/h"
-      - "Oral intake adequate"
-      - "Nephrology follow-up arranged"
-    us:
-      - "Creatinine trending toward baseline"
-      - "Electrolytes stable"
-      - "No indication for dialysis"
-      - "Clinically stable"
-      - "Outpatient follow-up within 7 days"
 
 # ============================================================
 # DIAGNOSTIC SECTION
@@ -499,10 +447,6 @@ course_archetypes:
         start:
           japan: [{procedure: "Hemodialysis", detail: "3-4h, 3x/week"}]
           us: [{procedure: "Hemodialysis", detail: "3-4h or CRRT if ICU"}]
-    triggers:
-      - day: 3
-        condition: "K > 6.0 or pH < 7.1 or pulmonary_edema"
-        actions: ["emergent_dialysis"]
 
   gradual_deterioration:
     probability: 0.08
@@ -523,10 +467,6 @@ course_archetypes:
           japan: [{procedure: "CRRT", detail: "continuous 24h"}]
           us: [{procedure: "CRRT", detail: "continuous 24h"}]
         action: "icu_transfer"
-    triggers:
-      - day: 3
-        condition: "perfusion_status < 0.4 and renal_function < 0.3"
-        actions: ["icu_transfer", "CRRT"]
 
   sudden_deterioration:
     probability: 0.05
@@ -548,10 +488,6 @@ course_archetypes:
             - {drug_id: calcium_gluconate, dose: "1g IV stat"}
             - {procedure: "Emergent_hemodialysis", detail: "stat"}
         action: "icu_transfer"
-    triggers:
-      - day: 2
-        condition: "K > 6.5 or pH < 7.0"
-        actions: ["icu_transfer", "emergent_dialysis", "calcium_gluconate"]
 
 archetype_modifiers:
   - condition: "CKD"
@@ -887,3 +823,80 @@ planned:
       progression_to_ckd_rate: 0.20
       mean_age_admitted: 68
       male_ratio: 0.55
+
+  # Order-protocol rules that no code evaluates yet (Issue #4484): the monitoring
+  # and admission items beyond the placed labs, imaging and supportive orders, the
+  # trigger orders and the free-text discharge criteria.
+  order_protocols:
+    daily_monitoring:
+      vitals:
+        stable: "q4h"
+        unstable: "q1h"
+      fluid_balance:
+        - {task: "strict_intake_output", frequency: "q1h"}
+        - {task: "daily_weight", frequency: "daily"}
+
+    trigger_orders:
+      hyperkalemia:
+        condition: "K > 5.5 mEq/L"
+        actions:
+          - {type: "lab", test: "ECG_12lead"}
+          - {type: "medication", action: "calcium_gluconate_IV_if_ecg_changes"}
+          - {type: "medication", action: "insulin_dextrose_for_K_shift"}
+          - {type: "medication", action: "sodium_polystyrene_or_patiromer"}
+          - {type: "evaluate", action: "consider_emergent_dialysis"}
+      metabolic_acidosis:
+        condition: "pH < 7.2 or CO2 < 15"
+        actions:
+          - {type: "lab", test: "ABG"}
+          - {type: "medication", action: "sodium_bicarbonate_IV_if_pH_below_7.1"}
+          - {type: "evaluate", action: "consider_emergent_dialysis"}
+      fluid_overload:
+        condition: "pulmonary_edema or SpO2 < 92%"
+        actions:
+          - {type: "imaging", test: "Chest_Xray"}
+          - {type: "medication", action: "furosemide_IV_high_dose"}
+          - {type: "evaluate", action: "consider_emergent_dialysis"}
+      no_improvement_48h:
+        condition: "creatinine still rising at 48h"
+        actions:
+          - {type: "lab", test: "Urinalysis_with_microscopy"}
+          - {type: "lab", test: "complement_C3_C4"}
+          - {type: "lab", test: "ANCA"}
+          - {type: "lab", test: "anti_GBM"}
+          - {type: "consult", target: "nephrology"}
+          - {type: "evaluate", action: "consider_renal_biopsy"}
+
+    discharge_criteria:
+      japan:
+        - "Creatinine trending toward baseline or stable"
+        - "K stable between 3.5-5.0 mEq/L"
+        - "No fluid overload (edema resolving, no pulmonary edema)"
+        - "Urine output > 0.5 mL/kg/h"
+        - "Oral intake adequate"
+        - "Nephrology follow-up arranged"
+      us:
+        - "Creatinine trending toward baseline"
+        - "Electrolytes stable"
+        - "No indication for dialysis"
+        - "Clinically stable"
+        - "Outpatient follow-up within 7 days"
+
+  # Course-archetype triggers (day, condition, actions) that no code evaluates yet
+  # (Issue #4484).
+  course_archetypes:
+    treatment_resistant:
+      triggers:
+        - day: 3
+          condition: "K > 6.0 or pH < 7.1 or pulmonary_edema"
+          actions: ["emergent_dialysis"]
+    gradual_deterioration:
+      triggers:
+        - day: 3
+          condition: "perfusion_status < 0.4 and renal_function < 0.3"
+          actions: ["icu_transfer", "CRRT"]
+    sudden_deterioration:
+      triggers:
+        - day: 2
+          condition: "K > 6.5 or pH < 7.0"
+          actions: ["icu_transfer", "emergent_dialysis", "calcium_gluconate"]

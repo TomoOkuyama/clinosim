@@ -259,19 +259,6 @@ order_protocols:
       - {test: "CRP", frequency: "daily"}
       - {test: "Hb", frequency: "q6-8h first 48h"}
       - {test: "Creatinine", frequency: "daily"}
-    vitals:
-      stable: "q2h"
-      icu: "continuous"
-  discharge_criteria:
-    japan:
-      - "Hemodynamically stable"
-      - "Pain controlled on oral analgesics"
-      - "Mobility plan / brace in place"
-      - "Rehab plan established"
-    us:
-      - "Hemodynamically stable"
-      - "Pain controlled on oral meds"
-      - "Safe discharge destination"
 
 drugs:
   first_line:
@@ -441,3 +428,23 @@ planned:
       surgical_site_infection_rate: 0.04
       mean_age_admitted: 42
       female_ratio: 0.15
+
+  # Order-protocol rules that no code evaluates yet (Issue #4484): the monitoring
+  # and admission items beyond the placed labs, imaging and supportive orders, the
+  # trigger orders and the free-text discharge criteria.
+  order_protocols:
+    daily_monitoring:
+      vitals:
+        stable: "q2h"
+        icu: "continuous"
+
+    discharge_criteria:
+      japan:
+        - "Hemodynamically stable"
+        - "Pain controlled on oral analgesics"
+        - "Mobility plan / brace in place"
+        - "Rehab plan established"
+      us:
+        - "Hemodynamically stable"
+        - "Pain controlled on oral meds"
+        - "Safe discharge destination"
