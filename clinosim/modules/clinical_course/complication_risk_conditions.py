@@ -14,8 +14,9 @@ in this order:
    physiology state variable;
 3. :data:`STATE_ALIASES`, :data:`CONTEXT_RESOLVED`, :data:`PATIENT_CONDITIONS`,
    ``malnutrition`` / ``baseline_malnutrition``;
-4. the patient-level vocabulary of ``clinosim.modules.disease.severity``
-   (``obesity``, ``smoking_current``, ``multiple_comorbidities``, ...);
+4. the patient-level vocabulary shared with the severity and archetype
+   modifiers (``modifier_conditions.PERSON_CONDITIONS``: ``obesity``,
+   ``smoking_current``, ``multiple_comorbidities``, ...);
 5. :data:`CONTEXT_CONDITIONS`, registered as ``planned``: names that need stay
    or scenario context the complication evaluator does not have yet (drug
    exposure, devices, procedures, imaging findings, disease sub-types). They
@@ -34,6 +35,7 @@ from typing import Any, NamedTuple
 
 from clinosim.codes.drugs import drug_classes, medication_matches
 from clinosim.codes.valuesets import has_condition, patient_condition_names
+from clinosim.modules.clinical_course.modifier_conditions import PERSON_CONDITIONS, evaluate_person_condition
 from clinosim.modules.clinical_course.predicates import (
     PLANNED,
     Comparison,
@@ -41,8 +43,6 @@ from clinosim.modules.clinical_course.predicates import (
     compare,
     parse_comparison,
 )
-from clinosim.modules.disease.severity import EVALUABLE_CONDITIONS as PERSON_CONDITIONS
-from clinosim.modules.disease.severity import evaluate_condition
 
 PATIENT_CONDITIONS: frozenset[str] = patient_condition_names()
 """Condition names resolved from the patient's chronic problem list: the
@@ -349,7 +349,7 @@ PROFILE_SUSCEPTIBILITIES: tuple[str, ...] = ("delirium_susceptibility", "dvt_sus
 
 
 def _person_view(patient: Any) -> Any:
-    """``severity.evaluate_condition`` expects ICD strings in ``chronic_conditions``;
+    """``modifier_conditions.evaluate_person_condition`` expects ICD strings in ``chronic_conditions``;
     inpatient patients carry ``ChronicCondition`` objects."""
     return SimpleNamespace(
         age=getattr(patient, "age", 0),
@@ -436,6 +436,8 @@ def build_risk_factor_registry(state_vars: frozenset[str]) -> PredicateRegistry[
         ["malnutrition", "baseline_malnutrition"],
         lambda _n: lambda f: 0 < float(getattr(f.patient, "bmi", 0.0) or 0.0) < MALNUTRITION_BMI_MAX,
     )
-    registry.add_names("person", PERSON_CONDITIONS, lambda n: lambda f: evaluate_condition(n, _person_view(f.patient)))
+    registry.add_names(
+        "person", PERSON_CONDITIONS, lambda n: lambda f: evaluate_person_condition(n, _person_view(f.patient))
+    )
     registry.add_names(PLANNED, CONTEXT_CONDITIONS, lambda _n: lambda _f: False)
     return registry

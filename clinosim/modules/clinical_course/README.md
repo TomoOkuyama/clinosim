@@ -73,12 +73,18 @@ from clinosim.modules.clinical_course.engine import (
     RISK_FACTOR_PREDICATES,          # PredicateRegistry — the risk-factor vocabulary in resolution order (Issue #4488)
     planned_risk_factor_report,      # () -> dict[str, int] — planned (always-False) names and their YAML entry counts
     validate_course_archetypes,      # (disease_id, course_archetypes) -> None — fail-loud check of the `course_archetypes[].trajectory[]` state-variable keys (called by the disease protocol at load)
-    validate_archetype_modifiers,    # (disease_id, modifiers, archetype_names) -> None — fail-loud check of a disease's `archetype_modifiers`
+    validate_archetype_modifiers,    # (disease_id, modifiers, archetype_names, *, source="") -> None — fail-loud check of a disease's `archetype_modifiers`, naming file and key path
     FALLBACK_PROBABILITIES,          # dict[str, float] — generic severity-archetype probabilities (reference_data/fallback_archetypes.yaml)
 )
 from clinosim.modules.clinical_course.complication_risk_conditions import (
     ComplicationContext,             # stay context (drugs / devices / procedures) for context risk factors
     DRUG_CLASSES,
+)
+from clinosim.modules.clinical_course.modifier_conditions import (
+    SEVERITY_MODIFIER_PREDICATES,    # PredicateRegistry — the severity-modifier vocabulary (facts: a person record; Issue #4489)
+    ARCHETYPE_MODIFIER_PREDICATES,   # PredicateRegistry — the archetype-modifier vocabulary (facts: ArchetypeFacts(profile, patient))
+    PERSON_CONDITIONS,               # frozenset[str] — the patient-level names that evaluate on a person record
+    evaluate_person_condition,       # (condition, person) -> bool — planned and unknown names are False
 )
 from clinosim.modules.clinical_course.complications import (
     SOURCES,                         # the accepted `source` values of a complication entry
@@ -222,8 +228,6 @@ When the kind's actions carry over to the discharge prescription (a drug continu
 - `clinosim.modules.clinical_course.complication_risk_conditions` —
   complication risk-factor vocabulary + `ComplicationContext`
   (Issue #2093).
-- `clinosim.modules.disease.severity` — `EVALUABLE_CONDITIONS` /
-  `evaluate_condition` (patient-level risk-factor vocabulary).
 - `clinosim.modules.physiology.engine` — `canonical_state_vars`.
 - `clinosim.types.clinical` — `StateChangeDirective`.
 - `clinosim.types.patient` — `PatientPhysiologicalProfile`.
@@ -233,7 +237,6 @@ When the kind's actions carry over to the discharge prescription (a drug continu
   (lazy import in `complication_dx._table()`, to check that a
   `protocol_codes` entry names a protocol that declares the token).
 - `numpy` — `np.random.Generator`; `yaml`.
-- `clinosim.modules.disease` — also `KNOWN_MODIFIER_CONDITIONS` (lazy, in-function import).
 - `clinosim.modules.disease.reference_ids` — `disease_yaml_path` (lazy import in `complication_entry.validate_complication_entries`, to name the file of a rejected block).
 - `clinosim.modules.clinical_course.complication_actions` (Issue #4145) — `clinosim.codes.drugs` (`drug_classes`, `drug_key`, `all_drug_ids`), `clinosim.codes.valuesets` (`has_condition`, lazy), `clinosim.fired_counters` (`count`), `clinosim.modules._shared` (`COMPLICATION_TREATMENT_ORDER_ID_MARKER`), `clinosim.modules.order.stop_marker` (`STOP_REASON_COMPLICATION_HOLD`, `STOP_REASON_COMPLICATION_STOP`, `is_complication_hold`, `is_stop_marker`, `stopped_drug`), `clinosim.modules.drug_safety` (`active_medications`, Issue #4191), `clinosim.modules.order.absolute_dose` (`is_continuous_infusion`, lazy), `clinosim.modules.disease.protocol` (`load_disease_protocol`, lazy), `clinosim.locale.i18n` (`t`, lazy), `clinosim.types.encounter` (`Order`), `clinosim.types.drug_safety` (`SafetySkipEntry`, `SafetyVerdict`, lazy).
 - `clinosim.modules.clinical_course.discharge_criteria` (Issue #4142) — `clinosim.modules.critical_care.discharge_holds` (`ventilation_blocks_release`, `ventilation_keeps_at_ceiling`, `vasoactive_support_blocks_release`, `vasoactive_support_keeps_at_ceiling`), `clinosim.modules.observation.ventricular_rate` (`ventricular_rate_blocks_release`, `ventricular_rate_keeps_at_ceiling`), `clinosim.modules.renal.aki_response` (`AkiCourse`, `findings_unresolved_blocks_release`, `findings_unresolved_keeps_at_ceiling`), `clinosim.types.encounter` (`OrderResult`, `VitalSignRecord`).
@@ -301,6 +304,17 @@ When the kind's actions carry over to the discharge prescription (a drug continu
   `build_risk_factor_registry` registers them in the resolution order and the
   engine holds it as `RISK_FACTOR_PREDICATES`; `CONTEXT_CONDITIONS` are its
   `planned` entries, counted by `planned_risk_factor_report`.
+- **Severity- and archetype-modifier vocabularies**
+  ([`modifier_conditions.py`](modifier_conditions.py), Issue #4489): the
+  condition names of `severity.modifiers` and `archetype_modifiers` are the
+  registries `SEVERITY_MODIFIER_PREDICATES` (the patient-level names, the
+  patient value sets, and `RESERVED_INTRINSIC_CONDITIONS` as `planned`) and
+  `ARCHETYPE_MODIFIER_PREDICATES` (the comparison on `age`,
+  `immune_reactivity`, `treatment_sensitivity`; the same form on
+  `prior_dka_episodes` / `prior_abdominal_surgery` as `planned`; the
+  patient-level names; `ARCHETYPE_RESERVED_CONDITIONS` as `planned`).
+  `clinosim.modules.disease.severity` evaluates its modifiers through this
+  module; the risk-factor registry reuses `PERSON_CONDITIONS`.
 - **Load-time validators** (`validate_course_archetypes`,
   `validate_archetype_modifiers`, `validate_complication_risk_factors`,
   called from `clinosim/modules/disease/protocol.py`) fail loud when a
@@ -325,6 +339,7 @@ clinosim/modules/clinical_course/
   _clinical_course_thresholds.py     residual threshold constants (Issue #637)
   complication_risk_conditions.py   complication risk-factor vocabulary + ComplicationContext (Issue #2093)
   predicates.py                      named-predicate registry + comparison parser for condition vocabularies (Issue #4488)
+  modifier_conditions.py             severity-modifier and archetype-modifier vocabularies on the registry (Issue #4489)
   complications.py       complication-event schema helpers (moved from simulator/, Issue #3991)
   complication_labels.py             complication_label: the display label of a complication token (Issue #3992)
   complication_entry.py              ComplicationEntry: the model of one complication block of a disease protocol (Issue #4138)

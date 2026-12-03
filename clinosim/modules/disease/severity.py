@@ -12,8 +12,15 @@ from typing import Any
 
 import numpy as np
 
-from clinosim.codes.valuesets import has_condition, patient_condition_names
+from clinosim.fired_counters import count
 from clinosim.modules._shared import normalize_probabilities
+from clinosim.modules.clinical_course.modifier_conditions import (
+    PERSON_CONDITIONS,
+    SEVERITY_MODIFIER_PREDICATES,
+    evaluate_person_condition,
+)
+from clinosim.modules.clinical_course.predicates import PLANNED
+from clinosim.modules.disease.reference_ids import disease_yaml_path
 
 SEVERITY_CATEGORIES: tuple[str, str, str] = ("mild", "moderate", "severe")
 
@@ -35,65 +42,17 @@ def category_from_score(score: float) -> str:
     return "mild"
 
 
-# --- Modifier-condition vocabulary (enumerated from the 30 disease YAMLs) ---
-# Named patient conditions (diabetes, CKD, dementia, immunosuppressed, ...) are
-# the internal value sets in ``clinosim/codes/data/valuesets.yaml``, shared with
-# the complication risk factors (Issues #2280, #2285).
-_PATIENT_CONDITIONS: frozenset[str] = patient_condition_names()
+# --- Modifier-condition vocabulary (Issue #4489) ---
+# The names are entries of the severity-modifier registry of the clinical-course
+# module (``clinical_course/modifier_conditions.py``), shared with the archetype
+# modifiers and the complication risk factors. The sets below are derived from it
+# and kept for their importers.
+EVALUABLE_CONDITIONS: frozenset[str] = PERSON_CONDITIONS
+"""Modifier conditions evaluated on the person record (patient value sets, age, BMI, smoking, comorbidity count)."""
 
-_AGE_OVER: dict[str, int] = {
-    "age_over_65": 65,
-    "age_over_75": 75,
-    "age_over_80": 80,
-    "age_over_85": 85,
-}
-
-# Conditions that map to a real PersonRecord attribute and are evaluated this chain.
-EVALUABLE_CONDITIONS: frozenset[str] = frozenset(
-    set(_PATIENT_CONDITIONS)
-    | set(_AGE_OVER)
-    | {"age_under_5", "obesity", "obesity_bmi_over_30", "smoking_current", "multiple_comorbidities"}
-)
-
-# Disease sub-type / scenario-specific conditions not derivable from PersonRecord.
-# KNOWN (validation does not raise) but always evaluate False this chain. Reserved
-# for the deferred scenario-flag mechanism (see TODO / registry FP-SEV-MODEL follow-up).
-RESERVED_INTRINSIC_CONDITIONS: frozenset[str] = frozenset(
-    {
-        "anterior_wall_MI",
-        "saddle_embolus",
-        "iliofemoral_location",
-        "bilateral_dvt",
-        "phlegmasia_signs",
-        "intraventricular_hemorrhage",
-        "acalculous",
-        "gcs_below_8",
-        "APACHE_II_above_8",
-        "FEV1_below_30",
-        "hypercapnia_baseline",
-        "first_presentation_T1DM",
-        "delayed_presentation",
-        "coagulopathy",
-        "multiple_levels",
-        "neurological_deficit",
-        "hernia_incarcerated",
-        "WPW_syndrome",
-        "sepsis",
-        "prior_abdominal_surgery",
-        "urinary_obstruction",
-        "urinary_catheter",
-        "symptom_duration_over_48h",
-        "symptom_duration_over_72h",
-        "anticoagulant_use",
-        "chronic_steroid_use",
-        "home_oxygen_use",
-        "pregnancy",
-        "medication_noncompliance",
-        "poor_functional_status",
-        "prior_icu_admission",
-        "prior_icu_for_asthma",
-    }
-)
+RESERVED_INTRINSIC_CONDITIONS: frozenset[str] = SEVERITY_MODIFIER_PREDICATES.names_of_kind(PLANNED)
+"""Disease sub-type / scenario conditions not derivable from the person record:
+known (validation does not raise) but always False (``planned`` registry entries)."""
 
 KNOWN_MODIFIER_CONDITIONS: frozenset[str] = EVALUABLE_CONDITIONS | RESERVED_INTRINSIC_CONDITIONS
 
@@ -101,21 +60,22 @@ KNOWN_MODIFIER_CONDITIONS: frozenset[str] = EVALUABLE_CONDITIONS | RESERVED_INTR
 def evaluate_condition(condition: str, person: object) -> bool:
     """True iff a modifier condition is active for this person.
 
-    Reserved-intrinsic and unknown conditions return False (not fired this chain).
+    A lookup in ``SEVERITY_MODIFIER_PREDICATES``; ``planned`` and unknown
+    conditions return False.
     """
-    if condition in _AGE_OVER:
-        return int(getattr(person, "age", 0)) >= _AGE_OVER[condition]
-    if condition == "age_under_5":
-        return int(getattr(person, "age", 999)) < 5
-    if condition in ("obesity", "obesity_bmi_over_30"):
-        return float(getattr(person, "bmi", 0.0)) >= 30.0
-    if condition == "smoking_current":
-        return getattr(person, "smoking_status", "never") == "current"
-    if condition == "multiple_comorbidities":
-        return len(getattr(person, "chronic_conditions", []) or []) >= 3
-    if condition in _PATIENT_CONDITIONS:
-        return has_condition(person, condition)
-    return False
+    return evaluate_person_condition(condition, person)
+
+
+def _modifier_holds(condition: str, person: object) -> bool:
+    """``evaluate_condition`` for a modifier of a disease's severity block, with the
+    fired counters ``severity.modifier.<kind>`` (evaluated) and ``.<kind>.holds`` (True)."""
+    predicate = SEVERITY_MODIFIER_PREDICATES.resolve(condition)
+    if predicate is None:
+        return False
+    holds = bool(predicate.evaluate(person))
+    count(f"severity.modifier.{predicate.kind}")
+    count(f"severity.modifier.{predicate.kind}.holds", when=holds)
+    return holds
 
 
 def _apply_modifiers(dist: dict[str, float], modifiers: list[dict[str, Any]], person: object) -> dict[str, float]:
@@ -123,7 +83,7 @@ def _apply_modifiers(dist: dict[str, float], modifiers: list[dict[str, Any]], pe
     out = dict(dist)
     for mod in modifiers or []:
         cond = mod.get("condition", "")
-        if not evaluate_condition(cond, person):
+        if not _modifier_holds(cond, person):
             continue
         for cat in SEVERITY_CATEGORIES:
             mult = mod.get(f"{cat}_multiplier")
@@ -174,12 +134,16 @@ def sample_severity(protocol: object, person: object, rng: np.random.Generator) 
     return category, float(rng.uniform(lo, hi))
 
 
-def _validate_severity_block(disease_id: str, severity: dict[str, Any], minimum_severity: str | None) -> None:
+def _validate_severity_block(
+    disease_id: str, severity: dict[str, Any], minimum_severity: str | None, *, source: str = ""
+) -> None:
     """Fail-loud validation of a disease-YAML severity block at load time.
 
     Guards the silent-no-op class: a malformed distribution, a typo'd modifier
     condition, a bad minimum, or a non-positive multiplier all raise rather than
-    silently degrading to a wrong-but-plausible severity draw.
+    silently degrading to a wrong-but-plausible severity draw. An unknown
+    condition names the file (``source``, default the disease's reference YAML)
+    and the key path ``severity.modifiers[i].condition``.
     """
     dist = (severity or {}).get("distribution", {})
     missing = [c for c in SEVERITY_CATEGORIES if c not in dist]
@@ -192,12 +156,14 @@ def _validate_severity_block(disease_id: str, severity: dict[str, Any], minimum_
         raise ValueError(f"{disease_id}: severity.distribution sums to 0")
     if minimum_severity is not None and minimum_severity not in SEVERITY_CATEGORIES:
         raise ValueError(f"{disease_id}: minimum_severity {minimum_severity!r} not a category")
-    for mod in severity.get("modifiers", []) or []:
+    for i, mod in enumerate(severity.get("modifiers", []) or []):
         cond = mod.get("condition", "")
-        if cond not in KNOWN_MODIFIER_CONDITIONS:
+        if SEVERITY_MODIFIER_PREDICATES.resolve(cond) is None:
+            where = source or disease_yaml_path(disease_id).name
             raise ValueError(
-                f"{disease_id}: unknown severity modifier condition {cond!r} "
-                f"(add to EVALUABLE_CONDITIONS or RESERVED_INTRINSIC_CONDITIONS)"
+                f"{where}: severity.modifiers[{i}].condition: unknown severity modifier condition {cond!r} "
+                f"(register it in clinical_course/modifier_conditions.py, as planned when it cannot be "
+                f"evaluated yet)"
             )
         for cat in SEVERITY_CATEGORIES:
             mult = mod.get(f"{cat}_multiplier")

@@ -230,7 +230,12 @@ any schema or validation failure.
     tokens intentionally left to the caller
     (e.g. `anterior_wall_MI`); `KNOWN_MODIFIER_CONDITIONS =
     EVALUABLE_CONDITIONS | RESERVED_INTRINSIC_CONDITIONS`. YAML
-    modifier keys outside this union raise at load time.
+    modifier keys outside this union raise at load time, naming the
+    file and `severity.modifiers[i].condition`. Since Issue #4489 the
+    three sets are derived from the registry
+    `clinical_course.modifier_conditions.SEVERITY_MODIFIER_PREDICATES`
+    (the reserved names are its `planned` entries) and
+    `evaluate_condition` is a lookup in it.
 - **Acuity-tier canonical sets** (`acuity.py`, Issue #563):
   two overlapping `frozenset[str]` — presence of a disease id in
   one of these sets is a load-bearing clinical fact. Adding /
@@ -294,7 +299,7 @@ what it needs directly.
 | Simulator helpers | [`clinosim/simulator/helpers.py`](../../simulator/helpers.py) | Backward-compat re-export of `disease.localization` helpers + `load_all_disease_protocols` (Issue #544). |
 | Population | [`clinosim/modules/population/engine.py`](../population/engine.py) | `sample_severity` for the hospitalization gate. |
 | Drug safety | [`clinosim/modules/drug_safety/engine.py`](../drug_safety/engine.py) | `alternatives_by_indication` for `suggest_alternative`. |
-| Clinical course / procedure | [`clinosim/modules/clinical_course/engine.py`](../clinical_course/engine.py), [`clinosim/modules/procedure/engine.py`](../procedure/engine.py) | Modifier-condition vocabulary (`EVALUABLE_CONDITIONS`, `KNOWN_MODIFIER_CONDITIONS`). |
+| Clinical course / procedure | [`clinosim/modules/clinical_course/engine.py`](../clinical_course/engine.py), [`clinosim/modules/procedure/engine.py`](../procedure/engine.py) | Modifier-condition vocabulary: since Issue #4489 it lives in `clinical_course/modifier_conditions.py`, which `severity.py` imports. |
 | Narrative | [`clinosim/modules/document/narrative/{passes,template_generator}.py`](../document/narrative/) | Reads `DiseaseProtocol.narrative` templates + `HpiTemplate` + `DischargeInstructions`. |
 
 ## Testing

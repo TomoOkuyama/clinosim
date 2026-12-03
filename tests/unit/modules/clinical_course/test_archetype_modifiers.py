@@ -5,10 +5,12 @@ from types import SimpleNamespace
 import pytest
 
 from clinosim.modules.clinical_course.engine import (
-    ARCHETYPE_EXPRESSION_VARS,
-    ARCHETYPE_RESERVED_CONDITIONS,
     _apply_archetype_modifiers,
     _eval_archetype_condition,
+)
+from clinosim.modules.clinical_course.modifier_conditions import (
+    ARCHETYPE_EXPRESSION_VARS,
+    ARCHETYPE_RESERVED_CONDITIONS,
 )
 
 pytestmark = pytest.mark.unit
