@@ -8,6 +8,9 @@ metadata:
   source: clinosim
 
 disease_id: asthma_exacerbation
+# Clinical properties read by core code (disease/traits.py, Issue #4499).
+traits:
+  respiratory_monitoring: true
 chief_complaint:
   en: "Severe wheezing, dyspnea, use of accessory muscles"
   ja: "重度喘鳴・呼吸困難・補助呼吸筋使用"

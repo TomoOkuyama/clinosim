@@ -8,6 +8,11 @@ metadata:
   source: clinosim
 
 disease_id: hemorrhagic_stroke
+# Clinical properties read by core code (disease/traits.py, Issue #4499).
+traits:
+  emergency_priority: true
+  critical_monitoring_days: true
+  neurological_hypoperfusion: true
 chief_complaint:
   en: "Sudden severe headache, vomiting, altered consciousness"
   ja: "突然の激しい頭痛・嘔吐・意識障害"

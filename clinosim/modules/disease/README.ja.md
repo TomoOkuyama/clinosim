@@ -231,8 +231,10 @@ schema / validation 失敗時に `ValueError` / Pydantic
     から導出し (予約名はその `planned` エントリ)、`evaluate_condition`
     はその lookup。
 - **Acuity 別 canonical 集合** (`acuity.py`, Issue #563):
-  重複を含む 2 つの `frozenset[str]` — 疾患 ID の集合参加は load-bearing
-  な臨床事実。追加 / 削除は data-quality PR (refactor ではない)。
+  重複を含む 2 つの読み取り専用集合。Issue #4499 以降はプロトコルの
+  `traits` (`emergency_priority`、`critical_monitoring_days`、`traits.py`)
+  から導出 — 疾患の trait は load-bearing な臨床事実。trait の設定 / 削除は
+  data-quality PR (refactor ではない)。
   以前の `subdural_hematoma` inconsistency
   (`EMERGENCY_PRIORITY_DISEASES` に居るが
   `CRITICAL_MONITORING_DISEASES` に居ない) が Issue #563 で捕捉された
@@ -264,7 +266,8 @@ clinosim/modules/disease/
   protocol.py                     DiseaseProtocol + child model + loader + 薬剤 validator
   severity.py                     重症度 category / range / sampler / modifier 評価
   protocol_blocks.py              入れ子の protocol block の型付きモデル、読み込み時に検証 (validate_blocks、Issue #4491-#4495)
-  acuity.py                       EMERGENCY_PRIORITY / CRITICAL_MONITORING 集合 (neuro-LOC 集合は observation.avpu._NEURO_DISEASES)
+  acuity.py                       EMERGENCY_PRIORITY / CRITICAL_MONITORING 集合 (trait から導出)
+  traits.py                       DiseaseTraits (コアのコードが読む `traits:` ブロック)、traits_of (Issue #4499)
   localization.py                 国 → YAML key + chief complaint + 部門 + target_los
   discharge_holds.py              退院時保留の薬のキー + 保留で退院処方から外れた在宅薬 (Issue #4243) + 保留した薬の再開規則 (Issue #4288)
   reference_data/
@@ -286,7 +289,7 @@ clinosim/modules/disease/
 | --- | --- | --- |
 | Simulator boot | [`clinosim/simulator/engine.py`](../../simulator/engine.py) | run あたり 1 回 `load_all_disease_protocols()` を load (`simulator/helpers.py` の再 export 経由で import)。 |
 | Inpatient encounter | [`clinosim/simulator/inpatient.py`](../../simulator/inpatient.py) | 入院発注 / 日次 trajectory / 薬剤プロトコル / target LOS のため `DiseaseProtocol` を read。acuity 別集合を参照して `Encounter.priority` と vitals サンプリング頻度を gate。 |
-| Emergency / daily loop / vitals | [`clinosim/simulator/{emergency,daily_loop,vitals_pipeline}.py`](../../simulator/) | ED の重症度 draw (`sample_severity_category`)、daily loop の `DiseaseProtocol` read、vitals 頻度用 `CRITICAL_MONITORING_DISEASES`。 |
+| Emergency / daily loop / vitals | [`clinosim/simulator/{emergency,daily_loop,vitals_pipeline}.py`](../../simulator/) | ED の重症度 draw (`sample_severity_category`)、daily loop の `DiseaseProtocol` read、vitals 頻度と持続 SpO2 用の trait `critical_monitoring_days` / `respiratory_monitoring` (`traits_of`)。 |
 | Discharge gate + rx | [`clinosim/simulator/{discharge_gate,discharge_rx}.py`](../../simulator/) | `DiseaseProtocol.outcome_benchmarks` (`thirty_day_readmission`) + `discharge_oral` 薬剤 block を使用。記述された自由記述の退院基準は `planned:` の下にあり読まれない (Issue #4484)。 |
 | Simulator helper | [`clinosim/simulator/helpers.py`](../../simulator/helpers.py) | `disease.localization` helper + `load_all_disease_protocols` の後方互換再 export (Issue #544)。 |
 | Population | [`clinosim/modules/population/engine.py`](../population/engine.py) | 入院 gate 用 `sample_severity`。 |

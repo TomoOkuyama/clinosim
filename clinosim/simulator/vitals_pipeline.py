@@ -25,16 +25,16 @@ Internal helpers (kept private to this module):
 The SpO2 → oxygen-therapy dispatcher ``o2_for``, ``o2_target`` and
 ``spo2_on_oxygen`` live in ``clinosim.modules.critical_care.oxygen_therapy``.
 
-Supporting sets:
+Disease traits (Issue #4499, ``clinosim.modules.disease.traits``):
 
-* ``_RESPIRATORY_DISEASES`` — disease ids that trigger continuous SpO2
-  monitoring on stable-severity patients. Different from
-  ``clinosim.modules.disease.acuity.CRITICAL_MONITORING_DISEASES``
-  (which is the priority-code / q1-2h set) — the two intentionally
+* ``respiratory_monitoring`` — continuous SpO2 monitoring on
+  stable-severity patients. Different from ``critical_monitoring_days``
+  (the q1-2h set, aligned with the priority code) — the two intentionally
   diverge (see Issue #563 for the aligned pair vs this respiratory set).
 
-The AVPU consciousness-level inference (``avpu_from_state``) and the
-perfusion-based LOC disease set live in ``clinosim.modules.observation.avpu``;
+The AVPU consciousness-level inference (``avpu_from_state``, with the
+perfusion-based LOC rule of the ``neurological_hypoperfusion`` trait) lives in
+``clinosim.modules.observation.avpu``;
 disease-driven impairment itself comes from the ``consciousness_impairment``
 state axis (Issue #2058).
 """
@@ -50,7 +50,7 @@ from clinosim import determinism
 from clinosim.fired_counters import count
 from clinosim.modules.critical_care.oxygen_course import OxygenCourse, oxygen_course_rules, round_oxygen_flow
 from clinosim.modules.critical_care.oxygen_therapy import o2_for, o2_target, spo2_on_oxygen
-from clinosim.modules.disease.acuity import CRITICAL_MONITORING_DISEASES
+from clinosim.modules.disease.traits import traits_of
 from clinosim.modules.observation.avpu import avpu_from_state
 from clinosim.modules.observation.findings import has_finding
 from clinosim.modules.observation.fluid_balance import (
@@ -176,14 +176,6 @@ from clinosim.types.encounter import (
     VitalSignRecord,
 )
 from clinosim.types.patient import PatientProfile
-
-_RESPIRATORY_DISEASES = {
-    "bacterial_pneumonia",
-    "aspiration_pneumonia",
-    "copd_exacerbation",
-    "asthma_exacerbation",
-    "pulmonary_embolism",
-}
 
 
 def _barthel_items(raw: dict[str, tuple[float, int]], target: int) -> dict[str, int]:
@@ -524,13 +516,16 @@ def monitoring_tier(state: PhysiologicalState, disease_id: str, day: int) -> str
 
     Perfusion / inflammation thresholds and the early-day critical-disease list
     as before, plus the state axes (Issue #2092): consciousness V / P, room-air
-    hypoxemia, severe autonomic activation.
+    hypoxemia, severe autonomic activation. The early-day disease rule is the
+    protocol's ``traits.critical_monitoring_days`` (Issue #4499).
     """
+    critical_disease_day = traits_of(disease_id).critical_monitoring_days and day <= VITALS_CRITICAL_DAY_MAX
+    count("vitals.tier.critical_monitoring_disease", when=critical_disease_day)
     if (
         state.perfusion_status < VITALS_ACUITY_PERFUSION_CRITICAL_THRESHOLD
         or state.consciousness_impairment >= VITALS_ACUITY_CONSCIOUSNESS_CRITICAL
         or state.oxygenation_impairment >= VITALS_ACUITY_OXYGENATION_CRITICAL
-        or (disease_id in CRITICAL_MONITORING_DISEASES and day <= VITALS_CRITICAL_DAY_MAX)
+        or critical_disease_day
     ):
         return "critical"
     if (
@@ -575,11 +570,9 @@ def _generate_vitals(
     vitals: list[VitalSignRecord] = []
     tier = monitoring_tier(state, disease_id, day)
     is_unstable = tier == "unstable"
-    is_respiratory = (
-        disease_id in _RESPIRATORY_DISEASES
-        or disease_id == "heart_failure_exacerbation"
-        or state.oxygenation_impairment >= VITALS_ACUITY_OXYGENATION_UNSTABLE
-    )
+    respiratory_disease = traits_of(disease_id).respiratory_monitoring
+    count("vitals.respiratory_monitoring.disease", when=respiratory_disease)
+    is_respiratory = respiratory_disease or state.oxygenation_impairment >= VITALS_ACUITY_OXYGENATION_UNSTABLE
 
     # Issue #911: stabilize AVPU per (patient, day) to eliminate intra-day
     # AVPU fluctuation. Without this, ``avpu_from_state`` samples per-vital and
@@ -604,9 +597,9 @@ def _generate_vitals(
 
     # Routine full-vitals schedule by acuity
     # Critically unstable (septic shock, acute MI, hemorrhagic stroke, subdural
-    # hematoma, severe trauma): q1-2h. Set defined in
-    # `clinosim.modules.disease.acuity.CRITICAL_MONITORING_DISEASES` — Issue
-    # #563 added `subdural_hematoma` to close the drift with EMERGENCY_PRIORITY.
+    # hematoma, severe trauma): q1-2h. The protocol's
+    # `traits.critical_monitoring_days` (Issue #4499) — Issue #563 added
+    # `subdural_hematoma` to close the drift with EMERGENCY_PRIORITY.
     if tier == "critical":
         full_hours = list(range(VITALS_Q2H_HOURS_START, VITALS_Q2H_HOURS_END_EXCLUSIVE, VITALS_Q2H_HOURS_STEP))
     elif is_unstable:

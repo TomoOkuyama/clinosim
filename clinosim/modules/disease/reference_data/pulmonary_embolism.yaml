@@ -8,6 +8,9 @@ metadata:
   source: clinosim
 
 disease_id: pulmonary_embolism
+# Clinical properties read by core code (disease/traits.py, Issue #4499).
+traits:
+  respiratory_monitoring: true
 causes_vte: true   # PE — clot generation + fibrinolysis → D-dimer ↑↑ (Phase 2a)
 chief_complaint:
   en: "Acute dyspnea, pleuritic chest pain, tachycardia"

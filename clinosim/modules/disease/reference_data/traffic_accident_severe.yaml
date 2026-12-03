@@ -7,6 +7,10 @@ metadata:
   source: clinosim
 
 disease_id: traffic_accident_severe
+# Clinical properties read by core code (disease/traits.py, Issue #4499).
+traits:
+  emergency_priority: true
+  critical_monitoring_days: true
 chief_complaint:
   en: "Major trauma, motor vehicle accident, multiple injuries"
   ja: "交通外傷・多発外傷"

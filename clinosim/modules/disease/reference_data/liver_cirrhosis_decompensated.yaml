@@ -8,6 +8,9 @@ metadata:
   source: clinosim
 
 disease_id: liver_cirrhosis_decompensated
+# Clinical properties read by core code (disease/traits.py, Issue #4499).
+traits:
+  neurological_hypoperfusion: true
 chief_complaint:
   en: "Abdominal distension, jaundice, confusion, hematemesis"
   ja: "腹部膨満・黄疸・意識混濁・吐血"

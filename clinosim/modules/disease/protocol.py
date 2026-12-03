@@ -17,6 +17,7 @@ from clinosim.modules.disease.protocol_blocks import (
     validate_blocks,
     validate_course_archetype_blocks,
 )
+from clinosim.modules.disease.traits import DiseaseTraits, validate_traits
 
 # reference_data is in the same package: clinosim/modules/disease/reference_data/
 _HERE = Path(__file__).resolve().parent
@@ -890,6 +891,10 @@ class DiseaseProtocol(BaseModel):
     # discharge_instructions.  Optional default = None so existing disease YAMLs without
     # a narrative: block continue to validate without error.
     narrative: NarrativeSpec | None = None
+    # Issue #4499: the clinical properties core code reads (disease/traits.py),
+    # in place of disease-id sets in Python. Read as an attribute only, so it
+    # is left out of ``model_dump()`` like ``planned``.
+    traits: DiseaseTraits = Field(default_factory=DiseaseTraits, exclude=True)
     # Issue #4482: authored data for behavior that is intended but not yet
     # modelled, at the path it will have once modelled (configuration spec §2).
     # Accepted and reported (``clinosim.datafiles.planned_keys``), never read by
@@ -978,6 +983,8 @@ def load_disease_protocol(disease_id: str) -> DiseaseProtocol:
 
     data = resolve_protocol_dose_ranges(deepcopy(load_data_yaml(protocol_path)))
 
+    # Issue #4499: an unknown or mistyped trait names the file and the key.
+    validate_traits(data, source=filename)
     protocol = DiseaseProtocol(**data)
     # Fail-loud severity-block validation (FP-SEV-MODEL). Imported here to avoid a
     # module-import cycle (severity.py has no dependency on protocol.py).

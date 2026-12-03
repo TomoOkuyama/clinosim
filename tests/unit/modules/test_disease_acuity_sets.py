@@ -11,9 +11,14 @@ These tests lock:
 2. The clinically-required alignment between EMERGENCY_PRIORITY and
    CRITICAL_MONITORING (identical today after the Issue #563 fix).
 3. That call sites reference the named set, not a bare inline tuple.
+
+Since Issue #4499 the sets are the protocols with the traits
+``emergency_priority`` / ``critical_monitoring_days``.
 """
 
 from __future__ import annotations
+
+from collections.abc import Set as AbstractSet
 
 from clinosim.modules.disease.acuity import (
     CRITICAL_MONITORING_DISEASES,
@@ -43,8 +48,10 @@ def test_emergency_priority_and_critical_monitoring_are_aligned() -> None:
     assert EMERGENCY_PRIORITY_DISEASES == CRITICAL_MONITORING_DISEASES
 
 
-def test_all_sets_are_frozenset() -> None:
-    """Frozenset is the load-bearing type — accidental `set` / `list` would
-    silently allow mutation and break the "canonical contract" property."""
-    assert isinstance(EMERGENCY_PRIORITY_DISEASES, frozenset)
-    assert isinstance(CRITICAL_MONITORING_DISEASES, frozenset)
+def test_all_sets_are_read_only() -> None:
+    """A read-only set is the load-bearing type — a mutable `set` / `list` would
+    allow mutation and break the "canonical contract" property. Since Issue
+    #4499 the sets are derived from the protocols' traits."""
+    for derived in (EMERGENCY_PRIORITY_DISEASES, CRITICAL_MONITORING_DISEASES):
+        assert isinstance(derived, AbstractSet)
+        assert not hasattr(derived, "add")

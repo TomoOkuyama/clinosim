@@ -241,9 +241,10 @@ any schema or validation failure.
     (the reserved names are its `planned` entries) and
     `evaluate_condition` is a lookup in it.
 - **Acuity-tier canonical sets** (`acuity.py`, Issue #563):
-  two overlapping `frozenset[str]` — presence of a disease id in
-  one of these sets is a load-bearing clinical fact. Adding /
-  removing an entry is a data-quality PR, not a refactor. The prior
+  two overlapping read-only sets, derived since Issue #4499 from the
+  protocols' `traits` (`emergency_priority`, `critical_monitoring_days`;
+  `traits.py`) — a disease's trait is a load-bearing clinical fact.
+  Setting / removing a trait is a data-quality PR, not a refactor. The prior
   `subdural_hematoma` inconsistency (in `EMERGENCY_PRIORITY_DISEASES`
   but missing from `CRITICAL_MONITORING_DISEASES`) was the drift
   Issue #563 caught.
@@ -275,7 +276,8 @@ clinosim/modules/disease/
   protocol.py                     DiseaseProtocol + child models + loaders + drug validators
   severity.py                     severity categories / ranges / sampler / modifier evaluator
   protocol_blocks.py              typed models of the nested protocol blocks, checked at load (validate_blocks; Issues #4491-#4495)
-  acuity.py                       EMERGENCY_PRIORITY / CRITICAL_MONITORING sets (the neuro-LOC set is observation.avpu._NEURO_DISEASES)
+  acuity.py                       EMERGENCY_PRIORITY / CRITICAL_MONITORING sets, derived from the traits
+  traits.py                       DiseaseTraits (the `traits:` block read by core code), traits_of (Issue #4499)
   localization.py                 country → YAML key + chief complaint + department + target_los
   discharge_holds.py              drug keys held at discharge + the home medications such a hold kept off (Issue #4243) + the restart rule of a held drug (Issue #4288)
   reference_data/
@@ -299,7 +301,7 @@ what it needs directly.
 |---|---|---|
 | Simulator boot | [`clinosim/simulator/engine.py`](../../simulator/engine.py) | Loads `load_all_disease_protocols()` once per run (imported via the `simulator/helpers.py` re-export). |
 | Inpatient encounter | [`clinosim/simulator/inpatient.py`](../../simulator/inpatient.py) | Reads `DiseaseProtocol` for admission orders, daily trajectory, drug protocols, target LOS; consults the acuity-tier sets to gate `Encounter.priority` and vitals sampling frequency. |
-| Emergency / daily loop / vitals | [`clinosim/simulator/{emergency,daily_loop,vitals_pipeline}.py`](../../simulator/) | ED severity draw (`sample_severity_category`), `DiseaseProtocol` reads in the daily loop, `CRITICAL_MONITORING_DISEASES` for vitals frequency. |
+| Emergency / daily loop / vitals | [`clinosim/simulator/{emergency,daily_loop,vitals_pipeline}.py`](../../simulator/) | ED severity draw (`sample_severity_category`), `DiseaseProtocol` reads in the daily loop, the `critical_monitoring_days` / `respiratory_monitoring` traits (`traits_of`) for vitals frequency and continuous SpO2. |
 | Discharge gate + rx | [`clinosim/simulator/{discharge_gate,discharge_rx}.py`](../../simulator/) | Uses `DiseaseProtocol.outcome_benchmarks` (`thirty_day_readmission`) + `discharge_oral` drug block; the authored free-text discharge criteria are under `planned:` and not read (Issue #4484). |
 | Simulator helpers | [`clinosim/simulator/helpers.py`](../../simulator/helpers.py) | Backward-compat re-export of `disease.localization` helpers + `load_all_disease_protocols` (Issue #544). |
 | Population | [`clinosim/modules/population/engine.py`](../population/engine.py) | `sample_severity` for the hospitalization gate. |

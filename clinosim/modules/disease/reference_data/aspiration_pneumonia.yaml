@@ -11,6 +11,9 @@ metadata:
   source: clinosim
 
 disease_id: aspiration_pneumonia
+# Clinical properties read by core code (disease/traits.py, Issue #4499).
+traits:
+  respiratory_monitoring: true
 chief_complaint:
   en: "Cough, fever, dyspnea after witnessed aspiration event"
   ja: "誤嚥後の咳嗽・発熱・呼吸困難"

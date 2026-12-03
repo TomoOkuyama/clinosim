@@ -7,6 +7,9 @@ metadata:
   source: clinosim
 
 disease_id: heart_failure_exacerbation
+# Clinical properties read by core code (disease/traits.py, Issue #4499).
+traits:
+  respiratory_monitoring: true
 chief_complaint:
   en: "Dyspnea on exertion, orthopnea, lower extremity edema"
   ja: "労作時呼吸困難・起座呼吸・下肢浮腫"
