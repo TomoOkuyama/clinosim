@@ -433,13 +433,11 @@ complications:
       volume_status: 0.05         # fluid accumulation
       inflammation_level: 0.03   # continued inflammation
     actions: ["order_chest_xray", "consider_thoracentesis"]
-    cascade: ["empyema"]          # can lead to empyema
 
   - name: "empyema"
     description: "Infected pleural effusion"
     probability_given_parent: 0.15    # 15% of parapneumonic effusions become empyema
     parent_complication: "parapneumonic_effusion"
-    onset_days_after_parent: [2, 5]
     state_impact:
       inflammation_level: 0.15
       perfusion_status: -0.05
@@ -495,13 +493,11 @@ complications:
     state_impact:
       coagulation_status: 0.05
     actions: ["start_anticoagulation"]
-    cascade: ["pulmonary_embolism"]
 
   - name: "pulmonary_embolism"
     description: "PE from DVT embolization"
     probability_given_parent: 0.10
     parent_complication: "dvt"
-    onset_days_after_parent: [0, 7]
     state_impact:
       perfusion_status: -0.20
       inflammation_level: 0.05
@@ -833,14 +829,19 @@ planned:
           action: "icu_transfer"
           action_2: "intubation_evaluation"
 
-  # The test that reveals each complication and what it shows (Issue #4486): clinical
-  # intent that no code models yet, keyed by the complication's name. A detection
-  # test already drawn as the block's monitoring_labs is not repeated here.
+  # Complication data that no code models yet, keyed by the complication's name: the
+  # test that reveals it and what it shows (detection; Issue #4486; a test already
+  # drawn as the block's monitoring_labs is not repeated), and the follow-on
+  # complications it can lead to, the delay after a parent and a free-text note
+  # (cascade, onset_days_after_parent, note; Issue #4155).
   complications:
     parapneumonic_effusion:
       detection:
         test: "chest_xray"
         finding: "pleural_effusion"
+      cascade: ["empyema"]          # can lead to empyema
+    empyema:
+      onset_days_after_parent: [2, 5]
     acute_kidney_injury:
       detection:
         test: "creatinine"
@@ -857,3 +858,6 @@ planned:
       detection:
         test: "d_dimer_then_ultrasound"
         finding: "dvt_confirmed"
+      cascade: ["pulmonary_embolism"]
+    pulmonary_embolism:
+      onset_days_after_parent: [0, 7]

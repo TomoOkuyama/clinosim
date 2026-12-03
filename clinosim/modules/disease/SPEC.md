@@ -200,10 +200,13 @@ complications:
     risk_factors: [{condition: severity_severe, multiplier: 3.0}, …]
     state_impact: {volume_status: 0.05, inflammation_level: 0.03}
     actions: [order_chest_xray, consider_thoracentesis]
-    cascade: [empyema]
     sustained_state:               # optional: effect held while its driver lasts (Issue #3827)
       coagulation_status: {level: 0.85, driver: inflammation_level, release_below: 0.30, full_days: 3}
     monitoring_labs: [DIC_panel]   # optional: labs drawn with the morning labs while the complication is active (Issue #4175)
+  - name: empyema                  # a child fires only while its parent is active
+    parent_complication: parapneumonic_effusion
+    probability_given_parent: 0.15
+    …
 
 narrative:                         # NarrativeSpec
   hpi_template:                    # HPI onset (Issue #3228)
@@ -253,9 +256,12 @@ planned:                           # intended, not modelled; no generator code r
       treatment_modifications:
         day_1: {add_fluid: {detail: "Additional crystalloid 1000mL bolus"}}
         day_2: {action: icu_transfer}
-  complications:                   # keyed by the complication name (Issue #4486)
+  complications:                   # keyed by the complication name (Issues #4486, #4155)
     parapneumonic_effusion:
       detection: {test: chest_xray, finding: pleural_effusion}
+      cascade: [empyema]
+    empyema:
+      onset_days_after_parent: [2, 5]
 ```
 
 Some YAMLs also hold `presenting_symptoms` under `planned:`.
@@ -294,8 +300,15 @@ complication and what it shows is clinical intent that no code models (nothing
 orders the test when the complication starts), so it is kept under
 `planned.complications.<name>.detection`, keyed by the complication's `name`
 because `complications:` is a list (Issue #4486). A detection test the block
-already draws as `monitoring_labs` is not repeated. `ComplicationEntry` keeps
-`extra="forbid"`, so a `detection` written in a live block fails at load.
+already draws as `monitoring_labs` is not repeated. Likewise `cascade` (the
+follow-on complications a block can lead to), `onset_days_after_parent` and
+`note` are read by no code and are kept under `planned.complications.<name>`
+(Issue #4155): a child complication fires only while the complication named by
+its own `parent_complication` is active (`clinical_course.engine.evaluate_complications`),
+and its onset window is its `onset_day_range`. A planned `cascade` may name a
+complication the protocol does not define (intent, not a live reference).
+`ComplicationEntry` keeps `extra="forbid"`, so any of these keys written in a
+live block fails at load.
 
 `implied_chronic_codes` are chronic conditions a stay surfaces. A code carried by
 only part of the disease's patients is listed in

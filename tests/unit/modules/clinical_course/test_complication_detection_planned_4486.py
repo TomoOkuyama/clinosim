@@ -53,16 +53,18 @@ def test_no_live_block_writes_detection(disease_id: str) -> None:
 
 @pytest.mark.parametrize("disease_id", _IDS)
 def test_planned_detection_is_keyed_by_a_complication_of_the_file(disease_id: str) -> None:
-    """``planned.complications`` names live complications, in their order, and
-    holds only their ``detection`` (a test and a finding); a test the block
-    already draws as ``monitoring_labs`` is not repeated."""
+    """``planned.complications`` names live complications, in their order; a
+    planned ``detection`` is a test and a finding, and a test the block already
+    draws as ``monitoring_labs`` is not repeated. (The other planned keys of a
+    complication are checked by ``test_complication_cascade_planned_4155``.)"""
     data = _raw(disease_id)
     planned = (data.get("planned") or {}).get("complications") or {}
     blocks = {b["name"]: b for b in data.get("complications") or []}
     assert set(planned) <= set(blocks)
     assert list(planned) == [name for name in blocks if name in planned]
     for name, entry in planned.items():
-        assert list(entry) == ["detection"], name
+        if "detection" not in entry:
+            continue
         detection = entry["detection"]
         assert list(detection) == ["test", "finding"], name
         assert all(isinstance(v, str) and v for v in detection.values()), name
@@ -70,7 +72,8 @@ def test_planned_detection_is_keyed_by_a_complication_of_the_file(disease_id: st
 
 
 def test_planned_detection_total() -> None:
-    total = sum(len((_raw(d).get("planned") or {}).get("complications") or {}) for d in _IDS)
+    planned = [(_raw(d).get("planned") or {}).get("complications") or {} for d in _IDS]
+    total = sum("detection" in entry for blocks in planned for entry in blocks.values())
     assert total == _PLANNED_COUNT
 
 

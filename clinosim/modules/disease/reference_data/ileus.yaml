@@ -350,13 +350,11 @@ complications:
       inflammation_level: 0.30
       perfusion_status: -0.15
     actions: ["emergent_laparotomy", "start_broad_spectrum_antibiotic"]
-    cascade: ["peritonitis"]
 
   - name: "peritonitis"
     description: "Peritoneal infection following perforation"
     probability_given_parent: 0.80
     parent_complication: "bowel_perforation"
-    onset_days_after_parent: [0, 2]
     state_impact:
       inflammation_level: 0.25
       perfusion_status: -0.15
@@ -411,7 +409,6 @@ complications:
     state_impact:
       coagulation_status: 0.05
     actions: ["start_anticoagulation"]
-    cascade: ["pulmonary_embolism"]
 
   - name: "delirium"
     description: "Acute confusion especially in elderly with electrolyte disturbances"
@@ -706,14 +703,19 @@ planned:
           action: "emergent_laparotomy"
           action_2: "icu_transfer"
 
-  # The test that reveals each complication and what it shows (Issue #4486): clinical
-  # intent that no code models yet, keyed by the complication's name. A detection
-  # test already drawn as the block's monitoring_labs is not repeated here.
+  # Complication data that no code models yet, keyed by the complication's name: the
+  # test that reveals it and what it shows (detection; Issue #4486; a test already
+  # drawn as the block's monitoring_labs is not repeated), and the follow-on
+  # complications it can lead to, the delay after a parent and a free-text note
+  # (cascade, onset_days_after_parent, note; Issue #4155).
   complications:
     bowel_perforation:
       detection:
         test: "ct_abdomen"
         finding: "free_air_or_extraluminal_contrast"
+      cascade: ["peritonitis"]
+    peritonitis:
+      onset_days_after_parent: [0, 2]
     aspiration_pneumonia:
       detection:
         test: "chest_xray"
@@ -730,6 +732,7 @@ planned:
       detection:
         test: "d_dimer_then_ultrasound"
         finding: "dvt_confirmed"
+      cascade: ["pulmonary_embolism"]
     delirium:
       detection:
         test: "CAM_screening"

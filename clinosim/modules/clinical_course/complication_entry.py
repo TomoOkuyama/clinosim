@@ -77,9 +77,12 @@ class ComplicationEntry(BaseModel):
     the protocol never uses these defaults (an absent key stays absent in the
     dict the engine reads).
 
-    There is no ``detection`` key: the test that reveals a complication is
-    clinical intent no code models, kept under
-    ``planned.complications.<name>.detection`` of the disease YAML (Issue #4486)."""
+    There is no ``detection``, ``cascade``, ``onset_days_after_parent`` or
+    ``note`` key: the test that reveals a complication, the follow-on
+    complications it can lead to, the delay after a parent and a free-text
+    note are clinical intent no code models, kept under
+    ``planned.complications.<name>`` of the disease YAML (Issues #4486, #4155).
+    The parent link that is read is the child's ``parent_complication``."""
 
     model_config = ConfigDict(extra="forbid", strict=True, frozen=True)
 
@@ -91,13 +94,9 @@ class ComplicationEntry(BaseModel):
     probability_per_day: Probability | None = None
     onset_day_range: DayRange | None = None
     risk_factors: list[ComplicationRiskFactor] = []
-    # Names of the complications this one can lead to.
-    cascade: list[str] = []
-    # A cascade child fires only while its parent is active.
+    # A child complication fires only while its parent is active.
     parent_complication: str | None = None
     probability_given_parent: Probability | None = None
-    onset_days_after_parent: DayRange | None = None
-    note: str | None = None
     sustained_state: dict[str, SustainedEffectSpec] = {}
     monitoring_labs: list[str] = []
 

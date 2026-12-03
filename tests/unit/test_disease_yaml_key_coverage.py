@@ -89,15 +89,12 @@ COMPLICATION_ENTRY_KEYS = frozenset(
         "probability_per_day",
         "onset_day_range",
         "risk_factors",
-        "note",
         # Effect held while its driver lasts, and the labs ordered meanwhile (Issue #3827)
         "sustained_state",
         "monitoring_labs",
         # Cascade / parent-triggered complications
-        "cascade",
         "parent_complication",
         "probability_given_parent",
-        "onset_days_after_parent",
     }
 )
 

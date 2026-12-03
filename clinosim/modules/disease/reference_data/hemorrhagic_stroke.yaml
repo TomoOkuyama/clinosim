@@ -511,13 +511,11 @@ complications:
       - {condition: "intraventricular_hemorrhage", multiplier: 2.0}
     state_impact: {consciousness_impairment: 0.25}
     actions: ["osmotic_therapy", "head_elevation", "neurosurgery_consult"]
-    cascade: ["brain_herniation"]
 
   - name: "brain_herniation"
     description: "Transtentorial herniation from mass effect"
     probability_given_parent: 0.10
     parent_complication: "cerebral_edema"
-    onset_days_after_parent: [0, 3]
     state_impact:
       consciousness_impairment: 0.55
       perfusion_status: -0.15
@@ -566,13 +564,11 @@ complications:
     state_impact:
       coagulation_status: 0.05
     actions: ["start_anticoagulation_cautiously"]
-    cascade: ["pulmonary_embolism"]
 
   - name: "pulmonary_embolism"
     description: "PE from DVT"
     probability_given_parent: 0.08
     parent_complication: "dvt"
-    onset_days_after_parent: [0, 7]
     state_impact:
       perfusion_status: -0.15
       ph_status: -0.05
@@ -890,9 +886,11 @@ planned:
           action: "icu_transfer"
           action_2: "neurosurgery_stat_consult"
 
-  # The test that reveals each complication and what it shows (Issue #4486): clinical
-  # intent that no code models yet, keyed by the complication's name. A detection
-  # test already drawn as the block's monitoring_labs is not repeated here.
+  # Complication data that no code models yet, keyed by the complication's name: the
+  # test that reveals it and what it shows (detection; Issue #4486; a test already
+  # drawn as the block's monitoring_labs is not repeated), and the follow-on
+  # complications it can lead to, the delay after a parent and a free-text note
+  # (cascade, onset_days_after_parent, note; Issue #4155).
   complications:
     hematoma_expansion:
       detection:
@@ -902,6 +900,9 @@ planned:
       detection:
         test: "ct_head_repeat"
         finding: "significant_edema_with_midline_shift"
+      cascade: ["brain_herniation"]
+    brain_herniation:
+      onset_days_after_parent: [0, 3]
     hydrocephalus:
       detection:
         test: "ct_head"
@@ -918,6 +919,9 @@ planned:
       detection:
         test: "d_dimer_then_ultrasound"
         finding: "dvt_confirmed"
+      cascade: ["pulmonary_embolism"]
+    pulmonary_embolism:
+      onset_days_after_parent: [0, 7]
     delirium:
       detection:
         test: "CAM_screening"

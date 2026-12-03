@@ -484,7 +484,6 @@ complications:
       renal_function: -0.10
       ph_status: -0.05
     actions: ["iv_fluid_resuscitation", "escalate_antibiotic", "vasopressor_if_refractory", "consider_icu"]
-    cascade: ["dic", "multiorgan_failure"]
 
   - name: "renal_abscess"
     description: "Intrarenal or perinephric abscess complicating pyelonephritis"
@@ -511,7 +510,6 @@ complications:
       inflammation_level: 0.10
       perfusion_status: -0.05
     actions: ["confirm_antibiotic_sensitivity", "repeat_blood_culture_48h", "evaluate_source_control"]
-    cascade: ["urosepsis"]
 
   - name: "acute_kidney_injury"
     description: "AKI from sepsis, dehydration, or nephrotoxic drugs"
@@ -563,13 +561,11 @@ complications:
     state_impact:
       coagulation_status: 0.05
     actions: ["start_anticoagulation"]
-    cascade: ["pulmonary_embolism"]
 
   - name: "pulmonary_embolism"
     description: "PE from DVT embolization"
     probability_given_parent: 0.10
     parent_complication: "dvt"
-    onset_days_after_parent: [0, 7]
     state_impact:
       perfusion_status: -0.20
       inflammation_level: 0.05
@@ -905,14 +901,17 @@ planned:
           action: "icu_transfer"
           action_2: "central_line_placement"
 
-  # The test that reveals each complication and what it shows (Issue #4486): clinical
-  # intent that no code models yet, keyed by the complication's name. A detection
-  # test already drawn as the block's monitoring_labs is not repeated here.
+  # Complication data that no code models yet, keyed by the complication's name: the
+  # test that reveals it and what it shows (detection; Issue #4486; a test already
+  # drawn as the block's monitoring_labs is not repeated), and the follow-on
+  # complications it can lead to, the delay after a parent and a free-text note
+  # (cascade, onset_days_after_parent, note; Issue #4155).
   complications:
     urosepsis:
       detection:
         test: "lactate_and_blood_culture"
         finding: "lactate_above_2_or_positive_culture"
+      cascade: ["dic", "multiorgan_failure"]
     renal_abscess:
       detection:
         test: "ct_abdomen_with_contrast"
@@ -921,6 +920,7 @@ planned:
       detection:
         test: "blood_culture"
         finding: "positive_gram_negative_rods"
+      cascade: ["urosepsis"]
     acute_kidney_injury:
       detection:
         test: "creatinine"
@@ -937,3 +937,6 @@ planned:
       detection:
         test: "d_dimer_then_ultrasound"
         finding: "dvt_confirmed"
+      cascade: ["pulmonary_embolism"]
+    pulmonary_embolism:
+      onset_days_after_parent: [0, 7]

@@ -574,7 +574,6 @@ complications:
       cardiac_function: -0.30
       perfusion_status: -0.30
     actions: ["emergent_surgery_consult", "vasopressor", "IABP", "icu_transfer"]
-    cascade: ["cardiogenic_shock"]
 
   - name: "acute_kidney_injury"
     description: "Cardiorenal syndrome or contrast-induced nephropathy post-angiography"
@@ -982,9 +981,11 @@ planned:
           action: "icu_transfer"
           action_2: "emergent_cath_or_resuscitation"
 
-  # The test that reveals each complication and what it shows (Issue #4486): clinical
-  # intent that no code models yet, keyed by the complication's name. A detection
-  # test already drawn as the block's monitoring_labs is not repeated here.
+  # Complication data that no code models yet, keyed by the complication's name: the
+  # test that reveals it and what it shows (detection; Issue #4486; a test already
+  # drawn as the block's monitoring_labs is not repeated), and the follow-on
+  # complications it can lead to, the delay after a parent and a free-text note
+  # (cascade, onset_days_after_parent, note; Issue #4155).
   complications:
     cardiogenic_shock:
       detection:
@@ -1010,6 +1011,7 @@ planned:
       detection:
         test: "echocardiography"
         finding: "new_murmur_hemodynamic_collapse"
+      cascade: ["cardiogenic_shock"]
     acute_kidney_injury:
       detection:
         test: "creatinine"

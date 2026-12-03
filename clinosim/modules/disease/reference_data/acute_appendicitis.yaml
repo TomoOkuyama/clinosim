@@ -431,7 +431,6 @@ complications:
     state_impact:
       coagulation_status: 0.05
     actions: ["start_anticoagulation"]
-    cascade: ["pulmonary_embolism"]
 
   - name: "adhesive_bowel_obstruction"
     description: "Small bowel obstruction from postoperative adhesions (late complication)"
@@ -692,9 +691,11 @@ planned:
           action: "reoperation_or_ir_embolization"
           action_2: "icu_transfer"
 
-  # The test that reveals each complication and what it shows (Issue #4486): clinical
-  # intent that no code models yet, keyed by the complication's name. A detection
-  # test already drawn as the block's monitoring_labs is not repeated here.
+  # Complication data that no code models yet, keyed by the complication's name: the
+  # test that reveals it and what it shows (detection; Issue #4486; a test already
+  # drawn as the block's monitoring_labs is not repeated), and the follow-on
+  # complications it can lead to, the delay after a parent and a free-text note
+  # (cascade, onset_days_after_parent, note; Issue #4155).
   complications:
     wound_infection:
       detection:
@@ -716,6 +717,7 @@ planned:
       detection:
         test: "d_dimer_then_ultrasound"
         finding: "dvt_confirmed"
+      cascade: ["pulmonary_embolism"]
     adhesive_bowel_obstruction:
       detection:
         test: "ct_abdomen"

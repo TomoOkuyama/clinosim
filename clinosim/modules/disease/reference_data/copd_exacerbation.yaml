@@ -498,13 +498,11 @@ complications:
       ph_status: -0.10
       perfusion_status: -0.05
     actions: ["initiate_NIV_BiPAP", "continuous_monitoring", "ABG_q2h"]
-    cascade: ["intubation_required"]
 
   - name: "intubation_required"
     description: "NIV failure requiring intubation and mechanical ventilation"
     probability_given_parent: 0.20    # 20% of NIV patients fail and require intubation
     parent_complication: "respiratory_failure_requiring_niv"
-    onset_days_after_parent: [0, 3]
     state_impact:
       ph_status: -0.05
       inflammation_level: 0.10      # ventilator-associated inflammation
@@ -956,9 +954,11 @@ planned:
           action: "icu_transfer"
           action_2: "intubation"
 
-  # The test that reveals each complication and what it shows (Issue #4486): clinical
-  # intent that no code models yet, keyed by the complication's name. A detection
-  # test already drawn as the block's monitoring_labs is not repeated here.
+  # Complication data that no code models yet, keyed by the complication's name: the
+  # test that reveals it and what it shows (detection; Issue #4486; a test already
+  # drawn as the block's monitoring_labs is not repeated), and the follow-on
+  # complications it can lead to, the delay after a parent and a free-text note
+  # (cascade, onset_days_after_parent, note; Issue #4155).
   complications:
     pneumothorax:
       detection:
@@ -968,6 +968,9 @@ planned:
       detection:
         test: "ABG"
         finding: "pH < 7.30 and pCO2 > 55"
+      cascade: ["intubation_required"]
+    intubation_required:
+      onset_days_after_parent: [0, 3]
     cardiac_arrhythmia:
       detection:
         test: "ecg_or_telemetry"

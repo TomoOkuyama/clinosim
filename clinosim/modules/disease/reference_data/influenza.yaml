@@ -374,7 +374,6 @@ complications:
       inflammation_level: 0.15
       perfusion_status: -0.10
     actions: ["increase_O2", "consider_ICU", "add_steroids_if_ARDS"]
-    cascade: ["ards"]
 
   - name: "bacterial_superinfection"
     description: "Secondary bacterial pneumonia following influenza"
@@ -393,7 +392,6 @@ complications:
     description: "Acute respiratory distress syndrome"
     probability_given_parent: 0.15
     parent_complication: "viral_pneumonia"
-    onset_days_after_parent: [1, 4]
     state_impact:
       oxygenation_impairment: 0.65
       perfusion_status: -0.25
@@ -679,18 +677,23 @@ planned:
           action: "icu_transfer"
           action_2: "intubation_evaluation"
 
-  # The test that reveals each complication and what it shows (Issue #4486): clinical
-  # intent that no code models yet, keyed by the complication's name. A detection
-  # test already drawn as the block's monitoring_labs is not repeated here.
+  # Complication data that no code models yet, keyed by the complication's name: the
+  # test that reveals it and what it shows (detection; Issue #4486; a test already
+  # drawn as the block's monitoring_labs is not repeated), and the follow-on
+  # complications it can lead to, the delay after a parent and a free-text note
+  # (cascade, onset_days_after_parent, note; Issue #4155).
   complications:
     viral_pneumonia:
       detection:
         test: "chest_xray"
         finding: "bilateral_infiltrates"
+      cascade: ["ards"]
     bacterial_superinfection:
       detection:
         test: "procalcitonin_and_culture"
         finding: "PCT_elevated_with_new_infiltrate"
+    ards:
+      onset_days_after_parent: [1, 4]
     myocarditis:
       detection:
         test: "troponin_and_echocardiogram"
