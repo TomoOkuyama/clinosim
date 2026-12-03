@@ -360,8 +360,7 @@ course_archetypes:
         add_imaging: ["Repeat_compression_ultrasound"]
         add_labs: ["Anti_Xa_level", "HIT_antibody"]
     treatment_modifications:
-      day_3:
-        action: "increase_anticoagulation_or_switch"
+      day_3: {}
 
   gradual_deterioration:
     probability: 0.06
@@ -390,13 +389,11 @@ course_archetypes:
         add_imaging: ["CT_Angiography_Chest_stat", "Echocardiogram"]
     treatment_modifications:
       day_2:
-        action: "icu_transfer"
         # Issue #3283: a rate change of the running heparin infusion
         # (``adjusts_active``), written in the rate-change notation.
         start:
           japan: [{drug_id: heparin, dose: "increase_rate_by_20%", adjusts_active: true}]
           us: [{drug_id: heparin, dose: "increase_rate_by_20%", adjusts_active: true}]
-        action_2: "consider_systemic_thrombolysis"
 
 # Archetype selection modifiers
 archetype_modifiers:
@@ -756,14 +753,19 @@ planned:
         - "Ambulatory"
         - "Outpatient anticoagulation monitoring arranged"
 
-  # Course-archetype triggers (day, condition, actions) that no code evaluates yet
-  # (Issue #4484).
+  # Course-archetype data that no code evaluates yet: the triggers (day, condition,
+  # actions; Issue #4484) and the day-step keys of the order and treatment
+  # modifications beyond the placed labs, imaging, starts and stops (consults,
+  # procedures, actions, notes; Issue #4485). The live day keys stay in place.
   course_archetypes:
     treatment_resistant:
       triggers:
         - day: 3
           condition: "worsening_swelling_despite_therapeutic_anticoagulation"
           actions: ["repeat_ultrasound", "consider_catheter_thrombolysis"]
+      treatment_modifications:
+        day_3:
+          action: "increase_anticoagulation_or_switch"
     gradual_deterioration:
       triggers:
         - day: 5
@@ -774,3 +776,7 @@ planned:
         - day: 2
           condition: "acute_dyspnea_hypotension_or_desaturation"
           actions: ["icu_transfer", "emergent_ct_angiography", "consider_thrombolysis"]
+      treatment_modifications:
+        day_2:
+          action: "icu_transfer"
+          action_2: "consider_systemic_thrombolysis"

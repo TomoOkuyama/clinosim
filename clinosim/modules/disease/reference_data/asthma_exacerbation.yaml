@@ -310,8 +310,7 @@ course_archetypes:
       day_1:
         add_labs: ["ABG", "K"]
     treatment_modifications:
-      day_1:
-        add_medication: {drug_id: magnesium_sulfate, dose: "2g IV over 20min"}
+      day_1: {}
 
   plateau_then_recovery:
     probability: 0.10
@@ -359,7 +358,6 @@ course_archetypes:
         start:
           japan: [{drug_id: aminophylline, dose: "6mg/kg IV loading then 0.5mg/kg/h"}]
       day_3:
-        action: "icu_transfer"
         start:
           japan: [{procedure: "NIV_BiPAP", detail: "IPAP 12 EPAP 5"}]
 
@@ -376,8 +374,6 @@ course_archetypes:
         add_labs: ["ABG", "Lactate", "Troponin"]
     treatment_modifications:
       day_1:
-        action: "icu_transfer"
-        action_2: "emergent_intubation"
         start:
           japan:
             - {drug_id: epinephrine, dose: "0.3mg SC or 0.1mg IV"}
@@ -738,9 +734,15 @@ planned:
         - "Inhaler technique reviewed"
         - "Oral steroid taper prescribed"
 
-  # Course-archetype triggers (day, condition, actions) that no code evaluates yet
-  # (Issue #4484).
+  # Course-archetype data that no code evaluates yet: the triggers (day, condition,
+  # actions; Issue #4484) and the day-step keys of the order and treatment
+  # modifications beyond the placed labs, imaging, starts and stops (consults,
+  # procedures, actions, notes; Issue #4485). The live day keys stay in place.
   course_archetypes:
+    dip_then_recovery:
+      treatment_modifications:
+        day_1:
+          add_medication: {drug_id: magnesium_sulfate, dose: "2g IV over 20min"}
     treatment_resistant:
       triggers:
         - day: 2
@@ -751,8 +753,15 @@ planned:
         - day: 3
           condition: "pCO2 > 50 mmHg"
           actions: ["icu_transfer", "consider_intubation"]
+      treatment_modifications:
+        day_3:
+          action: "icu_transfer"
     sudden_deterioration:
       triggers:
         - day: 1
           condition: "pCO2 > 60 or pH < 7.25"
           actions: ["emergent_intubation", "icu_transfer"]
+      treatment_modifications:
+        day_1:
+          action: "icu_transfer"
+          action_2: "emergent_intubation"

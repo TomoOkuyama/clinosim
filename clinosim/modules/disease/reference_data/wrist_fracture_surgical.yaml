@@ -89,8 +89,7 @@ course_archetypes:
       inflammation_level: {0: 0.03, 1: 0.03, 2: 0.02, 3: 0.02, 5: 0.01, 7: 0.00, 10: -0.02, 14: -0.02}
       perfusion_status:   {0: -0.02, 1: -0.02, 3: -0.01, 5: 0.00, 7: 0.01, 10: 0.01, 14: 0.01}
     order_modifications:
-      day_3:
-        add_consult: ["orthopedics"]
+      day_3: {}
 
   gradual_deterioration:
     probability: 0.03
@@ -354,3 +353,12 @@ planned:
         - "Neurovascular status intact"
         - "Wound dry and clean"
         - "Discharge instructions reviewed"
+
+  # Course-archetype day-step keys of the order and treatment modifications that no
+  # code evaluates yet: those beyond the placed labs, imaging, starts and stops
+  # (consults, procedures, actions, notes; Issue #4485). The live day keys stay in place.
+  course_archetypes:
+    treatment_resistant:
+      order_modifications:
+        day_3:
+          add_consult: ["orthopedics"]

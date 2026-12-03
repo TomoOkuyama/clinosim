@@ -101,7 +101,6 @@ course_archetypes:
     order_modifications:
       day_3:
         add_labs: ["CRP", "WBC"]
-        add_consult: ["orthopedics"]
 
   gradual_deterioration:
     probability: 0.05
@@ -329,3 +328,12 @@ planned:
         - "Wound healing appropriately"
         - "Pain controlled on oral medications"
         - "Outpatient hand therapy scheduled"
+
+  # Course-archetype day-step keys of the order and treatment modifications that no
+  # code evaluates yet: those beyond the placed labs, imaging, starts and stops
+  # (consults, procedures, actions, notes; Issue #4485). The live day keys stay in place.
+  course_archetypes:
+    treatment_resistant:
+      order_modifications:
+        day_3:
+          add_consult: ["orthopedics"]

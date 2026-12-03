@@ -384,8 +384,7 @@ course_archetypes:
         add_labs: ["BNP", "Lactate", "ABG"]
         add_imaging: ["Echocardiography_bedside"]
     treatment_modifications:
-      day_1:
-        add_fluid: {detail: "IV furosemide 20mg if pulmonary congestion"}
+      day_1: {}
 
   plateau:
     probability: 0.139
@@ -413,10 +412,8 @@ course_archetypes:
         add_imaging: ["ECG_12lead_stat", "Echocardiography"]
       day_3:
         add_imaging: ["Coronary_angiography_repeat"]
-        add_consult: ["cardiac_surgery"]
     treatment_modifications:
-      day_3:
-        action: "consider_repeat_pci_or_cabg"
+      day_3: {}
 
   gradual_deterioration:
     probability: 0.048
@@ -440,7 +437,6 @@ course_archetypes:
       day_4:
         start:
           japan: [{drug_id: norepinephrine, dose: "0.05ug/kg/min IV drip"}]
-        action: "icu_transfer"
 
   sudden_deterioration:
     probability: 0.022
@@ -463,8 +459,6 @@ course_archetypes:
           us:
             - {drug_id: norepinephrine, dose: "0.1ug/kg/min IV drip"}
             - {drug_id: amiodarone, dose: "300mg IV bolus then 900mg/24h drip"}
-        action: "icu_transfer"
-        action_2: "emergent_cath_or_resuscitation"
 
 # Archetype selection modifiers (patient profile dependent)
 archetype_modifiers:
@@ -977,21 +971,40 @@ planned:
         - "Oral medications tolerated"
         - "Outpatient follow-up arranged"
 
-  # Course-archetype triggers (day, condition, actions) that no code evaluates yet
-  # (Issue #4484).
+  # Course-archetype data that no code evaluates yet: the triggers (day, condition,
+  # actions; Issue #4484) and the day-step keys of the order and treatment
+  # modifications beyond the placed labs, imaging, starts and stops (consults,
+  # procedures, actions, notes; Issue #4485). The live day keys stay in place.
   course_archetypes:
+    dip_then_recovery:
+      treatment_modifications:
+        day_1:
+          add_fluid: {detail: "IV furosemide 20mg if pulmonary congestion"}
     treatment_resistant:
       triggers:
         - day: 2
           condition: "cardiac_function < 0.4 and chest_pain_recurrent"
           actions: ["repeat_ecg", "urgent_cath_evaluation"]
+      order_modifications:
+        day_3:
+          add_consult: ["cardiac_surgery"]
+      treatment_modifications:
+        day_3:
+          action: "consider_repeat_pci_or_cabg"
     gradual_deterioration:
       triggers:
         - day: 3
           condition: "perfusion_status < 0.4"
           actions: ["icu_transfer", "start_inotrope"]
+      treatment_modifications:
+        day_4:
+          action: "icu_transfer"
     sudden_deterioration:
       triggers:
         - day: 1
           condition: "cardiac_function < 0.3 or VF_detected"
           actions: ["icu_transfer", "start_vasopressor", "emergent_cath_evaluation", "defibrillation_if_vf"]
+      treatment_modifications:
+        day_1:
+          action: "icu_transfer"
+          action_2: "emergent_cath_or_resuscitation"

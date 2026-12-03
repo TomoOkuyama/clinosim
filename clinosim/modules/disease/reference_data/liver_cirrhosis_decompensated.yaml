@@ -376,7 +376,6 @@ course_archetypes:
         start:
           japan: [{drug_id: cefotaxime, dose: "2g IV q8h"}]
           us: [{drug_id: cefotaxime, dose: "2g IV q8h"}]
-        add: [{drug_id: albumin_human, dose: "1.5g/kg IV"}]
 
   plateau_then_recovery:
     probability: 0.15
@@ -387,12 +386,9 @@ course_archetypes:
       hepatic_function: {0: 0.00, 1: 0.00, 2: 0.00, 3: 0.00, 5: 0.01, 7: 0.02, 10: 0.01, 14: 0.01, 21: 0.00}
     order_modifications:
       day_5:
-        add_procedure: ["large_volume_paracentesis"]
         add_labs: ["Albumin_post_paracentesis"]
     treatment_modifications:
-      day_5:
-        add: [{drug_id: albumin_human, dose: "6-8g per liter removed"}]
-        adjust: "increase_diuretic_doses"
+      day_5: {}
 
   treatment_resistant:
     probability: 0.15
@@ -405,15 +401,10 @@ course_archetypes:
     order_modifications:
       day_3:
         add_labs: ["Urine_Na", "Creatinine"]
-        add_procedure: ["large_volume_paracentesis"]
-      day_7:
-        add_consult: ["hepatology", "transplant_surgery"]
+      day_7: {}
     treatment_modifications:
-      day_3:
-        adjust: "maximize_diuretics"
-        add: [{drug_id: midodrine, dose: "7.5mg PO TID"}]
-      day_7:
-        evaluate: "consider_TIPS_or_transplant"
+      day_3: {}
+      day_7: {}
 
   gradual_deterioration:
     probability: 0.10
@@ -426,15 +417,13 @@ course_archetypes:
     order_modifications:
       day_3:
         add_labs: ["Lactate", "ABG", "Ammonia"]
-      day_5:
-        add_consult: ["icu", "hepatology"]
+      day_5: {}
     treatment_modifications:
       day_3:
         start:
           japan: [{drug_id: terlipressin, dose: "1mg IV q6h"}, {drug_id: albumin_human, dose: "20g IV daily"}]
           us: [{drug_id: midodrine, dose: "12.5mg PO TID"}, {drug_id: octreotide, dose: "200ug SC TID"}, {drug_id: albumin_human, dose: "25g IV daily"}]
-      day_5:
-        action: "icu_transfer"
+      day_5: {}
 
   sudden_deterioration:
     probability: 0.05
@@ -447,7 +436,6 @@ course_archetypes:
     order_modifications:
       day_2:
         add_labs: ["Hb_stat", "PT_INR", "Blood_type_crossmatch", "Lactate"]
-        add_procedure: ["emergent_EGD"]
     treatment_modifications:
       day_2:
         start:
@@ -457,8 +445,6 @@ course_archetypes:
           us:
             - {drug_id: octreotide, dose: "50ug IV bolus then 50ug/h"}
             - {procedure: "Packed_RBC_transfusion", detail: "transfuse to Hb 7"}
-        action: "icu_transfer"
-        action_2: "emergent_endoscopy_band_ligation"
 
 archetype_modifiers:
   - condition: "alcohol_dependence_active"
@@ -874,21 +860,59 @@ planned:
         - "Hemodynamically stable"
         - "Outpatient follow-up within 7 days"
 
-  # Course-archetype triggers (day, condition, actions) that no code evaluates yet
-  # (Issue #4484).
+  # Course-archetype data that no code evaluates yet: the triggers (day, condition,
+  # actions; Issue #4484) and the day-step keys of the order and treatment
+  # modifications beyond the placed labs, imaging, starts and stops (consults,
+  # procedures, actions, notes; Issue #4485). The live day keys stay in place.
   course_archetypes:
+    dip_then_recovery:
+      treatment_modifications:
+        day_2:
+          add: [{drug_id: albumin_human, dose: "1.5g/kg IV"}]
+    plateau_then_recovery:
+      order_modifications:
+        day_5:
+          add_procedure: ["large_volume_paracentesis"]
+      treatment_modifications:
+        day_5:
+          add: [{drug_id: albumin_human, dose: "6-8g per liter removed"}]
+          adjust: "increase_diuretic_doses"
     treatment_resistant:
       triggers:
         - day: 5
           condition: "refractory_ascites and renal_function < 0.4"
           actions: ["hepatorenal_syndrome_protocol", "transplant_evaluation"]
+      order_modifications:
+        day_3:
+          add_procedure: ["large_volume_paracentesis"]
+        day_7:
+          add_consult: ["hepatology", "transplant_surgery"]
+      treatment_modifications:
+        day_3:
+          adjust: "maximize_diuretics"
+          add: [{drug_id: midodrine, dose: "7.5mg PO TID"}]
+        day_7:
+          evaluate: "consider_TIPS_or_transplant"
     gradual_deterioration:
       triggers:
         - day: 5
           condition: "renal_function < 0.3 or perfusion_status < 0.4"
           actions: ["icu_transfer", "CRRT_consideration"]
+      order_modifications:
+        day_5:
+          add_consult: ["icu", "hepatology"]
+      treatment_modifications:
+        day_5:
+          action: "icu_transfer"
     sudden_deterioration:
       triggers:
         - day: 2
           condition: "Hb_drop > 3 or perfusion_status < 0.3"
           actions: ["icu_transfer", "blood_transfusion", "emergent_EGD"]
+      order_modifications:
+        day_2:
+          add_procedure: ["emergent_EGD"]
+      treatment_modifications:
+        day_2:
+          action: "icu_transfer"
+          action_2: "emergent_endoscopy_band_ligation"

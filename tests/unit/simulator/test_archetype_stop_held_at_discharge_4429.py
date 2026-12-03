@@ -77,7 +77,10 @@ def test_the_sudden_decline_of_a_cerebral_infarction_is_the_bleed_hold() -> None
     """The day-2 stop is a hemorrhagic transformation's: its workup and consult are a bleed's, and
     it stops the antiplatelets too, which a recurrent ischemic stroke would not."""
     assert _STOP_DAY_2["stop_action"] == "hold_antithrombotics"
-    assert _STOP_DAY_2["evaluate"] == "neurosurgery_consult_for_hemorrhagic_transformation"
+    # Issue #4485: the unread consult of the day is kept under ``planned:`` at its path.
+    planned = load_data_yaml(_DISEASES / "cerebral_infarction.yaml")["planned"]["course_archetypes"]
+    planned_day_2 = planned["sudden_deterioration"]["treatment_modifications"]["day_2"]
+    assert planned_day_2["evaluate"] == "neurosurgery_consult_for_hemorrhagic_transformation"
     assert {"Aspirin", "Clopidogrel", "Warfarin"} <= set(_STOP_DAY_2["stop"])
 
 

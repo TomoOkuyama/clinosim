@@ -171,11 +171,16 @@ course_archetypes:                 # archetype → probability + per-day state d
     # guarded by tests/unit/modules/disease/test_narrative_yaml.py)
   dip_then_recovery:
     …
-    treatment_modifications:       # day_N → stop / start / action
+    order_modifications:           # day_N → add_labs / add_imaging (placed that day, daily loop)
+      day_2:
+        add_labs: ["Lactate", "Blood_culture_repeat_x2", "ABG"]
+        add_imaging: ["Chest_Xray_portable"]
+    treatment_modifications:       # day_N → start / stop (+ stop_action) / complication_treatment
+      day_1: {}                    # a day whose keys are all planned stays (see below)
       day_2:
         start:                     # keyed by `all` (every country) and/or a country slot (`japan`, `us`);
           all: [{drug_id: norepinephrine, dose: "0.05-0.1 ug/kg/min"}]   # `all` entries come first (Issue #3325)
-        action: "icu_transfer"     # any other start key fails protocol validation
+                                   # any other start key fails protocol validation
         # a vasopressor listed in `start` (or in an escalation block) is not started on its day: it starts when the
         # recorded MAP is low despite fluids (simulator/vasopressor_initiation.py, Issue #3332); a second one only on
         # persisting hypotension while a vasopressor runs
@@ -243,6 +248,12 @@ planned:                           # intended, not modelled; no generator code r
     treatment_resistant:
       triggers:                    # day, state condition or free text, action names
         - {day: 3, condition: "inflammation_level > 0.5", actions: [escalate_antibiotic, order_ct, …]}
+    dip_then_recovery:             # day-step keys no code reads (Issue #4485)
+      order_modifications:
+        day_3: {add_consult: [infectious_disease]}
+      treatment_modifications:
+        day_1: {add_fluid: {detail: "Additional crystalloid 1000mL bolus"}}
+        day_2: {action: icu_transfer}
 ```
 
 Some YAMLs also hold `presenting_symptoms` under `planned:`.
@@ -258,6 +269,23 @@ pulmonary function tests) or the `triggers` of a course archetype; they are kept
 under `planned.order_protocols` and `planned.course_archetypes.<name>.triggers`
 (Issue #4484). Implementing them is a new clinical rule set, per disease and with
 sources.
+
+A course archetype's day steps hold what the daily loop acts on:
+`order_modifications.day_N.add_labs` / `add_imaging`
+(`simulator.daily_loop._add_archetype_workup`) and
+`treatment_modifications.day_N.start`, `stop`, `stop_action` and
+`complication_treatment` (`_start_archetype_treatments`,
+`_stop_archetype_medications`). The other day-step keys (consults, procedures,
+actions such as `icu_transfer`, notes, fluids, transfusions, adjustments,
+evaluations) are not evaluated; they are kept under
+`planned.course_archetypes.<name>.<section>.day_N` (Issue #4485). The day keys
+are read even when their block is empty: the last `treatment_modifications` day
+sets a length-of-stay floor for the `plateau`, `treatment_resistant`,
+`gradual_deterioration` and `sudden_deterioration` archetypes (`simulator/inpatient.py`) and the day the treatment response starts
+(`clinical_course.engine`), and an `order_modifications` day key decides the
+±1-day jitter of the day steps (`simulator/daily_loop.py`). A day whose keys are
+all planned therefore stays as `day_N: {}`; whether an empty day should keep
+these effects is a separate, behavior-changing question.
 
 `implied_chronic_codes` are chronic conditions a stay surfaces. A code carried by
 only part of the disease's patients is listed in
@@ -436,6 +464,7 @@ The disease protocol's `order_protocols` define what the encounter module orders
 - `course_archetypes` with `trajectory` → drives the `StateChangeDirective` generation
 - `archetype_modifiers` → modified by patient's physiological profile
 - the `triggers` of a course archetype are not evaluated; they are under `planned.course_archetypes` (Issue #4484)
+- a course archetype's day steps are evaluated for `add_labs` / `add_imaging` and `start` / `stop` / `stop_action` / `complication_treatment` only; the other day-step keys are under `planned.course_archetypes.<name>.<section>.day_N`, and an emptied day stays as `day_N: {}` (it still sets the length-of-stay floor, the treatment-response start and the day jitter; Issue #4485)
 
 ### → treatment
 - `drugs.first_line` / `drugs.alternative_*` → first-line and alternative drugs. Every first-line entry is ordered unless the block sets `select: one_of`: the entries are then alternatives in order of preference, and the admission drug-safety gate gives the first one that passes (`order.engine.first_line_alternative_groups`; Issue #3274). A parenteral first-line entry with `duration_days` may name its oral step-down (`step_down`: the `drug_id` of an oral `drugs.discharge_oral` entry of the same country with `duration_days`, load-time validation): the oral drug is ordered with the course and given in hospital from its first scheduled dose on the day after the course's last day, and the discharge prescription continues the days left (`order.step_down`; Issue #4113, the asthma exacerbation's IV methylprednisolone)
