@@ -2781,7 +2781,7 @@
 </tr>
 <tr>
 <td>A lab trend (the progress note's key-lab course, the LLM lab-trend context) compares the two results against today's range (Issue #4280). A value now flagged H that is lower than the previous one (or L and higher) was out of today's range on the same side before, so a less severe previous flag came from another range and the two flags count as equal; the direction then follows the value (H and lower, L and higher: improving). A PT-INR falling after a warfarin stop or hold (the stop day judged against the therapeutic range, the next day against the general range) is therefore "Key labs improving (PT-INR 2.0 → 1.6)" / 「主要検査は改善傾向 (PT-INR 2.0 → 1.6)」, never worsening; a value that rose into a new H, or fell into a new L, is still worsening.</td>
-<td><code>clinosim/modules/document/narrative/lab_timeseries.py::_classify_direction</code></td>
+<td><code>clinosim/modules/document/narrative/_state_change.py::LabFlagTrendRule</code> (<code>lab_timeseries.py::LAB_FLAG_TREND</code>)</td>
 <td><code>tests/unit/modules/document/narrative/test_lab_trend_across_ranges_4280.py</code></td>
 </tr>
 <tr>
