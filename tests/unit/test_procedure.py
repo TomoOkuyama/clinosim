@@ -5,6 +5,7 @@ from datetime import datetime
 import numpy as np
 import pytest
 
+from clinosim.modules.disease.protocol import load_disease_protocol
 from clinosim.modules.procedure.engine import (
     ProcedureRecord,
     RehabSession,
@@ -37,6 +38,8 @@ class MockProtocol:
         "typical_duration_minutes": {"mean": 90, "sd": 30},
         "anesthesia": "spinal or general",
         "estimated_blood_loss_ml": {"mean": 300, "sd": 150},
+        # Issue #4501: ORIF or hemiarthroplasty is the protocol's data, not a branch on the disease id.
+        "alternatives": load_disease_protocol("hip_fracture").procedure["alternatives"],
     }
 
 

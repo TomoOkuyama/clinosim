@@ -18,6 +18,13 @@ metadata:
   name: cardiac_reports
   source: clinosim
 
+# The diseases whose stay is read as an acute MI (ST-T pattern of the ECG,
+# culprit lesion of the angiogram), as is any stay coded I21 (Issue #4501).
+# Not the protocol flag causes_myocardial_injury: that flag means primary
+# myocardial necrosis (high troponin), which a non-ischemic injury such as
+# myocarditis would also set without an infarct territory or a culprit artery.
+acute_mi_diseases: [acute_mi]
+
 ecg:
   sinus_bradycardia_below: 60
   sinus_tachycardia_above: 100

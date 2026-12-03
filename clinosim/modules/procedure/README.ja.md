@@ -112,7 +112,8 @@ catalog (`codes/data/clinosim-procedure-catalog.yaml` を引く
 疾患 protocol の `procedure.implants`、無ければ catalog の `implants` 表
 (`clinosim.codes.procedures.procedure_implants`: PCI は薬剤溶出性ステント、
 ペースメーカー本体とリード、人工膝関節、掌側ロッキングプレート)。大腿骨近位部
-骨折手術は従来どおり釘・スクリュー・人工骨頭を選ぶ。乱数の消費なし。サイズ・機種は
+骨折手術は protocol の `procedure.alternatives` から術式とともに釘・スクリュー・人工骨頭を
+抽選する (Issue #4501)。それ以外の乱数の消費なし。サイズ・機種は
 モデル化していないため記載しない。手術記録の使用機器・材料欄はこれを記し、
 リストが空のときだけ「なし」と書く。
 
@@ -196,8 +197,8 @@ catalog の麻酔と、呼び出し側の `performer_id` (encounter の担当医
 - **Surgery threshold** ([`_surgery_thresholds.py`](_surgery_thresholds.py)、
   Issue #637): JP / US 手術までの時間 mean / SD / floor、duration・EBL
   既定値 (protocol の `procedure` block が上書き)、脊椎麻酔確率、ASA
-  class 閾値、術中合併症確率、大腿骨骨折術式の配分、術後 state-impact
-  delta。
+  class 閾値、術中合併症確率、術後 state-impact delta (大腿骨骨折術式の配分は
+  `hip_fracture.yaml` の `procedure.alternatives`、Issue #4501)。
 - **処置 rule** ([`reference_data/procedure_rules.yaml`](reference_data/procedure_rules.yaml)、
   Issue #2525): `bedside_rules` (encounter RNG から draw →
   `_PROCEDURE_RULES`) と `isolated_rules` (`issue939_procedure_seed`

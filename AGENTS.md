@@ -398,7 +398,7 @@ A disease YAML plus the steps above is enough for the disease to be simulated (a
 |---|---|---|
 | `SUPPORTED_IMAGING_DISEASES` | `clinosim/modules/imaging/engine.py` | imaging orders. `clinosim/modules/imaging/reference_data/impression_templates.yaml` must name exactly the diseases of this set (`ImpressionTemplates` rejects missing and stale entries at load), so imaging for a new disease needs the set and that YAML edited together |
 
-A few behaviors are also written as a branch on one disease id in core code, for example the hip-fracture procedure choice (`clinosim/modules/procedure/engine.py`) and the hemorrhagic-stroke and DKA consistency checks (`clinosim/modules/validator/consistency.py`). A new disease that should behave like one of them needs a code edit there; the others need none.
+The hemorrhagic-stroke and DKA consistency checks of the validator (`clinosim/modules/validator/consistency.py`) are still written as a branch on one disease id; a new disease that should be checked like one of them needs a code edit there. The simulator and the modules that guard scans have none beyond its allow-list, each entry with its reason (`tests/unit/modules/disease/test_no_disease_id_branches.py`): per-disease choices are protocol data (for example the hip-fracture `procedure.alternatives`, the stroke `sequela_code`) or a module's YAML table above (`progress_symptoms.yaml` `withdrawal`, `imaging/reference_data/cardiac_reports.yaml` `acute_mi_diseases`).
 
 ### Diagnosis code coverage (REQUIRED when adding/editing any disease or encounter)
 

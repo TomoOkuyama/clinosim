@@ -32,3 +32,15 @@ respiratory:
   dyspnea_terms:
     ja: [呼吸困難]
     en: [dyspnea]
+
+# Diseases whose progress note states the course of a withdrawal syndrome from
+# the highest heart rate of the note's period (Issue #4501; the line used to be
+# written for ``alcohol_withdrawal`` in narrative/renderers/_composers.py):
+# active withdrawal while the highest rate is above ``heart_rate_above_bpm``,
+# settling once it is no longer above it after a previous period that was. The
+# cut-off is the tachycardia limit of 100/min (clinosim modelling choice; no
+# source read when it was moved here).
+withdrawal:
+  diseases:
+    - alcohol_withdrawal
+  heart_rate_above_bpm: 100

@@ -49,6 +49,7 @@ from functools import lru_cache
 import numpy as np
 
 from clinosim import determinism
+from clinosim.fired_counters import count
 from clinosim.modules.allergy.engine import load_allergen_config
 from clinosim.modules.population.mortality import age_in_year, band_of, draw_community_death, smr_normalizers
 from clinosim.seeding import text_seed
@@ -399,14 +400,28 @@ def _stroke_sequela_promotion(
     and immobility complications.
     """
     history = person.hospitalization_history or []
-    if "I69.3" not in person.chronic_conditions and any(
-        getattr(h, "disease_id", "") == "cerebral_infarction" for h in history
-    ):
-        person.chronic_conditions.append("I69.3")
-    if "I69.1" not in person.chronic_conditions and any(
-        getattr(h, "disease_id", "") == "hemorrhagic_stroke" for h in history
-    ):
-        person.chronic_conditions.append("I69.1")
+    # Issue #4501: the sequela code of each disease is its protocol's
+    # ``sequela_code`` (cerebral_infarction.yaml I69.3, hemorrhagic_stroke.yaml
+    # I69.1), taken in disease-id order, so cerebral infarction is still
+    # checked before hemorrhagic stroke.
+    diseases = {getattr(h, "disease_id", "") for h in history}
+    for disease_id, code in _sequela_codes():
+        if code not in person.chronic_conditions and disease_id in diseases:
+            count("population.sequela.promoted")
+            person.chronic_conditions.append(code)
+
+
+@lru_cache(maxsize=1)
+def _sequela_codes() -> tuple[tuple[str, str], ...]:
+    """``(disease_id, sequela_code)`` of every disease protocol that states a
+    sequela code, in disease-id order."""
+    from clinosim.modules.disease.protocol import load_all_disease_protocols
+
+    return tuple(
+        (disease_id, protocol.sequela_code)
+        for disease_id, protocol in sorted(load_all_disease_protocols().items())
+        if protocol.sequela_code
+    )
 
 
 # ---------------------------------------------------------------------------

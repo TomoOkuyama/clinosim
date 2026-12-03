@@ -342,6 +342,10 @@ _.continue_at_discharge  # DrugBlockSettings field (validated yaml key, read by 
 _.select  # DrugBlockSettings field (validated yaml key, read by key, #4495)
 _.start_timing  # DrugBlockSettings field (validated yaml key, not read, #4495)
 
+# ----- clinosim/modules/disease/traits.py + acuity.py (Pydantic / derived sets, Issue #4499) -----
+_.emergency_priority  # DiseaseTraits field, read by name through acuity.DiseasesWithTrait("emergency_priority") (#4499)
+_.CRITICAL_MONITORING_DISEASES  # acuity public name kept for readers outside clinosim/ (tests); derived from the trait (#4499)
+
 # ----- clinosim/modules/triage/engine.py (Pydantic BaseModel, Issue #2564) -----
 # Schema fields of the YAML validation model; callers read the raw dict.
 _.triage_systems  # triage/engine.py TriageProtocols

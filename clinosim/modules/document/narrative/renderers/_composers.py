@@ -36,7 +36,7 @@ from clinosim.modules.document.narrative._narrative_utils import (
     encounter_open,
     is_neonate,
 )
-from clinosim.modules.document.narrative._progress_symptoms import respiratory_symptom_line
+from clinosim.modules.document.narrative._progress_symptoms import progress_symptom_rules, respiratory_symptom_line
 from clinosim.modules.document.narrative._state_change import Transition
 from clinosim.modules.document.narrative._vitals_line import (
     PHYSICAL_EXAM,
@@ -282,7 +282,6 @@ def _extreme(readings: list, attr: str, pick: Any) -> float | None:
 _AVPU_ORDER = {"A": 0, "V": 1, "P": 2, "U": 3}
 _SUBJ_PAIN_NOTABLE = 4
 _SUBJ_PAIN_CHANGE = 2
-_SUBJ_WITHDRAWAL_HR = 100
 
 
 def _progress_symptom_phrases(
@@ -365,11 +364,15 @@ def _progress_symptom_phrases(
         out.append(t("progress.consciousness_transient_low", lang, w=worst, when=when))
 
     disease_id = getattr(getattr(ctx, "disease_protocol", None), "disease_id", "") or ""
-    if disease_id == "alcohol_withdrawal":
+    # Issue #4501: the diseases and the heart-rate cut-off of the withdrawal
+    # line are ``withdrawal`` of progress_symptoms.yaml.
+    withdrawal = progress_symptom_rules().withdrawal
+    if disease_id in withdrawal.diseases:
+        limit = withdrawal.heart_rate_above_bpm
         hr, prev_hr = _max(today, "heart_rate"), _max(prev, "heart_rate")
-        if hr is not None and hr > _SUBJ_WITHDRAWAL_HR:
+        if hr is not None and hr > limit:
             out.append(t("progress.withdrawal_active", lang, hr=hr))
-        elif hr is not None and prev_hr is not None and prev_hr > _SUBJ_WITHDRAWAL_HR:
+        elif hr is not None and prev_hr is not None and prev_hr > limit:
             out.append(t("progress.withdrawal_settling", lang, hr=hr))
     return out
 
