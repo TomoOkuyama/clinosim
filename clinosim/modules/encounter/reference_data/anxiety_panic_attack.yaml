@@ -63,10 +63,8 @@ follow_up: {en: "primary care physician for anxiety management", ja: "不安症�
 discharge_prescriptions:
   - {drug: "Hydroxyzine 25mg", route: "PO", frequency: "q8h PRN", duration_days: 7, probability: 0.3}
 
-incidence_modifier: 1.0
 probability: 0.05  # relative frequency among ED visits
 age_distribution: adults
-sex_ratio_female: 1.5
 seasonal: {1: 1.0, 2: 1.0, 3: 1.0, 4: 1.0, 5: 1.0, 6: 1.0, 7: 1.0, 8: 1.0, 9: 1.0, 10: 1.0, 11: 1.0, 12: 1.0}
 
 narrative:
@@ -101,3 +99,7 @@ narrative:
     common_triage_levels:
     - '3'
     - '4'
+
+# Authored but not yet modelled (configuration spec: planned); no code reads it.
+planned:
+  sex_ratio_female: 1.5

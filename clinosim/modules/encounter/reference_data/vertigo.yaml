@@ -50,10 +50,8 @@ discharge_prescriptions:
   - {drug: "Meclizine 25mg", locale_name: {jp: "Betahistine 6mg"}, route: "PO", frequency: "TID PRN", duration_days: 7, probability: 0.6}
   - {drug: "Ondansetron 4mg ODT", route: "PO", frequency: "Q8H PRN", duration_days: 5, probability: 0.3}
 
-incidence_modifier: 1.0
 probability: 0.05
 age_distribution: adults
-sex_ratio_female: 0.6
 seasonal: {1: 1.0, 2: 1.0, 3: 1.0, 4: 1.0, 5: 1.0, 6: 1.0, 7: 1.0, 8: 1.0, 9: 1.0, 10: 1.0, 11: 1.0, 12: 1.0}
 
 narrative:
@@ -82,3 +80,7 @@ narrative:
     common_triage_levels:
     - '3'
     - '4'
+
+# Authored but not yet modelled (configuration spec: planned); no code reads it.
+planned:
+  sex_ratio_female: 0.6

@@ -95,10 +95,8 @@ discharge_instructions:
   - {en: "Return immediately if suicidal thoughts worsen or a plan develops", ja: "希死念慮が強まる、または具体的な計画が生じたら直ちに受診"}
 follow_up: {en: "psychiatry within 7 days", ja: "7日以内に精神科を受診"}
 
-incidence_modifier: 1.0
 probability: 0.018  # ~1% of ED visits (weights sum to ~1.8)
 age_distribution: adults
-sex_ratio_female: 1.0
 seasonal: {1: 1.0, 2: 1.0, 3: 1.0, 4: 1.0, 5: 1.05, 6: 1.05, 7: 1.0, 8: 1.0, 9: 1.0, 10: 1.0, 11: 0.95, 12: 0.95}
 
 narrative:
@@ -127,3 +125,7 @@ narrative:
     common_triage_levels:
     - '2'
     - '3'
+
+# Authored but not yet modelled (configuration spec: planned); no code reads it.
+planned:
+  sex_ratio_female: 1.0

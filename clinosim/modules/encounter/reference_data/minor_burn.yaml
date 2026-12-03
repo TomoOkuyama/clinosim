@@ -70,10 +70,8 @@ discharge_prescriptions:
   - {drug: "Silver sulfadiazine 1% cream", route: "topical", frequency: "BID", duration_days: 14, probability: 0.6}
   - {drug: "Ibuprofen 400mg", locale_name: {jp: "Ibuprofen 200mg"}, locale_frequency: {jp: "tid PRN"}, route: "PO", frequency: "Q6H PRN", duration_days: 7, probability: 0.5}
 
-incidence_modifier: 1.0
 probability: 0.03
 age_distribution: all_ages
-sex_ratio_female: 0.4
 seasonal: {1: 1.0, 2: 1.0, 3: 1.0, 4: 1.0, 5: 1.0, 6: 1.1, 7: 1.2, 8: 1.1, 9: 1.0, 10: 1.0, 11: 1.0, 12: 1.0}
 
 narrative:
@@ -113,3 +111,7 @@ narrative:
     common_triage_levels:
     - '3'
     - '4'
+
+# Authored but not yet modelled (configuration spec: planned); no code reads it.
+planned:
+  sex_ratio_female: 0.4

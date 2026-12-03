@@ -170,6 +170,17 @@ class _MeanSd(BaseModel):
     sd: float
 
 
+class _AdmittedWithInpatientUnit(BaseModel):
+    """Severities a hospital with an inpatient unit of ``department`` admits
+    instead of treating them in the ED (Issue #2132); read as a raw dict by
+    ``phases/_ed_slot.py::ed_severity_restriction``."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    department: str
+    severities: list[Literal["mild", "moderate", "severe"]]
+
+
 class _ResultDistribution(BaseModel):
     """Condition-specific categorical result of a qualitative lab (Issue #2138)."""
 
@@ -454,34 +465,6 @@ class _Prescription(BaseModel):
     min_age_years: int | None = Field(default=None, ge=0)
 
 
-class _ScenarioOrder(BaseModel):
-    model_config = ConfigDict(extra="forbid")
-
-    test: str
-    probability: float = Field(default=1.0, ge=0.0, le=1.0)
-
-
-class _ScenarioTreatment(BaseModel):
-    model_config = ConfigDict(extra="forbid")
-
-    name: str
-    probability: float = Field(default=1.0, ge=0.0, le=1.0)
-
-
-class _Scenario(BaseModel):
-    """A presentation variant (not read by the simulator yet; Issue #2845)."""
-
-    model_config = ConfigDict(extra="forbid")
-
-    description: str = ""
-    probability: float = Field(default=0.0, ge=0.0, le=1.0)
-    duration_modifier: float = 1.0
-    discharge_note: str = ""
-    additional_labs: list[str | _ScenarioOrder] = Field(default_factory=list)
-    additional_imaging: list[str | _ScenarioOrder] = Field(default_factory=list)
-    additional_treatment: list[str | _ScenarioTreatment] = Field(default_factory=list)
-
-
 # ---------------------------------------------------------------------------
 # Scheduled (healthcare-calendar) visit blocks — Issue #2870
 # ---------------------------------------------------------------------------
@@ -671,7 +654,7 @@ class EncounterConditionProtocol(BaseModel):
     by_chronic_prefix: dict[str, str] = {}
     # Severities a hospital with an inpatient unit of ``department`` admits
     # instead of treating in the ED (Issue #2132): {department, severities}.
-    admitted_with_inpatient_unit: dict[str, Any] = {}
+    admitted_with_inpatient_unit: _AdmittedWithInpatientUnit | None = None
     # Most / least urgent triage level the condition allows before the vitals
     # floor (ESI / JTAS 1-5).
     triage_level_min: int | None = Field(default=None, ge=1, le=5)
@@ -714,13 +697,6 @@ class EncounterConditionProtocol(BaseModel):
     # Outpatient renewal visits re-issue the current medications.
     prescriptions_renewed: bool = False
 
-    # Declared but not read by the simulator (reported in Issue #2845).
-    sex_ratio_female: float | None = None
-    incidence_modifier: float | None = None
-    followup_instructions: list[str] = []
-    prescriptions: list[_Prescription] = []
-    visit_duration_minutes: _MeanSd | None = None
-    scenarios: dict[str, _Scenario] = {}
     # Healthcare-calendar visits (Issue #2870): the screening's schedule, the
     # tests added by age / sex / BMI, and the procedures every visit performs.
     screening_schedule: ScreeningSchedule | None = None

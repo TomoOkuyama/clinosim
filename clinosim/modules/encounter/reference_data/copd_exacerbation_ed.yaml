@@ -74,10 +74,8 @@ discharge_prescriptions:
   - {drug: "Azithromycin 250mg", route: "PO", frequency: "daily", duration_days: 5, probability: 0.5}
   - {drug: "Albuterol MDI", dose: "2 puffs", route: "INH", frequency: "Q4-6H PRN", duration_days: 30, probability: 0.4}
 
-incidence_modifier: 1.0
 probability: 0.017
 age_distribution: adults
-sex_ratio_female: 0.5
 seasonal: {1: 1.5, 2: 1.3, 3: 1.1, 4: 0.9, 5: 0.8, 6: 0.7, 7: 0.7, 8: 0.8, 9: 0.9, 10: 1.0, 11: 1.2, 12: 1.5}
 
 narrative:
@@ -108,3 +106,7 @@ narrative:
     common_triage_levels:
     - '3'
     - '4'
+
+# Authored but not yet modelled (configuration spec: planned); no code reads it.
+planned:
+  sex_ratio_female: 0.5

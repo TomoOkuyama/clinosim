@@ -41,10 +41,8 @@ discharge_instructions:
 discharge_prescriptions:
   - {drug: "acetaminophen", dose: "500mg", route: "PO", frequency: "Q6H PRN", probability: 0.5}
 
-incidence_modifier: 1.0
 age_distribution: adults_50plus
 min_age: 18  # Issue #3928: an adult procedure; the injected drugs carry no pediatric dose
-sex_ratio_female: 1.2
 seasonal: {1: 1.1, 2: 1.1, 3: 1.0, 4: 1.0, 5: 1.0, 6: 0.9, 7: 0.9, 8: 0.9, 9: 1.0, 10: 1.0, 11: 1.1, 12: 1.1}
 
 narrative:
@@ -61,3 +59,7 @@ narrative:
     plan:
       en: '{workup_summary_en}, {follow_up_en}'
       ja: '{workup_summary_ja}、{follow_up_ja}'
+
+# Authored but not yet modelled (configuration spec: planned); no code reads it.
+planned:
+  sex_ratio_female: 1.2

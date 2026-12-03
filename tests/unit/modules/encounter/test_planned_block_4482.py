@@ -51,8 +51,8 @@ def test_a_protocol_with_a_planned_block_loads(ref_dir: Path) -> None:
         "followup_instructions": ["rest"],
     }
     # The content reaches no other field.
-    assert model.visit_duration_minutes is None
-    assert model.followup_instructions == []
+    assert not hasattr(model, "visit_duration_minutes")
+    assert not hasattr(model, "followup_instructions")
     # Generation reads the loaders' dicts: they are the protocol without the block.
     assert encounter_protocol.load_encounter_condition(_CONDITION) == plain
     assert encounter_protocol.load_all_encounter_conditions() == plain_all

@@ -48,36 +48,8 @@ follow_up: {en: "primary care physician or cardiologist within 1 week", ja: "1é€
 
 discharge_prescriptions: []
 
-scenarios:
-  vasovagal:
-    probability: 0.50
-    description: "Young patient with clear trigger, quick recovery, benign episode"
-    additional_labs: []
-    additional_imaging: []
-    additional_treatment: []
-    duration_modifier: 0.5
-    discharge_note: "Vasovagal syncope, benign"
-  cardiac_concern:
-    probability: 0.30
-    description: "Elderly patient or abnormal ECG requiring cardiac workup"
-    additional_labs: [Troponin, BNP]
-    additional_imaging: [Echocardiography]
-    additional_treatment: []
-    duration_modifier: 1.5
-    discharge_note: "Cardiac workup negative, Holter ordered"
-  unexplained:
-    probability: 0.20
-    description: "No clear cause identified, extensive workup needed"
-    additional_labs: [Troponin, BNP, Cortisol, TSH]
-    additional_imaging: [CT_head, Echocardiography]
-    additional_treatment: []
-    duration_modifier: 2.0
-    discharge_note: "Neurology/cardiology follow-up recommended"
-
-incidence_modifier: 1.0
 probability: 0.06
 age_distribution: adults
-sex_ratio_female: 0.5
 seasonal: {1: 1.0, 2: 1.0, 3: 1.0, 4: 1.0, 5: 1.0, 6: 1.1, 7: 1.1, 8: 1.1, 9: 1.0, 10: 1.0, 11: 1.0, 12: 1.0}
 
 narrative:
@@ -108,3 +80,32 @@ narrative:
     common_triage_levels:
     - '3'
     - '4'
+
+# Authored but not yet modelled (configuration spec: planned); no code reads it.
+planned:
+  scenarios:
+    vasovagal:
+      probability: 0.50
+      description: "Young patient with clear trigger, quick recovery, benign episode"
+      additional_labs: []
+      additional_imaging: []
+      additional_treatment: []
+      duration_modifier: 0.5
+      discharge_note: "Vasovagal syncope, benign"
+    cardiac_concern:
+      probability: 0.30
+      description: "Elderly patient or abnormal ECG requiring cardiac workup"
+      additional_labs: [Troponin, BNP]
+      additional_imaging: [Echocardiography]
+      additional_treatment: []
+      duration_modifier: 1.5
+      discharge_note: "Cardiac workup negative, Holter ordered"
+    unexplained:
+      probability: 0.20
+      description: "No clear cause identified, extensive workup needed"
+      additional_labs: [Troponin, BNP, Cortisol, TSH]
+      additional_imaging: [CT_head, Echocardiography]
+      additional_treatment: []
+      duration_modifier: 2.0
+      discharge_note: "Neurology/cardiology follow-up recommended"
+  sex_ratio_female: 0.5

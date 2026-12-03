@@ -87,13 +87,11 @@ follow_up: {en: "addiction medicine for buprenorphine or methadone", ja: "ブプ
 discharge_prescriptions:
   - {drug: "Naloxone 4mg nasal spray", locale_exclude: [JP], route: "nasal", frequency: "once PRN overdose (may repeat)", duration_days: 30, probability: 0.6}
 
-incidence_modifier: 1.0
 # The visit's resident is drawn before the condition, so a chronic-gated
 # weight only re-mixes the visits of F11 residents (~0.7% of the population):
 # overdose + withdrawal take ~40% of those visits, ~0.3% of all ED visits.
 probability: 0.006  # ~0.2% of ED visits
 age_distribution: adults
-sex_ratio_female: 0.45
 seasonal: {1: 1.0, 2: 1.0, 3: 1.0, 4: 1.0, 5: 1.05, 6: 1.05, 7: 1.05, 8: 1.05, 9: 1.0, 10: 1.0, 11: 0.95, 12: 0.95}
 
 narrative:
@@ -127,3 +125,7 @@ narrative:
     common_triage_levels:
     - '1'
     - '2'
+
+# Authored but not yet modelled (configuration spec: planned); no code reads it.
+planned:
+  sex_ratio_female: 0.45

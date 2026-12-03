@@ -66,10 +66,8 @@ discharge_prescriptions:
 # fail-loud on future typos; wiring severe rib-fracture ED-to-inpatient routing
 # is deferred to a proper encounter escalation feature.
 
-incidence_modifier: 1.0
 probability: 0.04  # relative frequency among ED visits
 age_distribution: all
-sex_ratio_female: 0.8
 seasonal: {1: 1.2, 2: 1.1, 3: 1.0, 4: 0.9, 5: 0.9, 6: 1.0, 7: 1.0, 8: 1.0, 9: 1.0, 10: 1.0, 11: 1.1, 12: 1.2}
 
 narrative:
@@ -102,3 +100,7 @@ narrative:
     common_triage_levels:
     - '3'
     - '4'
+
+# Authored but not yet modelled (configuration spec: planned); no code reads it.
+planned:
+  sex_ratio_female: 0.8
