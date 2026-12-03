@@ -51,16 +51,32 @@ class _RespiratoryGroup(BaseModel):
         return self
 
 
+class _WithdrawalGroup(BaseModel):
+    """The withdrawal heart-rate line of the progress note (Issue #4501)."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+    diseases: list[str] = Field(min_length=1)
+    heart_rate_above_bpm: int = Field(gt=0)
+
+    @model_validator(mode="after")
+    def _valid(self) -> _WithdrawalGroup:
+        unknown = sorted(set(self.diseases) - set(known_disease_ids()))
+        if unknown:
+            raise ValueError(f"progress_symptoms.yaml: unknown disease ids {unknown}")
+        return self
+
+
 class ProgressSymptomRules(BaseModel):
-    """``progress_symptoms.yaml`` (Issue #3454)."""
+    """``progress_symptoms.yaml`` (Issues #3454, #4501)."""
 
     model_config = ConfigDict(extra="forbid", frozen=True)
     respiratory: _RespiratoryGroup
+    withdrawal: _WithdrawalGroup
 
 
 @lru_cache(maxsize=1)
 def progress_symptom_rules() -> ProgressSymptomRules:
-    """The respiratory disease group (``progress_symptoms.yaml``)."""
+    """The respiratory and withdrawal disease groups (``progress_symptoms.yaml``)."""
     return ProgressSymptomRules.model_validate(load_validated_yaml(_YAML, ProgressSymptomRules))
 
 

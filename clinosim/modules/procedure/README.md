@@ -130,8 +130,9 @@ Implants (Issue #3406): a procedure that leaves a device records it in
 `procedure.implants`, else from the catalog's `implants` table
 (`clinosim.codes.procedures.procedure_implants`: drug-eluting stent for
 PCI, pacemaker generator and leads, knee prosthesis, volar locking plate);
-hip-fracture surgery keeps its own nail / screw / prosthesis choice. No
-draw, and no size or model (not modelled). The operative note's equipment
+hip-fracture surgery draws its nail / screw / prosthesis with the
+operation from the protocol's `procedure.alternatives` (Issue #4501). No
+other draw, and no size or model (not modelled). The operative note's equipment
 line states them and says "none" only when the list is empty.
 
 Blood loss, ASA class and anesthesia (Issue #3257): `ProcedureRecord`
@@ -216,8 +217,9 @@ plan; a type without one gets the `general` plan.
   Issue #637): JP / US time-to-surgery mean / SD / floor, default
   duration and EBL (overridden by the protocol `procedure` block),
   spinal-anesthesia probability, ASA class thresholds, intra-op
-  complication probabilities, hip-fracture procedure split,
-  post-op state-impact deltas.
+  complication probabilities, post-op state-impact deltas (the
+  hip-fracture procedure split is `procedure.alternatives` of
+  `hip_fracture.yaml`, Issue #4501).
 - **Procedure rules** ([`reference_data/procedure_rules.yaml`](reference_data/procedure_rules.yaml),
   Issue #2525): `bedside_rules` (drawn from the encounter RNG →
   `_PROCEDURE_RULES`) and `isolated_rules` (drawn from

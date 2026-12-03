@@ -54,8 +54,6 @@ __all__ = [
     "EBL_MAJOR_BLEED_PERFUSION_PENALTY",
     "EBL_MAJOR_BLEED_THRESHOLD_ML",
     "EBL_MIN_ML",
-    "HIP_FRACTURE_ORIF_INTRAMEDULLARY_NAIL_PROBABILITY",
-    "HIP_FRACTURE_ORIF_PROBABILITY",
     "INTRAOP_ANESTHESIA_HYPOTENSION_PROBABILITY",
     "INTRAOP_EBL_BLEEDING_MULTIPLIER",
     "INTRAOP_EXCESSIVE_BLEEDING_PROBABILITY",
@@ -172,20 +170,9 @@ induction in the surgical-inpatient population."""
 
 
 # ---------------------------------------------------------------------------
-# Family 5: hip-fracture surgery split
+# Family 5: hip-fracture surgery split — moved to the ``procedure.alternatives``
+# of ``disease/reference_data/hip_fracture.yaml`` (Issue #4501).
 # ---------------------------------------------------------------------------
-
-HIP_FRACTURE_ORIF_PROBABILITY: float = 0.55
-"""Probability of ORIF (vs hemiarthroplasty) for a hip-fracture case.
-55 % ORIF reflects the split between intertrochanteric fractures
-(ORIF-treated) and femoral-neck fractures (hemiarthroplasty-treated)
-in a mixed hip-fracture cohort."""
-
-HIP_FRACTURE_ORIF_INTRAMEDULLARY_NAIL_PROBABILITY: float = 0.5
-"""Probability of intramedullary nail (vs compression hip screw) for
-an ORIF hip-fracture case. 50 / 50 reflects institutional variability
-— both implants are standard-of-care for intertrochanteric fracture
-fixation."""
 
 
 # ---------------------------------------------------------------------------

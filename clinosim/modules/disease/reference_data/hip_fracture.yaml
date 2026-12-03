@@ -268,6 +268,28 @@ procedure:
   approach:
     ORIF: "lateral approach to proximal femur"
     hemiarthroplasty: "posterolateral approach to hip joint"
+  # Issue #4501: the operation of the stay is one of these, drawn per stay
+  # (procedure.engine.procedure_alternative): one draw for the operation (every
+  # alternative but the last states its probability, the last takes the rest)
+  # and a second for the implant only when the operation has an implant_choice.
+  # The codes are those of procedure_mapping_key in
+  # locale/<cc>/code_mapping_procedure.yaml.
+  alternatives:
+    # 55 % ORIF reflects the split between intertrochanteric fractures
+    # (ORIF-treated) and femoral-neck fractures (hemiarthroplasty-treated) in a
+    # mixed hip-fracture cohort.
+    - type: ORIF
+      probability: 0.55
+      procedure_mapping_key: ORIF_femur
+      # 50 / 50 reflects institutional variability — both implants are
+      # standard-of-care for intertrochanteric fracture fixation.
+      implant_choice:
+        - implant: compression hip screw
+          probability: 0.5
+        - implant: intramedullary nail
+    - type: hemiarthroplasty
+      procedure_mapping_key: hemiarthroplasty_hip
+      implants: [bipolar femoral prosthesis]
   time_to_surgery:
     japan: {mean_hours: 48, sd_hours: 24, note: "often day 1-2 after admission"}
     us: {mean_hours: 24, sd_hours: 12, note: "target < 24h, ideally < 48h"}

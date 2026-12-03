@@ -64,6 +64,8 @@ __all__ = [
     "MedicationHoldSpec",
     "NormalBand",
     "OutcomeBenchmarks",
+    "ImplantOption",
+    "ProcedureAlternative",
     "ProcedureBlock",
     "ProcedureOverride",
     "SEVERITY_BLOCK",
@@ -235,11 +237,56 @@ class ProcedureBySeverity(BaseModel):
     by_severity: dict[Severity, ProcedureOverride | NoSurgery]
 
 
+def _one_draw_weights(options: list[Any]) -> list[Any]:
+    """Every option but the last states its ``probability`` and the last takes
+    the rest, so one ``rng.random()`` draw picks an option
+    (``procedure.engine.choose_by_probability``)."""
+    if len(options) < 2:
+        raise ValueError("needs at least two options")
+    if any(o.probability is None for o in options[:-1]) or options[-1].probability is not None:
+        raise ValueError("every option but the last states a probability; the last takes the rest")
+    if sum(o.probability for o in options[:-1]) > 1.0:
+        raise ValueError("the probabilities sum to more than 1")
+    return options
+
+
+class ImplantOption(BaseModel):
+    """One implant of ``implant_choice``."""
+
+    model_config = ConfigDict(extra="forbid", strict=True, frozen=True)
+
+    implant: str = Field(min_length=1)
+    probability: Probability | None = None
+
+
+class ProcedureAlternative(BaseModel):
+    """One operation of ``procedure.alternatives`` (Issue #4501): its type, the
+    key of its codes in the procedure code maps, and its implants (a fixed list
+    or a second draw among ``implant_choice``)."""
+
+    model_config = ConfigDict(extra="forbid", strict=True, frozen=True)
+
+    type: str = Field(min_length=1)
+    probability: Probability | None = None
+    procedure_mapping_key: str = Field(min_length=1)
+    implants: list[str] | None = None
+    implant_choice: Annotated[list[ImplantOption], AfterValidator(_one_draw_weights)] | None = None
+
+    @model_validator(mode="after")
+    def _one_implant_source(self) -> ProcedureAlternative:
+        if self.implants is not None and self.implant_choice is not None:
+            raise ValueError("an alternative states implants or implant_choice, not both")
+        return self
+
+
 class ProcedureBlock(ProcedureOverride):
     """``procedure``: the protocol's operation and, per sampled diagnosis code,
-    a different operation or none (Issue #3258, ``simulator.injury_coding.surgery_for_diagnosis``)."""
+    a different operation or none (Issue #3258, ``simulator.injury_coding.surgery_for_diagnosis``).
+    ``alternatives``: operations of which one is drawn per stay (Issue #4501,
+    ``procedure.engine.simulate_surgery``)."""
 
     by_diagnosis: dict[IcdCode, ProcedureOverride | NoSurgery | ProcedureBySeverity] = {}
+    alternatives: Annotated[list[ProcedureAlternative], AfterValidator(_one_draw_weights)] | None = None
 
 
 # --- external_cause / secondary_diagnosis (Issue #4491) ---

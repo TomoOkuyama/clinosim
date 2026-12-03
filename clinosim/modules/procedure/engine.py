@@ -26,6 +26,7 @@ from clinosim.codes.procedures import (
 )
 from clinosim.countries import country_slot
 from clinosim.datafiles import load_data_yaml
+from clinosim.fired_counters import count
 from clinosim.locale.loader import load_care_practice, load_code_mapping
 from clinosim.modules.disease import known_disease_ids
 from clinosim.modules.encounter import known_condition_ids
@@ -72,8 +73,6 @@ from clinosim.modules.procedure._surgery_thresholds import (
     EBL_MAJOR_BLEED_PERFUSION_PENALTY,
     EBL_MAJOR_BLEED_THRESHOLD_ML,
     EBL_MIN_ML,
-    HIP_FRACTURE_ORIF_INTRAMEDULLARY_NAIL_PROBABILITY,
-    HIP_FRACTURE_ORIF_PROBABILITY,
     INTRAOP_ANESTHESIA_HYPOTENSION_PROBABILITY,
     INTRAOP_EBL_BLEEDING_MULTIPLIER,
     INTRAOP_EXCESSIVE_BLEEDING_PROBABILITY,
@@ -109,6 +108,32 @@ def _hours_to_surgery(proc_data: dict, country: str, rng: np.random.Generator) -
     return max(floor, float(rng.normal(mean, sd)))
 
 
+def choose_by_probability(options: list[dict[str, Any]], rng: np.random.Generator) -> dict[str, Any]:
+    """One of ``options`` by one ``rng.random()`` draw (Issue #4501): the first
+    option whose cumulative ``probability`` exceeds the draw; the last option
+    states none and takes the rest (``protocol_blocks.ProcedureAlternative``)."""
+    draw = rng.random()
+    cumulative = 0.0
+    for option in options[:-1]:
+        cumulative += float(option["probability"])
+        if draw < cumulative:
+            return option
+    return options[-1]
+
+
+def procedure_alternative(alternatives: list[dict[str, Any]], rng: np.random.Generator) -> tuple[str, str, list[str]]:
+    """The operation drawn among the protocol's ``procedure.alternatives``
+    (Issue #4501): its type, procedure-code mapping key and implants. One draw
+    for the operation, and a second only when it has an ``implant_choice``."""
+    chosen = choose_by_probability(alternatives, rng)
+    choice = chosen.get("implant_choice")
+    if choice:
+        implants = [str(choose_by_probability(choice, rng)["implant"])]
+    else:
+        implants = [str(i) for i in chosen.get("implants") or []]
+    return str(chosen["type"]), str(chosen["procedure_mapping_key"]), implants
+
+
 def simulate_surgery(
     patient: Any,
     disease_id: str,
@@ -124,7 +149,9 @@ def simulate_surgery(
 ) -> tuple[ProcedureRecord, dict[str, float]]:
     """Simulate a surgical procedure. Returns the record and state impacts.
 
-    Currently supports: hip fracture ORIF/hemiarthroplasty.
+    The operation is the protocol's ``procedure`` (merged with the diagnosis
+    ``overrides``), or one drawn among its ``alternatives`` (hip fracture: ORIF
+    or hemiarthroplasty).
     """
     proc_data = protocol.procedure if hasattr(protocol, "procedure") and protocol.procedure else {}
     # Issue #3258: the operation the stay's diagnosis calls for
@@ -184,27 +211,19 @@ def simulate_surgery(
     if rng.random() < INTRAOP_ANESTHESIA_HYPOTENSION_PROBABILITY:
         intraop_comps.append("anesthesia_hypotension")
 
-    # Procedure type (hip fracture specific)
+    # Procedure type
     if override_key:
         proc_type = str(proc_data.get("type", "surgery"))
         proc_code_jp = load_code_mapping("procedure", "JP")[override_key]
         proc_code_us = load_code_mapping("procedure", "US")[override_key]
         implants = [str(i) for i in proc_data.get("implants") or []]
-    elif disease_id == "hip_fracture":
-        if rng.random() < HIP_FRACTURE_ORIF_PROBABILITY:
-            proc_type = "ORIF"
-            proc_code_jp = load_code_mapping("procedure", "JP")["ORIF_femur"]
-            proc_code_us = load_code_mapping("procedure", "US")["ORIF_femur"]
-            implants = [
-                "compression hip screw"
-                if rng.random() < HIP_FRACTURE_ORIF_INTRAMEDULLARY_NAIL_PROBABILITY
-                else "intramedullary nail"
-            ]
-        else:
-            proc_type = "hemiarthroplasty"
-            proc_code_jp = load_code_mapping("procedure", "JP")["hemiarthroplasty_hip"]
-            proc_code_us = load_code_mapping("procedure", "US")["hemiarthroplasty_hip"]
-            implants = ["bipolar femoral prosthesis"]
+    elif proc_data.get("alternatives"):
+        # Issue #4501: one of the protocol's alternative operations (hip
+        # fracture: ORIF or hemiarthroplasty), drawn here from the stay's stream.
+        count("procedure.alternative.chosen")
+        proc_type, mapping_key, implants = procedure_alternative(proc_data["alternatives"], rng)
+        proc_code_jp = load_code_mapping("procedure", "JP")[mapping_key]
+        proc_code_us = load_code_mapping("procedure", "US")[mapping_key]
     else:
         # Read procedure codes from disease YAML
         proc_type = proc_data.get("type", "surgery").split("/")[0].strip().split(" or ")[0].strip()

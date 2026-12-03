@@ -27,7 +27,6 @@ from clinosim.modules._shared import get_attr_or_key as _o
 from clinosim.types.imaging import RadiologyReport
 
 _YAML = Path(__file__).resolve().parent / "reference_data" / "cardiac_reports.yaml"
-_ACUTE_MI = "acute_mi"
 
 
 class _Ecg(BaseModel):
@@ -64,6 +63,9 @@ class CardiacReports(BaseModel):
 
     model_config = ConfigDict(extra="forbid")
 
+    # Issue #4501: the diseases whose stay is read as an acute MI (with an I21
+    # stay code, whatever the disease).
+    acute_mi_diseases: list[str] = Field(min_length=1)
     ecg: _Ecg
     coronary_angiography: _CoronaryAngiography
     echocardiography: _Echocardiography
@@ -124,7 +126,7 @@ def _chronic_codes(record: Any) -> list[str]:
 
 
 def _is_acute_mi(record: Any) -> bool:
-    return _disease_id(record) == _ACUTE_MI or _stay_code(record).upper().startswith("I21")
+    return _disease_id(record) in _config().acute_mi_diseases or _stay_code(record).upper().startswith("I21")
 
 
 def _text(parts: list[tuple[str, dict[str, Any]]], lang: str) -> str:
