@@ -2698,7 +2698,7 @@
 </tr>
 <tr>
 <td>病態経過 (archetype) が決まった日に起こす合併症 (椎体圧迫骨折の <code>sudden_deterioration</code> の肺塞栓症) は、<code>start:</code> の項目ではなく同名の合併症と同じように治療する (Issue #4302)。archetype の日に <code>complication_treatment: {complication: &lt;名前&gt;, actions: [&lt;治療 action&gt;]}</code> を書き、日次ループはその項目で合併症ハンドラを実行する (発症はその日の正午)。このため用法、薬剤安全ゲート、NSAID の中止、静注導入から経口薬への切り替え、退院時の抗凝固薬 (<code>complication_discharge_effects</code>) は合併症の経路と同じになる。archetype の段階はその日の投与記録より前に動き、投与記録が出したオーダーを記録するので、ハンドラ自身による発症日の記録は行わない (<code>_ArchetypeComplicationActions</code>)。同じ日の 2 回目の発火 (archetype の日のずれ) は実行中の治療量の抗凝固薬を見て何も出さない。この項目は合併症の名前と空でない action の一覧だけを持ち (プロトコル読み込み時に検査)、各 action は <code>complication_actions.yaml</code> の <code>treatment_actions</code> のキーである (日次ループが実行するときと、全プロトコルに対するガードテストで検査)。入院の乱数列からは引かない。</td>
-<td><code>simulator/daily_loop.py::_start_archetype_treatments</code>、<code>modules/disease/protocol.py::_validate_complication_treatments</code></td>
+<td><code>simulator/daily_loop.py::_start_archetype_treatments</code>、<code>modules/disease/protocol_blocks.py::ComplicationTreatment</code></td>
 <td><code>tests/unit/simulator/test_archetype_pe_anticoagulation_4302.py</code></td>
 </tr>
 <tr>
@@ -3319,7 +3319,7 @@
 </tr>
 <tr>
 <td>病態経過 (archetype) の中止が出血のために保留した抗血栓薬は、退院時に合併症の保留と同じように判断する (Issue #4429)。<code>treatment_modifications.day_N</code> のブロックは、その <code>stop</code> の一覧がどの中止アクションかを名指せる (<code>stop_action</code>、<code>complication_actions.yaml</code> の <code>stop_actions</code> のキー。空でない <code>stop</code> の一覧がなければプロトコルのモデルが、未知のキーなら日次ループがエラーにする)。脳梗塞の <code>sudden_deterioration</code> は <code>hold_antithrombotics</code> を名指す: 2 日目の検査と依頼は出血性変化のものであり、再発性の虚血性脳卒中では止めない抗血小板薬も止めるので、説明も出血性変化だけとする。その <code>archetype_switch</code> のマーカーはアクションを持ち (<code>Order.stop_action</code>、CIF には書かない。マーカーの理由・id・文は変わらない)、<code>is_hold_marker</code> は保留する中止アクション (<code>stop_reason: complication_hold</code>) のマーカーを出血による保留として数えるので、<code>held_antithrombotics</code> と <code>discharge_held_antithrombotics</code> がそれを読む: 悪化で止め、何も再開していない在宅の抗凝固薬・抗血小板薬は退院処方から外し、頭蓋内出血の理由で <code>DISCHARGE_BLEED_WITHHOLD_RULE</code> として記録し (Issue #4337 の行)、脳卒中の計画は退院時に抗血栓薬を出さない (Issue #4294)。アクションを名指さない archetype の中止は従来どおり読む。乱数は引かない。</td>
-<td><code>modules/clinical_course/complication_actions.py</code> (<code>is_hold_marker</code>、<code>held_antithrombotics</code>、<code>discharge_held_antithrombotics</code>)、<code>simulator/daily_loop.py::_stop_archetype_medications</code>、<code>modules/disease/protocol.py::_validate_archetype_stop_actions</code>、データ <code>cerebral_infarction.yaml</code> (<code>sudden_deterioration.treatment_modifications.day_2.stop_action</code>)</td>
+<td><code>modules/clinical_course/complication_actions.py</code> (<code>is_hold_marker</code>、<code>held_antithrombotics</code>、<code>discharge_held_antithrombotics</code>)、<code>simulator/daily_loop.py::_stop_archetype_medications</code>、<code>modules/disease/protocol_blocks.py::TreatmentDayStep</code>、データ <code>cerebral_infarction.yaml</code> (<code>sudden_deterioration.treatment_modifications.day_2.stop_action</code>)</td>
 <td><code>tests/unit/simulator/test_archetype_stop_held_at_discharge_4429.py</code></td>
 </tr>
 <tr>
