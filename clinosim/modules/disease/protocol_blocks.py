@@ -44,6 +44,10 @@ __all__ = [
     "AdmissionOrders",
     "ComplicationTreatment",
     "DiagnosticBlock",
+    "DrugBlockSettings",
+    "DrugEntry",
+    "EscalationType",
+    "FirstLineSelect",
     "DifferentialCandidate",
     "ExpectedLabDistributions",
     "MonitoringLab",
@@ -53,6 +57,7 @@ __all__ = [
     "OrderDayStep",
     "TreatmentDayStep",
     "TreatmentStart",
+    "drugs_problems",
     "validate_course_archetype_blocks",
     "HoldResumeSpec",
     "IcdCodesBlock",
@@ -606,6 +611,139 @@ class ExpectedLabDistributions(BaseModel):
     admission: list[str] = []
 
 
+# --- drugs (Issue #4495) ---
+
+EscalationType = Literal["medication", "procedure"]
+"""``type`` of a drug entry (Issue #460): a medication or a procedure order
+(``order.treatment_classifier.classify_escalation_treatment``)."""
+
+FirstLineSelect = Literal["all", "one_of"]
+"""``drugs.first_line.select`` (Issue #3274): every entry is ordered, or the
+entries are alternatives in order of preference."""
+
+RenalAdjustmentKey = Annotated[str, Field(pattern=r"^eGFR_(below_\d+|\d+_\d+)$")]
+"""A clearance band of ``renal_adjustment`` (``eGFR_below_<n>`` or
+``eGFR_<low>_<high>``, the two forms ``clinical_course.complication_actions.renal_decision``
+reads); any other key would never apply."""
+
+
+class StartDose(BaseModel):
+    """``start_dose`` of a ``discharge_oral`` entry (Issues #3461, #3462): a
+    structured dose, or ``{rule: <name>}`` of ``insulin_initiation.yaml``
+    (the combinations are checked by ``_validate_discharge_dose_schema``)."""
+
+    model_config = ConfigDict(extra="forbid", strict=True, frozen=True)
+
+    dose: str | None = None
+    route: str | None = None
+    frequency: str | None = None
+    rule: str | None = None
+
+
+class ReperfusionEligibility(BaseModel):
+    """``eligibility`` of an acute reperfusion entry: the time window and the
+    contraindications (free text). No code reads it."""
+
+    model_config = ConfigDict(extra="forbid", strict=True, frozen=True)
+
+    time_window_hours: float = Field(gt=0.0)
+    contraindications: list[str] = []
+
+
+class DrugEntry(BaseModel):
+    """One entry of a drug block's country list: a catalog drug (``drug_id``),
+    a procedure or a blood product, with the keys the order engine, the
+    discharge prescription, the complication regimens and the localization
+    read. The rules across keys (route and duration fallbacks, step-down,
+    discharge dose schema, escalation type signal, localized-dose typos,
+    name-only drugs) are the validators of ``disease/protocol.py``, which run
+    before this model at load and keep their messages."""
+
+    model_config = ConfigDict(extra="forbid", strict=True, frozen=True)
+
+    drug_id: str | None = None
+    # The legacy name key (``codes.drugs.protocol_drug_name`` reads it when no
+    # ``drug_id`` resolves); a shipped protocol names every drug by ``drug_id``.
+    drug: str | None = None
+    procedure: str | None = None
+    # Not read: a transfusion block has no reader.
+    blood_product: str | None = None
+    type: EscalationType | None = None
+    dose: str | None = None
+    # The written dose range, kept by ``order.dose_range`` when it resolves ``dose`` (Issue #3265).
+    titration_range: str | None = None
+    route: str | None = None
+    frequency: str | None = None
+    duration_days: int | None = Field(default=None, gt=0)
+    loading_dose: str | None = None
+    # The authored instruction and the note an order states, as language maps.
+    dose_text: dict[str, str] | None = None
+    instruction: dict[str, str] | None = None
+    indication: str | None = None
+    probability: Probability | None = None
+    drug_class: str | None = None
+    age_min: int | None = Field(default=None, ge=0)
+    age_max: int | None = Field(default=None, ge=0)
+    renal_adjustment: dict[RenalAdjustmentKey, str] | None = None
+    home_dose: Literal["resume"] | None = None
+    start_dose: StartDose | None = None
+    step_down: str | None = None
+    dapt_addon: bool | None = None
+    # Not read (reported for a follow-up): free-text conditions and thresholds,
+    # the pregnancy flag, the reperfusion eligibility.
+    condition: str | None = None
+    threshold: str | None = None
+    pregnancy_safe: bool | None = None
+    eligibility: ReperfusionEligibility | None = None
+    # Not read: an RxNorm code comes from the drug catalog. The legacy markers
+    # ``procedure`` / ``N/A`` are rejected by ``_validate_escalation_type_signal``.
+    code_rxnorm: str | None = None
+    note: str | None = None
+
+
+class DrugBlockSettings(BaseModel):
+    """The keys of a drug block beside its country lists."""
+
+    model_config = ConfigDict(extra="forbid", strict=True, frozen=True)
+
+    # The indication an alternative block serves (``alternatives_by_indication``).
+    indication_tag: str | None = Field(default=None, alias="_indication_tag")
+    # The block's entries are continued on the discharge prescription (``simulator.discharge_rx``).
+    continue_at_discharge: bool | None = None
+    # At most one entry of each class is given (``modules._shared.select_with_exclusive_classes``).
+    exclusive_classes: list[str] = []
+    select: FirstLineSelect | None = None
+    # Not read (reported for a follow-up).
+    indication: str | None = None
+    start_timing: str | None = None
+
+
+_DRUG_ENTRIES: TypeAdapter[list[DrugEntry]] = TypeAdapter(list[DrugEntry])
+_DRUG_BLOCK_SETTINGS: TypeAdapter[DrugBlockSettings] = TypeAdapter(DrugBlockSettings)
+
+
+def drugs_problems(drugs: Any) -> list[str]:
+    """``<key path>: <message>`` of every error of a protocol's ``drugs``: each
+    block is a list of entries, or a mapping of country lists (keyed by the
+    disease-YAML country slots) beside the block settings."""
+    if not isinstance(drugs, dict):
+        return [f"drugs: a mapping of drug blocks, got {type(drugs).__name__}"]
+    slots = _country_slots("legacy_japan")
+    problems: list[str] = []
+    for name, block in drugs.items():
+        path = f"drugs.{name}"
+        if isinstance(block, list):
+            problems += block_problems(path, _DRUG_ENTRIES, block)
+        elif isinstance(block, dict):
+            for slot in sorted(slots & set(block)):
+                problems += block_problems(f"{path}.{slot}", _DRUG_ENTRIES, block[slot])
+            settings = {key: value for key, value in block.items() if key not in slots}
+            problems += block_problems(path, _DRUG_BLOCK_SETTINGS, settings)
+        else:
+            problems.append(f"{path}: a drug block is a list of entries or a mapping of country lists")
+    return problems
+
+
 # --- medication_holds (Issue #4288, moved here by Issue #4491) ---
 
 
@@ -718,6 +856,8 @@ def validate_blocks(disease_id: str, data: dict[str, Any], *, source: str = "") 
     for block, adapter in _BLOCKS.items():
         if block in data:
             problems += block_problems(block, adapter, data[block])
+    if "drugs" in data:
+        problems += drugs_problems(data["drugs"])
     if problems:
         if not source:
             from clinosim.modules.disease.reference_ids import disease_yaml_path

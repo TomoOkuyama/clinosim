@@ -5,13 +5,18 @@ from __future__ import annotations
 import re
 from functools import lru_cache
 from pathlib import Path
-from typing import Any, Literal
+from typing import Any, Literal, get_args
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from clinosim.codes.icd10 import is_icd10_shaped
 from clinosim.datafiles import load_data_yaml
-from clinosim.modules.disease.protocol_blocks import validate_blocks, validate_course_archetype_blocks
+from clinosim.modules.disease.protocol_blocks import (
+    EscalationType,
+    FirstLineSelect,
+    validate_blocks,
+    validate_course_archetype_blocks,
+)
 
 # reference_data is in the same package: clinosim/modules/disease/reference_data/
 _HERE = Path(__file__).resolve().parent
@@ -300,7 +305,7 @@ _LOCALIZED_DOSE_KEY_TYPOS: dict[str, str] = {
 #
 # Layers 2 (legacy marker reject) and 3 (`type=procedure` + `route` reject) are
 # added in a follow-up commit after the 3 shipped YAMLs are migrated.
-_ALLOWED_ESCALATION_TYPES: frozenset[str] = frozenset({"medication", "procedure"})
+_ALLOWED_ESCALATION_TYPES: frozenset[str] = frozenset(get_args(EscalationType))
 
 # Issue #3274: ``drugs.first_line.select`` says how the entries are given.
 # ``all`` (the default): every entry is ordered. ``one_of``: the entries are
@@ -308,7 +313,8 @@ _ALLOWED_ESCALATION_TYPES: frozenset[str] = frozenset({"medication", "procedure"
 # one that passes (``order.engine.first_line_alternative_groups``).
 FIRST_LINE_SELECT_ALL = "all"
 FIRST_LINE_SELECT_ONE_OF = "one_of"
-_FIRST_LINE_SELECTS: frozenset[str] = frozenset({FIRST_LINE_SELECT_ALL, FIRST_LINE_SELECT_ONE_OF})
+_FIRST_LINE_SELECTS: frozenset[str] = frozenset(get_args(FirstLineSelect))
+assert _FIRST_LINE_SELECTS == {FIRST_LINE_SELECT_ALL, FIRST_LINE_SELECT_ONE_OF}
 
 
 def validate_first_line_select(disease_id: str, drugs: dict[str, Any]) -> None:
@@ -1067,13 +1073,6 @@ def load_all_disease_protocols() -> dict[str, DiseaseProtocol]:
 # ---------------------------------------------------------------------------
 
 
-_COUNTRY_YAML_KEYS: dict[str, tuple[str, ...]] = {
-    "us": ("us",),
-    "jp": ("japan", "jp"),
-    "japan": ("japan", "jp"),
-}
-
-
 def alternatives_by_indication(
     protocol: DiseaseProtocol,
     indication_tag: str,
@@ -1084,26 +1083,27 @@ def alternatives_by_indication(
     Walks ``protocol.drugs`` (a dict of blocks such as ``alternative_penicillin_allergy``,
     ``mrsa_coverage``, ``hyperkalemia_management``), filters by
     ``_indication_tag == indication_tag``, and returns the country's list.
-    Handles the disease-YAML convention that country slots are named
-    ``us`` / ``japan`` (full name), not the ISO-2 country code the caller uses.
-    Returns ``[]`` when no match — never raises.
+    The country (``US`` / ``JP``, or the legacy ``japan``) is mapped to the
+    disease-YAML slot by ``countries.country_slot(..., scheme="legacy_japan")``
+    (``us`` / ``japan``); a country without a profile raises ``KeyError``.
+    Returns ``[]`` when no block matches.
 
     Wired by ``clinosim.modules.drug_safety.engine.suggest_alternative``.
     Closes Issue #437 dead-data class by giving these blocks a runtime reader.
     """
+    from clinosim.countries import country_slot
+
     drugs = getattr(protocol, "drugs", None) or {}
-    country_keys = _COUNTRY_YAML_KEYS.get(country.lower(), (country.lower(),))
+    # Issue #4495: the disease-YAML slot of the country (``japan`` / ``us``);
+    # the drug-block model admits no other country key.
+    slot = country_slot(country, scheme="legacy_japan")
     out: list[dict[str, Any]] = []
     for _block_name, block in drugs.items():
         if not isinstance(block, dict):
             continue
         if block.get("_indication_tag") != indication_tag:
             continue
-        country_entries: Any = []
-        for key in country_keys:
-            country_entries = block.get(key, []) or []
-            if country_entries:
-                break
+        country_entries: Any = block.get(slot, []) or []
         if isinstance(country_entries, dict):
             country_entries = [country_entries]
         out.extend(country_entries)
