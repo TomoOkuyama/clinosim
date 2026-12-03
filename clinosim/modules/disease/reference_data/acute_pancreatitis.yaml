@@ -410,7 +410,6 @@ complications:
       inflammation_level: 0.25
       perfusion_status: -0.10
     actions: ["antibiotics_carbapenem", "consider_necrosectomy", "percutaneous_drainage"]
-    cascade: ["sepsis"]
 
   - name: "acute_kidney_injury"
     description: "AKI from hypovolemia and systemic inflammation"
@@ -780,9 +779,11 @@ planned:
         day_1:
           action: "icu_transfer"
 
-  # The test that reveals each complication and what it shows (Issue #4486): clinical
-  # intent that no code models yet, keyed by the complication's name. A detection
-  # test already drawn as the block's monitoring_labs is not repeated here.
+  # Complication data that no code models yet, keyed by the complication's name: the
+  # test that reveals it and what it shows (detection; Issue #4486; a test already
+  # drawn as the block's monitoring_labs is not repeated), and the follow-on
+  # complications it can lead to, the delay after a parent and a free-text note
+  # (cascade, onset_days_after_parent, note; Issue #4155).
   complications:
     pancreatic_pseudocyst:
       detection:
@@ -792,6 +793,7 @@ planned:
       detection:
         test: "ct_guided_fna"
         finding: "positive_gram_stain_or_culture"
+      cascade: ["sepsis"]
     acute_kidney_injury:
       detection:
         test: "creatinine"

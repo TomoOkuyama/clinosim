@@ -442,13 +442,11 @@ complications:
       volume_status: -0.15
       perfusion_status: -0.10
     actions: ["repeat_endoscopy", "transfuse_prbc", "consider_interventional_radiology"]
-    cascade: ["hemorrhagic_shock"]
 
   - name: "hemorrhagic_shock"
     description: "Severe hypovolemic shock from massive blood loss"
     probability_given_parent: 0.10
     parent_complication: "rebleeding"
-    onset_days_after_parent: [0, 1]
     state_impact:
       perfusion_status: -0.30
       renal_function: -0.15
@@ -515,17 +513,14 @@ complications:
       - {condition: "immobility_days > 3", multiplier: 2.0}
       - {condition: "dvt_susceptibility > 0.3", multiplier: 2.0}
       - {condition: "no_dvt_prophylaxis", multiplier: 3.0}
-    note: "DVT prophylaxis often held due to active bleeding"
     state_impact:
       coagulation_status: 0.05
     actions: ["evaluate_bleeding_risk_vs_anticoagulation", "IVC_filter_if_contraindicated"]
-    cascade: ["pulmonary_embolism"]
 
   - name: "pulmonary_embolism"
     description: "PE from DVT embolization"
     probability_given_parent: 0.10
     parent_complication: "dvt"
-    onset_days_after_parent: [0, 7]
     state_impact:
       perfusion_status: -0.20
       ph_status: -0.05
@@ -870,14 +865,19 @@ planned:
           add_transfusion: {detail: "massive_transfusion_protocol"}
           action_2: "intubation_evaluation"
 
-  # The test that reveals each complication and what it shows (Issue #4486): clinical
-  # intent that no code models yet, keyed by the complication's name. A detection
-  # test already drawn as the block's monitoring_labs is not repeated here.
+  # Complication data that no code models yet, keyed by the complication's name: the
+  # test that reveals it and what it shows (detection; Issue #4486; a test already
+  # drawn as the block's monitoring_labs is not repeated), and the follow-on
+  # complications it can lead to, the delay after a parent and a free-text note
+  # (cascade, onset_days_after_parent, note; Issue #4155).
   complications:
     rebleeding:
       detection:
         test: "hemoglobin_and_vitals"
         finding: "Hb_drop_or_hematemesis_recurrence"
+      cascade: ["hemorrhagic_shock"]
+    hemorrhagic_shock:
+      onset_days_after_parent: [0, 1]
     aspiration_pneumonia:
       detection:
         test: "chest_xray"
@@ -895,6 +895,10 @@ planned:
         test: "mental_status_and_ammonia"
         finding: "confusion_asterixis_elevated_ammonia"
     dvt:
+      note: "DVT prophylaxis often held due to active bleeding"
       detection:
         test: "d_dimer_then_ultrasound"
         finding: "dvt_confirmed"
+      cascade: ["pulmonary_embolism"]
+    pulmonary_embolism:
+      onset_days_after_parent: [0, 7]

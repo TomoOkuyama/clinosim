@@ -295,10 +295,8 @@ _.causes_myocardial_injury  # disease/protocol.py:521
 _.probability_per_day  # ComplicationEntry field (validated yaml key, read by key, #4138)
 _.onset_day_range  # ComplicationEntry field (validated yaml key, read by key, #4138)
 _.risk_factors  # ComplicationEntry field (validated yaml key, read by key, #4138)
-_.cascade  # ComplicationEntry field (validated yaml key, read by key, #4138)
 _.parent_complication  # ComplicationEntry field (validated yaml key, read by key, #4138)
 _.probability_given_parent  # ComplicationEntry field (validated yaml key, read by key, #4138)
-_.onset_days_after_parent  # ComplicationEntry field (validated yaml key, read by key, #4138)
 _.sustained_state  # ComplicationEntry field (validated yaml key, read by key, #4138)
 _.monitoring_labs  # ComplicationEntry field (validated yaml key, read by key, #4138)
 

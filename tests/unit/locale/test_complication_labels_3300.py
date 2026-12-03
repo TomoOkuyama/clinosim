@@ -31,7 +31,7 @@ def _emitted_complication_keys() -> set[str]:
         for entry in data.get("complications") or []:
             if not isinstance(entry, dict):
                 continue
-            for name in [entry.get("name"), entry.get("parent_complication"), *(entry.get("cascade") or [])]:
+            for name in [entry.get("name"), entry.get("parent_complication")]:
                 if name:
                     keys.add("_".join(str(name).strip().lower().split()))
     return keys

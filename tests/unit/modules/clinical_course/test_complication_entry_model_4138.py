@@ -87,9 +87,9 @@ def _index_of(entries: list[dict[str, Any]], key: str) -> int:
             lambda e, i: next(iter(e[i]["sustained_state"].values())).update(levle=0.5),
             "sustained_state.coagulation_status.levle",
         ),
-        # A wrong type: a string probability, a non-name cascade child, a float day.
+        # A wrong type: a string probability, a non-name action, a float day.
         ("sepsis", "probability_per_day", lambda e, i: e[i].update(probability_per_day="0.01"), "probability_per_day"),
-        ("urinary_tract_infection", "cascade", lambda e, i: e[i]["cascade"].insert(0, {"name": "dic"}), "cascade[0]"),
+        ("urinary_tract_infection", "actions", lambda e, i: e[i]["actions"].insert(0, {"name": "dic"}), "actions[0]"),
         ("sepsis", "onset_day_range", lambda e, i: e[i].update(onset_day_range=[1.5, 3]), "onset_day_range[0]"),
     ],
 )
