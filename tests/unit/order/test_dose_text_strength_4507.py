@@ -35,7 +35,33 @@ FORMER = {
     StrengthVariant.RATE_ML_H: re.compile(r"\d+(?:\.\d+)?(?:\s*-\s*\d+(?:\.\d+)?)?\s*mL/h\b", re.IGNORECASE),
     StrengthVariant.MG_PER_KG: re.compile(r"(\d+(?:\.\d+)?)\s*mg\s*/\s*kg\b", re.IGNORECASE),
     StrengthVariant.NARRATIVE_UNITS: re.compile(r"(\d+(?:\.\d+)?)\s*(mg|mcg|μg|g|units?|IU|mL)\b", re.IGNORECASE),
+    # Issue #4509: the order engine's parse_dose_string and the FHIR MAR parser
+    StrengthVariant.ORDER_FIRST_QUANTITY: re.compile(
+        r"\d+(?:\.\d+)?\s*(?:mg|g|mcg|ug|mL|ml|L|IU|U|unit|units|%|mEq(?!\s*/\s*m?L\b))", re.IGNORECASE
+    ),
+    StrengthVariant.ORDER_RATE_ANCHORED: re.compile(
+        r"(\d+(?:\.\d+)?)\s*((?:mg|mcg|ug|mL|U|units|IU|mEq)\s*/\s*(?:kg/)?(?:min|hr|h))\b", re.IGNORECASE
+    ),
+    StrengthVariant.ORDER_PER_BODY: re.compile(
+        r"(\d+(?:\.\d+)?)\s*(mg/m2|mg/kg|mcg/kg|mcg/m2|ug/kg|U/kg|IU/kg|units/kg)\b", re.IGNORECASE
+    ),
+    StrengthVariant.ORDER_COMBINATION_FIRST: re.compile(
+        r"(\d+(?:\.\d+)?)\s*/\s*\d+(?:\.\d+)?\s*(mg|g|mcg|ug)\b", re.IGNORECASE
+    ),
+    StrengthVariant.ORDER_AMOUNT: re.compile(
+        r"(\d+(?:\.\d+)?)\s*(mg|g|mcg|ug|mL|ml|L|IU|U|unit|units|%|puffs?|vials?\b|mEq(?!\s*/\s*m?L\b))",
+        re.IGNORECASE,
+    ),
+    StrengthVariant.MAR_AMOUNT: re.compile(
+        r"(\d+(?:\.\d+)?)\s*(mg|g|mcg|ug|mL|ml|L|IU|U|unit|units|%)\b(\s*/\s*[A-Za-z0-9²]+)?", re.IGNORECASE
+    ),
+    StrengthVariant.ML_PER_KG_BOLUS: re.compile(r"(\d+(?:\.\d+)?)\s*mL/kg\s+bolus", re.IGNORECASE),
 }
+
+# Variants whose caller applied the former pattern with ``re.match`` (at the
+# text's start); the variant writes that anchor as a leading ``^``. The former
+# ``MG_ONLY_ANCHORED`` already wrote its ``^``.
+MATCHED_AT_START = {StrengthVariant.ORDER_RATE_ANCHORED}
 
 
 def test_every_variant_has_a_frozen_former_pattern() -> None:
@@ -132,28 +158,30 @@ def shipped_texts() -> list[str]:
 @pytest.mark.parametrize("variant", list(StrengthVariant))
 def test_variant_equals_former_pattern_on_shipped_texts(variant: StrengthVariant, shipped_texts: list[str]) -> None:
     former = FORMER[variant]
-    assert dose_text._PATTERNS[variant].pattern == former.pattern
+    caret = "^" if variant in MATCHED_AT_START else ""
+    assert dose_text._PATTERNS[variant].pattern == caret + former.pattern
     assert dose_text._PATTERNS[variant].flags == former.flags
     matched = 0
     for text in shipped_texts:
         new = parse_strength(text, variant=variant)
-        old = former.match(text) if variant is StrengthVariant.MG_ONLY_ANCHORED else former.search(text)
+        anchored = variant is StrengthVariant.MG_ONLY_ANCHORED or variant in MATCHED_AT_START
+        old = former.match(text) if anchored else former.search(text)
         assert _shape(new) == _shape(old), text
-        assert rewrite_dose(text, "<X>", variant=variant) == former.sub("<X>", text, count=1), text
+        if variant not in MATCHED_AT_START:  # the former caller never rewrote with it
+            assert rewrite_dose(text, "<X>", variant=variant) == former.sub("<X>", text, count=1), text
         matched += new is not None
     assert matched > 0  # every variant meets at least one shipped text
 
 
 # Dose-shaped patterns left outside ``dose_text.py`` on purpose: per-kg / per-m²
-# units and their maximum (``absolute_dose.py``, parsed with the order's unit), a
-# per-kg bolus volume of the order engine (the parser-delegation child), the
+# units and their maximum (``absolute_dose.py``, parsed with the order's unit), the
 # administered rate of a FHIR administration, and a name check that is not a
-# parser (``encounter/protocol.py``).
+# parser (``encounter/protocol.py``). The per-kg bolus volume of the order engine
+# moved to ``ML_PER_KG_BOLUS`` (Issue #4509).
 ALLOWED = {
     ("modules/order/absolute_dose.py", "_PER_UNIT"),
     ("modules/order/absolute_dose.py", "_MAX"),
     ("modules/order/absolute_dose.py", "_PER_KG_RATE"),
-    ("modules/order/engine.py", "_PER_KG_BOLUS"),
     ("modules/output/fhir_r4/medications/medications.py", "_GIVEN_RATE"),
     ("modules/encounter/protocol.py", "DOSE_IN_NAME"),
 }

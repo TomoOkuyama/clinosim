@@ -96,6 +96,15 @@ from clinosim.modules.order._state_delay_thresholds import (
     STATE_DELAY_JITTER_MEAN,
     STATE_DELAY_JITTER_STD,
 )
+from clinosim.modules.order.dose_text import (
+    RouteVariant,
+    StrengthVariant,
+    first_phase,
+    parse_route,
+    parse_strength,
+    split_loading_dose,
+    stated_course_days,
+)
 from clinosim.modules.order.panel_grouping import classify_lab_specs, load_panel_definitions
 from clinosim.modules.order.treatment_classifier import classify_inpatient_supportive
 from clinosim.types.encounter import Order, OrderStatus, OrderType
@@ -424,18 +433,6 @@ def repeats_order(candidate: Order, order: Order) -> bool:
     ) == (b.dose_quantity, (b.dose_unit or "").lower(), (b.route or "").upper(), (b.frequency or "").upper())
 
 
-# Issue #3002: "<loading dose> loading, then <maintenance regimen>"
-# ("300mg loading, then 75mg PO daily", "0.5mg IV load, then 0.125mg PO daily").
-_LOADING_THEN = re.compile(r"^(?P<load>.+?)\s+load(?:ing)?(?:\s+dose)?\s*,?\s*then\s+(?P<maint>.+)$", re.IGNORECASE)
-
-
-def split_loading_dose(dose_str: str) -> tuple[str, str] | None:
-    """``(loading dose, maintenance regimen)`` of a "X loading, then Y" dose
-    string (Issue #3002); ``None`` for any other dose string."""
-    m = _LOADING_THEN.match((dose_str or "").strip())
-    return (m.group("load").strip(), m.group("maint").strip()) if m else None
-
-
 # Issue #3865: "<bolus> bolus, then <infusion at a stated rate>" ("60U/kg bolus
 # (max 4000U), then 12U/kg/h IV (max 1000U/h)"). The infusion part must state a
 # per-time rate ("12U/kg/h", "5mg/h"): "10% bolus then 60min infusion"
@@ -456,16 +453,6 @@ def split_bolus_then_infusion(dose_str: str) -> tuple[str, str] | None:
     if not m or not _STATED_RATE.search(m.group("infusion")):
         return None
     return m.group("bolus").strip(), m.group("infusion").strip()
-
-
-# Issue #3640: the course length a dose text states ("daily x5 days", "x5-7
-# days", "x 3-5 days"; a range gives its upper bound). A course that goes on
-# after it ("x21 days, then 20mg PO daily") is not a stop, so it gives none.
-_STATED_COURSE = re.compile(r"\bx\s*(\d+)(?:\s*-\s*(\d+))?\s*days?\b(?!.*\bthen\b)", re.IGNORECASE | re.DOTALL)
-
-
-# Issue #3864: a first phase that states its own length, then a later regimen.
-_PHASED_THEN = re.compile(r"^(?P<first>.+?\bx\s*\d+(?:\s*-\s*\d+)?\s*days?)\s*,?\s*then\b.+$", re.IGNORECASE)
 
 
 # Issue #3912: a cadence written as a range of hours ("q8-12h") is given at its
@@ -540,11 +527,11 @@ def parse_dose_string(dose_str: str) -> dict[str, Any]:
     # Issue #3864: "15mg PO BID x21 days, then 20mg PO daily" is given as its
     # first phase (15 mg BID) when it starts; the later phase's "daily" is not
     # the order's frequency. A course that continues after the first phase
-    # states no stop (``_STATED_COURSE`` reads the whole text).
+    # states no stop (``stated_course_days`` reads the whole text).
     full_text = s
-    _phased = _PHASED_THEN.match(s)
-    if _phased:
-        s = _phased.group("first")
+    _phase = first_phase(s)
+    if _phase is not None:
+        s = _phase
 
     # Dose quantity + unit. Two-tier match:
     # 1. BSA / weight-based dose (e.g. "85mg/m2", "6mg/kg", "500mg/m2") —
@@ -564,36 +551,19 @@ def parse_dose_string(dose_str: str) -> dict[str, Any]:
     #    "bolus then infusion" order is its leading bolus amount.
     # Issue #4291: a milliequivalent amount ("100 mEq IV") or rate ("10 mEq/h")
     # is a dose; a per-litre strength ("20 mEq/L in IV fluids") is not.
-    first = re.search(
-        r"\d+(?:\.\d+)?\s*(?:mg|g|mcg|ug|mL|ml|L|IU|U|unit|units|%|mEq(?!\s*/\s*m?L\b))", s, re.IGNORECASE
-    )
-    m = (
-        re.match(
-            r"(\d+(?:\.\d+)?)\s*((?:mg|mcg|ug|mL|U|units|IU|mEq)\s*/\s*(?:kg/)?(?:min|hr|h))\b",
-            s[first.start() :],
-            re.IGNORECASE,
-        )
-        if first
-        else None
-    )
+    # The strength variants are named in ``order/dose_text.py`` (Issue #4509).
+    first = parse_strength(s, variant=StrengthVariant.ORDER_FIRST_QUANTITY)
+    m = parse_strength(s[first.start() :], variant=StrengthVariant.ORDER_RATE_ANCHORED) if first else None
     if not m:
-        m = re.search(
-            r"(\d+(?:\.\d+)?)\s*(mg/m2|mg/kg|mcg/kg|mcg/m2|ug/kg|U/kg|IU/kg|units/kg)\b",
-            s,
-            re.IGNORECASE,
-        )
+        m = parse_strength(s, variant=StrengthVariant.ORDER_PER_BODY)
     if not m:
         # Issue #2861: a combination strength ("875/125mg", "160/800mg") is one
         # tablet of two ingredients; the dose is the first ingredient's amount
         # (the plain pattern below would take the second number).
-        m = re.search(r"(\d+(?:\.\d+)?)\s*/\s*\d+(?:\.\d+)?\s*(mg|g|mcg|ug)\b", s, re.IGNORECASE)
+        m = parse_strength(s, variant=StrengthVariant.ORDER_COMBINATION_FIRST)
     if not m:
         # Issue #4348: a count of vials ("1 vial", BCG) is a dose.
-        m = re.search(
-            r"(\d+(?:\.\d+)?)\s*(mg|g|mcg|ug|mL|ml|L|IU|U|unit|units|%|puffs?|vials?\b|mEq(?!\s*/\s*m?L\b))",
-            s,
-            re.IGNORECASE,
-        )
+        m = parse_strength(s, variant=StrengthVariant.ORDER_AMOUNT)
     if m:
         try:
             result["dose_quantity"] = float(m.group(1))
@@ -611,9 +581,9 @@ def parse_dose_string(dose_str: str) -> dict[str, Any]:
         result["dose_max_quantity"] = _max
 
     # Route (PO, IV, SC, IM, SL, topical, inhaled, PR, NG)
-    route_match = re.search(r"\b(PO|IV|SC|IM|SL|PR|NG|inhaled|topical|nebulized)\b", s, re.IGNORECASE)
-    if route_match:
-        result["route"] = route_match.group(1).upper()
+    route = parse_route(s, variant=RouteVariant.ORDER)
+    if route:
+        result["route"] = route
 
     # Frequency tokens
     s_lower = s.lower()
@@ -637,9 +607,9 @@ def parse_dose_string(dose_str: str) -> dict[str, Any]:
     if re.search(r"\bprn\b", s_lower):
         result["frequency"] = f"{result.get('frequency', '')} PRN".strip()
 
-    course = _STATED_COURSE.search(full_text)
-    if course:
-        result["duration_days"] = int(course.group(2) or course.group(1))
+    course_days = stated_course_days(full_text)
+    if course_days is not None:
+        result["duration_days"] = course_days
 
     return result
 
@@ -718,13 +688,10 @@ def protocol_drug_order_code(spec: dict, country: str) -> str:
     return str(implementation("drug_order_code", country)(spec, country))
 
 
-_PER_KG_BOLUS = re.compile(r"(\d+(?:\.\d+)?)\s*mL/kg\s+bolus", re.IGNORECASE)
-
-
 def _apply_weight_based_bolus(order: Order, detail: str, weight_kg: float | None) -> None:
     """A "N mL/kg bolus" supportive order (Issue #2611) is one dose of N mL per
     kg of the patient's weight, given once — not N mL every day."""
-    m = _PER_KG_BOLUS.search(detail or "")
+    m = parse_strength(detail or "", variant=StrengthVariant.ML_PER_KG_BOLUS)
     if not m or not weight_kg:
         return
     order.dose_quantity = float(round(float(m.group(1)) * float(weight_kg)))
