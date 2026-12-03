@@ -393,8 +393,8 @@ from clinosim.modules.order.stop_marker import (
   なければ退院処方 (`simulator/discharge_rx.py`) がこの値を使う (`home_dose: resume`)。乱数は引かない。
 - **小児投与量** ([`reference_data/pediatric_dosing.yaml`](reference_data/pediatric_dosing.yaml)、
   `pediatric_dose.py` が読み、`PediatricDosingFile` (`extra="forbid"`) で
-  検証): `adult_age_years` と薬剤ごとの `mg_per_kg` / `max_mg` /
-  `min_age_months`。`adult_age_years` 未満の患者への ED 処方は、掲載薬なら
+  検証): 薬剤ごとの `mg_per_kg` / `max_mg` /
+  `min_age_months`。小児の上限年齢 (`age_bands.pediatric_upper_age_years`、18) 未満の患者への ED 処方は、掲載薬なら
   体重から用量を再計算し、最低年齢未満なら投与しない。`withheld_below_age_months` (Issue #3829) は
 小児用量のない薬剤 (シクロベンザプリン、ブチルスコポラミン) の投与禁止年齢。
 "875/125mg" のような配合strength は第 1 成分で再計算し、錠剤の比率を保つ

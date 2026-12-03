@@ -5,15 +5,25 @@ covers ages 18 to 49 and ``"85+"`` covers 85 and older. These helpers are
 the one parser and matcher for such keys; each caller states what a table
 with no matching band yields.
 
-Like ``clinosim.countries``, this module has no clinosim imports so any
+Like ``clinosim.countries``, this module imports nothing from clinosim but
+the data-file reader (``clinosim.datafiles``, itself import-free), so any
 layer can use it.
+
+It also holds the one pediatric cut-off (Issue #4505): where a patient stops
+being a child is read from ``clinosim/config/pediatric_cutoff.yaml`` through
+:func:`pediatric_upper_age_years` and :func:`pediatric_upper_age_months`.
+Legal adulthood is a separate concept and is not read from here.
 """
 
 from __future__ import annotations
 
 from collections.abc import Iterable, Mapping, Sequence
 from datetime import date, datetime
+from functools import cache
+from pathlib import Path
 from typing import TypeVar, overload
+
+from clinosim.datafiles import load_data_yaml
 
 __all__ = [
     "age_band_covers",
@@ -23,6 +33,8 @@ __all__ = [
     "lookup_age_band",
     "parse_age_band",
     "parse_closed_age_band",
+    "pediatric_upper_age_months",
+    "pediatric_upper_age_years",
 ]
 
 _K = TypeVar("_K")
@@ -133,3 +145,22 @@ def age_in_years(dob: date | datetime | str | None, at: date | datetime | str | 
     if born is None or on is None:
         return None
     return on.year - born.year - ((on.month, on.day) < (born.month, born.day))
+
+
+_PEDIATRIC_CUTOFF_PATH = Path(__file__).resolve().parent / "config" / "pediatric_cutoff.yaml"
+
+
+@cache
+def pediatric_upper_age_years() -> int:
+    """Age in completed years from which a patient is an adult: a child is
+    strictly below it (Issue #4505). The one pediatric cut-off, read from
+    ``config/pediatric_cutoff.yaml``; legal adulthood is separate."""
+    value = load_data_yaml(_PEDIATRIC_CUTOFF_PATH)["pediatric_upper_age_years"]
+    if isinstance(value, bool) or not isinstance(value, int) or value <= 0:
+        raise ValueError(f"{_PEDIATRIC_CUTOFF_PATH}: pediatric_upper_age_years must be a positive int, not {value!r}")
+    return value
+
+
+def pediatric_upper_age_months() -> int:
+    """:func:`pediatric_upper_age_years` in months: a child is strictly below it."""
+    return pediatric_upper_age_years() * 12

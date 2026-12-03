@@ -170,8 +170,8 @@ from clinosim.modules.patient.activator import (
 - `pydantic` — `_StageSeverityConfig`。
 - `clinosim.modules.drug_safety` — 追加で `SEVERITY_RANK`, `SafetySkipEntry`, `SafetyVerdict`, `drugs_yielding_to`, `limit_triple_antithrombotic`（関数内の遅延 import）。
 - `clinosim.modules.longitudinal` — 追加で `MarkovSpec`, `load_attribute_specs`（関数内の遅延 import）。
-- `clinosim.modules.observation` — `PEDIATRIC_UPPER_AGE_MONTHS`, `pediatric_vital_range`（関数内の遅延 import）。
-- `clinosim.modules.population` — 追加で `pediatric_height_params`, `pediatric_upper_age`。
+- `clinosim.modules.observation` — `pediatric_vital_range`（関数内の遅延 import）。
+- `clinosim.modules.population` — 追加で `pediatric_height_params`。
 - `clinosim.modules.disease` — `discharge_holds.held_drug_keys`(関数内の遅延 import。Issue #4288: 年次のプロファイルは保留中の項目が覆う薬を除く)。
 
 ## 定数と設定

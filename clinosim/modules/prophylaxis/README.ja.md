@@ -134,7 +134,7 @@ byte-identical である。
   女性係数、クレアチニン単位)
 - `skip_conditions` ブロック: 5 ルール (治療量抗凝固 / 活動性出血 /
   周産期の分娩 / 活動性 DVT-PE 治療 / 小児年齢 gate)。薬剤 needle、
-  ICD prefix、または `pediatric_age_ceiling` (18) を持つ。
+  ICD prefix、または (小児年齢 gate は) 共通の小児上限年齢 (`age_bands.pediatric_upper_age_years`、18) を使う。
   drug_safety のペアチェックはコードのみ (yaml ブロック無し)。
 
 スキーマレベルの指針: すべての skip 条件は臨床的根拠を記述しなければ

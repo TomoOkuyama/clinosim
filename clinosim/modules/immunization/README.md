@@ -255,7 +255,7 @@ encounter documents).
 `clinosim.modules.population` (flu-visit candidacy and months) and
 `clinosim.modules.encounter.protocol` (the flu visit's chief complaint).
 - `clinosim.modules.encounter` — also `load_encounter_condition` (lazy, in-function import).
-- `clinosim.modules.observation` — `PEDIATRIC_UPPER_AGE_MONTHS`, `age_in_completed_months` (lazy, in-function import).
+- `clinosim.modules.observation` — `age_in_completed_months` (lazy, in-function import).
 - `clinosim.modules.pediatric` — also `is_acute_illness_condition`.
 - `clinosim.modules.physiology` — `derive_observed_vitals`, `initialize_state` (lazy, in-function import).
 - `clinosim.modules.population` — also `FLU_VAX_MONTHS`, `is_flu_vaccination_candidate` (lazy, in-function import).

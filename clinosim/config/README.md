@@ -42,6 +42,7 @@ read the YAMLs through their own loaders:
 - `llm_service*.yaml` — `clinosim.simulator.cli_narrate` (or an explicit
   `--llm-config` path).
 - `determinism.yaml` — `clinosim.determinism`.
+- `pediatric_cutoff.yaml` — `clinosim.age_bands.pediatric_upper_age_years`.
 
 ## Determinism
 
@@ -119,6 +120,7 @@ clinosim/config/
   determinism.yaml              transcendental-precision knobs
                                 (mpmath prec / RNG proxy — see
                                 clinosim/determinism.py)
+  pediatric_cutoff.yaml         the one pediatric upper age (18 years)
   hospital_operations.yaml      default 50-bed community hospital
   hospital_small.yaml           10-bed clinic
   hospital_large.yaml           200-bed regional hospital

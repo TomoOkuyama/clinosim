@@ -15,6 +15,7 @@ from typing import Any
 from pydantic import BaseModel, ConfigDict, Field
 
 from clinosim import determinism
+from clinosim.age_bands import pediatric_upper_age_months
 from clinosim.codes import system_key_for
 from clinosim.countries import is_jp
 from clinosim.datafiles import load_validated_yaml
@@ -621,13 +622,13 @@ def _synthesize_vaccination_vitals(
     if profile is None or baseline is None:
         return None
     from clinosim.locale.loader import visit_vitals
-    from clinosim.modules.observation.pediatric_ranges import PEDIATRIC_UPPER_AGE_MONTHS, age_in_completed_months
+    from clinosim.modules.observation.pediatric_ranges import age_in_completed_months
     from clinosim.modules.physiology.engine import derive_observed_vitals, initialize_state
 
     when = encounter.admission_datetime
     dob = _get(patient, "date_of_birth", None)
     months = age_in_completed_months(dob if isinstance(dob, date) else None, when)
-    child = months is not None and months < PEDIATRIC_UPPER_AGE_MONTHS
+    child = months is not None and months < pediatric_upper_age_months()
     fields = visit_vitals("vaccination_child" if child else "vaccination_adult")
     if not fields:
         return None

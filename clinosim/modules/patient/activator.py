@@ -15,7 +15,7 @@ from typing import TYPE_CHECKING, Any
 import numpy as np
 
 from clinosim import determinism
-from clinosim.age_bands import age_band_covers
+from clinosim.age_bands import age_band_covers, pediatric_upper_age_months, pediatric_upper_age_years
 from clinosim.codes.drugs import drug_classes
 from clinosim.codes.valuesets import concept_group, has_condition
 from clinosim.countries import lang_for
@@ -135,9 +135,6 @@ from clinosim.modules.patient._severity_activation import (
 from clinosim.modules.population.engine import PersonRecord
 from clinosim.modules.population.pediatric_anthropometry import (
     pediatric_height_params as _peds_height_params,
-)
-from clinosim.modules.population.pediatric_anthropometry import (
-    pediatric_upper_age as _peds_upper_age,
 )
 from clinosim.modules.population.person_identity import sample_given_name
 from clinosim.types.patient import (
@@ -532,11 +529,9 @@ def _pediatric_median(vital: str, age_months: int, adult: float) -> float:
 
 
 def _baseline_spo2_mean_and_ceiling(age_months: int) -> tuple[float, float]:
-    """Mean and ceiling of the baseline SpO2 draw: a child's (under 18 years,
+    """Mean and ceiling of the baseline SpO2 draw: a child's (below the pediatric cut-off,
     Issue #2987) or the adult one."""
-    from clinosim.modules.observation.pediatric_ranges import PEDIATRIC_UPPER_AGE_MONTHS
-
-    if age_months < PEDIATRIC_UPPER_AGE_MONTHS:
+    if age_months < pediatric_upper_age_months():
         return PEDIATRIC_BASELINE_SPO2_MEAN, PEDIATRIC_BASELINE_SPO2_CEILING
     return BASELINE_SPO2_MEAN, BASELINE_SPO2_CEILING
 
@@ -664,12 +659,12 @@ def activate_patient(
     # the correct growth-chart row before the per-age sampling runs.
     country = demo.get("_country", "US") if isinstance(demo, dict) else "US"
 
-    # Pediatric branch (age < adult_path_min_age_years): sample height
+    # Pediatric branch (age below the pediatric cut-off): sample height
     # from the growth-chart median for this age / sex, otherwise the
     # activator inherits the adult distribution (mean ≈ 170 / 157.5 cm)
     # and a 4-year-old lands on an adult-size stored profile. One
     # rng.normal draw either way → master-stream shape preserved.
-    peds_height = _peds_height_params(country, sex, age) if age < _peds_upper_age() else None
+    peds_height = _peds_height_params(country, sex, age) if age < pediatric_upper_age_years() else None
     if peds_height is not None:
         count("anthropometry.pediatric.height_params")
         ht_mean = peds_height["mean"]
@@ -738,8 +733,6 @@ def activate_patient(
     rr_base = _pediatric_median("respiratory_rate", _age_months, rr_base)
     # Issue #2987: a child's SpO2 centres on 99 % (adults 97.5 %); same draw.
     spo2_base, spo2_ceiling = _baseline_spo2_mean_and_ceiling(_age_months)
-    from clinosim.modules.observation.pediatric_ranges import PEDIATRIC_UPPER_AGE_MONTHS
-
     vitals = BaselineVitals(
         temperature=round(float(rng.normal(BASELINE_TEMPERATURE_MEAN, BASELINE_TEMPERATURE_SD)), 1),
         heart_rate=int(rng.normal(hr_base, BASELINE_HR_SAMPLE_SD)),
@@ -748,7 +741,7 @@ def activate_patient(
         respiratory_rate=int(rng.normal(rr_base, BASELINE_RR_SD)),
         spo2=round(float(min(spo2_ceiling, rng.normal(spo2_base, BASELINE_SPO2_SD))), 1),
         # Issue #2988: a child's HR / RR follow the age at each visit.
-        reference_age_months=_age_months if _age_months < PEDIATRIC_UPPER_AGE_MONTHS else None,
+        reference_age_months=_age_months if _age_months < pediatric_upper_age_months() else None,
     )
 
     # Chronic condition adjustments to baseline vitals

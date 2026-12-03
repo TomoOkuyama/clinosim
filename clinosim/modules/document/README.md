@@ -148,7 +148,7 @@ from clinosim.modules.document.engine import document_enricher
 - `clinosim.modules.metabolic` — `ldl_risk_threshold`, `ldl_target`, `on_maximal_statin`, `statin_monitoring_rules`.
 - `clinosim.modules.newborn` — `load_newborn_config` (lazy, in-function import).
 - `clinosim.modules.nursing` — `shift_note_author` (lazy, in-function import).
-- `clinosim.modules.observation` — `HEMOLYZED_FLAGS`, `age_in_completed_months`, `compute_news2`, `news2_urgent_response_threshold`, `pediatric_vital_range`, `reported_lab_results`; `PEDIATRIC_UPPER_AGE_MONTHS`, `PRECISION`, `canonical_lab_name`, `format_lab_value`, `panic_side`, `reported_lab_value` (lazy, in-function import).
+- `clinosim.modules.observation` — `HEMOLYZED_FLAGS`, `age_in_completed_months`, `compute_news2`, `news2_urgent_response_threshold`, `pediatric_vital_range`, `reported_lab_results`; `PRECISION`, `canonical_lab_name`, `format_lab_value`, `panic_side`, `reported_lab_value` (lazy, in-function import).
 - `clinosim.modules.order` — `frequency.is_as_needed_frequency`, `is_stop_marker`, `is_stop_order_id_lenient`, `stopped_drug`.
 - `clinosim.modules.output` — also `BundleContext`, `write_cif` (lazy, in-function import).
 - `clinosim.modules.pediatric` — `load_pediatric_schedule` (lazy, in-function import).
