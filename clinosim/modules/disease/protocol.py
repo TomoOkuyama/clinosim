@@ -11,7 +11,7 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from clinosim.codes.icd10 import is_icd10_shaped
 from clinosim.datafiles import load_data_yaml
-from clinosim.modules.disease.protocol_blocks import validate_blocks
+from clinosim.modules.disease.protocol_blocks import validate_blocks, validate_course_archetype_blocks
 
 # reference_data is in the same package: clinosim/modules/disease/reference_data/
 _HERE = Path(__file__).resolve().parent
@@ -915,17 +915,13 @@ class DiseaseProtocol(BaseModel):
                     f"{self.disease_id}: ventricular_rate names unknown archetypes {unknown} "
                     f"or lacks presenting_bpm for severities {missing}"
                 )
-        _validate_treatment_start_keys(self.disease_id, self.course_archetypes)
-        _validate_complication_treatments(self.disease_id, self.course_archetypes)
-        _validate_archetype_stop_actions(self.disease_id, self.course_archetypes)
+        # Issue #4493: the shape of every archetype, day step and modifier
+        # (unknown keys, start blocks keyed by a country slot or ``all``,
+        # complication_treatment and stop_action blocks).
+        validate_course_archetype_blocks(self.disease_id, self.course_archetypes, self.archetype_modifiers)
         if self.antithrombotic_plan is not None:
             _validate_antithrombotic_plan(self.disease_id, self.antithrombotic_plan, self.drugs, self.severity)
         return self
-
-
-ALL_COUNTRIES_KEY = "all"
-"""Key of a ``treatment_modifications.day_N.start`` block whose entries apply
-to every country (Issue #3325)."""
 
 
 def _validate_antithrombotic_plan(
@@ -949,83 +945,6 @@ def _validate_antithrombotic_plan(
         absent = sorted(severities - set(country_plan.anticoagulant_start_day))
         if absent:
             raise ValueError(f"{disease_id}: antithrombotic_plan.{country} lacks anticoagulant_start_day for {absent}")
-
-
-def _validate_treatment_start_keys(disease_id: str, course_archetypes: dict[str, Any]) -> None:
-    """Every ``course_archetypes.<name>.treatment_modifications.day_N.start``
-    is keyed by a country slot (``japan`` / ``us``) or ``all``; any other key
-    would start nothing (Issue #3325: the sepsis shock starts sat under a key
-    the daily loop did not read)."""
-    from clinosim.countries import country_slot
-    from clinosim.country_profile import supported_countries
-
-    allowed = {ALL_COUNTRIES_KEY, *(country_slot(c, scheme="legacy_japan") for c in supported_countries())}
-    offenders: list[str] = []
-    for arch_name, arch in course_archetypes.items():
-        mods = (arch or {}).get("treatment_modifications") if isinstance(arch, dict) else None
-        for day, mod in (mods or {}).items():
-            start = mod.get("start") if isinstance(mod, dict) else None
-            if start is None:
-                continue
-            keys = set(start) if isinstance(start, dict) else {f"<{type(start).__name__}>"}
-            offenders += [f"{arch_name}.{day}.start.{k}" for k in sorted(keys - allowed)]
-    if offenders:
-        raise ValueError(
-            f"{disease_id}: treatment_modifications start blocks must be keyed by "
-            f"{sorted(allowed)}; unread keys: {', '.join(offenders)}"
-        )
-
-
-def _validate_complication_treatments(disease_id: str, course_archetypes: dict[str, Any]) -> None:
-    """Every ``course_archetypes.<name>.treatment_modifications.day_N.complication_treatment``
-    (Issue #4302) names exactly a ``complication`` and a non-empty list of ``actions``; anything
-    else would treat nothing. That each action is a treatment action the complication handlers
-    execute (``complication_actions.yaml`` ``treatment_actions``) is checked by the daily loop
-    when it runs one and by a guard test over every protocol."""
-    offenders: list[str] = []
-    for arch_name, arch in course_archetypes.items():
-        mods = (arch or {}).get("treatment_modifications") if isinstance(arch, dict) else None
-        for day, mod in (mods or {}).items():
-            block = mod.get("complication_treatment") if isinstance(mod, dict) else None
-            if block is None:
-                continue
-            actions = block.get("actions") if isinstance(block, dict) else None
-            if (
-                not isinstance(block, dict)
-                or set(block) != {"complication", "actions"}
-                or not isinstance(block["complication"], str)
-                or not isinstance(actions, list)
-                or not actions
-                or not all(isinstance(a, str) for a in actions)
-            ):
-                offenders.append(f"{arch_name}.{day}.complication_treatment")
-    if offenders:
-        raise ValueError(
-            f"{disease_id}: a complication_treatment block names exactly `complication` and a "
-            f"non-empty `actions` list of treatment action keys; invalid: {', '.join(offenders)}"
-        )
-
-
-def _validate_archetype_stop_actions(disease_id: str, course_archetypes: dict[str, Any]) -> None:
-    """Every ``course_archetypes.<name>.treatment_modifications.day_N.stop_action`` (Issue
-    #4429) is a stop action key, a string, beside a non-empty ``stop`` list whose markers
-    it names; without the list it would hold nothing. That the key is a stop action of the
-    complication handlers (``complication_actions.yaml`` ``stop_actions``) is checked by the
-    daily loop when it writes the markers and by a guard test over every protocol."""
-    offenders: list[str] = []
-    for arch_name, arch in course_archetypes.items():
-        mods = (arch or {}).get("treatment_modifications") if isinstance(arch, dict) else None
-        for day, mod in (mods or {}).items():
-            if not isinstance(mod, dict) or "stop_action" not in mod:
-                continue
-            action, stop = mod["stop_action"], mod.get("stop")
-            if not isinstance(action, str) or not action or not isinstance(stop, list) or not stop:
-                offenders.append(f"{arch_name}.{day}.stop_action")
-    if offenders:
-        raise ValueError(
-            f"{disease_id}: a stop_action names one stop action key beside a non-empty `stop` "
-            f"list; invalid: {', '.join(offenders)}"
-        )
 
 
 @lru_cache(maxsize=64)

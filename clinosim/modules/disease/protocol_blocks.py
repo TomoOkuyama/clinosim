@@ -36,6 +36,14 @@ from clinosim.modules.clinical_course.modifier_conditions import SEVERITY_MODIFI
 from clinosim.types.patient import ResumeWhen
 
 __all__ = [
+    "ALL_COUNTRIES_KEY",
+    "ArchetypeModifier",
+    "ComplicationTreatment",
+    "CourseArchetype",
+    "OrderDayStep",
+    "TreatmentDayStep",
+    "TreatmentStart",
+    "validate_course_archetype_blocks",
     "HoldResumeSpec",
     "IcdCodesBlock",
     "MedicationHoldSpec",
@@ -291,6 +299,145 @@ class SeverityBlock(BaseModel):
 
 SEVERITY_BLOCK: TypeAdapter[SeverityBlock] = TypeAdapter(SeverityBlock)
 """The severity check of ``disease.severity._validate_severity_block``."""
+
+
+# --- course_archetypes / archetype_modifiers (Issue #4493) ---
+
+ALL_COUNTRIES_KEY = "all"
+"""Key of a ``treatment_modifications.day_N.start`` block whose entries apply
+to every country (Issue #3325)."""
+
+DayKey = Annotated[str, Field(pattern=r"^day_\d+$")]
+"""A day step of an archetype, ``day_<n>`` (``n`` = the stay day the daily loop matches)."""
+
+
+class OrderDayStep(BaseModel):
+    """``order_modifications.day_N``: the workup the archetype adds that day
+    (``simulator.daily_loop._add_archetype_workup``)."""
+
+    model_config = ConfigDict(extra="forbid", strict=True, frozen=True)
+
+    add_labs: list[str] = []
+    add_imaging: list[str] = []
+
+
+class TreatmentStart(BaseModel):
+    """One entry of ``treatment_modifications.day_N.start.<slot>``: a drug
+    (``drug_id`` with its ``dose``) or a procedure (``procedure`` with its
+    ``detail``) started that day (``simulator.daily_loop._start_archetype_treatments``)."""
+
+    model_config = ConfigDict(extra="forbid", strict=True, frozen=True)
+
+    drug_id: str | None = None
+    dose: str | None = None
+    # The written dose range, kept by ``order.dose_range`` when it resolves ``dose`` (Issue #3265).
+    titration_range: str | None = None
+    indication: str | None = None
+    # The start changes the dose of the running order of the drug (Issue #4302).
+    adjusts_active: bool | None = None
+    procedure: str | None = None
+    detail: str | None = None
+
+
+def _start_slot_keys(value: dict[str, Any]) -> dict[str, Any]:
+    """A start block is keyed by a country slot or ``all``; any other key would
+    start nothing (Issue #3325: the sepsis shock starts sat under a key the
+    daily loop did not read)."""
+    allowed = {ALL_COUNTRIES_KEY, *_country_slots("legacy_japan")}
+    unknown = sorted(set(value) - allowed)
+    if unknown:
+        raise ValueError(f"start blocks must be keyed by {sorted(allowed)}; unread keys: {unknown}")
+    return value
+
+
+class ComplicationTreatment(BaseModel):
+    """``treatment_modifications.day_N.complication_treatment`` (Issue #4302):
+    the complication treated that day and a non-empty list of its treatment
+    actions. That each action is a ``treatment_actions`` key of
+    ``complication_actions.yaml`` is checked by the daily loop when it runs one
+    and by a guard test over every protocol."""
+
+    model_config = ConfigDict(extra="forbid", strict=True, frozen=True)
+
+    complication: str
+    actions: list[str] = Field(min_length=1)
+
+
+class TreatmentDayStep(BaseModel):
+    """``treatment_modifications.day_N``: the treatments the archetype starts
+    and stops that day."""
+
+    model_config = ConfigDict(extra="forbid", strict=True, frozen=True)
+
+    start: Annotated[dict[str, list[TreatmentStart]], AfterValidator(_start_slot_keys)] = {}
+    stop: list[str] = []
+    # The stop action the ``stop`` list is (Issue #4429), a ``stop_actions`` key
+    # of ``complication_actions.yaml`` (checked by the daily loop and a guard test).
+    stop_action: str | None = Field(default=None, min_length=1)
+    complication_treatment: ComplicationTreatment | None = None
+
+    @model_validator(mode="after")
+    def _stop_action_names_a_stop(self) -> TreatmentDayStep:
+        if self.stop_action is not None and not self.stop:
+            raise ValueError("a stop_action names one stop action key beside a non-empty `stop` list")
+        return self
+
+
+class CourseArchetype(BaseModel):
+    """One ``course_archetypes.<name>`` entry. The archetype's weight
+    (``select_archetype`` normalizes the weights, so they need not sum to one,
+    and an absent one is its default), its trajectory (state variable -> day ->
+    delta; the variable names are checked by
+    ``clinical_course.engine.validate_course_archetypes``) and its day steps.
+
+    Not built on the fallback archetype model of ``clinical_course.engine``: that
+    one requires the weight and a non-empty trajectory keyed by whole days, while
+    a disease trajectory has half-day points (diabetic ketoacidosis) and a
+    constructed protocol may leave both out."""
+
+    model_config = ConfigDict(extra="forbid", strict=True, frozen=True)
+
+    probability: Probability | None = None
+    description: str | None = None
+    trajectory: dict[str, dict[Annotated[float, Field(ge=0.0)], float]] = {}
+    order_modifications: dict[DayKey, OrderDayStep] = {}
+    treatment_modifications: dict[DayKey, TreatmentDayStep] = {}
+
+
+class ArchetypeModifier(BaseModel):
+    """One ``archetype_modifiers`` entry: while the condition holds, ``effect``
+    adds its delta to each named archetype's weight
+    (``clinical_course.engine._apply_archetype_modifiers``). The condition (a
+    name of ``ARCHETYPE_MODIFIER_PREDICATES``) and the archetype names are
+    checked by ``clinical_course.engine.validate_archetype_modifiers``."""
+
+    model_config = ConfigDict(extra="forbid", strict=True, frozen=True)
+
+    condition: str
+    effect: dict[str, float]
+    note: str | None = None
+
+
+_COURSE_ARCHETYPES: TypeAdapter[dict[str, CourseArchetype]] = TypeAdapter(dict[str, CourseArchetype])
+_ARCHETYPE_MODIFIERS: TypeAdapter[list[ArchetypeModifier]] = TypeAdapter(list[ArchetypeModifier])
+
+
+def validate_course_archetype_blocks(
+    disease_id: str, course_archetypes: dict[str, Any], archetype_modifiers: list[dict[str, Any]], *, source: str = ""
+) -> None:
+    """Fail loud on a ``course_archetypes`` or ``archetype_modifiers`` block of
+    ``disease_id`` that its model rejects, naming the file (``source``, default
+    the disease's reference YAML) and the key path. Called by
+    ``DiseaseProtocol`` itself, so every constructed protocol is checked (Issue
+    #2566); the blocks are only read."""
+    problems = block_problems("course_archetypes", _COURSE_ARCHETYPES, course_archetypes)
+    problems += block_problems("archetype_modifiers", _ARCHETYPE_MODIFIERS, archetype_modifiers)
+    if problems:
+        if not source:
+            from clinosim.modules.disease.reference_ids import disease_yaml_path
+
+            source = disease_yaml_path(disease_id).name
+        raise ValueError(f"{source}: invalid protocol blocks: " + "; ".join(problems))
 
 
 # --- medication_holds (Issue #4288, moved here by Issue #4491) ---
