@@ -330,6 +330,17 @@ _.daily_monitoring  # OrderProtocolsBlock field (validated yaml key, read by key
 _.positive_lr  # LikelihoodRatioLongPair field (validated yaml key positive_LR, read by key, #4494)
 _.negative_lr  # LikelihoodRatioLongPair field (validated yaml key negative_LR, read by key, #4494)
 _.diagnosis_progression  # DiagnosticBlock field (validated yaml key, read by key, #4494)
+_.time_window_hours  # ReperfusionEligibility field (validated yaml key, not read, #4495)
+_.contraindications  # ReperfusionEligibility field (validated yaml key, not read, #4495)
+_.blood_product  # DrugEntry field (validated yaml key, not read, #4495)
+_.loading_dose  # DrugEntry field (validated yaml key, read by key, #4495)
+_.start_dose  # DrugEntry field (validated yaml key, read by key, #4495)
+_.dapt_addon  # DrugEntry field (validated yaml key, read by key, #4495)
+_.pregnancy_safe  # DrugEntry field (validated yaml key, not read, #4495)
+_.eligibility  # DrugEntry field (validated yaml key, not read, #4495)
+_.continue_at_discharge  # DrugBlockSettings field (validated yaml key, read by key, #4495)
+_.select  # DrugBlockSettings field (validated yaml key, read by key, #4495)
+_.start_timing  # DrugBlockSettings field (validated yaml key, not read, #4495)
 
 # ----- clinosim/modules/triage/engine.py (Pydantic BaseModel, Issue #2564) -----
 # Schema fields of the YAML validation model; callers read the raw dict.
