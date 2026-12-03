@@ -1,0 +1,1193 @@
+{
+ "archetype_modifiers": {
+  "": {
+   "accepted": false,
+   "sha256": "78e93120bbe8a6ec",
+   "true": 0
+  },
+  "  age>=70 ": {
+   "accepted": true,
+   "sha256": "ac018afeff8ed9e6",
+   "true": 1342
+  },
+  "APACHE_II_above_8": {
+   "accepted": true,
+   "sha256": "78e93120bbe8a6ec",
+   "true": 0
+  },
+  "Age >= 80": {
+   "accepted": true,
+   "sha256": "78e93120bbe8a6ec",
+   "true": 0
+  },
+  "CKD": {
+   "accepted": true,
+   "sha256": "a9646f9e8fced284",
+   "true": 1540
+  },
+  "CKD_baseline": {
+   "accepted": true,
+   "sha256": "a9646f9e8fced284",
+   "true": 1540
+  },
+  "COPD": {
+   "accepted": true,
+   "sha256": "2ff609bfafcfbc1b",
+   "true": 1166
+  },
+  "FEV1_below_30": {
+   "accepted": true,
+   "sha256": "78e93120bbe8a6ec",
+   "true": 0
+  },
+  "I48": {
+   "accepted": true,
+   "sha256": "e9bdef276f264597",
+   "true": 1144
+  },
+  "N18": {
+   "accepted": true,
+   "sha256": "a9646f9e8fced284",
+   "true": 1540
+  },
+  "WPW_syndrome": {
+   "accepted": true,
+   "sha256": "78e93120bbe8a6ec",
+   "true": 0
+  },
+  "acalculous": {
+   "accepted": true,
+   "sha256": "78e93120bbe8a6ec",
+   "true": 0
+  },
+  "acalculous_cholecystitis": {
+   "accepted": true,
+   "sha256": "78e93120bbe8a6ec",
+   "true": 0
+  },
+  "active_cancer": {
+   "accepted": true,
+   "sha256": "e9bdef276f264597",
+   "true": 1144
+  },
+  "active_infection": {
+   "accepted": true,
+   "sha256": "78e93120bbe8a6ec",
+   "true": 0
+  },
+  "acute_myocardial_infarction": {
+   "accepted": true,
+   "sha256": "12196fb50e093d06",
+   "true": 770
+  },
+  "age < -1": {
+   "accepted": true,
+   "sha256": "78e93120bbe8a6ec",
+   "true": 0
+  },
+  "age < 18": {
+   "accepted": true,
+   "sha256": "440f8b484a7e4d3e",
+   "true": 682
+  },
+  "age <= 4": {
+   "accepted": true,
+   "sha256": "411e71ec7852f05a",
+   "true": 352
+  },
+  "age == 65": {
+   "accepted": true,
+   "sha256": "3ded62afdafcb285",
+   "true": 154
+  },
+  "age => 80": {
+   "accepted": false,
+   "sha256": "78e93120bbe8a6ec",
+   "true": 0
+  },
+  "age > 79.5": {
+   "accepted": true,
+   "sha256": "20e21c802e8ecd99",
+   "true": 682
+  },
+  "age >= 65": {
+   "accepted": true,
+   "sha256": "f75c01f5e74cfd68",
+   "true": 1672
+  },
+  "age >= 70": {
+   "accepted": true,
+   "sha256": "ac018afeff8ed9e6",
+   "true": 1342
+  },
+  "age >= 75": {
+   "accepted": true,
+   "sha256": "a36ea647d5d19734",
+   "true": 1012
+  },
+  "age >= 80": {
+   "accepted": true,
+   "sha256": "20e21c802e8ecd99",
+   "true": 682
+  },
+  "age >= 85": {
+   "accepted": true,
+   "sha256": "776e3a96da8c139f",
+   "true": 330
+  },
+  "age >= x": {
+   "accepted": false,
+   "sha256": "78e93120bbe8a6ec",
+   "true": 0
+  },
+  "age_over_65": {
+   "accepted": true,
+   "sha256": "f75c01f5e74cfd68",
+   "true": 1672
+  },
+  "age_over_70": {
+   "accepted": false,
+   "sha256": "78e93120bbe8a6ec",
+   "true": 0
+  },
+  "age_over_75": {
+   "accepted": true,
+   "sha256": "a36ea647d5d19734",
+   "true": 1012
+  },
+  "age_over_80": {
+   "accepted": true,
+   "sha256": "20e21c802e8ecd99",
+   "true": 682
+  },
+  "age_over_85": {
+   "accepted": true,
+   "sha256": "776e3a96da8c139f",
+   "true": 330
+  },
+  "age_under_5": {
+   "accepted": true,
+   "sha256": "1bdf051c69c651e4",
+   "true": 330
+  },
+  "alcohol_dependence": {
+   "accepted": true,
+   "sha256": "e9bdef276f264597",
+   "true": 1144
+  },
+  "alcohol_dependence_active": {
+   "accepted": true,
+   "sha256": "e9bdef276f264597",
+   "true": 1144
+  },
+  "alcohol_etiology": {
+   "accepted": true,
+   "sha256": "e9bdef276f264597",
+   "true": 1144
+  },
+  "anterior_wall_MI": {
+   "accepted": true,
+   "sha256": "78e93120bbe8a6ec",
+   "true": 0
+  },
+  "anticoagulant_use": {
+   "accepted": true,
+   "sha256": "78e93120bbe8a6ec",
+   "true": 0
+  },
+  "antiviral_within_48h": {
+   "accepted": true,
+   "sha256": "78e93120bbe8a6ec",
+   "true": 0
+  },
+  "atrial_fibrillation": {
+   "accepted": true,
+   "sha256": "e9bdef276f264597",
+   "true": 1144
+  },
+  "bilateral_dvt": {
+   "accepted": true,
+   "sha256": "78e93120bbe8a6ec",
+   "true": 0
+  },
+  "bmi >= 30": {
+   "accepted": true,
+   "sha256": "78e93120bbe8a6ec",
+   "true": 0
+  },
+  "chronic_steroid_use": {
+   "accepted": true,
+   "sha256": "78e93120bbe8a6ec",
+   "true": 0
+  },
+  "clinical_ascvd": {
+   "accepted": true,
+   "sha256": "e9bdef276f264597",
+   "true": 1144
+  },
+  "coagulopathy": {
+   "accepted": true,
+   "sha256": "78e93120bbe8a6ec",
+   "true": 0
+  },
+  "colorectal_cancer": {
+   "accepted": true,
+   "sha256": "12196fb50e093d06",
+   "true": 770
+  },
+  "coronary_heart_disease": {
+   "accepted": true,
+   "sha256": "e9bdef276f264597",
+   "true": 1144
+  },
+  "delayed_presentation": {
+   "accepted": true,
+   "sha256": "78e93120bbe8a6ec",
+   "true": 0
+  },
+  "dementia": {
+   "accepted": true,
+   "sha256": "e9bdef276f264597",
+   "true": 1144
+  },
+  "dementia_advanced": {
+   "accepted": true,
+   "sha256": "e9bdef276f264597",
+   "true": 1144
+  },
+  "diabetes": {
+   "accepted": true,
+   "sha256": "352ec154d3485861",
+   "true": 1144
+  },
+  "dyslipidemia": {
+   "accepted": true,
+   "sha256": "9e978077914a883e",
+   "true": 770
+  },
+  "dysphagia_known": {
+   "accepted": true,
+   "sha256": "78e93120bbe8a6ec",
+   "true": 0
+  },
+  "first_presentation_T1DM": {
+   "accepted": true,
+   "sha256": "78e93120bbe8a6ec",
+   "true": 0
+  },
+  "gcs_below_8": {
+   "accepted": true,
+   "sha256": "78e93120bbe8a6ec",
+   "true": 0
+  },
+  "heart_failure": {
+   "accepted": true,
+   "sha256": "e9bdef276f264597",
+   "true": 1144
+  },
+  "hematoma_volume_above_30mL": {
+   "accepted": true,
+   "sha256": "78e93120bbe8a6ec",
+   "true": 0
+  },
+  "hepatocellular_carcinoma": {
+   "accepted": true,
+   "sha256": "9e978077914a883e",
+   "true": 770
+  },
+  "hernia_incarcerated": {
+   "accepted": true,
+   "sha256": "78e93120bbe8a6ec",
+   "true": 0
+  },
+  "home_oxygen_use": {
+   "accepted": true,
+   "sha256": "78e93120bbe8a6ec",
+   "true": 0
+  },
+  "hypercapnia_baseline": {
+   "accepted": true,
+   "sha256": "78e93120bbe8a6ec",
+   "true": 0
+  },
+  "hypertension_uncontrolled": {
+   "accepted": true,
+   "sha256": "352ec154d3485861",
+   "true": 1144
+  },
+  "hyperthyroidism": {
+   "accepted": true,
+   "sha256": "9e978077914a883e",
+   "true": 770
+  },
+  "iliofemoral_location": {
+   "accepted": true,
+   "sha256": "78e93120bbe8a6ec",
+   "true": 0
+  },
+  "immune_reactivity < 0.3": {
+   "accepted": true,
+   "sha256": "aea188f569b1c2bc",
+   "true": 861
+  },
+  "immune_reactivity <= 0.3": {
+   "accepted": true,
+   "sha256": "f8a8ba580c8f2f1d",
+   "true": 1476
+  },
+  "immune_reactivity == 0.5": {
+   "accepted": true,
+   "sha256": "1a8f4859fe6dfdd8",
+   "true": 615
+  },
+  "immunosuppressed": {
+   "accepted": true,
+   "sha256": "12196fb50e093d06",
+   "true": 770
+  },
+  "injection_drug_use": {
+   "accepted": true,
+   "sha256": "78e93120bbe8a6ec",
+   "true": 0
+  },
+  "intraventricular_hemorrhage": {
+   "accepted": true,
+   "sha256": "78e93120bbe8a6ec",
+   "true": 0
+  },
+  "liver_cirrhosis": {
+   "accepted": true,
+   "sha256": "9e978077914a883e",
+   "true": 770
+  },
+  "liver_disease": {
+   "accepted": true,
+   "sha256": "e9bdef276f264597",
+   "true": 1144
+  },
+  "malignancy": {
+   "accepted": true,
+   "sha256": "e9bdef276f264597",
+   "true": 1144
+  },
+  "medication_noncompliance": {
+   "accepted": true,
+   "sha256": "78e93120bbe8a6ec",
+   "true": 0
+  },
+  "metastatic_cancer": {
+   "accepted": true,
+   "sha256": "12196fb50e093d06",
+   "true": 770
+  },
+  "multiple_comorbidities": {
+   "accepted": true,
+   "sha256": "a9646f9e8fced284",
+   "true": 1540
+  },
+  "multiple_levels": {
+   "accepted": true,
+   "sha256": "78e93120bbe8a6ec",
+   "true": 0
+  },
+  "neurological_deficit": {
+   "accepted": true,
+   "sha256": "78e93120bbe8a6ec",
+   "true": 0
+  },
+  "not_a_condition": {
+   "accepted": false,
+   "sha256": "78e93120bbe8a6ec",
+   "true": 0
+  },
+  "obesity": {
+   "accepted": true,
+   "sha256": "927364890efa6d11",
+   "true": 1342
+  },
+  "obesity_bmi_over_30": {
+   "accepted": true,
+   "sha256": "927364890efa6d11",
+   "true": 1342
+  },
+  "osteoporosis": {
+   "accepted": true,
+   "sha256": "e9bdef276f264597",
+   "true": 1144
+  },
+  "peptic_ulcer_history": {
+   "accepted": true,
+   "sha256": "78e93120bbe8a6ec",
+   "true": 0
+  },
+  "peripheral_vascular_disease": {
+   "accepted": true,
+   "sha256": "12196fb50e093d06",
+   "true": 770
+  },
+  "phlegmasia_signs": {
+   "accepted": true,
+   "sha256": "78e93120bbe8a6ec",
+   "true": 0
+  },
+  "poor_functional_status": {
+   "accepted": true,
+   "sha256": "78e93120bbe8a6ec",
+   "true": 0
+  },
+  "pre_existing_CKD": {
+   "accepted": true,
+   "sha256": "a9646f9e8fced284",
+   "true": 1540
+  },
+  "pre_existing_cardiac_disease": {
+   "accepted": true,
+   "sha256": "e9bdef276f264597",
+   "true": 1144
+  },
+  "pre_existing_heart_failure": {
+   "accepted": true,
+   "sha256": "e9bdef276f264597",
+   "true": 1144
+  },
+  "pregnancy": {
+   "accepted": true,
+   "sha256": "78e93120bbe8a6ec",
+   "true": 0
+  },
+  "prerenal_etiology": {
+   "accepted": true,
+   "sha256": "78e93120bbe8a6ec",
+   "true": 0
+  },
+  "primary_headache_disorder": {
+   "accepted": true,
+   "sha256": "12196fb50e093d06",
+   "true": 770
+  },
+  "prior_MI": {
+   "accepted": true,
+   "sha256": "e9bdef276f264597",
+   "true": 1144
+  },
+  "prior_abdominal_surgery": {
+   "accepted": true,
+   "sha256": "78e93120bbe8a6ec",
+   "true": 0
+  },
+  "prior_abdominal_surgery > 0": {
+   "accepted": true,
+   "sha256": "78e93120bbe8a6ec",
+   "true": 0
+  },
+  "prior_abdominal_surgery > 2": {
+   "accepted": true,
+   "sha256": "78e93120bbe8a6ec",
+   "true": 0
+  },
+  "prior_depression": {
+   "accepted": true,
+   "sha256": "12196fb50e093d06",
+   "true": 770
+  },
+  "prior_dka_episodes >= 1": {
+   "accepted": true,
+   "sha256": "78e93120bbe8a6ec",
+   "true": 0
+  },
+  "prior_dka_episodes >= 3": {
+   "accepted": true,
+   "sha256": "78e93120bbe8a6ec",
+   "true": 0
+  },
+  "prior_heart_failure": {
+   "accepted": true,
+   "sha256": "e9bdef276f264597",
+   "true": 1144
+  },
+  "prior_icu_admission": {
+   "accepted": true,
+   "sha256": "78e93120bbe8a6ec",
+   "true": 0
+  },
+  "prior_icu_for_asthma": {
+   "accepted": true,
+   "sha256": "78e93120bbe8a6ec",
+   "true": 0
+  },
+  "prior_ischemic_stroke": {
+   "accepted": true,
+   "sha256": "e9bdef276f264597",
+   "true": 1144
+  },
+  "prior_stroke": {
+   "accepted": true,
+   "sha256": "78e93120bbe8a6ec",
+   "true": 0
+  },
+  "prior_stroke_or_TIA": {
+   "accepted": true,
+   "sha256": "e9bdef276f264597",
+   "true": 1144
+  },
+  "prior_vte": {
+   "accepted": true,
+   "sha256": "78e93120bbe8a6ec",
+   "true": 0
+  },
+  "renal_function < 0.5": {
+   "accepted": true,
+   "sha256": "78e93120bbe8a6ec",
+   "true": 0
+  },
+  "saddle_embolus": {
+   "accepted": true,
+   "sha256": "78e93120bbe8a6ec",
+   "true": 0
+  },
+  "sepsis": {
+   "accepted": true,
+   "sha256": "78e93120bbe8a6ec",
+   "true": 0
+  },
+  "severe_osteoporosis": {
+   "accepted": true,
+   "sha256": "e9bdef276f264597",
+   "true": 1144
+  },
+  "smoking_current": {
+   "accepted": true,
+   "sha256": "fd9079e628677e23",
+   "true": 902
+  },
+  "symptom_duration_over_48h": {
+   "accepted": true,
+   "sha256": "78e93120bbe8a6ec",
+   "true": 0
+  },
+  "symptom_duration_over_72h": {
+   "accepted": true,
+   "sha256": "78e93120bbe8a6ec",
+   "true": 0
+  },
+  "tpa_received": {
+   "accepted": true,
+   "sha256": "78e93120bbe8a6ec",
+   "true": 0
+  },
+  "treatment_sensitivity < 0.8": {
+   "accepted": true,
+   "sha256": "e67e19b9e3bb3297",
+   "true": 738
+  },
+  "treatment_sensitivity > 1.2": {
+   "accepted": true,
+   "sha256": "94e593d6ac5da686",
+   "true": 492
+  },
+  "treatment_sensitivity >= 1.0": {
+   "accepted": true,
+   "sha256": "b6d160f1551edaec",
+   "true": 1476
+  },
+  "troponin_elevated_and_rv_dysfunction": {
+   "accepted": true,
+   "sha256": "78e93120bbe8a6ec",
+   "true": 0
+  },
+  "unknown_var > 0.1": {
+   "accepted": true,
+   "sha256": "78e93120bbe8a6ec",
+   "true": 0
+  },
+  "urinary_catheter": {
+   "accepted": true,
+   "sha256": "78e93120bbe8a6ec",
+   "true": 0
+  },
+  "urinary_obstruction": {
+   "accepted": true,
+   "sha256": "78e93120bbe8a6ec",
+   "true": 0
+  },
+  "valvular_heart_disease": {
+   "accepted": true,
+   "sha256": "9e978077914a883e",
+   "true": 770
+  }
+ },
+ "diseases": {
+  "acute_appendicitis": {
+   "archetypes": "1f9301a2b7ad93ee",
+   "severity": "b4a18d78e34d3983"
+  },
+  "acute_cholecystitis": {
+   "archetypes": "9f0c4419a447eca3",
+   "severity": "799ff158cca62949"
+  },
+  "acute_kidney_injury": {
+   "archetypes": "72c9533553d54d1d",
+   "severity": "6e9b3be598c18cef"
+  },
+  "acute_mi": {
+   "archetypes": "affda85d4c1100ae",
+   "severity": "ca530c8b1de93296"
+  },
+  "acute_pancreatitis": {
+   "archetypes": "fb1a9db4e3e97c8b",
+   "severity": "af8a73b6b5e484da"
+  },
+  "alcohol_withdrawal": {
+   "archetypes": "08d4d78b8fedad21",
+   "severity": "9f27c3266d5d57f8"
+  },
+  "aspiration_pneumonia": {
+   "archetypes": "cf7a2a1d2fd6c4f2",
+   "severity": "b795a0e216701380"
+  },
+  "asthma_exacerbation": {
+   "archetypes": "45a44759f77703d4",
+   "severity": "565e5b29e58d957a"
+  },
+  "atrial_fibrillation_rvr": {
+   "archetypes": "e751f7c92a24fa54",
+   "severity": "c9df9c79ef805cfe"
+  },
+  "bacterial_pneumonia": {
+   "archetypes": "bd736e95971f9f3f",
+   "severity": "0bee1f681d3987ac"
+  },
+  "cellulitis": {
+   "archetypes": "e5787531c40429c8",
+   "severity": "296bb74d7f0b37f0"
+  },
+  "cerebral_infarction": {
+   "archetypes": "f841f2bdb058d115",
+   "severity": "3c249ce055866713"
+  },
+  "copd_exacerbation": {
+   "archetypes": "fa7782dbadd4b31a",
+   "severity": "95e4a7789bfb76cb"
+  },
+  "deep_vein_thrombosis": {
+   "archetypes": "62c33b5f820ed308",
+   "severity": "7acae77f09639664"
+  },
+  "diabetic_ketoacidosis": {
+   "archetypes": "45dd0c02264e1aeb",
+   "severity": "c4b11cc23bbcc554"
+  },
+  "elective_knee_arthroplasty": {
+   "archetypes": "a47b7e7c754f5668",
+   "severity": "5a451589f78f01ca"
+  },
+  "gi_bleeding": {
+   "archetypes": "fd08cf1d26758008",
+   "severity": "14d2e14fe98e4550"
+  },
+  "heart_failure_exacerbation": {
+   "archetypes": "88e6089231398490",
+   "severity": "a18f5f280a4de693"
+  },
+  "hemorrhagic_stroke": {
+   "archetypes": "f2690c43db6282dd",
+   "severity": "376c864adcd1a572"
+  },
+  "hip_fracture": {
+   "archetypes": "88e6089231398490",
+   "severity": "4f5d811c771492b5"
+  },
+  "ileus": {
+   "archetypes": "a25a8f4799fbfc30",
+   "severity": "8769cf73d8d9b6e1"
+  },
+  "influenza": {
+   "archetypes": "f0ec9adaf76b6ab0",
+   "severity": "636f1c887a1367c7"
+  },
+  "liver_cirrhosis_decompensated": {
+   "archetypes": "ee0f51b1fe2e6bcb",
+   "severity": "216d06e9a58eb829"
+  },
+  "pulmonary_embolism": {
+   "archetypes": "497a194076370ead",
+   "severity": "3aa05bde32c92d58"
+  },
+  "sepsis": {
+   "archetypes": "e15d091880ed1276",
+   "severity": "3c747e2f42655ea7"
+  },
+  "subdural_hematoma": {
+   "archetypes": "88e6089231398490",
+   "severity": "71d714d81e557af7"
+  },
+  "traffic_accident_severe": {
+   "archetypes": "88e6089231398490",
+   "severity": "56cdae4211072e98"
+  },
+  "urinary_tract_infection": {
+   "archetypes": "202f3d7b021001b5",
+   "severity": "7dd96f4c3daa5a8f"
+  },
+  "vertebral_compression_fracture": {
+   "archetypes": "b2596b8e69d4545b",
+   "severity": "0994f0f8c61c2b18"
+  },
+  "wrist_fracture_surgical": {
+   "archetypes": "88e6089231398490",
+   "severity": "251d17cc2ce659e1"
+  }
+ },
+ "severity_modifiers": {
+  "": {
+   "accepted": false,
+   "sha256": "1c6bd99bfc5cd3d1",
+   "true": 0
+  },
+  "APACHE_II_above_8": {
+   "accepted": true,
+   "sha256": "1c6bd99bfc5cd3d1",
+   "true": 0
+  },
+  "CKD": {
+   "accepted": true,
+   "sha256": "a7c5cb9c7fc74244",
+   "true": 768
+  },
+  "CKD_baseline": {
+   "accepted": true,
+   "sha256": "a7c5cb9c7fc74244",
+   "true": 768
+  },
+  "COPD": {
+   "accepted": true,
+   "sha256": "92b9e64835132969",
+   "true": 576
+  },
+  "FEV1_below_30": {
+   "accepted": true,
+   "sha256": "1c6bd99bfc5cd3d1",
+   "true": 0
+  },
+  "I48": {
+   "accepted": true,
+   "sha256": "cf465f86edb9d012",
+   "true": 576
+  },
+  "N18": {
+   "accepted": true,
+   "sha256": "a7c5cb9c7fc74244",
+   "true": 768
+  },
+  "Obesity": {
+   "accepted": false,
+   "sha256": "1c6bd99bfc5cd3d1",
+   "true": 0
+  },
+  "WPW_syndrome": {
+   "accepted": true,
+   "sha256": "1c6bd99bfc5cd3d1",
+   "true": 0
+  },
+  "acalculous": {
+   "accepted": true,
+   "sha256": "1c6bd99bfc5cd3d1",
+   "true": 0
+  },
+  "active_cancer": {
+   "accepted": true,
+   "sha256": "cf465f86edb9d012",
+   "true": 576
+  },
+  "acute_myocardial_infarction": {
+   "accepted": true,
+   "sha256": "28060a08521cd267",
+   "true": 384
+  },
+  "age >= 80": {
+   "accepted": false,
+   "sha256": "1c6bd99bfc5cd3d1",
+   "true": 0
+  },
+  "age_over_65": {
+   "accepted": true,
+   "sha256": "fade38656334a249",
+   "true": 841
+  },
+  "age_over_70": {
+   "accepted": false,
+   "sha256": "1c6bd99bfc5cd3d1",
+   "true": 0
+  },
+  "age_over_75": {
+   "accepted": true,
+   "sha256": "b4e3653b7a3bf03d",
+   "true": 505
+  },
+  "age_over_80": {
+   "accepted": true,
+   "sha256": "2c11417974c74481",
+   "true": 337
+  },
+  "age_over_85": {
+   "accepted": true,
+   "sha256": "be29b6dbd2308cbf",
+   "true": 169
+  },
+  "age_over_x": {
+   "accepted": false,
+   "sha256": "1c6bd99bfc5cd3d1",
+   "true": 0
+  },
+  "age_under_18": {
+   "accepted": false,
+   "sha256": "1c6bd99bfc5cd3d1",
+   "true": 0
+  },
+  "age_under_5": {
+   "accepted": true,
+   "sha256": "5762fa7bfa4b03c3",
+   "true": 168
+  },
+  "age_under_6": {
+   "accepted": false,
+   "sha256": "1c6bd99bfc5cd3d1",
+   "true": 0
+  },
+  "alcohol_dependence": {
+   "accepted": true,
+   "sha256": "cf465f86edb9d012",
+   "true": 576
+  },
+  "alcohol_dependence_active": {
+   "accepted": true,
+   "sha256": "cf465f86edb9d012",
+   "true": 576
+  },
+  "alcohol_etiology": {
+   "accepted": true,
+   "sha256": "cf465f86edb9d012",
+   "true": 576
+  },
+  "anterior_wall_MI": {
+   "accepted": true,
+   "sha256": "1c6bd99bfc5cd3d1",
+   "true": 0
+  },
+  "anticoagulant_use": {
+   "accepted": true,
+   "sha256": "1c6bd99bfc5cd3d1",
+   "true": 0
+  },
+  "atrial_fibrillation": {
+   "accepted": true,
+   "sha256": "cf465f86edb9d012",
+   "true": 576
+  },
+  "bilateral_dvt": {
+   "accepted": true,
+   "sha256": "1c6bd99bfc5cd3d1",
+   "true": 0
+  },
+  "chronic_steroid_use": {
+   "accepted": true,
+   "sha256": "1c6bd99bfc5cd3d1",
+   "true": 0
+  },
+  "clinical_ascvd": {
+   "accepted": true,
+   "sha256": "cf465f86edb9d012",
+   "true": 576
+  },
+  "coagulopathy": {
+   "accepted": true,
+   "sha256": "1c6bd99bfc5cd3d1",
+   "true": 0
+  },
+  "colorectal_cancer": {
+   "accepted": true,
+   "sha256": "28060a08521cd267",
+   "true": 384
+  },
+  "coronary_heart_disease": {
+   "accepted": true,
+   "sha256": "cf465f86edb9d012",
+   "true": 576
+  },
+  "delayed_presentation": {
+   "accepted": true,
+   "sha256": "1c6bd99bfc5cd3d1",
+   "true": 0
+  },
+  "dementia": {
+   "accepted": true,
+   "sha256": "cf465f86edb9d012",
+   "true": 576
+  },
+  "dementia_advanced": {
+   "accepted": true,
+   "sha256": "cf465f86edb9d012",
+   "true": 576
+  },
+  "diabetes": {
+   "accepted": true,
+   "sha256": "d30bf7dd575291de",
+   "true": 576
+  },
+  "dyslipidemia": {
+   "accepted": true,
+   "sha256": "757ce31092c65549",
+   "true": 384
+  },
+  "first_presentation_T1DM": {
+   "accepted": true,
+   "sha256": "1c6bd99bfc5cd3d1",
+   "true": 0
+  },
+  "gcs_below_8": {
+   "accepted": true,
+   "sha256": "1c6bd99bfc5cd3d1",
+   "true": 0
+  },
+  "heart_failure": {
+   "accepted": true,
+   "sha256": "cf465f86edb9d012",
+   "true": 576
+  },
+  "hepatocellular_carcinoma": {
+   "accepted": true,
+   "sha256": "757ce31092c65549",
+   "true": 384
+  },
+  "hernia_incarcerated": {
+   "accepted": true,
+   "sha256": "1c6bd99bfc5cd3d1",
+   "true": 0
+  },
+  "home_oxygen_use": {
+   "accepted": true,
+   "sha256": "1c6bd99bfc5cd3d1",
+   "true": 0
+  },
+  "hypercapnia_baseline": {
+   "accepted": true,
+   "sha256": "1c6bd99bfc5cd3d1",
+   "true": 0
+  },
+  "hypertension_uncontrolled": {
+   "accepted": true,
+   "sha256": "d30bf7dd575291de",
+   "true": 576
+  },
+  "hyperthyroidism": {
+   "accepted": true,
+   "sha256": "757ce31092c65549",
+   "true": 384
+  },
+  "iliofemoral_location": {
+   "accepted": true,
+   "sha256": "1c6bd99bfc5cd3d1",
+   "true": 0
+  },
+  "immunosuppressed": {
+   "accepted": true,
+   "sha256": "28060a08521cd267",
+   "true": 384
+  },
+  "intraventricular_hemorrhage": {
+   "accepted": true,
+   "sha256": "1c6bd99bfc5cd3d1",
+   "true": 0
+  },
+  "liver_cirrhosis": {
+   "accepted": true,
+   "sha256": "757ce31092c65549",
+   "true": 384
+  },
+  "liver_disease": {
+   "accepted": true,
+   "sha256": "cf465f86edb9d012",
+   "true": 576
+  },
+  "malignancy": {
+   "accepted": true,
+   "sha256": "cf465f86edb9d012",
+   "true": 576
+  },
+  "medication_noncompliance": {
+   "accepted": true,
+   "sha256": "1c6bd99bfc5cd3d1",
+   "true": 0
+  },
+  "metastatic_cancer": {
+   "accepted": true,
+   "sha256": "28060a08521cd267",
+   "true": 384
+  },
+  "multiple_comorbidities": {
+   "accepted": true,
+   "sha256": "a7c5cb9c7fc74244",
+   "true": 768
+  },
+  "multiple_levels": {
+   "accepted": true,
+   "sha256": "1c6bd99bfc5cd3d1",
+   "true": 0
+  },
+  "neurological_deficit": {
+   "accepted": true,
+   "sha256": "1c6bd99bfc5cd3d1",
+   "true": 0
+  },
+  "not_a_condition": {
+   "accepted": false,
+   "sha256": "1c6bd99bfc5cd3d1",
+   "true": 0
+  },
+  "obesity": {
+   "accepted": true,
+   "sha256": "356c6e27143faa34",
+   "true": 672
+  },
+  "obesity_bmi_over_30": {
+   "accepted": true,
+   "sha256": "356c6e27143faa34",
+   "true": 672
+  },
+  "osteoporosis": {
+   "accepted": true,
+   "sha256": "cf465f86edb9d012",
+   "true": 576
+  },
+  "peripheral_vascular_disease": {
+   "accepted": true,
+   "sha256": "28060a08521cd267",
+   "true": 384
+  },
+  "phlegmasia_signs": {
+   "accepted": true,
+   "sha256": "1c6bd99bfc5cd3d1",
+   "true": 0
+  },
+  "poor_functional_status": {
+   "accepted": true,
+   "sha256": "1c6bd99bfc5cd3d1",
+   "true": 0
+  },
+  "pre_existing_CKD": {
+   "accepted": true,
+   "sha256": "a7c5cb9c7fc74244",
+   "true": 768
+  },
+  "pre_existing_cardiac_disease": {
+   "accepted": true,
+   "sha256": "cf465f86edb9d012",
+   "true": 576
+  },
+  "pre_existing_heart_failure": {
+   "accepted": true,
+   "sha256": "cf465f86edb9d012",
+   "true": 576
+  },
+  "pregnancy": {
+   "accepted": true,
+   "sha256": "1c6bd99bfc5cd3d1",
+   "true": 0
+  },
+  "primary_headache_disorder": {
+   "accepted": true,
+   "sha256": "28060a08521cd267",
+   "true": 384
+  },
+  "prior_MI": {
+   "accepted": true,
+   "sha256": "cf465f86edb9d012",
+   "true": 576
+  },
+  "prior_abdominal_surgery": {
+   "accepted": true,
+   "sha256": "1c6bd99bfc5cd3d1",
+   "true": 0
+  },
+  "prior_depression": {
+   "accepted": true,
+   "sha256": "28060a08521cd267",
+   "true": 384
+  },
+  "prior_heart_failure": {
+   "accepted": true,
+   "sha256": "cf465f86edb9d012",
+   "true": 576
+  },
+  "prior_icu_admission": {
+   "accepted": true,
+   "sha256": "1c6bd99bfc5cd3d1",
+   "true": 0
+  },
+  "prior_icu_for_asthma": {
+   "accepted": true,
+   "sha256": "1c6bd99bfc5cd3d1",
+   "true": 0
+  },
+  "prior_ischemic_stroke": {
+   "accepted": true,
+   "sha256": "cf465f86edb9d012",
+   "true": 576
+  },
+  "prior_stroke_or_TIA": {
+   "accepted": true,
+   "sha256": "cf465f86edb9d012",
+   "true": 576
+  },
+  "saddle_embolus": {
+   "accepted": true,
+   "sha256": "1c6bd99bfc5cd3d1",
+   "true": 0
+  },
+  "sepsis": {
+   "accepted": true,
+   "sha256": "1c6bd99bfc5cd3d1",
+   "true": 0
+  },
+  "severe_osteoporosis": {
+   "accepted": true,
+   "sha256": "cf465f86edb9d012",
+   "true": 576
+  },
+  "smoking_current": {
+   "accepted": true,
+   "sha256": "3f4b9a626b278562",
+   "true": 448
+  },
+  "symptom_duration_over_48h": {
+   "accepted": true,
+   "sha256": "1c6bd99bfc5cd3d1",
+   "true": 0
+  },
+  "symptom_duration_over_72h": {
+   "accepted": true,
+   "sha256": "1c6bd99bfc5cd3d1",
+   "true": 0
+  },
+  "tpa_received": {
+   "accepted": false,
+   "sha256": "1c6bd99bfc5cd3d1",
+   "true": 0
+  },
+  "urinary_catheter": {
+   "accepted": true,
+   "sha256": "1c6bd99bfc5cd3d1",
+   "true": 0
+  },
+  "urinary_obstruction": {
+   "accepted": true,
+   "sha256": "1c6bd99bfc5cd3d1",
+   "true": 0
+  },
+  "valvular_heart_disease": {
+   "accepted": true,
+   "sha256": "757ce31092c65549",
+   "true": 384
+  }
+ }
+}
