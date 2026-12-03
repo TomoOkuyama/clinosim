@@ -313,6 +313,9 @@ _.typical_duration_minutes  # ProcedureOverride field (validated yaml key, read 
 _.postoperative_pain_level  # ProcedureOverride field (validated yaml key, read by key, #4491)
 _.time_to_surgery  # ProcedureOverride field (validated yaml key, read by key, #4491)
 _.by_diagnosis  # ProcedureBlock field (validated yaml key, read by key, #4491)
+_.mild_multiplier  # SeverityModifier field (validated yaml key, read by key, #4492)
+_.moderate_multiplier  # SeverityModifier field (validated yaml key, read by key, #4492)
+_.severe_multiplier  # SeverityModifier field (validated yaml key, read by key, #4492)
 
 # ----- clinosim/modules/triage/engine.py (Pydantic BaseModel, Issue #2564) -----
 # Schema fields of the YAML validation model; callers read the raw dict.
