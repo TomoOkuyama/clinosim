@@ -7,6 +7,11 @@ metadata:
   source: clinosim
 
 disease_id: subdural_hematoma
+# Clinical properties read by core code (disease/traits.py, Issue #4499).
+traits:
+  emergency_priority: true
+  critical_monitoring_days: true
+  neurological_hypoperfusion: true
 chief_complaint:
   en: "Altered consciousness after head trauma, progressive deterioration"
   ja: "頭部外傷後の意識障害・進行性悪化"

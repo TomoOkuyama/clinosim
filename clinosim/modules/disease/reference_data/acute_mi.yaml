@@ -8,6 +8,10 @@ metadata:
   source: clinosim
 
 disease_id: acute_mi
+# Clinical properties read by core code (disease/traits.py, Issue #4499).
+traits:
+  emergency_priority: true
+  critical_monitoring_days: true
 causes_myocardial_injury: true   # ACS → primary myocardial necrosis (high troponin/CK-MB), AD-55
 # Issue #3234: with an oral anticoagulant the in-stay antiplatelets follow the
 # drug_safety triple_therapy_after_acs plan (OAC + clopidogrel, short aspirin),

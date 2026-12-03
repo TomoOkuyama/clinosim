@@ -8,6 +8,9 @@ metadata:
   source: clinosim
 
 disease_id: copd_exacerbation
+# Clinical properties read by core code (disease/traits.py, Issue #4499).
+traits:
+  respiratory_monitoring: true
 chief_complaint:
   en: "Worsening dyspnea, increased sputum production, wheezing"
   ja: "呼吸困難増悪・喀痰増加・喘鳴"

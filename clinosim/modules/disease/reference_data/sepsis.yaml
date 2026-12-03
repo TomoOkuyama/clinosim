@@ -8,6 +8,11 @@ metadata:
   source: clinosim
 
 disease_id: sepsis
+# Clinical properties read by core code (disease/traits.py, Issue #4499).
+traits:
+  emergency_priority: true
+  critical_monitoring_days: true
+  neurological_hypoperfusion: true
 chief_complaint:
   en: "Fever, altered mental status, hypotension"
   ja: "発熱・意識変容・低血圧"

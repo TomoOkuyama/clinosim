@@ -8,6 +8,9 @@ metadata:
   source: clinosim
 
 disease_id: diabetic_ketoacidosis
+# Clinical properties read by core code (disease/traits.py, Issue #4499).
+traits:
+  neurological_hypoperfusion: true
 chief_complaint:
   en: "Nausea, vomiting, abdominal pain, polyuria, altered consciousness"
   ja: "嘔気・嘔吐・腹痛・多尿・意識障害"

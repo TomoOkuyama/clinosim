@@ -14,6 +14,7 @@ level of a reading is the same whoever calls it.
 from __future__ import annotations
 
 from clinosim.fired_counters import count
+from clinosim.modules.disease.traits import traits_of
 from clinosim.modules.observation._loc_thresholds import (
     LOC_MODERATE_HYPOPERFUSION_THRESHOLD,
     LOC_MODERATE_V_OVER_P_PROBABILITY,
@@ -29,15 +30,6 @@ from clinosim.modules.physiology._vital_signs_thresholds import (
     CONSCIOUSNESS_AVPU_U_THRESHOLD,
     CONSCIOUSNESS_AVPU_V_THRESHOLD,
 )
-
-_NEURO_DISEASES = {
-    "cerebral_infarction",
-    "hemorrhagic_stroke",
-    "subdural_hematoma",
-    "diabetic_ketoacidosis",
-    "sepsis",
-    "liver_cirrhosis_decompensated",
-}
 
 
 def avpu_from_state(state, disease_id, day, rng):
@@ -68,7 +60,11 @@ def avpu_from_state(state, disease_id, day, rng):
         reduced = "V" if rng.random() < LOC_MODERATE_V_OVER_P_PROBABILITY else "P"
         count("avpu.band.moderate_hypoperfusion")
         return reduced if acute else "A"
-    if state.perfusion_status < LOC_NEURO_MILD_HYPOPERFUSION_THRESHOLD and disease_id in _NEURO_DISEASES:
+    # Issue #4499: the diseases whose protocol sets ``traits.neurological_hypoperfusion``.
+    if (
+        state.perfusion_status < LOC_NEURO_MILD_HYPOPERFUSION_THRESHOLD
+        and traits_of(disease_id).neurological_hypoperfusion
+    ):
         reduced = "V" if rng.random() < LOC_NEURO_MILD_V_OVER_A_PROBABILITY else "A"
         count("avpu.band.neuro_mild_hypoperfusion")
         return reduced if acute else "A"

@@ -8,6 +8,9 @@ metadata:
   source: clinosim
 
 disease_id: cerebral_infarction
+# Clinical properties read by core code (disease/traits.py, Issue #4499).
+traits:
+  neurological_hypoperfusion: true
 # Phase 2a: most cerebral infarctions are embolic (cardioembolic or large-
 # artery thrombo-embolic); D-dimer behaves like VTE. NOT appropriate for
 # hemorrhagic_stroke.yaml — that mechanism is intracerebral fibrinolysis,

@@ -8,6 +8,9 @@ metadata:
   source: clinosim
 
 disease_id: bacterial_pneumonia
+# Clinical properties read by core code (disease/traits.py, Issue #4499).
+traits:
+  respiratory_monitoring: true
 chief_complaint:
   en: "Fever, cough, dyspnea"
   ja: "発熱・咳嗽・呼吸困難"
