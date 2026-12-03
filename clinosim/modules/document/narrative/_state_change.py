@@ -16,7 +16,8 @@ exactly (thresholds, inclusive or strict edges, margins):
   exit-margin band of each reading (``progress_exam.yaml`` ``limits`` and
   ``course_state``, the findings of ``observation/reference_data/clinical_findings.yaml``).
 - :class:`LabFlagTrendRule`: the direction of a lab between two draws
-  (``lab_timeseries.lab_trend``): flag severity first, then a relative band.
+  (``lab_timeseries.lab_trend``): flag severity first, then a relative band,
+  then the side of the abnormality.
 - :class:`LabMeaningfulChangeRule`: whether a key lab moved enough to be named
   in the progress note's course (``progress_course.yaml`` ``lab_course``).
 - :class:`RespiratoryDirectionRule`: the direction of the Subjective's
@@ -151,10 +152,14 @@ class FindingCourseRule:
 
 @dataclass(frozen=True)
 class LabReading:
-    """One draw of an analyte: its flag (``""`` normal) and numeric value."""
+    """One draw of an analyte: its flag (``""`` normal), numeric value and the
+    side of the range the value is on (``"low"`` / ``"high"``, ``None``
+    unknown). The rule reads ``side`` only for a flag that does not name its
+    side (a panic flag, set on either side of the range, Issue #4524)."""
 
     flag: str
     value: float
+    side: str | None = None
 
 
 @dataclass(frozen=True)
@@ -165,30 +170,49 @@ class LabFlagTrendRule:
        worsening).
     2. Same severity: a relative change within ``stable_relative_delta`` of the
        previous value (inclusive) is stable; a previous value of 0 is stable.
-    3. Same severity, larger change: for a ``low_flags`` value a higher value
-       is improving, for a ``high_flags`` value a lower one; any other flag
-       (normal) is stable.
+    3. Same severity, larger change: the direction follows the side of the
+       current value's abnormality (Issue #4524): on the low side a higher
+       value is improving and a lower one worsening, on the high side the
+       reverse. A ``low_flags`` / ``high_flags`` flag names its side; a
+       ``panic_flags`` flag (a panic value on either side) takes the side of
+       the reading (:attr:`LabReading.side`). A normal value, or a panic flag
+       without a side, is stable.
 
     Both values are compared against today's range (Issue #4280): a value now
-    flagged exactly H that is lower than the previous one (or exactly L and
-    higher) was out of today's range on the same side before, so a less severe
-    previous flag came from another range and the flags count as equal."""
+    flagged on the high side by a ``high_flags`` flag (H, H*) that is lower
+    than the previous one (or by a ``low_flags`` flag, L, L*, and higher) was
+    out of today's range on the same side before, so a less severe previous
+    flag came from another range and the flags count as equal."""
 
     flag_severity: Mapping[str, int]
     unlisted_flag_severity: int
     stable_relative_delta: float
     low_flags: frozenset[str]
     high_flags: frozenset[str]
+    panic_flags: frozenset[str]
 
     def severity(self, flag: str | None) -> int:
         if flag is None:
             return 0
         return self.flag_severity.get(flag, self.unlisted_flag_severity)
 
+    def side(self, reading: LabReading) -> str | None:
+        """``"low"`` / ``"high"``: the side of the range ``reading`` is
+        abnormal on, ``None`` normal or unknown."""
+        if reading.flag in self.low_flags:
+            return "low"
+        if reading.flag in self.high_flags:
+            return "high"
+        if reading.flag in self.panic_flags:
+            return reading.side
+        return None
+
     def classify(self, prev: LabReading, cur: LabReading) -> Transition:
         cur_sev = self.severity(cur.flag)
         pri_sev = self.severity(prev.flag)
-        toward_range = (cur.flag == "H" and cur.value < prev.value) or (cur.flag == "L" and cur.value > prev.value)
+        toward_range = (cur.flag in self.high_flags and cur.value < prev.value) or (
+            cur.flag in self.low_flags and cur.value > prev.value
+        )
         count("narrative.lab_trend.prior_flag_of_other_range", when=toward_range and pri_sev < cur_sev)
         if toward_range:
             pri_sev = max(pri_sev, cur_sev)
@@ -201,9 +225,11 @@ class LabFlagTrendRule:
         rel = (cur.value - prev.value) / abs(prev.value)
         if abs(rel) <= self.stable_relative_delta:
             return Transition.STABLE
-        if cur.flag in self.low_flags:
+        side = self.side(cur)
+        count("narrative.lab_trend.panic_flag_without_side", when=side is None and cur.flag in self.panic_flags)
+        if side == "low":
             return Transition.IMPROVING if cur.value > prev.value else Transition.WORSENING
-        if cur.flag in self.high_flags:
+        if side == "high":
             return Transition.IMPROVING if cur.value < prev.value else Transition.WORSENING
         return Transition.STABLE
 

@@ -112,8 +112,10 @@ _TREND_CASES = [
     ("L", 2.0, "L", 1.5, "worsening"),
     ("L*", 2.0, "L*", 2.5, "improving"),
     ("H*", 10.0, "H*", 12.0, "worsening"),
-    ("!", 20.0, "!", 15.0, "improving"),
-    ("critical", 20.0, "critical", 25.0, "worsening"),
+    # Issue #4524: a panic flag takes its side from the value against the panic
+    # thresholds; CRP has none, so the flag names no side and no direction.
+    ("!", 20.0, "!", 15.0, "stable"),
+    ("critical", 20.0, "critical", 25.0, "stable"),
     ("", 5.0, "", 7.0, "stable"),
     ("H", 0.0, "H", 5.0, "stable"),
     ("", 2.0, "H", 1.6, "improving"),
