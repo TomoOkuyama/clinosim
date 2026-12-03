@@ -396,8 +396,7 @@ course_archetypes:
       day_2:
         add_imaging: ["CT_Head_repeat"]
     treatment_modifications:
-      day_2:
-        add_medication: {drug_id: mannitol, dose: "200mL 20% IV q8h"}
+      day_2: {}
 
   plateau_then_recovery:
     probability: 0.15
@@ -409,7 +408,6 @@ course_archetypes:
     order_modifications:
       day_5:
         add_imaging: ["CT_Head_repeat"]
-        add_consult: ["rehabilitation"]
     treatment_modifications: {}
 
   treatment_resistant:
@@ -423,7 +421,6 @@ course_archetypes:
     order_modifications:
       day_1:
         add_imaging: ["CT_Head_repeat"]
-        add_consult: ["neurosurgery_stat"]
     treatment_modifications:
       day_1:
         start:
@@ -450,8 +447,7 @@ course_archetypes:
       day_1:
         start:
           japan: [{drug_id: mannitol, dose: "200mL 20% IV q6h"}]
-      day_3:
-        action: "icu_transfer"
+      day_3: {}
 
   sudden_deterioration:
     probability: 0.10
@@ -468,8 +464,6 @@ course_archetypes:
         add_labs: ["ABG", "PT_INR", "Fibrinogen"]
     treatment_modifications:
       day_1:
-        action: "icu_transfer"
-        action_2: "neurosurgery_stat_consult"
         start:
           japan:
             - {drug_id: sodium_chloride_234_injectable_solution, dose: "30mL IV stat"}
@@ -878,21 +872,41 @@ planned:
         - "Safe disposition plan (rehab facility, SNF, or home with services)"
         - "Swallowing assessment completed"
 
-  # Course-archetype triggers (day, condition, actions) that no code evaluates yet
-  # (Issue #4484).
+  # Course-archetype data that no code evaluates yet: the triggers (day, condition,
+  # actions; Issue #4484) and the day-step keys of the order and treatment
+  # modifications beyond the placed labs, imaging, starts and stops (consults,
+  # procedures, actions, notes; Issue #4485). The live day keys stay in place.
   course_archetypes:
+    dip_then_recovery:
+      treatment_modifications:
+        day_2:
+          add_medication: {drug_id: mannitol, dose: "200mL 20% IV q8h"}
+    plateau_then_recovery:
+      order_modifications:
+        day_5:
+          add_consult: ["rehabilitation"]
     treatment_resistant:
       triggers:
         - day: 1
           condition: "hematoma_expansion > 33%"
           actions: ["neurosurgery_consult", "consider_evacuation"]
+      order_modifications:
+        day_1:
+          add_consult: ["neurosurgery_stat"]
     gradual_deterioration:
       triggers:
         - day: 3
           condition: "GCS < 9"
           actions: ["icu_transfer", "intubation_evaluation"]
+      treatment_modifications:
+        day_3:
+          action: "icu_transfer"
     sudden_deterioration:
       triggers:
         - day: 1
           condition: "GCS drop >= 4 points"
           actions: ["icu_transfer", "emergent_ct", "surgical_evacuation_evaluation"]
+      treatment_modifications:
+        day_1:
+          action: "icu_transfer"
+          action_2: "neurosurgery_stat_consult"

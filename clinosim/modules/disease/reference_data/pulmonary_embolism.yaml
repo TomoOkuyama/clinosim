@@ -367,8 +367,7 @@ course_archetypes:
         add_labs: ["Troponin_repeat", "BNP_repeat", "ABG"]
         add_imaging: ["Echocardiogram"]
     treatment_modifications:
-      day_1:
-        add_fluid: {detail: "Cautious 250mL NS bolus — avoid RV overload"}
+      day_1: {}
 
   plateau_then_recovery:
     probability: 0.10
@@ -393,10 +392,8 @@ course_archetypes:
       day_3:
         add_labs: ["aPTT", "Anti_Xa_level"]
         add_imaging: ["CT_pulmonary_angiography_repeat"]
-        add_consult: ["interventional_radiology"]
     treatment_modifications:
       day_3:
-        action: "consider_ivc_filter"
         # Issue #3283: a rate change of the running heparin infusion.
         start:
           japan: [{drug_id: heparin, dose: "increase_rate_by_20%", adjusts_active: true}]
@@ -418,7 +415,6 @@ course_archetypes:
         start:
           japan: [{drug_id: dobutamine, dose: "5 ug/kg/min IV drip"}]
           us: [{drug_id: dobutamine, dose: "5 ug/kg/min IV drip"}]
-        action: "icu_transfer"
 
   sudden_deterioration:
     probability: 0.05
@@ -441,8 +437,6 @@ course_archetypes:
           us:
             - {drug_id: alteplase, dose: "100mg IV over 2h"}
             - {drug_id: norepinephrine, dose: "0.1ug/kg/min IV drip"}
-        action: "icu_transfer"
-        action_2: "intubation_if_needed"
 
 # Archetype selection modifiers
 archetype_modifiers:
@@ -804,21 +798,40 @@ planned:
         - "Pain controlled"
         - "Outpatient follow-up arranged"
 
-  # Course-archetype triggers (day, condition, actions) that no code evaluates yet
-  # (Issue #4484).
+  # Course-archetype data that no code evaluates yet: the triggers (day, condition,
+  # actions; Issue #4484) and the day-step keys of the order and treatment
+  # modifications beyond the placed labs, imaging, starts and stops (consults,
+  # procedures, actions, notes; Issue #4485). The live day keys stay in place.
   course_archetypes:
+    dip_then_recovery:
+      treatment_modifications:
+        day_1:
+          add_fluid: {detail: "Cautious 250mL NS bolus — avoid RV overload"}
     treatment_resistant:
       triggers:
         - day: 3
           condition: "recurrent_symptoms_or_new_pe"
           actions: ["ivc_filter_consideration", "increase_anticoagulation"]
+      order_modifications:
+        day_3:
+          add_consult: ["interventional_radiology"]
+      treatment_modifications:
+        day_3:
+          action: "consider_ivc_filter"
     gradual_deterioration:
       triggers:
         - day: 3
           condition: "SBP < 90 or lactate > 4"
           actions: ["icu_transfer", "consider_thrombolysis"]
+      treatment_modifications:
+        day_3:
+          action: "icu_transfer"
     sudden_deterioration:
       triggers:
         - day: 1
           condition: "SBP < 90 or cardiac_arrest"
           actions: ["icu_transfer", "thrombolysis", "start_vasopressor"]
+      treatment_modifications:
+        day_1:
+          action: "icu_transfer"
+          action_2: "intubation_if_needed"

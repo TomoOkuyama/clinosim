@@ -337,11 +337,8 @@ course_archetypes:
     order_modifications:
       day_2:
         add_labs: ["Hb_stat", "Type_and_crossmatch"]
-        add_procedures: ["Repeat_upper_endoscopy"]
     treatment_modifications:
-      day_2:
-        add_transfusion: {detail: "pRBC 2 units for rebleed"}
-        add_fluid: {detail: "NS 500mL bolus"}
+      day_2: {}
 
   plateau:
     probability: 0.10
@@ -371,11 +368,8 @@ course_archetypes:
       day_2:
         add_labs: ["Hb_stat", "Lactate", "Type_and_crossmatch"]
         add_imaging: ["CT_angiography_abdomen_pelvis"]
-        add_consult: ["interventional_radiology", "surgery"]
     treatment_modifications:
-      day_2:
-        add_transfusion: {detail: "pRBC 4 units, FFP 2 units (massive transfusion protocol)"}
-        action: "interventional_radiology_embolization"
+      day_2: {}
 
   gradual_deterioration:
     probability: 0.07
@@ -388,16 +382,12 @@ course_archetypes:
     order_modifications:
       day_3:
         add_labs: ["Hb_stat", "Lactate", "ABG"]
-        add_procedures: ["Repeat_upper_endoscopy"]
       day_5:
         add_labs: ["Lactate", "ABG"]
         add_imaging: ["CT_angiography_abdomen_pelvis"]
     treatment_modifications:
-      day_3:
-        add_transfusion: {detail: "pRBC 2 units"}
-      day_5:
-        action: "icu_transfer"
-        add_transfusion: {detail: "massive_transfusion_protocol"}
+      day_3: {}
+      day_5: {}
 
   sudden_deterioration:
     probability: 0.03
@@ -411,17 +401,13 @@ course_archetypes:
     order_modifications:
       day_1:
         add_labs: ["Hb_stat", "ABG", "Lactate", "Type_and_crossmatch", "Fibrinogen"]
-        add_procedures: ["Emergency_endoscopy"]
     treatment_modifications:
       day_1:
-        action: "icu_transfer"
-        add_transfusion: {detail: "massive_transfusion_protocol"}
         start:
           japan:
             - {drug_id: norepinephrine, dose: "0.05ug/kg/min IV drip"}
           us:
             - {drug_id: norepinephrine, dose: "0.05ug/kg/min IV drip"}
-        action_2: "intubation_evaluation"
 
 # Archetype selection modifiers (patient profile dependent)
 archetype_modifiers:
@@ -849,21 +835,55 @@ planned:
         - "Hemodynamically stable"
         - "Follow-up arranged within 7 days"
 
-  # Course-archetype triggers (day, condition, actions) that no code evaluates yet
-  # (Issue #4484).
+  # Course-archetype data that no code evaluates yet: the triggers (day, condition,
+  # actions; Issue #4484) and the day-step keys of the order and treatment
+  # modifications beyond the placed labs, imaging, starts and stops (consults,
+  # procedures, actions, notes; Issue #4485). The live day keys stay in place.
   course_archetypes:
+    dip_then_recovery:
+      order_modifications:
+        day_2:
+          add_procedures: ["Repeat_upper_endoscopy"]
+      treatment_modifications:
+        day_2:
+          add_transfusion: {detail: "pRBC 2 units for rebleed"}
+          add_fluid: {detail: "NS 500mL bolus"}
     treatment_resistant:
       triggers:
         - day: 2
           condition: "anemia_level > 0.7 and perfusion_status < 0.4"
           actions: ["interventional_radiology", "consider_surgery"]
+      order_modifications:
+        day_2:
+          add_consult: ["interventional_radiology", "surgery"]
+      treatment_modifications:
+        day_2:
+          add_transfusion: {detail: "pRBC 4 units, FFP 2 units (massive transfusion protocol)"}
+          action: "interventional_radiology_embolization"
     gradual_deterioration:
       triggers:
         - day: 5
           condition: "perfusion_status < 0.35"
           actions: ["icu_transfer", "interventional_radiology_or_surgery"]
+      order_modifications:
+        day_3:
+          add_procedures: ["Repeat_upper_endoscopy"]
+      treatment_modifications:
+        day_3:
+          add_transfusion: {detail: "pRBC 2 units"}
+        day_5:
+          action: "icu_transfer"
+          add_transfusion: {detail: "massive_transfusion_protocol"}
     sudden_deterioration:
       triggers:
         - day: 1
           condition: "perfusion_status < 0.3"
           actions: ["icu_transfer", "massive_transfusion", "emergency_endoscopy", "intubation_evaluation"]
+      order_modifications:
+        day_1:
+          add_procedures: ["Emergency_endoscopy"]
+      treatment_modifications:
+        day_1:
+          action: "icu_transfer"
+          add_transfusion: {detail: "massive_transfusion_protocol"}
+          action_2: "intubation_evaluation"

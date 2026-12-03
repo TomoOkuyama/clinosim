@@ -145,7 +145,6 @@ course_archetypes:
     order_modifications:
       day_3:
         add_labs: ["CRP", "WBC"]
-        add_consult: ["general_surgery"]
 
   gradual_deterioration:
     probability: 0.15
@@ -412,3 +411,12 @@ planned:
         - "No active infection"
         - "Pain controlled PO"
         - "Outpatient burn clinic follow-up"
+
+  # Course-archetype day-step keys of the order and treatment modifications that no
+  # code evaluates yet: those beyond the placed labs, imaging, starts and stops
+  # (consults, procedures, actions, notes; Issue #4485). The live day keys stay in place.
+  course_archetypes:
+    treatment_resistant:
+      order_modifications:
+        day_3:
+          add_consult: ["general_surgery"]

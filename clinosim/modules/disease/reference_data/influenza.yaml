@@ -326,8 +326,7 @@ course_archetypes:
       day_3:
         start:
           japan: [{drug_id: ampicillin_sulbactam, dose: "3g IV q6h"}]
-      day_5:
-        action: "icu_transfer"
+      day_5: {}
 
   sudden_deterioration:
     probability: 0.02
@@ -347,8 +346,6 @@ course_archetypes:
           japan:
             - {drug_id: meropenem, dose: "1g IV q8h"}
             - {drug_id: norepinephrine, dose: "0.05ug/kg/min IV drip"}
-        action: "icu_transfer"
-        action_2: "intubation_evaluation"
 
 # Archetype selection modifiers
 archetype_modifiers:
@@ -669,8 +666,10 @@ planned:
         - "SpO2 >= 92% on room air"
         - "Clinically stable"
 
-  # Course-archetype triggers (day, condition, actions) that no code evaluates yet
-  # (Issue #4484).
+  # Course-archetype data that no code evaluates yet: the triggers (day, condition,
+  # actions; Issue #4484) and the day-step keys of the order and treatment
+  # modifications beyond the placed labs, imaging, starts and stops (consults,
+  # procedures, actions, notes; Issue #4485). The live day keys stay in place.
   course_archetypes:
     treatment_resistant:
       triggers:
@@ -682,8 +681,15 @@ planned:
         - day: 5
           condition: "perfusion_status < 0.4"
           actions: ["icu_transfer"]
+      treatment_modifications:
+        day_5:
+          action: "icu_transfer"
     sudden_deterioration:
       triggers:
         - day: 2
           condition: "perfusion_status < 0.4"
           actions: ["icu_transfer", "start_vasopressor", "intubation_evaluation"]
+      treatment_modifications:
+        day_2:
+          action: "icu_transfer"
+          action_2: "intubation_evaluation"

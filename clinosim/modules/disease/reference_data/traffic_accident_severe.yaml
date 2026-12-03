@@ -109,7 +109,6 @@ course_archetypes:
     order_modifications:
       day_3:
         add_labs: ["Hb", "CRP"]
-        add_consult: ["trauma_surgery"]
 
   gradual_deterioration:
     probability: 0.12
@@ -482,3 +481,12 @@ planned:
         - "Pain controlled on oral meds"
         - "Safe discharge destination (home, rehab, SNF)"
         - "DVT prophylaxis plan"
+
+  # Course-archetype day-step keys of the order and treatment modifications that no
+  # code evaluates yet: those beyond the placed labs, imaging, starts and stops
+  # (consults, procedures, actions, notes; Issue #4485). The live day keys stay in place.
+  course_archetypes:
+    treatment_resistant:
+      order_modifications:
+        day_3:
+          add_consult: ["trauma_surgery"]

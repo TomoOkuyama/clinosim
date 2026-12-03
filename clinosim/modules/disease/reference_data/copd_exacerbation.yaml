@@ -380,8 +380,7 @@ course_archetypes:
         add_labs: ["ABG", "PCT", "Sputum_culture"]
         add_imaging: ["Chest_CT"]
     treatment_modifications:
-      day_5:
-        note: "consider extending steroid course or adding antibiotic if not already on one"
+      day_5: {}
 
   treatment_resistant:
     probability: 0.10
@@ -396,7 +395,6 @@ course_archetypes:
       day_3:
         add_labs: ["ABG", "Sputum_culture_repeat", "PCT", "Blood_culture"]
         add_imaging: ["Chest_CT_with_contrast"]
-        add_consult: ["pulmonology"]
     treatment_modifications:
       day_2:
         start:
@@ -430,8 +428,6 @@ course_archetypes:
       day_5:
         start:
           japan: [{drug_id: meropenem, dose: "1g IV q8h"}]
-        action: "icu_transfer"
-        action_2: "evaluate_intubation"
 
   sudden_deterioration:
     probability: 0.03
@@ -455,8 +451,6 @@ course_archetypes:
           us:
             - {procedure: "Intubation_and_mechanical_ventilation", detail: "TV 6mL/kg, PEEP 5"}
             - {drug_id: piperacillin_tazobactam, dose: "4.5g IV q6h"}
-        action: "icu_transfer"
-        action_2: "intubation"
 
 # Archetype selection modifiers (patient profile dependent)
 archetype_modifiers:
@@ -947,21 +941,38 @@ planned:
         - "Clinically stable (no escalation in 12-24h)"
         - "Outpatient follow-up arranged within 7 days"
 
-  # Course-archetype triggers (day, condition, actions) that no code evaluates yet
-  # (Issue #4484).
+  # Course-archetype data that no code evaluates yet: the triggers (day, condition,
+  # actions; Issue #4484) and the day-step keys of the order and treatment
+  # modifications beyond the placed labs, imaging, starts and stops (consults,
+  # procedures, actions, notes; Issue #4485). The live day keys stay in place.
   course_archetypes:
+    plateau:
+      treatment_modifications:
+        day_5:
+          note: "consider extending steroid course or adding antibiotic if not already on one"
     treatment_resistant:
       triggers:
         - day: 3
           condition: "ph_status < 7.30 or inflammation_level > 0.5"
           actions: ["escalate_antibiotic", "order_ct", "consult_pulmonology"]
+      order_modifications:
+        day_3:
+          add_consult: ["pulmonology"]
     gradual_deterioration:
       triggers:
         - day: 5
           condition: "ph_status < 7.25 or perfusion_status < 0.4"
           actions: ["icu_transfer", "intubation_evaluation"]
+      treatment_modifications:
+        day_5:
+          action: "icu_transfer"
+          action_2: "evaluate_intubation"
     sudden_deterioration:
       triggers:
         - day: 2
           condition: "ph_status < 7.20 or perfusion_status < 0.4"
           actions: ["icu_transfer", "intubation", "start_vasopressor_if_hypotensive"]
+      treatment_modifications:
+        day_2:
+          action: "icu_transfer"
+          action_2: "intubation"

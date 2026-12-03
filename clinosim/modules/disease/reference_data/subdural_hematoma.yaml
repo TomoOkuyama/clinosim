@@ -137,7 +137,6 @@ course_archetypes:
     order_modifications:
       day_3:
         add_imaging: ["CT_head_noncontrast"]
-        add_consult: ["neurosurgery"]
 
   gradual_deterioration:
     probability: 0.10
@@ -451,3 +450,12 @@ planned:
         - "Safe for discharge (home or rehab facility)"
         - "Anticoagulation plan established"
         - "Seizure prophylaxis plan in place"
+
+  # Course-archetype day-step keys of the order and treatment modifications that no
+  # code evaluates yet: those beyond the placed labs, imaging, starts and stops
+  # (consults, procedures, actions, notes; Issue #4485). The live day keys stay in place.
+  course_archetypes:
+    treatment_resistant:
+      order_modifications:
+        day_3:
+          add_consult: ["neurosurgery"]

@@ -60,7 +60,9 @@ def test_the_rules_are_under_planned_at_their_path(disease_id: str) -> None:
     assert not set(op.get("daily_monitoring", {})) & _READ_DAILY_MONITORING
     for name, arch in planned.get("course_archetypes", {}).items():
         assert name in data["course_archetypes"], name
-        assert set(arch) == {"triggers"} and arch["triggers"], name
+        # Issue #4485 adds the unread day-step keys of the modifications beside the triggers.
+        assert set(arch) <= {"triggers", "order_modifications", "treatment_modifications"}, name
+        assert arch.get("triggers", True), name
 
 
 @pytest.mark.parametrize("disease_id", _IDS)

@@ -312,8 +312,7 @@ course_archetypes:
       day_2:
         add_labs: ["WBC", "CRP"]
     treatment_modifications:
-      day_2:
-        action: "antiemetics_and_continued_NPO"
+      day_2: {}
 
   plateau_then_recovery:
     probability: 0.10
@@ -324,8 +323,7 @@ course_archetypes:
     order_modifications:
       day_2:
         add_imaging: ["MRCP"]
-      day_3:
-        add_procedure: ["ERCP"]
+      day_3: {}
     treatment_modifications: {}
 
   treatment_resistant:
@@ -361,8 +359,7 @@ course_archetypes:
         start:
           japan: [{drug_id: meropenem, dose: "1g IV q8h"}]
           us: [{drug_id: meropenem, dose: "1g IV q8h"}]
-      day_2:
-        action: "emergent_ercp_or_percutaneous_drainage"
+      day_2: {}
 
   sudden_deterioration:
     probability: 0.05
@@ -382,8 +379,6 @@ course_archetypes:
             - {drug_id: meropenem, dose: "1g IV q8h"}
           us:
             - {drug_id: meropenem, dose: "1g IV q8h"}
-        action: "emergent_cholecystectomy_or_drainage"
-        action_2: "icu_transfer"
 
 # Archetype selection modifiers
 archetype_modifiers:
@@ -764,9 +759,19 @@ planned:
         - "Ambulating"
         - "Same-day discharge for uncomplicated laparoscopic cases (selected patients)"
 
-  # Course-archetype triggers (day, condition, actions) that no code evaluates yet
-  # (Issue #4484).
+  # Course-archetype data that no code evaluates yet: the triggers (day, condition,
+  # actions; Issue #4484) and the day-step keys of the order and treatment
+  # modifications beyond the placed labs, imaging, starts and stops (consults,
+  # procedures, actions, notes; Issue #4485). The live day keys stay in place.
   course_archetypes:
+    dip_then_recovery:
+      treatment_modifications:
+        day_2:
+          action: "antiemetics_and_continued_NPO"
+    plateau_then_recovery:
+      order_modifications:
+        day_3:
+          add_procedure: ["ERCP"]
     treatment_resistant:
       triggers:
         - day: 2
@@ -777,8 +782,15 @@ planned:
         - day: 1
           condition: "Charcot_triad_or_Reynolds_pentad"
           actions: ["emergent_ercp", "icu_transfer"]
+      treatment_modifications:
+        day_2:
+          action: "emergent_ercp_or_percutaneous_drainage"
     sudden_deterioration:
       triggers:
         - day: 1
           condition: "peritoneal_signs_or_hemodynamic_instability"
           actions: ["emergent_surgery", "icu_transfer"]
+      treatment_modifications:
+        day_1:
+          action: "emergent_cholecystectomy_or_drainage"
+          action_2: "icu_transfer"

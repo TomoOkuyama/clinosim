@@ -320,8 +320,7 @@ course_archetypes:
       day_3:
         add_labs: ["CRP"]
     treatment_modifications:
-      day_3:
-        add_medication: {drug_id: tramadol, dose: "50mg PO q6h PRN"}
+      day_3: {}
 
   plateau_then_recovery:
     probability: 0.15
@@ -333,8 +332,7 @@ course_archetypes:
       day_7:
         add_imaging: ["Spine_Xray_repeat"]
     treatment_modifications:
-      day_7:
-        add_consult: ["pain_management"]
+      day_7: {}
 
   treatment_resistant:
     probability: 0.10
@@ -345,7 +343,6 @@ course_archetypes:
     order_modifications:
       day_7:
         add_imaging: ["Spine_MRI_repeat"]
-        add_consult: ["pain_management", "interventional_radiology"]
     treatment_modifications:
       day_10:
         start:
@@ -363,8 +360,7 @@ course_archetypes:
       day_5:
         add_labs: ["CRP", "Albumin", "Creatinine"]
     treatment_modifications:
-      day_5:
-        add_consult: ["rehabilitation", "nutrition"]
+      day_5: {}
 
   sudden_deterioration:
     probability: 0.03
@@ -744,19 +740,35 @@ planned:
         - "Safe discharge destination arranged"
         - "Osteoporosis treatment initiated or planned"
 
-  # Course-archetype triggers (day, condition, actions) that no code evaluates yet
-  # (Issue #4484).
+  # Course-archetype data that no code evaluates yet: the triggers (day, condition,
+  # actions; Issue #4484) and the day-step keys of the order and treatment
+  # modifications beyond the placed labs, imaging, starts and stops (consults,
+  # procedures, actions, notes; Issue #4485). The live day keys stay in place.
   course_archetypes:
+    dip_then_recovery:
+      treatment_modifications:
+        day_3:
+          add_medication: {drug_id: tramadol, dose: "50mg PO q6h PRN"}
+    plateau_then_recovery:
+      treatment_modifications:
+        day_7:
+          add_consult: ["pain_management"]
     treatment_resistant:
       triggers:
         - day: 7
           condition: "NRS pain >= 7 despite multimodal analgesia"
           actions: ["pain_consult", "consider_vertebroplasty"]
+      order_modifications:
+        day_7:
+          add_consult: ["pain_management", "interventional_radiology"]
     gradual_deterioration:
       triggers:
         - day: 7
           condition: "unable_to_mobilize"
           actions: ["reassess_pain_management", "nutrition_optimization"]
+      treatment_modifications:
+        day_5:
+          add_consult: ["rehabilitation", "nutrition"]
     sudden_deterioration:
       triggers:
         - day: 2

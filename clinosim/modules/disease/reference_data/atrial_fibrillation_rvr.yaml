@@ -381,8 +381,7 @@ course_archetypes:
       day_1:
         add_labs: ["Troponin_repeat", "BNP"]
     treatment_modifications:
-      day_1:
-        add_fluid: {detail: "NS 250mL bolus for rate-control-induced hypotension"}
+      day_1: {}
 
   plateau_then_recovery:
     probability: 0.10
@@ -395,8 +394,7 @@ course_archetypes:
         add_labs: ["TSH", "FT4"]
         add_imaging: ["Echocardiography_repeat"]
     treatment_modifications:
-      day_3:
-        action: "switch_rate_control_agent_or_add_second"
+      day_3: {}
 
   treatment_resistant:
     probability: 0.10
@@ -413,7 +411,6 @@ course_archetypes:
         start:
           japan: [{drug_id: amiodarone, dose: "150mg IV over 10min then 1mg/min"}]
           us: [{drug_id: amiodarone, dose: "150mg IV over 10min then 1mg/min"}]
-        action: "consider_cardioversion"
 
   gradual_deterioration:
     probability: 0.07
@@ -432,7 +429,6 @@ course_archetypes:
         start:
           japan: [{drug_id: furosemide, dose: "20mg IV"}]
           us: [{drug_id: furosemide, dose: "40mg IV"}]
-        action: "icu_transfer"
 
   sudden_deterioration:
     probability: 0.03
@@ -446,9 +442,7 @@ course_archetypes:
         add_labs: ["Troponin", "ABG", "Lactate", "BNP"]
         add_imaging: ["CT_head", "Echocardiography_urgent"]
     treatment_modifications:
-      day_2:
-        action: "icu_transfer"
-        action_2: "emergency_cardioversion"
+      day_2: {}
 
 archetype_modifiers:
   - condition: "heart_failure"
@@ -778,21 +772,41 @@ planned:
         - "Anticoagulation plan established"
         - "Follow-up arranged within 7 days"
 
-  # Course-archetype triggers (day, condition, actions) that no code evaluates yet
-  # (Issue #4484).
+  # Course-archetype data that no code evaluates yet: the triggers (day, condition,
+  # actions; Issue #4484) and the day-step keys of the order and treatment
+  # modifications beyond the placed labs, imaging, starts and stops (consults,
+  # procedures, actions, notes; Issue #4485). The live day keys stay in place.
   course_archetypes:
+    dip_then_recovery:
+      treatment_modifications:
+        day_1:
+          add_fluid: {detail: "NS 250mL bolus for rate-control-induced hypotension"}
+    plateau_then_recovery:
+      treatment_modifications:
+        day_3:
+          action: "switch_rate_control_agent_or_add_second"
     treatment_resistant:
       triggers:
         - day: 2
           condition: "heart_rate > 120 despite max rate control"
           actions: ["start_amiodarone", "consider_cardioversion"]
+      treatment_modifications:
+        day_2:
+          action: "consider_cardioversion"
     gradual_deterioration:
       triggers:
         - day: 2
           condition: "perfusion_status < 0.4"
           actions: ["icu_transfer", "emergency_cardioversion"]
+      treatment_modifications:
+        day_2:
+          action: "icu_transfer"
     sudden_deterioration:
       triggers:
         - day: 2
           condition: "perfusion_status < 0.3"
           actions: ["icu_transfer", "emergency_cardioversion", "vasopressor"]
+      treatment_modifications:
+        day_2:
+          action: "icu_transfer"
+          action_2: "emergency_cardioversion"

@@ -401,12 +401,10 @@ course_archetypes:
       day_3:
         add_labs: ["DIC_panel"]
     treatment_modifications:
-      day_1:
-        add_fluid: {detail: "Additional crystalloid 1000mL bolus"}
+      day_1: {}
       day_2:
         start:
           all: [{drug_id: norepinephrine, dose: "0.05-0.1 ug/kg/min"}]
-        action: "icu_transfer"
 
   plateau:
     probability: 0.13
@@ -420,17 +418,14 @@ course_archetypes:
       day_5:
         add_labs: ["Blood_culture_repeat_x2", "PCT", "Fungal_culture"]
         add_imaging: ["CT_abdomen_pelvis_with_contrast"]
-        add_consult: ["infectious_disease"]
       day_7:
         add_labs: ["Beta_D_glucan", "Galactomannan"]
     treatment_modifications:
-      day_5:
-        action: "reassess_source_control"
+      day_5: {}
       day_7:
         start:
           japan: [{drug_id: micafungin, dose: "100mg IV daily"}]
           us: [{drug_id: micafungin, dose: "100mg IV daily"}]
-        note: "Empiric antifungal if no improvement with broad-spectrum ABx"
 
   treatment_resistant:
     probability: 0.04
@@ -447,7 +442,6 @@ course_archetypes:
       day_3:
         add_labs: ["Blood_culture_repeat_x2", "Sputum_culture", "PCT", "DIC_panel"]
         add_imaging: ["CT_abdomen_pelvis_with_contrast"]
-        add_consult: ["infectious_disease", "surgery_if_source_control_needed"]
     treatment_modifications:
       day_3:
         stop: ["Piperacillin/Tazobactam"]
@@ -458,9 +452,7 @@ course_archetypes:
           us:
             - {drug_id: meropenem, dose: "2g IV q8h"}
             - {drug_id: vancomycin, dose: "15-20mg/kg IV q8-12h"}
-      day_5:
-        action: "interventional_source_control"
-        note: "Percutaneous drainage or surgical intervention if abscess identified"
+      day_5: {}
 
   gradual_deterioration:
     probability: 0.01
@@ -482,14 +474,12 @@ course_archetypes:
         add_imaging: ["CT_abdomen_pelvis_with_contrast"]
       day_5:
         add_labs: ["ABG", "Lactate", "Fungal_culture", "Beta_D_glucan"]
-        add_consult: ["infectious_disease", "nephrology"]
       day_7:
         add_labs: ["ABG", "Lactate"]
     treatment_modifications:
       day_1:
         start:
           all: [{drug_id: norepinephrine, dose: "0.1 ug/kg/min IV drip"}]
-        action: "icu_transfer"
       day_3:
         stop: ["Piperacillin/Tazobactam"]
         start:
@@ -504,11 +494,9 @@ course_archetypes:
           all:
             - {drug_id: vasopressin, dose: "0.03 units/min IV continuous"}
             - {drug_id: hydrocortisone, dose: "50mg IV q6h"}
-        action: "consider_rrt"
       day_7:
         start:
           all: [{drug_id: micafungin, dose: "100mg IV daily"}]
-        action: "intubation_if_not_already"
 
   sudden_deterioration:
     probability: 0.03
@@ -534,14 +522,10 @@ course_archetypes:
           all:
             - {drug_id: norepinephrine, dose: "0.2 ug/kg/min IV drip"}
             - {drug_id: hydrocortisone, dose: "50mg IV q6h"}
-        action: "icu_transfer"
-        action_2: "intubation_evaluation"
       day_1:
         start:
           all:
             - {drug_id: vasopressin, dose: "0.03 units/min IV continuous"}
-        action: "consider_rrt"
-        note: "Aggressive multi-organ support"
 
 # Archetype selection modifiers (patient profile dependent)
 archetype_modifiers:
@@ -1111,9 +1095,26 @@ planned:
         - "Clinically improving, no escalation in 24h"
         - "Appropriate follow-up arranged"
 
-  # Course-archetype triggers (day, condition, actions) that no code evaluates yet
-  # (Issue #4484).
+  # Course-archetype data that no code evaluates yet: the triggers (day, condition,
+  # actions; Issue #4484) and the day-step keys of the order and treatment
+  # modifications beyond the placed labs, imaging, starts and stops (consults,
+  # procedures, actions, notes; Issue #4485). The live day keys stay in place.
   course_archetypes:
+    dip_then_recovery:
+      treatment_modifications:
+        day_1:
+          add_fluid: {detail: "Additional crystalloid 1000mL bolus"}
+        day_2:
+          action: "icu_transfer"
+    plateau:
+      order_modifications:
+        day_5:
+          add_consult: ["infectious_disease"]
+      treatment_modifications:
+        day_5:
+          action: "reassess_source_control"
+        day_7:
+          note: "Empiric antifungal if no improvement with broad-spectrum ABx"
     treatment_resistant:
       triggers:
         - day: 3
@@ -1122,6 +1123,13 @@ planned:
         - day: 5
           condition: "inflammation_level > 0.5"
           actions: ["interventional_source_control", "add_antifungal"]
+      order_modifications:
+        day_3:
+          add_consult: ["infectious_disease", "surgery_if_source_control_needed"]
+      treatment_modifications:
+        day_5:
+          action: "interventional_source_control"
+          note: "Percutaneous drainage or surgical intervention if abscess identified"
     gradual_deterioration:
       triggers:
         - day: 3
@@ -1133,6 +1141,16 @@ planned:
         - day: 7
           condition: "perfusion_status < 0.2"
           actions: ["goals_of_care_discussion"]
+      order_modifications:
+        day_5:
+          add_consult: ["infectious_disease", "nephrology"]
+      treatment_modifications:
+        day_1:
+          action: "icu_transfer"
+        day_5:
+          action: "consider_rrt"
+        day_7:
+          action: "intubation_if_not_already"
     sudden_deterioration:
       triggers:
         - day: 0
@@ -1141,3 +1159,10 @@ planned:
         - day: 1
           condition: "perfusion_status < 0.2"
           actions: ["add_second_vasopressor", "goals_of_care_discussion"]
+      treatment_modifications:
+        day_0:
+          action: "icu_transfer"
+          action_2: "intubation_evaluation"
+        day_1:
+          action: "consider_rrt"
+          note: "Aggressive multi-organ support"

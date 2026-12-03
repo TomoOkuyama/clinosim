@@ -304,7 +304,6 @@ course_archetypes:
       day_3:
         add_labs: ["Blood_culture_repeat", "CRP"]
         add_imaging: ["CT_soft_tissue_with_contrast"]
-        add_consult: ["surgery"]
     treatment_modifications:
       day_3:
         stop: ["Cefazolin"]
@@ -331,8 +330,7 @@ course_archetypes:
         start:
           japan: [{drug_id: meropenem, dose: "1g IV q8h"}, {drug_id: vancomycin, dose: "1g IV q12h"}]
           us: [{drug_id: meropenem, dose: "1g IV q8h"}, {drug_id: vancomycin, dose: "15mg/kg IV q12h"}]
-      day_4:
-        action: "icu_transfer"
+      day_4: {}
 
   sudden_deterioration:
     probability: 0.02
@@ -345,7 +343,6 @@ course_archetypes:
       day_1:
         add_labs: ["Lactate", "CK", "ABG", "Blood_culture_x2"]
         add_imaging: ["CT_soft_tissue_with_contrast"]
-        add_consult: ["surgery_urgent"]
     treatment_modifications:
       day_1:
         stop: ["Cefazolin"]
@@ -358,8 +355,6 @@ course_archetypes:
             - {drug_id: meropenem, dose: "1g IV q8h"}
             - {drug_id: vancomycin, dose: "15mg/kg IV q12h"}
             - {drug_id: clindamycin, dose: "900mg IV q8h"}
-        action: "icu_transfer"
-        action_2: "emergent_surgical_debridement"
 
 archetype_modifiers:
   - condition: "diabetes"
@@ -701,21 +696,36 @@ planned:
         - "Oral antibiotic tolerated"
         - "Clinically stable"
 
-  # Course-archetype triggers (day, condition, actions) that no code evaluates yet
-  # (Issue #4484).
+  # Course-archetype data that no code evaluates yet: the triggers (day, condition,
+  # actions; Issue #4484) and the day-step keys of the order and treatment
+  # modifications beyond the placed labs, imaging, starts and stops (consults,
+  # procedures, actions, notes; Issue #4485). The live day keys stay in place.
   course_archetypes:
     treatment_resistant:
       triggers:
         - day: 3
           condition: "erythema_spreading and inflammation_level > 0.4"
           actions: ["escalate_antibiotic", "imaging", "surgical_consult"]
+      order_modifications:
+        day_3:
+          add_consult: ["surgery"]
     gradual_deterioration:
       triggers:
         - day: 3
           condition: "perfusion_status < 0.4"
           actions: ["icu_transfer", "surgical_exploration"]
+      treatment_modifications:
+        day_4:
+          action: "icu_transfer"
     sudden_deterioration:
       triggers:
         - day: 1
           condition: "rapid_spread or crepitus or pain_out_of_proportion"
           actions: ["icu_transfer", "emergent_surgical_debridement"]
+      order_modifications:
+        day_1:
+          add_consult: ["surgery_urgent"]
+      treatment_modifications:
+        day_1:
+          action: "icu_transfer"
+          action_2: "emergent_surgical_debridement"

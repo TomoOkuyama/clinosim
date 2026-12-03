@@ -458,8 +458,7 @@ course_archetypes:
         add_labs: ["CT_head_noncontrast_repeat"]
         add_imaging: ["MRI_brain_if_not_done"]
     treatment_modifications:
-      day_2:
-        add_fluid: {detail: "NS bolus if hypotensive; otherwise maintain euvolemia"}
+      day_2: {}
 
   plateau:
     probability: 0.160
@@ -484,13 +483,11 @@ course_archetypes:
     order_modifications:
       day_1:
         add_imaging: ["CT_angiography_head_neck_repeat", "CT_perfusion"]
-        add_consult: ["interventional_neuroradiology"]
       day_3:
         add_imaging: ["MRI_brain"]
         add_labs: ["Repeat_coagulation_panel"]
     treatment_modifications:
-      day_1:
-        evaluate: "thrombectomy_candidacy"
+      day_1: {}
 
   gradual_deterioration:
     probability: 0.045
@@ -512,10 +509,7 @@ course_archetypes:
         start:
           japan: [{drug_id: mannitol, dose: "200mL IV q8h"}]
           us: [{drug_id: mannitol, dose: "1g/kg IV q6h"}]
-        note: "Hyperosmolar therapy for cerebral edema"
-      day_5:
-        action: "icu_transfer"
-        evaluate: "decompressive_craniectomy_if_malignant_MCA"
+      day_5: {}
 
   sudden_deterioration:
     probability: 0.031
@@ -543,8 +537,6 @@ course_archetypes:
         # antiplatelet held for the intracranial bleed (Issue #4337) instead of
         # continuing it.
         stop_action: hold_antithrombotics
-        action: "icu_transfer"
-        evaluate: "neurosurgery_consult_for_hemorrhagic_transformation"
 
 # Archetype selection modifiers (patient profile dependent)
 archetype_modifiers:
@@ -1097,14 +1089,26 @@ planned:
         - "Follow-up arranged"
         - "DVT prophylaxis plan for post-discharge if immobile"
 
-  # Course-archetype triggers (day, condition, actions) that no code evaluates yet
-  # (Issue #4484).
+  # Course-archetype data that no code evaluates yet: the triggers (day, condition,
+  # actions; Issue #4484) and the day-step keys of the order and treatment
+  # modifications beyond the placed labs, imaging, starts and stops (consults,
+  # procedures, actions, notes; Issue #4485). The live day keys stay in place.
   course_archetypes:
+    dip_then_recovery:
+      treatment_modifications:
+        day_2:
+          add_fluid: {detail: "NS bolus if hypotensive; otherwise maintain euvolemia"}
     treatment_resistant:
       triggers:
         - day: 1
           condition: "perfusion_status < 0.3 and large_vessel_occlusion"
           actions: ["consider_thrombectomy", "interventional_neuroradiology_consult"]
+      order_modifications:
+        day_1:
+          add_consult: ["interventional_neuroradiology"]
+      treatment_modifications:
+        day_1:
+          evaluate: "thrombectomy_candidacy"
     gradual_deterioration:
       triggers:
         - day: 3
@@ -1113,8 +1117,18 @@ planned:
         - day: 5
           condition: "perfusion_status < 0.3"
           actions: ["icu_transfer"]
+      treatment_modifications:
+        day_2:
+          note: "Hyperosmolar therapy for cerebral edema"
+        day_5:
+          action: "icu_transfer"
+          evaluate: "decompressive_craniectomy_if_malignant_MCA"
     sudden_deterioration:
       triggers:
         - day: 2
           condition: "acute_neurological_decline"
           actions: ["stat_ct_head", "hold_antithrombotics", "icu_transfer", "neurosurgery_consult"]
+      treatment_modifications:
+        day_2:
+          action: "icu_transfer"
+          evaluate: "neurosurgery_consult_for_hemorrhagic_transformation"
