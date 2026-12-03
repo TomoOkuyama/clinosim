@@ -102,6 +102,7 @@ reading below the target, none otherwise; the caller passes the result to
   `SPO2_SEVERE_HYPOXEMIA` (`oxygen_therapy.py`, Issue #4188).
 - `clinosim.types.clinical` — `PhysiologicalState`.
 - `pydantic` — the rules models (`extra="forbid"`, frozen).
+- `clinosim.modules.disease.traits` — `traits_of` (`oxygen_therapy.py`, the `oxygen_target` trait, Issue #4500).
 
 ## Constants and configuration
 

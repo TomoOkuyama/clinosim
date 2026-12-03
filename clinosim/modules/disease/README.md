@@ -208,6 +208,8 @@ any schema or validation failure.
 - `clinosim.codes.drugs` — `drug_key` (`discharge_holds.py`).
 - `clinosim.codes.valuesets` — `concept_group`, `iter_chronic_codes` (`discharge_holds.py`), `patient_condition_names` (`protocol.py`, lazy; Issue #4288).
 - `clinosim.modules.renal` — `aki_hold_resume_when`, `renal_recovered` (`discharge_holds.py`, lazy, in-function import; Issue #4350).
+- `clinosim.modules.clinical_course.modifier_conditions` — `SEVERITY_MODIFIER_PREDICATES`, `PERSON_CONDITIONS`, `evaluate_person_condition` and `clinosim.modules.clinical_course.predicates` (`PLANNED`) (`severity.py`, module-level import: the severity-modifier vocabulary is a named-predicate registry of the clinical-course module, Issue #4489); `clinosim.modules.disease.reference_ids` (`disease_yaml_path`, to name the file of a rejected modifier).
+- `clinosim.modules.order.permissive_hypertension` — `PermissiveHypertension` (`protocol_blocks.py`, module-level import: the model of a supportive item's `permissive_hypertension` block, Issue #4494); `clinosim.modules.clinical_course.modifier_conditions` — `SEVERITY_MODIFIER_PREDICATES` (`protocol_blocks.py`, the condition check of a severity modifier, Issue #4492).
 
 ## Constants and configuration
 

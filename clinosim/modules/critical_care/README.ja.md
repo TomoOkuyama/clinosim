@@ -93,6 +93,7 @@ seed を導出せず、seed offset も登録しない。乱数を引くのは `o
   `SPO2_SEVERE_HYPOXEMIA` (`oxygen_therapy.py`、Issue #4188)。
 - `clinosim.types.clinical` — `PhysiologicalState`。
 - `pydantic` — 規則モデル (`extra="forbid"`、frozen)。
+- `clinosim.modules.disease.traits` — `traits_of` (`oxygen_therapy.py`、trait `oxygen_target`、Issue #4500)。
 
 ## 定数と設定
 

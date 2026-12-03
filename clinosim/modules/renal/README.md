@@ -155,6 +155,7 @@ seed offset.
 - `clinosim.modules.procedure.engine` — `build_dialysis_session_procedure`
   (the Procedure of a hemodialysis session, Issue #4140);
   `clinosim.types.procedure` — `ProcedureRecord`.
+- `clinosim.modules.order.dose_text` — `parse_strength`, `rewrite_dose`, `StrengthVariant` (`renal_antibiotic_dose.py`, the written strength a renal band reads and rewrites, Issue #4507).
 
 ## Constants and configuration
 

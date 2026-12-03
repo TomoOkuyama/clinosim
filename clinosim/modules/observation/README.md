@@ -234,6 +234,7 @@ from clinosim.modules.observation.true_labs import (
 - `clinosim.modules.order` — also `medication_courses_in_time_order` and `stopped_drug` (`engine.py`, the stop of a drug in effect, Issue #4178); `clinosim.types.encounter` — `Order`, `OrderStatus`, `OrderType`.
 - `clinosim.modules.physiology` — also `CONSCIOUSNESS_AVPU_NOISE_SD`, `CONSCIOUSNESS_AVPU_P_THRESHOLD`, `CONSCIOUSNESS_AVPU_U_THRESHOLD`, `CONSCIOUSNESS_AVPU_V_THRESHOLD`.
 - `clinosim.modules.physiology` — also `derive_lab_values`, `hba1c_latent_at` (`engine.py`) and `estimated_gfr` (`egfr.py`), in `true_labs.py`; `clinosim.codes.valuesets` — `has_condition`; `clinosim.countries` — `country_code`; `clinosim.fired_counters` — `count`.
+- `clinosim.modules.disease.traits` — `traits_of` (`avpu.py`, the `neurological_hypoperfusion` trait, Issue #4499).
 
 ## Constants and configuration
 

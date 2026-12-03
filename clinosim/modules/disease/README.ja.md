@@ -200,6 +200,8 @@ schema / validation 失敗時に `ValueError` / Pydantic
 - `clinosim.codes.drugs` — `drug_key`(`discharge_holds.py`)。
 - `clinosim.codes.valuesets` — `concept_group`、`iter_chronic_codes`(`discharge_holds.py`)、`patient_condition_names`(`protocol.py`、遅延 import。Issue #4288)。
 - `clinosim.modules.renal` — `aki_hold_resume_when`、`renal_recovered`(`discharge_holds.py`、関数内の遅延 import。Issue #4350)。
+- `clinosim.modules.clinical_course.modifier_conditions` — `SEVERITY_MODIFIER_PREDICATES`、`PERSON_CONDITIONS`、`evaluate_person_condition` と `clinosim.modules.clinical_course.predicates` (`PLANNED`) (`severity.py`、モジュールレベルの import: severity modifier の語彙は clinical_course モジュールの名前付き述語レジストリ、Issue #4489)。`clinosim.modules.disease.reference_ids` (`disease_yaml_path`、拒否した modifier のファイル名を示すため)。
+- `clinosim.modules.order.permissive_hypertension` — `PermissiveHypertension` (`protocol_blocks.py`、モジュールレベルの import: supportive 項目の `permissive_hypertension` ブロックのモデル、Issue #4494)。`clinosim.modules.clinical_course.modifier_conditions` — `SEVERITY_MODIFIER_PREDICATES` (`protocol_blocks.py`、severity modifier の条件の検査、Issue #4492)。
 
 ## 定数と設定
 

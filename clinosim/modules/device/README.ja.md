@@ -76,6 +76,7 @@ from clinosim.modules.device.device_removal import (
 - `clinosim.types.clinical` — `PhysiologicalState` (peak state
   評価入力)。
 - `pydantic` — `devices.yaml` のスキーマ検証。
+- `clinosim.modules.clinical_course.predicates` — `DEVICE_PLACEMENT`、`named_conditions` (`engine.py`、モジュールレベルの import: 配置条件の名前は条件名レジストリの項目、Issue #4490)。`clinosim.fired_counters` — `count_each` も。
 
 ## 定数と設定
 

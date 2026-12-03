@@ -217,6 +217,7 @@ from clinosim.modules.observation.true_labs import (
 - `clinosim.modules.order` — `medication_courses_in_time_order` と `stopped_drug` も (`engine.py`、作用中の薬の中止、Issue #4178)。`clinosim.types.encounter` — `Order`、`OrderStatus`、`OrderType`。
 - `clinosim.modules.physiology` — 追加で `CONSCIOUSNESS_AVPU_NOISE_SD`, `CONSCIOUSNESS_AVPU_P_THRESHOLD`, `CONSCIOUSNESS_AVPU_U_THRESHOLD`, `CONSCIOUSNESS_AVPU_V_THRESHOLD`。
 - `clinosim.modules.physiology` — 追加で `derive_lab_values`, `hba1c_latent_at` (`engine.py`) と `estimated_gfr` (`egfr.py`)。`true_labs.py` が使う。`clinosim.codes.valuesets` — `has_condition`、`clinosim.countries` — `country_code`、`clinosim.fired_counters` — `count`。
+- `clinosim.modules.disease.traits` — `traits_of` (`avpu.py`、trait `neurological_hypoperfusion`、Issue #4499)。
 
 ## 定数と設定
 

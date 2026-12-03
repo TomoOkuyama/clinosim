@@ -157,6 +157,7 @@ from clinosim.modules.document.engine import document_enricher
 - `clinosim.modules.triage` — also `ed_arrival`.
 - `clinosim.modules.disease` — also `known_disease_ids`.
 - `clinosim.modules.disease` — also `held_home_medications` (lazy, in-function import; Issue #4243).
+- `clinosim.modules.clinical_course.predicates` — `ROS_CONTRADICTION`, `named_conditions` (`reference_data_loaders.py`, module-level import: the `contradicted_by` rule names are entries of the condition-name registry, Issue #4490); `clinosim.fired_counters` — `count` (`narrative/_ros_contradictions.py`).
 
 ## Constants and configuration
 
