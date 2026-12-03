@@ -500,9 +500,6 @@ complications:
     state_impact:
       consciousness_impairment: 0.2
       perfusion_status: -0.05
-    detection:
-      test: "ct_head_repeat"
-      finding: "volume_increase_above_33_percent"
     actions: ["neurosurgery_consult", "osmotic_therapy", "consider_surgical_evacuation"]
 
   - name: "cerebral_edema"
@@ -513,9 +510,6 @@ complications:
       - {condition: "large_hematoma", multiplier: 2.5}
       - {condition: "intraventricular_hemorrhage", multiplier: 2.0}
     state_impact: {consciousness_impairment: 0.25}
-    detection:
-      test: "ct_head_repeat"
-      finding: "significant_edema_with_midline_shift"
     actions: ["osmotic_therapy", "head_elevation", "neurosurgery_consult"]
     cascade: ["brain_herniation"]
 
@@ -536,9 +530,6 @@ complications:
     risk_factors:
       - {condition: "intraventricular_hemorrhage", multiplier: 5.0}
     state_impact: {}
-    detection:
-      test: "ct_head"
-      finding: "ventricular_dilation"
     actions: ["external_ventricular_drain", "neurosurgery_consult"]
 
   - name: "seizure"
@@ -549,9 +540,6 @@ complications:
       - {condition: "cortical_location", multiplier: 3.0}
       - {condition: "large_hematoma", multiplier: 1.5}
     state_impact: {consciousness_impairment: 0.15}
-    detection:
-      test: "clinical_observation_or_EEG"
-      finding: "seizure_activity"
     actions: ["Levetiracetam_start", "EEG_monitoring"]
 
   - name: "aspiration_pneumonia"
@@ -566,9 +554,6 @@ complications:
     state_impact:
       inflammation_level: 0.20
       perfusion_status: -0.05
-    detection:
-      test: "chest_xray"
-      finding: "new_infiltrate"
     actions: ["start_antibiotic", "NPO_or_NG_tube"]
 
   - name: "dvt"
@@ -580,9 +565,6 @@ complications:
       - {condition: "no_pharmacologic_dvt_prophylaxis", multiplier: 2.0}
     state_impact:
       coagulation_status: 0.05
-    detection:
-      test: "d_dimer_then_ultrasound"
-      finding: "dvt_confirmed"
     actions: ["start_anticoagulation_cautiously"]
     cascade: ["pulmonary_embolism"]
 
@@ -605,9 +587,6 @@ complications:
       - {condition: "dementia", multiplier: 3.0}
       - {condition: "large_hematoma", multiplier: 2.0}
     state_impact: {consciousness_impairment: 0.2}
-    detection:
-      test: "CAM_screening"
-      finding: "positive"
     actions: ["reorientation", "sleep_hygiene", "avoid_benzodiazepines"]
 
 # ============================================================
@@ -910,3 +889,36 @@ planned:
         day_1:
           action: "icu_transfer"
           action_2: "neurosurgery_stat_consult"
+
+  # The test that reveals each complication and what it shows (Issue #4486): clinical
+  # intent that no code models yet, keyed by the complication's name. A detection
+  # test already drawn as the block's monitoring_labs is not repeated here.
+  complications:
+    hematoma_expansion:
+      detection:
+        test: "ct_head_repeat"
+        finding: "volume_increase_above_33_percent"
+    cerebral_edema:
+      detection:
+        test: "ct_head_repeat"
+        finding: "significant_edema_with_midline_shift"
+    hydrocephalus:
+      detection:
+        test: "ct_head"
+        finding: "ventricular_dilation"
+    seizure:
+      detection:
+        test: "clinical_observation_or_EEG"
+        finding: "seizure_activity"
+    aspiration_pneumonia:
+      detection:
+        test: "chest_xray"
+        finding: "new_infiltrate"
+    dvt:
+      detection:
+        test: "d_dimer_then_ultrasound"
+        finding: "dvt_confirmed"
+    delirium:
+      detection:
+        test: "CAM_screening"
+        finding: "positive"

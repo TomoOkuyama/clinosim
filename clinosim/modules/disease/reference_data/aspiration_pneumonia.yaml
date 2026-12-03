@@ -433,9 +433,6 @@ complications:
       - {condition: "immunosuppressed", multiplier: 2.0}
     state_impact:
       inflammation_level: 0.15
-    detection:
-      test: "chest_CT"
-      finding: "cavitary_lesion_with_air_fluid_level"
     actions: ["prolonged_antibiotics_4_6_weeks", "CT_guided_drainage_if_large", "pulmonology_consult"]
 
   - name: "empyema"
@@ -448,9 +445,6 @@ complications:
     state_impact:
       inflammation_level: 0.15
       perfusion_status: -0.05
-    detection:
-      test: "chest_xray_and_ultrasound"
-      finding: "loculated_effusion"
     actions: ["chest_tube_drainage", "escalate_antibiotic", "thoracic_surgery_consult"]
 
   - name: "acute_respiratory_distress_syndrome"
@@ -464,9 +458,6 @@ complications:
       oxygenation_impairment: 0.65
       perfusion_status: -0.25
       ph_status: -0.10
-    detection:
-      test: "ABG_and_chest_xray"
-      finding: "PaO2_FiO2_below_200_bilateral_infiltrates"
     actions: ["icu_transfer", "intubation_lung_protective_ventilation", "prone_positioning"]
 
   - name: "recurrent_aspiration"
@@ -480,9 +471,6 @@ complications:
     state_impact:
       inflammation_level: 0.20
       perfusion_status: -0.10
-    detection:
-      test: "clinical_witnessed_or_xray"
-      finding: "new_infiltrate_with_aspiration_event"
     actions: ["strict_NPO", "NG_tube", "SLP_reevaluation", "PEG_tube_discussion"]
 
   - name: "acute_kidney_injury"
@@ -496,9 +484,6 @@ complications:
     state_impact:
       renal_function: -0.15
       ph_status: -0.05
-    detection:
-      test: "creatinine"
-      finding: "rise_above_0.3_from_baseline"
     actions: ["iv_fluid_bolus", "hold_nephrotoxic_drugs", "monitor_urine_output"]
 
   - name: "delirium"
@@ -511,9 +496,6 @@ complications:
       - {condition: "age_over_80", multiplier: 2.5}
       - {condition: "icu_stay", multiplier: 2.0}
     state_impact: {consciousness_impairment: 0.2}
-    detection:
-      test: "CAM_screening"
-      finding: "positive"
     actions: ["reorientation", "sleep_hygiene", "avoid_benzodiazepines", "treat_underlying_infection"]
 
   - name: "malnutrition_worsening"
@@ -525,9 +507,6 @@ complications:
       - {condition: "prolonged_NPO", multiplier: 2.5}
     state_impact:
       inflammation_level: 0.03
-    detection:
-      test: "albumin_and_prealbumin"
-      finding: "albumin_below_2.5_or_declining"
     actions: ["nutrition_consult", "consider_NG_tube_feeding", "consider_PEG_if_prolonged"]
 
   - name: "c_diff_colitis"
@@ -541,9 +520,6 @@ complications:
     state_impact:
       inflammation_level: 0.10
       volume_status: -0.10
-    detection:
-      test: "c_diff_toxin"
-      finding: "positive"
     actions: ["stop_offending_antibiotic", "start_oral_vancomycin", "contact_precautions"]
 
   - name: "dvt"
@@ -555,9 +531,6 @@ complications:
       - {condition: "dvt_susceptibility > 0.3", multiplier: 2.0}
     state_impact:
       coagulation_status: 0.05
-    detection:
-      test: "d_dimer_then_ultrasound"
-      finding: "dvt_confirmed"
     actions: ["start_anticoagulation"]
     cascade: ["pulmonary_embolism"]
 
@@ -887,3 +860,44 @@ planned:
         day_1:
           action: "icu_transfer"
           action_2: "intubation"
+
+  # The test that reveals each complication and what it shows (Issue #4486): clinical
+  # intent that no code models yet, keyed by the complication's name. A detection
+  # test already drawn as the block's monitoring_labs is not repeated here.
+  complications:
+    lung_abscess:
+      detection:
+        test: "chest_CT"
+        finding: "cavitary_lesion_with_air_fluid_level"
+    empyema:
+      detection:
+        test: "chest_xray_and_ultrasound"
+        finding: "loculated_effusion"
+    acute_respiratory_distress_syndrome:
+      detection:
+        test: "ABG_and_chest_xray"
+        finding: "PaO2_FiO2_below_200_bilateral_infiltrates"
+    recurrent_aspiration:
+      detection:
+        test: "clinical_witnessed_or_xray"
+        finding: "new_infiltrate_with_aspiration_event"
+    acute_kidney_injury:
+      detection:
+        test: "creatinine"
+        finding: "rise_above_0.3_from_baseline"
+    delirium:
+      detection:
+        test: "CAM_screening"
+        finding: "positive"
+    malnutrition_worsening:
+      detection:
+        test: "albumin_and_prealbumin"
+        finding: "albumin_below_2.5_or_declining"
+    c_diff_colitis:
+      detection:
+        test: "c_diff_toxin"
+        finding: "positive"
+    dvt:
+      detection:
+        test: "d_dimer_then_ultrasound"
+        finding: "dvt_confirmed"

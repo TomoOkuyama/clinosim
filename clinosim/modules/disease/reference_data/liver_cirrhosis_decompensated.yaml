@@ -472,9 +472,6 @@ complications:
       inflammation_level: 0.20
       renal_function: -0.10
       perfusion_status: -0.05
-    detection:
-      test: "diagnostic_paracentesis"
-      finding: "PMN_above_250"
     actions: ["IV_cefotaxime", "IV_albumin", "repeat_paracentesis_48h"]
 
   - name: "variceal_hemorrhage"
@@ -488,9 +485,6 @@ complications:
     state_impact:
       volume_status: -0.25
       perfusion_status: -0.20
-    detection:
-      test: "clinical_hematemesis_melena"
-      finding: "hematemesis_or_melena_with_Hb_drop"
     actions: ["emergent_EGD", "octreotide", "ceftriaxone", "blood_transfusion"]
 
   - name: "hepatorenal_syndrome"
@@ -504,9 +498,6 @@ complications:
     state_impact:
       renal_function: -0.25
       perfusion_status: -0.10
-    detection:
-      test: "creatinine_and_urine_Na"
-      finding: "creatinine_rise_with_urine_Na_below_10"
     actions: ["albumin_infusion", "terlipressin_or_midodrine_octreotide", "CRRT_if_needed"]
 
   - name: "hepatic_encephalopathy_worsening"
@@ -519,9 +510,6 @@ complications:
       - {condition: "constipation", multiplier: 2.0}
       - {condition: "hypokalemia", multiplier: 1.5}
     state_impact: {consciousness_impairment: 0.35}
-    detection:
-      test: "neurological_exam_and_ammonia"
-      finding: "west_haven_grade_3_or_4"
     actions: ["increase_lactulose", "add_rifaximin", "identify_precipitant", "consider_intubation_if_grade_4"]
 
   - name: "acute_kidney_injury"
@@ -534,9 +522,6 @@ complications:
       - {condition: "GI_bleeding", multiplier: 2.0}
     state_impact:
       renal_function: -0.15
-    detection:
-      test: "creatinine"
-      finding: "rise_above_0.3_from_baseline"
     actions: ["hold_diuretics", "IV_albumin", "assess_cause"]
 
   - name: "coagulopathy_bleeding"
@@ -550,9 +535,6 @@ complications:
     state_impact:
       volume_status: -0.10
       perfusion_status: -0.05
-    detection:
-      test: "Hb_and_clinical"
-      finding: "Hb_drop_or_visible_bleeding"
     actions: ["transfuse_if_needed", "FFP_or_vitamin_K", "platelet_transfusion_if_below_50"]
 
   - name: "delirium"
@@ -563,9 +545,6 @@ complications:
       - {condition: "age_over_75", multiplier: 2.0}
       - {condition: "alcohol_withdrawal", multiplier: 5.0}
     state_impact: {consciousness_impairment: 0.2}
-    detection:
-      test: "CAM_screening"
-      finding: "positive"
     actions: ["differentiate_from_encephalopathy", "avoid_benzodiazepines", "thiamine_if_alcohol"]
 
 # ============================================================
@@ -916,3 +895,36 @@ planned:
         day_2:
           action: "icu_transfer"
           action_2: "emergent_endoscopy_band_ligation"
+
+  # The test that reveals each complication and what it shows (Issue #4486): clinical
+  # intent that no code models yet, keyed by the complication's name. A detection
+  # test already drawn as the block's monitoring_labs is not repeated here.
+  complications:
+    spontaneous_bacterial_peritonitis:
+      detection:
+        test: "diagnostic_paracentesis"
+        finding: "PMN_above_250"
+    variceal_hemorrhage:
+      detection:
+        test: "clinical_hematemesis_melena"
+        finding: "hematemesis_or_melena_with_Hb_drop"
+    hepatorenal_syndrome:
+      detection:
+        test: "creatinine_and_urine_Na"
+        finding: "creatinine_rise_with_urine_Na_below_10"
+    hepatic_encephalopathy_worsening:
+      detection:
+        test: "neurological_exam_and_ammonia"
+        finding: "west_haven_grade_3_or_4"
+    acute_kidney_injury:
+      detection:
+        test: "creatinine"
+        finding: "rise_above_0.3_from_baseline"
+    coagulopathy_bleeding:
+      detection:
+        test: "Hb_and_clinical"
+        finding: "Hb_drop_or_visible_bleeding"
+    delirium:
+      detection:
+        test: "CAM_screening"
+        finding: "positive"

@@ -508,9 +508,6 @@ complications:
       cardiac_function: -0.25
       perfusion_status: -0.30
       renal_function: -0.15
-    detection:
-      test: "hemodynamic_assessment"
-      finding: "SBP_below_90_with_end_organ_hypoperfusion"
     actions: ["vasopressor_start", "inotrope_start", "consider_IABP_Impella", "icu_transfer", "emergent_cath"]
 
   - name: "ventricular_arrhythmia"
@@ -525,9 +522,6 @@ complications:
     state_impact:
       perfusion_status: -0.20
       cardiac_function: -0.10
-    detection:
-      test: "continuous_ecg_telemetry"
-      finding: "sustained_VT_or_VF"
     actions: ["defibrillation_if_VF", "amiodarone_IV", "correct_electrolytes", "evaluate_ICD_need"]
 
   - name: "acute_heart_failure"
@@ -544,9 +538,6 @@ complications:
       cardiac_function: -0.10
       perfusion_status: -0.05
       volume_status: 0.15    # fluid overload
-    detection:
-      test: "clinical_and_bnp"
-      finding: "dyspnea_crackles_elevated_bnp"
     actions: ["IV_diuretics", "oxygen_therapy", "echocardiography", "monitor_fluid_balance"]
 
   - name: "pericarditis"
@@ -557,9 +548,6 @@ complications:
       - {condition: "transmural_MI", multiplier: 2.0}
     state_impact:
       inflammation_level: 0.10
-    detection:
-      test: "ecg_and_echocardiography"
-      finding: "diffuse_st_elevation_and_friction_rub"
     actions: ["aspirin_increase_dose", "avoid_anticoagulation_if_effusion", "echocardiography_for_effusion"]
 
   - name: "dressler_syndrome"
@@ -571,9 +559,6 @@ complications:
       - {condition: "no_reperfusion", multiplier: 2.0}
     state_impact:
       inflammation_level: 0.15
-    detection:
-      test: "ecg_and_echocardiography"
-      finding: "pericardial_effusion_pleuritis_fever"
     actions: ["aspirin_or_colchicine", "echocardiography_serial", "monitor_for_tamponade"]
 
   - name: "mechanical_complication"
@@ -588,9 +573,6 @@ complications:
     state_impact:
       cardiac_function: -0.30
       perfusion_status: -0.30
-    detection:
-      test: "echocardiography"
-      finding: "new_murmur_hemodynamic_collapse"
     actions: ["emergent_surgery_consult", "vasopressor", "IABP", "icu_transfer"]
     cascade: ["cardiogenic_shock"]
 
@@ -607,9 +589,6 @@ complications:
     state_impact:
       renal_function: -0.15
       ph_status: -0.05
-    detection:
-      test: "creatinine"
-      finding: "rise_above_0.3_from_baseline_or_25pct"
     actions: ["IV_hydration", "hold_nephrotoxic_drugs", "adjust_medication_doses", "monitor_urine_output"]
 
   - name: "stroke"
@@ -623,9 +602,6 @@ complications:
     state_impact:
       consciousness_impairment: 0.15
       perfusion_status: -0.05
-    detection:
-      test: "neurological_exam"
-      finding: "new_focal_deficit"
     actions: ["stat_CT_head", "neurology_consult", "consider_thrombolysis_or_thrombectomy"]
 
   - name: "gi_bleeding"
@@ -640,9 +616,6 @@ complications:
     state_impact:
       volume_status: -0.10
       perfusion_status: -0.05
-    detection:
-      test: "clinical_and_labs"
-      finding: "melena_or_hematemesis_or_hb_drop"
     actions: ["hold_anticoagulation", "IV_PPI", "blood_transfusion_prn", "GI_consult", "reassess_antiplatelet"]
 
 # ============================================================
@@ -1008,3 +981,44 @@ planned:
         day_1:
           action: "icu_transfer"
           action_2: "emergent_cath_or_resuscitation"
+
+  # The test that reveals each complication and what it shows (Issue #4486): clinical
+  # intent that no code models yet, keyed by the complication's name. A detection
+  # test already drawn as the block's monitoring_labs is not repeated here.
+  complications:
+    cardiogenic_shock:
+      detection:
+        test: "hemodynamic_assessment"
+        finding: "SBP_below_90_with_end_organ_hypoperfusion"
+    ventricular_arrhythmia:
+      detection:
+        test: "continuous_ecg_telemetry"
+        finding: "sustained_VT_or_VF"
+    acute_heart_failure:
+      detection:
+        test: "clinical_and_bnp"
+        finding: "dyspnea_crackles_elevated_bnp"
+    pericarditis:
+      detection:
+        test: "ecg_and_echocardiography"
+        finding: "diffuse_st_elevation_and_friction_rub"
+    dressler_syndrome:
+      detection:
+        test: "ecg_and_echocardiography"
+        finding: "pericardial_effusion_pleuritis_fever"
+    mechanical_complication:
+      detection:
+        test: "echocardiography"
+        finding: "new_murmur_hemodynamic_collapse"
+    acute_kidney_injury:
+      detection:
+        test: "creatinine"
+        finding: "rise_above_0.3_from_baseline_or_25pct"
+    stroke:
+      detection:
+        test: "neurological_exam"
+        finding: "new_focal_deficit"
+    gi_bleeding:
+      detection:
+        test: "clinical_and_labs"
+        finding: "melena_or_hematemesis_or_hb_drop"

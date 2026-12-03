@@ -405,9 +405,6 @@ complications:
       - {condition: "age_over_75", multiplier: 1.5}
     state_impact:
       coagulation_status: 0.05
-    detection:
-      test: "d_dimer_then_ultrasound"
-      finding: "dvt_confirmed"
     actions: ["start_anticoagulation"]
     cascade: ["pulmonary_embolism"]
 
@@ -431,9 +428,6 @@ complications:
       - {condition: "age_over_75", multiplier: 1.5}
     state_impact:
       inflammation_level: 0.08
-    detection:
-      test: "urinalysis_and_culture"
-      finding: "pyuria_and_positive_culture"
     actions: ["start_antibiotic", "remove_catheter_if_possible"]
 
   - name: "constipation_ileus"
@@ -444,9 +438,6 @@ complications:
       - {condition: "opioid_use", multiplier: 3.0}
       - {condition: "immobility", multiplier: 2.0}
     state_impact: {}
-    detection:
-      test: "abdominal_xray"
-      finding: "dilated_loops_or_fecal_loading"
     actions: ["bowel_regimen", "reduce_opioids", "mobilize"]
 
   - name: "delirium"
@@ -458,9 +449,6 @@ complications:
       - {condition: "dementia", multiplier: 3.0}
       - {condition: "opioid_use", multiplier: 2.0}
     state_impact: {consciousness_impairment: 0.2}
-    detection:
-      test: "CAM_screening"
-      finding: "positive"
     actions: ["reorientation", "reduce_opioids", "sleep_hygiene", "avoid_benzodiazepines"]
 
   - name: "pressure_ulcer"
@@ -473,9 +461,6 @@ complications:
       - {condition: "age_over_80", multiplier: 2.0}
     state_impact:
       inflammation_level: 0.03
-    detection:
-      test: "skin_assessment"
-      finding: "stage_2_or_higher_pressure_ulcer"
     actions: ["pressure_redistribution", "wound_care", "nutrition_optimization"]
 
   - name: "adjacent_vertebral_fracture"
@@ -487,9 +472,6 @@ complications:
       - {condition: "severe_osteoporosis", multiplier: 3.0}
     state_impact:
       inflammation_level: 0.05
-    detection:
-      test: "spine_xray_or_mri"
-      finding: "new_compression_fracture"
     actions: ["pain_management_restart", "reassess_osteoporosis_treatment"]
 
 # ============================================================
@@ -774,3 +756,32 @@ planned:
         - day: 2
           condition: "acute_dyspnea_or_desaturation"
           actions: ["rule_out_PE", "start_anticoagulation"]
+
+  # The test that reveals each complication and what it shows (Issue #4486): clinical
+  # intent that no code models yet, keyed by the complication's name. A detection
+  # test already drawn as the block's monitoring_labs is not repeated here.
+  complications:
+    dvt:
+      detection:
+        test: "d_dimer_then_ultrasound"
+        finding: "dvt_confirmed"
+    urinary_tract_infection:
+      detection:
+        test: "urinalysis_and_culture"
+        finding: "pyuria_and_positive_culture"
+    constipation_ileus:
+      detection:
+        test: "abdominal_xray"
+        finding: "dilated_loops_or_fecal_loading"
+    delirium:
+      detection:
+        test: "CAM_screening"
+        finding: "positive"
+    pressure_ulcer:
+      detection:
+        test: "skin_assessment"
+        finding: "stage_2_or_higher_pressure_ulcer"
+    adjacent_vertebral_fracture:
+      detection:
+        test: "spine_xray_or_mri"
+        finding: "new_compression_fracture"

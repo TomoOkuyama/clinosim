@@ -134,9 +134,6 @@ complications:
     state_impact:
       cardiac_function: -0.08
       perfusion_status: -0.05
-    detection:
-      test: "ecg"
-      finding: "arrhythmia"
     actions: ["order_ecg", "cardiac_monitoring", "icu_transfer"]
 
   - name: "rhabdomyolysis_aki"
@@ -148,9 +145,6 @@ complications:
     state_impact:
       renal_function: -0.06
       inflammation_level: 0.03
-    detection:
-      test: "Basic_metabolic_panel"
-      finding: "rising_creatinine"
     actions: ["order_renal_panel", "aggressive_fluids", "urine_alkalinization"]
 
   - name: "compartment_syndrome"
@@ -163,9 +157,6 @@ complications:
     state_impact:
       perfusion_status: -0.08
       inflammation_level: 0.04
-    detection:
-      test: "compartment_pressure"
-      finding: "elevated_compartment_pressure"
     actions: ["surgery_consult", "fasciotomy"]
 
   - name: "wound_infection"
@@ -176,9 +167,6 @@ complications:
       - {condition: "severity_severe", multiplier: 2.0}
     state_impact:
       inflammation_level: 0.05
-    detection:
-      test: "wound_culture"
-      finding: "wound_infection"
     actions: ["wound_culture", "start_antibiotic"]
 
 order_protocols:
@@ -349,3 +337,24 @@ planned:
       order_modifications:
         day_3:
           add_consult: ["nephrology"]
+
+  # The test that reveals each complication and what it shows (Issue #4486): clinical
+  # intent that no code models yet, keyed by the complication's name. A detection
+  # test already drawn as the block's monitoring_labs is not repeated here.
+  complications:
+    cardiac_arrhythmia:
+      detection:
+        test: "ecg"
+        finding: "arrhythmia"
+    rhabdomyolysis_aki:
+      detection:
+        test: "Basic_metabolic_panel"
+        finding: "rising_creatinine"
+    compartment_syndrome:
+      detection:
+        test: "compartment_pressure"
+        finding: "elevated_compartment_pressure"
+    wound_infection:
+      detection:
+        test: "wound_culture"
+        finding: "wound_infection"

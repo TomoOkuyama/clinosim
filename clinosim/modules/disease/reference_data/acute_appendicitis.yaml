@@ -385,9 +385,6 @@ complications:
       - {condition: "diabetes", multiplier: 1.5}
     state_impact:
       inflammation_level: 0.08
-    detection:
-      test: "wound_inspection"
-      finding: "erythema_drainage_warmth"
     actions: ["wound_opening_and_drainage", "wound_culture", "antibiotics_if_cellulitis"]
 
   - name: "intra_abdominal_abscess"
@@ -400,9 +397,6 @@ complications:
     state_impact:
       inflammation_level: 0.15
       perfusion_status: -0.05
-    detection:
-      test: "ct_abdomen_pelvis"
-      finding: "rim_enhancing_fluid_collection"
     actions: ["percutaneous_drainage", "start_antibiotic", "repeat_imaging"]
 
   - name: "postoperative_ileus"
@@ -415,9 +409,6 @@ complications:
       - {condition: "opioid_use", multiplier: 1.5}
     state_impact:
       volume_status: -0.05
-    detection:
-      test: "abdominal_exam_and_xray"
-      finding: "distension_absent_bowel_sounds"
     actions: ["NPO", "ambulation", "reduce_opioids", "ng_tube_if_needed"]
 
   - name: "stump_appendicitis"
@@ -428,9 +419,6 @@ complications:
       - {condition: "incomplete_appendectomy", multiplier: 10.0}
     state_impact:
       inflammation_level: 0.15
-    detection:
-      test: "ct_abdomen"
-      finding: "inflammation_at_cecal_base"
     actions: ["start_antibiotic", "completion_appendectomy"]
 
   - name: "dvt"
@@ -442,9 +430,6 @@ complications:
       - {condition: "no_dvt_prophylaxis", multiplier: 3.0}
     state_impact:
       coagulation_status: 0.05
-    detection:
-      test: "d_dimer_then_ultrasound"
-      finding: "dvt_confirmed"
     actions: ["start_anticoagulation"]
     cascade: ["pulmonary_embolism"]
 
@@ -458,9 +443,6 @@ complications:
     state_impact:
       inflammation_level: 0.10
       volume_status: -0.10
-    detection:
-      test: "ct_abdomen"
-      finding: "transition_point_dilated_proximal_bowel"
     actions: ["NPO", "ng_tube", "iv_fluids", "surgery_consult"]
 
 # ============================================================
@@ -709,3 +691,32 @@ planned:
         day_1:
           action: "reoperation_or_ir_embolization"
           action_2: "icu_transfer"
+
+  # The test that reveals each complication and what it shows (Issue #4486): clinical
+  # intent that no code models yet, keyed by the complication's name. A detection
+  # test already drawn as the block's monitoring_labs is not repeated here.
+  complications:
+    wound_infection:
+      detection:
+        test: "wound_inspection"
+        finding: "erythema_drainage_warmth"
+    intra_abdominal_abscess:
+      detection:
+        test: "ct_abdomen_pelvis"
+        finding: "rim_enhancing_fluid_collection"
+    postoperative_ileus:
+      detection:
+        test: "abdominal_exam_and_xray"
+        finding: "distension_absent_bowel_sounds"
+    stump_appendicitis:
+      detection:
+        test: "ct_abdomen"
+        finding: "inflammation_at_cecal_base"
+    dvt:
+      detection:
+        test: "d_dimer_then_ultrasound"
+        finding: "dvt_confirmed"
+    adhesive_bowel_obstruction:
+      detection:
+        test: "ct_abdomen"
+        finding: "transition_point_dilated_proximal_bowel"

@@ -507,9 +507,6 @@ complications:
       - {condition: "rhabdomyolysis", multiplier: 3.0}
     state_impact:
       ph_status: -0.03
-    detection:
-      test: "K_level_and_ECG"
-      finding: "K_above_6_or_peaked_T_waves"
     actions: ["calcium_gluconate", "insulin_dextrose", "consider_dialysis"]
 
   - name: "metabolic_acidosis"
@@ -522,9 +519,6 @@ complications:
     state_impact:
       ph_status: -0.10
       perfusion_status: -0.05
-    detection:
-      test: "ABG"
-      finding: "pH_below_7.25"
     actions: ["sodium_bicarbonate_if_severe", "consider_dialysis"]
 
   - name: "pulmonary_edema"
@@ -539,9 +533,6 @@ complications:
       oxygenation_impairment: 0.25
       volume_status: 0.15
       perfusion_status: -0.10
-    detection:
-      test: "chest_xray_and_SpO2"
-      finding: "bilateral_infiltrates_and_hypoxemia"
     actions: ["high_dose_furosemide", "O2_NIPPV", "consider_emergent_dialysis"]
 
   - name: "uremic_encephalopathy"
@@ -552,9 +543,6 @@ complications:
       - {condition: "BUN_above_100", multiplier: 5.0}
       - {condition: "age_over_75", multiplier: 1.5}
     state_impact: {consciousness_impairment: 0.35}
-    detection:
-      test: "neurological_exam"
-      finding: "confusion_asterixis_myoclonus"
     actions: ["emergent_dialysis", "CT_head_to_exclude_stroke"]
 
   - name: "bleeding_uremic_platelet_dysfunction"
@@ -567,9 +555,6 @@ complications:
     state_impact:
       volume_status: -0.10
       perfusion_status: -0.05
-    detection:
-      test: "clinical_exam_and_Hb"
-      finding: "Hb_drop_or_visible_bleeding"
     actions: ["hold_anticoagulation", "desmopressin", "transfuse_if_needed"]
 
   - name: "delirium"
@@ -581,9 +566,6 @@ complications:
       - {condition: "dementia", multiplier: 3.0}
       - {condition: "BUN_above_80", multiplier: 2.0}
     state_impact: {consciousness_impairment: 0.2}
-    detection:
-      test: "CAM_screening"
-      finding: "positive"
     actions: ["reorientation", "correct_electrolytes", "avoid_sedatives"]
 
   - name: "dvt"
@@ -595,9 +577,6 @@ complications:
       - {condition: "nephrotic_range_proteinuria", multiplier: 3.0}
     state_impact:
       coagulation_status: 0.05
-    detection:
-      test: "d_dimer_then_ultrasound"
-      finding: "dvt_confirmed"
     actions: ["start_anticoagulation"]
     cascade: ["pulmonary_embolism"]
 
@@ -917,3 +896,36 @@ planned:
       treatment_modifications:
         day_2:
           action: "icu_transfer"
+
+  # The test that reveals each complication and what it shows (Issue #4486): clinical
+  # intent that no code models yet, keyed by the complication's name. A detection
+  # test already drawn as the block's monitoring_labs is not repeated here.
+  complications:
+    hyperkalemia:
+      detection:
+        test: "K_level_and_ECG"
+        finding: "K_above_6_or_peaked_T_waves"
+    metabolic_acidosis:
+      detection:
+        test: "ABG"
+        finding: "pH_below_7.25"
+    pulmonary_edema:
+      detection:
+        test: "chest_xray_and_SpO2"
+        finding: "bilateral_infiltrates_and_hypoxemia"
+    uremic_encephalopathy:
+      detection:
+        test: "neurological_exam"
+        finding: "confusion_asterixis_myoclonus"
+    bleeding_uremic_platelet_dysfunction:
+      detection:
+        test: "clinical_exam_and_Hb"
+        finding: "Hb_drop_or_visible_bleeding"
+    delirium:
+      detection:
+        test: "CAM_screening"
+        finding: "positive"
+    dvt:
+      detection:
+        test: "d_dimer_then_ultrasound"
+        finding: "dvt_confirmed"

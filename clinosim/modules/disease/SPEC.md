@@ -199,7 +199,6 @@ complications:
     onset_day_range: [2, 7]
     risk_factors: [{condition: severity_severe, multiplier: 3.0}, …]
     state_impact: {volume_status: 0.05, inflammation_level: 0.03}
-    detection: {test: chest_xray, finding: pleural_effusion}
     actions: [order_chest_xray, consider_thoracentesis]
     cascade: [empyema]
     sustained_state:               # optional: effect held while its driver lasts (Issue #3827)
@@ -254,6 +253,9 @@ planned:                           # intended, not modelled; no generator code r
       treatment_modifications:
         day_1: {add_fluid: {detail: "Additional crystalloid 1000mL bolus"}}
         day_2: {action: icu_transfer}
+  complications:                   # keyed by the complication name (Issue #4486)
+    parapneumonic_effusion:
+      detection: {test: chest_xray, finding: pleural_effusion}
 ```
 
 Some YAMLs also hold `presenting_symptoms` under `planned:`.
@@ -286,6 +288,14 @@ sets a length-of-stay floor for the `plateau`, `treatment_resistant`,
 ±1-day jitter of the day steps (`simulator/daily_loop.py`). A day whose keys are
 all planned therefore stays as `day_N: {}`; whether an empty day should keep
 these effects is a separate, behavior-changing question.
+
+A complication block has no `detection` key: the test that reveals a
+complication and what it shows is clinical intent that no code models (nothing
+orders the test when the complication starts), so it is kept under
+`planned.complications.<name>.detection`, keyed by the complication's `name`
+because `complications:` is a list (Issue #4486). A detection test the block
+already draws as `monitoring_labs` is not repeated. `ComplicationEntry` keeps
+`extra="forbid"`, so a `detection` written in a live block fails at load.
 
 `implied_chronic_codes` are chronic conditions a stay surfaces. A code carried by
 only part of the disease's patients is listed in

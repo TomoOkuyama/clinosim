@@ -462,9 +462,6 @@ complications:
     state_impact:
       perfusion_status: -0.15
       inflammation_level: 0.10
-    detection:
-      test: "ct_pulmonary_angiography"
-      finding: "new_filling_defect"
     actions: ["ivc_filter", "intensify_anticoagulation"]
 
   - name: "right_heart_failure"
@@ -478,9 +475,6 @@ complications:
     state_impact:
       perfusion_status: -0.20
       renal_function: -0.10
-    detection:
-      test: "echocardiogram"
-      finding: "rv_dilation_and_hypokinesis"
     actions: ["icu_transfer", "dobutamine", "consider_thrombolysis"]
 
   - name: "bleeding_complication"
@@ -494,9 +488,6 @@ complications:
       - {condition: "thrombolysis_given", multiplier: 5.0}
     state_impact:
       perfusion_status: -0.10
-    detection:
-      test: "hemoglobin_drop"
-      finding: "Hb_decrease_above_2"
     actions: ["hold_anticoagulation", "blood_transfusion", "reversal_agent_if_needed"]
 
   - name: "heparin_induced_thrombocytopenia"
@@ -508,9 +499,6 @@ complications:
       - {condition: "surgical_patient", multiplier: 2.0}
     state_impact:
       coagulation_status: 0.15
-    detection:
-      test: "platelet_count"
-      finding: "drop_above_50_percent_or_below_100k"
     actions: ["stop_all_heparin", "start_argatroban", "HIT_antibody_testing"]
 
   - name: "chronic_thromboembolic_pulmonary_hypertension"
@@ -522,9 +510,6 @@ complications:
       - {condition: "recurrent_pe", multiplier: 5.0}
     state_impact:
       perfusion_status: -0.10
-    detection:
-      test: "echocardiogram_and_vq_scan"
-      finding: "persistent_pulmonary_hypertension"
     actions: ["refer_to_pulmonary_hypertension_center", "consider_pulmonary_endarterectomy"]
 
   - name: "acute_kidney_injury"
@@ -538,9 +523,6 @@ complications:
     state_impact:
       renal_function: -0.15
       ph_status: -0.05
-    detection:
-      test: "creatinine"
-      finding: "rise_above_0.3_from_baseline"
     actions: ["cautious_fluids", "monitor_urine_output", "hold_nephrotoxic_drugs"]
 
 # ============================================================
@@ -835,3 +817,32 @@ planned:
         day_1:
           action: "icu_transfer"
           action_2: "intubation_if_needed"
+
+  # The test that reveals each complication and what it shows (Issue #4486): clinical
+  # intent that no code models yet, keyed by the complication's name. A detection
+  # test already drawn as the block's monitoring_labs is not repeated here.
+  complications:
+    recurrent_pe:
+      detection:
+        test: "ct_pulmonary_angiography"
+        finding: "new_filling_defect"
+    right_heart_failure:
+      detection:
+        test: "echocardiogram"
+        finding: "rv_dilation_and_hypokinesis"
+    bleeding_complication:
+      detection:
+        test: "hemoglobin_drop"
+        finding: "Hb_decrease_above_2"
+    heparin_induced_thrombocytopenia:
+      detection:
+        test: "platelet_count"
+        finding: "drop_above_50_percent_or_below_100k"
+    chronic_thromboembolic_pulmonary_hypertension:
+      detection:
+        test: "echocardiogram_and_vq_scan"
+        finding: "persistent_pulmonary_hypertension"
+    acute_kidney_injury:
+      detection:
+        test: "creatinine"
+        finding: "rise_above_0.3_from_baseline"

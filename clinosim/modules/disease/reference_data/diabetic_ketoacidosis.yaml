@@ -494,9 +494,6 @@ complications:
       # apply_state_delta. Modeling K+ derangement requires a new K axis;
       # deferred to a physiological-model extension. Complication actions
       # (K replacement, insulin hold) are unchanged and still fire.
-    detection:
-      test: "K"
-      finding: "K_below_3.3"
     actions: ["hold_insulin", "K_replacement_40mEq_IV", "continuous_cardiac_monitor", "recheck_K_1h"]
 
   - name: "hypoglycemia"
@@ -514,9 +511,6 @@ complications:
       # — not a canonical state var. Consciousness/GCS is produced independently
       # by the nursing flowsheet enricher; modeling severity-linked change
       # deferred to a physiological-model extension.
-    detection:
-      test: "glucose"
-      finding: "glucose_below_70"
     actions: ["D50_IV_push", "reduce_insulin_rate", "recheck_glucose_15min"]
 
   - name: "cerebral_edema"
@@ -533,9 +527,6 @@ complications:
       perfusion_status: -0.10
       # NOTE (FP-DELTA-VALIDATE, session 40): consciousness silent-drop removed
       # — not a canonical state var. See hypoglycemia complication above.
-    detection:
-      test: "clinical_assessment"
-      finding: "altered_consciousness_headache_papilledema"
     actions: ["mannitol_IV", "elevate_head_of_bed", "reduce_IV_rate", "head_CT", "icu_transfer"]
 
   - name: "acute_kidney_injury"
@@ -551,9 +542,6 @@ complications:
       renal_function: -0.20
       # NOTE (FP-DELTA-VALIDATE, session 40): electrolyte_status silent-drop
       # removed — not a canonical state var. See hypokalemia complication above.
-    detection:
-      test: "creatinine"
-      finding: "rise_above_0.3_from_baseline_or_50_percent"
     actions: ["aggressive_IV_hydration", "hold_nephrotoxic_drugs", "monitor_urine_output", "renal_consult_if_no_improvement"]
 
   - name: "aspiration_pneumonia"
@@ -568,9 +556,6 @@ complications:
     state_impact:
       inflammation_level: 0.20
       perfusion_status: -0.05
-    detection:
-      test: "chest_xray"
-      finding: "new_infiltrate"
     actions: ["start_antibiotic", "supplemental_O2", "consider_intubation_if_severe"]
 
   - name: "cardiac_arrhythmia"
@@ -583,9 +568,6 @@ complications:
       - {condition: "pH_below_7.0", multiplier: 2.5}
     state_impact:
       perfusion_status: -0.15
-    detection:
-      test: "cardiac_monitor_or_ECG"
-      finding: "arrhythmia_detected"
     actions: ["correct_electrolytes_emergently", "12_lead_ECG", "cardiology_consult", "consider_icu"]
 
   - name: "rhabdomyolysis"
@@ -597,9 +579,6 @@ complications:
       - {condition: "hypophosphatemia", multiplier: 2.0}
     state_impact:
       renal_function: -0.10
-    detection:
-      test: "CK"
-      finding: "CK_above_5x_upper_limit"
     actions: ["aggressive_IV_fluids", "monitor_CK_and_renal_function", "urine_alkalinization"]
 
   - name: "dvt"
@@ -612,9 +591,6 @@ complications:
       - {condition: "no_dvt_prophylaxis", multiplier: 3.0}
     state_impact:
       coagulation_status: 0.05
-    detection:
-      test: "d_dimer_then_ultrasound"
-      finding: "dvt_confirmed"
     actions: ["start_anticoagulation"]
     cascade: ["pulmonary_embolism"]
 
@@ -1004,3 +980,40 @@ planned:
         day_1:
           action: "icu_transfer"
           action_2: "intubation_evaluation"
+
+  # The test that reveals each complication and what it shows (Issue #4486): clinical
+  # intent that no code models yet, keyed by the complication's name. A detection
+  # test already drawn as the block's monitoring_labs is not repeated here.
+  complications:
+    hypokalemia:
+      detection:
+        test: "K"
+        finding: "K_below_3.3"
+    hypoglycemia:
+      detection:
+        test: "glucose"
+        finding: "glucose_below_70"
+    cerebral_edema:
+      detection:
+        test: "clinical_assessment"
+        finding: "altered_consciousness_headache_papilledema"
+    acute_kidney_injury:
+      detection:
+        test: "creatinine"
+        finding: "rise_above_0.3_from_baseline_or_50_percent"
+    aspiration_pneumonia:
+      detection:
+        test: "chest_xray"
+        finding: "new_infiltrate"
+    cardiac_arrhythmia:
+      detection:
+        test: "cardiac_monitor_or_ECG"
+        finding: "arrhythmia_detected"
+    rhabdomyolysis:
+      detection:
+        test: "CK"
+        finding: "CK_above_5x_upper_limit"
+    dvt:
+      detection:
+        test: "d_dimer_then_ultrasound"
+        finding: "dvt_confirmed"

@@ -105,7 +105,7 @@ from clinosim.modules.clinical_course.delirium import (
 )
 from clinosim.modules.clinical_course.complication_entry import (
     validate_complication_entries,   # (disease_id, entries, *, source="") -> None — プロトコルの合併症ブロックの形の fail-loud check。entries は変更しない (Issue #4138)
-    ComplicationEntry,               # 合併症ブロック 1 件のモデル (extra="forbid"、strict。入れ子は ComplicationDetection / ComplicationRiskFactor / SustainedEffectSpec)
+    ComplicationEntry,               # 合併症ブロック 1 件のモデル (extra="forbid"、strict。入れ子は ComplicationRiskFactor / SustainedEffectSpec)
     SustainedEffectSpec,             # `sustained_state` 1 件のモデル (sustained_complication.py が読む)
 )
 from clinosim.modules.clinical_course.complication_actions import (  # simulator/ から移動 (Issue #4145)。乱数なし

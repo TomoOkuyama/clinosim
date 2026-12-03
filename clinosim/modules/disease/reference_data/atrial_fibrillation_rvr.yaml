@@ -467,9 +467,6 @@ complications:
     state_impact:
       perfusion_status: -0.15
       volume_status: 0.10   # fluid overload
-    detection:
-      test: "BNP_and_chest_xray"
-      finding: "elevated_BNP_and_pulmonary_edema"
     actions: ["IV_diuretics", "rate_control_optimization", "echocardiography"]
 
   - name: "cardioembolic_stroke"
@@ -483,9 +480,6 @@ complications:
     state_impact:
       consciousness_impairment: 0.15
       perfusion_status: -0.20
-    detection:
-      test: "neurological_exam"
-      finding: "focal_deficit"
     actions: ["CT_head_stat", "neurology_consult", "consider_thrombolysis"]
 
   - name: "bradycardia_from_treatment"
@@ -498,9 +492,6 @@ complications:
       - {condition: "concurrent_beta_blocker_and_ccb", multiplier: 3.0}
     state_impact:
       perfusion_status: -0.10
-    detection:
-      test: "telemetry"
-      finding: "heart_rate_below_50"
     actions: ["hold_rate_control", "atropine_prn", "reduce_dose"]
 
   - name: "hypotension_from_treatment"
@@ -513,9 +504,6 @@ complications:
     state_impact:
       perfusion_status: -0.10
       renal_function: -0.05
-    detection:
-      test: "vitals"
-      finding: "systolic_bp_below_90"
     actions: ["IV_fluid_bolus", "reduce_rate_control_dose"]
 
   - name: "bleeding_on_anticoagulation"
@@ -530,9 +518,6 @@ complications:
     state_impact:
       volume_status: -0.10
       perfusion_status: -0.05
-    detection:
-      test: "Hb_drop_or_clinical_bleeding"
-      finding: "Hb_drop_2g_or_visible_bleeding"
     actions: ["hold_anticoagulation", "type_and_crossmatch", "evaluate_source"]
 
   - name: "delirium"
@@ -543,9 +528,6 @@ complications:
       - {condition: "age_over_75", multiplier: 2.5}
       - {condition: "dementia", multiplier: 3.0}
     state_impact: {consciousness_impairment: 0.2}
-    detection:
-      test: "CAM_screening"
-      finding: "positive"
     actions: ["reorientation", "sleep_hygiene", "avoid_benzodiazepines"]
 
 # ============================================================
@@ -810,3 +792,32 @@ planned:
         day_2:
           action: "icu_transfer"
           action_2: "emergency_cardioversion"
+
+  # The test that reveals each complication and what it shows (Issue #4486): clinical
+  # intent that no code models yet, keyed by the complication's name. A detection
+  # test already drawn as the block's monitoring_labs is not repeated here.
+  complications:
+    acute_heart_failure:
+      detection:
+        test: "BNP_and_chest_xray"
+        finding: "elevated_BNP_and_pulmonary_edema"
+    cardioembolic_stroke:
+      detection:
+        test: "neurological_exam"
+        finding: "focal_deficit"
+    bradycardia_from_treatment:
+      detection:
+        test: "telemetry"
+        finding: "heart_rate_below_50"
+    hypotension_from_treatment:
+      detection:
+        test: "vitals"
+        finding: "systolic_bp_below_90"
+    bleeding_on_anticoagulation:
+      detection:
+        test: "Hb_drop_or_clinical_bleeding"
+        finding: "Hb_drop_2g_or_visible_bleeding"
+    delirium:
+      detection:
+        test: "CAM_screening"
+        finding: "positive"

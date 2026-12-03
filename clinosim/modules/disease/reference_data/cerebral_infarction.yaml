@@ -570,9 +570,6 @@ complications:
       consciousness_impairment: 0.2
       perfusion_status: -0.20
       inflammation_level: 0.10
-    detection:
-      test: "ct_head_noncontrast"
-      finding: "new_hemorrhage_within_infarct"
     actions: ["hold_antithrombotics", "stat_coagulation_panel", "neurosurgery_consult", "consider_icu"]
 
   - name: "aspiration_pneumonia"
@@ -589,9 +586,6 @@ complications:
       inflammation_level: 0.20
       perfusion_status: -0.05
       volume_status: -0.10
-    detection:
-      test: "chest_xray"
-      finding: "new_infiltrate"
     actions: ["start_antibiotic", "NPO", "speech_therapy_reassessment"]
 
   - name: "dvt"
@@ -605,9 +599,6 @@ complications:
       - {condition: "age_over_75", multiplier: 1.5}
     state_impact:
       coagulation_status: 0.05
-    detection:
-      test: "d_dimer_then_ultrasound"
-      finding: "dvt_confirmed"
     actions: ["start_anticoagulation"]
     cascade: ["pulmonary_embolism"]
 
@@ -633,9 +624,6 @@ complications:
     state_impact:
       consciousness_impairment: 0.15
       perfusion_status: -0.05
-    detection:
-      test: "clinical_observation_or_eeg"
-      finding: "seizure_activity"
     actions: ["antiepileptic_medication", "eeg_monitoring", "rule_out_recurrent_stroke"]
 
   - name: "cerebral_edema"
@@ -650,9 +638,6 @@ complications:
       consciousness_impairment: 0.25
       perfusion_status: -0.15
       inflammation_level: 0.05
-    detection:
-      test: "ct_head"
-      finding: "midline_shift_or_effacement"
     actions: ["hyperosmolar_therapy", "icu_transfer", "neurosurgery_consult", "consider_decompressive_craniectomy"]
 
   - name: "post_stroke_depression"
@@ -665,9 +650,6 @@ complications:
       - {condition: "prior_depression", multiplier: 3.0}
       - {condition: "social_isolation", multiplier: 1.5}
     state_impact: {}  # does not directly change physiological state variables
-    detection:
-      test: "PHQ9_screening"
-      finding: "score_above_9"
     actions: ["psychiatry_consult", "consider_SSRI", "supportive_counseling"]
 
   - name: "urinary_tract_infection"
@@ -681,9 +663,6 @@ complications:
       - {condition: "female", multiplier: 1.5}
     state_impact:
       inflammation_level: 0.10
-    detection:
-      test: "urinalysis_and_culture"
-      finding: "pyuria_and_bacteriuria"
     actions: ["remove_catheter_if_possible", "start_antibiotic"]
 
   - name: "delirium"
@@ -696,9 +675,6 @@ complications:
       - {condition: "right_hemisphere_infarct", multiplier: 1.5}
       - {condition: "icu_stay", multiplier: 2.0}
     state_impact: {consciousness_impairment: 0.2}
-    detection:
-      test: "CAM_screening"
-      finding: "positive"
     actions: ["reorientation", "sleep_hygiene", "avoid_benzodiazepines", "treat_underlying_cause"]
 
 # ============================================================
@@ -1132,3 +1108,40 @@ planned:
         day_2:
           action: "icu_transfer"
           evaluate: "neurosurgery_consult_for_hemorrhagic_transformation"
+
+  # The test that reveals each complication and what it shows (Issue #4486): clinical
+  # intent that no code models yet, keyed by the complication's name. A detection
+  # test already drawn as the block's monitoring_labs is not repeated here.
+  complications:
+    hemorrhagic_transformation:
+      detection:
+        test: "ct_head_noncontrast"
+        finding: "new_hemorrhage_within_infarct"
+    aspiration_pneumonia:
+      detection:
+        test: "chest_xray"
+        finding: "new_infiltrate"
+    dvt:
+      detection:
+        test: "d_dimer_then_ultrasound"
+        finding: "dvt_confirmed"
+    seizure:
+      detection:
+        test: "clinical_observation_or_eeg"
+        finding: "seizure_activity"
+    cerebral_edema:
+      detection:
+        test: "ct_head"
+        finding: "midline_shift_or_effacement"
+    post_stroke_depression:
+      detection:
+        test: "PHQ9_screening"
+        finding: "score_above_9"
+    urinary_tract_infection:
+      detection:
+        test: "urinalysis_and_culture"
+        finding: "pyuria_and_bacteriuria"
+    delirium:
+      detection:
+        test: "CAM_screening"
+        finding: "positive"

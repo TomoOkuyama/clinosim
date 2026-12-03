@@ -157,9 +157,6 @@ complications:
       oxygenation_impairment: 0.6
       perfusion_status: -0.15
       inflammation_level: 0.05
-    detection:
-      test: "Chest_Xray"
-      finding: "bilateral_infiltrates"
     actions: ["icu_transfer", "lung_protective_ventilation"]
 
   - name: "surgical_site_infection"
@@ -171,9 +168,6 @@ complications:
       - {condition: "immobility_days > 3", multiplier: 1.3}
     state_impact:
       inflammation_level: 0.06
-    detection:
-      test: "CRP"
-      finding: "wound_infection"
     actions: ["order_wound_culture", "start_antibiotic"]
 
   - name: "acute_kidney_injury"
@@ -186,9 +180,6 @@ complications:
     state_impact:
       renal_function: -0.15
       volume_status: -0.05
-    detection:
-      test: "Creatinine"
-      finding: "rising_creatinine"
     actions: ["order_renal_panel", "nephrology_consult"]
 
   - name: "venous_thromboembolism"
@@ -200,9 +191,6 @@ complications:
       - {condition: "severity_severe", multiplier: 1.5}
     state_impact:
       perfusion_status: -0.05
-    detection:
-      test: "lower_extremity_doppler"
-      finding: "deep_vein_thrombosis"
     actions: ["order_doppler", "start_anticoagulation"]
 
   - name: "postoperative_delirium"
@@ -216,9 +204,6 @@ complications:
     state_impact:
       consciousness_impairment: 0.2
       inflammation_level: 0.02
-    detection:
-      test: "cam_icu"
-      finding: "delirium"
     actions: ["order_delirium_assessment", "nonpharmacologic_measures"]
 
 order_protocols:
@@ -490,3 +475,28 @@ planned:
       order_modifications:
         day_3:
           add_consult: ["trauma_surgery"]
+
+  # The test that reveals each complication and what it shows (Issue #4486): clinical
+  # intent that no code models yet, keyed by the complication's name. A detection
+  # test already drawn as the block's monitoring_labs is not repeated here.
+  complications:
+    acute_respiratory_distress:
+      detection:
+        test: "Chest_Xray"
+        finding: "bilateral_infiltrates"
+    surgical_site_infection:
+      detection:
+        test: "CRP"
+        finding: "wound_infection"
+    acute_kidney_injury:
+      detection:
+        test: "Creatinine"
+        finding: "rising_creatinine"
+    venous_thromboembolism:
+      detection:
+        test: "lower_extremity_doppler"
+        finding: "deep_vein_thrombosis"
+    postoperative_delirium:
+      detection:
+        test: "cam_icu"
+        finding: "delirium"

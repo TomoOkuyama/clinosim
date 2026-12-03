@@ -441,9 +441,6 @@ complications:
       anemia_level: 0.20
       volume_status: -0.15
       perfusion_status: -0.10
-    detection:
-      test: "hemoglobin_and_vitals"
-      finding: "Hb_drop_or_hematemesis_recurrence"
     actions: ["repeat_endoscopy", "transfuse_prbc", "consider_interventional_radiology"]
     cascade: ["hemorrhagic_shock"]
 
@@ -471,9 +468,6 @@ complications:
     state_impact:
       inflammation_level: 0.20
       perfusion_status: -0.05
-    detection:
-      test: "chest_xray"
-      finding: "new_infiltrate"
     actions: ["start_antibiotic", "oxygen_supplementation", "respiratory_monitoring"]
 
   - name: "transfusion_reaction"
@@ -485,9 +479,6 @@ complications:
       - {condition: "prior_transfusion_reaction", multiplier: 5.0}
     state_impact:
       inflammation_level: 0.10
-    detection:
-      test: "vitals_and_symptoms"
-      finding: "fever_urticaria_or_dyspnea_during_transfusion"
     actions: ["stop_transfusion", "antihistamine", "reassess_blood_compatibility"]
 
   - name: "acute_kidney_injury"
@@ -502,9 +493,6 @@ complications:
     state_impact:
       renal_function: -0.15
       ph_status: -0.05
-    detection:
-      test: "creatinine"
-      finding: "rise_above_0.3_from_baseline"
     actions: ["aggressive_iv_fluid", "hold_nephrotoxic_drugs", "monitor_urine_output"]
 
   - name: "hepatic_encephalopathy"
@@ -517,9 +505,6 @@ complications:
     state_impact:
       consciousness_impairment: 0.35
       inflammation_level: 0.05
-    detection:
-      test: "mental_status_and_ammonia"
-      finding: "confusion_asterixis_elevated_ammonia"
     actions: ["lactulose", "rifaximin", "protein_restriction"]
 
   - name: "dvt"
@@ -533,9 +518,6 @@ complications:
     note: "DVT prophylaxis often held due to active bleeding"
     state_impact:
       coagulation_status: 0.05
-    detection:
-      test: "d_dimer_then_ultrasound"
-      finding: "dvt_confirmed"
     actions: ["evaluate_bleeding_risk_vs_anticoagulation", "IVC_filter_if_contraindicated"]
     cascade: ["pulmonary_embolism"]
 
@@ -887,3 +869,32 @@ planned:
           action: "icu_transfer"
           add_transfusion: {detail: "massive_transfusion_protocol"}
           action_2: "intubation_evaluation"
+
+  # The test that reveals each complication and what it shows (Issue #4486): clinical
+  # intent that no code models yet, keyed by the complication's name. A detection
+  # test already drawn as the block's monitoring_labs is not repeated here.
+  complications:
+    rebleeding:
+      detection:
+        test: "hemoglobin_and_vitals"
+        finding: "Hb_drop_or_hematemesis_recurrence"
+    aspiration_pneumonia:
+      detection:
+        test: "chest_xray"
+        finding: "new_infiltrate"
+    transfusion_reaction:
+      detection:
+        test: "vitals_and_symptoms"
+        finding: "fever_urticaria_or_dyspnea_during_transfusion"
+    acute_kidney_injury:
+      detection:
+        test: "creatinine"
+        finding: "rise_above_0.3_from_baseline"
+    hepatic_encephalopathy:
+      detection:
+        test: "mental_status_and_ammonia"
+        finding: "confusion_asterixis_elevated_ammonia"
+    dvt:
+      detection:
+        test: "d_dimer_then_ultrasound"
+        finding: "dvt_confirmed"
