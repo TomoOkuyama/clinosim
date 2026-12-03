@@ -6,6 +6,12 @@ a lightweight consumer-derived invariant test that catches YAML author typos
 (silent-drop C1 class) at nested-container keys — WITHOUT the structural cost
 of sub-model definitions.
 
+Since Issues #4491 and #4494 the nested keys of ``order_protocols``,
+``diagnostic``, ``likelihood_ratios``, ``expected_lab_distributions`` and
+``outcome_benchmarks`` are checked at load by the models of
+``clinosim/modules/disease/protocol_blocks.py``; this test keeps the allowlists
+of the complication entries and of the encounter YAMLs.
+
 The Pydantic ``extra="forbid"`` gate on ``DiseaseProtocol`` (FP-YAML-3, session 38)
 only protects the top-level key set. Nested containers (`order_protocols`,
 `complications[].state_impact`, `diagnostic`, etc.) are typed as
@@ -49,36 +55,11 @@ DISEASE_YAMLS = sorted(glob.glob(os.path.join(ROOT, "clinosim/modules/disease/re
 # does for new diagnosis codes. A key present in a YAML but absent here is a
 # silent-drop risk — either wire the consumer or delete the authored entry.
 
-# Issue #4484: the trigger orders, the free-text discharge criteria, the
-# monitoring items other than labs and the admission items the order engine
-# does not place are under ``planned.order_protocols``, which this test does
-# not walk.
-ORDER_PROTOCOLS_KEYS = frozenset(
-    {
-        "admission_orders",
-        "daily_monitoring",
-    }
-)
-
-ORDER_PROTOCOLS_ADMISSION_ORDERS_KEYS = frozenset(
-    {
-        "labs",
-        "imaging",
-        "supportive",
-    }
-)
-
-ORDER_PROTOCOLS_DAILY_MONITORING_KEYS = frozenset({"labs"})
-
-DIAGNOSTIC_KEYS = frozenset(
-    {
-        "diagnostic_difficulty",
-        "differential",
-        "confirmation_threshold",
-        "diagnosis_progression",
-        "likelihood_ratios",
-    }
-)
+# Issues #4491 and #4494: the nested keys of ``order_protocols``,
+# ``diagnostic``, ``likelihood_ratios``, ``expected_lab_distributions`` and the
+# identity blocks are checked at load by the models of
+# ``disease/protocol_blocks.py`` (a misspelled key fails naming the file and
+# the key path), which replaced their allowlists here.
 
 COMPLICATION_ENTRY_KEYS = frozenset(
     {
@@ -98,13 +79,6 @@ COMPLICATION_ENTRY_KEYS = frozenset(
     }
 )
 
-# Issue #4491: ``outcome_benchmarks`` (and the other identity blocks) are
-# checked at load by the models of ``disease/protocol_blocks.py``.
-
-# Issue #4483: the admission lab names only; the distributions (and the
-# discharge block) are under ``planned:``, which this test does not walk.
-EXPECTED_LAB_DISTRIBUTIONS_KEYS = frozenset({"admission"})
-
 
 def _yaml(path: str) -> dict:
     return load_data_yaml(Path(path)) or {}
@@ -112,63 +86,6 @@ def _yaml(path: str) -> dict:
 
 def _report(offenders: list[tuple[str, str, set[str]]]) -> str:
     return "\n".join(f"  {os.path.basename(path)} :: {loc} :: {sorted(keys)}" for path, loc, keys in offenders)
-
-
-class TestOrderProtocolsKeyCoverage:
-    def test_top_level_keys_allowlisted(self) -> None:
-        offenders = []
-        for path in DISEASE_YAMLS:
-            op = _yaml(path).get("order_protocols") or {}
-            if not isinstance(op, dict):
-                continue
-            unknown = set(op.keys()) - ORDER_PROTOCOLS_KEYS
-            if unknown:
-                offenders.append((path, "order_protocols", unknown))
-        assert not offenders, (
-            "Unknown keys under order_protocols (author typo silent-drop risk). "
-            "Either add the key to ORDER_PROTOCOLS_KEYS or fix the YAML:\n" + _report(offenders)
-        )
-
-    def test_admission_orders_keys_allowlisted(self) -> None:
-        offenders = []
-        for path in DISEASE_YAMLS:
-            op = _yaml(path).get("order_protocols") or {}
-            ao = op.get("admission_orders") or {}
-            if not isinstance(ao, dict):
-                continue
-            unknown = set(ao.keys()) - ORDER_PROTOCOLS_ADMISSION_ORDERS_KEYS
-            if unknown:
-                offenders.append((path, "order_protocols.admission_orders", unknown))
-        assert not offenders, "Unknown keys under order_protocols.admission_orders:\n" + _report(offenders)
-
-    def test_daily_monitoring_keys_allowlisted(self) -> None:
-        offenders = []
-        for path in DISEASE_YAMLS:
-            op = _yaml(path).get("order_protocols") or {}
-            dm = op.get("daily_monitoring") or {}
-            if not isinstance(dm, dict):
-                continue
-            unknown = set(dm.keys()) - ORDER_PROTOCOLS_DAILY_MONITORING_KEYS
-            if unknown:
-                offenders.append((path, "order_protocols.daily_monitoring", unknown))
-        assert not offenders, "Unknown keys under order_protocols.daily_monitoring:\n" + _report(offenders)
-
-
-class TestDiagnosticKeyCoverage:
-    def test_diagnostic_keys_allowlisted(self) -> None:
-        offenders = []
-        for path in DISEASE_YAMLS:
-            diag = _yaml(path).get("diagnostic") or {}
-            if not isinstance(diag, dict):
-                continue
-            unknown = set(diag.keys()) - DIAGNOSTIC_KEYS
-            if unknown:
-                offenders.append((path, "diagnostic", unknown))
-        assert not offenders, (
-            "Unknown keys under diagnostic (session 40 finding: "
-            "urinary_tract_infection had presenting_symptoms + initial_differentials "
-            "misplaced here — both are dead / silent-dropped):\n" + _report(offenders)
-        )
 
 
 class TestComplicationEntryKeyCoverage:
@@ -182,19 +99,6 @@ class TestComplicationEntryKeyCoverage:
                 if unknown:
                     name = c.get("name") or f"[{i}]"
                     offenders.append((path, f"complications[{name!r}]", unknown))
-        assert not offenders, _report(offenders)
-
-
-class TestDistributionKeyCoverage:
-    def test_expected_lab_distributions_keys_allowlisted(self) -> None:
-        offenders = []
-        for path in DISEASE_YAMLS:
-            eld = _yaml(path).get("expected_lab_distributions") or {}
-            if not isinstance(eld, dict):
-                continue
-            unknown = set(eld.keys()) - EXPECTED_LAB_DISTRIBUTIONS_KEYS
-            if unknown:
-                offenders.append((path, "expected_lab_distributions", unknown))
         assert not offenders, _report(offenders)
 
 
@@ -292,11 +196,6 @@ class TestAllowlistsAreNonEmpty:
     every test into a trivial pass (e.g. renaming ORDER_PROTOCOLS_KEYS)."""
 
     def test_all_allowlists_have_entries(self) -> None:
-        assert len(ORDER_PROTOCOLS_KEYS) == 2
-        assert len(ORDER_PROTOCOLS_ADMISSION_ORDERS_KEYS) == 3
-        assert len(ORDER_PROTOCOLS_DAILY_MONITORING_KEYS) == 1
-        assert len(DIAGNOSTIC_KEYS) >= 3
         assert len(COMPLICATION_ENTRY_KEYS) >= 8
-        assert len(EXPECTED_LAB_DISTRIBUTIONS_KEYS) == 1
         assert len(ENCOUNTER_TOP_KEYS) >= 15
         assert len(ENCOUNTER_WORKUP_KEYS) == 3

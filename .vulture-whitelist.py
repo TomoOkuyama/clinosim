@@ -318,11 +318,18 @@ _.moderate_multiplier  # SeverityModifier field (validated yaml key, read by key
 _.severe_multiplier  # SeverityModifier field (validated yaml key, read by key, #4492)
 _.add_labs  # OrderDayStep field (validated yaml key, read by key, #4493)
 _.add_imaging  # OrderDayStep field (validated yaml key, read by key, #4493)
-_.titration_range  # TreatmentStart field (validated yaml key, read by key, #4493)
+_.titration_range  # TreatmentStart / SupportiveItem field (validated yaml key, read by key, #4493, #4494)
 _.adjusts_active  # TreatmentStart field (validated yaml key, read by key, #4493)
 _.complication_treatment  # TreatmentDayStep field (validated yaml key, read by key, #4493)
 _.order_modifications  # CourseArchetype field (validated yaml key, read by key, #4493)
 _.treatment_modifications  # CourseArchetype field (validated yaml key, read by key, #4493)
+_.locale_detail  # SupportiveItem field (validated yaml key, read by key, #4494)
+_.permissive_hypertension  # SupportiveItem field (validated yaml key, read by key, #4494)
+_.admission_orders  # OrderProtocolsBlock field (validated yaml key, read by key, #4494)
+_.daily_monitoring  # OrderProtocolsBlock field (validated yaml key, read by key, #4494)
+_.positive_lr  # LikelihoodRatioLongPair field (validated yaml key positive_LR, read by key, #4494)
+_.negative_lr  # LikelihoodRatioLongPair field (validated yaml key negative_LR, read by key, #4494)
+_.diagnosis_progression  # DiagnosticBlock field (validated yaml key, read by key, #4494)
 
 # ----- clinosim/modules/triage/engine.py (Pydantic BaseModel, Issue #2564) -----
 # Schema fields of the YAML validation model; callers read the raw dict.
