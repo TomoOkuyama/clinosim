@@ -25,6 +25,7 @@ from pydantic import (
     BaseModel,
     ConfigDict,
     Field,
+    Strict,
     TypeAdapter,
     ValidationError,
     field_validator,
@@ -33,12 +34,21 @@ from pydantic import (
 
 from clinosim.codes.icd10 import is_icd10_shaped
 from clinosim.modules.clinical_course.modifier_conditions import SEVERITY_MODIFIER_PREDICATES
+from clinosim.modules.order.permissive_hypertension import PermissiveHypertension
 from clinosim.types.patient import ResumeWhen
 
 __all__ = [
     "ALL_COUNTRIES_KEY",
     "ArchetypeModifier",
+    "AdmissionLab",
+    "AdmissionOrders",
     "ComplicationTreatment",
+    "DiagnosticBlock",
+    "DifferentialCandidate",
+    "ExpectedLabDistributions",
+    "MonitoringLab",
+    "OrderProtocolsBlock",
+    "SupportiveItem",
     "CourseArchetype",
     "OrderDayStep",
     "TreatmentDayStep",
@@ -440,6 +450,162 @@ def validate_course_archetype_blocks(
         raise ValueError(f"{source}: invalid protocol blocks: " + "; ".join(problems))
 
 
+# --- order_protocols (Issue #4494) ---
+
+
+class AdmissionLab(BaseModel):
+    """One ``order_protocols.admission_orders.labs`` / ``.imaging`` entry, and
+    one ``daily_monitoring.labs`` entry without ``frequency``: the test, its
+    urgency and the probability it is ordered (``order.engine``)."""
+
+    model_config = ConfigDict(extra="forbid", strict=True, frozen=True)
+
+    test: str = Field(min_length=1)
+    urgency: str | None = None
+    probability: Probability | None = None
+    # Free text for the reader of the YAML (no code evaluates it).
+    condition: str | None = None
+    note: str | None = None
+
+
+class MonitoringLab(AdmissionLab):
+    """One ``order_protocols.daily_monitoring.labs`` entry
+    (``order.engine.place_daily_monitoring_orders``)."""
+
+    # Free text (``daily``, ``q6h x 24h``, ``POD1``); no code reads it.
+    frequency: str | None = None
+
+
+class SupportiveItem(BaseModel):
+    """One ``order_protocols.admission_orders.supportive`` entry: an order named
+    ``"<type>: <detail>"`` (``order.engine``), its drug through ``drug_id``
+    (Issue #4398), the authored instruction text and, for an acute stroke, the
+    permissive-hypertension limits (``order.permissive_hypertension``)."""
+
+    model_config = ConfigDict(extra="forbid", strict=True, frozen=True)
+
+    type: str = Field(min_length=1)
+    detail: str
+    drug_id: str | None = None
+    # The written dose range, kept by ``order.dose_range`` when it resolves the detail (Issue #3265).
+    titration_range: str | None = None
+    # The instruction as a language map (``{en, ja}``, Issue #2508).
+    dose_text: dict[str, str] | None = None
+    # The detail per country (lower-case code, Issue #1323), in place of ``detail``.
+    locale_detail: Annotated[dict[str, str], AfterValidator(_code_slot_keys)] | None = None
+    permissive_hypertension: PermissiveHypertension | None = None
+    probability: Probability | None = None
+
+
+class AdmissionOrders(BaseModel):
+    """``order_protocols.admission_orders`` (Issue #4484 moved the items the
+    order engine does not place under ``planned:``)."""
+
+    model_config = ConfigDict(extra="forbid", strict=True, frozen=True)
+
+    labs: list[AdmissionLab] = []
+    imaging: list[AdmissionLab] = []
+    supportive: list[SupportiveItem] = []
+
+
+class DailyMonitoring(BaseModel):
+    """``order_protocols.daily_monitoring``: only ``labs`` is read."""
+
+    model_config = ConfigDict(extra="forbid", strict=True, frozen=True)
+
+    labs: list[MonitoringLab] = []
+
+
+class OrderProtocolsBlock(BaseModel):
+    """``order_protocols``: the admission orders and the daily monitoring labs."""
+
+    model_config = ConfigDict(extra="forbid", strict=True, frozen=True)
+
+    admission_orders: AdmissionOrders | None = None
+    daily_monitoring: DailyMonitoring | None = None
+
+
+# --- diagnostic / likelihood_ratios / expected_lab_distributions (Issue #4494) ---
+
+
+class DifferentialCandidate(BaseModel):
+    """One ``diagnostic.differential`` entry: a candidate diagnosis and its
+    prior (``diagnosis.engine.initialize_differential``)."""
+
+    model_config = ConfigDict(extra="forbid", strict=True, frozen=True)
+
+    disease: str = Field(min_length=1)
+    icd: IcdCode
+    name: str
+    prior: Probability
+
+
+class LikelihoodRatioPair(BaseModel):
+    """The likelihood ratios of a finding for one candidate, in
+    ``diagnostic.likelihood_ratios`` (``diagnosis.engine.update_differential``)."""
+
+    model_config = ConfigDict(extra="forbid", strict=True, frozen=True)
+
+    pos: float = Field(gt=0.0)
+    neg: float = Field(gt=0.0)
+
+
+class LikelihoodRatioLongPair(BaseModel):
+    """The likelihood ratios of a finding for one candidate, in the top-level
+    ``likelihood_ratios`` table."""
+
+    model_config = ConfigDict(extra="forbid", strict=True, frozen=True)
+
+    positive_lr: float = Field(gt=0.0, alias="positive_LR")
+    negative_lr: float = Field(gt=0.0, alias="negative_LR")
+
+
+def _only_note_is_text(value: dict[str, Any]) -> dict[str, Any]:
+    """A finding maps candidate diagnoses to their ratios; a text is a ``note``."""
+    texts = sorted(k for k, v in value.items() if isinstance(v, str) and k != "note")
+    if texts:
+        raise ValueError(f"only `note` is text; candidates {texts} need their likelihood ratios")
+    if not isinstance(value.get("note", ""), str):
+        raise ValueError("`note` is text")
+    return value
+
+
+FindingRatios = Annotated[dict[str, LikelihoodRatioPair | str], AfterValidator(_only_note_is_text)]
+FindingLongRatios = Annotated[dict[str, LikelihoodRatioLongPair | str], AfterValidator(_only_note_is_text)]
+
+ProgressionStep = Annotated[
+    tuple[Annotated[Probability, Strict()], IcdCode, Annotated[str, Strict()]], Field(strict=False)
+]
+"""``[threshold, ICD code, name]``: the code the working diagnosis is coded with
+once the candidate's probability reaches the threshold (a YAML list, hence the
+non-strict tuple of strict items)."""
+
+
+class DiagnosticBlock(BaseModel):
+    """``diagnostic``: how hard the diagnosis is (``simulator.daily_loop``), the
+    differential, the coding progression of the working diagnosis
+    (``simulator.inpatient``) and the likelihood ratios read in preference to
+    the top-level table."""
+
+    model_config = ConfigDict(extra="forbid", strict=True, frozen=True)
+
+    diagnostic_difficulty: Probability | None = None
+    differential: list[DifferentialCandidate] = []
+    # Not read: the code default applies (a separate issue decides whether to read it).
+    confirmation_threshold: Probability | None = None
+    diagnosis_progression: dict[str, list[ProgressionStep]] = {}
+    likelihood_ratios: dict[str, FindingRatios] = {}
+
+
+class ExpectedLabDistributions(BaseModel):
+    """``expected_lab_distributions``: the names of the key admission labs
+    (Issue #4483; the distributions are under ``planned:``)."""
+
+    model_config = ConfigDict(extra="forbid", strict=True, frozen=True)
+
+    admission: list[str] = []
+
+
 # --- medication_holds (Issue #4288, moved here by Issue #4491) ---
 
 
@@ -512,6 +678,10 @@ _BLOCKS: dict[str, TypeAdapter[Any]] = {
     "external_cause": TypeAdapter(ExternalCauseBlock),
     "secondary_diagnosis": TypeAdapter(list[WeightedCode]),
     "medication_holds": TypeAdapter(list[MedicationHoldSpec]),
+    "order_protocols": TypeAdapter(OrderProtocolsBlock),
+    "diagnostic": TypeAdapter(DiagnosticBlock),
+    "likelihood_ratios": TypeAdapter(dict[str, FindingLongRatios]),
+    "expected_lab_distributions": TypeAdapter(ExpectedLabDistributions),
 }
 """The protocol blocks :func:`validate_blocks` checks, by top-level key."""
 
