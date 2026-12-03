@@ -18,7 +18,17 @@ the operators it accepts, so the vocabularies keep the syntax they accept.
 
 This module holds the mechanism only. The vocabularies register themselves in
 their owner module (the complication risk factors in
-``complication_risk_conditions.py``); nothing here imports a domain module.
+``complication_risk_conditions.py``, the severity and archetype modifiers in
+``modifier_conditions.py``); nothing here imports a domain module.
+
+Two small vocabularies outside the disease protocols are evaluated by the
+module that owns their inputs (the device placement criteria in ``device``, the
+review-of-systems contradiction rules in ``document``). Their names are listed
+here as :data:`NAMED_CONDITIONS` with the owner module, the kind and the
+file/key that may write them (Issue #4490), so one registry holds every
+condition name a reference YAML may write; the owner's load-time check reads
+its allowed names through :func:`named_conditions`. The normative rules are
+``docs/design-guides/condition-vocabulary-spec.md``.
 """
 
 from __future__ import annotations
@@ -31,11 +41,16 @@ from functools import lru_cache
 from typing import Generic, NamedTuple, TypeVar
 
 __all__ = [
+    "DEVICE_PLACEMENT",
+    "NAMED_CONDITIONS",
     "PLANNED",
+    "ROS_CONTRADICTION",
     "Comparison",
+    "NamedCondition",
     "Predicate",
     "PredicateRegistry",
     "compare",
+    "named_conditions",
     "parse_comparison",
 ]
 
@@ -166,3 +181,51 @@ class PredicateRegistry(Generic[F]):
         return frozenset(
             name for name in self.exact_names() if (p := self.resolve(name)) is not None and p.kind == kind
         )
+
+
+# --- Condition names evaluated by their owner module (Issue #4490) ---
+
+
+@dataclass(frozen=True)
+class NamedCondition:
+    """A condition name a reference YAML outside the disease protocols may write.
+
+    ``owner`` is the module that evaluates it (and owns its inputs), ``kind``
+    what it reads, ``used_in`` the file and key path that may name it.
+    """
+
+    name: str
+    owner: str
+    kind: str
+    used_in: str
+
+
+DEVICE_PLACEMENT = "device/reference_data/devices.yaml: devices.<device>.placement_criteria[].any[]"
+"""The device placement criteria: a device is placed when one named condition of an ``any`` list holds."""
+
+ROS_CONTRADICTION = "document/reference_data/hpi_pertinent_negatives.yaml: <disease>[].contradicted_by[]"
+"""The review-of-systems contradiction rules: a pertinent negative is left out when one of its rules holds."""
+
+_DEVICE_OWNER = "clinosim.modules.device.engine"
+_ROS_OWNER = "clinosim.modules.document.narrative._ros_contradictions"
+
+NAMED_CONDITIONS: tuple[NamedCondition, ...] = (
+    NamedCondition("severity_moderate_plus", _DEVICE_OWNER, "severity", DEVICE_PLACEMENT),
+    NamedCondition("altered_consciousness", _DEVICE_OWNER, "vital_sign", DEVICE_PLACEMENT),
+    NamedCondition("hypoxia", _DEVICE_OWNER, "state_threshold", DEVICE_PLACEMENT),
+    NamedCondition("intubated", _DEVICE_OWNER, "procedure", DEVICE_PLACEMENT),
+    NamedCondition("high_respiratory_demand", _DEVICE_OWNER, "state_threshold", DEVICE_PLACEMENT),
+    NamedCondition("head_imaging_abnormal", _ROS_OWNER, "imaging", ROS_CONTRADICTION),
+    NamedCondition("consciousness_impaired", _ROS_OWNER, "vital_sign", ROS_CONTRADICTION),
+    NamedCondition("fever_present", _ROS_OWNER, "clinical_finding", ROS_CONTRADICTION),
+)
+"""Every condition name of the vocabularies that their owner module evaluates (Issue #4490)."""
+
+
+def named_conditions(used_in: str) -> frozenset[str]:
+    """The names :data:`NAMED_CONDITIONS` allows at ``used_in`` (:data:`DEVICE_PLACEMENT`,
+    :data:`ROS_CONTRADICTION`); a key no entry names raises ``KeyError``."""
+    names = frozenset(c.name for c in NAMED_CONDITIONS if c.used_in == used_in)
+    if not names:
+        raise KeyError(used_in)
+    return names

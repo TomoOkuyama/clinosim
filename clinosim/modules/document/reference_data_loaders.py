@@ -26,6 +26,7 @@ from typing import Annotated, Any, Literal, NamedTuple
 from pydantic import AfterValidator, BaseModel, ConfigDict, Field, RootModel, field_validator, model_validator
 
 from clinosim.datafiles import load_validated_yaml
+from clinosim.modules.clinical_course.predicates import ROS_CONTRADICTION, named_conditions
 from clinosim.modules.disease import known_disease_ids
 from clinosim.reference_data import load_reference_yaml
 
@@ -434,18 +435,17 @@ def _has_english(entry: dict[str, str]) -> dict[str, str]:
     return entry
 
 
-#: The record rules a negative can be ``contradicted_by`` (Issue #3391); the
-#: evaluators are ``narrative/_ros_contradictions.RULES`` (a unit test keeps
-#: the two in step).
-ROS_CONTRADICTION_RULES: frozenset[str] = frozenset(
-    {"head_imaging_abnormal", "consciousness_impaired", "fever_present"}
-)
-
-
 def _known_rules(rules: list[str]) -> list[str]:
-    unknown = sorted(set(rules) - ROS_CONTRADICTION_RULES)
+    """The record rules a negative can be ``contradicted_by`` (Issue #3391) are the
+    ROS-contradiction entries of the condition-name registry (Issue #4490); the
+    evaluators are ``narrative/_ros_contradictions.RULES`` (a unit test keeps the
+    two in step)."""
+    known = named_conditions(ROS_CONTRADICTION)
+    unknown = sorted(set(rules) - known)
     if unknown:
-        raise ValueError(f"unknown contradicted_by rule(s) {unknown}; known: {sorted(ROS_CONTRADICTION_RULES)}")
+        raise ValueError(
+            f"hpi_pertinent_negatives.yaml: unknown contradicted_by rule(s) {unknown}; known: {sorted(known)}"
+        )
     return rules
 
 

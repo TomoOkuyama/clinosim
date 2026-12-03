@@ -295,6 +295,13 @@ from clinosim.modules.clinical_course.complication_monitoring import (  # Issue 
   `planned` としての `ARCHETYPE_RESERVED_CONDITIONS`) のエントリ。
   `clinosim.modules.disease.severity` は modifier をこのモジュールで評価し、
   risk factor のレジストリは `PERSON_CONDITIONS` を再利用する。
+- **他モジュールが評価する条件名**
+  ([`predicates.py`](predicates.py)、Issue #4490): `NAMED_CONDITIONS` は
+  デバイスの留置条件 (`devices.yaml`、`device` が評価) と ROS の
+  `contradicted_by` 規則 (`hpi_pertinent_negatives.yaml`、`document` が評価)
+  を、所有者・種類・ファイルとキーとともに列挙する。両者の読み込み時の検査は
+  `named_conditions` で名前を読む。すべての条件語彙の規則は
+  `docs/design-guides/condition-vocabulary-spec.ja.md`。
 - **Load 時 validator** (`validate_course_archetypes`、
   `validate_archetype_modifiers`、`validate_complication_risk_factors`、
   `clinosim/modules/disease/protocol.py` から呼ばれる) は disease YAML
@@ -317,7 +324,7 @@ clinosim/modules/clinical_course/
   _archetype_modifiers.py            重症度 + 年齢 multiplier 定数 (Issue #637)
   _clinical_course_thresholds.py     残余 threshold 定数 (Issue #637)
   complication_risk_conditions.py   合併症 risk factor 語彙 + ComplicationContext (Issue #2093)
-  predicates.py                      条件語彙の名前付き述語レジストリ + 比較式パーサ (Issue #4488)
+  predicates.py                      条件語彙の名前付き述語レジストリ + 比較式パーサ (Issue #4488)、device / document が評価する名前 (Issue #4490)
   modifier_conditions.py             レジストリ上の severity modifier / archetype modifier 語彙 (Issue #4489)
   complications.py       合併症イベントスキーマヘルパー (simulator/ から移動, Issue #3991)
   complication_labels.py             complication_label: 合併症トークンの表示ラベル (Issue #3992)

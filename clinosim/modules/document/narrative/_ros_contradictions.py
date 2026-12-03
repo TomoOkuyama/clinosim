@@ -4,7 +4,9 @@
 ``contradicted_by``; a negative one of whose rules holds for the encounter is
 left out of the ROS ("no head strike" next to a head CT that shows a
 contusion). The rules are evaluated here; which negative uses which rule is
-data. History is a fact of the encounter, so every imaging study of the
+data. The rule names are the ROS-contradiction entries of the condition-name
+registry (``clinical_course/predicates.py::NAMED_CONDITIONS``, Issue #4490),
+which the YAML loader checks. History is a fact of the encounter, so every imaging study of the
 encounter counts, not only the reads signed before the note.
 """
 
@@ -13,6 +15,7 @@ from __future__ import annotations
 from collections.abc import Callable
 from typing import Any
 
+from clinosim.fired_counters import count
 from clinosim.modules._shared import get_attr_or_key as _o
 
 __all__ = ["RULES", "contradicted"]
@@ -84,5 +87,13 @@ RULES: dict[str, Callable[[Any], bool]] = {
 
 
 def contradicted(rules: tuple[str, ...], ctx: Any) -> bool:
-    """Whether any of ``rules`` holds for the encounter of ``ctx``."""
-    return any(RULES[r](ctx) for r in rules)
+    """Whether any of ``rules`` holds for the encounter of ``ctx`` (in order, stopping at the
+    first that holds). Fired counters ``ros.contradicted_by.<rule>`` (evaluated) and
+    ``.<rule>.holds`` (True)."""
+    for rule in rules:
+        holds = RULES[rule](ctx)
+        count(f"ros.contradicted_by.{rule}")
+        count(f"ros.contradicted_by.{rule}.holds", when=holds)
+        if holds:
+            return True
+    return False

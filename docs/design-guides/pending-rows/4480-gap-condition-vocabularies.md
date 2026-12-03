@@ -7,8 +7,8 @@ kind: row
 
 ## en
 
-| Condition vocabularies: the conditions of severity modifiers, archetype modifiers and complication risk factors are written in several vocabularies, and a name that no vocabulary knows evaluates to false without an error. Stage 3 replaces them with one registry of named predicates whose unknown names fail at load; its specification is written with Issue #4490. | no guard yet |
+| Condition vocabularies: the condition names of the reference YAMLs are one registry of named predicates whose unknown names fail at load, specified in [`condition-vocabulary-spec.md`](condition-vocabulary-spec.md) (Issue #4490); the thresholds behind named state conditions are still Python constants and the `planned` names still evaluate False (that specification's §6). | [`condition-vocabulary-spec.md`](condition-vocabulary-spec.md) §6 |
 
 ## ja
 
-| 条件の語彙: 重症度の修飾因子・アーキタイプの修飾因子・合併症の危険因子の条件は複数の語彙で書かれており、どの語彙も知らない名前はエラーにならず false と評価される。第 3 段階はこれらを、未知の名前を読み込み時に失敗させる名前付き述語の単一レジストリに置き換える。仕様は Issue #4490 で書く。 | ガードはまだ無い |
+| 条件の語彙: 参照 YAML の条件名は、未知の名前を読み込み時に失敗させる名前付き述語の単一レジストリで、[`condition-vocabulary-spec.ja.md`](condition-vocabulary-spec.ja.md) が規定する (Issue #4490)。名前付きの状態の条件の閾値はまだ Python の定数で、`planned` の名前はまだ false と評価される (同仕様の §6)。 | [`condition-vocabulary-spec.ja.md`](condition-vocabulary-spec.ja.md) §6 |

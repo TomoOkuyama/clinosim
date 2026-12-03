@@ -7,7 +7,8 @@ in this order:
 
 1. ``age_over_<N>`` / ``age_under_<N>``; ``severity_severe`` and
    :data:`SEVERITY_ALIASES`; ``female``; ``immobility`` and
-   ``immobility_days > <n>``;
+   ``immobility_days > <n>`` (``<N>`` / ``<n>`` a whole number, the name matched
+   in full, Issue #4490);
 2. ``<variable> <op> <number>`` (:data:`RISK_FACTOR_COMPARISON_VARS`,
    :data:`RISK_FACTOR_COMPARISON_OPS`) for ``delirium_susceptibility`` /
    ``dvt_susceptibility`` of the patient's profile, then for any canonical
@@ -28,6 +29,7 @@ file and the key path, so a typo can no longer silently disable a risk factor.
 
 from __future__ import annotations
 
+import re
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from types import SimpleNamespace
@@ -362,23 +364,36 @@ def _person_view(patient: Any) -> Any:
     )
 
 
+_AGE_OVER = re.compile(r"age_over_([0-9]+)")
+_AGE_UNDER = re.compile(r"age_under_([0-9]+)")
+_IMMOBILITY_DAYS = re.compile(r"immobility_days\s*>\s*([0-9]+)\s*")
+"""The name families with a number, matched in full (Issue #4490): a name that only
+starts like one (``age_over_x``, ``immobility_days >= 3``) is not of the family, so the
+loader rejects it instead of accepting a name that could only evaluate False."""
+
+
 def _age_over(name: str) -> RiskEvaluate | None:
-    if not name.startswith("age_over_"):
+    m = _AGE_OVER.fullmatch(name)
+    if m is None:
         return None
-    return lambda f: int(getattr(f.patient, "age", 0)) >= int(name.split("_")[-1])
+    threshold = int(m.group(1))
+    return lambda f: int(getattr(f.patient, "age", 0)) >= threshold
 
 
 def _age_under(name: str) -> RiskEvaluate | None:
-    if not name.startswith("age_under_"):
+    m = _AGE_UNDER.fullmatch(name)
+    if m is None:
         return None
-    return lambda f: int(getattr(f.patient, "age", 999)) < int(name.split("_")[-1])
+    threshold = int(m.group(1))
+    return lambda f: int(getattr(f.patient, "age", 999)) < threshold
 
 
 def _immobility_days(name: str) -> RiskEvaluate | None:
-    if not name.startswith("immobility_days"):
+    m = _IMMOBILITY_DAYS.fullmatch(name)
+    if m is None:
         return None
-    parts = name.split(">")
-    return lambda f: len(parts) == 2 and f.day > int(parts[1].strip())
+    days = int(m.group(1))
+    return lambda f: f.day > days
 
 
 def _comparison(name: str) -> Comparison | None:
