@@ -20,6 +20,7 @@ from clinosim.modules.clinical_course.modifier_conditions import (
     evaluate_person_condition,
 )
 from clinosim.modules.clinical_course.predicates import PLANNED
+from clinosim.modules.disease.protocol_blocks import SEVERITY_BLOCK, block_problems
 from clinosim.modules.disease.reference_ids import disease_yaml_path
 
 SEVERITY_CATEGORIES: tuple[str, str, str] = ("mild", "moderate", "severe")
@@ -140,32 +141,17 @@ def _validate_severity_block(
     """Fail-loud validation of a disease-YAML severity block at load time.
 
     Guards the silent-no-op class: a malformed distribution, a typo'd modifier
-    condition, a bad minimum, or a non-positive multiplier all raise rather than
-    silently degrading to a wrong-but-plausible severity draw. An unknown
-    condition names the file (``source``, default the disease's reference YAML)
-    and the key path ``severity.modifiers[i].condition``.
+    condition or key, a bad minimum, or a non-positive multiplier all raise
+    rather than silently degrading to a wrong-but-plausible severity draw. The
+    block is checked by the model ``protocol_blocks.SeverityBlock`` (Issue
+    #4492; ``extra="forbid"`` and strict types at every level); an error names
+    the file (``source``, default the disease's reference YAML) and the key
+    path, e.g. ``severity.modifiers[i].condition``. ``minimum_severity`` is a
+    top-level protocol field, checked here against the categories.
     """
-    dist = (severity or {}).get("distribution", {})
-    missing = [c for c in SEVERITY_CATEGORIES if c not in dist]
-    if missing:
-        raise ValueError(f"{disease_id}: severity.distribution missing {missing}")
-    vals = [float(dist[c]) for c in SEVERITY_CATEGORIES]
-    if any(v < 0 for v in vals):
-        raise ValueError(f"{disease_id}: negative severity.distribution weight {vals}")
-    if sum(vals) <= 0:
-        raise ValueError(f"{disease_id}: severity.distribution sums to 0")
+    problems = block_problems("severity", SEVERITY_BLOCK, severity or {})
+    if problems:
+        where = source or disease_yaml_path(disease_id).name
+        raise ValueError(f"{where}: " + "; ".join(problems))
     if minimum_severity is not None and minimum_severity not in SEVERITY_CATEGORIES:
         raise ValueError(f"{disease_id}: minimum_severity {minimum_severity!r} not a category")
-    for i, mod in enumerate(severity.get("modifiers", []) or []):
-        cond = mod.get("condition", "")
-        if SEVERITY_MODIFIER_PREDICATES.resolve(cond) is None:
-            where = source or disease_yaml_path(disease_id).name
-            raise ValueError(
-                f"{where}: severity.modifiers[{i}].condition: unknown severity modifier condition {cond!r} "
-                f"(register it in clinical_course/modifier_conditions.py, as planned when it cannot be "
-                f"evaluated yet)"
-            )
-        for cat in SEVERITY_CATEGORIES:
-            mult = mod.get(f"{cat}_multiplier")
-            if mult is not None and float(mult) <= 0:
-                raise ValueError(f"{disease_id}: non-positive {cat}_multiplier for {cond!r}")

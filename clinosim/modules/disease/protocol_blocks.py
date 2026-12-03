@@ -18,11 +18,21 @@ protocol never uses these defaults.
 
 from __future__ import annotations
 
-from typing import Annotated, Any, Literal
+from typing import Annotated, Any, Literal, get_args
 
-from pydantic import AfterValidator, BaseModel, ConfigDict, Field, TypeAdapter, ValidationError, model_validator
+from pydantic import (
+    AfterValidator,
+    BaseModel,
+    ConfigDict,
+    Field,
+    TypeAdapter,
+    ValidationError,
+    field_validator,
+    model_validator,
+)
 
 from clinosim.codes.icd10 import is_icd10_shaped
+from clinosim.modules.clinical_course.modifier_conditions import SEVERITY_MODIFIER_PREDICATES
 from clinosim.types.patient import ResumeWhen
 
 __all__ = [
@@ -33,6 +43,9 @@ __all__ = [
     "OutcomeBenchmarks",
     "ProcedureBlock",
     "ProcedureOverride",
+    "SEVERITY_BLOCK",
+    "SeverityBlock",
+    "SeverityModifier",
     "WeightedCode",
     "block_problems",
     "validate_blocks",
@@ -222,6 +235,62 @@ ExternalCauseBlock = Annotated[dict[str, list[WeightedCode]], AfterValidator(_co
 """``external_cause``: per country (lower-case code, the slot
 ``simulator.injury_coding.external_cause_code`` reads) the weighted
 external-cause codes of an injury admission."""
+
+
+# --- severity (Issue #4492) ---
+
+
+class SeverityModifier(BaseModel):
+    """One ``severity.modifiers`` entry: while the person condition holds
+    (a name of ``clinical_course.modifier_conditions.SEVERITY_MODIFIER_PREDICATES``),
+    the probability of each named category is multiplied
+    (``disease.severity._apply_modifiers``)."""
+
+    model_config = ConfigDict(extra="forbid", strict=True, frozen=True)
+
+    condition: str
+    mild_multiplier: float | None = Field(default=None, gt=0.0)
+    moderate_multiplier: float | None = Field(default=None, gt=0.0)
+    severe_multiplier: float | None = Field(default=None, gt=0.0)
+    note: str | None = None
+
+    @field_validator("condition")
+    @classmethod
+    def _registered(cls, condition: str) -> str:
+        if SEVERITY_MODIFIER_PREDICATES.resolve(condition) is None:
+            raise ValueError(
+                f"unknown severity modifier condition {condition!r} (register it in "
+                "clinical_course/modifier_conditions.py, as planned when it cannot be evaluated yet)"
+            )
+        return condition
+
+
+class SeverityBlock(BaseModel):
+    """``severity``: the weights of the three categories (all present, none
+    negative, a positive sum; ``disease.severity.sample_severity`` normalizes
+    them) and the condition-based modifiers."""
+
+    model_config = ConfigDict(extra="forbid", strict=True, frozen=True)
+
+    distribution: dict[Severity, float]
+    modifiers: list[SeverityModifier] = []
+
+    @field_validator("distribution")
+    @classmethod
+    def _three_weights(cls, distribution: dict[str, float]) -> dict[str, float]:
+        missing = [c for c in get_args(Severity) if c not in distribution]
+        if missing:
+            raise ValueError(f"missing {missing}")
+        weights = [float(distribution[c]) for c in get_args(Severity)]
+        if any(w < 0 for w in weights):
+            raise ValueError(f"negative weight {weights}")
+        if sum(weights) <= 0:
+            raise ValueError("sums to 0")
+        return distribution
+
+
+SEVERITY_BLOCK: TypeAdapter[SeverityBlock] = TypeAdapter(SeverityBlock)
+"""The severity check of ``disease.severity._validate_severity_block``."""
 
 
 # --- medication_holds (Issue #4288, moved here by Issue #4491) ---
