@@ -2537,6 +2537,96 @@
 <td><code>clinosim/modules/clinical_course/complication_entry.py</code>(<code>ComplicationEntry</code>、<code>validate_complication_entries</code>)、<code>clinosim/modules/disease/protocol.py::load_disease_protocol</code> から呼ぶ</td>
 <td><code>tests/unit/modules/clinical_course/test_complication_entry_model_4138.py</code></td>
 </tr>
+<tr>
+<td>疾患プロトコルの合併症ブロックは <code>cascade</code>、<code>onset_days_after_parent</code>、<code>note</code> キーを持たない (Issue #4155)。子の合併症は、自身の <code>parent_complication</code> が示す合併症が発生している間だけ、自身の <code>onset_day_range</code> の範囲で発生する。後続する合併症の名前、親からの日数、自由記述のメモはどのコードもモデル化していない臨床上の意図であり、planned の <code>detection</code> と並べて <code>planned.complications.&lt;name&gt;</code> の下に残す。planned の <code>cascade</code> はプロトコルが定義していない合併症を指してもよい (意図であって有効な参照ではない) ため、相互参照の検査は適用しない。<code>ComplicationEntry</code> は <code>extra="forbid"</code> を保つため、通常のブロックに書かれたこれらのキーは読み込み時にファイル名を示して失敗する。</td>
+<td><code>clinosim/modules/clinical_course/complication_entry.py</code> (<code>ComplicationEntry</code>); <code>clinosim/modules/clinical_course/engine.py</code> (<code>evaluate_complications</code>)</td>
+<td><code>tests/unit/modules/clinical_course/test_complication_cascade_planned_4155.py</code></td>
+</tr>
+<tr>
+<td>書かれたキーは、コードが読むか、<code>planned:</code> の下に置くかのどちらかである。参照 YAML にあってどのコードも読まないキーは、説明書きではなく誤りとして扱う。振る舞いのように見えて、実際には何も起こさないからである(modular-hooks 設計 §6.4)。disease と encounter のプロトコルのローダーは、まだ読まれていないキーをすべて報告し、この規則を導入する段階は、報告された各キーを次の行の判断で解決する。</td>
+<td>§2 の型付きモデルとそのローダー(<code>planned:</code> の報告は <code>clinosim/datafiles.py::planned_keys_report</code>、Issue #4482)</td>
+<td>保留: 強制するガードはまだ無い。未読キーのガードは、キーを解決する同じ段階の子 Issue が書く(META #4479)</td>
+</tr>
+<tr>
+<td>不活性なキー(書かれているが読み手が無い)は、項目ごとに次の 3 つの判断のどれかで解決する(modular-hooks 設計 §6.4)。(a) 実装する: 既存の状態から組み立てられる明確な臨床的意味がある場合。振る舞いが変わる変更であり、周辺分布を保つ。すなわち基準確率を複合乗数の期待値で再スケールし、出典が新しい周辺率を与えない限り疾患ごとのコホート全体の率を変えず、変更前後の率を示す。(b) 削除する: 読み手が無く、他のデータと重複するか、意味が定義されていない場合。キーは PR に列挙する。&copy; <code>planned:</code> に移す: 振る舞いは意図されているがモデル化されていない場合。実装すると新しい臨床ルールになり、それを定義する出典が無い項目はここに入れる。</td>
+<td>方針。disease と encounter のプロトコルのローダー</td>
+<td>保留: キーを解決する段階の各子 Issue のレビューで強制する。Issue #4482 のローダーの報告 (<code>planned_keys_report</code>) が、残りの数を見えるようにする</td>
+</tr>
+<tr>
+<td>モデルのフィールドは型を付け、開いたままにしない。Pydantic モデル (<code>BaseModel</code> から推移的に派生するクラス) のフィールドで、注釈に <code>Any</code>、<code>object</code>、または型引数のない <code>dict</code> / <code>list</code> を含むものは緩いフィールドであり、その数は増やしてはならない (Issue #4481、設計 6.5 節)。新しい自由形式のブロックは、まずネストしたモデル、<code>dict[str, X]</code>、<code>list[X]</code> で型を付ける。</td>
+<td>方針</td>
+<td><code>tests/unit/test_loose_fields.py</code> (<code>clinosim/</code> に対する名前変更に強いラチェット。<code>tests/unit/loose_fields.py</code> が AST で数え、<code>tests/unit/loose_fields_baseline.json</code> と比較する。ベースラインは合計と、内容キー付きの参考エントリ (キー = <code>loose_field</code> + 修飾クラス名 + フィールド名。モデルを移動してもキーは変わらない) を保持する。テストは合計が保存値を超えたときだけ失敗し、減少はベースラインを編集せず通る。保存値は <code>python -m tests.unit.loose_fields --write</code> で下げ、増やす方向は拒否され、機能変更の中では不要。新しい内容キーはテスト出力に報告される)</td>
+</tr>
+<tr>
+<td>疾患プロトコルと受診プロトコルはトップレベルに <code>planned:</code> ブロックを持てる。意図しているがまだモデル化されていない挙動のために書かれたデータを、モデル化後に置かれるパスのまま書く (例: <code>planned: {order_protocols: {trigger_orders: [...]}}</code>)。型付きモデルはその中身を何でも受け入れ (<code>planned: dict[str, Any]</code>、<code>model_dump()</code> には含めない)、ブロックの外の未知キーは従来どおり読み込みで失敗する。生成コードはこれを読まない。受診プロトコルのローダーはブロックを除いたプロトコルを返し、キー名を書くのは <code>clinosim/datafiles.py</code> だけである。葉のドット区切りパスをファイルごとに列挙し、設定ガードがその総数を出力する。</td>
+<td><code>clinosim/datafiles.py::planned_keys</code>, <code>planned_keys_report</code>, <code>without_planned</code>; <code>DiseaseProtocol.planned</code> (<code>clinosim/modules/disease/protocol.py</code>), <code>EncounterConditionProtocol.planned</code> (<code>clinosim/modules/encounter/protocol.py</code>)</td>
+<td><code>tests/unit/test_configuration_spec_guards.py::test_no_generator_reads_the_planned_block</code>, <code>::test_planned_keys_report</code>; <code>tests/unit/modules/disease/test_planned_block_4482.py</code>, <code>tests/unit/modules/encounter/test_planned_block_4482.py</code></td>
+</tr>
+<tr>
+<td>疾患プロトコルの <code>planned:</code> の外にあるトップレベルのブロックには、すべて読み手がある (Issue #4483)。疾患の発生率、季節変動、リスク乗数は <code>locale/&lt;cc&gt;/demographics.yaml</code> からのみ読むため、疾患 YAML は <code>incidence</code> ブロックを持たず、モデルはそれを拒否する。<code>outcome_benchmarks</code> は国ごとに <code>in_hospital_mortality</code> と <code>thirty_day_readmission</code> だけを持ち、<code>expected_lab_distributions</code> は <code>admission</code> (入院時の主要検査名のリスト) だけを持つ。読まれない意図 (主訴症状、薬物相互作用、検査値とバイタルの想定分布、その他のベンチマーク目標、ワクチンの予防効果、来院時刻のパターン) は <code>planned:</code> の下に残す。</td>
+<td><code>DiseaseProtocol</code> (<code>clinosim/modules/disease/protocol.py</code>)</td>
+<td><code>tests/unit/modules/disease/test_unread_top_level_blocks_4483.py</code>; <code>tests/unit/test_disease_yaml_key_coverage.py</code></td>
+</tr>
+<tr>
+<td>疾患プロトコルの <code>planned:</code> の外にあるオーダープロトコルの規則は、オーダーエンジンが発行するものだけである (Issue #4484)。<code>order_protocols</code> は <code>admission_orders</code> (<code>labs</code>、<code>imaging</code>、<code>supportive</code>) と <code>daily_monitoring</code> (<code>labs</code>) だけを持ち、経過アーキタイプは <code>triggers</code> を持たない。トリガーオーダー、自由記述の退院基準、その他のモニタリング項目と入院時項目、アーキタイプのトリガーは <code>planned.order_protocols</code> と <code>planned.course_archetypes.&lt;name&gt;.triggers</code> の下に残す。これらを実装することは疾患ごとの出典を伴う新しい臨床規則である。</td>
+<td><code>clinosim/modules/order/engine.py</code> (<code>place_admission_orders</code>、<code>place_daily_lab_orders</code>)</td>
+<td><code>tests/unit/modules/disease/test_unread_order_protocol_rules_4484.py</code>; <code>tests/unit/test_disease_yaml_key_coverage.py</code></td>
+</tr>
+<tr>
+<td>経過アーキタイプの <code>planned:</code> の外にある日ごとのステップは、日次ループが実行するものだけを持つ (Issue #4485)。<code>order_modifications.day_N</code> は <code>add_labs</code> と <code>add_imaging</code>、<code>treatment_modifications.day_N</code> は <code>start</code>、<code>stop</code>、<code>stop_action</code>、<code>complication_treatment</code> だけを持つ。その他の日ごとのキー (コンサルト、処置、アクション、メモ、輸液、輸血、調整、評価) は <code>planned.course_archetypes.&lt;name&gt;.&lt;section&gt;.day_N</code> の下に残す。日のキーはブロックが空でも読まれる (在院日数の下限、治療反応の開始日、±1 日のずれ) ため、キーがすべて planned に移った日は <code>day_N: {}</code> として残す。</td>
+<td><code>clinosim/simulator/daily_loop.py</code> (<code>_apply_archetype_modifications</code>); <code>clinosim/simulator/inpatient.py</code>; <code>clinosim/modules/clinical_course/engine.py</code></td>
+<td><code>tests/unit/modules/disease/test_unread_day_step_keys_4485.py</code></td>
+</tr>
+<tr>
+<td>疾患プロトコルの合併症ブロックは <code>detection</code> キーを持たない (Issue #4486)。合併症を明らかにする検査とその所見は、どのコードもモデル化していない臨床上の意図であるため、<code>planned.complications.&lt;name&gt;.detection</code> の下に残す。<code>complications:</code> はリストなので合併症の <code>name</code> をキーにする。ブロックがすでに <code>monitoring_labs</code> として採取する検査は重ねて書かない。<code>ComplicationEntry</code> は <code>extra="forbid"</code> を保つため、通常のブロックに書かれた <code>detection</code> は読み込み時にファイル名を示して失敗する。</td>
+<td><code>clinosim/modules/clinical_course/complication_entry.py</code> (<code>ComplicationEntry</code>)</td>
+<td><code>tests/unit/modules/clinical_course/test_complication_detection_planned_4486.py</code></td>
+</tr>
+<tr>
+<td>受診条件プロトコルの未読フィールド(Issue #4487)は、上の不活性キーの行の 3 つの判断に従う。<code>incidence_modifier</code> は削除した。全ファイルで 1.0 で、<code>probability</code> がすでに持つ ED 抽選重みへの中立な乗数だった。<code>sex_ratio_female</code>・<code>scenarios</code>・<code>followup_instructions</code>・<code>prescriptions</code>・<code>visit_duration_minutes</code> は、それを持っていたファイルで <code>planned:</code> の下に移した。読まれるフィールド(<code>probability</code>・<code>seasonal</code>・年齢ゲート・<code>treatment</code>・<code>discharge_prescriptions</code>・<code>follow_up</code>・<code>ed_stay_hours</code>)にその内容は無い。モデルに最後に残っていた緩いフィールド <code>admitted_with_inpatient_unit</code> は型付きブロック(<code>department</code> と、<code>mild</code> / <code>moderate</code> / <code>severe</code> の <code>severities</code>、<code>extra="forbid"</code>)にした。ED スロットは検証済みの生の dict を読み続ける。</td>
+<td><code>clinosim/modules/encounter/protocol.py::EncounterConditionProtocol</code>, <code>_AdmittedWithInpatientUnit</code></td>
+<td><code>tests/unit/modules/encounter/test_admitted_with_inpatient_unit_4487.py</code>, <code>tests/unit/test_disease_yaml_key_coverage.py</code></td>
+</tr>
+<tr>
+<td>disease プロトコルの入れ子ブロックは、読み込み時に他のすべての検査の後で <code>disease/protocol_blocks.py</code> のモデル (<code>extra="forbid"</code>、全階層で厳密な型) で検査する。エラーは問題ごとにファイルとキーのパスを名指す。検査はブロックを読むだけで、プロトコルはブロックを書かれた dict のまま、既定値を足さずに公開する (Issue #4491、設計 6.5 節)。識別用のブロック: <code>icd_codes</code> (ICD-10 の形のコード、variant の重みは 0 以上)、<code>target_los</code> と <code>outcome_benchmarks</code> (疾患 YAML の国スロット <code>country_slot(..., scheme="legacy_japan")</code> をキーとし、重症度は <code>mild</code> / <code>moderate</code> / <code>severe</code>、<code>min &lt;= mean &lt;= max</code>、率は [0, 1])、<code>procedure</code> (プロトコルの手術と <code>by_diagnosis</code> の上書きに共通の 1 つのモデル。手術なしは <code>none</code>)、<code>external_cause</code> (読み手が使う小文字の国コードをキーとする) と <code>secondary_diagnosis</code> (ICD の形のコードと 0 より大きい重み)、<code>medication_holds</code> (<code>MedicationHoldSpec</code>)。</td>
+<td><code>clinosim/modules/disease/protocol_blocks.py::validate_blocks</code>、<code>clinosim/modules/disease/protocol.py::load_disease_protocol</code> が最後に呼ぶ</td>
+<td><code>tests/unit/modules/disease/test_protocol_blocks_4491.py</code></td>
+</tr>
+<tr>
+<td>disease プロトコルの <code>severity</code> ブロックは、読み込み時にモデル <code>SeverityBlock</code> (<code>extra="forbid"</code>、全階層で厳密な型) で検査する。<code>distribution</code> はちょうど <code>mild</code>、<code>moderate</code>、<code>severe</code> の重み (負でなく、合計が正) を持ち、<code>modifiers</code> の各項目は重症度修飾子のレジストリが知る <code>condition</code>、0 より大きい任意の <code>&lt;category&gt;_multiplier</code>、任意の <code>note</code> を持つ。<code>severe_multipler</code> のような綴り誤りのキーはファイルとキーのパスを示して失敗する。<code>minimum_severity</code> は重症度カテゴリでなければならない (Issue #4492)。</td>
+<td><code>clinosim/modules/disease/protocol_blocks.py::SeverityBlock</code>、<code>clinosim/modules/disease/severity.py::_validate_severity_block</code> 経由で <code>load_disease_protocol</code> が呼ぶ</td>
+<td><code>tests/unit/modules/disease/test_protocol_blocks_4492.py</code>; <code>tests/unit/modules/disease/test_severity_validation.py</code></td>
+</tr>
+<tr>
+<td>disease プロトコルの <code>course_archetypes</code> と <code>archetype_modifiers</code> ブロックは、<code>DiseaseProtocol</code> 自身が <code>disease/protocol_blocks.py</code> のモデル (<code>extra="forbid"</code>、全階層で厳密な型) で検査する (構築したプロトコルはすべて検査され、読み込んだものも含む)。archetype は任意の <code>probability</code> ([0, 1]。重みは正規化されるので合計の規則はない)、<code>description</code>、<code>trajectory</code> (状態変数 -&gt; 0 以上の日 -&gt; 変化量)、<code>day_&lt;n&gt;</code> をキーとする <code>order_modifications</code> / <code>treatment_modifications</code> を持つ。オーダーの日ステップは <code>add_labs</code> / <code>add_imaging</code> を、治療の日ステップは <code>start</code> (疾患 YAML の国スロットか <code>all</code> をキーとする)、<code>stop</code>、<code>stop_action</code> (空でない <code>stop</code> と並ぶときだけ)、<code>complication_treatment</code> (ちょうど <code>complication</code> と空でない <code>actions</code> の一覧) を持ち、modifier は <code>condition</code>、<code>effect</code>、任意の <code>note</code> を持つ。エラーはファイルとキーのパスを名指す (Issue #4493)。trajectory の状態変数名、modifier の条件、effect が対象とする archetype 名は、同じ検証から呼ぶ <code>clinical_course.engine</code> の <code>validate_course_archetypes</code> と <code>validate_archetype_modifiers</code> が検査する。</td>
+<td><code>clinosim/modules/disease/protocol_blocks.py::validate_course_archetype_blocks</code>、<code>DiseaseProtocol</code> が呼ぶ</td>
+<td><code>tests/unit/modules/disease/test_protocol_blocks_4493.py</code></td>
+</tr>
+<tr>
+<td>disease プロトコルの <code>order_protocols</code>、<code>diagnostic</code>、トップレベルの <code>likelihood_ratios</code>、<code>expected_lab_distributions</code> ブロックは、読み込み時に <code>disease/protocol_blocks.py</code> のモデルで検査する (Issue #4494。テストスイートのキー許可リストを置き換える)。<code>order_protocols</code> は <code>admission_orders</code> (<code>labs</code>、<code>imaging</code>、<code>supportive</code>) と <code>daily_monitoring</code> (<code>labs</code>) を持つ。<code>diagnostic</code> は <code>diagnostic_difficulty</code>、<code>differential</code> (ICD の形のコードと [0, 1] の事前確率を持つ候補)、<code>confirmation_threshold</code>、<code>diagnosis_progression</code> (<code>[閾値, ICD コード, 名前]</code> の段階)、<code>likelihood_ratios</code> (候補ごとに 0 より大きい <code>pos</code> / <code>neg</code>) を持つ。トップレベルの表は候補ごとに 0 より大きい <code>positive_LR</code> / <code>negative_LR</code> と、所見ごとに任意の <code>note</code> を持つ。<code>expected_lab_distributions</code> は <code>admission</code> の検査名を持つ。尤度比の 2 つの置き場所はそのままモデル化する。どの階層でも未知のキーはファイルとキーのパスを示して失敗する。</td>
+<td><code>clinosim/modules/disease/protocol_blocks.py</code> (<code>OrderProtocolsBlock</code>、<code>DiagnosticBlock</code>、<code>ExpectedLabDistributions</code>)、<code>validate_blocks</code> 経由</td>
+<td><code>tests/unit/modules/disease/test_protocol_blocks_4494.py</code></td>
+</tr>
+<tr>
+<td>disease プロトコルの <code>drugs</code> ブロックは、読み込み時に <code>disease/protocol_blocks.py</code> のモデルで検査する (Issue #4495)。薬剤ブロックは項目の一覧か、疾患 YAML の国スロット (<code>japan</code> / <code>us</code>) をキーとする国別一覧と、ブロックの設定 <code>_indication_tag</code>、<code>continue_at_discharge</code>、<code>exclusive_classes</code>、<code>select</code> (<code>all</code> / <code>one_of</code>)、<code>indication</code>、<code>start_timing</code> からなるマップである。薬剤項目は読み手が使うキー (<code>drug_id</code>、<code>dose</code>、<code>route</code>、<code>frequency</code>、0 より大きい <code>duration_days</code>、<code>dose_text</code>、<code>instruction</code>、<code>eGFR_below_&lt;n&gt;</code> / <code>eGFR_&lt;low&gt;_&lt;high&gt;</code> をキーとする <code>renal_adjustment</code>、<code>home_dose: resume</code>、<code>start_dose</code>、<code>step_down</code>、<code>medication</code> / <code>procedure</code> の <code>type</code>、その他 <code>DrugEntry</code> に列挙したもの) を持つ。ブロックや項目の未知のキーはファイルとキーのパスを示して失敗する。キーをまたぐ薬剤の規則 (route と期間の既定値、step-down、退院時用量の形式、escalation の type、ローカライズ用量キーの綴り誤り、名前だけの薬剤、supportive の輸液の識別、route の語彙、JP コードの直書き) は <code>disease/protocol.py</code> の検証関数のままで、モデルより先に動き、それぞれのメッセージを保つ。<code>alternatives_by_indication</code> は国のスロットを <code>countries.country_slot(..., scheme="legacy_japan")</code> で読む。</td>
+<td><code>clinosim/modules/disease/protocol_blocks.py</code> (<code>DrugEntry</code>、<code>DrugBlockSettings</code>、<code>drugs_problems</code>)、<code>validate_blocks</code> 経由; <code>clinosim/modules/disease/protocol.py::alternatives_by_indication</code></td>
+<td><code>tests/unit/modules/disease/test_protocol_blocks_4495.py</code></td>
+</tr>
+<tr>
+<td>病院設定 (<code>clinosim/config/hospital_*.yaml</code>。同梱ファイルと <code>--hospital-config</code> で与えるファイル) は、すべての階層で <code>extra="forbid"</code> とし入れ子の map を型付けした 1 つの Pydantic モデルで、<code>load_validated_yaml</code> 経由で読み込み時に検証する。綴りの誤りや未知のキーはファイル名とキーを示して失敗する。病棟・定床・病床数・rollup の整合規則はモデルの validator である。ローダーは読み込んだ dict をそのまま返すので、読み手は変わらない (Issue #4496)。</td>
+<td><code>clinosim/modules/facility/hospital_config.py</code> (<code>HospitalConfig</code>)。<code>facility/hospital_state.py::load_hospital_operations</code> と <code>simulator/_setup.py::_load_hospital_ops</code> が読み込む</td>
+<td><code>tests/unit/test_configuration_spec_guards.py::test_hospital_config_yaml_has_a_model</code>、<code>::test_hospital_config_loaders_validate_through_the_model</code>、<code>tests/unit/modules/facility/test_hospital_config_model_4496.py</code></td>
+</tr>
+<tr>
+<td>Pydantic モデルが検証していないロケール YAML (<code>clinosim/locale/**</code>) はすべて、コミット済みの一覧 <code>tests/unit/unvalidated_locale_yamls.txt</code> に載せる。ガードはファイルごとに reference YAML と同じ規則 (そのファイルを名指しするコード単位が <code>load_validated_yaml</code>・<code>Model.model_validate</code>・<code>Model(**data)</code> でも検証している) で判定する。検証されていない新しいファイルはガードを落とし、一覧にあるファイルがモデルを得たら、同じ pull request で一覧から外す。一覧は縮む一方である (Issue #4497)。</td>
+<td><code>tests/unit/test_configuration_spec_guards.py::_unvalidated_locale_yamls</code></td>
+<td><code>tests/unit/test_configuration_spec_guards.py::test_unvalidated_locale_yamls_list_only_shrinks</code></td>
+</tr>
+<tr>
+<td>データ YAML は、値を読み取った出典を <code>metadata.sources</code> に書いてよい。これは <code>{id, kind, title, version?, read_on?, url?}</code> の省略可能なリストで、<code>kind</code> は guideline、label、statistic、paper、terminology、other のいずれか。これはファイル単位の出典であり、値単位のドット区切りパスでファイル内を指すことはしない(ファイルを再構成するとそのパスは黙って壊れるため)。<code>sources</code> を持つファイルは読み込み時に検証される(未知のキー、一覧にない kind、id または title の欠落、id の重複はファイル名を示して失敗する)。自由記述の <code>metadata.source</code> も引き続き受け付ける。ファイルが <code>sources</code> に移るのは、プルリクエストがその値を変更するときである(プルリクエストのテンプレートが、変更したすべての数値・コード・用量の出典を尋ねる)。</td>
+<td><code>clinosim/datafiles.py::DataSource</code>、<code>data_metadata</code>、<code>load_data_yaml</code></td>
+<td><code>tests/unit/test_data_yaml_conventions_2465.py::test_invalid_sources_fail_naming_the_file</code>、<code>::test_every_data_yaml_under_clinosim_has_valid_sources</code></td>
+</tr>
 </tbody>
 </table>
 <h2 id="3-共有の表">3. 共有の表<a class="headerlink" href="#3-共有の表" title="Permanent link">&para;</a></h2>
@@ -2569,6 +2659,26 @@
 <td><code>clinosim/modules/_shared.py</code></td>
 <td><a href="../determinism-and-rng-spec.ja/"><code>determinism-and-rng-spec.ja.md</code></a> §2</td>
 </tr>
+<tr>
+<td>コアのコードが読む疾患の臨床的な性質は、疾患 YAML の trait (<code>traits:</code>) とし、プロトコル (<code>DiseaseProtocol.traits</code>) か疾患 ID (<code>traits_of</code>) で読む。Python に疾患 ID の集合を書かない (modular-hooks 設計 §3.2、§8.1 のシナリオ &copy;)。ブロックは読み込み時に検査し (<code>extra="forbid"</code>、厳密な型)、未知の trait はファイルとキーを名指して失敗する。疾患プロトコルのない ID はすべての trait が既定値になる。trait は読まれるものであり、どのコードも読まないキーは <code>planned:</code> の下に置く。trait: <code>emergency_priority</code> (<code>Encounter.priority = "EM"</code>)、<code>critical_monitoring_days</code> (入院初期の 1-2 時間ごとのバイタルサイン)、<code>respiratory_monitoring</code> (持続 SpO2)、<code>neurological_hypoperfusion</code> (軽度の低灌流で意識レベルが下がる)、<code>oxygen_target</code> (<code>standard</code> / <code>hypercapnic_risk</code>: SpO2 88 % 未満で酸素開始、高流量マスクなし、酸素下の SpO2 上限 94 %、Issue #4500)、<code>admission_labs_from_pre_update_state</code> (入院日の検査値をその日の更新前の状態から導く。設計 §7.2 項目 3 で除く暫定措置、Issue #4500)。</td>
+<td><code>clinosim/modules/disease/traits.py</code> (<code>DiseaseTraits</code>、<code>validate_traits</code>、<code>traits_of</code>、<code>diseases_with_trait</code>)、<code>disease/acuity.py</code> (導出される <code>EMERGENCY_PRIORITY_DISEASES</code>、<code>CRITICAL_MONITORING_DISEASES</code>)</td>
+<td><code>tests/unit/modules/disease/test_disease_traits_4499.py</code>、<code>tests/unit/modules/disease/test_disease_traits_4500.py</code></td>
+</tr>
+<tr>
+<td>コアのコードは疾患 ID をコード中に書いた文字列と比較せず、疾患 ID の集合も持たない (modular-hooks 設計 §8.1 のシナリオ &copy;: 疾患の追加はデータだけで済む)。疾患ごとの選択は trait (上の行)、疾患プロトコルのブロック (<code>procedure.alternatives</code> の術式。選択ごとに <code>rng.random()</code> を 1 回引き、最後以外の選択肢が確率を書く。脳卒中の <code>sequela_code</code>)、または疾患 ID を並べたモジュールの参照 YAML (<code>progress_symptoms.yaml</code> の <code>withdrawal</code>、<code>cardiac_reports.yaml</code> の <code>acute_mi_diseases</code>) とする。残るものはガードの許可リストに理由とともに置く。</td>
+<td><code>clinosim/modules/procedure/engine.py::procedure_alternative</code>、<code>choose_by_probability</code>、<code>clinosim/modules/population/aging.py::_stroke_sequela_promotion</code>、<code>document/narrative/_progress_symptoms.py::progress_symptom_rules</code>、<code>imaging/cardiac_report.py::_is_acute_mi</code></td>
+<td><code>tests/unit/modules/disease/test_no_disease_id_branches.py</code>、<code>tests/unit/modules/disease/test_disease_id_branches_4501.py</code></td>
+</tr>
+<tr>
+<td>ある日の満年齢(誕生日補正済みの年数)は共通の補助関数だけで求める。どちらかの日付が不明なら <code>None</code> を返し、代替値(プロファイルの年齢、決めた既定値、0 への切り上げ)は呼び出し側で明示する。年齢 0 は実在の値なので、結果は <code>is None</code> で判定する。</td>
+<td><code>clinosim/age_bands.py</code>(<code>age_in_years</code>)</td>
+<td><code>tests/unit/test_age_in_years_4504.py</code>(<code>test_no_ad_hoc_completed_years_computation</code>)</td>
+</tr>
+<tr>
+<td>患者が小児である年齢の上限は <code>clinosim/config/pediatric_cutoff.yaml</code> の 1 つの値で、臨床上の「小児か」の判断 (参照範囲、体重ベースの用量、成長曲線のサンプリングと出力、小児の VTE 予防の gate、ベースライン SpO2 の抽選、小児の来院理由とワクチン、成人のみの OSA enricher) はすべて <code>age_bands.pediatric_upper_age_years()</code> / <code>pediatric_upper_age_months()</code> から読む。YAML の表は値を重ねて持たない (成長表は読み込み時にこの値と照合する)。法的な成人年齢 (<code>LEGAL_ADULT_AGE</code>)、婚姻状況・保険の被保険者の年齢、アレルギー疫学の年齢、スケジュールごとの年齢帯、eval の妥当性上限、18 前後のほかの年齢は別概念で、ここからは読まない。</td>
+<td><code>clinosim/age_bands.py</code> (<code>pediatric_upper_age_years</code>)</td>
+<td><code>tests/unit/age_bands/test_pediatric_cutoff_4505.py</code> (<code>test_no_literal_pediatric_cutoff_outside_the_shared_config</code>)</td>
+</tr>
 </tbody>
 </table>
 <h2 id="4-定数">4. 定数<a class="headerlink" href="#4-定数" title="Permanent link">&para;</a></h2>
@@ -2585,6 +2695,11 @@
 <td>定数の置き場所は 3 層で決める(modular-hooks 設計 §6.1。本行は第 1・第 2 層、第 3 層は次の行)。第 1 層、Python の <code>_&lt;topic&gt;_thresholds.py</code>: 1 つの式、または潜在状態モデルの係数と区切り値、および RNG の salt。それぞれ名前付き・説明付きの定数とし、出典を付ける(例: 潜在状態の区切り値 <code>clinosim/modules/physiology/_state_coupling_thresholds.py::VOLUME_HYPOVOLEMIA_THRESHOLD</code>、RNG の salt <code>clinosim/modules/metabolic/engine.py::_OSA_SALT</code>)。第 2 層、出典付きの YAML: 臨床医・疫学者・病院が調整する値、またはガイドライン・添付文書・統計が示す値。用量、測定値のカットオフ、年齢階層、重症度別の表、時刻のルーチン、退院基準、率、オーダーセット(例: <code>clinosim/modules/drug_safety/reference_data/hyperkalemia_response.yaml</code> の <code>treat_threshold_mmol_l</code>。<code>metadata.source</code> がガイドラインを引く)。領域の識別子(疾患・薬剤・検査・年齢区分・国)をキーとする表は YAML に置く。コードに名前の無い臨床リテラルを書かない。</td>
 <td>方針</td>
 <td><a href="../documentation-and-code-quality-policy.ja/"><code>documentation-and-code-quality-policy.ja.md</code></a> §5.1、<code>tests/unit/test_code_data_separation_3137.py</code>(改名・移動に強いラチェット。<code>clinosim/</code> 配下で、国・言語の分岐 — <code>is_jp</code> / <code>is_us</code> / <code>uses_jp_clins_profile</code> の呼び出しと <code>"JP"</code> / <code>"US"</code> / <code>"ja"</code> / <code>"en"</code> との比較 — と、<code>_&lt;topic&gt;_thresholds.py</code> / <code>_&lt;topic&gt;_defaults.py</code> 以外の比較に書かれた自明でない数値リテラルを、<code>tests/unit/code_data_separation.py</code> が AST で数え、<code>tests/unit/code_data_separation_baseline.json</code> と照合する。記録には規則ごとの合計と、参考情報としての内容キー付きの項目一覧(キー = 規則 + モジュールパスを除く囲みの修飾名 + 正規化したノードのテキスト)を持つ。テストが失敗するのは、規則の合計が記録した合計を超えたときだけである。移動は増加ではない: 移動・改名したファイルは同じキーを保つ。減った場合は記録を編集せずに通り、記録した合計は 1 つのコマンド <code>python -m tests.unit.code_data_separation --write</code> で下げる(このコマンドは合計を上げず、機能の変更の中で実行する必要はない)。新しい内容キーはテスト出力に報告されるので、差し引きゼロの入れ替えもレビュアーに見える)</td>
+</tr>
+<tr>
+<td>配置規則の第 3 層(上の行が第 1・第 2 層): YAML キーの fallback 既定値は <code>_&lt;topic&gt;_defaults.py</code> かモデルの既定値のどちらか一方に置き、両方には置かず、読む側で <code>.get(key, default)</code> として繰り返さない。値が互いに食い違えないようにするためである(例: <code>clinosim/modules/observation/_variability_defaults.py</code> の <code>DEFAULT_BIOLOGICAL_CV</code>。検査が分析物ごとの表 <code>reference_data/lab_constants.yaml</code> に無いときの最終的な値)。</td>
+<td>方針</td>
+<td><a href="../documentation-and-code-quality-policy.ja/"><code>documentation-and-code-quality-policy.ja.md</code></a> §5.1。自動のガードは未整備(§5)</td>
 </tr>
 </tbody>
 </table>
@@ -2604,6 +2719,18 @@
 <tr>
 <td>キャッシュ付きローダーの戻り値を書き換えない(§2)。</td>
 <td>レビュー</td>
+</tr>
+<tr>
+<td>条件の語彙: 参照 YAML の条件名は、未知の名前を読み込み時に失敗させる名前付き述語の単一レジストリで、<a href="../condition-vocabulary-spec.ja/"><code>condition-vocabulary-spec.ja.md</code></a> が規定する (Issue #4490)。名前付きの状態の条件の閾値はまだ Python の定数で、<code>planned</code> の名前はまだ false と評価される (同仕様の §6)。</td>
+<td><a href="../condition-vocabulary-spec.ja/"><code>condition-vocabulary-spec.ja.md</code></a> §6</td>
+</tr>
+<tr>
+<td>緩いフィールド: YAML モデルの <code>Any</code>・素の <code>dict</code> / <code>list</code>・<code>object</code> 型のフィールドはどんな形でも受け入れるため、綴りの誤りや構造の変更を読み込み時に捕まえられない。緩いフィールドの ratchet(§2、Issue #4481)が数の増加を止め、disease プロトコルはブロックごとに型付けしている(Issue #4491 から #4495)。まだ緩いフィールドは捕まえられない。</td>
+<td><code>tests/unit/test_loose_fields.py</code>(数は増やせない。型付けを強制はしない)</td>
+</tr>
+<tr>
+<td>未読のキー: どのコードも読まない、書かれたキー(§2)。Issue #4482 のローダーの報告 (<code>planned_keys_report</code>) は <code>planned:</code> の下のキーを列挙する。その外にあって誰も読まないキーはまだ報告されないため、数えるのは段階のチェックポイントでの手作業になる(META #4479)。</td>
+<td>ガードはまだ無い</td>
 </tr>
 </tbody>
 </table>

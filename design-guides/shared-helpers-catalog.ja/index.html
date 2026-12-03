@@ -2706,6 +2706,38 @@
 <td><code>clinosim/modules/clinical_course/complication_entry.py</code> <code>validate_complication_entries(disease_id, entries)</code> / <code>ComplicationEntry</code></td>
 <td>disease プロトコルの合併症ブロックの形の検査 (未知のキー・型の誤り・<code>null</code> 値はファイルとキーのパスを示して失敗)。entries は読むだけなので、キーの順序と無いキーは保たれる。</td>
 </tr>
+<tr>
+<td><code>clinosim/datafiles.py</code> <code>planned_keys(data)</code>, <code>planned_keys_report(paths)</code></td>
+<td>プロトコルの <code>planned:</code> ブロック (意図しているが未モデル化のデータ) の葉のドット区切りパス。読み込んだ 1 ファイル分、またはファイルの一覧についてファイルごと。</td>
+</tr>
+<tr>
+<td><code>clinosim/datafiles.py</code> <code>without_planned(data)</code></td>
+<td>プロトコルの生の内容を生成コードに渡すローダーは、これで <code>planned:</code> ブロックを除き、生成コードがそのブロックを読まないようにする。</td>
+</tr>
+<tr>
+<td><code>clinosim/modules/clinical_course/predicates.py</code> <code>PredicateRegistry</code> / <code>Predicate(name, kind, evaluate)</code> / <code>parse_comparison(text, *, allowed_vars, allowed_ops)</code> / <code>PLANNED</code>; <code>clinosim/modules/clinical_course/engine.py</code> <code>RISK_FACTOR_PREDICATES</code> / <code>planned_risk_factor_report()</code></td>
+<td>disease プロトコルの条件語彙を、名前付き述語の順序付きレジストリ 1 つとして扱う (完全一致の名前と <code>age_over_&lt;N&gt;</code> のような名前の族。名前を知っている最初の段が勝つ)。<code>&lt;変数&gt; &lt;演算子&gt; &lt;数値&gt;</code> 形式のパーサは 1 つで、語彙が受け付ける変数パターンと演算子を渡す。受け付けるが常に False の名前は <code>planned</code> として登録し、レポートに列挙する。最初に載せた語彙は合併症の risk factor で、未知の名前はファイルと <code>complications[i].risk_factors[j].condition</code> を示してロード時に失敗する (Issue #4488)。</td>
+</tr>
+<tr>
+<td><code>clinosim/modules/clinical_course/modifier_conditions.py</code> <code>SEVERITY_MODIFIER_PREDICATES</code> / <code>ARCHETYPE_MODIFIER_PREDICATES</code> / <code>PERSON_CONDITIONS</code> / <code>evaluate_person_condition(condition, person)</code></td>
+<td>disease プロトコルの severity modifier と archetype modifier の条件語彙を名前付き述語レジストリに載せたもの。患者レベルの名前 (年齢閾値・BMI・喫煙・併存疾患数・患者 value set) は severity modifier・archetype modifier・合併症 risk factor が共有する 1 つの表。まだ評価できないシナリオ名と未モデル化変数の比較式は <code>planned</code>。未知の名前はファイルと <code>severity.modifiers[i].condition</code> または <code>archetype_modifiers[i].condition</code> を示してロード時に失敗する。<code>disease.severity.evaluate_condition</code> はここに委譲する (Issue #4489)。</td>
+</tr>
+<tr>
+<td><code>clinosim/modules/clinical_course/predicates.py</code> <code>NAMED_CONDITIONS</code> / <code>NamedCondition(name, owner, kind, used_in)</code> / <code>named_conditions(used_in)</code> / <code>DEVICE_PLACEMENT</code> / <code>ROS_CONTRADICTION</code></td>
+<td>入力を持つモジュールが評価する語彙 (<code>devices.yaml</code> のデバイス留置条件、<code>hpi_pertinent_negatives.yaml</code> の <code>contradicted_by</code> 規則) の条件名を、所有者・種類・その名前を書けるファイルとキーとともに名前付き述語レジストリに載せたもの。<code>device</code> (<code>INDICATION_TOKENS</code>) と <code>document</code> の読み込み時の検査は、許可する名前をここから読む。すべての条件語彙の規則は <code>docs/design-guides/condition-vocabulary-spec.ja.md</code> (Issue #4490)。</td>
+</tr>
+<tr>
+<td><code>clinosim/modules/disease/protocol_blocks.py</code> <code>validate_blocks(disease_id, data, source=...)</code> / <code>block_problems(block, adapter, value)</code></td>
+<td>disease プロトコルの入れ子ブロックの形の検査 (どの深さでも未知のキー・型の誤りはファイルとキーのパスを示して失敗)。ブロックは読むだけなので、キーの順序と無いキーは保たれる。</td>
+</tr>
+<tr>
+<td><code>clinosim/age_bands.py</code> <code>age_in_years(dob, at)</code></td>
+<td>ある日の満年齢 (<code>date</code>、<code>datetime</code>、ISO 文字列)。どちらかの日付が不明なら <code>None</code>、誕生前は負。「ある日の年齢」の唯一の入口で、代替値と切り上げは呼び出し側が持つ (Issue #4504)。</td>
+</tr>
+<tr>
+<td><code>clinosim/age_bands.py</code> <code>pediatric_upper_age_years()</code> / <code>pediatric_upper_age_months()</code></td>
+<td>小児の上限年齢の唯一の値で、<code>clinosim/config/pediatric_cutoff.yaml</code> (18 歳) から読む。小児はこの値より厳密に下。臨床上の「小児か」の判断はすべてこれを読み、法的な成人年齢や 18 前後のほかの年齢は別概念 (Issue #4505)。</td>
+</tr>
 </tbody>
 </table>
 <h2 id="3-国と言語の判定">3. 国と言語の判定<a class="headerlink" href="#3-国と言語の判定" title="Permanent link">&para;</a></h2>
@@ -3318,6 +3350,22 @@
 <td><code>clinosim/modules/order/step_down.py</code> <code>continue_parenteral_while_nil_by_mouth</code></td>
 <td>その日の MAR の前に、経口薬の投与時刻に患者が絶飲食であれば経口への切り替えの注射薬を投与する (Issue #4466): 切り替えを翌日に移すか、次の経口投与まで注射薬を再び投与する (<code>RESUMED_ORDER_ID_INFIX</code>)。</td>
 </tr>
+<tr>
+<td><code>clinosim/modules/observation/findings.py</code> <code>has_finding(name, value, *, age_months=None)</code> / <code>finding_threshold(name, *, age_months=None)</code> / <code>exit_threshold(name)</code> / <code>clinical_finding(name)</code> / <code>child_low_bound(child, edge)</code></td>
+<td>バイタルの測定値が <code>observation/reference_data/clinical_findings.yaml</code> の名前つきの臨床所見 (発熱、頻脈、SpO2 低下など) に当たるか、その年齢に適用する閾値、経過の記述が所見を解除する値 (Issue #4502)。バイタルを独自の数値と比較しない。</td>
+</tr>
+<tr>
+<td><code>clinosim/modules/order/dose_text.py</code> <code>parse_strength(text, *, variant)</code> / <code>rewrite_dose(text, replacement, *, variant)</code> / <code>StrengthVariant</code></td>
+<td>用量テキストの最初の強度 ("600mg"、"4.5g"、"875/125mg"、"80-125 mL/h") を名前付き変種で読み取る、またはそれを置き換えたテキストを返す。強度パターンを書く唯一の場所 (Issue #4507)。</td>
+</tr>
+<tr>
+<td><code>clinosim/modules/order/frequency.py</code> <code>is_as_needed_frequency</code>, <code>frequency_in_text</code>, <code>resolve_timing_repeat</code></td>
+<td>頻度ラベルが頓用か、用量文が述べる頻度、ラベルの頻度 (simulator・narrative・FHIR アダプターが共通に読む。FHIR アダプターは Timing を組み立てるだけ)。</td>
+</tr>
+<tr>
+<td><code>clinosim/modules/order/dose_text.py</code> <code>parse_route(text, *, variant)</code> / <code>RouteVariant</code> / <code>split_loading_dose(dose_str)</code> / <code>first_phase(text)</code> / <code>stated_course_days(text)</code></td>
+<td>用量テキストの投与経路を名前付き語彙で読む (大文字化)、「X loading, then Y」の負荷量と維持レジメン、「x<N> days, then ...」の第 1 相、テキストが示す投与期間 (Issue #4509)。</td>
+</tr>
 </tbody>
 </table>
 <h2 id="8-fhir-の組み立て-layer-4">8. FHIR の組み立て (Layer 4)<a class="headerlink" href="#8-fhir-の組み立て-layer-4" title="Permanent link">&para;</a></h2>
@@ -3505,6 +3553,10 @@
 <tr>
 <td><code>clinosim/modules/order/mar_schedule.py</code> <code>anchored_dose_times(order, day, admission_time, interval_hours, *, first_dose_at=None)</code></td>
 <td>オーダーの開始時の初回投与 (<code>first_dose_at_start</code>) に続く投与の、ある入院日の予定時刻: 初回投与に投与間隔の倍数を足した時刻で、初回投与の時刻を保つ。それ以外のオーダーは <code>None</code> (Issue #4440)。</td>
+</tr>
+<tr>
+<td><code>clinosim/modules/document/narrative/_state_change.py</code> <code>Transition</code> / <code>classify_transition(prev, cur, rule)</code></td>
+<td>2 時点の間の経過の語 (新規、持続、改善、増悪、消失、不変など) を名前つきの規則 (<code>FindingCourseRule</code>、<code>LabFlagTrendRule</code>、<code>LabMeaningfulChangeRule</code>、<code>RespiratoryDirectionRule</code>) で選ぶ (Issue #4503)。語を文字列リテラルで書いたり、独自に判定したりしない。</td>
 </tr>
 </tbody>
 </table>

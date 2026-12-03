@@ -2639,6 +2639,11 @@
 <td><code>modules/document/engine.py::_clinical_impression_records</code></td>
 <td><code>tests/unit/modules/document/test_open_stay_impression_in_progress_4388.py</code>、コーパスシナリオ <code>790_open_stay_course_cut</code> と <code>880_open_stay_icu_cut</code></td>
 </tr>
+<tr>
+<td>終了 (<code>abatementDateTime</code>) がスナップショット日より後の Condition は、スナップショット時点の姿で出力する (Issue #4477、AD-32): <code>active</code> とし、<code>abatementDateTime</code> を持たず、削除しない。終了は事象ではないので Condition を削除する理由にならない。したがってスナップショット時点で継続中の入院の診断 Condition は、それへの参照 (Encounter、ClinicalImpression <code>problem</code>、Procedure、MedicationRequest) とともに出力に残る。発症または記録がスナップショット日より後の Condition は従来どおり削除し、削除された Condition を指す <code>ClinicalImpression.problem</code> は、カットオフが除去する他の参照と同様に除去する。</td>
+<td><code>fhir_r4/builder.py</code> (<code>_reconcile_conditions_at_snapshot</code>、続いて <code>_drop_entries_after_snapshot</code>)</td>
+<td><code>tests/unit/output/test_snapshot_open_stay_condition_4477.py</code></td>
+</tr>
 </tbody>
 </table>
 <h2 id="4-fhir-の仕上げ">4. FHIR の仕上げ<a class="headerlink" href="#4-fhir-の仕上げ" title="Permanent link">&para;</a></h2>

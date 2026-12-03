@@ -2639,6 +2639,11 @@
 <td><code>modules/document/engine.py::_clinical_impression_records</code></td>
 <td><code>tests/unit/modules/document/test_open_stay_impression_in_progress_4388.py</code>, corpus scenarios <code>790_open_stay_course_cut</code> and <code>880_open_stay_icu_cut</code></td>
 </tr>
+<tr>
+<td>A Condition whose end (<code>abatementDateTime</code>) is after the snapshot day is exported as it stood at the snapshot (Issue #4477, AD-32): <code>active</code>, with no <code>abatementDateTime</code>, and kept; the end is not an event, so it does not drop the Condition. An encounter diagnosis of a stay still open at the snapshot therefore stays in the export with every reference to it (Encounter, ClinicalImpression <code>problem</code>, Procedure, MedicationRequest). A Condition whose onset or recording is after the snapshot day is still dropped, and a <code>ClinicalImpression.problem</code> pointing at a dropped Condition is removed with the other references the cutoff scrubs.</td>
+<td><code>fhir_r4/builder.py</code> (<code>_reconcile_conditions_at_snapshot</code>, then <code>_drop_entries_after_snapshot</code>)</td>
+<td><code>tests/unit/output/test_snapshot_open_stay_condition_4477.py</code></td>
+</tr>
 </tbody>
 </table>
 <h2 id="4-fhir-finishing">4. FHIR finishing<a class="headerlink" href="#4-fhir-finishing" title="Permanent link">&para;</a></h2>

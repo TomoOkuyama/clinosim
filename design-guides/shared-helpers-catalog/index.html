@@ -2861,6 +2861,38 @@
 <td><code>clinosim/modules/clinical_course/complication_entry.py</code> <code>validate_complication_entries(disease_id, entries)</code> / <code>ComplicationEntry</code></td>
 <td>The shape check of a disease protocol's complication blocks (unknown keys, wrong types and <code>null</code> values fail, naming the file and key path); the entries are only read, so key order and absent keys are kept.</td>
 </tr>
+<tr>
+<td><code>clinosim/datafiles.py</code> <code>planned_keys(data)</code>, <code>planned_keys_report(paths)</code></td>
+<td>The dotted paths of the leaves under a protocol's <code>planned:</code> block (intended-but-unmodelled data), for one loaded file or per file of a list.</td>
+</tr>
+<tr>
+<td><code>clinosim/datafiles.py</code> <code>without_planned(data)</code></td>
+<td>A loader that hands a protocol's raw content to generation drops the <code>planned:</code> block with it, so no generator reads that block.</td>
+</tr>
+<tr>
+<td><code>clinosim/modules/clinical_course/predicates.py</code> <code>PredicateRegistry</code> / <code>Predicate(name, kind, evaluate)</code> / <code>parse_comparison(text, *, allowed_vars, allowed_ops)</code> / <code>PLANNED</code>; <code>clinosim/modules/clinical_course/engine.py</code> <code>RISK_FACTOR_PREDICATES</code> / <code>planned_risk_factor_report()</code></td>
+<td>A condition vocabulary of the disease protocols as one ordered registry of named predicates (exact names and name families such as <code>age_over_&lt;N&gt;</code>; the first step that knows a name wins), one parser for the <code>&lt;variable&gt; &lt;operator&gt; &lt;number&gt;</code> form with the variable pattern and operators the vocabulary accepts, and <code>planned</code> entries for names that are accepted but always False (listed by the report). The complication risk factors are the first vocabulary on it; an unknown name fails at load naming the file and <code>complications[i].risk_factors[j].condition</code> (Issue #4488).</td>
+</tr>
+<tr>
+<td><code>clinosim/modules/clinical_course/modifier_conditions.py</code> <code>SEVERITY_MODIFIER_PREDICATES</code> / <code>ARCHETYPE_MODIFIER_PREDICATES</code> / <code>PERSON_CONDITIONS</code> / <code>evaluate_person_condition(condition, person)</code></td>
+<td>The severity-modifier and archetype-modifier condition vocabularies of the disease protocols on the named-predicate registry: the patient-level names (age thresholds, BMI, smoking, comorbidity count, patient value sets) are one table shared by the severity modifiers, the archetype modifiers and the complication risk factors; the scenario names that cannot be evaluated yet and comparisons on unmodelled variables are <code>planned</code>; an unknown name fails at load naming the file and <code>severity.modifiers[i].condition</code> or <code>archetype_modifiers[i].condition</code>. <code>disease.severity.evaluate_condition</code> delegates here (Issue #4489).</td>
+</tr>
+<tr>
+<td><code>clinosim/modules/clinical_course/predicates.py</code> <code>NAMED_CONDITIONS</code> / <code>NamedCondition(name, owner, kind, used_in)</code> / <code>named_conditions(used_in)</code> / <code>DEVICE_PLACEMENT</code> / <code>ROS_CONTRADICTION</code></td>
+<td>The condition names of the vocabularies evaluated by the module that owns their inputs (the device placement criteria of <code>devices.yaml</code>, the <code>contradicted_by</code> rules of <code>hpi_pertinent_negatives.yaml</code>) in the named-predicate registry, with their owner, kind and the file/key that may write them; the load checks of <code>device</code> (<code>INDICATION_TOKENS</code>) and <code>document</code> read their allowed names here. The rules of every condition vocabulary are <code>docs/design-guides/condition-vocabulary-spec.md</code> (Issue #4490).</td>
+</tr>
+<tr>
+<td><code>clinosim/modules/disease/protocol_blocks.py</code> <code>validate_blocks(disease_id, data, source=...)</code> / <code>block_problems(block, adapter, value)</code></td>
+<td>The shape check of the nested blocks of a disease protocol (unknown keys and wrong types fail at any depth, naming the file and key path); the blocks are only read, so key order and absent keys are kept.</td>
+</tr>
+<tr>
+<td><code>clinosim/age_bands.py</code> <code>age_in_years(dob, at)</code></td>
+<td>Completed years of age on a date (<code>date</code>, <code>datetime</code> or ISO string); <code>None</code> when either date is unknown, negative before birth. The one entry point for "age on a date"; callers keep their own fallback and clamping (Issue #4504).</td>
+</tr>
+<tr>
+<td><code>clinosim/age_bands.py</code> <code>pediatric_upper_age_years()</code> / <code>pediatric_upper_age_months()</code></td>
+<td>The one pediatric cut-off, read from <code>clinosim/config/pediatric_cutoff.yaml</code> (18 years): a child is strictly below it. Every clinical "is a child" decision reads it; legal adulthood and the other ages near 18 are separate (Issue #4505).</td>
+</tr>
 </tbody>
 </table>
 <h2 id="3-country-and-language-decisions">3. Country and language decisions<a class="headerlink" href="#3-country-and-language-decisions" title="Permanent link">&para;</a></h2>
@@ -3473,6 +3505,22 @@
 <td><code>clinosim/modules/order/step_down.py</code> <code>continue_parenteral_while_nil_by_mouth</code></td>
 <td>Before a day's MAR, the parenteral drug of an oral step-down is given while the patient is nil by mouth at the oral drug's dose time (Issue #4466): the switch moves to the next day, or the parenteral drug is given again until the next oral dose (<code>RESUMED_ORDER_ID_INFIX</code>).</td>
 </tr>
+<tr>
+<td><code>clinosim/modules/observation/findings.py</code> <code>has_finding(name, value, *, age_months=None)</code> / <code>finding_threshold(name, *, age_months=None)</code> / <code>exit_threshold(name)</code> / <code>clinical_finding(name)</code> / <code>child_low_bound(child, edge)</code></td>
+<td>Whether a vital-sign reading is a named clinical finding (fever, tachycardia, low SpO2, ...) of <code>observation/reference_data/clinical_findings.yaml</code>, the cut-off that applies at the age, and the value at which a course statement leaves it (Issue #4502); never compare a vital with a number of your own.</td>
+</tr>
+<tr>
+<td><code>clinosim/modules/order/dose_text.py</code> <code>parse_strength(text, *, variant)</code> / <code>rewrite_dose(text, replacement, *, variant)</code> / <code>StrengthVariant</code></td>
+<td>The first strength of a dose text ("600mg", "4.5g", "875/125mg", "80-125 mL/h") by a named variant, or the text with it replaced. The only place a strength pattern is written (Issue #4507).</td>
+</tr>
+<tr>
+<td><code>clinosim/modules/order/frequency.py</code> <code>is_as_needed_frequency</code>, <code>frequency_in_text</code>, <code>resolve_timing_repeat</code></td>
+<td>Whether a frequency label is as-needed, the frequency a dose text states, and the cadence of a label (the simulator, the narrative and the FHIR adapter all read these; the FHIR adapter only builds the Timing).</td>
+</tr>
+<tr>
+<td><code>clinosim/modules/order/dose_text.py</code> <code>parse_route(text, *, variant)</code> / <code>RouteVariant</code> / <code>split_loading_dose(dose_str)</code> / <code>first_phase(text)</code> / <code>stated_course_days(text)</code></td>
+<td>The route of a dose text by a named vocabulary (upper-cased), the loading and maintenance parts of a "X loading, then Y" text, the first phase of a "x<N> days, then ..." text, and the course length a text states (Issue #4509).</td>
+</tr>
 </tbody>
 </table>
 <h2 id="8-fhir-building-layer-4">8. FHIR building (Layer 4)<a class="headerlink" href="#8-fhir-building-layer-4" title="Permanent link">&para;</a></h2>
@@ -3660,6 +3708,10 @@
 <tr>
 <td><code>clinosim/modules/order/mar_schedule.py</code> <code>anchored_dose_times(order, day, admission_time, interval_hours, *, first_dose_at=None)</code></td>
 <td>The scheduled times on a hospital day of the doses that follow a first dose at the start of an order (<code>first_dose_at_start</code>): the first dose plus every multiple of the interval, so the doses keep its clock time; <code>None</code> for any other order (Issue #4440).</td>
+</tr>
+<tr>
+<td><code>clinosim/modules/document/narrative/_state_change.py</code> <code>Transition</code> / <code>classify_transition(prev, cur, rule)</code></td>
+<td>A course word between two times (new, persisting, improving, worsening, resolved, stable, ...) chosen by a named rule (<code>FindingCourseRule</code>, <code>LabFlagTrendRule</code>, <code>LabMeaningfulChangeRule</code>, <code>RespiratoryDirectionRule</code>), Issue #4503; never write the word as a string literal or a decision of your own.</td>
 </tr>
 </tbody>
 </table>
