@@ -7,7 +7,7 @@ import pytest
 
 from clinosim.modules.disease.protocol import DiseaseProtocol
 
-_BASE = {"disease_id": "test_disease", "icd_codes": {}, "incidence": {}, "severity": {}}
+_BASE = {"disease_id": "test_disease", "icd_codes": {}, "severity": {}}
 
 
 def test_valid_course_archetypes_and_modifiers_pass() -> None:

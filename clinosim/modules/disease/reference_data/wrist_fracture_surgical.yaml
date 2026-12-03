@@ -24,34 +24,6 @@ icd_codes:
     - {code: "S52.52", name: "Smith's fracture", probability: 0.10}
     - {code: "S52.59", name: "Other fracture of lower end of radius", probability: 0.10}
 
-incidence:
-  japan:
-    "0-44":  {M: 10, F: 5}
-    "45-54": {M: 8, F: 12}
-    "55-64": {M: 6, F: 20}
-    "65-74": {M: 8, F: 35}
-    "75-84": {M: 10, F: 50}
-    "85+":   {M: 8, F: 40}
-  risk_multipliers:
-    - {condition: "M81", multiplier: 3.0}     # Osteoporosis
-    - {condition: "E11.9", multiplier: 1.3}   # DM (neuropathy, fall risk)
-    - {condition: "G20", multiplier: 1.5}     # Parkinson's (fall risk)
-  seasonal_curve:
-    1: 1.3
-    2: 1.2
-    3: 1.0
-    4: 0.9
-    5: 0.9
-    6: 1.0
-    7: 1.1
-    8: 1.1
-    9: 1.0
-    10: 1.0
-    11: 1.1
-    12: 1.3
-  trigger_type: "trauma"
-  time_of_day_pattern: "daytime"
-
 severity:
   distribution:
     mild: 0.0       # surgical cases are by definition not mild
@@ -75,12 +47,6 @@ initial_state_impact:
     anemia_level: 0.05
     volume_status: -0.10
     perfusion_status: -0.05
-
-presenting_symptoms:
-  - {name: "wrist_pain", probability: 1.0, severity_range: [0.7, 1.0]}
-  - {name: "wrist_swelling", probability: 1.0, severity_range: [0.6, 0.9]}
-  - {name: "wrist_deformity", probability: 0.70, severity_range: [0.5, 0.8]}
-  - {name: "limited_range_of_motion", probability: 0.95, severity_range: [0.8, 1.0]}
 
 # ============================================================
 # COURSE ARCHETYPES (FP-ARCH-1)
@@ -284,23 +250,11 @@ diagnostic:
 
 outcome_benchmarks:
   japan:
-    median_los: 7
     in_hospital_mortality: 0.001
     thirty_day_readmission: 0.03
-    surgical_site_infection_rate: 0.02
-    dvt_rate: 0.01
-    delirium_rate: 0.02
-    mean_age_admitted: 65
-    female_ratio: 0.65
   us:
-    median_los: 1
     in_hospital_mortality: 0.001
     thirty_day_readmission: 0.04
-    surgical_site_infection_rate: 0.02
-    dvt_rate: 0.01
-    delirium_rate: 0.01
-    mean_age_admitted: 60
-    female_ratio: 0.60
 
 # ============================================================
 # NARRATIVE SPEC (Tier 1 #3 α-min-1)
@@ -361,3 +315,35 @@ imaging_orders:
       mild: 0.8
       moderate: 0.9
       severe: 0.95
+
+# ============================================================
+# PLANNED: authored data for behavior that is intended but not modelled yet
+# (configuration spec section 2, Issue #4483). No generator code reads it.
+# ============================================================
+planned:
+  incidence:
+    time_of_day_pattern: "daytime"
+
+  presenting_symptoms:
+    - {name: "wrist_pain", probability: 1.0, severity_range: [0.7, 1.0]}
+    - {name: "wrist_swelling", probability: 1.0, severity_range: [0.6, 0.9]}
+    - {name: "wrist_deformity", probability: 0.70, severity_range: [0.5, 0.8]}
+    - {name: "limited_range_of_motion", probability: 0.95, severity_range: [0.8, 1.0]}
+
+  # Benchmark targets that no code compares yet; the two read keys
+  # (in_hospital_mortality, thirty_day_readmission) stay in outcome_benchmarks.
+  outcome_benchmarks:
+    japan:
+      median_los: 7
+      surgical_site_infection_rate: 0.02
+      dvt_rate: 0.01
+      delirium_rate: 0.02
+      mean_age_admitted: 65
+      female_ratio: 0.65
+    us:
+      median_los: 1
+      surgical_site_infection_rate: 0.02
+      dvt_rate: 0.01
+      delirium_rate: 0.01
+      mean_age_admitted: 60
+      female_ratio: 0.60

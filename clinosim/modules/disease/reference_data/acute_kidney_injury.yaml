@@ -91,64 +91,6 @@ icd_codes:
     - {code: "N17.9", name: "Acute kidney failure, unspecified", probability: 0.50}
 
 # ============================================================
-# INCIDENCE (per 100,000 per year, by age band and sex)
-# Source: JP — 日本腎臓学会 AKI registry, DPC data
-#         US — Hsu et al. Kidney Int 2007, USRDS
-# ============================================================
-incidence:
-  japan:
-    "0-4":   {M: 20, F: 15}
-    "5-14":  {M: 10, F: 8}
-    "15-24": {M: 15, F: 12}
-    "25-34": {M: 25, F: 20}
-    "35-44": {M: 50, F: 35}
-    "45-54": {M: 100, F: 70}
-    "55-64": {M: 250, F: 170}
-    "65-74": {M: 600, F: 400}
-    "75-84": {M: 1200, F: 850}
-    "85+":   {M: 2000, F: 1500}
-  us:
-    "0-4":   {M: 25, F: 20}
-    "5-14":  {M: 12, F: 10}
-    "15-24": {M: 20, F: 15}
-    "25-34": {M: 30, F: 22}
-    "35-44": {M: 60, F: 40}
-    "45-54": {M: 120, F: 80}
-    "55-64": {M: 300, F: 200}
-    "65-74": {M: 700, F: 500}
-    "75-84": {M: 1400, F: 1000}
-    "85+":   {M: 2300, F: 1700}
-
-  risk_multipliers:
-    - {condition: "CKD", multiplier: 5.0}
-    - {condition: "heart_failure", multiplier: 3.0}
-    - {condition: "diabetes", multiplier: 2.0}
-    - {condition: "liver_cirrhosis", multiplier: 3.5}
-    - {condition: "sepsis", multiplier: 5.0}
-    - {condition: "hypertension", multiplier: 1.5}
-    - {condition: "NSAID_use", multiplier: 2.0}
-    - {condition: "aminoglycoside_use", multiplier: 3.0}
-    - {condition: "contrast_exposure", multiplier: 2.5}
-    - {condition: "rhabdomyolysis", multiplier: 5.0}
-    - {condition: "urinary_obstruction", multiplier: 4.0}
-
-  seasonal_curve:
-    1: 1.05
-    2: 1.05
-    3: 1.00
-    4: 1.00
-    5: 0.95
-    6: 1.00
-    7: 1.10    # dehydration in summer
-    8: 1.10
-    9: 1.00
-    10: 1.00
-    11: 1.00
-    12: 1.05
-
-  vaccine_protection: {}  # not applicable
-
-# ============================================================
 # SEVERITY DISTRIBUTION (KDIGO staging)
 # Source: KDIGO AKI Guidelines 2012
 # ============================================================
@@ -367,101 +309,11 @@ likelihood_ratios:
   anca_positive:
     glomerulonephritis: {positive_LR: 20.0, negative_LR: 0.6}
 
-# ============================================================
-# EXPECTED LAB DISTRIBUTIONS
-# ============================================================
+# Key admission labs of the disease: the labs whose course the progress note
+# follows (document narrative lab course). Their expected admission and discharge
+# distributions are kept under planned: (Issue #4483).
 expected_lab_distributions:
-  admission:
-    Creatinine:
-      unit: "mg/dL"
-      median: 3.0
-      iqr: [1.8, 5.0]
-      range: [1.3, 15.0]
-    BUN:
-      unit: "mg/dL"
-      median: 50
-      iqr: [30, 80]
-      range: [15, 150]
-    K:
-      unit: "mEq/L"
-      median: 5.0
-      iqr: [4.3, 5.8]
-      range: [3.5, 7.5]
-      note: "hyperkalemia is the most dangerous complication"
-    Na:
-      unit: "mEq/L"
-      median: 137
-      iqr: [133, 141]
-      range: [120, 150]
-    CO2:
-      unit: "mEq/L"
-      median: 20
-      iqr: [16, 24]
-      range: [8, 28]
-    Phosphate:
-      unit: "mg/dL"
-      median: 5.5
-      iqr: [4.0, 7.5]
-      range: [2.5, 12.0]
-    Ca:
-      unit: "mg/dL"
-      median: 8.5
-      iqr: [7.8, 9.2]
-      range: [6.0, 10.5]
-    CRP:
-      unit: "mg/L"
-      median: 30
-      iqr: [10, 80]
-      range: [1, 300]
-    Hb:
-      unit: "g/dL"
-      median: 11.0
-      iqr: [9.5, 13.0]
-      range: [6.0, 16.0]
-
-  discharge:
-    Creatinine:
-      unit: "mg/dL"
-      median: 1.5
-      iqr: [1.0, 2.5]
-      note: "may not return to baseline, especially if CKD"
-    K:
-      unit: "mEq/L"
-      median: 4.2
-      iqr: [3.8, 4.8]
-
-# ============================================================
-# EXPECTED VITAL SIGN DISTRIBUTIONS
-# ============================================================
-expected_vital_distributions:
-  admission:
-    temperature:
-      unit: "C"
-      mean: 37.0
-      sd: 0.6
-      range: [36.0, 39.0]
-    heart_rate:
-      unit: "bpm"
-      mean: 90
-      sd: 18
-      range: [55, 130]
-    systolic_bp:
-      unit: "mmHg"
-      mean: 125
-      sd: 25
-      range: [70, 190]
-      note: "may be low (prerenal) or high (fluid overload)"
-    respiratory_rate:
-      unit: "/min"
-      mean: 20
-      sd: 5
-      range: [12, 35]
-      note: "Kussmaul breathing if acidotic"
-    spo2:
-      unit: "%"
-      mean: 96
-      sd: 2
-      range: [85, 99]
+  admission: [Creatinine, BUN, K, Na, CO2, Phosphate, Ca, CRP, Hb]
 
 # ============================================================
 # TREATMENT REFERENCE — Drug selection data
@@ -562,34 +414,6 @@ drugs:
         probability: 0.25
 
 # ============================================================
-# DRUG INTERACTIONS
-# ============================================================
-drug_interactions:
-  - drug_a: "ACE_inhibitor"
-    drug_b: "Potassium_supplement"
-    severity: "major"
-    effect: "Severe hyperkalemia"
-    action: "Avoid combination in AKI"
-
-  - drug_a: "NSAIDs"
-    drug_b: "ACE_inhibitor"
-    severity: "major"
-    effect: "Further reduction in GFR"
-    action: "Hold both in AKI"
-
-  - drug_a: "Metformin"
-    drug_b: "Contrast_media"
-    severity: "major"
-    effect: "Lactic acidosis risk when renal function impaired"
-    action: "Hold metformin 48h before/after contrast, check Cr"
-
-  - drug_a: "Vancomycin"
-    drug_b: "Piperacillin/Tazobactam"
-    severity: "major"
-    effect: "Increased nephrotoxicity"
-    action: "Avoid combination in AKI; use alternative"
-
-# ============================================================
 # TARGET LENGTH OF STAY
 # ============================================================
 target_los:
@@ -607,28 +431,12 @@ target_los:
 # ============================================================
 outcome_benchmarks:
   japan:
-    median_los: 17
-    los_iqr: [12, 24]
     in_hospital_mortality: 0.10
-    icu_transfer_rate: 0.15
     thirty_day_readmission: 0.20
-    dialysis_required_rate: 0.15
-    renal_recovery_rate: 0.60
-    progression_to_ckd_rate: 0.25
-    mean_age_admitted: 72
-    male_ratio: 0.58
 
   us:
-    median_los: 7
-    los_iqr: [4, 10]
     in_hospital_mortality: 0.08
-    icu_transfer_rate: 0.18
     thirty_day_readmission: 0.22
-    dialysis_required_rate: 0.12
-    renal_recovery_rate: 0.65
-    progression_to_ckd_rate: 0.20
-    mean_age_admitted: 68
-    male_ratio: 0.55
 
 # ============================================================
 # CLINICAL COURSE ARCHETYPES
@@ -927,3 +735,155 @@ imaging_orders:
 # workup), added to the problem list at admission (RM-7d; moved from
 # simulator/inpatient.py in Issue #2291).
 implied_chronic_codes: ["N18", "I10", "E11.9"]
+
+# ============================================================
+# PLANNED: authored data for behavior that is intended but not modelled yet
+# (configuration spec section 2, Issue #4483). No generator code reads it.
+# ============================================================
+planned:
+  # ============================================================
+  # EXPECTED LAB DISTRIBUTIONS
+  # ============================================================
+  expected_lab_distributions:
+    admission:
+      Creatinine:
+        unit: "mg/dL"
+        median: 3.0
+        iqr: [1.8, 5.0]
+        range: [1.3, 15.0]
+      BUN:
+        unit: "mg/dL"
+        median: 50
+        iqr: [30, 80]
+        range: [15, 150]
+      K:
+        unit: "mEq/L"
+        median: 5.0
+        iqr: [4.3, 5.8]
+        range: [3.5, 7.5]
+        note: "hyperkalemia is the most dangerous complication"
+      Na:
+        unit: "mEq/L"
+        median: 137
+        iqr: [133, 141]
+        range: [120, 150]
+      CO2:
+        unit: "mEq/L"
+        median: 20
+        iqr: [16, 24]
+        range: [8, 28]
+      Phosphate:
+        unit: "mg/dL"
+        median: 5.5
+        iqr: [4.0, 7.5]
+        range: [2.5, 12.0]
+      Ca:
+        unit: "mg/dL"
+        median: 8.5
+        iqr: [7.8, 9.2]
+        range: [6.0, 10.5]
+      CRP:
+        unit: "mg/L"
+        median: 30
+        iqr: [10, 80]
+        range: [1, 300]
+      Hb:
+        unit: "g/dL"
+        median: 11.0
+        iqr: [9.5, 13.0]
+        range: [6.0, 16.0]
+
+    discharge:
+      Creatinine:
+        unit: "mg/dL"
+        median: 1.5
+        iqr: [1.0, 2.5]
+        note: "may not return to baseline, especially if CKD"
+      K:
+        unit: "mEq/L"
+        median: 4.2
+        iqr: [3.8, 4.8]
+
+  # ============================================================
+  # EXPECTED VITAL SIGN DISTRIBUTIONS
+  # ============================================================
+  expected_vital_distributions:
+    admission:
+      temperature:
+        unit: "C"
+        mean: 37.0
+        sd: 0.6
+        range: [36.0, 39.0]
+      heart_rate:
+        unit: "bpm"
+        mean: 90
+        sd: 18
+        range: [55, 130]
+      systolic_bp:
+        unit: "mmHg"
+        mean: 125
+        sd: 25
+        range: [70, 190]
+        note: "may be low (prerenal) or high (fluid overload)"
+      respiratory_rate:
+        unit: "/min"
+        mean: 20
+        sd: 5
+        range: [12, 35]
+        note: "Kussmaul breathing if acidotic"
+      spo2:
+        unit: "%"
+        mean: 96
+        sd: 2
+        range: [85, 99]
+
+  # ============================================================
+  # DRUG INTERACTIONS
+  # ============================================================
+  drug_interactions:
+    - drug_a: "ACE_inhibitor"
+      drug_b: "Potassium_supplement"
+      severity: "major"
+      effect: "Severe hyperkalemia"
+      action: "Avoid combination in AKI"
+
+    - drug_a: "NSAIDs"
+      drug_b: "ACE_inhibitor"
+      severity: "major"
+      effect: "Further reduction in GFR"
+      action: "Hold both in AKI"
+
+    - drug_a: "Metformin"
+      drug_b: "Contrast_media"
+      severity: "major"
+      effect: "Lactic acidosis risk when renal function impaired"
+      action: "Hold metformin 48h before/after contrast, check Cr"
+
+    - drug_a: "Vancomycin"
+      drug_b: "Piperacillin/Tazobactam"
+      severity: "major"
+      effect: "Increased nephrotoxicity"
+      action: "Avoid combination in AKI; use alternative"
+
+  # Benchmark targets that no code compares yet; the two read keys
+  # (in_hospital_mortality, thirty_day_readmission) stay in outcome_benchmarks.
+  outcome_benchmarks:
+    japan:
+      median_los: 17
+      los_iqr: [12, 24]
+      icu_transfer_rate: 0.15
+      dialysis_required_rate: 0.15
+      renal_recovery_rate: 0.60
+      progression_to_ckd_rate: 0.25
+      mean_age_admitted: 72
+      male_ratio: 0.58
+
+    us:
+      median_los: 7
+      los_iqr: [4, 10]
+      icu_transfer_rate: 0.18
+      dialysis_required_rate: 0.12
+      renal_recovery_rate: 0.65
+      progression_to_ckd_rate: 0.20
+      mean_age_admitted: 68
+      male_ratio: 0.55

@@ -578,7 +578,7 @@ disease_incidence:
     sex_ratio_female: 0.65
     event_type: acute_disease_onset
   influenza:
-    # Rates are hospitalized influenza only (see disease protocol) —
+    # Rates are hospitalized influenza only —
     # always_hospitalize routes every sampled event into the hospitalized
     # cohort accordingly.
     age_rates: {0: 250, 5: 180, 15: 100, 25: 70, 35: 80, 45: 100, 55: 180, 65: 450, 75: 900, 85: 1700}
@@ -586,7 +586,7 @@ disease_incidence:
     event_type: acute_disease_onset
     always_hospitalize: true
   asthma_exacerbation:
-    # Rates are hospitalized exacerbations only (see disease protocol) —
+    # Rates are hospitalized exacerbations only —
     # always_hospitalize routes every sampled event into the hospitalized
     # cohort accordingly.
     age_rates: {0: 3500, 15: 5000, 25: 4500, 35: 4500, 45: 5500, 55: 6500, 65: 7500, 75: 7500, 85: 5500}

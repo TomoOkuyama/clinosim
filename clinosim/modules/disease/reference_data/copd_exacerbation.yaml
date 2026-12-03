@@ -29,70 +29,6 @@ icd_codes:
     - {code: "J96.00", name: "Acute respiratory failure, unspecified (secondary)", probability: 0.05}
 
 # ============================================================
-# INCIDENCE (per 100,000 per year, by age band and sex)
-# Source: JP — MHLW Patient Survey 2020, COPD epidemiology studies
-#         US — CDC NHDS, GOLD Report 2023, Mannino et al.
-# ============================================================
-incidence:
-  japan:
-    "0-4":   {M: 0, F: 0}
-    "5-14":  {M: 0, F: 0}
-    "15-24": {M: 1, F: 1}
-    "25-34": {M: 5, F: 3}
-    "35-44": {M: 20, F: 10}
-    "45-54": {M: 80, F: 40}
-    "55-64": {M: 200, F: 100}
-    "65-74": {M: 500, F: 250}
-    "75-84": {M: 900, F: 500}
-    "85+":   {M: 1200, F: 700}
-  us:
-    "0-4":   {M: 0, F: 0}
-    "5-14":  {M: 0, F: 0}
-    "15-24": {M: 2, F: 2}
-    "25-34": {M: 8, F: 5}
-    "35-44": {M: 30, F: 20}
-    "45-54": {M: 120, F: 80}
-    "55-64": {M: 300, F: 200}
-    "65-74": {M: 600, F: 400}
-    "75-84": {M: 1000, F: 650}
-    "85+":   {M: 1300, F: 900}
-
-  risk_multipliers:
-    - {condition: "smoking_current", multiplier: 3.5}
-    - {condition: "smoking_former", multiplier: 1.8}
-    - {condition: "heart_failure", multiplier: 2.5}
-    - {condition: "diabetes", multiplier: 1.3}
-    - {condition: "GERD", multiplier: 1.5}
-    - {condition: "CKD", multiplier: 1.5}
-    - {condition: "anxiety_depression", multiplier: 1.4}
-    - {condition: "low_BMI", multiplier: 1.6}     # BMI < 20; cachexia risk
-    - {condition: "prior_exacerbation", multiplier: 3.0}   # strongest predictor
-    - {condition: "home_oxygen_use", multiplier: 2.5}
-    - {condition: "inhaler_nonadherence", multiplier: 2.0}
-
-  seasonal_curve:  # monthly multiplier (1.0 = baseline)
-    1: 1.6    # Jan — cold, viral triggers
-    2: 1.5
-    3: 1.3
-    4: 1.0
-    5: 0.8
-    6: 0.7
-    7: 0.7
-    8: 0.7
-    9: 0.9
-    10: 1.1
-    11: 1.3
-    12: 1.5
-
-  vaccine_protection:
-    influenza:
-      effectiveness: 0.30   # reduces viral-triggered exacerbations
-      duration_days: 365
-    pneumococcal:
-      effectiveness: 0.20   # reduces bacterial co-infection
-      duration_days: 1825   # ~5 years
-
-# ============================================================
 # SEVERITY DISTRIBUTION
 # Source: GOLD 2023, BAP-65 score, COPD exacerbation severity studies
 # ============================================================
@@ -306,132 +242,11 @@ likelihood_ratios:
     copd_exacerbation: {positive_LR: 0.3, negative_LR: 1.0}
     pneumothorax: {positive_LR: 15.0, negative_LR: 0.4}
 
-# ============================================================
-# LAB REFERENCE RANGES (admission values for COPD exacerbation patients)
-# For benchmarking generated data
-# Source: Clinical studies, textbook values, GOLD 2023
-# ============================================================
+# Key admission labs of the disease: the labs whose course the progress note
+# follows (document narrative lab course). Their expected admission and discharge
+# distributions are kept under planned: (Issue #4483).
 expected_lab_distributions:
-  admission:
-    CRP:
-      unit: "mg/L"
-      median: 40
-      iqr: [15, 80]
-      range: [2, 250]
-      note: "lower than pneumonia unless infectious trigger"
-    WBC:
-      unit: "/uL"
-      median: 10000
-      iqr: [7500, 13000]
-      range: [4000, 22000]
-    PCT:
-      unit: "ng/mL"
-      median: 0.15
-      iqr: [0.05, 0.5]
-      range: [0.02, 10]
-      note: "low unless bacterial co-infection"
-    ABG_pH:
-      unit: ""
-      median: 7.33
-      iqr: [7.28, 7.38]
-      range: [7.10, 7.45]
-      note: "respiratory acidosis from CO2 retention"
-    ABG_pCO2:
-      unit: "mmHg"
-      median: 55
-      iqr: [45, 70]
-      range: [35, 100]
-      note: "elevated = hypercapnic respiratory failure"
-    ABG_pO2:
-      unit: "mmHg"
-      median: 58
-      iqr: [48, 68]
-      range: [35, 85]
-      note: "hypoxemia from V/Q mismatch"
-    ABG_HCO3:
-      unit: "mEq/L"
-      median: 28
-      iqr: [25, 32]
-      range: [18, 40]
-      note: "often elevated (chronic metabolic compensation)"
-    Creatinine:
-      unit: "mg/dL"
-      median: 0.9
-      iqr: [0.7, 1.2]
-      range: [0.4, 4.0]
-    BUN:
-      unit: "mg/dL"
-      median: 18
-      iqr: [12, 26]
-      range: [6, 60]
-    Glucose:
-      unit: "mg/dL"
-      median: 140
-      iqr: [110, 190]
-      range: [70, 400]
-      note: "steroid-induced hyperglycemia expected during treatment"
-    BNP:
-      unit: "pg/mL"
-      median: 80
-      iqr: [30, 180]
-      range: [5, 500]
-      note: "mild elevation from right heart strain; >300 suggests HF overlap"
-
-  discharge:
-    CRP:
-      unit: "mg/L"
-      median: 8
-      iqr: [3, 18]
-    WBC:
-      unit: "/uL"
-      median: 8000
-      iqr: [6000, 10000]
-    ABG_pH:
-      unit: ""
-      median: 7.38
-      iqr: [7.35, 7.42]
-      note: "returned toward patient's chronic baseline"
-    ABG_pCO2:
-      unit: "mmHg"
-      median: 48
-      iqr: [42, 55]
-      note: "may remain elevated if chronic CO2 retainer"
-
-# ============================================================
-# VITAL SIGN DISTRIBUTIONS
-# Source: Clinical studies on COPD exacerbation
-# ============================================================
-expected_vital_distributions:
-  admission:
-    temperature:
-      unit: "C"
-      mean: 37.3
-      sd: 0.6
-      range: [36.0, 39.0]
-      note: "less febrile than pneumonia unless infectious trigger"
-    heart_rate:
-      unit: "bpm"
-      mean: 105
-      sd: 15
-      range: [70, 140]
-    systolic_bp:
-      unit: "mmHg"
-      mean: 135
-      sd: 20
-      range: [90, 180]
-      note: "often mildly elevated from sympathetic activation"
-    respiratory_rate:
-      unit: "/min"
-      mean: 26
-      sd: 6
-      range: [18, 45]
-      note: "typically higher than pneumonia"
-    spo2:
-      unit: "%"
-      mean: 89
-      sd: 4
-      range: [70, 96]
-      note: "target 88-92% to avoid suppressing hypoxic drive"
+  admission: [CRP, WBC, PCT, ABG_pH, ABG_pCO2, ABG_pO2, ABG_HCO3, Creatinine, BUN, Glucose, BNP]
 
 # ============================================================
 # TREATMENT REFERENCE — Drug selection data
@@ -548,52 +363,6 @@ drugs:
         condition: "if infectious trigger"
 
 # ============================================================
-# DRUG INTERACTIONS relevant to COPD exacerbation treatment
-# ============================================================
-drug_interactions:
-  - drug_a: "Prednisolone"
-    drug_b: "Warfarin"
-    severity: "moderate"
-    effect: "Altered INR, increased bleeding risk"
-    action: "Monitor INR more frequently"
-
-  - drug_a: "Prednisolone"
-    drug_b: "Insulin"
-    severity: "moderate"
-    effect: "Steroid-induced hyperglycemia"
-    action: "Increase insulin dose; monitor glucose q6h"
-
-  - drug_a: "Salbutamol"
-    drug_b: "Beta_blocker"
-    severity: "major"
-    effect: "Mutual antagonism; salbutamol may cause hypokalemia"
-    action: "Use cardioselective beta-blocker; monitor K+"
-
-  - drug_a: "Ipratropium"
-    drug_b: "Tiotropium"
-    severity: "moderate"
-    effect: "Redundant anticholinergic; increased side effects"
-    action: "Hold long-acting anticholinergic during acute nebulizer use"
-
-  - drug_a: "Levofloxacin"
-    drug_b: "Warfarin"
-    severity: "major"
-    effect: "Increased INR, bleeding risk"
-    action: "Monitor INR closely"
-
-  - drug_a: "Azithromycin"
-    drug_b: "Amiodarone"
-    severity: "major"
-    effect: "QT prolongation risk"
-    action: "Avoid combination or monitor ECG"
-
-  - drug_a: "Prednisolone"
-    drug_b: "NSAIDs"
-    severity: "moderate"
-    effect: "Increased GI bleeding risk"
-    action: "Add PPI prophylaxis if both required"
-
-# ============================================================
 # TARGET LENGTH OF STAY (country-specific)
 # Source: MHLW DPC data (JP), HCUP NIS (US), GOLD 2023
 # ============================================================
@@ -614,28 +383,12 @@ target_los:
 # ============================================================
 outcome_benchmarks:
   japan:
-    median_los: 12
-    los_iqr: [8, 16]
     in_hospital_mortality: 0.05
-    icu_transfer_rate: 0.08
     thirty_day_readmission: 0.18
-    niv_use_rate: 0.15
-    intubation_rate: 0.05
-    antibiotic_use_rate: 0.65    # not all exacerbations need antibiotics
-    mean_age_admitted: 74
-    male_ratio: 0.70             # COPD still male-predominant in Japan
 
   us:
-    median_los: 5
-    los_iqr: [3, 7]
     in_hospital_mortality: 0.03
-    icu_transfer_rate: 0.10
     thirty_day_readmission: 0.20   # COPD is a CMS readmission penalty condition
-    niv_use_rate: 0.18
-    intubation_rate: 0.06
-    antibiotic_use_rate: 0.70
-    mean_age_admitted: 68
-    male_ratio: 0.48              # near-equal in US (female smoking rates caught up)
 
 # ============================================================
 # CLINICAL COURSE ARCHETYPES (daily state variable changes)
@@ -989,3 +742,213 @@ imaging_orders:
 # workup), added to the problem list at admission (RM-7d; moved from
 # simulator/inpatient.py in Issue #2291).
 implied_chronic_codes: ["J44"]
+
+# ============================================================
+# PLANNED: authored data for behavior that is intended but not modelled yet
+# (configuration spec section 2, Issue #4483). No generator code reads it.
+# ============================================================
+planned:
+  incidence:
+    vaccine_protection:
+      influenza:
+        effectiveness: 0.30   # reduces viral-triggered exacerbations
+        duration_days: 365
+      pneumococcal:
+        effectiveness: 0.20   # reduces bacterial co-infection
+        duration_days: 1825   # ~5 years
+
+  # ============================================================
+  # LAB REFERENCE RANGES (admission values for COPD exacerbation patients)
+  # For benchmarking generated data
+  # Source: Clinical studies, textbook values, GOLD 2023
+  # ============================================================
+  expected_lab_distributions:
+    admission:
+      CRP:
+        unit: "mg/L"
+        median: 40
+        iqr: [15, 80]
+        range: [2, 250]
+        note: "lower than pneumonia unless infectious trigger"
+      WBC:
+        unit: "/uL"
+        median: 10000
+        iqr: [7500, 13000]
+        range: [4000, 22000]
+      PCT:
+        unit: "ng/mL"
+        median: 0.15
+        iqr: [0.05, 0.5]
+        range: [0.02, 10]
+        note: "low unless bacterial co-infection"
+      ABG_pH:
+        unit: ""
+        median: 7.33
+        iqr: [7.28, 7.38]
+        range: [7.10, 7.45]
+        note: "respiratory acidosis from CO2 retention"
+      ABG_pCO2:
+        unit: "mmHg"
+        median: 55
+        iqr: [45, 70]
+        range: [35, 100]
+        note: "elevated = hypercapnic respiratory failure"
+      ABG_pO2:
+        unit: "mmHg"
+        median: 58
+        iqr: [48, 68]
+        range: [35, 85]
+        note: "hypoxemia from V/Q mismatch"
+      ABG_HCO3:
+        unit: "mEq/L"
+        median: 28
+        iqr: [25, 32]
+        range: [18, 40]
+        note: "often elevated (chronic metabolic compensation)"
+      Creatinine:
+        unit: "mg/dL"
+        median: 0.9
+        iqr: [0.7, 1.2]
+        range: [0.4, 4.0]
+      BUN:
+        unit: "mg/dL"
+        median: 18
+        iqr: [12, 26]
+        range: [6, 60]
+      Glucose:
+        unit: "mg/dL"
+        median: 140
+        iqr: [110, 190]
+        range: [70, 400]
+        note: "steroid-induced hyperglycemia expected during treatment"
+      BNP:
+        unit: "pg/mL"
+        median: 80
+        iqr: [30, 180]
+        range: [5, 500]
+        note: "mild elevation from right heart strain; >300 suggests HF overlap"
+
+    discharge:
+      CRP:
+        unit: "mg/L"
+        median: 8
+        iqr: [3, 18]
+      WBC:
+        unit: "/uL"
+        median: 8000
+        iqr: [6000, 10000]
+      ABG_pH:
+        unit: ""
+        median: 7.38
+        iqr: [7.35, 7.42]
+        note: "returned toward patient's chronic baseline"
+      ABG_pCO2:
+        unit: "mmHg"
+        median: 48
+        iqr: [42, 55]
+        note: "may remain elevated if chronic CO2 retainer"
+
+  # ============================================================
+  # VITAL SIGN DISTRIBUTIONS
+  # Source: Clinical studies on COPD exacerbation
+  # ============================================================
+  expected_vital_distributions:
+    admission:
+      temperature:
+        unit: "C"
+        mean: 37.3
+        sd: 0.6
+        range: [36.0, 39.0]
+        note: "less febrile than pneumonia unless infectious trigger"
+      heart_rate:
+        unit: "bpm"
+        mean: 105
+        sd: 15
+        range: [70, 140]
+      systolic_bp:
+        unit: "mmHg"
+        mean: 135
+        sd: 20
+        range: [90, 180]
+        note: "often mildly elevated from sympathetic activation"
+      respiratory_rate:
+        unit: "/min"
+        mean: 26
+        sd: 6
+        range: [18, 45]
+        note: "typically higher than pneumonia"
+      spo2:
+        unit: "%"
+        mean: 89
+        sd: 4
+        range: [70, 96]
+        note: "target 88-92% to avoid suppressing hypoxic drive"
+
+  # ============================================================
+  # DRUG INTERACTIONS relevant to COPD exacerbation treatment
+  # ============================================================
+  drug_interactions:
+    - drug_a: "Prednisolone"
+      drug_b: "Warfarin"
+      severity: "moderate"
+      effect: "Altered INR, increased bleeding risk"
+      action: "Monitor INR more frequently"
+
+    - drug_a: "Prednisolone"
+      drug_b: "Insulin"
+      severity: "moderate"
+      effect: "Steroid-induced hyperglycemia"
+      action: "Increase insulin dose; monitor glucose q6h"
+
+    - drug_a: "Salbutamol"
+      drug_b: "Beta_blocker"
+      severity: "major"
+      effect: "Mutual antagonism; salbutamol may cause hypokalemia"
+      action: "Use cardioselective beta-blocker; monitor K+"
+
+    - drug_a: "Ipratropium"
+      drug_b: "Tiotropium"
+      severity: "moderate"
+      effect: "Redundant anticholinergic; increased side effects"
+      action: "Hold long-acting anticholinergic during acute nebulizer use"
+
+    - drug_a: "Levofloxacin"
+      drug_b: "Warfarin"
+      severity: "major"
+      effect: "Increased INR, bleeding risk"
+      action: "Monitor INR closely"
+
+    - drug_a: "Azithromycin"
+      drug_b: "Amiodarone"
+      severity: "major"
+      effect: "QT prolongation risk"
+      action: "Avoid combination or monitor ECG"
+
+    - drug_a: "Prednisolone"
+      drug_b: "NSAIDs"
+      severity: "moderate"
+      effect: "Increased GI bleeding risk"
+      action: "Add PPI prophylaxis if both required"
+
+  # Benchmark targets that no code compares yet; the two read keys
+  # (in_hospital_mortality, thirty_day_readmission) stay in outcome_benchmarks.
+  outcome_benchmarks:
+    japan:
+      median_los: 12
+      los_iqr: [8, 16]
+      icu_transfer_rate: 0.08
+      niv_use_rate: 0.15
+      intubation_rate: 0.05
+      antibiotic_use_rate: 0.65    # not all exacerbations need antibiotics
+      mean_age_admitted: 74
+      male_ratio: 0.70             # COPD still male-predominant in Japan
+
+    us:
+      median_los: 5
+      los_iqr: [3, 7]
+      icu_transfer_rate: 0.10
+      niv_use_rate: 0.18
+      intubation_rate: 0.06
+      antibiotic_use_rate: 0.70
+      mean_age_admitted: 68
+      male_ratio: 0.48              # near-equal in US (female smoking rates caught up)

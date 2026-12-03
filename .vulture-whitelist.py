@@ -287,10 +287,7 @@ _.physical_exam_findings  # disease/protocol.py:442
 _.discharge_instructions  # disease/protocol.py:443
 _.only_if_severity  # disease/protocol.py:470
 _.model_config  # disease/protocol.py:479 (Pydantic ConfigDict)
-_.presenting_symptoms  # disease/protocol.py:485
 _.expected_lab_distributions  # disease/protocol.py:496
-_.expected_vital_distributions  # disease/protocol.py:497
-_.drug_interactions  # disease/protocol.py:507
 _.causes_myocardial_injury  # disease/protocol.py:521
 
 # ----- clinosim/modules/clinical_course/complication_entry.py ComplicationEntry (Pydantic, Issue #4138) -----

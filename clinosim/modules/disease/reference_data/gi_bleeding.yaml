@@ -30,64 +30,6 @@ icd_codes:
     - {code: "K57.31", name: "Diverticulosis of large intestine with bleeding", probability: 0.05}
 
 # ============================================================
-# INCIDENCE (per 100,000 per year, by age band and sex)
-# Source: JP — DPC data, JGES registry
-#         US — Laine et al. Am J Gastroenterol 2012, Peery et al. Gastroenterology 2019
-# ============================================================
-incidence:
-  japan:
-    "0-4":   {M: 2, F: 1}
-    "5-14":  {M: 3, F: 2}
-    "15-24": {M: 10, F: 5}
-    "25-34": {M: 20, F: 10}
-    "35-44": {M: 40, F: 20}
-    "45-54": {M: 80, F: 40}
-    "55-64": {M: 150, F: 80}
-    "65-74": {M: 300, F: 180}
-    "75-84": {M: 500, F: 350}
-    "85+":   {M: 700, F: 500}
-  us:
-    "0-4":   {M: 2, F: 1}
-    "5-14":  {M: 3, F: 2}
-    "15-24": {M: 12, F: 6}
-    "25-34": {M: 25, F: 12}
-    "35-44": {M: 45, F: 25}
-    "45-54": {M: 90, F: 50}
-    "55-64": {M: 160, F: 90}
-    "65-74": {M: 320, F: 200}
-    "75-84": {M: 520, F: 380}
-    "85+":   {M: 750, F: 550}
-
-  risk_multipliers:
-    - {condition: "peptic_ulcer_history", multiplier: 5.0}
-    - {condition: "liver_cirrhosis", multiplier: 6.0}
-    - {condition: "NSAID_use", multiplier: 4.0}
-    - {condition: "anticoagulant_use", multiplier: 3.0}
-    - {condition: "antiplatelet_use", multiplier: 2.5}
-    - {condition: "H_pylori_positive", multiplier: 3.0}
-    - {condition: "alcohol_dependence", multiplier: 3.0}
-    - {condition: "CKD", multiplier: 2.0}
-    - {condition: "heart_failure", multiplier: 1.5}
-    - {condition: "prior_gi_bleed", multiplier: 4.0}
-    - {condition: "coagulopathy", multiplier: 3.5}
-
-  seasonal_curve:  # monthly multiplier (1.0 = baseline); minimal seasonality
-    1: 1.05
-    2: 1.05
-    3: 1.0
-    4: 1.0
-    5: 1.0
-    6: 0.95
-    7: 0.95
-    8: 0.95
-    9: 1.0
-    10: 1.0
-    11: 1.05
-    12: 1.1   # Dec — holiday alcohol/NSAID use
-
-  vaccine_protection: {}  # no vaccine relevant
-
-# ============================================================
 # SEVERITY DISTRIBUTION
 # Source: Rockall score distribution studies, Blatchford score validation
 # ============================================================
@@ -273,104 +215,11 @@ likelihood_ratios:
   egd_clean_base_ulcer:
     low_risk_rebleed: {positive_LR: 8.0, negative_LR: 0.5}
 
-# ============================================================
-# LAB REFERENCE RANGES (admission values for GI bleeding patients)
-# For benchmarking generated data
-# Source: Clinical studies, textbook values
-# ============================================================
+# Key admission labs of the disease: the labs whose course the progress note
+# follows (document narrative lab course). Their expected admission and discharge
+# distributions are kept under planned: (Issue #4483).
 expected_lab_distributions:
-  admission:
-    Hb:
-      unit: "g/dL"
-      median: 8.5
-      iqr: [6.5, 10.5]
-      range: [3.0, 14.0]
-      note: "May be falsely normal early due to hemoconcentration"
-    Hct:
-      unit: "%"
-      median: 26
-      iqr: [20, 32]
-      range: [10, 42]
-    Plt:
-      unit: "x10^3/uL"
-      median: 210
-      iqr: [150, 280]
-      range: [30, 450]
-      note: "Low if cirrhosis with portal hypertension"
-    PT_INR:
-      unit: ""
-      median: 1.1
-      iqr: [0.9, 1.4]
-      range: [0.8, 5.0]
-      note: "Elevated if on anticoagulants or liver disease"
-    BUN:
-      unit: "mg/dL"
-      median: 35
-      iqr: [22, 55]
-      range: [10, 100]
-      note: "Elevated due to digested blood in upper GI bleed"
-    Creatinine:
-      unit: "mg/dL"
-      median: 1.0
-      iqr: [0.7, 1.5]
-      range: [0.4, 5.0]
-    Lactate:
-      unit: "mmol/L"
-      median: 2.0
-      iqr: [1.2, 3.5]
-      range: [0.5, 12.0]
-      note: "> 4 suggests significant hypoperfusion"
-    Albumin:
-      unit: "g/dL"
-      median: 3.0
-      iqr: [2.5, 3.5]
-      range: [1.5, 4.5]
-
-  discharge:
-    Hb:
-      unit: "g/dL"
-      median: 9.5
-      iqr: [8.5, 11.0]
-      note: "May remain below normal; outpatient iron supplementation"
-    BUN:
-      unit: "mg/dL"
-      median: 18
-      iqr: [12, 25]
-
-# ============================================================
-# VITAL SIGN DISTRIBUTIONS
-# Source: Clinical studies on acute GI hemorrhage
-# ============================================================
-expected_vital_distributions:
-  admission:
-    temperature:
-      unit: "C"
-      mean: 36.8
-      sd: 0.4
-      range: [36.0, 37.5]
-      note: "Usually afebrile unless aspiration or infection"
-    heart_rate:
-      unit: "bpm"
-      mean: 100
-      sd: 18
-      range: [60, 140]
-      note: "Tachycardia from hypovolemia; may be blunted by beta-blockers"
-    systolic_bp:
-      unit: "mmHg"
-      mean: 110
-      sd: 22
-      range: [60, 170]
-      note: "Hypotension indicates significant blood loss"
-    respiratory_rate:
-      unit: "/min"
-      mean: 18
-      sd: 4
-      range: [12, 30]
-    spo2:
-      unit: "%"
-      mean: 97
-      sd: 2
-      range: [88, 100]
+  admission: [Hb, Hct, Plt, PT_INR, BUN, Creatinine, Lactate, Albumin]
 
 # ============================================================
 # TREATMENT REFERENCE — Drug and procedure data
@@ -482,28 +331,6 @@ drugs:
         duration_days: 90
 
 # ============================================================
-# DRUG INTERACTIONS relevant to GI bleeding treatment
-# ============================================================
-drug_interactions:
-  - drug_a: "Omeprazole"
-    drug_b: "Clopidogrel"
-    severity: "major"
-    effect: "Reduced antiplatelet effect of clopidogrel via CYP2C19 inhibition"
-    action: "Use pantoprazole instead; or alternative antiplatelet strategy"
-
-  - drug_a: "Octreotide"
-    drug_b: "Insulin"
-    severity: "moderate"
-    effect: "Altered glucose regulation"
-    action: "Monitor blood glucose closely"
-
-  - drug_a: "Ceftriaxone"
-    drug_b: "Calcium_containing_IV_solutions"
-    severity: "major"
-    effect: "Risk of ceftriaxone-calcium precipitates"
-    action: "Do not co-administer via same IV line"
-
-# ============================================================
 # TARGET LENGTH OF STAY (country-specific)
 # Source: JP — DPC data, JGES registry
 #         US — Charlson et al., AGA clinical practice update
@@ -524,30 +351,12 @@ target_los:
 # ============================================================
 outcome_benchmarks:
   japan:
-    median_los: 12
-    los_iqr: [8, 16]
     in_hospital_mortality: 0.05
-    icu_transfer_rate: 0.10
     thirty_day_readmission: 0.15
-    rebleeding_rate: 0.12
-    endoscopy_within_24h_rate: 0.80
-    transfusion_rate: 0.45
-    mean_units_prbc_transfused: 3.2
-    mean_age_admitted: 68
-    male_ratio: 0.60
 
   us:
-    median_los: 4
-    los_iqr: [3, 6]
     in_hospital_mortality: 0.03
-    icu_transfer_rate: 0.12
     thirty_day_readmission: 0.15
-    rebleeding_rate: 0.10
-    endoscopy_within_24h_rate: 0.85
-    transfusion_rate: 0.40
-    mean_units_prbc_transfused: 2.8
-    mean_age_admitted: 65
-    male_ratio: 0.58
 
 # ============================================================
 # CLINICAL COURSE ARCHETYPES (daily state variable changes)
@@ -892,3 +701,154 @@ imaging_orders:
 # workup), added to the problem list at admission (RM-7d; moved from
 # simulator/inpatient.py in Issue #2291).
 implied_chronic_codes: ["K74", "K21"]
+
+# ============================================================
+# PLANNED: authored data for behavior that is intended but not modelled yet
+# (configuration spec section 2, Issue #4483). No generator code reads it.
+# ============================================================
+planned:
+  # ============================================================
+  # LAB REFERENCE RANGES (admission values for GI bleeding patients)
+  # For benchmarking generated data
+  # Source: Clinical studies, textbook values
+  # ============================================================
+  expected_lab_distributions:
+    admission:
+      Hb:
+        unit: "g/dL"
+        median: 8.5
+        iqr: [6.5, 10.5]
+        range: [3.0, 14.0]
+        note: "May be falsely normal early due to hemoconcentration"
+      Hct:
+        unit: "%"
+        median: 26
+        iqr: [20, 32]
+        range: [10, 42]
+      Plt:
+        unit: "x10^3/uL"
+        median: 210
+        iqr: [150, 280]
+        range: [30, 450]
+        note: "Low if cirrhosis with portal hypertension"
+      PT_INR:
+        unit: ""
+        median: 1.1
+        iqr: [0.9, 1.4]
+        range: [0.8, 5.0]
+        note: "Elevated if on anticoagulants or liver disease"
+      BUN:
+        unit: "mg/dL"
+        median: 35
+        iqr: [22, 55]
+        range: [10, 100]
+        note: "Elevated due to digested blood in upper GI bleed"
+      Creatinine:
+        unit: "mg/dL"
+        median: 1.0
+        iqr: [0.7, 1.5]
+        range: [0.4, 5.0]
+      Lactate:
+        unit: "mmol/L"
+        median: 2.0
+        iqr: [1.2, 3.5]
+        range: [0.5, 12.0]
+        note: "> 4 suggests significant hypoperfusion"
+      Albumin:
+        unit: "g/dL"
+        median: 3.0
+        iqr: [2.5, 3.5]
+        range: [1.5, 4.5]
+
+    discharge:
+      Hb:
+        unit: "g/dL"
+        median: 9.5
+        iqr: [8.5, 11.0]
+        note: "May remain below normal; outpatient iron supplementation"
+      BUN:
+        unit: "mg/dL"
+        median: 18
+        iqr: [12, 25]
+
+  # ============================================================
+  # VITAL SIGN DISTRIBUTIONS
+  # Source: Clinical studies on acute GI hemorrhage
+  # ============================================================
+  expected_vital_distributions:
+    admission:
+      temperature:
+        unit: "C"
+        mean: 36.8
+        sd: 0.4
+        range: [36.0, 37.5]
+        note: "Usually afebrile unless aspiration or infection"
+      heart_rate:
+        unit: "bpm"
+        mean: 100
+        sd: 18
+        range: [60, 140]
+        note: "Tachycardia from hypovolemia; may be blunted by beta-blockers"
+      systolic_bp:
+        unit: "mmHg"
+        mean: 110
+        sd: 22
+        range: [60, 170]
+        note: "Hypotension indicates significant blood loss"
+      respiratory_rate:
+        unit: "/min"
+        mean: 18
+        sd: 4
+        range: [12, 30]
+      spo2:
+        unit: "%"
+        mean: 97
+        sd: 2
+        range: [88, 100]
+
+  # ============================================================
+  # DRUG INTERACTIONS relevant to GI bleeding treatment
+  # ============================================================
+  drug_interactions:
+    - drug_a: "Omeprazole"
+      drug_b: "Clopidogrel"
+      severity: "major"
+      effect: "Reduced antiplatelet effect of clopidogrel via CYP2C19 inhibition"
+      action: "Use pantoprazole instead; or alternative antiplatelet strategy"
+
+    - drug_a: "Octreotide"
+      drug_b: "Insulin"
+      severity: "moderate"
+      effect: "Altered glucose regulation"
+      action: "Monitor blood glucose closely"
+
+    - drug_a: "Ceftriaxone"
+      drug_b: "Calcium_containing_IV_solutions"
+      severity: "major"
+      effect: "Risk of ceftriaxone-calcium precipitates"
+      action: "Do not co-administer via same IV line"
+
+  # Benchmark targets that no code compares yet; the two read keys
+  # (in_hospital_mortality, thirty_day_readmission) stay in outcome_benchmarks.
+  outcome_benchmarks:
+    japan:
+      median_los: 12
+      los_iqr: [8, 16]
+      icu_transfer_rate: 0.10
+      rebleeding_rate: 0.12
+      endoscopy_within_24h_rate: 0.80
+      transfusion_rate: 0.45
+      mean_units_prbc_transfused: 3.2
+      mean_age_admitted: 68
+      male_ratio: 0.60
+
+    us:
+      median_los: 4
+      los_iqr: [3, 6]
+      icu_transfer_rate: 0.12
+      rebleeding_rate: 0.10
+      endoscopy_within_24h_rate: 0.85
+      transfusion_rate: 0.40
+      mean_units_prbc_transfused: 2.8
+      mean_age_admitted: 65
+      male_ratio: 0.58

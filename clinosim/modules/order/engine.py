@@ -1057,9 +1057,10 @@ def place_admission_orders(
     admission = order_protocols.get("admission_orders", {})
 
     if not admission.get("labs"):
-        # Fallback: derive from expected_lab_distributions
-        lab_dists = protocol.get("expected_lab_distributions", {}).get("admission", {})
-        admission["labs"] = [{"test": name, "urgency": "stat"} for name in lab_dists.keys()]
+        # Fallback: the admission lab names of expected_lab_distributions (a
+        # list since Issue #4483; a mapping's keys are its names).
+        lab_names = protocol.get("expected_lab_distributions", {}).get("admission", [])
+        admission["labs"] = [{"test": name, "urgency": "stat"} for name in lab_names]
 
     if not admission.get("supportive"):
         admission["supportive"] = [

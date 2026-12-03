@@ -231,7 +231,6 @@ class TestLoadDiseaseProtocolFailsLoud:
         bad = {
             "disease_id": "test_bad",
             "icd_codes": {"primary": "Z99"},
-            "incidence": {"annual_per_100k": 1},
             "severity": {
                 "distribution": {"mild": 1.0, "moderate": 0.0, "severe": 0.0},
                 "modifiers": [],

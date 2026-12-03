@@ -27,13 +27,6 @@ icd_codes:
   variants:
     - {code: "M17.9", name: "Osteoarthritis of knee, unspecified", probability: 1.0}
 
-incidence:
-  # Scheduled admissions for patients with knee osteoarthritis (M17). The
-  # per-country rate and the prerequisite condition live in
-  # locale/<cc>/demographics.yaml disease_incidence (US: Issue #2044);
-  # without it the pathway generates no stays.
-  trigger_type: "elective"
-
 severity:
   distribution:
     mild: 0.0
@@ -54,11 +47,6 @@ initial_state_impact:
     anemia_level: 0.10
     volume_status: -0.10
     perfusion_status: -0.03
-
-presenting_symptoms:
-  - {name: "knee_pain", probability: 1.0, severity_range: [0.5, 0.8]}
-  - {name: "joint_stiffness", probability: 0.8, severity_range: [0.4, 0.7]}
-  - {name: "limited_mobility", probability: 0.7, severity_range: [0.4, 0.7]}
 
 # ============================================================
 # COURSE ARCHETYPES — post-operative recovery after elective TKA
@@ -248,21 +236,11 @@ diagnostic:
 
 outcome_benchmarks:
   japan:
-    median_los: 21
     in_hospital_mortality: 0.001
     thirty_day_readmission: 0.03
-    surgical_site_infection_rate: 0.01
-    dvt_rate: 0.02
-    mean_age_admitted: 74
-    female_ratio: 0.80
   us:
-    median_los: 2
     in_hospital_mortality: 0.001
     thirty_day_readmission: 0.04
-    surgical_site_infection_rate: 0.01
-    dvt_rate: 0.01
-    mean_age_admitted: 67
-    female_ratio: 0.60
 
 narrative:
   hpi_template:
@@ -312,3 +290,29 @@ imaging_orders:
       mild: 0.0
       moderate: 0.05
       severe: 0.1
+
+# ============================================================
+# PLANNED: authored data for behavior that is intended but not modelled yet
+# (configuration spec section 2, Issue #4483). No generator code reads it.
+# ============================================================
+planned:
+  presenting_symptoms:
+    - {name: "knee_pain", probability: 1.0, severity_range: [0.5, 0.8]}
+    - {name: "joint_stiffness", probability: 0.8, severity_range: [0.4, 0.7]}
+    - {name: "limited_mobility", probability: 0.7, severity_range: [0.4, 0.7]}
+
+  # Benchmark targets that no code compares yet; the two read keys
+  # (in_hospital_mortality, thirty_day_readmission) stay in outcome_benchmarks.
+  outcome_benchmarks:
+    japan:
+      median_los: 21
+      surgical_site_infection_rate: 0.01
+      dvt_rate: 0.02
+      mean_age_admitted: 74
+      female_ratio: 0.80
+    us:
+      median_los: 2
+      surgical_site_infection_rate: 0.01
+      dvt_rate: 0.01
+      mean_age_admitted: 67
+      female_ratio: 0.60

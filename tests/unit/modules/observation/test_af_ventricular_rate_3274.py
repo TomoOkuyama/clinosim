@@ -149,7 +149,13 @@ def test_the_spec_rejects_an_unknown_rate_control_class() -> None:
 
 
 def test_the_dead_admission_heart_rate_distribution_is_gone() -> None:
-    evd = load_disease_protocol("atrial_fibrillation_rvr").expected_vital_distributions
+    # The expected vital distributions are calibration targets under
+    # ``planned:`` since Issue #4483.
+    from clinosim.datafiles import load_data_yaml
+    from clinosim.modules.disease import disease_yaml_path
+
+    planned = load_data_yaml(disease_yaml_path("atrial_fibrillation_rvr")).get("planned", {})
+    evd = planned.get("expected_vital_distributions") or {}
     assert "heart_rate" not in (evd.get("admission") or {})
 
 

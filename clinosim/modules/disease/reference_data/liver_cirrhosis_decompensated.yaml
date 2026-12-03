@@ -29,67 +29,6 @@ icd_codes:
     - {code: "B18.2", name: "Chronic viral hepatitis C with cirrhosis", probability: 0.10}
 
 # ============================================================
-# INCIDENCE (per 100,000 per year, by age band and sex)
-# Source: JP — 肝臓学会, 患者調査, 人口動態統計
-#         US — NIDDK, GBD 2019, AASLD data
-# ============================================================
-incidence:
-  japan:
-    "0-4":   {M: 0, F: 0}
-    "5-14":  {M: 0, F: 0}
-    "15-24": {M: 1, F: 1}
-    "25-34": {M: 5, F: 3}
-    "35-44": {M: 15, F: 8}
-    "45-54": {M: 50, F: 25}
-    "55-64": {M: 120, F: 60}
-    "65-74": {M: 200, F: 100}
-    "75-84": {M: 250, F: 130}
-    "85+":   {M: 180, F: 100}
-  us:
-    "0-4":   {M: 0, F: 0}
-    "5-14":  {M: 0, F: 0}
-    "15-24": {M: 2, F: 1}
-    "25-34": {M: 8, F: 5}
-    "35-44": {M: 25, F: 15}
-    "45-54": {M: 80, F: 45}
-    "55-64": {M: 150, F: 80}
-    "65-74": {M: 220, F: 120}
-    "75-84": {M: 200, F: 110}
-    "85+":   {M: 150, F: 90}
-
-  risk_multipliers:
-    - {condition: "alcohol_dependence", multiplier: 5.0}
-    - {condition: "hepatitis_C", multiplier: 4.0}
-    - {condition: "hepatitis_B", multiplier: 3.5}
-    - {condition: "NASH", multiplier: 2.5}
-    - {condition: "diabetes", multiplier: 1.8}
-    - {condition: "obesity", multiplier: 1.5}
-    - {condition: "autoimmune_hepatitis", multiplier: 3.0}
-    - {condition: "primary_biliary_cholangitis", multiplier: 3.0}
-    - {condition: "hemochromatosis", multiplier: 2.0}
-
-  seasonal_curve:
-    1: 1.05
-    2: 1.00
-    3: 1.00
-    4: 1.00
-    5: 1.00
-    6: 1.00
-    7: 1.00
-    8: 1.00
-    9: 1.00
-    10: 1.00
-    11: 1.00
-    12: 1.10    # holiday alcohol consumption
-
-  prerequisite:
-    note: "May have K74 (cirrhosis) in chronic conditions, but not required — can be first presentation"
-    chronic_condition_codes: ["K74", "K70.3", "K74.6", "B18.1", "B18.2"]
-    first_presentation_probability: 0.25
-
-  vaccine_protection: {}
-
-# ============================================================
 # SEVERITY DISTRIBUTION (Child-Pugh based)
 # Source: Child-Pugh, MELD score studies, D'Amico et al. J Hepatol 2006
 # ============================================================
@@ -285,110 +224,11 @@ likelihood_ratios:
     liver_cirrhosis_decompensated: {positive_LR: 5.0, negative_LR: 0.3}
     acute_hepatitis: {positive_LR: 4.0, negative_LR: 0.5}
 
-# ============================================================
-# EXPECTED LAB DISTRIBUTIONS
-# ============================================================
+# Key admission labs of the disease: the labs whose course the progress note
+# follows (document narrative lab course). Their expected admission and discharge
+# distributions are kept under planned: (Issue #4483).
 expected_lab_distributions:
-  admission:
-    Total_bilirubin:
-      unit: "mg/dL"
-      median: 4.0
-      iqr: [2.0, 8.0]
-      range: [1.0, 30.0]
-    Albumin:
-      unit: "g/dL"
-      median: 2.5
-      iqr: [2.0, 3.0]
-      range: [1.0, 3.5]
-    PT_INR:
-      unit: ""
-      median: 1.8
-      iqr: [1.4, 2.5]
-      range: [1.1, 5.0]
-    Creatinine:
-      unit: "mg/dL"
-      median: 1.3
-      iqr: [0.9, 2.0]
-      range: [0.5, 6.0]
-    Na:
-      unit: "mEq/L"
-      median: 133
-      iqr: [128, 137]
-      range: [115, 145]
-    Ammonia:
-      unit: "ug/dL"
-      median: 80
-      iqr: [50, 120]
-      range: [20, 300]
-    Plt:
-      unit: "x10^3/uL"
-      median: 80
-      iqr: [50, 120]
-      range: [20, 200]
-    AST:
-      unit: "U/L"
-      median: 60
-      iqr: [35, 100]
-      range: [15, 500]
-    ALT:
-      unit: "U/L"
-      median: 40
-      iqr: [25, 70]
-      range: [10, 300]
-    Hb:
-      unit: "g/dL"
-      median: 10.0
-      iqr: [8.5, 12.0]
-      range: [5.0, 14.0]
-
-  discharge:
-    Total_bilirubin:
-      unit: "mg/dL"
-      median: 2.5
-      iqr: [1.5, 5.0]
-      note: "often does not normalize"
-    Creatinine:
-      unit: "mg/dL"
-      median: 1.0
-      iqr: [0.7, 1.5]
-    Na:
-      unit: "mEq/L"
-      median: 135
-      iqr: [131, 139]
-
-# ============================================================
-# EXPECTED VITAL SIGN DISTRIBUTIONS
-# ============================================================
-expected_vital_distributions:
-  admission:
-    temperature:
-      unit: "C"
-      mean: 37.2
-      sd: 0.7
-      range: [36.0, 39.5]
-      note: "may be febrile if SBP or infection"
-    heart_rate:
-      unit: "bpm"
-      mean: 90
-      sd: 15
-      range: [55, 130]
-      note: "hyperdynamic circulation common"
-    systolic_bp:
-      unit: "mmHg"
-      mean: 110
-      sd: 20
-      range: [70, 160]
-      note: "may be hypotensive from vasodilation"
-    respiratory_rate:
-      unit: "/min"
-      mean: 18
-      sd: 4
-      range: [12, 30]
-    spo2:
-      unit: "%"
-      mean: 96
-      sd: 2
-      range: [88, 99]
+  admission: [Total_bilirubin, Albumin, PT_INR, Creatinine, Na, Ammonia, Plt, AST, ALT, Hb]
 
 # ============================================================
 # TREATMENT REFERENCE — Drug selection data
@@ -537,34 +377,6 @@ drugs:
         probability: 0.60
 
 # ============================================================
-# DRUG INTERACTIONS
-# ============================================================
-drug_interactions:
-  - drug_a: "Spironolactone"
-    drug_b: "ACE_inhibitor"
-    severity: "major"
-    effect: "Hyperkalemia"
-    action: "Monitor K closely; avoid if possible"
-
-  - drug_a: "NSAIDs"
-    drug_b: "Spironolactone"
-    severity: "contraindicated"
-    effect: "Renal failure and resistance to diuretics"
-    action: "Absolutely avoid NSAIDs in cirrhosis"
-
-  - drug_a: "Lactulose"
-    drug_b: "Antacids"
-    severity: "moderate"
-    effect: "Alkalinization of colon reduces lactulose efficacy"
-    action: "Avoid concurrent use"
-
-  - drug_a: "Midazolam"
-    drug_b: "Liver_disease"
-    severity: "major"
-    effect: "Prolonged sedation due to impaired hepatic metabolism"
-    action: "Avoid benzodiazepines in cirrhosis"
-
-# ============================================================
 # TARGET LENGTH OF STAY
 # ============================================================
 target_los:
@@ -582,30 +394,12 @@ target_los:
 # ============================================================
 outcome_benchmarks:
   japan:
-    median_los: 17
-    los_iqr: [12, 24]
     in_hospital_mortality: 0.15
-    icu_transfer_rate: 0.12
     thirty_day_readmission: 0.30
-    paracentesis_rate: 0.75
-    sbp_rate: 0.15
-    variceal_bleeding_rate: 0.20
-    hepatorenal_syndrome_rate: 0.08
-    mean_age_admitted: 68
-    male_ratio: 0.65
 
   us:
-    median_los: 7
-    los_iqr: [4, 10]
     in_hospital_mortality: 0.10
-    icu_transfer_rate: 0.15
     thirty_day_readmission: 0.35
-    paracentesis_rate: 0.80
-    sbp_rate: 0.12
-    variceal_bleeding_rate: 0.18
-    hepatorenal_syndrome_rate: 0.06
-    mean_age_admitted: 62
-    male_ratio: 0.62
 
 # ============================================================
 # CLINICAL COURSE ARCHETYPES
@@ -914,3 +708,172 @@ imaging_orders:
       mild: 0.5
       moderate: 0.7
       severe: 0.9
+
+# ============================================================
+# PLANNED: authored data for behavior that is intended but not modelled yet
+# (configuration spec section 2, Issue #4483). No generator code reads it.
+# ============================================================
+planned:
+  incidence:
+    prerequisite:
+      note: "May have K74 (cirrhosis) in chronic conditions, but not required — can be first presentation"
+      chronic_condition_codes: ["K74", "K70.3", "K74.6", "B18.1", "B18.2"]
+      first_presentation_probability: 0.25
+
+  # ============================================================
+  # EXPECTED LAB DISTRIBUTIONS
+  # ============================================================
+  expected_lab_distributions:
+    admission:
+      Total_bilirubin:
+        unit: "mg/dL"
+        median: 4.0
+        iqr: [2.0, 8.0]
+        range: [1.0, 30.0]
+      Albumin:
+        unit: "g/dL"
+        median: 2.5
+        iqr: [2.0, 3.0]
+        range: [1.0, 3.5]
+      PT_INR:
+        unit: ""
+        median: 1.8
+        iqr: [1.4, 2.5]
+        range: [1.1, 5.0]
+      Creatinine:
+        unit: "mg/dL"
+        median: 1.3
+        iqr: [0.9, 2.0]
+        range: [0.5, 6.0]
+      Na:
+        unit: "mEq/L"
+        median: 133
+        iqr: [128, 137]
+        range: [115, 145]
+      Ammonia:
+        unit: "ug/dL"
+        median: 80
+        iqr: [50, 120]
+        range: [20, 300]
+      Plt:
+        unit: "x10^3/uL"
+        median: 80
+        iqr: [50, 120]
+        range: [20, 200]
+      AST:
+        unit: "U/L"
+        median: 60
+        iqr: [35, 100]
+        range: [15, 500]
+      ALT:
+        unit: "U/L"
+        median: 40
+        iqr: [25, 70]
+        range: [10, 300]
+      Hb:
+        unit: "g/dL"
+        median: 10.0
+        iqr: [8.5, 12.0]
+        range: [5.0, 14.0]
+
+    discharge:
+      Total_bilirubin:
+        unit: "mg/dL"
+        median: 2.5
+        iqr: [1.5, 5.0]
+        note: "often does not normalize"
+      Creatinine:
+        unit: "mg/dL"
+        median: 1.0
+        iqr: [0.7, 1.5]
+      Na:
+        unit: "mEq/L"
+        median: 135
+        iqr: [131, 139]
+
+  # ============================================================
+  # EXPECTED VITAL SIGN DISTRIBUTIONS
+  # ============================================================
+  expected_vital_distributions:
+    admission:
+      temperature:
+        unit: "C"
+        mean: 37.2
+        sd: 0.7
+        range: [36.0, 39.5]
+        note: "may be febrile if SBP or infection"
+      heart_rate:
+        unit: "bpm"
+        mean: 90
+        sd: 15
+        range: [55, 130]
+        note: "hyperdynamic circulation common"
+      systolic_bp:
+        unit: "mmHg"
+        mean: 110
+        sd: 20
+        range: [70, 160]
+        note: "may be hypotensive from vasodilation"
+      respiratory_rate:
+        unit: "/min"
+        mean: 18
+        sd: 4
+        range: [12, 30]
+      spo2:
+        unit: "%"
+        mean: 96
+        sd: 2
+        range: [88, 99]
+
+  # ============================================================
+  # DRUG INTERACTIONS
+  # ============================================================
+  drug_interactions:
+    - drug_a: "Spironolactone"
+      drug_b: "ACE_inhibitor"
+      severity: "major"
+      effect: "Hyperkalemia"
+      action: "Monitor K closely; avoid if possible"
+
+    - drug_a: "NSAIDs"
+      drug_b: "Spironolactone"
+      severity: "contraindicated"
+      effect: "Renal failure and resistance to diuretics"
+      action: "Absolutely avoid NSAIDs in cirrhosis"
+
+    - drug_a: "Lactulose"
+      drug_b: "Antacids"
+      severity: "moderate"
+      effect: "Alkalinization of colon reduces lactulose efficacy"
+      action: "Avoid concurrent use"
+
+    - drug_a: "Midazolam"
+      drug_b: "Liver_disease"
+      severity: "major"
+      effect: "Prolonged sedation due to impaired hepatic metabolism"
+      action: "Avoid benzodiazepines in cirrhosis"
+
+  # Benchmark targets that no code compares yet; the two read keys
+  # (in_hospital_mortality, thirty_day_readmission) stay in outcome_benchmarks.
+  outcome_benchmarks:
+    japan:
+      median_los: 17
+      los_iqr: [12, 24]
+      icu_transfer_rate: 0.12
+      paracentesis_rate: 0.75
+      sbp_rate: 0.15
+      variceal_bleeding_rate: 0.20
+      hepatorenal_syndrome_rate: 0.08
+      mean_age_admitted: 68
+      male_ratio: 0.65
+
+    us:
+      median_los: 7
+      los_iqr: [4, 10]
+      icu_transfer_rate: 0.15
+      paracentesis_rate: 0.80
+      sbp_rate: 0.12
+      variceal_bleeding_rate: 0.18
+      hepatorenal_syndrome_rate: 0.06
+      mean_age_admitted: 62
+      male_ratio: 0.62

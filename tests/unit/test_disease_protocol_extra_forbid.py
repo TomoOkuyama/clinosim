@@ -28,7 +28,6 @@ def test_unknown_top_level_key_raises():
         DiseaseProtocol(
             disease_id="x",
             icd_codes={},
-            incidence={},
             severity={"distribution": {}},
             totally_unknown_key=123,
         )

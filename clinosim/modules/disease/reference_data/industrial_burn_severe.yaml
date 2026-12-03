@@ -67,15 +67,6 @@ external_cause:
     - {code: "X19.XXXA", weight: 0.20}   # contact with other heat and hot substances
     - {code: "X00.0XXA", weight: 0.10}   # exposure to flames in uncontrolled fire in building
 
-incidence:
-  japan:
-    "0-44": {M: 35, F: 7}
-    "45-64": {M: 25, F: 5}
-    "65+":   {M: 5, F: 1}
-  risk_multipliers: []
-  trigger_type: "trauma"
-  time_of_day_pattern: "day_peak"
-
 severity:
   distribution:
     mild: 0.0
@@ -99,12 +90,6 @@ initial_state_impact:
     perfusion_status: -0.35
     renal_function: -0.20
     anion_gap_status: 0.5     # AG axis: severe shock + lactate (AG 16-22)
-
-presenting_symptoms:
-  - {name: "burn_wound", probability: 1.0, severity_range: [0.7, 1.0]}
-  - {name: "pain", probability: 1.0, severity_range: [0.7, 1.0]}
-  - {name: "hypovolemia", probability: 0.80, severity_range: [0.5, 0.9]}
-  - {name: "inhalation_injury", probability: 0.20, severity_range: [0.5, 1.0]}
 
 # ============================================================
 # COURSE ARCHETYPES (FP-ARCH-1)
@@ -337,19 +322,11 @@ target_los:
 
 outcome_benchmarks:
   japan:
-    median_los: 35
     in_hospital_mortality: 0.08
     thirty_day_readmission: 0.07
-    surgical_site_infection_rate: 0.20
-    mean_age_admitted: 40
-    female_ratio: 0.20
   us:
-    median_los: 18
     in_hospital_mortality: 0.06
     thirty_day_readmission: 0.12
-    surgical_site_infection_rate: 0.15
-    mean_age_admitted: 38
-    female_ratio: 0.20
 
 # ============================================================
 # NARRATIVE SPEC (Tier 1 #3 α-min-1)
@@ -400,3 +377,31 @@ imaging_orders:
       mild: 0.2
       moderate: 0.4
       severe: 0.7
+
+# ============================================================
+# PLANNED: authored data for behavior that is intended but not modelled yet
+# (configuration spec section 2, Issue #4483). No generator code reads it.
+# ============================================================
+planned:
+  incidence:
+    time_of_day_pattern: "day_peak"
+
+  presenting_symptoms:
+    - {name: "burn_wound", probability: 1.0, severity_range: [0.7, 1.0]}
+    - {name: "pain", probability: 1.0, severity_range: [0.7, 1.0]}
+    - {name: "hypovolemia", probability: 0.80, severity_range: [0.5, 0.9]}
+    - {name: "inhalation_injury", probability: 0.20, severity_range: [0.5, 1.0]}
+
+  # Benchmark targets that no code compares yet; the two read keys
+  # (in_hospital_mortality, thirty_day_readmission) stay in outcome_benchmarks.
+  outcome_benchmarks:
+    japan:
+      median_los: 35
+      surgical_site_infection_rate: 0.20
+      mean_age_admitted: 40
+      female_ratio: 0.20
+    us:
+      median_los: 18
+      surgical_site_infection_rate: 0.15
+      mean_age_admitted: 38
+      female_ratio: 0.20

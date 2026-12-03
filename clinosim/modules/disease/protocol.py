@@ -850,9 +850,10 @@ class DiseaseProtocol(BaseModel):
 
     disease_id: str
     icd_codes: dict[str, Any]
-    incidence: dict[str, Any]
+    # Issue #4483: no ``incidence`` block — the population module reads the
+    # incidence, seasonal curve and risk multipliers of a disease from
+    # ``locale/<cc>/demographics.yaml`` only.
     severity: dict[str, Any]
-    presenting_symptoms: list[dict[str, Any]] = []
     course_archetypes: dict[str, Any] = {}
     # Per-disease patient-risk-factor adjustments to archetype selection probabilities
     # (FP-YAML-2b). Consumed by select_archetype via _apply_archetype_modifiers.
@@ -866,18 +867,21 @@ class DiseaseProtocol(BaseModel):
     implied_chronic_codes: list[str] = []
     sequela_code: str | None = None
     likelihood_ratios: dict[str, Any] = {}
+    # ``admission``: the names of the key admission labs (Issue #4483), read by
+    # the progress note's lab course and by the admission-lab fallback of
+    # ``order.engine.place_admission_orders``. Their expected distributions are
+    # under ``planned.expected_lab_distributions``.
     expected_lab_distributions: dict[str, Any] = {}
-    expected_vital_distributions: dict[str, Any] = {}
     drugs: dict[str, Any] = {}
     # NOTE: reference_ranges was removed — it duplicated the live
-    # locale-side lab reference ranges (locale is the single source; AD-30). The
-    # sibling authored-but-unwired blocks (drug_interactions below and
-    # expected_vital_distributions at line 128) are RETAINED as future-wiring
-    # seeds, not deleted: drug_interactions seeds the planned FHIR DetectedIssue
-    # resource (docs/design-notes/2026-06-30-tier1-document-and-event-density-master-plan.md), and
-    # expected_vital_distributions is a candidate target for the cohort-level
-    # completeness audit axis (fix-point registry FP-COMPLETENESS-GATE).
-    drug_interactions: list[dict[str, Any]] = []
+    # locale-side lab reference ranges (locale is the single source; AD-30).
+    # Issue #4483: the unread blocks presenting_symptoms, drug_interactions
+    # (seed of a planned FHIR DetectedIssue resource) and
+    # expected_vital_distributions (calibration targets) are kept under
+    # ``planned:``.
+    # Per country, only ``in_hospital_mortality`` and ``thirty_day_readmission``
+    # (read by the simulator); the other benchmark targets are under
+    # ``planned.outcome_benchmarks`` (Issue #4483).
     outcome_benchmarks: dict[str, Any] = {}
     # Issue #3274: the ventricular rate of an arrhythmia presentation (AF
     # with rapid ventricular response), read by observation.ventricular_rate.
@@ -1092,20 +1096,6 @@ def _validate_archetype_stop_actions(disease_id: str, course_archetypes: dict[st
         )
 
 
-def _validate_incidence_block(disease_id: str, incidence: dict[str, Any]) -> None:
-    """Reject fields whose source of truth is the locale demographics (Issue #2288).
-
-    The prerequisite chronic conditions of a disease are read from
-    ``locale/<cc>/demographics.yaml`` ``disease_incidence``; a copy in the
-    disease YAML was never read and had drifted from it.
-    """
-    if "prerequisite_condition" in incidence:
-        raise ValueError(
-            f"{disease_id}: incidence.prerequisite_condition belongs in "
-            "locale/<cc>/demographics.yaml disease_incidence, not in the disease YAML"
-        )
-
-
 @lru_cache(maxsize=64)
 def load_disease_protocol(disease_id: str) -> DiseaseProtocol:
     """Load a disease protocol YAML and validate.
@@ -1132,7 +1122,6 @@ def load_disease_protocol(disease_id: str) -> DiseaseProtocol:
     data = resolve_protocol_dose_ranges(deepcopy(load_data_yaml(protocol_path)))
 
     protocol = DiseaseProtocol(**data)
-    _validate_incidence_block(disease_id, data.get("incidence") or {})
     # Fail-loud severity-block validation (FP-SEV-MODEL). Imported here to avoid a
     # module-import cycle (severity.py has no dependency on protocol.py).
     from clinosim.modules.disease.severity import _validate_severity_block

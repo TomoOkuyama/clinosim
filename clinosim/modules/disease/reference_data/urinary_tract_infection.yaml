@@ -34,65 +34,6 @@ icd_codes:
     - {code: "N30.9", name: "Cystitis, unspecified", probability: 0.05}
 
 # ============================================================
-# INCIDENCE (per 100,000 per year, by age band and sex)
-# Source: JP — 患者調査 2020, 日本泌尿器科学会
-#         US — NHDS, Foxman et al. Am J Med 2002, Czaja et al. J Gen Intern Med 2007
-# Note: UTI is 3-4x more common in women across all age groups
-# ============================================================
-incidence:
-  japan:
-    "0-4":   {M: 80, F: 120}
-    "5-14":  {M: 20, F: 80}
-    "15-24": {M: 15, F: 300}
-    "25-34": {M: 20, F: 400}
-    "35-44": {M: 25, F: 350}
-    "45-54": {M: 40, F: 400}
-    "55-64": {M: 80, F: 500}
-    "65-74": {M: 200, F: 800}
-    "75-84": {M: 400, F: 1500}
-    "85+":   {M: 600, F: 2200}
-  us:
-    "0-4":   {M: 70, F: 100}
-    "5-14":  {M: 15, F: 70}
-    "15-24": {M: 10, F: 350}
-    "25-34": {M: 15, F: 450}
-    "35-44": {M: 20, F: 380}
-    "45-54": {M: 35, F: 420}
-    "55-64": {M: 70, F: 480}
-    "65-74": {M: 180, F: 750}
-    "75-84": {M: 350, F: 1400}
-    "85+":   {M: 550, F: 2000}
-
-  risk_multipliers:
-    - {condition: "diabetes", multiplier: 2.5}
-    - {condition: "CKD", multiplier: 2.0}
-    - {condition: "urinary_catheter", multiplier: 6.0}
-    - {condition: "urinary_obstruction", multiplier: 3.5}
-    - {condition: "neurogenic_bladder", multiplier: 3.0}
-    - {condition: "pregnancy", multiplier: 2.0}
-    - {condition: "immunosuppressed", multiplier: 4.0}
-    - {condition: "kidney_transplant", multiplier: 3.0}
-    - {condition: "BPH", multiplier: 2.5}         # benign prostatic hyperplasia in males
-    - {condition: "recurrent_UTI_history", multiplier: 3.0}
-    - {condition: "postmenopausal", multiplier: 1.8}
-
-  seasonal_curve:  # monthly multiplier (1.0 = baseline); UTI has mild summer peak
-    1: 0.95
-    2: 0.90
-    3: 0.95
-    4: 1.00
-    5: 1.05
-    6: 1.10
-    7: 1.15   # Jul — peak (dehydration)
-    8: 1.15   # Aug — peak
-    9: 1.10
-    10: 1.00
-    11: 0.95
-    12: 0.90
-
-  vaccine_protection: {}  # No relevant vaccination for UTI
-
-# ============================================================
 # SEVERITY DISTRIBUTION
 # Source: Clinical severity grading studies, JP DPC data
 # ============================================================
@@ -292,110 +233,11 @@ diagnostic:
   # authoritative structural location (per-disease chief_complaint drives current
   # narrative generation via modules/disease/localization.py:disease_chief_complaint).
 
-# ============================================================
-# LAB REFERENCE RANGES (admission values for UTI/pyelonephritis patients)
-# For benchmarking generated data
-# Source: Clinical studies, textbook values
-# ============================================================
+# Key admission labs of the disease: the labs whose course the progress note
+# follows (document narrative lab course). Their expected admission and discharge
+# distributions are kept under planned: (Issue #4483).
 expected_lab_distributions:
-  admission:
-    CRP:
-      unit: "mg/L"
-      median: 60
-      iqr: [20, 120]
-      range: [3, 350]
-    WBC:
-      unit: "/uL"
-      median: 11000
-      iqr: [8000, 15000]
-      range: [3000, 25000]
-    PCT:
-      unit: "ng/mL"
-      median: 0.8
-      iqr: [0.2, 4.0]
-      range: [0.05, 80]
-    Creatinine:
-      unit: "mg/dL"
-      median: 1.1
-      iqr: [0.8, 1.6]
-      range: [0.4, 6.0]
-      note: "higher if pre-existing CKD, obstruction, or dehydration"
-    BUN:
-      unit: "mg/dL"
-      median: 22
-      iqr: [15, 35]
-      range: [8, 90]
-    Glucose:
-      unit: "mg/dL"
-      median: 125
-      iqr: [95, 170]
-      range: [70, 400]
-      note: "stress hyperglycemia; higher in diabetics"
-    Lactate:
-      unit: "mmol/L"
-      median: 1.3
-      iqr: [0.8, 2.2]
-      range: [0.5, 8.0]
-      note: ">4 suggests urosepsis"
-    Urinalysis_WBC:
-      unit: "/HPF"
-      median: 50
-      iqr: [20, 100]
-      range: [5, 500]
-      note: "many/HPF"
-    Urine_bacteria:
-      unit: "CFU/mL"
-      median: 100000
-      iqr: [50000, 500000]
-      range: [10000, 10000000]
-
-  discharge:
-    CRP:
-      unit: "mg/L"
-      median: 10
-      iqr: [4, 25]
-      note: "JP waits for more normalization than US"
-    WBC:
-      unit: "/uL"
-      median: 7000
-      iqr: [5500, 9000]
-    Creatinine:
-      unit: "mg/dL"
-      median: 0.9
-      iqr: [0.6, 1.2]
-      note: "should return near baseline"
-
-# ============================================================
-# VITAL SIGN DISTRIBUTIONS
-# Source: Clinical studies on acute pyelonephritis
-# ============================================================
-expected_vital_distributions:
-  admission:
-    temperature:
-      unit: "C"
-      mean: 38.8
-      sd: 0.9
-      range: [36.5, 40.5]
-    heart_rate:
-      unit: "bpm"
-      mean: 95
-      sd: 15
-      range: [60, 135]
-    systolic_bp:
-      unit: "mmHg"
-      mean: 120
-      sd: 20
-      range: [75, 175]
-    respiratory_rate:
-      unit: "/min"
-      mean: 18
-      sd: 4
-      range: [12, 30]
-    spo2:
-      unit: "%"
-      mean: 97
-      sd: 1.5
-      range: [92, 100]
+  admission: [CRP, WBC, PCT, Creatinine, BUN, Glucose, Lactate, Urinalysis_WBC, Urine_bacteria]
 
 # ============================================================
 # TREATMENT REFERENCE — Drug selection data
@@ -502,46 +344,6 @@ drugs:
         probability: 0.45
 
 # ============================================================
-# DRUG INTERACTIONS relevant to UTI treatment
-# ============================================================
-drug_interactions:
-  - drug_a: "Levofloxacin"
-    drug_b: "Warfarin"
-    severity: "major"
-    effect: "Increased INR, bleeding risk"
-    action: "Monitor INR closely"
-
-  - drug_a: "Ciprofloxacin"
-    drug_b: "Theophylline"
-    severity: "major"
-    effect: "Increased theophylline levels, seizure risk"
-    action: "Monitor theophylline levels, dose reduction"
-
-  - drug_a: "Trimethoprim/Sulfamethoxazole"
-    drug_b: "Warfarin"
-    severity: "major"
-    effect: "Markedly increased INR"
-    action: "Reduce warfarin dose, monitor INR closely"
-
-  - drug_a: "Trimethoprim/Sulfamethoxazole"
-    drug_b: "Methotrexate"
-    severity: "contraindicated"
-    effect: "Increased methotrexate toxicity"
-    action: "Avoid combination"
-
-  - drug_a: "Meropenem"
-    drug_b: "Valproic acid"
-    severity: "contraindicated"
-    effect: "Dramatically reduces valproate levels"
-    action: "Do not use together"
-
-  - drug_a: "Ciprofloxacin"
-    drug_b: "Tizanidine"
-    severity: "contraindicated"
-    effect: "Marked increase in tizanidine levels"
-    action: "Avoid combination"
-
-# ============================================================
 # TARGET LENGTH OF STAY (country-specific)
 # Source: JP DPC data, US Medicare/HCUP data
 # Note: JP LOS is significantly longer due to practice patterns
@@ -561,30 +363,12 @@ target_los:
 # ============================================================
 outcome_benchmarks:
   japan:
-    median_los: 11
-    los_iqr: [7, 16]
     in_hospital_mortality: 0.03
-    icu_transfer_rate: 0.05
     thirty_day_readmission: 0.12
-    antibiotic_switch_rate: 0.15
-    blood_culture_positivity: 0.25
-    urine_culture_positivity: 0.85
-    mean_time_to_first_abx_hours: 2.5
-    mean_age_admitted: 74
-    female_ratio: 0.72
 
   us:
-    median_los: 4
-    los_iqr: [3, 6]
     in_hospital_mortality: 0.02
-    icu_transfer_rate: 0.06
     thirty_day_readmission: 0.14
-    antibiotic_switch_rate: 0.12
-    blood_culture_positivity: 0.22
-    urine_culture_positivity: 0.82
-    mean_time_to_first_abx_hours: 2.0
-    mean_age_admitted: 70
-    female_ratio: 0.70
 
 # ============================================================
 # CLINICAL COURSE ARCHETYPES (daily state variable changes)
@@ -942,3 +726,178 @@ imaging_orders:
 # workup), added to the problem list at admission (RM-7d; moved from
 # simulator/inpatient.py in Issue #2291).
 implied_chronic_codes: ["N40"]
+
+# ============================================================
+# PLANNED: authored data for behavior that is intended but not modelled yet
+# (configuration spec section 2, Issue #4483). No generator code reads it.
+# ============================================================
+planned:
+  # ============================================================
+  # LAB REFERENCE RANGES (admission values for UTI/pyelonephritis patients)
+  # For benchmarking generated data
+  # Source: Clinical studies, textbook values
+  # ============================================================
+  expected_lab_distributions:
+    admission:
+      CRP:
+        unit: "mg/L"
+        median: 60
+        iqr: [20, 120]
+        range: [3, 350]
+      WBC:
+        unit: "/uL"
+        median: 11000
+        iqr: [8000, 15000]
+        range: [3000, 25000]
+      PCT:
+        unit: "ng/mL"
+        median: 0.8
+        iqr: [0.2, 4.0]
+        range: [0.05, 80]
+      Creatinine:
+        unit: "mg/dL"
+        median: 1.1
+        iqr: [0.8, 1.6]
+        range: [0.4, 6.0]
+        note: "higher if pre-existing CKD, obstruction, or dehydration"
+      BUN:
+        unit: "mg/dL"
+        median: 22
+        iqr: [15, 35]
+        range: [8, 90]
+      Glucose:
+        unit: "mg/dL"
+        median: 125
+        iqr: [95, 170]
+        range: [70, 400]
+        note: "stress hyperglycemia; higher in diabetics"
+      Lactate:
+        unit: "mmol/L"
+        median: 1.3
+        iqr: [0.8, 2.2]
+        range: [0.5, 8.0]
+        note: ">4 suggests urosepsis"
+      Urinalysis_WBC:
+        unit: "/HPF"
+        median: 50
+        iqr: [20, 100]
+        range: [5, 500]
+        note: "many/HPF"
+      Urine_bacteria:
+        unit: "CFU/mL"
+        median: 100000
+        iqr: [50000, 500000]
+        range: [10000, 10000000]
+
+    discharge:
+      CRP:
+        unit: "mg/L"
+        median: 10
+        iqr: [4, 25]
+        note: "JP waits for more normalization than US"
+      WBC:
+        unit: "/uL"
+        median: 7000
+        iqr: [5500, 9000]
+      Creatinine:
+        unit: "mg/dL"
+        median: 0.9
+        iqr: [0.6, 1.2]
+        note: "should return near baseline"
+
+  # ============================================================
+  # VITAL SIGN DISTRIBUTIONS
+  # Source: Clinical studies on acute pyelonephritis
+  # ============================================================
+  expected_vital_distributions:
+    admission:
+      temperature:
+        unit: "C"
+        mean: 38.8
+        sd: 0.9
+        range: [36.5, 40.5]
+      heart_rate:
+        unit: "bpm"
+        mean: 95
+        sd: 15
+        range: [60, 135]
+      systolic_bp:
+        unit: "mmHg"
+        mean: 120
+        sd: 20
+        range: [75, 175]
+      respiratory_rate:
+        unit: "/min"
+        mean: 18
+        sd: 4
+        range: [12, 30]
+      spo2:
+        unit: "%"
+        mean: 97
+        sd: 1.5
+        range: [92, 100]
+
+  # ============================================================
+  # DRUG INTERACTIONS relevant to UTI treatment
+  # ============================================================
+  drug_interactions:
+    - drug_a: "Levofloxacin"
+      drug_b: "Warfarin"
+      severity: "major"
+      effect: "Increased INR, bleeding risk"
+      action: "Monitor INR closely"
+
+    - drug_a: "Ciprofloxacin"
+      drug_b: "Theophylline"
+      severity: "major"
+      effect: "Increased theophylline levels, seizure risk"
+      action: "Monitor theophylline levels, dose reduction"
+
+    - drug_a: "Trimethoprim/Sulfamethoxazole"
+      drug_b: "Warfarin"
+      severity: "major"
+      effect: "Markedly increased INR"
+      action: "Reduce warfarin dose, monitor INR closely"
+
+    - drug_a: "Trimethoprim/Sulfamethoxazole"
+      drug_b: "Methotrexate"
+      severity: "contraindicated"
+      effect: "Increased methotrexate toxicity"
+      action: "Avoid combination"
+
+    - drug_a: "Meropenem"
+      drug_b: "Valproic acid"
+      severity: "contraindicated"
+      effect: "Dramatically reduces valproate levels"
+      action: "Do not use together"
+
+    - drug_a: "Ciprofloxacin"
+      drug_b: "Tizanidine"
+      severity: "contraindicated"
+      effect: "Marked increase in tizanidine levels"
+      action: "Avoid combination"
+
+  # Benchmark targets that no code compares yet; the two read keys
+  # (in_hospital_mortality, thirty_day_readmission) stay in outcome_benchmarks.
+  outcome_benchmarks:
+    japan:
+      median_los: 11
+      los_iqr: [7, 16]
+      icu_transfer_rate: 0.05
+      antibiotic_switch_rate: 0.15
+      blood_culture_positivity: 0.25
+      urine_culture_positivity: 0.85
+      mean_time_to_first_abx_hours: 2.5
+      mean_age_admitted: 74
+      female_ratio: 0.72
+
+    us:
+      median_los: 4
+      los_iqr: [3, 6]
+      icu_transfer_rate: 0.06
+      antibiotic_switch_rate: 0.12
+      blood_culture_positivity: 0.22
+      urine_culture_positivity: 0.82
+      mean_time_to_first_abx_hours: 2.0
+      mean_age_admitted: 70
+      female_ratio: 0.70

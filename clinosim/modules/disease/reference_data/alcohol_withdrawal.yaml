@@ -26,12 +26,6 @@ icd_codes:
     - {code: "F10.230", name: "Alcohol dependence with withdrawal, uncomplicated", probability: 0.40}
     - {code: "F10.231", name: "Alcohol dependence with withdrawal delirium", probability: 0.05}
 
-incidence:
-  # Admissions among patients with alcohol dependence (F10.20). The per-country
-  # rate and the prerequisite condition live in locale/<cc>/demographics.yaml
-  # disease_incidence; without it the pathway generates no stays.
-  trigger_type: "acute"
-
 severity:
   distribution:
     mild: 0.0
@@ -56,14 +50,6 @@ initial_state_impact:
     glucose_status: -0.05
     inflammation_level: 0.04
     perfusion_status: -0.03
-
-presenting_symptoms:
-  - {name: "tremor", probability: 0.95, severity_range: [0.4, 0.9]}
-  - {name: "diaphoresis", probability: 0.80, severity_range: [0.3, 0.8]}
-  - {name: "anxiety", probability: 0.80, severity_range: [0.3, 0.8]}
-  - {name: "nausea_vomiting", probability: 0.60, severity_range: [0.3, 0.7]}
-  - {name: "insomnia", probability: 0.60, severity_range: [0.3, 0.7]}
-  - {name: "visual_hallucinations", probability: 0.10, severity_range: [0.5, 0.9]}
 
 # ============================================================
 # COURSE ARCHETYPES — withdrawal peaks at 24-72 h, then resolves
@@ -223,19 +209,11 @@ diagnostic:
 
 outcome_benchmarks:
   japan:
-    median_los: 10
     in_hospital_mortality: 0.005
     thirty_day_readmission: 0.15
-    delirium_tremens_rate: 0.05
-    mean_age_admitted: 55
-    male_ratio: 0.85
   us:
-    median_los: 4
     in_hospital_mortality: 0.005
     thirty_day_readmission: 0.18
-    delirium_tremens_rate: 0.05
-    mean_age_admitted: 48
-    male_ratio: 0.75
 
 narrative:
   hpi_template:
@@ -271,3 +249,30 @@ narrative:
     diet_lifestyle:
       en: "Avoid alcohol completely; join a support program."
       ja: "飲酒は完全に控え、自助グループなどの支援を利用してください。"
+
+# ============================================================
+# PLANNED: authored data for behavior that is intended but not modelled yet
+# (configuration spec section 2, Issue #4483). No generator code reads it.
+# ============================================================
+planned:
+  presenting_symptoms:
+    - {name: "tremor", probability: 0.95, severity_range: [0.4, 0.9]}
+    - {name: "diaphoresis", probability: 0.80, severity_range: [0.3, 0.8]}
+    - {name: "anxiety", probability: 0.80, severity_range: [0.3, 0.8]}
+    - {name: "nausea_vomiting", probability: 0.60, severity_range: [0.3, 0.7]}
+    - {name: "insomnia", probability: 0.60, severity_range: [0.3, 0.7]}
+    - {name: "visual_hallucinations", probability: 0.10, severity_range: [0.5, 0.9]}
+
+  # Benchmark targets that no code compares yet; the two read keys
+  # (in_hospital_mortality, thirty_day_readmission) stay in outcome_benchmarks.
+  outcome_benchmarks:
+    japan:
+      median_los: 10
+      delirium_tremens_rate: 0.05
+      mean_age_admitted: 55
+      male_ratio: 0.85
+    us:
+      median_los: 4
+      delirium_tremens_rate: 0.05
+      mean_age_admitted: 48
+      male_ratio: 0.75

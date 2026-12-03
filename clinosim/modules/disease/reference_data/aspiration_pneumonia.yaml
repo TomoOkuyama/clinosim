@@ -28,72 +28,6 @@ icd_codes:
     - {code: "J18.0", name: "Bronchopneumonia, unspecified organism", probability: 0.05}
 
 # ============================================================
-# INCIDENCE (per 100,000 per year, by age band and sex)
-# Source: JP — 患者調査 2020, 日本呼吸器学会 (aspiration pneumonia is
-#              leading cause of pneumonia death in elderly in Japan)
-#         US — Marik PE Chest 2001, Lanspa MJ et al.
-# ============================================================
-incidence:
-  japan:
-    "0-4":   {M: 10, F: 8}
-    "5-14":  {M: 5, F: 4}
-    "15-24": {M: 5, F: 3}
-    "25-34": {M: 8, F: 5}
-    "35-44": {M: 12, F: 8}
-    "45-54": {M: 25, F: 15}
-    "55-64": {M: 60, F: 35}
-    "65-74": {M: 200, F: 120}
-    "75-84": {M: 800, F: 550}
-    "85+":   {M: 2500, F: 2000}
-  us:
-    "0-4":   {M: 12, F: 10}
-    "5-14":  {M: 5, F: 4}
-    "15-24": {M: 8, F: 5}
-    "25-34": {M: 12, F: 8}
-    "35-44": {M: 20, F: 12}
-    "45-54": {M: 40, F: 25}
-    "55-64": {M: 80, F: 50}
-    "65-74": {M: 250, F: 160}
-    "75-84": {M: 700, F: 500}
-    "85+":   {M: 2000, F: 1600}
-
-  risk_multipliers:
-    - {condition: "dementia", multiplier: 5.0}
-    - {condition: "stroke_history", multiplier: 4.0}
-    - {condition: "parkinson_disease", multiplier: 3.5}
-    - {condition: "dysphagia", multiplier: 6.0}
-    - {condition: "GERD", multiplier: 2.0}
-    - {condition: "alcohol_dependence", multiplier: 3.0}
-    - {condition: "seizure_disorder", multiplier: 2.5}
-    - {condition: "sedative_use", multiplier: 2.0}
-    - {condition: "general_anesthesia_recent", multiplier: 3.0}
-    - {condition: "tube_feeding", multiplier: 3.0}
-    - {condition: "poor_dentition", multiplier: 2.0}
-    - {condition: "immunosuppressed", multiplier: 2.0}
-
-  seasonal_curve:
-    1: 1.5
-    2: 1.3
-    3: 1.1
-    4: 1.0
-    5: 0.8
-    6: 0.8
-    7: 0.8
-    8: 0.8
-    9: 0.9
-    10: 1.0
-    11: 1.2
-    12: 1.4
-
-  vaccine_protection:
-    pneumococcal:
-      effectiveness: 0.20   # less effective because aspiration pneumonia is often polymicrobial/anaerobic
-      duration_days: 1825
-    influenza:
-      effectiveness: 0.10
-      duration_days: 365
-
-# ============================================================
 # SEVERITY DISTRIBUTION
 # Source: Marik PE, Japanese Respiratory Society Guidelines 2017
 # ============================================================
@@ -279,97 +213,11 @@ likelihood_ratios:
     aspiration_pneumonia: {positive_LR: 10.0, negative_LR: 0.8}
     bacterial_pneumonia: {positive_LR: 0.5, negative_LR: 1.0}
 
-# ============================================================
-# EXPECTED LAB DISTRIBUTIONS
-# ============================================================
+# Key admission labs of the disease: the labs whose course the progress note
+# follows (document narrative lab course). Their expected admission and discharge
+# distributions are kept under planned: (Issue #4483).
 expected_lab_distributions:
-  admission:
-    CRP:
-      unit: "mg/L"
-      median: 90
-      iqr: [35, 160]
-      range: [5, 400]
-    WBC:
-      unit: "/uL"
-      median: 13000
-      iqr: [9000, 17000]
-      range: [3000, 30000]
-    PCT:
-      unit: "ng/mL"
-      median: 1.0
-      iqr: [0.2, 5.0]
-      range: [0.05, 80]
-      note: "lower than typical bacterial pneumonia if chemical pneumonitis component"
-    Albumin:
-      unit: "g/dL"
-      median: 2.8
-      iqr: [2.3, 3.3]
-      range: [1.2, 4.0]
-      note: "often low due to malnutrition in aspiration-prone patients"
-    Creatinine:
-      unit: "mg/dL"
-      median: 1.0
-      iqr: [0.7, 1.5]
-      range: [0.4, 5.0]
-    BUN:
-      unit: "mg/dL"
-      median: 25
-      iqr: [16, 40]
-      range: [8, 100]
-    Glucose:
-      unit: "mg/dL"
-      median: 140
-      iqr: [105, 200]
-      range: [70, 450]
-      note: "stress hyperglycemia and diabetes common in this population"
-    Lactate:
-      unit: "mmol/L"
-      median: 1.8
-      iqr: [1.0, 3.0]
-      range: [0.5, 12.0]
-
-  discharge:
-    CRP:
-      unit: "mg/L"
-      median: 15
-      iqr: [5, 35]
-      note: "JP waits for more normalization"
-    WBC:
-      unit: "/uL"
-      median: 8000
-      iqr: [6000, 10000]
-
-# ============================================================
-# EXPECTED VITAL SIGN DISTRIBUTIONS
-# ============================================================
-expected_vital_distributions:
-  admission:
-    temperature:
-      unit: "C"
-      mean: 38.3
-      sd: 0.9
-      range: [36.5, 40.5]
-    heart_rate:
-      unit: "bpm"
-      mean: 100
-      sd: 18
-      range: [60, 140]
-    systolic_bp:
-      unit: "mmHg"
-      mean: 120
-      sd: 22
-      range: [75, 180]
-    respiratory_rate:
-      unit: "/min"
-      mean: 24
-      sd: 6
-      range: [14, 40]
-    spo2:
-      unit: "%"
-      mean: 93
-      sd: 4
-      range: [75, 99]
-      note: "often lower than CAP due to large-volume aspiration"
+  admission: [CRP, WBC, PCT, Albumin, Creatinine, BUN, Glucose, Lactate]
 
 # ============================================================
 # TREATMENT REFERENCE — Drug selection data
@@ -450,34 +298,6 @@ drugs:
         duration_days: 7
 
 # ============================================================
-# DRUG INTERACTIONS
-# ============================================================
-drug_interactions:
-  - drug_a: "Clindamycin"
-    drug_b: "Erythromycin"
-    severity: "major"
-    effect: "Antagonism at ribosomal binding site"
-    action: "Do not use together"
-
-  - drug_a: "Metronidazole"
-    drug_b: "Warfarin"
-    severity: "major"
-    effect: "Increased INR, bleeding risk"
-    action: "Monitor INR closely"
-
-  - drug_a: "Metronidazole"
-    drug_b: "Alcohol"
-    severity: "major"
-    effect: "Disulfiram-like reaction"
-    action: "Avoid alcohol during and 48h after treatment"
-
-  - drug_a: "Meropenem"
-    drug_b: "Valproic_acid"
-    severity: "contraindicated"
-    effect: "Dramatically reduces valproate levels"
-    action: "Do not use together"
-
-# ============================================================
 # TARGET LENGTH OF STAY
 # ============================================================
 target_los:
@@ -520,30 +340,12 @@ imaging_orders:
 # ============================================================
 outcome_benchmarks:
   japan:
-    median_los: 18
-    los_iqr: [12, 25]
     in_hospital_mortality: 0.15
-    icu_transfer_rate: 0.10
     thirty_day_readmission: 0.25
-    antibiotic_switch_rate: 0.15
-    swallowing_evaluation_rate: 0.85
-    peg_tube_placement_rate: 0.12
-    recurrent_aspiration_rate: 0.20
-    mean_age_admitted: 82
-    male_ratio: 0.55
 
   us:
-    median_los: 7
-    los_iqr: [4, 10]
     in_hospital_mortality: 0.10
-    icu_transfer_rate: 0.12
     thirty_day_readmission: 0.22
-    antibiotic_switch_rate: 0.12
-    swallowing_evaluation_rate: 0.80
-    peg_tube_placement_rate: 0.08
-    recurrent_aspiration_rate: 0.18
-    mean_age_admitted: 78
-    male_ratio: 0.52
 
 # ============================================================
 # CLINICAL COURSE ARCHETYPES
@@ -897,3 +699,162 @@ narrative:
 # workup), added to the problem list at admission (RM-7d; moved from
 # simulator/inpatient.py in Issue #2291).
 implied_chronic_codes: ["F00", "K21"]
+
+# ============================================================
+# PLANNED: authored data for behavior that is intended but not modelled yet
+# (configuration spec section 2, Issue #4483). No generator code reads it.
+# ============================================================
+planned:
+  incidence:
+    vaccine_protection:
+      pneumococcal:
+        effectiveness: 0.20   # less effective because aspiration pneumonia is often polymicrobial/anaerobic
+        duration_days: 1825
+      influenza:
+        effectiveness: 0.10
+        duration_days: 365
+
+  # ============================================================
+  # EXPECTED LAB DISTRIBUTIONS
+  # ============================================================
+  expected_lab_distributions:
+    admission:
+      CRP:
+        unit: "mg/L"
+        median: 90
+        iqr: [35, 160]
+        range: [5, 400]
+      WBC:
+        unit: "/uL"
+        median: 13000
+        iqr: [9000, 17000]
+        range: [3000, 30000]
+      PCT:
+        unit: "ng/mL"
+        median: 1.0
+        iqr: [0.2, 5.0]
+        range: [0.05, 80]
+        note: "lower than typical bacterial pneumonia if chemical pneumonitis component"
+      Albumin:
+        unit: "g/dL"
+        median: 2.8
+        iqr: [2.3, 3.3]
+        range: [1.2, 4.0]
+        note: "often low due to malnutrition in aspiration-prone patients"
+      Creatinine:
+        unit: "mg/dL"
+        median: 1.0
+        iqr: [0.7, 1.5]
+        range: [0.4, 5.0]
+      BUN:
+        unit: "mg/dL"
+        median: 25
+        iqr: [16, 40]
+        range: [8, 100]
+      Glucose:
+        unit: "mg/dL"
+        median: 140
+        iqr: [105, 200]
+        range: [70, 450]
+        note: "stress hyperglycemia and diabetes common in this population"
+      Lactate:
+        unit: "mmol/L"
+        median: 1.8
+        iqr: [1.0, 3.0]
+        range: [0.5, 12.0]
+
+    discharge:
+      CRP:
+        unit: "mg/L"
+        median: 15
+        iqr: [5, 35]
+        note: "JP waits for more normalization"
+      WBC:
+        unit: "/uL"
+        median: 8000
+        iqr: [6000, 10000]
+
+  # ============================================================
+  # EXPECTED VITAL SIGN DISTRIBUTIONS
+  # ============================================================
+  expected_vital_distributions:
+    admission:
+      temperature:
+        unit: "C"
+        mean: 38.3
+        sd: 0.9
+        range: [36.5, 40.5]
+      heart_rate:
+        unit: "bpm"
+        mean: 100
+        sd: 18
+        range: [60, 140]
+      systolic_bp:
+        unit: "mmHg"
+        mean: 120
+        sd: 22
+        range: [75, 180]
+      respiratory_rate:
+        unit: "/min"
+        mean: 24
+        sd: 6
+        range: [14, 40]
+      spo2:
+        unit: "%"
+        mean: 93
+        sd: 4
+        range: [75, 99]
+        note: "often lower than CAP due to large-volume aspiration"
+
+  # ============================================================
+  # DRUG INTERACTIONS
+  # ============================================================
+  drug_interactions:
+    - drug_a: "Clindamycin"
+      drug_b: "Erythromycin"
+      severity: "major"
+      effect: "Antagonism at ribosomal binding site"
+      action: "Do not use together"
+
+    - drug_a: "Metronidazole"
+      drug_b: "Warfarin"
+      severity: "major"
+      effect: "Increased INR, bleeding risk"
+      action: "Monitor INR closely"
+
+    - drug_a: "Metronidazole"
+      drug_b: "Alcohol"
+      severity: "major"
+      effect: "Disulfiram-like reaction"
+      action: "Avoid alcohol during and 48h after treatment"
+
+    - drug_a: "Meropenem"
+      drug_b: "Valproic_acid"
+      severity: "contraindicated"
+      effect: "Dramatically reduces valproate levels"
+      action: "Do not use together"
+
+  # Benchmark targets that no code compares yet; the two read keys
+  # (in_hospital_mortality, thirty_day_readmission) stay in outcome_benchmarks.
+  outcome_benchmarks:
+    japan:
+      median_los: 18
+      los_iqr: [12, 25]
+      icu_transfer_rate: 0.10
+      antibiotic_switch_rate: 0.15
+      swallowing_evaluation_rate: 0.85
+      peg_tube_placement_rate: 0.12
+      recurrent_aspiration_rate: 0.20
+      mean_age_admitted: 82
+      male_ratio: 0.55
+
+    us:
+      median_los: 7
+      los_iqr: [4, 10]
+      icu_transfer_rate: 0.12
+      antibiotic_switch_rate: 0.12
+      swallowing_evaluation_rate: 0.80
+      peg_tube_placement_rate: 0.08
+      recurrent_aspiration_rate: 0.18
+      mean_age_admitted: 78
+      male_ratio: 0.52

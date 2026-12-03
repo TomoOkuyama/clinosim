@@ -110,8 +110,9 @@ COMPLICATION_ENTRY_KEYS = frozenset(
 
 OUTCOME_BENCHMARKS_KEYS = frozenset({"japan", "us"})
 
-EXPECTED_LAB_DISTRIBUTIONS_KEYS = frozenset({"admission", "discharge"})
-EXPECTED_VITAL_DISTRIBUTIONS_KEYS = frozenset({"admission", "discharge"})
+# Issue #4483: the admission lab names only; the distributions (and the
+# discharge block) are under ``planned:``, which this test does not walk.
+EXPECTED_LAB_DISTRIBUTIONS_KEYS = frozenset({"admission"})
 
 
 def _yaml(path: str) -> dict:
@@ -216,17 +217,6 @@ class TestDistributionKeyCoverage:
             unknown = set(eld.keys()) - EXPECTED_LAB_DISTRIBUTIONS_KEYS
             if unknown:
                 offenders.append((path, "expected_lab_distributions", unknown))
-        assert not offenders, _report(offenders)
-
-    def test_expected_vital_distributions_keys_allowlisted(self) -> None:
-        offenders = []
-        for path in DISEASE_YAMLS:
-            evd = _yaml(path).get("expected_vital_distributions") or {}
-            if not isinstance(evd, dict):
-                continue
-            unknown = set(evd.keys()) - EXPECTED_VITAL_DISTRIBUTIONS_KEYS
-            if unknown:
-                offenders.append((path, "expected_vital_distributions", unknown))
         assert not offenders, _report(offenders)
 
 
@@ -335,7 +325,6 @@ class TestAllowlistsAreNonEmpty:
         assert len(DIAGNOSTIC_KEYS) >= 3
         assert len(COMPLICATION_ENTRY_KEYS) >= 8
         assert len(OUTCOME_BENCHMARKS_KEYS) == 2
-        assert len(EXPECTED_LAB_DISTRIBUTIONS_KEYS) == 2
-        assert len(EXPECTED_VITAL_DISTRIBUTIONS_KEYS) == 2
+        assert len(EXPECTED_LAB_DISTRIBUTIONS_KEYS) == 1
         assert len(ENCOUNTER_TOP_KEYS) >= 15
         assert len(ENCOUNTER_WORKUP_KEYS) == 3

@@ -53,64 +53,6 @@ icd_codes:
     - {code: "I63.9", name: "Cerebral infarction, unspecified", probability: 0.15}
 
 # ============================================================
-# INCIDENCE (per 100,000 per year, by age band and sex)
-# Source: JP — 脳卒中データバンク, 患者調査 2020
-#         US — AHA Heart Disease and Stroke Statistics 2023
-# ============================================================
-incidence:
-  japan:
-    "0-4":   {M: 2, F: 2}
-    "5-14":  {M: 2, F: 2}
-    "15-24": {M: 5, F: 5}
-    "25-34": {M: 10, F: 8}
-    "35-44": {M: 30, F: 20}
-    "45-54": {M: 80, F: 50}
-    "55-64": {M: 200, F: 120}
-    "65-74": {M: 500, F: 350}
-    "75-84": {M: 1200, F: 900}
-    "85+":   {M: 2000, F: 1800}
-  us:
-    "0-4":   {M: 3, F: 3}
-    "5-14":  {M: 3, F: 3}
-    "15-24": {M: 8, F: 7}
-    "25-34": {M: 15, F: 12}
-    "35-44": {M: 40, F: 30}
-    "45-54": {M: 100, F: 65}
-    "55-64": {M: 250, F: 160}
-    "65-74": {M: 550, F: 400}
-    "75-84": {M: 1300, F: 1000}
-    "85+":   {M: 2200, F: 2000}
-
-  risk_multipliers:
-    - {condition: "atrial_fibrillation", multiplier: 5.0}
-    - {condition: "hypertension", multiplier: 2.5}
-    - {condition: "diabetes", multiplier: 2.0}
-    - {condition: "dyslipidemia", multiplier: 1.5}
-    - {condition: "smoking_current", multiplier: 2.0}
-    - {condition: "heart_failure", multiplier: 2.0}
-    - {condition: "prior_stroke_or_TIA", multiplier: 3.0}
-    - {condition: "carotid_stenosis", multiplier: 3.0}
-    - {condition: "obesity", multiplier: 1.5}
-    - {condition: "CKD", multiplier: 1.5}
-    - {condition: "patent_foramen_ovale", multiplier: 1.5}
-
-  seasonal_curve:  # monthly multiplier (1.0 = baseline)
-    1: 1.2   # Jan — cold weather increases risk
-    2: 1.2
-    3: 1.1
-    4: 1.0
-    5: 0.9
-    6: 0.9
-    7: 1.0   # summer heat can increase dehydration risk
-    8: 1.0
-    9: 0.9
-    10: 1.0
-    11: 1.1
-    12: 1.2
-
-  vaccine_protection: {}  # no vaccine protection for stroke
-
-# ============================================================
 # SEVERITY DISTRIBUTION
 # Source: NIHSS-based classification, JP DPC data, AHA data
 # Note: minimum_severity is moderate; mild strokes (TIA-like) are excluded
@@ -295,131 +237,11 @@ likelihood_ratios:
     cerebral_infarction: {positive_LR: 20.0, negative_LR: 0.9}
     # highly specific for cardioembolic source
 
-# ============================================================
-# DIFFERENTIAL DIAGNOSIS
-# Source: Clinical stroke mimics literature
-# ============================================================
-# ============================================================
-# LAB REFERENCE RANGES (admission values for stroke patients)
-# For benchmarking generated data
-# Source: Clinical studies, stroke registries
-# ============================================================
+# Key admission labs of the disease: the labs whose course the progress note
+# follows (document narrative lab course). Their expected admission and discharge
+# distributions are kept under planned: (Issue #4483).
 expected_lab_distributions:
-  admission:
-    Glucose:
-      unit: "mg/dL"
-      median: 140
-      iqr: [110, 180]
-      range: [70, 400]
-      note: "Stress hyperglycemia common; higher glucose correlates with worse outcome"
-    PT_INR:
-      unit: ""
-      median: 1.0
-      iqr: [0.9, 1.1]
-      range: [0.8, 4.0]
-      note: "Elevated if on warfarin; critical for tPA eligibility"
-    Creatinine:
-      unit: "mg/dL"
-      median: 0.9
-      iqr: [0.7, 1.2]
-      range: [0.4, 5.0]
-    Troponin:
-      unit: "ng/mL"
-      median: 0.02
-      iqr: [0.01, 0.05]
-      range: [0.00, 1.0]
-      note: "Mild elevation common in cardioembolic stroke"
-    BNP:
-      unit: "pg/mL"
-      median: 120
-      iqr: [50, 250]
-      range: [10, 2000]
-      note: "Elevated suggests cardiac source"
-    HbA1c:
-      unit: "%"
-      median: 6.2
-      iqr: [5.6, 7.5]
-      range: [4.5, 14.0]
-      note: "Many stroke patients have undiagnosed diabetes"
-    Total_cholesterol:
-      unit: "mg/dL"
-      median: 200
-      iqr: [170, 240]
-      range: [100, 350]
-    LDL:
-      unit: "mg/dL"
-      median: 120
-      iqr: [90, 150]
-      range: [40, 250]
-    WBC:
-      unit: "/uL"
-      median: 8500
-      iqr: [6500, 11000]
-      range: [3000, 20000]
-      note: "Mild leukocytosis from stress response"
-    CRP:
-      unit: "mg/L"
-      median: 5
-      iqr: [2, 15]
-      range: [0.5, 100]
-      note: "Mild elevation; markedly elevated suggests infection or other etiology"
-
-  discharge:
-    Glucose:
-      unit: "mg/dL"
-      median: 110
-      iqr: [90, 140]
-    PT_INR:
-      unit: ""
-      median: 1.0
-      iqr: [0.9, 1.1]
-      note: "2.0-3.0 if started on warfarin for AF"
-    LDL:
-      unit: "mg/dL"
-      median: 100
-      iqr: [70, 130]
-      note: "Target < 70 for high-risk patients on statin"
-
-# ============================================================
-# VITAL SIGN DISTRIBUTIONS
-# Source: Clinical studies on acute ischemic stroke
-# ============================================================
-expected_vital_distributions:
-  admission:
-    temperature:
-      unit: "C"
-      mean: 36.8
-      sd: 0.5
-      range: [36.0, 38.5]
-      note: "Fever rare at onset; if present consider infection or large infarct"
-    heart_rate:
-      unit: "bpm"
-      mean: 82
-      sd: 15
-      range: [50, 130]
-      note: "Irregular if AF; bradycardia possible with posterior circulation stroke"
-    systolic_bp:
-      unit: "mmHg"
-      mean: 170
-      sd: 25
-      range: [100, 240]
-      note: "Hypertension common at presentation (Cushing response, premorbid HTN)"
-    diastolic_bp:
-      unit: "mmHg"
-      mean: 95
-      sd: 15
-      range: [60, 140]
-    respiratory_rate:
-      unit: "/min"
-      mean: 18
-      sd: 4
-      range: [12, 30]
-    spo2:
-      unit: "%"
-      mean: 96
-      sd: 2
-      range: [85, 100]
-      note: "Usually preserved unless aspiration or large infarct with decreased consciousness"
+  admission: [Glucose, PT_INR, Creatinine, Troponin, BNP, HbA1c, Total_cholesterol, LDL, WBC, CRP]
 
 # ============================================================
 # TREATMENT REFERENCE — Drug and intervention data
@@ -628,40 +450,6 @@ drugs:
         route: IV
 
 # ============================================================
-# DRUG INTERACTIONS relevant to stroke treatment
-# ============================================================
-drug_interactions:
-  - drug_a: "Aspirin"
-    drug_b: "Warfarin"
-    severity: "major"
-    effect: "Increased bleeding risk"
-    action: "Monitor INR closely; typically avoid combination unless strong indication"
-
-  - drug_a: "Clopidogrel"
-    drug_b: "Omeprazole"
-    severity: "major"
-    effect: "Reduced clopidogrel efficacy (CYP2C19 inhibition)"
-    action: "Use pantoprazole or famotidine instead"
-
-  - drug_a: "Apixaban"
-    drug_b: "Aspirin"
-    severity: "moderate"
-    effect: "Increased bleeding risk"
-    action: "Avoid dual therapy unless short-term indication; monitor for bleeding"
-
-  - drug_a: "Warfarin"
-    drug_b: "Atorvastatin"
-    severity: "moderate"
-    effect: "May increase INR"
-    action: "Monitor INR when initiating statin"
-
-  - drug_a: "Alteplase"
-    drug_b: "Aspirin"
-    severity: "major"
-    effect: "Increased hemorrhagic risk"
-    action: "Hold aspirin for 24h after tPA administration"
-
-# ============================================================
 # TARGET LENGTH OF STAY (country-specific)
 # JP includes inpatient rehabilitation; US transfers to rehab facility
 # Source: JP — DPC data, US — AHA Get With The Guidelines
@@ -680,32 +468,12 @@ target_los:
 # ============================================================
 outcome_benchmarks:
   japan:
-    median_los: 24
-    los_iqr: [18, 30]
     in_hospital_mortality: 0.08
-    icu_transfer_rate: 0.15
     thirty_day_readmission: 0.10
-    tpa_administration_rate: 0.10
-    thrombectomy_rate: 0.05
-    hemorrhagic_transformation_rate: 0.06
-    af_detection_rate: 0.25
-    mean_nihss_at_admission: 8
-    mean_age_admitted: 74
-    male_ratio: 0.58
 
   us:
-    median_los: 5
-    los_iqr: [3, 7]
     in_hospital_mortality: 0.05
-    icu_transfer_rate: 0.20
     thirty_day_readmission: 0.12
-    tpa_administration_rate: 0.12
-    thrombectomy_rate: 0.08
-    hemorrhagic_transformation_rate: 0.06
-    af_detection_rate: 0.25
-    mean_nihss_at_admission: 8
-    mean_age_admitted: 70
-    male_ratio: 0.52
 
 # ============================================================
 # CLINICAL COURSE ARCHETYPES (daily state variable changes)
@@ -1145,3 +913,195 @@ implied_chronic_codes: ["I10", "I48", "I25", "E78"]
 # Chronic sequela recorded on survival at discharge (moved from
 # simulator/helpers.py in Issue #2291).
 sequela_code: "I69.3"
+
+# ============================================================
+# PLANNED: authored data for behavior that is intended but not modelled yet
+# (configuration spec section 2, Issue #4483). No generator code reads it.
+# ============================================================
+planned:
+  # ============================================================
+  # DIFFERENTIAL DIAGNOSIS
+  # Source: Clinical stroke mimics literature
+  # ============================================================
+  # ============================================================
+  # LAB REFERENCE RANGES (admission values for stroke patients)
+  # For benchmarking generated data
+  # Source: Clinical studies, stroke registries
+  # ============================================================
+  expected_lab_distributions:
+    admission:
+      Glucose:
+        unit: "mg/dL"
+        median: 140
+        iqr: [110, 180]
+        range: [70, 400]
+        note: "Stress hyperglycemia common; higher glucose correlates with worse outcome"
+      PT_INR:
+        unit: ""
+        median: 1.0
+        iqr: [0.9, 1.1]
+        range: [0.8, 4.0]
+        note: "Elevated if on warfarin; critical for tPA eligibility"
+      Creatinine:
+        unit: "mg/dL"
+        median: 0.9
+        iqr: [0.7, 1.2]
+        range: [0.4, 5.0]
+      Troponin:
+        unit: "ng/mL"
+        median: 0.02
+        iqr: [0.01, 0.05]
+        range: [0.00, 1.0]
+        note: "Mild elevation common in cardioembolic stroke"
+      BNP:
+        unit: "pg/mL"
+        median: 120
+        iqr: [50, 250]
+        range: [10, 2000]
+        note: "Elevated suggests cardiac source"
+      HbA1c:
+        unit: "%"
+        median: 6.2
+        iqr: [5.6, 7.5]
+        range: [4.5, 14.0]
+        note: "Many stroke patients have undiagnosed diabetes"
+      Total_cholesterol:
+        unit: "mg/dL"
+        median: 200
+        iqr: [170, 240]
+        range: [100, 350]
+      LDL:
+        unit: "mg/dL"
+        median: 120
+        iqr: [90, 150]
+        range: [40, 250]
+      WBC:
+        unit: "/uL"
+        median: 8500
+        iqr: [6500, 11000]
+        range: [3000, 20000]
+        note: "Mild leukocytosis from stress response"
+      CRP:
+        unit: "mg/L"
+        median: 5
+        iqr: [2, 15]
+        range: [0.5, 100]
+        note: "Mild elevation; markedly elevated suggests infection or other etiology"
+
+    discharge:
+      Glucose:
+        unit: "mg/dL"
+        median: 110
+        iqr: [90, 140]
+      PT_INR:
+        unit: ""
+        median: 1.0
+        iqr: [0.9, 1.1]
+        note: "2.0-3.0 if started on warfarin for AF"
+      LDL:
+        unit: "mg/dL"
+        median: 100
+        iqr: [70, 130]
+        note: "Target < 70 for high-risk patients on statin"
+
+  # ============================================================
+  # VITAL SIGN DISTRIBUTIONS
+  # Source: Clinical studies on acute ischemic stroke
+  # ============================================================
+  expected_vital_distributions:
+    admission:
+      temperature:
+        unit: "C"
+        mean: 36.8
+        sd: 0.5
+        range: [36.0, 38.5]
+        note: "Fever rare at onset; if present consider infection or large infarct"
+      heart_rate:
+        unit: "bpm"
+        mean: 82
+        sd: 15
+        range: [50, 130]
+        note: "Irregular if AF; bradycardia possible with posterior circulation stroke"
+      systolic_bp:
+        unit: "mmHg"
+        mean: 170
+        sd: 25
+        range: [100, 240]
+        note: "Hypertension common at presentation (Cushing response, premorbid HTN)"
+      diastolic_bp:
+        unit: "mmHg"
+        mean: 95
+        sd: 15
+        range: [60, 140]
+      respiratory_rate:
+        unit: "/min"
+        mean: 18
+        sd: 4
+        range: [12, 30]
+      spo2:
+        unit: "%"
+        mean: 96
+        sd: 2
+        range: [85, 100]
+        note: "Usually preserved unless aspiration or large infarct with decreased consciousness"
+
+  # ============================================================
+  # DRUG INTERACTIONS relevant to stroke treatment
+  # ============================================================
+  drug_interactions:
+    - drug_a: "Aspirin"
+      drug_b: "Warfarin"
+      severity: "major"
+      effect: "Increased bleeding risk"
+      action: "Monitor INR closely; typically avoid combination unless strong indication"
+
+    - drug_a: "Clopidogrel"
+      drug_b: "Omeprazole"
+      severity: "major"
+      effect: "Reduced clopidogrel efficacy (CYP2C19 inhibition)"
+      action: "Use pantoprazole or famotidine instead"
+
+    - drug_a: "Apixaban"
+      drug_b: "Aspirin"
+      severity: "moderate"
+      effect: "Increased bleeding risk"
+      action: "Avoid dual therapy unless short-term indication; monitor for bleeding"
+
+    - drug_a: "Warfarin"
+      drug_b: "Atorvastatin"
+      severity: "moderate"
+      effect: "May increase INR"
+      action: "Monitor INR when initiating statin"
+
+    - drug_a: "Alteplase"
+      drug_b: "Aspirin"
+      severity: "major"
+      effect: "Increased hemorrhagic risk"
+      action: "Hold aspirin for 24h after tPA administration"
+
+  # Benchmark targets that no code compares yet; the two read keys
+  # (in_hospital_mortality, thirty_day_readmission) stay in outcome_benchmarks.
+  outcome_benchmarks:
+    japan:
+      median_los: 24
+      los_iqr: [18, 30]
+      icu_transfer_rate: 0.15
+      tpa_administration_rate: 0.10
+      thrombectomy_rate: 0.05
+      hemorrhagic_transformation_rate: 0.06
+      af_detection_rate: 0.25
+      mean_nihss_at_admission: 8
+      mean_age_admitted: 74
+      male_ratio: 0.58
+
+    us:
+      median_los: 5
+      los_iqr: [3, 7]
+      icu_transfer_rate: 0.20
+      tpa_administration_rate: 0.12
+      thrombectomy_rate: 0.08
+      hemorrhagic_transformation_rate: 0.06
+      af_detection_rate: 0.25
+      mean_nihss_at_admission: 8
+      mean_age_admitted: 70
+      male_ratio: 0.52

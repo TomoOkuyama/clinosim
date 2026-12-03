@@ -31,69 +31,6 @@ icd_codes:
     - {code: "J18.1", name: "Lobar pneumonia, unspecified organism", probability: 0.20}
 
 # ============================================================
-# INCIDENCE (per 100,000 per year, by age band and sex)
-# Source: JP — 患者調査 2020, 感染症発生動向調査
-#         US — CDC NHDS, Jain et al. NEJM 2015
-# ============================================================
-incidence:
-  japan:
-    "0-4":   {M: 800, F: 600}
-    "5-14":  {M: 150, F: 120}
-    "15-24": {M: 50, F: 40}
-    "25-34": {M: 60, F: 50}
-    "35-44": {M: 80, F: 60}
-    "45-54": {M: 120, F: 80}
-    "55-64": {M: 200, F: 130}
-    "65-74": {M: 500, F: 350}
-    "75-84": {M: 1200, F: 900}
-    "85+":   {M: 2500, F: 2000}
-  us:
-    "0-4":   {M: 900, F: 700}
-    "5-14":  {M: 100, F: 80}
-    "15-24": {M: 40, F: 35}
-    "25-34": {M: 50, F: 45}
-    "35-44": {M: 70, F: 55}
-    "45-54": {M: 100, F: 75}
-    "55-64": {M: 180, F: 120}
-    "65-74": {M: 450, F: 320}
-    "75-84": {M: 1100, F: 850}
-    "85+":   {M: 2200, F: 1800}
-
-  risk_multipliers:
-    - {condition: "COPD", multiplier: 3.0}
-    - {condition: "diabetes", multiplier: 1.5}
-    - {condition: "heart_failure", multiplier: 2.0}
-    - {condition: "CKD", multiplier: 1.8}
-    - {condition: "liver_cirrhosis", multiplier: 2.5}
-    - {condition: "smoking_current", multiplier: 1.8}
-    - {condition: "alcohol_dependence", multiplier: 2.0}
-    - {condition: "immunosuppressed", multiplier: 5.0}
-    - {condition: "dementia", multiplier: 2.5}   # aspiration risk
-    - {condition: "stroke_history", multiplier: 2.0}  # aspiration risk
-
-  seasonal_curve:  # monthly multiplier (1.0 = baseline)
-    1: 1.8   # Jan
-    2: 1.6
-    3: 1.3
-    4: 1.0
-    5: 0.8
-    6: 0.7
-    7: 0.7
-    8: 0.7
-    9: 0.8
-    10: 1.0
-    11: 1.3
-    12: 1.7
-
-  vaccine_protection:
-    pneumococcal:
-      effectiveness: 0.45   # ~45% reduction in pneumococcal pneumonia
-      duration_days: 1825   # ~5 years
-    influenza:
-      effectiveness: 0.20   # indirect: reduces post-influenza bacterial pneumonia
-      duration_days: 365
-
-# ============================================================
 # SEVERITY DISTRIBUTION
 # Source: CAP severity studies (CURB-65, PSI), JP DPC data
 # ============================================================
@@ -267,99 +204,11 @@ likelihood_ratios:
     heart_failure: {positive_LR: 4.0, negative_LR: 0.5}
     tuberculosis: {positive_LR: 3.0, negative_LR: 0.8}
 
-# ============================================================
-# LAB REFERENCE RANGES (admission values for pneumonia patients)
-# For benchmarking generated data
-# Source: Clinical studies, textbook values
-# ============================================================
+# Key admission labs of the disease: the labs whose course the progress note
+# follows (document narrative lab course). Their expected admission and discharge
+# distributions are kept under planned: (Issue #4483).
 expected_lab_distributions:
-  admission:
-    CRP:
-      unit: "mg/L"
-      median: 80
-      iqr: [30, 150]
-      range: [5, 400]
-    WBC:
-      unit: "/uL"
-      median: 12000
-      iqr: [8000, 16000]
-      range: [2000, 30000]
-    PCT:
-      unit: "ng/mL"
-      median: 1.5
-      iqr: [0.3, 8.0]
-      range: [0.05, 100]
-    Albumin:
-      unit: "g/dL"
-      median: 3.2
-      iqr: [2.8, 3.6]
-      range: [1.5, 4.0]
-    Creatinine:
-      unit: "mg/dL"
-      median: 0.9
-      iqr: [0.7, 1.3]
-      range: [0.4, 5.0]
-      note: "higher if pre-existing CKD or dehydration"
-    BUN:
-      unit: "mg/dL"
-      median: 20
-      iqr: [14, 30]
-      range: [8, 80]
-    Glucose:
-      unit: "mg/dL"
-      median: 130
-      iqr: [100, 180]
-      range: [70, 400]
-      note: "stress hyperglycemia common"
-    Lactate:
-      unit: "mmol/L"
-      median: 1.5
-      iqr: [1.0, 2.5]
-      range: [0.5, 10.0]
-      note: ">4 suggests severe sepsis"
-
-  discharge:
-    CRP:
-      unit: "mg/L"
-      median: 8
-      iqr: [3, 20]
-      note: "JP waits for more normalization than US"
-    WBC:
-      unit: "/uL"
-      median: 7500
-      iqr: [5500, 9500]
-
-# ============================================================
-# VITAL SIGN DISTRIBUTIONS
-# Source: Clinical studies on CAP
-# ============================================================
-expected_vital_distributions:
-  admission:
-    temperature:
-      unit: "C"
-      mean: 38.5
-      sd: 0.8
-      range: [36.5, 40.5]
-    heart_rate:
-      unit: "bpm"
-      mean: 100
-      sd: 15
-      range: [60, 140]
-    systolic_bp:
-      unit: "mmHg"
-      mean: 125
-      sd: 20
-      range: [80, 180]
-    respiratory_rate:
-      unit: "/min"
-      mean: 22
-      sd: 5
-      range: [14, 40]
-    spo2:
-      unit: "%"
-      mean: 94
-      sd: 3
-      range: [80, 99]
+  admission: [CRP, WBC, PCT, Albumin, Creatinine, BUN, Glucose, Lactate]
 
 # ============================================================
 # TREATMENT REFERENCE — Drug selection data
@@ -428,28 +277,6 @@ drugs:
         duration_days: 5
 
 # ============================================================
-# DRUG INTERACTIONS relevant to pneumonia treatment
-# ============================================================
-drug_interactions:
-  - drug_a: "Levofloxacin"
-    drug_b: "Warfarin"
-    severity: "major"
-    effect: "Increased INR, bleeding risk"
-    action: "Monitor INR closely"
-
-  - drug_a: "Azithromycin"
-    drug_b: "Amiodarone"
-    severity: "major"
-    effect: "QT prolongation risk"
-    action: "Avoid combination or monitor ECG"
-
-  - drug_a: "Meropenem"
-    drug_b: "Valproic acid"
-    severity: "contraindicated"
-    effect: "Dramatically reduces valproate levels"
-    action: "Do not use together"
-
-# ============================================================
 # ============================================================
 # TARGET LENGTH OF STAY (country-specific)
 # ============================================================
@@ -493,30 +320,12 @@ imaging_orders:
 # ============================================================
 outcome_benchmarks:
   japan:
-    median_los: 14
-    los_iqr: [10, 18]
     in_hospital_mortality: 0.07
-    icu_transfer_rate: 0.07
     thirty_day_readmission: 0.17
-    antibiotic_switch_rate: 0.12
-    blood_culture_positivity: 0.15
-    mean_time_to_first_abx_hours: 3.0
-    chest_xray_consolidation_rate: 0.85
-    mean_age_admitted: 72
-    male_ratio: 0.55
 
   us:
-    median_los: 4.5
-    los_iqr: [3, 6]
     in_hospital_mortality: 0.05
-    icu_transfer_rate: 0.10
     thirty_day_readmission: 0.18
-    antibiotic_switch_rate: 0.10
-    blood_culture_positivity: 0.12
-    mean_time_to_first_abx_hours: 2.5
-    chest_xray_consolidation_rate: 0.85
-    mean_age_admitted: 68
-    male_ratio: 0.52
 
 # ============================================================
 # CLINICAL COURSE ARCHETYPES (daily state variable changes)
@@ -859,3 +668,158 @@ narrative:
 # workup), added to the problem list at admission (RM-7d; moved from
 # simulator/inpatient.py in Issue #2291).
 implied_chronic_codes: ["J44"]
+
+# ============================================================
+# PLANNED: authored data for behavior that is intended but not modelled yet
+# (configuration spec section 2, Issue #4483). No generator code reads it.
+# ============================================================
+planned:
+  incidence:
+    vaccine_protection:
+      pneumococcal:
+        effectiveness: 0.45   # ~45% reduction in pneumococcal pneumonia
+        duration_days: 1825   # ~5 years
+      influenza:
+        effectiveness: 0.20   # indirect: reduces post-influenza bacterial pneumonia
+        duration_days: 365
+
+  # ============================================================
+  # LAB REFERENCE RANGES (admission values for pneumonia patients)
+  # For benchmarking generated data
+  # Source: Clinical studies, textbook values
+  # ============================================================
+  expected_lab_distributions:
+    admission:
+      CRP:
+        unit: "mg/L"
+        median: 80
+        iqr: [30, 150]
+        range: [5, 400]
+      WBC:
+        unit: "/uL"
+        median: 12000
+        iqr: [8000, 16000]
+        range: [2000, 30000]
+      PCT:
+        unit: "ng/mL"
+        median: 1.5
+        iqr: [0.3, 8.0]
+        range: [0.05, 100]
+      Albumin:
+        unit: "g/dL"
+        median: 3.2
+        iqr: [2.8, 3.6]
+        range: [1.5, 4.0]
+      Creatinine:
+        unit: "mg/dL"
+        median: 0.9
+        iqr: [0.7, 1.3]
+        range: [0.4, 5.0]
+        note: "higher if pre-existing CKD or dehydration"
+      BUN:
+        unit: "mg/dL"
+        median: 20
+        iqr: [14, 30]
+        range: [8, 80]
+      Glucose:
+        unit: "mg/dL"
+        median: 130
+        iqr: [100, 180]
+        range: [70, 400]
+        note: "stress hyperglycemia common"
+      Lactate:
+        unit: "mmol/L"
+        median: 1.5
+        iqr: [1.0, 2.5]
+        range: [0.5, 10.0]
+        note: ">4 suggests severe sepsis"
+
+    discharge:
+      CRP:
+        unit: "mg/L"
+        median: 8
+        iqr: [3, 20]
+        note: "JP waits for more normalization than US"
+      WBC:
+        unit: "/uL"
+        median: 7500
+        iqr: [5500, 9500]
+
+  # ============================================================
+  # VITAL SIGN DISTRIBUTIONS
+  # Source: Clinical studies on CAP
+  # ============================================================
+  expected_vital_distributions:
+    admission:
+      temperature:
+        unit: "C"
+        mean: 38.5
+        sd: 0.8
+        range: [36.5, 40.5]
+      heart_rate:
+        unit: "bpm"
+        mean: 100
+        sd: 15
+        range: [60, 140]
+      systolic_bp:
+        unit: "mmHg"
+        mean: 125
+        sd: 20
+        range: [80, 180]
+      respiratory_rate:
+        unit: "/min"
+        mean: 22
+        sd: 5
+        range: [14, 40]
+      spo2:
+        unit: "%"
+        mean: 94
+        sd: 3
+        range: [80, 99]
+
+  # ============================================================
+  # DRUG INTERACTIONS relevant to pneumonia treatment
+  # ============================================================
+  drug_interactions:
+    - drug_a: "Levofloxacin"
+      drug_b: "Warfarin"
+      severity: "major"
+      effect: "Increased INR, bleeding risk"
+      action: "Monitor INR closely"
+
+    - drug_a: "Azithromycin"
+      drug_b: "Amiodarone"
+      severity: "major"
+      effect: "QT prolongation risk"
+      action: "Avoid combination or monitor ECG"
+
+    - drug_a: "Meropenem"
+      drug_b: "Valproic acid"
+      severity: "contraindicated"
+      effect: "Dramatically reduces valproate levels"
+      action: "Do not use together"
+
+  # Benchmark targets that no code compares yet; the two read keys
+  # (in_hospital_mortality, thirty_day_readmission) stay in outcome_benchmarks.
+  outcome_benchmarks:
+    japan:
+      median_los: 14
+      los_iqr: [10, 18]
+      icu_transfer_rate: 0.07
+      antibiotic_switch_rate: 0.12
+      blood_culture_positivity: 0.15
+      mean_time_to_first_abx_hours: 3.0
+      chest_xray_consolidation_rate: 0.85
+      mean_age_admitted: 72
+      male_ratio: 0.55
+
+    us:
+      median_los: 4.5
+      los_iqr: [3, 6]
+      icu_transfer_rate: 0.10
+      antibiotic_switch_rate: 0.10
+      blood_culture_positivity: 0.12
+      mean_time_to_first_abx_hours: 2.5
+      chest_xray_consolidation_rate: 0.85
+      mean_age_admitted: 68
+      male_ratio: 0.52

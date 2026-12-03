@@ -36,63 +36,6 @@ icd_codes:
     - {code: "I21.9", name: "Acute myocardial infarction, unspecified", probability: 0.10}
 
 # ============================================================
-# INCIDENCE (per 100,000 per year, by age band and sex)
-# Source: JP — 循環器疾患診療実態調査 (JROAD), 患者調査 2020
-#         US — CDC NHDS, AHA Heart Disease & Stroke Statistics 2023
-# ============================================================
-incidence:
-  japan:
-    "0-4":   {M: 0, F: 0}
-    "5-14":  {M: 0, F: 0}
-    "15-24": {M: 1, F: 0}
-    "25-34": {M: 5, F: 1}
-    "35-44": {M: 30, F: 5}
-    "45-54": {M: 80, F: 15}
-    "55-64": {M: 150, F: 40}
-    "65-74": {M: 300, F: 100}
-    "75-84": {M: 500, F: 250}
-    "85+":   {M: 600, F: 400}
-  us:
-    "0-4":   {M: 0, F: 0}
-    "5-14":  {M: 0, F: 0}
-    "15-24": {M: 2, F: 1}
-    "25-34": {M: 10, F: 3}
-    "35-44": {M: 60, F: 15}
-    "45-54": {M: 180, F: 50}
-    "55-64": {M: 350, F: 120}
-    "65-74": {M: 550, F: 250}
-    "75-84": {M: 800, F: 500}
-    "85+":   {M: 1000, F: 700}
-
-  risk_multipliers:
-    - {condition: "hypertension", multiplier: 2.0}
-    - {condition: "diabetes", multiplier: 2.5}
-    - {condition: "dyslipidemia", multiplier: 2.0}
-    - {condition: "smoking_current", multiplier: 3.0}
-    - {condition: "obesity", multiplier: 1.5}
-    - {condition: "CKD", multiplier: 1.8}
-    - {condition: "family_history_CAD", multiplier: 2.0}
-    - {condition: "prior_MI", multiplier: 3.0}
-    - {condition: "peripheral_artery_disease", multiplier: 1.8}
-    - {condition: "rheumatoid_arthritis", multiplier: 1.5}
-
-  seasonal_curve:  # monthly multiplier (1.0 = baseline)
-    1: 1.3   # Jan — winter peak
-    2: 1.2
-    3: 1.1
-    4: 1.0
-    5: 0.9
-    6: 0.9
-    7: 0.9
-    8: 0.9
-    9: 0.9
-    10: 1.0
-    11: 1.1
-    12: 1.3
-
-  vaccine_protection: {}   # no vaccine-preventable component
-
-# ============================================================
 # SEVERITY DISTRIBUTION
 # Source: TIMI risk score studies, JP DPC data, ACC/AHA guidelines
 # ============================================================
@@ -291,117 +234,11 @@ likelihood_ratios:
     acute_mi: {positive_LR: 3.0, negative_LR: 0.7}
     heart_failure: {positive_LR: 5.0, negative_LR: 0.3}
 
-# ============================================================
-# LAB REFERENCE RANGES (admission values for AMI patients)
-# For benchmarking generated data
-# Source: Clinical studies, textbook values
-# ============================================================
+# Key admission labs of the disease: the labs whose course the progress note
+# follows (document narrative lab course). Their expected admission and discharge
+# distributions are kept under planned: (Issue #4483).
 expected_lab_distributions:
-  admission:
-    Troponin_I:
-      unit: "ng/mL"
-      median: 5.0
-      iqr: [1.0, 20.0]
-      range: [0.04, 200.0]
-      note: "peaks at 12-24h; STEMI higher than NSTEMI"
-    CK_MB:
-      unit: "U/L"
-      median: 80
-      iqr: [30, 200]
-      range: [5, 500]
-      note: "peaks at 12-24h"
-    BNP:
-      unit: "pg/mL"
-      median: 250
-      iqr: [80, 600]
-      range: [20, 5000]
-      note: "higher with LV dysfunction"
-    WBC:
-      unit: "/uL"
-      median: 11000
-      iqr: [8500, 14000]
-      range: [5000, 25000]
-      note: "stress leukocytosis"
-    Creatinine:
-      unit: "mg/dL"
-      median: 1.0
-      iqr: [0.8, 1.4]
-      range: [0.4, 5.0]
-      note: "higher with pre-existing CKD or cardiorenal syndrome"
-    Glucose:
-      unit: "mg/dL"
-      median: 150
-      iqr: [110, 220]
-      range: [70, 500]
-      note: "stress hyperglycemia, worse prognosis if very high"
-    Total_cholesterol:
-      unit: "mg/dL"
-      median: 200
-      iqr: [170, 240]
-      range: [100, 350]
-    LDL:
-      unit: "mg/dL"
-      median: 130
-      iqr: [100, 160]
-      range: [50, 250]
-    PT_INR:
-      unit: ""
-      median: 1.0
-      iqr: [0.9, 1.1]
-      range: [0.8, 1.3]
-    K:
-      unit: "mEq/L"
-      median: 4.2
-      iqr: [3.8, 4.6]
-      range: [3.0, 6.0]
-      note: "hypo- or hyperkalemia increases arrhythmia risk"
-
-  discharge:
-    Troponin_I:
-      unit: "ng/mL"
-      median: 0.5
-      iqr: [0.1, 2.0]
-      note: "trending down but may still be elevated"
-    BNP:
-      unit: "pg/mL"
-      median: 150
-      iqr: [50, 400]
-
-# ============================================================
-# VITAL SIGN DISTRIBUTIONS
-# Source: Clinical studies on AMI presentation
-# ============================================================
-expected_vital_distributions:
-  admission:
-    temperature:
-      unit: "C"
-      mean: 36.8
-      sd: 0.4
-      range: [36.0, 38.0]
-      note: "usually afebrile; low-grade fever possible day 2-3"
-    heart_rate:
-      unit: "bpm"
-      mean: 85
-      sd: 20
-      range: [40, 140]
-      note: "tachycardia from sympathetic activation; bradycardia in inferior MI"
-    systolic_bp:
-      unit: "mmHg"
-      mean: 135
-      sd: 25
-      range: [70, 200]
-      note: "hypertensive on presentation (sympathetic); hypotensive if shock"
-    respiratory_rate:
-      unit: "/min"
-      mean: 20
-      sd: 4
-      range: [12, 35]
-    spo2:
-      unit: "%"
-      mean: 96
-      sd: 2
-      range: [85, 100]
-      note: "lower if pulmonary edema or cardiogenic shock"
+  admission: [Troponin_I, CK_MB, BNP, WBC, Creatinine, Glucose, Total_cholesterol, LDL, PT_INR, K]
 
 # ============================================================
 # TREATMENT REFERENCE — Drug selection data
@@ -544,46 +381,6 @@ drugs:
         note: "indefinite"
 
 # ============================================================
-# DRUG INTERACTIONS relevant to AMI treatment
-# ============================================================
-drug_interactions:
-  - drug_a: "Aspirin"
-    drug_b: "Warfarin"
-    severity: "major"
-    effect: "Increased bleeding risk"
-    action: "Monitor INR closely; consider PPI for GI protection"
-
-  - drug_a: "Clopidogrel"
-    drug_b: "Omeprazole"
-    severity: "moderate"
-    effect: "Reduced clopidogrel efficacy (CYP2C19 inhibition)"
-    action: "Use pantoprazole instead"
-
-  - drug_a: "Ticagrelor"
-    drug_b: "Simvastatin"
-    severity: "moderate"
-    effect: "Increased simvastatin levels"
-    action: "Limit simvastatin to 40mg; prefer atorvastatin"
-
-  - drug_a: "ACE_inhibitor"
-    drug_b: "Potassium_supplement"
-    severity: "major"
-    effect: "Hyperkalemia risk"
-    action: "Monitor K closely"
-
-  - drug_a: "Beta_blocker"
-    drug_b: "Verapamil"
-    severity: "major"
-    effect: "Severe bradycardia and hypotension"
-    action: "Avoid combination"
-
-  - drug_a: "Heparin"
-    drug_b: "NSAID"
-    severity: "major"
-    effect: "Increased bleeding risk"
-    action: "Avoid NSAIDs; use acetaminophen for pain"
-
-# ============================================================
 # TARGET LENGTH OF STAY (country-specific)
 # Source: JP — DPC data, JROAD registry
 #         US — AHA Get With The Guidelines, CMS data
@@ -601,26 +398,12 @@ target_los:
 # ============================================================
 outcome_benchmarks:
   japan:
-    median_los: 12
-    los_iqr: [10, 14]
     in_hospital_mortality: 0.07
-    icu_transfer_rate: 0.25
     thirty_day_readmission: 0.10
-    pci_rate: 0.70
-    door_to_balloon_time_minutes: 90
-    mean_age_admitted: 68
-    male_ratio: 0.72
 
   us:
-    median_los: 4
-    los_iqr: [3, 5]
     in_hospital_mortality: 0.05
-    icu_transfer_rate: 0.30
     thirty_day_readmission: 0.12
-    pci_rate: 0.75
-    door_to_balloon_time_minutes: 60
-    mean_age_admitted: 65
-    male_ratio: 0.68
 
 # ============================================================
 # CLINICAL COURSE ARCHETYPES (daily state variable changes)
@@ -1021,3 +804,181 @@ narrative:
 # workup), added to the problem list at admission (RM-7d; moved from
 # simulator/inpatient.py in Issue #2291).
 implied_chronic_codes: ["I25", "I10", "E78"]
+
+# ============================================================
+# PLANNED: authored data for behavior that is intended but not modelled yet
+# (configuration spec section 2, Issue #4483). No generator code reads it.
+# ============================================================
+planned:
+  # ============================================================
+  # LAB REFERENCE RANGES (admission values for AMI patients)
+  # For benchmarking generated data
+  # Source: Clinical studies, textbook values
+  # ============================================================
+  expected_lab_distributions:
+    admission:
+      Troponin_I:
+        unit: "ng/mL"
+        median: 5.0
+        iqr: [1.0, 20.0]
+        range: [0.04, 200.0]
+        note: "peaks at 12-24h; STEMI higher than NSTEMI"
+      CK_MB:
+        unit: "U/L"
+        median: 80
+        iqr: [30, 200]
+        range: [5, 500]
+        note: "peaks at 12-24h"
+      BNP:
+        unit: "pg/mL"
+        median: 250
+        iqr: [80, 600]
+        range: [20, 5000]
+        note: "higher with LV dysfunction"
+      WBC:
+        unit: "/uL"
+        median: 11000
+        iqr: [8500, 14000]
+        range: [5000, 25000]
+        note: "stress leukocytosis"
+      Creatinine:
+        unit: "mg/dL"
+        median: 1.0
+        iqr: [0.8, 1.4]
+        range: [0.4, 5.0]
+        note: "higher with pre-existing CKD or cardiorenal syndrome"
+      Glucose:
+        unit: "mg/dL"
+        median: 150
+        iqr: [110, 220]
+        range: [70, 500]
+        note: "stress hyperglycemia, worse prognosis if very high"
+      Total_cholesterol:
+        unit: "mg/dL"
+        median: 200
+        iqr: [170, 240]
+        range: [100, 350]
+      LDL:
+        unit: "mg/dL"
+        median: 130
+        iqr: [100, 160]
+        range: [50, 250]
+      PT_INR:
+        unit: ""
+        median: 1.0
+        iqr: [0.9, 1.1]
+        range: [0.8, 1.3]
+      K:
+        unit: "mEq/L"
+        median: 4.2
+        iqr: [3.8, 4.6]
+        range: [3.0, 6.0]
+        note: "hypo- or hyperkalemia increases arrhythmia risk"
+
+    discharge:
+      Troponin_I:
+        unit: "ng/mL"
+        median: 0.5
+        iqr: [0.1, 2.0]
+        note: "trending down but may still be elevated"
+      BNP:
+        unit: "pg/mL"
+        median: 150
+        iqr: [50, 400]
+
+  # ============================================================
+  # VITAL SIGN DISTRIBUTIONS
+  # Source: Clinical studies on AMI presentation
+  # ============================================================
+  expected_vital_distributions:
+    admission:
+      temperature:
+        unit: "C"
+        mean: 36.8
+        sd: 0.4
+        range: [36.0, 38.0]
+        note: "usually afebrile; low-grade fever possible day 2-3"
+      heart_rate:
+        unit: "bpm"
+        mean: 85
+        sd: 20
+        range: [40, 140]
+        note: "tachycardia from sympathetic activation; bradycardia in inferior MI"
+      systolic_bp:
+        unit: "mmHg"
+        mean: 135
+        sd: 25
+        range: [70, 200]
+        note: "hypertensive on presentation (sympathetic); hypotensive if shock"
+      respiratory_rate:
+        unit: "/min"
+        mean: 20
+        sd: 4
+        range: [12, 35]
+      spo2:
+        unit: "%"
+        mean: 96
+        sd: 2
+        range: [85, 100]
+        note: "lower if pulmonary edema or cardiogenic shock"
+
+  # ============================================================
+  # DRUG INTERACTIONS relevant to AMI treatment
+  # ============================================================
+  drug_interactions:
+    - drug_a: "Aspirin"
+      drug_b: "Warfarin"
+      severity: "major"
+      effect: "Increased bleeding risk"
+      action: "Monitor INR closely; consider PPI for GI protection"
+
+    - drug_a: "Clopidogrel"
+      drug_b: "Omeprazole"
+      severity: "moderate"
+      effect: "Reduced clopidogrel efficacy (CYP2C19 inhibition)"
+      action: "Use pantoprazole instead"
+
+    - drug_a: "Ticagrelor"
+      drug_b: "Simvastatin"
+      severity: "moderate"
+      effect: "Increased simvastatin levels"
+      action: "Limit simvastatin to 40mg; prefer atorvastatin"
+
+    - drug_a: "ACE_inhibitor"
+      drug_b: "Potassium_supplement"
+      severity: "major"
+      effect: "Hyperkalemia risk"
+      action: "Monitor K closely"
+
+    - drug_a: "Beta_blocker"
+      drug_b: "Verapamil"
+      severity: "major"
+      effect: "Severe bradycardia and hypotension"
+      action: "Avoid combination"
+
+    - drug_a: "Heparin"
+      drug_b: "NSAID"
+      severity: "major"
+      effect: "Increased bleeding risk"
+      action: "Avoid NSAIDs; use acetaminophen for pain"
+
+  # Benchmark targets that no code compares yet; the two read keys
+  # (in_hospital_mortality, thirty_day_readmission) stay in outcome_benchmarks.
+  outcome_benchmarks:
+    japan:
+      median_los: 12
+      los_iqr: [10, 14]
+      icu_transfer_rate: 0.25
+      pci_rate: 0.70
+      door_to_balloon_time_minutes: 90
+      mean_age_admitted: 68
+      male_ratio: 0.72
+
+    us:
+      median_los: 4
+      los_iqr: [3, 5]
+      icu_transfer_rate: 0.30
+      pci_rate: 0.75
+      door_to_balloon_time_minutes: 60
+      mean_age_admitted: 65
+      male_ratio: 0.68
