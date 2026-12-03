@@ -60,8 +60,19 @@ by `clinosim/locale/shared/perinatal.yaml` instead).
 The source of truth for a disease YAML is the `DiseaseProtocol` Pydantic
 model in `protocol.py` (`extra="forbid"`: an unknown top-level key fails
 the load). The loader drops the `metadata:` header block before
-validation. Required keys are `disease_id`, `icd_codes`, `incidence` and
-`severity`; every other block is optional. Below is a trimmed copy of
+validation. Required keys are `disease_id`, `icd_codes` and `severity`;
+every other block is optional.
+
+A disease YAML holds no incidence: the population module reads the incidence,
+the seasonal curve and the risk multipliers of a disease from
+`locale/<cc>/demographics.yaml` (`disease_incidence`, `seasonal_modifiers`,
+`disease_risk_multipliers`) only. The `incidence` block the disease YAMLs once
+carried was never read and had drifted from the locale values; it was deleted in
+Issue #4483, which moved its entries with no locale counterpart
+(`vaccine_protection`, `time_of_day_pattern`, a probabilistic `prerequisite`)
+under `planned.incidence`.
+
+Below is a trimmed copy of
 `reference_data/bacterial_pneumonia.yaml` (`…` marks removed entries):
 
 Authored data for behavior that is intended but not yet modelled goes under a
@@ -88,23 +99,6 @@ icd_codes:
   variants:
     - {code: "J13", name: "Pneumonia due to Streptococcus pneumoniae", probability: 0.25}
     - …
-
-# Incidence per 100,000 per year, by locale → age band → sex
-incidence:
-  japan:
-    "0-4":   {M: 800, F: 600}
-    …
-    "85+":   {M: 2500, F: 2000}
-  us:
-    "0-4":   {M: 900, F: 700}
-    …
-  risk_multipliers:
-    - {condition: "COPD", multiplier: 3.0}
-    - …
-  seasonal_curve: {1: 1.8, 2: 1.6, 3: 1.3, 4: 1.0, 5: 0.8, 6: 0.7, 7: 0.7, 8: 0.7, 9: 0.8, 10: 1.0, 11: 1.3, 12: 1.7}
-  vaccine_protection:
-    pneumococcal: {effectiveness: 0.45, duration_days: 1825}
-    …
 
 severity:
   distribution: {mild: 0.30, moderate: 0.55, severe: 0.15}
@@ -144,10 +138,8 @@ likelihood_ratios:                 # some YAMLs nest this under `diagnostic:` in
     bacterial_pneumonia: {positive_LR: 8.0, negative_LR: 0.3}
     …
 
-expected_lab_distributions:
-  admission:
-    CRP: {unit: mg/L, median: 80, iqr: [30, 150], range: [5, 400]}
-    …
+expected_lab_distributions:        # the key admission lab names: the progress note's lab course follows them
+  admission: [CRP, WBC, PCT, Albumin, Creatinine, BUN, Glucose, Lactate]
 
 drugs:                             # blocks per role, then per locale
   first_line:
@@ -169,9 +161,9 @@ target_los:
 imaging_orders:                    # ImagingOrderSpec
   - {modality: CR, body_site: chest, views: [PA], urgency: routine, clinical_indication: "…", day: 0}
 
-outcome_benchmarks:
-  japan: {median_los: 14, los_iqr: [10, 18], in_hospital_mortality: 0.07, thirty_day_readmission: 0.17, …}
-  us: {…}
+outcome_benchmarks:                # read: in-hospital mortality (daily loop), 30-day readmission (discharge gate)
+  japan: {in_hospital_mortality: 0.07, thirty_day_readmission: 0.17}
+  us: {in_hospital_mortality: 0.05, thirty_day_readmission: 0.18}
 
 course_archetypes:                 # archetype → probability + per-day state deltas
   smooth_recovery:
@@ -227,9 +219,26 @@ narrative:                         # NarrativeSpec
   discharge_instructions: {follow_up: {en: "…", ja: "…"}, …}
 
 implied_chronic_codes: ["J44"]
-drug_interactions:
-  - {drug_a: Levofloxacin, drug_b: Warfarin, severity: major, effect: "…", action: "…"}
+
+planned:                           # intended, not modelled; no generator code reads it (Issue #4483)
+  incidence:
+    vaccine_protection:
+      pneumococcal: {effectiveness: 0.45, duration_days: 1825}
+      …
+  expected_lab_distributions:      # calibration targets of the admission labs, and the discharge values
+    admission:
+      CRP: {unit: mg/L, median: 80, iqr: [30, 150], range: [5, 400]}
+      …
+    discharge: {…}
+  expected_vital_distributions: {admission: {…}}
+  drug_interactions:               # seed of a planned FHIR DetectedIssue resource
+    - {drug_a: Levofloxacin, drug_b: Warfarin, severity: major, effect: "…", action: "…"}
+  outcome_benchmarks:              # benchmark targets no code compares yet
+    japan: {median_los: 14, los_iqr: [10, 18], icu_transfer_rate: 0.07, …}
+    us: {…}
 ```
+
+Some YAMLs also hold `presenting_symptoms` under `planned:`.
 
 `implied_chronic_codes` are chronic conditions a stay surfaces. A code carried by
 only part of the disease's patients is listed in
@@ -244,9 +253,9 @@ that encounter (capped at the first encounter that lists it), so no encounter
 contradicts an onset.
 
 Other optional `DiseaseProtocol` fields used by some YAMLs:
-`presenting_symptoms`, `diagnostic` (`differential`, `likelihood_ratios`,
+`diagnostic` (`differential`, `likelihood_ratios`,
 `diagnosis_progression`, `confirmation_threshold`, `diagnostic_difficulty`),
-`expected_vital_distributions`, `sequela_code`, `minimum_severity`,
+`sequela_code`, `minimum_severity`,
 `state_based_discharge`, `admission_route` (`emergency` | `elective`),
 `procedure`, `medication_holds`, `causes_myocardial_injury`, `causes_vte`,
 `acid_base_type`, `chronic_glycemic_control`, `ventricular_rate` (see below), `antithrombotic_plan` (see below), `acs_antithrombotic_plan`
@@ -380,58 +389,14 @@ def interpolate_state_trajectory(archetype_trajectory: dict, current_day: float,
 
 ### Incidence Rate Interface with Population Module
 
-Design pseudocode — there is no `get_monthly_incidence` function. The
-population module derives monthly disease rates itself from locale
-epidemiology data
-(`clinosim/modules/population/_demographics.py::_disease_monthly_rate_from_locale`).
-
-The disease module provides incidence data to the population module's life event engine:
-
-```python
-def get_monthly_incidence(disease_id: str, person: PersonRecord, month: int) -> float:
-    protocol = load_protocol(disease_id)
-    
-    # Base rate for age/sex band
-    age_band = get_age_band(person.age)
-    base_rate = protocol["incidence"]["base_rate_per_100k_per_year"][age_band][person.sex]
-    
-    # Risk multipliers from comorbidities
-    for multiplier in protocol["incidence"]["risk_multipliers"]:
-        if multiplier["condition"] in person.chronic_conditions:
-            base_rate *= multiplier["multiplier"]
-    
-    # Vaccination protection
-    for vax in person.vaccination_history:
-        if vax.vaccine in protocol.get("vaccine_protection", {}):
-            protection = protocol["vaccine_protection"][vax.vaccine]
-            days_since = (current_date - vax.date).days
-            if days_since < protection["duration_days"]:
-                base_rate *= (1 - protection["effectiveness"])  # e.g., ×0.4 for 60% effective vaccine
-    
-    # Mental health modifiers
-    if "alcohol_dependence" in person.mental_health_conditions:
-        base_rate *= 1.5  # increased infection risk
-    if "depression" in person.mental_health_conditions:
-        base_rate *= 1.2  # immune suppression, delayed care seeking
-    
-    # Lifestyle compliance effect on chronic exacerbation
-    if disease_id in chronic_exacerbation_diseases:
-        diet_factor = 1.0 + (1.0 - person.diet_compliance) * 0.3   # poor diet → more exacerbations
-        adherence_factor = 1.0 + (1.0 - person.adherence_effective_rate) * 0.5  # poor adherence → more exacerbations
-        base_rate *= diet_factor * adherence_factor
-    
-    # Frailty modifier (frail patients get sicker more easily)
-    if person.frailty_index > 0.3:
-        base_rate *= 1.0 + person.frailty_index  # e.g., frailty 0.5 → ×1.5
-    
-    # Seasonal modifier
-    seasonal = protocol["incidence"]["seasonal_curve"][month]
-    
-    # Convert annual rate to monthly
-    monthly_rate = (base_rate / 100_000) * seasonal / 12
-    
-    return monthly_rate
-```
+The locale demographics are the incidence source. The population module's
+`generate_monthly_events` reads the incidence by age and sex, the seasonal
+modifiers and the chronic-condition risk multipliers of each disease from
+`locale/<cc>/demographics.yaml` (`disease_incidence`, `seasonal_modifiers`,
+`disease_risk_multipliers`); the disease module provides no incidence and has no
+`get_monthly_incidence` function. Vaccine protection against a disease is not
+modelled; the authored effectiveness and duration per vaccine are kept under
+`planned.incidence.vaccine_protection` of the disease YAML (Issue #4483).
 
 ---
 
@@ -466,7 +431,7 @@ The disease protocol's `order_protocols` define what the encounter module orders
 - Lab ordering frequency affects how many data points are generated
 
 ### → population
-- `incidence` model → consumed by population's life event engine
+- Incidence: none in the disease YAML; the population module's life event engine reads it from the locale demographics (Issue #4483)
 - `readmission` model → after discharge, readmission event may be generated
 
 ---

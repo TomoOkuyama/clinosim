@@ -29,67 +29,6 @@ icd_codes:
     - {code: "J10.8", name: "Influenza with other manifestations, identified virus", probability: 0.05}
 
 # ============================================================
-# INCIDENCE (per 100,000 per year, by age band and sex)
-# Source: JP — 感染症発生動向調査, 患者調査
-#         US — CDC FluSurv-NET, Chaves et al. CID 2014
-# Hospitalized influenza only (not all influenza infections)
-# ============================================================
-incidence:
-  japan:
-    "0-4":   {M: 120, F: 100}
-    "5-14":  {M: 80, F: 70}
-    "15-24": {M: 15, F: 12}
-    "25-34": {M: 12, F: 10}
-    "35-44": {M: 15, F: 12}
-    "45-54": {M: 20, F: 15}
-    "55-64": {M: 40, F: 30}
-    "65-74": {M: 100, F: 80}
-    "75-84": {M: 250, F: 200}
-    "85+":   {M: 500, F: 400}
-  us:
-    "0-4":   {M: 100, F: 85}
-    "5-14":  {M: 60, F: 50}
-    "15-24": {M: 10, F: 8}
-    "25-34": {M: 10, F: 8}
-    "35-44": {M: 12, F: 10}
-    "45-54": {M: 18, F: 14}
-    "55-64": {M: 35, F: 25}
-    "65-74": {M: 90, F: 70}
-    "75-84": {M: 220, F: 180}
-    "85+":   {M: 450, F: 360}
-
-  risk_multipliers:
-    - {condition: "COPD", multiplier: 2.5}
-    - {condition: "asthma", multiplier: 2.0}
-    - {condition: "heart_failure", multiplier: 2.5}
-    - {condition: "diabetes", multiplier: 1.5}
-    - {condition: "CKD", multiplier: 1.8}
-    - {condition: "immunosuppressed", multiplier: 4.0}
-    - {condition: "pregnancy", multiplier: 2.0}
-    - {condition: "obesity_bmi_over_40", multiplier: 1.5}
-    - {condition: "age_over_75", multiplier: 2.0}
-    - {condition: "dementia", multiplier: 2.0}
-
-  seasonal_curve:  # STRONG winter peak
-    1: 1.8   # Jan — peak
-    2: 1.5
-    3: 0.8
-    4: 0.2
-    5: 0.1
-    6: 0.1
-    7: 0.1
-    8: 0.1
-    9: 0.1
-    10: 0.2
-    11: 0.5
-    12: 1.5
-
-  vaccine_protection:
-    influenza:
-      effectiveness: 0.45   # varies by season 30-60%
-      duration_days: 180    # ~6 months of protection
-
-# ============================================================
 # SEVERITY DISTRIBUTION
 # Source: CDC FluSurv-NET, JP DPC data
 # ============================================================
@@ -229,78 +168,11 @@ likelihood_ratios:
     influenza: {positive_LR: 2.0, negative_LR: 0.8}
     viral_pneumonia: {positive_LR: 3.0, negative_LR: 0.5}
 
-# ============================================================
-# LAB REFERENCE RANGES
-# ============================================================
+# Key admission labs of the disease: the labs whose course the progress note
+# follows (document narrative lab course). Their expected admission and discharge
+# distributions are kept under planned: (Issue #4483).
 expected_lab_distributions:
-  admission:
-    CRP:
-      unit: "mg/L"
-      median: 30
-      iqr: [10, 60]
-      range: [2, 200]
-    WBC:
-      unit: "/uL"
-      median: 6500
-      iqr: [4000, 9000]
-      range: [2000, 15000]
-      note: "leukopenia is common in influenza"
-    Creatinine:
-      unit: "mg/dL"
-      median: 0.85
-      iqr: [0.65, 1.1]
-      range: [0.4, 3.0]
-    LDH:
-      unit: "U/L"
-      median: 250
-      iqr: [180, 350]
-      range: [120, 800]
-    Glucose:
-      unit: "mg/dL"
-      median: 120
-      iqr: [95, 160]
-      range: [70, 350]
-
-  discharge:
-    CRP:
-      unit: "mg/L"
-      median: 5
-      iqr: [2, 12]
-    WBC:
-      unit: "/uL"
-      median: 6000
-      iqr: [4500, 8000]
-
-# ============================================================
-# VITAL SIGN DISTRIBUTIONS
-# ============================================================
-expected_vital_distributions:
-  admission:
-    temperature:
-      unit: "C"
-      mean: 39.0
-      sd: 0.7
-      range: [37.5, 41.0]
-    heart_rate:
-      unit: "bpm"
-      mean: 95
-      sd: 12
-      range: [65, 130]
-    systolic_bp:
-      unit: "mmHg"
-      mean: 120
-      sd: 18
-      range: [85, 170]
-    respiratory_rate:
-      unit: "/min"
-      mean: 20
-      sd: 4
-      range: [14, 35]
-    spo2:
-      unit: "%"
-      mean: 96
-      sd: 2
-      range: [88, 99]
+  admission: [CRP, WBC, Creatinine, LDH, Glucose]
 
 # ============================================================
 # TREATMENT — Drug selection data
@@ -377,22 +249,6 @@ drugs:
         duration_days: 5
 
 # ============================================================
-# DRUG INTERACTIONS
-# ============================================================
-drug_interactions:
-  - drug_a: "Oseltamivir"
-    drug_b: "Warfarin"
-    severity: "minor"
-    effect: "Possible slight INR increase"
-    action: "Monitor INR"
-
-  - drug_a: "Oseltamivir"
-    drug_b: "Probenecid"
-    severity: "moderate"
-    effect: "Increased oseltamivir levels (reduced renal clearance)"
-    action: "No dose adjustment typically needed"
-
-# ============================================================
 # TARGET LENGTH OF STAY (country-specific)
 # ============================================================
 target_los:
@@ -411,28 +267,12 @@ target_los:
 # ============================================================
 outcome_benchmarks:
   japan:
-    median_los: 6
-    los_iqr: [4, 8]
     in_hospital_mortality: 0.01
-    icu_transfer_rate: 0.05
     thirty_day_readmission: 0.08
-    mean_time_to_antiviral_hours: 6.0
-    rapid_test_positivity_rate: 0.75
-    bacterial_superinfection_rate: 0.08
-    mean_age_admitted: 72
-    male_ratio: 0.48
 
   us:
-    median_los: 3
-    los_iqr: [2, 4]
     in_hospital_mortality: 0.008
-    icu_transfer_rate: 0.08
     thirty_day_readmission: 0.06
-    mean_time_to_antiviral_hours: 4.0
-    rapid_test_positivity_rate: 0.70
-    bacterial_superinfection_rate: 0.10
-    mean_age_admitted: 68
-    male_ratio: 0.46
 
 # ============================================================
 # DIAGNOSTIC
@@ -711,3 +551,126 @@ imaging_orders:
       mild: 0.1
       moderate: 0.3
       severe: 0.55
+
+# ============================================================
+# PLANNED: authored data for behavior that is intended but not modelled yet
+# (configuration spec section 2, Issue #4483). No generator code reads it.
+# ============================================================
+planned:
+  incidence:
+    vaccine_protection:
+      influenza:
+        effectiveness: 0.45   # varies by season 30-60%
+        duration_days: 180    # ~6 months of protection
+
+  # ============================================================
+  # LAB REFERENCE RANGES
+  # ============================================================
+  expected_lab_distributions:
+    admission:
+      CRP:
+        unit: "mg/L"
+        median: 30
+        iqr: [10, 60]
+        range: [2, 200]
+      WBC:
+        unit: "/uL"
+        median: 6500
+        iqr: [4000, 9000]
+        range: [2000, 15000]
+        note: "leukopenia is common in influenza"
+      Creatinine:
+        unit: "mg/dL"
+        median: 0.85
+        iqr: [0.65, 1.1]
+        range: [0.4, 3.0]
+      LDH:
+        unit: "U/L"
+        median: 250
+        iqr: [180, 350]
+        range: [120, 800]
+      Glucose:
+        unit: "mg/dL"
+        median: 120
+        iqr: [95, 160]
+        range: [70, 350]
+
+    discharge:
+      CRP:
+        unit: "mg/L"
+        median: 5
+        iqr: [2, 12]
+      WBC:
+        unit: "/uL"
+        median: 6000
+        iqr: [4500, 8000]
+
+  # ============================================================
+  # VITAL SIGN DISTRIBUTIONS
+  # ============================================================
+  expected_vital_distributions:
+    admission:
+      temperature:
+        unit: "C"
+        mean: 39.0
+        sd: 0.7
+        range: [37.5, 41.0]
+      heart_rate:
+        unit: "bpm"
+        mean: 95
+        sd: 12
+        range: [65, 130]
+      systolic_bp:
+        unit: "mmHg"
+        mean: 120
+        sd: 18
+        range: [85, 170]
+      respiratory_rate:
+        unit: "/min"
+        mean: 20
+        sd: 4
+        range: [14, 35]
+      spo2:
+        unit: "%"
+        mean: 96
+        sd: 2
+        range: [88, 99]
+
+  # ============================================================
+  # DRUG INTERACTIONS
+  # ============================================================
+  drug_interactions:
+    - drug_a: "Oseltamivir"
+      drug_b: "Warfarin"
+      severity: "minor"
+      effect: "Possible slight INR increase"
+      action: "Monitor INR"
+
+    - drug_a: "Oseltamivir"
+      drug_b: "Probenecid"
+      severity: "moderate"
+      effect: "Increased oseltamivir levels (reduced renal clearance)"
+      action: "No dose adjustment typically needed"
+
+  # Benchmark targets that no code compares yet; the two read keys
+  # (in_hospital_mortality, thirty_day_readmission) stay in outcome_benchmarks.
+  outcome_benchmarks:
+    japan:
+      median_los: 6
+      los_iqr: [4, 8]
+      icu_transfer_rate: 0.05
+      mean_time_to_antiviral_hours: 6.0
+      rapid_test_positivity_rate: 0.75
+      bacterial_superinfection_rate: 0.08
+      mean_age_admitted: 72
+      male_ratio: 0.48
+
+    us:
+      median_los: 3
+      los_iqr: [2, 4]
+      icu_transfer_rate: 0.08
+      mean_time_to_antiviral_hours: 4.0
+      rapid_test_positivity_rate: 0.70
+      bacterial_superinfection_rate: 0.10
+      mean_age_admitted: 68
+      male_ratio: 0.46

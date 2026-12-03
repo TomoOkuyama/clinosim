@@ -27,63 +27,6 @@ icd_codes:
     - {code: "I48.91", name: "Unspecified atrial fibrillation", probability: 0.15}
 
 # ============================================================
-# INCIDENCE (per 100,000 per year, by age band and sex)
-# Source: JP — Fushimi AF Registry, 循環器疾患診療実態調査
-#         US — Framingham Heart Study, Go et al. JAMA 2001
-# ============================================================
-incidence:
-  japan:
-    "0-4":   {M: 0, F: 0}
-    "5-14":  {M: 1, F: 1}
-    "15-24": {M: 5, F: 3}
-    "25-34": {M: 10, F: 5}
-    "35-44": {M: 30, F: 15}
-    "45-54": {M: 100, F: 50}
-    "55-64": {M: 300, F: 150}
-    "65-74": {M: 800, F: 400}
-    "75-84": {M: 1500, F: 900}
-    "85+":   {M: 2200, F: 1500}
-  us:
-    "0-4":   {M: 0, F: 0}
-    "5-14":  {M: 1, F: 1}
-    "15-24": {M: 5, F: 3}
-    "25-34": {M: 12, F: 6}
-    "35-44": {M: 35, F: 18}
-    "45-54": {M: 120, F: 60}
-    "55-64": {M: 350, F: 180}
-    "65-74": {M: 900, F: 500}
-    "75-84": {M: 1700, F: 1000}
-    "85+":   {M: 2500, F: 1800}
-
-  risk_multipliers:
-    - {condition: "hypertension", multiplier: 1.5}
-    - {condition: "heart_failure", multiplier: 3.0}
-    - {condition: "valvular_heart_disease", multiplier: 2.5}
-    - {condition: "diabetes", multiplier: 1.4}
-    - {condition: "COPD", multiplier: 1.5}
-    - {condition: "hyperthyroidism", multiplier: 3.0}
-    - {condition: "obesity", multiplier: 1.5}
-    - {condition: "alcohol_dependence", multiplier: 2.0}
-    - {condition: "obstructive_sleep_apnea", multiplier: 2.0}
-    - {condition: "CKD", multiplier: 1.5}
-
-  seasonal_curve:  # monthly multiplier (1.0 = baseline)
-    1: 1.15
-    2: 1.10
-    3: 1.05
-    4: 1.00
-    5: 0.95
-    6: 0.90
-    7: 0.95
-    8: 1.00
-    9: 1.00
-    10: 1.05
-    11: 1.10
-    12: 1.15
-
-  vaccine_protection: {}  # not applicable
-
-# ============================================================
 # SEVERITY DISTRIBUTION
 # Source: AFFIRM, RACE, J-RHYTHM studies
 # ============================================================
@@ -234,69 +177,11 @@ likelihood_ratios:
     thyrotoxicosis: {positive_LR: 15.0, negative_LR: 0.1}
     atrial_fibrillation_rvr: {positive_LR: 1.2, negative_LR: 0.95}
 
-# ============================================================
-# EXPECTED LAB DISTRIBUTIONS
-# ============================================================
+# Key admission labs of the disease: the labs whose course the progress note
+# follows (document narrative lab course). Their expected admission and discharge
+# distributions are kept under planned: (Issue #4483).
 expected_lab_distributions:
-  admission:
-    BNP:
-      unit: "pg/mL"
-      median: 250
-      iqr: [100, 500]
-      range: [20, 3000]
-    Troponin:
-      unit: "ng/mL"
-      median: 0.02
-      iqr: [0.01, 0.06]
-      range: [0.01, 0.5]
-      note: "mild elevation from demand ischemia is common"
-    K:
-      unit: "mEq/L"
-      median: 4.0
-      iqr: [3.6, 4.5]
-      range: [2.8, 5.5]
-    Mg:
-      unit: "mg/dL"
-      median: 1.9
-      iqr: [1.6, 2.2]
-      range: [1.0, 2.8]
-    TSH:
-      unit: "mIU/L"
-      median: 1.5
-      iqr: [0.8, 2.5]
-      range: [0.01, 10.0]
-      note: "suppressed TSH suggests thyrotoxicosis as trigger"
-    Creatinine:
-      unit: "mg/dL"
-      median: 1.0
-      iqr: [0.8, 1.3]
-      range: [0.5, 4.0]
-
-# ============================================================
-# EXPECTED VITAL SIGN DISTRIBUTIONS
-# ============================================================
-expected_vital_distributions:
-  admission:
-    temperature:
-      unit: "C"
-      mean: 36.8
-      sd: 0.4
-      range: [36.0, 38.0]
-    systolic_bp:
-      unit: "mmHg"
-      mean: 130
-      sd: 25
-      range: [75, 200]
-    respiratory_rate:
-      unit: "/min"
-      mean: 20
-      sd: 4
-      range: [14, 32]
-    spo2:
-      unit: "%"
-      mean: 96
-      sd: 2
-      range: [88, 99]
+  admission: [BNP, Troponin, K, Mg, TSH, Creatinine]
 
 # ============================================================
 # VENTRICULAR RATE (Issue #3274)
@@ -484,40 +369,6 @@ drugs:
         note: "If CHA2DS2-VASc indicates anticoagulation"
 
 # ============================================================
-# DRUG INTERACTIONS
-# ============================================================
-drug_interactions:
-  - drug_a: "Diltiazem"
-    drug_b: "Metoprolol"
-    severity: "major"
-    effect: "Severe bradycardia and hypotension"
-    action: "Avoid combination"
-
-  - drug_a: "Amiodarone"
-    drug_b: "Digoxin"
-    severity: "major"
-    effect: "Increased digoxin levels, toxicity risk"
-    action: "Reduce digoxin dose by 50%"
-
-  - drug_a: "Amiodarone"
-    drug_b: "Warfarin"
-    severity: "major"
-    effect: "Increased INR, bleeding risk"
-    action: "Reduce warfarin dose by 30-50%, monitor INR"
-
-  - drug_a: "Apixaban"
-    drug_b: "Ketoconazole"
-    severity: "major"
-    effect: "Increased apixaban levels via CYP3A4/P-gp inhibition"
-    action: "Reduce apixaban dose"
-
-  - drug_a: "Diltiazem"
-    drug_b: "Simvastatin"
-    severity: "moderate"
-    effect: "Increased statin levels, myopathy risk"
-    action: "Limit simvastatin to 10mg daily"
-
-# ============================================================
 # TARGET LENGTH OF STAY
 # ============================================================
 target_los:
@@ -535,28 +386,12 @@ target_los:
 # ============================================================
 outcome_benchmarks:
   japan:
-    median_los: 8
-    los_iqr: [5, 12]
     in_hospital_mortality: 0.01
-    icu_transfer_rate: 0.05
     thirty_day_readmission: 0.15
-    cardioversion_rate: 0.20
-    anticoagulation_initiated_rate: 0.75
-    mean_time_to_rate_control_hours: 6.0
-    mean_age_admitted: 73
-    male_ratio: 0.60
 
   us:
-    median_los: 2.5
-    los_iqr: [1.5, 4]
     in_hospital_mortality: 0.005
-    icu_transfer_rate: 0.04
     thirty_day_readmission: 0.20
-    cardioversion_rate: 0.25
-    anticoagulation_initiated_rate: 0.80
-    mean_time_to_rate_control_hours: 4.0
-    mean_age_admitted: 70
-    male_ratio: 0.58
 
 # ============================================================
 # CLINICAL COURSE ARCHETYPES
@@ -822,3 +657,129 @@ imaging_orders:
 # workup), added to the problem list at admission (RM-7d; moved from
 # simulator/inpatient.py in Issue #2291).
 implied_chronic_codes: ["I48", "I50", "I10"]
+
+# ============================================================
+# PLANNED: authored data for behavior that is intended but not modelled yet
+# (configuration spec section 2, Issue #4483). No generator code reads it.
+# ============================================================
+planned:
+  # ============================================================
+  # EXPECTED LAB DISTRIBUTIONS
+  # ============================================================
+  expected_lab_distributions:
+    admission:
+      BNP:
+        unit: "pg/mL"
+        median: 250
+        iqr: [100, 500]
+        range: [20, 3000]
+      Troponin:
+        unit: "ng/mL"
+        median: 0.02
+        iqr: [0.01, 0.06]
+        range: [0.01, 0.5]
+        note: "mild elevation from demand ischemia is common"
+      K:
+        unit: "mEq/L"
+        median: 4.0
+        iqr: [3.6, 4.5]
+        range: [2.8, 5.5]
+      Mg:
+        unit: "mg/dL"
+        median: 1.9
+        iqr: [1.6, 2.2]
+        range: [1.0, 2.8]
+      TSH:
+        unit: "mIU/L"
+        median: 1.5
+        iqr: [0.8, 2.5]
+        range: [0.01, 10.0]
+        note: "suppressed TSH suggests thyrotoxicosis as trigger"
+      Creatinine:
+        unit: "mg/dL"
+        median: 1.0
+        iqr: [0.8, 1.3]
+        range: [0.5, 4.0]
+
+  # ============================================================
+  # EXPECTED VITAL SIGN DISTRIBUTIONS
+  # ============================================================
+  expected_vital_distributions:
+    admission:
+      temperature:
+        unit: "C"
+        mean: 36.8
+        sd: 0.4
+        range: [36.0, 38.0]
+      systolic_bp:
+        unit: "mmHg"
+        mean: 130
+        sd: 25
+        range: [75, 200]
+      respiratory_rate:
+        unit: "/min"
+        mean: 20
+        sd: 4
+        range: [14, 32]
+      spo2:
+        unit: "%"
+        mean: 96
+        sd: 2
+        range: [88, 99]
+
+  # ============================================================
+  # DRUG INTERACTIONS
+  # ============================================================
+  drug_interactions:
+    - drug_a: "Diltiazem"
+      drug_b: "Metoprolol"
+      severity: "major"
+      effect: "Severe bradycardia and hypotension"
+      action: "Avoid combination"
+
+    - drug_a: "Amiodarone"
+      drug_b: "Digoxin"
+      severity: "major"
+      effect: "Increased digoxin levels, toxicity risk"
+      action: "Reduce digoxin dose by 50%"
+
+    - drug_a: "Amiodarone"
+      drug_b: "Warfarin"
+      severity: "major"
+      effect: "Increased INR, bleeding risk"
+      action: "Reduce warfarin dose by 30-50%, monitor INR"
+
+    - drug_a: "Apixaban"
+      drug_b: "Ketoconazole"
+      severity: "major"
+      effect: "Increased apixaban levels via CYP3A4/P-gp inhibition"
+      action: "Reduce apixaban dose"
+
+    - drug_a: "Diltiazem"
+      drug_b: "Simvastatin"
+      severity: "moderate"
+      effect: "Increased statin levels, myopathy risk"
+      action: "Limit simvastatin to 10mg daily"
+
+  # Benchmark targets that no code compares yet; the two read keys
+  # (in_hospital_mortality, thirty_day_readmission) stay in outcome_benchmarks.
+  outcome_benchmarks:
+    japan:
+      median_los: 8
+      los_iqr: [5, 12]
+      icu_transfer_rate: 0.05
+      cardioversion_rate: 0.20
+      anticoagulation_initiated_rate: 0.75
+      mean_time_to_rate_control_hours: 6.0
+      mean_age_admitted: 73
+      male_ratio: 0.60
+
+    us:
+      median_los: 2.5
+      los_iqr: [1.5, 4]
+      icu_transfer_rate: 0.04
+      cardioversion_rate: 0.25
+      anticoagulation_initiated_rate: 0.80
+      mean_time_to_rate_control_hours: 4.0
+      mean_age_admitted: 70
+      male_ratio: 0.58

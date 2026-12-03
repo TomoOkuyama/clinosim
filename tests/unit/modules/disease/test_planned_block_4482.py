@@ -28,11 +28,25 @@ _PLANNED_YAML = (
 )
 
 
+def _text_without_planned(text: str) -> str:
+    """``text`` cut before its top-level ``planned:`` block and the comment
+    lines that head it (the shipped protocol has one since Issue #4483)."""
+    lines = text.split("\n")
+    if "planned:" not in lines:
+        return text
+    lines = lines[: lines.index("planned:")]
+    while lines and (not lines[-1].strip() or lines[-1].startswith("#")):
+        lines.pop()
+    return "\n".join(lines) + "\n"
+
+
 @pytest.fixture
 def ref_dir(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[Path]:
-    """A copy of the shipped protocol, read by the loader from ``tmp_path``."""
+    """A copy of the shipped protocol without its ``planned:`` block, read by
+    the loader from ``tmp_path``."""
     source = disease_protocol._REF_DIR / f"{_DISEASE}.yaml"
-    (tmp_path / source.name).write_text(source.read_text(encoding="utf-8"), encoding="utf-8")
+    text = _text_without_planned(source.read_text(encoding="utf-8"))
+    (tmp_path / source.name).write_text(text, encoding="utf-8")
     monkeypatch.setattr(disease_protocol, "_REF_DIR", tmp_path)
     disease_protocol.load_disease_protocol.cache_clear()
     yield tmp_path
@@ -60,12 +74,11 @@ def test_a_protocol_with_a_planned_block_loads(ref_dir: Path) -> None:
     # The content reaches no other field, and the dump the order placement
     # reads is the same as without the block.
     assert loaded.order_protocols == plain.order_protocols
-    assert loaded.drug_interactions == plain.drug_interactions
     assert loaded.model_dump() == plain.model_dump()
     assert PLANNED_KEY not in loaded.model_dump()
 
 
-def test_a_protocol_without_a_planned_block_has_an_empty_one() -> None:
+def test_a_protocol_without_a_planned_block_has_an_empty_one(ref_dir: Path) -> None:
     assert disease_protocol.load_disease_protocol(_DISEASE).planned == {}
 
 
@@ -99,8 +112,8 @@ def test_the_report_lists_the_leaf_paths(ref_dir: Path) -> None:
     }
 
 
-def test_the_report_omits_files_without_a_planned_block() -> None:
-    path = disease_protocol._REF_DIR / f"{_DISEASE}.yaml"
+def test_the_report_omits_files_without_a_planned_block(ref_dir: Path) -> None:
+    path = ref_dir / f"{_DISEASE}.yaml"
     assert planned_keys(load_data_yaml(path)) == []
     assert planned_keys_report([path]) == {}
 

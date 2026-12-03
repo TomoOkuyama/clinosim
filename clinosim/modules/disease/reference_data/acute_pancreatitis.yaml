@@ -38,61 +38,6 @@ icd_codes:
     - {code: "K85.9", name: "Acute pancreatitis, unspecified", probability: 0.25}
 
 # ============================================================
-# INCIDENCE (per 100,000 per year, by age band and sex)
-# Source: JP — MHLW Patient Survey, JPS nationwide survey
-#         US — NIS data, Peery et al. Gastroenterology 2019
-# ============================================================
-incidence:
-  japan:
-    "0-4":   {M: 1, F: 1}
-    "5-14":  {M: 2, F: 1}
-    "15-24": {M: 5, F: 3}
-    "25-34": {M: 15, F: 8}
-    "35-44": {M: 35, F: 15}
-    "45-54": {M: 55, F: 25}
-    "55-64": {M: 70, F: 40}
-    "65-74": {M: 80, F: 55}
-    "75-84": {M: 75, F: 60}
-    "85+":   {M: 60, F: 50}
-  us:
-    "0-4":   {M: 1, F: 1}
-    "5-14":  {M: 2, F: 2}
-    "15-24": {M: 8, F: 5}
-    "25-34": {M: 25, F: 15}
-    "35-44": {M: 50, F: 25}
-    "45-54": {M: 65, F: 35}
-    "55-64": {M: 75, F: 50}
-    "65-74": {M: 85, F: 60}
-    "75-84": {M: 80, F: 65}
-    "85+":   {M: 65, F: 55}
-
-  risk_multipliers:
-    - {condition: "gallstones", multiplier: 5.0}
-    - {condition: "alcohol_dependence", multiplier: 4.0}
-    - {condition: "hypertriglyceridemia", multiplier: 3.0}
-    - {condition: "smoking_current", multiplier: 1.5}
-    - {condition: "obesity", multiplier: 1.8}
-    - {condition: "diabetes", multiplier: 1.3}
-    - {condition: "prior_pancreatitis", multiplier: 3.0}
-    - {condition: "ERCP_recent", multiplier: 10.0}
-
-  seasonal_curve:
-    1: 1.0
-    2: 1.0
-    3: 1.0
-    4: 1.0
-    5: 1.0
-    6: 1.0
-    7: 1.0
-    8: 1.0
-    9: 1.0
-    10: 1.0
-    11: 1.1   # slightly higher with holiday alcohol intake
-    12: 1.2
-
-  vaccine_protection: {}
-
-# ============================================================
 # SEVERITY DISTRIBUTION
 # Source: Revised Atlanta Classification, JPN severity score
 # ============================================================
@@ -254,120 +199,11 @@ likelihood_ratios:
     acute_pancreatitis: {positive_LR: 2.5, negative_LR: 0.5}
     note: "CRP > 150 at 48h predicts severe pancreatitis"
 
-# ============================================================
-# LAB REFERENCE RANGES (admission values)
-# ============================================================
+# Key admission labs of the disease: the labs whose course the progress note
+# follows (document narrative lab course). Their expected admission and discharge
+# distributions are kept under planned: (Issue #4483).
 expected_lab_distributions:
-  admission:
-    Lipase:
-      unit: "U/L"
-      median: 800
-      iqr: [300, 2000]
-      range: [180, 10000]
-    Amylase:
-      unit: "U/L"
-      median: 500
-      iqr: [200, 1200]
-      range: [100, 5000]
-    CRP:
-      unit: "mg/L"
-      median: 60
-      iqr: [20, 150]
-      range: [5, 400]
-    WBC:
-      unit: "/uL"
-      median: 13000
-      iqr: [9000, 17000]
-      range: [4000, 30000]
-    Creatinine:
-      unit: "mg/dL"
-      median: 0.9
-      iqr: [0.7, 1.3]
-      range: [0.4, 5.0]
-    BUN:
-      unit: "mg/dL"
-      median: 20
-      iqr: [14, 30]
-      range: [8, 60]
-    Ca:
-      unit: "mg/dL"
-      median: 8.5
-      iqr: [7.8, 9.2]
-      range: [6.0, 10.5]
-      note: "low Ca is a severity marker (Ranson criteria)"
-    Glucose:
-      unit: "mg/dL"
-      median: 150
-      iqr: [110, 220]
-      range: [70, 500]
-      note: "stress hyperglycemia, exocrine failure"
-    ALT:
-      unit: "U/L"
-      median: 80
-      iqr: [30, 200]
-      range: [10, 1000]
-      note: "elevated if biliary etiology"
-    Total_bilirubin:
-      unit: "mg/dL"
-      median: 1.5
-      iqr: [0.8, 3.0]
-      range: [0.3, 10.0]
-    Hct:
-      unit: "%"
-      median: 42
-      iqr: [38, 46]
-      range: [25, 55]
-      note: "hemoconcentration indicates dehydration"
-    Lactate:
-      unit: "mmol/L"
-      median: 1.5
-      iqr: [1.0, 2.5]
-      range: [0.5, 8.0]
-
-  discharge:
-    CRP:
-      unit: "mg/L"
-      median: 15
-      iqr: [5, 35]
-    WBC:
-      unit: "/uL"
-      median: 7500
-      iqr: [5500, 9500]
-    Lipase:
-      unit: "U/L"
-      median: 100
-      iqr: [60, 180]
-
-# ============================================================
-# VITAL SIGN DISTRIBUTIONS
-# ============================================================
-expected_vital_distributions:
-  admission:
-    temperature:
-      unit: "C"
-      mean: 37.5
-      sd: 0.7
-      range: [36.5, 39.5]
-    heart_rate:
-      unit: "bpm"
-      mean: 98
-      sd: 16
-      range: [60, 140]
-    systolic_bp:
-      unit: "mmHg"
-      mean: 118
-      sd: 22
-      range: [75, 175]
-    respiratory_rate:
-      unit: "/min"
-      mean: 20
-      sd: 4
-      range: [14, 35]
-    spo2:
-      unit: "%"
-      mean: 96
-      sd: 2
-      range: [88, 100]
+  admission: [Lipase, Amylase, CRP, WBC, Creatinine, BUN, Ca, Glucose, ALT, Total_bilirubin, Hct, Lactate]
 
 # ============================================================
 # TREATMENT REFERENCE — Drug selection data
@@ -448,28 +284,6 @@ drugs:
         duration_days: 7
 
 # ============================================================
-# DRUG INTERACTIONS
-# ============================================================
-drug_interactions:
-  - drug_a: "Meropenem"
-    drug_b: "Valproic acid"
-    severity: "contraindicated"
-    effect: "Dramatically reduces valproate levels"
-    action: "Do not use together"
-
-  - drug_a: "Hydromorphone"
-    drug_b: "Benzodiazepines"
-    severity: "major"
-    effect: "Respiratory depression risk"
-    action: "Monitor closely, reduce doses"
-
-  - drug_a: "Fentanyl"
-    drug_b: "MAO_inhibitors"
-    severity: "contraindicated"
-    effect: "Serotonin syndrome risk"
-    action: "Avoid combination"
-
-# ============================================================
 # TARGET LENGTH OF STAY
 # ============================================================
 target_los:
@@ -487,30 +301,12 @@ target_los:
 # ============================================================
 outcome_benchmarks:
   japan:
-    median_los: 16
-    los_iqr: [10, 22]
     in_hospital_mortality: 0.03
-    icu_transfer_rate: 0.10
     thirty_day_readmission: 0.12
-    necrotizing_rate: 0.15
-    infected_necrosis_rate: 0.05
-    ercp_rate: 0.25
-    cholecystectomy_index_admission: 0.10
-    mean_age_admitted: 58
-    male_ratio: 0.62
 
   us:
-    median_los: 5
-    los_iqr: [3, 8]
     in_hospital_mortality: 0.02
-    icu_transfer_rate: 0.12
     thirty_day_readmission: 0.15
-    necrotizing_rate: 0.15
-    infected_necrosis_rate: 0.05
-    ercp_rate: 0.20
-    cholecystectomy_index_admission: 0.30
-    mean_age_admitted: 52
-    male_ratio: 0.58
 
 # ============================================================
 # CLINICAL COURSE ARCHETYPES
@@ -813,3 +609,170 @@ imaging_orders:
 # workup), added to the problem list at admission (RM-7d; moved from
 # simulator/inpatient.py in Issue #2291).
 implied_chronic_codes: ["K74"]
+
+# ============================================================
+# PLANNED: authored data for behavior that is intended but not modelled yet
+# (configuration spec section 2, Issue #4483). No generator code reads it.
+# ============================================================
+planned:
+  # ============================================================
+  # LAB REFERENCE RANGES (admission values)
+  # ============================================================
+  expected_lab_distributions:
+    admission:
+      Lipase:
+        unit: "U/L"
+        median: 800
+        iqr: [300, 2000]
+        range: [180, 10000]
+      Amylase:
+        unit: "U/L"
+        median: 500
+        iqr: [200, 1200]
+        range: [100, 5000]
+      CRP:
+        unit: "mg/L"
+        median: 60
+        iqr: [20, 150]
+        range: [5, 400]
+      WBC:
+        unit: "/uL"
+        median: 13000
+        iqr: [9000, 17000]
+        range: [4000, 30000]
+      Creatinine:
+        unit: "mg/dL"
+        median: 0.9
+        iqr: [0.7, 1.3]
+        range: [0.4, 5.0]
+      BUN:
+        unit: "mg/dL"
+        median: 20
+        iqr: [14, 30]
+        range: [8, 60]
+      Ca:
+        unit: "mg/dL"
+        median: 8.5
+        iqr: [7.8, 9.2]
+        range: [6.0, 10.5]
+        note: "low Ca is a severity marker (Ranson criteria)"
+      Glucose:
+        unit: "mg/dL"
+        median: 150
+        iqr: [110, 220]
+        range: [70, 500]
+        note: "stress hyperglycemia, exocrine failure"
+      ALT:
+        unit: "U/L"
+        median: 80
+        iqr: [30, 200]
+        range: [10, 1000]
+        note: "elevated if biliary etiology"
+      Total_bilirubin:
+        unit: "mg/dL"
+        median: 1.5
+        iqr: [0.8, 3.0]
+        range: [0.3, 10.0]
+      Hct:
+        unit: "%"
+        median: 42
+        iqr: [38, 46]
+        range: [25, 55]
+        note: "hemoconcentration indicates dehydration"
+      Lactate:
+        unit: "mmol/L"
+        median: 1.5
+        iqr: [1.0, 2.5]
+        range: [0.5, 8.0]
+
+    discharge:
+      CRP:
+        unit: "mg/L"
+        median: 15
+        iqr: [5, 35]
+      WBC:
+        unit: "/uL"
+        median: 7500
+        iqr: [5500, 9500]
+      Lipase:
+        unit: "U/L"
+        median: 100
+        iqr: [60, 180]
+
+  # ============================================================
+  # VITAL SIGN DISTRIBUTIONS
+  # ============================================================
+  expected_vital_distributions:
+    admission:
+      temperature:
+        unit: "C"
+        mean: 37.5
+        sd: 0.7
+        range: [36.5, 39.5]
+      heart_rate:
+        unit: "bpm"
+        mean: 98
+        sd: 16
+        range: [60, 140]
+      systolic_bp:
+        unit: "mmHg"
+        mean: 118
+        sd: 22
+        range: [75, 175]
+      respiratory_rate:
+        unit: "/min"
+        mean: 20
+        sd: 4
+        range: [14, 35]
+      spo2:
+        unit: "%"
+        mean: 96
+        sd: 2
+        range: [88, 100]
+
+  # ============================================================
+  # DRUG INTERACTIONS
+  # ============================================================
+  drug_interactions:
+    - drug_a: "Meropenem"
+      drug_b: "Valproic acid"
+      severity: "contraindicated"
+      effect: "Dramatically reduces valproate levels"
+      action: "Do not use together"
+
+    - drug_a: "Hydromorphone"
+      drug_b: "Benzodiazepines"
+      severity: "major"
+      effect: "Respiratory depression risk"
+      action: "Monitor closely, reduce doses"
+
+    - drug_a: "Fentanyl"
+      drug_b: "MAO_inhibitors"
+      severity: "contraindicated"
+      effect: "Serotonin syndrome risk"
+      action: "Avoid combination"
+
+  # Benchmark targets that no code compares yet; the two read keys
+  # (in_hospital_mortality, thirty_day_readmission) stay in outcome_benchmarks.
+  outcome_benchmarks:
+    japan:
+      median_los: 16
+      los_iqr: [10, 22]
+      icu_transfer_rate: 0.10
+      necrotizing_rate: 0.15
+      infected_necrosis_rate: 0.05
+      ercp_rate: 0.25
+      cholecystectomy_index_admission: 0.10
+      mean_age_admitted: 58
+      male_ratio: 0.62
+
+    us:
+      median_los: 5
+      los_iqr: [3, 8]
+      icu_transfer_rate: 0.12
+      necrotizing_rate: 0.15
+      infected_necrosis_rate: 0.05
+      ercp_rate: 0.20
+      cholecystectomy_index_admission: 0.30
+      mean_age_admitted: 52
+      male_ratio: 0.58

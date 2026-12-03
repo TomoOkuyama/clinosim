@@ -23,11 +23,6 @@ target_los: {mean: 5, sd: 1, min: 1, max: 30}
 course_archetypes:
   typical: {trajectory: {}, probability: 1.0}
 outcome_benchmarks: {}
-incidence:
-  japan:
-    "25-34": {M: 50, F: 40}
-  us:
-    "25-34": {M: 50, F: 40}
 severity:
   distribution: {mild: 0.5, moderate: 0.3, severe: 0.2}
 """

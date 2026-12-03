@@ -45,7 +45,6 @@ def _minimal_protocol() -> DiseaseProtocol:
     return DiseaseProtocol(
         disease_id="test_disease",
         icd_codes={"primary": "N17.9"},
-        incidence={"japan": {}, "us": {}},
         severity={"distribution": {"mild": 1.0, "moderate": 0.0, "severe": 0.0}},
     )
 

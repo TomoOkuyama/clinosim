@@ -32,65 +32,6 @@ icd_codes:
     - {code: "I26.99", name: "Other pulmonary embolism without acute cor pulmonale", probability: 0.12}
 
 # ============================================================
-# INCIDENCE (per 100,000 per year, by age band and sex)
-# Source: JP — MHLW Patient Survey, JEVT registry
-#         US — CDC, Beckman et al. Am J Med 2010
-# ============================================================
-incidence:
-  japan:
-    "0-4":   {M: 0, F: 0}
-    "5-14":  {M: 0, F: 0}
-    "15-24": {M: 2, F: 3}
-    "25-34": {M: 3, F: 8}
-    "35-44": {M: 5, F: 12}
-    "45-54": {M: 10, F: 18}
-    "55-64": {M: 20, F: 25}
-    "65-74": {M: 40, F: 45}
-    "75-84": {M: 65, F: 70}
-    "85+":   {M: 80, F: 85}
-  us:
-    "0-4":   {M: 0, F: 0}
-    "5-14":  {M: 1, F: 1}
-    "15-24": {M: 5, F: 10}
-    "25-34": {M: 10, F: 20}
-    "35-44": {M: 20, F: 30}
-    "45-54": {M: 40, F: 45}
-    "55-64": {M: 70, F: 65}
-    "65-74": {M: 110, F: 100}
-    "75-84": {M: 180, F: 160}
-    "85+":   {M: 250, F: 220}
-
-  risk_multipliers:
-    - {condition: "dvt_history", multiplier: 5.0}
-    - {condition: "recent_surgery", multiplier: 4.0}
-    - {condition: "immobility_over_3_days", multiplier: 3.0}
-    - {condition: "active_cancer", multiplier: 4.0}
-    - {condition: "oral_contraceptives", multiplier: 3.0}
-    - {condition: "pregnancy_or_postpartum", multiplier: 5.0}
-    - {condition: "obesity", multiplier: 2.0}
-    - {condition: "factor_V_Leiden", multiplier: 5.0}
-    - {condition: "antiphospholipid_syndrome", multiplier: 6.0}
-    - {condition: "heart_failure", multiplier: 2.0}
-    - {condition: "smoking_current", multiplier: 1.5}
-    - {condition: "long_haul_flight", multiplier: 2.5}
-
-  seasonal_curve:
-    1: 1.1
-    2: 1.1
-    3: 1.0
-    4: 1.0
-    5: 1.0
-    6: 1.0
-    7: 0.9
-    8: 0.9
-    9: 1.0
-    10: 1.0
-    11: 1.0
-    12: 1.1
-
-  vaccine_protection: {}
-
-# ============================================================
 # SEVERITY DISTRIBUTION
 # Source: ESC Guidelines 2019, PESI score correlation
 # ============================================================
@@ -261,95 +202,11 @@ likelihood_ratios:
     pulmonary_embolism: {positive_LR: 3.0, negative_LR: 0.8}
     note: "Classic but only present in ~20% of PE cases"
 
-# ============================================================
-# LAB REFERENCE RANGES (admission values)
-# ============================================================
+# Key admission labs of the disease: the labs whose course the progress note
+# follows (document narrative lab course). Their expected admission and discharge
+# distributions are kept under planned: (Issue #4483).
 expected_lab_distributions:
-  admission:
-    D_dimer:
-      unit: "ng/mL"
-      median: 3000
-      iqr: [1500, 8000]
-      range: [500, 50000]
-    Troponin:
-      unit: "ng/mL"
-      median: 0.05
-      iqr: [0.01, 0.15]
-      range: [0, 2.0]
-      note: "elevated in submassive/massive PE"
-    BNP:
-      unit: "pg/mL"
-      median: 150
-      iqr: [50, 400]
-      range: [10, 2000]
-    Creatinine:
-      unit: "mg/dL"
-      median: 0.9
-      iqr: [0.7, 1.2]
-      range: [0.4, 3.0]
-    WBC:
-      unit: "/uL"
-      median: 10000
-      iqr: [7500, 13000]
-      range: [4000, 20000]
-    Hb:
-      unit: "g/dL"
-      median: 13.5
-      iqr: [12.0, 15.0]
-      range: [8.0, 18.0]
-    Lactate:
-      unit: "mmol/L"
-      median: 1.5
-      iqr: [1.0, 2.5]
-      range: [0.5, 8.0]
-      note: "elevated indicates tissue hypoperfusion"
-    PT_INR:
-      unit: ""
-      median: 1.0
-      iqr: [0.9, 1.1]
-      range: [0.8, 1.5]
-
-  discharge:
-    D_dimer:
-      unit: "ng/mL"
-      median: 800
-      iqr: [400, 1500]
-      note: "may remain elevated for weeks"
-    BNP:
-      unit: "pg/mL"
-      median: 60
-      iqr: [20, 120]
-
-# ============================================================
-# VITAL SIGN DISTRIBUTIONS
-# ============================================================
-expected_vital_distributions:
-  admission:
-    temperature:
-      unit: "C"
-      mean: 37.2
-      sd: 0.5
-      range: [36.3, 38.5]
-    heart_rate:
-      unit: "bpm"
-      mean: 105
-      sd: 18
-      range: [70, 150]
-    systolic_bp:
-      unit: "mmHg"
-      mean: 120
-      sd: 25
-      range: [70, 180]
-    respiratory_rate:
-      unit: "/min"
-      mean: 24
-      sd: 6
-      range: [16, 40]
-    spo2:
-      unit: "%"
-      mean: 92
-      sd: 4
-      range: [75, 99]
+  admission: [D_dimer, Troponin, BNP, Creatinine, WBC, Hb, Lactate, PT_INR]
 
 # ============================================================
 # TREATMENT REFERENCE — Drug selection data
@@ -503,40 +360,6 @@ drugs:
         note: "DOAC first-line (CHEST 2021, AMPLIFY)"
 
 # ============================================================
-# DRUG INTERACTIONS
-# ============================================================
-drug_interactions:
-  - drug_a: "Warfarin"
-    drug_b: "NSAIDs"
-    severity: "major"
-    effect: "Increased bleeding risk"
-    action: "Avoid combination"
-
-  - drug_a: "Warfarin"
-    drug_b: "Amiodarone"
-    severity: "major"
-    effect: "Increased INR"
-    action: "Reduce warfarin dose by 30-50%, monitor INR closely"
-
-  - drug_a: "Rivaroxaban"
-    drug_b: "Ketoconazole"
-    severity: "major"
-    effect: "Increased rivaroxaban levels via CYP3A4/P-gp inhibition"
-    action: "Avoid combination"
-
-  - drug_a: "Heparin"
-    drug_b: "NSAIDs"
-    severity: "major"
-    effect: "Increased bleeding risk"
-    action: "Avoid combination during anticoagulation"
-
-  - drug_a: "Edoxaban"
-    drug_b: "Rifampin"
-    severity: "major"
-    effect: "Decreased edoxaban levels via P-gp induction"
-    action: "Avoid combination"
-
-# ============================================================
 # TARGET LENGTH OF STAY
 # ============================================================
 target_los:
@@ -554,28 +377,12 @@ target_los:
 # ============================================================
 outcome_benchmarks:
   japan:
-    median_los: 12
-    los_iqr: [8, 16]
     in_hospital_mortality: 0.05
-    icu_transfer_rate: 0.12
     thirty_day_readmission: 0.08
-    thrombolysis_rate: 0.05
-    catheter_directed_therapy_rate: 0.03
-    dvt_coexistence_rate: 0.50
-    mean_age_admitted: 65
-    male_ratio: 0.45
 
   us:
-    median_los: 5
-    los_iqr: [3, 7]
     in_hospital_mortality: 0.03
-    icu_transfer_rate: 0.15
     thirty_day_readmission: 0.06
-    thrombolysis_rate: 0.04
-    catheter_directed_therapy_rate: 0.05
-    dvt_coexistence_rate: 0.45
-    mean_age_admitted: 60
-    male_ratio: 0.48
 
 # ============================================================
 # CLINICAL COURSE ARCHETYPES
@@ -851,3 +658,155 @@ imaging_orders:
 # workup), added to the problem list at admission (RM-7d; moved from
 # simulator/inpatient.py in Issue #2291).
 implied_chronic_codes: ["I48", "N40"]
+
+# ============================================================
+# PLANNED: authored data for behavior that is intended but not modelled yet
+# (configuration spec section 2, Issue #4483). No generator code reads it.
+# ============================================================
+planned:
+  # ============================================================
+  # LAB REFERENCE RANGES (admission values)
+  # ============================================================
+  expected_lab_distributions:
+    admission:
+      D_dimer:
+        unit: "ng/mL"
+        median: 3000
+        iqr: [1500, 8000]
+        range: [500, 50000]
+      Troponin:
+        unit: "ng/mL"
+        median: 0.05
+        iqr: [0.01, 0.15]
+        range: [0, 2.0]
+        note: "elevated in submassive/massive PE"
+      BNP:
+        unit: "pg/mL"
+        median: 150
+        iqr: [50, 400]
+        range: [10, 2000]
+      Creatinine:
+        unit: "mg/dL"
+        median: 0.9
+        iqr: [0.7, 1.2]
+        range: [0.4, 3.0]
+      WBC:
+        unit: "/uL"
+        median: 10000
+        iqr: [7500, 13000]
+        range: [4000, 20000]
+      Hb:
+        unit: "g/dL"
+        median: 13.5
+        iqr: [12.0, 15.0]
+        range: [8.0, 18.0]
+      Lactate:
+        unit: "mmol/L"
+        median: 1.5
+        iqr: [1.0, 2.5]
+        range: [0.5, 8.0]
+        note: "elevated indicates tissue hypoperfusion"
+      PT_INR:
+        unit: ""
+        median: 1.0
+        iqr: [0.9, 1.1]
+        range: [0.8, 1.5]
+
+    discharge:
+      D_dimer:
+        unit: "ng/mL"
+        median: 800
+        iqr: [400, 1500]
+        note: "may remain elevated for weeks"
+      BNP:
+        unit: "pg/mL"
+        median: 60
+        iqr: [20, 120]
+
+  # ============================================================
+  # VITAL SIGN DISTRIBUTIONS
+  # ============================================================
+  expected_vital_distributions:
+    admission:
+      temperature:
+        unit: "C"
+        mean: 37.2
+        sd: 0.5
+        range: [36.3, 38.5]
+      heart_rate:
+        unit: "bpm"
+        mean: 105
+        sd: 18
+        range: [70, 150]
+      systolic_bp:
+        unit: "mmHg"
+        mean: 120
+        sd: 25
+        range: [70, 180]
+      respiratory_rate:
+        unit: "/min"
+        mean: 24
+        sd: 6
+        range: [16, 40]
+      spo2:
+        unit: "%"
+        mean: 92
+        sd: 4
+        range: [75, 99]
+
+  # ============================================================
+  # DRUG INTERACTIONS
+  # ============================================================
+  drug_interactions:
+    - drug_a: "Warfarin"
+      drug_b: "NSAIDs"
+      severity: "major"
+      effect: "Increased bleeding risk"
+      action: "Avoid combination"
+
+    - drug_a: "Warfarin"
+      drug_b: "Amiodarone"
+      severity: "major"
+      effect: "Increased INR"
+      action: "Reduce warfarin dose by 30-50%, monitor INR closely"
+
+    - drug_a: "Rivaroxaban"
+      drug_b: "Ketoconazole"
+      severity: "major"
+      effect: "Increased rivaroxaban levels via CYP3A4/P-gp inhibition"
+      action: "Avoid combination"
+
+    - drug_a: "Heparin"
+      drug_b: "NSAIDs"
+      severity: "major"
+      effect: "Increased bleeding risk"
+      action: "Avoid combination during anticoagulation"
+
+    - drug_a: "Edoxaban"
+      drug_b: "Rifampin"
+      severity: "major"
+      effect: "Decreased edoxaban levels via P-gp induction"
+      action: "Avoid combination"
+
+  # Benchmark targets that no code compares yet; the two read keys
+  # (in_hospital_mortality, thirty_day_readmission) stay in outcome_benchmarks.
+  outcome_benchmarks:
+    japan:
+      median_los: 12
+      los_iqr: [8, 16]
+      icu_transfer_rate: 0.12
+      thrombolysis_rate: 0.05
+      catheter_directed_therapy_rate: 0.03
+      dvt_coexistence_rate: 0.50
+      mean_age_admitted: 65
+      male_ratio: 0.45
+
+    us:
+      median_los: 5
+      los_iqr: [3, 7]
+      icu_transfer_rate: 0.15
+      thrombolysis_rate: 0.04
+      catheter_directed_therapy_rate: 0.05
+      dvt_coexistence_rate: 0.45
+      mean_age_admitted: 60
+      male_ratio: 0.48

@@ -75,62 +75,6 @@ icd_codes:
     - {code: "I61.9", name: "Nontraumatic ICH, unspecified", probability: 0.15}
 
 # ============================================================
-# INCIDENCE (per 100,000 per year, by age band and sex)
-# Source: JP — 脳卒中データバンク, 患者調査
-#         US — Flaherty et al. Neurology 2006, AHA Heart Disease & Stroke Statistics
-# ============================================================
-incidence:
-  japan:
-    "0-4":   {M: 1, F: 1}
-    "5-14":  {M: 1, F: 1}
-    "15-24": {M: 2, F: 2}
-    "25-34": {M: 5, F: 3}
-    "35-44": {M: 15, F: 8}
-    "45-54": {M: 40, F: 25}
-    "55-64": {M: 80, F: 50}
-    "65-74": {M: 150, F: 100}
-    "75-84": {M: 300, F: 250}
-    "85+":   {M: 500, F: 450}
-  us:
-    "0-4":   {M: 1, F: 1}
-    "5-14":  {M: 1, F: 1}
-    "15-24": {M: 2, F: 2}
-    "25-34": {M: 4, F: 3}
-    "35-44": {M: 12, F: 7}
-    "45-54": {M: 35, F: 20}
-    "55-64": {M: 65, F: 40}
-    "65-74": {M: 120, F: 85}
-    "75-84": {M: 250, F: 200}
-    "85+":   {M: 400, F: 380}
-
-  risk_multipliers:
-    - {condition: "hypertension", multiplier: 4.0}
-    - {condition: "anticoagulant_use", multiplier: 5.0}
-    - {condition: "antiplatelet_use", multiplier: 1.5}
-    - {condition: "alcohol_heavy", multiplier: 2.0}
-    - {condition: "cerebral_amyloid_angiopathy", multiplier: 3.0}
-    - {condition: "liver_cirrhosis", multiplier: 2.5}
-    - {condition: "CKD", multiplier: 1.8}
-    - {condition: "smoking_current", multiplier: 1.5}
-    - {condition: "cocaine_use", multiplier: 6.0}
-
-  seasonal_curve:  # mild winter peak (BP elevations)
-    1: 1.2
-    2: 1.2
-    3: 1.1
-    4: 1.0
-    5: 0.9
-    6: 0.9
-    7: 0.9
-    8: 0.9
-    9: 1.0
-    10: 1.0
-    11: 1.1
-    12: 1.2
-
-  vaccine_protection: {}
-
-# ============================================================
 # SEVERITY DISTRIBUTION
 # Source: ICH Score (Hemphill et al. Stroke 2001), JP stroke registry
 # ============================================================
@@ -295,101 +239,11 @@ likelihood_ratios:
   anticoagulant_use:
     hemorrhagic_stroke: {positive_LR: 2.0, negative_LR: 0.8}
 
-# ============================================================
-# LAB REFERENCE RANGES
-# ============================================================
+# Key admission labs of the disease: the labs whose course the progress note
+# follows (document narrative lab course). Their expected admission and discharge
+# distributions are kept under planned: (Issue #4483).
 expected_lab_distributions:
-  admission:
-    Glucose:
-      unit: "mg/dL"
-      median: 150
-      iqr: [120, 200]
-      range: [80, 400]
-      note: "stress hyperglycemia; associated with worse outcome"
-    CRP:
-      unit: "mg/L"
-      median: 5
-      iqr: [2, 15]
-      range: [0, 60]
-    WBC:
-      unit: "/uL"
-      median: 10500
-      iqr: [8000, 13000]
-      range: [5000, 22000]
-      note: "stress leukocytosis common"
-    PT_INR:
-      unit: ""
-      median: 1.0
-      iqr: [0.9, 1.1]
-      range: [0.8, 5.0]
-      note: "elevated if on warfarin"
-    Creatinine:
-      unit: "mg/dL"
-      median: 0.9
-      iqr: [0.7, 1.2]
-      range: [0.4, 4.0]
-    Na:
-      unit: "mEq/L"
-      median: 140
-      iqr: [137, 143]
-      range: [125, 155]
-      note: "hyponatremia from SIADH or cerebral salt wasting possible"
-    Troponin:
-      unit: "ng/mL"
-      median: 0.02
-      iqr: [0.01, 0.05]
-      range: [0.00, 1.0]
-      note: "mild elevation from neurogenic stunned myocardium"
-
-  discharge:
-    CRP:
-      unit: "mg/L"
-      median: 10
-      iqr: [4, 25]
-      note: "may remain mildly elevated from tissue injury"
-    Na:
-      unit: "mEq/L"
-      median: 139
-      iqr: [136, 142]
-
-# ============================================================
-# VITAL SIGN DISTRIBUTIONS
-# ============================================================
-expected_vital_distributions:
-  admission:
-    temperature:
-      unit: "C"
-      mean: 37.0
-      sd: 0.5
-      range: [36.0, 38.5]
-      note: "central fever possible with large ICH"
-    heart_rate:
-      unit: "bpm"
-      mean: 85
-      sd: 15
-      range: [50, 130]
-      note: "bradycardia if Cushing reflex (ICP crisis)"
-    systolic_bp:
-      unit: "mmHg"
-      mean: 185
-      sd: 30
-      range: [120, 260]
-      note: "severe hypertension is hallmark"
-    respiratory_rate:
-      unit: "/min"
-      mean: 18
-      sd: 4
-      range: [10, 35]
-    spo2:
-      unit: "%"
-      mean: 96
-      sd: 2
-      range: [85, 99]
-    gcs:
-      unit: ""
-      mean: 12
-      sd: 3
-      range: [3, 15]
+  admission: [Glucose, CRP, WBC, PT_INR, Creatinine, Na, Troponin]
 
 # ============================================================
 # TREATMENT — Drug selection data
@@ -515,22 +369,6 @@ drugs:
         probability: 0.15
 
 # ============================================================
-# DRUG INTERACTIONS
-# ============================================================
-drug_interactions:
-  - drug_a: "Nicardipine"
-    drug_b: "Cyclosporine"
-    severity: "major"
-    effect: "Increased cyclosporine levels"
-    action: "Monitor levels closely"
-
-  - drug_a: "Mannitol"
-    drug_b: "Lithium"
-    severity: "moderate"
-    effect: "May reduce lithium excretion"
-    action: "Monitor lithium levels"
-
-# ============================================================
 # TARGET LENGTH OF STAY
 # JP much longer due to in-hospital rehabilitation model
 # ============================================================
@@ -561,28 +399,12 @@ imaging_orders:
 # ============================================================
 outcome_benchmarks:
   japan:
-    median_los: 32
-    los_iqr: [20, 45]
     in_hospital_mortality: 0.25
-    icu_transfer_rate: 0.55
-    thirty_day_mortality: 0.30
     thirty_day_readmission: 0.05
-    surgical_evacuation_rate: 0.15
-    hematoma_expansion_rate: 0.25
-    mean_age_admitted: 70
-    male_ratio: 0.55
 
   us:
-    median_los: 10
-    los_iqr: [6, 16]
     in_hospital_mortality: 0.20
-    icu_transfer_rate: 0.60
-    thirty_day_mortality: 0.25
     thirty_day_readmission: 0.08
-    surgical_evacuation_rate: 0.12
-    hematoma_expansion_rate: 0.25
-    mean_age_admitted: 67
-    male_ratio: 0.52
 
 # ============================================================
 # DIAGNOSTIC
@@ -919,3 +741,143 @@ implied_chronic_codes: ["I10", "I48"]
 # Chronic sequela recorded on survival at discharge (moved from
 # simulator/helpers.py in Issue #2291).
 sequela_code: "I69.1"
+
+# ============================================================
+# PLANNED: authored data for behavior that is intended but not modelled yet
+# (configuration spec section 2, Issue #4483). No generator code reads it.
+# ============================================================
+planned:
+  # ============================================================
+  # LAB REFERENCE RANGES
+  # ============================================================
+  expected_lab_distributions:
+    admission:
+      Glucose:
+        unit: "mg/dL"
+        median: 150
+        iqr: [120, 200]
+        range: [80, 400]
+        note: "stress hyperglycemia; associated with worse outcome"
+      CRP:
+        unit: "mg/L"
+        median: 5
+        iqr: [2, 15]
+        range: [0, 60]
+      WBC:
+        unit: "/uL"
+        median: 10500
+        iqr: [8000, 13000]
+        range: [5000, 22000]
+        note: "stress leukocytosis common"
+      PT_INR:
+        unit: ""
+        median: 1.0
+        iqr: [0.9, 1.1]
+        range: [0.8, 5.0]
+        note: "elevated if on warfarin"
+      Creatinine:
+        unit: "mg/dL"
+        median: 0.9
+        iqr: [0.7, 1.2]
+        range: [0.4, 4.0]
+      Na:
+        unit: "mEq/L"
+        median: 140
+        iqr: [137, 143]
+        range: [125, 155]
+        note: "hyponatremia from SIADH or cerebral salt wasting possible"
+      Troponin:
+        unit: "ng/mL"
+        median: 0.02
+        iqr: [0.01, 0.05]
+        range: [0.00, 1.0]
+        note: "mild elevation from neurogenic stunned myocardium"
+
+    discharge:
+      CRP:
+        unit: "mg/L"
+        median: 10
+        iqr: [4, 25]
+        note: "may remain mildly elevated from tissue injury"
+      Na:
+        unit: "mEq/L"
+        median: 139
+        iqr: [136, 142]
+
+  # ============================================================
+  # VITAL SIGN DISTRIBUTIONS
+  # ============================================================
+  expected_vital_distributions:
+    admission:
+      temperature:
+        unit: "C"
+        mean: 37.0
+        sd: 0.5
+        range: [36.0, 38.5]
+        note: "central fever possible with large ICH"
+      heart_rate:
+        unit: "bpm"
+        mean: 85
+        sd: 15
+        range: [50, 130]
+        note: "bradycardia if Cushing reflex (ICP crisis)"
+      systolic_bp:
+        unit: "mmHg"
+        mean: 185
+        sd: 30
+        range: [120, 260]
+        note: "severe hypertension is hallmark"
+      respiratory_rate:
+        unit: "/min"
+        mean: 18
+        sd: 4
+        range: [10, 35]
+      spo2:
+        unit: "%"
+        mean: 96
+        sd: 2
+        range: [85, 99]
+      gcs:
+        unit: ""
+        mean: 12
+        sd: 3
+        range: [3, 15]
+
+  # ============================================================
+  # DRUG INTERACTIONS
+  # ============================================================
+  drug_interactions:
+    - drug_a: "Nicardipine"
+      drug_b: "Cyclosporine"
+      severity: "major"
+      effect: "Increased cyclosporine levels"
+      action: "Monitor levels closely"
+
+    - drug_a: "Mannitol"
+      drug_b: "Lithium"
+      severity: "moderate"
+      effect: "May reduce lithium excretion"
+      action: "Monitor lithium levels"
+
+  # Benchmark targets that no code compares yet; the two read keys
+  # (in_hospital_mortality, thirty_day_readmission) stay in outcome_benchmarks.
+  outcome_benchmarks:
+    japan:
+      median_los: 32
+      los_iqr: [20, 45]
+      icu_transfer_rate: 0.55
+      thirty_day_mortality: 0.30
+      surgical_evacuation_rate: 0.15
+      hematoma_expansion_rate: 0.25
+      mean_age_admitted: 70
+      male_ratio: 0.55
+
+    us:
+      median_los: 10
+      los_iqr: [6, 16]
+      icu_transfer_rate: 0.60
+      thirty_day_mortality: 0.25
+      surgical_evacuation_rate: 0.12
+      hematoma_expansion_rate: 0.25
+      mean_age_admitted: 67
+      male_ratio: 0.52

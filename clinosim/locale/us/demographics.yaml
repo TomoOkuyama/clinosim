@@ -492,7 +492,7 @@ disease_incidence:
     event_type: acute_disease_onset
   influenza:
     # Strong seasonal pattern. Source: CDC FluView. Rates are hospitalized
-    # influenza only (see disease protocol) — always_hospitalize routes every
+    # influenza only — always_hospitalize routes every
     # sampled event into the hospitalized cohort accordingly.
     age_rates: {0: 200, 5: 150, 15: 80, 25: 60, 35: 70, 45: 90, 55: 150, 65: 400, 75: 800, 85: 1500}
     sex_ratio_female: 1.0

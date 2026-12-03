@@ -35,13 +35,6 @@ icd_codes:
   variants:
     - {code: "F20.9", name: "Schizophrenia, unspecified", probability: 1.0}
 
-incidence:
-  # Admissions among patients with schizophrenia or bipolar disorder. The
-  # per-country rate and the prerequisite conditions (F20 / F31) live in
-  # locale/<cc>/demographics.yaml disease_incidence, which also requires a
-  # psychiatric ward at the hospital.
-  trigger_type: "acute"
-
 severity:
   distribution:
     mild: 0.0
@@ -56,14 +49,6 @@ initial_state_impact:
   severe:
     sympathetic_activation: 0.55
     volume_status: -0.10
-
-presenting_symptoms:
-  - {name: "agitation", probability: 0.90, severity_range: [0.5, 1.0]}
-  - {name: "auditory_hallucinations", probability: 0.60, severity_range: [0.4, 0.9]}
-  - {name: "persecutory_delusions", probability: 0.60, severity_range: [0.4, 0.9]}
-  - {name: "insomnia", probability: 0.85, severity_range: [0.4, 0.9]}
-  - {name: "pressured_speech", probability: 0.35, severity_range: [0.4, 0.9]}
-  - {name: "disorganized_behavior", probability: 0.50, severity_range: [0.3, 0.8]}
 
 # ============================================================
 # COURSE ARCHETYPES — antipsychotic response over 1-3 weeks
@@ -159,15 +144,11 @@ diagnostic:
 
 outcome_benchmarks:
   japan:
-    median_los: 60
     in_hospital_mortality: 0.002
     thirty_day_readmission: 0.12
-    mean_age_admitted: 52
   us:
-    median_los: 9
     in_hospital_mortality: 0.001
     thirty_day_readmission: 0.15
-    mean_age_admitted: 40
 
 narrative:
   hpi_template:
@@ -213,3 +194,26 @@ narrative:
     diet_lifestyle:
       en: "Avoid alcohol and recreational drugs."
       ja: "飲酒や薬物の使用は控えてください。"
+
+# ============================================================
+# PLANNED: authored data for behavior that is intended but not modelled yet
+# (configuration spec section 2, Issue #4483). No generator code reads it.
+# ============================================================
+planned:
+  presenting_symptoms:
+    - {name: "agitation", probability: 0.90, severity_range: [0.5, 1.0]}
+    - {name: "auditory_hallucinations", probability: 0.60, severity_range: [0.4, 0.9]}
+    - {name: "persecutory_delusions", probability: 0.60, severity_range: [0.4, 0.9]}
+    - {name: "insomnia", probability: 0.85, severity_range: [0.4, 0.9]}
+    - {name: "pressured_speech", probability: 0.35, severity_range: [0.4, 0.9]}
+    - {name: "disorganized_behavior", probability: 0.50, severity_range: [0.3, 0.8]}
+
+  # Benchmark targets that no code compares yet; the two read keys
+  # (in_hospital_mortality, thirty_day_readmission) stay in outcome_benchmarks.
+  outcome_benchmarks:
+    japan:
+      median_los: 60
+      mean_age_admitted: 52
+    us:
+      median_los: 9
+      mean_age_admitted: 40

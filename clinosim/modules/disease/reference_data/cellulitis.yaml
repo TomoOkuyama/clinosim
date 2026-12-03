@@ -30,63 +30,6 @@ icd_codes:
     - {code: "L03.90", name: "Cellulitis, unspecified", probability: 0.15}
 
 # ============================================================
-# INCIDENCE (per 100,000 per year, by age band and sex)
-# Source: JP — 患者調査, 皮膚科疾患統計
-#         US — Hersh et al. Arch Intern Med 2008, FDA surveillance
-# ============================================================
-incidence:
-  japan:
-    "0-4":   {M: 80, F: 60}
-    "5-14":  {M: 60, F: 40}
-    "15-24": {M: 50, F: 35}
-    "25-34": {M: 70, F: 50}
-    "35-44": {M: 100, F: 70}
-    "45-54": {M: 150, F: 100}
-    "55-64": {M: 200, F: 150}
-    "65-74": {M: 350, F: 280}
-    "75-84": {M: 500, F: 420}
-    "85+":   {M: 700, F: 600}
-  us:
-    "0-4":   {M: 100, F: 75}
-    "5-14":  {M: 70, F: 50}
-    "15-24": {M: 80, F: 55}
-    "25-34": {M: 100, F: 70}
-    "35-44": {M: 150, F: 100}
-    "45-54": {M: 200, F: 140}
-    "55-64": {M: 280, F: 200}
-    "65-74": {M: 400, F: 320}
-    "75-84": {M: 550, F: 450}
-    "85+":   {M: 750, F: 650}
-
-  risk_multipliers:
-    - {condition: "diabetes", multiplier: 2.5}
-    - {condition: "obesity", multiplier: 2.0}
-    - {condition: "peripheral_vascular_disease", multiplier: 2.5}
-    - {condition: "lymphedema", multiplier: 5.0}
-    - {condition: "chronic_venous_insufficiency", multiplier: 3.0}
-    - {condition: "immunosuppressed", multiplier: 3.0}
-    - {condition: "tinea_pedis", multiplier: 2.0}
-    - {condition: "prior_cellulitis", multiplier: 3.0}
-    - {condition: "injection_drug_use", multiplier: 5.0}
-    - {condition: "CKD", multiplier: 1.5}
-
-  seasonal_curve:
-    1: 0.80
-    2: 0.80
-    3: 0.85
-    4: 0.90
-    5: 1.00
-    6: 1.15
-    7: 1.25
-    8: 1.25
-    9: 1.15
-    10: 1.00
-    11: 0.90
-    12: 0.85
-
-  vaccine_protection: {}  # not applicable
-
-# ============================================================
 # SEVERITY DISTRIBUTION
 # Source: Eron classification, IDSA skin and soft tissue guidelines 2014
 # ============================================================
@@ -243,78 +186,11 @@ likelihood_ratios:
     cellulitis: {positive_LR: 5.0, negative_LR: 0.95}
     necrotizing_fasciitis: {positive_LR: 8.0, negative_LR: 0.8}
 
-# ============================================================
-# EXPECTED LAB DISTRIBUTIONS
-# ============================================================
+# Key admission labs of the disease: the labs whose course the progress note
+# follows (document narrative lab course). Their expected admission and discharge
+# distributions are kept under planned: (Issue #4483).
 expected_lab_distributions:
-  admission:
-    CRP:
-      unit: "mg/L"
-      median: 60
-      iqr: [20, 120]
-      range: [5, 300]
-    WBC:
-      unit: "/uL"
-      median: 11000
-      iqr: [8000, 15000]
-      range: [4000, 25000]
-    Creatinine:
-      unit: "mg/dL"
-      median: 0.9
-      iqr: [0.7, 1.2]
-      range: [0.4, 3.0]
-    Glucose:
-      unit: "mg/dL"
-      median: 120
-      iqr: [95, 170]
-      range: [70, 400]
-      note: "often elevated if diabetic"
-    Lactate:
-      unit: "mmol/L"
-      median: 1.2
-      iqr: [0.8, 1.8]
-      range: [0.5, 6.0]
-
-  discharge:
-    CRP:
-      unit: "mg/L"
-      median: 10
-      iqr: [4, 25]
-    WBC:
-      unit: "/uL"
-      median: 7000
-      iqr: [5000, 9000]
-
-# ============================================================
-# EXPECTED VITAL SIGN DISTRIBUTIONS
-# ============================================================
-expected_vital_distributions:
-  admission:
-    temperature:
-      unit: "C"
-      mean: 38.2
-      sd: 0.8
-      range: [36.5, 40.0]
-    heart_rate:
-      unit: "bpm"
-      mean: 95
-      sd: 15
-      range: [60, 130]
-    systolic_bp:
-      unit: "mmHg"
-      mean: 130
-      sd: 20
-      range: [85, 180]
-    respiratory_rate:
-      unit: "/min"
-      mean: 18
-      sd: 3
-      range: [12, 28]
-    spo2:
-      unit: "%"
-      mean: 97
-      sd: 1.5
-      range: [92, 100]
+  admission: [CRP, WBC, Creatinine, Glucose, Lactate]
 
 # ============================================================
 # TREATMENT REFERENCE — Drug selection data
@@ -397,28 +273,6 @@ drugs:
         note: "Added if MRSA concern"
 
 # ============================================================
-# DRUG INTERACTIONS
-# ============================================================
-drug_interactions:
-  - drug_a: "Vancomycin"
-    drug_b: "Piperacillin/Tazobactam"
-    severity: "major"
-    effect: "Increased nephrotoxicity risk"
-    action: "Monitor renal function closely; consider alternatives"
-
-  - drug_a: "Clindamycin"
-    drug_b: "Neuromuscular_blockers"
-    severity: "major"
-    effect: "Enhanced neuromuscular blockade"
-    action: "Monitor if concurrent use required"
-
-  - drug_a: "Vancomycin"
-    drug_b: "Aminoglycosides"
-    severity: "major"
-    effect: "Additive nephrotoxicity and ototoxicity"
-    action: "Monitor levels and renal function"
-
-# ============================================================
 # TARGET LENGTH OF STAY
 # ============================================================
 target_los:
@@ -436,30 +290,12 @@ target_los:
 # ============================================================
 outcome_benchmarks:
   japan:
-    median_los: 8
-    los_iqr: [6, 12]
     in_hospital_mortality: 0.005
-    icu_transfer_rate: 0.02
     thirty_day_readmission: 0.14
-    antibiotic_switch_rate: 0.15
-    blood_culture_positivity: 0.08
-    mean_time_to_first_abx_hours: 2.5
-    abscess_drainage_rate: 0.10
-    mean_age_admitted: 65
-    male_ratio: 0.55
 
   us:
-    median_los: 4
-    los_iqr: [3, 5]
     in_hospital_mortality: 0.003
-    icu_transfer_rate: 0.02
     thirty_day_readmission: 0.12
-    antibiotic_switch_rate: 0.12
-    blood_culture_positivity: 0.05
-    mean_time_to_first_abx_hours: 2.0
-    abscess_drainage_rate: 0.12
-    mean_age_admitted: 58
-    male_ratio: 0.55
 
 # ============================================================
 # CLINICAL COURSE ARCHETYPES
@@ -745,3 +581,128 @@ imaging_orders:
       mild: 0.15
       moderate: 0.35
       severe: 0.6
+
+# ============================================================
+# PLANNED: authored data for behavior that is intended but not modelled yet
+# (configuration spec section 2, Issue #4483). No generator code reads it.
+# ============================================================
+planned:
+  # ============================================================
+  # EXPECTED LAB DISTRIBUTIONS
+  # ============================================================
+  expected_lab_distributions:
+    admission:
+      CRP:
+        unit: "mg/L"
+        median: 60
+        iqr: [20, 120]
+        range: [5, 300]
+      WBC:
+        unit: "/uL"
+        median: 11000
+        iqr: [8000, 15000]
+        range: [4000, 25000]
+      Creatinine:
+        unit: "mg/dL"
+        median: 0.9
+        iqr: [0.7, 1.2]
+        range: [0.4, 3.0]
+      Glucose:
+        unit: "mg/dL"
+        median: 120
+        iqr: [95, 170]
+        range: [70, 400]
+        note: "often elevated if diabetic"
+      Lactate:
+        unit: "mmol/L"
+        median: 1.2
+        iqr: [0.8, 1.8]
+        range: [0.5, 6.0]
+
+    discharge:
+      CRP:
+        unit: "mg/L"
+        median: 10
+        iqr: [4, 25]
+      WBC:
+        unit: "/uL"
+        median: 7000
+        iqr: [5000, 9000]
+
+  # ============================================================
+  # EXPECTED VITAL SIGN DISTRIBUTIONS
+  # ============================================================
+  expected_vital_distributions:
+    admission:
+      temperature:
+        unit: "C"
+        mean: 38.2
+        sd: 0.8
+        range: [36.5, 40.0]
+      heart_rate:
+        unit: "bpm"
+        mean: 95
+        sd: 15
+        range: [60, 130]
+      systolic_bp:
+        unit: "mmHg"
+        mean: 130
+        sd: 20
+        range: [85, 180]
+      respiratory_rate:
+        unit: "/min"
+        mean: 18
+        sd: 3
+        range: [12, 28]
+      spo2:
+        unit: "%"
+        mean: 97
+        sd: 1.5
+        range: [92, 100]
+
+  # ============================================================
+  # DRUG INTERACTIONS
+  # ============================================================
+  drug_interactions:
+    - drug_a: "Vancomycin"
+      drug_b: "Piperacillin/Tazobactam"
+      severity: "major"
+      effect: "Increased nephrotoxicity risk"
+      action: "Monitor renal function closely; consider alternatives"
+
+    - drug_a: "Clindamycin"
+      drug_b: "Neuromuscular_blockers"
+      severity: "major"
+      effect: "Enhanced neuromuscular blockade"
+      action: "Monitor if concurrent use required"
+
+    - drug_a: "Vancomycin"
+      drug_b: "Aminoglycosides"
+      severity: "major"
+      effect: "Additive nephrotoxicity and ototoxicity"
+      action: "Monitor levels and renal function"
+
+  # Benchmark targets that no code compares yet; the two read keys
+  # (in_hospital_mortality, thirty_day_readmission) stay in outcome_benchmarks.
+  outcome_benchmarks:
+    japan:
+      median_los: 8
+      los_iqr: [6, 12]
+      icu_transfer_rate: 0.02
+      antibiotic_switch_rate: 0.15
+      blood_culture_positivity: 0.08
+      mean_time_to_first_abx_hours: 2.5
+      abscess_drainage_rate: 0.10
+      mean_age_admitted: 65
+      male_ratio: 0.55
+
+    us:
+      median_los: 4
+      los_iqr: [3, 5]
+      icu_transfer_rate: 0.02
+      antibiotic_switch_rate: 0.12
+      blood_culture_positivity: 0.05
+      mean_time_to_first_abx_hours: 2.0
+      abscess_drainage_rate: 0.12
+      mean_age_admitted: 58
+      male_ratio: 0.55
