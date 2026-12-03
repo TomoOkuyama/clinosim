@@ -44,5 +44,5 @@ Related specs, linked rather than restated:
 
 | Gap | Where |
 |---|---|
-| The locale and code-table YAMLs are not validated by a Pydantic model, and the §2 guard does not look at them: `clinosim/locale/**` (some files have hand-written checks in `clinosim/locale/loader.py`) and `clinosim/codes/data/*.yaml`. An unknown key in these files is not rejected at load. | `tests/unit/test_configuration_spec_guards.py` globs `modules/*/reference_data/` and `simulator/reference_data/` only |
+| The locale and code-table YAMLs are not validated by a Pydantic model, and the §2 guard looks at the locale ones only to list them: `clinosim/locale/**` (some files have hand-written checks in `clinosim/locale/loader.py`; the files no model validates are the shrink-only list `tests/unit/unvalidated_locale_yamls.txt`, Issue #4497) and `clinosim/codes/data/*.yaml`. An unknown key in these files is not rejected at load. | `tests/unit/test_configuration_spec_guards.py` globs `modules/*/reference_data/` and `simulator/reference_data/` only |
 | A cached loader's return value is never mutated (§2). | review |

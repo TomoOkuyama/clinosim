@@ -44,5 +44,5 @@
 
 | 未対応 | 場所 |
 |---|---|
-| ロケールとコード表の YAML は Pydantic モデルで検証しておらず、§2 のガードも見ていない: `clinosim/locale/**`(一部のファイルは `clinosim/locale/loader.py` の手書きの検査を持つ)と `clinosim/codes/data/*.yaml`。これらのファイルの未知のキーは読み込み時に拒否されない。 | `tests/unit/test_configuration_spec_guards.py` は `modules/*/reference_data/` と `simulator/reference_data/` だけを走査する |
+| ロケールとコード表の YAML は Pydantic モデルで検証しておらず、§2 のガードは locale のものを一覧にするだけである: `clinosim/locale/**`(一部のファイルは `clinosim/locale/loader.py` の手書きの検査を持つ。どのモデルも検証していないファイルは縮む一方の一覧 `tests/unit/unvalidated_locale_yamls.txt`、Issue #4497)と `clinosim/codes/data/*.yaml`。これらのファイルの未知のキーは読み込み時に拒否されない。 | `tests/unit/test_configuration_spec_guards.py` は `modules/*/reference_data/` と `simulator/reference_data/` だけを走査する |
 | キャッシュ付きローダーの戻り値を書き換えない(§2)。 | レビュー |
