@@ -2568,7 +2568,7 @@
 </thead>
 <tbody>
 <tr>
-<td>ロケールとコード表の YAML は Pydantic モデルで検証しておらず、§2 のガードも見ていない: <code>clinosim/locale/**</code>(一部のファイルは <code>clinosim/locale/loader.py</code> の手書きの検査を持つ)と <code>clinosim/codes/data/*.yaml</code>。これらのファイルの未知のキーは読み込み時に拒否されない。</td>
+<td>ロケールとコード表の YAML は Pydantic モデルで検証しておらず、§2 のガードは locale のものを一覧にするだけである: <code>clinosim/locale/**</code>(一部のファイルは <code>clinosim/locale/loader.py</code> の手書きの検査を持つ。どのモデルも検証していないファイルは縮む一方の一覧 <code>tests/unit/unvalidated_locale_yamls.txt</code>、Issue #4497)と <code>clinosim/codes/data/*.yaml</code>。これらのファイルの未知のキーは読み込み時に拒否されない。</td>
 <td><code>tests/unit/test_configuration_spec_guards.py</code> は <code>modules/*/reference_data/</code> と <code>simulator/reference_data/</code> だけを走査する</td>
 </tr>
 <tr>

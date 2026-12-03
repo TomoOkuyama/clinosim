@@ -2568,7 +2568,7 @@
 </thead>
 <tbody>
 <tr>
-<td>The locale and code-table YAMLs are not validated by a Pydantic model, and the §2 guard does not look at them: <code>clinosim/locale/**</code> (some files have hand-written checks in <code>clinosim/locale/loader.py</code>) and <code>clinosim/codes/data/*.yaml</code>. An unknown key in these files is not rejected at load.</td>
+<td>The locale and code-table YAMLs are not validated by a Pydantic model, and the §2 guard looks at the locale ones only to list them: <code>clinosim/locale/**</code> (some files have hand-written checks in <code>clinosim/locale/loader.py</code>; the files no model validates are the shrink-only list <code>tests/unit/unvalidated_locale_yamls.txt</code>, Issue #4497) and <code>clinosim/codes/data/*.yaml</code>. An unknown key in these files is not rejected at load.</td>
 <td><code>tests/unit/test_configuration_spec_guards.py</code> globs <code>modules/*/reference_data/</code> and <code>simulator/reference_data/</code> only</td>
 </tr>
 <tr>
