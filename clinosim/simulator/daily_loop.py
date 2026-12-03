@@ -541,11 +541,14 @@ def _advance_state(stay: _Stay, run: _Run, day: int) -> PhysiologicalState | Non
     # above the ADA severity threshold (< 18 mEq/L defines DKA on
     # presentation; eval axis clinical.condition_lab_coherence.dka_hco3
     # measured 15 % of DKA encounters violating this before the fix).
-    # Scoped to DKA — non-DKA cohorts stay byte-identical because the
+    # Scoped to DKA (its trait admission_labs_from_pre_update_state, Issue
+    # #4500) — non-DKA cohorts stay byte-identical because the
     # per-order sub-RNG pipeline (see lab_pipeline.py) does not consume
     # master RNG, so swapping the lab-derivation state only shifts the
     # computed value and nothing else.
-    lab_state_pre_update = deepcopy(run.state) if (day == 0 and stay.disease_id == "diabetic_ketoacidosis") else None
+    lab_state_pre_update = (
+        deepcopy(run.state) if (day == 0 and stay.protocol.traits.admission_labs_from_pre_update_state) else None
+    )
     run.state = update(run.state, directive, timedelta(days=1))
     if stay.symptom_floor:
         apply_symptom_floor(run.state, stay.symptom_floor)
