@@ -136,55 +136,6 @@ order_protocols:
       - {test: "K", frequency: "q2h during insulin drip"}
       - {test: "Anion_gap", frequency: "q4-6h until closed"}
       - {test: "Phosphate", frequency: "daily"}
-    vitals:
-      stable: "q2h"
-      unstable: "q1h"
-    imaging: []  # no routine imaging unless indicated
-
-  trigger_orders:
-    glucose_below_250:
-      condition: "glucose < 250 mg/dL while on insulin drip"
-      actions:
-        - {type: "fluid_change", action: "switch_to_D5_half_NS"}
-        - {type: "insulin_adjust", action: "reduce_insulin_rate_to_0.05_U_kg_h"}
-    potassium_below_3.3:
-      condition: "K < 3.3 mEq/L"
-      actions:
-        - {type: "insulin_hold", action: "hold_insulin_drip_until_K_above_3.3"}
-        - {type: "K_replace", action: "KCl_40mEq_IV_over_1h"}
-    potassium_3.3_to_5.3:
-      condition: "K 3.3-5.3 mEq/L"
-      actions:
-        - {type: "K_replace", action: "KCl_20-40_mEq_per_L_in_each_liter_IV_fluid"}
-    anion_gap_closed:
-      condition: "Anion gap < 12 and patient tolerating PO"
-      actions:
-        - {type: "transition", action: "start_SC_insulin_overlap_1-2h_then_stop_drip"}
-    persistent_acidosis:
-      condition: "pH < 7.10 despite 6h treatment"
-      actions:
-        - {type: "evaluate", action: "consider_ICU_transfer"}
-        - {type: "lab", test: "Lactate"}
-        - {type: "evaluate", action: "reassess_insulin_rate_and_hydration"}
-
-  discharge_criteria:
-    japan:
-      - "Anion gap closed (<12) for >= 24 hours"
-      - "Tolerating oral intake for >= 24 hours"
-      - "Subcutaneous insulin regimen established and stable"
-      - "Glucose 100-250 mg/dL on SC insulin"
-      - "K 3.5-5.0 without IV replacement"
-      - "Trigger identified and addressed (infection treated, insulin education done)"
-      - "HbA1c result reviewed, outpatient plan established"
-      - "Diabetes education completed (insulin technique, sick-day rules)"
-    us:
-      - "Anion gap closed (<12) for >= 12 hours"
-      - "Tolerating oral intake"
-      - "SC insulin regimen started, drip discontinued >= 2 hours"
-      - "Glucose < 250 mg/dL on SC insulin"
-      - "K 3.5-5.0 without replacement"
-      - "Precipitant identified and addressed"
-      - "Outpatient follow-up arranged within 1 week"
 
 # ============================================================
 # LIKELIHOOD RATIO TABLE
@@ -465,10 +416,6 @@ course_archetypes:
         start:
           japan: [{drug_id: piperacillin_tazobactam, dose: "4.5g IV q6h", indication: "suspected occult infection"}]
           us: [{drug_id: piperacillin_tazobactam, dose: "4.5g IV q6h", indication: "suspected occult infection"}]
-    triggers:
-      - day: 2
-        condition: "anion_gap > 16 despite treatment"
-        actions: ["increase_insulin_rate", "infection_workup", "reassess_fluid_status"]
 
   gradual_deterioration:
     probability: 0.017
@@ -490,10 +437,6 @@ course_archetypes:
         start:
           japan: [{drug_id: norepinephrine, dose: "0.05ug/kg/min IV drip"}]
         action: "icu_transfer"
-    triggers:
-      - day: 2
-        condition: "perfusion_status < 0.4"
-        actions: ["icu_transfer", "start_vasopressor"]
 
   sudden_deterioration:
     probability: 0.012
@@ -520,10 +463,6 @@ course_archetypes:
             - {drug_id: sodium_chloride_3_injection, dose: "5mL/kg IV over 30min", indication: "alternative to mannitol"}
         action: "icu_transfer"
         action_2: "intubation_evaluation"
-    triggers:
-      - day: 1
-        condition: "consciousness < 0.3 or cardiac_arrest"
-        actions: ["icu_transfer", "intubation", "mannitol_if_cerebral_edema"]
 
 # Archetype selection modifiers (patient profile dependent)
 archetype_modifiers:
@@ -978,3 +917,76 @@ planned:
       mean_age_admitted: 45
       male_ratio: 0.50
       type_1_ratio: 0.45
+
+  # Order-protocol rules that no code evaluates yet (Issue #4484): the monitoring
+  # and admission items beyond the placed labs, imaging and supportive orders, the
+  # trigger orders and the free-text discharge criteria.
+  order_protocols:
+    daily_monitoring:
+      vitals:
+        stable: "q2h"
+        unstable: "q1h"
+
+    trigger_orders:
+      glucose_below_250:
+        condition: "glucose < 250 mg/dL while on insulin drip"
+        actions:
+          - {type: "fluid_change", action: "switch_to_D5_half_NS"}
+          - {type: "insulin_adjust", action: "reduce_insulin_rate_to_0.05_U_kg_h"}
+      potassium_below_3.3:
+        condition: "K < 3.3 mEq/L"
+        actions:
+          - {type: "insulin_hold", action: "hold_insulin_drip_until_K_above_3.3"}
+          - {type: "K_replace", action: "KCl_40mEq_IV_over_1h"}
+      potassium_3.3_to_5.3:
+        condition: "K 3.3-5.3 mEq/L"
+        actions:
+          - {type: "K_replace", action: "KCl_20-40_mEq_per_L_in_each_liter_IV_fluid"}
+      anion_gap_closed:
+        condition: "Anion gap < 12 and patient tolerating PO"
+        actions:
+          - {type: "transition", action: "start_SC_insulin_overlap_1-2h_then_stop_drip"}
+      persistent_acidosis:
+        condition: "pH < 7.10 despite 6h treatment"
+        actions:
+          - {type: "evaluate", action: "consider_ICU_transfer"}
+          - {type: "lab", test: "Lactate"}
+          - {type: "evaluate", action: "reassess_insulin_rate_and_hydration"}
+
+    discharge_criteria:
+      japan:
+        - "Anion gap closed (<12) for >= 24 hours"
+        - "Tolerating oral intake for >= 24 hours"
+        - "Subcutaneous insulin regimen established and stable"
+        - "Glucose 100-250 mg/dL on SC insulin"
+        - "K 3.5-5.0 without IV replacement"
+        - "Trigger identified and addressed (infection treated, insulin education done)"
+        - "HbA1c result reviewed, outpatient plan established"
+        - "Diabetes education completed (insulin technique, sick-day rules)"
+      us:
+        - "Anion gap closed (<12) for >= 12 hours"
+        - "Tolerating oral intake"
+        - "SC insulin regimen started, drip discontinued >= 2 hours"
+        - "Glucose < 250 mg/dL on SC insulin"
+        - "K 3.5-5.0 without replacement"
+        - "Precipitant identified and addressed"
+        - "Outpatient follow-up arranged within 1 week"
+
+  # Course-archetype triggers (day, condition, actions) that no code evaluates yet
+  # (Issue #4484).
+  course_archetypes:
+    treatment_resistant:
+      triggers:
+        - day: 2
+          condition: "anion_gap > 16 despite treatment"
+          actions: ["increase_insulin_rate", "infection_workup", "reassess_fluid_status"]
+    gradual_deterioration:
+      triggers:
+        - day: 2
+          condition: "perfusion_status < 0.4"
+          actions: ["icu_transfer", "start_vasopressor"]
+    sudden_deterioration:
+      triggers:
+        - day: 1
+          condition: "consciousness < 0.3 or cardiac_arrest"
+          actions: ["icu_transfer", "intubation", "mannitol_if_cerebral_edema"]

@@ -96,47 +96,6 @@ order_protocols:
     labs:
       - {test: "CRP", frequency: "every_other_day"}
       - {test: "Creatinine", frequency: "every_other_day"}
-    vitals:
-      stable: "q6h"
-      unstable: "q4h"
-    assessments:
-      - {test: "Pain_score_NRS", frequency: "TID"}
-      - {test: "ADL_assessment", frequency: "daily"}
-    imaging: []
-
-  trigger_orders:
-    pain_uncontrolled:
-      condition: "NRS pain score >= 7 despite multimodal analgesia for 48h"
-      actions:
-        - {type: "consult", target: "pain_management"}
-        - {type: "evaluate", action: "consider_vertebroplasty_or_kyphoplasty"}
-    neurological_deficit:
-      condition: "New or worsening lower extremity weakness or sensory loss"
-      actions:
-        - {type: "imaging", test: "Spine_MRI_urgent"}
-        - {type: "consult", target: "spine_surgery"}
-    malignancy_suspected:
-      condition: "MRI shows suspicious lesion or unexpected osteolysis"
-      actions:
-        - {type: "lab", test: "Protein_electrophoresis"}
-        - {type: "lab", test: "PSA_if_male"}
-        - {type: "imaging", test: "CT_chest_abdomen_pelvis_with_contrast"}
-        - {type: "consult", target: "oncology"}
-
-  discharge_criteria:
-    japan:
-      - "Pain controlled on oral analgesics (NRS <= 4)"
-      - "Able to transfer and ambulate with or without assistive device"
-      - "Bowel and bladder function intact"
-      - "Osteoporosis treatment plan established"
-      - "Fall prevention plan in place"
-      - "Follow-up imaging and orthopedic visit scheduled"
-    us:
-      - "Pain controlled on oral medications"
-      - "Able to mobilize safely (with PT clearance)"
-      - "No neurological deficit"
-      - "Safe discharge destination arranged"
-      - "Osteoporosis treatment initiated or planned"
 
 # ============================================================
 # LIKELIHOOD RATIO TABLE
@@ -392,10 +351,6 @@ course_archetypes:
         start:
           japan: [{procedure: "Vertebroplasty", detail: "Percutaneous vertebroplasty under fluoroscopy"}]
           us: [{procedure: "Kyphoplasty", detail: "Balloon kyphoplasty under fluoroscopy"}]
-    triggers:
-      - day: 7
-        condition: "NRS pain >= 7 despite multimodal analgesia"
-        actions: ["pain_consult", "consider_vertebroplasty"]
 
   gradual_deterioration:
     probability: 0.07
@@ -410,10 +365,6 @@ course_archetypes:
     treatment_modifications:
       day_5:
         add_consult: ["rehabilitation", "nutrition"]
-    triggers:
-      - day: 7
-        condition: "unable_to_mobilize"
-        actions: ["reassess_pain_management", "nutrition_optimization"]
 
   sudden_deterioration:
     probability: 0.03
@@ -434,10 +385,6 @@ course_archetypes:
         complication_treatment:
           complication: pulmonary_embolism
           actions: [start_anticoagulation]
-    triggers:
-      - day: 2
-        condition: "acute_dyspnea_or_desaturation"
-        actions: ["rule_out_PE", "start_anticoagulation"]
 
 # Archetype selection modifiers
 archetype_modifiers:
@@ -750,3 +697,68 @@ planned:
       mean_age_admitted: 77
       male_ratio: 0.22
       subsequent_fracture_1year_rate: 0.18
+
+  # Order-protocol rules that no code evaluates yet (Issue #4484): the monitoring
+  # and admission items beyond the placed labs, imaging and supportive orders, the
+  # trigger orders and the free-text discharge criteria.
+  order_protocols:
+    daily_monitoring:
+      vitals:
+        stable: "q6h"
+        unstable: "q4h"
+      assessments:
+        - {test: "Pain_score_NRS", frequency: "TID"}
+        - {test: "ADL_assessment", frequency: "daily"}
+
+    trigger_orders:
+      pain_uncontrolled:
+        condition: "NRS pain score >= 7 despite multimodal analgesia for 48h"
+        actions:
+          - {type: "consult", target: "pain_management"}
+          - {type: "evaluate", action: "consider_vertebroplasty_or_kyphoplasty"}
+      neurological_deficit:
+        condition: "New or worsening lower extremity weakness or sensory loss"
+        actions:
+          - {type: "imaging", test: "Spine_MRI_urgent"}
+          - {type: "consult", target: "spine_surgery"}
+      malignancy_suspected:
+        condition: "MRI shows suspicious lesion or unexpected osteolysis"
+        actions:
+          - {type: "lab", test: "Protein_electrophoresis"}
+          - {type: "lab", test: "PSA_if_male"}
+          - {type: "imaging", test: "CT_chest_abdomen_pelvis_with_contrast"}
+          - {type: "consult", target: "oncology"}
+
+    discharge_criteria:
+      japan:
+        - "Pain controlled on oral analgesics (NRS <= 4)"
+        - "Able to transfer and ambulate with or without assistive device"
+        - "Bowel and bladder function intact"
+        - "Osteoporosis treatment plan established"
+        - "Fall prevention plan in place"
+        - "Follow-up imaging and orthopedic visit scheduled"
+      us:
+        - "Pain controlled on oral medications"
+        - "Able to mobilize safely (with PT clearance)"
+        - "No neurological deficit"
+        - "Safe discharge destination arranged"
+        - "Osteoporosis treatment initiated or planned"
+
+  # Course-archetype triggers (day, condition, actions) that no code evaluates yet
+  # (Issue #4484).
+  course_archetypes:
+    treatment_resistant:
+      triggers:
+        - day: 7
+          condition: "NRS pain >= 7 despite multimodal analgesia"
+          actions: ["pain_consult", "consider_vertebroplasty"]
+    gradual_deterioration:
+      triggers:
+        - day: 7
+          condition: "unable_to_mobilize"
+          actions: ["reassess_pain_management", "nutrition_optimization"]
+    sudden_deterioration:
+      triggers:
+        - day: 2
+          condition: "acute_dyspnea_or_desaturation"
+          actions: ["rule_out_PE", "start_anticoagulation"]

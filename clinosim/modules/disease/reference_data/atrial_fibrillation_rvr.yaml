@@ -98,43 +98,6 @@ order_protocols:
       - {test: "Creatinine", frequency: "daily"}
       - {test: "K", frequency: "daily"}
       - {test: "Mg", frequency: "daily"}
-    vitals:
-      stable: "q4h"
-      unstable: "q1h"
-    imaging:
-      - {test: "ECG_12lead", frequency: "daily_until_rate_controlled"}
-
-  trigger_orders:
-    rate_not_controlled_24h:
-      condition: "heart_rate > 110 at 24h despite rate control"
-      actions:
-        - {type: "medication_change", action: "increase_rate_control_dose"}
-        - {type: "lab", test: "TSH"}
-        - {type: "evaluate", action: "consider_amiodarone_or_cardioversion"}
-    hemodynamic_instability:
-      condition: "systolic_bp < 90 or signs_of_shock"
-      actions:
-        - {type: "procedure", action: "emergency_cardioversion"}
-        - {type: "evaluate", action: "consider_ICU_transfer"}
-    new_heart_failure:
-      condition: "BNP > 500 or new_pulmonary_edema"
-      actions:
-        - {type: "medication", action: "IV_diuretics"}
-        - {type: "evaluate", action: "reassess_rate_control_agent"}
-
-  discharge_criteria:
-    japan:
-      - "Heart rate < 100 bpm on oral medication for 24 hours"
-      - "No hemodynamic instability for 48 hours"
-      - "Anticoagulation plan established (CHA2DS2-VASc assessed)"
-      - "Echocardiography completed"
-      - "Oral medication tolerated"
-      - "Follow-up cardiology appointment arranged"
-    us:
-      - "Heart rate < 100 bpm on oral medication"
-      - "Hemodynamically stable for 12 hours"
-      - "Anticoagulation plan established"
-      - "Follow-up arranged within 7 days"
 
 # ============================================================
 # DIAGNOSTIC SECTION
@@ -451,10 +414,6 @@ course_archetypes:
           japan: [{drug_id: amiodarone, dose: "150mg IV over 10min then 1mg/min"}]
           us: [{drug_id: amiodarone, dose: "150mg IV over 10min then 1mg/min"}]
         action: "consider_cardioversion"
-    triggers:
-      - day: 2
-        condition: "heart_rate > 120 despite max rate control"
-        actions: ["start_amiodarone", "consider_cardioversion"]
 
   gradual_deterioration:
     probability: 0.07
@@ -474,10 +433,6 @@ course_archetypes:
           japan: [{drug_id: furosemide, dose: "20mg IV"}]
           us: [{drug_id: furosemide, dose: "40mg IV"}]
         action: "icu_transfer"
-    triggers:
-      - day: 2
-        condition: "perfusion_status < 0.4"
-        actions: ["icu_transfer", "emergency_cardioversion"]
 
   sudden_deterioration:
     probability: 0.03
@@ -494,10 +449,6 @@ course_archetypes:
       day_2:
         action: "icu_transfer"
         action_2: "emergency_cardioversion"
-    triggers:
-      - day: 2
-        condition: "perfusion_status < 0.3"
-        actions: ["icu_transfer", "emergency_cardioversion", "vasopressor"]
 
 archetype_modifiers:
   - condition: "heart_failure"
@@ -783,3 +734,65 @@ planned:
       mean_time_to_rate_control_hours: 4.0
       mean_age_admitted: 70
       male_ratio: 0.58
+
+  # Order-protocol rules that no code evaluates yet (Issue #4484): the monitoring
+  # and admission items beyond the placed labs, imaging and supportive orders, the
+  # trigger orders and the free-text discharge criteria.
+  order_protocols:
+    daily_monitoring:
+      vitals:
+        stable: "q4h"
+        unstable: "q1h"
+      imaging:
+        - {test: "ECG_12lead", frequency: "daily_until_rate_controlled"}
+
+    trigger_orders:
+      rate_not_controlled_24h:
+        condition: "heart_rate > 110 at 24h despite rate control"
+        actions:
+          - {type: "medication_change", action: "increase_rate_control_dose"}
+          - {type: "lab", test: "TSH"}
+          - {type: "evaluate", action: "consider_amiodarone_or_cardioversion"}
+      hemodynamic_instability:
+        condition: "systolic_bp < 90 or signs_of_shock"
+        actions:
+          - {type: "procedure", action: "emergency_cardioversion"}
+          - {type: "evaluate", action: "consider_ICU_transfer"}
+      new_heart_failure:
+        condition: "BNP > 500 or new_pulmonary_edema"
+        actions:
+          - {type: "medication", action: "IV_diuretics"}
+          - {type: "evaluate", action: "reassess_rate_control_agent"}
+
+    discharge_criteria:
+      japan:
+        - "Heart rate < 100 bpm on oral medication for 24 hours"
+        - "No hemodynamic instability for 48 hours"
+        - "Anticoagulation plan established (CHA2DS2-VASc assessed)"
+        - "Echocardiography completed"
+        - "Oral medication tolerated"
+        - "Follow-up cardiology appointment arranged"
+      us:
+        - "Heart rate < 100 bpm on oral medication"
+        - "Hemodynamically stable for 12 hours"
+        - "Anticoagulation plan established"
+        - "Follow-up arranged within 7 days"
+
+  # Course-archetype triggers (day, condition, actions) that no code evaluates yet
+  # (Issue #4484).
+  course_archetypes:
+    treatment_resistant:
+      triggers:
+        - day: 2
+          condition: "heart_rate > 120 despite max rate control"
+          actions: ["start_amiodarone", "consider_cardioversion"]
+    gradual_deterioration:
+      triggers:
+        - day: 2
+          condition: "perfusion_status < 0.4"
+          actions: ["icu_transfer", "emergency_cardioversion"]
+    sudden_deterioration:
+      triggers:
+        - day: 2
+          condition: "perfusion_status < 0.3"
+          actions: ["icu_transfer", "emergency_cardioversion", "vasopressor"]

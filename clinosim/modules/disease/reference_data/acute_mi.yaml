@@ -127,67 +127,6 @@ order_protocols:
       - {test: "K", frequency: "daily"}
       - {test: "Glucose", frequency: "daily"}
       - {test: "PT_INR", frequency: "daily_if_on_anticoagulation"}
-    vitals:
-      stable: "q2h"
-      unstable: "q15min"
-    imaging:
-      - {test: "ECG_12lead", frequency: "daily_and_prn"}
-      - {test: "Echocardiography", frequency: "day_3_to_5", condition: "reassess EF and wall motion"}
-
-  trigger_orders:
-    troponin_rising_after_pci:
-      condition: "Troponin continues rising > 24h post-PCI"
-      actions:
-        - {type: "imaging", test: "ECG_12lead_repeat"}
-        - {type: "imaging", test: "Echocardiography"}
-        - {type: "evaluate", action: "consider_repeat_angiography"}
-    new_st_changes:
-      condition: "New ST changes on telemetry"
-      actions:
-        - {type: "lab", test: "Troponin_I_stat"}
-        - {type: "imaging", test: "ECG_12lead_stat"}
-        - {type: "evaluate", action: "consider_emergent_cath"}
-    hypotension_shock:
-      condition: "SBP < 90 mmHg or signs of cardiogenic shock"
-      actions:
-        - {type: "lab", test: "Lactate"}
-        - {type: "lab", test: "ABG"}
-        - {type: "imaging", test: "Echocardiography_bedside"}
-        - {type: "medication", action: "start_vasopressor"}
-        - {type: "evaluate", action: "consider_IABP_or_Impella"}
-        - {type: "evaluate", action: "icu_transfer"}
-    new_arrhythmia:
-      condition: "Sustained VT, VF, or high-grade AV block on telemetry"
-      actions:
-        - {type: "lab", test: "K_Mg_stat"}
-        - {type: "imaging", test: "ECG_12lead_stat"}
-        - {type: "medication", action: "amiodarone_or_lidocaine"}
-        - {type: "evaluate", action: "consider_temporary_pacing"}
-    heart_failure_signs:
-      condition: "Dyspnea, crackles, SpO2 < 92%, rising BNP"
-      actions:
-        - {type: "lab", test: "BNP"}
-        - {type: "imaging", test: "Chest_Xray"}
-        - {type: "medication", action: "IV_furosemide"}
-        - {type: "evaluate", action: "reassess_fluid_balance"}
-
-  discharge_criteria:
-    japan:
-      - "No recurrent chest pain for 48 hours"
-      - "Troponin trending down"
-      - "Hemodynamically stable (SBP > 100, HR 50-100)"
-      - "No significant arrhythmia for 48 hours"
-      - "Ambulating without symptoms"
-      - "Echocardiography completed (EF assessment)"
-      - "Cardiac rehabilitation initiated"
-      - "Oral medications tolerated for 24 hours"
-    us:
-      - "No recurrent chest pain for 24 hours"
-      - "Troponin trending down"
-      - "Hemodynamically stable"
-      - "No significant arrhythmia for 24 hours"
-      - "Oral medications tolerated"
-      - "Outpatient follow-up arranged"
 
 # ============================================================
 # LIKELIHOOD RATIO TABLE
@@ -478,10 +417,6 @@ course_archetypes:
     treatment_modifications:
       day_3:
         action: "consider_repeat_pci_or_cabg"
-    triggers:
-      - day: 2
-        condition: "cardiac_function < 0.4 and chest_pain_recurrent"
-        actions: ["repeat_ecg", "urgent_cath_evaluation"]
 
   gradual_deterioration:
     probability: 0.048
@@ -506,10 +441,6 @@ course_archetypes:
         start:
           japan: [{drug_id: norepinephrine, dose: "0.05ug/kg/min IV drip"}]
         action: "icu_transfer"
-    triggers:
-      - day: 3
-        condition: "perfusion_status < 0.4"
-        actions: ["icu_transfer", "start_inotrope"]
 
   sudden_deterioration:
     probability: 0.022
@@ -534,10 +465,6 @@ course_archetypes:
             - {drug_id: amiodarone, dose: "300mg IV bolus then 900mg/24h drip"}
         action: "icu_transfer"
         action_2: "emergent_cath_or_resuscitation"
-    triggers:
-      - day: 1
-        condition: "cardiac_function < 0.3 or VF_detected"
-        actions: ["icu_transfer", "start_vasopressor", "emergent_cath_evaluation", "defibrillation_if_vf"]
 
 # Archetype selection modifiers (patient profile dependent)
 archetype_modifiers:
@@ -982,3 +909,89 @@ planned:
       door_to_balloon_time_minutes: 60
       mean_age_admitted: 65
       male_ratio: 0.68
+
+  # Order-protocol rules that no code evaluates yet (Issue #4484): the monitoring
+  # and admission items beyond the placed labs, imaging and supportive orders, the
+  # trigger orders and the free-text discharge criteria.
+  order_protocols:
+    daily_monitoring:
+      vitals:
+        stable: "q2h"
+        unstable: "q15min"
+      imaging:
+        - {test: "ECG_12lead", frequency: "daily_and_prn"}
+        - {test: "Echocardiography", frequency: "day_3_to_5", condition: "reassess EF and wall motion"}
+
+    trigger_orders:
+      troponin_rising_after_pci:
+        condition: "Troponin continues rising > 24h post-PCI"
+        actions:
+          - {type: "imaging", test: "ECG_12lead_repeat"}
+          - {type: "imaging", test: "Echocardiography"}
+          - {type: "evaluate", action: "consider_repeat_angiography"}
+      new_st_changes:
+        condition: "New ST changes on telemetry"
+        actions:
+          - {type: "lab", test: "Troponin_I_stat"}
+          - {type: "imaging", test: "ECG_12lead_stat"}
+          - {type: "evaluate", action: "consider_emergent_cath"}
+      hypotension_shock:
+        condition: "SBP < 90 mmHg or signs of cardiogenic shock"
+        actions:
+          - {type: "lab", test: "Lactate"}
+          - {type: "lab", test: "ABG"}
+          - {type: "imaging", test: "Echocardiography_bedside"}
+          - {type: "medication", action: "start_vasopressor"}
+          - {type: "evaluate", action: "consider_IABP_or_Impella"}
+          - {type: "evaluate", action: "icu_transfer"}
+      new_arrhythmia:
+        condition: "Sustained VT, VF, or high-grade AV block on telemetry"
+        actions:
+          - {type: "lab", test: "K_Mg_stat"}
+          - {type: "imaging", test: "ECG_12lead_stat"}
+          - {type: "medication", action: "amiodarone_or_lidocaine"}
+          - {type: "evaluate", action: "consider_temporary_pacing"}
+      heart_failure_signs:
+        condition: "Dyspnea, crackles, SpO2 < 92%, rising BNP"
+        actions:
+          - {type: "lab", test: "BNP"}
+          - {type: "imaging", test: "Chest_Xray"}
+          - {type: "medication", action: "IV_furosemide"}
+          - {type: "evaluate", action: "reassess_fluid_balance"}
+
+    discharge_criteria:
+      japan:
+        - "No recurrent chest pain for 48 hours"
+        - "Troponin trending down"
+        - "Hemodynamically stable (SBP > 100, HR 50-100)"
+        - "No significant arrhythmia for 48 hours"
+        - "Ambulating without symptoms"
+        - "Echocardiography completed (EF assessment)"
+        - "Cardiac rehabilitation initiated"
+        - "Oral medications tolerated for 24 hours"
+      us:
+        - "No recurrent chest pain for 24 hours"
+        - "Troponin trending down"
+        - "Hemodynamically stable"
+        - "No significant arrhythmia for 24 hours"
+        - "Oral medications tolerated"
+        - "Outpatient follow-up arranged"
+
+  # Course-archetype triggers (day, condition, actions) that no code evaluates yet
+  # (Issue #4484).
+  course_archetypes:
+    treatment_resistant:
+      triggers:
+        - day: 2
+          condition: "cardiac_function < 0.4 and chest_pain_recurrent"
+          actions: ["repeat_ecg", "urgent_cath_evaluation"]
+    gradual_deterioration:
+      triggers:
+        - day: 3
+          condition: "perfusion_status < 0.4"
+          actions: ["icu_transfer", "start_inotrope"]
+    sudden_deterioration:
+      triggers:
+        - day: 1
+          condition: "cardiac_function < 0.3 or VF_detected"
+          actions: ["icu_transfer", "start_vasopressor", "emergent_cath_evaluation", "defibrillation_if_vf"]

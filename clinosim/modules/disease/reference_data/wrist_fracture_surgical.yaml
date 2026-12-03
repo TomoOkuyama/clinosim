@@ -175,21 +175,6 @@ order_protocols:
     labs:
       - {test: "CRP", frequency: "daily", note: "post-op infection monitoring"}
       - {test: "Hb", frequency: "POD0 only"}
-    vitals:
-      stable: "q6h"
-      post_op_24h: "q4h"
-  discharge_criteria:
-    japan:
-      - "Pain controlled with oral analgesics"
-      - "Wound clean, no signs of infection"
-      - "Finger circulation and sensation intact"
-      - "Cast/splint properly fitted"
-      - "Rehab exercises instructed"
-    us:
-      - "Pain controlled on oral meds"
-      - "Neurovascular status intact"
-      - "Wound dry and clean"
-      - "Discharge instructions reviewed"
 
 drugs:
   first_line:
@@ -347,3 +332,25 @@ planned:
       delirium_rate: 0.01
       mean_age_admitted: 60
       female_ratio: 0.60
+
+  # Order-protocol rules that no code evaluates yet (Issue #4484): the monitoring
+  # and admission items beyond the placed labs, imaging and supportive orders, the
+  # trigger orders and the free-text discharge criteria.
+  order_protocols:
+    daily_monitoring:
+      vitals:
+        stable: "q6h"
+        post_op_24h: "q4h"
+
+    discharge_criteria:
+      japan:
+        - "Pain controlled with oral analgesics"
+        - "Wound clean, no signs of infection"
+        - "Finger circulation and sensation intact"
+        - "Cast/splint properly fitted"
+        - "Rehab exercises instructed"
+      us:
+        - "Pain controlled on oral meds"
+        - "Neurovascular status intact"
+        - "Wound dry and clean"
+        - "Discharge instructions reviewed"

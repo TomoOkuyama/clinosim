@@ -184,17 +184,6 @@ order_protocols:
     labs:
       - {test: "CRP", frequency: "daily"}
       - {test: "WBC", frequency: "daily"}
-    vitals:
-      stable: "q6h"
-  discharge_criteria:
-    japan:
-      - "Surgical wound healing without infection"
-      - "Pain controlled with oral analgesics"
-      - "Hand therapy plan established"
-    us:
-      - "Wound healing appropriately"
-      - "Pain controlled on oral medications"
-      - "Outpatient hand therapy scheduled"
 
 drugs:
   first_line:
@@ -322,3 +311,21 @@ planned:
       surgical_site_infection_rate: 0.08
       mean_age_admitted: 38
       female_ratio: 0.15
+
+  # Order-protocol rules that no code evaluates yet (Issue #4484): the monitoring
+  # and admission items beyond the placed labs, imaging and supportive orders, the
+  # trigger orders and the free-text discharge criteria.
+  order_protocols:
+    daily_monitoring:
+      vitals:
+        stable: "q6h"
+
+    discharge_criteria:
+      japan:
+        - "Surgical wound healing without infection"
+        - "Pain controlled with oral analgesics"
+        - "Hand therapy plan established"
+      us:
+        - "Wound healing appropriately"
+        - "Pain controlled on oral medications"
+        - "Outpatient hand therapy scheduled"

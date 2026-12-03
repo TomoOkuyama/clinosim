@@ -283,7 +283,7 @@ clinosim/modules/disease/
 | Simulator boot | [`clinosim/simulator/engine.py`](../../simulator/engine.py) | run あたり 1 回 `load_all_disease_protocols()` を load (`simulator/helpers.py` の再 export 経由で import)。 |
 | Inpatient encounter | [`clinosim/simulator/inpatient.py`](../../simulator/inpatient.py) | 入院発注 / 日次 trajectory / 薬剤プロトコル / target LOS のため `DiseaseProtocol` を read。acuity 別集合を参照して `Encounter.priority` と vitals サンプリング頻度を gate。 |
 | Emergency / daily loop / vitals | [`clinosim/simulator/{emergency,daily_loop,vitals_pipeline}.py`](../../simulator/) | ED の重症度 draw (`sample_severity_category`)、daily loop の `DiseaseProtocol` read、vitals 頻度用 `CRITICAL_MONITORING_DISEASES`。 |
-| Discharge gate + rx | [`clinosim/simulator/{discharge_gate,discharge_rx}.py`](../../simulator/) | `DiseaseProtocol.discharge_criteria` + `discharge_oral` 薬剤 block を使用。 |
+| Discharge gate + rx | [`clinosim/simulator/{discharge_gate,discharge_rx}.py`](../../simulator/) | `DiseaseProtocol.outcome_benchmarks` (`thirty_day_readmission`) + `discharge_oral` 薬剤 block を使用。記述された自由記述の退院基準は `planned:` の下にあり読まれない (Issue #4484)。 |
 | Simulator helper | [`clinosim/simulator/helpers.py`](../../simulator/helpers.py) | `disease.localization` helper + `load_all_disease_protocols` の後方互換再 export (Issue #544)。 |
 | Population | [`clinosim/modules/population/engine.py`](../population/engine.py) | 入院 gate 用 `sample_severity`。 |
 | Drug safety | [`clinosim/modules/drug_safety/engine.py`](../drug_safety/engine.py) | `suggest_alternative` 用 `alternatives_by_indication`。 |

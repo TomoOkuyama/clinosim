@@ -81,8 +81,6 @@ order_protocols:
       - {test: "Lactate", urgency: "stat", probability: 0.40}
     imaging:
       - {test: "Chest_Xray_PA_Lateral", urgency: "stat"}
-    pulmonary_function:
-      - {test: "Peak_Expiratory_Flow", urgency: "stat"}
     supportive:
       - {type: "nebulizer", detail: "Salbutamol 2.5mg NEB q20min x3, then q1-4h PRN"}
       - {type: "nebulizer", detail: "Ipratropium 0.5mg NEB q20min x3"}
@@ -95,43 +93,6 @@ order_protocols:
       - {test: "K", frequency: "daily"}
       - {test: "Glucose", frequency: "daily"}  # steroid-induced hyperglycemia
       - {test: "Peak_Expiratory_Flow", frequency: "BID"}
-    vitals:
-      stable: "q4h"
-      unstable: "q1h"
-    imaging: []
-
-  trigger_orders:
-    no_improvement_6h:
-      condition: "Peak flow < 50% predicted after initial treatment"
-      actions:
-        - {type: "medication", action: "IV_magnesium_sulfate_2g"}
-        - {type: "evaluate", action: "consider_ICU_transfer"}
-        - {type: "lab", test: "ABG"}
-    rising_pco2:
-      condition: "PaCO2 > 45 mmHg or rising despite treatment"
-      actions:
-        - {type: "respiratory", action: "consider_NIV_or_intubation"}
-        - {type: "evaluate", action: "icu_transfer"}
-    hypokalemia:
-      condition: "K < 3.0 mEq/L"
-      actions:
-        - {type: "medication", action: "IV_KCl_replacement"}
-        - {type: "lab", test: "K_repeat_in_4h"}
-
-  discharge_criteria:
-    japan:
-      - "Peak flow >= 70% of personal best or predicted"
-      - "Able to use inhaler correctly"
-      - "SpO2 >= 95% on room air"
-      - "No nocturnal symptoms for 24 hours"
-      - "Oral steroid taper prescribed"
-      - "Follow-up appointment within 1 week"
-    us:
-      - "Peak flow >= 70% of personal best or predicted"
-      - "No supplemental O2 needed (SpO2 >= 92%)"
-      - "Symptom-free for 12 hours on q4h bronchodilator"
-      - "Inhaler technique reviewed"
-      - "Oral steroid taper prescribed"
 
 # ============================================================
 # LIKELIHOOD RATIO TABLE
@@ -379,10 +340,6 @@ course_archetypes:
         start:
           japan: [{drug_id: aminophylline, dose: "6mg/kg IV loading then 0.5mg/kg/h"}]
           us: [{drug_id: magnesium_sulfate, dose: "2g IV over 20min"}]
-    triggers:
-      - day: 2
-        condition: "peak_flow < 40%"
-        actions: ["escalate_bronchodilator", "consider_aminophylline"]
 
   gradual_deterioration:
     probability: 0.07
@@ -405,10 +362,6 @@ course_archetypes:
         action: "icu_transfer"
         start:
           japan: [{procedure: "NIV_BiPAP", detail: "IPAP 12 EPAP 5"}]
-    triggers:
-      - day: 3
-        condition: "pCO2 > 50 mmHg"
-        actions: ["icu_transfer", "consider_intubation"]
 
   sudden_deterioration:
     probability: 0.03
@@ -429,10 +382,6 @@ course_archetypes:
           japan:
             - {drug_id: epinephrine, dose: "0.3mg SC or 0.1mg IV"}
             - {drug_id: ketamine, dose: "1mg/kg IV for RSI"}
-    triggers:
-      - day: 1
-        condition: "pCO2 > 60 or pH < 7.25"
-        actions: ["emergent_intubation", "icu_transfer"]
 
 # Archetype selection modifiers
 archetype_modifiers:
@@ -742,3 +691,68 @@ planned:
       steroid_use_rate: 0.97
       mean_age_admitted: 45
       male_ratio: 0.40
+
+  # Order-protocol rules that no code evaluates yet (Issue #4484): the monitoring
+  # and admission items beyond the placed labs, imaging and supportive orders, the
+  # trigger orders and the free-text discharge criteria.
+  order_protocols:
+    admission_orders:
+      pulmonary_function:
+        - {test: "Peak_Expiratory_Flow", urgency: "stat"}
+
+    daily_monitoring:
+      vitals:
+        stable: "q4h"
+        unstable: "q1h"
+
+    trigger_orders:
+      no_improvement_6h:
+        condition: "Peak flow < 50% predicted after initial treatment"
+        actions:
+          - {type: "medication", action: "IV_magnesium_sulfate_2g"}
+          - {type: "evaluate", action: "consider_ICU_transfer"}
+          - {type: "lab", test: "ABG"}
+      rising_pco2:
+        condition: "PaCO2 > 45 mmHg or rising despite treatment"
+        actions:
+          - {type: "respiratory", action: "consider_NIV_or_intubation"}
+          - {type: "evaluate", action: "icu_transfer"}
+      hypokalemia:
+        condition: "K < 3.0 mEq/L"
+        actions:
+          - {type: "medication", action: "IV_KCl_replacement"}
+          - {type: "lab", test: "K_repeat_in_4h"}
+
+    discharge_criteria:
+      japan:
+        - "Peak flow >= 70% of personal best or predicted"
+        - "Able to use inhaler correctly"
+        - "SpO2 >= 95% on room air"
+        - "No nocturnal symptoms for 24 hours"
+        - "Oral steroid taper prescribed"
+        - "Follow-up appointment within 1 week"
+      us:
+        - "Peak flow >= 70% of personal best or predicted"
+        - "No supplemental O2 needed (SpO2 >= 92%)"
+        - "Symptom-free for 12 hours on q4h bronchodilator"
+        - "Inhaler technique reviewed"
+        - "Oral steroid taper prescribed"
+
+  # Course-archetype triggers (day, condition, actions) that no code evaluates yet
+  # (Issue #4484).
+  course_archetypes:
+    treatment_resistant:
+      triggers:
+        - day: 2
+          condition: "peak_flow < 40%"
+          actions: ["escalate_bronchodilator", "consider_aminophylline"]
+    gradual_deterioration:
+      triggers:
+        - day: 3
+          condition: "pCO2 > 50 mmHg"
+          actions: ["icu_transfer", "consider_intubation"]
+    sudden_deterioration:
+      triggers:
+        - day: 1
+          condition: "pCO2 > 60 or pH < 7.25"
+          actions: ["emergent_intubation", "icu_transfer"]

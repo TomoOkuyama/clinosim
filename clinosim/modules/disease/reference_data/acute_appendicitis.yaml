@@ -119,40 +119,6 @@ order_protocols:
       - {test: "WBC", frequency: "POD1"}
       - {test: "CRP", frequency: "POD1"}
       - {test: "Creatinine", frequency: "POD1", condition: "if concern"}
-    vitals:
-      stable: "q4h"
-      unstable: "q2h"
-    imaging: []  # Typically not needed postoperatively unless complication
-
-  trigger_orders:
-    postoperative_fever:
-      condition: "Temperature > 38.5C after POD 1"
-      actions:
-        - {type: "lab", test: "WBC"}
-        - {type: "lab", test: "CRP"}
-        - {type: "lab", test: "Blood_culture"}
-        - {type: "imaging", test: "CT_abdomen_pelvis"}
-        - {type: "evaluate", action: "assess_for_abscess_or_wound_infection"}
-    ileus_postoperative:
-      condition: "No flatus by POD 2, nausea, distension"
-      actions:
-        - {type: "imaging", test: "Abdominal_Xray"}
-        - {type: "supportive", action: "NG_tube_if_needed"}
-        - {type: "NPO", action: "continue_NPO"}
-
-  discharge_criteria:
-    japan:
-      - "Tolerating oral diet"
-      - "Afebrile (< 37.0C) for 24 hours"
-      - "Pain controlled with oral analgesics"
-      - "Bowel function returned (flatus or BM)"
-      - "Wound clean and dry"
-      - "WBC normalizing"
-    us:
-      - "Tolerating oral diet"
-      - "Afebrile"
-      - "Pain controlled with oral analgesics"
-      - "Ambulating independently"
 
 # ============================================================
 # LIKELIHOOD RATIO TABLE
@@ -364,10 +330,6 @@ course_archetypes:
         start:
           japan: [{drug_id: piperacillin_tazobactam, dose: "4.5g IV q8h"}]
           us: [{drug_id: piperacillin_tazobactam, dose: "3.375g IV q6h"}]
-    triggers:
-      - day: 3
-        condition: "persistent_fever_and_elevated_WBC"
-        actions: ["escalate_antibiotic", "ct_for_abscess"]
 
   gradual_deterioration:
     probability: 0.05
@@ -385,10 +347,6 @@ course_archetypes:
           japan: [{drug_id: meropenem, dose: "1g IV q8h"}]
           us: [{drug_id: meropenem, dose: "1g IV q8h"}]
         action: "icu_transfer"
-    triggers:
-      - day: 1
-        condition: "sepsis_criteria_met"
-        actions: ["icu_transfer", "broad_spectrum_antibiotics"]
 
   sudden_deterioration:
     probability: 0.04
@@ -407,10 +365,6 @@ course_archetypes:
           us: [{drug_id: meropenem, dose: "1g IV q8h"}]
         action: "reoperation_or_ir_embolization"
         action_2: "icu_transfer"
-    triggers:
-      - day: 1
-        condition: "Hb_drop_above_2_or_hemodynamic_instability"
-        actions: ["blood_transfusion", "icu_transfer", "reoperation"]
 
 # Archetype selection modifiers
 archetype_modifiers:
@@ -688,3 +642,61 @@ planned:
       wound_infection_rate: 0.04
       mean_age_admitted: 32
       male_ratio: 0.54
+
+  # Order-protocol rules that no code evaluates yet (Issue #4484): the monitoring
+  # and admission items beyond the placed labs, imaging and supportive orders, the
+  # trigger orders and the free-text discharge criteria.
+  order_protocols:
+    daily_monitoring:
+      vitals:
+        stable: "q4h"
+        unstable: "q2h"
+
+    trigger_orders:
+      postoperative_fever:
+        condition: "Temperature > 38.5C after POD 1"
+        actions:
+          - {type: "lab", test: "WBC"}
+          - {type: "lab", test: "CRP"}
+          - {type: "lab", test: "Blood_culture"}
+          - {type: "imaging", test: "CT_abdomen_pelvis"}
+          - {type: "evaluate", action: "assess_for_abscess_or_wound_infection"}
+      ileus_postoperative:
+        condition: "No flatus by POD 2, nausea, distension"
+        actions:
+          - {type: "imaging", test: "Abdominal_Xray"}
+          - {type: "supportive", action: "NG_tube_if_needed"}
+          - {type: "NPO", action: "continue_NPO"}
+
+    discharge_criteria:
+      japan:
+        - "Tolerating oral diet"
+        - "Afebrile (< 37.0C) for 24 hours"
+        - "Pain controlled with oral analgesics"
+        - "Bowel function returned (flatus or BM)"
+        - "Wound clean and dry"
+        - "WBC normalizing"
+      us:
+        - "Tolerating oral diet"
+        - "Afebrile"
+        - "Pain controlled with oral analgesics"
+        - "Ambulating independently"
+
+  # Course-archetype triggers (day, condition, actions) that no code evaluates yet
+  # (Issue #4484).
+  course_archetypes:
+    treatment_resistant:
+      triggers:
+        - day: 3
+          condition: "persistent_fever_and_elevated_WBC"
+          actions: ["escalate_antibiotic", "ct_for_abscess"]
+    gradual_deterioration:
+      triggers:
+        - day: 1
+          condition: "sepsis_criteria_met"
+          actions: ["icu_transfer", "broad_spectrum_antibiotics"]
+    sudden_deterioration:
+      triggers:
+        - day: 1
+          condition: "Hb_drop_above_2_or_hemodynamic_instability"
+          actions: ["blood_transfusion", "icu_transfer", "reoperation"]

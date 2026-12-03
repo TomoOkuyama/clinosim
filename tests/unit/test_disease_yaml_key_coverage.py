@@ -49,12 +49,14 @@ DISEASE_YAMLS = sorted(glob.glob(os.path.join(ROOT, "clinosim/modules/disease/re
 # does for new diagnosis codes. A key present in a YAML but absent here is a
 # silent-drop risk — either wire the consumer or delete the authored entry.
 
+# Issue #4484: the trigger orders, the free-text discharge criteria, the
+# monitoring items other than labs and the admission items the order engine
+# does not place are under ``planned.order_protocols``, which this test does
+# not walk.
 ORDER_PROTOCOLS_KEYS = frozenset(
     {
         "admission_orders",
         "daily_monitoring",
-        "discharge_criteria",
-        "trigger_orders",
     }
 )
 
@@ -63,18 +65,10 @@ ORDER_PROTOCOLS_ADMISSION_ORDERS_KEYS = frozenset(
         "labs",
         "imaging",
         "supportive",
-        "procedures",
-        "consults",
-        "pulmonary_function",
     }
 )
 
-ORDER_PROTOCOLS_DISCHARGE_CRITERIA_KEYS = frozenset(
-    {
-        "japan",
-        "us",
-    }
-)
+ORDER_PROTOCOLS_DAILY_MONITORING_KEYS = frozenset({"labs"})
 
 DIAGNOSTIC_KEYS = frozenset(
     {
@@ -150,17 +144,17 @@ class TestOrderProtocolsKeyCoverage:
                 offenders.append((path, "order_protocols.admission_orders", unknown))
         assert not offenders, "Unknown keys under order_protocols.admission_orders:\n" + _report(offenders)
 
-    def test_discharge_criteria_keys_allowlisted(self) -> None:
+    def test_daily_monitoring_keys_allowlisted(self) -> None:
         offenders = []
         for path in DISEASE_YAMLS:
             op = _yaml(path).get("order_protocols") or {}
-            dc = op.get("discharge_criteria") or {}
-            if not isinstance(dc, dict):
+            dm = op.get("daily_monitoring") or {}
+            if not isinstance(dm, dict):
                 continue
-            unknown = set(dc.keys()) - ORDER_PROTOCOLS_DISCHARGE_CRITERIA_KEYS
+            unknown = set(dm.keys()) - ORDER_PROTOCOLS_DAILY_MONITORING_KEYS
             if unknown:
-                offenders.append((path, "order_protocols.discharge_criteria", unknown))
-        assert not offenders, _report(offenders)
+                offenders.append((path, "order_protocols.daily_monitoring", unknown))
+        assert not offenders, "Unknown keys under order_protocols.daily_monitoring:\n" + _report(offenders)
 
 
 class TestDiagnosticKeyCoverage:
@@ -314,9 +308,9 @@ class TestAllowlistsAreNonEmpty:
     every test into a trivial pass (e.g. renaming ORDER_PROTOCOLS_KEYS)."""
 
     def test_all_allowlists_have_entries(self) -> None:
-        assert len(ORDER_PROTOCOLS_KEYS) >= 3
-        assert len(ORDER_PROTOCOLS_ADMISSION_ORDERS_KEYS) >= 3
-        assert len(ORDER_PROTOCOLS_DISCHARGE_CRITERIA_KEYS) == 2
+        assert len(ORDER_PROTOCOLS_KEYS) == 2
+        assert len(ORDER_PROTOCOLS_ADMISSION_ORDERS_KEYS) == 3
+        assert len(ORDER_PROTOCOLS_DAILY_MONITORING_KEYS) == 1
         assert len(DIAGNOSTIC_KEYS) >= 3
         assert len(COMPLICATION_ENTRY_KEYS) >= 8
         assert len(OUTCOME_BENCHMARKS_KEYS) == 2

@@ -94,7 +94,7 @@ Priority 4: Purely "unknown" change
 - Disease protocol YAML defines `course_archetypes` with `state_trajectory` (day-by-day deltas for each state variable)
 - `archetype_modifiers` adjust selection probabilities based on patient profile (immune_reactivity, age, treatment_sensitivity)
 - The clinical_course module uses `interpolate_state_trajectory()` (defined in disease SPEC) to compute state deltas between key days
-- `trigger_orders` conditions are evaluated by clinical_course during `evaluate()`: if a trigger fires (e.g., "Day 3, inflammation still high"), clinical_course informs encounter, which then places the trigger's orders
+- No code evaluates the disease protocol's trigger orders or the `triggers` of a course archetype (e.g., "Day 3, inflammation still high"); they are kept under `planned:` of the disease YAML (Issue #4484)
 - Treatment change events (from treatment module) can alter the trajectory: if antibiotic is escalated, the archetype may shift from "treatment_resistant" path to a "recovery" path from that point forward
 
 ### Open question resolved

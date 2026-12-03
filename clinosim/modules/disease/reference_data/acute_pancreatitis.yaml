@@ -126,47 +126,6 @@ order_protocols:
       - {test: "Ca", frequency: "daily"}
       - {test: "Lipase", frequency: "q48h"}
       - {test: "Hct", frequency: "q12h_first_48h_then_daily"}
-    vitals:
-      stable: "q4h"
-      unstable: "q1h"
-    imaging:
-      - {test: "CT_abdomen_with_contrast", frequency: "day_3_to_5_if_severe",
-         condition: "assess for necrosis if no improvement"}
-
-  trigger_orders:
-    suspected_infected_necrosis:
-      condition: "persistent fever and elevated WBC after Day 7-10"
-      actions:
-        - {type: "imaging", test: "CT_abdomen_with_contrast"}
-        - {type: "procedure", test: "CT_guided_FNA_of_necrosis"}
-        - {type: "medication_change", action: "start_antibiotics_carbapenem"}
-        - {type: "consult", target: "interventional_radiology_or_surgery"}
-    acute_fluid_collection:
-      condition: "increasing abdominal pain, WBC rising after initial improvement"
-      actions:
-        - {type: "imaging", test: "CT_abdomen_with_contrast"}
-        - {type: "evaluate", action: "consider_drainage"}
-    respiratory_deterioration:
-      condition: "SpO2 < 92% or increasing respiratory rate"
-      actions:
-        - {type: "lab", test: "ABG"}
-        - {type: "imaging", test: "Chest_Xray"}
-        - {type: "evaluate", action: "consider_ICU_for_ARDS"}
-
-  discharge_criteria:
-    japan:
-      - "Pain controlled with oral analgesics"
-      - "Tolerating oral diet for 48 hours"
-      - "CRP declining and < 50% of peak"
-      - "Afebrile (< 37.0C) for 48 hours"
-      - "Lipase trending toward normal"
-      - "Etiology addressed (e.g., cholecystectomy scheduled if gallstone)"
-    us:
-      - "Pain controlled with oral analgesics"
-      - "Tolerating low-fat oral diet"
-      - "Afebrile for 24 hours"
-      - "No IV fluids needed"
-      - "Etiology addressed or follow-up arranged"
 
 # ============================================================
 # LIKELIHOOD RATIO TABLE
@@ -369,10 +328,6 @@ course_archetypes:
         start:
           japan: [{drug_id: meropenem, dose: "1g IV q8h"}]
           us: [{drug_id: meropenem, dose: "1g IV q8h"}]
-    triggers:
-      - day: 7
-        condition: "persistent_fever_and_elevated_WBC"
-        actions: ["ct_guided_fna", "start_antibiotic"]
 
   gradual_deterioration:
     probability: 0.07
@@ -399,10 +354,6 @@ course_archetypes:
           japan: [{drug_id: norepinephrine, dose: "0.05ug/kg/min IV drip"}]
           us: [{drug_id: norepinephrine, dose: "0.05ug/kg/min IV drip"}]
         action: "icu_transfer"
-    triggers:
-      - day: 5
-        condition: "persistent_organ_failure"
-        actions: ["icu_transfer"]
 
   sudden_deterioration:
     probability: 0.05
@@ -427,10 +378,6 @@ course_archetypes:
             - {drug_id: meropenem, dose: "1g IV q8h"}
             - {drug_id: norepinephrine, dose: "0.1ug/kg/min IV drip"}
         action: "icu_transfer"
-    triggers:
-      - day: 1
-        condition: "perfusion_status < 0.3"
-        actions: ["icu_transfer", "start_vasopressor"]
 
 # Archetype selection modifiers
 archetype_modifiers:
@@ -776,3 +723,69 @@ planned:
       cholecystectomy_index_admission: 0.30
       mean_age_admitted: 52
       male_ratio: 0.58
+
+  # Order-protocol rules that no code evaluates yet (Issue #4484): the monitoring
+  # and admission items beyond the placed labs, imaging and supportive orders, the
+  # trigger orders and the free-text discharge criteria.
+  order_protocols:
+    daily_monitoring:
+      vitals:
+        stable: "q4h"
+        unstable: "q1h"
+      imaging:
+        - {test: "CT_abdomen_with_contrast", frequency: "day_3_to_5_if_severe",
+           condition: "assess for necrosis if no improvement"}
+
+    trigger_orders:
+      suspected_infected_necrosis:
+        condition: "persistent fever and elevated WBC after Day 7-10"
+        actions:
+          - {type: "imaging", test: "CT_abdomen_with_contrast"}
+          - {type: "procedure", test: "CT_guided_FNA_of_necrosis"}
+          - {type: "medication_change", action: "start_antibiotics_carbapenem"}
+          - {type: "consult", target: "interventional_radiology_or_surgery"}
+      acute_fluid_collection:
+        condition: "increasing abdominal pain, WBC rising after initial improvement"
+        actions:
+          - {type: "imaging", test: "CT_abdomen_with_contrast"}
+          - {type: "evaluate", action: "consider_drainage"}
+      respiratory_deterioration:
+        condition: "SpO2 < 92% or increasing respiratory rate"
+        actions:
+          - {type: "lab", test: "ABG"}
+          - {type: "imaging", test: "Chest_Xray"}
+          - {type: "evaluate", action: "consider_ICU_for_ARDS"}
+
+    discharge_criteria:
+      japan:
+        - "Pain controlled with oral analgesics"
+        - "Tolerating oral diet for 48 hours"
+        - "CRP declining and < 50% of peak"
+        - "Afebrile (< 37.0C) for 48 hours"
+        - "Lipase trending toward normal"
+        - "Etiology addressed (e.g., cholecystectomy scheduled if gallstone)"
+      us:
+        - "Pain controlled with oral analgesics"
+        - "Tolerating low-fat oral diet"
+        - "Afebrile for 24 hours"
+        - "No IV fluids needed"
+        - "Etiology addressed or follow-up arranged"
+
+  # Course-archetype triggers (day, condition, actions) that no code evaluates yet
+  # (Issue #4484).
+  course_archetypes:
+    treatment_resistant:
+      triggers:
+        - day: 7
+          condition: "persistent_fever_and_elevated_WBC"
+          actions: ["ct_guided_fna", "start_antibiotic"]
+    gradual_deterioration:
+      triggers:
+        - day: 5
+          condition: "persistent_organ_failure"
+          actions: ["icu_transfer"]
+    sudden_deterioration:
+      triggers:
+        - day: 1
+          condition: "perfusion_status < 0.3"
+          actions: ["icu_transfer", "start_vasopressor"]

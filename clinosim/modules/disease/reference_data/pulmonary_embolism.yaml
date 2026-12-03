@@ -117,49 +117,6 @@ order_protocols:
       - {test: "Plt", frequency: "daily"}
       - {test: "PT_INR", frequency: "daily", condition: "if on warfarin"}
       - {test: "aPTT", frequency: "q6h", condition: "if on UFH"}
-    vitals:
-      stable: "q4h"
-      unstable: "q1h"
-    imaging: []
-
-  trigger_orders:
-    hemodynamic_instability:
-      condition: "SBP < 90 for > 15 min or requiring vasopressors"
-      actions:
-        - {type: "lab", test: "ABG"}
-        - {type: "lab", test: "Lactate"}
-        - {type: "lab", test: "Troponin_repeat"}
-        - {type: "imaging", test: "Echocardiogram_bedside"}
-        - {type: "evaluate", action: "consider_thrombolysis_or_embolectomy"}
-        - {type: "consult", target: "interventional_radiology_or_cardiac_surgery"}
-    heparin_induced_thrombocytopenia:
-      condition: "Platelet drop > 50% from baseline or < 100k while on heparin"
-      actions:
-        - {type: "lab", test: "HIT_antibody_PF4"}
-        - {type: "medication_change", action: "stop_heparin_start_argatroban"}
-    bleeding_complication:
-      condition: "Hb drop > 2 g/dL or active bleeding"
-      actions:
-        - {type: "lab", test: "Hb_repeat"}
-        - {type: "lab", test: "PT_INR"}
-        - {type: "lab", test: "Type_and_crossmatch"}
-        - {type: "medication_change", action: "hold_anticoagulation"}
-        - {type: "evaluate", action: "reversal_agent_if_life_threatening"}
-
-  discharge_criteria:
-    japan:
-      - "Hemodynamically stable for 48 hours"
-      - "SpO2 >= 95% on room air"
-      - "Therapeutic anticoagulation established (INR 1.5-2.5 or DOAC started)"  # Issue #4346: JCS/JPCPHS 2025 VTE target
-      - "Pain controlled with oral analgesics"
-      - "No ongoing RV dysfunction on echo"
-      - "Education on anticoagulation therapy"
-    us:
-      - "Hemodynamically stable for 24 hours"
-      - "SpO2 >= 92% on room air"
-      - "Oral anticoagulation initiated and tolerated"
-      - "Pain controlled"
-      - "Outpatient follow-up arranged"
 
 # ============================================================
 # LIKELIHOOD RATIO TABLE
@@ -444,10 +401,6 @@ course_archetypes:
         start:
           japan: [{drug_id: heparin, dose: "increase_rate_by_20%", adjusts_active: true}]
           us: [{drug_id: heparin, dose: "increase_rate_by_20%", adjusts_active: true}]
-    triggers:
-      - day: 3
-        condition: "recurrent_symptoms_or_new_pe"
-        actions: ["ivc_filter_consideration", "increase_anticoagulation"]
 
   gradual_deterioration:
     probability: 0.07
@@ -466,10 +419,6 @@ course_archetypes:
           japan: [{drug_id: dobutamine, dose: "5 ug/kg/min IV drip"}]
           us: [{drug_id: dobutamine, dose: "5 ug/kg/min IV drip"}]
         action: "icu_transfer"
-    triggers:
-      - day: 3
-        condition: "SBP < 90 or lactate > 4"
-        actions: ["icu_transfer", "consider_thrombolysis"]
 
   sudden_deterioration:
     probability: 0.05
@@ -494,10 +443,6 @@ course_archetypes:
             - {drug_id: norepinephrine, dose: "0.1ug/kg/min IV drip"}
         action: "icu_transfer"
         action_2: "intubation_if_needed"
-    triggers:
-      - day: 1
-        condition: "SBP < 90 or cardiac_arrest"
-        actions: ["icu_transfer", "thrombolysis", "start_vasopressor"]
 
 # Archetype selection modifiers
 archetype_modifiers:
@@ -810,3 +755,70 @@ planned:
       dvt_coexistence_rate: 0.45
       mean_age_admitted: 60
       male_ratio: 0.48
+
+  # Order-protocol rules that no code evaluates yet (Issue #4484): the monitoring
+  # and admission items beyond the placed labs, imaging and supportive orders, the
+  # trigger orders and the free-text discharge criteria.
+  order_protocols:
+    daily_monitoring:
+      vitals:
+        stable: "q4h"
+        unstable: "q1h"
+
+    trigger_orders:
+      hemodynamic_instability:
+        condition: "SBP < 90 for > 15 min or requiring vasopressors"
+        actions:
+          - {type: "lab", test: "ABG"}
+          - {type: "lab", test: "Lactate"}
+          - {type: "lab", test: "Troponin_repeat"}
+          - {type: "imaging", test: "Echocardiogram_bedside"}
+          - {type: "evaluate", action: "consider_thrombolysis_or_embolectomy"}
+          - {type: "consult", target: "interventional_radiology_or_cardiac_surgery"}
+      heparin_induced_thrombocytopenia:
+        condition: "Platelet drop > 50% from baseline or < 100k while on heparin"
+        actions:
+          - {type: "lab", test: "HIT_antibody_PF4"}
+          - {type: "medication_change", action: "stop_heparin_start_argatroban"}
+      bleeding_complication:
+        condition: "Hb drop > 2 g/dL or active bleeding"
+        actions:
+          - {type: "lab", test: "Hb_repeat"}
+          - {type: "lab", test: "PT_INR"}
+          - {type: "lab", test: "Type_and_crossmatch"}
+          - {type: "medication_change", action: "hold_anticoagulation"}
+          - {type: "evaluate", action: "reversal_agent_if_life_threatening"}
+
+    discharge_criteria:
+      japan:
+        - "Hemodynamically stable for 48 hours"
+        - "SpO2 >= 95% on room air"
+        - "Therapeutic anticoagulation established (INR 1.5-2.5 or DOAC started)"  # Issue #4346: JCS/JPCPHS 2025 VTE target
+        - "Pain controlled with oral analgesics"
+        - "No ongoing RV dysfunction on echo"
+        - "Education on anticoagulation therapy"
+      us:
+        - "Hemodynamically stable for 24 hours"
+        - "SpO2 >= 92% on room air"
+        - "Oral anticoagulation initiated and tolerated"
+        - "Pain controlled"
+        - "Outpatient follow-up arranged"
+
+  # Course-archetype triggers (day, condition, actions) that no code evaluates yet
+  # (Issue #4484).
+  course_archetypes:
+    treatment_resistant:
+      triggers:
+        - day: 3
+          condition: "recurrent_symptoms_or_new_pe"
+          actions: ["ivc_filter_consideration", "increase_anticoagulation"]
+    gradual_deterioration:
+      triggers:
+        - day: 3
+          condition: "SBP < 90 or lactate > 4"
+          actions: ["icu_transfer", "consider_thrombolysis"]
+    sudden_deterioration:
+      triggers:
+        - day: 1
+          condition: "SBP < 90 or cardiac_arrest"
+          actions: ["icu_transfer", "thrombolysis", "start_vasopressor"]

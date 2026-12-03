@@ -111,64 +111,6 @@ order_protocols:
       - {test: "WBC", frequency: "daily"}
       - {test: "ABG", frequency: "daily_until_stable"}
       - {test: "Creatinine", frequency: "daily"}
-    vitals:
-      stable: "q4h"
-      unstable: "q1h"
-    respiratory:
-      - {test: "SpO2_continuous", condition: "first 24-48h or if on NIV"}
-      - {test: "peak_flow", frequency: "BID", condition: "if able to perform"}
-    imaging:
-      - {test: "Chest_Xray", frequency: "day_3_and_prn", condition: "no improvement or worsening"}
-
-  trigger_orders:
-    persistent_hypercapnia:
-      condition: "pCO2 > 60 mmHg or pH < 7.30 despite treatment"
-      actions:
-        - {type: "respiratory", action: "initiate_NIV_BiPAP"}
-        - {type: "lab", test: "ABG_repeat_1h"}
-        - {type: "evaluate", action: "consider_ICU_transfer"}
-    niv_failure:
-      condition: "pH < 7.25 despite 1-2h NIV or clinical deterioration"
-      actions:
-        - {type: "evaluate", action: "intubation_and_mechanical_ventilation"}
-        - {type: "action", action: "ICU_transfer"}
-    no_improvement_72h:
-      condition: "inflammation_level > 0.4 at Day 3 or persistent dyspnea"
-      actions:
-        - {type: "lab", test: "Sputum_culture_repeat"}
-        - {type: "lab", test: "PCT"}
-        - {type: "imaging", test: "Chest_CT_with_contrast"}
-        - {type: "medication_change", action: "add_or_escalate_antibiotic"}
-        - {type: "consult", target: "pulmonology"}
-    spo2_below_85:
-      condition: "SpO2 < 85% on controlled O2"
-      actions:
-        - {type: "lab", test: "ABG"}
-        - {type: "respiratory", action: "increase_O2_or_initiate_NIV"}
-        - {type: "evaluate", action: "consider_ICU_transfer"}
-    renal_deterioration:
-      condition: "Creatinine rise > 0.3 from baseline"
-      actions:
-        - {type: "medication_change", action: "adjust_medications_for_renal"}
-        - {type: "fluid", action: "reassess_volume_status"}
-
-  discharge_criteria:
-    japan:
-      - "Dyspnea returned to baseline or near-baseline"
-      - "SpO2 >= 90% on room air (or patient's baseline O2)"
-      - "ABG stable: pH > 7.35, pCO2 at patient's baseline"
-      - "Inhaler technique assessed and adequate"
-      - "CRP declining"
-      - "No nebulizer needed for >= 24 hours"
-      - "Oral medication tolerated"
-      - "ADL independent or with available support"
-    us:
-      - "Dyspnea returned to baseline"
-      - "SpO2 >= 88% on room air (or baseline O2)"
-      - "No more than q4h bronchodilator use"
-      - "Oral steroids and antibiotics tolerated"
-      - "Clinically stable (no escalation in 12-24h)"
-      - "Outpatient follow-up arranged within 7 days"
 
 # ============================================================
 # DIAGNOSTIC SECTION
@@ -464,10 +406,6 @@ course_archetypes:
         start:
           japan: [{drug_id: meropenem, dose: "1g IV q8h"}]
           us: [{drug_id: piperacillin_tazobactam, dose: "4.5g IV q6h"}]
-    triggers:
-      - day: 3
-        condition: "ph_status < 7.30 or inflammation_level > 0.5"
-        actions: ["escalate_antibiotic", "order_ct", "consult_pulmonology"]
 
   gradual_deterioration:
     probability: 0.07
@@ -494,10 +432,6 @@ course_archetypes:
           japan: [{drug_id: meropenem, dose: "1g IV q8h"}]
         action: "icu_transfer"
         action_2: "evaluate_intubation"
-    triggers:
-      - day: 5
-        condition: "ph_status < 7.25 or perfusion_status < 0.4"
-        actions: ["icu_transfer", "intubation_evaluation"]
 
   sudden_deterioration:
     probability: 0.03
@@ -523,10 +457,6 @@ course_archetypes:
             - {drug_id: piperacillin_tazobactam, dose: "4.5g IV q6h"}
         action: "icu_transfer"
         action_2: "intubation"
-    triggers:
-      - day: 2
-        condition: "ph_status < 7.20 or perfusion_status < 0.4"
-        actions: ["icu_transfer", "intubation", "start_vasopressor_if_hypotensive"]
 
 # Archetype selection modifiers (patient profile dependent)
 archetype_modifiers:
@@ -952,3 +882,86 @@ planned:
       antibiotic_use_rate: 0.70
       mean_age_admitted: 68
       male_ratio: 0.48              # near-equal in US (female smoking rates caught up)
+
+  # Order-protocol rules that no code evaluates yet (Issue #4484): the monitoring
+  # and admission items beyond the placed labs, imaging and supportive orders, the
+  # trigger orders and the free-text discharge criteria.
+  order_protocols:
+    daily_monitoring:
+      vitals:
+        stable: "q4h"
+        unstable: "q1h"
+      respiratory:
+        - {test: "SpO2_continuous", condition: "first 24-48h or if on NIV"}
+        - {test: "peak_flow", frequency: "BID", condition: "if able to perform"}
+      imaging:
+        - {test: "Chest_Xray", frequency: "day_3_and_prn", condition: "no improvement or worsening"}
+
+    trigger_orders:
+      persistent_hypercapnia:
+        condition: "pCO2 > 60 mmHg or pH < 7.30 despite treatment"
+        actions:
+          - {type: "respiratory", action: "initiate_NIV_BiPAP"}
+          - {type: "lab", test: "ABG_repeat_1h"}
+          - {type: "evaluate", action: "consider_ICU_transfer"}
+      niv_failure:
+        condition: "pH < 7.25 despite 1-2h NIV or clinical deterioration"
+        actions:
+          - {type: "evaluate", action: "intubation_and_mechanical_ventilation"}
+          - {type: "action", action: "ICU_transfer"}
+      no_improvement_72h:
+        condition: "inflammation_level > 0.4 at Day 3 or persistent dyspnea"
+        actions:
+          - {type: "lab", test: "Sputum_culture_repeat"}
+          - {type: "lab", test: "PCT"}
+          - {type: "imaging", test: "Chest_CT_with_contrast"}
+          - {type: "medication_change", action: "add_or_escalate_antibiotic"}
+          - {type: "consult", target: "pulmonology"}
+      spo2_below_85:
+        condition: "SpO2 < 85% on controlled O2"
+        actions:
+          - {type: "lab", test: "ABG"}
+          - {type: "respiratory", action: "increase_O2_or_initiate_NIV"}
+          - {type: "evaluate", action: "consider_ICU_transfer"}
+      renal_deterioration:
+        condition: "Creatinine rise > 0.3 from baseline"
+        actions:
+          - {type: "medication_change", action: "adjust_medications_for_renal"}
+          - {type: "fluid", action: "reassess_volume_status"}
+
+    discharge_criteria:
+      japan:
+        - "Dyspnea returned to baseline or near-baseline"
+        - "SpO2 >= 90% on room air (or patient's baseline O2)"
+        - "ABG stable: pH > 7.35, pCO2 at patient's baseline"
+        - "Inhaler technique assessed and adequate"
+        - "CRP declining"
+        - "No nebulizer needed for >= 24 hours"
+        - "Oral medication tolerated"
+        - "ADL independent or with available support"
+      us:
+        - "Dyspnea returned to baseline"
+        - "SpO2 >= 88% on room air (or baseline O2)"
+        - "No more than q4h bronchodilator use"
+        - "Oral steroids and antibiotics tolerated"
+        - "Clinically stable (no escalation in 12-24h)"
+        - "Outpatient follow-up arranged within 7 days"
+
+  # Course-archetype triggers (day, condition, actions) that no code evaluates yet
+  # (Issue #4484).
+  course_archetypes:
+    treatment_resistant:
+      triggers:
+        - day: 3
+          condition: "ph_status < 7.30 or inflammation_level > 0.5"
+          actions: ["escalate_antibiotic", "order_ct", "consult_pulmonology"]
+    gradual_deterioration:
+      triggers:
+        - day: 5
+          condition: "ph_status < 7.25 or perfusion_status < 0.4"
+          actions: ["icu_transfer", "intubation_evaluation"]
+    sudden_deterioration:
+      triggers:
+        - day: 2
+          condition: "ph_status < 7.20 or perfusion_status < 0.4"
+          actions: ["icu_transfer", "intubation", "start_vasopressor_if_hypotensive"]

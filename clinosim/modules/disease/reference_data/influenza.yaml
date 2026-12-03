@@ -100,43 +100,6 @@ order_protocols:
       - {test: "CRP", frequency: "daily"}
       - {test: "WBC", frequency: "daily"}
       - {test: "Creatinine", frequency: "every_other_day"}
-    vitals:
-      stable: "q4h"
-      unstable: "q1h"
-    imaging:
-      - {test: "Chest_Xray", frequency: "prn", condition: "worsening respiratory symptoms or SpO2 decline"}
-
-  trigger_orders:
-    no_defervescence_72h:
-      condition: "inflammation_level > 0.4 at Day 3"
-      actions:
-        - {type: "lab", test: "Blood_culture"}
-        - {type: "lab", test: "PCT"}
-        - {type: "imaging", test: "Chest_Xray"}
-        - {type: "medication_change", action: "add_antibiotic_for_bacterial_superinfection"}
-    spo2_below_90:
-      condition: "SpO2 < 90% on supplemental O2"
-      actions:
-        - {type: "lab", test: "ABG"}
-        - {type: "respiratory", action: "increase_O2_or_HFNC"}
-        - {type: "evaluate", action: "consider_ICU_transfer"}
-    renal_deterioration:
-      condition: "Creatinine rise > 0.3 from baseline"
-      actions:
-        - {type: "fluid", action: "reassess_volume_status"}
-
-  discharge_criteria:
-    japan:
-      - "Afebrile (< 37.0C) for 24 hours"
-      - "Oral intake adequate"
-      - "SpO2 >= 95% on room air"
-      - "CRP declining"
-      - "No secondary bacterial infection"
-    us:
-      - "Afebrile (< 37.5C) for 24 hours"
-      - "Oral intake tolerated"
-      - "SpO2 >= 92% on room air"
-      - "Clinically stable"
 
 # ============================================================
 # LIKELIHOOD RATIO TABLE
@@ -344,10 +307,6 @@ course_archetypes:
         start:
           japan: [{drug_id: ampicillin_sulbactam, dose: "3g IV q6h"}]
           us: [{drug_id: ceftriaxone, dose: "1g IV daily"}, {drug_id: azithromycin, dose: "500mg IV daily"}]
-    triggers:
-      - day: 3
-        condition: "inflammation_level > 0.4"
-        actions: ["add_antibiotic", "order_cultures"]
 
   gradual_deterioration:
     probability: 0.05
@@ -369,10 +328,6 @@ course_archetypes:
           japan: [{drug_id: ampicillin_sulbactam, dose: "3g IV q6h"}]
       day_5:
         action: "icu_transfer"
-    triggers:
-      - day: 5
-        condition: "perfusion_status < 0.4"
-        actions: ["icu_transfer"]
 
   sudden_deterioration:
     probability: 0.02
@@ -394,10 +349,6 @@ course_archetypes:
             - {drug_id: norepinephrine, dose: "0.05ug/kg/min IV drip"}
         action: "icu_transfer"
         action_2: "intubation_evaluation"
-    triggers:
-      - day: 2
-        condition: "perfusion_status < 0.4"
-        actions: ["icu_transfer", "start_vasopressor", "intubation_evaluation"]
 
 # Archetype selection modifiers
 archetype_modifiers:
@@ -674,3 +625,65 @@ planned:
       bacterial_superinfection_rate: 0.10
       mean_age_admitted: 68
       male_ratio: 0.46
+
+  # Order-protocol rules that no code evaluates yet (Issue #4484): the monitoring
+  # and admission items beyond the placed labs, imaging and supportive orders, the
+  # trigger orders and the free-text discharge criteria.
+  order_protocols:
+    daily_monitoring:
+      vitals:
+        stable: "q4h"
+        unstable: "q1h"
+      imaging:
+        - {test: "Chest_Xray", frequency: "prn", condition: "worsening respiratory symptoms or SpO2 decline"}
+
+    trigger_orders:
+      no_defervescence_72h:
+        condition: "inflammation_level > 0.4 at Day 3"
+        actions:
+          - {type: "lab", test: "Blood_culture"}
+          - {type: "lab", test: "PCT"}
+          - {type: "imaging", test: "Chest_Xray"}
+          - {type: "medication_change", action: "add_antibiotic_for_bacterial_superinfection"}
+      spo2_below_90:
+        condition: "SpO2 < 90% on supplemental O2"
+        actions:
+          - {type: "lab", test: "ABG"}
+          - {type: "respiratory", action: "increase_O2_or_HFNC"}
+          - {type: "evaluate", action: "consider_ICU_transfer"}
+      renal_deterioration:
+        condition: "Creatinine rise > 0.3 from baseline"
+        actions:
+          - {type: "fluid", action: "reassess_volume_status"}
+
+    discharge_criteria:
+      japan:
+        - "Afebrile (< 37.0C) for 24 hours"
+        - "Oral intake adequate"
+        - "SpO2 >= 95% on room air"
+        - "CRP declining"
+        - "No secondary bacterial infection"
+      us:
+        - "Afebrile (< 37.5C) for 24 hours"
+        - "Oral intake tolerated"
+        - "SpO2 >= 92% on room air"
+        - "Clinically stable"
+
+  # Course-archetype triggers (day, condition, actions) that no code evaluates yet
+  # (Issue #4484).
+  course_archetypes:
+    treatment_resistant:
+      triggers:
+        - day: 3
+          condition: "inflammation_level > 0.4"
+          actions: ["add_antibiotic", "order_cultures"]
+    gradual_deterioration:
+      triggers:
+        - day: 5
+          condition: "perfusion_status < 0.4"
+          actions: ["icu_transfer"]
+    sudden_deterioration:
+      triggers:
+        - day: 2
+          condition: "perfusion_status < 0.4"
+          actions: ["icu_transfer", "start_vasopressor", "intubation_evaluation"]
