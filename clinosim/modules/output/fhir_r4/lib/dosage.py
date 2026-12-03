@@ -18,6 +18,7 @@ from clinosim.datafiles import load_data_yaml
 from clinosim.locale.free_text import localize_free_text
 from clinosim.locale.localized import localized
 from clinosim.modules._shared import strip_protocol_prefix
+from clinosim.modules.order.dose_text import RouteVariant, StrengthVariant, parse_route, parse_strength
 from clinosim.modules.order.frequency import resolve_timing_repeat
 from clinosim.modules.output.fhir_r4.lib.common import system_coding
 from clinosim.modules.output.fhir_r4.lib.localization import (
@@ -877,15 +878,12 @@ strip_protocol_prefix = strip_protocol_prefix
 
 
 def _parse_dose_for_mar(text: str) -> dict[str, Any]:
-    """Lightweight dose parser for MAR (avoids importing order engine in adapter)."""
-    import re
-
+    """The dose amount, unit and route of a MAR dose text, read by the MAR
+    variants of ``order/dose_text.py`` (Issue #4509)."""
     result: dict[str, Any] = {}
     if not text:
         return result
-    m = re.search(
-        r"(\d+(?:\.\d+)?)\s*(mg|g|mcg|ug|mL|ml|L|IU|U|unit|units|%)\b(\s*/\s*[A-Za-z0-9²]+)?", text, re.IGNORECASE
-    )
+    m = parse_strength(text, variant=StrengthVariant.MAR_AMOUNT)
     # Issue #2750: a per-kg / per-m² dose or a rate ("mg/m2", "mg/kg/h") is not
     # an absolute amount given; state no dose rather than the truncated number.
     if m and not m.group(3):
@@ -894,9 +892,9 @@ def _parse_dose_for_mar(text: str) -> dict[str, Any]:
             result["dose_unit"] = m.group(2)
         except ValueError:
             pass
-    route_match = re.search(r"\b(PO|IV|SC|IM|SL|PR|NG|inhaled|topical)\b", text, re.IGNORECASE)
-    if route_match:
-        result["route"] = route_match.group(1).upper()
+    route = parse_route(text, variant=RouteVariant.MAR)
+    if route:
+        result["route"] = route
     return result
 
 

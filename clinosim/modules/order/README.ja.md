@@ -259,9 +259,13 @@ from clinosim.modules.order.permissive_hypertension import permissive_hold_reaso
 from clinosim.modules.order.label_dose import within_label  # (name, frequency, country) -> 添付文書内に収めた (name, frequency)
 
 # 用量テキストの強度を名前付き変種で読む (Issue #4507)。強度パターンを書く唯一の場所
-from clinosim.modules.order.dose_text import StrengthVariant  # MG_ONLY、MG_ONLY_ANCHORED、MG_OR_G、COMBINATION、VOLUME、RATE_ML_H、MG_PER_KG、NARRATIVE_UNITS
+from clinosim.modules.order.dose_text import StrengthVariant  # MG_ONLY、MG_ONLY_ANCHORED、MG_OR_G、COMBINATION、VOLUME、RATE_ML_H、MG_PER_KG、NARRATIVE_UNITS。parse_dose_string / MAR の変種 ORDER_FIRST_QUANTITY、ORDER_RATE_ANCHORED、ORDER_PER_BODY、ORDER_COMBINATION_FIRST、ORDER_AMOUNT、MAR_AMOUNT、ML_PER_KG_BOLUS (Issue #4509)
 from clinosim.modules.order.dose_text import parse_strength  # (text, *, variant) -> 最初の強度 (re.Match | None)
 from clinosim.modules.order.dose_text import rewrite_dose  # (text, replacement, *, variant) -> 最初の強度を置き換えたテキスト
+from clinosim.modules.order.dose_text import RouteVariant, parse_route  # (text, *, variant) -> 最初の投与経路 (大文字) | None。ORDER、MAR (Issue #4509)
+from clinosim.modules.order.dose_text import split_loading_dose  # (dose_str) -> 「X loading, then Y」の (負荷量, 維持レジメン) | None (Issue #3002)
+from clinosim.modules.order.dose_text import first_phase  # (text) -> 「<相> x<N> days, then ...」の第 1 相 | None (Issue #3864)
+from clinosim.modules.order.dose_text import stated_course_days  # (text) -> 用量テキストが示す投与日数 | None (Issue #3640)
 
 # 出血での入院時に保留した在宅抗凝固薬の中和 (Issue #4306)、乱数なし
 from clinosim.modules.order.anticoagulant_reversal import anticoagulant_reversal_orders  # (block, 保留した在宅薬, 検査結果, ...) -> 単回オーダー
@@ -502,7 +506,7 @@ clinosim/modules/order/
   maintenance_iv_fluid.py            入院時の維持輸液オーダーの中止 (Issue #3409, #3999)
   permissive_hypertension.py         許容性高血圧オーダーの期間と降圧薬の保留 (Issue #3557, #3999)
   label_dose.py                      within_label — 国別の添付文書用量上限 (Issue #3012)
-  dose_text.py                       StrengthVariant + parse_strength + rewrite_dose — 用量テキストの強度を名前付き変種で読む。強度パターンはここだけ (Issue #4507)
+  dose_text.py                       StrengthVariant + parse_strength + rewrite_dose — 用量テキストの強度を名前付き変種で読む。強度パターンはここだけ (Issue #4507)。parse_dose_string と FHIR の MAR パーサが読む投与経路・相・投与期間 (Issue #4509)
   anticoagulant_reversal.py          anticoagulant_reversal_orders — 出血での入院時に保留した在宅抗凝固薬の中和 (Issue #4306)
   medication_course.py               medication_courses + running_order + has_placed_order — 1 入院のオーダーから見た薬剤の投与経過 (Issue #4187)
   audit.py                           AD-60 audit plug-in (per-module) — 7-check lift_firing_proof + basedon_coverage
