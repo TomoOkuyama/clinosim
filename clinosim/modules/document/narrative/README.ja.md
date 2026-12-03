@@ -270,6 +270,7 @@ clinosim/modules/document/narrative/
   _progress_state.py                       finding_states — 日々の記録の各バイタル所見を 1 つの状態 (新規/持続/改善/消失) にする。限界値と `exit_margin` の間は境界域とする (Issue #3964)
   _progress_exam.py                        progress_exam_findings / course_line / consciousness_assessment_line / agreeing_clauses — 日々の記録の身体所見と経過を、その期間のバイタルに合わせる
   _progress_symptoms.py                    respiratory_symptom_line — 日々の記録の S に書く呼吸の経過。新規・消失は O と同じ `finding_states` で決める (Issue #4016)
+  _state_change.py                         Transition / classify_transition — 記録の経過の語 (新規、持続、改善、増悪、消失、不変など) と、それを選ぶ名前つきの規則 FindingCourseRule、LabFlagTrendRule、LabMeaningfulChangeRule、RespiratoryDirectionRule (Issue #4503)
   _outpatient_results.py                   known_labs / latest_lab_stage / note_time — 外来ノートの時点で判明している検査結果と慢性疾患の病期
   _interval_events.py                      interval_event_line — 前回受診以降の入院・ED 受診 (Issue #3407)
   _next_visit.py                           next_visit_days — 予約されている次回受診 (Issue #3465)

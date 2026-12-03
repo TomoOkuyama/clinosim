@@ -32,8 +32,13 @@ from dataclasses import dataclass
 from datetime import datetime, timedelta
 from typing import Any
 
-from clinosim.fired_counters import count
 from clinosim.modules._shared import get_attr_or_key as _get
+from clinosim.modules.document.narrative._state_change import (
+    LabFlagTrendRule,
+    LabReading,
+    Transition,
+    classify_transition,
+)
 from clinosim.modules.observation.hemolysis_redraw import HEMOLYZED_FLAGS
 from clinosim.timeutil import parse_iso_datetime
 
@@ -151,60 +156,23 @@ def _draw_window() -> timedelta:
 _FLAG_SEVERITY = {"": 0, "H": 1, "L": 1, "H*": 1, "L*": 1, "critical": 2, "!": 2}
 
 
-def _flag_severity(flag: str | None) -> int:
-    if flag is None:
-        return 0
-    return _FLAG_SEVERITY.get(flag, 1)
-
+# Flags of a value below / above its range (``LabFlagTrendRule``): for a
+# same-severity move past the stable band, a higher low value is improving, a
+# lower high value is improving; a normal value is stable.
+_LOW_FLAGS = frozenset({"L", "L*"})
+_HIGH_FLAGS = frozenset({"H", "H*", "critical", "!"})
 
 _STABLE_RELATIVE_DELTA = 0.10  # ±10% window; see module docstring.
 
-
-def _classify_direction(
-    current_flag: str,
-    current_value: float,
-    prior_flag: str,
-    prior_value: float,
-) -> str:
-    """Return ``"improving"`` | ``"worsening"`` | ``"stable"``.
-
-    Priority:
-    1. Flag severity change wins (H → normal = improving; normal → H
-       = worsening).
-    2. Same severity: relative value change within ±10% = stable.
-    3. Same severity, larger delta: for H / critical / H* labs, lower
-       value = improving; for L / L* labs, higher value = improving.
-       Empty-flag same-value cases fall through to stable.
-
-    Both values are compared against today's range (Issue #4280): a value
-    now flagged H that is lower than the previous one (or L and higher) was
-    out of today's range on the same side before, so a less severe previous
-    flag came from another range (a PT-INR judged against the warfarin
-    therapeutic range before a stop, the general range after it) and the
-    flags are compared as equal.
-    """
-    cur_sev = _flag_severity(current_flag)
-    pri_sev = _flag_severity(prior_flag)
-    toward_range = (current_flag == "H" and current_value < prior_value) or (
-        current_flag == "L" and current_value > prior_value
-    )
-    count("narrative.lab_trend.prior_flag_of_other_range", when=toward_range and pri_sev < cur_sev)
-    if toward_range:
-        pri_sev = max(pri_sev, cur_sev)
-    if cur_sev < pri_sev:
-        return "improving"
-    if cur_sev > pri_sev:
-        return "worsening"
-    if prior_value == 0:
-        return "stable"
-    rel = (current_value - prior_value) / abs(prior_value)
-    if abs(rel) <= _STABLE_RELATIVE_DELTA:
-        return "stable"
-    if current_flag in {"L", "L*"}:
-        return "improving" if current_value > prior_value else "worsening"
-    if current_flag in {"H", "H*", "critical", "!"}:
-        return "improving" if current_value < prior_value else "worsening"
-    return "stable"
+# The direction rule of ``lab_trend`` (Issue #4503: one named rule in
+# ``_state_change.py``); an unlisted flag counts as an ordinary abnormal one.
+LAB_FLAG_TREND = LabFlagTrendRule(
+    flag_severity=_FLAG_SEVERITY,
+    unlisted_flag_severity=1,
+    stable_relative_delta=_STABLE_RELATIVE_DELTA,
+    low_flags=_LOW_FLAGS,
+    high_flags=_HIGH_FLAGS,
+)
 
 
 def lab_trend(
@@ -224,7 +192,8 @@ def lab_trend(
         prior_value    numeric (None if no prior measurement)
         prior_day      int (None if no prior measurement)
         prior_flag     str (None if no prior measurement)
-        direction      "improving" | "worsening" | "stable" | "initial"
+        direction      a ``Transition``: improving | worsening | stable | initial
+                       (``LAB_FLAG_TREND``)
     """
     from clinosim.modules.observation.engine import canonical_lab_name
 
@@ -264,7 +233,7 @@ def lab_trend(
                     "prior_value": None,
                     "prior_day": None,
                     "prior_flag": None,
-                    "direction": "initial",
+                    "direction": Transition.INITIAL,
                 }
             )
             continue
@@ -272,9 +241,10 @@ def lab_trend(
         prior_value = _get(prior_lab, "value")
         prior_flag = _get(prior_lab, "flag") or ""
         try:
-            direction = _classify_direction(current_flag, float(current_value), prior_flag, float(prior_value))
+            prior, current = LabReading(prior_flag, float(prior_value)), LabReading(current_flag, float(current_value))
+            direction = classify_transition(prior, current, LAB_FLAG_TREND)
         except (TypeError, ValueError):
-            direction = "stable"
+            direction = Transition.STABLE
         out.append(
             {
                 "name": name,

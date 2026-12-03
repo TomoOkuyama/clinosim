@@ -17,6 +17,12 @@ from clinosim.codes.snomed_concepts import SURGICAL_PROCEDURE
 from clinosim.datafiles import load_validated_yaml
 from clinosim.locale.i18n import t
 from clinosim.modules._shared import get_attr_or_key as _o
+from clinosim.modules.document.narrative._state_change import (
+    LabMeaningfulChangeRule,
+    LabValue,
+    Transition,
+    classify_transition,
+)
 from clinosim.timeutil import parse_iso_datetime
 
 if TYPE_CHECKING:
@@ -170,23 +176,15 @@ def complication_order_exists(ctx: NarrativeContext, onset_day: int, onset_at: A
     return False
 
 
-def _meaningful_lab_change(name: str, unit: str, prior: Any, current: Any) -> bool:
-    """Whether a key lab moved enough to be named in the course
-    (``progress_course.yaml`` ``lab_course``): by at least the analyte's
-    absolute change (in its unit), or by the relative change of the previous
-    value."""
-    from clinosim.modules.observation.engine import canonical_lab_name
-
-    try:
-        before, now = float(prior), float(current)
-    except (TypeError, ValueError):
-        return False
+def _lab_change_rule() -> LabMeaningfulChangeRule:
+    """The key-lab change rule of ``progress_course.yaml`` ``lab_course``: a
+    move by at least the analyte's absolute change (in its unit), or by the
+    relative change of the previous value (Issue #4503)."""
     rules = progress_course_rules().lab_course
-    delta = abs(now - before)
-    absolute = rules.min_absolute_change.get(canonical_lab_name(name))
-    if absolute is not None and unit == absolute.unit and round(delta, 6) >= absolute.value:
-        return True
-    return before != 0 and round(delta / abs(before), 6) >= rules.min_relative_change
+    return LabMeaningfulChangeRule(
+        min_relative_change=rules.min_relative_change,
+        min_absolute_change={k: (v.value, v.unit) for k, v in rules.min_absolute_change.items()},
+    )
 
 
 def lab_course_lines(ctx: NarrativeContext, as_of: Any) -> list[str]:
@@ -199,7 +197,7 @@ def lab_course_lines(ctx: NarrativeContext, as_of: Any) -> list[str]:
     from clinosim.locale.loader import lab_display
     from clinosim.modules.document.narrative._notable_labs import lab_unit_text
     from clinosim.modules.document.narrative.lab_timeseries import lab_trend
-    from clinosim.modules.observation.engine import format_lab_value
+    from clinosim.modules.observation.engine import canonical_lab_name, format_lab_value
 
     lang = ctx.target_lang
     spec = getattr(getattr(ctx, "disease_protocol", None), "expected_lab_distributions", None)
@@ -217,14 +215,19 @@ def lab_course_lines(ctx: NarrativeContext, as_of: Any) -> list[str]:
     admission = _o(getattr(ctx, "encounter", None), "admission_datetime", None)
     units = {str(_o(lab, "lab_name", "") or ""): str(_o(lab, "unit", "") or "") for lab in labs}
     limit = progress_course_rules().lab_course.max_listed
-    named: dict[str, list[str]] = {"improving": [], "worsening": []}
+    named: dict[str, list[str]] = {Transition.IMPROVING: [], Transition.WORSENING: []}
+    change = _lab_change_rule()
     for entry in lab_trend(labs, admission, ctx.day_index):
         direction = entry["direction"]
         name = str(entry["name"])
         if direction not in named or name not in key_labs or entry["prior_value"] is None:
             continue
         unit = units.get(name, "")
-        if not _meaningful_lab_change(name, unit, entry["prior_value"], entry["current_value"]):
+        analyte = canonical_lab_name(name)
+        moved = classify_transition(
+            LabValue(analyte, unit, entry["prior_value"]), LabValue(analyte, unit, entry["current_value"]), change
+        )
+        if moved is not Transition.CHANGED:
             continue
         unit_part = lab_unit_text(name, unit, lang)
         before = format_lab_value(name, entry["prior_value"], unit)
