@@ -21,7 +21,7 @@ from __future__ import annotations
 
 from collections.abc import Iterator, Set
 from functools import lru_cache
-from typing import Any
+from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, TypeAdapter
 
@@ -56,6 +56,18 @@ class DiseaseTraits(BaseModel):
     # Mild hypoperfusion lowers the level of consciousness
     # (``observation.avpu.avpu_from_state``).
     neurological_hypoperfusion: bool = False
+    # Issue #4500: the SpO2 target of oxygen therapy
+    # (``critical_care.oxygen_therapy``). ``hypercapnic_risk`` (a COPD
+    # exacerbation): oxygen starts below 88 %, no high-flow mask under severe
+    # hypoxemia, and the SpO2 on oxygen is capped at 94 % (GOLD / BTS 88-92 %
+    # band); ``standard``: the ward trigger and cap.
+    oxygen_target: Literal["standard", "hypercapnic_risk"] = "standard"
+    # Issue #4500: on day 0 the labs are derived from the state before the
+    # day's update, so the admission labs show the presenting acid-base
+    # disturbance (DKA: bicarbonate below the ADA threshold, Issue #1988;
+    # ``simulator/daily_loop.py``). A workaround: design section 7.2 item 3
+    # (Stage 4) reads every lab at its own time and removes this trait.
+    admission_labs_from_pre_update_state: bool = False
 
 
 NO_TRAITS = DiseaseTraits()
@@ -91,10 +103,16 @@ def traits_of(disease_id: str) -> DiseaseTraits:
     return load_disease_protocol(disease_id).traits
 
 
+def _boolean_trait(trait: str) -> str:
+    field = DiseaseTraits.model_fields.get(trait)
+    if field is None or field.annotation is not bool:
+        raise ValueError(f"unknown disease trait {trait!r} (not a boolean trait of DiseaseTraits)")
+    return trait
+
+
 def diseases_with_trait(trait: str) -> frozenset[str]:
     """The disease ids whose protocol sets the boolean ``trait``."""
-    if trait not in DiseaseTraits.model_fields:
-        raise ValueError(f"unknown disease trait {trait!r}")
+    _boolean_trait(trait)
     return frozenset(d for d in _disease_ids() if getattr(traits_of(d), trait))
 
 
@@ -104,9 +122,7 @@ class DiseasesWithTrait(Set[str]):
     can bind one at import without loading any protocol)."""
 
     def __init__(self, trait: str) -> None:
-        if trait not in DiseaseTraits.model_fields:
-            raise ValueError(f"unknown disease trait {trait!r}")
-        self._trait = trait
+        self._trait = _boolean_trait(trait)
 
     def _ids(self) -> frozenset[str]:
         return diseases_with_trait(self._trait)
