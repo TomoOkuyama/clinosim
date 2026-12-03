@@ -155,6 +155,7 @@ nav:
       - Documentation + code-quality policy: design-guides/documentation-and-code-quality-policy.md
       - FHIR data generation logic: design-guides/fhir-data-generation-logic.md
       - Data model conventions: design-guides/data-model-and-completeness-conventions.md
+      - Condition vocabulary spec: design-guides/condition-vocabulary-spec.md
   - Reference:
       - CLI: reference/cli.md
       - Output formats: reference/output-formats.md

@@ -29,7 +29,11 @@ from clinosim.codes.valuesets import concept_group
 from clinosim.datafiles import load_data_yaml
 from clinosim.modules.clinical_course import complication_risk_conditions as vocab
 from clinosim.modules.clinical_course.complication_risk_conditions import ComplicationContext
-from clinosim.modules.clinical_course.engine import _evaluate_risk_condition, is_supported_risk_condition
+from clinosim.modules.clinical_course.engine import (
+    RISK_FACTOR_PREDICATES,
+    _evaluate_risk_condition,
+    is_supported_risk_condition,
+)
 from clinosim.modules.disease.severity import EVALUABLE_CONDITIONS
 from clinosim.modules.physiology.engine import canonical_state_vars
 from clinosim.types.clinical import PhysiologicalState
@@ -163,8 +167,16 @@ def signatures() -> dict[str, dict[str, Any]]:
     return out
 
 
+# Malformed edge strings the chain accepted by their prefix and that could only evaluate
+# False; since Issue #4490 the name families match in full and the loader rejects them.
+# Their evaluation is unchanged (False everywhere); only ``supported`` changed.
+_REJECTED_SINCE_4490 = frozenset({"age_over_x", "age_under_", "immobility_days >= 3"})
+
+
 def test_every_name_evaluates_as_recorded_on_the_grid() -> None:
     recorded = json.loads(SIGNATURES.read_text(encoding="utf-8"))
+    for name in _REJECTED_SINCE_4490:
+        recorded[name] = {**recorded[name], "supported": False}
     current = signatures()
     assert set(current) >= set(recorded), sorted(set(recorded) - set(current))
     changed = {name: (recorded[name], current[name]) for name in recorded if recorded[name] != current[name]}
@@ -173,10 +185,12 @@ def test_every_name_evaluates_as_recorded_on_the_grid() -> None:
 
 def test_the_grid_exercises_every_supported_name() -> None:
     """A supported name that is False on every grid point would make the comparison vacuous; only the
-    malformed edge strings (accepted by their prefix, unparsable at evaluation) are."""
+    malformed edge strings were (recorded when the chain accepted them by their prefix, unparsable at
+    evaluation), and they are rejected since Issue #4490."""
     recorded = json.loads(SIGNATURES.read_text(encoding="utf-8"))
     never_true = sorted(n for n, sig in recorded.items() if sig["supported"] and sig["true"] == 0)
-    assert never_true == ["age_over_x", "age_under_", "immobility_days >= 3"], never_true
+    assert never_true == sorted(_REJECTED_SINCE_4490), never_true
+    assert all(RISK_FACTOR_PREDICATES.resolve(n) is None for n in never_true)
 
 
 if __name__ == "__main__" and "--write" in sys.argv:

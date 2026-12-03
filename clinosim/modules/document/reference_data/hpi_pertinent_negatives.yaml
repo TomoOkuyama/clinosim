@@ -12,7 +12,9 @@
 #             complaint or the onset text of the encounter, the negative would
 #             deny the patient's own complaint and is skipped (Issue #3228).
 #   contradicted_by: (optional) closed list of record rules (evaluated by
-#             ``narrative/_ros_contradictions.py``): the negative is dropped
+#             ``narrative/_ros_contradictions.py``; the names are entries of
+#             the condition-name registry, ``clinical_course/predicates.py``
+#             ``NAMED_CONDITIONS``, Issue #4490): the negative is dropped
 #             when one holds for the encounter -- ``head_imaging_abnormal``
 #             (a head CT/MRI whose impression is an abnormal read) and
 #             ``consciousness_impaired`` (arrival AVPU below Alert or GCS

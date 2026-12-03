@@ -21,7 +21,8 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from clinosim.codes import code_exists
 from clinosim.datafiles import load_data_yaml
-from clinosim.fired_counters import count
+from clinosim.fired_counters import count, count_each
+from clinosim.modules.clinical_course.predicates import DEVICE_PLACEMENT, named_conditions
 from clinosim.types.clinical import PhysiologicalState
 from clinosim.types.device import DeviceRecord
 from clinosim.types.encounter import Encounter, EncounterType
@@ -32,8 +33,9 @@ _REF_DIR = _HERE / "reference_data"
 
 
 # Indication tokens ``_evaluate_indications`` can return; placement criteria
-# in devices.yaml may name only these (Issue #2760).
-INDICATION_TOKENS = frozenset({"severity_moderate_plus", "altered_consciousness", "hypoxia", "intubated"})
+# in devices.yaml may name only these (Issue #2760). The names are the
+# device-placement entries of the condition-name registry (Issue #4490).
+INDICATION_TOKENS = named_conditions(DEVICE_PLACEMENT)
 
 
 class _Criterion(BaseModel):
@@ -104,7 +106,12 @@ def _evaluate_indications(
                                severe-illness hypoxia; SpO2 not on
                                PhysiologicalState in v0.2)
       high_respiratory_demand — state.respiratory_fraction > 0.7
-                                (COPD/asthma CO2 retention pattern)
+                                (COPD/asthma CO2 retention pattern; no
+                                devices.yaml criterion names it yet)
+
+    Every token is a device-placement name of the condition-name registry
+    (``clinical_course/predicates.py::NAMED_CONDITIONS``, Issue #4490); the
+    fired counter ``device.placement_condition.<token>`` counts each token met.
     """
     indications: set[str] = set()
     if severity_moderate_plus:
@@ -119,6 +126,7 @@ def _evaluate_indications(
         indications.add("intubated")
     if state.respiratory_fraction > 0.7:
         indications.add("high_respiratory_demand")
+    count_each("device.placement_condition", sorted(indications))
     return indications
 
 

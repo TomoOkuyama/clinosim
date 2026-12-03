@@ -5,15 +5,12 @@ from __future__ import annotations
 
 import pytest
 
+from clinosim.modules.clinical_course.predicates import ROS_CONTRADICTION, named_conditions
 from clinosim.modules.disease.protocol import load_disease_protocol
 from clinosim.modules.document.narrative._ros_contradictions import RULES
 from clinosim.modules.document.narrative.context import build_narrative_context
 from clinosim.modules.document.narrative.renderers.section_builders.hpi import _ros_line
-from clinosim.modules.document.reference_data_loaders import (
-    ROS_CONTRADICTION_RULES,
-    HpiPertinentNegatives,
-    load_hpi_pertinent_negatives,
-)
+from clinosim.modules.document.reference_data_loaders import HpiPertinentNegatives, load_hpi_pertinent_negatives
 from clinosim.modules.imaging.engine import imaging_report_is_abnormal, load_impression_templates
 from clinosim.types.document import DocumentType
 
@@ -100,7 +97,7 @@ def test_unknown_rule_is_rejected_at_load() -> None:
 
 
 def test_rule_names_match_the_evaluators() -> None:
-    assert set(RULES) == ROS_CONTRADICTION_RULES
+    assert set(RULES) == named_conditions(ROS_CONTRADICTION)
 
 
 def test_every_head_and_loc_negative_is_tagged() -> None:

@@ -105,9 +105,12 @@ The `home_cpap` entry (Issue #3837) is a home device: `place_home_devices` gives
   `hypoxia` (worst perfusion < 0.4 or oxygenation impairment ≥ 0.6),
   `intubated` (an `intubation` procedure on the encounter),
   `high_respiratory_demand` (respiratory fraction > 0.7). `hypoxia`
-  and `high_respiratory_demand` are computed but no yaml criterion
-  uses them today (`high_respiratory_demand` is not in
-  `INDICATION_TOKENS`, so the schema rejects it in `devices.yaml`).
+  and `high_respiratory_demand` are computed (and recorded in the
+  placement indication) but no yaml criterion uses them today. The
+  tokens are the device-placement entries of the condition-name
+  registry (`clinosim/modules/clinical_course/predicates.py::NAMED_CONDITIONS`,
+  Issue #4490), which `INDICATION_TOKENS` reads; all five may be named
+  in `devices.yaml` (see `docs/design-guides/condition-vocabulary-spec.md`).
 - Gate: ICU devices only when `record.icu_transferred` is true and the
   encounter's type is `EncounterType.INPATIENT`; catheters of an
   insertion procedure / order on any inpatient encounter.

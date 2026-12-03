@@ -315,6 +315,14 @@ When the kind's actions carry over to the discharge prescription (a drug continu
   patient-level names; `ARCHETYPE_RESERVED_CONDITIONS` as `planned`).
   `clinosim.modules.disease.severity` evaluates its modifiers through this
   module; the risk-factor registry reuses `PERSON_CONDITIONS`.
+- **Condition names evaluated by other modules**
+  ([`predicates.py`](predicates.py), Issue #4490): `NAMED_CONDITIONS` lists
+  the device placement criteria (`devices.yaml`, evaluated by `device`) and
+  the review-of-systems `contradicted_by` rules
+  (`hpi_pertinent_negatives.yaml`, evaluated by `document`) with their owner,
+  kind and file/key; their load checks read the names through
+  `named_conditions`. The rules of every condition vocabulary are
+  `docs/design-guides/condition-vocabulary-spec.md`.
 - **Load-time validators** (`validate_course_archetypes`,
   `validate_archetype_modifiers`, `validate_complication_risk_factors`,
   called from `clinosim/modules/disease/protocol.py`) fail loud when a
@@ -338,7 +346,7 @@ clinosim/modules/clinical_course/
   _archetype_modifiers.py            severity + age multiplier constants (Issue #637)
   _clinical_course_thresholds.py     residual threshold constants (Issue #637)
   complication_risk_conditions.py   complication risk-factor vocabulary + ComplicationContext (Issue #2093)
-  predicates.py                      named-predicate registry + comparison parser for condition vocabularies (Issue #4488)
+  predicates.py                      named-predicate registry + comparison parser for condition vocabularies (Issue #4488); names evaluated by device / document (Issue #4490)
   modifier_conditions.py             severity-modifier and archetype-modifier vocabularies on the registry (Issue #4489)
   complications.py       complication-event schema helpers (moved from simulator/, Issue #3991)
   complication_labels.py             complication_label: the display label of a complication token (Issue #3992)

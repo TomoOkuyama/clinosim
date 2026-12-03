@@ -101,9 +101,11 @@ from clinosim.modules.device.device_removal import (
   `hypoxia` (最悪 perfusion < 0.4 または oxygenation impairment ≥ 0.6)、
   `intubated` (encounter に `intubation` procedure がある)、
   `high_respiratory_demand` (respiratory fraction > 0.7)。`hypoxia` と
-  `high_respiratory_demand` は算出されるが現状どの yaml 条件も使わない
-  (`high_respiratory_demand` は `INDICATION_TOKENS` に無いため
-  `devices.yaml` ではスキーマが拒否する)。
+  `high_respiratory_demand` は算出され (配置理由に記録され) るが、現状
+  どの yaml 条件も使わない。token は条件名レジストリの device 配置の
+  項目 (`clinosim/modules/clinical_course/predicates.py::NAMED_CONDITIONS`、
+  Issue #4490) で、`INDICATION_TOKENS` はそこから読む。5 つとも
+  `devices.yaml` に書ける (`docs/design-guides/condition-vocabulary-spec.ja.md` 参照)。
 - Gate: ICU デバイスは `record.icu_transferred` が真かつ encounter type が
   `EncounterType.INPATIENT` の場合のみ。挿入 procedure / order のカテーテルは
   入院 encounter であれば対象。
