@@ -124,8 +124,7 @@ Issue #4005): `person_identity.load_name_data(country)`、
 `person_identity.DEVELOPMENTAL_STAGES` (就労年齢未満の小児の職業 slug)、
 `pediatric_anthropometry.load_anthropometric_reference`、
 `pediatric_anthropometry.pediatric_height_params` /
-`pediatric_bmi_params` / `pediatric_snapshot_profile` /
-`pediatric_upper_age` (成長曲線の accessor)、
+`pediatric_bmi_params` / `pediatric_snapshot_profile` (成長曲線の accessor)、
 `encounter_anthropometry.parse_encounter_datetime(raw)`。
 受胎の妊娠転帰 `_pregnancy.resolve_pregnancy_outcome(mother_id,
 mother_age, year)` はこの module の内部で、`pregnancy_outcome_seed(mother_id,

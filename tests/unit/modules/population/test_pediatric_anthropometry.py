@@ -9,8 +9,8 @@ stored weight land at ~75 kg — physically impossible. The audit of
 the p=10k cohort flagged POP-000453 (4-year-old) with ``height_cm=169.2
 weight_kg=98.0 bmi=34.2`` as the surfaced symptom.
 
-Fix: for ``age < adult_path_min_age_years`` (18, from
-``modules/population/reference_data/anthropometric_reference.yaml``) sample BMI and height
+Fix: for ``age`` below the pediatric cut-off (18, from
+``clinosim/config/pediatric_cutoff.yaml``) sample BMI and height
 from the per-age growth-chart medians (CDC / MHLW) instead of the
 adult distribution. The number of ``rng.normal`` draws is unchanged
 (one BMI draw in population/engine.py + one height draw in
@@ -29,7 +29,6 @@ from clinosim.modules.population.engine import _load_demographics, generate_popu
 from clinosim.modules.population.pediatric_anthropometry import (
     pediatric_bmi_params,
     pediatric_height_params,
-    pediatric_upper_age,
 )
 from clinosim.types.population import PersonRecord
 
@@ -57,10 +56,6 @@ def _activate(age: int, sex: str, country: str, bmi_seed: float = 15.5) -> dict:
 # --------------------------------------------------------------------
 # Pediatric lookup helpers
 # --------------------------------------------------------------------
-
-
-def test_pediatric_upper_age_matches_yaml():
-    assert pediatric_upper_age() == 18
 
 
 @pytest.mark.parametrize(

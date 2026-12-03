@@ -140,8 +140,7 @@ Issue #4005): `person_identity.load_name_data(country)`,
 `person_identity.DEVELOPMENTAL_STAGES` (the occupation slugs of a child
 below working age), `pediatric_anthropometry.load_anthropometric_reference`,
 `pediatric_anthropometry.pediatric_height_params` /
-`pediatric_bmi_params` / `pediatric_snapshot_profile` /
-`pediatric_upper_age` (the growth-chart accessors) and
+`pediatric_bmi_params` / `pediatric_snapshot_profile` (the growth-chart accessors) and
 `encounter_anthropometry.parse_encounter_datetime(raw)`. The pregnancy
 outcome of a conception, `_pregnancy.resolve_pregnancy_outcome(mother_id,
 mother_age, year)`, is internal to the module: it is drawn from the

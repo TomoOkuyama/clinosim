@@ -140,16 +140,16 @@ skip_conditions:
   # positive indications (ortho-surgery admission, ICU with
   # immobilization, Kawasaki disease workflow), so this rule is a
   # blanket age gate: skip DVT prophylaxis for anyone below
-  # `pediatric_age_ceiling`. A follow-up (see comment in
+  # the shared pediatric cut-off (`clinosim/config/pediatric_cutoff.yaml`, 18
+  # years). A follow-up (see comment in
   # `should_skip_dvt_prophylaxis`) can layer positive-indication
   # detection + weight-based dosing when the pediatric care module
   # (Issue #1137 architectural cluster) picks that up.
   pediatric_age_gate:
-    description: "Pediatric patient (age < pediatric_age_ceiling) without a positive VTE-prophylaxis indication. Skip the generic DVT rule; adult-flat 40 mg is unsafe and asthma / bronchiolitis / seizure admissions are not indications."
+    description: "Pediatric patient (below the shared pediatric cut-off, 18 years) without a positive VTE-prophylaxis indication. Skip the generic DVT rule; adult-flat 40 mg is unsafe and asthma / bronchiolitis / seizure admissions are not indications."
     # Issue #3082: the gate covers every minor (under 18). ACCP (Monagle et
     # al., "Antithrombotic therapy in neonates and children", CHEST
     # 2012;141(2 Suppl):e737S) and ASH 2018 pediatric VTE guidance (Monagle
     # et al., Blood Adv 2018;2:3292) give no recommendation for routine
     # pharmacologic prophylaxis of hospitalized children; it is reserved for
     # specific risk factors, which the simulator does not model.
-    pediatric_age_ceiling: 18

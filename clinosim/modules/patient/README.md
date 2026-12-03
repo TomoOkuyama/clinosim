@@ -184,8 +184,8 @@ The stroke-sequela stage tables other packages need (`I69_3_STAGES`, `I69_3_STAG
 - `pydantic` — `_StageSeverityConfig`.
 - `clinosim.modules.drug_safety` — also `SEVERITY_RANK`, `SafetySkipEntry`, `SafetyVerdict`, `drugs_yielding_to`, `limit_triple_antithrombotic` (lazy, in-function import).
 - `clinosim.modules.longitudinal` — also `MarkovSpec`, `load_attribute_specs` (lazy, in-function import).
-- `clinosim.modules.observation` — `PEDIATRIC_UPPER_AGE_MONTHS`, `pediatric_vital_range` (lazy, in-function import).
-- `clinosim.modules.population` — also `pediatric_height_params`, `pediatric_upper_age`.
+- `clinosim.modules.observation` — `pediatric_vital_range` (lazy, in-function import).
+- `clinosim.modules.population` — also `pediatric_height_params`.
 - `clinosim.modules.disease` — `discharge_holds.held_drug_keys` (lazy, in-function import; Issue #4288: the yearly profile leaves out the drugs an open hold covers).
 
 ## Constants and configuration

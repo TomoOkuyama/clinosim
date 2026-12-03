@@ -13,7 +13,7 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
-from clinosim.age_bands import age_in_years
+from clinosim.age_bands import age_in_years, pediatric_upper_age_years
 from clinosim.codes.drugs import drug_classes
 from clinosim.datafiles import load_data_yaml
 from clinosim.fired_counters import count
@@ -36,7 +36,6 @@ class _SkipRule(BaseModel):
     drug_classes: list[str] = Field(default_factory=list)
     infusion_drug_classes: list[str] = Field(default_factory=list)
     icd_prefixes: list[str] = Field(default_factory=list)
-    pediatric_age_ceiling: int | None = Field(default=None, ge=0)
 
     @field_validator("drug_classes", "infusion_drug_classes")
     @classmethod
@@ -209,13 +208,11 @@ def should_skip_dvt_prophylaxis(
     # Rule 0 (Issue #1276): pediatric age gate. AAP / CHEST 2019
     # pediatric VTE prophylaxis guidelines do not recommend routine
     # prophylaxis for the "any adult inpatient ≥ 48 h LOS" trigger
-    # this rule set applies. Skip below `pediatric_age_ceiling`
-    # (18, Issue #3082). A follow-up in the pediatric care module (Issue
+    # this rule set applies. Skip below the shared pediatric cut-off
+    # (`pediatric_upper_age_years`, 18, Issue #3082). A follow-up in the pediatric care module (Issue
     # #1137) can layer positive-indication detection (ortho surgery,
     # ICU immobilization, Kawasaki disease) + weight-based dosing.
-    peds_rule = conditions.get("pediatric_age_gate", {}) or {}
-    peds_ceiling = peds_rule.get("pediatric_age_ceiling")
-    if peds_ceiling is not None:
+    if conditions.get("pediatric_age_gate"):
         pat_age = getattr(patient, "age", None)
         if pat_age is None:
             # Derive from date_of_birth against admission_datetime.
@@ -228,7 +225,7 @@ def should_skip_dvt_prophylaxis(
                     pat_age = age_in_years(dob_dt, adm_date)
                 except (TypeError, ValueError):
                     pat_age = None
-        if isinstance(pat_age, int) and pat_age < int(peds_ceiling):
+        if isinstance(pat_age, int) and pat_age < pediatric_upper_age_years():
             return True, "pediatric_age_gate"
 
     # Rule 1: therapeutic anticoagulant on board, decided by drug class

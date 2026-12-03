@@ -21,7 +21,7 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-from clinosim.age_bands import find_age_band, parse_age_band
+from clinosim.age_bands import find_age_band, parse_age_band, pediatric_upper_age_months
 from clinosim.codes.drugs import medication_matches
 from clinosim.countries import country_code
 from clinosim.datafiles import load_validated_yaml
@@ -704,14 +704,14 @@ def _pregnancy_values(ctx: Any, values: dict[str, Any], kind: str) -> None:
 
 
 def _is_child_visit(ctx: Any) -> bool:
-    from clinosim.modules.observation.pediatric_ranges import PEDIATRIC_UPPER_AGE_MONTHS, age_in_completed_months
+    from clinosim.modules.observation.pediatric_ranges import age_in_completed_months
 
     if ctx.patient is None or ctx.encounter is None:
         return False
     months = age_in_completed_months(
         _o(ctx.patient, "date_of_birth", None), _o(ctx.encounter, "admission_datetime", None)
     )
-    return months is not None and months < PEDIATRIC_UPPER_AGE_MONTHS
+    return months is not None and months < pediatric_upper_age_months()
 
 
 def _visit_age_months(ctx: Any) -> int | None:

@@ -40,6 +40,7 @@ Python API はありません。`__init__.py` は意図的に空。consumer は
 - `llm_service*.yaml` — `clinosim.simulator.cli_narrate` (または
   `--llm-config` の明示パス)。
 - `determinism.yaml` — `clinosim.determinism`。
+- `pediatric_cutoff.yaml` — `clinosim.age_bands.pediatric_upper_age_years`。
 
 ## 決定性
 
@@ -115,6 +116,7 @@ clinosim/config/
   __init__.py                   (意図的に空)
   determinism.yaml              超越関数精度 (mpmath prec) と RNG proxy
                                 の設定 (詳細は clinosim/determinism.py)
+  pediatric_cutoff.yaml         小児の上限年齢の唯一の値 (18 歳)
   hospital_operations.yaml      デフォルト 50 床コミュニティ病院
   hospital_small.yaml           10 床クリニック
   hospital_large.yaml           200 床地域病院

@@ -159,7 +159,7 @@ across runs.
   denominator, female factor, creatinine unit)
 - `skip_conditions` block: 5 rules (therapeutic AC / active bleed /
   perinatal delivery / active DVT-PE treatment / pediatric age gate)
-  with drug needles, ICD prefixes, or `pediatric_age_ceiling` (18).
+  with drug needles, ICD prefixes, or (the pediatric age gate) the shared pediatric cut-off (`age_bands.pediatric_upper_age_years`, 18).
   The drug_safety pair check is code-only (no yaml block).
 
 Schema-level guidance: every skip condition MUST document its clinical

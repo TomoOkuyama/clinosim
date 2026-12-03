@@ -1,0 +1,21 @@
+metadata:
+  kind: reference
+  name: pediatric_cutoff
+  source: clinosim
+
+# The one pediatric cut-off: a patient is a child strictly below this age in
+# completed years (the child's last year is 17) and an adult from it on.
+# Read through `clinosim.age_bands.pediatric_upper_age_years()` /
+# `pediatric_upper_age_months()` by every clinical "is a child" decision:
+# the paediatric reference ranges, the weight-based dose rewrite, the
+# paediatric growth-chart sampling and its FHIR-emit boundary, the paediatric
+# VTE-prophylaxis gate, the baseline SpO2 draw, the well-child and vaccine
+# visit reasons, the childhood immunization enricher and the adult-only
+# BMI-weighted OSA enricher. The growth tables
+# (`population/reference_data/anthropometric_reference.yaml`) must cover
+# every age below it; the loader checks that against this value.
+#
+# Legal adulthood (`LEGAL_ADULT_AGE`, 20) and the other ages near 18 (marital
+# status, insurance subscriber, allergy epidemiology, per-schedule bands) are
+# separate concepts and are not read from here.
+pediatric_upper_age_years: 18

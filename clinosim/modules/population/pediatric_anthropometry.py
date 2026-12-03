@@ -27,16 +27,16 @@ from typing import Any
 
 from pydantic import BaseModel, ConfigDict, Field, StrictFloat, StrictInt, model_validator
 
+from clinosim.age_bands import pediatric_upper_age_years
 from clinosim.countries import country_code as _country_code
 from clinosim.country_profile import supported_countries
 from clinosim.datafiles import load_validated_yaml
 
 _REFERENCE_PATH = Path(__file__).resolve().parent / "reference_data" / "anthropometric_reference.yaml"
 
-# Age gate: strictly below ``PEDIATRIC_UPPER_AGE_EXCLUSIVE`` → pediatric
-# branch. Set to ``adult_path_min_age_years`` in the yaml (default 18) so
-# the Layer-1/2 sampling boundary matches the FHIR-emit boundary.
-_DEFAULT_PEDIATRIC_UPPER_AGE = 18
+# Age gate: strictly below ``clinosim.age_bands.pediatric_upper_age_years()``
+# → pediatric branch, the same value the FHIR-emit boundary reads, so the
+# Layer-1/2 sampling boundary matches it.
 
 # Fallback SDs when the yaml carries no explicit ``pediatric_sampling``
 # section. Chosen conservatively (height ±3 cm, BMI ±1.0) to produce
@@ -124,7 +124,6 @@ class _AnthropometricReference(BaseModel):
     pediatric_growth_infant: _BySex  # keyed by age in months
     pediatric_growth: dict[str, _BySex]  # country -> keyed by age in years
     head_circumference_max_age_years: StrictInt = Field(ge=0)
-    adult_path_min_age_years: StrictInt = Field(gt=0)
     pediatric_sampling: _Sampling
 
     @model_validator(mode="after")
@@ -134,7 +133,7 @@ class _AnthropometricReference(BaseModel):
                 f"pediatric_growth countries must be the supported countries {list(supported_countries())}, "
                 f"got {sorted(self.pediatric_growth)}"
             )
-        ages = set(range(self.adult_path_min_age_years))
+        ages = set(range(pediatric_upper_age_years()))
         c = self.clamps
         tables = [(f"pediatric_growth.{k}", v, True) for k, v in self.pediatric_growth.items()]
         tables.append(("pediatric_growth_infant", self.pediatric_growth_infant, False))
@@ -167,13 +166,6 @@ def load_anthropometric_reference() -> dict[str, Any]:
 
 def _load_reference() -> dict[str, Any]:
     return load_anthropometric_reference()
-
-
-def pediatric_upper_age() -> int:
-    """Inclusive-lower-bound age at which the adult-sampling path takes
-    over. Below this age the pediatric growth-chart medians apply."""
-    ref = _load_reference()
-    return int(ref.get("adult_path_min_age_years", _DEFAULT_PEDIATRIC_UPPER_AGE))
 
 
 def _lookup_median(country: str, sex: str, age_years: int) -> dict[str, float] | None:

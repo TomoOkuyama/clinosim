@@ -415,9 +415,9 @@ from clinosim.modules.order.stop_marker import (
   the drug (`home_dose: resume`). No random draw.
 - **Pediatric dosing** ([`reference_data/pediatric_dosing.yaml`](reference_data/pediatric_dosing.yaml),
   read by `pediatric_dose.py`, validated by `PediatricDosingFile`,
-  `extra="forbid"`): `adult_age_years` plus per-drug `mg_per_kg`,
+  `extra="forbid"`): per-drug `mg_per_kg`,
   `max_mg`, `min_age_months`. An ED order for a listed drug given to a
-  patient under `adult_age_years` is re-dosed from the weight, and not
+  patient below the pediatric cut-off (`age_bands.pediatric_upper_age_years`, 18) is re-dosed from the weight, and not
   given below its minimum age. `withheld_below_age_months` (Issue #3829)
   lists drugs with no pediatric dose (cyclobenzaprine, butylscopolamine):
   they are not given below the age. A combination strength written

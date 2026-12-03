@@ -25,12 +25,11 @@ from typing import Any
 
 from pydantic import BaseModel, ConfigDict, field_validator, model_validator
 
-from clinosim.age_bands import find_age_band, parse_closed_age_band
+from clinosim.age_bands import find_age_band, parse_closed_age_band, pediatric_upper_age_months
 from clinosim.datafiles import load_validated_yaml
 from clinosim.locale.i18n import t
 
 __all__ = [
-    "PEDIATRIC_UPPER_AGE_MONTHS",
     "PEDIATRIC_VITAL_SIGNS",
     "PediatricVitalRange",
     "age_in_completed_months",
@@ -51,9 +50,6 @@ PEDIATRIC_VITAL_SIGNS: tuple[str, ...] = ("heart_rate", "respiratory_rate", "sys
 """The vital signs the YAML may band (``vs`` dict / BaselineVitals field names)."""
 
 _MONTHS_PER_YEAR = 12
-
-PEDIATRIC_UPPER_AGE_MONTHS: int = 18 * _MONTHS_PER_YEAR
-"""A patient is a child below 18 years (the upper end of the YAML's bands)."""
 
 
 class _VitalBand(BaseModel):
@@ -263,7 +259,7 @@ def pediatric_vital_max(vital: str, age_months: int | None) -> float | None:
 def age_independent_vital_range_text(vital: str, age_months: int | None, lang: str) -> str | None:
     """``referenceRange.text`` "Normal range for all ages" for a child's vital
     sign whose range does not depend on age (temperature, SpO2), else ``None``."""
-    if age_months is None or age_months >= PEDIATRIC_UPPER_AGE_MONTHS:
+    if age_months is None or age_months >= pediatric_upper_age_months():
         return None
     if vital not in (_table().get("age_independent_vital_signs") or ()):
         return None

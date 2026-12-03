@@ -12,7 +12,7 @@ from datetime import date
 import numpy as np
 
 from clinosim import determinism
-from clinosim.age_bands import parse_closed_age_band
+from clinosim.age_bands import parse_closed_age_band, pediatric_upper_age_years
 from clinosim.fired_counters import count
 from clinosim.modules._shared import normalize_probabilities, random_day_of_month
 from clinosim.modules.disease.protocol import load_disease_protocol
@@ -149,9 +149,6 @@ from clinosim.modules.population._pregnancy import (
 )
 from clinosim.modules.population.pediatric_anthropometry import (
     pediatric_bmi_params as _peds_bmi_params,
-)
-from clinosim.modules.population.pediatric_anthropometry import (
-    pediatric_upper_age as _peds_upper_age,
 )
 from clinosim.modules.population.person_identity import (
     _generate_household_address as _generate_household_address,
@@ -324,14 +321,14 @@ def _sample_bmi(src: _PopulationSources, age: int, sex: str, rng: np.random.Gene
     ht_cfg = phys.get("height_cm") or {}
     sex_key = "male" if sex == "M" else "female"
 
-    # Pediatric branch (age < adult_path_min_age_years): sample
+    # Pediatric branch (age below the pediatric cut-off): sample
     # BMI from the growth-chart median at this age / sex instead
     # of the adult-only distribution. Pre-fix a 4-year-old would
     # inherit the adult mean (~26) and the activator then paired
     # it with an adult height, giving a stored weight ~75 kg —
     # physically impossible. One rng.normal draw either way, so
     # the master-stream shape is preserved.
-    peds_bmi = _peds_bmi_params(src.country, sex, age) if age < _peds_upper_age() else None
+    peds_bmi = _peds_bmi_params(src.country, sex, age) if age < pediatric_upper_age_years() else None
     if peds_bmi is not None:
         count("anthropometry.pediatric.bmi_params")
         bmi_mean = peds_bmi["mean"]

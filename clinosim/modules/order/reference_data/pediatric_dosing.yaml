@@ -1,4 +1,5 @@
-# Weight-based single doses for patients under 18 (Issue #2857).
+# Weight-based single doses for patients below the pediatric cut-off (Issue
+# #2857; `clinosim/config/pediatric_cutoff.yaml`, 18 years).
 #
 # ED in-department doses and ED take-home prescriptions written with an adult
 # fixed strength ("Acetaminophen 500mg") are re-dosed for a child from the
@@ -30,8 +31,6 @@ metadata:
   kind: reference
   name: pediatric_dosing
   source: clinosim
-
-adult_age_years: 18
 
 drugs:
   acetaminophen: {mg_per_kg: 15, max_mg: 1000, min_age_months: 0}

@@ -78,6 +78,7 @@ from __future__ import annotations
 
 from typing import Any
 
+from clinosim.age_bands import pediatric_upper_age_years
 from clinosim.codes.valuesets import concept_group, has_icd_prefix, iter_chronic_codes
 from clinosim.determinism import sha_bernoulli
 from clinosim.modules.population import (
@@ -412,11 +413,11 @@ def g47_30_osa_enricher(ctx: Any) -> None:
         # higher BMI tiers). The audit found 335 / 2553 pediatric
         # patients (13%, ~6-20× the US pediatric ICD-coded reference)
         # because this enricher applied the adult BMI-weighted
-        # Bernoulli to anyone regardless of age. Gating by age ≥ 18
+        # Bernoulli to anyone regardless of age. Gating by age ≥ the pediatric cut-off (18)
         # keeps the adult cohort unchanged while removing the
         # inappropriate pediatric assignment.
         age = int(getattr(person, "age", 0) or 0)
-        if age < 18:
+        if age < pediatric_upper_age_years():
             continue
         bmi = float(getattr(person, "bmi", 0.0) or 0.0)
         sex = str(getattr(person, "sex", "") or "")

@@ -2,7 +2,7 @@
 
 Protocols write adult fixed strengths ("Acetaminophen 500mg"), fixed fluid
 boluses ("IV normal saline 1000mL") and adult maintenance rates ("NS 80-125
-mL/h"). For a patient under ``adult_age_years`` (``pediatric_dosing.yaml``):
+mL/h"). For a patient below the pediatric cut-off (``clinosim.age_bands.pediatric_upper_age_years``):
 
 - ED orders and take-home prescriptions (``pediatric_order_name``): a listed
   drug is re-dosed from the weight and not given below its minimum age; a
@@ -26,6 +26,7 @@ from typing import Any, NamedTuple
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
+from clinosim.age_bands import pediatric_upper_age_months
 from clinosim.codes.drugs import drug_key
 from clinosim.countries import country_code
 from clinosim.datafiles import load_validated_yaml
@@ -72,7 +73,6 @@ class PediatricDosingFile(BaseModel):
     """Shape of ``pediatric_dosing.yaml``."""
 
     model_config = ConfigDict(extra="forbid")
-    adult_age_years: int = Field(gt=0)
     drugs: dict[str, _PediatricDose]
     fluids: dict[str, _PediatricFluid] = Field(default_factory=dict)
     # Drug -> age in months below which it is not given; for a drug with no
@@ -182,7 +182,7 @@ def pediatric_order_name(
     ``country_overrides`` rule replaces the shared one (Issue #3012); a
     neonate ``age_days`` old gets the drug's neonatal band (Issue #3063)."""
     table = _table()
-    if age_months >= int(table["adult_age_years"]) * 12:
+    if age_months >= pediatric_upper_age_months():
         return name
     key = drug_key(name)
     fluid = (table.get("fluids") or {}).get(key)
@@ -200,11 +200,6 @@ def pediatric_order_name(
     start, end, first, second, _ = span
     mg = float(_rounded(min(float(rule["mg_per_kg"]) * float(weight_kg), float(rule["max_mg"]))))
     return name[:start] + _strength_text(mg, first, second) + name[end:]
-
-
-def pediatric_adult_age_months() -> int:
-    """Age in months from which the adult (written) doses apply."""
-    return int(_table()["adult_age_years"]) * 12
 
 
 def maintenance_fluid_ml_per_h(weight_kg: float) -> int:
@@ -227,9 +222,8 @@ def _child_mg(
     """A child's dose (mg) of drug ``key`` written as ``written_mg`` for an
     adult, or None when it is not re-dosed (adult, unlisted drug, no weight).
     Never more than the written dose."""
-    table = _table()
     rule = _drug_rule(key, country, age_days)
-    if rule is None or age_months >= int(table["adult_age_years"]) * 12 or not weight_kg or weight_kg <= 0:
+    if rule is None or age_months >= pediatric_upper_age_months() or not weight_kg or weight_kg <= 0:
         return None
     mg = min(float(rule["mg_per_kg"]) * float(weight_kg), float(rule["max_mg"]), written_mg)
     return float(_rounded(mg))
@@ -268,7 +262,7 @@ def redose_order_for_child(
     old gets the drug's neonatal band and its dosing interval (Issue #3063).
     Idempotent; adults, unlisted drugs and per-kg orders are unchanged."""
     table = _table()
-    if age_months >= int(table["adult_age_years"]) * 12 or not weight_kg or weight_kg <= 0:
+    if age_months >= pediatric_upper_age_months() or not weight_kg or weight_kg <= 0:
         return
     if order.dose_quantity is None:
         return
@@ -326,7 +320,7 @@ def child_dosing(
 
     dob = getattr(patient, "date_of_birth", None)
     months = age_in_completed_months(dob, admission_time)
-    if dob is None or months is None or months >= pediatric_adult_age_months():
+    if dob is None or months is None or months >= pediatric_upper_age_months():
         return None
     age_days = (admission_time.date() - dob).days
     count("order.child_dosing.minor")

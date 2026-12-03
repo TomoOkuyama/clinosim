@@ -8,7 +8,7 @@ emits these values, and weight-based dosing reads the same weight
 
 ## Value derivation
 
-- **Adults (age >= 18)** — height is fixed per patient
+- **Adults (age at or above the pediatric cut-off, 18)** — height is fixed per patient
   (``height_cm``, set at Layer-1 population sampling from
   country-specific means in ``locale/{us,jp}/demographics.yaml``
   ``physiology:``). Weight is the profile ``weight_kg`` plus a
@@ -16,7 +16,7 @@ emits these values, and weight-based dosing reads the same weight
   BMI-grade boundaries). BMI is computed from the height and weight so
   the triple is internally consistent.
 
-- **Pediatric (age < 18)** — each child keeps a stable growth
+- **Pediatric (age below the pediatric cut-off, 18)** — each child keeps a stable growth
   percentile (Issue #2876): one z-score per measure, drawn once per
   patient, scales the per-sex growth-chart median
   (``reference_data/anthropometric_reference.yaml``; WHO infant table,
@@ -48,7 +48,7 @@ from datetime import date, datetime
 from functools import lru_cache
 from typing import Any
 
-from clinosim.age_bands import age_in_years
+from clinosim.age_bands import age_in_years, pediatric_upper_age_years
 from clinosim.countries import country_code as _country_code
 from clinosim.determinism import sha_normal
 from clinosim.modules._shared import get_attr_or_key
@@ -243,7 +243,7 @@ def _derive_anthropometrics(
     clamps = ref.get("clamps") or {}
     noise = ref.get("per_encounter_noise") or {}
     hc_max_age = int(ref.get("head_circumference_max_age_years", 3))
-    adult_min = int(ref.get("adult_path_min_age_years", 18))
+    adult_min = pediatric_upper_age_years()
 
     patient_id = str(patient_data.get("patient_id", "") or "")
     sex = str(patient_data.get("sex", "") or "M")
@@ -364,7 +364,7 @@ def child_encounter_body(
     keeps the profile body."""
     data = {k: get_attr_or_key(patient, k, None) for k in _PATIENT_FIELDS}
     age_years, age_months = age_at_measurement(data, encounter_datetime)
-    if age_months is None or age_years >= int(_load_reference().get("adult_path_min_age_years", 18)):
+    if age_months is None or age_years >= pediatric_upper_age_years():
         return None
     values = _derive_anthropometrics(data, str(encounter_id or ""), age_years, country, age_months)
     return (values["height_cm"], values["weight_kg"])
@@ -380,7 +380,7 @@ def growth_percentiles(patient: Any, encounter_id: str, encounter_datetime: Any,
     data = {k: get_attr_or_key(patient, k, None) for k in _PATIENT_FIELDS}
     age_years, age_months = age_at_measurement(data, encounter_datetime)
     ref = _load_reference()
-    if age_months is None or age_years >= int(ref.get("adult_path_min_age_years", 18)):
+    if age_months is None or age_years >= pediatric_upper_age_years():
         return {}
     values = _derive_anthropometrics(data, str(encounter_id or ""), age_years, country, age_months)
     variation = ref.get("pediatric_growth_variation") or {}
