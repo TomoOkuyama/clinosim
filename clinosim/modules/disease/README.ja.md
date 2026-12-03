@@ -74,7 +74,10 @@ slice list):
   `archetype_modifiers` / `course_archetypes` / 合併症 risk-factor 語彙
   (`clinosim.modules.clinical_course.engine` の validator)、
   `initial_state_impact` / `complications` の未知 state-var key
-  (`clinosim.modules.physiology.engine` の validator) でも fail-loud。
+  (`clinosim.modules.physiology.engine` の validator) でも fail-loud。最後に、
+  入れ子になった protocol block を `protocol_blocks.py` のモデルで検証する
+  (`validate_blocks`、設計 6.5 節)。どの深さでも未知のキーや誤った型は
+  ファイル名とキーパスを示して失敗し、protocol は block を書かれた dict のまま保持する。
 - **Out of scope**: シミュレーション時に protocol を読む
   physiology-state 更新ロジック
   ([`clinosim.modules.physiology`](../physiology/README.ja.md))、
@@ -260,6 +263,7 @@ clinosim/modules/disease/
   __init__.py                     空
   protocol.py                     DiseaseProtocol + child model + loader + 薬剤 validator
   severity.py                     重症度 category / range / sampler / modifier 評価
+  protocol_blocks.py              入れ子の protocol block の型付きモデル、読み込み時に検証 (validate_blocks、Issue #4491-#4495)
   acuity.py                       EMERGENCY_PRIORITY / CRITICAL_MONITORING 集合 (neuro-LOC 集合は observation.avpu._NEURO_DISEASES)
   localization.py                 国 → YAML key + chief complaint + 部門 + target_los
   discharge_holds.py              退院時保留の薬のキー + 保留で退院処方から外れた在宅薬 (Issue #4243) + 保留した薬の再開規則 (Issue #4288)

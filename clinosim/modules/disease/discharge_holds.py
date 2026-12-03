@@ -21,7 +21,7 @@ from typing import Any
 from clinosim.codes.drugs import drug_key
 from clinosim.codes.valuesets import concept_group, iter_chronic_codes
 from clinosim.modules._shared import get_attr_or_key as _o
-from clinosim.modules.disease.protocol import HoldResumeSpec, MedicationHoldSpec
+from clinosim.modules.disease.protocol_blocks import HoldResumeSpec, MedicationHoldSpec
 
 
 def discharge_hold_drug_keys(protocol: Any) -> frozenset[str]:

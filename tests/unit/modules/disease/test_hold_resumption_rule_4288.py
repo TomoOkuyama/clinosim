@@ -21,7 +21,8 @@ import pytest
 from pydantic import ValidationError
 
 from clinosim.modules.disease.discharge_holds import hold_resume_rule, resumption_due
-from clinosim.modules.disease.protocol import MedicationHoldSpec, load_all_disease_protocols, load_disease_protocol
+from clinosim.modules.disease.protocol import load_all_disease_protocols, load_disease_protocol
+from clinosim.modules.disease.protocol_blocks import MedicationHoldSpec
 from clinosim.types.patient import ChronicCondition, HeldMedication, HomeMedication
 
 pytestmark = pytest.mark.unit

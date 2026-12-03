@@ -300,6 +300,20 @@ _.probability_given_parent  # ComplicationEntry field (validated yaml key, read 
 _.sustained_state  # ComplicationEntry field (validated yaml key, read by key, #4138)
 _.monitoring_labs  # ComplicationEntry field (validated yaml key, read by key, #4138)
 
+# ----- clinosim/modules/disease/protocol_blocks.py (Pydantic, Issues #4491-#4495) -----
+# Validated disease-protocol block keys; the protocol keeps the YAML dicts and consumers read them by key.
+_.discharge_refinements  # IcdCodesBlock field (validated yaml key, read by key, #4491)
+_.sample_variants  # IcdCodesBlock field (validated yaml key, read by key, #4491)
+_.in_hospital_mortality  # OutcomeBenchmarks field (validated yaml key, read by key, #4491)
+_.thirty_day_readmission  # OutcomeBenchmarks field (validated yaml key, read by key, #4491)
+_.mean_hours  # TimeToSurgery field (validated yaml key, read by key, #4491)
+_.sd_hours  # TimeToSurgery field (validated yaml key, read by key, #4491)
+_.procedure_mapping_key  # ProcedureOverride field (validated yaml key, read by key, #4491)
+_.typical_duration_minutes  # ProcedureOverride field (validated yaml key, read by key, #4491)
+_.postoperative_pain_level  # ProcedureOverride field (validated yaml key, read by key, #4491)
+_.time_to_surgery  # ProcedureOverride field (validated yaml key, read by key, #4491)
+_.by_diagnosis  # ProcedureBlock field (validated yaml key, read by key, #4491)
+
 # ----- clinosim/modules/triage/engine.py (Pydantic BaseModel, Issue #2564) -----
 # Schema fields of the YAML validation model; callers read the raw dict.
 _.triage_systems  # triage/engine.py TriageProtocols
