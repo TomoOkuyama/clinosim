@@ -68,7 +68,9 @@ def _admit(patient, country: str, *specs: dict) -> list[Order]:
     gated = apply_drug_safety_gate_to_admission_orders(
         [*admission, *home], patient, _ENC, _ADMIT, "PR-1", country=country
     )
-    return reconcile_home_and_admission_orders(gated, {o.order_id for o in home}, country)
+    return reconcile_home_and_admission_orders(
+        gated, {o.order_id for o in home}, country, patient=patient, admission_time=_ADMIT
+    )
 
 
 def _names(orders: list[Order]) -> list[str]:
