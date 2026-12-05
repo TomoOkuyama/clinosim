@@ -282,22 +282,29 @@ def test_multi_event_takes_max_not_sum():
 
 
 @pytest.mark.integration
-def test_state_history_index_is_post_day_state():
-    """day_index N uses state_history[N+1] = post-day-N state."""
+def test_the_lift_reads_the_state_at_the_draw_time():
+    """Issue #4546: a day-N result reads the state at its draw time between
+    state_history[N] (start of day N) and state_history[N + 1] (end of day N),
+    and CRP reads it 24 hours before the draw, as the daily loop derives them."""
     admission = datetime(2026, 1, 8, 0)
-    # admission infl = 0.0, day-0 post = 0.4, day-1 post = 0.6, day-2 post = 0.8
+    # start of day 0 = 0.0, day 1 = 0.4, day 2 = 0.6, day 3 = 0.8
     state_history = [PhysiologicalState(inflammation_level=v) for v in (0.0, 0.4, 0.6, 0.8, 0.8, 0.8)]
-    # day 2 obs → state_history[3] = 0.8 should be used
-    obs, order = _ordered_obs("CRP", datetime(2026, 1, 10, 8), 0.3 + 400 * 0.8**3)
+    # Drawn 06:30 on day 2; CRP reads 06:30 on day 1: 6.5 / 24 of the way from 0.4 to 0.6.
+    infl = 0.4 + 0.2 * 6.5 / 24
+    obs, order = _ordered_obs("CRP", datetime(2026, 1, 10, 8), 0.3 + 400 * infl**3)
     record = _record(
         [_hai_event(onset_date="2026-01-08")],
         [obs],
         [order],
     )
+    before = obs.value
     apply_hai_lab_lift(record, _encounter(), state_history, admission, country="US")
-    # Lift on infl=0.8 with 0.35 lift → eff_infl=1.0 → CRP = 0.3 + 400 = 400.3
-    # delta = 400 * (1.0^3 - 0.8^3) = 400 * 0.488 = 195.2
-    assert obs.value == pytest.approx(0.3 + 400 * 0.8**3 + 195.2, abs=1.0)
+    ramp_peak_days, lift_table = load_hai_lab_lift_config()
+    lift = lift_table["clabsi"] * min(1.0, 2 / ramp_peak_days)
+    expected = 400.0 * (min(1.0, infl + lift) ** 3 - infl**3)
+    assert obs.value == pytest.approx(before + expected, abs=1.0)
+    # Not the end-of-day-2 state (0.8) the lift read before.
+    assert expected != pytest.approx(400.0 * (min(1.0, 0.8 + lift) ** 3 - 0.8**3), abs=1.0)
 
 
 @pytest.mark.integration

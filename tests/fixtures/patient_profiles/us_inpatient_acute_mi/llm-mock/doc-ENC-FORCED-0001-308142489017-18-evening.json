@@ -1,0 +1,33 @@
+{
+  "document_id": "doc-ENC-FORCED-0001-308142489017-18-evening",
+  "encounter_id": "ENC-FORCED-0001-308142489017",
+  "narrative": {
+    "facts_used": [
+      "ctx.shift",
+      "ctx.author_practitioner_id",
+      "ctx.vitals.shift",
+      "ctx.icu_transferred_day",
+      "ctx.vitals.shift.pain",
+      "ctx.vitals.shift.fever",
+      "ctx.vitals.shift.desaturation",
+      "ctx.vitals.shift.consciousness",
+      "ctx.medications.shift.not_given",
+      "ctx.intake_output_records.previous_day",
+      "ctx.devices.shift",
+      "ctx.orders.diet.shift",
+      "ctx.adl_assessments.shift",
+      "ctx.medications.today",
+      "ctx.day_index"
+    ],
+    "generated_at": "2024-06-18T00:00:00Z",
+    "generator": "llm-mock",
+    "generator_metadata": {
+      "day_index": 2,
+      "generator": "template",
+      "lang": "en",
+      "shift": "evening"
+    },
+    "sections": {},
+    "text": "[Nursing Shift Note - evening shift] Day 3\nRecorded by: Clara Pittman\nPatient status: BP 103/68, HR 115, SpO2 98%, T 37.3°C; nasal cannula 1 L/min.\nMeds administered: Heparin, Nitroglycerin.\nIn the ICU (transferred on hospital day 1).\nchest pain reported, NRS peak 5, latest 0.\nFever 38.4°C; observation continued.\nSpO2 fell to 93% at 21:52; managed on nasal cannula 1 L/min.\nTransient decrease in level of consciousness (AVPU P); alert (AVPU A) at the last check.\nTicagrelor oral dose held: nil by mouth, level of consciousness reduced (oral dose held).\nPrevious day (6/16) fluid balance: intake 939 mL, output 916 mL (urine 162 mL), net +23 mL.\nIndwelling urinary catheter in place; securement, urine flow and character observation continued.\nCentral venous catheter in place; insertion site and securement observation continued.\nOxygen: nasal cannula 1 L/min; device fit and observation continued.\nNPO, nothing by mouth.\nADL: Barthel Index 45/100 (moderate assistance); mobility uses a wheelchair, toileting needs partial help. Assistance provided as needed."
+  }
+}

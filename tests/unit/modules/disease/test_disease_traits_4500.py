@@ -2,9 +2,9 @@
 
 The COPD SpO2 target and the DKA admission labs were branches on one disease id
 (``critical_care/oxygen_therapy.py`` three times, ``simulator/daily_loop.py``
-once). They are now the traits ``oxygen_target: hypercapnic_risk`` and
-``admission_labs_from_pre_update_state``, set by ``copd_exacerbation.yaml`` and
-``diabetic_ketoacidosis.yaml`` only.
+once). The oxygen target is the trait ``oxygen_target: hypercapnic_risk``, set
+by ``copd_exacerbation.yaml`` only. The DKA admission-lab trait was removed by
+Issue #4546: every lab reads the state at its own draw time.
 """
 
 from __future__ import annotations
@@ -34,9 +34,12 @@ def test_only_copd_has_the_hypercapnic_oxygen_target() -> None:
     assert hypercapnic == {"copd_exacerbation"}
 
 
-def test_only_dka_takes_admission_labs_from_the_pre_update_state() -> None:
-    pre_update = {d for d in known_disease_ids() if traits_of(d).admission_labs_from_pre_update_state}
-    assert pre_update == {"diabetic_ketoacidosis"}
+def test_the_day0_lab_trait_is_gone() -> None:
+    """Issue #4546: every lab reads the state at its draw time, so the DKA-only
+    ``admission_labs_from_pre_update_state`` trait is no longer a trait."""
+    assert "admission_labs_from_pre_update_state" not in DiseaseTraits.model_fields
+    with pytest.raises(ValueError):
+        DiseaseTraits(admission_labs_from_pre_update_state=True)  # type: ignore[call-arg]
 
 
 def test_a_hypercapnic_protocol_gets_the_88_target_and_the_94_cap(monkeypatch: pytest.MonkeyPatch) -> None:

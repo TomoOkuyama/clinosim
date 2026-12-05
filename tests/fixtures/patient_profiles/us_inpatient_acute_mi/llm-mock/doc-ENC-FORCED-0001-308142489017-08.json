@@ -3,35 +3,48 @@
   "encounter_id": "ENC-FORCED-0001-308142489017",
   "narrative": {
     "facts_used": [
-      "ctx.encounter.chief_complaint",
-      "ctx.medications",
-      "ctx.procedures",
-      "ctx.icu_discharge_day",
-      "ctx.lab_results",
-      "ctx.discharge_medications",
-      "ctx.vitals",
-      "ctx.encounter.discharge_disposition",
-      "ctx.los_days",
-      "ctx.diagnoses",
-      "ctx.discharge_medications",
-      "discharge_instructions.baseline",
-      "discharge_instructions.disease_specific.acute_mi",
-      "discharge_instructions.follow_up"
+      "composed:progress_note_soap_en",
+      "ctx.progress_subjective.state_composed.en",
+      "ctx.vitals[day_6].en",
+      "ctx.progress_assessment.state_composed.en",
+      "ctx.progress_plan.state_composed.en",
+      "ctx.day_index",
+      "ctx.clinical_course_archetype"
     ],
-    "generated_at": "2024-06-21T09:16:00Z",
+    "generated_at": "2024-06-21T04:16:00Z",
     "generator": "llm-mock",
     "generator_metadata": {
+      "day_index": 6,
       "generator": "llm",
-      "lang": "en"
+      "lang": "en",
+      "raw_text_rejoin": {
+        "order": [
+          [
+            "S:",
+            "subjective"
+          ],
+          [
+            "O:",
+            "objective"
+          ],
+          [
+            "A:",
+            "assessment"
+          ],
+          [
+            "P:",
+            "plan"
+          ]
+        ],
+        "separator": "\n"
+      }
     },
     "sections": {
-      "admission_summary": "Chief complaint: Chest pain, diaphoresis, dyspnea. Admitted for inpatient care.",
-      "discharge_diagnoses": "Acute myocardial infarction, unspecified (I21.9)",
-      "discharge_instructions": "[Mock LLM response #8 — discharge_instructions]",
-      "discharge_medications": "Aspirin 81mg PO daily x365d; Ticagrelor 90mg PO BID x365d; Atorvastatin 80mg PO daily x365d",
-      "follow_up": "Cardiology follow-up within 1-2 weeks. Cardiac rehabilitation enrollment recommended.",
-      "hospital_course": "[Mock LLM response #8 — hospital_course]"
+      "assessment": "[Mock LLM response #8 — assessment]",
+      "objective": "BP 116/70 mmHg, HR 93 bpm, RR 20 /min, SpO2 95% (RA), T 36.0°C (past 24 h: HR max 102 bpm, SpO2 min 94%)",
+      "plan": "[Mock LLM response #8 — plan]",
+      "subjective": "[Mock LLM response #8 — subjective]"
     },
-    "text": ""
+    "text": "S: [Mock LLM response #8 — subjective]\nO: BP 116/70 mmHg, HR 93 bpm, RR 20 /min, SpO2 95% (RA), T 36.0°C (past 24 h: HR max 102 bpm, SpO2 min 94%)\nA: [Mock LLM response #8 — assessment]\nP: [Mock LLM response #8 — plan]"
   }
 }

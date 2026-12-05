@@ -62,6 +62,9 @@ from clinosim.modules.physiology.engine import (
     apply_disease_onset,              # (state, severity, initial_impact, acid_base_type="metabolic") -> PhysiologicalState
     apply_coupling_rules,             # (state) -> None (in place)
     update,                           # (state, directive: StateChangeDirective, time_step: timedelta) -> PhysiologicalState
+    state_at,                         # (pre, post, fraction) -> PhysiologicalState — 1 ステップのうち fraction の時点の状態。各変数を pre と post の間で線形に (Issue #4546)
+    state_during_stay,                # (day_states, admission_time, when) -> PhysiologicalState — 入院日の境目の状態から求める、入院中のある時刻の状態 (Issue #4546)
+    lab_state_lag,                    # (lab_name) -> timedelta — 結果が採血のどれだけ前の状態を読むか (CRP は 24 時間、他はなし。Issue #4546)
     canonical_state_vars,             # () -> frozenset[str]
     hba1c_from_glycemic_control,      # (glycemic_control) -> float (HbA1c %)
     hba1c_latent_at,                  # (patient, when) -> float | None (longitudinal HbA1c latent)
@@ -280,7 +283,7 @@ encounter simulator が直接呼び、`ModuleAuditSpec` も登録していない
 | --- | --- | --- |
 | Inpatient encounter | [`clinosim/simulator/inpatient.py`](../../simulator/inpatient.py) | 入院時に `initialize_state`, `apply_disease_onset`, `apply_state_delta` を呼び出す。 |
 | Emergency + outpatient | [`clinosim/simulator/{emergency,outpatient,unknown_condition}.py`](../../simulator/) | `initialize_state`、flag helper、`derive_lab_values` (+ `hba1c_latent_at`)。ED / 外来は `derive_observed_vitals`、ED は `apply_disease_onset` も。 |
-| Daily loop | [`clinosim/simulator/daily_loop.py`](../../simulator/daily_loop.py) | 入院 day ごとに `update` (内部で `apply_coupling_rules`) + `apply_state_delta` で state を進行し、flag helper + `derive_lab_values` で日次 lab を導出。 |
+| Daily loop | [`clinosim/simulator/daily_loop.py`](../../simulator/daily_loop.py) | 入院 day ごとに `update` (内部で `apply_coupling_rules`) + `apply_state_delta` で state を進行し、flag helper + `derive_lab_values` で日次 lab を採血時刻の状態から、バイタルサインを各測定時刻の状態から導出 (`state_during_stay`、`lab_state_lag`、Issue #4546)。 |
 | Vitals pipeline | [`clinosim/simulator/vitals_pipeline.py`](../../simulator/vitals_pipeline.py) | `derive_observed_vitals` で vitals を emit。pain 定数を `_vital_signs_thresholds.py` から読む (AVPU 定数は `observation/avpu.py` が読む)。 |
 | Medication pipeline | [`clinosim/simulator/medication_pipeline.py`](../../simulator/medication_pipeline.py) | `baseline_creatinine`。入院時の在宅薬の腎機能による保留と用量に使う普段のクレアチニン。薬剤の判断は `renal_function` も `renal_reserve` も読まない (Issue #4548)。 |
 | Monitoring enricher | [`clinosim/modules/monitoring/enricher.py`](../monitoring/enricher.py) | 慢性薬 monitoring lab 用に flag helper + `derive_lab_values`。 |

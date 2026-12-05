@@ -1,0 +1,43 @@
+{
+  "document_id": "doc-ENC-FORCED-0001-013699914137-156-pn",
+  "encounter_id": "ENC-FORCED-0001-013699914137",
+  "narrative": {
+    "facts_used": [
+      "ctx.procedures[PROC-FORCED-0001-004]",
+      "ctx.procedures.procedure_code",
+      "ctx.procedures[PROC-FORCED-0001-004]",
+      "ctx.vitals.consciousness_level",
+      "ctx.procedures[PROC-FORCED-0001-004]",
+      "ctx.procedures.primary_surgeon_id",
+      "ctx.procedures[PROC-FORCED-0001-004]",
+      "ctx.procedures.anesthesia_type",
+      "ctx.procedures[PROC-FORCED-0001-004]",
+      "ctx.procedures.duration_minutes",
+      "ctx.procedures.outcome_code",
+      "ctx.procedures[PROC-FORCED-0001-004]",
+      "ctx.procedures.intraop_complications",
+      "ctx.procedures[PROC-FORCED-0001-004]",
+      "ctx.procedures.specimens_sent",
+      "ctx.procedures[PROC-FORCED-0001-004]",
+      "ctx.procedures.outcome_code",
+      "ctx.procedures.procedure_type"
+    ],
+    "generated_at": "2024-06-15T13:16:46.728214+09:00",
+    "generator": "llm-mock",
+    "generator_metadata": {
+      "generator": "llm",
+      "lang": "ja"
+    },
+    "sections": {
+      "pn_analgesia": "麻酔・鎮静: 局所麻酔下に施行。",
+      "pn_complications": "[Mock LLM response #43 — pn_complications]",
+      "pn_consent": "インフォームド・コンセント: 緊急処置であり、意識レベルが低下していたため本人から同意を得ることができず、推定同意（緊急避難）のもとに施行した。",
+      "pn_course": "[Mock LLM response #43 — pn_course]",
+      "pn_performer": "実施者: 石山 ミツ医師。",
+      "pn_postop_plan": "[Mock LLM response #43 — pn_postop_plan]",
+      "pn_procedure_name": "処置名: 観血的動脈圧測定（D225）／術式区分: 動脈ライン挿入。",
+      "pn_specimens": "検体の有無: 検体採取なし。"
+    },
+    "text": ""
+  }
+}

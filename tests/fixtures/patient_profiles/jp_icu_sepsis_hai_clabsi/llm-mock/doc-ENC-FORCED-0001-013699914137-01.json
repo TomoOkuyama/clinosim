@@ -24,15 +24,15 @@
       "lang": "ja"
     },
     "sections": {
-      "admission_results": "検査（異常値）: CRP 28.5 mg/dL [H]、PCT 14.89 ng/mL [H]、WBC 11790 /uL [H]、乳酸 11.0 mmol/L [H]、D-ダイマー 1.26 ug/mL [H]、K 5.7 mmol/L [H] (高K血症)、ほか異常値 8 項目。画像・生理検査: 腹部・骨盤 CT（今回撮像範囲内に急性期異常所見を認めず）、胸部単純X線撮影 正面 (AP)（両側下葉肺炎、敗血症の感染源として矛盾せず）",
+      "admission_results": "検査（異常値）: CRP 28.5 mg/dL [H]、PCT 11.51 ng/mL [H]、WBC 12782 /uL [H]、乳酸 7.2 mmol/L [H]、D-ダイマー 1.15 ug/mL [H]、K 5.3 mmol/L [H]、ほか異常値 8 項目。画像・生理検査: 腹部・骨盤 CT（今回撮像範囲内に急性期異常所見を認めず）、胸部単純X線撮影 正面 (AP)（両側下葉肺炎、敗血症の感染源として矛盾せず）",
       "allergies": "薬物アレルギーなし（NKDA）",
       "assessment_and_plan": "[Mock LLM response #1 — assessment_and_plan]",
       "chief_complaint": "3日前より倦怠感・本日ぐったり",
       "family_history": "特記家族歴なし",
       "hpi": "[Mock LLM response #1 — hpi]",
       "medications_at_home": "常用薬なし",
-      "past_medical_history": "慢性腎臓病 (CKD G4, eGFR 15.7 (2024-06-15)) [N18.9]",
-      "physical_examination": "バイタルサイン: BP 83/53 mmHg, HR 140/min, T 38.1°C, SpO2 98% (酸素マスク 7.5 L/分), RR 22/min。一般状態: 傾眠、呼びかけに反応する、重篤感がある。皮膚: 皮膚のまだら模様、四肢冷感。循環器: 頻脈、血圧低下、毛細血管再充満時間の延長。呼吸器: 呼吸数増加",
+      "past_medical_history": "慢性腎臓病 (CKD G4, eGFR 27.8 (2024-06-15)) [N18.9]",
+      "physical_examination": "バイタルサイン: BP 94/58 mmHg, HR 128/min, T 37.9°C, SpO2 96% (鼻カニューラ 4 L/分), RR 22/min。一般状態: 傾眠、呼びかけに反応する、重篤感がある。皮膚: 皮膚のまだら模様、四肢冷感。循環器: 頻脈、毛細血管再充満時間の延長。呼吸器: 呼吸数増加",
       "social_history": "喫煙歴: 非喫煙者; 飲酒歴: 飲酒なし; 職業: その他"
     },
     "text": ""

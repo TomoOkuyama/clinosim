@@ -33,7 +33,9 @@ from clinosim.types.config import ForcedScenario, SimulatorConfig
 pytestmark = pytest.mark.integration
 
 
-@pytest.mark.parametrize(("country", "count", "seed"), [("US", 23, 43), ("JP", 4, 45)])
+# Issue #4546 (labs and vital signs at their own time) moved the random course again: with US seed 43
+# and JP seed 45 no stay dies within the two days, so the culture drop is not reached; US 44 and JP 51 do.
+@pytest.mark.parametrize(("country", "count", "seed"), [("US", 23, 44), ("JP", 4, 51)])
 def test_a_forced_death_has_no_report_after_it(country: str, count: int, seed: int) -> None:
     scenario = ForcedScenario(
         disease_id="sepsis",

@@ -7,7 +7,10 @@ are derived from the hidden physiological state, not generated independently.
 from __future__ import annotations
 
 import math
-from datetime import datetime, timedelta
+from collections.abc import Sequence
+from copy import deepcopy
+from dataclasses import fields
+from datetime import datetime, time, timedelta
 from functools import cache
 from pathlib import Path
 from typing import Any
@@ -84,6 +87,7 @@ from clinosim.modules.physiology._lab_derivation_thresholds import (
     CREATININE_LOW_RENAL_THRESHOLD,
     CRP_BASE_MG_L,
     CRP_INFLAMMATION_SCALE,
+    CRP_STATE_LAG_HOURS,
     D_DIMER_AGE_ADJUST_MIN_AGE,
     D_DIMER_AGE_ADJUST_SCALE,
     D_DIMER_BASELINE,
@@ -668,6 +672,59 @@ def update(
     apply_coupling_rules(state)
     state.timestamp += time_step
     return state
+
+
+def state_at(pre: PhysiologicalState, post: PhysiologicalState, fraction: float) -> PhysiologicalState:
+    """The state at ``fraction`` (0.0-1.0, clamped) of a time step that took the
+    patient from ``pre`` to ``post`` (Issue #4546, modular-hooks design §7.2
+    item 3): every numeric variable moves linearly from its ``pre`` to its
+    ``post`` value, and so does the timestamp. Fraction 0.0 is a copy of
+    ``pre`` and 1.0 a copy of ``post``. Venue-neutral: the daily loop reads a
+    lab or vital sign at its own time inside the hospital day with it, and any
+    caller holding the states around a step can do the same. A variable that
+    is ``None`` on either side (``glycemic_control`` of a non-diabetic) keeps
+    the ``post`` value. Draws nothing; the inputs are not changed."""
+    f = clamp(fraction, 0.0, 1.0)
+    if f <= 0.0:
+        return deepcopy(pre)
+    blended = deepcopy(post)
+    if f >= 1.0:
+        return blended
+    for spec in fields(PhysiologicalState):
+        before, after = getattr(pre, spec.name), getattr(post, spec.name)
+        if isinstance(before, float) and isinstance(after, float):
+            setattr(blended, spec.name, before + f * (after - before))
+    blended.timestamp = pre.timestamp + (post.timestamp - pre.timestamp) * f
+    return blended
+
+
+def state_during_stay(
+    day_states: Sequence[PhysiologicalState], admission_time: datetime, when: datetime
+) -> PhysiologicalState:
+    """The state at ``when`` during a stay whose state is known at the edges of
+    its hospital days (Issue #4546): ``day_states[k]`` is the state at the
+    start of hospital day ``k`` and ``day_states[k + 1]`` the state at its end.
+    Hospital day 0 runs from ``admission_time`` to the next midnight, every
+    later day from midnight to midnight; inside a day the state is
+    :func:`state_at` at the share of the day elapsed. A time before the
+    admission reads the admission state, one after the last day the last
+    state. A single state is returned as a copy."""
+    last_day = len(day_states) - 2
+    if last_day < 0:
+        return deepcopy(day_states[-1])
+    k = min(max((when.date() - admission_time.date()).days, 0), last_day)
+    start = admission_time if k == 0 else datetime.combine(admission_time.date() + timedelta(days=k), time.min)
+    end = datetime.combine(admission_time.date() + timedelta(days=k + 1), time.min)
+    fraction = (when - start).total_seconds() / max((end - start).total_seconds(), 1.0)
+    return state_at(day_states[k], day_states[k + 1], fraction)
+
+
+def lab_state_lag(lab_name: str) -> timedelta:
+    """How long before its draw the state a lab result of ``lab_name`` reads
+    lies (Issue #4546): ``CRP_STATE_LAG_HOURS`` for CRP, which follows the
+    inflammation with a delay; none for every other analyte, which reads the
+    state at its draw time (``state_at``)."""
+    return timedelta(hours=CRP_STATE_LAG_HOURS) if lab_name == "CRP" else timedelta(0)
 
 
 # ---------------------------------------------------------------------------

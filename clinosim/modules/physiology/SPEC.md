@@ -657,6 +657,19 @@ def apply_intervention(state: PhysiologicalState, intervention: InterventionEffe
 
 ### Temporal lag model for lab markers
 
+> **Implementation status (Issue #4546).** Shipped: `state_at(pre, post,
+> fraction)` (every numeric variable linear between the states before and
+> after a step), `state_during_stay(day_states, admission_time, when)`
+> (hospital day 0 runs from the admission to midnight, every later day from
+> midnight to midnight; `day_states[k]` is the state at the start of day `k`),
+> and `lab_state_lag(lab_name)` — CRP only, 24 hours
+> (`CRP_STATE_LAG_HOURS`; serum CRP rises above 5 mg/L by about 6 hours,
+> peaks around 48 hours, half-life about 19 hours: Pepys and Hirschfield, J
+> Clin Invest 2003;111:1805-12). The daily loop derives a day's labs from the
+> state at the draw time (the admission on day 0, the morning draw after it)
+> and each vital-sign reading from the state at its time. The per-marker
+> rise / fall lags below are design only.
+
 Different lab markers respond to physiological changes at different speeds:
 
 ```python

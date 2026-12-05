@@ -154,6 +154,7 @@ __all__ = [
     "CREATININE_LOW_RENAL_THRESHOLD",
     "CRP_BASE_MG_L",
     "CRP_INFLAMMATION_SCALE",
+    "CRP_STATE_LAG_HOURS",
     "EGFR_RENAL_SCALE",
     "PCT_BASE_NG_ML",
     "PCT_INFLAMMATION_EXPONENT_SCALE",
@@ -190,6 +191,17 @@ CRP_INFLAMMATION_SCALE: float = 400.0
 Empirical tuning for the synthetic simulator: cubic scaling produces
 ``effective_infl`` 0→0.3, 0.4→26, 0.6→87, 0.75→169, 1.0→400 mg/L —
 matches the clinical CRP distribution across mild-to-severe sepsis."""
+
+CRP_STATE_LAG_HOURS: float = 24.0
+"""How long before its draw the state a CRP result reads lies (Issue #4546):
+the serum CRP follows the inflammation with a delay. Hepatic synthesis
+starts within hours of the stimulus, the serum level rises above 5 mg/L by
+about 6 hours and peaks around 48 hours, and the plasma half-life is about
+19 hours (Pepys MB, Hirschfield GM. C-reactive protein: a critical update.
+J Clin Invest 2003;111:1805-12, section "Circulating CRP concentration").
+The source gives no single lag; one day, between the rise and the peak and
+close to the clearance half-life, is the lag the daily loop used before
+(the previous day's state) and is kept as a modelling choice."""
 
 
 # ---------------------------------------------------------------------------

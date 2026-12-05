@@ -29,8 +29,10 @@ HAI cascade.
   `hai_organisms.yaml`; `_add_days` date helper;
   `apply_hai_lab_lift` — Phase 3a closed-form WBC + CRP forward
   delta with `_hai_lift_delta` mirroring the `derive_lab_values`
-  CRP + WBC formula (state snapshot from
-  `state_history[day_index + 1]`, then `round_to_precision` +
+  CRP + WBC formula (the state at the draw time between
+  `state_history[day_index]` and `state_history[day_index + 1]`,
+  `physiology.engine.state_during_stay`, CRP at its lag before the draw,
+  Issue #4546; then `round_to_precision` +
   `determine_flag` re-applied; called from
   `clinosim/simulator/inpatient.py` after the AD-32 truncation, not
   from the enricher); load-time YAML validation for all six files

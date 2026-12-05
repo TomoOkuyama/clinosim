@@ -1,0 +1,31 @@
+{
+  "document_id": "doc-ENC-FORCED-0001-308142489017-31",
+  "encounter_id": "ENC-FORCED-0001-308142489017",
+  "narrative": {
+    "facts_used": [
+      "ctx.los_days",
+      "ctx.complications_occurred",
+      "encounter.discharge_disposition",
+      "ctx.medications",
+      "ctx.vitals",
+      "ctx.procedures",
+      "ctx.intake_output_records",
+      "ctx.disease_protocol.disease_id",
+      "ctx.disease_protocol.disease_id",
+      "ctx.adl_assessments@authored"
+    ],
+    "generated_at": "2024-06-22T09:16:00Z",
+    "generator": "llm-mock",
+    "generator_metadata": {
+      "generator": "template",
+      "lang": "en"
+    },
+    "sections": {
+      "admission_status": "Hospital stay: 7 days. Admission reason: Chest pain, diaphoresis, dyspnea. Complications: acute kidney injury. Discharge criteria met.",
+      "discharge_readiness": "Discharge readiness: Discharge Barthel 65/100.",
+      "nursing_interventions_provided": "Medication administration: 106 doses (5 drugs); Vital-sign monitoring: 147 sets; Oxygen therapy: observed on 86 sets of vital signs; Procedures: Urinary catheter insertion, Arterial line insertion, Transthoracic echocardiography, Percutaneous coronary intervention (PCI); Cumulative IN 8400 mL / OUT 7512 mL (net +888 mL); Education: Explain that chest pain or palpitations should be reported at once by call bell.",
+      "patient_education": "Patient education: continuing prescribed drugs (e.g. antiplatelets) and watching for bleeding; cardiac rehabilitation and pacing of activity; calling emergency services if chest pain recurs."
+    },
+    "text": ""
+  }
+}

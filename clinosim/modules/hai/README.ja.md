@@ -26,8 +26,9 @@ HAI cascade の中核。
   `_sample_organism` — `hai_organisms.yaml` からの organism 選択;
   `_add_days` date helper; `apply_hai_lab_lift` — Phase 3a の
   closed-form WBC + CRP 順方向 delta。`_hai_lift_delta` は
-  `derive_lab_values` の CRP + WBC 式を鏡像化 (state snapshot は
-  `state_history[day_index + 1]` から取り、`round_to_precision` +
+  `derive_lab_values` の CRP + WBC 式を鏡像化 (状態は
+  `state_history[day_index]` と `state_history[day_index + 1]` の間の採血時刻の状態
+  (`physiology.engine.state_during_stay`、CRP は採血の遅れ分前、Issue #4546) から取り、`round_to_precision` +
   `determine_flag` を再適用。enricher ではなく
   `clinosim/simulator/inpatient.py` が AD-32 切り詰め後に呼ぶ); 6 YAML
   すべての load 時検証 (`engine.py` の Pydantic model `HaiOrganisms` /

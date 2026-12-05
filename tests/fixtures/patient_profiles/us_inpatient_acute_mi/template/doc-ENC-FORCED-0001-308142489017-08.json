@@ -3,35 +3,48 @@
   "encounter_id": "ENC-FORCED-0001-308142489017",
   "narrative": {
     "facts_used": [
-      "ctx.encounter.chief_complaint",
-      "ctx.medications",
-      "ctx.procedures",
-      "ctx.icu_discharge_day",
-      "ctx.lab_results",
-      "ctx.discharge_medications",
-      "ctx.vitals",
-      "ctx.encounter.discharge_disposition",
-      "ctx.los_days",
-      "ctx.diagnoses",
-      "ctx.discharge_medications",
-      "discharge_instructions.baseline",
-      "discharge_instructions.disease_specific.acute_mi",
-      "discharge_instructions.follow_up"
+      "composed:progress_note_soap_en",
+      "ctx.progress_subjective.state_composed.en",
+      "ctx.vitals[day_6].en",
+      "ctx.progress_assessment.state_composed.en",
+      "ctx.progress_plan.state_composed.en",
+      "ctx.day_index",
+      "ctx.clinical_course_archetype"
     ],
-    "generated_at": "2024-06-21T09:16:00Z",
+    "generated_at": "2024-06-21T04:16:00Z",
     "generator": "template",
     "generator_metadata": {
+      "day_index": 6,
       "generator": "template",
-      "lang": "en"
+      "lang": "en",
+      "raw_text_rejoin": {
+        "order": [
+          [
+            "S:",
+            "subjective"
+          ],
+          [
+            "O:",
+            "objective"
+          ],
+          [
+            "A:",
+            "assessment"
+          ],
+          [
+            "P:",
+            "plan"
+          ]
+        ],
+        "separator": "\n"
+      }
     },
     "sections": {
-      "admission_summary": "Chief complaint: Chest pain, diaphoresis, dyspnea. Admitted for inpatient care.",
-      "discharge_diagnoses": "Acute myocardial infarction, unspecified (I21.9)",
-      "discharge_instructions": "Get adequate rest and avoid overexertion. Cardiology follow-up within 1-2 weeks. Cardiac rehabilitation enrollment recommended. Take your heart medications (Aspirin, Ticagrelor, Atorvastatin) every day as prescribed. Do NOT stop them without consulting your cardiologist. Restricted activity for 4-6 weeks. Avoid heavy lifting. Gradual return per cardiologist guidance. Call ambulance immediately for chest pain lasting >15 min, dyspnea, syncope, or cold sweats. Low-fat, low-sodium diet. Weight management.",
-      "discharge_medications": "Aspirin 81mg PO daily x365d; Ticagrelor 90mg PO BID x365d; Atorvastatin 80mg PO daily x365d",
-      "follow_up": "Cardiology follow-up within 1-2 weeks. Cardiac rehabilitation enrollment recommended.",
-      "hospital_course": "Length of stay: 6 days (primary reason: Chest pain, diaphoresis, dyspnea). Main treatment: vasoactive drugs (Dobutamine); antithrombotic therapy (Aspirin, Ticagrelor, Heparin); other parenteral drugs (Nitroglycerin). Key procedures: Urinary catheter insertion (2024-06-15), Arterial line insertion (2024-06-15), Transthoracic echocardiography (2024-06-15), Percutaneous coronary intervention (PCI) (2024-06-15). Intensive care unit (ICU) stay from 2024-06-15 (hospital day 1) to 2024-06-19 (hospital day 5), then transferred back to the general ward. Significant results: troponin I 103.388 ng/mL [H] (prior 85.729; troponin elevation) on hospital day 2. Medication changes from admission: started Aspirin, Ticagrelor, Atorvastatin. Vital signs at discharge: BP 119/74 mmHg, HR 98 bpm, RR 15 /min, SpO2 96% (RA), T 37.1°C. Condition at discharge: discharged home, Barthel Index 60/100."
+      "assessment": "Problem: Acute myocardial infarction, unspecified (I21.9), hospital day 7. Post-procedure day 6 (Percutaneous coronary intervention (PCI)). New complication (acute kidney injury, onset hospital day 6); management started. Vital signs improving compared with the previous day (oxygen therapy resolved). Vital signs improving compared with the previous day (tachycardia, low SpO2 improved, not yet sustained). Notable labs (past 24 h): troponin I 60.831 ng/mL [H] (prior 80.738; troponin elevation), creatinine 1.62 mg/dL [H] (prior 1.28; AKI by KDIGO criteria), K 5.4 mmol/L [H] (prior 4.6), CK-MB 28.9 ng/mL [H] (prior 43.5), glucose 114 mg/dL [H] (prior 105).",
+      "objective": "BP 116/70 mmHg, HR 93 bpm, RR 20 /min, SpO2 95% (RA), T 36.0°C (past 24 h: HR max 102 bpm, SpO2 min 94%)",
+      "plan": "Continue current medications: Aspirin, Ticagrelor, Heparin, Nitroglycerin. Stopped: Dobutamine 2ug/kg/min IV drip. Diet: Soft diet. Discharge planning in progress (home).",
+      "subjective": "Hospital day 7. SpO2 fell to 94% in the past 24 h; now 95%. Well-controlled chest pain (NRS 4 → 1)."
     },
-    "text": ""
+    "text": "S: Hospital day 7. SpO2 fell to 94% in the past 24 h; now 95%. Well-controlled chest pain (NRS 4 → 1).\nO: BP 116/70 mmHg, HR 93 bpm, RR 20 /min, SpO2 95% (RA), T 36.0°C (past 24 h: HR max 102 bpm, SpO2 min 94%)\nA: Problem: Acute myocardial infarction, unspecified (I21.9), hospital day 7. Post-procedure day 6 (Percutaneous coronary intervention (PCI)). New complication (acute kidney injury, onset hospital day 6); management started. Vital signs improving compared with the previous day (oxygen therapy resolved). Vital signs improving compared with the previous day (tachycardia, low SpO2 improved, not yet sustained). Notable labs (past 24 h): troponin I 60.831 ng/mL [H] (prior 80.738; troponin elevation), creatinine 1.62 mg/dL [H] (prior 1.28; AKI by KDIGO criteria), K 5.4 mmol/L [H] (prior 4.6), CK-MB 28.9 ng/mL [H] (prior 43.5), glucose 114 mg/dL [H] (prior 105).\nP: Continue current medications: Aspirin, Ticagrelor, Heparin, Nitroglycerin. Stopped: Dobutamine 2ug/kg/min IV drip. Diet: Soft diet. Discharge planning in progress (home)."
   }
 }

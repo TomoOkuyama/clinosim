@@ -64,6 +64,9 @@ from clinosim.modules.physiology.engine import (
     apply_disease_onset,              # (state, severity, initial_impact, acid_base_type="metabolic") -> PhysiologicalState
     apply_coupling_rules,             # (state) -> None (in place)
     update,                           # (state, directive: StateChangeDirective, time_step: timedelta) -> PhysiologicalState
+    state_at,                         # (pre, post, fraction) -> PhysiologicalState — the state at a share of a step, every variable linear between pre and post (Issue #4546)
+    state_during_stay,                # (day_states, admission_time, when) -> PhysiologicalState — the state at a time of a stay from the states at the edges of its hospital days (Issue #4546)
+    lab_state_lag,                    # (lab_name) -> timedelta — how long before its draw a result reads the state (CRP 24 h, others none; Issue #4546)
     canonical_state_vars,             # () -> frozenset[str]
     hba1c_from_glycemic_control,      # (glycemic_control) -> float (HbA1c %)
     hba1c_latent_at,                  # (patient, when) -> float | None (longitudinal HbA1c latent)
@@ -293,7 +296,7 @@ offset in `ENRICHER_SEED_OFFSETS`.
 |---|---|---|
 | Inpatient encounter | [`clinosim/simulator/inpatient.py`](../../simulator/inpatient.py) | Calls `initialize_state`, `apply_disease_onset`, `apply_state_delta` at admission. |
 | Emergency + outpatient | [`clinosim/simulator/{emergency,outpatient,unknown_condition}.py`](../../simulator/) | `initialize_state`, flag helpers, `derive_lab_values` (+ `hba1c_latent_at`); ED / outpatient also `derive_observed_vitals`, ED also `apply_disease_onset`. |
-| Daily loop | [`clinosim/simulator/daily_loop.py`](../../simulator/daily_loop.py) | Advances state per admission day via `update` (which runs `apply_coupling_rules`) + `apply_state_delta`; derives daily labs with the flag helpers + `derive_lab_values`. |
+| Daily loop | [`clinosim/simulator/daily_loop.py`](../../simulator/daily_loop.py) | Advances state per admission day via `update` (which runs `apply_coupling_rules`) + `apply_state_delta`; derives daily labs with the flag helpers + `derive_lab_values` from the state at the draw time, and vital signs from the state at each reading's time (`state_during_stay`, `lab_state_lag`; Issue #4546). |
 | Vitals pipeline | [`clinosim/simulator/vitals_pipeline.py`](../../simulator/vitals_pipeline.py) | Emits vitals via `derive_observed_vitals`; reads the pain constant from `_vital_signs_thresholds.py` (the AVPU constants are read by `observation/avpu.py`). |
 | Medication pipeline | [`clinosim/simulator/medication_pipeline.py`](../../simulator/medication_pipeline.py) | `baseline_creatinine`: the usual creatinine of the renal holds and renal doses of the home medications at admission. No drug decision reads `renal_function` or `renal_reserve` (Issue #4548). |
 | Monitoring enricher | [`clinosim/modules/monitoring/enricher.py`](../monitoring/enricher.py) | Flag helpers + `derive_lab_values` for chronic-med monitoring labs. |

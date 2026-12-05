@@ -1,0 +1,39 @@
+{
+  "document_id": "doc-ENC-FORCED-0001-308142489017-32",
+  "encounter_id": "ENC-FORCED-0001-308142489017",
+  "narrative": {
+    "facts_used": [
+      "ctx.procedures",
+      "ctx.procedures",
+      "ctx.procedures",
+      "ctx.procedures",
+      "ctx.diagnoses",
+      "ctx.procedures.target_vessel",
+      "ctx.procedures.access_site",
+      "ctx.procedures",
+      "ctx.procedures",
+      "ctx.procedures",
+      "ctx.procedures",
+      "ctx.procedures",
+      "ctx.icu_transferred_day"
+    ],
+    "generated_at": "2024-06-15T15:21:32.188248Z",
+    "generator": "llm-mock",
+    "generator_metadata": {
+      "generator": "llm",
+      "lang": "en"
+    },
+    "sections": {
+      "op_anesthesia": "Anesthesia: Local anesthesia",
+      "op_blood_loss": "Estimated blood loss: not recorded",
+      "op_course": "[Mock LLM response #11 — op_course]",
+      "op_equipment": "Implants / devices used: Drug-eluting stent",
+      "op_findings": "[Mock LLM response #11 — op_findings]",
+      "op_postop_plan": "[Mock LLM response #11 — op_postop_plan]",
+      "op_procedure_name": "Procedure: Percutaneous transluminal coronary angioplasty (PCI); single major coronary artery (code 92920); operative time 48 min",
+      "op_specimens": "Specimens sent to pathology: none",
+      "op_surgeon": "Primary surgeon: Clara Pittman"
+    },
+    "text": ""
+  }
+}

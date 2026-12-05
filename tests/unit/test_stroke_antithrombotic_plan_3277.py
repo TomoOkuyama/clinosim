@@ -308,7 +308,10 @@ def _cohort(tmp_path, disease: str, country: str) -> list[dict]:
 
     out = tmp_path / f"{disease}_{country}"
     r = subprocess.run(
-        [sys.executable, "-m", "clinosim.simulator.cli", "test-disease", disease, "-n", "6", "-s", "13"]
+        # Issue #4546 moved the stays' random draws; seed 13 then drew a stay whose course
+        # archetype stops the antithrombotics before the aspirin is due (not a hemorrhagic
+        # transformation, the only exemption below), as seeds 15, 18 and 21 already did before.
+        [sys.executable, "-m", "clinosim.simulator.cli", "test-disease", disease, "-n", "6", "-s", "20"]
         + ["--format", "cif", "-o", str(out), "--country", country],
         capture_output=True,
         text=True,

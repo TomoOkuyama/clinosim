@@ -116,8 +116,10 @@ from clinosim.modules.order.treatment_classifier import (
 )
 from clinosim.modules.physiology.engine import (
     apply_state_delta,
+    lab_state_lag,
     medication_flags_from_context,
     scenario_flags_from_protocol,
+    state_during_stay,
     update,
 )
 from clinosim.modules.procedure.engine import build_intubation_procedure
@@ -423,6 +425,8 @@ class _Run:
     io_records: list = field(default_factory=list)
     adl_assessments: list = field(default_factory=list)
     state_history: list[PhysiologicalState] = field(default_factory=list)
+    # Issue #4546: the state at the start of each hospital day (before the day's update), by day
+    day_start_states: list[PhysiologicalState] = field(default_factory=list)
     active_complications: set[str] = field(default_factory=set)
     # Issue #3827: effects a complication holds while its driver lasts, by (complication, state variable)
     sustained: dict[tuple[str, str], SustainedHold] = field(default_factory=dict)
@@ -484,9 +488,10 @@ def _escalate_on_arrival(stay: _Stay, run: _Run) -> None:
         run.icu_transferred_day = 0
 
 
-def _advance_state(stay: _Stay, run: _Run, day: int) -> PhysiologicalState | None:
+def _advance_state(stay: _Stay, run: _Run, day: int) -> None:
     """Apply the day's course directive, dampened when the working diagnosis is
-    wrong, plus natural recovery. Returns the pre-update state on DKA day 0."""
+    wrong, plus natural recovery. The state before the update is kept as the
+    state at the start of the day (Issue #4546)."""
     patient, protocol = stay.patient, stay.protocol
     # Issue #3931: the course is calibrated to the time to clinical stability.
     time_scale = course_time_scale(stay.disease_id, stay.severity)
@@ -539,29 +544,29 @@ def _advance_state(stay: _Stay, run: _Run, day: int) -> PhysiologicalState | Non
         for var, delta in stay.co_disease.changes_on(day).items():
             directive.changes[var] = directive.changes.get(var, 0.0) + delta
 
-    # Issue #1988: for DKA, snapshot the pre-day-0 physiological state
-    # so that the admission ABG / BMP orders resolve against the
-    # acute-presentation ph_status (-0.35 moderate / -0.60 severe)
-    # rather than the end-of-day-0 state, which has already recovered
-    # ~0.1 ph_status units toward normal and pushes the admission HCO3
-    # above the ADA severity threshold (< 18 mEq/L defines DKA on
-    # presentation; eval axis clinical.condition_lab_coherence.dka_hco3
-    # measured 15 % of DKA encounters violating this before the fix).
-    # Scoped to DKA (its trait admission_labs_from_pre_update_state, Issue
-    # #4500) — non-DKA cohorts stay byte-identical because the
-    # per-order sub-RNG pipeline (see lab_pipeline.py) does not consume
-    # master RNG, so swapping the lab-derivation state only shifts the
-    # computed value and nothing else.
-    lab_state_pre_update = (
-        deepcopy(run.state) if (day == 0 and stay.protocol.traits.admission_labs_from_pre_update_state) else None
-    )
+    # Issue #4546: the state at the start of the day; a lab or vital sign
+    # drawn during the day reads the state at its own time (_state_at_time),
+    # so the admission labs show the presenting state (Issue #1988: the DKA
+    # admission HCO3 below 18 mEq/L) instead of the state after a day of
+    # treatment.
+    run.day_start_states.append(deepcopy(run.state))
     run.state = update(run.state, directive, timedelta(days=1))
     if stay.symptom_floor:
         apply_symptom_floor(run.state, stay.symptom_floor)
     apply_postoperative_pain(run.state, day, stay.surgery)
     advance_holds(run.state, run.sustained)
     run.state_history.append(deepcopy(run.state))
-    return lab_state_pre_update
+
+
+def _state_at_time(stay: _Stay, run: _Run, day: int, when: datetime) -> PhysiologicalState:
+    """The physiological state at ``when`` on or before hospital day ``day``
+    (Issue #4546): physiology's ``state_during_stay`` over the state at the
+    start of each day so far and the current state as the end of today.
+    Without recorded day starts (a caller that did not advance the state) the
+    current state is returned."""
+    if not run.day_start_states:
+        return run.state
+    return state_during_stay([*run.day_start_states[: day + 1], run.state], stay.admission_time, when)
 
 
 def _place_daily_lab_and_imaging_orders(stay: _Stay, run: _Run, day: int) -> None:
@@ -722,9 +727,11 @@ def _expand_panel_orders(orders: list[Order]) -> dict[str, list[Order]]:
     return children_by_parent
 
 
-def _result_labs(stay: _Stay, run: _Run, day: int, lab_state_pre_update: PhysiologicalState | None) -> int:
-    """Result every placed lab order (with temporal lag for slow markers like
-    CRP). Returns the index of the first result drawn today."""
+def _result_labs(stay: _Stay, run: _Run, day: int) -> int:
+    """Result every placed lab order from the state at the day's draw time (the
+    admission on day 0, the morning draw after it; Issue #4546), with the
+    temporal lag of a slow marker (CRP). Returns the index of the first result
+    drawn today."""
     patient, admission_time = stay.patient, stay.admission_time
     lab_hour = run.lab_time.hour if run.lab_time is not None else 6  # early morning default
     # J5 (Phase 2a): read every scenario flag (causes_myocardial_injury,
@@ -751,19 +758,20 @@ def _result_labs(stay: _Stay, run: _Run, day: int, lab_state_pre_update: Physiol
             current_day=day,
         ),
     }
-    # Issue #1988: on day 0 of a DKA encounter, resolve admission labs
-    # against the pre-update state so the ABG HCO3 reflects the acute
-    # presentation rather than ~1 day of recovery.
-    true_labs_state = lab_state_pre_update if lab_state_pre_update is not None else run.state
+    # Issue #4546: the labs read the state at their draw time — the admission
+    # labs the presenting state (Issue #1988: the DKA admission HCO3), the
+    # morning labs the state early in the day, not the state at its end.
+    drawn_at = run.lab_time if (day >= 1 and run.lab_time is not None) else admission_time
+    true_labs_state = _state_at_time(stay, run, day, drawn_at)
     lab_at = admission_time + timedelta(days=day)
     # Issue #3649: a blood gas drawn on oxygen reflects the saturation on oxygen.
     sao2 = oxygen_saturation_for_lab(run.oxygen, lab_at, true_labs_state, stay.disease_id)
     true_labs = patient_true_labs(true_labs_state, patient, lab_at, flags, hour=lab_hour, sao2_pct=sao2)
 
-    # Apply temporal lag: CRP reflects inflammation from ~1 day ago
-    if len(run.state_history) >= 2 and "CRP" in true_labs:
-        lag_idx = max(0, len(run.state_history) - 2)
-        lagged_state = run.state_history[lag_idx]
+    # A slow marker reads the state its lag before the draw (CRP: physiology's lab_state_lag).
+    crp_lag = lab_state_lag("CRP")
+    if "CRP" in true_labs and crp_lag:
+        lagged_state = _state_at_time(stay, run, day, drawn_at - crp_lag)
         lagged_labs = patient_true_labs(lagged_state, patient, lab_at, flags, hour=lab_hour)
         true_labs["CRP"] = lagged_labs.get("CRP", true_labs["CRP"])
 
@@ -1960,6 +1968,8 @@ def _record_bedside_observations(stay: _Stay, run: _Run, day: int) -> None:
         nurse_id=ward_nurse_id,
         ventricular_rate=_ventricular_rate_course(stay, run),
         oxygen=run.oxygen,
+        # Issue #4546: each reading reads the state at its own time.
+        state_at_time=lambda when: _state_at_time(stay, run, day, when),
     )  # noqa: E501
     run.vitals.extend(vitals_today)
     _start_vasopressor_for_hypotension(stay, run, day, vitals_today)
@@ -2654,7 +2664,7 @@ def _run_daily_loop(
     for day in range(loop_days):
         actual_los = day + 1
         decay_dialysis_clearance(run.state)
-        lab_state_pre_update = _advance_state(stay, run, day)
+        _advance_state(stay, run, day)
         if co_disease is not None:
             # Issue #3392: a late recognised co-disease is worked up and treated from today.
             _place_medication_orders(stay, run, co_disease.orders_due(day))
@@ -2675,7 +2685,7 @@ def _run_daily_loop(
                     placed_orders=run.orders,
                 )
             )
-        day_results_start = _result_labs(stay, run, day, lab_state_pre_update)
+        day_results_start = _result_labs(stay, run, day)
         if day == 0:
             _decide_admission_renal_doses(stay, run)  # Issue #4179
             _reverse_held_anticoagulants(stay, run)  # Issue #4306
