@@ -23,6 +23,12 @@ class PhysiologicalState:
 
     inflammation_level: float = 0.03  # 0.0–1.0
     renal_function: float = 1.0  # 0.0–1.0
+    # Issue #4542: the patient's chronic renal function (renal reserve and the
+    # CKD coupling), set once by initialize_state. renal_function is the value
+    # readers see; its distance below this baseline is the acute offset, and a
+    # recovery stops at the baseline. None = no baseline recorded (a state not
+    # built by initialize_state): recovery is not bounded.
+    renal_baseline: float | None = None  # 0.0–1.0
     cardiac_function: float = 1.0  # 0.0–1.0
     hepatic_function: float = 1.0  # 0.0–1.0
     anemia_level: float = 0.0  # 0.0–1.0

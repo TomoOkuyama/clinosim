@@ -132,6 +132,16 @@ from clinosim.modules.physiology.engine import (
   term of the pH coupling reads `lactate_perfusion_deficit`, the deficit
   the lactate reads, and is a level: a floor on `ph_status` instead of a
   load added at every call (renal acid retention still accumulates).
+- **Chronic baseline plus acute offset (Issue #4542)**: `initialize_state`
+  records the chronic renal function in `PhysiologicalState.renal_baseline`;
+  `renal_function` stays the value readers see and its distance from the
+  baseline is the acute offset. `apply_state_delta` stops a recovery delta
+  at the baseline (less the pre-renal loss the perfusion coupling restores
+  itself) and applies a deterioration in full, so a recovered CKD patient
+  ends at the home creatinine (`baseline_creatinine`), not below it. The
+  axes are listed in `CHRONIC_BASELINE_AXES`; their readers and classes are
+  in the SPEC table "Axes with a chronic baseline" (guard test
+  `tests/unit/modules/physiology/test_chronic_baseline_readers_4542.py`).
 - **Dehydration sodium is a level (Issue #4545)**: the coupling that
   concentrates sodium in dehydration (`volume_status` below
   `HYPERNATREMIA_THRESHOLD`) holds its shift in

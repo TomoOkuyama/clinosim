@@ -127,6 +127,15 @@ from clinosim.modules.physiology.engine import (
   から) を下回る分を加えた値。pH coupling の乳酸アシドーシス項は乳酸と
   同じ低下 `lactate_perfusion_deficit` を読み、呼ばれるたびに加算せず
   `ph_status` の下限として働く (腎性の酸の貯留は従来どおり蓄積する)。
+- **慢性の基準値と急性のずれ (Issue #4542)**: `initialize_state` は慢性の
+  腎機能を `PhysiologicalState.renal_baseline` に記録する。`renal_function`
+  は読み手が見る値のままで、基準値からの差が急性のずれである。
+  `apply_state_delta` は回復の delta を基準値 (灌流 coupling が自ら戻す
+  腎前性の低下分を除く) で止め、悪化は全量を加えるので、回復した CKD 患者は
+  自宅のクレアチニン (`baseline_creatinine`) で終わり、それを下回らない。
+  対象の軸は `CHRONIC_BASELINE_AXES` にあり、その読み手と区分は SPEC の表
+  「Axes with a chronic baseline」にある (guard test
+  `tests/unit/modules/physiology/test_chronic_baseline_readers_4542.py`)。
 - **脱水によるナトリウムは水準である (Issue #4545)**: 脱水
   (`volume_status` が `HYPERNATREMIA_THRESHOLD` 未満) でナトリウムを
   濃縮する coupling は、その上昇分を
