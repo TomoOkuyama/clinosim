@@ -121,7 +121,6 @@ def test_no_discharge_item_of_an_entry_with_an_instruction_lacks_it() -> None:
             admission_time=ADMIT,
             encounter_id=stay.encounter_id,
             country_key=_COUNTRY[country],
-            final_renal_function=1.0,
             ordered_drugs=(),
             aki_active=False,
             lactate_high=False,

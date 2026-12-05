@@ -37,11 +37,10 @@ from clinosim.locale.i18n import t
 from clinosim.locale.loader import hold_reason_display, load_medication_hold_reasons, order_test_display
 from clinosim.locale.localized import localized_field
 from clinosim.modules.drug_safety.admission_holds import (
-    metformin_admission_hold_threshold,
+    RenalMeasure,
     renal_admission_hold_reason,
     renal_list_hold,
     renal_medication_rules,
-    renal_withhold_max_crcl,
 )
 from clinosim.modules.observation.order_routing import lab_analytes, lab_order_targets, placed_lab_analytes
 from clinosim.modules.order.mar_schedule import (
@@ -239,12 +238,6 @@ def _generate_home_medication_orders(
         for mon in spec.get("monitoring", []):
             monitoring.append(mon)
 
-    # Renal state (used by the renal hold logic on current_meds below).
-    has_ckd = any(c.code.startswith("N18") for c in patient.chronic_conditions)
-    renal_reserve = patient.physiological_profile.renal_reserve if hasattr(patient, "physiological_profile") else 1.0
-    initial_renal = state.renal_function if state else renal_reserve
-    has_renal_impairment = has_ckd or initial_renal < metformin_admission_hold_threshold()
-
     # Held drug set from disease protocol's medication_holds (YAML-driven,
     # protocol side — unchanged semantics, now applied against current_meds).
     held_drugs: set[str] = set()
@@ -291,6 +284,15 @@ def _generate_home_medication_orders(
         from clinosim.modules.renal.renal_antibiotic_dose import clearance_of_creatinine
 
         return clearance_of_creatinine(patient, encounter_id, admission_time, _home_creatinine(), country_key)
+
+    def _usual_renal_value(measure: RenalMeasure) -> float | None:
+        # Issue #4548: the patient's eGFR or clearance of the usual creatinine
+        # at admission, as the label of the renal hold states it.
+        from clinosim.modules.renal.renal_antibiotic_dose import estimated_gfr_of_creatinine
+
+        if measure == "egfr":
+            return estimated_gfr_of_creatinine(patient, admission_time, _home_creatinine(), country_key)
+        return _usual_creatinine_clearance()
 
     for med in getattr(patient, "current_medications", None) or []:
         drug_name = med.drug_name
@@ -345,32 +347,18 @@ def _generate_home_medication_orders(
             _write_admission_hold_marker(hold_reasons.get(matched_hold_name, "disease-specific hold"))
             continue  # silently skip — not ordered (but now logged)
 
-        # 2. Metformin: renal-function-based hold.
-        if med_key == "metformin" and (initial_renal < metformin_admission_hold_threshold() or has_renal_impairment):
-            continue
-
-        # 3. Renal dose adjustment for CKD patients.
-        # Issue #2296: one renal drug list shared with discharge.
-        # Issue #3641: a ``hold`` drug (NSAID, alendronate) is held whenever the
-        # kidneys are already impaired at admission (CKD diagnosis or low
-        # current renal function). The hold is logged for the reconciliation.
-        # Issue #4307: a ``reduce`` drug (ACE inhibitor, ARB, enoxaparin) is
-        # ordered at the home dose with no dose statement: no label read gives
-        # a reduced maintenance dose of a continued home drug, and an intent
-        # never states a dose change the order does not carry.
-        # Issue #4394: whether a listed drug is held is its label's rule
-        # (``drug_safety.renal_list_hold``): the clearance limit at the
-        # clearance of the usual creatinine (no result of the stay exists yet),
-        # else, for a label without a clearance, a ``hold`` drug under renal
-        # impairment; a drug whose label gives no withhold is ordered.
+        # 2. The renal drug list (Issue #2296: one list shared with discharge).
+        # Issue #4548: whether a listed drug is held is its label's rule
+        # (``drug_safety.renal_list_hold``) read with the patient's value at
+        # admission in the measure the label states: the eGFR (metformin) or
+        # the Cockcroft-Gault clearance of the usual creatinine (no result of
+        # the stay exists yet). A CKD diagnosis code and the unitless renal
+        # state are not inputs; metformin has no hold of its own. A held drug
+        # is logged and its home course ends (Issue #4270). Issue #4307: a
+        # ``reduce`` drug (ACE inhibitor, ARB, enoxaparin) the label does not
+        # hold is ordered at the home dose with no dose statement.
         listed_action = renal_medication_rules().get(med_key)
-        action = listed_action if has_renal_impairment else None
-        if listed_action is not None and renal_list_hold(
-            med_key,
-            country_key,
-            _usual_creatinine_clearance() if renal_withhold_max_crcl(med_key, country_key) is not None else None,
-            impaired=action == "hold",
-        ):
+        if listed_action is not None and renal_list_hold(med_key, country_key, _usual_renal_value):
             count("drug_safety.admission_hold.renal")
             _log_disease_medication_hold(
                 patient,
@@ -381,12 +369,11 @@ def _generate_home_medication_orders(
                 disease_id="renal_impairment",
                 timestamp=admission_time,
             )
-            # Issue #4270: a renal hold stops the home course at admission too.
             _write_admission_hold_marker(renal_admission_hold_reason())
             continue  # held
-        count("drug_safety.admission_renal.reduce_home_dose", when=action == "reduce")
+        count("drug_safety.admission_renal.reduce_home_dose", when=listed_action == "reduce")
 
-        # 4. Issue #4303: the dose of the label's patient criteria
+        # 3. Issue #4303: the dose of the label's patient criteria
         # (`dose_reductions`, the rule the protocol entries and the discharge
         # prescription apply). The home regimen record is not rewritten.
         label_dose = reduced_home_dose(
@@ -409,7 +396,7 @@ def _generate_home_medication_orders(
                 "order_intent.home_med_label_dose", "ja", home=med.dose
             )
 
-        # 5. Issue #4319: the oral renal band of the drug, the rule its
+        # 4. Issue #4319: the oral renal band of the drug, the rule its
         # discharge item reads (`renal_antibiotic_dosing.yaml` `discharge_oral`),
         # decided at placement from the usual creatinine. A band below the
         # dose orders the band's dose; a clearance the label rules out
@@ -506,6 +493,10 @@ def _generate_home_medication_orders(
     # `rng` argument is retained for signature/backward compat; the
     # sampling that consumed it now lives in `_derive_home_medications`.
     _ = rng
+    # Issue #4548: `state` is no longer read (the renal holds read the
+    # patient's eGFR or clearance, not the unitless renal state); kept for the
+    # callers' signature.
+    _ = state
 
     return [*orders, *admission_hold_markers], monitoring
 

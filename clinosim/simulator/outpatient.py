@@ -642,7 +642,6 @@ def _resume_held_medications(
     encounter: Encounter,
     visit_date: datetime,
     lab_results: Sequence[OrderResult],
-    renal_function: float | None,
     country: str,
 ) -> list[Any]:
     """Issue #4288: restart each held home medication whose restart is due at
@@ -679,7 +678,7 @@ def _resume_held_medications(
         renal = rule is not None and rule.when == RESUME_WHEN_RENAL_RECOVERED
         dose = med.dose
         if renal:
-            verdict = _renal_rule_at_visit(med, patient, encounter, visit_date, lab_results, renal_function, country)
+            verdict = _renal_rule_at_visit(med, patient, encounter, visit_date, lab_results, country)
             if verdict is None or verdict[0]:
                 count("held_medication.resume.renal_rule_withholds")
                 continue
@@ -726,29 +725,28 @@ def _renal_rule_at_visit(
     encounter: Encounter,
     visit_date: datetime,
     lab_results: Sequence[OrderResult],
-    renal_function: float | None,
     country: str,
 ) -> tuple[bool, str] | None:
     """Issue #4331: the discharge's renal rules for the held home medication
-    ``med``, re-evaluated with the visit's own renal function: ``None`` when the
-    visit resulted no creatinine (or no clearance can be computed), else
+    ``med``, re-evaluated with the visit's own creatinine: ``None`` when the
+    visit resulted no creatinine (or the value a rule reads cannot be computed), else
     ``(withheld, dose)``. The insert's clearance limit
     (``renal.discharge_renal_dose``, the oral discharge band of the drug in
     ``country``) reads the Cockcroft-Gault clearance of the visit's creatinine
     (``renal.creatinine_clearance``, the weight charted on the visit) and may
     lower the dose; a drug of the renal hold list (``discharge_rx.renal_hold_drugs``)
     is decided by ``drug_safety.renal_list_hold`` as the discharge decides it
-    (Issue #4394): the label's clearance limit at that clearance, else (no
-    clearance, or a label without one) the visit's renal function against
-    ``DISCHARGE_RENAL_HOLD_THRESHOLD``. Draws nothing."""
+    (Issues #4394, #4548): the label's limit at the eGFR or the clearance of
+    the visit's creatinine, as the label states it; the visit's unitless renal
+    state is not read. Draws nothing."""
     from clinosim.codes.drugs import drug_key
-    from clinosim.modules.drug_safety.admission_holds import renal_list_hold
+    from clinosim.modules.drug_safety.admission_holds import renal_hold_limit, renal_list_hold
     from clinosim.modules.order.engine import parse_dose_string
-    from clinosim.modules.physiology.renal_thresholds import DISCHARGE_RENAL_HOLD_THRESHOLD
     from clinosim.modules.renal.renal_antibiotic_dose import (
         RenalDoseContext,
         creatinine_clearance,
         discharge_renal_dose,
+        estimated_gfr_at,
         has_discharge_band,
         treats_venous_thromboembolism,
     )
@@ -777,10 +775,19 @@ def _renal_rule_at_visit(
         if decision is not None:
             dose = decision.dose
     if listed:
-        if crcl is None and renal_function is None:
+        limit = renal_hold_limit(key, country)
+        values = {
+            "crcl": crcl,
+            "egfr": (
+                estimated_gfr_at(patient, visit_date, RenalDoseContext(lab_results, country))
+                if limit is not None and limit[0] == "egfr"
+                else None
+            ),
+        }
+        if limit is not None and values[limit[0]] is None:
+            # The visit cannot judge the label's value: the hold stays open.
             return None
-        impaired = renal_function is not None and renal_function < DISCHARGE_RENAL_HOLD_THRESHOLD
-        if renal_list_hold(key, country, crcl, impaired=impaired):
+        if renal_list_hold(key, country, values.__getitem__):
             return True, dose
     return False, dose
 
@@ -790,7 +797,6 @@ def _restart_renal_holds(
     encounter: Encounter,
     visit_date: datetime,
     lab_results: Sequence[OrderResult],
-    renal_function: float | None,
     country: str,
 ) -> list[Any]:
     """Issue #4331: end each open renal hold (``RENAL_HOLD_REASON``) whose
@@ -813,7 +819,7 @@ def _restart_renal_holds(
         if hold.ended_on is not None or hold.reason != RENAL_HOLD_REASON:
             continue
         med = hold.medication
-        verdict = _renal_rule_at_visit(med, patient, encounter, visit_date, lab_results, renal_function, country)
+        verdict = _renal_rule_at_visit(med, patient, encounter, visit_date, lab_results, country)
         if verdict is None:
             count("held_medication.renal.not_evaluated")
             continue
@@ -839,16 +845,14 @@ def _renewal_prescription(
     visit_date: datetime,
     *,
     lab_results: Sequence[OrderResult],
-    renal_function: float | None,
     country: str,
     post_discharge: bool,
 ) -> PrescriptionRecord | None:
     """The visit's renewal prescription. Before it is built, the held home
     medications due for a restart become current medications again: by the
     holding protocol's rule (``_resume_held_medications``, Issue #4288) and,
-    for a renal hold, when the visit's creatinine (``lab_results``) and renal
-    function (``renal_function``, the visit's state) no longer meet the renal
-    rule that withheld the drug in ``country`` (``_restart_renal_holds``,
+    for a renal hold, when the visit's creatinine (``lab_results``) no longer
+    meets the renal rule that withheld the drug in ``country`` (``_restart_renal_holds``,
     Issue #4331).
 
     Issue #4350: the held medications are re-evaluated at a visit that renews
@@ -869,8 +873,8 @@ def _renewal_prescription(
     renews = bool(spec.get("prescriptions_renewed"))
     if renews or post_discharge:
         restarted = [
-            *_resume_held_medications(patient, encounter, visit_date, lab_results, renal_function, country),
-            *_restart_renal_holds(patient, encounter, visit_date, lab_results, renal_function, country),
+            *_resume_held_medications(patient, encounter, visit_date, lab_results, country),
+            *_restart_renal_holds(patient, encounter, visit_date, lab_results, country),
         ]
         renews = renews or bool(restarted)
     if renews and patient.current_medications:
@@ -1506,7 +1510,6 @@ def _simulate_outpatient_visit(
         encounter,
         visit_date,
         lab_results=lab_results,
-        renal_function=visit_state.renal_function,
         country=country,
         post_discharge=visit_type == "post_discharge",
     )

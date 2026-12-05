@@ -14,7 +14,6 @@ import pytest
 from clinosim.datafiles import load_data_yaml, load_validated_yaml
 from clinosim.modules.drug_safety.admission_holds import (
     RenalMedicationRules,
-    metformin_admission_hold_threshold,
     renal_admission_hold_reason,
     renal_medication_rules,
 )
@@ -52,7 +51,6 @@ def test_the_renal_yaml_is_gone_from_the_simulator() -> None:
 
 def test_the_hold_conditions_reader_is_the_module_s() -> None:
     assert any(rule.get("field") == "systolic_bp" for rule in hold_conditions())
-    assert metformin_admission_hold_threshold() > 0
 
 
 def test_no_simulator_file_defines_a_moved_hold_source() -> None:

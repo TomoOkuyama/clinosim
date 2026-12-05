@@ -14,7 +14,9 @@ import pytest
 
 from clinosim.codes.drugs import drug_key
 from clinosim.modules.disease.protocol import load_disease_protocol
+from clinosim.modules.renal.renal_antibiotic_dose import RenalDoseContext
 from clinosim.simulator.discharge_rx import build_discharge_rx
+from clinosim.types.encounter import OrderResult
 
 pytestmark = pytest.mark.unit
 
@@ -22,7 +24,12 @@ ADMISSION = datetime(2026, 1, 1, 10, 30)
 DISCHARGE = datetime(2026, 1, 8, 13, 30)
 
 
-def _rx(patient, disease_id: str, seed: int = 0, renal: float = 1.0, **kw):
+def _severe_renal(country: str) -> RenalDoseContext:
+    # Issue #4548: a creatinine of 6.0 mg/dL (eGFR below metformin's label limit of 30).
+    return RenalDoseContext([OrderResult(result_datetime=ADMISSION, lab_name="Creatinine", value=6.0)], country)
+
+
+def _rx(patient, disease_id: str, seed: int = 0, **kw):
     return build_discharge_rx(
         patient,
         disease_id,
@@ -31,7 +38,6 @@ def _rx(patient, disease_id: str, seed: int = 0, renal: float = 1.0, **kw):
         ADMISSION,
         np.random.default_rng(seed),
         country_key=kw.pop("country_key", "us"),
-        final_renal_function=renal,
         discharge_time=DISCHARGE,
         **kw,
     )
@@ -64,9 +70,9 @@ def test_antithrombotic_holds_of_intracranial_hemorrhage_apply_at_discharge() ->
 
 
 def test_a_discharge_hold_is_stamped_at_discharge(patient_factory) -> None:
-    # Issue #4394: metformin, held by the renal state without the stay's results.
+    # Issues #4394, #4548: metformin, held by the eGFR of the discharge creatinine.
     patient = patient_factory(current_meds=["Metformin"])
-    _rx(patient, "heart_failure_exacerbation", renal=0.2)
+    _rx(patient, "heart_failure_exacerbation", renal=_severe_renal("us"))
     entries = [e for e in patient.safety_skip_log if e.event_type == "hold"]
     assert entries, "the renal-impairment hold of Metformin is logged"
     assert {e.timestamp for e in entries} == {DISCHARGE.isoformat()}
@@ -82,6 +88,6 @@ def test_discharge_time_defaults_to_admission(patient_factory) -> None:
         ADMISSION,
         np.random.default_rng(0),
         country_key="us",
-        final_renal_function=0.2,
+        renal=_severe_renal("us"),
     )
     assert {e.timestamp for e in patient.safety_skip_log if e.event_type == "hold"} == {ADMISSION.isoformat()}

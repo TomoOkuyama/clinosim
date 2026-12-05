@@ -70,6 +70,8 @@ from clinosim.modules.renal.renal_antibiotic_dose import (
     RenalDoseContext,              # (results, country, home_creatinine=None) — the stay's results, the country and the home creatinine a dose decision reads
     RenalAntibioticDosing,         # model of reference_data/renal_antibiotic_dosing.yaml
     creatinine_clearance,          # (patient, encounter_id, admission_time, at, context) -> mL/min or None
+    estimated_gfr_at,              # (patient, at, context) -> mL/min/1.73 m2 or None — the eGFR of the creatinine creatinine_clearance reads (Issue #4548)
+    estimated_gfr_of_creatinine,   # (patient, at, creatinine, country) -> mL/min/1.73 m2 or None — the country equation at the age in completed years (Issue #4548)
     keeps_first_dose,              # (order, country) -> bool — the label fixes the first dose apart from the band
     apply_renal_dose,              # (order, patient, admission_time, at, context) -> None — rewrites the order in place
     DischargeRenalDose,            # (withhold, dose, adjusted) — the renal decision on a discharge item (Issue #4176)

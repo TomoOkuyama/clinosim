@@ -106,7 +106,9 @@ def test_an_oral_band_withhold_writes_the_admission_stop_marker(patient_factory,
 
 
 def test_a_renal_list_hold_writes_the_admission_stop_marker(patient_factory, home_cr) -> None:
-    """An NSAID under chronic kidney disease (the JP insert names no clearance)."""
+    """An NSAID in severe renal impairment (the JP insert names no clearance;
+    Issue #4548: 13 mL/min of the usual creatinine 6.0, not the CKD code)."""
+    home_cr["cr"] = 6.0
     patient = _patient_on_home_drugs(patient_factory, LOXOPROFEN, AMLODIPINE, icds=("N18.3",))
     orders = _orders(patient, "jp")
     assert [drug_key(o.display_name) for o in orders if not is_stop_marker(o)] == ["amlodipine"]

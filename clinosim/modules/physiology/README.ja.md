@@ -175,9 +175,6 @@ from clinosim.modules.physiology.engine import (
 - `clinosim.modules.physiology.dehydration_thresholds` —
   dehydration 起点の BUN / hypernatremia lift を gate する
   `volume_status` 閾値 (Issue #561 canonical anchor)。
-- `clinosim.modules.physiology.renal_thresholds` — 薬剤 hold /
-  減量を gate する `renal_function` 閾値 (Issue #561 canonical
-  anchor)。
 - `reference_data/chronic_glycemic_thresholds.yaml` (HbA1c /
   glucose / acid-base scalar) と `reference_data/state_variable_ranges.yaml`
   (state 変数ごとの min / max)。いずれも `@cache` で 1 回 load。
@@ -236,9 +233,6 @@ from clinosim.modules.physiology.engine import (
 - **Dehydration 閾値** ([`dehydration_thresholds.py`](dehydration_thresholds.py)、
   Issue #561): モジュール全体で dehydration → BUN /
   hypernatremia 導出を gate する canonical `volume_status` 閾値。
-- **Renal 閾値** ([`renal_thresholds.py`](renal_thresholds.py)、
-  Issue #561): `medication_pipeline.py` + `discharge_rx.py` を通じて
-  薬剤 hold / 減量を gate する canonical `renal_function` 閾値。
 - **YAML data** ([`reference_data/`](reference_data/)):
   `chronic_glycemic_thresholds.yaml` (HbA1c / glucose / acid-base
   scalar) と `state_variable_ranges.yaml` (delta 駆動 state 変数ごとの
@@ -261,7 +255,6 @@ clinosim/modules/physiology/
   _state_coupling_thresholds.py      apply_coupling_rules 定数 (Issue #637)
   _vital_signs_thresholds.py         derive_vital_signs 定数 (Issue #637)
   dehydration_thresholds.py          canonical volume_status 閾値 (Issue #561)
-  renal_thresholds.py                canonical renal_function 閾値 (Issue #561)
   statin_response.py                 statin / ezetimibe による LDL 低下 (Issue #2917, #2947)
   egfr.py                            estimated_gfr — 血清クレアチニン・年齢・性別 (小児は身長も) から国別の式で eGFR を求める (Issue #3019)
   reference_data/
@@ -288,15 +281,15 @@ encounter simulator が直接呼び、`ModuleAuditSpec` も登録していない
 | Emergency + outpatient | [`clinosim/simulator/{emergency,outpatient,unknown_condition}.py`](../../simulator/) | `initialize_state`、flag helper、`derive_lab_values` (+ `hba1c_latent_at`)。ED / 外来は `derive_observed_vitals`、ED は `apply_disease_onset` も。 |
 | Daily loop | [`clinosim/simulator/daily_loop.py`](../../simulator/daily_loop.py) | 入院 day ごとに `update` (内部で `apply_coupling_rules`) + `apply_state_delta` で state を進行し、flag helper + `derive_lab_values` で日次 lab を導出。 |
 | Vitals pipeline | [`clinosim/simulator/vitals_pipeline.py`](../../simulator/vitals_pipeline.py) | `derive_observed_vitals` で vitals を emit。pain 定数を `_vital_signs_thresholds.py` から読む (AVPU 定数は `observation/avpu.py` が読む)。 |
-| Medication pipeline | [`clinosim/simulator/medication_pipeline.py`](../../simulator/medication_pipeline.py) | `renal_thresholds` (`METFORMIN_*`) を参照して metformin hold を判定。 |
+| Medication pipeline | [`clinosim/simulator/medication_pipeline.py`](../../simulator/medication_pipeline.py) | `baseline_creatinine`。入院時の在宅薬の腎機能による保留と用量に使う普段のクレアチニン。薬剤の判断は `renal_function` も `renal_reserve` も読まない (Issue #4548)。 |
 | Monitoring enricher | [`clinosim/modules/monitoring/enricher.py`](../monitoring/enricher.py) | 慢性薬 monitoring lab 用に flag helper + `derive_lab_values`。 |
 | Health checkup | [`clinosim/modules/health_checkup/engine.py`](../health_checkup/engine.py) | `hba1c_latent_at`, `hba1c_from_glycemic_control`, `HBA1C_NONDM_BASE`。健診 LDL には `patient_lipid_panel`。 |
 | HAI lab lift | [`clinosim/modules/hai/lab_lift.py`](../hai/lab_lift.py) | `_lab_derivation_thresholds.py` の `WBC_*` 定数を再利用。 |
 | Clinical course | [`clinosim/modules/clinical_course/engine.py`](../clinical_course/engine.py) | `canonical_state_vars`。 |
 | オーダー発行時の腎機能による用量 | [`clinosim/simulator/{daily_loop,unknown_condition}.py`](../../simulator/) | `baseline_creatinine`。初回投与までに入院中のクレアチニンの結果が無いとき、抗菌薬の腎機能による用量を決める普段のクレアチニン (Issue #4179)。 |
-| Discharge rx | [`clinosim/simulator/discharge_rx.py`](../../simulator/discharge_rx.py) | 退院処方に対する同 renal-hold gate。 |
+| Discharge rx | [`clinosim/simulator/discharge_rx.py`](../../simulator/discharge_rx.py) | 腎機能による保留では使わない。退院時のクレアチニンを `renal` モジュール経由で読む (Issue #4548)。 |
 | Disease protocol 統合 | [`clinosim/modules/disease/protocol.py`](../disease/protocol.py) | load 時に `_validate_*_state_impact` validator を呼ぶ。 |
-| 入院時の腎機能による保留 | [`clinosim/modules/drug_safety/admission_holds.py`](../drug_safety/admission_holds.py) | `renal_thresholds` の `METFORMIN_ADMISSION_HOLD_THRESHOLD` をメトホルミンの入院時保留閾値の fallback にする (Issue #4207)。 |
+| 腎機能による薬剤の保留 | [`clinosim/modules/renal/renal_antibiotic_dose.py`](../renal/renal_antibiotic_dose.py) | `egfr.estimated_gfr`。添付文書が eGFR で示す薬に、クレアチニンの eGFR を求める (`estimated_gfr_of_creatinine`、Issue #4548)。 |
 | 急性腎障害で保留した薬の再開 | [`clinosim/simulator/helpers.py`](../../simulator/helpers.py) | `baseline_creatinine`。急性腎障害のため退院時に保留した在宅薬を受診で再開するときの基準値 (`_note_baseline_creatinine`、Issue #4433)。 |
 
 ## テスト

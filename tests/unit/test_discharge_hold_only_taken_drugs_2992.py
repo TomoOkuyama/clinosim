@@ -15,15 +15,19 @@ import pytest
 from clinosim.codes.drugs import drug_key
 from clinosim.modules.disease.protocol import load_disease_protocol
 from clinosim.modules.document.narrative._safety_skips import safety_skip_line
+from clinosim.modules.renal.renal_antibiotic_dose import RenalDoseContext
 from clinosim.simulator.discharge_rx import build_discharge_rx
+from clinosim.types.encounter import OrderResult
 
 pytestmark = pytest.mark.unit
 
 
 def _holds(patient, ordered: tuple[str, ...] = ()) -> set[str]:
     # Issue #4394: the Japanese knee arthroplasty prescribes celecoxib at
-    # discharge, a drug the renal state rule holds (the insert contraindicates
-    # it in severe renal impairment without a clearance).
+    # discharge, a drug the insert contraindicates in severe renal impairment
+    # without a clearance. Issue #4548: severe renal impairment is read from
+    # the creatinine resulted by the discharge (6.0 mg/dL), not the renal state.
+    creatinine = OrderResult(result_datetime=datetime(2026, 1, 1, 6, 0), lab_name="Creatinine", value=6.0)
     protocol = load_disease_protocol("elective_knee_arthroplasty")
     held: set[str] = set()
     for seed in range(30):
@@ -37,6 +41,7 @@ def _holds(patient, ordered: tuple[str, ...] = ()) -> set[str]:
             np.random.default_rng(seed),
             country_key="japan",
             final_renal_function=0.2,
+            renal=RenalDoseContext([creatinine], "japan"),
             ordered_drugs=ordered,
         )
         held |= {drug_key(e.candidate_drug) for e in patient.safety_skip_log if e.event_type == "hold"}
