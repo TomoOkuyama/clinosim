@@ -23,6 +23,7 @@ from clinosim.codes import code_exists
 from clinosim.datafiles import load_data_yaml
 from clinosim.fired_counters import count, count_each
 from clinosim.modules.clinical_course.predicates import DEVICE_PLACEMENT, named_conditions
+from clinosim.modules.physiology.engine import perfusion_acute_reading
 from clinosim.types.clinical import PhysiologicalState
 from clinosim.types.device import DeviceRecord
 from clinosim.types.encounter import Encounter, EncounterType
@@ -102,9 +103,10 @@ def _evaluate_indications(
                                AND encounter.encounter_type == INPATIENT)
       altered_consciousness  — passed in (derived from vital_signs[i].gcs_score
                                < 13 within encounter scope)
-      hypoxia                — state.perfusion_status < 0.4 (proxy for
-                               severe-illness hypoxia; SpO2 not on
-                               PhysiologicalState in v0.2)
+      hypoxia                — perfusion below 0.4 as the acute readers
+                               read it (``perfusion_acute_reading``, Issue
+                               #4539; proxy for severe-illness hypoxia) or
+                               oxygenation impairment >= 0.6
       high_respiratory_demand — state.respiratory_fraction > 0.7
                                 (COPD/asthma CO2 retention pattern; no
                                 devices.yaml criterion names it yet)
@@ -120,7 +122,7 @@ def _evaluate_indications(
         indications.add("altered_consciousness")
     # Issue #2091: hypoxia from the oxygenation axis (or shock-level perfusion);
     # the ventilator is tied to an actual intubation.
-    if state.perfusion_status < 0.4 or state.oxygenation_impairment >= 0.6:
+    if perfusion_acute_reading(state) < 0.4 or state.oxygenation_impairment >= 0.6:
         indications.add("hypoxia")
     if intubated:
         indications.add("intubated")
@@ -154,14 +156,18 @@ def _altered_consciousness_for_encounter(record: CIFPatientRecord, encounter: En
 
 def _peak_state_for_encounter(record: CIFPatientRecord, encounter: Encounter) -> PhysiologicalState:
     """Worst state of the stay (Issue #2091): lowest perfusion, highest
-    oxygenation impairment, highest respiratory fraction. Falls back to a
-    default PhysiologicalState when the patient has none."""
+    oxygenation impairment, highest respiratory fraction, with the stay's
+    chronic perfusion baseline and healthy reference (set once at admission,
+    Issue #4539). Falls back to a default PhysiologicalState when the patient
+    has none."""
     states = record.physiological_states or []
     if not states:
         return PhysiologicalState(timestamp=encounter.admission_datetime)
     return PhysiologicalState(
         timestamp=states[0].timestamp,
         perfusion_status=min(s.perfusion_status for s in states),
+        perfusion_baseline=states[0].perfusion_baseline,
+        perfusion_healthy_reference=states[0].perfusion_healthy_reference,
         oxygenation_impairment=max(s.oxygenation_impairment for s in states),
         respiratory_fraction=max(s.respiratory_fraction for s in states),
     )

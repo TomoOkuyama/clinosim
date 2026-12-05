@@ -78,14 +78,60 @@ The four symptom axes default to 0, are clamped to their range by `state_variabl
 - **Observations**:
   - pain score = max(noise draw, round(10 × pain_level)) for inpatient / ED; outpatient records it when set; FHIR LOINC 72514-3
   - AVPU = consciousness + N(0, 0.12) mapped to V ≥ 0.25, P ≥ 0.5, U ≥ 0.75 (inpatient and ED; clinic visits do not assess it)
-  - perfusion fallback (Issue #3519): without a consciousness driver, perfusion < 0.4 (and < 0.6 in neuro diseases) reduces AVPU only on hospital day 0 (the admission day); refractory shock (perfusion < 0.2) reduces it on any day, so a compensated plateau is not drowsiness
+  - perfusion fallback (Issue #3519): without a consciousness driver, perfusion (the acute reading, Issue #4539) < 0.4 (and < 0.6 in neuro diseases) reduces AVPU only on hospital day 0 (the admission day); refractory shock (perfusion < 0.2) reduces it on any day, so a compensated plateau is not drowsiness
   - delirium (Issue #3519): a patient with `delirium_susceptibility` >= 0.3 whose AVPU stays below Alert for 2 or more consecutive days gets a `delirium` complication (onset, duration, resolution; ICD-10-CM / ICD-10 F05 as a secondary diagnosis), see `clinical_course/delirium.py`
 - **Decisions**:
-  - discharge is unsafe while sympathetic ≥ 0.25, oxygenation > baseline + 0.12, consciousness ≥ baseline + 0.25 or perfusion < 0.5; the stay extends to the protocol maximum, then discharge goes to SNF
+  - discharge is unsafe while sympathetic ≥ 0.25, oxygenation > baseline + 0.12, consciousness ≥ baseline + 0.25 or perfusion (the acute reading, Issue #4539) < 0.5; the stay extends to the protocol maximum, then discharge goes to SNF
   - oxygen starts below SpO2 92% (88% for COPD) and raises the recorded SpO2
   - ED release requires reassessment within limits
   - complication risk factors accept `<axis> <op> <value>`
   - airway / ICU escalation at consciousness ≥ 0.62 or oxygenation ≥ 0.6
+
+### Readers of `perfusion_status` (Issues #4539, #4540, #4541)
+
+`perfusion_status` is a baseline-plus-offset variable. `initialize_state` records three values for a stay:
+
+- `perfusion_baseline`: the patient's chronic perfusion (cardiac reserve, the chronic cardiac couplings of heart failure `I50`, ischaemic heart disease `I25` and atrial fibrillation `I48`, and the chronic volume state), `cardiac × 0.8 + 0.2 (+ volume terms)`;
+- `perfusion_healthy_reference`: the chronic perfusion of a patient of the same age without chronic cardiac disease. It is `perfusion_healthy_reference(profile)`: the same formula, euvolemic, at the mean cardiac reserve of that age, `PatientPhysiologicalProfile.cardiac_reserve_expected` (patient `activator.expected_reserve`: the mean `a / (a + b)` of the reserve draw `Beta(30, 2)`, 0.9375, less the age penalty `0.005 × (age − 40)` past 40, floored at 0.1). A patient without a chronic cardiac code has a baseline drawn around this reference (the normal spread of reserve); only a chronic cardiac code lowers the baseline below the spread. When the profile has no expected reserve, the patient's own reserve is the reference (no shortfall from the spread);
+- the acute deficit (`perfusion_acute_offset`, authored deltas).
+
+Every reader of `perfusion_status` reads one of four quantities:
+
+| Reads | Function | Value |
+|---|---|---|
+| `level` | the attribute | `perfusion_status` |
+| `acute` | `perfusion_acute_reading` | `perfusion_status + max(0, perfusion_healthy_reference − perfusion_baseline)`: the chronic shortfall below the healthy reference is added back, so a chronic reduction is not counted again; a patient whose baseline lies in the healthy spread reads the level. Equal to the level when no reference is recorded |
+| `own_baseline` | `perfusion_relative_to_baseline` | `perfusion_status + (1 − perfusion_baseline)`: 1 minus the drop below the patient's own baseline (Issue #3962) |
+| `lactate_deficit` | `lactate_perfusion_deficit` | `max(0, perfusion_baseline − perfusion_status) / perfusion_baseline`, 0..1 (Issue #3962) |
+
+Three reader classes (design `docs/superpowers/specs/2026-11-28-modular-hooks-design.md` §7.1):
+
+- **acute** readers decide on the acute illness and read the acute drop (`acute`). "Chronic" means a shortfall below the healthy reference of the patient's age, not the normal spread of reserve in people without heart disease. The shock check and the lactate read the drop below the patient's own baseline (Issue #3962) and keep it: their thresholds were set on that reading.
+- **chronic** readers describe function and read the level (`level`): a chronic reduction belongs in them.
+- **coupling** readers (couplings and rate laws) are decided per rule with a source; a rule kept on the level without one is marked "needs source".
+
+`state` rows read the value only to build or move the state itself; they are not decisions.
+
+| Reader | Reads | Class | Decision and reason |
+|---|---|---|---|
+| `clinosim/modules/observation/avpu.py::avpu_from_state` | acute | acute | consciousness level from perfusion (Issue #4539) |
+| `clinosim/simulator/vitals_pipeline.py::monitoring_tier` | acute | acute | vitals round frequency (Issue #4539) |
+| `clinosim/simulator/discharge_gate.py::unsafe_for_home` | acute | acute | hypoperfusion unsafe for home; SNF disposition and stay extension (Issue #4539) |
+| `clinosim/simulator/discharge_gate.py::_check_discharge_ready` | acute | acute | country discharge criterion `perfusion_min` (Issue #4539) |
+| `clinosim/modules/device/engine.py::_evaluate_indications` | acute | acute | device indication `hypoxia` (Issue #4539) |
+| `clinosim/modules/physiology/engine.py::derive_vital_signs` | acute | acute | HR, SBP and DBP: the chronic level is in `BaselineVitals`, so the shortfall is not counted twice (Issue #4539) |
+| `clinosim/simulator/vitals_pipeline.py::_barthel_expected` | level | chronic | Barthel perfusion penalty; the acuity of the acute-illness penalty also reads the level until it is classified (Issue #4541) |
+| `clinosim/modules/critical_care/escalation.py::in_shock` | own_baseline | acute | shock and ICU escalation (Issue #3962) |
+| `clinosim/modules/physiology/engine.py::_add_perfusion_labs` | lactate_deficit | acute | lactate (Issue #3962) |
+| `clinosim/modules/physiology/engine.py::apply_coupling_rules` | level | coupling | pre-renal renal loss and the lactic-acid term of `ph_status`; to be decided per rule (Issue #4540) |
+| `clinosim/modules/observation/fluid_balance_model.py::urine_mean_ml` | level | coupling | oliguria below `perfusion_oliguria_below`; to be decided (Issue #4540) |
+| `clinosim/simulator/discharge_gate.py::_evaluate_mortality` | level | coupling | in-hospital mortality multiplier below `MORTALITY_LOW_PERFUSION_THRESHOLD`; to be decided (Issue #4540) |
+| `clinosim/modules/clinical_course/complication_risk_conditions.py::STATE_ALIASES` | level | coupling | complication risk factors `cardiogenic_shock` and `perfusion_status <op> <n>` (hazard multipliers); kept on the level, needs source |
+| `clinosim/modules/device/engine.py::_peak_state_for_encounter` | level | state | the worst state of the stay, carrying the baseline and reference for `_evaluate_indications` |
+| `clinosim/modules/clinical_course/terminal_course.py::terminal_state` | level | state | perfusion capped at death |
+| `clinosim/simulator/emergency.py::ed_treatment_response` | level | state | ED treatment response |
+
+The disease archetypes' `triggers` (`condition: "perfusion_status < 0.3"`) are not read by the simulator. The guard test `tests/unit/modules/physiology/test_perfusion_readers_4539.py` finds every read of `perfusion_status` and every call of the three reading functions in `clinosim/` and fails when one is not in this table with the reading it uses.
 
 ---
 

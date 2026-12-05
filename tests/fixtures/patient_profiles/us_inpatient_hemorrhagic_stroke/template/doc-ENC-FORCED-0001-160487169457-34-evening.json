@@ -1,0 +1,30 @@
+{
+  "document_id": "doc-ENC-FORCED-0001-160487169457-34-evening",
+  "encounter_id": "ENC-FORCED-0001-160487169457",
+  "narrative": {
+    "facts_used": [
+      "ctx.shift",
+      "ctx.author_practitioner_id",
+      "ctx.vitals.shift",
+      "ctx.icu_transferred_day",
+      "ctx.vitals.shift.pain",
+      "ctx.vitals.shift.consciousness",
+      "ctx.intake_output_records.previous_day",
+      "ctx.orders.diet.shift",
+      "ctx.adl_assessments.shift",
+      "ctx.procedures.surgical_site",
+      "ctx.medications.today",
+      "ctx.day_index"
+    ],
+    "generated_at": "2024-06-22T00:00:00Z",
+    "generator": "template",
+    "generator_metadata": {
+      "day_index": 6,
+      "generator": "template",
+      "lang": "en",
+      "shift": "evening"
+    },
+    "sections": {},
+    "text": "[Nursing Shift Note - evening shift] Day 7\nRecorded by: Clara Pittman\nPatient status: BP 128/78, HR 100, SpO2 99%, T 37.3°C.\nMeds administered: Nicardipine.\nIn the ICU (transferred on hospital day 7).\nheadache reported, NRS peak 2, latest 0.\nLevel of consciousness remains decreased (AVPU V).\nPrevious day (6/20) fluid balance: intake 1163 mL, output 1074 mL (urine 283 mL), net +89 mL.\nNPO, nothing by mouth.\nADL: Barthel Index 65/100 (minimal assistance); mobility walks with help, toileting needs partial help. Assistance provided as needed.\nPost-operative day 6 (Craniectomy or craniotomy for evacuation of hematoma, supratentorial; intracerebral). Surgical-site observation (bleeding, drainage, redness, swelling) continued."
+  }
+}

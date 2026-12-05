@@ -376,6 +376,9 @@ def initialize_state(
     )
     # Issue #3962: the chronic perfusion the lactate is measured against.
     state.perfusion_baseline = _coupled_perfusion(state)
+    # Issue #4539: the chronic perfusion of a patient of the same age without
+    # chronic cardiac disease (euvolemic, no acute deficit).
+    state.perfusion_healthy_reference = perfusion_healthy_reference(profile)
 
     # Clamp all
     state.renal_function = clamp(state.renal_function, RENAL_FUNCTION_FLOOR, 1.0)
@@ -644,6 +647,40 @@ def perfusion_relative_to_baseline(state: PhysiologicalState) -> float:
     1.0, i.e. 1.0 minus the drop below the patient's baseline (Issue #3962). Equal
     to ``perfusion_status`` when no baseline is recorded."""
     return state.perfusion_status + (1.0 - state.perfusion_baseline)
+
+
+def perfusion_healthy_reference(profile: PatientPhysiologicalProfile) -> float:
+    """The chronic perfusion of a patient of the profile's age without chronic
+    cardiac disease (Issue #4539): the perfusion the expected cardiac reserve
+    (``profile.cardiac_reserve_expected``, the patient's own reserve when not
+    recorded) gives, euvolemic and without an acute deficit."""
+    reserve = profile.cardiac_reserve_expected
+    if reserve is None:
+        reserve = profile.cardiac_reserve
+    return clamp(reserve * PERFUSION_CARDIAC_SCALE + PERFUSION_CARDIAC_BASE_OFFSET, 0.0, 1.0)
+
+
+def perfusion_acute_reading(state: PhysiologicalState) -> float:
+    """``perfusion_status`` as the acute readers read it (Issue #4539; SPEC
+    "Readers of perfusion_status"): the current value plus the chronic shortfall
+    of the patient's baseline below the healthy reference of their age. A chronic
+    reduction (heart failure, ischaemic heart disease, atrial fibrillation) is not
+    counted again as acute hypoperfusion, and a patient whose baseline is within
+    the healthy spread reads as before. Equal to ``perfusion_status`` when no
+    shortfall is recorded."""
+    reference = state.perfusion_healthy_reference
+    if reference is None:
+        return state.perfusion_status
+    return state.perfusion_status + max(0.0, reference - state.perfusion_baseline)
+
+
+def lactate_perfusion_deficit(state: PhysiologicalState) -> float:
+    """The acute perfusion deficit the lactate follows (Issue #3962): the drop of
+    ``perfusion_status`` below the patient's own baseline as a fraction of it,
+    0..1."""
+    baseline = state.perfusion_baseline
+    deficit = max(0.0, baseline - state.perfusion_status) / baseline if baseline > 0 else 0.0
+    return min(deficit, 1.0)
 
 
 def apply_coupling_rules(state: PhysiologicalState) -> None:
@@ -1190,9 +1227,7 @@ def _add_perfusion_labs(labs: dict[str, float], state: PhysiologicalState) -> No
     resolves, and reaches ``LACTATE_BASELINE_MMOL_L + LACTATE_PERFUSION_SCALE`` at
     zero perfusion whatever the baseline.
     """
-    baseline = state.perfusion_baseline
-    deficit = max(0.0, baseline - state.perfusion_status) / baseline if baseline > 0 else 0.0
-    labs["Lactate"] = LACTATE_BASELINE_MMOL_L + min(deficit, 1.0) * LACTATE_PERFUSION_SCALE
+    labs["Lactate"] = LACTATE_BASELINE_MMOL_L + lactate_perfusion_deficit(state) * LACTATE_PERFUSION_SCALE
 
 
 def _add_blood_gas_labs(labs: dict[str, float], state: PhysiologicalState, sao2_pct: float | None = None) -> None:
@@ -1479,7 +1514,9 @@ def derive_vital_signs(
     ``observation.ventricular_rate``); the heart rate is the higher of it and
     the physiology-derived rate."""
     infl = state.inflammation_level
-    perf = state.perfusion_status
+    # Issue #4539: an acute reader — the chronic perfusion shortfall is not
+    # counted again on top of the baseline vitals.
+    perf = perfusion_acute_reading(state)
     vol = state.volume_status
     # Sympathetic drive: direct activation plus part of the pain response.
     acute_pain = max(0.0, state.pain_level - PAIN_SYMPATHETIC_THRESHOLD)

@@ -25,7 +25,7 @@
       "lang": "en"
     },
     "sections": {
-      "admission_results": "Laboratory (abnormal): glucose 578 mg/dL [critical]; pH 7.04 [critical]; lactate 4.9 mmol/L [H]; BUN 36.7 mg/dL [H]; Cl 107 mmol/L [H]; HCO3 5.0 mmol/L [L]; +3 other abnormal. Imaging and studies: ECG (Sinus tachycardia without ischemic changes); chest X-ray AP (Left lower lobe consolidation)",
+      "admission_results": "Laboratory (abnormal): glucose 578 mg/dL [critical]; pH 7.04 [critical]; lactate 4.9 mmol/L [H]; BUN 36.7 mg/dL [H]; Cl 107 mmol/L [H]; HCO3 5.0 mmol/L [L]; +3 other abnormal. Imaging and studies: ECG (Normal ECG); chest X-ray AP (Left lower lobe consolidation)",
       "allergies": "No known drug allergies (NKDA)",
       "assessment_and_plan": "[Mock LLM response #1 — assessment_and_plan]",
       "chief_complaint": "Nausea, vomiting, abdominal pain, polyuria, altered consciousness",
@@ -33,7 +33,7 @@
       "hpi": "[Mock LLM response #1 — hpi]",
       "medications_at_home": "No home medications",
       "past_medical_history": "Type 2 diabetes mellitus without complications [E11.9]; Hyperlipidemia, unspecified [E78.5]",
-      "physical_examination": "Vital signs: BP 93/63 mmHg, HR 137/min, T 36.1°C, SpO2 100% (RA), RR 21/min. General: responds only to painful stimulus, dehydrated, in distress. Skin: dry mucous membranes, decreased skin turgor. Respiratory: deep, rapid (Kussmaul) respirations, fruity breath odor. Abdomen: diffuse mild tenderness without guarding",
+      "physical_examination": "Vital signs: BP 96/64 mmHg, HR 134/min, T 36.1°C, SpO2 100% (RA), RR 21/min. General: alert, dehydrated, in distress. Skin: dry mucous membranes, decreased skin turgor. Respiratory: deep, rapid (Kussmaul) respirations, fruity breath odor. Abdomen: diffuse mild tenderness without guarding",
       "social_history": "Smoking: Non-smoker; Alcohol: Non-drinker; Occupation: Other"
     },
     "text": ""
