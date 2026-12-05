@@ -11,6 +11,7 @@ Both read the event the same way through :func:`safety_skip_line`.
 from __future__ import annotations
 
 from collections.abc import Callable, Collection, Mapping
+from datetime import datetime
 
 from clinosim.codes.drugs import drug_key
 from clinosim.locale.i18n import t
@@ -22,6 +23,7 @@ from clinosim.modules._shared import (
     DISCHARGE_HOME_ANTICOAGULANT_KEPT_RULE,
     DISCHARGE_RENAL_WITHHOLD_RULE,
 )
+from clinosim.modules.document.narrative._as_of import recorded_by
 
 __all__ = [
     "complication_withhold_skips",
@@ -143,14 +145,23 @@ def discharge_bleed_withhold_skips(skips: list[dict]) -> list[dict]:
     return out
 
 
-def known_by_hospital_day(skips: list[dict], hospital_day: int | None) -> list[dict]:
+def known_by_hospital_day(skips: list[dict], hospital_day: int | None, *, as_of: datetime | None = None) -> list[dict]:
     """The events a note written on ``hospital_day`` (1-based; the admission
-    day is 1) can state (Issue #3914): an event dated ``stopped_on_day`` later
-    than the note has not happened yet. An event with no day, or no note day
-    (a whole-stay document), is kept."""
+    day is 1) at ``as_of`` can state (Issues #3914, #4560): an event dated
+    ``stopped_on_day`` later than the note has not happened yet, nor has one
+    logged (``timestamp``) after ``as_of`` (``_as_of.recorded_by``; an event
+    without a day number is placed by its logged time). An event with neither,
+    or a note without a day and time (a whole-stay document), is kept."""
+    if as_of is not None:
+        skips = recorded_by(skips, _naive(as_of), key="timestamp")
     if hospital_day is None:
         return list(skips)
     return [s for s in skips if not s.get("stopped_on_day") or int(s["stopped_on_day"]) <= hospital_day]
+
+
+def _naive(when: datetime) -> datetime:
+    """``when`` without its zone: the log times are written without one."""
+    return when.replace(tzinfo=None)
 
 
 def progress_note_safety_skips(
@@ -159,6 +170,7 @@ def progress_note_safety_skips(
     *,
     hospital_day: int | None = None,
     stops: Mapping[str, str] | None = None,
+    as_of: datetime | None = None,
 ) -> list[dict]:
     """The safety events a daily progress note's plan states (Issue #3411):
     the in-stay ones, one hold per drug and each other event once.
@@ -169,13 +181,14 @@ def progress_note_safety_skips(
     the day's medication record already names as held (``held_refs``: drug
     keys) is not stated a second time, its record carrying the day's reason. With
     ``hospital_day`` a switch dated after the note's own day is left out
-    (Issue #3914). With ``stops`` (``_medication_plan.drug_stop_status``, the
+    (Issue #3914), and with ``as_of`` (the note's authored time) an event
+    logged after it (Issue #4560). With ``stops`` (``_medication_plan.drug_stop_status``, the
     source of the note's medication lists) a stop is stated only in the note
     whose period holds the stop order (Issue #3963): a stop order placed after
     the note, or one the drug was given after, and one an earlier note
     reported are left out.
     """
-    skips = known_by_hospital_day(skips, hospital_day)
+    skips = known_by_hospital_day(skips, hospital_day, as_of=as_of)
     if stops is not None:
         skips = [s for s in skips if not _stop_not_for_this_note(s, stops)]
     out: list[dict] = []
