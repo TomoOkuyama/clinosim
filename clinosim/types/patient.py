@@ -289,6 +289,24 @@ class HeldMedication:
 
 
 @dataclass
+class DischargeState:
+    """The acute offsets a patient left a stay with (Issue #4544).
+
+    ``acute_offsets``: per axis with a chronic baseline (physiology
+    ``CHRONIC_BASELINE_AXES``), the distance of the value at discharge from
+    the patient's chronic baseline, in the worsening direction only.
+    ``own_offsets``: the part of it the stay itself added beyond the offset
+    carried into it at admission; the largest of these over the person's stays
+    caps what a later encounter carries, so offsets do not stack over
+    repeated readmissions. Built by ``physiology.discharge_carry``.
+    """
+
+    discharge_on: date
+    acute_offsets: dict[str, float] = field(default_factory=dict)
+    own_offsets: dict[str, float] = field(default_factory=dict)
+
+
+@dataclass
 class OutpatientVisitLedger:
     """Per-patient outpatient bookkeeping carried from one visit to the next.
 
@@ -325,6 +343,12 @@ class OutpatientVisitLedger:
     # health-checkup enricher) can take the medications in effect on a day.
     medication_timeline: list[tuple[datetime, tuple[HomeMedication, ...]]] = field(default_factory=list)
     medications_at_activation: tuple[HomeMedication, ...] | None = None
+    # Issue #4544: the state of each live discharge of the person, in
+    # simulation order (the same objects as ``HospitalizationSummary.
+    # discharge_state``); every later encounter starts from the chronic
+    # baseline plus the decayed offsets of the last one
+    # (``physiology.discharge_carry``).
+    discharge_states: list[DischargeState] = field(default_factory=list)
 
 
 @dataclass

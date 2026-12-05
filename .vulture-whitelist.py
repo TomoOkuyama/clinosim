@@ -230,7 +230,6 @@ _.health_literacy  # types/patient.py:156
 
 # types/population.py
 _.discharge_diagnoses  # types/population.py:33
-_.residual_inflammation  # types/population.py:35
 _.was_readmission  # types/population.py:37
 _.has_visited_hospital  # types/population.py:70
 _.last_disease_id  # types/population.py:74

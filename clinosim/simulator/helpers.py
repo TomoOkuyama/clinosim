@@ -32,6 +32,7 @@ from clinosim.modules.disease.protocol import (
     load_all_disease_protocols,
     load_disease_protocol,
 )
+from clinosim.modules.physiology.discharge_carry import carried_offsets, discharge_state
 from clinosim.modules.population.engine import HospitalizationSummary, LifeEvent
 from clinosim.types.clinical import PhysiologicalState
 from clinosim.types.output import CIFPatientRecord
@@ -516,19 +517,23 @@ def _deactivate_to_layer1(
         person.current_medications = new_meds
         _note_held_medications(person, record, disease_id)
 
-    residual_infl = 0.0
-    residual_renal = 1.0
-    if record.physiological_states:
-        final = record.physiological_states[-1]
-        residual_infl = final.inflammation_level
-        residual_renal = final.renal_function
-
     admission_date = record.encounters[0].admission_datetime.date() if record.encounters else None
     discharge_date = person.last_discharge_date
     if admission_date and discharge_date:
         los = (discharge_date - admission_date).days
     else:
         los = len(record.physiological_states) - 1
+
+    # Issue #4544: the acute offsets the patient leaves with, for the next
+    # encounter (physiology.discharge_carry); the offsets carried into this
+    # stay at its admission are recomputed from the same discharge states.
+    ledger = getattr(person, "visit_ledger", None)
+    stay_discharge_state = None
+    if ledger is not None and record.physiological_states and not record.deceased and admission_date and discharge_date:
+        carried_in = carried_offsets(ledger.discharge_states, admission_date)
+        stay_discharge_state = discharge_state(record.physiological_states[-1], carried_in, discharge_date)
+        if stay_discharge_state is not None:
+            ledger.discharge_states.append(stay_discharge_state)
 
     summary = HospitalizationSummary(
         encounter_id=person.last_encounter_id or "",
@@ -541,8 +546,7 @@ def _deactivate_to_layer1(
         # HospitalizationSummary.discharge_medications remains typed list[str]
         # (historical log). Project HomeMedication → drug_name.
         discharge_medications=[m.drug_name for m in person.current_medications],
-        residual_inflammation=residual_infl,
-        residual_renal=residual_renal,
+        discharge_state=stay_discharge_state,
         was_readmission=record.is_readmission,
     )
     person.hospitalization_history.append(summary)

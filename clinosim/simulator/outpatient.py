@@ -451,6 +451,7 @@ def _record_visit_vitals(
     # measured subset (`fields`) still depends on visit type / chronic condition.
     from clinosim.modules.observation.pediatric_ranges import age_in_completed_months
     from clinosim.modules.physiology._vital_signs_thresholds import PAIN_SCORE_SCALE
+    from clinosim.modules.physiology.discharge_carry import carry_discharge_state
     from clinosim.modules.physiology.engine import (
         apply_disease_onset,
         derive_observed_vitals,
@@ -459,6 +460,8 @@ def _record_visit_vitals(
 
     baseline = patient.baseline_vitals
     _state = initialize_state(patient.physiological_profile, patient.chronic_conditions, patient.patient_id)
+    # The acute offsets left from the patient's last discharge, decayed (Issue #4544).
+    carry_discharge_state(_state, patient, visit_date)
     _state.timestamp = visit_date
     if presentation is not None:
         # The fever draw is stream-free, so the visit's RNG draws are unchanged.

@@ -148,6 +148,13 @@ from clinosim.modules.physiology.engine import (
   axes are listed in `CHRONIC_BASELINE_AXES`; their readers and classes are
   in the SPEC table "Axes with a chronic baseline" (guard test
   `tests/unit/modules/physiology/test_chronic_baseline_readers_4542.py`).
+- **Discharge state carried into later encounters (Issue #4544)**:
+  `discharge_carry.py` records the acute offsets of these axes at a live
+  discharge (`discharge_state`) and adds them, halved every
+  `half_life_days` since the discharge and capped at the largest offset
+  one stay added, to the chronic state every later encounter starts from
+  (`carry_discharge_state`; `reference_data/discharge_carry.yaml`). It
+  replaces the fixed readmission inflammation floor and renal ceiling.
 - **Dehydration sodium is a level (Issue #4545)**: the coupling that
   concentrates sodium in dehydration (`volume_status` below
   `HYPERNATREMIA_THRESHOLD`) holds its shift in
