@@ -964,8 +964,9 @@ def _encounter_home_medications(ctx: BundleContext) -> Any:
     """The medications the encounter started with: the record's own list
     (``home_medications_at_admission``, the list the simulator judged its
     results with), else the patient block for a record written without one.
-    The patient block is the list when the record was written, which a later
-    stay may have changed (Issue #4332). An empty list is a list."""
+    The patient block of CIF written before Issue #4577 is the list at the end
+    of the run, which a later stay may have changed (Issue #4332). An empty
+    list is a list."""
     snapshot = ctx.record.get("home_medications_at_admission")
     if snapshot is not None:
         return snapshot

@@ -1,7 +1,8 @@
 """POST_RECORDS enricher: inject chronic-med → monitoring labs (Issue #757).
 
-For each patient record, look up every drug in ``patient.current_medications``
-against ``medication_monitoring.yaml`` and inject the standard-of-care
+For each patient record, look up every drug the patient took when the
+record's encounter began (``medication_timeline.medications_of_record``,
+Issue #4577) against ``medication_monitoring.yaml`` and inject the standard-of-care
 monitoring labs the drug requires into the record's target encounter (the
 first outpatient encounter, else the first encounter).
 
@@ -49,6 +50,7 @@ from clinosim.modules.observation.engine import (
     record_anticoagulation_indication,
 )
 from clinosim.modules.observation.engine import determine_flag as _determine_flag
+from clinosim.modules.patient.medication_timeline import medications_of_record, with_medications
 from clinosim.seeding import ENRICHER_SEED_OFFSETS, derive_sub_seed, individual_lab_seed
 from clinosim.types.encounter import EncounterType, Order, OrderResult, OrderStatus
 
@@ -107,6 +109,9 @@ def _inject_for_record(
     patient = _get(record, "patient")
     if patient is None:
         return
+    # Issue #4577: the medications the record's encounter began with; the
+    # shared profile holds the list at the end of the run.
+    patient = with_medications(patient, medications_of_record(record))
     meds = getattr(patient, "current_medications", None) or []
     if not meds:
         return

@@ -10,11 +10,17 @@ per-year profiles of one person share; the profile first activated notes
 the medications it started with (``medications_at_activation``). A reader
 that needs the list as of an earlier day — the health-checkup enricher —
 calls :func:`medications_on`; a simulator building an encounter's record
-calls :func:`medications_at_encounter`. No random draws.
+calls :func:`medications_at_encounter`. The CIF writer and the readers that
+run after the forward loop take a record's list from
+:func:`medications_of_record` (Issue #4577), since the patient a record
+shares with the person's other records holds the list the simulation ends
+with. No random draws.
 """
 
 from __future__ import annotations
 
+import copy
+import dataclasses
 from datetime import datetime
 from typing import Any
 
@@ -65,3 +71,37 @@ def medications_at_encounter(patient: Any, start: datetime) -> list[Any]:
     if any(end > start for end, _ in timeline):
         return medications_on(patient, start)
     return list(_o(patient, "current_medications", None) or [])
+
+
+def medications_of_record(record: Any) -> list[Any]:
+    """The home medications ``record``'s encounter began with (Issue #4577):
+    the list the simulator kept on the record (``home_medications_at_admission``),
+    else the patient's as of the start of the record's first encounter
+    (:func:`medications_on`); the patient's current list for a record
+    without a dated encounter."""
+    snapshot = _o(record, "home_medications_at_admission", None)
+    if snapshot is not None:
+        return list(snapshot)
+    patient = _o(record, "patient", None)
+    starts = [_o(enc, "admission_datetime", None) for enc in _o(record, "encounters", None) or []]
+    dated = [s for s in starts if isinstance(s, datetime)]
+    if not dated:
+        return list(_o(patient, "current_medications", None) or [])
+    return medications_on(patient, min(dated))
+
+
+def with_medications(patient: Any, medications: list[Any]) -> Any:
+    """``patient`` taking ``medications``: the same object when they are its
+    current list, else a copy with them (a dataclass replaced, a dict
+    updated, another object copied). ``patient`` itself is not changed, so a
+    reader of an earlier record does not alter the shared profile (Issues
+    #3199, #4577)."""
+    if list(medications) == list(_o(patient, "current_medications", None) or []):
+        return patient
+    if dataclasses.is_dataclass(patient) and not isinstance(patient, type):
+        return dataclasses.replace(patient, current_medications=list(medications))
+    if isinstance(patient, dict):
+        return {**patient, "current_medications": list(medications)}
+    other = copy.copy(patient)
+    other.current_medications = list(medications)
+    return other
