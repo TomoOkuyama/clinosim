@@ -3,45 +3,24 @@
   "encounter_id": "ENC-FORCED-0001-616171532456",
   "narrative": {
     "facts_used": [
-      "ctx.diagnoses[0].admission_diagnosis_code",
-      "ctx.encounter.admission_datetime",
-      "ctx.diagnoses",
-      "ctx.encounter.chief_complaint_ja",
-      "chief_complaint_variants.copd_exacerbation[1]",
-      "ctx.patient.demographics",
       "ctx.encounter.chief_complaint",
       "ctx.patient.chronic_conditions",
-      "ctx.medications",
-      "ctx.complications_events",
-      "ctx.lab_results",
-      "ctx.discharge_medications",
-      "ctx.vitals",
-      "ctx.encounter.discharge_disposition",
-      "ctx.los_days",
-      "ctx.encounter.discharge_datetime",
-      "ctx.diagnoses",
-      "ctx.working_diagnoses",
-      "ctx.discharge_medications",
-      "discharge_instructions.baseline",
-      "discharge_instructions.disease_specific.copd_exacerbation"
+      "ctx.adl_assessments@authored",
+      "ctx.disease_protocol.disease_id",
+      "ctx.disease_protocol.disease_id"
     ],
-    "generated_at": "2024-07-01T10:01:00+09:00",
+    "generated_at": "2024-06-15T12:01:00+09:00",
     "generator": "llm-mock",
     "generator_metadata": {
-      "generator": "llm",
+      "generator": "template",
       "lang": "ja"
     },
     "sections": {
-      "admission_details": "2024-06-15に入院した。",
-      "admission_diagnoses": "1. COPD急性増悪（J44.1）",
-      "admission_reason": "COPD急性増悪のため入院となった。",
-      "chief_complaint": "1週間前より痰の量と粘稠度が増加",
-      "discharge_details": "2024-07-01自宅退院となった。",
-      "discharge_diagnoses": "COPD急性増悪（J44.1）。副病名: せん妄（F05）。",
-      "discharge_instructions": "[Mock LLM response #18 — discharge_instructions]",
-      "discharge_medications": "プレドニゾロン 20mg 経口 1日1回 7日分; アモキシシリン/クラブラン酸 250mg 経口 1日3回 5日分",
-      "hospital_course": "[Mock LLM response #18 — hospital_course]",
-      "present_illness": "[Mock LLM response #18 — present_illness]"
+      "adl_assessment": "Barthel 指数 50/100 → 中等度介助（食事5、入浴0、移動10、トイレ動作5）",
+      "care_plan": "看護計画: 看護問題「ガス交換障害」。目標: 呼吸困難が軽減し、SpO2 が指示範囲で保たれる。観察計画 (OP): SpO2 を持続モニタし、呼吸パターン・副雑音を勤務帯ごとに評価する、吸入手技を毎回付き添って確認する。ケア計画 (TP): 酸素投与量を指示に従い調整する、起坐位など呼吸の楽な体位保持を支援する。教育計画 (EP): 吸入器の使い方を一緒に確認し、息切れが強いときは早めに知らせるよう説明する。",
+      "nursing_diagnosis": "看護診断: ガス交換障害、気道クリアランス不十分、活動耐性低下、不安 (呼吸困難関連)。",
+      "nursing_history": "入院目的: 1週間前より痰の量と粘稠度が増加。既往: COPD（慢性閉塞性肺疾患）。",
+      "risk_assessments": "転倒・褥瘡リスク：評価中"
     },
     "text": ""
   }

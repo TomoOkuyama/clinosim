@@ -3,48 +3,33 @@
   "encounter_id": "ENC-FORCED-0001-160487169457",
   "narrative": {
     "facts_used": [
-      "composed:progress_note_soap_en",
-      "ctx.progress_subjective.state_composed.en",
-      "ctx.vitals[day_7].en",
-      "ctx.progress_assessment.state_composed.en",
-      "ctx.progress_plan.state_composed.en",
-      "ctx.day_index",
-      "ctx.clinical_course_archetype"
+      "ctx.encounter.chief_complaint",
+      "ctx.medications",
+      "ctx.procedures",
+      "ctx.discharge_medications",
+      "ctx.vitals",
+      "ctx.encounter.discharge_disposition",
+      "ctx.los_days",
+      "ctx.diagnoses",
+      "ctx.discharge_medications",
+      "discharge_instructions.baseline",
+      "discharge_instructions.disease_specific.hemorrhagic_stroke",
+      "discharge_instructions.follow_up"
     ],
-    "generated_at": "2024-06-22T04:16:00Z",
+    "generated_at": "2024-06-22T10:16:00Z",
     "generator": "llm-mock",
     "generator_metadata": {
-      "day_index": 7,
       "generator": "llm",
-      "lang": "en",
-      "raw_text_rejoin": {
-        "order": [
-          [
-            "S:",
-            "subjective"
-          ],
-          [
-            "O:",
-            "objective"
-          ],
-          [
-            "A:",
-            "assessment"
-          ],
-          [
-            "P:",
-            "plan"
-          ]
-        ],
-        "separator": "\n"
-      }
+      "lang": "en"
     },
     "sections": {
-      "assessment": "[Mock LLM response #9 — assessment]",
-      "objective": "BP 129/82 mmHg, HR 92 bpm, RR 17 /min, SpO2 96% (RA), T 36.1°C, weaned off supplemental O2 (past 24 h: RR max 21 /min, SpO2 min 93%)",
-      "plan": "[Mock LLM response #9 — plan]",
-      "subjective": "[Mock LLM response #9 — subjective]"
+      "admission_summary": "Chief complaint: Sudden severe headache, vomiting, altered consciousness. Admitted for inpatient care.",
+      "discharge_diagnoses": "Nontraumatic intracerebral hemorrhage, unspecified (I61.9)",
+      "discharge_instructions": "[Mock LLM response #9 — discharge_instructions]",
+      "discharge_medications": "Amlodipine 5mg PO daily x90d; Levetiracetam 500mg PO BID x30d",
+      "follow_up": "Neurology/neurosurgery follow-up within 2-4 weeks. Repeat imaging per plan.",
+      "hospital_course": "[Mock LLM response #9 — hospital_course]"
     },
-    "text": "S: [Mock LLM response #9 — subjective]\nO: BP 129/82 mmHg, HR 92 bpm, RR 17 /min, SpO2 96% (RA), T 36.1°C, weaned off supplemental O2 (past 24 h: RR max 21 /min, SpO2 min 93%)\nA: [Mock LLM response #9 — assessment]\nP: [Mock LLM response #9 — plan]"
+    "text": ""
   }
 }

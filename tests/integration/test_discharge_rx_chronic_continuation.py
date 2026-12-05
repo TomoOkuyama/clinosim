@@ -115,7 +115,10 @@ def test_cerebral_infarction_no_prior_ac_discharge_rx_includes_chronic_continuat
     # Seed 902 since the perfusion readers of Issue #4539 changed the random course: with seed 901
     # a sudden-deterioration stay admitted after noon had its antithrombotics held for the bleed
     # before the plan's first aspirin, which leaves no stop marker for _bleed_held_antithrombotic.
-    cfg = SimulatorConfig(random_seed=902, country="JP")
+    # Seed 903 since Issue #4546 (labs and vital signs at their own time) moved the random course
+    # again: with seed 902 the same kind of sudden-deterioration stay (its aspirin stopped by the
+    # archetype, not by a complication hold) is drawn.
+    cfg = SimulatorConfig(random_seed=903, country="JP")
     scenario = ForcedScenario(
         disease_id="cerebral_infarction",
         count=8,

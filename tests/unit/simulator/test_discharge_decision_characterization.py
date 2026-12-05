@@ -265,7 +265,7 @@ def _install(monkeypatch: pytest.MonkeyPatch, case: Case) -> None:
         else:
             run.oxygen.ventilated_since, run.oxygen.ventilated_until = ADMIT, until
 
-    def evening_labs(stay, run, day, lab_state_pre_update) -> int:  # type: ignore[no-untyped-def]
+    def evening_labs(stay, run, day) -> int:  # type: ignore[no-untyped-def]
         if case.aki_until != NEVER:
             lab = aki_response_rules().creatinine_lab
             if day == 0:

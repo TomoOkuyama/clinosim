@@ -41,6 +41,7 @@ state axis (Issue #2058).
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import replace
 from datetime import date, datetime, timedelta
 
@@ -417,13 +418,23 @@ def resolve_oxygen(
     readings: list[tuple[int, datetime, float, tuple[bool, float | None, str]]],
     state,
     disease_id: str,
+    *,
+    reading_states: dict[int, PhysiologicalState] | None = None,
 ) -> dict[int, tuple[bool, float | None, str, float]]:
     """Run ``readings`` (key, time, room-air SpO2, per-reading ``o2_for``
     draw) through ``course`` in time order: key -> (on, flow, device, SpO2
-    recorded). The draws were already made, so no stream moves (Issue #3469)."""
+    recorded). The draws were already made, so no stream moves (Issue #3469).
+    ``reading_states`` gives the state of a reading by its key (the state at
+    its time, Issue #4546); a reading without one uses ``state``."""
     target = o2_target(disease_id)
+    states = reading_states or {}
+
+    def _on_oxygen(key: int) -> Callable[[float, float], float]:
+        at = states.get(key, state)
+        return lambda r, f: spo2_on_oxygen(r, f, at, disease_id)
+
     return {
-        key: course.resolve(when, raw, target, draw, lambda r, f: spo2_on_oxygen(r, f, state, disease_id))
+        key: course.resolve(when, raw, target, draw, _on_oxygen(key))
         for key, when, raw, draw in sorted(readings, key=lambda r: r[1])
     }
 
@@ -567,8 +578,16 @@ def _generate_vitals(
     nurse_id: str = "",
     ventricular_rate: VentricularRateCourse | None = None,
     oxygen: OxygenCourse | None = None,
+    state_at_time: Callable[[datetime], PhysiologicalState] | None = None,
 ) -> list[VitalSignRecord]:
     """Generate vital sign measurements for this day.
+
+    ``state_at_time`` gives the physiological state at a reading's time
+    (Issue #4546): each reading's values, pain score, nursing note and
+    response to oxygen come from the state at its own time, while the day's
+    schedule (monitoring tier) and level of consciousness read ``state``.
+    Without it every reading reads ``state``. The draws are the same either
+    way; only the values drawn from move.
 
     ``oxygen`` is the stay's oxygen course (Issue #3469): the on / off state,
     device and flow carry across the readings and days; without one the day
@@ -586,6 +605,10 @@ def _generate_vitals(
     - Within-set time offsets (BP/HR same moment, Temp ±30s, RR ±60s)
     """
     vitals: list[VitalSignRecord] = []
+
+    def _state(time: datetime) -> PhysiologicalState:
+        return state_at_time(time) if state_at_time is not None else state
+
     tier = monitoring_tier(state, disease_id, day)
     is_unstable = tier == "unstable"
     respiratory_disease = traits_of(disease_id).respiratory_monitoring
@@ -630,12 +653,16 @@ def _generate_vitals(
         full_hours = list(VITALS_TID_HOURS)
 
     o2_draws: list[tuple[int, datetime, float, tuple[bool, float | None, str]]] = []
+    reading_states: dict[int, PhysiologicalState] = {}
 
-    def _emit(time: datetime, *, fields: set[str], raw: dict, note: str = "") -> None:
+    def _emit(
+        time: datetime, *, fields: set[str], raw: dict, note: str = "", at: PhysiologicalState | None = None
+    ) -> None:
         """Emit a VitalSignRecord with only the specified fields populated."""
         if "spo2" in fields:
             # The draw is consumed here; the oxygen state it feeds is resolved
             # in time order once the day's readings are all made (below).
+            reading_states[len(vitals)] = at if at is not None else state
             o2_draws.append((len(vitals), time, raw["spo2"], o2_for(raw["spo2"], disease_id, rng)))
         # Issue #911: preserve master-rng consumption for downstream
         # determinism (call avpu_from_state and discard) but return the per-day
@@ -649,7 +676,7 @@ def _generate_vitals(
         # Pain only with full set
         pain = None
         if "pain" in fields:
-            pain = _pain_score(state, day, rng)
+            pain = _pain_score(at if at is not None else state, day, rng)
         vitals.append(
             VitalSignRecord(
                 timestamp=time,
@@ -677,7 +704,8 @@ def _generate_vitals(
         )  # noqa: E501
         if vit_time < admission_time:
             continue
-        raw = _make_raw(state, patient, vit_time, rng, ventricular_rate)
+        at = _state(vit_time)
+        raw = _make_raw(at, patient, vit_time, rng, ventricular_rate)
         actual_time = vit_time + timedelta(minutes=float(rng.normal(0, VITALS_FULL_JITTER_MIN_SD)))
 
         # CIF stores English nursing notes (AD-30). JP translation at FHIR output.
@@ -686,18 +714,18 @@ def _generate_vitals(
             note_parts.append("febrile")
         if raw["spo2"] < VITALS_SPO2_LOW_NOTE_THRESHOLD:
             note_parts.append("SpO2 low, O2 adjusted")
-        if state.inflammation_level < VITALS_IMPROVING_NOTE_INFLAMMATION_MAX and day >= VITALS_IMPROVING_NOTE_MIN_DAY:
+        if at.inflammation_level < VITALS_IMPROVING_NOTE_INFLAMMATION_MAX and day >= VITALS_IMPROVING_NOTE_MIN_DAY:
             note_parts.append("improving, appetite good")
         if day == 0 and hour == full_hours[0]:
             note_parts.append("admission assessment completed")
         note = ". ".join(note_parts) + "." if note_parts else ""
 
-        _emit(actual_time, fields={"temp", "hr", "bp", "rr", "spo2", "pain", "loc"}, raw=raw, note=note)
+        _emit(actual_time, fields={"temp", "hr", "bp", "rr", "spo2", "pain", "loc"}, raw=raw, note=note, at=at)
 
         # 1a. Febrile re-check: re-measure temperature 30-60 min later
         if raw["temperature"] >= HIGH_FEVER_RECHECK_C and rng.random() < FEBRILE_RECHECK_PROB:
             recheck_time = actual_time + timedelta(minutes=int(rng.uniform(*FEBRILE_RECHECK_WINDOW_MIN)))
-            recheck_raw = _make_raw(state, patient, recheck_time, rng, ventricular_rate)
+            recheck_raw = _make_raw(_state(recheck_time), patient, recheck_time, rng, ventricular_rate)
             _emit(
                 recheck_time,
                 fields={"temp"},
@@ -722,11 +750,14 @@ def _generate_vitals(
             if mon_time < admission_time:
                 continue
             mon_time += timedelta(minutes=float(rng.normal(0, VITALS_MONITOR_JITTER_MIN_SD)))
-            raw = _make_raw(state, patient, mon_time, rng, ventricular_rate)
-            _emit(mon_time, fields={"hr", "spo2"}, raw=raw, note="continuous monitor")
+            mon_state = _state(mon_time)
+            raw = _make_raw(mon_state, patient, mon_time, rng, ventricular_rate)
+            _emit(mon_time, fields={"hr", "spo2"}, raw=raw, note="continuous monitor", at=mon_state)
 
     # Issue #3469: oxygen is a state of the stay, resolved chronologically.
-    resolved = resolve_oxygen(oxygen if oxygen is not None else OxygenCourse(), o2_draws, state, disease_id)
+    resolved = resolve_oxygen(
+        oxygen if oxygen is not None else OxygenCourse(), o2_draws, state, disease_id, reading_states=reading_states
+    )
     for i, (on_o2, flow, device, spo2) in resolved.items():
         vitals[i] = replace(
             vitals[i],

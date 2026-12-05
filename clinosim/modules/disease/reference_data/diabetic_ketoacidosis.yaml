@@ -11,9 +11,6 @@ disease_id: diabetic_ketoacidosis
 # Clinical properties read by core code (disease/traits.py, Issue #4499).
 traits:
   neurological_hypoperfusion: true
-  # Admission labs from the presenting state (HCO3 below the ADA threshold,
-  # Issue #1988); a workaround until labs are read at their own time (Issue #4500).
-  admission_labs_from_pre_update_state: true
 chief_complaint:
   en: "Nausea, vomiting, abdominal pain, polyuria, altered consciousness"
   ja: "嘔気・嘔吐・腹痛・多尿・意識障害"

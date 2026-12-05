@@ -3,47 +3,45 @@
   "encounter_id": "ENC-FORCED-0001-616171532456",
   "narrative": {
     "facts_used": [
-      "ctx.vitals.today",
-      "physical_exam_findings.dip_then_recovery.day_15",
-      "ctx.complications_events:pe_consciousness_delirium",
-      "ctx.exam.unchanged_from_previous_day",
-      "ctx.day_index",
-      "ctx.clinical_course_archetype"
+      "ctx.diagnoses[0].admission_diagnosis_code",
+      "ctx.encounter.admission_datetime",
+      "ctx.diagnoses",
+      "ctx.encounter.chief_complaint_ja",
+      "chief_complaint_variants.copd_exacerbation[1]",
+      "ctx.patient.demographics",
+      "ctx.encounter.chief_complaint",
+      "ctx.patient.chronic_conditions",
+      "ctx.medications",
+      "ctx.complications_events",
+      "ctx.discharge_medications",
+      "ctx.vitals",
+      "ctx.encounter.discharge_disposition",
+      "ctx.los_days",
+      "ctx.encounter.discharge_datetime",
+      "ctx.diagnoses",
+      "ctx.working_diagnoses",
+      "ctx.discharge_medications",
+      "discharge_instructions.baseline",
+      "discharge_instructions.disease_specific.copd_exacerbation"
     ],
-    "generated_at": "2024-06-30T12:01:00+09:00",
+    "generated_at": "2024-06-30T09:01:00+09:00",
     "generator": "template",
     "generator_metadata": {
-      "day_index": 15,
       "generator": "template",
-      "lang": "ja",
-      "raw_text_rejoin": {
-        "order": [
-          [
-            "S（主観）",
-            "subjective"
-          ],
-          [
-            "O（客観）",
-            "objective"
-          ],
-          [
-            "A（評価）",
-            "assessment"
-          ],
-          [
-            "P（計画）",
-            "plan"
-          ]
-        ],
-        "separator": "\n"
-      }
+      "lang": "ja"
     },
     "sections": {
-      "assessment": "主病態: COPD急性増悪（J44.1）（入院16日目）。合併症 せん妄 (入院2日目発症) を認識、対応継続中。直近24時間の検査所見: クレアチニン 1.10 mg/dL [H] (前値 1.27)、PaO2 101.2 mmHg [H] (前値 96.4)。",
-      "objective": "BP 123/73 mmHg, HR 73 回/分, RR 16 回/分, SpO2 98% (RA), T 36.0°C (直近24時間: 最高体温 38.0°C、SpO2 最低 93%)。一般状態: 覚醒しているが注意が持続せず、見当識障害を認める。循環器、呼吸器、腹部、神経: 前日と著変なし",
-      "plan": "薬物療法継続: メロペネム 1g 静注 12時間毎、ヘパリン、サルブタモール、イプラトロピウム。食事: 常食。退院に向けて調整中 (自宅退院予定)。",
-      "subjective": "入院16日目。直近24時間に最高 38.0°C の発熱、現在 36.0°C と発熱基準未満。呼吸状態は安定 (RR 16、SpO2 94 → 98%)。"
+      "admission_details": "2024-06-15に入院した。",
+      "admission_diagnoses": "1. COPD急性増悪（J44.1）",
+      "admission_reason": "COPD急性増悪のため入院となった。",
+      "chief_complaint": "1週間前より痰の量と粘稠度が増加",
+      "discharge_details": "2024-06-30自宅退院となった。",
+      "discharge_diagnoses": "COPD急性増悪（J44.1）。副病名: せん妄（F05）、不整脈（I49.9）。",
+      "discharge_instructions": "十分な水分摂取を心がけてください。 十分な休息をとり、無理な活動は控えてください。 退院後 1-2 週間以内に外来受診をお願いします。 処方された薬を指示通り内服してください。 労作時は口すぼめ呼吸を実施してください。吸入器は正しい手技で使用してください。 呼吸困難増悪、痰量・膿性度増加、発熱、SpO2 90% 未満時は救急受診してください。 徐々に通常活動を再開してください。 バランスの良い食事を心がけてください。",
+      "discharge_medications": "プレドニゾロン 20mg 経口 1日1回 7日分; アモキシシリン/クラブラン酸 250mg 経口 1日3回 5日分",
+      "hospital_course": "入院期間 15 日間（主病名/主訴: 1週間前より痰の量と粘稠度が増加）。主な治療: 抗微生物薬（セフトリアキソン、メロペネム）／抗血栓療法（ヘパリン）／鎮痛薬（アセトアミノフェン）。経過中の合併症: 心不整脈（入院第8日目発症）、せん妄（入院第8日目発症）。入院時からの薬剤変更: 開始 プレドニゾロン、アモキシシリン/クラブラン酸。退院時のバイタルサイン: BP 121/75 mmHg, HR 75 回/分, RR 16 回/分, SpO2 94% (RA), T 36.6°C。退院時の状態: 自宅退院、Barthel 指数 75/100。",
+      "present_illness": "78歳男性患者。主訴: 1週間前より痰の量と粘稠度が増加。既往: COPD（慢性閉塞性肺疾患）。ROS: 胸痛なし、喀血なし。"
     },
-    "text": "S（主観） 入院16日目。直近24時間に最高 38.0°C の発熱、現在 36.0°C と発熱基準未満。呼吸状態は安定 (RR 16、SpO2 94 → 98%)。\nO（客観） BP 123/73 mmHg, HR 73 回/分, RR 16 回/分, SpO2 98% (RA), T 36.0°C (直近24時間: 最高体温 38.0°C、SpO2 最低 93%)。一般状態: 覚醒しているが注意が持続せず、見当識障害を認める。循環器、呼吸器、腹部、神経: 前日と著変なし\nA（評価） 主病態: COPD急性増悪（J44.1）（入院16日目）。合併症 せん妄 (入院2日目発症) を認識、対応継続中。直近24時間の検査所見: クレアチニン 1.10 mg/dL [H] (前値 1.27)、PaO2 101.2 mmHg [H] (前値 96.4)。\nP（計画） 薬物療法継続: メロペネム 1g 静注 12時間毎、ヘパリン、サルブタモール、イプラトロピウム。食事: 常食。退院に向けて調整中 (自宅退院予定)。"
+    "text": ""
   }
 }

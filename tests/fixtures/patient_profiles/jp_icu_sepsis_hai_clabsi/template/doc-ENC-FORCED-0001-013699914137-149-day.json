@@ -1,0 +1,27 @@
+{
+  "document_id": "doc-ENC-FORCED-0001-013699914137-149-day",
+  "encounter_id": "ENC-FORCED-0001-013699914137",
+  "narrative": {
+    "facts_used": [
+      "ctx.shift",
+      "ctx.author_practitioner_id",
+      "ctx.vitals.shift",
+      "ctx.vitals.shift.pain",
+      "ctx.intake_output_records.previous_day",
+      "ctx.orders.diet.shift",
+      "ctx.adl_assessments.shift",
+      "ctx.medications.today",
+      "ctx.day_index"
+    ],
+    "generated_at": "2024-07-21T16:00:00+09:00",
+    "generator": "template",
+    "generator_metadata": {
+      "day_index": 36,
+      "generator": "template",
+      "lang": "ja",
+      "shift": "day"
+    },
+    "sections": {},
+    "text": "【看護記録(日勤)】 入院 37 日目\n記録者: 石山 ミツ\n患者状態: BP 114/72, HR 98, SpO2 94%, T 37.1°C。\n与薬: ミカファンギン 100mg 静注 1日1回、ヘパリン。\n疼痛あり、NRS 2。\n前日 (7/20) の水分出納: 摂取 656 mL、排出 1045 mL (うち尿 234 mL)、バランス -389 mL。\n食事: 軟菜食、摂食は一部介助、前日の経口摂取量 78 mL。\nADL: Barthel 指数 70/100 (軽度介助)、移動は介助歩行、排泄は一部介助。必要な介助を実施。"
+  }
+}

@@ -14,7 +14,7 @@ Design rationale (spec §12 v3, 2026-06-25):
     values.
   - We use a closed-form delta derived from the same formulas
     ``derive_lab_values`` uses internally for CRP + WBC, evaluated on the
-    same per-day state snapshot and same draw-time hour. The delta is the
+    same draw-time state and same draw-time hour. The delta is the
     pure inflammatory lift (other state-driven analytes and noise are not
     re-derived), and it is added to the existing ``obs.value`` so the
     original measurement noise + circadian is preserved.
@@ -24,8 +24,11 @@ Code-review hardening (post PR-90 xhigh review, 2026-06-25):
     (lowercase canonical) — the previous draft had UPPERCASE keys in the
     YAML while the enricher writes lowercase, silently no-op'ing the
     entire feature in production.
-  - ``state_history[N+1]`` is the post-day-N state the daily loop used
-    to derive day-N labs (state_history[0] = admission state).
+  - ``state_history[N]`` and ``state_history[N+1]`` are the states before
+    and after the day-N update (state_history[0] = admission state); a
+    day-N result reads the state at its draw time between them
+    (``physiology.engine.state_during_stay``, Issue #4546), as the daily
+    loop derives it.
   - Multi-event semantics: max across matching events (consistent with
     sibling helper documentation), not additive.
   - ``clamp_to_physiologic_limits`` + ``round_to_precision`` + ``determine_flag`` are re-applied so the
@@ -42,7 +45,7 @@ Code-review hardening (post PR-90 xhigh review, 2026-06-25):
 from __future__ import annotations
 
 import math
-from datetime import date, datetime
+from datetime import date, datetime, time
 from functools import lru_cache
 from pathlib import Path
 from typing import Any
@@ -66,7 +69,7 @@ from clinosim.modules.physiology._lab_derivation_thresholds import (
     WBC_INFLAMMATION_SCALE,
     WBC_LEUKOPENIA_FLOOR,
 )
-from clinosim.modules.physiology.engine import pediatric_lab_scale
+from clinosim.modules.physiology.engine import lab_state_lag, pediatric_lab_scale, state_during_stay
 
 _HERE = Path(__file__).resolve().parent
 _REF_DIR = _HERE / "reference_data"
@@ -292,24 +295,29 @@ def apply_hai_lab_lift(
 
         day_index = (obs_date - admission_date).days
         # state_history[0] is the admission state; state_history[N+1] is
-        # the post-day-N state the daily loop used to derive day-N labs.
+        # the state after the day-N update.
         state_idx = day_index + 1
         if state_idx < 0 or state_idx >= len(state_history):
             continue
-        state_snap = state_history[state_idx]
 
         order = result_to_order.get(id(obs))
         if order is not None and isinstance(
             getattr(order, "ordered_datetime", None),
             datetime,
         ):
-            draw_hour = order.ordered_datetime.hour
+            draw_time = order.ordered_datetime
         else:
             # Fallback: most lab draws happen at 5-6 AM; result hour is
             # within 2-4 hours later. Use 6 AM so a missing order
             # back-reference does not silently produce a circadian-
             # mismatched delta.
-            draw_hour = 6
+            draw_time = datetime.combine(obs_date, time(6))
+        draw_hour = draw_time.hour
+        # Issue #4546: the daily loop derives a result from the state at its
+        # draw time (CRP: its lag before the draw), between the states before
+        # and after the day's update; the lift reads the same point of the
+        # stay's history.
+        state_snap = state_during_stay(state_history, admission_time, draw_time - lab_state_lag(lab_name))
 
         # Issue #2872: a child's WBC is derived on the pediatric scale.
         delta = _hai_lift_delta(state_snap, lab_name, effective_lift, draw_hour)

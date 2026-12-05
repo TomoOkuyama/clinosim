@@ -62,12 +62,6 @@ class DiseaseTraits(BaseModel):
     # hypoxemia, and the SpO2 on oxygen is capped at 94 % (GOLD / BTS 88-92 %
     # band); ``standard``: the ward trigger and cap.
     oxygen_target: Literal["standard", "hypercapnic_risk"] = "standard"
-    # Issue #4500: on day 0 the labs are derived from the state before the
-    # day's update, so the admission labs show the presenting acid-base
-    # disturbance (DKA: bicarbonate below the ADA threshold, Issue #1988;
-    # ``simulator/daily_loop.py``). A workaround: design section 7.2 item 3
-    # (Stage 4) reads every lab at its own time and removes this trait.
-    admission_labs_from_pre_update_state: bool = False
 
 
 NO_TRAITS = DiseaseTraits()

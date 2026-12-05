@@ -67,7 +67,9 @@ def test_complication_without_a_hold_is_monitored_every_day_from_onset_to_discha
 
 @pytest.mark.unit
 def test_dic_panel_is_drawn_through_the_morning_its_resolution_is_recorded() -> None:
-    record, days, _last_day = _forced_dic_or_ards_stay(_DIC, 2, seed=1)
+    # Seed 2 (Issue #4546 moved the stay's draws: with seed 1 the patient now dies on day 1,
+    # before the forced DIC of day 2); seed 2 gives a DIC that resolves before and after.
+    record, days, _last_day = _forced_dic_or_ards_stay(_DIC, 2, seed=2)
     dic = next(c for c in record.complications_occurred if c["name"] == _DIC)
     resolved = dic.get("resolution_day")
     assert resolved is not None
