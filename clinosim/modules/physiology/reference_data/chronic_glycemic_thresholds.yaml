@@ -45,11 +45,25 @@ hba1c:
   clamp_max: 15.0
 
 glucose:
-  # Diabetic fasting glucose (mg/dL) at glycemic_control = 1.0.
-  dm_best: 120.0
-  # Added at glycemic_control = 0.0 → 220 mg/dL worst.
-  dm_span: 100.0
-  # Fallback when has_diabetes but axis is unset (e.g. new-onset).
+  # Diabetic fasting glucose (mg/dL) as a linear function of HbA1c, read
+  # through the glycemic control (Issue #4547: the control is the inverse of
+  # the HbA1c map above at the patient's HbA1c latent, so HbA1c = best +
+  # (1 - control) * span and fasting glucose = dm_best + (1 - control) *
+  # dm_span). Fitted to the mean fasting (pre-breakfast) self-monitored
+  # glucose of the ADAG study by HbA1c group (Wei N, Zheng H, Nathan DM.
+  # Empirically establishing blood glucose targets to achieve HbA1c goals.
+  # Diabetes Care 2014;37:1048-51, abstract): 122, 142, 152, 167 and
+  # 178 mg/dL for HbA1c 5.5-6.49, 6.5-6.99, 7.0-7.49, 7.5-7.99 and
+  # 8.0-8.5 %. A least-squares line through the group midpoints gives
+  # 122 mg/dL at 6.0 % and 24.9 mg/dL per HbA1c %; above 8.5 % the line is
+  # extrapolated (the ADAG average-glucose equation, AG = 28.7 x A1C - 46.7,
+  # Nathan DM et al. Diabetes Care 2008;31:1473-8, is linear up to 12 %).
+  # Before Issue #4547: 120 and 100 (16.7 mg/dL per %), no source.
+  # Fasting glucose at glycemic_control = 1.0 (HbA1c 6.0 %).
+  dm_best: 122.0
+  # Added at glycemic_control = 0.0 (HbA1c 12.0 %): 24.9 mg/dL per % x 6 %.
+  dm_span: 150.0
+  # Fallback when has_diabetes but no HbA1c latent and no protocol control.
   default_glycemic_control: 0.5
 
 # Acid-base phenotype → respiratory_fraction. The share of the

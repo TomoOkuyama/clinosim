@@ -544,6 +544,14 @@ def hba1c_from_glycemic_control(glycemic_control: float) -> float:
     return HBA1C_BEST + (1.0 - gc) * HBA1C_SPAN
 
 
+def glycemic_control_from_hba1c(hba1c: float) -> float:
+    """The chronic glycemic control (0.0-1.0) whose typical HbA1c is ``hba1c``:
+    the inverse of :func:`hba1c_from_glycemic_control`, clamped to the control
+    range (Issue #4547). A diabetic's baseline glucose is read from it, so the
+    glucose and the HbA1c of one patient follow the same axis."""
+    return clamp(1.0 - (hba1c - HBA1C_BEST) / HBA1C_SPAN, 0.0, 1.0)
+
+
 # Acid-base phenotype → respiratory_fraction. Yaml authority
 # `reference_data/chronic_glycemic_thresholds.yaml`.
 _ACID_BASE_RESPIRATORY_FRACTION: dict[str, float] = {
@@ -1464,11 +1472,27 @@ def _add_electrolyte_labs(labs: dict[str, float], state: PhysiologicalState) -> 
     labs["Mg"] = clamp(MG_BASELINE_MG_DL + (1.0 - state.renal_function) * MG_RENAL_SCALE, *MG_CLAMP)
 
 
-def _add_glucose(labs: dict[str, float], state: PhysiologicalState, has_diabetes: bool, hour: int) -> None:
-    """Glucose: diabetes baseline, acute glycemic drive, stress and meals."""
+def _add_glucose(
+    labs: dict[str, float],
+    state: PhysiologicalState,
+    has_diabetes: bool,
+    hour: int,
+    hba1c_latent: float | None = None,
+) -> None:
+    """Glucose: diabetes baseline, acute glycemic drive, stress and meals.
+
+    A diabetic's baseline (fasting) glucose follows the glycemic control: the
+    protocol's forced control (DKA / HHS) first, else the control whose HbA1c is
+    the patient's HbA1c latent (Issue #4547), else ``GLYCEMIC_CONTROL_DEFAULT``.
+    """
     infl = state.inflammation_level
     is_diabetic = has_diabetes or state.glycemic_control is not None
-    gc = state.glycemic_control if state.glycemic_control is not None else GLYCEMIC_CONTROL_DEFAULT
+    if state.glycemic_control is not None:
+        gc = state.glycemic_control
+    elif hba1c_latent is not None:
+        gc = glycemic_control_from_hba1c(hba1c_latent)
+    else:
+        gc = GLYCEMIC_CONTROL_DEFAULT
     if is_diabetic:
         base_glu = GLU_DM_BEST + (1.0 - clamp(gc, 0.0, 1.0)) * GLU_DM_SPAN
     else:
@@ -1572,7 +1596,7 @@ def derive_lab_values(
     _add_perfusion_labs(labs, state)
     _add_blood_gas_labs(labs, state, sao2_pct)
     _add_electrolyte_labs(labs, state)
-    _add_glucose(labs, state, has_diabetes, hour)
+    _add_glucose(labs, state, has_diabetes, hour, hba1c_latent)
     # The only random draw (HbA1c measurement noise).
     _add_hba1c(labs, state, age, has_diabetes, rng, hba1c_latent)
     _apply_wbc_circadian(labs, hour)
