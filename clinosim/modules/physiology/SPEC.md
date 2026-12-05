@@ -123,15 +123,18 @@ Three reader classes (design `docs/superpowers/specs/2026-11-28-modular-hooks-de
 | `clinosim/simulator/vitals_pipeline.py::_barthel_expected` | level | chronic | Barthel perfusion penalty; the acuity of the acute-illness penalty also reads the level until it is classified (Issue #4541) |
 | `clinosim/modules/critical_care/escalation.py::in_shock` | own_baseline | acute | shock and ICU escalation (Issue #3962) |
 | `clinosim/modules/physiology/engine.py::_add_perfusion_labs` | lactate_deficit | acute | lactate (Issue #3962) |
-| `clinosim/modules/physiology/engine.py::apply_coupling_rules` | level | coupling | pre-renal renal loss and the lactic-acid term of `ph_status`; to be decided per rule (Issue #4540) |
-| `clinosim/modules/observation/fluid_balance_model.py::urine_mean_ml` | level | coupling | oliguria below `perfusion_oliguria_below`; to be decided (Issue #4540) |
-| `clinosim/simulator/discharge_gate.py::_evaluate_mortality` | level | coupling | in-hospital mortality multiplier below `MORTALITY_LOW_PERFUSION_THRESHOLD`; to be decided (Issue #4540) |
+| `clinosim/modules/physiology/engine.py::apply_coupling_rules` | lactate_deficit | coupling | lactic-acid term of `ph_status`, the deficit the lactate reads; lactic acidosis is a raised lactate with a low pH or bicarbonate (Issue #4540) |
+| `clinosim/modules/physiology/engine.py::apply_coupling_rules` | level | coupling | pre-renal renal loss below 0.5; kept on the level, needs source (Issue #4540) |
+| `clinosim/modules/observation/fluid_balance_model.py::urine_mean_ml` | level | coupling | oliguria below `perfusion_oliguria_below`; kept on the level, needs source (Issue #4540) |
+| `clinosim/simulator/discharge_gate.py::_evaluate_mortality` | level | coupling | in-hospital mortality multiplier below `MORTALITY_LOW_PERFUSION_THRESHOLD`, a daily hazard on the current state; kept on the level, needs source (Issue #4540) |
 | `clinosim/modules/clinical_course/complication_risk_conditions.py::STATE_ALIASES` | level | coupling | complication risk factors `cardiogenic_shock` and `perfusion_status <op> <n>` (hazard multipliers); kept on the level, needs source |
 | `clinosim/modules/device/engine.py::_peak_state_for_encounter` | level | state | the worst state of the stay, carrying the baseline and reference for `_evaluate_indications` |
 | `clinosim/modules/clinical_course/terminal_course.py::terminal_state` | level | state | perfusion capped at death |
 | `clinosim/simulator/emergency.py::ed_treatment_response` | level | state | ED treatment response |
 
 The disease archetypes' `triggers` (`condition: "perfusion_status < 0.3"`) are not read by the simulator. The guard test `tests/unit/modules/physiology/test_perfusion_readers_4539.py` finds every read of `perfusion_status` and every call of the three reading functions in `clinosim/` and fails when one is not in this table with the reading it uses.
+
+The pH coupling (Issue #4540) is two rules. The lactic-acid term is a level, like the lactate it agrees with: it sets a floor `min(ph_status, lactic_acid × PH_COMBINED_ACID_SCALE)` that follows the current deficit, as the coagulation coupling does (Issue #2237); at a constant deficit a second call changes nothing. Renal acid retention stays a rate law: it is added at each coupling call (once per daily update and once at a disease onset), because acid the failing kidney does not excrete accumulates day after day; the rate is a modelling choice and needs a source. The constants are unchanged; their size is a modelling choice without a source.
 
 ---
 
@@ -274,11 +277,17 @@ def apply_coupling_rules(state: PhysiologicalState):
     if state.renal_function < 0.3:
         renal_acid = -(0.3 - state.renal_function) * 0.5
     
-    lactic_acid = 0.0
-    if state.perfusion_status < 0.4:
-        lactic_acid = -(0.4 - state.perfusion_status) * 0.6
-    
-    state.ph_status = clamp(state.ph_status + (renal_acid + lactic_acid) * 0.1, -1.0, 1.0)
+    # Issue #4540: the lactic term reads the deficit the lactate reads
+    # (lactate_perfusion_deficit: the drop below the patient's own baseline as a
+    # fraction of it).
+    # Renal acid retention accumulates (a rate law, once per daily update);
+    # the lactic term is a level like the lactate: a floor that tracks it.
+    if renal_acid:
+        state.ph_status = clamp(state.ph_status + renal_acid * 0.1, -1.0, 1.0)
+    lactic_perfusion = 1.0 - lactate_perfusion_deficit(state)
+    if lactic_perfusion < 0.4:
+        lactic_acid = -(0.4 - lactic_perfusion) * 0.6
+        state.ph_status = clamp(min(state.ph_status, lactic_acid * 0.1), -1.0, 1.0)
     
     # === Coagulation worsens with severe inflammation (DIC pathway) ===
     if state.inflammation_level > 0.7:
