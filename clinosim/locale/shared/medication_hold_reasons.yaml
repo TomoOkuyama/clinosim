@@ -105,3 +105,16 @@ reasons:
   "Nil by mouth: on non-invasive ventilation (oral dose held)":
     en: "nil by mouth, on non-invasive ventilation (oral dose held)"
     ja: "非侵襲的陽圧換気中のため絶飲食 (経口投与不可)"
+  # Issue #4567: a continued home drug not ordered at admission because an
+  # admission order gives the same drug by another route (therapeutic
+  # duplication; simulator/medication_pipeline.py `HOME_DUPLICATE_HOLD_REASON`).
+  # Not a stop: the drug goes on under the admission order.
+  "Therapeutic duplication: home drug replaced by the inpatient order of the same drug":
+    en: "therapeutic duplication (home drug replaced by the inpatient order of the same drug)"
+    ja: "重複投与 (持参薬を入院中の同一薬剤のオーダーに切り替え)"
+    change:
+      en: "replaced by the inpatient order of the same drug"
+      ja: "入院中の同一薬剤のオーダーに切り替え"
+    change_reason:
+      en: "therapeutic duplication"
+      ja: "重複投与の回避"

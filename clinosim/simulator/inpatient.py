@@ -1037,7 +1037,11 @@ def _admission_home_medications(
     # Issue #4041: a home medication the admission orders already give is not
     # ordered beside them (one running order per drug and route).
     admission_orders = reconcile_home_and_admission_orders(
-        admission_orders, {o.order_id for o in home_med_orders}, country_key
+        admission_orders,
+        {o.order_id for o in home_med_orders},
+        country_key,
+        patient=patient,
+        admission_time=admission_time,
     )
 
     return admission_orders, home_medications_at_admission, chronic_monitoring

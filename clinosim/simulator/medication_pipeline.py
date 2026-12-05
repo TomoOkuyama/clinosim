@@ -547,8 +547,45 @@ def _runs_instead(home: Order, admission: Order) -> Order:
     return admission
 
 
+# Issue #4567: the hold reason of a home medication an admission order of the
+# same drug in another route class replaces (a key of
+# ``locale/shared/medication_hold_reasons.yaml``, which words it as a change).
+HOME_DUPLICATE_HOLD_REASON = "Therapeutic duplication: home drug replaced by the inpatient order of the same drug"
+
+
+def _hold_home_for_admission_order(
+    home: Order, admission: Order, lang: str, *, patient: PatientProfile, admission_time: datetime
+) -> None:
+    """Hold the continued home order ``home`` on admission because the admission
+    order ``admission`` gives the same drug by another route (Issue #4567,
+    therapeutic duplication): the admission order runs unchanged and states the
+    home medication it replaces, and the hold is logged like the other admission
+    holds (``_log_disease_medication_hold``, reason
+    :data:`HOME_DUPLICATE_HOLD_REASON`). The reason records a change, not a
+    stop, so no admission stop marker is written: a stop marker of the drug
+    would read as stopping the admission order too. Draws nothing."""
+    dose = f" {home.dose_quantity:g}{home.dose_unit}" if home.dose_quantity is not None else ""
+    drug_text = localize_drug_name(f"{home.display_name}{dose}", lang)
+    admission.notes.append({"text": t("order_intent.replaces_home_medication", lang, drug=drug_text)})
+    _log_disease_medication_hold(
+        patient,
+        encounter_id=home.encounter_id,
+        held_drug_name=home.display_name,
+        held_drug_name_ja=localize_drug_name(home.display_name, "ja"),
+        hold_reason=HOME_DUPLICATE_HOLD_REASON,
+        disease_id="therapeutic_duplication",
+        timestamp=admission_time,
+    )
+    count("medication.home_reconciliation.other_route_home_held")
+
+
 def reconcile_home_and_admission_orders(
-    orders: list[Order], home_order_ids: Collection[str], country: str
+    orders: list[Order],
+    home_order_ids: Collection[str],
+    country: str,
+    *,
+    patient: PatientProfile,
+    admission_time: datetime,
 ) -> list[Order]:
     """Place one order per drug and route class when a continued home medication
     meets an admission order of the same drug (Issue #4041; spec principle 2,
@@ -559,10 +596,13 @@ def reconcile_home_and_admission_orders(
     both inhalation) are not both placed: the one :func:`_runs_instead` names
     runs and carries a note stating the order it stands for, the other is not
     placed. The home medication stays on the home-medication list and the
-    discharge prescription either way. A one-time dose, a stop marker and an
-    order of another route replace nothing. Runs after the admission
-    drug-safety gate, so both orders are ones the gate let through; draws
-    nothing.
+    discharge prescription either way. A one-time dose and a stop marker replace
+    nothing. Issue #4567: a home order with no admission order of its route
+    class but one of the same drug in another route class (the home
+    acetaminophen PO beside the sepsis protocol's IV acetaminophen) is held for
+    that order (:func:`_hold_home_for_admission_order`), so one order of the
+    drug runs. Runs after the admission drug-safety gate, so both orders are
+    ones the gate let through; draws nothing.
     """
     from clinosim.codes.drugs import route_class
 
@@ -593,6 +633,19 @@ def reconcile_home_and_admission_orders(
             None,
         )
         if match is None:
+            # Issue #4567: the same drug by another route replaces the home order.
+            other_route = next(
+                (
+                    a
+                    for a in admission
+                    if a.order_id not in dropped
+                    and same_drug(a.drug_id or a.display_name, home.drug_id or home.display_name)
+                ),
+                None,
+            )
+            if other_route is not None:
+                _hold_home_for_admission_order(home, other_route, lang, patient=patient, admission_time=admission_time)
+                dropped.add(home.order_id)
             continue
         kept = _runs_instead(home, match)
         dose = f" {home.dose_quantity:g}{home.dose_unit}" if home.dose_quantity is not None else ""
