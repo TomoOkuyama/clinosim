@@ -40,11 +40,11 @@
       }
     },
     "sections": {
-      "assessment": "Problem: Acute myocardial infarction, unspecified (I21.9), hospital day 8. Post-procedure day 7 (Percutaneous coronary intervention (PCI)). Notable labs (past 24 h): troponin I 51.749 ng/mL [H] (prior 54.129; troponin elevation), CK-MB 21.1 ng/mL [H] (prior 26.5), glucose 100 mg/dL [H] (prior 114).",
-      "objective": "BP 117/71 mmHg, HR 99 bpm, RR 19 /min, SpO2 94% (RA), T 36.0°C (past 24 h: SpO2 min 92%)",
+      "assessment": "Problem: Acute myocardial infarction, unspecified (I21.9), hospital day 8. Post-procedure day 7 (Percutaneous coronary intervention (PCI)). Vital signs improving compared with the previous day (tachypnea improved, not yet sustained). Notable labs (past 24 h): troponin I 51.749 ng/mL [H] (prior 54.129; troponin elevation), CK-MB 21.1 ng/mL [H] (prior 26.5), glucose 100 mg/dL [H] (prior 114).",
+      "objective": "BP 117/71 mmHg, HR 99 bpm, RR 17 /min, SpO2 94% (RA), T 36.0°C (past 24 h: SpO2 min 92%)",
       "plan": "Continue current medications: Aspirin, Ticagrelor, Heparin, Nitroglycerin. Diet: Soft diet. Discharge planning in progress (home).",
       "subjective": "Hospital day 8. SpO2 fell to 92% in the past 24 h; now 94%."
     },
-    "text": "S: Hospital day 8. SpO2 fell to 92% in the past 24 h; now 94%.\nO: BP 117/71 mmHg, HR 99 bpm, RR 19 /min, SpO2 94% (RA), T 36.0°C (past 24 h: SpO2 min 92%)\nA: Problem: Acute myocardial infarction, unspecified (I21.9), hospital day 8. Post-procedure day 7 (Percutaneous coronary intervention (PCI)). Notable labs (past 24 h): troponin I 51.749 ng/mL [H] (prior 54.129; troponin elevation), CK-MB 21.1 ng/mL [H] (prior 26.5), glucose 100 mg/dL [H] (prior 114).\nP: Continue current medications: Aspirin, Ticagrelor, Heparin, Nitroglycerin. Diet: Soft diet. Discharge planning in progress (home)."
+    "text": "S: Hospital day 8. SpO2 fell to 92% in the past 24 h; now 94%.\nO: BP 117/71 mmHg, HR 99 bpm, RR 17 /min, SpO2 94% (RA), T 36.0°C (past 24 h: SpO2 min 92%)\nA: Problem: Acute myocardial infarction, unspecified (I21.9), hospital day 8. Post-procedure day 7 (Percutaneous coronary intervention (PCI)). Vital signs improving compared with the previous day (tachypnea improved, not yet sustained). Notable labs (past 24 h): troponin I 51.749 ng/mL [H] (prior 54.129; troponin elevation), CK-MB 21.1 ng/mL [H] (prior 26.5), glucose 100 mg/dL [H] (prior 114).\nP: Continue current medications: Aspirin, Ticagrelor, Heparin, Nitroglycerin. Diet: Soft diet. Discharge planning in progress (home)."
   }
 }

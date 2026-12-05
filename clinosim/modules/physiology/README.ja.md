@@ -124,7 +124,9 @@ from clinosim.modules.physiology.engine import (
   HR / SBP / DBP) は `perfusion_acute_reading` を読む:
   灌流に、基準値が `perfusion_healthy_reference` (同年齢で慢性心疾患の
   ない患者の慢性的な灌流、`PatientPhysiologicalProfile.cardiac_reserve_expected`
-  から) を下回る分を加えた値。
+  から) を下回る分を加えた値。pH coupling の乳酸アシドーシス項は乳酸と
+  同じ低下 `lactate_perfusion_deficit` を読み、呼ばれるたびに加算せず
+  `ph_status` の下限として働く (腎性の酸の貯留は従来どおり蓄積する)。
 - **Per-order lab RNG 分離 (AD-59)**: `derive_lab_values` は
   per-order サブ RNG (`clinosim/seeding.py` の
   `panel_specimen_seed` / `individual_lab_seed`) で呼ばれ、患者

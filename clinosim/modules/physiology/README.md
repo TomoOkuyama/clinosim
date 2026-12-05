@@ -128,7 +128,10 @@ from clinosim.modules.physiology.engine import (
   `perfusion_acute_reading`: the perfusion plus the shortfall of the
   baseline below `perfusion_healthy_reference`, the chronic perfusion of a
   patient of the same age without chronic cardiac disease (from
-  `PatientPhysiologicalProfile.cardiac_reserve_expected`).
+  `PatientPhysiologicalProfile.cardiac_reserve_expected`). The lactic-acid
+  term of the pH coupling reads `lactate_perfusion_deficit`, the deficit
+  the lactate reads, and is a level: a floor on `ph_status` instead of a
+  load added at every call (renal acid retention still accumulates).
 - **Per-order lab RNG isolation (AD-59)**: `derive_lab_values` is
   called with a per-order sub-RNG (via `clinosim/seeding.py`
   helpers `panel_specimen_seed` / `individual_lab_seed`), NOT the

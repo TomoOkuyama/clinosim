@@ -677,7 +677,8 @@ def perfusion_acute_reading(state: PhysiologicalState) -> float:
 def lactate_perfusion_deficit(state: PhysiologicalState) -> float:
     """The acute perfusion deficit the lactate follows (Issue #3962): the drop of
     ``perfusion_status`` below the patient's own baseline as a fraction of it,
-    0..1."""
+    0..1. Read by the lactate and by the lactic-acid term of the pH coupling
+    (Issue #4540), so the two agree."""
     baseline = state.perfusion_baseline
     deficit = max(0.0, baseline - state.perfusion_status) / baseline if baseline > 0 else 0.0
     return min(deficit, 1.0)
@@ -704,14 +705,23 @@ def apply_coupling_rules(state: PhysiologicalState) -> None:
         # Only the loss actually taken (the floor may cap it) can be restored.
         state.prerenal_loss = max(0.0, held + before - state.renal_function)
 
-    # pH depends on renal + perfusion
+    # pH depends on renal + perfusion.
+    # Renal acid retention is a rate law: acid the failing kidney does not
+    # excrete accumulates with each daily update (needs source, Issue #4540).
     renal_acid = 0.0
     if state.renal_function < PH_RENAL_ACID_RENAL_THRESHOLD:
         renal_acid = -(PH_RENAL_ACID_RENAL_THRESHOLD - state.renal_function) * PH_RENAL_ACID_RENAL_SCALE
-    lactic_acid = 0.0
-    if state.perfusion_status < PH_LACTIC_ACID_PERFUSION_THRESHOLD:
-        lactic_acid = -(PH_LACTIC_ACID_PERFUSION_THRESHOLD - state.perfusion_status) * PH_LACTIC_ACID_PERFUSION_SCALE
-    state.ph_status = clamp(state.ph_status + (renal_acid + lactic_acid) * PH_COMBINED_ACID_SCALE, -1.0, 1.0)
+        state.ph_status = clamp(state.ph_status + renal_acid * PH_COMBINED_ACID_SCALE, -1.0, 1.0)
+    # Issue #4540: the lactic term reads the deficit the lactate reads (the drop
+    # below the patient's own baseline), so pH / HCO3 and lactate agree in a
+    # chronic patient. Like the lactate, it is a level: it sets a floor that
+    # tracks the deficit, as the coagulation coupling below does, instead of
+    # being added again at every call. Recovery above the floor follows the
+    # authored deltas.
+    lactic_perfusion = 1.0 - lactate_perfusion_deficit(state)
+    if lactic_perfusion < PH_LACTIC_ACID_PERFUSION_THRESHOLD:
+        lactic_acid = -(PH_LACTIC_ACID_PERFUSION_THRESHOLD - lactic_perfusion) * PH_LACTIC_ACID_PERFUSION_SCALE
+        state.ph_status = clamp(min(state.ph_status, lactic_acid * PH_COMBINED_ACID_SCALE), -1.0, 1.0)
 
     # Coagulopathy from severe inflammation (DIC) and from hepatic dysfunction.
     # Issue #2237: each driver sets a floor that tracks its current level,

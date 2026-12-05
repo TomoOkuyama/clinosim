@@ -39,10 +39,10 @@
     },
     "sections": {
       "assessment": "[Mock LLM response #9 — assessment]",
-      "objective": "BP 103/64 mmHg, HR 112 回/分, RR 20 回/分, SpO2 94% (鼻カニューラ 2.5 L/分), T 39.0°C (直近24時間: 最高体温 39.7°C、HR 最大 120 回/分、RR 最大 26 回/分、SpO2 最低 93%)。呼吸器: 呼吸音清明、SpO2 低下、酸素投与下。腹部: 平坦、軟。神経: 神経学的異常なし。一般状態、循環器: 前日と著変なし",
+      "objective": "BP 103/64 mmHg, HR 112 回/分, RR 19 回/分, SpO2 94% (鼻カニューラ 2.5 L/分), T 39.0°C (直近24時間: 最高体温 39.7°C、HR 最大 120 回/分、RR 最大 26 回/分、SpO2 最低 93%)。呼吸器: 呼吸音清明、SpO2 低下、酸素投与下。腹部: 平坦、軟。神経: 神経学的異常なし。一般状態、循環器: 前日と著変なし",
       "plan": "[Mock LLM response #9 — plan]",
       "subjective": "[Mock LLM response #9 — subjective]"
     },
-    "text": "S（主観） [Mock LLM response #9 — subjective]\nO（客観） BP 103/64 mmHg, HR 112 回/分, RR 20 回/分, SpO2 94% (鼻カニューラ 2.5 L/分), T 39.0°C (直近24時間: 最高体温 39.7°C、HR 最大 120 回/分、RR 最大 26 回/分、SpO2 最低 93%)。呼吸器: 呼吸音清明、SpO2 低下、酸素投与下。腹部: 平坦、軟。神経: 神経学的異常なし。一般状態、循環器: 前日と著変なし\nA（評価） [Mock LLM response #9 — assessment]\nP（計画） [Mock LLM response #9 — plan]"
+    "text": "S（主観） [Mock LLM response #9 — subjective]\nO（客観） BP 103/64 mmHg, HR 112 回/分, RR 19 回/分, SpO2 94% (鼻カニューラ 2.5 L/分), T 39.0°C (直近24時間: 最高体温 39.7°C、HR 最大 120 回/分、RR 最大 26 回/分、SpO2 最低 93%)。呼吸器: 呼吸音清明、SpO2 低下、酸素投与下。腹部: 平坦、軟。神経: 神経学的異常なし。一般状態、循環器: 前日と著変なし\nA（評価） [Mock LLM response #9 — assessment]\nP（計画） [Mock LLM response #9 — plan]"
   }
 }
