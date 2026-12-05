@@ -1437,13 +1437,16 @@ def _place_medication_orders(stay: _Stay, run: _Run, orders: Iterable[Order]) ->
     (``clinical_course.complication_hold_on``, Issue #4385), or of a class the
     stay's intracranial-bleed hold rules out from its time on (a course
     archetype's included, Issue #4457), is not placed either: no rule restarts
-    it in the stay. Other orders are placed
+    it in the stay. An as-needed order of a drug whose scheduled order runs
+    is not placed either: the scheduled order covers it and says so
+    (``scheduled_order_covering``, Issue #4569). Other orders are placed
     unchanged. A placed antibiotic with a renal dose rule carries its renal
     dose from placement, and a minor's order its weight-based dose
     (``_decide_dose_at_placement``, Issues #4179, #4340). Returns the
     placed orders; draws nothing."""
     from clinosim.modules import drug_safety
     from clinosim.modules.clinical_course.complication_actions import complication_hold_on
+    from clinosim.simulator.medication_pipeline import scheduled_order_covering
 
     placed: list[Order] = []
     rejected: set[str] = set()
@@ -1463,6 +1466,11 @@ def _place_medication_orders(stay: _Stay, run: _Run, orders: Iterable[Order]) ->
         if complication_hold_on(run.orders, order, run.bleed_hold):
             rejected.add(order.order_id)
             count(f"drug_safety_gate.placement.held_by_complication.{source}")
+            continue
+        # Issue #4569: one running order per drug; the scheduled order covers an as-needed one.
+        if scheduled_order_covering(order, run.orders, stay.country_key) is not None:
+            rejected.add(order.order_id)
+            count(f"drug_safety_gate.placement.covered_by_scheduled.{source}")
             continue
         gated = _gate_medication_orders(
             stay,

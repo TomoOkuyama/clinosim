@@ -658,6 +658,40 @@ def reconcile_home_and_admission_orders(
     return [o for o in orders if o.order_id not in dropped]
 
 
+def scheduled_order_covering(order: Order, orders: list[Order], country: str) -> Order | None:
+    """The running scheduled order of ``orders`` that already gives the drug of
+    the as-needed medication ``order``, or ``None`` (Issue #4569; spec principle
+    2, one running order per drug).
+
+    When ``order`` is an as-needed (PRN) order and the running order of its drug
+    (``running_order``: the last order of the drug's course that no stop marker
+    ended, of any route) is a scheduled order, ``order`` is not placed: the
+    scheduled doses already cover the as-needed use (the ordering
+    :func:`_runs_instead` applies at admission, Issue #4041). The running order
+    then states it in a note, once. A one-time dose, a stop marker, an order
+    that is not as-needed, and an as-needed order beside another as-needed
+    order of the drug (the supersede step replaces one with the other) are not
+    covered. Draws nothing."""
+    from clinosim.modules.order.medication_course import running_order
+    from clinosim.modules.order.supersede import is_as_needed
+
+    if order.order_type != OrderType.MEDICATION or order.single_dose or is_stop_marker(order):
+        return None
+    if not is_as_needed(order):
+        return None
+    running = running_order(orders, order.drug_id or order.display_name)
+    if running is None or running.single_dose or is_as_needed(running):
+        return None
+    lang = lang_for(country_slot(country))
+    dose = f" {running.dose_quantity:g}{running.dose_unit}" if running.dose_quantity is not None else ""
+    drug_text = localize_drug_name(f"{running.display_name}{dose}", lang)
+    note = {"text": t("order_intent.scheduled_order_covers_as_needed", lang, drug=drug_text)}
+    if note not in running.notes:
+        running.notes.append(note)
+    count("medication.one_running_order.as_needed_covered_by_scheduled")
+    return running
+
+
 def _place_chronic_monitoring_orders(
     monitoring: list[dict],
     patient_id: str,

@@ -204,7 +204,9 @@ def co_disease_orders(
 ) -> list[Order]:
     """The admission orders of the co-disease protocol, merged with the stay's
     ``existing`` orders (:func:`merge_co_disease_orders`) and dated ``treat_day``
-    days after the admission. Placed with the co-disease's own RNG."""
+    days after the admission. Placed with the co-disease's own RNG. On the
+    admission day an as-needed order of a drug a scheduled order of
+    ``existing`` gives is left out (``scheduled_order_covering``, Issue #4569)."""
     rng = determinism.default_rng(co_disease_orders_seed(encounter_id))
     start = admission_time + timedelta(days=treat_day)
     orders = place_admission_orders(
@@ -234,6 +236,13 @@ def co_disease_orders(
     for _o in (*orders, *imaging):
         _o.ordered_datetime = place_in_window(_o.ordered_datetime, window)
     merged = merge_co_disease_orders(existing, orders, imaging)
+    if treat_day == 0:
+        # Issue #4569: an as-needed drug the primary disease's scheduled order
+        # already gives is not ordered beside it (a late co-disease's orders are
+        # checked when they are placed, against the orders running then).
+        from clinosim.simulator.medication_pipeline import scheduled_order_covering
+
+        merged = [o for o in merged if scheduled_order_covering(o, existing, country_key) is None]
     if treat_day > 0:
         # A late recognition is not part of the initial (ED) orders.
         for o in merged:

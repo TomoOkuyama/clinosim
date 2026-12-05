@@ -761,6 +761,9 @@ def _simulate_ed_visit(
                 o.frequency = "ONCE"
             enrich_medication_order(o)
             if o.frequency == "ONCE":
+                # Issue #4569: a dose given once runs no course, so it is not a
+                # running order beside another order of its drug.
+                o.single_dose = True
                 given = o.ordered_datetime + timedelta(minutes=ED_MED_ADMINISTRATION_DELAY_MIN)
                 if encounter.discharge_datetime is not None:
                     given = min(given, encounter.discharge_datetime)
