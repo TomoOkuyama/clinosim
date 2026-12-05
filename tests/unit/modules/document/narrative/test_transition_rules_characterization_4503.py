@@ -106,8 +106,12 @@ _TREND_CASES = [
     ("H", 10.0, "critical", 20.0, "worsening"),
     ("H", 10.0, "H", 10.5, "stable"),
     ("H", 10.0, "H", 11.0, "stable"),
-    ("H", 10.0, "H", 11.5, "worsening"),
-    ("H", 10.0, "H", 8.5, "improving"),
+    # Issue #4558: past the stable band (0.1) but below the meaningful relative
+    # change (0.2): no direction; a larger move keeps the side's direction.
+    ("H", 10.0, "H", 11.5, "stable"),
+    ("H", 10.0, "H", 8.5, "stable"),
+    ("H", 10.0, "H", 12.5, "worsening"),
+    ("H", 10.0, "H", 7.5, "improving"),
     ("L", 2.0, "L", 2.5, "improving"),
     ("L", 2.0, "L", 1.5, "worsening"),
     ("L*", 2.0, "L*", 2.5, "improving"),
