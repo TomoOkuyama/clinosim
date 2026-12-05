@@ -634,6 +634,9 @@ def _build_safety_skips(patient: Any, encounter: Any) -> list[dict[str, Any]]:
                 # legacy pair-conflict interpretation for older logs.
                 "event_type": _o(entry, "event_type", "avoid"),
                 "stopped_on_day": _o(entry, "stopped_on_day", None),
+                # Issue #4560: when the event was logged; a note states only the
+                # events logged by its authored time (``known_by_hospital_day``).
+                "timestamp": _o(entry, "timestamp", None),
                 # Issue #2930: allergy / disease / interaction, read from the
                 # verdict's rule id, so an allergy skip is worded as an allergy.
                 "conflict_kind": rule_kind(_o(verdict, "rule_id", None)),

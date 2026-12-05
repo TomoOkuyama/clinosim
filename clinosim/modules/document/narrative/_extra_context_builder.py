@@ -283,9 +283,14 @@ def _build_extra_context(
     # Issues #3914 / #3943: a document's prompt carries only the switches dated
     # at or before its own hospital day (a day-of note: its day; an admission
     # document: the first); whole-stay documents (the discharge and death
-    # summaries) keep every event.
+    # summaries) keep every event. Issue #4560: and only the events logged by
+    # its authored time (an event without a day number is placed by its time).
     _writing_day = _writing_day_of(spec, ctx)
-    safety_skips = known_by_hospital_day(safety_skips, None if _writing_day is None else _writing_day + 1)
+    safety_skips = known_by_hospital_day(
+        safety_skips,
+        None if _writing_day is None else _writing_day + 1,
+        as_of=None if _writing_day is None else getattr(ctx, "authored_datetime", None),
+    )
     if safety_skips:
         lang = ctx.target_lang
         # Cap the payload (~200 tokens). Phrasing per event_type is shared

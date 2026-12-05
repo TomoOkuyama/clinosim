@@ -258,6 +258,7 @@ def render_progress_note(
             note_medications(ctx).held_refs,
             hospital_day=int(ctx.day_index) + 1,
             stops=drug_stop_status(ctx),
+            as_of=getattr(ctx, "authored_datetime", None),
         ),
         lang,
     )
