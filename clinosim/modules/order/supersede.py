@@ -225,16 +225,24 @@ def _in_sequence(a: Any, b: Any) -> tuple[Any, Any] | None:
     return (first, then) if end is not None and end <= _stated_period(then)[0] else None
 
 
-def _end_replaced_orders(orders: list[Any], ended_at: dict[str, Any]) -> None:
+def _end_replaced_orders(orders: list[Any], ended_at: dict[str, Any], given: set[str]) -> None:
     """An order a newer one replaced does not end after the switch (Issue
     #4041): an end already set by a later stop marker (``drop_doses_after_stop``)
     is moved back to the switch (the new order's time, or its first dose when
     that is earlier); an order with no end yet gets its last given dose at
-    discharge (``close_orders_at_discharge``)."""
+    discharge (``close_orders_at_discharge``). Issue #4569: one with no end and
+    no dose kept (``given``: the ids of the orders with a dose kept) was replaced
+    before its first dose, so it ends at the switch, not at the discharge (the
+    oral pantoprazole of a bleed admission beside the infusion that replaced
+    it)."""
     for order in orders:
         cut = ended_at.get(order.order_id)
         end = getattr(order, "end_datetime", None)
         if cut is not None and end is not None and end > cut:
+            order.end_datetime = cut
+        never_given = cut is not None and end is None and order.order_id not in given
+        count("supersede.replaced_before_first_dose.ended_at_switch", when=never_given)
+        if never_given:
             order.end_datetime = cut
 
 
@@ -345,7 +353,6 @@ def supersede_orders(orders: list[Any], administrations: list[Any]) -> list[Any]
                 linked.add(new.order_id)
     if not stopped_at and not cancelled:
         return administrations
-    _end_replaced_orders(meds, ended_at)
     kept = []
     for mar in administrations:
         oid = getattr(mar, "order_id", "")
@@ -356,6 +363,7 @@ def supersede_orders(orders: list[Any], administrations: list[Any]) -> list[Any]
         if cut is not None and when is not None and when >= cut:
             continue
         kept.append(mar)
+    _end_replaced_orders(meds, ended_at, {str(getattr(mar, "order_id", "")) for mar in kept})
     return kept
 
 

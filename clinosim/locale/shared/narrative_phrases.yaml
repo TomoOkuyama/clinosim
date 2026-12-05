@@ -3962,6 +3962,11 @@ order_intent:
   home_medication_covers_as_needed:
     ja: "持参薬の{drug} を定時で継続し、別の頓用指示は出さない"
     en: "Scheduled home medication {drug} continued; no separate as-needed order written"
+  # Issue #4569: an as-needed order of a drug whose scheduled order runs in the
+  # stay is not placed; the scheduled order states it.
+  scheduled_order_covers_as_needed:
+    ja: "{drug} を定時で継続し、別の頓用指示は出さない"
+    en: "Scheduled {drug} continued; no separate as-needed order written"
   # Issue #4303: a continued home medication ordered at the dose the label's
   # patient criteria give (`dose_reductions`), which differs from the home dose.
   home_med_label_dose:
