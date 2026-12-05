@@ -25,8 +25,11 @@
 #     (`complication` names it; Issue #3642).
 #   - Discharge gate. A patient is not discharge-ready, not safe for home, and
 #     the stay is extended by at most `max_extension_days` beyond the sampled
-#     stay, while the creatinine meets the AKI definition and has not fallen
-#     fallen by `recovery_fall_fraction` from its peak, or a temperature of at least
+#     stay, while the creatinine meets the AKI definition and is a new peak,
+#     higher than the result before it and every result since the injury
+#     began (still worsening; Issue #4574 — before, a creatinine
+#     that had not fallen by `recovery_fall_fraction` from its peak kept the
+#     patient, an amount no source fixes), or a temperature of at least
 #     `fever_celsius` was recorded in the last `fever_window_hours`, or the
 #     metabolic findings below persist. A stay that reaches the cap unresolved
 #     is discharged to a skilled nursing facility (Issue #3830; before it kept the
@@ -83,7 +86,7 @@
 # reduces or holds the home-medication order. Aspirin, a member of the catalog class `nsaid`, is not
 # held: the antiplatelet dose is not the nephrotoxic NSAID exposure, so the
 # NSAIDs are listed by drug id. The fever threshold (38.0 degrees C), the
-# 24-hour window, the 10% fall that counts as recovering and the extension
+# 24-hour window, the 10% fall that ends a sticky injury and the extension
 # cap are clinosim modelling choices; no source read in this work fixes them.
 metadata:
   kind: reference

@@ -123,11 +123,11 @@ def test_unresolved_findings_keep_up_to_the_fever_or_the_kidney_cap() -> None:
     assert keeps(febrile, TARGET_LOS + rules.fever_max_extension_days - 1)
     assert not keeps(febrile, TARGET_LOS + rules.fever_max_extension_days)
     lab = rules.creatinine_lab
-    not_improving = aki_course(
+    worsening = aki_course(
         [OrderResult(_T0 + timedelta(days=d), lab_name=lab, value=v) for d, v in ((0, 0.8), (1, 1.5), (2, 2.0))]
     )
-    assert not_improving.not_improving
-    kidney = _inputs(findings_unresolved=True, aki=not_improving, vitals=(_temp(0, 36.8),))
+    assert worsening.worsening
+    kidney = _inputs(findings_unresolved=True, aki=worsening, vitals=(_temp(0, 36.8),))
     assert keeps(kidney, TARGET_LOS + rules.max_extension_days - 1)
     assert not keeps(kidney, TARGET_LOS + rules.max_extension_days)
     dialysis = _inputs(findings_unresolved=True, dialysis_recent=True)

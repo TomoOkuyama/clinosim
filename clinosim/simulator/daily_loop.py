@@ -173,6 +173,7 @@ from clinosim.simulator.discharge_gate import (
     _evaluate_mortality,
     expected_state_multiplier,
     extend_stay_for_symptoms,
+    hypoperfusion_recorded,
     mortality_state_multiplier,
 )
 from clinosim.simulator.lab_pipeline import _run_lab_result_pipeline
@@ -335,10 +336,13 @@ class DailyLoopResult:
     # Issue #3281: the final creatinine meets the AKI definition.
     aki_at_discharge: bool = False
     # Issues #3637, #3830: the stay reached its extension cap with the discharge findings unresolved
-    # (AKI not recovering, a fever, or the potassium / total CO2 of kidney failure).
+    # (AKI still worsening, a fever, or the potassium / total CO2 of kidney failure).
     findings_unresolved_at_discharge: bool = False
     # Issue #3539: the final lactate is at or above the metformin hold threshold.
     lactate_high_at_discharge: bool = False
+    # Issue #4574: the record of the last day shows hypoperfusion (``hypoperfusion_recorded``),
+    # so a low perfusion still counts against a home discharge.
+    hypoperfusion_in_record_at_discharge: bool = True
     # Issue #3551: the patient decided against intubation, so the airway escalation
     # did not intubate (the code-status enricher assigns a tier that declines it).
     airway_declined: bool = False
@@ -2776,7 +2780,7 @@ def _run_daily_loop(
         # Issue #3274: an arrhythmia stay stays until its rate is controlled.
         rate_uncontrolled = _ventricular_rate_uncontrolled(stay, run, day)
         count("discharge.held.ventricular_rate", when=rate_uncontrolled)
-        # Issue #3281: nor while AKI is not recovering or a fever persists.
+        # Issue #3281: nor while AKI is still worsening (Issue #4574) or a fever persists.
         dialysis_recent = _renal_replacement_recent(run, day)
         unresolved = discharge_findings_unresolved(
             run.aki, run.vitals, run.lab_results, dialysis_recent=dialysis_recent
@@ -2808,10 +2812,15 @@ def _run_daily_loop(
             break  # actual_los = day + 1
         if day + 1 >= los_ceiling:
             # The gate's own state check, then the criteria in list order (the
-            # first that keeps the patient ends the evaluation).
-            if not extend_stay_for_symptoms(run.state, los_ceiling, max_los, symptom_floor) and not any(
-                c.keeps_at_ceiling(criteria_inputs, los_ceiling) for c in DISCHARGE_CRITERIA
-            ):
+            # first that keeps the patient ends the evaluation). Issue #4574:
+            # hypoperfusion keeps the patient only while the record shows it.
+            if not extend_stay_for_symptoms(
+                run.state,
+                los_ceiling,
+                max_los,
+                symptom_floor,
+                hypoperfusion_in_record=hypoperfusion_recorded(run.vitals, run.lab_results),
+            ) and not any(c.keeps_at_ceiling(criteria_inputs, los_ceiling) for c in DISCHARGE_CRITERIA):
                 break
             count("discharge.ceiling_extended")
             los_ceiling += 1
@@ -2855,6 +2864,7 @@ def _run_daily_loop(
         and not run.death_occurred,
         airway_declined=run.airway_declined,
         bleed_hold=run.bleed_hold,
+        hypoperfusion_in_record_at_discharge=hypoperfusion_recorded(run.vitals, run.lab_results),
         lactate_high_at_discharge=bool(run.lactate.points)
         and run.lactate.active_at(run.lactate.points[-1][0])
         and not run.death_occurred,

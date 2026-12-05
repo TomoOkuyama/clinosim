@@ -49,7 +49,7 @@ def test_the_thresholds_are_the_rules() -> None:
 def test_the_gate_defers_discharge_and_extends_the_stay_for_them() -> None:
     labs = [_lab(0, "Creatinine", 0.9), _lab(1, "Creatinine", 0.9), _lab(1, "K", 6.4)]
     course = aki_course(labs)
-    assert not course.not_improving  # the kidneys alone would let the patient go
+    assert not course.worsening  # the kidneys alone would let the patient go
     assert discharge_findings_unresolved(course, [], labs)
     assert discharge_extension_days(course, [], labs) == aki_response_rules().max_extension_days
     assert not discharge_findings_unresolved(course, [], [_lab(1, "K", 4.9)])

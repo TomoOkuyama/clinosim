@@ -19,7 +19,7 @@ How the inputs are pinned (no random course is involved):
   norepinephrine infusion order (running, or stopped at a given midnight), the ventricular-rate
   course of the atrial fibrillation protocol (``VentricularRateCourse.build`` returns a fixed
   course), and the unresolved findings that ``discharge_findings_unresolved`` and
-  ``discharge_extension_days`` read: a fever (one temperature per evening), the creatinine course
+  ``discharge_extension_days`` read: a fever (one temperature per evening), the rising creatinine course
   of AKI or a high potassium (one result per evening), or a recent hemodialysis session.
 * A reason is held "until day k": present on hospital days ``0 .. k-1`` and gone from day ``k``
   (``NEVER`` = 0 days, ``ALWAYS`` = every day of the loop).
@@ -72,6 +72,9 @@ HELD = ("ventilation", "vasoactive_support", "ventricular_rate", "findings_unres
 # Temperatures and creatinine values chosen far from the thresholds of aki_response.yaml.
 FEVER_C, AFEBRILE_C = 38.6, 36.8
 CREATININE_BASELINE, CREATININE_AKI = 1.0, 2.0
+# Issue #4574: AKI keeps a patient only while the creatinine is still rising, so a held AKI reason
+# is a creatinine that rises by this much every evening.
+CREATININE_DAILY_RISE = 0.2
 POTASSIUM_HIGH, POTASSIUM_NORMAL = 6.8, 4.2
 # Ventricular rates far from the protocol's discharge_below_bpm.
 RATE_FAST_BPM, RATE_CONTROLLED_BPM = 160.0, 70.0
@@ -105,7 +108,7 @@ class Case:
     dialysis_until: int = NEVER
 
     def kidney_findings(self, day: int) -> bool:
-        """AKI not recovering, a high potassium or a recent dialysis session (the AKI cap)."""
+        """AKI still worsening, a high potassium or a recent dialysis session (the AKI cap)."""
         return day < self.aki_until or day < self.potassium_until or day < self.dialysis_until
 
     def held(self, day: int) -> dict[str, bool]:
@@ -267,7 +270,7 @@ def _install(monkeypatch: pytest.MonkeyPatch, case: Case) -> None:
             lab = aki_response_rules().creatinine_lab
             if day == 0:
                 run.lab_results.append(OrderResult(ADMIT - timedelta(hours=1), lab_name=lab, value=CREATININE_BASELINE))
-            value = CREATININE_AKI if day < case.aki_until else CREATININE_BASELINE
+            value = CREATININE_AKI + CREATININE_DAILY_RISE * day if day < case.aki_until else CREATININE_BASELINE
             run.lab_results.append(OrderResult(_evening(day), lab_name=lab, value=value))
         if case.potassium_until != NEVER:
             value = POTASSIUM_HIGH if day < case.potassium_until else POTASSIUM_NORMAL

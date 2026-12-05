@@ -89,7 +89,7 @@ from clinosim.modules.renal.renal_antibiotic_dose import (
 from clinosim.modules.renal.aki_response import (
     AkiResponseRules, LactateHoldRules,   # models of reference_data/aki_response.yaml
     aki_response_rules,            # () -> AkiResponseRules (cached)
-    AkiCourse,                     # per-result AKI course: .active, .active_at(at), .not_improving
+    AkiCourse,                     # per-result AKI course: .active, .active_at(at), .worsening
     aki_course,                    # (results) -> AkiCourse — KDIGO 2012 over the creatinine results
     date_aki_complications,        # (complications, results, admission_time) -> complications with AKI dated by the lab
     holds_for_aki,                 # (drug) -> bool

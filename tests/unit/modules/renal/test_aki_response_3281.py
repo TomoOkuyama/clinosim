@@ -62,12 +62,15 @@ def test_aki_resolves_when_creatinine_returns_below_the_definition() -> None:
     assert not course.active
 
 
-def test_not_improving_means_active_and_not_falling() -> None:
-    assert aki_course([_cr(0, 0.8), _cr(1, 1.5), _cr(2, 2.0)]).not_improving
-    assert not aki_course([_cr(0, 0.8), _cr(1, 2.0), _cr(2, 1.7)]).not_improving
-    assert not aki_course([_cr(0, 0.8), _cr(1, 0.9)]).not_improving
-    # a plateau high above baseline that has not fallen 10% from its peak
-    assert aki_course([_cr(0, 1.35), _cr(5, 2.9), _cr(9, 3.55), _cr(10, 3.4)]).not_improving
+def test_worsening_means_active_and_still_rising() -> None:
+    assert aki_course([_cr(0, 0.8), _cr(1, 1.5), _cr(2, 2.0)]).worsening
+    assert not aki_course([_cr(0, 0.8), _cr(1, 2.0), _cr(2, 1.7)]).worsening
+    assert not aki_course([_cr(0, 0.8), _cr(1, 0.9)]).worsening
+    # Issue #4574: a creatinine that has begun to fall is no longer worsening, though still within 10% of
+    # its peak (the injury stays active and its drugs held; it no longer keeps the patient in hospital)
+    plateau = aki_course([_cr(0, 1.35), _cr(5, 2.9), _cr(9, 3.55), _cr(10, 3.4)])
+    assert plateau.active
+    assert not plateau.worsening
 
 
 def test_fever_window() -> None:

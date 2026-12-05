@@ -6,7 +6,7 @@ applied (``aki_course``). While the latest creatinine meets it, scheduled doses
 of nephrotoxic or renally cleared drugs (NSAIDs, ACE inhibitors / ARBs,
 thiazide and potassium-sparing diuretics, metformin) are held
 (``AkiCourse.holds``), and the discharge gate keeps the patient in hospital
-while the creatinine has not fallen, a fever persists or the potassium / total
+while the creatinine is still rising (Issue #4574), a fever persists or the potassium / total
 CO2 of kidney failure persists (``discharge_findings_unresolved``); a stay that
 reaches the extension cap with any of them unresolved is discharged to a skilled
 nursing facility (its outcome is then unchanged or worsened, never improved,
@@ -209,14 +209,20 @@ class AkiCourse:
         return bool(self.points) and self.points[-1][2]
 
     @property
-    def not_improving(self) -> bool:
-        """True while AKI is active and the latest creatinine has not fallen by
-        ``recovery_fall_fraction`` from its peak since the injury began."""
-        if not self.active:
+    def worsening(self) -> bool:
+        """True while AKI is active and the latest creatinine is a new peak of
+        the injury: higher than the one before it and than every result since
+        the injury began (Issue #4574). Once it has begun to fall the injury may
+        still be active (its drugs stay held) but no longer keeps the patient in
+        hospital; a rebound that stays below the peak (between hemodialysis
+        sessions, or a small rise of a recovering value) is not worsening.
+        Before, a creatinine within ``recovery_fall_fraction`` of its peak kept
+        the patient, an amount no source fixes."""
+        if not self.active or len(self.points) < 2:
             return False
         first = next(i for i, p in enumerate(self.points) if p[2])
-        peak = max(p[1] for p in self.points[first:])
-        return self.points[-1][1] > (1 - aki_response_rules().recovery_fall_fraction) * peak
+        latest = self.points[-1][1]
+        return latest > self.points[-2][1] + 1e-9 and all(latest >= p[1] - 1e-9 for p in self.points[first:])
 
 
 def aki_course(results: Iterable[OrderResult]) -> AkiCourse:
@@ -362,10 +368,10 @@ def discharge_findings_unresolved(
     dialysis_recent: bool = False,
 ) -> bool:
     """True while the patient is not fit to go home for the kidneys or a
-    fever: AKI that has not begun to recover, a fever in the last day, the
+    fever: AKI that is still worsening (``AkiCourse.worsening``), a fever in the last day, the
     potassium / total CO2 of kidney failure, or a hemodialysis session in the
     last days, whose labs say nothing about the kidneys (Issue #3830)."""
-    return course.not_improving or fever_persists(vitals) or metabolic_findings_unresolved(results) or dialysis_recent
+    return course.worsening or fever_persists(vitals) or metabolic_findings_unresolved(results) or dialysis_recent
 
 
 def discharge_extension_days(
@@ -376,14 +382,14 @@ def discharge_extension_days(
 ) -> int:
     """How many days past the sampled stay the patient may be kept for the
     findings still unresolved (Issue #3637): ``fever_max_extension_days`` while
-    a fever persists, ``max_extension_days`` for AKI that has not begun to
-    recover or metabolic findings that persist, 0 when nothing is unresolved."""
+    a fever persists, ``max_extension_days`` for AKI that is still worsening
+    or metabolic findings that persist, 0 when nothing is unresolved."""
     rules = aki_response_rules()
     vitals = list(vitals)
     if fever_persists(vitals):
         count("aki.discharge_extension.fever")
         return rules.fever_max_extension_days
-    if course.not_improving or metabolic_findings_unresolved(results) or dialysis_recent:
+    if course.worsening or metabolic_findings_unresolved(results) or dialysis_recent:
         count("aki.discharge_extension.findings")
         return rules.max_extension_days
     return 0

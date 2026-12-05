@@ -85,8 +85,9 @@ def test_a_culture_reported_at_the_death_is_kept() -> None:
 
 def test_a_forced_death_has_no_culture_reported_after_it() -> None:
     """The stays of the issue: severe bacterial pneumonia in a man of 90 with CKD stage 5; among the
-    first eight stays of seed 42 (US, sudden deterioration) one dies with a blood culture of the day
-    before still out (eight since the perfusion readers of Issue #4539 changed the random course)."""
+    first eight stays of seed 47 (US, sudden deterioration) a stay dies with a blood culture of the day
+    before still out (seed 47 since the discharge holds of Issue #4574 changed the random course; eight
+    since the perfusion readers of Issue #4539 did)."""
     scenario = ForcedScenario(
         disease_id="bacterial_pneumonia",
         count=8,
@@ -94,7 +95,7 @@ def test_a_forced_death_has_no_culture_reported_after_it() -> None:
         archetype="sudden_deterioration",
         patient_overrides={"age": 90, "sex": "M", "chronic_conditions": ["N18.5"]},
     )
-    dataset = run_forced(scenario, SimulatorConfig(random_seed=42, country="US"))
+    dataset = run_forced(scenario, SimulatorConfig(random_seed=47, country="US"))
     dead = [r for r in dataset.patients if r.patient.death_datetime is not None]
     assert dead, "the scenario no longer produces a death; pick a stay that does"
     for record in dead:
