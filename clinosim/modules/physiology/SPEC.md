@@ -120,7 +120,8 @@ Three reader classes (design `docs/superpowers/specs/2026-11-28-modular-hooks-de
 | `clinosim/simulator/discharge_gate.py::_check_discharge_ready` | acute | acute | country discharge criterion `perfusion_min` (Issue #4539) |
 | `clinosim/modules/device/engine.py::_evaluate_indications` | acute | acute | device indication `hypoxia` (Issue #4539) |
 | `clinosim/modules/physiology/engine.py::derive_vital_signs` | acute | acute | HR, SBP and DBP: the chronic level is in `BaselineVitals`, so the shortfall is not counted twice (Issue #4539) |
-| `clinosim/simulator/vitals_pipeline.py::_barthel_expected` | level | chronic | Barthel perfusion penalty; the acuity of the acute-illness penalty also reads the level until it is classified (Issue #4541) |
+| `clinosim/simulator/vitals_pipeline.py::_barthel_expected` | acute | acute | acuity of the acute-illness ADL penalty after day 0, with the oxygenation above the stay's chronic floor (Issue #4541) |
+| `clinosim/simulator/vitals_pipeline.py::_barthel_expected` | level | chronic | Barthel perfusion penalty (Issue #4541) |
 | `clinosim/modules/critical_care/escalation.py::in_shock` | own_baseline | acute | shock and ICU escalation (Issue #3962) |
 | `clinosim/modules/physiology/engine.py::_add_perfusion_labs` | lactate_deficit | acute | lactate (Issue #3962) |
 | `clinosim/modules/physiology/engine.py::apply_coupling_rules` | lactate_deficit | coupling | lactic-acid term of `ph_status`, the deficit the lactate reads; lactic acidosis is a raised lactate with a low pH or bicarbonate (Issue #4540) |

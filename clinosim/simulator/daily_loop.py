@@ -1971,7 +1971,9 @@ def _record_bedside_observations(stay: _Stay, run: _Run, day: int) -> None:
 
     # ADL assessment (admission, weekly, discharge approach)
     previous_adl = run.adl_assessments[-1].barthel_score if run.adl_assessments else None
-    adl = _generate_adl_assessment(run.state, patient, day, stay.admission_time, rng, previous_score=previous_adl)
+    adl = _generate_adl_assessment(
+        run.state, patient, day, stay.admission_time, rng, previous_score=previous_adl, symptom_floor=stay.symptom_floor
+    )
     if adl:
         run.adl_assessments.append(adl)
 
@@ -1989,6 +1991,7 @@ def _assess_adl_at_discharge(stay: _Stay, run: _Run, actual_los: int) -> None:
         determinism.default_rng(adl_discharge_seed(stay.encounter_id)),
         previous_score=run.adl_assessments[-1].barthel_score if run.adl_assessments else None,
         at_discharge=True,
+        symptom_floor=stay.symptom_floor,
     )
     if adl is not None and all(a.date != adl.date for a in run.adl_assessments):
         run.adl_assessments.append(adl)
