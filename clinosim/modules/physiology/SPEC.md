@@ -137,6 +137,42 @@ The disease archetypes' `triggers` (`condition: "perfusion_status < 0.3"`) are n
 
 The pH coupling (Issue #4540) is two rules. The lactic-acid term is a level, like the lactate it agrees with: it sets a floor `min(ph_status, lactic_acid × PH_COMBINED_ACID_SCALE)` that follows the current deficit, as the coagulation coupling does (Issue #2237); at a constant deficit a second call changes nothing. Renal acid retention stays a rate law: it is added at each coupling call (once per daily update and once at a disease onset), because acid the failing kidney does not excrete accumulates day after day; the rate is a modelling choice and needs a source. The constants are unchanged; their size is a modelling choice without a source.
 
+
+### Axes with a chronic baseline (Issues #4542, #4543)
+
+`renal_function` is a baseline-plus-offset variable (design `docs/superpowers/specs/2026-11-28-modular-hooks-design.md` §7.2 item 4). `initialize_state` records the patient's chronic value once, in `renal_baseline`: the renal reserve and the CKD coupling (`N18`), after the clamp. The attribute stays the value every reader sees; the acute offset is its distance from the baseline and is not stored apart, so a writer that sets the attribute directly (the readmission ceiling) moves the offset with it.
+
+Rules (`engine.py::apply_state_delta`, table `CHRONIC_BASELINE_AXES`):
+
+- A delta in the axis' recovery direction (renal: up) shrinks the acute offset and stops at the recovery target; it never moves the value past it. A delta that worsens the axis is applied in full.
+- The recovery target of `renal_function` is `renal_baseline − prerenal_loss`: the pre-renal part of the offset is held by the perfusion coupling (Issue #3355), which takes it back itself when perfusion recovers, so the intrinsic recovery cannot spend it a second time.
+- The offset changes only by the authored deltas of the course, complications, procedures and onsets, which net as before; it does not decay through another variable (the perfusion offset still shrinks with inflammation, Issue #3962). Until a source on the time course of AKI recovery is read, the authored trajectory sums are the recovery budget: the same total recovery, applied to the offset, stopping at the baseline. KDIGO 2012 states recovery relative to the baseline creatinine; no recovery rate is taken from it.
+- A state not built by `initialize_state` has no baseline (`None`) and recovers as before.
+
+Every reader of the axis reads the attribute (`level`). Classes as for `perfusion_status`: an **acute** decision should read the drop below the baseline; a **chronic** reader (labs, drug dosing, the indication of renal replacement) reads the function itself, where a chronic reduction belongs; a **coupling** reader is decided per rule and kept on the level without a source; `state` rows build or move the state. `acute_pending` marks an acute decision that still reads the level; changing it moves stays, so it is a follow-up and the row gives its count.
+
+| Reader | Axis | Reads | Class | Decision and reason |
+|---|---|---|---|---|
+| `clinosim/modules/physiology/engine.py::_add_renal_labs` | renal_function | level | chronic | creatinine, BUN, eGFR, K and Na measure the function; at the baseline the creatinine is the home creatinine (`baseline_creatinine`) |
+| `clinosim/modules/physiology/engine.py::_add_electrolyte_labs` | renal_function | level | chronic | phosphate, magnesium and calcium follow the function |
+| `clinosim/modules/physiology/engine.py::_add_cardiac_labs` | renal_function | level | coupling | renal clearance term of troponin; kept on the level, needs source |
+| `clinosim/modules/physiology/engine.py::apply_coupling_rules` | renal_function | level | coupling | renal acid retention below `PH_RENAL_ACID_RENAL_THRESHOLD` (a rate law) and the pre-renal loss it writes; kept on the level, needs source |
+| `clinosim/modules/physiology/engine.py::initialize_state` | renal_function | level | state | sets the chronic value and `renal_baseline` |
+| `clinosim/modules/observation/fluid_balance_model.py::intake_is_restricted` | renal_function | level | chronic | fluid restriction below the renal threshold: a patient with chronic kidney disease is restricted too |
+| `clinosim/modules/observation/fluid_balance_model.py::urine_mean_ml` | renal_function | level | coupling | urine output from the excretion capacity; kept on the level, needs source |
+| `clinosim/modules/renal/renal_replacement.py::renal_replacement_due` | renal_function | level | chronic | a dialysis session needs the function below `renal_function_below` with the indication present |
+| `clinosim/simulator/discharge_gate.py::_check_discharge_ready` | renal_function | level | acute_pending | country criterion `renal_min` (US 0.5, JP 0.6) is a "no acute organ dysfunction" check, but a patient whose chronic value is at or below it never meets it; follow-up (Issue #4542 measured the stays, see the pull request) |
+| `clinosim/simulator/inpatient.py::_admission_state` | renal_function | level | state | readmission ceiling (an acute offset below the baseline) |
+| `clinosim/simulator/inpatient.py::_finalize_discharge` | renal_function | level | chronic | discharge prescription renal holds read the function at discharge |
+| `clinosim/simulator/medication_pipeline.py::_generate_home_medication_orders` | renal_function | level | chronic | metformin admission hold below the label threshold |
+| `clinosim/simulator/outpatient.py::_simulate_outpatient_visit` | renal_function | level | chronic | renal rules of the visit's held medications |
+| `clinosim/simulator/vitals_pipeline.py::_barthel_expected` | renal_function | level | chronic | Barthel renal penalty |
+| `clinosim/simulator/vitals_pipeline.py::_generate_daily_io` | renal_function | level | coupling | base urine volume; kept on the level, needs source |
+| `clinosim/simulator/helpers.py::_deactivate_to_layer1` | renal_function | level | state | the residual renal function of the hospitalization summary (Issue #4544) |
+| `clinosim/modules/clinical_course/complication_risk_conditions.py::STATE_ALIASES` | renal_function | level | coupling | complication risk factor `renal_impairment` (below 0.6), a hazard multiplier; kept on the level, needs source |
+
+The guard test `tests/unit/modules/physiology/test_chronic_baseline_readers_4542.py` finds every read of an axis of `CHRONIC_BASELINE_AXES` in `clinosim/` and fails when one is not in this table.
+
 ---
 
 ### Baseline state initialization

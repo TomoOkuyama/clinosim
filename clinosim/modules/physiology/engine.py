@@ -385,6 +385,8 @@ def initialize_state(
     state.cardiac_function = clamp(state.cardiac_function, CARDIAC_FUNCTION_FLOOR, 1.0)
     state.hepatic_function = clamp(state.hepatic_function, HEPATIC_FUNCTION_FLOOR, 1.0)
     state.sodium_status = clamp(state.sodium_status, -1.0, 1.0)
+    # Issue #4542: the chronic values in-stay recovery stops at.
+    state.renal_baseline = state.renal_function
 
     return state
 
@@ -544,6 +546,37 @@ _ACID_BASE_RESPIRATORY_FRACTION: dict[str, float] = {
 }
 
 
+# Issues #4542, #4543: the axes that carry a chronic baseline (set once by
+# initialize_state) and an acute offset (the distance of the value from it).
+# Value: the direction of recovery: +1 recovery raises the value, -1 lowers it.
+CHRONIC_BASELINE_AXES: dict[str, int] = {
+    "renal_function": 1,
+}
+
+
+def _chronic_recovery_target(state: PhysiologicalState, var: str) -> float | None:
+    """The value a recovery of ``var`` stops at (Issues #4542, #4543): the
+    patient's chronic baseline, less the part a coupling holds and restores
+    itself (the pre-renal loss of ``renal_function``). ``None`` when ``var`` has
+    no chronic baseline or none is recorded (a state not built by
+    ``initialize_state``)."""
+    if var == "renal_function":
+        return None if state.renal_baseline is None else state.renal_baseline - state.prerenal_loss
+    return None
+
+
+def _stop_recovery_at_target(state: PhysiologicalState, var: str, current: float, new: float) -> float:
+    """``new`` with a recovery of ``var`` stopped at its chronic recovery target:
+    a recovery delta shrinks the acute offset and cannot cross the baseline; a
+    deterioration is applied in full."""
+    target = _chronic_recovery_target(state, var)
+    if target is None:
+        return new
+    if CHRONIC_BASELINE_AXES[var] > 0:
+        return min(new, max(current, target)) if new > current else new
+    return max(new, min(current, target)) if new < current else new
+
+
 def apply_state_delta(state: PhysiologicalState, var: str, delta: float) -> None:
     """Add ``delta`` to ``state.<var>`` in place, clamped to the variable's
     CANONICAL range from ``_variable_range``.
@@ -554,11 +587,13 @@ def apply_state_delta(state: PhysiologicalState, var: str, delta: float) -> None
     min(1.0, ...))`` clamp lets a 0..1 axis (inflammation/renal/cardiac/perfusion/
     hepatic/anemia/coagulation) go negative, which is physiologically invalid and
     distorts downstream lab/coupling derivation. No-op when the attribute is absent.
+    A recovery of an axis with a chronic baseline (``CHRONIC_BASELINE_AXES``)
+    stops at the baseline (Issues #4542, #4543).
     """
     current = getattr(state, var, None)
     if current is not None:
         lo, hi = _variable_range(var)
-        setattr(state, var, clamp(current + delta, lo, hi))
+        setattr(state, var, _stop_recovery_at_target(state, var, current, clamp(current + delta, lo, hi)))
         if var == "perfusion_status":
             # Issue #3962: an authored perfusion delta is an acute deficit (or its
             # recovery) that the coupling rule keeps on top of the cardiac / volume
