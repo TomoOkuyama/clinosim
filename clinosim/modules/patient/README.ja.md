@@ -57,7 +57,8 @@ from clinosim.modules.patient.test_patient import create_test_patient
 # () -> PatientProfile  (決定論的 72 歳 JP 女性、HT + T2DM)
 
 from clinosim.modules.patient.medication_timeline import (
-    medications_at_encounter, medications_on, note_encounter_medications,
+    medications_at_encounter, medications_of_record, medications_on, note_encounter_medications,
+    with_medications,
 )
 # note_encounter_medications(record) -> None  (forward loop: record の患者がその最後の
 #   encounter 終了以降に服用する薬を、共有の visit ledger に記録)
@@ -67,6 +68,11 @@ from clinosim.modules.patient.medication_timeline import (
 # medications_at_encounter(patient, start: datetime) -> list[HomeMedication]  (ED・外来受診が
 #   home_medications_at_admission に記録する受診開始時の常用薬。現在の薬、ただし `start` より
 #   後に終わる入院が既にシミュレートされていれば medications_on(start)) — Issue #3262
+# medications_of_record(record) -> list[HomeMedication]  (record の encounter 開始時の常用薬。
+#   home_medications_at_admission、無ければ最初の encounter 開始時点の medications_on。
+#   CIF writer が record の patient.current_medications として書く) — Issue #4577
+# with_medications(patient, medications) -> patient  (`medications` が現在の薬なら同じ
+#   オブジェクト、違えばそれを服用するコピー。patient 自体は変えない) — Issue #4577
 ```
 
 `_severity_activation.py` の stage / severity table は `activator.py`

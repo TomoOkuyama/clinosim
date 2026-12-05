@@ -95,7 +95,9 @@ class CIFPatientRecord:
     # ``current_medications`` later encounters replace; the admission H&P
     # and the HPI read this snapshot. Issue #3262: ED and outpatient records
     # carry the list at the start of the visit too. ``None`` for CIF
-    # written before it existed.
+    # written before it existed. Issue #4577: the CIF writer writes this list
+    # (``medication_timeline.medications_of_record``) as the record's
+    # ``patient.current_medications``.
     home_medications_at_admission: list[HomeMedication] | None = None
     icu_transferred: bool = False
     # Issue #3551: the airway threshold was crossed and the patient had decided

@@ -63,7 +63,8 @@ from clinosim.modules.patient.test_patient import create_test_patient
 # () -> PatientProfile  (deterministic 72-year-old JP female with HT + T2DM)
 
 from clinosim.modules.patient.medication_timeline import (
-    medications_at_encounter, medications_on, note_encounter_medications,
+    medications_at_encounter, medications_of_record, medications_on, note_encounter_medications,
+    with_medications,
 )
 # note_encounter_medications(record) -> None  (forward loop: the medications the record's
 #   patient takes from the end of its last encounter on, on the shared visit ledger)
@@ -73,6 +74,11 @@ from clinosim.modules.patient.medication_timeline import (
 # medications_at_encounter(patient, start: datetime) -> list[HomeMedication]  (the list an
 #   ED / outpatient visit records as its home_medications_at_admission: the live list,
 #   or medications_on(start) when an already-simulated stay ends after `start`) — Issue #3262
+# medications_of_record(record) -> list[HomeMedication]  (the list the record's encounter
+#   began with: its home_medications_at_admission, else medications_on(first encounter start);
+#   the CIF writer writes it as the record's patient.current_medications) — Issue #4577
+# with_medications(patient, medications) -> patient  (the same object when `medications` is
+#   its current list, else a copy taking them; the patient is not changed) — Issue #4577
 ```
 
 The stage / severity tables in `_severity_activation.py` are imported

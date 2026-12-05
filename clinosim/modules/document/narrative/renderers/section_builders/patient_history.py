@@ -129,7 +129,7 @@ def home_medications_at_admission(ctx: NarrativeContext) -> tuple[list[Any], str
     """The patient's home medications when the stay began and the fact that
     names their source (Issue #2995): the record's admission snapshot, else
     (a record written without one) the patient's ``current_medications``,
-    which is the list at the end of the simulation."""
+    which the CIF writer writes as the list on the record's date (Issue #4577)."""
     snapshot = getattr(ctx, "home_medications_at_admission", None)
     if snapshot is not None:
         return list(snapshot), "ctx.home_medications_at_admission"

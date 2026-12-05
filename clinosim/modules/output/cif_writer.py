@@ -8,13 +8,14 @@ from __future__ import annotations
 import json
 import os
 import time
-from dataclasses import asdict
+from dataclasses import asdict, is_dataclass
 from datetime import date, datetime, timedelta
 from typing import Any
 
 from clinosim import log as sim_log
 from clinosim.age_bands import age_in_years, pediatric_upper_age_years
 from clinosim.fired_counters import count
+from clinosim.modules.patient.medication_timeline import medications_of_record
 from clinosim.modules.population.pediatric_anthropometry import (
     pediatric_snapshot_profile as _peds_snapshot_profile,
 )
@@ -125,8 +126,16 @@ def cif_record_dict(record: Any) -> dict[str, Any]:
     a patient without a held medication keeps its content. ``ProcedureRecord.outcome_pending``
     (Issue #4387) likewise only when set. ``Order.stop_action`` (Issue #4337,
     the complication stop action of a stop marker, read by the discharge in the
-    same run) is simulator-internal and not written."""
+    same run) is simulator-internal and not written. The patient's
+    ``current_medications`` are those the record's encounter began with
+    (``medications_of_record``, Issue #4577): the profile the record shares
+    with the person's other records holds the list at the end of the run,
+    which may name a drug first started after this encounter."""
     record_dict = asdict(record)
+    if record_dict.get("patient"):
+        record_dict["patient"]["current_medications"] = [
+            asdict(m) if is_dataclass(m) and not isinstance(m, type) else m for m in medications_of_record(record)
+        ]
     for order in record_dict.get("orders") or []:
         order.pop("stop_action", None)
     (record_dict.get("patient") or {}).pop("visit_ledger", None)

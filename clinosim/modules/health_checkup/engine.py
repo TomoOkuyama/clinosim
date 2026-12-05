@@ -247,16 +247,9 @@ def _patient_on(patient: Any, when: datetime) -> Any:
     """``patient`` with the home medications in effect at ``when``
     (``modules.patient.medication_timeline``, Issue #3199); the same object
     when they are the current ones."""
-    import dataclasses
+    from clinosim.modules.patient.medication_timeline import medications_on, with_medications
 
-    from clinosim.modules.patient.medication_timeline import medications_on
-
-    meds = medications_on(patient, when)
-    if meds == list(_o(patient, "current_medications", None) or []):
-        return patient
-    if dataclasses.is_dataclass(patient) and not isinstance(patient, type):
-        return dataclasses.replace(patient, current_medications=meds)
-    return {**patient, "current_medications": meds}
+    return with_medications(patient, medications_on(patient, when))
 
 
 def _build_checkup_encounter(
