@@ -894,10 +894,13 @@ def _ed_presenting_state(
 
     Both the work-up labs and the vital signs of the visit derive from it. No draw.
     """
+    from clinosim.modules.physiology.discharge_carry import carry_discharge_state
     from clinosim.modules.physiology.engine import apply_disease_onset, initialize_state
 
     # A baseline state built from the patient's chronic conditions (CKD → high Cr, etc.), AD-57.
     _state = initialize_state(patient.physiological_profile, patient.chronic_conditions, patient.patient_id)
+    # The acute offsets left from the patient's last discharge, decayed (Issue #4544).
+    carry_discharge_state(_state, patient, visit_time)
     _state.timestamp = visit_time
     # Acute-presentation injection (AD-57): fold the ED scenario's physiological impact (by
     # the sampled severity) into the state so BOTH labs and vitals reflect the acute illness

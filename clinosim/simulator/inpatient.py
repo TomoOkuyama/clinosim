@@ -47,6 +47,7 @@ from clinosim.modules.order.engine import (
     place_imaging_orders,
 )
 from clinosim.modules.order.step_down import step_down_days_left
+from clinosim.modules.physiology.discharge_carry import carry_discharge_state
 from clinosim.modules.physiology.engine import (
     apply_disease_onset,
     apply_state_delta,
@@ -77,8 +78,6 @@ from clinosim.simulator._stay_thresholds import (
     PLANNED_DISCHARGE_HOUR_MEAN,
     PLANNED_DISCHARGE_HOUR_MIN,
     PLANNED_DISCHARGE_HOUR_STD,
-    READMISSION_INFLAMMATION_FLOOR,
-    READMISSION_RENAL_CEILING,
     TRANSFUSION_ANEMIA_LIFT,
     TRANSFUSION_VOLUME_LIFT,
     URGENT_ADMISSION_HOUR_MAX,
@@ -716,7 +715,6 @@ def _admission_state(
     forced_severity: str | None,
     forced_archetype: str | None,
     secondary_protocol: DiseaseProtocol | None,
-    is_readmission: bool,
 ) -> tuple[str, str, PhysiologicalState, dict[str, float], str | None]:
     """Admission step 1 (Issue #4204): severity, archetype and the physiological state at onset."""
 
@@ -747,11 +745,11 @@ def _admission_state(
     # in-hospital recovery must not erase (Issue #2061).
     symptom_floor = {axis: getattr(state, axis) for axis in SYMPTOM_AXES if getattr(state, axis)}
 
-    # Readmission: carry over residual state from prior hospitalization
-    if is_readmission:
-        # Readmitted patients have worse baseline (incomplete recovery from prior stay)
-        state.inflammation_level = max(state.inflammation_level, READMISSION_INFLAMMATION_FLOOR)
-        state.renal_function = min(state.renal_function, READMISSION_RENAL_CEILING)
+    # Issue #4544: an admission after an earlier discharge (a readmission or
+    # any later stay) starts from the chronic baseline plus the decayed acute
+    # offsets the patient left that stay with (replaces the fixed readmission
+    # inflammation floor and renal ceiling).
+    carry_discharge_state(state, patient, event.timestamp)
 
     state = apply_disease_onset(state, severity, protocol.initial_state_impact, acid_base_type=protocol.acid_base_type)
 
@@ -1160,7 +1158,6 @@ def _admit(
     forced_severity: str | None = None,
     forced_archetype: str | None = None,
     secondary_protocol: DiseaseProtocol | None = None,
-    is_readmission: bool = False,
     readmission_number: int = 0,
     hospital_ops: dict | None = None,
 ) -> _Admission:
@@ -1178,7 +1175,6 @@ def _admit(
         forced_severity=forced_severity,
         forced_archetype=forced_archetype,
         secondary_protocol=secondary_protocol,
-        is_readmission=is_readmission,
     )
     admission_time, encounter, department, attending_id, country_key, los_cfg, target_los = _admission_encounter(
         patient,
@@ -1708,7 +1704,6 @@ def _simulate_patient(
         forced_severity=forced_severity,
         forced_archetype=forced_archetype,
         secondary_protocol=secondary_protocol,
-        is_readmission=is_readmission,
         readmission_number=readmission_number,
         hospital_ops=hospital_ops,
     )

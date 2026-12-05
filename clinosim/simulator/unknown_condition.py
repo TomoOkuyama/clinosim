@@ -47,6 +47,7 @@ from clinosim.modules.observation.engine import (
 )
 from clinosim.modules.observation.true_labs import patient_true_labs, relate_egfr_to_creatinine
 from clinosim.modules.order.engine import calculate_result_time_from_state
+from clinosim.modules.physiology.discharge_carry import carry_discharge_state
 from clinosim.modules.physiology.engine import (
     baseline_creatinine,
     initialize_state,
@@ -131,6 +132,8 @@ def _simulate_unknown_condition(
     from clinosim.simulator.vitals_pipeline import _generate_vitals
 
     state = initialize_state(patient.physiological_profile, patient.chronic_conditions, patient.patient_id)
+    # The acute offsets left from the patient's last discharge, decayed (Issue #4544).
+    carry_discharge_state(state, patient, event.timestamp)
     state.inflammation_level += float(
         rng.uniform(UNK_ADMISSION_INFLAMMATION_LIFT_MIN, UNK_ADMISSION_INFLAMMATION_LIFT_MAX)
     )

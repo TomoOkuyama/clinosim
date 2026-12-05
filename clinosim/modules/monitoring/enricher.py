@@ -256,6 +256,7 @@ def _derive_true_labs_for_patient(patient: Any, at: Any) -> dict[str, float]:
 
     from clinosim.modules.observation.engine import BASELINE_LAB_NORMALS
     from clinosim.modules.observation.true_labs import patient_true_labs
+    from clinosim.modules.physiology.discharge_carry import carry_discharge_state
     from clinosim.modules.physiology.engine import (
         initialize_state,
         medication_flags_from_context,
@@ -274,6 +275,9 @@ def _derive_true_labs_for_patient(patient: Any, at: Any) -> dict[str, float]:
         if profile is not None
         else PhysiologicalState()
     )
+    # The acute offsets left from the patient's last discharge, decayed, as an
+    # outpatient visit carries them (Issue #4544).
+    carry_discharge_state(state, patient, when)
     labs = dict(patient_true_labs(state, patient, when, flags))
     # Physiology values win when both exist so a medication-flag-driven value
     # (warfarin PT_INR) is never overwritten by a reference normal.

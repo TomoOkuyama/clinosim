@@ -1293,8 +1293,6 @@ def simulate_delivery_encounter(
                     outcome="discharged",
                     discharge_diagnoses=["Z38.0"],
                     discharge_medications=[],
-                    residual_inflammation=0.0,
-                    residual_renal=1.0,
                     was_readmission=False,
                 )
             )

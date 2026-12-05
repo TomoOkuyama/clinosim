@@ -141,6 +141,12 @@ from clinosim.modules.physiology.engine import (
   SPEC 参照) はまだ基準値を持たない。対象の軸は `CHRONIC_BASELINE_AXES` にあり、その読み手と区分は SPEC の表
   「Axes with a chronic baseline」にある (guard test
   `tests/unit/modules/physiology/test_chronic_baseline_readers_4542.py`)。
+- **退院時の状態を後の受診へ持ち越す (Issue #4544)**: `discharge_carry.py`
+  は生存退院時にこれらの軸の急性のずれを記録し (`discharge_state`)、退院
+  からの日数につき `half_life_days` ごとに半減させ、1 回の入院が加えた最大の
+  ずれを上限として、後のすべての受診が始まる慢性状態に加える
+  (`carry_discharge_state`、`reference_data/discharge_carry.yaml`)。再入院時の
+  固定の炎症下限と腎機能上限はこれに置き換えた。
 - **脱水によるナトリウムは水準である (Issue #4545)**: 脱水
   (`volume_status` が `HYPERNATREMIA_THRESHOLD` 未満) でナトリウムを
   濃縮する coupling は、その上昇分を

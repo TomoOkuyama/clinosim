@@ -623,6 +623,7 @@ def _synthesize_vaccination_vitals(
         return None
     from clinosim.locale.loader import visit_vitals
     from clinosim.modules.observation.pediatric_ranges import age_in_completed_months
+    from clinosim.modules.physiology.discharge_carry import carry_discharge_state
     from clinosim.modules.physiology.engine import derive_observed_vitals, initialize_state
 
     when = encounter.admission_datetime
@@ -634,6 +635,8 @@ def _synthesize_vaccination_vitals(
         return None
     pid = str(_get(patient, "patient_id", "") or encounter.patient_id)
     state = initialize_state(profile, _get(patient, "chronic_conditions", []) or [], pid)
+    # The acute offsets left from the patient's last discharge, decayed (Issue #4544).
+    carry_discharge_state(state, patient, when)
     state.timestamp = when
     rng = determinism.default_rng(
         derive_sub_seed(master_seed, ENRICHER_SEED_OFFSETS["immunization"], f"{encounter.encounter_id}|vitals")

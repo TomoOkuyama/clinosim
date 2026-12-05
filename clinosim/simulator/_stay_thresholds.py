@@ -54,9 +54,6 @@ __all__ = [
     "PLANNED_DISCHARGE_HOUR_MEAN",
     "PLANNED_DISCHARGE_HOUR_MIN",
     "PLANNED_DISCHARGE_HOUR_STD",
-    # Readmission state carry-over
-    "READMISSION_INFLAMMATION_FLOOR",
-    "READMISSION_RENAL_CEILING",
     # Bedside procedure state effects
     "TRANSFUSION_ANEMIA_LIFT",
     "TRANSFUSION_VOLUME_LIFT",
@@ -108,28 +105,6 @@ URGENT_ADMISSION_HOUR_MAX: int = 22
 """Upper clamp on the urgent-admission sampled hour. 10 PM is the
 practical cutoff before night-shift handover; later arrivals in real
 data typically route through the emergency path instead."""
-
-
-# ---------------------------------------------------------------------------
-# Readmission state carry-over
-# ---------------------------------------------------------------------------
-
-READMISSION_INFLAMMATION_FLOOR: float = 0.05
-"""Minimum ``inflammation_level`` at readmission simulation start.
-
-Readmitted patients carry a residual inflammatory tone from their
-prior stay — the floor prevents a fully-recovered baseline that would
-distort the acute-on-chronic dynamics of the readmission encounter.
-Empirical tuning for the synthetic simulator."""
-
-READMISSION_RENAL_CEILING: float = 0.9
-"""Maximum ``renal_function`` at readmission simulation start.
-
-Readmitted patients have some residual renal impairment from the
-prior stay's acute events (contrast dye, ischemic hits, medication
-holds). Capping the reserve at 0.9 (vs the healthy 1.0 ceiling)
-models the cumulative nephron loss that shows up as elevated baseline
-creatinine on the readmission labs. Empirical tuning."""
 
 
 # ---------------------------------------------------------------------------

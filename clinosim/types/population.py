@@ -12,7 +12,13 @@ from datetime import date, datetime
 from typing import TYPE_CHECKING, Any
 
 from clinosim.types.identity import IdentityTimeline
-from clinosim.types.patient import HeldMedication, HomeMedication, OutpatientVisitLedger, TemporalStatePeriod
+from clinosim.types.patient import (
+    DischargeState,
+    HeldMedication,
+    HomeMedication,
+    OutpatientVisitLedger,
+    TemporalStatePeriod,
+)
 
 if TYPE_CHECKING:
     from clinosim.types.longitudinal import YearSnapshot
@@ -37,8 +43,10 @@ class HospitalizationSummary:
     outcome: str  # "discharged" | "deceased" | "transferred"
     discharge_diagnoses: list[str] = field(default_factory=list)  # ICD codes
     discharge_medications: list[str] = field(default_factory=list)  # drug names
-    residual_inflammation: float = 0.0  # state at discharge
-    residual_renal: float = 1.0  # state at discharge
+    # Issue #4544: the acute offsets at a live discharge (None for a death or
+    # a stay without a chronic baseline state); later encounters read it
+    # through ``PersonRecord.visit_ledger.discharge_states``.
+    discharge_state: DischargeState | None = None
     was_readmission: bool = False
 
 

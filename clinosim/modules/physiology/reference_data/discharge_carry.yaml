@@ -1,0 +1,55 @@
+# discharge_carry.yaml — how the acute offsets a patient leaves hospital
+# with carry into the next encounter (Issue #4544; physiology SPEC
+# "Discharge state carried into later encounters").
+#
+# Consumed by `clinosim/modules/physiology/discharge_carry.py`. One entry
+# per axis of `CHRONIC_BASELINE_AXES` (`physiology/engine.py`); an axis
+# missing here is not carried.
+#
+# The carried offset is the offset at the last discharge, halved every
+# `half_life_days` days since that discharge, and nothing once more than
+# `window_days` days have passed. Days are whole calendar days.
+#
+# Sources read (Issue #4544):
+#   * "Acute kidney disease and renal recovery: consensus report of the
+#     Acute Disease Quality Initiative (ADQI) 16 Workgroup", Nat Rev
+#     Nephrol 2017;13:241-257 (doi:10.1038/nrneph.2017.2), abstract: "The KDIGO
+#     guideline defines AKI as an abrupt decrease in kidney function
+#     occurring over 7 days or less, whereas CKD is defined by the
+#     persistence of kidney disease for a period of >90 days." — the
+#     renal window: an acute offset is not carried past 90 days (a
+#     reduction that lasts longer is chronic kidney disease, which the
+#     chronic baseline models).
+#   * Kellum JA et al., "Recovery after Acute Kidney Injury", Am J Respir
+#     Crit Care Med 2017 (PMID 27635668), abstract: early
+#     reversal sustained through discharge 26.6 %, late reversal after
+#     day 7 9.7 %, no reversal 26.5 % — many patients leave hospital with
+#     an unresolved AKI that resolves later.
+#   * Warner MA et al., "Prevalence of and Recovery From Anemia Following
+#     Hospitalization for Critical Illness Among Adults", JAMA Netw Open
+#     2020;3(9):e2017843 (PMID 32970158), abstract: anemia prevalence 56 %
+#     at 3 months, 52 % at 6 months and 45 % at 12 months after discharge —
+#     the anemia offset recovers over months, so its window is 12 months.
+#
+# None of them gives a rate of recovery after discharge: every
+# `half_life_days` is a modelling choice and needs a source.
+
+metadata:
+  kind: reference
+  source: >-
+    Issue #4544 (design docs/superpowers/specs/2026-11-28-modular-hooks-design.md
+    §7.2 item 5). half_life_days: modelling choices, needs source.
+
+axes:
+  renal_function:
+    # needs source: the post-discharge recovery rate of an unresolved AKI.
+    half_life_days: 14
+    window_days: 90
+  anemia_level:
+    # needs source: the post-discharge recovery rate of a hospital anemia.
+    half_life_days: 60
+    window_days: 365
+  sodium_status:
+    # needs source: the post-discharge correction rate of a dysnatremia.
+    half_life_days: 3
+    window_days: 90
