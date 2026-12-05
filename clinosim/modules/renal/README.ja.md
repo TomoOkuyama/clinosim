@@ -58,6 +58,8 @@ from clinosim.modules.renal.renal_antibiotic_dose import (
     RenalDoseContext,              # (results, country, home_creatinine=None) — 用量判断が読む入院中の結果、国、普段のクレアチニン
     RenalAntibioticDosing,         # reference_data/renal_antibiotic_dosing.yaml のモデル
     creatinine_clearance,          # (patient, encounter_id, admission_time, at, context) -> mL/min または None
+    estimated_gfr_at,              # (patient, at, context) -> mL/min/1.73 m2 または None — creatinine_clearance が読むクレアチニンの eGFR (Issue #4548)
+    estimated_gfr_of_creatinine,   # (patient, at, creatinine, country) -> mL/min/1.73 m2 または None — 国の推算式と満年齢による (Issue #4548)
     keeps_first_dose,              # (order, country) -> bool — 添付文書が初回用量を区分と別に定める
     apply_renal_dose,              # (order, patient, admission_time, at, context) -> None — オーダーをその場で書き換える
     DischargeRenalDose,            # (withhold, dose, adjusted) — 退院処方の項目への腎機能による判断 (Issue #4176)

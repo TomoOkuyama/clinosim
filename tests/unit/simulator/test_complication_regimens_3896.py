@@ -261,11 +261,20 @@ def _hold_marker(drug: str):
     )
 
 
-def _rx(patient, held=(), final_renal=1.0, extra=()):
+def _rx(patient, held=(), creatinine=None, extra=()):
     import numpy as np
 
     from clinosim.modules.disease.protocol import load_disease_protocol
+    from clinosim.modules.renal.renal_antibiotic_dose import RenalDoseContext
     from clinosim.simulator.discharge_rx import build_discharge_rx
+    from clinosim.types.encounter import OrderResult
+
+    # Issue #4548: the renal holds read the discharge creatinine, not a renal state.
+    renal = (
+        None
+        if creatinine is None
+        else RenalDoseContext([OrderResult(result_datetime=ADMIT, lab_name="Creatinine", value=creatinine)], "us")
+    )
 
     return build_discharge_rx(
         patient,
@@ -276,7 +285,7 @@ def _rx(patient, held=(), final_renal=1.0, extra=()):
         np.random.default_rng(0),
         encounter_id="E1",
         country_key="us",
-        final_renal_function=final_renal,
+        renal=renal,
         complication_effects=ComplicationDischargeEffects(extra_specs=tuple(extra), held_anticoagulants=tuple(held)),
     )
 
@@ -301,8 +310,8 @@ def test_a_held_home_anticoagulant_is_resumed_at_discharge_and_the_item_says_so(
 
 
 def test_a_held_home_anticoagulant_that_a_discharge_rule_holds_is_stopped_and_logged() -> None:
-    patient = _home_patient("Enoxaparin")  # a renal-hold drug at a kidney function below the discharge threshold
-    rx = _rx(patient, held=["Enoxaparin"], final_renal=0.1)
+    patient = _home_patient("Enoxaparin")  # a renal-hold drug at a clearance below the label's 30 mL/min
+    rx = _rx(patient, held=["Enoxaparin"], creatinine=8.0)
     assert not [i for i in rx.items if i["drug_name"] == "Enoxaparin"]
     log = [e for e in patient.safety_skip_log if e.candidate_drug == "Enoxaparin" and e.event_type == "hold"]
     assert len(log) == 1

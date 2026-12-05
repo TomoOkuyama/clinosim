@@ -1,7 +1,6 @@
 """The ``hold_conditions`` of ``locale/shared/chronic_medications.yaml``
 (Issue #4207): the per-drug hold parameters of the chronic regimen table, read
-by the admission metformin threshold (``admission_holds``) and the vital-sign
-dose holds (``vital_holds``). The table itself stays in the locale: it is the
+by the vital-sign dose holds (``vital_holds``). The table itself stays in the locale: it is the
 chronic regimen, not only its holds. Draws nothing.
 """
 

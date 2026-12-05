@@ -167,9 +167,7 @@ def _held_patient(patient_factory) -> PatientProfile:
     return p
 
 
-def _visit(
-    patient: PatientProfile, creatinine: float | None, renal_function: float, *, post_discharge: bool, spec=None
-):
+def _visit(patient: PatientProfile, creatinine: float | None, *, post_discharge: bool, spec=None):
     from clinosim.simulator.outpatient import _renewal_prescription
 
     enc = Encounter(
@@ -187,7 +185,6 @@ def _visit(
         enc,
         VISIT,
         lab_results=results,
-        renal_function=renal_function,
         country="US",
         post_discharge=post_discharge,
     )
@@ -210,7 +207,6 @@ def test_the_post_discharge_recheck_restarts_on_recovery_and_renews(patient_fact
         enc,
         VISIT,
         lab_results=[OrderResult(result_datetime=VISIT, lab_name="Creatinine", value=1.1)],
-        renal_function=0.8,
         country=country,
         post_discharge=True,
     )
@@ -227,29 +223,29 @@ def test_the_post_discharge_recheck_restarts_on_recovery_and_renews(patient_fact
 def test_a_creatinine_still_meeting_the_aki_definition_keeps_the_hold(patient_factory) -> None:
     patient = _held_patient(patient_factory)
     # 2.1 mg/dL is 1.5 times the stay's lowest (1.4): still AKI; nothing restarts, so no prescription.
-    assert _visit(patient, 2.1, 0.8, post_discharge=True) is None
+    assert _visit(patient, 2.1, post_discharge=True) is None
     assert all(h.ended_on is None for h in patient.held_medications)
 
 
 def test_a_visit_without_a_creatinine_keeps_the_hold(patient_factory) -> None:
     patient = _held_patient(patient_factory)
-    assert _visit(patient, None, 0.8, post_discharge=True) is None
-    assert _visit(patient, None, 0.8, post_discharge=False, spec={"prescriptions_renewed": True}) == ["Amlodipine"]
+    assert _visit(patient, None, post_discharge=True) is None
+    assert _visit(patient, None, post_discharge=False, spec={"prescriptions_renewed": True}) == ["Amlodipine"]
     assert all(h.ended_on is None for h in patient.held_medications)
 
 
 def test_the_discharge_renal_hold_rule_still_applies(patient_factory) -> None:
     """Recovered from the AKI against a high baseline (3.0 mg/dL; 3.0 is below
-    1.5 times it), but at 70 years a creatinine of 3.0 mg/dL gives a
-    Cockcroft-Gault clearance below the metformin label's limit of 30 mL/min:
-    the discharge's renal hold rule (``drug_safety.renal_list_hold``, Issue
-    #4394) still withholds metformin, so its hold stays; the ARB, which the
+    1.5 times it), but at 70 years a creatinine of 3.0 mg/dL gives an eGFR
+    below the metformin label's limit of 30 mL/min/1.73 m2: the discharge's
+    renal hold rule (``drug_safety.renal_list_hold``, Issues #4394, #4548)
+    still withholds metformin, so its hold stays; the ARB, which the
     label does not withhold at that clearance, restarts."""
     patient = _held_patient(patient_factory)
     for hold in patient.held_medications:
         if hold.baseline_creatinine is not None:
             hold.baseline_creatinine = 3.0
-    assert _visit(patient, 3.0, 0.1, post_discharge=True) == ["Amlodipine", "Candesartan"]
+    assert _visit(patient, 3.0, post_discharge=True) == ["Amlodipine", "Candesartan"]
     states = _states(patient)
     assert states["Metformin"] == (None, "", None)
     assert states["Candesartan"] == (VISIT.date(), "resumed", 3.0)
@@ -257,13 +253,13 @@ def test_the_discharge_renal_hold_rule_still_applies(patient_factory) -> None:
 
 def test_a_chronic_follow_up_that_renews_restarts_too(patient_factory) -> None:
     patient = _held_patient(patient_factory)
-    names = _visit(patient, 1.0, 0.8, post_discharge=False, spec={"prescriptions_renewed": True})
+    names = _visit(patient, 1.0, post_discharge=False, spec={"prescriptions_renewed": True})
     assert names == ["Amlodipine", "Metformin", "Candesartan"]
 
 
 def test_a_visit_that_neither_renews_nor_follows_a_discharge_does_not_restart(patient_factory) -> None:
     patient = _held_patient(patient_factory)
-    assert _visit(patient, 1.0, 0.8, post_discharge=False) is None
+    assert _visit(patient, 1.0, post_discharge=False) is None
     assert all(h.ended_on is None for h in patient.held_medications)
 
 

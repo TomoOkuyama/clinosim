@@ -246,6 +246,37 @@ def clearance_of_creatinine(
     return _clearance(patient, encounter_id, admission_time, creatinine, country)
 
 
+def estimated_gfr_of_creatinine(patient: Any, at: datetime, creatinine: float | None, country: str) -> float | None:
+    """The eGFR (mL/min/1.73 m2) of a creatinine the caller chose (mg/dL), by
+    the country's equation (``physiology.egfr.estimated_gfr``, the equation of
+    the record's eGFR results) at the patient's age in completed years at
+    ``at``; ``None`` without a creatinine or for an age (or a child's missing
+    height) no equation covers. Issue #4548: the renal holds of a drug whose
+    label states eGFR read it."""
+    from clinosim.age_bands import age_in_years
+    from clinosim.modules.physiology.egfr import estimated_gfr
+
+    if creatinine is None:
+        return None
+    age = age_in_years(getattr(patient, "date_of_birth", None), at)
+    if age is None:
+        age = int(getattr(patient, "age", 0) or 0)
+    count("renal.estimated_gfr")
+    return estimated_gfr(
+        float(creatinine), age, str(getattr(patient, "sex", "") or ""), getattr(patient, "height_cm", None), country
+    )
+
+
+def estimated_gfr_at(patient: Any, at: datetime, context: RenalDoseContext) -> float | None:
+    """The eGFR (mL/min/1.73 m2) of a patient at ``at`` from the creatinine
+    :func:`creatinine_clearance` reads (the latest resulted by then, else the
+    stay's first), by :func:`estimated_gfr_of_creatinine` (Issue #4548)."""
+    from clinosim.modules.renal.aki_response import aki_response_rules
+
+    creatinine = _creatinine_at(context.results, at, aki_response_rules().creatinine_lab)
+    return estimated_gfr_of_creatinine(patient, at, creatinine, context.country)
+
+
 def _clearance(
     patient: Any, encounter_id: str, admission_time: datetime, creatinine: float | None, country: str
 ) -> float | None:

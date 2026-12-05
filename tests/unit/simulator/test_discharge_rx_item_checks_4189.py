@@ -20,9 +20,11 @@ import pytest
 
 from clinosim import fired_counters
 from clinosim.locale.i18n import t
+from clinosim.modules.renal.renal_antibiotic_dose import RenalDoseContext
 from clinosim.simulator import discharge_rx
 from clinosim.simulator.discharge_rx import build_discharge_rx
 from clinosim.types.allergy import Allergy
+from clinosim.types.encounter import OrderResult
 
 pytestmark = pytest.mark.unit
 
@@ -76,7 +78,9 @@ def _only(name: str, n: int = 1) -> dict[str, int]:
 
 def test_renal_hold_removes_the_item(patient_factory) -> None:
     patient = patient_factory(current_meds=["Metformin"])
-    names, counts = _build(patient, _protocol("Metformin", "Acetaminophen"), final_renal_function=0.2)
+    # Issue #4548: a discharge creatinine of 6.0 mg/dL (eGFR below the label's 30).
+    creatinine = OrderResult(result_datetime=datetime(2026, 3, 1, 10, 0), lab_name="Creatinine", value=6.0)
+    names, counts = _build(patient, _protocol("Metformin", "Acetaminophen"), renal=RenalDoseContext([creatinine], "us"))
     assert names == ["Acetaminophen"]
     assert _held(patient) == [("Metformin", t("order_intent.renal_impairment", "en"))]
     # One hold is logged for the drug, reached twice: as the protocol's item and as the

@@ -88,10 +88,10 @@ E11.9:  # Type 2 Diabetes
     - {drug_id: insulin_glargine, dose: "10U", drug_class: "insulin.basal", route: "SC", frequency: "daily", probability: 0.0}
   monitoring:
     - {test: "Glucose", frequency: "qid", times: [6, 11, 17, 21], intent: "Blood glucose monitoring (DM)"}
-  hold_conditions:
-    # Issue #2296: the admission hold reads this threshold (renal_function < 0.4,
-    # roughly eGFR < 40) together with any renal impairment.
-    - {drug: "Metformin", condition: "eGFR < 40 or acute illness", field: "renal_function", threshold: 0.4, direction: "below"}
+  # Issue #4548: metformin has no hold condition here. Its renal hold is the
+  # label's eGFR limit of drug_safety/reference_data/renal_medication_rules.yaml
+  # (the former "eGFR < 40 or acute illness" entry compared the unitless renal
+  # state with 0.4; the reason it is dropped is stated in that file).
 
 E78:  # Dyslipidemia
   medications:

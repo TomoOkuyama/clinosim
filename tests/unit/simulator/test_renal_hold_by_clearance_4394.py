@@ -12,6 +12,9 @@ resulted; visit: the visit's), the renal state only when no clearance can be
 computed; a label that rules the drug out in severe renal impairment without a
 clearance (the NSAIDs) by the renal state as before; a label that gives no
 withhold (the ACE inhibitors and ARBs) not at all (the AKI hold still applies).
+Issue #4548: a label stated in eGFR (metformin) reads the eGFR of the same
+creatinine, "severe renal impairment" without a value reads the clearance below
+30 mL/min, and a decision without a value holds nothing (no renal state).
 """
 
 from __future__ import annotations
@@ -27,9 +30,9 @@ from clinosim.codes.drugs import drug_key
 from clinosim.modules.disease.protocol import load_disease_protocol
 from clinosim.modules.drug_safety.admission_holds import (
     RenalMedicationRules,
+    renal_hold_limit,
     renal_list_hold,
     renal_medication_rules,
-    renal_withhold_max_crcl,
 )
 from clinosim.modules.order.stop_marker import is_stop_marker
 from clinosim.modules.renal.renal_antibiotic_dose import RenalDoseContext
@@ -48,6 +51,7 @@ CANDESARTAN = HomeMedication(drug_name="Candesartan", dose="8mg", route="PO", fr
 ENALAPRIL = HomeMedication(drug_name="Enalapril", dose="5mg", route="PO", frequency="daily")
 ALENDRONATE = HomeMedication(drug_name="Alendronate", dose="35mg", route="PO", frequency="weekly")
 CELECOXIB = HomeMedication(drug_name="Celecoxib", dose="200mg", route="PO", frequency="daily")
+NAPROXEN = HomeMedication(drug_name="Naproxen", dose="250mg", route="PO", frequency="bid")
 
 
 @pytest.fixture(autouse=True)
@@ -114,25 +118,28 @@ def test_discharge_holds_metformin_below_its_clearance_whatever_the_renal_state(
     fired_counters.reset()
     assert "metformin" not in items
     assert "metformin" in _renal_holds(patient)
-    assert fired.get("drug_safety.renal_hold.clearance") == 1
+    # Issue #4548: the metformin label states eGFR.
+    assert fired.get("drug_safety.renal_hold.egfr") == 1
 
 
 @pytest.mark.parametrize(("creatinine", "held"), [(1.15, False), (1.2, True)])
-def test_discharge_metformin_limit_is_the_rounded_clearance_29(patient_factory, creatinine, held) -> None:
-    """30.5 mL/min keeps it although the renal state is 0.25; 29.2 holds it."""
-    patient = _woman(patient_factory, METFORMIN)
-    assert ("metformin" not in _discharge(patient, "US", creatinine, 0.25)) is held
+def test_discharge_clearance_limit_is_the_rounded_clearance_29(patient_factory, creatinine, held) -> None:
+    """US naproxen (creatinine clearance below 30): 30.5 mL/min keeps it
+    although the renal state is 0.25; 29.2 holds it."""
+    patient = _woman(patient_factory, NAPROXEN)
+    assert ("naproxen" not in _discharge(patient, "US", creatinine, 0.25)) is held
 
 
-@pytest.mark.parametrize(("renal_state", "held"), [(0.25, True), (0.35, False)])
-def test_discharge_without_a_creatinine_falls_back_to_the_renal_state(patient_factory, renal_state, held) -> None:
+@pytest.mark.parametrize("renal_state", [0.1, 0.35])
+def test_discharge_without_a_creatinine_holds_nothing(patient_factory, renal_state) -> None:
+    """Issue #4548: no creatinine, no value: not held whatever the renal state."""
     patient = _woman(patient_factory, METFORMIN)
     fired_counters.reset()
     items = _discharge(patient, "JP", None, renal_state)
     fired = fired_counters.snapshot()
     fired_counters.reset()
-    assert ("metformin" not in items) is held
-    assert fired.get("drug_safety.renal_hold.clearance_fallback") == 1
+    assert "metformin" in items
+    assert fired.get("drug_safety.renal_hold.no_value") == 1
 
 
 @pytest.mark.parametrize("country", ["US", "JP"])
@@ -144,12 +151,13 @@ def test_discharge_keeps_a_drug_whose_label_gives_no_withhold(patient_factory, c
     assert _renal_holds(patient) == []
 
 
-@pytest.mark.parametrize(("creatinine", "renal_state", "held"), [(1.0, 0.25, True), (2.14, 0.35, False)])
-def test_discharge_unnumbered_contraindication_keeps_the_renal_state_rule(
+@pytest.mark.parametrize(("creatinine", "renal_state", "held"), [(1.0, 0.25, False), (2.14, 0.35, True)])
+def test_discharge_unnumbered_contraindication_reads_the_severe_clearance(
     patient_factory, creatinine, renal_state, held
 ) -> None:
     """The JP celecoxib insert contraindicates it in "重篤な腎障害" without a
-    clearance: the renal state decides, not the clearance."""
+    clearance (Issue #4548): severe renal impairment is a clearance below 30
+    mL/min (35.1 kept, 16.4 held), whatever the renal state."""
     patient = _woman(patient_factory, CELECOXIB)
     assert ("celecoxib" not in _discharge(patient, "JP", creatinine, renal_state)) is held
 
@@ -167,26 +175,27 @@ def test_discharge_alendronate_by_the_country_label(patient_factory, country, cr
 # --- the outpatient visit that re-evaluates a renal hold ---------------------
 
 
-def _visit_verdict(patient_factory, med: HomeMedication, creatinine: float, renal_function: float):
+def _visit_verdict(patient_factory, med: HomeMedication, creatinine: float):
     from clinosim.simulator.outpatient import _renal_rule_at_visit
 
     patient = _woman(patient_factory)
     enc = Encounter(encounter_id="ENC-OPD-4394", patient_id=patient.patient_id, encounter_type=EncounterType.OUTPATIENT)
     results = [OrderResult(result_datetime=VISIT, lab_name="Creatinine", value=creatinine)]
-    return _renal_rule_at_visit(med, patient, enc, VISIT, results, renal_function, "JP")
+    return _renal_rule_at_visit(med, patient, enc, VISIT, results, "JP")
 
 
-def test_visit_keeps_metformin_held_at_a_clearance_of_8_with_a_renal_function_of_0_5(patient_factory) -> None:
-    # Cr 4.0 at 86 years and 55 kg: 8.8 mL/min.
-    assert _visit_verdict(patient_factory, METFORMIN, 4.0, 0.5) == (True, "500mg")
+def test_visit_keeps_metformin_held_below_its_egfr(patient_factory) -> None:
+    # Cr 4.0 at 86 years (female, JSN): an eGFR of about 9.
+    assert _visit_verdict(patient_factory, METFORMIN, 4.0) == (True, "500mg")
 
 
-def test_visit_restarts_metformin_above_its_clearance_with_a_renal_function_of_0_2(patient_factory) -> None:
-    assert _visit_verdict(patient_factory, METFORMIN, 1.0, 0.2) == (False, "500mg")
+def test_visit_restarts_metformin_above_its_egfr(patient_factory) -> None:
+    # Cr 1.0: an eGFR of about 40.
+    assert _visit_verdict(patient_factory, METFORMIN, 1.0) == (False, "500mg")
 
 
 def test_visit_restarts_a_drug_whose_label_gives_no_withhold(patient_factory) -> None:
-    assert _visit_verdict(patient_factory, CANDESARTAN, 4.0, 0.1) == (False, "8mg")
+    assert _visit_verdict(patient_factory, CANDESARTAN, 4.0) == (False, "8mg")
 
 
 # --- admission -----------------------------------------------------------------
@@ -221,26 +230,31 @@ def test_admission_alendronate_by_the_usual_creatinine_clearance(
     assert ("alendronate" not in _admission_orders(patient, country, creatinine, monkeypatch)) is held
 
 
-def test_admission_unnumbered_contraindication_still_held_under_ckd(patient_factory, monkeypatch) -> None:
+@pytest.mark.parametrize(("creatinine", "held"), [(1.0, False), (2.14, True)])
+def test_admission_unnumbered_contraindication_reads_the_severe_clearance(
+    patient_factory, monkeypatch, creatinine, held
+) -> None:
+    """Issue #4548: under CKD the JP celecoxib is held at a clearance below 30
+    mL/min of the usual creatinine (16.4), kept at 35.1."""
     patient = _woman(patient_factory, CELECOXIB, icds=("N18.3",))
-    assert "celecoxib" not in _admission_orders(patient, "JP", 1.0, monkeypatch)
+    assert ("celecoxib" not in _admission_orders(patient, "JP", creatinine, monkeypatch)) is held
 
 
 # --- the rule and its table ------------------------------------------------------
 
 
 def test_the_rule_reads_the_label_table() -> None:
-    assert renal_withhold_max_crcl("metformin", "US") == 29
-    assert renal_withhold_max_crcl("metformin", "japan") == 29
-    assert renal_withhold_max_crcl("alendronate", "US") == 34
-    assert renal_withhold_max_crcl("alendronate", "JP") is None
-    assert renal_withhold_max_crcl("candesartan", "US") is None
-    assert renal_list_hold("metformin", "US", 29.4, impaired=False)
-    assert not renal_list_hold("metformin", "US", 29.5, impaired=True)
-    assert renal_list_hold("metformin", "US", None, impaired=True)
-    assert renal_list_hold("loxoprofen", "JP", 80.0, impaired=True)
-    assert not renal_list_hold("loxoprofen", "JP", 5.0, impaired=False)
-    assert not renal_list_hold("candesartan", "JP", 5.0, impaired=True)
+    assert renal_hold_limit("metformin", "US") == ("egfr", 29)
+    assert renal_hold_limit("metformin", "japan") == ("egfr", 29)
+    assert renal_hold_limit("alendronate", "US") == ("crcl", 34)
+    assert renal_hold_limit("alendronate", "JP") is None
+    assert renal_hold_limit("candesartan", "US") is None
+    assert renal_list_hold("naproxen", "US", {"crcl": 29.4, "egfr": 80.0}.__getitem__)
+    assert not renal_list_hold("naproxen", "US", {"crcl": 29.5, "egfr": 5.0}.__getitem__)
+    assert not renal_list_hold("naproxen", "US", {"crcl": None, "egfr": 5.0}.__getitem__)
+    assert not renal_list_hold("loxoprofen", "JP", {"crcl": 80.0, "egfr": 5.0}.__getitem__)
+    assert renal_list_hold("loxoprofen", "JP", {"crcl": 5.0, "egfr": 80.0}.__getitem__)
+    assert not renal_list_hold("candesartan", "JP", {"crcl": 5.0, "egfr": 5.0}.__getitem__)
 
 
 def test_every_rule_names_a_listed_drug() -> None:
@@ -248,9 +262,15 @@ def test_every_rule_names_a_listed_drug() -> None:
     with pytest.raises(ValueError, match="not in renal_drugs"):
         RenalMedicationRules.model_validate({**listed, "withhold_max_crcl": {"apixaban": {"US": 14}}})
     with pytest.raises(ValueError, match="not in renal_drugs"):
-        RenalMedicationRules.model_validate({**listed, "renal_state_rule": {"JP": ["apixaban"]}})
-    with pytest.raises(ValueError, match="clearance limit and the renal state rule"):
         RenalMedicationRules.model_validate(
-            {**listed, "withhold_max_crcl": {"metformin": {"US": 29}}, "renal_state_rule": {"US": ["metformin"]}}
+            {**listed, "severe_renal_impairment": {"max_crcl": {"JP": 29}, "drugs": {"JP": ["apixaban"]}}}
+        )
+    with pytest.raises(ValueError, match="a limit in both"):
+        RenalMedicationRules.model_validate(
+            {**listed, "withhold_max_crcl": {"metformin": {"US": 29}}, "withhold_max_egfr": {"metformin": {"US": 29}}}
+        )
+    with pytest.raises(ValueError, match="a limit is a positive value"):
+        RenalMedicationRules.model_validate(
+            {**listed, "severe_renal_impairment": {"max_crcl": {}, "drugs": {"US": ["metformin"]}}}
         )
     assert set(renal_medication_rules()) >= {"metformin", "alendronate", "candesartan"}

@@ -172,8 +172,6 @@ Every reader of the axis reads the attribute (`level`). Classes as for `perfusio
 | `clinosim/modules/renal/renal_replacement.py::renal_replacement_due` | renal_function | level | chronic | a dialysis session needs the function below `renal_function_below` with the indication present |
 | `clinosim/simulator/discharge_gate.py::_check_discharge_ready` | renal_function | level | acute_pending | country criterion `renal_min` (US 0.5, JP 0.6) is a "no acute organ dysfunction" check, but a patient whose chronic value is at or below it never meets it; follow-up (Issue #4542 measured the stays, see the pull request) |
 | `clinosim/simulator/inpatient.py::_finalize_discharge` | renal_function | level | chronic | discharge prescription renal holds read the function at discharge |
-| `clinosim/simulator/medication_pipeline.py::_generate_home_medication_orders` | renal_function | level | chronic | metformin admission hold below the label threshold |
-| `clinosim/simulator/outpatient.py::_simulate_outpatient_visit` | renal_function | level | chronic | renal rules of the visit's held medications |
 | `clinosim/simulator/vitals_pipeline.py::_barthel_expected` | renal_function | level | chronic | Barthel renal penalty |
 | `clinosim/simulator/vitals_pipeline.py::_generate_daily_io` | renal_function | level | coupling | base urine volume; kept on the level, needs source |
 | `clinosim/modules/clinical_course/complication_risk_conditions.py::STATE_ALIASES` | renal_function | level | coupling | complication risk factor `renal_impairment` (below 0.6), a hazard multiplier; kept on the level, needs source |

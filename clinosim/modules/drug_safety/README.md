@@ -180,9 +180,8 @@ likewise `from clinosim.modules.drug_safety.vasoactive_hold import
 is_vasoactive_infusion, vasoactive_hold_reason, vasoactive_infusions`.
 The admission renal holds and the vital-sign dose holds (Issue #4207) are
 imported the same way: `from clinosim.modules.drug_safety.admission_holds
-import renal_medication_rules, renal_admission_hold_reason,
-metformin_admission_hold_threshold, renal_list_hold, renal_withhold_max_crcl`
-(also `RenalMedicationRules`), `from
+import renal_medication_rules, renal_admission_hold_reason, renal_list_hold,
+renal_hold_limit` (also `RenalMedicationRules`, `RenalMeasure`), `from
 clinosim.modules.drug_safety.vital_holds import apply_vital_holds,
 latest_vitals_at, mar_vital_hold_reason`, and `from
 clinosim.modules.drug_safety.hold_conditions import hold_conditions` (the
@@ -193,14 +192,19 @@ the discharge prescription's renal hold list, `discharge_rx.renal_hold_drugs`),
 and both inpatient loops call `apply_vital_holds` once the day's vital signs
 are recorded. Whether a listed drug is held for renal function at admission,
 at discharge and at the outpatient visit that re-evaluates a renal hold is
-`renal_list_hold(drug, country, crcl, *, impaired) -> bool` (Issue #4394): the
-caller passes the Cockcroft-Gault clearance of its decision
-(`renal.renal_antibiotic_dose`: the usual creatinine at admission, the latest
-resulted at discharge, the visit's at the visit) and its renal state rule; a
-drug whose label names a clearance (`withhold_max_crcl`) is held at a rounded
-clearance at or below it, the state rule deciding only without a clearance; a
-drug whose label rules it out in severe renal impairment without a clearance
-(`renal_state_rule`) follows the state rule; any other drug is not held.
+`renal_list_hold(drug, country, value_of) -> bool` (Issues #4394, #4548): the
+caller passes `value_of(measure)`, the patient's eGFR (`"egfr"`,
+`renal.renal_antibiotic_dose.estimated_gfr_of_creatinine` /
+`estimated_gfr_at`) or Cockcroft-Gault clearance (`"crcl"`,
+`clearance_of_creatinine` / `creatinine_clearance`) of the creatinine of its
+decision (the usual creatinine at admission, the latest resulted at
+discharge, the visit's at the visit); the drug is held at a rounded value at
+or below the label's limit in the measure the label states
+(`withhold_max_egfr`, `withhold_max_crcl`, or `severe_renal_impairment` for a
+label that names no value), not held without a value
+(`drug_safety.renal_hold.no_value`) or without a limit.
+`renal_hold_limit(drug, country)` gives that measure and limit. No CKD
+diagnosis code and no unitless renal state is an input.
 The submodule `hyperkalemia.py` is imported directly. Its inpatient day
 response (Issue #4140) is
 `respond_to_hyperkalemia(results, day_results, *, hold, last_day, day,
@@ -253,9 +257,6 @@ day and orders to the stay.
 - `clinosim.modules.order.permissive_hypertension` — `permissive_hold_reason`,
   `permissive_windows` (the permissive-hypertension dose hold of
   `vital_holds.apply_vital_holds`).
-- `clinosim.modules.physiology.renal_thresholds` —
-  `METFORMIN_ADMISSION_HOLD_THRESHOLD` (the fallback of
-  `admission_holds.metformin_admission_hold_threshold`).
 - `clinosim.locale.loader` — `load_chronic_medications` (the
   `hold_conditions` read by `hold_conditions.py`); `clinosim.codes.drugs` —
   `same_drug`, `drug_key`; `clinosim.types.encounter` —
@@ -331,9 +332,11 @@ Eight YAML files plus the drug catalog:
   marked `reduce`, ordered at the home dose until a sourced renal dose rule
   exists, Issue #4307), and the `admission_hold_reason` logged for a held drug (a key of
   `locale/shared/medication_hold_reasons.yaml`); per country, the label's
-  clearance limit of a drug (`withhold_max_crcl`) and the drugs whose label
-  names none but rules them out in severe renal impairment
-  (`renal_state_rule`), each with the label quoted (Issue #4394). Validated by
+  eGFR limit of a drug (`withhold_max_egfr`, Issue #4548), its clearance
+  limit (`withhold_max_crcl`) and the drugs whose label names no value but
+  rules them out in severe renal impairment with the clearance read as severe
+  (`severe_renal_impairment`, Issue #4548), each with its source quoted
+  (Issue #4394). Validated by
   `RenalMedicationRules` in `admission_holds.py` (Issues #2296, #2956, #3641;
   moved from the simulator in Issue #4207).
 - Not a file of this module: the `hold_conditions` of

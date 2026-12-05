@@ -257,10 +257,11 @@ active 薬と再照合する。最初に conflict の無い entry を採用す�
 
 入院時と退院時の腎機能による保留の薬剤一覧 (Issue #2296, #3641。Issue #4207 で `clinosim/simulator/reference_data/` から変更せずに移した)。`clinosim.modules.drug_safety.admission_holds` が読み、`RenalMedicationRules` で検証する:
 
-- `renal_drugs` — 薬剤 (カタログ id または名前) → 入院時に腎機能がすでに低下している (CKD の診断または現在の腎機能低下) ときの入院時対応。`hold` (オーダーせず、保留を記録する) または `reduce` (在宅での用量のまま、用量の記述なしにオーダーする。読んだ添付文書に継続中の在宅薬の維持量を減らす記載が無いため。Issue #4307)。一覧の薬を入院時・退院時 (`simulator/discharge_rx.py::renal_hold_drugs`)・腎機能による保留を見直す外来受診で腎機能を理由に保留するかは、下の 2 つのキーで決める (`admission_holds.renal_list_hold`、Issue #4394)。どちらにもない薬と国の組み合わせは腎機能を理由に保留しない。
+- `renal_drugs` — 薬剤 (カタログ id または名前) → 腎機能の区分。`hold` (添付文書が腎機能低下で中止とする薬) または `reduce` (在宅での用量のまま、用量の記述なしにオーダーする。読んだ添付文書に継続中の在宅薬の維持量を減らす記載が無いため。Issue #4307)。一覧の薬を入院時・退院時 (`simulator/discharge_rx.py::renal_hold_drugs`)・腎機能による保留を見直す外来受診で腎機能を理由に保留するかは、下の 3 つのキーで、判断時点の患者の eGFR またはクリアランスにより決める (`admission_holds.renal_list_hold`、Issue #4394、#4548)。どれにもない薬と国の組み合わせは腎機能を理由に保留せず、CKD の診断コードや単位のない腎機能状態は読まない。
 - `admission_hold_reason` — 保留した薬に記録する理由。`locale/shared/medication_hold_reasons.yaml` のキー。
-- `withhold_max_crcl` — 薬剤 → 国 (`US` / `JP`) → 添付文書のクレアチニンクリアランスの上限 (mL/min)。判断時点の Cockcroft-Gault クリアランスを四捨五入した値がそれ以下なら保留する (「30 mL/min 未満」は 29)。腎機能状態の規則はクリアランスを計算できないときだけ判断する。値ごとに添付文書の記載をコメントで引用する (Issue #4394)。
-- `renal_state_rule` — 国 → 添付文書がクリアランスを示さずに重度 (または進行した) 腎障害で禁忌または推奨しないとする薬。各判断時点の腎機能状態の規則に従う (退院時と受診時は腎機能が `DISCHARGE_RENAL_HOLD_THRESHOLD` 未満、入院時は腎機能低下時の `hold` の薬)。同じ薬と国を両方のキーに置くことはできない (Issue #4394)。
+- `withhold_max_egfr` — 薬剤 → 国 (`US` / `JP`) → 添付文書が eGFR で示す上限 (mL/min/1.73 m2。メトホルミン)。判断時点のクレアチニンから国の推算式で求めた eGFR を四捨五入した値がそれ以下なら保留する (「30 未満」は 29)。値ごとに添付文書の記載をコメントで引用する (Issue #4548)。
+- `withhold_max_crcl` — 薬剤 → 国 (`US` / `JP`) → 添付文書のクレアチニンクリアランスの上限 (mL/min)。判断時点の Cockcroft-Gault クリアランスを四捨五入した値がそれ以下なら保留する (「30 mL/min 未満」は 29)。値ごとに添付文書の記載をコメントで引用する (Issue #4394)。
+- `severe_renal_impairment` — `drugs`: 国 → 添付文書が値を示さずに重度 (または進行した) 腎障害で禁忌または推奨しないとする薬。`max_crcl`: 国 → 重度の腎障害とみなすクリアランス (US: FDA の腎機能障害ガイダンス Table 1 の 30 mL/min 未満。JP: 同じ値で、ファイル内で needs-source と明記)。同じ薬と国は 3 つのキーのどれか 1 つにだけ置ける。値がないとき (クレアチニン・体重・適用できる推算式がない) は保留しない (Issue #4548)。
 
 ## rule の追加手順
 

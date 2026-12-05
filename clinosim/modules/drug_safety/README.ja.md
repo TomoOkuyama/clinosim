@@ -166,9 +166,8 @@ mar_hold_flags, mar_hold_reason`。ほかに `MarHoldFlags`)。
 is_vasoactive_infusion, vasoactive_hold_reason, vasoactive_infusions` も同様。
 入院時の腎機能による保留とバイタルによる投与保留 (Issue #4207) も同じく
 サブモジュールから import する: `from clinosim.modules.drug_safety.admission_holds
-import renal_medication_rules, renal_admission_hold_reason,
-metformin_admission_hold_threshold, renal_list_hold, renal_withhold_max_crcl`
-(ほかに `RenalMedicationRules`)、`from
+import renal_medication_rules, renal_admission_hold_reason, renal_list_hold,
+renal_hold_limit` (ほかに `RenalMedicationRules`、`RenalMeasure`)、`from
 clinosim.modules.drug_safety.vital_holds import apply_vital_holds,
 latest_vitals_at, mar_vital_hold_reason`、`from
 clinosim.modules.drug_safety.hold_conditions import hold_conditions`
@@ -178,14 +177,18 @@ clinosim.modules.drug_safety.hold_conditions import hold_conditions`
 処方の腎機能による保留一覧 `discharge_rx.renal_hold_drugs` になる)、2 つの
 入院ループはその日のバイタルを記録した後に `apply_vital_holds` を呼ぶ。
 一覧の薬を入院時・退院時・腎機能による保留を見直す外来受診で腎機能を理由に
-保留するかは `renal_list_hold(drug, country, crcl, *, impaired) -> bool` が
-決める (Issue #4394)。呼び出し側はその判断時点の Cockcroft-Gault クリアランス
-(`renal.renal_antibiotic_dose`。入院時は普段のクレアチニン、退院時は最後に
-結果が出たもの、受診時は受診のもの) と腎機能状態の規則を渡す。添付文書が
-クリアランスを示す薬 (`withhold_max_crcl`) は四捨五入したクリアランスがその値
-以下なら保留し、状態の規則はクリアランスがないときだけ判断する。クリアランス
-を示さず重度の腎障害で使用しないとする薬 (`renal_state_rule`) は状態の規則に
-従う。それ以外の薬は保留しない。
+保留するかは `renal_list_hold(drug, country, value_of) -> bool` が決める
+(Issue #4394、#4548)。呼び出し側は `value_of(measure)` として、その判断時点の
+クレアチニン (入院時は普段のクレアチニン、退院時は最後に結果が出たもの、受診時
+は受診のもの) による患者の eGFR (`"egfr"`、
+`renal.renal_antibiotic_dose.estimated_gfr_of_creatinine` /
+`estimated_gfr_at`) または Cockcroft-Gault クリアランス (`"crcl"`、
+`clearance_of_creatinine` / `creatinine_clearance`) を渡す。添付文書が示す指標
+での上限 (`withhold_max_egfr`、`withhold_max_crcl`、値を示さない添付文書は
+`severe_renal_impairment`) 以下に四捨五入した値がなれば保留し、値がないとき
+(`drug_safety.renal_hold.no_value`) や上限がないときは保留しない。
+`renal_hold_limit(drug, country)` がその指標と上限を返す。CKD の診断コードと
+単位のない腎機能状態は入力にしない。
 サブモジュール `hyperkalemia.py` は直接 import する。入院日ごとの対応
 (Issue #4140) は
 `respond_to_hyperkalemia(results, day_results, *, hold, last_day, day,
@@ -234,9 +237,6 @@ HyperkalemiaResponse` (`hold`, `last_day`, `orders`)。`_run_daily_loop`
 - `clinosim.modules.order.permissive_hypertension` — `permissive_hold_reason`、
   `permissive_windows` (`vital_holds.apply_vital_holds` の許容高血圧による
   投与保留)。
-- `clinosim.modules.physiology.renal_thresholds` —
-  `METFORMIN_ADMISSION_HOLD_THRESHOLD`
-  (`admission_holds.metformin_admission_hold_threshold` の fallback)。
 - `clinosim.locale.loader` — `load_chronic_medications` (`hold_conditions.py`
   が読む `hold_conditions`)。`clinosim.codes.drugs` — `same_drug`、
   `drug_key`。`clinosim.types.encounter` — `MedicationAdministration`、
@@ -306,9 +306,10 @@ YAML 8 ファイル + 薬剤カタログ:
   (`hold` / `reduce`) を薬剤ごとに定める (NSAID、メトホルミン、アレンドロン酸は
   保留。エノキサパリン、ACE 阻害薬、ARB は `reduce` だが、出典のある腎機能用量の規則ができるまでは在宅での用量のままオーダーする。Issue #4307)。保留した薬に記録する
   `admission_hold_reason` (`locale/shared/medication_hold_reasons.yaml` のキー)
-  も持つ。国ごとに、添付文書のクリアランスの上限 (`withhold_max_crcl`) と、
-  クリアランスを示さず重度の腎障害で使用しないとする薬 (`renal_state_rule`)
-  を、添付文書の記載を引用して持つ (Issue #4394)。
+  も持つ。国ごとに、添付文書の eGFR の上限 (`withhold_max_egfr`、Issue #4548)、
+  クリアランスの上限 (`withhold_max_crcl`) と、値を示さず重度の腎障害で使用
+  しないとする薬と重度とみなすクリアランス (`severe_renal_impairment`、
+  Issue #4548) を、出典の記載を引用して持つ (Issue #4394)。
   `admission_holds.py` の `RenalMedicationRules` で検証する (Issue #2296,
   #2956, #3641。Issue #4207 でシミュレータから移した)。
 - 本モジュールのファイルではないもの: `locale/shared/chronic_medications.yaml`

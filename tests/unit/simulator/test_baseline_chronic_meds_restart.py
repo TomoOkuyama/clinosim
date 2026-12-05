@@ -3,9 +3,10 @@
 Verifies:
 1. `baseline_chronic_medications` is populated at activation as a snapshot of
    the initial chronic regimen.
-2. When `build_discharge_rx` runs with `final_renal_function < 0.3`, metformin
-   is held (not emitted in discharge items).
-3. On a subsequent admission with `final_renal_function >= 0.3`, metformin is
+2. When `build_discharge_rx` runs with a discharge creatinine whose eGFR is
+   below the label's limit (Issue #4548), metformin is held (not emitted in
+   discharge items).
+3. On a subsequent admission with a creatinine above the limit, metformin is
    re-emitted BECAUSE baseline still carries it — even if `current_medications`
    from the intermediate admission lost the entry.
 """
@@ -17,7 +18,9 @@ from datetime import date, datetime
 import numpy as np
 
 from clinosim.modules.disease.protocol import DiseaseProtocol
+from clinosim.modules.renal.renal_antibiotic_dose import RenalDoseContext
 from clinosim.simulator.discharge_rx import build_discharge_rx
+from clinosim.types.encounter import OrderResult
 from clinosim.types.patient import ChronicCondition, HomeMedication, PatientProfile
 
 
@@ -49,7 +52,8 @@ def _minimal_protocol() -> DiseaseProtocol:
     )
 
 
-def _rx_drugs(patient: PatientProfile, protocol: DiseaseProtocol, renal: float) -> list[str]:
+def _rx_drugs(patient: PatientProfile, protocol: DiseaseProtocol, creatinine: float) -> list[str]:
+    result = OrderResult(result_datetime=datetime(2026, 1, 1, 6, 0), lab_name="Creatinine", value=creatinine)
     rx = build_discharge_rx(
         patient,
         "test_disease",
@@ -58,7 +62,7 @@ def _rx_drugs(patient: PatientProfile, protocol: DiseaseProtocol, renal: float) 
         datetime(2026, 1, 1),
         np.random.default_rng(42),
         country_key="japan",
-        final_renal_function=renal,
+        renal=RenalDoseContext([result], "japan"),
     )
     return [it["drug_name"] for it in rx.items]
 
@@ -71,27 +75,27 @@ def test_baseline_populated_from_current_meds_at_activation(patient_factory):
 
 def test_renal_ok_emits_metformin_from_baseline(patient_factory):
     p = _metformin_patient(patient_factory)
-    drugs = _rx_drugs(p, _minimal_protocol(), renal=0.9)
+    drugs = _rx_drugs(p, _minimal_protocol(), creatinine=0.8)
     assert "Metformin" in drugs
 
 
 def test_renal_impaired_holds_metformin(patient_factory):
-    """Renal function < 0.3 → nephrotoxic drug (Metformin) suppressed."""
+    """An eGFR below the label limit (creatinine 6.0) → Metformin suppressed."""
     p = _metformin_patient(patient_factory)
-    drugs = _rx_drugs(p, _minimal_protocol(), renal=0.2)
+    drugs = _rx_drugs(p, _minimal_protocol(), creatinine=6.0)
     assert "Metformin" not in drugs
 
 
 def test_renal_recovered_re_emits_metformin_even_if_current_meds_lost_it(patient_factory):
     """The core #433 scenario: after AKI cleared metformin from current_medications
-    (intermediate admission at renal=0.2 didn't re-emit it), the next admission at
-    renal=0.9 restores it from baseline — chronic drug NOT permanently lost."""
+    (intermediate admission at creatinine 6.0 didn't re-emit it), the next admission at
+    creatinine 0.8 restores it from baseline — chronic drug NOT permanently lost."""
     p = _metformin_patient(patient_factory)
     # Simulate the intermediate admission clearing metformin from current
     p.current_medications = []
     # baseline_chronic_medications unchanged (immutable snapshot)
     assert len(p.baseline_chronic_medications) == 1
-    drugs = _rx_drugs(p, _minimal_protocol(), renal=0.9)
+    drugs = _rx_drugs(p, _minimal_protocol(), creatinine=0.8)
     assert "Metformin" in drugs, (
         "Metformin must re-emit from baseline even when absent from current_medications "
         "(this is the renal-hold restart fix for Issue #433)"
@@ -111,5 +115,5 @@ def test_empty_baseline_falls_back_to_current_medications(patient_factory):
     p.current_medications = [HomeMedication(drug_name="Amlodipine", dose="5mg", route="PO", frequency="daily")]
     # baseline_chronic_medications intentionally empty (fallback path)
     assert len(p.baseline_chronic_medications) == 0
-    drugs = _rx_drugs(p, _minimal_protocol(), renal=0.9)
+    drugs = _rx_drugs(p, _minimal_protocol(), creatinine=0.8)
     assert "Amlodipine" in drugs

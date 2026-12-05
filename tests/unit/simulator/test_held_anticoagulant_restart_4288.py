@@ -112,7 +112,6 @@ def test_a_visit_that_renews_no_prescription_restarts_nothing(patient_factory) -
             enc,
             datetime(2025, 12, 1, 10),
             lab_results=(),
-            renal_function=None,
             country="US",
             post_discharge=False,
         )

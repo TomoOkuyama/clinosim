@@ -221,7 +221,7 @@ def _held_patient(patient_factory) -> PatientProfile:
     return p
 
 
-def _renew(patient: PatientProfile, creatinine: float | None, renal_function: float | None):
+def _renew(patient: PatientProfile, creatinine: float | None):
     from clinosim.simulator.outpatient import _renewal_prescription
     from clinosim.types.encounter import Encounter
 
@@ -240,7 +240,6 @@ def _renew(patient: PatientProfile, creatinine: float | None, renal_function: fl
         enc,
         VISIT,
         lab_results=results,
-        renal_function=renal_function,
         country="JP",
         post_discharge=False,
     )
@@ -249,22 +248,22 @@ def _renew(patient: PatientProfile, creatinine: float | None, renal_function: fl
 
 def test_a_visit_without_a_creatinine_keeps_the_renal_hold(patient_factory) -> None:
     patient = _held_patient(patient_factory)
-    assert _renew(patient, None, 0.9) == ["Amlodipine"]
+    assert _renew(patient, None) == ["Amlodipine"]
     assert [(h.ended_on, h.outcome) for h in patient.held_medications] == [(None, ""), (None, "")]
 
 
 def test_a_visit_whose_creatinine_still_withholds_keeps_the_hold(patient_factory) -> None:
     patient = _held_patient(patient_factory)
-    # Creatinine 6.0 mg/dL at 80 years: a clearance far below the insert's limit;
-    # renal function 0.1 is below the discharge renal hold threshold.
-    assert _renew(patient, 6.0, 0.1) == ["Amlodipine"]
+    # Creatinine 6.0 mg/dL at 80 years: a clearance and an eGFR far below the
+    # inserts' limits.
+    assert _renew(patient, 6.0) == ["Amlodipine"]
     assert all(h.ended_on is None for h in patient.held_medications)
     assert [m.drug_name for m in patient.current_medications] == ["Amlodipine"]
 
 
-def test_a_visit_whose_renal_function_no_longer_withholds_restarts_the_home_regimen(patient_factory) -> None:
+def test_a_visit_whose_creatinine_no_longer_withholds_restarts_the_home_regimen(patient_factory) -> None:
     patient = _held_patient(patient_factory)
-    assert _renew(patient, 0.9, 0.8) == ["Amlodipine", "Warfarin", "Metformin"]
+    assert _renew(patient, 0.9) == ["Amlodipine", "Warfarin", "Metformin"]
     assert [(h.ended_on, h.outcome) for h in patient.held_medications] == [
         (VISIT.date(), "resumed"),
         (VISIT.date(), "resumed"),
@@ -273,13 +272,13 @@ def test_a_visit_whose_renal_function_no_longer_withholds_restarts_the_home_regi
 
 
 def test_each_renal_rule_is_evaluated_for_its_own_drug(patient_factory, monkeypatch) -> None:
-    """A clearance above the warfarin insert's limit (below 15 mL/min) and at
-    or below the metformin insert's (below 30, Issue #4394) restarts warfarin
-    only, whatever the renal function."""
+    """A clearance above the warfarin insert's limit (below 15 mL/min) and an
+    eGFR at or below the metformin insert's (below 30, Issue #4548) restarts
+    warfarin only."""
     monkeypatch.setattr("clinosim.modules.population.encounter_anthropometry.encounter_weight_kg", lambda *a, **k: 60.0)
     patient = _held_patient(patient_factory)
-    # (140 - 80) x 60 / (72 x 2.5) = 20 mL/min.
-    assert _renew(patient, 2.5, 0.8) == ["Amlodipine", "Warfarin"]
+    # (140 - 80) x 60 / (72 x 2.5) = 20 mL/min; JSN eGFR of 2.5 mg/dL at 80 (male): about 20.
+    assert _renew(patient, 2.5) == ["Amlodipine", "Warfarin"]
     assert patient.held_medications[1].ended_on is None
 
 

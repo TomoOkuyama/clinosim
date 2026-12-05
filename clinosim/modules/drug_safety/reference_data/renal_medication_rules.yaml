@@ -2,21 +2,22 @@
 #
 # One list for admission (simulator/medication_pipeline.py) and discharge
 # (simulator/discharge_rx.py). Keys are matched as lower-case substrings of
-# the drug name. The value is the admission action when the patient has
-# renal impairment (CKD diagnosis or low current renal function):
-#   hold   — the home medication is not ordered (Issue #3641);
-#   reduce — it is ordered at the home dose, with no dose statement
+# the drug name. The value is the drug's renal category:
+#   hold   — a drug a label withholds in renal impairment (Issue #3641);
+#   reduce — a drug ordered at the home dose, with no dose statement
 #            (Issue #4307): no label read gives a reduced maintenance dose of
 #            a continued home drug (the US labels of enalapril and candesartan
 #            and the JP package inserts of both adjust the initial dose only,
 #            or name no number), and an order intent never states a dose change
 #            the order does not carry. A sourced renal dose needs a new rule.
-# Issue #4394: whether a listed drug is held for renal function at admission,
-# at discharge and at the outpatient visit that re-evaluates a renal hold is
-# decided per country by the label, below (`withhold_max_crcl`,
-# `renal_state_rule`); a drug and country in neither is not held for renal
-# function (the AKI holds of renal/reference_data/aki_response.yaml and the
-# metformin admission hold of chronic_medications.yaml still apply).
+# Issue #4394 / #4548: whether a listed drug is held for renal function at
+# admission, at discharge and at the outpatient visit that re-evaluates a
+# renal hold is decided per country by the label, below
+# (`withhold_max_egfr`, `withhold_max_crcl`, `severe_renal_impairment`), with
+# the patient's clearance or eGFR at the decision; a drug and country in none
+# is not held for renal function (the AKI and lactate holds of
+# renal/reference_data/aki_response.yaml still apply). No decision reads a
+# CKD diagnosis code or the unitless renal state (Issue #4548).
 #
 # Rationale: NSAIDs are nephrotoxic; metformin carries a lactic-acidosis
 # risk; enoxaparin is renally cleared; ACE inhibitors and ARBs act on
@@ -28,9 +29,8 @@ metadata:
   name: renal_medication_rules
   source: clinosim
 
-# Admission hold reason logged for a `hold` drug (Issue #3641). A `hold` drug is
-# held whenever the kidneys are already impaired at admission (CKD diagnosis or
-# low current renal function).
+# Admission hold reason logged for a drug the renal rules below hold at
+# admission (Issue #3641).
 admission_hold_reason: "Renal impairment at admission: nephrotoxic or renally cleared drug held"
 
 renal_drugs:
@@ -59,20 +59,23 @@ renal_drugs:
   irbesartan: reduce
   azilsartan: reduce
 
-# Issue #4394: the label's creatinine-clearance limit of a listed drug, per
-# country. The drug is held when the Cockcroft-Gault clearance
-# (renal.renal_antibiotic_dose, the one clearance function of the renal dose
-# rules) rounded to a whole number is at or below the value (the convention of
-# `withhold_max_crcl` in renal_antibiotic_dosing.yaml: "below 30 mL/min" is 29).
-# The clearance is taken at each decision: admission, the patient's usual
+# Issue #4394 / #4548: the label's renal limit of a listed drug, per country,
+# in the measure the label states: `withhold_max_egfr` for a label stated in
+# eGFR (mL/min/1.73 m2: the country's eGFR equation,
+# renal.renal_antibiotic_dose.estimated_gfr_of_creatinine, the equation the
+# record's eGFR results use), `withhold_max_crcl` for a label stated in
+# creatinine clearance (mL/min: the Cockcroft-Gault clearance,
+# renal.renal_antibiotic_dose, the one clearance function of the renal dose
+# rules). The drug is held when the value rounded to a whole number is at or
+# below the limit (the convention of `withhold_max_crcl` in
+# renal_antibiotic_dosing.yaml: "below 30 mL/min" is 29). The value is taken
+# at each decision from one creatinine: admission, the patient's usual
 # creatinine (the order is written before any result of the stay); discharge,
 # the latest creatinine resulted by the discharge; the outpatient visit, the
-# visit's creatinine. Without a clearance (no creatinine, or no weight) the
-# decision falls back to the renal state rule of that decision point (discharge
-# and visit: renal function below DISCHARGE_RENAL_HOLD_THRESHOLD; admission: a
-# `hold` drug under renal impairment). A label stated in eGFR (metformin) is
-# read with the same clearance: the decision points chart no eGFR, and one
-# clearance function serves every renal rule.
+# visit's creatinine. Without a value (no creatinine; for a clearance, no
+# weight or a minor; for an eGFR, an age no equation covers) the drug is not
+# held for renal function and the decision is counted
+# (`drug_safety.renal_hold.no_value`): no hold by diagnosis (Issue #4548).
 # Sources read on 2026-12-02 (US: openFDA drug label endpoint; JP: PMDA
 # package inserts, https://www.pmda.go.jp/PmdaSearch/iyakuDetail/<id>):
 #   metformin US: Metformin Hydrochloride Tablets (set id
@@ -103,19 +106,43 @@ renal_drugs:
 #   enoxaparin JP: クレキサン皮下注キット2000IU (780069_3334406G1020_1_13, 2020年
 #     1月改訂 第1版), 2.4 禁忌 "重度の腎障害（クレアチニンクリアランス30mL/min
 #     未満）のある患者", 9.2.1 "投与しないこと".
-withhold_max_crcl:
+#   metformin US and JP re-read on 2026-12-05 (Issue #4548): openFDA set id
+#     011de1a5-1ac0-4831-9e8d-26ec79ba2205 (effective 20240821), 2.3 "Discontinue
+#     metformin hydrochloride tablets if the patient's eGFR later falls below 30
+#     mL/minute/1.73 m2"; PMDA メトグルコ錠 (400093_3962002F2027_1_22, 2023年11月
+#     改訂 第5版) 9.2.1 "重度の腎機能障害のある患者（eGFR 30mL/min/1.73m2未満）
+#     又は透析患者（腹膜透析を含む） 投与しないこと". Both state eGFR.
+#   The "acute illness" part of the former metformin admission hold
+#     (chronic_medications.yaml hold_conditions, "eGFR < 40 or acute illness"
+#     read as renal_function < 0.4) is dropped: the labels' other lactic-acidosis
+#     settings (US 5.1 hypoxic states, surgery with restricted intake, iodinated
+#     contrast; JP 2.1 shock, heart failure, myocardial infarction) are not a
+#     renal limit and need their own named states; the acute renal decline is
+#     the AKI hold and a raised lactate the lactate hold of aki_response.yaml.
+withhold_max_egfr:
   metformin: {US: 29, JP: 29}
+
+withhold_max_crcl:
   naproxen: {US: 29}
   alendronate: {US: 34}
   perindopril: {US: 29}
   enoxaparin: {US: 29, JP: 29}
 
-# Issue #4394: the drugs whose label contraindicates them, or does not
+# Issue #4394 / #4548: the drugs whose label contraindicates them, or does not
 # recommend them, in severe or advanced renal impairment without naming a
-# clearance, per country. No clearance is invented for them: they keep the
-# renal state rule of each decision point (discharge and visit: renal function
-# below DISCHARGE_RENAL_HOLD_THRESHOLD; admission: a `hold` drug under renal
-# impairment), the reading of that statement before Issue #4394.
+# value, per country (`drugs`), and the clearance read as severe renal
+# impairment (`max_crcl`, mL/min, the same rounding as above).
+#   US: FDA Guidance for Industry "Pharmacokinetics in Patients with Impaired
+#     Renal Function — Study Design, Data Analysis, and Impact on Dosing"
+#     (March 2024, https://www.fda.gov/media/78573/download, read on
+#     2026-12-05), Table 1 "Classifications of Renal Function": "Severe
+#     impairment and kidney failure not receiving dialysis  < 30" (mL/minute,
+#     eGFR or "eCLcr: estimated creatinine clearance based on the C-G
+#     equation"); its footnote c says the classification is for dedicated renal
+#     impairment studies, the studies the labels' renal statements come from.
+#   JP: needs-source. The inserts below name no value for "重篤な腎障害"; no
+#     Japanese classification was read in this change, so the US value is
+#     used and flagged here.
 #   US (openFDA, read on 2026-12-02): celecoxib CELEBREX (set id
 #     2d6675e4-5859-4be2-8037-a20ce9f707aa) 8.7 "not recommended in patients
 #     with severe renal insufficiency"; meloxicam (06a401f0-4380-4081-86ed-
@@ -151,6 +178,8 @@ withhold_max_crcl:
 #     inhibitors and ARBs other than enalapril, lisinopril and candesartan were
 #     not read: the drug catalog gives them no YJ code and no Japanese protocol
 #     prescribes them.
-renal_state_rule:
-  US: [celecoxib, meloxicam, ketorolac, ibuprofen, diclofenac, indomethacin]
-  JP: [celecoxib, ibuprofen, naproxen, diclofenac, loxoprofen]
+severe_renal_impairment:
+  max_crcl: {US: 29, JP: 29}  # JP: needs-source (see above)
+  drugs:
+    US: [celecoxib, meloxicam, ketorolac, ibuprofen, diclofenac, indomethacin]
+    JP: [celecoxib, ibuprofen, naproxen, diclofenac, loxoprofen]

@@ -34,5 +34,7 @@ def test_admission_and_discharge_share_the_renal_drug_list() -> None:
     assert rules["enoxaparin"] == "reduce" and rules["enalapril"] == "reduce"
 
 
-def test_metformin_admission_threshold_is_the_yaml_value() -> None:
-    assert admission_holds.metformin_admission_hold_threshold() == 0.4
+def test_metformin_renal_limit_is_the_label_egfr() -> None:
+    """Issue #4548: the metformin renal hold is the label's eGFR limit of the
+    renal drug list, one source for admission, discharge and visit."""
+    assert admission_holds.renal_hold_limit("metformin", "US") == ("egfr", 29)

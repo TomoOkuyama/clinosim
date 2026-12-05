@@ -184,9 +184,6 @@ from clinosim.modules.physiology.engine import (
 - `clinosim.modules.physiology.dehydration_thresholds` — the
   `volume_status` thresholds that gate dehydration-driven BUN /
   hypernatremia lifts (Issue #561 canonical anchor).
-- `clinosim.modules.physiology.renal_thresholds` — the
-  `renal_function` thresholds that gate medication holds / dose
-  adjustments (Issue #561 canonical anchor).
 - `reference_data/chronic_glycemic_thresholds.yaml` (HbA1c / glucose /
   acid-base scalars) and `reference_data/state_variable_ranges.yaml`
   (per-state-variable min / max), each loaded once via `@cache`.
@@ -247,10 +244,6 @@ from clinosim.modules.physiology.engine import (
 - **Dehydration thresholds** ([`dehydration_thresholds.py`](dehydration_thresholds.py),
   Issue #561): the canonical `volume_status` cutoffs that gate
   dehydration → BUN / hypernatremia derivation across the module.
-- **Renal thresholds** ([`renal_thresholds.py`](renal_thresholds.py),
-  Issue #561): the canonical `renal_function` cutoffs that gate
-  medication holds and dose adjustments across
-  `medication_pipeline.py` + `discharge_rx.py`.
 - **YAML data** ([`reference_data/`](reference_data/)):
   `chronic_glycemic_thresholds.yaml` (HbA1c / glucose / acid-base
   scalars) and `state_variable_ranges.yaml` (min / max range per
@@ -274,7 +267,6 @@ clinosim/modules/physiology/
   _state_coupling_thresholds.py      apply_coupling_rules constants (Issue #637)
   _vital_signs_thresholds.py         derive_vital_signs constants (Issue #637)
   dehydration_thresholds.py          canonical volume_status cutoffs (Issue #561)
-  renal_thresholds.py                canonical renal_function cutoffs (Issue #561)
   statin_response.py                 statin / ezetimibe LDL reduction (Issues #2917, #2947)
   egfr.py                            estimated_gfr — eGFR from serum creatinine, age, sex (and height for children) by the country's equation (Issue #3019)
   reference_data/
@@ -302,15 +294,15 @@ offset in `ENRICHER_SEED_OFFSETS`.
 | Emergency + outpatient | [`clinosim/simulator/{emergency,outpatient,unknown_condition}.py`](../../simulator/) | `initialize_state`, flag helpers, `derive_lab_values` (+ `hba1c_latent_at`); ED / outpatient also `derive_observed_vitals`, ED also `apply_disease_onset`. |
 | Daily loop | [`clinosim/simulator/daily_loop.py`](../../simulator/daily_loop.py) | Advances state per admission day via `update` (which runs `apply_coupling_rules`) + `apply_state_delta`; derives daily labs with the flag helpers + `derive_lab_values`. |
 | Vitals pipeline | [`clinosim/simulator/vitals_pipeline.py`](../../simulator/vitals_pipeline.py) | Emits vitals via `derive_observed_vitals`; reads the pain constant from `_vital_signs_thresholds.py` (the AVPU constants are read by `observation/avpu.py`). |
-| Medication pipeline | [`clinosim/simulator/medication_pipeline.py`](../../simulator/medication_pipeline.py) | Consults `renal_thresholds` (`METFORMIN_*`) for metformin holds. |
+| Medication pipeline | [`clinosim/simulator/medication_pipeline.py`](../../simulator/medication_pipeline.py) | `baseline_creatinine`: the usual creatinine of the renal holds and renal doses of the home medications at admission. No drug decision reads `renal_function` or `renal_reserve` (Issue #4548). |
 | Monitoring enricher | [`clinosim/modules/monitoring/enricher.py`](../monitoring/enricher.py) | Flag helpers + `derive_lab_values` for chronic-med monitoring labs. |
 | Health checkup | [`clinosim/modules/health_checkup/engine.py`](../health_checkup/engine.py) | `hba1c_latent_at`, `hba1c_from_glycemic_control`, `HBA1C_NONDM_BASE`; `patient_lipid_panel` for the checkup LDL. |
 | HAI lab lift | [`clinosim/modules/hai/lab_lift.py`](../hai/lab_lift.py) | Re-uses the `WBC_*` constants from `_lab_derivation_thresholds.py`. |
 | Clinical course | [`clinosim/modules/clinical_course/engine.py`](../clinical_course/engine.py) | `canonical_state_vars`. |
 | Renal dose at placement | [`clinosim/simulator/{daily_loop,unknown_condition}.py`](../../simulator/) | `baseline_creatinine`, the home creatinine an antibiotic's renal dose is decided on when no creatinine of the stay has been resulted by its first dose (Issue #4179). |
-| Discharge rx | [`clinosim/simulator/discharge_rx.py`](../../simulator/discharge_rx.py) | Same renal-hold gate for discharge medication. |
+| Discharge rx | [`clinosim/simulator/discharge_rx.py`](../../simulator/discharge_rx.py) | None for the renal holds: they read the discharge creatinine through the `renal` module (Issue #4548). |
 | Disease protocol integration | [`clinosim/modules/disease/protocol.py`](../disease/protocol.py) | Calls the `_validate_*_state_impact` validators at load. |
-| Admission renal holds | [`clinosim/modules/drug_safety/admission_holds.py`](../drug_safety/admission_holds.py) | `METFORMIN_ADMISSION_HOLD_THRESHOLD` of `renal_thresholds` is the fallback of the metformin admission hold threshold (Issue #4207). |
+| Renal drug holds | [`clinosim/modules/renal/renal_antibiotic_dose.py`](../renal/renal_antibiotic_dose.py) | `egfr.estimated_gfr`: the eGFR of a creatinine for a drug label stated in eGFR (`estimated_gfr_of_creatinine`, Issue #4548). |
 | Restart of a drug held for acute kidney injury | [`clinosim/simulator/helpers.py`](../../simulator/helpers.py) | `baseline_creatinine`, the baseline a home medication held at discharge for acute kidney injury restarts against at a visit (`_note_baseline_creatinine`, Issue #4433). |
 
 ## Testing
