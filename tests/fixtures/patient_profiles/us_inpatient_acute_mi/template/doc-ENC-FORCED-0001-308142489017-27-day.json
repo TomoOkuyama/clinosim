@@ -1,0 +1,28 @@
+{
+  "document_id": "doc-ENC-FORCED-0001-308142489017-27-day",
+  "encounter_id": "ENC-FORCED-0001-308142489017",
+  "narrative": {
+    "facts_used": [
+      "ctx.shift",
+      "ctx.author_practitioner_id",
+      "ctx.vitals.shift",
+      "ctx.vitals.shift.pain",
+      "ctx.vitals.shift.desaturation",
+      "ctx.intake_output_records.previous_day",
+      "ctx.orders.diet.shift",
+      "ctx.adl_assessments.shift",
+      "ctx.medications.today",
+      "ctx.day_index"
+    ],
+    "generated_at": "2024-06-20T16:00:00Z",
+    "generator": "template",
+    "generator_metadata": {
+      "day_index": 5,
+      "generator": "template",
+      "lang": "en",
+      "shift": "day"
+    },
+    "sections": {},
+    "text": "[Nursing Shift Note - day shift] Day 6\nRecorded by: Clara Pittman\nPatient status: BP 114/71, HR 97, SpO2 96%, T 37.0°C.\nMeds administered: Aspirin, Ticagrelor, Heparin, Nitroglycerin.\nchest pain reported, NRS peak 2, latest 1.\nSpO2 fell to 94% at 10:56; no oxygen given, observation continued.\nPrevious day (6/19) fluid balance: intake 628 mL, output 914 mL (urine 50 mL), net -286 mL.\nDiet: Soft diet, feeding needs partial help, oral intake the previous day 534 mL.\nADL: Barthel Index 45/100 (moderate assistance); mobility uses a wheelchair, toileting needs partial help. Assistance provided as needed."
+  }
+}

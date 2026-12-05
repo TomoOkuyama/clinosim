@@ -1,0 +1,33 @@
+{
+  "document_id": "doc-ENC-FORCED-0001-308142489017-16-evening",
+  "encounter_id": "ENC-FORCED-0001-308142489017",
+  "narrative": {
+    "facts_used": [
+      "ctx.shift",
+      "ctx.author_practitioner_id",
+      "ctx.vitals.shift",
+      "ctx.icu_transferred_day",
+      "ctx.vitals.shift.pain",
+      "ctx.vitals.shift.fever",
+      "ctx.vitals.shift.desaturation",
+      "ctx.vitals.shift.consciousness",
+      "ctx.intake_output_records.previous_day",
+      "ctx.devices.shift",
+      "ctx.orders.diet.shift",
+      "ctx.adl_assessments.shift",
+      "ctx.procedures.surgical_site",
+      "ctx.medications.today",
+      "ctx.day_index"
+    ],
+    "generated_at": "2024-06-17T00:00:00Z",
+    "generator": "template",
+    "generator_metadata": {
+      "day_index": 1,
+      "generator": "template",
+      "lang": "en",
+      "shift": "evening"
+    },
+    "sections": {},
+    "text": "[Nursing Shift Note - evening shift] Day 2\nRecorded by: Clara Pittman\nPatient status: BP 102/62, HR 114, SpO2 95%, T 37.3°C; nasal cannula 1 L/min.\nMeds administered: Ticagrelor, Heparin, Nitroglycerin.\nIn the ICU (transferred on hospital day 1).\nPain not self-reportable at the decreased level of consciousness; assessed by observation of expression and movement.\nFever 39.0°C; observation continued.\nSpO2 fell to 93% at 19:02; managed on nasal cannula 2 L/min.\nLevel of consciousness remains decreased (AVPU P).\nPrevious day (6/15) fluid balance: intake 848 mL, output 949 mL (urine 50 mL), net -101 mL.\nIndwelling urinary catheter in place; securement, urine flow and character observation continued.\nCentral venous catheter in place; insertion site and securement observation continued.\nOxygen: nasal cannula 1 L/min; device fit and observation continued.\nNPO, nothing by mouth. Oral medications given with sips of water.\nADL: fully dependent on help for mobility and toileting at the decreased level of consciousness.\nDay 1 after Percutaneous transluminal coronary angioplasty (PCI); single major coronary artery. Puncture-site observation (bleeding, hematoma) and distal pulses continued."
+  }
+}

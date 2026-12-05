@@ -4,33 +4,23 @@
   "narrative": {
     "facts_used": [
       "ctx.encounter.chief_complaint",
-      "ctx.medications",
-      "ctx.procedures",
-      "ctx.icu_discharge_day",
-      "ctx.lab_results",
-      "ctx.discharge_medications",
-      "ctx.vitals",
-      "ctx.encounter.discharge_disposition",
-      "ctx.los_days",
-      "ctx.diagnoses",
-      "ctx.discharge_medications",
-      "discharge_instructions.baseline",
-      "discharge_instructions.disease_specific.acute_mi",
-      "discharge_instructions.follow_up"
+      "ctx.patient.chronic_conditions",
+      "ctx.adl_assessments@authored",
+      "ctx.disease_protocol.disease_id",
+      "ctx.disease_protocol.disease_id"
     ],
-    "generated_at": "2024-06-24T10:16:00Z",
+    "generated_at": "2024-06-15T04:16:00Z",
     "generator": "template",
     "generator_metadata": {
       "generator": "template",
       "lang": "en"
     },
     "sections": {
-      "admission_summary": "Chief complaint: Chest pain, diaphoresis, dyspnea. Admitted for inpatient care.",
-      "discharge_diagnoses": "Acute myocardial infarction, unspecified (I21.9)",
-      "discharge_instructions": "Get adequate rest and avoid overexertion. Cardiology follow-up within 1-2 weeks. Cardiac rehabilitation enrollment recommended. Take your heart medications (Aspirin, Ticagrelor, Atorvastatin) every day as prescribed. Do NOT stop them without consulting your cardiologist. Restricted activity for 4-6 weeks. Avoid heavy lifting. Gradual return per cardiologist guidance. Call ambulance immediately for chest pain lasting >15 min, dyspnea, syncope, or cold sweats. Low-fat, low-sodium diet. Weight management.",
-      "discharge_medications": "Aspirin 81mg PO daily x365d; Ticagrelor 90mg PO BID x365d; Atorvastatin 80mg PO daily x365d",
-      "follow_up": "Cardiology follow-up within 1-2 weeks. Cardiac rehabilitation enrollment recommended.",
-      "hospital_course": "Length of stay: 9 days (primary reason: Chest pain, diaphoresis, dyspnea). Main treatment: vasoactive drugs (Dobutamine); antithrombotic therapy (Aspirin, Ticagrelor, Heparin); other parenteral drugs (Nitroglycerin). Key procedures: Urinary catheter insertion (2024-06-15), Arterial line insertion (2024-06-15), Transthoracic echocardiography (2024-06-15), Percutaneous coronary intervention (PCI) (2024-06-15). Intensive care unit (ICU) stay from 2024-06-15 (hospital day 1) to 2024-06-20 (hospital day 6), then transferred back to the general ward. Significant results: troponin I 103.388 ng/mL [H] (prior 85.729; troponin elevation) on hospital day 2. Medication changes from admission: started Aspirin, Ticagrelor, Atorvastatin. Vital signs at discharge: BP 125/73 mmHg, HR 87 bpm, RR 19 /min, SpO2 97% (RA), T 36.9°C. Condition at discharge: discharged home, Barthel Index 70/100."
+      "adl_assessment": "Barthel Index 45/100 → moderate assistance (Feeding 5, Bathing 0, Mobility 5, Toilet use 5)",
+      "care_plan": "Care plan: Nursing problem: acute pain (chest pain). Goal: Chest pain resolves and the activity level can be widened with stable hemodynamics and ECG. Observation: Observe the site, severity and duration of chest pain; check ECG monitor, vital signs and urine output; Watch for diaphoresis, dyspnea or altered consciousness with chest symptoms. Care: Keep the ordered activity level and mobilize stepwise as the cardiac rehabilitation plan allows; Give ordered analgesia for pain and check its effect. Education: Explain that chest pain or palpitations should be reported at once by call bell.",
+      "nursing_diagnosis": "Nursing diagnoses: acute pain (chest pain), decreased cardiac output, risk for arrhythmia and recurrent ischemia, anxiety.",
+      "nursing_history": "Admission reason: Chest pain, diaphoresis, dyspnea. PMH: Chronic ischemic heart disease (IHD), Hypertension (HTN), Dyslipidemia.",
+      "risk_assessments": "Fall / pressure ulcer risk: assessment pending"
     },
     "text": ""
   }

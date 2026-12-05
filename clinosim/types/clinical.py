@@ -34,6 +34,12 @@ class PhysiologicalState:
     # of perfusion_status below this baseline, so a stable chronic patient has a
     # normal lactate. 1.0 (the default) = no chronic reduction recorded.
     perfusion_baseline: float = 1.0  # 0.0–1.0
+    # Issue #4539: the chronic perfusion a patient of the same age without chronic
+    # cardiac disease has (set by initialize_state). The shortfall of
+    # perfusion_baseline below it is the chronic hypoperfusion the acute readers do
+    # not count again (physiology SPEC "Readers of perfusion_status"). None = no
+    # reference recorded (a state not built by initialize_state): no shortfall.
+    perfusion_healthy_reference: float | None = None  # 0.0–1.0
     # Issue #3962: the acute perfusion deficit authored by disease onsets, course
     # trajectories and complications (perfusion_status deltas), kept apart so the
     # coupling rule adds it on top of the cardiac / volume perfusion instead of

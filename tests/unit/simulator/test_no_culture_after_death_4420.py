@@ -84,11 +84,12 @@ def test_a_culture_reported_at_the_death_is_kept() -> None:
 
 
 def test_a_forced_death_has_no_culture_reported_after_it() -> None:
-    """The stays of the issue: severe bacterial pneumonia in a man of 90 with CKD stage 5; the seventh
-    stay of seed 42 (US, sudden deterioration) dies with a blood culture of the day before still out."""
+    """The stays of the issue: severe bacterial pneumonia in a man of 90 with CKD stage 5; among the
+    first eight stays of seed 42 (US, sudden deterioration) one dies with a blood culture of the day
+    before still out (eight since the perfusion readers of Issue #4539 changed the random course)."""
     scenario = ForcedScenario(
         disease_id="bacterial_pneumonia",
-        count=7,
+        count=8,
         severity="severe",
         archetype="sudden_deterioration",
         patient_overrides={"age": 90, "sex": "M", "chronic_conditions": ["N18.5"]},

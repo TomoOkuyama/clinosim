@@ -79,6 +79,12 @@ class PatientPhysiologicalProfile:
     symptom_reporting_bias: float = 1.0
     delirium_susceptibility: float = 0.2
     dvt_susceptibility: float = 0.2
+    # Issue #4539: the cardiac reserve a person of the same age without chronic
+    # cardiac disease has on average (the mean of the reserve draw at activation).
+    # The physiology module turns it into the healthy perfusion reference that
+    # tells a chronic perfusion shortfall from the normal spread of reserve.
+    # None = not recorded: the patient's own reserve is the reference.
+    cardiac_reserve_expected: float | None = None
 
 
 @dataclass

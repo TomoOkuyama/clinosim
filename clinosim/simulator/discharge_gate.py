@@ -20,6 +20,7 @@ from clinosim.codes.hl7_encounter import DischargeDisposition
 from clinosim.locale.loader import load_care_practice
 from clinosim.modules.disease.protocol import DiseaseProtocol
 from clinosim.modules.disease.severity import SEVERITY_SCORE_RANGES
+from clinosim.modules.physiology.engine import perfusion_acute_reading
 from clinosim.modules.population.engine import LifeEvent
 from clinosim.simulator._discharge_gate_thresholds import (
     DISCHARGE_ANEMIA_MAX,
@@ -161,7 +162,8 @@ def unsafe_for_home(
 ) -> bool:
     """True while the patient cannot be sent home (Issues #2055, #2084, #2239):
     uncontrolled autonomic symptoms, hypoxemia or impaired consciousness beyond
-    the chronic baseline, hypoperfusion, or uncontrolled systemic inflammation;
+    the chronic baseline, hypoperfusion beyond the chronic shortfall (Issue
+    #4539), or uncontrolled systemic inflammation;
     or a vasopressor / inotrope infusion within the observation period before
     discharge (``on_vasoactive_support``, Issue #3270 — the pressure it
     maintains is not the patient's own)."""
@@ -172,7 +174,7 @@ def unsafe_for_home(
         or state.oxygenation_impairment - floor.get("oxygenation_impairment", 0.0) > DISCHARGE_OXYGENATION_EXCESS_MAX
         or state.consciousness_impairment - floor.get("consciousness_impairment", 0.0)
         >= DISCHARGE_CONSCIOUSNESS_EXCESS_MAX
-        or state.perfusion_status < DISCHARGE_PERFUSION_SAFE_MIN
+        or perfusion_acute_reading(state) < DISCHARGE_PERFUSION_SAFE_MIN
         or state.inflammation_level >= DISCHARGE_INFLAMMATION_SAFE_MAX
     )
 
@@ -222,7 +224,7 @@ def _check_discharge_ready(
     criteria = load_care_practice(country_key).discharge_criteria
     return (
         state.inflammation_level < criteria.inflammation_max
-        and state.perfusion_status > criteria.perfusion_min
+        and perfusion_acute_reading(state) > criteria.perfusion_min
         and state.renal_function > criteria.renal_min
         and abs(state.volume_status) < criteria.volume_abs_max
         and abs(state.ph_status) < criteria.ph_abs_max

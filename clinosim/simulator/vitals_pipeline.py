@@ -84,7 +84,7 @@ from clinosim.modules.physiology._lab_derivation_thresholds import LAB_REFERENCE
 from clinosim.modules.physiology._vital_signs_thresholds import (
     PAIN_SCORE_SCALE,
 )
-from clinosim.modules.physiology.engine import derive_observed_vitals, room_air_saturation
+from clinosim.modules.physiology.engine import derive_observed_vitals, perfusion_acute_reading, room_air_saturation
 from clinosim.seeding import avpu_day_seed, complication_avpu_seed, daily_output_seed
 from clinosim.simulator._adl_thresholds import (
     ADL_ACUITY_FULL_AT,
@@ -521,15 +521,17 @@ def monitoring_tier(state: PhysiologicalState, disease_id: str, day: int) -> str
     """
     critical_disease_day = traits_of(disease_id).critical_monitoring_days and day <= VITALS_CRITICAL_DAY_MAX
     count("vitals.tier.critical_monitoring_disease", when=critical_disease_day)
+    # Issue #4539: an acute reader — the chronic perfusion shortfall is not instability.
+    perfusion = perfusion_acute_reading(state)
     if (
-        state.perfusion_status < VITALS_ACUITY_PERFUSION_CRITICAL_THRESHOLD
+        perfusion < VITALS_ACUITY_PERFUSION_CRITICAL_THRESHOLD
         or state.consciousness_impairment >= VITALS_ACUITY_CONSCIOUSNESS_CRITICAL
         or state.oxygenation_impairment >= VITALS_ACUITY_OXYGENATION_CRITICAL
         or critical_disease_day
     ):
         return "critical"
     if (
-        state.perfusion_status < VITALS_ACUITY_PERFUSION_UNSTABLE_THRESHOLD
+        perfusion < VITALS_ACUITY_PERFUSION_UNSTABLE_THRESHOLD
         or state.inflammation_level > VITALS_ACUITY_INFLAMMATION_UNSTABLE_THRESHOLD
         or state.consciousness_impairment >= VITALS_ACUITY_CONSCIOUSNESS_UNSTABLE
         or state.oxygenation_impairment >= VITALS_ACUITY_OXYGENATION_UNSTABLE

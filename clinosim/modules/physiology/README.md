@@ -119,6 +119,16 @@ from clinosim.modules.physiology.engine import (
   resolves with the infection. `perfusion_relative_to_baseline` gives the
   perfusion as a drop below the chronic baseline; the daily loop's shock
   check (`critical_care.escalation.in_shock`) uses it.
+- **Readers of `perfusion_status` (Issues #4539, #4540, #4541)**: every
+  reader belongs to one class of the SPEC table "Readers of
+  `perfusion_status`" (guard test
+  `tests/unit/modules/physiology/test_perfusion_readers_4539.py`). Acute
+  readers (AVPU, vitals round tier, discharge gates, the device `hypoxia`
+  indication, HR / SBP / DBP) read
+  `perfusion_acute_reading`: the perfusion plus the shortfall of the
+  baseline below `perfusion_healthy_reference`, the chronic perfusion of a
+  patient of the same age without chronic cardiac disease (from
+  `PatientPhysiologicalProfile.cardiac_reserve_expected`).
 - **Per-order lab RNG isolation (AD-59)**: `derive_lab_values` is
   called with a per-order sub-RNG (via `clinosim/seeding.py`
   helpers `panel_specimen_seed` / `individual_lab_seed`), NOT the

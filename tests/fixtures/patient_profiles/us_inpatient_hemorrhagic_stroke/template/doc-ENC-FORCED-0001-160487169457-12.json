@@ -1,0 +1,50 @@
+{
+  "document_id": "doc-ENC-FORCED-0001-160487169457-12",
+  "encounter_id": "ENC-FORCED-0001-160487169457",
+  "narrative": {
+    "facts_used": [
+      "composed:progress_note_soap_en",
+      "ctx.progress_subjective.state_composed.en",
+      "ctx.vitals[day_10].en",
+      "ctx.progress_assessment.state_composed.en",
+      "ctx.progress_plan.state_composed.en",
+      "ctx.day_index",
+      "ctx.clinical_course_archetype"
+    ],
+    "generated_at": "2024-06-25T04:16:00Z",
+    "generator": "template",
+    "generator_metadata": {
+      "day_index": 10,
+      "generator": "template",
+      "lang": "en",
+      "raw_text_rejoin": {
+        "order": [
+          [
+            "S:",
+            "subjective"
+          ],
+          [
+            "O:",
+            "objective"
+          ],
+          [
+            "A:",
+            "assessment"
+          ],
+          [
+            "P:",
+            "plan"
+          ]
+        ],
+        "separator": "\n"
+      }
+    },
+    "sections": {
+      "assessment": "Problem: Nontraumatic intracerebral hemorrhage, unspecified (I61.9), hospital day 11. Post-operative day 10 (Craniotomy for intracranial hematoma evacuation). Complications noted (cerebral edema, onset hospital day 5, seizure, onset hospital day 5, brain herniation, onset hospital day 7); management ongoing. Vital signs improving compared with the previous day (oxygen therapy improved, not yet sustained). Abnormal vital signs persisting (reduced consciousness); no improvement yet. Level of consciousness remains decreased (AVPU P, 5 days); work-up for the cause continues (intracranial lesion, hypoglycemia, seizure, medication, infection, electrolyte disturbance, hypoxia). Notable labs (past 24 h): glucose 105 mg/dL [H] (prior 90).",
+      "objective": "BP 132/78 mmHg, HR 97 bpm, RR 18 /min, SpO2 95% (RA), T 36.2°C, weaned off supplemental O2 (past 24 h: HR max 101 bpm)",
+      "plan": "Continue current medications: Nicardipine. Diet: NPO (nothing by mouth). Discharge planning in progress (home).",
+      "subjective": "Hospital day 11. Level of consciousness remains decreased (AVPU P)."
+    },
+    "text": "S: Hospital day 11. Level of consciousness remains decreased (AVPU P).\nO: BP 132/78 mmHg, HR 97 bpm, RR 18 /min, SpO2 95% (RA), T 36.2°C, weaned off supplemental O2 (past 24 h: HR max 101 bpm)\nA: Problem: Nontraumatic intracerebral hemorrhage, unspecified (I61.9), hospital day 11. Post-operative day 10 (Craniotomy for intracranial hematoma evacuation). Complications noted (cerebral edema, onset hospital day 5, seizure, onset hospital day 5, brain herniation, onset hospital day 7); management ongoing. Vital signs improving compared with the previous day (oxygen therapy improved, not yet sustained). Abnormal vital signs persisting (reduced consciousness); no improvement yet. Level of consciousness remains decreased (AVPU P, 5 days); work-up for the cause continues (intracranial lesion, hypoglycemia, seizure, medication, infection, electrolyte disturbance, hypoxia). Notable labs (past 24 h): glucose 105 mg/dL [H] (prior 90).\nP: Continue current medications: Nicardipine. Diet: NPO (nothing by mouth). Discharge planning in progress (home)."
+  }
+}

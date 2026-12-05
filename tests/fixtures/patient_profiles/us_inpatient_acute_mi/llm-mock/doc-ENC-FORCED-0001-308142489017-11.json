@@ -4,33 +4,23 @@
   "narrative": {
     "facts_used": [
       "ctx.encounter.chief_complaint",
-      "ctx.medications",
-      "ctx.procedures",
-      "ctx.icu_discharge_day",
-      "ctx.lab_results",
-      "ctx.discharge_medications",
-      "ctx.vitals",
-      "ctx.encounter.discharge_disposition",
-      "ctx.los_days",
-      "ctx.diagnoses",
-      "ctx.discharge_medications",
-      "discharge_instructions.baseline",
-      "discharge_instructions.disease_specific.acute_mi",
-      "discharge_instructions.follow_up"
+      "ctx.patient.chronic_conditions",
+      "ctx.adl_assessments@authored",
+      "ctx.disease_protocol.disease_id",
+      "ctx.disease_protocol.disease_id"
     ],
-    "generated_at": "2024-06-24T10:16:00Z",
+    "generated_at": "2024-06-15T04:16:00Z",
     "generator": "llm-mock",
     "generator_metadata": {
-      "generator": "llm",
+      "generator": "template",
       "lang": "en"
     },
     "sections": {
-      "admission_summary": "Chief complaint: Chest pain, diaphoresis, dyspnea. Admitted for inpatient care.",
-      "discharge_diagnoses": "Acute myocardial infarction, unspecified (I21.9)",
-      "discharge_instructions": "[Mock LLM response #11 — discharge_instructions]",
-      "discharge_medications": "Aspirin 81mg PO daily x365d; Ticagrelor 90mg PO BID x365d; Atorvastatin 80mg PO daily x365d",
-      "follow_up": "Cardiology follow-up within 1-2 weeks. Cardiac rehabilitation enrollment recommended.",
-      "hospital_course": "[Mock LLM response #11 — hospital_course]"
+      "adl_assessment": "Barthel Index 45/100 → moderate assistance (Feeding 5, Bathing 0, Mobility 5, Toilet use 5)",
+      "care_plan": "Care plan: Nursing problem: acute pain (chest pain). Goal: Chest pain resolves and the activity level can be widened with stable hemodynamics and ECG. Observation: Observe the site, severity and duration of chest pain; check ECG monitor, vital signs and urine output; Watch for diaphoresis, dyspnea or altered consciousness with chest symptoms. Care: Keep the ordered activity level and mobilize stepwise as the cardiac rehabilitation plan allows; Give ordered analgesia for pain and check its effect. Education: Explain that chest pain or palpitations should be reported at once by call bell.",
+      "nursing_diagnosis": "Nursing diagnoses: acute pain (chest pain), decreased cardiac output, risk for arrhythmia and recurrent ischemia, anxiety.",
+      "nursing_history": "Admission reason: Chest pain, diaphoresis, dyspnea. PMH: Chronic ischemic heart disease (IHD), Hypertension (HTN), Dyslipidemia.",
+      "risk_assessments": "Fall / pressure ulcer risk: assessment pending"
     },
     "text": ""
   }

@@ -1,0 +1,31 @@
+{
+  "document_id": "doc-ENC-FORCED-0001-160487169457-33-day",
+  "encounter_id": "ENC-FORCED-0001-160487169457",
+  "narrative": {
+    "facts_used": [
+      "ctx.shift",
+      "ctx.author_practitioner_id",
+      "ctx.vitals.shift",
+      "ctx.icu_transferred_day",
+      "ctx.vitals.shift.pain",
+      "ctx.vitals.shift.consciousness",
+      "ctx.intake_output_records.previous_day",
+      "ctx.devices.shift",
+      "ctx.orders.diet.shift",
+      "ctx.adl_assessments.shift",
+      "ctx.procedures.surgical_site",
+      "ctx.medications.today",
+      "ctx.day_index"
+    ],
+    "generated_at": "2024-06-21T16:00:00Z",
+    "generator": "template",
+    "generator_metadata": {
+      "day_index": 6,
+      "generator": "template",
+      "lang": "en",
+      "shift": "day"
+    },
+    "sections": {},
+    "text": "[Nursing Shift Note - day shift] Day 7\nRecorded by: Clara Pittman\nPatient status: BP 132/78, HR 98, SpO2 96%, T 36.6°C; nasal cannula 1 L/min.\nMeds administered: Nicardipine.\nIn the ICU (transferred on hospital day 7).\nPain not self-reportable at the decreased level of consciousness; assessed by observation of expression and movement.\nLevel of consciousness remains decreased (AVPU P).\nPrevious day (6/20) fluid balance: intake 1163 mL, output 1074 mL (urine 283 mL), net +89 mL.\nOxygen: nasal cannula 1 L/min; device fit and observation continued.\nNPO, nothing by mouth.\nADL: fully dependent on help for mobility and toileting at the decreased level of consciousness.\nPost-operative day 6 (Craniectomy or craniotomy for evacuation of hematoma, supratentorial; intracerebral). Surgical-site observation (bleeding, drainage, redness, swelling) continued."
+  }
+}

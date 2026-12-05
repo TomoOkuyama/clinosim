@@ -3,25 +3,48 @@
   "encounter_id": "ENC-FORCED-0001-160487169457",
   "narrative": {
     "facts_used": [
-      "ctx.encounter.chief_complaint",
-      "ctx.patient.chronic_conditions",
-      "ctx.adl_assessments@authored",
-      "ctx.disease_protocol.disease_id",
-      "ctx.disease_protocol.disease_id"
+      "composed:progress_note_soap_en",
+      "ctx.progress_subjective.state_composed.en",
+      "ctx.vitals[day_8].en",
+      "ctx.progress_assessment.state_composed.en",
+      "ctx.progress_plan.state_composed.en",
+      "ctx.day_index",
+      "ctx.clinical_course_archetype"
     ],
-    "generated_at": "2024-06-15T04:16:00Z",
+    "generated_at": "2024-06-23T04:16:00Z",
     "generator": "llm-mock",
     "generator_metadata": {
-      "generator": "template",
-      "lang": "en"
+      "day_index": 8,
+      "generator": "llm",
+      "lang": "en",
+      "raw_text_rejoin": {
+        "order": [
+          [
+            "S:",
+            "subjective"
+          ],
+          [
+            "O:",
+            "objective"
+          ],
+          [
+            "A:",
+            "assessment"
+          ],
+          [
+            "P:",
+            "plan"
+          ]
+        ],
+        "separator": "\n"
+      }
     },
     "sections": {
-      "adl_assessment": "Barthel Index 55/100 → moderate assistance (Feeding 5, Bathing 0, Mobility 10, Toilet use 5)",
-      "care_plan": "Care plan: Nursing problem: risk for raised intracranial pressure and altered neurological status. Goal: BP stays within the ordered range and neurological status does not worsen. Observation: Observe consciousness, pupils, weakness, headache and vomiting frequently and check BP; Assess swallowing. Care: Keep ordered BP control and bed rest with the head raised; Take fall precautions, reposition to prevent contracture and coordinate early rehabilitation. Education: Ask the patient to report headache, nausea or weakness at once.",
-      "nursing_diagnosis": "Nursing diagnoses: risk for raised intracranial pressure and altered neurological status, risk for falls / injury, risk for impaired swallowing, self-care deficit.",
-      "nursing_history": "Admission reason: Sudden severe headache, vomiting, altered consciousness. PMH: Hypertension (HTN), Atrial fibrillation (AF).",
-      "risk_assessments": "Fall / pressure ulcer risk: assessment pending"
+      "assessment": "[Mock LLM response #10 — assessment]",
+      "objective": "BP 130/78 mmHg, HR 99 bpm, RR 17 /min, SpO2 95% (RA), T 36.8°C (past 24 h: HR max 103 bpm, RR max 21 /min, SpO2 min 92%)",
+      "plan": "[Mock LLM response #10 — plan]",
+      "subjective": "[Mock LLM response #10 — subjective]"
     },
-    "text": ""
+    "text": "S: [Mock LLM response #10 — subjective]\nO: BP 130/78 mmHg, HR 99 bpm, RR 17 /min, SpO2 95% (RA), T 36.8°C (past 24 h: HR max 103 bpm, RR max 21 /min, SpO2 min 92%)\nA: [Mock LLM response #10 — assessment]\nP: [Mock LLM response #10 — plan]"
   }
 }

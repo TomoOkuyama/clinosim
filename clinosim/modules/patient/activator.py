@@ -161,6 +161,16 @@ if TYPE_CHECKING:
 _RESERVE_BETA_PARAMS: tuple[float, float] = (30, 2)
 
 
+def expected_reserve(age_penalty: float) -> float:
+    """The mean organ reserve of a person with ``age_penalty`` and no chronic
+    disease: the mean of the reserve draw, ``a / (a + b)`` of
+    :data:`_RESERVE_BETA_PARAMS`, less the age penalty, floored like the draw
+    (Issue #4539: the healthy reference a chronic shortfall is measured from).
+    Draws nothing."""
+    a, b = _RESERVE_BETA_PARAMS
+    return max(RESERVE_FLOOR, a / (a + b) - age_penalty)
+
+
 def _generate_stage(code: str, severity: str, rng: np.random.Generator) -> str:
     """Generate clinical staging text for a chronic condition by ICD code.
 
@@ -693,6 +703,7 @@ def activate_patient(
         drug_metabolism_rate=str(rng.choice(tuple(_metabolism), p=tuple(_metabolism.values()))),
         renal_reserve=max(RESERVE_FLOOR, float(rng.beta(*_RESERVE_BETA_PARAMS)) - age_penalty),
         cardiac_reserve=max(RESERVE_FLOOR, float(rng.beta(*_RESERVE_BETA_PARAMS)) - age_penalty),
+        cardiac_reserve_expected=expected_reserve(age_penalty),
         hepatic_reserve=max(
             RESERVE_FLOOR, float(rng.beta(*_RESERVE_BETA_PARAMS)) - age_penalty * AGE_PENALTY_HEPATIC_RATIO
         ),
