@@ -41,13 +41,14 @@ def _direction(name: str, unit: str, prior: tuple[float, str], current: tuple[fl
         ("K", "mmol/L", (2.0, "critical"), (2.4, "critical"), "improving"),
         ("K", "mmol/L", (2.0, "critical"), (2.6, "L"), "improving"),
         ("K", "mmol/L", (2.4, "!"), (2.0, "!"), "worsening"),
-        ("Hb", "g/dL", (6.5, "critical"), (5.8, "critical"), "worsening"),
+        # Issue #4558: moves large enough to be a meaningful change (relative 0.2).
+        ("Hb", "g/dL", (6.5, "critical"), (5.0, "critical"), "worsening"),
         ("Na", "mmol/L", (118.0, "critical"), (104.0, "critical"), "worsening"),
         ("Glucose", "mg/dL", (38.0, "critical"), (30.0, "critical"), "worsening"),
         # High side: unchanged.
         ("K", "mmol/L", (6.8, "critical"), (7.6, "critical"), "worsening"),
         ("K", "mmol/L", (7.6, "critical"), (6.8, "critical"), "improving"),
-        ("Glucose", "mg/dL", (620.0, "critical"), (520.0, "critical"), "improving"),
+        ("Glucose", "mg/dL", (700.0, "critical"), (540.0, "critical"), "improving"),
         # A critical high that became a critical low: the current side decides.
         ("K", "mmol/L", (7.0, "critical"), (2.0, "critical"), "worsening"),
     ],

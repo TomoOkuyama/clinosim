@@ -88,7 +88,7 @@ def test_lab_flag_trend_rule_takes_its_band_and_flags_from_lab_timeseries() -> N
 
 def test_lab_meaningful_change_rule_is_the_yaml() -> None:
     yaml_rules = _progress_course.progress_course_rules().lab_course
-    rule = _progress_course._lab_change_rule()
+    rule = _progress_course.lab_change_rule()
     assert rule.min_relative_change == yaml_rules.min_relative_change
     assert rule.min_absolute_change == {k: (v.value, v.unit) for k, v in yaml_rules.min_absolute_change.items()}
 

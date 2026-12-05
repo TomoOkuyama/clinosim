@@ -18,12 +18,13 @@ Design contract
   ``admission_datetime`` and each helper computes day-of-lab locally.
 * **Day 0 = the calendar day of ``admission_datetime``.** ``day_index=0``
   in the narrative context therefore matches the H&P (入院初日).
-* **No new tunable constants in ordinary code paths** (grand-design
-  principle). The single 10% ``_STABLE_RELATIVE_DELTA`` band that
-  separates "improving" from "stable" for same-flag comparisons is
-  fixed and documented rather than yaml-driven — tuning it shifts
-  only the improving/stable boundary near-noise deltas, not the
-  clinical structure of the output.
+* **One change rule** (Issue #4558). Whether a result changed against the
+  previous one is decided here once, by ``progress_course.yaml``
+  ``lab_course``: the stable band (``stable_relative_change``) of
+  :data:`LAB_FLAG_TREND` and the meaningful-change rule
+  (``_progress_course.lab_change_rule``). Every reader of :func:`lab_trend`
+  (the progress note's key-lab course, the LLM trend context) states the
+  same changes.
 """
 
 from __future__ import annotations
@@ -33,9 +34,11 @@ from datetime import datetime, timedelta
 from typing import Any
 
 from clinosim.modules._shared import get_attr_or_key as _get
+from clinosim.modules.document.narrative._progress_course import lab_change_rule, progress_course_rules
 from clinosim.modules.document.narrative._state_change import (
     LabFlagTrendRule,
     LabReading,
+    LabValue,
     Transition,
     classify_transition,
 )
@@ -165,7 +168,9 @@ _LOW_FLAGS = frozenset({"L", "L*"})
 _HIGH_FLAGS = frozenset({"H", "H*"})
 _PANIC_FLAGS = frozenset({"critical", "!"})
 
-_STABLE_RELATIVE_DELTA = 0.10  # ±10% window; see module docstring.
+# The stable band of a same-flag move (``progress_course.yaml`` ``lab_course``
+# ``stable_relative_change``, Issue #4558).
+_STABLE_RELATIVE_DELTA = progress_course_rules().lab_course.stable_relative_change
 
 # The direction rule of ``lab_trend`` (Issue #4503: one named rule in
 # ``_state_change.py``); an unlisted flag counts as an ordinary abnormal one.
@@ -177,6 +182,18 @@ LAB_FLAG_TREND = LabFlagTrendRule(
     high_flags=_HIGH_FLAGS,
     panic_flags=_PANIC_FLAGS,
 )
+
+
+def _meaningful(direction: Transition, analyte: str, unit: str, prior_value: Any, current_value: Any) -> Transition:
+    """``direction``, or stable when the move is not a meaningful change
+    (``lab_change_rule``, Issue #4558): a flag crossing by a small change
+    states no direction."""
+    if direction not in (Transition.IMPROVING, Transition.WORSENING):
+        return direction
+    moved = classify_transition(
+        LabValue(analyte, unit, prior_value), LabValue(analyte, unit, current_value), lab_change_rule()
+    )
+    return direction if moved is Transition.CHANGED else Transition.STABLE
 
 
 def lab_trend(
@@ -197,7 +214,8 @@ def lab_trend(
         prior_day      int (None if no prior measurement)
         prior_flag     str (None if no prior measurement)
         direction      a ``Transition``: improving | worsening | stable | initial
-                       (``LAB_FLAG_TREND``)
+                       (``LAB_FLAG_TREND``, then stable unless the move is a
+                       meaningful one, ``lab_change_rule``; Issue #4558)
     """
     from clinosim.modules.observation.engine import canonical_lab_name
 
@@ -250,6 +268,7 @@ def lab_trend(
             direction = classify_transition(prior, current, LAB_FLAG_TREND)
         except (TypeError, ValueError):
             direction = Transition.STABLE
+        direction = _meaningful(direction, canon, str(_get(today_lab, "unit") or ""), prior_value, current_value)
         out.append(
             {
                 "name": name,
