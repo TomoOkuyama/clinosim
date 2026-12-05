@@ -77,7 +77,7 @@ from clinosim.modules.renal.renal_antibiotic_dose import (
 from clinosim.modules.renal.aki_response import (
     AkiResponseRules, LactateHoldRules,   # reference_data/aki_response.yaml のモデル
     aki_response_rules,            # () -> AkiResponseRules (キャッシュ)
-    AkiCourse,                     # 結果ごとの AKI 経過: .active, .active_at(at), .not_improving
+    AkiCourse,                     # 結果ごとの AKI 経過: .active, .active_at(at), .worsening
     aki_course,                    # (results) -> AkiCourse — クレアチニン結果への KDIGO 2012
     date_aki_complications,        # (complications, results, admission_time) -> AKI の発症日を検査で確定した合併症
     holds_for_aki,                 # (drug) -> bool

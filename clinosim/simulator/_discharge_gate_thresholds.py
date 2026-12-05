@@ -70,6 +70,10 @@ __all__ = [
     "DISCHARGE_CONSCIOUSNESS_EXCESS_MAX",
     "DISCHARGE_PERFUSION_SAFE_MIN",
     "MAP_PULSE_PRESSURE_FRACTION",
+    "DISCHARGE_HYPOTENSION_SBP_BELOW",
+    "DISCHARGE_HYPOPERFUSION_LACTATE_ABOVE",
+    "DISCHARGE_HYPOPERFUSION_LACTATE_LAB",
+    "DISCHARGE_HYPOPERFUSION_WINDOW_HOURS",
 ]
 
 
@@ -221,6 +225,30 @@ a patient is not safe for home: the AVPU "V" cut-off (Issue #2084)."""
 DISCHARGE_PERFUSION_SAFE_MIN: float = 0.5
 """``perfusion_status`` below which a patient is hemodynamically unsafe for
 home (Issue #2084); the moderate-hypoperfusion AVPU band starts at 0.4."""
+
+DISCHARGE_HYPOTENSION_SBP_BELOW: int = 90
+"""Systolic blood pressure (mmHg) below which a recorded reading shows the
+hypoperfusion that keeps a patient in hospital (Issue #4574,
+``discharge_gate.hypoperfusion_recorded``). Source read on 2026-12-05: Waksman
+R et al. Standardized Definitions for Cardiogenic Shock Research and Mechanical
+Circulatory Support Devices (SHARC). Circulation 2023;148:1113-1126
+(doi:10.1161/CIRCULATIONAHA.123.064527, PMC11025346), Table 1: "Cardiac
+disorder that results in a systolic blood pressure <90 mm Hg for >=30 min".
+A single reading is counted: the vital signs are charted hours apart."""
+
+DISCHARGE_HYPOPERFUSION_LACTATE_ABOVE: float = 2.0
+"""Lactate (mmol/L) above which a result shows hypoperfusion (Issue #4574).
+Same source, Table 1, evidence of hypoperfusion: "elevated arterial lactate
+(>2 mmol/L)"."""
+
+DISCHARGE_HYPOPERFUSION_LACTATE_LAB: str = "Lactate"
+"""The lab whose result is read for ``DISCHARGE_HYPOPERFUSION_LACTATE_ABOVE``."""
+
+DISCHARGE_HYPOPERFUSION_WINDOW_HOURS: int = 24
+"""Hours up to the latest recorded vital signs that the record is read over
+for hypoperfusion (Issue #4574): the day being decided, as the fever of the
+AKI gate is read (``aki_response.yaml`` ``fever_window_hours``). A clinosim
+modelling choice."""
 
 MAP_PULSE_PRESSURE_FRACTION: float = 1 / 3
 """Fraction of the pulse pressure (systolic minus diastolic) added to the

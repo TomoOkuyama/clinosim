@@ -1,0 +1,32 @@
+{
+  "document_id": "doc-ENC-FORCED-0001-308142489017-10-day",
+  "encounter_id": "ENC-FORCED-0001-308142489017",
+  "narrative": {
+    "facts_used": [
+      "ctx.shift",
+      "ctx.author_practitioner_id",
+      "ctx.vitals.shift",
+      "ctx.icu_transferred_day",
+      "ctx.vitals.shift.pain",
+      "ctx.vitals.shift.fever",
+      "ctx.vitals.shift.desaturation",
+      "ctx.vitals.shift.consciousness",
+      "ctx.devices.shift",
+      "ctx.orders.diet.shift",
+      "ctx.adl_assessments.shift",
+      "ctx.procedures.surgical_site",
+      "ctx.medications.today",
+      "ctx.day_index"
+    ],
+    "generated_at": "2024-06-15T16:00:00Z",
+    "generator": "llm-mock",
+    "generator_metadata": {
+      "day_index": 0,
+      "generator": "template",
+      "lang": "en",
+      "shift": "day"
+    },
+    "sections": {},
+    "text": "[Nursing Shift Note - day shift] Day 1\nRecorded by: Clara Pittman\nPatient status: BP 103/63, HR 125, SpO2 96%, T 38.4°C; nasal cannula 1.5 L/min.\nMeds administered: Heparin, Nitroglycerin.\nIn the ICU (transferred on hospital day 1).\nPain not self-reportable at the decreased level of consciousness; assessed by observation of expression and movement.\nFever 38.4°C; observation continued.\nSpO2 fell to 94% at 08:02; nasal cannula 2.5 L/min given, SpO2 94% afterwards.\nDecreased level of consciousness (AVPU P); observation continued.\nIndwelling urinary catheter in place; securement, urine flow and character observation continued.\nCentral venous catheter in place; insertion site and securement observation continued.\nOxygen: nasal cannula 1.5 L/min; device fit and observation continued.\nNPO, nothing by mouth.\nADL: fully dependent on help for mobility and toileting at the decreased level of consciousness.\nDay of the procedure (Percutaneous transluminal coronary angioplasty (PCI); single major coronary artery). Puncture-site observation (bleeding, hematoma) and distal pulses continued."
+  }
+}

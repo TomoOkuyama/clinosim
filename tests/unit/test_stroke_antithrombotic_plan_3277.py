@@ -328,6 +328,11 @@ def test_simulated_ischemic_stroke_stays_get_aspirin_within_48_hours_and_an_anti
         given = [m for m in record["medication_administrations"] if m["status"] == "given"]
         antiplatelet = [m for m in given if "spirin" in m["drug_name"]]
         if not antiplatelet:
+            death = record["patient"].get("death_datetime")
+            if death and datetime.fromisoformat(death) - admitted < timedelta(hours=24):
+                # A death before the aspirin is due (24 hours after admission) leaves
+                # nothing to give (seed 13 has one since Issue #4574 changed the course).
+                continue
             # Issue #4336: an intracranial bleed before the aspirin is due (its
             # onset within 48 hours of admission) forestalls the plan's start.
             onsets = [

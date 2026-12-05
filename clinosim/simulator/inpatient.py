@@ -455,6 +455,7 @@ def _finalize_discharge(
     aki_at_discharge: bool = False,
     findings_unresolved_at_discharge: bool = False,
     lactate_high_at_discharge: bool = False,
+    hypoperfusion_in_record_at_discharge: bool = True,
     discharge_time: datetime | None = None,
     lab_results: list[OrderResult] | None = None,
     administrations: list[MedicationAdministration] | None = None,
@@ -568,6 +569,7 @@ def _finalize_discharge(
             death_occurred,
             on_vasoactive_support=on_vasoactive_support,
             findings_unresolved=findings_unresolved_at_discharge,
+            hypoperfusion_in_record=hypoperfusion_in_record_at_discharge,
         )
     if not encounter.priority:
         encounter.priority = route_priority
@@ -1400,6 +1402,7 @@ def _record_discharge(
         aki_at_discharge=loop_result.aki_at_discharge,
         findings_unresolved_at_discharge=loop_result.findings_unresolved_at_discharge,
         lactate_high_at_discharge=loop_result.lactate_high_at_discharge,
+        hypoperfusion_in_record_at_discharge=loop_result.hypoperfusion_in_record_at_discharge,
         discharge_time=planned_discharge,
         lab_results=all_lab_results,
         administrations=all_mars,

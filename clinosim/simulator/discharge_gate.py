@@ -11,6 +11,7 @@ deprecation cycle.
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from datetime import timedelta
 from typing import Any
 
@@ -25,6 +26,10 @@ from clinosim.modules.population.engine import LifeEvent
 from clinosim.simulator._discharge_gate_thresholds import (
     DISCHARGE_ANEMIA_MAX,
     DISCHARGE_CONSCIOUSNESS_EXCESS_MAX,
+    DISCHARGE_HYPOPERFUSION_LACTATE_ABOVE,
+    DISCHARGE_HYPOPERFUSION_LACTATE_LAB,
+    DISCHARGE_HYPOPERFUSION_WINDOW_HOURS,
+    DISCHARGE_HYPOTENSION_SBP_BELOW,
     DISCHARGE_INFLAMMATION_SAFE_MAX,
     DISCHARGE_OXYGENATION_EXCESS_MAX,
     DISCHARGE_PERFUSION_SAFE_MIN,
@@ -68,6 +73,7 @@ from clinosim.simulator._discharge_gate_thresholds import (
     READMISSION_SEVERITY_LIFT_MIN,
 )
 from clinosim.types.clinical import PhysiologicalState
+from clinosim.types.encounter import OrderResult, VitalSignRecord
 from clinosim.types.output import CIFPatientRecord
 
 
@@ -154,11 +160,35 @@ def _evaluate_readmission(
     )
 
 
+def hypoperfusion_recorded(vitals: Iterable[VitalSignRecord], results: Iterable[OrderResult] = ()) -> bool:
+    """True when the record of the ``DISCHARGE_HYPOPERFUSION_WINDOW_HOURS`` up to
+    the latest recorded blood pressure shows hypoperfusion (Issue #4574): a
+    systolic blood pressure below ``DISCHARGE_HYPOTENSION_SBP_BELOW`` or a
+    lactate above ``DISCHARGE_HYPOPERFUSION_LACTATE_ABOVE`` (the SHARC
+    cardiogenic shock definition, ``_discharge_gate_thresholds``). False without
+    a recorded blood pressure. RNG-free."""
+    readings = [(v.timestamp, v.systolic_bp) for v in vitals if v.systolic_bp is not None]
+    if not readings:
+        return False
+    latest = max(t for t, _ in readings)
+    since = latest - timedelta(hours=DISCHARGE_HYPOPERFUSION_WINDOW_HOURS)
+    if any(t > since and sbp < DISCHARGE_HYPOTENSION_SBP_BELOW for t, sbp in readings):
+        return True
+    return any(
+        r.lab_name == DISCHARGE_HYPOPERFUSION_LACTATE_LAB
+        and isinstance(r.value, (int, float))
+        and since < r.result_datetime <= latest
+        and r.value > DISCHARGE_HYPOPERFUSION_LACTATE_ABOVE
+        for r in results
+    )
+
+
 def unsafe_for_home(
     state: PhysiologicalState,
     symptom_floor: dict[str, float] | None,
     *,
     on_vasoactive_support: bool = False,
+    hypoperfusion_in_record: bool = True,
 ) -> bool:
     """True while the patient cannot be sent home (Issues #2055, #2084, #2239):
     uncontrolled autonomic symptoms, hypoxemia or impaired consciousness beyond
@@ -166,7 +196,13 @@ def unsafe_for_home(
     #4539), or uncontrolled systemic inflammation;
     or a vasopressor / inotrope infusion within the observation period before
     discharge (``on_vasoactive_support``, Issue #3270 — the pressure it
-    maintains is not the patient's own)."""
+    maintains is not the patient's own).
+
+    The hypoperfusion counts only when ``hypoperfusion_in_record`` (Issue
+    #4574): the stay extension and the disposition pass
+    ``hypoperfusion_recorded`` of the stay's record, so a patient is kept or
+    sent to a skilled nursing facility for hypoperfusion only while the
+    record shows it; the early-release gate keeps the default."""
     floor = symptom_floor or {}
     return (
         on_vasoactive_support
@@ -174,7 +210,7 @@ def unsafe_for_home(
         or state.oxygenation_impairment - floor.get("oxygenation_impairment", 0.0) > DISCHARGE_OXYGENATION_EXCESS_MAX
         or state.consciousness_impairment - floor.get("consciousness_impairment", 0.0)
         >= DISCHARGE_CONSCIOUSNESS_EXCESS_MAX
-        or perfusion_acute_reading(state) < DISCHARGE_PERFUSION_SAFE_MIN
+        or (hypoperfusion_in_record and perfusion_acute_reading(state) < DISCHARGE_PERFUSION_SAFE_MIN)
         or state.inflammation_level >= DISCHARGE_INFLAMMATION_SAFE_MAX
     )
 
@@ -186,13 +222,20 @@ def discharge_disposition_for(
     *,
     on_vasoactive_support: bool = False,
     findings_unresolved: bool = False,
+    hypoperfusion_in_record: bool = True,
 ) -> DischargeDisposition:
     """Expired, skilled nursing facility (still unsafe at the end of the stay,
     or a fever still present at the extension cap, Issue #3637), or home
-    (Issue #2084)."""
+    (Issue #2084). ``hypoperfusion_in_record`` as for ``unsafe_for_home``
+    (Issue #4574)."""
     if died:
         return DischargeDisposition.EXP
-    if findings_unresolved or unsafe_for_home(final_state, symptom_floor, on_vasoactive_support=on_vasoactive_support):
+    if findings_unresolved or unsafe_for_home(
+        final_state,
+        symptom_floor,
+        on_vasoactive_support=on_vasoactive_support,
+        hypoperfusion_in_record=hypoperfusion_in_record,
+    ):
         return DischargeDisposition.SNF
     return DischargeDisposition.HOME
 
@@ -238,6 +281,8 @@ def extend_stay_for_symptoms(
     los_ceiling: int,
     max_los: int | None,
     symptom_floor: dict[str, float] | None = None,
+    *,
+    hypoperfusion_in_record: bool = True,
 ) -> bool:
     """Whether to keep the patient one more day past the sampled stay.
 
@@ -249,10 +294,14 @@ def extend_stay_for_symptoms(
     (vasoactive support up to ``max_extension_days`` past the maximum LOS,
     ventilation, an uncontrolled ventricular rate, unresolved findings) are the
     named criteria of ``clinical_course.discharge_criteria`` (Issue #4142).
+    Hypoperfusion keeps the patient only while the day's record shows it
+    (``hypoperfusion_in_record``, ``hypoperfusion_recorded``; Issue #4574).
     """
     if max_los is None:
         return False
-    return los_ceiling < max_los and unsafe_for_home(state, symptom_floor)
+    return los_ceiling < max_los and unsafe_for_home(
+        state, symptom_floor, hypoperfusion_in_record=hypoperfusion_in_record
+    )
 
 
 def _mortality_day_weight(day: int) -> float:
