@@ -40,10 +40,10 @@
     },
     "sections": {
       "assessment": "[Mock LLM response #10 — assessment]",
-      "objective": "BP 120/74 mmHg, HR 83 回/分, RR 21 回/分, SpO2 94% (RA), T 36.6°C (直近24時間: SpO2 最低 90%)。一般状態: 覚醒しているが注意が持続せず、見当識障害を認める。呼吸器: 呼吸音清明、頻呼吸。循環器、腹部、神経: 前日と著変なし",
+      "objective": "BP 123/75 mmHg, HR 73 回/分, RR 21 回/分, SpO2 94% (RA), T 36.6°C (直近24時間: SpO2 最低 90%)。一般状態: 覚醒しているが注意が持続せず、見当識障害を認める。呼吸器: 呼吸音清明、頻呼吸。循環器、腹部、神経: 前日と著変なし",
       "plan": "[Mock LLM response #10 — plan]",
       "subjective": "[Mock LLM response #10 — subjective]"
     },
-    "text": "S（主観） [Mock LLM response #10 — subjective]\nO（客観） BP 120/74 mmHg, HR 83 回/分, RR 21 回/分, SpO2 94% (RA), T 36.6°C (直近24時間: SpO2 最低 90%)。一般状態: 覚醒しているが注意が持続せず、見当識障害を認める。呼吸器: 呼吸音清明、頻呼吸。循環器、腹部、神経: 前日と著変なし\nA（評価） [Mock LLM response #10 — assessment]\nP（計画） [Mock LLM response #10 — plan]"
+    "text": "S（主観） [Mock LLM response #10 — subjective]\nO（客観） BP 123/75 mmHg, HR 73 回/分, RR 21 回/分, SpO2 94% (RA), T 36.6°C (直近24時間: SpO2 最低 90%)。一般状態: 覚醒しているが注意が持続せず、見当識障害を認める。呼吸器: 呼吸音清明、頻呼吸。循環器、腹部、神経: 前日と著変なし\nA（評価） [Mock LLM response #10 — assessment]\nP（計画） [Mock LLM response #10 — plan]"
   }
 }

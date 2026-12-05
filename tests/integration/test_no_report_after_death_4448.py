@@ -3,10 +3,12 @@ culture and no imaging report reported after the death.
 
 Severe sepsis in a man of 90 with CKD stage 5, sudden deterioration, with a
 central-line infection forced two days after the line is placed. With seed 43
-(US) and seed 42 (JP) a stay dies less than two days after the infection's onset
+(US) and seed 45 (JP) a stay dies less than two days after the infection's onset
 (the culture is reported two days after it). The US stays use seed 43 since the
 perfusion readers of Issue #4539 changed the random course: with seed 42 no US stay
-died within the two days any more, so the culture drop was not reached.
+died within the two days any more, so the culture drop was not reached. The JP
+stays use seed 45 since the toward-zero volume recovery of Issue #4545 changed the
+course: with seed 42 the two JP deaths no longer fall within the two days.
 
 The imaging side: before Issue #4385 the 23rd US stay died at the time of the
 death day's archetype CT and ultrasound (ordered at the admission time plus N
@@ -31,7 +33,7 @@ from clinosim.types.config import ForcedScenario, SimulatorConfig
 pytestmark = pytest.mark.integration
 
 
-@pytest.mark.parametrize(("country", "count", "seed"), [("US", 23, 43), ("JP", 4, 42)])
+@pytest.mark.parametrize(("country", "count", "seed"), [("US", 23, 43), ("JP", 4, 45)])
 def test_a_forced_death_has_no_report_after_it(country: str, count: int, seed: int) -> None:
     scenario = ForcedScenario(
         disease_id="sepsis",

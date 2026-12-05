@@ -309,7 +309,17 @@ def apply_coupling_rules(state: PhysiologicalState):
             state.anemia_level + (state.inflammation_level - 0.5) * 0.005,  # very gradual
             0.0, 1.0
         )
+
+    # === Dehydration concentrates sodium (hypernatremia), Issue #4545 ===
+    # A level that follows the CURRENT free-water deficit, held apart in
+    # state.dehydration_sodium_shift like the pre-renal loss: at a constant
+    # deficit a call changes nothing; rehydration takes the shift back.
+    shift = (abs(state.volume_status) - 0.35) * 1.2 if state.volume_status < -0.35 else 0.0
+    state.sodium_status = clamp(state.sodium_status - state.dehydration_sodium_shift + shift, -1.0, 1.0)
+    state.dehydration_sodium_shift = shift   # the part actually taken when the range caps it
 ```
+
+The dehydration-to-sodium coupling (Issue #4545) used to add its shift to `sodium_status` at every coupling call, so sodium kept rising at an unchanged volume deficit (Na 151-156 mmol/L in Japanese dehydration stays). It is now a level, as the coagulation coupling (Issue #2237) and the lactic term of the pH coupling (Issue #4540) are: `HYPERNATREMIA_SODIUM_SCALE` (1.2) times the deficit below `HYPERNATREMIA_THRESHOLD` (-0.35), on top of the onset or chronic sodium, removed as the volume recovers. Both constants are unchanged modelling choices without a source.
 
 ### Coupling dependency graph
 
