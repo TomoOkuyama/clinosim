@@ -18,7 +18,8 @@
 # and the period's peak; a peak the latest reading no longer shows is stated
 # as "the past 24 h's peak, now back at X" (Issue #3401). A patient with a
 # lower SpO2 target (progress_exam.yaml limit_overrides, COPD 88 %) uses that
-# floor for the desaturation and recovery thresholds.
+# floor for the desaturation threshold and recovers at the floor plus the
+# low_spo2 finding's exit margin, as the course item does (Issue #4559).
 metadata:
   kind: reference
   name: progress_vitals
@@ -26,13 +27,14 @@ metadata:
 
 # Subjective trend words (Issue #3235). The thresholds are findings of
 # observation/reference_data/clinical_findings.yaml (Issue #4502), named by
-# narrative/renderers/_composers.py: ``fever`` (38.0 °C), ``fever_unresolved``
-# (a previous-period fever is resolving once the period's maximum is no longer
-# this finding, below 37.5 °C), ``hypothermia`` (below 35.0 °C, judged on the
-# latest reading like the fever and SpO2 trends; a lower minimum earlier in the
-# period is stated time-qualified, Issue #3453) and ``spo2_desaturation`` (a
-# period minimum below 92 %, recovered at its exit threshold, 94 %). Here only
-# the changes between periods:
+# narrative/renderers/_composers.py: ``fever`` (38.0 °C; a previous-period
+# fever is resolving once the period's maximum is below its exit threshold,
+# 37.5 °C), ``hypothermia`` (below 35.0 °C, judged on the latest reading like
+# the fever and SpO2 trends; a lower minimum earlier in the period is stated
+# time-qualified, Issue #3453) and ``low_spo2`` (a period minimum below 94 %,
+# recovered above its exit threshold, 95 %), the same findings and exit
+# thresholds as the course item (Issue #4559). Here only the changes between
+# periods:
 #   fever_rise_c: a period maximum this much above the previous maximum is a
 #     worsening fever.
 #   spo2_drop: an SpO2 desaturation is worsening when the minimum fell more

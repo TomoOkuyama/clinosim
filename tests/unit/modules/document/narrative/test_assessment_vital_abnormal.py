@@ -95,9 +95,10 @@ def test_severe_hypoxemia_uses_severe_label() -> None:
     assert "重度低酸素" in text
 
 
-def test_hypoxemia_boundary_below_95_fires() -> None:
-    text = _run(_mk_ctx(hr=None, spo2=94, temp=None, lang="ja"))
-    assert "低酸素" in text
+def test_hypoxemia_boundary_below_94_fires() -> None:
+    # Issue #4559: hypoxemia is the low_spo2 finding (below 94 %).
+    assert "低酸素" in _run(_mk_ctx(hr=None, spo2=93, temp=None, lang="ja"))
+    assert "低酸素" not in _run(_mk_ctx(hr=None, spo2=94, temp=None, lang="ja"))
 
 
 def test_hypoxemia_boundary_at_95_does_not_fire() -> None:

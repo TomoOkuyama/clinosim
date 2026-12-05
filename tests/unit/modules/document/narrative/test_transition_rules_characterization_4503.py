@@ -45,7 +45,8 @@ _FINDING_CASES = [
     ("no-previous-period", _FEVER, [], [(2, 8, 38.4)], "unobserved_before"),
     ("persisting", _FEVER, [(1, 8, 38.5)], [(2, 8, 38.2)], "persisting"),
     ("persisting-after-borderline", _FEVER, [(1, 8, 37.8)], [(2, 8, 38.2)], "persisting"),
-    ("new-after-band-edge-minus", _FEVER, [(1, 8, 37.6)], [(2, 8, 38.2)], "new"),
+    # Issue #4559: the fever's exit band is 37.5-38.0 °C (margin 0.5).
+    ("new-after-band-edge-minus", _FEVER, [(1, 8, 37.4)], [(2, 8, 38.2)], "new"),
     ("persisting-at-band-edge", _FEVER, [(1, 8, 37.7)], [(2, 8, 38.2)], "persisting"),
     ("improving-one-reading", _FEVER, [(1, 8, 38.6)], [(2, 8, 37.0)], "improving"),
     ("resolved", _FEVER, [(1, 8, 38.6)], [(2, 2, 37.1), (2, 8, 37.0)], "resolved"),
