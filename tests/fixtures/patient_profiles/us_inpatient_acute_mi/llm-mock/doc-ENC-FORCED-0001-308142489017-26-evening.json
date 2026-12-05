@@ -1,5 +1,5 @@
 {
-  "document_id": "doc-ENC-FORCED-0001-308142489017-28-evening",
+  "document_id": "doc-ENC-FORCED-0001-308142489017-26-evening",
   "encounter_id": "ENC-FORCED-0001-308142489017",
   "narrative": {
     "facts_used": [
@@ -23,6 +23,6 @@
       "shift": "evening"
     },
     "sections": {},
-    "text": "[Nursing Shift Note - evening shift] Day 6\nRecorded by: Clara Pittman\nPatient status: BP 119/74, HR 98, SpO2 96%, T 37.1°C.\nMeds administered: Ticagrelor, Heparin, Nitroglycerin.\nchest pain reported, NRS 2.\nSpO2 fell to 93% at 18:11; no oxygen given, observation continued.\nPrevious day (6/19) fluid balance: intake 628 mL, output 914 mL (urine 50 mL), net -286 mL.\nDiet: Soft diet, feeding needs partial help, oral intake the previous day 534 mL.\nADL: Barthel Index 45/100 (moderate assistance); mobility uses a wheelchair, toileting needs partial help. Assistance provided as needed."
+    "text": "[Nursing Shift Note - evening shift] Day 6\nRecorded by: Clara Pittman\nPatient status: BP 119/74, HR 98, SpO2 96%, T 37.1°C.\nMeds administered: Ticagrelor, Heparin, Nitroglycerin.\nchest pain reported, NRS 2.\nSpO2 fell to 93% at 18:11; no oxygen given, observation continued.\nPrevious day (6/19) fluid balance: intake 628 mL, output 914 mL (urine 50 mL), net -286 mL.\nDiet: Soft diet, feeding needs partial help, oral intake the previous day 534 mL.\nADL: Barthel Index 60/100 (moderate assistance); mobility walks with help, toileting needs partial help. Assistance provided as needed."
   }
 }

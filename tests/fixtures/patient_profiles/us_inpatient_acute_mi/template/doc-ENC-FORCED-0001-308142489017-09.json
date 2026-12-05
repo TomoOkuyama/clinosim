@@ -3,48 +3,25 @@
   "encounter_id": "ENC-FORCED-0001-308142489017",
   "narrative": {
     "facts_used": [
-      "composed:progress_note_soap_en",
-      "ctx.progress_subjective.state_composed.en",
-      "ctx.vitals[day_7].en",
-      "ctx.progress_assessment.state_composed.en",
-      "ctx.progress_plan.state_composed.en",
-      "ctx.day_index",
-      "ctx.clinical_course_archetype"
+      "ctx.encounter.chief_complaint",
+      "ctx.patient.chronic_conditions",
+      "ctx.adl_assessments@authored",
+      "ctx.disease_protocol.disease_id",
+      "ctx.disease_protocol.disease_id"
     ],
-    "generated_at": "2024-06-22T04:16:00Z",
+    "generated_at": "2024-06-15T04:16:00Z",
     "generator": "template",
     "generator_metadata": {
-      "day_index": 7,
       "generator": "template",
-      "lang": "en",
-      "raw_text_rejoin": {
-        "order": [
-          [
-            "S:",
-            "subjective"
-          ],
-          [
-            "O:",
-            "objective"
-          ],
-          [
-            "A:",
-            "assessment"
-          ],
-          [
-            "P:",
-            "plan"
-          ]
-        ],
-        "separator": "\n"
-      }
+      "lang": "en"
     },
     "sections": {
-      "assessment": "Problem: Acute myocardial infarction, unspecified (I21.9), hospital day 8. Post-procedure day 7 (Percutaneous coronary intervention (PCI)). Vital signs improving compared with the previous day (tachypnea improved, not yet sustained). Notable labs (past 24 h): troponin I 51.749 ng/mL [H] (prior 54.129; troponin elevation), CK-MB 21.1 ng/mL [H] (prior 26.5), glucose 100 mg/dL [H] (prior 114).",
-      "objective": "BP 117/71 mmHg, HR 97 bpm, RR 17 /min, SpO2 94% (RA), T 36.0°C (past 24 h: SpO2 min 92%)",
-      "plan": "Continue current medications: Aspirin, Ticagrelor, Heparin, Nitroglycerin. Diet: Soft diet. Discharge planning in progress (home).",
-      "subjective": "Hospital day 8. SpO2 fell to 92% in the past 24 h; now 94%."
+      "adl_assessment": "Barthel Index 45/100 → moderate assistance (Feeding 5, Bathing 0, Mobility 5, Toilet use 5)",
+      "care_plan": "Care plan: Nursing problem: acute pain (chest pain). Goal: Chest pain resolves and the activity level can be widened with stable hemodynamics and ECG. Observation: Observe the site, severity and duration of chest pain; check ECG monitor, vital signs and urine output; Watch for diaphoresis, dyspnea or altered consciousness with chest symptoms. Care: Keep the ordered activity level and mobilize stepwise as the cardiac rehabilitation plan allows; Give ordered analgesia for pain and check its effect. Education: Explain that chest pain or palpitations should be reported at once by call bell.",
+      "nursing_diagnosis": "Nursing diagnoses: acute pain (chest pain), decreased cardiac output, risk for arrhythmia and recurrent ischemia, anxiety.",
+      "nursing_history": "Admission reason: Chest pain, diaphoresis, dyspnea. PMH: Chronic ischemic heart disease (IHD), Hypertension (HTN), Dyslipidemia.",
+      "risk_assessments": "Fall / pressure ulcer risk: assessment pending"
     },
-    "text": "S: Hospital day 8. SpO2 fell to 92% in the past 24 h; now 94%.\nO: BP 117/71 mmHg, HR 97 bpm, RR 17 /min, SpO2 94% (RA), T 36.0°C (past 24 h: SpO2 min 92%)\nA: Problem: Acute myocardial infarction, unspecified (I21.9), hospital day 8. Post-procedure day 7 (Percutaneous coronary intervention (PCI)). Vital signs improving compared with the previous day (tachypnea improved, not yet sustained). Notable labs (past 24 h): troponin I 51.749 ng/mL [H] (prior 54.129; troponin elevation), CK-MB 21.1 ng/mL [H] (prior 26.5), glucose 100 mg/dL [H] (prior 114).\nP: Continue current medications: Aspirin, Ticagrelor, Heparin, Nitroglycerin. Diet: Soft diet. Discharge planning in progress (home)."
+    "text": ""
   }
 }
