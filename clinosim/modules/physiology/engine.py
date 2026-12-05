@@ -385,8 +385,10 @@ def initialize_state(
     state.cardiac_function = clamp(state.cardiac_function, CARDIAC_FUNCTION_FLOOR, 1.0)
     state.hepatic_function = clamp(state.hepatic_function, HEPATIC_FUNCTION_FLOOR, 1.0)
     state.sodium_status = clamp(state.sodium_status, -1.0, 1.0)
-    # Issue #4542: the chronic values in-stay recovery stops at.
+    # Issues #4542, #4543: the chronic values in-stay recovery stops at.
     state.renal_baseline = state.renal_function
+    state.anemia_baseline = state.anemia_level
+    state.sodium_baseline = state.sodium_status
 
     return state
 
@@ -548,20 +550,32 @@ _ACID_BASE_RESPIRATORY_FRACTION: dict[str, float] = {
 
 # Issues #4542, #4543: the axes that carry a chronic baseline (set once by
 # initialize_state) and an acute offset (the distance of the value from it).
-# Value: the direction of recovery: +1 recovery raises the value, -1 lowers it.
+# Value: the direction of recovery: +1 recovery raises the value, -1 lowers it,
+# 0 moves it toward 0 (a toward-zero axis, healthy at 0).
+# hepatic_function is not listed: no stay ended above its chronic value in the
+# measurement of Issue #4543 (Japan 0, United States 2). cardiac_function is not
+# listed yet: stopping its recovery at the chronic value held heart-failure stays
+# at the Japanese discharge perfusion criterion (see the physiology SPEC).
 CHRONIC_BASELINE_AXES: dict[str, int] = {
     "renal_function": 1,
+    "anemia_level": -1,
+    "sodium_status": 0,
 }
 
 
 def _chronic_recovery_target(state: PhysiologicalState, var: str) -> float | None:
     """The value a recovery of ``var`` stops at (Issues #4542, #4543): the
     patient's chronic baseline, less the part a coupling holds and restores
-    itself (the pre-renal loss of ``renal_function``). ``None`` when ``var`` has
+    itself (the pre-renal loss of ``renal_function``, the dehydration shift of
+    ``sodium_status``). ``None`` when ``var`` has
     no chronic baseline or none is recorded (a state not built by
     ``initialize_state``)."""
     if var == "renal_function":
         return None if state.renal_baseline is None else state.renal_baseline - state.prerenal_loss
+    if var == "anemia_level":
+        return state.anemia_baseline
+    if var == "sodium_status":
+        return None if state.sodium_baseline is None else state.sodium_baseline + state.dehydration_sodium_shift
     return None
 
 
@@ -572,9 +586,14 @@ def _stop_recovery_at_target(state: PhysiologicalState, var: str, current: float
     target = _chronic_recovery_target(state, var)
     if target is None:
         return new
-    if CHRONIC_BASELINE_AXES[var] > 0:
-        return min(new, max(current, target)) if new > current else new
-    return max(new, min(current, target)) if new < current else new
+    direction = CHRONIC_BASELINE_AXES[var]
+    if direction == 0:  # a toward-zero axis: recovery moves the value toward 0
+        direction = 1 if current < 0 else -1 if current > 0 else 0
+    if new > current and direction > 0:
+        return min(new, max(current, target))
+    if new < current and direction < 0:
+        return max(new, min(current, target))
+    return new
 
 
 def apply_state_delta(state: PhysiologicalState, var: str, delta: float) -> None:
@@ -779,12 +798,18 @@ def apply_coupling_rules(state: PhysiologicalState) -> None:
             0.0,
             1.0,
         )
-    # Resolving inflammation allows anemia to recover (bone marrow de-suppression)
+    # Resolving inflammation allows anemia to recover (bone marrow de-suppression),
+    # down to the patient's chronic anemia (Issue #4543).
     elif (
         state.inflammation_level < COUPLING_ANEMIA_INFLAMMATION_RESOLVING_THRESHOLD
         and state.anemia_level > COUPLING_ANEMIA_ACTIVE_MIN
     ):
-        state.anemia_level = clamp(state.anemia_level - COUPLING_ANEMIA_RECOVERY_RATE, 0.0, 1.0)
+        state.anemia_level = _stop_recovery_at_target(
+            state,
+            "anemia_level",
+            state.anemia_level,
+            clamp(state.anemia_level - COUPLING_ANEMIA_RECOVERY_RATE, 0.0, 1.0),
+        )
 
     # Dehydration (free-water deficit) concentrates serum sodium -> hypernatremia.
     # Issue #4545: the shift is a level that follows the CURRENT volume deficit,

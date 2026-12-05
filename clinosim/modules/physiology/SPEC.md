@@ -140,13 +140,22 @@ The pH coupling (Issue #4540) is two rules. The lactic-acid term is a level, lik
 
 ### Axes with a chronic baseline (Issues #4542, #4543)
 
-`renal_function` is a baseline-plus-offset variable (design `docs/superpowers/specs/2026-11-28-modular-hooks-design.md` §7.2 item 4). `initialize_state` records the patient's chronic value once, in `renal_baseline`: the renal reserve and the CKD coupling (`N18`), after the clamp. The attribute stays the value every reader sees; the acute offset is its distance from the baseline and is not stored apart, so a writer that sets the attribute directly (the readmission ceiling) moves the offset with it.
+`renal_function` (Issue #4542), `anemia_level` and `sodium_status` (Issue #4543) are baseline-plus-offset variables (design `docs/superpowers/specs/2026-11-28-modular-hooks-design.md` §7.2 item 4). `initialize_state` records each patient's chronic value once, after the clamp:
+
+| Axis | Baseline | Chronic contributions | Recovery direction |
+|---|---|---|---|
+| `renal_function` | `renal_baseline` | renal reserve, CKD (`N18`) | up |
+| `anemia_level` | `anemia_baseline` | the anemia of severe CKD (`CKD_SEVERE_ANEMIA_BUMP`) | down |
+| `sodium_status` | `sodium_baseline` | the dilutional hyponatremia of heart failure and cirrhosis (`K74`) | toward 0 (a toward-zero axis) |
+
+`hepatic_function` keeps no baseline: no stay ended with a hepatic function above its chronic value in Japan and two did in the United States in the measurement of Issue #4543, within noise, so it was left out. `cardiac_function` keeps no baseline yet: in the Japanese cohort 15 of 53 stays with chronic heart failure, ischaemic heart disease or atrial fibrillation ended with a cardiac function above the chronic value (the heart-failure course authors more recovery than its onset deficit), but in a measurement run that stopped that recovery at the chronic value, Japanese heart-failure stays were held toward the stay limit (median length of stay 29 days for 18 stays against 18 days for 21 stays without it; skilled-nursing discharges 9 against 5): an old patient at the chronic cardiac function does not reach the Japanese discharge criterion `perfusion_min` 0.8 (the healthy perfusion reference of the age falls below 0.8 from about age 78), and the course's diuresis leaves the volume below −0.7 at discharge in most of these stays. The axis is added once those two are settled. The attribute stays the value every reader sees; the acute offset is its distance from the baseline and is not stored apart, so a writer that sets the attribute directly (the readmission ceiling of renal function, the transfusion of anemia) moves the offset with it.
 
 Rules (`engine.py::apply_state_delta`, table `CHRONIC_BASELINE_AXES`):
 
-- A delta in the axis' recovery direction (renal: up) shrinks the acute offset and stops at the recovery target; it never moves the value past it. A delta that worsens the axis is applied in full.
-- The recovery target of `renal_function` is `renal_baseline − prerenal_loss`: the pre-renal part of the offset is held by the perfusion coupling (Issue #3355), which takes it back itself when perfusion recovers, so the intrinsic recovery cannot spend it a second time.
-- The offset changes only by the authored deltas of the course, complications, procedures and onsets, which net as before; it does not decay through another variable (the perfusion offset still shrinks with inflammation, Issue #3962). Until a source on the time course of AKI recovery is read, the authored trajectory sums are the recovery budget: the same total recovery, applied to the offset, stopping at the baseline. KDIGO 2012 states recovery relative to the baseline creatinine; no recovery rate is taken from it.
+- A delta in the axis' recovery direction shrinks the acute offset and stops at the recovery target; it never moves the value past it. A delta that worsens the axis is applied in full. For `sodium_status` the recovery direction is toward 0 from the current side: a chronic hyponatremia is not corrected in the stay (a delta toward normal at the baseline changes nothing), a deeper hyponatremia or a hypernatremia is applied in full, and its recovery stops at the baseline.
+- The recovery target is the baseline, except that it leaves out the part a coupling holds and takes back itself, so a recovery cannot spend that part a second time: `renal_baseline − prerenal_loss` (the pre-renal loss of the perfusion coupling, Issue #3355) and `sodium_baseline + dehydration_sodium_shift` (the dehydration shift, Issue #4545).
+- The daily natural anemia recovery (`clinical_course.natural_recovery_directive`, marrow erythropoiesis) and the coupling's recovery of the anemia of inflammation stop at `anemia_baseline`; the transfusion lift (`simulator/inpatient.py`) is a treatment and is not bounded.
+- The offset changes only by the authored deltas of the course, complications, procedures and onsets, the daily natural recovery and the couplings named above, which net as before; it does not decay through another variable (the perfusion offset still shrinks with inflammation, Issue #3962). Until sources on the recovery courses are read (AKI; acute blood loss anemia against the anemia of CKD; hyponatremia correction in heart failure and cirrhosis), the authored sums and rates are the recovery budget: the same recovery, applied to the offset, stopping at the baseline. No rate is changed.
 - A state not built by `initialize_state` has no baseline (`None`) and recovers as before.
 
 Every reader of the axis reads the attribute (`level`). Classes as for `perfusion_status`: an **acute** decision should read the drop below the baseline; a **chronic** reader (labs, drug dosing, the indication of renal replacement) reads the function itself, where a chronic reduction belongs; a **coupling** reader is decided per rule and kept on the level without a source; `state` rows build or move the state. `acute_pending` marks an acute decision that still reads the level; changing it moves stays, so it is a follow-up and the row gives its count.
@@ -170,8 +179,19 @@ Every reader of the axis reads the attribute (`level`). Classes as for `perfusio
 | `clinosim/simulator/vitals_pipeline.py::_generate_daily_io` | renal_function | level | coupling | base urine volume; kept on the level, needs source |
 | `clinosim/simulator/helpers.py::_deactivate_to_layer1` | renal_function | level | state | the residual renal function of the hospitalization summary (Issue #4544) |
 | `clinosim/modules/clinical_course/complication_risk_conditions.py::STATE_ALIASES` | renal_function | level | coupling | complication risk factor `renal_impairment` (below 0.6), a hazard multiplier; kept on the level, needs source |
+| `clinosim/modules/physiology/engine.py::_add_blood_count_labs` | anemia_level | level | chronic | Hb and Hct measure the anemia, the chronic part included |
+| `clinosim/modules/physiology/engine.py::apply_coupling_rules` | anemia_level | level | coupling | anemia of inflammation above 0.5 (a rate law) and its recovery below 0.2, which stops at `anemia_baseline`; needs source |
+| `clinosim/modules/physiology/engine.py::derive_vital_signs` | anemia_level | level | coupling | heart-rate rise with anemia (`HR_ANEMIA_SCALE`); the chronic anemia is not in `BaselineVitals`, so the level is not counted twice; needs source |
+| `clinosim/simulator/discharge_gate.py::_check_discharge_ready` | anemia_level | level | chronic | discharge needs Hb above the transfusion trigger (`DISCHARGE_ANEMIA_MAX`), an absolute safety limit that a chronic anemia below it fails too |
+| `clinosim/modules/validator/consistency.py::_check_discharge_hgb` | anemia_level | level | chronic | validator: no live discharge with Hb below 7.0 g/dL |
+| `clinosim/simulator/inpatient.py::_admission_procedures` | anemia_level | level | state | the transfusion lift |
+| `clinosim/modules/physiology/engine.py::initialize_state` | anemia_level | level | state | sets the chronic value and `anemia_baseline` |
+| `clinosim/modules/physiology/engine.py::_add_renal_labs` | sodium_status | level | chronic | Na measures the sodium, the chronic hyponatremia included |
+| `clinosim/modules/physiology/engine.py::_add_electrolyte_labs` | sodium_status | level | chronic | chloride and calcium follow the sodium |
+| `clinosim/modules/physiology/engine.py::apply_coupling_rules` | sodium_status | level | state | the dehydration shift it holds and takes back (Issue #4545) |
+| `clinosim/modules/physiology/engine.py::initialize_state` | sodium_status | level | state | clamps the chronic value and sets `sodium_baseline` |
 
-The guard test `tests/unit/modules/physiology/test_chronic_baseline_readers_4542.py` finds every read of an axis of `CHRONIC_BASELINE_AXES` in `clinosim/` and fails when one is not in this table.
+The guard test `tests/unit/modules/physiology/test_chronic_baseline_readers_4542.py` finds every read of an axis of `CHRONIC_BASELINE_AXES` in `clinosim/` and fails when one is not in this table, or when the table lists a reader the code does not have.
 
 ---
 

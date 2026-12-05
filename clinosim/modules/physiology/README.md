@@ -138,7 +138,13 @@ from clinosim.modules.physiology.engine import (
   baseline is the acute offset. `apply_state_delta` stops a recovery delta
   at the baseline (less the pre-renal loss the perfusion coupling restores
   itself) and applies a deterioration in full, so a recovered CKD patient
-  ends at the home creatinine (`baseline_creatinine`), not below it. The
+  ends at the home creatinine (`baseline_creatinine`), not below it.
+  `anemia_level` and `sodium_status` follow the same rule (Issue #4543;
+  `anemia_baseline`, `sodium_baseline`): the natural and the coupling anemia
+  recovery stop at the chronic anemia of CKD, and a chronic hyponatremia is
+  not corrected in the stay. `hepatic_function` (no measured crossing) and
+  `cardiac_function` (held heart-failure stays at the Japanese discharge
+  perfusion criterion; see the SPEC) keep no baseline yet. The
   axes are listed in `CHRONIC_BASELINE_AXES`; their readers and classes are
   in the SPEC table "Axes with a chronic baseline" (guard test
   `tests/unit/modules/physiology/test_chronic_baseline_readers_4542.py`).

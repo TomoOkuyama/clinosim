@@ -32,6 +32,10 @@ class PhysiologicalState:
     cardiac_function: float = 1.0  # 0.0–1.0
     hepatic_function: float = 1.0  # 0.0–1.0
     anemia_level: float = 0.0  # 0.0–1.0
+    # Issue #4543: the chronic anemia (the anemia of severe CKD), set once by
+    # initialize_state; the natural and the coupling recovery stop at it.
+    # None = not recorded.
+    anemia_baseline: float | None = None  # 0.0–1.0
     coagulation_status: float = 0.0  # 0.0–1.0
     volume_status: float = 0.0  # -1.0–+1.0
     perfusion_status: float = 1.0  # 0.0–1.0
@@ -73,6 +77,11 @@ class PhysiologicalState:
     # diabetes baseline (has_diabetes). Set from the disease scenario. AD-57.
     glucose_status: float = 0.0  # -1.0–+1.0
     sodium_status: float = 0.0  # -1.0–+1.0  (neg = hyponatremia, pos = hypernatremia)
+    # Issue #4543: the chronic sodium (the dilutional hyponatremia of heart
+    # failure and cirrhosis), set once by initialize_state; a delta moving
+    # sodium back toward it stops at it (plus the dehydration shift).
+    # None = not recorded.
+    sodium_baseline: float | None = None  # -1.0–+1.0
     # Issue #2053 axes (0.0 = absent; default contributes nothing to derivations).
     # Sympathetic over-activity (withdrawal, anxiety, hypoglycemia): HR / BP / RR / temp up.
     sympathetic_activation: float = 0.0  # 0.0–1.0

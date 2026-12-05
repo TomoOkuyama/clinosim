@@ -133,7 +133,12 @@ from clinosim.modules.physiology.engine import (
   `apply_state_delta` は回復の delta を基準値 (灌流 coupling が自ら戻す
   腎前性の低下分を除く) で止め、悪化は全量を加えるので、回復した CKD 患者は
   自宅のクレアチニン (`baseline_creatinine`) で終わり、それを下回らない。
-  対象の軸は `CHRONIC_BASELINE_AXES` にあり、その読み手と区分は SPEC の表
+  `anemia_level` と `sodium_status` も同じ規則に従う (Issue #4543。
+  `anemia_baseline`、`sodium_baseline`): 自然回復と coupling による貧血の
+  回復は CKD の慢性貧血で止まり、慢性の低ナトリウム血症は入院中に補正
+  されない。`hepatic_function` (基準値を越えた例が測定されなかった) と
+  `cardiac_function` (心不全の入院が日本の退院時灌流基準を満たせず延びた。
+  SPEC 参照) はまだ基準値を持たない。対象の軸は `CHRONIC_BASELINE_AXES` にあり、その読み手と区分は SPEC の表
   「Axes with a chronic baseline」にある (guard test
   `tests/unit/modules/physiology/test_chronic_baseline_readers_4542.py`)。
 - **脱水によるナトリウムは水準である (Issue #4545)**: 脱水
