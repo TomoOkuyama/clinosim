@@ -67,6 +67,7 @@ from clinosim.modules.physiology.engine import (
     lab_state_lag,                    # (lab_name) -> timedelta — 結果が採血のどれだけ前の状態を読むか (CRP は 24 時間、他はなし。Issue #4546)
     canonical_state_vars,             # () -> frozenset[str]
     hba1c_from_glycemic_control,      # (glycemic_control) -> float (HbA1c %)
+    glycemic_control_from_hba1c,      # (hba1c) -> float — 逆関数 (0-1 に制限)。糖尿病患者の基礎血糖は HbA1c latent でこれを読む (Issue #4547)
     hba1c_latent_at,                  # (patient, when) -> float | None (longitudinal HbA1c latent)
     clamp,                            # (value, lo, hi) -> float
     room_air_saturation,              # (state, baseline_spo2, *, pulmonary_inflammation=True) -> float

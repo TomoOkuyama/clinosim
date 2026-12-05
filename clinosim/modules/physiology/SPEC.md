@@ -59,6 +59,17 @@ The 18 variables above are the canonical set returned by
 carries `glycemic_control: float | None` (chronic diabetic control, not
 a delta-driven axis).
 
+Shipped glucose rule (Issue #4547): a diabetic's baseline fasting glucose is
+`dm_best + (1 - control) * dm_span` (`chronic_glycemic_thresholds.yaml`,
+122 and 150 mg/dL), where the control is the protocol's forced
+`glycemic_control` (DKA / HHS) when set, else
+`glycemic_control_from_hba1c` of the patient's HbA1c latent at the encounter
+(the inverse of `hba1c_from_glycemic_control`), else
+`default_glycemic_control`. The line is fitted to the ADAG fasting glucose
+by HbA1c group (Wei, Zheng and Nathan, Diabetes Care 2014;37:1048-51): about
+122 mg/dL at HbA1c 6 % and 24.9 mg/dL per HbA1c %. The pseudo-code glucose
+block below is the original design.
+
 #### Symptom axes (Issue #2052 and follow-ups)
 
 The four symptom axes default to 0, are clamped to their range by `state_variable_ranges.yaml`, and contribute nothing at 0.
