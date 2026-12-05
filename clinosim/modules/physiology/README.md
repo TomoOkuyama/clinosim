@@ -124,7 +124,7 @@ from clinosim.modules.physiology.engine import (
   `perfusion_status`" (guard test
   `tests/unit/modules/physiology/test_perfusion_readers_4539.py`). Acute
   readers (AVPU, vitals round tier, discharge gates, the device `hypoxia`
-  indication, HR / SBP / DBP) read
+  indication, HR / SBP / DBP, the ADL acuity) read
   `perfusion_acute_reading`: the perfusion plus the shortfall of the
   baseline below `perfusion_healthy_reference`, the chronic perfusion of a
   patient of the same age without chronic cardiac disease (from

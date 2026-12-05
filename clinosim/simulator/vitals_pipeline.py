@@ -199,13 +199,22 @@ def _barthel_items(raw: dict[str, tuple[float, int]], target: int) -> dict[str, 
     return items
 
 
-def _barthel_expected(state: PhysiologicalState, patient: PatientProfile, day: int) -> tuple[int, int]:
+def _barthel_expected(
+    state: PhysiologicalState,
+    patient: PatientProfile,
+    day: int,
+    symptom_floor: dict[str, float] | None = None,
+) -> tuple[int, int]:
     """The noise-free Barthel score of ``state`` on hospital day ``day`` and the
     patient's premorbid ceiling (Issue #3647). Every assessment uses the same
-    state penalties (inflammation, perfusion, renal); the acute-illness penalty
-    is full on admission day and later scales with the state's acuity, so a
-    patient who is still febrile or hypoxemic does not recover with elapsed
-    days alone. Draws nothing."""
+    state penalties (inflammation, perfusion, renal), which read the level: a
+    chronic reduction belongs in function (physiology SPEC, chronic readers).
+    The acute-illness penalty is full on admission day and later scales with
+    the state's acuity, so a patient who is still febrile or hypoxemic does not
+    recover with elapsed days alone. The acuity is an acute reader (Issue
+    #4541): it reads the perfusion beyond the chronic shortfall and the
+    oxygenation impairment above the stay's chronic floor (``symptom_floor``).
+    Draws nothing."""
     age = patient.age
     base = ADL_BARTHEL_MAX
     if age >= ADL_OLDEST_AGE_THRESHOLD:
@@ -225,7 +234,12 @@ def _barthel_expected(state: PhysiologicalState, patient: PatientProfile, day: i
     if day == 0:
         acuity = 1.0
     else:
-        worst = max(state.inflammation_level, state.oxygenation_impairment, 1.0 - state.perfusion_status)
+        oxygenation_floor = (symptom_floor or {}).get("oxygenation_impairment", 0.0)
+        worst = max(
+            state.inflammation_level,
+            state.oxygenation_impairment - oxygenation_floor,
+            1.0 - perfusion_acute_reading(state),
+        )
         acuity = max(0.0, min(1.0, worst / ADL_ACUITY_FULL_AT))
     acute_penalty = int(round(ADL_DAY0_ACUTE_PENALTY * acuity))
     total = max(ADL_BARTHEL_MIN, min(ceiling, base - infl_penalty - perf_penalty - renal_penalty - acute_penalty))
@@ -241,14 +255,16 @@ def _generate_adl_assessment(
     *,
     previous_score: int | None = None,
     at_discharge: bool = False,
+    symptom_floor: dict[str, float] | None = None,
 ) -> ADLAssessment | None:
     """Generate ADL (Barthel Index) assessment on admission, weekly, and (with
     ``at_discharge``) on the discharge day. ``previous_score`` is the stay's
-    previous assessment, which the gain is capped against (Issue #3647)."""
+    previous assessment, which the gain is capped against (Issue #3647);
+    ``symptom_floor`` is the stay's chronic symptom baseline (Issue #4541)."""
     if not at_discharge and day != 0 and day % ADL_ASSESSMENT_INTERVAL_DAYS != 0:
         return None
 
-    total, ceiling = _barthel_expected(state, patient, day)
+    total, ceiling = _barthel_expected(state, patient, day, symptom_floor)
     caps = barthel_item_caps(patient)
 
     total = int(rng.normal(total, ADL_BARTHEL_NOISE_SD))

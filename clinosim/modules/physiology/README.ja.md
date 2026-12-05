@@ -121,7 +121,7 @@ from clinosim.modules.physiology.engine import (
   属する (guard test
   `tests/unit/modules/physiology/test_perfusion_readers_4539.py`)。急性の
   読み手 (AVPU、バイタル測定間隔、退院判定、device の `hypoxia` 適応、
-  HR / SBP / DBP) は `perfusion_acute_reading` を読む:
+  HR / SBP / DBP、ADL の acuity) は `perfusion_acute_reading` を読む:
   灌流に、基準値が `perfusion_healthy_reference` (同年齢で慢性心疾患の
   ない患者の慢性的な灌流、`PatientPhysiologicalProfile.cardiac_reserve_expected`
   から) を下回る分を加えた値。pH coupling の乳酸アシドーシス項は乳酸と
