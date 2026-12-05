@@ -71,8 +71,11 @@ def _check(records) -> int:  # type: ignore[no-untyped-def]
     return bled
 
 
-@pytest.mark.parametrize(("country", "count"), [("JP", 10), ("US", 5)])
-def test_no_dvt_anticoagulant_after_the_strokes_sudden_decline(country: str, count: int) -> None:
+# US seed 54 since the perfusion readers of Issue #4539 changed the random course: with seed 42
+# none of the five US stays draws a deep vein thrombosis after the decline any more (the draw is
+# rare: 2 of 100 such stays at seeds 42-61 before the change, 3 of 100 after).
+@pytest.mark.parametrize(("country", "count", "seed"), [("JP", 10, 42), ("US", 5, 54)])
+def test_no_dvt_anticoagulant_after_the_strokes_sudden_decline(country: str, count: int, seed: int) -> None:
     dataset = run_forced(
         ForcedScenario(
             disease_id="cerebral_infarction",
@@ -81,7 +84,7 @@ def test_no_dvt_anticoagulant_after_the_strokes_sudden_decline(country: str, cou
             archetype="sudden_deterioration",
             patient_overrides={"age": 74, "sex": "M", "chronic_conditions": ["I48"]},
         ),
-        SimulatorConfig(random_seed=42, country=country),
+        SimulatorConfig(random_seed=seed, country=country),
     )
     assert _check(dataset.patients) >= count - 1
     dvt = [r for r in dataset.patients if any(c.get("name") == "dvt" for c in r.complications_occurred)]

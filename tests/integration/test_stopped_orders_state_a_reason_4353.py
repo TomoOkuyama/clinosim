@@ -90,10 +90,20 @@ _STAYS = {
 }
 
 
+_SEEDS = {
+    # Seed 43 since the perfusion readers of Issue #4539 changed the random course: with seed 42
+    # the stay (with a chronic cardiac shortfall that no longer blocks discharge) went home on day
+    # 3 before the forced day-3 bleed, so nothing was held.
+    "bleed_stops_warfarin": 43,
+}
+"""The seed of a stay that does not reach its stop with seed 42."""
+
+
 @pytest.mark.parametrize("name", sorted(_STAYS))
 def test_every_stopped_order_records_a_reason(name: str) -> None:
     country, fields, expected = _STAYS[name]
-    dataset = run_forced(ForcedScenario(count=1, **fields), SimulatorConfig(random_seed=42, country=country))
+    seed = _SEEDS.get(name, 42)
+    dataset = run_forced(ForcedScenario(count=1, **fields), SimulatorConfig(random_seed=seed, country=country))
     meds = [o for rec in dataset.patients for o in rec.orders if o.order_type == OrderType.MEDICATION]
     stopped = [o for o in meds if o.status == OrderStatus.STOPPED and not is_stop_order_id(o)]
     assert stopped, name

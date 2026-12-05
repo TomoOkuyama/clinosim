@@ -2,9 +2,11 @@
 culture and no imaging report reported after the death.
 
 Severe sepsis in a man of 90 with CKD stage 5, sudden deterioration, with a
-central-line infection forced two days after the line is placed. With seed 42
-two US stays and one JP stay die less than two days after the infection's onset
-(the culture is reported two days after it).
+central-line infection forced two days after the line is placed. With seed 43
+(US) and seed 42 (JP) a stay dies less than two days after the infection's onset
+(the culture is reported two days after it). The US stays use seed 43 since the
+perfusion readers of Issue #4539 changed the random course: with seed 42 no US stay
+died within the two days any more, so the culture drop was not reached.
 
 The imaging side: before Issue #4385 the 23rd US stay died at the time of the
 death day's archetype CT and ultrasound (ordered at the admission time plus N
@@ -29,8 +31,8 @@ from clinosim.types.config import ForcedScenario, SimulatorConfig
 pytestmark = pytest.mark.integration
 
 
-@pytest.mark.parametrize(("country", "count"), [("US", 23), ("JP", 4)])
-def test_a_forced_death_has_no_report_after_it(country: str, count: int) -> None:
+@pytest.mark.parametrize(("country", "count", "seed"), [("US", 23, 43), ("JP", 4, 42)])
+def test_a_forced_death_has_no_report_after_it(country: str, count: int, seed: int) -> None:
     scenario = ForcedScenario(
         disease_id="sepsis",
         count=count,
@@ -40,7 +42,7 @@ def test_a_forced_death_has_no_report_after_it(country: str, count: int) -> None
         force_hai_event={"hai_type": "clabsi", "onset_offset_days": 2, "organism_snomed": "3092008"},
     )
     fired_counters.reset()
-    dataset = run_forced(scenario, SimulatorConfig(random_seed=42, country=country))
+    dataset = run_forced(scenario, SimulatorConfig(random_seed=seed, country=country))
     dead = [r for r in dataset.patients if r.patient.death_datetime is not None]
     assert dead, "the scenario no longer produces a death; pick stays that do"
     for rec in dead:
