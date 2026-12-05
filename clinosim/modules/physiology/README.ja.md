@@ -127,6 +127,12 @@ from clinosim.modules.physiology.engine import (
   から) を下回る分を加えた値。pH coupling の乳酸アシドーシス項は乳酸と
   同じ低下 `lactate_perfusion_deficit` を読み、呼ばれるたびに加算せず
   `ph_status` の下限として働く (腎性の酸の貯留は従来どおり蓄積する)。
+- **脱水によるナトリウムは水準である (Issue #4545)**: 脱水
+  (`volume_status` が `HYPERNATREMIA_THRESHOLD` 未満) でナトリウムを
+  濃縮する coupling は、その上昇分を
+  `PhysiologicalState.dehydration_sodium_shift` に保持し、腎前性の低下と
+  同じく現在の欠乏に追従する。呼ばれるたびに加算することはなくなり、
+  補液で体液が戻ると上昇分も戻る。
 - **Per-order lab RNG 分離 (AD-59)**: `derive_lab_values` は
   per-order サブ RNG (`clinosim/seeding.py` の
   `panel_specimen_seed` / `individual_lab_seed`) で呼ばれ、患者

@@ -41,10 +41,10 @@
     },
     "sections": {
       "assessment": "[Mock LLM response #8 — assessment]",
-      "objective": "BP 125/73 mmHg, HR 99 bpm, RR 16 /min, SpO2 94% (nasal cannula 1 L/min), T 37.4°C (past 24 h: Tmax 38.3°C, HR max 104 bpm, SpO2 min 93%)",
+      "objective": "BP 127/74 mmHg, HR 94 bpm, RR 16 /min, SpO2 94% (nasal cannula 1 L/min), T 37.4°C (past 24 h: Tmax 38.3°C, SpO2 min 93%)",
       "plan": "[Mock LLM response #8 — plan]",
       "subjective": "[Mock LLM response #8 — subjective]"
     },
-    "text": "S: [Mock LLM response #8 — subjective]\nO: BP 125/73 mmHg, HR 99 bpm, RR 16 /min, SpO2 94% (nasal cannula 1 L/min), T 37.4°C (past 24 h: Tmax 38.3°C, HR max 104 bpm, SpO2 min 93%)\nA: [Mock LLM response #8 — assessment]\nP: [Mock LLM response #8 — plan]"
+    "text": "S: [Mock LLM response #8 — subjective]\nO: BP 127/74 mmHg, HR 94 bpm, RR 16 /min, SpO2 94% (nasal cannula 1 L/min), T 37.4°C (past 24 h: Tmax 38.3°C, SpO2 min 93%)\nA: [Mock LLM response #8 — assessment]\nP: [Mock LLM response #8 — plan]"
   }
 }

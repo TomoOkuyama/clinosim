@@ -23,7 +23,7 @@
     "sections": {
       "admission_status": "Hospital stay: 11 days. Admission reason: Sudden severe headache, vomiting, altered consciousness. Complications: cerebral edema, seizure, brain herniation. Discharge criteria met.",
       "discharge_readiness": "Discharge readiness: Discharge Barthel 80/100.",
-      "nursing_interventions_provided": "Medication administration: 87 doses (4 drugs); Vital-sign monitoring: 181 sets; Oxygen therapy: observed on 123 sets of vital signs; Procedures: Urinary catheter insertion, Nasogastric tube insertion, Transthoracic echocardiography, Central venous catheter insertion, Craniotomy for intracranial hematoma evacuation; Cumulative IN 12271 mL / OUT 12197 mL (net +74 mL); Education: Ask the patient to report headache, nausea or weakness at once.",
+      "nursing_interventions_provided": "Medication administration: 87 doses (4 drugs); Vital-sign monitoring: 181 sets; Oxygen therapy: observed on 123 sets of vital signs; Procedures: Urinary catheter insertion, Nasogastric tube insertion, Transthoracic echocardiography, Central venous catheter insertion, Craniotomy for intracranial hematoma evacuation; Cumulative IN 12271 mL / OUT 12434 mL (net -163 mL); Education: Ask the patient to report headache, nausea or weakness at once.",
       "patient_education": "Patient education: BP control, salt restriction and medication adherence; recurrence signs and when to call for help; continuing rehabilitation and home safety."
     },
     "text": ""

@@ -41,10 +41,10 @@
     },
     "sections": {
       "assessment": "Problem: Type 2 diabetes mellitus with ketoacidosis without coma (E11.10), hospital day 2. Vital signs improving compared with the previous day (tachycardia, tachypnea, low SpO2 improved, not yet sustained).",
-      "objective": "BP 116/74 mmHg, HR 94 bpm, RR 16 /min, SpO2 95% (RA), T 35.8°C (past 24 h: HR max 106 bpm, SpO2 min 94%)",
+      "objective": "BP 117/75 mmHg, HR 92 bpm, RR 16 /min, SpO2 95% (RA), T 35.8°C (past 24 h: HR max 105 bpm, SpO2 min 94%)",
       "plan": "Continue current medications: Enoxaparin, Insulin, Regular, Human, Normal Saline, Potassium Chloride. Diet changed to NPO (nothing by mouth). Discharge planning in progress (home).",
       "subjective": "Hospital day 2. SpO2 fell to 94% in the past 24 h; now 95%."
     },
-    "text": "S: Hospital day 2. SpO2 fell to 94% in the past 24 h; now 95%.\nO: BP 116/74 mmHg, HR 94 bpm, RR 16 /min, SpO2 95% (RA), T 35.8°C (past 24 h: HR max 106 bpm, SpO2 min 94%)\nA: Problem: Type 2 diabetes mellitus with ketoacidosis without coma (E11.10), hospital day 2. Vital signs improving compared with the previous day (tachycardia, tachypnea, low SpO2 improved, not yet sustained).\nP: Continue current medications: Enoxaparin, Insulin, Regular, Human, Normal Saline, Potassium Chloride. Diet changed to NPO (nothing by mouth). Discharge planning in progress (home)."
+    "text": "S: Hospital day 2. SpO2 fell to 94% in the past 24 h; now 95%.\nO: BP 117/75 mmHg, HR 92 bpm, RR 16 /min, SpO2 95% (RA), T 35.8°C (past 24 h: HR max 105 bpm, SpO2 min 94%)\nA: Problem: Type 2 diabetes mellitus with ketoacidosis without coma (E11.10), hospital day 2. Vital signs improving compared with the previous day (tachycardia, tachypnea, low SpO2 improved, not yet sustained).\nP: Continue current medications: Enoxaparin, Insulin, Regular, Human, Normal Saline, Potassium Chloride. Diet changed to NPO (nothing by mouth). Discharge planning in progress (home)."
   }
 }

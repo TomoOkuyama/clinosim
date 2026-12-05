@@ -752,13 +752,19 @@ def apply_coupling_rules(state: PhysiologicalState) -> None:
         state.anemia_level = clamp(state.anemia_level - COUPLING_ANEMIA_RECOVERY_RATE, 0.0, 1.0)
 
     # Dehydration (free-water deficit) concentrates serum sodium -> hypernatremia.
+    # Issue #4545: the shift is a level that follows the CURRENT volume deficit,
+    # held apart in ``dehydration_sodium_shift`` like the pre-renal loss, instead
+    # of being added again at every call; at a constant deficit a call changes
+    # nothing, and the shift goes as the patient is rehydrated.
+    shift = 0.0
     if state.volume_status < HYPERNATREMIA_THRESHOLD:
-        state.sodium_status = clamp(
-            state.sodium_status
-            + (abs(state.volume_status) - abs(HYPERNATREMIA_THRESHOLD)) * HYPERNATREMIA_SODIUM_SCALE,
-            -1.0,
-            1.0,
-        )
+        shift = (abs(state.volume_status) - abs(HYPERNATREMIA_THRESHOLD)) * HYPERNATREMIA_SODIUM_SCALE
+    held = state.dehydration_sodium_shift
+    if shift != held:
+        before = state.sodium_status
+        state.sodium_status = clamp(before - held + shift, -1.0, 1.0)
+        # Only the shift actually taken (the range may cap it) is held.
+        state.dehydration_sodium_shift = max(0.0, held + state.sodium_status - before)
 
 
 # ---------------------------------------------------------------------------

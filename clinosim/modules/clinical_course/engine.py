@@ -6,6 +6,7 @@ defaults if YAML doesn't define them. Supports complication evaluation.
 
 from __future__ import annotations
 
+import math
 from collections import Counter
 from functools import cache
 from pathlib import Path
@@ -783,14 +784,17 @@ def apply_diagnosis_modifier(
     effectiveness: float,
     current_volume: float = 0.0,
     current_ph: float = 0.0,
+    current_glucose: float = 0.0,
 ) -> StateChangeDirective:
-    """Dampen recovery deltas when treatment is ineffective."""
+    """Dampen recovery deltas when treatment is ineffective. A toward-zero
+    variable is judged by its own current value (Issue #4545)."""
     if effectiveness >= DIAGNOSIS_FULL_EFFECTIVE_THRESHOLD:
         return directive
 
+    current = {"volume_status": current_volume, "ph_status": current_ph, "glucose_status": current_glucose}
     modified_changes: dict[str, float] = {}
     for var, delta in directive.changes.items():
-        if _is_improvement(var, delta, current_volume, current_ph):
+        if _is_improvement(var, delta, current):
             modified_changes[var] = delta * effectiveness
         else:
             modified_changes[var] = delta
@@ -804,22 +808,18 @@ def apply_diagnosis_modifier(
     )
 
 
-def _is_improvement(
-    var: str,
-    delta: float,
-    current_volume: float,
-    current_ph: float,
-) -> bool:
-    """Check if a delta represents clinical improvement."""
+def _is_improvement(var: str, delta: float, current: dict[str, float]) -> bool:
+    """Check if a delta represents clinical improvement. ``current`` holds the
+    current value of each toward-zero variable."""
     if var in _IMPROVEMENT_IS_NEGATIVE:
         return delta < 0
     if var in _IMPROVEMENT_IS_POSITIVE:
         return delta > 0
     if var in _IMPROVEMENT_TOWARD_ZERO:
-        current = current_volume if var == "volume_status" else current_ph
-        if current > 0:
+        value = current.get(var, 0.0)
+        if value > 0:
             return delta < 0
-        if current < 0:
+        if value < 0:
             return delta > 0
     return False
 
@@ -836,8 +836,13 @@ def natural_recovery_directive(
     profile: PatientPhysiologicalProfile,
     treatment_effectiveness: float = 1.0,
     time_scale: float = 1.0,
+    current_volume: float = 0.0,
 ) -> StateChangeDirective:
     """Compute small baseline recovery independent of treatment.
+
+    The volume term moves ``current_volume`` toward 0 from either side and
+    stops at 0 (Issue #4545): a dehydrated patient is rehydrated, an overloaded
+    one loses the excess.
 
     ``time_scale`` (``course_time_scale``, Issue #3931) multiplies the course-speed axes (inflammation,
     volume and the symptom axes); the marrow recovery of the anemia axis is not scaled.
@@ -870,13 +875,16 @@ def natural_recovery_directive(
     if day >= ANEMIA_RECOVERY_STEADY_MIN_DAY:
         anemia_recovery = ANEMIA_RECOVERY_STEADY_RATE * severity_scale  # steady-state production
 
+    volume_rate = VOLUME_RECOVERY_RATE_PER_UNIT_SEVERITY * severity_scale * time_scale
+    volume_recovery = -math.copysign(min(volume_rate, abs(current_volume)), current_volume)
+
     effectiveness = min(1.0, max(0.0, treatment_effectiveness))
     symptom_scale = SYMPTOM_AXIS_SPONTANEOUS_FRACTION + (1.0 - SYMPTOM_AXIS_SPONTANEOUS_FRACTION) * effectiveness
     return StateChangeDirective(
         source="natural_recovery",
         changes={
             "inflammation_level": -base * time_scale,
-            "volume_status": -VOLUME_RECOVERY_RATE_PER_UNIT_SEVERITY * severity_scale * time_scale,  # toward 0
+            "volume_status": volume_recovery,  # toward 0, not past it
             "anemia_level": -anemia_recovery,  # bone marrow erythropoiesis
             **{axis: -rate * symptom_scale * time_scale for axis, rate in SYMPTOM_AXIS_DAILY_RECOVERY.items()},
         },

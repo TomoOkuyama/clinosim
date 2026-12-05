@@ -515,6 +515,7 @@ def _advance_state(stay: _Stay, run: _Run, day: int) -> PhysiologicalState | Non
         effectiveness,
         current_volume=run.state.volume_status,
         current_ph=run.state.ph_status,
+        current_glucose=run.state.glucose_status,
     )
 
     # Phase 2: Natural recovery (small baseline healing)
@@ -525,6 +526,7 @@ def _advance_state(stay: _Stay, run: _Run, day: int) -> PhysiologicalState | Non
         patient.physiological_profile,
         treatment_effectiveness=effectiveness,
         time_scale=time_scale,
+        current_volume=run.state.volume_status,
     )
     for var, delta in nat_directive.changes.items():
         directive.changes[var] = directive.changes.get(var, 0.0) + delta

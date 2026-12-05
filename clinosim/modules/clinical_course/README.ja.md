@@ -56,8 +56,8 @@ from clinosim.modules.clinical_course.engine import (
     course_time_scale,               # (disease_id, severity) -> float — 疾患・重症度別に較正した経過速度 (Issue #3931)
     evaluate_complications,          # (day, state, patient, complications, active_complications, rng, severity="moderate", context=None) -> list[dict]
     compute_diagnosis_effectiveness, # (working_diagnosis, ground_truth_disease, diagnosis_confidence, day, diagnostic_difficulty=0.3) -> float
-    apply_diagnosis_modifier,        # (directive, effectiveness, current_volume=0.0, current_ph=0.0) -> StateChangeDirective
-    natural_recovery_directive,      # (day, disease_id, severity, profile, treatment_effectiveness=1.0, time_scale=1.0) -> StateChangeDirective
+    apply_diagnosis_modifier,        # (directive, effectiveness, current_volume=0.0, current_ph=0.0, current_glucose=0.0) -> StateChangeDirective — 0 に向かうのが改善の変数はそれ自身の現在値で判定 (Issue #4545)
+    natural_recovery_directive,      # (day, disease_id, severity, profile, treatment_effectiveness=1.0, time_scale=1.0, current_volume=0.0) -> StateChangeDirective — 体液量の項は current_volume を両側から 0 へ戻し、0 を越えない (Issue #4545)
     validate_complication_risk_factors,  # (disease_id, complications, *, source="") -> None — ファイルとキーのパスを示す語彙の fail-loud check
     is_supported_risk_condition,     # (condition) -> bool — 評価される名前 (未知でも planned でもない)
     RISK_FACTOR_PREDICATES,          # PredicateRegistry — 解決順に並べた risk factor 語彙 (Issue #4488)

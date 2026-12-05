@@ -132,6 +132,12 @@ from clinosim.modules.physiology.engine import (
   term of the pH coupling reads `lactate_perfusion_deficit`, the deficit
   the lactate reads, and is a level: a floor on `ph_status` instead of a
   load added at every call (renal acid retention still accumulates).
+- **Dehydration sodium is a level (Issue #4545)**: the coupling that
+  concentrates sodium in dehydration (`volume_status` below
+  `HYPERNATREMIA_THRESHOLD`) holds its shift in
+  `PhysiologicalState.dehydration_sodium_shift` and follows the current
+  deficit, like the pre-renal loss; it is no longer added again at every
+  call, and it goes as the patient is rehydrated.
 - **Per-order lab RNG isolation (AD-59)**: `derive_lab_values` is
   called with a per-order sub-RNG (via `clinosim/seeding.py`
   helpers `panel_specimen_seed` / `individual_lab_seed`), NOT the
