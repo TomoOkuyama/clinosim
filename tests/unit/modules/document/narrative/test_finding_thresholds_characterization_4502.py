@@ -104,7 +104,8 @@ def test_progress_period_state_child_temperature_and_spo2_use_adult_limits() -> 
 # --- exit band (hysteresis of the course statements) ---
 
 _EXIT_GRID = [
-    ("temperature_celsius", "high", [37.6, 37.7, 37.8, 37.9, 38.0], None, 38.0, 0.3),
+    # Issue #4559: the fever's exit margin is 0.5 (exit 37.5 °C).
+    ("temperature_celsius", "high", [37.4, 37.5, 37.6, 37.7, 37.9, 38.0], None, 38.0, 0.5),
     ("heart_rate", "high", [94, 95, 96, 100, 101], 60, 100, 5),
     ("heart_rate", "low", [59, 60, 64, 65, 66], 60, 100, 5),
     ("respiratory_rate", "high", [17, 18, 19, 20, 21], 12, 20, 2),
@@ -220,13 +221,15 @@ def test_subjective_fever_resolving(prev: float, t: float, resolving: bool) -> N
     assert ("Fever trending down" in text) is resolving
 
 
-@pytest.mark.parametrize("s, desat", [(91, True), (92, False)])
+# Issue #4559: the Subjective judges SpO2 by the low_spo2 finding (below 94 %),
+# recovered above its exit threshold (95 %), as the course item does.
+@pytest.mark.parametrize("s, desat", [(93, True), (94, False)])
 def test_subjective_spo2_desaturation(s: float, desat: bool) -> None:
     text = _subjective([_v(1, 8, spo2=97), _v(2, 8, spo2=s)])
     assert (f"SpO2 {s:.0f}%" in text) is desat
 
 
-@pytest.mark.parametrize("s, recovering", [(93, False), (94, True)])
+@pytest.mark.parametrize("s, recovering", [(95, False), (96, True)])
 def test_subjective_spo2_recovering(s: float, recovering: bool) -> None:
     text = _subjective([_v(1, 8, spo2=91), _v(2, 8, spo2=s)])
     assert ("SpO2 recovering" in text) is recovering
@@ -293,9 +296,10 @@ def test_outpatient_fever(t: float, items: int) -> None:
 
 
 def test_outpatient_hypoxemia() -> None:
-    assert _visit_items(None, 95) == []
-    mild, severe = _visit_items(None, 94), _visit_items(None, 89)
+    # Issue #4559: hypoxemia is the low_spo2 finding (below 94 %).
+    assert _visit_items(None, 94) == []
+    mild, severe = _visit_items(None, 93), _visit_items(None, 89)
     assert len(mild) == 1 and len(severe) == 1
     # 90 is still the mild wording; 89 is the severe one.
-    assert _visit_items(None, 90)[0][0].replace("90", "94") == mild[0][0]
+    assert _visit_items(None, 90)[0][0].replace("90", "93") == mild[0][0]
     assert severe[0][0].replace("89", "94") != mild[0][0]

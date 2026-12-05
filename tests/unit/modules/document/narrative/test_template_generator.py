@@ -958,7 +958,8 @@ def test_inpatient_progress_subjective_trend_detection_1327() -> None:
     # SpO2 recovery trend
     vitals2 = [
         SimpleNamespace(timestamp="2026-07-01T09:00:00", temperature_celsius=36.8, spo2=89.0, day=None),
-        SimpleNamespace(timestamp="2026-07-02T09:00:00", temperature_celsius=36.8, spo2=95.0, day=None),
+        # Issue #4559: recovered above the low_spo2 exit threshold (95 %).
+        SimpleNamespace(timestamp="2026-07-02T09:00:00", temperature_celsius=36.8, spo2=96.0, day=None),
     ]
     ctx_day2b = _make_ctx(target_lang="ja", locale="jp", day_index=1, los_days=5)
     ctx_day2b.vitals = vitals2

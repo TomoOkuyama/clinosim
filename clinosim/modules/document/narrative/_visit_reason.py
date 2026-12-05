@@ -896,7 +896,8 @@ def vital_findings(
         else:
             variant = "default"
         _add(data.vital_findings.tachycardia[variant], hr=int(round(hr)))  # type: ignore[index]
-    if spo2 is not None and has_finding("hypoxemia", spo2):
+    # Issue #4559: hypoxemia is the low SpO2 of every other reader.
+    if spo2 is not None and has_finding("low_spo2", spo2):
         table = (
             data.vital_findings.hypoxemia_severe
             if has_finding("severe_hypoxemia", spo2)

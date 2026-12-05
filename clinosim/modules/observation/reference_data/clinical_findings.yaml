@@ -22,11 +22,11 @@
 #               relative to the threshold it uses for the patient (a child's
 #               band, a COPD patient's own SpO2 target).
 #
-# Several findings judge the same vital at different cut-offs. Where two of
-# them look like one clinical finding (fever 38.0 against an unresolved fever
-# of 37.5; SpO2 94 / 92 / 95), each reader keeps the number it used before this
-# table existed; aligning them is a behavior change outside this table's
-# introduction.
+# One clinical statement has one finding (Issue #4559): every reader of a note
+# that says a fever is present or gone, or that an SpO2 is low or recovered,
+# reads the same finding and its exit threshold. The progress note's
+# Subjective, its exam and course items, the ROS pertinent negative and the
+# outpatient Assessment therefore never judge one reading differently.
 
 metadata:
   kind: reference
@@ -35,29 +35,28 @@ metadata:
 
 findings:
   # Fever at or above 38.0 °C, the fever definition used across the pediatric
-  # and adult vital ranges (pediatric_reference_ranges.yaml) and the CDC / IDSA
-  # clinical definition of fever (100.4 °F). Read by the progress-note exam
-  # and Subjective, the printed extremes, the nursing shift note, the
-  # outpatient SOAP Assessment and the vitals generator's "febrile" note. The
-  # exit margin (37.7 °C) is a clinosim modelling choice (about half of the
-  # course item's ``min_change``); no clinical source gives such a number and
-  # none was verified.
+  # and adult vital ranges (pediatric_reference_ranges.yaml) and the CDC
+  # definition of fever: "a measured temperature of 100.4°F [38°C] or greater"
+  # (CDC, Definitions of Signs, Symptoms, and Conditions of Ill Travelers,
+  # https://www.cdc.gov/quarantine/maritime/definitions-signs-symptoms-conditions-ill-travelers.html,
+  # read 2026-12-05). Read by the progress-note exam and Subjective, the
+  # printed extremes, the nursing shift note, the outpatient SOAP Assessment
+  # and the vitals generator's "febrile" note.
+  # Exit threshold 37.5 °C (margin 0.5): a fever is left only below 37.5 °C,
+  # in the progress note's course item (below it, "improved" / "resolved"; from
+  # 37.5 to 38.0, borderline, no course stated) and its Subjective ("fever
+  # trending down" once the period's maximum is below it), and the first
+  # reading of an encounter at or above it denies a "no fever" pertinent
+  # negative (Issue #3558). Issue #4559 made these one value; the CDC page
+  # gives no temperature for a resolved fever, so the most conservative of the
+  # two values in use before (37.5, against 37.7) was kept. No source was read
+  # for it.
   fever:
     vital: temperature_celsius
     side: high
     threshold: 38.0
     inclusive: true
-    exit_margin: 0.3
-  # A previous-period fever counts as resolving once the period's maximum is
-  # below 37.5 °C (progress-note Subjective), and the first reading of an
-  # encounter at or above it denies a "no fever" pertinent negative (Issue
-  # #3558). No source was recorded for 37.5; it is not the fever threshold
-  # above.
-  fever_unresolved:
-    vital: temperature_celsius
-    side: high
-    threshold: 37.5
-    inclusive: true
+    exit_margin: 0.5
   # Hypothermia: "an unintentional fall in core body temperature below 35 °C"
   # (Epstein E, Anna K. Accidental hypothermia. BMJ 2006;332:706-9). The record
   # does not say which site a temperature was taken at, so this is the
@@ -108,28 +107,24 @@ findings:
     child_edge: critical_low
     exit_margin: 5
   # SpO2 below 94 %: below the BTS 2017 target range of 94-98 % for adults not
-  # at risk of hypercapnia (O'Driscoll BR et al., Thorax 2017;72:i1-i90).
-  # Progress-note exam and course, printed extremes, nursing desaturation.
+  # at risk of hypercapnia (O'Driscoll BR et al., Thorax 2017;72:i1-i90;
+  # recorded by Issue #4502, the guideline text was not re-read for Issue
+  # #4559). One low SpO2 for every reader of a note (Issue #4559): the
+  # progress-note exam, course item and Subjective (a period minimum below it
+  # is a desaturation, recovered above the exit threshold), the printed extremes,
+  # the nursing desaturation item and the outpatient SOAP Assessment
+  # ("hypoxemia"). A patient with a lower own target (progress_exam.yaml
+  # limit_overrides, COPD 88 %) is judged by that floor and the same margin.
+  # Before Issue #4559 the Subjective used 92 % (the vitals generator's
+  # oxygen-start trigger) and the outpatient Assessment 95 % (no source).
   # Exit margin: clinosim modelling choice, unverified.
   low_spo2:
     vital: spo2
     side: low
     threshold: 94
     exit_margin: 1
-  # SpO2 desaturation of the progress-note Subjective: a period minimum below
-  # 92 % (the oxygen-start trigger of the vitals generator), recovered when the
-  # minimum is back at 94 % or more (``exit_threshold``).
-  spo2_desaturation:
-    vital: spo2
-    side: low
-    threshold: 92
-    exit_margin: 2
-  # Hypoxemia and severe hypoxemia of the outpatient SOAP Assessment (below
-  # 95 % / 90 %). No source was recorded for these two numbers.
-  hypoxemia:
-    vital: spo2
-    side: low
-    threshold: 95
+  # Severe hypoxemia of the outpatient SOAP Assessment (below 90 %), a grade of
+  # the low SpO2 above. No source was recorded for this number.
   severe_hypoxemia:
     vital: spo2
     side: low

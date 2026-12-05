@@ -123,11 +123,19 @@ def compose_progress_subjective_from_state(ctx: NarrativeContext) -> str:
 
     states = finding_states(ctx, picks, prev) if picks else {}
     # Issue #4502: the cut-offs are the named findings of clinical_findings.yaml.
-    from clinosim.modules.observation.findings import exit_threshold, finding_threshold, has_finding
+    # Issue #4559: one low SpO2 and one fever exit for the Subjective and the
+    # course item (a patient's own SpO2 floor keeps the finding's margin): a
+    # value within the exit margin is not yet recovered (``in_exit_band``).
+    from clinosim.modules.observation.findings import (
+        clinical_finding,
+        exit_threshold,
+        finding_threshold,
+        has_finding,
+    )
 
     spo2_floor = spo2_low_override(ctx)
-    spo2_below = finding_threshold("spo2_desaturation") if spo2_floor is None else spo2_floor
-    spo2_recovered = exit_threshold("spo2_desaturation") if spo2_floor is None else spo2_floor
+    spo2_below = finding_threshold("low_spo2") if spo2_floor is None else spo2_floor
+    spo2_recovered = spo2_below + (clinical_finding("low_spo2").exit_margin or 0)
 
     if tmax is not None and has_finding("fever", tmax):
         now_t = tmax if cur_t is None else cur_t
@@ -158,7 +166,7 @@ def compose_progress_subjective_from_state(ctx: NarrativeContext) -> str:
         prev_tmax is not None
         and has_finding("fever", prev_tmax)
         and tmax is not None
-        and not has_finding("fever_unresolved", tmax)
+        and tmax < exit_threshold("fever")
     ):
         parts.append(t("progress.fever_resolving", lang, pt=prev_tmax, t=tmax))
         abnormal_added = True
@@ -176,7 +184,7 @@ def compose_progress_subjective_from_state(ctx: NarrativeContext) -> str:
             )
             parts.append(t(key, lang, s=now_s, peak=peak))
         abnormal_added = True
-    elif prev_spo2 is not None and prev_spo2 < spo2_below and spo2_min is not None and spo2_min >= spo2_recovered:
+    elif prev_spo2 is not None and prev_spo2 < spo2_below and spo2_min is not None and spo2_min > spo2_recovered:
         parts.append(t("progress.spo2_recovering", lang, ps=prev_spo2, s=spo2_min))
         abnormal_added = True
 

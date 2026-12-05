@@ -20,10 +20,10 @@ from clinosim.modules.observation.pediatric_ranges import pediatric_vital_range
 pytestmark = pytest.mark.unit
 
 # name: (vital, side, threshold, inclusive, child_edge, exit_margin) — the
-# values each reader used before the move.
+# values each reader used before the move; Issue #4559 made one finding per
+# statement (fever exit 37.5 °C; one low SpO2 at 94 %).
 _TABLE = {
-    "fever": ("temperature_celsius", "high", 38.0, True, "none", 0.3),
-    "fever_unresolved": ("temperature_celsius", "high", 37.5, True, "none", None),
+    "fever": ("temperature_celsius", "high", 38.0, True, "none", 0.5),
     "hypothermia": ("temperature_celsius", "low", 35.0, False, "none", None),
     "tachycardia": ("heart_rate", "high", 100, False, "normal", 5),
     "bradycardia": ("heart_rate", "low", 60, False, "normal", 5),
@@ -31,8 +31,6 @@ _TABLE = {
     "bradypnea": ("respiratory_rate", "low", 12, False, "normal", 2),
     "hypotension": ("systolic_bp", "low", 90, False, "critical_low", 5),
     "low_spo2": ("spo2", "low", 94, False, "none", 1),
-    "spo2_desaturation": ("spo2", "low", 92, False, "none", 2),
-    "hypoxemia": ("spo2", "low", 95, False, "none", None),
     "severe_hypoxemia": ("spo2", "low", 90, False, "none", None),
     "notable_pain": ("pain_score", "high", 3, False, "none", None),
 }
@@ -53,13 +51,10 @@ def test_unknown_finding_is_an_error() -> None:
     "name, cases",
     [
         ("fever", {37.9: False, 38.0: True}),
-        ("fever_unresolved", {37.4: False, 37.5: True}),
         ("hypothermia", {34.9: True, 35.0: False}),
         ("tachycardia", {100: False, 101: True}),
         ("bradycardia", {59: True, 60: False}),
         ("low_spo2", {93: True, 94: False}),
-        ("spo2_desaturation", {91: True, 92: False}),
-        ("hypoxemia", {94: True, 95: False}),
         ("severe_hypoxemia", {89: True, 90: False}),
         ("notable_pain", {3: False, 4: True}),
     ],
@@ -96,11 +91,12 @@ def test_child_low_bound() -> None:
 
 
 def test_exit_threshold() -> None:
-    assert exit_threshold("spo2_desaturation") == 94
+    assert exit_threshold("fever") == 37.5
+    assert exit_threshold("low_spo2") == 95
     assert exit_threshold("tachycardia") == 95
     assert exit_threshold("bradycardia") == 65
     with pytest.raises(ValueError, match="no exit margin"):
-        exit_threshold("hypoxemia")
+        exit_threshold("severe_hypoxemia")
 
 
 def test_model_rejects_a_child_rule_that_cannot_apply() -> None:
