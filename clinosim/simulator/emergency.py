@@ -1123,6 +1123,25 @@ def _ed_imaging_orders(
     return orders
 
 
+def _ed_order_of_same_drug(drug_name: str, orders: Sequence[Order]) -> Order | None:
+    """The medication order of ``orders`` (the visit's orders so far) that gives
+    the drug of ``drug_name``, or None (Issue #4571; spec principle 2, one order
+    per drug). The drug identity is :func:`clinosim.codes.drugs.same_drug`, the
+    key the record invariant ``medication.ingredient_running_twice`` compares;
+    the route does not matter (the JP low back pain order set lists IV and oral
+    acetaminophen 1000 mg). Draws nothing."""
+    from clinosim.codes.drugs import same_drug
+
+    return next(
+        (
+            o
+            for o in orders
+            if o.order_type == OrderType.MEDICATION and o.display_name and same_drug(str(o.display_name), drug_name)
+        ),
+        None,
+    )
+
+
 def _ed_treatment_orders(
     patient: PatientProfile,
     protocol: dict | None,
@@ -1136,7 +1155,10 @@ def _ed_treatment_orders(
     """The treatment orders of an ED visit: one probability and one order-time draw per item on the visit ``rng``.
 
     A drug already ordered in the visit is one ordered by this step (the lab
-    and imaging steps order no drug).
+    and imaging steps order no drug). Issue #4571: an item of a drug the visit
+    has already ordered is not placed; the earlier order is given once and
+    states it in a note. Its order time is still drawn, so the later orders
+    keep their times.
     """
     from clinosim.modules import drug_safety
 
@@ -1194,6 +1216,28 @@ def _ed_treatment_orders(
                 same_drug_reorder=True,
             ):
                 continue
+        _ordered_at = place_in_window(
+            visit_time
+            + timedelta(minutes=int(rng.normal(ED_TREATMENT_ORDER_OFFSET_MEAN_MIN, ED_TREATMENT_ORDER_OFFSET_STD_MIN))),
+            EncounterWindow(visit_time),
+        )
+        if _order_type == OrderType.MEDICATION:
+            # Issue #4571: one order of a drug per visit (the JP IV acetaminophen
+            # that replaces ketorolac and the order set's oral acetaminophen were
+            # both given at once, 2000 mg). The earlier order is given and says
+            # so; the time drawn above keeps the stream of the later items.
+            _earlier = _ed_order_of_same_drug(_tx_name, orders)
+            if _earlier is not None:
+                _lang = lang_for(country)
+                _note = t(
+                    "order_intent.ed_one_order_per_drug",
+                    _lang,
+                    drug=localize_drug_name(str(_earlier.display_name), _lang),
+                )
+                if all(n.get("text") != _note for n in _earlier.notes):
+                    _earlier.notes.append({"text": _note})
+                count("ed.treatment.same_drug_not_placed")
+                continue
         orders.append(
             Order(
                 order_id=f"ORD-{encounter.encounter_id}-ED-T{i}",
@@ -1217,13 +1261,7 @@ def _ed_treatment_orders(
                     if tx.get("intent")
                     else localize_free_text(_tx_name, "ja"),
                 ),
-                ordered_datetime=place_in_window(
-                    visit_time
-                    + timedelta(
-                        minutes=int(rng.normal(ED_TREATMENT_ORDER_OFFSET_MEAN_MIN, ED_TREATMENT_ORDER_OFFSET_STD_MIN))
-                    ),
-                    EncounterWindow(visit_time),
-                ),
+                ordered_datetime=_ordered_at,
                 ordered_by=encounter.attending_physician_id,
                 status=OrderStatus.PLACED,
             )

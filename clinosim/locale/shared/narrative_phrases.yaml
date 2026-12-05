@@ -3978,6 +3978,11 @@ order_intent:
   home_med_renal_label_dose:
     ja: " [添付文書の腎機能 (CCr {crcl} mL/分) の基準による用量。在宅での用量は {home}]"
     en: " [label dose for creatinine clearance {crcl} mL/min; home dose {home}]"
+  # Issue #4571: an ED visit gives a drug once; a second treatment item of the
+  # drug is not placed and the order given states it.
+  ed_one_order_per_drug:
+    ja: "本受診での{drug} は 1 回のみとし、同じ薬剤の 2 つ目のオーダーは出さない"
+    en: "One dose of {drug} in this visit; no second order of the drug written"
   # Issue #3638: an antibiotic dosed for the creatinine clearance.
   dose_adjusted_crcl:
     ja: " [腎機能 (CCr {crcl} mL/分) に応じて用量・投与間隔を調整]"
