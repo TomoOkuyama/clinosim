@@ -3061,7 +3061,7 @@
 <td><code>tests/unit/modules/order/test_doses_end_at_stop_marker_4015.py</code></td>
 </tr>
 <tr>
-<td>継続する在宅薬と、同じ薬剤・同じ投与経路区分(<code>route_class</code>。定量吸入器とネブライザーはどちらも吸入)の入院時オーダーは両方を発注せず、次の順で一方を続ける。定時のオーダーは、在宅薬・入院時のどちらであっても頓用(PRN)のオーダーに優先する(定時の投与が頓用の用途を賄い、二つ目のオーダーは 1 日量を増やすだけである)。定時同士、頓用同士では入院時オーダー(現在の治療方針)を続ける。残したオーダーは、どのオーダーの代わりかを注記に書き(「持参薬のアセトアミノフェン 500mg から本オーダーに切り替え」、定時の在宅薬を残すときは「持参薬のアセトアミノフェン 500mg を定時で継続し、別の頓用指示は出さない」)、もう一方は発注しない。在宅薬は在宅薬リストと退院処方に残る。入院時の薬剤安全ゲートの後に適用するので、どちらのオーダーもゲートを通ったものである。単回投与と別経路のオーダーは何も置き換えない。乱数は引かない(Issue #4041)。</td>
+<td>継続する在宅薬と、同じ薬剤・同じ投与経路区分(<code>route_class</code>。定量吸入器とネブライザーはどちらも吸入)の入院時オーダーは両方を発注せず、次の順で一方を続ける。定時のオーダーは、在宅薬・入院時のどちらであっても頓用(PRN)のオーダーに優先する(定時の投与が頓用の用途を賄い、二つ目のオーダーは 1 日量を増やすだけである)。定時同士、頓用同士では入院時オーダー(現在の治療方針)を続ける。残したオーダーは、どのオーダーの代わりかを注記に書き(「持参薬のアセトアミノフェン 500mg から本オーダーに切り替え」、定時の在宅薬を残すときは「持参薬のアセトアミノフェン 500mg を定時で継続し、別の頓用指示は出さない」)、もう一方は発注しない。在宅薬は在宅薬リストと退院処方に残る。入院時の薬剤安全ゲートの後に適用するので、どちらのオーダーもゲートを通ったものである。単回投与は何も置き換えない(同じ薬剤で別の投与経路区分のオーダーはこの表の Issue #4567 の行)。乱数は引かない(Issue #4041)。</td>
 <td><code>simulator/medication_pipeline.py::reconcile_home_and_admission_orders</code>(順位は <code>_runs_instead</code>、<code>modules/order/supersede.py::is_as_needed</code>。<code>simulator/inpatient.py</code> から呼ぶ)。注記の文言は <code>locale/shared/narrative_phrases.yaml</code> の <code>order_intent.replaces_home_medication</code>、<code>order_intent.home_medication_covers_as_needed</code></td>
 <td><code>tests/unit/modules/order/test_one_running_order_per_ingredient_4041.py</code></td>
 </tr>
