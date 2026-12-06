@@ -11,7 +11,7 @@ import pytest
 
 pytestmark = pytest.mark.unit
 
-_ROOT = Path(__file__).resolve().parents[2]
+_ROOT = Path(__file__).resolve().parents[3]
 _spec = importlib.util.spec_from_file_location("fhir_document_bundle", _ROOT / "scripts" / "fhir_document_bundle.py")
 assert _spec and _spec.loader
 fdb = importlib.util.module_from_spec(_spec)

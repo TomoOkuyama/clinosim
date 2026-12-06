@@ -13,7 +13,7 @@ from pathlib import Path
 
 import pytest
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[3]
 PIN_FILE = ROOT / ".github" / "jp-validator-pins.env"
 VALIDATE_SH = ROOT / "scripts" / "validate_jp.sh"
 PIN_SH = ROOT / "scripts" / "pin_jp_validator.sh"
