@@ -92,7 +92,7 @@ def test_take_home_medication_request_states_the_amount(
 
 def _items(country: str, age: int, condition: str = "viral_uri") -> dict[str, str]:
     import clinosim.modules.encounter.protocol as protocol_mod
-    from tests.unit.test_ed_discharge_prescriptions_2155 import _all_certain, _visit
+    from tests.unit.modules.encounter.test_ed_discharge_prescriptions_2155 import _all_certain, _visit
 
     cond = _all_certain(condition)
     mp = pytest.MonkeyPatch()
