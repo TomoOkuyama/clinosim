@@ -183,7 +183,7 @@ pytest tests/e2e -k identity_jp -q       # JP locale end-to-end
 
 個別ファイル:
 
-- [`tests/unit/test_identity.py`](../../../tests/unit/test_identity.py)
+- [`tests/unit/modules/identity/test_identity.py`](../../../tests/unit/modules/identity/test_identity.py)
   — provider dispatch、`assign_identities` の冪等性 + 決定論、
   番号生成の check digit 検証。
 - [`tests/e2e/test_identity_jp.py`](../../../tests/e2e/test_identity_jp.py)

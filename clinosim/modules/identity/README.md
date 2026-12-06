@@ -194,7 +194,7 @@ pytest tests/e2e -k identity_jp -q       # JP-locale end-to-end
 
 Individual files:
 
-- [`tests/unit/test_identity.py`](../../../tests/unit/test_identity.py)
+- [`tests/unit/modules/identity/test_identity.py`](../../../tests/unit/modules/identity/test_identity.py)
   — provider dispatch, `assign_identities` idempotency + determinism,
   number-generator check-digit verification.
 - [`tests/e2e/test_identity_jp.py`](../../../tests/e2e/test_identity_jp.py)
