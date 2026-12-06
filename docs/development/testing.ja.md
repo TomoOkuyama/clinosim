@@ -81,6 +81,27 @@ python -m tests.invariants --examples 3     # 合計が増えたときに件数�
 
 CI は `ci.yml` の `invariants` ジョブで、全 pull request と push に対して `pytest tests/invariants` を実行します。unit / integration の shard と並列で動き (runner 1 台で約 3 分)、`CI result` ジョブの `needs` に含まれるため、合計を増やす pull request は merge できません。`nightly.yml` の `invariants` ジョブは同じコマンドを毎日実行しており、merge 後のツリーでの結果を比較できるよう残しています。
 
+### ルールが発火しないのはなぜか (`clinosim simulate --decision-log`)
+
+fired counter は経路が実行全体で何回動いたかを示し、構造化ログは実行が今何をしているかを示します。ある患者で 1 つのルールが働かなかった理由は、どちらにも出ません。患者単位の判断ログがそれに答えます (Issue #4594): 判断に至ったルールが、患者・受診・入院日・発火したか・その理由を記録します。既定は無効で、生成物を一切変えません。乱数を消費せず、シミュレーションのコードは読まず、ファイル名は `decisions.log` なので `run_corpus.py compare` も `scripts/reproduce.sh` のハッシュ (`*.json` と `*.ndjson` すべて) も対象にしません。
+
+```bash
+clinosim simulate -p 200 -s 42 --country US -o out --decision-log                       # すべてのルール
+clinosim simulate -p 200 -s 42 --country US -o out --decision-log discharge.criterion   # 絞り込み
+python -m tests.refactor_corpus.run_corpus corpus --country US --out out --counters c.json --decision-log  # シナリオごとに decisions.log
+```
+
+1 行 1 JSON オブジェクト: `rule`、`patient_id`、`encounter_id`、`day`、`fired`、`reason` とルール固有のフィールド。ルール名は fired counter と同じ名前空間です (`complication.hold.hold_anticoagulation` は counter `complication.stop_markers.hold_anticoagulation` と対応)。最初のルール群: `drug_safety.gate` (オーダーの薬剤安全性判定)、`complication.hold.<stop action>` (合併症の停止マーカー)、`discharge.criterion.<name>` (早期退院を止める、または在院上限で留める最初の退院基準)、`discharge.hold.aki` / `discharge.hold.protocol` / `discharge.hold.renal` (退院処方の保留)。ルールを足すには、判定がすでに計算されている箇所で、手元の値だけを渡して `clinosim.decision_log.decision(...)` を呼びます。
+
+実例、シナリオ `bleed_stops_warfarin` (3 日目の消化管出血が抗凝固薬を保留する): 出血は何かを保留したか、ヘパリンのオーダーが薬剤安全性ゲートを通ったのはなぜか。
+
+```bash
+jq -c 'select(.rule | startswith("complication.hold"))' out/bleed_stops_warfarin/decisions.log
+jq -c 'select(.rule == "drug_safety.gate" and .fired == false) | {candidate, encounter_id}' out/bleed_stops_warfarin/decisions.log
+```
+
+`reason` を持つ `fired: false` の行が「なぜ発火しないか」の答えです。`complication.hold.<action>` では `no_running_order_of_the_action_classes` です。
+
 ### リファクタリングの検証 (`scripts/refactor-diff.sh`)
 
 リファクタリングは出力を一切変えてはならず、その証明は移したコードが実際に

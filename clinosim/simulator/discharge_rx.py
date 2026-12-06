@@ -26,7 +26,7 @@ from typing import Any
 
 import numpy as np
 
-from clinosim import determinism
+from clinosim import decision_log, determinism
 from clinosim.codes.drugs import drug_classes, drug_display, drug_key
 from clinosim.fired_counters import count
 from clinosim.locale.i18n import t
@@ -247,8 +247,24 @@ def _aki_hold(state: _DischargeDraft, drug_name: str, drug_name_ja: str) -> bool
     elif state.aki_active and holds_for_aki(drug_name):
         reason = aki_response_rules().reason
     else:
+        decision_log.decision(
+            "discharge.hold.aki",
+            patient_id=state.patient.patient_id,
+            encounter_id=state.encounter_id,
+            fired=False,
+            reason="no_aki_or_lactate_hold_for_the_drug",
+            drug=drug_name,
+        )
         return False
     count("discharge.hold.aki")
+    decision_log.decision(
+        "discharge.hold.aki",
+        patient_id=state.patient.patient_id,
+        encounter_id=state.encounter_id,
+        fired=True,
+        reason=reason,
+        drug=drug_name,
+    )
     _record_hold(
         state,
         encounter_id=state.encounter_id,
@@ -268,8 +284,24 @@ def _protocol_hold(state: _DischargeDraft, drug_name: str, drug_name_ja: str) ->
     it, the home medications included (Issue #4221); the reason names the
     protocol (Issue #3992)."""
     if not (state.protocol_held and drug_key(drug_name) in state.protocol_held):
+        decision_log.decision(
+            "discharge.hold.protocol",
+            patient_id=state.patient.patient_id,
+            encounter_id=state.encounter_id,
+            fired=False,
+            reason="not_a_protocol_discharge_hold",
+            drug=drug_name,
+        )
         return False
     count("discharge.hold.protocol")
+    decision_log.decision(
+        "discharge.hold.protocol",
+        patient_id=state.patient.patient_id,
+        encounter_id=state.encounter_id,
+        fired=True,
+        reason=state.disease_id,
+        drug=drug_name,
+    )
     _record_hold(
         state,
         encounter_id=state.encounter_id,
@@ -503,6 +535,14 @@ def _append_item(state: _DischargeDraft, drug_spec: dict, chronic_continuation: 
         # (matches inpatient medication_pipeline._log_disease_medication_hold
         # semantic — discharge Rx side).
         count("discharge.hold.renal")
+        decision_log.decision(
+            "discharge.hold.renal",
+            patient_id=state.patient.patient_id,
+            encounter_id=state.encounter_id,
+            fired=True,
+            reason="renal_list",
+            drug=drug_name,
+        )
         _record_hold(
             state,
             encounter_id=state.encounter_id,

@@ -82,6 +82,27 @@ python -m tests.invariants --examples 3     # counts with examples when a total 
 
 CI runs `pytest tests/invariants` on every pull request and push in the `invariants` job of `ci.yml`, in parallel with the unit and integration shards (about 3 minutes of one runner). The job is in the `needs` list of the `CI result` job, so a pull request that raises a total does not merge. The `invariants` job of `nightly.yml` runs the same command daily and is kept, so a run on the merged tree stays comparable.
 
+### Why did my rule not fire? (`clinosim simulate --decision-log`)
+
+The fired counters say how often a path ran in a whole run; the structured log says what the run is doing. Neither says why one rule did not act for one patient. The per-patient decision log does (Issue #4594): a rule that has reached its verdict records it, with the patient, the encounter, the hospital day, whether it fired and why. It is off by default and changes nothing that is generated: it draws no random number, no simulation code reads it, and the file is named `decisions.log` so that `run_corpus.py compare` and the hash of `scripts/reproduce.sh` (every `*.json` and `*.ndjson`) leave it out.
+
+```bash
+clinosim simulate -p 200 -s 42 --country US -o out --decision-log                       # every rule
+clinosim simulate -p 200 -s 42 --country US -o out --decision-log discharge.criterion   # a targeted run
+python -m tests.refactor_corpus.run_corpus corpus --country US --out out --counters c.json --decision-log  # one decisions.log per scenario
+```
+
+One JSON object per line: `rule`, `patient_id`, `encounter_id`, `day`, `fired`, `reason`, and the fields of the rule. A rule is named in the namespace of the fired counters (`complication.hold.hold_anticoagulation` pairs with the counter `complication.stop_markers.hold_anticoagulation`). The first set of rules: `drug_safety.gate` (the drug-safety verdict of an order), `complication.hold.<stop action>` (the stop markers of a complication), `discharge.criterion.<name>` (the first discharge criterion that blocks an early release or keeps the patient at the stay ceiling) and `discharge.hold.aki` / `discharge.hold.protocol` / `discharge.hold.renal` (discharge prescription holds). To add a rule, call `clinosim.decision_log.decision(...)` where the verdict is already computed, passing values already in hand.
+
+Worked example, the scenario `bleed_stops_warfarin` (a GI bleed on day 3 holds the anticoagulants): did the bleed hold anything, and why did a heparin order pass the drug-safety gate?
+
+```bash
+jq -c 'select(.rule | startswith("complication.hold"))' out/bleed_stops_warfarin/decisions.log
+jq -c 'select(.rule == "drug_safety.gate" and .fired == false) | {candidate, encounter_id}' out/bleed_stops_warfarin/decisions.log
+```
+
+A `fired: false` line with a `reason` is the answer to "why not": for `complication.hold.<action>` it is `no_running_order_of_the_action_classes`.
+
 ### Refactoring proof (`scripts/refactor-diff.sh`)
 
 A refactoring must not change any output, and it is proven only on a run in

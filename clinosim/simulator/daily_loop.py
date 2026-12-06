@@ -20,7 +20,7 @@ from typing import Any
 
 import numpy as np
 
-from clinosim import determinism
+from clinosim import decision_log, determinism
 from clinosim.codes.drugs import drug_classes, protocol_drug_name, same_drug
 from clinosim.countries import country_code
 from clinosim.fired_counters import count, count_each
@@ -39,7 +39,12 @@ from clinosim.modules.clinical_course.complication_handlers.context import (
 )
 from clinosim.modules.clinical_course.complication_risk_conditions import ComplicationContext, in_drug_class
 from clinosim.modules.clinical_course.complications import build_complication, complication_names
-from clinosim.modules.clinical_course.discharge_criteria import DISCHARGE_CRITERIA, DischargeInputs
+from clinosim.modules.clinical_course.discharge_criteria import (
+    DISCHARGE_CRITERIA,
+    DischargeInputs,
+    first_blocking_criterion,
+    first_keeping_criterion,
+)
 from clinosim.modules.clinical_course.engine import (
     apply_diagnosis_modifier,
     compute_diagnosis_effectiveness,
@@ -2887,25 +2892,51 @@ def _run_daily_loop(
         # Early discharge: if state-based criteria met before target_los
         # (not for protocols whose recovery the physiology does not model,
         # e.g. psychiatric admissions, Issue #2132).
+        # The criteria are side-effect free and draw nothing (clinical_course.discharge_criteria), so the
+        # first blocking one is read before the release test, which the decision log names (Issue #4594).
+        blocker = first_blocking_criterion(criteria_inputs, DISCHARGE_CRITERIA)
         if (
             day >= first_release_day
             and getattr(protocol, "state_based_discharge", True)
-            and not any(c.blocks_release(criteria_inputs) for c in DISCHARGE_CRITERIA)
+            and blocker is None
             and _check_discharge_ready(run.state, day, country_key, symptom_floor)
         ):
             break  # actual_los = day + 1
+        if blocker is not None and decision_log.enabled():
+            decision_log.decision(
+                f"discharge.criterion.{blocker.name}",
+                patient_id=patient.patient_id,
+                encounter_id=encounter_id,
+                fired=True,
+                reason="blocks_release",
+                day=day,
+                release_window=day >= first_release_day,
+            )
         if day + 1 >= los_ceiling:
             # The gate's own state check, then the criteria in list order (the
             # first that keeps the patient ends the evaluation). Issue #4574:
             # hypoperfusion keeps the patient only while the record shows it.
-            if not extend_stay_for_symptoms(
-                run.state,
-                los_ceiling,
-                max_los,
-                symptom_floor,
-                hypoperfusion_in_record=hypoperfusion_recorded(run.vitals, run.lab_results),
-            ) and not any(c.keeps_at_ceiling(criteria_inputs, los_ceiling) for c in DISCHARGE_CRITERIA):
+            keeper = None
+            if (
+                not extend_stay_for_symptoms(
+                    run.state,
+                    los_ceiling,
+                    max_los,
+                    symptom_floor,
+                    hypoperfusion_in_record=hypoperfusion_recorded(run.vitals, run.lab_results),
+                )
+                and (keeper := first_keeping_criterion(criteria_inputs, los_ceiling, DISCHARGE_CRITERIA)) is None
+            ):
                 break
+            if keeper is not None and decision_log.enabled():
+                decision_log.decision(
+                    f"discharge.criterion.{keeper.name}",
+                    patient_id=patient.patient_id,
+                    encounter_id=encounter_id,
+                    fired=True,
+                    reason="keeps_at_ceiling",
+                    day=day,
+                )
             count("discharge.ceiling_extended")
             los_ceiling += 1
 
