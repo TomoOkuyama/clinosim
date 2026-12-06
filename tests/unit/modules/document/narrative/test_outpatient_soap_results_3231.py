@@ -246,7 +246,7 @@ def test_drug_held_in_the_last_admission_is_resumed_with_its_reason():
     ctx = _ctx("US", [{"code": "I10"}], meds=home, home=home, rx=rx)
     ctx.prior_safety_holds = [_hold("Candesartan", "2026-02-20")]
     p = build_outpatient_plan(TemplateNarrativeGenerator(), ctx)[0]
-    assert "Candesartan: held on 2026-02-20 for acute kidney injury, resumed on today's prescription." in p
+    assert "Candesartan: held on 2026-02-20. Reason: acute kidney injury. Resumed on today's prescription." in p
 
 
 def test_drug_still_held_is_stated_and_an_old_hold_is_not():
@@ -254,7 +254,7 @@ def test_drug_still_held_is_stated_and_an_old_hold_is_not():
     ctx = _ctx("US", [{"code": "I10"}], meds=home, home=home, rx=[_med("Hydrochlorothiazide", "25mg")])
     ctx.prior_safety_holds = [_hold("Candesartan", "2026-02-20"), _hold("Metformin", "2025-06-01")]
     p = build_outpatient_plan(TemplateNarrativeGenerator(), ctx)[0]
-    assert "Candesartan: held on 2026-02-20 for acute kidney injury, hold continued today." in p
+    assert "Candesartan: held on 2026-02-20. Reason: acute kidney injury. Hold continued today." in p
     assert "Metformin" not in p
 
 
