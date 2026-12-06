@@ -216,7 +216,7 @@ pytest tests/unit -k "diagnosis or r05_cough" -q
 
 Individual files:
 
-- [`tests/unit/test_diagnosis.py`](../../../tests/unit/test_diagnosis.py)
+- [`tests/unit/modules/diagnosis/test_diagnosis.py`](../../../tests/unit/modules/diagnosis/test_diagnosis.py)
   — `initialize_differential` + `update_differential` behaviour.
 - [`tests/unit/test_diagnosis_code_coverage.py`](../../../tests/unit/test_diagnosis_code_coverage.py)
   — differential ICD-code coverage.
@@ -236,7 +236,7 @@ Individual files:
   — the sex gating, and its import without `clinosim.simulator`.
 - [`tests/unit/modules/diagnosis/test_sex_restriction_yaml_model.py`](../../../tests/unit/modules/diagnosis/test_sex_restriction_yaml_model.py)
   — `icd10_sex_restrictions.yaml` and its model reject unknown keys.
-- [`tests/unit/test_lab_derived_dx_1326.py`](../../../tests/unit/test_lab_derived_dx_1326.py)
+- [`tests/unit/modules/diagnosis/test_lab_derived_dx_1326.py`](../../../tests/unit/modules/diagnosis/test_lab_derived_dx_1326.py)
   — `lab_derived_dx` enricher.
 - `tests/unit/output/test_fhir_condition_zcode_visit_reason_916.py`,
   `test_principal_dx_ranking_2157.py`,
