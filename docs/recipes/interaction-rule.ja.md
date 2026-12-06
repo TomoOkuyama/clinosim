@@ -12,7 +12,7 @@
 |---|---|---|---|
 | この class の 2 薬剤を併用しない | `contraindications.yaml` | `engine.check_pair`、`check_candidate_against_active` | `tests/modules/drug_safety/test_engine_check_pair.py` |
 | アレルギー記録のある患者に薬剤 class を投与しない | `allergy_contraindications.yaml` | `engine.check_candidate_against_allergies` | `tests/unit/modules/drug_safety/test_allergy_gate_2924.py` |
-| 慢性疾患の状態 (ICD-10 prefix、任意で stage) で薬剤 class を投与しない | `disease_contraindications.yaml` | `engine.check_candidate_against_disease_state` | `tests/unit/test_drug_safety_disease_state_1350.py`、`tests/unit/drug_safety/test_metformin_ckd_contraindication_1769.py` |
+| 慢性疾患の状態 (ICD-10 prefix、任意で stage) で薬剤 class を投与しない | `disease_contraindications.yaml` | `engine.check_candidate_against_disease_state` | `tests/unit/modules/drug_safety/test_drug_safety_disease_state_1350.py`、`tests/unit/drug_safety/test_metformin_ckd_contraindication_1769.py` |
 | ある年齢未満・ある性別には処方しない | `demographic_gates.yaml` | `demographic.check_demographic_gate` | `tests/unit/modules/drug_safety/test_demographic_gate.py` |
 | 腎機能 (添付文書の eGFR またはクレアチニンクリアランスの上限) で持参薬・注文薬を保留する | `renal_medication_rules.yaml` | `admission_holds.py` (入院、退院、外来再評価) | `tests/unit/simulator/test_renal_hold_by_clearance_4394.py`、`tests/unit/modules/drug_safety/test_hold_sources_owned_4207.py` |
 | 昇圧薬・強心薬の持続投与中は定時薬を保留する | `vasoactive_hold.yaml` | `vasoactive_hold.py` | `tests/unit/modules/drug_safety/test_vasoactive_hold_model_4209.py`、`tests/unit/simulator/test_vasoactive_hold_3233.py` |
