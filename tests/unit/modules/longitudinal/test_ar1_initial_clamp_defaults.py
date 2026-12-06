@@ -84,7 +84,7 @@ initial:
 @pytest.mark.unit
 def test_shipped_bmi_drift_yaml_no_longer_duplicates_clamp() -> None:
     yaml_path = (
-        Path(__file__).resolve().parents[3]
+        Path(__file__).resolve().parents[4]
         / "clinosim"
         / "locale"
         / "shared"
