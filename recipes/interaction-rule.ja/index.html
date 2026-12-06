@@ -2525,7 +2525,7 @@
 <td>この class の 2 薬剤を併用しない</td>
 <td><code>contraindications.yaml</code></td>
 <td><code>engine.check_pair</code>、<code>check_candidate_against_active</code></td>
-<td><code>tests/modules/drug_safety/test_engine_check_pair.py</code></td>
+<td><code>tests/unit/modules/drug_safety/test_engine_check_pair.py</code></td>
 </tr>
 <tr>
 <td>アレルギー記録のある患者に薬剤 class を投与しない</td>
@@ -2581,7 +2581,7 @@
 <td>1</td>
 <td><code>clinosim/codes/data/drugs.yaml</code></td>
 <td>rule が対象とする全薬剤に class (fondaparinux は <code>classes: ["anticoagulant.fxa", "anticoagulant"]</code>)</td>
-<td>どの薬剤にも無い class を名指しする rule は、表を読み込む全テスト (<code>tests/modules/drug_safety/test_engine_check_pair.py</code> など) で読み込み時に <code>ContraindicationsFile ... drug class 'anticoagulant.fxa' is not a class of any catalog drug</code> で失敗する</td>
+<td>どの薬剤にも無い class を名指しする rule は、表を読み込む全テスト (<code>tests/unit/modules/drug_safety/test_engine_check_pair.py</code> など) で読み込み時に <code>ContraindicationsFile ... drug class 'anticoagulant.fxa' is not a class of any catalog drug</code> で失敗する</td>
 </tr>
 <tr>
 <td>2</td>
@@ -2618,7 +2618,7 @@
 <li>コホート確認。</li>
 </ol>
 <h2 id="確認">確認<a class="headerlink" href="#確認" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>pytest<span class="w"> </span>tests/unit/drug_safety<span class="w"> </span>tests/modules/drug_safety<span class="w"> </span>tests/unit/modules/drug_safety<span class="w"> </span>tests/unit/modules/test_drug_safety_yaml_models.py<span class="w"> </span>tests/unit/codes/test_drug_classes_catalog_2298.py
+<div class="highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>pytest<span class="w"> </span>tests/unit/drug_safety<span class="w"> </span>tests/unit/modules/drug_safety<span class="w"> </span>tests/unit/modules/test_drug_safety_yaml_models.py<span class="w"> </span>tests/unit/codes/test_drug_classes_catalog_2298.py
 </span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>python<span class="w"> </span>scripts/verify_medical_stats.py<span class="w"> </span>&lt;cohort_dir&gt;<span class="w"> </span>US<span class="w">   </span><span class="c1"># JP も。自分の branch の p=1000 コホートで</span>
 </span></code></pre></div>
 <p><code>verify_medical_stats.py</code> は <code>contraindicated_pair_count (major + contraindicated)</code> を表示します。0 のままでなければなりません (gate はその組を skip するので、0 でなければ処方が gate を通り抜けたことになります)。「この患者で rule が働かなかった理由」に答える decision log は同じ系列の別の変更で、まだ使えません。それまでは corpus の fired counter が経路が走った確認になります。</p>

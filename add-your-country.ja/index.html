@@ -3113,7 +3113,7 @@ YAML から取ります。</p>
       <code>pytest tests/unit/codes/test_diagnosis_code_coverage.py</code> を fail
       させる (期待通り)。適切な <code>codes/data/*.yaml</code> に登録
       (<code>AGENTS.md</code> の「Diagnosis code coverage」節参照)。</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <code>pytest tests/unit tests/modules tests/simulator</code> (CI が走らせる
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <code>pytest tests/unit</code> (CI が走らせる
       ディレクトリ) が通る。診断ルールのコード検査
       (<code>clinosim/simulator/diagnosis_rules.py</code>) のようなロード時検査は
       <code>supported_countries()</code> を走査するため、新規国もそこで検証される</li>

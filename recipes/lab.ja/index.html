@@ -2583,7 +2583,7 @@
 <h2 id="確認">確認<a class="headerlink" href="#確認" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>pytest<span class="w"> </span>tests/unit/codes<span class="w"> </span>tests/unit/codes/test_codes_jlac10.py<span class="w"> </span>tests/unit/codes/test_jp_lab_codes_2261.py<span class="w"> </span>tests/unit/locale<span class="w"> </span>tests/unit/modules/observation/test_lab_constants_yaml_2302.py
 </span></code></pre></div>
-<p>生成した FHIR で、Observation が LOINC コード (US)、JLAC10 と LOINC コード (JP)、UCUM の <code>valueQuantity</code>、<code>referenceRange</code>、妥当な interpretation を持つこと。全 unit suite (<code>pytest tests/unit tests/modules tests/simulator</code>) は、例で 8 手順すべてを入れた状態で通りました。</p>
+<p>生成した FHIR で、Observation が LOINC コード (US)、JLAC10 と LOINC コード (JP)、UCUM の <code>valueQuantity</code>、<code>referenceRange</code>、妥当な interpretation を持つこと。全 unit suite (<code>pytest tests/unit</code>) は、例で 8 手順すべてを入れた状態で通りました。</p>
 <h2 id="値が患者に従うとき">値が患者に従うとき<a class="headerlink" href="#値が患者に従うとき" title="Permanent link">&para;</a></h2>
 <p><code>baseline_normals</code> は physiology がモデル化しない分析物の値です。疾患や薬剤が動かす検査は、患者の生理状態から導出されます (<code>clinosim/modules/physiology/engine.py</code>、閾値は <code>_lab_derivation_thresholds.py</code>。モデルの仕様は <a href="https://github.com/TomoOkuyama/clinosim/blob/master/clinosim/modules/physiology/SPEC.md"><code>clinosim/modules/physiology/SPEC.md</code></a>)。規則は lab-orders spec §2 にあります。</p>
 <h2 id="記載すべき出典">記載すべき出典<a class="headerlink" href="#記載すべき出典" title="Permanent link">&para;</a></h2>
