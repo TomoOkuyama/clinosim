@@ -154,7 +154,7 @@ computed.
 | Order-result timing | [`clinosim/modules/order/engine.py`](../order/engine.py) (`calculate_result_time_from_state`) | Calls `update_for_time`, `calculate_delay` and `add_to_queue` to timestamp lab / imaging / OR results. Called by `simulator/lab_pipeline.py` + `simulator/unknown_condition.py`. |
 | Lab result-time cap | [`clinosim/modules/order/engine.py`](../order/engine.py) (`lab_turnaround_cap_min`, `calculate_result_time_from_state`) | Reads `delay_cap_min` for the lab cap of both timing models, and `load_hospital_operations()` when no hospital configuration is given (forced scenarios, unknown-condition admissions; Issue #4082). |
 | Event dispatch | [`clinosim/simulator/_dispatch.py`](../../simulator/_dispatch.py) | Calls `update_for_time` at each dispatched event time. |
-| Order queue-replay test | [`tests/unit/test_order_queue_replay.py`](../../../tests/unit/test_order_queue_replay.py) | Loads `HospitalState` + `load_hospital_operations()` to replay queue add / release semantics. |
+| Order queue-replay test | [`tests/unit/modules/order/test_order_queue_replay.py`](../../../tests/unit/modules/order/test_order_queue_replay.py) | Loads `HospitalState` + `load_hospital_operations()` to replay queue add / release semantics. |
 | Wall-clock sentinel test | [`tests/unit/types/test_wallclock_sentinel_defaults.py`](../../../tests/unit/types/test_wallclock_sentinel_defaults.py) | Asserts the `_UNSET_DATETIME` sentinel default. |
 
 ## Testing
@@ -169,7 +169,7 @@ Individual files:
   — JP-CLINS unified `hospital-main` Organization (JP_Organization +
   JP_Organization_eCS profiles on one resource, Issue #746). Anchors
   the FHIR Organization emission that reads the facility identity.
-- [`tests/unit/test_order_queue_replay.py`](../../../tests/unit/test_order_queue_replay.py)
+- [`tests/unit/modules/order/test_order_queue_replay.py`](../../../tests/unit/modules/order/test_order_queue_replay.py)
   — queue add / release invariants.
 - [`tests/unit/types/test_wallclock_sentinel_defaults.py`](../../../tests/unit/types/test_wallclock_sentinel_defaults.py)
   — sentinel-default behaviour for `HospitalState.timestamp`.

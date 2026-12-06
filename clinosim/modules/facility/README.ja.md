@@ -146,7 +146,7 @@ dict を) 渡す。
 | Order 結果 timing | [`clinosim/modules/order/engine.py`](../order/engine.py) (`calculate_result_time_from_state`) | lab / imaging / OR 結果の timestamp のため `update_for_time` / `calculate_delay` / `add_to_queue` を呼ぶ。`simulator/lab_pipeline.py` + `simulator/unknown_condition.py` から呼び出される。 |
 | 検体検査の結果時刻の上限 | [`clinosim/modules/order/engine.py`](../order/engine.py) (`lab_turnaround_cap_min`, `calculate_result_time_from_state`) | 両 timing モデルの検体検査の上限に `delay_cap_min` を読み、病院設定が渡されないとき (強制シナリオ、原因不明入院) は `load_hospital_operations()` を読む (Issue #4082)。 |
 | Event dispatch | [`clinosim/simulator/_dispatch.py`](../../simulator/_dispatch.py) | dispatch する event 時刻ごとに `update_for_time` を呼ぶ。 |
-| Order queue-replay test | [`tests/unit/test_order_queue_replay.py`](../../../tests/unit/test_order_queue_replay.py) | `HospitalState` + `load_hospital_operations()` を load し queue add / release 意味論を replay。 |
+| Order queue-replay test | [`tests/unit/modules/order/test_order_queue_replay.py`](../../../tests/unit/modules/order/test_order_queue_replay.py) | `HospitalState` + `load_hospital_operations()` を load し queue add / release 意味論を replay。 |
 | Wall-clock sentinel test | [`tests/unit/types/test_wallclock_sentinel_defaults.py`](../../../tests/unit/types/test_wallclock_sentinel_defaults.py) | `_UNSET_DATETIME` sentinel default を assert。 |
 
 ## テスト
@@ -162,7 +162,7 @@ pytest tests/unit -k "facility or hospital_state or order_queue_replay" -q
   (JP_Organization + JP_Organization_eCS profile を単一 resource に
   同居、Issue #746)。facility identity を読む FHIR Organization 出力
   を pin。
-- [`tests/unit/test_order_queue_replay.py`](../../../tests/unit/test_order_queue_replay.py)
+- [`tests/unit/modules/order/test_order_queue_replay.py`](../../../tests/unit/modules/order/test_order_queue_replay.py)
   — queue add / release 不変量。
 - [`tests/unit/types/test_wallclock_sentinel_defaults.py`](../../../tests/unit/types/test_wallclock_sentinel_defaults.py)
   — `HospitalState.timestamp` の sentinel default 挙動。

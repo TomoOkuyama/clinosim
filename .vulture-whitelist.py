@@ -454,7 +454,7 @@ _.required_if  # encounter/protocol.py (_WorkupImaging; read from the spec dict 
 # ----- clinosim/modules/facility/hospital_state.py (dataclass) -----
 # Hospital-operational-state fields — read by scheduler / enricher /
 # `add_to_queue` (indirect via `getattr(self, f"{resource}_queue")`) and
-# by `tests/unit/test_order_queue_replay.py` via `hs.<field>` direct
+# by `tests/unit/modules/order/test_order_queue_replay.py` via `hs.<field>` direct
 # reads. Vulture cannot see the `getattr` indirection; the direct
 # reads in tests satisfy some but not all of these — whitelist covers
 # the remainder.

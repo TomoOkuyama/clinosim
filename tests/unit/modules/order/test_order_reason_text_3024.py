@@ -68,7 +68,7 @@ def test_a_jp_admission_lab_reason_has_no_english_analyte() -> None:
 
 
 def test_every_imaging_reason_has_a_japanese_text() -> None:
-    root = Path(__file__).resolve().parents[2] / "clinosim" / "modules" / "disease" / "reference_data"
+    root = Path(__file__).resolve().parents[4] / "clinosim" / "modules" / "disease" / "reference_data"
     missing = []
     for path in sorted(root.glob("*.yaml")):
         for spec in (yaml.safe_load(path.read_text(encoding="utf-8")) or {}).get("imaging_orders") or []:
