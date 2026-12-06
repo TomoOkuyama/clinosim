@@ -17,7 +17,7 @@ The first rows are the ones the completeness gate (`tests/unit/modules/disease/t
 | 3 | The same two files: `seasonal_modifiers`, `disease_risk_multipliers` | Optional in effect, required by the gate: a flat modifier is written, not left out, unless the allow-list says why |
 | 4 | `clinosim/locale/shared/narrative_complications.yaml` | The disease id as a key (the merged-stay complication display name, English and Japanese) |
 | 5 | `clinosim/modules/document/narrative/reference_data/chief_complaint_variants.yaml`, `clinosim/modules/document/reference_data/disease_exam.yaml`, `clinosim-nursing-content.yaml` (`acute_disease`), `clinosim-discharge-instruction.yaml` (`disease_specific`), `hpi_pertinent_negatives.yaml` | The narrative inputs of the admission note, the nursing plan and the discharge instruction |
-| 6 | `clinosim/modules/clinical_course/reference_data/course_time_scale.yaml` | The bounded ratio of the Japan target length of stay to the US one per severity, when the protocol has both (`tests/unit/test_course_time_scale_3931.py` fails when it differs) |
+| 6 | `clinosim/modules/clinical_course/reference_data/course_time_scale.yaml` | The bounded ratio of the Japan target length of stay to the US one per severity, when the protocol has both (`tests/unit/modules/clinical_course/test_course_time_scale_3931.py` fails when it differs) |
 | 7 | `clinosim/modules/imaging/reference_data/impression_templates.yaml` **and** the frozenset `SUPPORTED_IMAGING_DISEASES` in `clinosim/modules/imaging/engine.py` | The one table that is not data only: the template file refuses a disease the frozenset does not list (`impression_templates.yaml: stale disease entries (no SUPPORTED_IMAGING_DISEASES match)`, which failed 97 tests when the file was edited alone), so the entry is a code edit; a disease with no imaging goes in the allow-list of the gate with that reason |
 | 8 | Pins that count protocols (below) | |
 
@@ -47,7 +47,7 @@ Read each: a pin that moves is a statement to review, not a number to bump.
 ## Check
 
 ```bash
-pytest tests/unit/modules/disease tests/unit/test_diagnosis_code_coverage.py tests/unit/test_course_time_scale_3931.py tests/unit/modules/clinical_course tests/unit/locale
+pytest tests/unit/modules/disease tests/unit/test_diagnosis_code_coverage.py tests/unit/modules/clinical_course/test_course_time_scale_3931.py tests/unit/modules/clinical_course tests/unit/locale
 ```
 
 ## Sources the entry must cite

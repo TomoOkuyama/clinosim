@@ -386,8 +386,8 @@ The tables a disease appears in, the test that fails for each skipped one and th
 5. **Register every `icd_codes` value (primary AND variants) in the code data** — see
    "Diagnosis code coverage" below. Skipping this makes the FHIR Condition display fall
    back to approximate prefix-matched text instead of the authoritative entry.
-6. If the YAML has both `target_los.japan` and `target_los.us` for a severity, add the disease to `clinosim/modules/clinical_course/reference_data/course_time_scale.yaml` (the bounded ratio of the Japan mean to the US mean; `tests/unit/test_course_time_scale_3931.py` asserts the table equals it)
-7. Test: `clinosim test-disease <disease_id>` and `pytest tests/unit/test_diagnosis_code_coverage.py tests/unit/test_course_time_scale_3931.py`
+6. If the YAML has both `target_los.japan` and `target_los.us` for a severity, add the disease to `clinosim/modules/clinical_course/reference_data/course_time_scale.yaml` (the bounded ratio of the Japan mean to the US mean; `tests/unit/modules/clinical_course/test_course_time_scale_3931.py` asserts the table equals it)
+7. Test: `clinosim test-disease <disease_id>` and `pytest tests/unit/test_diagnosis_code_coverage.py tests/unit/modules/clinical_course/test_course_time_scale_3931.py`
 
 A disease YAML plus the steps above is enough for the disease to be simulated (a copy of `influenza.yaml` under a new `disease_id` ran under `clinosim test-disease` with no other change). Two more kinds of per-disease content exist, and the second needs core code.
 

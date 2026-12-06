@@ -9,9 +9,9 @@ Measured file list, the completeness gate and the pins that move: [`docs/recipes
 1. Create `clinosim/modules/disease/reference_data/<disease_id>.yaml` (use existing disease as template).
 2. Add to incidence list in `clinosim/locale/<country>/demographics.yaml`.
 3. **Register every `icd_codes` value (primary AND variants) in the code data** — US billable leaves in `clinosim/codes/data/icd-10-cm.yaml`, JP WHO codes in `clinosim/codes/data/icd-10.yaml`, with a mapping entry in `clinosim/locale/<country>/code_mapping_diagnosis.yaml` when the disease code needs folding (e.g. CM-granularity → WHO parent). Skipping this makes the FHIR Condition display fall back to approximate prefix-matched text. See `AGENTS.md` → "Diagnosis code coverage".
-4. If the disease YAML has both `target_los.japan` and `target_los.us` for a severity, add the disease's row to `clinosim/modules/clinical_course/reference_data/course_time_scale.yaml`: the bounded ratio of the Japan mean to the US mean per severity. `tests/unit/test_course_time_scale_3931.py` fails when the table differs from that ratio (a disease with no row runs at the authored speed, scale 1.0).
+4. If the disease YAML has both `target_los.japan` and `target_los.us` for a severity, add the disease's row to `clinosim/modules/clinical_course/reference_data/course_time_scale.yaml`: the bounded ratio of the Japan mean to the US mean per severity. `tests/unit/modules/clinical_course/test_course_time_scale_3931.py` fails when the table differs from that ratio (a disease with no row runs at the authored speed, scale 1.0).
 5. Check the Python disease-id sets in [`AGENTS.md`](../../AGENTS.md) → "Disease protocol YAML files": a disease that should be an emergency admission, get q1-2h vitals, continuous SpO2 or imaging needs an edit to a core file, so "data only" is true only for the other diseases.
-6. Test: `clinosim test-disease <disease_id>` and `pytest tests/unit/test_diagnosis_code_coverage.py tests/unit/test_course_time_scale_3931.py`.
+6. Test: `clinosim test-disease <disease_id>` and `pytest tests/unit/test_diagnosis_code_coverage.py tests/unit/modules/clinical_course/test_course_time_scale_3931.py`.
 
 Details: `clinosim/modules/disease/README.md`
 

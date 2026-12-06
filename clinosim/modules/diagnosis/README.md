@@ -222,7 +222,7 @@ Individual files:
   — differential ICD-code coverage.
 - [`tests/unit/test_diagnosis_code_mapping.py`](../../../tests/unit/test_diagnosis_code_mapping.py)
   — code → display mapping.
-- [`tests/unit/test_diagnosis_feedback.py`](../../../tests/unit/test_diagnosis_feedback.py)
+- [`tests/unit/modules/clinical_course/test_diagnosis_feedback.py`](../../../tests/unit/modules/clinical_course/test_diagnosis_feedback.py)
   — diagnosis feedback into
   `clinosim.modules.clinical_course` (cross-module integration).
 - [`tests/unit/test_types_diagnosis.py`](../../../tests/unit/test_types_diagnosis.py)

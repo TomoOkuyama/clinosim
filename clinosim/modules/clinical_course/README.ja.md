@@ -430,17 +430,17 @@ pytest tests/unit -k "clinical_course or diagnosis_feedback" -q
 
 個別ファイル:
 
-- [`tests/unit/test_clinical_course.py`](../../../tests/unit/test_clinical_course.py)
+- [`tests/unit/modules/clinical_course/test_clinical_course.py`](../../../tests/unit/modules/clinical_course/test_clinical_course.py)
   — `select_archetype` 分布 + `get_daily_directive` 決定論。
-- [`tests/unit/test_diagnosis_feedback.py`](../../../tests/unit/test_diagnosis_feedback.py)
+- [`tests/unit/modules/clinical_course/test_diagnosis_feedback.py`](../../../tests/unit/modules/clinical_course/test_diagnosis_feedback.py)
   — `compute_diagnosis_effectiveness` + `apply_diagnosis_modifier`
   補正。
 - [`tests/unit/modules/clinical_course/`](../../../tests/unit/modules/clinical_course/)
   — module-scoped unit test (`archetype_modifiers`)。
-- [`tests/unit/test_complication_risk_factors.py`](../../../tests/unit/test_complication_risk_factors.py)、
-  [`tests/unit/test_context_risk_factors.py`](../../../tests/unit/test_context_risk_factors.py)
+- [`tests/unit/modules/clinical_course/test_complication_risk_factors.py`](../../../tests/unit/modules/clinical_course/test_complication_risk_factors.py)、
+  [`tests/unit/modules/clinical_course/test_context_risk_factors.py`](../../../tests/unit/modules/clinical_course/test_context_risk_factors.py)
   — risk factor 語彙 / context 解決 (Issue #2093)。
-- [`tests/unit/test_symptom_recovery_effectiveness.py`](../../../tests/unit/test_symptom_recovery_effectiveness.py)
+- [`tests/unit/modules/clinical_course/test_symptom_recovery_effectiveness.py`](../../../tests/unit/modules/clinical_course/test_symptom_recovery_effectiveness.py)
   — `natural_recovery_directive` の症状軸スケーリング (Issue #2097)。
 - [`tests/unit/modules/clinical_course/test_complication_entry_model_4138.py`](../../../tests/unit/modules/clinical_course/test_complication_entry_model_4138.py)
   — 合併症ブロックのモデル。読み込んだリストが書かれたとおりに直列化されること (Issue #4138)。

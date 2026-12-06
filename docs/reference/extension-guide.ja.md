@@ -20,14 +20,14 @@
 4. 疾患 YAML が重症度ごとに `target_los.japan` と `target_los.us` の両方を持つ
    場合、`clinosim/modules/clinical_course/reference_data/course_time_scale.yaml`
    に疾患の行を追加 (重症度ごとの日本平均 / 米国平均の比を上下限で丸めた値)。
-   表がその比と異なると `tests/unit/test_course_time_scale_3931.py` が失敗する
+   表がその比と異なると `tests/unit/modules/clinical_course/test_course_time_scale_3931.py` が失敗する
    (行の無い疾患は設計時の速度、倍率 1.0 で進む)。
 5. [`AGENTS.md`](../../AGENTS.md) 「Disease protocol YAML files」の Python
    disease-id 集合を確認: 救急入院扱い、1〜2 時間ごとのバイタル、連続 SpO2、
    画像検査が必要な疾患は core ファイルの編集が必要なので、「データのみ」で
    済むのは他の疾患だけ。
 6. テスト: `clinosim test-disease <disease_id>` および
-   `pytest tests/unit/test_diagnosis_code_coverage.py tests/unit/test_course_time_scale_3931.py`。
+   `pytest tests/unit/test_diagnosis_code_coverage.py tests/unit/modules/clinical_course/test_course_time_scale_3931.py`。
 
 詳細: `clinosim/modules/disease/README.ja.md`
 
