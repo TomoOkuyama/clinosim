@@ -863,20 +863,21 @@ in `clinosim/modules/output/fhir_r4/builder.py` (list order = emission
 order); `register_bundle_builder()` appends an external builder after
 them.
 
+<!-- recipe-test: bundle-builder -->
 ```python
-from clinosim.modules.output.fhir_r4 import register_bundle_builder
-from clinosim.modules.output.fhir_r4.lib.common import BundleContext
+from clinosim.api import BundleContext, register_bundle_builder
 
 def _bb_my_resource(ctx: BundleContext) -> list[dict]:
-    # ctx fields: record, country, roster_map, hospital_config, patient_data,
-    #             patient_id, primary_dx_code, admit_dx_code, primary_enc_id, patient_sex, ...
+    # promised ctx fields: record, country, patient_id, patient_sex, primary_enc_id.
+    # The other fields are export plumbing and may change in a MINOR release.
     if ctx.country != "JP":          # country gating happens inside the builder
         return []
-    return [{"resourceType": "...", "id": f"...-{ctx.primary_enc_id}", ...}]
+    return [{"resourceType": "Basic", "id": f"my-resource-{ctx.primary_enc_id}", "code": {"text": "my resource"}}]
 
 register_bundle_builder(_bb_my_resource)
 ```
 
+- A plug-in outside this repository imports `BundleContext` and `register_bundle_builder` from `clinosim.api` and nothing else from clinosim; the built-in builders below use the in-tree paths.
 - Naming is unified with the `_bb_*` prefix (EXT-6); the prefix is
   asserted at import for `_BUNDLE_BUILDERS` and checked by
   `register_bundle_builder()`.
@@ -927,24 +928,33 @@ for the full implementation.
 ### B. Add an output format (`register_output_adapter`, AD-58)
 
 Do not edit the CLI `--format` dispatch. Register a class that
-satisfies the `OutputAdapter` Protocol, following the
-`adapters_builtin.py` pattern. An adapter may depend **only on CIF
+satisfies the `OutputAdapter` Protocol (importable from
+`clinosim.api` with `OutputContext` and `register_output_adapter`),
+following the `adapters_builtin.py` pattern. An adapter may depend **only on CIF
 + `clinosim.codes` + `clinosim.locale`**.
 
+<!-- recipe-test: output-adapter -->
 ```python
-# clinosim/modules/output/adapter.py Protocol:
-#   format_id: str / description: str / subdir: str
+# Protocol: format_id: str / description: str / subdir: str
 #   def convert(self, cif_dir: str, out_dir: str, ctx: OutputContext) -> None
+import json
+from pathlib import Path
+
+from clinosim.api import OutputAdapter, OutputContext, register_output_adapter
+
 class MyFormatAdapter:
     format_id = "my-format"
     description = "My export format"
     subdir = "my_format"
 
     def convert(self, cif_dir: str, out_dir: str, ctx: OutputContext) -> None:
-        from clinosim.modules.output.my_converter import convert_cif_to_myformat
-        convert_cif_to_myformat(cif_dir, out_dir, country=ctx.country)  # pass ctx.country
+        out = Path(out_dir)
+        out.mkdir(parents=True, exist_ok=True)
+        # read the CIF files under cif_dir here; pass ctx.country through
+        (out / "my_format.json").write_text(json.dumps({"country": ctx.country}), encoding="utf-8")
 
-register_output_adapter(MyFormatAdapter())
+adapter: OutputAdapter = MyFormatAdapter()
+register_output_adapter(adapter)
 ```
 
 For built-in adapters, `_ensure_builtins()` imports `adapters_builtin`
@@ -956,29 +966,39 @@ a new built-in.
 
 ### C. Add a post-pass (Enricher, AD-56)
 
-Do not inline into `run_beta`. Register the `Enricher` in
-`register_builtin_enrichers()` (`enrichers.py`).
+Do not inline into `run_beta`. A plug-in outside this repository
+registers its `Enricher` with `register_enricher`, all imported from
+`clinosim.api`; a built-in is registered in `register_builtin_enrichers()`
+(`clinosim/simulator/enrichers.py`) instead.
 
+<!-- recipe-test: enricher -->
 ```python
-# clinosim/simulator/enrichers.py
-@dataclass  # the actual definition is the existing Enricher dataclass
-# Enricher(name, stage, run: Callable[[EnricherContext], None], order=100, enabled=lambda c: True)
-# EnricherContext is defined in clinosim/types/enricher.py:  from clinosim.types.enricher import EnricherContext
+import numpy as np
+
+from clinosim.api import POST_RECORDS, Enricher, EnricherContext, derive_sub_seed, register_enricher
 
 def run_my_pass(ctx: EnricherContext) -> None:
-    # ctx fields: config, master_seed, population, records, roster
-    rng_seed = derive_sub_seed(ctx.master_seed, ENRICHER_SEED_OFFSETS["my_module"], key)  # own sub-seed (do not touch the main stream)
     for rec in ctx.records:
-        rec.extensions["my_module"] = ...
+        # own sub-stream: derive_sub_seed(master_seed, module_offset=0, key); put the
+        # enricher's name in the key. Never draw from the main simulation stream.
+        seed = derive_sub_seed(ctx.master_seed, 0, f"my_module:{rec.patient.patient_id}")
+        rng = np.random.default_rng(seed)
+        rec.extensions["my_module"] = {"draw": float(rng.random())}
 
 register_enricher(Enricher(
     name="my_module",
     stage=POST_RECORDS,                 # or POST_POPULATION / POST_ENCOUNTER
     run=run_my_pass,
     order=300,                          # ascending execution. Fixed order = determinism.
-    enabled=lambda c: c.module_enabled("my_module", default=True),
+    enabled=lambda c: c.module_enabled("my_module", default=True),   # c is the SimulatorConfig
 ))
 ```
+
+The contract an enricher is written against:
+
+- `EnricherContext` fields: `config` (the `SimulatorConfig`), `master_seed` and `records` (a list of `CIFPatientRecord`) are promised across MINOR releases. `population` (only in `POST_POPULATION`; use `persons` and `get_person` only) and `roster` are internal detail and not promised.
+- RNG (AD-16): an enricher derives its own sub-stream from `ctx.master_seed` and never touches the main simulation stream. The in-tree enrichers use an offset from `ENRICHER_SEED_OFFSETS` (`clinosim/seeding.py`), a table an out-of-tree plug-in cannot extend; a plug-in calls `derive_sub_seed(ctx.master_seed, 0, f"<enricher name>:<stable id>")`. A clash with an in-tree stream would need a SHA-256 coincidence. The formula is fixed, so a plug-in's stream is reproducible across releases.
+- `enabled` is a callable that receives the `SimulatorConfig` and returns a bool; the built-ins use `c.module_enabled("name", default=...)`.
 
 - `stage` is `POST_POPULATION` (after population generation, before
   simulation — mutates `ctx.population`), `POST_ENCOUNTER` (per

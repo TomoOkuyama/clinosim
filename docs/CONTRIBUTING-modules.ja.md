@@ -476,20 +476,21 @@ rec.my_typed_field = [asdict(r) for r in my_records]
 
 `_build_bundle()` を編集しない。builder は `(ctx: BundleContext) -> list[dict]` の pure 関数で raw resource を返します (Bundle entry でラップしない — `_build_bundle()` が builder の返す resource を一律ラップする)。built-in builder は `clinosim/modules/output/fhir_r4/builder.py` の `_BUNDLE_BUILDERS` に列挙 (リスト順 = emit 順)、`register_bundle_builder()` は外部 builder をその後ろに追加する。
 
+<!-- recipe-test: bundle-builder -->
 ```python
-from clinosim.modules.output.fhir_r4 import register_bundle_builder
-from clinosim.modules.output.fhir_r4.lib.common import BundleContext
+from clinosim.api import BundleContext, register_bundle_builder
 
 def _bb_my_resource(ctx: BundleContext) -> list[dict]:
-    # ctx fields: record, country, roster_map, hospital_config, patient_data,
-    #             patient_id, primary_dx_code, admit_dx_code, primary_enc_id, patient_sex, ...
+    # 保証される ctx field: record, country, patient_id, patient_sex, primary_enc_id。
+    # それ以外は export の内部配線で、MINOR リリースで変わりうる。
     if ctx.country != "JP":          # 国 gate は builder 内で行う
         return []
-    return [{"resourceType": "...", "id": f"...-{ctx.primary_enc_id}", ...}]
+    return [{"resourceType": "Basic", "id": f"my-resource-{ctx.primary_enc_id}", "code": {"text": "my resource"}}]
 
 register_bundle_builder(_bb_my_resource)
 ```
 
+- リポジトリ外の plug-in は `BundleContext` と `register_bundle_builder` を `clinosim.api` から import し、clinosim の他のものは import しない。以下の built-in builder は in-tree のパスを使う。
 - 命名は `_bb_*` prefix で統一 (EXT-6)。`_BUNDLE_BUILDERS` は import 時に assert、`register_bundle_builder()` も prefix を検査する。
 - `Resource.id` は型内で globally unique に。encounter-scoped id (`lab-{encounter_id}-...`) を使う (FA-7)。
 - **double-wrap 注意 (FA-3):** builder は raw resource dict を返す。builder 内で Bundle `entry` ラッパを作らない。
@@ -529,22 +530,30 @@ See [`clinosim/modules/output/fhir_r4/labs/service_request.py`](../clinosim/modu
 
 ### B. 出力フォーマットを追加する (`register_output_adapter`, AD-58)
 
-CLI の `--format` dispatch を編集しない。`OutputAdapter` Protocol を満たすクラスを `adapters_builtin.py` パターンで登録します。adapter は **CIF + `clinosim.codes` + `clinosim.locale` のみ** に依存できます。
+CLI の `--format` dispatch を編集しない。`OutputAdapter` Protocol (`OutputContext`、`register_output_adapter` とともに `clinosim.api` から import できる) を満たすクラスを `adapters_builtin.py` パターンで登録します。adapter は **CIF + `clinosim.codes` + `clinosim.locale` のみ** に依存できます。
 
+<!-- recipe-test: output-adapter -->
 ```python
-# clinosim/modules/output/adapter.py の Protocol:
-#   format_id: str / description: str / subdir: str
+# Protocol: format_id: str / description: str / subdir: str
 #   def convert(self, cif_dir: str, out_dir: str, ctx: OutputContext) -> None
+import json
+from pathlib import Path
+
+from clinosim.api import OutputAdapter, OutputContext, register_output_adapter
+
 class MyFormatAdapter:
     format_id = "my-format"
     description = "My export format"
     subdir = "my_format"
 
     def convert(self, cif_dir: str, out_dir: str, ctx: OutputContext) -> None:
-        from clinosim.modules.output.my_converter import convert_cif_to_myformat
-        convert_cif_to_myformat(cif_dir, out_dir, country=ctx.country)  # ctx.country を渡す
+        out = Path(out_dir)
+        out.mkdir(parents=True, exist_ok=True)
+        # cif_dir 配下の CIF ファイルをここで読む。ctx.country を渡す
+        (out / "my_format.json").write_text(json.dumps({"country": ctx.country}), encoding="utf-8")
 
-register_output_adapter(MyFormatAdapter())
+adapter: OutputAdapter = MyFormatAdapter()
+register_output_adapter(adapter)
 ```
 
 builtin は `_ensure_builtins()` が `adapters_builtin` を import して self-register します。新規 builtin はそこに `register_output_adapter(...)` を追加してください。
@@ -553,28 +562,36 @@ builtin は `_ensure_builtins()` が `adapters_builtin` を import して self-r
 
 ### C. post-pass を追加する (Enricher, AD-56)
 
-`run_beta` にインライン化しない。`Enricher` を `register_builtin_enrichers()` (`enrichers.py`) で登録します。
+`run_beta` にインライン化しない。リポジトリ外の plug-in は `Enricher` を `register_enricher` で登録する (すべて `clinosim.api` から import)。built-in は代わりに `register_builtin_enrichers()` (`clinosim/simulator/enrichers.py`) で登録します。
 
+<!-- recipe-test: enricher -->
 ```python
-# clinosim/simulator/enrichers.py
-@dataclass  # 実体は既存の Enricher dataclass
-# Enricher(name, stage, run: Callable[[EnricherContext], None], order=100, enabled=lambda c: True)
-# EnricherContext の定義は clinosim/types/enricher.py:  from clinosim.types.enricher import EnricherContext
+import numpy as np
+
+from clinosim.api import POST_RECORDS, Enricher, EnricherContext, derive_sub_seed, register_enricher
 
 def run_my_pass(ctx: EnricherContext) -> None:
-    # ctx fields: config, master_seed, population, records, roster
-    rng_seed = derive_sub_seed(ctx.master_seed, ENRICHER_SEED_OFFSETS["my_module"], key)  # 自前 sub-seed (メイン stream に触れない)
     for rec in ctx.records:
-        rec.extensions["my_module"] = ...
+        # 自前 sub-stream: derive_sub_seed(master_seed, module_offset=0, key)。key に enricher 名を入れる。
+        # メイン simulation stream には触れない。
+        seed = derive_sub_seed(ctx.master_seed, 0, f"my_module:{rec.patient.patient_id}")
+        rng = np.random.default_rng(seed)
+        rec.extensions["my_module"] = {"draw": float(rng.random())}
 
 register_enricher(Enricher(
     name="my_module",
     stage=POST_RECORDS,                 # or POST_POPULATION / POST_ENCOUNTER
     run=run_my_pass,
     order=300,                          # 昇順実行。order は固定 = 決定論
-    enabled=lambda c: c.module_enabled("my_module", default=True),
+    enabled=lambda c: c.module_enabled("my_module", default=True),   # c は SimulatorConfig
 ))
 ```
+
+enricher が従う契約:
+
+- `EnricherContext` の field: `config` (`SimulatorConfig`)、`master_seed`、`records` (`CIFPatientRecord` のリスト) は MINOR リリース間で保証される。`population` (`POST_POPULATION` のみ。使ってよいのは `persons` と `get_person` だけ) と `roster` は内部詳細で保証されない。
+- RNG (AD-16): enricher は `ctx.master_seed` から自前の sub-stream を導出し、メイン simulation stream には触れない。in-tree の enricher は `ENRICHER_SEED_OFFSETS` (`clinosim/seeding.py`) の offset を使うが、この表はリポジトリ外の plug-in からは拡張できない。plug-in は `derive_sub_seed(ctx.master_seed, 0, f"<enricher 名>:<安定した id>")` を呼ぶ。in-tree の stream と衝突するのは SHA-256 が偶然一致する場合のみ。式は固定なので plug-in の stream はリリースをまたいで再現できる。
+- `enabled` は `SimulatorConfig` を受け取り bool を返す callable。built-in は `c.module_enabled("name", default=...)` を使う。
 
 - stage は `POST_POPULATION` (population 生成後/simulation 前、`ctx.population` を mutate)、`POST_ENCOUNTER` (encounter simulator 内で各 encounter の daily loop 直後、`ctx.records` はその 1 件の partial record のみ)、または `POST_RECORDS` (全 record 生成後、`ctx.records` を読み/extend)。
 - registry は name をキーとする (後勝ち、警告あり)。stage 内は `(order, name)` 順で実行 = 決定論を支配します。
