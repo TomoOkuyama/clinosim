@@ -149,9 +149,9 @@ pytest tests/integration -k sdoh -q   # FHIR 出力
 
 個別ファイル:
 
-- [`tests/unit/test_sdoh_engine.py`](../../../tests/unit/test_sdoh_engine.py)
+- [`tests/unit/modules/sdoh/test_sdoh_engine.py`](../../../tests/unit/modules/sdoh/test_sdoh_engine.py)
   — loader shape + caching。
-- [`tests/unit/test_sdoh_codes.py`](../../../tests/unit/test_sdoh_codes.py)
+- [`tests/unit/modules/sdoh/test_sdoh_codes.py`](../../../tests/unit/modules/sdoh/test_sdoh_codes.py)
   — SNOMED コードの authoritative + active concept 検証
   (PR #68 + PR2 update)。
 - [`tests/unit/test_sdoh_csv.py`](../../../tests/unit/test_sdoh_csv.py)
