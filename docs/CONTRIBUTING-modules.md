@@ -524,7 +524,7 @@ Constant-naming convention:
 Contract-test pattern: `assert clinical_axis.CONSTANT is mb_builder.CONSTANT`
 (pinning identical object identity and matching import path).
 Precedent
-`tests/unit/test_clinical_axis_per_organism.py:test_hai_event_id_system_canonical_constant_shared`.
+`tests/unit/audit/test_clinical_axis_per_organism.py:test_hai_event_id_system_canonical_constant_shared`.
 
 ### Data-only modules (variant)
 

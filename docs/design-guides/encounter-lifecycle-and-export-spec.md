@@ -62,7 +62,7 @@ Related specs: medication and lab state at export ([`medication-lifecycle-spec.m
 
 | Rule | Canonical code | Guard |
 |---|---|---|
-| Eval and audit read an exported cohort through one NDJSON reader. | `audit/types.py::Cohort` | `tests/unit/test_audit_cohort_reader_2518.py` |
+| Eval and audit read an exported cohort through one NDJSON reader. | `audit/types.py::Cohort` | `tests/unit/audit/test_audit_cohort_reader_2518.py` |
 
 ## 6. Record invariants
 
