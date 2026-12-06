@@ -11,7 +11,7 @@ import pytest
 
 from clinosim.age_bands import age_in_years
 
-_PKG = Path(__file__).resolve().parents[2] / "clinosim"
+_PKG = Path(__file__).resolve().parents[3] / "clinosim"
 
 
 def test_birthday_today_counts_the_new_year() -> None:
