@@ -112,7 +112,21 @@ order_protocols:
         locale_detail:
           jp: "Cefmetazole 1g IV (preoperative)"
           us: "Cefazolin 2g IV (preoperative)"
-      - {type: "pain_management", detail: "Acetaminophen 1000mg IV + Fentanyl 50mcg IV PRN"}
+      # Issue #4425: one drug per line, each with its own regimen. Where the
+      # country's first-line block orders the drug (JP: acetaminophen and
+      # fentanyl) the line is not placed again (Issue #3915). Fentanyl 50 mcg IV
+      # is inside the label's range for additional analgesia: Fentanyl Citrate
+      # Injection (Hospira, openFDA set id 1ed25b2c-334e-4021-ada1-3396f07630dc,
+      # effective 2026-04-07), "Adjunct to Regional Anesthesia: 50 to 100 mcg
+      # (0.05 to 0.1 mg) (1 to 2 mL) may be administered intramuscularly or
+      # slowly intravenously ... when additional analgesia is required" and
+      # "Postoperatively (recovery room) 50 to 100 mcg ... The dose may be
+      # repeated in one to two hours as needed". Acetaminophen injection
+      # (Baxter, set id 0f67c1bd-915b-4681-88dd-22f5154a80b3, effective
+      # 2024-05-06): "1000 mg every 6 hours or 650 mg every 4 hours to a maximum
+      # of 4000 mg per day" (adults and adolescents weighing 50 kg and over).
+      - {type: "pain_management", detail: "Acetaminophen 1000mg IV q6h"}
+      - {type: "pain_management", detail: "Fentanyl 50mcg IV PRN"}
 
   daily_monitoring:
     labs:

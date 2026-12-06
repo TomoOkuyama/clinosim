@@ -113,7 +113,12 @@ order_protocols:
     supportive:
       - {type: "NPO", detail: "Nothing by mouth for surgery"}
       - {type: "IV_fluid", drug_id: lactated_ringer_solution, regimen: maintenance, detail: "Lactated Ringer 125 mL/h"}
-      - {type: "pain_management", detail: "Acetaminophen 1000mg IV + NSAIDs or opioid PRN"}
+      # Issue #4425: one drug per line. The NSAID is ordered by the first-line
+      # block (US ketorolac, JP diclofenac); "NSAIDs or opioid" named no drug and
+      # no dose and is not an order. Acetaminophen injection (Baxter, openFDA set
+      # id 0f67c1bd-915b-4681-88dd-22f5154a80b3, effective 2024-05-06): "1000 mg
+      # every 6 hours or 650 mg every 4 hours to a maximum of 4000 mg per day".
+      - {type: "pain_management", detail: "Acetaminophen 1000mg IV q6h"}
       - {type: "antibiotic", detail: "Antibiotic therapy per the country first-line regimen (see drugs section)"}
 
   daily_monitoring:

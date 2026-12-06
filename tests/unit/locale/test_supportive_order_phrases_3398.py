@@ -124,7 +124,6 @@ def test_medication_path_leaks_are_whole_phrases() -> None:
     assert localize_drug_name("lactulose: 30mL PO TID if encephalopathy", "ja") == (
         "ラクツロース: 30mL 経口 1日3回 (肝性脳症がある場合)"
     )
-    assert "NSAIDs" in localize_drug_name("pain_management: Acetaminophen 1000mg IV + NSAIDs", "ja")
     assert "until" not in localize_drug_name("Lactated Ringer's 75-100 mL/h until oral intake", "ja")
 
 

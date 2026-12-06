@@ -186,7 +186,10 @@ order_protocols:
     supportive:
       - {type: "IV_fluid", drug_id: normal_saline, regimen: titrated, detail: "NS 150-200 mL/h, target UOP > 1-1.5 mL/kg/h"}
       - {type: "cardiac_monitoring", detail: "Telemetry for 24-48h"}
-      - {type: "pain_management", detail: "Acetaminophen + fentanyl PRN"}
+      # Issue #4425: one drug per line. Fentanyl is a first-line drug of the
+      # protocol (both countries) and is ordered there; acetaminophen is too, so
+      # this care-plan line is not placed again (Issue #3915).
+      - {type: "pain_management", detail: "Acetaminophen 1000mg IV q6h"}
       - {type: "wound_care", detail: "Clean and dress entry/exit wounds"}
   daily_monitoring:
     labs:
