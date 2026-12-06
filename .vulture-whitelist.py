@@ -201,6 +201,7 @@ _.simulation_period_end  # types/output.py:41
 _.total_patients  # types/output.py
 _.total_records  # types/output.py
 _.llm_mode  # types/output.py:44
+_.cif_schema_version  # types/output.py CIFMetadata field: written to cif/metadata.json through asdict, read by external readers (Issue #4595)
 _.nursing_risk_assessments  # types/output.py:67
 _.immunizations  # types/output.py:68
 _.family_history  # types/output.py:69

@@ -29,10 +29,19 @@ from clinosim.types.microbiology import MicrobiologyResult
 from clinosim.types.patient import HomeMedication, PatientProfile
 from clinosim.types.procedure import ProcedureRecord, RehabSession
 
+# Version of the shape of the CIF files (``cif/metadata.json`` and the per-encounter
+# records). An integer, independent of ``clinosim_version`` and of the narrative
+# ``manifest.json``. Bump it when a reader written for the previous version would
+# misread a file: a field removed, renamed or changed in meaning. An additive optional
+# field that readers ignore does not bump it. Spec: ``clinosim/modules/output/SPEC.md``
+# ("CIF schema version").
+CIF_SCHEMA_VERSION = 1
+
 
 @dataclass
 class CIFMetadata:
     clinosim_version: str = ""
+    cif_schema_version: int = CIF_SCHEMA_VERSION
     generation_timestamp: datetime = field(default_factory=datetime.now)
     random_seed: int = 0
     country: str = ""

@@ -170,18 +170,19 @@ class CIFDataset:
 @dataclass
 class CIFMetadata:
     clinosim_version: str
+    cif_schema_version: int                # shape of the CIF files; see "CIF schema version"
     generation_timestamp: datetime
     random_seed: int
-    config: dict                           # full simulation config (reproducibility)
     country: str
     hospital_scale: str
-    simulation_period: tuple[date, date]
-    total_population: int
+    simulation_period_start: date | None
+    simulation_period_end: date | None
+    snapshot_date: str | None              # YYYY-MM-DD; current-state cutoff
     total_patients: int                    # distinct patients across the records
     total_records: int                     # CIF record files (one per encounter episode)
-    total_encounters: int
     llm_mode: str                          # "llm" | "template" | "none"
-    llm_cost_report: dict | None           # token usage, cost
+    # The field set above is `clinosim/types/output.py::CIFMetadata`; the writer may add
+    # keys after generation (`cohort_summary`, the used-codes registration).
 
 @dataclass
 class CIFPatientRecord:
@@ -287,6 +288,14 @@ class CIFReader:
         narrative = load_json(os.path.join(self.narrative_dir, f"{patient_id}.json"))
         return merge_structural_narrative(structural, narrative)
 ```
+
+#### CIF schema version
+
+`cif/metadata.json` carries `cif_schema_version`, an integer (currently `1`; constant `clinosim.types.output.CIF_SCHEMA_VERSION`, the default of `CIFMetadata.cif_schema_version`). It says which shape of record the CIF files hold, so that a reader can tell a dataset it understands from one it does not.
+
+- It is independent of `clinosim_version` and of the narrative `manifest.json`: a release does not change it unless the shape changes, and the shape can change between two releases.
+- Bump it (by one) in the pull request that makes a reader written for the previous version misread a file: a field removed, a field renamed, or a field whose meaning changes. Do not bump it for an additive optional field that readers ignore. A change of the key set is still CIF drift (MINOR-class, see the `CHANGELOG.md` versioning policy); the version number is the machine-readable part of that statement.
+- A dataset without the key (written before it existed) is read as before: every reader of `cif/metadata.json` uses `dict.get` and treats an absent file or key as unknown.
 
 #### CIF serialization formats
 
