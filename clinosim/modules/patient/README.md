@@ -294,7 +294,7 @@ pytest tests/integration -k "patient_cache" -q
 
 Individual files:
 
-- [`tests/unit/test_patient_profile.py`](../../../tests/unit/test_patient_profile.py)
+- [`tests/unit/types/test_patient_profile.py`](../../../tests/unit/types/test_patient_profile.py)
   — `PatientProfile` type shape.
 - [`tests/unit/factories/test_patient_factory_fixture.py`](../../../tests/unit/factories/test_patient_factory_fixture.py)
   — `create_test_patient()` fixture stability.

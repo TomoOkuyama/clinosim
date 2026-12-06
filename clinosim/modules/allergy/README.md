@@ -210,7 +210,7 @@ pytest tests/unit -k fhir_allergy -q    # AllergyIntolerance emission
 
 Individual files:
 
-- [`tests/unit/test_types_allergy.py`](../../../tests/unit/test_types_allergy.py)
+- [`tests/unit/types/test_types_allergy.py`](../../../tests/unit/types/test_types_allergy.py)
   — `Allergy` / `AllergyReaction` dataclass shape.
 - [`tests/unit/modules/allergy/test_engine.py`](../../../tests/unit/modules/allergy/test_engine.py)
   — enricher determinism, gate rate, category distribution, status

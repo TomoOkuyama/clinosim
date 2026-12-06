@@ -196,7 +196,7 @@ pytest tests/unit -k staff -q      # types + fallback constants
 
 Individual files:
 
-- [`tests/unit/test_staff_types.py`](../../../tests/unit/test_staff_types.py)
+- [`tests/unit/types/test_staff_types.py`](../../../tests/unit/types/test_staff_types.py)
   — `StaffMember` / `StaffRoster` dataclass shape.
 - [`tests/unit/modules/test_staff_fallback_constants.py`](../../../tests/unit/modules/test_staff_fallback_constants.py)
   — `FALLBACK_*` constants + module-level naming (Issue #562).

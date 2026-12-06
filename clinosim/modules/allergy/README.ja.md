@@ -196,7 +196,7 @@ pytest tests/unit -k fhir_allergy -q    # AllergyIntolerance 出力
 
 個別ファイル:
 
-- [`tests/unit/test_types_allergy.py`](../../../tests/unit/test_types_allergy.py)
+- [`tests/unit/types/test_types_allergy.py`](../../../tests/unit/types/test_types_allergy.py)
   — `Allergy` / `AllergyReaction` dataclass shape。
 - [`tests/unit/modules/allergy/test_engine.py`](../../../tests/unit/modules/allergy/test_engine.py)
   — enricher 決定論、gate 率、category 分布、status 分布。

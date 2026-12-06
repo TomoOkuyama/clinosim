@@ -274,7 +274,7 @@ clinosim audit run -d <cohort_dir> --module imaging
 
 Individual files:
 
-- [`tests/unit/test_types_imaging.py`](../../../tests/unit/test_types_imaging.py)
+- [`tests/unit/types/test_types_imaging.py`](../../../tests/unit/types/test_types_imaging.py)
   — dataclass shape.
 - [`tests/unit/test_imaging_audit.py`](../../../tests/unit/test_imaging_audit.py)
   — 15-check audit plug-in unit run.

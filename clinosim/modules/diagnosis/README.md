@@ -206,7 +206,7 @@ registers one enricher from this module:
 | Daily loop | [`clinosim/simulator/daily_loop.py`](../../simulator/daily_loop.py) | Calls `update_differential` per new observation. |
 | FHIR Condition / Encounter / Procedure emit | [`clinosim/modules/output/fhir_r4/`](../output/fhir_r4/) (`conditions/conditions.py`, `encounters/encounter.py`, `procedures/procedures.py`, `procedures/oxygen_therapy.py`, `lib/inline_bb.py`) | Gate on `is_visit_reason_zcode` / `is_never_principal_dx` / `encounter_primary_dx_code`. |
 | FHIR Condition emit | `working_diagnoses` walker in `conditions/conditions.py` | Renders the N17.9 entry appended by `lab_derived_dx`. |
-| Wall-clock sentinel test | [`tests/unit/test_wallclock_sentinel_defaults.py`](../../../tests/unit/test_wallclock_sentinel_defaults.py) | Imports the `DifferentialDiagnosis` sentinel defaults. |
+| Wall-clock sentinel test | [`tests/unit/types/test_wallclock_sentinel_defaults.py`](../../../tests/unit/types/test_wallclock_sentinel_defaults.py) | Imports the `DifferentialDiagnosis` sentinel defaults. |
 
 ## Testing
 
@@ -225,7 +225,7 @@ Individual files:
 - [`tests/unit/modules/clinical_course/test_diagnosis_feedback.py`](../../../tests/unit/modules/clinical_course/test_diagnosis_feedback.py)
   — diagnosis feedback into
   `clinosim.modules.clinical_course` (cross-module integration).
-- [`tests/unit/test_types_diagnosis.py`](../../../tests/unit/test_types_diagnosis.py)
+- [`tests/unit/types/test_types_diagnosis.py`](../../../tests/unit/types/test_types_diagnosis.py)
   — dataclass shape.
 - [`tests/unit/simulator/test_r05_cough_not_wrong_diagnosis.py`](../../../tests/unit/simulator/test_r05_cough_not_wrong_diagnosis.py)
   — Issue #551 guard: an `R05` (Cough) presentation MUST NOT be

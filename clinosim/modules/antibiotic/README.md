@@ -223,7 +223,7 @@ Individual files:
   — `build_regimens` + narrow-selection helpers.
 - [`tests/unit/modules/antibiotic/test_antibiotic_enricher_unit.py`](../../../tests/unit/modules/antibiotic/test_antibiotic_enricher_unit.py)
   — enricher Pass 1 + Pass 2 unit.
-- [`tests/unit/test_antibiotic_types.py`](../../../tests/unit/test_antibiotic_types.py),
+- [`tests/unit/types/test_antibiotic_types.py`](../../../tests/unit/types/test_antibiotic_types.py),
   [`tests/unit/types/test_antibiotic_discontinuation.py`](../../../tests/unit/types/test_antibiotic_discontinuation.py)
   — dataclass shape (incl. `discontinuation_datetime` slot).
 - [`tests/unit/modules/antibiotic/test_antibiotic_id_length.py`](../../../tests/unit/modules/antibiotic/test_antibiotic_id_length.py)
