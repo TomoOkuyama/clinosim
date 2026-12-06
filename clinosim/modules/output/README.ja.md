@@ -194,7 +194,7 @@ fhir-r4 ...` または単独 `clinosim export-fhir`) に呼び出され、
 | CLI `simulate --format` / `export-fhir` | [`clinosim/simulator/cli_common.py`](../../simulator/cli_common.py) (`_validate_formats` / `_run_exports`)、[`clinosim/simulator/cli_export_fhir.py`](../../simulator/cli_export_fhir.py) | `get_adapter(format_id).convert(cif_dir, out_dir, ctx)` を呼び出す。 |
 | FHIR R4 builder / CSV adapter | [`fhir_r4/builder.py`](fhir_r4/builder.py)、[`csv_adapter.py`](csv_adapter.py) | `CIFReader` で構造化 + narrative-version-merged CIF を load。 |
 | Memoize / document audit | [`clinosim/simulator/memoize.py`](../../simulator/memoize.py)、[`clinosim/modules/document/audit.py`](../document/audit.py) | `CIFReader` (memoize)、`resolve_current_narrative_dir` + `write_cif` (audit)。 |
-| Discharge-summary helper | `scripts/prepare_ab_test_prompts.py`、`scripts/validate_5types_bedrock.py`、`tests/unit/test_clinical_documents.py` | `extract_hospital_course` + `summarize_*` を使用。runtime の narrative pipeline はこの module を import しない。 |
+| Discharge-summary helper | `scripts/prepare_ab_test_prompts.py`、`scripts/validate_5types_bedrock.py`、`tests/unit/modules/llm_service/test_clinical_documents.py` | `extract_hospital_course` + `summarize_*` を使用。runtime の narrative pipeline はこの module を import しない。 |
 | Third-party plug-in | (user code) | `register_output_adapter(adapter)` で custom adapter、`register_bundle_builder(fn)` で custom FHIR bundle builder を登録。 |
 
 ## テスト

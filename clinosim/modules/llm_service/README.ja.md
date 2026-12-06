@@ -79,7 +79,7 @@ from clinosim.modules.llm_service import (
 - 並行安全: `PromptCache` は counter を `threading.Lock` で保護し、
   entry を atomic に書き込む (temp file + `os.replace`)。`LLMService`
   自体は呼び出しごとの lock を持たない。
-  `tests/unit/test_narrate_concurrency_byte_identity.py` が
+  `tests/unit/modules/llm_service/test_narrate_concurrency_byte_identity.py` が
   `concurrency=1` と `concurrency=8` の narrate の byte-identity 契約を
   pin する。
 - Stage 2 再実行 economy: narrate 失敗後の同一 prompt は LLM を
@@ -191,16 +191,16 @@ pytest tests/unit -k "llm" -q
 
 個別ファイル:
 
-- [`tests/unit/test_llm_service_complete_prompt.py`](../../../tests/unit/test_llm_service_complete_prompt.py)
+- [`tests/unit/modules/llm_service/test_llm_service_complete_prompt.py`](../../../tests/unit/modules/llm_service/test_llm_service_complete_prompt.py)
   — `LLMService.complete_prompt` (retry、PromptCache、template fallback なし)。
-- [`tests/unit/test_llm_task_enum_sync.py`](../../../tests/unit/test_llm_task_enum_sync.py)
+- [`tests/unit/modules/llm_service/test_llm_task_enum_sync.py`](../../../tests/unit/modules/llm_service/test_llm_task_enum_sync.py)
   — `LLMTaskType` ↔ `TASK_CATEGORY` ↔ `DOCUMENT_LOINC` の coverage
   invariant。
-- [`tests/unit/test_llm_narrative_pass.py`](../../../tests/unit/test_llm_narrative_pass.py)
+- [`tests/unit/modules/llm_service/test_llm_narrative_pass.py`](../../../tests/unit/modules/llm_service/test_llm_narrative_pass.py)
   — narrative-pass の `LLMService` 経由 integration。
-- [`tests/unit/test_narrate_concurrency_byte_identity.py`](../../../tests/unit/test_narrate_concurrency_byte_identity.py)
+- [`tests/unit/modules/llm_service/test_narrate_concurrency_byte_identity.py`](../../../tests/unit/modules/llm_service/test_narrate_concurrency_byte_identity.py)
   — 並行安全 (`concurrency=1` vs `concurrency=8` narrate が同一出力)。
-- [`tests/unit/test_clinical_documents.py`](../../../tests/unit/test_clinical_documents.py)
+- [`tests/unit/modules/llm_service/test_clinical_documents.py`](../../../tests/unit/modules/llm_service/test_clinical_documents.py)
   — cross-module document emission guard。
 - [`tests/fixtures/patient_profiles/`](../../../tests/fixtures/patient_profiles/)
   配下の fixture pack — `*.llm-expectations.yaml` +

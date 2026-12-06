@@ -154,7 +154,7 @@ TASK_CATEGORY: dict[LLMTaskType, LLMTaskCategory] = _task_category_from_yaml()
 # LOINC codes from Regenstrief LOINC Reference (https://loinc.org/).
 # Authority yaml: `clinosim/modules/llm_service/reference_data/
 # task_loincs.yaml` (hardcoded-review Phase A10). The sync test
-# `tests/unit/test_llm_task_enum_sync.py::test_document_loinc_
+# `tests/unit/modules/llm_service/test_llm_task_enum_sync.py::test_document_loinc_
 # matches_document_type_specs_yaml` continues to enforce agreement
 # with the 18 overlapping entries in `document_type_specs.yaml`;
 # DEATH_SUMMARY is template-only (not in the document pipeline) and

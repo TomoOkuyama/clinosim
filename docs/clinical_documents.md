@@ -520,7 +520,7 @@ FHIR export.
      `_render_free_text` — an edit to that core file.
 
 8. **Add unit tests** under `tests/unit/modules/document/narrative/` (per-section
-   builder tests) and `tests/unit/test_clinical_documents.py`
+   builder tests) and `tests/unit/modules/llm_service/test_clinical_documents.py`
    (end-to-end emit).
 
 9. **Update this doc** (`docs/clinical_documents.md`), `README.md`,

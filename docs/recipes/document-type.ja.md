@@ -13,7 +13,7 @@
 | # | ファイル | 入れるもの | 無いと失敗したもの |
 |---|---|---|---|
 | 1 | `clinosim/codes/data/loinc.yaml` と `clinosim/codes/authoritative/loinc_2_83_tx.json` | `11488-4` の `en` (snapshot の designation) と `ja`、snapshot の行、`metadata.clinosim_codes_total` を 1 増やす | `tests/unit/codes/test_replaced_codes_3157.py::test_every_registered_code_is_in_the_authoritative_snapshot` ([検査の追加](lab.ja.md) の手順 1、2) |
-| 2 | `clinosim/types/document.py` (`DocumentType`) と `clinosim/modules/llm_service/engine.py` (`LLMTaskType`)、および `clinosim/modules/llm_service/reference_data/task_categories.yaml` の行 `consult_note: narrative` | 両 enum に同じ値 | import が "DocumentType <-> LLMTaskType drift" で失敗 (`tests/unit/test_llm_task_enum_sync.py`)。category 行が無いと `ImportError` |
+| 2 | `clinosim/types/document.py` (`DocumentType`) と `clinosim/modules/llm_service/engine.py` (`LLMTaskType`)、および `clinosim/modules/llm_service/reference_data/task_categories.yaml` の行 `consult_note: narrative` | 両 enum に同じ値 | import が "DocumentType <-> LLMTaskType drift" で失敗 (`tests/unit/modules/llm_service/test_llm_task_enum_sync.py`)。category 行が無いと `ImportError` |
 | 3 | `clinosim/modules/document/narrative/registry.py` (`SUPPORTED_DOCUMENT_TYPES`) と `clinosim/modules/document/reference_data/document_type_specs.yaml` | frozenset (Python) に種別、YAML に spec: `loinc_code`、`format_type`、`countries_supported`、`encounter_types_supported`、`generation_frequency`、`composition_sections`、`stage2_strategy`、`llm_enabled_sections` | どちらか片方: `document_type_specs.yaml <-> SUPPORTED_DOCUMENT_TYPES drift: missing=['consult_note']`。存在しない頻度はコア編集 ([`docs/clinical_documents.ja.md`](../clinical_documents.ja.md) 手順 5) |
 | 4 | `clinosim/modules/document/reference_data/section_catalog.yaml` | 新しい slug ごとに行: `title.en`、`title.ja`、`loinc` (section の意味を持つ LOINC section コードが無ければ `""`。コードは tx.fhir.org で確認、issue #2391) | catalog の読み込みが失敗: `section_catalog.yaml: 3 slug(s) authored in document_type_specs.yaml are missing from the catalog`。文書を読み込む全テストで |
 | 5 | `clinosim/modules/document/narrative/renderers/section_builders/` の section builder | section ごとに `@section("<slug>")` 関数 1 つ、`(generator, ctx) -> (text, facts)` | `tests/unit/modules/document/narrative/test_section_registry_2531.py::test_every_spec_section_has_a_builder` が builder の無い slug ごとに失敗 (無ければ文書は汎用 fallback 文を出す) |
@@ -37,7 +37,7 @@
 ## 確認
 
 ```bash
-pytest tests/unit/modules/document tests/unit/test_llm_task_enum_sync.py tests/unit/test_section_loinc_meaning_2391.py tests/unit/codes tests/unit/test_clinical_documents.py
+pytest tests/unit/modules/document tests/unit/modules/llm_service/test_llm_task_enum_sync.py tests/unit/test_section_loinc_meaning_2391.py tests/unit/codes tests/unit/modules/llm_service/test_clinical_documents.py
 ```
 
 ## 記載すべき出典
