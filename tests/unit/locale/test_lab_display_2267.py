@@ -20,7 +20,7 @@ from clinosim.modules.output.fhir_r4.labs.diagnostic_report import _build_lab_pa
 
 pytestmark = pytest.mark.unit
 
-_REF = Path(__file__).resolve().parents[2] / "clinosim" / "modules" / "observation" / "reference_data"
+_REF = Path(__file__).resolve().parents[3] / "clinosim" / "modules" / "observation" / "reference_data"
 
 
 def _emitted_lab_names() -> set[str]:
