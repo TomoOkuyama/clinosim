@@ -20,8 +20,7 @@
 # CKD diagnosis code or the unitless renal state (Issue #4548).
 #
 # Rationale: NSAIDs are nephrotoxic; metformin carries a lactic-acidosis
-# risk; enoxaparin is renally cleared; ACE inhibitors and ARBs act on
-# glomerular haemodynamics (Issue #1335). Alendronate is renally cleared and
+# risk; enoxaparin is renally cleared (Issue #1335). Alendronate is renally cleared and
 # has no renal dose: the FOSAMAX US prescribing information does not
 # recommend it at creatinine clearance < 35 mL/min, so it is held (Issue #2982).
 metadata:
@@ -45,19 +44,7 @@ renal_drugs:
   indomethacin: hold
   enoxaparin: reduce
   alendronate: hold
-  enalapril: reduce
-  lisinopril: reduce
-  captopril: reduce
-  ramipril: reduce
   perindopril: reduce
-  benazepril: reduce
-  losartan: reduce
-  valsartan: reduce
-  candesartan: reduce
-  olmesartan: reduce
-  telmisartan: reduce
-  irbesartan: reduce
-  azilsartan: reduce
 
 # Issue #4394 / #4548: the label's renal limit of a listed drug, per country,
 # in the measure the label states: `withhold_max_egfr` for a label stated in
@@ -164,7 +151,11 @@ withhold_max_crcl:
 #     サン錠 (530100_1149007F1142_3_01), ボルタレン錠 (300242_1147002F1560_1_11),
 #     ロキソニン錠 (430574_1149019C1149_1_13).
 # Not held for renal function (no rule above; the labels read give no withhold):
-#   ACE inhibitors and ARBs, US and JP. The US labels adjust the initial dose
+#   ACE inhibitors and ARBs, US and JP, except perindopril US (above). They are
+#     not on the list (Issue #4431: no rule and no list action could change a
+#     decision); the renal rules of their kind are the acute kidney injury hold
+#     (`hold_classes: [acei_arb]` of renal/reference_data/aki_response.yaml) and,
+#     for a reduced dose, a new rule with its own source. The US labels adjust the initial dose
 #     only (Zestril 2.4, enalapril, Lotensin 2.2: "the recommended initial dose
 #     is 5 mg") or name none (candesartan, Cozaar, Diovan, Avapro, Benicar,
 #     Micardis HCT), and say "Consider withholding or discontinuing therapy in

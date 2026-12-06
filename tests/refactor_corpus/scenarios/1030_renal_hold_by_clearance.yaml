@@ -5,7 +5,7 @@
 # countries) and alendronate (US) are decided by the Cockcroft-Gault clearance
 # against the label's limit at admission (usual creatinine) and at discharge
 # (latest result); candesartan, whose labels give no renal withhold, is not
-# held for renal function. Issue #4548: metformin's labels state eGFR, so it
+# on the renal list (Issue #4431) and so not held for renal function. Issue #4548: metformin's labels state eGFR, so it
 # is decided by the eGFR of the same creatinine in both countries; the
 # clearance decides alendronate in the US only.
 id: renal_hold_by_clearance
@@ -17,6 +17,5 @@ patient: {age: 86, sex: F, chronic_conditions: [N18.3, E11.9, I10, M81, M17]}
 expect:
   all:
     - drug_safety.renal_hold.egfr
-    - drug_safety.renal_hold.no_label_rule
   US:
     - drug_safety.renal_hold.clearance

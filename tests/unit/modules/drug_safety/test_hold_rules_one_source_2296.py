@@ -31,7 +31,7 @@ def test_admission_and_discharge_share_the_renal_drug_list() -> None:
     rules = admission_holds.renal_medication_rules()
     assert discharge_rx.renal_hold_drugs() == frozenset(rules)
     assert rules["celecoxib"] == "hold" and rules["ibuprofen"] == "hold"
-    assert rules["enoxaparin"] == "reduce" and rules["enalapril"] == "reduce"
+    assert rules["enoxaparin"] == "reduce" and "enalapril" not in rules  # Issue #4431
 
 
 def test_metformin_renal_limit_is_the_label_egfr() -> None:

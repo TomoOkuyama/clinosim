@@ -273,4 +273,4 @@ def test_every_rule_names_a_listed_drug() -> None:
         RenalMedicationRules.model_validate(
             {**listed, "severe_renal_impairment": {"max_crcl": {}, "drugs": {"US": ["metformin"]}}}
         )
-    assert set(renal_medication_rules()) >= {"metformin", "alendronate", "candesartan"}
+    assert set(renal_medication_rules()) >= {"metformin", "alendronate", "perindopril"}
