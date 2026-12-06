@@ -2794,6 +2794,11 @@
 <td><code>simulator/emergency.py::_ed_treatment_orders</code>(<code>_ed_order_of_same_drug</code>)。注記の文言は <code>locale/shared/narrative_phrases.yaml</code> の <code>order_intent.ed_one_order_per_drug</code></td>
 <td><code>tests/unit/simulator/test_ed_one_order_per_drug_4571.py</code></td>
 </tr>
+<tr>
+<td>入院中の出血保留が除いた脳卒中計画の開始は、保留マーカーを残す (Issue #4566)。コース archetype の中止による保留 (<code>sudden_deterioration</code> の悪化、Issue #4429) はその病日の指示時刻に記録され、午後入院の計画の最初のアスピリンの指示時刻と同じになる。病日ループは計画の手順より先に archetype の変更を実行する。開始は行われない (Issue #4457) が、止める実行中のオーダーが無いためマーカーが保留を述べていなかった。<code>_record_held_plan_starts</code> は、手順の時刻に計画が行うはずだった開始のうち保留が除く分類のもの (<code>classes_held_for_stay</code>) ごとに、計画の薬剤の中止マーカーを書く: 型付きの理由 <code>complication_hold</code> と保留の停止アクションを持ち、オーダーを指さず (<code>stops_order_id</code> は空: 配置されたオーダーが無い)、手順の指示時刻で、固有のオーダー意図を持つ。退院時は経口オーダーを指すマーカーだけを読む (<code>held_antithrombotics</code>) ため、退院処方は変わらない。乱数を使わない。</td>
+<td><code>simulator/daily_loop.py</code> (<code>_record_held_plan_starts</code>, <code>_apply_antithrombotic_plan</code>)</td>
+<td><code>tests/unit/simulator/test_bleed_hold_before_plan_start_recorded_4566.py</code>, <code>tests/integration/test_discharge_rx_chronic_continuation.py</code></td>
+</tr>
 </tbody>
 </table>
 <h2 id="4-投与">4. 投与<a class="headerlink" href="#4-投与" title="Permanent link">&para;</a></h2>

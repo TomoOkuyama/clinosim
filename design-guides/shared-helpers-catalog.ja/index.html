@@ -2639,6 +2639,14 @@
 <td><code>clinosim/seeding.py</code> <code>discharge_day_mar_seed(encounter_id)</code></td>
 <td>退院日の投与記録の職員の抽選の seed。退院日の投与は日ごとのループのあとに退院時刻まで記録する (Issue #4430。その日のケトアシドーシスの切り替えでの基礎インスリン初回投与の seed (Issue #4402) に代わる)。入院の乱数列は読まない。</td>
 </tr>
+<tr>
+<td><code>clinosim/seeding.py</code> <code>facility_discharge_seed</code></td>
+<td>生存退院を介護施設への退院に振り分ける抽選の入院ごとのシード (<code>simulator/discharge_gate.py::sent_to_facility</code>)。その入院の乱数列は読まない。</td>
+</tr>
+<tr>
+<td><code>clinosim/decision_log.py</code> <code>decision(rule, *, patient_id, encounter_id, fired, reason, day, **fields)</code> / <code>configure(path, rules=)</code></td>
+<td>患者単位の判断ログ (Issue #4594): ある患者・受診でルールが発火した/しなかった理由。既定は無効 (呼び出しはすぐ戻る)。<code>clinosim simulate --decision-log</code> が <code>&lt;output-dir&gt;/decisions.log</code> に 1 判断 1 行の JSON を書き、ルール名は fired counter と同じ名前空間。乱数を消費せず、シミュレーションのコードは読まず、<code>.log</code> という名前によりコーパス比較と再現性ハッシュの対象外になる。</td>
+</tr>
 </tbody>
 </table>
 <h2 id="2-参照データ設定年齢帯">2. 参照データ・設定・年齢帯<a class="headerlink" href="#2-参照データ設定年齢帯" title="Permanent link">&para;</a></h2>

@@ -2794,6 +2794,11 @@
 <td><code>simulator/emergency.py::_ed_treatment_orders</code> (<code>_ed_order_of_same_drug</code>); note text <code>order_intent.ed_one_order_per_drug</code> in <code>locale/shared/narrative_phrases.yaml</code></td>
 <td><code>tests/unit/simulator/test_ed_one_order_per_drug_4571.py</code></td>
 </tr>
+<tr>
+<td>A stroke plan start that the stay's bleed hold ruled out leaves a hold marker (Issue #4566). The hold of a course archetype's stop (the <code>sudden_deterioration</code> decline, Issue #4429) is recorded at the loop day's order time, which is also the order time of the plan's first aspirin of an afternoon admission, and the day loop runs the archetype's changes before the plan's step: the start is not given (Issue #4457) but, with no running order to stop, no marker stated the hold. <code>_record_held_plan_starts</code> now writes, for each start the plan would have made at the step's time of a class the hold rules out (<code>classes_held_for_stay</code>), a stop marker of the planned drug with the typed reason <code>complication_hold</code> and the hold's stop action, naming no order (<code>stops_order_id</code> is empty: none was placed), dated at the step's order time, with its own order intent. The discharge reads only markers that name an oral order (<code>held_antithrombotics</code>), so the discharge prescription is unchanged. Draws nothing.</td>
+<td><code>simulator/daily_loop.py</code> (<code>_record_held_plan_starts</code>, <code>_apply_antithrombotic_plan</code>)</td>
+<td><code>tests/unit/simulator/test_bleed_hold_before_plan_start_recorded_4566.py</code>, <code>tests/integration/test_discharge_rx_chronic_continuation.py</code></td>
+</tr>
 </tbody>
 </table>
 <h2 id="4-administrations">4. Administrations<a class="headerlink" href="#4-administrations" title="Permanent link">&para;</a></h2>

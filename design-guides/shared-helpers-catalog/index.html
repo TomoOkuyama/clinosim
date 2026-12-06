@@ -2794,6 +2794,14 @@
 <td><code>clinosim/seeding.py</code> <code>discharge_day_mar_seed(encounter_id)</code></td>
 <td>The seed of the staff draw of the medication administrations of the discharge day, charted after the day loop up to the discharge time (Issue #4430; it replaces the seed of the first basal insulin dose of a ketoacidosis transition on that day, Issue #4402); the stay's own stream is not read.</td>
 </tr>
+<tr>
+<td><code>clinosim/seeding.py</code> <code>facility_discharge_seed</code></td>
+<td>The per-encounter seed of the draw that sends a live discharge on to a nursing facility (<code>simulator/discharge_gate.py::sent_to_facility</code>); the stay's random stream is not read.</td>
+</tr>
+<tr>
+<td><code>clinosim/decision_log.py</code> <code>decision(rule, *, patient_id, encounter_id, fired, reason, day, **fields)</code> / <code>configure(path, rules=)</code></td>
+<td>The per-patient decision log (Issue #4594): why did a rule fire or not for one patient and encounter. Off by default (a call returns at once); <code>clinosim simulate --decision-log</code> writes <code>&lt;output-dir&gt;/decisions.log</code>, one JSON object per decision, named in the namespace of the fired counters. Draws nothing, read by no simulation code, and the <code>.log</code> name keeps it out of the corpus comparison and the reproducibility hash.</td>
+</tr>
 </tbody>
 </table>
 <h2 id="2-reference-data-configuration-and-age-bands">2. Reference data, configuration and age bands<a class="headerlink" href="#2-reference-data-configuration-and-age-bands" title="Permanent link">&para;</a></h2>
