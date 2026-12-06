@@ -159,9 +159,9 @@ pytest tests/unit -k "device_engine or device_enricher" -q
 
 個別ファイル:
 
-- [`tests/unit/test_device_engine.py`](../../../tests/unit/test_device_engine.py)
+- [`tests/unit/modules/device/test_device_engine.py`](../../../tests/unit/modules/device/test_device_engine.py)
   — indication 評価。
-- [`tests/unit/test_device_enricher.py`](../../../tests/unit/test_device_enricher.py)
+- [`tests/unit/modules/device/test_device_enricher.py`](../../../tests/unit/modules/device/test_device_enricher.py)
   — enricher 決定論 + encounter-type gating。
 
 ## Ownership
