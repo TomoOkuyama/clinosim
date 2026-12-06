@@ -64,6 +64,8 @@ SCENARIO_KEYS: dict[str, set[str]] = {
         "count",
         "force_complications",
         "force_hai_event",
+        "force_death_day",
+        "force_alive_through_day",
         "snapshot_date",
     },
     "delivery": _COMMON_KEYS | {"count", "mother_age", "delivered_at", "snapshot_date"},
@@ -202,6 +204,11 @@ def _forced_dataset(scenario: dict[str, Any], country: str) -> Any:
         raise SystemExit(
             "this commit has no ForcedScenario.force_complications: it predates the refactoring corpus (Issue #3976)"
         )
+    # Issue #4591: the stay knobs are passed only when a scenario sets them, so a scenario without them
+    # runs on a commit that predates the fields.
+    stay_knobs = {k: scenario[k] for k in ("force_death_day", "force_alive_through_day") if k in scenario}
+    if stay_knobs.keys() - ForcedScenario.model_fields.keys():
+        raise SystemExit(f"this commit has no ForcedScenario.{sorted(stay_knobs)}: it predates Issue #4591")
     forced = ForcedScenario(
         disease_id=scenario["disease"],
         count=int(scenario.get("count", 1)),
@@ -210,6 +217,7 @@ def _forced_dataset(scenario: dict[str, Any], country: str) -> Any:
         patient_overrides=dict(scenario.get("patient") or {}),
         force_hai_event=scenario.get("force_hai_event"),
         force_complications=list(scenario.get("force_complications") or []),
+        **stay_knobs,
     )
     return run_forced(
         forced, SimulatorConfig(random_seed=SEED, country=country, snapshot_date=scenario.get("snapshot_date"))

@@ -1,7 +1,8 @@
 # Forced-scenario corpus for refactoring proofs (Issue #3976).
 #
 # Each scenario is one forced stay (run_forced: disease, severity, archetype,
-# patient, and the test-only force_complications / force_hai_event) or a set
+# patient, and the test-only force_complications / force_hai_event / force_death_day /
+# force_alive_through_day) or a set
 # of delivery admissions, or a set of pregnancy-outcome decisions (no stay),
 # generated for the countries listed (default US and JP) with seed 42 by run_corpus.py. `expect` names the fired counters
 # (clinosim.fired_counters) the scenario must fire, for every country (`all`)

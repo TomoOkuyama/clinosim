@@ -1,12 +1,11 @@
-# Issue #4588: six patients instead of one. Whether the septic patient dies is a
-# draw of the stay (about two thirds of the six die), and the one patient of the
-# scenario no longer did after the labs and vitals read the state at their own
-# time; the path needs at least one death.
+# The patient dies on hospital day 3 (Issue #4591: forced with force_death_day,
+# so the path no longer depends on a mortality draw of the stay; six patients
+# were run until one died under Issue #4588).
 id: terminal_course_death
 disease: sepsis
 severity: severe
-count: 6
 archetype: sudden_deterioration
+force_death_day: 3
 patient: {age: 88, sex: M}
 countries: [JP]
 expect:

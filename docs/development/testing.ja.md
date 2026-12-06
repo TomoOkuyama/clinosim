@@ -98,7 +98,10 @@ CI は `ci.yml` の `invariants` ジョブで、全 pull request と push に対
   各退院基準、院内感染、分娩様式、救急外来経由の入院) を US と JP で生成します。
   `run_forced` の上に作られ、合併症はテスト専用の
   `ForcedScenario.force_complications` で指定日に発症させます (これを読むのは
-  `run_forced` だけです)。`tests/refactor_corpus/run_corpus.py` が生成します
+  `run_forced` だけです)。テスト専用の `force_death_day` は指定した入院日に死亡で
+  終わる stay にし、`force_alive_through_day` は指定日まで入院・生存させます
+  (Issue #4591。どちらも読むのは `run_forced` だけです)。
+  `tests/refactor_corpus/run_corpus.py` が生成します
   (CIF、テンプレート narrative、FHIR R4。シナリオごとに 1 ディレクトリ)。
   `kind: stay_followup` のシナリオ (Issue #4351) は、強制入院を退院の後まで、
   前進ループ自身の手順で追います。患者キャッシュからの人物のプロファイル、入院、
