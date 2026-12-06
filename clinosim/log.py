@@ -17,10 +17,13 @@ programmatically via :func:`configure`:
   into an enricher). Opt-in only — a p=10000 JP run emits ~200k
   invocations and would blow up the log otherwise.
 
-Determinism (AD-16): the log file is written OUTSIDE of the FHIR NDJSON
-surface hashed by `scripts/reproduce.sh`, so timestamps here do not affect
-the byte-identical output invariant. Only `<output-dir>/fhir_r4/*.ndjson`
-is hashed; the log is at `<output-dir>/simulator.log` by default.
+Determinism (AD-16): the log file is written OUTSIDE of the output that
+`scripts/reproduce.sh` hashes (every `*.ndjson` and `*.json` file under the
+output directory except the manifests, `_generator_metadata.json` and
+`cif/metadata.json`), so timestamps here do not affect the byte-identical
+output invariant. A log file name must therefore end in `.log`: the log is at
+`<output-dir>/simulator.log` by default. The per-patient decision log
+(`clinosim.decision_log`, `<output-dir>/decisions.log`) follows the same rule.
 """
 
 from __future__ import annotations

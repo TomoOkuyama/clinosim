@@ -626,8 +626,13 @@ def _stay_followup_dataset(scenario: dict[str, Any], country: str) -> Any:
     return CIFDataset(metadata=metadata, patients=records, hospital_roster=list(roster.members), hospital_config={})
 
 
-def run_corpus(country: str, out: Path, scenarios: list[dict[str, Any]]) -> dict[str, Any]:
-    """Generate every scenario of ``country``; returns the counters per scenario."""
+def run_corpus(
+    country: str, out: Path, scenarios: list[dict[str, Any]], decision_log_on: bool = False
+) -> dict[str, Any]:
+    """Generate every scenario of ``country``; returns the counters per scenario.
+
+    ``decision_log_on`` writes the per-patient decision log of each scenario to ``<out>/<id>/decisions.log``
+    (Issue #4594); ``compare`` ignores ``*.log`` files, so a run with it on is compared with one with it off."""
     per_scenario: dict[str, dict[str, int] | None] = {}
     for scenario in scenarios:
         if country not in scenario_countries(scenario):
@@ -635,6 +640,11 @@ def run_corpus(country: str, out: Path, scenarios: list[dict[str, Any]]) -> dict
         name = scenario["id"]
         print(f"[corpus {country}] {name}", flush=True)
         _reset()
+        if decision_log_on:
+            from clinosim import decision_log  # a base without it cannot run with the flag, and needs no flag
+
+            (out / name).mkdir(parents=True, exist_ok=True)
+            decision_log.configure(out / name / "decisions.log")
         kind = scenario.get("kind", "forced")
         if kind == "pregnancy_outcome":
             _pregnancy_outcome_file(scenario, out / name)
@@ -656,6 +666,10 @@ def run_corpus(country: str, out: Path, scenarios: list[dict[str, Any]]) -> dict
         _write_outputs(dataset, out / name, country)
         # After the outputs: the narrative and FHIR passes count the paths they run too.
         per_scenario[name] = _snapshot()
+    if decision_log_on:
+        from clinosim import decision_log
+
+        decision_log.configure(None)
     return {"country": country, "scenarios": per_scenario, "total": _sum(per_scenario.values())}
 
 
@@ -805,6 +819,7 @@ def main(argv: list[str] | None = None) -> int:
     p_corpus.add_argument("--out", required=True, type=Path)
     p_corpus.add_argument("--counters", required=True, type=Path)
     p_corpus.add_argument("--only", nargs="*", default=None, help="scenario ids to run (default: all)")
+    p_corpus.add_argument("--decision-log", action="store_true", help="also write each scenario's decisions.log")
     p_cohort = sub.add_parser("cohort")
     p_cohort.add_argument("--counters", required=True, type=Path)
     p_cohort.add_argument("simulate_args", nargs=argparse.REMAINDER)
@@ -829,7 +844,7 @@ def main(argv: list[str] | None = None) -> int:
     scenarios = load_scenarios()
     if args.command == "corpus":
         chosen = [s for s in scenarios if args.only is None or s["id"] in args.only]
-        result = run_corpus(args.country, args.out, chosen)
+        result = run_corpus(args.country, args.out, chosen, args.decision_log)
     elif args.command == "cohort":
         rest = [a for a in args.simulate_args if a != "--"]
         result = run_cohort(rest)

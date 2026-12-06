@@ -145,6 +145,18 @@ def register(sub: argparse._SubParsersAction) -> None:
         "profiling. Log level via CLINOSIM_LOG_LEVEL (default INFO).",
     )
     gen.add_argument(
+        "--decision-log",
+        nargs="?",
+        const="",
+        default=None,
+        metavar="RULE_PREFIXES",
+        help="Write the per-patient decision log (Issue #4594) to <output-dir>/decisions.log: one JSON "
+        "object per rule decision with patient, encounter, hospital day, whether the rule fired and why. "
+        "Off by default (large: about 10^6 lines at p=10000); changes no generated record. Optionally a "
+        "comma-separated list of rule prefixes (for example discharge.criterion,drug_safety.gate) keeps "
+        "a targeted run small.",
+    )
+    gen.add_argument(
         "--allow-legacy",
         action="store_true",
         default=False,
@@ -213,7 +225,17 @@ def run(args: Any, parser: argparse.ArgumentParser) -> None:
     log_path = getattr(args, "log_file", None) or os.path.join(args.output, "simulator.log")
     sim_log.configure(log_path)
     print(f"  Log: {log_path}")
+    decision_arg = getattr(args, "decision_log", None)
+    if decision_arg is not None:
+        from clinosim import decision_log
+
+        decision_path = os.path.join(args.output, "decisions.log")
+        prefixes = [p for p in decision_arg.split(",") if p]
+        decision_log.configure(decision_path, rules=prefixes or None)
+        print(f"  Decision log: {decision_path}")
     dataset = run_beta(config, hospital_config_path=hospital_ops, cache_dir=cache_dir_arg)
+    if decision_arg is not None:
+        decision_log.configure(None)  # close and flush the decision log
 
     # Output
     from clinosim.modules.output.cif_writer import write_cif

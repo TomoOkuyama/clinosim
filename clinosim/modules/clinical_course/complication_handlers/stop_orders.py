@@ -10,6 +10,7 @@ from __future__ import annotations
 
 from datetime import datetime
 
+from clinosim import decision_log
 from clinosim.codes.drugs import drug_classes, protocol_drug_name, same_drug
 from clinosim.countries import country_code
 from clinosim.fired_counters import count
@@ -137,6 +138,16 @@ def complication_stop_orders(
             )
         )
     count(f"complication.stop_markers.{action}", len(markers))
+    decision_log.decision(
+        f"complication.hold.{action}",
+        patient_id=ctx.patient_id,
+        encounter_id=ctx.encounter_id,
+        fired=bool(markers),
+        reason=None if markers else "no_running_order_of_the_action_classes",
+        day=day,
+        complication=complication_name,
+        markers=len(markers),
+    )
     return markers
 
 

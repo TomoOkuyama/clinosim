@@ -123,3 +123,27 @@ DISCHARGE_CRITERIA: tuple[DischargeCriterion, ...] = (
     ),
 )
 """The discharge criteria of an inpatient stay, in evaluation order."""
+
+
+def first_blocking_criterion(
+    inputs: DischargeInputs, criteria: Sequence[DischargeCriterion] = DISCHARGE_CRITERIA
+) -> DischargeCriterion | None:
+    """The first criterion, in list order, that blocks an early release today (None: none does).
+
+    The same evaluation as ``any(c.blocks_release(inputs) for c in DISCHARGE_CRITERIA)`` (the first
+    blocking criterion ends it), returning the criterion so the decision log can name it (Issue #4594).
+    ``criteria`` is the list the loop evaluates (the loop passes its own binding of ``DISCHARGE_CRITERIA``,
+    which a test may replace).
+    """
+    return next((c for c in criteria if c.blocks_release(inputs)), None)
+
+
+def first_keeping_criterion(
+    inputs: DischargeInputs, los_ceiling: int, criteria: Sequence[DischargeCriterion] = DISCHARGE_CRITERIA
+) -> DischargeCriterion | None:
+    """The first criterion, in list order, that keeps the patient at the stay ceiling (None: none does).
+
+    The same evaluation as ``any(c.keeps_at_ceiling(inputs, los_ceiling) for c in DISCHARGE_CRITERIA)``,
+    returning the criterion so the decision log can name it (Issue #4594).
+    """
+    return next((c for c in criteria if c.keeps_at_ceiling(inputs, los_ceiling)), None)

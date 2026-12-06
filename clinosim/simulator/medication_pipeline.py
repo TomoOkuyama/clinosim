@@ -29,6 +29,7 @@ from typing import Any
 
 import numpy as np
 
+from clinosim import decision_log
 from clinosim.codes.drugs import drug_key, same_drug
 from clinosim.countries import country_slot, lang_for
 from clinosim.fired_counters import count
@@ -1234,6 +1235,15 @@ def apply_drug_safety_gate_to_orders(
             (v for v in verdicts if not v.is_allowed),
             key=lambda v: drug_safety.SEVERITY_RANK[v.severity],
             default=None,
+        )
+        decision_log.decision(
+            "drug_safety.gate",
+            patient_id=patient.patient_id,
+            encounter_id=encounter_id,
+            fired=worst is not None,
+            reason=worst.rule_id if worst is not None else None,
+            candidate=candidate,
+            action=worst.default_action if worst is not None else None,
         )
         # Issue #3234: in an acute coronary syndrome a patient on an oral
         # anticoagulant gets the antiplatelets of the ACS plan (the regimen
