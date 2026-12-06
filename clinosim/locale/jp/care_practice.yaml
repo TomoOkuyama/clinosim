@@ -19,6 +19,31 @@ discharge_criteria:
   volume_abs_max: 0.2
   ph_abs_max: 0.15
 
+# Discharge to a nursing facility from what the record shows (Issue #4585;
+# discharge_gate.py facility_discharge_probability). Target: 4.9 % of the
+# discharged patients going to a care-health, nursing-home, long-term-care
+# medical or social-welfare facility (Patient Survey, September 2020, MHLW,
+# Figure 11, total row: 1.5 + 1.6 + 0.1 + 1.7). No Japanese age-specific figure
+# was read, so the age mix of the facility discharges is that of the US source
+# (HCUP Statistical Brief #205 Table 1: 82.2 % aged 65+, 15.7 % 45-64). `rate`
+# is the share of the band's home-eligible live discharges sent on, net of the
+# discharges the state already sends to a facility; `expected_compound` is the
+# mean of the two weights below over those discharges. Both measured on a
+# seed-11, 3000-person JP cohort (2023-01-01..2025-01-01), not on the seed-42
+# cohort that is checked. The weights are modelling choices with no source.
+discharge_facility:
+  barthel_steps:
+    - {max: 40, weight: 3.0}
+    - {max: 60, weight: 2.0}
+    - {max: 80, weight: 1.0}
+    - {weight: 0.4}
+  marital_weights: {M: 0.6}
+  marital_default_weight: 1.3
+  probability_cap: 0.9
+  age_bands:
+    - {min_age: 45, rate: 0.08, expected_compound: 0.413}
+    - {min_age: 65, rate: 0.034, expected_compound: 1.066}
+
 # Japanese practice (Issue #3931): a clinically stable patient is not discharged before the stay's sampled
 # target length (`target_los.japan`); the days after stability are the practice of continuing the stay, not
 # slower recovery. The clinical gates above still hold a patient who is not stable past the target.

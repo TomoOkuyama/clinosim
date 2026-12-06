@@ -27,6 +27,9 @@ rules:
   - {outcome: death_from_condition, deceased: true}
   # 9 その他: normal delivery and the well-newborn birth stay.
   - {outcome: other, admission_diagnosis_prefix: ["O80", "Z38"]}
+  # A facility discharge decided from the record (function, age, household,
+  # Issue #4585) of a patient who met the discharge criteria: 1 治癒・軽快.
+  - {outcome: improved, destination: [snf], facility_by_record: true}
   # Still unsafe for home at the end of the stay (skilled nursing facility):
   # 5 増悪 after a deteriorating course, else 4 不変.
   - {outcome: worsened, destination: [snf], course_archetype: [gradual_deterioration, sudden_deterioration]}

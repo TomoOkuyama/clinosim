@@ -91,6 +91,10 @@ class Encounter:
     # care episode (Encounter.partOf 0..1 Reference to Encounter).
     admit_source_encounter_id: str = ""
     discharge_disposition: str = ""  # "home" | "hosp" | "other-hcf" | "exp" | "snf"
+    # Issue #4585: True when a discharge to a skilled nursing facility was decided
+    # from the record (age, function, household) and not because the state was
+    # still unsafe for home.
+    discharge_facility_by_record: bool = False
     priority: str = ""  # "EM" (emergency) | "UR" (urgent) | "R" (routine)
     # Tier 1 #3 additions
     primary_nurse_id: str = ""  # Set by nursing_enricher (inpatient only).
