@@ -191,7 +191,7 @@ pytest tests/unit -k staff -q      # types + fallback 定数
   — `StaffMember` / `StaffRoster` dataclass shape。
 - [`tests/unit/modules/test_staff_fallback_constants.py`](../../../tests/unit/modules/test_staff_fallback_constants.py)
   — `FALLBACK_*` 定数 + module-level 命名 (Issue #562)。
-- [`tests/unit/test_surgical_team_assignment.py`](../../../tests/unit/test_surgical_team_assignment.py)
+- [`tests/unit/modules/staff/test_surgical_team_assignment.py`](../../../tests/unit/modules/staff/test_surgical_team_assignment.py)
   — 麻酔科 roster、`select_surgical_team`、麻酔科医を除く attending
   fallback (Issue #2068。`-k staff` には一致しない)。
 
