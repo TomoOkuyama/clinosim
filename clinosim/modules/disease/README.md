@@ -325,7 +325,7 @@ Individual files:
   — canonical key coverage across the 36 YAMLs.
 - [`tests/unit/modules/disease/test_disease_protocol_extra_forbid.py`](../../../tests/unit/modules/disease/test_disease_protocol_extra_forbid.py)
   — Pydantic `extra="forbid"` guard on unknown keys.
-- [`tests/unit/test_cli_test_disease_format.py`](../../../tests/unit/test_cli_test_disease_format.py)
+- [`tests/unit/simulator/test_cli_test_disease_format.py`](../../../tests/unit/simulator/test_cli_test_disease_format.py)
   — CLI disease-format helper.
 - [`tests/unit/modules/test_disease_acuity_sets.py`](../../../tests/unit/modules/test_disease_acuity_sets.py)
   — the two acuity sets stay consistent (Issue #563 guard).

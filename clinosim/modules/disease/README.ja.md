@@ -313,7 +313,7 @@ pytest tests/unit -k disease -q
   — 36 YAML 全体の canonical key coverage。
 - [`tests/unit/modules/disease/test_disease_protocol_extra_forbid.py`](../../../tests/unit/modules/disease/test_disease_protocol_extra_forbid.py)
   — Pydantic `extra="forbid"` の未知 key guard。
-- [`tests/unit/test_cli_test_disease_format.py`](../../../tests/unit/test_cli_test_disease_format.py)
+- [`tests/unit/simulator/test_cli_test_disease_format.py`](../../../tests/unit/simulator/test_cli_test_disease_format.py)
   — CLI disease-format helper。
 - [`tests/unit/modules/test_disease_acuity_sets.py`](../../../tests/unit/modules/test_disease_acuity_sets.py)
   — 2 つの acuity 集合の consistency (Issue #563 guard)。

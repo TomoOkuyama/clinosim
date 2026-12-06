@@ -148,7 +148,7 @@ Not applicable — this module is imported directly by its callers
 pytest tests/e2e -k test_beta -q     # runs run_benchmarks on a real cohort
 ```
 
-`tests/unit/test_unused_code_cleanup_2208.py` checks that
+`tests/unit/simulator/test_unused_code_cleanup_2208.py` checks that
 `clinosim validate` calls `run_consistency_checks` (with the checks
 monkeypatched). Coverage gap: the individual checks have no unit
 test. A per-check unit file (each of the nine

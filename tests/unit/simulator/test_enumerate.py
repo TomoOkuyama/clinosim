@@ -34,7 +34,7 @@ from clinosim.simulator.enumerate import (
 pytestmark = pytest.mark.unit
 
 
-_REPO_ROOT = Path(__file__).resolve().parents[2]
+_REPO_ROOT = Path(__file__).resolve().parents[3]
 _DISEASE_DIR = _REPO_ROOT / "clinosim" / "modules" / "disease" / "reference_data"
 _ENCOUNTER_DIR = _REPO_ROOT / "clinosim" / "modules" / "encounter" / "reference_data"
 

@@ -141,7 +141,7 @@ seed 未登録。
 pytest tests/e2e -k test_beta -q     # 実 cohort で run_benchmarks 実行
 ```
 
-`tests/unit/test_unused_code_cleanup_2208.py` が `clinosim validate`
+`tests/unit/simulator/test_unused_code_cleanup_2208.py` が `clinosim validate`
 から `run_consistency_checks` が呼ばれることを (check を monkeypatch
 して) 検証する。**coverage gap**: 個々の check には unit test が無い。
 9 `_check_*`

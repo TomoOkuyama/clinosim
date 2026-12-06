@@ -446,7 +446,7 @@ Individual files:
 - [`tests/unit/modules/population/test_population_occupation_age_gate.py`](../../../tests/unit/modules/population/test_population_occupation_age_gate.py)
   — developmental-stage occupation labels for minors
   (`_sample_occupation` age brackets).
-- [`tests/unit/test_cli_population_no_sentinel.py`](../../../tests/unit/test_cli_population_no_sentinel.py)
+- [`tests/unit/simulator/test_cli_population_no_sentinel.py`](../../../tests/unit/simulator/test_cli_population_no_sentinel.py)
   — CLI ensures no sentinel leakage.
 - [`tests/integration/test_population_severity_source.py`](../../../tests/integration/test_population_severity_source.py)
   — severity sampled via `clinosim.modules.disease.severity`, not

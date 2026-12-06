@@ -272,11 +272,11 @@ pytest tests/unit -k encounter -q
 
 - [`tests/unit/modules/encounter/test_encounter_protocol_validation.py`](../../../tests/unit/modules/encounter/test_encounter_protocol_validation.py)
   — 52 YAML 全体に対する Pydantic schema 検証 (必須 field、未知 key の拒否)。
-- [`tests/unit/test_encounter_archetype_severity.py`](../../../tests/unit/test_encounter_archetype_severity.py)
+- [`tests/unit/simulator/test_encounter_archetype_severity.py`](../../../tests/unit/simulator/test_encounter_archetype_severity.py)
   — archetype × severity coverage。
 - [`tests/unit/modules/encounter/test_encounter_features.py`](../../../tests/unit/modules/encounter/test_encounter_features.py)
   — condition ごとの期待 feature キー。
-- [`tests/unit/test_cli_test_encounter_format.py`](../../../tests/unit/test_cli_test_encounter_format.py)
+- [`tests/unit/simulator/test_cli_test_encounter_format.py`](../../../tests/unit/simulator/test_cli_test_encounter_format.py)
   — CLI encounter-id 形式 guard (F1 安定性)。
 - [`tests/unit/output/test_fhir_encounter_*`](../../../tests/unit/output/)
   — FHIR 側統合 guard (encounter reason code JP、ED delegation、
