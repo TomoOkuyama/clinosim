@@ -69,7 +69,7 @@ All three checks are MAJOR severity, so one FAIL causes the entire axis to FAIL,
 which triggers ``clinosim eval --strict`` exit code 1 (CI gate failure).
 
 Positive/negative fixture tests in
-``tests/unit/test_axis_jp_clins_lab_compliance.py`` are load-bearing:
+``tests/unit/eval/test_axis_jp_clins_lab_compliance.py`` are load-bearing:
 the axis's whole purpose is to distinguish "measured zero" from "silently
 returning zero because the code was broken", so the negative fixtures
 must drive the ratios below 100% or the axis itself has silently

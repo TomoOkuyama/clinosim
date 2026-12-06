@@ -184,7 +184,7 @@ check 追加手順:
 1. `clinosim/eval/axes/` 配下の該当ファイルを開く。
 2. `_check_<name>(cohort, country) -> EvalCheck` ヘルパーを追加。
 3. 軸の `run()` 戻り値リストに append。
-4. `tests/unit/test_eval_axes.py` に、FAIL outcome を発火する最小
+4. `tests/unit/eval/test_eval_axes.py` に、FAIL outcome を発火する最小
    ミニコホートを組む単体テストを追加。
 5. `docs/eval.md` と `CHANGELOG.md` を更新。
 

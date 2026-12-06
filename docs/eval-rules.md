@@ -190,7 +190,7 @@ authoritative on-demand compliance surface. See
    `Severity`.
 3. Append it to the axis's `run()` return list.
 4. Add a unit test in
-   [`tests/unit/test_eval_axes.py`](https://github.com/TomoOkuyama/clinosim/blob/master/tests/unit/test_eval_axes.py)
+   [`tests/unit/eval/test_eval_axes.py`](https://github.com/TomoOkuyama/clinosim/blob/master/tests/unit/eval/test_eval_axes.py)
    that crafts a minimal mini-cohort triggering the FAIL outcome.
 5. If the check consumes new clinical thresholds, cite the source in
    this file.
