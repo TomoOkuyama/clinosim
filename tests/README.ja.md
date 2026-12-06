@@ -72,6 +72,10 @@ python -m pytest tests/unit tests/modules tests/simulator tests/integration -k <
 
 両方の層 (Issue #4043): コホートは CIF と FHIR R4 で生成し (コーパスは常に両方を書く)、すべての規則を CIF レコード (ソース `<source>`) と FHIR エクスポート (ソース `fhir_<source>`) に 1 回ずつ適用する。`fhir.py` は FHIR NDJSON から Patient ごとに 1 件のレコードの形を、FHIR が記述している内容から組み立てる: 各 Encounter 自身の `period` (ED ブリッジと入院 Encounter は 2 つの窓)、各リソース自身の Encounter 参照、id には構造キーの識別子。規則は `RecordView` に対して 1 回だけ書く。FHIR だけが記述する部分 (`observations`、`reports`) はあるときに読み、CIF レコードのレポートは `RecordView.reports` が導く (`reports.py`: レポートより前に依頼、レポートより前に結果、結果より前に検体、レポートごとに 1 つの Encounter)。`fhir_<source>` にだけある違反は出力層の欠陥である。単体テストは `fhir.py::sample_resources` (ED 経由の入院のきれいな滞在) から FHIR リソースを作り、1 つの項目を変える。
 
+## CIF 形状ガード — `tests/unit/output/test_cif_schema_shape_4596.py`
+
+`CIFMetadata` または `CIFPatientRecord` (`clinosim/types/output.py`) のトップレベルのフィールドを追加・削除・改名するプルリクエストは、`CIF_SCHEMA_VERSION` について判断するまでこのガードで失敗する。バージョンごとのフィールド集合はデータとして `tests/unit/output/cif_shape_table_4596.yaml` に記録されている。フィールドの追加は表に 1 行足すだけでバージョンは上げない。削除・改名は (旧バージョンの読み手がファイルを誤読するため) バージョンを上げ、表に新しい項目を足す。どちらかを `CHANGELOG.md` に書く。規則は `clinosim/modules/output/SPEC.md` の「CIF schema version」にある。`cif/metadata.json` を読むコードはすべて、`cif_schema_version` が無いデータセットと、未知のキーがあるデータセットで動き続けなければならない (`tests/unit/output/test_cif_metadata_readers_tolerance_4596.py`)。
+
 ## マーカー方針 — パスが正
 
 現状の pytest マーカー (`unit` 約 745 件、`integration` 約 221 件) は飾りである。CI はマーカーではなく
