@@ -45,7 +45,7 @@ def test_remaining_glycemic_control_references_are_whitelisted() -> None:
     """Every surviving reference to `glycemic_control` /
     `glycemic_trajectory` under clinosim/ must be in the whitelist of
     legitimate retainers. A new unwhitelisted hit fails this test."""
-    repo_root = Path(__file__).resolve().parents[3]
+    repo_root = Path(__file__).resolve().parents[4]
     result = subprocess.run(
         [
             "grep",
@@ -114,5 +114,5 @@ def test_locale_loader_glycemic_trajectory_removed() -> None:
 @pytest.mark.unit
 def test_locale_glycemic_trajectory_yaml_removed() -> None:
     """The yaml backing the retired trajectory config is gone."""
-    repo_root = Path(__file__).resolve().parents[3]
+    repo_root = Path(__file__).resolve().parents[4]
     assert not (repo_root / "clinosim" / "locale" / "shared" / "glycemic_trajectory.yaml").exists()

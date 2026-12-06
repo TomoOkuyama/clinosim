@@ -14,7 +14,7 @@ from __future__ import annotations
 from pathlib import Path
 
 YAML = (
-    Path(__file__).resolve().parents[3]
+    Path(__file__).resolve().parents[4]
     / "clinosim"
     / "locale"
     / "shared"
