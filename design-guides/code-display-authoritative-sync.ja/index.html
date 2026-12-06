@@ -2764,7 +2764,7 @@ ICD-10、MEDIS、BCP-47)。system 追加ごとに必要となるもの:
 <li><strong>Runtime term resolution</strong>。clinosim は生成時に terminology
   server にクエリしない。検証はテスト時に走る。</li>
 <li><strong>新コードの追加</strong>。必要言語で <code>display</code> を持たないコードの追加は
-  別のカバレッジ関心事 (<code>tests/unit/test_diagnosis_code_coverage.py</code>
+  別のカバレッジ関心事 (<code>tests/unit/codes/test_diagnosis_code_coverage.py</code>
   および兄弟)。cross-check は存在する display を検証するのみ。</li>
 <li><strong>翻訳品質保証</strong>。<code>en</code>-only 権威ソース (ICD-10 WHO は日本語を
   ship しない) の <code>ja</code> 翻訳は clinosim curated フィールド。翻訳品質

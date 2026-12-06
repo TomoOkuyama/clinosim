@@ -2536,7 +2536,7 @@
 <td>1</td>
 <td><code>clinosim/codes/data/drugs.yaml</code></td>
 <td>項目: <code>names.en</code> と <code>names.ja</code>、<code>codes.rxnorm</code>、経路 class (<code>oral</code>、<code>injection</code> など) ごとの <code>codes.yj</code>、<code>classes</code> (薬剤が属する全 class。rule は class で照合する)、<code>aliases</code>、<code>default_interval_hours</code>、<code>default_route</code>。スキーマはファイル冒頭</td>
-<td>RxCUI だけの項目: <code>tests/unit/codes/test_rxnorm_codes_name_their_drug.py::test_every_rxcui_is_current_and_names_its_drug</code> ("missing from the RxNav snapshot") と <code>tests/unit/test_drugs_catalog_1792.py::test_every_rxnorm_pointer_resolves_against_rxnorm_yaml</code></td>
+<td>RxCUI だけの項目: <code>tests/unit/codes/test_rxnorm_codes_name_their_drug.py::test_every_rxcui_is_current_and_names_its_drug</code> ("missing from the RxNav snapshot") と <code>tests/unit/codes/test_drugs_catalog_1792.py::test_every_rxnorm_pointer_resolves_against_rxnorm_yaml</code></td>
 </tr>
 <tr>
 <td>2</td>
@@ -2570,7 +2570,7 @@
 </tr>
 <tr>
 <td>7</td>
-<td><code>tests/unit/test_codes_yj_hot7_split.py</code> (JP のみ)</td>
+<td><code>tests/unit/codes/test_codes_yj_hot7_split.py</code> (JP のみ)</td>
 <td>固定された YJ コード総数 (docstring に過去の変更が列挙されている)</td>
 <td><code>TestFileSeparation::test_split_preserves_total_count</code></td>
 </tr>
@@ -2590,7 +2590,7 @@
 </ul>
 <p>YJ コードの無い薬剤はエラーではありません。JP の注文は JP-CLINS eCS の <code>nocoded</code> slice で出力されます。</p>
 <h2 id="使う">使う<a class="headerlink" href="#使う" title="Permanent link">&para;</a></h2>
-<p>薬剤は <code>drug_id</code> で名指しします。疾患 protocol (<code>drugs.first_line</code>、<code>post_op</code>、<code>discharge_oral</code> など)、<code>clinosim/modules/prophylaxis/reference_data/prophylaxis_rules.yaml</code>、<code>clinosim/modules/drug_safety/reference_data/</code> の rule ファイルのいずれかです。綴りを誤った id (例の <code>hip_fracture</code> protocol での <code>fondaparinx</code>) はエラーなく読み込まれ、ファイルと行を示す <code>tests/unit/test_catalog_referential_integrity_1792_phase6.py::test_every_drug_id_reference_resolves_against_catalog</code> が検出します。protocol で薬剤を使うと生成物が変わります。これは独自の根拠 (コホート比較、regression golden) を要する挙動変更です。</p>
+<p>薬剤は <code>drug_id</code> で名指しします。疾患 protocol (<code>drugs.first_line</code>、<code>post_op</code>、<code>discharge_oral</code> など)、<code>clinosim/modules/prophylaxis/reference_data/prophylaxis_rules.yaml</code>、<code>clinosim/modules/drug_safety/reference_data/</code> の rule ファイルのいずれかです。綴りを誤った id (例の <code>hip_fracture</code> protocol での <code>fondaparinx</code>) はエラーなく読み込まれ、ファイルと行を示す <code>tests/unit/codes/test_catalog_referential_integrity_1792_phase6.py::test_every_drug_id_reference_resolves_against_catalog</code> が検出します。protocol で薬剤を使うと生成物が変わります。これは独自の根拠 (コホート比較、regression golden) を要する挙動変更です。</p>
 <h2 id="手順">手順<a class="headerlink" href="#手順" title="Permanent link">&para;</a></h2>
 <ol>
 <li>コードは権威出典 (RxNav、MHLW リスト、MEDIS master) から読む。記憶からコードを書かない。</li>
@@ -2598,7 +2598,7 @@
 <li>下の確認を実行する。</li>
 </ol>
 <h2 id="確認">確認<a class="headerlink" href="#確認" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>pytest<span class="w"> </span>tests/unit/codes<span class="w"> </span>tests/unit/test_drugs_catalog_1792.py<span class="w"> </span>tests/unit/test_catalog_referential_integrity_1792_phase6.py<span class="w"> </span>tests/unit/test_codes_yj_hot7_split.py
+<div class="highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>pytest<span class="w"> </span>tests/unit/codes<span class="w"> </span>tests/unit/codes/test_drugs_catalog_1792.py<span class="w"> </span>tests/unit/codes/test_catalog_referential_integrity_1792_phase6.py<span class="w"> </span>tests/unit/codes/test_codes_yj_hot7_split.py
 </span></code></pre></div>
 <p>全 unit suite (<code>pytest tests/unit tests/modules tests/simulator</code>) は、例の手順 1 から 3 (US のみ) で 23500 件が通りました。JP の行を足すと失敗したのは手順 7 の固定値だけで、これを更新して上の対象テストで確認しました。</p>
 <h2 id="記載すべき出典">記載すべき出典<a class="headerlink" href="#記載すべき出典" title="Permanent link">&para;</a></h2>

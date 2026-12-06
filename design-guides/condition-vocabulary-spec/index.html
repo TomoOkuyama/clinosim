@@ -2723,7 +2723,7 @@
 <tr>
 <td>The names a vocabulary outside the disease protocols evaluates in its owner module are entries of <code>NAMED_CONDITIONS</code> (<code>NamedCondition(name, owner, kind, used_in)</code>); the owner's load check reads its allowed names through <code>named_conditions(used_in)</code> and keeps no name set of its own. The owner's evaluator produces exactly the registered names.</td>
 <td><code>clinosim/modules/clinical_course/predicates.py</code> (<code>NAMED_CONDITIONS</code>, <code>named_conditions</code>, <code>DEVICE_PLACEMENT</code>, <code>ROS_CONTRADICTION</code>); <code>clinosim/modules/device/engine.py::INDICATION_TOKENS</code>; <code>clinosim/modules/document/reference_data_loaders.py::HpiPertinentNegative</code></td>
-<td><code>tests/unit/modules/clinical_course/test_condition_vocabulary_4490.py::test_device_load_check_reads_the_registry</code>, <code>::test_device_evaluator_produces_exactly_the_registered_names</code>, <code>::test_ros_load_check_reads_the_registry</code>, <code>tests/unit/test_ros_contradictions_3391.py</code></td>
+<td><code>tests/unit/modules/clinical_course/test_condition_vocabulary_4490.py::test_device_load_check_reads_the_registry</code>, <code>::test_device_evaluator_produces_exactly_the_registered_names</code>, <code>::test_ros_load_check_reads_the_registry</code>, <code>tests/unit/modules/document/test_ros_contradictions_3391.py</code></td>
 </tr>
 <tr>
 <td>A condition is a name, not an expression: no authored name contains <code>and</code>, <code>or</code> or <code>not</code> as a word, and no registry resolves one.</td>

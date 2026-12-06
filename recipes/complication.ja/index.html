@@ -2536,7 +2536,7 @@
 <td>1</td>
 <td><code>clinosim/modules/disease/reference_data/&lt;disease_id&gt;.yaml</code> の <code>complications:</code></td>
 <td>ブロック: <code>name</code>、<code>description</code>、<code>probability_per_day</code> と <code>onset_day_range</code> (または <code>parent_complication</code> と <code>probability_given_parent</code>)、<code>risk_factors</code>、<code>state_impact</code>、<code>actions</code>、<code>monitoring_labs</code>。キーと型は <code>clinosim/modules/clinical_course/complication_entry.py</code> の entry model</td>
-<td>綴りを誤ったキー (<code>monitoring_lab</code>) は読み込み時に <code>influenza.yaml: invalid complication blocks: ... Extra inputs are not permitted</code> で失敗 (<code>tests/unit/modules/clinical_course/test_complication_entry_model_4138.py</code>、<code>tests/unit/test_disease_yaml_key_coverage.py</code>)</td>
+<td>綴りを誤ったキー (<code>monitoring_lab</code>) は読み込み時に <code>influenza.yaml: invalid complication blocks: ... Extra inputs are not permitted</code> で失敗 (<code>tests/unit/modules/clinical_course/test_complication_entry_model_4138.py</code>、<code>tests/unit/modules/disease/test_disease_yaml_key_coverage.py</code>)</td>
 </tr>
 <tr>
 <td>2</td>
@@ -2554,7 +2554,7 @@
 <td>4</td>
 <td>新しいコードの code files: <code>clinosim/codes/data/icd-10-cm.yaml</code>、<code>icd-10.yaml</code>、<code>clinosim/locale/{us,jp}/code_mapping_diagnosis.yaml</code></td>
 <td><code>AGENTS.md</code> の「Diagnosis code coverage」参照</td>
-<td><code>tests/unit/test_diagnosis_code_coverage.py</code> (例では未確認)</td>
+<td><code>tests/unit/codes/test_diagnosis_code_coverage.py</code> (例では未確認)</td>
 </tr>
 <tr>
 <td>5</td>
@@ -2580,7 +2580,7 @@
 <li>確認を実行し、生成した stay (<code>clinosim test-disease &lt;disease_id&gt; -n 3 --country US</code> と <code>--country JP</code>) の記録に合併症が出るのを読む。</li>
 </ol>
 <h2 id="確認">確認<a class="headerlink" href="#確認" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>pytest<span class="w"> </span>tests/unit/locale<span class="w"> </span>tests/unit/modules/clinical_course<span class="w"> </span>tests/unit/modules/disease<span class="w"> </span>tests/unit/test_disease_yaml_key_coverage.py<span class="w"> </span>tests/unit/test_diagnosis_code_coverage.py
+<div class="highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>pytest<span class="w"> </span>tests/unit/locale<span class="w"> </span>tests/unit/modules/clinical_course<span class="w"> </span>tests/unit/modules/disease<span class="w"> </span>tests/unit/modules/disease/test_disease_yaml_key_coverage.py<span class="w"> </span>tests/unit/codes/test_diagnosis_code_coverage.py
 </span></code></pre></div>
 <h2 id="記載すべき出典">記載すべき出典<a class="headerlink" href="#記載すべき出典" title="Permanent link">&para;</a></h2>
 <p>日あたり発生率、発症窓、リスク因子の乗数は元の論文または registry、診断コードは権威表 (CMS、WHO、MHLW。<a href="../../CONTRIBUTING-modules.ja/"><code>docs/CONTRIBUTING-modules.ja.md</code></a> のとおり)。出典の無い定数を見つけたら変更せず pull request に列挙します。</p>

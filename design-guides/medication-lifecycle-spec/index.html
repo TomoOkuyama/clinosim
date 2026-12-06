@@ -2607,22 +2607,22 @@
 <tr>
 <td>Hold rules come from one source at admission, administration and discharge: renal actions per drug, vital-sign hold parameters. At admission a renal-list drug (NSAIDs, alendronate, metformin) is held, and logged, when the label's limit holds at the patient's eGFR or clearance of the usual creatinine (Issues #4394, #4548, section 6); no CKD diagnosis code, unitless renal state or static renal reserve decides. A <code>reduce</code> drug (ACE inhibitors, ARBs, enoxaparin) is ordered at the home dose and its intent states no dose change (Issue #4307): the labels read adjust the initial dose only, and the static reserve decides nothing.</td>
 <td><code>modules/drug_safety/admission_holds.py</code> (<code>renal_medication_rules</code>, <code>renal_list_hold</code>), <code>modules/drug_safety/vital_holds.py</code> (<code>mar_vital_hold_reason</code>), <code>discharge_rx.py::renal_hold_drugs</code>; data <code>modules/drug_safety/reference_data/renal_medication_rules.yaml</code>, <code>locale/shared/chronic_medications.yaml</code></td>
-<td><code>tests/unit/test_hold_rules_one_source_2296.py</code>, <code>tests/unit/test_medication_holds_acute_illness_1335.py</code>, <code>tests/unit/simulator/test_home_renal_reduce_4307.py</code></td>
+<td><code>tests/unit/modules/drug_safety/test_hold_rules_one_source_2296.py</code>, <code>tests/unit/modules/disease/test_medication_holds_acute_illness_1335.py</code>, <code>tests/unit/simulator/test_home_renal_reduce_4307.py</code></td>
 </tr>
 <tr>
 <td>A disease-protocol <code>medication_holds</code> entry applies at discharge only with <code>applies_at_discharge: true</code> (default: admission only); a discharge hold is logged, at the discharge time, only for a drug the final discharge prescription lacks.</td>
 <td><code>discharge_rx.py::build_discharge_rx</code>; data <code>modules/disease/reference_data/*.yaml</code></td>
-<td><code>tests/unit/test_discharge_hold_final_rx_3441.py</code></td>
+<td><code>tests/unit/simulator/test_discharge_hold_final_rx_3441.py</code></td>
 </tr>
 <tr>
 <td>A drug is decided on by its catalog identity, never by a substring of its name.</td>
 <td><code>clinosim/codes/drugs.py</code> (see the code-mapping spec)</td>
-<td><code>tests/unit/test_has_drug_logic_2377.py</code></td>
+<td><code>tests/unit/modules/drug_safety/test_has_drug_logic_2377.py</code></td>
 </tr>
 <tr>
 <td>A protocol dose or detail written as a range ("25-100mg PO daily", "NS 80-125 mL/h") is resolved to one dose once, when the protocol is loaded, by the rule of the range's unit: the lower, starting dose by default, the upper rate for a maintenance-fluid mL/h rate. The written range stays on the entry as <code>titration_range</code>, so an order, a prescription or an administration states one dose. It draws no random number (Issue #3265).</td>
 <td><code>modules/order/dose_range.py::resolve_dose_ranges</code>, <code>modules/order/dose_range.py::resolve_protocol_dose_ranges</code> (called from <code>modules/disease/protocol.py</code>); data <code>modules/order/reference_data/dose_range_resolution.yaml</code></td>
-<td><code>tests/unit/test_dose_range_resolution_3265.py</code></td>
+<td><code>tests/unit/modules/order/test_dose_range_resolution_3265.py</code></td>
 </tr>
 <tr>
 <td>Meropenem (US and JP) and piperacillin / tazobactam (US) are dosed for the Cockcroft-Gault creatinine clearance, once per order, for its first dose, from the latest creatinine resulted by the order time (else, when the order is placed, the patient's home creatinine; Issue #4179, below): the order's dose, frequency and intent note are rewritten and the MAR keeps the adjusted interval and, from the first dose on, the adjusted order name (the administrations, and the progress and nursing notes that read them, never state the regimen the order had before the adjustment), so the order, the administrations and the MedicationRequest agree. The bands are the label's (meropenem: &gt; 50 mL/min unchanged, 26-50 every 12 hours, 10-25 half dose every 12 hours, &lt; 10 half dose every 24 hours; piperacillin / tazobactam 4.5 g every 6 hours: 20-40 3.375 g, &lt; 20 2.25 g); an antibiotic or country whose label was not read is not adjusted (JP piperacillin / tazobactam: its label gives no clearance bands), and a minor is dosed by weight instead. US intravenous vancomycin follows the label's dosage table by clearance (a daily dose in mg for 100, 90 ... 10 mL/min, given once every 24 hours; a clearance between rows takes the row above it, one below 10 the 10 row, one above 100 is unchanged; a regimen already below the table dose is not raised): the first administration stays the written 15 mg/kg and the table dose follows from the next day; oral vancomycin is never adjusted, and JP vancomycin is not adjusted (its package insert gives the dose-correction nomogram as a figure only). The other intravenous antibiotics the protocols order follow their label's clearance bands (Issue #3971): US cefazolin (11-34 half the dose every 12 hours, 10 or less half the dose every 24 hours), US ampicillin / sulbactam (15-29 every 12 hours, below 15 every 24 hours), US levofloxacin 750 mg (20-49 750 mg every 48 hours, below 20 500 mg every 48 hours) and JP levofloxacin 500 mg (20-49 250 mg daily, below 20 250 mg every 48 hours), US ciprofloxacin IV 400 mg (below 30 every 24 hours) and JP (30-60 200 mg every 12 hours, below 30 200 mg every 24 hours), US cefotaxime 2 g (below 20 half the dose), US aztreonam 2 g (10-30 half, below 10 a quarter, at the written interval), US imipenem / cilastatin 500 mg every 6 hours (60-89 400 mg, 30-59 300 mg, below 30 200 mg); a band may state the dose in mg (<code>dose_mg</code>) and an interval of 48 hours (given on the order's day and every second day). Where the label fixes the initial dose (cefazolin, aztreonam, levofloxacin) the first administration is the written dose; a band given more than once a day keeps the order day's later slots at the band dose, and a daily or longer band follows from the next day. A band never makes an order more frequent than written, and a one-time dose is not adjusted. JP cefazolin, cefotaxime, aztreonam, ampicillin / sulbactam and cefmetazole and JP gentamicin (adjusted by serum creatinine, not clearance) are not adjusted: their package inserts give no clearance table in the dosing sections (7, 9.2), and a pharmacokinetic table in 16.6 is not used as a dose rule. A creatinine resulted later is reviewed (Issue #4316, below).</td>
@@ -2809,7 +2809,7 @@
 <tr>
 <td>Orders placed by the daily loop get their administrations in the loop, from the order's frequency and the patient's state (holds, refusals, PRN triggers).</td>
 <td><code>modules/order/mar.py::generate_mar</code>, <code>generate_prn_administrations</code>, <code>prn_category</code></td>
-<td><code>tests/unit/test_prn_from_state.py</code>, <code>tests/unit/test_prn_inhaler_cadence_1318.py</code></td>
+<td><code>tests/unit/modules/order/test_prn_from_state.py</code>, <code>tests/unit/modules/order/test_prn_inhaler_cadence_1318.py</code></td>
 </tr>
 <tr>
 <td>An order with a stated course (<code>duration_days</code>, or the "xN days" of its dose text: "x5-7 days" gives the upper bound; a course that continues after it, "x21 days, then ...", states none) is given for that many days from the day it starts (the day after a loading dose for a maintenance order) and then ends: <code>generate_mar</code> schedules no dose after it, and the order's end is its last administration. No duration is open-ended (to discharge).</td>
@@ -2929,7 +2929,7 @@
 <tr>
 <td>Orders placed outside the loop (VTE prophylaxis enricher, delivery bundle) get administrations from one helper set that draws no RNG: fixed daily times and a nurse picked by a stable hash. Enrichers that schedule their own doses (HAI antibiotic regimens, newborn birth-admission prophylaxis) still name the giving nurse through the same <code>stable_nurse</code>. The resuscitation enricher (POST_RECORDS) places an epinephrine order and its administrations and names the giving nurse the same way (<code>stable_nurse</code>).</td>
 <td><code>modules/order/placed_order_mar.py</code> (<code>daily_times</code>, <code>stable_nurse</code>, <code>administrations_for</code>), <code>modules/resuscitation/enricher.py</code></td>
-<td><code>tests/unit/modules/order/test_placed_order_mar_spec.py</code>, <code>tests/unit/test_hai_abx_giving_nurse_2823.py</code>, <code>tests/unit/modules/newborn/test_newborn_giving_nurse_2824.py</code></td>
+<td><code>tests/unit/modules/order/test_placed_order_mar_spec.py</code>, <code>tests/unit/modules/antibiotic/test_hai_abx_giving_nurse_2823.py</code>, <code>tests/unit/modules/newborn/test_newborn_giving_nurse_2824.py</code></td>
 </tr>
 <tr>
 <td>The VTE prophylaxis regimen is chosen by country and renal function from one data file: US enoxaparin 40 mg SC daily, 30 mg daily while the Cockcroft-Gault creatinine clearance (latest creatinine at or before the order time, the encounter's charted weight, age at admission) is below 30 mL/min (FDA Lovenox label 2.3, 8.7); JP unfractionated heparin 5,000 units SC every 12 hours (enoxaparin is labelled in Japan only for orthopedic / abdominal surgery and is contraindicated below 30 mL/min). The first later creatinine below the threshold stops the order at its result time and a new order (<code>prior_order_id</code>) carries the reduced dose for the rest of the stay (a noisy later value does not step it back up), so no administration at the standard dose is given while the known creatinine clearance is below 30.</td>
@@ -3076,7 +3076,7 @@
 <tr>
 <td>One active order per drug. A new order of the same drug, or of a drug of a class that replaces it (carbapenem switch, ...), stops the earlier one: status stopped, end time (never after the switch, even when a later stop marker set one; Issue #4041), no administrations after it, and the new order records as its prior order the latest order of the drug it replaces (a prior order set when the order was written, a dose change, is kept).</td>
 <td><code>modules/order/supersede.py::supersede_orders</code>; rules in <code>modules/order/reference_data/medication_supersede.yaml</code></td>
-<td><code>tests/unit/test_supersede_medication_orders_2615.py</code>, <code>tests/invariants/</code> (cohort, nightly)</td>
+<td><code>tests/unit/modules/order/test_supersede_medication_orders_2615.py</code>, <code>tests/invariants/</code> (cohort, nightly)</td>
 </tr>
 <tr>
 <td>A stop marker (<code>DISCONTINUE: &lt;drug&gt;</code>, an id with <code>-STOP-</code>) stops its drug at its time, whichever path wrote it: a disease-course <code>stop:</code> entry, the stroke antithrombotic plan (aspirin until the anticoagulant starts) or a complication (<code>-COMPHOLD-</code>). After the stay every order of that drug placed before the marker ends at the marker (its first marker after it) and its doses charted from then on are removed (the daily MAR is not re-drawn, so no random draw moves); a later new order of the drug runs until its own stop, and a one-time dose or a stated course that ended before the stop keeps its own end (Issue #4015).</td>
@@ -3091,7 +3091,7 @@
 <tr>
 <td>The medication orders of a finished stay are closed at its discharge (or death): completed when administered, stopped otherwise, with the end time (an order never given that was to start at or after the discharge is cancelled instead, Issue #4095).</td>
 <td><code>supersede.py::close_orders_at_discharge</code></td>
-<td><code>tests/unit/test_close_orders_at_discharge_2606.py</code></td>
+<td><code>tests/unit/modules/order/test_close_orders_at_discharge_2606.py</code></td>
 </tr>
 <tr>
 <td>The standing order of a newborn prophylaxis that has several doses charted under it (the JP vitamin K schedule of days 0 and 7) ends at its last dose given in the stay, so no dose is charted after the end of its order. The schedule and the doses given are unchanged; no random draw (Issue #4042).</td>
@@ -3106,7 +3106,7 @@
 <tr>
 <td>Two orders of one drug (or of one class-switch rule) written at the same time whose stated administration periods follow each other are a sequence, not duplicates (Issue #4095): the stated period of an order runs from its time, or <code>administer_from</code> when later, until its stated stop (<code>administer_until</code>, Issue #4088) or else for its stated course (<code>duration_days</code> calendar days from the day it starts, the course <code>generate_mar</code> gives; neither stated: open-ended), and when the first period ends at or before the other starts, neither order is cancelled (the IV PPI course of a gastrointestinal bleed and the oral step-down written with it, Issue #3896). The later order of the same drug records the earlier as its prior order (one running order per drug). When the stay ends before the later order's stated start, that order is cancelled at discharge (<code>close_orders_at_discharge</code>, the discharge row of this section). Orders written together whose periods overlap (an open-ended order, or a start inside the other's course) are still duplicates (Issue #2983). Both run in one POST_ENCOUNTER enricher, after every POST_ENCOUNTER module that places orders. An order placed later by the POST_RECORDS resuscitation enricher (the epinephrine of a full-code death) is not seen by it.</td>
 <td><code>modules/order/supersede.py::supersede_orders</code> (<code>_stated_period</code>, <code>_in_sequence</code>), <code>close_orders_at_discharge</code>, <code>supersede.py::enrich_supersede_orders</code></td>
-<td><code>tests/unit/modules/order/test_planned_oral_step_down_4095.py</code>, <code>tests/unit/test_supersede_medication_orders_2615.py</code></td>
+<td><code>tests/unit/modules/order/test_planned_oral_step_down_4095.py</code>, <code>tests/unit/modules/order/test_supersede_medication_orders_2615.py</code></td>
 </tr>
 <tr>
 <td>Which order still gives a drug during a stay is answered from the stay's order list by one read view (Issue #4187): in list order, a placed medication order starts the course of its drug or joins the drug's running course (the later order is the one that gives it), and a stop marker of the drug (read through <code>stop_marker.py</code>) ends that course; a marker of a drug with no running course ends nothing. Two references are the same drug when <code>same_drug</code> holds (equal non-empty <code>drug_key</code>). The running order of a drug is the last order of its course that no marker ended. Whether any placed order of a drug exists, stop markers not considered, is a separate question with its own function. The view writes no order and draws nothing; it is not a <code>TemporalStatePeriod</code> (AD-71), which stays the pattern for person-level episodes across encounters.</td>
@@ -3213,12 +3213,12 @@
 <tr>
 <td>The discharge prescription is built from the protocol's discharge medications and the continued home medications, without the drugs held for renal function. A <code>discharge_oral</code> entry with an empty dose declares <code>home_dose: resume</code> or a <code>start_dose</code>: it takes the dose, route and frequency of the patient's home regimen when the patient has it, else the start dose (insulin: the weight-based basal start dose of <code>insulin_initiation.yaml</code>, <code>basal_insulin_start_dose</code>) (Issue #3461).</td>
 <td><code>simulator/discharge_rx.py::build_discharge_rx</code>, <code>modules/order/insulin_initiation.py::basal_insulin_start_dose</code></td>
-<td><code>tests/unit/test_build_discharge_rx_continue_at_discharge.py</code>, <code>tests/unit/test_discharge_rx_drug_safety_1334.py</code>, <code>tests/unit/test_discharge_oral_route_integrity.py</code>, <code>tests/unit/test_discharge_resume_or_start_dose_3461.py</code></td>
+<td><code>tests/unit/modules/disease/test_build_discharge_rx_continue_at_discharge.py</code>, <code>tests/unit/simulator/test_discharge_rx_drug_safety_1334.py</code>, <code>tests/unit/modules/disease/test_discharge_oral_route_integrity.py</code>, <code>tests/unit/modules/disease/test_discharge_resume_or_start_dose_3461.py</code></td>
 </tr>
 <tr>
 <td>Discharge, activation of home medications and the longitudinal history reconcile against one rule list: a second agent of a class a listed rule names is not added (one statin, one P2Y12 inhibitor, one anticoagulant, one beta-blocker (Issue #3274), no ACE inhibitor with an ARB; an NSAID never beside an anticoagulant, the anticoagulant kept whichever came first (Issue #3923)).</td>
 <td><code>modules/drug_safety/engine.py::discharge_reconciliation_rules</code>; callers <code>discharge_rx.py</code>, <code>modules/patient/activator.py</code>, <code>modules/longitudinal/engine.py</code></td>
-<td><code>tests/unit/test_discharge_reconciliation_2713.py</code></td>
+<td><code>tests/unit/modules/disease/test_discharge_reconciliation_2713.py</code></td>
 </tr>
 <tr>
 <td>The delivery discharge prescription also continues the mother's maintenance home medications (28 days, structured dose, route and frequency; allergy-blocked drugs and duplicates of an analgesic already prescribed are left out) (Issue #3463).</td>
@@ -3228,7 +3228,7 @@
 <tr>
 <td>The prenatal supplement input (the Z34 entry of <code>chronic_medications.yaml</code>) is added at activation only while a pregnancy is open or within the postpartum window <code>prenatal_supplement_postpartum_days</code> of <code>perinatal.yaml</code>; supplements carried from an earlier activation are dropped after it (Issue #3503).</td>
 <td><code>modules/patient/activator.py</code> (<code>_prenatal_supplement_window_active</code>), <code>locale/shared/perinatal.yaml</code></td>
-<td><code>tests/unit/test_activator_prenatal_supplement_window_3503.py</code></td>
+<td><code>tests/unit/modules/patient/test_activator_prenatal_supplement_window_3503.py</code></td>
 </tr>
 <tr>
 <td>With an oral anticoagulant, dual antiplatelet therapy becomes the anticoagulant + clopidogrel and aspirin a short course, at discharge and at activation of home medications.</td>
@@ -3238,12 +3238,12 @@
 <tr>
 <td>A stroke protocol's <code>antithrombotic_plan</code> gives the stay and the discharge prescription one antithrombotic regimen: aspirin within 24-48 hours (a loading dose, then maintenance) plus clopidogrel for a minor stroke when the patient has no oral-anticoagulant indication; with one (atrial fibrillation on the patient's own chronic list, which holds the population model's AF and the share of stroke patients that <code>implied_chronic_prevalence.yaml</code> gives AF; the problem list, discharge prescription and narratives read the same list), aspirin until the anticoagulant starts on the day of the stay's severity, then the anticoagulant alone, and the discharge prescription carries it with no antiplatelet. A patient already on a home anticoagulant gets nothing added; after a hemorrhagic transformation the plan starts nothing (the complication has already held the running agents). Discharge antithrombotic items are maintenance doses (no loading-dose text). The anticoagulant is a hash choice of the patient and encounter ids, the same in the stay and at discharge.</td>
 <td><code>simulator/antithrombotic_plan.py</code> (<code>steps_for_day</code>, <code>discharge_specs</code>), <code>simulator/daily_loop.py::_apply_antithrombotic_plan</code>, <code>simulator/discharge_rx.py::build_discharge_rx</code>; data <code>drugs.antiplatelet</code> / <code>drugs.anticoagulation</code> / <code>antithrombotic_plan</code> of <code>cerebral_infarction.yaml</code></td>
-<td><code>tests/unit/test_stroke_antithrombotic_plan_3277.py</code></td>
+<td><code>tests/unit/simulator/test_stroke_antithrombotic_plan_3277.py</code></td>
 </tr>
 <tr>
 <td>A finite course (1-14 days) on the discharge prescription is not carried into the home medications; 0 or no duration means indefinite and is carried.</td>
 <td><code>simulator/helpers.py::is_finite_course</code>, <code>types/encounter.py::ACUTE_COURSE_MAX_DAYS</code></td>
-<td><code>tests/unit/test_finite_course_2757.py</code></td>
+<td><code>tests/unit/simulator/test_finite_course_2757.py</code></td>
 </tr>
 <tr>
 <td>A dyslipidemia patient's statin is stepped up one dose at the renewal visit after a lipid panel whose LDL is at or above the country's threshold (US 2018 ACC/AHA: 190 mg/dL, 70 with clinical ASCVD; JP JAS 2022: the LDL target of the patient's risk tier, as for the add-on below), and renewed at the new dose, which replaces the previous prescription of the drug. The titrated dose is kept in later years' profiles. This is the only statin step-up: the longitudinal history does not switch statins on its untreated LDL latent (<code>lipid_escalate_high_intensity_e78</code> is retired at rate 0, keeping its yearly draw).</td>
@@ -3258,7 +3258,7 @@
 <tr>
 <td>The status of a take-home prescription (active, completed, stopped), its end date and the prescription it replaced are computed once, across all the patient's records and the snapshot, before the bundles are built.</td>
 <td><code>modules/order/prescription_supersede.py::prescription_closures</code>, passed as <code>BundleContext.rx_closures</code></td>
-<td><code>tests/unit/test_prescription_renewal_2610.py</code></td>
+<td><code>tests/unit/modules/order/test_prescription_renewal_2610.py</code></td>
 </tr>
 <tr>
 <td>A disease-protocol discharge hold (<code>medication_holds</code> with <code>applies_at_discharge: true</code>) applies to every source of a discharge prescription item, the patient's home medications included (Issue #4221): a held home medication is not continued and is logged as a discharge hold with the protocol's reason, also when no other rule (renal threshold, AKI course) holds it. The protocols state no resumption at discharge: after an intracerebral hemorrhage the home anticoagulants and antiplatelets stay off the prescription (2022 AHA/ASA ICH guideline 9.1.3: anticoagulation for atrial fibrillation "≈7 to 8 weeks after ICH", the timing of antiplatelet resumption "has not been systematically studied"), and after an acute kidney injury its metformin, NSAID, ACE inhibitor and ARB holds apply although the final creatinine no longer meets the AKI definition. Draws nothing.</td>
@@ -3400,7 +3400,7 @@
 <tr>
 <td>JP: the YJ product code is chosen by the order's route class from the drug catalog (<code>codes.yj</code> per route class). A drug with no product for the route goes to the eCS no-code slice.</td>
 <td><code>codes/drugs.py::jp_drug_code</code>, <code>jp_drug_code_table</code></td>
-<td><code>tests/unit/test_jp_drug_codes_2347.py</code></td>
+<td><code>tests/unit/codes/test_jp_drug_codes_2347.py</code></td>
 </tr>
 <tr>
 <td>US: the RxNorm clinical drug (SCD) is chosen by drug, route class and dose (dose = 1-4 units of one strength); the ingredient code follows it. No SCD is stated when no single product fits the dose.</td>

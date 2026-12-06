@@ -3018,7 +3018,7 @@ Overall status is <code>FAIL</code> if any check on any axis is FAIL, else
 <li>Open the relevant file under <code>clinosim/eval/axes/</code>.</li>
 <li>Add a <code>_check_&lt;name&gt;(cohort, country) -&gt; EvalCheck</code> helper.</li>
 <li>Append it to the axis's <code>run()</code> return list.</li>
-<li>Add a unit test in <code>tests/unit/test_eval_axes.py</code> that crafts a
+<li>Add a unit test in <code>tests/unit/eval/test_eval_axes.py</code> that crafts a
    minimal mini-cohort triggering the FAIL outcome.</li>
 <li>Update <code>docs/eval.md</code> and <code>CHANGELOG.md</code>.</li>
 </ol>

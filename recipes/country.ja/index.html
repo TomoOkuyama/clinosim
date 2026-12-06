@@ -2556,11 +2556,11 @@
 <td>6</td>
 <td>国の code files と mapping (<code>clinosim/codes/data/</code>、<code>code_mapping_*.yaml</code>)</td>
 <td>権威 snapshot を伴う登録済みコード</td>
-<td><code>tests/unit/test_diagnosis_code_coverage.py</code>。<a href="../drug.ja/">薬剤の追加</a>、<a href="../lab.ja/">検査の追加</a> 参照</td>
+<td><code>tests/unit/codes/test_diagnosis_code_coverage.py</code>。<a href="../drug.ja/">薬剤の追加</a>、<a href="../lab.ja/">検査の追加</a> 参照</td>
 </tr>
 <tr>
 <td>7</td>
-<td><code>tests/unit/test_configuration_spec_guards.py::test_unvalidated_locale_yamls_list_only_shrinks</code> と、その一覧 <code>tests/unit/unvalidated_locale_yamls.txt</code></td>
+<td><code>tests/unit/docs/test_configuration_spec_guards.py::test_unvalidated_locale_yamls_list_only_shrinks</code> と、その一覧 <code>tests/unit/unvalidated_locale_yamls.txt</code></td>
 <td>新フォルダの全 YAML が model を持つか、この一覧に載る (一覧は縮むものなので model を優先)</td>
 <td>テストが model の無いフォルダの全ファイルを名指しする</td>
 </tr>
@@ -2572,7 +2572,7 @@
 </tr>
 <tr>
 <td>9</td>
-<td><code>tests/unit/test_country_profile_3140.py::test_supported_countries_are_the_profile_directories</code></td>
+<td><code>tests/unit/core/test_country_profile_3140.py::test_supported_countries_are_the_profile_directories</code></td>
 <td>固定 tuple <code>('JP', 'US')</code> に新しいコード</td>
 <td><code>assert ('JP', 'US', 'XX') == ('JP', 'US')</code></td>
 </tr>
@@ -2584,7 +2584,7 @@
 </tr>
 </tbody>
 </table>
-<p>手順 1、3、4、5 の後、<code>clinosim simulate --country XX --population 5 --seed 42 --format fhir-r4</code> は最後まで走りました。例に対する全 unit・module・simulator suite は 7 テストが失敗しました。3 つは手順 7 から 9、他の 4 つ (<code>tests/unit/modules/test_target_los_config_resolver.py</code> の <code>test_unknown_country_raises</code>、<code>tests/unit/test_identity.py</code> の <code>test_unsupported_country_raises</code>、<code>tests/unit/test_country_checks_use_countries_2838.py</code> の <code>test_a_country_without_a_profile_has_no_code[XX]</code>、<code>tests/unit/test_country_policy_3143.py::test_third_country_fails_loudly_where_its_data_is_missing</code>) は <code>XX</code> を存在しない国のコードとして使っており、これは recipe ではなく例のコードの性質です。実際の自国のコードを使い、テストがそれを未対応として名指ししていればテストを変更してください。</p>
+<p>手順 1、3、4、5 の後、<code>clinosim simulate --country XX --population 5 --seed 42 --format fhir-r4</code> は最後まで走りました。例に対する全 unit・module・simulator suite は 7 テストが失敗しました。3 つは手順 7 から 9、他の 4 つ (<code>tests/unit/modules/test_target_los_config_resolver.py</code> の <code>test_unknown_country_raises</code>、<code>tests/unit/modules/identity/test_identity.py</code> の <code>test_unsupported_country_raises</code>、<code>tests/unit/countries/test_country_checks_use_countries_2838.py</code> の <code>test_a_country_without_a_profile_has_no_code[XX]</code>、<code>tests/unit/countries/test_country_policy_3143.py::test_third_country_fails_loudly_where_its_data_is_missing</code>) は <code>XX</code> を存在しない国のコードとして使っており、これは recipe ではなく例のコードの性質です。実際の自国のコードを使い、テストがそれを未対応として名指ししていればテストを変更してください。</p>
 <h2 id="手順">手順<a class="headerlink" href="#手順" title="Permanent link">&para;</a></h2>
 <ol>
 <li>フォルダをコピーして <code>code</code> を設定し、上のコマンドを実行して止まるたびに直す (手順 3 から 5)。</li>
@@ -2593,7 +2593,7 @@
 </ol>
 <h2 id="確認">確認<a class="headerlink" href="#確認" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>clinosim<span class="w"> </span>simulate<span class="w"> </span>--country<span class="w"> </span>XX<span class="w"> </span>--population<span class="w"> </span><span class="m">5</span><span class="w"> </span>--seed<span class="w"> </span><span class="m">42</span><span class="w"> </span>--format<span class="w"> </span>fhir-r4<span class="w"> </span>--output<span class="w"> </span>&lt;dir&gt;
-</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>pytest<span class="w"> </span>tests/unit/test_add_your_country_scaffold.py<span class="w"> </span>tests/unit/locale<span class="w"> </span>tests/unit/test_diagnosis_code_coverage.py
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>pytest<span class="w"> </span>tests/unit/docs/test_add_your_country_scaffold.py<span class="w"> </span>tests/unit/locale<span class="w"> </span>tests/unit/codes/test_diagnosis_code_coverage.py
 </span></code></pre></div>
 <h2 id="記載すべき出典">記載すべき出典<a class="headerlink" href="#記載すべき出典" title="Permanent link">&para;</a></h2>
 <p>フォルダの全表は出典をコメントに書く: 人口統計と氏名は国の国勢調査や registry、基準範囲は国の臨床検査の学会、code mapping はコード体系の権威。<code>us/</code> からコピーして置き換えていない値は仮置きで、pull request にそう書きます。</p>

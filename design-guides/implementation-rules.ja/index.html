@@ -2744,7 +2744,7 @@
 <li>国・年齢・性別のデータをコードに直書きする変更はレビューで差し戻す。既存の
   直書きに触れたら、小さければ同じ PR で YAML に移し、大きければ Issue に
   する。</li>
-<li>ラチェットテスト (<code>tests/unit/test_code_data_separation_3137.py</code>) は、国・言語の
+<li>ラチェットテスト (<code>tests/unit/repo/test_code_data_separation_3137.py</code>) は、国・言語の
   分岐と比較中の数値リテラルの合計を、記録した合計に保つ。増えれば失敗し、減れば
   ベースラインを編集せずに通り、ファイルの移動・改名は増加ではない。機能の変更で
   ベースラインを編集しない。記録した合計は
@@ -2870,7 +2870,7 @@
 <code>_&lt;topic&gt;_defaults</code> (ポリシー §5.1)、<code>clinosim/modules/output/fhir_r4/builder.py</code>
 または <code>audit.py</code> が import する <code>_bb_*</code> バンドルビルダー、
 <code>clinosim/modules/_shared.py</code> (その中の <code>_</code> で始まる名前は非公開のまま)。</p>
-<p>ラチェットテスト (<code>tests/unit/test_module_boundaries.py</code>、計数は
+<p>ラチェットテスト (<code>tests/unit/repo/test_module_boundaries.py</code>、計数は
 <code>tests/unit/module_boundaries.py</code>) は、各規則の合計を
 <code>tests/unit/module_boundaries_baseline.json</code> に記録した合計に保つ。import した
 名前 1 つ (相対 import は絶対名に解決する) とパス式 1 つをそれぞれ 1 件と数え、
@@ -2895,7 +2895,7 @@
   <code>sha_quantile</code> / <code>sha_bernoulli</code> / <code>sha_normal</code> / <code>sha_weighted_choice</code> を使い、<code>hashlib.sha256</code> の式を
   inline で書かない。</li>
 <li><strong><code>datetime.now()</code> / <code>date.today()</code> を生成経路に書かない</strong>。時計を読んでよいファイルは
-  <code>tests/unit/test_determinism_spec_guards.py</code> に固定されており、増やすのは禁止。narrative の <code>generated_at</code> は
+  <code>tests/unit/docs/test_determinism_spec_guards.py</code> に固定されており、増やすのは禁止。narrative の <code>generated_at</code> は
   文書自身の時刻 (<code>NarrativePass._document_timestamp</code>)。</li>
 <li><strong><code>@lru_cache</code> 済み loader の戻り値は shared instance — mutate 絶対禁止</strong>
   (<code>load_disease_protocol</code> / <code>load_encounter_condition</code> / <code>load_healthcare_config</code> /
@@ -2996,7 +2996,7 @@
   下流消費者を持つ — 特に <strong>graded-stage 疾患(<code>_generate_stage</code>)は必ず <code>STAGE_SEVERITY</code> に
   entry を持つ</strong>(I10-class no-op の再発防止、<code>test_completeness_invariants.py</code> が強制)
   ③<strong>C3</strong> 急性疾患は <code>course_archetypes</code> + <code>complications</code> を author(fallback は感染チューニング
-  で外傷/循環器に不整合)。regression ガード = <code>tests/unit/test_completeness_invariants.py</code>。</li>
+  で外傷/循環器に不整合)。regression ガード = <code>tests/unit/output/test_completeness_invariants.py</code>。</li>
 </ul>
 <h2 id="6-codes--locale--多言語">6. codes / locale / 多言語<a class="headerlink" href="#6-codes--locale--多言語" title="Permanent link">&para;</a></h2>
 <p><strong>規範仕様:</strong> <a href="../code-mapping-and-localization-spec.ja/"><code>code-mapping-and-localization-spec.ja.md</code></a> が YAML の書き方・解決関数・多言語対応・フォールバック規則を定める。コードに関わる変更はすべてこれに従う。以下は要約。</p>
@@ -3004,7 +3004,7 @@
 <li><code>codes/data/*.yaml</code> は <strong><code>en</code> 必須</strong>、出典は authoritative(CMS/NLM/WHO/JCCLS/MHLW)。
   <strong>コードの捏造絶対禁止</strong> — 新 code は NLM API / WHO browser で検証してから登録。</li>
 <li>診断コード追加時は「Diagnosis code coverage」手順(AGENTS.md)に従い
-  <code>pytest tests/unit/test_diagnosis_code_coverage.py</code> green を確認。</li>
+  <code>pytest tests/unit/codes/test_diagnosis_code_coverage.py</code> green を確認。</li>
 <li><strong>JP 出力は全 display/text/name が日本語、US 出力は日本語文字 0</strong>(既知の例外 =
   <code>KNOWN_JA_ONLY_FALLBACK_SECTIONS</code>。勝手に拡げない)。緊急番号等の locale 依存表現に注意
   (実例: en テキストに「Call 119」が混入 → guard test あり)。</li>

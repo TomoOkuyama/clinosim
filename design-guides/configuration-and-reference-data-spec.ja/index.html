@@ -2533,12 +2533,12 @@
 <tr>
 <td>データ YAML はすべて一つの読み手で解析し、<code>metadata.kind</code> を宣言する。</td>
 <td><code>clinosim/datafiles.py::load_data_yaml</code>, <code>data_metadata</code></td>
-<td><code>tests/unit/test_data_yaml_conventions_2465.py</code></td>
+<td><code>tests/unit/repo/test_data_yaml_conventions_2465.py</code></td>
 </tr>
 <tr>
 <td>モジュールの参照 YAML は、読み込み時に Pydantic モデルで検証する。欠けた必須キーや型の誤りは import 時に失敗する。ガードは <code>modules/&lt;module&gt;/reference_data/*.yaml</code> のファイルを一つずつ確かめる。ファイルを名指すコードは、<code>load_validated_yaml</code> かモデル(<code>Model.model_validate</code> / <code>Model(**data)</code>)を通して読み込まなければならず、例外のファイルは無い。モデルは未知のキーも拒否する(<code>ConfigDict(extra="forbid")</code>)。開いたマップは型付きの <code>dict[str, X]</code> フィールドにし、<code>extra="allow"</code> は使わない。YAML が名指すコードは <code>clinosim.codes</code> で存在を確かめる。新しいキーは先にモデルへ足す(AD-69)。<code>load_validated_yaml</code> を通して起きた検証エラーには <code>in &lt;path&gt;</code> という注記が付き、トレースバックがファイルを名指す。例外の型とメッセージは変わらない。</td>
 <td>モジュールごとのモデル(allergy, antibiotic, care_level, clinical_course, code_status, device, diagnosis, disease, document, drug_safety, encounter, family_history, hai, imaging, llm_service, monitoring, newborn, nursing, observation, order, patient, pediatric, physiology, population, procedure, prophylaxis, sdoh, triage)</td>
-<td><code>tests/unit/test_configuration_spec_guards.py::test_module_reference_yaml_has_a_model</code>、<code>::test_not_yet_modeled_stays_empty</code>、<code>::test_module_models_forbid_unknown_keys</code>(縮小のみのラチェット)、<code>::test_no_extra_allow_models</code>、各モジュールのモデルのテスト</td>
+<td><code>tests/unit/docs/test_configuration_spec_guards.py::test_module_reference_yaml_has_a_model</code>、<code>::test_not_yet_modeled_stays_empty</code>、<code>::test_module_models_forbid_unknown_keys</code>(縮小のみのラチェット)、<code>::test_no_extra_allow_models</code>、各モジュールのモデルのテスト</td>
 </tr>
 <tr>
 <td>キャッシュ付きローダーの戻り値は共有物で、読み取り専用。</td>
@@ -2568,22 +2568,22 @@
 <tr>
 <td>モデルのフィールドは型を付け、開いたままにしない。Pydantic モデル (<code>BaseModel</code> から推移的に派生するクラス) のフィールドで、注釈に <code>Any</code>、<code>object</code>、または型引数のない <code>dict</code> / <code>list</code> を含むものは緩いフィールドであり、その数は増やしてはならない (Issue #4481、設計 6.5 節)。新しい自由形式のブロックは、まずネストしたモデル、<code>dict[str, X]</code>、<code>list[X]</code> で型を付ける。</td>
 <td>方針</td>
-<td><code>tests/unit/test_loose_fields.py</code> (<code>clinosim/</code> に対する名前変更に強いラチェット。<code>tests/unit/loose_fields.py</code> が AST で数え、<code>tests/unit/loose_fields_baseline.json</code> と比較する。ベースラインは合計と、内容キー付きの参考エントリ (キー = <code>loose_field</code> + 修飾クラス名 + フィールド名。モデルを移動してもキーは変わらない) を保持する。テストは合計が保存値を超えたときだけ失敗し、減少はベースラインを編集せず通る。保存値は <code>python -m tests.unit.loose_fields --write</code> で下げ、増やす方向は拒否され、機能変更の中では不要。新しい内容キーはテスト出力に報告される)</td>
+<td><code>tests/unit/repo/test_loose_fields.py</code> (<code>clinosim/</code> に対する名前変更に強いラチェット。<code>tests/unit/loose_fields.py</code> が AST で数え、<code>tests/unit/loose_fields_baseline.json</code> と比較する。ベースラインは合計と、内容キー付きの参考エントリ (キー = <code>loose_field</code> + 修飾クラス名 + フィールド名。モデルを移動してもキーは変わらない) を保持する。テストは合計が保存値を超えたときだけ失敗し、減少はベースラインを編集せず通る。保存値は <code>python -m tests.unit.loose_fields --write</code> で下げ、増やす方向は拒否され、機能変更の中では不要。新しい内容キーはテスト出力に報告される)</td>
 </tr>
 <tr>
 <td>疾患プロトコルと受診プロトコルはトップレベルに <code>planned:</code> ブロックを持てる。意図しているがまだモデル化されていない挙動のために書かれたデータを、モデル化後に置かれるパスのまま書く (例: <code>planned: {order_protocols: {trigger_orders: [...]}}</code>)。型付きモデルはその中身を何でも受け入れ (<code>planned: dict[str, Any]</code>、<code>model_dump()</code> には含めない)、ブロックの外の未知キーは従来どおり読み込みで失敗する。生成コードはこれを読まない。受診プロトコルのローダーはブロックを除いたプロトコルを返し、キー名を書くのは <code>clinosim/datafiles.py</code> だけである。葉のドット区切りパスをファイルごとに列挙し、設定ガードがその総数を出力する。</td>
 <td><code>clinosim/datafiles.py::planned_keys</code>, <code>planned_keys_report</code>, <code>without_planned</code>; <code>DiseaseProtocol.planned</code> (<code>clinosim/modules/disease/protocol.py</code>), <code>EncounterConditionProtocol.planned</code> (<code>clinosim/modules/encounter/protocol.py</code>)</td>
-<td><code>tests/unit/test_configuration_spec_guards.py::test_no_generator_reads_the_planned_block</code>, <code>::test_planned_keys_report</code>; <code>tests/unit/modules/disease/test_planned_block_4482.py</code>, <code>tests/unit/modules/encounter/test_planned_block_4482.py</code></td>
+<td><code>tests/unit/docs/test_configuration_spec_guards.py::test_no_generator_reads_the_planned_block</code>, <code>::test_planned_keys_report</code>; <code>tests/unit/modules/disease/test_planned_block_4482.py</code>, <code>tests/unit/modules/encounter/test_planned_block_4482.py</code></td>
 </tr>
 <tr>
 <td>疾患プロトコルの <code>planned:</code> の外にあるトップレベルのブロックには、すべて読み手がある (Issue #4483)。疾患の発生率、季節変動、リスク乗数は <code>locale/&lt;cc&gt;/demographics.yaml</code> からのみ読むため、疾患 YAML は <code>incidence</code> ブロックを持たず、モデルはそれを拒否する。<code>outcome_benchmarks</code> は国ごとに <code>in_hospital_mortality</code> と <code>thirty_day_readmission</code> だけを持ち、<code>expected_lab_distributions</code> は <code>admission</code> (入院時の主要検査名のリスト) だけを持つ。読まれない意図 (主訴症状、薬物相互作用、検査値とバイタルの想定分布、その他のベンチマーク目標、ワクチンの予防効果、来院時刻のパターン) は <code>planned:</code> の下に残す。</td>
 <td><code>DiseaseProtocol</code> (<code>clinosim/modules/disease/protocol.py</code>)</td>
-<td><code>tests/unit/modules/disease/test_unread_top_level_blocks_4483.py</code>; <code>tests/unit/test_disease_yaml_key_coverage.py</code></td>
+<td><code>tests/unit/modules/disease/test_unread_top_level_blocks_4483.py</code>; <code>tests/unit/modules/disease/test_disease_yaml_key_coverage.py</code></td>
 </tr>
 <tr>
 <td>疾患プロトコルの <code>planned:</code> の外にあるオーダープロトコルの規則は、オーダーエンジンが発行するものだけである (Issue #4484)。<code>order_protocols</code> は <code>admission_orders</code> (<code>labs</code>、<code>imaging</code>、<code>supportive</code>) と <code>daily_monitoring</code> (<code>labs</code>) だけを持ち、経過アーキタイプは <code>triggers</code> を持たない。トリガーオーダー、自由記述の退院基準、その他のモニタリング項目と入院時項目、アーキタイプのトリガーは <code>planned.order_protocols</code> と <code>planned.course_archetypes.&lt;name&gt;.triggers</code> の下に残す。これらを実装することは疾患ごとの出典を伴う新しい臨床規則である。</td>
 <td><code>clinosim/modules/order/engine.py</code> (<code>place_admission_orders</code>、<code>place_daily_lab_orders</code>)</td>
-<td><code>tests/unit/modules/disease/test_unread_order_protocol_rules_4484.py</code>; <code>tests/unit/test_disease_yaml_key_coverage.py</code></td>
+<td><code>tests/unit/modules/disease/test_unread_order_protocol_rules_4484.py</code>; <code>tests/unit/modules/disease/test_disease_yaml_key_coverage.py</code></td>
 </tr>
 <tr>
 <td>経過アーキタイプの <code>planned:</code> の外にある日ごとのステップは、日次ループが実行するものだけを持つ (Issue #4485)。<code>order_modifications.day_N</code> は <code>add_labs</code> と <code>add_imaging</code>、<code>treatment_modifications.day_N</code> は <code>start</code>、<code>stop</code>、<code>stop_action</code>、<code>complication_treatment</code> だけを持つ。その他の日ごとのキー (コンサルト、処置、アクション、メモ、輸液、輸血、調整、評価) は <code>planned.course_archetypes.&lt;name&gt;.&lt;section&gt;.day_N</code> の下に残す。日のキーはブロックが空でも読まれる (在院日数の下限、治療反応の開始日、±1 日のずれ) ため、キーがすべて planned に移った日は <code>day_N: {}</code> として残す。</td>
@@ -2598,7 +2598,7 @@
 <tr>
 <td>受診条件プロトコルの未読フィールド(Issue #4487)は、上の不活性キーの行の 3 つの判断に従う。<code>incidence_modifier</code> は削除した。全ファイルで 1.0 で、<code>probability</code> がすでに持つ ED 抽選重みへの中立な乗数だった。<code>sex_ratio_female</code>・<code>scenarios</code>・<code>followup_instructions</code>・<code>prescriptions</code>・<code>visit_duration_minutes</code> は、それを持っていたファイルで <code>planned:</code> の下に移した。読まれるフィールド(<code>probability</code>・<code>seasonal</code>・年齢ゲート・<code>treatment</code>・<code>discharge_prescriptions</code>・<code>follow_up</code>・<code>ed_stay_hours</code>)にその内容は無い。モデルに最後に残っていた緩いフィールド <code>admitted_with_inpatient_unit</code> は型付きブロック(<code>department</code> と、<code>mild</code> / <code>moderate</code> / <code>severe</code> の <code>severities</code>、<code>extra="forbid"</code>)にした。ED スロットは検証済みの生の dict を読み続ける。</td>
 <td><code>clinosim/modules/encounter/protocol.py::EncounterConditionProtocol</code>, <code>_AdmittedWithInpatientUnit</code></td>
-<td><code>tests/unit/modules/encounter/test_admitted_with_inpatient_unit_4487.py</code>, <code>tests/unit/test_disease_yaml_key_coverage.py</code></td>
+<td><code>tests/unit/modules/encounter/test_admitted_with_inpatient_unit_4487.py</code>, <code>tests/unit/modules/disease/test_disease_yaml_key_coverage.py</code></td>
 </tr>
 <tr>
 <td>disease プロトコルの入れ子ブロックは、読み込み時に他のすべての検査の後で <code>disease/protocol_blocks.py</code> のモデル (<code>extra="forbid"</code>、全階層で厳密な型) で検査する。エラーは問題ごとにファイルとキーのパスを名指す。検査はブロックを読むだけで、プロトコルはブロックを書かれた dict のまま、既定値を足さずに公開する (Issue #4491、設計 6.5 節)。識別用のブロック: <code>icd_codes</code> (ICD-10 の形のコード、variant の重みは 0 以上)、<code>target_los</code> と <code>outcome_benchmarks</code> (疾患 YAML の国スロット <code>country_slot(..., scheme="legacy_japan")</code> をキーとし、重症度は <code>mild</code> / <code>moderate</code> / <code>severe</code>、<code>min &lt;= mean &lt;= max</code>、率は [0, 1])、<code>procedure</code> (プロトコルの手術と <code>by_diagnosis</code> の上書きに共通の 1 つのモデル。手術なしは <code>none</code>)、<code>external_cause</code> (読み手が使う小文字の国コードをキーとする) と <code>secondary_diagnosis</code> (ICD の形のコードと 0 より大きい重み)、<code>medication_holds</code> (<code>MedicationHoldSpec</code>)。</td>
@@ -2628,17 +2628,17 @@
 <tr>
 <td>病院設定 (<code>clinosim/config/hospital_*.yaml</code>。同梱ファイルと <code>--hospital-config</code> で与えるファイル) は、すべての階層で <code>extra="forbid"</code> とし入れ子の map を型付けした 1 つの Pydantic モデルで、<code>load_validated_yaml</code> 経由で読み込み時に検証する。綴りの誤りや未知のキーはファイル名とキーを示して失敗する。病棟・定床・病床数・rollup の整合規則はモデルの validator である。ローダーは読み込んだ dict をそのまま返すので、読み手は変わらない (Issue #4496)。</td>
 <td><code>clinosim/modules/facility/hospital_config.py</code> (<code>HospitalConfig</code>)。<code>facility/hospital_state.py::load_hospital_operations</code> と <code>simulator/_setup.py::_load_hospital_ops</code> が読み込む</td>
-<td><code>tests/unit/test_configuration_spec_guards.py::test_hospital_config_yaml_has_a_model</code>、<code>::test_hospital_config_loaders_validate_through_the_model</code>、<code>tests/unit/modules/facility/test_hospital_config_model_4496.py</code></td>
+<td><code>tests/unit/docs/test_configuration_spec_guards.py::test_hospital_config_yaml_has_a_model</code>、<code>::test_hospital_config_loaders_validate_through_the_model</code>、<code>tests/unit/modules/facility/test_hospital_config_model_4496.py</code></td>
 </tr>
 <tr>
 <td>Pydantic モデルが検証していないロケール YAML (<code>clinosim/locale/**</code>) はすべて、コミット済みの一覧 <code>tests/unit/unvalidated_locale_yamls.txt</code> に載せる。ガードはファイルごとに reference YAML と同じ規則 (そのファイルを名指しするコード単位が <code>load_validated_yaml</code>・<code>Model.model_validate</code>・<code>Model(**data)</code> でも検証している) で判定する。検証されていない新しいファイルはガードを落とし、一覧にあるファイルがモデルを得たら、同じ pull request で一覧から外す。一覧は縮む一方である (Issue #4497)。</td>
-<td><code>tests/unit/test_configuration_spec_guards.py::_unvalidated_locale_yamls</code></td>
-<td><code>tests/unit/test_configuration_spec_guards.py::test_unvalidated_locale_yamls_list_only_shrinks</code></td>
+<td><code>tests/unit/docs/test_configuration_spec_guards.py::_unvalidated_locale_yamls</code></td>
+<td><code>tests/unit/docs/test_configuration_spec_guards.py::test_unvalidated_locale_yamls_list_only_shrinks</code></td>
 </tr>
 <tr>
 <td>データ YAML は、値を読み取った出典を <code>metadata.sources</code> に書いてよい。これは <code>{id, kind, title, version?, read_on?, url?}</code> の省略可能なリストで、<code>kind</code> は guideline、label、statistic、paper、terminology、other のいずれか。これはファイル単位の出典であり、値単位のドット区切りパスでファイル内を指すことはしない(ファイルを再構成するとそのパスは黙って壊れるため)。<code>sources</code> を持つファイルは読み込み時に検証される(未知のキー、一覧にない kind、id または title の欠落、id の重複はファイル名を示して失敗する)。自由記述の <code>metadata.source</code> も引き続き受け付ける。ファイルが <code>sources</code> に移るのは、プルリクエストがその値を変更するときである(プルリクエストのテンプレートが、変更したすべての数値・コード・用量の出典を尋ねる)。</td>
 <td><code>clinosim/datafiles.py::DataSource</code>、<code>data_metadata</code>、<code>load_data_yaml</code></td>
-<td><code>tests/unit/test_data_yaml_conventions_2465.py::test_invalid_sources_fail_naming_the_file</code>、<code>::test_every_data_yaml_under_clinosim_has_valid_sources</code></td>
+<td><code>tests/unit/repo/test_data_yaml_conventions_2465.py::test_invalid_sources_fail_naming_the_file</code>、<code>::test_every_data_yaml_under_clinosim_has_valid_sources</code></td>
 </tr>
 </tbody>
 </table>
@@ -2655,17 +2655,17 @@
 <tr>
 <td>年齢区分の表のキーは <code>"lo-hi"</code>(両端を含む)と <code>"lo+"</code>(上限なし)。解析と参照は共通の補助関数だけで行う。年齢を含む最初の区分を採り、どの区分にも入らない年齢の結果は呼び出し側が決める。</td>
 <td><code>clinosim/age_bands.py</code>(<code>parse_age_band</code>, <code>parse_closed_age_band</code>, <code>age_band_covers</code>, <code>find_age_band</code>, <code>lookup_age_band</code>)</td>
-<td><code>tests/unit/test_age_bands_2516.py</code>, <code>tests/unit/test_configuration_spec_guards.py::test_no_ad_hoc_age_band_parsing</code></td>
+<td><code>tests/unit/age_bands/test_age_bands_2516.py</code>, <code>tests/unit/docs/test_configuration_spec_guards.py::test_no_ad_hoc_age_band_parsing</code></td>
 </tr>
 <tr>
 <td>慢性疾患のフォローアップのバイタルと受診間隔は一つの表から得る。シミュレータ、人口カレンダー、外来記録がそれを読む。</td>
 <td><code>locale/shared/chronic_followup.yaml</code>(<code>clinosim.locale.loader</code> 経由)</td>
-<td><code>tests/unit/test_followup_from_yaml_2287.py</code></td>
+<td><code>tests/unit/modules/document/test_followup_from_yaml_2287.py</code></td>
 </tr>
 <tr>
 <td>判断ロジックで名指す病態(重症度の修飾因子、合併症の危険因子、検査のフラグ: "diabetes", "dyslipidemia" …)は値集合で解決し、呼び出し側に ICD の接頭辞を書かない。</td>
 <td><code>clinosim/codes/valuesets.py</code>(<code>has_condition</code>, <code>concept_group</code>)、<code>codes/data/valuesets.yaml</code></td>
-<td><code>tests/unit/test_named_conditions_2285.py</code>, <code>tests/unit/test_valuesets_2280.py</code>, <code>tests/unit/test_diabetes_group_2281.py</code></td>
+<td><code>tests/unit/modules/disease/test_named_conditions_2285.py</code>, <code>tests/unit/codes/test_valuesets_2280.py</code>, <code>tests/unit/codes/test_diabetes_group_2281.py</code></td>
 </tr>
 <tr>
 <td>YAML 由来の確率ベクトルは <code>normalize_probabilities(p, fallback="raise")</code> で正規化する。</td>
@@ -2685,7 +2685,7 @@
 <tr>
 <td>ある日の満年齢(誕生日補正済みの年数)は共通の補助関数だけで求める。どちらかの日付が不明なら <code>None</code> を返し、代替値(プロファイルの年齢、決めた既定値、0 への切り上げ)は呼び出し側で明示する。年齢 0 は実在の値なので、結果は <code>is None</code> で判定する。</td>
 <td><code>clinosim/age_bands.py</code>(<code>age_in_years</code>)</td>
-<td><code>tests/unit/test_age_in_years_4504.py</code>(<code>test_no_ad_hoc_completed_years_computation</code>)</td>
+<td><code>tests/unit/age_bands/test_age_in_years_4504.py</code>(<code>test_no_ad_hoc_completed_years_computation</code>)</td>
 </tr>
 <tr>
 <td>患者が小児である年齢の上限は <code>clinosim/config/pediatric_cutoff.yaml</code> の 1 つの値で、臨床上の「小児か」の判断 (参照範囲、体重ベースの用量、成長曲線のサンプリングと出力、小児の VTE 予防の gate、ベースライン SpO2 の抽選、小児の来院理由とワクチン、成人のみの OSA enricher) はすべて <code>age_bands.pediatric_upper_age_years()</code> / <code>pediatric_upper_age_months()</code> から読む。YAML の表は値を重ねて持たない (成長表は読み込み時にこの値と照合する)。法的な成人年齢 (<code>LEGAL_ADULT_AGE</code>)、婚姻状況・保険の被保険者の年齢、アレルギー疫学の年齢、スケジュールごとの年齢帯、eval の妥当性上限、18 前後のほかの年齢は別概念で、ここからは読まない。</td>
@@ -2707,7 +2707,7 @@
 <tr>
 <td>定数の置き場所は 3 層で決める(modular-hooks 設計 §6.1。本行は第 1・第 2 層、第 3 層は次の行)。第 1 層、Python の <code>_&lt;topic&gt;_thresholds.py</code>: 1 つの式、または潜在状態モデルの係数と区切り値、および RNG の salt。それぞれ名前付き・説明付きの定数とし、出典を付ける(例: 潜在状態の区切り値 <code>clinosim/modules/physiology/_state_coupling_thresholds.py::VOLUME_HYPOVOLEMIA_THRESHOLD</code>、RNG の salt <code>clinosim/modules/metabolic/engine.py::_OSA_SALT</code>)。第 2 層、出典付きの YAML: 臨床医・疫学者・病院が調整する値、またはガイドライン・添付文書・統計が示す値。用量、測定値のカットオフ、年齢階層、重症度別の表、時刻のルーチン、退院基準、率、オーダーセット(例: <code>clinosim/modules/drug_safety/reference_data/hyperkalemia_response.yaml</code> の <code>treat_threshold_mmol_l</code>。<code>metadata.source</code> がガイドラインを引く)。領域の識別子(疾患・薬剤・検査・年齢区分・国)をキーとする表は YAML に置く。コードに名前の無い臨床リテラルを書かない。</td>
 <td>方針</td>
-<td><a href="../documentation-and-code-quality-policy.ja/"><code>documentation-and-code-quality-policy.ja.md</code></a> §5.1、<code>tests/unit/test_code_data_separation_3137.py</code>(改名・移動に強いラチェット。<code>clinosim/</code> 配下で、国・言語の分岐 — <code>is_jp</code> / <code>is_us</code> / <code>uses_jp_clins_profile</code> の呼び出しと <code>"JP"</code> / <code>"US"</code> / <code>"ja"</code> / <code>"en"</code> との比較 — と、<code>_&lt;topic&gt;_thresholds.py</code> / <code>_&lt;topic&gt;_defaults.py</code> 以外の比較に書かれた自明でない数値リテラルを、<code>tests/unit/code_data_separation.py</code> が AST で数え、<code>tests/unit/code_data_separation_baseline.json</code> と照合する。記録には規則ごとの合計と、参考情報としての内容キー付きの項目一覧(キー = 規則 + モジュールパスを除く囲みの修飾名 + 正規化したノードのテキスト)を持つ。テストが失敗するのは、規則の合計が記録した合計を超えたときだけである。移動は増加ではない: 移動・改名したファイルは同じキーを保つ。減った場合は記録を編集せずに通り、記録した合計は 1 つのコマンド <code>python -m tests.unit.code_data_separation --write</code> で下げる(このコマンドは合計を上げず、機能の変更の中で実行する必要はない)。新しい内容キーはテスト出力に報告されるので、差し引きゼロの入れ替えもレビュアーに見える)</td>
+<td><a href="../documentation-and-code-quality-policy.ja/"><code>documentation-and-code-quality-policy.ja.md</code></a> §5.1、<code>tests/unit/repo/test_code_data_separation_3137.py</code>(改名・移動に強いラチェット。<code>clinosim/</code> 配下で、国・言語の分岐 — <code>is_jp</code> / <code>is_us</code> / <code>uses_jp_clins_profile</code> の呼び出しと <code>"JP"</code> / <code>"US"</code> / <code>"ja"</code> / <code>"en"</code> との比較 — と、<code>_&lt;topic&gt;_thresholds.py</code> / <code>_&lt;topic&gt;_defaults.py</code> 以外の比較に書かれた自明でない数値リテラルを、<code>tests/unit/code_data_separation.py</code> が AST で数え、<code>tests/unit/code_data_separation_baseline.json</code> と照合する。記録には規則ごとの合計と、参考情報としての内容キー付きの項目一覧(キー = 規則 + モジュールパスを除く囲みの修飾名 + 正規化したノードのテキスト)を持つ。テストが失敗するのは、規則の合計が記録した合計を超えたときだけである。移動は増加ではない: 移動・改名したファイルは同じキーを保つ。減った場合は記録を編集せずに通り、記録した合計は 1 つのコマンド <code>python -m tests.unit.code_data_separation --write</code> で下げる(このコマンドは合計を上げず、機能の変更の中で実行する必要はない)。新しい内容キーはテスト出力に報告されるので、差し引きゼロの入れ替えもレビュアーに見える)</td>
 </tr>
 <tr>
 <td>配置規則の第 3 層(上の行が第 1・第 2 層): YAML キーの fallback 既定値は <code>_&lt;topic&gt;_defaults.py</code> かモデルの既定値のどちらか一方に置き、両方には置かず、読む側で <code>.get(key, default)</code> として繰り返さない。値が互いに食い違えないようにするためである(例: <code>clinosim/modules/observation/_variability_defaults.py</code> の <code>DEFAULT_BIOLOGICAL_CV</code>。検査が分析物ごとの表 <code>reference_data/lab_constants.yaml</code> に無いときの最終的な値)。</td>
@@ -2727,7 +2727,7 @@
 <tbody>
 <tr>
 <td>ロケールとコード表の YAML は Pydantic モデルで検証しておらず、§2 のガードは locale のものを一覧にするだけである: <code>clinosim/locale/**</code>(一部のファイルは <code>clinosim/locale/loader.py</code> の手書きの検査を持つ。どのモデルも検証していないファイルは縮む一方の一覧 <code>tests/unit/unvalidated_locale_yamls.txt</code>、Issue #4497)と <code>clinosim/codes/data/*.yaml</code>。これらのファイルの未知のキーは読み込み時に拒否されない。</td>
-<td><code>tests/unit/test_configuration_spec_guards.py</code> は <code>modules/*/reference_data/</code> と <code>simulator/reference_data/</code> だけを走査する</td>
+<td><code>tests/unit/docs/test_configuration_spec_guards.py</code> は <code>modules/*/reference_data/</code> と <code>simulator/reference_data/</code> だけを走査する</td>
 </tr>
 <tr>
 <td>キャッシュ付きローダーの戻り値を書き換えない(§2)。</td>
@@ -2739,7 +2739,7 @@
 </tr>
 <tr>
 <td>緩いフィールド: YAML モデルの <code>Any</code>・素の <code>dict</code> / <code>list</code>・<code>object</code> 型のフィールドはどんな形でも受け入れるため、綴りの誤りや構造の変更を読み込み時に捕まえられない。緩いフィールドの ratchet(§2、Issue #4481)が数の増加を止め、disease プロトコルはブロックごとに型付けしている(Issue #4491 から #4495)。まだ緩いフィールドは捕まえられない。</td>
-<td><code>tests/unit/test_loose_fields.py</code>(数は増やせない。型付けを強制はしない)</td>
+<td><code>tests/unit/repo/test_loose_fields.py</code>(数は増やせない。型付けを強制はしない)</td>
 </tr>
 <tr>
 <td>未読のキー: どのコードも読まない、書かれたキー(§2)。Issue #4482 のローダーの報告 (<code>planned_keys_report</code>) は <code>planned:</code> の下のキーを列挙する。その外にあって誰も読まないキーはまだ報告されないため、数えるのは段階のチェックポイントでの手作業になる(META #4479)。</td>

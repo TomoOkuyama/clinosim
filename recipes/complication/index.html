@@ -2536,7 +2536,7 @@
 <td>1</td>
 <td><code>clinosim/modules/disease/reference_data/&lt;disease_id&gt;.yaml</code>, <code>complications:</code></td>
 <td>The block: <code>name</code>, <code>description</code>, <code>probability_per_day</code> and <code>onset_day_range</code> (or <code>probability_given_parent</code> with <code>parent_complication</code>), <code>risk_factors</code>, <code>state_impact</code>, <code>actions</code>, <code>monitoring_labs</code>. The key list and types are the entry model of <code>clinosim/modules/clinical_course/complication_entry.py</code></td>
-<td>A misspelt key (<code>monitoring_lab</code>) fails at load with <code>influenza.yaml: invalid complication blocks: ... Extra inputs are not permitted</code> (<code>tests/unit/modules/clinical_course/test_complication_entry_model_4138.py</code>, <code>tests/unit/test_disease_yaml_key_coverage.py</code>)</td>
+<td>A misspelt key (<code>monitoring_lab</code>) fails at load with <code>influenza.yaml: invalid complication blocks: ... Extra inputs are not permitted</code> (<code>tests/unit/modules/clinical_course/test_complication_entry_model_4138.py</code>, <code>tests/unit/modules/disease/test_disease_yaml_key_coverage.py</code>)</td>
 </tr>
 <tr>
 <td>2</td>
@@ -2554,7 +2554,7 @@
 <td>4</td>
 <td>Code files for a code that is new: <code>clinosim/codes/data/icd-10-cm.yaml</code>, <code>icd-10.yaml</code>, <code>clinosim/locale/{us,jp}/code_mapping_diagnosis.yaml</code></td>
 <td>See "Diagnosis code coverage" of <code>AGENTS.md</code></td>
-<td><code>tests/unit/test_diagnosis_code_coverage.py</code> (not exercised by the example)</td>
+<td><code>tests/unit/codes/test_diagnosis_code_coverage.py</code> (not exercised by the example)</td>
 </tr>
 <tr>
 <td>5</td>
@@ -2580,7 +2580,7 @@
 <li>Run the check; read a generated stay (<code>clinosim test-disease &lt;disease_id&gt; -n 3 --country US</code> and <code>--country JP</code>) for the complication in the notes.</li>
 </ol>
 <h2 id="check">Check<a class="headerlink" href="#check" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>pytest<span class="w"> </span>tests/unit/locale<span class="w"> </span>tests/unit/modules/clinical_course<span class="w"> </span>tests/unit/modules/disease<span class="w"> </span>tests/unit/test_disease_yaml_key_coverage.py<span class="w"> </span>tests/unit/test_diagnosis_code_coverage.py
+<div class="highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>pytest<span class="w"> </span>tests/unit/locale<span class="w"> </span>tests/unit/modules/clinical_course<span class="w"> </span>tests/unit/modules/disease<span class="w"> </span>tests/unit/modules/disease/test_disease_yaml_key_coverage.py<span class="w"> </span>tests/unit/codes/test_diagnosis_code_coverage.py
 </span></code></pre></div>
 <h2 id="sources-the-entry-must-cite">Sources the entry must cite<a class="headerlink" href="#sources-the-entry-must-cite" title="Permanent link">&para;</a></h2>
 <p>The incidence per day, the onset window and each risk-factor multiplier cite the paper or registry they come from; a diagnosis code cites the authoritative table (CMS, WHO, MHLW) as <a href="../../CONTRIBUTING-modules/"><code>docs/CONTRIBUTING-modules.md</code></a> says. A constant found without a source is listed in the pull request, not changed.</p>

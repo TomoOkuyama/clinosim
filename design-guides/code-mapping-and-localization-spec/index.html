@@ -3245,8 +3245,8 @@
 </ul>
 <h3 id="39-disease-and-encounter-protocols">3.9 Disease and encounter protocols<a class="headerlink" href="#39-disease-and-encounter-protocols" title="Permanent link">&para;</a></h3>
 <p>A disease YAML refers to codes it owns through its own fields: <code>icd_codes</code> (primary, variants, <code>by_chronic_prefix</code>), <code>implied_chronic_codes</code> and <code>sequela_code</code>. It refers to drugs by <code>drug_id</code> and to patient conditions by value-set name. Text it shows (chief complaints, notes) is a language map in the protocol itself. Encounter-condition YAMLs follow the same rules.</p>
-<p>An encounter-condition YAML gives its diagnosis as either one <code>icd10_code</code> or <code>diagnosis_variants</code> (exactly one of the two; <code>EncounterConditionProtocol</code> rejects both or neither). <code>diagnosis_variants</code> is a weighted list for a condition whose code varies per visit (the site and side of a minor burn, Issue #3279); each variant's <code>codes</code> maps every country slot (<code>country_slot</code>: <code>us</code>, <code>jp</code>) to the code in that country's diagnosis system, verified like any other code (§8), and the loader fails when a country has no code. <code>clinosim.simulator.emergency.ed_diagnosis_code(spec, patient, country=, encounter_id=)</code> resolves the visit's code: a matching <code>by_chronic_prefix</code> entry first, else the variant chosen by <code>determinism.sha_weighted_choice</code> on the encounter id (no draw on the visit's RNG stream; the same visit picks the same variant in every country) in the country's code, else <code>icd10_code</code>. Guard: <code>tests/unit/test_minor_burn_diagnosis_3279.py</code>; <code>tests/unit/test_diagnosis_code_coverage.py</code> checks every variant code is registered for its country.</p>
-<p>An injury protocol can add three more code-bearing fields (Issue #3258), all resolved by <code>clinosim/simulator/injury_coding.py</code> from a SHA of the encounter id (no draw on the stay's RNG stream). <code>icd_codes.sample_variants: true</code> makes each stay take one of the weighted <code>icd_codes.variants</code> as its admission and discharge code (<code>stay_primary_code</code>); <code>procedure.by_diagnosis</code> maps a stay's code to the operation it calls for (an override of the protocol's <code>procedure</code>, <code>none</code>, or a <code>by_severity</code> choice of the two; <code>surgery_for_diagnosis</code>); <code>external_cause.&lt;country slot&gt;</code> is a weighted list of secondary external-cause codes recorded as <code>clinical_diagnosis.external_cause_code</code> and emitted as one more encounter-diagnosis Condition (<code>external_cause_code</code>). A country without a list records none: JP lists none because the external-cause chapter is not recorded as a diagnosis in Japanese claims practice (not verified against a primary source). Every code is registered like any other (§8); <code>tests/unit/test_diagnosis_code_coverage.py</code> covers the external-cause codes per country.</p>
+<p>An encounter-condition YAML gives its diagnosis as either one <code>icd10_code</code> or <code>diagnosis_variants</code> (exactly one of the two; <code>EncounterConditionProtocol</code> rejects both or neither). <code>diagnosis_variants</code> is a weighted list for a condition whose code varies per visit (the site and side of a minor burn, Issue #3279); each variant's <code>codes</code> maps every country slot (<code>country_slot</code>: <code>us</code>, <code>jp</code>) to the code in that country's diagnosis system, verified like any other code (§8), and the loader fails when a country has no code. <code>clinosim.simulator.emergency.ed_diagnosis_code(spec, patient, country=, encounter_id=)</code> resolves the visit's code: a matching <code>by_chronic_prefix</code> entry first, else the variant chosen by <code>determinism.sha_weighted_choice</code> on the encounter id (no draw on the visit's RNG stream; the same visit picks the same variant in every country) in the country's code, else <code>icd10_code</code>. Guard: <code>tests/unit/simulator/test_minor_burn_diagnosis_3279.py</code>; <code>tests/unit/codes/test_diagnosis_code_coverage.py</code> checks every variant code is registered for its country.</p>
+<p>An injury protocol can add three more code-bearing fields (Issue #3258), all resolved by <code>clinosim/simulator/injury_coding.py</code> from a SHA of the encounter id (no draw on the stay's RNG stream). <code>icd_codes.sample_variants: true</code> makes each stay take one of the weighted <code>icd_codes.variants</code> as its admission and discharge code (<code>stay_primary_code</code>); <code>procedure.by_diagnosis</code> maps a stay's code to the operation it calls for (an override of the protocol's <code>procedure</code>, <code>none</code>, or a <code>by_severity</code> choice of the two; <code>surgery_for_diagnosis</code>); <code>external_cause.&lt;country slot&gt;</code> is a weighted list of secondary external-cause codes recorded as <code>clinical_diagnosis.external_cause_code</code> and emitted as one more encounter-diagnosis Condition (<code>external_cause_code</code>). A country without a list records none: JP lists none because the external-cause chapter is not recorded as a diagnosis in Japanese claims practice (not verified against a primary source). Every code is registered like any other (§8); <code>tests/unit/codes/test_diagnosis_code_coverage.py</code> covers the external-cause codes per country.</p>
 <p>A lab-list entry (<code>labs</code>, <code>add_labs</code>, <code>additional_labs</code>, and the <code>test</code> of a medication-monitoring entry) is an internal order name. It resolves in two steps:</p>
 <ol>
 <li><code>observation/reference_data/order_routing.yaml</code> routes the names that are not one lab test. A vital sign or a history item places no order. An imaging study is ordered as imaging under the given study name. A named group (e.g. <code>DIC_panel</code>) is ordered as its component labs.</li>
@@ -3485,7 +3485,7 @@
 </tr>
 <tr>
 <td><code>map_diagnosis_code(code, country, sex)</code></td>
-<td>internal diagnosis base code → the country's ICD code (<code>code_mapping_diagnosis.yaml</code>; sex-conditional leaves), the code itself when unmapped. Every diagnosis coding in the output — <code>Condition.code</code>, <code>Encounter.reasonCode</code>, <code>Procedure.reasonCode</code> — goes through it (Issue #3010). JP output uses WHO ICD-10 (MHLW 2013) only: an ICD-10-CM-only code the simulator generates has a JP entry folding it to its WHO code, checked against the MHLW 基本分類表 code by code, and <code>tests/unit/test_diagnosis_code_coverage.py</code> fails when an emittable code's JP target is not in <code>icd-10.yaml</code></td>
+<td>internal diagnosis base code → the country's ICD code (<code>code_mapping_diagnosis.yaml</code>; sex-conditional leaves), the code itself when unmapped. Every diagnosis coding in the output — <code>Condition.code</code>, <code>Encounter.reasonCode</code>, <code>Procedure.reasonCode</code> — goes through it (Issue #3010). JP output uses WHO ICD-10 (MHLW 2013) only: an ICD-10-CM-only code the simulator generates has a JP entry folding it to its WHO code, checked against the MHLW 基本分類表 code by code, and <code>tests/unit/codes/test_diagnosis_code_coverage.py</code> fails when an emittable code's JP target is not in <code>icd-10.yaml</code></td>
 </tr>
 <tr>
 <td><code>vocab_display(vocab, slug, lang, *, fallback)</code></td>
@@ -3802,15 +3802,15 @@
 <tbody>
 <tr>
 <td>Functions and files named here exist; deviations name an issue</td>
-<td><code>tests/unit/test_code_mapping_spec_2342.py</code></td>
+<td><code>tests/unit/docs/test_code_mapping_spec_2342.py</code></td>
 </tr>
 <tr>
 <td>URIs and code data only through <code>clinosim.codes</code></td>
-<td><code>tests/unit/codes/test_codes_lint_guard_2266.py</code>, <code>tests/unit/test_system_uri_coverage.py</code>, <code>tests/unit/test_hl7_uri_registry_2349.py</code>, <code>tests/unit/test_registry_uris_2265.py</code></td>
+<td><code>tests/unit/codes/test_codes_lint_guard_2266.py</code>, <code>tests/unit/codes/test_system_uri_coverage.py</code>, <code>tests/unit/codes/test_hl7_uri_registry_2349.py</code>, <code>tests/unit/codes/test_registry_uris_2265.py</code></td>
 </tr>
 <tr>
 <td>Canonical URIs match the profiles' fixedUri</td>
-<td><code>tests/unit/test_registry_uri_pin.py</code></td>
+<td><code>tests/unit/codes/test_registry_uri_pin.py</code></td>
 </tr>
 <tr>
 <td>Registry displays match the authority</td>
@@ -3830,7 +3830,7 @@
 </tr>
 <tr>
 <td>Dual slot for English-only systems</td>
-<td><code>tests/unit/test_dual_slot_2276.py</code></td>
+<td><code>tests/unit/codes/test_dual_slot_2276.py</code></td>
 </tr>
 <tr>
 <td>One selection API and fallback order</td>
@@ -3858,11 +3858,11 @@
 </tr>
 <tr>
 <td>No Japanese in non-JP output, no Japanese literals in Python</td>
-<td><code>tests/unit/test_no_japanese_fallback_2273.py</code>, <code>tests/unit/test_no_japanese_literals_2277.py</code>, <code>tests/unit/test_narrative_literals_2400.py</code>, <code>tests/unit/test_module_literals_2406.py</code>, <code>tests/unit/test_simulator_literals_2405.py</code>, <code>tests/unit/output/test_fhir_lib_literals_2402.py</code>, <code>tests/unit/output/test_fhir_lab_condition_literals_2403.py</code>, <code>tests/unit/output/test_fhir_emitter_literals_2404.py</code></td>
+<td><code>tests/unit/modules/document/test_no_japanese_fallback_2273.py</code>, <code>tests/unit/repo/test_no_japanese_literals_2277.py</code>, <code>tests/unit/modules/document/test_narrative_literals_2400.py</code>, <code>tests/unit/repo/test_module_literals_2406.py</code>, <code>tests/unit/repo/test_simulator_literals_2405.py</code>, <code>tests/unit/output/test_fhir_lib_literals_2402.py</code>, <code>tests/unit/output/test_fhir_lab_condition_literals_2403.py</code>, <code>tests/unit/output/test_fhir_emitter_literals_2404.py</code></td>
 </tr>
 <tr>
 <td>A third country is not treated as the US</td>
-<td><code>tests/unit/test_third_country_fallbacks_2203.py</code></td>
+<td><code>tests/unit/modules/population/test_third_country_fallbacks_2203.py</code></td>
 </tr>
 <tr>
 <td><code>CodeSystem</code> / <code>LocalizedTable</code> operations not overridden; every display-table entry has English</td>
@@ -3870,7 +3870,7 @@
 </tr>
 <tr>
 <td>Every data YAML has a <code>metadata.kind</code> that belongs where it lives; data YAML is parsed by <code>clinosim.datafiles</code> (configuration files excepted)</td>
-<td><code>tests/unit/test_data_yaml_conventions_2465.py</code></td>
+<td><code>tests/unit/repo/test_data_yaml_conventions_2465.py</code></td>
 </tr>
 <tr>
 <td>Every lab a protocol orders has a code or is a panel (§3.9)</td>

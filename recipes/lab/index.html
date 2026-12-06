@@ -2549,7 +2549,7 @@
 <td>5</td>
 <td><code>clinosim/locale/us/code_mapping_lab.yaml</code>, <code>clinosim/locale/jp/code_mapping_lab.yaml</code></td>
 <td><code>Zinc: "5763-8"</code> and <code>Zinc: "3I030"</code> (the internal lab name is the key everywhere else)</td>
-<td>JP row without row 3: <code>tests/unit/test_jp_lab_codes_2261.py::test_every_mapped_jp_lab_resolves_and_has_a_jlac10_display</code> and <code>tests/unit/test_codes_jlac10.py::TestJLAC10Integrity::test_every_mapped_code_exists</code>; the US row alone failed nothing</td>
+<td>JP row without row 3: <code>tests/unit/codes/test_jp_lab_codes_2261.py::test_every_mapped_jp_lab_resolves_and_has_a_jlac10_display</code> and <code>tests/unit/codes/test_codes_jlac10.py::TestJLAC10Integrity::test_every_mapped_code_exists</code>; the US row alone failed nothing</td>
 </tr>
 <tr>
 <td>6</td>
@@ -2581,7 +2581,7 @@
 <li>Run the check below.</li>
 </ol>
 <h2 id="check">Check<a class="headerlink" href="#check" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>pytest<span class="w"> </span>tests/unit/codes<span class="w"> </span>tests/unit/test_codes_jlac10.py<span class="w"> </span>tests/unit/test_jp_lab_codes_2261.py<span class="w"> </span>tests/unit/locale<span class="w"> </span>tests/unit/test_lab_constants_yaml_2302.py
+<div class="highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>pytest<span class="w"> </span>tests/unit/codes<span class="w"> </span>tests/unit/codes/test_codes_jlac10.py<span class="w"> </span>tests/unit/codes/test_jp_lab_codes_2261.py<span class="w"> </span>tests/unit/locale<span class="w"> </span>tests/unit/modules/observation/test_lab_constants_yaml_2302.py
 </span></code></pre></div>
 <p>In the generated FHIR: the Observation has the LOINC code (US) and the JLAC10 plus LOINC codes (JP), a <code>valueQuantity</code> in UCUM, a <code>referenceRange</code> and a sensible interpretation. The full unit suite (<code>pytest tests/unit tests/modules tests/simulator</code>) passed on the example with all eight rows in place.</p>
 <h2 id="when-the-value-follows-the-patient">When the value follows the patient<a class="headerlink" href="#when-the-value-follows-the-patient" title="Permanent link">&para;</a></h2>

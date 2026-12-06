@@ -4314,7 +4314,7 @@ literals. <strong>Adopt the pattern: define at the writer-side module
 <p>Contract-test pattern: <code>assert clinical_axis.CONSTANT is mb_builder.CONSTANT</code>
 (pinning identical object identity and matching import path).
 Precedent
-<code>tests/unit/test_clinical_axis_per_organism.py:test_hai_event_id_system_canonical_constant_shared</code>.</p>
+<code>tests/unit/audit/test_clinical_axis_per_organism.py:test_hai_event_id_system_canonical_constant_shared</code>.</p>
 <h3 id="data-only-modules-variant">Data-only modules (variant)<a class="headerlink" href="#data-only-modules-variant" title="Permanent link">&para;</a></h3>
 <p>A module variant that carries <strong>only reference data + a loader</strong> —
 with no generation / assignment logic — like <code>modules/sdoh/</code>, is
@@ -4384,7 +4384,7 @@ may stay empty); mass re-export is not required, because it turns
 lazy imports that avoid import cycles into eager ones. A name or a
 submodule that starts with <code>_</code> is private to its module. External
 code (outside this repository) uses <code>clinosim.api</code> only — it is the
-one stable surface (<code>tests/unit/test_public_api_surface.py</code>).</p>
+one stable surface (<code>tests/unit/api/test_public_api_surface.py</code>).</p>
 <p>Only the private-name rule is enforced: <code>python -m
 tests.unit.module_boundaries</code> fails when a package imports a
 <code>_</code>-prefixed module or name of another package (rule 3 of
@@ -4902,7 +4902,7 @@ similarly, and have consumers import it.</p>
   (CM-grained codes fold into WHO parents via
   <code>locale/jp/code_mapping_diagnosis.yaml</code>). After addition, always run:</li>
 </ul>
-<div class="highlight"><pre><span></span><code><span id="__span-22-1"><a id="__codelineno-22-1" name="__codelineno-22-1" href="#__codelineno-22-1"></a>pytest<span class="w"> </span>tests/unit/test_diagnosis_code_coverage.py
+<div class="highlight"><pre><span></span><code><span id="__span-22-1"><a id="__codelineno-22-1" name="__codelineno-22-1" href="#__codelineno-22-1"></a>pytest<span class="w"> </span>tests/unit/codes/test_diagnosis_code_coverage.py
 </span></code></pre></div>
 <blockquote>
 <p>RxNorm, YJ, CPT and K codes have their own tests under <code>tests/unit/codes/</code>:
@@ -4939,7 +4939,7 @@ mapping → <code>codes/data/cvx.yaml</code> chain resolves.</p>
 <li><strong>Code coverage:</strong> cross-check the new / changed codes against
    an authoritative source → register in
    <code>codes/data/&lt;system&gt;.yaml</code> (<code>en</code> required) or <code>code_mapping_*</code>
-   → run <code>pytest tests/unit/test_diagnosis_code_coverage.py</code>.</li>
+   → run <code>pytest tests/unit/codes/test_diagnosis_code_coverage.py</code>.</li>
 <li><strong>Update the README / types</strong> (when API / data structures
    change). Confirm downstream impact via the README's dependency
    graph.</li>
@@ -5051,7 +5051,7 @@ pass structural / narrative CIF separation is
 <ol>
 <li>
 <p><strong>Diagnose</strong> via unit test:
-   <div class="highlight"><pre><span></span><code><span id="__span-26-1"><a id="__codelineno-26-1" name="__codelineno-26-1" href="#__codelineno-26-1"></a>pytest<span class="w"> </span>tests/unit/test_document_author_selection.py<span class="w"> </span>-xvs
+   <div class="highlight"><pre><span></span><code><span id="__span-26-1"><a id="__codelineno-26-1" name="__codelineno-26-1" href="#__codelineno-26-1"></a>pytest<span class="w"> </span>tests/unit/modules/document/test_document_author_selection.py<span class="w"> </span>-xvs
 </span><span id="__span-26-2"><a id="__codelineno-26-2" name="__codelineno-26-2" href="#__codelineno-26-2"></a><span class="c1"># Verify _pick_document_author(spec, encounter) returns correct id</span>
 </span></code></pre></div></p>
 </li>

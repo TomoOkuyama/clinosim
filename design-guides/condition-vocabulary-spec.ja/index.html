@@ -2601,7 +2601,7 @@
 <tr>
 <td>疾患プロトコルの外の語彙で、所有モジュールが評価する名前は <code>NAMED_CONDITIONS</code> の項目 (<code>NamedCondition(name, owner, kind, used_in)</code>) である。所有者の読み込み時の検査は、許可する名前を <code>named_conditions(used_in)</code> で読み、自前の名前の集合を持たない。所有者の評価関数は登録された名前をちょうど生成する。</td>
 <td><code>clinosim/modules/clinical_course/predicates.py</code> (<code>NAMED_CONDITIONS</code>、<code>named_conditions</code>、<code>DEVICE_PLACEMENT</code>、<code>ROS_CONTRADICTION</code>)、<code>clinosim/modules/device/engine.py::INDICATION_TOKENS</code>、<code>clinosim/modules/document/reference_data_loaders.py::HpiPertinentNegative</code></td>
-<td><code>tests/unit/modules/clinical_course/test_condition_vocabulary_4490.py::test_device_load_check_reads_the_registry</code>、<code>::test_device_evaluator_produces_exactly_the_registered_names</code>、<code>::test_ros_load_check_reads_the_registry</code>、<code>tests/unit/test_ros_contradictions_3391.py</code></td>
+<td><code>tests/unit/modules/clinical_course/test_condition_vocabulary_4490.py::test_device_load_check_reads_the_registry</code>、<code>::test_device_evaluator_produces_exactly_the_registered_names</code>、<code>::test_ros_load_check_reads_the_registry</code>、<code>tests/unit/modules/document/test_ros_contradictions_3391.py</code></td>
 </tr>
 <tr>
 <td>条件は式ではなく名前である。書かれた名前は単語としての <code>and</code>・<code>or</code>・<code>not</code> を含まず、どのレジストリもそれを解決しない。</td>

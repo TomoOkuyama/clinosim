@@ -2571,7 +2571,7 @@
 <tr>
 <td>6</td>
 <td><code>clinosim/modules/clinical_course/reference_data/course_time_scale.yaml</code></td>
-<td>The bounded ratio of the Japan target length of stay to the US one per severity, when the protocol has both (<code>tests/unit/test_course_time_scale_3931.py</code> fails when it differs)</td>
+<td>The bounded ratio of the Japan target length of stay to the US one per severity, when the protocol has both (<code>tests/unit/modules/clinical_course/test_course_time_scale_3931.py</code> fails when it differs)</td>
 </tr>
 <tr>
 <td>7</td>
@@ -2604,7 +2604,7 @@
 <li>A cohort check: the disease should show in <code>clinosim</code> outputs at the expected rate.</li>
 </ol>
 <h2 id="check">Check<a class="headerlink" href="#check" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>pytest<span class="w"> </span>tests/unit/modules/disease<span class="w"> </span>tests/unit/test_diagnosis_code_coverage.py<span class="w"> </span>tests/unit/test_course_time_scale_3931.py<span class="w"> </span>tests/unit/modules/clinical_course<span class="w"> </span>tests/unit/locale
+<div class="highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>pytest<span class="w"> </span>tests/unit/modules/disease<span class="w"> </span>tests/unit/codes/test_diagnosis_code_coverage.py<span class="w"> </span>tests/unit/modules/clinical_course/test_course_time_scale_3931.py<span class="w"> </span>tests/unit/modules/clinical_course<span class="w"> </span>tests/unit/locale
 </span></code></pre></div>
 <h2 id="sources-the-entry-must-cite">Sources the entry must cite<a class="headerlink" href="#sources-the-entry-must-cite" title="Permanent link">&para;</a></h2>
 <p>Incidence, length of stay, complication rates and drug regimens cite their study, registry or label in the YAML; a code cites the authoritative table. A constant found without a source is listed in the pull request, not changed.</p>

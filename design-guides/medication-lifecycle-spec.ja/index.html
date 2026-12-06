@@ -2607,22 +2607,22 @@
 <tr>
 <td>保留規則は入院時・投与時・退院時で一つの出所から読む(薬剤ごとの腎機能対応、バイタルの保留条件)。入院時、腎機能の薬剤一覧の薬(NSAID、アレンドロン酸、メトホルミン)は、普段のクレアチニンによる患者の eGFR またはクリアランスで添付文書の上限に該当すれば保留して記録する(Issue #4394、#4548、6 章)。CKD の診断コード、単位のない腎機能状態、静的な腎予備能では決めない。<code>reduce</code> の薬剤 (ACE 阻害薬、ARB、エノキサパリン) は在宅での用量のままオーダーし、指示目的に用量の変更を書かない (Issue #4307)。読んだ添付文書は初回量だけを調整しており、静的な腎予備能は何も決めない。</td>
 <td><code>modules/drug_safety/admission_holds.py</code>(<code>renal_medication_rules</code>, <code>renal_list_hold</code>)、<code>modules/drug_safety/vital_holds.py</code>(<code>mar_vital_hold_reason</code>)、<code>discharge_rx.py::renal_hold_drugs</code>。データ <code>modules/drug_safety/reference_data/renal_medication_rules.yaml</code>, <code>locale/shared/chronic_medications.yaml</code></td>
-<td><code>tests/unit/test_hold_rules_one_source_2296.py</code>, <code>tests/unit/test_medication_holds_acute_illness_1335.py</code>, <code>tests/unit/simulator/test_home_renal_reduce_4307.py</code></td>
+<td><code>tests/unit/modules/drug_safety/test_hold_rules_one_source_2296.py</code>, <code>tests/unit/modules/disease/test_medication_holds_acute_illness_1335.py</code>, <code>tests/unit/simulator/test_home_renal_reduce_4307.py</code></td>
 </tr>
 <tr>
 <td>疾患プロトコルの <code>medication_holds</code> は <code>applies_at_discharge: true</code> の項目だけ退院時にも適用する(既定は入院中のみ)。退院時の保留は、最終的な退院処方に含まれない薬剤についてだけ、退院日時で記録する。</td>
 <td><code>discharge_rx.py::build_discharge_rx</code>; データ <code>modules/disease/reference_data/*.yaml</code></td>
-<td><code>tests/unit/test_discharge_hold_final_rx_3441.py</code></td>
+<td><code>tests/unit/simulator/test_discharge_hold_final_rx_3441.py</code></td>
 </tr>
 <tr>
 <td>薬剤の判断はカタログ上の同一性で行い、名前の部分文字列では行わない。</td>
 <td><code>clinosim/codes/drugs.py</code>(コードマッピング仕様参照)</td>
-<td><code>tests/unit/test_has_drug_logic_2377.py</code></td>
+<td><code>tests/unit/modules/drug_safety/test_has_drug_logic_2377.py</code></td>
 </tr>
 <tr>
 <td>範囲で書かれたプロトコルの用量・詳細 (「25-100mg PO daily」「NS 80-125 mL/h」) は、プロトコルの読み込み時に一度だけ、範囲の単位ごとの規則で一つの用量に解決する。既定は下限の開始用量で、維持輸液の mL/h 速度だけは上限の速度とする。書かれた範囲は <code>titration_range</code> としてエントリに残るので、オーダー・処方・投与は一つの用量を述べる。乱数は引かない (Issue #3265)。</td>
 <td><code>modules/order/dose_range.py::resolve_dose_ranges</code>、<code>modules/order/dose_range.py::resolve_protocol_dose_ranges</code> (<code>modules/disease/protocol.py</code> から呼ぶ)。データは <code>modules/order/reference_data/dose_range_resolution.yaml</code></td>
-<td><code>tests/unit/test_dose_range_resolution_3265.py</code></td>
+<td><code>tests/unit/modules/order/test_dose_range_resolution_3265.py</code></td>
 </tr>
 <tr>
 <td>メロペネム(米国・日本)とピペラシリン・タゾバクタム(米国)は、Cockcroft-Gault のクレアチニンクリアランスに合わせて、指示ごとに最初の投与について一度だけ、指示時刻までに結果が出た直近のクレアチニン(なければ、オーダーを出す時点で患者の普段のクレアチニン。Issue #4179、下記)から用量を決める。指示の用量・頻度・意図の注記を書き換え、MAR は調整後の間隔と、初回の投与から調整後の指示名を保つ(投与記録とそれを読む経過記録・看護記録は、調整前の用法を書かない)ので、指示・投与・MedicationRequest が一致する。区分は添付文書のもの(メロペネム: 50 mL/min 超は変更なし、26-50 は 12 時間毎、10-25 は半量を 12 時間毎、10 未満は半量を 24 時間毎。ピペラシリン・タゾバクタム 4.5 g 6 時間毎: 20-40 は 3.375 g、20 未満は 2.25 g)。添付文書を確認していない抗菌薬・国は調整しない(日本のピペラシリン・タゾバクタムの添付文書にはクリアランス別の区分がない)。未成年は体重で用量を決める。米国のバンコマイシン静注は添付文書のクリアランス別用量表に従う(100・90・…・10 mL/min の 1 日量 mg を 24 時間毎に 1 回。表の行の間のクリアランスは上側の行、10 未満は 10 の行、100 超は変更なし。すでに表の用量以下の指示は増量しない)。初回投与は指示どおり 15 mg/kg のままで、表の用量は翌日から。経口バンコマイシンは調整せず、日本のバンコマイシンも調整しない(添付文書の用量補正の目安は図のみで数値を読めない)。プロトコルが発注するその他の静注抗菌薬は、添付文書のクリアランス区分に従う(Issue #3971): 米国のセファゾリン(11-34 は半量を 12 時間毎、10 以下は半量を 24 時間毎)、米国のアンピシリン・スルバクタム(15-29 は 12 時間毎、15 未満は 24 時間毎)、米国のレボフロキサシン 750 mg(20-49 は 750 mg を 48 時間毎、20 未満は 500 mg を 48 時間毎)と日本のレボフロキサシン 500 mg(20-49 は 250 mg を 1 日 1 回、20 未満は 250 mg を 2 日に 1 回)、米国のシプロフロキサシン静注 400 mg(30 未満は 24 時間毎)と日本(30-60 は 200 mg を 12 時間毎、30 未満は 200 mg を 24 時間毎)、米国のセフォタキシム 2 g(20 未満は半量)、米国のアズトレオナム 2 g(10-30 は半量、10 未満は 4 分の 1、指示の間隔のまま)、米国のイミペネム・シラスタチン 500 mg 6 時間毎(60-89 は 400 mg、30-59 は 300 mg、30 未満は 200 mg)。区分は用量を mg で示せ(<code>dose_mg</code>)、間隔は 48 時間にできる(指示の日とその後 2 日毎に投与)。添付文書が初回量を定める薬(セファゾリン、アズトレオナム、レボフロキサシン)は、初回投与を指示どおりとし、1 日複数回の区分では指示当日の以降の投与枠を区分の用量で投与し、1 日 1 回以上の間隔の区分では翌日から調整後の用法とする。区分が指示より投与回数を増やすことはなく、単回投与は調整しない。日本のセファゾリン・セフォタキシム・アズトレオナム・アンピシリン・スルバクタム・セフメタゾールと日本のゲンタマイシン(クリアランスでなく血清クレアチニンで調節)は調整しない(添付文書の 7・9.2 にクリアランス別の区分がなく、16.6 の薬物動態の表は用量の規則として使わない)。後で結果の出たクレアチニンは見直す (Issue #4316、下記)。</td>
@@ -2809,7 +2809,7 @@
 <tr>
 <td>日次ループが置いたオーダーの投与は、オーダーの頻度と患者状態(保留・拒否・頓用の契機)からループ内で作る。</td>
 <td><code>modules/order/mar.py::generate_mar</code>, <code>generate_prn_administrations</code>, <code>prn_category</code></td>
-<td><code>tests/unit/test_prn_from_state.py</code>, <code>tests/unit/test_prn_inhaler_cadence_1318.py</code></td>
+<td><code>tests/unit/modules/order/test_prn_from_state.py</code>, <code>tests/unit/modules/order/test_prn_inhaler_cadence_1318.py</code></td>
 </tr>
 <tr>
 <td>投与期間が明示された指示(<code>duration_days</code>、または用量文の「xN days」。「x5-7 days」は上限を採り、「x21 days, then ...」のようにその後も続く投与は期間を持たない)は、開始日(維持量は負荷量の翌日)からその日数だけ投与して終了する。<code>generate_mar</code> は期間後の投与を作らず、指示の終了は最後の投与になる。期間のない指示は退院まで続く。</td>
@@ -2929,7 +2929,7 @@
 <tr>
 <td>ループ外で置いたオーダー(VTE 予防 enricher、分娩バンドル)の投与は、乱数を引かない一組の補助関数で作る。投与時刻は日次の固定時刻で、看護師は安定ハッシュで選ぶ。投与時刻を自前で決める enricher(HAI の抗菌薬、新生児の出生入院時の予防投与)も、投与した看護師は同じ <code>stable_nurse</code> で名指す。蘇生 enricher (POST_RECORDS) もエピネフリンのオーダーと投与を置き、投与した看護師を同じ <code>stable_nurse</code> で名指す。</td>
 <td><code>modules/order/placed_order_mar.py</code>(<code>daily_times</code>, <code>stable_nurse</code>, <code>administrations_for</code>)、<code>modules/resuscitation/enricher.py</code></td>
-<td><code>tests/unit/modules/order/test_placed_order_mar_spec.py</code>, <code>tests/unit/test_hai_abx_giving_nurse_2823.py</code>, <code>tests/unit/modules/newborn/test_newborn_giving_nurse_2824.py</code></td>
+<td><code>tests/unit/modules/order/test_placed_order_mar_spec.py</code>, <code>tests/unit/modules/antibiotic/test_hai_abx_giving_nurse_2823.py</code>, <code>tests/unit/modules/newborn/test_newborn_giving_nurse_2824.py</code></td>
 </tr>
 <tr>
 <td>VTE 予防のレジメンは、国と腎機能に応じて一つのデータファイルから選ぶ。US はエノキサパリン 40 mg 皮下注 1 日 1 回、Cockcroft-Gault のクレアチニンクリアランス(オーダー時刻以前の直近のクレアチニン、その入院で記録された体重、入院時年齢)が 30 mL/min 未満の間は 30 mg 1 日 1 回(FDA Lovenox 添付文書 2.3、8.7)。JP は未分画ヘパリン 5,000 単位 皮下注 12 時間ごと(日本ではエノキサパリンの適応は整形外科・腹部手術に限られ、30 mL/min 未満は禁忌)。その後のクレアチニンが初めて閾値を下回ったら、その結果時刻でオーダーを中止し、減量した用量の新しいオーダー(<code>prior_order_id</code>)に置き換え、以後は退院まで減量のままとする(その後の値の揺れで増量に戻さない)。既知のクレアチニンクリアランスが 30 未満の間に標準用量の投与は行わない。</td>
@@ -3076,7 +3076,7 @@
 <tr>
 <td>1 薬剤につき有効なオーダーは一つ。同じ薬剤、または置き換える系統の薬剤(カルバペネム切替など)の新オーダーは、前のオーダーを中止する。前のオーダーは status stopped・終了時刻あり(後の中止マーカーが終了時刻を付けていても切替の時刻より後にはしない。Issue #4041)となり、以後の投与は無い。新オーダーは、置き換えたその薬剤の最も新しいオーダーを先行オーダーとして記録する(発注時に付けた先行オーダー、つまり用量変更はそのまま)。</td>
 <td><code>modules/order/supersede.py::supersede_orders</code>。規則は <code>modules/order/reference_data/medication_supersede.yaml</code></td>
-<td><code>tests/unit/test_supersede_medication_orders_2615.py</code>、<code>tests/invariants/</code> (コホート、夜間)</td>
+<td><code>tests/unit/modules/order/test_supersede_medication_orders_2615.py</code>、<code>tests/invariants/</code> (コホート、夜間)</td>
 </tr>
 <tr>
 <td>中止マーカー(<code>DISCONTINUE: &lt;薬剤&gt;</code>、id に <code>-STOP-</code>)は、どの経路が書いたものでも(病状経過の <code>stop:</code>、脳梗塞の抗血栓療法計画(抗凝固薬の開始までのアスピリン)、合併症(<code>-COMPHOLD-</code>))、その時刻で薬剤を止める。退院後に、マーカーより前に置かれたその薬剤の各オーダーを、そのオーダーより後の最初のマーカーの時刻で終え、それ以降に記録された投与を除く(日々の MAR は引き直さないので乱数は動かない)。その薬剤の後の新しいオーダーは自身の中止まで続き、単回投与と、中止の前に終わった投与期間の指定がある指示は自身の終了時刻を保つ(Issue #4015)。</td>
@@ -3091,7 +3091,7 @@
 <tr>
 <td>終わった入院の薬剤オーダーは退院(または死亡)時に閉じる。投与があれば completed、無ければ stopped とし、終了時刻を付ける(投与が無く、退院以後に開始する予定だったオーダーは代わりに取り消す。Issue #4095)。</td>
 <td><code>supersede.py::close_orders_at_discharge</code></td>
-<td><code>tests/unit/test_close_orders_at_discharge_2606.py</code></td>
+<td><code>tests/unit/modules/order/test_close_orders_at_discharge_2606.py</code></td>
 </tr>
 <tr>
 <td>複数回の投与が紐づく新生児予防投与の標準オーダー(JP のビタミン K、0 日目と 7 日目)は、入院中に投与した最後の投与時刻で終了する。オーダーの終了後に投与が記録されることはない。投与スケジュールと投与内容は変えず、乱数も引かない (Issue #4042)。</td>
@@ -3106,7 +3106,7 @@
 <tr>
 <td>同時に出た同一薬剤(または同じ class 切替規則の薬剤)の 2 つのオーダーのうち、記載された投与期間が前後に続くものは重複ではなく連続である (Issue #4095)。オーダーの記載された投与期間は、オーダー時刻(<code>administer_from</code> の方が遅ければその時刻)から、記載された終了(<code>administer_until</code>、Issue #4088)まで、それが無ければ記載された投与日数(開始日から <code>duration_days</code> 暦日。<code>generate_mar</code> が投与する期間。どちらも無ければ終わりは無い)の間とし、先の期間が後の期間の開始以前に終わるとき、どちらのオーダーも取り消さない(消化管出血の静注 PPI と、それと同時に出す経口への切り替え、Issue #3896)。同一薬剤の後のオーダーは先のオーダーを先行オーダーとして記録する(1 薬剤につき実行中のオーダーは一つ)。後のオーダーの記載された開始より前に入院が終わったときは、そのオーダーは退院時に取り消す(<code>close_orders_at_discharge</code>。この節の退院時の行)。同時に出て期間が重なるオーダー(終わりの無いオーダー、または他方の投与期間の中で始まるもの)はこれまでどおり重複である (Issue #2983)。 両者はオーダーを置くすべての POST_ENCOUNTER モジュールの後、一つの POST_ENCOUNTER enricher で動く。その後に POST_RECORDS の蘇生 enricher が置くオーダー (フルコードの死亡時のエピネフリン) は、この enricher の処理対象にならない。</td>
 <td><code>modules/order/supersede.py::supersede_orders</code> (<code>_stated_period</code>、<code>_in_sequence</code>)、<code>close_orders_at_discharge</code>, <code>supersede.py::enrich_supersede_orders</code></td>
-<td><code>tests/unit/modules/order/test_planned_oral_step_down_4095.py</code>, <code>tests/unit/test_supersede_medication_orders_2615.py</code></td>
+<td><code>tests/unit/modules/order/test_planned_oral_step_down_4095.py</code>, <code>tests/unit/modules/order/test_supersede_medication_orders_2615.py</code></td>
 </tr>
 <tr>
 <td>入院中にどのオーダーがまだ薬剤を投与しているかは、その入院のオーダーリストから一つの読み取り用 view で答える (Issue #4187)。リストの順に、発注済みの薬剤オーダーはその薬剤の投与経過を始めるか、実施中の投与経過に加わり(後のオーダーが投与するオーダーになる)、その薬剤の中止マーカー(<code>stop_marker.py</code> で読む)がその投与経過を終える。実施中の投与経過の無い薬剤の中止マーカーは何も終えない。二つの参照が同じ薬剤であるのは <code>same_drug</code> が成り立つとき(空でない <code>drug_key</code> が等しいとき)である。薬剤の実施中のオーダーは、どのマーカーにも終えられていない投与経過の最後のオーダーである。中止マーカーを考慮せず、その薬剤の発注済みオーダーがあるかは別の問いで、別の関数が答える。この view はオーダーを書かず、乱数も引かない。<code>TemporalStatePeriod</code> (AD-71) ではなく、入院をまたぐ患者単位の期間は引き続きそのパターンで表す。</td>
@@ -3213,12 +3213,12 @@
 <tr>
 <td>退院処方は、プロトコルの退院薬と継続する在宅薬から作り、腎機能で保留する薬剤を除く。 用量が空の <code>discharge_oral</code> エントリは <code>home_dose: resume</code> または <code>start_dose</code> を宣言する。患者に在宅の処方があればその用量・投与経路・頻度を引き継ぎ、なければ開始用量を使う (インスリンは <code>insulin_initiation.yaml</code> の体重に基づく基礎インスリン開始用量 <code>basal_insulin_start_dose</code>) (Issue #3461)。</td>
 <td><code>simulator/discharge_rx.py::build_discharge_rx</code>、<code>modules/order/insulin_initiation.py::basal_insulin_start_dose</code></td>
-<td><code>tests/unit/test_build_discharge_rx_continue_at_discharge.py</code>, <code>tests/unit/test_discharge_rx_drug_safety_1334.py</code>, <code>tests/unit/test_discharge_oral_route_integrity.py</code>, <code>tests/unit/test_discharge_resume_or_start_dose_3461.py</code></td>
+<td><code>tests/unit/modules/disease/test_build_discharge_rx_continue_at_discharge.py</code>, <code>tests/unit/simulator/test_discharge_rx_drug_safety_1334.py</code>, <code>tests/unit/modules/disease/test_discharge_oral_route_integrity.py</code>, <code>tests/unit/modules/disease/test_discharge_resume_or_start_dose_3461.py</code></td>
 </tr>
 <tr>
 <td>退院時・在宅薬の有効化・経年履歴は一つの規則リストで突き合わせる。リストの規則が名指す系統の 2 剤目は加えない(スタチン 1 剤、P2Y12 阻害薬 1 剤、抗凝固薬 1 剤、β遮断薬 1 剤 (Issue #3274)、ACE 阻害薬と ARB の併用なし、抗凝固薬と NSAID の併用なし(先後によらず抗凝固薬を残す、Issue #3923))。</td>
 <td><code>modules/drug_safety/engine.py::discharge_reconciliation_rules</code>。呼び出し元 <code>discharge_rx.py</code>, <code>modules/patient/activator.py</code>, <code>modules/longitudinal/engine.py</code></td>
-<td><code>tests/unit/test_discharge_reconciliation_2713.py</code></td>
+<td><code>tests/unit/modules/disease/test_discharge_reconciliation_2713.py</code></td>
 </tr>
 <tr>
 <td>分娩の退院処方は、母親の維持的な在宅薬も継続する (28 日分、用量・投与経路・頻度は構造化。アレルギーで禁忌の薬剤と、すでに処方した鎮痛薬との重複は除く) (Issue #3463)。</td>
@@ -3228,7 +3228,7 @@
 <tr>
 <td>妊婦用サプリメントの入力 (<code>chronic_medications.yaml</code> の Z34 エントリ) は、有効化の時点で妊娠が継続中か、<code>perinatal.yaml</code> の産後期間 <code>prenatal_supplement_postpartum_days</code> 以内の場合にだけ加える。過去の有効化から引き継いだサプリメントは、この期間を過ぎると外す (Issue #3503)。</td>
 <td><code>modules/patient/activator.py</code> (<code>_prenatal_supplement_window_active</code>)、<code>locale/shared/perinatal.yaml</code></td>
-<td><code>tests/unit/test_activator_prenatal_supplement_window_3503.py</code></td>
+<td><code>tests/unit/modules/patient/test_activator_prenatal_supplement_window_3503.py</code></td>
 </tr>
 <tr>
 <td>経口抗凝固薬があれば、退院時と在宅薬の有効化で、抗血小板 2 剤を抗凝固薬+クロピドグレルにし、アスピリンを短期にする。</td>
@@ -3238,12 +3238,12 @@
 <tr>
 <td>脳卒中プロトコルの <code>antithrombotic_plan</code> が、入院中と退院処方に一つの抗血栓療法を与える。経口抗凝固薬の適応がない患者はアスピリン(24-48 時間以内、負荷量のあと維持量)、軽症脳梗塞ではクロピドグレルを加える。適応のある患者(患者自身の慢性疾患リストにある心房細動。リストには集団モデルの心房細動と、<code>implied_chronic_prevalence.yaml</code> が脳卒中患者の一部に与える心房細動が入り、問題リスト・退院処方・ナラティブも同じリストを読む)は、抗凝固薬の開始日までアスピリン、その日からは抗凝固薬のみとし、退院処方は抗血小板薬なしで抗凝固薬を載せる。在宅で抗凝固薬を服用中の患者には何も加えない。出血性変化のあとは何も開始しない (実行中の薬は合併症がすでに保留している)。退院処方の抗血栓薬は維持量(負荷量の文言なし)。抗凝固薬は患者 ID とエンカウンター ID のハッシュで選び、入院中と退院時で同じ薬になる。</td>
 <td><code>simulator/antithrombotic_plan.py</code>(<code>steps_for_day</code>, <code>discharge_specs</code>)、<code>simulator/daily_loop.py::_apply_antithrombotic_plan</code>、<code>simulator/discharge_rx.py::build_discharge_rx</code>。データは <code>cerebral_infarction.yaml</code> の <code>drugs.antiplatelet</code> / <code>drugs.anticoagulation</code> / <code>antithrombotic_plan</code></td>
-<td><code>tests/unit/test_stroke_antithrombotic_plan_3277.py</code></td>
+<td><code>tests/unit/simulator/test_stroke_antithrombotic_plan_3277.py</code></td>
 </tr>
 <tr>
 <td>退院処方の有限の投与期間(1〜14 日)は在宅薬に引き継がない。0 や期間なしは無期限として引き継ぐ。</td>
 <td><code>simulator/helpers.py::is_finite_course</code>、<code>types/encounter.py::ACUTE_COURSE_MAX_DAYS</code></td>
-<td><code>tests/unit/test_finite_course_2757.py</code></td>
+<td><code>tests/unit/simulator/test_finite_course_2757.py</code></td>
 </tr>
 <tr>
 <td>脂質異常症の患者のスタチンは、LDL が国の閾値以上(US 2018 ACC/AHA: 190 mg/dL、臨床的 ASCVD があれば 70。JP 動脈硬化性疾患予防ガイドライン 2022: 患者のリスク区分の LDL 管理目標値。下のエゼチミブ追加と同じ)だった脂質パネルの次の処方更新の受診で 1 段階増量し、新しい用量で更新する。新しい処方はその薬の前の処方を置き換える。増量した用量は翌年以降のプロファイルでも保つ。スタチンの増量はこれだけで、経年履歴は未治療 LDL の潜在値でスタチンを切り替えない(<code>lipid_escalate_high_intensity_e78</code> は年ごとの抽選を残したまま rate 0 で廃止)。</td>
@@ -3258,7 +3258,7 @@
 <tr>
 <td>退院処方の状態(active / completed / stopped)、終了日、置き換えた処方は、その患者の全記録とスナップショットにわたって一度だけ計算する。計算はバンドル作成の前に行う。</td>
 <td><code>modules/order/prescription_supersede.py::prescription_closures</code>、<code>BundleContext.rx_closures</code> で渡す</td>
-<td><code>tests/unit/test_prescription_renewal_2610.py</code></td>
+<td><code>tests/unit/modules/order/test_prescription_renewal_2610.py</code></td>
 </tr>
 <tr>
 <td>疾患プロトコルの退院時保留(<code>applies_at_discharge: true</code> の <code>medication_holds</code>)は、退院処方のすべての項目の出どころに適用し、患者の在宅薬も含む(Issue #4221)。保留対象の在宅薬は継続せず、他の規則(腎機能閾値、AKI の経過)が保留しない場合も、プロトコルの理由で退院時保留として記録する。プロトコルは退院時の再開を定めない。脳内出血の後は在宅の抗凝固薬と抗血小板薬を処方に載せない(2022 AHA/ASA ICH ガイドライン 9.1.3: 心房細動の抗凝固は「≈7 to 8 weeks after ICH」、抗血小板薬の再開時期は「has not been systematically studied」)。急性腎障害の後は、最終クレアチニンが AKI の定義を満たさなくなっていても、メトホルミン・NSAID・ACE 阻害薬・ARB の保留を適用する。乱数は引かない。</td>
@@ -3400,7 +3400,7 @@
 <tr>
 <td>JP: YJ 製品コードは、オーダーの投与経路区分で薬剤カタログ(経路区分ごとの <code>codes.yj</code>)から選ぶ。その経路の製品が無い薬剤は eCS のコードなしスライスにする。</td>
 <td><code>codes/drugs.py::jp_drug_code</code>, <code>jp_drug_code_table</code></td>
-<td><code>tests/unit/test_jp_drug_codes_2347.py</code></td>
+<td><code>tests/unit/codes/test_jp_drug_codes_2347.py</code></td>
 </tr>
 <tr>
 <td>US: RxNorm の臨床薬(SCD)は、薬剤・投与経路区分・用量で選ぶ(用量 = 一つの規格の 1〜4 単位)。成分コードをその後に続ける。用量に合う製品が一つに決まらなければ SCD は付けない。</td>

@@ -2564,12 +2564,12 @@
 <tr>
 <td>A generator is created only by <code>determinism.default_rng(seed)</code>. It is a proxy over numpy's PCG64. It draws <code>normal</code> / <code>standard_normal</code> / <code>beta</code> / <code>exponential</code> with bit-reproducible algorithms (<code>mpmath</code> at fixed precision) and delegates every other method (<code>random</code>, <code>integers</code>, <code>choice</code>, ...) to numpy, whose integer arithmetic is already identical everywhere.</td>
 <td><code>clinosim/determinism.py</code> (<code>default_rng</code>, <code>normal</code>, <code>beta</code>, <code>exponential</code>)</td>
-<td><code>tests/unit/test_rng_through_determinism_2529.py</code> (no <code>np.random.default_rng</code> outside <code>determinism.py</code>), <code>tests/unit/test_determinism.py</code></td>
+<td><code>tests/unit/core/test_rng_through_determinism_2529.py</code> (no <code>np.random.default_rng</code> outside <code>determinism.py</code>), <code>tests/unit/core/test_determinism.py</code></td>
 </tr>
 <tr>
 <td>Python's <code>random</code> module is not imported on the generation path.</td>
 <td>—</td>
-<td><code>tests/unit/test_determinism_spec_guards.py::test_no_stdlib_random</code></td>
+<td><code>tests/unit/docs/test_determinism_spec_guards.py::test_no_stdlib_random</code></td>
 </tr>
 <tr>
 <td>A probability vector read from YAML goes through <code>normalize_probabilities(p, fallback="raise")</code> before <code>rng.choice(p=...)</code>.</td>
@@ -2579,7 +2579,7 @@
 <tr>
 <td>A choice that needs no stream (a stable "random-looking" pick of a nurse, a side, a time) uses a hash, not a generator. These helpers draw nothing, so adding them never shifts a stream.</td>
 <td><code>determinism.sha_quantile</code> / <code>sha_bernoulli</code> / <code>sha_normal</code> / <code>sha_weighted_choice</code> / <code>sha_index</code>; <code>seeding.rendezvous_pick</code> / <code>id_hashes</code>; <code>seeding.morse_fall_history_unit</code></td>
-<td><code>tests/unit/test_hash_draws_use_determinism_2837.py</code> (no inline <code>sha256</code> → <code>int.from_bytes</code> draw outside <code>determinism.py</code> / <code>seeding.py</code>, ratchet list; <code>sha_index</code> / <code>sha_quantile</code> formulas), <code>tests/unit/test_mar_hash_draws_2815.py</code> (<code>sha_*</code> draws), <code>tests/unit/simulator/test_ed_slot_stable_pick_2357.py</code> (<code>rendezvous_pick</code>), <code>tests/unit/test_morse_items_2692.py</code> (<code>morse_fall_history_unit</code>)</td>
+<td><code>tests/unit/core/test_hash_draws_use_determinism_2837.py</code> (no inline <code>sha256</code> → <code>int.from_bytes</code> draw outside <code>determinism.py</code> / <code>seeding.py</code>, ratchet list; <code>sha_index</code> / <code>sha_quantile</code> formulas), <code>tests/unit/modules/order/test_mar_hash_draws_2815.py</code> (<code>sha_*</code> draws), <code>tests/unit/simulator/test_ed_slot_stable_pick_2357.py</code> (<code>rendezvous_pick</code>), <code>tests/unit/modules/observation/test_morse_items_2692.py</code> (<code>morse_fall_history_unit</code>)</td>
 </tr>
 </tbody>
 </table>
@@ -2596,22 +2596,22 @@
 <tr>
 <td>A module's stream is <code>derive_sub_seed(master_seed, ENRICHER_SEED_OFFSETS[&lt;module&gt;], &lt;entity key&gt;)</code>. The offset is registered once, as a two-letter ASCII mnemonic of the module name stored as a 16-bit value (<code>"IM"</code> → <code>0x494D</code>, below <code>0x10000</code>), unique across modules. <code>identity</code> and <code>microbiology</code> keep their grandfathered decimal values.</td>
 <td><code>seeding.derive_sub_seed</code>, <code>seeding.ENRICHER_SEED_OFFSETS</code></td>
-<td><code>tests/unit/test_enricher_seed_offsets.py</code> (unique, 16-bit, grandfathered values), <code>tests/unit/test_seeding.py</code> (<code>derive_sub_seed</code> formula pinned)</td>
+<td><code>tests/unit/core/test_enricher_seed_offsets.py</code> (unique, 16-bit, grandfathered values), <code>tests/unit/core/test_seeding.py</code> (<code>derive_sub_seed</code> formula pinned)</td>
 </tr>
 <tr>
 <td>A simulation phase's stream is <code>derive_phase_rng(master_seed, PHASE_&lt;name&gt;, key)</code>. The phase salts are registered in <code>_PHASE_OFFSETS</code>.</td>
 <td><code>seeding.derive_phase_rng</code>, <code>PHASE_LIFE_EVENT</code> / <code>PHASE_INPATIENT_SIM</code> / <code>PHASE_READMISSION</code> / <code>PHASE_OUTPATIENT_CAL</code> / <code>PHASE_ED_VISIT</code></td>
-<td><code>tests/unit/test_seeding.py</code></td>
+<td><code>tests/unit/core/test_seeding.py</code></td>
 </tr>
 <tr>
 <td>A recurring per-entity stream has a named seed function, so every caller derives it the same way.</td>
 <td><code>seeding.py</code>: <code>panel_specimen_seed</code> (lab panel), <code>individual_lab_seed</code> (lab order), <code>chronic_medication_seed</code>, <code>discharge_prescription_seed</code>, <code>ambulatory_visit_length_seed</code>, <code>issue939_procedure_seed</code>, <code>chronic_augment_sex_seed</code>, <code>chronic_isolated_seed</code>, <code>longitudinal_event_seed</code>, <code>perinatal_delivery_seed</code>, <code>chemotherapy_regimen_seed</code>, <code>daily_output_seed</code>, <code>text_seed</code>, <code>radiation_therapy_seed</code>, <code>avpu_day_seed</code>, <code>newborn_seed</code>, <code>pregnancy_outcome_seed</code>, <code>newborn_conditions_seed</code>, <code>enumeration_case_seed</code>, <code>identity_person_seed</code></td>
-<td><code>tests/unit/test_seeding.py</code> (formula pinned for <code>panel_specimen_seed</code>), <code>tests/unit/test_rng_through_determinism_2529.py</code> (<code>text_seed</code> formula pinned); the other named seeds are exercised only by their callers' tests (§8)</td>
+<td><code>tests/unit/core/test_seeding.py</code> (formula pinned for <code>panel_specimen_seed</code>), <code>tests/unit/core/test_rng_through_determinism_2529.py</code> (<code>text_seed</code> formula pinned); the other named seeds are exercised only by their callers' tests (§8)</td>
 </tr>
 <tr>
 <td>A seed is computed with <code>hashlib.sha256</code>, never with <code>hash()</code> (salted per process by <code>PYTHONHASHSEED</code>).</td>
 <td><code>seeding.derive_sub_seed</code>, <code>seeding.text_seed</code></td>
-<td><code>tests/unit/test_determinism_spec_guards.py::test_no_builtin_hash_call</code></td>
+<td><code>tests/unit/docs/test_determinism_spec_guards.py::test_no_builtin_hash_call</code></td>
 </tr>
 <tr>
 <td>A complication action kind's randomness (a handler of <code>clinical_course.complication_handlers</code>) comes from a generator seeded by <code>complication_action_seed(kind, encounter_id, day, complication)</code>, the <code>text_seed</code> of <code>complication-action:{kind}:{encounter_id}:{day}:{complication}</code>: the salt names the kind, so a new kind adds no entry to <code>seeding.py</code>, and no handler draws from the stay's RNG (AD-72). The antibiotic and treatment steps keep <code>complication_antibiotic_seed</code> and <code>complication_treatment_seed</code>.</td>
@@ -2641,12 +2641,12 @@
 <tr>
 <td>Generation reads no wall clock. Simulated times come from <code>--start</code> / <code>--end</code> and the events. A dataclass default for a required time is the sentinel <code>_UNSET_DATETIME</code> (1970-01-01), never <code>datetime.now()</code>.</td>
 <td><code>clinosim/types/clinical.py</code>, <code>clinosim/types/encounter.py</code> (<code>_UNSET_DATETIME</code>)</td>
-<td><code>tests/unit/test_wallclock_sentinel_defaults.py</code>, <code>tests/unit/test_fhir_bundle_no_wallclock.py</code></td>
+<td><code>tests/unit/types/test_wallclock_sentinel_defaults.py</code>, <code>tests/unit/output/test_fhir_bundle_no_wallclock.py</code></td>
 </tr>
 <tr>
 <td>The wall clock is read only for run metadata: the Bulk Data manifest <code>transactionTime</code>, <code>_generator_metadata.json</code>, the CIF metadata <code>generation_timestamp</code>, the narrative version's <code>generated_at</code>, CLI defaults (<code>--end</code> defaults to yesterday) and reports. These values are not part of the byte-diff.</td>
 <td>the files allowed in the guard</td>
-<td><code>tests/unit/test_determinism_spec_guards.py::test_wall_clock_only_in_run_metadata</code></td>
+<td><code>tests/unit/docs/test_determinism_spec_guards.py::test_wall_clock_only_in_run_metadata</code></td>
 </tr>
 </tbody>
 </table>
@@ -2654,7 +2654,7 @@
 <ul>
 <li><code>bash scripts/reproduce.sh</code> reproduces a run and compares sha256 of every output file.</li>
 <li>A change that should be output-neutral shows a CIF and FHIR byte-diff of 0 against master built from the same base commit (US and JP).</li>
-<li>A refactoring is shown with <code>scripts/refactor-diff.sh &lt;base&gt; &lt;head&gt;</code>, which adds the forced-scenario corpus (<code>tests/refactor_corpus/</code>) to the US and JP cohorts and prints how often each moved path fired (<code>docs/development/testing.md</code>). The fired counters (<code>clinosim/fired_counters.py</code> <code>count</code>) draw nothing and are written into neither CIF nor FHIR, so a counter call is always RNG-neutral; guard: <code>tests/unit/test_fired_counters_3976.py</code>. <code>ForcedScenario.force_complications</code> is read by <code>run_forced</code> only, never by a population run (<code>tests/unit/simulator/test_forced_complications_3976.py</code>).</li>
+<li>A refactoring is shown with <code>scripts/refactor-diff.sh &lt;base&gt; &lt;head&gt;</code>, which adds the forced-scenario corpus (<code>tests/refactor_corpus/</code>) to the US and JP cohorts and prints how often each moved path fired (<code>docs/development/testing.md</code>). The fired counters (<code>clinosim/fired_counters.py</code> <code>count</code>) draw nothing and are written into neither CIF nor FHIR, so a counter call is always RNG-neutral; guard: <code>tests/unit/core/test_fired_counters_3976.py</code>. <code>ForcedScenario.force_complications</code> is read by <code>run_forced</code> only, never by a population run (<code>tests/unit/simulator/test_forced_complications_3976.py</code>).</li>
 <li>A change that alters outcomes compares cohorts from the same base commit. The PR lists the changed paths (e.g. <code>orders[].result</code>, <code>microbiology</code>) and the number of patients that differ, so an unexpected stream shift is visible.</li>
 </ul>
 <h2 id="7-iteration-order-and-caches">7. Iteration order and caches<a class="headerlink" href="#7-iteration-order-and-caches" title="Permanent link">&para;</a></h2>
@@ -2675,10 +2675,10 @@
 <tbody>
 <tr>
 <td>Three inline hash draws predate the <code>sha_*</code> helpers and keep their own formulas, because switching would change existing output: <code>modules/output/fhir_r4/labs/anthropometrics.py</code>, <code>modules/document/narrative/_narrative_utils.py</code>, <code>modules/population/_demographics.py</code>. Two more ratchet entries (<code>modules/imaging/engine.py</code>, <code>modules/encounter/engine.py</code>) build identifiers from a hash and draw nothing.</td>
-<td><code>_RATCHET</code> in <code>tests/unit/test_hash_draws_use_determinism_2837.py</code> (shrink-only)</td>
+<td><code>_RATCHET</code> in <code>tests/unit/core/test_hash_draws_use_determinism_2837.py</code> (shrink-only)</td>
 </tr>
 <tr>
-<td><code>normalize_probabilities(p, fallback="raise")</code> on every YAML-sourced vector (§2) has no complete guard. <code>tests/unit/test_fallback_raise_callsites.py</code> covers ten known call sites; a new call site is checked in review.</td>
+<td><code>normalize_probabilities(p, fallback="raise")</code> on every YAML-sourced vector (§2) has no complete guard. <code>tests/unit/modules/population/test_fallback_raise_callsites.py</code> covers ten known call sites; a new call site is checked in review.</td>
 <td>review</td>
 </tr>
 <tr>

@@ -2545,37 +2545,37 @@
 <tr>
 <td>Every encounter kind takes true lab values from one function, with the patient's sex, age, diabetes and dyslipidemia (value sets), longitudinal HbA1c of the year and the scenario + medication flags: inpatient daily loop, ED, outpatient, unknown condition, medication monitoring.</td>
 <td><code>observation/true_labs.py::patient_true_labs</code> (over <code>physiology/engine.py::derive_lab_values</code>)</td>
-<td><code>tests/unit/test_lab_spec_guards.py::test_true_lab_values_only_through_patient_true_labs</code>, <code>tests/unit/modules/monitoring/test_monitoring_true_labs_2735.py</code></td>
+<td><code>tests/unit/docs/test_lab_spec_guards.py::test_true_lab_values_only_through_patient_true_labs</code>, <code>tests/unit/modules/monitoring/test_monitoring_true_labs_2735.py</code></td>
 </tr>
 <tr>
 <td>An analyte physiology does not model falls back to its reference normal (<code>baseline_normals</code>).</td>
 <td><code>observation/engine.py::BASELINE_LAB_NORMALS</code></td>
-<td><code>tests/unit/test_phosphate_magnesium_co2_2687.py</code></td>
+<td><code>tests/unit/modules/observation/test_phosphate_magnesium_co2_2687.py</code></td>
 </tr>
 <tr>
 <td>Whether a patient is on warfarin is decided once and drives the INR value, its flag and its therapeutic range.</td>
 <td><code>observation/engine.py</code> (<code>medications_in_effect</code>, <code>therapeutic_range</code>), <code>physiology/engine.py::medication_flags_from_context</code></td>
-<td><code>tests/unit/test_warfarin_status_2293.py</code></td>
+<td><code>tests/unit/codes/test_warfarin_status_2293.py</code></td>
 </tr>
 <tr>
 <td>Troponin I without an acute coronary syndrome stays normal for a healthy adult (the age-reduced reserve alone does not lift it); chronic elevation comes from heart failure, CKD stage 4-5 and very old age, and only the ACS flag gives MI-level values.</td>
 <td><code>physiology/engine.py::_add_cardiac_labs</code>, <code>physiology/_lab_derivation_thresholds.py</code> (<code>TROPONIN_*</code>)</td>
-<td><code>tests/unit/test_troponin_chronic_calibration_2903.py</code>, <code>tests/unit/test_blood_markers.py</code></td>
+<td><code>tests/unit/modules/physiology/test_troponin_chronic_calibration_2903.py</code>, <code>tests/unit/modules/physiology/test_blood_markers.py</code></td>
 </tr>
 <tr>
 <td>A child (under 18) is judged against the interval for their age, read from one table: the CIF flag, the FHIR referenceRange and its text, and the true value (creatinine, Hb / Hct, WBC and ALP centre on the interval for the age). Vital signs of a child use the age-band ranges of the same table for referenceRange, interpretation and text, and baseline vitals centre on the age-band median. A child's generated respiratory rate may rise to the age-band ceiling of the same table (<code>physiological_max</code>: 80 /min under 1 year, 60 to 5 years, 50 to 11 years) instead of the adult 45. NEWS2 is not scored under 16.</td>
 <td><code>observation/pediatric_ranges.py</code>, <code>observation/reference_data/pediatric_reference_ranges.yaml</code>, <code>physiology/engine.py::pediatric_lab_scale</code>, <code>physiology/engine.py::rr_clamp_max</code></td>
-<td><code>tests/unit/test_pediatric_reference_ranges_2872.py</code>, <code>tests/unit/test_rr_clamp_by_age_2926.py</code></td>
+<td><code>tests/unit/modules/observation/test_pediatric_reference_ranges_2872.py</code>, <code>tests/unit/modules/physiology/test_rr_clamp_by_age_2926.py</code></td>
 </tr>
 <tr>
 <td>A statin lowers the untreated LDL by its intensity (2018 ACC/AHA Table 3: low &lt; 30 %, moderate 30-49 %, high ≥ 50 %), at a fixed per-patient position in the range (SHA-256 quantile of the patient id, no RNG draw); TC falls by the same mg/dL. The intensity comes from the statin and its dose, the same table in both countries. An active ezetimibe (detected by drug class) removes a further fraction of the LDL left: 20-26 % on a statin (IMPROVE-IT), 16-21 % alone (Pandor 2009 meta-analysis), at the same per-patient position. The health checkup's LDL uses the same reduction for the same patient and medications.</td>
 <td><code>physiology/statin_response.py</code> (<code>statin_ldl_reduction</code>, <code>ldl_reduction</code>, <code>statin_treated_ldl</code>) via <code>physiology/engine.py::medication_flags_from_context</code> (<code>ldl_reduction</code>) and <code>lipid_panel</code>, and <code>health_checkup/engine.py::_derive_checkup_values</code>; data <code>physiology/reference_data/statin_ldl_response.yaml</code> (<code>ldl_reduction</code>, <code>add_on</code>)</td>
-<td><code>tests/unit/modules/test_statin_ldl_response_2917.py</code>, <code>tests/unit/modules/test_ezetimibe_ldl_response_2947.py</code>, <code>tests/unit/test_checkup_statin_response_2928.py</code></td>
+<td><code>tests/unit/modules/test_statin_ldl_response_2917.py</code>, <code>tests/unit/modules/test_ezetimibe_ldl_response_2947.py</code>, <code>tests/unit/modules/health_checkup/test_checkup_statin_response_2928.py</code></td>
 </tr>
 <tr>
 <td>The health checkup's true LDL is the patient's lipid state (sex, diabetes, dyslipidemia, statin and ezetimibe reduction) through the same lipid panel as encounter labs, so the checkup and clinic LDL of one patient differ only by measurement noise; the checkup adds its own noise and clamps.</td>
 <td><code>physiology/engine.py</code> (<code>lipid_panel</code>, <code>patient_lipid_panel</code>), <code>health_checkup/engine.py::_derive_checkup_values</code></td>
-<td><code>tests/unit/test_checkup_ldl_lipid_state_2941.py</code></td>
+<td><code>tests/unit/modules/health_checkup/test_checkup_ldl_lipid_state_2941.py</code></td>
 </tr>
 <tr>
 <td>A stop marker that ends a drug's course (the course view, <code>order/medication_course.py::medication_courses_in_time_order</code>) ends its effect on lab values after the drug's washout, not at the stop: the drug stays in the in-effect list from the stop day until <code>washout_days</code> days later and then leaves it (its home medication entry too, until a new course of it begins), and its effect falls linearly from full on the stop day to none at the end of the washout, so the INR returns toward the patient's baseline over the washout. Warfarin: 5 days (FDA label, "the anticoagulant effects of warfarin sodium may persist for about 2 to 5 days" after discontinuation; the JP package insert states no duration). A drug without a washout keeps its effect after a stop. The simulator and the FHIR reference range read the same decision.</td>
@@ -2647,7 +2647,7 @@
 <tr>
 <td>Every boundary resolves a test name through the canonical lab name and the alias table: the simulator, FHIR ServiceRequest / Observation, the hospital-course extractor, health checkups, benchmarks.</td>
 <td><code>observation/engine.py::canonical_lab_name</code>, <code>observation/reference_data/lab_aliases.yaml</code></td>
-<td><code>tests/unit/test_lab_identity_2299.py</code>, <code>tests/unit/test_checkup_canonical_labs_2300.py</code></td>
+<td><code>tests/unit/modules/observation/test_lab_identity_2299.py</code>, <code>tests/unit/modules/health_checkup/test_checkup_canonical_labs_2300.py</code></td>
 </tr>
 <tr>
 <td>A dyslipidemia patient on a statin has the whole lipid panel (TC, LDL, HDL, TG), never a single analyte, at the renewal visit: at the first monitoring visit, 4 weeks or more after a statin change, else about 6-monthly (2018 ACC/AHA: 4-12 weeks after a change, then every 3-12 months).</td>
@@ -2657,7 +2657,7 @@
 <tr>
 <td>Panels are defined once, and ordering groups tests into panels and stand-alone tests through one classifier.</td>
 <td><code>observation/reference_data/lab_panels.yaml</code>, <code>order/panel_grouping.py::classify_lab_specs</code></td>
-<td><code>tests/unit/test_lab_bounds_panels_2332.py</code>, <code>tests/unit/test_lab_panel_registry.py</code></td>
+<td><code>tests/unit/modules/observation/test_lab_bounds_panels_2332.py</code>, <code>tests/unit/modules/observation/test_lab_panel_registry.py</code></td>
 </tr>
 </tbody>
 </table>
@@ -2674,12 +2674,12 @@
 <tr>
 <td>A culture result comes from a culture order: one result per draw of the stay's culture orders, and a profile culture that no protocol order placed is ordered at admission. FHIR links each culture result to its order(s) through one matcher.</td>
 <td><code>observation/microbiology.py</code> (<code>culture_draws</code>, <code>culture_results</code>), <code>fhir_r4/labs/microbiology.py::culture_orders_for</code></td>
-<td><code>tests/unit/test_cultures_from_orders_2640.py</code></td>
+<td><code>tests/unit/modules/observation/test_cultures_from_orders_2640.py</code></td>
 </tr>
 <tr>
 <td>A lab ServiceRequest is completed by its result (a DiagnosticReport or a culture), and revoked when its stay ends without one.</td>
 <td><code>fhir_r4/labs/service_request.py</code></td>
-<td><code>tests/unit/test_lab_orders_resulted_or_cancelled_2661.py::test_an_unresulted_order_of_a_discharged_stay_is_revoked</code>, <code>tests/unit/output/test_fhir_microbiology_links_2585.py::test_the_orders_a_culture_reports_are_completed_and_the_others_are_not</code>, <code>tests/integration/test_servicerequest_snapshot.py</code></td>
+<td><code>tests/unit/output/test_lab_orders_resulted_or_cancelled_2661.py::test_an_unresulted_order_of_a_discharged_stay_is_revoked</code>, <code>tests/unit/output/test_fhir_microbiology_links_2585.py::test_the_orders_a_culture_reports_are_completed_and_the_others_are_not</code>, <code>tests/integration/test_servicerequest_snapshot.py</code></td>
 </tr>
 <tr>
 <td>A type-and-screen order is resulted by the blood group and antibody screen it reports; its DiagnosticReport names the hospital Organization as performer and is effective at the order (collection) and issued at the result time drawn by the inpatient lab turnaround model.</td>
@@ -2694,7 +2694,7 @@
 <tr>
 <td>An inpatient serial draw takes its biological noise from <code>serial_biological_cv</code> where the analyte has an entry (CRP: 0.11, against the 0.423 within-subject CV of unselected subjects, which as independent noise on every draw swung a constant CRP more than three-fold between consecutive draws in 13% of pairs); the course of the stay comes from the physiological state. Both noise draws are taken either way, so the random stream is unchanged, and other analytes are unchanged (Issue #3870).</td>
 <td><code>observation/engine.py::apply_realistic_variability</code> (<code>serial=</code>), <code>observation/reference_data/lab_constants.yaml</code> (<code>serial_biological_cv</code>), <code>simulator/lab_pipeline.py</code></td>
-<td><code>tests/unit/test_crp_serial_variability_3870.py</code></td>
+<td><code>tests/unit/modules/observation/test_crp_serial_variability_3870.py</code></td>
 </tr>
 <tr>
 <td>One analyte is ordered once per draw: a protocol list that names a panel and also one of its analytes (BMP and K) orders the analyte once, a daily once-a-day chronic monitoring test and a complication monitoring test are not placed when the morning draw already holds the analyte (a panel order counts as its components), and a panel that overlaps another panel (ABG and BMP both hold HCO3) is a different specimen and is kept. A monitoring test that several conditions name is ordered once per time, and a scheduled slot (qid / tid) at the time of a draw that already holds the analyte is not ordered (Issue #4040). Scheduled repeats at other times (qid / tid monitoring), hemolysis redraws and stat add-ons are other draws and are not collapsed. Each placed order is resulted with its own noise, so a second order of one draw would give a disagreeing value of one specimen. No random draw is added or skipped (Issue #3869).</td>
@@ -2709,7 +2709,7 @@
 <tr>
 <td>Inpatient lab turnaround is the hospital-state delay model bounded by the lab's <code>delay_limits</code> in the hospital YAML (<code>max_load_factor</code> and <code>max_delay_min</code> for stat and routine), so routine results are not pushed to the generic ceiling; a resource without <code>delay_limits</code> (imaging) keeps the generic caps (Issue #3287).</td>
 <td><code>modules/facility/hospital_state.py</code> (<code>calculate_delay</code>); data <code>config/hospital_small.yaml</code>, <code>config/hospital_large.yaml</code>, <code>config/hospital_operations.yaml</code></td>
-<td><code>tests/unit/test_lab_turnaround_3287.py</code></td>
+<td><code>tests/unit/modules/facility/test_lab_turnaround_3287.py</code></td>
 </tr>
 <tr>
 <td>A lab panel DiagnosticReport reports the results of one Encounter: panel members are grouped by panel, day and the Encounter of the order (the ED bridge when the order's time lies in the ED window of a via-ED admission, else the stay), through the same ED-window predicate that routes the resources, so <code>result</code>, <code>basedOn</code>, <code>encounter</code> and <code>effective[x]</code> of a report agree (Issue #3958).</td>
@@ -2746,7 +2746,7 @@
 <tr>
 <td>Eval's physiological-range bounds for the units clinosim emits are the generator's <code>physiologic_limits</code>, mapped to LOINC through the US lab code mapping. <code>lab-plausibility-bounds.yaml</code> adds only other unit spellings, for third-party cohorts.</td>
 <td><code>eval/axes/clinical.py::_lab_bounds_from_yaml</code>, <code>observation/reference_data/lab_constants.yaml</code></td>
-<td><code>tests/unit/test_lab_bounds_panels_2332.py</code></td>
+<td><code>tests/unit/modules/observation/test_lab_bounds_panels_2332.py</code></td>
 </tr>
 </tbody>
 </table>

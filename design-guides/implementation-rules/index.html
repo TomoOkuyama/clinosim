@@ -2988,7 +2988,7 @@ in data</strong>. This is the governing rule above every other rule on this page
 <li>A change that adds hard-coded country, age or sex data is rejected in
   review; when you touch code that already has some, move it to YAML in the
   same PR if small, otherwise file an Issue.</li>
-<li>A ratchet test (<code>tests/unit/test_code_data_separation_3137.py</code>) holds the
+<li>A ratchet test (<code>tests/unit/repo/test_code_data_separation_3137.py</code>) holds the
   total of country / language branches and of numeric literals in comparisons
   at its stored total: a rise fails, a fall passes without a baseline edit, and
   a move or rename of a file is not a raise. Do not edit the baseline in a
@@ -3136,7 +3136,7 @@ path built into a <code>reference_data</code> directory:</p>
 builders imported by <code>clinosim/modules/output/fhir_r4/builder.py</code> or by an
 <code>audit.py</code>; and <code>clinosim/modules/_shared.py</code> (its own <code>_</code>-prefixed names
 stay private).</p>
-<p>A ratchet test (<code>tests/unit/test_module_boundaries.py</code>, counter
+<p>A ratchet test (<code>tests/unit/repo/test_module_boundaries.py</code>, counter
 <code>tests/unit/module_boundaries.py</code>) holds each rule's total at the stored total
 in <code>tests/unit/module_boundaries_baseline.json</code>. It counts one finding per
 imported name (relative imports resolved to absolute names) and one per path
@@ -3167,7 +3167,7 @@ the logic to the owning module, or read the data through the owner's accessor).<
   never an inline <code>hashlib.sha256</code> formula.</li>
 <li><strong><code>datetime.now()</code> / <code>date.today()</code> do not appear on the
   generation path.</strong> The files allowed to read a clock are pinned
-  in <code>tests/unit/test_determinism_spec_guards.py</code>; adding more is
+  in <code>tests/unit/docs/test_determinism_spec_guards.py</code>; adding more is
   forbidden. A narrative's <code>generated_at</code> is the document's own
   time (<code>NarrativePass._document_timestamp</code>).</li>
 <li><strong>The return value of an <code>@lru_cache</code>d loader is a shared
@@ -3291,7 +3291,7 @@ do not redefine.</strong></p>
   (3) <strong>C3</strong>: acute diseases author <code>course_archetypes</code> +
   <code>complications</code> (the fallback is tuned for infection and is
   clinically incoherent for trauma / cardiology). Regression
-  guard: <code>tests/unit/test_completeness_invariants.py</code>.</li>
+  guard: <code>tests/unit/output/test_completeness_invariants.py</code>.</li>
 </ul>
 <h2 id="6-codes--locale--multilingual">6. codes / locale / multilingual<a class="headerlink" href="#6-codes--locale--multilingual" title="Permanent link">&para;</a></h2>
 <p><strong>Binding spec:</strong> <a href="../code-mapping-and-localization-spec/"><code>code-mapping-and-localization-spec.md</code></a> defines the YAML formats, the resolution functions, localization and the fallback rules. Every code-related change follows it; the bullets below are a summary.</p>
@@ -3302,7 +3302,7 @@ do not redefine.</strong></p>
   WHO browser before registering.</li>
 <li>When adding a diagnosis code, follow the "Diagnosis code
   coverage" procedure (<code>AGENTS.md</code>) and confirm
-  <code>pytest tests/unit/test_diagnosis_code_coverage.py</code> is green.</li>
+  <code>pytest tests/unit/codes/test_diagnosis_code_coverage.py</code> is green.</li>
 <li><strong>JP output: every display / text / name is Japanese; US output:
   zero Japanese characters.</strong> (The known exception is
   <code>KNOWN_JA_ONLY_FALLBACK_SECTIONS</code>; do not widen it on your own.)

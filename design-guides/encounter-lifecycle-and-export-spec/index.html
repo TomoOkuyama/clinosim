@@ -2553,7 +2553,7 @@
 <tr>
 <td>Every encounter simulator (ED, inpatient, outpatient, perinatal, unknown condition) builds its <code>ClinicalDiagnosis</code> through <code>encounter_diagnosis</code>, and links orders that have no encounter through <code>attach_orders</code>. A visit whose route is fixed by its kind (ED, outpatient, perinatal) sets admit source, disposition, priority and the admitting / discharging physician through <code>finalize_encounter</code>; an admission (inpatient, unknown condition) derives them from its admission route and discharge decision.</td>
 <td><code>simulator/encounter_setup.py</code> (<code>attach_orders</code>, <code>finalize_encounter</code>, <code>encounter_diagnosis</code>)</td>
-<td><code>tests/unit/test_encounter_setup.py</code>, <code>tests/unit/test_encounter_export_spec_guards.py</code> (<code>…builds_its_diagnosis_through_encounter_setup</code>, <code>…links_its_orders_through_encounter_setup</code>, <code>…clinical_diagnosis_is_constructed_only_in_encounter_setup</code>)</td>
+<td><code>tests/unit/simulator/test_encounter_setup.py</code>, <code>tests/unit/docs/test_encounter_export_spec_guards.py</code> (<code>…builds_its_diagnosis_through_encounter_setup</code>, <code>…links_its_orders_through_encounter_setup</code>, <code>…clinical_diagnosis_is_constructed_only_in_encounter_setup</code>)</td>
 </tr>
 <tr>
 <td>A procedure performed in an encounter lies inside its period. A clinic visit lasts until its last procedure ends (<code>extend_visit_to_procedures</code>); an admission holds its procedures between admission and discharge, and an ED visit places its procedures on its own workflow (arrival procedures with the triage vitals and IV access before the first IV drug order, fracture care after the imaging read) inside its stay (<code>fit_procedures_in_stay</code>).</td>
@@ -2563,7 +2563,7 @@
 <tr>
 <td>An order is never dated before the start of its encounter (the ED arrival for a stay admitted through the ED). A placement time drawn as an anchor plus a normal offset is held at the window start after the draw, so the random stream does not change; <code>encounter.timing.place_in_window</code> enforces it at generation, at the ED lab, imaging and treatment orders and at the admission work-up orders (Issue #3957).</td>
 <td><code>modules/encounter/timing.py::place_in_window</code></td>
-<td><code>tests/unit/test_orders_not_before_encounter_start_3957.py</code></td>
+<td><code>tests/unit/modules/order/test_orders_not_before_encounter_start_3957.py</code></td>
 </tr>
 <tr>
 <td>The simulation advances month by month in one loop: year boundary (population advance, healthcare calendar), monthly life events, ED slots (a slot that falls inside an inpatient stay is dropped, not deferred), then dispatch of the month's queued events in date order.</td>
@@ -2578,7 +2578,7 @@
 <tr>
 <td>A person's death is recorded once, through one method; the earliest recorded death wins (an in-hospital death replaces a later pre-sampled community death). A deceased inpatient or emergency record whose code status is the full-code tier gets one CPR procedure ending at the death time and the epinephrine given during it (a POST_RECORDS enricher, order 55, after <code>code_status</code>); a record that is not for resuscitation gets none (Issue #3483).</td>
 <td><code>types/population.py::PersonRecord.record_death</code>, <code>modules/resuscitation/enricher.py::enrich_resuscitation</code></td>
-<td><code>tests/unit/test_death_record_2166.py</code>, <code>tests/unit/modules/resuscitation/test_resuscitation_3483.py</code></td>
+<td><code>tests/unit/modules/population/test_death_record_2166.py</code>, <code>tests/unit/modules/resuscitation/test_resuscitation_3483.py</code></td>
 </tr>
 <tr>
 <td>An inpatient day ends with one discharge decision. An early release (from the first release day, for a protocol with state-based discharge) needs no named discharge criterion blocking release and the state-based gate met; at the stay ceiling the patient is kept one more day while the gate's own state check (autonomic symptoms unsafe for home, up to the maximum stay) or any criterion keeps them. The criteria are <code>DISCHARGE_CRITERIA</code>, one entry per reason, each function in its owner module: ventilation or NIV (blocks; keeps without a bound), vasoactive support (blocks; keeps up to the maximum stay plus <code>max_extension_days</code>), an uncontrolled ventricular rate (blocks; keeps up to the maximum stay), unresolved AKI, fever, metabolic findings or recent dialysis (blocks; keeps up to the sampled stay plus the fever or the kidney cap). Criteria read only the values the loop passes (<code>DischargeInputs</code>), change no state and draw nothing; the list is evaluated in order and the findings criterion, whose cap counts a fired counter, is last. A new reason is a new entry, not a branch in the loop (Issue #4142).</td>
@@ -2625,7 +2625,7 @@
 <tr>
 <td>Coverage status is derived from its period and the snapshot.</td>
 <td><code>fhir_r4/demographics/patient.py::_derive_coverage_status</code></td>
-<td><code>tests/unit/test_fhir_coverage.py</code>, <code>tests/unit/output/test_fhir_coverage_after_death_1278.py</code></td>
+<td><code>tests/unit/output/test_fhir_coverage.py</code>, <code>tests/unit/output/test_fhir_coverage_after_death_1278.py</code></td>
 </tr>
 <tr>
 <td>Take-home prescription state is computed across the patient's records before the bundles are built.</td>
@@ -2665,7 +2665,7 @@
 <tr>
 <td>A record lists the home medications current at its own encounter, never a drug the patient first started later (Issue #4577). The per-year profiles of a person share one <code>PatientProfile</code>, whose <code>current_medications</code> the simulation keeps replacing (a discharge prescription, a statin titration, the yearly profile), and the records are written after the forward loop; so the CIF writer writes as each record's <code>patient.current_medications</code> the list its encounter began with (<code>medications_of_record</code>: the record's <code>home_medications_at_admission</code>, else the patient's list as of the start of the record's first encounter, <code>medications_on</code>), not the shared list at the end of the run. The post-records medication-monitoring enricher reads the same list, so a monitoring lab names only a drug the patient takes at that encounter. The simulator's live list is not changed. Draws nothing.</td>
 <td><code>modules/patient/medication_timeline.py</code> (<code>medications_of_record</code>, <code>with_medications</code>); <code>modules/output/cif_writer.py::cif_record_dict</code>; <code>modules/monitoring/enricher.py::_inject_for_record</code></td>
-<td><code>tests/unit/test_record_medications_as_of_4577.py</code></td>
+<td><code>tests/unit/modules/patient/test_record_medications_as_of_4577.py</code></td>
 </tr>
 </tbody>
 </table>
@@ -2682,12 +2682,12 @@
 <tr>
 <td>Every resource of the facility bundle and of every patient bundle is finished by one function, in a fixed order: JP Core / JP-CLINS or US Core profiles, JP observation categories, display stripping on English-only systems, eCS dosage fields, Observation identifiers, reference-range extension scrub, companion Specimen, ... The passes are called nowhere else in the builder.</td>
 <td><code>fhir_r4/builder.py::_finalize_resource</code></td>
-<td><code>tests/unit/test_encounter_export_spec_guards.py::test_finishing_passes_run_only_in_finalize_resource</code></td>
+<td><code>tests/unit/docs/test_encounter_export_spec_guards.py::test_finishing_passes_run_only_in_finalize_resource</code></td>
 </tr>
 <tr>
 <td>Every Condition resource starts from one skeleton: identifier, JP Core profile and JP eCS diagnosis type on JP output, statuses, category, code, subject.</td>
 <td><code>fhir_r4/conditions/conditions.py::_condition_skeleton</code></td>
-<td><code>tests/unit/test_encounter_export_spec_guards.py::test_condition_resources_start_from_the_skeleton</code></td>
+<td><code>tests/unit/docs/test_encounter_export_spec_guards.py::test_condition_resources_start_from_the_skeleton</code></td>
 </tr>
 <tr>
 <td>A vital-sign Observation lies inside the Encounter it references: the per-field time offsets of a set (temperature +30 s, respiratory rate +60 s, SpO2 +5 s) never carry an Observation past the end of that Encounter (the end of the ED window for the ED bridge, the discharge time otherwise), and never move it earlier than the set itself (Issue #3959).</td>
@@ -2697,27 +2697,27 @@
 <tr>
 <td>A FHIR resource id is a hash of a structural key built from stable facts of the item it names, never from the item's position among other items: a change that adds or removes another item must not rename it nor break the references to it. A lab Observation hashes its order's <code>order_id</code> (<code>lab_observation_id</code>; the writer, the DiagnosticReport result and the ClinicalImpression finding read it through that one helper; Issue #4301). A vital-sign, blood-pressure panel, consciousness, oxygen, pain, NEWS2 and GCS Observation hashes <code>{encounter id or patient id}-{measurement time as YYYYMMDDTHHMMSS}-{field}</code> (<code>vital_sign_structural_key</code>); two sets of one encounter stamped with the same time are told apart by their <code>data_source</code> (when not <code>manual</code>) and then by their rank among the sets identical in encounter, time and source (<code>vital_set_occurrences</code>), not by their list position. The position is used only where an item has no stable field: a vital-sign set without a timestamp, a lab order without an <code>order_id</code> (synthetic fixtures only), and the families of the gap table in section 7. The key is kept on the resource as an <code>identifier</code> (Issue #4347).</td>
 <td><code>fhir_r4/labs/diagnostic_report.py::lab_observation_id</code>, <code>fhir_r4/lib/ids.py</code> (<code>vital_sign_structural_key</code>, <code>vital_set_occurrences</code>)</td>
-<td><code>tests/unit/test_encounter_export_spec_guards.py::test_observation_ids_are_never_built_from_list_position</code>, <code>tests/unit/output/test_vital_observation_stable_id_4347.py</code>, <code>tests/unit/output/test_lab_observation_stable_id_4301.py</code></td>
+<td><code>tests/unit/docs/test_encounter_export_spec_guards.py::test_observation_ids_are_never_built_from_list_position</code>, <code>tests/unit/output/test_vital_observation_stable_id_4347.py</code>, <code>tests/unit/output/test_lab_observation_stable_id_4301.py</code></td>
 </tr>
 <tr>
 <td>A Braden, Morse, Barthel, fluid intake, urine output and fluid output Observation hashes <code>{encounter id or patient id}-{record date as YYYYMMDD}-{measure}</code> (<code>dated_record_structural_key</code>); two records of one list dated the same day are told apart by their rank among the records identical in encounter and date (<code>dated_record_occurrences</code>), not by their list position, and the key is kept on the resource as an <code>identifier</code> (Issue #4389).</td>
 <td><code>fhir_r4/lib/ids.py</code> (<code>dated_record_structural_key</code>, <code>dated_record_occurrences</code>), <code>fhir_r4/procedures/nursing.py</code></td>
-<td><code>tests/unit/test_encounter_export_spec_guards.py::test_observation_ids_are_never_built_from_list_position</code>, <code>tests/unit/output/test_nursing_observation_stable_id_4389.py</code></td>
+<td><code>tests/unit/docs/test_encounter_export_spec_guards.py::test_observation_ids_are_never_built_from_list_position</code>, <code>tests/unit/output/test_nursing_observation_stable_id_4389.py</code></td>
 </tr>
 <tr>
 <td>A MedicationAdministration hashes <code>{encounter id or patient id}-{order_id}-{scheduled time as YYYYMMDDTHHMMSS}</code> (<code>medication_administration_structural_key</code>); administrations identical in order and scheduled time are told apart by their rank among those twins (<code>medication_administration_occurrences</code>), not by their list position, so adding, dropping or reordering another administration does not rename it. The position is used only for an administration without an order id or a scheduled time (synthetic fixtures). The key is kept on the resource as an <code>identifier</code> (Issue #4390).</td>
 <td><code>fhir_r4/lib/ids.py</code> (<code>medication_administration_structural_key</code>, <code>medication_administration_occurrences</code>), <code>fhir_r4/lib/inline_bb.py::_bb_medication_admins</code></td>
-<td><code>tests/unit/test_encounter_export_spec_guards.py::test_medication_administration_ids_are_never_built_from_list_position</code>, <code>tests/unit/output/test_medication_administration_stable_id_4390.py</code></td>
+<td><code>tests/unit/docs/test_encounter_export_spec_guards.py::test_medication_administration_ids_are_never_built_from_list_position</code>, <code>tests/unit/output/test_medication_administration_stable_id_4390.py</code></td>
 </tr>
 <tr>
 <td>An Immunization hashes <code>{patient id}-{vaccine code}-{occurrence date as YYYYMMDD}</code> (<code>immunization_structural_key</code>); a microbiology culture hashes <code>{encounter id}-{specimen}-{collection time as YYYYMMDDTHHMMSS}</code> (<code>culture_structural_key</code>), and the culture Specimen, organism Observation and DiagnosticReport use that key, a susceptibility Observation the culture key plus its antibiotic code (<code>susceptibility_structural_key</code>). Items identical in those facts are told apart by their rank among the twins (<code>immunization_occurrences</code>, <code>culture_occurrences</code>, <code>susceptibility_occurrences</code>), not by list position, so adding, dropping or reordering another item does not rename them. The position is used only for an item lacking the facts (synthetic fixtures). The key is kept on the resource as an <code>identifier</code> (Issue #4391).</td>
 <td><code>fhir_r4/lib/ids.py</code> (<code>immunization_structural_key</code>, <code>culture_structural_key</code>, <code>susceptibility_structural_key</code> and the <code>*_occurrences</code> ranks), <code>fhir_r4/procedures/immunization.py::_bb_immunizations</code>, <code>fhir_r4/labs/microbiology.py::_bb_microbiology</code></td>
-<td><code>tests/unit/test_encounter_export_spec_guards.py::test_immunization_and_culture_ids_are_never_built_from_list_position</code>, <code>tests/unit/output/test_immunization_culture_stable_id_4391.py</code></td>
+<td><code>tests/unit/docs/test_encounter_export_spec_guards.py::test_immunization_and_culture_ids_are_never_built_from_list_position</code>, <code>tests/unit/output/test_immunization_culture_stable_id_4391.py</code></td>
 </tr>
 <tr>
 <td>The same rule holds for the panel ServiceRequest, the CIF-procedure fallback id and the chronic problem-list Condition (Issue #4392). A panel ServiceRequest hashes <code>{encounter id}-{panel key}-{hash of the sorted member order ids}</code> (<code>_order_to_sr_structural_key</code>; <code>build_panel_counter</code> lists each panel's members). A CIF procedure without a <code>procedure_id</code> hashes <code>{encounter id or patient id}-{procedure code (else type)}-{start time as YYYYMMDDTHHMMSS}</code>, and the second and later procedures identical in these get <code>-n{rank}</code> (<code>procedure_structural_key</code>, <code>procedure_occurrences</code>); the list index is used only by a procedure with neither code nor start time (synthetic fixtures). A chronic problem-list Condition hashes <code>chronic-{patient id}-{ICD code}</code>, with <code>-n{rank}</code> among entries of the same code (<code>chronic_condition_key</code>, <code>chronic_condition_ids</code>), and every reference to it (<code>Encounter.diagnosis</code>, <code>Procedure.reasonReference</code>, the primary-diagnosis resolver) reads the id through <code>chronic_condition_ids</code>. The keys are kept as <code>identifier</code> entries.</td>
 <td><code>fhir_r4/labs/service_request.py::_order_to_sr_structural_key</code>, <code>fhir_r4/procedures/procedures.py::procedure_structural_key</code>, <code>fhir_r4/conditions/primary_ref.py::chronic_condition_ids</code></td>
-<td><code>tests/unit/test_encounter_export_spec_guards.py::test_panel_procedure_and_problem_list_ids_are_never_built_from_list_position</code>, <code>tests/unit/output/test_panel_procedure_problem_stable_id_4392.py</code></td>
+<td><code>tests/unit/docs/test_encounter_export_spec_guards.py::test_panel_procedure_and_problem_list_ids_are_never_built_from_list_position</code>, <code>tests/unit/output/test_panel_procedure_problem_stable_id_4392.py</code></td>
 </tr>
 </tbody>
 </table>
@@ -2734,7 +2734,7 @@
 <tr>
 <td>Eval and audit read an exported cohort through one NDJSON reader.</td>
 <td><code>audit/types.py::Cohort</code></td>
-<td><code>tests/unit/test_audit_cohort_reader_2518.py</code></td>
+<td><code>tests/unit/audit/test_audit_cohort_reader_2518.py</code></td>
 </tr>
 </tbody>
 </table>

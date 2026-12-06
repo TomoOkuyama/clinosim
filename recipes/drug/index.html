@@ -2536,7 +2536,7 @@
 <td>1</td>
 <td><code>clinosim/codes/data/drugs.yaml</code></td>
 <td>The entry: <code>names.en</code> and <code>names.ja</code>, <code>codes.rxnorm</code>, <code>codes.yj</code> per route class (<code>oral</code>, <code>injection</code>, ...), <code>classes</code> (every class the drug belongs to: rules match by class), <code>aliases</code>, <code>default_interval_hours</code>, <code>default_route</code>. The schema is the header of the file</td>
-<td>An entry with an RxCUI and nothing else: <code>tests/unit/codes/test_rxnorm_codes_name_their_drug.py::test_every_rxcui_is_current_and_names_its_drug</code> ("missing from the RxNav snapshot") and <code>tests/unit/test_drugs_catalog_1792.py::test_every_rxnorm_pointer_resolves_against_rxnorm_yaml</code></td>
+<td>An entry with an RxCUI and nothing else: <code>tests/unit/codes/test_rxnorm_codes_name_their_drug.py::test_every_rxcui_is_current_and_names_its_drug</code> ("missing from the RxNav snapshot") and <code>tests/unit/codes/test_drugs_catalog_1792.py::test_every_rxnorm_pointer_resolves_against_rxnorm_yaml</code></td>
 </tr>
 <tr>
 <td>2</td>
@@ -2570,7 +2570,7 @@
 </tr>
 <tr>
 <td>7</td>
-<td><code>tests/unit/test_codes_yj_hot7_split.py</code> (JP only)</td>
+<td><code>tests/unit/codes/test_codes_yj_hot7_split.py</code> (JP only)</td>
 <td>The pinned total of YJ codes (its docstring lists each earlier change)</td>
 <td><code>TestFileSeparation::test_split_preserves_total_count</code></td>
 </tr>
@@ -2590,7 +2590,7 @@
 </ul>
 <p>A drug without a YJ code is not an error: a JP order of it is emitted in the JP-CLINS eCS <code>nocoded</code> slice.</p>
 <h2 id="use-it">Use it<a class="headerlink" href="#use-it" title="Permanent link">&para;</a></h2>
-<p>Name the drug through <code>drug_id</code>: in a disease protocol (<code>drugs.first_line</code>, <code>post_op</code>, <code>discharge_oral</code>, ...), in <code>clinosim/modules/prophylaxis/reference_data/prophylaxis_rules.yaml</code>, or in a rule file of <code>clinosim/modules/drug_safety/reference_data/</code>. A misspelt id (<code>fondaparinx</code> in the <code>hip_fracture</code> protocol of the example) loads without an error and is caught by <code>tests/unit/test_catalog_referential_integrity_1792_phase6.py::test_every_drug_id_reference_resolves_against_catalog</code>, which names the file and line. Using a drug in a protocol changes what is generated: that is a behavior change with its own evidence (cohort comparison, regression goldens).</p>
+<p>Name the drug through <code>drug_id</code>: in a disease protocol (<code>drugs.first_line</code>, <code>post_op</code>, <code>discharge_oral</code>, ...), in <code>clinosim/modules/prophylaxis/reference_data/prophylaxis_rules.yaml</code>, or in a rule file of <code>clinosim/modules/drug_safety/reference_data/</code>. A misspelt id (<code>fondaparinx</code> in the <code>hip_fracture</code> protocol of the example) loads without an error and is caught by <code>tests/unit/codes/test_catalog_referential_integrity_1792_phase6.py::test_every_drug_id_reference_resolves_against_catalog</code>, which names the file and line. Using a drug in a protocol changes what is generated: that is a behavior change with its own evidence (cohort comparison, regression goldens).</p>
 <h2 id="order">Order<a class="headerlink" href="#order" title="Permanent link">&para;</a></h2>
 <ol>
 <li>Read the codes from the authoritative source (RxNav, the MHLW list and the MEDIS master); never write a code from memory.</li>
@@ -2598,7 +2598,7 @@
 <li>Run the check below.</li>
 </ol>
 <h2 id="check">Check<a class="headerlink" href="#check" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>pytest<span class="w"> </span>tests/unit/codes<span class="w"> </span>tests/unit/test_drugs_catalog_1792.py<span class="w"> </span>tests/unit/test_catalog_referential_integrity_1792_phase6.py<span class="w"> </span>tests/unit/test_codes_yj_hot7_split.py
+<div class="highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>pytest<span class="w"> </span>tests/unit/codes<span class="w"> </span>tests/unit/codes/test_drugs_catalog_1792.py<span class="w"> </span>tests/unit/codes/test_catalog_referential_integrity_1792_phase6.py<span class="w"> </span>tests/unit/codes/test_codes_yj_hot7_split.py
 </span></code></pre></div>
 <p>The full unit suite (<code>pytest tests/unit tests/modules tests/simulator</code>) passed on the example with rows 1 to 3 (US only: 23500 tests). With the JP rows added, the only failure was the pin of row 7, which was then changed and checked with the targeted tests above.</p>
 <h2 id="sources-the-entry-must-cite">Sources the entry must cite<a class="headerlink" href="#sources-the-entry-must-cite" title="Permanent link">&para;</a></h2>

@@ -2564,12 +2564,12 @@
 <tr>
 <td>生成器は <code>determinism.default_rng(seed)</code> だけで作る。numpy PCG64 のプロキシで、<code>normal</code> / <code>standard_normal</code> / <code>beta</code> / <code>exponential</code> をビット再現なアルゴリズム(固定精度の <code>mpmath</code>)で引き、それ以外(<code>random</code>, <code>integers</code>, <code>choice</code> …)は整数演算がどこでも同一な numpy に委ねる。</td>
 <td><code>clinosim/determinism.py</code>(<code>default_rng</code>, <code>normal</code>, <code>beta</code>, <code>exponential</code>)</td>
-<td><code>tests/unit/test_rng_through_determinism_2529.py</code>(<code>determinism.py</code> 以外に <code>np.random.default_rng</code> が無い)、<code>tests/unit/test_determinism.py</code></td>
+<td><code>tests/unit/core/test_rng_through_determinism_2529.py</code>(<code>determinism.py</code> 以外に <code>np.random.default_rng</code> が無い)、<code>tests/unit/core/test_determinism.py</code></td>
 </tr>
 <tr>
 <td>生成経路で Python の <code>random</code> モジュールを import しない。</td>
 <td>—</td>
-<td><code>tests/unit/test_determinism_spec_guards.py::test_no_stdlib_random</code></td>
+<td><code>tests/unit/docs/test_determinism_spec_guards.py::test_no_stdlib_random</code></td>
 </tr>
 <tr>
 <td>YAML 由来の確率ベクトルは <code>rng.choice(p=...)</code> の前に <code>normalize_probabilities(p, fallback="raise")</code> を通す。</td>
@@ -2579,7 +2579,7 @@
 <tr>
 <td>ストリームを要さない選択(看護師・左右・時刻などの安定した「ランダム風」の選択)は生成器でなくハッシュを使う。乱数を消費しないので、足してもストリームはずれない。</td>
 <td><code>determinism.sha_quantile</code> / <code>sha_bernoulli</code> / <code>sha_normal</code> / <code>sha_weighted_choice</code> / <code>sha_index</code>、<code>seeding.rendezvous_pick</code> / <code>id_hashes</code>、<code>seeding.morse_fall_history_unit</code></td>
-<td><code>tests/unit/test_hash_draws_use_determinism_2837.py</code>(<code>determinism.py</code> / <code>seeding.py</code> の外で <code>sha256</code> → <code>int.from_bytes</code> の抽選を書かない、ratchet リスト。<code>sha_index</code> / <code>sha_quantile</code> の式)、<code>tests/unit/test_mar_hash_draws_2815.py</code>(<code>sha_*</code> の抽選)、<code>tests/unit/simulator/test_ed_slot_stable_pick_2357.py</code>(<code>rendezvous_pick</code>)、<code>tests/unit/test_morse_items_2692.py</code>(<code>morse_fall_history_unit</code>)</td>
+<td><code>tests/unit/core/test_hash_draws_use_determinism_2837.py</code>(<code>determinism.py</code> / <code>seeding.py</code> の外で <code>sha256</code> → <code>int.from_bytes</code> の抽選を書かない、ratchet リスト。<code>sha_index</code> / <code>sha_quantile</code> の式)、<code>tests/unit/modules/order/test_mar_hash_draws_2815.py</code>(<code>sha_*</code> の抽選)、<code>tests/unit/simulator/test_ed_slot_stable_pick_2357.py</code>(<code>rendezvous_pick</code>)、<code>tests/unit/modules/observation/test_morse_items_2692.py</code>(<code>morse_fall_history_unit</code>)</td>
 </tr>
 </tbody>
 </table>
@@ -2596,22 +2596,22 @@
 <tr>
 <td>モジュールのストリームは <code>derive_sub_seed(master_seed, ENRICHER_SEED_OFFSETS[&lt;モジュール&gt;], &lt;対象キー&gt;)</code>。オフセットはモジュール名を表す 2 文字の ASCII 略号を 16 ビット値にしたもの(<code>"IM"</code> → <code>0x494D</code>、<code>0x10000</code> 未満)で一度だけ登録し、モジュール間で重複しない。<code>identity</code> と <code>microbiology</code> は既存の 10 進値を維持する。</td>
 <td><code>seeding.derive_sub_seed</code>, <code>seeding.ENRICHER_SEED_OFFSETS</code></td>
-<td><code>tests/unit/test_enricher_seed_offsets.py</code>(重複なし・16 ビット・既存値の維持)、<code>tests/unit/test_seeding.py</code>(<code>derive_sub_seed</code> の式を固定)</td>
+<td><code>tests/unit/core/test_enricher_seed_offsets.py</code>(重複なし・16 ビット・既存値の維持)、<code>tests/unit/core/test_seeding.py</code>(<code>derive_sub_seed</code> の式を固定)</td>
 </tr>
 <tr>
 <td>シミュレーションフェーズのストリームは <code>derive_phase_rng(master_seed, PHASE_&lt;名&gt;, key)</code>。フェーズの salt は <code>_PHASE_OFFSETS</code> に登録する。</td>
 <td><code>seeding.derive_phase_rng</code>, <code>PHASE_LIFE_EVENT</code> / <code>PHASE_INPATIENT_SIM</code> / <code>PHASE_READMISSION</code> / <code>PHASE_OUTPATIENT_CAL</code> / <code>PHASE_ED_VISIT</code></td>
-<td><code>tests/unit/test_seeding.py</code></td>
+<td><code>tests/unit/core/test_seeding.py</code></td>
 </tr>
 <tr>
 <td>繰り返し使う対象ごとのストリームには名前付きシード関数があり、呼び出し側はみな同じ導き方をする。</td>
 <td><code>seeding.py</code>: <code>panel_specimen_seed</code>(検査パネル)、<code>individual_lab_seed</code>(検査オーダー)、<code>chronic_medication_seed</code>, <code>discharge_prescription_seed</code>, <code>ambulatory_visit_length_seed</code>, <code>issue939_procedure_seed</code>, <code>chronic_augment_sex_seed</code>, <code>chronic_isolated_seed</code>, <code>longitudinal_event_seed</code>, <code>perinatal_delivery_seed</code>, <code>chemotherapy_regimen_seed</code>, <code>daily_output_seed</code>, <code>text_seed</code>, <code>radiation_therapy_seed</code>, <code>avpu_day_seed</code>, <code>newborn_seed</code>, <code>pregnancy_outcome_seed</code>, <code>newborn_conditions_seed</code>, <code>enumeration_case_seed</code>, <code>identity_person_seed</code></td>
-<td><code>tests/unit/test_seeding.py</code>(<code>panel_specimen_seed</code> の式を固定)、<code>tests/unit/test_rng_through_determinism_2529.py</code>(<code>text_seed</code> の式を固定)。他の名前付きシードは呼び出し側のテストでのみ確かめる(§8)</td>
+<td><code>tests/unit/core/test_seeding.py</code>(<code>panel_specimen_seed</code> の式を固定)、<code>tests/unit/core/test_rng_through_determinism_2529.py</code>(<code>text_seed</code> の式を固定)。他の名前付きシードは呼び出し側のテストでのみ確かめる(§8)</td>
 </tr>
 <tr>
 <td>シードは <code>hashlib.sha256</code> で計算し、<code>hash()</code>(<code>PYTHONHASHSEED</code> でプロセスごとに変わる)は使わない。</td>
 <td><code>seeding.derive_sub_seed</code>, <code>seeding.text_seed</code></td>
-<td><code>tests/unit/test_determinism_spec_guards.py::test_no_builtin_hash_call</code></td>
+<td><code>tests/unit/docs/test_determinism_spec_guards.py::test_no_builtin_hash_call</code></td>
 </tr>
 <tr>
 <td>合併症アクションの種類 (<code>clinical_course.complication_handlers</code> の handler) が使う乱数は、<code>complication_action_seed(kind, encounter_id, day, complication)</code> で seed した生成器から引く。これは <code>complication-action:{kind}:{encounter_id}:{day}:{complication}</code> の <code>text_seed</code> であり、salt が種類を名指すので、新しい種類を加えても <code>seeding.py</code> に項目は増えない。handler は入院の RNG から引かない (AD-72)。抗菌薬と治療の段階は <code>complication_antibiotic_seed</code> と <code>complication_treatment_seed</code> のまま。</td>
@@ -2641,12 +2641,12 @@
 <tr>
 <td>生成は実時間を読まない。シミュレーション時刻は <code>--start</code> / <code>--end</code> と事象から決まる。必須時刻のデータクラス既定値は番兵 <code>_UNSET_DATETIME</code>(1970-01-01)で、<code>datetime.now()</code> ではない。</td>
 <td><code>clinosim/types/clinical.py</code>, <code>clinosim/types/encounter.py</code>(<code>_UNSET_DATETIME</code>)</td>
-<td><code>tests/unit/test_wallclock_sentinel_defaults.py</code>, <code>tests/unit/test_fhir_bundle_no_wallclock.py</code></td>
+<td><code>tests/unit/types/test_wallclock_sentinel_defaults.py</code>, <code>tests/unit/output/test_fhir_bundle_no_wallclock.py</code></td>
 </tr>
 <tr>
 <td>実時間は実行メタデータにだけ使う: Bulk Data マニフェストの <code>transactionTime</code>、<code>_generator_metadata.json</code>、CIF メタデータの <code>generation_timestamp</code>、ナラティブ版の <code>generated_at</code>、CLI の既定値(<code>--end</code> の既定は前日)、レポート。これらはバイト差分の対象外。</td>
 <td>ガードで許可したファイル</td>
-<td><code>tests/unit/test_determinism_spec_guards.py::test_wall_clock_only_in_run_metadata</code></td>
+<td><code>tests/unit/docs/test_determinism_spec_guards.py::test_wall_clock_only_in_run_metadata</code></td>
 </tr>
 </tbody>
 </table>
@@ -2654,7 +2654,7 @@
 <ul>
 <li><code>bash scripts/reproduce.sh</code> は実行を再現し、全出力ファイルの sha256 を比べる。</li>
 <li>出力不変のはずの変更は、同じ基点コミットから作った master に対して CIF・FHIR のバイト差分 0 を示す(US と JP)。</li>
-<li>リファクタリングは <code>scripts/refactor-diff.sh &lt;base&gt; &lt;head&gt;</code> で示す。US・JP コホートに強制シナリオのコーパス(<code>tests/refactor_corpus/</code>)を加え、移した経路ごとの発火回数を表示する(<code>docs/development/testing.ja.md</code>)。発火カウンタ(<code>clinosim/fired_counters.py</code> の <code>count</code>)は乱数を消費せず CIF にも FHIR にも書かれないので、カウンタ呼び出しは常に RNG 中立。ガード: <code>tests/unit/test_fired_counters_3976.py</code>。<code>ForcedScenario.force_complications</code> を読むのは <code>run_forced</code> だけで、人口ベースの実行は読まない(<code>tests/unit/simulator/test_forced_complications_3976.py</code>)。</li>
+<li>リファクタリングは <code>scripts/refactor-diff.sh &lt;base&gt; &lt;head&gt;</code> で示す。US・JP コホートに強制シナリオのコーパス(<code>tests/refactor_corpus/</code>)を加え、移した経路ごとの発火回数を表示する(<code>docs/development/testing.ja.md</code>)。発火カウンタ(<code>clinosim/fired_counters.py</code> の <code>count</code>)は乱数を消費せず CIF にも FHIR にも書かれないので、カウンタ呼び出しは常に RNG 中立。ガード: <code>tests/unit/core/test_fired_counters_3976.py</code>。<code>ForcedScenario.force_complications</code> を読むのは <code>run_forced</code> だけで、人口ベースの実行は読まない(<code>tests/unit/simulator/test_forced_complications_3976.py</code>)。</li>
 <li>結果を変える変更は、同じ基点コミットのコホートを比べ、変わったパス(例 <code>orders[].result</code>, <code>microbiology</code>)と差分のある患者数を PR に書く。意図しないストリームのずれが見えるようにするため。</li>
 </ul>
 <h2 id="7-反復順とキャッシュ">7. 反復順とキャッシュ<a class="headerlink" href="#7-反復順とキャッシュ" title="Permanent link">&para;</a></h2>
@@ -2675,10 +2675,10 @@
 <tbody>
 <tr>
 <td><code>sha_*</code> 補助関数より前からある 3 つのインラインのハッシュ抽選は、切り替えると既存の出力が変わるため独自の式のまま残す: <code>modules/output/fhir_r4/labs/anthropometrics.py</code>、<code>modules/document/narrative/_narrative_utils.py</code>、<code>modules/population/_demographics.py</code>。ratchet の残り 2 件(<code>modules/imaging/engine.py</code>、<code>modules/encounter/engine.py</code>)はハッシュから識別子を作るだけで、抽選はしない。</td>
-<td><code>tests/unit/test_hash_draws_use_determinism_2837.py</code> の <code>_RATCHET</code>(縮小のみ)</td>
+<td><code>tests/unit/core/test_hash_draws_use_determinism_2837.py</code> の <code>_RATCHET</code>(縮小のみ)</td>
 </tr>
 <tr>
-<td>YAML 由来の全ベクトルに <code>normalize_probabilities(p, fallback="raise")</code> を通す規則(§2)には完全なガードが無い。<code>tests/unit/test_fallback_raise_callsites.py</code> は既知の 10 か所を確かめ、新しい呼び出し箇所はレビューで確かめる。</td>
+<td>YAML 由来の全ベクトルに <code>normalize_probabilities(p, fallback="raise")</code> を通す規則(§2)には完全なガードが無い。<code>tests/unit/modules/population/test_fallback_raise_callsites.py</code> は既知の 10 か所を確かめ、新しい呼び出し箇所はレビューで確かめる。</td>
 <td>レビュー</td>
 </tr>
 <tr>

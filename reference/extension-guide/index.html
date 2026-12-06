@@ -2604,9 +2604,9 @@
 <li>Create <code>clinosim/modules/disease/reference_data/&lt;disease_id&gt;.yaml</code> (use existing disease as template).</li>
 <li>Add to incidence list in <code>clinosim/locale/&lt;country&gt;/demographics.yaml</code>.</li>
 <li><strong>Register every <code>icd_codes</code> value (primary AND variants) in the code data</strong> — US billable leaves in <code>clinosim/codes/data/icd-10-cm.yaml</code>, JP WHO codes in <code>clinosim/codes/data/icd-10.yaml</code>, with a mapping entry in <code>clinosim/locale/&lt;country&gt;/code_mapping_diagnosis.yaml</code> when the disease code needs folding (e.g. CM-granularity → WHO parent). Skipping this makes the FHIR Condition display fall back to approximate prefix-matched text. See <code>AGENTS.md</code> → "Diagnosis code coverage".</li>
-<li>If the disease YAML has both <code>target_los.japan</code> and <code>target_los.us</code> for a severity, add the disease's row to <code>clinosim/modules/clinical_course/reference_data/course_time_scale.yaml</code>: the bounded ratio of the Japan mean to the US mean per severity. <code>tests/unit/test_course_time_scale_3931.py</code> fails when the table differs from that ratio (a disease with no row runs at the authored speed, scale 1.0).</li>
+<li>If the disease YAML has both <code>target_los.japan</code> and <code>target_los.us</code> for a severity, add the disease's row to <code>clinosim/modules/clinical_course/reference_data/course_time_scale.yaml</code>: the bounded ratio of the Japan mean to the US mean per severity. <code>tests/unit/modules/clinical_course/test_course_time_scale_3931.py</code> fails when the table differs from that ratio (a disease with no row runs at the authored speed, scale 1.0).</li>
 <li>Check the Python disease-id sets in <a href="https://github.com/TomoOkuyama/clinosim/blob/master/AGENTS.md"><code>AGENTS.md</code></a> → "Disease protocol YAML files": a disease that should be an emergency admission, get q1-2h vitals, continuous SpO2 or imaging needs an edit to a core file, so "data only" is true only for the other diseases.</li>
-<li>Test: <code>clinosim test-disease &lt;disease_id&gt;</code> and <code>pytest tests/unit/test_diagnosis_code_coverage.py tests/unit/test_course_time_scale_3931.py</code>.</li>
+<li>Test: <code>clinosim test-disease &lt;disease_id&gt;</code> and <code>pytest tests/unit/codes/test_diagnosis_code_coverage.py tests/unit/modules/clinical_course/test_course_time_scale_3931.py</code>.</li>
 </ol>
 <p>Details: <code>clinosim/modules/disease/README.md</code></p>
 <h3 id="add-a-new-encounter-type-edoutpatient">Add a new encounter type (ED/outpatient)<a class="headerlink" href="#add-a-new-encounter-type-edoutpatient" title="Permanent link">&para;</a></h3>
@@ -2614,7 +2614,7 @@
 <li>Create <code>clinosim/modules/encounter/reference_data/&lt;condition_id&gt;.yaml</code>.</li>
 <li>Include <code>icd10_code</code> and <code>icd10_display</code> (for an <code>emergency</code> condition, set <code>min_age</code> / <code>max_age</code> to bound who can present — the ED draw gates on age in the visit year).</li>
 <li>Register <code>icd10_code</code> per "Add a new disease" step 3.</li>
-<li>Test: <code>clinosim test-encounter &lt;condition_id&gt;</code> and <code>pytest tests/unit/test_diagnosis_code_coverage.py</code>.</li>
+<li>Test: <code>clinosim test-encounter &lt;condition_id&gt;</code> and <code>pytest tests/unit/codes/test_diagnosis_code_coverage.py</code>.</li>
 </ol>
 <h3 id="add-a-new-country">Add a new country<a class="headerlink" href="#add-a-new-country" title="Permanent link">&para;</a></h3>
 <p>Measured sequence of the scaffold: <a href="../../recipes/country/"><code>docs/recipes/country.md</code></a>.</p>

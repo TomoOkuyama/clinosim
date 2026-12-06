@@ -3110,7 +3110,7 @@ YAML から取ります。</p>
 <li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> 検査 reference range が権威ソースと一致</li>
 <li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> YAML から emit されるが <code>clinosim/codes/data/</code> に不在の
       新規コード追加が
-      <code>pytest tests/unit/test_diagnosis_code_coverage.py</code> を fail
+      <code>pytest tests/unit/codes/test_diagnosis_code_coverage.py</code> を fail
       させる (期待通り)。適切な <code>codes/data/*.yaml</code> に登録
       (<code>AGENTS.md</code> の「Diagnosis code coverage」節参照)。</li>
 <li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <code>pytest tests/unit tests/modules tests/simulator</code> (CI が走らせる

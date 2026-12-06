@@ -2533,12 +2533,12 @@
 <tr>
 <td>Every data YAML is parsed by the one reader and declares its <code>metadata.kind</code>.</td>
 <td><code>clinosim/datafiles.py::load_data_yaml</code>, <code>data_metadata</code></td>
-<td><code>tests/unit/test_data_yaml_conventions_2465.py</code></td>
+<td><code>tests/unit/repo/test_data_yaml_conventions_2465.py</code></td>
 </tr>
 <tr>
 <td>A module's reference YAML is validated at load by a Pydantic model, so a missing required key or a wrong type fails at import. The guard checks every <code>modules/&lt;module&gt;/reference_data/*.yaml</code> file: the code that names the file must load it through <code>load_validated_yaml</code> or a model (<code>Model.model_validate</code> / <code>Model(**data)</code>), and no file is exempt. A model also rejects unknown keys (<code>ConfigDict(extra="forbid")</code>), and an open map is a typed <code>dict[str, X]</code> field, never <code>extra="allow"</code>. Codes the YAML names are checked to exist through <code>clinosim.codes</code>. A new key is added to the model first (AD-69). A validation error raised through <code>load_validated_yaml</code> carries the note <code>in &lt;path&gt;</code>, so the traceback names the file; its type and message are unchanged.</td>
 <td>per module: <code>modules/&lt;module&gt;/</code> models (allergy, antibiotic, care_level, clinical_course, code_status, device, diagnosis, disease, document, drug_safety, encounter, family_history, hai, imaging, llm_service, monitoring, newborn, nursing, observation, order, patient, pediatric, physiology, population, procedure, prophylaxis, sdoh, triage)</td>
-<td><code>tests/unit/test_configuration_spec_guards.py::test_module_reference_yaml_has_a_model</code>, <code>::test_not_yet_modeled_stays_empty</code>, <code>::test_module_models_forbid_unknown_keys</code> (shrink-only ratchet), <code>::test_no_extra_allow_models</code>, per-module model tests</td>
+<td><code>tests/unit/docs/test_configuration_spec_guards.py::test_module_reference_yaml_has_a_model</code>, <code>::test_not_yet_modeled_stays_empty</code>, <code>::test_module_models_forbid_unknown_keys</code> (shrink-only ratchet), <code>::test_no_extra_allow_models</code>, per-module model tests</td>
 </tr>
 <tr>
 <td>A cached loader's return value is shared and read-only.</td>
@@ -2568,22 +2568,22 @@
 <tr>
 <td>A model field is typed, not left open: a field of a Pydantic model (a class deriving transitively from <code>BaseModel</code>) whose annotation contains <code>Any</code>, <code>object</code> or a bare <code>dict</code> / <code>list</code> is a loose field, and the number of them may not rise (Issue #4481, design section 6.5). A new open block is typed as a nested model, <code>dict[str, X]</code> or <code>list[X]</code> first.</td>
 <td>policy</td>
-<td><code>tests/unit/test_loose_fields.py</code> (rename-aware ratchet over <code>clinosim/</code>, counted with the AST by <code>tests/unit/loose_fields.py</code> against <code>tests/unit/loose_fields_baseline.json</code>, which stores the total and an informational list of content-keyed entries (key = <code>loose_field</code> + qualified class name + field name, so a moved model keeps its key). The test fails only when the total exceeds the stored total; a decrease passes without editing the baseline; the stored total is lowered by <code>python -m tests.unit.loose_fields --write</code>, which refuses to raise it and is not required inside a feature change; new content keys are reported in the test output)</td>
+<td><code>tests/unit/repo/test_loose_fields.py</code> (rename-aware ratchet over <code>clinosim/</code>, counted with the AST by <code>tests/unit/loose_fields.py</code> against <code>tests/unit/loose_fields_baseline.json</code>, which stores the total and an informational list of content-keyed entries (key = <code>loose_field</code> + qualified class name + field name, so a moved model keeps its key). The test fails only when the total exceeds the stored total; a decrease passes without editing the baseline; the stored total is lowered by <code>python -m tests.unit.loose_fields --write</code>, which refuses to raise it and is not required inside a feature change; new content keys are reported in the test output)</td>
 </tr>
 <tr>
 <td>A disease or encounter protocol may hold a top-level <code>planned:</code> block: authored data for behavior that is intended but not yet modelled, written at the path it will have once modelled (for example <code>planned: {order_protocols: {trigger_orders: [...]}}</code>). The typed model accepts any content there (<code>planned: dict[str, Any]</code>, left out of <code>model_dump()</code>); an unknown key outside it still fails the load. No generator reads it: the encounter loaders return the protocol without it, and only <code>clinosim/datafiles.py</code> names the key. The dotted paths of its leaves are listed per file, and the configuration guard prints their total.</td>
 <td><code>clinosim/datafiles.py::planned_keys</code>, <code>planned_keys_report</code>, <code>without_planned</code>; <code>DiseaseProtocol.planned</code> (<code>clinosim/modules/disease/protocol.py</code>), <code>EncounterConditionProtocol.planned</code> (<code>clinosim/modules/encounter/protocol.py</code>)</td>
-<td><code>tests/unit/test_configuration_spec_guards.py::test_no_generator_reads_the_planned_block</code>, <code>::test_planned_keys_report</code>; <code>tests/unit/modules/disease/test_planned_block_4482.py</code>, <code>tests/unit/modules/encounter/test_planned_block_4482.py</code></td>
+<td><code>tests/unit/docs/test_configuration_spec_guards.py::test_no_generator_reads_the_planned_block</code>, <code>::test_planned_keys_report</code>; <code>tests/unit/modules/disease/test_planned_block_4482.py</code>, <code>tests/unit/modules/encounter/test_planned_block_4482.py</code></td>
 </tr>
 <tr>
 <td>Every top-level block of a disease protocol outside <code>planned:</code> has a reader (Issue #4483). The incidence, seasonal curve and risk multipliers of a disease are read from <code>locale/&lt;cc&gt;/demographics.yaml</code> only, so a disease YAML has no <code>incidence</code> block and the model rejects one. <code>outcome_benchmarks</code> holds per country only <code>in_hospital_mortality</code> and <code>thirty_day_readmission</code>, and <code>expected_lab_distributions</code> only <code>admission</code>, the list of the key admission lab names. Unread intent (presenting symptoms, drug interactions, expected lab and vital distributions, the other benchmark targets, vaccine protection, arrival time-of-day patterns) is kept under <code>planned:</code>.</td>
 <td><code>DiseaseProtocol</code> (<code>clinosim/modules/disease/protocol.py</code>)</td>
-<td><code>tests/unit/modules/disease/test_unread_top_level_blocks_4483.py</code>; <code>tests/unit/test_disease_yaml_key_coverage.py</code></td>
+<td><code>tests/unit/modules/disease/test_unread_top_level_blocks_4483.py</code>; <code>tests/unit/modules/disease/test_disease_yaml_key_coverage.py</code></td>
 </tr>
 <tr>
 <td>The order-protocol rules of a disease protocol outside <code>planned:</code> are the ones the order engine places (Issue #4484): <code>order_protocols</code> holds only <code>admission_orders</code> (<code>labs</code>, <code>imaging</code>, <code>supportive</code>) and <code>daily_monitoring</code> (<code>labs</code>), and a course archetype has no <code>triggers</code>. The trigger orders, the free-text discharge criteria, the other monitoring and admission items and the archetype triggers are kept under <code>planned.order_protocols</code> and <code>planned.course_archetypes.&lt;name&gt;.triggers</code>; implementing one is a new clinical rule, per disease and with sources.</td>
 <td><code>clinosim/modules/order/engine.py</code> (<code>place_admission_orders</code>, <code>place_daily_lab_orders</code>)</td>
-<td><code>tests/unit/modules/disease/test_unread_order_protocol_rules_4484.py</code>; <code>tests/unit/test_disease_yaml_key_coverage.py</code></td>
+<td><code>tests/unit/modules/disease/test_unread_order_protocol_rules_4484.py</code>; <code>tests/unit/modules/disease/test_disease_yaml_key_coverage.py</code></td>
 </tr>
 <tr>
 <td>The day steps of a course archetype outside <code>planned:</code> hold only what the daily loop acts on (Issue #4485): <code>order_modifications.day_N</code> holds <code>add_labs</code> and <code>add_imaging</code>, <code>treatment_modifications.day_N</code> holds <code>start</code>, <code>stop</code>, <code>stop_action</code> and <code>complication_treatment</code>. The other day-step keys (consults, procedures, actions, notes, fluids, transfusions, adjustments, evaluations) are kept under <code>planned.course_archetypes.&lt;name&gt;.&lt;section&gt;.day_N</code>. A day key is read even when its block is empty (the length-of-stay floor, the treatment-response start, the ±1-day jitter), so a day whose keys are all planned stays as <code>day_N: {}</code>.</td>
@@ -2598,7 +2598,7 @@
 <tr>
 <td>The unread fields of an encounter condition protocol (Issue #4487) follow the three decisions of the inert-key row above. <code>incidence_modifier</code> is deleted: it was 1.0 in every file, a neutral multiplier of the ED draw weight that <code>probability</code> already carries. <code>sex_ratio_female</code>, <code>scenarios</code>, <code>followup_instructions</code>, <code>prescriptions</code> and <code>visit_duration_minutes</code> are moved under <code>planned:</code> in the files that carried them: no read field (<code>probability</code>, <code>seasonal</code>, age gates, <code>treatment</code>, <code>discharge_prescriptions</code>, <code>follow_up</code>, <code>ed_stay_hours</code>) holds their content. The last loose field of the model, <code>admitted_with_inpatient_unit</code>, is a typed block (<code>department</code>, <code>severities</code> of <code>mild</code> / <code>moderate</code> / <code>severe</code>, <code>extra="forbid"</code>); the ED slot keeps reading the validated raw dict.</td>
 <td><code>clinosim/modules/encounter/protocol.py::EncounterConditionProtocol</code>, <code>_AdmittedWithInpatientUnit</code></td>
-<td><code>tests/unit/modules/encounter/test_admitted_with_inpatient_unit_4487.py</code>, <code>tests/unit/test_disease_yaml_key_coverage.py</code></td>
+<td><code>tests/unit/modules/encounter/test_admitted_with_inpatient_unit_4487.py</code>, <code>tests/unit/modules/disease/test_disease_yaml_key_coverage.py</code></td>
 </tr>
 <tr>
 <td>The nested blocks of a disease protocol are checked at load by the models of <code>disease/protocol_blocks.py</code>, with <code>extra="forbid"</code> and strict types at every depth, after every other load check; the error names the file and the key path of each problem. The check only reads the blocks: the protocol exposes them as the dicts written, with no default added (Issue #4491, design section 6.5). The identity blocks: <code>icd_codes</code> (ICD-10 shaped codes, variant weights &gt;= 0), <code>target_los</code> and <code>outcome_benchmarks</code> (keyed by the disease-YAML country slots <code>country_slot(..., scheme="legacy_japan")</code>, severities <code>mild</code> / <code>moderate</code> / <code>severe</code>, <code>min &lt;= mean &lt;= max</code>, rates in [0, 1]), <code>procedure</code> (one model for the protocol's operation and a <code>by_diagnosis</code> override, <code>none</code> for no operation), <code>external_cause</code> (keyed by the lower-case country code its reader uses) and <code>secondary_diagnosis</code> (ICD-shaped codes with weights &gt; 0), and <code>medication_holds</code> (<code>MedicationHoldSpec</code>).</td>
@@ -2628,17 +2628,17 @@
 <tr>
 <td>A hospital configuration (<code>clinosim/config/hospital_*.yaml</code>, the shipped files and any file given with <code>--hospital-config</code>) is validated at load by one Pydantic model with <code>extra="forbid"</code> at every level and typed nested maps, through <code>load_validated_yaml</code>, so a misspelled or unknown key fails naming the file and the key. The ward, capacity, bed and rollup consistency rules are validators of the model. The loaders return the dict as loaded, so the readers are unchanged (Issue #4496).</td>
 <td><code>clinosim/modules/facility/hospital_config.py</code> (<code>HospitalConfig</code>), loaded by <code>facility/hospital_state.py::load_hospital_operations</code> and <code>simulator/_setup.py::_load_hospital_ops</code></td>
-<td><code>tests/unit/test_configuration_spec_guards.py::test_hospital_config_yaml_has_a_model</code>, <code>::test_hospital_config_loaders_validate_through_the_model</code>, <code>tests/unit/modules/facility/test_hospital_config_model_4496.py</code></td>
+<td><code>tests/unit/docs/test_configuration_spec_guards.py::test_hospital_config_yaml_has_a_model</code>, <code>::test_hospital_config_loaders_validate_through_the_model</code>, <code>tests/unit/modules/facility/test_hospital_config_model_4496.py</code></td>
 </tr>
 <tr>
 <td>Every locale YAML (<code>clinosim/locale/**</code>) that no Pydantic model validates is named in the committed list <code>tests/unit/unvalidated_locale_yamls.txt</code>. The guard decides per file with the reference-YAML rule (a code unit that names the file also validates through <code>load_validated_yaml</code>, <code>Model.model_validate</code> or <code>Model(**data)</code>); a new unvalidated file fails it, and a listed file that now has a model must be removed from the list in the same pull request. The list only shrinks (Issue #4497).</td>
-<td><code>tests/unit/test_configuration_spec_guards.py::_unvalidated_locale_yamls</code></td>
-<td><code>tests/unit/test_configuration_spec_guards.py::test_unvalidated_locale_yamls_list_only_shrinks</code></td>
+<td><code>tests/unit/docs/test_configuration_spec_guards.py::_unvalidated_locale_yamls</code></td>
+<td><code>tests/unit/docs/test_configuration_spec_guards.py::test_unvalidated_locale_yamls_list_only_shrinks</code></td>
 </tr>
 <tr>
 <td>A data YAML may cite where its values were read in <code>metadata.sources</code>, an optional list of <code>{id, kind, title, version?, read_on?, url?}</code> with <code>kind</code> one of guideline, label, statistic, paper, terminology, other. It is file-level provenance: no value-level dotted path points into a file, because such a path breaks silently when the file is restructured. A file that has <code>sources</code> is validated when it is read (an unknown key, a kind outside the list, a missing id or title, or a repeated id fails and names the file). The free-text <code>metadata.source</code> stays accepted. A file is migrated to <code>sources</code> when a pull request changes its values (the pull-request template asks for the source of every changed number, code or dose).</td>
 <td><code>clinosim/datafiles.py::DataSource</code>, <code>data_metadata</code>, <code>load_data_yaml</code></td>
-<td><code>tests/unit/test_data_yaml_conventions_2465.py::test_invalid_sources_fail_naming_the_file</code>, <code>::test_every_data_yaml_under_clinosim_has_valid_sources</code></td>
+<td><code>tests/unit/repo/test_data_yaml_conventions_2465.py::test_invalid_sources_fail_naming_the_file</code>, <code>::test_every_data_yaml_under_clinosim_has_valid_sources</code></td>
 </tr>
 </tbody>
 </table>
@@ -2655,17 +2655,17 @@
 <tr>
 <td>Age-banded tables use keys <code>"lo-hi"</code> (both ends inclusive) and <code>"lo+"</code> (open-ended), and are parsed and looked up only by the shared helper; the first band that covers the age wins, and each caller states what an uncovered age yields.</td>
 <td><code>clinosim/age_bands.py</code> (<code>parse_age_band</code>, <code>parse_closed_age_band</code>, <code>age_band_covers</code>, <code>find_age_band</code>, <code>lookup_age_band</code>)</td>
-<td><code>tests/unit/test_age_bands_2516.py</code>, <code>tests/unit/test_configuration_spec_guards.py::test_no_ad_hoc_age_band_parsing</code></td>
+<td><code>tests/unit/age_bands/test_age_bands_2516.py</code>, <code>tests/unit/docs/test_configuration_spec_guards.py::test_no_ad_hoc_age_band_parsing</code></td>
 </tr>
 <tr>
 <td>Follow-up vitals and visit intervals of chronic conditions come from one table, read by the simulator, the population calendar and the outpatient note.</td>
 <td><code>locale/shared/chronic_followup.yaml</code> via <code>clinosim.locale.loader</code></td>
-<td><code>tests/unit/test_followup_from_yaml_2287.py</code></td>
+<td><code>tests/unit/modules/document/test_followup_from_yaml_2287.py</code></td>
 </tr>
 <tr>
 <td>A condition named in decision logic (severity modifiers, complication risk factors, lab flags: "diabetes", "dyslipidemia", ...) is resolved through the value sets, not by an ICD prefix written at the call site.</td>
 <td><code>clinosim/codes/valuesets.py</code> (<code>has_condition</code>, <code>concept_group</code>), <code>codes/data/valuesets.yaml</code></td>
-<td><code>tests/unit/test_named_conditions_2285.py</code>, <code>tests/unit/test_valuesets_2280.py</code>, <code>tests/unit/test_diabetes_group_2281.py</code></td>
+<td><code>tests/unit/modules/disease/test_named_conditions_2285.py</code>, <code>tests/unit/codes/test_valuesets_2280.py</code>, <code>tests/unit/codes/test_diabetes_group_2281.py</code></td>
 </tr>
 <tr>
 <td>Probability vectors from YAML are normalized with <code>normalize_probabilities(p, fallback="raise")</code>.</td>
@@ -2685,7 +2685,7 @@
 <tr>
 <td>An age in completed years on a date is computed only by the shared helper, which returns <code>None</code> when either date is unknown; each caller states its own fallback (profile age, a stated default, a clamp to 0) at the call site and tests the result with <code>is None</code>, because an age of 0 is a real age.</td>
 <td><code>clinosim/age_bands.py</code> (<code>age_in_years</code>)</td>
-<td><code>tests/unit/test_age_in_years_4504.py</code> (<code>test_no_ad_hoc_completed_years_computation</code>)</td>
+<td><code>tests/unit/age_bands/test_age_in_years_4504.py</code> (<code>test_no_ad_hoc_completed_years_computation</code>)</td>
 </tr>
 <tr>
 <td>The age below which a patient is a child is one value in <code>clinosim/config/pediatric_cutoff.yaml</code>, read through <code>age_bands.pediatric_upper_age_years()</code> / <code>pediatric_upper_age_months()</code> by every clinical "is a child" decision (reference ranges, weight-based dosing, growth-chart sampling and emit, the pediatric VTE-prophylaxis gate, the baseline SpO2 draw, child visit reasons and vaccination, the adult-only OSA enricher); a YAML table does not restate it (the growth tables are checked against it at load). Legal adulthood (<code>LEGAL_ADULT_AGE</code>), the marital-status and insurance-subscriber ages, the allergy epidemiology ages, per-schedule age bands, the eval plausibility ceiling and the other ages near 18 are separate concepts and are not read from it.</td>
@@ -2707,7 +2707,7 @@
 <tr>
 <td>Placement of a constant follows three tiers (modular-hooks design §6.1; this is the first two, the third is the next row). Tier 1, Python <code>_&lt;topic&gt;_thresholds.py</code>: the coefficients and cut-points of one formula or of the latent-state model, and RNG salts, each a named, documented constant with its source (for example <code>clinosim/modules/physiology/_state_coupling_thresholds.py::VOLUME_HYPOVOLEMIA_THRESHOLD</code>, a latent-state cut-point; <code>clinosim/modules/metabolic/engine.py::_OSA_SALT</code>, an RNG salt). Tier 2, YAML with a source: the values a clinician, epidemiologist or hospital tunes or that a guideline, label or statistic states: doses, measured-value cut-offs, age tiers, per-severity tables, clock routines, release criteria, rates, order sets (for example <code>treat_threshold_mmol_l</code> in <code>clinosim/modules/drug_safety/reference_data/hyperkalemia_response.yaml</code>, whose <code>metadata.source</code> cites the guidelines). A table keyed by domain identifiers (disease, drug, lab, age band, country) lives in YAML. Code holds no unnamed clinical literals.</td>
 <td>policy</td>
-<td><a href="../documentation-and-code-quality-policy/"><code>documentation-and-code-quality-policy.md</code></a> §5.1; <code>tests/unit/test_code_data_separation_3137.py</code> (rename-aware ratchet over <code>clinosim/</code>: country / language branches — <code>is_jp</code> / <code>is_us</code> / <code>uses_jp_clins_profile</code> calls and comparisons with <code>"JP"</code> / <code>"US"</code> / <code>"ja"</code> / <code>"en"</code> — and non-trivial numeric literals in comparisons outside <code>_&lt;topic&gt;_thresholds.py</code> / <code>_&lt;topic&gt;_defaults.py</code>; counted with the AST by <code>tests/unit/code_data_separation.py</code> against <code>tests/unit/code_data_separation_baseline.json</code>, which stores the total per rule and an informational list of content-keyed entries (key = rule + enclosing qualified name without the module path + normalized node text). The test fails only when a rule's total exceeds the stored total. A move is not a raise: a moved or renamed file keeps its keys. A decrease passes without editing the baseline; the stored totals are lowered by one command, <code>python -m tests.unit.code_data_separation --write</code>, which refuses to raise a total and is not required inside a feature change. New content keys are reported in the test output so a net-zero swap is visible to the reviewer)</td>
+<td><a href="../documentation-and-code-quality-policy/"><code>documentation-and-code-quality-policy.md</code></a> §5.1; <code>tests/unit/repo/test_code_data_separation_3137.py</code> (rename-aware ratchet over <code>clinosim/</code>: country / language branches — <code>is_jp</code> / <code>is_us</code> / <code>uses_jp_clins_profile</code> calls and comparisons with <code>"JP"</code> / <code>"US"</code> / <code>"ja"</code> / <code>"en"</code> — and non-trivial numeric literals in comparisons outside <code>_&lt;topic&gt;_thresholds.py</code> / <code>_&lt;topic&gt;_defaults.py</code>; counted with the AST by <code>tests/unit/code_data_separation.py</code> against <code>tests/unit/code_data_separation_baseline.json</code>, which stores the total per rule and an informational list of content-keyed entries (key = rule + enclosing qualified name without the module path + normalized node text). The test fails only when a rule's total exceeds the stored total. A move is not a raise: a moved or renamed file keeps its keys. A decrease passes without editing the baseline; the stored totals are lowered by one command, <code>python -m tests.unit.code_data_separation --write</code>, which refuses to raise a total and is not required inside a feature change. New content keys are reported in the test output so a net-zero swap is visible to the reviewer)</td>
 </tr>
 <tr>
 <td>Tier 3 of the placement rule (the row above has tiers 1 and 2): the fallback default of a YAML key lives in <code>_&lt;topic&gt;_defaults.py</code> or in the model default, never in both, and is never restated by <code>.get(key, default)</code> at the reading site, so one value cannot drift from another (for example <code>DEFAULT_BIOLOGICAL_CV</code> in <code>clinosim/modules/observation/_variability_defaults.py</code>, the last-resort value when a lab is not in the per-analyte table <code>reference_data/lab_constants.yaml</code>).</td>
@@ -2727,7 +2727,7 @@
 <tbody>
 <tr>
 <td>The locale and code-table YAMLs are not validated by a Pydantic model, and the §2 guard looks at the locale ones only to list them: <code>clinosim/locale/**</code> (some files have hand-written checks in <code>clinosim/locale/loader.py</code>; the files no model validates are the shrink-only list <code>tests/unit/unvalidated_locale_yamls.txt</code>, Issue #4497) and <code>clinosim/codes/data/*.yaml</code>. An unknown key in these files is not rejected at load.</td>
-<td><code>tests/unit/test_configuration_spec_guards.py</code> globs <code>modules/*/reference_data/</code> and <code>simulator/reference_data/</code> only</td>
+<td><code>tests/unit/docs/test_configuration_spec_guards.py</code> globs <code>modules/*/reference_data/</code> and <code>simulator/reference_data/</code> only</td>
 </tr>
 <tr>
 <td>A cached loader's return value is never mutated (§2).</td>
@@ -2739,7 +2739,7 @@
 </tr>
 <tr>
 <td>Loose fields: a field of a YAML model typed <code>Any</code>, a bare <code>dict</code> / <code>list</code> or <code>object</code> accepts any shape, so a misspelled or restructured key is not caught at load. The loose-field ratchet (§2, Issue #4481) keeps the count from rising; the disease protocol is typed block by block (Issues #4491 to #4495), and the fields still loose are not yet caught.</td>
-<td><code>tests/unit/test_loose_fields.py</code> (the count may not rise; it does not force a field to be typed)</td>
+<td><code>tests/unit/repo/test_loose_fields.py</code> (the count may not rise; it does not force a field to be typed)</td>
 </tr>
 <tr>
 <td>Unread keys: authored keys that no code reads (§2). The loader report of Issue #4482 (<code>planned_keys_report</code>) lists the keys under <code>planned:</code>; keys outside it that nothing reads are not yet reported, so the count is taken by hand at the stage checkpoint (META #4479).</td>

@@ -2515,14 +2515,14 @@
 <li>疾患 YAML が重症度ごとに <code>target_los.japan</code> と <code>target_los.us</code> の両方を持つ
    場合、<code>clinosim/modules/clinical_course/reference_data/course_time_scale.yaml</code>
    に疾患の行を追加 (重症度ごとの日本平均 / 米国平均の比を上下限で丸めた値)。
-   表がその比と異なると <code>tests/unit/test_course_time_scale_3931.py</code> が失敗する
+   表がその比と異なると <code>tests/unit/modules/clinical_course/test_course_time_scale_3931.py</code> が失敗する
    (行の無い疾患は設計時の速度、倍率 1.0 で進む)。</li>
 <li><a href="https://github.com/TomoOkuyama/clinosim/blob/master/AGENTS.md"><code>AGENTS.md</code></a> 「Disease protocol YAML files」の Python
    disease-id 集合を確認: 救急入院扱い、1〜2 時間ごとのバイタル、連続 SpO2、
    画像検査が必要な疾患は core ファイルの編集が必要なので、「データのみ」で
    済むのは他の疾患だけ。</li>
 <li>テスト: <code>clinosim test-disease &lt;disease_id&gt;</code> および
-   <code>pytest tests/unit/test_diagnosis_code_coverage.py tests/unit/test_course_time_scale_3931.py</code>。</li>
+   <code>pytest tests/unit/codes/test_diagnosis_code_coverage.py tests/unit/modules/clinical_course/test_course_time_scale_3931.py</code>。</li>
 </ol>
 <p>詳細: <code>clinosim/modules/disease/README.ja.md</code></p>
 <h3 id="新規-encounter-型追加-ed外来">新規 encounter 型追加 (ED/外来)<a class="headerlink" href="#新規-encounter-型追加-ed外来" title="Permanent link">&para;</a></h3>
@@ -2532,7 +2532,7 @@
 <li><code>icd10_code</code> と <code>icd10_display</code> を含める (<code>emergency</code> の condition で対象年齢を制限する場合は <code>min_age</code> / <code>max_age</code> を設定 — ED の抽選は受診年の年齢で gate する)。</li>
 <li><code>icd10_code</code> を「新規疾患追加」ステップ 3 に従って登録。</li>
 <li>テスト: <code>clinosim test-encounter &lt;condition_id&gt;</code> および
-   <code>pytest tests/unit/test_diagnosis_code_coverage.py</code>。</li>
+   <code>pytest tests/unit/codes/test_diagnosis_code_coverage.py</code>。</li>
 </ol>
 <h3 id="新規国追加">新規国追加<a class="headerlink" href="#新規国追加" title="Permanent link">&para;</a></h3>
 <p>scaffold を実測した手順: <a href="../../recipes/country.ja/"><code>docs/recipes/country.ja.md</code></a>。</p>

@@ -2549,7 +2549,7 @@
 <td>5</td>
 <td><code>clinosim/locale/us/code_mapping_lab.yaml</code>、<code>clinosim/locale/jp/code_mapping_lab.yaml</code></td>
 <td><code>Zinc: "5763-8"</code> と <code>Zinc: "3I030"</code> (内部の検査名が他のあらゆる場所でのキー)</td>
-<td>JP 行だけで手順 3 が無い: <code>tests/unit/test_jp_lab_codes_2261.py::test_every_mapped_jp_lab_resolves_and_has_a_jlac10_display</code> と <code>tests/unit/test_codes_jlac10.py::TestJLAC10Integrity::test_every_mapped_code_exists</code>。US 行だけでは何も失敗しなかった</td>
+<td>JP 行だけで手順 3 が無い: <code>tests/unit/codes/test_jp_lab_codes_2261.py::test_every_mapped_jp_lab_resolves_and_has_a_jlac10_display</code> と <code>tests/unit/codes/test_codes_jlac10.py::TestJLAC10Integrity::test_every_mapped_code_exists</code>。US 行だけでは何も失敗しなかった</td>
 </tr>
 <tr>
 <td>6</td>
@@ -2581,7 +2581,7 @@
 <li>下の確認を実行する。</li>
 </ol>
 <h2 id="確認">確認<a class="headerlink" href="#確認" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>pytest<span class="w"> </span>tests/unit/codes<span class="w"> </span>tests/unit/test_codes_jlac10.py<span class="w"> </span>tests/unit/test_jp_lab_codes_2261.py<span class="w"> </span>tests/unit/locale<span class="w"> </span>tests/unit/test_lab_constants_yaml_2302.py
+<div class="highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>pytest<span class="w"> </span>tests/unit/codes<span class="w"> </span>tests/unit/codes/test_codes_jlac10.py<span class="w"> </span>tests/unit/codes/test_jp_lab_codes_2261.py<span class="w"> </span>tests/unit/locale<span class="w"> </span>tests/unit/modules/observation/test_lab_constants_yaml_2302.py
 </span></code></pre></div>
 <p>生成した FHIR で、Observation が LOINC コード (US)、JLAC10 と LOINC コード (JP)、UCUM の <code>valueQuantity</code>、<code>referenceRange</code>、妥当な interpretation を持つこと。全 unit suite (<code>pytest tests/unit tests/modules tests/simulator</code>) は、例で 8 手順すべてを入れた状態で通りました。</p>
 <h2 id="値が患者に従うとき">値が患者に従うとき<a class="headerlink" href="#値が患者に従うとき" title="Permanent link">&para;</a></h2>

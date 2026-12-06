@@ -2532,7 +2532,7 @@
 <td>2</td>
 <td><code>clinosim/types/document.py</code> (<code>DocumentType</code>) and <code>clinosim/modules/llm_service/engine.py</code> (<code>LLMTaskType</code>), and a row <code>consult_note: narrative</code> in <code>clinosim/modules/llm_service/reference_data/task_categories.yaml</code></td>
 <td>The same value in both enums</td>
-<td>Import fails with "DocumentType &lt;-&gt; LLMTaskType drift" (<code>tests/unit/test_llm_task_enum_sync.py</code>); a missing category row raises <code>ImportError</code></td>
+<td>Import fails with "DocumentType &lt;-&gt; LLMTaskType drift" (<code>tests/unit/modules/llm_service/test_llm_task_enum_sync.py</code>); a missing category row raises <code>ImportError</code></td>
 </tr>
 <tr>
 <td>3</td>
@@ -2569,7 +2569,7 @@
 <p>The example failed 10 tests of the unit, module and simulator suites with rows 1 to 4 in place and no builders:</p>
 <ul>
 <li><code>tests/unit/modules/document/narrative/test_section_registry_2531.py::test_every_spec_section_has_a_builder</code> (row 5);</li>
-<li><code>tests/unit/test_section_loinc_meaning_2391.py::test_catalog_matches_the_reviewed_table</code>: the table of the sections' LOINC codes is reviewed by hand; add the three sections to it with the reasoning for each code (or its absence);</li>
+<li><code>tests/unit/modules/document/test_section_loinc_meaning_2391.py::test_catalog_matches_the_reviewed_table</code>: the table of the sections' LOINC codes is reviewed by hand; add the three sections to it with the reasoning for each code (or its absence);</li>
 <li><code>tests/unit/modules/document/narrative/test_registry.py</code> (six tests: the type counts 18 and 14 for an inpatient stay, and the synthetic specs of the loader tests list every supported type, so each needs the new one);</li>
 <li><code>tests/unit/modules/document/test_engine_alpha2.py</code> (two tests: the number of documents of a stay of 1 and of 3 days). A new type changes what a stay generates: that is a behavior change with its own evidence (the byte comparison against <code>master</code> and a cohort check), not a pin to bump quietly.</li>
 </ul>
@@ -2581,7 +2581,7 @@
 <li>The pins (row 7).</li>
 </ol>
 <h2 id="check">Check<a class="headerlink" href="#check" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>pytest<span class="w"> </span>tests/unit/modules/document<span class="w"> </span>tests/unit/test_llm_task_enum_sync.py<span class="w"> </span>tests/unit/test_section_loinc_meaning_2391.py<span class="w"> </span>tests/unit/codes<span class="w"> </span>tests/unit/test_clinical_documents.py
+<div class="highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>pytest<span class="w"> </span>tests/unit/modules/document<span class="w"> </span>tests/unit/modules/llm_service/test_llm_task_enum_sync.py<span class="w"> </span>tests/unit/modules/document/test_section_loinc_meaning_2391.py<span class="w"> </span>tests/unit/codes<span class="w"> </span>tests/unit/modules/llm_service/test_clinical_documents.py
 </span></code></pre></div>
 <h2 id="sources-the-entry-must-cite">Sources the entry must cite<a class="headerlink" href="#sources-the-entry-must-cite" title="Permanent link">&para;</a></h2>
 <p>The LOINC code cites the LOINC release it was read in (the snapshot row); a section LOINC cites its meaning in the reviewed table; the clinical content of the sections cites the standard it follows (HL7 C-CDA section, the Japanese document standard of the country).</p>

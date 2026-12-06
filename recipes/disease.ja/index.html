@@ -2571,7 +2571,7 @@
 <tr>
 <td>6</td>
 <td><code>clinosim/modules/clinical_course/reference_data/course_time_scale.yaml</code></td>
-<td>protocol が両方を持つとき、重症度ごとの日本目標在院日数と米国のそれの比を上下限で丸めた値 (異なれば <code>tests/unit/test_course_time_scale_3931.py</code> が失敗)</td>
+<td>protocol が両方を持つとき、重症度ごとの日本目標在院日数と米国のそれの比を上下限で丸めた値 (異なれば <code>tests/unit/modules/clinical_course/test_course_time_scale_3931.py</code> が失敗)</td>
 </tr>
 <tr>
 <td>7</td>
@@ -2604,7 +2604,7 @@
 <li>コホート確認: 疾患が期待した率で出力に現れること。</li>
 </ol>
 <h2 id="確認">確認<a class="headerlink" href="#確認" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>pytest<span class="w"> </span>tests/unit/modules/disease<span class="w"> </span>tests/unit/test_diagnosis_code_coverage.py<span class="w"> </span>tests/unit/test_course_time_scale_3931.py<span class="w"> </span>tests/unit/modules/clinical_course<span class="w"> </span>tests/unit/locale
+<div class="highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>pytest<span class="w"> </span>tests/unit/modules/disease<span class="w"> </span>tests/unit/codes/test_diagnosis_code_coverage.py<span class="w"> </span>tests/unit/modules/clinical_course/test_course_time_scale_3931.py<span class="w"> </span>tests/unit/modules/clinical_course<span class="w"> </span>tests/unit/locale
 </span></code></pre></div>
 <h2 id="記載すべき出典">記載すべき出典<a class="headerlink" href="#記載すべき出典" title="Permanent link">&para;</a></h2>
 <p>発生率、在院日数、合併症率、薬剤レジメンは、YAML 内で研究・registry・添付文書を引く。コードは権威表を引く。出典の無い定数を見つけたら変更せず pull request に列挙します。</p>
