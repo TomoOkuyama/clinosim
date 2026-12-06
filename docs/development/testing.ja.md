@@ -112,7 +112,14 @@ CI は `ci.yml` の `invariants` ジョブで、全 pull request と push に対
   `count("<path>")` を 1 つ置きます。カウンタは乱数を消費せず、CIF にも FHIR に
   も書かれず、実行の開始ごとにリセットされます。ランナーが出力ツリーの外の JSON
   サイドカーに書き出します。各シナリオは発火すべき経路を `expect` に列挙し、
-  1 つでも発火しなければ `run_corpus.py check` が失敗します。
+  1 つでも発火しなければ `run_corpus.py check` が失敗します。未解決のバグで
+  発火しない経路はシナリオに `expect: {xfail: {<path>: "#<issue>"}}` で印を付け
+  ます (経路は `all` か国別リストに残します)。`check` はそれを `KNOWN DEFECT`
+  と表示して失敗にはせず、発火した場合は修正と一緒に印を外すよう失敗にします。
+  この検査は全 pull request でも実行されます。`tests/invariants/test_cohort_invariants.py`
+  が、`invariants` ジョブがすでに生成しているコーパスのカウンタを検査する
+  ため (Issue #4588)、期待経路を黙らせる挙動変更は `refactoring` ラベルの有無に
+  関わらずここで失敗します。
 - **比較** — `scripts/refactor-diff.sh <base> <head>` は 2 つのコミットを
   detached worktree に展開し、それぞれでコーパスと US / JP コホート (seed 42、
   人口は既定 200・上限 300、2025-07-01..2026-06-30、CIF と FHIR) を生成し、全

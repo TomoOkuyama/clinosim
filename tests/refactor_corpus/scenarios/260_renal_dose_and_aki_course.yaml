@@ -1,11 +1,19 @@
 # Renal care: the antibiotic renal dose bands (the clearance recorded and the
 # dose rewritten), the AKI course and its dating, the discharge extension,
 # the dialysis session and its wearing off (Issue #3994).
+# Issue #4588: a moderate stay with the acute kidney injury forced on day 1. In
+# the severe stay the creatinine met the AKI definition before the complication
+# was recorded, so its onset was not moved (aki.complication.onset_moved, US). Four patients, because the
+# paths of a stay whose AKI is still unresolved at the discharge
+# (aki.discharge_extension.findings) and of one whose AKI the labs show late are
+# not both reached by one moderate stay.
 id: renal_dose_and_aki_course
 disease: bacterial_pneumonia
-severity: severe
+severity: moderate
+count: 4
 archetype: gradual_deterioration
 patient: {age: 82, sex: F, chronic_conditions: [N18, I50.9]}
+force_complications: [{name: acute_kidney_injury, day: 1}]
 expect:
   all:
     - renal.creatinine_clearance

@@ -7,7 +7,11 @@
 # usual creatinine (Issue #4433) the AKI definition is no longer met, so the
 # visit restarts
 # both drugs with their home regimen and renews the prescription, and the
-# follow-up visits renew them. Scenario 941 follows the same stay.
+# follow-up visits renew them. Scenario 941 follows the same stay. The visit is
+# 28 days after the discharge (Issue #4588; 14 until then): a stay now carries its
+# discharge state into the next encounter (the renal offset halves every 14 days,
+# reference data discharge_carry.yaml), so the creatinine at 14 days still meets
+# the AKI definition and the restart rightly waits.
 id: aki_home_metformin_arb_restarted_on_recovery
 kind: stay_followup
 disease: acute_kidney_injury
@@ -15,7 +19,7 @@ severity: moderate
 archetype: smooth_recovery
 patient: {age: 68, sex: F, chronic_conditions: [E11.9, I10]}
 followup_condition: E11.9
-post_discharge_days: 14
+post_discharge_days: 28
 followup_every_days: 60
 until: "2025-05-31"
 expect:

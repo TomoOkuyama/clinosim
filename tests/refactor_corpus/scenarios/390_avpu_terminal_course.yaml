@@ -1,6 +1,9 @@
+# Issue #4588: six patients instead of one, so that at least one dies (see
+# terminal_course_death).
 id: avpu_terminal_course
 disease: sepsis
 severity: severe
+count: 6
 archetype: sudden_deterioration
 patient: {age: 88, sex: M}
 countries: [JP]

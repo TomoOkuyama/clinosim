@@ -1,8 +1,16 @@
+# The ICU step-down of a stay whose ICU support lasts to the day before the
+# discharge (Issue #3555). Re-targeted by Issue #4588: the sudden-deterioration
+# pneumonia of this scenario used to stay on ICU-level support until the
+# discharge, but it now recovers on the physiology the labs and vitals read at
+# their own time, so that stay steps down by the criteria. A cardiogenic shock forced on day 3
+# of a severe acute myocardial infarction keeps the ICU-level support
+# running up to the day before the discharge in this stay, so the step-down falls
+# back to that day.
 id: icu_step_down_before_discharge
-disease: bacterial_pneumonia
+disease: acute_mi
 severity: severe
-archetype: sudden_deterioration
-patient: {age: 90, sex: F}
+patient: {age: 66, sex: M}
+force_complications: [{name: cardiogenic_shock, day: 3}]
 countries: [US]
 expect:
   all: [icu_step_down.before_discharge]

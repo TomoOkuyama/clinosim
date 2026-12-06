@@ -17,6 +17,9 @@ worktree per commit) and writes the fired counters of what it ran
 
   python tests/refactor_corpus/run_corpus.py check FILE [FILE ...]
       Fail unless every path a scenario expects fired at least once in it.
+      A path listed under ``expect.xfail`` (``{path: '#issue'}``) is a known
+      defect: printed as KNOWN DEFECT, not a failure while it stays silent,
+      and a failure once it fires (remove the mark with the fix).
 
   python tests/refactor_corpus/run_corpus.py report BASE_COUNTERS HEAD_COUNTERS
       Print the fired counters of both commits side by side.
@@ -124,6 +127,12 @@ def load_scenarios(directory: Path = SCENARIOS_DIR) -> list[dict[str, Any]]:
                 f"scenario id {scenario['id']!r} is defined in {defined_in[scenario['id']]} and {path.name}"
             )
         defined_in[scenario["id"]] = path.name
+        expected = {p for country in ("US", "JP") for p in expected_paths(scenario, country)}
+        for counter, issue in known_defects(scenario).items():
+            if counter not in expected:
+                raise ValueError(f"{path.name}: xfail {counter!r} is not an expected path of the scenario")
+            if not re.fullmatch(r"#\d+", str(issue)):
+                raise ValueError(f"{path.name}: xfail {counter!r} needs an issue reference like '#1234', not {issue!r}")
         scenarios.append(scenario)
     if not scenarios:
         raise ValueError(f"no scenario file in {directory}")
@@ -138,6 +147,16 @@ def expected_paths(scenario: dict[str, Any], country: str) -> list[str]:
     """The fired-counter paths the scenario must fire in ``country``."""
     expect = scenario.get("expect") or {}
     return [*(expect.get("all") or []), *(expect.get(country) or [])]
+
+
+def known_defects(scenario: dict[str, Any]) -> dict[str, str]:
+    """The expected paths known not to fire because of an open bug: ``{path: issue reference}``.
+
+    ``expect.xfail`` maps a path that is also listed under ``all`` or a country to the issue
+    that tracks why it does not fire. ``check`` reports such a path as KNOWN instead of failing
+    on it, and fails when it fires (the mark is stale: remove it with the fix).
+    """
+    return dict((scenario.get("expect") or {}).get("xfail") or {})
 
 
 def _counters() -> Any:
@@ -694,18 +713,36 @@ def compare(a: Path, b: Path) -> list[str]:
     return lines
 
 
-def check(files: list[Path], scenarios: list[dict[str, Any]]) -> list[str]:
-    """The expected paths that did not fire, as ``country/scenario: path`` lines."""
+def classify(files: list[Path], scenarios: list[dict[str, Any]]) -> tuple[list[str], list[str]]:
+    """``(failures, known)`` as ``country/scenario: path`` lines.
+
+    A failure is an expected path that did not fire, or a path marked ``xfail`` that fired (a
+    stale mark). ``known`` are the ``xfail`` paths that did not fire, with their issue.
+    """
     by_id = {s["id"]: s for s in scenarios}
-    missing: list[str] = []
+    failures: list[str] = []
+    known: list[str] = []
     for file in files:
         data = json.loads(file.read_text(encoding="utf-8"))
         country = data["country"]
         for name, fired in (data.get("scenarios") or {}).items():
+            xfail = known_defects(by_id[name])
             for path in expected_paths(by_id[name], country):
-                if fired is None or fired.get(path, 0) < 1:
-                    missing.append(f"{country}/{name}: {path}")
-    return missing
+                did_fire = fired is not None and fired.get(path, 0) >= 1
+                line = f"{country}/{name}: {path}"
+                if path in xfail:
+                    if did_fire:
+                        failures.append(f"{line} fired although marked xfail {xfail[path]}: remove the mark")
+                    else:
+                        known.append(f"{line} ({xfail[path]})")
+                elif not did_fire:
+                    failures.append(line)
+    return failures, known
+
+
+def check(files: list[Path], scenarios: list[dict[str, Any]]) -> list[str]:
+    """The expected paths that did not fire (and the stale ``xfail`` marks), as ``country/scenario: path`` lines."""
+    return classify(files, scenarios)[0]
 
 
 #: The sidecars ``scripts/refactor-diff.sh`` writes per commit, in report column order.
@@ -789,7 +826,9 @@ def main(argv: list[str] | None = None) -> int:
         rest = [a for a in args.simulate_args if a != "--"]
         result = run_cohort(rest)
     else:
-        missing = check(args.files, scenarios)
+        missing, known = classify(args.files, scenarios)
+        for line in known:
+            print(f"KNOWN DEFECT  {line}")
         for line in missing:
             print(f"NOT FIRED  {line}")
         return 1 if missing else 0
