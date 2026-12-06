@@ -219,7 +219,7 @@ Individual files:
 - [`tests/unit/modules/hai/test_hai_enricher.py`](../../../tests/unit/modules/hai/test_hai_enricher.py)
   — POST_ENCOUNTER enricher determinism + `extensions["device"]`
   consumption.
-- [`tests/unit/test_derive_lab_values_hai.py`](../../../tests/unit/test_derive_lab_values_hai.py)
+- [`tests/unit/modules/physiology/test_derive_lab_values_hai.py`](../../../tests/unit/modules/physiology/test_derive_lab_values_hai.py)
   — lab-lift closed-form vs `derive_lab_values` parity.
 - [`tests/unit/modules/hai/test_forced_scenario_hai.py`](../../../tests/unit/modules/hai/test_forced_scenario_hai.py)
   — `ForcedScenario.force_hai_event` deterministic injection.

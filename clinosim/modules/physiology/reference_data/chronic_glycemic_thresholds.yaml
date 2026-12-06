@@ -14,7 +14,7 @@
 # The HbA1c measurement-noise + clamp pair mirror
 # `locale/shared/longitudinal/hba1c_trajectory.yaml` (the longitudinal
 # subsystem authors a per-encounter HbA1c trajectory with the same
-# sigma + clamp; `tests/unit/test_physiology_longitudinal_sync.py`
+# sigma + clamp; `tests/unit/modules/physiology/test_physiology_longitudinal_sync.py`
 # pins the agreement).
 #
 # Acid-base `respiratory_fraction` is the share of the acid-base

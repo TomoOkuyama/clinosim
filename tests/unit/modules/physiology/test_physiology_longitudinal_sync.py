@@ -17,7 +17,7 @@ from clinosim.datafiles import load_data_yaml
 
 pytestmark = pytest.mark.unit
 
-_ROOT = Path(__file__).resolve().parents[2] / "clinosim"
+_ROOT = Path(__file__).resolve().parents[4] / "clinosim"
 _PHYSIOLOGY = _ROOT / "modules/physiology/reference_data/chronic_glycemic_thresholds.yaml"
 _TRAJECTORY = _ROOT / "locale/shared/longitudinal/hba1c_trajectory.yaml"
 

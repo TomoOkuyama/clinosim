@@ -154,7 +154,7 @@ def test_us_ldl_loinc_is_13457_7_calc_not_2089_1_generic() -> None:  # noqa: N80
 
     import yaml
 
-    mapping_path = Path(__file__).resolve().parents[2] / "clinosim" / "locale" / "us" / "code_mapping_lab.yaml"
+    mapping_path = Path(__file__).resolve().parents[4] / "clinosim" / "locale" / "us" / "code_mapping_lab.yaml"
     with mapping_path.open(encoding="utf-8") as fh:
         mapping = yaml.safe_load(fh)
     assert mapping.get("LDL") == "13457-7", (

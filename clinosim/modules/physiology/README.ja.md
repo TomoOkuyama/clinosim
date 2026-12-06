@@ -305,7 +305,7 @@ pytest tests/unit -k "physiology or i10_stage_physiology" -q
 
 個別ファイル:
 
-- [`tests/unit/test_physiology.py`](../../../tests/unit/test_physiology.py)
+- [`tests/unit/modules/physiology/test_physiology.py`](../../../tests/unit/modules/physiology/test_physiology.py)
   — state 初期化 + 導出不変量。
 - [`tests/unit/modules/patient/test_i10_stage_physiology.py`](../../../tests/unit/modules/patient/test_i10_stage_physiology.py)
   — I10 (高血圧) stage → physiology coupling の regression。
