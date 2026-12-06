@@ -136,8 +136,10 @@ def co_disease_course(protocol: Any, treat_day: int, deferred_orders: list[Order
 
 
 def _supportive_type(order: Order) -> str:
-    """The ``type`` of a supportive order (its display name is ``<type>: <detail>``)."""
-    return (order.display_name or "").split(":", 1)[0].strip()
+    """The ``type`` of a supportive order: the category it was placed with
+    (``Order.supportive_type``, Issue #4398: a fluid medication is not named
+    ``<type>: <detail>``), else the prefix of its display name."""
+    return order.supportive_type or (order.display_name or "").split(":", 1)[0].strip()
 
 
 def merge_co_disease_orders(existing: list[Order], co_orders: list[Order], co_imaging: list[Order]) -> list[Order]:
@@ -156,7 +158,7 @@ def merge_co_disease_orders(existing: list[Order], co_orders: list[Order], co_im
     """
     skipped = set(mixed_condition_rules().always_skipped_supportive_types)
     lab_names = {o.display_name for o in existing if o.order_type == OrderType.LAB}
-    supportive_types = {_supportive_type(o) for o in existing if ":" in (o.display_name or "")}
+    supportive_types = {_supportive_type(o) for o in existing if o.supportive_type or ":" in (o.display_name or "")}
     covered = imaging_study_keys(existing)
 
     structured = [o for o in co_imaging if not (imaging_study_keys([o]) & covered)]

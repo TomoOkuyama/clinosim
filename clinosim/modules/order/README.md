@@ -261,7 +261,7 @@ from clinosim.modules.order.pediatric_dose import dose_orders_for_child  # (orde
 from clinosim.modules.order.route import determine_route  # (drug_name, clinical_intent, drug_id="") -> "IV" | "SC" | "IM" | the catalog default route | "PO"
 
 # Maintenance IV-fluid stop (Issue #3409, #3999)
-from clinosim.modules.order.maintenance_iv_fluid import is_maintenance_iv_fluid_name  # (name) -> bool
+from clinosim.modules.order.maintenance_iv_fluid import is_maintenance_iv_fluid  # (order) -> bool; the order's fluid_regimen is the maintenance one (Issue #4398)
 from clinosim.modules.order.maintenance_iv_fluid import stop_maintenance_iv_fluid  # (orders, day, oral_diet_since_day, day_start) -> the stopped orders
 
 # Permissive hypertension window and antihypertensive hold (Issue #3557, #3999)
@@ -501,7 +501,7 @@ from clinosim.modules.order.stop_marker import (
   arrival plus the same placement offset, kept within the ED period
   (`workup_order_time`); ward care (`care_supportive_types`) and the
   maintenance IV fluid
-  (`maintenance_iv_fluid.is_maintenance_iv_fluid_name`) stay at the
+  (a protocol line whose `regimen` is `maintenance`, Issue #4398) stay at the
   admission time. Only the anchor changes, no draw is added or reordered.
   Specimen collection, result times, imaging study times and the MAR first
   doses (`generate_mar(dose_floor=ED arrival)`) follow the order time.

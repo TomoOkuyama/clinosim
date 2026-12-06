@@ -59,7 +59,9 @@ def _order_strings() -> dict[str, bool]:
             if is_drugs_section_pointer(detail):
                 continue  # not an order (Issue #3596)
             kind = classify_inpatient_supportive(detail, entry.get("type", ""))
-            out[f"{entry['type']}: {detail}"] = kind == OrderType.MEDICATION
+            # A fluid medication is named by its detail alone (Issue #4398).
+            named_by_fluid = bool(entry.get("regimen")) and kind == OrderType.MEDICATION
+            out[detail if named_by_fluid else f"{entry['type']}: {detail}"] = kind == OrderType.MEDICATION
     return out
 
 
@@ -123,7 +125,7 @@ def test_medication_path_leaks_are_whole_phrases() -> None:
         "ラクツロース: 30mL 経口 1日3回 (肝性脳症がある場合)"
     )
     assert "NSAIDs" in localize_drug_name("pain_management: Acetaminophen 1000mg IV + NSAIDs", "ja")
-    assert "until" not in localize_drug_name("IV_fluid: Lactated Ringer's 75-100 mL/h until oral intake", "ja")
+    assert "until" not in localize_drug_name("Lactated Ringer's 75-100 mL/h until oral intake", "ja")
 
 
 def test_aha_asa_is_never_aspirin() -> None:

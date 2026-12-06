@@ -147,7 +147,7 @@ order_protocols:
       - {test: "CT_Head_NonContrast", urgency: "stat"}
       - {test: "CT_Angiography_Head", urgency: "stat", probability: 0.70}  # spot sign for expansion risk
     supportive:
-      - {type: "IV_fluid", drug_id: normal_saline, detail: "NS 80 mL/h"}
+      - {type: "IV_fluid", drug_id: normal_saline, regimen: maintenance, detail: "NS 80 mL/h"}
       - {type: "BP_management", detail: "Target SBP < 140 mmHg per AHA/ASA guidelines"}
       - {type: "DVT_prophylaxis", detail: "Pneumatic compression devices (SCDs) — delay pharmacologic prophylaxis 24-48h"}
       - {type: "NPO", detail: "NPO until swallowing assessment"}

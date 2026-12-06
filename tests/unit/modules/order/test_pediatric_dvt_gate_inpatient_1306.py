@@ -42,7 +42,7 @@ def _protocol_with_yaml_dvt_prophylaxis() -> dict:
             "admission_orders": {
                 "labs": [],
                 "supportive": [
-                    {"type": "IV_fluid", "detail": "NS 100 mL/h"},
+                    {"type": "IV_fluid", "detail": "NS 100 mL/h", "drug_id": "normal_saline", "regimen": "maintenance"},
                     {"type": "DVT_prophylaxis", "detail": "Enoxaparin 40mg SC daily"},
                     {"type": "Positioning", "detail": "HOB 30 degrees"},
                 ],
@@ -70,7 +70,7 @@ def _has_enoxaparin(orders) -> bool:
 
 
 def _has_iv_fluid(orders) -> bool:
-    return any((o.display_name or "").startswith("IV_fluid:") for o in orders)
+    return any(o.supportive_type == "IV_fluid" for o in orders)
 
 
 def test_no_patient_gets_enoxaparin_from_place_admission_orders_after_1342():

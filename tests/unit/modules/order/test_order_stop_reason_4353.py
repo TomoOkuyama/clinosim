@@ -88,14 +88,14 @@ def test_stop_order_rejects_an_unknown_reason() -> None:
 
 
 def test_maintenance_fluid_stopped_when_the_diet_is_oral_states_oral_intake() -> None:
-    o = _order("ORD-E1-ADM-S00", "IV_fluid: NS 125 mL/h")
+    o = _order("ORD-E1-ADM-S00", "NS 125 mL/h", fluid_regimen="maintenance")
     grace = maintenance_iv_fluid_rules().grace_days
     assert stop_maintenance_iv_fluid([o], 3, 3 - grace, datetime(2025, 3, 4)) == [o]
     assert o.stop_reason == "oral_intake_resumed"
 
 
 def test_maintenance_fluid_stopped_at_the_cap_states_the_day_limit() -> None:
-    o = _order("ORD-E1-ADM-S00", "IV_fluid: NS 125 mL/h")
+    o = _order("ORD-E1-ADM-S00", "NS 125 mL/h", fluid_regimen="maintenance")
     day = maintenance_iv_fluid_rules().max_days
     assert stop_maintenance_iv_fluid([o], day, None, datetime(2025, 3, 1) + timedelta(days=day)) == [o]
     assert o.stop_reason == "maintenance_fluid_day_limit"

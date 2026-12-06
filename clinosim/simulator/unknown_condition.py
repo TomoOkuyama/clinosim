@@ -243,7 +243,8 @@ def _simulate_unknown_condition(
     # Supportive medications (even unknown conditions need basic care)
     supportive_meds = [
         {"drug": "Acetaminophen 500mg PO q6h PRN", "intent": "antipyretic for fever"},
-        {"drug": "IV_fluid: NS 80mL/h", "intent": "hydration"},
+        # Issue #4398: a fluid medication is named by its fluid and rate (no category prefix).
+        {"drug": "NS 80mL/h", "intent": "hydration", "regimen": "maintenance", "route": "IV"},
     ]
     # If fever is the complaint, empiric antibiotics may be started
     if "fever" in complaint:
@@ -256,6 +257,8 @@ def _simulate_unknown_condition(
                 patient_id=patient.patient_id,
                 order_type=OrderType.MEDICATION,
                 display_name=med["drug"],
+                fluid_regimen=med.get("regimen", ""),
+                route=med.get("route", ""),
                 urgency="routine",
                 clinical_intent=t(
                     "encounter_intent.unknown_treatment", "en", complaint=complaint, intent=med["intent"]

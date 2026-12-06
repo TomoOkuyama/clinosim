@@ -230,6 +230,9 @@ order_protocols:
       # states both targets.
       - type: "IV_fluid"
         drug_id: normal_saline
+        regimen: titrated
+        # A titrated infusion with no rate runs continuously (Issue #4335).
+        frequency: CONTINUOUS
         detail: "NS restricted volume, titrate to SBP 80-90 mmHg until bleeding controlled; MAP >= 80 mmHg if severe TBI"
         dose_text:
           en: "Restricted volume, titrate to systolic BP 80-90 mmHg (MAP 50-60 mmHg) until major bleeding is controlled; with severe TBI (GCS <= 8) maintain MAP >= 80 mmHg"

@@ -441,9 +441,14 @@ def _validate_supportive_drug_identity(disease_id: str, node: Any, path: str = "
     must come from a declared catalog id, never from a catalog name found inside
     the free-text detail ("NS with thiamine given first" is saline, not
     thiamine). A ``drug_id`` on any supportive line must be a catalog drug, and
-    an ``IV_fluid`` line's must be an electrolyte solution.
+    an ``IV_fluid`` line's must be an electrolyte solution. An ``IV_fluid`` line
+    also states its ``regimen`` (``maintenance_iv_fluid.yaml`` ``fluid_regimens``),
+    which the maintenance-fluid stop rule reads in place of the order's name. A
+    line's optional ``frequency`` is a known frequency token (Issue #4335).
     """
     from clinosim.codes.drugs import drug_classes, get_drug
+    from clinosim.locale.loader import load_frequency_tokens
+    from clinosim.modules.order.maintenance_iv_fluid import maintenance_iv_fluid_rules
 
     if isinstance(node, dict):
         supportive = node.get("supportive")
@@ -459,9 +464,24 @@ def _validate_supportive_drug_identity(disease_id: str, node: Any, path: str = "
                         "name its fluid (normal_saline, lactated_ringer_solution), the order's drug is not read "
                         "from the detail text (Issue #4398)."
                     )
+                if item.get("frequency") and str(item["frequency"]).lower() not in load_frequency_tokens():
+                    raise ValueError(
+                        f"disease {disease_id!r}: {where} frequency {item['frequency']!r} is not a token of "
+                        "codes/data/frequency-tokens.yaml (Issue #4335)."
+                    )
                 if declared and get_drug(str(declared)) is None:
                     raise ValueError(
                         f"disease {disease_id!r}: {where} drug_id {declared!r} is not in the drug catalog."
+                    )
+                if (
+                    item.get("type") == "IV_fluid"
+                    and item.get("regimen") not in maintenance_iv_fluid_rules().fluid_regimens
+                ):
+                    raise ValueError(
+                        f"disease {disease_id!r}: {where} (IV_fluid: {item.get('detail')!r}) states regimen "
+                        f"{item.get('regimen')!r}, not one of {list(maintenance_iv_fluid_rules().fluid_regimens)} "
+                        "(maintenance_iv_fluid.yaml fluid_regimens); the maintenance-fluid stop rule reads it "
+                        "(Issue #4398)."
                     )
                 if item.get("type") == "IV_fluid" and "electrolyte_solution" not in drug_classes(str(declared)):
                     raise ValueError(

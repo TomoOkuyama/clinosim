@@ -109,7 +109,7 @@ order_protocols:
     imaging:
       - {test: "Chest_Xray_PA", urgency: "routine", probability: 0.50}
     supportive:
-      - {type: "IV_fluid", drug_id: normal_saline, detail: "NS or LR 500-1000mL bolus, then 125-250mL/h"}
+      - {type: "IV_fluid", drug_id: normal_saline, regimen: bolus, detail: "NS or LR 500-1000mL bolus, then 125-250mL/h"}
       - {type: "NPO", detail: "Nothing by mouth pending endoscopy"}
       - {type: "large_bore_IV", detail: "Two large-bore (16-18G) peripheral IVs"}
       - {type: "PPI", detail: "Omeprazole 80mg IV bolus, then 8mg/h continuous infusion"}

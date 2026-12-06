@@ -89,7 +89,7 @@ order_protocols:
       - {test: "Spine_MRI", urgency: "urgent", probability: 0.80}  # differentiate acute vs. old, exclude tumor
     supportive:
       - {type: "bed_rest", detail: "Bed rest with gradual mobilization as pain allows"}
-      - {type: "IV_fluid", drug_id: normal_saline, detail: "NS 60-80 mL/h"}
+      - {type: "IV_fluid", drug_id: normal_saline, regimen: maintenance, detail: "NS 60-80 mL/h"}
       - {type: "DVT_prophylaxis", detail: "Enoxaparin 2000IU SC daily or pneumatic compression"}
 
   daily_monitoring:

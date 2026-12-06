@@ -16,10 +16,15 @@
 #     (standard deviation `oral_intake_sd_ml_after_stop`), at the reference
 #     body weight. Without it the stopped IV volume is not replaced and the
 #     charted balance dehydrates the patient.
-#   - Scope. Only an order whose display name starts with
-#     `order_display_prefix` and whose detail has none of
-#     `excluded_detail_markers` (a bolus, a titrated or resuscitation regimen,
-#     a burn formula) is a maintenance fluid; those are left to run.
+#   - Scope (Issue #4398). Only an order whose `fluid_regimen` is
+#     `maintenance_regimen` is a maintenance fluid. A supportive `IV_fluid`
+#     line of a disease protocol states its `regimen`, one of `fluid_regimens`,
+#     and the order carries it; the rule does not read the order's name or the
+#     words of its detail. The other regimens are left to run: a `bolus`, a
+#     `titrated` infusion (a rate set to a target, or stepped down), a
+#     `resuscitation` regimen (aggressive hydration, a burn formula) and
+#     `other` (a fluid given with its own end, such as "until oral intake", or
+#     with no rate of its own).
 #
 # Source: none read for these values. They are model choices that keep the
 # order inside the days of an acute stay; they are not guideline figures.
@@ -35,15 +40,10 @@ grace_days: 1
 max_days: 7
 oral_intake_mean_ml_after_stop: 1500
 oral_intake_sd_ml_after_stop: 300
-order_display_prefix: "IV_fluid:"
-excluded_detail_markers:
+fluid_regimens:
+  - maintenance
   - bolus
-  - wide open
-  - titrate
-  - Parkland
-  - aggressive
-  - "then "
-  - "until oral intake"
-  - restrict
-  - thiamine
-  - "mL/kg"
+  - titrated
+  - resuscitation
+  - other
+maintenance_regimen: maintenance

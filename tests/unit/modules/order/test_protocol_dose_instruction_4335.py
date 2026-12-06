@@ -142,7 +142,7 @@ def test_the_supportive_saline_carries_its_instruction(disease: str, country: st
     (order,) = [
         o
         for d, o in _admission_medication_orders(country)
-        if d == disease and o.display_name.startswith("IV_fluid: NS")
+        if d == disease and o.supportive_type == "IV_fluid" and o.display_name.startswith("NS")
     ]
     assert order.dose_quantity is None
     assert order.dose_text_en and order.dose_text_ja

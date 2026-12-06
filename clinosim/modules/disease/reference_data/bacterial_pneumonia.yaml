@@ -104,7 +104,7 @@ order_protocols:
     imaging:
       - {test: "Chest_Xray_PA_Lateral", urgency: "stat"}
     supportive:
-      - {type: "IV_fluid", drug_id: normal_saline, detail: "NS 80-125 mL/h"}
+      - {type: "IV_fluid", drug_id: normal_saline, regimen: maintenance, detail: "NS 80-125 mL/h"}
       - {type: "O2", detail: "Nasal cannula SpO2 >= 94%"}
       - {type: "antipyretic", detail: "Acetaminophen 500mg PO q6h PRN temp >= 38.5"}
       - {type: "DVT_prophylaxis", detail: "Enoxaparin 2000IU SC daily"}

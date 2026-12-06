@@ -248,7 +248,7 @@ from clinosim.modules.order.pediatric_dose import dose_orders_for_child  # (orde
 from clinosim.modules.order.route import determine_route  # (drug_name, clinical_intent, drug_id="") -> "IV" | "SC" | "IM" | カタログの既定経路 | "PO"
 
 # 維持輸液の中止 (Issue #3409, #3999)
-from clinosim.modules.order.maintenance_iv_fluid import is_maintenance_iv_fluid_name  # (name) -> bool
+from clinosim.modules.order.maintenance_iv_fluid import is_maintenance_iv_fluid  # (order) -> bool; オーダーの fluid_regimen が維持輸液 (Issue #4398)
 from clinosim.modules.order.maintenance_iv_fluid import stop_maintenance_iv_fluid  # (orders, day, oral_diet_since_day, day_start) -> 中止したオーダー
 
 # 許容性高血圧の期間と降圧薬の保留 (Issue #3557, #3999)
@@ -467,7 +467,7 @@ from clinosim.modules.order.stop_marker import (
   酸素・ネブライザー・輸液ボーラスなどの初期支持療法) は、救急外来到着時刻
   に従来と同じ発注オフセットを足した時刻 (救急外来の期間内に収める、
   `workup_order_time`) に出る。病棟ケア (`care_supportive_types`) と維持輸液
-  (`maintenance_iv_fluid.is_maintenance_iv_fluid_name`) は入院時刻の
+  (`regimen` が `maintenance` のプロトコル行、Issue #4398) は入院時刻の
   まま。変えるのは基準時刻だけで、乱数の追加・順序変更はない。検体採取、
   結果時刻、画像検査時刻、MAR の初回投与 (`generate_mar(dose_floor=救急外来到着)`)
   はオーダー時刻に従う。

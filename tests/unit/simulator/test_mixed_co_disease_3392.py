@@ -79,7 +79,7 @@ def test_merge_leaves_out_what_the_stay_already_has() -> None:
     merged = merge_co_disease_orders(primary, co, [])
     have_labs = {o.display_name for o in primary if o.order_type == OrderType.LAB}
     assert not [o for o in merged if o.order_type == OrderType.LAB and o.display_name in have_labs]
-    assert not [o for o in merged if o.display_name.startswith(("IV_fluid:", "DVT_prophylaxis:"))]
+    assert not [o for o in merged if o.supportive_type in ("IV_fluid", "DVT_prophylaxis")]
     names = {o.display_name for o in merged}
     assert any(n.startswith("Ceftriaxone ") for n in names) and any(n.startswith("Azithromycin ") for n in names)
     assert any(n.startswith("O2:") for n in names)

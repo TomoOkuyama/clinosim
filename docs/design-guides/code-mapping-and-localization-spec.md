@@ -332,7 +332,7 @@ The output language of a country is `countries.lang_for(country)`; CIF `<base>_<
 
 #### Administered drug label (narrative)
 
-A supportive order is stored as `"<type>: <detail>"`. The `<type>` is a category label for most orders (`antipyretic`, `IV_fluid`) and the drug itself for some (`lactulose: 30mL PO TID if encephalopathy`). Narratives never strip the prefix themselves: every drug named from a medication row (MAR administration or prescription) goes through `modules.document.narrative._drug_names`:
+A supportive order is stored as `"<type>: <detail>"` (the fluid medication of an `IV_fluid` line, as its `<detail>` alone, Issue #4398). The `<type>` is a category label for most orders (`antipyretic`, `IV_fluid`) and the drug itself for some (`lactulose: 30mL PO TID if encephalopathy`). Narratives never strip the prefix themselves: every drug named from a medication row (MAR administration or prescription) goes through `modules.document.narrative._drug_names`:
 
 | Function | Use |
 |---|---|

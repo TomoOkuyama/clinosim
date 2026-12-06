@@ -141,7 +141,7 @@ order_protocols:
     imaging:
       - {test: "Chest_Xray_preop", urgency: "routine"}
     supportive:
-      - {type: "IV_fluid", drug_id: lactated_ringer_solution, detail: "Lactated Ringer's 75-100 mL/h until oral intake"}
+      - {type: "IV_fluid", drug_id: lactated_ringer_solution, regimen: other, detail: "Lactated Ringer's 75-100 mL/h until oral intake"}
       # Issue #2611: multimodal analgesia as its component orders (TKA ERAS:
       # scheduled acetaminophen + COX-2 inhibitor + PRN opioid).
       - {type: "pain_management", detail: "Acetaminophen 1000mg PO q6h"}

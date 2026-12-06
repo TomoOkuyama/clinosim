@@ -24,7 +24,7 @@ from clinosim.datafiles import load_data_yaml
 from clinosim.locale.free_text import localize_drug_name
 from clinosim.modules.document.narrative._drug_names import administered_drug_label
 from clinosim.modules.order.engine import place_admission_orders
-from clinosim.modules.order.maintenance_iv_fluid import is_maintenance_iv_fluid_name
+from clinosim.modules.order.maintenance_iv_fluid import is_maintenance_iv_fluid
 from clinosim.types.encounter import Order, OrderType
 from tests.unit.modules.document.narrative.test_jp_no_english_words_3034 import _english_words
 
@@ -39,7 +39,7 @@ def _fluid_order(disease: str, country: str) -> Order:
     orders = place_admission_orders(
         protocol, "P1", "E1", datetime(2025, 3, 1, 9), country, np.random.default_rng(0), patient_weight_kg=70.0
     )
-    (fluid,) = [o for o in orders if o.display_name.startswith("IV_fluid:")]
+    (fluid,) = [o for o in orders if o.order_id.endswith("-ADM-S00") and o.drug_id == "normal_saline"]
     return fluid
 
 
@@ -86,4 +86,4 @@ def test_administered_fluid_label_reads_as_japanese(disease: str) -> None:
 @pytest.mark.parametrize("disease", _TRAUMA)
 def test_fluid_line_stays_a_titrated_not_a_maintenance_fluid(disease: str) -> None:
     """The titrated resuscitation fluid is not stopped by the maintenance-fluid rule (Issue #3409)."""
-    assert not is_maintenance_iv_fluid_name(_fluid_order(disease, "US").display_name)
+    assert not is_maintenance_iv_fluid(_fluid_order(disease, "US"))

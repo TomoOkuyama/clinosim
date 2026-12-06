@@ -331,7 +331,7 @@ Guard: `tests/unit/output/test_encounter_type_3657.py`。`tests/unit/modules/ped
 
 #### 投与薬の表示名 (叙述文書)
 
-支持療法オーダーは `"<type>: <detail>"` で保存される。`<type>` は多くの場合カテゴリ名 (`antipyretic`、`IV_fluid`) だが、薬剤そのもの (`lactulose: 30mL PO TID if encephalopathy`) のこともある。叙述文書は接頭辞を自前で除去せず、投薬行 (MAR 投与・処方) から薬剤名を出す箇所はすべて `modules.document.narrative._drug_names` を通す。
+支持療法オーダーは `"<type>: <detail>"` で保存される (`IV_fluid` 行の輸液の薬剤オーダーは `<detail>` のみ、Issue #4398)。`<type>` は多くの場合カテゴリ名 (`antipyretic`、`IV_fluid`) だが、薬剤そのもの (`lactulose: 30mL PO TID if encephalopathy`) のこともある。叙述文書は接頭辞を自前で除去せず、投薬行 (MAR 投与・処方) から薬剤名を出す箇所はすべて `modules.document.narrative._drug_names` を通す。
 
 | 関数 | 用途 |
 |---|---|

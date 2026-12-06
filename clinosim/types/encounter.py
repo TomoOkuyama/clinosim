@@ -399,6 +399,20 @@ class Order:
     # the regimen from what was written. Empty on every order the band did
     # not rewrite.
     renal_written_regimen: dict[str, Any] = field(default_factory=dict)
+    # Issue #4398: the regimen of a supportive IV-fluid order, the ``regimen`` its
+    # protocol line states (``maintenance``, ``bolus``, ``titrated``,
+    # ``resuscitation``, ``other``; ``reference_data/maintenance_iv_fluid.yaml``
+    # ``fluid_regimens``), read by the maintenance-fluid stop rule instead of the
+    # order's name. ``""`` on every other order. Simulator-internal: the CIF
+    # writer does not write it (``output.cif_writer.cif_record_dict``).
+    fluid_regimen: str = ""
+    # Issue #4398: the ``type`` (category) of the protocol's supportive line the
+    # order was placed from (``IV_fluid``, ``pain_management``, ...), for every
+    # order of ``place_admission_orders``' supportive loop; ``""`` on every other
+    # order. An order is no longer named ``<type>: <detail>`` throughout (a fluid
+    # medication is named by its fluid and rate), so the category is read from
+    # here (``simulator.mixed_condition``). Simulator-internal, not written to the CIF.
+    supportive_type: str = ""
 
     def __post_init__(self) -> None:
         if not self.drug_id and self.order_type == OrderType.MEDICATION and self.display_name:

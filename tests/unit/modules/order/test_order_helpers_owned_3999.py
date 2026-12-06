@@ -31,7 +31,7 @@ from clinosim.modules.order.pediatric_dose import ChildDosing, child_dosing, dos
 assert route.determine_route("Ceftriaxone 1g", "IV infusion") == "IV"
 assert route.determine_route("Atorvastatin 20mg", "") == "PO"
 assert maintenance_iv_fluid.maintenance_iv_fluid_rules().grace_days >= 0
-assert maintenance_iv_fluid.is_maintenance_iv_fluid_name("IV_fluid: NS 125 mL/h")
+assert maintenance_iv_fluid.maintenance_iv_fluid_rules().maintenance_regimen == "maintenance"
 assert permissive_hypertension.permissive_hypertension_rules().held_classes
 assert permissive_hypertension.permissive_windows([]) == ()
 assert issubclass(ChildDosing, tuple)

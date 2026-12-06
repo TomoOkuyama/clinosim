@@ -1031,7 +1031,7 @@ def place_admission_orders(
 
     if not admission.get("supportive"):
         admission["supportive"] = [
-            {"type": "IV_fluid", "detail": "NS 125 mL/h"},
+            {"type": "IV_fluid", "detail": "NS 125 mL/h", "drug_id": "normal_saline", "regimen": "maintenance"},
             {"type": "DVT_prophylaxis", "detail": "Enoxaparin 2000IU SC daily"},
         ]
 
@@ -1161,7 +1161,9 @@ def place_admission_orders(
             link_step_down(course, oral, admission_time)
             orders.extend(oral)
 
-    from clinosim.modules.order.maintenance_iv_fluid import is_maintenance_iv_fluid_name
+    from clinosim.modules.order.maintenance_iv_fluid import maintenance_iv_fluid_rules
+
+    maintenance_regimen = maintenance_iv_fluid_rules().maintenance_regimen
 
     # Supportive orders — classify into medication vs. care plan/therapy via
     # the canonical treatment_classifier (single source of truth shared with
@@ -1182,13 +1184,24 @@ def place_admission_orders(
         # working unchanged.
         detail_raw = supportive_detail_raw(sup, country)
         order_type = classify_inpatient_supportive(detail_raw, sup_type)
+        # Issue #4398: a fluid medication is named by its fluid and rate; the
+        # protocol category is not part of the name (it stays in the order's
+        # intent) and the maintenance-fluid rule reads the regimen the line
+        # states (``fluid_regimen``), not the name.
+        regimen = str(sup.get("regimen") or "")
+        named_by_fluid = bool(regimen) and order_type == OrderType.MEDICATION
+        count("order.maintenance_iv_fluid.regimen_matched", when=named_by_fluid and regimen == maintenance_regimen)
         order = Order(
             order_id=f"ORD-{encounter_id}-ADM-{id_infix}S{i:02d}",
             encounter_id=encounter_id,
             patient_id=patient_id,
             order_type=order_type,
             order_code="",
-            display_name=f"{sup['type']}: {detail_raw}",
+            display_name=detail_raw if named_by_fluid else f"{sup['type']}: {detail_raw}",
+            fluid_regimen=regimen,
+            # Issue #4335: the cadence the line states when its detail has none (a titrated infusion).
+            frequency=str(sup.get("frequency") or ""),
+            supportive_type=sup_type,
             # Issue #4398: the drug a protocol line declares (``drug_id``), not
             # the catalog name found first in its free-text detail ("NS with
             # thiamine given first" is saline); "" resolves from the name.
@@ -1201,7 +1214,7 @@ def place_admission_orders(
             ordered_datetime=_supportive_time(
                 int(rng.normal(ADMISSION_SUPPORTIVE_PLACEMENT_MEAN_MIN, ADMISSION_SUPPORTIVE_PLACEMENT_STD_MIN)),
                 ward_order=sup_type in admission_care_supportive_types()
-                or is_maintenance_iv_fluid_name(f"{sup['type']}: {detail_raw}"),
+                or (named_by_fluid and regimen == maintenance_regimen),
             ),
             ordered_by=ordered_by,
             status=OrderStatus.PLACED,
