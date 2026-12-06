@@ -201,12 +201,12 @@ pytest tests/unit -k medication_monitoring -q
 
 Individual files:
 
-- [`tests/unit/test_medication_monitoring.py`](../../../tests/unit/test_medication_monitoring.py)
+- [`tests/unit/modules/monitoring/test_medication_monitoring.py`](../../../tests/unit/modules/monitoring/test_medication_monitoring.py)
   — mapping load, drug matching (case + JA), per-encounter dedup,
   determinism.
-- [`tests/unit/test_monitoring_intervals.py`](../../../tests/unit/test_monitoring_intervals.py)
+- [`tests/unit/modules/monitoring/test_monitoring_intervals.py`](../../../tests/unit/modules/monitoring/test_monitoring_intervals.py)
   — `interval_months` scheduling (Issue #2143).
-- [`tests/unit/test_monitoring_doac.py`](../../../tests/unit/test_monitoring_doac.py)
+- [`tests/unit/modules/monitoring/test_monitoring_doac.py`](../../../tests/unit/modules/monitoring/test_monitoring_doac.py)
   — DOAC → eGFR (+ yearly Hb, Issue #2993) mapping.
 
 ## Ownership
