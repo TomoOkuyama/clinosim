@@ -62,7 +62,7 @@
 
 | 規則 | 正準コード | ガード |
 |---|---|---|
-| 評価と監査は、出力済みコホートを一つの NDJSON リーダーで読む。 | `audit/types.py::Cohort` | `tests/unit/test_audit_cohort_reader_2518.py` |
+| 評価と監査は、出力済みコホートを一つの NDJSON リーダーで読む。 | `audit/types.py::Cohort` | `tests/unit/audit/test_audit_cohort_reader_2518.py` |
 
 ## 6. レコード不変条件
 

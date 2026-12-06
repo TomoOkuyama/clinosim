@@ -276,7 +276,7 @@ Individual files:
 
 - [`tests/unit/types/test_types_imaging.py`](../../../tests/unit/types/test_types_imaging.py)
   — dataclass shape.
-- [`tests/unit/test_imaging_audit.py`](../../../tests/unit/test_imaging_audit.py)
+- [`tests/unit/audit/test_imaging_audit.py`](../../../tests/unit/audit/test_imaging_audit.py)
   — 15-check audit plug-in unit run.
 - [`tests/unit/modules/imaging/test_imaging_inference.py`](../../../tests/unit/modules/imaging/test_imaging_inference.py)
   — whitelist regex coverage.
