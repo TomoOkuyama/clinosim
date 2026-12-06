@@ -609,7 +609,7 @@ may stay empty); mass re-export is not required, because it turns
 lazy imports that avoid import cycles into eager ones. A name or a
 submodule that starts with `_` is private to its module. External
 code (outside this repository) uses `clinosim.api` only — it is the
-one stable surface (`tests/unit/test_public_api_surface.py`).
+one stable surface (`tests/unit/api/test_public_api_surface.py`).
 
 Only the private-name rule is enforced: `python -m
 tests.unit.module_boundaries` fails when a package imports a
