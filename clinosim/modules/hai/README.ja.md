@@ -199,15 +199,15 @@ clinosim audit run -d <cohort_dir> --module hai
 
 個別ファイル:
 
-- [`tests/unit/test_hai_yaml_validators.py`](../../../tests/unit/test_hai_yaml_validators.py)
+- [`tests/unit/modules/hai/test_hai_yaml_validators.py`](../../../tests/unit/modules/hai/test_hai_yaml_validators.py)
   — 6-layer per-validator sibling sweep。
-- [`tests/unit/test_hai_engine.py`](../../../tests/unit/test_hai_engine.py)
+- [`tests/unit/modules/hai/test_hai_engine.py`](../../../tests/unit/modules/hai/test_hai_engine.py)
   — `sample_hai_onset` + organism サンプリング。
-- [`tests/unit/test_hai_enricher.py`](../../../tests/unit/test_hai_enricher.py)
+- [`tests/unit/modules/hai/test_hai_enricher.py`](../../../tests/unit/modules/hai/test_hai_enricher.py)
   — POST_ENCOUNTER enricher 決定論 + `extensions["device"]` 消費。
 - [`tests/unit/test_derive_lab_values_hai.py`](../../../tests/unit/test_derive_lab_values_hai.py)
   — lab-lift closed-form と `derive_lab_values` の一致。
-- [`tests/unit/test_forced_scenario_hai.py`](../../../tests/unit/test_forced_scenario_hai.py)
+- [`tests/unit/modules/hai/test_forced_scenario_hai.py`](../../../tests/unit/modules/hai/test_forced_scenario_hai.py)
   — `ForcedScenario.force_hai_event` 決定論的注入。
 - [`tests/unit/test_hai_codes_coverage.py`](../../../tests/unit/test_hai_codes_coverage.py)
   — ICD / SNOMED coverage。

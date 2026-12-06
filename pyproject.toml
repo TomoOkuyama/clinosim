@@ -203,7 +203,7 @@ convention = "google"
 # intentional pattern, documented at each site with the reason inline.
 "clinosim/modules/nursing/engine.py" = ["E402"]
 "clinosim/modules/output/fhir_r4/labs/service_request.py" = ["E402"]
-"tests/unit/test_hai_yaml_validators.py" = ["E402"]
+"tests/unit/modules/hai/test_hai_yaml_validators.py" = ["E402"]
 "tests/unit/test_population_demographics.py" = ["E402"]
 
 # Function-local UPPER_CASE constants declared inside builders (SCREAMING_SNAKE
