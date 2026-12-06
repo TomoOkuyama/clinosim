@@ -279,10 +279,10 @@ pytest tests/integration -k "patient_cache" -q
   — `PatientProfile` 型 shape。
 - [`tests/unit/factories/test_patient_factory_fixture.py`](../../../tests/unit/factories/test_patient_factory_fixture.py)
   — `create_test_patient()` fixture の安定性。
-- [`tests/unit/test_patient_cache_current_meds_sync.py`](../../../tests/unit/test_patient_cache_current_meds_sync.py)
+- [`tests/unit/modules/patient/test_patient_cache_current_meds_sync.py`](../../../tests/unit/modules/patient/test_patient_cache_current_meds_sync.py)
   — patient-cache 常用薬 sync (「同一患者は複数 encounter 通じて同じ
   常用薬」契約)。
-- [`tests/unit/test_activator_chronic_medications_exclusive.py`](../../../tests/unit/test_activator_chronic_medications_exclusive.py)
+- [`tests/unit/modules/patient/test_activator_chronic_medications_exclusive.py`](../../../tests/unit/modules/patient/test_activator_chronic_medications_exclusive.py)
   — 常用薬が疾患別に排他的付与。
 - [`tests/integration/test_patient_cache_current_meds_carryforward.py`](../../../tests/integration/test_patient_cache_current_meds_carryforward.py)
   — encounter 跨ぎの cache 引き継ぎ end-to-end。

@@ -298,10 +298,10 @@ Individual files:
   — `PatientProfile` type shape.
 - [`tests/unit/factories/test_patient_factory_fixture.py`](../../../tests/unit/factories/test_patient_factory_fixture.py)
   — `create_test_patient()` fixture stability.
-- [`tests/unit/test_patient_cache_current_meds_sync.py`](../../../tests/unit/test_patient_cache_current_meds_sync.py)
+- [`tests/unit/modules/patient/test_patient_cache_current_meds_sync.py`](../../../tests/unit/modules/patient/test_patient_cache_current_meds_sync.py)
   — patient-cache home-medication sync (the "same patient across
   encounters carries the same meds" contract).
-- [`tests/unit/test_activator_chronic_medications_exclusive.py`](../../../tests/unit/test_activator_chronic_medications_exclusive.py)
+- [`tests/unit/modules/patient/test_activator_chronic_medications_exclusive.py`](../../../tests/unit/modules/patient/test_activator_chronic_medications_exclusive.py)
   — chronic-medication attachment is exclusive per disease.
 - [`tests/integration/test_patient_cache_current_meds_carryforward.py`](../../../tests/integration/test_patient_cache_current_meds_carryforward.py)
   — cross-encounter cache carryforward end-to-end.
