@@ -35,9 +35,12 @@ class AR1Spec(BaseModel):
     initial_clamp: list[float] = Field(..., min_length=2, max_length=2)
 
 
-def step(prev: float, rng: np.random.Generator, spec: AR1Spec) -> float:
-    """Advance the latent one year under the AR(1) step formula."""
-    raw = spec.phi * prev + (1.0 - spec.phi) * spec.mean_reversion_target + spec.sigma * float(rng.standard_normal())
+def step(prev: float, rng: np.random.Generator, spec: AR1Spec, *, target_shift: float = 0.0) -> float:
+    """Advance the latent one year under the AR(1) step formula.
+    ``target_shift`` (Issue #4550) moves the mean-reversion target by the
+    effect of the treatment events fired so far."""
+    target = spec.mean_reversion_target + target_shift
+    raw = spec.phi * prev + (1.0 - spec.phi) * target + spec.sigma * float(rng.standard_normal())
     return float(np.clip(raw, spec.clamp[0], spec.clamp[1]))
 
 

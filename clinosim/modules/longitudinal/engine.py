@@ -174,6 +174,35 @@ def _add_base_chronic_meds_for_new_icd(
         existing_drug_names.add(hm.drug_name)
 
 
+def _latent_effects(latent: str) -> dict[str, float]:
+    """``{fire marker: delta}`` of the event attributes whose drug changes
+    ``latent`` (``latent_effect``, Issue #4550)."""
+    out: dict[str, float] = {}
+    for spec in load_attribute_specs().values():
+        body = spec.body
+        if isinstance(body, EventSpec) and body.latent_effect is not None and body.latent_effect.latent == latent:
+            out[body.fire_marker or body.event_name] = body.latent_effect.delta
+    return out
+
+
+def _treatment_effects(person: PersonRecord | None, prev_snapshot: YearSnapshot, latent: str) -> tuple[float, float]:
+    """``(new, total)`` effect of fired treatment events on ``latent``
+    (Issue #4550): ``new`` sums the events fired in ``prev_snapshot`` (the
+    year just ended), ``total`` every event fired up to it. The AR(1) step
+    adds ``new`` to the previous value and ``total`` to the target, so the
+    expected value drops by the effect the year after the event and stays
+    lower while the drug is taken. Draws nothing."""
+    effects = _latent_effects(latent)
+    if not effects:
+        return 0.0, 0.0
+    history = list(getattr(person, "longitudinal_history", None) or []) if person is not None else []
+    if not any(s is prev_snapshot for s in history):
+        history.append(prev_snapshot)
+    total = sum(effects.get(m, 0.0) for s in history if s.year <= prev_snapshot.year for m in s.med_additions)
+    new = sum(effects.get(m, 0.0) for m in prev_snapshot.med_additions)
+    return new, total
+
+
 def _apply_pattern(
     spec: AttributeSpec,
     snapshot: YearSnapshot,
@@ -205,7 +234,8 @@ def _apply_pattern(
                 # mid-sim scope entry: fall through to initial draw
                 ar1_value = handler["initial"](rng, spec.body)
             else:
-                ar1_value = handler["step"](prev_cont, rng, spec.body)
+                new_effect, total_effect = _treatment_effects(person, prev_snapshot, latent)
+                ar1_value = handler["step"](prev_cont + new_effect, rng, spec.body, target_shift=total_effect)
         snapshot.continuous[latent] = ar1_value
     elif spec.pattern == "markov":
         assert isinstance(spec.body, MarkovSpec)
@@ -506,4 +536,24 @@ def state_at(
     )
 
 
-__all__ = ["advance_one_year", "state_at", "initial_snapshot", "YearSnapshot"]
+def latent_at(person: object, when: datetime | date | int, name: str) -> float | None:
+    """The continuous latent ``name`` (``"bmi"``, ``"sbp"``, ``"ldl"``) of
+    ``person`` in the year of ``when`` (Issue #4550): the value an encounter
+    of that year reads. A year before the first snapshot reads the first
+    snapshot (the population is built at its base year and has no earlier
+    state); ``None`` without a history, after the last snapshot, or when the
+    person is outside the latent's scope that year. Pure lookup, no RNG."""
+    history = getattr(person, "longitudinal_history", None) or []
+    if not history:
+        return None
+    year = when if isinstance(when, int) and not isinstance(when, bool) else getattr(when, "year", None)
+    if not isinstance(year, int):
+        return None
+    snap = history[0] if year < history[0].year else next((s for s in history if s.year == year), None)
+    if snap is None:
+        return None
+    value = snap.continuous.get(name)
+    return None if value is None else float(value)
+
+
+__all__ = ["advance_one_year", "state_at", "latent_at", "initial_snapshot", "YearSnapshot"]

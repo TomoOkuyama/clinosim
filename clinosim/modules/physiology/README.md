@@ -77,9 +77,10 @@ from clinosim.modules.physiology.engine import (
 
     # Derivations
     derive_lab_values,                # (state, sex, age, has_diabetes=False, rng=None, hour=6, **flags,
-                                      #  hba1c_latent=None, ldl_reduction=0.0) -> dict[analyte, float]
-    lipid_panel,                      # (sex, has_diabetes, has_dyslipidemia, ldl_reduction=0.0) -> {"TC", "HDL", "TG", "LDL"}
-    patient_lipid_panel,              # (patient) -> lipid_panel(...) from home medications (health checkup)
+                                      #  hba1c_latent=None, ldl_reduction=0.0, ldl_latent=None) -> dict[analyte, float]
+    lipid_panel,                      # (sex, has_diabetes, has_dyslipidemia, ldl_reduction=0.0, ldl_latent=None) -> {"TC", "HDL", "TG", "LDL"}
+    patient_lipid_panel,              # (patient, when=None) -> lipid_panel(...) from home medications and the LDL latent (health checkup)
+    ldl_latent_at,                    # (patient, when) -> float | None (longitudinal untreated LDL latent, Issue #4550)
     baseline_creatinine,              # (patient) -> float | None — the home creatinine: the true creatinine of the chronic baseline state (Issue #4179)
     derive_vital_signs,               # (state, baseline: BaselineVitals, timestamp, *, age_months=None, pulmonary_inflammation=True, ventricular_rate=None) -> dict[str, float]
     derive_observed_vitals,           # (state, baseline: BaselineVitals, timestamp, rng, *, age_months=None, pulmonary_inflammation=True, ventricular_rate=None) -> dict[str, float]

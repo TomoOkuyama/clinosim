@@ -216,7 +216,7 @@ A stay can end with an acute offset left: a creatinine still above the home valu
 > `derive_lab_values(state, sex, age, has_diabetes=False, rng=None,
 > hour=6, myocardial_injury=False, causes_vte=False, on_warfarin=False,
 > warfarin_effect=1.0, hai_inflammation_lift=0.0, has_dyslipidemia=False, hba1c_latent=None,
-> ldl_reduction=0.0)`
+> ldl_reduction=0.0, sao2_pct=None, ldl_latent=None)`
 > (circadian variation is applied inside it), `derive_vital_signs(state,
 > baseline, timestamp)` and `derive_observed_vitals(state, baseline,
 > timestamp, rng)`. `apply_circadian_variation`, `apply_intervention`,

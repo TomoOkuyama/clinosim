@@ -1145,12 +1145,17 @@ def lipid_panel(
     has_diabetes: bool,
     has_dyslipidemia: bool,
     ldl_reduction: float = 0.0,
+    ldl_latent: float | None = None,
 ) -> dict[str, float]:
     """True TC, HDL, TG and LDL (mg/dL) of a lipid state: sex, diabetes,
     dyslipidemia and the LDL reduction of the statin and ezetimibe (Issues
     #2917, #2947). Encounter labs
     (``derive_lab_values``) and the health checkup (``patient_lipid_panel``,
-    Issue #2941) both read it, so one patient has one untreated LDL."""
+    Issue #2941) both read it, so one patient has one untreated LDL.
+    ``ldl_latent`` (Issue #4550) is the year's untreated LDL latent of a
+    dyslipidemia patient (``longitudinal/labs/ldl_trajectory.yaml``): it
+    replaces the formula's untreated LDL, and the total cholesterol is the
+    Friedewald sum of it, HDL and TG/5, before the treatment reduction."""
     # Issue #1073 B8: lipid panel — TC + LDL + HDL + TG. Baseline modulated by
     # E78 (dyslipidemia chronic condition) via has_dyslipidemia flag from the
     # caller and by E11 (DM) for TG via has_diabetes.
@@ -1171,6 +1176,9 @@ def lipid_panel(
         labs["LDL"] = max(30.0, labs["TC"] - labs["HDL"] - labs["TG"] / 5)
     else:
         labs["LDL"] = max(30.0, LDL_BASELINE_MG_DL + _dyslip * LDL_DYSLIPIDEMIA_SCALE)
+    if ldl_latent is not None and has_dyslipidemia:
+        labs["LDL"] = float(ldl_latent)
+        labs["TC"] = labs["LDL"] + labs["HDL"] + labs["TG"] / 5
     # Issues #2917, #2947: the statin (2018 ACC/AHA Table 3 by intensity) and
     # ezetimibe remove ``ldl_reduction`` of the untreated LDL; total
     # cholesterol falls by the same mg/dL, so the Friedewald identity holds.
@@ -1180,18 +1188,29 @@ def lipid_panel(
     return labs
 
 
-def patient_lipid_panel(patient: Any) -> dict[str, float]:
+def patient_lipid_panel(patient: Any, when: Any = None) -> dict[str, float]:
     """True lipid panel of ``patient`` from its home medications: the lipid
     state ``patient_true_labs`` passes to ``derive_lab_values`` (sex, the
-    diabetes and dyslipidemia value sets, ``medication_flags_from_context``),
-    for a measurement outside an encounter (the health checkup, Issue #2941).
-    Draws no randomness."""
+    diabetes and dyslipidemia value sets, ``medication_flags_from_context``,
+    the LDL latent of the year of ``when``, Issue #4550), for a measurement
+    outside an encounter (the health checkup, Issue #2941). Draws no
+    randomness."""
     return lipid_panel(
         str(getattr(patient, "sex", "") or ""),
         has_condition(patient, "diabetes"),
         has_condition(patient, "dyslipidemia"),
         float(medication_flags_from_context(patient)["ldl_reduction"]),
+        ldl_latent_at(patient, when) if when is not None else None,
     )
+
+
+def ldl_latent_at(patient: Any, when: Any) -> float | None:
+    """The untreated LDL latent (mg/dL) of ``patient`` in the year of
+    ``when`` (Issue #4550; ``longitudinal.latent_at``), ``None`` without
+    one."""
+    from clinosim.modules.longitudinal.engine import latent_at
+
+    return latent_at(patient, when, "ldl")
 
 
 def _add_pt_inr(
@@ -1469,6 +1488,7 @@ def derive_lab_values(
     hba1c_latent: float | None = None,
     ldl_reduction: float = 0.0,
     sao2_pct: float | None = None,
+    ldl_latent: float | None = None,
 ) -> dict[str, float]:
     """Derive lab values from physiological state. Returns 'true' values before noise.
 
@@ -1480,13 +1500,15 @@ def derive_lab_values(
     (sigma 0.20 %) is applied through ``rng``. When ``None``, the
     emit falls back to the ``state.glycemic_control`` protocol-override
     path (DKA / HHS forced metabolic context) and the non-DM default.
+    ``ldl_latent`` (Issue #4550) is the year's untreated LDL latent, passed
+    to :func:`lipid_panel`.
     """
     labs: dict[str, float] = {}
     _add_inflammation_labs(labs, state, hai_inflammation_lift)
     _add_renal_labs(labs, state, sex)
     _add_cardiac_labs(labs, state, myocardial_injury)
     _add_hepatic_labs(labs, state, sex)
-    labs.update(lipid_panel(sex, has_diabetes, has_dyslipidemia, ldl_reduction))
+    labs.update(lipid_panel(sex, has_diabetes, has_dyslipidemia, ldl_reduction, ldl_latent))
     _add_pt_inr(labs, state, on_warfarin, warfarin_effect)
     _add_blood_count_labs(labs, state, sex)
     _add_coagulation_labs(labs, state, age, causes_vte)
