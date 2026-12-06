@@ -283,6 +283,26 @@ def identify_drug(text: str) -> DrugIdentity | None:
     return None
 
 
+def drugs_named(text: str) -> tuple[str, ...]:
+    """The distinct catalog ``drug_id`` of every drug a free-text string names,
+    in order of first occurrence in the catalog's longest-name-first scan (a name
+    that lies inside a longer name already matched is not counted again).
+    ``identify_drug`` returns one drug; this is for a check that a string names
+    exactly one (a protocol supportive line is one order, Issue #4425)."""
+    folded = (text or "").replace("_", " ").casefold()
+    taken: list[tuple[int, int]] = []
+    found: list[str] = []
+    for pattern, drug_id, _combination in _name_patterns():
+        for match in pattern.finditer(folded):
+            start, end = match.span()
+            if any(start < taken_end and taken_start < end for taken_start, taken_end in taken):
+                continue
+            taken.append((start, end))
+            if drug_id not in found:
+                found.append(drug_id)
+    return tuple(found)
+
+
 def protocol_drug_name(spec: Any) -> str:
     """Name of a protocol drug entry (Issue #2414): the catalog English name of
     its ``drug_id``, else its ``drug`` text; ``""`` for neither."""

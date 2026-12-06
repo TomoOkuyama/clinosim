@@ -444,11 +444,15 @@ def _validate_supportive_drug_identity(disease_id: str, node: Any, path: str = "
     an ``IV_fluid`` line's must be an electrolyte solution. An ``IV_fluid`` line
     also states its ``regimen`` (``maintenance_iv_fluid.yaml`` ``fluid_regimens``),
     which the maintenance-fluid stop rule reads in place of the order's name. A
-    line's optional ``frequency`` is a known frequency token (Issue #4335).
+    line's optional ``frequency`` is a known frequency token (Issue #4335), and a
+    medication line that declares no drug names at most one catalog drug (Issue #4425).
     """
-    from clinosim.codes.drugs import drug_classes, get_drug
+    from clinosim.codes.drugs import drug_classes, drugs_named, get_drug
     from clinosim.locale.loader import load_frequency_tokens
+    from clinosim.modules.order.engine import supportive_detail_raw
     from clinosim.modules.order.maintenance_iv_fluid import maintenance_iv_fluid_rules
+    from clinosim.modules.order.treatment_classifier import classify_inpatient_supportive
+    from clinosim.types.encounter import OrderType
 
     if isinstance(node, dict):
         supportive = node.get("supportive")
@@ -464,6 +468,20 @@ def _validate_supportive_drug_identity(disease_id: str, node: Any, path: str = "
                         "name its fluid (normal_saline, lactated_ringer_solution), the order's drug is not read "
                         "from the detail text (Issue #4398)."
                     )
+                if not declared:
+                    # Issue #4425: a supportive line is one order. A medication line that names two
+                    # catalog drugs would order the first with the dose and cadence of the second.
+                    for text in (item.get("detail") or "", *(item.get("locale_detail") or {}).values()):
+                        detail = supportive_detail_raw({"detail": text}, "US")
+                        if classify_inpatient_supportive(detail, str(item.get("type") or "")) != OrderType.MEDICATION:
+                            continue
+                        named = drugs_named(detail)
+                        if len(named) > 1:
+                            raise ValueError(
+                                f"disease {disease_id!r}: {where} ({item.get('type')}: {text!r}) names {len(named)} "
+                                f"drugs {list(named)}; one supportive line is one order with its own dose, route and "
+                                "frequency: write one line per drug (Issue #4425)."
+                            )
                 if item.get("frequency") and str(item["frequency"]).lower() not in load_frequency_tokens():
                     raise ValueError(
                         f"disease {disease_id!r}: {where} frequency {item['frequency']!r} is not a token of "

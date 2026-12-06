@@ -234,7 +234,6 @@ medication_orders:
   "Lactated Ringer 250-500 mL/h for first 12-24h (aggressive hydration)": {ja: "乳酸リンゲル液 250-500 mL/h (最初の 12-24 時間、積極的補液)"}
   "Lactated Ringer 30 mL/kg bolus within 3 hours": {ja: "乳酸リンゲル液 30 mL/kg ボーラス (3 時間以内)"}
   "IV_insulin: Regular insulin 0.1 U/kg/h continuous drip (after K >= 3.3)": {ja: "インスリン持続静注: レギュラーインスリン 0.1 U/kg/h (K >= 3.3 を確認後)"}
-  "pain_management: Acetaminophen 1000mg IV + NSAIDs": {ja: "疼痛管理: アセトアミノフェン 1000mg 静注 + 非ステロイド性抗炎症薬 (NSAIDs)"}
   "lactulose: 30mL PO TID if encephalopathy": {ja: "ラクツロース: 30mL 経口 1日3回 (肝性脳症がある場合)"}
   "PPI: Omeprazole 80mg IV bolus, then 8mg/h continuous infusion": {ja: "PPI: オメプラゾール 80mg 静注ボーラス、その後 8mg/h で持続静注"}
   "stress_ulcer_prophylaxis: Famotidine 20mg IV q12h x7 days": {ja: "ストレス潰瘍予防: ファモチジン 20mg 静注 12時間毎 (7 日間)"}

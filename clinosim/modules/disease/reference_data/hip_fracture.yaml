@@ -211,7 +211,10 @@ order_protocols:
       - {test: "Chest_Xray_preop", urgency: "urgent"}
     supportive:
       - {type: "IV_fluid", drug_id: normal_saline, regimen: maintenance, detail: "NS 80-125 mL/h"}
-      - {type: "pain_management", detail: "Acetaminophen 1000mg IV q6h + PRN opioid"}
+      # Issue #4425: one drug per line. The first-line block orders the
+      # acetaminophen. "PRN opioid" named no drug and no dose and was never an
+      # order; an opioid is added as its own line when a source for its dose is read.
+      - {type: "pain_management", detail: "Acetaminophen 1000mg IV q6h"}
       - {type: "DVT_prophylaxis", detail: "Enoxaparin 2000IU SC daily (hold 12h pre-op)"}
       - {type: "urinary_catheter", detail: "Foley catheter for perioperative period"}
   daily_monitoring:

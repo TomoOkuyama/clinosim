@@ -159,7 +159,10 @@ order_protocols:
       - {test: "Wrist_CT", urgency: "urgent", note: "pre-op planning if comminuted"}
     supportive:
       - {type: "splint", detail: "Sugar-tong splint pending surgery"}
-      - {type: "pain_management", detail: "Acetaminophen 1000mg PO q6h + opioid PRN"}
+      # Issue #4425: one drug per line. The first-line block orders the
+      # acetaminophen. "opioid PRN" named no drug and no dose and was never an
+      # order; an opioid is added as its own line when a source for its dose is read.
+      - {type: "pain_management", detail: "Acetaminophen 1000mg PO q6h"}
       - {type: "elevation", detail: "Elevate hand above heart level"}
   daily_monitoring:
     labs:
