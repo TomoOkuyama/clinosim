@@ -7,7 +7,7 @@ import yaml
 from clinosim.types.output import CIFPatientRecord
 
 pytestmark = pytest.mark.unit
-_ROOT = Path(__file__).resolve().parents[2] / "clinosim"
+_ROOT = Path(__file__).resolve().parents[4] / "clinosim"
 
 
 def test_cif_field_default():

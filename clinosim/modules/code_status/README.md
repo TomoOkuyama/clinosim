@@ -155,11 +155,11 @@ pytest tests/integration -k code_status -q  # enricher + FHIR emission
 
 Individual files:
 
-- [`tests/unit/test_code_status_engine.py`](../../../tests/unit/test_code_status_engine.py)
+- [`tests/unit/modules/code_status/test_code_status_engine.py`](../../../tests/unit/modules/code_status/test_code_status_engine.py)
   — sampling + age-band selection.
-- [`tests/unit/test_code_status_data.py`](../../../tests/unit/test_code_status_data.py)
+- [`tests/unit/modules/code_status/test_code_status_data.py`](../../../tests/unit/modules/code_status/test_code_status_data.py)
   — YAML shape.
-- [`tests/unit/test_code_status_codes.py`](../../../tests/unit/test_code_status_codes.py)
+- [`tests/unit/modules/code_status/test_code_status_codes.py`](../../../tests/unit/modules/code_status/test_code_status_codes.py)
   — SNOMED code authority + active-concept checks (PR #68).
 - [`tests/unit/test_code_status_csv.py`](../../../tests/unit/test_code_status_csv.py)
   — CSV row emission.
