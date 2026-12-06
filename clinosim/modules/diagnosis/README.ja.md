@@ -209,7 +209,7 @@ pytest tests/unit -k "diagnosis or r05_cough" -q
   — 差別 ICD code coverage。
 - [`tests/unit/test_diagnosis_code_mapping.py`](../../../tests/unit/test_diagnosis_code_mapping.py)
   — code → display mapping。
-- [`tests/unit/test_diagnosis_feedback.py`](../../../tests/unit/test_diagnosis_feedback.py)
+- [`tests/unit/modules/clinical_course/test_diagnosis_feedback.py`](../../../tests/unit/modules/clinical_course/test_diagnosis_feedback.py)
   — [`clinosim.modules.clinical_course`](../clinical_course/README.ja.md)
   への diagnosis feedback (cross-module integration)。
 - [`tests/unit/test_types_diagnosis.py`](../../../tests/unit/test_types_diagnosis.py)

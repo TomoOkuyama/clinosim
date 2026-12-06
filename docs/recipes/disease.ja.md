@@ -17,7 +17,7 @@
 | 3 | 同じ 2 ファイルの `seasonal_modifiers`、`disease_risk_multipliers` | 実質任意だが gate は必須とする。allow-list が理由を述べない限り、一律の modifier を書く (省かない) |
 | 4 | `clinosim/locale/shared/narrative_complications.yaml` | キーとしての疾患 id (マージ stay の合併症表示名、英語と日本語) |
 | 5 | `clinosim/modules/document/narrative/reference_data/chief_complaint_variants.yaml`、`clinosim/modules/document/reference_data/disease_exam.yaml`、`clinosim-nursing-content.yaml` (`acute_disease`)、`clinosim-discharge-instruction.yaml` (`disease_specific`)、`hpi_pertinent_negatives.yaml` | 入院時記録、看護計画、退院指導の narrative の入力 |
-| 6 | `clinosim/modules/clinical_course/reference_data/course_time_scale.yaml` | protocol が両方を持つとき、重症度ごとの日本目標在院日数と米国のそれの比を上下限で丸めた値 (異なれば `tests/unit/test_course_time_scale_3931.py` が失敗) |
+| 6 | `clinosim/modules/clinical_course/reference_data/course_time_scale.yaml` | protocol が両方を持つとき、重症度ごとの日本目標在院日数と米国のそれの比を上下限で丸めた値 (異なれば `tests/unit/modules/clinical_course/test_course_time_scale_3931.py` が失敗) |
 | 7 | `clinosim/modules/imaging/reference_data/impression_templates.yaml` **と** `clinosim/modules/imaging/engine.py` の frozenset `SUPPORTED_IMAGING_DISEASES` | データのみではない唯一の表。frozenset に無い疾患をテンプレートファイルは拒否する (`impression_templates.yaml: stale disease entries (no SUPPORTED_IMAGING_DISEASES match)`。ファイルだけ編集すると 97 テストが失敗した)。したがってコード編集。画像検査の無い疾患は、その理由で gate の allow-list に入れる |
 | 8 | protocol 数を数える固定値 (下記) | |
 
@@ -47,7 +47,7 @@ gate が要求しない任意の表 (各表は、疾患が持たなくてよい�
 ## 確認
 
 ```bash
-pytest tests/unit/modules/disease tests/unit/test_diagnosis_code_coverage.py tests/unit/test_course_time_scale_3931.py tests/unit/modules/clinical_course tests/unit/locale
+pytest tests/unit/modules/disease tests/unit/test_diagnosis_code_coverage.py tests/unit/modules/clinical_course/test_course_time_scale_3931.py tests/unit/modules/clinical_course tests/unit/locale
 ```
 
 ## 記載すべき出典

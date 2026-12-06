@@ -462,18 +462,18 @@ pytest tests/unit -k "clinical_course or diagnosis_feedback" -q
 
 Individual files:
 
-- [`tests/unit/test_clinical_course.py`](../../../tests/unit/test_clinical_course.py)
+- [`tests/unit/modules/clinical_course/test_clinical_course.py`](../../../tests/unit/modules/clinical_course/test_clinical_course.py)
   — `select_archetype` distribution + `get_daily_directive`
   determinism.
-- [`tests/unit/test_diagnosis_feedback.py`](../../../tests/unit/test_diagnosis_feedback.py)
+- [`tests/unit/modules/clinical_course/test_diagnosis_feedback.py`](../../../tests/unit/modules/clinical_course/test_diagnosis_feedback.py)
   — `compute_diagnosis_effectiveness` +
   `apply_diagnosis_modifier` correction.
 - [`tests/unit/modules/clinical_course/`](../../../tests/unit/modules/clinical_course/)
   — module-scoped unit tests (`archetype_modifiers`).
-- [`tests/unit/test_complication_risk_factors.py`](../../../tests/unit/test_complication_risk_factors.py),
-  [`tests/unit/test_context_risk_factors.py`](../../../tests/unit/test_context_risk_factors.py)
+- [`tests/unit/modules/clinical_course/test_complication_risk_factors.py`](../../../tests/unit/modules/clinical_course/test_complication_risk_factors.py),
+  [`tests/unit/modules/clinical_course/test_context_risk_factors.py`](../../../tests/unit/modules/clinical_course/test_context_risk_factors.py)
   — risk-factor vocabulary / context resolution (Issue #2093).
-- [`tests/unit/test_symptom_recovery_effectiveness.py`](../../../tests/unit/test_symptom_recovery_effectiveness.py)
+- [`tests/unit/modules/clinical_course/test_symptom_recovery_effectiveness.py`](../../../tests/unit/modules/clinical_course/test_symptom_recovery_effectiveness.py)
   — `natural_recovery_directive` symptom-axis scaling (Issue #2097).
 - [`tests/unit/modules/clinical_course/test_complication_entry_model_4138.py`](../../../tests/unit/modules/clinical_course/test_complication_entry_model_4138.py)
   — complication block model; the loaded lists serialize as written (Issue #4138).
