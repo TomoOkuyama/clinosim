@@ -21,7 +21,7 @@ import yaml
 pytestmark = pytest.mark.unit
 
 
-_REPO_ROOT = Path(__file__).resolve().parents[2]
+_REPO_ROOT = Path(__file__).resolve().parents[3]
 _ADMIT_SOURCE_YAML = _REPO_ROOT / "clinosim" / "codes" / "data" / "hl7-admit-source.yaml"
 
 
