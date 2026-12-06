@@ -301,17 +301,15 @@ def _problem_list(record: dict) -> list[dict]:
     return record["patient"]["chronic_conditions"]
 
 
-def _cohort(tmp_path, disease: str, country: str) -> list[dict]:
+def _cohort(tmp_path, disease: str, country: str, archetype: str | None = None) -> list[dict]:
     import json
     import subprocess
     import sys
 
     out = tmp_path / f"{disease}_{country}"
     r = subprocess.run(
-        # Issue #4546 moved the stays' random draws; seed 13 then drew a stay whose course
-        # archetype stops the antithrombotics before the aspirin is due (not a hemorrhagic
-        # transformation, the only exemption below), as seeds 15, 18 and 21 already did before.
-        [sys.executable, "-m", "clinosim.simulator.cli", "test-disease", disease, "-n", "6", "-s", "20"]
+        [sys.executable, "-m", "clinosim.simulator.cli", "test-disease", disease, "-n", "6"]
+        + (["--archetype", archetype] if archetype else [])
         + ["--format", "cif", "-o", str(out), "--country", country],
         capture_output=True,
         text=True,
@@ -325,7 +323,10 @@ def _cohort(tmp_path, disease: str, country: str) -> list[dict]:
 def test_simulated_ischemic_stroke_stays_get_aspirin_within_48_hours_and_an_anticoagulant_at_discharge(
     tmp_path, country
 ):
-    for record in _cohort(tmp_path, "cerebral_infarction", country):
+    # Issue #4592: a recovering course, so the aspirin is due in every stay (a sudden-deterioration
+    # archetype stops the antithrombotics before it is due); the early-death and bleed exemptions below
+    # have their own forced stays (``test_a_bleed_forestalls_the_plans_aspirin_from_the_hold``).
+    for record in _cohort(tmp_path, "cerebral_infarction", country, archetype="smooth_recovery"):
         enc = record["encounters"][0]
         admitted = datetime.fromisoformat(enc["admission_datetime"])
         given = [m for m in record["medication_administrations"] if m["status"] == "given"]
@@ -388,3 +389,22 @@ def test_simulated_hemorrhagic_stroke_stays_get_no_antithrombotic(tmp_path):
         rx = (record["discharge_prescription"] or {"items": []})["items"]
         names = [i["drug_name"] for i in rx]
         assert not any(a in n for n in names for a in (*_ANTIPLATELETS, *_ANTICOAGULANTS)), names
+
+
+def test_a_bleed_forestalls_the_plans_aspirin_from_the_hold(stay_factory):
+    """Issue #4336: an intracranial bleed (forced on day 1, within 48 hours of admission) holds the plan's
+    aspirin: no dose is given after the hold marker."""
+    record = stay_factory(
+        "cerebral_infarction",
+        severity="moderate",
+        archetype="smooth_recovery",
+        complications={"hemorrhagic_transformation": 1},
+        expect=["complication.stay_bleed_hold.recorded"],
+    )
+    hold = min(o.ordered_datetime for o in record.orders if o.stop_action == "hold_antithrombotics")
+    after = [
+        m
+        for m in record.medication_administrations
+        if m.status == "given" and "spirin" in m.drug_name and m.actual_datetime > hold
+    ]
+    assert after == []

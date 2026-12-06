@@ -157,6 +157,11 @@ def test_anticoag_from_admission1_carries_forward_to_admission2_home_meds():
     # cohort, so a single pinned seed kept losing its candidate (re-scouted
     # ten times, 42 → 70). Scan a fixed seed list and test the first cohort
     # that contains a candidate; fail only if none does.
+    # Issue #4592, left on a scan on purpose: the invariant is the write-back of the person and the patient
+    # cache in the forward loop of ``run_beta`` (``_deactivate_to_layer1`` between two admissions of one
+    # person), which ``run_forced`` and ``stay_factory`` do not run (no population, no person); a forced
+    # first stay plus a second admission built from the returned patient needs a ``previous=`` option of the
+    # factory that does not exist yet. Until it does, the scan is the only way to reach two admissions.
     candidates: list = []
     for seed in _FIXTURE_SEEDS:
         config = SimulatorConfig(

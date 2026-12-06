@@ -118,10 +118,11 @@ def test_pe_individual_d_dimer_order_now_resulted():
         count=3,
         severity="moderate",
     )
-    # Seed 43: the true admission D-dimer of a PE is at least 4.3 ug/mL (baseline + VTE lift);
-    # the measurement noise of one draw can fall below 4.0 (seed 44 did before Issue #4546,
-    # seed 42 does after it, when the admission labs read the presenting state).
-    cfg = SimulatorConfig(random_seed=43, country="US")
+    # The true admission D-dimer of a PE is at least 4.3 ug/mL (baseline + VTE lift) but one result carries
+    # measurement noise (biological CV 0.30, analytical CV 0.10: observation SPEC), so the test asserts the
+    # assay's own bound, not the true value: a result above the upper reference limit (0.50 ug/mL FEU,
+    # reference_range_lab.yaml) is clinically positive. No seed is chosen for it (Issue #4592).
+    cfg = SimulatorConfig(random_seed=42, country="US")
     dataset = run_forced(scenario, cfg)
 
     for record in dataset.patients:
@@ -143,7 +144,7 @@ def test_pe_individual_d_dimer_order_now_resulted():
         )
         for o in resulted:
             assert o.result is not None and o.result.value is not None
-            assert 4.0 <= o.result.value <= 20.0, f"PE D-dimer {o.result.value} should be clinically positive"
+            assert 0.5 < o.result.value <= 20.0, f"PE D-dimer {o.result.value} should be clinically positive"
 
 
 @pytest.mark.integration
