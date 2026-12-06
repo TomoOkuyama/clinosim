@@ -400,6 +400,9 @@ class _Stay:
     # Issue #3633: the person's population-level death date when it falls on
     # or after the admission; the stay ends in death on that date.
     population_death_date: date | None = None
+    # Issue #4591 (test-only, set by ``run_forced`` alone): the stay includes
+    # this hospital day with the patient alive; None for every population run.
+    alive_through_day: int | None = None
 
     @property
     def country(self) -> str:
@@ -2464,6 +2467,8 @@ def _dies_today(stay: _Stay, run: _Run, day: int, expected_mortality_multiplier:
         )
         / expected_mortality_multiplier,
     )
+    if stay.alive_through_day is not None and day <= stay.alive_through_day:
+        return False  # Issue #4591: forced alive; the draw above was still made
     # Issue #3633: the draw above is made either way (the stay's RNG stream is
     # unchanged); a person whose population death date is reached by the end of
     # today dies today, so the stay ends in that death, not in a discharge.
@@ -2653,6 +2658,7 @@ def _run_daily_loop(
     prior_procedures: list | None = None,
     co_disease: CoDiseaseCourse | None = None,
     population_death_date: date | None = None,
+    alive_through_day: int | None = None,
 ) -> DailyLoopResult:
     """Run the day-by-day simulation loop. Returns all generated data.
 
@@ -2693,6 +2699,7 @@ def _run_daily_loop(
         co_disease=co_disease,
         ed_start=ed_start,
         population_death_date=population_death_date,
+        alive_through_day=alive_through_day,
     )
     run = _Run(
         state=state,
@@ -2723,6 +2730,11 @@ def _run_daily_loop(
     on_support = False
     unresolved = False
     loop_days = max(target_los, max_los or 0) + vasoactive_weaning_rules().max_extension_days
+    if stay.alive_through_day is not None:
+        # Issue #4591: a forced stay reaches its day (no release before it, the ceiling past it).
+        first_release_day = max(first_release_day, stay.alive_through_day)
+        los_ceiling = max(los_ceiling, stay.alive_through_day + 1)
+        loop_days = max(loop_days, stay.alive_through_day + 1)
     for day in range(loop_days):
         actual_los = day + 1
         decay_dialysis_clearance(run.state)

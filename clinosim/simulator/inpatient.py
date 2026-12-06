@@ -1696,6 +1696,7 @@ def _simulate_patient(
     hospital_state: Any = None,
     hospital_ops: dict | None = None,
     population_death_date: date | None = None,
+    force_alive_through_day: int | None = None,
 ) -> CIFPatientRecord:
     """Simulate one patient's complete hospital encounter.
 
@@ -1756,6 +1757,7 @@ def _simulate_patient(
         prior_procedures=adm.procedures,
         co_disease=adm.co_course,
         population_death_date=population_death_date,
+        alive_through_day=force_alive_through_day,
     )
 
     return _assemble_record(

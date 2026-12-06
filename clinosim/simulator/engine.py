@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import calendar
-from datetime import date
+from datetime import date, timedelta
 from pathlib import Path
 
 from clinosim import __version__ as _clinosim_version
@@ -426,6 +426,13 @@ def run_forced(scenario: ForcedScenario, config: SimulatorConfig | None = None) 
             secondary_protocol=load_disease_protocol(scenario.secondary_disease_id)
             if scenario.secondary_disease_id
             else None,
+            # Issue #4591: test-only stay knobs (None for every population run).
+            population_death_date=(
+                None
+                if scenario.force_death_day is None
+                else FORCED_SCENARIO_EVENT_DATE + timedelta(days=scenario.force_death_day)
+            ),
+            force_alive_through_day=scenario.force_alive_through_day,
         )
 
         # Force specific complications if requested
