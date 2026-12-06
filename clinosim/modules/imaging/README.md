@@ -211,7 +211,7 @@ classifier in `imaging-impression-keywords.yaml`.
   orders (`add_imaging`, `imaging` lists, `type: imaging` triggers) must
   resolve to a study with a modality, a body site, a registered LOINC
   procedure code and an en/ja exam display (Issue #3113, guarded by
-  `tests/unit/test_imaging_protocol_keys_3113.py`). A CT angiogram names
+  `tests/unit/modules/imaging/test_imaging_protocol_keys_3113.py`). A CT angiogram names
   its region (`CT_pulmonary_angiography`, `CT_angiography_abdomen_pelvis`,
   `CT_angiography_head_neck`); a bare `CT_angiography` is not matched.
   Region- and indication-specific patterns live in
@@ -278,9 +278,9 @@ Individual files:
   — dataclass shape.
 - [`tests/unit/test_imaging_audit.py`](../../../tests/unit/test_imaging_audit.py)
   — 15-check audit plug-in unit run.
-- [`tests/unit/test_imaging_inference.py`](../../../tests/unit/test_imaging_inference.py)
+- [`tests/unit/modules/imaging/test_imaging_inference.py`](../../../tests/unit/modules/imaging/test_imaging_inference.py)
   — whitelist regex coverage.
-- [`tests/unit/test_imaging_protocol_keys_3113.py`](../../../tests/unit/test_imaging_protocol_keys_3113.py)
+- [`tests/unit/modules/imaging/test_imaging_protocol_keys_3113.py`](../../../tests/unit/modules/imaging/test_imaging_protocol_keys_3113.py)
   — every disease-protocol imaging key resolves to a coded catalog study.
 - [`tests/unit/output/test_fhir_imaging_study.py`](../../../tests/unit/output/test_fhir_imaging_study.py)
   — FHIR ImagingStudy emission unit.

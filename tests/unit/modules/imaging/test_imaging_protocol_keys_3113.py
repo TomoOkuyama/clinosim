@@ -23,7 +23,7 @@ from clinosim.modules.imaging.inference import infer_imaging_metadata
 
 pytestmark = pytest.mark.unit
 
-_DISEASES = Path(__file__).resolve().parents[2] / "clinosim" / "modules" / "disease" / "reference_data"
+_DISEASES = Path(__file__).resolve().parents[4] / "clinosim" / "modules" / "disease" / "reference_data"
 
 
 def _walk(node: object, keys: set[str]) -> None:
