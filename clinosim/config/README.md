@@ -133,7 +133,7 @@ clinosim/config/
 
 ## Testing
 
-`tests/unit/test_hospital_config_completeness.py` checks every shipped
+`tests/unit/modules/facility/test_hospital_config_completeness.py` checks every shipped
 `hospital_*.yaml` for completeness and self-consistency. The other YAMLs
 are exercised indirectly by every test that runs a simulation:
 `hospital_*.yaml` is checked at load time by `validate_hospital_ops`,
