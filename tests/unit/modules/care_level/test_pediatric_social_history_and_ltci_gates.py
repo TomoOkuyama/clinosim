@@ -159,7 +159,7 @@ def test_carelevel_65_plus_always_eligible() -> None:
     enrich_care_level(_EnricherCtx(recs))
     # Every record has a code (either "" for independent or a level string).
     # We only assert the field is set; the "certification rate" property is
-    # covered by tests/unit/test_care_level_engine.py.
+    # covered by tests/unit/modules/care_level/test_care_level_engine.py.
     for r in recs:
         assert "care_level" in r
 

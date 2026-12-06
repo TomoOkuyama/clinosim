@@ -141,13 +141,13 @@ pytest tests/integration -k care_level -q  # enricher + FHIR 出力
 
 個別ファイル:
 
-- [`tests/unit/test_care_level_engine.py`](../../../tests/unit/test_care_level_engine.py)
+- [`tests/unit/modules/care_level/test_care_level_engine.py`](../../../tests/unit/modules/care_level/test_care_level_engine.py)
   — サンプリング + 年齢帯選択 + JP-only gate。
 - [`tests/integration/test_care_level_enricher.py`](../../../tests/integration/test_care_level_enricher.py)
   — enricher の person-scope 決定論、非 JP で空。
 - [`tests/integration/test_fhir_care_level.py`](../../../tests/integration/test_fhir_care_level.py)
   — `Observation` 出力の end-to-end。
-- [`tests/unit/test_pediatric_social_history_and_ltci_gates.py`](../../../tests/unit/test_pediatric_social_history_and_ltci_gates.py)
+- [`tests/unit/modules/care_level/test_pediatric_social_history_and_ltci_gates.py`](../../../tests/unit/modules/care_level/test_pediatric_social_history_and_ltci_gates.py)
   — 介護保険 適格 gate (Issue #940)。
 
 ## Ownership
