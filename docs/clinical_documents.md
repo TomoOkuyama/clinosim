@@ -408,6 +408,8 @@ The narrative version's `manifest.json` aggregates these into:
 
 ## Adding a new document type
 
+The table of files, with the test that fails for each skipped one on a measured example, is the recipe [`docs/recipes/document-type.md`](recipes/document-type.md); the steps below give the formats and the planners.
+
 **Scope note:** if you are adding a document with high per-encounter
 multiplicity (e.g. Consultation Note, additional per-shift notes),
 confirm the scope decision first — such doc types can multiply the

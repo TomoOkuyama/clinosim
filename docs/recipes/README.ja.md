@@ -11,3 +11,7 @@
 | [薬剤の追加](drug.ja.md) | RxNorm と YJ の行と snapshot を伴うカタログ項目 |
 | [検査の追加](lab.ja.md) | LOINC と JLAC10 コード、定数、基準範囲、表示名を持つ分析物 |
 | [相互作用 rule の追加](interaction-rule.ja.md) | 種類ごとの drug_safety ファイルの rule と、その出典・テスト |
+| [疾患の追加](disease.ja.md) | protocol と疾患ごとの各表の項目。完全性 gate と動く固定値 |
+| [合併症の追加](complication.ja.md) | 疾患 protocol のブロック、表示名、診断分類 |
+| [文書種別の追加](document-type.ja.md) | LOINC コード、2 つの enum、spec、section slug、builder、prompt ブロック |
+| [国の追加](country.ja.md) | locale フォルダと、その外の項目 |
