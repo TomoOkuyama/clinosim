@@ -204,7 +204,7 @@ convention = "google"
 "clinosim/modules/nursing/engine.py" = ["E402"]
 "clinosim/modules/output/fhir_r4/labs/service_request.py" = ["E402"]
 "tests/unit/modules/hai/test_hai_yaml_validators.py" = ["E402"]
-"tests/unit/test_population_demographics.py" = ["E402"]
+"tests/unit/modules/population/test_population_demographics.py" = ["E402"]
 
 # Function-local UPPER_CASE constants declared inside builders (SCREAMING_SNAKE
 # marks lookup-table intent even when scoped to a single function). N806 lint

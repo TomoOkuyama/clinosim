@@ -69,6 +69,6 @@ Known exceptions and rules that no test enforces. A new exception is added here 
 | Gap | Where |
 |---|---|
 | Three inline hash draws predate the `sha_*` helpers and keep their own formulas, because switching would change existing output: `modules/output/fhir_r4/labs/anthropometrics.py`, `modules/document/narrative/_narrative_utils.py`, `modules/population/_demographics.py`. Two more ratchet entries (`modules/imaging/engine.py`, `modules/encounter/engine.py`) build identifiers from a hash and draw nothing. | `_RATCHET` in `tests/unit/core/test_hash_draws_use_determinism_2837.py` (shrink-only) |
-| `normalize_probabilities(p, fallback="raise")` on every YAML-sourced vector (§2) has no complete guard. `tests/unit/test_fallback_raise_callsites.py` covers ten known call sites; a new call site is checked in review. | review |
+| `normalize_probabilities(p, fallback="raise")` on every YAML-sourced vector (§2) has no complete guard. `tests/unit/modules/population/test_fallback_raise_callsites.py` covers ten known call sites; a new call site is checked in review. | review |
 | The named seed functions other than `panel_specimen_seed` and `text_seed` (§3) have no pinned formula. | review |
 | A cached loader's return value is never mutated (§7). | review |
