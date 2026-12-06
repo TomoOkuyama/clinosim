@@ -291,11 +291,11 @@ pytest tests/unit -k encounter -q
 
 Individual files:
 
-- [`tests/unit/test_encounter_protocol_validation.py`](../../../tests/unit/test_encounter_protocol_validation.py)
+- [`tests/unit/modules/encounter/test_encounter_protocol_validation.py`](../../../tests/unit/modules/encounter/test_encounter_protocol_validation.py)
   — Pydantic schema validation across all 52 YAMLs (required fields, unknown keys rejected).
 - [`tests/unit/test_encounter_archetype_severity.py`](../../../tests/unit/test_encounter_archetype_severity.py)
   — archetype × severity coverage.
-- [`tests/unit/test_encounter_features.py`](../../../tests/unit/test_encounter_features.py)
+- [`tests/unit/modules/encounter/test_encounter_features.py`](../../../tests/unit/modules/encounter/test_encounter_features.py)
   — expected feature keys per condition.
 - [`tests/unit/test_cli_test_encounter_format.py`](../../../tests/unit/test_cli_test_encounter_format.py)
   — CLI encounter-id format guard (F1 stability).
