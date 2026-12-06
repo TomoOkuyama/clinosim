@@ -203,7 +203,7 @@ pytest tests/unit -k "diagnosis or r05_cough" -q
 
 個別ファイル:
 
-- [`tests/unit/test_diagnosis.py`](../../../tests/unit/test_diagnosis.py)
+- [`tests/unit/modules/diagnosis/test_diagnosis.py`](../../../tests/unit/modules/diagnosis/test_diagnosis.py)
   — `initialize_differential` + `update_differential` 挙動。
 - [`tests/unit/test_diagnosis_code_coverage.py`](../../../tests/unit/test_diagnosis_code_coverage.py)
   — 差別 ICD code coverage。
@@ -222,7 +222,7 @@ pytest tests/unit -k "diagnosis or r05_cough" -q
   — 性別ゲートと、`clinosim.simulator` 無しでの import。
 - [`tests/unit/modules/diagnosis/test_sex_restriction_yaml_model.py`](../../../tests/unit/modules/diagnosis/test_sex_restriction_yaml_model.py)
   — `icd10_sex_restrictions.yaml` と model が未知 key を拒否する。
-- [`tests/unit/test_lab_derived_dx_1326.py`](../../../tests/unit/test_lab_derived_dx_1326.py)
+- [`tests/unit/modules/diagnosis/test_lab_derived_dx_1326.py`](../../../tests/unit/modules/diagnosis/test_lab_derived_dx_1326.py)
   — `lab_derived_dx` enricher。
 - `tests/unit/output/test_fhir_condition_zcode_visit_reason_916.py`、
   `test_principal_dx_ranking_2157.py`、
