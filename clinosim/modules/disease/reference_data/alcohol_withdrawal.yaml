@@ -137,6 +137,7 @@ order_protocols:
       # modelling choice, no source read).
       - type: "IV_fluid"
         drug_id: normal_saline
+        regimen: other
         detail: "NS with thiamine given first"
         dose_text: {en: "Give after thiamine", ja: "チアミン投与後に投与"}
       - {type: "withdrawal_monitoring", detail: "CIWA-Ar assessment q4h; symptom-triggered lorazepam"}

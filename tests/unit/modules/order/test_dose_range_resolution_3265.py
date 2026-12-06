@@ -66,7 +66,7 @@ def test_an_iv_fluid_order_is_named_by_one_rate() -> None:
     orders = place_admission_orders(
         protocol, "P1", "ENC1", datetime(2026, 1, 1, 8), "US", np.random.default_rng(1), patient_weight_kg=70.0
     )
-    fluids = [o for o in orders if (o.display_name or "").startswith("IV_fluid")]
+    fluids = [o for o in orders if o.supportive_type == "IV_fluid"]
     assert fluids
     assert all("-" not in o.display_name for o in fluids)
     assert fluids[0].dose_quantity == 125.0

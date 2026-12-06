@@ -126,7 +126,9 @@ def cif_record_dict(record: Any) -> dict[str, Any]:
     a patient without a held medication keeps its content. ``ProcedureRecord.outcome_pending``
     (Issue #4387) likewise only when set. ``Order.stop_action`` (Issue #4337,
     the complication stop action of a stop marker, read by the discharge in the
-    same run) is simulator-internal and not written. The patient's
+    same run) is simulator-internal and not written; so is ``Order.fluid_regimen``
+    (Issue #4398, the regimen of a supportive IV fluid, read by the maintenance
+    fluid stop rule in the same run) and ``Order.supportive_type``. The patient's
     ``current_medications`` are those the record's encounter began with
     (``medications_of_record``, Issue #4577): the profile the record shares
     with the person's other records holds the list at the end of the run,
@@ -138,6 +140,8 @@ def cif_record_dict(record: Any) -> dict[str, Any]:
         ]
     for order in record_dict.get("orders") or []:
         order.pop("stop_action", None)
+        order.pop("fluid_regimen", None)
+        order.pop("supportive_type", None)
     (record_dict.get("patient") or {}).pop("visit_ledger", None)
     (record_dict.get("patient") or {}).pop("chronic_onset", None)
     if not (record_dict.get("patient") or {}).get("held_medications"):

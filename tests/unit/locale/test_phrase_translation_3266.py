@@ -34,14 +34,14 @@ def _salad(ja: str) -> bool:
 @pytest.mark.parametrize(
     ("en", "ja"),
     [
-        ("IV_fluid: NS 80 mL/h (avoid hypotonic fluids)", "輸液: 生理食塩液 80 mL/h (低張液は避ける)"),
+        ("NS 80 mL/h (avoid hypotonic fluids)", "生理食塩液 80 mL/h (低張液は避ける)"),
         (
-            "IV_fluid: NS 80 mL/h (cautious — RV may not tolerate volume)",
-            "輸液: 生理食塩液 80 mL/h (右室負荷に注意し慎重に)",
+            "NS 80 mL/h (cautious — RV may not tolerate volume)",
+            "生理食塩液 80 mL/h (右室負荷に注意し慎重に)",
         ),
         (
-            "IV_fluid: NS 80 mL/h — avoid hypotonic fluids (cerebral edema risk)",
-            "輸液: 生理食塩液 80 mL/h — 低張液は避ける (脳浮腫のリスク)",
+            "NS 80 mL/h — avoid hypotonic fluids (cerebral edema risk)",
+            "生理食塩液 80 mL/h — 低張液は避ける (脳浮腫のリスク)",
         ),
         ("Alteplase 0.6mg/kg IV over 2h (max 40mg JP dose)", "アルテプラーゼ 0.6mg/kg 2時間かけて静注 (最大 40mg)"),
         ("Heparin Increase infusion rate", "ヘパリン 投与速度を増量"),
@@ -86,6 +86,8 @@ def _order_strings() -> list[str]:
             for k, v in x.items():
                 if isinstance(v, str) and k == "detail":
                     out.add(f"{kind}: {v}" if isinstance(kind, str) else v)
+                    if kind == "IV_fluid":
+                        out.add(v)  # a fluid medication is named by its detail alone (Issue #4398)
                 elif isinstance(v, str) and k in ("dose", "frequency"):
                     out.add(v)
                 walk(v)

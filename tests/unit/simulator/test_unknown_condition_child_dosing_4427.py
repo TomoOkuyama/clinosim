@@ -78,4 +78,6 @@ def test_an_adults_supportive_orders_keep_the_written_doses(country: str) -> Non
     saline = _supportive(record, "NS")
     assert (acetaminophen.dose_quantity, acetaminophen.dose_unit) == (500, "mg")
     assert (saline.dose_quantity, saline.dose_unit) == (80, "mL/h")
-    assert saline.display_name == "IV_fluid: NS 80mL/h"
+    assert saline.display_name == "NS 80mL/h"
+    # Named without the category, the fluid is still given by infusion (Issue #4398).
+    assert saline.route == "IV"

@@ -530,15 +530,25 @@ class MonitoringLab(AdmissionLab):
 
 class SupportiveItem(BaseModel):
     """One ``order_protocols.admission_orders.supportive`` entry: an order named
-    ``"<type>: <detail>"`` (``order.engine``), its drug through ``drug_id``
-    (Issue #4398), the authored instruction text and, for an acute stroke, the
-    permissive-hypertension limits (``order.permissive_hypertension``)."""
+    ``"<type>: <detail>"`` (a fluid medication by its ``<detail>`` alone;
+    ``order.engine``), its drug through ``drug_id`` (Issue #4398), the authored
+    instruction text and, for an acute stroke, the permissive-hypertension
+    limits (``order.permissive_hypertension``)."""
 
     model_config = ConfigDict(extra="forbid", strict=True, frozen=True)
 
     type: str = Field(min_length=1)
     detail: str
     drug_id: str | None = None
+    # The regimen of an ``IV_fluid`` line (a key of ``maintenance_iv_fluid.yaml``
+    # ``fluid_regimens``; checked at load by ``protocol._validate_supportive_drug_identity``),
+    # which the maintenance-fluid stop rule reads (Issue #4398).
+    regimen: str | None = None
+    # The cadence of a line whose detail states none: a titrated infusion with no
+    # rate ("NS ... titrate to SBP 80-90 mmHg") is ``CONTINUOUS``, not a few
+    # bag changes a day. A token of ``codes/data/frequency-tokens.yaml``, checked
+    # at load (Issue #4335).
+    frequency: str | None = None
     # The written dose range, kept by ``order.dose_range`` when it resolves the detail (Issue #3265).
     titration_range: str | None = None
     # The instruction as a language map (``{en, ja}``, Issue #2508).

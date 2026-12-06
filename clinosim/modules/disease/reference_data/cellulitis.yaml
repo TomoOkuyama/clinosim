@@ -88,7 +88,7 @@ order_protocols:
     imaging:
       - {test: "Soft_tissue_ultrasound", urgency: "routine", probability: 0.30}
     supportive:
-      - {type: "IV_fluid", drug_id: normal_saline, detail: "NS 80-125 mL/h"}
+      - {type: "IV_fluid", drug_id: normal_saline, regimen: maintenance, detail: "NS 80-125 mL/h"}
       - {type: "limb_elevation", detail: "Elevate affected limb above heart level"}
       - {type: "wound_marking", detail: "Mark borders of erythema with skin marker"}
       - {type: "antipyretic", detail: "Acetaminophen 500mg PO q6h PRN temp >= 38.5"}

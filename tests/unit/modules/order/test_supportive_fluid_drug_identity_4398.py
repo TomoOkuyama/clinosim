@@ -1,6 +1,7 @@
 """A supportive fluid is the fluid its protocol line declares (Issue #4398).
 
-The order of an ``IV_fluid`` supportive line is named ``"IV_fluid: <detail>"``.
+The order of an ``IV_fluid`` supportive line was named ``"IV_fluid: <detail>"``
+(since Issue #4398 it is named by its fluid and rate, ``<detail>``).
 Its drug used to be the first catalog name found in that text, so "NS with
 thiamine given first" was ordered, administered and counted as thiamine. The
 line now declares ``drug_id`` and the order and its administrations carry it.
@@ -19,7 +20,6 @@ import clinosim
 from clinosim.codes.drugs import drug_classes, drug_ref
 from clinosim.modules.disease.protocol import load_disease_protocol
 from clinosim.modules.order.engine import place_admission_orders, supportive_detail_raw
-from clinosim.modules.order.maintenance_iv_fluid import is_maintenance_iv_fluid_name
 from clinosim.modules.order.mar import generate_mar
 from clinosim.types.encounter import Order, OrderStatus, OrderType
 from clinosim.types.patient import PatientProfile
@@ -28,28 +28,6 @@ pytestmark = pytest.mark.unit
 
 _DISEASES = Path(clinosim.__file__).parent / "modules" / "disease" / "reference_data"
 _KEYS = {"JP": "japan", "US": "us"}
-
-# The IV_fluid supportive lines of the protocols that name a maintenance fluid
-# (unchanged by Issue #4398: the stop rule still reads the order's name).
-_MAINTENANCE_FLUID_DISEASES = {
-    "acute_appendicitis",
-    "acute_cholecystitis",
-    "aspiration_pneumonia",
-    "asthma_exacerbation",
-    "bacterial_pneumonia",
-    "cellulitis",
-    "cerebral_infarction",
-    "crush_injury_hand",
-    "deep_vein_thrombosis",
-    "hemorrhagic_stroke",
-    "hip_fracture",
-    "ileus",
-    "influenza",
-    "pulmonary_embolism",
-    "subdural_hematoma",
-    "urinary_tract_infection",
-    "vertebral_compression_fracture",
-}
 
 
 def _fluid_lines() -> list[tuple[str, dict]]:
@@ -84,7 +62,7 @@ def test_every_supportive_fluid_line_orders_the_fluid_it_declares(country: str) 
     wrong = []
     for disease, sup in _fluid_lines():
         detail = supportive_detail_raw(sup, country)
-        orders = [o for o in _admission_orders(disease, country) if o.display_name == f"IV_fluid: {detail}"]
+        orders = [o for o in _admission_orders(disease, country) if o.display_name in (detail, f"IV_fluid: {detail}")]
         for o in orders:
             # A line that is not a medication (a Parkland formula) has no drug.
             expected = sup["drug_id"] if o.order_type == OrderType.MEDICATION else ""
@@ -107,19 +85,12 @@ def test_the_text_alone_would_name_thiamine() -> None:
 @pytest.mark.parametrize("country", ["US", "JP"])
 def test_alcohol_withdrawal_saline_is_saline_and_thiamine_is_its_own_order(country: str) -> None:
     orders = [o for o in _admission_orders("alcohol_withdrawal", country) if o.order_type == OrderType.MEDICATION]
-    (fluid,) = [o for o in orders if o.display_name.startswith("IV_fluid:")]
+    (fluid,) = [o for o in orders if o.display_name == "NS with thiamine given first"]
     assert fluid.drug_id == "normal_saline"
     thiamine = [o for o in orders if o.drug_id == "thiamine"]
     # Both protocols order thiamine as a first-line drug (JP since Issue #4426).
     assert len(thiamine) == 1
-    assert all(not o.display_name.startswith("IV_fluid:") for o in thiamine)
-
-
-def test_the_maintenance_fluid_selection_is_unchanged() -> None:
-    selected = {
-        disease for disease, sup in _fluid_lines() if is_maintenance_iv_fluid_name(f"IV_fluid: {sup['detail']}")
-    }
-    assert selected == _MAINTENANCE_FLUID_DISEASES
+    assert all(o.display_name != "NS with thiamine given first" for o in thiamine)
 
 
 def test_an_administration_records_the_drug_of_its_order() -> None:
@@ -157,7 +128,9 @@ def test_an_administration_records_the_drug_of_its_order() -> None:
 def test_a_fluid_line_without_a_fluid_is_rejected_at_load(monkeypatch: pytest.MonkeyPatch) -> None:
     from clinosim.modules.disease import protocol as protocol_module
 
-    node = {"admission_orders": {"supportive": [{"type": "IV_fluid", "detail": "NS 80 mL/h"}]}}
+    node = {
+        "admission_orders": {"supportive": [{"type": "IV_fluid", "detail": "NS 80 mL/h", "regimen": "maintenance"}]}
+    }
     with pytest.raises(ValueError, match="declares no drug_id"):
         protocol_module._validate_supportive_drug_identity("x", node)
     node["admission_orders"]["supportive"][0]["drug_id"] = "thiamine"

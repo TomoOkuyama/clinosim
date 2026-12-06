@@ -30,8 +30,13 @@ def _protocol() -> dict:
             "admission_orders": {
                 "labs": [{"test": "CBC", "urgency": "stat"}, {"test": "Troponin_I", "urgency": "stat"}],
                 "supportive": [
-                    {"type": "IV_fluid", "detail": "NS 80 mL/h"},
-                    {"type": "IV_fluid", "detail": "LR 30 mL/kg bolus over 3 hours"},
+                    {"type": "IV_fluid", "detail": "NS 80 mL/h", "drug_id": "normal_saline", "regimen": "maintenance"},
+                    {
+                        "type": "IV_fluid",
+                        "detail": "LR 30 mL/kg bolus over 3 hours",
+                        "drug_id": "lactated_ringer_solution",
+                        "regimen": "bolus",
+                    },
                     {"type": "bed_rest", "detail": "Bed rest"},
                     {"type": "bronchodilator", "detail": "Salbutamol 2.5mg nebulizer q4h"},
                 ],

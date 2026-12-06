@@ -231,7 +231,7 @@ order_protocols:
     imaging:
       - {test: "Chest_Xray", urgency: "stat", note: "if inhalation injury suspected"}
     supportive:
-      - {type: "IV_fluid", drug_id: lactated_ringer_solution, detail: "Parkland formula: LR 4mL × kg × %TBSA over 24h"}
+      - {type: "IV_fluid", drug_id: lactated_ringer_solution, regimen: resuscitation, detail: "Parkland formula: LR 4mL × kg × %TBSA over 24h"}
       - {type: "pain_management", detail: "Fentanyl IV continuous or PRN"}
       - {type: "wound_care", detail: "Silver sulfadiazine cream, sterile dressings"}
       - {type: "nutritional_support", detail: "Early enteral feeding"}

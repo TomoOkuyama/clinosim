@@ -1,6 +1,7 @@
 """Stopping the maintenance IV-fluid order of an admission (Issue #3409).
 
-The admission ``IV_fluid`` supportive order (for example "NS 125 mL/h") ends
+The admission ``IV_fluid`` supportive order (for example "NS 125 mL/h"; the
+protocol line's ``regimen`` is ``maintenance``, Issue #4398) ends
 once the patient is on an oral diet (after a grace period) or after a maximum
 number of days (``reference_data/maintenance_iv_fluid.yaml``). A stopped order
 gets ``status`` STOPPED and ``end_datetime``, so the MAR gives no dose of it
@@ -15,7 +16,7 @@ from collections.abc import Iterable
 from datetime import datetime
 from pathlib import Path
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from clinosim.datafiles import load_data_yaml
 from clinosim.fired_counters import count
@@ -37,8 +38,14 @@ class MaintenanceIVFluidRules(BaseModel):
     max_days: int = Field(ge=1)
     oral_intake_mean_ml_after_stop: float = Field(gt=0)
     oral_intake_sd_ml_after_stop: float = Field(ge=0)
-    order_display_prefix: str = Field(min_length=1)
-    excluded_detail_markers: tuple[str, ...]
+    fluid_regimens: tuple[str, ...] = Field(min_length=1)
+    maintenance_regimen: str = Field(min_length=1)
+
+    @model_validator(mode="after")
+    def _maintenance_regimen_is_one_of_them(self) -> MaintenanceIVFluidRules:
+        if self.maintenance_regimen not in self.fluid_regimens:
+            raise ValueError(f"maintenance_regimen {self.maintenance_regimen!r} is not one of fluid_regimens")
+        return self
 
 
 @functools.cache
@@ -49,22 +56,14 @@ def maintenance_iv_fluid_rules() -> MaintenanceIVFluidRules:
     )
 
 
-def is_maintenance_iv_fluid_name(name: str) -> bool:
-    """Whether the order display name ``name`` ("IV_fluid: NS 125 mL/h") is a
-    maintenance IV fluid (not a bolus or a titrated / resuscitation regimen)."""
-    rules = maintenance_iv_fluid_rules()
-    if not name.startswith(rules.order_display_prefix):
-        return False
-    detail = name[len(rules.order_display_prefix) :].lower()
-    matched = not any(marker.lower() in detail for marker in rules.excluded_detail_markers)
-    count("order.maintenance_iv_fluid.name_matched", when=matched)
-    return matched
-
-
 def is_maintenance_iv_fluid(order: Order) -> bool:
     """Whether ``order`` is a maintenance IV-fluid order (not a bolus or a
-    titrated / resuscitation regimen)."""
-    return order.order_type == OrderType.MEDICATION and is_maintenance_iv_fluid_name(order.display_name or "")
+    titrated / resuscitation regimen): its ``fluid_regimen``, the ``regimen`` of
+    its protocol line, is the maintenance one (Issue #4398)."""
+    return (
+        order.fluid_regimen == maintenance_iv_fluid_rules().maintenance_regimen
+        and order.order_type == OrderType.MEDICATION
+    )
 
 
 def stop_maintenance_iv_fluid(

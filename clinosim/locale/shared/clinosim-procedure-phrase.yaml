@@ -218,19 +218,21 @@ procedures:
 # Admission supportive care that the order classifier files as a drug order
 # (Issue #3398). The drug resolver does not read the `procedures` table above
 # (Issue #2408), so a whole "type: detail" order string whose English would
-# otherwise be substituted word by word has its phrase here.
+# otherwise be substituted word by word has its phrase here. A fluid
+# medication of a protocol's ``IV_fluid`` line is named by its fluid and rate
+# without the category (Issue #4398), so its phrase is keyed by that text.
 medication_orders:
   "DVT_prophylaxis: Enoxaparin SC starting post-op day 1": {ja: "DVT予防: エノキサパリン 皮下注 (術後 1 日目から)"}
   "DVT_prophylaxis: Enoxaparin when bleeding risk resolved": {ja: "DVT予防: 出血リスクが解消したらエノキサパリン"}
   "DVT_prophylaxis: Enoxaparin 2000IU SC daily (contralateral limb)": {ja: "DVT予防: エノキサパリン 2000IU 皮下注 1日1回 (反対側の下肢)"}
   "DVT_prophylaxis: Enoxaparin 2000IU SC daily (hold 12h pre-op)": {ja: "DVT予防: エノキサパリン 2000IU 皮下注 1日1回 (術前 12 時間は休薬)"}
-  "IV_fluid: Lactated Ringer's 75-100 mL/h until oral intake": {ja: "輸液: 乳酸リンゲル液 75-100 mL/h (経口摂取が可能になるまで)"}
-  "IV_fluid: NS with thiamine given first": {ja: "輸液: 生理食塩液 (チアミンを先に投与)"}
+  "Lactated Ringer's 75-100 mL/h until oral intake": {ja: "乳酸リンゲル液 75-100 mL/h (経口摂取が可能になるまで)"}
+  "NS with thiamine given first": {ja: "生理食塩液 (チアミンを先に投与)"}
   # Issue #4399: permissive hypotension of the trauma resuscitation fluid.
-  "IV_fluid: NS restricted volume, titrate to SBP 80-90 mmHg until bleeding controlled; MAP >= 80 mmHg if severe TBI": {ja: "輸液: 生理食塩液 制限輸液 (止血まで収縮期血圧 80-90 mmHg を目標に調整、重症頭部外傷では平均動脈圧 80 mmHg 以上)"}
-  "IV_fluid: NS 150-200 mL/h, target UOP > 1-1.5 mL/kg/h": {ja: "輸液: 生理食塩液 150-200 mL/h、目標尿量 > 1-1.5 mL/kg/h"}
-  "IV_fluid: Lactated Ringer 250-500 mL/h for first 12-24h (aggressive hydration)": {ja: "輸液: 乳酸リンゲル液 250-500 mL/h (最初の 12-24 時間、積極的補液)"}
-  "IV_fluid: Lactated Ringer 30 mL/kg bolus within 3 hours": {ja: "輸液: 乳酸リンゲル液 30 mL/kg ボーラス (3 時間以内)"}
+  "NS restricted volume, titrate to SBP 80-90 mmHg until bleeding controlled; MAP >= 80 mmHg if severe TBI": {ja: "生理食塩液 制限輸液 (止血まで収縮期血圧 80-90 mmHg を目標に調整、重症頭部外傷では平均動脈圧 80 mmHg 以上)"}
+  "NS 150-200 mL/h, target UOP > 1-1.5 mL/kg/h": {ja: "生理食塩液 150-200 mL/h、目標尿量 > 1-1.5 mL/kg/h"}
+  "Lactated Ringer 250-500 mL/h for first 12-24h (aggressive hydration)": {ja: "乳酸リンゲル液 250-500 mL/h (最初の 12-24 時間、積極的補液)"}
+  "Lactated Ringer 30 mL/kg bolus within 3 hours": {ja: "乳酸リンゲル液 30 mL/kg ボーラス (3 時間以内)"}
   "IV_insulin: Regular insulin 0.1 U/kg/h continuous drip (after K >= 3.3)": {ja: "インスリン持続静注: レギュラーインスリン 0.1 U/kg/h (K >= 3.3 を確認後)"}
   "pain_management: Acetaminophen 1000mg IV + NSAIDs": {ja: "疼痛管理: アセトアミノフェン 1000mg 静注 + 非ステロイド性抗炎症薬 (NSAIDs)"}
   "lactulose: 30mL PO TID if encephalopathy": {ja: "ラクツロース: 30mL 経口 1日3回 (肝性脳症がある場合)"}

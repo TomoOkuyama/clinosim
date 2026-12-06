@@ -167,7 +167,7 @@ order_protocols:
       - {test: "Hand_Xray", urgency: "stat"}
       - {test: "Hand_CT", urgency: "stat", note: "if suspected complex fracture"}
     supportive:
-      - {type: "IV_fluid", drug_id: normal_saline, detail: "NS 80-125 mL/h"}
+      - {type: "IV_fluid", drug_id: normal_saline, regimen: maintenance, detail: "NS 80-125 mL/h"}
       - {type: "pain_management", detail: "Fentanyl 25-50mcg IV PRN, transition to oral"}
       - {type: "tetanus_prophylaxis", detail: "Td booster if > 5 years"}
   daily_monitoring:

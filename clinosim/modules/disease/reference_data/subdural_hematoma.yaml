@@ -242,7 +242,7 @@ order_protocols:
       - {test: "CT_Head_Non_Contrast", urgency: "stat"}
       - {test: "CT_Head_Post_Op", urgency: "urgent", note: "within 6h of surgery"}
     supportive:
-      - {type: "IV_fluid", drug_id: normal_saline, detail: "NS 80 mL/h — avoid hypotonic fluids (cerebral edema risk)"}
+      - {type: "IV_fluid", drug_id: normal_saline, regimen: maintenance, detail: "NS 80 mL/h — avoid hypotonic fluids (cerebral edema risk)"}
       - {type: "head_of_bed", detail: "Elevate 30 degrees"}
       - {type: "seizure_prophylaxis", detail: "Levetiracetam 500mg IV q12h x7 days"}
       - {type: "anticoagulant_reversal", detail: "Vitamin K + FFP if on warfarin; idarucizumab if dabigatran"}

@@ -22,13 +22,16 @@ pytestmark = pytest.mark.unit
 ADMIT = datetime(2025, 3, 1, 9, 0)
 
 
-def _order(detail: str = "NS 125 mL/h", order_type: OrderType = OrderType.MEDICATION) -> Order:
+def _order(
+    detail: str = "NS 125 mL/h", order_type: OrderType = OrderType.MEDICATION, regimen: str = "maintenance"
+) -> Order:
     return Order(
         order_id="ORD-E1-ADM-S00",
         encounter_id="E1",
         patient_id="P1",
         order_type=order_type,
-        display_name=f"IV_fluid: {detail}",
+        display_name=detail,
+        fluid_regimen=regimen,
         ordered_datetime=ADMIT,
         status=OrderStatus.PLACED,
     )
@@ -62,17 +65,17 @@ def test_cap_stops_without_oral_diet() -> None:
 
 
 @pytest.mark.parametrize(
-    "detail",
+    ("detail", "regimen"),
     [
-        "NS or LR 500-1000mL bolus, then 125-250mL/h",
-        "NS or LR wide open, titrate to MAP > 65",
-        "Parkland formula: LR 4mL × kg × %TBSA over 24h",
-        "Lactated Ringer's 75-100 mL/h until oral intake",
-        "Lactated Ringer 30 mL/kg bolus within 3 hours",
+        ("NS or LR 500-1000mL bolus, then 125-250mL/h", "bolus"),
+        ("NS or LR wide open, titrate to MAP > 65", "titrated"),
+        ("Parkland formula: LR 4mL × kg × %TBSA over 24h", "resuscitation"),
+        ("Lactated Ringer's 75-100 mL/h until oral intake", "other"),
+        ("Lactated Ringer 30 mL/kg bolus within 3 hours", "bolus"),
     ],
 )
-def test_bolus_and_titrated_fluids_are_not_maintenance(detail: str) -> None:
-    o = _order(detail)
+def test_bolus_and_titrated_fluids_are_not_maintenance(detail: str, regimen: str) -> None:
+    o = _order(detail, regimen=regimen)
     assert not is_maintenance_iv_fluid(o)
     assert stop_maintenance_iv_fluid([o], 30, 1, _day_start(30)) == []
     assert o.status == OrderStatus.PLACED
@@ -81,6 +84,7 @@ def test_bolus_and_titrated_fluids_are_not_maintenance(detail: str) -> None:
 def test_other_orders_are_untouched() -> None:
     other = _order("NS 125 mL/h")
     other.display_name = "Ceftriaxone 2 g IV daily"
+    other.fluid_regimen = ""
     assert not is_maintenance_iv_fluid(other)
     assert stop_maintenance_iv_fluid([other], 30, 1, _day_start(30)) == []
 
