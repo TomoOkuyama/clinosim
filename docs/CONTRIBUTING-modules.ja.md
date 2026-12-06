@@ -310,7 +310,7 @@ def generate_lab_result(lab_name: str, true_value: float,
 
 ### `__init__.py` で public API を明示する
 
-module の public API は、その module の先頭 `_` を持たない submodule (`engine.py`, `protocol.py` など) の先頭 `_` を持たない名前で、**module README の `## Public API` に列挙** します。他の module はそれらを submodule から、または `__init__.py` が re-export していればそこから import します。`__init__.py` は使いやすい一部だけを re-export してよく (空のままでもよい)、全面 re-export は必須ではありません (import cycle を避けている遅延 import が eager になるため)。`_` で始まる名前・submodule は module 内部専用です。リポジトリ外のコードは `clinosim.api` だけを使います (唯一の安定した公開面。`tests/unit/test_public_api_surface.py`)。
+module の public API は、その module の先頭 `_` を持たない submodule (`engine.py`, `protocol.py` など) の先頭 `_` を持たない名前で、**module README の `## Public API` に列挙** します。他の module はそれらを submodule から、または `__init__.py` が re-export していればそこから import します。`__init__.py` は使いやすい一部だけを re-export してよく (空のままでもよい)、全面 re-export は必須ではありません (import cycle を避けている遅延 import が eager になるため)。`_` で始まる名前・submodule は module 内部専用です。リポジトリ外のコードは `clinosim.api` だけを使います (唯一の安定した公開面。`tests/unit/api/test_public_api_surface.py`)。
 
 強制しているのは private 名の規則だけです。ある package が別 package の `_` 始まりの module / 名前を import すると `python -m tests.unit.module_boundaries` が失敗します ([モジュール境界](design-guides/implementation-rules.ja.md#21-モジュール境界)の規則 3)。`engine.py` が import してよいのは `## Dependencies` に宣言した module の public API だけ、というのはレビュー規則で、宣言そのものは `tests/unit/docs/test_module_dependencies_declared.py` が検査します。
 
