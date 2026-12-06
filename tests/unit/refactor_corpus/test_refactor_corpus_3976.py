@@ -19,7 +19,7 @@ from clinosim.modules.disease.protocol import load_disease_protocol
 from clinosim.modules.hai import HAI_TYPES
 from clinosim.types.config import ForcedComplication
 
-_RUNNER = Path(__file__).resolve().parents[1] / "refactor_corpus" / "run_corpus.py"
+_RUNNER = Path(__file__).resolve().parents[2] / "refactor_corpus" / "run_corpus.py"
 _spec = importlib.util.spec_from_file_location("refactor_corpus_runner", _RUNNER)
 assert _spec is not None and _spec.loader is not None
 runner = importlib.util.module_from_spec(_spec)
