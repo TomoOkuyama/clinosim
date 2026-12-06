@@ -105,7 +105,7 @@ clinosim/modules/healthcare_system/
 
 ## テスト
 
-`tests/unit/test_country_selection_3192.py` が各プロファイルの指名する
+`tests/unit/modules/healthcare_system/test_country_selection_3192.py` が各プロファイルの指名する
 ファイルと、指名の無い国が失敗することを確認する。simulator を起動する
 任意の test (例: `pytest tests/integration -q`) でも loader は間接的に
 カバーされる。
