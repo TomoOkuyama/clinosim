@@ -203,7 +203,7 @@ Registered in `clinosim/simulator/enrichers.py` as:
 
 ## Testing
 
-Unit tests: `tests/unit/test_prophylaxis.py` covering
+Unit tests: `tests/unit/modules/prophylaxis/test_prophylaxis.py` covering
 - Short-LOS / non-inpatient encounter → no order
 - Therapeutic-AC patient → skipped with correct reason
 - Active hemorrhage dx → skipped
