@@ -284,8 +284,12 @@ def test_stage_refresh_restates_ckd_and_hba1c_from_the_latest_labs():
     r1 = rec("E1", "2026-01-01T09:00:00", [_lab("eGFR", 27.0, at="2026-01-01T10:00:00")])
     r2 = rec("E2", "2026-02-01T09:00:00", [_lab("HbA1c", 8.8, at="2026-02-01T10:00:00")])
     r0 = rec("E0", "2025-12-01T09:00:00", [])
-    refresh_stages_from_labs(SimpleNamespace(records=[r2, r1, r0]))
-    assert [c.stage for c in r0.patient.chronic_conditions] == ["CKD G3a", "HbA1c 8.5%"]  # no lab known yet
+    # Issue #4549: the CKD stage needs eGFR results spanning the chronicity
+    # window (> 90 days); one earlier G4 result alone restates nothing.
+    rp = rec("EP", "2025-09-01T09:00:00", [_lab("eGFR", 28.0, at="2025-09-01T10:00:00")])
+    refresh_stages_from_labs(SimpleNamespace(records=[r2, r1, r0, rp]))
+    assert [c.stage for c in rp.patient.chronic_conditions] == ["CKD G3a", "HbA1c 8.5%"]  # one result
+    assert [c.stage for c in r0.patient.chronic_conditions] == ["CKD G3a", "HbA1c 8.5%"]  # no window yet
     assert [c.stage for c in r1.patient.chronic_conditions] == ["CKD G4", "HbA1c 8.5%"]
     assert [c.stage for c in r2.patient.chronic_conditions] == ["CKD G4", "HbA1c 8.8%"]
     assert ckd_stage_label(44.9) == "CKD G3b" and ckd_stage_label(14.0) == "CKD G5"
