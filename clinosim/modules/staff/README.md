@@ -200,7 +200,7 @@ Individual files:
   — `StaffMember` / `StaffRoster` dataclass shape.
 - [`tests/unit/modules/test_staff_fallback_constants.py`](../../../tests/unit/modules/test_staff_fallback_constants.py)
   — `FALLBACK_*` constants + module-level naming (Issue #562).
-- [`tests/unit/test_surgical_team_assignment.py`](../../../tests/unit/test_surgical_team_assignment.py)
+- [`tests/unit/modules/staff/test_surgical_team_assignment.py`](../../../tests/unit/modules/staff/test_surgical_team_assignment.py)
   — anesthesiology roster, `select_surgical_team`, attending fallback
   excluding anesthesiologists (Issue #2068; not matched by `-k staff`).
 
