@@ -288,11 +288,11 @@ pytest tests/unit -k "procedure or oxygen_therapy_procedure" -q
 
 Individual files:
 
-- [`tests/unit/test_procedure_types.py`](../../../tests/unit/test_procedure_types.py)
+- [`tests/unit/modules/procedure/test_procedure_types.py`](../../../tests/unit/modules/procedure/test_procedure_types.py)
   — dataclass shape.
-- [`tests/unit/test_procedure.py`](../../../tests/unit/test_procedure.py)
+- [`tests/unit/modules/procedure/test_procedure.py`](../../../tests/unit/modules/procedure/test_procedure.py)
   — `simulate_surgery` + bedside + rehab behaviour.
-- [`tests/unit/test_procedure_fhir_fields.py`](../../../tests/unit/test_procedure_fhir_fields.py)
+- [`tests/unit/modules/procedure/test_procedure_fhir_fields.py`](../../../tests/unit/modules/procedure/test_procedure_fhir_fields.py)
   — FHIR field consistency guard.
 - [`tests/integration/test_escalation_procedure_emission.py`](../../../tests/integration/test_escalation_procedure_emission.py)
   — escalation-driven procedure emission end-to-end.

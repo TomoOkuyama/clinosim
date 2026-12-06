@@ -32,7 +32,7 @@ pytestmark = pytest.mark.unit
 
 _SURGICAL = "387713003"
 _ADMIT = datetime(2026, 4, 6, 8, 0)
-_DISEASE_DIR = Path(__file__).resolve().parents[2] / "clinosim" / "modules" / "disease" / "reference_data"
+_DISEASE_DIR = Path(__file__).resolve().parents[4] / "clinosim" / "modules" / "disease" / "reference_data"
 
 
 def _ctx(proc: ProcedureRecord, lang: str, *, icu: bool = False, icu_day: int = -1) -> SimpleNamespace:

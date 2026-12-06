@@ -264,11 +264,11 @@ pytest tests/unit -k "procedure or oxygen_therapy_procedure" -q
 
 個別ファイル:
 
-- [`tests/unit/test_procedure_types.py`](../../../tests/unit/test_procedure_types.py)
+- [`tests/unit/modules/procedure/test_procedure_types.py`](../../../tests/unit/modules/procedure/test_procedure_types.py)
   — dataclass shape。
-- [`tests/unit/test_procedure.py`](../../../tests/unit/test_procedure.py)
+- [`tests/unit/modules/procedure/test_procedure.py`](../../../tests/unit/modules/procedure/test_procedure.py)
   — `simulate_surgery` + bedside + rehab 挙動。
-- [`tests/unit/test_procedure_fhir_fields.py`](../../../tests/unit/test_procedure_fhir_fields.py)
+- [`tests/unit/modules/procedure/test_procedure_fhir_fields.py`](../../../tests/unit/modules/procedure/test_procedure_fhir_fields.py)
   — FHIR field consistency guard。
 - [`tests/integration/test_escalation_procedure_emission.py`](../../../tests/integration/test_escalation_procedure_emission.py)
   — escalation 起点の procedure emission end-to-end。

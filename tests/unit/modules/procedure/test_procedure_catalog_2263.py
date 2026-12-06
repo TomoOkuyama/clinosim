@@ -22,7 +22,7 @@ from clinosim.modules.procedure.engine import _BEDSIDE_PROCEDURES
 
 pytestmark = pytest.mark.unit
 
-_ROOT = Path(__file__).resolve().parents[2] / "clinosim"
+_ROOT = Path(__file__).resolve().parents[4] / "clinosim"
 
 
 def test_engine_table_is_built_from_the_catalog() -> None:
