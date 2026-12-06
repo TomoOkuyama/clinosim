@@ -561,7 +561,7 @@ _.feature  # country_profile.py CountryProfile.feature
 # but the tests need the symbolic name for readability.
 
 _.RADIOLOGY_DR_ID_PREFIX  # fhir_r4/labs/diagnostic_report.py:54 (tests/unit/output/test_fhir_radiology_dr.py imports)
-_.ABX_NARROW_SUFFIX  # modules/antibiotic/engine.py:52 (tests/unit/test_antibiotic_id_length.py imports)
+_.ABX_NARROW_SUFFIX  # modules/antibiotic/engine.py:52 (tests/unit/modules/antibiotic/test_antibiotic_id_length.py imports)
 _.ICD_COUGH  # modules/diagnosis/nonspecific_codes.py:33 (tests/unit/simulator/test_r05_cough_not_wrong_diagnosis.py)
 _.ARCHETYPE_EXPRESSION_VARS  # modules/clinical_course/modifier_conditions.py (tests/unit/modules/clinical_course/test_archetype_modifiers.py)
 _._eval_archetype_condition  # modules/clinical_course/engine.py: one archetype condition through the registry (tests/unit/modules/clinical_course/test_archetype_modifiers.py, Issue #4489)

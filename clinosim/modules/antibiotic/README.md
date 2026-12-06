@@ -219,16 +219,16 @@ Individual files:
 
 - [`tests/unit/test_antibiotic_code_lookup.py`](../../../tests/unit/test_antibiotic_code_lookup.py)
   — `ANTIBIOTIC_LOINC_LOOKUP` coverage.
-- [`tests/unit/test_antibiotic_engine.py`](../../../tests/unit/test_antibiotic_engine.py)
+- [`tests/unit/modules/antibiotic/test_antibiotic_engine.py`](../../../tests/unit/modules/antibiotic/test_antibiotic_engine.py)
   — `build_regimens` + narrow-selection helpers.
-- [`tests/unit/test_antibiotic_enricher_unit.py`](../../../tests/unit/test_antibiotic_enricher_unit.py)
+- [`tests/unit/modules/antibiotic/test_antibiotic_enricher_unit.py`](../../../tests/unit/modules/antibiotic/test_antibiotic_enricher_unit.py)
   — enricher Pass 1 + Pass 2 unit.
 - [`tests/unit/test_antibiotic_types.py`](../../../tests/unit/test_antibiotic_types.py),
   [`tests/unit/types/test_antibiotic_discontinuation.py`](../../../tests/unit/types/test_antibiotic_discontinuation.py)
   — dataclass shape (incl. `discontinuation_datetime` slot).
-- [`tests/unit/test_antibiotic_id_length.py`](../../../tests/unit/test_antibiotic_id_length.py)
+- [`tests/unit/modules/antibiotic/test_antibiotic_id_length.py`](../../../tests/unit/modules/antibiotic/test_antibiotic_id_length.py)
   — `_check_fhir_id_length` guard.
-- [`tests/unit/test_antibiotic_yaml_loader.py`](../../../tests/unit/test_antibiotic_yaml_loader.py)
+- [`tests/unit/modules/antibiotic/test_antibiotic_yaml_loader.py`](../../../tests/unit/modules/antibiotic/test_antibiotic_yaml_loader.py)
   — 6-layer loader validators.
 - [`tests/unit/modules/antibiotic/test_antibiotic_loinc_lookup.py`](../../../tests/unit/modules/antibiotic/test_antibiotic_loinc_lookup.py)
   — LOINC lookup single-sourcing.
