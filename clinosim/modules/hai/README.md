@@ -212,16 +212,16 @@ clinosim audit run -d <cohort_dir> --module hai
 
 Individual files:
 
-- [`tests/unit/test_hai_yaml_validators.py`](../../../tests/unit/test_hai_yaml_validators.py)
+- [`tests/unit/modules/hai/test_hai_yaml_validators.py`](../../../tests/unit/modules/hai/test_hai_yaml_validators.py)
   — the 6-layer per-validator sibling sweep.
-- [`tests/unit/test_hai_engine.py`](../../../tests/unit/test_hai_engine.py)
+- [`tests/unit/modules/hai/test_hai_engine.py`](../../../tests/unit/modules/hai/test_hai_engine.py)
   — `sample_hai_onset` + organism sampling.
-- [`tests/unit/test_hai_enricher.py`](../../../tests/unit/test_hai_enricher.py)
+- [`tests/unit/modules/hai/test_hai_enricher.py`](../../../tests/unit/modules/hai/test_hai_enricher.py)
   — POST_ENCOUNTER enricher determinism + `extensions["device"]`
   consumption.
 - [`tests/unit/test_derive_lab_values_hai.py`](../../../tests/unit/test_derive_lab_values_hai.py)
   — lab-lift closed-form vs `derive_lab_values` parity.
-- [`tests/unit/test_forced_scenario_hai.py`](../../../tests/unit/test_forced_scenario_hai.py)
+- [`tests/unit/modules/hai/test_forced_scenario_hai.py`](../../../tests/unit/modules/hai/test_forced_scenario_hai.py)
   — `ForcedScenario.force_hai_event` deterministic injection.
 - [`tests/unit/test_hai_codes_coverage.py`](../../../tests/unit/test_hai_codes_coverage.py)
   — ICD / SNOMED coverage.
