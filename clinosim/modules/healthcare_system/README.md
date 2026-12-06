@@ -113,7 +113,7 @@ down to the daily loop.
 
 ## Testing
 
-`tests/unit/test_country_selection_3192.py` checks the file each
+`tests/unit/modules/healthcare_system/test_country_selection_3192.py` checks the file each
 profile names and that a country without one fails. The loader is also
 exercised by any test that boots the simulator (e.g.
 `pytest tests/integration -q`).
