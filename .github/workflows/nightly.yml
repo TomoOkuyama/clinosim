@@ -90,7 +90,7 @@ jobs:
       - name: Install (with dev extras)
         run: uv pip install --system -e ".[dev]"
       - name: Run unit tests
-        run: pytest tests/unit tests/modules tests/simulator -q --tb=short
+        run: pytest tests/unit -q --tb=short
 
   e2e-slow:
     name: E2E tests (slow)
@@ -210,8 +210,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {suite: unit, group: 1, splits: 2, paths: "tests/unit tests/modules tests/simulator", dist: worksteal}
-          - {suite: unit, group: 2, splits: 2, paths: "tests/unit tests/modules tests/simulator", dist: worksteal}
+          - {suite: unit, group: 1, splits: 2, paths: "tests/unit", dist: worksteal}
+          - {suite: unit, group: 2, splits: 2, paths: "tests/unit", dist: worksteal}
           - {suite: integration, group: 1, splits: 4, paths: "tests/integration", dist: loadfile}
           - {suite: integration, group: 2, splits: 4, paths: "tests/integration", dist: loadfile}
           - {suite: integration, group: 3, splits: 4, paths: "tests/integration", dist: loadfile}

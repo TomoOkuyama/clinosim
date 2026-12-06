@@ -2,7 +2,7 @@
 
 Phase 4d adds a G47.30 chronic_followup block with procedures: field.
 The deterministic emit behavior is pinned by the unit tests under
-tests/simulator/outpatient/. This integration test narrows to the
+tests/unit/simulator/outpatient/. This integration test narrows to the
 non-OSA invariance (Review Focus #2) because G47.30 is assigned by
 `clinosim.modules.metabolic.engine` at encounter / activation time, not
 at `generate_population` time — the cohort generator alone produces zero

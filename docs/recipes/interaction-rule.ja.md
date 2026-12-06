@@ -10,7 +10,7 @@
 
 | rule の内容 | ファイル | 読む側 | その種類のテスト |
 |---|---|---|---|
-| この class の 2 薬剤を併用しない | `contraindications.yaml` | `engine.check_pair`、`check_candidate_against_active` | `tests/modules/drug_safety/test_engine_check_pair.py` |
+| この class の 2 薬剤を併用しない | `contraindications.yaml` | `engine.check_pair`、`check_candidate_against_active` | `tests/unit/modules/drug_safety/test_engine_check_pair.py` |
 | アレルギー記録のある患者に薬剤 class を投与しない | `allergy_contraindications.yaml` | `engine.check_candidate_against_allergies` | `tests/unit/modules/drug_safety/test_allergy_gate_2924.py` |
 | 慢性疾患の状態 (ICD-10 prefix、任意で stage) で薬剤 class を投与しない | `disease_contraindications.yaml` | `engine.check_candidate_against_disease_state` | `tests/unit/modules/drug_safety/test_drug_safety_disease_state_1350.py`、`tests/unit/drug_safety/test_metformin_ckd_contraindication_1769.py` |
 | ある年齢未満・ある性別には処方しない | `demographic_gates.yaml` | `demographic.check_demographic_gate` | `tests/unit/modules/drug_safety/test_demographic_gate.py` |
@@ -24,7 +24,7 @@
 
 | # | ファイル | 入れるもの | 欠けた・誤ったときに落ちるテスト |
 |---|---|---|---|
-| 1 | `clinosim/codes/data/drugs.yaml` | rule が対象とする全薬剤に class (fondaparinux は `classes: ["anticoagulant.fxa", "anticoagulant"]`) | どの薬剤にも無い class を名指しする rule は、表を読み込む全テスト (`tests/modules/drug_safety/test_engine_check_pair.py` など) で読み込み時に `ContraindicationsFile ... drug class 'anticoagulant.fxa' is not a class of any catalog drug` で失敗する |
+| 1 | `clinosim/codes/data/drugs.yaml` | rule が対象とする全薬剤に class (fondaparinux は `classes: ["anticoagulant.fxa", "anticoagulant"]`) | どの薬剤にも無い class を名指しする rule は、表を読み込む全テスト (`tests/unit/modules/drug_safety/test_engine_check_pair.py` など) で読み込み時に `ContraindicationsFile ... drug class 'anticoagulant.fxa' is not a class of any catalog drug` で失敗する |
 | 2 | `clinosim/modules/drug_safety/reference_data/contraindications.yaml` | `id` (kebab-case、一意)、`lhs`、`rhs`、`severity`、`rationale` (`en`、`ja`)、`substitution_hint`、`source`。`exempt`、`keeps`、`yield_stop` はスキーマが述べる場合のみ | 綴り誤り・未知のキー・重複 id は同じエラー型で読み込み時に失敗する。その後 `check_pair("Fondaparinux", "Heparin")` は rule `fondaparinux-plus-heparin` で `major` を返した (`check_pair("Fondaparinux", "Enoxaparin")` も `major`。enoxaparin はヘパリンのため) |
 | 3 | `clinosim/modules/drug_safety/reference_data/drug_substitution.yaml` | `substitution_hint` が新しい適応タグのときだけ | `substitution_hint` が `null` なら不要 |
 | 4 | `tests/unit/drug_safety/` の新しいテスト | `check_pair(a, b).severity == "major"` と rule id、および許可されたままであるべき組 | なし: 自前のテストが無い rule に対して落ちる既存テストは無い (例の全 unit suite は [薬剤の追加](drug.ja.md) の YJ 固定値でだけ落ちた)。テストを書く責任は作成者にある |
@@ -41,7 +41,7 @@
 ## 確認
 
 ```bash
-pytest tests/unit/drug_safety tests/modules/drug_safety tests/unit/modules/drug_safety tests/unit/modules/test_drug_safety_yaml_models.py tests/unit/codes/test_drug_classes_catalog_2298.py
+pytest tests/unit/drug_safety tests/unit/modules/drug_safety tests/unit/modules/test_drug_safety_yaml_models.py tests/unit/codes/test_drug_classes_catalog_2298.py
 python scripts/verify_medical_stats.py <cohort_dir> US   # JP も。自分の branch の p=1000 コホートで
 ```
 

@@ -39,11 +39,11 @@ maintainer, never inside a feature change).
 The unit tests of one module live in `tests/unit/modules/<m>/`; run them with
 `python -m pytest tests/unit/modules/<m> -q -n 3`. Some modules also have tests in an older
 directory (`tests/unit/<m>/` for `drug_safety`, `observation`, `order`, `document`, `longitudinal`
-and `output`, `tests/modules/<m>/`), in `tests/simulator/` and in `tests/integration/`. One command
+and `output`) and in `tests/integration/`. One command
 covers all of them, so you do not need to know which exist:
 
 ```bash
-python -m pytest tests/unit tests/modules tests/simulator tests/integration -k <m> -q -n 3
+python -m pytest tests/unit tests/integration -k <m> -q -n 3
 ```
 
 `<m>` is the module directory name under `clinosim/modules/` (for example
@@ -53,7 +53,7 @@ contain it (`hai` matches more than the `hai` module) and a test of the module
 whose name never mentions it is not selected; combine keywords with
 `-k "<m> or <related>"` where needed. Collecting the whole tree costs about
 16 s before the first test runs. To skip that, list only the directories that
-exist for the module (`ls -d tests/unit/<m> tests/unit/modules/<m> tests/modules/<m>`)
+exist for the module (`ls -d tests/unit/<m> tests/unit/modules/<m>`)
 and pass them to `python -m pytest`.
 
 Measured on a 14-core Mac with `-n 3` (the thread variables set to 1):
@@ -61,7 +61,7 @@ Measured on a 14-core Mac with `-n 3` (the thread variables set to 1):
 | Module | Command | Tests | Wall time |
 | --- | --- | --- | --- |
 | `immunization` | `python -m pytest tests/unit/modules/immunization -q -n 3` | 306 | 3.2 s |
-| `drug_safety` | `python -m pytest tests/unit/modules/drug_safety tests/unit/drug_safety tests/modules/drug_safety -q -n 3` | 549 | 3.9 s |
+| `drug_safety` | `python -m pytest tests/unit/modules/drug_safety tests/unit/drug_safety -q -n 3` | 549 | 3.9 s |
 
 The directory-only forms are faster and skip the integration tests, so
 run the full command before you open a pull request. CI is unchanged: it runs

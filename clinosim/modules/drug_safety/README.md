@@ -444,19 +444,19 @@ clinosim/modules/drug_safety/
 
 ## 10. Testing
 
-- `tests/modules/drug_safety/test_verdict.py` — SafetyVerdict + severity
+- `tests/unit/modules/drug_safety/test_verdict.py` — SafetyVerdict + severity
   ranking + default_action mapping (8 tests).
-- `tests/modules/drug_safety/test_classifier.py` — alias / case / JA /
+- `tests/unit/modules/drug_safety/test_classifier.py` — alias / case / JA /
   dose-suffix / class taxonomy (13 tests).
-- `tests/modules/drug_safety/test_ssri_snri_serotonin_gate.py` —
+- `tests/unit/modules/drug_safety/test_ssri_snri_serotonin_gate.py` —
   SSRI+SNRI / SSRI+MAOI serotonin gate (28 tests).
-- `tests/modules/drug_safety/test_engine_check_pair.py` — rule hits +
+- `tests/unit/modules/drug_safety/test_engine_check_pair.py` — rule hits +
   order-independence + RNG-neutrality gate (13 tests).
-- `tests/modules/drug_safety/test_engine_suggest_alternative.py` — shared
+- `tests/unit/modules/drug_safety/test_engine_suggest_alternative.py` — shared
   pool + disease_ctx branch + JP country (10 tests).
-- `tests/modules/drug_safety/test_cif_field_flow.py` — dataclass fields
+- `tests/unit/modules/drug_safety/test_cif_field_flow.py` — dataclass fields
   + narrative context filter (5 tests).
-- `tests/modules/drug_safety/test_audit.py` — AD-60 audit plug-in (5
+- `tests/unit/modules/drug_safety/test_audit.py` — AD-60 audit plug-in (5
   tests).
 - `tests/unit/modules/drug_safety/test_active_medications_4191.py` —
   `active_medications` returns the lists the gate sites built inline.

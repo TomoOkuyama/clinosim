@@ -42,7 +42,7 @@ Golden diff, explained per profile (which profiles moved and why):
 
 ## Checks run
 
-- [ ] `pytest tests/unit tests/modules tests/simulator` passes (the set CI runs)
+- [ ] `pytest tests/unit` passes (the set CI runs)
 - [ ] Integration tests of every touched module pass
 - [ ] `ruff check clinosim tests` and `ruff format --check clinosim tests` pass
 - [ ] `mypy clinosim/` passes

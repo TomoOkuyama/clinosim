@@ -100,16 +100,16 @@ The yearly engine (`engine.py`) is not an enricher and has no `ENRICHER_SEED_OFF
 
 ## Testing
 
-- `tests/modules/longitudinal/test_year_snapshot_serialisation.py` — YearSnapshot dataclass round-trip.
-- `tests/modules/longitudinal/test_ar1_step_math.py` — AR(1) math (stationarity, clamp, lognormal initial).
-- `tests/modules/longitudinal/test_loader_dependency_sort.py` — loader + DAG.
-- `tests/modules/longitudinal/test_engine.py` + `test_state_at_lookup.py` — entry points.
-- `tests/modules/longitudinal/test_hba1c_physiological_bounds.py` — RBC-lifespan smoothness sweep.
-- `tests/modules/longitudinal/test_layer1_initial_snapshot.py` — Layer-1 wiring.
-- `tests/modules/longitudinal/test_aging_integration.py` — aging-driver wiring.
-- `tests/modules/longitudinal/test_physiology_hba1c_emit.py` — physiology.engine HbA1c migration.
-- `tests/modules/longitudinal/test_activator_dm_stage.py` — activator stage-string migration.
-- `tests/modules/longitudinal/test_glycemic_control_retirement.py` — sweep gate.
+- `tests/unit/modules/longitudinal/test_year_snapshot_serialisation.py` — YearSnapshot dataclass round-trip.
+- `tests/unit/modules/longitudinal/test_ar1_step_math.py` — AR(1) math (stationarity, clamp, lognormal initial).
+- `tests/unit/modules/longitudinal/test_loader_dependency_sort.py` — loader + DAG.
+- `tests/unit/modules/longitudinal/test_engine.py` + `test_state_at_lookup.py` — entry points.
+- `tests/unit/modules/longitudinal/test_hba1c_physiological_bounds.py` — RBC-lifespan smoothness sweep.
+- `tests/unit/modules/longitudinal/test_layer1_initial_snapshot.py` — Layer-1 wiring.
+- `tests/unit/modules/longitudinal/test_aging_integration.py` — aging-driver wiring.
+- `tests/unit/modules/longitudinal/test_physiology_hba1c_emit.py` — physiology.engine HbA1c migration.
+- `tests/unit/modules/longitudinal/test_activator_dm_stage.py` — activator stage-string migration.
+- `tests/unit/modules/longitudinal/test_glycemic_control_retirement.py` — sweep gate.
 - Later-phase coverage (38 test files in total) includes `test_markov_step.py`, `test_event_step.py`, `test_engine_markov_dispatch.py`, `test_engine_event_dispatch.py`, `test_engine_med_dispatch.py`, `test_med_lookup.py` and the `test_*_yamls_load.py` schema gates.
 
 ## Design document

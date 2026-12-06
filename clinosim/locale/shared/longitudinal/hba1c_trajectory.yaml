@@ -27,7 +27,7 @@ ar1:
   # follow-up, pediatric T1DM Diabetic Medicine 2010 as the closest
   # published lag-1 anchor). Best-estimate pending direct adult T2DM phi
   # publication; validated against the ≤1.0 %/60d physiologic bound in
-  # tests/modules/longitudinal/test_hba1c_physiological_bounds.py.
+  # tests/unit/modules/longitudinal/test_hba1c_physiological_bounds.py.
   phi: 0.75
   # Annual innovation SD. Derived from Wu et al. 2023 meta-analysis
   # (111 T2DM studies): within-subject CV median 0.083 → total SD ≈

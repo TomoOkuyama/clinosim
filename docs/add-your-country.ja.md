@@ -306,7 +306,7 @@ YAML から取ります。
       `pytest tests/unit/codes/test_diagnosis_code_coverage.py` を fail
       させる (期待通り)。適切な `codes/data/*.yaml` に登録
       (`AGENTS.md` の「Diagnosis code coverage」節参照)。
-- [ ] `pytest tests/unit tests/modules tests/simulator` (CI が走らせる
+- [ ] `pytest tests/unit` (CI が走らせる
       ディレクトリ) が通る。診断ルールのコード検査
       (`clinosim/simulator/diagnosis_rules.py`) のようなロード時検査は
       `supported_countries()` を走査するため、新規国もそこで検証される

@@ -43,7 +43,7 @@ YJ コードの無い薬剤はエラーではありません。JP の注文は J
 pytest tests/unit/codes tests/unit/codes/test_drugs_catalog_1792.py tests/unit/codes/test_catalog_referential_integrity_1792_phase6.py tests/unit/codes/test_codes_yj_hot7_split.py
 ```
 
-全 unit suite (`pytest tests/unit tests/modules tests/simulator`) は、例の手順 1 から 3 (US のみ) で 23500 件が通りました。JP の行を足すと失敗したのは手順 7 の固定値だけで、これを更新して上の対象テストで確認しました。
+全 unit suite (`pytest tests/unit`) は、例の手順 1 から 3 (US のみ) で 23500 件が通りました。JP の行を足すと失敗したのは手順 7 の固定値だけで、これを更新して上の対象テストで確認しました。
 
 ## 記載すべき出典
 

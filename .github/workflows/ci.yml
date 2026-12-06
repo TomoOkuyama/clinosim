@@ -1,8 +1,7 @@
 # clinosim CI — hard-gate on tests, lint, format and types.
 #
 # Hard gates (must be green to merge):
-#   - unit tests on Python 3.12 (tests/unit + tests/modules +
-#     tests/simulator; PR gate; 3.11 covered by the nightly cron)
+#   - unit tests on Python 3.12 (tests/unit; PR gate; 3.11 covered by the nightly cron)
 #   - integration tests on Python 3.12 (4 shards cut by whole test file × xdist -n 4)
 #   - a `CI result` job that needs every job above and fails if any of them
 #     did not succeed; the master ruleset requires it (Issue #3765)
@@ -70,9 +69,8 @@ jobs:
     # shards × -n 2 summed about 1000 s of job time per run, 2 shards × -n 4
     # about 645 s.
     #
-    # `scripts/ci_split_by_file.py` splits the test files of `tests/unit` +
-    # `tests/modules` (Issue #2497) + `tests/simulator` into 2 groups by
-    # whole file, bin-packed on the per-file sums of `.test_durations`
+    # `scripts/ci_split_by_file.py` splits the test files of `tests/unit` into 2
+    # groups by whole file, bin-packed on the per-file sums of `.test_durations`
     # (shared with integration; see the integration job). Within each
     # shard, `pytest-xdist -n 4 --dist=worksteal` runs one worker per vCPU.
     #
@@ -113,7 +111,7 @@ jobs:
           COV_ARGS: ${{ github.event_name == 'push' && '--cov=clinosim --cov-report=' || '' }}
         run: >
           pytest $(python scripts/ci_split_by_file.py --splits 2 --group ${{ matrix.shard }}
-          tests/unit tests/modules tests/simulator) -q --tb=short
+          tests/unit) -q --tb=short
           -n 4 --dist=worksteal
           $COV_ARGS
       - name: Upload coverage data (shard ${{ matrix.shard }})
