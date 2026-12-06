@@ -17,7 +17,7 @@ from clinosim.modules.order.supersede import MedicationSupersede
 
 pytestmark = pytest.mark.unit
 
-_MODULES = Path(__file__).resolve().parents[2] / "clinosim" / "modules"
+_MODULES = Path(__file__).resolve().parents[4] / "clinosim" / "modules"
 _SUPERSEDE = _MODULES / "order" / "reference_data" / "medication_supersede.yaml"
 _OBS = _MODULES / "observation" / "reference_data"
 

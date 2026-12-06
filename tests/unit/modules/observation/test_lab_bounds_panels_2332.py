@@ -29,7 +29,7 @@ def test_eval_bound_equals_the_generator_limit_for_every_emitted_unit() -> None:
 
 
 def test_one_panel_definition() -> None:
-    root = Path(__file__).resolve().parents[2] / "clinosim" / "modules"
+    root = Path(__file__).resolve().parents[4] / "clinosim" / "modules"
     assert not (root / "order" / "reference_data" / "lab_panel_groups.yaml").exists()
     for name, panel in load_panel_definitions().items():
         assert lab_panel_components(name) == panel["components"]

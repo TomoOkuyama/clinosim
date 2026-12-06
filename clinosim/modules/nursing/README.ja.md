@@ -180,7 +180,7 @@ pytest tests/integration -k nursing -q  # enricher + flowsheet FHIR 出力
 
 個別ファイル:
 
-- [`tests/unit/test_nursing.py`](../../../tests/unit/test_nursing.py)
+- [`tests/unit/modules/observation/test_nursing.py`](../../../tests/unit/modules/observation/test_nursing.py)
   — cross-package nursing unit test。
 - [`tests/unit/modules/nursing/test_engine.py`](../../../tests/unit/modules/nursing/test_engine.py)
   — `assign_primary_nurse` + 定数 + `nursing_enricher` 決定論。

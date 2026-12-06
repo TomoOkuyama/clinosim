@@ -13,7 +13,7 @@ from clinosim.modules.output.hospital_course_extractor import _normalize_lab_nam
 
 pytestmark = pytest.mark.unit
 
-_ROOT = Path(__file__).resolve().parents[2]
+_ROOT = Path(__file__).resolve().parents[4]
 
 
 @pytest.mark.parametrize(("alias", "canonical"), [("aPTT", "APTT"), ("T_Bilirubin", "T_Bil"), ("Magnesium", "Mg")])
