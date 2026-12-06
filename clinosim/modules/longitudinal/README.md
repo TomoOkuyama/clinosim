@@ -49,6 +49,7 @@ Internals under `patterns/` (`ar1.py`, `markov.py`, `event.py`, dispatched throu
 - `numpy` — RNG + math.
 - `clinosim.modules.observation` — `canonical_lab_name` (lazy, in-function import).
 - `clinosim.modules.physiology` — `estimated_gfr` (lazy, in-function import).
+- `clinosim.modules.renal` — `aki_course`, `aki_response_rules` (`aki_response.py`, lazy, in-function import): the CKD stage refresh leaves out eGFR results drawn while the record's AKI course is active (Issue #4549).
 
 ## Data files
 
@@ -89,6 +90,7 @@ The yearly engine (`engine.py`) is not an enricher and has no `ENRICHER_SEED_OFF
 - `clinosim.modules.population.aging.advance_population` — calls `advance_one_year` once per alive person per year (with `multiplier_fn=_comorbidity_multiplier` for Markov rates), after the community-mortality draw and the remaining aging passes.
 - `clinosim.modules.physiology.engine.derive_lab_values` — reads `hba1c_latent` from `state_at(person, when).continuous["hba1c"]` and applies the per-encounter measurement-noise overlay (sigma 0.20 % from the yaml).
 - `clinosim.modules.patient.activator._derive_chronic_conditions` — reads HbA1c from the current year's snapshot to build the DM stage string.
+- `clinosim.modules.patient.activator.activate_patient` and `clinosim.modules.physiology.engine.ldl_latent_at` — read the BMI, SBP and LDL latents of the encounter year through `latent_at` (Issue #4550); the AR(1) step of a latent adds the `latent_effect` of the treatment events fired up to the previous year (the HbA1c fall after an SGLT2 inhibitor or basal insulin).
 
 ## Related modules
 

@@ -118,6 +118,7 @@ Callers: `clinosim/simulator/enrichers.py` (enricher registration) and
 - `clinosim.modules.observation` — also `BASELINE_LAB_NORMALS` (lazy, in-function import).
 - `clinosim.modules.physiology` — `initialize_state`, `medication_flags_from_context`, `scenario_flags_from_protocol` (lazy, in-function import).
 - `clinosim.modules.observation.true_labs` — `patient_true_labs`, `relate_egfr_to_creatinine` (lazy, in-function import; Issue #4143, formerly from `clinosim/simulator/lab_pipeline.py`).
+- `clinosim.modules.patient` — `medications_of_record`, `with_medications` (`medication_timeline`: the home medications a record's encounter began with, Issue #4577).
 
 ## Constants and configuration
 

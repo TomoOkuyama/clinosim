@@ -80,6 +80,7 @@ Internal helpers (in `engine.py`): `_evaluate_indications`,
   evaluation input).
 - `pydantic` — `devices.yaml` schema validation.
 - `clinosim.modules.clinical_course.predicates` — `DEVICE_PLACEMENT`, `named_conditions` (`engine.py`, module-level import: the placement-criterion names are entries of the condition-name registry, Issue #4490); `clinosim.fired_counters` — also `count_each`.
+- `clinosim.modules.physiology` — `perfusion_acute_reading` (`engine.py`): the `hypoxia` indication reads the perfusion beyond the chronic shortfall (Issue #4539).
 
 ## Constants and configuration
 

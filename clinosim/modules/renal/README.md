@@ -158,6 +158,7 @@ seed offset.
   (the Procedure of a hemodialysis session, Issue #4140);
   `clinosim.types.procedure` — `ProcedureRecord`.
 - `clinosim.modules.order.dose_text` — `parse_strength`, `rewrite_dose`, `StrengthVariant` (`renal_antibiotic_dose.py`, the written strength a renal band reads and rewrites, Issue #4507).
+- `clinosim.modules.physiology.egfr` — `estimated_gfr` (lazy import: the eGFR of a creatinine for a drug label stated in eGFR, `renal_antibiotic_dose.estimated_gfr_of_creatinine`, Issue #4548); `clinosim.age_bands` — `age_in_years`.
 
 ## Constants and configuration
 
