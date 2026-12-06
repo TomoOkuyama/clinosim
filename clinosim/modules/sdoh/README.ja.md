@@ -154,7 +154,7 @@ pytest tests/integration -k sdoh -q   # FHIR 出力
 - [`tests/unit/modules/sdoh/test_sdoh_codes.py`](../../../tests/unit/modules/sdoh/test_sdoh_codes.py)
   — SNOMED コードの authoritative + active concept 検証
   (PR #68 + PR2 update)。
-- [`tests/unit/test_sdoh_csv.py`](../../../tests/unit/test_sdoh_csv.py)
+- [`tests/unit/output/test_sdoh_csv.py`](../../../tests/unit/output/test_sdoh_csv.py)
   — 患者 CSV 行の smoking / alcohol カラム。
 - [`tests/integration/test_fhir_sdoh.py`](../../../tests/integration/test_fhir_sdoh.py)
   — `Observation` 出力の end-to-end。

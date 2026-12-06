@@ -7,7 +7,7 @@ tagged with the LOINC system, not the country's mapped system (e.g. jlac10 for J
 otherwise the code/system pairing is incoherent. Currently dead in production (both
 locale/us/code_mapping_lab.yaml and locale/jp/code_mapping_lab.yaml have full coverage
 for every lab_name in use), but must not silently mistag a code if that ever changes.
-Sibling regression to tests/unit/test_microbiology.py's
+Sibling regression to tests/unit/output/test_microbiology.py's
 test_jp_unmapped_specimen_falls_back_to_test_loinc (TODO.md, 2026-07-04).
 """
 

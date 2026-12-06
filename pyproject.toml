@@ -197,7 +197,7 @@ convention = "google"
 "tests/unit/output/test_fhir_care_team.py" = ["N802"]
 "tests/unit/output/test_fhir_medication_text_full_name.py" = ["N802"]
 "tests/unit/audit/test_axis_structural.py" = ["N802"]
-"tests/unit/test_fhir_datetime_helpers.py" = ["N802"]
+"tests/unit/output/test_fhir_datetime_helpers.py" = ["N802"]
 
 # Module-level lazy import (top of file has a circular-import guard) —
 # intentional pattern, documented at each site with the reason inline.

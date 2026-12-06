@@ -157,7 +157,7 @@ pytest tests/unit -k "facility or hospital_state or order_queue_replay" -q
 
 個別ファイル:
 
-- [`tests/unit/test_facility_ecs_organization.py`](../../../tests/unit/test_facility_ecs_organization.py)
+- [`tests/unit/output/test_facility_ecs_organization.py`](../../../tests/unit/output/test_facility_ecs_organization.py)
   — JP-CLINS 統一 `hospital-main` Organization
   (JP_Organization + JP_Organization_eCS profile を単一 resource に
   同居、Issue #746)。facility identity を読む FHIR Organization 出力

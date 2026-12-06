@@ -18,7 +18,7 @@ from clinosim.modules.output.fhir_r4.post_process.datetime_normalize import (
 
 pytestmark = pytest.mark.unit
 
-_OUTPUT = Path(__file__).resolve().parents[2] / "clinosim" / "modules" / "output"
+_OUTPUT = Path(__file__).resolve().parents[3] / "clinosim" / "modules" / "output"
 
 
 def _request() -> dict:

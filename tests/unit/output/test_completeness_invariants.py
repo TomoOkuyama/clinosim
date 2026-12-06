@@ -21,7 +21,7 @@ from clinosim.modules.patient.activator import STAGE_SEVERITY
 
 pytestmark = pytest.mark.unit
 
-_YAML_DIR = os.path.join(os.path.dirname(__file__), "..", "..", "clinosim", "modules", "disease", "reference_data")
+_YAML_DIR = os.path.join(os.path.dirname(__file__), "..", "..", "..", "clinosim", "modules", "disease", "reference_data")
 _FILES = sorted(glob.glob(os.path.join(_YAML_DIR, "*.yaml")))
 
 
@@ -118,7 +118,7 @@ def jp_bacterial_pneumonia_resources(tmp_path_factory):
     from clinosim.types.config import SimulatorConfig, load_patient_profile
 
     profile_path = (
-        Path(__file__).resolve().parents[1] / "fixtures" / "patient_profiles" / "jp_inpatient_bacterial_pneumonia.yaml"
+        Path(__file__).resolve().parents[2] / "fixtures" / "patient_profiles" / "jp_inpatient_bacterial_pneumonia.yaml"
     )
     profile = load_patient_profile(str(profile_path))
     scenario = profile.to_forced_scenario()

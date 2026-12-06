@@ -225,7 +225,7 @@ clinosim は **ロジックをコードに、定数・変数・パラメータ�
   下流消費者を持つ — 特に **graded-stage 疾患(`_generate_stage`)は必ず `STAGE_SEVERITY` に
   entry を持つ**(I10-class no-op の再発防止、`test_completeness_invariants.py` が強制)
   ③**C3** 急性疾患は `course_archetypes` + `complications` を author(fallback は感染チューニング
-  で外傷/循環器に不整合)。regression ガード = `tests/unit/test_completeness_invariants.py`。
+  で外傷/循環器に不整合)。regression ガード = `tests/unit/output/test_completeness_invariants.py`。
 
 ## 6. codes / locale / 多言語
 

@@ -158,7 +158,7 @@ against an authoritative source (NLM / WHO) and add it
 
 ### 4.4 A code that the problem list contradicts is resolved at emit, through one function
 
-`E11.9` ("type 2 diabetes mellitus without complications") is contradicted by the patient's own `E11.2` / `E11.3` / `E11.4` ... entry (Issue #3873). The CIF keeps `E11.9` in `chronic_conditions` because it drives the diabetes follow-up spec (exact-code lookup), the base regimen and `has_condition(..., "diabetes")`; deleting it would change what the simulation does. Every *emit* site resolves through `clinosim/modules/population/condition_mutex.py` (`redundant_uncomplicated_diabetes_indices`, `without_redundant_uncomplicated_diabetes`, `principal_code_for_problem_list`): the FHIR Condition list (indices are kept, so other ids do not move), `Encounter.diagnosis`, the primary-condition match, the outpatient visit's principal diagnosis (`_visit_diagnosis_code`: the complication code) and the narrative problem lists (past medical history, the ordered problem list of the Assessment and Plan, the JP-CLINS history, the death-certificate comorbidities, the LLM chronic list). A new emit site that lists `chronic_conditions` calls the same function; no site re-implements the rule. A record written before the complication was first recorded has no complication in its own snapshot and still lists `E11.9`; the Condition builder marks that problem-list entry `inactive` with `abatementDateTime` = the first record that carries a complication code (`first_seen`), so no active `E11.9` stands beside the complication. Guard: `tests/unit/test_e119_diabetes_mutex_3873.py`.
+`E11.9` ("type 2 diabetes mellitus without complications") is contradicted by the patient's own `E11.2` / `E11.3` / `E11.4` ... entry (Issue #3873). The CIF keeps `E11.9` in `chronic_conditions` because it drives the diabetes follow-up spec (exact-code lookup), the base regimen and `has_condition(..., "diabetes")`; deleting it would change what the simulation does. Every *emit* site resolves through `clinosim/modules/population/condition_mutex.py` (`redundant_uncomplicated_diabetes_indices`, `without_redundant_uncomplicated_diabetes`, `principal_code_for_problem_list`): the FHIR Condition list (indices are kept, so other ids do not move), `Encounter.diagnosis`, the primary-condition match, the outpatient visit's principal diagnosis (`_visit_diagnosis_code`: the complication code) and the narrative problem lists (past medical history, the ordered problem list of the Assessment and Plan, the JP-CLINS history, the death-certificate comorbidities, the LLM chronic list). A new emit site that lists `chronic_conditions` calls the same function; no site re-implements the rule. A record written before the complication was first recorded has no complication in its own snapshot and still lists `E11.9`; the Condition builder marks that problem-list entry `inactive` with `abatementDateTime` = the first record that carries a complication code (`first_seen`), so no active `E11.9` stands beside the complication. Guard: `tests/unit/output/test_e119_diabetes_mutex_3873.py`.
 
 The mutex rules (F31 drops F32 / F33, F33 drops F32; the E11.9 emit rule) are a reference-data table, `clinosim/modules/population/reference_data/condition_mutex.yaml`, validated at import by a Pydantic model; the functions above read it and a new code pair is a table row, not a branch. Guard: `tests/unit/modules/population/test_condition_mutex_table_4194.py`.
 
@@ -209,7 +209,7 @@ In addition to the chain workflow in `implementation-rules.md` §0:
    regeneration".
 6. **On DONE**: update the registry's Status to DONE + append the
    PR / commit. Keep the completeness gate (FP-COMPLETENESS-GATE,
-   `tests/unit/test_completeness_invariants.py`) green.
+   `tests/unit/output/test_completeness_invariants.py`) green.
 
 ---
 
@@ -222,6 +222,6 @@ In addition to the chain workflow in `implementation-rules.md` §0:
 | Age reference | `dob` + event date | as-of age (int) | `_age_on` (`immunization/engine.py`, FP-AGE) |
 | code → display | `(system, code, lang)` | display string | `display(system, code, lang)` + an explicit fallback / `system_key_for` (code-mapping spec §9) |
 | CIF → FHIR | structural + narrative CIF | FHIR R4 NDJSON | `fhir_r4/<theme>/` builders (registry-registered, existing) |
-| Completeness verification | CIF / reference data | test result | `tests/unit/test_completeness_invariants.py` (FP-COMPLETENESS-GATE; the cohort-statistics audit axis is not implemented) |
+| Completeness verification | CIF / reference data | test result | `tests/unit/output/test_completeness_invariants.py` (FP-COMPLETENESS-GATE; the cohort-statistics audit axis is not implemented) |
 
 Japanese counterpart: [`data-model-and-completeness-conventions.ja.md`](data-model-and-completeness-conventions.ja.md).

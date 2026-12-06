@@ -103,7 +103,7 @@ old name; those are being cleaned up module-by-module (see linked issues).
   review.
 - **Locale-gate tests**: there is no dedicated cohort-wide "no JP literals in
   US output" regression test. Locale gating is pinned per emit site by unit
-  tests (e.g. `tests/unit/test_jp_clins_profile_emit.py::test_us_bundle_has_no_clins_profile`);
+  tests (e.g. `tests/unit/output/test_jp_clins_profile_emit.py::test_us_bundle_has_no_clins_profile`);
   add the same kind of US-side assertion when you add a JP-only emit path.
 
 ## Coding rules

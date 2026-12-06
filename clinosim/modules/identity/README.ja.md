@@ -188,7 +188,7 @@ pytest tests/e2e -k identity_jp -q       # JP locale end-to-end
   番号生成の check digit 検証。
 - [`tests/e2e/test_identity_jp.py`](../../../tests/e2e/test_identity_jp.py)
   — JP cohort end-to-end (世帯共有、card 保有率、保険者分布)。
-- [`tests/unit/test_fhir_coverage.py`](../../../tests/unit/test_fhir_coverage.py)
+- [`tests/unit/output/test_fhir_coverage.py`](../../../tests/unit/output/test_fhir_coverage.py)
   — enrollment からの Coverage emit。
 - [`tests/unit/modules/population/test_newborn_registration_1564.py`](../../../tests/unit/modules/population/test_newborn_registration_1564.py)
   — `assign_identity_for_person` による新生児 identity。

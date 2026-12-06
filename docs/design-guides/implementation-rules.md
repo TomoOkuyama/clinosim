@@ -288,7 +288,7 @@ do not redefine.**
   (3) **C3**: acute diseases author `course_archetypes` +
   `complications` (the fallback is tuned for infection and is
   clinically incoherent for trauma / cardiology). Regression
-  guard: `tests/unit/test_completeness_invariants.py`.
+  guard: `tests/unit/output/test_completeness_invariants.py`.
 
 ## 6. codes / locale / multilingual
 

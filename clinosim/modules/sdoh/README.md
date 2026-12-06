@@ -161,7 +161,7 @@ Individual files:
 - [`tests/unit/modules/sdoh/test_sdoh_codes.py`](../../../tests/unit/modules/sdoh/test_sdoh_codes.py)
   — SNOMED code authority + active-concept checks (PR #68 + PR2
   update).
-- [`tests/unit/test_sdoh_csv.py`](../../../tests/unit/test_sdoh_csv.py)
+- [`tests/unit/output/test_sdoh_csv.py`](../../../tests/unit/output/test_sdoh_csv.py)
   — smoking / alcohol columns in the patient CSV row.
 - [`tests/integration/test_fhir_sdoh.py`](../../../tests/integration/test_fhir_sdoh.py)
   — `Observation` emission end-to-end.
