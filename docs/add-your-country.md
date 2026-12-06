@@ -303,7 +303,7 @@ After creating the country folder:
 - [ ] Lab reference ranges match the authoritative source
 - [ ] Adding a fresh code emitted from your YAML but missing from
       `clinosim/codes/data/` fails
-      `pytest tests/unit/test_diagnosis_code_coverage.py` — expected. Register
+      `pytest tests/unit/codes/test_diagnosis_code_coverage.py` — expected. Register
       the code in the appropriate `codes/data/*.yaml` per
       "Diagnosis code coverage" section of `AGENTS.md`.
 - [ ] `pytest tests/unit tests/modules tests/simulator` (the directories CI

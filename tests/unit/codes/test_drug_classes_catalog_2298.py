@@ -13,7 +13,7 @@ from clinosim.modules.drug_safety.classifier import canonical_name, resolve_clas
 
 pytestmark = pytest.mark.unit
 
-_REF = Path(__file__).resolve().parents[2] / "clinosim" / "modules" / "drug_safety" / "reference_data"
+_REF = Path(__file__).resolve().parents[3] / "clinosim" / "modules" / "drug_safety" / "reference_data"
 
 
 def _rule_classes() -> set[str]:

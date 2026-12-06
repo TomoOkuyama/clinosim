@@ -218,9 +218,9 @@ Individual files:
 
 - [`tests/unit/modules/diagnosis/test_diagnosis.py`](../../../tests/unit/modules/diagnosis/test_diagnosis.py)
   — `initialize_differential` + `update_differential` behaviour.
-- [`tests/unit/test_diagnosis_code_coverage.py`](../../../tests/unit/test_diagnosis_code_coverage.py)
+- [`tests/unit/codes/test_diagnosis_code_coverage.py`](../../../tests/unit/codes/test_diagnosis_code_coverage.py)
   — differential ICD-code coverage.
-- [`tests/unit/test_diagnosis_code_mapping.py`](../../../tests/unit/test_diagnosis_code_mapping.py)
+- [`tests/unit/codes/test_diagnosis_code_mapping.py`](../../../tests/unit/codes/test_diagnosis_code_mapping.py)
   — code → display mapping.
 - [`tests/unit/modules/clinical_course/test_diagnosis_feedback.py`](../../../tests/unit/modules/clinical_course/test_diagnosis_feedback.py)
   — diagnosis feedback into

@@ -17,7 +17,7 @@
 | 3 | `clinosim/locale/shared/naming_rules.yaml` | トップレベルの `xx:` ブロック | 最初の患者で `load_naming_rules` (`clinosim/locale/loaders/demographics.py`) が `KeyError: 'xx'` |
 | 4 | `clinosim/modules/population/reference_data/anthropometric_reference.yaml` の `pediatric_growth` | 年齢・性別ごとの身長・体重・頭囲の `XX:` ブロック | 読み込み時に `pediatric_growth countries must be the supported countries ['JP', 'US', 'XX'], got ['JP', 'US']` |
 | 5 | `clinosim/modules/encounter/reference_data/minor_burn.yaml` と `minor_laceration.yaml` の `diagnosis_variants[].codes` | 各 variant に `xx:` のコード | `ValueError: Invalid encounter condition YAML: minor_burn.yaml` |
-| 6 | 国の code files と mapping (`clinosim/codes/data/`、`code_mapping_*.yaml`) | 権威 snapshot を伴う登録済みコード | `tests/unit/test_diagnosis_code_coverage.py`。[薬剤の追加](drug.ja.md)、[検査の追加](lab.ja.md) 参照 |
+| 6 | 国の code files と mapping (`clinosim/codes/data/`、`code_mapping_*.yaml`) | 権威 snapshot を伴う登録済みコード | `tests/unit/codes/test_diagnosis_code_coverage.py`。[薬剤の追加](drug.ja.md)、[検査の追加](lab.ja.md) 参照 |
 | 7 | `tests/unit/docs/test_configuration_spec_guards.py::test_unvalidated_locale_yamls_list_only_shrinks` と、その一覧 `tests/unit/unvalidated_locale_yamls.txt` | 新フォルダの全 YAML が model を持つか、この一覧に載る (一覧は縮むものなので model を優先) | テストが model の無いフォルダの全ファイルを名指しする |
 | 8 | `tests/unit/modules/disease/test_disease_entry_completeness.py` (`_DISEASE_TABLES`) | `demographics.yaml` の `disease_incidence`、`seasonal_modifiers`、`disease_risk_multipliers` を `us` と `jp` と同様に宣言し、国に値が無い疾患は理由付きで allow-list に | `test_every_per_disease_table_is_declared`: "a YAML mapping keyed by disease ids is not declared in _DISEASE_TABLES: [('clinosim/locale/<cc>/demographics.yaml', ('disease_incidence',)), ...]" |
 | 9 | `tests/unit/core/test_country_profile_3140.py::test_supported_countries_are_the_profile_directories` | 固定 tuple `('JP', 'US')` に新しいコード | `assert ('JP', 'US', 'XX') == ('JP', 'US')` |
@@ -35,7 +35,7 @@
 
 ```bash
 clinosim simulate --country XX --population 5 --seed 42 --format fhir-r4 --output <dir>
-pytest tests/unit/docs/test_add_your_country_scaffold.py tests/unit/locale tests/unit/test_diagnosis_code_coverage.py
+pytest tests/unit/docs/test_add_your_country_scaffold.py tests/unit/locale tests/unit/codes/test_diagnosis_code_coverage.py
 ```
 
 ## 記載すべき出典

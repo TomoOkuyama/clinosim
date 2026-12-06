@@ -387,7 +387,7 @@ The tables a disease appears in, the test that fails for each skipped one and th
    "Diagnosis code coverage" below. Skipping this makes the FHIR Condition display fall
    back to approximate prefix-matched text instead of the authoritative entry.
 6. If the YAML has both `target_los.japan` and `target_los.us` for a severity, add the disease to `clinosim/modules/clinical_course/reference_data/course_time_scale.yaml` (the bounded ratio of the Japan mean to the US mean; `tests/unit/modules/clinical_course/test_course_time_scale_3931.py` asserts the table equals it)
-7. Test: `clinosim test-disease <disease_id>` and `pytest tests/unit/test_diagnosis_code_coverage.py tests/unit/modules/clinical_course/test_course_time_scale_3931.py`
+7. Test: `clinosim test-disease <disease_id>` and `pytest tests/unit/codes/test_diagnosis_code_coverage.py tests/unit/modules/clinical_course/test_course_time_scale_3931.py`
 
 A disease YAML plus the steps above is enough for the disease to be simulated (a copy of `influenza.yaml` under a new `disease_id` ran under `clinosim test-disease` with no other change). Two more kinds of per-disease content exist, and the second needs core code.
 
@@ -407,7 +407,7 @@ The hemorrhagic-stroke and DKA consistency checks of the validator (`clinosim/mo
 
 `codes/data/*.yaml` is an intentional **subset** (only codes clinosim emits). The invariant
 **every emittable diagnosis code resolves to an authoritative entry** is enforced by
-`tests/unit/test_diagnosis_code_coverage.py`. Diagnosis codes reach FHIR Conditions from
+`tests/unit/codes/test_diagnosis_code_coverage.py`. Diagnosis codes reach FHIR Conditions from
 **three sources** — all covered by the test: (1) disease `icd_codes` (primary + variants),
 (2) encounter `icd10_code`, (3) the built-in differential/progression tables in
 `modules/diagnosis/reference_data/builtin_differentials.yaml` (`differentials[*].icd` +
@@ -427,7 +427,7 @@ fabricate** — then:
   emit CM-granularity codes nor fall back to `icd-10-cm.yaml` (enforced by
   `test_jp_never_emits_cm_granular_code` + `test_icd10_who_file_has_no_cm_granular_codes`).
 
-Run `pytest tests/unit/test_diagnosis_code_coverage.py` — green means coverage is complete.
+Run `pytest tests/unit/codes/test_diagnosis_code_coverage.py` — green means coverage is complete.
 
 ## Encounter (ED/outpatient) protocol YAML files
 
@@ -437,7 +437,7 @@ Adding a new encounter type:
 
 1. Create `<condition_id>.yaml` with: `condition_id`, `icd10_code`, `icd10_display`, `chief_complaint` (multi-language dict), `encounter_type`, `department`, `severity_distribution`, `workup`, `treatment`, `discharge_instructions`
 2. **Register `icd10_code` in the code data** per "Diagnosis code coverage" above (US billable in `icd-10-cm.yaml` / map; JP in `icd-10.yaml`).
-3. Test: `clinosim test-encounter <condition_id>` and `pytest tests/unit/test_diagnosis_code_coverage.py`
+3. Test: `clinosim test-encounter <condition_id>` and `pytest tests/unit/codes/test_diagnosis_code_coverage.py`
 
 ## Adding a new code
 

@@ -24,7 +24,7 @@ from clinosim.codes.drugs import resolve_drug
 pytestmark = pytest.mark.unit
 
 _COPD_YAML = (
-    Path(__file__).resolve().parents[1].parent
+    Path(__file__).resolve().parents[2].parent
     / "clinosim"
     / "modules"
     / "disease"

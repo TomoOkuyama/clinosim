@@ -15,7 +15,7 @@ from clinosim.modules.output.fhir_r4.labs.coding_strategy import _KNOWN_UNCODED_
 
 pytestmark = pytest.mark.unit
 
-_ROOT = Path(__file__).resolve().parents[2] / "clinosim"
+_ROOT = Path(__file__).resolve().parents[3] / "clinosim"
 _KINDS = (
     "corelabo_jlac10",
     "corelabo_jlac11",

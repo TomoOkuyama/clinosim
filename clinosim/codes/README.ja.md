@@ -377,7 +377,7 @@ codes:
 
 **subset は「出力に現れうるコード」を網羅する必要があります。**
 診断コードについては
-`tests/unit/test_diagnosis_code_coverage.py` が「全疾患 / エンカウン
+`tests/unit/codes/test_diagnosis_code_coverage.py` が「全疾患 / エンカウン
 ターの `icd_codes` エントリと診断マップの全ターゲットがコードデータ
 に対して完全一致で解決すること」の不変条件を守ります。新規外来 /
 疾患シナリオ追加時は、参照される ICD コードをここに追加することが

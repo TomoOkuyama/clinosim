@@ -154,7 +154,7 @@ pytest tests/integration -k family_history -q  # enricher + FHIR 出力
   — ICD-10 + v3-RoleCode の authoritative 検証。
 - [`tests/unit/test_family_history_csv.py`](../../../tests/unit/test_family_history_csv.py)
   — CSV 行出力。
-- [`tests/unit/test_fhir_family_history_code_resolution.py`](../../../tests/unit/test_fhir_family_history_code_resolution.py)
+- [`tests/unit/codes/test_fhir_family_history_code_resolution.py`](../../../tests/unit/codes/test_fhir_family_history_code_resolution.py)
   — FHIR builder のコード → 表示解決。
 - [`tests/unit/output/test_fhir_family_history_relationship.py`](../../../tests/unit/output/test_fhir_family_history_relationship.py)
   — per-code EN / JA 表示 integrity (Issue #369 の guard)。

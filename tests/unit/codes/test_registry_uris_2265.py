@@ -13,7 +13,7 @@ from clinosim.codes.ucum import ucum_code, ucum_quantity
 
 pytestmark = pytest.mark.unit
 
-_ROOT = Path(__file__).resolve().parents[2] / "clinosim"
+_ROOT = Path(__file__).resolve().parents[3] / "clinosim"
 
 # URIs that emitters used to hard-code; each now resolves through the registry.
 _REGISTERED = {

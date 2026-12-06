@@ -205,9 +205,9 @@ pytest tests/unit -k "diagnosis or r05_cough" -q
 
 - [`tests/unit/modules/diagnosis/test_diagnosis.py`](../../../tests/unit/modules/diagnosis/test_diagnosis.py)
   — `initialize_differential` + `update_differential` 挙動。
-- [`tests/unit/test_diagnosis_code_coverage.py`](../../../tests/unit/test_diagnosis_code_coverage.py)
+- [`tests/unit/codes/test_diagnosis_code_coverage.py`](../../../tests/unit/codes/test_diagnosis_code_coverage.py)
   — 差別 ICD code coverage。
-- [`tests/unit/test_diagnosis_code_mapping.py`](../../../tests/unit/test_diagnosis_code_mapping.py)
+- [`tests/unit/codes/test_diagnosis_code_mapping.py`](../../../tests/unit/codes/test_diagnosis_code_mapping.py)
   — code → display mapping。
 - [`tests/unit/modules/clinical_course/test_diagnosis_feedback.py`](../../../tests/unit/modules/clinical_course/test_diagnosis_feedback.py)
   — [`clinosim.modules.clinical_course`](../clinical_course/README.ja.md)

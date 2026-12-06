@@ -55,7 +55,7 @@ def test_all_registered_yj_codes_exist_in_the_medis_master():
     from pathlib import Path
 
     master_path = (
-        Path(__file__).resolve().parents[2] / "clinosim" / "codes" / "authoritative" / "yj_medis_hot_20261031.json"
+        Path(__file__).resolve().parents[3] / "clinosim" / "codes" / "authoritative" / "yj_medis_hot_20261031.json"
     )
     master = json.load(master_path.open(encoding="utf-8"))
     all_master_codes: set[str] = {c.get("code", "") for c in (master.get("concept") or [])}

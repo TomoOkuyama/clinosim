@@ -27,7 +27,7 @@
    画像検査が必要な疾患は core ファイルの編集が必要なので、「データのみ」で
    済むのは他の疾患だけ。
 6. テスト: `clinosim test-disease <disease_id>` および
-   `pytest tests/unit/test_diagnosis_code_coverage.py tests/unit/modules/clinical_course/test_course_time_scale_3931.py`。
+   `pytest tests/unit/codes/test_diagnosis_code_coverage.py tests/unit/modules/clinical_course/test_course_time_scale_3931.py`。
 
 詳細: `clinosim/modules/disease/README.ja.md`
 
@@ -38,7 +38,7 @@
 2. `icd10_code` と `icd10_display` を含める (`emergency` の condition で対象年齢を制限する場合は `min_age` / `max_age` を設定 — ED の抽選は受診年の年齢で gate する)。
 3. `icd10_code` を「新規疾患追加」ステップ 3 に従って登録。
 4. テスト: `clinosim test-encounter <condition_id>` および
-   `pytest tests/unit/test_diagnosis_code_coverage.py`。
+   `pytest tests/unit/codes/test_diagnosis_code_coverage.py`。
 
 ### 新規国追加
 

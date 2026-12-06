@@ -172,7 +172,7 @@ to `_build_authoritative_display_map`.
   at generation time. Verification runs at test time.
 - **Adding new codes.** Adding a code without a `display` in the required
   language is a separate coverage concern
-  (`tests/unit/test_diagnosis_code_coverage.py` and siblings). Cross-check
+  (`tests/unit/codes/test_diagnosis_code_coverage.py` and siblings). Cross-check
   simply verifies displays that ARE present.
 - **Translation quality assurance.** The `ja` translation of a `en`-only
   authoritative source (ICD-10 WHO does not ship Japanese) is a clinosim-

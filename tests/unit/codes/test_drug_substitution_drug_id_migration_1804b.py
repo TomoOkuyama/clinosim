@@ -29,7 +29,7 @@ from clinosim.modules.drug_safety.engine import (
 
 pytestmark = pytest.mark.unit
 
-_ROOT = Path(__file__).resolve().parents[2]
+_ROOT = Path(__file__).resolve().parents[3]
 _YAML = _ROOT / "clinosim" / "modules" / "drug_safety" / "reference_data" / "drug_substitution.yaml"
 
 

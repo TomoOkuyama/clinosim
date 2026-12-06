@@ -29,7 +29,7 @@ from clinosim.codes.drugs import all_drug_ids, resolve_drug
 
 pytestmark = pytest.mark.unit
 
-_REPO_ROOT = Path(__file__).resolve().parents[2]
+_REPO_ROOT = Path(__file__).resolve().parents[3]
 _YAML_SCAN_ROOTS = (
     _REPO_ROOT / "clinosim" / "locale",
     _REPO_ROOT / "clinosim" / "modules" / "disease" / "reference_data",

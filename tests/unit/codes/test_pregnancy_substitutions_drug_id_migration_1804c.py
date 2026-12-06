@@ -20,7 +20,7 @@ from clinosim.locale.loader import load_pregnancy_substitutions
 
 pytestmark = pytest.mark.unit
 
-_YAML = Path(__file__).resolve().parents[1].parent / "clinosim" / "locale" / "shared" / "pregnancy_substitutions.yaml"
+_YAML = Path(__file__).resolve().parents[2].parent / "clinosim" / "locale" / "shared" / "pregnancy_substitutions.yaml"
 
 
 def test_methyldopa_in_catalog() -> None:

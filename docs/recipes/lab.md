@@ -14,7 +14,7 @@ Japanese: [`lab.ja.md`](lab.ja.md). Index: [`README.md`](README.md).
 | 2 | `clinosim/codes/authoritative/loinc_2_83_tx.json` | A `concept` row (`display`, `short_display`, `designation`, `status`) as `$lookup` returns it, and `metadata.clinosim_codes_total` increased by one | the same `test_replaced_codes_3157.py` test (`assert 373 == 374` until the total was raised) |
 | 3 | `clinosim/codes/data/jlac10.yaml` | `3I030`: `en` and `ja`; the `ja` contains the master's name verbatim | `tests/unit/codes/test_jlac10_master_3164.py::test_every_registered_analyte_code_is_in_the_master` |
 | 4 | `clinosim/codes/authoritative/jlac10_jslm_137.json` | A `concept` row `{code, display, abbreviation, display_en}` from the JSLM master | the same test |
-| 5 | `clinosim/locale/us/code_mapping_lab.yaml`, `clinosim/locale/jp/code_mapping_lab.yaml` | `Zinc: "5763-8"` and `Zinc: "3I030"` (the internal lab name is the key everywhere else) | JP row without row 3: `tests/unit/test_jp_lab_codes_2261.py::test_every_mapped_jp_lab_resolves_and_has_a_jlac10_display` and `tests/unit/test_codes_jlac10.py::TestJLAC10Integrity::test_every_mapped_code_exists`; the US row alone failed nothing |
+| 5 | `clinosim/locale/us/code_mapping_lab.yaml`, `clinosim/locale/jp/code_mapping_lab.yaml` | `Zinc: "5763-8"` and `Zinc: "3I030"` (the internal lab name is the key everywhere else) | JP row without row 3: `tests/unit/codes/test_jp_lab_codes_2261.py::test_every_mapped_jp_lab_resolves_and_has_a_jlac10_display` and `tests/unit/codes/test_codes_jlac10.py::TestJLAC10Integrity::test_every_mapped_code_exists`; the US row alone failed nothing |
 | 6 | `clinosim/modules/observation/reference_data/lab_constants.yaml` | The example filled `biological_cv`, `analytical_cv`, `precision`, `units` (UCUM) and `baseline_normals`; `physiologic_limits` and `panic_thresholds` only when the lab has them. Every analyte of a section needs a `units` entry (`LabConstants` checks it at load) | **Nothing**: with the lab ordered and this file untouched, a stay generated without an error and without a Zinc result (zero Zinc Observations in the FHIR output) |
 | 7 | `clinosim/locale/us/reference_range_lab.yaml`, `clinosim/locale/jp/reference_range_lab.yaml` | The range(s) with unit and the source in `text`; a sex- or age-specific row where the source gives one | **Nothing**: the Observation is emitted with no `referenceRange` and with interpretation `N` |
 | 8 | `clinosim/locale/shared/lab_display.yaml` | `zinc: {en: Zinc, ja: 亜鉛}`: the name the narrative, the LLM context and the report conclusion print | Nothing in the FHIR Observation (its text comes from the code tables); the narrative falls back to the internal name |
@@ -33,7 +33,7 @@ Rows 6 and 7 fail silently, and that is why they are listed: a lab that is order
 ## Check
 
 ```bash
-pytest tests/unit/codes tests/unit/test_codes_jlac10.py tests/unit/test_jp_lab_codes_2261.py tests/unit/locale tests/unit/modules/observation/test_lab_constants_yaml_2302.py
+pytest tests/unit/codes tests/unit/codes/test_codes_jlac10.py tests/unit/codes/test_jp_lab_codes_2261.py tests/unit/locale tests/unit/modules/observation/test_lab_constants_yaml_2302.py
 ```
 
 In the generated FHIR: the Observation has the LOINC code (US) and the JLAC10 plus LOINC codes (JP), a `valueQuantity` in UCUM, a `referenceRange` and a sensible interpretation. The full unit suite (`pytest tests/unit tests/modules tests/simulator`) passed on the example with all eight rows in place.

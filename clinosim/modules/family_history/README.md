@@ -165,7 +165,7 @@ Individual files:
   — ICD-10 and v3-RoleCode authority checks.
 - [`tests/unit/test_family_history_csv.py`](../../../tests/unit/test_family_history_csv.py)
   — CSV row emission.
-- [`tests/unit/test_fhir_family_history_code_resolution.py`](../../../tests/unit/test_fhir_family_history_code_resolution.py)
+- [`tests/unit/codes/test_fhir_family_history_code_resolution.py`](../../../tests/unit/codes/test_fhir_family_history_code_resolution.py)
   — code → display resolution in the FHIR builder.
 - [`tests/unit/output/test_fhir_family_history_relationship.py`](../../../tests/unit/output/test_fhir_family_history_relationship.py)
   — per-code EN/JA display integrity (Issue #369 guard).

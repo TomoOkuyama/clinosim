@@ -20,7 +20,7 @@ from clinosim.types.patient import ChronicCondition
 
 pytestmark = pytest.mark.unit
 
-_ROOT = Path(__file__).resolve().parents[2] / "clinosim"
+_ROOT = Path(__file__).resolve().parents[3] / "clinosim"
 
 
 def test_code_by_chronic_prefix_reads_any_chronic_shape() -> None:

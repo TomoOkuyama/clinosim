@@ -47,7 +47,7 @@ gate が要求しない任意の表 (各表は、疾患が持たなくてよい�
 ## 確認
 
 ```bash
-pytest tests/unit/modules/disease tests/unit/test_diagnosis_code_coverage.py tests/unit/modules/clinical_course/test_course_time_scale_3931.py tests/unit/modules/clinical_course tests/unit/locale
+pytest tests/unit/modules/disease tests/unit/codes/test_diagnosis_code_coverage.py tests/unit/modules/clinical_course/test_course_time_scale_3931.py tests/unit/modules/clinical_course tests/unit/locale
 ```
 
 ## 記載すべき出典

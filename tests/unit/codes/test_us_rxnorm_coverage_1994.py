@@ -38,7 +38,7 @@ import yaml
 
 pytestmark = pytest.mark.unit
 
-_REPO_ROOT = Path(__file__).resolve().parents[2]
+_REPO_ROOT = Path(__file__).resolve().parents[3]
 _US_MAPPING = _REPO_ROOT / "clinosim" / "locale" / "us" / "code_mapping_drug.yaml"
 _RXNORM_DATA = _REPO_ROOT / "clinosim" / "codes" / "data" / "rxnorm.yaml"
 

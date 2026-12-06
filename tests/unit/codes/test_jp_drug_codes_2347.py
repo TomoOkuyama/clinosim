@@ -18,7 +18,7 @@ from clinosim.codes.drugs import all_drug_ids, jp_drug_code, resolve_drug, route
 
 pytestmark = pytest.mark.unit
 
-_ROOT = Path(__file__).resolve().parents[2]
+_ROOT = Path(__file__).resolve().parents[3]
 _SNAPSHOT = json.loads((_ROOT / "clinosim/codes/authoritative/yj_mhlw_snapshot.json").read_text(encoding="utf-8"))
 
 

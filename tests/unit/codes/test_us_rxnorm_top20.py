@@ -18,8 +18,8 @@ from pathlib import Path
 
 import yaml
 
-_LOCALE = Path(__file__).resolve().parents[2] / "clinosim" / "locale"
-_DATA = Path(__file__).resolve().parents[2] / "clinosim" / "codes" / "data"
+_LOCALE = Path(__file__).resolve().parents[3] / "clinosim" / "locale"
+_DATA = Path(__file__).resolve().parents[3] / "clinosim" / "codes" / "data"
 
 
 # (sim-string → RxCUI) — every RxCUI here was verified against the NLM

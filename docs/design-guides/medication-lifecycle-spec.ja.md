@@ -209,7 +209,7 @@
 
 | 規則 | 正準コード | ガード |
 |---|---|---|
-| JP: YJ 製品コードは、オーダーの投与経路区分で薬剤カタログ(経路区分ごとの `codes.yj`)から選ぶ。その経路の製品が無い薬剤は eCS のコードなしスライスにする。 | `codes/drugs.py::jp_drug_code`, `jp_drug_code_table` | `tests/unit/test_jp_drug_codes_2347.py` |
+| JP: YJ 製品コードは、オーダーの投与経路区分で薬剤カタログ(経路区分ごとの `codes.yj`)から選ぶ。その経路の製品が無い薬剤は eCS のコードなしスライスにする。 | `codes/drugs.py::jp_drug_code`, `jp_drug_code_table` | `tests/unit/codes/test_jp_drug_codes_2347.py` |
 | US: RxNorm の臨床薬(SCD)は、薬剤・投与経路区分・用量で選ぶ(用量 = 一つの規格の 1〜4 単位)。成分コードをその後に続ける。用量に合う製品が一つに決まらなければ SCD は付けない。 | `codes/drugs.py::rxnorm_scd_code`、表 `codes/data/rxnorm_scd.yaml`(NLM RxNav から取得。取得元と取得日は同ファイルの `metadata` に記載。更新スクリプトはリポジトリに無い)。適用は `fhir_r4/medications/medications.py::_apply_rxnorm_scd` | `tests/unit/codes/test_rxnorm_scd_2614.py` |
 
 ## 8. 未対応

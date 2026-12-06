@@ -12,7 +12,7 @@ from clinosim.modules.output.fhir_r4.encounters.encounter import _build_encounte
 
 pytestmark = pytest.mark.unit
 
-_ROOT = Path(__file__).resolve().parents[2]
+_ROOT = Path(__file__).resolve().parents[3]
 
 
 def test_no_hl7_terminology_uri_literal_in_modules() -> None:

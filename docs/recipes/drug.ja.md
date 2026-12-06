@@ -10,13 +10,13 @@
 
 | # | ファイル | 入れるもの | 欠けた・誤ったときに落ちるテスト |
 |---|---|---|---|
-| 1 | `clinosim/codes/data/drugs.yaml` | 項目: `names.en` と `names.ja`、`codes.rxnorm`、経路 class (`oral`、`injection` など) ごとの `codes.yj`、`classes` (薬剤が属する全 class。rule は class で照合する)、`aliases`、`default_interval_hours`、`default_route`。スキーマはファイル冒頭 | RxCUI だけの項目: `tests/unit/codes/test_rxnorm_codes_name_their_drug.py::test_every_rxcui_is_current_and_names_its_drug` ("missing from the RxNav snapshot") と `tests/unit/test_drugs_catalog_1792.py::test_every_rxnorm_pointer_resolves_against_rxnorm_yaml` |
+| 1 | `clinosim/codes/data/drugs.yaml` | 項目: `names.en` と `names.ja`、`codes.rxnorm`、経路 class (`oral`、`injection` など) ごとの `codes.yj`、`classes` (薬剤が属する全 class。rule は class で照合する)、`aliases`、`default_interval_hours`、`default_route`。スキーマはファイル冒頭 | RxCUI だけの項目: `tests/unit/codes/test_rxnorm_codes_name_their_drug.py::test_every_rxcui_is_current_and_names_its_drug` ("missing from the RxNav snapshot") と `tests/unit/codes/test_drugs_catalog_1792.py::test_every_rxnorm_pointer_resolves_against_rxnorm_yaml` |
 | 2 | `clinosim/codes/authoritative/rxnorm_rxnav_snapshot.json` | RxNav の `historystatus` が返す形の `concept` 行 `{code, status, name, tty}` を 1 行 | `test_every_rxcui_is_current_and_names_its_drug` (失効した RxCUI や薬剤名と語を共有しない名前もここで落ちる) |
 | 3 | `clinosim/codes/data/rxnorm.yaml` | RxCUI の表示名 `en` と `ja` (表示名の商品名装飾は FHIR 出力時に除かれる) | `test_every_rxnorm_pointer_resolves_against_rxnorm_yaml` |
 | 4 | `clinosim/codes/data/yj.yaml` (JP のみ) | YJ コードと `en` (一般名)、`ja` (MHLW リストの製品名をそのまま) | `tests/unit/codes/test_jp_yj_class_codes_name_their_drug.py::test_catalog_yj_codes_name_their_drug` と `tests/unit/codes/test_yj_used_subset_4026.py` |
 | 5 | `clinosim/codes/authoritative/yj_mhlw_snapshot.json` (JP のみ) | MHLW 薬価基準収載品目リストの `codes.<YJ>` = `{ingredient, product}` | `test_catalog_yj_codes_name_their_drug` (そのコードで `KeyError`) |
 | 6 | `clinosim/codes/authoritative/yj_medis_hot_used.json` (JP のみ) | 手で編集しない。手順 4 の後に `python scripts/refresh_authoritative_yj_used.py --source h<YYYYMMDD>/MEDIS<YYYYMMDD>.TXT --fetched <date>` を実行する。MEDIS master は [`clinosim/codes/authoritative/README.md`](../../clinosim/codes/authoritative/README.md) の「Verifying a new YJ code」のとおりに取得する。コードが master に無ければ書き込まずに止まる | `tests/unit/codes/test_yj_used_subset_4026.py::test_every_catalog_and_registry_code_is_in_the_subset` と `::test_gate_answers_match_the_full_file`。`::test_subset_records_its_master_edition` は版と取得日を固定しているので、別の日に更新するとその固定値を編集することになる |
-| 7 | `tests/unit/test_codes_yj_hot7_split.py` (JP のみ) | 固定された YJ コード総数 (docstring に過去の変更が列挙されている) | `TestFileSeparation::test_split_preserves_total_count` |
+| 7 | `tests/unit/codes/test_codes_yj_hot7_split.py` (JP のみ) | 固定された YJ コード総数 (docstring に過去の変更が列挙されている) | `TestFileSeparation::test_split_preserves_total_count` |
 | 8 | [`clinosim/codes/authoritative/README.md`](../../clinosim/codes/authoritative/README.md) の表と [`THIRD_PARTY_TERMINOLOGIES.md`](../../THIRD_PARTY_TERMINOLOGIES.md) | 更新が記録した master の版と取得日 (「Verifying a new YJ code」の手順 4) | テストでは検査されない |
 
 この例で必要なかったもの (実測):
@@ -29,7 +29,7 @@ YJ コードの無い薬剤はエラーではありません。JP の注文は J
 
 ## 使う
 
-薬剤は `drug_id` で名指しします。疾患 protocol (`drugs.first_line`、`post_op`、`discharge_oral` など)、`clinosim/modules/prophylaxis/reference_data/prophylaxis_rules.yaml`、`clinosim/modules/drug_safety/reference_data/` の rule ファイルのいずれかです。綴りを誤った id (例の `hip_fracture` protocol での `fondaparinx`) はエラーなく読み込まれ、ファイルと行を示す `tests/unit/test_catalog_referential_integrity_1792_phase6.py::test_every_drug_id_reference_resolves_against_catalog` が検出します。protocol で薬剤を使うと生成物が変わります。これは独自の根拠 (コホート比較、regression golden) を要する挙動変更です。
+薬剤は `drug_id` で名指しします。疾患 protocol (`drugs.first_line`、`post_op`、`discharge_oral` など)、`clinosim/modules/prophylaxis/reference_data/prophylaxis_rules.yaml`、`clinosim/modules/drug_safety/reference_data/` の rule ファイルのいずれかです。綴りを誤った id (例の `hip_fracture` protocol での `fondaparinx`) はエラーなく読み込まれ、ファイルと行を示す `tests/unit/codes/test_catalog_referential_integrity_1792_phase6.py::test_every_drug_id_reference_resolves_against_catalog` が検出します。protocol で薬剤を使うと生成物が変わります。これは独自の根拠 (コホート比較、regression golden) を要する挙動変更です。
 
 ## 手順
 
@@ -40,7 +40,7 @@ YJ コードの無い薬剤はエラーではありません。JP の注文は J
 ## 確認
 
 ```bash
-pytest tests/unit/codes tests/unit/test_drugs_catalog_1792.py tests/unit/test_catalog_referential_integrity_1792_phase6.py tests/unit/test_codes_yj_hot7_split.py
+pytest tests/unit/codes tests/unit/codes/test_drugs_catalog_1792.py tests/unit/codes/test_catalog_referential_integrity_1792_phase6.py tests/unit/codes/test_codes_yj_hot7_split.py
 ```
 
 全 unit suite (`pytest tests/unit tests/modules tests/simulator`) は、例の手順 1 から 3 (US のみ) で 23500 件が通りました。JP の行を足すと失敗したのは手順 7 の固定値だけで、これを更新して上の対象テストで確認しました。

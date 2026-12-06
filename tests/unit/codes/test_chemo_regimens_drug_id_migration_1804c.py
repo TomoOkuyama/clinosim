@@ -27,7 +27,7 @@ from clinosim.locale.loader import load_chemo_regimens
 
 pytestmark = pytest.mark.unit
 
-_YAML = Path(__file__).resolve().parents[1].parent / "clinosim" / "locale" / "shared" / "chemo_regimens.yaml"
+_YAML = Path(__file__).resolve().parents[2].parent / "clinosim" / "locale" / "shared" / "chemo_regimens.yaml"
 
 
 def test_new_catalog_entries_present() -> None:
