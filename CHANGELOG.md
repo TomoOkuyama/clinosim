@@ -199,7 +199,7 @@ FHIR-emit-only, so CIF↔narrative-CIF consistency is preserved.
 - Labs and vital signs of an inpatient day read the physiological state at their own time instead of the end-of-day state: the admission labs of every disease show the presenting state (the diabetic ketoacidosis-only trait that did this is removed), morning labs and each vital-sign reading follow the state through the day, and CRP keeps a one-day lag behind the inflammation; CIF drift, a MINOR-class change (#4546)
 - A diabetic patient's baseline glucose follows the patient's own HbA1c latent instead of one fixed glycemic control, on a fasting-glucose line fitted to the ADAG study (122 mg/dL at HbA1c 6 %, 24.9 mg/dL per %), so glucose and HbA1c of one record agree (correlation about 0.9 instead of below 0.1); CIF drift, a MINOR-class change (#4547)
 - A disease merged into an existing stay as an in-hospital diagnosis is no longer dated before that stay's admission: its onset is the later of the event time and the admission time, in the CIF complication and working diagnosis and in the FHIR secondary Condition (CIF drift, a MINOR-class change) (#4586)
-- A bleed hold decided before the stroke plan's antithrombotic start of the same day (the `sudden_deterioration` decline of a cerebral infarction admitted after noon) now leaves a hold marker of the planned drug, so the record states that the antithrombotic was held (#4566)
+- A bleed hold decided before the stroke plan's antithrombotic start of the same day (the `sudden_deterioration` decline of a cerebral infarction admitted after noon) now leaves a hold marker of the planned drug, so the record states that the antithrombotic was held; CIF drift, a MINOR-class change (#4566)
 
 ### Changed
 
