@@ -66,50 +66,44 @@ def _distinct_anticoag_tokens(names_lower: list[str]) -> int:
     return sum(1 for token in _ANTICOAG_TOKENS if any(token in name for name in names_lower))
 
 
-@pytest.mark.integration
 def _bleed_held_antithrombotic(record) -> bool:
-    """A complication-hold stop marker (a bleed, Issue #4295) of an antithrombotic,
-    with no dose of that drug given after the marker (Issue #4294). As in
-    ``complication_actions.held_antithrombotics``, only the hold of an oral order or
-    of a complication's treatment counts: the hold of the in-hospital VTE
-    prophylaxis (subcutaneous, Issue #4384) is not the stay's antithrombotic strategy."""
-    from clinosim.codes.drugs import drug_classes, drug_key
-    from clinosim.modules._shared import COMPLICATION_TREATMENT_ORDER_ID_MARKER
-    from clinosim.modules.order.stop_marker import is_stop_marker, stopped_drug
+    """Whether the record states a hold of the stay's antithrombotic for a bleed that no
+    order restarted. Two readings of the stay's markers, both through the production
+    predicate of a bleed hold (``complication_actions.is_hold_marker``: the typed
+    complication-hold marker, Issue #4295, and the course-change marker of a stroke's
+    sudden decline, ``archetype_switch`` with ``stop_action=hold_antithrombotics``,
+    Issue #4429): the drug of a marker that names the order it stopped, as the discharge
+    prescription reads it (``held_antithrombotics``, Issue #4294), and the drug of a
+    hold decided before its first dose, whose marker names no order (the stay's bleed
+    hold, which the discharge reads from the stay itself, Issue #4566). Issue #4613."""
+    from clinosim.codes.drugs import drug_classes
+    from clinosim.modules.clinical_course.complication_actions import held_antithrombotics, is_hold_marker
+    from clinosim.modules.order.stop_marker import stopped_drug
 
-    strategy = {
-        o.order_id
+    if held_antithrombotics(record.orders):
+        return True
+    return any(
+        is_hold_marker(o)
+        and not o.stops_order_id
+        and {"anticoagulant", "antiplatelet"} & set(drug_classes(stopped_drug(o)))
         for o in record.orders
-        if (o.route or "").upper() == "PO" or COMPLICATION_TREATMENT_ORDER_ID_MARKER in o.order_id
-    }
-    for o in record.orders:
-        if not (is_stop_marker(o) and o.stop_reason == "complication_hold"):
-            continue
-        if o.stops_order_id and o.stops_order_id not in strategy:
-            continue
-        drug = stopped_drug(o)
-        if not {"anticoagulant", "antiplatelet"} & set(drug_classes(drug)):
-            continue
-        if not any(
-            m.status == "given" and drug_key(m.drug_name) == drug_key(drug) and m.actual_datetime > o.ordered_datetime
-            for m in record.medication_administrations
-        ):
-            return True
-    return False
+    )
 
 
 # Issue #4592: the first two cases reach their path by construction (a recovering course with the default
 # seed; a hemorrhagic transformation forced on day 1, the bleed branch below). Seeds 901 and 905 stay for
 # the third path, which a forced stay cannot build: a sudden-deterioration stay admitted after noon (a forced
 # stay is always admitted at about 00:45, ``run_forced``) whose bleed hold is decided before the plan's first
-# aspirin. A sudden-deterioration stay cannot be pinned here either: its archetype stops the aspirin without
-# a stop marker, so the invariant below fails for it (checked with eight stays at seeds 42 to 45 and 905: some stay
-# has no antithrombotic at discharge).
+# aspirin. Issue #4613: a forced sudden-deterioration stay is pinned too (seeds 42 to 44): its course change
+# stops the running aspirin with a marker the production reader reads as a bleed hold.
 @pytest.mark.parametrize(
     ("seed", "archetype", "forced"),
     [
         (42, "smooth_recovery", {}),
         (42, "smooth_recovery", {"hemorrhagic_transformation": 1}),
+        (42, "sudden_deterioration", {}),
+        (43, "sudden_deterioration", {}),
+        (44, "sudden_deterioration", {}),
         (901, None, {}),
         (905, None, {}),
     ],
