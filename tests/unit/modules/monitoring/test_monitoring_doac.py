@@ -11,7 +11,7 @@ from clinosim.locale.loaders.demographics import load_code_mapping
 from clinosim.modules.monitoring.mapping import monitoring_lab_code
 
 _MAPPING_YAML = (
-    Path(__file__).resolve().parents[2]
+    Path(__file__).resolve().parents[4]
     / "clinosim"
     / "modules"
     / "monitoring"
