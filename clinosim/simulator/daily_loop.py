@@ -106,6 +106,7 @@ from clinosim.modules.order.step_down import continue_parenteral_while_nil_by_mo
 from clinosim.modules.order.stop_marker import (
     STOP_REASON_ANTITHROMBOTIC_PLAN,
     STOP_REASON_ARCHETYPE_SWITCH,
+    STOP_REASON_COMPLICATION_HOLD,
     STOP_REASON_INTERACTION_YIELD,
     is_stop_marker,
     stop_marker_order,
@@ -1624,6 +1625,63 @@ def _antithrombotic_plan_step(admission_time: datetime, day: int) -> tuple[int, 
     return plan_day, loop_day_order_time(admission_time, day)
 
 
+def _record_held_plan_starts(stay: _Stay, run: _Run, day: int, plan_day: int, when: datetime) -> None:
+    """State the hold of each antithrombotic start the stay's bleed hold ruled out (Issue #4566).
+
+    A hold decided before the plan's start (the sudden decline of a cerebral infarction records
+    it at the loop day's order time, the order time of an afternoon admission's first aspirin)
+    leaves no running order to stop, so no marker said the drug was held. Each start the plan
+    would have made at ``when`` of a class the hold rules out is written as a hold marker of
+    the planned drug: ``complication_hold``, the hold's stop action, naming no order (none was
+    ever placed). The discharge reads only markers that name an oral order
+    (``held_antithrombotics``), so its prescription is unchanged. Draws nothing."""
+    from clinosim.codes.drugs import drug_classes
+    from clinosim.locale.free_text import localize_drug_name
+    from clinosim.modules.clinical_course.complication_actions import classes_held_for_stay
+    from clinosim.simulator.antithrombotic_plan import steps_for_day
+
+    hold = run.bleed_hold
+    held = classes_held_for_stay(hold, when)
+    if hold is None or not held:
+        return
+    planned = steps_for_day(
+        stay.patient,
+        stay.protocol,
+        severity=stay.severity,
+        country_key=stay.country_key,
+        encounter_id=stay.encounter_id,
+        day=plan_day,
+        is_running=lambda drug: running_order(run.orders, drug) is not None,
+        hemorrhage=False,
+    )
+    for idx, step in enumerate(s for s in planned if s.action == "start"):
+        drug = protocol_drug_name(step.spec)
+        if not held & set(drug_classes(str(step.spec.get("drug_id") or drug))):
+            continue
+        count("antithrombotic_plan.start_held_by_bleed.marker_written")
+        run.orders.append(
+            stop_marker_order(
+                drug,
+                stops_order_id="",
+                stop_reason=STOP_REASON_COMPLICATION_HOLD,
+                stop_action=hold.stop_action,
+                encounter_id=stay.encounter_id,
+                day=day,
+                label=f"PH{idx}",
+                patient_id=stay.patient.patient_id,
+                urgency="routine",
+                clinical_intent=t("order_intent.planned_antithrombotic_held_for_bleed", "en", day=day, drug=drug),
+                clinical_intent_ja=t(
+                    "order_intent.planned_antithrombotic_held_for_bleed",
+                    "ja",
+                    day=day,
+                    drug=localize_drug_name(drug, "ja"),
+                ),
+                ordered_datetime=when,
+            )
+        )
+
+
 def _apply_antithrombotic_plan(stay: _Stay, run: _Run, day: int) -> None:
     """Start or stop the stay's antithrombotic agents of ``day`` (Issue #3277,
     ``simulator.antithrombotic_plan``): aspirin (plus clopidogrel for a minor
@@ -1638,7 +1696,8 @@ def _apply_antithrombotic_plan(stay: _Stay, run: _Run, day: int) -> None:
     rule the discharge prescription applies. ``day`` is the loop day; the
     plan day it executes and the order time are those of
     :func:`_antithrombotic_plan_step` (Issue #4336). After the stay's
-    intracranial-bleed hold (Issue #4457) a step starts nothing. Draws nothing."""
+    intracranial-bleed hold (Issue #4457) a step starts nothing and each start it would have made
+    is written as a hold marker (:func:`_record_held_plan_starts`, Issue #4566). Draws nothing."""
     if stay.protocol.antithrombotic_plan is None:
         return
     timing = _antithrombotic_plan_step(stay.admission_time, day)
@@ -1669,6 +1728,9 @@ def _apply_antithrombotic_plan(stay: _Stay, run: _Run, day: int) -> None:
         is_running=lambda drug: running_order(run.orders, drug) is not None,
         hemorrhage=hemorrhage,
     )
+    if hemorrhage:
+        _record_held_plan_starts(stay, run, day, plan_day, when)
+        return
     if not steps:
         return
     stops: list[Order] = []

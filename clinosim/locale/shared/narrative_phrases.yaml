@@ -4028,6 +4028,10 @@ order_intent:
   archetype_stop:
     ja: "第{day}病日 治療方針変更に伴う{drug}中止"
     en: "Day {day}: stop {drug} on a change of treatment plan"
+  # Issue #4566: the hold marker of a planned antithrombotic start the stay's bleed hold ruled out.
+  planned_antithrombotic_held_for_bleed:
+    ja: "第{day}病日 頭蓋内出血のため予定していた{drug}を開始せず保留"
+    en: "Day {day}: planned {drug} not started, held for an intracranial hemorrhage"
   archetype_new_medication:
     ja: "第{day}病日 病状変化に伴う新規投薬"
     en: "Day {day}: new medication for a change in the clinical course"

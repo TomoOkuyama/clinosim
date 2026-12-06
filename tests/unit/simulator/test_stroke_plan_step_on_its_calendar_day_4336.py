@@ -97,7 +97,8 @@ def test_a_day_one_bleed_holds_or_forestalls_the_plan_aspirin(country: str, hour
     assert fired_counters.snapshot().get("antithrombotic_plan.step_after_bleed", 0) - fired == 4
 
     by_id = {o.order_id: o for o in run.orders}
-    for marker in (o for o in run.orders if is_stop_marker(o)):
+    # A marker that names no order is the hold of a planned start the bleed ruled out (Issue #4566).
+    for marker in (o for o in run.orders if is_stop_marker(o) and o.stops_order_id):
         assert marker.ordered_datetime >= by_id[marker.stops_order_id].ordered_datetime, marker.order_id
     aspirin = [o for o in _plan_orders(run) if o.drug_id == "aspirin"]
     # No antithrombotic is started after the bleed; one started before it is held at the onset order time.
