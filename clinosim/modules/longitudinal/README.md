@@ -18,6 +18,7 @@ from clinosim.modules.longitudinal import (
     YearSnapshot,           # per-year state container
     advance_one_year,       # (person, year, year_rng, *, multiplier_fn=None, country) -> new YearSnapshot
     state_at,               # (person, when) -> YearSnapshot
+    latent_at,              # (person, when, name) -> float | None (Issue #4550)
     initial_snapshot,       # (person, year, init_rng, *, country) -> first YearSnapshot
     yearsnapshot_from_dict, # dict -> YearSnapshot (deserialisation helper)
 )

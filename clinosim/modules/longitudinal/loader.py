@@ -125,6 +125,7 @@ def _build_event_body(body_dict: dict[str, Any]) -> tuple[EventSpec, dict[str, A
         "rate_modifiers": body_dict.pop("rate_modifiers", []) or [],
         "one_shot": body_dict.pop("one_shot", True),
         "rng_isolated": body_dict.pop("rng_isolated", False),  # Issue #2140
+        "latent_effect": body_dict.pop("latent_effect", None),  # Issue #4550
     }
     return EventSpec(**body_payload), {"noise": None, "narrative": narrative, "source": source}
 

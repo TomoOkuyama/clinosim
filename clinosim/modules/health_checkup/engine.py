@@ -193,7 +193,7 @@ def _derive_checkup_values(patient: Any, rng: np.random.Generator, *, charted_bm
     # スタチンの低下率) から真値を引き、健診の測定ノイズだけを乗せる。
     # 健診だけの年齢/性別モデルは同じ患者の外来 LDL と系統的にずれていた
     # (Issue #2941)。
-    ldl_base = patient_lipid_panel(patient)["LDL"]
+    ldl_base = patient_lipid_panel(patient, _o(patient, "checkup_date", None))["LDL"]
     ldl = float(np.clip(ldl_base + rng.normal(0.0, LDL_MEASUREMENT_NOISE_SD), LDL_PHYSIOLOGIC_MIN, LDL_PHYSIOLOGIC_MAX))
 
     return {"BMI": bmi, "SBP": sbp, "DBP": dbp, "HbA1c": hba1c, "LDL": ldl}

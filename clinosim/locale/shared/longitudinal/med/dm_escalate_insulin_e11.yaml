@@ -28,8 +28,20 @@ rate_modifiers:
   - when: {attribute: hba1c, operator: "<=", value: 10.0}
     factor: 0.0
 one_shot: true
+# Issue #4550: the HbA1c latent falls by `delta` (percentage points) the year
+# after the event and stays lower while the drug is taken. Source: LANTUS
+# (insulin glargine) US prescribing information, section 14, Table 11, Study
+# E (read via openFDA, label effective 2023-07-22): 52 weeks of once-daily
+# LANTUS in combination with oral antidiabetic medications in type 2
+# diabetes, HbA1c baseline mean 9.0 %, "Adjusted mean change from baseline"
+# -0.5. The study compared LANTUS with NPH insulin and had no placebo arm, so
+# this is the change on starting basal insulin, not a placebo difference.
+latent_effect:
+  latent: hba1c
+  delta: -0.5
 narrative_label:
   en: "DM insulin initiation"
   ja: "糖尿病 インスリン導入"
 source:
   - "American Diabetes Association. Standards of Care in Diabetes — 2024. Section 9: Pharmacologic Approaches to Glycemic Treatment. Diabetes Care 2024;47(Suppl 1):S158."
+  - "LANTUS (insulin glargine) US prescribing information, section 14, Table 11, Study E (HbA1c adjusted mean change from baseline at 52 weeks: -0.5 %)."

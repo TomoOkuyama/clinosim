@@ -10,6 +10,7 @@ HbA1c AR(1) attribute. Phase 2 adds Markov transitions
 from clinosim.modules.longitudinal.engine import (
     advance_one_year,
     initial_snapshot,
+    latent_at,
     state_at,
 )
 from clinosim.modules.longitudinal.snapshot import (
@@ -21,6 +22,7 @@ __all__ = [
     "YearSnapshot",
     "advance_one_year",
     "initial_snapshot",
+    "latent_at",
     "state_at",
     "yearsnapshot_from_dict",
 ]

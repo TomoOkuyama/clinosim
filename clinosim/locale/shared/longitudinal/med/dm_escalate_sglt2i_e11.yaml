@@ -29,9 +29,20 @@ rate_modifiers:
   - when: {attribute: hba1c, operator: "<=", value: 9.0}
     factor: 0.0
 one_shot: true
+# Issue #4550: the HbA1c latent falls by `delta` (percentage points) the year
+# after the event and stays lower while the drug is taken. Source: JARDIANCE
+# (empagliflozin) US prescribing information, section 14 "Add-On Combination
+# Therapy with Metformin", Table 5 (read via openFDA, label effective
+# 2023-05-03): patients on metformin with HbA1c 7-10 %, Week 24 "Difference
+# from placebo + metformin (adjusted mean)" -0.6 for JARDIANCE 10 mg and
+# -0.6 for 25 mg.
+latent_effect:
+  latent: hba1c
+  delta: -0.6
 narrative_label:
   en: "DM SGLT2i escalation"
   ja: "糖尿病 SGLT2 阻害薬 追加"
 source:
   - "American Diabetes Association. Standards of Care in Diabetes — 2024. Section 9: Pharmacologic Approaches to Glycemic Treatment. Diabetes Care 2024;47(Suppl 1):S158."
   - "CDC NHANES 2017-2020 secondary oral antidiabetic therapy uptake in uncontrolled T2DM."
+  - "JARDIANCE (empagliflozin) US prescribing information, section 14, Table 5 (HbA1c difference from placebo + metformin at Week 24: -0.6 %)."

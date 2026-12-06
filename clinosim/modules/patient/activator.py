@@ -643,6 +643,16 @@ def _without_open_holds(current_meds: list[Any], held: list[Any]) -> list[Any]:
     return kept
 
 
+def _encounter_latent(person: PersonRecord, as_of_year: int | None, name: str) -> float | None:
+    """The longitudinal latent ``name`` of ``as_of_year`` (Issue #4550;
+    ``longitudinal.latent_at``), ``None`` without a year or a latent."""
+    if as_of_year is None:
+        return None
+    from clinosim.modules.longitudinal.engine import latent_at
+
+    return latent_at(person, as_of_year, name)
+
+
 def activate_patient(
     person: PersonRecord,
     rng: np.random.Generator,
@@ -687,7 +697,15 @@ def activate_patient(
         height = float(rng.normal(ht_mean, ht_std))
         if age > 60:
             height -= (age - 60) / 10 * shrink
-    bmi = person.bmi
+    # Issue #4550: an encounter's BMI is the BMI latent of its year (the
+    # yearly drift of longitudinal/anthropometry/bmi_drift.yaml), else the
+    # Layer-1 BMI; the weight follows from it. Only a chain seeded from the
+    # Layer-1 BMI is read: a person who comes of age during the simulation
+    # starts the chain from the yaml's placeholder draw, not from their BMI.
+    history = person.longitudinal_history or []
+    bmi = _encounter_latent(person, as_of_year, "bmi") if history and "bmi" in history[0].continuous else None
+    if bmi is None:
+        bmi = person.bmi
     weight = bmi * (height / 100) ** 2
 
     # (``country`` was derived above alongside the pediatric branch —
@@ -740,6 +758,12 @@ def activate_patient(
     _age_months = age * 12 + PEDIATRIC_BASELINE_MID_YEAR_MONTHS
     hr_base = _pediatric_median("heart_rate", _age_months, hr_base)
     sbp_base = _pediatric_median("systolic_bp", _age_months, sbp_base)
+    # Issue #4550: a hypertensive adult's baseline SBP centres on the SBP
+    # latent of the year (longitudinal/vitals/sbp_trajectory.yaml, the value
+    # the antihypertensive escalation events read); the same draw is made.
+    sbp_latent = _encounter_latent(person, as_of_year, "sbp")
+    if sbp_latent is not None:
+        sbp_base = sbp_latent
     dbp_base = _pediatric_median("diastolic_bp", _age_months, dbp_base)
     rr_base = _pediatric_median("respiratory_rate", _age_months, rr_base)
     # Issue #2987: a child's SpO2 centres on 99 % (adults 97.5 %); same draw.
@@ -762,7 +786,8 @@ def activate_patient(
     _severity_by_code = {c.code: c.severity_score for c in conditions}
     if "I10" in person.chronic_conditions:
         _i10_sev = _severity_by_code.get("I10", I10_DEFAULT_SEVERITY)
-        vitals.systolic_bp += int(round(I10_SBP_BASE_LIFT + _i10_sev * I10_SBP_SEVERITY_SCALE))
+        if sbp_latent is None:  # Issue #4550: the latent already holds the hypertension
+            vitals.systolic_bp += int(round(I10_SBP_BASE_LIFT + _i10_sev * I10_SBP_SEVERITY_SCALE))
         vitals.diastolic_bp += int(round(I10_DBP_BASE_LIFT + _i10_sev * I10_DBP_SEVERITY_SCALE))
     if "I48" in person.chronic_conditions:
         vitals.heart_rate += int(rng.integers(I48_HR_LIFT_MIN, I48_HR_LIFT_MAX_EXCLUSIVE))  # irregularly irregular

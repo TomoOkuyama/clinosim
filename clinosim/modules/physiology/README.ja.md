@@ -75,9 +75,10 @@ from clinosim.modules.physiology.engine import (
 
     # 導出
     derive_lab_values,                # (state, sex, age, has_diabetes=False, rng=None, hour=6, **flags,
-                                      #  hba1c_latent=None, ldl_reduction=0.0) -> dict[analyte, float]
-    lipid_panel,                      # (sex, has_diabetes, has_dyslipidemia, ldl_reduction=0.0) -> {"TC", "HDL", "TG", "LDL"}
-    patient_lipid_panel,              # (patient) -> 在宅薬から求めた lipid_panel(...) (健診用)
+                                      #  hba1c_latent=None, ldl_reduction=0.0, ldl_latent=None) -> dict[analyte, float]
+    lipid_panel,                      # (sex, has_diabetes, has_dyslipidemia, ldl_reduction=0.0, ldl_latent=None) -> {"TC", "HDL", "TG", "LDL"}
+    patient_lipid_panel,              # (patient, when=None) -> 在宅薬と LDL latent から求めた lipid_panel(...) (健診用)
+    ldl_latent_at,                    # (patient, when) -> float | None (経年の未治療 LDL latent、Issue #4550)
     baseline_creatinine,              # (patient) -> float | None — 普段のクレアチニン: 慢性期の基礎状態の真のクレアチニン (Issue #4179)
     derive_vital_signs,               # (state, baseline: BaselineVitals, timestamp, *, age_months=None, pulmonary_inflammation=True, ventricular_rate=None) -> dict[str, float]
     derive_observed_vitals,           # (state, baseline: BaselineVitals, timestamp, rng, *, age_months=None, pulmonary_inflammation=True, ventricular_rate=None) -> dict[str, float]

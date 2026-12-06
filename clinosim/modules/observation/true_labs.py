@@ -21,7 +21,7 @@ from clinosim.countries import country_code
 from clinosim.fired_counters import count
 from clinosim.modules.observation.engine import canonical_lab_name, determine_flag, round_to_precision
 from clinosim.modules.physiology.egfr import estimated_gfr
-from clinosim.modules.physiology.engine import derive_lab_values, hba1c_latent_at
+from clinosim.modules.physiology.engine import derive_lab_values, hba1c_latent_at, ldl_latent_at
 from clinosim.types.encounter import Order, OrderResult, OrderStatus
 
 
@@ -53,6 +53,7 @@ def patient_true_labs(
         has_diabetes=has_condition(patient, "diabetes"),
         has_dyslipidemia=has_condition(patient, "dyslipidemia"),
         hba1c_latent=hba1c_latent_at(patient, at),
+        ldl_latent=ldl_latent_at(patient, at),
         **kwargs,
         **flags,
     )

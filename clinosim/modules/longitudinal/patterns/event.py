@@ -135,6 +135,18 @@ class AgeBandRate(BaseModel):
             raise ValueError(f"AgeBandRate: age_hi {self.age_hi} < age_lo {self.age_lo}")
 
 
+class LatentEffect(BaseModel):
+    """The change a fired treatment event makes to an AR(1) latent in the
+    years after it (Issue #4550): ``delta`` is added to the latent the year
+    after the event and to its mean-reversion target from then on, so the
+    effect persists while the drug is taken."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    latent: str
+    delta: float
+
+
 class EventSpec(BaseModel):
     """Parameters for a one-shot ICD-onset or med-emitting event attribute.
 
@@ -161,6 +173,8 @@ class EventSpec(BaseModel):
     # the shared ``year_rng``, so adding the event shifts no other event's
     # draw for the same person-year.
     rng_isolated: bool = False
+    # Issue #4550: the effect of the event's drug on an AR(1) latent.
+    latent_effect: LatentEffect | None = None
 
     def model_post_init(self, _ctx: Any) -> None:
         if self.emits_icd == "" and not self.emits_meds:
