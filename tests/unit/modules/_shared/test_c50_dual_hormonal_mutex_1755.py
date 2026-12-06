@@ -28,7 +28,7 @@ import yaml
 
 pytestmark = pytest.mark.unit
 
-_YAML = Path(__file__).resolve().parents[1].parent / "clinosim" / "locale" / "shared" / "chronic_medications.yaml"
+_YAML = Path(__file__).resolve().parents[3].parent / "clinosim" / "locale" / "shared" / "chronic_medications.yaml"
 
 
 def _load_c50_block() -> dict:
