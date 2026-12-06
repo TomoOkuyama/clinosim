@@ -26,7 +26,6 @@ from clinosim.codes.drugs import drug_key
 from clinosim.locale.loader import hold_reason_display
 from clinosim.modules._shared import DISCHARGE_RENAL_WITHHOLD_RULE
 from clinosim.modules.disease.protocol import load_disease_protocol
-from clinosim.modules.drug_safety.admission_holds import renal_medication_rules
 from clinosim.modules.renal import renal_antibiotic_dose
 from clinosim.modules.renal.renal_antibiotic_dose import RenalDoseContext, oral_withhold_reason
 from clinosim.simulator.discharge_rx import build_discharge_rx
@@ -197,9 +196,59 @@ def test_a_new_band_for_a_home_drug_is_a_data_change(patient_factory, home_cr, m
 
 
 def test_one_admission_renal_rule_per_drug() -> None:
-    """A drug has one admission renal rule: the clearance band of the renal
-    module (``oral_bands``) or the impairment action of ``drug_safety``
-    (``renal_medication_rules.yaml``), never both."""
-    banded = set(renal_antibiotic_dose._rules().oral_bands)
+    """A drug has one admission renal rule in a country: the clearance band of
+    the renal module (``oral_bands``) or the withhold limit of ``drug_safety``
+    (``renal_medication_rules.yaml``), never both (Issue #4432: a drug may be
+    banded in one country and withheld in the other, enoxaparin)."""
+    from clinosim.modules.drug_safety.admission_holds import renal_hold_limit
+
+    banded = renal_antibiotic_dose._rules().oral_bands
     assert banded, "the oral bands are loaded"
-    assert banded.isdisjoint(renal_medication_rules())
+    for drug, by_country in banded.items():
+        for country in by_country:
+            assert renal_hold_limit(drug, country) is None, f"{drug} {country}: a band and a withhold limit"
+    assert renal_hold_limit("enoxaparin", "JP") is not None
+    assert "US" in banded["enoxaparin"] and renal_hold_limit("enoxaparin", "US") is None
+
+
+# --- Issue #4432: US enoxaparin, the label's 30 mg once daily below 30 mL/min ---
+
+
+def _home_enoxaparin(patient_factory, dose: str = "40mg", frequency: str = "daily"):
+    patient = _patient_on_home_drug(patient_factory, "Enoxaparin", dose, frequency)
+    patient.current_medications[0].route = "SC"
+    return patient
+
+
+@pytest.mark.parametrize(
+    ("creatinine", "dose"),
+    [
+        (4.0, "30mg"),  # clearance 19.4: the Lovenox label's 30 mg once daily below 30 mL/min
+        (2.7, "30mg"),  # 28.8
+        (2.5, "40mg"),  # 31.1: no adjustment at 30 to < 50 mL/min
+        (1.0, "40mg"),
+    ],
+)
+def test_us_enoxaparin_is_dosed_down_below_30_not_held(patient_factory, home_cr, creatinine, dose) -> None:
+    home_cr["cr"] = creatinine
+    patient = _home_enoxaparin(patient_factory)
+    (order,) = _home_orders(patient, "us")
+    (item,) = [it for it in _discharge_items(patient, "us", creatinine) if it["drug_name"] == "Enoxaparin"]
+    assert f"{order.dose_quantity:g}{order.dose_unit}" == dose == item["dose"]
+    assert order.renal_dose_adjusted is (dose == "30mg")
+    assert not [e for e in patient.safety_skip_log if e.event_type == "hold" and e.candidate_drug == "Enoxaparin"]
+
+
+def test_us_enoxaparin_with_another_cadence_keeps_its_dose(patient_factory, home_cr) -> None:
+    """The 30 mg every 12 hours of the label's 2.2 (hip or knee replacement) is not Table 1's regimen."""
+    home_cr["cr"] = 4.0
+    (order,) = _home_orders(_home_enoxaparin(patient_factory, "30mg", "q12h"), "us")
+    assert (order.dose_quantity, order.renal_dose_adjusted) == (30.0, False)
+
+
+def test_jp_enoxaparin_is_still_withheld_below_30(patient_factory, home_cr) -> None:
+    """クレキサン: contraindicated below 30 mL/min (2.4), no dose band."""
+    home_cr["cr"] = 4.0
+    patient = _home_enoxaparin(patient_factory)
+    assert _home_orders(patient, "jp") == []
+    assert [e for e in patient.safety_skip_log if e.event_type == "hold" and e.candidate_drug == "Enoxaparin"]

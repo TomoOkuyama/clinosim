@@ -100,9 +100,12 @@ renal_drugs:
 #     014c6710-f2c4-fd1e-e063-6394a90ae525, effective 2024-06-21), 2.3 / 8.7:
 #     "a dosage adjustment is recommended" below a creatinine clearance of 30
 #     mL/min (Table 1: 30 mg once daily for prophylaxis, 1 mg/kg once daily for
-#     treatment). The label reduces, it does not withhold; a discharge item
-#     cannot carry that dose (no dose band of a subcutaneous drug), so the drug
-#     is held there rather than given at a dose the label rules out.
+#     treatment). The label reduces, it does not withhold, so the US has no
+#     limit here: the reduced dose is the US band of enoxaparin in
+#     renal/reference_data/renal_antibiotic_dosing.yaml `oral_bands` (Issue
+#     #4432; that table is read for an item of any route), which dose the
+#     admission order of a continued home enoxaparin, the discharge item and
+#     the visit that restarts a held one.
 #   enoxaparin JP: クレキサン皮下注キット2000IU (780069_3334406G1020_1_13, 2020年
 #     1月改訂 第1版), 2.4 禁忌 "重度の腎障害（クレアチニンクリアランス30mL/min
 #     未満）のある患者", 9.2.1 "投与しないこと".
@@ -126,7 +129,7 @@ withhold_max_crcl:
   naproxen: {US: 29}
   alendronate: {US: 34}
   perindopril: {US: 29}
-  enoxaparin: {US: 29, JP: 29}
+  enoxaparin: {JP: 29}
 
 # Issue #4394 / #4548: the drugs whose label contraindicates them, or does not
 # recommend them, in severe or advanced renal impairment without naming a

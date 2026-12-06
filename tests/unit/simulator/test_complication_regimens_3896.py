@@ -261,7 +261,7 @@ def _hold_marker(drug: str):
     )
 
 
-def _rx(patient, held=(), creatinine=None, extra=()):
+def _rx(patient, held=(), creatinine=None, extra=(), country="us"):
     import numpy as np
 
     from clinosim.modules.disease.protocol import load_disease_protocol
@@ -273,7 +273,7 @@ def _rx(patient, held=(), creatinine=None, extra=()):
     renal = (
         None
         if creatinine is None
-        else RenalDoseContext([OrderResult(result_datetime=ADMIT, lab_name="Creatinine", value=creatinine)], "us")
+        else RenalDoseContext([OrderResult(result_datetime=ADMIT, lab_name="Creatinine", value=creatinine)], country)
     )
 
     return build_discharge_rx(
@@ -284,7 +284,7 @@ def _rx(patient, held=(), creatinine=None, extra=()):
         ADMIT,
         np.random.default_rng(0),
         encounter_id="E1",
-        country_key="us",
+        country_key=country,
         renal=renal,
         complication_effects=ComplicationDischargeEffects(extra_specs=tuple(extra), held_anticoagulants=tuple(held)),
     )
@@ -310,8 +310,9 @@ def test_a_held_home_anticoagulant_is_resumed_at_discharge_and_the_item_says_so(
 
 
 def test_a_held_home_anticoagulant_that_a_discharge_rule_holds_is_stopped_and_logged() -> None:
-    patient = _home_patient("Enoxaparin")  # a renal-hold drug at a clearance below the label's 30 mL/min
-    rx = _rx(patient, held=["Enoxaparin"], creatinine=8.0)
+    # JP enoxaparin is contraindicated below 30 mL/min (the US label doses it down, Issue #4432)
+    patient = _home_patient("Enoxaparin")
+    rx = _rx(patient, held=["Enoxaparin"], creatinine=8.0, country="jp")
     assert not [i for i in rx.items if i["drug_name"] == "Enoxaparin"]
     log = [e for e in patient.safety_skip_log if e.candidate_drug == "Enoxaparin" and e.event_type == "hold"]
     assert len(log) == 1

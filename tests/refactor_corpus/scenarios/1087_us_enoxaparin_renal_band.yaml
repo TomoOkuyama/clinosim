@@ -1,0 +1,15 @@
+# The discharge prophylaxis enoxaparin of a US patient with severe renal
+# impairment is dosed by the Lovenox label's 30 mg once daily below a
+# creatinine clearance of 30 mL/min instead of being held (Issue #4432): women
+# aged 86 with stage 4 chronic kidney disease, admitted with a hip fracture.
+# The Japanese label contraindicates enoxaparin there, so Japan keeps the
+# withhold and is not part of this scenario. Seed 42.
+id: us_enoxaparin_renal_band
+countries: [US]
+disease: hip_fracture
+severity: moderate
+count: 6
+patient: {age: 86, sex: F, chronic_conditions: [N18.4]}
+expect:
+  all:
+    - renal.discharge_dose.adjusted

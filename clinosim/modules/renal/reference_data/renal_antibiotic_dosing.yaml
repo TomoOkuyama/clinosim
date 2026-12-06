@@ -352,7 +352,9 @@ drugs:
         - {max_crcl: 30, dose_factor: 0.25, interval_hours: 24}
         - {max_crcl: 59, dose_factor: 0.5, interval_hours: 12}
 
-# Issue #4176: oral discharge renal bands. The discharge prescription
+# Issue #4176: oral discharge renal bands (Issue #4432: and the subcutaneous
+# enoxaparin of the US, the one entry that is not oral; a band is read for an
+# item whatever its route). The discharge prescription
 # (simulator/discharge_rx.py `_dose_for_renal`) doses each item of a drug
 # listed here for the Cockcroft-Gault clearance at discharge, computed by
 # `creatinine_clearance` above (the latest creatinine resulted by the
@@ -497,6 +499,43 @@ oral_bands:
     #   15 mg once daily"; not applied, no protocol prescribes it for AF).
     US:
       vte_withhold_max_crcl: 14
+  enoxaparin:
+    # US: openFDA drug label Lovenox (Cardinal Health 107, LLC, set id
+    #   3d263380-4f44-4fd8-aa2a-e69702ab258f, effective 2026-04-27, read on
+    #   2026-12-07, https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=3d263380-4f44-4fd8-aa2a-e69702ab258f),
+    #   2.3 "Dose Reduction for Patients with Severe Renal Impairment": "The
+    #   recommended prophylaxis and treatment dosage regimens for patients with
+    #   severe renal impairment (creatinine clearance <30 mL/min) are described
+    #   in Table 1". Table 1 (creatinine clearance <30 mL/minute): "Prophylaxis
+    #   in abdominal surgery 30 mg administered subcutaneously once daily",
+    #   "Prophylaxis in hip or knee replacement surgery 30 mg administered
+    #   subcutaneously once daily", "Prophylaxis in medical patients during
+    #   acute illness 30 mg administered subcutaneously once daily" (the dose
+    #   of 2.2 is 40 mg once a day for abdominal surgery and medical patients,
+    #   and 40 mg once a day "may be considered for hip replacement surgery for
+    #   up to 3 weeks"); 8.7: "a dosage adjustment is recommended for
+    #   therapeutic and prophylactic dosage ranges. No dosage adjustment is
+    #   recommended in patients with creatinine clearance 30 to <50 mL/min and
+    #   creatinine clearance 50 to 80 mL/min". So a prophylaxis item of 40 mg
+    #   once daily is given as 30 mg once daily below a clearance of 30
+    #   (max_crcl 29, the rounded-clearance convention above), the dose of the
+    #   in-stay prophylaxis (prophylaxis/reference_data/prophylaxis_rules.yaml);
+    #   an item with another cadence keeps its dose (the 30 mg every 12 hours of
+    #   2.2 for hip or knee replacement surgery is not the table's regimen).
+    #   Not applied: the treatment rows of Table 1 ("1 mg/kg administered
+    #   subcutaneously once daily" for the treatment of deep vein thrombosis, of
+    #   unstable angina and of ST-segment elevation myocardial infarction): a
+    #   weight-based dose is not a band of this table, and no discharge item or
+    #   continued home medication of the simulator carries a treatment regimen
+    #   of enoxaparin.
+    # Not listed: JP enoxaparin. クレキサン皮下注キット2000IU (780069_3334406G1020_1_13,
+    #   2020年1月改訂 第1版), 2.4 禁忌 "重度の腎障害（クレアチニンクリアランス
+    #   30mL/min未満）のある患者" and 9.2.1 "投与しないこと": the withhold is the
+    #   limit of drug_safety/reference_data/renal_medication_rules.yaml
+    #   `withhold_max_crcl` (a drug has one admission renal rule per country).
+    US:
+      bands:
+        - {max_crcl: 29, dose_mg: 30, interval_hours: 24}
   warfarin:
     # JP: PMDA package insert ワーファリン錠0.5mg/1mg/5mg・顆粒0.2% (300119_3332001D1023_2_01,
     #   2026年4月改訂 第4版, https://www.pmda.go.jp/PmdaSearch/iyakuDetail/300119_3332001D1023_2_01),

@@ -148,7 +148,9 @@ class RenalAntibioticDosing(BaseModel):
     cockcroft_gault: _CockcroftGault
     drugs: dict[str, dict[str, _CountryRule]] = Field(min_length=1)
     # Issue #4176: the oral bands of discharge prescription items, in the
-    # schema of the antibiotic bands; each band states ``dose_mg``.
+    # schema of the antibiotic bands; each band states ``dose_mg``. Issue
+    # #4432: a band is read for an item of its drug whatever its route (the US
+    # subcutaneous enoxaparin is one).
     oral_bands: dict[str, dict[str, _CountryRule]] = Field(default_factory=dict)
     # Issue #4319: the reason logged when the admission order of a home drug
     # is withheld by its oral band (display: ``medication_hold_reasons.yaml``).
