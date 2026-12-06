@@ -1,6 +1,6 @@
 """Counter and baseline for the code-data separation ratchet (Issue #3137).
 
-Used by ``tests/unit/test_code_data_separation_3137.py``. Counts, per Python
+Used by ``tests/unit/repo/test_code_data_separation_3137.py``. Counts, per Python
 file under ``clinosim/``, with the AST (not a text search):
 
 * ``country_branches`` — calls to :data:`COUNTRY_PREDICATES` and comparisons

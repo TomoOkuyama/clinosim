@@ -21,7 +21,7 @@ import yaml
 
 pytestmark = pytest.mark.unit
 
-_MODULES = Path(__file__).resolve().parents[2] / "clinosim" / "modules"
+_MODULES = Path(__file__).resolve().parents[3] / "clinosim" / "modules"
 _YAML_DIRS = (
     _MODULES / "disease" / "reference_data",
     _MODULES / "encounter" / "reference_data",

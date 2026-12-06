@@ -487,6 +487,6 @@ def test_the_printing_command_reports_the_current_totals() -> None:
         capture_output=True,
         text=True,
         check=True,
-        cwd=Path(__file__).resolve().parents[2],
+        cwd=Path(__file__).resolve().parents[3],
     ).stdout
     assert out.splitlines()[0] == json.dumps(mb.totals(mb.current_scan()))

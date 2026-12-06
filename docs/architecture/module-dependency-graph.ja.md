@@ -104,7 +104,7 @@ flowchart TD
 
 実際の import グラフは 6 つの規則で保たれる。規則と例外は
 [実装ルール §2.1](../design-guides/implementation-rules.ja.md#21-モジュール境界)
-に記し、`tests/unit/test_module_boundaries.py` が数える:
+に記し、`tests/unit/repo/test_module_boundaries.py` が数える:
 
 1. 基盤パッケージ (`datafiles`、`determinism`、`seeding`、`age_bands`、
    `timeutil`、`reference_data`、`log`、`countries/__init__`、`country_profile`、
