@@ -14,7 +14,7 @@ from tests.unit.docs.spec_documents import read_document
 
 pytestmark = pytest.mark.unit
 
-_ROOT = Path(__file__).resolve().parents[2]
+_ROOT = Path(__file__).resolve().parents[3]
 _SPEC = _ROOT / "docs" / "design-guides" / "code-mapping-and-localization-spec.md"
 
 # Every resolver the spec's section 4 promises, as module → names.

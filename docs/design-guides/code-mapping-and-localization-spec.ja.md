@@ -447,7 +447,7 @@ Guard: `tests/unit/output/test_encounter_type_3657.py`。`tests/unit/modules/ped
 
 | ルール | テスト |
 |---|---|
-| ここに書いた関数とファイルが実在し、逸脱は Issue を指す | `tests/unit/test_code_mapping_spec_2342.py` |
+| ここに書いた関数とファイルが実在し、逸脱は Issue を指す | `tests/unit/docs/test_code_mapping_spec_2342.py` |
 | URI とコードデータは `clinosim.codes` 経由のみ | `tests/unit/codes/test_codes_lint_guard_2266.py`、`tests/unit/test_system_uri_coverage.py`、`tests/unit/test_hl7_uri_registry_2349.py`、`tests/unit/test_registry_uris_2265.py` |
 | 正規 URI がプロファイルの fixedUri と一致 | `tests/unit/test_registry_uri_pin.py` |
 | レジストリの表示名が権威と一致 | `tests/unit/codes/test_display_matches_authoritative.py` |

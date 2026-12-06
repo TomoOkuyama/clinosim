@@ -18,7 +18,7 @@ from tests.unit.docs.spec_documents import read_document
 
 pytestmark = pytest.mark.unit
 
-_ROOT = Path(__file__).resolve().parents[2]
+_ROOT = Path(__file__).resolve().parents[3]
 _CATALOGS = (
     _ROOT / "docs/design-guides/shared-helpers-catalog.md",
     _ROOT / "docs/design-guides/shared-helpers-catalog.ja.md",

@@ -18,7 +18,7 @@ In the order the example stopped.
 | 4 | `clinosim/modules/population/reference_data/anthropometric_reference.yaml`, `pediatric_growth` | A block `XX:` of height, weight and head circumference per age and sex | `pediatric_growth countries must be the supported countries ['JP', 'US', 'XX'], got ['JP', 'US']` at load |
 | 5 | `clinosim/modules/encounter/reference_data/minor_burn.yaml` and `minor_laceration.yaml`, `diagnosis_variants[].codes` | A `xx:` code in each variant | `ValueError: Invalid encounter condition YAML: minor_burn.yaml` |
 | 6 | The code files and mappings of your country (`clinosim/codes/data/`, `code_mapping_*.yaml`) | Registered codes with their authoritative snapshots | `tests/unit/test_diagnosis_code_coverage.py`; see [add a drug](drug.md), [add a lab](lab.md) |
-| 7 | `tests/unit/test_configuration_spec_guards.py::test_unvalidated_locale_yamls_list_only_shrinks` and its list `tests/unit/unvalidated_locale_yamls.txt` | Every YAML of the new folder either has a model or is listed there (the list is meant to shrink, so prefer a model) | The test names every file of the folder without a model |
+| 7 | `tests/unit/docs/test_configuration_spec_guards.py::test_unvalidated_locale_yamls_list_only_shrinks` and its list `tests/unit/unvalidated_locale_yamls.txt` | Every YAML of the new folder either has a model or is listed there (the list is meant to shrink, so prefer a model) | The test names every file of the folder without a model |
 | 8 | `tests/unit/modules/disease/test_disease_entry_completeness.py` (`_DISEASE_TABLES`) | The country's `disease_incidence`, `seasonal_modifiers` and `disease_risk_multipliers` of `demographics.yaml`, declared as the `us` and `jp` ones are, with the diseases the country has no value for in the allow-list and the reason | `test_every_per_disease_table_is_declared`: "a YAML mapping keyed by disease ids is not declared in _DISEASE_TABLES: [('clinosim/locale/<cc>/demographics.yaml', ('disease_incidence',)), ...]" |
 | 9 | `tests/unit/test_country_profile_3140.py::test_supported_countries_are_the_profile_directories` | The new code in the pinned tuple `('JP', 'US')` | `assert ('JP', 'US', 'XX') == ('JP', 'US')` |
 | 10 | A named implementation or a FHIR profile clinosim does not know | A core edit (`IMPLEMENTATION_MODULES`, `FHIR_PROFILES`, `clinosim/country_profile.py`) | Not exercised |
@@ -35,7 +35,7 @@ After rows 1, 3, 4 and 5 `clinosim simulate --country XX --population 5 --seed 4
 
 ```bash
 clinosim simulate --country XX --population 5 --seed 42 --format fhir-r4 --output <dir>
-pytest tests/unit/test_add_your_country_scaffold.py tests/unit/locale tests/unit/test_diagnosis_code_coverage.py
+pytest tests/unit/docs/test_add_your_country_scaffold.py tests/unit/locale tests/unit/test_diagnosis_code_coverage.py
 ```
 
 ## Sources the entry must cite

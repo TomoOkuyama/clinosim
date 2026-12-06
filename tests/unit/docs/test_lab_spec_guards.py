@@ -10,7 +10,7 @@ import pytest
 
 pytestmark = pytest.mark.unit
 
-_PKG = Path(__file__).resolve().parents[2] / "clinosim"
+_PKG = Path(__file__).resolve().parents[3] / "clinosim"
 # The shared function itself, and the physiology engine that defines it.
 _ALLOWED = {"modules/observation/true_labs.py", "modules/physiology/engine.py"}
 

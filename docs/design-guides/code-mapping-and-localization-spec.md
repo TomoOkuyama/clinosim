@@ -448,7 +448,7 @@ These rules are common to every resolver in §4, in both layers.
 
 | Rule | Test |
 |---|---|
-| Functions and files named here exist; deviations name an issue | `tests/unit/test_code_mapping_spec_2342.py` |
+| Functions and files named here exist; deviations name an issue | `tests/unit/docs/test_code_mapping_spec_2342.py` |
 | URIs and code data only through `clinosim.codes` | `tests/unit/codes/test_codes_lint_guard_2266.py`, `tests/unit/test_system_uri_coverage.py`, `tests/unit/test_hl7_uri_registry_2349.py`, `tests/unit/test_registry_uris_2265.py` |
 | Canonical URIs match the profiles' fixedUri | `tests/unit/test_registry_uri_pin.py` |
 | Registry displays match the authority | `tests/unit/codes/test_display_matches_authoritative.py` |

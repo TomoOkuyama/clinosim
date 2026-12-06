@@ -13,7 +13,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-MODULES_DIR = Path(__file__).resolve().parents[2] / "clinosim" / "modules"
+MODULES_DIR = Path(__file__).resolve().parents[3] / "clinosim" / "modules"
 
 # Intentional non-modules living alongside real ones (build cache, shared
 # helper file, etc.). Anything NOT in this set that lacks a README fails
