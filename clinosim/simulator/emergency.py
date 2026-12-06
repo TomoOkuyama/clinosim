@@ -71,6 +71,7 @@ from clinosim.simulator._ed_thresholds import (
 )
 from clinosim.simulator.encounter_setup import attach_orders, encounter_diagnosis, finalize_encounter
 from clinosim.types.clinical import ConditionEvent, PhysiologicalState
+from clinosim.types.config import SimulatorConfig
 from clinosim.types.encounter import (
     ED_DEPARTMENT_ID,
     ED_WARD_ID,
@@ -545,7 +546,7 @@ def _simulate_ed_visit(
     roster: StaffRoster,
     rng: np.random.Generator,
     country: str,
-    config: object | None = None,
+    config: SimulatorConfig | None = None,
     force_severity: str | None = None,
     allowed_severities: tuple[str, ...] | None = None,
 ) -> CIFPatientRecord:
@@ -876,7 +877,7 @@ def _simulate_ed_visit(
                 POST_ENCOUNTER,
                 EnricherContext(
                     config=config,
-                    master_seed=config.random_seed,  # type: ignore[attr-defined]
+                    master_seed=config.random_seed,
                     records=[record],
                     roster=roster,
                 ),
