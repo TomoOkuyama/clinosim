@@ -50,6 +50,7 @@ from clinosim.simulator.encounter_setup import attach_orders, encounter_diagnosi
 from clinosim.simulator.hospital_ops import perinatal_ward, resolve_department
 from clinosim.simulator.medication_pipeline import allergy_blocked
 from clinosim.types.clinical import ConditionEvent
+from clinosim.types.config import SimulatorConfig
 from clinosim.types.encounter import EncounterStatus, EncounterType, OrderType
 from clinosim.types.output import CIFPatientRecord
 from clinosim.types.patient import ChronicCondition, PatientProfile
@@ -668,7 +669,7 @@ def simulate_delivery_encounter(
     roster: StaffRoster,
     rng: np.random.Generator,
     country: str,
-    config: object | None = None,
+    config: SimulatorConfig | None = None,
     hospital_ops: dict | None = None,
     # Issue #1564 Phase 1: when provided, the freshly-built newborn
     # ``PatientProfile`` is also promoted to a long-lived ``PersonRecord``
@@ -1356,10 +1357,9 @@ def simulate_delivery_encounter(
         from clinosim.simulator.enrichers import POST_ENCOUNTER, run_stage
         from clinosim.types.enricher import EnricherContext
 
-        # `config` is annotated `object | None` (kept for enricher-hook
-        # parity), narrow to SimulatorConfig locally so mypy resolves
-        # `config.random_seed`. Runtime callers always pass the concrete
-        # SimulatorConfig instance via `simulator/engine.py::simulate`.
+        # Runtime callers always pass the concrete SimulatorConfig instance via
+        # `simulator/engine.py::simulate`; unit tests may pass a stand-in, hence
+        # the `getattr` for the seed.
         _seed = int(getattr(config, "random_seed", 0))
         for _rec in records:
             count("enricher.context.post_encounter.perinatal")
