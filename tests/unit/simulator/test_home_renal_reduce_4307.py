@@ -36,7 +36,7 @@ def _home_orders(patient, *, renal_function: float, reserve: float):
 @pytest.mark.parametrize("home", ["Enalapril 5mg", "Candesartan 8mg"])
 def test_reduce_drug_order_states_the_home_dose_it_carries(patient_factory, home, reserve):
     drug, dose = home.split()
-    assert renal_medication_rules()[drug.lower()] == "reduce"
+    assert drug.lower() not in renal_medication_rules()  # Issue #4431: not on the renal list
     p = patient_factory(chronic_icds=["N18.4"])
     p.current_medications = [HomeMedication(drug_name=drug, dose=dose, route="PO", frequency="daily")]
     (order,) = [o for o in _home_orders(p, renal_function=0.2, reserve=reserve) if drug in o.display_name]
