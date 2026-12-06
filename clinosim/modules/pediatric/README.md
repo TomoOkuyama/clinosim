@@ -167,7 +167,7 @@ treats pediatric events like any other calendar event.
 ## Testing
 
 ```bash
-pytest tests/unit/test_pediatric_calendar.py -q
+pytest tests/unit/modules/pediatric/test_pediatric_calendar.py -q
 ```
 
 Covers: loader schema validation (empty schedule round-trips,

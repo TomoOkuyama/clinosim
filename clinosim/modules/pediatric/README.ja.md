@@ -162,7 +162,7 @@ pediatric event を他の calendar event と同等に扱う。
 ## テスト
 
 ```bash
-pytest tests/unit/test_pediatric_calendar.py -q
+pytest tests/unit/modules/pediatric/test_pediatric_calendar.py -q
 ```
 
 カバー範囲: loader の schema validation (空 schedule の round-trip、
