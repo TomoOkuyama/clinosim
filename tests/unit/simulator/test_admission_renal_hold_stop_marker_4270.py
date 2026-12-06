@@ -5,7 +5,7 @@ event, as a disease-protocol admission hold is.
 the kidneys in two places besides the protocol's ``medication_holds``: the
 renal drug list (``drug_safety.renal_list_hold``: an NSAID, metformin,
 alendronate) and the oral renal band of the drug's label
-(``renal_antibiotic_dosing.yaml`` ``discharge_oral``: the Japanese warfarin,
+(``renal_antibiotic_dosing.yaml`` ``oral_bands``: the Japanese warfarin,
 apixaban and edoxaban withholds below 15 mL/min). Both logged the hold but
 wrote no stop marker, so the in-effect medication list kept a withheld home
 warfarin at full effect for the whole stay (a therapeutic INR for weeks with

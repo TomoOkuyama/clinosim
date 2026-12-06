@@ -74,10 +74,10 @@ from clinosim.modules.renal.renal_antibiotic_dose import (
     estimated_gfr_of_creatinine,   # (patient, at, creatinine, country) -> mL/min/1.73 m2 or None — the country equation at the age in completed years (Issue #4548)
     keeps_first_dose,              # (order, country) -> bool — the label fixes the first dose apart from the band
     apply_renal_dose,              # (order, patient, admission_time, at, context) -> None — rewrites the order in place
-    DischargeRenalDose,            # (withhold, dose, adjusted) — the renal decision on a discharge item (Issue #4176)
-    has_discharge_band,            # (drug_id, country) -> bool — the drug has an oral discharge band
+    OralBandDecision,            # (withhold, dose, adjusted) — the renal decision on a discharge item (Issue #4176)
+    has_oral_band,            # (drug_id, country) -> bool — the drug has an oral discharge band
     has_renal_review_rule,         # (order, country) -> bool — the daily renal review reads the order: an antibiotic rule, or an oral order of a drug with an oral band (Issue #4422)
-    discharge_renal_dose,          # (drug_id, country, dose, per_day, crcl, *, vte=False) -> DischargeRenalDose or None
+    oral_band_decision,          # (drug_id, country, dose, per_day, crcl, *, vte=False) -> OralBandDecision or None
     treats_venous_thromboembolism, # (patient, disease_id="") -> bool — the anticoagulant treats venous thromboembolism, so vte_withhold_max_crcl applies (Issue #4285)
     OralRenalDose,                 # (decision, crcl) — the oral band decision on a home drug's admission order (Issue #4319)
     oral_renal_dose_at_placement,  # (drug_id, dose, per_day, patient, encounter_id, admission_time, first_dose_at, context, disease_id="") -> OralRenalDose or None — the discharge item's band, decided when the order is placed
@@ -170,7 +170,7 @@ Pydantic model.
   bands (dose factor, absolute daily dose or dose in mg per administration, and
   interval) of the labels that were read (Issues #3638, #3961, #3971); a
   further column of the same table for another written dose is a `columns`
-  entry (Issue #4063); `discharge_oral` holds the oral bands of discharge
+  entry (Issue #4063); `oral_bands` holds the oral bands of discharge
   prescription items in the same schema, with `withhold_max_crcl` for the
   clearance at which the label rules the drug out (Issue #4176).
 - [`reference_data/aki_response.yaml`](reference_data/aki_response.yaml) — the
@@ -209,7 +209,7 @@ registered with `register_builtin_enrichers`.
 |---|---|---|
 | Inpatient daily loop | [`clinosim/simulator/daily_loop.py`](../../simulator/daily_loop.py) | `aki_course` after the day's results, the dialysis session and its wearing off, the discharge gate and extension, `creatinine_clearance` for the anticoagulant a complication starts. |
 | MAR generator | [`clinosim/modules/order/mar.py`](../order/mar.py) | The AKI and lactate holds of scheduled doses (the renal dose is decided at placement, Issue #4179). |
-| Discharge prescription | [`clinosim/simulator/discharge_rx.py`](../../simulator/discharge_rx.py) | Drugs held at discharge while AKI is active or lactate is high; `creatinine_clearance` at discharge and `discharge_renal_dose` for the items of a drug with an oral discharge band (Issue #4176). |
+| Discharge prescription | [`clinosim/simulator/discharge_rx.py`](../../simulator/discharge_rx.py) | Drugs held at discharge while AKI is active or lactate is high; `creatinine_clearance` at discharge and `oral_band_decision` for the items of a drug with an oral discharge band (Issue #4176). |
 | Unknown-condition path | [`clinosim/simulator/unknown_condition.py`](../../simulator/unknown_condition.py) | Builds a `RenalDoseContext` (with the home creatinine) to decide its supportive orders at placement (Issue #4179). |
 | Antibiotic enricher (hospital-acquired infections) | [`clinosim/modules/antibiotic/enricher.py`](../antibiotic/enricher.py) | `apply_renal_dose` and `keeps_first_dose` when an empirical or narrowed HAI order is written (Issue #4019). |
 | VTE prophylaxis | [`clinosim/modules/prophylaxis/engine.py`](../prophylaxis/engine.py) | `cockcroft_gault` (unguarded) for the enoxaparin renal dose (Issue #4136); `creatinine_series` and `dose_periods` for its dose tiers (Issue #4200). |

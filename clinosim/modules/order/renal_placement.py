@@ -104,7 +104,7 @@ def decide_home_medication_renal_dose(
     """The renal decision on the admission order of a continued home drug
     ``drug_id`` written as ``dose`` (its text, the frequency in it or in
     ``frequency``) and placed at ``ordered_at`` (Issue #4319): the oral band of
-    the drug (``renal_antibiotic_dosing.yaml`` ``discharge_oral``, the rule its
+    the drug (``renal_antibiotic_dosing.yaml`` ``oral_bands``, the rule its
     discharge item reads) for the clearance at its first dose, from the
     creatinine resulted by then, else the patient's home creatinine
     (``renal.renal_antibiotic_dose.oral_renal_dose_at_placement``). The

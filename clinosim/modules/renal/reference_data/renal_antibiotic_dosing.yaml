@@ -388,7 +388,7 @@ oral_withhold_reason: "Creatinine clearance outside the label's use: drug withhe
 venous_thromboembolism:
   disease_ids: [pulmonary_embolism, deep_vein_thrombosis]
   icd_prefixes: [I26, I80.1, I80.2, I82]
-discharge_oral:
+oral_bands:
   edoxaban:
     # US: openFDA drug label SAVAYSA (set id
     #   e77d3400-56ad-11e3-949a-0800200c9a66, effective 2025-07-10,

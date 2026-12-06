@@ -2,7 +2,7 @@
 oral renal band its discharge item reads.
 
 The discharge prescription doses an item of a drug listed under
-``discharge_oral`` of ``renal_antibiotic_dosing.yaml`` (edoxaban US and JP,
+``oral_bands`` of ``renal_antibiotic_dosing.yaml`` (edoxaban US and JP,
 acamprosate US, the Japanese apixaban and warfarin withholds) for the
 creatinine clearance, but the in-hospital order of the same home drug had no
 renal dose step: one stay ordered the home dose in hospital and the band's dose
@@ -170,12 +170,12 @@ def test_a_band_of_another_country_does_not_apply(patient_factory, home_cr) -> N
 
 def test_a_new_band_for_a_home_drug_is_a_data_change(patient_factory, home_cr, monkeypatch, tmp_path: Path) -> None:
     """The contributor scenario "add a renal rule": an entry under
-    ``discharge_oral`` (here a temporary amlodipine band, not a real label
+    ``oral_bands`` (here a temporary amlodipine band, not a real label
     rule) doses the admission order and the discharge item of the home drug,
     with no code change."""
     real = Path(renal_antibiotic_dose._REF)
     text = real.read_text(encoding="utf-8")
-    assert text.rstrip().splitlines()[-1].startswith("      "), "discharge_oral is the last block of the file"
+    assert text.rstrip().splitlines()[-1].startswith("      "), "oral_bands is the last block of the file"
     temporary = tmp_path / real.name
     temporary.write_text(
         text.rstrip("\n")
@@ -198,8 +198,8 @@ def test_a_new_band_for_a_home_drug_is_a_data_change(patient_factory, home_cr, m
 
 def test_one_admission_renal_rule_per_drug() -> None:
     """A drug has one admission renal rule: the clearance band of the renal
-    module (``discharge_oral``) or the impairment action of ``drug_safety``
+    module (``oral_bands``) or the impairment action of ``drug_safety``
     (``renal_medication_rules.yaml``), never both."""
-    banded = set(renal_antibiotic_dose._rules().discharge_oral)
+    banded = set(renal_antibiotic_dose._rules().oral_bands)
     assert banded, "the oral bands are loaded"
     assert banded.isdisjoint(renal_medication_rules())

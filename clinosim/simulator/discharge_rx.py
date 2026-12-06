@@ -1049,8 +1049,8 @@ def _dose_for_renal(state: _DischargeDraft, discharge_time: datetime) -> None:
     from clinosim.modules.order.engine import parse_dose_string
     from clinosim.modules.renal.renal_antibiotic_dose import (
         creatinine_clearance,
-        discharge_renal_dose,
-        has_discharge_band,
+        has_oral_band,
+        oral_band_decision,
         treats_venous_thromboembolism,
     )
 
@@ -1058,9 +1058,7 @@ def _dose_for_renal(state: _DischargeDraft, discharge_time: datetime) -> None:
     if renal is None:
         return
     banded = [
-        it
-        for it in state.items
-        if has_discharge_band(str(it.get("drug_id") or _dedup_key(it["drug_name"])), renal.country)
+        it for it in state.items if has_oral_band(str(it.get("drug_id") or _dedup_key(it["drug_name"])), renal.country)
     ]
     if not banded:
         return
@@ -1072,7 +1070,7 @@ def _dose_for_renal(state: _DischargeDraft, discharge_time: datetime) -> None:
         drug_id = str(item.get("drug_id") or _dedup_key(item["drug_name"]))
         dose = str(item.get("dose") or "")
         per_day = parse_dose_string(f"{dose} {item.get('frequency') or ''}".strip()).get("frequency_per_day")
-        decision = discharge_renal_dose(drug_id, renal.country, dose, per_day, crcl, vte=vte)
+        decision = oral_band_decision(drug_id, renal.country, dose, per_day, crcl, vte=vte)
         if decision is None:
             continue
         count("renal.discharge_dose.clearance_recorded")
@@ -1242,7 +1240,7 @@ def build_discharge_rx(
     ``renal`` (Issue #4176): the stay's results and the country, the input of
     the creatinine clearance at discharge by which the items of a drug with an
     oral discharge band (``renal/reference_data/renal_antibiotic_dosing.yaml``
-    ``discharge_oral``) are dosed or withheld; ``None`` leaves every item as
+    ``oral_bands``) are dosed or withheld; ``None`` leaves every item as
     written.
 
     ``course_days_left`` (Issue #4113): by drug id, the days left of an oral course begun in hospital

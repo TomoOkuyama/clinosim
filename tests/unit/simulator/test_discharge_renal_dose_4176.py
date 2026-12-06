@@ -2,7 +2,7 @@
 
 ``build_discharge_rx`` receives the stay's results (``renal``, a
 ``RenalDoseContext``) and doses each item of a drug with an oral discharge band
-(``renal_antibiotic_dosing.yaml`` ``discharge_oral``) for the Cockcroft-Gault
+(``renal_antibiotic_dosing.yaml`` ``oral_bands``) for the Cockcroft-Gault
 clearance at discharge, computed by the same function as the inpatient
 antibiotic dose (``creatinine_clearance``: the latest creatinine resulted by
 then, the age at admission, the weight charted on the encounter). An item of a

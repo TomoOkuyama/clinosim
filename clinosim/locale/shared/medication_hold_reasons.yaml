@@ -39,7 +39,7 @@ reasons:
     ja: "入院時の腎機能障害 (腎毒性または腎排泄性の薬剤)"
   # Issue #4319: a home drug not ordered at admission because the creatinine
   # clearance is at or below the withhold limit of its oral band
-  # (modules/renal/reference_data/renal_antibiotic_dosing.yaml `discharge_oral`).
+  # (modules/renal/reference_data/renal_antibiotic_dosing.yaml `oral_bands`).
   "Creatinine clearance outside the label's use: drug withheld":
     en: "creatinine clearance outside the label's use"
     ja: "クレアチニンクリアランスが添付文書上の投与対象外"

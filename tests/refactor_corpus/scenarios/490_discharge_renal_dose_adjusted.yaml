@@ -2,7 +2,7 @@
 # fibrillation and chronic kidney disease are discharged on edoxaban; one
 # above 60 kg whose creatinine clearance at discharge is 15 to 50 mL/min
 # gets 30 mg instead of the protocol's 60 mg (renal_antibiotic_dosing.yaml
-# discharge_oral). Three patients so that one is above the weight limit of the
+# oral_bands). Three patients so that one is above the weight limit of the
 # weight reduction (seed 42).
 id: discharge_renal_dose_adjusted
 countries: [JP]

@@ -265,7 +265,7 @@ drugs:
   # (Issue #4285): the PMDA inserts contraindicate edoxaban and apixaban there
   # (2.4 of each) and warfarin in severe renal impairment (ワーファリン錠 2.3 /
   # 9.2.1 "重篤な腎障害"), so the discharge renal rule
-  # (renal/reference_data/renal_antibiotic_dosing.yaml discharge_oral) leaves
+  # (renal/reference_data/renal_antibiotic_dosing.yaml oral_bands) leaves
   # each off with a documented hold; no other anticoagulant is substituted.
   # In the US the 2023 ACC/AHA/ACCP/HRS AF guideline 6.8.4 (2b) keeps warfarin
   # or apixaban below 15 mL/min. The 0.8/0.2

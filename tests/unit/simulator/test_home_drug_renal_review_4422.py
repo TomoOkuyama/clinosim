@@ -1,7 +1,7 @@
 """Issue #4422: the oral renal band of a continued home drug is reviewed in the
 stay by the daily renal review of Issue #4316.
 
-The admission order of a home drug with an oral band (``discharge_oral`` of
+The admission order of a home drug with an oral band (``oral_bands`` of
 ``renal_antibiotic_dosing.yaml``) is decided when it is placed, from the
 patient's usual creatinine (Issue #4319). A creatinine of the stay that puts
 the clearance where the label rules the drug out now stops the running order

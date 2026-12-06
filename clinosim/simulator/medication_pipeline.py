@@ -205,7 +205,7 @@ def _generate_home_medication_orders(
     weight of the encounter (``country_key``) and the patient's usual
     creatinine (the order is written before any result of the stay), and its
     intent names that dose and the home dose. Issue #4319: a home drug with an
-    oral renal band (``discharge_oral``, the rule of its discharge item) is
+    oral renal band (``oral_bands``, the rule of its discharge item) is
     then ordered at the band's dose for the clearance of the usual creatinine,
     or withheld (logged) where the label rules it out.
 
@@ -265,7 +265,7 @@ def _generate_home_medication_orders(
     from clinosim.modules.order.renal_placement import decide_home_medication_renal_dose
     from clinosim.modules.renal.renal_antibiotic_dose import (
         RenalDoseContext,
-        has_discharge_band,
+        has_oral_band,
         oral_withhold_reason,
         written_renal_regimen,
     )
@@ -398,7 +398,7 @@ def _generate_home_medication_orders(
             )
 
         # 4. Issue #4319: the oral renal band of the drug, the rule its
-        # discharge item reads (`renal_antibiotic_dosing.yaml` `discharge_oral`),
+        # discharge item reads (`renal_antibiotic_dosing.yaml` `oral_bands`),
         # decided at placement from the usual creatinine. A band below the
         # dose orders the band's dose; a clearance the label rules out
         # withholds the drug, logged like a renal admission hold.
@@ -414,7 +414,7 @@ def _generate_home_medication_orders(
                 RenalDoseContext([], country_key, _home_creatinine()),
                 disease_id,
             )
-            if has_discharge_band(med_key, country_key)
+            if has_oral_band(med_key, country_key)
             else None
         )
         if renal is not None and renal.decision.withhold:
