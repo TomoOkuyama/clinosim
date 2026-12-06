@@ -195,6 +195,7 @@ def chemo_cycle(
                     procedure_code_us=_chemo_code_us,
                     start_datetime=_chemo_start,
                     end_datetime=_chemo_start + timedelta(minutes=_chemo_dur_min),
+                    duration_minutes=_chemo_dur_min,
                     primary_surgeon_id=encounter.attending_physician_id,
                     anesthesia_type=str(_chemo_proc.get("anesthesia") or ""),
                 )
@@ -308,6 +309,7 @@ def chemo_cycle(
         # clinic (the visit then lasts until it ends, ``extend_visit_to_procedures``).
         for _proc in procedures_list:
             _proc.end_datetime = _schedule.procedure_end(_proc.end_datetime)
+            _proc.sync_duration()  # Issue #4438: the duration is the length of the period
 
     return procedures_list, orders, chemo_mars
 
@@ -336,6 +338,7 @@ def radiation_therapy(
             count("outpatient.radiation_therapy.given")
             _rt_code = radiation_therapy_code(country)
             _rt_start = visit_date + timedelta(minutes=OUTPATIENT_LAB_ORDER_OFFSET_MIN)
+            _rt_minutes = int(_rt_cfg.get("duration_minutes", 20))
             procedures_list.append(
                 ProcedureRecord(
                     procedure_id=f"PROC-{patient.patient_id}-RT-{encounter.encounter_id[:8]}",
@@ -346,7 +349,8 @@ def radiation_therapy(
                     procedure_code_jp=str(_rt_cfg.get("jp_code") or ""),
                     procedure_code_us=str(_rt_cfg.get("us_code") or ""),
                     start_datetime=_rt_start,
-                    end_datetime=_rt_start + timedelta(minutes=int(_rt_cfg.get("duration_minutes", 20))),
+                    end_datetime=_rt_start + timedelta(minutes=_rt_minutes),
+                    duration_minutes=_rt_minutes,
                     primary_surgeon_id=encounter.attending_physician_id,
                     anesthesia_type=str(_rt_cfg.get("anesthesia") or ""),
                 )

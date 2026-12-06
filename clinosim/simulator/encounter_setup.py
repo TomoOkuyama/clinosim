@@ -88,7 +88,7 @@ def fit_procedures_in_stay(procedures: Iterable[ProcedureRecord], start: datetim
             p.start_datetime, p.end_datetime = start, start + length
         if end is not None and p.end_datetime > end:
             p.start_datetime, p.end_datetime = max(start, end - length), end
-            p.duration_minutes = int((p.end_datetime - p.start_datetime).total_seconds() // 60)
+            p.sync_duration()
 
 
 def fit_rehab_sessions_in_stay(
@@ -137,7 +137,7 @@ def cut_open_stay_at_snapshot(
             continue
         if p.end_datetime > snapshot_dt:
             p.end_datetime = snapshot_dt
-            p.duration_minutes = int((snapshot_dt - p.start_datetime).total_seconds() // 60)
+            p.sync_duration()
         kept_procedures.append(p)
     return (
         kept_procedures,

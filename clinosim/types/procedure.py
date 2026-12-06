@@ -95,6 +95,12 @@ class ProcedureRecord:
     complication_codes: list[str] = field(default_factory=list)  # SNOMED complication codes
     location_id: str = ""  # FHIR Location id (e.g. "loc-or-1" for operating rooms)
 
+    def sync_duration(self) -> None:
+        """State ``duration_minutes`` as the length of the period
+        (``end_datetime - start_datetime``, whole minutes). Every writer that
+        sets or moves an end calls it, so the two never disagree (Issue #4438)."""
+        self.duration_minutes = int((self.end_datetime - self.start_datetime).total_seconds() // 60)
+
 
 @dataclass
 class RehabSession:
