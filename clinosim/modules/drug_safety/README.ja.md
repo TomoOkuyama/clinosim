@@ -443,10 +443,10 @@ clinosim/modules/drug_safety/
 - `tests/integration/test_llm_prompt_seed_bundle.py` — Layer 3 prompt
   version + rule + `_build_extra_context` (13 tests)。
 - 疾患状態 / 年齢性別 gate と caller 配線:
-  `tests/unit/test_drug_safety_disease_state_1350.py`,
+  `tests/unit/modules/drug_safety/test_drug_safety_disease_state_1350.py`,
   `tests/unit/drug_safety/test_metformin_ckd_contraindication_1769.py`,
   `tests/unit/modules/drug_safety/test_demographic_gate.py`,
-  `tests/unit/test_ed_order_drug_safety_1347.py`,
+  `tests/unit/modules/drug_safety/test_ed_order_drug_safety_1347.py`,
   `tests/unit/test_discharge_rx_drug_safety_1334.py`。
 - アレルギー gate: `tests/unit/modules/drug_safety/test_allergy_gate_2924.py`
   (rule、NKA / 無関係アレルギー、order / ED / 退院処方 / activator 配線、
@@ -458,8 +458,8 @@ clinosim/modules/drug_safety/
 - 入院時の腎機能による保留とバイタルによる保留:
   `tests/unit/modules/drug_safety/test_hold_sources_owned_4207.py` (腎の YAML と
   読み込み関数が本モジュールのもので、シミュレータは定義しない)、
-  `tests/unit/test_hold_rules_one_source_2296.py`、
-  `tests/unit/test_has_drug_logic_2377.py`。2 ループの guard は、両ループが
+  `tests/unit/modules/drug_safety/test_hold_rules_one_source_2296.py`、
+  `tests/unit/modules/drug_safety/test_has_drug_logic_2377.py`。2 ループの guard は、両ループが
   `apply_vital_holds` を `vital_holds` から import することも確認する。
 - コアのゲート箇所の active 薬一覧:
   `tests/unit/simulator/test_core_active_medications_4181.py` (日ループ、入院時

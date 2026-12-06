@@ -475,10 +475,10 @@ clinosim/modules/drug_safety/
 - `tests/integration/test_llm_prompt_seed_bundle.py` — Layer 3 prompt
   version + rule + `_build_extra_context` (13 tests).
 - Disease-state / demographic gates and caller wiring:
-  `tests/unit/test_drug_safety_disease_state_1350.py`,
+  `tests/unit/modules/drug_safety/test_drug_safety_disease_state_1350.py`,
   `tests/unit/drug_safety/test_metformin_ckd_contraindication_1769.py`,
   `tests/unit/modules/drug_safety/test_demographic_gate.py`,
-  `tests/unit/test_ed_order_drug_safety_1347.py`,
+  `tests/unit/modules/drug_safety/test_ed_order_drug_safety_1347.py`,
   `tests/unit/test_discharge_rx_drug_safety_1334.py`.
 - Allergy gate: `tests/unit/modules/drug_safety/test_allergy_gate_2924.py`
   (rules, NKA / unrelated allergies, order / ED / discharge / activator
@@ -491,8 +491,8 @@ clinosim/modules/drug_safety/
 - Admission renal and vital-sign holds:
   `tests/unit/modules/drug_safety/test_hold_sources_owned_4207.py` (the renal
   YAML and the readers are this module's, the simulator defines none),
-  `tests/unit/test_hold_rules_one_source_2296.py`,
-  `tests/unit/test_has_drug_logic_2377.py`; the both-loops guard checks that
+  `tests/unit/modules/drug_safety/test_hold_rules_one_source_2296.py`,
+  `tests/unit/modules/drug_safety/test_has_drug_logic_2377.py`; the both-loops guard checks that
   both loops import `apply_vital_holds` from `vital_holds`.
 - Active-medication list at the core gate sites:
   `tests/unit/simulator/test_core_active_medications_4181.py` (the day loop,
