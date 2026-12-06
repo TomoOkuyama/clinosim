@@ -1969,12 +1969,16 @@ outpatient_results:
     ja: "本日の処方なし {list}"
     en: "not on today's prescription {list}"
   # Issue #3250: a drug held for a safety reason during an earlier encounter.
+  # Issue #4428: the reason is a sentence of its own ("Reason: ..."), because a
+  # logged hold reason is a noun phrase or a clause ("... not restarted at
+  # discharge") and may hold brackets, so it cannot be inserted into
+  # "held for {reason}" / 「{reason}のため保留」.
   hold_resumed:
-    ja: "{drug}: {date} に{reason}のため保留、本日の処方で再開。"
-    en: "{drug}: held on {date} for {reason}, resumed on today's prescription."
+    ja: "{drug}: {date} に保留。理由: {reason}。本日の処方で再開。"
+    en: "{drug}: held on {date}. Reason: {reason}. Resumed on today's prescription."
   hold_continued:
-    ja: "{drug}: {date} に{reason}のため保留、本日も保留を継続。"
-    en: "{drug}: held on {date} for {reason}, hold continued today."
+    ja: "{drug}: {date} に保留。理由: {reason}。本日も保留を継続。"
+    en: "{drug}: held on {date}. Reason: {reason}. Hold continued today."
   # Issue #3699: the drug was held for the whole earlier admission.
   hold_resumed_span:
     ja: "{drug}: {start}〜{end} の入院中に保留 ({reason})、本日の処方で再開。"
@@ -2004,8 +2008,8 @@ outpatient_results:
     ja: "本日採血のクレアチニンが {threshold} mg/dL 未満 (平常時の値 {baseline} mg/dL の {ratio} 倍未満) であれば急性腎障害の基準を満たさないため再開とする。"
     en: "The restart applies once the creatinine drawn today is reported below {threshold} mg/dL ({ratio} times the patient's usual value, {baseline} mg/dL), when the acute kidney injury criteria are no longer met."
   hold_stopped:
-    ja: "{drug}: {date} に{reason}のため中止、再開せず中止を継続。"
-    en: "{drug}: stopped on {date} for {reason}, remains stopped (not restarted)."
+    ja: "{drug}: {date} に中止。理由: {reason}。再開せず中止を継続。"
+    en: "{drug}: stopped on {date}. Reason: {reason}. Remains stopped (not restarted)."
   hold_stopped_span:
     ja: "{drug}: {start}〜{end} の入院中に中止 ({reason})、再開せず中止を継続。"
     en: "{drug}: stopped during the admission {start} to {end} ({reason}), remains stopped (not restarted)."
@@ -4072,7 +4076,7 @@ order_intent:
   # Issue #4337: the reason of the discharge hold of a home anticoagulant or
   # antiplatelet an intracranial bleed held (`complication_actions.yaml`
   # `hold_antithrombotics.discharge_hold`), a noun phrase: the follow-up visit
-  # states "held on {date} for {reason}" / 「{reason}のため保留」.
+  # states "Reason: {reason}" / 「理由: {reason}」.
   intracranial_hemorrhage_during_stay:
     ja: "入院中の頭蓋内出血"
     en: "an intracranial hemorrhage during the admission"

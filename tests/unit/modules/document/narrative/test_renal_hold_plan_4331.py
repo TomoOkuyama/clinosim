@@ -83,20 +83,20 @@ def test_a_hold_the_log_states_is_not_repeated_and_a_protocol_hold_is_not_added(
 def test_the_plan_states_the_renal_hold_continues() -> None:
     plan = _plan("en", [_held()])
     assert (
-        "Warfarin: held on 2026-01-23 for renal function impairment (CrCl 8 mL/min, outside the label's use), "
-        "hold continued today." in plan
+        "Warfarin: held on 2026-01-23. Reason: renal function impairment (CrCl 8 mL/min, outside the label's use). "
+        "Hold continued today." in plan
     )
 
 
 def test_ja_plan_states_the_renal_hold_continues() -> None:
     plan = _plan("ja", [_held()])
-    assert "2026-01-23 に腎機能低下 (CCr 8 mL/分、添付文書上の投与対象外)のため保留、本日も保留を継続。" in plan
+    assert "2026-01-23 に保留。理由: 腎機能低下 (CCr 8 mL/分、添付文書上の投与対象外)。本日も保留を継続。" in plan
 
 
 def test_the_visit_that_restarts_the_drug_states_the_restart() -> None:
     plan = _plan("en", [_held(ended_on=VISIT_DAY)], prescribed=True)
-    assert "Warfarin: held on 2026-01-23 for renal function impairment" in plan
-    assert "resumed on today's prescription" in plan
+    assert "Warfarin: held on 2026-01-23. Reason: renal function impairment" in plan
+    assert "Resumed on today's prescription" in plan
 
 
 def test_a_visit_after_the_restart_no_longer_mentions_the_hold() -> None:

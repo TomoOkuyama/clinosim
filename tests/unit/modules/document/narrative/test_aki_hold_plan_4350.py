@@ -65,7 +65,7 @@ def _plan(lang: str, held: list[dict], log: list[dict], prescribed: list[str], c
 
 def test_the_restart_states_the_creatinine_it_was_based_on() -> None:
     plan = _plan("en", [_held("Metformin", resumed=1.1)], [_log("Metformin")], ["Metformin"], creatinine=1.1)
-    assert f"Metformin: held on {HELD_ON} for {AKI_REASON_EN}, resumed on today's prescription." in plan
+    assert f"Metformin: held on {HELD_ON}. Reason: {AKI_REASON_EN}. Resumed on today's prescription." in plan
     assert (
         "Creatinine today 1.10 mg/dL, below 1.5 times the lowest value of the admission (1.40 mg/dL): "
         "the acute kidney injury criteria are no longer met." in plan
@@ -93,28 +93,28 @@ def test_a_creatinine_not_yet_reported_states_the_value_below_which_it_restarts(
 
 def test_a_held_nsaid_is_stated_as_stopped() -> None:
     plan = _plan("en", [_held("Ibuprofen")], [_log("Ibuprofen")], [])
-    assert f"Ibuprofen: stopped on {HELD_ON} for {AKI_REASON_EN}, remains stopped (not restarted)." in plan
+    assert f"Ibuprofen: stopped on {HELD_ON}. Reason: {AKI_REASON_EN}. Remains stopped (not restarted)." in plan
     assert "hold continued" not in plan
     ja = _plan("ja", [_held("Ibuprofen")], [_log("Ibuprofen")], [])
-    assert "のため中止、再開せず中止を継続。" in ja
+    assert "。再開せず中止を継続。" in ja
 
 
 def test_a_hold_not_yet_recovered_continues_without_a_value() -> None:
     plan = _plan("en", [_held("Metformin")], [_log("Metformin")], [])
-    assert f"Metformin: held on {HELD_ON} for {AKI_REASON_EN}, hold continued today." in plan
+    assert f"Metformin: held on {HELD_ON}. Reason: {AKI_REASON_EN}. Hold continued today." in plan
     assert "Creatinine today" not in plan and "The restart applies" not in plan
 
 
 def test_an_aki_course_hold_without_a_log_entry_is_stated() -> None:
     held = [_held("Hydrochlorothiazide", reason=AKI_HOLD_REASON, resumed=1.0), _held("Ibuprofen", AKI_HOLD_REASON)]
     plan = _plan("en", held, [], ["Hydrochlorothiazide"], creatinine=1.0)
-    assert f"Hydrochlorothiazide: held on {HELD_ON} for {AKI_REASON_EN}, resumed on today's prescription." in plan
+    assert f"Hydrochlorothiazide: held on {HELD_ON}. Reason: {AKI_REASON_EN}. Resumed on today's prescription." in plan
     assert "Creatinine today 1.00 mg/dL" in plan
-    assert f"Ibuprofen: stopped on {HELD_ON} for {AKI_REASON_EN}, remains stopped (not restarted)." in plan
+    assert f"Ibuprofen: stopped on {HELD_ON}. Reason: {AKI_REASON_EN}. Remains stopped (not restarted)." in plan
 
 
 def test_a_timed_restart_states_no_creatinine() -> None:
     held = [{**_held("Apixaban", reason="hemorrhagic_stroke"), "ended_on": VISIT_DAY.isoformat(), "outcome": "resumed"}]
     plan = _plan("en", held, [_log("Apixaban")], ["Apixaban"], creatinine=1.0)
-    assert "resumed on today's prescription" in plan
+    assert "Resumed on today's prescription" in plan
     assert "Creatinine today" not in plan and "The restart applies" not in plan

@@ -53,7 +53,7 @@ def test_ja_line_cites_the_span_once_and_has_one_hold_word() -> None:
 
 def test_missing_encounter_falls_back_to_the_single_date() -> None:
     p = _plan("US", _hold())
-    assert "Candesartan: held on 2026-02-20 for acute kidney injury, resumed on today's prescription." in p
+    assert "Candesartan: held on 2026-02-20. Reason: acute kidney injury. Resumed on today's prescription." in p
 
 
 def test_same_day_admission_uses_the_single_date() -> None:
