@@ -100,7 +100,10 @@ stays. Three pieces work together (Issue #3976):
   hospital-acquired infection, the delivery modes, an ED admission), US and
   JP. It is built on `run_forced`; a complication is forced on a stated day
   with the test-only `ForcedScenario.force_complications`, which only
-  `run_forced` reads. `tests/refactor_corpus/run_corpus.py` generates it (CIF,
+  `run_forced` reads. The test-only `force_death_day` ends the stay in death on a
+  stated hospital day and `force_alive_through_day` keeps the stay in hospital and
+  alive through one (Issue #4591); both are read by `run_forced` alone.
+  `tests/refactor_corpus/run_corpus.py` generates it (CIF,
   template narratives, FHIR R4, one directory per scenario).
   A scenario of `kind: stay_followup` (Issue #4351) follows one forced stay past
   its discharge with the forward loop's own steps: the person's profile from the

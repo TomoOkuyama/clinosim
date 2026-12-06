@@ -1,13 +1,14 @@
-# A deep vein thrombosis on hospital day 2 (Issue #4588: day 3 until then; a
-# smooth-recovery urinary tract infection stay now ends on day 3, before the
-# day-3 onset, once the labs and vitals read the state at their own time, so
-# the complication is placed inside the stay).
+# A deep vein thrombosis on hospital day 3 of a stay that is in hospital through
+# day 3 (Issue #4591: force_alive_through_day; a smooth-recovery urinary tract
+# infection stay can end on day 3, before the onset, so the onset day was moved
+# to 2 under Issue #4588).
 id: anticoagulation_dvt
 disease: urinary_tract_infection
 severity: moderate
 archetype: smooth_recovery
 patient: {age: 70, sex: F}
-force_complications: [{name: dvt, day: 2}]
+force_complications: [{name: dvt, day: 3}]
+force_alive_through_day: 3
 expect:
   all:
     - complication.treatment.start_anticoagulation
