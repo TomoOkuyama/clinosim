@@ -3366,6 +3366,26 @@
 <td><code>clinosim/modules/order/dose_text.py</code> <code>parse_route(text, *, variant)</code> / <code>RouteVariant</code> / <code>split_loading_dose(dose_str)</code> / <code>first_phase(text)</code> / <code>stated_course_days(text)</code></td>
 <td>用量テキストの投与経路を名前付き語彙で読む (大文字化)、「X loading, then Y」の負荷量と維持レジメン、「x<N> days, then ...」の第 1 相、テキストが示す投与期間 (Issue #4509)。</td>
 </tr>
+<tr>
+<td><code>clinosim/modules/physiology/engine.py</code> <code>perfusion_acute_reading(state)</code> / <code>lactate_perfusion_deficit(state)</code> / <code>perfusion_healthy_reference(profile)</code></td>
+<td>急性の判断が読む灌流 (値に、基準値が年齢の健常参照値を下回る慢性の不足分を加えたもの)、乳酸と pH の乳酸項が読む低下、およびその健常参照値。<code>perfusion_status</code> の新しい読み手はこれらか値そのものを使い、physiology SPEC の「Readers of <code>perfusion_status</code>」に区分とともに載せる (Issues #4539, #4540)。</td>
+</tr>
+<tr>
+<td><code>clinosim/modules/physiology/discharge_carry.py</code> <code>carry_discharge_state(state, patient, at)</code> / <code>discharge_state(final, carried_in, discharge_on)</code> / <code>carried_offsets(discharges, on)</code></td>
+<td>退院時の状態を後の受診へ持ち越す (Issue #4544)。生存退院では慢性基準値をもつ軸の急性オフセットを記録し (<code>discharge_state</code>、入院の書き戻しが <code>HospitalizationSummary.discharge_state</code> と <code>visit_ledger.discharge_states</code> に書く)、慢性状態から始まるすべての受診 (入院、原因不明入院、救急、外来、モニタリング検査、予防接種時のバイタル) は <code>initialize_state</code> の直後に <code>carry_discharge_state</code> で直近の退院のオフセットを減衰・上限処理して加える。規則は physiology SPEC の「Discharge state carried into later encounters」。</td>
+</tr>
+<tr>
+<td><code>clinosim/modules/renal/renal_antibiotic_dose.py</code> <code>estimated_gfr_of_creatinine(patient, at, creatinine, country)</code> / <code>estimated_gfr_at(patient, at, context)</code></td>
+<td>呼び出し側が選んだクレアチニン、またはある時点で <code>creatinine_clearance</code> が読むクレアチニンの eGFR (mL/min/1.73 m2) を、国の推算式 (<code>physiology/egfr.py</code> の <code>estimated_gfr</code>) と満年齢で求める。添付文書が eGFR で示す薬に使う腎機能の提供関数 (Issue #4548)。</td>
+</tr>
+<tr>
+<td><code>clinosim/modules/longitudinal/engine.py</code> <code>latent_at(person, when, name)</code></td>
+<td><code>when</code> の年の経年 latent (<code>"bmi"</code>、<code>"sbp"</code>、<code>"ldl"</code>) を返す (Issue #4550)。その年の受診が読む値 (activator の BMI と基準 SBP、<code>physiology.ldl_latent_at</code> の LDL)。最初のスナップショットより前の年は最初のスナップショットを読み、無ければ <code>None</code>。</td>
+</tr>
+<tr>
+<td><code>clinosim/modules/patient/medication_timeline.py</code> <code>medications_of_record(record)</code> / <code>with_medications(patient, medications)</code></td>
+<td>記録の encounter 開始時の常用薬(記録の <code>home_medications_at_admission</code>、無ければ最初の encounter 開始時点の <code>medications_on</code>)。CIF writer が記録の <code>patient.current_medications</code> として書き、モニタリング enricher が読む。および指定の薬リストを持つ患者(現在のリストと同じなら同じオブジェクト、違えばコピー)。患者を受け取る処理のため(Issue #4577)。</td>
+</tr>
 </tbody>
 </table>
 <h2 id="8-fhir-の組み立て-layer-4">8. FHIR の組み立て (Layer 4)<a class="headerlink" href="#8-fhir-の組み立て-layer-4" title="Permanent link">&para;</a></h2>

@@ -2562,6 +2562,11 @@
 <td><code>clinosim/modules/llm_service/</code></td>
 <td><code>implementation-rules.ja.md</code> §2(レビュー)</td>
 </tr>
+<tr>
+<td>記録は、作成時刻までに記録された薬剤安全イベント (<code>safety_skip_log</code> の回避・保留・代替・切替・de-escalation) だけを述べる (Issue #4560)。ナラティブのコンテキストは各イベントの記録時刻 <code>timestamp</code> を持ち、経過記録の Plan と LLM コンテキスト <code>considered_but_not_prescribed</code> は同じ選別を使う: より後の入院日 (<code>stopped_on_day</code>) のイベントと、記録の <code>authored_datetime</code> より後に記録されたイベント (<code>_as_of.recorded_by</code>) は除く。入院日を持たない、5 日目のオーダーでの回避は 1 日目の記録には書かない。記録時刻のないイベントは残し、入院全体の文書 (退院時要約・死亡時要約) はすべてのイベントを残す。</td>
+<td><code>clinosim/modules/document/narrative/_safety_skips.py::known_by_hospital_day</code> (<code>as_of</code>)、<code>context.py::_build_safety_skips</code> (<code>timestamp</code>)</td>
+<td><code>tests/unit/modules/document/narrative/test_safety_event_known_at_note_time_4560.py</code></td>
+</tr>
 </tbody>
 </table>
 <h2 id="3-臨床事実の言い表し">3. 臨床事実の言い表し<a class="headerlink" href="#3-臨床事実の言い表し" title="Permanent link">&para;</a></h2>
@@ -2858,6 +2863,16 @@
 <td>検査値の推移 (経過記録の主要検査の経過、LLM の検査推移コンテキスト) でフラグのついた検査の方向は、異常の側に従う (Issue #4524): フラグの重さと ±10 % の帯の判定の後、低い側の値が下がれば増悪、基準範囲へ向かって上がれば改善であり、高い側の値はその逆である。H / H* は高い側、L / L* は低い側を表す。パニック値のフラグ (<code>critical</code>、<code>!</code>) は基準範囲のどちらの側にもつくため、その側はフラグの文字列ではなく、フラグをつけたパニック閾値と値の比較から読む (<code>observation/engine.py::panic_side</code>、<code>lab_constants.yaml</code> の <code>panic_thresholds</code>)。側がわからないパニック値のフラグは方向を述べない (不変)。どちらも critical の 2.4 と 2.0 mmol/L のカリウムは「主要検査は増悪 (K 2.4 → 2.0 mmol/L)」/ "Key labs worsening (K 2.4 → 2.0 mmol/L)" となる。Issue #4280 の基準範囲の規則 (いま高い側で前回より低い、または低い側で前回より高い値は、前回のフラグを同じとみなす) は H / L と同じく H* / L* にも適用する。</td>
 <td><code>clinosim/modules/document/narrative/_state_change.py::LabFlagTrendRule</code> (<code>side</code>、<code>LabReading.side</code>)、<code>lab_timeseries.py::LAB_FLAG_TREND</code>、<code>lab_timeseries.py::flag_side</code></td>
 <td><code>tests/unit/modules/document/narrative/test_critical_lab_trend_side_4524.py</code></td>
+</tr>
+<tr>
+<td>検査結果が同じ項目の前回の結果から変化したかは 1 つの規則で決める (Issue #4558)。規則は <code>lab_trend</code> の中で適用するので、経過記録の主要検査の経過の行と LLM コンテキストの検査ごとの推移の行 (<code>lab_trend_today</code>) は同じ変化を述べる: 方向 (改善・増悪) には、フラグの重さが変わるか、同じ重さでは安定の帯 (<code>progress_course.yaml</code> の <code>lab_course.stable_relative_change</code>、前回値の 0.1) を超える動きが要り、さらにその動きが意味のある変化 (項目の単位での <code>lab_course.min_absolute_change</code>、または <code>min_relative_change</code>、前回値の 0.2) でなければならない。そうでなければ不変とする。小さな変化でフラグをまたぐ結果 (血糖 106 → 114 mg/dL) はどちらにも書かず、CRP 2.77 → 0.38 mg/dL は経過の行で「主要検査は改善傾向」/ "Key labs improving"、推移の行で「改善」/ "improving" となる。出典があるのはクレアチニン 0.3 mg/dL (KDIGO 2012) だけで、ほかの数値はモデル上の選択として YAML に記す。</td>
+<td><code>clinosim/modules/document/narrative/lab_timeseries.py::lab_trend</code> (<code>_meaningful</code>)、<code>_progress_course.py::lab_change_rule</code></td>
+<td><code>tests/unit/modules/document/narrative/test_one_lab_change_rule_4558.py</code></td>
+</tr>
+<tr>
+<td>記録は発熱と SpO2 低下をそれぞれ 1 つの閾値で判定する (Issue #4559)。<code>observation/reference_data/clinical_findings.yaml</code> の <code>fever</code> と <code>low_spo2</code> の所見とその解除閾値である。発熱は 38.0 °C 以上 (CDC の定義) で、経過記録の経過項目 (37.5〜38.0 °C は境界域で経過を述べない)、S (期間の最高値が下回れば「熱型下降」/ "Fever trending down") と ROS の <code>fever_present</code> 規則では解除閾値 37.5 °C 未満でなくなる。SpO2 は診察所見、経過項目、S (「SpO2 93% と低下傾向」/ "SpO2 93% (desaturation trend)") と外来の A (「低酸素血症」/ "Hypoxemia"、90 % 未満は重度の表現) で 94 % 未満を低下とし、解除閾値 95 % を超えれば回復とする。より低い目標値をもつ患者 (COPD 88 %) はその下限と同じマージンで判定する。解除閾値 37.5 °C は出典を読んでいない (以前使われていた 2 つの値のうち保守的なほう)。</td>
+<td><code>observation/reference_data/clinical_findings.yaml</code> (<code>fever</code>、<code>low_spo2</code>、<code>severe_hypoxemia</code>)、<code>renderers/_composers.py::compose_progress_subjective_from_state</code>、<code>_ros_contradictions.py::fever_present</code>、<code>_visit_reason.py::vital_findings</code></td>
+<td><code>tests/unit/modules/document/narrative/test_one_finding_cut_off_per_note_4559.py</code></td>
 </tr>
 </tbody>
 </table>

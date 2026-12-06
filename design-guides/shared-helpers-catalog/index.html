@@ -3521,6 +3521,26 @@
 <td><code>clinosim/modules/order/dose_text.py</code> <code>parse_route(text, *, variant)</code> / <code>RouteVariant</code> / <code>split_loading_dose(dose_str)</code> / <code>first_phase(text)</code> / <code>stated_course_days(text)</code></td>
 <td>The route of a dose text by a named vocabulary (upper-cased), the loading and maintenance parts of a "X loading, then Y" text, the first phase of a "x<N> days, then ..." text, and the course length a text states (Issue #4509).</td>
 </tr>
+<tr>
+<td><code>clinosim/modules/physiology/engine.py</code> <code>perfusion_acute_reading(state)</code> / <code>lactate_perfusion_deficit(state)</code> / <code>perfusion_healthy_reference(profile)</code></td>
+<td>The perfusion an acute decision reads (the level plus the chronic shortfall of the baseline below the healthy reference of the age), the deficit the lactate and the pH lactic term read, and that healthy reference. A new reader of <code>perfusion_status</code> takes one of these or the level, and is listed with its class in the physiology SPEC "Readers of <code>perfusion_status</code>" (Issues #4539, #4540).</td>
+</tr>
+<tr>
+<td><code>clinosim/modules/physiology/discharge_carry.py</code> <code>carry_discharge_state(state, patient, at)</code> / <code>discharge_state(final, carried_in, discharge_on)</code> / <code>carried_offsets(discharges, on)</code></td>
+<td>The discharge state carried into later encounters (Issue #4544): a live discharge records the acute offsets of the axes with a chronic baseline (<code>discharge_state</code>, written by the stay's write-back to <code>HospitalizationSummary.discharge_state</code> and <code>visit_ledger.discharge_states</code>); every encounter that starts from the chronic state (admission, unknown-condition stay, ED, outpatient visit, monitoring labs, vaccination vitals) adds the decayed, capped offsets of the last discharge right after <code>initialize_state</code> with <code>carry_discharge_state</code>. Rules in the physiology SPEC "Discharge state carried into later encounters".</td>
+</tr>
+<tr>
+<td><code>clinosim/modules/renal/renal_antibiotic_dose.py</code> <code>estimated_gfr_of_creatinine(patient, at, creatinine, country)</code> / <code>estimated_gfr_at(patient, at, context)</code></td>
+<td>The eGFR (mL/min/1.73 m2) of a creatinine the caller chose, or of the creatinine <code>creatinine_clearance</code> reads at a time, by the country's equation (<code>physiology/egfr.py</code> <code>estimated_gfr</code>) at the patient's age in completed years: the renal provider's eGFR for a drug label stated in eGFR (Issue #4548).</td>
+</tr>
+<tr>
+<td><code>clinosim/modules/longitudinal/engine.py</code> <code>latent_at(person, when, name)</code></td>
+<td>The continuous longitudinal latent (<code>"bmi"</code>, <code>"sbp"</code>, <code>"ldl"</code>) of the year of <code>when</code> (Issue #4550): what an encounter of that year reads (activator BMI and baseline SBP, the LDL of <code>physiology.ldl_latent_at</code>). A year before the first snapshot reads the first snapshot; <code>None</code> without one.</td>
+</tr>
+<tr>
+<td><code>clinosim/modules/patient/medication_timeline.py</code> <code>medications_of_record(record)</code> / <code>with_medications(patient, medications)</code></td>
+<td>The home medications a record's encounter began with (the record's <code>home_medications_at_admission</code>, else <code>medications_on</code> at the start of its first encounter), which the CIF writer writes as the record's <code>patient.current_medications</code> and the monitoring enricher reads; and the patient with a given medication list (the same object when it is the current one, else a copy), for a reader that takes a patient (Issue #4577).</td>
+</tr>
 </tbody>
 </table>
 <h2 id="8-fhir-building-layer-4">8. FHIR building (Layer 4)<a class="headerlink" href="#8-fhir-building-layer-4" title="Permanent link">&para;</a></h2>

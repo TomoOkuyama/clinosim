@@ -2582,6 +2582,11 @@
 <td><code>modules/clinical_course/terminal_course.py::drop_reports_after_death</code>, <code>modules/clinical_course/terminal_course.py::record_death_time</code>, <code>modules/hai/enricher.py::drop_hai_cultures_after_death</code>, <code>modules/imaging/engine.py::_drop_reports_after_death</code></td>
 <td><code>tests/unit/modules/clinical_course/test_reports_after_death_4448.py</code>, <code>tests/integration/test_no_report_after_death_4448.py</code></td>
 </tr>
+<tr>
+<td>A stay is kept past its sampled length for hypoperfusion, and a patient is discharged to a skilled nursing facility for it, only while the record shows it (Issue #4574): a systolic blood pressure below 90 mmHg or a lactate above 2 mmol/L in the 24 hours up to the latest recorded blood pressure (the SHARC cardiogenic shock definition, Circulation 2023;148:1113-1126, Table 1). A low perfusion state alone does neither; the early-release gate still reads the state. Acute kidney injury keeps a stay only while its creatinine is still rising to a new peak (higher than the result before it and every result since the injury began).</td>
+<td><code>simulator/discharge_gate.py</code> (<code>hypoperfusion_recorded</code>, <code>unsafe_for_home</code>, <code>extend_stay_for_symptoms</code>, <code>discharge_disposition_for</code>); values in <code>simulator/_discharge_gate_thresholds.py</code>; <code>renal/aki_response.py::AkiCourse.worsening</code></td>
+<td><code>tests/unit/simulator/test_hold_reason_in_record_4574.py</code>, <code>tests/integration/test_us_stay_follows_target_los_3931.py</code></td>
+</tr>
 </tbody>
 </table>
 <h2 id="3-snapshot-at-export">3. Snapshot at export<a class="headerlink" href="#3-snapshot-at-export" title="Permanent link">&para;</a></h2>
@@ -2643,6 +2648,11 @@
 <td>A Condition whose end (<code>abatementDateTime</code>) is after the snapshot day is exported as it stood at the snapshot (Issue #4477, AD-32): <code>active</code>, with no <code>abatementDateTime</code>, and kept; the end is not an event, so it does not drop the Condition. An encounter diagnosis of a stay still open at the snapshot therefore stays in the export with every reference to it (Encounter, ClinicalImpression <code>problem</code>, Procedure, MedicationRequest). A Condition whose onset or recording is after the snapshot day is still dropped, and a <code>ClinicalImpression.problem</code> pointing at a dropped Condition is removed with the other references the cutoff scrubs.</td>
 <td><code>fhir_r4/builder.py</code> (<code>_reconcile_conditions_at_snapshot</code>, then <code>_drop_entries_after_snapshot</code>)</td>
 <td><code>tests/unit/output/test_snapshot_open_stay_condition_4477.py</code></td>
+</tr>
+<tr>
+<td>A record lists the home medications current at its own encounter, never a drug the patient first started later (Issue #4577). The per-year profiles of a person share one <code>PatientProfile</code>, whose <code>current_medications</code> the simulation keeps replacing (a discharge prescription, a statin titration, the yearly profile), and the records are written after the forward loop; so the CIF writer writes as each record's <code>patient.current_medications</code> the list its encounter began with (<code>medications_of_record</code>: the record's <code>home_medications_at_admission</code>, else the patient's list as of the start of the record's first encounter, <code>medications_on</code>), not the shared list at the end of the run. The post-records medication-monitoring enricher reads the same list, so a monitoring lab names only a drug the patient takes at that encounter. The simulator's live list is not changed. Draws nothing.</td>
+<td><code>modules/patient/medication_timeline.py</code> (<code>medications_of_record</code>, <code>with_medications</code>); <code>modules/output/cif_writer.py::cif_record_dict</code>; <code>modules/monitoring/enricher.py::_inject_for_record</code></td>
+<td><code>tests/unit/test_record_medications_as_of_4577.py</code></td>
 </tr>
 </tbody>
 </table>

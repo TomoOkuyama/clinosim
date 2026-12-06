@@ -2776,6 +2776,11 @@
 <td><code>modules/order/dose_text.py</code> (<code>parse_route</code>、<code>split_loading_dose</code>、<code>first_phase</code>、<code>stated_course_days</code>)。<code>order/engine.py::parse_dose_string</code>、<code>order/engine.py::_apply_weight_based_bolus</code>、<code>output/fhir_r4/lib/dosage.py::_parse_dose_for_mar</code></td>
 <td><code>tests/unit/order/test_dose_parsers_delegate_4509.py</code></td>
 </tr>
+<tr>
+<td>救急外来・外来の受診では 1 つの薬剤を 1 回だけ投与する。その受診ですでにオーダーした薬剤(<code>codes.drugs.same_drug</code>。記録の不変条件 <code>medication.ingredient_running_twice</code> が比べるカタログの <code>drug_id</code>。投与経路は問わない)の <code>treatment[]</code> 項目は発注しない(Issue #4571)。先に並ぶ項目のオーダー(日本の腰痛の指示セットでは、ケトロラクの代わりのアセトアミノフェン 1000mg 静注。経口のアセトアミノフェン 1000mg の項目より前)を投与し、2 つ目のオーダーを出さないことを注記に書く(「本受診でのアセトアミノフェン 1000mg は 1 回のみとし、同じ薬剤の 2 つ目のオーダーは出さない」)。両項目は数分違いの単回投与で計 2000mg だった。アセトアミノフェンの添付文書では 1 回 1000mg まで、投与間隔は 4〜6 時間以上である。発注しない項目の確率と発注時刻の乱数は従来どおり引くので、その受診の他のオーダーの時刻は変わらない。</td>
+<td><code>simulator/emergency.py::_ed_treatment_orders</code>(<code>_ed_order_of_same_drug</code>)。注記の文言は <code>locale/shared/narrative_phrases.yaml</code> の <code>order_intent.ed_one_order_per_drug</code></td>
+<td><code>tests/unit/simulator/test_ed_one_order_per_drug_4571.py</code></td>
+</tr>
 </tbody>
 </table>
 <h2 id="4-投与">4. 投与<a class="headerlink" href="#4-投与" title="Permanent link">&para;</a></h2>
@@ -3038,6 +3043,11 @@
 <td><code>modules/order/step_down.py::continue_parenteral_while_nil_by_mouth</code>、呼び出しは <code>simulator/daily_loop.py::_continue_parenteral_step_down</code> (絶飲食の判定: <code>simulator/oral_intake.py::npo_reason_at</code>)</td>
 <td><code>tests/unit/modules/order/test_step_down_nil_by_mouth_4466.py</code>、<code>tests/integration/test_ventilated_asthma_steroid_4466.py</code></td>
 </tr>
+<tr>
+<td>救急外来の受診で 1 回だけ投与する薬剤(頻度 <code>ONCE</code>。頻度の記載がない救急の治療の既定値、Issue #2866)は、他の単回投与と同じく <code>single_dose</code> とする(Issue #4569)。投与経過を持たないので、同じ薬剤の他のオーダーと並んで動いているオーダーにはならない(Issue #4571 より前の、日本の腰痛の救急受診で 1 回ずつ投与したアセトアミノフェン 1000mg の経口と静注。現在は 1 つの薬剤を 1 回だけ投与する)。置き換えの処理、重複の確認、叙述も 1 回の投与として扱う。1 回の投与記録と FHIR のタイミング(<code>count</code> 1)は変わらない。乱数は引かない。</td>
+<td><code>simulator/emergency.py::_simulate_ed_visit</code></td>
+<td><code>tests/unit/simulator/test_one_running_order_in_stay_4569.py</code></td>
+</tr>
 </tbody>
 </table>
 <h2 id="5-オーダーの中止">5. オーダーの中止<a class="headerlink" href="#5-オーダーの中止" title="Permanent link">&para;</a></h2>
@@ -3159,6 +3169,21 @@
 <td>入院中の腎機能による投与見合わせは型付きの中止イベントである (Issue #4422): 入院中のクレアチニンによるクリアランスで添付文書が投与対象外とする薬剤の実行中の経口オーダーを止めるマーカーは、理由 <code>renal_withhold</code> (<code>STOP_REASONS</code> のキー。文言は <code>fhir_emit_text.medication_stop_reason_renal_withhold</code>) を持ち、そのオーダーを指す (<code>stops_order_id</code>)。オーダー目的はクリアランスを述べる (<code>order_intent.renal_withhold_stop</code>)。これは中止である: 中止フリップは止めたオーダーに理由を記録して中止を記録し、日々の記録はその薬を中止として挙げる。乱数は引かない。</td>
 <td><code>modules/order/stop_marker.py::STOP_REASON_RENAL_WITHHOLD</code>。書き手は <code>modules/order/renal_placement.py::renal_dose_changes</code></td>
 <td><code>tests/unit/simulator/test_home_drug_renal_review_4422.py</code>、<code>tests/unit/modules/order/test_typed_stop_event_4180.py</code></td>
+</tr>
+<tr>
+<td>継続する在宅薬と、同じ薬剤(<code>codes.drugs.same_drug</code>。記録の不変条件 <code>medication.ingredient_running_twice</code> が比べるカタログの <code>drug_id</code>)で別の投与経路区分の入院時オーダーは両方を発注しない(Issue #4567。重複投与)。入院時オーダー(入院中の治療方針)をそのまま続け、どの在宅薬の代わりかを注記に書き(「持参薬のアセトアミノフェン 500mg から本オーダーに切り替え」)、在宅薬のオーダーは入院時に保留する。発注せず、患者の安全スキップ記録に入院時刻の保留として理由 <code>Therapeutic duplication: home drug replaced by the inpatient order of the same drug</code> (<code>medication_hold_reasons.yaml</code>)とともに記録する。中止ではなく変更なので、入院時の中止マーカーは書かず、叙述は「入院中の同一薬剤オーダーに切り替え」と書く。例: 敗血症の入院で、在宅のアセトアミノフェン 500mg 経口 1 日 3 回と、プロトコルのアセトアミノフェン 1000mg 静注 6 時間毎頓用。在宅薬は在宅薬リストと退院処方に残る。入院時の薬剤安全ゲートの後、Issue #4041 の同一経路の規則の後に適用する。乱数は引かない。</td>
+<td><code>simulator/medication_pipeline.py::reconcile_home_and_admission_orders</code>(<code>_hold_home_for_admission_order</code>、<code>HOME_DUPLICATE_HOLD_REASON</code>。<code>simulator/inpatient.py</code> から呼ぶ)。理由の表示は <code>locale/shared/medication_hold_reasons.yaml</code></td>
+<td><code>tests/unit/simulator/test_home_drug_held_for_protocol_order_4567.py</code>、<code>tests/invariants/</code>(<code>medication.ingredient_running_twice</code>)</td>
+</tr>
+<tr>
+<td>入院中、1 つの薬剤について動いているオーダーは 1 つとする(Issue #4569)。発注時点でその薬剤の定時オーダー(入院中のオーダーに対する <code>running_order</code>。継続する在宅薬または入院時オーダーで、投与経路は問わない)が動いている場合、頓用(PRN)オーダーは発注しない。定時の投与が頓用の用途をすでに満たすためである(Issue #4041 の行の順位と同じ)。動いている定時オーダーにはその旨を注記する(「アセトアミノフェン 500mg を定時で継続し、別の頓用指示は出さない」)。例: 入院 2 日目に認識された併存疾患の発熱時アセトアミノフェン 500mg 経口 6 時間毎頓用と、在宅のアセトアミノフェン 1 日 3 回または入院時の定時アセトアミノフェン。日々のループがオーダーを発注する箇所(<code>_place_medication_orders</code>。薬剤安全ゲートの前)と、入院時から治療する併存疾患のオーダー(<code>co_disease_orders</code>。主疾患の入院時オーダーと比べる。継続する在宅薬のオーダーは Issue #4041 の規則で比べる)に適用する。同じ薬剤の別の頓用オーダーがある場合や、中止マーカーで定時の投与経過が終わった後は、従来どおり発注する。乱数は引かない。</td>
+<td><code>simulator/medication_pipeline.py::scheduled_order_covering</code>(<code>simulator/daily_loop.py::_place_medication_orders</code> と <code>simulator/mixed_condition.py::co_disease_orders</code> から呼ぶ)。注記の文言は <code>locale/shared/narrative_phrases.yaml</code> の <code>order_intent.scheduled_order_covers_as_needed</code></td>
+<td><code>tests/unit/simulator/test_one_running_order_in_stay_4569.py</code>、<code>tests/invariants/</code>(<code>medication.ingredient_running_twice</code>)</td>
+</tr>
+<tr>
+<td>最初の投与の前に同じ薬剤の後のオーダーに置き換えられたオーダーは、退院時刻ではなく切り替えの時刻に終わる(Issue #4569)。<code>supersede_orders</code> は、終了時刻がなく残る投与もない置き換えられたオーダーの終了時刻を切り替えの時刻(新しいオーダーの時刻、またはそれより早い場合はその最初の投与)とする。このため <code>close_orders_at_discharge</code> が退院時刻を与えない。例: 米国の消化管出血の入院で、入院時の経口パントプラゾールが 5 分後のパントプラゾール静注持続投与に置き換えられたが、記録上は持続投与と並んで退院まで続いていた。投与されたうえで置き換えられたオーダーは、従来どおり最後の投与で終わる。乱数は引かない。</td>
+<td><code>modules/order/supersede.py::supersede_orders</code>(<code>_end_replaced_orders</code>)</td>
+<td><code>tests/unit/simulator/test_one_running_order_in_stay_4569.py</code></td>
 </tr>
 </tbody>
 </table>
@@ -3341,6 +3366,11 @@
 <td>退院処方は入院の頭蓋内出血による保留を読む。オーダーを保留しなかったものも含む (Issue #4457)。日次ループはそれを <code>complication_discharge_effects(bleed_hold=)</code> に渡し (<code>DailyLoopResult.bleed_hold</code>)、その治療ハンドラーが値に載せる (<code>ComplicationDischargeEffects.bleed_hold</code>)。<code>classes_held_for_stay</code> が薬効分類を返す間、脳卒中の計画は抗血栓薬を処方せず (保留した薬があるときと同じ、Issue #4294)、そのような分類の在宅薬はすべて外し、保留の理由 (<code>intracranial_hemorrhage_during_stay</code>) で <code>DISCHARGE_BLEED_WITHHOLD_RULE</code> として記録する。マーカーが保留した在宅薬 (Issue #4337) と同じであり、入院中にどのオーダーも投与しなかった薬にも適用する。保留によって止められた合併症の抗凝固薬はオーダーされていないので継続しない。乱数は引かない。</td>
 <td><code>simulator/discharge_rx.py</code> (<code>_hold_bleed_antithrombotics</code>、<code>_add_continue_at_discharge</code>)、<code>modules/clinical_course/complication_handlers/__init__.py::complication_discharge_effects</code>、<code>modules/clinical_course/complication_handlers/treatment.py::_discharge_effects</code>、<code>simulator/inpatient.py::_finalize_discharge</code>、型 <code>types/complication_discharge.py</code> (<code>bleed_hold</code>)</td>
 <td><code>tests/unit/simulator/test_bleed_hold_blocks_later_anticoagulant_4457.py</code>、<code>tests/integration/test_stroke_bleed_blocks_anticoagulant_4457.py</code></td>
+</tr>
+<tr>
+<td>腎機能による薬剤の判断は、判断時点の患者の腎機能の値を 1 つだけ読み、診断や単位のない状態は読まない (Issue #4548): 入院時・退院時・受診時の腎機能の薬剤一覧による保留は、判断のクレアチニンによる eGFR または Cockcroft-Gault クリアランスを、添付文書が示す指標で <code>renal</code> モジュールから読む。CKD の診断コード (<code>N18</code>)、単位のない <code>renal_function</code>、静的な <code>renal_reserve</code> は入力にせず、メトホルミンに一覧とは別の保留はない。値がない判断 (クレアチニンの結果がない。クリアランスでは体重がないか未成年、eGFR では推算式が対象としない年齢) は保留せず、数える (<code>drug_safety.renal_hold.no_value</code>)。値を計算できない外来受診では腎機能による保留を続ける。乱数は引かない。</td>
+<td><code>modules/drug_safety/admission_holds.py::renal_list_hold</code>、<code>modules/renal/renal_antibiotic_dose.py</code>(<code>estimated_gfr_of_creatinine</code>、<code>estimated_gfr_at</code>、<code>clearance_of_creatinine</code>、<code>creatinine_clearance</code>)、<code>simulator/medication_pipeline.py::_generate_home_medication_orders</code>、<code>simulator/discharge_rx.py::_renal_list_hold</code>、<code>simulator/outpatient.py::_renal_rule_at_visit</code></td>
+<td><code>tests/unit/simulator/test_renal_drug_decisions_one_clearance_4548.py</code></td>
 </tr>
 </tbody>
 </table>

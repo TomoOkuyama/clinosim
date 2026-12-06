@@ -2604,6 +2604,21 @@
 <td><code>observation/engine.py</code> (<code>anticoagulation_indication</code>, <code>record_anticoagulation_indication</code>, <code>therapeutic_range</code>, <code>determine_flag</code>), <code>output/fhir_r4/lib/common.py::build_reference_range</code>; データ <code>observation/reference_data/anticoagulation_indications.yaml</code>, <code>locale/*/reference_range_lab.yaml</code> (<code>therapeutic_ranges</code>)</td>
 <td><code>tests/unit/observation/test_therapeutic_range_by_indication_4372.py</code></td>
 </tr>
+<tr>
+<td>入院日の検査結果とバイタルサインは、その日の更新をすべて終えた状態ではなく、それぞれの時刻の生理状態を読む (Issue #4546)。状態は各入院日の始まりから終わりまで線形に動く (0 日目は入院から深夜 0 時まで、以降は 0 時から 0 時まで)。入院時の検査はすべての疾患で来院時の状態を読み (以前は DKA だけの trait が与えていた、DKA の入院時 HCO3 が 18 mEq/L 未満であることも含む)、朝の検査は採血時刻の状態を、バイタルサインの各測定はその時刻の状態を読む (値、疼痛スコア、看護記録、酸素への反応。その日の監視間隔と意識レベルは現在の状態を読む)。CRP は採血の 24 時間前の状態を読む (血清 CRP は約 6 時間で 5 mg/L を超え、約 48 時間でピーク、半減期は約 19 時間: Pepys and Hirschfield, J Clin Invest 2003;111:1805-12。1 日の遅れはモデル化上の選択)。HAI の検査値上乗せは、入院中の状態履歴から同じ採血時刻の状態を読む。</td>
+<td><code>physiology/engine.py</code> (<code>state_at</code>, <code>state_during_stay</code>, <code>lab_state_lag</code>), <code>simulator/daily_loop.py</code> (<code>_state_at_time</code>, <code>_result_labs</code>, <code>_record_bedside_observations</code>), <code>simulator/vitals_pipeline.py::_generate_vitals</code> (<code>state_at_time</code>), <code>hai/lab_lift.py::apply_hai_lab_lift</code></td>
+<td><code>tests/unit/modules/physiology/test_state_at_draw_time_4546.py</code>, <code>tests/unit/simulator/test_draw_time_state_4546.py</code>, <code>tests/integration/test_dka_hco3_acidotic_band.py</code></td>
+</tr>
+<tr>
+<td>糖尿病患者の基礎 (空腹時) 血糖は患者自身の HbA1c に従う (Issue #4547)。血糖を読む血糖管理は、プロトコルが固定する管理 (糖尿病ケトアシドーシス、高浸透圧高血糖状態) があればそれ、なければその受診時の HbA1c latent における HbA1c 対応の逆関数、それもなければ既定の 0.5。急性の駆動、ストレス、食事は従来どおり加える。空腹時血糖は HbA1c に対して線形で、6.0 % で 122 mg/dL、HbA1c 1 % あたり 24.9 mg/dL。ADAG 研究の HbA1c 群別の平均空腹時血糖 (5.5-6.49、6.5-6.99、7.0-7.49、7.5-7.99、8.0-8.5 % でそれぞれ 122、142、152、167、178 mg/dL。Wei, Zheng and Nathan, Diabetes Care 2014;37:1048-51) に当てはめ、8.5 % より上は外挿する。</td>
+<td><code>physiology/engine.py</code> (<code>glycemic_control_from_hba1c</code>, <code>_add_glucose</code>, <code>derive_lab_values</code>); data <code>physiology/reference_data/chronic_glycemic_thresholds.yaml</code> (<code>glucose</code>)</td>
+<td><code>tests/unit/modules/physiology/test_glucose_from_hba1c_4547.py</code></td>
+</tr>
+<tr>
+<td>脂質異常症の患者の未治療 LDL は、受診年の LDL latent (<code>locale/shared/longitudinal/labs/ldl_trajectory.yaml</code>。脂質の追加薬の判断が読む値) とし、総コレステロールはそれと HDL と TG/5 の Friedewald 和とし、スタチンとエゼチミブの低下はその後に適用する。受診の検査と健診は同じ latent を読む。糖尿病患者の HbA1c latent は、経年の増量 event が SGLT2 阻害薬 (-0.6 %、JARDIANCE 添付文書 Table 5、メトホルミン併用でのプラセボとの差) または基礎インスリン (-0.5 %、LANTUS 添付文書 Table 11 Study E、ベースラインからの変化) を追加した翌年に下がり、服用中は AR(1) の目標も同じだけ低いままとする (event yaml の <code>latent_effect</code>) (Issue #4550)。</td>
+<td><code>physiology/engine.py</code> (<code>lipid_panel</code>, <code>ldl_latent_at</code>, <code>patient_lipid_panel</code>)、<code>observation/true_labs.py::patient_true_labs</code>、<code>longitudinal/engine.py</code> (<code>latent_at</code>, <code>_treatment_effects</code>)</td>
+<td><code>tests/unit/modules/longitudinal/test_latents_read_4550.py</code></td>
+</tr>
 </tbody>
 </table>
 <h2 id="3-同一性とパネル">3. 同一性とパネル<a class="headerlink" href="#3-同一性とパネル" title="Permanent link">&para;</a></h2>

@@ -2582,6 +2582,11 @@
 <td><code>modules/clinical_course/terminal_course.py::drop_reports_after_death</code>, <code>modules/clinical_course/terminal_course.py::record_death_time</code>, <code>modules/hai/enricher.py::drop_hai_cultures_after_death</code>, <code>modules/imaging/engine.py::_drop_reports_after_death</code></td>
 <td><code>tests/unit/modules/clinical_course/test_reports_after_death_4448.py</code>, <code>tests/integration/test_no_report_after_death_4448.py</code></td>
 </tr>
+<tr>
+<td>入院を抽出した入院期間より延長する理由としての低灌流、および低灌流を理由とする介護施設への退院は、記録がそれを示している間に限る (Issue #4574): 最新の血圧記録までの 24 時間に、収縮期血圧 90 mmHg 未満または乳酸 2 mmol/L 超があること (SHARC の心原性ショック定義、Circulation 2023;148:1113-1126、Table 1)。灌流の状態が低いだけではどちらも行わない。早期退院の判定は引き続き状態を読む。急性腎障害が入院を延長するのは、クレアチニンが新たなピークへ上昇している (一つ前の結果および障害開始以降のすべての結果より高い) 間に限る。</td>
+<td><code>simulator/discharge_gate.py</code> (<code>hypoperfusion_recorded</code>, <code>unsafe_for_home</code>, <code>extend_stay_for_symptoms</code>, <code>discharge_disposition_for</code>)。値は <code>simulator/_discharge_gate_thresholds.py</code>。<code>renal/aki_response.py::AkiCourse.worsening</code></td>
+<td><code>tests/unit/simulator/test_hold_reason_in_record_4574.py</code>, <code>tests/integration/test_us_stay_follows_target_los_3931.py</code></td>
+</tr>
 </tbody>
 </table>
 <h2 id="3-出力時のスナップショット">3. 出力時のスナップショット<a class="headerlink" href="#3-出力時のスナップショット" title="Permanent link">&para;</a></h2>
@@ -2643,6 +2648,11 @@
 <td>終了 (<code>abatementDateTime</code>) がスナップショット日より後の Condition は、スナップショット時点の姿で出力する (Issue #4477、AD-32): <code>active</code> とし、<code>abatementDateTime</code> を持たず、削除しない。終了は事象ではないので Condition を削除する理由にならない。したがってスナップショット時点で継続中の入院の診断 Condition は、それへの参照 (Encounter、ClinicalImpression <code>problem</code>、Procedure、MedicationRequest) とともに出力に残る。発症または記録がスナップショット日より後の Condition は従来どおり削除し、削除された Condition を指す <code>ClinicalImpression.problem</code> は、カットオフが除去する他の参照と同様に除去する。</td>
 <td><code>fhir_r4/builder.py</code> (<code>_reconcile_conditions_at_snapshot</code>、続いて <code>_drop_entries_after_snapshot</code>)</td>
 <td><code>tests/unit/output/test_snapshot_open_stay_condition_4477.py</code></td>
+</tr>
+<tr>
+<td>記録には、その encounter の時点で服用中の常用薬を載せ、後から開始された薬は決して載せない(Issue #4577)。同じ人の年ごとの profile は 1 つの <code>PatientProfile</code> を共有し、その <code>current_medications</code> はシミュレーション中に置き換わり続ける(退院処方、スタチンの調整、年ごとの profile)。記録はフォワードループの後に書き出されるため、CIF writer は各記録の <code>patient.current_medications</code> として、実行終了時の共有リストではなく、その encounter 開始時のリストを書く(<code>medications_of_record</code>:記録の <code>home_medications_at_admission</code>、無ければ記録の最初の encounter 開始時点の患者の薬、<code>medications_on</code>)。記録作成後の服薬モニタリング enricher も同じリストを読むので、モニタリング検査が挙げる薬はその encounter で服用中の薬に限られる。シミュレータが使う現在のリストは変えない。乱数は引かない。</td>
+<td><code>modules/patient/medication_timeline.py</code>(<code>medications_of_record</code>, <code>with_medications</code>);<code>modules/output/cif_writer.py::cif_record_dict</code>;<code>modules/monitoring/enricher.py::_inject_for_record</code></td>
+<td><code>tests/unit/test_record_medications_as_of_4577.py</code></td>
 </tr>
 </tbody>
 </table>
