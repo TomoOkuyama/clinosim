@@ -18,7 +18,7 @@ from clinosim.countries import country_code, country_slot, is_jp, is_us
 
 pytestmark = pytest.mark.unit
 
-_ROOT = Path(__file__).resolve().parents[2] / "clinosim"
+_ROOT = Path(__file__).resolve().parents[3] / "clinosim"
 _PATTERN = re.compile(r'(?:==|!=)\s*"(?:JP|US|jp|us|japan)"|in \("jp", "japan"\)')
 # Comparisons that are not country normalisation.
 _ALLOWED = {
