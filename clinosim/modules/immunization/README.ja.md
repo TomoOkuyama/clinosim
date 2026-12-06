@@ -315,7 +315,7 @@ pytest tests/integration -k immunization -q  # enricher + FHIR 出力
 
 個別ファイル:
 
-- [`tests/unit/test_immunization.py`](../../../tests/unit/test_immunization.py)
+- [`tests/unit/modules/immunization/test_immunization.py`](../../../tests/unit/modules/immunization/test_immunization.py)
   — engine サンプリング / lot-number 決定論。
 - [`tests/integration/test_immunization_enricher.py`](../../../tests/integration/test_immunization_enricher.py)
   — enricher 決定論 + 看護師 roster 割り当て。

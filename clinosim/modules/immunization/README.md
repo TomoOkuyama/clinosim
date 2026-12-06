@@ -355,7 +355,7 @@ pytest tests/integration -k immunization -q  # enricher + FHIR emission
 
 Individual files:
 
-- [`tests/unit/test_immunization.py`](../../../tests/unit/test_immunization.py)
+- [`tests/unit/modules/immunization/test_immunization.py`](../../../tests/unit/modules/immunization/test_immunization.py)
   — engine sampling / lot-number determinism.
 - [`tests/integration/test_immunization_enricher.py`](../../../tests/integration/test_immunization_enricher.py)
   — enricher determinism + nurse-roster assignment.
