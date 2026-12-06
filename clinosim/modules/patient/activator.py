@@ -154,7 +154,7 @@ if TYPE_CHECKING:
 # combined with the derive_lab_values math pushed healthy young Cre / K / Alb /
 # Troponin_I outside JP reference bands. (30, 2) shifts the median to ~0.92,
 # lands ≥95% of healthy young inside the bands (measured in
-# tests/unit/test_reserve_distribution_healthy_band.py), and is RNG-cursor-
+# tests/unit/modules/patient/test_reserve_distribution_healthy_band.py), and is RNG-cursor-
 # neutral vs (8, 2) — numpy's Cheng BB algorithm consumes the same number of
 # uniforms per beta call for any (a > 1, b = 2). Kept module-level so the unit
 # test can pin it and future tweaks stay in one place.

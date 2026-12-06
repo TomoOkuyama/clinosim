@@ -22,7 +22,7 @@ from clinosim.modules.patient.activator import _chronic_onset_min_age_table
 
 pytestmark = pytest.mark.unit
 
-_YAML = Path(__file__).resolve().parents[1].parent / "clinosim" / "locale" / "shared" / "chronic_onset_min_age.yaml"
+_YAML = Path(__file__).resolve().parents[3].parent / "clinosim" / "locale" / "shared" / "chronic_onset_min_age.yaml"
 
 
 def _load_floors() -> dict[str, int]:
