@@ -731,7 +731,7 @@ def _renal_rule_at_visit(
     ``med``, re-evaluated with the visit's own creatinine: ``None`` when the
     visit resulted no creatinine (or the value a rule reads cannot be computed), else
     ``(withheld, dose)``. The insert's clearance limit
-    (``renal.discharge_renal_dose``, the oral discharge band of the drug in
+    (``renal.oral_band_decision``, the oral discharge band of the drug in
     ``country``) reads the Cockcroft-Gault clearance of the visit's creatinine
     (``renal.creatinine_clearance``, the weight charted on the visit) and may
     lower the dose; a drug of the renal hold list (``discharge_rx.renal_hold_drugs``)
@@ -745,9 +745,9 @@ def _renal_rule_at_visit(
     from clinosim.modules.renal.renal_antibiotic_dose import (
         RenalDoseContext,
         creatinine_clearance,
-        discharge_renal_dose,
         estimated_gfr_at,
-        has_discharge_band,
+        has_oral_band,
+        oral_band_decision,
         treats_venous_thromboembolism,
     )
     from clinosim.simulator.discharge_rx import renal_hold_drugs
@@ -756,7 +756,7 @@ def _renal_rule_at_visit(
         return None
     key = med.drug_id or drug_key(med.drug_name)
     dose = str(med.dose or "")
-    banded = has_discharge_band(key, country)
+    banded = has_oral_band(key, country)
     listed = key in renal_hold_drugs()
     crcl = (
         creatinine_clearance(
@@ -769,7 +769,7 @@ def _renal_rule_at_visit(
         if crcl is None:
             return None
         per_day = parse_dose_string(f"{dose} {med.frequency or ''}".strip()).get("frequency_per_day")
-        decision = discharge_renal_dose(key, country, dose, per_day, crcl, vte=treats_venous_thromboembolism(patient))
+        decision = oral_band_decision(key, country, dose, per_day, crcl, vte=treats_venous_thromboembolism(patient))
         if decision is not None and decision.withhold:
             return True, dose
         if decision is not None:

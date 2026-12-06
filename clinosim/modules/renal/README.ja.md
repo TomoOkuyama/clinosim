@@ -62,10 +62,10 @@ from clinosim.modules.renal.renal_antibiotic_dose import (
     estimated_gfr_of_creatinine,   # (patient, at, creatinine, country) -> mL/min/1.73 m2 または None — 国の推算式と満年齢による (Issue #4548)
     keeps_first_dose,              # (order, country) -> bool — 添付文書が初回用量を区分と別に定める
     apply_renal_dose,              # (order, patient, admission_time, at, context) -> None — オーダーをその場で書き換える
-    DischargeRenalDose,            # (withhold, dose, adjusted) — 退院処方の項目への腎機能による判断 (Issue #4176)
-    has_discharge_band,            # (drug_id, country) -> bool — 経口の退院時区分がある薬剤か
+    OralBandDecision,            # (withhold, dose, adjusted) — 退院処方の項目への腎機能による判断 (Issue #4176)
+    has_oral_band,            # (drug_id, country) -> bool — 経口の退院時区分がある薬剤か
     has_renal_review_rule,         # (order, country) -> bool — 毎日の腎機能による見直しがオーダーを読むか: 抗菌薬の規則、または経口の区分を持つ薬剤の経口オーダー (Issue #4422)
-    discharge_renal_dose,          # (drug_id, country, dose, per_day, crcl, *, vte=False) -> DischargeRenalDose または None
+    oral_band_decision,          # (drug_id, country, dose, per_day, crcl, *, vte=False) -> OralBandDecision または None
     treats_venous_thromboembolism, # (patient, disease_id="") -> bool — 抗凝固薬が静脈血栓塞栓症を対象とし、vte_withhold_max_crcl を適用するかどうか (Issue #4285)
     OralRenalDose,                 # (decision, crcl) — 持参薬の入院時オーダーに対する経口区分の判断 (Issue #4319)
     oral_renal_dose_at_placement,  # (drug_id, dose, per_day, patient, encounter_id, admission_time, first_dose_at, context, disease_id="") -> OralRenalDose または None — 退院処方の項目と同じ区分を、オーダーを出す時点で判断する
@@ -154,7 +154,7 @@ state だけで決まる純関数。seed offset は登録しない。
   — Cockcroft-Gault のパラメータと、薬剤・国ごとの、確認できた添付文書の
   クリアランス区分 (用量係数、1 日の絶対用量または 1 回 mg、間隔)
   (Issue #3638, #3961, #3971)。同じ表の別の用量の列は `columns` に書く
-  (Issue #4063)。`discharge_oral` は退院処方の項目の経口の区分を同じスキーマで
+  (Issue #4063)。`oral_bands` は退院処方の項目の経口の区分を同じスキーマで
   持ち、添付文書が投与対象外とするクリアランスを `withhold_max_crcl` で示す
   (Issue #4176)。
 - [`reference_data/aki_response.yaml`](reference_data/aki_response.yaml) — AKI の
@@ -191,7 +191,7 @@ clinosim/modules/renal/
 |---|---|---|
 | 入院日次ループ | [`clinosim/simulator/daily_loop.py`](../../simulator/daily_loop.py) | 日々の結果の後の `aki_course`、透析の実施とその効果の減衰、退院判定と延長、合併症が始める抗凝固薬のための `creatinine_clearance`。 |
 | MAR 生成 | [`clinosim/modules/order/mar.py`](../order/mar.py) | 予定投与の AKI・乳酸による保留 (腎機能による用量はオーダーを出す時点で決める、Issue #4179)。 |
-| 退院処方 | [`clinosim/simulator/discharge_rx.py`](../../simulator/discharge_rx.py) | AKI 中・乳酸高値中に退院時に保留する薬剤。経口の退院時区分がある薬剤の項目に対する退院時の `creatinine_clearance` と `discharge_renal_dose` (Issue #4176)。 |
+| 退院処方 | [`clinosim/simulator/discharge_rx.py`](../../simulator/discharge_rx.py) | AKI 中・乳酸高値中に退院時に保留する薬剤。経口の退院時区分がある薬剤の項目に対する退院時の `creatinine_clearance` と `oral_band_decision` (Issue #4176)。 |
 | 不明病名の経路 | [`clinosim/simulator/unknown_condition.py`](../../simulator/unknown_condition.py) | 支持療法のオーダーを出す時点で決めるための `RenalDoseContext` (普段のクレアチニンを含む) を作る (Issue #4179)。 |
 | 抗菌薬 enricher (院内感染) | [`clinosim/modules/antibiotic/enricher.py`](../antibiotic/enricher.py) | HAI の empirical / narrowed order を書くときの `apply_renal_dose`・`keeps_first_dose` (Issue #4019)。 |
 | VTE 予防 | [`clinosim/modules/prophylaxis/engine.py`](../prophylaxis/engine.py) | エノキサパリンの腎機能別用量のための `cockcroft_gault` (端を守らない方針、Issue #4136)と、その用量の区間のための `creatinine_series`・`dose_periods` (Issue #4200)。 |

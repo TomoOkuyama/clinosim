@@ -24,8 +24,8 @@ from pydantic import ValidationError
 from clinosim.modules.renal.renal_antibiotic_dose import (
     RenalAntibioticDosing,
     _rules,
-    discharge_renal_dose,
-    has_discharge_band,
+    has_oral_band,
+    oral_band_decision,
     treats_venous_thromboembolism,
 )
 
@@ -41,7 +41,7 @@ pytestmark = pytest.mark.unit
     [(60.0, False), (30.0, False), (29.6, False), (29.4, True), (20.0, True), (14.0, True)],
 )
 def test_jp_vte_withheld_below_30(drug: str, dose: str, per_day: int, crcl: float, withhold: bool) -> None:
-    decision = discharge_renal_dose(drug, "JP", dose, per_day, crcl, vte=True)
+    decision = oral_band_decision(drug, "JP", dose, per_day, crcl, vte=True)
     assert decision is not None
     assert decision.withhold is withhold
     if not withhold:
@@ -54,21 +54,21 @@ def test_jp_vte_withheld_below_30(drug: str, dose: str, per_day: int, crcl: floa
 )
 @pytest.mark.parametrize(("crcl", "withhold"), [(29.0, False), (20.0, False), (15.0, False), (14.4, True)])
 def test_jp_other_indication_withheld_below_15(drug: str, dose: str, per_day: int, crcl: float, withhold: bool) -> None:
-    decision = discharge_renal_dose(drug, "JP", dose, per_day, crcl)
+    decision = oral_band_decision(drug, "JP", dose, per_day, crcl)
     assert decision is not None
     assert decision.withhold is withhold
 
 
 @pytest.mark.parametrize(("crcl", "withhold"), [(30.0, False), (15.0, False), (14.6, False), (14.4, True)])
 def test_us_rivaroxaban_vte_withheld_below_15(crcl: float, withhold: bool) -> None:
-    decision = discharge_renal_dose("rivaroxaban", "US", "20mg PO daily", 1, crcl, vte=True)
+    decision = oral_band_decision("rivaroxaban", "US", "20mg PO daily", 1, crcl, vte=True)
     assert decision is not None
     assert decision.withhold is withhold
 
 
 def test_us_rivaroxaban_other_indication_has_no_limit() -> None:
-    assert has_discharge_band("rivaroxaban", "US")
-    decision = discharge_renal_dose("rivaroxaban", "US", "20mg PO daily", 1, 5.0)
+    assert has_oral_band("rivaroxaban", "US")
+    decision = oral_band_decision("rivaroxaban", "US", "20mg PO daily", 1, 5.0)
     assert decision is not None and not decision.withhold
     assert decision.dose == "20mg PO daily"
 
@@ -77,12 +77,12 @@ def test_us_rivaroxaban_other_indication_has_no_limit() -> None:
 def test_jp_vte_indication_does_not_change_other_drugs(drug: str) -> None:
     """The edoxaban (2.4) and warfarin (2.3) inserts state one limit for every indication."""
     for crcl, withhold in ((20.0, False), (14.0, True)):
-        decision = discharge_renal_dose(drug, "JP", "30mg PO daily", 1, crcl, vte=True)
+        decision = oral_band_decision(drug, "JP", "30mg PO daily", 1, crcl, vte=True)
         assert decision is not None and decision.withhold is withhold
 
 
 def test_us_apixaban_still_has_no_rule() -> None:
-    assert discharge_renal_dose("apixaban", "US", "5mg PO BID", 2, 5.0, vte=True) is None
+    assert oral_band_decision("apixaban", "US", "5mg PO BID", 2, 5.0, vte=True) is None
 
 
 @pytest.mark.parametrize(
@@ -105,12 +105,12 @@ def test_treats_venous_thromboembolism(patient_factory, chronic, disease_id, exp
 def test_a_vte_limit_is_a_discharge_rule_only() -> None:
     data = _rules().model_dump()
     data["drugs"]["meropenem"]["US"]["vte_withhold_max_crcl"] = 29
-    with pytest.raises(ValidationError, match="discharge_oral rule only"):
+    with pytest.raises(ValidationError, match="oral_bands rule only"):
         RenalAntibioticDosing.model_validate(data)
 
 
 def test_a_vte_limit_is_not_below_the_general_one() -> None:
     data = _rules().model_dump()
-    data["discharge_oral"]["apixaban"]["JP"]["vte_withhold_max_crcl"] = 10
+    data["oral_bands"]["apixaban"]["JP"]["vte_withhold_max_crcl"] = 10
     with pytest.raises(ValidationError, match="vte_withhold_max_crcl"):
         RenalAntibioticDosing.model_validate(data)

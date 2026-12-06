@@ -1,6 +1,6 @@
 """Oral discharge renal dose bands (Issue #4176).
 
-The bands of ``renal_antibiotic_dosing.yaml`` ``discharge_oral`` (the schema of
+The bands of ``renal_antibiotic_dosing.yaml`` ``oral_bands`` (the schema of
 the antibiotic bands, plus ``withhold_max_crcl`` for a clearance at which the
 label contraindicates or does not recommend the drug) decide the dose of a
 discharge prescription item for the creatinine clearance at discharge. Each
@@ -15,15 +15,15 @@ from pydantic import ValidationError
 from clinosim.modules.renal.renal_antibiotic_dose import (
     RenalAntibioticDosing,
     _rules,
-    discharge_renal_dose,
-    has_discharge_band,
+    has_oral_band,
+    oral_band_decision,
 )
 
 pytestmark = pytest.mark.unit
 
 
 def _decide(drug: str, country: str, dose: str, per_day: int | None, crcl: float):
-    return discharge_renal_dose(drug, country, dose, per_day, crcl)
+    return oral_band_decision(drug, country, dose, per_day, crcl)
 
 
 @pytest.mark.parametrize("country", ["US", "JP"])
@@ -93,11 +93,11 @@ def test_acamprosate_band_with_another_interval_leaves_the_item() -> None:
 def test_unlisted_drug_or_country() -> None:
     # JP acamprosate: the PMDA insert names no clearance (9.2.2 "減量を考慮");
     # the antibiotics' injection bands are not discharge bands.
-    assert not has_discharge_band("acamprosate", "JP")
-    assert discharge_renal_dose("acamprosate", "JP", "666mg", 3, 20.0) is None
-    assert not has_discharge_band("levofloxacin", "JP")
-    assert has_discharge_band("edoxaban", "JP") and has_discharge_band("edoxaban", "US")
-    assert has_discharge_band("acamprosate", "US")
+    assert not has_oral_band("acamprosate", "JP")
+    assert oral_band_decision("acamprosate", "JP", "666mg", 3, 20.0) is None
+    assert not has_oral_band("levofloxacin", "JP")
+    assert has_oral_band("edoxaban", "JP") and has_oral_band("edoxaban", "US")
+    assert has_oral_band("acamprosate", "US")
 
 
 def test_withhold_only_in_discharge_bands() -> None:
@@ -109,7 +109,7 @@ def test_withhold_only_in_discharge_bands() -> None:
 
 def test_discharge_bands_state_dose_mg() -> None:
     data = _rules().model_dump()
-    data["discharge_oral"]["edoxaban"]["JP"]["bands"][0] = {
+    data["oral_bands"]["edoxaban"]["JP"]["bands"][0] = {
         "max_crcl": 50,
         "dose_factor": 0.5,
         "interval_hours": 24,
@@ -120,6 +120,6 @@ def test_discharge_bands_state_dose_mg() -> None:
 
 def test_withhold_below_the_bands() -> None:
     data = _rules().model_dump()
-    data["discharge_oral"]["edoxaban"]["JP"]["withhold_max_crcl"] = 60
+    data["oral_bands"]["edoxaban"]["JP"]["withhold_max_crcl"] = 60
     with pytest.raises(ValidationError, match="withhold_max_crcl"):
         RenalAntibioticDosing.model_validate(data)
