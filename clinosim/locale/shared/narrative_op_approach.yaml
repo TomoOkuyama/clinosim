@@ -3,7 +3,7 @@
 # Format: <lower-cased approach>: {en: <english>, ja: <日本語>, phrase: <bool>}
 # The key is the `procedure.approach` value of a disease YAML
 # (modules/disease/reference_data/*.yaml), lower-cased; every such value has an
-# entry with `en` and `ja` (guard: tests/unit/test_procedure_aftercare_plan_3257.py,
+# entry with `en` and `ja` (guard: tests/unit/modules/procedure/test_procedure_aftercare_plan_3257.py,
 # Issue #3284). An entry without `en` reads as its key in English.
 # `phrase: true` marks a whole description ("medial parapatellar approach",
 # 「3ポート法」): the operative course writes it as it is, while a single token
