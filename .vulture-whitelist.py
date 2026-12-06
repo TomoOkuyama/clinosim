@@ -542,7 +542,7 @@ _._reset_for_test  # audit/registry.py:40 (test-only hook for registry reset)
 _.get_by_id  # types/staff.py:40 (used in tests/unit/test_staff_types.py)
 _.hours_for  # modules/encounter/temporal_allowances.py TemporalAllowance (tests/invariants/temporal.py, Issue #3983)
 # Country profile API (Issue #3140, step 1 of the country-profile migration):
-# tests/unit/test_country_profile_3140.py reads it now; production readers
+# tests/unit/core/test_country_profile_3140.py reads it now; production readers
 # arrive in the later migration steps.
 _.name_order  # country_profile.py _Formats
 _.date_format  # country_profile.py _Formats

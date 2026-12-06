@@ -19,7 +19,7 @@ from clinosim.determinism import sha_index, sha_quantile
 
 pytestmark = pytest.mark.unit
 
-_ROOT = Path(__file__).resolve().parents[2] / "clinosim"
+_ROOT = Path(__file__).resolve().parents[3] / "clinosim"
 _CANONICAL = {"determinism.py", "seeding.py"}
 _RATCHET = {
     # Identifiers built from a hash, not draws.
