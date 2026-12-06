@@ -457,7 +457,7 @@ Individual files:
   — `record_death` / `is_alive` / `vital_status` death bookkeeping.
 - [`tests/unit/test_forward_mortality_2167.py`](../../../tests/unit/test_forward_mortality_2167.py)
   — forward community-mortality draw in `advance_population`.
-- [`tests/unit/test_newborn_enrollment_2168.py`](../../../tests/unit/test_newborn_enrollment_2168.py)
+- [`tests/unit/modules/immunization/test_newborn_enrollment_2168.py`](../../../tests/unit/modules/immunization/test_newborn_enrollment_2168.py)
   — newborn enrollment at birth-stay discharge.
 - [`tests/integration/test_forward_loop_lifecycle_2169.py`](../../../tests/integration/test_forward_loop_lifecycle_2169.py)
   — forward-loop lifecycle invariants (no encounter after death,

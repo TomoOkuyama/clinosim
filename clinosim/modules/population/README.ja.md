@@ -419,7 +419,7 @@ pytest tests/integration -k population -q
   — `record_death` / `is_alive` / `vital_status` の死亡記録。
 - [`tests/unit/test_forward_mortality_2167.py`](../../../tests/unit/test_forward_mortality_2167.py)
   — `advance_population` の前進型院外死亡判定。
-- [`tests/unit/test_newborn_enrollment_2168.py`](../../../tests/unit/test_newborn_enrollment_2168.py)
+- [`tests/unit/modules/immunization/test_newborn_enrollment_2168.py`](../../../tests/unit/modules/immunization/test_newborn_enrollment_2168.py)
   — 出生入院退院時の新生児 enroll。
 - [`tests/integration/test_forward_loop_lifecycle_2169.py`](../../../tests/integration/test_forward_loop_lifecycle_2169.py)
   — 前進ループのライフサイクル不変量 (死亡後 encounter なし、
