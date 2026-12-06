@@ -98,7 +98,8 @@ def _bleed_held_antithrombotic(record) -> bool:
     return False
 
 
-def test_cerebral_infarction_no_prior_ac_discharge_rx_includes_chronic_continuation():
+@pytest.mark.parametrize("seed", [901, 905])
+def test_cerebral_infarction_no_prior_ac_discharge_rx_includes_chronic_continuation(seed: int):
     """cerebral_infarction admission without prior chronic AC condition.
 
     Post-fix expectation:
@@ -112,13 +113,9 @@ def test_cerebral_infarction_no_prior_ac_discharge_rx_includes_chronic_continuat
     discharge_rx omits ALL four categories → this test FAILS (0/N cohort
     hits for each). That FAIL is the required TDD signal.
     """
-    # Seed 902 since the perfusion readers of Issue #4539 changed the random course: with seed 901
-    # a sudden-deterioration stay admitted after noon had its antithrombotics held for the bleed
-    # before the plan's first aspirin, which leaves no stop marker for _bleed_held_antithrombotic.
-    # Seed 903 since Issue #4546 (labs and vital signs at their own time) moved the random course
-    # again: with seed 902 the same kind of sudden-deterioration stay (its aspirin stopped by the
-    # archetype, not by a complication hold) is drawn.
-    cfg = SimulatorConfig(random_seed=903, country="JP")
+    # Seeds 901 and 905 reach the sudden-deterioration stay admitted after noon whose bleed hold is
+    # decided before the plan's first aspirin; the planned start is recorded as held (Issue #4566).
+    cfg = SimulatorConfig(random_seed=seed, country="JP")
     scenario = ForcedScenario(
         disease_id="cerebral_infarction",
         count=8,

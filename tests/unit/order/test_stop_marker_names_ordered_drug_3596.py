@@ -52,6 +52,9 @@ def test_no_stop_marker_for_a_drug_never_ordered(disease: str, archetype: str, c
             name = o.display_name or ""
             if o.order_type != OrderType.MEDICATION or not name.startswith("DISCONTINUE:"):
                 continue
+            # Issue #4566: the hold of a planned start the stay's bleed hold ruled out names no order.
+            if o.stop_reason == "complication_hold" and not o.stops_order_id:
+                continue
             drug = name.removeprefix("DISCONTINUE:").strip()
             if not any(
                 not (p.display_name or "").startswith("DISCONTINUE:")
