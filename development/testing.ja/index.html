@@ -2575,7 +2575,14 @@ profile と variant を再生成して解消します。JSON を手で merge し
   <code>count("&lt;path&gt;")</code> を 1 つ置きます。カウンタは乱数を消費せず、CIF にも FHIR に
   も書かれず、実行の開始ごとにリセットされます。ランナーが出力ツリーの外の JSON
   サイドカーに書き出します。各シナリオは発火すべき経路を <code>expect</code> に列挙し、
-  1 つでも発火しなければ <code>run_corpus.py check</code> が失敗します。</li>
+  1 つでも発火しなければ <code>run_corpus.py check</code> が失敗します。未解決のバグで
+  発火しない経路はシナリオに <code>expect: {xfail: {&lt;path&gt;: "#&lt;issue&gt;"}}</code> で印を付け
+  ます (経路は <code>all</code> か国別リストに残します)。<code>check</code> はそれを <code>KNOWN DEFECT</code>
+  と表示して失敗にはせず、発火した場合は修正と一緒に印を外すよう失敗にします。
+  この検査は全 pull request でも実行されます。<code>tests/invariants/test_cohort_invariants.py</code>
+  が、<code>invariants</code> ジョブがすでに生成しているコーパスのカウンタを検査する
+  ため (Issue #4588)、期待経路を黙らせる挙動変更は <code>refactoring</code> ラベルの有無に
+  関わらずここで失敗します。</li>
 <li><strong>比較</strong> — <code>scripts/refactor-diff.sh &lt;base&gt; &lt;head&gt;</code> は 2 つのコミットを
   detached worktree に展開し、それぞれでコーパスと US / JP コホート (seed 42、
   人口は既定 200・上限 300、2025-07-01..2026-06-30、CIF と FHIR) を生成し、全

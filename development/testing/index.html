@@ -2680,7 +2680,14 @@ stays. Three pieces work together (Issue #3976):</p>
   written into CIF or FHIR, and are reset at the start of every run; the
   runner writes them to a JSON sidecar outside the output tree. Each scenario
   lists the paths it must fire (<code>expect</code>), and <code>run_corpus.py check</code> fails
-  when one did not.</li>
+  when one did not. A path silenced by an open bug is marked in the scenario,
+  <code>expect: {xfail: {&lt;path&gt;: "#&lt;issue&gt;"}}</code> (the path stays in <code>all</code> or the
+  country list): <code>check</code> prints it as <code>KNOWN DEFECT</code>, does not fail on it, and
+  fails once it fires so the mark is removed with the fix. The check also runs
+  on every pull request: <code>tests/invariants/test_cohort_invariants.py</code> checks the
+  counters of the corpus the <code>invariants</code> job already generates (Issue #4588),
+  so a behaviour change that silences an expected path fails there, not only on
+  the <code>refactoring</code> label.</li>
 <li><strong>The comparison</strong> — <code>scripts/refactor-diff.sh &lt;base&gt; &lt;head&gt;</code> checks out
   both commits in detached worktrees, generates the corpus and a US and a JP
   cohort (seed 42, population 200 by default and at most 300,
