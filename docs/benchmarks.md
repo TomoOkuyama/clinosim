@@ -71,7 +71,7 @@ Add a new benchmark by:
    - one or more `<baseline_name>_baseline(labels) -> BaselineReport`
 2. Update `clinosim/benchmarks/__init__.py` to re-export
 3. Update `clinosim/benchmarks/cli.py` to add the new task to `TASKS`
-4. Add unit tests under `tests/unit/test_benchmark_harness.py` (or a new file)
+4. Add unit tests under `tests/unit/benchmarks/test_benchmark_harness.py` (or a new file)
 
 ## Out of scope (deferred)
 
