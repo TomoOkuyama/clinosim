@@ -680,6 +680,7 @@ def _place_complication_monitoring_orders(stay: _Stay, run: _Run, day: int, lab_
                         order_id=f"ORD-{stay.encounter_id}-CMP-D{day}-{lab_token}"
                         + (f"-{idx}" if len(targets) > 1 else ""),
                         patient_id=stay.patient.patient_id,
+                        encounter_id=stay.encounter_id,
                         order_type=target.order_type,
                         display_name=target.name,
                         urgency="routine",
@@ -954,6 +955,7 @@ def _add_archetype_workup(stay: _Stay, run: _Run, day: int, mod: dict) -> None:
                 Order(
                     order_id=order_id,
                     patient_id=stay.patient.patient_id,
+                    encounter_id=stay.encounter_id,
                     order_type=target.order_type,
                     display_name=target.name,
                     urgency="stat",
@@ -970,6 +972,7 @@ def _add_archetype_workup(stay: _Stay, run: _Run, day: int, mod: dict) -> None:
             Order(
                 order_id=f"ORD-{encounter_id}-MOD-D{day}-IMG-{img_idx}",
                 patient_id=stay.patient.patient_id,
+                encounter_id=stay.encounter_id,
                 order_type=OrderType.IMAGING,
                 display_name=img_name,
                 urgency="stat",
@@ -1103,6 +1106,7 @@ def _start_archetype_treatments(stay: _Stay, run: _Run, day: int, mod: dict) -> 
             order = Order(
                 order_id=order_id,
                 patient_id=stay.patient.patient_id,
+                encounter_id=stay.encounter_id,
                 order_type=order_type,
                 display_name=display,
                 urgency="urgent",
@@ -1130,6 +1134,7 @@ def _start_archetype_treatments(stay: _Stay, run: _Run, day: int, mod: dict) -> 
                 Order(
                     order_id=f"ORD-{encounter_id}-PROC-D{day}-{sanitize_id_token(proc, 8)}",
                     patient_id=stay.patient.patient_id,
+                    encounter_id=stay.encounter_id,
                     order_type=OrderType.PROCEDURE,
                     display_name=display,
                     urgency="urgent",
@@ -1895,6 +1900,7 @@ def _append_diet_order(stay: _Stay, run: _Run, day: int, diet: str, when: dateti
         Order(
             order_id=f"ORD-{stay.encounter_id}-DIET-D{day}{suffix}",
             patient_id=stay.patient.patient_id,
+            encounter_id=stay.encounter_id,
             order_type=OrderType.DIET,
             display_name=diet,
             urgency="routine",
@@ -2349,6 +2355,7 @@ def _start_niv(stay: _Stay, run: _Run, day: int, started_at: datetime) -> None:
             Order(
                 order_id=f"ORD-{stay.encounter_id}-NIV-D{day}",
                 patient_id=stay.patient.patient_id,
+                encounter_id=stay.encounter_id,
                 order_type=OrderType.PROCEDURE,
                 display_name=niv.order_name,
                 urgency="urgent",
