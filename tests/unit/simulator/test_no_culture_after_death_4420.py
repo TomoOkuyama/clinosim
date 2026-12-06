@@ -14,8 +14,6 @@ import pytest
 
 from clinosim import fired_counters
 from clinosim.modules.clinical_course.terminal_course import drop_cultures_after_death
-from clinosim.simulator.engine import run_forced
-from clinosim.types.config import ForcedScenario, SimulatorConfig
 from clinosim.types.encounter import Order, OrderStatus, OrderType
 from clinosim.types.microbiology import MicrobiologyResult
 
@@ -83,22 +81,17 @@ def test_a_culture_reported_at_the_death_is_kept() -> None:
     assert orders[0].status == OrderStatus.PLACED
 
 
-def test_a_forced_death_has_no_culture_reported_after_it() -> None:
-    """The stays of the issue: severe bacterial pneumonia in a man of 90 with CKD stage 5; among the
-    first eight stays of seed 47 (US, sudden deterioration) a stay dies with a blood culture of the day
-    before still out (seed 47 since the discharge holds of Issue #4574 changed the random course; eight
-    since the perfusion readers of Issue #4539 did)."""
-    scenario = ForcedScenario(
-        disease_id="bacterial_pneumonia",
-        count=8,
+def test_a_forced_death_has_no_culture_reported_after_it(stay_factory) -> None:
+    """The stay of the issue: severe bacterial pneumonia in a man of 90 with CKD stage 5, dying on hospital
+    day 3 with a blood culture of the day before still out (forced with ``death_day``, Issue #4592)."""
+    record = stay_factory(
+        "bacterial_pneumonia",
         severity="severe",
         archetype="sudden_deterioration",
-        patient_overrides={"age": 90, "sex": "M", "chronic_conditions": ["N18.5"]},
+        patient={"age": 90, "sex": "M", "chronic_conditions": ["N18.5"]},
+        death_day=3,
+        expect=["microbiology.after_death.dropped"],
     )
-    dataset = run_forced(scenario, SimulatorConfig(random_seed=47, country="US"))
-    dead = [r for r in dataset.patients if r.patient.death_datetime is not None]
-    assert dead, "the scenario no longer produces a death; pick a stay that does"
-    for record in dead:
-        death = record.patient.death_datetime
-        assert [m.reported_datetime for m in record.microbiology if m.reported_datetime > death] == []
-    assert fired_counters.snapshot().get("microbiology.after_death.dropped", 0) >= 1
+    death = record.patient.death_datetime
+    assert death is not None
+    assert [m.reported_datetime for m in record.microbiology if m.reported_datetime > death] == []

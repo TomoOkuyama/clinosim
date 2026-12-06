@@ -53,19 +53,16 @@ def test_forced_complication_model_rejects_unknown_keys():
 
 
 @pytest.mark.unit
-def test_run_forced_fires_the_forced_complication_on_its_day():
-    from clinosim.simulator.engine import run_forced
-    from clinosim.types.config import SimulatorConfig
-
-    scenario = ForcedScenario(
-        disease_id="urinary_tract_infection",
+def test_run_forced_fires_the_forced_complication_on_its_day(stay_factory):
+    # The stay is kept in hospital through day 3 (Issue #4591): a smooth-recovery stay can end
+    # on day 3 before the forced onset is recorded.
+    record = stay_factory(
+        "urinary_tract_infection",
         severity="moderate",
         archetype="smooth_recovery",
-        patient_overrides={"age": 70, "sex": "F"},
-        force_complications=[ForcedComplication(name="dvt", day=3)],
+        patient={"age": 70, "sex": "F"},
+        complications={"dvt": 3},
+        alive_through_day=3,
     )
-    # Seed 44 (Issue #4546 moved the stay's draws: with seed 42 the stay now ends on day 3,
-    # before the forced DVT is recorded); seed 44 reaches day 3 before and after.
-    record = run_forced(scenario, SimulatorConfig(random_seed=44, country="US")).patients[0]
     onsets = {(c["name"], c["onset_day"]) for c in record.complications_occurred}
     assert ("dvt", 3) in onsets

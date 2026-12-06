@@ -98,8 +98,23 @@ def _bleed_held_antithrombotic(record) -> bool:
     return False
 
 
-@pytest.mark.parametrize("seed", [901, 905])
-def test_cerebral_infarction_no_prior_ac_discharge_rx_includes_chronic_continuation(seed: int):
+# Issue #4592: the first two cases reach their path by construction (a recovering course with the default
+# seed; a hemorrhagic transformation forced on day 1, the bleed branch below). Seeds 901 and 905 stay for
+# the third path, which a forced stay cannot build: a sudden-deterioration stay admitted after noon (a forced
+# stay is always admitted at about 00:45, ``run_forced``) whose bleed hold is decided before the plan's first
+# aspirin. A sudden-deterioration stay cannot be pinned here either: its archetype stops the aspirin without
+# a stop marker, so the invariant below fails for it (checked with eight stays at seeds 42 to 45 and 905: some stay
+# has no antithrombotic at discharge).
+@pytest.mark.parametrize(
+    ("seed", "archetype", "forced"),
+    [
+        (42, "smooth_recovery", {}),
+        (42, "smooth_recovery", {"hemorrhagic_transformation": 1}),
+        (901, None, {}),
+        (905, None, {}),
+    ],
+)
+def test_cerebral_infarction_no_prior_ac_discharge_rx_includes_chronic_continuation(seed: int, archetype, forced):
     """cerebral_infarction admission without prior chronic AC condition.
 
     Post-fix expectation:
@@ -120,7 +135,9 @@ def test_cerebral_infarction_no_prior_ac_discharge_rx_includes_chronic_continuat
         disease_id="cerebral_infarction",
         count=8,
         severity="moderate",
+        archetype=archetype,
         patient_overrides={"chronic_conditions": []},
+        force_complications=[{"name": n, "day": d} for n, d in forced.items()],
     )
     ds = run_forced(scenario, cfg)
     assert ds.patients, "run_forced produced no records"

@@ -3,10 +3,9 @@
 Forced cerebral infarction stays: the ``sudden_deterioration`` course (its day-2 stop is the
 hemorrhagic transformation's ``hold_antithrombotics``, Issue #4429) of men aged 74 with atrial
 fibrillation, where a deep vein thrombosis drawn on a later day started heparin and the discharge
-continued edoxaban or rivaroxaban; and the seed-901 stays of the discharge test, one of whose
-hemorrhagic transformations came before the stroke plan's aspirin, held nothing and left the
-discharge prescribing aspirin. Every bleed now records the stay's hold, read when a later
-complication would start an anticoagulant and at discharge.
+continued edoxaban or rivaroxaban; and a hemorrhagic transformation forced on day 1, before the
+stroke plan's aspirin, which the discharge must not prescribe. Every bleed now records the stay's
+hold, read when a later complication would start an anticoagulant and at discharge.
 """
 
 from __future__ import annotations
@@ -71,45 +70,38 @@ def _check(records) -> int:  # type: ignore[no-untyped-def]
     return bled
 
 
-# US seed 54 since the perfusion readers of Issue #4539 changed the random course: with seed 42
-# none of the five US stays draws a deep vein thrombosis after the decline any more (the draw is
-# rare: 2 of 100 such stays at seeds 42-61 before the change, 3 of 100 after).
-# US seed 55 since Issue #4546 (labs and vital signs at their own time) moved the course again: with
-# seed 54 no US stay draws the deep vein thrombosis after the decline.
-@pytest.mark.parametrize(("country", "count", "seed"), [("JP", 10, 42), ("US", 5, 55)])
-def test_no_dvt_anticoagulant_after_the_strokes_sudden_decline(country: str, count: int, seed: int) -> None:
-    dataset = run_forced(
-        ForcedScenario(
-            disease_id="cerebral_infarction",
-            count=count,
-            severity="moderate",
-            archetype="sudden_deterioration",
-            patient_overrides={"age": 74, "sex": "M", "chronic_conditions": ["I48"]},
-        ),
-        SimulatorConfig(random_seed=seed, country=country),
+@pytest.mark.parametrize("country", ["US", "JP"])
+def test_no_dvt_anticoagulant_after_the_strokes_sudden_decline(country: str, stay_factory) -> None:
+    """A deep vein thrombosis forced on day 3, the day after the sudden decline's day-2 hold (Issue #4592:
+    the stay is kept in hospital through it, not found by a seed)."""
+    record = stay_factory(
+        "cerebral_infarction",
+        country=country,
+        severity="moderate",
+        archetype="sudden_deterioration",
+        patient={"age": 74, "sex": "M", "chronic_conditions": ["I48"]},
+        complications={"dvt": 3},
+        alive_through_day=3,
+        expect=["complication.treatment.withheld_for_intracranial_hemorrhage"],
     )
-    assert _check(dataset.patients) >= count - 1
-    dvt = [r for r in dataset.patients if any(c.get("name") == "dvt" for c in r.complications_occurred)]
-    assert dvt, "the seed draws a deep vein thrombosis after the decline"
-    for record in dvt:
-        withheld = [
-            e for e in record.patient.safety_skip_log if e.verdict.rule_id == COMPLICATION_ANTICOAGULATION_WITHHELD_RULE
-        ]
-        assert withheld, f"{record.encounters[0].encounter_id}: the withheld treatment is recorded"
+    assert _check([record]) == 1
+    withheld = [
+        e for e in record.patient.safety_skip_log if e.verdict.rule_id == COMPLICATION_ANTICOAGULATION_WITHHELD_RULE
+    ]
+    assert withheld, f"{record.encounters[0].encounter_id}: the withheld treatment is recorded"
 
 
-def test_no_aspirin_at_discharge_after_a_bleed_that_held_nothing() -> None:
-    dataset = run_forced(
-        ForcedScenario(
-            disease_id="cerebral_infarction",
-            count=8,
-            severity="moderate",
-            patient_overrides={"chronic_conditions": []},
-        ),
-        # Seed 902 since Issue #4546 moved the course: with seed 901 no stay bleeds.
-        SimulatorConfig(random_seed=902, country="JP"),
+def test_no_aspirin_at_discharge_after_a_bleed_that_held_nothing(stay_factory) -> None:
+    """A hemorrhagic transformation forced on day 1, before the plan's first aspirin."""
+    record = stay_factory(
+        "cerebral_infarction",
+        country="JP",
+        severity="moderate",
+        patient={"chronic_conditions": []},
+        complications={"hemorrhagic_transformation": 1},
+        expect=["complication.stay_bleed_hold.recorded"],
     )
-    assert _check(dataset.patients) >= 1
+    assert _check([record]) == 1
 
 
 def test_the_stroke_plan_starts_no_anticoagulant_after_the_sudden_decline() -> None:
