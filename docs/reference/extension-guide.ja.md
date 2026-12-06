@@ -4,6 +4,8 @@
 
 ### 新規疾患追加
 
+実測したファイル一覧、完全性 gate、動く固定値: [`docs/recipes/disease.ja.md`](../recipes/disease.ja.md) と [`docs/recipes/complication.ja.md`](../recipes/complication.ja.md)。
+
 1. `clinosim/modules/disease/reference_data/<disease_id>.yaml` を
    作成 (既存疾患をテンプレートに)。
 2. `clinosim/locale/<country>/demographics.yaml` の incidence リスト
@@ -39,6 +41,8 @@
    `pytest tests/unit/test_diagnosis_code_coverage.py`。
 
 ### 新規国追加
+
+scaffold を実測した手順: [`docs/recipes/country.ja.md`](../recipes/country.ja.md)。
 
 1. `clinosim/locale/<country_code>/` フォルダを `country.yaml` (国プロファイル)
    付きで作成。このファイルがあることで国が存在する (国 → ディレクトリの

@@ -183,6 +183,8 @@ from clinosim.modules.clinical_course.complication_monitoring import (  # Issue 
 
 ### 合併症アクションの種類の追加
 
+新しいアクションの種類を要さない合併症 (ブロックと 2 つの表の行) は recipe [`docs/recipes/complication.ja.md`](../../../docs/recipes/complication.ja.md) です。
+
 入院日に発生した合併症ごとに、日次ループ (`simulator/daily_loop.py::_apply_complications`) は状態変化、持続 hold、合併症の記録、意識レベルの低下を適用し、その後 `run_complication_handlers` を呼ぶ。`COMPLICATION_ACTION_HANDLERS` のうち `applies(entry)` が真の項目が `order` の順に実行される (抗菌薬 10、治療または中止 20、非侵襲的陽圧換気 30、気道確保 40、ICU 転棟 50、AKI 時の薬剤キャンセル 60。Issue #4185 から全種類が登録項目である)。種類を加えるには、`complication_handlers/` にその `applies` と `run` と `ComplicationActionHandler(kind, order, applies, run)` を書いたファイルを 1 つ置き、実行すべき `order` の位置でリストに加える。handler が入院を読み書きするのは `ComplicationActionContext` を通じてだけである。context にない機能が要るなら、Protocol にメソッドを加え、simulator の context (`daily_loop.py::_StayComplicationActions`) に実装する。handler は simulator を import せず、入院の RNG から引かない。乱数は `complication_action_seed` で seed した生成器から引く。新しい種類は fake context の単体テスト (`tests/unit/modules/clinical_course/test_complication_handlers_4183.py`) と、その counter を発火させる corpus シナリオで固定する。
 
 種類のアクションが退院処方に引き継がれる (薬を継続する、クラスを除外する、保留した在宅の薬に判断が要る) ときは、その handler に入院のオーダから `ComplicationDischargeEffects` (`clinosim/types/complication_discharge.py`) を返す `discharge_effects` 関数 (`ComplicationDischargeContribution`) を持たせる。退院時に `simulator/inpatient.py::_finalize_discharge` が `complication_discharge_effects` を呼び、寄与を `order` の順に合わせた値をそのまま `build_discharge_rx(complication_effects=)` に渡す (Issue #4201)。simulator は編集しない。現在寄与するのは治療・中止の handler (20) だけである。

@@ -376,6 +376,9 @@ Located at `clinosim/modules/disease/reference_data/`. Validated by Pydantic mod
 
 Adding a new disease:
 
+The tables a disease appears in, the test that fails for each skipped one and the pins that move are in [`docs/recipes/disease.md`](docs/recipes/disease.md); a new complication: [`docs/recipes/complication.md`](docs/recipes/complication.md). The completeness gate `tests/unit/modules/disease/test_disease_entry_completeness.py` fails when a required table has no entry for a disease or complication; its allow-lists carry the reasons.
+
+
 1. Create `clinosim/modules/disease/reference_data/<disease_id>.yaml`
 2. Reference an existing disease as template
 3. Required (validated by `DiseaseProtocol`): `disease_id`, `icd_codes`, `severity`. Also fill in `chief_complaint` (multi-language dict), `department`, `target_los`, `course_archetypes` and `outcome_benchmarks` — they have defaults, so omitting them does not fail validation but leaves the disease under-specified

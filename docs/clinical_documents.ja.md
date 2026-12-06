@@ -410,6 +410,8 @@ narrative version の `manifest.json` はこれらを集約:
 
 ## 新規文書種別の追加
 
+実測した例で、手順を飛ばしたときに落ちるテストを付けたファイル一覧は recipe [`docs/recipes/document-type.ja.md`](recipes/document-type.ja.md) にあります。以下の手順は format と planner を説明します。
+
 **スコープ注記:** エンカウンター当たりの生成数が多い文書 (例:
 Consultation Note、シフト別追加 note) を追加する際は、スコープ判断
 を先に確認 — エンカウンター当たり文書数を 5–10× に増やし FHIR export

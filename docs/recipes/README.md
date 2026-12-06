@@ -11,3 +11,7 @@ The recipes for a new module, a new hook and a new extension point (A, B and C) 
 | [Add a drug](drug.md) | A catalog entry with its RxNorm and YJ rows and snapshots |
 | [Add a lab](lab.md) | An analyte with its LOINC and JLAC10 codes, constants, reference ranges and display name |
 | [Add an interaction rule](interaction-rule.md) | A rule in the drug_safety file of its kind, with its source and its test |
+| [Add a disease](disease.md) | A protocol and its entry in each per-disease table, with the completeness gate and the pins that move |
+| [Add a complication](complication.md) | A block of a disease protocol, its display name and its diagnosis classification |
+| [Add a document type](document-type.md) | A LOINC code, two enums, a spec, section slugs, builders and the prompt block |
+| [Add a country](country.md) | A locale folder and the entries outside it |

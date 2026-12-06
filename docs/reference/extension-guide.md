@@ -4,6 +4,8 @@
 
 ### Add a new disease
 
+Measured file list, the completeness gate and the pins that move: [`docs/recipes/disease.md`](../recipes/disease.md) and [`docs/recipes/complication.md`](../recipes/complication.md).
+
 1. Create `clinosim/modules/disease/reference_data/<disease_id>.yaml` (use existing disease as template).
 2. Add to incidence list in `clinosim/locale/<country>/demographics.yaml`.
 3. **Register every `icd_codes` value (primary AND variants) in the code data** — US billable leaves in `clinosim/codes/data/icd-10-cm.yaml`, JP WHO codes in `clinosim/codes/data/icd-10.yaml`, with a mapping entry in `clinosim/locale/<country>/code_mapping_diagnosis.yaml` when the disease code needs folding (e.g. CM-granularity → WHO parent). Skipping this makes the FHIR Condition display fall back to approximate prefix-matched text. See `AGENTS.md` → "Diagnosis code coverage".
@@ -21,6 +23,8 @@ Details: `clinosim/modules/disease/README.md`
 4. Test: `clinosim test-encounter <condition_id>` and `pytest tests/unit/test_diagnosis_code_coverage.py`.
 
 ### Add a new country
+
+Measured sequence of the scaffold: [`docs/recipes/country.md`](../recipes/country.md).
 
 1. Create `clinosim/locale/<country_code>/` with `country.yaml` — the country profile; a country exists when this file exists (there is no country-to-directory map)
 2. Add `names.yaml`, `addresses.yaml`, `demographics.yaml`, `reference_range_lab.yaml`, `formatting.yaml`, `care_practice.yaml`, `population_genetics.yaml` and the `code_mapping_*.yaml` files
