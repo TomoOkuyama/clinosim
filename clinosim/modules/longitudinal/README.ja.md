@@ -49,6 +49,7 @@ from clinosim.modules.longitudinal import (
 - `numpy` — RNG + math。
 - `clinosim.modules.observation` — `canonical_lab_name`（関数内の遅延 import）。
 - `clinosim.modules.physiology` — `estimated_gfr`（関数内の遅延 import）。
+- `clinosim.modules.renal` — `aki_course`, `aki_response_rules` (`aki_response.py`、関数内の遅延 import): CKD stage の再記述は、その record の AKI 経過が活動中に採取した eGFR 結果を除く (Issue #4549)。
 
 ## データファイル
 
@@ -89,6 +90,7 @@ clinosim/modules/longitudinal/
 - `clinosim.modules.population.aging.advance_population` — 地域死亡 draw と残りの aging pass の後に `advance_one_year` を 1 人 1 年 1 回 (Markov 遷移率に `multiplier_fn=_comorbidity_multiplier` を渡す)。
 - `clinosim.modules.physiology.engine.derive_lab_values` — `hba1c_latent` を `state_at(person, when).continuous["hba1c"]` から読み、yaml の per-encounter noise (sigma 0.20 %) を overlay。
 - `clinosim.modules.patient.activator._derive_chronic_conditions` — DM stage 文字列を当該年スナップショットから構築。
+- `clinosim.modules.patient.activator.activate_patient` と `clinosim.modules.physiology.engine.ldl_latent_at` — 受診年の BMI、SBP、LDL の latent を `latent_at` で読む (Issue #4550)。latent の AR(1) step は、前年までに発火した治療 event の `latent_effect` (SGLT2 阻害薬・基礎インスリン追加後の HbA1c 低下) を加える。
 
 ## 関連 module
 

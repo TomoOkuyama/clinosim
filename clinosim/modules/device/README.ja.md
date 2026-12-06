@@ -77,6 +77,7 @@ from clinosim.modules.device.device_removal import (
   評価入力)。
 - `pydantic` — `devices.yaml` のスキーマ検証。
 - `clinosim.modules.clinical_course.predicates` — `DEVICE_PLACEMENT`、`named_conditions` (`engine.py`、モジュールレベルの import: 配置条件の名前は条件名レジストリの項目、Issue #4490)。`clinosim.fired_counters` — `count_each` も。
+- `clinosim.modules.physiology` — `perfusion_acute_reading` (`engine.py`): `hypoxia` 適応は慢性の不足分を除いた灌流を読む (Issue #4539)。
 
 ## 定数と設定
 

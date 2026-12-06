@@ -143,6 +143,7 @@ state だけで決まる純関数。seed offset は登録しない。
   (血液透析 1 回の Procedure、Issue #4140)、
   `clinosim.types.procedure` — `ProcedureRecord`。
 - `clinosim.modules.order.dose_text` — `parse_strength`、`rewrite_dose`、`StrengthVariant` (`renal_antibiotic_dose.py`、腎用量帯が読み書きする記載強度、Issue #4507)。
+- `clinosim.modules.physiology.egfr` — `estimated_gfr` (遅延 import。添付文書が eGFR で示す薬のためにクレアチニンの eGFR を求める、`renal_antibiotic_dose.estimated_gfr_of_creatinine`、Issue #4548)。`clinosim.age_bands` — `age_in_years`。
 
 ## 定数と設定
 

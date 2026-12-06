@@ -113,6 +113,7 @@ lab を visit の `visit_labs` に merge する。
 - `clinosim.modules.observation` — 追加で `BASELINE_LAB_NORMALS`（関数内の遅延 import）。
 - `clinosim.modules.physiology` — `initialize_state`, `medication_flags_from_context`, `scenario_flags_from_protocol`（関数内の遅延 import）。
 - `clinosim.modules.observation.true_labs` — `patient_true_labs`, `relate_egfr_to_creatinine`（関数内の遅延 import。Issue #4143、以前は `clinosim/simulator/lab_pipeline.py` から）。
+- `clinosim.modules.patient` — `medications_of_record`, `with_medications`(`medication_timeline`:記録の encounter 開始時の常用薬、Issue #4577)。
 
 ## 定数と設定
 

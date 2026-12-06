@@ -139,6 +139,7 @@ forward-compatible for format-specific settings but currently unused.
 - `clinosim.modules.triage` — `admitted_ed_stay`.
 - `clinosim.modules.imaging` — also `imaging_impression_keywords`.
 - `clinosim.modules.order.dose_text` — `parse_strength`, `parse_route`, `StrengthVariant`, `RouteVariant` (`fhir_r4/lib/dosage.py`, the amount and route of a MAR dose text, Issue #4509).
+- `clinosim.modules.patient` — `medications_of_record` (`medication_timeline`: the home medications a record's encounter began with, Issue #4577).
 
 ## Constants and configuration
 
