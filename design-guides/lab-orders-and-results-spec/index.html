@@ -2595,7 +2595,7 @@
 <td><code>tests/unit/observation/test_reversal_ends_warfarin_effect_4306.py</code></td>
 </tr>
 <tr>
-<td>The FHIR export judges a result against the medications the encounter started with (the record's <code>home_medications_at_admission</code>, the list the simulator passed to <code>medications_in_effect</code> for that result), not against the patient block, which is the list when the record was written and which a later stay may have changed (Issue #4332). A record without that list falls back to the patient block.</td>
+<td>The FHIR export judges a result against the medications the encounter started with (the record's <code>home_medications_at_admission</code>, the list the simulator passed to <code>medications_in_effect</code> for that result), not against the patient block, which in CIF written before Issue #4577 is the list when the record was written and which a later stay may have changed (Issue #4332). A record without that list falls back to the patient block.</td>
 <td><code>output/fhir_r4/labs/observations.py::_encounter_home_medications</code></td>
 <td><code>tests/unit/output/test_inr_range_medications_at_result_4332.py</code></td>
 </tr>
