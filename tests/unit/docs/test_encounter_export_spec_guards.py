@@ -9,7 +9,7 @@ import pytest
 
 pytestmark = pytest.mark.unit
 
-_PKG = Path(__file__).resolve().parents[2] / "clinosim"
+_PKG = Path(__file__).resolve().parents[3] / "clinosim"
 _ENCOUNTER_SIMULATORS = ("emergency.py", "inpatient.py", "outpatient.py", "perinatal.py", "unknown_condition.py")
 # The per-resource finishing passes run only inside builder._finalize_resource.
 _FINISH_PASSES = (

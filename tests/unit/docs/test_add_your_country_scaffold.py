@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[3]
 GUIDE = ROOT / "docs" / "add-your-country.md"
 TEMPLATE_DIR = ROOT / "clinosim" / "locale" / "_template"
 

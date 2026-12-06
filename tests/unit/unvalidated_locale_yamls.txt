@@ -1,6 +1,6 @@
 # Locale YAMLs (clinosim/locale/**) that no Pydantic model validates yet (Issue #4497, spec configuration-and-reference-data-spec §5).
 # Shrink-only: a file that gains a model must be removed here in the same pull request; a new locale YAML
-# without a model fails tests/unit/test_configuration_spec_guards.py::test_unvalidated_locale_yamls_list_only_shrinks.
+# without a model fails tests/unit/docs/test_configuration_spec_guards.py::test_unvalidated_locale_yamls_list_only_shrinks.
 _template/addresses.yaml
 _template/code_mapping_diagnosis.yaml
 _template/code_mapping_drug.yaml

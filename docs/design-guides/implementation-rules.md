@@ -207,7 +207,7 @@ the logic to the owning module, or read the data through the owner's accessor).
   never an inline `hashlib.sha256` formula.
 - **`datetime.now()` / `date.today()` do not appear on the
   generation path.** The files allowed to read a clock are pinned
-  in `tests/unit/test_determinism_spec_guards.py`; adding more is
+  in `tests/unit/docs/test_determinism_spec_guards.py`; adding more is
   forbidden. A narrative's `generated_at` is the document's own
   time (`NarrativePass._document_timestamp`).
 - **The return value of an `@lru_cache`d loader is a shared

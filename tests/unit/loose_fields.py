@@ -5,7 +5,7 @@ Used by ``tests/unit/test_loose_fields.py``. Reads every Python file under
 
 * ``loose_field`` -- an annotated field of a Pydantic model (a class deriving
   transitively from ``BaseModel`` / ``RootModel``, the class walk of
-  ``tests/unit/test_configuration_spec_guards.py::_pydantic_model_names``) whose
+  ``tests/unit/docs/test_configuration_spec_guards.py::_pydantic_model_names``) whose
   annotation contains ``Any``, ``object`` or a bare ``dict`` / ``list`` (also
   ``typing.Dict`` / ``typing.List``) -- that is, a container or value whose
   content the model does not type. ``dict[str, int]`` and ``list[Foo]`` are typed;
@@ -40,7 +40,7 @@ from pathlib import Path
 import clinosim
 from clinosim.datafiles import PLANNED_KEY
 from tests.unit.ratchet_baseline import Ratchet, Scan, content_key, walk_qualified
-from tests.unit.test_configuration_spec_guards import _pydantic_model_names
+from tests.unit.docs.test_configuration_spec_guards import _pydantic_model_names
 
 ROOT = Path(clinosim.__file__).parent
 BASELINE = Path(__file__).with_name("loose_fields_baseline.json")

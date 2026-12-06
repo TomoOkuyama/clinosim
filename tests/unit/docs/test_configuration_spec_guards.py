@@ -10,7 +10,7 @@ import pytest
 
 pytestmark = pytest.mark.unit
 
-_PKG = Path(__file__).resolve().parents[2] / "clinosim"
+_PKG = Path(__file__).resolve().parents[3] / "clinosim"
 
 
 _YAML_NAME = re.compile(r"(?:^|/)([\w.-]+\.ya?ml)$")
@@ -236,7 +236,7 @@ def test_guard_sees_the_temporal_allowance_table() -> None:
 
 
 _LOCALE_DIR = _PKG / "locale"
-_UNVALIDATED_LOCALE_LIST = Path(__file__).resolve().parent / "unvalidated_locale_yamls.txt"
+_UNVALIDATED_LOCALE_LIST = Path(__file__).resolve().parents[1] / "unvalidated_locale_yamls.txt"
 
 
 def _unvalidated_locale_yamls() -> set[str]:
