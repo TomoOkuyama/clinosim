@@ -179,7 +179,7 @@ clinosim/modules/prophylaxis/
 
 ## テスト
 
-Unit test: `tests/unit/test_prophylaxis.py` が以下をカバー
+Unit test: `tests/unit/modules/prophylaxis/test_prophylaxis.py` が以下をカバー
 - 短 LOS / 非入院 encounter → order なし
 - 治療量抗凝固中の患者 → 正しい reason で skip
 - 活動性出血の診断 → skip
