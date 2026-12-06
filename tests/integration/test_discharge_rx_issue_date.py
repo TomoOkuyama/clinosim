@@ -90,7 +90,8 @@ def test_inpatient_discharge_rx_issue_date_equals_discharge_datetime(_jp_cohort_
 def test_outpatient_discharge_rx_issue_date_still_matches_visit_start(_jp_cohort_records):
     """The Issue #466 fix must NOT touch outpatient/ED behavior. Their
     `issue_date` is the visit start (== admission_datetime), because the
-    backfill only fires on the completed-inpatient branch."""
+    backfill only fires on the completed-inpatient branch (or, for a renewal
+    that restarts a held drug, the time its creatinine is reported, Issue #4435)."""
     records = _jp_cohort_records
 
     offenders = []
@@ -105,7 +106,12 @@ def test_outpatient_discharge_rx_issue_date_still_matches_visit_start(_jp_cohort
             continue
         checked += 1
         expected = enc.discharge_datetime if enc.encounter_type == EncounterType.EMERGENCY else enc.admission_datetime
-        if r.discharge_prescription.issue_date != expected:
+        # Issue #4435: a renewal that restarts a held drug is issued when the visit's
+        # creatinine is reported, the time its restart was decided.
+        resulted = {lab.result_datetime for lab in r.lab_results}
+        if r.discharge_prescription.issue_date != expected and not (
+            enc.encounter_type == EncounterType.OUTPATIENT and r.discharge_prescription.issue_date in resulted
+        ):
             offenders.append(
                 (
                     r.patient.patient_id,

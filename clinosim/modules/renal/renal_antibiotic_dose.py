@@ -210,6 +210,18 @@ def _creatinine_at(results: Sequence[OrderResult], at: datetime, lab: str) -> fl
     return before[-1] if before else series[0][1]
 
 
+def creatinine_resulted_by(results: Sequence[OrderResult], at: datetime) -> float | None:
+    """The latest creatinine resulted at or before ``at``; ``None`` when none is
+    (Issue #4435). Unlike :func:`_creatinine_at`, whose fallback to the stay's
+    first result is a rule written for the placement of an order in a stay, no
+    later result stands in: a decision made at ``at`` reads only what exists by
+    then."""
+    from clinosim.modules.renal.aki_response import aki_response_rules
+
+    before = [v for when, v in _creatinine_series(results, aki_response_rules().creatinine_lab) if when <= at]
+    return before[-1] if before else None
+
+
 def _rewritten_name(name: str, mg: float, interval: str, *, in_mg: bool = False) -> str:
     """``name`` with a written strength and interval following the new regimen."""
     new = f"{mg / _MG_PER_G:g}g" if mg >= _MG_PER_G and not in_mg else f"{mg:g}mg"
