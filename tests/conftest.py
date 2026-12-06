@@ -56,6 +56,25 @@ def _isolate_enricher_registry():
     enrichers._BUILTINS_REGISTERED = saved_flag
 
 
+@pytest.fixture(autouse=True, scope="module")
+def _isolate_enricher_registry_per_module():
+    """The same isolation at module scope. A module-scoped fixture that runs a
+    simulation (``run_forced`` registers the built-in enrichers) runs outside
+    the per-test fixture above, so the registry it filled stayed filled for the
+    modules after it on the same worker: a test that compares two runs of the
+    pipeline (``test_open_unknown_condition_stay_cut_4345``) then got one more
+    order (the venous thromboembolism prophylaxis) when it ran after such a
+    module. Each module starts from, and leaves, the registry as it found it."""
+    from clinosim.simulator import enrichers
+
+    saved = dict(enrichers._ENRICHERS)
+    saved_flag = enrichers._BUILTINS_REGISTERED
+    yield
+    enrichers._ENRICHERS.clear()
+    enrichers._ENRICHERS.update(saved)
+    enrichers._BUILTINS_REGISTERED = saved_flag
+
+
 @pytest.fixture(autouse=True)
 def _reset_perinatal_baseline_tracker() -> None:
     """Issue #1736 — the once-per-newborn hearing + metabolic screen
