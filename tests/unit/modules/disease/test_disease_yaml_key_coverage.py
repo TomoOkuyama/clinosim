@@ -44,7 +44,7 @@ from clinosim.datafiles import load_data_yaml
 pytestmark = pytest.mark.unit
 
 
-ROOT = os.path.join(os.path.dirname(__file__), "..", "..")
+ROOT = os.path.join(os.path.dirname(__file__), "..", "..", "..", "..")
 DISEASE_YAMLS = sorted(glob.glob(os.path.join(ROOT, "clinosim/modules/disease/reference_data/*.yaml")))
 
 

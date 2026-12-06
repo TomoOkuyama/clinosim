@@ -10,7 +10,7 @@ Japanese: [`complication.ja.md`](complication.ja.md). Index: [`README.md`](READM
 
 | # | File | What goes in it | The test that fails if it is missing or wrong |
 |---|---|---|---|
-| 1 | `clinosim/modules/disease/reference_data/<disease_id>.yaml`, `complications:` | The block: `name`, `description`, `probability_per_day` and `onset_day_range` (or `probability_given_parent` with `parent_complication`), `risk_factors`, `state_impact`, `actions`, `monitoring_labs`. The key list and types are the entry model of `clinosim/modules/clinical_course/complication_entry.py` | A misspelt key (`monitoring_lab`) fails at load with `influenza.yaml: invalid complication blocks: ... Extra inputs are not permitted` (`tests/unit/modules/clinical_course/test_complication_entry_model_4138.py`, `tests/unit/test_disease_yaml_key_coverage.py`) |
+| 1 | `clinosim/modules/disease/reference_data/<disease_id>.yaml`, `complications:` | The block: `name`, `description`, `probability_per_day` and `onset_day_range` (or `probability_given_parent` with `parent_complication`), `risk_factors`, `state_impact`, `actions`, `monitoring_labs`. The key list and types are the entry model of `clinosim/modules/clinical_course/complication_entry.py` | A misspelt key (`monitoring_lab`) fails at load with `influenza.yaml: invalid complication blocks: ... Extra inputs are not permitted` (`tests/unit/modules/clinical_course/test_complication_entry_model_4138.py`, `tests/unit/modules/disease/test_disease_yaml_key_coverage.py`) |
 | 2 | `clinosim/locale/shared/narrative_complications.yaml` | `influenza_respiratory_failure: {en: ..., ja: ...}`; a Japanese name is never the English slug | With only row 1: `tests/unit/locale/test_complication_labels_3300.py::test_every_emitted_complication_has_en_and_ja[influenza_respiratory_failure]` and the completeness gate (below) |
 | 3 | `clinosim/modules/clinical_course/reference_data/complication_diagnosis_codes.yaml` | One of: `codes:` (token to internal diagnosis code), `non_diagnosis:` (an event or treatment effect that names no disease), `pending:` (a disease-like token whose code is not chosen yet). A token a protocol codes differently goes in `protocol_codes:` | With only row 1: `tests/unit/modules/clinical_course/test_complication_conditions_remaining_3872.py::test_every_declared_token_is_coded_or_explicitly_classified` and the gate; `tests/unit/modules/clinical_course/test_protocol_complication_codes_3907.py` guards `protocol_codes` |
 | 4 | Code files for a code that is new: `clinosim/codes/data/icd-10-cm.yaml`, `icd-10.yaml`, `clinosim/locale/{us,jp}/code_mapping_diagnosis.yaml` | See "Diagnosis code coverage" of `AGENTS.md` | `tests/unit/test_diagnosis_code_coverage.py` (not exercised by the example) |
@@ -32,7 +32,7 @@ With rows 2 and 3 added, the four tests that failed on row 1 alone (the two exis
 ## Check
 
 ```bash
-pytest tests/unit/locale tests/unit/modules/clinical_course tests/unit/modules/disease tests/unit/test_disease_yaml_key_coverage.py tests/unit/test_diagnosis_code_coverage.py
+pytest tests/unit/locale tests/unit/modules/clinical_course tests/unit/modules/disease tests/unit/modules/disease/test_disease_yaml_key_coverage.py tests/unit/test_diagnosis_code_coverage.py
 ```
 
 ## Sources the entry must cite

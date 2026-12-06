@@ -3,7 +3,7 @@
 ``load_disease_protocol`` checks ``order_protocols``, ``diagnostic``, the
 top-level ``likelihood_ratios`` and ``expected_lab_distributions`` against the
 models of ``disease/protocol_blocks.py`` (they replace the allowlists of
-``tests/unit/test_disease_yaml_key_coverage.py``): an unknown key at any level
+``tests/unit/modules/disease/test_disease_yaml_key_coverage.py``): an unknown key at any level
 fails at load naming the file and the key path.
 """
 
