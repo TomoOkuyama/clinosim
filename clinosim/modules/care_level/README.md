@@ -153,13 +153,13 @@ pytest tests/integration -k care_level -q  # enricher + FHIR emission
 
 Individual files:
 
-- [`tests/unit/test_care_level_engine.py`](../../../tests/unit/test_care_level_engine.py)
+- [`tests/unit/modules/care_level/test_care_level_engine.py`](../../../tests/unit/modules/care_level/test_care_level_engine.py)
   — sampling + age-band selection + JP-only gate.
 - [`tests/integration/test_care_level_enricher.py`](../../../tests/integration/test_care_level_enricher.py)
   — enricher patient-scope determinism, empty on non-JP.
 - [`tests/integration/test_fhir_care_level.py`](../../../tests/integration/test_fhir_care_level.py)
   — `Observation` emission end-to-end.
-- [`tests/unit/test_pediatric_social_history_and_ltci_gates.py`](../../../tests/unit/test_pediatric_social_history_and_ltci_gates.py)
+- [`tests/unit/modules/care_level/test_pediatric_social_history_and_ltci_gates.py`](../../../tests/unit/modules/care_level/test_pediatric_social_history_and_ltci_gates.py)
   — LTCI eligibility gates (Issue #940).
 
 ## Ownership
