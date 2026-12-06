@@ -8,7 +8,7 @@ from typing import Any
 
 import numpy as np
 
-from clinosim.codes.hl7_encounter import ActPriority, AdmitSource
+from clinosim.codes.hl7_encounter import ActPriority, AdmitSource, DischargeDisposition
 from clinosim.codes.valuesets import code_by_chronic_prefix, iter_chronic_codes
 from clinosim.countries import country_slot
 from clinosim.fired_counters import count
@@ -86,7 +86,7 @@ from clinosim.simulator._stay_thresholds import (
     URGENT_ADMISSION_HOUR_STD,
 )
 from clinosim.simulator.daily_loop import SYMPTOM_AXES, DailyLoopResult, _run_daily_loop
-from clinosim.simulator.discharge_gate import discharge_disposition_for
+from clinosim.simulator.discharge_gate import discharge_disposition_for, sent_to_facility
 from clinosim.simulator.discharge_rx import build_discharge_rx
 from clinosim.simulator.encounter_setup import (
     align_echo_procedures_to_imaging,
@@ -456,6 +456,7 @@ def _finalize_discharge(
     findings_unresolved_at_discharge: bool = False,
     lactate_high_at_discharge: bool = False,
     hypoperfusion_in_record_at_discharge: bool = True,
+    discharge_barthel: int | None = None,
     discharge_time: datetime | None = None,
     lab_results: list[OrderResult] | None = None,
     administrations: list[MedicationAdministration] | None = None,
@@ -571,6 +572,15 @@ def _finalize_discharge(
             findings_unresolved=findings_unresolved_at_discharge,
             hypoperfusion_in_record=hypoperfusion_in_record_at_discharge,
         )
+        # Issue #4585: a live discharge the state allows home may still go on to
+        # a nursing facility, from the record (age, discharge Barthel, marital
+        # status), at the country's share.
+        if encounter.discharge_disposition == DischargeDisposition.HOME and sent_to_facility(
+            encounter.encounter_id, patient.age, discharge_barthel, patient.marital_status, country_key
+        ):
+            encounter.discharge_disposition = DischargeDisposition.SNF
+            encounter.discharge_facility_by_record = True
+            count("discharge.facility.by_record")
     if not encounter.priority:
         encounter.priority = route_priority
 
@@ -1403,6 +1413,7 @@ def _record_discharge(
         findings_unresolved_at_discharge=loop_result.findings_unresolved_at_discharge,
         lactate_high_at_discharge=loop_result.lactate_high_at_discharge,
         hypoperfusion_in_record_at_discharge=loop_result.hypoperfusion_in_record_at_discharge,
+        discharge_barthel=all_adl[-1].barthel_score if all_adl else None,
         discharge_time=planned_discharge,
         lab_results=all_lab_results,
         administrations=all_mars,

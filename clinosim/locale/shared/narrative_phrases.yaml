@@ -2560,6 +2560,11 @@ nursing_admission_status:
   continued_care_line:
     ja: "自宅退院の基準は満たさず、継続加療目的に{disposition}となった。"
     en: "Not yet safe for home; {disposition} for continued care."
+  # Issue #4585: a facility discharge decided from the record (function, age,
+  # household) of a patient who met the discharge criteria.
+  facility_by_record_line:
+    ja: "退院基準を満たし、ADL と生活状況から{disposition}となった。"
+    en: "Discharge criteria met; {disposition} given the level of function and the living situation."
   # Issue #2875: a stay that ended in death (discharge disposition exp)
   # records the death instead of discharge criteria.
   died_line_at:

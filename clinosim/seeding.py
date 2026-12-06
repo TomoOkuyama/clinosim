@@ -515,6 +515,12 @@ def adl_discharge_seed(encounter_id: str) -> int:
     return _digest_int(f"adl-discharge:{encounter_id}", 8)
 
 
+def facility_discharge_seed(encounter_id: str) -> int:
+    """Per-encounter seed of the draw that sends a live discharge on to a
+    nursing facility (Issue #4585, 64-bit); the stay's own RNG is not read."""
+    return _digest_int(f"facility-discharge:{encounter_id}", 8)
+
+
 def complication_avpu_seed(patient_id: str, day: int, complication: str) -> int:
     """Per-(patient, hospital day, complication) seed of the AVPU level a
     consciousness-lowering complication sets on the readings from its onset

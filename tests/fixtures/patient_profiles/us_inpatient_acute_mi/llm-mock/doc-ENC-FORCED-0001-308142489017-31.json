@@ -6,6 +6,7 @@
       "ctx.los_days",
       "ctx.complications_occurred",
       "encounter.discharge_disposition",
+      "encounter.discharge_facility_by_record",
       "ctx.medications",
       "ctx.vitals",
       "ctx.procedures",
@@ -21,7 +22,7 @@
       "lang": "en"
     },
     "sections": {
-      "admission_status": "Hospital stay: 7 days. Admission reason: Chest pain, diaphoresis, dyspnea. Complications: acute kidney injury. Discharge criteria met.",
+      "admission_status": "Hospital stay: 7 days. Admission reason: Chest pain, diaphoresis, dyspnea. Complications: acute kidney injury. Discharge criteria met; discharged to skilled nursing facility given the level of function and the living situation.",
       "discharge_readiness": "Discharge readiness: Discharge Barthel 65/100.",
       "nursing_interventions_provided": "Medication administration: 106 doses (5 drugs); Vital-sign monitoring: 147 sets; Oxygen therapy: observed on 86 sets of vital signs; Procedures: Urinary catheter insertion, Arterial line insertion, Transthoracic echocardiography, Percutaneous coronary intervention (PCI); Cumulative IN 8400 mL / OUT 7512 mL (net +888 mL); Education: Explain that chest pain or palpitations should be reported at once by call bell.",
       "patient_education": "Patient education: continuing prescribed drugs (e.g. antiplatelets) and watching for bleeding; cardiac rehabilitation and pacing of activity; calling emergency services if chest pain recurs."

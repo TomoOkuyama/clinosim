@@ -25,6 +25,9 @@ from clinosim.locale._io import _country_dir, _load_yaml
 __all__ = [
     "CarePractice",
     "DischargeCriteria",
+    "DischargeFacility",
+    "FacilityAgeBand",
+    "FacilityWeightStep",
     "PopulationGenetics",
     "TimeToSurgery",
     "load_care_practice",
@@ -46,6 +49,40 @@ class DischargeCriteria(_Frozen):
     ph_abs_max: float
 
 
+class FacilityWeightStep(_Frozen):
+    """Relative facility propensity of a recorded value: the weight of the
+    first step whose ``max`` is at or above the value (the last step, with no
+    ``max``, takes the rest)."""
+
+    max: float | None = None
+    weight: float = Field(gt=0)
+
+
+class FacilityAgeBand(_Frozen):
+    """One age band of the facility decision. ``rate`` is the marginal share of
+    the band's home-eligible live discharges sent on to a facility;
+    ``expected_compound`` is the mean of the function and household weights over
+    those discharges, so that ``rate * weights / expected_compound`` keeps the
+    band's share at ``rate``."""
+
+    min_age: int = Field(ge=0)
+    rate: float = Field(ge=0, le=1)
+    expected_compound: float = Field(gt=0)
+
+
+class DischargeFacility(_Frozen):
+    """Discharge to a nursing facility from what the record shows (Issue #4585)."""
+
+    # Discharge-day Barthel index: lower function, higher propensity.
+    barthel_steps: list[FacilityWeightStep]
+    # HL7 marital status (a recorded proxy of living alone) -> weight; ``default`` for the rest.
+    marital_weights: dict[str, float]
+    marital_default_weight: float = Field(gt=0)
+    # Ascending ``min_age``; an age below the first band is never sent on.
+    age_bands: list[FacilityAgeBand]
+    probability_cap: float = Field(gt=0, le=1)
+
+
 class TimeToSurgery(_Frozen):
     """Hours from admission to incision: ``max(floor, normal(mean, sd))``."""
 
@@ -58,6 +95,7 @@ class CarePractice(_Frozen):
     """``locale/<cc>/care_practice.yaml``."""
 
     discharge_criteria: DischargeCriteria
+    discharge_facility: DischargeFacility
     # Japanese practice: a clinically stable patient stays until the stay's sampled target length (Issue #3931).
     hold_stable_patient_to_sampled_target: bool
     time_to_surgery_hours: TimeToSurgery

@@ -1166,3 +1166,4 @@ _.read_on  # DataSource field (metadata.sources, validated at load and never rea
 _.is_supported_risk_condition  # clinical_course/engine.py public API: a risk-factor name that evaluates (not unknown, not planned), used by the disease-YAML authoring tests (Issue #4488)
 _.planned_risk_factor_report  # clinical_course/engine.py: the always-False risk-factor entries, the stage checkpoint metric, pinned by its test (Issue #4488)
 _.names_of_kind  # clinical_course/predicates.py PredicateRegistry: the names of one kind, read by the registry guard tests (Issue #4488)
+_.discharge_facility_by_record  # Encounter field: set at discharge, read through the CIF dict by the discharge outcome rules and the nursing narrative (Issue #4585)

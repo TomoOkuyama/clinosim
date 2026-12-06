@@ -17,12 +17,14 @@ from typing import Any
 
 import numpy as np
 
+from clinosim import determinism
 from clinosim.codes.hl7_encounter import DischargeDisposition
 from clinosim.locale.loader import load_care_practice
 from clinosim.modules.disease.protocol import DiseaseProtocol
 from clinosim.modules.disease.severity import SEVERITY_SCORE_RANGES
 from clinosim.modules.physiology.engine import perfusion_acute_reading
 from clinosim.modules.population.engine import LifeEvent
+from clinosim.seeding import facility_discharge_seed
 from clinosim.simulator._discharge_gate_thresholds import (
     DISCHARGE_ANEMIA_MAX,
     DISCHARGE_CONSCIOUSNESS_EXCESS_MAX,
@@ -238,6 +240,46 @@ def discharge_disposition_for(
     ):
         return DischargeDisposition.SNF
     return DischargeDisposition.HOME
+
+
+def facility_discharge_probability(
+    age: int, discharge_barthel: int | None, marital_status: str, country_key: str
+) -> float:
+    """Probability that a live discharge the state allows home is sent on to a
+    nursing facility instead (Issue #4585), from what the record shows: age,
+    the discharge-day Barthel index and the marital status (a recorded proxy of
+    living alone). ``rate * weights / expected_compound`` of the age band
+    (``locale/<cc>/care_practice.yaml`` ``discharge_facility``): the weights
+    move the risk towards the dependent and the unpartnered, the division by
+    the band's mean weight keeps the band's share at its ``rate``. A missing
+    Barthel index carries the neutral weight 1. RNG-free."""
+    cfg = load_care_practice(country_key).discharge_facility
+    band = None
+    for b in cfg.age_bands:
+        if age >= b.min_age:
+            band = b
+    if band is None:
+        return 0.0
+    weight = 1.0
+    if discharge_barthel is not None:
+        for step in cfg.barthel_steps:
+            if step.max is None or discharge_barthel <= step.max:
+                weight = step.weight
+                break
+    weight *= cfg.marital_weights.get(marital_status, cfg.marital_default_weight)
+    return min(cfg.probability_cap, band.rate * weight / band.expected_compound)
+
+
+def sent_to_facility(
+    encounter_id: str, age: int, discharge_barthel: int | None, marital_status: str, country_key: str
+) -> bool:
+    """The facility draw of a live discharge (``facility_discharge_probability``).
+    It comes from a per-encounter sub-seed, so the stay's random stream is
+    unchanged."""
+    p = facility_discharge_probability(age, discharge_barthel, marital_status, country_key)
+    if p <= 0.0:
+        return False
+    return bool(determinism.default_rng(facility_discharge_seed(encounter_id)).random() < p)
 
 
 def _check_discharge_ready(

@@ -423,7 +423,14 @@ def build_nursing_admission_status(
             parts.append(_home_discharge_line(ctx, lang, facts))
         else:
             label = _label("discharge_disposition", disposition, lang, fallback=disposition)
-            parts.append(t("nursing_admission_status.continued_care_line", lang, disposition=label))
+            # Issue #4585: a facility discharge decided from the record is not "not safe for home".
+            facts.append("encounter.discharge_facility_by_record")
+            line = (
+                "facility_by_record_line"
+                if _o(ctx.encounter, "discharge_facility_by_record", False)
+                else "continued_care_line"
+            )
+            parts.append(t(f"nursing_admission_status.{line}", lang, disposition=label))
     return "".join(parts), facts
 
 

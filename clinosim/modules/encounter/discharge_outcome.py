@@ -29,6 +29,7 @@ class _Rule(BaseModel):
     admission_diagnosis_prefix: list[str] = Field(default_factory=list)
     destination: list[str] = Field(default_factory=list)
     course_archetype: list[str] = Field(default_factory=list)
+    facility_by_record: bool | None = None
 
 
 class DischargeOutcomesFile(BaseModel):
@@ -45,7 +46,13 @@ class DischargeOutcomesFile(BaseModel):
         if unknown:
             raise ValueError(f"rules name unknown outcomes {unknown}")
         last = self.rules[-1]
-        if last.deceased is not None or last.admission_diagnosis_prefix or last.destination or last.course_archetype:
+        if (
+            last.deceased is not None
+            or last.admission_diagnosis_prefix
+            or last.destination
+            or last.course_archetype
+            or last.facility_by_record is not None
+        ):
             raise ValueError("the last rule must be the unconditional default")
         return self
 
@@ -62,6 +69,7 @@ def discharge_outcome(encounter: Any, *, deceased: bool = False) -> str:
     dx = str(get_attr_or_key(encounter, "admission_diagnosis_code", "") or "")
     dest = str(get_attr_or_key(encounter, "discharge_disposition", "") or "")
     arch = str(get_attr_or_key(encounter, "clinical_course_archetype", "") or "")
+    by_record = bool(get_attr_or_key(encounter, "discharge_facility_by_record", False))
     for rule in _rules():
         if rule.get("deceased") is not None and bool(rule["deceased"]) != bool(deceased):
             continue
@@ -71,6 +79,8 @@ def discharge_outcome(encounter: Any, *, deceased: bool = False) -> str:
         if rule.get("destination") and dest not in rule["destination"]:
             continue
         if rule.get("course_archetype") and arch not in rule["course_archetype"]:
+            continue
+        if rule.get("facility_by_record") is not None and bool(rule["facility_by_record"]) != by_record:
             continue
         return str(rule["outcome"])
     raise AssertionError("discharge_outcomes.yaml has an unconditional last rule")
