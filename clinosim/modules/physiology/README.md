@@ -318,7 +318,7 @@ pytest tests/unit -k "physiology or i10_stage_physiology" -q
 
 Individual files:
 
-- [`tests/unit/test_physiology.py`](../../../tests/unit/test_physiology.py)
+- [`tests/unit/modules/physiology/test_physiology.py`](../../../tests/unit/modules/physiology/test_physiology.py)
   — state initialisation + derivation invariants.
 - [`tests/unit/modules/patient/test_i10_stage_physiology.py`](../../../tests/unit/modules/patient/test_i10_stage_physiology.py)
   — I10 (hypertension) stage → physiology coupling regression.
