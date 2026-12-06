@@ -29,7 +29,7 @@ from clinosim.modules.longitudinal.patterns.event import step as fire_event
 pytestmark = pytest.mark.unit
 
 _YAML = (
-    Path(__file__).resolve().parents[1].parent
+    Path(__file__).resolve().parents[3].parent
     / "clinosim"
     / "locale"
     / "shared"
