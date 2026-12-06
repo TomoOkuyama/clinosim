@@ -55,6 +55,8 @@
 - 出力不変のはずの変更は、同じ基点コミットから作った master に対して CIF・FHIR のバイト差分 0 を示す(US と JP)。
 - リファクタリングは `scripts/refactor-diff.sh <base> <head>` で示す。US・JP コホートに強制シナリオのコーパス(`tests/refactor_corpus/`)を加え、移した経路ごとの発火回数を表示する(`docs/development/testing.ja.md`)。発火カウンタ(`clinosim/fired_counters.py` の `count`)は乱数を消費せず CIF にも FHIR にも書かれないので、カウンタ呼び出しは常に RNG 中立。ガード: `tests/unit/core/test_fired_counters_3976.py`。`ForcedScenario.force_complications` を読むのは `run_forced` だけで、人口ベースの実行は読まない(`tests/unit/simulator/test_forced_complications_3976.py`)。
 - 結果を変える変更は、同じ基点コミットのコホートを比べ、変わったパス(例 `orders[].result`, `microbiology`)と差分のある患者数を PR に書く。意図しないストリームのずれが見えるようにするため。
+- テストは seed を選ぶのでなく経路を強制して到達する (`tests/factories/stays.py::build_stay`、`stay_factory` fixture): `ForcedScenario.force_death_day` (`run_forced` が stay に母集団の死亡日を渡す。死亡判定の乱数は従来どおり引く) と `ForcedScenario.force_alive_through_day` (その日まで退院させず、stay の上限をその日より後にし、死亡判定はその日まで引いたうえで無視する。`daily_loop._dies_today`) は `run_forced` だけが読み、母集団実行では常に未設定なので、未設定の実行はこのフィールドが無い場合とバイト単位で同一; ガード: `tests/unit/factories/test_stay_factory_4591.py`。
+- 患者単位の判断ログ (`clinosim/decision_log.py`、`clinosim simulate --decision-log`、Issue #4594) は fired counter と同じ観測用の仕組みである: 既定は無効で、乱数を消費せず、シミュレーションのコードは読まず、`<output-dir>/decisions.log` に書く。名前が `.log` で終わるので `tests/refactor_corpus/run_corpus.py` の `compare` も `scripts/reproduce.sh` のハッシュ (`*.json` と `*.ndjson` すべて) も対象にしない; ガード: `tests/unit/log/test_decision_log_4594.py`。
 
 ## 7. 反復順とキャッシュ
 
