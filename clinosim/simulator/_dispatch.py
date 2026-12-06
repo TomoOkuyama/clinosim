@@ -283,7 +283,8 @@ def _merge_disease_into_active_encounter(
       ``{disease_id, onset_day, onset_datetime}`` entry is appended so
       downstream FHIR emit can render the new diagnosis as a secondary
       Condition timestamped at the intra-admission onset (not the
-      admission date).
+      admission date). The onset is never before the admission: an
+      earlier ``event_time`` is held at the admission time (Issue #4586).
 
     Order/lab/vital simulation for the complication is deliberately not
     invoked here — the simulator's per-disease protocol is designed
@@ -300,9 +301,13 @@ def _merge_disease_into_active_encounter(
     if not active_record.encounters:
         return
     admit_dt = active_record.encounters[0].admission_datetime
+    # Issue #4586: the time handed over can precede this stay's admission (the
+    # discarded overlapping stay's own admission earlier the same day, or a
+    # readmission date days before a later stay). A disease diagnosed in this
+    # stay is not dated before it began: the onset is the later of the two.
+    if admit_dt and event_time < admit_dt:
+        event_time = admit_dt
     onset_day = (event_time.date() - admit_dt.date()).days if admit_dt else 0
-    if onset_day < 0:
-        onset_day = 0
 
     existing_names = {(e.get("name") if isinstance(e, dict) else str(e)) for e in active_record.complications_occurred}
     if disease_id not in existing_names:
