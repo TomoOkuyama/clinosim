@@ -12,7 +12,7 @@ import pytest
 
 pytestmark = pytest.mark.unit
 
-_SCRIPT = Path(__file__).resolve().parents[2] / "scripts" / "wait-pr-ci.sh"
+_SCRIPT = Path(__file__).resolve().parents[3] / "scripts" / "wait-pr-ci.sh"
 
 
 def _run(tmp_path: Path, checks: list[str]) -> int:

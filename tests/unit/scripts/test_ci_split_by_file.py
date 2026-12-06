@@ -15,7 +15,7 @@ import pytest
 
 pytestmark = pytest.mark.unit
 
-_ROOT = Path(__file__).resolve().parents[2]
+_ROOT = Path(__file__).resolve().parents[3]
 _spec = importlib.util.spec_from_file_location("ci_split_by_file", _ROOT / "scripts" / "ci_split_by_file.py")
 assert _spec is not None and _spec.loader is not None
 split = importlib.util.module_from_spec(_spec)
