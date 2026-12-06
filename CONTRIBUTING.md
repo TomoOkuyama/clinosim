@@ -58,7 +58,7 @@ Sanity check:
 
 ```bash
 clinosim --help
-pytest tests/unit tests/modules tests/simulator -q -n 4   # the directories CI runs; must be green
+pytest tests/unit -q -n 4   # the directory CI runs; must be green
 ```
 
 The unit suite is about 17,000 tests: roughly 32 minutes of summed test time
@@ -82,7 +82,7 @@ The unit suite is about 17,000 tests: roughly 32 minutes of summed test time
 5. **Run the tests locally** before opening the PR:
 
    ```bash
-   pytest tests/unit tests/modules tests/simulator -q -n 4   # required (the CI directories)
+   pytest tests/unit -q -n 4   # required (the CI directory)
    pytest tests/integration -q -n 4           # recommended when touching
                                               # simulator / output / FHIR
                                               # code paths (about 2.7 hours of

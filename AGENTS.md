@@ -193,7 +193,7 @@ Normative: [`fhir-data-generation-logic.md`](docs/design-guides/fhir-data-genera
 
 ## Testing
 
-- `pytest tests/unit tests/modules tests/simulator` (or `make test-unit`) — the unit tests, the directories CI runs. Select by path, not by marker: `-m unit` skips 3,595 of the 16,711 tests in `tests/unit` (`pytest --collect-only` at v0.7.5).
+- `pytest tests/unit` (or `make test-unit`) — the unit tests, the directory CI runs. Select by path, not by marker: `-m unit` skips 3,595 of the 16,711 tests in `tests/unit` (`pytest --collect-only` at v0.7.5).
 - `pytest tests/integration` (or `make test-integration`) — module chain tests; `-m integration` would skip 44 of the 427 (same measurement).
 - `pytest tests/e2e` (or `make test-e2e`) — golden file comparison (CI runs only `tests/e2e/test_alpha_golden.py` and `tests/e2e/test_identity_jp.py`).
 - `pytest tests/regression -m regression` — narrative golden byte-diff (opt-in locally; runs in CI).
@@ -300,7 +300,7 @@ Before a release tag is pushed, every item of [`docs/development/release-checkli
 5. Update the module's `README.md` (and `README.ja.md`) if its API, files or data changed
 6. Update `clinosim/types/*.py` if shared data types changed
 7. If adding a new code, add it to `clinosim/codes/data/<system>.yaml` with at least an `en` field
-8. Run tests: `pytest tests/unit tests/modules tests/simulator -x -q`
+8. Run tests: `pytest tests/unit -x -q`
 
 ## Key directories
 

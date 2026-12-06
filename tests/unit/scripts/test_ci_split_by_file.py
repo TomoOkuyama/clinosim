@@ -75,7 +75,7 @@ def test_the_ci_suites_are_covered_by_the_repository_durations() -> None:
     """Every collected test file of the two CI suites goes to exactly one shard
     with the committed `.test_durations` and the ci.yml shard counts."""
     durations = json.loads((_ROOT / ".test_durations").read_text())
-    for paths, splits in ((["tests/unit", "tests/modules", "tests/simulator"], 2), (["tests/integration"], 4)):
+    for paths, splits in ((["tests/unit"], 2), (["tests/integration"], 4)):
         files = split.test_files(paths, root=_ROOT)
         assert files, paths
         flat = [f for g in range(1, splits + 1) for f in split.split_files(files, durations, splits=splits, group=g)]

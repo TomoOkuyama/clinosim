@@ -13,7 +13,7 @@ install:
 	pip install -e ".[all]"
 
 test-unit:
-	pytest tests/unit tests/modules tests/simulator -v --tb=short
+	pytest tests/unit -v --tb=short
 
 test-integration:
 	pytest tests/integration -v --tb=short

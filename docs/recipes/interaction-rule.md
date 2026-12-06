@@ -10,7 +10,7 @@ Japanese: [`interaction-rule.ja.md`](interaction-rule.ja.md). Index: [`README.md
 
 | The rule says | File | Read by | A test of the kind |
 |---|---|---|---|
-| Two drugs of these classes are not given together | `contraindications.yaml` | `engine.check_pair`, `check_candidate_against_active` | `tests/modules/drug_safety/test_engine_check_pair.py` |
+| Two drugs of these classes are not given together | `contraindications.yaml` | `engine.check_pair`, `check_candidate_against_active` | `tests/unit/modules/drug_safety/test_engine_check_pair.py` |
 | A drug class is not given to a patient with a recorded allergy | `allergy_contraindications.yaml` | `engine.check_candidate_against_allergies` | `tests/unit/modules/drug_safety/test_allergy_gate_2924.py` |
 | A drug class is not given in a chronic disease state (ICD-10 prefix, optional stage) | `disease_contraindications.yaml` | `engine.check_candidate_against_disease_state` | `tests/unit/modules/drug_safety/test_drug_safety_disease_state_1350.py`, `tests/unit/drug_safety/test_metformin_ckd_contraindication_1769.py` |
 | A drug is not prescribed below an age or for a sex | `demographic_gates.yaml` | `demographic.check_demographic_gate` | `tests/unit/modules/drug_safety/test_demographic_gate.py` |
@@ -24,7 +24,7 @@ A natural substitute for a skipped drug is a `substitution_hint` of the rule; a 
 
 | # | File | What goes in it | The test that fails if it is missing or wrong |
 |---|---|---|---|
-| 1 | `clinosim/codes/data/drugs.yaml` | The class on every drug the rule is about (`classes: ["anticoagulant.fxa", "anticoagulant"]` for fondaparinux) | A rule naming a class that no drug has fails at load with `ContraindicationsFile ... drug class 'anticoagulant.fxa' is not a class of any catalog drug`, in every test that loads the table (`tests/modules/drug_safety/test_engine_check_pair.py` among them) |
+| 1 | `clinosim/codes/data/drugs.yaml` | The class on every drug the rule is about (`classes: ["anticoagulant.fxa", "anticoagulant"]` for fondaparinux) | A rule naming a class that no drug has fails at load with `ContraindicationsFile ... drug class 'anticoagulant.fxa' is not a class of any catalog drug`, in every test that loads the table (`tests/unit/modules/drug_safety/test_engine_check_pair.py` among them) |
 | 2 | `clinosim/modules/drug_safety/reference_data/contraindications.yaml` | `id` (kebab-case, unique), `lhs`, `rhs`, `severity`, `rationale` (`en`, `ja`), `substitution_hint`, `source`; `exempt`, `keeps`, `yield_stop` only where the schema describes them | A typo, an unknown key or a duplicate id fails at load with the same error type; `check_pair("Fondaparinux", "Heparin")` then returned `major` with rule `fondaparinux-plus-heparin` (and `check_pair("Fondaparinux", "Enoxaparin")` `major`, because enoxaparin is a heparin) |
 | 3 | `clinosim/modules/drug_safety/reference_data/drug_substitution.yaml` | Only when `substitution_hint` is a new indication tag | `substitution_hint` of `null` needs none |
 | 4 | A new test under `tests/unit/drug_safety/` | `check_pair(a, b).severity == "major"` and the rule id, plus the pair that must stay allowed | None: no existing test fails for a rule that has no test of its own (the full unit suite of the example failed only on the drug's YJ pin of [add a drug](drug.md)), so the test is the author's responsibility |
@@ -41,7 +41,7 @@ A natural substitute for a skipped drug is a `substitution_hint` of the rule; a 
 ## Check
 
 ```bash
-pytest tests/unit/drug_safety tests/modules/drug_safety tests/unit/modules/drug_safety tests/unit/modules/test_drug_safety_yaml_models.py tests/unit/codes/test_drug_classes_catalog_2298.py
+pytest tests/unit/drug_safety tests/unit/modules/drug_safety tests/unit/modules/test_drug_safety_yaml_models.py tests/unit/codes/test_drug_classes_catalog_2298.py
 python scripts/verify_medical_stats.py <cohort_dir> US   # and JP, on a p=1000 cohort of your branch
 ```
 

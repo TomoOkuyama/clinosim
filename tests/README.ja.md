@@ -37,11 +37,11 @@
 
 1 つのモジュールの単体テストは `tests/unit/modules/<m>/` にあり、`python -m pytest tests/unit/modules/<m> -q -n 3`
 で実行できる。一部のモジュールには旧来のディレクトリ (`drug_safety`・`observation`・`order`・`document`・
-`longitudinal`・`output` の `tests/unit/<m>/`、`tests/modules/<m>/`)、`tests/simulator/`、`tests/integration/` にも
+`longitudinal`・`output` の `tests/unit/<m>/`)、`tests/integration/` にも
 テストがある。次の 1 コマンドで全てを実行できるので、どこに存在するかを知る必要はない。
 
 ```bash
-python -m pytest tests/unit tests/modules tests/simulator tests/integration -k <m> -q -n 3
+python -m pytest tests/unit tests/integration -k <m> -q -n 3
 ```
 
 `<m>` は `clinosim/modules/` 配下のモジュールディレクトリ名 (例: `drug_safety`)。`-k` はテストの
@@ -49,14 +49,14 @@ python -m pytest tests/unit tests/modules tests/simulator tests/integration -k <
 それを含む他のテストも選ぶ (`hai` は `hai` モジュール以外にも一致する)。また名前に含まれない
 モジュールのテストは選ばれない。必要に応じて `-k "<m> or <関連語>"` で組み合わせる。ツリー全体の収集には
 最初のテストが走るまでに約 16 秒かかる。省くには、そのモジュールに存在するディレクトリだけ
-(`ls -d tests/unit/<m> tests/unit/modules/<m> tests/modules/<m>` で確認) を `python -m pytest` に渡す。
+(`ls -d tests/unit/<m> tests/unit/modules/<m>` で確認) を `python -m pytest` に渡す。
 
 14 コアの Mac で `-n 3` (スレッド変数は 1) として測定した値:
 
 | モジュール | コマンド | テスト数 | 実時間 |
 | --- | --- | --- | --- |
 | `immunization` | `python -m pytest tests/unit/modules/immunization -q -n 3` | 306 | 3.2 秒 |
-| `drug_safety` | `python -m pytest tests/unit/modules/drug_safety tests/unit/drug_safety tests/modules/drug_safety -q -n 3` | 549 | 3.9 秒 |
+| `drug_safety` | `python -m pytest tests/unit/modules/drug_safety tests/unit/drug_safety -q -n 3` | 549 | 3.9 秒 |
 
 ディレクトリのみの形式は速いが、integration のテストを含まない。プルリクエストを出す前には
 完全なコマンドを実行すること。CI は変わらず全ディレクトリを実行する。

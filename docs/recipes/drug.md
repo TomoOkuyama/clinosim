@@ -43,7 +43,7 @@ Name the drug through `drug_id`: in a disease protocol (`drugs.first_line`, `pos
 pytest tests/unit/codes tests/unit/codes/test_drugs_catalog_1792.py tests/unit/codes/test_catalog_referential_integrity_1792_phase6.py tests/unit/codes/test_codes_yj_hot7_split.py
 ```
 
-The full unit suite (`pytest tests/unit tests/modules tests/simulator`) passed on the example with rows 1 to 3 (US only: 23500 tests). With the JP rows added, the only failure was the pin of row 7, which was then changed and checked with the targeted tests above.
+The full unit suite (`pytest tests/unit`) passed on the example with rows 1 to 3 (US only: 23500 tests). With the JP rows added, the only failure was the pin of row 7, which was then changed and checked with the targeted tests above.
 
 ## Sources the entry must cite
 

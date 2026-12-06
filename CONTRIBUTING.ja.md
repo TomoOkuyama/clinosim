@@ -57,7 +57,7 @@ Sanity check:
 
 ```bash
 clinosim --help
-pytest tests/unit tests/modules tests/simulator -q -n 4   # CI が走らせるディレクトリ。green 必須
+pytest tests/unit -q -n 4   # CI が走らせるディレクトリ。green 必須
 ```
 
 unit スイートは約 17,000 件のテストで、テスト時間の合計は約 32 分 (`.test_durations`、
@@ -81,7 +81,7 @@ extras に含まれる) を付けて実行する。CI では 2 shard、`-n 4` �
 5. **PR を開く前に local で test 実行**:
 
    ```bash
-   pytest tests/unit tests/modules tests/simulator -q -n 4   # 必須 (CI のディレクトリ)
+   pytest tests/unit -q -n 4   # 必須 (CI のディレクトリ)
    pytest tests/integration -q -n 4           # simulator / output / FHIR
                                               # コード経路に触るとき推奨
                                               # (直列のテスト時間合計は約 2.7 時間。

@@ -100,7 +100,7 @@ clinosim/modules/longitudinal/
 
 ## テスト
 
-`tests/modules/longitudinal/` 配下 (38 ファイル)。詳細は英語 README 参照。
+`tests/unit/modules/longitudinal/` 配下。詳細は英語 README 参照。
 
 ## 設計ドキュメント
 

@@ -36,7 +36,7 @@
 pytest tests/unit/codes tests/unit/codes/test_codes_jlac10.py tests/unit/codes/test_jp_lab_codes_2261.py tests/unit/locale tests/unit/modules/observation/test_lab_constants_yaml_2302.py
 ```
 
-生成した FHIR で、Observation が LOINC コード (US)、JLAC10 と LOINC コード (JP)、UCUM の `valueQuantity`、`referenceRange`、妥当な interpretation を持つこと。全 unit suite (`pytest tests/unit tests/modules tests/simulator`) は、例で 8 手順すべてを入れた状態で通りました。
+生成した FHIR で、Observation が LOINC コード (US)、JLAC10 と LOINC コード (JP)、UCUM の `valueQuantity`、`referenceRange`、妥当な interpretation を持つこと。全 unit suite (`pytest tests/unit`) は、例で 8 手順すべてを入れた状態で通りました。
 
 ## 値が患者に従うとき
 

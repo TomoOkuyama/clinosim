@@ -412,19 +412,19 @@ clinosim/modules/drug_safety/
 
 ## 10. テスト
 
-- `tests/modules/drug_safety/test_verdict.py` — SafetyVerdict +
+- `tests/unit/modules/drug_safety/test_verdict.py` — SafetyVerdict +
   severity ranking + default_action mapping (8 tests)。
-- `tests/modules/drug_safety/test_classifier.py` — alias / 大小文字 /
+- `tests/unit/modules/drug_safety/test_classifier.py` — alias / 大小文字 /
   JA / 用量 suffix / class 体系 (13 tests)。
-- `tests/modules/drug_safety/test_ssri_snri_serotonin_gate.py` —
+- `tests/unit/modules/drug_safety/test_ssri_snri_serotonin_gate.py` —
   SSRI+SNRI / SSRI+MAOI セロトニン gate (28 tests)。
-- `tests/modules/drug_safety/test_engine_check_pair.py` — rule hit +
+- `tests/unit/modules/drug_safety/test_engine_check_pair.py` — rule hit +
   順序非依存 + RNG 非消費 gate (13 tests)。
-- `tests/modules/drug_safety/test_engine_suggest_alternative.py` —
+- `tests/unit/modules/drug_safety/test_engine_suggest_alternative.py` —
   共有 pool + disease_ctx 分岐 + JP country (10 tests)。
-- `tests/modules/drug_safety/test_cif_field_flow.py` — dataclass
+- `tests/unit/modules/drug_safety/test_cif_field_flow.py` — dataclass
   field + narrative context filter (5 tests)。
-- `tests/modules/drug_safety/test_audit.py` — AD-60 audit plug-in
+- `tests/unit/modules/drug_safety/test_audit.py` — AD-60 audit plug-in
   (5 tests)。
 - `tests/unit/modules/drug_safety/test_active_medications_4191.py` —
   `active_medications` がゲートの各箇所の組み立てた一覧と同じ一覧を返す。
