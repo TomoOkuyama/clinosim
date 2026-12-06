@@ -296,6 +296,7 @@ class CIFReader:
 - It is independent of `clinosim_version` and of the narrative `manifest.json`: a release does not change it unless the shape changes, and the shape can change between two releases.
 - Bump it (by one) in the pull request that makes a reader written for the previous version misread a file: a field removed, a field renamed, or a field whose meaning changes. Do not bump it for an additive optional field that readers ignore. A change of the key set is still CIF drift (MINOR-class, see the `CHANGELOG.md` versioning policy); the version number is the machine-readable part of that statement.
 - A dataset without the key (written before it existed) is read as before: every reader of `cif/metadata.json` uses `dict.get` and treats an absent file or key as unknown.
+- The top-level field sets of `CIFMetadata` and `CIFPatientRecord` are recorded per version in `tests/unit/output/cif_shape_table_4596.yaml`; the guard `test_cif_schema_shape_4596.py` fails a pull request that adds, removes or renames a field until it updates the table (and bumps the version when the rule above requires it).
 
 #### CIF serialization formats
 

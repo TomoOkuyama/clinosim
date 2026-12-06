@@ -78,6 +78,10 @@ To add an invariant: write `check(view) -> Iterable[Violation]` in a new module 
 
 Both layers (Issue #4043): the cohorts are generated with CIF and FHIR R4 (the corpus always writes both), and every rule runs once on the CIF records (source `<source>`) and once on the FHIR export (source `fhir_<source>`). `fhir.py` builds the record shape from the FHIR NDJSON, one record per Patient, from what FHIR states: each Encounter's own `period` (the ED bridge and the inpatient Encounter are two windows), each resource's own Encounter reference, the structural-key identifiers as ids. A rule is written once against `RecordView`; a section only FHIR states (`observations`, `reports`) is read when present, and `RecordView.reports` derives the reports of a CIF record (`reports.py`: request before report, results before report, specimen before result, one Encounter per report). A violation only in `fhir_<source>` is an export-layer defect. A unit test builds its FHIR resources from `fhir.py::sample_resources` (a clean stay admitted through the ED) and changes one field.
 
+## CIF shape guard — `tests/unit/output/test_cif_schema_shape_4596.py`
+
+A pull request that adds, removes or renames a top-level field of `CIFMetadata` or `CIFPatientRecord` (`clinosim/types/output.py`) fails this guard until it decides about `CIF_SCHEMA_VERSION`. The recorded field sets per version are data, in `tests/unit/output/cif_shape_table_4596.yaml`. An added field costs one table line and no version bump; a removal or rename needs the bump and a new table entry (a reader of the previous version would misread the file); say which in the `CHANGELOG.md`. The rule is in `clinosim/modules/output/SPEC.md`, "CIF schema version". Every reader of `cif/metadata.json` must keep working on a dataset without `cif_schema_version` and on one with a key it does not know (`tests/unit/output/test_cif_metadata_readers_tolerance_4596.py`).
+
 ## Marker policy — path is authoritative
 
 Pytest markers today (~745× `unit`, ~221× `integration`) are decorative:

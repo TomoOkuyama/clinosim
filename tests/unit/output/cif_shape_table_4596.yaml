@@ -1,0 +1,55 @@
+# Recorded top-level field sets of the CIF dataclasses, per CIF_SCHEMA_VERSION.
+# Guarded by test_cif_schema_shape_4596.py. Committed as data on purpose: computing it
+# from the dataclasses at test time would make the guard unable to fail.
+# Adding a field: add its name to the current version's list. Removing or renaming a
+# field (a reader of the previous version would misread the file): bump
+# CIF_SCHEMA_VERSION and add a new version entry. See clinosim/modules/output/SPEC.md,
+# "CIF schema version".
+1:
+  CIFMetadata:
+    - clinosim_version
+    - cif_schema_version
+    - generation_timestamp
+    - random_seed
+    - country
+    - hospital_scale
+    - simulation_period_start
+    - simulation_period_end
+    - snapshot_date
+    - total_patients
+    - total_records
+    - llm_mode
+  CIFPatientRecord:
+    - patient
+    - encounters
+    - orders
+    - vital_signs
+    - lab_results
+    - condition_event
+    - clinical_diagnosis
+    - complications_occurred
+    - procedures
+    - rehab_sessions
+    - documents
+    - medication_administrations
+    - intake_output_records
+    - adl_assessments
+    - nursing_risk_assessments
+    - immunizations
+    - family_history
+    - code_status
+    - care_level
+    - microbiology
+    - discharge_prescription
+    - home_medications_at_admission
+    - icu_transferred
+    - airway_declined
+    - icu_transferred_day
+    - icu_discharge_day
+    - deceased
+    - death_day
+    - is_readmission
+    - prior_encounter_id
+    - readmission_number
+    - physiological_states
+    - extensions
