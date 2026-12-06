@@ -23,7 +23,7 @@
 | 9 | `tests/unit/test_country_profile_3140.py::test_supported_countries_are_the_profile_directories` | 固定 tuple `('JP', 'US')` に新しいコード | `assert ('JP', 'US', 'XX') == ('JP', 'US')` |
 | 10 | 名前付き implementation、または clinosim が知らない FHIR profile | コア編集 (`IMPLEMENTATION_MODULES`、`FHIR_PROFILES`、`clinosim/country_profile.py`) | 未確認 |
 
-手順 1、3、4、5 の後、`clinosim simulate --country XX --population 5 --seed 42 --format fhir-r4` は最後まで走りました。例に対する全 unit・module・simulator suite は 7 テストが失敗しました。3 つは手順 7 から 9、他の 4 つ (`tests/unit/modules/test_target_los_config_resolver.py` の `test_unknown_country_raises`、`tests/unit/test_identity.py` の `test_unsupported_country_raises`、`tests/unit/test_country_checks_use_countries_2838.py` の `test_a_country_without_a_profile_has_no_code[XX]`、`tests/unit/test_country_policy_3143.py::test_third_country_fails_loudly_where_its_data_is_missing`) は `XX` を存在しない国のコードとして使っており、これは recipe ではなく例のコードの性質です。実際の自国のコードを使い、テストがそれを未対応として名指ししていればテストを変更してください。
+手順 1、3、4、5 の後、`clinosim simulate --country XX --population 5 --seed 42 --format fhir-r4` は最後まで走りました。例に対する全 unit・module・simulator suite は 7 テストが失敗しました。3 つは手順 7 から 9、他の 4 つ (`tests/unit/modules/test_target_los_config_resolver.py` の `test_unknown_country_raises`、`tests/unit/modules/identity/test_identity.py` の `test_unsupported_country_raises`、`tests/unit/test_country_checks_use_countries_2838.py` の `test_a_country_without_a_profile_has_no_code[XX]`、`tests/unit/test_country_policy_3143.py::test_third_country_fails_loudly_where_its_data_is_missing`) は `XX` を存在しない国のコードとして使っており、これは recipe ではなく例のコードの性質です。実際の自国のコードを使い、テストがそれを未対応として名指ししていればテストを変更してください。
 
 ## 手順
 
