@@ -3,7 +3,7 @@
 Shared helper so every module/enricher derives its own RNG sub-stream from the master
 seed the *same* way, without touching the main random stream. Each caller passes a
 distinct ``module_offset`` (keep offsets unique across callers — guarded by
-``tests/unit/test_seeding.py``) and a per-entity ``key`` (patient_id / encounter_id / ...).
+``tests/unit/core/test_seeding.py``) and a per-entity ``key`` (patient_id / encounter_id / ...).
 
 This module sits below every domain module so any of them can use it without
 creating a dependency cycle. The single ``from clinosim import determinism``

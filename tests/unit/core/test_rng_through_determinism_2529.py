@@ -14,7 +14,7 @@ import numpy as np
 from clinosim import determinism
 from clinosim.seeding import text_seed
 
-_PKG = Path(__file__).resolve().parents[2] / "clinosim"
+_PKG = Path(__file__).resolve().parents[3] / "clinosim"
 
 
 def test_no_raw_numpy_generator_outside_determinism() -> None:
