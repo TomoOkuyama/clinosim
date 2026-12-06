@@ -196,7 +196,7 @@ impression (`{side}` 置換後を含む) は異常読影)。どの template も�
   emit する。疾患 protocol が出す画像キー (`add_imaging`、`imaging`
   リスト、`type: imaging` の trigger) はすべて modality・body site・
   登録済み LOINC 手技コード・en/ja の検査名を持つ study に解決されねば
-  ならない (Issue #3113、`tests/unit/test_imaging_protocol_keys_3113.py`
+  ならない (Issue #3113、`tests/unit/modules/imaging/test_imaging_protocol_keys_3113.py`
   で guard)。CT アンギオは部位を名前に持つ (`CT_pulmonary_angiography`、
   `CT_angiography_abdomen_pelvis`、`CT_angiography_head_neck`)。部位の無い
   `CT_angiography` は match しない。部位・適応別のパターンは Python ではなく
@@ -261,9 +261,9 @@ clinosim audit run -d <cohort_dir> --module imaging
   — dataclass shape。
 - [`tests/unit/test_imaging_audit.py`](../../../tests/unit/test_imaging_audit.py)
   — 15-check audit plug-in unit run。
-- [`tests/unit/test_imaging_inference.py`](../../../tests/unit/test_imaging_inference.py)
+- [`tests/unit/modules/imaging/test_imaging_inference.py`](../../../tests/unit/modules/imaging/test_imaging_inference.py)
   — whitelist regex coverage。
-- [`tests/unit/test_imaging_protocol_keys_3113.py`](../../../tests/unit/test_imaging_protocol_keys_3113.py)
+- [`tests/unit/modules/imaging/test_imaging_protocol_keys_3113.py`](../../../tests/unit/modules/imaging/test_imaging_protocol_keys_3113.py)
   — 疾患 protocol の全画像キーがコード付き catalog study に解決される。
 - [`tests/unit/output/test_fhir_imaging_study.py`](../../../tests/unit/output/test_fhir_imaging_study.py)
   — FHIR ImagingStudy emission unit。
