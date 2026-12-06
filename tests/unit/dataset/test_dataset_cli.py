@@ -21,7 +21,7 @@ from clinosim.dataset import (
     load_preset,
 )
 
-_REPO_ROOT = Path(__file__).resolve().parents[2]
+_REPO_ROOT = Path(__file__).resolve().parents[3]
 _PRESETS_DIR = _REPO_ROOT / "datasets"
 _EXPECTED_PRESETS = ("us-100", "us-1000", "jp-100", "jp-1000")
 
