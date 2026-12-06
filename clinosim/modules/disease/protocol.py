@@ -88,7 +88,7 @@ ROUTE_DOSE_TOKENS: tuple[str, ...] = (
 # `NG` inside "remaining days of 5-day course". That is the same defect class as
 # the `determine_route` substring flaw (`"IV" in "Rivaroxaban"`), so this guard
 # must not reintroduce it — see
-# tests/unit/test_discharge_oral_route_integrity.py negative cases.
+# tests/unit/modules/disease/test_discharge_oral_route_integrity.py negative cases.
 _ROUTE_DOSE_RE = re.compile(r"\b(" + "|".join(ROUTE_DOSE_TOKENS) + r")\b", re.IGNORECASE)
 
 

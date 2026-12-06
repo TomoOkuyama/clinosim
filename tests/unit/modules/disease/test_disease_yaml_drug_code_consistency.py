@@ -33,7 +33,7 @@ import pytest
 from clinosim.datafiles import load_data_yaml
 from clinosim.locale.loader import load_code_mapping
 
-_ROOT = Path(__file__).resolve().parents[2]
+_ROOT = Path(__file__).resolve().parents[4]
 _DISEASES = _ROOT / "clinosim/modules/disease/reference_data"
 # JP codes come from the drug catalog since Issue #2347 (the legacy JP file is
 # retired); the JP FHIR emitter resolves them by drug and route and does not use

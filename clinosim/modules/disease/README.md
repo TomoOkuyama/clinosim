@@ -319,11 +319,11 @@ pytest tests/unit -k disease -q
 
 Individual files:
 
-- [`tests/unit/test_disease_yaml_drug_code_consistency.py`](../../../tests/unit/test_disease_yaml_drug_code_consistency.py)
+- [`tests/unit/modules/disease/test_disease_yaml_drug_code_consistency.py`](../../../tests/unit/modules/disease/test_disease_yaml_drug_code_consistency.py)
   — every drug entry's code resolves in `clinosim/codes/`.
-- [`tests/unit/test_disease_yaml_key_coverage.py`](../../../tests/unit/test_disease_yaml_key_coverage.py)
+- [`tests/unit/modules/disease/test_disease_yaml_key_coverage.py`](../../../tests/unit/modules/disease/test_disease_yaml_key_coverage.py)
   — canonical key coverage across the 36 YAMLs.
-- [`tests/unit/test_disease_protocol_extra_forbid.py`](../../../tests/unit/test_disease_protocol_extra_forbid.py)
+- [`tests/unit/modules/disease/test_disease_protocol_extra_forbid.py`](../../../tests/unit/modules/disease/test_disease_protocol_extra_forbid.py)
   — Pydantic `extra="forbid"` guard on unknown keys.
 - [`tests/unit/test_cli_test_disease_format.py`](../../../tests/unit/test_cli_test_disease_format.py)
   — CLI disease-format helper.

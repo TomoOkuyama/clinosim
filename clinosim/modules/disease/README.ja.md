@@ -307,11 +307,11 @@ pytest tests/unit -k disease -q
 
 個別ファイル:
 
-- [`tests/unit/test_disease_yaml_drug_code_consistency.py`](../../../tests/unit/test_disease_yaml_drug_code_consistency.py)
+- [`tests/unit/modules/disease/test_disease_yaml_drug_code_consistency.py`](../../../tests/unit/modules/disease/test_disease_yaml_drug_code_consistency.py)
   — 全薬剤 entry の code が `clinosim/codes/` で解決。
-- [`tests/unit/test_disease_yaml_key_coverage.py`](../../../tests/unit/test_disease_yaml_key_coverage.py)
+- [`tests/unit/modules/disease/test_disease_yaml_key_coverage.py`](../../../tests/unit/modules/disease/test_disease_yaml_key_coverage.py)
   — 36 YAML 全体の canonical key coverage。
-- [`tests/unit/test_disease_protocol_extra_forbid.py`](../../../tests/unit/test_disease_protocol_extra_forbid.py)
+- [`tests/unit/modules/disease/test_disease_protocol_extra_forbid.py`](../../../tests/unit/modules/disease/test_disease_protocol_extra_forbid.py)
   — Pydantic `extra="forbid"` の未知 key guard。
 - [`tests/unit/test_cli_test_disease_format.py`](../../../tests/unit/test_cli_test_disease_format.py)
   — CLI disease-format helper。
