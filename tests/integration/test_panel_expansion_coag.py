@@ -10,7 +10,7 @@ instead of silently dropping.
 Counterpart to test_panel_expansion_cbc_bmp.py — exercises the same
 expansion / individual-order path for the Coag analyte family. The
 post-hoc DR grouper itself is exhaustively unit-tested in
-tests/unit/test_diagnostic_report_panels.py (TestGroupLabOrders,
+tests/unit/output/test_diagnostic_report_panels.py (TestGroupLabOrders,
 TestBuildLabPanelReports, TestPanelYAMLs); this file confirms the
 upstream CIF emission that the grouper consumes.
 """

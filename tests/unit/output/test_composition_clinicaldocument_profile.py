@@ -48,7 +48,7 @@ pytestmark = pytest.mark.unit
 _CLINICALDOCUMENT_PROFILE = "http://hl7.org/fhir/StructureDefinition/clinicaldocument"
 
 _HL7_R4_CORE_SD = (
-    Path(__file__).resolve().parents[2]
+    Path(__file__).resolve().parents[3]
     / ".."
     / "fhir-jp-validator"
     / "tx-server-build"

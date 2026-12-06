@@ -152,7 +152,7 @@ pytest tests/integration -k family_history -q  # enricher + FHIR 出力
   — reference YAML shape。
 - [`tests/unit/modules/family_history/test_family_history_codes.py`](../../../tests/unit/modules/family_history/test_family_history_codes.py)
   — ICD-10 + v3-RoleCode の authoritative 検証。
-- [`tests/unit/test_family_history_csv.py`](../../../tests/unit/test_family_history_csv.py)
+- [`tests/unit/output/test_family_history_csv.py`](../../../tests/unit/output/test_family_history_csv.py)
   — CSV 行出力。
 - [`tests/unit/codes/test_fhir_family_history_code_resolution.py`](../../../tests/unit/codes/test_fhir_family_history_code_resolution.py)
   — FHIR builder のコード → 表示解決。

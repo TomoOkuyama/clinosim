@@ -200,7 +200,7 @@ Individual files:
 - [`tests/e2e/test_identity_jp.py`](../../../tests/e2e/test_identity_jp.py)
   — JP cohort end-to-end (household sharing, card-holding rates,
   insurer distribution).
-- [`tests/unit/test_fhir_coverage.py`](../../../tests/unit/test_fhir_coverage.py)
+- [`tests/unit/output/test_fhir_coverage.py`](../../../tests/unit/output/test_fhir_coverage.py)
   — Coverage emit from enrollments.
 - [`tests/unit/modules/population/test_newborn_registration_1564.py`](../../../tests/unit/modules/population/test_newborn_registration_1564.py)
   — newborn identity via `assign_identity_for_person`.

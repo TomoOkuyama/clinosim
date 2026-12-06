@@ -165,7 +165,7 @@ pytest tests/unit -k "facility or hospital_state or order_queue_replay" -q
 
 Individual files:
 
-- [`tests/unit/test_facility_ecs_organization.py`](../../../tests/unit/test_facility_ecs_organization.py)
+- [`tests/unit/output/test_facility_ecs_organization.py`](../../../tests/unit/output/test_facility_ecs_organization.py)
   — JP-CLINS unified `hospital-main` Organization (JP_Organization +
   JP_Organization_eCS profiles on one resource, Issue #746). Anchors
   the FHIR Organization emission that reads the facility identity.

@@ -38,7 +38,7 @@ adding a LocalCode coding to any ``code.coding[]`` list would shift
 downstream NDJSON hashes even if primary coding is unchanged. The
 protocol carries the method so PR 3 can activate it without protocol
 churn, but PR 1 relies on every strategy returning ``None`` here.
-``tests/unit/test_lab_coding_strategy.py`` pins this per-strategy.
+``tests/unit/output/test_lab_coding_strategy.py`` pins this per-strategy.
 
 InfectionLabo policy
 --------------------
@@ -613,7 +613,7 @@ ANALYTE_TO_SLICE_NAME: dict[str, str] = {
 # routed to Uncoded (spec-compliant fallback for standardization-not-possible).
 # Enumerated (not implicit) so a NEW analyte added to the pipeline
 # without a mapping decision triggers the completeness test in
-# ``tests/unit/test_lab_coding_strategy.py`` — unmapped→UNCODED default
+# ``tests/unit/output/test_lab_coding_strategy.py`` — unmapped→UNCODED default
 # is a safety net for the runtime, not a mechanism for silent takedowns.
 _KNOWN_UNCODED_ANALYTES: frozenset[str] = frozenset(
     {

@@ -38,7 +38,7 @@ from clinosim.types.clinical import ClinicalDocument
 pytestmark = pytest.mark.unit
 
 
-_REPO_ROOT = Path(__file__).resolve().parents[2]
+_REPO_ROOT = Path(__file__).resolve().parents[3]
 
 
 # === default + emitter behavior pin ===

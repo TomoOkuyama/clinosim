@@ -335,7 +335,7 @@ def test_legacy_loinc_emits_single_loinc_primary():
 # CoreLaboStrategy has a defensive fallback to LegacyJSLM emission when the
 # pkg is missing (so a minimal-install run doesn't crash mid-generate). The
 # 4 tests below are validating the real emit path and skip when pkg absent —
-# same pattern as ``tests/unit/test_lab_coding_package.py::_pkg_or_skip``.
+# same pattern as ``tests/unit/output/test_lab_coding_package.py::_pkg_or_skip``.
 
 
 @pytest.fixture

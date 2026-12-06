@@ -163,7 +163,7 @@ Individual files:
   — reference YAML shape.
 - [`tests/unit/modules/family_history/test_family_history_codes.py`](../../../tests/unit/modules/family_history/test_family_history_codes.py)
   — ICD-10 and v3-RoleCode authority checks.
-- [`tests/unit/test_family_history_csv.py`](../../../tests/unit/test_family_history_csv.py)
+- [`tests/unit/output/test_family_history_csv.py`](../../../tests/unit/output/test_family_history_csv.py)
   — CSV row emission.
 - [`tests/unit/codes/test_fhir_family_history_code_resolution.py`](../../../tests/unit/codes/test_fhir_family_history_code_resolution.py)
   — code → display resolution in the FHIR builder.

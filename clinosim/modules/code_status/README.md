@@ -161,7 +161,7 @@ Individual files:
   — YAML shape.
 - [`tests/unit/modules/code_status/test_code_status_codes.py`](../../../tests/unit/modules/code_status/test_code_status_codes.py)
   — SNOMED code authority + active-concept checks (PR #68).
-- [`tests/unit/test_code_status_csv.py`](../../../tests/unit/test_code_status_csv.py)
+- [`tests/unit/output/test_code_status_csv.py`](../../../tests/unit/output/test_code_status_csv.py)
   — CSV row emission.
 - [`tests/integration/test_code_status_enricher.py`](../../../tests/integration/test_code_status_enricher.py)
   — enricher gate + sub-seed determinism.
