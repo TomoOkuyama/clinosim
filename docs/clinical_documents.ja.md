@@ -526,7 +526,7 @@ Consultation Note、シフト別追加 note) を追加する際は、スコー�
 
 8. **単体テスト追加** —
    `tests/unit/modules/document/narrative/` (per-section builder テスト) と
-   `tests/unit/test_clinical_documents.py` (end-to-end emit)。
+   `tests/unit/modules/llm_service/test_clinical_documents.py` (end-to-end emit)。
 
 9. **このドキュメント** (`docs/clinical_documents.ja.md`) と
    `README.ja.md`、EN sibling を更新。

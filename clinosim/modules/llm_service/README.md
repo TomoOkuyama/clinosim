@@ -78,7 +78,7 @@ from clinosim.modules.llm_service import (
 - Concurrency safety: `PromptCache` guards its counters with a
   `threading.Lock` and writes entries atomically (temp file +
   `os.replace`); `LLMService` itself holds no per-call lock. The
-  `tests/unit/test_narrate_concurrency_byte_identity.py` test pins
+  `tests/unit/modules/llm_service/test_narrate_concurrency_byte_identity.py` test pins
   the byte-identity contract across `concurrency=1` and
   `concurrency=8` narrate runs.
 - Stage 2 re-run economy: after a failed narrate, identical prompts
@@ -193,17 +193,17 @@ pytest tests/unit -k "llm" -q
 
 Individual files:
 
-- [`tests/unit/test_llm_service_complete_prompt.py`](../../../tests/unit/test_llm_service_complete_prompt.py)
+- [`tests/unit/modules/llm_service/test_llm_service_complete_prompt.py`](../../../tests/unit/modules/llm_service/test_llm_service_complete_prompt.py)
   — `LLMService.complete_prompt` (retry, PromptCache, no template fallback).
-- [`tests/unit/test_llm_task_enum_sync.py`](../../../tests/unit/test_llm_task_enum_sync.py)
+- [`tests/unit/modules/llm_service/test_llm_task_enum_sync.py`](../../../tests/unit/modules/llm_service/test_llm_task_enum_sync.py)
   — `LLMTaskType` ↔ `TASK_CATEGORY` ↔ `DOCUMENT_LOINC` coverage
   invariants.
-- [`tests/unit/test_llm_narrative_pass.py`](../../../tests/unit/test_llm_narrative_pass.py)
+- [`tests/unit/modules/llm_service/test_llm_narrative_pass.py`](../../../tests/unit/modules/llm_service/test_llm_narrative_pass.py)
   — narrative-pass integration through `LLMService`.
-- [`tests/unit/test_narrate_concurrency_byte_identity.py`](../../../tests/unit/test_narrate_concurrency_byte_identity.py)
+- [`tests/unit/modules/llm_service/test_narrate_concurrency_byte_identity.py`](../../../tests/unit/modules/llm_service/test_narrate_concurrency_byte_identity.py)
   — concurrency safety (`concurrency=1` vs `concurrency=8` narrate
   produces identical output).
-- [`tests/unit/test_clinical_documents.py`](../../../tests/unit/test_clinical_documents.py)
+- [`tests/unit/modules/llm_service/test_clinical_documents.py`](../../../tests/unit/modules/llm_service/test_clinical_documents.py)
   — cross-module document emission guards.
 - Fixture packs under [`tests/fixtures/patient_profiles/`](../../../tests/fixtures/patient_profiles/)
   — `*.llm-expectations.yaml` + `<profile>/llm-mock/<document_id>.json`

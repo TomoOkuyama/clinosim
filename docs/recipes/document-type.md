@@ -13,7 +13,7 @@ Japanese: [`document-type.ja.md`](document-type.ja.md). Index: [`README.md`](REA
 | # | File | What goes in it | What failed without it |
 |---|---|---|---|
 | 1 | `clinosim/codes/data/loinc.yaml` and `clinosim/codes/authoritative/loinc_2_83_tx.json` | `11488-4` with `en` (a designation of the snapshot) and `ja`; the snapshot row, and `metadata.clinosim_codes_total` plus one | `tests/unit/codes/test_replaced_codes_3157.py::test_every_registered_code_is_in_the_authoritative_snapshot` (see [add a lab](lab.md) rows 1 and 2) |
-| 2 | `clinosim/types/document.py` (`DocumentType`) and `clinosim/modules/llm_service/engine.py` (`LLMTaskType`), and a row `consult_note: narrative` in `clinosim/modules/llm_service/reference_data/task_categories.yaml` | The same value in both enums | Import fails with "DocumentType <-> LLMTaskType drift" (`tests/unit/test_llm_task_enum_sync.py`); a missing category row raises `ImportError` |
+| 2 | `clinosim/types/document.py` (`DocumentType`) and `clinosim/modules/llm_service/engine.py` (`LLMTaskType`), and a row `consult_note: narrative` in `clinosim/modules/llm_service/reference_data/task_categories.yaml` | The same value in both enums | Import fails with "DocumentType <-> LLMTaskType drift" (`tests/unit/modules/llm_service/test_llm_task_enum_sync.py`); a missing category row raises `ImportError` |
 | 3 | `clinosim/modules/document/narrative/registry.py` (`SUPPORTED_DOCUMENT_TYPES`) and `clinosim/modules/document/reference_data/document_type_specs.yaml` | The type in the frozenset (Python) and its spec in the YAML: `loinc_code`, `format_type`, `countries_supported`, `encounter_types_supported`, `generation_frequency`, `composition_sections`, `stage2_strategy`, `llm_enabled_sections` | Either one alone: `document_type_specs.yaml <-> SUPPORTED_DOCUMENT_TYPES drift: missing=['consult_note']`. A frequency that does not exist is a core edit ([`docs/clinical_documents.md`](../clinical_documents.md) step 5) |
 | 4 | `clinosim/modules/document/reference_data/section_catalog.yaml` | A row per new slug: `title.en`, `title.ja`, `loinc` (`""` when no LOINC section code has the section's meaning; verify a code on tx.fhir.org, issue #2391) | The catalog fails to load: `section_catalog.yaml: 3 slug(s) authored in document_type_specs.yaml are missing from the catalog`, in every test that loads documents |
 | 5 | Section builders under `clinosim/modules/document/narrative/renderers/section_builders/` | One `@section("<slug>")` function per section, `(generator, ctx) -> (text, facts)` | `tests/unit/modules/document/narrative/test_section_registry_2531.py::test_every_spec_section_has_a_builder` fails for each slug without a builder (the document would otherwise print the generic fallback text) |
@@ -37,7 +37,7 @@ The example failed 10 tests of the unit, module and simulator suites with rows 1
 ## Check
 
 ```bash
-pytest tests/unit/modules/document tests/unit/test_llm_task_enum_sync.py tests/unit/test_section_loinc_meaning_2391.py tests/unit/codes tests/unit/test_clinical_documents.py
+pytest tests/unit/modules/document tests/unit/modules/llm_service/test_llm_task_enum_sync.py tests/unit/test_section_loinc_meaning_2391.py tests/unit/codes tests/unit/modules/llm_service/test_clinical_documents.py
 ```
 
 ## Sources the entry must cite

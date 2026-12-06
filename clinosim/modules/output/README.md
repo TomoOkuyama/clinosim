@@ -201,7 +201,7 @@ There is no seed offset in `ENRICHER_SEED_OFFSETS`.
 | CLI `simulate --format` / `export-fhir` | [`clinosim/simulator/cli_common.py`](../../simulator/cli_common.py) (`_validate_formats` / `_run_exports`), [`clinosim/simulator/cli_export_fhir.py`](../../simulator/cli_export_fhir.py) | Calls `get_adapter(format_id).convert(cif_dir, out_dir, ctx)`. |
 | FHIR R4 builder / CSV adapter | [`fhir_r4/builder.py`](fhir_r4/builder.py), [`csv_adapter.py`](csv_adapter.py) | Use `CIFReader` to load structural + narrative-version-merged CIF. |
 | Memoize / document audit | [`clinosim/simulator/memoize.py`](../../simulator/memoize.py), [`clinosim/modules/document/audit.py`](../document/audit.py) | `CIFReader` (memoize); `resolve_current_narrative_dir` + `write_cif` (audit). |
-| Discharge-summary helpers | `scripts/prepare_ab_test_prompts.py`, `scripts/validate_5types_bedrock.py`, `tests/unit/test_clinical_documents.py` | Use `extract_hospital_course` + `summarize_*`; the runtime narrative pipeline does not import this module. |
+| Discharge-summary helpers | `scripts/prepare_ab_test_prompts.py`, `scripts/validate_5types_bedrock.py`, `tests/unit/modules/llm_service/test_clinical_documents.py` | Use `extract_hospital_course` + `summarize_*`; the runtime narrative pipeline does not import this module. |
 | Third-party plug-ins | (user code) | Register custom adapters via `register_output_adapter(adapter)`; register custom FHIR bundle builders via `register_bundle_builder(fn)`. |
 
 ## Testing

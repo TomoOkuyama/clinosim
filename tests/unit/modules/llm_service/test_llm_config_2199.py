@@ -12,7 +12,7 @@ from clinosim.modules.llm_service.providers.ollama import OllamaProvider
 
 pytestmark = pytest.mark.unit
 
-_CONFIG_DIR = Path(__file__).resolve().parents[2] / "clinosim" / "config"
+_CONFIG_DIR = Path(__file__).resolve().parents[4] / "clinosim" / "config"
 
 
 @pytest.mark.parametrize("path", sorted(_CONFIG_DIR.glob("llm_service*.yaml")), ids=lambda p: p.name)
