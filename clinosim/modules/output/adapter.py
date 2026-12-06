@@ -14,7 +14,13 @@ from typing import Protocol, runtime_checkable
 
 @dataclass
 class OutputContext:
-    """Shared, format-agnostic context passed to every adapter."""
+    """Shared, format-agnostic context passed to every adapter.
+
+    Public API (``clinosim.api.OutputContext``). An adapter may read all three fields:
+    ``country`` (pass it through to the converter), ``narrative_version`` (the narrative
+    layer to merge, ``"current"`` by default) and ``options`` (format-specific extras;
+    unknown keys are to be ignored). New fields are added with defaults only.
+    """
 
     country: str = "US"
     # Narrative layer to merge in via CIFReader (AD-65 Task 4) — "current"
@@ -28,7 +34,12 @@ class OutputContext:
 
 @runtime_checkable
 class OutputAdapter(Protocol):
-    """A CIF-consuming export adapter. Implementations are plain classes (duck-typed)."""
+    """A CIF-consuming export adapter. Implementations are plain classes (duck-typed).
+
+    Public API (``clinosim.api.OutputAdapter``): register an instance with
+    ``register_output_adapter``. ``convert`` reads the CIF directory and writes the
+    format under ``out_dir``.
+    """
 
     format_id: str  # registry key + CLI value, e.g. "fhir-r4"
     description: str  # shown in CLI help / available_formats()

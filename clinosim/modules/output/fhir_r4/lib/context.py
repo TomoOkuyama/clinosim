@@ -15,7 +15,16 @@ __all__ = [
 
 @dataclass
 class BundleContext:
-    """Shared inputs for FHIR resource builders (AD-56)."""
+    """Shared inputs for FHIR resource builders (AD-56).
+
+    Public API (``clinosim.api.BundleContext``). An out-of-tree builder registered with
+    ``register_bundle_builder`` may read ``record`` (the patient record as the CIF dict),
+    ``country``, ``patient_id``, ``patient_sex`` and ``primary_enc_id``; these are
+    promised across MINOR releases. Every other field (``roster_map``,
+    ``hospital_config``, ``patient_data``, the diagnosis and readmission fields and the
+    optional ones the export fills in stages) is export plumbing: it may be renamed,
+    retyped or removed in a MINOR release, so a plug-in does not read it.
+    """
 
     record: dict
     country: str
