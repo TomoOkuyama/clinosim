@@ -33,7 +33,7 @@ Rows 6 and 7 fail silently, and that is why they are listed: a lab that is order
 ## Check
 
 ```bash
-pytest tests/unit/codes tests/unit/test_codes_jlac10.py tests/unit/test_jp_lab_codes_2261.py tests/unit/locale tests/unit/test_lab_constants_yaml_2302.py
+pytest tests/unit/codes tests/unit/test_codes_jlac10.py tests/unit/test_jp_lab_codes_2261.py tests/unit/locale tests/unit/modules/observation/test_lab_constants_yaml_2302.py
 ```
 
 In the generated FHIR: the Observation has the LOINC code (US) and the JLAC10 plus LOINC codes (JP), a `valueQuantity` in UCUM, a `referenceRange` and a sensible interpretation. The full unit suite (`pytest tests/unit tests/modules tests/simulator`) passed on the example with all eight rows in place.

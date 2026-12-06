@@ -191,7 +191,7 @@ pytest tests/integration -k nursing -q  # enricher + flowsheet FHIR emission
 
 Individual files:
 
-- [`tests/unit/test_nursing.py`](../../../tests/unit/test_nursing.py)
+- [`tests/unit/modules/observation/test_nursing.py`](../../../tests/unit/modules/observation/test_nursing.py)
   — cross-package nursing unit tests.
 - [`tests/unit/modules/nursing/test_engine.py`](../../../tests/unit/modules/nursing/test_engine.py)
   — `assign_primary_nurse` + constants + `nursing_enricher`
