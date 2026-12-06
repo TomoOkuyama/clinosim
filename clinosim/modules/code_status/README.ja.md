@@ -147,11 +147,11 @@ pytest tests/integration -k code_status -q  # enricher + FHIR 出力
 
 個別ファイル:
 
-- [`tests/unit/test_code_status_engine.py`](../../../tests/unit/test_code_status_engine.py)
+- [`tests/unit/modules/code_status/test_code_status_engine.py`](../../../tests/unit/modules/code_status/test_code_status_engine.py)
   — サンプリング + 年齢帯選択。
-- [`tests/unit/test_code_status_data.py`](../../../tests/unit/test_code_status_data.py)
+- [`tests/unit/modules/code_status/test_code_status_data.py`](../../../tests/unit/modules/code_status/test_code_status_data.py)
   — YAML shape。
-- [`tests/unit/test_code_status_codes.py`](../../../tests/unit/test_code_status_codes.py)
+- [`tests/unit/modules/code_status/test_code_status_codes.py`](../../../tests/unit/modules/code_status/test_code_status_codes.py)
   — SNOMED code の authoritative + active concept 検証 (PR #68)。
 - [`tests/unit/test_code_status_csv.py`](../../../tests/unit/test_code_status_csv.py)
   — CSV 行出力。
