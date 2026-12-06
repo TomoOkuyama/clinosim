@@ -8,10 +8,12 @@
 # judged against the general range, as a fall toward it (Issue #4280; expected
 # here since Issue #4306 moved the admission-hold scenario off the intracerebral
 # hemorrhage).
+# Issue #4588: a gradual-deterioration course; the smooth-recovery stay now ends
+# on day 2, before the day-3 bleed, so the bleed never happened.
 id: bleed_stops_warfarin
 disease: acute_mi
 severity: moderate
-archetype: smooth_recovery
+archetype: gradual_deterioration
 patient: {age: 74, sex: M, chronic_conditions: [I48, I25]}
 force_complications: [{name: gi_bleeding, day: 3}]
 expect:

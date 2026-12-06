@@ -1,9 +1,13 @@
 # Organ support: the NIV course up to its weaning, the ICU step-down on the
 # day before the discharge day, and the oxygen course of the final readings
 # of a death (Issue #3995).
+# Issue #4588: a mild smooth-recovery stay, so the NIV course reaches its wean
+# and end; the moderate stay used to be escalated to intubation on day 2, which
+# never weans the NIV.
 id: niv_weaned
 disease: copd_exacerbation
-severity: moderate
+severity: mild
+archetype: smooth_recovery
 patient: {age: 70, sex: M}
 force_complications: [{name: respiratory_failure_requiring_niv, day: 1}]
 expect:
