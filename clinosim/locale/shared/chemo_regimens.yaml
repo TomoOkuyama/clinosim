@@ -30,7 +30,9 @@
 # (Issue #4397): ``with_previous`` at the same time as the previous entry (a
 # separate bag), ``after_previous`` when every earlier entry given in the
 # clinic has run its infusion time (``iv_infusion_defaults.yaml``); an entry
-# without it starts 5 minutes after the previous one.
+# without it starts 5 minutes after the previous one: every entry after the
+# first of an IV regimen states ``starts`` (Issue #4437), so the stagger never
+# sequences drugs a label orders.
 # ``contains_drug_classes`` on each regimen exposes the drug classes an
 # active regimen represents so the chronic-med sampler
 # (`patient/activator.derive_home_medications`) can gate mutually-
@@ -84,14 +86,28 @@ regimens:
     course_cycles: 4
     contains_drug_classes: [chemo.platinum, chemo.antifolate]
     cycle_orders:
-      - {drug_id: carboplatin, dose: "AUC5",     route: "IV"}
+      # Pemetrexed first, carboplatin after it (Issue #4437). ALIMTA label (openFDA
+      # set id f5a860f3-37ec-429c-ae04-9c88d7c55c08, effective 2023-05-19), 2.1:
+      # "500 mg/m 2 as an intravenous infusion over 10 minutes, administered after
+      # pembrolizumab and prior to platinum chemotherapy". Japan: ALIMTA insert
+      # (PMDA 530471_4229401D1020_1_17) 6: 「ペメトレキセドとして、1日1回500mg/m2
+      # （体表面積）を10分間かけて点滴静注し」.
       - {drug_id: pemetrexed,  dose: "500mg/m2", route: "IV"}
+      - {drug_id: carboplatin, dose: "AUC5",     route: "IV", starts: after_previous}
   Trastuzumab_q3w:                       # breast HER2+ maintenance
     administration: iv
     cycle_interval_days: 21
     course_cycles: 18                    # 1 year
     contains_drug_classes: [her2_antibody]
     cycle_orders:
+      # The 6 mg/kg every three weeks is the maintenance dose, 30 minutes. Herceptin
+      # label (openFDA set id 492dbdb2-077e-4064-bff3-372d6af0a7a2, effective
+      # 2026-05-29), 2: "Initial dose of 8 mg/kg over 90 minutes IV infusion, then
+      # 6 mg/kg over 30-90 minutes IV infusion every three weeks". Japan: ハーセプチン
+      # insert (PMDA 450045_4291406D5024_1_14, revised 2026-11) 6 B法: 「初回投与時には
+      # 8mg/kg（体重）を、2回目以降は6mg/kgを90分以上かけて3週間間隔で点滴静注する。
+      # なお、初回投与の忍容性が良好であれば、2回目以降の投与時間は30分間まで短縮できる」.
+      # The 8 mg/kg loading dose of the first cycle is not modelled.
       - {drug_id: trastuzumab, dose: "6mg/kg",   route: "IV"}
   LHRH_q28d:                             # prostate ADT depot
     administration: subcutaneous
@@ -120,13 +136,15 @@ regimens:
       # the SBD level; a separate drug_id would require an SBD-level
       # pointer which the Phase 1b catalog does not model yet. The
       # dual-path resolver carries this entry transparently.
-      # Nab-paclitaxel is kept in legacy drug/drug_ja form: it is a
-      # formulation (albumin-bound) distinct from plain Paclitaxel at
-      # the SBD level; a separate drug_id would require an SBD-level
-      # pointer which the Phase 1b catalog does not model yet. The
-      # dual-path resolver carries this entry transparently.
+      # Gemcitabine follows nab-paclitaxel (Issue #4437). ABRAXANE label (openFDA set
+      # id 24d10449-2936-4cd3-b7db-a7683db721e4, effective 2022-10-31), 2.4:
+      # "125 mg/m 2 administered as an intravenous infusion over 30-40 minutes on
+      # Days 1, 8, and 15 of each 28-day cycle. Administer gemcitabine immediately
+      # after ABRAXANE". Japan: アブラキサン insert (PMDA 400107_4240409D1023_1_17) 6
+      # C法: 「ゲムシタビンとの併用において、...パクリタキセルとして、1日1回125mg/m2
+      # （体表面積）を30分かけて点滴静注し」.
       - {drug: "Nab-paclitaxel",  dose: "125mg/m2",   route: "IV"}
-      - {drug_id: gemcitabine,    dose: "1000mg/m2",  route: "IV"}
+      - {drug_id: gemcitabine,    dose: "1000mg/m2",  route: "IV", starts: after_previous}
   BCG_intravesical:                      # NMIBC adjuvant induction (SWOG 8507)
     administration: intravesical
     cycle_interval_days: 7               # weekly instillation

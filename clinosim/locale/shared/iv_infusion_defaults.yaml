@@ -386,6 +386,35 @@ drugs:
     mode: bolus
     duration_min: 120
     note: "50-100 mg/m² IV over 1-2 h with vigorous hydration."
+  # Issue #4437: chemotherapy drugs of the regimens whose label gives a time.
+  # Herceptin (openFDA set id 492dbdb2-077e-4064-bff3-372d6af0a7a2, effective
+  # 2026-05-29), 2: "Initial dose of 8 mg/kg over 90 minutes IV infusion, then 6
+  # mg/kg over 30-90 minutes IV infusion every three weeks" (the regimen's 6 mg/kg
+  # is the maintenance dose; the loading dose is not modelled). Japan: ハーセプチン
+  # insert (PMDA 450045_4291406D5024_1_14) 6 B法: 「2回目以降の投与時間は30分間まで
+  # 短縮できる」.
+  "trastuzumab":
+    mode: bolus
+    duration_min: 30
+    note: "6 mg/kg every 3 weeks (maintenance) IV over 30-90 min; the 8 mg/kg loading dose runs 90 min (not modelled)."
+  # Gemcitabine (Mylan, openFDA set id 06dd9d40-74fc-4409-93b1-a46be7126331,
+  # effective 2024-11-11), 2.4: "1000 mg/m 2 intravenously over 30 minutes". Japan:
+  # ジェムザール insert (PMDA 530471_4224403D1030_1_25) 6: 「1回1000mg/m2を30分かけて
+  # 点滴静注し」.
+  "gemcitabine":
+    mode: bolus
+    duration_min: 30
+    note: "1000 mg/m² IV over 30 min."
+  # Nab-paclitaxel is keyed by its display name (its regimen entry has no catalog
+  # id), so it does not resolve to ``paclitaxel`` (180 minutes). ABRAXANE
+  # (openFDA set id 24d10449-2936-4cd3-b7db-a7683db721e4, effective 2022-10-31),
+  # 2.4: "125 mg/m 2 administered as an intravenous infusion over 30-40 minutes".
+  # Japan: アブラキサン insert (PMDA 400107_4240409D1023_1_17) 6 C法: 「125mg/m2
+  # （体表面積）を30分かけて点滴静注し」.
+  "nab-paclitaxel":
+    mode: bolus
+    duration_min: 30
+    note: "125 mg/m² IV over 30-40 min (albumin-bound; not the 180-min paclitaxel)."
 
 # Common inpatient shorthand aliases → catalog keys above. Applied AFTER
 # prefix / token normalization but BEFORE the ``default`` fallback.
