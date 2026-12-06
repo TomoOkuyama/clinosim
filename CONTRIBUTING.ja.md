@@ -21,6 +21,9 @@
   新モジュール / plug-in / FHIR builder 追加の実務 playbook
   (Base vs Module 判別、enricher stage、registry 利用、
   `clinosim audit run` による PR 検証)。
+- [`docs/recipes/`](docs/recipes/README.ja.md) — よくある追加 1 件につき 1
+  ページ (薬剤・検査・相互作用ルール・合併症・文書種別・国・疾患)。触る
+  ファイル、漏らすと失敗するテスト、実行する確認を示します。
 - [`DESIGN.md`](DESIGN.ja.md) — `docs/architecture/` 配下の
   architecture 文書への landing pointer。architecture decision
   record (AD-1 〜 AD-71) は

@@ -268,16 +268,6 @@ The renal drug list of the admission and discharge holds (Issues #2296, #3641; m
 
 ## Adding a new rule
 
-1. Give the drugs the rule targets their classes in `codes/data/drugs.yaml`.
-2. Add the rule to `contraindications.yaml`, citing the source
-   guideline. Set `substitution_hint` when a natural indication tag
-   exists.
-3. If the substitution_hint is new, add it to `drug_substitution.yaml`
-   (or add an `_indication_tag` marker to a disease YAML
-   `alternative_*` block if one exists for the disease scope).
-4. Add a unit test asserting `check_pair(drug_a, drug_b).severity ==
-   <expected>`.
-5. Cohort-verify: run `verify_medical_stats.py` on a p=1000 sim and
-   confirm `contraindicated_pair_count` stays at 0.
+The files to touch for each kind of rule, the worked example with the test that fails for each skipped step, and the check are in the recipe [`docs/recipes/interaction-rule.md`](../../../../docs/recipes/interaction-rule.md) (a drug that needs a new class: [`docs/recipes/drug.md`](../../../../docs/recipes/drug.md)). The schema of every file is the section above.
 
 Japanese counterpart: [`README.ja.md`](README.ja.md).

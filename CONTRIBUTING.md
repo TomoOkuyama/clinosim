@@ -21,6 +21,10 @@ If you're going to work on the code, please also read:
   practical playbook for adding a new module / plugin / FHIR builder
   (Base vs Module classification, enricher stages, registry usage, PR
   verification via `clinosim audit run`).
+- [`docs/recipes/`](docs/recipes/README.md) — one page per common
+  addition (a drug, a lab, an interaction rule, a complication, a document
+  type, a country, a disease): the files you touch, the test that fails when
+  one is missed, and the check to run.
 - [`DESIGN.md`](DESIGN.md) — landing pointer to the architecture docs
   under `docs/architecture/`; the architecture decision records
   (AD-1 through AD-71) are in

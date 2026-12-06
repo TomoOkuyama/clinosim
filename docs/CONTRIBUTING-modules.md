@@ -1149,6 +1149,8 @@ pytest tests/unit/test_diagnosis_code_coverage.py
 > code. CVX vaccine codes have no such coverage test: verify by hand that the
 > mapping → `codes/data/cvx.yaml` chain resolves.
 
+The full file list of a new drug or lab, with the test that fails for each skipped file, is in the recipes [add a drug](recipes/drug.md) and [add a lab](recipes/lab.md).
+
 ---
 
 ## Checklist when adding
