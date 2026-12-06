@@ -25,10 +25,21 @@ EXPECTED_PUBLIC_SURFACE: frozenset[str] = frozenset(
         # Output adapter registry
         "available_formats",
         "register_output_adapter",
+        "OutputAdapter",
+        "OutputContext",
         # FHIR R4
         "available_builders",
         "convert_cif_to_fhir",
         "register_bundle_builder",
+        "BundleContext",
+        # Enrichers
+        "Enricher",
+        "EnricherContext",
+        "register_enricher",
+        "POST_POPULATION",
+        "POST_ENCOUNTER",
+        "POST_RECORDS",
+        "derive_sub_seed",
     }
 )
 
