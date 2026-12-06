@@ -2447,6 +2447,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#ルールが発火しないのはなぜか-clinosim-simulate---decision-log" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ルールが発火しないのはなぜか (clinosim simulate --decision-log)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#リファクタリングの検証-scriptsrefactor-diffsh" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2545,6 +2556,18 @@ profile と variant を再生成して解消します。JSON を手で merge し
 </span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>python<span class="w"> </span>-m<span class="w"> </span>tests.invariants<span class="w"> </span>--examples<span class="w"> </span><span class="m">3</span><span class="w">     </span><span class="c1"># 合計が増えたときに件数と例を表示</span>
 </span></code></pre></div>
 <p>CI は <code>ci.yml</code> の <code>invariants</code> ジョブで、全 pull request と push に対して <code>pytest tests/invariants</code> を実行します。unit / integration の shard と並列で動き (runner 1 台で約 3 分)、<code>CI result</code> ジョブの <code>needs</code> に含まれるため、合計を増やす pull request は merge できません。<code>nightly.yml</code> の <code>invariants</code> ジョブは同じコマンドを毎日実行しており、merge 後のツリーでの結果を比較できるよう残しています。</p>
+<h3 id="ルールが発火しないのはなぜか-clinosim-simulate---decision-log">ルールが発火しないのはなぜか (<code>clinosim simulate --decision-log</code>)<a class="headerlink" href="#ルールが発火しないのはなぜか-clinosim-simulate---decision-log" title="Permanent link">&para;</a></h3>
+<p>fired counter は経路が実行全体で何回動いたかを示し、構造化ログは実行が今何をしているかを示します。ある患者で 1 つのルールが働かなかった理由は、どちらにも出ません。患者単位の判断ログがそれに答えます (Issue #4594): 判断に至ったルールが、患者・受診・入院日・発火したか・その理由を記録します。既定は無効で、生成物を一切変えません。乱数を消費せず、シミュレーションのコードは読まず、ファイル名は <code>decisions.log</code> なので <code>run_corpus.py compare</code> も <code>scripts/reproduce.sh</code> のハッシュ (<code>*.json</code> と <code>*.ndjson</code> すべて) も対象にしません。</p>
+<div class="highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>clinosim<span class="w"> </span>simulate<span class="w"> </span>-p<span class="w"> </span><span class="m">200</span><span class="w"> </span>-s<span class="w"> </span><span class="m">42</span><span class="w"> </span>--country<span class="w"> </span>US<span class="w"> </span>-o<span class="w"> </span>out<span class="w"> </span>--decision-log<span class="w">                       </span><span class="c1"># すべてのルール</span>
+</span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>clinosim<span class="w"> </span>simulate<span class="w"> </span>-p<span class="w"> </span><span class="m">200</span><span class="w"> </span>-s<span class="w"> </span><span class="m">42</span><span class="w"> </span>--country<span class="w"> </span>US<span class="w"> </span>-o<span class="w"> </span>out<span class="w"> </span>--decision-log<span class="w"> </span>discharge.criterion<span class="w">   </span><span class="c1"># 絞り込み</span>
+</span><span id="__span-4-3"><a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>python<span class="w"> </span>-m<span class="w"> </span>tests.refactor_corpus.run_corpus<span class="w"> </span>corpus<span class="w"> </span>--country<span class="w"> </span>US<span class="w"> </span>--out<span class="w"> </span>out<span class="w"> </span>--counters<span class="w"> </span>c.json<span class="w"> </span>--decision-log<span class="w">  </span><span class="c1"># シナリオごとに decisions.log</span>
+</span></code></pre></div>
+<p>1 行 1 JSON オブジェクト: <code>rule</code>、<code>patient_id</code>、<code>encounter_id</code>、<code>day</code>、<code>fired</code>、<code>reason</code> とルール固有のフィールド。ルール名は fired counter と同じ名前空間です (<code>complication.hold.hold_anticoagulation</code> は counter <code>complication.stop_markers.hold_anticoagulation</code> と対応)。最初のルール群: <code>drug_safety.gate</code> (オーダーの薬剤安全性判定)、<code>complication.hold.&lt;stop action&gt;</code> (合併症の停止マーカー)、<code>discharge.criterion.&lt;name&gt;</code> (早期退院を止める、または在院上限で留める最初の退院基準)、<code>discharge.hold.aki</code> / <code>discharge.hold.protocol</code> / <code>discharge.hold.renal</code> (退院処方の保留)。ルールを足すには、判定がすでに計算されている箇所で、手元の値だけを渡して <code>clinosim.decision_log.decision(...)</code> を呼びます。</p>
+<p>実例、シナリオ <code>bleed_stops_warfarin</code> (3 日目の消化管出血が抗凝固薬を保留する): 出血は何かを保留したか、ヘパリンのオーダーが薬剤安全性ゲートを通ったのはなぜか。</p>
+<div class="highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>jq<span class="w"> </span>-c<span class="w"> </span><span class="s1">'select(.rule | startswith("complication.hold"))'</span><span class="w"> </span>out/bleed_stops_warfarin/decisions.log
+</span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>jq<span class="w"> </span>-c<span class="w"> </span><span class="s1">'select(.rule == "drug_safety.gate" and .fired == false) | {candidate, encounter_id}'</span><span class="w"> </span>out/bleed_stops_warfarin/decisions.log
+</span></code></pre></div>
+<p><code>reason</code> を持つ <code>fired: false</code> の行が「なぜ発火しないか」の答えです。<code>complication.hold.&lt;action&gt;</code> では <code>no_running_order_of_the_action_classes</code> です。</p>
 <h3 id="リファクタリングの検証-scriptsrefactor-diffsh">リファクタリングの検証 (<code>scripts/refactor-diff.sh</code>)<a class="headerlink" href="#リファクタリングの検証-scriptsrefactor-diffsh" title="Permanent link">&para;</a></h3>
 <p>リファクタリングは出力を一切変えてはならず、その証明は移したコードが実際に
 実行された実行結果でしか成り立ちません。数百人のコホートは、1000 入院に 1 回
@@ -2561,7 +2584,10 @@ profile と variant を再生成して解消します。JSON を手で merge し
   各退院基準、院内感染、分娩様式、救急外来経由の入院) を US と JP で生成します。
   <code>run_forced</code> の上に作られ、合併症はテスト専用の
   <code>ForcedScenario.force_complications</code> で指定日に発症させます (これを読むのは
-  <code>run_forced</code> だけです)。<code>tests/refactor_corpus/run_corpus.py</code> が生成します
+  <code>run_forced</code> だけです)。テスト専用の <code>force_death_day</code> は指定した入院日に死亡で
+  終わる stay にし、<code>force_alive_through_day</code> は指定日まで入院・生存させます
+  (Issue #4591。どちらも読むのは <code>run_forced</code> だけです)。
+  <code>tests/refactor_corpus/run_corpus.py</code> が生成します
   (CIF、テンプレート narrative、FHIR R4。シナリオごとに 1 ディレクトリ)。
   <code>kind: stay_followup</code> のシナリオ (Issue #4351) は、強制入院を退院の後まで、
   前進ループ自身の手順で追います。患者キャッシュからの人物のプロファイル、入院、
@@ -2590,7 +2616,7 @@ profile と variant を再生成して解消します。JSON を手で merge し
   キーを除く)、差分と両コミットの発火カウンタを表示します。差分があるか、
   <code>&lt;head&gt;</code> で期待された経路が発火しなければ非ゼロで終了します。</li>
 </ul>
-<div class="highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>scripts/refactor-diff.sh<span class="w"> </span>origin/master<span class="w"> </span>HEAD<span class="w">   </span><span class="c1"># ノート PC で約 3 分</span>
+<div class="highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>scripts/refactor-diff.sh<span class="w"> </span>origin/master<span class="w"> </span>HEAD<span class="w">   </span><span class="c1"># ノート PC で約 3 分</span>
 </span></code></pre></div>
 <p>コーパス定義とランナーは <code>&lt;head&gt;</code> のものを両方のコミットに対して実行するので、
 両者は同じシナリオを生成します。<code>&lt;base&gt;</code> はコーパスを含んでいる必要があります

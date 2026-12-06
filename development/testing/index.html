@@ -2138,6 +2138,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#why-did-my-rule-not-fire-clinosim-simulate---decision-log" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Why did my rule not fire? (clinosim simulate --decision-log)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#refactoring-proof-scriptsrefactor-diffsh" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2547,6 +2558,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#why-did-my-rule-not-fire-clinosim-simulate---decision-log" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Why did my rule not fire? (clinosim simulate --decision-log)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#refactoring-proof-scriptsrefactor-diffsh" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2646,6 +2668,18 @@ the JSON by hand.</p>
 </span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>python<span class="w"> </span>-m<span class="w"> </span>tests.invariants<span class="w"> </span>--examples<span class="w"> </span><span class="m">3</span><span class="w">     </span><span class="c1"># counts with examples when a total rose</span>
 </span></code></pre></div>
 <p>CI runs <code>pytest tests/invariants</code> on every pull request and push in the <code>invariants</code> job of <code>ci.yml</code>, in parallel with the unit and integration shards (about 3 minutes of one runner). The job is in the <code>needs</code> list of the <code>CI result</code> job, so a pull request that raises a total does not merge. The <code>invariants</code> job of <code>nightly.yml</code> runs the same command daily and is kept, so a run on the merged tree stays comparable.</p>
+<h3 id="why-did-my-rule-not-fire-clinosim-simulate---decision-log">Why did my rule not fire? (<code>clinosim simulate --decision-log</code>)<a class="headerlink" href="#why-did-my-rule-not-fire-clinosim-simulate---decision-log" title="Permanent link">&para;</a></h3>
+<p>The fired counters say how often a path ran in a whole run; the structured log says what the run is doing. Neither says why one rule did not act for one patient. The per-patient decision log does (Issue #4594): a rule that has reached its verdict records it, with the patient, the encounter, the hospital day, whether it fired and why. It is off by default and changes nothing that is generated: it draws no random number, no simulation code reads it, and the file is named <code>decisions.log</code> so that <code>run_corpus.py compare</code> and the hash of <code>scripts/reproduce.sh</code> (every <code>*.json</code> and <code>*.ndjson</code>) leave it out.</p>
+<div class="highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>clinosim<span class="w"> </span>simulate<span class="w"> </span>-p<span class="w"> </span><span class="m">200</span><span class="w"> </span>-s<span class="w"> </span><span class="m">42</span><span class="w"> </span>--country<span class="w"> </span>US<span class="w"> </span>-o<span class="w"> </span>out<span class="w"> </span>--decision-log<span class="w">                       </span><span class="c1"># every rule</span>
+</span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>clinosim<span class="w"> </span>simulate<span class="w"> </span>-p<span class="w"> </span><span class="m">200</span><span class="w"> </span>-s<span class="w"> </span><span class="m">42</span><span class="w"> </span>--country<span class="w"> </span>US<span class="w"> </span>-o<span class="w"> </span>out<span class="w"> </span>--decision-log<span class="w"> </span>discharge.criterion<span class="w">   </span><span class="c1"># a targeted run</span>
+</span><span id="__span-4-3"><a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>python<span class="w"> </span>-m<span class="w"> </span>tests.refactor_corpus.run_corpus<span class="w"> </span>corpus<span class="w"> </span>--country<span class="w"> </span>US<span class="w"> </span>--out<span class="w"> </span>out<span class="w"> </span>--counters<span class="w"> </span>c.json<span class="w"> </span>--decision-log<span class="w">  </span><span class="c1"># one decisions.log per scenario</span>
+</span></code></pre></div>
+<p>One JSON object per line: <code>rule</code>, <code>patient_id</code>, <code>encounter_id</code>, <code>day</code>, <code>fired</code>, <code>reason</code>, and the fields of the rule. A rule is named in the namespace of the fired counters (<code>complication.hold.hold_anticoagulation</code> pairs with the counter <code>complication.stop_markers.hold_anticoagulation</code>). The first set of rules: <code>drug_safety.gate</code> (the drug-safety verdict of an order), <code>complication.hold.&lt;stop action&gt;</code> (the stop markers of a complication), <code>discharge.criterion.&lt;name&gt;</code> (the first discharge criterion that blocks an early release or keeps the patient at the stay ceiling) and <code>discharge.hold.aki</code> / <code>discharge.hold.protocol</code> / <code>discharge.hold.renal</code> (discharge prescription holds). To add a rule, call <code>clinosim.decision_log.decision(...)</code> where the verdict is already computed, passing values already in hand.</p>
+<p>Worked example, the scenario <code>bleed_stops_warfarin</code> (a GI bleed on day 3 holds the anticoagulants): did the bleed hold anything, and why did a heparin order pass the drug-safety gate?</p>
+<div class="highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>jq<span class="w"> </span>-c<span class="w"> </span><span class="s1">'select(.rule | startswith("complication.hold"))'</span><span class="w"> </span>out/bleed_stops_warfarin/decisions.log
+</span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>jq<span class="w"> </span>-c<span class="w"> </span><span class="s1">'select(.rule == "drug_safety.gate" and .fired == false) | {candidate, encounter_id}'</span><span class="w"> </span>out/bleed_stops_warfarin/decisions.log
+</span></code></pre></div>
+<p>A <code>fired: false</code> line with a <code>reason</code> is the answer to "why not": for <code>complication.hold.&lt;action&gt;</code> it is <code>no_running_order_of_the_action_classes</code>.</p>
 <h3 id="refactoring-proof-scriptsrefactor-diffsh">Refactoring proof (<code>scripts/refactor-diff.sh</code>)<a class="headerlink" href="#refactoring-proof-scriptsrefactor-diffsh" title="Permanent link">&para;</a></h3>
 <p>A refactoring must not change any output, and it is proven only on a run in
 which the moved code executed: a cohort of a few hundred patients can be
@@ -2663,7 +2697,10 @@ stays. Three pieces work together (Issue #3976):</p>
   hospital-acquired infection, the delivery modes, an ED admission), US and
   JP. It is built on <code>run_forced</code>; a complication is forced on a stated day
   with the test-only <code>ForcedScenario.force_complications</code>, which only
-  <code>run_forced</code> reads. <code>tests/refactor_corpus/run_corpus.py</code> generates it (CIF,
+  <code>run_forced</code> reads. The test-only <code>force_death_day</code> ends the stay in death on a
+  stated hospital day and <code>force_alive_through_day</code> keeps the stay in hospital and
+  alive through one (Issue #4591); both are read by <code>run_forced</code> alone.
+  <code>tests/refactor_corpus/run_corpus.py</code> generates it (CIF,
   template narratives, FHIR R4, one directory per scenario).
   A scenario of <code>kind: stay_followup</code> (Issue #4351) follows one forced stay past
   its discharge with the forward loop's own steps: the person's profile from the
@@ -2697,7 +2734,7 @@ stays. Three pieces work together (Issue #3976):</p>
   and exits non-zero on any difference or on an expected path that did not
   fire on <code>&lt;head&gt;</code>.</li>
 </ul>
-<div class="highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>scripts/refactor-diff.sh<span class="w"> </span>origin/master<span class="w"> </span>HEAD<span class="w">   </span><span class="c1"># about 3 minutes on a laptop</span>
+<div class="highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>scripts/refactor-diff.sh<span class="w"> </span>origin/master<span class="w"> </span>HEAD<span class="w">   </span><span class="c1"># about 3 minutes on a laptop</span>
 </span></code></pre></div>
 <p>The corpus definition and runner of <code>&lt;head&gt;</code> are run against both commits, so
 both generate the same scenarios; <code>&lt;base&gt;</code> must contain the corpus (a base
