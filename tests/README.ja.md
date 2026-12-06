@@ -14,10 +14,15 @@
 | `tests/unit/simulator/test_bar.py`       | `clinosim/simulator/bar.py`           |
 | `tests/integration/test_baz_chain.py`    | `clinosim/` の複数モジュールにまたがる連鎖 |
 
-トップレベルの `tests/unit/*.py` は旧来の領域である (Issue #567 のレイアウト整理を参照)。
-**新しいテストはミラーされたサブディレクトリに置く**。`clinosim/modules/<module>/` には
-`tests/unit/modules/<module>/`、それ以外のパッケージには `tests/unit/<package>/`、複数モジュールに
-またがる連鎖には `tests/integration/` を使う。`tests/unit/` 直下に新しいファイルを追加しない。
+`tests/unit/` 直下に `test_*.py` は無い (Issue #4593 で直下の 583 ファイルを移した)。
+**テストは、対象のコードをミラーするディレクトリに置く**。`clinosim/modules/<module>/` には
+`tests/unit/modules/<module>/` (output モジュールは従来の `tests/unit/output/`)、
+`simulator`・`codes`・`locale`・`types`・`eval`・`audit`・`countries`・`benchmarks`・`dataset`・`log`・
+`age_bands`・`api` には `tests/unit/<package>/`、`clinosim/` 直下のモジュール (`determinism`・`seeding`・
+`timeutil`・`datafiles`・`country_profile`・`fired_counters`) には `tests/unit/core/`、`scripts/` には
+`tests/unit/scripts/`、仕様書や文書のガードには `tests/unit/docs/`、リポジトリ全体の検査 (モジュール境界、
+コードとデータの分離、loose fields、パッケージング、リテラル走査) には `tests/unit/repo/`、複数モジュールに
+またがる連鎖には `tests/integration/` を使う。`tests/unit/` 直下にファイルを追加しない。
 
 ガード `tests/unit/docs/test_test_layout_guard.py` がこれを強制する。`tests/unit/test_*.py` 直下のファイル数と、
 ローカルの `_patient`・`_stay`・`_record` ビルダーの数を現状で凍結する
@@ -30,9 +35,10 @@
 
 ## 1 つのモジュールのテストを実行する
 
-1 つのモジュールのテストは複数の場所に分かれている: `tests/unit/<m>/`、`tests/unit/modules/<m>/`、
-`tests/modules/<m>/`、直下の `tests/unit/test_*<m>*.py`、`tests/simulator/`、`tests/integration/`。
-次の 1 コマンドで全てを実行できるので、どこに存在するかを知る必要はない。
+1 つのモジュールの単体テストは `tests/unit/modules/<m>/` にあり、`python -m pytest tests/unit/modules/<m> -q -n 3`
+で実行できる。一部のモジュールには旧来のディレクトリ (`drug_safety`・`observation`・`order`・`document`・
+`longitudinal`・`output` の `tests/unit/<m>/`、`tests/modules/<m>/`)、`tests/simulator/`、`tests/integration/` にも
+テストがある。次の 1 コマンドで全てを実行できるので、どこに存在するかを知る必要はない。
 
 ```bash
 python -m pytest tests/unit tests/modules tests/simulator tests/integration -k <m> -q -n 3
@@ -47,14 +53,12 @@ python -m pytest tests/unit tests/modules tests/simulator tests/integration -k <
 
 14 コアの Mac で `-n 3` (スレッド変数は 1) として測定した値:
 
-| モジュール | テストがあるディレクトリ | コマンド | テスト数 | 実時間 |
-| --- | --- | --- | --- | --- |
-| `drug_safety` | `tests/unit/drug_safety/`、`tests/unit/modules/drug_safety/`、`tests/modules/drug_safety/`、直下のファイル、`tests/integration/` | 上記コマンドの `-k drug_safety` | 328 | 20.9 秒 |
-| `drug_safety` | 上の 3 ディレクトリのみ | `python -m pytest tests/unit/drug_safety tests/unit/modules/drug_safety tests/modules/drug_safety -q -n 3` | 242 | 3.6 秒 |
-| `immunization` | `tests/unit/modules/immunization/`、直下のファイル、`tests/integration/` | 上記コマンドの `-k immunization` | 343 | 23.7 秒 |
-| `immunization` | 1 つのディレクトリのみ | `python -m pytest tests/unit/modules/immunization -q -n 3` | 248 | 4.8 秒 |
+| モジュール | コマンド | テスト数 | 実時間 |
+| --- | --- | --- | --- |
+| `immunization` | `python -m pytest tests/unit/modules/immunization -q -n 3` | 306 | 3.2 秒 |
+| `drug_safety` | `python -m pytest tests/unit/modules/drug_safety tests/unit/drug_safety tests/modules/drug_safety -q -n 3` | 549 | 3.9 秒 |
 
-ディレクトリのみの形式は速いが、直下のファイルと integration のテストを含まない。プルリクエストを出す前には
+ディレクトリのみの形式は速いが、integration のテストを含まない。プルリクエストを出す前には
 完全なコマンドを実行すること。CI は変わらず全ディレクトリを実行する。
 
 ## レコード不変条件 — `tests/invariants/`

@@ -25,7 +25,9 @@ from clinosim.modules.disease.protocol import load_disease_protocol
 
 pytestmark = pytest.mark.unit
 
-_YAML_DIR = os.path.join(os.path.dirname(__file__), "..", "..", "..", "..", "clinosim", "modules", "disease", "reference_data")
+_YAML_DIR = os.path.join(
+    os.path.dirname(__file__), "..", "..", "..", "..", "clinosim", "modules", "disease", "reference_data"
+)
 _DISEASE_FILES = sorted(glob.glob(os.path.join(_YAML_DIR, "*.yaml")))
 _DISEASE_IDS = [os.path.basename(f)[:-5] for f in _DISEASE_FILES]
 

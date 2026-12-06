@@ -13,11 +13,16 @@ The path under `tests/` mirrors the path under `clinosim/`.
 | `tests/unit/simulator/test_bar.py`       | `clinosim/simulator/bar.py`           |
 | `tests/integration/test_baz_chain.py`    | multi-module chain in `clinosim/`     |
 
-Top-level `tests/unit/*.py` is a legacy area (see Issue #567 layout sweep).
-**New tests go under the mirrored subdirectory**: `tests/unit/modules/<module>/`
-for `clinosim/modules/<module>/`, `tests/unit/<package>/` for the other
-packages, `tests/integration/` for a multi-module chain. Do not add new files
-to `tests/unit/` directly.
+`tests/unit/` has no `test_*.py` at its top level (Issue #4593 moved the 583 that were there).
+**Put a test under the directory that mirrors the code it exercises**:
+`tests/unit/modules/<module>/` for `clinosim/modules/<module>/` (the output module keeps its older
+`tests/unit/output/`), `tests/unit/<package>/` for `simulator`, `codes`, `locale`, `types`, `eval`,
+`audit`, `countries`, `benchmarks`, `dataset`, `log`, `age_bands` and `api`, `tests/unit/core/` for the
+top-level modules of `clinosim/` (`determinism`, `seeding`, `timeutil`, `datafiles`, `country_profile`,
+`fired_counters`), `tests/unit/scripts/` for `scripts/`, `tests/unit/docs/` for the guards of a
+specification or a document, `tests/unit/repo/` for a check of the repository as a whole (module
+boundaries, code/data separation, loose fields, packaging, literal scans), and `tests/integration/`
+for a multi-module chain. Do not add a file to `tests/unit/` directly.
 
 The guard `tests/unit/docs/test_test_layout_guard.py` enforces this. It
 freezes today's number of flat `tests/unit/test_*.py` files and of local
@@ -31,10 +36,11 @@ maintainer, never inside a feature change).
 
 ## Run the tests of one module
 
-The tests of one module live in several places: `tests/unit/<m>/`,
-`tests/unit/modules/<m>/`, `tests/modules/<m>/`, flat `tests/unit/test_*<m>*.py`
-files, `tests/simulator/` and `tests/integration/`. One command covers all of
-them, so you do not need to know which exist:
+The unit tests of one module live in `tests/unit/modules/<m>/`; run them with
+`python -m pytest tests/unit/modules/<m> -q -n 3`. Some modules also have tests in an older
+directory (`tests/unit/<m>/` for `drug_safety`, `observation`, `order`, `document`, `longitudinal`
+and `output`, `tests/modules/<m>/`), in `tests/simulator/` and in `tests/integration/`. One command
+covers all of them, so you do not need to know which exist:
 
 ```bash
 python -m pytest tests/unit tests/modules tests/simulator tests/integration -k <m> -q -n 3
@@ -52,14 +58,12 @@ and pass them to `python -m pytest`.
 
 Measured on a 14-core Mac with `-n 3` (the thread variables set to 1):
 
-| Module | Directories that hold its tests | Command | Tests | Wall time |
-| --- | --- | --- | --- | --- |
-| `drug_safety` | `tests/unit/drug_safety/`, `tests/unit/modules/drug_safety/`, `tests/modules/drug_safety/`, flat files, `tests/integration/` | the command above, `-k drug_safety` | 328 | 20.9 s |
-| `drug_safety` | the three directories only | `python -m pytest tests/unit/drug_safety tests/unit/modules/drug_safety tests/modules/drug_safety -q -n 3` | 242 | 3.6 s |
-| `immunization` | `tests/unit/modules/immunization/`, flat files, `tests/integration/` | the command above, `-k immunization` | 343 | 23.7 s |
-| `immunization` | the one directory only | `python -m pytest tests/unit/modules/immunization -q -n 3` | 248 | 4.8 s |
+| Module | Command | Tests | Wall time |
+| --- | --- | --- | --- |
+| `immunization` | `python -m pytest tests/unit/modules/immunization -q -n 3` | 306 | 3.2 s |
+| `drug_safety` | `python -m pytest tests/unit/modules/drug_safety tests/unit/drug_safety tests/modules/drug_safety -q -n 3` | 549 | 3.9 s |
 
-The directory-only forms are faster and skip the flat and integration tests, so
+The directory-only forms are faster and skip the integration tests, so
 run the full command before you open a pull request. CI is unchanged: it runs
 every directory.
 
