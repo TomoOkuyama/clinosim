@@ -193,7 +193,7 @@ clinosim/modules/diagnosis/
 | Daily loop | [`clinosim/simulator/daily_loop.py`](../../simulator/daily_loop.py) | 新規 observation ごとに `update_differential`。 |
 | FHIR Condition / Encounter / Procedure emit | [`clinosim/modules/output/fhir_r4/`](../output/fhir_r4/) (`conditions/conditions.py`、`encounters/encounter.py`、`procedures/procedures.py`、`procedures/oxygen_therapy.py`、`lib/inline_bb.py`) | `is_visit_reason_zcode` / `is_never_principal_dx` / `encounter_primary_dx_code` で gate。 |
 | FHIR Condition emit | `conditions/conditions.py` の `working_diagnoses` walker | `lab_derived_dx` が追記した N17.9 entry を Condition 化。 |
-| Wall-clock sentinel test | [`tests/unit/test_wallclock_sentinel_defaults.py`](../../../tests/unit/test_wallclock_sentinel_defaults.py) | `DifferentialDiagnosis` sentinel default を import。 |
+| Wall-clock sentinel test | [`tests/unit/types/test_wallclock_sentinel_defaults.py`](../../../tests/unit/types/test_wallclock_sentinel_defaults.py) | `DifferentialDiagnosis` sentinel default を import。 |
 
 ## テスト
 
@@ -212,7 +212,7 @@ pytest tests/unit -k "diagnosis or r05_cough" -q
 - [`tests/unit/modules/clinical_course/test_diagnosis_feedback.py`](../../../tests/unit/modules/clinical_course/test_diagnosis_feedback.py)
   — [`clinosim.modules.clinical_course`](../clinical_course/README.ja.md)
   への diagnosis feedback (cross-module integration)。
-- [`tests/unit/test_types_diagnosis.py`](../../../tests/unit/test_types_diagnosis.py)
+- [`tests/unit/types/test_types_diagnosis.py`](../../../tests/unit/types/test_types_diagnosis.py)
   — dataclass shape。
 - [`tests/unit/simulator/test_r05_cough_not_wrong_diagnosis.py`](../../../tests/unit/simulator/test_r05_cough_not_wrong_diagnosis.py)
   — Issue #551 guard: `R05` (咳) が古い sentinel との単純比較で

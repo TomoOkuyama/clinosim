@@ -9,7 +9,7 @@ import pytest
 
 pytestmark = pytest.mark.unit
 
-_TYPES = Path(__file__).resolve().parents[2] / "clinosim" / "types"
+_TYPES = Path(__file__).resolve().parents[3] / "clinosim" / "types"
 
 
 def _module_imports(path: Path) -> list[str]:

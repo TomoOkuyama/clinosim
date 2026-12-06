@@ -262,7 +262,7 @@ _.qualification_year  # types/staff.py:21
 _.phone  # types/staff.py:23
 _.email  # types/staff.py:24
 _.name_phonetic  # types/staff.py:30
-# (types/staff.py:40 `get_by_id` moved to Category C — called from tests/unit/test_staff_types.py)
+# (types/staff.py:40 `get_by_id` moved to Category C — called from tests/unit/types/test_staff_types.py)
 
 # types/triage.py
 _.acuity_score  # types/triage.py:21
@@ -539,7 +539,7 @@ _.build_narrative_context  # modules/document/narrative/context.py:12 (tests/uni
 _.run_benchmarks  # modules/validator/benchmarks.py:69 (tests/e2e/test_beta.py)
 _.reset_for_test  # log.py:177 (test-only hook for log-buffer reset)
 _._reset_for_test  # audit/registry.py:40 (test-only hook for registry reset)
-_.get_by_id  # types/staff.py:40 (used in tests/unit/test_staff_types.py)
+_.get_by_id  # types/staff.py:40 (used in tests/unit/types/test_staff_types.py)
 _.hours_for  # modules/encounter/temporal_allowances.py TemporalAllowance (tests/invariants/temporal.py, Issue #3983)
 # Country profile API (Issue #3140, step 1 of the country-profile migration):
 # tests/unit/core/test_country_profile_3140.py reads it now; production readers
