@@ -1,6 +1,6 @@
 """Counter and baseline for the loose-field ratchet (Issue #4481, design section 6.2 / 6.5).
 
-Used by ``tests/unit/test_loose_fields.py``. Reads every Python file under
+Used by ``tests/unit/repo/test_loose_fields.py``. Reads every Python file under
 ``clinosim/`` with the AST and counts one rule:
 
 * ``loose_field`` -- an annotated field of a Pydantic model (a class deriving

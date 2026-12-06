@@ -103,7 +103,7 @@ A module may import the foundation packages and the public names of the modules 
 
 The literal import graph is held by six rules, stated with their exceptions in
 [implementation-rules §2.1](../design-guides/implementation-rules.md#21-module-boundaries)
-and counted by `tests/unit/test_module_boundaries.py`:
+and counted by `tests/unit/repo/test_module_boundaries.py`:
 
 1. foundation packages (`datafiles`, `determinism`, `seeding`, `age_bands`,
    `timeutil`, `reference_data`, `log`, `countries/__init__`, `country_profile`,

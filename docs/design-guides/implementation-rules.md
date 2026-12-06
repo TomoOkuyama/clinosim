@@ -72,7 +72,7 @@ in data**. This is the governing rule above every other rule on this page.
 - A change that adds hard-coded country, age or sex data is rejected in
   review; when you touch code that already has some, move it to YAML in the
   same PR if small, otherwise file an Issue.
-- A ratchet test (`tests/unit/test_code_data_separation_3137.py`) holds the
+- A ratchet test (`tests/unit/repo/test_code_data_separation_3137.py`) holds the
   total of country / language branches and of numeric literals in comparisons
   at its stored total: a rise fails, a fall passes without a baseline edit, and
   a move or rename of a file is not a raise. Do not edit the baseline in a
@@ -173,7 +173,7 @@ builders imported by `clinosim/modules/output/fhir_r4/builder.py` or by an
 `audit.py`; and `clinosim/modules/_shared.py` (its own `_`-prefixed names
 stay private).
 
-A ratchet test (`tests/unit/test_module_boundaries.py`, counter
+A ratchet test (`tests/unit/repo/test_module_boundaries.py`, counter
 `tests/unit/module_boundaries.py`) holds each rule's total at the stored total
 in `tests/unit/module_boundaries_baseline.json`. It counts one finding per
 imported name (relative imports resolved to absolute names) and one per path

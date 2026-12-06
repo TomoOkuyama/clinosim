@@ -60,7 +60,7 @@ clinosim は **ロジックをコードに、定数・変数・パラメータ�
 - 国・年齢・性別のデータをコードに直書きする変更はレビューで差し戻す。既存の
   直書きに触れたら、小さければ同じ PR で YAML に移し、大きければ Issue に
   する。
-- ラチェットテスト (`tests/unit/test_code_data_separation_3137.py`) は、国・言語の
+- ラチェットテスト (`tests/unit/repo/test_code_data_separation_3137.py`) は、国・言語の
   分岐と比較中の数値リテラルの合計を、記録した合計に保つ。増えれば失敗し、減れば
   ベースラインを編集せずに通り、ファイルの移動・改名は増加ではない。機能の変更で
   ベースラインを編集しない。記録した合計は
@@ -139,7 +139,7 @@ clinosim は **ロジックをコードに、定数・変数・パラメータ�
 または `audit.py` が import する `_bb_*` バンドルビルダー、
 `clinosim/modules/_shared.py` (その中の `_` で始まる名前は非公開のまま)。
 
-ラチェットテスト (`tests/unit/test_module_boundaries.py`、計数は
+ラチェットテスト (`tests/unit/repo/test_module_boundaries.py`、計数は
 `tests/unit/module_boundaries.py`) は、各規則の合計を
 `tests/unit/module_boundaries_baseline.json` に記録した合計に保つ。import した
 名前 1 つ (相対 import は絶対名に解決する) とパス式 1 つをそれぞれ 1 件と数え、

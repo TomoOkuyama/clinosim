@@ -1,6 +1,6 @@
 """Counter and baseline for the module-boundary ratchet (Issue #3978).
 
-Used by ``tests/unit/test_module_boundaries.py``. Reads every Python file under
+Used by ``tests/unit/repo/test_module_boundaries.py``. Reads every Python file under
 ``clinosim/`` with the AST and counts, per rule:
 
 * ``foundation_imports`` — an import in a foundation package (:data:`FOUNDATION`)
