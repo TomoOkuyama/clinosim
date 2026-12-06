@@ -277,7 +277,7 @@ pytest tests/integration -k "patient_cache" -q
 
 - [`tests/unit/test_patient_profile.py`](../../../tests/unit/test_patient_profile.py)
   — `PatientProfile` 型 shape。
-- [`tests/unit/test_patient_factory_fixture.py`](../../../tests/unit/test_patient_factory_fixture.py)
+- [`tests/unit/factories/test_patient_factory_fixture.py`](../../../tests/unit/factories/test_patient_factory_fixture.py)
   — `create_test_patient()` fixture の安定性。
 - [`tests/unit/test_patient_cache_current_meds_sync.py`](../../../tests/unit/test_patient_cache_current_meds_sync.py)
   — patient-cache 常用薬 sync (「同一患者は複数 encounter 通じて同じ

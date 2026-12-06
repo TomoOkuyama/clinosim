@@ -296,7 +296,7 @@ Individual files:
 
 - [`tests/unit/test_patient_profile.py`](../../../tests/unit/test_patient_profile.py)
   — `PatientProfile` type shape.
-- [`tests/unit/test_patient_factory_fixture.py`](../../../tests/unit/test_patient_factory_fixture.py)
+- [`tests/unit/factories/test_patient_factory_fixture.py`](../../../tests/unit/factories/test_patient_factory_fixture.py)
   — `create_test_patient()` fixture stability.
 - [`tests/unit/test_patient_cache_current_meds_sync.py`](../../../tests/unit/test_patient_cache_current_meds_sync.py)
   — patient-cache home-medication sync (the "same patient across
