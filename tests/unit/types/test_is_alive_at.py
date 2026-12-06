@@ -2,7 +2,7 @@
 
 None death → always alive; a recorded death → alive strictly before it.
 The pre-sampling enricher these tests used to cover was replaced by the
-forward annual draw (Issue #2167, ``tests/unit/test_forward_mortality_2167.py``).
+forward annual draw (Issue #2167, ``tests/unit/modules/population/test_forward_mortality_2167.py``).
 """
 
 from __future__ import annotations

@@ -69,6 +69,6 @@
 | 未対応 | 場所 |
 |---|---|
 | `sha_*` 補助関数より前からある 3 つのインラインのハッシュ抽選は、切り替えると既存の出力が変わるため独自の式のまま残す: `modules/output/fhir_r4/labs/anthropometrics.py`、`modules/document/narrative/_narrative_utils.py`、`modules/population/_demographics.py`。ratchet の残り 2 件(`modules/imaging/engine.py`、`modules/encounter/engine.py`)はハッシュから識別子を作るだけで、抽選はしない。 | `tests/unit/core/test_hash_draws_use_determinism_2837.py` の `_RATCHET`(縮小のみ) |
-| YAML 由来の全ベクトルに `normalize_probabilities(p, fallback="raise")` を通す規則(§2)には完全なガードが無い。`tests/unit/test_fallback_raise_callsites.py` は既知の 10 か所を確かめ、新しい呼び出し箇所はレビューで確かめる。 | レビュー |
+| YAML 由来の全ベクトルに `normalize_probabilities(p, fallback="raise")` を通す規則(§2)には完全なガードが無い。`tests/unit/modules/population/test_fallback_raise_callsites.py` は既知の 10 か所を確かめ、新しい呼び出し箇所はレビューで確かめる。 | レビュー |
 | `panel_specimen_seed` と `text_seed` 以外の名前付きシード関数(§3)は式を固定していない。 | レビュー |
 | キャッシュ付きローダーの戻り値を書き換えない(§7)。 | レビュー |

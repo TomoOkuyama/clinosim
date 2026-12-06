@@ -398,15 +398,15 @@ pytest tests/integration -k population -q
 
 個別ファイル:
 
-- [`tests/unit/test_population_types.py`](../../../tests/unit/test_population_types.py)
+- [`tests/unit/modules/population/test_population_types.py`](../../../tests/unit/modules/population/test_population_types.py)
   — dataclass shape。
-- [`tests/unit/test_population_demographics.py`](../../../tests/unit/test_population_demographics.py)
+- [`tests/unit/modules/population/test_population_demographics.py`](../../../tests/unit/modules/population/test_population_demographics.py)
   — demographic sampler 不変量。
-- [`tests/unit/test_population_engine_sampling.py`](../../../tests/unit/test_population_engine_sampling.py)
+- [`tests/unit/modules/population/test_population_engine_sampling.py`](../../../tests/unit/modules/population/test_population_engine_sampling.py)
   — 慢性 prevalence + baseline vitals サンプリング。
-- [`tests/unit/test_population_minor_smoking_alcohol_gate.py`](../../../tests/unit/test_population_minor_smoking_alcohol_gate.py)
+- [`tests/unit/modules/population/test_population_minor_smoking_alcohol_gate.py`](../../../tests/unit/modules/population/test_population_minor_smoking_alcohol_gate.py)
   — `LEGAL_ADULT_AGE` gate の喫煙 / 飲酒 サンプリング。
-- [`tests/unit/test_population_occupation_age_gate.py`](../../../tests/unit/test_population_occupation_age_gate.py)
+- [`tests/unit/modules/population/test_population_occupation_age_gate.py`](../../../tests/unit/modules/population/test_population_occupation_age_gate.py)
   — 未成年の発達段階別職業ラベル (`_sample_occupation` の年齢区分)。
 - [`tests/unit/test_cli_population_no_sentinel.py`](../../../tests/unit/test_cli_population_no_sentinel.py)
   — CLI が sentinel leak を出さない。
@@ -415,9 +415,9 @@ pytest tests/integration -k population -q
   ここに hard-code されていない。
 - [`tests/integration/test_bug_d_explicit_population.py`](../../../tests/integration/test_bug_d_explicit_population.py)
   — explicit-population regression guard。
-- [`tests/unit/test_death_record_2166.py`](../../../tests/unit/test_death_record_2166.py)
+- [`tests/unit/modules/population/test_death_record_2166.py`](../../../tests/unit/modules/population/test_death_record_2166.py)
   — `record_death` / `is_alive` / `vital_status` の死亡記録。
-- [`tests/unit/test_forward_mortality_2167.py`](../../../tests/unit/test_forward_mortality_2167.py)
+- [`tests/unit/modules/population/test_forward_mortality_2167.py`](../../../tests/unit/modules/population/test_forward_mortality_2167.py)
   — `advance_population` の前進型院外死亡判定。
 - [`tests/unit/modules/immunization/test_newborn_enrollment_2168.py`](../../../tests/unit/modules/immunization/test_newborn_enrollment_2168.py)
   — 出生入院退院時の新生児 enroll。

@@ -435,15 +435,15 @@ pytest tests/integration -k population -q
 
 Individual files:
 
-- [`tests/unit/test_population_types.py`](../../../tests/unit/test_population_types.py)
+- [`tests/unit/modules/population/test_population_types.py`](../../../tests/unit/modules/population/test_population_types.py)
   — dataclass shape.
-- [`tests/unit/test_population_demographics.py`](../../../tests/unit/test_population_demographics.py)
+- [`tests/unit/modules/population/test_population_demographics.py`](../../../tests/unit/modules/population/test_population_demographics.py)
   — demographic sampler invariants.
-- [`tests/unit/test_population_engine_sampling.py`](../../../tests/unit/test_population_engine_sampling.py)
+- [`tests/unit/modules/population/test_population_engine_sampling.py`](../../../tests/unit/modules/population/test_population_engine_sampling.py)
   — chronic prevalence + baseline vitals sampling.
-- [`tests/unit/test_population_minor_smoking_alcohol_gate.py`](../../../tests/unit/test_population_minor_smoking_alcohol_gate.py)
+- [`tests/unit/modules/population/test_population_minor_smoking_alcohol_gate.py`](../../../tests/unit/modules/population/test_population_minor_smoking_alcohol_gate.py)
   — `LEGAL_ADULT_AGE` gate on smoking / alcohol sampling.
-- [`tests/unit/test_population_occupation_age_gate.py`](../../../tests/unit/test_population_occupation_age_gate.py)
+- [`tests/unit/modules/population/test_population_occupation_age_gate.py`](../../../tests/unit/modules/population/test_population_occupation_age_gate.py)
   — developmental-stage occupation labels for minors
   (`_sample_occupation` age brackets).
 - [`tests/unit/test_cli_population_no_sentinel.py`](../../../tests/unit/test_cli_population_no_sentinel.py)
@@ -453,9 +453,9 @@ Individual files:
   hard-coded here.
 - [`tests/integration/test_bug_d_explicit_population.py`](../../../tests/integration/test_bug_d_explicit_population.py)
   — explicit-population regression guard.
-- [`tests/unit/test_death_record_2166.py`](../../../tests/unit/test_death_record_2166.py)
+- [`tests/unit/modules/population/test_death_record_2166.py`](../../../tests/unit/modules/population/test_death_record_2166.py)
   — `record_death` / `is_alive` / `vital_status` death bookkeeping.
-- [`tests/unit/test_forward_mortality_2167.py`](../../../tests/unit/test_forward_mortality_2167.py)
+- [`tests/unit/modules/population/test_forward_mortality_2167.py`](../../../tests/unit/modules/population/test_forward_mortality_2167.py)
   — forward community-mortality draw in `advance_population`.
 - [`tests/unit/modules/immunization/test_newborn_enrollment_2168.py`](../../../tests/unit/modules/immunization/test_newborn_enrollment_2168.py)
   — newborn enrollment at birth-stay discharge.

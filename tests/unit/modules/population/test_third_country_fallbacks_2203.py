@@ -11,7 +11,7 @@ from clinosim.modules.population import mortality
 
 pytestmark = pytest.mark.unit
 
-_LOCALE = Path(__file__).resolve().parents[2] / "clinosim" / "locale"
+_LOCALE = Path(__file__).resolve().parents[4] / "clinosim" / "locale"
 
 
 def test_country_with_its_own_life_table_block_uses_it(monkeypatch) -> None:
