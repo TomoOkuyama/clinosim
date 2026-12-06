@@ -749,7 +749,7 @@ two-pass CIF 生成アーキテクチャ(`clinosim simulate` → Stage 1 structu
 
 1. unit test で **診断**:
    ```bash
-   pytest tests/unit/test_document_author_selection.py -xvs
+   pytest tests/unit/modules/document/test_document_author_selection.py -xvs
    # Verify _pick_document_author(spec, encounter) returns correct id
    ```
 

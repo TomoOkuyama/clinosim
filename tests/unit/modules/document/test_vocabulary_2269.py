@@ -18,7 +18,7 @@ from clinosim.modules.population.person_identity import DEVELOPMENTAL_STAGES
 
 pytestmark = pytest.mark.unit
 
-_LOCALE = Path(__file__).resolve().parents[2] / "clinosim" / "locale"
+_LOCALE = Path(__file__).resolve().parents[4] / "clinosim" / "locale"
 _VOCABS = ("occupation", "smoking", "alcohol", "arrival_mode")
 
 

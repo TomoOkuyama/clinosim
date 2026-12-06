@@ -104,7 +104,7 @@ from clinosim.modules.document.engine import document_enricher
 - 2-pass 契約 (AD-65): `document_enricher` は `narrative=None` の
   stub を生成する。同 simulation pass で narrative を populate すると
   Stage 2 differ が silent no-op になる。契約は
-  `tests/unit/test_document_enricher_stub_only.py`
+  `tests/unit/modules/document/test_document_enricher_stub_only.py`
   (`test_enricher_produces_stub_with_narrative_none`) で guard。
 
 ## 依存

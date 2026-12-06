@@ -33,7 +33,7 @@ Registered checks:
   AD-65 Bug B +1 equality_check (total = 28):
     `nursing_doc_author_is_nurse_ratio` — see `_nursing_author_ratio` /
     `_proof_nursing_author_ratio` docstrings. Companion unit test:
-    `tests/unit/test_document_author_selection.py`; companion integration
+    `tests/unit/modules/document/test_document_author_selection.py`; companion integration
     test: `tests/integration/test_bug_b_nurse_author.py`.
   PR #131 adv-1 F-6 + F-6b (+6, total = 34):
     F-6 (spec §5.5 named gates): `narrative_pass_populated_narrative_ratio` /

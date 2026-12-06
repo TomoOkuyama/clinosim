@@ -240,7 +240,7 @@ def test_document_enricher_locale_gating_us_excludes_jp_only_specs() -> None:
 # architecture, document_enricher (POST_ENCOUNTER) only creates structural stubs with
 # narrative=None; TemplateNarrativePass (Stage 2) is what populates
 # ClinicalDocument.narrative.sections. That behavior is covered at the correct
-# boundary by tests/unit/test_template_narrative_pass.py. Deleted rather than
+# boundary by tests/unit/modules/document/test_template_narrative_pass.py. Deleted rather than
 # force-passed against a stub.
 
 
@@ -296,7 +296,7 @@ def test_document_enricher_deterministic() -> None:
     AD-65 note: narrative text is no longer produced by document_enricher (it
     stays None until TemplateNarrativePass runs), so text-equality is no
     longer part of this stage's determinism contract; see
-    tests/unit/test_template_narrative_pass.py::test_template_pass_deterministic
+    tests/unit/modules/document/test_template_narrative_pass.py::test_template_pass_deterministic
     for narrative-stage determinism coverage.
     """
 

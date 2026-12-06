@@ -23,7 +23,7 @@ Japanese: [`document-type.ja.md`](document-type.ja.md). Index: [`README.md`](REA
 The example failed 10 tests of the unit, module and simulator suites with rows 1 to 4 in place and no builders:
 
 - `tests/unit/modules/document/narrative/test_section_registry_2531.py::test_every_spec_section_has_a_builder` (row 5);
-- `tests/unit/test_section_loinc_meaning_2391.py::test_catalog_matches_the_reviewed_table`: the table of the sections' LOINC codes is reviewed by hand; add the three sections to it with the reasoning for each code (or its absence);
+- `tests/unit/modules/document/test_section_loinc_meaning_2391.py::test_catalog_matches_the_reviewed_table`: the table of the sections' LOINC codes is reviewed by hand; add the three sections to it with the reasoning for each code (or its absence);
 - `tests/unit/modules/document/narrative/test_registry.py` (six tests: the type counts 18 and 14 for an inpatient stay, and the synthetic specs of the loader tests list every supported type, so each needs the new one);
 - `tests/unit/modules/document/test_engine_alpha2.py` (two tests: the number of documents of a stay of 1 and of 3 days). A new type changes what a stay generates: that is a behavior change with its own evidence (the byte comparison against `master` and a cohort check), not a pin to bump quietly.
 
@@ -37,7 +37,7 @@ The example failed 10 tests of the unit, module and simulator suites with rows 1
 ## Check
 
 ```bash
-pytest tests/unit/modules/document tests/unit/modules/llm_service/test_llm_task_enum_sync.py tests/unit/test_section_loinc_meaning_2391.py tests/unit/codes tests/unit/modules/llm_service/test_clinical_documents.py
+pytest tests/unit/modules/document tests/unit/modules/llm_service/test_llm_task_enum_sync.py tests/unit/modules/document/test_section_loinc_meaning_2391.py tests/unit/codes tests/unit/modules/llm_service/test_clinical_documents.py
 ```
 
 ## Sources the entry must cite

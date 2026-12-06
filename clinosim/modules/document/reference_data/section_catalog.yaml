@@ -12,7 +12,7 @@
 # were caused by PR #991 forgetting the JA-side dict, patched by PR #1055).
 #
 # ``loinc`` is the section code and must mean the section (Issue #2391,
-# checked by tests/unit/test_section_loinc_meaning_2391.py). A section whose
+# checked by tests/unit/modules/document/test_section_loinc_meaning_2391.py). A section whose
 # meaning has no LOINC section code (staff, ward, length of stay, ...) has
 # ``loinc: ""`` and is emitted with its title and text only.
 #
