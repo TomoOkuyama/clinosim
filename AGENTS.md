@@ -445,6 +445,8 @@ To add a new ICD/LOINC/RxNorm/etc. code:
 3. Optional: `ja` field with translation
 4. Source must be authoritative (CMS, NLM, AMA, WHO, JCCLS, MHLW)
 
+A drug (RxNorm and YJ chain) or a lab (LOINC and JLAC10 chain) is more than its code row: the files to touch, and the test that fails when one is skipped, are in [`docs/recipes/drug.md`](docs/recipes/drug.md) and [`docs/recipes/lab.md`](docs/recipes/lab.md).
+
 ```yaml
 codes:
   N10:

@@ -326,6 +326,8 @@ codes:
     ja: "喘息急性増悪"
 ```
 
+code の行は連鎖の最後の一歩です。権威 snapshot、それを指す mapping、両者を検査するテストは recipe [`docs/recipes/drug.ja.md`](../../docs/recipes/drug.ja.md) (RxNorm、YJ) と [`docs/recipes/lab.ja.md`](../../docs/recipes/lab.ja.md) (LOINC、JLAC10) にあります。
+
 ### 新規コードシステム追加
 
 1. `data/<new-system>.yaml` を作成 (上記スキーマ)。

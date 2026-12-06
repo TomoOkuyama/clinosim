@@ -265,15 +265,6 @@ active 薬と再照合する。最初に conflict の無い entry を採用す�
 
 ## rule の追加手順
 
-1. rule の対象薬剤に `codes/data/drugs.yaml` で class を付与する。
-2. 出典ガイドラインを明記して `contraindications.yaml` に rule を追加
-   する。自然な indication tag があれば `substitution_hint` を設定する。
-3. substitution_hint が新規なら `drug_substitution.yaml` に追加する
-   (疾患スコープに該当する疾患 YAML の `alternative_*` block があれば
-   そこに `_indication_tag` marker を付けてもよい)。
-4. `check_pair(drug_a, drug_b).severity == <expected>` を検証する
-   unit test を追加する。
-5. コホート検証: p=1000 の sim で `verify_medical_stats.py` を実行し、
-   `contraindicated_pair_count` が 0 のままであることを確認する。
+種類ごとの触るファイル、手順を飛ばしたときに落ちるテストを実測した実例、確認方法は recipe [`docs/recipes/interaction-rule.ja.md`](../../../../docs/recipes/interaction-rule.ja.md) にある (新しい class が要る薬剤: [`docs/recipes/drug.ja.md`](../../../../docs/recipes/drug.ja.md))。各ファイルのスキーマは上の節。
 
 英語版: [`README.md`](README.md)。

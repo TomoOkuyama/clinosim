@@ -335,6 +335,8 @@ codes:
     ja: "喘息急性増悪"
 ```
 
+A code row is the last step of its chain: its authoritative snapshot, the mapping that points to it and the tests that check both are in the recipes [`docs/recipes/drug.md`](../../docs/recipes/drug.md) (RxNorm, YJ) and [`docs/recipes/lab.md`](../../docs/recipes/lab.md) (LOINC, JLAC10).
+
 ### Add a new code system
 
 1. Create `data/<new-system>.yaml` (schema above).
