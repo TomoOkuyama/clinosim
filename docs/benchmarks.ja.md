@@ -71,7 +71,7 @@ clinosim benchmark: task=sepsis, n=500, prevalence=0.0620
    - 1 つ以上の `<baseline_name>_baseline(labels) -> BaselineReport`
 2. `clinosim/benchmarks/__init__.py` に再エクスポート追加。
 3. `clinosim/benchmarks/cli.py` の `TASKS` に新タスクを追加。
-4. `tests/unit/test_benchmark_harness.py` (または新規ファイル) に
+4. `tests/unit/benchmarks/test_benchmark_harness.py` (または新規ファイル) に
    単体テストを追加。
 
 ## 対象外 (defer)
