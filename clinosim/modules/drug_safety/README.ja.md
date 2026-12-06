@@ -447,7 +447,7 @@ clinosim/modules/drug_safety/
   `tests/unit/drug_safety/test_metformin_ckd_contraindication_1769.py`,
   `tests/unit/modules/drug_safety/test_demographic_gate.py`,
   `tests/unit/modules/drug_safety/test_ed_order_drug_safety_1347.py`,
-  `tests/unit/test_discharge_rx_drug_safety_1334.py`。
+  `tests/unit/simulator/test_discharge_rx_drug_safety_1334.py`。
 - アレルギー gate: `tests/unit/modules/drug_safety/test_allergy_gate_2924.py`
   (rule、NKA / 無関係アレルギー、order / ED / 退院処方 / activator 配線、
   YAML model)。

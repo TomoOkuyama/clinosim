@@ -408,7 +408,7 @@ pytest tests/integration -k population -q
   — `LEGAL_ADULT_AGE` gate の喫煙 / 飲酒 サンプリング。
 - [`tests/unit/modules/population/test_population_occupation_age_gate.py`](../../../tests/unit/modules/population/test_population_occupation_age_gate.py)
   — 未成年の発達段階別職業ラベル (`_sample_occupation` の年齢区分)。
-- [`tests/unit/test_cli_population_no_sentinel.py`](../../../tests/unit/test_cli_population_no_sentinel.py)
+- [`tests/unit/simulator/test_cli_population_no_sentinel.py`](../../../tests/unit/simulator/test_cli_population_no_sentinel.py)
   — CLI が sentinel leak を出さない。
 - [`tests/integration/test_population_severity_source.py`](../../../tests/integration/test_population_severity_source.py)
   — 重症度が `clinosim.modules.disease.severity` 経由で取得され、

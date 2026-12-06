@@ -39,7 +39,7 @@ in ``test_memoize_hit_bit_identical``.)
    sees the shared object with one fewer chronic condition, which then
    propagates through ``initialize_state`` into the physiological state
    of downstream admissions. The test
-   ``tests/unit/test_engine_memoize.py::test_memoize_hit_bit_identical``
+   ``tests/unit/simulator/test_engine_memoize.py::test_memoize_hit_bit_identical``
    excludes any patient in this class from the comparison entirely (same
    pattern as ``test_engine_cross_cursor.py`` note 3).
 
@@ -52,7 +52,7 @@ in ``test_memoize_hit_bit_identical``.)
    in ``inpatient.py``) prevents same-name drug accumulation across
    admissions, so the observed drift after Phase 1 + dedup
    (p=600 / seed=123 / 2 mo advance, stress variant of
-   ``tests/unit/test_engine_memoize.py::test_memoize_hit_bit_identical``)
+   ``tests/unit/simulator/test_engine_memoize.py::test_memoize_hit_bit_identical``)
    is::
 
      master   chronic_conditions drift = 5 (POP-000281 / 483 / 489 / 502 / 537)

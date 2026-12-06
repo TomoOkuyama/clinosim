@@ -293,11 +293,11 @@ Individual files:
 
 - [`tests/unit/modules/encounter/test_encounter_protocol_validation.py`](../../../tests/unit/modules/encounter/test_encounter_protocol_validation.py)
   — Pydantic schema validation across all 52 YAMLs (required fields, unknown keys rejected).
-- [`tests/unit/test_encounter_archetype_severity.py`](../../../tests/unit/test_encounter_archetype_severity.py)
+- [`tests/unit/simulator/test_encounter_archetype_severity.py`](../../../tests/unit/simulator/test_encounter_archetype_severity.py)
   — archetype × severity coverage.
 - [`tests/unit/modules/encounter/test_encounter_features.py`](../../../tests/unit/modules/encounter/test_encounter_features.py)
   — expected feature keys per condition.
-- [`tests/unit/test_cli_test_encounter_format.py`](../../../tests/unit/test_cli_test_encounter_format.py)
+- [`tests/unit/simulator/test_cli_test_encounter_format.py`](../../../tests/unit/simulator/test_cli_test_encounter_format.py)
   — CLI encounter-id format guard (F1 stability).
 - [`tests/unit/output/test_fhir_encounter_*`](../../../tests/unit/output/)
   — FHIR-side integration guards (encounter reason code JP, ED

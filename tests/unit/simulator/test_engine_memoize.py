@@ -224,7 +224,7 @@ def _save_ds_as_cache(ds: CIFDataset, cache_dir: Path, config: SimulatorConfig) 
 def _canonical_cmp(rec: CIFPatientRecord) -> object:
     """CIFPatientRecord → canonical JSON-native dict for content-equality comparison.
 
-    Mirrors ``tests/unit/test_engine_cross_cursor.py``'s F1 invariant test
+    Mirrors ``tests/unit/simulator/test_engine_cross_cursor.py``'s F1 invariant test
     adaptations:
 
     1. ``immunizations`` is excluded (``dataclasses.replace(rec,

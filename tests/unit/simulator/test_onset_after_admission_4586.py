@@ -17,7 +17,7 @@ from __future__ import annotations
 from datetime import datetime
 
 from clinosim.simulator._dispatch import _handle_overlap_via_merge, _merge_disease_into_active_encounter
-from tests.unit.test_engine_inpatient_overlap import _make_inpatient_record
+from tests.unit.simulator.test_engine_inpatient_overlap import _make_inpatient_record
 
 ADMIT = datetime(2024, 2, 17, 18, 12)
 DISCHARGE = datetime(2024, 2, 22, 11, 0)
