@@ -157,11 +157,11 @@ pytest tests/integration -k family_history -q  # enricher + FHIR emission
 
 Individual files:
 
-- [`tests/unit/test_family_history_engine.py`](../../../tests/unit/test_family_history_engine.py)
+- [`tests/unit/modules/family_history/test_family_history_engine.py`](../../../tests/unit/modules/family_history/test_family_history_engine.py)
   — sampling determinism + sex/age filters.
-- [`tests/unit/test_family_history_data.py`](../../../tests/unit/test_family_history_data.py)
+- [`tests/unit/modules/family_history/test_family_history_data.py`](../../../tests/unit/modules/family_history/test_family_history_data.py)
   — reference YAML shape.
-- [`tests/unit/test_family_history_codes.py`](../../../tests/unit/test_family_history_codes.py)
+- [`tests/unit/modules/family_history/test_family_history_codes.py`](../../../tests/unit/modules/family_history/test_family_history_codes.py)
   — ICD-10 and v3-RoleCode authority checks.
 - [`tests/unit/test_family_history_csv.py`](../../../tests/unit/test_family_history_csv.py)
   — CSV row emission.

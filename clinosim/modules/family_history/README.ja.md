@@ -146,11 +146,11 @@ pytest tests/integration -k family_history -q  # enricher + FHIR 出力
 
 個別ファイル:
 
-- [`tests/unit/test_family_history_engine.py`](../../../tests/unit/test_family_history_engine.py)
+- [`tests/unit/modules/family_history/test_family_history_engine.py`](../../../tests/unit/modules/family_history/test_family_history_engine.py)
   — サンプリング決定論 + 性別 / 年齢 filter。
-- [`tests/unit/test_family_history_data.py`](../../../tests/unit/test_family_history_data.py)
+- [`tests/unit/modules/family_history/test_family_history_data.py`](../../../tests/unit/modules/family_history/test_family_history_data.py)
   — reference YAML shape。
-- [`tests/unit/test_family_history_codes.py`](../../../tests/unit/test_family_history_codes.py)
+- [`tests/unit/modules/family_history/test_family_history_codes.py`](../../../tests/unit/modules/family_history/test_family_history_codes.py)
   — ICD-10 + v3-RoleCode の authoritative 検証。
 - [`tests/unit/test_family_history_csv.py`](../../../tests/unit/test_family_history_csv.py)
   — CSV 行出力。
