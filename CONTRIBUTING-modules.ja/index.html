@@ -1730,6 +1730,10 @@
         
       
         
+          
+        
+      
+        
       
         
       
@@ -1755,8 +1759,9 @@
         <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_6" >
         
           
-          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="0">
-            
+          <div class="md-nav__link md-nav__container">
+            <a href="../recipes/" class="md-nav__link ">
+              
   
   
   <span class="md-ellipsis">
@@ -1770,8 +1775,14 @@
   
   
 
-            <span class="md-nav__icon md-icon"></span>
-          </label>
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_6" id="__nav_6_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
         
         <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
           <label class="md-nav__title" for="__nav_6">
@@ -1810,6 +1821,8 @@
     </li>
   
 
+              
+            
               
             
               
@@ -3555,19 +3568,20 @@ URI 等)を hard-coded literal で書かないこと。<strong>writer 側 module
 <p><strong>3 つの registry はいずれも core dispatch を編集せず、登録だけで拡張</strong> します。core を直接編集してはいけません。</p>
 <h3 id="a-fhir-リソースを追加する-register_bundle_builder-ad-56">A. FHIR リソースを追加する (<code>register_bundle_builder</code>, AD-56)<a class="headerlink" href="#a-fhir-リソースを追加する-register_bundle_builder-ad-56" title="Permanent link">&para;</a></h3>
 <p><code>_build_bundle()</code> を編集しない。builder は <code>(ctx: BundleContext) -&gt; list[dict]</code> の pure 関数で raw resource を返します (Bundle entry でラップしない — <code>_build_bundle()</code> が builder の返す resource を一律ラップする)。built-in builder は <code>clinosim/modules/output/fhir_r4/builder.py</code> の <code>_BUNDLE_BUILDERS</code> に列挙 (リスト順 = emit 順)、<code>register_bundle_builder()</code> は外部 builder をその後ろに追加する。</p>
-<div class="highlight"><pre><span></span><code><span id="__span-15-1"><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">clinosim.modules.output.fhir_r4</span><span class="w"> </span><span class="kn">import</span> <span class="n">register_bundle_builder</span>
-</span><span id="__span-15-2"><a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">clinosim.modules.output.fhir_r4.lib.common</span><span class="w"> </span><span class="kn">import</span> <span class="n">BundleContext</span>
-</span><span id="__span-15-3"><a id="__codelineno-15-3" name="__codelineno-15-3" href="#__codelineno-15-3"></a>
-</span><span id="__span-15-4"><a id="__codelineno-15-4" name="__codelineno-15-4" href="#__codelineno-15-4"></a><span class="k">def</span><span class="w"> </span><span class="nf">_bb_my_resource</span><span class="p">(</span><span class="n">ctx</span><span class="p">:</span> <span class="n">BundleContext</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">dict</span><span class="p">]:</span>
-</span><span id="__span-15-5"><a id="__codelineno-15-5" name="__codelineno-15-5" href="#__codelineno-15-5"></a>    <span class="c1"># ctx fields: record, country, roster_map, hospital_config, patient_data,</span>
-</span><span id="__span-15-6"><a id="__codelineno-15-6" name="__codelineno-15-6" href="#__codelineno-15-6"></a>    <span class="c1">#             patient_id, primary_dx_code, admit_dx_code, primary_enc_id, patient_sex, ...</span>
-</span><span id="__span-15-7"><a id="__codelineno-15-7" name="__codelineno-15-7" href="#__codelineno-15-7"></a>    <span class="k">if</span> <span class="n">ctx</span><span class="o">.</span><span class="n">country</span> <span class="o">!=</span> <span class="s2">"JP"</span><span class="p">:</span>          <span class="c1"># 国 gate は builder 内で行う</span>
-</span><span id="__span-15-8"><a id="__codelineno-15-8" name="__codelineno-15-8" href="#__codelineno-15-8"></a>        <span class="k">return</span> <span class="p">[]</span>
-</span><span id="__span-15-9"><a id="__codelineno-15-9" name="__codelineno-15-9" href="#__codelineno-15-9"></a>    <span class="k">return</span> <span class="p">[{</span><span class="s2">"resourceType"</span><span class="p">:</span> <span class="s2">"..."</span><span class="p">,</span> <span class="s2">"id"</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"...-</span><span class="si">{</span><span class="n">ctx</span><span class="o">.</span><span class="n">primary_enc_id</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="o">...</span><span class="p">}]</span>
-</span><span id="__span-15-10"><a id="__codelineno-15-10" name="__codelineno-15-10" href="#__codelineno-15-10"></a>
-</span><span id="__span-15-11"><a id="__codelineno-15-11" name="__codelineno-15-11" href="#__codelineno-15-11"></a><span class="n">register_bundle_builder</span><span class="p">(</span><span class="n">_bb_my_resource</span><span class="p">)</span>
+<!-- recipe-test: bundle-builder -->
+<div class="highlight"><pre><span></span><code><span id="__span-15-1"><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">clinosim.api</span><span class="w"> </span><span class="kn">import</span> <span class="n">BundleContext</span><span class="p">,</span> <span class="n">register_bundle_builder</span>
+</span><span id="__span-15-2"><a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a>
+</span><span id="__span-15-3"><a id="__codelineno-15-3" name="__codelineno-15-3" href="#__codelineno-15-3"></a><span class="k">def</span><span class="w"> </span><span class="nf">_bb_my_resource</span><span class="p">(</span><span class="n">ctx</span><span class="p">:</span> <span class="n">BundleContext</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">dict</span><span class="p">]:</span>
+</span><span id="__span-15-4"><a id="__codelineno-15-4" name="__codelineno-15-4" href="#__codelineno-15-4"></a>    <span class="c1"># 保証される ctx field: record, country, patient_id, patient_sex, primary_enc_id。</span>
+</span><span id="__span-15-5"><a id="__codelineno-15-5" name="__codelineno-15-5" href="#__codelineno-15-5"></a>    <span class="c1"># それ以外は export の内部配線で、MINOR リリースで変わりうる。</span>
+</span><span id="__span-15-6"><a id="__codelineno-15-6" name="__codelineno-15-6" href="#__codelineno-15-6"></a>    <span class="k">if</span> <span class="n">ctx</span><span class="o">.</span><span class="n">country</span> <span class="o">!=</span> <span class="s2">"JP"</span><span class="p">:</span>          <span class="c1"># 国 gate は builder 内で行う</span>
+</span><span id="__span-15-7"><a id="__codelineno-15-7" name="__codelineno-15-7" href="#__codelineno-15-7"></a>        <span class="k">return</span> <span class="p">[]</span>
+</span><span id="__span-15-8"><a id="__codelineno-15-8" name="__codelineno-15-8" href="#__codelineno-15-8"></a>    <span class="k">return</span> <span class="p">[{</span><span class="s2">"resourceType"</span><span class="p">:</span> <span class="s2">"Basic"</span><span class="p">,</span> <span class="s2">"id"</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"my-resource-</span><span class="si">{</span><span class="n">ctx</span><span class="o">.</span><span class="n">primary_enc_id</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="s2">"code"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"text"</span><span class="p">:</span> <span class="s2">"my resource"</span><span class="p">}}]</span>
+</span><span id="__span-15-9"><a id="__codelineno-15-9" name="__codelineno-15-9" href="#__codelineno-15-9"></a>
+</span><span id="__span-15-10"><a id="__codelineno-15-10" name="__codelineno-15-10" href="#__codelineno-15-10"></a><span class="n">register_bundle_builder</span><span class="p">(</span><span class="n">_bb_my_resource</span><span class="p">)</span>
 </span></code></pre></div>
 <ul>
+<li>リポジトリ外の plug-in は <code>BundleContext</code> と <code>register_bundle_builder</code> を <code>clinosim.api</code> から import し、clinosim の他のものは import しない。以下の built-in builder は in-tree のパスを使う。</li>
 <li>命名は <code>_bb_*</code> prefix で統一 (EXT-6)。<code>_BUNDLE_BUILDERS</code> は import 時に assert、<code>register_bundle_builder()</code> も prefix を検査する。</li>
 <li><code>Resource.id</code> は型内で globally unique に。encounter-scoped id (<code>lab-{encounter_id}-...</code>) を使う (FA-7)。</li>
 <li><strong>double-wrap 注意 (FA-3):</strong> builder は raw resource dict を返す。builder 内で Bundle <code>entry</code> ラッパを作らない。</li>
@@ -3601,48 +3615,66 @@ URI 等)を hard-coded literal で書かないこと。<strong>writer 側 module
   test exercises the production dict path (see <code>tests/integration/test_servicerequest_chain.py</code>).</p>
 <p>See <a href="https://github.com/TomoOkuyama/clinosim/blob/master/clinosim/modules/output/fhir_r4/labs/service_request.py"><code>clinosim/modules/output/fhir_r4/labs/service_request.py</code></a> for the full implementation.</p>
 <h3 id="b-出力フォーマットを追加する-register_output_adapter-ad-58">B. 出力フォーマットを追加する (<code>register_output_adapter</code>, AD-58)<a class="headerlink" href="#b-出力フォーマットを追加する-register_output_adapter-ad-58" title="Permanent link">&para;</a></h3>
-<p>CLI の <code>--format</code> dispatch を編集しない。<code>OutputAdapter</code> Protocol を満たすクラスを <code>adapters_builtin.py</code> パターンで登録します。adapter は <strong>CIF + <code>clinosim.codes</code> + <code>clinosim.locale</code> のみ</strong> に依存できます。</p>
-<div class="highlight"><pre><span></span><code><span id="__span-17-1"><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a><span class="c1"># clinosim/modules/output/adapter.py の Protocol:</span>
-</span><span id="__span-17-2"><a id="__codelineno-17-2" name="__codelineno-17-2" href="#__codelineno-17-2"></a><span class="c1">#   format_id: str / description: str / subdir: str</span>
-</span><span id="__span-17-3"><a id="__codelineno-17-3" name="__codelineno-17-3" href="#__codelineno-17-3"></a><span class="c1">#   def convert(self, cif_dir: str, out_dir: str, ctx: OutputContext) -&gt; None</span>
-</span><span id="__span-17-4"><a id="__codelineno-17-4" name="__codelineno-17-4" href="#__codelineno-17-4"></a><span class="k">class</span><span class="w"> </span><span class="nc">MyFormatAdapter</span><span class="p">:</span>
-</span><span id="__span-17-5"><a id="__codelineno-17-5" name="__codelineno-17-5" href="#__codelineno-17-5"></a>    <span class="n">format_id</span> <span class="o">=</span> <span class="s2">"my-format"</span>
-</span><span id="__span-17-6"><a id="__codelineno-17-6" name="__codelineno-17-6" href="#__codelineno-17-6"></a>    <span class="n">description</span> <span class="o">=</span> <span class="s2">"My export format"</span>
-</span><span id="__span-17-7"><a id="__codelineno-17-7" name="__codelineno-17-7" href="#__codelineno-17-7"></a>    <span class="n">subdir</span> <span class="o">=</span> <span class="s2">"my_format"</span>
-</span><span id="__span-17-8"><a id="__codelineno-17-8" name="__codelineno-17-8" href="#__codelineno-17-8"></a>
-</span><span id="__span-17-9"><a id="__codelineno-17-9" name="__codelineno-17-9" href="#__codelineno-17-9"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">convert</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">cif_dir</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">out_dir</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">ctx</span><span class="p">:</span> <span class="n">OutputContext</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-</span><span id="__span-17-10"><a id="__codelineno-17-10" name="__codelineno-17-10" href="#__codelineno-17-10"></a>        <span class="kn">from</span><span class="w"> </span><span class="nn">clinosim.modules.output.my_converter</span><span class="w"> </span><span class="kn">import</span> <span class="n">convert_cif_to_myformat</span>
-</span><span id="__span-17-11"><a id="__codelineno-17-11" name="__codelineno-17-11" href="#__codelineno-17-11"></a>        <span class="n">convert_cif_to_myformat</span><span class="p">(</span><span class="n">cif_dir</span><span class="p">,</span> <span class="n">out_dir</span><span class="p">,</span> <span class="n">country</span><span class="o">=</span><span class="n">ctx</span><span class="o">.</span><span class="n">country</span><span class="p">)</span>  <span class="c1"># ctx.country を渡す</span>
+<p>CLI の <code>--format</code> dispatch を編集しない。<code>OutputAdapter</code> Protocol (<code>OutputContext</code>、<code>register_output_adapter</code> とともに <code>clinosim.api</code> から import できる) を満たすクラスを <code>adapters_builtin.py</code> パターンで登録します。adapter は <strong>CIF + <code>clinosim.codes</code> + <code>clinosim.locale</code> のみ</strong> に依存できます。</p>
+<!-- recipe-test: output-adapter -->
+<div class="highlight"><pre><span></span><code><span id="__span-17-1"><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a><span class="c1"># Protocol: format_id: str / description: str / subdir: str</span>
+</span><span id="__span-17-2"><a id="__codelineno-17-2" name="__codelineno-17-2" href="#__codelineno-17-2"></a><span class="c1">#   def convert(self, cif_dir: str, out_dir: str, ctx: OutputContext) -&gt; None</span>
+</span><span id="__span-17-3"><a id="__codelineno-17-3" name="__codelineno-17-3" href="#__codelineno-17-3"></a><span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+</span><span id="__span-17-4"><a id="__codelineno-17-4" name="__codelineno-17-4" href="#__codelineno-17-4"></a><span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+</span><span id="__span-17-5"><a id="__codelineno-17-5" name="__codelineno-17-5" href="#__codelineno-17-5"></a>
+</span><span id="__span-17-6"><a id="__codelineno-17-6" name="__codelineno-17-6" href="#__codelineno-17-6"></a><span class="kn">from</span><span class="w"> </span><span class="nn">clinosim.api</span><span class="w"> </span><span class="kn">import</span> <span class="n">OutputAdapter</span><span class="p">,</span> <span class="n">OutputContext</span><span class="p">,</span> <span class="n">register_output_adapter</span>
+</span><span id="__span-17-7"><a id="__codelineno-17-7" name="__codelineno-17-7" href="#__codelineno-17-7"></a>
+</span><span id="__span-17-8"><a id="__codelineno-17-8" name="__codelineno-17-8" href="#__codelineno-17-8"></a><span class="k">class</span><span class="w"> </span><span class="nc">MyFormatAdapter</span><span class="p">:</span>
+</span><span id="__span-17-9"><a id="__codelineno-17-9" name="__codelineno-17-9" href="#__codelineno-17-9"></a>    <span class="n">format_id</span> <span class="o">=</span> <span class="s2">"my-format"</span>
+</span><span id="__span-17-10"><a id="__codelineno-17-10" name="__codelineno-17-10" href="#__codelineno-17-10"></a>    <span class="n">description</span> <span class="o">=</span> <span class="s2">"My export format"</span>
+</span><span id="__span-17-11"><a id="__codelineno-17-11" name="__codelineno-17-11" href="#__codelineno-17-11"></a>    <span class="n">subdir</span> <span class="o">=</span> <span class="s2">"my_format"</span>
 </span><span id="__span-17-12"><a id="__codelineno-17-12" name="__codelineno-17-12" href="#__codelineno-17-12"></a>
-</span><span id="__span-17-13"><a id="__codelineno-17-13" name="__codelineno-17-13" href="#__codelineno-17-13"></a><span class="n">register_output_adapter</span><span class="p">(</span><span class="n">MyFormatAdapter</span><span class="p">())</span>
+</span><span id="__span-17-13"><a id="__codelineno-17-13" name="__codelineno-17-13" href="#__codelineno-17-13"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">convert</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">cif_dir</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">out_dir</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">ctx</span><span class="p">:</span> <span class="n">OutputContext</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+</span><span id="__span-17-14"><a id="__codelineno-17-14" name="__codelineno-17-14" href="#__codelineno-17-14"></a>        <span class="n">out</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">out_dir</span><span class="p">)</span>
+</span><span id="__span-17-15"><a id="__codelineno-17-15" name="__codelineno-17-15" href="#__codelineno-17-15"></a>        <span class="n">out</span><span class="o">.</span><span class="n">mkdir</span><span class="p">(</span><span class="n">parents</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">exist_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</span><span id="__span-17-16"><a id="__codelineno-17-16" name="__codelineno-17-16" href="#__codelineno-17-16"></a>        <span class="c1"># cif_dir 配下の CIF ファイルをここで読む。ctx.country を渡す</span>
+</span><span id="__span-17-17"><a id="__codelineno-17-17" name="__codelineno-17-17" href="#__codelineno-17-17"></a>        <span class="p">(</span><span class="n">out</span> <span class="o">/</span> <span class="s2">"my_format.json"</span><span class="p">)</span><span class="o">.</span><span class="n">write_text</span><span class="p">(</span><span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">({</span><span class="s2">"country"</span><span class="p">:</span> <span class="n">ctx</span><span class="o">.</span><span class="n">country</span><span class="p">}),</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">)</span>
+</span><span id="__span-17-18"><a id="__codelineno-17-18" name="__codelineno-17-18" href="#__codelineno-17-18"></a>
+</span><span id="__span-17-19"><a id="__codelineno-17-19" name="__codelineno-17-19" href="#__codelineno-17-19"></a><span class="n">adapter</span><span class="p">:</span> <span class="n">OutputAdapter</span> <span class="o">=</span> <span class="n">MyFormatAdapter</span><span class="p">()</span>
+</span><span id="__span-17-20"><a id="__codelineno-17-20" name="__codelineno-17-20" href="#__codelineno-17-20"></a><span class="n">register_output_adapter</span><span class="p">(</span><span class="n">adapter</span><span class="p">)</span>
 </span></code></pre></div>
 <p>builtin は <code>_ensure_builtins()</code> が <code>adapters_builtin</code> を import して self-register します。新規 builtin はそこに <code>register_output_adapter(...)</code> を追加してください。</p>
 <blockquote>
 <p><strong>注意:</strong> <code>ctx.country</code> を必ず converter まで渡す (builtin の CSV / FHIR adapter と同様)。</p>
 </blockquote>
 <h3 id="c-post-pass-を追加する-enricher-ad-56">C. post-pass を追加する (Enricher, AD-56)<a class="headerlink" href="#c-post-pass-を追加する-enricher-ad-56" title="Permanent link">&para;</a></h3>
-<p><code>run_beta</code> にインライン化しない。<code>Enricher</code> を <code>register_builtin_enrichers()</code> (<code>enrichers.py</code>) で登録します。</p>
-<div class="highlight"><pre><span></span><code><span id="__span-18-1"><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a><span class="c1"># clinosim/simulator/enrichers.py</span>
-</span><span id="__span-18-2"><a id="__codelineno-18-2" name="__codelineno-18-2" href="#__codelineno-18-2"></a><span class="nd">@dataclass</span>  <span class="c1"># 実体は既存の Enricher dataclass</span>
-</span><span id="__span-18-3"><a id="__codelineno-18-3" name="__codelineno-18-3" href="#__codelineno-18-3"></a><span class="c1"># Enricher(name, stage, run: Callable[[EnricherContext], None], order=100, enabled=lambda c: True)</span>
-</span><span id="__span-18-4"><a id="__codelineno-18-4" name="__codelineno-18-4" href="#__codelineno-18-4"></a><span class="c1"># EnricherContext の定義は clinosim/types/enricher.py:  from clinosim.types.enricher import EnricherContext</span>
-</span><span id="__span-18-5"><a id="__codelineno-18-5" name="__codelineno-18-5" href="#__codelineno-18-5"></a>
-</span><span id="__span-18-6"><a id="__codelineno-18-6" name="__codelineno-18-6" href="#__codelineno-18-6"></a><span class="k">def</span><span class="w"> </span><span class="nf">run_my_pass</span><span class="p">(</span><span class="n">ctx</span><span class="p">:</span> <span class="n">EnricherContext</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-</span><span id="__span-18-7"><a id="__codelineno-18-7" name="__codelineno-18-7" href="#__codelineno-18-7"></a>    <span class="c1"># ctx fields: config, master_seed, population, records, roster</span>
-</span><span id="__span-18-8"><a id="__codelineno-18-8" name="__codelineno-18-8" href="#__codelineno-18-8"></a>    <span class="n">rng_seed</span> <span class="o">=</span> <span class="n">derive_sub_seed</span><span class="p">(</span><span class="n">ctx</span><span class="o">.</span><span class="n">master_seed</span><span class="p">,</span> <span class="n">ENRICHER_SEED_OFFSETS</span><span class="p">[</span><span class="s2">"my_module"</span><span class="p">],</span> <span class="n">key</span><span class="p">)</span>  <span class="c1"># 自前 sub-seed (メイン stream に触れない)</span>
-</span><span id="__span-18-9"><a id="__codelineno-18-9" name="__codelineno-18-9" href="#__codelineno-18-9"></a>    <span class="k">for</span> <span class="n">rec</span> <span class="ow">in</span> <span class="n">ctx</span><span class="o">.</span><span class="n">records</span><span class="p">:</span>
-</span><span id="__span-18-10"><a id="__codelineno-18-10" name="__codelineno-18-10" href="#__codelineno-18-10"></a>        <span class="n">rec</span><span class="o">.</span><span class="n">extensions</span><span class="p">[</span><span class="s2">"my_module"</span><span class="p">]</span> <span class="o">=</span> <span class="o">...</span>
-</span><span id="__span-18-11"><a id="__codelineno-18-11" name="__codelineno-18-11" href="#__codelineno-18-11"></a>
-</span><span id="__span-18-12"><a id="__codelineno-18-12" name="__codelineno-18-12" href="#__codelineno-18-12"></a><span class="n">register_enricher</span><span class="p">(</span><span class="n">Enricher</span><span class="p">(</span>
-</span><span id="__span-18-13"><a id="__codelineno-18-13" name="__codelineno-18-13" href="#__codelineno-18-13"></a>    <span class="n">name</span><span class="o">=</span><span class="s2">"my_module"</span><span class="p">,</span>
-</span><span id="__span-18-14"><a id="__codelineno-18-14" name="__codelineno-18-14" href="#__codelineno-18-14"></a>    <span class="n">stage</span><span class="o">=</span><span class="n">POST_RECORDS</span><span class="p">,</span>                 <span class="c1"># or POST_POPULATION / POST_ENCOUNTER</span>
-</span><span id="__span-18-15"><a id="__codelineno-18-15" name="__codelineno-18-15" href="#__codelineno-18-15"></a>    <span class="n">run</span><span class="o">=</span><span class="n">run_my_pass</span><span class="p">,</span>
-</span><span id="__span-18-16"><a id="__codelineno-18-16" name="__codelineno-18-16" href="#__codelineno-18-16"></a>    <span class="n">order</span><span class="o">=</span><span class="mi">300</span><span class="p">,</span>                          <span class="c1"># 昇順実行。order は固定 = 決定論</span>
-</span><span id="__span-18-17"><a id="__codelineno-18-17" name="__codelineno-18-17" href="#__codelineno-18-17"></a>    <span class="n">enabled</span><span class="o">=</span><span class="k">lambda</span> <span class="n">c</span><span class="p">:</span> <span class="n">c</span><span class="o">.</span><span class="n">module_enabled</span><span class="p">(</span><span class="s2">"my_module"</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="kc">True</span><span class="p">),</span>
-</span><span id="__span-18-18"><a id="__codelineno-18-18" name="__codelineno-18-18" href="#__codelineno-18-18"></a><span class="p">))</span>
+<p><code>run_beta</code> にインライン化しない。リポジトリ外の plug-in は <code>Enricher</code> を <code>register_enricher</code> で登録する (すべて <code>clinosim.api</code> から import)。built-in は代わりに <code>register_builtin_enrichers()</code> (<code>clinosim/simulator/enrichers.py</code>) で登録します。</p>
+<!-- recipe-test: enricher -->
+<div class="highlight"><pre><span></span><code><span id="__span-18-1"><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+</span><span id="__span-18-2"><a id="__codelineno-18-2" name="__codelineno-18-2" href="#__codelineno-18-2"></a>
+</span><span id="__span-18-3"><a id="__codelineno-18-3" name="__codelineno-18-3" href="#__codelineno-18-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">clinosim.api</span><span class="w"> </span><span class="kn">import</span> <span class="n">POST_RECORDS</span><span class="p">,</span> <span class="n">Enricher</span><span class="p">,</span> <span class="n">EnricherContext</span><span class="p">,</span> <span class="n">derive_sub_seed</span><span class="p">,</span> <span class="n">register_enricher</span>
+</span><span id="__span-18-4"><a id="__codelineno-18-4" name="__codelineno-18-4" href="#__codelineno-18-4"></a>
+</span><span id="__span-18-5"><a id="__codelineno-18-5" name="__codelineno-18-5" href="#__codelineno-18-5"></a><span class="k">def</span><span class="w"> </span><span class="nf">run_my_pass</span><span class="p">(</span><span class="n">ctx</span><span class="p">:</span> <span class="n">EnricherContext</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+</span><span id="__span-18-6"><a id="__codelineno-18-6" name="__codelineno-18-6" href="#__codelineno-18-6"></a>    <span class="k">for</span> <span class="n">rec</span> <span class="ow">in</span> <span class="n">ctx</span><span class="o">.</span><span class="n">records</span><span class="p">:</span>
+</span><span id="__span-18-7"><a id="__codelineno-18-7" name="__codelineno-18-7" href="#__codelineno-18-7"></a>        <span class="c1"># 自前 sub-stream: derive_sub_seed(master_seed, module_offset=0, key)。key に enricher 名を入れる。</span>
+</span><span id="__span-18-8"><a id="__codelineno-18-8" name="__codelineno-18-8" href="#__codelineno-18-8"></a>        <span class="c1"># メイン simulation stream には触れない。</span>
+</span><span id="__span-18-9"><a id="__codelineno-18-9" name="__codelineno-18-9" href="#__codelineno-18-9"></a>        <span class="n">seed</span> <span class="o">=</span> <span class="n">derive_sub_seed</span><span class="p">(</span><span class="n">ctx</span><span class="o">.</span><span class="n">master_seed</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"my_module:</span><span class="si">{</span><span class="n">rec</span><span class="o">.</span><span class="n">patient</span><span class="o">.</span><span class="n">patient_id</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</span><span id="__span-18-10"><a id="__codelineno-18-10" name="__codelineno-18-10" href="#__codelineno-18-10"></a>        <span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="n">seed</span><span class="p">)</span>
+</span><span id="__span-18-11"><a id="__codelineno-18-11" name="__codelineno-18-11" href="#__codelineno-18-11"></a>        <span class="n">rec</span><span class="o">.</span><span class="n">extensions</span><span class="p">[</span><span class="s2">"my_module"</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"draw"</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="n">rng</span><span class="o">.</span><span class="n">random</span><span class="p">())}</span>
+</span><span id="__span-18-12"><a id="__codelineno-18-12" name="__codelineno-18-12" href="#__codelineno-18-12"></a>
+</span><span id="__span-18-13"><a id="__codelineno-18-13" name="__codelineno-18-13" href="#__codelineno-18-13"></a><span class="n">register_enricher</span><span class="p">(</span><span class="n">Enricher</span><span class="p">(</span>
+</span><span id="__span-18-14"><a id="__codelineno-18-14" name="__codelineno-18-14" href="#__codelineno-18-14"></a>    <span class="n">name</span><span class="o">=</span><span class="s2">"my_module"</span><span class="p">,</span>
+</span><span id="__span-18-15"><a id="__codelineno-18-15" name="__codelineno-18-15" href="#__codelineno-18-15"></a>    <span class="n">stage</span><span class="o">=</span><span class="n">POST_RECORDS</span><span class="p">,</span>                 <span class="c1"># or POST_POPULATION / POST_ENCOUNTER</span>
+</span><span id="__span-18-16"><a id="__codelineno-18-16" name="__codelineno-18-16" href="#__codelineno-18-16"></a>    <span class="n">run</span><span class="o">=</span><span class="n">run_my_pass</span><span class="p">,</span>
+</span><span id="__span-18-17"><a id="__codelineno-18-17" name="__codelineno-18-17" href="#__codelineno-18-17"></a>    <span class="n">order</span><span class="o">=</span><span class="mi">300</span><span class="p">,</span>                          <span class="c1"># 昇順実行。order は固定 = 決定論</span>
+</span><span id="__span-18-18"><a id="__codelineno-18-18" name="__codelineno-18-18" href="#__codelineno-18-18"></a>    <span class="n">enabled</span><span class="o">=</span><span class="k">lambda</span> <span class="n">c</span><span class="p">:</span> <span class="n">c</span><span class="o">.</span><span class="n">module_enabled</span><span class="p">(</span><span class="s2">"my_module"</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="kc">True</span><span class="p">),</span>   <span class="c1"># c は SimulatorConfig</span>
+</span><span id="__span-18-19"><a id="__codelineno-18-19" name="__codelineno-18-19" href="#__codelineno-18-19"></a><span class="p">))</span>
 </span></code></pre></div>
+<p>enricher が従う契約:</p>
 <ul>
-<li>stage は <code>POST_POPULATION</code> (population 生成後/simulation 前、<code>ctx.population</code> を mutate)、<code>POST_ENCOUNTER</code> (encounter simulator 内で各 encounter の daily loop 直後、<code>ctx.records</code> はその 1 件の partial record のみ)、または <code>POST_RECORDS</code> (全 record 生成後、<code>ctx.records</code> を読み/extend)。</li>
+<li><code>EnricherContext</code> の field: <code>config</code> (<code>SimulatorConfig</code>)、<code>master_seed</code>、<code>records</code> (<code>CIFPatientRecord</code> のリスト) は MINOR リリース間で保証される。<code>population</code> (<code>POST_POPULATION</code> のみ。使ってよいのは <code>persons</code> と <code>get_person</code> だけ) と <code>roster</code> は内部詳細で保証されない。</li>
+<li>RNG (AD-16): enricher は <code>ctx.master_seed</code> から自前の sub-stream を導出し、メイン simulation stream には触れない。in-tree の enricher は <code>ENRICHER_SEED_OFFSETS</code> (<code>clinosim/seeding.py</code>) の offset を使うが、この表はリポジトリ外の plug-in からは拡張できない。plug-in は <code>derive_sub_seed(ctx.master_seed, 0, f"&lt;enricher 名&gt;:&lt;安定した id&gt;")</code> を呼ぶ。in-tree の stream と衝突するのは SHA-256 が偶然一致する場合のみ。式は固定なので plug-in の stream はリリースをまたいで再現できる。</li>
+<li>
+<p><code>enabled</code> は <code>SimulatorConfig</code> を受け取り bool を返す callable。built-in は <code>c.module_enabled("name", default=...)</code> を使う。</p>
+</li>
+<li>
+<p>stage は <code>POST_POPULATION</code> (population 生成後/simulation 前、<code>ctx.population</code> を mutate)、<code>POST_ENCOUNTER</code> (encounter simulator 内で各 encounter の daily loop 直後、<code>ctx.records</code> はその 1 件の partial record のみ)、または <code>POST_RECORDS</code> (全 record 生成後、<code>ctx.records</code> を読み/extend)。</p>
+</li>
 <li>registry は name をキーとする (後勝ち、警告あり)。stage 内は <code>(order, name)</code> 順で実行 = 決定論を支配します。</li>
 </ul>
 <hr />
@@ -3705,6 +3737,7 @@ URI 等)を hard-coded literal で書かないこと。<strong>writer 側 module
 <blockquote>
 <p>RxNorm・YJ・CPT・K コードには <code>tests/unit/codes/</code> に専用のテストがあります: <code>test_rxnorm_codes_name_their_drug.py</code> (出荷する全 RxCUI が有効で、その薬剤名を指すことを RxNav snapshot で検査)、<code>test_jp_yj_codes_3013.py</code> と <code>test_jp_yj_class_codes_name_their_drug.py</code> (YJ コードを MHLW 薬価基準収載品目リストと YJ master snapshot で検査)、<code>test_procedure_codes_registered_2340.py</code> (emit される全 CPT / K コードが登録済みであること)。drug / procedure コードを追加したら <code>pytest tests/unit/codes</code> を実行してください。CVX ワクチンコードにはこのような coverage test がありません: mapping → <code>codes/data/cvx.yaml</code> の存在を手動で確認してください。</p>
 </blockquote>
+<p>新しい薬剤・検査の触るファイル一覧と、飛ばしたときに落ちるテストは recipe <a href="../recipes/drug.ja/">薬剤の追加</a> と <a href="../recipes/lab.ja/">検査の追加</a> にあります。</p>
 <hr />
 <h2 id="追加時チェックリスト">追加時チェックリスト<a class="headerlink" href="#追加時チェックリスト" title="Permanent link">&para;</a></h2>
 <p>順番に実行:</p>

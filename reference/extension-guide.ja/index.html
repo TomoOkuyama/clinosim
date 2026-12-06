@@ -1730,6 +1730,10 @@
         
       
         
+          
+        
+      
+        
       
         
       
@@ -1755,8 +1759,9 @@
         <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_6" >
         
           
-          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="0">
-            
+          <div class="md-nav__link md-nav__container">
+            <a href="../../recipes/" class="md-nav__link ">
+              
   
   
   <span class="md-ellipsis">
@@ -1770,8 +1775,14 @@
   
   
 
-            <span class="md-nav__icon md-icon"></span>
-          </label>
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_6" id="__nav_6_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
         
         <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
           <label class="md-nav__title" for="__nav_6">
@@ -1810,6 +1821,8 @@
     </li>
   
 
+              
+            
               
             
               
@@ -2486,6 +2499,7 @@
 
 <h1 id="拡張ガイド">拡張ガイド<a class="headerlink" href="#拡張ガイド" title="Permanent link">&para;</a></h1>
 <h3 id="新規疾患追加">新規疾患追加<a class="headerlink" href="#新規疾患追加" title="Permanent link">&para;</a></h3>
+<p>実測したファイル一覧、完全性 gate、動く固定値: <a href="../../recipes/disease.ja/"><code>docs/recipes/disease.ja.md</code></a> と <a href="../../recipes/complication.ja/"><code>docs/recipes/complication.ja.md</code></a>。</p>
 <ol>
 <li><code>clinosim/modules/disease/reference_data/&lt;disease_id&gt;.yaml</code> を
    作成 (既存疾患をテンプレートに)。</li>
@@ -2521,6 +2535,7 @@
    <code>pytest tests/unit/test_diagnosis_code_coverage.py</code>。</li>
 </ol>
 <h3 id="新規国追加">新規国追加<a class="headerlink" href="#新規国追加" title="Permanent link">&para;</a></h3>
+<p>scaffold を実測した手順: <a href="../../recipes/country.ja/"><code>docs/recipes/country.ja.md</code></a>。</p>
 <ol>
 <li><code>clinosim/locale/&lt;country_code&gt;/</code> フォルダを <code>country.yaml</code> (国プロファイル)
    付きで作成。このファイルがあることで国が存在する (国 → ディレクトリの

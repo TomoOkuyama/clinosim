@@ -1730,6 +1730,10 @@
         
       
         
+          
+        
+      
+        
       
         
       
@@ -1755,8 +1759,9 @@
         <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_6" >
         
           
-          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="0">
-            
+          <div class="md-nav__link md-nav__container">
+            <a href="../recipes/" class="md-nav__link ">
+              
   
   
   <span class="md-ellipsis">
@@ -1770,8 +1775,14 @@
   
   
 
-            <span class="md-nav__icon md-icon"></span>
-          </label>
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_6" id="__nav_6_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
         
         <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
           <label class="md-nav__title" for="__nav_6">
@@ -1810,6 +1821,8 @@
     </li>
   
 
+              
+            
               
             
               
@@ -3289,6 +3302,7 @@ sections_json_block, context_json_block, output_schema_block</code></p>
 </span></code></pre></div>
 <hr />
 <h2 id="新規文書種別の追加">新規文書種別の追加<a class="headerlink" href="#新規文書種別の追加" title="Permanent link">&para;</a></h2>
+<p>実測した例で、手順を飛ばしたときに落ちるテストを付けたファイル一覧は recipe <a href="../recipes/document-type.ja/"><code>docs/recipes/document-type.ja.md</code></a> にあります。以下の手順は format と planner を説明します。</p>
 <p><strong>スコープ注記:</strong> エンカウンター当たりの生成数が多い文書 (例:
 Consultation Note、シフト別追加 note) を追加する際は、スコープ判断
 を先に確認 — エンカウンター当たり文書数を 5–10× に増やし FHIR export

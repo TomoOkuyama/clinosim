@@ -1830,6 +1830,10 @@
         
       
         
+          
+        
+      
+        
       
         
       
@@ -1855,8 +1859,9 @@
         <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_6" >
         
           
-          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="0">
-            
+          <div class="md-nav__link md-nav__container">
+            <a href="../../recipes/" class="md-nav__link ">
+              
   
   
   <span class="md-ellipsis">
@@ -1870,8 +1875,14 @@
   
   
 
-            <span class="md-nav__icon md-icon"></span>
-          </label>
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_6" id="__nav_6_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
         
         <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
           <label class="md-nav__title" for="__nav_6">
@@ -1910,6 +1921,8 @@
     </li>
   
 
+              
+            
               
             
               
@@ -2586,6 +2599,7 @@
 
 <h1 id="extension-guide">Extension Guide<a class="headerlink" href="#extension-guide" title="Permanent link">&para;</a></h1>
 <h3 id="add-a-new-disease">Add a new disease<a class="headerlink" href="#add-a-new-disease" title="Permanent link">&para;</a></h3>
+<p>Measured file list, the completeness gate and the pins that move: <a href="../../recipes/disease/"><code>docs/recipes/disease.md</code></a> and <a href="../../recipes/complication/"><code>docs/recipes/complication.md</code></a>.</p>
 <ol>
 <li>Create <code>clinosim/modules/disease/reference_data/&lt;disease_id&gt;.yaml</code> (use existing disease as template).</li>
 <li>Add to incidence list in <code>clinosim/locale/&lt;country&gt;/demographics.yaml</code>.</li>
@@ -2603,6 +2617,7 @@
 <li>Test: <code>clinosim test-encounter &lt;condition_id&gt;</code> and <code>pytest tests/unit/test_diagnosis_code_coverage.py</code>.</li>
 </ol>
 <h3 id="add-a-new-country">Add a new country<a class="headerlink" href="#add-a-new-country" title="Permanent link">&para;</a></h3>
+<p>Measured sequence of the scaffold: <a href="../../recipes/country/"><code>docs/recipes/country.md</code></a>.</p>
 <ol>
 <li>Create <code>clinosim/locale/&lt;country_code&gt;/</code> with <code>country.yaml</code> — the country profile; a country exists when this file exists (there is no country-to-directory map)</li>
 <li>Add <code>names.yaml</code>, <code>addresses.yaml</code>, <code>demographics.yaml</code>, <code>reference_range_lab.yaml</code>, <code>formatting.yaml</code>, <code>care_practice.yaml</code>, <code>population_genetics.yaml</code> and the <code>code_mapping_*.yaml</code> files</li>
