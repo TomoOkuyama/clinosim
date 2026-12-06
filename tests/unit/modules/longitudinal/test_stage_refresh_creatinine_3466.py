@@ -49,7 +49,10 @@ def test_jp_creatinine_gives_g3b_from_the_jsn_equation():
     assert 30 <= expected < 45
     got = creatinine_egfr(_patient(), 1.63, datetime(2026, 5, 2, 10, 0))
     assert abs(got - expected) < 0.1
-    rec = _record(_patient(), [_lab("Creatinine", 1.63, "2026-05-02T10:00:00")])
+    # Issue #4549: the stage needs results spanning the chronicity window.
+    rec = _record(
+        _patient(), [_lab("Creatinine", 1.63, "2026-01-02T10:00:00"), _lab("Creatinine", 1.63, "2026-05-02T10:00:00")]
+    )
     refresh_stages_from_labs(SimpleNamespace(records=[rec]))
     assert _stage(rec) == "CKD G3b"
 
@@ -63,16 +66,22 @@ def test_us_creatinine_uses_ckd_epi_2021():
     assert ckd_g_category(got) in {"G3b", "G4"}
 
 
-def test_later_creatinine_beats_an_earlier_egfr_and_same_time_egfr_wins():
+def test_creatinine_joins_the_egfr_series_and_same_time_egfr_wins():
+    # Issue #4549: an earlier eGFR result and a later creatinine span the
+    # chronicity window together; both are G3b.
     rec = _record(
         _patient(),
-        [_lab("eGFR", 70.0, "2026-01-01T10:00:00", "mL/min/1.73m2"), _lab("Creatinine", 1.63, "2026-05-02T10:00:00")],
+        [_lab("eGFR", 40.0, "2026-01-01T10:00:00", "mL/min/1.73m2"), _lab("Creatinine", 1.63, "2026-05-02T10:00:00")],
     )
     refresh_stages_from_labs(SimpleNamespace(records=[rec]))
     assert _stage(rec) == "CKD G3b"
     same = _record(
         _patient(),
-        [_lab("eGFR", 70.0, "2026-05-02T10:00:00", "mL/min/1.73m2"), _lab("Creatinine", 1.63, "2026-05-02T10:00:00")],
+        [
+            _lab("eGFR", 70.0, "2026-01-01T10:00:00", "mL/min/1.73m2"),
+            _lab("eGFR", 70.0, "2026-05-02T10:00:00", "mL/min/1.73m2"),
+            _lab("Creatinine", 1.63, "2026-05-02T10:00:00"),
+        ],
     )
     refresh_stages_from_labs(SimpleNamespace(records=[same]))
     assert _stage(same) == "CKD G2"

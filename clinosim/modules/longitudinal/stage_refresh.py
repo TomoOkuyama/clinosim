@@ -1,20 +1,22 @@
-"""Chronic stages from the latest labs (Issue #3273).
+"""Chronic stages from the labs (Issues #3273, #4549).
 
 The longitudinal engine draws a chronic condition's stage once a year, apart
 from the labs the simulation then produces, so a record's stored stage could
 read "CKD G3a" beside an eGFR of 27. ``refresh_stages_from_labs`` is a
 post-records pass that restates each record's staged conditions from the
-latest result of the stage's lab known by the end of that record: the CKD G
-category of the latest eGFR (an N18 problem) and the HbA1c of a diabetes
-problem whose stage is an HbA1c. It draws no random number; thresholds and
-formats are in ``modules/longitudinal/reference_data/stage_from_labs.yaml``.
+results of the stage's lab known by the end of that record: the CKD G
+category the eGFR has held over the chronicity window (an N18 problem;
+results drawn while an acute kidney injury is active do not count, Issue
+#4549) and the latest HbA1c of a diabetes problem whose stage is an HbA1c.
+It draws no random number; thresholds and formats are in
+``modules/longitudinal/reference_data/stage_from_labs.yaml``.
 """
 
 from __future__ import annotations
 
 import dataclasses
 import functools
-from datetime import datetime
+from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Any
 
@@ -23,6 +25,7 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 from clinosim.age_bands import age_in_years
 from clinosim.datafiles import load_data_yaml
 from clinosim.timeutil import parse_iso_datetime
+from clinosim.types.encounter import OrderResult
 
 _YAML = Path(__file__).resolve().parent / "reference_data" / "stage_from_labs.yaml"
 
@@ -42,6 +45,7 @@ class _Ckd(BaseModel):
     creatinine_lab: str
     creatinine_unit: str
     format: str
+    chronicity_days: int = Field(gt=0)
     stages: list[_Stage] = Field(min_length=1)
 
     @model_validator(mode="after")
@@ -139,28 +143,83 @@ def _record_start(record: Any) -> datetime:
     return at or datetime.min
 
 
-def restated_stage(condition: Any, latest: dict[str, float]) -> str | None:
-    """The stage the latest labs (``{lab name: value}``) state for
-    ``condition``, ``None`` when no lab states it (the stored stage stays)."""
+def chronic_ckd_stage(egfr: list[tuple[datetime, float]], end: datetime, stored: str) -> str | None:
+    """The CKD stage label the eGFR results ``(time, eGFR)`` known by ``end``
+    have held over the chronicity window (Issue #4549), ``None`` when they do
+    not restate ``stored``.
+
+    KDIGO 2024 defines CKD by an abnormality "present for a minimum of 3
+    months" (">90 days", ``chronicity_days`` in ``stage_from_labs.yaml``). The
+    window runs from the latest result more than ``chronicity_days`` before the
+    latest result to the latest result; without such an earlier result the
+    stored stage stays. A worse stage needs every result of the window to be
+    in it or worse (the stage is the category of the window's highest eGFR), a
+    better stage needs every result to be in it or better (the category of the
+    lowest eGFR); a stored stage between the two stays. An unstaged problem
+    takes the category of the window's highest eGFR. The caller passes only
+    results drawn outside an active acute kidney injury."""
+    rules = stage_from_labs_rules().ckd
+    rows = sorted(r for r in egfr if r[0] <= end)
+    if not rows:
+        return None
+    last = rows[-1][0]
+    anchor = max((t for t, _v in rows if t < last - timedelta(days=rules.chronicity_days)), default=None)
+    if anchor is None:
+        return None
+    values = [v for t, v in rows if t >= anchor]
+    labels = [rules.format.format(stage=row.stage) for row in rules.stages]
+    mildest, severest = ckd_stage_label(max(values)), ckd_stage_label(min(values))
+    current = labels.index(stored) if stored in labels else None
+    if current is None or current < labels.index(mildest):
+        return mildest
+    if current > labels.index(severest):
+        return severest
+    return None
+
+
+def restated_stage(condition: Any, latest: dict[str, float], *, ckd_stage: str | None = None) -> str | None:
+    """The stage the labs state for ``condition``, ``None`` when no lab states
+    it (the stored stage stays): ``ckd_stage`` (from :func:`chronic_ckd_stage`)
+    for an N18 problem, the latest HbA1c (``latest``: ``{lab name: value}``)
+    for a problem whose stored stage is an HbA1c."""
     rules = stage_from_labs_rules()
     code = str(_get(condition, "code", "") or "")
     stored = str(_get(condition, "stage", "") or "")
-    if code.upper().startswith(rules.ckd.icd_base) and rules.ckd.lab in latest:
-        return ckd_stage_label(latest[rules.ckd.lab])
+    if code.upper().startswith(rules.ckd.icd_base):
+        return ckd_stage
     if stored.startswith(rules.hba1c.prefix) and rules.hba1c.lab in latest:
         return f"{rules.hba1c.prefix} {latest[rules.hba1c.lab]:.{rules.hba1c.decimals}f}%"
     return None
 
 
+def _aki_course(record: Any, creatinine_lab: str) -> Any:
+    """The AKI course (``renal.aki_response.aki_course``, KDIGO 2012) of one
+    record's creatinine results (Issue #4549); a result drawn at a time the
+    course calls active was drawn during an acute kidney injury."""
+    from clinosim.modules.observation.engine import canonical_lab_name
+    from clinosim.modules.renal.aki_response import aki_course, aki_response_rules
+
+    lab_name = aki_response_rules().creatinine_lab
+    results = []
+    for lab in _get(record, "lab_results", []) or []:
+        value = _get(lab, "value", None)
+        at = _naive(_get(lab, "result_datetime", None))
+        name = canonical_lab_name(str(_get(lab, "lab_name", "") or ""))
+        if name == creatinine_lab and at is not None and isinstance(value, (int, float)):
+            results.append(OrderResult(result_datetime=at, lab_name=lab_name, value=float(value)))
+    return aki_course(results)
+
+
 def refresh_stages_from_labs(ctx: Any) -> None:
     """Post-records enricher: restate each record's staged conditions from the
-    latest lab results of the patient known by the end of the record. A record
-    whose patient has no such lab keeps its stage; a record's patient object
-    is replaced by a copy, never mutated in place (profiles may be shared)."""
+    lab results of the patient known by the end of the record (the CKD stage
+    over the chronicity window, :func:`chronic_ckd_stage`; the latest HbA1c).
+    A record whose patient has no such lab keeps its stage; a record's
+    patient object is replaced by a copy, never mutated in place (profiles may
+    be shared)."""
     from clinosim.modules.observation.engine import canonical_lab_name
 
     rules = stage_from_labs_rules()
-    labs_wanted = {rules.ckd.lab, rules.hba1c.lab}
     by_patient: dict[str, list[Any]] = {}
     for record in ctx.records:
         patient = _get(record, "patient", None)
@@ -168,39 +227,51 @@ def refresh_stages_from_labs(ctx: Any) -> None:
             by_patient.setdefault(str(_get(patient, "patient_id", "") or ""), []).append(record)
     for records in by_patient.values():
         records.sort(key=_record_start)
-        results: dict[str, list[tuple[datetime, float]]] = {}
-        derived: list[tuple[datetime, float]] = []
+        hba1c: list[tuple[datetime, float]] = []
+        measured: list[tuple[datetime, float, bool]] = []
+        derived: list[tuple[datetime, float, bool]] = []
         for record in records:
+            course = None
             for lab in _get(record, "lab_results", []) or []:
                 name = str(_get(lab, "lab_name", "") or "")
                 value = _get(lab, "value", None)
                 at = _naive(_get(lab, "result_datetime", None))
-                if name in labs_wanted and at is not None and isinstance(value, (int, float)):
-                    results.setdefault(name, []).append((at, float(value)))
-                elif canonical_lab_name(name) == rules.ckd.creatinine_lab and at is not None:
+                if at is None:
+                    continue
+                if name == rules.hba1c.lab and isinstance(value, (int, float)):
+                    hba1c.append((at, float(value)))
+                    continue
+                if name == rules.ckd.lab and isinstance(value, (int, float)):
+                    egfr: float | None = float(value)
+                    target = measured
+                elif canonical_lab_name(name) == rules.ckd.creatinine_lab:
                     egfr = creatinine_egfr(_get(record, "patient", None), value, at, _get(lab, "unit", None))
-                    if egfr is not None:
-                        derived.append((at, egfr))
+                    target = derived
+                else:
+                    continue
+                if egfr is None:
+                    continue
+                if course is None:
+                    course = _aki_course(record, rules.ckd.creatinine_lab)
+                # Issue #4549: a result drawn while the record's AKI course
+                # is active is not a chronic kidney function.
+                target.append((at, egfr, course.active_at(at)))
         # A creatinine-derived eGFR joins the eGFR series; a measured eGFR at
         # the same time wins (Issue #3466).
-        measured = {r[0] for r in results.get(rules.ckd.lab, [])}
-        results.setdefault(rules.ckd.lab, []).extend(r for r in derived if r[0] not in measured)
-        if not results[rules.ckd.lab]:
-            del results[rules.ckd.lab]
+        measured_at = {r[0] for r in measured}
+        chronic = [(t, v) for t, v, acute in (*measured, *(r for r in derived if r[0] not in measured_at)) if not acute]
         for record in records:
             end = _record_end(record)
-            latest = {
-                name: max((r for r in rows if r[0] <= end), default=None, key=lambda r: r[0])
-                for name, rows in results.items()
-            }
-            known = {name: row[1] for name, row in latest.items() if row is not None}
-            if not known:
-                continue
+            latest_hba1c = max((r for r in hba1c if r[0] <= end), default=None, key=lambda r: r[0])
+            known = {rules.hba1c.lab: latest_hba1c[1]} if latest_hba1c is not None else {}
             patient = record.patient
             conditions = list(_get(patient, "chronic_conditions", []) or [])
             changed = False
             for i, cond in enumerate(conditions):
-                stage = restated_stage(cond, known)
+                ckd_stage = None
+                if str(_get(cond, "code", "") or "").upper().startswith(rules.ckd.icd_base):
+                    ckd_stage = chronic_ckd_stage(chronic, end, str(_get(cond, "stage", "") or ""))
+                stage = restated_stage(cond, known, ckd_stage=ckd_stage)
                 if stage is not None and stage != _get(cond, "stage", ""):
                     conditions[i] = dataclasses.replace(cond, stage=stage)
                     changed = True
