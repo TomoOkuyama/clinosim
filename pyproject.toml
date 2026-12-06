@@ -193,7 +193,7 @@ convention = "google"
 # HAPI validator error text) — matching those tokens in identifiers keeps
 # tests and JP builders grep-linkable to the spec.
 "clinosim/modules/output/fhir_r4/documents/composition.py" = ["N802"]
-"tests/unit/test_jp_eCheckup_*.py" = ["N802", "N999"]
+"tests/unit/output/test_jp_eCheckup_*.py" = ["N802", "N999"]
 "tests/unit/output/test_fhir_care_team.py" = ["N802"]
 "tests/unit/output/test_fhir_medication_text_full_name.py" = ["N802"]
 "tests/unit/audit/test_axis_structural.py" = ["N802"]
