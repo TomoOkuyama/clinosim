@@ -31,7 +31,7 @@ from clinosim.types.encounter import Order, OrderType
 
 pytestmark = pytest.mark.unit
 
-_CONFIG_DIR = Path(__file__).resolve().parents[2] / "clinosim" / "config"
+_CONFIG_DIR = Path(__file__).resolve().parents[4] / "clinosim" / "config"
 _HOSPITAL_CONFIGS = ["hospital_operations.yaml", "hospital_small.yaml", "hospital_large.yaml"]
 
 # Cited ranges (minutes).

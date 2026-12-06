@@ -129,7 +129,7 @@ clinosim/config/
 
 ## テスト
 
-`tests/unit/test_hospital_config_completeness.py` が同梱の全
+`tests/unit/modules/facility/test_hospital_config_completeness.py` が同梱の全
 `hospital_*.yaml` の完全性・自己整合性を検査します。その他の YAML は
 シミュレーションを走らせる全テストで間接的に走行します:
 `hospital_*.yaml` はロード時に `validate_hospital_ops` で検査され、
