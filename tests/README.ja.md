@@ -110,6 +110,16 @@ PR の CI は unit と integration のスイートを、`scripts/ci_split_by_fil
   プロファイルには `load_patient_profile(profile_id)` を使う (ローダーは現在 `tests/regression/` に限定、
   unit からの利用は Issue #567 の後続対応待ち)。新しいローカルの `_patient()`・`_stay()`・`_record()` ヘルパーを
   追加してはならない (上記のレイアウトガードが新規追加を失敗させる)。既存の重複は後続 PR で移行する。
+- **stay / record fixture** (Issue #4591): `stay_factory` (`tests/factories/stays.py` の `build_stay`) は強制 stay
+  (`run_forced`) を実行して `CIFPatientRecord` を返す (`count > 1` ならリスト)。`record_factory`
+  (`tests/factories/records.py` の `build_record`) は最小の `CIFPatientRecord` を返す。ヘルパー名は `build_*` とし、
+  `_stay` / `_record` / `_patient` にしない (レイアウトガードがこの名前を数える)。**経路は seed を選ぶのでなく強制して
+  到達する**: 3 日目の出血・死亡・深部静脈血栓が必要なテストは、それを
+  (`complications={"gi_bleeding": 3}`、`death_day=4`、`alive_through_day=3`、`hai={...}`) で宣言し、
+  到達を示す fired-counter のパス (`expect=["..."]`) も書く。ファクトリは発火しなかったパスを名指して失敗し、
+  seed を走査しないので、乱数列を動かす後続 PR で経路が黙って消えることはない。`death_day` と
+  `alive_through_day` は `ForcedScenario` のテスト専用フィールドで、母集団実行は設定しない。分布を検証するテスト
+  でない限り既定 seed のままにする。
 - **Bundle-context**: `BundleContext` が必要な integration テストでは、`tests/integration/_sr_helpers.py` の
   共有ビルダーを使う。
 - **国/ロケール**: 既定は US (`AGENTS.md § Country / locale convention` に従う)。JP 固有の fixture は

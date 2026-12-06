@@ -111,6 +111,16 @@ class ForcedScenario(BaseModel):
     # Issue #3976: complications that fire on a stated day (the refactoring
     # corpus, tests/refactor_corpus/). Empty = the protocol's own draws only.
     force_complications: list[ForcedComplication] = []
+    # Issue #4591: test-only stay knobs, read by ``run_forced`` alone (a
+    # population run never sets them, so its output cannot depend on them).
+    # ``force_death_day``: the person dies in hospital on that hospital day
+    # (``run_forced`` hands the stay a population death date, the route of
+    # Issue #3633; the mortality draw is made as before).
+    force_death_day: int | None = Field(default=None, ge=1)
+    # ``force_alive_through_day``: the stay includes that hospital day and the
+    # patient is alive on it (no release before it, the stay ceiling past it,
+    # a mortality draw that is made but ignored up to it).
+    force_alive_through_day: int | None = Field(default=None, ge=1)
 
 
 # --- AD-66 α-min-2c: Canonical Patient Profile fixture library ---

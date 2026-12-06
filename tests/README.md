@@ -121,6 +121,16 @@ cases under `tests/integration/`.
   follow-up). Do NOT add a new local `_patient()`, `_stay()` or `_record()` helper (the
   layout guard above fails a new one); the existing duplicates will be migrated
   in follow-up PRs.
+- **Stay and record fixtures** (Issue #4591): `stay_factory` (`tests/factories/stays.py`, `build_stay`) runs a
+  forced stay (`run_forced`) and returns the `CIFPatientRecord` (a list when `count > 1`);
+  `record_factory` (`tests/factories/records.py`, `build_record`) returns a minimal `CIFPatientRecord`. Name
+  helpers `build_*`, not `_stay` / `_record` / `_patient` (the layout guard counts those names). **Reach a path
+  by forcing it, not by choosing a seed**: a test that needs a bleed on day 3, a death or a deep vein
+  thrombosis states it (`complications={"gi_bleeding": 3}`, `death_day=4`, `alive_through_day=3`, `hai={...}`)
+  and the fired-counter path that proves it (`expect=["..."]`); the factory fails naming a path that did not
+  fire and never scans seeds, so a later pull request that moves the random stream cannot silently take the
+  path away. `death_day` and `alive_through_day` are test-only fields of `ForcedScenario` that a population run
+  never sets. Keep the default seed unless the test asserts a distribution.
 - **Bundle-context**: use the shared `BundleContext` builder from
   `tests/integration/_sr_helpers.py` for integration tests that need one.
 - **Country/locale**: default is US (per `AGENTS.md § Country / locale

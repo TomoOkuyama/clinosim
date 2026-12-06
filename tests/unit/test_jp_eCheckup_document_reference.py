@@ -17,6 +17,7 @@ import pytest
 
 from clinosim.modules.output.fhir_r4.demographics.patient import resolve_patient_id
 from clinosim.modules.output.fhir_r4.encounters.encounter import resolve_encounter_id
+from tests.factories import build_record
 
 
 def _make_doc(**overrides):
@@ -64,16 +65,6 @@ def _make_ctx(record, country="JP"):
     )
 
 
-def _make_record(docs, patient_id="POP-000001"):
-    from clinosim.types.output import CIFPatientRecord
-    from clinosim.types.patient import PatientProfile
-
-    return CIFPatientRecord(
-        patient=PatientProfile(patient_id=patient_id, age=55, sex="M"),
-        documents=list(docs),
-    )
-
-
 def _make_narrative(text="健診結果:BMI 22.5、血圧 118/76、HbA1c 5.4%"):
     from clinosim.types.clinical import ClinicalDocumentNarrative
 
@@ -92,7 +83,7 @@ def test_no_emit_when_country_us():
     )
 
     doc = _make_doc(narrative=_make_narrative())
-    record = _make_record([doc])
+    record = build_record(documents=[doc])
     ctx = _make_ctx(record, country="US")
     assert _bb_document_references_checkup(ctx) == []
 
@@ -108,7 +99,7 @@ def test_no_emit_when_task_type_not_checkup():
         loinc_code="18842-5",
         narrative=_make_narrative(),
     )
-    record = _make_record([doc])
+    record = build_record(documents=[doc])
     ctx = _make_ctx(record)
     assert _bb_document_references_checkup(ctx) == []
 
@@ -121,7 +112,7 @@ def test_no_emit_when_format_type_free_text():
     )
 
     doc = _make_doc(format_type="free_text", narrative=_make_narrative())
-    record = _make_record([doc])
+    record = build_record(documents=[doc])
     ctx = _make_ctx(record)
     assert _bb_document_references_checkup(ctx) == []
 
@@ -134,7 +125,7 @@ def test_skip_when_narrative_none():
     )
 
     doc = _make_doc(narrative=None)
-    record = _make_record([doc])
+    record = build_record(documents=[doc])
     ctx = _make_ctx(record)
     assert _bb_document_references_checkup(ctx) == []
 
@@ -146,7 +137,7 @@ def test_emit_docref_with_composition_relatesto():
     )
 
     doc = _make_doc(narrative=_make_narrative())
-    record = _make_record([doc])
+    record = build_record(documents=[doc])
     ctx = _make_ctx(record)
     resources = _bb_document_references_checkup(ctx)
     assert len(resources) == 1
@@ -186,7 +177,7 @@ def test_content_attachment_contains_narrative_text():
 
     text = "健診結果:BMI 25.2、血圧 132/86、HbA1c 5.8%"
     doc = _make_doc(narrative=_make_narrative(text=text))
-    record = _make_record([doc])
+    record = build_record(documents=[doc])
     ctx = _make_ctx(record)
     r = _bb_document_references_checkup(ctx)[0]
     attach = r["content"][0]["attachment"]
@@ -211,7 +202,7 @@ def test_fallback_to_sections_join_when_text_empty():
         generated_at="2026-06-30T11:05:00",
     )
     doc = _make_doc(narrative=narrative)
-    record = _make_record([doc])
+    record = build_record(documents=[doc])
     ctx = _make_ctx(record)
     resources = _bb_document_references_checkup(ctx)
     assert len(resources) == 1
@@ -228,7 +219,7 @@ def test_custodian_set_and_masteridentifier_stable():
     )
 
     doc = _make_doc(narrative=_make_narrative())
-    record = _make_record([doc])
+    record = build_record(documents=[doc])
     r = _bb_document_references_checkup(_make_ctx(record))[0]
     assert r["custodian"] == {"reference": "Organization/hospital-main"}
     assert r["masterIdentifier"]["value"] == "drf-doc-CHK-POP-000001-001-01"

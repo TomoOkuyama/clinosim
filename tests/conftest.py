@@ -10,6 +10,9 @@ Currently exports:
   go through the FHIR builder path (which reads a CIF-shape dict directly,
   bypassing ``PatientProfile``). Currently exercised by
   ``test_fhir_patient_codes_yaml.py``.
+- ``stay_factory`` / ``record_factory`` — ``tests/factories`` builders (Issue
+  #4591): a forced stay that reaches its path by construction, and a minimal
+  ``CIFPatientRecord``.
 
 Not covered here (deliberately, per the current AGENTS.md scope):
 
@@ -181,3 +184,23 @@ def patient_dict_factory():
         return p
 
     return _make
+
+
+@pytest.fixture
+def stay_factory():
+    """Return ``tests.factories.build_stay``: a forced stay that reaches its path by
+    construction (a forced complication, hospital-acquired infection, death day or
+    alive-through day) and fails naming the fired-counter path in ``expect`` that did
+    not fire (Issue #4591). A test reaches a path by forcing it, never by choosing a seed."""
+    from tests.factories import build_stay
+
+    return build_stay
+
+
+@pytest.fixture
+def record_factory():
+    """Return ``tests.factories.build_record``: a minimal ``CIFPatientRecord`` for the
+    enricher and document tests that build one by hand (Issue #4591)."""
+    from tests.factories import build_record
+
+    return build_record
