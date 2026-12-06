@@ -12,7 +12,7 @@ from clinosim.modules.output.fhir_r4.lib.reference_data import _SEVERITY_SNOMED
 
 pytestmark = pytest.mark.unit
 
-_ROOT = Path(__file__).resolve().parents[2]
+_ROOT = Path(__file__).resolve().parents[3]
 
 
 @pytest.mark.parametrize("kind", ["route", "severity"])

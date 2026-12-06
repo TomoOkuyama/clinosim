@@ -22,7 +22,7 @@ from clinosim.locale.loader import load_code_mapping
 
 pytestmark = pytest.mark.unit
 
-_US_YAML = Path(__file__).resolve().parents[1].parent / "clinosim" / "locale" / "us" / "code_mapping_drug.yaml"
+_US_YAML = Path(__file__).resolve().parents[2].parent / "clinosim" / "locale" / "us" / "code_mapping_drug.yaml"
 
 
 def _legacy_us() -> dict[str, str]:

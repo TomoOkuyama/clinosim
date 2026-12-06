@@ -12,7 +12,7 @@ from clinosim.modules.output.fhir_r4.lib.localization import localize_drug_name_
 
 pytestmark = pytest.mark.unit
 
-_ROOT = Path(__file__).resolve().parents[2]
+_ROOT = Path(__file__).resolve().parents[3]
 
 
 def test_no_yaml_carries_drug_ja() -> None:

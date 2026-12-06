@@ -209,7 +209,7 @@ clinosim audit run -d <cohort_dir> --module hai
   — lab-lift closed-form と `derive_lab_values` の一致。
 - [`tests/unit/modules/hai/test_forced_scenario_hai.py`](../../../tests/unit/modules/hai/test_forced_scenario_hai.py)
   — `ForcedScenario.force_hai_event` 決定論的注入。
-- [`tests/unit/test_hai_codes_coverage.py`](../../../tests/unit/test_hai_codes_coverage.py)
+- [`tests/unit/codes/test_hai_codes_coverage.py`](../../../tests/unit/codes/test_hai_codes_coverage.py)
   — ICD / SNOMED coverage。
 - [`tests/integration/test_hai_susceptibility_chain.py`](../../../tests/integration/test_hai_susceptibility_chain.py)
   — PR3b-2 chain end-to-end。

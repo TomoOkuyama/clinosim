@@ -172,7 +172,7 @@ ICD-10、MEDIS、BCP-47)。system 追加ごとに必要となるもの:
 - **Runtime term resolution**。clinosim は生成時に terminology
   server にクエリしない。検証はテスト時に走る。
 - **新コードの追加**。必要言語で `display` を持たないコードの追加は
-  別のカバレッジ関心事 (`tests/unit/test_diagnosis_code_coverage.py`
+  別のカバレッジ関心事 (`tests/unit/codes/test_diagnosis_code_coverage.py`
   および兄弟)。cross-check は存在する display を検証するのみ。
 - **翻訳品質保証**。`en`-only 権威ソース (ICD-10 WHO は日本語を
   ship しない) の `ja` 翻訳は clinosim curated フィールド。翻訳品質

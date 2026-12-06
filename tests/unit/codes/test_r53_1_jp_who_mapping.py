@@ -24,7 +24,7 @@ import yaml
 pytestmark = pytest.mark.unit
 
 
-_REPO_ROOT = Path(__file__).resolve().parents[2]
+_REPO_ROOT = Path(__file__).resolve().parents[3]
 _JP_MAPPING = _REPO_ROOT / "clinosim" / "locale" / "jp" / "code_mapping_diagnosis.yaml"
 _ICD10_WHO = _REPO_ROOT / "clinosim" / "codes" / "data" / "icd-10.yaml"
 

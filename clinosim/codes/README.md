@@ -386,7 +386,7 @@ full current release from the upstream authority.
 
 **The subset must exhaustively cover "codes that can appear in the
 output."** For diagnosis codes,
-`tests/unit/test_diagnosis_code_coverage.py` guards the invariant
+`tests/unit/codes/test_diagnosis_code_coverage.py` guards the invariant
 that "every `icd_codes` entry across all diseases / encounters and
 every target of the diagnosis map resolves exactly against the code
 data". When adding a new outpatient / disease scenario, adding the

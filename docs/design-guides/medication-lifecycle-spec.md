@@ -209,7 +209,7 @@ discharge prescription (§6) ──► home medications ──► next encounter
 
 | Rule | Canonical code | Guard |
 |---|---|---|
-| JP: the YJ product code is chosen by the order's route class from the drug catalog (`codes.yj` per route class). A drug with no product for the route goes to the eCS no-code slice. | `codes/drugs.py::jp_drug_code`, `jp_drug_code_table` | `tests/unit/test_jp_drug_codes_2347.py` |
+| JP: the YJ product code is chosen by the order's route class from the drug catalog (`codes.yj` per route class). A drug with no product for the route goes to the eCS no-code slice. | `codes/drugs.py::jp_drug_code`, `jp_drug_code_table` | `tests/unit/codes/test_jp_drug_codes_2347.py` |
 | US: the RxNorm clinical drug (SCD) is chosen by drug, route class and dose (dose = 1-4 units of one strength); the ingredient code follows it. No SCD is stated when no single product fits the dose. | `codes/drugs.py::rxnorm_scd_code`, table `codes/data/rxnorm_scd.yaml` (fetched from NLM RxNav; source and fetch date in its `metadata` block; no refresh script is in the repository); applied by `fhir_r4/medications/medications.py::_apply_rxnorm_scd` | `tests/unit/codes/test_rxnorm_scd_2614.py` |
 
 ## 8. Gaps

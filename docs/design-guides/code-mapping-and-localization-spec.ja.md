@@ -196,9 +196,9 @@ occupation:
 
 疾患 YAML は、自分が持つコードを `icd_codes` (primary / variants / `by_chronic_prefix`)、`implied_chronic_codes`、`sequela_code` で参照する。薬は `drug_id` で、患者状態は value set 名で参照する。表示する文字列 (主訴、注記) はプロトコル自身の中で言語マップとして持つ。encounter condition の YAML も同じ規則に従う。
 
-encounter condition の YAML は診断を、1 つの `icd10_code` か `diagnosis_variants` のどちらか一方で与える (両方・どちらも無しは `EncounterConditionProtocol` が拒否する)。`diagnosis_variants` は受診ごとにコードが変わる condition (軽症熱傷の部位と左右、Issue #3279) の重み付きリストで、各 variant の `codes` は国スロット (`country_slot`: `us`、`jp`) ごとにその国の診断コード体系のコードを持つ。コードは他のコードと同じく検証して登録し (§8)、コードの無い国があれば loader が失敗する。受診のコードは `clinosim.simulator.emergency.ed_diagnosis_code(spec, patient, country=, encounter_id=)` が解決する: 該当する `by_chronic_prefix` があればそれ、無ければ encounter id に対する `determinism.sha_weighted_choice` で選んだ variant (受診の RNG stream から引かない。同じ受診はどの国でも同じ variant を選ぶ) のその国のコード、無ければ `icd10_code`。ガード: `tests/unit/simulator/test_minor_burn_diagnosis_3279.py`、`tests/unit/test_diagnosis_code_coverage.py` (各 variant コードがその国で登録済み)。
+encounter condition の YAML は診断を、1 つの `icd10_code` か `diagnosis_variants` のどちらか一方で与える (両方・どちらも無しは `EncounterConditionProtocol` が拒否する)。`diagnosis_variants` は受診ごとにコードが変わる condition (軽症熱傷の部位と左右、Issue #3279) の重み付きリストで、各 variant の `codes` は国スロット (`country_slot`: `us`、`jp`) ごとにその国の診断コード体系のコードを持つ。コードは他のコードと同じく検証して登録し (§8)、コードの無い国があれば loader が失敗する。受診のコードは `clinosim.simulator.emergency.ed_diagnosis_code(spec, patient, country=, encounter_id=)` が解決する: 該当する `by_chronic_prefix` があればそれ、無ければ encounter id に対する `determinism.sha_weighted_choice` で選んだ variant (受診の RNG stream から引かない。同じ受診はどの国でも同じ variant を選ぶ) のその国のコード、無ければ `icd10_code`。ガード: `tests/unit/simulator/test_minor_burn_diagnosis_3279.py`、`tests/unit/codes/test_diagnosis_code_coverage.py` (各 variant コードがその国で登録済み)。
 
-外傷の protocol は、コードを持つフィールドをさらに 3 つ持てる (Issue #3258)。いずれも `clinosim/simulator/injury_coding.py` が encounter id の SHA から解決する (入院の RNG stream から引かない)。`icd_codes.sample_variants: true` は、重み付きの `icd_codes.variants` から 1 件を入院ごとに選び、入院時・退院時のコードにする (`stay_primary_code`)。`procedure.by_diagnosis` は入院のコードが要する手術への対応で、protocol の `procedure` の上書き、`none`、またはその 2 つの `by_severity` 選択である (`surgery_for_diagnosis`)。`external_cause.<国スロット>` は副次の外因コードの重み付きリストで、`clinical_diagnosis.external_cause_code` に記録し、encounter-diagnosis Condition をもう 1 件出力する (`external_cause_code`)。リストの無い国は外因を記録しない。JP は、日本の請求実務で外因章を傷病名として記録しないため (一次情報では未確認) リストを持たない。コードは他と同じく登録し (§8)、`tests/unit/test_diagnosis_code_coverage.py` が国ごとの外因コードを検証する。
+外傷の protocol は、コードを持つフィールドをさらに 3 つ持てる (Issue #3258)。いずれも `clinosim/simulator/injury_coding.py` が encounter id の SHA から解決する (入院の RNG stream から引かない)。`icd_codes.sample_variants: true` は、重み付きの `icd_codes.variants` から 1 件を入院ごとに選び、入院時・退院時のコードにする (`stay_primary_code`)。`procedure.by_diagnosis` は入院のコードが要する手術への対応で、protocol の `procedure` の上書き、`none`、またはその 2 つの `by_severity` 選択である (`surgery_for_diagnosis`)。`external_cause.<国スロット>` は副次の外因コードの重み付きリストで、`clinical_diagnosis.external_cause_code` に記録し、encounter-diagnosis Condition をもう 1 件出力する (`external_cause_code`)。リストの無い国は外因を記録しない。JP は、日本の請求実務で外因章を傷病名として記録しないため (一次情報では未確認) リストを持たない。コードは他と同じく登録し (§8)、`tests/unit/codes/test_diagnosis_code_coverage.py` が国ごとの外因コードを検証する。
 
 lab リストの各要素 (`labs`、`add_labs`、`additional_labs`、薬剤モニタリング項目の `test`) は内部のオーダー名で、2 段階で解決する。
 
@@ -448,13 +448,13 @@ Guard: `tests/unit/output/test_encounter_type_3657.py`。`tests/unit/modules/ped
 | ルール | テスト |
 |---|---|
 | ここに書いた関数とファイルが実在し、逸脱は Issue を指す | `tests/unit/docs/test_code_mapping_spec_2342.py` |
-| URI とコードデータは `clinosim.codes` 経由のみ | `tests/unit/codes/test_codes_lint_guard_2266.py`、`tests/unit/test_system_uri_coverage.py`、`tests/unit/test_hl7_uri_registry_2349.py`、`tests/unit/test_registry_uris_2265.py` |
-| 正規 URI がプロファイルの fixedUri と一致 | `tests/unit/test_registry_uri_pin.py` |
+| URI とコードデータは `clinosim.codes` 経由のみ | `tests/unit/codes/test_codes_lint_guard_2266.py`、`tests/unit/codes/test_system_uri_coverage.py`、`tests/unit/codes/test_hl7_uri_registry_2349.py`、`tests/unit/codes/test_registry_uris_2265.py` |
+| 正規 URI がプロファイルの fixedUri と一致 | `tests/unit/codes/test_registry_uri_pin.py` |
 | レジストリの表示名が権威と一致 | `tests/unit/codes/test_display_matches_authoritative.py` |
 | 出力するコードが登録済み | `tests/unit/codes/test_emitted_diagnosis_registered_2429.py`、`tests/unit/codes/test_procedure_codes_registered_2340.py` |
 | 日本語の診断名 (文章) が分類表の記法を含まない、JP のコードが MHLW のコード | `tests/unit/codes/test_jp_prose_names_3259.py` |
 | 見つからないときにコードをそのまま返さない | `tests/unit/codes/test_no_code_echo_2416.py` |
-| 英語のみの体系の dual slot | `tests/unit/test_dual_slot_2276.py` |
+| 英語のみの体系の dual slot | `tests/unit/codes/test_dual_slot_2276.py` |
 | 選択 API とフォールバック順序が 1 つ | `tests/unit/locale/test_localized_api_2395.py` |
 | 言語を直接選ばない | `tests/unit/locale/test_no_direct_language_selection_2397.py` |
 | 言語をリテラルと比較しない (ラチェット: 残っている箇所は是正する Issue に紐づけて固定) | `tests/unit/locale/test_no_language_literal_comparison_2455.py` |

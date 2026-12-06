@@ -1136,7 +1136,7 @@ similarly, and have consumers import it.
   `locale/jp/code_mapping_diagnosis.yaml`). After addition, always run:
 
 ```bash
-pytest tests/unit/test_diagnosis_code_coverage.py
+pytest tests/unit/codes/test_diagnosis_code_coverage.py
 ```
 
 > RxNorm, YJ, CPT and K codes have their own tests under `tests/unit/codes/`:
@@ -1176,7 +1176,7 @@ Execute in order:
 6. **Code coverage:** cross-check the new / changed codes against
    an authoritative source → register in
    `codes/data/<system>.yaml` (`en` required) or `code_mapping_*`
-   → run `pytest tests/unit/test_diagnosis_code_coverage.py`.
+   → run `pytest tests/unit/codes/test_diagnosis_code_coverage.py`.
 7. **Update the README / types** (when API / data structures
    change). Confirm downstream impact via the README's dependency
    graph.

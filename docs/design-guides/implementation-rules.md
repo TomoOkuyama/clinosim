@@ -300,7 +300,7 @@ do not redefine.**
   WHO browser before registering.
 - When adding a diagnosis code, follow the "Diagnosis code
   coverage" procedure (`AGENTS.md`) and confirm
-  `pytest tests/unit/test_diagnosis_code_coverage.py` is green.
+  `pytest tests/unit/codes/test_diagnosis_code_coverage.py` is green.
 - **JP output: every display / text / name is Japanese; US output:
   zero Japanese characters.** (The known exception is
   `KNOWN_JA_ONLY_FALLBACK_SECTIONS`; do not widen it on your own.)

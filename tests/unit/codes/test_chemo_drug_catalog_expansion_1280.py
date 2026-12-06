@@ -25,7 +25,7 @@ from clinosim.codes.drugs import jp_drug_code
 from clinosim.locale.loader import load_code_mapping
 
 _MHLW = json.loads(
-    (Path(__file__).resolve().parents[2] / "clinosim/codes/authoritative/yj_mhlw_snapshot.json").read_text(
+    (Path(__file__).resolve().parents[3] / "clinosim/codes/authoritative/yj_mhlw_snapshot.json").read_text(
         encoding="utf-8"
     )
 )

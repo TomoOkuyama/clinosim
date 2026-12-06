@@ -234,7 +234,7 @@ clinosim は **ロジックをコードに、定数・変数・パラメータ�
 - `codes/data/*.yaml` は **`en` 必須**、出典は authoritative(CMS/NLM/WHO/JCCLS/MHLW)。
   **コードの捏造絶対禁止** — 新 code は NLM API / WHO browser で検証してから登録。
 - 診断コード追加時は「Diagnosis code coverage」手順(AGENTS.md)に従い
-  `pytest tests/unit/test_diagnosis_code_coverage.py` green を確認。
+  `pytest tests/unit/codes/test_diagnosis_code_coverage.py` green を確認。
 - **JP 出力は全 display/text/name が日本語、US 出力は日本語文字 0**(既知の例外 =
   `KNOWN_JA_ONLY_FALLBACK_SECTIONS`。勝手に拡げない)。緊急番号等の locale 依存表現に注意
   (実例: en テキストに「Call 119」が混入 → guard test あり)。

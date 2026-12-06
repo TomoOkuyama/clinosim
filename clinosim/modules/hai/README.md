@@ -223,7 +223,7 @@ Individual files:
   — lab-lift closed-form vs `derive_lab_values` parity.
 - [`tests/unit/modules/hai/test_forced_scenario_hai.py`](../../../tests/unit/modules/hai/test_forced_scenario_hai.py)
   — `ForcedScenario.force_hai_event` deterministic injection.
-- [`tests/unit/test_hai_codes_coverage.py`](../../../tests/unit/test_hai_codes_coverage.py)
+- [`tests/unit/codes/test_hai_codes_coverage.py`](../../../tests/unit/codes/test_hai_codes_coverage.py)
   — ICD / SNOMED coverage.
 - [`tests/integration/test_hai_susceptibility_chain.py`](../../../tests/integration/test_hai_susceptibility_chain.py)
   — PR3b-2 chain end-to-end.

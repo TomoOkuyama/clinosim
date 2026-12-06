@@ -13,7 +13,7 @@
 | 1 | `clinosim/modules/disease/reference_data/<disease_id>.yaml` の `complications:` | ブロック: `name`、`description`、`probability_per_day` と `onset_day_range` (または `parent_complication` と `probability_given_parent`)、`risk_factors`、`state_impact`、`actions`、`monitoring_labs`。キーと型は `clinosim/modules/clinical_course/complication_entry.py` の entry model | 綴りを誤ったキー (`monitoring_lab`) は読み込み時に `influenza.yaml: invalid complication blocks: ... Extra inputs are not permitted` で失敗 (`tests/unit/modules/clinical_course/test_complication_entry_model_4138.py`、`tests/unit/modules/disease/test_disease_yaml_key_coverage.py`) |
 | 2 | `clinosim/locale/shared/narrative_complications.yaml` | `influenza_respiratory_failure: {en: ..., ja: ...}`。日本語名は英語 slug ではない | 手順 1 だけ: `tests/unit/locale/test_complication_labels_3300.py::test_every_emitted_complication_has_en_and_ja[influenza_respiratory_failure]` と完全性 gate (下記) |
 | 3 | `clinosim/modules/clinical_course/reference_data/complication_diagnosis_codes.yaml` | 次のいずれか: `codes:` (token から内部診断コード)、`non_diagnosis:` (疾患を指さないイベントや治療の影響)、`pending:` (疾患に近いがコード未決定の token)。protocol が別にコード化する token は `protocol_codes:` | 手順 1 だけ: `tests/unit/modules/clinical_course/test_complication_conditions_remaining_3872.py::test_every_declared_token_is_coded_or_explicitly_classified` と gate。`tests/unit/modules/clinical_course/test_protocol_complication_codes_3907.py` が `protocol_codes` を守る |
-| 4 | 新しいコードの code files: `clinosim/codes/data/icd-10-cm.yaml`、`icd-10.yaml`、`clinosim/locale/{us,jp}/code_mapping_diagnosis.yaml` | `AGENTS.md` の「Diagnosis code coverage」参照 | `tests/unit/test_diagnosis_code_coverage.py` (例では未確認) |
+| 4 | 新しいコードの code files: `clinosim/codes/data/icd-10-cm.yaml`、`icd-10.yaml`、`clinosim/locale/{us,jp}/code_mapping_diagnosis.yaml` | `AGENTS.md` の「Diagnosis code coverage」参照 | `tests/unit/codes/test_diagnosis_code_coverage.py` (例では未確認) |
 | 5 | `clinosim/modules/clinical_course/reference_data/complication_actions.yaml` | 新しい実行アクションのときだけ。このファイルに無い `actions` 文字列は、ループが実行しない臨床メモ (ファイル冒頭がどの種類が実行されるかを述べる) | 新しい実行種類はコード: [`clinosim/modules/clinical_course/README.ja.md`](../../clinosim/modules/clinical_course/README.ja.md) の「合併症アクションの種類の追加」と `clinosim/modules/clinical_course/complication_handlers/` |
 | 6 | `tests/refactor_corpus/scenarios/<NNN>_<id>.yaml` (新規ファイル。番号はメンテナが割り当てる) | 強制 stay: `force_complications: [{name: influenza_respiratory_failure, day: 3}]` と、経路の fired counter の `expect:` | `python tests/refactor_corpus/run_corpus.py check <counters file>` |
 
@@ -32,7 +32,7 @@
 ## 確認
 
 ```bash
-pytest tests/unit/locale tests/unit/modules/clinical_course tests/unit/modules/disease tests/unit/modules/disease/test_disease_yaml_key_coverage.py tests/unit/test_diagnosis_code_coverage.py
+pytest tests/unit/locale tests/unit/modules/clinical_course tests/unit/modules/disease tests/unit/modules/disease/test_disease_yaml_key_coverage.py tests/unit/codes/test_diagnosis_code_coverage.py
 ```
 
 ## 記載すべき出典

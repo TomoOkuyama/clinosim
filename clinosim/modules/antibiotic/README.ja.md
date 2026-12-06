@@ -204,7 +204,7 @@ clinosim audit run -d <cohort_dir> --module antibiotic
 
 個別ファイル:
 
-- [`tests/unit/test_antibiotic_code_lookup.py`](../../../tests/unit/test_antibiotic_code_lookup.py)
+- [`tests/unit/codes/test_antibiotic_code_lookup.py`](../../../tests/unit/codes/test_antibiotic_code_lookup.py)
   — `ANTIBIOTIC_LOINC_LOOKUP` coverage。
 - [`tests/unit/modules/antibiotic/test_antibiotic_engine.py`](../../../tests/unit/modules/antibiotic/test_antibiotic_engine.py)
   — `build_regimens` + narrow-selection helper。

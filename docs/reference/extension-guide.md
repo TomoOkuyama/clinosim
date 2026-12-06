@@ -11,7 +11,7 @@ Measured file list, the completeness gate and the pins that move: [`docs/recipes
 3. **Register every `icd_codes` value (primary AND variants) in the code data** — US billable leaves in `clinosim/codes/data/icd-10-cm.yaml`, JP WHO codes in `clinosim/codes/data/icd-10.yaml`, with a mapping entry in `clinosim/locale/<country>/code_mapping_diagnosis.yaml` when the disease code needs folding (e.g. CM-granularity → WHO parent). Skipping this makes the FHIR Condition display fall back to approximate prefix-matched text. See `AGENTS.md` → "Diagnosis code coverage".
 4. If the disease YAML has both `target_los.japan` and `target_los.us` for a severity, add the disease's row to `clinosim/modules/clinical_course/reference_data/course_time_scale.yaml`: the bounded ratio of the Japan mean to the US mean per severity. `tests/unit/modules/clinical_course/test_course_time_scale_3931.py` fails when the table differs from that ratio (a disease with no row runs at the authored speed, scale 1.0).
 5. Check the Python disease-id sets in [`AGENTS.md`](../../AGENTS.md) → "Disease protocol YAML files": a disease that should be an emergency admission, get q1-2h vitals, continuous SpO2 or imaging needs an edit to a core file, so "data only" is true only for the other diseases.
-6. Test: `clinosim test-disease <disease_id>` and `pytest tests/unit/test_diagnosis_code_coverage.py tests/unit/modules/clinical_course/test_course_time_scale_3931.py`.
+6. Test: `clinosim test-disease <disease_id>` and `pytest tests/unit/codes/test_diagnosis_code_coverage.py tests/unit/modules/clinical_course/test_course_time_scale_3931.py`.
 
 Details: `clinosim/modules/disease/README.md`
 
@@ -20,7 +20,7 @@ Details: `clinosim/modules/disease/README.md`
 1. Create `clinosim/modules/encounter/reference_data/<condition_id>.yaml`.
 2. Include `icd10_code` and `icd10_display` (for an `emergency` condition, set `min_age` / `max_age` to bound who can present — the ED draw gates on age in the visit year).
 3. Register `icd10_code` per "Add a new disease" step 3.
-4. Test: `clinosim test-encounter <condition_id>` and `pytest tests/unit/test_diagnosis_code_coverage.py`.
+4. Test: `clinosim test-encounter <condition_id>` and `pytest tests/unit/codes/test_diagnosis_code_coverage.py`.
 
 ### Add a new country
 

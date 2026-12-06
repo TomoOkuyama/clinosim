@@ -12,7 +12,7 @@ from clinosim.codes.icd10 import condition_short_name, icd10_display, icd10_syst
 
 pytestmark = pytest.mark.unit
 
-_ROOT = Path(__file__).resolve().parents[2]
+_ROOT = Path(__file__).resolve().parents[3]
 
 
 def test_icd10_system_per_country() -> None:

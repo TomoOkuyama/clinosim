@@ -30,7 +30,7 @@ from clinosim.codes import get_system_uri, lookup
 
 pytestmark = pytest.mark.unit
 
-_DATA_DIR = Path(__file__).parent.parent.parent / "clinosim" / "codes" / "data"
+_DATA_DIR = Path(__file__).parent.parent.parent.parent / "clinosim" / "codes" / "data"
 _YJ_FILE = _DATA_DIR / "yj.yaml"
 _HOT7_FILE = _DATA_DIR / "hot7.yaml"
 

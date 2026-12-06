@@ -32,7 +32,7 @@ import yaml
 
 pytestmark = pytest.mark.unit
 
-ROOT = os.path.join(os.path.dirname(__file__), "..", "..")
+ROOT = os.path.join(os.path.dirname(__file__), "..", "..", "..")
 
 
 def _codes(rel: str) -> set[str]:

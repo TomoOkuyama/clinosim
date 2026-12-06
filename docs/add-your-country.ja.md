@@ -303,7 +303,7 @@ YAML から取ります。
 - [ ] 検査 reference range が権威ソースと一致
 - [ ] YAML から emit されるが `clinosim/codes/data/` に不在の
       新規コード追加が
-      `pytest tests/unit/test_diagnosis_code_coverage.py` を fail
+      `pytest tests/unit/codes/test_diagnosis_code_coverage.py` を fail
       させる (期待通り)。適切な `codes/data/*.yaml` に登録
       (`AGENTS.md` の「Diagnosis code coverage」節参照)。
 - [ ] `pytest tests/unit tests/modules tests/simulator` (CI が走らせる

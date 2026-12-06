@@ -187,7 +187,7 @@ def test_drug_ids_are_unique_in_yaml_source():
     """Scan the yaml source line-by-line for duplicate top-level drug
     keys. pyyaml would silently merge them during parse; this catches
     the author error before it hides a shadowed entry."""
-    path = Path(__file__).resolve().parents[2] / "clinosim" / "codes" / "data" / "drugs.yaml"
+    path = Path(__file__).resolve().parents[3] / "clinosim" / "codes" / "data" / "drugs.yaml"
     text = path.read_text(encoding="utf-8")
     # top-level drug keys are 2-space-indented under the `drugs:` block
     # and match the shape `  <snake_case>:` (no further indentation).

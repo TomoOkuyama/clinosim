@@ -665,7 +665,7 @@ system = system_key_for("procedure", country)  # JP → "k-codes", 他 → "cpt"
 - **emittable な診断コードは全て登録:** disease の `icd_codes` (primary + variants)、encounter の `icd10_code`、`builtin_differentials.yaml` の `differentials[*].icd` + `diagnosis_progression`、および慢性疾患コード全般 (locale の `chronic_prevalence` / `comorbidity_correlations`、longitudinal onset event の `emits_icd`、disease の `sequela_code` / `implied_chronic_codes`、unknown condition / HAI のルール表)。US billable は `icd-10-cm.yaml`、非 billable は `locale/us/code_mapping_diagnosis.yaml` で billable leaf へ。JP は WHO 3-4 桁を `icd-10.yaml` に (CM 粒度は `locale/jp/code_mapping_diagnosis.yaml` で WHO 親へ畳む)。追加後は必ず:
 
 ```bash
-pytest tests/unit/test_diagnosis_code_coverage.py
+pytest tests/unit/codes/test_diagnosis_code_coverage.py
 ```
 
 > RxNorm・YJ・CPT・K コードには `tests/unit/codes/` に専用のテストがあります: `test_rxnorm_codes_name_their_drug.py` (出荷する全 RxCUI が有効で、その薬剤名を指すことを RxNav snapshot で検査)、`test_jp_yj_codes_3013.py` と `test_jp_yj_class_codes_name_their_drug.py` (YJ コードを MHLW 薬価基準収載品目リストと YJ master snapshot で検査)、`test_procedure_codes_registered_2340.py` (emit される全 CPT / K コードが登録済みであること)。drug / procedure コードを追加したら `pytest tests/unit/codes` を実行してください。CVX ワクチンコードにはこのような coverage test がありません: mapping → `codes/data/cvx.yaml` の存在を手動で確認してください。
@@ -683,7 +683,7 @@ pytest tests/unit/test_diagnosis_code_coverage.py
 3. **データ駆動なら `reference_data/*.yaml` + Pydantic 検証** (`model_validate`)。bare `except` 禁止。
 4. **決定論 sub-seed** を式どおりに導出 (per-entity key を混ぜる)。`random.random()` / global state 禁止。
 5. **適切な registry で登録:** FHIR → `register_bundle_builder`、出力形式 → `register_output_adapter`、post-pass → `register_enricher`。core dispatch / `_build_bundle` / `run_beta` / CLI `--format` を編集しない。
-6. **コード coverage:** 新規/変更コードを権威出典で照合 → `codes/data/<system>.yaml` (`en` 必須) または `code_mapping_*` に登録 → `pytest tests/unit/test_diagnosis_code_coverage.py`。
+6. **コード coverage:** 新規/変更コードを権威出典で照合 → `codes/data/<system>.yaml` (`en` 必須) または `code_mapping_*` に登録 → `pytest tests/unit/codes/test_diagnosis_code_coverage.py`。
 7. **README / types を更新** (API・データ構造が変わったら)。`README.md` の依存グラフで downstream 影響を確認。
 8. **`pytest -x -q`** (unit 必須、commit 前)。出力に影響しうるなら `pytest -m e2e` で golden を確認。
 9. **生成された CIF + FHIR を臨床的整合性で監査** (lab/vital が physiology と整合、診断コードが正しく解決、JP 出力に英語が混入しないか、URI/reference 整合)。

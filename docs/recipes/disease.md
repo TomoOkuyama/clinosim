@@ -47,7 +47,7 @@ Read each: a pin that moves is a statement to review, not a number to bump.
 ## Check
 
 ```bash
-pytest tests/unit/modules/disease tests/unit/test_diagnosis_code_coverage.py tests/unit/modules/clinical_course/test_course_time_scale_3931.py tests/unit/modules/clinical_course tests/unit/locale
+pytest tests/unit/modules/disease tests/unit/codes/test_diagnosis_code_coverage.py tests/unit/modules/clinical_course/test_course_time_scale_3931.py tests/unit/modules/clinical_course tests/unit/locale
 ```
 
 ## Sources the entry must cite

@@ -52,7 +52,7 @@ _THO_DISPLAYS = {
     },
 }
 
-_CODES_DATA = Path(__file__).resolve().parents[2] / "clinosim" / "codes" / "data"
+_CODES_DATA = Path(__file__).resolve().parents[3] / "clinosim" / "codes" / "data"
 
 
 @pytest.mark.parametrize(

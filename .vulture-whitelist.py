@@ -783,7 +783,7 @@ _.model_post_init  # modules/longitudinal/patterns/event.py::RateModifierWhen �
 
 # META #1792 Phase 1a — drug identity catalog public API. The loader
 # functions and the DrugIdentity.display_for helper are called from
-# tests under tests/unit/test_drugs_catalog_1792.py and will be called
+# tests under tests/unit/codes/test_drugs_catalog_1792.py and will be called
 # from downstream migration PRs (chronic_medications yaml, drug_substitution
 # yaml, disease yaml discharge_oral). Vulture only scans clinosim/, so
 # the test-only consumers are invisible to it; the migration PRs will
@@ -861,7 +861,7 @@ _.up_to_kg  # order/pediatric_dose.py _HollidaySegarBand field (validated yaml k
 _.ml_per_kg_per_h  # order/pediatric_dose.py _HollidaySegarBand field (validated yaml key, read by key, Issue #3004)
 _.has_microbiology  # observation/microbiology.py public API (README), used by tests after Issue #2640
 _.collected_datetime  # types/microbiology.py MicrobiologyResult (read by key in fhir_r4/labs/microbiology.py)
-_.rxnorm_scd_codes  # codes/drugs.py — used by tests/unit/test_drugs_catalog_phase_4_coverage_1792b.py (Issue #2614)
+_.rxnorm_scd_codes  # codes/drugs.py — used by tests/unit/codes/test_drugs_catalog_phase_4_coverage_1792b.py (Issue #2614)
 _.age_bands  # code_status/engine.py _CodeStatusConfig / care_level _CareLevelConfig model fields (Issue #2760)
 _.placement_criteria  # device/engine.py _Device model field (Issue #2760)
 _.home_for_conditions  # device/engine.py _Device model field, read by key in place_home_devices (Issue #3837)
@@ -1074,7 +1074,7 @@ _.jaundice  # document/reference_data_loaders.py NeonatalExam (Pydantic field; r
 _.birth_weight_bands  # document/reference_data_loaders.py NeonatalExam (Pydantic field; read from the YAML dict in assessment_and_plan.newborn_impression, Issue #3565)
 _.exclude_conditions  # document DischargeInstructionGate field (validated yaml key, read by key, Issue #3254)
 _.chronic_condition_stages  # observation _MorseForgetsLimitations field (validated yaml key, read by key, Issue #3307)
-PROCEDURE_PARTIALLY_SUCCESSFUL  # codes/snomed_concepts.py named concept guarded against bare literals by tests/unit/test_code_references_2290.py (no reader after Issue #3257)
+PROCEDURE_PARTIALLY_SUCCESSFUL  # codes/snomed_concepts.py named concept guarded against bare literals by tests/unit/codes/test_code_references_2290.py (no reader after Issue #3257)
 _.goal  # document _NursingCareDetail field (validated yaml key, read by key in _narrative_utils.nursing_care_plan_detail, Issue #3267)
 _.care  # document _NursingCareDetail field (validated yaml key, read by key, Issue #3267)
 _.education  # document _NursingCareDetail field (validated yaml key, read by key, Issue #3267)

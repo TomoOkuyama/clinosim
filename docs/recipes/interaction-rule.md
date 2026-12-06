@@ -41,7 +41,7 @@ A natural substitute for a skipped drug is a `substitution_hint` of the rule; a 
 ## Check
 
 ```bash
-pytest tests/unit/drug_safety tests/modules/drug_safety tests/unit/modules/drug_safety tests/unit/modules/test_drug_safety_yaml_models.py tests/unit/test_drug_classes_catalog_2298.py
+pytest tests/unit/drug_safety tests/modules/drug_safety tests/unit/modules/drug_safety tests/unit/modules/test_drug_safety_yaml_models.py tests/unit/codes/test_drug_classes_catalog_2298.py
 python scripts/verify_medical_stats.py <cohort_dir> US   # and JP, on a p=1000 cohort of your branch
 ```
 
