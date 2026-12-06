@@ -135,6 +135,14 @@ lactate_hold:
   hold_at_or_above_mmol_l: 4.0
   hold_drugs: [metformin]
   reason: "Lactate at or above the threshold: metformin held (lactic acidosis risk)"
+  # Issue #4434: a metformin held for the lactate at discharge is a held
+  # medication too (reason `lactate`) and restarts by the rule below. No visit
+  # of the simulator measures a lactate, so the restart cannot read one: it
+  # reads the visit's creatinine as the AKI hold does (`renal_recovered`, the
+  # `resume` block below, with the discharge's renal rules still applying).
+  # This is a clinosim modelling choice; no source read in this work gives a
+  # criterion for restarting metformin after a raised lactate.
+  resume_when: renal_recovered
 # The restart of a home medication the AKI course held at discharge (Issue
 # #4350). The write-back of the stay records such a drug as a held medication
 # (reason `aki`) with a baseline creatinine (Issue #4433): the patient's usual

@@ -19,8 +19,10 @@ from clinosim.locale.loader import hold_reason_change
 from clinosim.locale.localized import localized_field
 from clinosim.modules._shared import (
     COMPLICATION_ANTICOAGULATION_WITHHELD_RULE,
+    DISCHARGE_AKI_HOLD_RULE,
     DISCHARGE_BLEED_WITHHOLD_RULE,
     DISCHARGE_HOME_ANTICOAGULANT_KEPT_RULE,
+    DISCHARGE_LACTATE_HOLD_RULE,
     DISCHARGE_RENAL_WITHHOLD_RULE,
 )
 from clinosim.modules.document.narrative._as_of import recorded_by
@@ -55,12 +57,15 @@ _DISCHARGE_HOLD_RULE = "discharge-medication-hold"
 # (stated by the discharge summary's hospital course, not by the progress notes).
 # Issue #4284: and the planned agent left off for the one the patient takes.
 # Issue #4294: and an antithrombotic a bleed held, not restarted at discharge.
+# Issue #4434: and the drugs held for acute kidney injury or a high lactate.
 _DISCHARGE_RULES = frozenset(
     {
         _DISCHARGE_HOLD_RULE,
         DISCHARGE_RENAL_WITHHOLD_RULE,
         DISCHARGE_HOME_ANTICOAGULANT_KEPT_RULE,
         DISCHARGE_BLEED_WITHHOLD_RULE,
+        DISCHARGE_AKI_HOLD_RULE,
+        DISCHARGE_LACTATE_HOLD_RULE,
     }
 )
 # Issue #3458: only a rule of ``contraindicated`` severity is a contraindication;

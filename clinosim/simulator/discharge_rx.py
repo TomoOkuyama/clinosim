@@ -238,14 +238,19 @@ def _record_hold(state: _DischargeDraft, **kwargs: Any) -> None:
 def _aki_hold(state: _DischargeDraft, drug_name: str, drug_name_ja: str) -> bool:
     """Issue #3281: True (and logged) when the final creatinine still
     meets the AKI definition and ``drug_name`` is nephrotoxic or renally
-    cleared (``aki_response.yaml``); it continues once AKI has resolved."""
+    cleared (``aki_response.yaml``); it continues once AKI has resolved.
+    Issue #4434: the hold is logged under its own rule id
+    (``DISCHARGE_AKI_HOLD_RULE`` or, for metformin held for a high lactate,
+    ``DISCHARGE_LACTATE_HOLD_RULE``), which the write-back reads to keep the drug
+    as a held medication, not the display text of the reason."""
     from clinosim.locale.loader import hold_reason_display
+    from clinosim.modules._shared import DISCHARGE_AKI_HOLD_RULE, DISCHARGE_LACTATE_HOLD_RULE
     from clinosim.modules.renal.aki_response import aki_response_rules, holds_for_aki, holds_for_lactate
 
     if state.lactate_high and holds_for_lactate(drug_name):
-        reason = aki_response_rules().lactate_hold.reason
+        reason, rule_id = aki_response_rules().lactate_hold.reason, DISCHARGE_LACTATE_HOLD_RULE
     elif state.aki_active and holds_for_aki(drug_name):
-        reason = aki_response_rules().reason
+        reason, rule_id = aki_response_rules().reason, DISCHARGE_AKI_HOLD_RULE
     else:
         decision_log.decision(
             "discharge.hold.aki",
@@ -273,6 +278,7 @@ def _aki_hold(state: _DischargeDraft, drug_name: str, drug_name_ja: str) -> bool
         hold_reason=hold_reason_display(reason, "en"),
         hold_reason_ja=hold_reason_display(reason, "ja"),
         taken=state.taken,
+        rule_id=rule_id,
     )
     return True
 

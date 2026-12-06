@@ -1,0 +1,23 @@
+# A home metformin the discharge held for a high lactate, followed past the
+# discharge (Issue #4434): a patient with type 2 diabetes admitted for a severe
+# bacterial pneumonia whose final lactate is at or above the metformin hold
+# threshold. The discharge holds the metformin and the write-back keeps it as a
+# held medication of reason `lactate`; the post-discharge visit, a recheck of
+# the creatinine, restarts it by the rule of `lactate_hold.resume_when`
+# (aki_response.yaml). Scenario 1086 is the Japanese stay.
+id: us_lactate_home_metformin_held_and_restarted
+kind: stay_followup
+countries: [US]
+disease: bacterial_pneumonia
+severity: severe
+archetype: smooth_recovery
+patient: {age: 68, sex: F, chronic_conditions: [E11.9]}
+followup_condition: E11.9
+post_discharge_days: 28
+followup_every_days: 60
+until: "2025-05-31"
+expect:
+  all:
+    - discharge.hold.aki
+    - held_medication.recorded.lactate
+    - held_medication.resumed.renal_recovered

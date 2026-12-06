@@ -41,6 +41,7 @@ from clinosim.types.patient import (
     BASELINE_CREATININE_STAY_MINIMUM,
     BASELINE_CREATININE_USUAL,
     BLEED_HOLD_REASON,
+    LACTATE_HOLD_REASON,
     RENAL_HOLD_REASON,
     RESUME_WHEN_RENAL_RECOVERED,
     HeldMedication,
@@ -238,7 +239,9 @@ def _note_held_medications(person: Any, record: CIFPatientRecord, disease_id: st
     #4337, ``_bleed_withheld_home_medications``), and one the discharge held
     because the final creatinine still met the acute kidney injury definition
     with the reason ``AKI_HOLD_REASON`` (Issue #4350,
-    ``_aki_held_home_medications``). A hold of this stay whose restart rule
+    ``_aki_held_home_medications``), or because the final lactate was high
+    with ``LACTATE_HOLD_REASON`` (Issue #4434, ``_lactate_held_home_medications``).
+    A hold of this stay whose restart rule
     reads the renal recovery carries the patient's usual creatinine, or the
     stay's lowest creatinine without a physiological profile
     (``_note_baseline_creatinine``, Issue #4433). Draws nothing."""
@@ -279,6 +282,7 @@ def _note_held_medications(person: Any, record: CIFPatientRecord, disease_id: st
         (RENAL_HOLD_REASON, "held_medication.recorded.renal", _renal_withheld_home_medications(record, prescribed)),
         (BLEED_HOLD_REASON, "held_medication.recorded.bleed", _bleed_withheld_home_medications(record, prescribed)),
         (AKI_HOLD_REASON, "held_medication.recorded.aki", _aki_held_home_medications(record, prescribed)),
+        (LACTATE_HOLD_REASON, "held_medication.recorded.lactate", _lactate_held_home_medications(record, prescribed)),
     ):
         for med, entry in withheld:
             if drug_key(med.drug_name) in open_keys:
@@ -401,15 +405,28 @@ def _renal_withheld_home_medications(record: CIFPatientRecord, prescribed: list[
 def _aki_held_home_medications(record: CIFPatientRecord, prescribed: list[str]) -> list[tuple[Any, Any]]:
     """Issue #4350: the home medications at admission that the stay's
     discharge prescription held because the final creatinine still met the
-    acute kidney injury definition (``discharge_rx._aki_hold``, logged with the
-    AKI course's reason of ``renal/reference_data/aki_response.yaml``), and not
-    on the prescription; each with its logged hold, as
+    acute kidney injury definition (``discharge_rx._aki_hold``, logged under
+    ``DISCHARGE_AKI_HOLD_RULE``; Issue #4434), and not on the prescription; each with its logged hold, as
     :func:`_renal_withheld_home_medications` returns them."""
-    from clinosim.locale.loader import hold_reason_display
-    from clinosim.modules.renal.aki_response import aki_response_rules
+    from clinosim.modules._shared import DISCHARGE_AKI_HOLD_RULE
 
-    aki_reason = hold_reason_display(aki_response_rules().reason, "en")
-    return _logged_home_medication_holds(record, prescribed, lambda entry: entry.active_conflict == aki_reason)
+    return _logged_home_medication_holds(
+        record, prescribed, lambda entry: entry.verdict.rule_id == DISCHARGE_AKI_HOLD_RULE
+    )
+
+
+def _lactate_held_home_medications(record: CIFPatientRecord, prescribed: list[str]) -> list[tuple[Any, Any]]:
+    """Issue #4434: the home medications at admission that the stay's discharge
+    prescription held because the final lactate was at or above the hold
+    threshold (``discharge_rx._aki_hold``, logged under
+    ``DISCHARGE_LACTATE_HOLD_RULE``; metformin), and not on the prescription;
+    each with its logged hold, as :func:`_aki_held_home_medications` returns
+    them."""
+    from clinosim.modules._shared import DISCHARGE_LACTATE_HOLD_RULE
+
+    return _logged_home_medication_holds(
+        record, prescribed, lambda entry: entry.verdict.rule_id == DISCHARGE_LACTATE_HOLD_RULE
+    )
 
 
 def _deactivate_to_layer1(

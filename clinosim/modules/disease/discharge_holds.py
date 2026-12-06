@@ -95,11 +95,13 @@ def resume_rule(hold: Any) -> HoldResumeSpec | None:
     the protocol's discharge hold of its drug (:func:`hold_resume_rule`); for
     a hold of the acute kidney injury course (``AKI_HOLD_REASON``, Issue
     #4350) the ``resume`` block of ``renal/reference_data/aki_response.yaml``
-    for its drug (``renal.aki_response.aki_hold_resume_when``); ``None``
-    otherwise (a renal hold is re-evaluated by the discharge's renal rules)."""
+    for its drug (``renal.aki_response.aki_hold_resume_when``); for a hold of
+    the lactate (``LACTATE_HOLD_REASON``, Issue #4434) the ``resume_when`` of
+    ``lactate_hold`` in the same file; ``None`` otherwise (a renal hold is
+    re-evaluated by the discharge's renal rules)."""
     from clinosim.modules.disease import known_disease_ids
     from clinosim.modules.disease.protocol import load_disease_protocol
-    from clinosim.types.patient import AKI_HOLD_REASON
+    from clinosim.types.patient import AKI_HOLD_REASON, LACTATE_HOLD_REASON
 
     reason = str(_o(hold, "reason", "") or "")
     drug = str(_o(_o(hold, "medication", None), "drug_name", "") or "")
@@ -107,6 +109,10 @@ def resume_rule(hold: Any) -> HoldResumeSpec | None:
         from clinosim.modules.renal.aki_response import aki_hold_resume_when
 
         return HoldResumeSpec(when=aki_hold_resume_when(drug)) if drug else None
+    if reason == LACTATE_HOLD_REASON:
+        from clinosim.modules.renal.aki_response import lactate_hold_resume_when
+
+        return HoldResumeSpec(when=lactate_hold_resume_when())
     if reason not in known_disease_ids():
         return None
     return hold_resume_rule(load_disease_protocol(reason), drug)
