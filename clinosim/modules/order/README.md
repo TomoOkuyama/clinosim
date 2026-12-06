@@ -116,9 +116,9 @@ existing `chronic_medications.yaml` home-medication path — those
 ARE daily home meds, not cycle drugs. The MRs / MARs carry
 `intent="order"` / `status="completed"` on the day the
 administration happens. A drug given in parts is one entry per part:
-FOLFOX's fluorouracil is the bolus and the 46-hour infusion, a one-time order
-from the pump connection at the visit until 46 hours later, charted at its
-start and stated in FHIR as a 46-hour `effectivePeriod`; BCG is one vial of
+FOLFOX's fluorouracil is the bolus and the 22-hour infusion, a one-time order
+from the pump connection at the visit until 22 hours later, charted at its
+start and stated in FHIR as a 22-hour `effectivePeriod` (Issue #4439); BCG is one vial of
 the product coded in the country (Issue #4348). The drugs are given in the
 regimen's order and times (`starts` of a `cycle_orders` entry; FOLFOX:
 oxaliplatin and leucovorin together over 120 minutes, then the fluorouracil

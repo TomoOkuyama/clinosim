@@ -589,7 +589,7 @@ def _as_datetime(value: Any) -> datetime | None:
 def apply_timed_infusion(dosage: dict[str, Any], order: dict | None) -> None:
     """State the run of a one-time infusion its order times (Issue #4348): a
     single-dose order with ``administer_from`` and ``administer_until`` (FOLFOX's
-    46-hour fluorouracil) runs for that time, so ``timing.repeat.duration`` is
+    22-hour fluorouracil) runs for that time, so ``timing.repeat.duration`` is
     that length in hours, replacing the catalog's default infusion time. The
     MedicationAdministration turns it into its ``effectivePeriod``. No-op for
     any other order."""

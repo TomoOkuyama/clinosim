@@ -1755,7 +1755,7 @@ def _build_ma_dosage_block(
         drug_id=str(mar.get("drug_id") or _po_iv.get("drug_id") or ""),
         frequency=str(_po_iv.get("frequency") or ""),
     )
-    # Issue #4348: an infusion its order times (46-hour fluorouracil) runs for
+    # Issue #4348: an infusion its order times (22-hour fluorouracil) runs for
     # that time; ``_apply_iv_timing_to_ma`` makes it the effectivePeriod.
     from clinosim.modules.output.fhir_r4.lib.dosage import apply_timed_infusion
 

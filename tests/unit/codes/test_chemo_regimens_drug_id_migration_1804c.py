@@ -85,7 +85,7 @@ def test_folfox_regimen_resolves_three_drugs_via_catalog() -> None:
     """FOLFOX cycle_orders now carry drug_id; resolving via the
     catalog returns the full Oxaliplatin / Leucovorin / Fluorouracil
     trio with EN+JA displays — no yaml-side strings consulted. Fluorouracil
-    is two entries, the bolus and the 46-hour infusion (Issue #4348)."""
+    is two entries, the bolus and the 22-hour infusion (Issue #4348)."""
     regimens = load_chemo_regimens().get("regimens") or {}
     folfox = regimens.get("FOLFOX") or {}
     orders = folfox.get("cycle_orders") or []

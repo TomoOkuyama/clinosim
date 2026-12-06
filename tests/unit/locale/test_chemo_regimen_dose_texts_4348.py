@@ -47,4 +47,4 @@ def test_a_cycle_dose_text_states_one_amount(regimen: str, dose: str) -> None:
 def test_a_timed_infusion_states_its_hours() -> None:
     folfox = load_chemo_regimens()["regimens"]["FOLFOX"]["cycle_orders"]
     fluorouracil = [e for e in folfox if e.get("drug_id") == "fluorouracil"]
-    assert [e.get("infusion_hours") for e in fluorouracil] == [None, 46]
+    assert [e.get("infusion_hours") for e in fluorouracil] == [None, 22]

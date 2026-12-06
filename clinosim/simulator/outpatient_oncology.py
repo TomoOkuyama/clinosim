@@ -60,7 +60,7 @@ def _calvert_amount(
 
 def _timed_infusion(order: Order, start: datetime, hours: float) -> None:
     """Make ``order`` one infusion that runs ``hours`` from ``start`` (Issue
-    #4348, FOLFOX's 46-hour fluorouracil through an ambulatory pump): a one-time
+    #4348, FOLFOX's 22-hour fluorouracil through an ambulatory pump): a one-time
     order given from ``start`` until ``start + hours``, when it ends. The pump
     is connected during the visit, so the administration is charted at its
     start, within the visit; the infusion runs on after the visit ends. Draws
@@ -84,7 +84,7 @@ class _DosingSchedule:
     ``after_previous`` when every earlier drug has run; any other starts 5
     minutes per entry after dosing begins. A drug runs for the IV infusion
     time its administration is charted with (``iv_administration_minutes``);
-    an infusion its order times (the 46-hour fluorouracil pump) runs on at home
+    an infusion its order times (the 22-hour fluorouracil pump) runs on at home
     and is in the clinic only at its start. Draws no randomness."""
 
     dosing_start: datetime
