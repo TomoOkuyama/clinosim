@@ -210,6 +210,11 @@ AKI_HOLD_REASON = "aki"
 ResumeWhen = Literal["renal_recovered", "never"]
 RESUME_WHEN_RENAL_RECOVERED: ResumeWhen = "renal_recovered"
 RESUME_WHEN_NEVER: ResumeWhen = "never"
+# ``HeldMedication.reason`` of a home medication (metformin) the discharge
+# prescription held because the stay's final lactate was at or above the hold
+# threshold (``lactate_hold`` of ``renal/reference_data/aki_response.yaml``;
+# Issue #4434).
+LACTATE_HOLD_REASON = "lactate"
 # ``HeldMedication.baseline_creatinine_source``: which creatinine a hold whose
 # rule is ``RESUME_WHEN_RENAL_RECOVERED`` carries as its baseline (Issue
 # #4433): the patient's usual creatinine (``physiology.engine.baseline_creatinine``)
@@ -221,8 +226,10 @@ BASELINE_CREATININE_STAY_MINIMUM = "stay_minimum"
 # (Issue #4337); no rule restarts it, a follow-up decides.
 BLEED_HOLD_REASON = "bleed"
 # The reasons whose hold is stated by its logged reason text (``reason_text``),
-# not by a disease protocol (Issues #4331, #4337, #4350).
-LOGGED_REASON_HOLD_REASONS: frozenset[str] = frozenset({RENAL_HOLD_REASON, BLEED_HOLD_REASON, AKI_HOLD_REASON})
+# not by a disease protocol (Issues #4331, #4337, #4350, #4434).
+LOGGED_REASON_HOLD_REASONS: frozenset[str] = frozenset(
+    {RENAL_HOLD_REASON, BLEED_HOLD_REASON, AKI_HOLD_REASON, LACTATE_HOLD_REASON}
+)
 
 
 @dataclass

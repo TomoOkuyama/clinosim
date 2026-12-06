@@ -41,6 +41,10 @@ class LactateHoldRules(BaseModel):
     hold_at_or_above_mmol_l: float = Field(gt=0)
     hold_drugs: tuple[str, ...] = Field(min_length=1)
     reason: str = Field(min_length=1)
+    # Issue #4434: the restart rule of a drug held at discharge for the lactate
+    # (a held medication of reason ``LACTATE_HOLD_REASON``), in the vocabulary
+    # of a protocol hold's ``resume``.
+    resume_when: ResumeWhen
 
     @field_validator("hold_drugs")
     @classmethod
@@ -157,6 +161,13 @@ def aki_hold_resume_when(drug: str) -> ResumeWhen:
     if set(drug_classes(drug)) & set(resume.stopped_classes):
         return RESUME_WHEN_NEVER
     return resume.when
+
+
+def lactate_hold_resume_when() -> ResumeWhen:
+    """The restart rule (``types.patient.ResumeWhen``) of a home medication the
+    discharge held for a high lactate (Issue #4434): ``resume_when`` of the
+    ``lactate_hold`` block."""
+    return aki_response_rules().lactate_hold.resume_when
 
 
 def stay_baseline_creatinine(results: Iterable[OrderResult]) -> float | None:

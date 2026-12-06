@@ -60,6 +60,16 @@ DISCHARGE_HOME_ANTICOAGULANT_KEPT_RULE: str = "discharge-home-anticoagulant-kept
 # (``discharge_rx``), read by the discharge summary's hospital course and the
 # discharge instructions.
 DISCHARGE_BLEED_WITHHOLD_RULE: str = "discharge-bleed-withhold"
+# ``VerdictRule.rule_id`` of the discharge hold that records a home drug the
+# discharge prescription leaves off because the stay's final creatinine still met
+# the acute kidney injury definition (Issues #3281, #4350, #4434), and the one
+# for metformin while the final lactate is at or above the hold threshold
+# (Issues #3539, #4434): written by the simulator (``discharge_rx._aki_hold``),
+# read by the write-back that keeps the drug as a held medication
+# (``simulator.helpers._note_held_medications``) and by the progress notes (a
+# discharge decision, not a hold in the stay).
+DISCHARGE_AKI_HOLD_RULE: str = "discharge-aki-hold"
+DISCHARGE_LACTATE_HOLD_RULE: str = "discharge-lactate-hold"
 
 # ``Order.order_set`` values (Issue #3242), shared by the writer (order
 # engine) and the readers (the ED note): the order set an admission order was

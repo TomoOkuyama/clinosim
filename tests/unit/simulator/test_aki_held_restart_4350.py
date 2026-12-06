@@ -21,6 +21,7 @@ import numpy as np
 import pytest
 
 from clinosim.locale.loader import hold_reason_display
+from clinosim.modules._shared import DISCHARGE_AKI_HOLD_RULE
 from clinosim.modules.physiology.engine import baseline_creatinine
 from clinosim.modules.renal.aki_response import aki_response_rules
 from clinosim.simulator.discharge_rx import _log_discharge_hold
@@ -85,6 +86,7 @@ def _write_back(
             hold_reason=hold_reason_display(reason, "en"),
             hold_reason_ja=hold_reason_display(reason, "ja"),
             timestamp=DISCHARGE,
+            rule_id=DISCHARGE_AKI_HOLD_RULE,
         )
     record = CIFPatientRecord(
         patient=patient,
