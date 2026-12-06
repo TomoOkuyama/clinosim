@@ -177,7 +177,7 @@ Check (全て MAJOR): `us_core_patient_identifier_present`、
    `Outcome.PASS` / `WARN` / `FAIL` / `NA` と `Severity` を持つ
    `EvalCheck` を返す。
 3. 軸の `run()` 戻り値リストに append。
-4. [`tests/unit/test_eval_axes.py`](https://github.com/TomoOkuyama/clinosim/blob/master/tests/unit/test_eval_axes.py)
+4. [`tests/unit/eval/test_eval_axes.py`](https://github.com/TomoOkuyama/clinosim/blob/master/tests/unit/eval/test_eval_axes.py)
    に FAIL outcome を発火する最小ミニコホートを組む単体テストを追加。
 5. check が新しい臨床閾値を消費するなら、このページにソースを引用。
 6. `CHANGELOG.md` を更新。

@@ -189,7 +189,7 @@ To add a check:
 1. Open the relevant file under `clinosim/eval/axes/`.
 2. Add a `_check_<name>(cohort, country) -> EvalCheck` helper.
 3. Append it to the axis's `run()` return list.
-4. Add a unit test in `tests/unit/test_eval_axes.py` that crafts a
+4. Add a unit test in `tests/unit/eval/test_eval_axes.py` that crafts a
    minimal mini-cohort triggering the FAIL outcome.
 5. Update `docs/eval.md` and `CHANGELOG.md`.
 
