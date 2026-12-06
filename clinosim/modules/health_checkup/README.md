@@ -195,13 +195,13 @@ pytest tests/unit -k "health_checkup or checkup" -q
 
 Individual files:
 
-- [`tests/unit/test_health_checkup_enricher.py`](../../../tests/unit/test_health_checkup_enricher.py)
+- [`tests/unit/modules/health_checkup/test_health_checkup_enricher.py`](../../../tests/unit/modules/health_checkup/test_health_checkup_enricher.py)
   — enricher gating (opt-in, JP-only, age ≥ 40), subset selection
   determinism, five-measurement emission, snapshot-anchored date.
-- [`tests/unit/test_health_checkup_personalization.py`](../../../tests/unit/test_health_checkup_personalization.py)
+- [`tests/unit/modules/health_checkup/test_health_checkup_personalization.py`](../../../tests/unit/modules/health_checkup/test_health_checkup_personalization.py)
   — per-patient value derivation (DM/non-DM branching, dyslipidemia
   lift, statin reduction).
-- [`tests/unit/test_checkup_ldl_lipid_state_2941.py`](../../../tests/unit/test_checkup_ldl_lipid_state_2941.py)
+- [`tests/unit/modules/health_checkup/test_checkup_ldl_lipid_state_2941.py`](../../../tests/unit/modules/health_checkup/test_checkup_ldl_lipid_state_2941.py)
   — the checkup LDL equals the encounter LDL of the same lipid state.
 - [`tests/unit/test_checkup_renderer_personalization.py`](../../../tests/unit/test_checkup_renderer_personalization.py)
   — narrative-side rendering integration point.

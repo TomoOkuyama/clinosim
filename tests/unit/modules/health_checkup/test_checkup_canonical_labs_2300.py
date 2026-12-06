@@ -13,7 +13,7 @@ from clinosim.modules.observation.engine import LAB_UNITS
 
 pytestmark = pytest.mark.unit
 
-_ROOT = Path(__file__).resolve().parents[2] / "clinosim"
+_ROOT = Path(__file__).resolve().parents[4] / "clinosim"
 
 
 def test_items_are_canonical_lab_names() -> None:
