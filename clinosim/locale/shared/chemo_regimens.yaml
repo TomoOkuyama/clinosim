@@ -50,25 +50,30 @@ regimens:
     course_cycles: 12                    # ~6 months adjuvant
     contains_drug_classes: [antineoplastic.fluoropyrimidine, chemo.platinum]  # catalog classes (Issue #2388)
     cycle_orders:
-      # Oxaliplatin and leucovorin over 120 minutes at the same time in separate
-      # bags, then the fluorouracil bolus, then the infusion (Issue #4397). US
-      # oxaliplatin label (Meitheal, openFDA set id
-      # 11377169-7986-45b1-8298-6f0533efa3c3), 2: "Administer oxaliplatin
-      # injection 85 mg/m 2 as an intravenous infusion over 120 minutes and
-      # leucovorin 200 mg/m 2 as an intravenous infusion over 120 minutes at the
-      # same time in separate bags, followed by fluorouracil 400 mg/m 2 as
-      # intravenous bolus over 2-4 minutes, followed by fluorouracil ...".
+      # The regimen of the US oxaliplatin label, Day 1 (Issue #4439; sequencing
+      # Issue #4397). US label (Meitheal, openFDA set id
+      # 11377169-7986-45b1-8298-6f0533efa3c3, effective 2024-10-03), 2.1: "Day 1
+      # Administer oxaliplatin injection 85 mg/m 2 as an intravenous infusion over
+      # 120 minutes and leucovorin 200 mg/m 2 as an intravenous infusion over 120
+      # minutes at the same time in separate bags, followed by fluorouracil 400
+      # mg/m 2 as intravenous bolus over 2-4 minutes, followed by fluorouracil 600
+      # mg/m 2 as a 22-hour continuous infusion." Japan: the ELPLAT insert (PMDA
+      # 4291410A1029_2_02, revised 2025-09, 7.4) quotes the same schedule (the
+      # "FOLFOX4" of the US label) with ホリナート200mg/m2 and the 22-hour
+      # fluorouracil 600mg/m2, so both countries give it. Day 2 of the label
+      # (leucovorin 200 mg/m2 over 120 minutes, the fluorouracil bolus, a second
+      # 22-hour infusion) is a second day's administration and is not modelled:
+      # one chemo visit is one Day-1 visit (see the note on GemNabP). The
+      # leucovorin 400 mg/m2 and 46-hour fluorouracil of the "mFOLFOX6" regimen
+      # are in no label read here and are not used.
       - {drug_id: oxaliplatin,  dose: "85mg/m2",                        route: "IV"}
-      - {drug_id: leucovorin,   dose: "400mg/m2",                       route: "IV", starts: with_previous}
+      - {drug_id: leucovorin,   dose: "200mg/m2",                       route: "IV", starts: with_previous}
       # Fluorouracil is given in two parts, each its own order and administration
-      # (Issue #4348): the bolus, then the 46-hour infusion through an ambulatory
-      # pump connected at the visit (``infusion_hours``: the infusion runs that
-      # long from its start). Fluorouracil US label (Xiromed, DailyMed set id
-      # 19735014-c6fb-0a05-c330-2e9389c71216), 2.2: "400 mg/m 2 by intravenous
-      # bolus on Day 1, followed by 2400 mg/m 2 to 3000 mg/m 2 intravenously as a
-      # continuous infusion over 46 hours every two weeks."
+      # (Issue #4348): the bolus, then the infusion through an ambulatory pump
+      # connected at the visit (``infusion_hours``: the infusion runs that long
+      # from its start), as the oxaliplatin label above states.
       - {drug_id: fluorouracil, dose: "400mg/m2 bolus",     route: "IV", starts: after_previous}
-      - {drug_id: fluorouracil, dose: "2400mg/m2 over 46h", route: "IV", infusion_hours: 46, starts: after_previous}
+      - {drug_id: fluorouracil, dose: "600mg/m2 over 22h",  route: "IV", infusion_hours: 22, starts: after_previous}
   CarboPem:                              # lung adjuvant / advanced
     administration: iv
     # Carboplatin is written as a target AUC and given as the Calvert dose for
@@ -110,6 +115,11 @@ regimens:
     course_cycles: 6                     # ~6 months first-line palliative
     contains_drug_classes: [chemo.taxane, gemcitabine]
     cycle_orders:
+      # Nab-paclitaxel is kept in legacy drug/drug_ja form: it is a
+      # formulation (albumin-bound) distinct from plain Paclitaxel at
+      # the SBD level; a separate drug_id would require an SBD-level
+      # pointer which the Phase 1b catalog does not model yet. The
+      # dual-path resolver carries this entry transparently.
       # Nab-paclitaxel is kept in legacy drug/drug_ja form: it is a
       # formulation (albumin-bound) distinct from plain Paclitaxel at
       # the SBD level; a separate drug_id would require an SBD-level

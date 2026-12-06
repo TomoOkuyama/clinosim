@@ -25,7 +25,7 @@ def test_a_jp_intravesical_bcg_order_has_japanese_route_and_dose_text() -> None:
     ("dose", "expected"),
     [
         ("400mg/m2 bolus", "急速静注"),
-        ("2400mg/m2 over 46h", "46時間"),
+        ("600mg/m2 over 22h", "22時間"),
         ("150mg/m2 PO daily x 5 days", "5日間"),
         ("60mg PO daily (30mg if CrCl 15-50 or weight <= 60kg)", "体重"),
         ("Titrate to INR 2.0-3.0 (1.6-2.6 if age >= 70)", "70歳以上"),
@@ -63,8 +63,8 @@ def test_a_jp_chemotherapy_order_dose_text_is_japanese() -> None:
         "dose_unit": "mg/m2",
         "route": "IV",
         "frequency": "once",
-        "dose_text_ja": "2400mg/m2 over 46h",
-        "dose_text_en": "2400mg/m2 over 46h",
+        "dose_text_ja": "600mg/m2 over 22h",
+        "dose_text_en": "600mg/m2 over 22h",
     }
-    assert build_dosage_instruction(order, "JP")["text"] == "2400mg/m² 46時間持続静注"
-    assert build_dosage_instruction(order, "US")["text"] == "2400mg/m2 over 46h"
+    assert build_dosage_instruction(order, "JP")["text"] == "600mg/m² 22時間持続静注"
+    assert build_dosage_instruction(order, "US")["text"] == "600mg/m2 over 22h"

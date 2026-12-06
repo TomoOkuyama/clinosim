@@ -1,4 +1,4 @@
-"""Issue #4348: a FOLFOX cycle charts the fluorouracil bolus and the 46-hour
+"""Issue #4348: a FOLFOX cycle charts the fluorouracil bolus and the 22-hour
 infusion as two orders and two administrations, the infusion with its start and
 end; a BCG instillation is one vial of the product coded in the country (TICE
 BCG in the US, Immunobladder 80 mg in Japan), not the first number of a list of
@@ -55,23 +55,23 @@ def _fluorouracil(rec):
 
 
 @pytest.mark.parametrize("country", ["US", "JP"])
-def test_folfox_charts_the_bolus_and_the_46_hour_infusion(country: str) -> None:
+def test_folfox_charts_the_bolus_and_the_22_hour_infusion(country: str) -> None:
     patient, rec = _visit("FOLFOX", "C18", country)
     [(bolus, bolus_mar), (infusion, infusion_mar)] = _fluorouracil(rec)
     # The bolus: 400 mg/m2, the amount given from the body surface area.
     assert (bolus.dose_quantity, bolus.dose_unit) == (400.0, "mg/m2")
     mg = absolute_dose(400.0, "mg/m2", patient.height_cm, patient.weight_kg)
     assert mg is not None and bolus_mar.dose == f"{mg[0]:g}mg"
-    # The infusion: 2400 mg/m2 over 46 hours from the pump connection.
-    assert (infusion.dose_quantity, infusion.dose_unit) == (2400.0, "mg/m2")
-    total = absolute_dose(2400.0, "mg/m2", patient.height_cm, patient.weight_kg)
+    # The infusion: 600 mg/m2 over 22 hours (oxaliplatin label 2.1) from the pump connection.
+    assert (infusion.dose_quantity, infusion.dose_unit) == (600.0, "mg/m2")
+    total = absolute_dose(600.0, "mg/m2", patient.height_cm, patient.weight_kg)
     assert total is not None and infusion_mar.dose == f"{total[0]:g}mg"
     start = infusion_mar.actual_datetime
     assert start is not None and start >= bolus_mar.actual_datetime
     assert infusion.single_dose
     assert infusion.administer_from == start
-    assert infusion.administer_until == start + timedelta(hours=46)
-    assert infusion.end_datetime == start + timedelta(hours=46)
+    assert infusion.administer_until == start + timedelta(hours=22)
+    assert infusion.end_datetime == start + timedelta(hours=22)
     # The pump is connected during the visit.
     [enc] = rec.encounters
     assert enc.admission_datetime <= start <= enc.discharge_datetime
@@ -85,7 +85,7 @@ def test_fhir_states_the_infusion_period(country: str) -> None:
     dosage = build_dosage_instruction(order, country, (patient.height_cm, patient.weight_kg))
     assert dosage is not None
     repeat = dosage["timing"]["repeat"]
-    assert (repeat["duration"], repeat["durationUnit"]) == (46, "h")
+    assert (repeat["duration"], repeat["durationUnit"]) == (22, "h")
     ma = _build_medication_admin(
         asdict(infusion_mar),
         patient.patient_id,
@@ -98,7 +98,7 @@ def test_fhir_states_the_infusion_period(country: str) -> None:
     period = ma["effectivePeriod"]
     start = datetime.fromisoformat(str(period["start"]))
     end = datetime.fromisoformat(str(period["end"]))
-    assert end - start == timedelta(hours=46)
+    assert end - start == timedelta(hours=22)
     assert ma["dosage"]["dose"]["code"] == "mg"
 
 

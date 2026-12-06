@@ -2,7 +2,7 @@
 US oxaliplatin label states (oxaliplatin and leucovorin together over 120
 minutes in separate bags, then the fluorouracil bolus over 2-4 minutes, then
 the infusion), and a chemotherapy visit's administration Procedure and the
-visit itself cover every administration given in the clinic (the 46-hour
+visit itself cover every administration given in the clinic (the 22-hour
 fluorouracil pump, which runs on at home, is covered from its connection)."""
 
 from __future__ import annotations
@@ -106,11 +106,11 @@ def test_folfox_follows_the_label_order(country: str) -> None:
     # Oxaliplatin and leucovorin at the same time, each over 120 minutes.
     assert ox_start == lv_start
     assert ox_end - ox_start == lv_end - lv_start == timedelta(minutes=120)
-    # Then the bolus over 2-4 minutes, then the 46-hour infusion.
+    # Then the bolus over 2-4 minutes, then the 22-hour infusion.
     assert bolus_start == max(ox_end, lv_end)
     assert timedelta(minutes=2) <= bolus_end - bolus_start <= timedelta(minutes=4)
     assert pump_start == bolus_end and home
-    assert pump_end - pump_start == timedelta(hours=46)
+    assert pump_end - pump_start == timedelta(hours=22)
 
 
 @pytest.mark.parametrize("country", ["US", "JP"])

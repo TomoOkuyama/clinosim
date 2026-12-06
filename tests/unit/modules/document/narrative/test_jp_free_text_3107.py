@@ -215,7 +215,7 @@ def test_chemotherapy_dose_text_is_japanese() -> None:
     from clinosim.locale.free_text import localize_dosage_terms
 
     assert localize_dosage_terms("400mg/m2 bolus", "ja") == "400mg/m² 急速静注"
-    assert localize_dosage_terms("2400mg/m2 over 46h", "ja") == "2400mg/m² 46時間持続静注"
+    assert localize_dosage_terms("600mg/m2 over 22h", "ja") == "600mg/m² 22時間持続静注"
 
 
 def test_monitoring_rationales_carry_no_internal_issue_reference() -> None:

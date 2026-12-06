@@ -67,8 +67,8 @@ def test_a_vial_count_is_a_dose():
 
 
 def test_the_fluorouracil_parts_parse_separately():
-    # Issue #4348: the FOLFOX bolus and the 46-hour infusion are two entries;
+    # Issue #4348: the FOLFOX bolus and the 22-hour infusion are two entries;
     # a regimen dose text states one amount (test_chemo_regimen_dose_texts_4348).
     assert parse_dose_string("400mg/m2 bolus")["dose_quantity"] == 400.0
-    r = parse_dose_string("2400mg/m2 over 46h")
-    assert (r["dose_quantity"], r["dose_unit"]) == (2400.0, "mg/m2")
+    r = parse_dose_string("600mg/m2 over 22h")
+    assert (r["dose_quantity"], r["dose_unit"]) == (600.0, "mg/m2")
