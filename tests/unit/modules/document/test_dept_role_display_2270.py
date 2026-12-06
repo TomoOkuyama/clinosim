@@ -23,7 +23,7 @@ from clinosim.modules.staff.engine import generate_roster
 
 pytestmark = pytest.mark.unit
 
-_CONFIG = Path(__file__).resolve().parents[2] / "clinosim" / "config"
+_CONFIG = Path(__file__).resolve().parents[4] / "clinosim" / "config"
 
 
 def _roster_map(scale: str, country: str) -> dict[str, dict]:

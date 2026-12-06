@@ -192,7 +192,7 @@ pytest tests/unit -k "health_checkup or checkup" -q
   statin reduction)。
 - [`tests/unit/modules/health_checkup/test_checkup_ldl_lipid_state_2941.py`](../../../tests/unit/modules/health_checkup/test_checkup_ldl_lipid_state_2941.py)
   — 健診 LDL が同じ脂質状態の外来 LDL と一致。
-- [`tests/unit/test_checkup_renderer_personalization.py`](../../../tests/unit/test_checkup_renderer_personalization.py)
+- [`tests/unit/modules/document/test_checkup_renderer_personalization.py`](../../../tests/unit/modules/document/test_checkup_renderer_personalization.py)
   — narrative 側 rendering 統合点。
 
 ## Ownership

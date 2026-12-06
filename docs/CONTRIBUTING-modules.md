@@ -1255,7 +1255,7 @@ pass structural / narrative CIF separation is
 
 1. **Diagnose** via unit test:
    ```bash
-   pytest tests/unit/test_document_author_selection.py -xvs
+   pytest tests/unit/modules/document/test_document_author_selection.py -xvs
    # Verify _pick_document_author(spec, encounter) returns correct id
    ```
 

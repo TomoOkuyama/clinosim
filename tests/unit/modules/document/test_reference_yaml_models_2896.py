@@ -27,7 +27,7 @@ from clinosim.modules.imaging.engine import ImagingImpressionKeywords
 
 pytestmark = pytest.mark.unit
 
-_MODULES = Path(__file__).resolve().parents[2] / "clinosim" / "modules"
+_MODULES = Path(__file__).resolve().parents[4] / "clinosim" / "modules"
 
 
 def _top(data: dict[str, Any]) -> dict[str, Any]:

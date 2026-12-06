@@ -578,7 +578,7 @@ _.has_topic  # modules/document/narrative/_hedging.py:87 (same test file)
 # risk-level / Barthel-band tokens appear in narrative context payloads
 # but no code path renders them yet. Tests pin the mapping so a future
 # consumer inherits an already-validated behavior.
-_._localize_risk_level_ja  # modules/document/narrative/replacement_strategy.py:234 (tests/unit/test_narrate_context_localization_ja.py imports)
+_._localize_risk_level_ja  # modules/document/narrative/replacement_strategy.py:234 (tests/unit/modules/document/test_narrate_context_localization_ja.py imports)
 _._localize_barthel_band_ja  # modules/document/narrative/replacement_strategy.py:239 (same test file)
 
 

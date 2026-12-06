@@ -23,7 +23,7 @@ from clinosim.types.document import DocumentType, NarrativeContext
 
 pytestmark = pytest.mark.unit
 
-_DISEASE_DIR = Path(__file__).resolve().parents[2] / "clinosim" / "modules" / "disease" / "reference_data"
+_DISEASE_DIR = Path(__file__).resolve().parents[4] / "clinosim" / "modules" / "disease" / "reference_data"
 _GRADUAL = ("緩徐", "漸次", "数日前", "数週間前")
 _ACUTE = ("急性発症", "突然発症")
 

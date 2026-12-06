@@ -106,7 +106,7 @@ from clinosim.modules.document.engine import document_enricher
   with `narrative=None`; populating narrative during the same
   simulation pass would silently no-op the Stage 2 differ. The
   contract is guarded by
-  `tests/unit/test_document_enricher_stub_only.py`
+  `tests/unit/modules/document/test_document_enricher_stub_only.py`
   (`test_enricher_produces_stub_with_narrative_none`).
 
 ## Dependencies

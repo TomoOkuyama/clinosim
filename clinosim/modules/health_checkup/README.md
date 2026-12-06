@@ -203,7 +203,7 @@ Individual files:
   lift, statin reduction).
 - [`tests/unit/modules/health_checkup/test_checkup_ldl_lipid_state_2941.py`](../../../tests/unit/modules/health_checkup/test_checkup_ldl_lipid_state_2941.py)
   — the checkup LDL equals the encounter LDL of the same lipid state.
-- [`tests/unit/test_checkup_renderer_personalization.py`](../../../tests/unit/test_checkup_renderer_personalization.py)
+- [`tests/unit/modules/document/test_checkup_renderer_personalization.py`](../../../tests/unit/modules/document/test_checkup_renderer_personalization.py)
   — narrative-side rendering integration point.
 
 ## Ownership

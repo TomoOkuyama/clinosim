@@ -24,7 +24,7 @@ def jp_bacterial_pneumonia_documents():
     from clinosim.types.config import SimulatorConfig, load_patient_profile
 
     profile_path = (
-        Path(__file__).resolve().parents[1] / "fixtures" / "patient_profiles" / "jp_inpatient_bacterial_pneumonia.yaml"
+        Path(__file__).resolve().parents[3] / "fixtures" / "patient_profiles" / "jp_inpatient_bacterial_pneumonia.yaml"
     )
     profile = load_patient_profile(str(profile_path))
     scenario = profile.to_forced_scenario()

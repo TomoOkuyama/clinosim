@@ -23,7 +23,7 @@
 例は、手順 1 から 4 を入れ builder の無い状態で、unit・module・simulator suite の 10 テストが失敗しました。
 
 - `tests/unit/modules/document/narrative/test_section_registry_2531.py::test_every_spec_section_has_a_builder` (手順 5)。
-- `tests/unit/test_section_loinc_meaning_2391.py::test_catalog_matches_the_reviewed_table`: section の LOINC コードの表は手でレビューされている。3 つの section を、コード (またはその無し) の根拠とともに足す。
+- `tests/unit/modules/document/test_section_loinc_meaning_2391.py::test_catalog_matches_the_reviewed_table`: section の LOINC コードの表は手でレビューされている。3 つの section を、コード (またはその無し) の根拠とともに足す。
 - `tests/unit/modules/document/narrative/test_registry.py` (6 テスト: 種別数 18 と入院 stay の 14、および loader テストの合成 spec が全 supported 種別を列挙するので、それぞれに新種別が要る)。
 - `tests/unit/modules/document/test_engine_alpha2.py` (2 テスト: 1 日と 3 日の stay の文書数)。新しい種別は stay の生成物を変えます。これは独自の根拠 (`master` とのバイト比較とコホート確認) を要する挙動変更で、黙って上げる固定値ではありません。
 
@@ -37,7 +37,7 @@
 ## 確認
 
 ```bash
-pytest tests/unit/modules/document tests/unit/modules/llm_service/test_llm_task_enum_sync.py tests/unit/test_section_loinc_meaning_2391.py tests/unit/codes tests/unit/modules/llm_service/test_clinical_documents.py
+pytest tests/unit/modules/document tests/unit/modules/llm_service/test_llm_task_enum_sync.py tests/unit/modules/document/test_section_loinc_meaning_2391.py tests/unit/codes tests/unit/modules/llm_service/test_clinical_documents.py
 ```
 
 ## 記載すべき出典
