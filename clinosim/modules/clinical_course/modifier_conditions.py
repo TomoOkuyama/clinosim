@@ -31,10 +31,16 @@ vocabulary does not import the disease module.
 
 from __future__ import annotations
 
+import functools
 from collections.abc import Callable
+from pathlib import Path
 from typing import Any, NamedTuple
 
+from pydantic import BaseModel, ConfigDict
+
+from clinosim.codes.drugs import medication_matches
 from clinosim.codes.valuesets import has_condition, patient_condition_names
+from clinosim.datafiles import load_data_yaml
 from clinosim.modules.clinical_course.predicates import PLANNED, PredicateRegistry, compare, parse_comparison
 
 PATIENT_CONDITIONS: frozenset[str] = patient_condition_names()
@@ -119,6 +125,15 @@ ARCHETYPE_RESERVED_CONDITIONS: frozenset[str] = frozenset(
 )
 """Scenario conditions used only in ``archetype_modifiers``, not derivable from
 the patient or the profile: ``planned`` entries (accepted, always False)."""
+
+HOME_ANTICOAGULANT_CLASSES: tuple[str, ...] = ("anticoagulant.doac", "anticoagulant.vka")
+"""``anticoagulant_use`` (archetype modifiers): the patient takes an oral anticoagulant at home (a direct
+oral anticoagulant or a vitamin K antagonist), the drug classes of ``codes/data/drugs.yaml`` (Issue #4554)."""
+
+ARCHETYPE_STAY_CONDITIONS: frozenset[str] = frozenset({"anticoagulant_use"})
+"""Archetype-modifier names the patient record decides at admission (Issue #4554); their expected share per
+disease is in ``reference_data/archetype_modifier_prevalence.yaml`` and the archetype selection centres their
+effect on it, so the archetype mix of the disease is the authored one."""
 
 ARCHETYPE_COMPARISON_VARS: str = r"\w+"
 """Variable names of the archetype comparison form (letters, digits, ``_``)."""
@@ -212,6 +227,34 @@ def _planned_comparison(name: str) -> Callable[[ArchetypeFacts], bool] | None:
     return lambda _f: False
 
 
+def _home_anticoagulant(f: ArchetypeFacts) -> bool:
+    """The patient's home medications include an oral anticoagulant."""
+    return any(
+        medication_matches(str(getattr(m, "drug_name", "") or ""), (), HOME_ANTICOAGULANT_CLASSES)
+        for m in getattr(f.patient, "current_medications", None) or []
+    )
+
+
+class ArchetypeModifierPrevalence(BaseModel):
+    """Schema of ``reference_data/archetype_modifier_prevalence.yaml``: disease -> condition -> share."""
+
+    model_config = ConfigDict(extra="forbid")
+    prevalence: dict[str, dict[str, float]]
+
+
+@functools.cache
+def _prevalence() -> ArchetypeModifierPrevalence:
+    return ArchetypeModifierPrevalence.model_validate(
+        load_data_yaml(Path(__file__).resolve().parent / "reference_data" / "archetype_modifier_prevalence.yaml")
+    )
+
+
+def archetype_modifier_prevalence(disease_id: str) -> dict[str, float]:
+    """The share of the admitted patients of ``disease_id`` for whom each stay-decided archetype-modifier
+    condition holds (an empty dict when the disease has none)."""
+    return dict(_prevalence().prevalence.get(disease_id, {}))
+
+
 def build_archetype_modifier_registry() -> PredicateRegistry[ArchetypeFacts]:
     """The archetype-modifier vocabulary in resolution order (facts: :class:`ArchetypeFacts`)."""
     registry: PredicateRegistry[ArchetypeFacts] = PredicateRegistry("archetype modifiers")
@@ -227,8 +270,11 @@ def build_archetype_modifier_registry() -> PredicateRegistry[ArchetypeFacts]:
     )
     registry.add_family("<unmodelled variable> <op> <number>", PLANNED, _planned_comparison)
     registry.add_names("person", PERSON_CONDITIONS, lambda n: lambda f: evaluate_person_condition(n, f.patient))
+    registry.add_names("home_medication", ARCHETYPE_STAY_CONDITIONS, lambda _n: _home_anticoagulant)
     registry.add_names(
-        PLANNED, ARCHETYPE_RESERVED_CONDITIONS | RESERVED_INTRINSIC_CONDITIONS, lambda _n: lambda _f: False
+        PLANNED,
+        (ARCHETYPE_RESERVED_CONDITIONS | RESERVED_INTRINSIC_CONDITIONS) - ARCHETYPE_STAY_CONDITIONS,
+        lambda _n: lambda _f: False,
     )
     return registry
 
