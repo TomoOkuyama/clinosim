@@ -1,5 +1,5 @@
 # A continued home apixaban dosed by the label's counted criteria (Issue
-# #4303): eight women aged 84 with atrial fibrillation (chronic I48) admitted
+# #4303): sixteen women aged 84 with atrial fibrillation (chronic I48) admitted
 # with atrial fibrillation with rapid ventricular response. The patients whose
 # derived home anticoagulant is apixaban and whose charted weight is 60 kg or
 # less meet two of the three criteria (age 80 or more, 60 kg or less, serum
@@ -11,7 +11,7 @@
 id: af_home_apixaban_counted_criteria
 disease: atrial_fibrillation_rvr
 severity: moderate
-count: 8
+count: 16
 patient: {age: 84, sex: F, chronic_conditions: [I48]}
 expect:
   all: [home_medication.dose_reduction.applied]
