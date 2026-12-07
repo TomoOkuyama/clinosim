@@ -320,6 +320,10 @@ dose_phrases:
   "Alteplase 0.5-1mg/h via catheter x12-24h": {ja: "アルテプラーゼ 0.5-1mg/h カテーテル経由 12-24時間"}
   "300mg IV single dose": {ja: "300mg 静注 単回投与"}
   "600mg IV single dose": {ja: "600mg 静注 単回投与"}
+  "100mg IV single dose": {ja: "100mg 静注 単回投与"}  # Issue #4436: renal_adjustment texts
+  "200mg IV single dose": {ja: "200mg 静注 単回投与"}
+  "1g IV daily (no adjustment needed)": {ja: "1g 静注 1日1回 (用量調整不要)"}
+  "dose by trough levels": {ja: "トラフ値に応じて用量調整"}
   "30mL PO TID (titrate to 2-3 soft stools/day)": {ja: "30mL 経口 1日3回 (軟便 2-3 回/日を目安に調節)"}
   "1.5g/kg Day 1, 1g/kg Day 3": {ja: "1日目 1.5g/kg、3日目 1g/kg"}
   "500mg PO day1, then 250mg PO days 2-5": {ja: "1日目 500mg 経口、2-5日目 250mg 経口"}

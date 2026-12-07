@@ -226,7 +226,7 @@ drugs:
       - drug_id: gentamicin
         dose: "5mg/kg IV daily"
         renal_adjustment:
-          eGFR_below_50: "adjust_by_level"
+          eGFR_below_50: "dose by trough levels"
         pregnancy_safe: false
     us:
       - drug_id: ciprofloxacin

@@ -23,6 +23,7 @@ pytestmark = pytest.mark.unit
 
 _REPO = Path(__file__).resolve().parents[3]
 _LEFTOVER = re.compile(r"\bq\d|\bstat\b|_|\bx\s*\d")
+_RENAL_SENTINEL = "avoid"
 _DOSE_TREES = (
     "clinosim/simulator/reference_data/**/*.yaml",
     "clinosim/modules/**/reference_data/**/*.yaml",
@@ -37,6 +38,15 @@ def _dose_strings() -> set[str]:
             for key, value in node.items():
                 if key == "dose" and isinstance(value, str) and value.strip():
                     found.add(value)
+                elif key == "renal_adjustment" and isinstance(value, dict):
+                    # Issue #4436: the replacement dose text of a clearance band is
+                    # rendered like any dose; ``avoid`` is the sentinel
+                    # ``renal_decision`` interprets and is not a dose text.
+                    found.update(
+                        text
+                        for text in value.values()
+                        if isinstance(text, str) and text.strip() and text != _RENAL_SENTINEL
+                    )
                 else:
                     walk(value)
         elif isinstance(node, list):
@@ -127,3 +137,30 @@ def test_jp_golden_narratives_carry_no_multiplier() -> None:
     for path in paths:
         hits += [f"{path.relative_to(_REPO)}: {m.group(0)}" for m in bad.finditer(path.read_text(encoding="utf-8"))]
     assert not hits, "\n".join(hits)
+
+
+def test_renal_adjustment_texts_are_in_the_inventory() -> None:
+    doses = _dose_strings()
+    assert "1g IV daily (no adjustment needed)" in doses
+    assert "avoid" not in doses
+
+
+@pytest.mark.parametrize(
+    ("dose", "ja"),
+    [
+        ("100mg IV single dose", "100mg 静注 単回投与"),
+        ("200mg IV single dose", "200mg 静注 単回投与"),
+        ("1g IV daily (no adjustment needed)", "1g 静注 1日1回 (用量調整不要)"),
+        ("dose by trough levels", "トラフ値に応じて用量調整"),
+    ],
+)
+def test_renal_adjustment_doses_are_prescription_japanese(dose: str, ja: str) -> None:
+    # Issue #4436
+    assert localize_dose_text(dose, "ja") == ja
+
+
+def test_no_renal_adjustment_value_is_a_slug() -> None:
+    # Issue #4436: a value is a dose text or the sentinel ``avoid``, never a slug
+    # such as ``adjust_by_level`` that would become the order's dose.
+    slugs = [d for d in _dose_strings() if re.fullmatch(r"[a-z]+(_[a-z]+)+", d)]
+    assert not slugs
