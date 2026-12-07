@@ -150,7 +150,8 @@ def lab_observation_coding(lab_name: str, order: dict, result: dict, country: st
     # display (pre-fix behaviour preserved for cohorts / countries without
     # a LocalCode coding).
     if _localcode is not None and _localcode.get("display"):
-        display_name = _localcode["display"]
+        # The text keeps the whitespace the LocalCode display rules strip (Issue #4617).
+        display_name = _strategy.localcode_text(**_strategy_kwargs) or _localcode["display"]
     elif codings and not (
         # Issue #3201: a LOINC coding in a country whose lab code system is
         # another one is only the interop coding, not the country's code.

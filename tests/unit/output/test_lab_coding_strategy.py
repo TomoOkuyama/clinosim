@@ -445,3 +445,15 @@ def test_infection_labo_strategy_raises_with_spec_violation_note():
     msg = str(exc_info.value)
     assert "spec violation" in msg
     assert "T67-I1" in msg or "T67-M1" in msg
+
+
+def test_code_text_keeps_the_whitespace_the_localcode_display_drops(_pkg_or_skip_corelabo):
+    """Issue #4617: the LocalCode display rules strip whitespace, ``code.text``
+    carries the name as is (AHI: '無呼吸低呼吸指数 (AHI)')."""
+    from clinosim.modules.output.fhir_r4.labs.observations import lab_observation_coding
+
+    _codings, text = lab_observation_coding("AHI", {}, {}, "JP")
+    assert text == "無呼吸低呼吸指数 (AHI)"
+    assert UncodedStrategy().emit_localcode_coding(lab_name="AHI", order={}, result={}, country="JP")["display"] == (
+        "無呼吸低呼吸指数(AHI)"
+    )

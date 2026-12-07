@@ -204,6 +204,19 @@ class LabCodingStrategy(Protocol):
         ``LegacyLOINCStrategy`` stay at ``None`` forever (they carry
         no LocalCode semantics)."""
 
+    def localcode_text(
+        self,
+        *,
+        lab_name: str,
+        order: dict,
+        result: dict,
+        country: str,
+    ) -> str | None:
+        """The unsanitised name the LocalCode display is made from, or
+        ``None`` when the strategy emits no LocalCode. ``code.text`` carries
+        it as is: the whitespace the display rules strip stays in the text
+        (Issue #4617)."""
+
 
 # --------------------------------------------------------------------------- #
 # Concrete strategies.
@@ -269,6 +282,9 @@ class LegacyJSLMStrategy:
         # concept.
         return None
 
+    def localcode_text(self, **_kwargs: Any) -> str | None:
+        return None
+
 
 class LegacyLOINCStrategy:
     """US primary coding — LOINC via ``code_mapping_lab.yaml``."""
@@ -308,6 +324,9 @@ class LegacyLOINCStrategy:
 
     def emit_localcode_coding(self, **_kwargs: Any) -> dict | None:
         # US path never emits LocalCode (eCS is JP-only).
+        return None
+
+    def localcode_text(self, **_kwargs: Any) -> str | None:
         return None
 
 
@@ -386,12 +405,19 @@ class UncodedStrategy:
         pkg = load_lab_coding_package()
         if not pkg.is_available():
             return None
-        raw_ja = uncoded_analyte_display(lab_name, "ja")
+        raw_ja = self.localcode_text(lab_name=lab_name) or ""
         return {
             "system": pkg.localcode_system_uri(),
             "code": _sanitize_localcode_code(lab_name),
             "display": _sanitize_localcode_display(raw_ja),
         }
+
+    def localcode_text(self, *, lab_name: str, **_kwargs: Any) -> str | None:
+        from clinosim.modules.output.fhir_r4.labs.coding_package import load_lab_coding_package
+
+        if not load_lab_coding_package().is_available():
+            return None
+        return uncoded_analyte_display(lab_name, "ja")
 
 
 class InfectionLaboStrategy:
@@ -421,6 +447,9 @@ class InfectionLaboStrategy:
         )
 
     def emit_localcode_coding(self, **_kwargs: Any) -> dict | None:
+        return None
+
+    def localcode_text(self, **_kwargs: Any) -> str | None:
         return None
 
 
@@ -534,6 +563,18 @@ class CoreLaboStrategy:
             "code": _sanitize_localcode_code(lab_name),
             "display": _sanitize_localcode_display(raw_ja),
         }
+
+    def localcode_text(self, *, lab_name: str, **_kwargs: Any) -> str | None:
+        from clinosim.modules.output.fhir_r4.labs.coding_package import load_lab_coding_package
+
+        slice_name = _slice_name_for_analyte(lab_name)
+        pkg = load_lab_coding_package()
+        if slice_name is None or not pkg.is_available():
+            return None
+        slice_info = pkg.slice_info(f"coreLaboJLAC10/{slice_name}")
+        if slice_info is None or not slice_info.codes:
+            return None
+        return _pick_corelabo_code(slice_info.codes).designation_ja or lab_name
 
 
 def _pick_corelabo_code(codes: tuple[LabCodeCandidate, ...]) -> LabCodeCandidate:
