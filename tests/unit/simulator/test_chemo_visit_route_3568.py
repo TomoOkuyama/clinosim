@@ -137,7 +137,8 @@ def test_scheduler_numbers_the_cycles_from_one() -> None:
         )
         events = _chemo_cycle_events(person, year=2024)
         if events:
-            assert [e.chemo_cycle for e in events] == list(range(1, len(events) + 1))
+            day_one = [e.chemo_cycle for e in events if e.chemo_day == 1]  # Days 8 and 15 repeat the cycle number
+            assert day_one == list(range(1, len(day_one) + 1))
             return
     raise AssertionError("no GemNabP assignment in 200 sweeps")
 

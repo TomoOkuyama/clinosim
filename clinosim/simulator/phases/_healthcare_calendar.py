@@ -182,7 +182,8 @@ def chemo_visit_spec(protocol_source: str, cycle: int, day: int = 1) -> dict:
     instillation, infusion), and a cytotoxic cycle starts with its pre-treatment
     blood count. A regimen that gives drugs on several days of its cycle has a
     visit for each (Issue #4620): the visit of ``day`` gives that day's drugs,
-    and only Day 1 starts with the pre-treatment blood count."""
+    and starts with the pre-treatment blood count on the days the regimen's
+    ``pretreatment_labs_days`` lists (Day 1 only when it states none, Issue #4640)."""
     from clinosim.locale.loader import chemo_orders_of_day, load_chemo_regimens
 
     regimen_name = protocol_source.split(":", 1)[1] if ":" in protocol_source else ""
@@ -190,7 +191,7 @@ def chemo_visit_spec(protocol_source: str, cycle: int, day: int = 1) -> dict:
     regimen = (chemo_data.get("regimens") or {}).get(regimen_name) or {}
     route = (chemo_data.get("administration") or {}).get(str(regimen.get("administration") or "iv")) or {}
     regimen = {**regimen, "cycle_orders": chemo_orders_of_day(regimen, day)}
-    if day != 1:
+    if day not in (regimen.get("pretreatment_labs_days") or [1]):
         regimen["pretreatment_labs"] = []
     spec: dict = {
         "labs": list(regimen.get("pretreatment_labs") or []),
