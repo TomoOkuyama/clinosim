@@ -8,13 +8,13 @@ from __future__ import annotations
 
 import pytest
 
-from clinosim.locale.loader import load_chemo_regimens
+from clinosim.locale.loader import chemo_orders_of_day, load_chemo_regimens
 
 pytestmark = pytest.mark.unit
 
 
 def _folfox() -> list[dict]:
-    return load_chemo_regimens()["regimens"]["FOLFOX"]["cycle_orders"]
+    return chemo_orders_of_day(load_chemo_regimens()["regimens"]["FOLFOX"], 1)
 
 
 def test_the_folfox_doses_are_those_of_the_label() -> None:

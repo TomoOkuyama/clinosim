@@ -358,3 +358,7 @@ class LifeEvent:
     # ``chemo_visit`` (Issue #3568): the 1-based cycle of the regimen's course
     # that the visit gives (0 = not a chemotherapy cycle visit).
     chemo_cycle: int = 0
+    # ``chemo_visit`` (Issue #4620): the 1-based day of the cycle the visit
+    # gives. A regimen whose label gives drugs on a second day (FOLFOX) has a
+    # visit on Day 2 of each cycle; every other event is a Day-1 visit.
+    chemo_day: int = 1

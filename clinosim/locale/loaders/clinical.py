@@ -215,6 +215,20 @@ def load_chemo_regimens() -> dict[str, Any]:
     return _load_yaml(_LOCALE_DIR / "shared" / "chemo_regimens.yaml", fallback={})
 
 
+def chemo_regimen_days(regimen: dict[str, Any]) -> list[int]:
+    """The days of a regimen's cycle on which it is given, ascending (Issue
+    #4620): the distinct ``day`` values of its ``cycle_orders`` entries, 1 when
+    an entry states none. A regimen without entries is given on Day 1."""
+    days = {int(e.get("day") or 1) for e in regimen.get("cycle_orders") or [] if isinstance(e, dict)}
+    return sorted(days) or [1]
+
+
+def chemo_orders_of_day(regimen: dict[str, Any], day: int) -> list[dict[str, Any]]:
+    """The ``cycle_orders`` entries a regimen gives on cycle ``day`` (an entry
+    without ``day`` is a Day-1 entry), in the regimen's order (Issue #4620)."""
+    return [e for e in regimen.get("cycle_orders") or [] if isinstance(e, dict) and int(e.get("day") or 1) == day]
+
+
 @lru_cache(maxsize=8)
 def load_reference_ranges(country: str) -> dict[str, Any]:
     """Load lab reference range data for a country.

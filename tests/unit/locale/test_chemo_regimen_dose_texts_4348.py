@@ -20,7 +20,16 @@ _AMOUNT = re.compile(
     r"\d+(?:\.\d+)?\s*(?:mg|g|mcg|ug|mL|ml|L|IU|U|units?|%|puffs?|vials?|mEq)\b(?:\s*/\s*(?:m2|kg))?",
     re.IGNORECASE,
 )
-_KEYS = {"drug", "drug_id", "dose", "locale_dose", "route", "infusion_hours", "starts"}  # starts: Issue #4397
+_KEYS = {
+    "drug",
+    "drug_id",
+    "dose",
+    "locale_dose",
+    "route",
+    "infusion_hours",
+    "starts",
+    "day",
+}  # starts: Issue #4397, day: Issue #4620
 
 
 def _dose_texts() -> list[tuple[str, str]]:
@@ -46,5 +55,5 @@ def test_a_cycle_dose_text_states_one_amount(regimen: str, dose: str) -> None:
 
 def test_a_timed_infusion_states_its_hours() -> None:
     folfox = load_chemo_regimens()["regimens"]["FOLFOX"]["cycle_orders"]
-    fluorouracil = [e for e in folfox if e.get("drug_id") == "fluorouracil"]
+    fluorouracil = [e for e in folfox if e.get("drug_id") == "fluorouracil" and not e.get("day")]
     assert [e.get("infusion_hours") for e in fluorouracil] == [None, 22]

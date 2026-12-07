@@ -88,7 +88,7 @@ def test_folfox_regimen_resolves_three_drugs_via_catalog() -> None:
     is two entries, the bolus and the 22-hour infusion (Issue #4348)."""
     regimens = load_chemo_regimens().get("regimens") or {}
     folfox = regimens.get("FOLFOX") or {}
-    orders = folfox.get("cycle_orders") or []
+    orders = [o for o in folfox.get("cycle_orders") or [] if not o.get("day")]  # Day 1 (Day 2: Issue #4620)
     assert len(orders) == 4
     expected = [
         ("oxaliplatin", "Oxaliplatin"),

@@ -40,6 +40,8 @@ from clinosim.locale._io import (
 from clinosim.locale.loaders.clinical import (
     _validate_chronic_medications_route_vocabulary,
     checkup_criterion,
+    chemo_orders_of_day,
+    chemo_regimen_days,
     chronic_followup_interval_months,
     chronic_followup_vitals,
     load_actuarial_life_table,
@@ -158,6 +160,8 @@ __all__ = [
     "load_ambulatory_visit_length",
     "load_care_practice",
     "load_chemo_regimens",
+    "chemo_orders_of_day",
+    "chemo_regimen_days",
     "load_chronic_age_limits",
     "chronic_followup_interval_months",
     "chronic_followup_vitals",

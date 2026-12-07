@@ -70,7 +70,7 @@ def _chemo_cycle_events(person: PersonRecord, year: int) -> list[LifeEvent]:
     capped by ``course_cycles`` (per-year cap = min(course_cycles,
     365 / cycle_interval_days)).
     """
-    from clinosim.locale.loader import load_chemo_regimens
+    from clinosim.locale.loader import chemo_regimen_days, load_chemo_regimens
     from clinosim.seeding import chemotherapy_regimen_seed
 
     data = load_chemo_regimens()
@@ -100,17 +100,25 @@ def _chemo_cycle_events(person: PersonRecord, year: int) -> list[LifeEvent]:
             visit_day = cycle_start + timedelta(days=interval * cycle_idx)
             if visit_day.year != year:
                 break
-            out.append(
-                LifeEvent(
-                    person_id=person.person_id,
-                    event_type="chemo_visit",
-                    timestamp=visit_day,
-                    severity=0.0,
-                    condition_type="chemo_infusion",
-                    disease_id=cancer_code,
-                    encounter_type="outpatient",
-                    protocol_source=f"chemo_regimens:{picked_name}",
-                    chemo_cycle=cycle_idx + 1,
+            # Issue #4620: a regimen that gives drugs on later days of the cycle
+            # (FOLFOX Day 2) has a visit on each of them; a day that falls in the
+            # next year is that year's calendar's (it starts its own cycles).
+            for day in chemo_regimen_days(regimen):
+                day_date = visit_day + timedelta(days=day - 1)
+                if day_date.year != year:
+                    continue
+                out.append(
+                    LifeEvent(
+                        person_id=person.person_id,
+                        event_type="chemo_visit",
+                        timestamp=day_date,
+                        severity=0.0,
+                        condition_type="chemo_infusion",
+                        disease_id=cancer_code,
+                        encounter_type="outpatient",
+                        protocol_source=f"chemo_regimens:{picked_name}",
+                        chemo_cycle=cycle_idx + 1,
+                        chemo_day=day,
+                    )
                 )
-            )
     return out

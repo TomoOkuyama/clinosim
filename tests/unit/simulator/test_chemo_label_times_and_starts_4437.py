@@ -12,7 +12,12 @@ from datetime import datetime, timedelta
 import pytest
 
 from clinosim import determinism
-from clinosim.locale.loader import load_chemo_regimens, load_iv_infusion_defaults
+from clinosim.locale.loader import (
+    chemo_orders_of_day,
+    chemo_regimen_days,
+    load_chemo_regimens,
+    load_iv_infusion_defaults,
+)
 from clinosim.modules.output.fhir_r4.lib.dosage import iv_administration_minutes, resolve_iv_infusion_default
 from clinosim.modules.output.fhir_r4.medications.medications import _build_medication_admin
 from clinosim.modules.staff.engine import StaffRoster
@@ -30,7 +35,9 @@ def _iv_entries() -> list[tuple[str, int, dict]]:
     for name, regimen in (load_chemo_regimens().get("regimens") or {}).items():
         if regimen.get("administration", "iv") != "iv":
             continue
-        out.extend((name, i, e) for i, e in enumerate(regimen["cycle_orders"]))
+        # The entries of each cycle day (Issue #4620); the first of a day has nothing to follow.
+        for day in chemo_regimen_days(regimen):
+            out.extend((name, i, e) for i, e in enumerate(chemo_orders_of_day(regimen, day)))
     return out
 
 
