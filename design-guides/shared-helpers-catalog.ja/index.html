@@ -3297,7 +3297,7 @@
 </tr>
 <tr>
 <td><code>clinosim/modules/renal/renal_antibiotic_dose.py</code> <code>treats_venous_thromboembolism(patient, disease_id="")</code></td>
-<td>患者の抗凝固薬が静脈血栓塞栓症を対象とするかどうか (Issue #4285): 入院の疾患が静脈血栓塞栓症の疾患であるか、患者が静脈血栓塞栓症のコードの慢性疾患を持つ場合 (<code>renal_antibiotic_dosing.yaml</code> の <code>venous_thromboembolism</code>)。経口の腎機能規則 (<code>discharge_renal_dose(..., vte=...)</code>、<code>oral_renal_dose_at_placement(..., disease_id)</code>) はそのとき、その適応のより厳しい制限 (<code>vte_withhold_max_crcl</code>) を適用する。</td>
+<td>患者の抗凝固薬が静脈血栓塞栓症を対象とするかどうか (Issue #4285): 入院の疾患が静脈血栓塞栓症の疾患であるか、患者が静脈血栓塞栓症のコードの慢性疾患を持つ場合 (<code>renal_antibiotic_dosing.yaml</code> の <code>venous_thromboembolism</code>)。経口の腎機能規則 (<code>oral_band_decision(..., vte=...)</code>、<code>oral_renal_dose_at_placement(..., disease_id)</code>) はそのとき、その適応のより厳しい制限 (<code>vte_withhold_max_crcl</code>) を適用する。</td>
 </tr>
 <tr>
 <td><code>clinosim/modules/order/anticoagulant_reversal.py</code> <code>anticoagulant_reversal_orders(reversal_block, home_medications, results, *, country, weight_kg, admission_time, encounter_id, patient_id, ordered_by)</code>、<code>prothrombin_complex_units_per_kg(inr)</code>、<code>factor_xa_reversal_regimen(drug, home_dose, country)</code></td>
@@ -3305,7 +3305,7 @@
 </tr>
 <tr>
 <td><code>clinosim/modules/order/renal_placement.py</code> <code>decide_home_medication_renal_dose(drug_id, dose, frequency, patient, encounter_id, admission_time, ordered_at, context)</code>、<code>clinosim/modules/renal/renal_antibiotic_dose.py</code> <code>oral_renal_dose_at_placement(drug_id, dose, per_day, patient, encounter_id, admission_time, first_dose_at, context)</code></td>
-<td>継続する持参薬の入院時オーダーを、その退院処方の項目が読む経口の腎機能区分で決める (Issue #4319、<code>discharge_oral</code>)。初回投与までに結果が出たクレアチニン、無ければ普段のクレアチニンから決め、区分の判断 (投与見合わせ、または用量の文と下げたかどうか) とクリアランスを返す。区分かクリアランスが無ければ <code>None</code>。退院処方の項目の <code>discharge_renal_dose</code> も同じ区分の関数を使う。</td>
+<td>継続する持参薬の入院時オーダーを、その退院処方の項目が読む経口の腎機能区分で決める (Issue #4319、<code>discharge_oral</code>)。初回投与までに結果が出たクレアチニン、無ければ普段のクレアチニンから決め、区分の判断 (投与見合わせ、または用量の文と下げたかどうか) とクリアランスを返す。区分かクリアランスが無ければ <code>None</code>。退院処方の項目の <code>oral_band_decision</code> も同じ区分の関数を使う。</td>
 </tr>
 <tr>
 <td><code>clinosim/modules/clinical_course/complication_actions.py</code> <code>stop_action_of_marker(order)</code> / <code>discharge_held_antithrombotics(orders)</code></td>

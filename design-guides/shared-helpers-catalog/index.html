@@ -3452,7 +3452,7 @@
 </tr>
 <tr>
 <td><code>clinosim/modules/renal/renal_antibiotic_dose.py</code> <code>treats_venous_thromboembolism(patient, disease_id="")</code></td>
-<td>Whether a patient's anticoagulant treats venous thromboembolism (Issue #4285): the stay's disease is a venous thromboembolism disease or the patient carries a chronic condition of a venous thromboembolism code (<code>renal_antibiotic_dosing.yaml</code> <code>venous_thromboembolism</code>). The oral renal rules (<code>discharge_renal_dose(..., vte=...)</code>, <code>oral_renal_dose_at_placement(..., disease_id)</code>) then apply the stricter limit of that indication (<code>vte_withhold_max_crcl</code>).</td>
+<td>Whether a patient's anticoagulant treats venous thromboembolism (Issue #4285): the stay's disease is a venous thromboembolism disease or the patient carries a chronic condition of a venous thromboembolism code (<code>renal_antibiotic_dosing.yaml</code> <code>venous_thromboembolism</code>). The oral renal rules (<code>oral_band_decision(..., vte=...)</code>, <code>oral_renal_dose_at_placement(..., disease_id)</code>) then apply the stricter limit of that indication (<code>vte_withhold_max_crcl</code>).</td>
 </tr>
 <tr>
 <td><code>clinosim/modules/order/anticoagulant_reversal.py</code> <code>anticoagulant_reversal_orders(reversal_block, home_medications, results, *, country, weight_kg, admission_time, encounter_id, patient_id, ordered_by)</code>, <code>prothrombin_complex_units_per_kg(inr)</code>, <code>factor_xa_reversal_regimen(drug, home_dose, country)</code></td>
@@ -3460,7 +3460,7 @@
 </tr>
 <tr>
 <td><code>clinosim/modules/order/renal_placement.py</code> <code>decide_home_medication_renal_dose(drug_id, dose, frequency, patient, encounter_id, admission_time, ordered_at, context)</code>; <code>clinosim/modules/renal/renal_antibiotic_dose.py</code> <code>oral_renal_dose_at_placement(drug_id, dose, per_day, patient, encounter_id, admission_time, first_dose_at, context)</code></td>
-<td>Deciding the admission order of a continued home drug by the oral renal band its discharge item reads (Issue #4319, <code>discharge_oral</code>): from the creatinine resulted by the first dose, else the home creatinine; returns the band decision (withhold, or the dose text and whether it was lowered) with the clearance, <code>None</code> without a band or a clearance. The discharge item's <code>discharge_renal_dose</code> applies the same band function.</td>
+<td>Deciding the admission order of a continued home drug by the oral renal band its discharge item reads (Issue #4319, <code>discharge_oral</code>): from the creatinine resulted by the first dose, else the home creatinine; returns the band decision (withhold, or the dose text and whether it was lowered) with the clearance, <code>None</code> without a band or a clearance. The discharge item's <code>oral_band_decision</code> applies the same band function.</td>
 </tr>
 <tr>
 <td><code>clinosim/modules/clinical_course/complication_actions.py</code> <code>stop_action_of_marker(order)</code> / <code>discharge_held_antithrombotics(orders)</code></td>
