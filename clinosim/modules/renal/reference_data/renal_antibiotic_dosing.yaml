@@ -30,10 +30,12 @@
 # every column). The rule does not read the order's indication.
 # `first_dose_unchanged: true` keeps the order's written first dose (the label
 # fixes the initial dose apart from the maintenance table): the first
-# administration is the written dose and the adjusted regimen follows; a band
-# given more than once a day keeps the order day's later slots at the band
-# dose (the initial dose replaces the first maintenance dose only), a daily or
-# longer band gives that first dose only on the order day.
+# administration is the written dose and the adjusted regimen follows, one
+# band interval after the first dose and every interval after it (Issue #4115:
+# the labels state the interval after the initial dose, aztreonam "the usual
+# fixed interval of 6, 8, or 12 hours", cefazolin "every 12 hours", levofloxacin
+# "initial dose, then ... every 48 hours"); a daily or longer band gives that
+# first dose only on the order day.
 #
 # Sources (read on 2026-11-24):
 #   - US meropenem: openFDA drug label "Meropenem for injection" (api.fda.gov
