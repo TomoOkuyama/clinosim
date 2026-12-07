@@ -201,3 +201,22 @@ jobs:
             --country JP \
             --strict \
             --only-axes jp_core_compliance
+
+      - name: Run the package-gated unit tests against the pinned package
+        # Issue #4617: these tests read the JP-CLINS package only when
+        # CLINOSIM_JP_CLINS_PKG_DIR is set (the unit job does not set it, so
+        # they are skipped there). Here the variable points at the merged,
+        # SHA256-pinned package, so a package bump or a coding change that
+        # breaks them fails this job instead of drifting silently. Runs even
+        # when a gate step failed, so one run reports everything.
+        if: ${{ !cancelled() }}
+        run: |
+          set -euo pipefail
+          uv pip install --system -e ".[dev]"
+          python -m pytest -q -n 2 -rs \
+            tests/unit/output/test_lab_coding_package.py \
+            tests/unit/output/test_lab_coding_strategy.py \
+            tests/unit/output/test_fhir_observations_code_system.py \
+            tests/unit/output/test_fhir_lab_loinc_only_registered_2584.py \
+            tests/unit/output/test_jp_echeckup_observations_3154.py \
+            tests/unit/eval/test_axis_jp_clins_lab_compliance.py

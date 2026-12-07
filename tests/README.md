@@ -140,6 +140,9 @@ cases under `tests/integration/`.
 - **Country/locale**: default is US (per `AGENTS.md § Country / locale
   convention`). JP-specific fixtures gate on `is_jp(country)` and require
   `CLINOSIM_JP_CLINS_PKG_DIR` env for cohort generation.
+  A unit test that reads the package (skipped without the variable) is listed in the last step of
+  `.github/workflows/jp-clins-lab-compliance-gate.yml`, which runs it against the pinned package; the unit job does
+  not set the variable.
 
 ## Numeric tolerance
 

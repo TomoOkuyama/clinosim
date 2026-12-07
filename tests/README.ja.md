@@ -128,6 +128,8 @@ PR の CI は unit と integration のスイートを、`scripts/ci_split_by_fil
   共有ビルダーを使う。
 - **国/ロケール**: 既定は US (`AGENTS.md § Country / locale convention` に従う)。JP 固有の fixture は
   `is_jp(country)` で分岐し、コホート生成には環境変数 `CLINOSIM_JP_CLINS_PKG_DIR` が必要。
+  パッケージを読む unit テスト (変数が無いと skip) は `.github/workflows/jp-clins-lab-compliance-gate.yml` の
+  最終ステップに列挙し、pin したパッケージで実行する。unit ジョブは変数を設定しない。
 
 ## 数値許容誤差
 
