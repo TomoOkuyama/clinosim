@@ -165,18 +165,23 @@ def newborn_calendar_events(person: Any, year: int, ctx: ForwardContext) -> list
     return [e for e in events if e.timestamp and person.in_population_at(e.timestamp)]
 
 
-def chemo_visit_spec(protocol_source: str, cycle: int) -> dict:
+def chemo_visit_spec(protocol_source: str, cycle: int, day: int = 1) -> dict:
     """The follow-up spec of a ``chemo_visit`` of regimen ``protocol_source``
     (``chemo_regimens:<name>``) giving cycle ``cycle`` of its course (Issue #3568):
     the visit follows the regimen's route (oral review, injection, bladder
     instillation, infusion), and a cytotoxic cycle starts with its pre-treatment
-    blood count."""
-    from clinosim.locale.loader import load_chemo_regimens
+    blood count. A regimen that gives drugs on several days of its cycle has a
+    visit for each (Issue #4620): the visit of ``day`` gives that day's drugs,
+    and only Day 1 starts with the pre-treatment blood count."""
+    from clinosim.locale.loader import chemo_orders_of_day, load_chemo_regimens
 
     regimen_name = protocol_source.split(":", 1)[1] if ":" in protocol_source else ""
     chemo_data = load_chemo_regimens()
     regimen = (chemo_data.get("regimens") or {}).get(regimen_name) or {}
     route = (chemo_data.get("administration") or {}).get(str(regimen.get("administration") or "iv")) or {}
+    regimen = {**regimen, "cycle_orders": chemo_orders_of_day(regimen, day)}
+    if day != 1:
+        regimen["pretreatment_labs"] = []
     spec: dict = {
         "labs": list(regimen.get("pretreatment_labs") or []),
         "visit_reason": route.get("visit_reason") or {"en": "Chemotherapy infusion"},
@@ -184,6 +189,7 @@ def chemo_visit_spec(protocol_source: str, cycle: int) -> dict:
         "chemo_regimen": regimen,
         "chemo_procedure": route.get("procedure") or {},
         "chemo_cycle": cycle,
+        "chemo_day": day,
     }
     if spec["labs"]:
         spec["pretreatment"] = dict(chemo_data.get("pretreatment") or {})
@@ -329,7 +335,9 @@ def dispatch_calendar_event(event: LifeEvent, ctx: ForwardContext, visit_day: da
                 ctx.patient_records.append(_r)
         return None
     elif event.event_type == "chemo_visit":
-        chemo_spec = chemo_visit_spec(event.protocol_source, int(getattr(event, "chemo_cycle", 0) or 0))
+        chemo_spec = chemo_visit_spec(
+            event.protocol_source, int(getattr(event, "chemo_cycle", 0) or 0), int(getattr(event, "chemo_day", 1) or 1)
+        )
         chemo_dept = resolve_outpatient_department("chemo_visit", event.disease_id, None, ctx.hospital_ops)
         opd_record = _simulate_outpatient_visit(
             patient,

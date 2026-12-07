@@ -33,6 +33,10 @@
 # without it starts 5 minutes after the previous one: every entry after the
 # first of an IV regimen states ``starts`` (Issue #4437), so the stagger never
 # sequences drugs a label orders.
+# An entry states the cycle day it is given on with ``day`` (default 1); a
+# regimen with entries on a later day has a chemotherapy visit on that day of
+# every cycle, giving that day's entries, and only the Day-1 visit has the
+# pre-treatment blood count (Issue #4620; FOLFOX Day 2).
 # ``contains_drug_classes`` on each regimen exposes the drug classes an
 # active regimen represents so the chronic-med sampler
 # (`patient/activator.derive_home_medications`) can gate mutually-
@@ -62,11 +66,16 @@ regimens:
       # mg/m 2 as a 22-hour continuous infusion." Japan: the ELPLAT insert (PMDA
       # 4291410A1029_2_02, revised 2025-09, 7.4) quotes the same schedule (the
       # "FOLFOX4" of the US label) with ホリナート200mg/m2 and the 22-hour
-      # fluorouracil 600mg/m2, so both countries give it. Day 2 of the label
-      # (leucovorin 200 mg/m2 over 120 minutes, the fluorouracil bolus, a second
-      # 22-hour infusion) is a second day's administration and is not modelled:
-      # one chemo visit is one Day-1 visit (see the note on GemNabP). The
-      # leucovorin 400 mg/m2 and 46-hour fluorouracil of the "mFOLFOX6" regimen
+      # fluorouracil 600mg/m2, so both countries give it. Day 2 (Issue #4620), US
+      # label 2.1: "Day 2 Administer leucovorin 200 mg/m 2 as an intravenous
+      # infusion over 120 minutes, followed by fluorouracil 400 mg/m 2 as
+      # intravenous bolus over 2-4 minutes, followed by fluorouracil 600 mg/m 2 as
+      # a 22-hour continuous infusion." Japan: the ELPLAT insert (PMDA
+      # 400186_4291410A1029_2_03, 2026-12 revision, the 第1日目 / 第2日目 table of the
+      # FOLFOX4 dosage): 「第2日目 ホリナート200mg/m2を120分かけて点滴静注し、その後
+      # フルオロウラシル400mg/m2を2～4分間で急速静脈内投与、引き続き...フルオロウラシル
+      # 600mg/m2を22時間かけて持続静注する」. The entries with ``day: 2`` are the
+      # Day-2 visit's, the day after Day 1. The leucovorin 400 mg/m2 and 46-hour fluorouracil of the "mFOLFOX6" regimen
       # are in no label read here and are not used.
       - {drug_id: oxaliplatin,  dose: "85mg/m2",                        route: "IV"}
       - {drug_id: leucovorin,   dose: "200mg/m2",                       route: "IV", starts: with_previous}
@@ -76,6 +85,9 @@ regimens:
       # from its start), as the oxaliplatin label above states.
       - {drug_id: fluorouracil, dose: "400mg/m2 bolus",     route: "IV", starts: after_previous}
       - {drug_id: fluorouracil, dose: "600mg/m2 over 22h",  route: "IV", infusion_hours: 22, starts: after_previous}
+      - {day: 2, drug_id: leucovorin,   dose: "200mg/m2",                       route: "IV"}
+      - {day: 2, drug_id: fluorouracil, dose: "400mg/m2 bolus",     route: "IV", starts: after_previous}
+      - {day: 2, drug_id: fluorouracil, dose: "600mg/m2 over 22h",  route: "IV", infusion_hours: 22, starts: after_previous}
   CarboPem:                              # lung adjuvant / advanced
     administration: iv
     # Carboplatin is written as a target AUC and given as the Calvert dose for
@@ -123,8 +135,8 @@ regimens:
   GemNabP:                               # pancreatic first-line (Von Hoff protocol)
     # Real Von Hoff MPACT schedule: nab-paclitaxel 125 mg/m2 IV + gemcitabine
     # 1000 mg/m2 IV Day 1, 8, 15 of a 28-day cycle. Simplified here as one
-    # Day-1 chemo_visit per cycle (same pattern FOLFOX/CarboPem use — the
-    # per-day expansion is a future MedicationAdmin slice).
+    # Day-1 chemo_visit per cycle (the Days 8 and 15 are not modelled: only
+    # FOLFOX has a day-2 visit, Issue #4620).
     administration: iv
     pretreatment_labs: [CBC]
     cycle_interval_days: 28

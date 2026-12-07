@@ -87,7 +87,7 @@ def test_c15_c16_folfox_emits_at_14_day_cadence_1280() -> None:
             assert all(e.event_type == "chemo_visit" for e in events), events
             assert all(e.disease_id == code for e in events), (code, events)
             assert all(e.protocol_source == "chemo_regimens:FOLFOX" for e in events), events
-            dates = sorted(e.timestamp for e in events)
+            dates = sorted(e.timestamp for e in events if e.chemo_day == 1)  # Day 2: Issue #4620
             gaps = [(dates[j + 1] - dates[j]).days for j in range(len(dates) - 1)]
             assert all(g == 14 for g in gaps), f"non-14-day FOLFOX gaps for {code} {pid}: {gaps}"
             found = True
@@ -164,11 +164,11 @@ def test_folfox_c18_cycle_interval_is_14_days() -> None:
         person = _make_person(pid, "F", 65, ["C18"])
         events = _chemo_cycle_events(person, year=2024)
         if events and events[0].protocol_source == "chemo_regimens:FOLFOX":
-            dates = sorted(e.timestamp for e in events)
+            dates = sorted(e.timestamp for e in events if e.chemo_day == 1)  # Day 2: Issue #4620
             gaps = [(dates[i + 1] - dates[i]).days for i in range(len(dates) - 1)]
             assert all(g == 14 for g in gaps), f"non-14-day gaps: {gaps}"
             # course_cycles=12 caps the year
-            assert len(events) <= 12
+            assert len([e for e in events if e.chemo_day == 1]) <= 12
             return
     pytest.fail("No C18 patient picked FOLFOX across 200 draws")
 

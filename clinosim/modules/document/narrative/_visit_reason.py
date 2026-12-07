@@ -428,18 +428,21 @@ def _visit_regimen(ctx: Any) -> dict[str, Any] | None:
     """The regimen (``chemo_regimens.yaml``) whose drugs were all given at
     the visit, compared by catalog id (``codes.drugs.drug_ref``)."""
     from clinosim.codes.drugs import drug_ref
-    from clinosim.locale.loader import load_chemo_regimens
+    from clinosim.locale.loader import chemo_orders_of_day, chemo_regimen_days, load_chemo_regimens
 
     given = {drug_id or drug_ref(name) for drug_id, name, _dose in _chemo_given(ctx)}
     given.discard("")
     if not given:
         return None
     for regimen in (load_chemo_regimens().get("regimens") or {}).values():
-        ids = {
-            str(o.get("drug_id") or "") or drug_ref(str(o.get("drug") or "")) for o in regimen.get("cycle_orders") or []
-        }
-        if ids and "" not in ids and ids <= given:
-            return dict(regimen)
+        # A visit gives the drugs of one day of the cycle (Issue #4620).
+        for day in chemo_regimen_days(regimen):
+            ids = {
+                str(o.get("drug_id") or "") or drug_ref(str(o.get("drug") or ""))
+                for o in chemo_orders_of_day(regimen, day)
+            }
+            if ids and "" not in ids and ids <= given:
+                return dict(regimen)
     return None
 
 
