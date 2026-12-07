@@ -1,0 +1,28 @@
+{
+  "document_id": "doc-ENC-FORCED-0001-013699914137-110-night",
+  "encounter_id": "ENC-FORCED-0001-013699914137",
+  "narrative": {
+    "facts_used": [
+      "ctx.shift",
+      "ctx.author_practitioner_id",
+      "ctx.vitals.shift",
+      "ctx.vitals.shift.pain",
+      "ctx.vitals.shift.fever",
+      "ctx.intake_output_records.previous_day",
+      "ctx.orders.diet.shift",
+      "ctx.adl_assessments.shift",
+      "ctx.medications.today",
+      "ctx.day_index"
+    ],
+    "generated_at": "2024-07-09T08:00:00+09:00",
+    "generator": "llm-mock",
+    "generator_metadata": {
+      "day_index": 24,
+      "generator": "template",
+      "lang": "ja",
+      "shift": "night"
+    },
+    "sections": {},
+    "text": "【看護記録(深夜)】 入院 25 日目\n記録者: 石山 ミツ\n患者状態: BP 110/78, HR 121, SpO2 97%, T 38.1°C。\n与薬: アセトアミノフェン 1000mg 静注 6時間毎 頓用（38.5℃以上の発熱時）。\n疼痛あり、NRS 4。\n38.1°Cの発熱あり、アセトアミノフェン投与、経過観察。\n前日 (7/8) の水分出納: 摂取 753 mL、排出 888 mL (うち尿 255 mL)、バランス -135 mL。\n食事: 軟菜食、摂食は一部介助、前日の経口摂取量 427 mL。\nADL: Barthel 指数 55/100 (中等度介助)、移動は介助歩行、排泄は一部介助。必要な介助を実施。"
+  }
+}

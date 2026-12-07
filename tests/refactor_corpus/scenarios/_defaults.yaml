@@ -15,5 +15,10 @@
 # file, scenarios/<NNN>_<id>.yaml (NNN orders the output; the next free multiple of
 # ten, or a gap number to insert one), and edit no other file.
 #
+# A `patient:` block may set `baseline_vitals: {spo2: 95.5, heart_rate: 110, ...}` (forced
+# scenarios: run_forced applies it right after activation, keys of BaselineVitals, any other key raises):
+# a test-only knob that reaches a path reading a vital sign by construction (Issue #4561 gave the baseline
+# vital signs a stream of their own, so they are no longer a side effect of the other draws).
+#
 # Keys every scenario inherits unless it sets them itself:
 countries: [US, JP]

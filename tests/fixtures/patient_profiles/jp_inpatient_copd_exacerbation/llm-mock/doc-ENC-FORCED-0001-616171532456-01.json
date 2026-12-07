@@ -32,7 +32,7 @@
       "hpi": "[Mock LLM response #1 — hpi]",
       "medications_at_home": "常用薬なし",
       "past_medical_history": "COPD（慢性閉塞性肺疾患） [J44.9]",
-      "physical_examination": "バイタルサイン: BP 124/78 mmHg, HR 85/min, T 36.8°C, SpO2 81% (RA), RR 28/min。一般状態: 意識清明、中等度の苦痛様。呼吸器: 喘鳴、呼吸音減弱、呼気延長、呼吸数増加",
+      "physical_examination": "バイタルサイン: BP 122/86 mmHg, HR 100/min, T 36.6°C, SpO2 85% (RA), RR 28/min。一般状態: 意識清明、中等度の苦痛様。呼吸器: 喘鳴、呼吸音減弱、呼気延長、呼吸数増加",
       "social_history": "喫煙歴: 非喫煙者; 飲酒歴: 飲酒なし; 職業: その他"
     },
     "text": ""

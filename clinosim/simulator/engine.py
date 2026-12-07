@@ -3,8 +3,10 @@
 from __future__ import annotations
 
 import calendar
+import dataclasses
 from datetime import date, timedelta
 from pathlib import Path
+from typing import Any
 
 from clinosim import __version__ as _clinosim_version
 from clinosim import determinism, fired_counters
@@ -339,6 +341,23 @@ def run_beta(
     )
 
 
+def _apply_baseline_vitals_override(patient: Any, override: dict[str, Any] | None) -> None:
+    """Test-only knob of a forced scenario (``patient_overrides["baseline_vitals"]``): set the
+    patient's baseline vital signs right after activation, so a path that reads a vital sign
+    (the oxygen course below a room-air SpO2 of 92 %) is reached by construction. Keys are
+    the fields of ``BaselineVitals``; any other key raises ``ValueError``."""
+    if not override:
+        return
+    fields = {f.name for f in dataclasses.fields(patient.baseline_vitals)} - {"reference_age_months"}
+    unknown = set(override) - fields
+    if unknown:
+        raise ValueError(
+            f"patient_overrides.baseline_vitals: unknown key(s) {sorted(unknown)}; allowed {sorted(fields)}"
+        )
+    for name, value in override.items():
+        setattr(patient.baseline_vitals, name, type(getattr(patient.baseline_vitals, name))(value))
+
+
 def run_forced(scenario: ForcedScenario, config: SimulatorConfig | None = None) -> CIFDataset:
     """Generate data for a specific forced scenario only. No population needed.
 
@@ -396,7 +415,8 @@ def run_forced(scenario: ForcedScenario, config: SimulatorConfig | None = None) 
             given_name=t("module_text.test_given", lang_for(config.country), n=i + 1),
             chronic_conditions=scenario.patient_overrides.get("chronic_conditions", []),
         )
-        patient = activate_patient(person, rng, _demo)
+        patient = activate_patient(person, rng, _demo, master_seed=config.random_seed)
+        _apply_baseline_vitals_override(patient, scenario.patient_overrides.get("baseline_vitals"))
 
         # Force severity and archetype
         severity = scenario.severity or FORCED_SCENARIO_DEFAULT_SEVERITY

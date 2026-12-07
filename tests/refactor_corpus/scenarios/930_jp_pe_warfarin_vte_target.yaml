@@ -7,6 +7,8 @@ id: jp_pe_warfarin_vte_target
 disease: pulmonary_embolism
 count: 3
 severity: moderate
+# A recovering course, so every patient leaves alive on warfarin with its discharge instruction.
+archetype: smooth_recovery
 patient: {age: 60, sex: F}
 countries: [JP]
 expect:

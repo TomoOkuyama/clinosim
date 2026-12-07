@@ -41,10 +41,10 @@
     },
     "sections": {
       "assessment": "Problem: Nontraumatic intracerebral hemorrhage, unspecified (I61.9), hospital day 1. Notable labs (past 24 h): CRP 19.2 mg/L [H], albumin 3.4 g/dL [L], glucose 114 mg/dL [H].",
-      "objective": "BP 123/78 mmHg, HR 101 bpm, RR 16 /min, SpO2 98% (nasal cannula 3.5 L/min), T 36.6°C (past 24 h: SpO2 min 94%)",
+      "objective": "BP 106/78 mmHg, HR 114 bpm, RR 16 /min, SpO2 95% (RA), T 36.6°C",
       "plan": "Continue current medications: Nicardipine, NS 80 mL/h. Given once: Labetalol. Procedures today: Nasogastric tube insertion, Transthoracic echocardiography, Central venous catheter insertion. Planned later today: Urinary catheter insertion, Craniotomy for intracranial hematoma evacuation.",
-      "subjective": "Hospital day 1. SpO2 fell to 94% in the past 24 h; now 98%. Persistent headache (NRS 5). New decrease in level of consciousness (AVPU V); orientation being monitored."
+      "subjective": "Hospital day 1. Persistent headache (NRS 5). New decrease in level of consciousness (AVPU V); orientation being monitored."
     },
-    "text": "S: Hospital day 1. SpO2 fell to 94% in the past 24 h; now 98%. Persistent headache (NRS 5). New decrease in level of consciousness (AVPU V); orientation being monitored.\nO: BP 123/78 mmHg, HR 101 bpm, RR 16 /min, SpO2 98% (nasal cannula 3.5 L/min), T 36.6°C (past 24 h: SpO2 min 94%)\nA: Problem: Nontraumatic intracerebral hemorrhage, unspecified (I61.9), hospital day 1. Notable labs (past 24 h): CRP 19.2 mg/L [H], albumin 3.4 g/dL [L], glucose 114 mg/dL [H].\nP: Continue current medications: Nicardipine, NS 80 mL/h. Given once: Labetalol. Procedures today: Nasogastric tube insertion, Transthoracic echocardiography, Central venous catheter insertion. Planned later today: Urinary catheter insertion, Craniotomy for intracranial hematoma evacuation."
+    "text": "S: Hospital day 1. Persistent headache (NRS 5). New decrease in level of consciousness (AVPU V); orientation being monitored.\nO: BP 106/78 mmHg, HR 114 bpm, RR 16 /min, SpO2 95% (RA), T 36.6°C\nA: Problem: Nontraumatic intracerebral hemorrhage, unspecified (I61.9), hospital day 1. Notable labs (past 24 h): CRP 19.2 mg/L [H], albumin 3.4 g/dL [L], glucose 114 mg/dL [H].\nP: Continue current medications: Nicardipine, NS 80 mL/h. Given once: Labetalol. Procedures today: Nasogastric tube insertion, Transthoracic echocardiography, Central venous catheter insertion. Planned later today: Urinary catheter insertion, Craniotomy for intracranial hematoma evacuation."
   }
 }

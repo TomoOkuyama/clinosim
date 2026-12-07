@@ -3,33 +3,48 @@
   "encounter_id": "ENC-FORCED-0001-160487169457",
   "narrative": {
     "facts_used": [
-      "ctx.encounter.chief_complaint",
-      "ctx.medications",
-      "ctx.procedures",
-      "ctx.discharge_medications",
-      "ctx.vitals",
-      "ctx.encounter.discharge_disposition",
-      "ctx.los_days",
-      "ctx.diagnoses",
-      "ctx.discharge_medications",
-      "discharge_instructions.baseline",
-      "discharge_instructions.disease_specific.hemorrhagic_stroke",
-      "discharge_instructions.follow_up"
+      "composed:progress_note_soap_en",
+      "ctx.progress_subjective.state_composed.en",
+      "ctx.vitals[day_7].en",
+      "ctx.progress_assessment.state_composed.en",
+      "ctx.progress_plan.state_composed.en",
+      "ctx.day_index",
+      "ctx.clinical_course_archetype"
     ],
-    "generated_at": "2024-06-22T10:16:00Z",
+    "generated_at": "2024-06-22T04:16:00Z",
     "generator": "template",
     "generator_metadata": {
+      "day_index": 7,
       "generator": "template",
-      "lang": "en"
+      "lang": "en",
+      "raw_text_rejoin": {
+        "order": [
+          [
+            "S:",
+            "subjective"
+          ],
+          [
+            "O:",
+            "objective"
+          ],
+          [
+            "A:",
+            "assessment"
+          ],
+          [
+            "P:",
+            "plan"
+          ]
+        ],
+        "separator": "\n"
+      }
     },
     "sections": {
-      "admission_summary": "Chief complaint: Sudden severe headache, vomiting, altered consciousness. Admitted for inpatient care.",
-      "discharge_diagnoses": "Nontraumatic intracerebral hemorrhage, unspecified (I61.9)",
-      "discharge_instructions": "Drink plenty of fluids. Get adequate rest and avoid overexertion. Neurology/neurosurgery follow-up within 2-4 weeks. Repeat imaging per plan. Strict blood pressure control is essential. Do NOT restart anticoagulants without specialist approval. Strict blood pressure control (BP <140/90 target). Continue rehabilitation. Call ambulance immediately for severe headache, vomiting, weakness recurrence, or consciousness change. Activity restrictions per neurologist. Early rehabilitation as tolerated. Low-sodium diet. Blood pressure home monitoring twice daily.",
-      "discharge_medications": "Amlodipine 5mg PO daily x90d; Levetiracetam 500mg PO BID x30d",
-      "follow_up": "Neurology/neurosurgery follow-up within 2-4 weeks. Repeat imaging per plan.",
-      "hospital_course": "Length of stay: 7 days (primary reason: Sudden severe headache, vomiting, altered consciousness). Main treatment: other parenteral drugs (Labetalol, Nicardipine, Sodium Chloride 23.4% Injectable Solution). Key procedures: Urinary catheter insertion (2024-06-15), Nasogastric tube insertion (2024-06-15), Transthoracic echocardiography (2024-06-15), Central venous catheter insertion (2024-06-15), Craniotomy for intracranial hematoma evacuation (2024-06-15). Medication changes from admission: started Amlodipine, Levetiracetam. Vital signs at discharge: BP 131/78 mmHg, HR 92 bpm, RR 17 /min, SpO2 96% (RA), T 36.4°C. Condition at discharge: discharged home, Barthel Index 65/100."
+      "assessment": "Problem: Nontraumatic intracerebral hemorrhage, unspecified (I61.9), hospital day 8. Post-operative day 7 (Craniotomy for intracranial hematoma evacuation). Complications noted (hydrocephalus, onset hospital day 4); management ongoing. Vital signs worsening compared with the previous day (new low SpO2). Abnormal vital signs persisting (tachycardia); no improvement yet. Notable labs (past 24 h): WBC 12077 /uL [H] (prior 10049), glucose 110 mg/dL [H] (prior 113).",
+      "objective": "BP 112/78 mmHg, HR 105 bpm, RR 15 /min, SpO2 93% (RA), T 37.3°C (past 24 h: Tmax 38.1°C, HR max 111 bpm)",
+      "plan": "Continue current medications: Nicardipine. Diet: Soft diet.",
+      "subjective": "Hospital day 8. Fever up to 38.1°C in the past 24 h; now 37.3°C, below the fever threshold. SpO2 93% (worsening)."
     },
-    "text": ""
+    "text": "S: Hospital day 8. Fever up to 38.1°C in the past 24 h; now 37.3°C, below the fever threshold. SpO2 93% (worsening).\nO: BP 112/78 mmHg, HR 105 bpm, RR 15 /min, SpO2 93% (RA), T 37.3°C (past 24 h: Tmax 38.1°C, HR max 111 bpm)\nA: Problem: Nontraumatic intracerebral hemorrhage, unspecified (I61.9), hospital day 8. Post-operative day 7 (Craniotomy for intracranial hematoma evacuation). Complications noted (hydrocephalus, onset hospital day 4); management ongoing. Vital signs worsening compared with the previous day (new low SpO2). Abnormal vital signs persisting (tachycardia); no improvement yet. Notable labs (past 24 h): WBC 12077 /uL [H] (prior 10049), glucose 110 mg/dL [H] (prior 113).\nP: Continue current medications: Nicardipine. Diet: Soft diet."
   }
 }

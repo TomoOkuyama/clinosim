@@ -6,7 +6,6 @@ nothing."""
 from __future__ import annotations
 
 import copy
-import logging
 
 import pytest
 
@@ -44,27 +43,32 @@ def test_unknown_start_key_fails_validation() -> None:
 
 
 @pytest.mark.parametrize("country", ["US"])
-def test_septic_shock_archetype_gives_norepinephrine_from_the_shock_day(country: str) -> None:
-    from clinosim.simulator import run_forced
-    from clinosim.types.config import ForcedScenario, SimulatorConfig
-
-    logging.disable(logging.WARNING)
-    try:
-        ds = run_forced(
-            ForcedScenario(disease_id="sepsis", count=1, severity="severe", archetype="sudden_deterioration"),
-            SimulatorConfig(random_seed=23, country=country),
-        )
-    finally:
-        logging.disable(logging.NOTSET)
-    record = ds.patients[0]
-    admission = record.encounters[0].admission_datetime
-    # Issue #3332: the vasopressor starts from the recorded hypotension of the
-    # shock day (``-VASO-D0-``), not from the archetype's fixed day.
-    starts = [o for o in record.orders if o.drug_id == "norepinephrine" and "-VASO-D0-" in o.order_id]
-    assert starts, "norepinephrine is not ordered on the shock day"
-    given = [
-        m
-        for m in record.medication_administrations
-        if m.status == "given" and "vasopressor" in drug_classes(m.drug_id or m.drug_name)
-    ]
-    assert given and min((m.actual_datetime or m.scheduled_datetime) for m in given).date() == admission.date()
+def test_septic_shock_archetype_gives_norepinephrine_from_the_shock_day(country: str, stay_factory) -> None:
+    # Whether the shock day records a mean arterial pressure below the target depends on the patient's
+    # baseline blood pressure (a draw of the person), so the claim is stated over six forced stays: the
+    # vasopressor of every stay that records the hypotension on day 0 is ordered on day 0 and given on the
+    # admission date, and the stays make that case at least once.
+    records = stay_factory(
+        "sepsis",
+        country=country,
+        severity="severe",
+        archetype="sudden_deterioration",
+        count=6,
+        expect=["response.vasopressor.started"],
+    )
+    shock_day = 0
+    for record in records:
+        admission = record.encounters[0].admission_datetime
+        # Issue #3332: the vasopressor starts from the recorded hypotension of the
+        # shock day (``-VASO-D0-``), not from the archetype's fixed day.
+        starts = [o for o in record.orders if o.drug_id == "norepinephrine" and "-VASO-D0-" in o.order_id]
+        if not starts:
+            continue
+        shock_day += 1
+        given = [
+            m
+            for m in record.medication_administrations
+            if m.status == "given" and "vasopressor" in drug_classes(m.drug_id or m.drug_name)
+        ]
+        assert given and min((m.actual_datetime or m.scheduled_datetime) for m in given).date() == admission.date()
+    assert shock_day, "no stay of six ordered norepinephrine on the shock day"

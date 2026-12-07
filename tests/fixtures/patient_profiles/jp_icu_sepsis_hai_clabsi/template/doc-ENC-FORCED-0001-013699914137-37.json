@@ -3,46 +3,47 @@
   "encounter_id": "ENC-FORCED-0001-013699914137",
   "narrative": {
     "facts_used": [
-      "ctx.vitals.today",
-      "physical_exam_findings.dip_then_recovery.day_35",
-      "ctx.exam.unchanged_from_previous_day",
-      "ctx.day_index",
-      "ctx.clinical_course_archetype"
+      "ctx.diagnoses[0].admission_diagnosis_code",
+      "ctx.encounter.admission_datetime",
+      "ctx.diagnoses",
+      "ctx.encounter.chief_complaint_ja",
+      "chief_complaint_variants.sepsis[3]",
+      "ctx.patient.demographics",
+      "ctx.encounter.chief_complaint",
+      "ctx.patient.chronic_conditions",
+      "ctx.medications",
+      "ctx.procedures",
+      "ctx.icu_discharge_day",
+      "ctx.complications_events",
+      "ctx.lab_results",
+      "ctx.microbiology",
+      "ctx.vitals",
+      "ctx.encounter.discharge_disposition",
+      "ctx.los_days",
+      "ctx.encounter.discharge_datetime",
+      "ctx.diagnoses",
+      "ctx.working_diagnoses",
+      "discharge_instructions.baseline",
+      "discharge_instructions.disease_specific.sepsis"
     ],
-    "generated_at": "2024-07-20T02:31:00+09:00",
+    "generated_at": "2024-07-20T11:31:00+09:00",
     "generator": "template",
     "generator_metadata": {
-      "day_index": 35,
       "generator": "template",
-      "lang": "ja",
-      "raw_text_rejoin": {
-        "order": [
-          [
-            "S（主観）",
-            "subjective"
-          ],
-          [
-            "O（客観）",
-            "objective"
-          ],
-          [
-            "A（評価）",
-            "assessment"
-          ],
-          [
-            "P（計画）",
-            "plan"
-          ]
-        ],
-        "separator": "\n"
-      }
+      "lang": "ja"
     },
     "sections": {
-      "assessment": "主病態: 敗血症（A41.9）（入院36日目）。合併症 急性腎障害 (入院4日目発症)、クロストリジウム・ディフィシル腸炎 (入院24日目発症) を認識、対応継続中。バイタルサインは前日より改善傾向 (酸素投与は消失)。バイタルサインはSpO2 低下が持続、改善に乏しい。直近24時間の検査所見: WBC 10314 /uL [H] (前値 11708)、CRP 3.24 mg/dL [H] (前値 1.69)、乳酸 3.0 mmol/L [H] (前値 3.5)、pH 7.32 [L] (前値 7.29)、クレアチニン 2.52 mg/dL [H] (前値 2.26)、PaCO2 33.3 mmHg [L] (前値 33.9)、ほか異常値 3 項目。",
-      "objective": "BP 117/71 mmHg, HR 93 回/分, RR 18 回/分, SpO2 94% (RA), T 37.6°C (直近24時間: 最高体温 38.0°C、SpO2 最低 92%)。呼吸器: 呼吸音清明、SpO2 低下。一般状態、循環器、腹部、神経: 前日と著変なし",
-      "plan": "薬物療法継続: ミカファンギン 100mg 静注 1日1回、ヘパリン。食事: 軟菜食。退院に向けて調整中 (自宅退院予定)。",
-      "subjective": "入院36日目。直近24時間に最高 38.0°C の発熱、現在 37.6°C と発熱基準未満。SpO2 94% (直近24時間の最低 92%) と低下傾向。"
+      "admission_details": "2024-06-15に入院した。",
+      "admission_diagnoses": "1. 敗血症（A41.9）",
+      "admission_reason": "敗血症のため入院となった。",
+      "chief_complaint": "3日前より倦怠感・本日ぐったり",
+      "discharge_details": "2024-07-20自宅退院となった。",
+      "discharge_diagnoses": "黄色ブドウ球菌敗血症（A41.0）。副病名: 敗血症性ショック（R57.2）、せん妄（F05）、急性腎障害（N17.9）、急性呼吸窮迫症候群（ARDS）（J80）、クロストリジウム・ディフィシルによる腸炎（A04.7）、多発ニューロパチー（G62.8）。",
+      "discharge_instructions": "十分な水分摂取を心がけてください。 十分な休息をとり、無理な活動は控えてください。 退院後 1-2 週間以内に外来受診をお願いします。 処方された薬を指示通り内服してください。 1 日 2 回体温測定。体調に合わせた休息・食事を心がけてください。 発熱 38℃ 以上、悪寒、意識障害、頻脈、尿量減少、新たな疼痛出現時は救急受診してください。 徐々に通常活動を再開してください。 バランスの良い食事を心がけてください。",
+      "discharge_medications": "退院処方なし",
+      "hospital_course": "入院期間 35 日間（主病名/主訴: 3日前より倦怠感・本日ぐったり）。主な治療: 昇圧薬・強心薬（ノルアドレナリン）／抗微生物薬（バンコマイシン、メロペネム、ミカファンギン、フィダキソマイシン）／抗血栓療法（ヘパリン）／鎮痛薬（アセトアミノフェン）／その他の注射薬（ファモチジン）。主な処置・手技: 尿道カテーテル挿入（2024-06-15）、中心静脈カテーテル挿入（2024-06-15）、動脈ライン挿入（2024-06-15）、気管挿管（2024-06-21）。急性呼吸窮迫症候群 (ARDS)を認め、入院7日目（2024-06-21）から10日目（2024-06-24）まで集中治療室（ICU）で管理し、一般病棟へ転棟した。経過中の合併症: 急性腎障害（入院第6日目発症）、急性呼吸窮迫症候群 (ARDS)（入院第7日目発症）、ICU せん妄（入院第8日目発症）、クロストリジウム・ディフィシル腸炎（入院第16日目発症）、重症疾患多発ニューロパチー（入院第29日目発症）。主な異常検査値: 入院第7日目 クレアチニン 4.26 mg/dL [H] (前値 2.63、急性腎障害 (KDIGO基準))。培養検査: 血液培養 (2024-06-14 採取) で黄色ブドウ球菌を検出。退院時のバイタルサイン: BP 112/77 mmHg, HR 114 回/分, RR 18 回/分, SpO2 98% (RA), T 36.9°C。退院時の状態: 自宅退院、Barthel 指数 60/100。",
+      "present_illness": "74歳男性患者。主訴: 3日前より倦怠感・本日ぐったり。既往: 慢性腎臓病。ROS: 頭痛なし、痙攣なし。"
     },
-    "text": "S（主観） 入院36日目。直近24時間に最高 38.0°C の発熱、現在 37.6°C と発熱基準未満。SpO2 94% (直近24時間の最低 92%) と低下傾向。\nO（客観） BP 117/71 mmHg, HR 93 回/分, RR 18 回/分, SpO2 94% (RA), T 37.6°C (直近24時間: 最高体温 38.0°C、SpO2 最低 92%)。呼吸器: 呼吸音清明、SpO2 低下。一般状態、循環器、腹部、神経: 前日と著変なし\nA（評価） 主病態: 敗血症（A41.9）（入院36日目）。合併症 急性腎障害 (入院4日目発症)、クロストリジウム・ディフィシル腸炎 (入院24日目発症) を認識、対応継続中。バイタルサインは前日より改善傾向 (酸素投与は消失)。バイタルサインはSpO2 低下が持続、改善に乏しい。直近24時間の検査所見: WBC 10314 /uL [H] (前値 11708)、CRP 3.24 mg/dL [H] (前値 1.69)、乳酸 3.0 mmol/L [H] (前値 3.5)、pH 7.32 [L] (前値 7.29)、クレアチニン 2.52 mg/dL [H] (前値 2.26)、PaCO2 33.3 mmHg [L] (前値 33.9)、ほか異常値 3 項目。\nP（計画） 薬物療法継続: ミカファンギン 100mg 静注 1日1回、ヘパリン。食事: 軟菜食。退院に向けて調整中 (自宅退院予定)。"
+    "text": ""
   }
 }

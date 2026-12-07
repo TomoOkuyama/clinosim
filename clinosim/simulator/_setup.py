@@ -160,7 +160,7 @@ def _activate_cached_person(
         if as_of_year is not None:
             person.note_chronic_conditions(as_of_year)
         act_rng = derive_phase_rng(master_seed, PHASE_INPATIENT_SIM, f"activate|{person.person_id}")
-        patient = activate_patient(person, act_rng, demo, as_of_year=as_of_year)
+        patient = activate_patient(person, act_rng, demo, as_of_year=as_of_year, master_seed=master_seed)
         # One ledger per person across the per-year profiles (Issue #2862).
         patient.visit_ledger = person.visit_ledger
         # Issue #2877: a statin the clinic titrated stays at its dose;

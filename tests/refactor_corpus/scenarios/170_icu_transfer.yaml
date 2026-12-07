@@ -1,7 +1,11 @@
 id: icu_transfer
 disease: acute_mi
 severity: severe
-patient: {age: 66, sex: M}
+# The oxygen course starts when the room-air SpO2 falls below 92 % and is weaned when it recovers. The shock
+# of day 1 lowers the SpO2 from the baseline, so the baseline is set by `patient.baseline_vitals` (a test-only
+# knob: baseline vital signs set right after activation, keys of BaselineVitals): 95.5 % dips below 92 % in the
+# shock and recovers after it (94 % never recovers, 97 % never dips); the draw of the person no longer matters.
+patient: {age: 66, sex: M, baseline_vitals: {spo2: 95.5}}
 force_complications: [{name: cardiogenic_shock, day: 1}]
 expect:
   all:
