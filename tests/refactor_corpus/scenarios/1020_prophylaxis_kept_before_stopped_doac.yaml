@@ -6,13 +6,14 @@
 # `therapeutic_anticoagulation`); a uremic bleed on day 5 stops the
 # anticoagulant with a `DISCONTINUE` marker. The marker is not a running
 # anticoagulant, so the prophylaxis before day 3 is still written, and it is not
-# given again after the bleed.
+# given again after the bleed. The uremic encephalopathy on day 3 is forced so that the stay lasts to
+# day 5: before Issue #4555 a chance draw of it kept the stay that long.
 id: prophylaxis_kept_before_stopped_doac
 disease: acute_kidney_injury
 severity: mild
 archetype: smooth_recovery
 patient: {age: 50, sex: M}
-force_complications: [{name: dvt, day: 3}, {name: bleeding_uremic_platelet_dysfunction, day: 5}]
+force_complications: [{name: uremic_encephalopathy, day: 3}, {name: dvt, day: 3}, {name: bleeding_uremic_platelet_dysfunction, day: 5}]
 expect:
   all:
     - complication.treatment.start_anticoagulation

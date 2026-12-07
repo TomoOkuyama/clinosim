@@ -15,14 +15,14 @@
   "true": 630
  },
  "BUN_above_100": {
-  "sha256": "2378046a02a0fc80",
-  "supported": false,
-  "true": 0
+  "sha256": "8236ab400fdb47d3",
+  "supported": true,
+  "true": 630
  },
  "BUN_above_80": {
-  "sha256": "2378046a02a0fc80",
-  "supported": false,
-  "true": 0
+  "sha256": "8236ab400fdb47d3",
+  "supported": true,
+  "true": 630
  },
  "CHA2DS2_VASc_high": {
   "sha256": "2378046a02a0fc80",
@@ -70,14 +70,14 @@
   "true": 1260
  },
  "INR_above_2": {
-  "sha256": "2378046a02a0fc80",
-  "supported": false,
-  "true": 0
+  "sha256": "8236ab400fdb47d3",
+  "supported": true,
+  "true": 630
  },
  "INR_above_2.5": {
-  "sha256": "2378046a02a0fc80",
-  "supported": false,
-  "true": 0
+  "sha256": "8236ab400fdb47d3",
+  "supported": true,
+  "true": 630
  },
  "Inflammation_level > 0.5": {
   "sha256": "2378046a02a0fc80",
@@ -85,9 +85,9 @@
   "true": 0
  },
  "K_below_3.0_or_above_6.0": {
-  "sha256": "2378046a02a0fc80",
-  "supported": false,
-  "true": 0
+  "sha256": "8236ab400fdb47d3",
+  "supported": true,
+  "true": 630
  },
  "N18": {
   "sha256": "34ffac01ab5d572d",
@@ -330,14 +330,14 @@
   "true": 840
  },
  "concurrent_antiplatelet": {
-  "sha256": "2378046a02a0fc80",
-  "supported": false,
-  "true": 0
+  "sha256": "8236ab400fdb47d3",
+  "supported": true,
+  "true": 630
  },
  "concurrent_beta_blocker_and_ccb": {
-  "sha256": "2378046a02a0fc80",
-  "supported": false,
-  "true": 0
+  "sha256": "8236ab400fdb47d3",
+  "supported": true,
+  "true": 630
  },
  "consciousness_impairment >= 0.25": {
   "sha256": "f14710016c6309f3",
@@ -445,14 +445,14 @@
   "true": 0
  },
  "elevated_bilirubin": {
-  "sha256": "2378046a02a0fc80",
-  "supported": false,
-  "true": 0
+  "sha256": "8236ab400fdb47d3",
+  "supported": true,
+  "true": 630
  },
  "elevated_bilirubin_at_admission": {
-  "sha256": "2378046a02a0fc80",
-  "supported": false,
-  "true": 0
+  "sha256": "8236ab400fdb47d3",
+  "supported": true,
+  "true": 630
  },
  "emphysema_predominant": {
   "sha256": "2378046a02a0fc80",
@@ -540,9 +540,9 @@
   "true": 0
  },
  "hypercapnia": {
-  "sha256": "2378046a02a0fc80",
-  "supported": false,
-  "true": 0
+  "sha256": "8236ab400fdb47d3",
+  "supported": true,
+  "true": 630
  },
  "hypercapnia_baseline": {
   "sha256": "2378046a02a0fc80",
@@ -810,9 +810,9 @@
   "true": 1260
  },
  "no_ppi": {
-  "sha256": "2378046a02a0fc80",
-  "supported": false,
-  "true": 0
+  "sha256": "f6d0968959108190",
+  "supported": true,
+  "true": 1260
  },
  "no_preoperative_mrcp": {
   "sha256": "2378046a02a0fc80",
@@ -1165,9 +1165,9 @@
   "true": 0
  },
  "thrombolysis_given": {
-  "sha256": "2378046a02a0fc80",
-  "supported": false,
-  "true": 0
+  "sha256": "8236ab400fdb47d3",
+  "supported": true,
+  "true": 630
  },
  "tpa_received": {
   "sha256": "2378046a02a0fc80",
@@ -1185,9 +1185,9 @@
   "true": 0
  },
  "triple_therapy": {
-  "sha256": "2378046a02a0fc80",
-  "supported": false,
-  "true": 0
+  "sha256": "8236ab400fdb47d3",
+  "supported": true,
+  "true": 630
  },
  "ulcer_with_visible_vessel": {
   "sha256": "2378046a02a0fc80",

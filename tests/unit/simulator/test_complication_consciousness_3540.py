@@ -64,6 +64,7 @@ def test_apply_complications_lowers_the_same_day_readings(monkeypatch) -> None:
         intubated_day=None,
         escalation_procedures=[],
         dvt_prophylaxis_planned=False,
+        lab_results=[],
     )
     stay = SimpleNamespace(
         patient=SimpleNamespace(patient_id="P1"),

@@ -1,0 +1,120 @@
+"""Complication risk factors the stay's own record decides (Issue #4555).
+
+Disease protocols name risk factors such as ``Plt_below_50``, ``triple_therapy`` or ``no_ppi``. The
+names of ``reference_data/stay_risk_factors.yaml`` are read from what the stay already holds when a
+complication is drawn: the results resulted so far (:attr:`ComplicationContext.lab_results`, read by
+:func:`lab_holds`) and the medications in effect and taken at home (read by
+``complication_risk_conditions``, which owns the drug classes). The risk-factor registry
+(``complication_risk_conditions.build_risk_factor_registry``) registers the names as the kinds
+:data:`STAY_LAB` and :data:`STAY_MEDICATION`.
+
+``reference_data/risk_factor_expectation.yaml`` holds the expected multiplier of these names per
+disease and complication; :func:`expected_risk_multiplier` reads it and ``engine.evaluate_complications``
+divides the probability of a draw by it, so the rate of the complication in the cohort stays the authored one.
+All of it draws nothing.
+"""
+
+from __future__ import annotations
+
+import functools
+from collections.abc import Iterable
+from pathlib import Path
+from typing import Any, Literal
+
+from pydantic import BaseModel, ConfigDict, Field, model_validator
+
+from clinosim.datafiles import load_data_yaml
+from clinosim.modules.observation.hemolysis_redraw import is_hemolyzed
+
+_DIR = Path(__file__).resolve().parent / "reference_data"
+
+STAY_LAB = "stay_lab"
+"""Kind of a risk-factor name read from the stay's laboratory results."""
+
+STAY_MEDICATION = "stay_medication"
+"""Kind of a risk-factor name read from the stay's medications."""
+
+STAY_RISK_KINDS: frozenset[str] = frozenset({STAY_LAB, STAY_MEDICATION})
+"""The kinds a draw is rescaled for: a complication whose risk factors name none (a complication forced by a
+test carries none) is drawn at its own probability."""
+
+
+class LabCondition(BaseModel):
+    """One laboratory risk factor: the reading of one lab against a limit on one or both sides."""
+
+    model_config = ConfigDict(extra="forbid")
+    lab: str = Field(min_length=1)
+    reading: Literal["latest", "first"]
+    below: float | None = None
+    above: float | None = None
+
+    @model_validator(mode="after")
+    def _has_limit(self) -> LabCondition:
+        if self.below is None and self.above is None:
+            raise ValueError("a laboratory condition needs `below` or `above`")
+        return self
+
+
+class MedicationCondition(BaseModel):
+    """One medication risk factor: every class of ``all`` present, no class of ``none`` present."""
+
+    model_config = ConfigDict(extra="forbid")
+    all: list[str] = Field(default_factory=list)
+    none: list[str] = Field(default_factory=list)
+
+    @model_validator(mode="after")
+    def _has_class(self) -> MedicationCondition:
+        if not self.all and not self.none:
+            raise ValueError("a medication condition needs a class in `all` or `none`")
+        return self
+
+
+class StayRiskFactors(BaseModel):
+    """Schema of ``reference_data/stay_risk_factors.yaml``."""
+
+    model_config = ConfigDict(extra="forbid")
+    labs: dict[str, LabCondition]
+    medications: dict[str, MedicationCondition]
+
+
+class RiskFactorExpectation(BaseModel):
+    """Schema of ``reference_data/risk_factor_expectation.yaml``: disease -> complication -> factor."""
+
+    model_config = ConfigDict(extra="forbid")
+    expected_multiplier: dict[str, dict[str, float]]
+
+
+@functools.cache
+def stay_risk_factors() -> StayRiskFactors:
+    """The validated stay-evaluated risk-factor names."""
+    return StayRiskFactors.model_validate(load_data_yaml(_DIR / "stay_risk_factors.yaml"))
+
+
+@functools.cache
+def _expectation() -> RiskFactorExpectation:
+    return RiskFactorExpectation.model_validate(load_data_yaml(_DIR / "risk_factor_expectation.yaml"))
+
+
+def expected_risk_multiplier(disease_id: str) -> dict[str, float]:
+    """The expected multiplier per complication of ``disease_id`` (an empty dict when it has none)."""
+    return dict(_expectation().expected_multiplier.get(disease_id, {}))
+
+
+def _reading(results: Iterable[Any], spec: LabCondition) -> float | None:
+    """The ``latest`` or ``first`` numeric, not hemolyzed, result of ``spec.lab`` (by result time), or None."""
+    chosen: tuple[Any, float] | None = None
+    for r in results:
+        if r.lab_name != spec.lab or not isinstance(r.value, (int, float)) or is_hemolyzed(r.flag):
+            continue
+        at = r.result_datetime
+        if chosen is None or (at >= chosen[0] if spec.reading == "latest" else at < chosen[0]):
+            chosen = (at, float(r.value))
+    return None if chosen is None else chosen[1]
+
+
+def lab_holds(spec: LabCondition, results: Iterable[Any]) -> bool:
+    """Whether the reading of ``spec.lab`` in ``results`` is beyond a limit of ``spec``."""
+    value = _reading(results, spec)
+    if value is None:
+        return False
+    return (spec.below is not None and value < spec.below) or (spec.above is not None and value > spec.above)

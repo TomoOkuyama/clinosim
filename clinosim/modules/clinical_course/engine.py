@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import math
 from collections import Counter
+from collections.abc import Mapping
 from functools import cache
 from pathlib import Path
 from typing import Any
@@ -81,6 +82,7 @@ from clinosim.modules.clinical_course.complication_risk_conditions import (
 )
 from clinosim.modules.clinical_course.modifier_conditions import ARCHETYPE_MODIFIER_PREDICATES, ArchetypeFacts
 from clinosim.modules.clinical_course.predicates import PLANNED, PredicateRegistry
+from clinosim.modules.clinical_course.stay_risk_conditions import STAY_RISK_KINDS
 from clinosim.modules.disease.reference_ids import disease_yaml_path, known_disease_ids
 from clinosim.modules.physiology.engine import canonical_state_vars
 from clinosim.types.clinical import StateChangeDirective
@@ -487,10 +489,17 @@ def evaluate_complications(
     rng: np.random.Generator,
     severity: str = "moderate",
     context: ComplicationContext | None = None,
+    expected_multiplier: Mapping[str, float] | None = None,
 ) -> list[dict[str, Any]]:
     """Evaluate whether any complications trigger on this day.
 
     Returns list of triggered complications with their state_impact and actions.
+
+    ``expected_multiplier`` (complication name -> factor, ``stay_risk_conditions.expected_risk_multiplier``)
+    is the mean over the cohort's draws of the product of the multipliers of the stay-evaluated risk
+    factors (Issue #4555); the draw probability is divided by it so the cohort rate of the complication
+    stays the authored ``probability_per_day`` while a stay with the factor draws above it. The draw
+    count is unchanged.
     """
     triggered = []
 
@@ -516,11 +525,16 @@ def evaluate_complications(
             prob = comp.get("probability_per_day", COMPLICATION_PROBABILITY_PER_DAY_DEFAULT)
 
         # Apply risk factors
+        stay_decided = False
         for rf in comp.get("risk_factors", []):
             condition = rf.get("condition", "")
             mult = rf.get("multiplier", COMPLICATION_RISK_MULTIPLIER_DEFAULT)
             if _evaluate_risk_condition(condition, state, patient, day, severity, context):
                 prob *= mult
+            predicate = RISK_FACTOR_PREDICATES.resolve(condition)
+            stay_decided = stay_decided or (predicate is not None and predicate.kind in STAY_RISK_KINDS)
+        if expected_multiplier and stay_decided:
+            prob /= expected_multiplier.get(name, 1.0)
 
         if rng.random() < prob:
             active_complications.add(name)

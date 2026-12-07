@@ -117,6 +117,20 @@ def _patients() -> list[PatientProfile]:
     return [PatientProfile(), rich, child, thin, adult, no_profile]
 
 
+def _stay_labs() -> list[Any]:
+    """Results beyond every limit of the stay_lab names (Issue #4555): the first K is 3.2, the latest 2.8."""
+    from datetime import datetime, timedelta
+    from types import SimpleNamespace
+
+    t0 = datetime(2025, 1, 1, 8)
+    rows = [("K", 3.2), ("K", 2.8), ("BUN", 120.0), ("PT_INR", 3.0), ("Plt", 40.0), ("Na", 120.0), ("pH", 6.9)]
+    rows += [("Mg", 1.2), ("pCO2", 60.0), ("T_Bil", 3.0)]
+    return [
+        SimpleNamespace(lab_name=lab, value=v, result_datetime=t0 + timedelta(hours=i), flag=None)
+        for i, (lab, v) in enumerate(rows)
+    ]
+
+
 def _contexts() -> list[ComplicationContext | None]:
     full = ComplicationContext(
         icu_day=1,
@@ -136,10 +150,17 @@ def _contexts() -> list[ComplicationContext | None]:
             "CLINDAMYCIN",
             "APIXABAN",
             "ENOXAPARIN",
+            # the medications of the stay_medication names (Issue #4555)
+            "ASPIRIN",
+            "TICAGRELOR",
+            "ALTEPLASE",
+            "METOPROLOL",
+            "DILTIAZEM",
         },
         home_medications={"PREDNISOLONE", "WARFARIN"},
         procedure_types={"urinary_catheter", "central_line"},
         dvt_prophylaxis=True,
+        lab_results=_stay_labs(),
     )
     sparse = ComplicationContext(icu_day=5, medications={"CEFTRIAXONE"}, dvt_prophylaxis=False)
     return [None, ComplicationContext(), full, sparse]
