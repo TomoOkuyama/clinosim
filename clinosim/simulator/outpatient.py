@@ -503,6 +503,29 @@ def _lab_result_offset(spec: dict) -> timedelta:
     return timedelta(minutes=float(minutes)) if minutes else timedelta(hours=OUTPATIENT_LAB_RESULT_OFFSET_HOURS)
 
 
+def _visit_true_labs(patient: PatientProfile, state: PhysiologicalState, visit_date: datetime) -> dict[str, float]:
+    """The true lab values of ``patient`` at an outpatient visit (draws no
+    randomness): the visit's labs and a visit drug's lab condition (Issue
+    #4655) read the same values."""
+    from clinosim.modules.physiology.engine import (
+        medication_flags_from_context,
+        scenario_flags_from_protocol,
+    )
+
+    # J5 (Phase 2a): outpatient follow-ups carry no acute scenario flag by
+    # design — causes_vte / causes_myocardial_injury describe acute events
+    # (ED / inpatient presentations), not chronic-disease monitoring visits.
+    # Explicit None makes the intent visible and pins the contract.
+    # Phase 2b (2026-06-24): medication flags merged. Outpatient = chronic-
+    # context only — medication_orders=None / current_day=None so only the
+    # chronic warfarin detection runs (post-PE/DVT/embolic-CI on chronic AC).
+    flags = {
+        **scenario_flags_from_protocol(None),
+        **medication_flags_from_context(patient),
+    }
+    return patient_true_labs(state, patient, visit_date, flags)
+
+
 def _result_followup_labs(
     patient: PatientProfile,
     spec: dict,
@@ -520,23 +543,8 @@ def _result_followup_labs(
     # Comorbidity-aware true values via the same physiology path as inpatient (AD-57);
     # reuses the state the vitals were derived from.
     from clinosim.modules.observation.engine import BASELINE_LAB_NORMALS
-    from clinosim.modules.physiology.engine import (
-        medication_flags_from_context,
-        scenario_flags_from_protocol,
-    )
 
-    # J5 (Phase 2a): outpatient follow-ups carry no acute scenario flag by
-    # design — causes_vte / causes_myocardial_injury describe acute events
-    # (ED / inpatient presentations), not chronic-disease monitoring visits.
-    # Explicit None makes the intent visible and pins the contract.
-    # Phase 2b (2026-06-24): medication flags merged. Outpatient = chronic-
-    # context only — medication_orders=None / current_day=None so only the
-    # chronic warfarin detection runs (post-PE/DVT/embolic-CI on chronic AC).
-    _flags = {
-        **scenario_flags_from_protocol(None),
-        **medication_flags_from_context(patient),
-    }
-    _true_labs = patient_true_labs(state, patient, visit_date, _flags)
+    _true_labs = _visit_true_labs(patient, state, visit_date)
     # Reference-normal fallback for analytes physiology doesn't model (HbA1c, WBC, CRP, etc.
     # are physiology-modeled and resolve via _true_labs first). DET-6 single source.
     baseline_values = BASELINE_LAB_NORMALS
@@ -1399,6 +1407,88 @@ def _visit_imaging_orders(
     return orders
 
 
+def _visit_treatment_drugs(
+    patient: PatientProfile,
+    spec: dict,
+    state: PhysiologicalState,
+    encounter: Encounter,
+    visit_date: datetime,
+    opd_nurse_id: str,
+) -> tuple[list[Order], list]:
+    """The drugs of a visit's standing treatment (Issue #4655: the circuit
+    heparin and the epoetin of a hemodialysis session): one order and one
+    administration per ``spec["treatment_drugs"]`` entry, given when the
+    procedure starts by the nurse who took the vitals (no staff draw). An
+    entry with a ``given_when`` is given only when the visit's true value of
+    that lab is below its limit."""
+    from clinosim.codes.drugs import resolve_drug
+    from clinosim.types.encounter import MedicationAdministration
+
+    drugs = spec.get("treatment_drugs") or []
+    if not drugs:
+        return [], []
+    true_labs = _visit_true_labs(patient, state, visit_date) if any(d.get("given_when") for d in drugs) else {}
+    given_at = visit_date + timedelta(minutes=OUTPATIENT_LAB_ORDER_OFFSET_MIN)
+    orders: list[Order] = []
+    mars: list = []
+    for i, drug in enumerate(drugs):
+        gate = drug.get("given_when")
+        if gate is not None:
+            value = true_labs.get(canonical_lab_name(gate["lab"]))
+            if value is None or value >= float(gate["below"]):
+                continue
+        rec = resolve_drug(drug["drug_id"])
+        name = rec.names.get("en", "") or drug["drug_id"]
+        name_ja = rec.names.get("ja", "") or name
+        dose, route = str(drug.get("dose") or ""), str(drug["route"])
+        purpose = drug.get("purpose") or {}
+        order_id = f"ORD-{encounter.encounter_id}-OPD-T{i:02d}"
+        intent_en = t(
+            "encounter_intent.visit_treatment", "en", drug=name, dose=dose, purpose=localized(purpose, "en")
+        ).strip()
+        intent_ja = t(
+            "encounter_intent.visit_treatment",
+            "ja",
+            drug=name_ja,
+            dose=localize_dose_text(dose, "ja"),
+            purpose=localized(purpose, "ja"),
+        ).strip()
+        order = Order(
+            order_id=order_id,
+            encounter_id=encounter.encounter_id,
+            patient_id=patient.patient_id,
+            order_type=OrderType.MEDICATION,
+            display_name=name,
+            urgency="routine",
+            clinical_intent=intent_en,
+            clinical_intent_ja=intent_ja,
+            ordered_datetime=given_at,
+            ordered_by=encounter.attending_physician_id,
+            status=OrderStatus.RESULTED,
+            dose_text_en=dose,
+            dose_text_ja=localize_dose_text(dose, "ja"),
+            route=route,
+            frequency="once",
+            frequency_per_day=1,
+            duration_days=1,
+        )
+        enrich_medication_order(order, dose_str=dose)
+        orders.append(order)
+        mars.append(
+            MedicationAdministration(
+                order_id=order_id,
+                drug_name=name,
+                scheduled_datetime=given_at,
+                actual_datetime=given_at,
+                status="given",
+                dose=dose,
+                route=route,
+                administered_by=opd_nurse_id,
+            )
+        )
+    return orders, mars
+
+
 def _procedural_sedation(
     patient: PatientProfile,
     spec: dict,
@@ -1593,6 +1683,10 @@ def _simulate_outpatient_visit(
         patient, spec, encounter, visit_date, department_id, roster, rng, opd_nurse_id
     )
     orders.extend(sedation_orders)
+    treatment_orders, treatment_mars = _visit_treatment_drugs(
+        patient, spec, visit_state, encounter, visit_date, opd_nurse_id
+    )
+    orders.extend(treatment_orders)
     chemo_procedures, chemo_orders, chemo_mars = chemo_cycle(
         patient,
         spec,
@@ -1622,7 +1716,7 @@ def _simulate_outpatient_visit(
         # Issue #957 Tier-3-A per-cycle chemo MAR emit — only populated on
         # chemo_visit encounters; other outpatient visits keep the default
         # empty list.
-        medication_administrations=list(chemo_mars) + sedation_mars,
+        medication_administrations=list(chemo_mars) + sedation_mars + treatment_mars,
         condition_event=condition_event,
         clinical_diagnosis=clinical_diagnosis,
         discharge_prescription=rx,

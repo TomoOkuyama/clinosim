@@ -4225,6 +4225,10 @@ encounter_intent:
   procedural_sedation:
     ja: "処置時鎮静: {drug} {dose}"
     en: "Procedural sedation: {drug} {dose}"
+  # Issue #4655: a drug of a visit's standing treatment (hemodialysis session).
+  visit_treatment:
+    ja: "外来で投与: {drug} {dose}（{purpose}）"
+    en: "Given at the visit: {drug} {dose} ({purpose})"
 
 # Safety-skip conflicts and rationales written by the simulator (Issue #2406).
 safety_text:

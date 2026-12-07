@@ -28,10 +28,63 @@ workup:
     - {test: "Creatinine", probability: 0.9}
     - {test: "Hb", probability: 0.5}
 
+# The drugs of a session (Issue #4655). ``drug_id`` + ``given_as: treatment``
+# make the visit order and administer the drug (see screening_visit.py), with ``purpose`` as its stated reason; the
+# dose is the label's dose of each country (``locale_dose``, per kg of the
+# patient's weight where the label says so).
+# Heparin (circuit anticoagulation). US: the Pfizer Heparin Sodium Injection
+# label (DailyMed set id 56dc3074-f1c5-45a3-b923-f1d14858e06d, openFDA
+# effective 2025-10-03), section 2 "Extracorporeal dialysis": "25 units/kg to
+# 30 units/kg followed by infusion rate of 1,500 units/hour to 2,000
+# units/hour if manufacturers' recommendations are not available" (other
+# labels of the drug say only "Follow equipment manufacturer's operating
+# directions carefully"); the lower bound, the bolus, is given. JP: PMDA
+# package insert of ヘパリンナトリウム注1万単位/10mL「ニプロ」(2024年7月改訂),
+# 用法及び用量 〈体外循環時（血液透析・人工心肺）における使用法〉: "全身ヘパリン化法の
+# 場合、通常、透析開始に先だって、1,000～3,000単位を投与し、透析開始後は、1時間当たり、
+# 500～1,500単位を持続的に、または1時間ごとに500～1,500単位を間歇的に追加する"; the
+# lower bound, the bolus, is given. The hourly infusion that follows the bolus is
+# not modelled (one administration per session). The 0.7 probability (a
+# session without heparin: heparin-free dialysis of a patient at bleeding
+# risk) is a modelling value with no source.
+# Epoetin alfa (anemia of kidney disease), given while the visit's true
+# hemoglobin is below the label's limit (``given_when``: the state of the
+# visit carries hemoglobin, so the drug is not drawn by a probability). US:
+# the Epogen label (openFDA set id 1f2d0b28-9cc5-4523-80b8-637fdaf3f7a5,
+# effective 2026-06-23), 2.2 "For adult patients with CKD on dialysis: Initiate
+# Epogen treatment when the hemoglobin level is less than 10 g/dL. If the
+# hemoglobin level approaches or exceeds 11 g/dL, reduce or interrupt the dose
+# of Epogen. The recommended starting dose for adult patients is 50 to 100
+# Units/kg 3 times weekly intravenously or subcutaneously. The intravenous
+# route is recommended for patients on hemodialysis." (given below 11 g/dL, 50
+# Units/kg). JP: PMDA package insert of エスポー注射液750 (epoetin alfa),
+# 用法及び用量 〈透析施行中の腎性貧血〉: "投与初期は、…通常、成人、1回3,000国際単位を週3回、
+# できるだけ緩徐に静脈内投与する。…貧血改善効果の目標値はヘモグロビン濃度で10g/dL
+# (ヘマトクリット値で30％)前後とする。" and 8.3 "必要以上の造血(ヘモグロビン濃度で12g/dL以上、
+# あるいはヘマトクリット値で36％以上を目安とする)にならないように十分注意すること。必要以上の
+# 造血を認めた場合は、休薬するなど適切な処置をとること。" (given below 12 g/dL, 3,000
+# IU, the initial dose, three times a week as the session pattern).
 treatment:
   - {name: "Hemodialysis 4-hour session", probability: 1.0, route: "extracorporeal", intent: "renal replacement therapy"}
-  - {name: "Heparin 25 units/kg bolus", probability: 0.7, route: "IV", intent: "circuit anticoagulation"}
-  - {name: "EPO (epoetin alfa 50 units/kg)", locale_name: {jp: "EPO (epoetin alfa 3000 units)", us: "EPO (epoetin alfa 50 units/kg)"}, probability: 0.3, route: "IV", intent: "anemia management"}
+  - name: "Heparin bolus"
+    drug_id: heparin
+    given_as: treatment
+    probability: 0.7
+    route: "IV"
+    purpose: {en: "circuit anticoagulation", ja: "回路の抗凝固"}
+    locale_dose:
+      us: {amount: 25, unit: "units", per_kg: true, round_to: 100}
+      jp: {amount: 1000, unit: "units"}
+  - name: "Epoetin alfa"
+    drug_id: epoetin_alfa
+    given_as: treatment
+    probability: 1.0
+    route: "IV"
+    purpose: {en: "anemia management", ja: "腎性貧血の治療"}
+    locale_dose:
+      us: {amount: 50, unit: "units", per_kg: true, round_to: 100}
+      jp: {amount: 3000, unit: "units"}
+    given_when: {lab: "Hb", below: {us: 11.0, jp: 12.0}}
 
 # Performed at every scheduled visit (Issue #4645). CPT 90935 (hemodialysis
 # procedure with single evaluation by a physician); SNOMED 302497006

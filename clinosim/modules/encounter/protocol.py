@@ -372,6 +372,31 @@ class _Workup(BaseModel):
     vitals: bool = False  # not read: ED vitals are always generated
 
 
+class _TreatmentDose(BaseModel):
+    """A dose of a visit treatment drug stated by the label of one country
+    (Issue #4655): ``amount`` of ``unit``, per kg of the patient's weight when
+    ``per_kg``, rounded to a multiple of ``round_to``."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    amount: float = Field(gt=0.0)
+    unit: str = Field(min_length=1)
+    per_kg: bool = False
+    round_to: float = Field(default=1.0, gt=0.0)
+
+
+class _GivenWhen(BaseModel):
+    """The condition under which a visit treatment drug is given (Issue #4655):
+    the visit's true value of ``lab`` is below the ``below`` limit of the
+    patient's country slot (``us`` / ``jp``); a country with no limit gives it
+    without the condition."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    lab: str = Field(min_length=1)
+    below: dict[str, float] = Field(min_length=1)
+
+
 class _Treatment(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
@@ -382,6 +407,15 @@ class _Treatment(BaseModel):
     # Issue #2870: a scheduled visit orders and administers the catalogued drug.
     drug_id: str | None = None
     dose: str | None = None
+    # Issue #4655: ``given_as`` says what the drug is given for: ``sedation``
+    # (the default; a procedure's sedation) or ``treatment`` (a drug of the
+    # visit's standing treatment, stated with ``purpose``, a text per language).
+    # ``locale_dose`` (keyed by country slot) replaces ``dose`` with the
+    # label's dose of that country; ``given_when`` gates the drug on a lab.
+    given_as: Literal["sedation", "treatment"] = "sedation"
+    purpose: dict[str, str] = Field(default_factory=dict)
+    locale_dose: dict[str, _TreatmentDose] = Field(default_factory=dict)
+    given_when: _GivenWhen | None = None
     locale_name: dict[str, str] = Field(default_factory=dict)
     locale_exclude: list[str] = Field(default_factory=list)
 

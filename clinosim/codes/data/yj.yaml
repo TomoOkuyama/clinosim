@@ -1150,3 +1150,7 @@ codes:
   2190400A5037:
     en: D-Mannitol injection
     ja: "２０％マンニットール注射液「ＹＤ」"
+  # Issue #4655: エスポー注射液750 (epoetin alfa 750 IU), MHLW price list and MEDIS master 2026.10.31.
+  3999412A7028:
+    en: Epoetin alfa injection 750 IU
+    ja: エスポー注射液７５０

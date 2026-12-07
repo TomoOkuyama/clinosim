@@ -2052,3 +2052,14 @@ drugs:
     classes: ["glucose_solution.hypertonic"]
     aliases: ["D50W", "50% dextrose", "50% glucose"]
 
+  # Issue #4655: the erythropoiesis-stimulating agent of a hemodialysis session.
+  # RxNorm IN epoetin alfa (NLM RxNav 2026-12-08); YJ エスポー注射液750 (an
+  # injection listed on the MHLW price list and the MEDIS master 2026.10.31;
+  # the label's JP initial dose, 3,000 IU, is four 750 IU vials).
+  epoetin_alfa:
+    names: {en: "Epoetin alfa", ja: "エポエチン アルファ"}
+    codes:
+      rxnorm: "105694"
+      yj: {injection: "3999412A7028"}
+    classes: ["erythropoiesis_stimulating_agent"]
+    aliases: ["Epoetin", "Epogen", "Procrit", "EPO", "エポエチンアルファ", "エスポー"]
