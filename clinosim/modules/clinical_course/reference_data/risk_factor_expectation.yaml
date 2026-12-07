@@ -1,0 +1,45 @@
+# risk_factor_expectation.yaml — the expected multiplier of the stay-evaluated risk factors, per disease and
+# complication (Issue #4555).
+#
+# The authored `probability_per_day` of a complication is the rate of the cohort, written before the risk
+# factors of `reference_data/stay_risk_factors.yaml` were evaluated (they evaluated False). Evaluating them
+# multiplies the rate of the stays that have the factor, so the rate of the cohort would rise by the mean of the
+# product of the multipliers that now hold. `evaluate_complications` therefore divides the probability of a
+# draw by the number below, the mean over the draws of that disease and complication of the product of the
+# multipliers of the risk-factor entries named in `stay_risk_factors.yaml` that hold; a patient with the factor
+# keeps the authored multiplier, a patient without it draws below the authored rate, and the cohort rate is the
+# authored one (marginal-preserving, the design of docs/design-guides/condition-vocabulary-spec.md).
+#
+# Measured on the draws of US and JP populations (seed 42 with 1000 persons, seed 7 with 5000; 2023-01-01 to
+# 2025-01-01); a row needs at least 30 draws. A complication absent here has no entry of `stay_risk_factors.yaml` (factor 1).
+#
+# Measured, not authored: re-measure with `scripts/measure_risk_factor_expectation.py` whenever a name is added to
+# `stay_risk_factors.yaml` or a protocol changes the risk-factor list of a complication it has.
+metadata:
+  kind: reference
+  name: risk_factor_expectation
+  source: clinosim
+
+expected_multiplier:
+  acute_cholecystitis:
+    cholangitis: 1.9351
+    retained_cbd_stone: 2.1698
+  acute_kidney_injury:
+    bleeding_uremic_platelet_dysfunction: 1.3797
+    delirium: 1.5134
+    uremic_encephalopathy: 2.0136
+  acute_mi:
+    gi_bleeding: 2.2599
+  atrial_fibrillation_rvr:
+    bradycardia_from_treatment: 2.0417
+  copd_exacerbation:
+    delirium: 1.5568
+  deep_vein_thrombosis:
+    major_bleeding: 1.0667
+  diabetic_ketoacidosis:
+    cardiac_arrhythmia: 1.1333
+  liver_cirrhosis_decompensated:
+    coagulopathy_bleeding: 1.8571
+    variceal_hemorrhage: 1.4643
+  pulmonary_embolism:
+    bleeding_complication: 2.6

@@ -313,6 +313,20 @@ _DISEASE_TABLES: tuple[Table, ...] = (
         discovered_as=(f"{_DOC_REF}/progress_vitals.yaml", ("pain_sites",)),
     ),
     Table(
+        "expected multiplier of the stay-evaluated risk factors",
+        "clinosim/modules/clinical_course/reference_data/risk_factor_expectation.yaml",
+        "expected_multiplier",
+        _mapping_keys(
+            "clinosim/modules/clinical_course/reference_data/risk_factor_expectation.yaml", "expected_multiplier"
+        ),
+        False,
+        why_optional="only a disease with a complication whose risk factor the stay's labs or medications decide has an entry",
+        discovered_as=(
+            "clinosim/modules/clinical_course/reference_data/risk_factor_expectation.yaml",
+            ("expected_multiplier",),
+        ),
+    ),
+    Table(
         "post-discharge follow-up by disease",
         "clinosim/locale/shared/chronic_followup.yaml",
         "_post_discharge_by_disease",

@@ -1,0 +1,49 @@
+# stay_risk_factors.yaml — complication risk-factor names the stay's own record decides (Issues #4555).
+#
+# Each name below is written in disease YAMLs as `complications[].risk_factors[].condition` and is
+# read from what the stay already holds when the complication is drawn: the laboratory results resulted so
+# far (`labs`) or the medications in effect, placed or taken at home (`medications`). A name here is not a
+# `planned` name (`complication_risk_conditions.CONTEXT_CONDITIONS`): it evaluates, and its multiplier is
+# applied together with the rescaling of `risk_factor_expectation.yaml`, so the rate of the complication in
+# the cohort is the authored one.
+#
+# `labs`: `lab` is the canonical laboratory name of the result (`OrderResult.lab_name`); `reading` is the
+# `latest` result or the `first` one of the stay (the admission value); a hemolyzed specimen is not read. The
+# condition holds when the reading is `below` the limit, or `above` the limit (both keys: either side).
+# A lab never resulted makes the condition False: the stay does not record it.
+#
+# `medications`: the condition holds when the stay has a medication of every class of `all` and none of a
+# class of `none` (the classes of `complication_risk_conditions.DRUG_CLASSES`), among the medications in
+# effect and the home medications.
+#
+# Names a stay could decide but that held in none of the draws of the measured cohorts stay `planned`
+# (`complication_risk_conditions.CONTEXT_CONDITIONS`), with the draws that evaluated them (US and JP, seeds 42
+# and 7, populations 1000 and 5000): Plt_below_50 0 of 56 (liver cirrhosis), admission_K_below_4 0 of 89 and
+# pH_below_7.0 0 of 90 and severe_acidosis_pH_below_7.0 0 of 47 (DKA), baseline_K_low 0 of 292 (asthma),
+# hypokalemia 0 of 1468 (MI, COPD, cirrhosis), hypomagnesemia 0 of 320 (MI), hyponatremia_below_125 0 of 43
+# (cirrhosis), tpa_received 0 of 484 (cerebral infarction: no thrombolytic is ordered).
+#
+# Limits that are not written in the name are the lower or upper limit of the standard reference interval
+# of the repository (`locale/us/reference_range_lab.yaml`: T_Bil 0.1-1.2 mg/dL, pCO2 35-45 mm[Hg]); a limit
+# written in the name (`BUN_above_80`) is the name's own.
+metadata:
+  kind: reference
+  name: stay_risk_factors
+  source: clinosim
+
+labs:
+  BUN_above_80: {lab: BUN, reading: latest, above: 80}
+  BUN_above_100: {lab: BUN, reading: latest, above: 100}
+  INR_above_2: {lab: PT_INR, reading: latest, above: 2.0}
+  INR_above_2.5: {lab: PT_INR, reading: latest, above: 2.5}
+  K_below_3.0_or_above_6.0: {lab: K, reading: latest, below: 3.0, above: 6.0}
+  hypercapnia: {lab: pCO2, reading: latest, above: 45}
+  elevated_bilirubin: {lab: T_Bil, reading: latest, above: 1.2}
+  elevated_bilirubin_at_admission: {lab: T_Bil, reading: first, above: 1.2}
+
+medications:
+  concurrent_antiplatelet: {all: [anticoagulant, antiplatelet]}
+  triple_therapy: {all: [therapeutic_anticoagulant, aspirin, p2y12_inhibitor]}
+  no_ppi: {none: [ppi]}
+  thrombolysis_given: {all: [thrombolytic]}
+  concurrent_beta_blocker_and_ccb: {all: [beta_blocker, calcium_channel_blocker]}

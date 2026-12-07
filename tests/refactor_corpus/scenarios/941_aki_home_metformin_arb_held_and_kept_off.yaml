@@ -5,13 +5,15 @@
 # Metformin and the blocker restart at the creatinine recheck once the AKI
 # definition is no longer met (Issue #4350, scenario 1060); the NSAID stays
 # stopped, so its hold stays open through the follow-up visits and the next
-# year's profile leaves it out (Issue #4288).
+# year's profile leaves it out (Issue #4288). The uremic bleed (day 5) and the uremic encephalopathy (day 13)
+# are forced: before Issue #4555 chance draws of them held the creatinine up to the Japanese AKI discharge hold.
 id: aki_home_metformin_arb_held_and_kept_off
 kind: stay_followup
 disease: acute_kidney_injury
 severity: moderate
 archetype: smooth_recovery
 patient: {age: 70, sex: M, chronic_conditions: [E11.9, I10, M17.9]}
+force_complications: [{name: bleeding_uremic_platelet_dysfunction, day: 5}, {name: uremic_encephalopathy, day: 13}]
 followup_condition: E11.9
 post_discharge_days: 14
 followup_every_days: 60

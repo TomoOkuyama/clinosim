@@ -53,6 +53,7 @@ from clinosim.modules.clinical_course.engine import (
     get_daily_directive,
     natural_recovery_directive,
 )
+from clinosim.modules.clinical_course.stay_risk_conditions import expected_risk_multiplier
 from clinosim.modules.clinical_course.sustained_complication import (
     SustainedHold,
     advance_holds,
@@ -271,6 +272,7 @@ def _complication_context(
     surgery_day: int | None,
     procedures: list,
     dvt_prophylaxis: bool | None = None,
+    lab_results: list | None = None,
 ) -> ComplicationContext:
     """Stay context for context-dependent complication risk factors (Issue #2101)."""
     meds = [o for o in orders if o.order_type == OrderType.MEDICATION and o.status == OrderStatus.PLACED]
@@ -288,6 +290,7 @@ def _complication_context(
         home_medications={m.drug_name or "" for m in getattr(patient, "current_medications", []) or []},
         procedure_types={getattr(p, "procedure_type", "") for p in procedures},
         dvt_prophylaxis=dvt_prophylaxis,
+        lab_results=lab_results if lab_results is not None else [],
     )
 
 
@@ -2286,7 +2289,9 @@ def _apply_complications(stay: _Stay, run: _Run, day: int, comp_list: list) -> N
             surgery_day=stay.surgery[0] if stay.surgery else None,
             procedures=list(stay.prior_procedures or []) + run.escalation_procedures,
             dvt_prophylaxis=run.dvt_prophylaxis_planned,
+            lab_results=run.lab_results,
         ),
+        expected_multiplier=expected_risk_multiplier(stay.disease_id),
     )
     actions: ComplicationActionContext = _StayComplicationActions(stay, run, day)
     for comp in triggered:

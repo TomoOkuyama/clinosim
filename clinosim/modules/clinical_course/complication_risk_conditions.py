@@ -18,7 +18,9 @@ in this order:
 4. the patient-level vocabulary shared with the severity and archetype
    modifiers (``modifier_conditions.PERSON_CONDITIONS``: ``obesity``,
    ``smoking_current``, ``multiple_comorbidities``, ...);
-5. :data:`CONTEXT_CONDITIONS`, registered as ``planned``: names that need stay
+5. the names of ``reference_data/stay_risk_factors.yaml`` (:mod:`stay_risk_conditions`): the stay's laboratory
+   results and medications decide them (kinds ``stay_lab`` and ``stay_medication``, Issue #4555);
+6. :data:`CONTEXT_CONDITIONS`, registered as ``planned``: names that need stay
    or scenario context the complication evaluator does not have yet (drug
    exposure, devices, procedures, imaging findings, disease sub-types). They
    evaluate False and are listed by ``engine.planned_risk_factor_report``.
@@ -44,6 +46,13 @@ from clinosim.modules.clinical_course.predicates import (
     PredicateRegistry,
     compare,
     parse_comparison,
+)
+from clinosim.modules.clinical_course.stay_risk_conditions import (
+    STAY_LAB,
+    STAY_MEDICATION,
+    MedicationCondition,
+    lab_holds,
+    stay_risk_factors,
 )
 
 PATIENT_CONDITIONS: frozenset[str] = patient_condition_names()
@@ -80,9 +89,8 @@ SEVERITY_ALIASES: frozenset[str] = frozenset({"severe_DKA"})
 CONTEXT_CONDITIONS: frozenset[str] = frozenset(
     {
         # drug exposure / treatment
+        "tpa_received",
         "aggressive_insulin_without_K_monitoring",
-        "concurrent_antiplatelet",
-        "concurrent_beta_blocker_and_ccb",
         "contrast_volume_high",
         "delayed_antibiotic",
         "excessive_IV_fluid",
@@ -91,13 +99,9 @@ CONTEXT_CONDITIONS: frozenset[str] = frozenset(
         "massive_fluid_resuscitation",
         "multiple_transfusions",
         "nephrotoxic_drugs",
-        "no_ppi",
         "no_reperfusion",
         "not_switched_to_D5_timely",
         "subtherapeutic_anticoagulation",
-        "thrombolysis_given",
-        "tpa_received",
-        "triple_therapy",
         # devices / procedures / setting
         "cbd_exploration",
         "conversion_to_open",
@@ -169,7 +173,6 @@ CONTEXT_CONDITIONS: frozenset[str] = frozenset(
         "active_vomiting",
         "poor_oral_intake",
         "electrolyte_imbalance",
-        "hypercapnia",
         "hypercapnia_baseline",
         "polycythemia",
         "coagulopathy",
@@ -179,24 +182,17 @@ CONTEXT_CONDITIONS: frozenset[str] = frozenset(
         "first_MI",
         "EF_below_30",
         "EF_below_40",
-        # lab-value thresholds not tied to a state variable
-        "BUN_above_80",
-        "BUN_above_100",
-        "INR_above_2",
-        "INR_above_2.5",
-        "K_below_3.0_or_above_6.0",
+        # lab-value thresholds not tied to a state variable (held in no draw of the measured cohorts, Issue #4555)
         "Plt_below_50",
         "admission_K_below_4",
-        "ascitic_protein_below_1",
         "baseline_K_low",
-        "elevated_bilirubin",
-        "elevated_bilirubin_at_admission",
         "hypokalemia",
         "hypomagnesemia",
         "hyponatremia_below_125",
-        "hypophosphatemia",
         "pH_below_7.0",
         "severe_acidosis_pH_below_7.0",
+        "ascitic_protein_below_1",
+        "hypophosphatemia",
         "rapid_glucose_drop_over_100_per_hour",
         # history / social
         "CHA2DS2_VASc_high",
@@ -234,6 +230,9 @@ class ComplicationContext:
     dvt_prophylaxis: bool | None = None
     """Planned pharmacologic VTE prophylaxis (the prophylaxis module adds the
     order after the stay, so it is decided up front); None = unknown."""
+    lab_results: list[Any] = field(default_factory=list)
+    """The stay's laboratory results resulted so far (``OrderResult``), read by the
+    ``stay_lab`` risk factors (Issue #4555)."""
 
 
 # Drug classes used by context risk factors, as catalog selectors
@@ -254,6 +253,12 @@ DRUG_CLASSES: dict[str, dict[str, tuple[str, ...]]] = {
     "steroid": {"classes": ("corticosteroid",)},
     "ppi": {"classes": ("ppi",)},
     "benzodiazepine": {"classes": ("benzodiazepine",)},
+    "antiplatelet": {"classes": ("antiplatelet",)},
+    "aspirin": {"classes": ("antiplatelet.cox_inhibitor",)},
+    "p2y12_inhibitor": {"classes": ("antiplatelet.p2y12",)},
+    "thrombolytic": {"classes": ("thrombolytic",)},
+    "beta_blocker": {"classes": ("beta_blocker",)},
+    "calcium_channel_blocker": {"classes": ("ccb",)},
     "diuretic": {"classes": ("diuretic",)},
     "ace_inhibitor": {"classes": ("acei",)},
     "antibiotic": {"classes": ("antibiotic",)},
@@ -322,6 +327,18 @@ def resolve_context_condition(condition: str, ctx: ComplicationContext | None, d
             present = True  # planned prophylaxis counts only against "no prophylaxis"
         return not present if kind == "no_drug" else present
     return arg in ctx.procedure_types
+
+
+def stay_medication_holds(spec: MedicationCondition, ctx: ComplicationContext | None) -> bool:
+    """Whether the stay has a medication of every class of ``spec.all`` and none of a class of
+    ``spec.none``, among the medications in effect and the home medications (Issue #4555); False
+    without a stay context."""
+    if ctx is None:
+        return False
+    names = ctx.medications | ctx.home_medications
+    return all(any(in_drug_class(n, c) for n in names) for c in spec.all) and not any(
+        in_drug_class(n, c) for c in spec.none for n in names
+    )
 
 
 # --- The risk-factor vocabulary as a named-predicate registry (Issue #4488) ---
@@ -444,6 +461,15 @@ def build_risk_factor_registry(state_vars: frozenset[str]) -> PredicateRegistry[
     registry.add_family("<profile susceptibility> <op> <number>", "profile_threshold", _profile_comparison)
     registry.add_family("<state variable> <op> <number>", "state_threshold", _state_comparison(state_vars))
     registry.add_names("state_alias", STATE_ALIASES, _state_alias)
+    stay = stay_risk_factors()
+    registry.add_names(
+        STAY_LAB,
+        stay.labs,
+        lambda n: lambda f: f.context is not None and lab_holds(stay.labs[n], f.context.lab_results),
+    )
+    registry.add_names(
+        STAY_MEDICATION, stay.medications, lambda n: lambda f: stay_medication_holds(stay.medications[n], f.context)
+    )
     registry.add_names("context", CONTEXT_RESOLVED, lambda n: lambda f: resolve_context_condition(n, f.context, f.day))
     registry.add_names("patient_condition", PATIENT_CONDITIONS, lambda n: lambda f: has_condition(f.patient, n))
     registry.add_names(

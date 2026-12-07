@@ -13,16 +13,16 @@
       "ctx.disease_protocol.disease_id",
       "ctx.adl_assessments@authored"
     ],
-    "generated_at": "2024-06-30T09:01:00+09:00",
+    "generated_at": "2024-06-30T11:01:00+09:00",
     "generator": "template",
     "generator_metadata": {
       "generator": "template",
       "lang": "ja"
     },
     "sections": {
-      "admission_status": "入院期間: 15日間。入院理由: 1週間前より痰の量と粘稠度が増加。経過中の合併症: 心不整脈、せん妄。退院基準を満たし退院となった。",
+      "admission_status": "入院期間: 15日間。入院理由: 1週間前より痰の量と粘稠度が増加。経過中の合併症: 心不整脈。退院基準を満たし退院となった。",
       "discharge_readiness": "退院準備: 退院時 Barthel 75/100。",
-      "nursing_interventions_provided": "与薬 213 回 (薬剤 7 種類)、バイタルサイン測定 220 回、酸素投与下の観察 25 回、入院期間合計 IN 16046 mL / OUT 16754 mL (差 -708 mL)、指導: 吸入器の使い方を一緒に確認し、息切れが強いときは早めに知らせるよう説明する。",
+      "nursing_interventions_provided": "与薬 213 回 (薬剤 7 種類)、バイタルサイン測定 220 回、酸素投与下の観察 25 回、入院期間合計 IN 15211 mL / OUT 16452 mL (差 -1241 mL)、指導: 吸入器の使い方を一緒に確認し、息切れが強いときは早めに知らせるよう説明する。",
       "patient_education": "患者教育: 吸入器手技の再確認 (定量吸入・スペーサ使用法)、増悪の早期サイン認識 (痰の色調変化・SpO2 低下)、呼吸リハビリの継続方法。"
     },
     "text": ""
