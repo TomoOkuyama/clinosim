@@ -169,7 +169,7 @@ drugs:
       # Recommendation V.7: "Typical dosing is 100 mg IV/IM per day for 3-5 days."
       # (the 3-day course is the lower end). The guideline also states thiamine
       # and glucose "could be provided in any order or concurrently".
-      - {drug_id: thiamine, dose: "100mg IV daily x3 days", route: "IV", note: "before glucose"}
+      - {drug_id: thiamine, dose: "100mg IV daily x3 days", route: "IV"}
       - {drug_id: folic_acid, dose: "1mg PO daily"}
   discharge_oral:
     japan:
