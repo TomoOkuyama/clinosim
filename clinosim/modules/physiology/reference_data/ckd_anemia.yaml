@@ -1,0 +1,51 @@
+# ckd_anemia.yaml — anemia of kidney disease by CKD stage and dialysis status
+# (Issue #4670). Consumed by `clinosim/modules/physiology/ckd_anemia.py`,
+# read in `initialize_state` (`physiology/engine.py`).
+#
+# Each value is an additive lift of `anemia_level`; hemoglobin is
+# `baseline * (1 - anemia_level * 0.7)` with the sex baseline 15 (M) / 13 (F)
+# g/dL, so a lift L gives a sex-averaged hemoglobin of 14 * (1 - 0.7 L).
+#
+# `stage_lift`: stage of a CKD problem not on dialysis. 0.15 gives a sex-
+# averaged hemoglobin of 12.5 g/dL, the mean of the anemia thresholds (12 F,
+# 13 M); this is the value the engine used for every CKD problem above
+# severity 0.5, now stated per stage and checked against the sources below.
+#
+# `maintenance_dialysis_lift`: the lift of a person on maintenance dialysis
+# (the `Z99.2` problem beside the CKD problem); it replaces the stage lift, it
+# is not added to it. 0.32 gives a sex-averaged hemoglobin of 10.9 g/dL.
+#
+# Target chosen: the OBSERVED distribution of the TREATED dialysis population,
+# not untreated anemia. Dialysis patients receive an erythropoiesis-
+# stimulating agent that partly corrects the anemia, so the registries'
+# hemoglobin (10.8 to 11.0 g/dL) is the value to reproduce; the untreated
+# value would be lower. The US and Japanese registries differ by 0.2 g/dL,
+# inside the spread of the registry year, so one table serves both countries.
+#
+# Sources read (Issue #4670):
+#   * USRDS 2018 Annual Data Report, Volume 2, Chapter 2 "Clinical
+#     Indicators and Preventive Care" (niddk.nih.gov), Anemia: "In May 2017,
+#     the majority (64.5%) of hemodialysis (HD) patients had hemoglobin (Hgb)
+#     levels from 10 to <12 g/dL, while 14.5% had Hgb >=12 g/dL, 14.4% had
+#     Hgb from 9 to <10 g/dL, and 6.6% had Hgb <9 g/dL. The mean Hgb was
+#     10.8 g/dL".
+#   * JSDT, "Current status of chronic dialysis therapy in Japan (as of
+#     December 31, 2022)", chapter on Hb: "平均 Hb 濃度は年々上昇しており，
+#     2010 年 10.5±1.3 g/dL（平均±標準偏差）に対し，2022 年には 11.0±1.3
+#     g/dL まで上昇した" (docs.jsdt.or.jp 2022all.pdf).
+#   * Stauffer ME, Fan T, "Prevalence of anemia in chronic kidney disease in
+#     the United States", PLoS One 2014;9(1):e84943 (PMC3879360), Table 3,
+#     NHANES 2007-2010, anemia = Hb <=12 g/dL women, <=13 g/dL men:
+#     prevalence 17.4 % at stage 3, 50.3 % at stage 4, 53.4 % at stage 5. A
+#     prevalence of about half means the stage's sex-averaged mean sits near
+#     the thresholds (12 F / 13 M), the value of `stage_lift` 0.15. The paper
+#     reports no mean hemoglobin by stage; stages G3a / G3b get no lift here
+#     (the engine never lifted them: the severity gate is above 0.5).
+metadata:
+  kind: reference
+  name: ckd_anemia
+  source: clinosim
+stage_lift:
+  "CKD G4": 0.15
+  "CKD G5": 0.15
+maintenance_dialysis_lift: 0.32
