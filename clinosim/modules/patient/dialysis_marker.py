@@ -13,6 +13,7 @@ and read by the dialysis visits and the hemodialysis dose rows.
 from __future__ import annotations
 
 from collections.abc import Iterable
+from types import SimpleNamespace
 from typing import Any
 
 from clinosim.determinism import sha_bernoulli
@@ -47,6 +48,23 @@ def mark_maintenance_dialysis(person: Any, conditions: Iterable[Any], country: s
     if not getattr(person, "maintenance_dialysis", False) and has_ckd_g5(conditions):
         person.maintenance_dialysis = drawn_for_dialysis(person.person_id, country)
     return bool(getattr(person, "maintenance_dialysis", False))
+
+
+def mark_from_stage_history(person: Any, year: int, country: str) -> bool:
+    """Mark ``person`` as on maintenance dialysis from the CKD stage the
+    longitudinal history gives for ``year`` (the stage the activator reads for
+    an encounter of that year), so the calendar of ``year`` schedules the
+    dialysis visits before any encounter of the year activates the patient
+    (Issue #4645). Same rule and same draw as :func:`mark_maintenance_dialysis`;
+    a person with no staged N18 problem is not marked. Draws no randomness."""
+    if getattr(person, "maintenance_dialysis", False):
+        return True
+    if not any(str(c).split(".")[0] == _CKD_BASE for c in getattr(person, "chronic_conditions", []) or []):
+        return False
+    from clinosim.modules.patient.activator import _stage_at_year
+
+    stage = _stage_at_year(person, _CKD_BASE, year)
+    return mark_maintenance_dialysis(person, [SimpleNamespace(code=_CKD_BASE, stage=stage)], country)
 
 
 def dialysis_status_conditions(conditions: Iterable[Any], on_dialysis: bool) -> list[ChronicCondition]:

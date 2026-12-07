@@ -157,6 +157,10 @@ ENCOUNTER_TOP_KEYS = frozenset(
         "screening_schedule",
         "screening_labs",
         "procedures",
+        # Issue #4645: the weekly visit pattern of a recurring outpatient
+        # protocol (dialysis_session), read by
+        # modules/encounter/protocol.py::recurring_schedule.
+        "recurring_schedule",
     }
 )
 

@@ -1,0 +1,34 @@
+# Which scheduler reaches each non-emergency encounter protocol (Issue #4645).
+# test_protocol_reachability_4645.py reads this file.
+#
+# An emergency protocol is reached by the ED-slot draw (phases/_ed_slot.py); a
+# protocol with a `screening_schedule` or a `recurring_schedule` is reached by
+# the healthcare calendar. Every other protocol needs an entry here:
+#
+# `scheduled_by_id`: a calendar event names the protocol by id; `where` is the
+# source file that holds the id (the test checks the file mentions it).
+#
+# `unreachable`: no scheduler reads the protocol yet. Each entry says why it is
+# kept; the test fails when an entry becomes reachable (remove it) and when a
+# protocol is neither reached nor listed.
+
+scheduled_by_id:
+  annual_health_screening:
+    where: clinosim/modules/population/engine.py
+  diabetic_retinopathy_screening:
+    where: clinosim/modules/population/engine.py
+  flu_vaccination:
+    where: clinosim/modules/immunization/visits.py
+
+unreachable:
+  cardiac_rehabilitation: authored ahead of a scheduler; no calendar event or dispatch names it
+  lab_result_consultation: authored ahead of a scheduler; no calendar event or dispatch names it
+  mental_health_followup: authored ahead of a scheduler; no calendar event or dispatch names it
+  new_patient_referral: authored ahead of a scheduler; no calendar event or dispatch names it
+  orthopedic_injection: authored ahead of a scheduler; no calendar event or dispatch names it
+  preoperative_assessment: authored ahead of a scheduler; no calendar event or dispatch names it
+  prescription_renewal: authored ahead of a scheduler; no calendar event or dispatch names it
+  rehabilitation_outpatient: authored ahead of a scheduler; no calendar event or dispatch names it
+  smoking_cessation: authored ahead of a scheduler; no calendar event or dispatch names it
+  upper_endoscopy_diagnostic: authored ahead of a scheduler; no calendar event or dispatch names it
+  wound_care_followup: authored ahead of a scheduler; no calendar event or dispatch names it

@@ -33,6 +33,44 @@ treatment:
   - {name: "Heparin 25 units/kg bolus", probability: 0.7, route: "IV", intent: "circuit anticoagulation"}
   - {name: "EPO (epoetin alfa 50 units/kg)", locale_name: {jp: "EPO (epoetin alfa 3000 units)", us: "EPO (epoetin alfa 50 units/kg)"}, probability: 0.3, route: "IV", intent: "anemia management"}
 
+# Performed at every scheduled visit (Issue #4645). CPT 90935 (hemodialysis
+# procedure with single evaluation by a physician); SNOMED 302497006
+# Hemodialysis; JP 診療行為 J038 人工腎臓 (all three registered in clinosim/codes/data).
+procedures:
+  - code: "90935"
+    jp_code: "J038"
+    snomed: "302497006"
+    name: {en: "Hemodialysis", ja: "血液透析"}
+    duration_minutes: 240
+
+# Weekly schedule of a patient on maintenance hemodialysis (Issue #4645).
+# Frequency: KDOQI Clinical Practice Guideline for Hemodialysis Adequacy, 2015
+# update (PMID 26498416), Guideline 3.1 as quoted in the National Kidney
+# Foundation's slide deck of the update (kidney.org, 2016): "We recommend a
+# target single pool Kt/V (spKt/V) of 1.4 per hemodialysis session for patients
+# treated thrice weekly, with a minimum delivered spKt/V of 1.2. (1B)".
+# JSDT 維持血液透析ガイドライン: 血液透析処方 (透析会誌 46(7):587-632, 2013): the
+# statement of the dose is for "週 3 回，1 回 6 時間未満の維持血液透析患者", and the
+# guideline's recommended minimum prescription is "週 3 回・4 時間以上の血液透析".
+# Session length: KDOQI 4.1 "patients with low residual kidney function (< 2
+# ml/min) undergoing thrice weekly hemodialysis be prescribed a bare minimum of
+# three hours per session. (1D)"; JSDT "透析時間は，4 時間以上を推奨する．(1B)".
+# The visit length (locale/<country>/ambulatory_visit_length.yaml,
+# ``dialysis_session``) is therefore 180 (KDOQI bare minimum), 240 (JSDT, also
+# the usual length of the protocol's "Hemodialysis 4-hour session") and 300
+# minutes (upper bound, a modelling choice: the guidelines state minimums only).
+# The weekday patterns are a modelling convention, not a sourced value: the
+# two usual in-centre alternate-day patterns (Monday-Wednesday-Friday and
+# Tuesday-Thursday-Saturday); each patient keeps one, chosen from the patient id.
+recurring_schedule:
+  visits_per_week: 3
+  weekday_patterns:
+    - [0, 2, 4]
+    - [1, 3, 5]
+
+# The visit is reached from the healthcare calendar (``dialysis_visit``
+# events of a patient on maintenance dialysis), not from the ED draw; its
+# ``probability`` is kept at the protocol default and is not read.
 probability: 0.05
 age_distribution: adults
 seasonal: {1: 1.0, 2: 1.0, 3: 1.0, 4: 1.0, 5: 1.0, 6: 1.0, 7: 1.0, 8: 1.0, 9: 1.0, 10: 1.0, 11: 1.0, 12: 1.0}
@@ -53,10 +91,8 @@ narrative:
       ja: '{workup_summary_ja}、{follow_up_ja}'
 
 # Authored but not yet modelled (configuration spec: planned); no code reads it.
+# (The session length is modelled: ``ambulatory_visit_length.yaml`` of each country.)
 planned:
-  visit_duration_minutes:
-    mean: 240
-    sd: 30
   followup_instructions:
     - "Next dialysis session per regular schedule (typically 3x/week)"
     - "Maintain fluid and dietary restrictions between sessions"

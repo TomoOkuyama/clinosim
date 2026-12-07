@@ -98,9 +98,10 @@ def _specialty_for_visit(visit_type: str, code: str) -> str:
     """Return the clinical specialty that would normally handle this visit."""
     if visit_type == "pediatric_visit":
         return "pediatrics"
-    if visit_type == "health_screening":
+    if visit_type in ("health_screening", "dialysis_visit"):
         # Issue #2870: the screening protocol's own department (radiology for
-        # a mammogram, gastroenterology for a colonoscopy).
+        # a mammogram, gastroenterology for a colonoscopy); Issue #4645: the
+        # dialysis session's (nephrology).
         from clinosim.modules.encounter.protocol import load_encounter_condition
 
         return str(load_encounter_condition(code)["department"])
