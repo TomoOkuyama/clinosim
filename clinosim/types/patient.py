@@ -406,6 +406,9 @@ class PatientProfile:
     health_literacy: float = 0.7
 
     chronic_conditions: list[ChronicCondition] = field(default_factory=list)
+    # Issue #4644: on maintenance dialysis (copied from ``PersonRecord``); written
+    # to the CIF only when true. N18.6 + Z99.2 are emitted for such a patient.
+    maintenance_dialysis: bool = False
     # Issue #1699: perinatal-episode codes that do not persist as chronic.
     # Holds Z38.x (liveborn admission dx), P07.x (preterm), P22.x (RDS),
     # P59.x (neonatal jaundice) etc. Populated by

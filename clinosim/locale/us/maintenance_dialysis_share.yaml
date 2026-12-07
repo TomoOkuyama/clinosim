@@ -1,0 +1,23 @@
+# Share of CKD stage G5 patients who are on maintenance dialysis, US.
+#
+# Sources, each read in full text:
+#   Numerator  - USRDS 2018 Annual Data Report, Vol 2 Chapter 1 (Incidence,
+#     Prevalence, Patient Characteristics, and Treatment Modalities): "On
+#     December 31, 2016, there were 726,331 prevalent cases of ESRD" and "63.1%
+#     of all prevalent ESRD patients were receiving HD therapy, 7.0% were
+#     treated with peritoneal dialysis" (the rest had a transplant), i.e.
+#     726,331 x (0.631 + 0.070) = 509,158 patients on dialysis.
+#   Denominator, kidney failure not on dialysis - USRDS 2018 Annual Data Report,
+#     Vol 1 Chapter 1 (CKD in the General Population), Table 1.1: NHANES
+#     2013-2016 participants aged 20 and older, GFR category G5 (eGFR < 15) is
+#     0.13% of all participants. Applied to the 241,022,445 residents aged 20 and
+#     over of the U.S. Census Bureau Vintage 2016 estimate (nc-est2016-agesex-res,
+#     POPESTIMATE2016) this is 313,329 persons. NHANES samples the
+#     non-institutionalised population and the dialysis population (0.21% of
+#     adults) is larger than the NHANES G5 band, so the band is read as G5 not on
+#     dialysis.
+#   Share = 509,158 / (509,158 + 313,329) = 0.619, kept as 0.62.
+# The NHANES estimate rests on a single eGFR sample (the chapter says so) and
+# the ESRD counts are treatment-based, so the share is an order-of-magnitude
+# anchor, not a registry count.
+share: 0.62

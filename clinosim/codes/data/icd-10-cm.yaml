@@ -918,6 +918,8 @@ codes:
     en: Chronic obstructive pulmonary disease, unspecified
   N18.9:
     en: Chronic kidney disease, unspecified
+  N18.6:
+    en: End stage renal disease
   I25.10:
     en: Atherosclerotic heart disease of native coronary artery without angina pectoris
     ja: 冠状動脈硬化症（自己冠動脈、狭心症を伴わない）
