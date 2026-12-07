@@ -279,6 +279,7 @@ def test_the_bands_are_loaded_as_the_labels_state() -> None:
 def test_a_band_gives_exactly_one_dose_rule() -> None:
     base = {
         "cockcroft_gault": _rules().cockcroft_gault.model_dump(),
+        "review_stability": _rules().review_stability.model_dump(),
         "oral_withhold_reason": _rules().oral_withhold_reason,
         "venous_thromboembolism": _rules().venous_thromboembolism.model_dump(),
     }

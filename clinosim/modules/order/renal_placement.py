@@ -224,13 +224,25 @@ def renal_dose_changes(
         return []
     changes: list[Order] = []
     done = sum(1 for o in orders if o.stop_reason in (STOP_REASON_RENAL_DOSE_CHANGE, STOP_REASON_RENAL_WITHHOLD))
+    replaced_by_review = {o.stops_order_id for o in orders if o.stop_reason == STOP_REASON_RENAL_DOSE_CHANGE}
     for course in medication_courses(orders):
         running = course.orders[-1]
         if course.stop is not None or not has_renal_review_rule(running, context.country) or is_triggered_prn(running):
             continue
         decided_at = earliest_dose_time(running, admission_time, dose_floor)
         review = review_renal_dose(
-            running, patient, admission_time, context, decided_at=decided_at, disease_id=disease_id
+            running,
+            patient,
+            admission_time,
+            context,
+            decided_at=decided_at,
+            disease_id=disease_id,
+            # Issue #4421: a replacement a review wrote starts a dwell.
+            last_change_at=(
+                running.ordered_datetime
+                if running.prior_order_id and running.prior_order_id in replaced_by_review
+                else None
+            ),
         )
         if review is None:
             continue
