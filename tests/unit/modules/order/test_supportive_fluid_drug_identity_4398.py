@@ -85,12 +85,13 @@ def test_the_text_alone_would_name_thiamine() -> None:
 @pytest.mark.parametrize("country", ["US", "JP"])
 def test_alcohol_withdrawal_saline_is_saline_and_thiamine_is_its_own_order(country: str) -> None:
     orders = [o for o in _admission_orders("alcohol_withdrawal", country) if o.order_type == OrderType.MEDICATION]
-    (fluid,) = [o for o in orders if o.display_name == "NS with thiamine given first"]
+    # Issue #4624: the fluid has a plain name; the thiamine is only named by its own order.
+    (fluid,) = [o for o in orders if o.display_name == "NS"]
     assert fluid.drug_id == "normal_saline"
     thiamine = [o for o in orders if o.drug_id == "thiamine"]
     # Both protocols order thiamine as a first-line drug (JP since Issue #4426).
     assert len(thiamine) == 1
-    assert all(o.display_name != "NS with thiamine given first" for o in thiamine)
+    assert all("thiamine" not in (o.display_name or "").lower() for o in orders if o.drug_id == "normal_saline")
 
 
 def test_an_administration_records_the_drug_of_its_order() -> None:

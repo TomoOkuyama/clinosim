@@ -138,7 +138,7 @@ order_protocols:
       - type: "IV_fluid"
         drug_id: normal_saline
         regimen: other
-        detail: "NS with thiamine given first"
+        detail: "NS"
         dose_text: {en: "Give after thiamine", ja: "チアミン投与後に投与"}
       - {type: "withdrawal_monitoring", detail: "CIWA-Ar assessment q4h; symptom-triggered lorazepam"}
       - {type: "fall_precautions", detail: "Seizure and fall precautions"}
@@ -165,6 +165,10 @@ drugs:
       - {drug_id: folic_acid, dose: "1mg PO daily"}
     us:
       - {drug_id: lorazepam, dose: "1-2mg IV q1h PRN per CIWA-Ar", route: "IV"}
+      # ASAM Clinical Practice Guideline on Alcohol Withdrawal Management (2020),
+      # Recommendation V.7: "Typical dosing is 100 mg IV/IM per day for 3-5 days."
+      # (the 3-day course is the lower end). The guideline also states thiamine
+      # and glucose "could be provided in any order or concurrently".
       - {drug_id: thiamine, dose: "100mg IV daily x3 days", route: "IV", note: "before glucose"}
       - {drug_id: folic_acid, dose: "1mg PO daily"}
   discharge_oral:

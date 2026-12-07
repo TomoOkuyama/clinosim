@@ -1,7 +1,7 @@
 """A fluid said to follow thiamine is given where thiamine is ordered (Issue #4426).
 
 The alcohol withdrawal saline line says the fluid is given after thiamine
-("NS with thiamine given first", 「チアミン投与後に投与」). The US first-line
+(the line "NS", instruction "Give after thiamine", 「チアミン投与後に投与」). The US first-line
 block orders thiamine; the JP block ordered none, so a JP stay stated the
 instruction while no thiamine was ordered or given. The JP block now orders a
 thiamine injection (チアミン塩化物塩酸塩, メタボリン注射液50mg: 「通常、成人1日
