@@ -481,20 +481,22 @@ def treatment_severity(action: str, results: Iterable[Any], at: datetime) -> str
 
 def has_recurrence_risk(action: str, patient: Any, admission_time: datetime, active_drugs: Iterable[str] = ()) -> bool:
     """Whether the patient is a first episode with recurrence risk under an
-    action's ``recurrence_risk`` rule (Issue #3896): the age at admission (the
-    birth date when known, else the age field) at or above the limit, or a
-    chronic condition of a named value set, or a drug of a named class among the
-    home medications at admission and ``active_drugs`` (the medication orders
+    action's ``recurrence_risk`` rule (Issue #3896): the age at admission in
+    completed years (Issue #4557; from the birth date when known, else the age
+    field) at or above the limit, or a chronic condition of a named value set,
+    or a drug of a named class among the home medications at admission and ``active_drugs`` (the medication orders
     running at the onset; Issue #3908). The guideline's other factors (a
     previous CDI, the strain) and the severity (which already selects the
     severe regimen) are not used. ``False`` for an action without a rule."""
+    from clinosim.age_bands import age_in_years
     from clinosim.codes.valuesets import has_condition
 
     rule = complication_action_rules().treatment_actions[action].recurrence_risk
     if rule is None:
         return False
-    dob = getattr(patient, "date_of_birth", None)
-    age = (admission_time.date() - dob).days / 365.25 if dob is not None else float(getattr(patient, "age", 0))
+    age = age_in_years(getattr(patient, "date_of_birth", None), admission_time)
+    if age is None:
+        age = int(getattr(patient, "age", 0) or 0)
     if age >= rule.age_at_least or any(has_condition(patient, group) for group in rule.conditions):
         return True
     if not rule.drug_classes:

@@ -22,6 +22,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 
+from clinosim.age_bands import age_in_years
 from clinosim.codes.drugs import drug_key
 from clinosim.locale.loader import hold_reason_display
 from clinosim.modules._shared import DISCHARGE_RENAL_WITHHOLD_RULE
@@ -120,8 +121,8 @@ def test_admission_order_and_discharge_item_carry_one_renal_dose(
     items = [
         it for it in _discharge_items(patient, country_key, creatinine) if drug_key(it["drug_name"]) == drug.lower()
     ]
-    # The Cockcroft-Gault clearance of the fixed age at admission and weight.
-    age_years = (ADMIT.date() - patient.date_of_birth).days / 365.25
+    # The Cockcroft-Gault clearance of the fixed age (in completed years) at admission and weight.
+    age_years = age_in_years(patient.date_of_birth, ADMIT)  # completed years (Issue #4557)
     crcl = round((140 - age_years) * _KG / (72 * creatinine), 1)
     if ordered is None:
         assert orders == [] and items == []
