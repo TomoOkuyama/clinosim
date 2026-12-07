@@ -121,6 +121,8 @@ def test_c25_c67_c71_regimens_emit_at_correct_cadence_1280(
             continue
         assert all(e.event_type == "chemo_visit" for e in events), events
         assert all(e.disease_id == code for e in events), (code, events)
+        # The cycle interval is that of the Day-1 visits (GemNabP also has Days 8 and 15, Issue #4640).
+        events = [e for e in events if e.chemo_day == 1]
         dates = sorted(e.timestamp for e in events)
         gaps = [(dates[j + 1] - dates[j]).days for j in range(len(dates) - 1)]
         assert all(g == expected_interval for g in gaps), (

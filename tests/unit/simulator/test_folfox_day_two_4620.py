@@ -29,9 +29,12 @@ def _folfox() -> dict:
     return load_chemo_regimens()["regimens"]["FOLFOX"]
 
 
-def test_only_folfox_has_a_second_day_and_it_is_the_label_day_two() -> None:
+def test_only_folfox_has_a_second_day_and_gemnabp_later_days_and_folfox_day_two_is_the_label_day_two() -> None:
     regimens = load_chemo_regimens()["regimens"]
-    assert {n: chemo_regimen_days(r) for n, r in regimens.items() if chemo_regimen_days(r) != [1]} == {"FOLFOX": [1, 2]}
+    assert {n: chemo_regimen_days(r) for n, r in regimens.items() if chemo_regimen_days(r) != [1]} == {
+        "FOLFOX": [1, 2],
+        "GemNabP": [1, 8, 15],
+    }
     day2 = chemo_orders_of_day(_folfox(), 2)
     assert [(e["drug_id"], e["dose"], e.get("infusion_hours"), e.get("starts")) for e in day2] == [
         ("leucovorin", "200mg/m2", None, None),

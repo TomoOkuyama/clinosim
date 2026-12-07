@@ -133,12 +133,23 @@ regimens:
   # registered by #1303 (Gemcitabine / Irinotecan / Nab-paclitaxel /
   # Temozolomide / BCG).
   GemNabP:                               # pancreatic first-line (Von Hoff protocol)
-    # Real Von Hoff MPACT schedule: nab-paclitaxel 125 mg/m2 IV + gemcitabine
-    # 1000 mg/m2 IV Day 1, 8, 15 of a 28-day cycle. Simplified here as one
-    # Day-1 chemo_visit per cycle (the Days 8 and 15 are not modelled: only
-    # FOLFOX has a day-2 visit, Issue #4620).
+    # Von Hoff MPACT schedule: nab-paclitaxel 125 mg/m2 IV + gemcitabine
+    # 1000 mg/m2 IV on Days 1, 8 and 15 of a 28-day cycle, so the cycle has a
+    # chemotherapy visit on each of them (Issue #4640): the entries with
+    # ``day: 8`` and ``day: 15`` are those visits' (7 and 14 days after Day 1).
+    # ``pretreatment_labs_days`` lists the cycle days that start with the
+    # pre-treatment blood count (default: Day 1 only). ABRAXANE label 5.1:
+    # "Monitor for severe neutropenia and thrombocytopenia by performing
+    # complete blood cell counts frequently, including prior to dosing on ...
+    # Days 1, 8, and 15 (for NSCLC and for pancreatic cancer)"; gemcitabine label
+    # (Sagent, openFDA set id 44bcc16c-341d-49e8-a1c6-95d084667aca, effective
+    # 2026-08-20), 5.2: "Prior to each dose of Gemcitabine for Injection, obtain a
+    # complete blood count (CBC) with a differential and a platelet count".
+    # Japan: the アブラキサン insert 6 C法 gives the 第8及び15日目 doses by the
+    # 「投与前血液検査」 of those days.
     administration: iv
     pretreatment_labs: [CBC]
+    pretreatment_labs_days: [1, 8, 15]
     cycle_interval_days: 28
     course_cycles: 6                     # ~6 months first-line palliative
     contains_drug_classes: [chemo.taxane, gemcitabine]
@@ -155,8 +166,24 @@ regimens:
       # after ABRAXANE". Japan: アブラキサン insert (PMDA 400107_4240409D1023_1_17) 6
       # C法: 「ゲムシタビンとの併用において、...パクリタキセルとして、1日1回125mg/m2
       # （体表面積）を30分かけて点滴静注し」.
+      #
+      # Days 1, 8 and 15 (Issue #4640). ABRAXANE label 2.4: "The recommended dose
+      # of ABRAXANE is 125 mg/m 2 administered as an intravenous infusion over 30-40
+      # minutes on Days 1, 8, and 15 of each 28-day cycle. Administer gemcitabine
+      # immediately after ABRAXANE on Days 1, 8, and 15 of each 28-day cycle".
+      # Japan: the same insert, 6 C法: 「...1日1回125mg/m2（体表面積）を30分かけて
+      # 点滴静注し、少なくとも6日間休薬する。週1回投与を3週間連続し、4週目は休薬する。
+      # これを1コースとして、投与を繰り返す」 (weekly for three weeks, the fourth
+      # week off: Days 1, 8 and 15 of 28). Gemcitabine label (Sagent, openFDA set
+      # id 44bcc16c-341d-49e8-a1c6-95d084667aca), 2.4 pancreatic cancer: "1000 mg/m 2
+      # ... After week 8: weekly dosing on Days 1, 8, and 15 of each 28-day cycle".
+      # The Japanese gemcitabine insert was not read here, so its dose is not changed.
       - {drug: "Nab-paclitaxel",  dose: "125mg/m2",   route: "IV"}
       - {drug_id: gemcitabine,    dose: "1000mg/m2",  route: "IV", starts: after_previous}
+      - {day: 8,  drug: "Nab-paclitaxel", dose: "125mg/m2",  route: "IV"}
+      - {day: 8,  drug_id: gemcitabine,   dose: "1000mg/m2", route: "IV", starts: after_previous}
+      - {day: 15, drug: "Nab-paclitaxel", dose: "125mg/m2",  route: "IV"}
+      - {day: 15, drug_id: gemcitabine,   dose: "1000mg/m2", route: "IV", starts: after_previous}
   BCG_intravesical:                      # NMIBC adjuvant induction (SWOG 8507)
     administration: intravesical
     cycle_interval_days: 7               # weekly instillation
