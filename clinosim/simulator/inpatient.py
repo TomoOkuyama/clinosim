@@ -31,6 +31,7 @@ from clinosim.modules.diagnosis.organism_code import isolate_refined_code
 from clinosim.modules.disease.acuity import (
     EMERGENCY_PRIORITY_DISEASES,
 )
+from clinosim.modules.disease.authored_steps import authored_step_los_floor
 from clinosim.modules.disease.localization import (
     disease_chief_complaint,
     disease_chief_complaint_ja,
@@ -789,24 +790,6 @@ def _admission_state(
     return severity, archetype, state, symptom_floor, secondary_disease_id
 
 
-def _authored_step_los_floor(protocol: DiseaseProtocol, archetype: str) -> int | None:
-    """The shortest stay that reaches the archetype's last authored step (Issue #4551).
-
-    The step days are the ``day_N`` keys of the archetype's ``treatment_modifications`` and
-    ``order_modifications`` in the disease YAML, whatever the archetype is called; the stay runs two
-    days past the latest one so a step jittered a day late still fires. ``None`` when the archetype
-    authors no step.
-    """
-    arc_data = (protocol.course_archetypes or {}).get(archetype) or {}
-    step_days = [
-        int(key.split("_")[1])
-        for block in ("treatment_modifications", "order_modifications")
-        for key in (arc_data.get(block) or {})
-        if key.startswith("day_")
-    ]
-    return max(step_days) + 2 if step_days else None
-
-
 def _admission_encounter(
     patient: PatientProfile,
     event: LifeEvent,
@@ -888,7 +871,7 @@ def _admission_encounter(
         max(los_cfg.get("min", 5), min(los_cfg.get("max", 30), rng.normal(los_cfg["mean"], los_cfg["sd"])))
     )  # noqa: E501
     # The stay reaches the day of the archetype's last authored step (Issue #4551).
-    step_floor = _authored_step_los_floor(protocol, archetype)
+    step_floor = authored_step_los_floor(protocol, archetype)
     if step_floor is not None:
         target_los = max(target_los, step_floor)
 

@@ -20,5 +20,9 @@
 # a test-only knob that reaches a path reading a vital sign by construction (Issue #4561 gave the baseline
 # vital signs a stream of their own, so they are no longer a side effect of the other draws).
 #
+# A `patient:` block may set `anticoagulant_choice: warfarin` (a `drug_id` of the stroke plan's anticoagulant block;
+# forced scenarios: run_forced gives the patient that agent instead of the hash choice and removes any home oral
+# anticoagulant, so with `chronic_conditions: [I48]` the plan's own agent is ordered for every seed, Issue #4633).
+#
 # Keys every scenario inherits unless it sets them itself:
 countries: [US, JP]

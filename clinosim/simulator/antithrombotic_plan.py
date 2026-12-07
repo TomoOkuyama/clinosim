@@ -80,16 +80,35 @@ def is_dapt(plan: AntithromboticPlanSpec, severity: str) -> bool:
     return severity in plan.dapt_severities
 
 
+def without_home_anticoagulants(meds: list[Any]) -> list[Any]:
+    """``meds`` without the oral anticoagulants (the forced-scenario knob ``anticoagulant_choice`` leaves the
+    patient indicated for the plan's agent but not on one at home)."""
+    return [m for m in meds if not (m.drug_name and _ANTICOAGULANT_CLASSES & _classes(m.drug_name))]
+
+
 def chosen_anticoagulant(
-    protocol: DiseaseProtocol, plan: AntithromboticPlanSpec, country_key: str, patient_id: str, encounter_id: str
+    protocol: DiseaseProtocol,
+    plan: AntithromboticPlanSpec,
+    country_key: str,
+    patient_id: str,
+    encounter_id: str,
+    forced_drug_id: str | None = None,
 ) -> dict[str, Any] | None:
     """The anticoagulant of the stay: a hash-weighted choice among the block's
-    oral entries by their ``probability`` (DOAC 0.8 / warfarin 0.2)."""
+    oral entries by their ``probability`` (DOAC 0.8 / warfarin 0.2).
+
+    ``forced_drug_id`` is the test-only knob of a forced scenario (``PatientProfile.anticoagulant_choice``):
+    the entry of that ``drug_id`` is chosen, and a block without it raises. ``None`` in every other run."""
     entries = [
         e for e in _entries(protocol, plan.anticoagulant_block, country_key) if str(e.get("route", "PO")) == "PO"
     ]
     if not entries:
         return None
+    if forced_drug_id is not None:
+        forced = [e for e in entries if e.get("drug_id") == forced_drug_id]
+        if not forced:
+            raise ValueError(f"anticoagulant_choice {forced_drug_id!r} is not an oral entry of the plan's block")
+        return forced[0]
     ids = tuple(str(i) for i in range(len(entries)))
     weights = tuple(float(e.get("probability", 1.0)) for e in entries)
     pick = determinism.sha_weighted_choice(f"antithrombotic|{patient_id}|{encounter_id}", ids, weights)
@@ -153,7 +172,9 @@ def steps_for_day(
         return []
     dapt = is_dapt(plan, severity)
     single = _antiplatelets(protocol, plan, country_key, dapt=dapt)
-    anticoagulant = chosen_anticoagulant(protocol, plan, country_key, patient.patient_id, encounter_id)
+    anticoagulant = chosen_anticoagulant(
+        protocol, plan, country_key, patient.patient_id, encounter_id, patient.anticoagulant_choice
+    )
     if home_anticoagulant(patient):
         return []
     steps: list[PlanStep] = []
@@ -224,5 +245,7 @@ def discharge_specs(
         return _antiplatelets(protocol, plan, country_key, dapt=is_dapt(plan, severity))
     if not indicated or any(_ANTICOAGULANT_CLASSES & _classes(name) for name in prescribed if name):
         return []
-    chosen = chosen_anticoagulant(protocol, plan, country_key, patient.patient_id, encounter_id)
+    chosen = chosen_anticoagulant(
+        protocol, plan, country_key, patient.patient_id, encounter_id, patient.anticoagulant_choice
+    )
     return [chosen] if chosen else []

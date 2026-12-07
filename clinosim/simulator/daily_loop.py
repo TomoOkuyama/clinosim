@@ -66,6 +66,7 @@ from clinosim.modules.critical_care.escalation import airway_escalation_needed, 
 from clinosim.modules.critical_care.icu_step_down import day_has_icu_support, step_down_day
 from clinosim.modules.critical_care.oxygen_course import OxygenCourse, oxygen_course_rules
 from clinosim.modules.diagnosis.engine import update_differential
+from clinosim.modules.disease.authored_steps import authored_step_los_floor
 from clinosim.modules.disease.localization import archetype_start_entries
 from clinosim.modules.disease.protocol import DiseaseProtocol
 from clinosim.modules.drug_safety.hyperkalemia import PotassiumHold, respond_to_hyperkalemia
@@ -2746,6 +2747,10 @@ def _run_daily_loop(
         if load_care_practice(country_key).hold_stable_patient_to_sampled_target
         else min_los
     )
+    # Issue #4633: nor before the archetype's last authored step day (the floor the sampled stay already honours).
+    step_floor = authored_step_los_floor(protocol, archetype)
+    if step_floor is not None:
+        first_release_day = max(first_release_day, step_floor - 1)
     actual_los = max(1, target_los)  # a stay whose loop never runs
     on_support = False
     unresolved = False
