@@ -10,7 +10,6 @@ from clinosim.modules.clinical_course.engine import (
 )
 from clinosim.modules.clinical_course.modifier_conditions import (
     ARCHETYPE_EXPRESSION_VARS,
-    ARCHETYPE_RESERVED_CONDITIONS,
 )
 
 pytestmark = pytest.mark.unit
@@ -52,8 +51,8 @@ def test_eval_condition(cond, prof, pat, expected):
     assert _eval_archetype_condition(cond, prof, pat) is expected
 
 
-def test_reserved_intrinsic_and_unknown_return_false():
-    assert "tpa_received" in ARCHETYPE_RESERVED_CONDITIONS
+def test_unknown_and_history_less_names_return_false():
+    # a decision made after the archetype is chosen is not a name of the vocabulary (Issue #4641)
     assert _eval_archetype_condition("tpa_received", _profile(), _patient()) is False
     assert _eval_archetype_condition("prior_dka_episodes >= 2", _profile(), _patient()) is False
 

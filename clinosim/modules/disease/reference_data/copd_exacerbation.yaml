@@ -458,6 +458,7 @@ course_archetypes:
             - {drug_id: piperacillin_tazobactam, dose: "4.5g IV q6h"}
 
 # Archetype selection modifiers (patient profile dependent)
+# Removed (Issue #4641): home_oxygen_use: decided after the archetype is chosen or not held by the record at admission.
 archetype_modifiers:
   - condition: "FEV1_below_30"
     effect: {treatment_resistant: 0.08, gradual_deterioration: 0.05, smooth_recovery: -0.13}
@@ -467,8 +468,6 @@ archetype_modifiers:
     effect: {smooth_recovery: 0.10, treatment_resistant: -0.05, gradual_deterioration: -0.05}
   - condition: "prior_icu_admission"
     effect: {gradual_deterioration: 0.05, treatment_resistant: 0.05, smooth_recovery: -0.10}
-  - condition: "home_oxygen_use"
-    effect: {treatment_resistant: 0.05, smooth_recovery: -0.05}
 
 # ============================================================
 # COMPLICATIONS (secondary events during hospitalization)

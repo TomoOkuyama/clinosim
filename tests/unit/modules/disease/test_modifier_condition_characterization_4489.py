@@ -102,11 +102,7 @@ def severity_names() -> list[str]:
 def archetype_names() -> list[str]:
     _, arch = _yaml_conditions()
     return sorted(
-        arch
-        | set(severity.KNOWN_MODIFIER_CONDITIONS)
-        | set(modifier_conditions.ARCHETYPE_RESERVED_CONDITIONS)
-        | set(_ARCHETYPE_EDGES)
-        | set(UNKNOWN_EXPRESSION_VARIABLE_EDGES)
+        arch | set(severity.KNOWN_MODIFIER_CONDITIONS) | set(_ARCHETYPE_EDGES) | set(UNKNOWN_EXPRESSION_VARIABLE_EDGES)
     )
 
 
@@ -214,6 +210,14 @@ def test_every_name_and_disease_evaluates_as_recorded() -> None:
             # The one intended difference: comparisons on an unknown variable are rejected at load.
             for name in UNKNOWN_EXPRESSION_VARIABLE_EDGES:
                 if name in changed and changed[name][1] == {**changed[name][0], "accepted": False}:
+                    del changed[name]
+            # Issue #4641: a name that was only accepted as planned (never True) and that the record does not
+            # decide at admission is rejected at load since; a history name is evaluated since.
+            for name in list(changed):
+                before, after = changed[name]
+                if after == {**before, "accepted": False} and before["true"] == 0:
+                    del changed[name]
+                elif name in modifier_conditions.ARCHETYPE_HISTORY_NAMES and after["accepted"] and before["accepted"]:
                     del changed[name]
         assert not changed, (section, changed)
 

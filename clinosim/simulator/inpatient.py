@@ -751,6 +751,7 @@ def _admission_state(
             protocol_modifiers=protocol.archetype_modifiers or None,
             patient=patient,
             modifier_prevalence=archetype_modifier_prevalence(protocol.disease_id),
+            admitted_on=event.timestamp,
         )
 
     # Initialize physiological state

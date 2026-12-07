@@ -292,9 +292,8 @@ from clinosim.modules.clinical_course.complication_monitoring import (  # Issue 
   `SEVERITY_MODIFIER_PREDICATES` (患者レベルの名前、患者 value set、
   `planned` としての `RESERVED_INTRINSIC_CONDITIONS`) と
   `ARCHETYPE_MODIFIER_PREDICATES` (`age`・`immune_reactivity`・
-  `treatment_sensitivity` の比較式、`planned` としての
-  `prior_dka_episodes` / `prior_abdominal_surgery` の比較式、患者レベルの名前、
-  `planned` としての `ARCHETYPE_RESERVED_CONDITIONS`) のエントリ。
+  `treatment_sensitivity` の比較式、過去の入院数 `prior_dka_episodes`、患者レベルの名前、
+  `anticoagulant_use`、`archetype_history_conditions.yaml` の履歴の名前。`planned` の名前は無い) のエントリ。
   `clinosim.modules.disease.severity` は modifier をこのモジュールで評価し、
   risk factor のレジストリは `PERSON_CONDITIONS` を再利用する。
 - **他モジュールが評価する条件名**

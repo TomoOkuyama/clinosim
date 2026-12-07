@@ -7,8 +7,8 @@ Two reference tables are measured on a population run, not authored:
   named in ``stay_risk_factors.yaml`` that hold (``engine.evaluate_complications`` divides the
   probability of a draw by it);
 - ``clinosim/modules/clinical_course/reference_data/archetype_modifier_prevalence.yaml``: per disease,
-  the share of the admitted patients for whom an archetype-modifier condition of
-  ``modifier_conditions.ARCHETYPE_STAY_CONDITIONS`` holds.
+  the share of the admitted patients for whom an archetype-modifier condition the record decides at
+  admission holds (a home medication, a history name, a count of earlier stays; Issues #4554, #4641).
 
 Run a population once per country and seed, then merge the runs and write the tables::
 
@@ -38,7 +38,7 @@ def _run(args: argparse.Namespace) -> None:
     from clinosim.modules.clinical_course import engine
     from clinosim.modules.clinical_course.modifier_conditions import (
         ARCHETYPE_MODIFIER_PREDICATES,
-        ARCHETYPE_STAY_CONDITIONS,
+        ARCHETYPE_STAY_KINDS,
         ArchetypeFacts,
     )
     from clinosim.modules.clinical_course.stay_risk_conditions import STAY_LAB, STAY_MEDICATION
@@ -88,12 +88,12 @@ def _run(args: argparse.Namespace) -> None:
     def admission_wrapper(patient: Any, event: Any, protocol: Any, *a: Any, **kw: Any) -> Any:
         for mod in protocol.archetype_modifiers or []:
             cond = mod.get("condition", "")
-            if cond in ARCHETYPE_STAY_CONDITIONS:
-                predicate = ARCHETYPE_MODIFIER_PREDICATES.resolve(cond)
-                assert predicate is not None
+            predicate = ARCHETYPE_MODIFIER_PREDICATES.resolve(cond)
+            if predicate is not None and predicate.kind in ARCHETYPE_STAY_KINDS:
                 cell = arch[protocol.disease_id][cond]
                 cell[1] += 1
-                cell[0] += bool(predicate.evaluate(ArchetypeFacts(patient.physiological_profile, patient)))
+                facts = ArchetypeFacts(patient.physiological_profile, patient, event.timestamp)
+                cell[0] += bool(predicate.evaluate(facts))
         return original_admission(patient, event, protocol, *a, **kw)
 
     daily_loop._apply_complications = apply_wrapper

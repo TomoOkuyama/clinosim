@@ -542,14 +542,12 @@ course_archetypes:
         stop_action: hold_antithrombotics
 
 # Archetype selection modifiers (patient profile dependent)
+# Removed (Issue #4641): tpa_received: decided after the archetype is chosen or not held by the record at admission.
 archetype_modifiers:
   - condition: "atrial_fibrillation"
     effect: {sudden_deterioration: 0.03, smooth_recovery: -0.03}
   - condition: "age >= 80"
     effect: {gradual_deterioration: 0.05, plateau: 0.05, smooth_recovery: -0.10}
-  - condition: "tpa_received"
-    effect: {smooth_recovery: 0.15, treatment_resistant: -0.05, sudden_deterioration: 0.02}
-    note: "tPA improves outcome but slightly increases hemorrhagic transformation risk"
   - condition: "diabetes"
     effect: {plateau: 0.05, smooth_recovery: -0.05}
   - condition: "prior_stroke"

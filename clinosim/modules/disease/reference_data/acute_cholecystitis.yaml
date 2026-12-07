@@ -386,13 +386,10 @@ course_archetypes:
             - {drug_id: meropenem, dose: "1g IV q8h"}
 
 # Archetype selection modifiers
+# Removed (Issue #4641): symptom_duration_over_72h, acalculous_cholecystitis: decided after the archetype is chosen or not held by the record at admission.
 archetype_modifiers:
   - condition: "age >= 75"
     effect: {gradual_deterioration: 0.05, smooth_recovery: -0.05}
-  - condition: "symptom_duration_over_72h"
-    effect: {treatment_resistant: 0.08, smooth_recovery: -0.08}
-  - condition: "acalculous_cholecystitis"
-    effect: {gradual_deterioration: 0.08, sudden_deterioration: 0.05, smooth_recovery: -0.13}
 
 # ============================================================
 # COMPLICATIONS

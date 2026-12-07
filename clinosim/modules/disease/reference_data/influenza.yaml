@@ -348,6 +348,7 @@ course_archetypes:
             - {drug_id: norepinephrine, dose: "0.05ug/kg/min IV drip"}
 
 # Archetype selection modifiers
+# Removed (Issue #4641): antiviral_within_48h: decided after the archetype is chosen or not held by the record at admission.
 archetype_modifiers:
   - condition: "immune_reactivity < 0.3"
     effect: {treatment_resistant: 0.08, smooth_recovery: -0.08}
@@ -355,8 +356,6 @@ archetype_modifiers:
     effect: {gradual_deterioration: 0.05, smooth_recovery: -0.05}
   - condition: "treatment_sensitivity > 1.2"
     effect: {smooth_recovery: 0.08, treatment_resistant: -0.05}
-  - condition: "antiviral_within_48h"
-    effect: {smooth_recovery: 0.15, treatment_resistant: -0.10}
 
 # ============================================================
 # COMPLICATIONS

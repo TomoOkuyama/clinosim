@@ -396,13 +396,12 @@ course_archetypes:
           us: [{drug_id: heparin, dose: "increase_rate_by_20%", adjusts_active: true}]
 
 # Archetype selection modifiers
+# Removed (Issue #4641): iliofemoral_location: decided after the archetype is chosen or not held by the record at admission.
 archetype_modifiers:
   - condition: "active_cancer"
     effect: {treatment_resistant: 0.08, gradual_deterioration: 0.05, smooth_recovery: -0.13}
   - condition: "prior_vte"
     effect: {treatment_resistant: 0.05, smooth_recovery: -0.05}
-  - condition: "iliofemoral_location"
-    effect: {sudden_deterioration: 0.05, gradual_deterioration: 0.05, smooth_recovery: -0.10}
 
 # ============================================================
 # COMPLICATIONS

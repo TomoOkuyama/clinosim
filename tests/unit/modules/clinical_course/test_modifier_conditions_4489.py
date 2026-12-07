@@ -34,24 +34,34 @@ def test_severity_vocabulary_kinds() -> None:
 
 def test_archetype_vocabulary_kinds() -> None:
     reg = mc.ARCHETYPE_MODIFIER_PREDICATES
-    planned = (mc.ARCHETYPE_RESERVED_CONDITIONS | mc.RESERVED_INTRINSIC_CONDITIONS) - mc.ARCHETYPE_STAY_CONDITIONS
-    assert reg.names_of_kind(PLANNED) == planned
-    assert reg.names_of_kind("home_medication") == mc.ARCHETYPE_STAY_CONDITIONS
+    assert reg.names_of_kind(PLANNED) == frozenset()  # every archetype name evaluates (Issue #4641)
+    assert reg.names_of_kind("home_medication") == frozenset({"anticoagulant_use"})
+    assert reg.names_of_kind("history") == mc.ARCHETYPE_HISTORY_NAMES
     assert reg.names_of_kind("person") == mc.PERSON_CONDITIONS
     kinds = {
         "age >= 80": "age",
         "  age<5 ": "age",
         "immune_reactivity < 0.3": "profile_threshold",
         "treatment_sensitivity == 1": "profile_threshold",
-        "prior_dka_episodes >= 3": PLANNED,
-        "prior_abdominal_surgery > 2": PLANNED,
+        "prior_dka_episodes >= 3": "stay_count",
         "diabetes": "person",
-        "tpa_received": PLANNED,
+        "prior_stroke": "history",
+        "anticoagulant_use": "home_medication",
     }
     for name, kind in kinds.items():
         predicate = reg.resolve(name)
         assert predicate is not None and predicate.kind == kind, name
-    for unknown in ("bmi >= 30", "Age >= 80", "age => 80", "age >= x", "made_up", ""):
+    for unknown in (
+        "bmi >= 30",
+        "Age >= 80",
+        "age => 80",
+        "age >= x",
+        "made_up",
+        "",
+        "prior_abdominal_surgery > 2",  # no source of a surgical history (Issue #4641)
+        "tpa_received",  # decided after the archetype is chosen
+        "sepsis",
+    ):
         assert reg.resolve(unknown) is None, unknown
 
 
@@ -60,7 +70,9 @@ def test_planned_names_evaluate_false() -> None:
     profile = SimpleNamespace(immune_reactivity=0.1, treatment_sensitivity=2.0)
     for name in mc.RESERVED_INTRINSIC_CONDITIONS:
         assert severity.evaluate_condition(name, rich) is False
-    for name in mc.ARCHETYPE_RESERVED_CONDITIONS | {"prior_dka_episodes >= 0", "prior_abdominal_surgery > -1"}:
+    # the archetype vocabulary has no planned name since Issue #4641: the names the record does not decide
+    # at admission are rejected at load, and a history name without a history is False
+    for name in mc.ARCHETYPE_HISTORY_NAMES | {"prior_dka_episodes >= 1"}:
         assert _eval_archetype_condition(name, profile, rich) is False
 
 
@@ -87,7 +99,10 @@ def test_unknown_archetype_condition_names_the_file_and_key_path() -> None:
     assert str(err.value).startswith(
         "influenza.yaml: archetype_modifiers[1].condition: unknown archetype_modifier condition 'agee >= 80'"
     )
-    validate_archetype_modifiers("influenza", mods[:1] + [{"condition": "sepsis", "effect": {"a": 0.1}}], {"a"})
+    validate_archetype_modifiers("influenza", mods[:1] + [{"condition": "prior_stroke", "effect": {"a": 0.1}}], {"a"})
+    # a decision made after the archetype is chosen is not accepted as a planned name (Issue #4641)
+    with pytest.raises(ValueError, match="unknown archetype_modifier condition 'tpa_received'"):
+        validate_archetype_modifiers("influenza", [{"condition": "tpa_received", "effect": {"a": 0.1}}], {"a"})
 
 
 def _imports(path: Path) -> set[str]:
@@ -110,6 +125,7 @@ def test_clinical_course_does_not_import_disease_severity() -> None:
     assert _imports(package / "modifier_conditions.py") <= {
         "__future__",
         "collections.abc",
+        "datetime",
         "functools",
         "pathlib",
         "typing",

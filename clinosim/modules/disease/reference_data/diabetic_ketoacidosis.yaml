@@ -462,6 +462,7 @@ course_archetypes:
             - {drug_id: sodium_chloride_3_injection, dose: "5mL/kg IV over 30min", indication: "alternative to mannitol"}
 
 # Archetype selection modifiers (patient profile dependent)
+# Removed (Issue #4641): active_infection: decided after the archetype is chosen or not held by the record at admission.
 archetype_modifiers:
   - condition: "age < 18"
     effect: {sudden_deterioration: 0.03, smooth_recovery: -0.03}  # cerebral edema more common in children
@@ -473,8 +474,6 @@ archetype_modifiers:
     effect: {smooth_recovery: 0.10, treatment_resistant: -0.05}
   - condition: "CKD"
     effect: {gradual_deterioration: 0.05, plateau: 0.03, smooth_recovery: -0.08}
-  - condition: "active_infection"
-    effect: {treatment_resistant: 0.10, smooth_recovery: -0.10}
 
 # ============================================================
 # COMPLICATIONS (secondary events during hospitalization)
