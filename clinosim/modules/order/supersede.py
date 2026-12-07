@@ -148,6 +148,39 @@ def orders_replace_each_other(a: Any, b: Any) -> bool:
     return bool(a_id and b_id and (_supersedes(a_id, b_id) or _supersedes(b_id, a_id)))
 
 
+def class_switch_replacement(old: Any, orders: list[Any], *, until: datetime | None = None) -> Any | None:
+    """The placed order of another drug that a class switch makes replace the medication order
+    ``old`` (Issue #4651), or ``None``: a scheduled prescription of the same encounter ordered
+    after ``old`` (and at or before ``until`` when given), not cancelled and not a one-time dose,
+    of a drug ``old``'s drug is switched to (:func:`_supersedes`, the rule the supersede pass
+    stops ``old`` by after the stay). The day loop asks it so that it does not write a new
+    order of a drug the switch has already replaced, which the supersede pass cannot end
+    afterwards (it stops the replaced order, not the order written for it later). Draws nothing."""
+    old_id = _drug_id(old)
+    if not old_id or _is_one_time(old) or getattr(old, "ordered_datetime", None) is None:
+        return None
+    for new in orders:
+        new_id = _drug_id(new)
+        when = getattr(new, "ordered_datetime", None)
+        if (
+            new is old
+            or not new_id
+            or new_id == old_id
+            or when is None
+            or when <= old.ordered_datetime
+            or (until is not None and when > until)
+            or getattr(new, "encounter_id", None) != getattr(old, "encounter_id", None)
+            or new.status == OrderStatus.CANCELLED
+            or not _is_prescription(new)
+            or _is_one_time(new)
+            or is_as_needed(new) != is_as_needed(old)
+        ):
+            continue
+        if _supersedes(new_id, old_id):
+            return new
+    return None
+
+
 def drop_doses_after_stop(orders: list[Any], administrations: list[Any]) -> list[Any]:
     """End every order at the first stop marker of its drug after it (Issues
     #3864, #4015). A stop marker (``MED_STOP_ORDER_ID_MARKER`` id, ``DISCONTINUE:

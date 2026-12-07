@@ -18,7 +18,8 @@ a stop marker naming it (reason ``renal_dose_change``) and a replacement order
 carries the new regimen from the next dose. The same review reads the oral
 band of a running oral drug (Issue #4422, a continued home drug): a clearance
 its label rules out stops it (reason ``renal_withhold``), with no
-replacement. Draws nothing.
+replacement. A drug a class switch has replaced
+(``supersede.class_switch_replacement``) is not reviewed (Issue #4651). Draws nothing.
 """
 
 from __future__ import annotations
@@ -31,6 +32,7 @@ from clinosim.codes.drugs import drug_display
 from clinosim.fired_counters import count
 from clinosim.locale.i18n import t
 from clinosim.modules._shared import sanitize_id_token
+from clinosim.modules.order.supersede import class_switch_replacement
 from clinosim.modules.renal.renal_antibiotic_dose import (
     OralRenalDose,
     RenalDoseContext,
@@ -247,6 +249,12 @@ def renal_dose_changes(
         if review is None:
             continue
         change_at = max(review.resulted_at, not_before)
+        # Issue #4651: a drug a class switch has replaced is not written again; the
+        # supersede pass runs after the stay and cannot end an order written for it.
+        replacer = class_switch_replacement(running, orders, until=change_at)
+        count("renal.antibiotic_dose.review.replaced_by_class_switch", when=replacer is not None)
+        if replacer is not None:
+            continue
         if change_at <= running.ordered_datetime:
             # Issue #4422: a result known before an oral band order (decided
             # from the usual creatinine) stops it just after it is placed; a
