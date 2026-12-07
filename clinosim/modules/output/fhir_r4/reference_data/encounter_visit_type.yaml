@@ -47,6 +47,9 @@ type_text:
     post_discharge:
       en: Post-discharge follow-up visit
       ja: 退院後外来
+    dialysis_visit:
+      en: Maintenance hemodialysis visit
+      ja: 維持透析外来
     health_screening:
       en: Health screening visit
       ja: 健康診断

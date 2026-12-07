@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import calendar
 import re
 from collections.abc import Collection, Iterable, Mapping, Sequence
 from datetime import datetime
@@ -498,6 +499,29 @@ class ScreeningSchedule(BaseModel):
         return _closed_band(value)
 
 
+class RecurringSchedule(BaseModel):
+    """A protocol that recurs on a fixed weekly schedule for a patient on a
+    standing treatment (maintenance hemodialysis, Issue #4645): the patient
+    attends ``visits_per_week`` visits on the weekdays of one of the
+    ``weekday_patterns`` (Monday 0 to Sunday 6; one pattern per patient, chosen
+    from the patient id). The length of a visit is the protocol's
+    ``visit_types`` entry of ``locale/<country>/ambulatory_visit_length.yaml``."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    visits_per_week: int = Field(ge=1, le=7)
+    weekday_patterns: list[list[int]] = Field(min_length=1)
+
+    @model_validator(mode="after")
+    def _patterns_match_frequency(self) -> RecurringSchedule:
+        for pattern in self.weekday_patterns:
+            if len(pattern) != self.visits_per_week or len(set(pattern)) != len(pattern):
+                raise ValueError(f"weekday_patterns {pattern}: need {self.visits_per_week} distinct weekdays")
+            if not all(0 <= day < len(calendar.day_name) for day in pattern):
+                raise ValueError(f"weekday_patterns {pattern}: weekdays are 0 (Monday) to 6 (Sunday)")
+        return self
+
+
 class ScreeningLab(BaseModel):
     """A test the visit adds for the persons it is recommended for: age in
     ``age``, of ``sex``, with a BMI of at least ``min_bmi`` when given, in
@@ -702,6 +726,8 @@ class EncounterConditionProtocol(BaseModel):
     screening_schedule: ScreeningSchedule | None = None
     screening_labs: list[ScreeningLab] = []
     procedures: list[VisitProcedure] = []
+    # Issue #4645: a standing treatment's weekly visit schedule.
+    recurring_schedule: RecurringSchedule | None = None
 
     # Narrative spec (Tier 1 #3 α-min-2 Task 6): per-encounter-type narrative
     # templates.  Optional default = None so existing encounter YAMLs without a
@@ -922,4 +948,14 @@ def screening_schedule(condition_id: str) -> ScreeningSchedule:
     schedule = EncounterConditionProtocol.model_validate(load_encounter_condition(condition_id)).screening_schedule
     if schedule is None:
         raise ValueError(f"encounter protocol {condition_id!r} has no screening_schedule")
+    return schedule
+
+
+@lru_cache(maxsize=8)
+def recurring_schedule(condition_id: str) -> RecurringSchedule:
+    """The weekly schedule of a recurring protocol (Issue #4645); raises
+    ``ValueError`` when the protocol has none."""
+    schedule = EncounterConditionProtocol.model_validate(load_encounter_condition(condition_id)).recurring_schedule
+    if schedule is None:
+        raise ValueError(f"encounter protocol {condition_id!r} has no recurring_schedule")
     return schedule

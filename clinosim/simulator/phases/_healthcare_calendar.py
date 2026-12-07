@@ -33,6 +33,12 @@ from clinosim.simulator._setup import (
     _activate_cached_person,
     _pediatric_visit_reason,
 )
+from clinosim.simulator.dialysis_visits import (
+    DIALYSIS_PROTOCOL,
+    DIALYSIS_VISIT_EVENT,
+    dialysis_visit_events,
+    session_overlaps_stay,
+)
 from clinosim.simulator.outpatient import _simulate_outpatient_visit
 from clinosim.simulator.outpatient_dept import resolve_outpatient_department
 from clinosim.simulator.screening_visit import screening_visit_spec
@@ -146,7 +152,11 @@ def calendar_events_for_year(population: Any, year: int, ctx: ForwardContext) ->
     """
     calendar_key = f"{ctx.config.country}|{year:04d}|calendar"
     calendar_rng = derive_phase_rng(ctx.master_seed, PHASE_OUTPATIENT_CAL, calendar_key)
-    return generate_healthcare_calendar(population, year, ctx.config.country, calendar_rng)
+    events = generate_healthcare_calendar(population, year, ctx.config.country, calendar_rng)
+    # Issue #4645: the sessions of the persons on maintenance dialysis, drawn
+    # from no stream, so no other person's calendar moves.
+    events.extend(dialysis_visit_events(population.persons.values(), year, ctx.config.country))
+    return events
 
 
 def newborn_calendar_events(person: Any, year: int, ctx: ForwardContext) -> list[LifeEvent]:
@@ -221,6 +231,12 @@ def dispatch_calendar_event(event: LifeEvent, ctx: ForwardContext, visit_day: da
         OUTPATIENT_CALENDAR_VISIT_HOUR,
         int(ev_rng.integers(OUTPATIENT_MINUTE_JITTER_MIN, OUTPATIENT_MINUTE_JITTER_MAX_EXCLUSIVE)),
     )
+    # Issue #4645: an inpatient stay replaces the sessions it covers (the
+    # patient is dialysed in hospital); they are not moved to another day.
+    if event.event_type == DIALYSIS_VISIT_EVENT and session_overlaps_stay(
+        ctx.inpatient_stays, ctx.patient_records, event.person_id, visit_time, ctx.config.country
+    ):
+        return None
     if event.event_type in _CLINIC_VISIT_EVENTS:
         free_time = clinic_time_outside_stays(
             ctx.inpatient_stays, ctx.patient_records, event.person_id, visit_time, ctx.config.country
@@ -350,6 +366,23 @@ def dispatch_calendar_event(event: LifeEvent, ctx: ForwardContext, visit_day: da
             country=ctx.config.country,
             config=ctx.config,
             department_id=chemo_dept,
+        )
+    elif event.event_type == DIALYSIS_VISIT_EVENT:
+        dialysis_dept = resolve_outpatient_department(DIALYSIS_VISIT_EVENT, DIALYSIS_PROTOCOL, None, ctx.hospital_ops)
+        # The session runs its protocol (labs, procedure) like a scheduled
+        # screening, on a workup stream of its own.
+        workup_rng = derive_phase_rng(ctx.master_seed, PHASE_OUTPATIENT_CAL, f"{ev_key}|workup")
+        opd_record = _simulate_outpatient_visit(
+            patient,
+            DIALYSIS_VISIT_EVENT,
+            visit_time,
+            ctx.roster,
+            ev_rng,
+            chronic_code=DIALYSIS_PROTOCOL,
+            followup_spec=screening_visit_spec(DIALYSIS_PROTOCOL, patient, ctx.config.country, workup_rng),
+            country=ctx.config.country,
+            config=ctx.config,
+            department_id=dialysis_dept,
         )
     elif event.event_type == "health_screening":
         screening_id = event.disease_id or "annual_health_screening"
