@@ -249,8 +249,9 @@ def test_jp_levofloxacin_at_30_gives_500_mg_on_the_first_day_then_250_mg_daily()
 
 def test_us_aztreonam_keeps_the_initial_dose_then_half_the_dose_every_8_hours() -> None:
     by_day = _mar(_order("aztreonam", "2g IV q8h", "US"), 20, "US", 3)
-    # ordered at 16:00: the written 2 g, then 1 g at the 20:00 slot of the same day
-    assert by_day == {0: [2000.0, 1000.0], 1: [1000.0] * 3, 2: [1000.0] * 3}
+    # ordered at 16:00: the written 2 g, then 1 g every 8 hours from it (Issue
+    # #4115: the first 1 g is 8 hours after the 2 g, after midnight)
+    assert by_day == {0: [2000.0], 1: [1000.0] * 3, 2: [1000.0] * 3}
 
 
 def test_the_bands_are_loaded_as_the_labels_state() -> None:
@@ -340,8 +341,8 @@ def test_a_q8h_band_gives_the_written_first_dose_then_the_band_dose_in_the_order
     """Aztreonam at 20 mL/min: 2 g first (the label's initial dose), then 1 g
     at the order day's remaining 8-hourly slots, not only the first dose."""
     by_day = _morning_mar("aztreonam", "2g IV q8h", 20)
-    # the urgent first dose follows the order; the 08:00 slot within 90 min of it is skipped
-    assert [(t, mg) for t, mg, _ in by_day[0][1:]] == [("14:00", 1000.0), ("20:00", 1000.0)]
+    # the urgent first dose (06:48) is followed by the band's 8-hour interval (Issue #4115)
+    assert [(t, mg) for t, mg, _ in by_day[0][1:]] == [("14:48", 1000.0), ("22:48", 1000.0)]
     assert by_day[0][0][1] == 2000.0
     assert by_day[0][0][2] == "Aztreonam 2g IV q8h"  # the first dose is named as written
     assert {name for _, _, name in by_day[0][1:]} == {"Aztreonam 1g IV q8h"}
@@ -352,7 +353,7 @@ def test_a_q12h_band_gives_the_band_dose_at_the_order_days_later_slot() -> None:
     """Cefazolin at 20 mL/min: 2 g first, then 1 g at the 12-hourly slot."""
     by_day = _morning_mar("cefazolin", "2g IV q8h", 20)
     assert [mg for _, mg, _ in by_day[0]] == [2000.0, 1000.0]
-    assert by_day[0][1][0] == "20:00"
+    assert by_day[0][1][0] == "18:48"  # 12 hours after the 06:48 first dose (Issue #4115)
 
 
 def test_a_q24h_band_gives_one_dose_on_the_order_day() -> None:

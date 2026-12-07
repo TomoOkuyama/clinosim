@@ -326,15 +326,33 @@ def generate_mar(
         previous_first_dose = _off_schedule(day - 1) if day > 0 else None
         windows = [t for t in (first_dose_time, previous_first_dose) if t is not None]
         # Issue #4109: a slot within half the dosing interval after the first
-        # dose is not given (90 minutes at least, on either side). The written
-        # first dose of a renally adjusted antibiotic keeps its documented rule
-        # (Issue #3971: a band given more than once a day keeps the order day's
-        # later slots), with the 90-minute window only.
-        spacing_sec = (
-            float(MAR_STAT_DUPLICATE_AVOIDANCE_WINDOW_SEC)
-            if first_dose is not None
-            else first_dose_spacing_sec(interval_hours)
-        )
+        # dose is not given (90 minutes at least, on either side).
+        spacing_sec = first_dose_spacing_sec(interval_hours)
+
+        # Issue #4115: the written first dose of a renally adjusted antibiotic
+        # (``renal_first_dose``) is followed by the band's dosing interval, as
+        # the labels state it (aztreonam "the usual fixed interval", cefazolin
+        # "every 12 hours" after the initial dose): the first dose is given at
+        # the first slot at or after the order (or off the schedule, as any
+        # first dose), and the doses after it one interval apart at its clock
+        # time, on the order day and after, not at the regular slots.
+        renal_anchor: datetime | None = None
+        if order.renal_first_dose and not order.first_dose_at_start:
+            renal_anchor = _off_schedule(order_day) or min(
+                (
+                    t
+                    for hour in admin_hours
+                    if (
+                        t := datetime(admission_time.year, admission_time.month, admission_time.day, hour, 0)
+                        + timedelta(days=order_day)
+                    )
+                    >= given_from
+                ),
+                default=None,
+            )
+            if renal_anchor is not None:
+                windows = []
+                scheduled_times = [renal_anchor] if day == order_day else []
 
         # Issue #4440: after a first dose at the start of the order
         # (``first_dose_at_start``) the doses follow one interval of the order's
@@ -345,7 +363,7 @@ def generate_mar(
             day,
             admission_time,
             24.0 * _interval if _interval else 24.0 / len(admin_hours),
-            first_dose_at=given_from,
+            first_dose_at=renal_anchor or given_from,
         )
         slots = (
             anchored
@@ -368,14 +386,7 @@ def generate_mar(
                 continue
             scheduled_times.append(scheduled)
 
-        if first_dose is not None:
-            # Issue #3971: after the written first dose, a band given more than
-            # once a day (aztreonam 1 g q8h after 2 g) keeps the order day's
-            # later slots at the band dose; a daily or longer band (vancomycin,
-            # levofloxacin q48h) gives the first dose only on that day.
-            scheduled_times = sorted(scheduled_times)
-            if not (order.frequency_per_day and order.frequency_per_day > 1):
-                scheduled_times = scheduled_times[:1]
+        scheduled_times = sorted(scheduled_times) if first_dose is not None else scheduled_times
 
         for slot_index, scheduled in enumerate(scheduled_times):
             written_first = first_dose if slot_index == 0 else None

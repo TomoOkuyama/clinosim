@@ -1,0 +1,14 @@
+---
+target: docs/design-guides/medication-lifecycle-spec.md
+section: "## 4. Administrations"
+section_ja: "## 4. 投与"
+kind: row
+---
+
+## en
+
+| After the written first dose of a renally adjusted antibiotic whose label fixes the first dose (`first_dose_unchanged`: US vancomycin, cefazolin, levofloxacin, aztreonam and cefepime, JP levofloxacin; Issues #3961, #3971; `Order.renal_first_dose`), the following doses are one dosing interval of the adjusted band apart from it, at its clock time, on the order day and after (Issue #4115): the first dose is given at the first slot at or after the order, or off the schedule as any first dose, and the doses after it are the first dose plus every multiple of the band's interval (the same anchoring as the row above, `anchored_dose_times`). The labels state the interval after the initial dose: aztreonam "the usual fixed interval of 6, 8, or 12 hours", cefazolin "every 12 hours" or "every 18 to 24 hours" after "an initial loading dose", levofloxacin "750 mg initial dose, then 500 mg every 48 hours", the JP levofloxacin "初日500mgを1回、2日目以降250mgを1日に1回"; the vancomycin table and the cefepime table give a daily dose and a 24-hour maintenance schedule after the initial dose. US aztreonam 2 g at 16:48 is followed by 1 g at 00:48, not by 1 g at the 20:00 slot 3 hours 12 minutes later, and a once-daily or longer band gives its first maintenance dose one interval after the first dose, not at the next slot of the grid. The first dose's day gives the band's doses within the day only after the first dose; a band given once a day or less gives the first dose only on that day. The half-interval spacing of the row above is not applied. Draws nothing. | `modules/order/mar_schedule.py` (`anchored_dose_times`), `modules/order/mar.py` (`generate_mar`) | `tests/unit/modules/renal/test_renal_first_dose_spacing_4115.py` |
+
+## ja
+
+| 添付文書が初回投与量を定める腎機能調整の抗菌薬 (`first_dose_unchanged`: 米国のバンコマイシン・セファゾリン・レボフロキサシン・アズトレオナム・セフェピム、日本のレボフロキサシン。Issue #3961、#3971。`Order.renal_first_dose`) の、指示どおりの初回投与のあとの投与は、初回投与から調整後の区分の投与間隔ずつ離し、初回投与と同じ時刻に、オーダーの日もそれ以後も投与する (Issue #4115): 初回投与はオーダー時刻以後の最初の枠、または他の初回投与と同じく定時から外れた時刻に投与し、その後は初回投与に区分の間隔の整数倍を加えた時刻に投与する (上の行と同じ起点 `anchored_dose_times`)。添付文書は初回投与後の間隔を述べている: アズトレオナムは「6、8 又は 12 時間の通常の固定した間隔」、セファゾリンは「初回の負荷投与」のあと「12 時間ごと」または「18〜24 時間ごと」、レボフロキサシンは「750 mg を初回、その後 500 mg を 48 時間ごと」、日本のレボフロキサシンは「初日500mgを1回、2日目以降250mgを1日に1回」。バンコマイシンの表とセフェピムの表は、初回投与のあとの 1 日量と 24 時間ごとの維持の用法を示す。米国のアズトレオナム 2 g を 16:48 に投与したあとの 1 g は、3 時間 12 分後の 20:00 の枠ではなく 00:48 に投与し、1 日 1 回以下の区分は、枠の次の定時ではなく初回投与から 1 間隔後に最初の維持投与を行う。初回投与の日は、初回投与より後の区分の投与だけを同じ日に行い、1 日 1 回以下の区分はその日には初回投与だけを行う。上の行の半間隔の間隔のあけ方は適用しない。乱数は引かない。 | `modules/order/mar_schedule.py` (`anchored_dose_times`)、`modules/order/mar.py` (`generate_mar`) | `tests/unit/modules/renal/test_renal_first_dose_spacing_4115.py` |

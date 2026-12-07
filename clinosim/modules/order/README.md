@@ -224,7 +224,7 @@ from clinosim.modules.order.mar_schedule import (
     prn_category,                       # (drug_name) -> "opioid" | "non_opioid" | "benzodiazepine" | None
     is_triggered_prn,                   # (order) -> bool
     no_amount_dose_text,                # (order) -> str — the dose of an order with no amount or rate: its dose instruction, else "" (never the drug name, Issue #4291)
-    anchored_dose_times,                # (order, day, admission_time, interval_hours, *, first_dose_at=None) -> list[datetime] | None — the doses after a first dose at the start, one interval apart at its clock time (Issue #4440)
+    anchored_dose_times,                # (order, day, admission_time, interval_hours, *, first_dose_at=None) -> list[datetime] | None — the doses after a first dose at the start, one interval apart at its clock time (Issue #4440); also after the written first dose of a renally adjusted antibiotic (Issue #4115)
 )
 
 # The daily MAR of the placed medication orders (Issue #4206; moved from the simulator's medication pipeline)

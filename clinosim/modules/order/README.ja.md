@@ -211,7 +211,7 @@ from clinosim.modules.order.mar_schedule import (
     prn_category,                       # (drug_name) -> "opioid" | "non_opioid" | "benzodiazepine" | None
     is_triggered_prn,                   # (order) -> bool
     no_amount_dose_text,                # (order) -> str — 量も速度も無いオーダーの投与記録の用量: 用量指示、無ければ "" (薬剤名にしない、Issue #4291)
-    anchored_dose_times,                # (order, day, admission_time, interval_hours, *, first_dose_at=None) -> list[datetime] | None — 開始時の初回投与のあと、その時刻を保つ投与間隔ごとの投与 (Issue #4440)
+    anchored_dose_times,                # (order, day, admission_time, interval_hours, *, first_dose_at=None) -> list[datetime] | None — 開始時の初回投与のあと、その時刻を保つ投与間隔ごとの投与 (Issue #4440)。腎機能調整の抗菌薬の指示どおりの初回投与のあとも同じ (Issue #4115)
 )
 
 # 発注済み薬剤オーダーの日々の MAR (Issue #4206、simulator の medication pipeline から移動)
