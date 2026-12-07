@@ -4838,6 +4838,10 @@ fhir_emit_text:
   medication_stop_reason_superseded:
     ja: "新しいオーダーへの切り替えのため中止"
     en: "Stopped as a new order replaced it"
+  # Issue #4614: ``order.stop_marker.STOP_REASON_SUPERSEDED_WITH_ANOTHER``.
+  medication_stop_reason_superseded_with_another:
+    ja: "新しいオーダーが他のオーダーとともにこれを置き換えたため中止"
+    en: "Stopped as a new order replaced it together with another order"
   medication_stop_reason_oral_intake_resumed:
     ja: "経口摂取が可能となったため中止"
     en: "Stopped as the patient was eating and drinking"
@@ -4847,6 +4851,10 @@ fhir_emit_text:
   medication_stop_reason_subcutaneous_insulin_transition:
     ja: "皮下注射インスリンへの移行に伴い中止"
     en: "Stopped at the transition to subcutaneous insulin"
+  # Issue #4614: ``order.stop_marker.STOP_REASON_KETOACIDOSIS_RESOLVED``.
+  medication_stop_reason_ketoacidosis_resolved:
+    ja: "ケトアシドーシスが改善したため中止"
+    en: "Stopped as the ketoacidosis resolved"
   medication_stop_reason_hemodynamics_stable:
     ja: "ショックを離脱し血圧が目標を維持したため中止"
     en: "Stopped as the blood pressure stayed at target out of shock"

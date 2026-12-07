@@ -34,6 +34,7 @@ from clinosim.modules.order._supersede_thresholds import SWITCH_SLOT_WINDOW_MIN
 from clinosim.modules.order.stop_marker import (
     STOP_REASON_RENAL_DOSE_CHANGE,
     STOP_REASON_SUPERSEDED,
+    STOP_REASON_SUPERSEDED_WITH_ANOTHER,
     is_stop_marker,
     is_stop_marker_lenient,
     is_stop_order_id_lenient,
@@ -261,6 +262,55 @@ def _stop_at_switch(old: Any, switch: datetime) -> None:
     stop_order(old, stop_reason=STOP_REASON_SUPERSEDED)
 
 
+def _name_replaced_orders(meds: list[Any], other_drug_replaced: dict[str, tuple[Any, list[Any]]]) -> set[str]:
+    """The order a drug replaces names it in ``prior_order_id`` (Issue #4614), the one
+    "this order replaces that order" link whatever the drug.
+
+    ``other_drug_replaced`` maps an order to the orders of other drugs it
+    replaced, oldest first. Orders are taken in time order; each takes the
+    latest of them that no order names yet, so the link never competes with one
+    that exists: a prior order set when the order was written (a dose change),
+    a same-drug prior, or an earlier order's link to the same old order (the one
+    that replaced it first names it). An order that already names a prior order
+    keeps it, except that a continuation of a one-time dose (an infusion after
+    its bolus) hands the link to that dose, the head of the course that
+    replaces the other drug's order. An order that replaced several orders names
+    one; the others stay unnamed (``supersede.other_drug_prior.unnamed``).
+    Returns the ids of the orders some order names."""
+    named = {getattr(o, "prior_order_id", "") for o in meds} - {""}
+    by_id = {o.order_id: o for o in meds}
+    for new, olds in sorted(other_drug_replaced.values(), key=lambda pair: pair[0].ordered_datetime):
+        head = new
+        own = getattr(new, "prior_order_id", "")
+        if own:
+            first = by_id.get(own)
+            if first is None or not _is_one_time(first) or bool(getattr(first, "prior_order_id", "")):
+                count("supersede.other_drug_prior.kept_own_link")
+                continue
+            head = first
+            count("supersede.other_drug_prior.linked_to_the_one_time_dose_of_the_course")
+        free = [o for o in olds if o.order_id not in named]
+        count("supersede.other_drug_prior.already_named", len(olds) - len(free))
+        if free:
+            head.prior_order_id = free[-1].order_id
+            named.add(free[-1].order_id)
+            count("supersede.other_drug_prior.linked")
+            count("supersede.other_drug_prior.unnamed", len(free) - 1)
+    return named
+
+
+def _record_unnamed_replacements(cut_olds: dict[str, Any], named: set[str]) -> None:
+    """An order this pass stopped as ``superseded`` that no order names (a later order
+    replaced it together with another order and names that one, Issue #4614) records
+    ``superseded_with_another`` instead: ``superseded`` is a ``replaced`` reason, and a
+    ``replaced`` stop is named by its successor."""
+    for order_id, old in cut_olds.items():
+        together = order_id not in named and getattr(old, "stop_reason", "") == STOP_REASON_SUPERSEDED
+        count("supersede.stop_reason.replaced_together_with_another", when=together)
+        if together:
+            stop_order(old, stop_reason=STOP_REASON_SUPERSEDED_WITH_ANOTHER)
+
+
 def supersede_orders(orders: list[Any], administrations: list[Any]) -> list[Any]:
     """Stop superseded orders in place; return the administrations kept."""
     meds = sorted(
@@ -281,6 +331,8 @@ def supersede_orders(orders: list[Any], administrations: list[Any]) -> list[Any]
     stopped_at: dict[str, Any] = {}
     cancelled: set[str] = set()
     linked: set[str] = set()
+    other_drug_replaced: dict[str, tuple[Any, list[Any]]] = {}
+    cut_olds: dict[str, Any] = {}
     ended_at: dict[str, Any] = {}
     # Issue #4316: a renal dose change stops its order by a stop marker and
     # applies from the next dose, so the doses given before it stand.
@@ -341,6 +393,7 @@ def supersede_orders(orders: list[Any], administrations: list[Any]) -> list[Any]
                 # addition to it, not the drug it replaced (Issue #2983).
                 continue
             _stop_at_switch(old, switch)
+            cut_olds[old.order_id] = old
             ended_at[old.order_id] = min(ended_at.get(old.order_id, switch), switch)
             # Issue #2983: the old drug's dose in the switch's slot is replaced.
             switch -= timedelta(minutes=SWITCH_SLOT_WINDOW_MIN)
@@ -351,6 +404,12 @@ def supersede_orders(orders: list[Any], administrations: list[Any]) -> list[Any]
             if old_id == new_id and (not getattr(new, "prior_order_id", "") or new.order_id in linked):
                 new.prior_order_id = old.order_id
                 linked.add(new.order_id)
+            else:
+                # Issue #4614: an order that replaces an order of another drug, or one of its own drug
+                # that its own prior order (a dose change, a bolus before it) leaves unnamed, names it
+                # when no other link does (chosen below).
+                other_drug_replaced.setdefault(new.order_id, (new, []))[1].append(old)
+    _record_unnamed_replacements(cut_olds, _name_replaced_orders(meds, other_drug_replaced))
     if not stopped_at and not cancelled:
         return administrations
     kept = []

@@ -2590,6 +2590,7 @@ def _transition_ketoacidosis_to_subcutaneous(stay: _Stay, run: _Run, day: int, *
         home_meds=list(patient.baseline_chronic_medications or []) + list(patient.current_medications or []),
         weight_kg=_weight,
     )
+    placed: list[Order] = []
     if basal is not None:
         # Issue #4177: gated when placed, before a dose of it is charted.
         placed = _place_medication_orders(stay, run, basal)
@@ -2597,7 +2598,8 @@ def _transition_ketoacidosis_to_subcutaneous(stay: _Stay, run: _Run, day: int, *
         # on the record of a stay discharged that day (Issue #4430: charted
         # with the discharge day's doses).
         count("ketoacidosis.basal_first_dose.charted_on_discharge_day", when=discharge_day and bool(placed))
-    stop_ketoacidosis_infusions(run.orders, day_start)
+    # Issue #4614: the placed basal order replaces the insulin infusion and names it.
+    stop_ketoacidosis_infusions(run.orders, day_start, placed[0] if placed else None)
 
 
 def _on_vasoactive_support(stay: _Stay, run: _Run, day: int) -> bool:

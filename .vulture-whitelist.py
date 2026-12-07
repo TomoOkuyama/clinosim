@@ -545,6 +545,8 @@ _.run_benchmarks  # modules/validator/benchmarks.py:69 (tests/e2e/test_beta.py)
 _.reset_for_test  # log.py:177 (test-only hook for log-buffer reset)
 _._reset_for_test  # audit/registry.py:40 (test-only hook for registry reset)
 _.get_by_id  # types/staff.py:40 (used in tests/unit/types/test_staff_types.py)
+_.REPLACED_STOP_REASONS  # modules/order/stop_marker.py (tests/invariants/rules/replaced_stop_named_by_successor.py, Issue #4614)
+_.stop_reason_class  # modules/order/stop_marker.py (tests/unit/modules/order/test_replaced_stop_link_4614.py, Issue #4614)
 _.hours_for  # modules/encounter/temporal_allowances.py TemporalAllowance (tests/invariants/temporal.py, Issue #3983)
 # Country profile API (Issue #3140, step 1 of the country-profile migration):
 # tests/unit/core/test_country_profile_3140.py reads it now; production readers

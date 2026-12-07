@@ -118,6 +118,8 @@ def test_an_order_superseded_before_its_first_dose_ends_at_the_switch() -> None:
 
     assert (oral.status.value, oral.stop_reason) == ("stopped", "superseded")
     assert oral.end_datetime == switch
+    # Issue #4614: the bolus that starts the intravenous course names the oral order it replaces.
+    assert bolus.prior_order_id == "ADM-M02" and infusion.prior_order_id == "ADM-M01"
     # The orders that were given keep their own ends.
     assert bolus.end_datetime == switch + timedelta(minutes=30)
     assert infusion.end_datetime == switch + timedelta(hours=45)

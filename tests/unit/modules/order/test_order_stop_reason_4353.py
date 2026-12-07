@@ -35,9 +35,11 @@ ADMIT = datetime(2025, 3, 1, 9, 0)
 
 _NEW_REASONS = (
     "superseded",
+    "superseded_with_another",
     "oral_intake_resumed",
     "maintenance_fluid_day_limit",
     "subcutaneous_insulin_transition",
+    "ketoacidosis_resolved",
     "hemodynamics_stable",
     "de_escalation",
     "renal_dose_change",
@@ -106,9 +108,13 @@ def test_ketoacidosis_infusions_state_the_subcutaneous_transition() -> None:
         _order("O-ins", "x", drug_id="insulin_regular_human", route="IV"),
         _order("O-k", "x", drug_id="potassium_chloride", route="IV"),
     ]
-    stopped = stop_ketoacidosis_infusions(orders, datetime(2025, 3, 3))
+    basal = _order("O-sc", "x", drug_id="insulin_glargine", route="SC")
+    stopped = stop_ketoacidosis_infusions(orders, datetime(2025, 3, 3), basal)
     assert stopped == orders
-    assert {o.stop_reason for o in orders} == {"subcutaneous_insulin_transition"}
+    # Issue #4614: only the insulin infusion is replaced by the basal order; the potassium order ends
+    # because the ketoacidosis resolved.
+    assert orders[0].stop_reason == "subcutaneous_insulin_transition" and basal.prior_order_id == "O-ins"
+    assert orders[1].stop_reason == "ketoacidosis_resolved"
 
 
 def test_a_weaned_vasopressor_states_stable_hemodynamics() -> None:
