@@ -151,6 +151,7 @@ def simulate_abortion_encounter(
         end_datetime=visit_date + timedelta(minutes=duration_min),
         primary_surgeon_id=encounter.attending_physician_id,
     )
+    procedure.sync_duration()  # Issue #4622: the length of the period, not the 90-minute default
 
     return [
         CIFPatientRecord(
@@ -948,6 +949,7 @@ def simulate_delivery_encounter(
         anesthesia_type=proc_anesthesia,
         estimated_blood_loss_ml=_estimated_blood_loss_ml(encounter.encounter_id, is_cesarean),
     )
+    procedure.sync_duration()  # Issue #4622: a cesarean lasts its own 60 minutes, not the 90-minute default
 
     # Issue #1285: the cesarean intraoperative medication bundle and the Issue
     # #1336 vaginal intrapartum bundle are reference data (perinatal.yaml
