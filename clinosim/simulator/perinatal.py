@@ -1348,14 +1348,20 @@ def simulate_delivery_encounter(
         _nb_person = population_registry.persons.get(newborn.patient_id)
         if _nb_person is not None:
             _admission_date = visit_date.date()
-            _discharge_date = (visit_date + timedelta(days=los_days)).date()
+            _planned_discharge = (visit_date + timedelta(days=los_days)).date()
+            # Issue #4636: a stay still open at the snapshot has no discharge to record. As for a
+            # known disease (``helpers._deactivate_to_layer1``) ``last_discharge_date`` is not set and the
+            # summary carries the admission date where the discharge date would be.
+            _stay_open_at = _delivery_stay_cut_at(config, visit_date + timedelta(days=los_days))
+            _discharge_date = _admission_date if _stay_open_at is not None else _planned_discharge
+            _recorded_los = (_stay_open_at.date() - _admission_date).days if _stay_open_at is not None else los_days
             _nb_person.hospitalization_history.append(
                 _HospitalizationSummary(
                     encounter_id=newborn_encounter.encounter_id,
                     disease_id="newborn_birth",
                     admission_date=_admission_date,
                     discharge_date=_discharge_date,
-                    los_days=max(1, los_days),
+                    los_days=max(1, _recorded_los),
                     outcome="discharged",
                     discharge_diagnoses=["Z38.0"],
                     discharge_medications=[],
@@ -1363,11 +1369,15 @@ def simulate_delivery_encounter(
                 )
             )
             _nb_person.last_encounter_id = newborn_encounter.encounter_id
-            _nb_person.last_discharge_date = _discharge_date
             # Issue #2168: the newborn joins the simulated population the
             # day after the birth stay ends; the stay itself (including
-            # birth-dose vaccines) belongs to this birth encounter.
-            _nb_person.enrolled_from = _discharge_date + timedelta(days=1)
+            # birth-dose vaccines) belongs to this birth encounter. A stay still open
+            # at the snapshot has not ended by it: the day after the snapshot day.
+            if _stay_open_at is None:
+                _nb_person.last_discharge_date = _discharge_date
+                _nb_person.enrolled_from = _discharge_date + timedelta(days=1)
+            else:
+                _nb_person.enrolled_from = _stay_open_at.date() + timedelta(days=1)
             _nb_person.has_visited_hospital = True
             _nb_person.visit_count = max(1, _nb_person.visit_count + 1)
 

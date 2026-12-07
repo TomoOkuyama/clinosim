@@ -7,7 +7,7 @@ now cuts the stay as a known disease's and an unknown condition's stay are cut.
 
 from __future__ import annotations
 
-from datetime import datetime
+from datetime import date, datetime, timedelta
 from pathlib import Path
 
 import numpy as np
@@ -15,6 +15,7 @@ import pytest
 import yaml
 
 from clinosim import determinism, fired_counters
+from clinosim.modules.population.engine import PopulationRegistry
 from clinosim.modules.staff.engine import generate_roster
 from clinosim.simulator.enrichers import register_builtin_enrichers
 from clinosim.simulator.perinatal import simulate_delivery_encounter
@@ -22,6 +23,7 @@ from clinosim.types.config import SimulatorConfig
 from clinosim.types.encounter import EncounterStatus
 from clinosim.types.output import CIFPatientRecord
 from clinosim.types.patient import PatientProfile
+from clinosim.types.population import PersonRecord
 
 pytestmark = pytest.mark.unit
 
@@ -113,3 +115,44 @@ def test_the_open_stay_is_counted() -> None:
     fired_counters.reset()
     _records("JP", "2024-12-31")
     assert "simulator.snapshot.delivery_open_stay" not in fired_counters.snapshot()
+
+
+def _newborn_person(country: str, snapshot_date: str | None) -> PersonRecord:
+    """The newborn's registry entry after a delivery run through a registry (Issue #4636)."""
+    path = Path(__file__).resolve().parents[3] / "clinosim" / "config" / "hospital_operations.yaml"
+    ops = yaml.safe_load(path.read_text(encoding="utf-8"))
+    roster = generate_roster(ops["hospital_scale"], country, determinism.default_rng(1), hospital_config=ops)
+    registry = PopulationRegistry()
+    registry.persons["POP-000001"] = PersonRecord(
+        person_id="POP-000001", household_id="HH-000001", age=28, sex="F", date_of_birth=date(1996, 1, 1)
+    )
+    records = simulate_delivery_encounter(
+        patient=PatientProfile(patient_id="POP-000001", sex="F", age=28),
+        visit_date=DELIVERY,
+        roster=roster,
+        rng=np.random.default_rng(42),
+        country=country,
+        config=SimulatorConfig(random_seed=0, catchment_population=10, country=country, snapshot_date=snapshot_date),
+        hospital_ops=ops,
+        population_registry=registry,
+    )
+    return registry.persons[records[1].patient.patient_id]
+
+
+@pytest.mark.parametrize("country", ["US", "JP"])
+def test_an_open_delivery_stay_states_no_discharge_in_the_newborns_registry_entry(country: str) -> None:
+    person = _newborn_person(country, SNAPSHOT_DAY)
+    (summary,) = person.hospitalization_history
+    # as for a known disease's open stay: no last discharge, the admission date where the discharge date goes
+    assert person.last_discharge_date is None
+    assert summary.discharge_date == summary.admission_date == DELIVERY.date()
+    assert summary.los_days == 1  # the days from admission to the snapshot day
+    assert person.enrolled_from == date(2024, 7, 17)  # the day after the snapshot day
+
+
+@pytest.mark.parametrize("country", ["US", "JP"])
+def test_a_completed_delivery_stay_keeps_its_discharge_in_the_registry(country: str) -> None:
+    person = _newborn_person(country, "2024-12-31")
+    (summary,) = person.hospitalization_history
+    assert person.last_discharge_date == summary.discharge_date > summary.admission_date
+    assert person.enrolled_from == summary.discharge_date + timedelta(days=1)
