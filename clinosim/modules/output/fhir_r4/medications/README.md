@@ -66,6 +66,17 @@ the shared rule.
   `_JP_MEDICATION_CODE_NOCODED_CS`,
   `_JP_MEDICATION_CODE_NOCODED_CODE = "NOCODED"`,
   `_JP_MEDICATION_CODE_NOCODED_DISPLAY = "標準コードなし"`).
+- **Held home medication** (Issue #4352, `held_statement.py`): one
+  `MedicationStatement` per `PersonRecord.held_medications` entry, emitted
+  from the record of the stay that held the drug (`context` is that
+  Encounter), id `mst-{sha256(encounter id + drug key)[:12]}`. An open hold
+  is `on-hold` with `effectivePeriod.start` the hold date and
+  `statusReason.text` the reason in the output language; a hold that ended
+  is `active` from the day the drug is taken again, with a note stating the
+  hold. US: base R4 (US Core 9.0.0 has no MedicationStatement profile).
+  JP: `JP_MedicationStatement` (JP Core 1.2.0), standalone: JP-CLINS 1.13.0
+  has no MedicationStatement profile and the eCS discharge-summary
+  Composition takes only `JP_MedicationRequest_eCS`.
 - **Out of scope**: prescription / MAR **generation**
   ([`order`](../../../order/README.md),
   [`simulator`](../../../../simulator/),

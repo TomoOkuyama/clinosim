@@ -4878,6 +4878,11 @@ fhir_emit_text:
   unit_day:
     ja: "日"
     en: "d"
+  # Issue #4352: the note of the MedicationStatement of a held home medication
+  # that is taken again, stating the hold it closed.
+  held_medication_resumed_note:
+    ja: "{held_on}から保留({reason})。再び服用。"
+    en: "Held from {held_on} ({reason}); taken again."
   usage_uncoded:
     ja: "用法未指定"
     en: "Usage not specified"

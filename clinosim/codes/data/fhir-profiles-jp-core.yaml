@@ -38,6 +38,9 @@ profiles:
     - http://jpfhir.jp/fhir/core/StructureDefinition/JP_MedicationRequest
   MedicationAdministration:
     - http://jpfhir.jp/fhir/core/StructureDefinition/JP_MedicationAdministration
+  # Issue #4352: StructureDefinition-jp-medicationstatement.json `.url` (jp-core.r4 1.2.0).
+  MedicationStatement:
+    - http://jpfhir.jp/fhir/core/StructureDefinition/JP_MedicationStatement
   AllergyIntolerance:
     - http://jpfhir.jp/fhir/core/StructureDefinition/JP_AllergyIntolerance
   Immunization:
