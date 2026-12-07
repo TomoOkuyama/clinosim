@@ -5,7 +5,7 @@
 入院 / ED / 外来 encounter に関する 2 つの関連責務を持つ:
 
 1. **encounter-condition protocol registry** —
-   [`reference_data/`](reference_data/) 配下の 52 YAML。外来 / ED 短期
+   [`reference_data/`](reference_data/) 配下の 47 YAML。外来 / ED 短期
    条件 (asthma attack、migraine、minor laceration、screening visit、
    allergic reaction、syncope、viral gastroenteritis、annual health
    screening、dialysis session、rehab outpatient 等) を扱う。
@@ -41,7 +41,7 @@
 
 ### 縦断サービスライン encounter shape (v0.5 → v0.6.0)
 
-上記 52 YAML protocol は ED / 外来主訴 episode を対象とする。以下 2
+上記 47 YAML protocol は ED / 外来主訴 episode を対象とする。以下 2
 縦断サービスラインは `reference_data/` protocol 非依存で、shape は
 [`clinosim/locale/shared/perinatal.yaml`](../../locale/shared/perinatal.yaml)
 と
@@ -185,7 +185,7 @@ from clinosim.modules.encounter.timing import (
   ため、サブディレクトリに置く。encounter 種別が重ならなければ 1 つの item 種別に
   複数の行を置ける (Issue #4067: 外来受診後と ED Encounter 後の検査結果)。
 - **encounter-condition YAML registry**: [`reference_data/`](reference_data/)
-  — 52 file (1 condition = 1 file、filename = condition_id +
+  — 47 file (1 condition = 1 file、filename = condition_id +
   `.yaml`)。外来慢性フォロー、ED 短期、screening (mammography /
   colonoscopy / diabetic retinopathy / annual health screening)、
   rehab、dialysis、cardiac rehab、smoking cessation、mental health
@@ -239,7 +239,7 @@ clinosim/modules/encounter/
   timing.py                       EncounterWindow + place_in_window — 時刻を持つ項目を受診の期間に置く (Issue #4202)
   discharge_outcome.py            discharge_outcome — 完了した入院の DPC 退院時転帰 (locale/shared/discharge_outcomes.yaml の規則、Issue #3150)
   reference_data/
-    <condition_id>.yaml           52 file (外来 / ED / screening condition ごと 1 file)
+    <condition_id>.yaml           47 file (外来 / ED / screening condition ごと 1 file)
     rules/temporal_allowances.yaml  encounter 終了後に記録されてよい item 種別
   SPEC.md                         拡張設計参考 (runtime data ではない)
 ```
@@ -271,7 +271,7 @@ pytest tests/unit -k encounter -q
 個別ファイル:
 
 - [`tests/unit/modules/encounter/test_encounter_protocol_validation.py`](../../../tests/unit/modules/encounter/test_encounter_protocol_validation.py)
-  — 52 YAML 全体に対する Pydantic schema 検証 (必須 field、未知 key の拒否)。
+  — 47 YAML 全体に対する Pydantic schema 検証 (必須 field、未知 key の拒否)。
 - [`tests/unit/simulator/test_encounter_archetype_severity.py`](../../../tests/unit/simulator/test_encounter_archetype_severity.py)
   — archetype × severity coverage。
 - [`tests/unit/modules/encounter/test_encounter_features.py`](../../../tests/unit/modules/encounter/test_encounter_features.py)

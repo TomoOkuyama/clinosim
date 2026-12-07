@@ -46,4 +46,4 @@ def test_ed_avpu_alert_without_impairment() -> None:
 
 
 def test_clinic_visit_does_not_record_avpu() -> None:
-    assert set(_visit(load_encounter_condition("prescription_renewal"))) <= {""}
+    assert set(_visit(load_encounter_condition("annual_health_screening"))) <= {""}
