@@ -95,8 +95,9 @@ class _HemodialysisRow(_DoseStep):
     """The row of a label for patients receiving hemodialysis (Issue #4646),
     applied to a patient on maintenance dialysis instead of a clearance band.
     ``supplemental_dose_mg``: the dose the label gives after each hemodialysis
-    session in addition to the regimen (stated in the order's intent; the
-    record has no dialysis session times to chart it by)."""
+    session in addition to the regimen (stated in the order's intent and, for a
+    stay with hemodialysis sessions, charted after each of them,
+    ``Order.hemodialysis_supplemental_dose_mg``, Issue #4657)."""
 
     supplemental_dose_mg: float | None = Field(default=None, gt=0)
 
@@ -698,6 +699,8 @@ def _apply_band(
     order.display_name = _rewritten_name(order.display_name or "", mg, frequency, in_mg=in_mg)
     order.renal_dose_adjusted = True
     count("renal.antibiotic_dose.adjusted", when=counted)
+    if hemodialysis is not None and band is hemodialysis and hemodialysis.supplemental_dose_mg is not None:
+        order.hemodialysis_supplemental_dose_mg = hemodialysis.supplemental_dose_mg  # Issue #4657
     for lang, field in (("en", "clinical_intent"), ("ja", "clinical_intent_ja")):
         note = _dose_adjusted_note(lang, crcl, dialysis_basis, hemodialysis if band is hemodialysis else None, order)
         setattr(order, field, (getattr(order, field) or "") + note)

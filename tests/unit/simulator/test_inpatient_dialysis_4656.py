@@ -1,5 +1,6 @@
-"""Issue #4656: a stay of a patient on maintenance dialysis records the hemodialysis sessions of its
-days on the patient's schedule as inpatient procedures."""
+"""Issues #4656 and #4657: a stay of a patient on maintenance dialysis records the hemodialysis
+sessions of its days on the patient's schedule as inpatient procedures, and the supplemental dose
+some labels state after each session is charted after it."""
 
 from __future__ import annotations
 
@@ -8,9 +9,19 @@ from types import SimpleNamespace
 
 import pytest
 
+from clinosim.modules.order.post_dialysis_dose import post_dialysis_administrations, supplemental_dose_text
+from clinosim.modules.order.renal_placement import decide_renal_dose_at_placement
+from clinosim.modules.renal.renal_antibiotic_dose import RenalDoseContext
 from clinosim.modules.renal.renal_replacement import renal_replacement_rules
 from clinosim.simulator.dialysis_visits import session_days, weekday_pattern
-from clinosim.simulator.inpatient_dialysis import maintenance_session
+from clinosim.simulator.inpatient_dialysis import maintenance_session, post_dialysis_doses
+from clinosim.types.encounter import Order, OrderStatus, OrderType
+from tests.unit.modules.renal.test_renal_antibiotic_dose_3638 import (  # noqa: F401
+    _ADM,
+    _creatinine,
+    _order,
+    _patient,
+)
 
 pytestmark = pytest.mark.unit
 
@@ -94,3 +105,92 @@ def test_a_day_off_the_schedule_has_no_session() -> None:
     off = [d for d in range(7) if admission.date() + timedelta(days=d) not in schedule]
     assert off  # the week has days without a session
     assert not {d for d, _ in _sessions(_dialysed(), admission, 7)} & set(off)
+
+
+# --- the supplemental dose ----------------------------------------------------------------------
+
+
+def _dialysis_order(drug: str, dose: str, country: str = "US", creatinine: float = 1.0) -> Order:
+    order = _order(drug, dose, country)
+    patient = _patient()
+    patient.maintenance_dialysis = True
+    decide_renal_dose_at_placement(
+        order, patient, _ADM, RenalDoseContext([_creatinine(creatinine, _ADM)], country, creatinine)
+    )
+    return order
+
+
+@pytest.mark.parametrize(
+    ("drug", "dose", "supplement_mg", "text"),
+    [
+        ("piperacillin_tazobactam", "4.5g IV q6h", 750.0, "0.75g"),  # label: 0.75 g after each session
+        (
+            "aztreonam",
+            "2g IV q8h",
+            250.0,
+            "250mg",
+        ),  # label: one-eighth of the initial 2 g (the order is rewritten in mg)
+    ],
+)
+def test_the_band_records_the_label_supplemental_dose_on_the_order(drug, dose, supplement_mg, text) -> None:
+    order = _dialysis_order(drug, dose)
+    assert order.hemodialysis_supplemental_dose_mg == supplement_mg
+    assert supplemental_dose_text(order, supplement_mg) == text
+
+
+@pytest.mark.parametrize(
+    ("drug", "dose", "country"),
+    [("levofloxacin", "750mg IV daily", "US"), ("cefepime", "1g IV q8h", "US"), ("famotidine", "20mg IV q12h", "JP")],
+)
+def test_a_row_without_a_supplemental_dose_records_none(drug, dose, country) -> None:
+    assert _dialysis_order(drug, dose, country).hemodialysis_supplemental_dose_mg is None
+
+
+def test_a_patient_not_on_dialysis_records_none() -> None:
+    order = _order("piperacillin_tazobactam", "4.5g IV q6h", "US")
+    decide_renal_dose_at_placement(order, _patient(), _ADM, RenalDoseContext([_creatinine(1.0, _ADM)], "US", 1.0))
+    assert order.hemodialysis_supplemental_dose_mg is None
+
+
+def _charted(order: Order, end: datetime, **kw):
+    order.order_type = OrderType.MEDICATION
+    order.status = kw.get("status", OrderStatus.PLACED)
+    return post_dialysis_administrations([order], end, _ADM, nurse_id="RN-1")
+
+
+def test_the_dose_is_charted_at_the_end_of_the_session_for_a_running_order() -> None:
+    order = _dialysis_order("piperacillin_tazobactam", "4.5g IV q6h")
+    end = _ADM + timedelta(days=1, hours=18)
+    (dose,) = _charted(order, end)
+    assert (dose.order_id, dose.status, dose.dose, dose.administered_by) == (order.order_id, "given", "0.75g", "RN-1")
+    assert dose.scheduled_datetime == dose.actual_datetime == end
+    assert dose.route == order.route
+
+
+def test_no_dose_for_an_order_that_is_stopped_not_yet_started_or_past_its_course() -> None:
+    order = _dialysis_order("piperacillin_tazobactam", "4.5g IV q6h")
+    end = _ADM + timedelta(days=1, hours=18)
+    assert _charted(order, end, status=OrderStatus.STOPPED) == []
+    assert _charted(order, _ADM - timedelta(days=1)) == []  # before the order
+    order.duration_days = 1
+    assert _charted(order, _ADM + timedelta(days=2, hours=18)) == []  # day 2 of a 1-day course
+
+
+def test_an_order_without_a_supplemental_dose_gets_none() -> None:
+    order = _dialysis_order("levofloxacin", "750mg IV daily")
+    assert _charted(order, _ADM + timedelta(days=1)) == []
+
+
+def test_the_stay_step_charts_nothing_without_a_session_or_without_a_carrying_order() -> None:
+    order = _dialysis_order("piperacillin_tazobactam", "4.5g IV q6h")
+    plain = SimpleNamespace(hemodialysis_supplemental_dose_mg=None)
+    kw = {
+        "day": 1,
+        "admission_time": _ADM,
+        "encounter_id": "ENC-4656",
+        "department": "internal_medicine",
+        "roster": None,
+    }
+    assert post_dialysis_doses(None, [order], **kw) == []  # type: ignore[arg-type]
+    session = SimpleNamespace(end_datetime=_ADM)
+    assert post_dialysis_doses(session, [plain], **kw) == []  # type: ignore[arg-type,list-item]

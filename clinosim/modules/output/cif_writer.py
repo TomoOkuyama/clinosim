@@ -128,7 +128,9 @@ def cif_record_dict(record: Any) -> dict[str, Any]:
     the complication stop action of a stop marker, read by the discharge in the
     same run) is simulator-internal and not written; so is ``Order.fluid_regimen``
     (Issue #4398, the regimen of a supportive IV fluid, read by the maintenance
-    fluid stop rule in the same run) and ``Order.supportive_type``. The patient's
+    fluid stop rule in the same run), ``Order.supportive_type`` and
+    ``Order.hemodialysis_supplemental_dose_mg`` (Issue #4657, the supplemental
+    dose charted after each hemodialysis session in the same run). The patient's
     ``current_medications`` are those the record's encounter began with
     (``medications_of_record``, Issue #4577): the profile the record shares
     with the person's other records holds the list at the end of the run,
@@ -142,6 +144,7 @@ def cif_record_dict(record: Any) -> dict[str, Any]:
         order.pop("stop_action", None)
         order.pop("fluid_regimen", None)
         order.pop("supportive_type", None)
+        order.pop("hemodialysis_supplemental_dose_mg", None)
     (record_dict.get("patient") or {}).pop("visit_ledger", None)
     (record_dict.get("patient") or {}).pop("chronic_onset", None)
     if not (record_dict.get("patient") or {}).get("held_medications"):

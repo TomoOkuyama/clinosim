@@ -488,6 +488,7 @@ clinosim/modules/order/
   placed_order_mar.py                daily_times + stable_nurse + administrations_for — 日次 loop 外で発注された order の RNG-free MAR (Issue #2607)
   mar_schedule.py                    admin_hours_from_frequency + first_dose_time + first_dose_delay_min + first_dose_spacing_sec + start_day + given_dose_text + prn_category + is_triggered_prn — MAR の純粋な投与時刻枠 helper (Issue #4208)
   mar.py                             generate_mar — 発注済み薬剤オーダーの日々の MAR (Issue #4206)
+  post_dialysis_dose.py              post_dialysis_administrations — 血液透析のたびの追加投与を添付文書が定める薬剤について、透析の終了時刻にその投与を記録する (Issue #4657)
   renal_placement.py                 decide_renal_dose_at_placement — 抗菌薬の腎機能による用量をオーダーを出す時点で決める (Issue #4179)
                                      decide_home_medication_renal_dose — 持参薬の入院時オーダーを経口の腎機能区分で決める (Issue #4319)
 
