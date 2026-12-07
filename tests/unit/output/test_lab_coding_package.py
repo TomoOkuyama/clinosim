@@ -113,13 +113,16 @@ def _pkg_or_skip():
 
 
 def test_pkg_all_slices_count_matches_ecs_sd(_pkg_or_skip):
-    """187 slices with Fixed display in eCS 1.13.0 SD:
-    55 CoreLabo × 2 (JLAC10 + JLAC11) + 38 InfectionLabo × 2 + Uncoded (1)
-    = 110 + 76 + 1 = 187. Locked so a downstream SD version bump
-    surfaces as a test regression rather than silent shift."""
+    """195 slices with Fixed display in the pinned eCS 1.13.0 SD (the
+    package the JP-CLINS gate workflow fetches, SHA256-pinned):
+    57 CoreLabo × 2 (JLAC10 + JLAC11) + 40 InfectionLabo × 2 + Uncoded (1)
+    = 114 + 80 + 1 = 195. Locked so a downstream SD version bump
+    surfaces as a test regression rather than silent shift. (The test was
+    written against an earlier 1.13.0 build that carried 187; the pin
+    moved to the published build, Issue #4617.)"""
     pkg = _pkg_or_skip
     slices = pkg.all_slices_by_system_display()
-    assert len(slices) == 187, f"expected 187 slices, got {len(slices)} (SD version may have changed)"
+    assert len(slices) == 195, f"expected 195 slices, got {len(slices)} (SD version may have changed)"
 
 
 def test_pkg_slice_info_k_has_expected_shape(_pkg_or_skip):
@@ -182,17 +185,18 @@ def test_pkg_uncoded_slice_spec_pinned_literals(_pkg_or_skip):
 
 def test_pkg_value_set_url_preserved_verbatim(_pkg_or_skip):
     """Session 67 memo constraint: SD's binding.valueSet is preserved
-    exactly, including any version suffix (``|1.1.0a``). Loader MUST
+    exactly, including any version suffix (``|1.1.1`` in the pinned
+    package). Loader MUST
     NOT add or strip a version segment — SD is the single source of
     truth for the reference string."""
     pkg = _pkg_or_skip
     info = pkg.slice_info("coreLaboJLAC10/k")
     assert info is not None
     # Sample assertion: the URL is non-empty and contains the version
-    # suffix as the SD carries it (1.1.0a in eCS 1.13.0).
+    # suffix as the SD carries it (``|1.1.1`` in the pinned eCS 1.13.0).
     assert info.value_set_url != ""
-    assert "|1.1.0" in info.value_set_url, (
-        "SD carries |1.1.0a suffix; loader must preserve verbatim (session 67 memo constraint)"
+    assert info.value_set_url.endswith("_k_VS|1.1.1"), (
+        "SD carries the |1.1.1 suffix; loader must preserve verbatim (session 67 memo constraint)"
     )
 
 

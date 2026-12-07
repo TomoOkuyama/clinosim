@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import pytest
 
+from clinosim.modules.output.fhir_r4.labs.coding_package import load_lab_coding_package
 from clinosim.modules.output.fhir_r4.labs.observations import _build_lab_observation
 
 pytestmark = pytest.mark.unit
@@ -46,7 +47,11 @@ def test_a_checkup_result_carries_the_item_coding_and_the_profile(lab_name: str,
     assert _PROFILE in obs["meta"]["profile"]
     # A specimen test keeps its JLAC10 / LOINC coding; a body measurement
     # (BMI, blood pressure) carries the item code alone (Issue #3167).
-    assert len(obs["code"]["coding"]) == (1 if lab_name in ("BMI", "SBP", "DBP") else 3)
+    # With the JP-CLINS package loaded the lab Observation also carries the
+    # eCS LocalCode co-slice, so it has one more coding (Issue #4617).
+    local = [c for c in obs["code"]["coding"] if c["system"].endswith("JP_CLINS_ObsLabResult_LocalCode_CS")]
+    assert len(local) == (0 if lab_name in ("BMI", "SBP", "DBP") or not load_lab_coding_package().is_available() else 1)
+    assert len(obs["code"]["coding"]) - len(local) == (1 if lab_name in ("BMI", "SBP", "DBP") else 3)
 
 
 def test_a_result_outside_the_checkup_is_not_an_echeckup_observation() -> None:
