@@ -8,17 +8,39 @@
 # `delta` for the patients for whom the condition holds: the mean shift over the cohort is zero, a patient with the
 # condition is shifted by `(1 - share) * delta` and one without by `-share * delta`.
 #
-# The conditions are those of `modifier_conditions.ARCHETYPE_STAY_CONDITIONS`. Measured, not authored:
-# `scripts/measure_risk_factor_expectation.py` counts, over the admitted patients of the disease, those for whom the
-# condition holds. Measured on the same US and JP populations as `risk_factor_expectation.yaml`: gi_bleeding 1
-# of 20 admitted patients, hemorrhagic_stroke 2 of 14.
+# The conditions are those the record decides at admission (`modifier_conditions.ARCHETYPE_STAY_KINDS`: a home
+# medication, a history name, a count of earlier stays; Issues #4554, #4641), keyed by the condition text.
+# Measured, not authored: `scripts/measure_risk_factor_expectation.py` counts, over the admitted patients of the
+# disease, those for whom the condition holds. Sample (Issue #4641): US and JP, population 1000 with seeds 42, 7
+# and 123 (six runs) and population 5000 with seed 7 (two runs), 2023-01-01 to 2025-01-01, 16000 persons per country, the two
+# countries summed; admitted patients per name, holds / patients:
+#   asthma_exacerbation prior_icu_for_asthma 1 / 120; cerebral_infarction prior_stroke 7 / 119;
+#   copd_exacerbation FEV1_below_30 6 / 238 and prior_icu_admission 45 / 238; deep_vein_thrombosis prior_vte 1 / 17;
+#   diabetic_ketoacidosis `prior_dka_episodes >= 3` 0 / 71; gi_bleeding anticoagulant_use 1 / 17 and
+#   peptic_ulcer_history 0 / 17; hemorrhagic_stroke anticoagulant_use 3 / 19.
+# A share from fewer than 30 patients (deep_vein_thrombosis, gi_bleeding, hemorrhagic_stroke) is coarse; the disease
+# is rare in a 1000-person window. A share of 0 leaves the modifier with no effect on the mix (it fires for none).
+# The record holds the person's stays of the simulated window only, so the history shares are lower bounds of a
+# real population's.
 metadata:
   kind: reference
   name: archetype_modifier_prevalence
   source: clinosim
 
 prevalence:
+  asthma_exacerbation:
+    prior_icu_for_asthma: 0.0083
+  cerebral_infarction:
+    prior_stroke: 0.0588
+  copd_exacerbation:
+    FEV1_below_30: 0.0252
+    prior_icu_admission: 0.1891
+  deep_vein_thrombosis:
+    prior_vte: 0.0588
+  diabetic_ketoacidosis:
+    prior_dka_episodes >= 3: 0.0
   gi_bleeding:
-    anticoagulant_use: 0.05
+    anticoagulant_use: 0.0588
+    peptic_ulcer_history: 0.0
   hemorrhagic_stroke:
-    anticoagulant_use: 0.1429
+    anticoagulant_use: 0.1579

@@ -465,6 +465,7 @@ course_archetypes:
             - {drug_id: amiodarone, dose: "300mg IV bolus then 900mg/24h drip"}
 
 # Archetype selection modifiers (patient profile dependent)
+# Removed (Issue #4641): anterior_wall_MI: decided after the archetype is chosen or not held by the record at admission.
 archetype_modifiers:
   - condition: "age >= 80"
     effect: {gradual_deterioration: 0.05, sudden_deterioration: 0.03, smooth_recovery: -0.08}
@@ -472,8 +473,6 @@ archetype_modifiers:
     effect: {treatment_resistant: 0.05, gradual_deterioration: 0.05, smooth_recovery: -0.10}
   - condition: "diabetes"
     effect: {gradual_deterioration: 0.03, smooth_recovery: -0.03}
-  - condition: "anterior_wall_MI"
-    effect: {gradual_deterioration: 0.05, sudden_deterioration: 0.03, smooth_recovery: -0.08}
   - condition: "treatment_sensitivity > 1.2"
     effect: {smooth_recovery: 0.10, treatment_resistant: -0.05}
 

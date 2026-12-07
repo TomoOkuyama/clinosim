@@ -1177,3 +1177,4 @@ _.discharge_facility_by_record  # Encounter field: set at discharge, read throug
 _.round_to  # _TreatmentDose field (reference-YAML model, read through the dict, Issue #4655)
 _.given_as  # _Treatment field (reference-YAML model, read through the dict, Issue #4655)
 _.given_when  # _Treatment field (reference-YAML model, read through the dict, Issue #4655)
+_.ARCHETYPE_STAY_KINDS  # modules/clinical_course/modifier_conditions.py (scripts/measure_risk_factor_expectation.py, tests/unit/modules/clinical_course/test_archetype_stay_conditions_4554.py)

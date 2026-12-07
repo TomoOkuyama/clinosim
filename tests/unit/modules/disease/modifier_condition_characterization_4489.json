@@ -11,12 +11,12 @@
    "true": 1342
   },
   "APACHE_II_above_8": {
-   "accepted": true,
+   "accepted": false,
    "sha256": "78e93120bbe8a6ec",
    "true": 0
   },
   "Age >= 80": {
-   "accepted": true,
+   "accepted": false,
    "sha256": "78e93120bbe8a6ec",
    "true": 0
   },
@@ -51,17 +51,12 @@
    "true": 1540
   },
   "WPW_syndrome": {
-   "accepted": true,
+   "accepted": false,
    "sha256": "78e93120bbe8a6ec",
    "true": 0
   },
   "acalculous": {
-   "accepted": true,
-   "sha256": "78e93120bbe8a6ec",
-   "true": 0
-  },
-  "acalculous_cholecystitis": {
-   "accepted": true,
+   "accepted": false,
    "sha256": "78e93120bbe8a6ec",
    "true": 0
   },
@@ -69,11 +64,6 @@
    "accepted": true,
    "sha256": "e9bdef276f264597",
    "true": 1144
-  },
-  "active_infection": {
-   "accepted": true,
-   "sha256": "78e93120bbe8a6ec",
-   "true": 0
   },
   "acute_myocardial_infarction": {
    "accepted": true,
@@ -186,16 +176,11 @@
    "true": 1144
   },
   "anterior_wall_MI": {
-   "accepted": true,
+   "accepted": false,
    "sha256": "78e93120bbe8a6ec",
    "true": 0
   },
   "anticoagulant_use": {
-   "accepted": true,
-   "sha256": "78e93120bbe8a6ec",
-   "true": 0
-  },
-  "antiviral_within_48h": {
    "accepted": true,
    "sha256": "78e93120bbe8a6ec",
    "true": 0
@@ -206,17 +191,17 @@
    "true": 1144
   },
   "bilateral_dvt": {
-   "accepted": true,
+   "accepted": false,
    "sha256": "78e93120bbe8a6ec",
    "true": 0
   },
   "bmi >= 30": {
-   "accepted": true,
+   "accepted": false,
    "sha256": "78e93120bbe8a6ec",
    "true": 0
   },
   "chronic_steroid_use": {
-   "accepted": true,
+   "accepted": false,
    "sha256": "78e93120bbe8a6ec",
    "true": 0
   },
@@ -226,7 +211,7 @@
    "true": 1144
   },
   "coagulopathy": {
-   "accepted": true,
+   "accepted": false,
    "sha256": "78e93120bbe8a6ec",
    "true": 0
   },
@@ -241,7 +226,7 @@
    "true": 1144
   },
   "delayed_presentation": {
-   "accepted": true,
+   "accepted": false,
    "sha256": "78e93120bbe8a6ec",
    "true": 0
   },
@@ -265,18 +250,13 @@
    "sha256": "9e978077914a883e",
    "true": 770
   },
-  "dysphagia_known": {
-   "accepted": true,
-   "sha256": "78e93120bbe8a6ec",
-   "true": 0
-  },
   "first_presentation_T1DM": {
-   "accepted": true,
+   "accepted": false,
    "sha256": "78e93120bbe8a6ec",
    "true": 0
   },
   "gcs_below_8": {
-   "accepted": true,
+   "accepted": false,
    "sha256": "78e93120bbe8a6ec",
    "true": 0
   },
@@ -285,28 +265,23 @@
    "sha256": "e9bdef276f264597",
    "true": 1144
   },
-  "hematoma_volume_above_30mL": {
-   "accepted": true,
-   "sha256": "78e93120bbe8a6ec",
-   "true": 0
-  },
   "hepatocellular_carcinoma": {
    "accepted": true,
    "sha256": "9e978077914a883e",
    "true": 770
   },
   "hernia_incarcerated": {
-   "accepted": true,
+   "accepted": false,
    "sha256": "78e93120bbe8a6ec",
    "true": 0
   },
   "home_oxygen_use": {
-   "accepted": true,
+   "accepted": false,
    "sha256": "78e93120bbe8a6ec",
    "true": 0
   },
   "hypercapnia_baseline": {
-   "accepted": true,
+   "accepted": false,
    "sha256": "78e93120bbe8a6ec",
    "true": 0
   },
@@ -321,7 +296,7 @@
    "true": 770
   },
   "iliofemoral_location": {
-   "accepted": true,
+   "accepted": false,
    "sha256": "78e93120bbe8a6ec",
    "true": 0
   },
@@ -345,13 +320,8 @@
    "sha256": "12196fb50e093d06",
    "true": 770
   },
-  "injection_drug_use": {
-   "accepted": true,
-   "sha256": "78e93120bbe8a6ec",
-   "true": 0
-  },
   "intraventricular_hemorrhage": {
-   "accepted": true,
+   "accepted": false,
    "sha256": "78e93120bbe8a6ec",
    "true": 0
   },
@@ -371,7 +341,7 @@
    "true": 1144
   },
   "medication_noncompliance": {
-   "accepted": true,
+   "accepted": false,
    "sha256": "78e93120bbe8a6ec",
    "true": 0
   },
@@ -386,12 +356,12 @@
    "true": 1540
   },
   "multiple_levels": {
-   "accepted": true,
+   "accepted": false,
    "sha256": "78e93120bbe8a6ec",
    "true": 0
   },
   "neurological_deficit": {
-   "accepted": true,
+   "accepted": false,
    "sha256": "78e93120bbe8a6ec",
    "true": 0
   },
@@ -426,12 +396,12 @@
    "true": 770
   },
   "phlegmasia_signs": {
-   "accepted": true,
+   "accepted": false,
    "sha256": "78e93120bbe8a6ec",
    "true": 0
   },
   "poor_functional_status": {
-   "accepted": true,
+   "accepted": false,
    "sha256": "78e93120bbe8a6ec",
    "true": 0
   },
@@ -451,12 +421,7 @@
    "true": 1144
   },
   "pregnancy": {
-   "accepted": true,
-   "sha256": "78e93120bbe8a6ec",
-   "true": 0
-  },
-  "prerenal_etiology": {
-   "accepted": true,
+   "accepted": false,
    "sha256": "78e93120bbe8a6ec",
    "true": 0
   },
@@ -471,17 +436,12 @@
    "true": 1144
   },
   "prior_abdominal_surgery": {
-   "accepted": true,
+   "accepted": false,
    "sha256": "78e93120bbe8a6ec",
    "true": 0
   },
   "prior_abdominal_surgery > 0": {
-   "accepted": true,
-   "sha256": "78e93120bbe8a6ec",
-   "true": 0
-  },
-  "prior_abdominal_surgery > 2": {
-   "accepted": true,
+   "accepted": false,
    "sha256": "78e93120bbe8a6ec",
    "true": 0
   },
@@ -522,8 +482,8 @@
   },
   "prior_stroke": {
    "accepted": true,
-   "sha256": "78e93120bbe8a6ec",
-   "true": 0
+   "sha256": "e9bdef276f264597",
+   "true": 1144
   },
   "prior_stroke_or_TIA": {
    "accepted": true,
@@ -536,17 +496,17 @@
    "true": 0
   },
   "renal_function < 0.5": {
-   "accepted": true,
+   "accepted": false,
    "sha256": "78e93120bbe8a6ec",
    "true": 0
   },
   "saddle_embolus": {
-   "accepted": true,
+   "accepted": false,
    "sha256": "78e93120bbe8a6ec",
    "true": 0
   },
   "sepsis": {
-   "accepted": true,
+   "accepted": false,
    "sha256": "78e93120bbe8a6ec",
    "true": 0
   },
@@ -561,17 +521,12 @@
    "true": 902
   },
   "symptom_duration_over_48h": {
-   "accepted": true,
+   "accepted": false,
    "sha256": "78e93120bbe8a6ec",
    "true": 0
   },
   "symptom_duration_over_72h": {
-   "accepted": true,
-   "sha256": "78e93120bbe8a6ec",
-   "true": 0
-  },
-  "tpa_received": {
-   "accepted": true,
+   "accepted": false,
    "sha256": "78e93120bbe8a6ec",
    "true": 0
   },
@@ -590,23 +545,18 @@
    "sha256": "b6d160f1551edaec",
    "true": 1476
   },
-  "troponin_elevated_and_rv_dysfunction": {
-   "accepted": true,
-   "sha256": "78e93120bbe8a6ec",
-   "true": 0
-  },
   "unknown_var > 0.1": {
-   "accepted": true,
+   "accepted": false,
    "sha256": "78e93120bbe8a6ec",
    "true": 0
   },
   "urinary_catheter": {
-   "accepted": true,
+   "accepted": false,
    "sha256": "78e93120bbe8a6ec",
    "true": 0
   },
   "urinary_obstruction": {
-   "accepted": true,
+   "accepted": false,
    "sha256": "78e93120bbe8a6ec",
    "true": 0
   },
@@ -662,7 +612,7 @@
    "severity": "296bb74d7f0b37f0"
   },
   "cerebral_infarction": {
-   "archetypes": "f841f2bdb058d115",
+   "archetypes": "f7829d3fed0899df",
    "severity": "3c249ce055866713"
   },
   "copd_exacerbation": {

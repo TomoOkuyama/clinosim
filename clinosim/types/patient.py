@@ -356,6 +356,10 @@ class OutpatientVisitLedger:
     # baseline plus the decayed offsets of the last one
     # (``physiology.discharge_carry``).
     discharge_states: list[DischargeState] = field(default_factory=list)
+    # Issue #4641: the person's earlier stays (the ``HospitalizationSummary`` entries of
+    # ``PersonRecord.hospitalization_history``, in simulation order), so an admission can read what the
+    # person's earlier stays hold (archetype-modifier history conditions); a stay is added when it ends.
+    hospitalizations: list[Any] = field(default_factory=list)
 
 
 @dataclass

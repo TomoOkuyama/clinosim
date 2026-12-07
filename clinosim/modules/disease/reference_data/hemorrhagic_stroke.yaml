@@ -475,13 +475,12 @@ course_archetypes:
             - {drug_id: mannitol, dose: "300mL 20% IV rapid"}
 
 # Archetype selection modifiers
+# Removed (Issue #4641): hematoma_volume_above_30mL: decided after the archetype is chosen or not held by the record at admission.
 archetype_modifiers:
   - condition: "anticoagulant_use"
     effect: {treatment_resistant: 0.08, sudden_deterioration: 0.05, smooth_recovery: -0.13}
   - condition: "age >= 80"
     effect: {gradual_deterioration: 0.08, smooth_recovery: -0.08}
-  - condition: "hematoma_volume_above_30mL"
-    effect: {sudden_deterioration: 0.08, gradual_deterioration: 0.05, smooth_recovery: -0.13}
 
 # ============================================================
 # COMPLICATIONS

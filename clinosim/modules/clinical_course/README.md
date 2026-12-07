@@ -312,9 +312,9 @@ When the kind's actions carry over to the discharge prescription (a drug continu
   registries `SEVERITY_MODIFIER_PREDICATES` (the patient-level names, the
   patient value sets, and `RESERVED_INTRINSIC_CONDITIONS` as `planned`) and
   `ARCHETYPE_MODIFIER_PREDICATES` (the comparison on `age`,
-  `immune_reactivity`, `treatment_sensitivity`; the same form on
-  `prior_dka_episodes` / `prior_abdominal_surgery` as `planned`; the
-  patient-level names; `ARCHETYPE_RESERVED_CONDITIONS` as `planned`).
+  `immune_reactivity`, `treatment_sensitivity`, and the number of earlier
+  stays `prior_dka_episodes`; the patient-level names; `anticoagulant_use`;
+  the history names of `archetype_history_conditions.yaml`; no `planned` name).
   `clinosim.modules.disease.severity` evaluates its modifiers through this
   module; the risk-factor registry reuses `PERSON_CONDITIONS`.
 - **Condition names evaluated by other modules**

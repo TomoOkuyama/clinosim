@@ -565,8 +565,11 @@ def _deactivate_to_layer1(
         discharge_medications=[m.drug_name for m in person.current_medications],
         discharge_state=stay_discharge_state,
         was_readmission=record.is_readmission,
+        icu_transferred=bool(record.icu_transferred),
     )
     person.hospitalization_history.append(summary)
+    if ledger is not None:
+        ledger.hospitalizations.append(summary)
 
     # Issue #1581 extension — immediate (at-discharge) stroke-sequela
     # promotion. If the just-concluded encounter was for an ischemic

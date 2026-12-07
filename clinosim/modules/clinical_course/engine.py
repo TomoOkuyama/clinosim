@@ -9,6 +9,7 @@ from __future__ import annotations
 import math
 from collections import Counter
 from collections.abc import Mapping
+from datetime import date
 from functools import cache
 from pathlib import Path
 from typing import Any
@@ -163,17 +164,18 @@ def validate_course_archetypes(
 # The vocabulary is ``modifier_conditions.ARCHETYPE_MODIFIER_PREDICATES``.
 
 
-def _eval_archetype_condition(condition: str, profile: Any, patient: Any) -> bool:
+def _eval_archetype_condition(condition: str, profile: Any, patient: Any, admitted_on: date | None = None) -> bool:
     """True iff an archetype_modifier condition is active.
 
     A lookup in ``ARCHETYPE_MODIFIER_PREDICATES``: the expression form
-    (``<var> <op> <number>``) reads age (patient) or immune_reactivity /
-    treatment_sensitivity (profile); a named condition is the patient-level
-    vocabulary shared with the severity modifiers. ``planned`` names (scenario
-    conditions, expressions on unmodelled variables) and unknown names are False.
+    (``<var> <op> <number>``) reads age (patient), immune_reactivity /
+    treatment_sensitivity (profile) or the number of the person's earlier stays of a
+    disease; a named condition is the patient-level vocabulary shared with the severity
+    modifiers, a home medication, or a history name (the problem list and the person's
+    stays discharged on or before ``admitted_on``). An unknown name is False.
     """
     predicate = ARCHETYPE_MODIFIER_PREDICATES.resolve(condition or "")
-    return predicate is not None and bool(predicate.evaluate(ArchetypeFacts(profile, patient)))
+    return predicate is not None and bool(predicate.evaluate(ArchetypeFacts(profile, patient, admitted_on)))
 
 
 def _apply_archetype_modifiers(
@@ -182,6 +184,7 @@ def _apply_archetype_modifiers(
     profile: Any,
     patient: Any,
     prevalence: Mapping[str, float] | None = None,
+    admitted_on: date | None = None,
 ) -> dict[str, float]:
     """Add each active modifier's effect deltas to the archetype probabilities.
 
@@ -197,7 +200,7 @@ def _apply_archetype_modifiers(
         predicate = ARCHETYPE_MODIFIER_PREDICATES.resolve(mod.get("condition", "") or "")
         if predicate is None:
             continue
-        holds = bool(predicate.evaluate(ArchetypeFacts(profile, patient)))
+        holds = bool(predicate.evaluate(ArchetypeFacts(profile, patient, admitted_on)))
         count(f"archetype.modifier.{predicate.kind}")
         count(f"archetype.modifier.{predicate.kind}.holds", when=holds)
         share = (prevalence or {}).get(mod.get("condition", "") or "", 0.0)
@@ -225,8 +228,8 @@ def validate_archetype_modifiers(
             where = source or disease_yaml_path(disease_id).name
             raise ValueError(
                 f"{where}: archetype_modifiers[{i}].condition: unknown archetype_modifier condition {cond!r} "
-                f"(register it in clinical_course/modifier_conditions.py, as planned when it cannot be "
-                f"evaluated yet)"
+                f"(register it in clinical_course/modifier_conditions.py; the vocabulary holds only what the record "
+                f"decides at admission, not a sub-type or a decision made after the archetype is chosen)"
             )
         for arch, delta in (mod.get("effect") or {}).items():
             if arch not in archetype_names:
@@ -346,6 +349,7 @@ def select_archetype(
     protocol_modifiers: list[dict[str, Any]] | None = None,
     patient: Any = None,
     modifier_prevalence: Mapping[str, float] | None = None,
+    admitted_on: date | None = None,
 ) -> str:
     """Select a clinical course archetype.
 
@@ -357,6 +361,8 @@ def select_archetype(
         patient: patient object (age + chronic_conditions) for modifier evaluation.
         modifier_prevalence: share of the disease's patients each patient-decided modifier condition
             holds for (``modifier_conditions.archetype_modifier_prevalence``); the modifier is centred on it.
+        admitted_on: the day of the admission; the history names read the person's stays discharged on or
+            before it (Issue #4641).
     """
     # Get probabilities from YAML or fallback
     if protocol_archetypes:
@@ -382,7 +388,9 @@ def select_archetype(
     # former hardcoded immune_reactivity / treatment_sensitivity heuristics with the
     # authored, per-disease archetype_modifiers block.
     if protocol_modifiers:
-        probs = _apply_archetype_modifiers(probs, protocol_modifiers, profile, patient, modifier_prevalence)
+        probs = _apply_archetype_modifiers(
+            probs, protocol_modifiers, profile, patient, modifier_prevalence, admitted_on
+        )
 
     # Normalize
     names = list(probs.keys())

@@ -48,6 +48,9 @@ class HospitalizationSummary:
     # through ``PersonRecord.visit_ledger.discharge_states``.
     discharge_state: DischargeState | None = None
     was_readmission: bool = False
+    # Issue #4641: the stay included a transfer to the ICU (read by the archetype-modifier names
+    # ``prior_icu_admission`` / ``prior_icu_for_asthma`` of a later admission).
+    icu_transferred: bool = False
 
 
 @dataclass

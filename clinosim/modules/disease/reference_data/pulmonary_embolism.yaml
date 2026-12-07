@@ -442,13 +442,12 @@ course_archetypes:
             - {drug_id: norepinephrine, dose: "0.1ug/kg/min IV drip"}
 
 # Archetype selection modifiers
+# Removed (Issue #4641): troponin_elevated_and_rv_dysfunction: decided after the archetype is chosen or not held by the record at admission.
 archetype_modifiers:
   - condition: "active_cancer"
     effect: {treatment_resistant: 0.08, smooth_recovery: -0.08}
   - condition: "age >= 80"
     effect: {gradual_deterioration: 0.05, smooth_recovery: -0.05}
-  - condition: "troponin_elevated_and_rv_dysfunction"
-    effect: {gradual_deterioration: 0.08, sudden_deterioration: 0.05, smooth_recovery: -0.13}
 
 # ============================================================
 # COMPLICATIONS

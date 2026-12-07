@@ -10,7 +10,7 @@ from clinosim.datafiles import load_data_yaml
 from clinosim.modules.clinical_course.engine import _apply_archetype_modifiers
 from clinosim.modules.clinical_course.modifier_conditions import (
     ARCHETYPE_MODIFIER_PREDICATES,
-    ARCHETYPE_STAY_CONDITIONS,
+    ARCHETYPE_STAY_KINDS,
     ArchetypeFacts,
     _prevalence,
     archetype_modifier_prevalence,
@@ -53,4 +53,5 @@ def test_prevalence_table_names_stay_conditions_of_the_disease() -> None:
     for disease in _prevalence().prevalence:
         assert disease in known_disease_ids()
         used = {m["condition"] for m in load_data_yaml(disease_yaml_path(disease)).get("archetype_modifiers") or []}
-        assert set(archetype_modifier_prevalence(disease)) <= used & ARCHETYPE_STAY_CONDITIONS
+        decided = {c for c in used if ARCHETYPE_MODIFIER_PREDICATES.resolve(c).kind in ARCHETYPE_STAY_KINDS}  # type: ignore[union-attr]
+        assert set(archetype_modifier_prevalence(disease)) == decided

@@ -1,0 +1,47 @@
+# archetype_history_conditions.yaml — the archetype-modifier names that read what the patient record holds of the
+# person's history at admission (Issue #4641).
+#
+# An `archetype_modifiers[].condition` of a disease YAML names a condition of the patient. These names are decided
+# by the history the record holds when the stay is admitted, from one of three sources:
+#
+# - `chronic_icd_prefixes`: a chronic condition on the problem list whose code starts with one of the prefixes;
+# - `chronic_stage`: a chronic condition of the ICD prefix whose stage text (`ChronicCondition.stage`) is the one named;
+# - an earlier stay of the person (`PersonRecord.hospitalization_history`, kept on `visit_ledger.hospitalizations`),
+#   one that was discharged on or before the day of this admission, never a later one: `stay_disease_ids` (the stay's
+#   disease), `stay_discharge_icd_prefixes` (the stay's coded discharge diagnosis), `stay_icu` (the stay included an
+#   ICU transfer). All the keys a name gives must hold for the same stay.
+#
+# `counts` are the variables of the comparison form (`prior_dka_episodes >= 3`): the number of earlier stays of the
+# listed diseases.
+#
+# The record holds the person's stays from the start of the simulated window only (no stay before it), and the
+# problem list holds the conditions the population model generates and the stay promotes (a stroke sequela after a
+# stroke stay); a name is True only for what the record holds, and the archetype selection centres it on its measured
+# share (`archetype_modifier_prevalence.yaml`), so the lack of an earlier history does not move the mix of a disease.
+#
+# `stage` text: the stage the longitudinal model writes for a COPD problem is `GOLD 1` .. `GOLD 4`; GOLD 4 is the
+# grade "very severe" of the GOLD report, FEV1 below 30 % of the predicted value (post-bronchodilator FEV1/FVC below
+# 0.70 with FEV1 < 30 % predicted).
+metadata:
+  kind: reference
+  name: archetype_history_conditions
+  source: clinosim
+
+names:
+  prior_stroke:
+    chronic_icd_prefixes: [I63, I64, I69]
+  FEV1_below_30:
+    chronic_stage: {icd_prefix: J44, stage: "GOLD 4"}
+  prior_vte:
+    stay_disease_ids: [deep_vein_thrombosis, pulmonary_embolism]
+  peptic_ulcer_history:
+    stay_discharge_icd_prefixes: [K25, K26, K27]
+  prior_icu_admission:
+    stay_icu: true
+  prior_icu_for_asthma:
+    stay_disease_ids: [asthma_exacerbation]
+    stay_icu: true
+
+counts:
+  prior_dka_episodes:
+    stay_disease_ids: [diabetic_ketoacidosis]

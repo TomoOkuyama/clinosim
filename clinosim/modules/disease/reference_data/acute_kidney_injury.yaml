@@ -482,15 +482,12 @@ course_archetypes:
             - {drug_id: calcium_gluconate, dose: "1g IV stat"}
             - {procedure: "Emergent_hemodialysis", detail: "stat"}
 
+# Removed (Issue #4641): sepsis, prerenal_etiology: decided after the archetype is chosen or not held by the record at admission.
 archetype_modifiers:
   - condition: "CKD"
     effect: {treatment_resistant: 0.10, smooth_recovery: -0.10}
   - condition: "age >= 80"
     effect: {plateau_then_recovery: 0.08, smooth_recovery: -0.08}
-  - condition: "sepsis"
-    effect: {gradual_deterioration: 0.08, sudden_deterioration: 0.03, smooth_recovery: -0.11}
-  - condition: "prerenal_etiology"
-    effect: {smooth_recovery: 0.15, treatment_resistant: -0.10, gradual_deterioration: -0.05}
 
 # ============================================================
 # COMPLICATIONS

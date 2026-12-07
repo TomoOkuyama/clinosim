@@ -14,17 +14,20 @@ factors (``complication_risk_conditions.py``):
   are :data:`PERSON_CONDITIONS`, the patient-level vocabulary the complication
   risk factors also resolve.
 - :data:`ARCHETYPE_MODIFIER_PREDICATES` reads :class:`ArchetypeFacts` (the
-  patient's physiological profile and the patient). In resolution order: the
-  comparison ``<variable> <op> <number>`` on ``age`` (patient) or
-  ``immune_reactivity`` / ``treatment_sensitivity`` (profile); the same form on
-  :data:`ARCHETYPE_PLANNED_VARS`, variables the simulator does not model, as
-  ``planned``; :data:`PERSON_CONDITIONS`; and
-  :data:`ARCHETYPE_RESERVED_CONDITIONS` together with
-  :data:`RESERVED_INTRINSIC_CONDITIONS` as ``planned``.
+  patient's physiological profile, the patient and the day of the admission).
+  In resolution order: the comparison ``<variable> <op> <number>`` on ``age``
+  (patient), ``immune_reactivity`` / ``treatment_sensitivity`` (profile) or
+  the number of earlier stays of a disease (``prior_dka_episodes``);
+  :data:`PERSON_CONDITIONS`; the home-medication names; and the history names
+  of ``reference_data/archetype_history_conditions.yaml`` (the problem list
+  and the person's earlier stays). Every name evaluates from what the record
+  holds at admission; a condition that is decided later (a treatment given, a
+  finding, a sub-type) is not a name of this vocabulary, so a disease YAML
+  that writes one is rejected (Issue #4641).
 
-A ``planned`` name is accepted at load and evaluates False; any other name is
-unknown and the disease-protocol loader rejects it naming the file and the key
-path. ``clinosim.modules.disease.severity`` evaluates the severity modifiers
+A ``planned`` name of the severity vocabulary is accepted at load and evaluates
+False; any other name is unknown and the disease-protocol loader rejects it
+naming the file and the key path. ``clinosim.modules.disease.severity`` evaluates the severity modifiers
 through this module (dependency direction disease -> clinical_course), so the
 vocabulary does not import the disease module.
 """
@@ -33,13 +36,14 @@ from __future__ import annotations
 
 import functools
 from collections.abc import Callable
+from datetime import date
 from pathlib import Path
 from typing import Any, NamedTuple
 
 from pydantic import BaseModel, ConfigDict
 
 from clinosim.codes.drugs import medication_matches
-from clinosim.codes.valuesets import has_condition, patient_condition_names
+from clinosim.codes.valuesets import has_condition, has_icd_prefix, patient_condition_names
 from clinosim.datafiles import load_data_yaml
 from clinosim.modules.clinical_course.predicates import PLANNED, PredicateRegistry, compare, parse_comparison
 
@@ -97,43 +101,9 @@ RESERVED_INTRINSIC_CONDITIONS: frozenset[str] = frozenset(
 ``planned`` entries of both modifier vocabularies (accepted, always False) until
 the scenario-flag mechanism provides them."""
 
-ARCHETYPE_RESERVED_CONDITIONS: frozenset[str] = frozenset(
-    {
-        "dysphagia_known",
-        "troponin_elevated_and_rv_dysfunction",
-        "tpa_received",
-        "injection_drug_use",
-        "antiviral_within_48h",
-        "prerenal_etiology",
-        "active_infection",
-        "hematoma_volume_above_30mL",
-        "acalculous_cholecystitis",
-        "prior_vte",
-        "iliofemoral_location",
-        "symptom_duration_over_72h",
-        "symptom_duration_over_48h",
-        "prior_stroke",
-        "peptic_ulcer_history",
-        "anterior_wall_MI",
-        "prior_abdominal_surgery",
-        "hernia_incarcerated",
-        "medication_noncompliance",
-        "sepsis",
-        "prior_icu_admission",
-        "prior_icu_for_asthma",
-    }
-)
-"""Scenario conditions used only in ``archetype_modifiers``, not derivable from
-the patient or the profile: ``planned`` entries (accepted, always False)."""
-
 HOME_ANTICOAGULANT_CLASSES: tuple[str, ...] = ("anticoagulant.doac", "anticoagulant.vka")
 """``anticoagulant_use`` (archetype modifiers): the patient takes an oral anticoagulant at home (a direct
 oral anticoagulant or a vitamin K antagonist), the drug classes of ``codes/data/drugs.yaml`` (Issue #4554)."""
-
-ARCHETYPE_STAY_CONDITIONS: frozenset[str] = frozenset({"anticoagulant_use"})
-"""Archetype-modifier names the patient record decides at admission (Issue #4554); their expected share per
-disease is in ``reference_data/archetype_modifier_prevalence.yaml`` and the archetype selection centres their
-effect on it, so the archetype mix of the disease is the authored one."""
 
 ARCHETYPE_COMPARISON_VARS: str = r"\w+"
 """Variable names of the archetype comparison form (letters, digits, ``_``)."""
@@ -143,20 +113,72 @@ ARCHETYPE_COMPARISON_OPS: tuple[str, ...] = ("<=", ">=", "<", ">", "==")
 
 ARCHETYPE_PATIENT_VARS: tuple[str, ...] = ("age",)
 ARCHETYPE_PROFILE_VARS: tuple[str, ...] = ("immune_reactivity", "treatment_sensitivity")
-ARCHETYPE_PLANNED_VARS: tuple[str, ...] = ("prior_dka_episodes", "prior_abdominal_surgery")
-"""Comparison variables the simulator does not model: a comparison on them is ``planned``."""
-
-ARCHETYPE_EXPRESSION_VARS: frozenset[str] = frozenset(
-    ARCHETYPE_PATIENT_VARS + ARCHETYPE_PROFILE_VARS + ARCHETYPE_PLANNED_VARS
-)
-"""Every variable the archetype comparison form accepts at load."""
 
 
 class ArchetypeFacts(NamedTuple):
-    """What an archetype-modifier predicate reads."""
+    """What an archetype-modifier predicate reads: the physiological profile, the patient and the day of the
+    admission (the earlier stays a history name reads are those discharged on or before it; ``None`` reads none)."""
 
     profile: Any
     patient: Any
+    admitted_on: date | None = None
+
+
+class ChronicStageSpec(BaseModel):
+    """A chronic condition of an ICD prefix at a named stage (``ChronicCondition.stage``)."""
+
+    model_config = ConfigDict(extra="forbid")
+    icd_prefix: str
+    stage: str
+
+
+class StayHistorySpec(BaseModel):
+    """What an earlier stay must hold; every key given must hold for the same stay."""
+
+    model_config = ConfigDict(extra="forbid")
+    stay_disease_ids: list[str] = []
+    stay_discharge_icd_prefixes: list[str] = []
+    stay_icu: bool = False
+
+
+class HistoryConditionSpec(StayHistorySpec):
+    """One history name: a chronic-condition source, an earlier-stay source, or both (all must hold)."""
+
+    chronic_icd_prefixes: list[str] = []
+    chronic_stage: ChronicStageSpec | None = None
+
+
+class ArchetypeHistoryConditions(BaseModel):
+    """Schema of ``reference_data/archetype_history_conditions.yaml``."""
+
+    model_config = ConfigDict(extra="forbid")
+    names: dict[str, HistoryConditionSpec]
+    counts: dict[str, StayHistorySpec]
+
+
+@functools.cache
+def _history_conditions() -> ArchetypeHistoryConditions:
+    return ArchetypeHistoryConditions.model_validate(
+        load_data_yaml(Path(__file__).resolve().parent / "reference_data" / "archetype_history_conditions.yaml")
+    )
+
+
+ARCHETYPE_HISTORY_NAMES: frozenset[str] = frozenset(_history_conditions().names)
+"""Archetype-modifier names read from the problem list or the person's earlier stays (Issue #4641)."""
+
+ARCHETYPE_COUNT_VARS: tuple[str, ...] = tuple(_history_conditions().counts)
+"""Comparison variables that count the person's earlier stays (``prior_dka_episodes``)."""
+
+ARCHETYPE_EXPRESSION_VARS: frozenset[str] = frozenset(
+    ARCHETYPE_PATIENT_VARS + ARCHETYPE_PROFILE_VARS + ARCHETYPE_COUNT_VARS
+)
+"""Every variable the archetype comparison form accepts at load."""
+
+ARCHETYPE_STAY_KINDS: frozenset[str] = frozenset({"home_medication", "history", "stay_count"})
+"""The kinds of archetype-modifier condition the patient record decides at admission (Issues #4554, #4641): a home
+medication, a history name and a comparison on the number of earlier stays. Their expected share per disease is in
+``reference_data/archetype_modifier_prevalence.yaml``, keyed by the condition text, and the archetype selection
+centres their effect on it, so the archetype mix of the disease is the authored one."""
 
 
 PersonEvaluate = Callable[[Any], bool]
@@ -220,11 +242,51 @@ def _archetype_comparison(
     return resolve
 
 
-def _planned_comparison(name: str) -> Callable[[ArchetypeFacts], bool] | None:
-    c = parse_comparison(name, allowed_vars=ARCHETYPE_COMPARISON_VARS, allowed_ops=ARCHETYPE_COMPARISON_OPS)
-    if c is None or c.var not in ARCHETYPE_PLANNED_VARS:
-        return None
-    return lambda _f: False
+def _earlier_stays(f: ArchetypeFacts) -> list[Any]:
+    """The person's stays discharged on or before the day of the admission (none when the day is not given)."""
+    if f.admitted_on is None:
+        return []
+    ledger = getattr(f.patient, "visit_ledger", None)
+    return [h for h in getattr(ledger, "hospitalizations", None) or [] if h.discharge_date <= f.admitted_on]
+
+
+def _stay_matches(stay: Any, spec: StayHistorySpec) -> bool:
+    if spec.stay_disease_ids and stay.disease_id not in spec.stay_disease_ids:
+        return False
+    if spec.stay_discharge_icd_prefixes and not any(
+        str(code).startswith(tuple(spec.stay_discharge_icd_prefixes)) for code in stay.discharge_diagnoses
+    ):
+        return False
+    return not spec.stay_icu or bool(stay.icu_transferred)
+
+
+def _has_stay_source(spec: StayHistorySpec) -> bool:
+    return bool(spec.stay_disease_ids or spec.stay_discharge_icd_prefixes or spec.stay_icu)
+
+
+def _history_condition(name: str) -> Callable[[ArchetypeFacts], bool]:
+    spec = _history_conditions().names[name]
+
+    def holds(f: ArchetypeFacts) -> bool:
+        chronic = getattr(f.patient, "chronic_conditions", None) or []
+        if spec.chronic_icd_prefixes and not has_icd_prefix(chronic, tuple(spec.chronic_icd_prefixes)):
+            return False
+        stage = spec.chronic_stage
+        if stage is not None and not any(
+            str(getattr(c, "code", "") or "").startswith(stage.icd_prefix) and getattr(c, "stage", "") == stage.stage
+            for c in chronic
+        ):
+            return False
+        return not _has_stay_source(spec) or any(_stay_matches(h, spec) for h in _earlier_stays(f))
+
+    return holds
+
+
+def _count_comparison(name: str) -> Callable[[ArchetypeFacts], bool] | None:
+    return _archetype_comparison(
+        ARCHETYPE_COUNT_VARS,
+        lambda f, var: float(sum(_stay_matches(h, _history_conditions().counts[var]) for h in _earlier_stays(f))),
+    )(name)
 
 
 def _home_anticoagulant(f: ArchetypeFacts) -> bool:
@@ -268,14 +330,10 @@ def build_archetype_modifier_registry() -> PredicateRegistry[ArchetypeFacts]:
         "profile_threshold",
         _archetype_comparison(ARCHETYPE_PROFILE_VARS, lambda f, var: float(getattr(f.profile, var, 0.0))),
     )
-    registry.add_family("<unmodelled variable> <op> <number>", PLANNED, _planned_comparison)
+    registry.add_family("<earlier-stay count> <op> <number>", "stay_count", _count_comparison)
     registry.add_names("person", PERSON_CONDITIONS, lambda n: lambda f: evaluate_person_condition(n, f.patient))
-    registry.add_names("home_medication", ARCHETYPE_STAY_CONDITIONS, lambda _n: _home_anticoagulant)
-    registry.add_names(
-        PLANNED,
-        (ARCHETYPE_RESERVED_CONDITIONS | RESERVED_INTRINSIC_CONDITIONS) - ARCHETYPE_STAY_CONDITIONS,
-        lambda _n: lambda _f: False,
-    )
+    registry.add_names("home_medication", ["anticoagulant_use"], lambda _n: _home_anticoagulant)
+    registry.add_names("history", ARCHETYPE_HISTORY_NAMES, _history_condition)
     return registry
 
 
