@@ -227,7 +227,6 @@ medication_orders:
   "DVT_prophylaxis: Enoxaparin 2000IU SC daily (contralateral limb)": {ja: "DVT予防: エノキサパリン 2000IU 皮下注 1日1回 (反対側の下肢)"}
   "DVT_prophylaxis: Enoxaparin 2000IU SC daily (hold 12h pre-op)": {ja: "DVT予防: エノキサパリン 2000IU 皮下注 1日1回 (術前 12 時間は休薬)"}
   "Lactated Ringer's 75-100 mL/h until oral intake": {ja: "乳酸リンゲル液 75-100 mL/h (経口摂取が可能になるまで)"}
-  "NS with thiamine given first": {ja: "生理食塩液 (チアミンを先に投与)"}
   # Issue #4399: permissive hypotension of the trauma resuscitation fluid.
   "NS restricted volume, titrate to SBP 80-90 mmHg until bleeding controlled; MAP >= 80 mmHg if severe TBI": {ja: "生理食塩液 制限輸液 (止血まで収縮期血圧 80-90 mmHg を目標に調整、重症頭部外傷では平均動脈圧 80 mmHg 以上)"}
   "NS 150-200 mL/h, target UOP > 1-1.5 mL/kg/h": {ja: "生理食塩液 150-200 mL/h、目標尿量 > 1-1.5 mL/kg/h"}
