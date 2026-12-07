@@ -126,8 +126,6 @@ class _Screen(_Strict):
     result_weights: dict[str, float]
     procedure_code: str
     category_code: str
-    outcome_pass: str
-    outcome_refer: str
     hours_after_admission: int | None = Field(default=None, ge=0)
     schedule_day: dict[str, int] = Field(default_factory=dict)
     result_turnaround: dict[str, _Turnaround] = Field(default_factory=dict)
@@ -136,7 +134,7 @@ class _Screen(_Strict):
     diagnostic_report: dict[str, Any] = Field(default_factory=dict)
     performer_organization: dict[str, _PerformerOrg] = Field(default_factory=dict)
 
-    @field_validator("procedure_code", "category_code", "outcome_pass", "outcome_refer")
+    @field_validator("procedure_code", "category_code")
     @classmethod
     def _snomed(cls, code: str) -> str:
         return _code("snomed-ct", code)
@@ -147,6 +145,31 @@ class _Screen(_Strict):
         if set(weights) != {"pass", "refer"} or any(w < 0 for w in weights.values()) or sum(weights.values()) <= 0:
             raise ValueError("newborn_screening.yaml result_weights must be non-negative pass / refer weights")
         return weights
+
+
+class _HearingScreen(_Screen):
+    # The AABR Procedure is the test itself and no result resource is emitted, so its
+    # ``Procedure.outcome`` carries the verdict (README, Issue #4424).
+    outcome_pass: str
+    outcome_refer: str
+
+    @field_validator("outcome_pass", "outcome_refer")
+    @classmethod
+    def _outcome_snomed(cls, code: str) -> str:
+        return _code("snomed-ct", code)
+
+
+class _MetabolicScreen(_Screen):
+    # ``Procedure.outcome`` of the heel-stick collection (completed, whatever the verdict) and the
+    # screening-result concepts that state the verdict on the result Observation / report (Issue #4424).
+    procedure_outcome: str
+    result_pass: str
+    result_refer: str
+
+    @field_validator("procedure_outcome", "result_pass", "result_refer")
+    @classmethod
+    def _outcome_snomed(cls, code: str) -> str:
+        return _code("snomed-ct", code)
 
 
 class _Apgar(_Strict):
@@ -182,8 +205,8 @@ class _NewbornConfig(_Strict):
     bilirubin: _Bilirubin
     cchd_pulse_ox: _PulseOx
     ophthalmic_prophylaxis: dict[str, _Dose]
-    metabolic_screen: _Screen
-    hearing_screen: _Screen
+    metabolic_screen: _MetabolicScreen
+    hearing_screen: _HearingScreen
     apgar: _Apgar
     shift_vitals: _ShiftVitals
     vitamin_k: dict[str, _Dose]
@@ -587,8 +610,10 @@ def build_metabolic_screen_procedure(
     the target day falls past discharge (defensive; applies to LOS <
     schedule_day edge cases).
 
-    ``Procedure.outcome`` of the screen is the screening verdict (pass /
-    refer), so it follows the result: when the result is reported after
+    ``Procedure.outcome`` of the heel-stick is the completed collection
+    (Successful) for both verdicts; the pass / refer verdict is stated on the
+    result Observation and the DiagnosticReport (Issue #4424). The outcome is
+    not known until the result is: when the result is reported after
     ``snapshot_dt`` (``_metabolic_screen_result_pending``, the same decision as
     the workflow payload's ``result_pending``, Issue #4387) ``outcome_code`` is
     left empty and ``outcome_pending`` is set; the draw is kept.
@@ -625,16 +650,10 @@ def build_metabolic_screen_procedure(
         sched = admit_dt + timedelta(hours=4)
     if isinstance(discharge_dt, datetime) and sched > discharge_dt:
         return None
-    result_weights = cfg.get("result_weights") or {"pass": 0.997, "refer": 0.003}
-
-    sub = text_seed(f"newborn-metabolic-screen|{pid}")
-    rng = determinism.default_rng(sub)
-    outcomes = list(result_weights.keys())
-    raw = np.array([float(result_weights[k]) for k in outcomes], dtype=float)
-    probs = raw / raw.sum()
-    outcome_key = str(outcomes[int(rng.choice(len(outcomes), p=probs))])
-
-    outcome_code = str(cfg.get("outcome_pass" if outcome_key == "pass" else "outcome_refer") or "")
+    # The verdict is drawn in ``build_metabolic_screen_workflow_data`` from its own sub-seed; this builder
+    # draws nothing, so no stream moves.
+    # The collection succeeded whatever the screen finds; the verdict is the result's (Issue #4424).
+    outcome_code = str(cfg.get("procedure_outcome") or "")
     pending = _metabolic_screen_result_pending(
         _metabolic_screen_result_datetime(cfg, pid, sched, locale_key), snapshot_dt
     )
@@ -737,7 +756,8 @@ def build_metabolic_screen_workflow_data(
     raw = np.array([float(result_weights[k]) for k in outcomes], dtype=float)
     probs = raw / raw.sum()
     outcome_key = str(outcomes[int(rng.choice(len(outcomes), p=probs))])
-    outcome_code = str(cfg.get("outcome_pass" if outcome_key == "pass" else "outcome_refer") or "")
+    # The verdict's result concept (the Procedure's own outcome is the completed collection).
+    outcome_code = str(cfg.get("result_pass" if outcome_key == "pass" else "result_refer") or "")
 
     enc_id = str(_get(birth_enc, "encounter_id", "") or "")
 

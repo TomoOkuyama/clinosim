@@ -12,6 +12,7 @@ from clinosim.modules.newborn import (
     build_metabolic_screen_procedure,
     enrich_newborn,
 )
+from clinosim.modules.newborn.engine import build_metabolic_screen_workflow_data
 from clinosim.types.clinical import ConditionEvent
 from clinosim.types.encounter import Encounter, EncounterType
 from clinosim.types.output import CIFPatientRecord
@@ -70,7 +71,7 @@ def test_metabolic_screen_emitted_for_jp_newborn_day_4() -> None:
     assert proc.procedure_type == "metabolic_screen_tandem_ms"
     assert proc.procedure_code == "428447008"  # SNOMED Neonatal screening
     assert proc.category_code == "386053000"  # Evaluation procedure (103693007 is inactive, Issue #2379)  # diagnostic
-    assert proc.outcome_code in ("385669000", "385671000")
+    assert proc.outcome_code == "385669000"  # the collection succeeded; the verdict is the result's (Issue #4424)
     admit = _newborn_record().encounters[0].admission_datetime
     # JP: heel-stick day 4 before 5-day discharge.
     assert proc.start_datetime.date() == (admit + timedelta(days=4)).date()
@@ -104,8 +105,8 @@ def test_metabolic_screen_high_pass_rate_across_cohort() -> None:
     n = 100
     passes = 0
     for i in range(n):
-        proc = build_metabolic_screen_procedure(_newborn_record(f"POP-{i:05d}-BABY"), country="JP")
-        if proc is not None and proc.outcome_code == "385669000":
+        payload = build_metabolic_screen_workflow_data(_newborn_record(f"POP-{i:05d}-BABY"), country="JP")
+        if payload is not None and payload["outcome_key"] == "pass":
             passes += 1
     assert passes >= n * 0.95, f"only {passes}/{n} passed; expected ≥ 95"
 

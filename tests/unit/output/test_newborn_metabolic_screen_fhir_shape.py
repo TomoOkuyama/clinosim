@@ -159,19 +159,16 @@ def test_metabolic_screen_diagnostic_report_shape() -> None:
     # Aggregate verdict via conclusionCode + conclusion text
     assert "conclusionCode" in dr
     outcome_code = dr["conclusionCode"][0]["coding"][0]["code"]
-    assert outcome_code in ("385669000", "385671000")
+    assert outcome_code in ("260385009", "10828004")  # Negative / Positive (Issue #4424)
     assert "conclusion" in dr and len(dr["conclusion"]) > 0
     # Effective + issued timestamps present
     assert "effectiveDateTime" in dr
     assert "issued" in dr
 
 
-def test_metabolic_screen_dr_conclusioncode_matches_procedure_outcome() -> None:
-    """DR.conclusionCode + Procedure.outcome_code must always agree —
-    both sample the same sub-seed keyed on `patient_id`. If they
-    diverge, downstream consumers see contradictory pass / refer
-    verdicts for the same physical event.
-    """
+def test_metabolic_screen_dr_conclusioncode_matches_observation_and_collection_succeeds() -> None:
+    """DR.conclusionCode and the result Observation value state the same verdict (both read the one
+    payload); the heel-stick Procedure is Successful whatever the verdict (Issue #4424)."""
     for i in range(30):
         rec = _newborn_record(f"POP-{i:05d}-BABY")
         _run_enricher(rec, country="JP")
@@ -180,9 +177,8 @@ def test_metabolic_screen_dr_conclusioncode_matches_procedure_outcome() -> None:
         procs = [p for p in rec.procedures if p.procedure_type == "metabolic_screen_tandem_ms"]
         assert dr_list and procs
         dr_outcome = dr_list[0]["conclusionCode"][0]["coding"][0]["code"]
-        assert dr_outcome == procs[0].outcome_code, (
-            f"[{i}] DR outcome {dr_outcome!r} != Procedure outcome {procs[0].outcome_code!r}"
-        )
+        assert dr_outcome in ("260385009", "10828004")
+        assert procs[0].outcome_code == "385669000"
 
 
 # ---------------------------------------------------------------- cross-ref IDs

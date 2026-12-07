@@ -537,25 +537,21 @@ def _bb_newborn_metabolic_screen_specimen(ctx: Any) -> list[dict]:
 
 
 def _metabolic_screen_outcome_concept(ext: dict[str, Any], lang: str) -> dict[str, Any] | None:
-    from clinosim.codes import get_system_uri
+    """The screening verdict as a result concept (Issue #4424): SNOMED Negative for a pass,
+    Positive for a refer; ``text`` keeps the 陰性 (パス) / 要精査 wording."""
+    from clinosim.modules.output.fhir_r4.lib.common import dual_slot_concept
 
     outcome_code = str(ext.get("outcome_code") or "")
     if not outcome_code:
         return None
     outcome_key = "pass" if str(ext.get("outcome_key") or "") == "pass" else "refer"
-    return {
-        "coding": [
-            {
-                "system": get_system_uri("snomed-ct"),
-                "code": outcome_code,
-                # SNOMED outcome displays match the hearing-screen and
-                # Procedure.outcome slots emitted elsewhere for the same
-                # codes (385669000 / 385671000).
-                "display": "Successful" if outcome_key == "pass" else "Unsuccessful",
-            }
-        ],
-        "text": _label("newborn_screen_outcome_text", outcome_key, lang),
-    }
+    return dual_slot_concept(
+        "snomed-ct",
+        outcome_code,
+        lang,
+        text=_label("newborn_screen_outcome_text", outcome_key, lang),
+        fallback_display="Negative" if outcome_key == "pass" else "Positive",
+    )
 
 
 def _metabolic_screen_timing(ext: dict[str, Any]) -> dict[str, str]:
