@@ -287,9 +287,9 @@ A course archetype's day steps hold what the daily loop acts on:
 actions such as `icu_transfer`, notes, fluids, transfusions, adjustments,
 evaluations) are not evaluated; they are kept under
 `planned.course_archetypes.<name>.<section>.day_N` (Issue #4485). The day keys
-are read even when their block is empty: the last `treatment_modifications` day
-sets a length-of-stay floor for the `plateau`, `treatment_resistant`,
-`gradual_deterioration` and `sudden_deterioration` archetypes (`simulator/inpatient.py`) and the day the treatment response starts
+are read even when their block is empty: the last `treatment_modifications` or
+`order_modifications` day sets a length-of-stay floor for every archetype
+(`simulator/inpatient.py`, Issue #4551) and the `treatment_modifications` day sets the day the treatment response starts
 (`clinical_course.engine`), and an `order_modifications` day key decides the
 ±1-day jitter of the day steps (`simulator/daily_loop.py`). A day whose keys are
 all planned therefore stays as `day_N: {}`; whether an empty day should keep
