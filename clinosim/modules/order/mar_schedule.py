@@ -216,11 +216,17 @@ def anchored_dose_times(
     after it, so the following doses keep the first dose's clock time and every
     gap is the interval. ``first_dose_at`` is the time that first dose is given
     (``administer_from`` when ``None``). The first dose itself is
-    ``first_dose_time``'s. Draws nothing."""
+    ``first_dose_time``'s. The same holds for the written first dose of a renally
+    adjusted antibiotic (``renal_first_dose``, Issue #4115), whose first dose is
+    given at ``first_dose_at`` and followed by the band's interval. Draws
+    nothing."""
     start = getattr(order, "administer_from", None)
-    if not order.first_dose_at_start or start is None or interval_hours <= 0:
+    renal = bool(order.renal_first_dose) and first_dose_at is not None
+    if not (renal or (order.first_dose_at_start and start is not None)) or interval_hours <= 0:
         return None
     anchor = first_dose_at or start
+    if anchor is None:
+        return None
     step = timedelta(hours=interval_hours)
     day_start = datetime(admission_time.year, admission_time.month, admission_time.day) + timedelta(days=day)
     # The first multiple of the interval after the anchor that is on this day.
@@ -229,7 +235,9 @@ def anchored_dose_times(
     while (when := anchor + k * step) < day_start + timedelta(days=1):
         times.append(when)
         k += 1
-    count("order.mar.dose_anchored_to_first_dose", len(times))
+    count(
+        "order.mar.renal_dose_anchored_to_first_dose" if renal else "order.mar.dose_anchored_to_first_dose", len(times)
+    )
     return times
 
 
