@@ -3257,7 +3257,7 @@
 </tr>
 <tr>
 <td><code>clinosim/modules/drug_safety/admission_holds.py</code> <code>renal_medication_rules()</code> / <code>renal_admission_hold_reason()</code>、<code>clinosim/modules/drug_safety/vital_holds.py</code> <code>apply_vital_holds(mars, vitals, baseline, orders=())</code> / <code>mar_vital_hold_reason(drug_name, vitals)</code> / <code>latest_vitals_at(vitals, at, baseline)</code></td>
-<td>在宅薬の入院時の腎機能による保留 (薬剤キー → <code>hold</code> / <code>reduce</code>、記録する理由。退院時の腎機能による保留一覧も同じ薬剤一覧を読む) と、MAR のバイタルによる投与保留 (各投与の前の最新のバイタルで判定する SBP / HR の保留条件と、許容高血圧による保留)。シミュレータから移した (Issue #4207)。</td>
+<td>在宅薬の入院時の腎機能による保留 (一覧の薬剤キー、記録する理由。退院時の腎機能による保留一覧も同じ薬剤一覧を読む) と、MAR のバイタルによる投与保留 (各投与の前の最新のバイタルで判定する SBP / HR の保留条件と、許容高血圧による保留)。シミュレータから移した (Issue #4207)。</td>
 </tr>
 <tr>
 <td><code>clinosim/modules/renal/renal_antibiotic_dose.py</code> <code>apply_renal_dose_at_placement(order, patient, admission_time, first_dose_at, context)</code> / <code>has_renal_dose_rule(order, country)</code>; <code>clinosim/modules/order/mar.py</code> <code>earliest_dose_time(order, admission_time, dose_floor=None)</code></td>
