@@ -12,6 +12,10 @@ session) would have been replaced by the stay. A day on which the stay already
 places an acute session gets no second one. The discharge day is not a loop day:
 its session is left to the outpatient visit, which the stay does not cover after
 the patient has gone home. No random draw.
+
+After each session the supplemental dose some labels state is charted
+(``order.post_dialysis_dose``, Issue #4657); the staff draw has its own seed
+(``seeding.post_dialysis_mar_seed``).
 """
 
 from __future__ import annotations
@@ -20,14 +24,19 @@ import functools
 from datetime import date, datetime, timedelta
 from typing import Any
 
+from clinosim import determinism
 from clinosim.fired_counters import count
 from clinosim.locale.loader import load_ambulatory_visit_length
+from clinosim.modules.order.post_dialysis_dose import post_dialysis_administrations
 from clinosim.modules.procedure.engine import build_dialysis_session_procedure
 from clinosim.modules.renal.renal_antibiotic_dose import on_maintenance_dialysis
 from clinosim.modules.renal.renal_replacement import renal_replacement_rules
+from clinosim.modules.staff.engine import FALLBACK_NURSE_ID, StaffRoster, assign_staff
+from clinosim.seeding import post_dialysis_mar_seed
 from clinosim.simulator._scheduling_thresholds import OUTPATIENT_CALENDAR_VISIT_HOUR
 from clinosim.simulator.dialysis_visits import DIALYSIS_PROTOCOL, session_days
 from clinosim.simulator.vasoactive_support import hospital_day_start
+from clinosim.types.encounter import MedicationAdministration, Order
 from clinosim.types.procedure import ProcedureRecord
 
 
@@ -83,4 +92,28 @@ def maintenance_session(
         f"PROC-{encounter_id}-HD{day:02d}",
         renal_replacement_rules().procedure_type,
         performer_id=performer_id,
+    )
+
+
+def post_dialysis_doses(
+    session: ProcedureRecord | None,
+    orders: list[Order],
+    *,
+    day: int,
+    admission_time: datetime,
+    encounter_id: str,
+    department: str,
+    roster: StaffRoster,
+    dose_floor: datetime | None = None,
+) -> list[MedicationAdministration]:
+    """The supplemental doses charted after ``session`` (``[]`` without one or
+    when no running order carries a supplemental dose)."""
+    if session is None or not any(o.hemodialysis_supplemental_dose_mg is not None for o in orders):
+        return []
+    rng = determinism.default_rng(post_dialysis_mar_seed(encounter_id, day))
+    nurse_id = assign_staff("medication_administration", department, roster, rng).get(
+        "administering_nurse", FALLBACK_NURSE_ID
+    )
+    return post_dialysis_administrations(
+        orders, session.end_datetime, admission_time, nurse_id=nurse_id, dose_floor=dose_floor
     )

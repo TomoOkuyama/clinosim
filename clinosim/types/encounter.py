@@ -416,6 +416,13 @@ class Order:
     # medication is named by its fluid and rate), so the category is read from
     # here (``simulator.mixed_condition``). Simulator-internal, not written to the CIF.
     supportive_type: str = ""
+    # Issue #4657: the dose in mg the label gives after each hemodialysis session
+    # in addition to the regimen (the hemodialysis row of a renally dosed
+    # antibiotic, ``renal_antibiotic_dose``), recorded when the band applies the
+    # row; the MAR step charts it after each session of the stay
+    # (``order.post_dialysis_dose``). ``None`` on every other order.
+    # Simulator-internal: the CIF writer does not write it.
+    hemodialysis_supplemental_dose_mg: float | None = None
 
     def __post_init__(self) -> None:
         if not self.drug_id and self.order_type == OrderType.MEDICATION and self.display_name:

@@ -235,8 +235,8 @@
 #     label's row for patients receiving hemodialysis (`hemodialysis:` of a
 #     country rule or of a column: `dose_factor`, `daily_dose_mg` or `dose_mg`,
 #     `interval_hours`, and `supplemental_dose_mg`, the dose the label gives
-#     after each hemodialysis session in addition, stated in the order's intent:
-#     the record has no dialysis session times to chart it by) instead of the
+#     after each hemodialysis session in addition, stated in the order's intent
+#     and charted after each session of a stay, Issue #4657) instead of the
 #     clearance band, when the order is placed, at the daily review and for the
 #     antibiotics of a stay's infections. A drug and country whose label states no
 #     hemodialysis row keeps its lowest band (the rule's lowest `max_crcl`, as at a
@@ -255,6 +255,12 @@
 #     the maximum dose is 2.25 g every twelve hours for all indications other than
 #     nosocomial pneumonia and 2.25 g every eight hours for nosocomial pneumonia".
 #     The 3.375 g order takes the first column, the 4.5 g order the second.
+#     Issue #4657, label re-read on 2026-12-08 (openFDA, set id above, effective
+#     2026-09-22), 2.3: "Since hemodialysis removes 30% to 40% of the administered
+#     dose, an additional dose of 0.75 g Piperacillin and Tazobactam for Injection
+#     (0.67 g piperacillin and 0.08 g tazobactam) should be administered following
+#     each dialysis period on hemodialysis days." The day loop charts it at the end
+#     of each hemodialysis session of the stay (`supplemental_dose_mg` 750).
 #   - US levofloxacin (Hospira, 5a1534af-aa1c-4f1d-ba9f-9415b14e1af2), 2.3, Table
 #     3, "Hemodialysis or Chronic Ambulatory Peritoneal Dialysis (CAPD)", 750 mg
 #     row: "750 mg initial dose, then 500 mg every 48 hours" (the rule is for the
@@ -268,6 +274,13 @@
 #     maintenance doses, one-eighth of the initial dose should be given after each
 #     hemodialysis session": the row is the below-10 band with the supplemental
 #     dose of one-eighth of the 2 g reference dose (250 mg).
+#     Issue #4657, label re-read on 2026-12-08 (openFDA, AZACTAM, set id above,
+#     effective 2025-12-15): "For serious or life-threatening infections, in
+#     addition to the maintenance doses, one-eighth of the initial dose should be
+#     given after each hemodialysis session." The label limits it to serious or
+#     life-threatening infections; the model gives it to every aztreonam order of
+#     a dialysed patient (a modelling choice: the antibiotic is ordered for
+#     serious infections), charted after each session of the stay.
 #   - US imipenem / cilastatin (PRIMAXIN IV, f41d8abd-7792-4918-1b93-bd83ea01955e),
 #     2.4 Dosage in Hemodialysis Patients: "When treating patients with creatinine
 #     clearances of less than 15 mL/min who are undergoing hemodialysis, use the

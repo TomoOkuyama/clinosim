@@ -185,7 +185,7 @@ from clinosim.simulator.discharge_gate import (
     hypoperfusion_recorded,
     mortality_state_multiplier,
 )
-from clinosim.simulator.inpatient_dialysis import maintenance_session
+from clinosim.simulator.inpatient_dialysis import maintenance_session, post_dialysis_doses
 from clinosim.simulator.lab_pipeline import _run_lab_result_pipeline
 from clinosim.simulator.medication_pipeline import (
     _place_chronic_monitoring_orders,
@@ -2860,6 +2860,19 @@ def _run_daily_loop(
             dose_floor=stay.ed_start,
         )
         run.mars.extend(mars_today)
+        # Issue #4657: the supplemental dose after the day's hemodialysis session.
+        run.mars.extend(
+            post_dialysis_doses(
+                dialysis.procedure or maintenance,
+                run.orders,
+                day=day,
+                admission_time=admission_time,
+                encounter_id=encounter_id,
+                department=department,
+                roster=roster,
+                dose_floor=stay.ed_start,
+            )
+        )
         _order_diet(stay, run, day)
         _record_bedside_observations(stay, run, day)
         # Issue #3233: the vital-sign hold parameters read the vital signs

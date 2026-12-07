@@ -522,6 +522,7 @@ clinosim/modules/order/
   placed_order_mar.py                daily_times + stable_nurse + administrations_for — RNG-free MAR for orders placed outside the daily loop (Issue #2607)
   mar_schedule.py                    admin_hours_from_frequency + first_dose_time + first_dose_delay_min + first_dose_spacing_sec + start_day + given_dose_text + prn_category + is_triggered_prn — the pure MAR schedule helpers (Issue #4208)
   mar.py                             generate_mar — the daily MAR of the placed medication orders (Issue #4206)
+  post_dialysis_dose.py              post_dialysis_administrations — the supplemental dose some labels state after each hemodialysis session, charted at the session's end (Issue #4657)
   renal_placement.py                 decide_renal_dose_at_placement — the renal dose of an antibiotic decided when it is placed (Issue #4179)
                                      decide_home_medication_renal_dose — a home drug's admission order by its oral renal band (Issue #4319)
 

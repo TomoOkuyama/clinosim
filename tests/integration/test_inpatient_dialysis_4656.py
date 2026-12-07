@@ -1,7 +1,8 @@
-"""Issue #4656, end to end: a forced two-week stay of a patient on maintenance dialysis (the marker
-forced on) records a hemodialysis Procedure on each day of its stay that is a session day of the
-patient's schedule, performed by the stay's attending and inside the stay; a patient not on
-dialysis has none."""
+"""Issues #4656 and #4657, end to end: a forced two-week stay of a patient on maintenance dialysis
+(the marker forced on, a pneumonia stay on piperacillin/tazobactam) records a hemodialysis
+Procedure on each day of its stay that is a session day of the patient's schedule, performed by the
+stay's attending and inside the stay, and charts the label's 0.75 g after each session the
+antibiotic is running at; a patient not on dialysis has neither."""
 
 from __future__ import annotations
 
@@ -31,7 +32,7 @@ def _forced_stay(on_dialysis: bool, monkeypatch: pytest.MonkeyPatch):
     return run_forced(scenario, SimulatorConfig(country="US", random_seed=42)).patients[0]
 
 
-def test_the_stay_has_a_session_on_each_schedule_day(monkeypatch) -> None:
+def test_the_stay_has_a_session_on_each_schedule_day_and_the_supplemental_dose(monkeypatch) -> None:
     record = _forced_stay(True, monkeypatch)
     enc = record.encounters[0]
     pid = record.patient.patient_id
@@ -51,8 +52,15 @@ def test_the_stay_has_a_session_on_each_schedule_day(monkeypatch) -> None:
     for p in sessions:
         assert enc.admission_datetime <= p.start_datetime < p.end_datetime <= enc.discharge_datetime
         assert p.primary_surgeon_id == enc.attending_physician_id
+    # The label's 0.75 g after each session the piperacillin/tazobactam order is running at.
+    ends = {p.end_datetime for p in sessions}
+    supplemental = [a for a in record.medication_administrations if a.scheduled_datetime in ends]
+    assert supplemental
+    assert {(a.drug_id, a.dose, a.status) for a in supplemental} == {("piperacillin_tazobactam", "0.75g", "given")}
+    assert all(a.administered_by for a in supplemental)
 
 
-def test_a_patient_not_on_dialysis_has_no_session(monkeypatch) -> None:
+def test_a_patient_not_on_dialysis_has_no_session_and_no_supplemental_dose(monkeypatch) -> None:
     record = _forced_stay(False, monkeypatch)
     assert not [p for p in record.procedures if p.procedure_type == "dialysis_acute"]
+    assert not [a for a in record.medication_administrations if a.dose == "0.75g"]

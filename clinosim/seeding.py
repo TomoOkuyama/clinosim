@@ -505,6 +505,13 @@ def discharge_day_mar_seed(encounter_id: str) -> int:
     return _digest_int(f"discharge-day-mar:{encounter_id}", 8)
 
 
+def post_dialysis_mar_seed(encounter_id: str, day: int) -> int:
+    """Per-encounter-day seed of the staff draw of the supplemental doses charted
+    after a hemodialysis session (Issue #4657, 64-bit); the stay's own RNG is
+    not read."""
+    return _digest_int(f"post-dialysis-mar:{encounter_id}:{day}", 8)
+
+
 def co_disease_orders_seed(encounter_id: str) -> int:
     """Per-encounter seed of the admission orders of a mixed admission's
     co-disease (Issue #3392, 64-bit): the placement times of its labs,
