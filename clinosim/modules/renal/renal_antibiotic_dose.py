@@ -67,21 +67,38 @@ class _CockcroftGault(BaseModel):
     min_age_years: int = Field(gt=0)
 
 
-class _Band(BaseModel):
+class _DoseStep(BaseModel):
+    """One dose and interval a label states: exactly one of a fraction of the
+    written dose, an absolute daily dose and a dose per administration, at an
+    interval of a whole fraction of a day or a whole number of days."""
+
     model_config = ConfigDict(extra="forbid", frozen=True)
-    max_crcl: int = Field(gt=0)
     dose_factor: float | None = Field(default=None, gt=0, le=1)
     daily_dose_mg: float | None = Field(default=None, gt=0)
     dose_mg: float | None = Field(default=None, gt=0)
     interval_hours: int = Field(gt=0, le=_MAX_INTERVAL_HOURS)
 
     @model_validator(mode="after")
-    def _one_dose_rule(self) -> _Band:
+    def _one_dose_rule(self) -> _DoseStep:
         if sum(v is not None for v in (self.dose_factor, self.daily_dose_mg, self.dose_mg)) != 1:
             raise ValueError("a band gives exactly one of dose_factor, daily_dose_mg and dose_mg")
         if _HOURS_PER_DAY % self.interval_hours and self.interval_hours % _HOURS_PER_DAY:
             raise ValueError("interval_hours divides a day or is a whole number of days")
         return self
+
+
+class _Band(_DoseStep):
+    max_crcl: int = Field(gt=0)
+
+
+class _HemodialysisRow(_DoseStep):
+    """The row of a label for patients receiving hemodialysis (Issue #4646),
+    applied to a patient on maintenance dialysis instead of a clearance band.
+    ``supplemental_dose_mg``: the dose the label gives after each hemodialysis
+    session in addition to the regimen (stated in the order's intent; the
+    record has no dialysis session times to chart it by)."""
+
+    supplemental_dose_mg: float | None = Field(default=None, gt=0)
 
 
 class _Column(BaseModel):
@@ -91,6 +108,7 @@ class _Column(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
     reference_dose_mg: float = Field(gt=0)
     bands: list[_Band] = Field(min_length=1)
+    hemodialysis: _HemodialysisRow | None = None
 
 
 class _CountryRule(BaseModel):
@@ -101,6 +119,10 @@ class _CountryRule(BaseModel):
     # that contraindicates the drug below a clearance and states no dose band).
     bands: list[_Band] = Field(default_factory=list)
     columns: list[_Column] = Field(default_factory=list)
+    # Issue #4646: the label's hemodialysis row for the rule's own column; a
+    # patient on maintenance dialysis takes it instead of a clearance band, and
+    # a rule without one gives such a patient its lowest band.
+    hemodialysis: _HemodialysisRow | None = None
     # A discharge band only (Issue #4176): at a rounded clearance up to this
     # value the label contraindicates or does not recommend the drug.
     withhold_max_crcl: int | None = Field(default=None, ge=0)
@@ -178,7 +200,7 @@ class RenalAntibioticDosing(BaseModel):
                 raise ValueError(f"{drug}: withhold_max_crcl is an oral_bands rule only")
         for drug, by_country in self.oral_bands.items():
             for country, rule in by_country.items():
-                if rule.columns or rule.first_dose_unchanged or rule.reference_dose_mg is not None:
+                if rule.columns or rule.first_dose_unchanged or rule.reference_dose_mg is not None or rule.hemodialysis:
                     raise ValueError(f"oral_bands {drug} {country}: bands and withhold_max_crcl only")
                 if any(band.dose_mg is None for band in rule.bands):
                     raise ValueError(f"oral_bands {drug} {country}: every band states dose_mg")
@@ -370,17 +392,24 @@ def _frequency(interval_hours: int) -> tuple[str, int | None]:
     return f"Q{interval_hours}H", _HOURS_PER_DAY // interval_hours
 
 
-def _column(rule: _CountryRule, order: Order) -> tuple[float | None, list[_Band]]:
-    """The reference dose and bands of the label column that ``order``'s
-    written dose selects: the column of ``rule.columns`` written with exactly
-    that dose (in mg or g), else the rule's own."""
+def _column(rule: _CountryRule, order: Order) -> tuple[float | None, list[_Band], _HemodialysisRow | None]:
+    """The reference dose, bands and hemodialysis row of the label column that
+    ``order``'s written dose selects: the column of ``rule.columns`` written
+    with exactly that dose (in mg or g), else the rule's own."""
     per_unit = _MG_PER_UNIT.get(str(order.dose_unit).lower())
     if per_unit is not None and order.dose_quantity is not None:
         written_mg = float(order.dose_quantity) * per_unit
         for column in rule.columns:
             if abs(written_mg - column.reference_dose_mg) <= _SAME_DOSE_TOLERANCE_MG:
-                return column.reference_dose_mg, column.bands
-    return rule.reference_dose_mg, rule.bands
+                return column.reference_dose_mg, column.bands, column.hemodialysis
+    return rule.reference_dose_mg, rule.bands, rule.hemodialysis
+
+
+def on_maintenance_dialysis(patient: Any) -> bool:
+    """Whether ``patient`` is on maintenance dialysis (the marker of
+    ``patient.dialysis_marker``, Issue #4644): the renal dosing then reads the
+    label's hemodialysis row, not a clearance band (Issue #4646)."""
+    return bool(getattr(patient, "maintenance_dialysis", False))
 
 
 def _rule(order: Order, country: str) -> _CountryRule | None:
@@ -621,8 +650,18 @@ def _apply_band(
     Issue #4316, counts its own paths)."""
     order.renal_crcl_ml_min = round(crcl, 1)
     count("renal.antibiotic_dose.clearance_recorded", when=counted)
-    reference_dose_mg, bands = _column(rule, order)
-    band = next((b for b in sorted(bands, key=lambda b: b.max_crcl) if round(crcl) <= b.max_crcl), None)
+    reference_dose_mg, bands, hemodialysis = _column(rule, order)
+    ordered_bands = sorted(bands, key=lambda b: b.max_crcl)
+    dialysis_basis = ""
+    band: _DoseStep | None
+    if on_maintenance_dialysis(patient):
+        # Issue #4646: a patient on maintenance dialysis takes the label's
+        # hemodialysis row; a drug whose label states none keeps its lowest band.
+        band = hemodialysis or ordered_bands[0]
+        dialysis_basis = "hemodialysis_row" if hemodialysis else "lowest_band"
+        count(f"renal.antibiotic_dose.dialysis.{dialysis_basis}", when=counted)
+    else:
+        band = next((b for b in ordered_bands if round(crcl) <= b.max_crcl), None)
     if band is None:
         return
     written_interval = _written_interval_hours(order)
@@ -659,12 +698,28 @@ def _apply_band(
     order.display_name = _rewritten_name(order.display_name or "", mg, frequency, in_mg=in_mg)
     order.renal_dose_adjusted = True
     count("renal.antibiotic_dose.adjusted", when=counted)
-    order.clinical_intent = (order.clinical_intent or "") + t(
-        "order_intent.dose_adjusted_crcl", "en", crcl=f"{crcl:.0f}"
-    )
-    order.clinical_intent_ja = (order.clinical_intent_ja or "") + t(
-        "order_intent.dose_adjusted_crcl", "ja", crcl=f"{crcl:.0f}"
-    )
+    for lang, field in (("en", "clinical_intent"), ("ja", "clinical_intent_ja")):
+        note = _dose_adjusted_note(lang, crcl, dialysis_basis, hemodialysis if band is hemodialysis else None, order)
+        setattr(order, field, (getattr(order, field) or "") + note)
+
+
+def _dose_adjusted_note(lang: str, crcl: float, dialysis_basis: str, row: _HemodialysisRow | None, order: Order) -> str:
+    """The intent note of an adjusted order in ``lang``: the clearance it was
+    adjusted for, or (Issue #4646) the maintenance hemodialysis it was adjusted
+    for, with the label's supplemental dose after each session when the row
+    states one."""
+    if not dialysis_basis:
+        return t("order_intent.dose_adjusted_crcl", lang, crcl=f"{crcl:.0f}")
+    note = t(f"order_intent.dose_adjusted_{dialysis_basis}", lang)
+    if row is not None and row.supplemental_dose_mg is not None:
+        dose = (
+            f"{row.supplemental_dose_mg / _MG_PER_G:g} g"
+            if row.supplemental_dose_mg >= _MG_PER_G
+            else f"{row.supplemental_dose_mg:g} mg"
+        )
+        note += t("order_intent.hemodialysis_supplemental_dose", lang, dose=dose)
+        count("renal.antibiotic_dose.dialysis.supplemental_dose_stated")
+    return note
 
 
 class OralBandDecision(NamedTuple):
@@ -708,7 +763,7 @@ def has_oral_band(drug_id: str, country: str) -> bool:
 
 
 def _decide_oral_band(
-    drug_id: str, country: str, dose: str, per_day: int | None, crcl: float, vte: bool = False
+    drug_id: str, country: str, dose: str, per_day: int | None, crcl: float, vte: bool = False, dialysis: bool = False
 ) -> tuple[OralBandDecision, str] | None:
     """The oral band decision on ``drug_id`` written as ``dose`` given
     ``per_day`` times a day at the clearance ``crcl``, with its outcome
@@ -720,11 +775,15 @@ def _decide_oral_band(
     band's interval and a clearance above every band keep the written dose.
     ``vte``: the item treats venous thromboembolism
     (``treats_venous_thromboembolism``), so the rule's ``vte_withhold_max_crcl``
-    applies too (Issue #4285). Counts nothing (the caller counts its own path)."""
+    applies too (Issue #4285). ``dialysis``: the patient is on maintenance
+    dialysis (Issue #4646): no oral label read states a hemodialysis dose row,
+    so the lowest band applies, as at a clearance of 0 (a drug whose label
+    rules out the lowest clearance is withheld). Counts nothing (the caller
+    counts its own path)."""
     rule = _oral_band_rule(drug_id, country)
     if rule is None:
         return None
-    rounded = round(crcl)
+    rounded = 0 if dialysis else round(crcl)
     limits = [rule.withhold_max_crcl, rule.vte_withhold_max_crcl if vte else None]
     if any(limit is not None and rounded <= limit for limit in limits):
         return OralBandDecision(True, dose, False), "withheld"
@@ -757,15 +816,23 @@ def _count_oral_band(prefix: str, outcome: str, rule: _CountryRule, crcl: float)
 
 
 def oral_band_decision(
-    drug_id: str, country: str, dose: str, per_day: int | None, crcl: float, *, vte: bool = False
+    drug_id: str,
+    country: str,
+    dose: str,
+    per_day: int | None,
+    crcl: float,
+    *,
+    vte: bool = False,
+    dialysis: bool = False,
 ) -> OralBandDecision | None:
     """The renal decision on a discharge item of ``drug_id`` written as
     ``dose`` (its text; the mg of its first strength) given ``per_day`` times
     a day, at the creatinine clearance ``crcl``, ``vte`` when the item treats
     venous thromboembolism; ``None`` for a drug or country without a
     discharge band (``_decide_oral_band``, the one rule the admission order
-    of a home drug reads too, Issue #4319)."""
-    decided = _decide_oral_band(drug_id, country, dose, per_day, crcl, vte)
+    of a home drug reads too, Issue #4319); ``dialysis``: the patient is on
+    maintenance dialysis (Issue #4646, ``on_maintenance_dialysis``)."""
+    decided = _decide_oral_band(drug_id, country, dose, per_day, crcl, vte, dialysis)
     if decided is None:
         return None
     decision, outcome = decided
@@ -834,7 +901,7 @@ def oral_renal_dose_at_placement(
     if crcl is None:
         return None
     vte = treats_venous_thromboembolism(patient, disease_id)
-    decided = _decide_oral_band(drug_id, context.country, dose, per_day, crcl, vte)
+    decided = _decide_oral_band(drug_id, context.country, dose, per_day, crcl, vte, on_maintenance_dialysis(patient))
     if decided is None:
         return None
     decision, outcome = decided
@@ -869,7 +936,15 @@ def _review_oral_band(
         return None
     vte = treats_venous_thromboembolism(patient, disease_id)
     written_dose = f"{regimen.dose_quantity:g}{regimen.dose_unit}"
-    decided = _decide_oral_band(drug_id, context.country, written_dose, regimen.frequency_per_day, crcl, vte)
+    decided = _decide_oral_band(
+        drug_id,
+        context.country,
+        written_dose,
+        regimen.frequency_per_day,
+        crcl,
+        vte,
+        on_maintenance_dialysis(patient),
+    )
     if decided is None:
         return None
     decision, outcome = decided

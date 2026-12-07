@@ -768,6 +768,7 @@ def _renal_rule_at_visit(
         clearance_of_creatinine,
         estimated_gfr_of_creatinine,
         has_oral_band,
+        on_maintenance_dialysis,
         oral_band_decision,
         treats_venous_thromboembolism,
     )
@@ -791,7 +792,15 @@ def _renal_rule_at_visit(
         if crcl is None:
             return None
         per_day = parse_dose_string(f"{dose} {med.frequency or ''}".strip()).get("frequency_per_day")
-        decision = oral_band_decision(key, country, dose, per_day, crcl, vte=treats_venous_thromboembolism(patient))
+        decision = oral_band_decision(
+            key,
+            country,
+            dose,
+            per_day,
+            crcl,
+            vte=treats_venous_thromboembolism(patient),
+            dialysis=on_maintenance_dialysis(patient),
+        )
         if decision is not None and decision.withhold:
             return True, dose
         if decision is not None:
