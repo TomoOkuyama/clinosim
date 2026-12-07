@@ -355,11 +355,10 @@ def _generate_home_medication_orders(
         # the Cockcroft-Gault clearance of the usual creatinine (no result of
         # the stay exists yet). A CKD diagnosis code and the unitless renal
         # state are not inputs; metformin has no hold of its own. A held drug
-        # is logged and its home course ends (Issue #4270). Issue #4307: a
-        # ``reduce`` drug (ACE inhibitor, ARB, enoxaparin) the label does not
-        # hold is ordered at the home dose with no dose statement.
-        listed_action = renal_medication_rules().get(med_key)
-        if listed_action is not None and renal_list_hold(med_key, country_key, _usual_renal_value):
+        # is logged and its home course ends (Issue #4270). A listed drug the
+        # label does not hold is ordered at the home dose, or at its band's
+        # dose (steps 3 and 4).
+        if med_key in renal_medication_rules() and renal_list_hold(med_key, country_key, _usual_renal_value):
             count("drug_safety.admission_hold.renal")
             _log_disease_medication_hold(
                 patient,
@@ -372,7 +371,6 @@ def _generate_home_medication_orders(
             )
             _write_admission_hold_marker(renal_admission_hold_reason())
             continue  # held
-        count("drug_safety.admission_renal.reduce_home_dose", when=listed_action == "reduce")
 
         # 3. Issue #4303: the dose of the label's patient criteria
         # (`dose_reductions`, the rule the protocol entries and the discharge

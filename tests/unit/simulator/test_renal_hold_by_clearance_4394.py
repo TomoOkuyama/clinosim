@@ -258,7 +258,7 @@ def test_the_rule_reads_the_label_table() -> None:
 
 
 def test_every_rule_names_a_listed_drug() -> None:
-    listed = {"renal_drugs": {"metformin": "hold"}, "admission_hold_reason": "x"}
+    listed = {"renal_drugs": ["metformin"], "admission_hold_reason": "x"}
     with pytest.raises(ValueError, match="not in renal_drugs"):
         RenalMedicationRules.model_validate({**listed, "withhold_max_crcl": {"apixaban": {"US": 14}}})
     with pytest.raises(ValueError, match="not in renal_drugs"):

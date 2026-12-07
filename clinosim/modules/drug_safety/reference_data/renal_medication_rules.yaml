@@ -2,14 +2,11 @@
 #
 # One list for admission (simulator/medication_pipeline.py) and discharge
 # (simulator/discharge_rx.py). Keys are matched as lower-case substrings of
-# the drug name. The value is the drug's renal category:
-#   hold   — a drug a label withholds in renal impairment (Issue #3641);
-#   reduce — a drug ordered at the home dose, with no dose statement
-#            (Issue #4307): no label read gives a reduced maintenance dose of
-#            a continued home drug (the US labels of enalapril and candesartan
-#            and the JP package inserts of both adjust the initial dose only,
-#            or name no number), and an order intent never states a dose change
-#            the order does not carry. A sourced renal dose needs a new rule.
+# the drug name. A drug on the list is held for renal function by the label
+# rule below (Issue #4623: the former `hold` / `reduce` category decided
+# nothing once the ordering at the home dose needed no mark, and is dropped;
+# a drug ordered at a renal dose has a band in
+# renal/reference_data/renal_antibiotic_dosing.yaml `oral_bands`, Issue #4432).
 # Issue #4394 / #4548: whether a listed drug is held for renal function at
 # admission, at discharge and at the outpatient visit that re-evaluates a
 # renal hold is decided per country by the label, below
@@ -33,18 +30,18 @@ metadata:
 admission_hold_reason: "Renal impairment at admission: nephrotoxic or renally cleared drug held"
 
 renal_drugs:
-  metformin: hold
-  celecoxib: hold
-  ibuprofen: hold
-  naproxen: hold
-  diclofenac: hold
-  loxoprofen: hold
-  meloxicam: hold
-  ketorolac: hold
-  indomethacin: hold
-  enoxaparin: reduce
-  alendronate: hold
-  perindopril: reduce
+  - metformin
+  - celecoxib
+  - ibuprofen
+  - naproxen
+  - diclofenac
+  - loxoprofen
+  - meloxicam
+  - ketorolac
+  - indomethacin
+  - enoxaparin
+  - alendronate
+  - perindopril
 
 # Issue #4394 / #4548: the label's renal limit of a listed drug, per country,
 # in the measure the label states: `withhold_max_egfr` for a label stated in
