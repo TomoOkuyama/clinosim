@@ -94,6 +94,14 @@ def test_renal_decision_reads_the_entry_thresholds() -> None:
     assert renal_decision(jp, 80.0) is None and renal_decision({}, 5.0) is None
 
 
+def test_renal_decision_never_returns_a_slug_as_a_dose_text() -> None:
+    # Issue #4436: gentamicin's band stated "adjust_by_level"; it is a dose text now.
+    protocol = load_disease_protocol("acute_appendicitis")
+    entry = next(e for e in protocol.drugs["alternative_penicillin_allergy"]["japan"] if e["drug_id"] == "gentamicin")
+    decision = renal_decision(entry["renal_adjustment"], 40.0)
+    assert decision == "dose by trough levels"
+
+
 def _stay(country: str = "us", allergies=None):
     patient = PatientProfile(
         patient_id="P1",
