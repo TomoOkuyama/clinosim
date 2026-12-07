@@ -885,6 +885,9 @@ codes:
   '260385009':
     en: Negative
     ja: 陰性
+  '10828004':
+    en: Positive
+    ja: 陽性
   # === Care team roles (Issue #2258; were narrative_labels care_team_role_display) ===
   '309343006':
     en: Physician

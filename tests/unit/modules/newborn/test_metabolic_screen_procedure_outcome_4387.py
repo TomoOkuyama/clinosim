@@ -1,8 +1,8 @@
 """The heel-stick Procedure states no outcome while the screen result is pending (Issue #4387, AD-32).
 
-``Procedure.outcome`` of the screen is the screening verdict (pass: Successful, refer: Unsuccessful), drawn
-from the same stream as the result. It is not known before the result is reported, so a screen that is
-pending at the snapshot leaves it out; the collection itself stays ``completed``.
+``Procedure.outcome`` of the screen is the completed collection (Successful, Issue #4424). It is not known
+before the result is reported, so a screen that is pending at the snapshot leaves it out; the collection
+itself stays ``completed``.
 """
 
 from __future__ import annotations
@@ -64,7 +64,7 @@ def test_pending_screen_procedure_states_no_outcome() -> None:
 
 def test_resulted_screen_procedure_keeps_its_outcome() -> None:
     cif, fhir = _screen_procedure("2026-12-31")
-    assert cif["outcome_code"] in ("385669000", "385671000")
+    assert cif["outcome_code"] == "385669000"
     assert "outcome_pending" not in cif
     assert fhir["outcome"]["coding"][0]["code"] == cif["outcome_code"]
 
@@ -72,17 +72,6 @@ def test_resulted_screen_procedure_keeps_its_outcome() -> None:
 def test_no_snapshot_keeps_the_outcome() -> None:
     cif, fhir = _screen_procedure(None)
     assert cif["outcome_code"] and "outcome" in fhir
-
-
-def test_procedure_and_workflow_agree_on_the_outcome() -> None:
-    """The draw is kept: a resulted screen's Procedure outcome is the workflow's outcome."""
-    reset_perinatal_baseline_tracker()
-    rec = _birth_record()
-    enrich_newborn(SimpleNamespace(records=[rec], config=SimpleNamespace(country="JP", snapshot_date="2026-12-31")))
-    assert (
-        rec.extensions["newborn"]["metabolic_screen"]["outcome_code"]
-        == [p for p in rec.procedures if p.procedure_type == "metabolic_screen_tandem_ms"][0].outcome_code
-    )
 
 
 def test_engine_takes_the_snapshot_directly() -> None:

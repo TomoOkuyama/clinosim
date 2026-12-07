@@ -159,9 +159,17 @@ metabolic_screen:
   # 新生児マス・スクリーニング (JP) and state EHDI programs (US).
   procedure_code: "428447008"
   category_code: "386053000"  # Evaluation procedure (103693007 is inactive)
-  # Outcome codes (same SNOMED slots as hearing screen).
-  outcome_pass: "385669000"
-  outcome_refer: "385671000"
+  # Procedure.outcome of the heel-stick collection: the specimen was obtained, so the
+  # collection is 385669000 "Successful" whatever the screen finds (HL7 R4 Procedure.outcome:
+  # "did it resolve the reasons for the procedure being performed?"). The pending rule (no
+  # outcome while the result is not yet reported, Issue #4387) is unchanged. Issue #4424.
+  procedure_outcome: "385669000"  # Successful
+  # Screening verdict, stated on the result Observation value and the DiagnosticReport
+  # conclusionCode (not on the Procedure). Verified 2026-12-07 via
+  # tx.fhir.org/r4/CodeSystem/$lookup?system=http://snomed.info/sct&code=...:
+  # 260385009 = "Negative", 10828004 = "Positive" (a screen-positive result is a refer).
+  result_pass: "260385009"   # Negative
+  result_refer: "10828004"   # Positive
   # #1252 N6b: full FHIR workflow shape (ServiceRequest + Specimen +
   # DiagnosticReport) for the metabolic screen. The Procedure emitted
   # in N6 records the physical heel-stick event; this block emits the
@@ -262,7 +270,8 @@ hearing_screen:
   # Issue #2379). Category 386053000 "Evaluation procedure".
   procedure_code: "413083006"
   category_code: "386053000"  # Evaluation procedure (103693007 is inactive)
-  # SNOMED outcome codes (Procedure.outcome).
+  # SNOMED outcome codes (Procedure.outcome). The AABR Procedure is the test itself and no
+  # result resource is emitted for it, so its outcome carries the verdict (Issue #4424).
   outcome_pass: "385669000"       # Successful — no refer
   outcome_refer: "385671000"      # Unsuccessful — needs follow-up test
 

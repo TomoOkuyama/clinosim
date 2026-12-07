@@ -346,6 +346,11 @@ _.start_timing  # DrugBlockSettings field (validated yaml key, not read, #4495)
 _.emergency_priority  # DiseaseTraits field, read by name through acuity.DiseasesWithTrait("emergency_priority") (#4499)
 _.CRITICAL_MONITORING_DISEASES  # acuity public name kept for readers outside clinosim/ (tests); derived from the trait (#4499)
 
+# ----- clinosim/modules/newborn/engine.py _MetabolicScreen (Pydantic, Issue #4424) -----
+_.procedure_outcome  # validated yaml key, read through load_newborn_config() dict access
+_.result_pass  # validated yaml key, read through load_newborn_config() dict access
+_.result_refer  # validated yaml key, read through load_newborn_config() dict access
+
 # ----- clinosim/modules/triage/engine.py (Pydantic BaseModel, Issue #2564) -----
 # Schema fields of the YAML validation model; callers read the raw dict.
 _.triage_systems  # triage/engine.py TriageProtocols
