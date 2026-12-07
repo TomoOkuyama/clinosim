@@ -3079,7 +3079,7 @@
 </thead>
 <tbody>
 <tr>
-<td>1 薬剤につき有効なオーダーは一つ。同じ薬剤、または置き換える系統の薬剤(カルバペネム切替など)の新オーダーは、前のオーダーを中止する。前のオーダーは status stopped・終了時刻あり(後の中止マーカーが終了時刻を付けていても切替の時刻より後にはしない。Issue #4041)となり、以後の投与は無い。新オーダーは、置き換えたその薬剤の最も新しいオーダーを先行オーダーとして記録する(発注時に付けた先行オーダー、つまり用量変更はそのまま)。</td>
+<td>1 薬剤につき有効なオーダーは一つ。同じ薬剤、または置き換える系統の薬剤(カルバペネム切替など)の新オーダーは、前のオーダーを中止する。前のオーダーは status stopped・終了時刻あり(後の中止マーカーが終了時刻を付けていても切替の時刻より後にはしない。Issue #4041)となり、以後の投与は無い。新オーダーは、置き換えた最も新しいオーダーを先行オーダーとして記録する(同じ薬剤のオーダー、なければ置き換えた別の薬剤のオーダー。Issue #4614。発注時に付けた先行オーダー、つまり用量変更はそのままで、同じ薬剤の先行オーダーは別の薬剤のオーダーより優先する)。</td>
 <td><code>modules/order/supersede.py::supersede_orders</code>。規則は <code>modules/order/reference_data/medication_supersede.yaml</code></td>
 <td><code>tests/unit/modules/order/test_supersede_medication_orders_2615.py</code>、<code>tests/invariants/</code> (コホート、夜間)</td>
 </tr>
@@ -3169,7 +3169,7 @@
 <td><code>tests/unit/simulator/test_admission_renal_hold_stop_marker_4270.py</code></td>
 </tr>
 <tr>
-<td>中止マーカーなしで中止されたオーダーは、中止の理由を記録する (Issue #4353): 薬剤オーダーを stopped にするすべての箇所は一つの関数を呼び、その関数が status と <code>Order.stop_reason</code> (<code>STOP_REASONS</code> のキー。英語と日本語の文言 <code>fhir_emit_text.medication_stop_reason_&lt;key&gt;</code> を持つ) を設定し、未知のキーは拒否する。理由はその箇所の判断であり、入院の終了ではない: <code>oral_intake_resumed</code> / <code>maintenance_fluid_day_limit</code> (維持輸液)、<code>subcutaneous_insulin_transition</code> (ケトアシドーシスの持続静注)、<code>hemodynamics_stable</code> (離脱した昇圧薬)、<code>de_escalation</code> (培養に基づき狭域化した経験的抗菌薬)、<code>renal_dose_change</code> / <code>therapeutic_anticoagulation</code> (VTE 予防)、<code>superseded</code> (同じ薬剤またはそれを置き換える薬剤の後のオーダー。切替の時刻以前に自身の理由で終わっていたオーダーはその理由を保つ)。入院後の中止フリップは、止める各オーダーに、その投与経過を終える中止マーカーの理由を記録し、1 回投与 (負荷量、ボーラス) は止めない: 投与済みで経過を終えているので、そのリクエストは completed となる。経過を完了したオーダーや退院で終わるオーダーは中止ではなく、理由を持たない。FHIR の MedicationRequest は、オーダー自身の理由を、オーダーを指すマーカーの理由より先に述べる (US は <code>status</code> が <code>stopped</code> のとき <code>statusReason.text</code>、JP は理由の note)。乱数は引かない。</td>
+<td>中止マーカーなしで中止されたオーダーは、中止の理由を記録する (Issue #4353): 薬剤オーダーを stopped にするすべての箇所は一つの関数を呼び、その関数が status と <code>Order.stop_reason</code> (<code>STOP_REASONS</code> のキー。英語と日本語の文言 <code>fhir_emit_text.medication_stop_reason_&lt;key&gt;</code> を持つ) を設定し、未知のキーは拒否する。理由はその箇所の判断であり、入院の終了ではない: <code>oral_intake_resumed</code> / <code>maintenance_fluid_day_limit</code> (維持輸液)、<code>subcutaneous_insulin_transition</code> (皮下基礎インスリンのオーダーが置き換えるケトアシドーシスのインスリン持続静注。その他の持続静注は <code>ketoacidosis_resolved</code> で終わる。Issue #4614)、<code>hemodynamics_stable</code> (離脱した昇圧薬)、<code>de_escalation</code> (培養に基づき狭域化した経験的抗菌薬)、<code>renal_dose_change</code> / <code>therapeutic_anticoagulation</code> (VTE 予防)、<code>superseded</code> (同じ薬剤またはそれを置き換える薬剤の後のオーダー。切替の時刻以前に自身の理由で終わっていたオーダーはその理由を保つ)。入院後の中止フリップは、止める各オーダーに、その投与経過を終える中止マーカーの理由を記録し、1 回投与 (負荷量、ボーラス) は止めない: 投与済みで経過を終えているので、そのリクエストは completed となる。経過を完了したオーダーや退院で終わるオーダーは中止ではなく、理由を持たない。FHIR の MedicationRequest は、オーダー自身の理由を、オーダーを指すマーカーの理由より先に述べる (US は <code>status</code> が <code>stopped</code> のとき <code>statusReason.text</code>、JP は理由の note)。乱数は引かない。</td>
 <td><code>modules/order/stop_marker.py::stop_order</code>; <code>fhir_r4/medications/medications.py::order_stop_reason</code></td>
 <td><code>tests/unit/modules/order/test_order_stop_reason_4353.py</code>, <code>tests/integration/test_stopped_orders_state_a_reason_4353.py</code></td>
 </tr>
