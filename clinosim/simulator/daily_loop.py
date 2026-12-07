@@ -185,6 +185,7 @@ from clinosim.simulator.discharge_gate import (
     hypoperfusion_recorded,
     mortality_state_multiplier,
 )
+from clinosim.simulator.inpatient_dialysis import maintenance_session
 from clinosim.simulator.lab_pipeline import _run_lab_result_pipeline
 from clinosim.simulator.medication_pipeline import (
     _place_chronic_monitoring_orders,
@@ -2818,6 +2819,18 @@ def _run_daily_loop(
         )
         if dialysis.procedure is not None:
             run.escalation_procedures.append(dialysis.procedure)
+        # Issue #4656: the session of a maintenance-dialysis patient on a schedule day.
+        maintenance = maintenance_session(
+            patient,
+            day=day,
+            admission_time=admission_time,
+            encounter_id=encounter_id,
+            country=stay.country,
+            performer_id=attending_id,
+            acute_session=dialysis.procedure,
+        )
+        if maintenance is not None:
+            run.escalation_procedures.append(maintenance)
         run.lactate = lactate_course(run.lab_results)
         if day >= 1:
             _update_diagnosis(stay, run, day, day_results_start)
