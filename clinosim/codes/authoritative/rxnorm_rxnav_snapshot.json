@@ -8711,6 +8711,12 @@
    "status": "Active",
    "name": "fidaxomicin 200 MG Oral Tablet",
    "tty": "SCD"
+  },
+  {
+   "code": "105694",
+   "status": "Active",
+   "name": "epoetin alfa",
+   "tty": "IN"
   }
  ]
 }

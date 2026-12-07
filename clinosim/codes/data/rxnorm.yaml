@@ -3292,3 +3292,7 @@ codes:
   '2753518':
     en: "diclofenac potassium 75 MG Oral Tablet"
   # END generated RxNorm SCD
+  # Issue #4655 (NLM RxNav 2026-12-08).
+  '105694':
+    en: Epoetin alfa
+    ja: エポエチン アルファ

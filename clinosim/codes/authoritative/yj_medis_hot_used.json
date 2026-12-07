@@ -6,7 +6,7 @@
   "source_file": "MEDIS20261031.TXT",
   "edition": "2026.10.31",
   "fetched": "2026-12-02",
-  "extracted_at": "2026-12-02",
+  "extracted_at": "2026-12-08",
   "provenance": "Codes of yj.yaml checked against the 個別医薬品コード column of MEDIS20261031.TXT.",
   "name": "the ja name of the code in codes/data/yj.yaml (clinosim-curated); no other text of the master is copied",
   "verify_new_code": "clinosim/codes/authoritative/README.md, section 'Verifying a new YJ code'"
@@ -1123,6 +1123,10 @@
   {
    "code": "3999407D1181",
    "name": "注射用フサン１０"
+  },
+  {
+   "code": "3999412A7028",
+   "name": "エスポー注射液７５０"
   },
   {
    "code": "3999435G1023",

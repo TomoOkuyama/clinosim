@@ -38,6 +38,20 @@ def screening_lab_applies(lab: dict[str, Any], patient: PatientProfile, country:
     return min_bmi is None or float(patient.bmi) >= float(min_bmi)
 
 
+def _treatment_dose_text(tx: dict[str, Any], slot: str, patient: PatientProfile) -> str:
+    """The dose text of treatment entry ``tx`` for country ``slot`` (Issue
+    #4655): the label dose of ``locale_dose`` (per kg of the patient's weight
+    when it says so, rounded to ``round_to``), else the entry's ``dose``."""
+    dose = (tx.get("locale_dose") or {}).get(slot)
+    if not dose:
+        return str(tx.get("dose") or "")
+    amount = float(dose["amount"])
+    if dose.get("per_kg"):
+        step = float(dose.get("round_to") or 1.0)
+        amount = max(step, round(amount * float(patient.weight_kg) / step) * step)
+    return f"{amount:g} {dose['unit']}"
+
+
 def screening_visit_spec(
     condition_id: str, patient: PatientProfile, country: str, rng: np.random.Generator
 ) -> dict[str, Any]:
@@ -70,16 +84,36 @@ def screening_visit_spec(
             )
 
     sedation: list[dict[str, Any]] = []
+    treatment_drugs: list[dict[str, Any]] = []
+    slot = country_slot(country)
     for tx in proto.get("treatment") or []:
         drawn = rng.random() < float(tx.get("probability", 1.0))
-        if drawn and tx.get("drug_id"):
-            sedation.append({"drug_id": str(tx["drug_id"]), "dose": str(tx.get("dose") or ""), "route": tx["route"]})
+        if not (drawn and tx.get("drug_id")):
+            continue
+        entry: dict[str, Any] = {
+            "drug_id": str(tx["drug_id"]),
+            "dose": _treatment_dose_text(tx, slot, patient),
+            "route": tx["route"],
+        }
+        if tx.get("given_as") == "treatment":
+            gate = tx.get("given_when") or {}
+            limit = (gate.get("below") or {}).get(slot)
+            treatment_drugs.append(
+                {
+                    **entry,
+                    "purpose": dict(tx.get("purpose") or {}),
+                    "given_when": {"lab": str(gate["lab"]), "below": float(limit)} if limit is not None else None,
+                }
+            )
+        else:
+            sedation.append(entry)
 
     return {
         "labs": labs,
         "imaging": imaging,
         "procedures": [dict(p) for p in proto.get("procedures") or []],
         "procedural_sedation": sedation,
+        "treatment_drugs": treatment_drugs,
         "vitals": bool(workup.get("vitals", True)),
         "visit_length_key": condition_id,
     }
