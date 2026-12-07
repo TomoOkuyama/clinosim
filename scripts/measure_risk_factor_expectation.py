@@ -1,11 +1,14 @@
-"""Measure the expectations behind the stay-evaluated condition names (Issue #4555).
+"""Measure the expectations behind the stay-evaluated condition names (Issues #4554, #4555).
 
-Reference table measured on a population run, not authored:
+Two reference tables are measured on a population run, not authored:
 
 - ``clinosim/modules/clinical_course/reference_data/risk_factor_expectation.yaml``: per disease and
   complication, the mean over the draws of the product of the multipliers of the risk-factor entries
   named in ``stay_risk_factors.yaml`` that hold (``engine.evaluate_complications`` divides the
-  probability of a draw by it).
+  probability of a draw by it);
+- ``clinosim/modules/clinical_course/reference_data/archetype_modifier_prevalence.yaml``: per disease,
+  the share of the admitted patients for whom an archetype-modifier condition of
+  ``modifier_conditions.ARCHETYPE_STAY_CONDITIONS`` holds.
 
 Run a population once per country and seed, then merge the runs and write the tables::
 
@@ -33,18 +36,25 @@ MIN_DRAWS = 30
 
 def _run(args: argparse.Namespace) -> None:
     from clinosim.modules.clinical_course import engine
+    from clinosim.modules.clinical_course.modifier_conditions import (
+        ARCHETYPE_MODIFIER_PREDICATES,
+        ARCHETYPE_STAY_CONDITIONS,
+        ArchetypeFacts,
+    )
     from clinosim.modules.clinical_course.stay_risk_conditions import STAY_LAB, STAY_MEDICATION
-    from clinosim.simulator import daily_loop
+    from clinosim.simulator import daily_loop, inpatient
     from clinosim.simulator.engine import run_beta
     from clinosim.types.config import SimulatorConfig
 
     risk: dict[str, dict[str, dict[str, Any]]] = defaultdict(
         lambda: defaultdict(lambda: {"draws": 0, "product_sum": 0.0, "holds": defaultdict(int)})
     )
+    arch: dict[str, dict[str, list[int]]] = defaultdict(lambda: defaultdict(lambda: [0, 0]))
     current = {"disease": ""}
 
     original_apply = daily_loop._apply_complications
     original_eval = daily_loop.evaluate_complications
+    original_admission = inpatient._admission_state
 
     def apply_wrapper(stay: Any, run: Any, day: int, comp_list: list) -> None:
         current["disease"] = stay.disease_id
@@ -75,8 +85,20 @@ def _run(args: argparse.Namespace) -> None:
             cell["product_sum"] += product
         return original_eval(day, state, patient, complications, active, rng, severity, context, **kw)
 
+    def admission_wrapper(patient: Any, event: Any, protocol: Any, *a: Any, **kw: Any) -> Any:
+        for mod in protocol.archetype_modifiers or []:
+            cond = mod.get("condition", "")
+            if cond in ARCHETYPE_STAY_CONDITIONS:
+                predicate = ARCHETYPE_MODIFIER_PREDICATES.resolve(cond)
+                assert predicate is not None
+                cell = arch[protocol.disease_id][cond]
+                cell[1] += 1
+                cell[0] += bool(predicate.evaluate(ArchetypeFacts(patient.physiological_profile, patient)))
+        return original_admission(patient, event, protocol, *a, **kw)
+
     daily_loop._apply_complications = apply_wrapper
     daily_loop.evaluate_complications = eval_wrapper
+    inpatient._admission_state = admission_wrapper
     config = SimulatorConfig(
         catchment_population=args.population,
         time_range=(args.start, args.end),
@@ -87,6 +109,7 @@ def _run(args: argparse.Namespace) -> None:
     run_beta(config)
     out = {
         "risk": {d: {c: {**v, "holds": dict(v["holds"])} for c, v in cs.items()} for d, cs in risk.items()},
+        "archetype": {d: {c: v for c, v in cs.items()} for d, cs in arch.items()},
     }
     Path(args.out).write_text(json.dumps(out, indent=1, sort_keys=True))
 
@@ -94,6 +117,7 @@ def _run(args: argparse.Namespace) -> None:
 def _merge(args: argparse.Namespace) -> None:
     risk: dict[str, dict[str, list[float]]] = defaultdict(lambda: defaultdict(lambda: [0.0, 0.0]))
     holds: dict[str, dict[str, dict[str, int]]] = defaultdict(lambda: defaultdict(lambda: defaultdict(int)))
+    arch: dict[str, dict[str, list[int]]] = defaultdict(lambda: defaultdict(lambda: [0, 0]))
     for path in args.runs:
         data = json.loads(Path(path).read_text())
         for d, cs in data["risk"].items():
@@ -102,6 +126,10 @@ def _merge(args: argparse.Namespace) -> None:
                 risk[d][c][1] += v["product_sum"]
                 for name, k in v["holds"].items():
                     holds[d][c][name] += k
+        for d, cs in data["archetype"].items():
+            for c, (k, n) in cs.items():
+                arch[d][c][0] += k
+                arch[d][c][1] += n
     factors: dict[str, dict[str, float]] = {}
     print("risk factors: disease / complication: draws, expected multiplier, holds")
     for d in sorted(risk):
@@ -113,8 +141,17 @@ def _merge(args: argparse.Namespace) -> None:
             print(f"  {d} / {c}: {int(draws)} draws, {factor:.4f}, {dict(holds[d][c])}")
             if draws >= MIN_DRAWS:
                 factors.setdefault(d, {})[c] = round(factor, 4)
+    prevalence: dict[str, dict[str, float]] = {}
+    print("archetype modifiers: disease / condition: patients, holds, share")
+    for d in sorted(arch):
+        for c in sorted(arch[d]):
+            k, n = arch[d][c]
+            print(f"  {d} / {c}: {n} patients, {k} hold, {k / n:.4f}" if n else f"  {d} / {c}: 0 patients")
+            if n:
+                prevalence.setdefault(d, {})[c] = round(k / n, 4)
     if args.write:
         _write(REF / "risk_factor_expectation.yaml", "expected_multiplier", factors)
+        _write(REF / "archetype_modifier_prevalence.yaml", "prevalence", prevalence)
 
 
 def _write(path: Path, key: str, table: dict[str, dict[str, float]]) -> None:

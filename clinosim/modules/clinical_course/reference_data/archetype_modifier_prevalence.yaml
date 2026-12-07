@@ -1,0 +1,24 @@
+# archetype_modifier_prevalence.yaml — the share of a disease's admitted patients for whom a patient-decided
+# archetype-modifier condition holds (Issue #4554).
+#
+# `archetype_modifiers` of a disease YAML add a probability delta to the course archetypes of the patients for
+# whom the condition holds. The authored archetype probabilities (`course_archetypes[].probability`) are the
+# mix of the cohort, written when these conditions evaluated False. To keep that mix, `select_archetype`
+# first subtracts `share * delta` from every archetype the modifier names (for every patient), then adds
+# `delta` for the patients for whom the condition holds: the mean shift over the cohort is zero, a patient with the
+# condition is shifted by `(1 - share) * delta` and one without by `-share * delta`.
+#
+# The conditions are those of `modifier_conditions.ARCHETYPE_STAY_CONDITIONS`. Measured, not authored:
+# `scripts/measure_risk_factor_expectation.py` counts, over the admitted patients of the disease, those for whom the
+# condition holds. Measured on the same US and JP populations as `risk_factor_expectation.yaml`: gi_bleeding 1
+# of 20 admitted patients, hemorrhagic_stroke 2 of 14.
+metadata:
+  kind: reference
+  name: archetype_modifier_prevalence
+  source: clinosim
+
+prevalence:
+  gi_bleeding:
+    anticoagulant_use: 0.05
+  hemorrhagic_stroke:
+    anticoagulant_use: 0.1429

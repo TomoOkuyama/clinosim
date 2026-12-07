@@ -20,6 +20,7 @@ from clinosim.modules.clinical_course.delirium import delirium_code, derive_deli
 from clinosim.modules.clinical_course.engine import (
     select_archetype,
 )
+from clinosim.modules.clinical_course.modifier_conditions import archetype_modifier_prevalence
 from clinosim.modules.diagnosis.engine import (
     discharge_code_is_admissible,
     discharge_diagnosis_code,
@@ -749,6 +750,7 @@ def _admission_state(
             protocol_archetypes=protocol.course_archetypes or None,
             protocol_modifiers=protocol.archetype_modifiers or None,
             patient=patient,
+            modifier_prevalence=archetype_modifier_prevalence(protocol.disease_id),
         )
 
     # Initialize physiological state

@@ -34,7 +34,9 @@ def test_severity_vocabulary_kinds() -> None:
 
 def test_archetype_vocabulary_kinds() -> None:
     reg = mc.ARCHETYPE_MODIFIER_PREDICATES
-    assert reg.names_of_kind(PLANNED) == mc.ARCHETYPE_RESERVED_CONDITIONS | mc.RESERVED_INTRINSIC_CONDITIONS
+    planned = (mc.ARCHETYPE_RESERVED_CONDITIONS | mc.RESERVED_INTRINSIC_CONDITIONS) - mc.ARCHETYPE_STAY_CONDITIONS
+    assert reg.names_of_kind(PLANNED) == planned
+    assert reg.names_of_kind("home_medication") == mc.ARCHETYPE_STAY_CONDITIONS
     assert reg.names_of_kind("person") == mc.PERSON_CONDITIONS
     kinds = {
         "age >= 80": "age",
@@ -108,7 +110,12 @@ def test_clinical_course_does_not_import_disease_severity() -> None:
     assert _imports(package / "modifier_conditions.py") <= {
         "__future__",
         "collections.abc",
+        "functools",
+        "pathlib",
         "typing",
+        "pydantic",
+        "clinosim.codes.drugs",
         "clinosim.codes.valuesets",
+        "clinosim.datafiles",
         "clinosim.modules.clinical_course.predicates",
     }

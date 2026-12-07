@@ -177,9 +177,18 @@ def _eval_archetype_condition(condition: str, profile: Any, patient: Any) -> boo
 
 
 def _apply_archetype_modifiers(
-    probs: dict[str, float], modifiers: list[dict[str, Any]], profile: Any, patient: Any
+    probs: dict[str, float],
+    modifiers: list[dict[str, Any]],
+    profile: Any,
+    patient: Any,
+    prevalence: Mapping[str, float] | None = None,
 ) -> dict[str, float]:
     """Add each active modifier's effect deltas to the archetype probabilities.
+
+    A modifier whose condition has an entry in ``prevalence`` (the share of the disease's patients it
+    holds for, ``modifier_conditions.archetype_modifier_prevalence``; Issue #4554) is centred: ``share *
+    delta`` is subtracted for every patient and ``delta`` added for the patients it holds for, so the
+    archetype mix of the disease is the authored one.
 
     Effect keys are validated at load to be archetypes the disease defines, so a delta
     to a non-existent archetype (silent phantom) cannot occur; guard with ``in probs``.
@@ -191,11 +200,10 @@ def _apply_archetype_modifiers(
         holds = bool(predicate.evaluate(ArchetypeFacts(profile, patient)))
         count(f"archetype.modifier.{predicate.kind}")
         count(f"archetype.modifier.{predicate.kind}.holds", when=holds)
-        if not holds:
-            continue
+        share = (prevalence or {}).get(mod.get("condition", "") or "", 0.0)
         for arch, delta in (mod.get("effect") or {}).items():
             if arch in probs:
-                probs[arch] = probs[arch] + float(delta)
+                probs[arch] = probs[arch] + float(delta) * ((1.0 if holds else 0.0) - share)
     return probs
 
 
@@ -337,6 +345,7 @@ def select_archetype(
     protocol_archetypes: dict[str, Any] | None = None,
     protocol_modifiers: list[dict[str, Any]] | None = None,
     patient: Any = None,
+    modifier_prevalence: Mapping[str, float] | None = None,
 ) -> str:
     """Select a clinical course archetype.
 
@@ -346,6 +355,8 @@ def select_archetype(
         protocol_modifiers: archetype_modifiers section from disease YAML — per-disease
             patient-risk-factor adjustments to the archetype probabilities (FP-YAML-2b).
         patient: patient object (age + chronic_conditions) for modifier evaluation.
+        modifier_prevalence: share of the disease's patients each patient-decided modifier condition
+            holds for (``modifier_conditions.archetype_modifier_prevalence``); the modifier is centred on it.
     """
     # Get probabilities from YAML or fallback
     if protocol_archetypes:
@@ -371,7 +382,7 @@ def select_archetype(
     # former hardcoded immune_reactivity / treatment_sensitivity heuristics with the
     # authored, per-disease archetype_modifiers block.
     if protocol_modifiers:
-        probs = _apply_archetype_modifiers(probs, protocol_modifiers, profile, patient)
+        probs = _apply_archetype_modifiers(probs, protocol_modifiers, profile, patient, modifier_prevalence)
 
     # Normalize
     names = list(probs.keys())
