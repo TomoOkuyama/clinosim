@@ -326,11 +326,9 @@ Eight YAML files plus the drug catalog:
   `held_classes` held while one runs, and the `reason` (a key of
   `locale/shared/medication_hold_reasons.yaml`), validated by
   `VasoactiveHoldRules` in `vasoactive_hold.py` (Issue #3233, #4209).
-- `reference_data/renal_medication_rules.yaml` — the admission action under
-  renal impairment (`hold` / `reduce`) of each renally relevant drug (NSAIDs,
-  metformin and alendronate held; enoxaparin, ACE inhibitors and ARBs
-  marked `reduce`, ordered at the home dose until a sourced renal dose rule
-  exists, Issue #4307), and the `admission_hold_reason` logged for a held drug (a key of
+- `reference_data/renal_medication_rules.yaml` — the list of renally relevant
+  drugs (`renal_drugs`: NSAIDs, metformin, alendronate, perindopril,
+  enoxaparin; a drug with a label rule below, and no category: Issue #4623), and the `admission_hold_reason` logged for a held drug (a key of
   `locale/shared/medication_hold_reasons.yaml`); per country, the label's
   eGFR limit of a drug (`withhold_max_egfr`, Issue #4548), its clearance
   limit (`withhold_max_crcl`) and the drugs whose label names no value but

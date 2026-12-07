@@ -302,9 +302,9 @@ YAML 8 ファイル + 薬剤カタログ:
   `trigger_classes` (昇圧薬・強心薬)、持続静注の間保留する `held_classes`、
   `reason` (`locale/shared/medication_hold_reasons.yaml` のキー)。
   `vasoactive_hold.py` の `VasoactiveHoldRules` で検証する (Issue #3233, #4209)。
-- `reference_data/renal_medication_rules.yaml` — 腎機能低下時の入院時対応
-  (`hold` / `reduce`) を薬剤ごとに定める (NSAID、メトホルミン、アレンドロン酸は
-  保留。エノキサパリン、ACE 阻害薬、ARB は `reduce` だが、出典のある腎機能用量の規則ができるまでは在宅での用量のままオーダーする。Issue #4307)。保留した薬に記録する
+- `reference_data/renal_medication_rules.yaml` — 腎機能に関わる薬剤の一覧
+  (`renal_drugs`: NSAID、メトホルミン、アレンドロン酸、ペリンドプリル、
+  エノキサパリン。下の添付文書の規則を持つ薬で、区分は持たない。Issue #4623)。保留した薬に記録する
   `admission_hold_reason` (`locale/shared/medication_hold_reasons.yaml` のキー)
   も持つ。国ごとに、添付文書の eGFR の上限 (`withhold_max_egfr`、Issue #4548)、
   クリアランスの上限 (`withhold_max_crcl`) と、値を示さず重度の腎障害で使用

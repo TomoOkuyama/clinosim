@@ -257,7 +257,7 @@ active 薬と再照合する。最初に conflict の無い entry を採用す�
 
 入院時と退院時の腎機能による保留の薬剤一覧 (Issue #2296, #3641。Issue #4207 で `clinosim/simulator/reference_data/` から変更せずに移した)。`clinosim.modules.drug_safety.admission_holds` が読み、`RenalMedicationRules` で検証する:
 
-- `renal_drugs` — 薬剤 (カタログ id または名前) → 腎機能の区分。`hold` (添付文書が腎機能低下で中止とする薬) または `reduce` (在宅での用量のまま、用量の記述なしにオーダーする。読んだ添付文書に継続中の在宅薬の維持量を減らす記載が無いため。Issue #4307)。一覧の薬を入院時・退院時 (`simulator/discharge_rx.py::renal_hold_drugs`)・腎機能による保留を見直す外来受診で腎機能を理由に保留するかは、下の 3 つのキーで、判断時点の患者の eGFR またはクリアランスにより決める (`admission_holds.renal_list_hold`、Issue #4394、#4548)。どれにもない薬と国の組み合わせは腎機能を理由に保留せず、CKD の診断コードや単位のない腎機能状態は読まない。
+- `renal_drugs` — 一覧が扱う薬剤 (カタログ id または名前)。どれも下のキーのいずれかに規則を持つ (Issue #4623: 以前の `hold` / `reduce` の区分は何も決めないため廃止した。添付文書が保留としない継続中の在宅薬は在宅での用量、または区分の用量でオーダーする。Issue #4307、#4432)。一覧の薬を入院時・退院時 (`simulator/discharge_rx.py::renal_hold_drugs`)・腎機能による保留を見直す外来受診で腎機能を理由に保留するかは、下の 3 つのキーで、判断時点の患者の eGFR またはクリアランスにより決める (`admission_holds.renal_list_hold`、Issue #4394、#4548)。どれにもない薬と国の組み合わせは腎機能を理由に保留せず、CKD の診断コードや単位のない腎機能状態は読まない。
 - `admission_hold_reason` — 保留した薬に記録する理由。`locale/shared/medication_hold_reasons.yaml` のキー。
 - `withhold_max_egfr` — 薬剤 → 国 (`US` / `JP`) → 添付文書が eGFR で示す上限 (mL/min/1.73 m2。メトホルミン)。判断時点のクレアチニンから国の推算式で求めた eGFR を四捨五入した値がそれ以下なら保留する (「30 未満」は 29)。値ごとに添付文書の記載をコメントで引用する (Issue #4548)。
 - `withhold_max_crcl` — 薬剤 → 国 (`US` / `JP`) → 添付文書のクレアチニンクリアランスの上限 (mL/min)。判断時点の Cockcroft-Gault クリアランスを四捨五入した値がそれ以下なら保留する (「30 mL/min 未満」は 29)。値ごとに添付文書の記載をコメントで引用する (Issue #4394)。

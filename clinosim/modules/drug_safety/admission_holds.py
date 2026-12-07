@@ -1,7 +1,7 @@
 """The renal holds of the renal drug list (Issues #2296, #3641, #4207, #4394, #4548).
 
 ``reference_data/renal_medication_rules.yaml`` lists each renally relevant
-drug with its renal category (``hold`` / ``reduce``) and names the reason
+drug (each has a label rule below) and names the reason
 logged for a drug held at admission; the same list is the discharge
 prescription's renal hold list (``simulator/discharge_rx.py::renal_hold_drugs``).
 Whether a listed drug is held for renal function at admission, at discharge
@@ -45,8 +45,9 @@ class RenalMedicationRules(BaseModel):
 
     model_config = ConfigDict(extra="forbid", frozen=True)
 
-    # Drug (catalog id or name) -> renal category ("hold" / "reduce").
-    renal_drugs: dict[str, Literal["hold", "reduce"]] = Field(min_length=1)
+    # The drugs (catalog id or name) with a renal rule below (Issue #4623: a
+    # list, the former hold / reduce category decided nothing).
+    renal_drugs: list[str] = Field(min_length=1)
     # The reason recorded when a listed drug is not ordered at admission
     # (display table: ``locale/shared/medication_hold_reasons.yaml``).
     admission_hold_reason: str = Field(min_length=1)
@@ -90,15 +91,15 @@ class RenalMedicationRules(BaseModel):
 
 
 @functools.cache
-def renal_medication_rules() -> dict[str, str]:
-    """Drug key (catalog drug_id, ``codes.drugs.drug_key``) -> renal category
-    ("hold" / "reduce"), from
-    ``renal_medication_rules.yaml`` (Issue #2296; keyed by identity, #2377)."""
+def renal_medication_rules() -> frozenset[str]:
+    """The drug keys (catalog drug_id, ``codes.drugs.drug_key``) of the renal
+    drug list of ``renal_medication_rules.yaml`` (Issue #2296; keyed by
+    identity, #2377; a set since Issue #4623)."""
     from clinosim.codes.drugs import drug_key
     from clinosim.datafiles import load_validated_yaml
 
     data = load_validated_yaml(_REF_DIR / "renal_medication_rules.yaml", RenalMedicationRules)
-    return {drug_key(str(k)): str(v) for k, v in (data.get("renal_drugs") or {}).items()}
+    return frozenset(drug_key(str(k)) for k in (data.get("renal_drugs") or []))
 
 
 @functools.cache

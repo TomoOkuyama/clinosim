@@ -1,5 +1,6 @@
-"""A continued home drug listed ``reduce`` in ``renal_medication_rules.yaml``
-(ACE inhibitors, ARBs, enoxaparin) is ordered at the home dose, and its order
+"""A continued home drug the label does not hold for renal function
+(ACE inhibitors and ARBs, not on the renal list of ``renal_medication_rules.yaml``)
+is ordered at the home dose, and its order
 intent states no dose change (Issue #4307): no label read gives a reduced
 maintenance dose of a continued home drug, and the static renal reserve
 decides nothing."""
