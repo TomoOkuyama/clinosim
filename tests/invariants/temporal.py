@@ -8,6 +8,10 @@
   (AD-32: no event after ``--end``) is dated after the snapshot day; no
   allowance applies. A class of ``cif.SNAPSHOT_ONLY_CLASSES`` (a physiological
   state) is checked by ``window.after_snapshot`` alone.
+* ``encounter.discharge_after_snapshot`` - no encounter of a record is completed
+  after the snapshot day (AD-32, Issue #4418): a stay that would end later is open
+  at it (no discharge / no ``period.end``), so a discharge dated after the end of
+  the snapshot day is a violation whatever the items of the encounter.
 * ``sequence.*`` - a lab result is not timed before its order (the CIF order
   time is the collection time); a culture is not reported before its specimen
   was collected; an imaging study does not start before its order nor is read
@@ -62,16 +66,39 @@ def window_violations(view: RecordView) -> Iterator[Violation]:
             yield Violation("window.after_end", eid, item.label, iso(item.at), str(window))
 
 
+def snapshot_end(view: RecordView) -> datetime | None:
+    """The last instant of the snapshot day, the bound of everything a record may hold (AD-32); ``None`` without a
+    snapshot."""
+    if view.snapshot is None:
+        return None
+    return datetime.combine(view.snapshot + timedelta(days=1), time()) - timedelta(microseconds=1)
+
+
 def snapshot_result_violations(view: RecordView) -> Iterator[Violation]:
     """A newborn screening result reported after the snapshot day (AD-32, Issue #4344): whatever the window of
     its encounter (a closed birth stay too), nothing is known after the snapshot."""
-    if view.snapshot is None:
+    end = snapshot_end(view)
+    if end is None:
         return
-    end = datetime.combine(view.snapshot + timedelta(days=1), time()) - timedelta(microseconds=1)
     for item in view.items:
         if item.item_class == NEWBORN_SCREEN_CLASS and item.at > end:
             yield Violation(
                 "result.after_snapshot", view.encounter_of(item), item.label, iso(item.at), f"<= {iso(end)}"
+            )
+
+
+def discharge_after_snapshot_violations(view: RecordView) -> Iterator[Violation]:
+    """An encounter discharged after the snapshot day (AD-32, Issue #4418): a stay that would end after it is open
+    at it, so its discharge (CIF ``discharge_datetime``, FHIR ``Encounter.period.end``) is not set."""
+    end = snapshot_end(view)
+    if end is None:
+        return
+    for enc in view.encounters:
+        discharge = parse_time(enc.get("discharge_datetime"))
+        if discharge is not None and discharge > end:
+            eid = str(enc.get("encounter_id") or "")
+            yield Violation(
+                "encounter.discharge_after_snapshot", eid, f"discharge {eid}", iso(discharge), f"<= {iso(end)}"
             )
 
 
@@ -158,6 +185,13 @@ register_invariant(
         "result.after_snapshot",
         "a newborn screening result is reported after the snapshot day",
         snapshot_result_violations,
+    )
+)
+register_invariant(
+    Invariant(
+        "encounter.discharge_after_snapshot",
+        "an encounter is discharged after the snapshot day (a stay that ends later is open at the snapshot)",
+        discharge_after_snapshot_violations,
     )
 )
 register_invariant(Invariant("after_death", "a timed item follows the patient's death", death_violations))
