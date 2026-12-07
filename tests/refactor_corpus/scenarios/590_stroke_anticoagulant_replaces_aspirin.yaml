@@ -10,6 +10,8 @@ id: stroke_anticoagulant_replaces_aspirin
 disease: cerebral_infarction
 count: 7
 severity: mild
+# A recovering course: no hemorrhagic transformation holds the plan before its anticoagulant step.
+archetype: smooth_recovery
 patient: {age: 74, sex: M}
 expect:
   all: [antithrombotic_plan.started_after_stop]

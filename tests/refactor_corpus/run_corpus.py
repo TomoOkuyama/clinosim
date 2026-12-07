@@ -261,7 +261,7 @@ def _unknown_condition_dataset(scenario: dict[str, Any], country: str) -> Any:
             sex=sex,
             date_of_birth=date(admitted.year - age, 1, 1),
         )
-        patient = activate_patient(person, rng, demo)
+        patient = activate_patient(person, rng, demo, master_seed=SEED)
         event = LifeEvent(
             person_id=patient.patient_id,
             event_type="unknown_condition",
@@ -321,7 +321,7 @@ def _delivery_dataset(scenario: dict[str, Any], country: str) -> Any:
             given_name=t("module_text.test_given", lang_for(country), n=i + 1),
             chronic_conditions=[],
         )
-        mother = activate_patient(person, rng, demo)
+        mother = activate_patient(person, rng, demo, master_seed=SEED)
         records.extend(simulate_delivery_encounter(mother, delivered_at, roster, rng, country, config=config))
     metadata = CIFMetadata(
         clinosim_version=__version__,
@@ -480,7 +480,7 @@ def _ed_visit_dataset(scenario: dict[str, Any], country: str) -> Any:
             sex=sex,
             date_of_birth=date(visit_time.year - age, 1, 1),
         )
-        patient = activate_patient(person, rng, demo)
+        patient = activate_patient(person, rng, demo, master_seed=SEED)
         records.append(_simulate_ed_visit(patient, protocol, visit_time, roster, rng, country=country, config=config))
     metadata = CIFMetadata(
         clinosim_version=__version__,

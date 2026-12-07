@@ -306,6 +306,15 @@ def sleep_study_seed(patient_id: str) -> int:
     return int.from_bytes(digest, "big") % (2**32)
 
 
+def baseline_vitals_seed(master_seed: int, person_id: str) -> int:
+    """Per-person sub-seed in ``[0, 2**32)`` of the baseline vital signs and the
+    vital lifts of the person's chronic conditions (Issue #4561). The stream
+    depends on the person and the run seed only, so a person's resting heart
+    rate, blood pressure and SpO2 do not move between yearly profiles when the
+    condition list (and so the draws of the activation stream before it) changes."""
+    return _digest_int(f"{master_seed}|baseline_vitals|{person_id}|v1", 4)
+
+
 # AD-55 Module enricher sub-seed offsets.
 #
 # Convention (PR1 2026-06-24): new modules MUST use a 16-bit hex ASCII

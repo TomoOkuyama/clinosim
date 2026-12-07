@@ -3,46 +3,47 @@
   "encounter_id": "ENC-FORCED-0001-013699914137",
   "narrative": {
     "facts_used": [
-      "ctx.vitals.today",
-      "physical_exam_findings.dip_then_recovery.day_35",
-      "ctx.exam.unchanged_from_previous_day",
-      "ctx.day_index",
-      "ctx.clinical_course_archetype"
+      "ctx.diagnoses[0].admission_diagnosis_code",
+      "ctx.encounter.admission_datetime",
+      "ctx.diagnoses",
+      "ctx.encounter.chief_complaint_ja",
+      "chief_complaint_variants.sepsis[3]",
+      "ctx.patient.demographics",
+      "ctx.encounter.chief_complaint",
+      "ctx.patient.chronic_conditions",
+      "ctx.medications",
+      "ctx.procedures",
+      "ctx.icu_discharge_day",
+      "ctx.complications_events",
+      "ctx.lab_results",
+      "ctx.microbiology",
+      "ctx.vitals",
+      "ctx.encounter.discharge_disposition",
+      "ctx.los_days",
+      "ctx.encounter.discharge_datetime",
+      "ctx.diagnoses",
+      "ctx.working_diagnoses",
+      "discharge_instructions.baseline",
+      "discharge_instructions.disease_specific.sepsis"
     ],
-    "generated_at": "2024-07-20T02:31:00+09:00",
+    "generated_at": "2024-07-20T11:31:00+09:00",
     "generator": "llm-mock",
     "generator_metadata": {
-      "day_index": 35,
       "generator": "llm",
-      "lang": "ja",
-      "raw_text_rejoin": {
-        "order": [
-          [
-            "S（主観）",
-            "subjective"
-          ],
-          [
-            "O（客観）",
-            "objective"
-          ],
-          [
-            "A（評価）",
-            "assessment"
-          ],
-          [
-            "P（計画）",
-            "plan"
-          ]
-        ],
-        "separator": "\n"
-      }
+      "lang": "ja"
     },
     "sections": {
-      "assessment": "[Mock LLM response #37 — assessment]",
-      "objective": "BP 117/71 mmHg, HR 93 回/分, RR 18 回/分, SpO2 94% (RA), T 37.6°C (直近24時間: 最高体温 38.0°C、SpO2 最低 92%)。呼吸器: 呼吸音清明、SpO2 低下。一般状態、循環器、腹部、神経: 前日と著変なし",
-      "plan": "[Mock LLM response #37 — plan]",
-      "subjective": "[Mock LLM response #37 — subjective]"
+      "admission_details": "2024-06-15に入院した。",
+      "admission_diagnoses": "1. 敗血症（A41.9）",
+      "admission_reason": "敗血症のため入院となった。",
+      "chief_complaint": "3日前より倦怠感・本日ぐったり",
+      "discharge_details": "2024-07-20自宅退院となった。",
+      "discharge_diagnoses": "黄色ブドウ球菌敗血症（A41.0）。副病名: 敗血症性ショック（R57.2）、せん妄（F05）、急性腎障害（N17.9）、急性呼吸窮迫症候群（ARDS）（J80）、クロストリジウム・ディフィシルによる腸炎（A04.7）、多発ニューロパチー（G62.8）。",
+      "discharge_instructions": "[Mock LLM response #37 — discharge_instructions]",
+      "discharge_medications": "退院処方なし",
+      "hospital_course": "[Mock LLM response #37 — hospital_course]",
+      "present_illness": "[Mock LLM response #37 — present_illness]"
     },
-    "text": "S（主観） [Mock LLM response #37 — subjective]\nO（客観） BP 117/71 mmHg, HR 93 回/分, RR 18 回/分, SpO2 94% (RA), T 37.6°C (直近24時間: 最高体温 38.0°C、SpO2 最低 92%)。呼吸器: 呼吸音清明、SpO2 低下。一般状態、循環器、腹部、神経: 前日と著変なし\nA（評価） [Mock LLM response #37 — assessment]\nP（計画） [Mock LLM response #37 — plan]"
+    "text": ""
   }
 }

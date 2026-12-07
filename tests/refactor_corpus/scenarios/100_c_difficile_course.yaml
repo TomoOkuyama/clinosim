@@ -3,6 +3,8 @@ disease: bacterial_pneumonia
 severity: moderate
 archetype: treatment_resistant
 patient: {age: 70, sex: F}
+# The stay lasts through day 6 (force_alive_through_day), so the day-5 colitis has days to be treated.
+force_alive_through_day: 6
 force_complications: [{name: c_diff_colitis, day: 5}]
 expect:
   all:

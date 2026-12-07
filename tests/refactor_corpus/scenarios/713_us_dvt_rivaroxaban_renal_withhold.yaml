@@ -8,6 +8,8 @@
 id: us_dvt_rivaroxaban_renal_withhold
 countries: [US]
 disease: deep_vein_thrombosis
+# A recovering course, so both men leave alive on the discharge day the withhold rule reads.
+archetype: smooth_recovery
 count: 2
 patient: {age: 96, sex: M, chronic_conditions: [N18.5]}
 expect:

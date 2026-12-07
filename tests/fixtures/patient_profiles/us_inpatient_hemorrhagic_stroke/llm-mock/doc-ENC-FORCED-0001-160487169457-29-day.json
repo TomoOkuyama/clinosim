@@ -7,6 +7,7 @@
       "ctx.author_practitioner_id",
       "ctx.vitals.shift",
       "ctx.vitals.shift.pain",
+      "ctx.vitals.shift.fever",
       "ctx.intake_output_records.previous_day",
       "ctx.orders.diet.shift",
       "ctx.adl_assessments.shift",
@@ -23,6 +24,6 @@
       "shift": "day"
     },
     "sections": {},
-    "text": "[Nursing Shift Note - day shift] Day 7\nRecorded by: Clara Pittman\nPatient status: BP 130/77, HR 93, SpO2 97%, T 37.1°C.\nMeds administered: Nicardipine.\nheadache reported, NRS 2.\nPrevious day (6/20) fluid balance: intake 1192 mL, output 1190 mL (urine 399 mL), net +2 mL.\nDiet: Soft diet, feeding needs partial help, oral intake the previous day 1192 mL.\nADL: Barthel Index 45/100 (moderate assistance); mobility uses a wheelchair, toileting needs partial help. Assistance provided as needed.\nPost-operative day 6 (Craniectomy or craniotomy for evacuation of hematoma, supratentorial; intracerebral). Surgical-site observation (bleeding, drainage, redness, swelling) continued."
+    "text": "[Nursing Shift Note - day shift] Day 7\nRecorded by: Clara Pittman\nPatient status: BP 112/77, HR 111, SpO2 96%, T 38.1°C.\nMeds administered: Nicardipine.\nNo pain reported (NRS 0).\nFever 38.1°C; observation continued.\nPrevious day (6/20) fluid balance: intake 1089 mL, output 1077 mL (urine 286 mL), net +12 mL.\nDiet: Soft diet, feeding needs partial help, oral intake the previous day 1089 mL.\nADL: Barthel Index 50/100 (moderate assistance); mobility walks with help, toileting needs partial help. Assistance provided as needed.\nPost-operative day 6 (Craniectomy or craniotomy for evacuation of hematoma, supratentorial; intracerebral). Surgical-site observation (bleeding, drainage, redness, swelling) continued."
   }
 }

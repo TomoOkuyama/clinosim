@@ -1,0 +1,28 @@
+{
+  "document_id": "doc-ENC-FORCED-0001-013699914137-91-evening",
+  "encounter_id": "ENC-FORCED-0001-013699914137",
+  "narrative": {
+    "facts_used": [
+      "ctx.shift",
+      "ctx.author_practitioner_id",
+      "ctx.vitals.shift",
+      "ctx.vitals.shift.pain",
+      "ctx.vitals.shift.fever",
+      "ctx.intake_output_records.previous_day",
+      "ctx.orders.diet.shift",
+      "ctx.adl_assessments.shift",
+      "ctx.medications.today",
+      "ctx.day_index"
+    ],
+    "generated_at": "2024-07-03T00:00:00+09:00",
+    "generator": "template",
+    "generator_metadata": {
+      "day_index": 17,
+      "generator": "template",
+      "lang": "ja",
+      "shift": "evening"
+    },
+    "sections": {},
+    "text": "【看護記録(準夜)】 入院 18 日目\n記録者: 石山 ミツ\n患者状態: BP 109/71, HR 130, SpO2 96%, T 38.8°C。\n与薬: フィダキソマイシン 200mg 経口 1日2回 10日間、アセトアミノフェン 1000mg 静注 6時間毎 頓用（38.5℃以上の発熱時）、ヘパリン。\n疼痛あり、NRS 5。\n39.3°Cの発熱あり、アセトアミノフェン投与、経過観察。\n前日 (7/1) の水分出納: 摂取 1399 mL、排出 1122 mL (うち尿 333 mL)、バランス +277 mL。\n食事: 軟菜食、摂食は一部介助、前日の経口摂取量 353 mL。\nADL: Barthel 指数 50/100 (中等度介助)、移動は介助歩行、排泄は一部介助。必要な介助を実施。"
+  }
+}

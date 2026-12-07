@@ -5,6 +5,7 @@ CO2 rises after each session, and recur while the indication persists."""
 
 from __future__ import annotations
 
+import itertools
 from dataclasses import replace
 from datetime import datetime, timedelta
 
@@ -86,11 +87,13 @@ def test_forced_severe_aki_stays_get_recurring_sessions_and_correct_labs() -> No
     from clinosim.types.config import ForcedScenario, SimulatorConfig
 
     stays = fell = pairs = last_ok = 0
-    for country in ("US", "JP"):
+    # The share of post-session potassium values that fall is about 0.83; one seed of six stays gives 0.66
+    # to 0.9, so the share is pooled over three seeds (about 120 pairs) instead of resting on one draw.
+    for country, seed in itertools.product(("US", "JP"), (42, 43, 44)):
         scenario = ForcedScenario(
             disease_id="acute_kidney_injury", count=3, severity="severe", archetype="treatment_resistant"
         )
-        for patient in run_forced(scenario, SimulatorConfig(random_seed=42, country=country)).patients:
+        for patient in run_forced(scenario, SimulatorConfig(random_seed=seed, country=country)).patients:
             enc = patient.encounters[0]
             sessions = sorted(
                 p.start_datetime
@@ -111,7 +114,7 @@ def test_forced_severe_aki_stays_get_recurring_sessions_and_correct_labs() -> No
             last_ok += potassium[-1][1] < 6.0
             if potassium[-1][1] >= 6.0:
                 assert enc.discharge_disposition != DischargeDisposition.HOME, (country, potassium[-1])
-    assert stays >= 4
+    assert stays >= 12
     # the potassium measurement is noisy: most, not every, post-session value is lower
     assert fell / pairs >= 0.7
     assert last_ok / stays >= 0.6

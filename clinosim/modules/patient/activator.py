@@ -137,6 +137,7 @@ from clinosim.modules.population.pediatric_anthropometry import (
     pediatric_height_params as _peds_height_params,
 )
 from clinosim.modules.population.person_identity import sample_given_name
+from clinosim.seeding import baseline_vitals_seed
 from clinosim.types.patient import (
     BaselineVitals,
     ChronicCondition,
@@ -658,8 +659,18 @@ def activate_patient(
     rng: np.random.Generator,
     demo: dict,
     as_of_year: int | None = None,
+    *,
+    master_seed: int = 0,
 ) -> PatientProfile:
     """Convert Layer 1 PersonRecord to Layer 2 PatientProfile.
+
+    ``master_seed`` (Issue #4561): the run seed the baseline vital signs and
+    the vital lifts of the chronic conditions are drawn under, from a stream
+    of their own (``seeding.baseline_vitals_seed``), so a condition added between
+    two yearly profiles does not move the person's baseline heart rate, blood
+    pressure or SpO2. ``rng`` still makes the draws it made for them (discarded)
+    so that no other draw of the person moves. A caller without a run seed (a
+    unit test) leaves it at 0.
 
     ``as_of_year`` (Issue #1581): when provided, encounter-time stage
     lookups honour the year-indexed ``disease_stage_history`` so an
@@ -771,13 +782,25 @@ def activate_patient(
     rr_base = _pediatric_median("respiratory_rate", _age_months, rr_base)
     # Issue #2987: a child's SpO2 centres on 99 % (adults 97.5 %); same draw.
     spo2_base, spo2_ceiling = _baseline_spo2_mean_and_ceiling(_age_months)
+    # Issue #4561: the vitals have a stream of their own, set by the person and
+    # the run seed, not by the draws of the conditions before them.
+    vitals_rng = determinism.default_rng(baseline_vitals_seed(master_seed, person.person_id))
+    # The activation stream keeps the draws it made for these vitals, discarded,
+    # so no other draw of the person (the medications, the contact, the marital
+    # status below) moves: the same six calls as before, in the same order.
+    rng.normal(BASELINE_TEMPERATURE_MEAN, BASELINE_TEMPERATURE_SD)
+    rng.normal(hr_base, BASELINE_HR_SAMPLE_SD)
+    rng.normal(sbp_base, BASELINE_SBP_SAMPLE_SD)
+    rng.normal(dbp_base, BASELINE_DBP_SAMPLE_SD)
+    rng.normal(rr_base, BASELINE_RR_SD)
+    rng.normal(spo2_base, BASELINE_SPO2_SD)
     vitals = BaselineVitals(
-        temperature=round(float(rng.normal(BASELINE_TEMPERATURE_MEAN, BASELINE_TEMPERATURE_SD)), 1),
-        heart_rate=int(rng.normal(hr_base, BASELINE_HR_SAMPLE_SD)),
-        systolic_bp=int(rng.normal(sbp_base, BASELINE_SBP_SAMPLE_SD)),
-        diastolic_bp=int(rng.normal(dbp_base, BASELINE_DBP_SAMPLE_SD)),
-        respiratory_rate=int(rng.normal(rr_base, BASELINE_RR_SD)),
-        spo2=round(float(min(spo2_ceiling, rng.normal(spo2_base, BASELINE_SPO2_SD))), 1),
+        temperature=round(float(vitals_rng.normal(BASELINE_TEMPERATURE_MEAN, BASELINE_TEMPERATURE_SD)), 1),
+        heart_rate=int(vitals_rng.normal(hr_base, BASELINE_HR_SAMPLE_SD)),
+        systolic_bp=int(vitals_rng.normal(sbp_base, BASELINE_SBP_SAMPLE_SD)),
+        diastolic_bp=int(vitals_rng.normal(dbp_base, BASELINE_DBP_SAMPLE_SD)),
+        respiratory_rate=int(vitals_rng.normal(rr_base, BASELINE_RR_SD)),
+        spo2=round(float(min(spo2_ceiling, vitals_rng.normal(spo2_base, BASELINE_SPO2_SD))), 1),
         # Issue #2988: a child's HR / RR follow the age at each visit.
         reference_age_months=_age_months if _age_months < pediatric_upper_age_months() else None,
     )
@@ -793,13 +816,18 @@ def activate_patient(
             vitals.systolic_bp += int(round(I10_SBP_BASE_LIFT + _i10_sev * I10_SBP_SEVERITY_SCALE))
         vitals.diastolic_bp += int(round(I10_DBP_BASE_LIFT + _i10_sev * I10_DBP_SEVERITY_SCALE))
     if "I48" in person.chronic_conditions:
-        vitals.heart_rate += int(rng.integers(I48_HR_LIFT_MIN, I48_HR_LIFT_MAX_EXCLUSIVE))  # irregularly irregular
+        # irregularly irregular
+        vitals.heart_rate += int(vitals_rng.integers(I48_HR_LIFT_MIN, I48_HR_LIFT_MAX_EXCLUSIVE))
+        rng.integers(I48_HR_LIFT_MIN, I48_HR_LIFT_MAX_EXCLUSIVE)
     if "J44" in person.chronic_conditions:
-        vitals.spo2 = round(min(vitals.spo2, float(rng.normal(J44_SPO2_LIMIT_MEAN, J44_SPO2_LIMIT_SD))), 1)
+        vitals.spo2 = round(min(vitals.spo2, float(vitals_rng.normal(J44_SPO2_LIMIT_MEAN, J44_SPO2_LIMIT_SD))), 1)
+        rng.normal(J44_SPO2_LIMIT_MEAN, J44_SPO2_LIMIT_SD)
     if "J45" in person.chronic_conditions:
-        vitals.respiratory_rate += int(rng.integers(J45_RR_LIFT_MIN, J45_RR_LIFT_MAX_EXCLUSIVE))
+        vitals.respiratory_rate += int(vitals_rng.integers(J45_RR_LIFT_MIN, J45_RR_LIFT_MAX_EXCLUSIVE))
+        rng.integers(J45_RR_LIFT_MIN, J45_RR_LIFT_MAX_EXCLUSIVE)
     if "E03" in person.chronic_conditions:
-        vitals.heart_rate -= int(rng.integers(E03_HR_REDUCTION_MIN, E03_HR_REDUCTION_MAX_EXCLUSIVE))
+        vitals.heart_rate -= int(vitals_rng.integers(E03_HR_REDUCTION_MIN, E03_HR_REDUCTION_MAX_EXCLUSIVE))
+        rng.integers(E03_HR_REDUCTION_MIN, E03_HR_REDUCTION_MAX_EXCLUSIVE)
 
     # Build PersonName from Layer 1 data
     # Issue #3141: written name order from the country profile.

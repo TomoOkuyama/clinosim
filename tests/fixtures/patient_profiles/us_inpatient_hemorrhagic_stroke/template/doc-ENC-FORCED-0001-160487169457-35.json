@@ -1,0 +1,34 @@
+{
+  "document_id": "doc-ENC-FORCED-0001-160487169457-35",
+  "encounter_id": "ENC-FORCED-0001-160487169457",
+  "narrative": {
+    "facts_used": [
+      "ctx.diagnoses[0].discharge_diagnosis_code",
+      "ctx.los_days",
+      "ctx.diagnoses[0].discharge_diagnosis_code",
+      "ctx.diagnoses[0].discharge_diagnosis_code",
+      "ctx.patient.chronic_conditions",
+      "ctx.complications_occurred",
+      "ctx.procedures",
+      "ctx.encounter.discharge_datetime",
+      "encounter.id::autopsy_sample"
+    ],
+    "generated_at": "2024-06-23T00:16:00Z",
+    "generator": "template",
+    "generator_metadata": {
+      "generator": "template",
+      "lang": "en"
+    },
+    "sections": {
+      "autopsy_status": "Autopsy performed: no.",
+      "contributing_conditions": "Contributing conditions: Essential (primary) hypertension (I10); Unspecified atrial fibrillation (I48.91) as comorbid conditions, which plausibly contributed to the terminal course. In-hospital complication(s) — hydrocephalus — also affected the clinical course.",
+      "duration_of_immediate_cause": "Time from onset of immediate cause to death: died approximately 8 days into the admission from Nontraumatic intracerebral hemorrhage, unspecified.",
+      "immediate_cause_of_death": "Immediate cause of death: Nontraumatic intracerebral hemorrhage, unspecified (I61.9).",
+      "manner_of_death": "Manner of death: natural / disease-related.",
+      "surgery_performed": "Surgery: Craniotomy for intracranial hematoma evacuation on 2024-06-15.",
+      "time_of_death": "Date and time of death: 2024-06-23 00:16.",
+      "underlying_cause_of_death": "Underlying cause of death: the disease on the immediate cause line."
+    },
+    "text": ""
+  }
+}

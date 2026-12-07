@@ -40,11 +40,11 @@
       }
     },
     "sections": {
-      "assessment": "Problem: Type 2 diabetes mellitus with ketoacidosis without coma (E11.10), hospital day 2. Vital signs improving compared with the previous day (tachypnea, low SpO2 improved, not yet sustained).",
-      "objective": "BP 111/72 mmHg, HR 100 bpm, RR 16 /min, SpO2 95% (RA), T 35.8°C (past 24 h: HR max 126 bpm, RR max 23 /min, SpO2 min 94%)",
+      "assessment": "Problem: Type 2 diabetes mellitus with ketoacidosis without coma (E11.10), hospital day 2. Vital signs improving compared with the previous day (tachypnea improved, not yet sustained). Abnormal vital signs still present but improving (tachycardia 139 → 113).",
+      "objective": "BP 93/71 mmHg, HR 113 bpm, RR 16 /min, SpO2 98% (RA), T 35.8°C (past 24 h: HR max 139 bpm, RR max 23 /min, SBP min 79 mmHg)",
       "plan": "Continue current medications: Enoxaparin, Insulin, Regular, Human, Normal Saline, Potassium Chloride. Diet changed to NPO (nothing by mouth). Discharge planning in progress (home).",
-      "subjective": "Hospital day 2. SpO2 fell to 94% in the past 24 h; now 95%."
+      "subjective": "Hospital day 2. Tolerating initial therapy without adverse reaction."
     },
-    "text": "S: Hospital day 2. SpO2 fell to 94% in the past 24 h; now 95%.\nO: BP 111/72 mmHg, HR 100 bpm, RR 16 /min, SpO2 95% (RA), T 35.8°C (past 24 h: HR max 126 bpm, RR max 23 /min, SpO2 min 94%)\nA: Problem: Type 2 diabetes mellitus with ketoacidosis without coma (E11.10), hospital day 2. Vital signs improving compared with the previous day (tachypnea, low SpO2 improved, not yet sustained).\nP: Continue current medications: Enoxaparin, Insulin, Regular, Human, Normal Saline, Potassium Chloride. Diet changed to NPO (nothing by mouth). Discharge planning in progress (home)."
+    "text": "S: Hospital day 2. Tolerating initial therapy without adverse reaction.\nO: BP 93/71 mmHg, HR 113 bpm, RR 16 /min, SpO2 98% (RA), T 35.8°C (past 24 h: HR max 139 bpm, RR max 23 /min, SBP min 79 mmHg)\nA: Problem: Type 2 diabetes mellitus with ketoacidosis without coma (E11.10), hospital day 2. Vital signs improving compared with the previous day (tachypnea improved, not yet sustained). Abnormal vital signs still present but improving (tachycardia 139 → 113).\nP: Continue current medications: Enoxaparin, Insulin, Regular, Human, Normal Saline, Potassium Chloride. Diet changed to NPO (nothing by mouth). Discharge planning in progress (home)."
   }
 }

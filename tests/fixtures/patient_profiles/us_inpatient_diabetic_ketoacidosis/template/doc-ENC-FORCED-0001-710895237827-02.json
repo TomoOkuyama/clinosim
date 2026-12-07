@@ -41,10 +41,10 @@
     },
     "sections": {
       "assessment": "Problem: Type 2 diabetes mellitus with ketoacidosis without coma (E11.10), hospital day 1. Notable labs (past 24 h): glucose 622 mg/dL [critical], pH 7.04 [critical], lactate 4.9 mmol/L [H], BUN 36.7 mg/dL [H], Cl 107 mmol/L [H], HCO3 5.0 mmol/L [L], +3 other abnormal.",
-      "objective": "BP 97/62 mmHg, HR 126 bpm, RR 23 /min, SpO2 94% (RA), T 36.2°C (past 24 h: HR max 134 bpm)",
+      "objective": "BP 79/61 mmHg, HR 139 bpm, RR 23 /min, SpO2 97% (RA), T 36.2°C (past 24 h: HR max 147 bpm, SBP min 78 mmHg)",
       "plan": "Continue current medications: Insulin, Regular, Human, Normal Saline, Potassium Chloride. Procedures today: Central venous catheter insertion.",
-      "subjective": "Hospital day 1. SpO2 94% (desaturation trend)."
+      "subjective": "Hospital day 1. No new subjective complaints."
     },
-    "text": "S: Hospital day 1. SpO2 94% (desaturation trend).\nO: BP 97/62 mmHg, HR 126 bpm, RR 23 /min, SpO2 94% (RA), T 36.2°C (past 24 h: HR max 134 bpm)\nA: Problem: Type 2 diabetes mellitus with ketoacidosis without coma (E11.10), hospital day 1. Notable labs (past 24 h): glucose 622 mg/dL [critical], pH 7.04 [critical], lactate 4.9 mmol/L [H], BUN 36.7 mg/dL [H], Cl 107 mmol/L [H], HCO3 5.0 mmol/L [L], +3 other abnormal.\nP: Continue current medications: Insulin, Regular, Human, Normal Saline, Potassium Chloride. Procedures today: Central venous catheter insertion."
+    "text": "S: Hospital day 1. No new subjective complaints.\nO: BP 79/61 mmHg, HR 139 bpm, RR 23 /min, SpO2 97% (RA), T 36.2°C (past 24 h: HR max 147 bpm, SBP min 78 mmHg)\nA: Problem: Type 2 diabetes mellitus with ketoacidosis without coma (E11.10), hospital day 1. Notable labs (past 24 h): glucose 622 mg/dL [critical], pH 7.04 [critical], lactate 4.9 mmol/L [H], BUN 36.7 mg/dL [H], Cl 107 mmol/L [H], HCO3 5.0 mmol/L [L], +3 other abnormal.\nP: Continue current medications: Insulin, Regular, Human, Normal Saline, Potassium Chloride. Procedures today: Central venous catheter insertion."
   }
 }

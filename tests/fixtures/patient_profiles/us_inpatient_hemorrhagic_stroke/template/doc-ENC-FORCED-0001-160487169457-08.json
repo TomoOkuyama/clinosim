@@ -40,11 +40,11 @@
       }
     },
     "sections": {
-      "assessment": "Problem: Nontraumatic intracerebral hemorrhage, unspecified (I61.9), hospital day 7. Post-operative day 6 (Craniotomy for intracranial hematoma evacuation). Vital signs improving compared with the previous day (tachycardia, oxygen therapy resolved). Vital signs improving compared with the previous day (fever improved, not yet sustained). Notable labs (past 24 h): glucose 111 mg/dL [H] (prior 113).",
-      "objective": "BP 132/77 mmHg, HR 93 bpm, RR 19 /min, SpO2 98% (RA), T 36.3°C (past 24 h: SpO2 min 94%)",
-      "plan": "Continue current medications: Nicardipine. Diet: Soft diet. Discharge planning in progress (home).",
-      "subjective": "Hospital day 7. SpO2 fell to 94% in the past 24 h; now 98%."
+      "assessment": "Problem: Nontraumatic intracerebral hemorrhage, unspecified (I61.9), hospital day 7. Post-operative day 6 (Craniotomy for intracranial hematoma evacuation). Complications noted (hydrocephalus, onset hospital day 4); management ongoing. Vital signs improving compared with the previous day (fever resolved). Abnormal vital signs persisting (tachycardia); no improvement yet. Notable labs (past 24 h): glucose 113 mg/dL [H] (prior 114).",
+      "objective": "BP 112/81 mmHg, HR 109 bpm, RR 17 /min, SpO2 96% (RA), T 37.3°C (past 24 h: HR max 113 bpm)",
+      "plan": "Continue current medications: Nicardipine. Diet: Soft diet.",
+      "subjective": "Hospital day 7. Fever trending down (prev 38.2°C → today 37.3°C)."
     },
-    "text": "S: Hospital day 7. SpO2 fell to 94% in the past 24 h; now 98%.\nO: BP 132/77 mmHg, HR 93 bpm, RR 19 /min, SpO2 98% (RA), T 36.3°C (past 24 h: SpO2 min 94%)\nA: Problem: Nontraumatic intracerebral hemorrhage, unspecified (I61.9), hospital day 7. Post-operative day 6 (Craniotomy for intracranial hematoma evacuation). Vital signs improving compared with the previous day (tachycardia, oxygen therapy resolved). Vital signs improving compared with the previous day (fever improved, not yet sustained). Notable labs (past 24 h): glucose 111 mg/dL [H] (prior 113).\nP: Continue current medications: Nicardipine. Diet: Soft diet. Discharge planning in progress (home)."
+    "text": "S: Hospital day 7. Fever trending down (prev 38.2°C → today 37.3°C).\nO: BP 112/81 mmHg, HR 109 bpm, RR 17 /min, SpO2 96% (RA), T 37.3°C (past 24 h: HR max 113 bpm)\nA: Problem: Nontraumatic intracerebral hemorrhage, unspecified (I61.9), hospital day 7. Post-operative day 6 (Craniotomy for intracranial hematoma evacuation). Complications noted (hydrocephalus, onset hospital day 4); management ongoing. Vital signs improving compared with the previous day (fever resolved). Abnormal vital signs persisting (tachycardia); no improvement yet. Notable labs (past 24 h): glucose 113 mg/dL [H] (prior 114).\nP: Continue current medications: Nicardipine. Diet: Soft diet."
   }
 }

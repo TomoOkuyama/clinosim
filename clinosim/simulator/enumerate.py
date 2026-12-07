@@ -640,7 +640,7 @@ def run_enumeration(plan: EnumerationPlan) -> tuple[Any, EnumerationManifest]:
                 family_name=t("module_text.test_family", lang_for(case.country)),
                 given_name=t("module_text.test_given", lang_for(case.country), n=i + 1),
             )
-            patient = activate_patient(person, rng, _demo)
+            patient = activate_patient(person, rng, _demo, master_seed=sub_seed)
             visit_time = _dt(2024, 6, 15, int(rng.integers(8, 20)), int(rng.integers(0, 60)))
             config = SimulatorConfig(
                 random_seed=int(sub_seed),

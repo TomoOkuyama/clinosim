@@ -38,10 +38,10 @@
     },
     "sections": {
       "assessment": "[Mock LLM response #2 — assessment]",
-      "objective": "BP 124/78 mmHg, HR 93 回/分, RR 28 回/分, SpO2 91% (鼻カニューラ 3.5 L/分), T 36.8°C (直近24時間: SpO2 最低 81%)。一般状態: 意識清明、中等度の苦痛様。呼吸器: 喘鳴、呼吸音減弱、呼気延長、呼吸数増加、酸素投与下",
+      "objective": "BP 122/86 mmHg, HR 106 回/分, RR 28 回/分, SpO2 94% (鼻カニューラ 3.5 L/分), T 36.6°C (直近24時間: HR 最大 108 回/分、SpO2 最低 85%)。一般状態: 意識清明、中等度の苦痛様。循環器: 頻脈。呼吸器: 喘鳴、呼吸音減弱、呼気延長、呼吸数増加、酸素投与下",
       "plan": "[Mock LLM response #2 — plan]",
       "subjective": "[Mock LLM response #2 — subjective]"
     },
-    "text": "S（主観） [Mock LLM response #2 — subjective]\nO（客観） BP 124/78 mmHg, HR 93 回/分, RR 28 回/分, SpO2 91% (鼻カニューラ 3.5 L/分), T 36.8°C (直近24時間: SpO2 最低 81%)。一般状態: 意識清明、中等度の苦痛様。呼吸器: 喘鳴、呼吸音減弱、呼気延長、呼吸数増加、酸素投与下\nA（評価） [Mock LLM response #2 — assessment]\nP（計画） [Mock LLM response #2 — plan]"
+    "text": "S（主観） [Mock LLM response #2 — subjective]\nO（客観） BP 122/86 mmHg, HR 106 回/分, RR 28 回/分, SpO2 94% (鼻カニューラ 3.5 L/分), T 36.6°C (直近24時間: HR 最大 108 回/分、SpO2 最低 85%)。一般状態: 意識清明、中等度の苦痛様。循環器: 頻脈。呼吸器: 喘鳴、呼吸音減弱、呼気延長、呼吸数増加、酸素投与下\nA（評価） [Mock LLM response #2 — assessment]\nP（計画） [Mock LLM response #2 — plan]"
   }
 }

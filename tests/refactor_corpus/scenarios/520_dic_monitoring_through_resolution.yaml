@@ -11,6 +11,8 @@ disease: sepsis
 severity: severe
 archetype: smooth_recovery
 patient: {age: 70, sex: M}
+# The stay lasts through day 4 (force_alive_through_day): the panel is drawn from day 3.
+force_alive_through_day: 4
 force_complications: [{name: disseminated_intravascular_coagulation, day: 2}]
 expect:
   all: [complication.label.monitoring_order, clinical_course.complication.monitored]

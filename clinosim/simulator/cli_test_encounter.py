@@ -108,7 +108,7 @@ def _run_test_encounter_debug(args: Any) -> None:
             sex=sex,
             date_of_birth=date(2024 - age, 1, 1),
         )
-        patient = activate_patient(person, rng, _demo)
+        patient = activate_patient(person, rng, _demo, master_seed=args.seed)
 
         visit_time = datetime(
             TEST_ENCOUNTER_REFERENCE_YEAR,
@@ -189,7 +189,7 @@ def _run_test_encounter_generate(args: Any) -> None:
             sex=sex,
             date_of_birth=date(2024 - age, 1, 1),
         )
-        patient = activate_patient(person, rng, _demo)
+        patient = activate_patient(person, rng, _demo, master_seed=args.seed)
 
         visit_time = datetime(
             TEST_ENCOUNTER_REFERENCE_YEAR,
