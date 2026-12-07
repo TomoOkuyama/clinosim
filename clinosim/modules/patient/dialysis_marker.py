@@ -13,6 +13,7 @@ and read by the dialysis visits and the hemodialysis dose rows.
 from __future__ import annotations
 
 from collections.abc import Iterable
+from datetime import date
 from types import SimpleNamespace
 from typing import Any
 
@@ -67,11 +68,35 @@ def mark_from_stage_history(person: Any, year: int, country: str) -> bool:
     return mark_maintenance_dialysis(person, [SimpleNamespace(code=_CKD_BASE, stage=stage)], country)
 
 
-def dialysis_status_conditions(conditions: Iterable[Any], on_dialysis: bool) -> list[ChronicCondition]:
+def dialysis_onset(person: Any, ckd_onset: date | None) -> date | None:
+    """When the dialysis dependence began (Issue #4648): the first day of the
+    year of the first longitudinal snapshot at stage G5 when an earlier snapshot
+    held a lower CKD stage (the stage ladder moves at the year boundary), never
+    before the CKD problem's own onset; otherwise the CKD onset, since the person
+    was already at G5 when the history begins. Draws no randomness."""
+    history = list(getattr(person, "longitudinal_history", None) or [])
+    for i, snap in enumerate(history):
+        if (snap.chronic_stages or {}).get(_CKD_BASE) != _G5_STAGE:
+            continue
+        earlier = [(s.chronic_stages or {}).get(_CKD_BASE) for s in history[:i]]
+        if any(stage and stage != _G5_STAGE for stage in earlier):
+            progressed = date(snap.year, 1, 1)
+            return max(progressed, ckd_onset) if ckd_onset else progressed
+        break
+    return ckd_onset
+
+
+def dialysis_status_conditions(
+    conditions: Iterable[Any], on_dialysis: bool, person: Any = None
+) -> list[ChronicCondition]:
     """The ``Z99.2`` problem a patient on maintenance dialysis carries beside
-    the CKD problem, dated like it (empty when not on dialysis)."""
+    the CKD problem (empty when not on dialysis), dated from when the dialysis
+    dependence began (:func:`dialysis_onset`; the CKD onset when ``person`` is
+    not given)."""
     if not on_dialysis:
         return []
     ckd = next((c for c in conditions if str(getattr(c, "code", "") or "").split(".")[0] == _CKD_BASE), None)
     onset = getattr(ckd, "onset_date", None)
+    if person is not None:
+        onset = dialysis_onset(person, onset)
     return [ChronicCondition(code=DIALYSIS_STATUS_CODE, system="icd-10-cm", onset_date=onset, severity="")]

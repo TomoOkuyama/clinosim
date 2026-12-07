@@ -25,6 +25,9 @@ from clinosim.modules.diagnosis.nonspecific_codes import is_visit_reason_zcode
 from clinosim.modules.disease.protocol import working_diagnosis_code
 from clinosim.modules.output.fhir_r4.conditions.primary_ref import (
     CONDITION_KEY_SYSTEM,
+    DIALYSIS_CKD_CODE,
+    DIALYSIS_CKD_SOURCE_CODE,
+    DIALYSIS_STATUS_CODE,
     chronic_condition_id,
     chronic_condition_key,
     chronic_condition_ranks,
@@ -181,13 +184,6 @@ def _bodysite_for(code: str, country: str) -> dict | None:
 _FALLBACK_RECORDER_ID = "DR-IM-001"
 
 
-# Issue #4644: the CKD problem of a patient on maintenance dialysis is coded as
-# ICD-10-CM end stage renal disease (JP maps it to the WHO CKD stage 5 code).
-DIALYSIS_CKD_SOURCE_CODE = "N18"
-DIALYSIS_CKD_CODE = "N18.6"
-DIALYSIS_STATUS_CODE = "Z99.2"
-
-
 @dataclass(frozen=True)
 class _ConditionContext:
     """What every Condition of one CIF record shares."""
@@ -204,9 +200,6 @@ class _ConditionContext:
     # "" (Issue #3694) and per chronic condition code (Issue #3826); empty when
     # the caller did not compute it (single-record callers).
     first_seen: Mapping[str, str] = field(default_factory=dict)
-    # The patient is on maintenance dialysis (Issue #4644): the CKD problem
-    # ``N18`` is emitted as ``N18.6`` (end stage renal disease; JP: ``N18.5``).
-    on_dialysis: bool = False
 
     @property
     def country_code(self) -> str:
@@ -259,8 +252,6 @@ class _ConditionContext:
         return bool(self.is_inpatient and self.discharge_dt and not self.deceased)
 
     def mapped(self, code: str) -> str:
-        if self.on_dialysis and code == DIALYSIS_CKD_SOURCE_CODE:
-            code = DIALYSIS_CKD_CODE
         return map_diagnosis_code(code, self.country, sex=self.patient_sex)
 
 
@@ -388,6 +379,29 @@ def _chronic_fields(chronic: Any) -> tuple[str, str, str, str]:
     )
 
 
+def _end_stage_problem_list(chronic_list: list) -> list:
+    """The record's problem list with the CKD problem as the end-stage problem
+    from the record that lists ``Z99.2`` on (Issues #4644, #4648): the ``N18``
+    entry becomes ``N18.6`` (JP folds it to ``N18.5`` on emit), a Condition of
+    its own that begins when the dialysis dependence does (the onset of the
+    ``Z99.2`` entry). A record before it keeps the staged ``N18`` problem."""
+    fields = [_chronic_fields(c) for c in chronic_list]
+    dialysis = next((f for f in fields if f[0] == DIALYSIS_STATUS_CODE), None)
+    if dialysis is None:
+        return chronic_list
+    out: list = []
+    for chronic, (code, onset, severity, stage) in zip(chronic_list, fields, strict=True):
+        if code == DIALYSIS_CKD_SOURCE_CODE:
+            chronic = {
+                "code": DIALYSIS_CKD_CODE,
+                "onset_date": dialysis[1] or onset,
+                "severity": severity,
+                "stage": stage,
+            }
+        out.append(chronic)
+    return out
+
+
 def _build_conditions(
     record: dict, patient_id: str, country: str, first_seen: Mapping[str, str] | None = None
 ) -> list[dict]:
@@ -413,14 +427,9 @@ def _build_conditions(
         patient_sex=str(record.get("patient", {}).get("sex", "") or ""),
         has_labs=_record_has_lab_results(record),
         first_seen=first_seen or {},
-        # The problem is one Condition across the patient's records (its id
-        # follows the code ``N18``), so a patient on dialysis in any record has
-        # it coded end stage renal disease in all of them.
-        on_dialysis=bool(record.get("patient", {}).get("maintenance_dialysis", False))
-        or bool((first_seen or {}).get(DIALYSIS_STATUS_CODE)),
     )
     dx = record.get("clinical_diagnosis", {})
-    chronic_list = record.get("patient", {}).get("chronic_conditions", [])
+    chronic_list = _end_stage_problem_list(record.get("patient", {}).get("chronic_conditions", []))
     seen_codes: set[str] = set()
 
     conditions: list[dict] = []
@@ -708,6 +717,10 @@ def _chronic_conditions(ctx: _ConditionContext, chronic_list: list, seen_codes: 
         if not code or i in redundant:
             continue
         superseded = bool(superseded_from) and code.startswith(E11_UNCOMPLICATED_CODE)
+        # The staged CKD problem is superseded by the end-stage problem from the
+        # patient's first record that carries it (Issue #4648).
+        ckd_superseded_from = ctx.first_seen.get(DIALYSIS_CKD_CODE, "") if code == DIALYSIS_CKD_SOURCE_CODE else ""
+        superseded = superseded or bool(ckd_superseded_from)
         mapped_code = ctx.mapped(code)
         if (mapped_code or code) in seen_codes:
             continue
@@ -732,7 +745,7 @@ def _chronic_conditions(ctx: _ConditionContext, chronic_list: list, seen_codes: 
         if onset:
             cond["onsetDateTime"] = to_fhir_date(onset)
         if superseded:
-            cond["abatementDateTime"] = to_fhir_datetime(superseded_from)
+            cond["abatementDateTime"] = to_fhir_datetime(ckd_superseded_from or superseded_from)
         # CY8-21: a patient with no encounter in the record falls back to the
         # hospital's primary-care physician as recorder / asserter.
         _set_recorder(cond, ctx.encounter.get("attending_physician_id", "") or _FALLBACK_RECORDER_ID)

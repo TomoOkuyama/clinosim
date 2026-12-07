@@ -86,18 +86,3 @@ def test_fhir_conditions_of_a_dialysis_patient(country: str, ckd_code: str) -> N
     del record["patient"]["chronic_conditions"][1]
     codes = [c["code"]["coding"][0]["code"] for c in _build_conditions(record, "P-1", country)]
     assert codes == ["N18.9"]
-
-
-def test_earlier_records_of_a_dialysis_patient_code_the_same_problem() -> None:
-    """The CKD problem is one Condition across the patient's records: a record
-    written before the marker is set codes it N18.6 once a later record carries Z99.2."""
-    from clinosim.modules.output.fhir_r4.conditions.conditions import _build_conditions
-
-    record = {
-        "patient": {"sex": "M", "chronic_conditions": [_chronic_dict("N18")]},
-        "encounters": [],
-    }
-    codes = [
-        c["code"]["coding"][0]["code"] for c in _build_conditions(record, "P-1", "US", {"Z99.2": "2024-01-23T10:17:00"})
-    ]
-    assert codes == ["N18.6"]

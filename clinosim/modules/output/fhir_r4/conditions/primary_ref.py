@@ -105,6 +105,24 @@ def chronic_condition_key(patient_id: str, code: str, rank: int = 0) -> str:
     return f"{key}-n{rank}" if rank else key
 
 
+# Issue #4644 / #4648: a record that lists ``Z99.2`` (dependence on renal dialysis)
+# states the CKD problem ``N18`` as ``N18.6`` (end stage renal disease; JP folds it
+# to ``N18.5``). The end-stage problem is its own Condition (its id follows the
+# code ``N18.6``) with its own onset, so a record before the dialysis began keeps
+# the staged ``N18`` Condition and only the records from then on reference the new one.
+DIALYSIS_STATUS_CODE = "Z99.2"
+DIALYSIS_CKD_SOURCE_CODE = "N18"
+DIALYSIS_CKD_CODE = "N18.6"
+
+
+def end_stage_aware_codes(codes: list[str]) -> list[str]:
+    """The chronic-condition codes of one record as the Conditions are keyed: the
+    ``N18`` entry of a record that lists ``Z99.2`` is ``N18.6``."""
+    if DIALYSIS_STATUS_CODE not in codes:
+        return list(codes)
+    return [DIALYSIS_CKD_CODE if c == DIALYSIS_CKD_SOURCE_CODE else c for c in codes]
+
+
 def chronic_condition_ranks(codes: list[str]) -> list[int]:
     """Rank of each chronic-condition code among the entries of the same code."""
     seen: dict[str, int] = {}
@@ -146,6 +164,7 @@ def chronic_condition_ids(patient_id: str, codes: list[str]) -> list[str]:
     its code and its rank among the same code, so it survives another entry being
     added or removed (Issue #4392).
     """
+    codes = end_stage_aware_codes(codes)
     return [chronic_condition_id(patient_id, c, r) for c, r in zip(codes, chronic_condition_ranks(codes))]
 
 

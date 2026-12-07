@@ -1167,7 +1167,7 @@ def activate_patient(
         health_literacy=round(
             float(rng.normal(HEALTH_LITERACY_MEAN, HEALTH_LITERACY_SD)), HEALTH_LITERACY_ROUND_DIGITS
         ),
-        chronic_conditions=conditions + dialysis_status_conditions(conditions, on_dialysis),
+        chronic_conditions=conditions + dialysis_status_conditions(conditions, on_dialysis, person),
         maintenance_dialysis=on_dialysis,
         allergies=allergies,
         current_medications=current_meds,
