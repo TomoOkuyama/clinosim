@@ -22,13 +22,8 @@ scheduled_by_id:
 
 unreachable:
   cardiac_rehabilitation: authored ahead of a scheduler; no calendar event or dispatch names it
-  lab_result_consultation: authored ahead of a scheduler; no calendar event or dispatch names it
-  mental_health_followup: authored ahead of a scheduler; no calendar event or dispatch names it
-  new_patient_referral: authored ahead of a scheduler; no calendar event or dispatch names it
   orthopedic_injection: authored ahead of a scheduler; no calendar event or dispatch names it
   preoperative_assessment: authored ahead of a scheduler; no calendar event or dispatch names it
-  prescription_renewal: authored ahead of a scheduler; no calendar event or dispatch names it
   rehabilitation_outpatient: authored ahead of a scheduler; no calendar event or dispatch names it
   smoking_cessation: authored ahead of a scheduler; no calendar event or dispatch names it
-  upper_endoscopy_diagnostic: authored ahead of a scheduler; no calendar event or dispatch names it
   wound_care_followup: authored ahead of a scheduler; no calendar event or dispatch names it

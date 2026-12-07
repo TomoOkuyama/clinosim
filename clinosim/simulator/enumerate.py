@@ -183,7 +183,7 @@ def _validate_encounter_yaml_enumerable(condition_id: str, data: dict, path: Pat
     """Enumerable validation for encounter YAMLs.
 
     Unlike diseases, encounters legitimately can lack a severity axis — e.g.
-    scheduled outpatient visits (dialysis_session, mental_health_followup,
+    scheduled outpatient visits (dialysis_session,
     rehabilitation_outpatient, smoking_cessation) where "mild vs severe"
     does not apply. For those the enumeration produces a single case with
     `severity="routine"` and no silent coverage reduction occurs (still one

@@ -4,7 +4,7 @@
 
 Owns two related concerns for inpatient / ED / outpatient encounters:
 
-1. The **encounter-condition protocol registry** — 52 YAMLs under
+1. The **encounter-condition protocol registry** — 47 YAMLs under
    [`reference_data/`](reference_data/) covering short outpatient and
    ED conditions (asthma attack, migraine, minor laceration,
    screening visits, allergic reaction, syncope, viral gastroenteritis,
@@ -45,7 +45,7 @@ Owns two related concerns for inpatient / ED / outpatient encounters:
 
 ### Longitudinal service-line encounter shapes (v0.5 → v0.6.0)
 
-The 52 YAML protocols above cover ED / outpatient chief-complaint
+The 47 YAML protocols above cover ED / outpatient chief-complaint
 episodes. The two longitudinal service lines below emit inpatient /
 outpatient encounter shapes that are NOT tied to a `reference_data/`
 protocol — the shape lives directly in
@@ -189,7 +189,7 @@ from clinosim.modules.encounter.timing import (
 ## Constants and configuration
 
 - **Encounter-condition YAML registry**: [`reference_data/`](reference_data/)
-  — 52 files (one per condition id; filename = condition_id +
+  — 47 files (one per condition id; filename = condition_id +
   `.yaml`). Covers outpatient chronic follow-up, ED short-stay,
   screening (mammography / colonoscopy / diabetic retinopathy /
   annual health screening), rehab, dialysis, cardiac rehab,
@@ -259,7 +259,7 @@ clinosim/modules/encounter/
   timing.py                       EncounterWindow + place_in_window — a timed item placed in its encounter window (Issue #4202)
   discharge_outcome.py            discharge_outcome — the DPC discharge outcome of a finished stay (rules of locale/shared/discharge_outcomes.yaml, Issue #3150)
   reference_data/
-    <condition_id>.yaml           52 files (one per outpatient / ED / screening condition)
+    <condition_id>.yaml           47 files (one per outpatient / ED / screening condition)
     rules/temporal_allowances.yaml  item classes that may follow the end of their encounter
   SPEC.md                         extended design reference (not runtime)
 ```
@@ -292,7 +292,7 @@ pytest tests/unit -k encounter -q
 Individual files:
 
 - [`tests/unit/modules/encounter/test_encounter_protocol_validation.py`](../../../tests/unit/modules/encounter/test_encounter_protocol_validation.py)
-  — Pydantic schema validation across all 52 YAMLs (required fields, unknown keys rejected).
+  — Pydantic schema validation across all 47 YAMLs (required fields, unknown keys rejected).
 - [`tests/unit/simulator/test_encounter_archetype_severity.py`](../../../tests/unit/simulator/test_encounter_archetype_severity.py)
   — archetype × severity coverage.
 - [`tests/unit/modules/encounter/test_encounter_features.py`](../../../tests/unit/modules/encounter/test_encounter_features.py)
