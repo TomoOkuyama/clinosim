@@ -1335,23 +1335,23 @@ def _followup_procedures(
             # code system only; a JP procedure with no K-code stays uncoded
             # (SNOMED CT + code.text in FHIR), never CPT.
             _proc_start = visit_date + timedelta(minutes=OUTPATIENT_LAB_ORDER_OFFSET_MIN)
-            procedures_list.append(
-                ProcedureRecord(
-                    procedure_id=f"PROC-{encounter.encounter_id}-{_snomed}",
-                    patient_id=patient.patient_id,
-                    encounter_id=encounter.encounter_id,
-                    procedure_type=localized(_proc.get("name") or {}, "en"),
-                    procedure_code=country_procedure_code(country, {"k-codes": _code_jp, "cpt": _code_us}),
-                    procedure_code_jp=_code_jp,
-                    procedure_code_us=_code_us,
-                    start_datetime=_proc_start,
-                    end_datetime=_proc_start
-                    + timedelta(minutes=int(_proc.get("duration_minutes") or OUTPATIENT_PROCEDURE_DEFAULT_MIN)),
-                    primary_surgeon_id=encounter.attending_physician_id,
-                    anesthesia_type=str(_proc.get("anesthesia") or ""),
-                    indication_code=_indication_code(patient, _owner) if _on_followup else "",
-                )
+            _record = ProcedureRecord(
+                procedure_id=f"PROC-{encounter.encounter_id}-{_snomed}",
+                patient_id=patient.patient_id,
+                encounter_id=encounter.encounter_id,
+                procedure_type=localized(_proc.get("name") or {}, "en"),
+                procedure_code=country_procedure_code(country, {"k-codes": _code_jp, "cpt": _code_us}),
+                procedure_code_jp=_code_jp,
+                procedure_code_us=_code_us,
+                start_datetime=_proc_start,
+                end_datetime=_proc_start
+                + timedelta(minutes=int(_proc.get("duration_minutes") or OUTPATIENT_PROCEDURE_DEFAULT_MIN)),
+                primary_surgeon_id=encounter.attending_physician_id,
+                anesthesia_type=str(_proc.get("anesthesia") or ""),
+                indication_code=_indication_code(patient, _owner) if _on_followup else "",
             )
+            _record.sync_duration()  # Issue #4622: the length of the period, not the 90-minute default
+            procedures_list.append(_record)
             if _frequency == "baseline_only":
                 _baseline_set.add(_snomed)
             elif _frequency == "annual":
