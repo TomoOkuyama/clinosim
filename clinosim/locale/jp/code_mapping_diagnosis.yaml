@@ -27,6 +27,7 @@ E78: "E78.5"      # Hyperlipidaemia, unspecified.
 J44: "J44.9"      # COPD, unspecified.
 N18: "N18.9"      # Chronic kidney disease, unspecified (fallback; stage-specific
                   # subtypes N18.1-N18.5 remain preferred where staging is known).
+N18.6: "N18.5"    # End stage renal disease (ICD-10-CM) → CKD stage 5 (WHO 2019 / MHLW 2013 have no N18.6; Issue #4644).
 I50: "I50.9"      # Heart failure, unspecified.
 I48: "I48.9"      # Atrial fibrillation/flutter, unspecified.
 I25: "I25.9"      # Chronic ischaemic heart disease, unspecified.

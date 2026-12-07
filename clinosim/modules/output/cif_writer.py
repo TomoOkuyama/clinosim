@@ -146,6 +146,9 @@ def cif_record_dict(record: Any) -> dict[str, Any]:
     (record_dict.get("patient") or {}).pop("chronic_onset", None)
     if not (record_dict.get("patient") or {}).get("held_medications"):
         (record_dict.get("patient") or {}).pop("held_medications", None)
+    # Issue #4644: likewise the maintenance-dialysis marker, only when set.
+    if not (record_dict.get("patient") or {}).get("maintenance_dialysis"):
+        (record_dict.get("patient") or {}).pop("maintenance_dialysis", None)
     for procedure in record_dict.get("procedures") or []:
         if not procedure.get("outcome_pending"):
             procedure.pop("outcome_pending", None)

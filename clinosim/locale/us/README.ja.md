@@ -45,6 +45,7 @@ US ファイルを明示的に追加する。
 |---|---|
 | `code_mapping_drug.yaml` | JP の薬剤コードは locale マッピングではなく、薬剤 identity カタログ `clinosim/codes/data/drugs.yaml` の YJ 製品コードで、`clinosim.codes.drugs.jp_drug_code` が投与経路で選ぶ (Issue #2347)。`load_code_mapping("drug", "US")` は本ファイルとカタログを union する。 |
 | `ckd_under60_prevalence.yaml` | 60 歳未満の US CKD (N18) 有病率バンド (USRDS / NHANES)。`load_ckd_under60_prevalence` が読み、`clinosim/modules/population/` の RNG 中立な 60 歳未満 CKD 付与に使う。ファイルの無い国ではローダーが空のバンドリストを返すため、JP コホートには 60 歳未満 CKD の上乗せは無い。 |
+| `maintenance_dialysis_share.yaml` | CKD ステージ G5 患者のうち維持透析中の割合 (USRDS 2018 ADR の透析有病数と NHANES の G5 から)。`load_maintenance_dialysis_share` が読み、人ごとの透析マーカー (`modules/patient/dialysis_marker.py`、Issue #4644) に使う。 |
 
 ## 新規ファイルの追加
 

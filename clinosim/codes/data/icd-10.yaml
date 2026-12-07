@@ -1344,6 +1344,9 @@ codes:
   N18.9:
     en: "Chronic kidney disease, unspecified"
     ja: "慢性腎臓病，詳細不明"
+  N18.5:
+    en: "Chronic kidney disease, stage 5"
+    ja: "慢性腎臓病，ステージ５"
   U07.1:
     en: COVID-19, virus identified
     ja: "コロナウイルス感染症2019，ウイルスが同定されたもの"

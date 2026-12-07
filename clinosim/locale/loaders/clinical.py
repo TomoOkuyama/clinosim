@@ -378,3 +378,22 @@ def load_ckd_under60_prevalence(country: str) -> list[dict[str, Any]]:
     """Age bands for RNG-neutral N18 assignment below 60 (empty when absent)."""
     data = _load_yaml(_country_dir(country) / "ckd_under60_prevalence.yaml", fallback={})
     return list((data or {}).get("bands") or [])
+
+
+class _MaintenanceDialysisShare(BaseModel):
+    """``maintenance_dialysis_share.yaml``: the share of CKD stage G5 patients
+    on maintenance dialysis (Issue #4644)."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    share: float
+
+
+@lru_cache(maxsize=4)
+def load_maintenance_dialysis_share(country: str) -> float:
+    """Share of CKD stage G5 patients on maintenance dialysis in ``country``
+    (``0.0`` for a country without the file: no patient is marked)."""
+    data = _load_yaml(_country_dir(country) / "maintenance_dialysis_share.yaml", fallback={})
+    if not data:
+        return 0.0
+    return _MaintenanceDialysisShare.model_validate(data).share

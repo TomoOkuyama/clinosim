@@ -737,6 +737,9 @@ def activate_patient(
 
     # Chronic conditions (expand from ICD codes)
     conditions = _derive_chronic_conditions(person, rng, as_of_year=as_of_year)
+    from clinosim.modules.patient.dialysis_marker import dialysis_status_conditions, mark_maintenance_dialysis
+
+    on_dialysis = mark_maintenance_dialysis(person, conditions, country)  # Issue #4644, no RNG
 
     # Allergies — allergy_enricher (POST_POPULATION, order=10) populates person.allergies
     # before activate_patient is called in production (engine.py run_stage then _activate_cached).
@@ -1114,7 +1117,8 @@ def activate_patient(
         health_literacy=round(
             float(rng.normal(HEALTH_LITERACY_MEAN, HEALTH_LITERACY_SD)), HEALTH_LITERACY_ROUND_DIGITS
         ),
-        chronic_conditions=conditions,
+        chronic_conditions=conditions + dialysis_status_conditions(conditions, on_dialysis),
+        maintenance_dialysis=on_dialysis,
         allergies=allergies,
         current_medications=current_meds,
         # Issue #433 C1: immutable snapshot for renal-hold restart logic.

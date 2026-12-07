@@ -49,7 +49,8 @@ def test_baseline_onset_precedes_window_start(seed: int) -> None:
     person = _person(f"P-{seed:03d}", BASELINE)
     advance_population(PopulationRegistry(persons={person.person_id: person}), 2021, "US", window=WINDOW)
     onsets = _onsets(person, 2021, {}, seed)
-    assert set(onsets) == set(BASELINE)
+    # A CKD stage G5 person selected for maintenance dialysis also lists Z99.2 (Issue #4644).
+    assert set(onsets) - {"Z99.2"} == set(BASELINE)
     for code, onset in onsets.items():
         assert onset < WINDOW[0], f"{code} onset {onset} is inside the window"
 

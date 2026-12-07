@@ -98,6 +98,9 @@ class PersonRecord:
     # drawn conditional on it.
     marital_status: str = ""
     chronic_conditions: list[str] = field(default_factory=list)
+    # Issue #4644: on maintenance dialysis (a CKD stage G5 person selected by the
+    # country's sourced share, ``patient.dialysis_marker``); sticky once set.
+    maintenance_dialysis: bool = False
     # Issue #2867: when each chronic code is first on the problem list.
     # ``chronic_tracked_from`` is the first simulated year the yearly aging
     # pass saw this person (``None`` outside a simulation run);

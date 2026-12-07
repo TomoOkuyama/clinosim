@@ -1,0 +1,19 @@
+# Share of CKD stage G5 patients who are on maintenance dialysis, Japan.
+#
+# Source: Japanese Society for Dialysis Therapy (JSDT), working group on the
+# estimate of the number of end-stage kidney disease patients, "わが国の
+# end-stage kidney disease (ESKD) の現況", 日本腎臓学会誌 2013;55(1):6-15
+# (https://www.jsn.or.jp/journal/document/55_1/006-015.pdf), read in full text:
+#   Dialysis patients at the end of 2009 - hemodialysis 280,803 (Fig. 6) plus
+#     peritoneal dialysis 9,858 (Fig. 8) = 290,661 (the JSDT statistical survey
+#     of chronic dialysis, 日本透析医学会 わが国の慢性透析療法の現況).
+#   CKD stage G5 not on dialysis in 2009 - "2009 年に存在したわが国の CKD
+#     ステージ G5 患者数は 67,000 例程度と推測できる" (estimated by the working
+#     group from the 36,907 dialysis starts for chronic renal failure and the
+#     Miyagi Gonryo CKD cohort, in which 52.1% of stage G5 patients began dialysis
+#     within a year; Fig. 15 "保存期腎不全 CKD ステージ G5 67,000 人").
+#   Share = 290,661 / (290,661 + 67,000) = 0.813, kept as 0.81.
+# Both counts are of 2009, the year the working group estimated, so the ratio
+# is internally consistent; no later non-dialysis G5 count is published by the
+# survey, so the 2009 pair is the latest usable one.
+share: 0.81

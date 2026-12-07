@@ -181,6 +181,13 @@ def _bodysite_for(code: str, country: str) -> dict | None:
 _FALLBACK_RECORDER_ID = "DR-IM-001"
 
 
+# Issue #4644: the CKD problem of a patient on maintenance dialysis is coded as
+# ICD-10-CM end stage renal disease (JP maps it to the WHO CKD stage 5 code).
+DIALYSIS_CKD_SOURCE_CODE = "N18"
+DIALYSIS_CKD_CODE = "N18.6"
+DIALYSIS_STATUS_CODE = "Z99.2"
+
+
 @dataclass(frozen=True)
 class _ConditionContext:
     """What every Condition of one CIF record shares."""
@@ -197,6 +204,9 @@ class _ConditionContext:
     # "" (Issue #3694) and per chronic condition code (Issue #3826); empty when
     # the caller did not compute it (single-record callers).
     first_seen: Mapping[str, str] = field(default_factory=dict)
+    # The patient is on maintenance dialysis (Issue #4644): the CKD problem
+    # ``N18`` is emitted as ``N18.6`` (end stage renal disease; JP: ``N18.5``).
+    on_dialysis: bool = False
 
     @property
     def country_code(self) -> str:
@@ -249,6 +259,8 @@ class _ConditionContext:
         return bool(self.is_inpatient and self.discharge_dt and not self.deceased)
 
     def mapped(self, code: str) -> str:
+        if self.on_dialysis and code == DIALYSIS_CKD_SOURCE_CODE:
+            code = DIALYSIS_CKD_CODE
         return map_diagnosis_code(code, self.country, sex=self.patient_sex)
 
 
@@ -401,6 +413,11 @@ def _build_conditions(
         patient_sex=str(record.get("patient", {}).get("sex", "") or ""),
         has_labs=_record_has_lab_results(record),
         first_seen=first_seen or {},
+        # The problem is one Condition across the patient's records (its id
+        # follows the code ``N18``), so a patient on dialysis in any record has
+        # it coded end stage renal disease in all of them.
+        on_dialysis=bool(record.get("patient", {}).get("maintenance_dialysis", False))
+        or bool((first_seen or {}).get(DIALYSIS_STATUS_CODE)),
     )
     dx = record.get("clinical_diagnosis", {})
     chronic_list = record.get("patient", {}).get("chronic_conditions", [])
