@@ -428,6 +428,7 @@ def test_the_prophylaxis_runs_until_the_therapeutic_anticoagulant_starts() -> No
     (prophylaxis,) = build_dvt_prophylaxis_orders(record=_record([treat]), country="us")
     assert prophylaxis.ordered_datetime < ONSET_ORDER and prophylaxis.end_datetime == ONSET_ORDER
     assert prophylaxis.stop_reason == "therapeutic_anticoagulation"  # Issue #4353
+    assert treat.prior_order_id == prophylaxis.order_id  # Issue #4614: the therapeutic order names what it replaces
     # a therapeutic anticoagulant that is not a complication's still skips it, as before
     home = Order(
         order_id="ORD-E1-HM-01",

@@ -597,4 +597,15 @@ def build_dvt_prophylaxis_orders(
     if therapeutic_start is not None and orders:
         stop_order(orders[-1], stop_reason=STOP_REASON_THERAPEUTIC_ANTICOAGULATION)
         orders[-1].end_datetime = therapeutic_start
+        # Issue #4614: the therapeutic order that starts it replaces the prophylaxis and names it, unless it
+        # already names an order of its own (a rate change of the running drug keeps its same-drug link).
+        starts = sorted(
+            (o for o in _started_for_complication(stay_orders) if o.ordered_datetime == therapeutic_start),
+            key=lambda o: (bool(getattr(o, "prior_order_id", "")), str(o.order_id)),
+        )
+        linkable = [o for o in starts if not getattr(o, "prior_order_id", "")]
+        count("prophylaxis.therapeutic_anticoagulation.successor_linked", when=bool(linkable))
+        count("prophylaxis.therapeutic_anticoagulation.successor_already_linked", when=bool(starts) and not linkable)
+        if linkable:
+            linkable[0].prior_order_id = orders[-1].order_id
     return orders

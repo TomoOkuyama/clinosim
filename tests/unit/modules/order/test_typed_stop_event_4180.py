@@ -93,6 +93,8 @@ def test_the_reasons_are_the_four_keys_of_the_design() -> None:
             "admission_hold",
             # Issue #4353: the reasons of a stop without a marker.
             "superseded",
+            # Issue #4614: replaced together with another order that the later order names.
+            "superseded_with_another",
             "oral_intake_resumed",
             "maintenance_fluid_day_limit",
             "subcutaneous_insulin_transition",
@@ -102,6 +104,8 @@ def test_the_reasons_are_the_four_keys_of_the_design() -> None:
             "therapeutic_anticoagulation",
             # Issue #4422: a creatinine of the stay puts a running oral drug outside its label.
             "renal_withhold",
+            # Issue #4614: ketoacidosis infusions that end with nothing replacing them.
+            "ketoacidosis_resolved",
         }
     )
 

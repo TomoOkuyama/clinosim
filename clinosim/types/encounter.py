@@ -282,7 +282,10 @@ class Order:
     duration_days: int | None = None
     reason_condition: str = ""  # ICD code or condition reference
     # Issue #2615: the order this one replaces (same drug, new dose or
-    # frequency); emitted as MedicationRequest.priorPrescription.
+    # frequency); emitted as MedicationRequest.priorPrescription. Issue #4614:
+    # the one "this order replaces that order" link, whatever the drug (a class
+    # switch, the subcutaneous insulin after the infusion, the therapeutic
+    # anticoagulant after the prophylaxis).
     prior_order_id: str = ""
     # Issue #2611: a one-time dose (e.g. a 30 mL/kg fluid bolus) — given once
     # on the day it is ordered, not on every day of the stay.

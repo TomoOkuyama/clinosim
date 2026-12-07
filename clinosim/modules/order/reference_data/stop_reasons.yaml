@@ -1,0 +1,52 @@
+# The class of every stop reason of a medication order (Issue #4614).
+#
+# Read by clinosim/modules/order/stop_marker.py, which builds STOP_REASONS from
+# these keys and fails at import when a key has no class here or a class names
+# a key the code does not define. Not a clinical value: it states what each
+# reason means for the record, so no source applies.
+#
+#   - replaced. Another order takes the stopped order's place. That order names
+#     it in `prior_order_id` (exported as MedicationRequest.priorPrescription),
+#     whatever the drug: a new dose of the same drug, a drug that replaces it,
+#     the subcutaneous insulin that follows the infusion, the therapeutic
+#     anticoagulant that follows the prophylaxis. The record invariant
+#     `medication.replaced_stop_named_by_successor` holds each stopped order of
+#     this class to exactly one such successor.
+#   - ended. The treatment ends and nothing takes its place, or the order has a
+#     stop marker that names it (`stops_order_id`) and the stop is not a hand-over
+#     to one other order. The order records the reason only (statusReason /
+#     note); it has no successor link.
+#
+# Three reasons are `ended` although a new order follows. `superseded_with_another`
+# is an order that a later order replaced together with another order: the later
+# order has one `prior_order_id` and names the other. `archetype_switch` is a
+# course entry's stop: its marker names the stopped order, and the entries the
+# course starts at the same time are separate orders of the course (one start
+# can follow several stops, and a stop can follow no start). `de_escalation` is an
+# empirical antibiotic narrowed to the culture: several empirical orders are
+# narrowed to one order, or the target is already running and nothing new is
+# placed, so there is no one-to-one hand-over.
+
+metadata:
+  kind: reference
+  name: stop_reasons
+  source: clinosim
+
+classes:
+  archetype_switch: ended
+  antithrombotic_plan: ended
+  complication_hold: ended
+  complication_stop: ended
+  interaction_yield: ended
+  admission_hold: ended
+  superseded: replaced
+  superseded_with_another: ended
+  oral_intake_resumed: ended
+  maintenance_fluid_day_limit: ended
+  subcutaneous_insulin_transition: replaced
+  ketoacidosis_resolved: ended
+  hemodynamics_stable: ended
+  de_escalation: ended
+  renal_dose_change: replaced
+  therapeutic_anticoagulation: replaced
+  renal_withhold: ended

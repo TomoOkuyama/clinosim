@@ -24,6 +24,11 @@ stops) and ``Order.stop_reason`` (a key of :data:`STOP_REASONS`). Both are
 required keyword arguments and an unknown reason raises, so no marker is written
 without them.
 
+Every key of :data:`STOP_REASONS` has a class in ``reference_data/stop_reasons.yaml``
+(Issue #4614): ``replaced`` (another order takes the stopped order's place and names it
+in ``Order.prior_order_id``) or ``ended``; the module fails at import when a reason has
+no class.
+
 The helpers draw nothing and change no order, except :func:`stop_order`, which
 stops the order it is given and records why (Issue #4353).
 """
@@ -31,8 +36,12 @@ stops the order it is given and records why (Issue #4353).
 from __future__ import annotations
 
 from datetime import datetime
-from typing import Any
+from pathlib import Path
+from typing import Any, Literal
 
+from pydantic import BaseModel, ConfigDict
+
+from clinosim.datafiles import load_data_yaml
 from clinosim.fired_counters import count
 from clinosim.modules._shared import COMPLICATION_HOLD_ORDER_ID_MARKER, MED_STOP_ORDER_ID_MARKER, sanitize_id_token
 from clinosim.types.encounter import Order, OrderStatus, OrderType
@@ -116,6 +125,8 @@ STOP_REASON_ADMISSION_HOLD = "admission_hold"  # a protocol or renal rule holds 
 # Issue #4353: why an order a module stops itself, without a marker, was stopped
 # (``Order.stop_reason`` of the stopped order, written by :func:`stop_order`).
 STOP_REASON_SUPERSEDED = "superseded"  # a later order of the drug, or of a drug that replaces it, took over
+# Issue #4614: a later order replaced it together with another order, and names that other order.
+STOP_REASON_SUPERSEDED_WITH_ANOTHER = "superseded_with_another"
 STOP_REASON_ORAL_INTAKE_RESUMED = "oral_intake_resumed"  # maintenance IV fluid once the diet is oral
 STOP_REASON_MAINTENANCE_FLUID_DAY_LIMIT = "maintenance_fluid_day_limit"  # maintenance IV fluid at its last day
 STOP_REASON_SUBCUTANEOUS_INSULIN_TRANSITION = "subcutaneous_insulin_transition"  # ketoacidosis infusions end
@@ -127,25 +138,68 @@ STOP_REASON_RENAL_DOSE_CHANGE = "renal_dose_change"
 STOP_REASON_THERAPEUTIC_ANTICOAGULATION = "therapeutic_anticoagulation"  # prophylaxis ends at the therapeutic start
 # Issue #4422: a creatinine result puts the clearance where the label of a running oral drug rules it out.
 STOP_REASON_RENAL_WITHHOLD = "renal_withhold"
-STOP_REASONS: frozenset[str] = frozenset(
-    {
-        STOP_REASON_ARCHETYPE_SWITCH,
-        STOP_REASON_ANTITHROMBOTIC_PLAN,
-        STOP_REASON_COMPLICATION_HOLD,
-        STOP_REASON_COMPLICATION_STOP,
-        STOP_REASON_INTERACTION_YIELD,
-        STOP_REASON_ADMISSION_HOLD,
-        STOP_REASON_SUPERSEDED,
-        STOP_REASON_ORAL_INTAKE_RESUMED,
-        STOP_REASON_MAINTENANCE_FLUID_DAY_LIMIT,
-        STOP_REASON_SUBCUTANEOUS_INSULIN_TRANSITION,
-        STOP_REASON_HEMODYNAMICS_STABLE,
-        STOP_REASON_DE_ESCALATION,
-        STOP_REASON_RENAL_DOSE_CHANGE,
-        STOP_REASON_THERAPEUTIC_ANTICOAGULATION,
-        STOP_REASON_RENAL_WITHHOLD,
+# Issue #4614: ketoacidosis infusions that end because the ketoacidosis resolved, with no subcutaneous
+# insulin order following (the saline and potassium orders, or the insulin infusion when no basal order was placed).
+STOP_REASON_KETOACIDOSIS_RESOLVED = "ketoacidosis_resolved"
+
+# Issue #4614: every key has a class in ``reference_data/stop_reasons.yaml``: ``replaced`` (another order takes the
+# stopped order's place and names it in ``prior_order_id``) or ``ended`` (nothing takes its place).
+STOP_REASON_CLASS_REPLACED = "replaced"
+
+
+class StopReasonClasses(BaseModel):
+    """Schema of ``reference_data/stop_reasons.yaml``."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    classes: dict[str, Literal["replaced", "ended"]]
+
+
+def _load_stop_reason_classes() -> dict[str, str]:
+    """The class of every stop reason, validated against the ``STOP_REASON_*`` constants of this module.
+
+    Raises:
+        ValueError: a ``STOP_REASON_*`` constant has no class in the data file, or the file
+            classifies a key the module does not define.
+    """
+    rules = StopReasonClasses.model_validate(
+        load_data_yaml(Path(__file__).resolve().parent / "reference_data" / "stop_reasons.yaml")
+    )
+    defined = {
+        value
+        for name, value in globals().items()
+        if name.startswith("STOP_REASON_") and not name.startswith("STOP_REASON_CLASS_") and isinstance(value, str)
     }
+    unclassified = sorted(defined - set(rules.classes))
+    unknown = sorted(set(rules.classes) - defined)
+    if unclassified or unknown:
+        raise ValueError(
+            f"stop_reasons.yaml does not match the stop reasons of stop_marker.py: unclassified {unclassified}, "
+            f"classified but not defined {unknown}"
+        )
+    return dict(rules.classes)
+
+
+_STOP_REASON_CLASSES: dict[str, str] = _load_stop_reason_classes()
+STOP_REASONS: frozenset[str] = frozenset(_STOP_REASON_CLASSES)
+# The reasons whose stopped order a successor order replaces (``Order.prior_order_id``).
+REPLACED_STOP_REASONS: frozenset[str] = frozenset(
+    key for key, cls in _STOP_REASON_CLASSES.items() if cls == STOP_REASON_CLASS_REPLACED
 )
+
+
+def stop_reason_class(stop_reason: str) -> str:
+    """``replaced`` or ``ended``: the class of a key of :data:`STOP_REASONS`.
+
+    Raises:
+        ValueError: ``stop_reason`` is not a key of :data:`STOP_REASONS`.
+    """
+    try:
+        return _STOP_REASON_CLASSES[stop_reason]
+    except KeyError:
+        raise ValueError(f"unknown stop reason {stop_reason!r}; expected one of {sorted(STOP_REASONS)}") from None
+
+
 # The reasons whose marker id carries ``COMPLICATION_HOLD_ORDER_ID_MARKER``.
 _COMPLICATION_STOP_REASONS = frozenset({STOP_REASON_COMPLICATION_HOLD, STOP_REASON_COMPLICATION_STOP})
 

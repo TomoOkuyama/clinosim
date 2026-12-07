@@ -22,7 +22,12 @@ from pydantic import BaseModel, ConfigDict, Field
 from clinosim.countries import country_slot
 from clinosim.datafiles import load_data_yaml
 from clinosim.fired_counters import count
-from clinosim.modules.order.stop_marker import STOP_REASON_SUBCUTANEOUS_INSULIN_TRANSITION, is_stop_marker, stop_order
+from clinosim.modules.order.stop_marker import (
+    STOP_REASON_KETOACIDOSIS_RESOLVED,
+    STOP_REASON_SUBCUTANEOUS_INSULIN_TRANSITION,
+    is_stop_marker,
+    stop_order,
+)
 from clinosim.types.encounter import Order, OrderResult, OrderStatus, OrderType
 
 
@@ -127,14 +132,49 @@ def basal_regimen_entry(protocol_drugs: dict[str, Any], country_key: str) -> dic
     return None
 
 
-def stop_ketoacidosis_infusions(orders: Iterable[Order], at: datetime) -> list[Order]:
+def stop_ketoacidosis_infusions(orders: Iterable[Order], at: datetime, successor: Order | None = None) -> list[Order]:
     """End every running ketoacidosis infusion order ``overlap_hours`` after
-    ``at`` (its order time when that is later); return them. Each records the
-    transition to subcutaneous insulin as its stop reason (Issue #4353)."""
+    ``at`` (its order time when that is later); return them.
+
+    ``successor`` is the subcutaneous basal insulin order placed at the
+    transition (``None`` when none was placed). The last running insulin
+    infusion it replaces records the transition to subcutaneous insulin as its
+    stop reason and the successor names it (``prior_order_id``, Issue #4614);
+    every other infusion (the saline and potassium orders, the insulin infusion
+    when no basal order was placed, and when the basal order already continues
+    an earlier order of its own drug, the home basal insulin it takes over
+    from, whose same-drug link is the one ``prior_order_id`` it has) ends
+    because the ketoacidosis resolved, which nothing replaces (Issue #4353 gave
+    all of them the transition as the reason). Draws nothing."""
+    orders = list(orders)
     end = at + timedelta(hours=ketoacidosis_resolution_rules().overlap_hours)
     stopped = running_ketoacidosis_infusions(orders)
+    insulin_id = ketoacidosis_resolution_rules().infusion_insulin_drug_id
+    insulin = [o for o in stopped if o.drug_id == insulin_id]
+    continues_own_drug = successor is not None and any(
+        o is not successor
+        and o.order_type == OrderType.MEDICATION
+        and o.drug_id == successor.drug_id
+        and o.encounter_id == successor.encounter_id
+        and o.status != OrderStatus.CANCELLED
+        and not is_stop_marker(o)
+        and o.ordered_datetime <= successor.ordered_datetime
+        for o in orders
+    )
+    count("ketoacidosis.infusions.basal_continues_own_drug", when=continues_own_drug)
+    replaced = (
+        max(insulin, key=lambda o: o.ordered_datetime)
+        if insulin and successor is not None and not continues_own_drug
+        else None
+    )
     for order in stopped:
-        stop_order(order, stop_reason=STOP_REASON_SUBCUTANEOUS_INSULIN_TRANSITION)
+        if order is replaced:
+            stop_order(order, stop_reason=STOP_REASON_SUBCUTANEOUS_INSULIN_TRANSITION)
+        else:
+            stop_order(order, stop_reason=STOP_REASON_KETOACIDOSIS_RESOLVED)
         order.end_datetime = max(end, order.ordered_datetime)
+    if replaced is not None and successor is not None and not successor.prior_order_id:
+        successor.prior_order_id = replaced.order_id
     count("ketoacidosis.infusions.stopped", len(stopped))
+    count("ketoacidosis.infusions.replaced_by_basal", when=replaced is not None)
     return stopped
