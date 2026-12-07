@@ -121,7 +121,8 @@ class _CIFEncoder(json.JSONEncoder):
 def cif_record_dict(record: Any) -> dict[str, Any]:
     """The CIF content of a patient record: ``asdict`` without the simulator's
     internal per-patient bookkeeping (``PatientProfile.visit_ledger``,
-    ``PatientProfile.chronic_onset``). ``PatientProfile.held_medications``
+    ``PatientProfile.chronic_onset``, the forced-scenario knob ``PatientProfile.anticoagulant_choice``).
+    ``PatientProfile.held_medications``
     (Issue #4243) is written only when the patient has one, so the record of
     a patient without a held medication keeps its content. ``ProcedureRecord.outcome_pending``
     (Issue #4387) likewise only when set. ``Order.stop_action`` (Issue #4337,
@@ -147,6 +148,7 @@ def cif_record_dict(record: Any) -> dict[str, Any]:
         order.pop("hemodialysis_supplemental_dose_mg", None)
     (record_dict.get("patient") or {}).pop("visit_ledger", None)
     (record_dict.get("patient") or {}).pop("chronic_onset", None)
+    (record_dict.get("patient") or {}).pop("anticoagulant_choice", None)  # forced-scenario knob (Issue #4633)
     if not (record_dict.get("patient") or {}).get("held_medications"):
         (record_dict.get("patient") or {}).pop("held_medications", None)
     # Issue #4644: likewise the maintenance-dialysis marker, only when set.

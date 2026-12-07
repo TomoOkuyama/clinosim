@@ -10,8 +10,8 @@ from types import SimpleNamespace
 
 import pytest
 
+from clinosim.modules.disease.authored_steps import authored_step_los_floor as _authored_step_los_floor
 from clinosim.modules.disease.protocol import load_disease_protocol
-from clinosim.simulator.inpatient import _authored_step_los_floor
 
 pytestmark = pytest.mark.unit
 

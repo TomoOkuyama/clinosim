@@ -90,6 +90,7 @@ from clinosim.simulator._setup import (
 from clinosim.simulator._setup import (
     _TimeRangeBounds as _TimeRangeBounds,
 )
+from clinosim.simulator.antithrombotic_plan import without_home_anticoagulants
 from clinosim.simulator.chronic_reconcile import reconcile_chronic_onsets
 from clinosim.simulator.enrichers import (
     POST_POPULATION,
@@ -358,6 +359,19 @@ def _apply_baseline_vitals_override(patient: Any, override: dict[str, Any] | Non
         setattr(patient.baseline_vitals, name, type(getattr(patient.baseline_vitals, name))(value))
 
 
+def _apply_anticoagulant_choice_override(patient: Any, drug_id: str | None) -> None:
+    """Test-only knob of a forced scenario (``patient_overrides["anticoagulant_choice"]``): the stroke plan
+    gives the patient the anticoagulant ``drug_id`` (a ``drugs`` entry of the plan's block) instead of the
+    hash choice, and the patient takes no oral anticoagulant at home, so a path of the plan's own agent
+    (its dose, its INR target) is reached by construction for every seed. The patient's atrial fibrillation
+    is the scenario's ``chronic_conditions``."""
+    if not drug_id:
+        return
+    patient.anticoagulant_choice = str(drug_id)
+    patient.current_medications = without_home_anticoagulants(patient.current_medications)
+    patient.baseline_chronic_medications = without_home_anticoagulants(patient.baseline_chronic_medications)
+
+
 def run_forced(scenario: ForcedScenario, config: SimulatorConfig | None = None) -> CIFDataset:
     """Generate data for a specific forced scenario only. No population needed.
 
@@ -417,6 +431,7 @@ def run_forced(scenario: ForcedScenario, config: SimulatorConfig | None = None) 
         )
         patient = activate_patient(person, rng, _demo, master_seed=config.random_seed)
         _apply_baseline_vitals_override(patient, scenario.patient_overrides.get("baseline_vitals"))
+        _apply_anticoagulant_choice_override(patient, scenario.patient_overrides.get("anticoagulant_choice"))
 
         # Force severity and archetype
         severity = scenario.severity or FORCED_SCENARIO_DEFAULT_SEVERITY

@@ -467,6 +467,10 @@ class PatientProfile:
     # The engine's ``state_at`` is duck-typed on ``.longitudinal_history``
     # so both PersonRecord and PatientProfile work as inputs.
     longitudinal_history: list[Any] = field(default_factory=list)
+    # Test-only knob of a forced scenario (``patient: {anticoagulant_choice: warfarin}``): the ``drug_id`` of the
+    # stroke plan's anticoagulant the stay uses instead of the hash choice. ``None`` (and not written to the CIF)
+    # in every other run.
+    anticoagulant_choice: str | None = field(default=None, compare=False, repr=False)
     # Outpatient follow-up / specialty visit dedup state (not written to the CIF).
     visit_ledger: OutpatientVisitLedger = field(default_factory=OutpatientVisitLedger, compare=False, repr=False)
     # Issue #3037: the person's chronic onset dates (``PersonRecord.chronic_onset``,
