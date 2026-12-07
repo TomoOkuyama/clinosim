@@ -1056,6 +1056,7 @@ def _dose_for_renal(state: _DischargeDraft, discharge_time: datetime) -> None:
     from clinosim.modules.renal.renal_antibiotic_dose import (
         creatinine_clearance,
         has_oral_band,
+        on_maintenance_dialysis,
         oral_band_decision,
         treats_venous_thromboembolism,
     )
@@ -1072,11 +1073,12 @@ def _dose_for_renal(state: _DischargeDraft, discharge_time: datetime) -> None:
     if crcl is None:
         return
     vte = treats_venous_thromboembolism(state.patient, state.disease_id)
+    dialysis = on_maintenance_dialysis(state.patient)  # Issue #4646
     for item in banded:
         drug_id = str(item.get("drug_id") or _dedup_key(item["drug_name"]))
         dose = str(item.get("dose") or "")
         per_day = parse_dose_string(f"{dose} {item.get('frequency') or ''}".strip()).get("frequency_per_day")
-        decision = oral_band_decision(drug_id, renal.country, dose, per_day, crcl, vte=vte)
+        decision = oral_band_decision(drug_id, renal.country, dose, per_day, crcl, vte=vte, dialysis=dialysis)
         if decision is None:
             continue
         count("renal.discharge_dose.clearance_recorded")

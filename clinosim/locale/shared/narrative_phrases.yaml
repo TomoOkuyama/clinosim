@@ -3996,6 +3996,19 @@ order_intent:
   dose_adjusted_crcl:
     ja: " [腎機能 (CCr {crcl} mL/分) に応じて用量・投与間隔を調整]"
     en: " [dose and interval adjusted for renal function (CrCl {crcl} mL/min)]"
+  # Issue #4646: an antibiotic of a patient on maintenance dialysis, dosed by the
+  # label's hemodialysis row, or by the lowest clearance band when the label
+  # states no hemodialysis row; the supplemental dose some labels give after
+  # each hemodialysis session.
+  dose_adjusted_hemodialysis_row:
+    ja: " [維持透析中のため添付文書の血液透析時の用量・投与間隔に調整]"
+    en: " [dose and interval adjusted for maintenance hemodialysis (the label's hemodialysis dosing)]"
+  dose_adjusted_lowest_band:
+    ja: " [維持透析中。添付文書に血液透析時の用量の記載がないため、最も低い腎機能区分の用量・投与間隔に調整]"
+    en: " [maintenance hemodialysis; the label states no hemodialysis dose, so the lowest renal function band applies]"
+  hemodialysis_supplemental_dose:
+    ja: " 血液透析のたびに透析終了後に {dose} を追加投与する。"
+    en: " A supplemental dose of {dose} is given after each hemodialysis session."
   # Issue #4316: a later creatinine returned the clearance above every band.
   dose_restored_crcl:
     ja: " [腎機能 (CCr {crcl} mL/分) の改善により通常の用量・投与間隔に戻す]"

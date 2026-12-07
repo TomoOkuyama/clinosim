@@ -141,7 +141,8 @@
 #     < 90 to >= 60 400 mg every 6 hours; < 60 to >= 30 300 mg every 6 hours;
 #     < 30 to >= 15 200 mg every 6 hours. Below 15 the label says not to give it
 #     "unless hemodialysis is instituted within 48 hours" and doses a dialysis
-#     patient by the 15-29 row; the 15-29 row is kept (no "avoid" rule).
+#     patient by the 15-29 row; the 15-29 row is kept (no "avoid" rule), and is
+#     the hemodialysis row of Issue #4646 below.
 #   Not listed: JP vancomycin (the PMDA package insert of vancomycin
 #     hydrochloride for intravenous infusion (pmda.go.jp iyakuDetail
 #     180024_6113400A1200_1_04), section 7, says to correct the dose for renal
@@ -216,8 +217,8 @@
 #     hours" | "3.375 every 6 hours"; less than 20 mL/min "2.25 every 8 hours" |
 #     "2.25 every 6 hours"; hemodialysis "2.25 every 12 hours" | "2.25 every 8
 #     hours" (the clearance rows are "for patients not receiving
-#     hemodialysis"; the dialysis rows are not applied, as for the other
-#     drugs). The 3.375 g every 6 hours order is the usual dose of the first
+#     hemodialysis"; a patient on maintenance dialysis takes the hemodialysis
+#     rows instead, Issue #4646 below). The 3.375 g every 6 hours order is the usual dose of the first
 #     column, so it takes that column (20-40 2.25 g every 6 hours, below 20
 #     2.25 g every 8 hours); the 4.5 g order keeps the nosocomial pneumonia
 #     column. The rule does not know the order's indication (the order carries
@@ -229,6 +230,93 @@
 #     table) and 9.2 "腎機能障害の程度に応じて、投与量の減量又は投与間隔をあけて
 #     投与すること" (no bands); the 3.375 g table by Ccr in 16.6.1 is
 #     pharmacokinetic parameters, not a dose rule; JP stays unlisted.
+#   - Issue #4646: the hemodialysis rows. A patient on maintenance dialysis (the
+#     marker `maintenance_dialysis` of the person, Issue #4644) takes the
+#     label's row for patients receiving hemodialysis (`hemodialysis:` of a
+#     country rule or of a column: `dose_factor`, `daily_dose_mg` or `dose_mg`,
+#     `interval_hours`, and `supplemental_dose_mg`, the dose the label gives
+#     after each hemodialysis session in addition, stated in the order's intent:
+#     the record has no dialysis session times to chart it by) instead of the
+#     clearance band, when the order is placed, at the daily review and for the
+#     antibiotics of a stay's infections. A drug and country whose label states no
+#     hemodialysis row keeps its lowest band (the rule's lowest `max_crcl`, as at a
+#     clearance of 0), a modelling choice stated here: the clearance of a
+#     dialysed patient is not read. Labels read on 2026-12-07 (openFDA
+#     api.fda.gov /drug/label.json by set id; PMDA package inserts at pmda.go.jp
+#     PmdaSearch iyakuDetail):
+#   - US piperacillin / tazobactam (WG Critical Care, set id
+#     17a400ae-cbaa-4d07-95f4-c6917dfc0585): 2.3 "In adult patients with renal
+#     impairment (creatinine clearance <= 40 mL/min) and dialysis patients
+#     (hemodialysis and CAPD), the intravenous dose ... should be reduced", Table
+#     1 "Hemodialysis** 2.25 every 12 hours | 2.25 every 8 hours" (all indications
+#     except nosocomial pneumonia | nosocomial pneumonia) and "**0.75 g (0.67 g
+#     piperacillin and 0.08 g tazobactam) should be administered following each
+#     hemodialysis session on hemodialysis days"; "For patients on hemodialysis,
+#     the maximum dose is 2.25 g every twelve hours for all indications other than
+#     nosocomial pneumonia and 2.25 g every eight hours for nosocomial pneumonia".
+#     The 3.375 g order takes the first column, the 4.5 g order the second.
+#   - US levofloxacin (Hospira, 5a1534af-aa1c-4f1d-ba9f-9415b14e1af2), 2.3, Table
+#     3, "Hemodialysis or Chronic Ambulatory Peritoneal Dialysis (CAPD)", 750 mg
+#     row: "750 mg initial dose, then 500 mg every 48 hours" (the rule is for the
+#     750 mg regimen; the first dose is kept, `first_dose_unchanged`).
+#   - US aztreonam (AZACTAM, 9a105eaf-ee77-4016-beeb-d425a5565db2): "In patients
+#     with severe renal failure (creatinine clearance less than 10 mL/min/1.73 m
+#     2 ), such as those supported by hemodialysis, the usual dose of 500 mg, 1 g,
+#     or 2 g should be given initially. The maintenance dose should be one-fourth
+#     of the usual initial dose given at the usual fixed interval of 6, 8, or 12
+#     hours. For serious or life-threatening infections, in addition to the
+#     maintenance doses, one-eighth of the initial dose should be given after each
+#     hemodialysis session": the row is the below-10 band with the supplemental
+#     dose of one-eighth of the 2 g reference dose (250 mg).
+#   - US imipenem / cilastatin (PRIMAXIN IV, f41d8abd-7792-4918-1b93-bd83ea01955e),
+#     2.4 Dosage in Hemodialysis Patients: "When treating patients with creatinine
+#     clearances of less than 15 mL/min who are undergoing hemodialysis, use the
+#     dosage recommendations for patients with creatinine clearances of less than
+#     30 to greater than or equal to 15 mL/min in Table 3" (200 mg every 6 hours
+#     for the 500 mg regimen) and "The patient should receive PRIMAXIN after
+#     hemodialysis and at intervals timed from the end of that hemodialysis
+#     session".
+#   - US cefepime (WG Critical Care, 5fd857e5-591f-44ca-80cf-fd903660b03c), 2.3,
+#     Table 2 "Hemodialysis* 1 g on day 1, then 500 mg every 24 hours thereafter
+#     | 1 g every 24 hours" and "The dosage of cefepime for injection for
+#     hemodialysis patients is 1 g on Day 1 followed by 500 mg every 24 hours for
+#     the treatment of all infections except febrile neutropenia, which is 1 g
+#     every 24 hours" (the 1 g order is the general regimen; the first dose
+#     unchanged is the "1 g on day 1"); "On hemodialysis days, cefepime should be
+#     administered following hemodialysis".
+#   - JP cefepime (セフェピム塩酸塩静注用「サンド」, 270428_6132425D1032_1_07), 7.1
+#     table, 一般感染症 column: "血液透析 0.5g 24時間毎" and "注 2) 血液透析により本剤の
+#     血中濃度が低下するので、本剤の投与は透析後に行うことが望ましい".
+#   - JP ciprofloxacin (シプロキサン注200mg／400mg, 630004_6241400A4021_1_17), 7.2
+#     "血液透析中の患者への投与に際しては、必要に応じて低用量（200mg）を24時間ごとに
+#     投与するなど患者の状態を観察しながら慎重に投与すること" (the one dose the
+#     insert states for hemodialysis patients).
+#   - JP famotidine (ガスター注射液20mg, as reproduced at
+#     medley.life/medicines/prescription/2325401A2027/doc/): "1回20mg1日2回投与を
+#     基準とする場合、透析患者：1回10mg透析後1回又は1回5mg1日1回"; the 5 mg once daily
+#     is kept, as for the clearance below 30.
+#   Labels read that state no hemodialysis dose row (the lowest band applies):
+#   US meropenem (Xellia, 06d84c55-94ff-46e5-8477-b8881c12eb0a, 2.2 "There is
+#   inadequate information regarding the use of Meropenem for Injection, USP in
+#   patients on hemodialysis or peritoneal dialysis"); JP meropenem (7.2 "血液透析日
+#   には、透析終了後に投与すること" states the timing only); US cefazolin (00dd6da7-
+#   50a8-44c9-b2dc-7948973df392: "Patients undergoing peritoneal dialysis: See
+#   CLINICAL PHARMACOLOGY", no hemodialysis row); US ampicillin / sulbactam
+#   (a65a70bf-4283-4bc0-b576-00c9ab29bd64) and US cefotaxime (ed23b6bc-32c7-4c50-
+#   a53d-313ae78e5623): dialysis only in overdosage; US ciprofloxacin IV
+#   (cbbbf939-3219-4515-a48e-ca264daa4d07: "Only a small amount ... is removed
+#   from the body after hemodialysis"); US vancomycin (Gland Pharma, 00946db3-d6c5-
+#   4534-a870-1ec6e63eda43: the table "is not valid for functionally anephric
+#   patients ... The dose required to maintain stable concentrations is 1.9
+#   mg/kg/24 hr" names no dialysis, and its lowest row, 155 mg every 24 hours,
+#   is close to it); US famotidine injection (Hikma, 1fdf16e5-145d-4c19-a318-
+#   fc6c10794b50: no dialysis row); JP levofloxacin (クラビット点滴静注バッグ, 9.2
+#   "透析後の追加投与は不要と考えられる", no dose row). The oral bands below: no label
+#   read states a hemodialysis dose (the rivaroxaban US label's 15 mg once daily
+#   for atrial fibrillation in ESRD on hemodialysis is for an indication the
+#   simulator does not prescribe; "avoid ... CrCl <15 mL/min (including patients
+#   on dialysis)" for the other indications), so a dialysed patient is decided at
+#   the lowest band (a drug whose label rules out the lowest clearance is withheld).
 metadata:
   kind: reference
   name: renal_antibiotic_dosing
@@ -276,11 +364,13 @@ drugs:
       bands:
         - {max_crcl: 19, dose_factor: 0.5, interval_hours: 6}
         - {max_crcl: 40, dose_factor: 0.75, interval_hours: 6}
+      hemodialysis: {dose_mg: 2250, interval_hours: 8, supplemental_dose_mg: 750}
       columns:
         - reference_dose_mg: 3375
           bands:
             - {max_crcl: 19, dose_mg: 2250, interval_hours: 8}
             - {max_crcl: 40, dose_mg: 2250, interval_hours: 6}
+          hemodialysis: {dose_mg: 2250, interval_hours: 12, supplemental_dose_mg: 750}
   vancomycin:
     US:
       first_dose_unchanged: true
@@ -313,6 +403,7 @@ drugs:
       bands:
         - {max_crcl: 19, dose_mg: 500, interval_hours: 48}
         - {max_crcl: 49, dose_mg: 750, interval_hours: 48}
+      hemodialysis: {dose_mg: 500, interval_hours: 48}
     JP:
       reference_dose_mg: 500
       first_dose_unchanged: true
@@ -329,6 +420,7 @@ drugs:
       bands:
         - {max_crcl: 29, dose_mg: 200, interval_hours: 24}
         - {max_crcl: 60, dose_mg: 200, interval_hours: 12}
+      hemodialysis: {dose_mg: 200, interval_hours: 24}
   cefotaxime:
     US:
       reference_dose_mg: 2000
@@ -341,6 +433,7 @@ drugs:
       bands:
         - {max_crcl: 9, dose_factor: 0.25, interval_hours: 8}
         - {max_crcl: 30, dose_factor: 0.5, interval_hours: 8}
+      hemodialysis: {dose_factor: 0.25, interval_hours: 8, supplemental_dose_mg: 250}
   imipenem_cilastatin:
     US:
       reference_dose_mg: 500
@@ -348,6 +441,7 @@ drugs:
         - {max_crcl: 29, dose_mg: 200, interval_hours: 6}
         - {max_crcl: 59, dose_mg: 300, interval_hours: 6}
         - {max_crcl: 89, dose_mg: 400, interval_hours: 6}
+      hemodialysis: {dose_mg: 200, interval_hours: 6}
   cefepime:
     US:
       reference_dose_mg: 1000
@@ -356,11 +450,13 @@ drugs:
         - {max_crcl: 10, dose_mg: 250, interval_hours: 24}
         - {max_crcl: 29, dose_mg: 500, interval_hours: 24}
         - {max_crcl: 60, dose_mg: 1000, interval_hours: 24}
+      hemodialysis: {dose_mg: 500, interval_hours: 24}
     JP:
       reference_dose_mg: 1000
       bands:
         - {max_crcl: 9, dose_mg: 500, interval_hours: 24}
         - {max_crcl: 50, dose_mg: 500, interval_hours: 12}
+      hemodialysis: {dose_mg: 500, interval_hours: 24}
   famotidine:
     US:
       reference_dose_mg: 20
@@ -371,6 +467,7 @@ drugs:
       bands:
         - {max_crcl: 30, dose_factor: 0.25, interval_hours: 24}
         - {max_crcl: 59, dose_factor: 0.5, interval_hours: 12}
+      hemodialysis: {dose_factor: 0.25, interval_hours: 24}
 
 # Issue #4176: oral discharge renal bands (Issue #4432: and the subcutaneous
 # enoxaparin of the US, the one entry that is not oral; a band is read for an
