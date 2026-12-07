@@ -794,6 +794,7 @@ def _first_seen_by_patient(records: Any) -> dict[str, dict[str, str]]:
     from datetime import datetime as _dt
 
     from clinosim.modules.output.fhir_r4.conditions.conditions import _chronic_fields, record_first_start
+    from clinosim.modules.output.fhir_r4.conditions.primary_ref import end_stage_aware_codes
 
     first: dict[str, dict[str, tuple[Any, str]]] = {}
     starts: dict[str, list[tuple[Any, str]]] = {}
@@ -804,7 +805,9 @@ def _first_seen_by_patient(records: Any) -> dict[str, dict[str, str]]:
         if not pid or not start:
             continue
         parsed = _dt.fromisoformat(start.replace("Z", "+00:00")).replace(tzinfo=None)
-        codes = [_chronic_fields(c)[0] for c in (rec.get("patient") or {}).get("chronic_conditions") or []]
+        codes = end_stage_aware_codes(
+            [_chronic_fields(c)[0] for c in (rec.get("patient") or {}).get("chronic_conditions") or []]
+        )
         seen = first.setdefault(pid, {})
         for key in ["", *(c for c in codes if c)]:
             if key not in seen or parsed < seen[key][0]:
