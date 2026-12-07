@@ -45,7 +45,6 @@ _SAME_DOSE_TOLERANCE_MG = 1e-6
 _HOURS_PER_DAY = 24
 # A band's interval: a whole fraction of a day or a whole number of days (q48h).
 _MAX_INTERVAL_HOURS = 48
-_DAYS_PER_YEAR = 365.25
 # Issue #4316: the order fields a band rewrites (``_apply_band``), recorded as
 # written in ``Order.renal_written_regimen``.
 _REGIMEN_FIELDS = (
@@ -307,15 +306,16 @@ def _clearance(
     patient: Any, encounter_id: str, admission_time: datetime, creatinine: float | None, country: str
 ) -> float | None:
     """The Cockcroft-Gault clearance of ``creatinine`` (mL/min): the age at
-    admission and the weight charted on the encounter; ``None`` for a minor or
-    without a creatinine or weight."""
+    admission in completed years (Issue #4557) and the weight charted on the
+    encounter; ``None`` for a minor or without a creatinine or weight."""
+    from clinosim.age_bands import age_in_years
     from clinosim.modules.population.encounter_anthropometry import encounter_weight_kg
 
     rules = _rules()
-    dob = getattr(patient, "date_of_birth", None)
-    age_years = (
-        (admission_time.date() - dob).days / _DAYS_PER_YEAR if dob is not None else float(getattr(patient, "age", 0))
-    )
+    # Completed years (Issue #4557), the age every other part of the record states.
+    age_years = age_in_years(getattr(patient, "date_of_birth", None), admission_time)
+    if age_years is None:
+        age_years = int(getattr(patient, "age", 0) or 0)
     if age_years < rules.cockcroft_gault.min_age_years:
         return None
     if creatinine is None:

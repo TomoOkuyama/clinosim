@@ -1,6 +1,6 @@
 # The US rivaroxaban label says to avoid the drug for DVT and/or PE below a
 # creatinine clearance of 15 mL/min (XARELTO 2.1, 8.6; Issue #4285): two US
-# men aged 95 with stage 5 chronic kidney disease, admitted with deep vein
+# men aged 96 with stage 5 chronic kidney disease, admitted with deep vein
 # thrombosis; the second (FORCED-0002) leaves at a clearance below 15 mL/min,
 # so the protocol's discharge rivaroxaban is left off with the documented
 # renal hold (rule discharge-renal-withhold) and no other anticoagulant
@@ -9,7 +9,7 @@ id: us_dvt_rivaroxaban_renal_withhold
 countries: [US]
 disease: deep_vein_thrombosis
 count: 2
-patient: {age: 95, sex: M, chronic_conditions: [N18.5]}
+patient: {age: 96, sex: M, chronic_conditions: [N18.5]}
 expect:
   US:
     - renal.discharge_dose.withheld_vte_limit

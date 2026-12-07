@@ -91,14 +91,14 @@ def _review(patient, orders, results, country: str, day: int, disease_id: str = 
 def test_a_clearance_the_japanese_label_rules_out_stops_the_home_drug(
     patient_factory, home_cr, drug, dose, frequency
 ) -> None:
-    """Ordered at a clearance of 38.7 mL/min (usual creatinine 2.0); a
+    """Ordered at a clearance of 38.9 mL/min (usual creatinine 2.0); a
     creatinine of 6.0 on day 1 gives 12.9 mL/min, at or below the JP limit of
     14: the running order is stopped from the result, with the renal reason,
     and nothing replaces it."""
     home_cr["cr"] = 2.0
     patient = _admitted_on(patient_factory, drug, dose, frequency)
     order = _home_order(patient, "jp")
-    assert order.renal_crcl_ml_min == pytest.approx(38.7, abs=0.1)
+    assert order.renal_crcl_ml_min == pytest.approx(38.9, abs=0.1)
     result = _creatinine(6.0, _day_start(1) + timedelta(hours=7))
     before = count_snapshot()
     (marker,) = _review(patient, [order], [result], "JP", 1)
@@ -170,7 +170,7 @@ def test_the_venous_thromboembolism_limit_applies_in_a_vte_stay(patient_factory,
 
 def test_a_band_change_replaces_the_home_drug_and_a_recovery_restores_it(patient_factory, home_cr) -> None:
     """US edoxaban 60 mg daily ordered at 77.3 mL/min; a creatinine of 2.0
-    (38.7 mL/min) gives the 15-50 band's 30 mg from the next dose, and a
+    (38.9 mL/min) gives the 15-50 band's 30 mg from the next dose, and a
     recovered creatinine of 1.0 the written 60 mg again."""
     home_cr["cr"] = 1.0
     patient = _admitted_on(patient_factory, "Edoxaban", "60mg", "daily")
@@ -185,7 +185,7 @@ def test_a_band_change_replaces_the_home_drug_and_a_recovery_restores_it(patient
         "mg",
         order.frequency,
     )
-    assert lower.renal_dose_adjusted and lower.renal_crcl_ml_min == pytest.approx(38.7, abs=0.1)
+    assert lower.renal_dose_adjusted and lower.renal_crcl_ml_min == pytest.approx(38.9, abs=0.1)
     assert lower.clinical_intent.startswith("Home medication (continue): Edoxaban 30mg")
     assert "39 mL/min" in lower.clinical_intent and "60mg" in lower.clinical_intent
     assert "30mg" in lower.clinical_intent_ja and "39 mL/分" in lower.clinical_intent_ja
