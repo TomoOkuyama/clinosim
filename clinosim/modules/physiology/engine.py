@@ -296,6 +296,7 @@ from clinosim.modules.physiology._vital_signs_thresholds import (
     TEMPERATURE_INFLAMMATION_KNEE,
     TEMPERATURE_INFLAMMATION_SCALE,
 )
+from clinosim.modules.physiology.ckd_anemia import ckd_anemia_rules
 from clinosim.modules.physiology.dehydration_thresholds import (
     BUN_ELEVATION_THRESHOLD,
     HYPERNATREMIA_THRESHOLD,
@@ -304,6 +305,8 @@ from clinosim.modules.physiology.statin_response import ldl_reduction as _ldl_re
 from clinosim.modules.physiology.statin_response import statin_treated_ldl
 from clinosim.types.clinical import PhysiologicalState, StateChangeDirective
 from clinosim.types.patient import BaselineVitals, ChronicCondition, PatientPhysiologicalProfile
+
+_DIALYSIS_STATUS_PREFIX = "Z99.2"  # dependence on renal dialysis (the Z99.2 problem beside CKD)
 
 
 def clamp(value: float, lo: float, hi: float) -> float:
@@ -328,6 +331,10 @@ def initialize_state(
     state.cardiac_function = profile.cardiac_reserve
     state.hepatic_function = profile.hepatic_reserve
 
+    # Issue #4670: a person on maintenance dialysis carries the Z99.2 problem.
+    on_dialysis = any(c.code.upper().startswith(_DIALYSIS_STATUS_PREFIX) for c in conditions)
+    anemia_rules = ckd_anemia_rules()
+
     # Chronic condition adjustments (multiplicative)
     for c in conditions:
         s = c.severity_score
@@ -335,7 +342,13 @@ def initialize_state(
         if code.startswith("N18"):  # CKD
             state.renal_function *= 1.0 - s * CKD_RENAL_COUPLING
             if s > CKD_SEVERE_THRESHOLD:
-                state.anemia_level += CKD_SEVERE_ANEMIA_BUMP
+                # Anemia of kidney disease by stage / dialysis (Issue #4670,
+                # reference_data/ckd_anemia.yaml); an unstaged problem keeps
+                # the generic severe-CKD lift.
+                if on_dialysis and c.stage == "CKD G5":
+                    state.anemia_level += anemia_rules.maintenance_dialysis_lift
+                else:
+                    state.anemia_level += anemia_rules.stage_lift.get(c.stage, CKD_SEVERE_ANEMIA_BUMP)
                 state.ph_status -= s * CKD_SEVERE_PH_COUPLING
         elif code.startswith("I50"):  # Heart failure
             state.cardiac_function *= 1.0 - s * HF_CARDIAC_COUPLING
