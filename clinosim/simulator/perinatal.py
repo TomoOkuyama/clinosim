@@ -46,7 +46,14 @@ from clinosim.seeding import (
     newborn_seed,
     text_seed,
 )
-from clinosim.simulator.encounter_setup import attach_orders, encounter_diagnosis, finalize_encounter
+from clinosim.simulator.encounter_setup import (
+    attach_orders,
+    cut_open_stay_at_snapshot,
+    cut_open_stay_course_at_snapshot,
+    encounter_diagnosis,
+    finalize_encounter,
+    snapshot_end_of_day,
+)
 from clinosim.simulator.hospital_ops import perinatal_ward, resolve_department
 from clinosim.simulator.medication_pipeline import allergy_blocked
 from clinosim.types.clinical import ConditionEvent
@@ -661,6 +668,62 @@ def _birth_data(mother: PatientProfile, delivered_at: datetime, cesarean: bool) 
         "maternal_age": age_at_measurement(mother, delivered_at)[0],
         "maternal_condition_codes": [c.code for c in getattr(mother, "chronic_conditions", None) or [] if c.code],
     }
+
+
+def _delivery_stay_cut_at(config: object | None, planned_discharge: datetime) -> datetime | None:
+    """The end of the snapshot day when the delivery stay is still open at it, else None (Issue #4631, AD-32).
+
+    The stay is open when its planned discharge is after the snapshot day, the
+    test the stay of a known disease (``inpatient._record_discharge``) and of an
+    unknown condition use. Without a configured snapshot day no stay is cut.
+    """
+    snapshot_date = getattr(config, "snapshot_date", None) if config is not None else None
+    if isinstance(snapshot_date, date):
+        snapshot_date = snapshot_date.isoformat()
+    snapshot_dt = snapshot_end_of_day(snapshot_date if isinstance(snapshot_date, str) else None)
+    if snapshot_dt is not None and planned_discharge > snapshot_dt:
+        return snapshot_dt
+    return None
+
+
+def _drop_after_snapshot(rec: CIFPatientRecord, snapshot_dt: datetime) -> None:
+    """Keep of a delivery record only what is dated by the end of the snapshot day (Issue #4631).
+
+    The orders, vital signs, laboratory results, administrations, assessments and
+    procedures of a stay still open at the snapshot, the same cut of a known
+    disease's stay in ``inpatient._record_discharge``. It runs before and after the
+    post-encounter stage, whose newborn enrichers date their own items.
+    """
+    rec.orders = [o for o in rec.orders if o.ordered_datetime <= snapshot_dt]
+    rec.vital_signs = [v for v in rec.vital_signs if v.timestamp <= snapshot_dt]
+    rec.lab_results = [r for r in rec.lab_results if r.result_datetime <= snapshot_dt]
+    rec.medication_administrations = [
+        m for m in rec.medication_administrations if (m.actual_datetime or m.scheduled_datetime) <= snapshot_dt
+    ]
+    rec.adl_assessments = [a for a in rec.adl_assessments if a.date <= snapshot_dt.date()]
+    rec.procedures, rec.rehab_sessions, rec.intake_output_records = cut_open_stay_at_snapshot(
+        snapshot_dt, rec.procedures, rec.rehab_sessions, rec.intake_output_records
+    )
+
+
+def _open_delivery_stay(records: list[CIFPatientRecord], snapshot_dt: datetime) -> None:
+    """Leave the mother's and the newborn's encounters in progress, with no discharge or later item.
+
+    The delivery stay is built to its planned end; this is the cut the stay of a
+    known disease gets in ``inpatient._record_discharge`` and the stay of an
+    unknown condition in ``unknown_condition._simulate_unknown_condition``: the
+    encounter is in progress without a discharge, the discharge prescription is
+    not yet issued, and nothing after the snapshot day is kept. Draws nothing.
+    """
+    for rec in records:
+        for enc in rec.encounters:
+            enc.status = EncounterStatus.IN_PROGRESS
+            enc.discharge_datetime = None
+            enc.discharge_disposition = ""  # not yet discharged
+            enc.discharging_physician_id = ""
+        rec.discharge_prescription = None
+        _drop_after_snapshot(rec, snapshot_dt)
+    count("simulator.snapshot.delivery_open_stay")
 
 
 def simulate_delivery_encounter(
@@ -1345,6 +1408,12 @@ def simulate_delivery_encounter(
 
     records = [mother_record, newborn_record]
 
+    # Issue #4631 (AD-32): a stay whose planned discharge is after the snapshot day
+    # is still open at it, as for a known disease and an unknown condition.
+    _open_at = _delivery_stay_cut_at(config, visit_date + timedelta(days=los_days))
+    if _open_at is not None:
+        _open_delivery_stay(records, _open_at)
+
     # POST_ENCOUNTER stage — session-98 F3 follow-up. Delivery + newborn
     # inpatient encounters previously skipped the enricher stage,
     # producing 4 IMP encounters / p=1000 (2 Z37.0 mothers + 2 Z38.0
@@ -1372,6 +1441,14 @@ def simulate_delivery_encounter(
                     roster=roster,
                 ),
             )
+            # Issue #4631: the stage's own outputs (a document, a culture, a state)
+            # end at the snapshot too, as after the post-encounter stage of a known disease.
+            if _open_at is not None:
+                from clinosim.modules.hai import cut_at_snapshot
+
+                cut_at_snapshot(_rec, _open_at)
+                cut_open_stay_course_at_snapshot(_rec, _open_at)
+                _drop_after_snapshot(_rec, _open_at)
 
     return records
 
