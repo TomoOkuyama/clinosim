@@ -2,7 +2,9 @@
 # a fever of unknown origin admitted on 2024-06-15, whose target length (7 to 13
 # days) ends after a snapshot three days later. The stay is in progress with no
 # discharge, and the record holds no order, vital sign, laboratory result,
-# administration, document or other item dated after the snapshot day.
+# administration, document or other item dated after the snapshot day. Its physiological
+# states are timed a day apart from the admission (Issue #4419), so the course cut drops
+# those of the days after the snapshot (`simulator.snapshot.course_cut`).
 id: open_unknown_condition_stay_cut
 kind: unknown_condition
 pattern: fever_unknown
@@ -10,4 +12,4 @@ patient: {age: 55, sex: M}
 admitted: "2024-06-15"
 snapshot_date: "2024-06-18"
 expect:
-  all: [simulator.snapshot.unknown_condition_open_stay, enricher.context.post_encounter.unknown_condition]
+  all: [simulator.snapshot.unknown_condition_open_stay, simulator.snapshot.course_cut, enricher.context.post_encounter.unknown_condition]

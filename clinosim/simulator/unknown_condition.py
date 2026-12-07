@@ -292,6 +292,10 @@ def _simulate_unknown_condition(
         # State: slow random walk (no clear trajectory)
         state.inflammation_level += float(rng.normal(0, UNK_DAILY_INFLAMMATION_WALK_SD))
         state.inflammation_level = max(0.0, min(1.0, state.inflammation_level))
+        # Issue #4419: the state of hospital day ``day + 1`` is timed a day after the previous one (the clock step
+        # of ``physiology.engine.update_state``, without its physiology), so the snapshot cut of the course and the
+        # document engine's length proxy read the stay's real days. No draw is added.
+        state.timestamp += timedelta(days=1)
         state_history.append(deepcopy(state))
 
         # Daily labs (more frequent than known-disease: still investigating)
