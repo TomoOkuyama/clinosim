@@ -323,6 +323,22 @@ def _sample_insurance(demo: dict, age: int, rng: np.random.Generator) -> str:
 # — see the E11 / E10 branch in _build_chronic_conditions below.
 
 
+# Codes whose stage is read before the first longitudinal snapshot when the person
+# already carries the code (Issue #4649). The snapshot of a run is seeded at the
+# population's base year, which may follow the first simulated year, so the
+# records of the years before it would state no stage for a problem the
+# person had: they take the stage of the first snapshot (the forward clamp
+# below), as a gap between two snapshots already does.
+_PRE_SNAPSHOT_STAGE_CODES = frozenset({"N18"})
+
+
+def _on_problem_list_by(person: PersonRecord, code_base: str, year: int) -> bool:
+    """Whether ``person`` already carried a ``code_base`` problem in ``year``
+    (the first simulated year the code is on the list is ``chronic_first_year``)."""
+    first_year = getattr(person, "chronic_first_year", None) or {}
+    return any(str(code).split(".")[0] == code_base and first <= year for code, first in first_year.items())
+
+
 def _stage_at_year(person: PersonRecord, code_base: str, as_of_year: int | None) -> str:
     """Phase 2 longitudinal (Issue #1696) — encounter-time stage lookup.
 
@@ -352,7 +368,13 @@ def _stage_at_year(person: PersonRecord, code_base: str, as_of_year: int | None)
     # snapshot year (the longitudinal engine had not yet entered scope)
     # correctly returns ``""`` — the person did not yet carry the staged
     # condition at that year, regardless of what later snapshots say.
-    if as_of_year is not None and as_of_year < history[0].year:
+    # Exception (Issue #4649): a code in ``_PRE_SNAPSHOT_STAGE_CODES`` the person
+    # already carries that year takes the forward clamp below.
+    if (
+        as_of_year is not None
+        and as_of_year < history[0].year
+        and not (code_base in _PRE_SNAPSHOT_STAGE_CODES and _on_problem_list_by(person, code_base, as_of_year))
+    ):
         return ""
     # Walk history for the latest snapshot <= as_of_year that CONTAINS
     # the code. Issue #1753: pre-fix picked the latest snapshot regardless
