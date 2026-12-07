@@ -69,7 +69,7 @@ helper module はそれぞれ自前の `__all__` を持つ
 
 全 `_bb_*` bundle-builder 関数は同 signature:
 `_bb_<resource>(ctx: BundleContext) -> list[dict]`。default registry
-は 45 builder: 7 domain subpackage に 27、`lib/inline_bb.py` に 11
+は 46 builder: 7 domain subpackage に 28、`lib/inline_bb.py` に 11
 (Patient, Coverage, Encounter, Condition, Occupation, vitals,
 MedicationRequest / 退院時 MedicationRequest, MedicationAdministration,
 Procedure, Practitioner)、
@@ -178,6 +178,7 @@ clinosim/modules/output/fhir_r4/
 | Location + Organization | `encounters/facility.py` |
 | Endpoint | `encounters/endpoint.py` |
 | MedicationRequest + MedicationAdministration | `medications/medications.py` (registry entry は `lib/inline_bb.py`) |
+| MedicationStatement (保留中の在宅薬) | `medications/held_statement.py` |
 | Observation (lab + vitals) | `labs/observations.py` (`_bb_vitals` registry entry は `lib/inline_bb.py`) |
 | Observation (身長 / 体重 / BMI / 頭囲) | `labs/anthropometrics.py` |
 | Observation (慢性疾患 stage scale) | `labs/stage_scale_observations.py` |

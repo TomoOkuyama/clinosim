@@ -93,6 +93,7 @@ from clinosim.modules.output.fhir_r4.lib.inline_bb import (
     _bb_vitals,
 )
 from clinosim.modules.output.fhir_r4.lib.used_codes import UsedCodesCatalog, catalog_path_for, register_in_cif_metadata
+from clinosim.modules.output.fhir_r4.medications.held_statement import _bb_held_medication_statements
 from clinosim.modules.output.fhir_r4.medications.medications import align_ma_category_with_encounters
 from clinosim.modules.output.fhir_r4.post_process import (
     _apply_jp_clins_profile,
@@ -632,6 +633,7 @@ _BUNDLE_BUILDERS: list[Callable[[BundleContext], list[dict]]] = [
     _bb_diagnostic_reports,
     _bb_medication_requests,
     _bb_discharge_medication_requests,  # Issue #445: discharge / outpatient-renewal prescriptions
+    _bb_held_medication_statements,  # Issue #4352: a held home medication as an on-hold statement
     _bb_medication_admins,
     _bb_procedures,
     _bb_procedure_specimens,  # Issue #3284: resected tissue sent to pathology

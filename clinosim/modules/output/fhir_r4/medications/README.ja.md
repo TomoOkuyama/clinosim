@@ -45,6 +45,16 @@ enricher が置かなかった保留中の予防投与) は理由を与えない
 
 ## Scope
 
+- **保留中の在宅薬** (Issue #4352、`held_statement.py`):
+  `PersonRecord.held_medications` の 1 件につき `MedicationStatement` 1 件。
+  薬を保留した入院の record から出す (`context` はその Encounter)。id は
+  `mst-{sha256(encounter id + drug key)[:12]}`。保留中は `on-hold`、
+  `effectivePeriod.start` は保留日、`statusReason.text` は出力言語の理由。
+  終わった保留は薬を再び服用する日から `active` とし、保留を note で述べる。
+  US は R4 基本 (US Core 9.0.0 に MedicationStatement の profile はない)。
+  JP は単独の `JP_MedicationStatement` (JP Core 1.2.0): JP-CLINS 1.13.0 に
+  MedicationStatement の profile はなく、eCS 退院時サマリー Composition は
+  `JP_MedicationRequest_eCS` だけを取る。
 - **In scope**: `_build_medication_request` (処方 root builder —
   入院 / 外来 dispatch)、`_build_discharge_medication_request`
   (退院 outflow、`rxdc-` id prefix)、`_build_medication_admin`

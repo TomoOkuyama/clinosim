@@ -70,7 +70,7 @@ helper modules each declare their own `__all__`; see
 
 Every `_bb_*` bundle-builder function implements the same signature:
 `_bb_<resource>(ctx: BundleContext) -> list[dict]`. The default
-registry holds 45 builders: 27 in the seven domain subpackages, 11 in
+registry holds 46 builders: 28 in the seven domain subpackages, 11 in
 `lib/inline_bb.py` (Patient, Coverage, Encounter, Condition,
 Occupation, vitals, MedicationRequest / discharge MedicationRequest,
 MedicationAdministration, Procedure, Practitioner) and 7 newborn
@@ -183,6 +183,7 @@ clinosim/modules/output/fhir_r4/
 | Location + Organization | `encounters/facility.py` |
 | Endpoint | `encounters/endpoint.py` |
 | MedicationRequest + MedicationAdministration | `medications/medications.py` (registry entries in `lib/inline_bb.py`) |
+| MedicationStatement (a held home medication) | `medications/held_statement.py` |
 | Observation (lab + vitals) | `labs/observations.py` (`_bb_vitals` registry entry in `lib/inline_bb.py`) |
 | Observation (height / weight / BMI / head circumference) | `labs/anthropometrics.py` |
 | Observation (chronic-disease stage scale) | `labs/stage_scale_observations.py` |
