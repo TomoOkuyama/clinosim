@@ -3231,8 +3231,8 @@
 <td>The administration route of an order: a route word in the order, else the drug's catalog default route, else PO. The order engine, the MAR and the JP drug-order code share it.</td>
 </tr>
 <tr>
-<td><code>clinosim/modules/order/maintenance_iv_fluid.py</code> <code>is_maintenance_iv_fluid_name(name)</code> / <code>stop_maintenance_iv_fluid(orders, day, oral_diet_since_day, day_start)</code></td>
-<td>Whether an order is a maintenance IV fluid (not a bolus or a titrated regimen), and the stop of the admission maintenance IV-fluid order once the diet is oral or after the maximum days.</td>
+<td><code>clinosim/modules/order/maintenance_iv_fluid.py</code> <code>is_maintenance_iv_fluid(order)</code> / <code>stop_maintenance_iv_fluid(orders, day, oral_diet_since_day, day_start)</code></td>
+<td>Whether an order is a maintenance IV fluid (its <code>fluid_regimen</code>, not a bolus or a titrated regimen), and the stop of the admission maintenance IV-fluid order once the diet is oral or after the maximum days.</td>
 </tr>
 <tr>
 <td><code>clinosim/modules/order/permissive_hypertension.py</code> <code>permissive_windows(orders)</code> / <code>permissive_hold_reason(drug, at, systolic_bp, windows)</code></td>

@@ -3628,7 +3628,7 @@
 </table>
 <p>The output language of a country is <code>countries.lang_for(country)</code>; CIF <code>&lt;base&gt;_&lt;lang&gt;</code> fields are read with <code>localized_field</code>.</p>
 <h4 id="administered-drug-label-narrative">Administered drug label (narrative)<a class="headerlink" href="#administered-drug-label-narrative" title="Permanent link">&para;</a></h4>
-<p>A supportive order is stored as <code>"&lt;type&gt;: &lt;detail&gt;"</code>. The <code>&lt;type&gt;</code> is a category label for most orders (<code>antipyretic</code>, <code>IV_fluid</code>) and the drug itself for some (<code>lactulose: 30mL PO TID if encephalopathy</code>). Narratives never strip the prefix themselves: every drug named from a medication row (MAR administration or prescription) goes through <code>modules.document.narrative._drug_names</code>:</p>
+<p>A supportive order is stored as <code>"&lt;type&gt;: &lt;detail&gt;"</code> (the fluid medication of an <code>IV_fluid</code> line, as its <code>&lt;detail&gt;</code> alone, Issue #4398). The <code>&lt;type&gt;</code> is a category label for most orders (<code>antipyretic</code>, <code>IV_fluid</code>) and the drug itself for some (<code>lactulose: 30mL PO TID if encephalopathy</code>). Narratives never strip the prefix themselves: every drug named from a medication row (MAR administration or prescription) goes through <code>modules.document.narrative._drug_names</code>:</p>
 <table>
 <thead>
 <tr>
