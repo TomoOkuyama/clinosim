@@ -3748,7 +3748,7 @@
 </tr>
 <tr>
 <td><code>clinosim/modules/order/mar_schedule.py</code> <code>anchored_dose_times(order, day, admission_time, interval_hours, *, first_dose_at=None)</code></td>
-<td>The scheduled times on a hospital day of the doses that follow a first dose at the start of an order (<code>first_dose_at_start</code>): the first dose plus every multiple of the interval, so the doses keep its clock time; <code>None</code> for any other order (Issue #4440).</td>
+<td>The scheduled times on a hospital day of the doses that follow a first dose at the start of an order (<code>first_dose_at_start</code>, Issue #4440) or the written first dose of a renally adjusted antibiotic (<code>renal_first_dose</code>, given at <code>first_dose_at</code>, Issue #4115): the first dose plus every multiple of the interval, so the doses keep its clock time; <code>None</code> for any other order.</td>
 </tr>
 <tr>
 <td><code>clinosim/modules/document/narrative/_state_change.py</code> <code>Transition</code> / <code>classify_transition(prev, cur, rule)</code></td>

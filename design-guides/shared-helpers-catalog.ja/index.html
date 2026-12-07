@@ -3593,7 +3593,7 @@
 </tr>
 <tr>
 <td><code>clinosim/modules/order/mar_schedule.py</code> <code>anchored_dose_times(order, day, admission_time, interval_hours, *, first_dose_at=None)</code></td>
-<td>オーダーの開始時の初回投与 (<code>first_dose_at_start</code>) に続く投与の、ある入院日の予定時刻: 初回投与に投与間隔の倍数を足した時刻で、初回投与の時刻を保つ。それ以外のオーダーは <code>None</code> (Issue #4440)。</td>
+<td>オーダーの開始時の初回投与 (<code>first_dose_at_start</code>) (Issue #4440) または腎機能調整の抗菌薬の指示どおりの初回投与 (<code>renal_first_dose</code>、<code>first_dose_at</code> に投与、Issue #4115) に続く投与の、ある入院日の予定時刻: 初回投与に投与間隔の倍数を足した時刻で、初回投与の時刻を保つ。それ以外のオーダーは <code>None</code>。</td>
 </tr>
 <tr>
 <td><code>clinosim/modules/document/narrative/_state_change.py</code> <code>Transition</code> / <code>classify_transition(prev, cur, rule)</code></td>
