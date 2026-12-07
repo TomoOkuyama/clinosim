@@ -1,11 +1,13 @@
 # An archetype start that repeats the running order of its drug is not placed
 # (Issue #4339): the treatment-resistant sepsis course starts vancomycin and
 # meropenem on day 3 (and again on day 4 by the archetype day jitter) at the
-# regimen the admission orders or the day-3 start already run. Two stays: the
-# first US stay starts nothing that repeats a running order.
+# regimen the admission orders or the day-3 start already run. Three stays (the
+# renal review holds a regimen change for a few days, Issue #4421, so a count of
+# two no longer reaches the path): the first US stay starts nothing that repeats
+# a running order.
 id: archetype_start_repeat_not_placed
 disease: sepsis
 archetype: treatment_resistant
-count: 2
+count: 3
 expect:
   all: [archetype.start.repeat_of_running_order_skipped]

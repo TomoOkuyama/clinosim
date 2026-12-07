@@ -22,7 +22,7 @@ import functools
 import re
 from collections.abc import Sequence
 from dataclasses import replace
-from datetime import datetime
+from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Any, NamedTuple
 
@@ -141,11 +141,23 @@ class _VenousThromboembolism(BaseModel):
     icd_prefixes: list[str] = Field(min_length=1)
 
 
+class _ReviewStability(BaseModel):
+    """The stability rule of the in-stay review (Issue #4421, a modelling
+    choice of clinosim, see the YAML): an order a review replaced is not
+    replaced again within ``dwell_days`` unless the clearance is at least
+    ``min_band_steps`` band edges from the one it was decided at."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+    dwell_days: int = Field(ge=0)
+    min_band_steps: int = Field(ge=1)
+
+
 class RenalAntibioticDosing(BaseModel):
     """Schema of ``reference_data/renal_antibiotic_dosing.yaml``."""
 
     model_config = ConfigDict(extra="forbid", frozen=True)
     cockcroft_gault: _CockcroftGault
+    review_stability: _ReviewStability
     drugs: dict[str, dict[str, _CountryRule]] = Field(min_length=1)
     # Issue #4176: the oral bands of discharge prescription items, in the
     # schema of the antibiotic bands; each band states ``dose_mg``. Issue
@@ -498,6 +510,7 @@ def review_renal_dose(
     *,
     decided_at: datetime,
     disease_id: str = "",
+    last_change_at: datetime | None = None,
 ) -> RenalDoseReview | None:
     """Review the renal dose of a running antibiotic ``order`` decided for its
     first dose at ``decided_at`` (Issue #4316): the latest creatinine resulted
@@ -512,7 +525,13 @@ def review_renal_dose(
     with an oral band (Issue #4422: a continued home drug) is reviewed by that
     band instead (``_review_oral_band``), from every result of the stay.
     ``disease_id`` is the stay's (the venous thromboembolism limit of the
-    oral bands). Draws nothing."""
+    oral bands). ``last_change_at`` (Issue #4421): when a review last replaced
+    the order's regimen (``None`` for an order no review has replaced); a
+    regimen change of an antibiotic within ``review_stability.dwell_days`` of
+    it, to a clearance less than ``review_stability.min_band_steps`` band
+    edges from the one the order was decided at, is not returned (counted
+    ``renal.antibiotic_dose.review.dwell_held``): a modelling choice of
+    clinosim (see the YAML). Draws nothing."""
     from clinosim.modules.renal.aki_response import aki_response_rules
 
     if order.renal_crcl_ml_min is None:
@@ -555,10 +574,35 @@ def review_renal_dose(
     ):
         count("renal.antibiotic_dose.review.same_regimen")
         return None
+    if last_change_at is not None and _held_by_dwell(
+        rule, regimen, order.renal_crcl_ml_min, crcl, resulted_at - last_change_at
+    ):
+        count("renal.antibiotic_dose.review.dwell_held")
+        return None
     if not regimen.renal_dose_adjusted:
         regimen.clinical_intent += t("order_intent.dose_restored_crcl", "en", crcl=f"{crcl:.0f}")
         regimen.clinical_intent_ja += t("order_intent.dose_restored_crcl", "ja", crcl=f"{crcl:.0f}")
     return RenalDoseReview(resulted_at, crcl, regimen)
+
+
+def _band_steps(rule: _CountryRule, order: Order, crcl_a: float, crcl_b: float) -> int:
+    """The band edges (``max_crcl`` of the bands ``order`` is decided by)
+    lying between two clearances (a band applies to a rounded clearance up to
+    its ``max_crcl``)."""
+    low, high = sorted((round(crcl_a), round(crcl_b)))
+    return sum(low <= band.max_crcl < high for band in _column(rule, order)[1])
+
+
+def _held_by_dwell(rule: _CountryRule, order: Order, decided_crcl: float, crcl: float, since_change: timedelta) -> bool:
+    """Whether a regimen change of a reviewed antibiotic is held back
+    (Issue #4421): a review replaced the order ``since_change`` ago, under
+    ``dwell_days``, and the clearance ``crcl`` is fewer than
+    ``min_band_steps`` band edges from ``decided_crcl``, the one the running
+    order was decided at."""
+    stability = _rules().review_stability
+    return since_change < timedelta(days=stability.dwell_days) and (
+        _band_steps(rule, order, decided_crcl, crcl) < stability.min_band_steps
+    )
 
 
 def _apply_band(

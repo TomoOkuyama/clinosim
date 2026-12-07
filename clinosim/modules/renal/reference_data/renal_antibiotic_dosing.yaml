@@ -241,6 +241,24 @@ cockcroft_gault:
   female_factor: 0.85
   min_age_years: 18
 
+# Stability of the in-stay renal review (Issue #4421). A MODELLING CHOICE OF
+# CLINOSIM: no label, guideline or other source was read for it, and none is
+# claimed. The labels above state which regimen a clearance gets; they do not
+# say how often a running order is to be re-decided when the daily creatinine
+# moves across a band edge by the day-to-day variation of the results. Without
+# a rule the regimen went back and forth with each result. The rule: an order
+# that a renal review replaced is not replaced again within `dwell_days` of
+# that replacement (the time of the result that made it), unless the new
+# clearance is at least `min_band_steps` band edges away from the clearance the
+# running order was decided at (a large change of the kidney function). Edges
+# are the `max_crcl` values of the order's bands, so a continuous rule such as
+# vancomycin's table is treated alike. The first review of an order placed
+# from the home creatinine is never held back, and an oral withhold (a
+# label's contraindication) is not a regimen change and is never held back.
+review_stability:
+  dwell_days: 3
+  min_band_steps: 2
+
 # Drug (catalog id) -> country code -> bands.
 drugs:
   meropenem:

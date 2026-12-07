@@ -133,6 +133,7 @@ def test_the_3375_column_is_loaded_as_the_label_states() -> None:
 def test_a_column_needs_its_own_distinct_reference_dose() -> None:
     base = {
         "cockcroft_gault": _rules().cockcroft_gault.model_dump(),
+        "review_stability": _rules().review_stability.model_dump(),
         "oral_withhold_reason": _rules().oral_withhold_reason,
         "venous_thromboembolism": _rules().venous_thromboembolism.model_dump(),
     }
