@@ -164,6 +164,9 @@ ENCOUNTER_TOP_KEYS = frozenset(
         # Issue #4679: the yearly visit of a current smoker / a person with
         # knee OA, read by modules/population/_condition_visits.py.
         "condition_schedule",
+        # Issue #4681: the visit before an elective admission, read by
+        # simulator/phases/_preoperative.py.
+        "preadmission_schedule",
     }
 )
 

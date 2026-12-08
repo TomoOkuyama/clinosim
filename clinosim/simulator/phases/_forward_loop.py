@@ -137,6 +137,7 @@ def run_forward_loop(ctx: ForwardContext, months: list[tuple[int, int]]) -> None
         newborn_calendar_events,
     )
     from clinosim.simulator.phases._post_discharge import dispatch_post_discharge, schedule_post_discharge
+    from clinosim.simulator.phases._preoperative import dispatch_preoperative_visit
     from clinosim.simulator.phases._readmission import dispatch_readmission, schedule_readmission
     from clinosim.simulator.rehab_courses import rehab_visit_events
 
@@ -209,6 +210,9 @@ def run_forward_loop(ctx: ForwardContext, months: list[tuple[int, int]]) -> None
                 _dispatch_one_life_event(item.payload, ctx)
                 for record in ctx.patient_records[n_before:]:
                     queue_inpatient_followups(record, index_stay=not record.is_readmission)
+                # Issue #4681: an elective admission has a visit before it.
+                for record in ctx.patient_records[n_before:]:
+                    dispatch_preoperative_visit(record, ctx)
             elif item.kind == "readmission":
                 readmitted = dispatch_readmission(item.payload, ctx)
                 if readmitted is not None:

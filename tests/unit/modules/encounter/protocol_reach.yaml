@@ -21,9 +21,10 @@ scheduled_by_id:
     where: clinosim/modules/immunization/visits.py
   orthopedic_injection:
     where: clinosim/modules/population/_condition_visits.py
+  preoperative_assessment:
+    where: clinosim/simulator/phases/_preoperative.py
   smoking_cessation:
     where: clinosim/modules/population/_condition_visits.py
 
 unreachable:
-  preoperative_assessment: authored ahead of a scheduler; no calendar event or dispatch names it
   wound_care_followup: authored ahead of a scheduler; no calendar event or dispatch names it

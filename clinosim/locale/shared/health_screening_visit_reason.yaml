@@ -48,6 +48,9 @@ protocol_visits:
   orthopedic_injection:
     en: Knee joint injection visit
     ja: 膝関節注射外来
+  preoperative_assessment:
+    en: Pre-operative assessment visit
+    ja: 術前外来
 
 fallback:
   en: Annual health screening
