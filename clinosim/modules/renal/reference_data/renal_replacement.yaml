@@ -60,6 +60,15 @@
 # the rest of the stay: the creatinine then follows the sessions and their decay,
 # not the kidneys (it swung across a dose band almost daily), and the repository
 # has no dosing rule for a dialysed patient. The regimen in force stays.
+#
+# Issue #4663 (a clinosim modelling choice, no source): the maintenance sessions of a
+# patient on chronic dialysis (simulator/inpatient_dialysis.py) set `dialysis_clearance`
+# like an acute session, so the potassium, creatinine and urea of the next days fall and
+# rebound, but they do not set the stay's last-session day: a patient dialysed every
+# second day would always be inside `discharge_defer_days` and be held to the cap
+# (forced pneumonia stays without a stated length: 7.7 to 10.6 days on average), and
+# the renal dose of a patient on maintenance dialysis does not depend on the creatinine
+# (the label's hemodialysis row, Issue #4646).
 metadata:
   kind: reference
   name: renal_replacement
@@ -71,6 +80,13 @@ total_co2_lab: CO2
 renal_function_below: 0.30
 medical_response_days: 1
 session_hour: 14
+# Issue #4662: the session of a maintenance-dialysis patient on the day of
+# discharge (a clinosim modelling choice, no source fixes the clock time of an
+# inpatient session). It starts at `discharge_day_session_hour`, or earlier when
+# it would not end `discharge_day_session_gap_minutes` before the discharge
+# time, so the patient goes home after the session.
+discharge_day_session_hour: 6
+discharge_day_session_gap_minutes: 30
 clearance_per_session: 0.7
 daily_decay: 0.5
 discharge_defer_days: 2

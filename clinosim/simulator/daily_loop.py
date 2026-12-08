@@ -143,6 +143,7 @@ from clinosim.modules.renal.renal_replacement import (
     decay_dialysis_clearance,
     renal_replacement_rules,
     renal_replacement_step,
+    start_session,
 )
 from clinosim.modules.staff.engine import (
     FALLBACK_NURSE_ID,
@@ -412,6 +413,9 @@ class _Stay:
     # Issue #4591 (test-only, set by ``run_forced`` alone): the stay includes
     # this hospital day with the patient alive; None for every population run.
     alive_through_day: int | None = None
+    # The run's master seed: the outpatient dialysis session of the admission day
+    # starts at a minute drawn from it (Issue #4662).
+    master_seed: int = 0
 
     @property
     def country(self) -> str:
@@ -2679,6 +2683,7 @@ def _run_daily_loop(
     co_disease: CoDiseaseCourse | None = None,
     population_death_date: date | None = None,
     alive_through_day: int | None = None,
+    master_seed: int,
 ) -> DailyLoopResult:
     """Run the day-by-day simulation loop. Returns all generated data.
 
@@ -2720,6 +2725,7 @@ def _run_daily_loop(
         ed_start=ed_start,
         population_death_date=population_death_date,
         alive_through_day=alive_through_day,
+        master_seed=master_seed,
     )
     run = _Run(
         state=state,
@@ -2828,9 +2834,14 @@ def _run_daily_loop(
             country=stay.country,
             performer_id=attending_id,
             acute_session=dialysis.procedure,
+            master_seed=stay.master_seed,
         )
         if maintenance is not None:
             run.escalation_procedures.append(maintenance)
+            # Issue #4663: the session clears part of the kidney failure from the state, as an acute one does.
+            # ``rrt_last_session_day`` stays as it is: it holds the discharge of a stay for ``discharge_defer_days``
+            # after a session, and a patient dialysed every second day would be held for the whole extension.
+            start_session(run.state)
         run.lactate = lactate_course(run.lab_results)
         if day >= 1:
             _update_diagnosis(stay, run, day, day_results_start)

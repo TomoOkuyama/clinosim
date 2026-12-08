@@ -44,6 +44,8 @@ class RenalReplacementRules(BaseModel):
     renal_function_below: float = Field(gt=0, le=1)
     medical_response_days: int = Field(ge=0)
     session_hour: int = Field(ge=0, le=23)
+    discharge_day_session_hour: int = Field(ge=0, le=23)
+    discharge_day_session_gap_minutes: int = Field(ge=0)
     clearance_per_session: float = Field(gt=0, le=1)
     daily_decay: float = Field(ge=0, lt=1)
     discharge_defer_days: int = Field(ge=0)

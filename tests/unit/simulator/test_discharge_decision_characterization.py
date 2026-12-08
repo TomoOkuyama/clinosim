@@ -331,6 +331,7 @@ def _observe(monkeypatch: pytest.MonkeyPatch, case: Case) -> Outcome:
             min_los=MIN_LOS,
             encounter_id="ENC-4132",
             max_los=case.max_los,
+            master_seed=0,
         )
         counts = fired_counters.snapshot()
         fired_counters.reset()

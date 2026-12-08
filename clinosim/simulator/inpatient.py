@@ -105,6 +105,7 @@ from clinosim.simulator.injury_coding import (
     stay_primary_code,
     surgery_for_diagnosis,
 )
+from clinosim.simulator.inpatient_dialysis import discharge_day_records
 from clinosim.simulator.medication_pipeline import (
     _generate_home_medication_orders,
     reconcile_home_and_admission_orders,
@@ -1637,6 +1638,23 @@ def _assemble_record(
         )
     )
 
+    # Issue #4662: the hemodialysis session of the discharge day, known once the discharge time is.
+    dialysis_procedures, dialysis_doses = discharge_day_records(
+        patient,
+        admission_time=admission_time,
+        discharge_time=None if death_occurred else encounter.discharge_datetime,
+        encounter_id=encounter.encounter_id,
+        country=config.country,
+        department=admission.department,
+        performer_id=admission.attending_id,
+        orders=all_orders,
+        roster=roster,
+        master_seed=config.random_seed,
+        dose_floor=admission.ed_period[0] if admission.ed_period else None,
+    )
+    procedures.extend(dialysis_procedures)
+    all_mars = all_mars + dialysis_doses
+
     procedures, rehab_sessions, all_io, microbiology = _record_procedures(
         disease_id,
         config,
@@ -1775,6 +1793,7 @@ def _simulate_patient(
         co_disease=adm.co_course,
         population_death_date=population_death_date,
         alive_through_day=force_alive_through_day,
+        master_seed=config.random_seed,
     )
 
     return _assemble_record(
