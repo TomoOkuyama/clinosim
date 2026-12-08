@@ -6,13 +6,13 @@
 # 9.2.1), so the home warfarin is left off with the documented renal hold
 # (rule discharge-renal-withhold) and no other anticoagulant (seed 42). The course is pinned (Issue #4676): whether the
 # creatinine at discharge is below the limit rides on the drawn course, which any change of the
-# stay's random stream moves, and the severe sudden decline is one that reaches it.
+# stay's random stream moves, and the moderate treatment-resistant course is one that reaches it.
 id: jp_home_warfarin_renal_withhold
 countries: [JP]
 disease: cerebral_infarction
 count: 1
-severity: severe
-archetype: sudden_decline
+severity: moderate
+archetype: treatment_resistant
 patient: {age: 81, sex: M, chronic_conditions: [N18.5, I48]}
 expect:
   JP:
