@@ -8717,6 +8717,12 @@
    "status": "Active",
    "name": "epoetin alfa",
    "tty": "IN"
+  },
+  {
+   "code": "10759",
+   "status": "Active",
+   "name": "triamcinolone",
+   "tty": "IN"
   }
  ]
 }

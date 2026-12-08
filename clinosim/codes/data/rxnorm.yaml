@@ -804,6 +804,9 @@ codes:
   '8638':
     en: Prednisolone
     ja: プレドニゾロン
+  '10759':  # Issue #4679: RxNav rxcui/10759 TTY=IN "triamcinolone" (read 2026-12-08)
+    en: Triamcinolone acetonide
+    ja: トリアムシノロンアセトニド
   '26225':
     en: Ondansetron
     ja: オンダンセトロン
