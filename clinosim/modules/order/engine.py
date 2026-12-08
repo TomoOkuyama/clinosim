@@ -1168,7 +1168,9 @@ def place_admission_orders(
         # Issue #4113: the oral step-down the entry names (a ``discharge_oral``
         # entry) is ordered with the parenteral course and given in hospital
         # from the course's end (``step_down.link_step_down``). No RNG draw.
-        if med_spec.get("step_down"):
+        # Issue #4112: a criteria-driven step-down (``step_down_criteria``) is ordered in the day loop
+        # when the patient meets them, not here.
+        if med_spec.get("step_down") and not med_spec.get("step_down_criteria"):
             from clinosim.modules.order.step_down import link_step_down, step_down_entry
 
             oral_spec = step_down_entry(drugs, country, str(med_spec["step_down"]))

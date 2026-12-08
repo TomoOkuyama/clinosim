@@ -1,0 +1,242 @@
+"""The in-hospital IV-to-oral step-down of an antibiotic course, decided by criteria (Issue #4112).
+
+A ``drugs.first_line`` entry of a disease protocol may carry ``step_down_criteria`` (a criteria
+set of ``reference_data/antibiotic_step_down.yaml``) and ``step_down`` (the ``drug_id`` of a
+``drugs.discharge_oral`` entry of the same country); a companion IV antibiotic of the same
+regimen carries ``stop_with_step_down`` (it ends with the course, without an oral drug of its
+own). At the start of each hospital day the patient is judged on the readings of the hours
+before (:func:`criteria_met`); when they meet the criteria, the oral drug is ordered
+(:func:`step_down_orders`) and, once the drug-safety gate has accepted it, the IV course ends
+and the oral drug is first given at its first dose slot of the day (:func:`end_iv_course`),
+the switch of #4113 (``-STEPDOWN`` order, ``administer_from``, ``first_dose_at_start``). The
+discharge prescription continues the days of the oral course left (``step_down_days_left``).
+Nothing draws a random number.
+"""
+
+from __future__ import annotations
+
+import functools
+from collections.abc import Iterable, Mapping
+from datetime import datetime, time, timedelta
+from pathlib import Path
+from typing import Any
+
+from pydantic import BaseModel, ConfigDict, Field, model_validator
+
+from clinosim.datafiles import load_data_yaml
+from clinosim.fired_counters import count
+from clinosim.modules.order.mar_schedule import admin_hours_from_frequency
+from clinosim.modules.order.medication_course import running_order
+from clinosim.modules.order.step_down import STEP_DOWN_ORDER_ID_SUFFIX, is_step_down_order, step_down_entry
+from clinosim.modules.order.supersede import class_switch_replacement
+from clinosim.types.encounter import Order, OrderStatus, OrderType, VitalSignRecord
+
+__all__ = [
+    "AntibioticStepDownRules",
+    "StepDownCriteria",
+    "antibiotic_step_down_rules",
+    "criteria_met",
+    "end_iv_course",
+    "step_down_courses",
+    "step_down_orders",
+]
+
+
+_REDUCED_LEVELS = frozenset({"V", "P", "U"})
+
+
+class StepDownCriteria(BaseModel):
+    """One criteria set; a ``None`` limit is not a criterion."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    temperature_max_celsius: float | None = Field(default=None, gt=30)
+    heart_rate_max: int | None = Field(default=None, gt=0)
+    respiratory_rate_max: int | None = Field(default=None, gt=0)
+    systolic_bp_min: int | None = Field(default=None, gt=0)
+    spo2_min: float | None = Field(default=None, gt=0, le=100)
+    room_air: bool = False
+    alert_required: bool = True
+
+    @model_validator(mode="after")
+    def _room_air_needs_saturation(self) -> StepDownCriteria:
+        if self.room_air and self.spo2_min is None:
+            raise ValueError("room_air qualifies the oxygen saturation criterion: spo2_min is missing")
+        return self
+
+
+class AntibioticStepDownRules(BaseModel):
+    """Schema of ``reference_data/antibiotic_step_down.yaml`` (Issue #4112)."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    min_hospital_day: int = Field(ge=1)
+    observation_hours: int = Field(ge=1)
+    criteria: dict[str, StepDownCriteria] = Field(min_length=1)
+
+
+@functools.cache
+def antibiotic_step_down_rules() -> AntibioticStepDownRules:
+    """The validated antibiotic step-down rules."""
+    return AntibioticStepDownRules.model_validate(
+        load_data_yaml(Path(__file__).resolve().parent / "reference_data" / "antibiotic_step_down.yaml")
+    )
+
+
+def _reading_meets(v: VitalSignRecord, c: StepDownCriteria) -> bool:
+    """Whether one reading meets the criteria; a value not measured does not fail a limit."""
+    checks = (
+        (c.temperature_max_celsius, v.temperature_celsius, lambda x, lim: x <= lim),
+        (c.heart_rate_max, v.heart_rate, lambda x, lim: x <= lim),
+        (c.respiratory_rate_max, v.respiratory_rate, lambda x, lim: x <= lim),
+        (c.systolic_bp_min, v.systolic_bp, lambda x, lim: x >= lim),
+        (c.spo2_min, v.spo2, lambda x, lim: x >= lim),
+    )
+    if any(limit is not None and value is not None and not ok(value, limit) for limit, value, ok in checks):
+        return False
+    if c.room_air and v.on_supplemental_oxygen:
+        return False
+    # An AVPU level of V, P or U is a reduced level; a reading that records none (a monitor-only row) is not.
+    return not (c.alert_required and v.consciousness_level in _REDUCED_LEVELS)
+
+
+def criteria_met(
+    criteria_key: str,
+    vitals: Iterable[VitalSignRecord],
+    day_start: datetime,
+    *,
+    oral_intake: bool,
+) -> bool:
+    """Whether the patient meets the criteria set ``criteria_key`` at ``day_start``: able to
+    take oral intake (an oral diet in force, not nil by mouth) and every reading of the
+    ``observation_hours`` before ``day_start`` meets the criteria (at least one reading)."""
+    rules = antibiotic_step_down_rules()
+    since = day_start - timedelta(hours=rules.observation_hours)
+    recent = [v for v in vitals if since <= v.timestamp < day_start]
+    if not oral_intake or not recent:
+        return False
+    return all(_reading_meets(v, rules.criteria[criteria_key]) for v in recent)
+
+
+def _entries(drugs: Mapping[str, Any], country: str) -> list[dict[str, Any]]:
+    block = (
+        (drugs.get("first_line") or {}).get(country.lower(), []) if isinstance(drugs.get("first_line"), dict) else []
+    )
+    if isinstance(block, dict):
+        block = [block]
+    return [e for e in block if isinstance(e, dict)]
+
+
+def _admission_order_of(order: Order, by_id: Mapping[str, Order], prefix: str) -> bool:
+    """Whether ``order`` is an admission order or follows one through ``prior_order_id`` (a renal
+    dose change replaces a running order and keeps the link)."""
+    seen: set[str] = set()
+    while order.order_id not in seen:
+        if order.order_id.startswith(prefix):
+            return True
+        seen.add(order.order_id)
+        nxt = by_id.get(order.prior_order_id)
+        if nxt is None:
+            return False
+        order = nxt
+    return False
+
+
+def _running_iv_of(orders: list[Order], drug_id: str, prefix: str, at: datetime) -> Order | None:
+    """The IV order that still gives ``drug_id`` (the latest of its course, no stop marker after
+    it) when it is the admission course: not ended (``administer_until``), not single-dose, and not
+    replaced by a class switch before ``at`` (an escalation: the supersede pass ends it after the stay)."""
+    running = running_order(orders, drug_id)
+    if (
+        running is None
+        or running.order_type != OrderType.MEDICATION
+        or running.status != OrderStatus.PLACED
+        or (running.route or "").upper() != "IV"
+        or running.single_dose
+        or running.administer_until is not None
+        or is_step_down_order(running)
+        or class_switch_replacement(running, orders, until=at) is not None
+    ):
+        return None
+    return running if _admission_order_of(running, {o.order_id: o for o in orders}, prefix) else None
+
+
+def step_down_courses(
+    orders: Iterable[Order], drugs: Mapping[str, Any], country: str, encounter_id: str, at: datetime
+) -> tuple[list[tuple[Order, dict[str, Any]]], list[Order]]:
+    """The running IV courses of the admission that await a criteria-driven step-down:
+    ``(order, its protocol entry)`` for each entry with ``step_down_criteria`` and ``step_down``,
+    and the running orders of an entry with ``stop_with_step_down`` (the same regimen's other
+    IV antibiotic). A course is the latest order of its drug that no stop marker ended (a
+    stopped or escalated antibiotic is not stepped down) at ``at``; none once the oral drug was ordered."""
+    orders = list(orders)
+    prefix = f"ORD-{encounter_id}-ADM-"
+    courses: list[tuple[Order, dict[str, Any]]] = []
+    companions: list[Order] = []
+    for entry in _entries(drugs, country):
+        wants_oral = bool(entry.get("step_down_criteria") and entry.get("step_down"))
+        if not (wants_oral or entry.get("stop_with_step_down")):
+            continue
+        if wants_oral and any(is_step_down_order(o) and o.drug_id == entry["step_down"] for o in orders):
+            continue
+        running = _running_iv_of(orders, str(entry.get("drug_id")), prefix, at)
+        if running is None:
+            continue
+        if wants_oral:
+            courses.append((running, entry))
+        else:
+            companions.append(running)
+    return courses, companions
+
+
+def step_down_orders(
+    course: Order,
+    entry: dict[str, Any],
+    drugs: Mapping[str, Any],
+    country: str,
+    day_start: datetime,
+    *,
+    encounter_id: str,
+    patient_id: str,
+    ordered_by: str,
+) -> list[Order]:
+    """The oral step-down order(s) of ``course`` for the decision at ``day_start``, not yet placed:
+    the oral drug's first dose is its first slot of that day (``administer_from``,
+    ``first_dose_at_start``); it replaces the course (``prior_order_id``) and takes its id plus
+    ``-STEPDOWN``. Draws nothing."""
+    from clinosim.modules.order.engine import protocol_medication_orders
+
+    oral_spec = step_down_entry(drugs, country, str(entry["step_down"]))
+    if oral_spec is None:
+        raise ValueError(f"no discharge_oral entry for step_down {entry['step_down']!r}")
+    oral = protocol_medication_orders(
+        oral_spec,
+        order_id=f"{course.order_id}{STEP_DOWN_ORDER_ID_SUFFIX}",
+        encounter_id=encounter_id,
+        patient_id=patient_id,
+        country=country,
+        ordered_datetime=day_start,
+        ordered_by=ordered_by,
+        urgency="routine",
+        order_set=course.order_set,
+    )
+    for o in oral:
+        hours = admin_hours_from_frequency(int(o.frequency_per_day or 1))
+        o.administer_from = datetime.combine(day_start.date(), time()) + timedelta(hours=hours[0])
+        o.first_dose_at_start = True
+        o.prior_order_id = course.order_id
+        count("order.antibiotic_step_down.oral_ordered")
+    return oral
+
+
+def end_iv_course(course: Order, oral: Order) -> None:
+    """The IV course runs until the oral drug's first dose (``administer_until``)."""
+    assert oral.administer_from is not None
+    course.administer_until = oral.administer_from
+    count("order.antibiotic_step_down.switched")
+
+
+def end_companion_course(companion: Order, switch: datetime) -> None:
+    """A companion IV antibiotic ends with the course, without an oral drug of its own."""
+    companion.administer_until = switch
+    count("order.antibiotic_step_down.companion_ended")

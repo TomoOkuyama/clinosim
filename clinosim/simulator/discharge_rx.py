@@ -684,14 +684,27 @@ def _add_protocol_discharge_oral(state: _DischargeDraft, rng: np.random.Generato
     if isinstance(discharge_drugs, dict):
         discharge_drugs = [discharge_drugs]
 
-    for picked in select_with_exclusive_classes(
+    picks = select_with_exclusive_classes(
         discharge_drugs,
         exclusive_classes,
         rng,
         independent_mode="always",
         context=f"disease {state.disease_id!r} discharge_oral",
         patient_age=_age_years_at(state.patient, state.admission_time),
-    ):
+    )
+    # Issue #4112: an oral drug begun in hospital stays the one of its exclusive class (the draw
+    # does not put a second agent of the class beside it).
+    begun = {
+        str(e.get("drug_class")): e
+        for e in discharge_drugs
+        if isinstance(e, dict)
+        and e.get("drug_class") in exclusive_classes
+        and e.get("drug_id") in state.course_days_left
+    }
+    if begun:
+        count("discharge.step_down.exclusive_class_kept", when=any(p.get("drug_class") in begun for p in picks))
+        picks = [p for p in picks if p.get("drug_class") not in begun] + list(begun.values())
+    for picked in picks:
         # Issue #4113: an oral course begun in hospital (the step-down of a
         # parenteral course) continues for the days it has left; it is not
         # prescribed again once it ended in hospital.

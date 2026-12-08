@@ -46,6 +46,7 @@ __all__ = [
     "RESUMED_ORDER_ID_INFIX",
     "STEP_DOWN_ORDER_ID_SUFFIX",
     "continue_parenteral_while_nil_by_mouth",
+    "is_step_down_order",
     "link_step_down",
     "step_down_days_left",
     "step_down_entry",
@@ -58,6 +59,12 @@ STEP_DOWN_ORDER_ID_SUFFIX = "-STEPDOWN"
 # take its oral step-down (Issue #4466): the id of the parenteral course plus
 # this infix and the number of the resumption (1, 2, ...).
 RESUMED_ORDER_ID_INFIX = "-RESUMED-"
+
+
+def is_step_down_order(order: Order) -> bool:
+    """Whether ``order`` is the oral step-down of a parenteral course: its id carries the suffix
+    (a substitute the drug-safety gate placed keeps it before its own ``-SUB``)."""
+    return STEP_DOWN_ORDER_ID_SUFFIX in order.order_id
 
 
 def _entries(block: Any, country: str) -> list[dict[str, Any]]:
@@ -122,7 +129,7 @@ def step_down_days_left(orders: Iterable[Order], administrations: Iterable[Medic
     for order in orders:
         if (
             order.order_type != OrderType.MEDICATION
-            or not order.order_id.endswith(STEP_DOWN_ORDER_ID_SUFFIX)
+            or not is_step_down_order(order)
             or order.status == OrderStatus.CANCELLED
             or order.administer_from is None
             or not order.duration_days
@@ -143,7 +150,7 @@ def _step_down_pairs(orders: list[Order]) -> list[tuple[Order, Order]]:
     for oral in orders:
         if (
             oral.order_type != OrderType.MEDICATION
-            or not oral.order_id.endswith(STEP_DOWN_ORDER_ID_SUFFIX)
+            or not is_step_down_order(oral)
             or oral.administer_from is None
             or oral.status in ended
         ):

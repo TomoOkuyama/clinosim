@@ -92,6 +92,14 @@ from clinosim.modules.observation.ventricular_rate import (
     ventricular_rate_course,
     ventricular_rate_uncontrolled,
 )
+from clinosim.modules.order.antibiotic_step_down import (
+    antibiotic_step_down_rules,
+    criteria_met,
+    end_companion_course,
+    end_iv_course,
+    step_down_courses,
+    step_down_orders,
+)
 from clinosim.modules.order.dose_steps import end_scheduled_steps
 from clinosim.modules.order.engine import (
     parse_dose_string,
@@ -110,7 +118,7 @@ from clinosim.modules.order.maintenance_iv_fluid import (
 from clinosim.modules.order.mar import generate_mar
 from clinosim.modules.order.medication_course import has_placed_order, running_order
 from clinosim.modules.order.pediatric_dose import ChildDosing, child_dosing
-from clinosim.modules.order.step_down import continue_parenteral_while_nil_by_mouth
+from clinosim.modules.order.step_down import continue_parenteral_while_nil_by_mouth, is_step_down_order
 from clinosim.modules.order.stop_marker import (
     STOP_REASON_ANTITHROMBOTIC_PLAN,
     STOP_REASON_ARCHETYPE_SWITCH,
@@ -1958,6 +1966,47 @@ def _order_diet(stay: _Stay, run: _Run, day: int) -> None:
         run.oral_diet_since_day = day
 
 
+def _step_down_antibiotics(stay: _Stay, run: _Run, day: int) -> None:
+    """Issue #4112: at the start of the day, the admission IV antibiotic whose protocol entry names
+    step-down criteria (``order.antibiotic_step_down``) is stepped down to its oral drug when the
+    patient meets them (the readings of the day before, an oral diet in force, not nil by mouth).
+    The oral order is placed through the drug-safety gate; only a placed one ends the IV course
+    (and its companion antibiotics), at the oral drug's first dose, charted by the day's MAR.
+    Draws nothing."""
+    if day < antibiotic_step_down_rules().min_hospital_day:
+        return
+    drugs = stay.protocol.drugs
+    day_start = hospital_day_start(stay.admission_time, day)
+    courses, companions = step_down_courses(run.orders, drugs, stay.country_key, stay.encounter_id, day_start)
+    if not courses:
+        return
+    oral_intake = run.oral_diet_since_day is not None and (
+        npo_reason_at(run.vitals, day_start, run.oxygen.ventilated_at, niv_at=run.oxygen.niv_at) is None
+    )
+    switch: datetime | None = None
+    for course, entry in courses:
+        if not criteria_met(str(entry["step_down_criteria"]), run.vitals, day_start, oral_intake=oral_intake):
+            continue
+        oral = step_down_orders(
+            course,
+            entry,
+            drugs,
+            stay.country_key,
+            day_start,
+            encounter_id=stay.encounter_id,
+            patient_id=stay.patient.patient_id,
+            ordered_by=stay.attending_id,
+        )
+        placed = [o for o in _place_medication_orders(stay, run, oral) if is_step_down_order(o)]
+        count("order.antibiotic_step_down.oral_rejected_by_gate", when=not placed)
+        if placed:
+            end_iv_course(course, placed[0])
+            switch = placed[0].administer_from
+    if switch is not None:
+        for companion in companions:
+            end_companion_course(companion, switch)
+
+
 def _continue_parenteral_step_down(stay: _Stay, run: _Run, day: int) -> None:
     """Issue #4466: before the day's MAR, the parenteral drug of an oral
     step-down (Issue #4113) is given while the patient is nil by mouth at the
@@ -2797,6 +2846,8 @@ def _run_daily_loop(
         if day == 0:
             _decide_admission_renal_doses(stay, run)  # Issue #4179
             _reverse_held_anticoagulants(stay, run)  # Issue #4306
+        # Issue #4112: before the renal review, which then reads the oral drug as the course's last order.
+        _step_down_antibiotics(stay, run, day)
         _review_renal_doses(stay, run, day)  # Issue #4316
         # Issue #4140: the after-results responses, in this fixed order (design section 4.4).
         hyperkalemia = respond_to_hyperkalemia(
