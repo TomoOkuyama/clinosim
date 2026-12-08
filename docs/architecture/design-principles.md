@@ -319,7 +319,7 @@ When the configured budget limit is reached, llm_service automatically switches 
 | AD-10 | Batch + cache strategy: LLM called at key narrative points only, with pattern caching |
 | AD-11 | All LLM calls go through `llm_service` module. No other module may call LLM directly. Prompt templates and fallback logic are centralized here. |
 | AD-13 | Two LLM task categories: JUDGMENT (always English, structured response) and NARRATIVE (output in target country language). Judgment in English maximizes quality and token efficiency. |
-| AD-16 | Reproducibility via hierarchical seed management. Same seed + same config = identical structural data. LLM outputs cached for reproducibility. |
+| AD-16 | Reproducibility via hierarchical seed management. Same seed + same config = identical structural data. LLM outputs cached for reproducibility. Since AD-74 the guarantee is only that the same options give the same data; a change may move other patients' data (per-feature RNG isolation, AD-59, is retired). |
 | AD-17 | Three-stage output: (1) Simulation (+ JUDGMENT LLM) → CIF structural (immutable, ~10.6K tokens/patient for JUDGMENT) → (2) CIF + NARRATIVE LLM → narrative layer (replaceable, re-generatable with different LLM, ~30K tokens/patient) → (3) structural + narrative → format adapters. |
 | AD-18 | Pydantic BaseModel for all YAML-loaded config types (schema validation at load time). @dataclass for runtime-only types. |
 | AD-19 | Preset + override configuration pattern: `SimulatorConfig.preset("japan_medium").override({...})` |
@@ -345,7 +345,7 @@ The simulation engine (population, physiology, disease, order timing, etc.) is f
 > `ENRICHER_SEED_OFFSETS`, `derive_phase_rng(master_seed, PHASE_*, key)` for
 > the simulator phases (life events, inpatient, readmission, outpatient
 > calendar, ED), and salted per-entity seeds (e.g. `perinatal_delivery_seed`,
-> `individual_lab_seed`) — all derived via `hashlib` (never `hash()`);
+> `individual_lab_seed`; these per-feature seeds are being removed under AD-74) — all derived via `hashlib` (never `hash()`);
 > `derive_phase_rng` returns a `clinosim.determinism` RNG proxy. The LLM cache is `PromptCache` in
 > `clinosim/modules/llm_service/cache.py` (see architecture-notes §8). The
 > sketches below are the original design.

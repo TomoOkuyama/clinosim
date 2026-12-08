@@ -1,6 +1,6 @@
 ## Recording a decision
 
-This file holds the full text of the architecture decision records (ADRs) AD-42 to AD-48 and AD-61 onward; the other records are summarized in the ADR tables of [`design-principles.md`](design-principles.md) and [`architecture-notes.md`](architecture-notes.md). The practice below describes how the records are kept; AD-72 and AD-73 (2026-11-28) are the latest examples of it.
+This file holds the full text of the architecture decision records (ADRs) AD-42 to AD-48 and AD-61 onward; the other records are summarized in the ADR tables of [`design-principles.md`](design-principles.md) and [`architecture-notes.md`](architecture-notes.md). The practice below describes how the records are kept; AD-72 and AD-73 (2026-11-28) and AD-74 (2026-12-08) are the latest examples of it.
 
 **When a record is needed.** A pull request adds an ADR when it:
 
@@ -934,3 +934,40 @@ Negative/neutral:
 **Related documents:**
 
 - Design: [`docs/superpowers/specs/2026-11-28-modular-hooks-design.md`](../superpowers/specs/2026-11-28-modular-hooks-design.md) §7.1 and §11.
+
+---
+
+### AD-74 · Determinism means the same options give the same data; per-feature RNG isolation is retired
+
+**Date:** 2026-12-08
+
+**Status:** Accepted
+
+**Context:**
+
+AD-59 (per-order lab RNG isolation) grew into a rule for the whole code base: every feature draws from a stream of its own, so that a change to one feature cannot move the data of another. The rule was kept by feature-specific seed functions in `clinosim/seeding.py`, `rng_isolated` flags in YAML, draws made and discarded to keep a stream the same length, hash draws used only to avoid touching a stream, "RNG-neutral" comments, and tests asserting that other patients stay byte-identical. The cost is real: the isolation scaffolding is large, a stream that is no longer the stay's own hides the structure of a run, and a modelling change that should simply change outcomes needs extra machinery to avoid it. The property users depend on is smaller than the property the rule protects: the same options give the same bytes.
+
+**Decision:**
+
+- Determinism means one thing: the same options (seed, population, dates, country, knobs) give byte-identical output on any machine. A change to code, YAML or options may change the data of other patients, stays and orders. A pull request that does so states which outputs moved and why. A refactor-only pull request still shows a CIF and FHIR byte-diff of 0.
+- New randomness draws from the generator already in scope (cohort, person or stay stream). No new feature-specific seed function, `rng_isolated` flag, discarded draw or isolation-only `sha_*` is added, and the existing ones are removed in later pull requests under META #4724, each stating the outputs it moves.
+- **Kept:** the `clinosim/determinism.py` proxy; `--cache-dir` (F4 memoize) and `derive_phase_rng` with the `PHASE_*` streams; enricher sub-seeds (`derive_sub_seed`, `ENRICHER_SEED_OFFSETS`); `rng.spawn(len(persons))` per-person streams; `sha_*` and stateless id-derived values that the FHIR emit, the narrative pass or several layers recompute; ordering helpers (`rendezvous_pick`, sorted iteration); wall-clock guards; `scripts/reproduce.sh` and the refactor-diff tooling; `enumeration_case_seed`; and the per-person streams that keep one person's values stable across the person's yearly re-activation (baseline vitals, chronic medication, chemotherapy regimen, emergency and guardian contact, marital status), kept for person coherence and not for isolation.
+- This record supersedes AD-59 and the "local streams" principle and the "RNG-neutral" section of `determinism-and-rng-spec.md`. The text of AD-59 is not rewritten; it carries a superseded-by note. The spec is revised in the same pull request.
+
+**Consequences:**
+
+Positive:
+
+- A modelling change can change outcomes directly; the isolation scaffolding can be deleted, which makes `seeding.py`, the stays and the tests simpler.
+- Reviewers read what moved from the pull request instead of inferring it from a byte-diff that was kept at 0 by construction.
+
+Negative/neutral:
+
+- Removing the existing isolation moves data across a cohort (chronic conditions, lab values, medication administration times and more), so each removal pull request reports its effect and the series is a MINOR-level change when released.
+- Golden files and tests that pin other patients' bytes are rewritten in the same pull requests.
+- Documents and code that say "RNG-neutral" or describe a named seed are stale until the series is finished; the spec carries a transitional note.
+
+**Related documents:**
+
+- Specification: [`docs/design-guides/determinism-and-rng-spec.md`](../design-guides/determinism-and-rng-spec.md) §1, §3 and §4.
+- Earlier records: AD-16 (reproducibility), AD-59 (superseded).

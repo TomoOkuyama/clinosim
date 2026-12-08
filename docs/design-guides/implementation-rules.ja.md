@@ -155,17 +155,18 @@ clinosim は **ロジックをコードに、定数・変数・パラメータ�
 記録せず、取り除く (所有モジュールの公開 API を import する、ロジックを所有
 モジュールへ移す、データを所有モジュールのアクセサ経由で読む)。
 
-## 3. 決定性(AD-16 / AD-59)— 絶対規則
+## 3. 決定性(AD-16 / AD-74)— 絶対規則
 
-**規範仕様:** [`determinism-and-rng-spec.ja.md`](determinism-and-rng-spec.ja.md) が生成器の生成元・シード導出・乱数をずらさない変更・時計の規則とそのガードを定める。以下は要約。
+**規範仕様:** [`determinism-and-rng-spec.ja.md`](determinism-and-rng-spec.ja.md) が生成器の生成元・シード導出・結果を変える変更の報告・時計の規則とそのガードを定める。決定性とは同じオプションなら同じデータになることで、変更が他の出力を動かしてよく、その PR にどの出力が動いたかを書く。以下は要約。
 
 - `random` と `numpy.random.default_rng` 禁止。生成器は必ず `clinosim.determinism.default_rng(seed)` で作り、
   seed は `clinosim/seeding.py` で導出する(`derive_sub_seed(master_seed, module_offset, key)` +
-  `ENRICHER_SEED_OFFSETS` (16-bit hex-ASCII) 登録、または `panel_specimen_seed` / `individual_lab_seed`
-  などの実体ごとの名前付き関数)。call site でシードをハッシュしない。
-- 他の抽選をずらしてはいけない抽選 (RNG 中立な変更) は `clinosim.determinism` のストリーム非消費の
+  `ENRICHER_SEED_OFFSETS` (16-bit hex-ASCII) 登録)。新しい乱数はスコープにある生成器 (集団・人物・入院の
+  乱数列) から引く。機能ごとの名前付きシード関数は足さない (既存のものは削除中)。call site でシードを
+  ハッシュしない。
+- 複数の層が ID だけから再計算する値 (FHIR 出力・ナラティブ) は `clinosim.determinism` のストリーム非消費の
   `sha_quantile` / `sha_bernoulli` / `sha_normal` / `sha_weighted_choice` を使い、`hashlib.sha256` の式を
-  inline で書かない。
+  inline で書かない。他の出力を動かさないための手段ではない。
 - **`datetime.now()` / `date.today()` を生成経路に書かない**。時計を読んでよいファイルは
   `tests/unit/docs/test_determinism_spec_guards.py` に固定されており、増やすのは禁止。narrative の `generated_at` は
   文書自身の時刻 (`NarrativePass._document_timestamp`)。
@@ -249,7 +250,7 @@ clinosim は **ロジックをコードに、定数・変数・パラメータ�
 | 横断ロジック | canonical 入口(owner) | 規約 / データ源 |
 | --- | --- | --- |
 | **データ参照**(YAML/参照データの load) | 各 module の `load_X()`(`@lru_cache` + `_HERE/_REF_DIR/_LOCALE` path 定数 + `load_validated_yaml` による load 時の Pydantic モデル検証)。他 module の reference_data は owner の accessor 経由(§5) | Layer 1 = `modules/*/reference_data/`・`locale/`・`config/`。cached loader の戻り値は shared read-only(mutate 禁止) |
-| **データ生成**(乱数・生理・重症度) | 乱数 = `derive_sub_seed` + `ENRICHER_SEED_OFFSETS` か `seeding.py` の名前付き関数で seed した `determinism.default_rng`(lab は `panel_specimen_seed`/`individual_lab_seed`)、ストリーム非消費の抽選 = `determinism.sha_*`。重症度 = `disease.severity.sample_severity`。course = `clinical_course.select_archetype`。生理 = `physiology.engine`(initialize_state / derive_lab_values) | 全乱数 seed 由来で決定的(AD-16)。臨床値は疾患/検査 YAML 駆動、Python にハードコードしない。`rng.choice(p=)` は `normalize_probabilities(p, fallback="raise")` 経由 |
+| **データ生成**(乱数・生理・重症度) | 乱数 = スコープにある生成器、または `derive_sub_seed` + `ENRICHER_SEED_OFFSETS` で seed した `determinism.default_rng`(機能ごとの名前付きシード関数は削除中)、複数の層が再計算する ID 由来の値 = `determinism.sha_*`。重症度 = `disease.severity.sample_severity`。course = `clinical_course.select_archetype`。生理 = `physiology.engine`(initialize_state / derive_lab_values) | 全乱数 seed 由来で決定的(AD-16)。臨床値は疾患/検査 YAML 駆動、Python にハードコードしない。`rng.choice(p=)` は `normalize_probabilities(p, fallback="raise")` 経由 |
 | **コードマッピング**(内部名→標準コード→表示) | 内部名→標準コード = `locale/<country>/code_mapping_*.yaml`。国→コード体系 = `system_key_for(kind, country)`。code→display = `display(system, code, lang) or <fallback>`。system URI = `get_system_uri(key)` | `codes/data/*.yaml`(EN 必須、国際標準、locale 非依存)。display 文字列・URI・コードの hardcode/捏造禁止。CIF は code のみ(AD-30) |
 | **多言語対応**(i18n) | 国判定 = `is_jp`/`is_us`、表示言語 = `countries.lang_for(country)`。表示解決は [コードマッピングと多言語化の仕様](code-mapping-and-localization-spec.ja.md) に従う: コードは `display(...)`、FHIR の coding は `dual_slot_concept` / `system_coding`、語彙は `vocab_display` | 変換は language-neutral(AD-44):enrichment は英語構造化データを産み、LLM が翻訳。**JP 出力は全 display 日本語 / US 出力は日本語 0**(audit の jp_language 軸が強制) |
 

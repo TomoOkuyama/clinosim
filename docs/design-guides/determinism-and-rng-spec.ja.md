@@ -6,10 +6,10 @@
 
 ## 1. 原則
 
-1. **同じ入力なら同じ出力。** 実行は設定(人口・シード・日付・国・プロバイダ)だけの純関数で、出力は実行・マシン・CPU アーキテクチャをまたいでバイト一致する(AD-16)。
+1. **同じオプションなら同じデータ。** 実行はオプション(シード・人口・日付・国・各種ノブ・プロバイダ)だけの純関数で、同じオプションなら出力は実行・マシン・CPU アーキテクチャをまたいでバイト一致する(AD-16、AD-74)。ここでいう決定性はこれがすべてである。コード・YAML・オプションの変更で、他の患者・入院・オーダーのデータが変わってよい。変わらないことは求めない(§4)。
 2. **乱数生成器の生成元は一つ。** 乱数生成器はすべて `clinosim.determinism.default_rng` で作る。それ以外で numpy の生成器を作らず、Python の `random` モジュールや大域乱数状態も使わない。
 3. **シード導出は一つ。** シードはすべて `clinosim/seeding.py`(登録済みのモジュールオフセットか名前付きシード関数)から得る。Python の `hash()`・時計・オブジェクト id・集合の反復順からは作らない。
-4. **局所ストリーム。** 各判断は、その判断の対象(患者・入院・オーダー・日)をキーにしたストリームから引く。ある判断を変えても別の判断の乱数はずれない(AD-59)。
+4. **その場にある乱数列から引く。** 新しい乱数は、すでにスコープにある生成器から引く。人口の処理なら集団の乱数列、一人の値ならその人の乱数列、入院の中なら入院のフェーズ乱数列である。専用の乱数列を作るのは §3.1 に挙げた理由がある場合だけで、他の出力を動かさないためには作らない。以前の本書は機能ごとに隔離した乱数列を求めていた(AD-59)が、AD-74 がその要求を廃止する。
 5. **生成経路で時計を読まない。** シミュレーション上の時刻は設定と生成済みの事象から決まる。実時間は実行メタデータにだけ使う(§5)。
 6. **規則には必ずガードがある。** 以下の各規則は、それを強制するテストを示す。テストのない規則は §8 に挙げる。
 
@@ -20,7 +20,7 @@
 | 生成器は `determinism.default_rng(seed)` だけで作る。numpy PCG64 のプロキシで、`normal` / `standard_normal` / `beta` / `exponential` をビット再現なアルゴリズム(固定精度の `mpmath`)で引き、それ以外(`random`, `integers`, `choice` …)は整数演算がどこでも同一な numpy に委ねる。 | `clinosim/determinism.py`(`default_rng`, `normal`, `beta`, `exponential`) | `tests/unit/core/test_rng_through_determinism_2529.py`(`determinism.py` 以外に `np.random.default_rng` が無い)、`tests/unit/core/test_determinism.py` |
 | 生成経路で Python の `random` モジュールを import しない。 | — | `tests/unit/docs/test_determinism_spec_guards.py::test_no_stdlib_random` |
 | YAML 由来の確率ベクトルは `rng.choice(p=...)` の前に `normalize_probabilities(p, fallback="raise")` を通す。 | `clinosim/modules/_shared.py::normalize_probabilities` | `implementation-rules.ja.md` §4(レビュー) |
-| ストリームを要さない選択(看護師・左右・時刻などの安定した「ランダム風」の選択)は生成器でなくハッシュを使う。乱数を消費しないので、足してもストリームはずれない。 | `determinism.sha_quantile` / `sha_bernoulli` / `sha_normal` / `sha_weighted_choice` / `sha_index`、`seeding.rendezvous_pick` / `id_hashes`、`seeding.morse_fall_history_unit` | `tests/unit/core/test_hash_draws_use_determinism_2837.py`(`determinism.py` / `seeding.py` の外で `sha256` → `int.from_bytes` の抽選を書かない、ratchet リスト。`sha_index` / `sha_quantile` の式)、`tests/unit/modules/order/test_mar_hash_draws_2815.py`(`sha_*` の抽選)、`tests/unit/simulator/test_ed_slot_stable_pick_2357.py`(`rendezvous_pick`)、`tests/unit/modules/observation/test_morse_items_2692.py`(`morse_fall_history_unit`) |
+| 複数の層が ID だけから同じ値を再計算しなければならない値(FHIR 出力やナラティブでの、看護師・左右・時刻などの安定した「ランダム風」の選択)は、生成器でなくハッシュを使う。乱数を消費しないので、どの層も同じ値を導ける。 | `determinism.sha_quantile` / `sha_bernoulli` / `sha_normal` / `sha_weighted_choice` / `sha_index`、`seeding.rendezvous_pick` / `id_hashes`、`seeding.morse_fall_history_unit` | `tests/unit/core/test_hash_draws_use_determinism_2837.py`(`determinism.py` / `seeding.py` の外で `sha256` → `int.from_bytes` の抽選を書かない、ratchet リスト。`sha_index` / `sha_quantile` の式)、`tests/unit/modules/order/test_mar_hash_draws_2815.py`(`sha_*` の抽選)、`tests/unit/simulator/test_ed_slot_stable_pick_2357.py`(`rendezvous_pick`)、`tests/unit/modules/observation/test_morse_items_2692.py`(`morse_fall_history_unit`) |
 
 ## 3. シードを導く
 
@@ -28,21 +28,37 @@
 |---|---|---|
 | モジュールのストリームは `derive_sub_seed(master_seed, ENRICHER_SEED_OFFSETS[<モジュール>], <対象キー>)`。オフセットはモジュール名を表す 2 文字の ASCII 略号を 16 ビット値にしたもの(`"IM"` → `0x494D`、`0x10000` 未満)で一度だけ登録し、モジュール間で重複しない。`identity` と `microbiology` は既存の 10 進値を維持する。 | `seeding.derive_sub_seed`, `seeding.ENRICHER_SEED_OFFSETS` | `tests/unit/core/test_enricher_seed_offsets.py`(重複なし・16 ビット・既存値の維持)、`tests/unit/core/test_seeding.py`(`derive_sub_seed` の式を固定) |
 | シミュレーションフェーズのストリームは `derive_phase_rng(master_seed, PHASE_<名>, key)`。フェーズの salt は `_PHASE_OFFSETS` に登録する。 | `seeding.derive_phase_rng`, `PHASE_LIFE_EVENT` / `PHASE_INPATIENT_SIM` / `PHASE_READMISSION` / `PHASE_OUTPATIENT_CAL` / `PHASE_ED_VISIT` | `tests/unit/core/test_seeding.py` |
-| 繰り返し使う対象ごとのストリームには名前付きシード関数があり、呼び出し側はみな同じ導き方をする。 | `seeding.py`: `panel_specimen_seed`(検査パネル)、`individual_lab_seed`(検査オーダー)、`chronic_medication_seed`, `discharge_prescription_seed`, `ambulatory_visit_length_seed`, `issue939_procedure_seed`, `chronic_augment_sex_seed`, `chronic_isolated_seed`, `longitudinal_event_seed`, `perinatal_delivery_seed`, `chemotherapy_regimen_seed`, `daily_output_seed`, `text_seed`, `radiation_therapy_seed`, `avpu_day_seed`, `newborn_seed`, `pregnancy_outcome_seed`, `newborn_conditions_seed`, `enumeration_case_seed`, `identity_person_seed` | `tests/unit/core/test_seeding.py`(`panel_specimen_seed` の式を固定)、`tests/unit/core/test_rng_through_determinism_2529.py`(`text_seed` の式を固定)。他の名前付きシードは呼び出し側のテストでのみ確かめる(§8) |
+| 繰り返し使う対象ごとのストリームには名前付きシード関数があり、呼び出し側はみな同じ導き方をする(大半は廃止中。この表の下の過渡注記を参照)。 | `seeding.py`: `panel_specimen_seed`(検査パネル)、`individual_lab_seed`(検査オーダー)、`chronic_medication_seed`, `discharge_prescription_seed`, `ambulatory_visit_length_seed`, `issue939_procedure_seed`, `chronic_augment_sex_seed`, `chronic_isolated_seed`, `longitudinal_event_seed`, `perinatal_delivery_seed`, `chemotherapy_regimen_seed`, `daily_output_seed`, `text_seed`, `radiation_therapy_seed`, `avpu_day_seed`, `newborn_seed`, `pregnancy_outcome_seed`, `newborn_conditions_seed`, `enumeration_case_seed`, `identity_person_seed` | `tests/unit/core/test_seeding.py`(`panel_specimen_seed` の式を固定)、`tests/unit/core/test_rng_through_determinism_2529.py`(`text_seed` の式を固定)。他の名前付きシードは呼び出し側のテストでのみ確かめる(§8) |
 | シードは `hashlib.sha256` で計算し、`hash()`(`PYTHONHASHSEED` でプロセスごとに変わる)は使わない。 | `seeding.derive_sub_seed`, `seeding.text_seed` | `tests/unit/docs/test_determinism_spec_guards.py::test_no_builtin_hash_call` |
 | 合併症アクションの種類 (`clinical_course.complication_handlers` の handler) が使う乱数は、`complication_action_seed(kind, encounter_id, day, complication)` で seed した生成器から引く。これは `complication-action:{kind}:{encounter_id}:{day}:{complication}` の `text_seed` であり、salt が種類を名指すので、新しい種類を加えても `seeding.py` に項目は増えない。handler は入院の RNG から引かない (AD-72)。抗菌薬と治療の段階は `complication_antibiotic_seed` と `complication_treatment_seed` のまま。 | `clinosim/modules/clinical_course/complication_handlers/context.py` (`complication_action_seed`) | `tests/unit/modules/clinical_course/test_complication_handlers_4183.py::test_a_new_kind_seed_is_a_named_digest_of_the_kind`(式を固定) |
 | 人の基礎バイタルサインと慢性疾患によるバイタルの上乗せは、活性化の乱数列ではなく `determinism.default_rng(baseline_vitals_seed(master_seed, person_id))` から引く。年の間に疾患が増えても、その人の安静時心拍数・血圧・SpO2 は動かない。`activate_patient` を呼ぶ側は、実行の seed を `master_seed` として渡す。活性化の乱数列は、これらのために引いていた乱数を引いて捨て続け、その人の他の乱数は動かない。 | `seeding.baseline_vitals_seed`, `activator.activate_patient` | `tests/unit/modules/patient/test_baseline_vitals_own_seed_4561.py` |
 | 人のスナップショットを引いた後に問題リストへ加わる慢性 code の最初のステージは、共有ストリームではなく人物単位の生成器から引く。 | `seeding.longitudinal_stage_seed(person_id, icd_base)`、`longitudinal.engine.seed_missing_stages` | `tests/unit/modules/patient/test_staged_problem_stage_4668_4669.py::test_the_seed_depends_on_the_person_and_the_code_only` |
 
-## 4. 変更で乱数をずらさない
+過渡注記(META #4724)。AD-74 は機能ごとの隔離を廃止する。上の表 3 行目の名前付きシード関数のうち `chronic_medication_seed`・`chemotherapy_regimen_seed`・`enumeration_case_seed`・`identity_person_seed` と §3.1 の人物整合用シードを除くもの、`complication_action_seed` の行、YAML の `rng_isolated` フラグは、一連の PR で順次削除する。各 PR は動く出力を明記する。削除が入るまでは、その行は残っているコードを説明している。新しい名前付きシード関数、新しい `rng_isolated` フラグ、新しい burn(乱数列の長さを保つために引いて捨てる乱数)は足さない。`baseline_vitals_seed` は残す。人の基礎バイタルを年ごとの再活性化をまたいで安定させるもので、隔離ではなく一人の人物の整合性のためである(§3.1)。削除するのは、その横にある引いて捨てる乱数だけである。`longitudinal_stage_seed` は同じ一連の PR で見直す。
 
-新しい機能・項目・モジュール・修正は、変えないものの乱数を動かしてはならない。優先順:
+### 3.1 残すものと理由
 
-1. **乱数を引かない。** 生成済みのデータかハッシュ(§2 最終行)から値を導く。例: 左右のある画像検査の側(`imaging_laterality`)、脳卒中の側(`disease.laterality.stroke_weakness_side`。病巣側 `stroke_lesion_side` はその反対側で、入院時診察と頭部画像レポートが共有する滞在ごとの 1 値)、配置オーダーの投与看護師(`placed_order_mar.stable_nurse`)、Morse 転倒歴項目。
-2. **新しい局所ストリームから引く。** 対象をキーにサブシードを作る(`derive_sub_seed(seed, offset, f"{encounter_id}:{specimen}:{n}")`)。新モジュールなら新しいオフセットを登録する。
-3. **既存ストリームに引きを挿入しない。** 引きの順序を入れ替えない。新しいデータで引くかどうかを分岐させない。いずれもそのストリームの以降の引きをすべてずらし、背後にキャッシュされた患者(人物キャッシュの F4 メモ化)もずらす。
+| 残すもの | 理由 |
+|---|---|
+| `clinosim/determinism.py`(`default_rng` プロキシ、`normal` / `beta` / `exponential`) | プラットフォームをまたぐビット再現性。定義のうち、特別なコードを要する唯一の部分(AD-16)。 |
+| `--cache-dir`(人物キャッシュの F4 メモ化)、`derive_phase_rng` と `PHASE_*` の乱数列 | キャッシュとフェーズ乱数列により、コホートの再生成が安く済み、入院内の処理が先行する人数に左右されない。実行の構造であって、機能ごとの隔離ではない。 |
+| enricher のサブシード(`derive_sub_seed`、`ENRICHER_SEED_OFFSETS`、`api.py`) | enricher の乱数列は対象の実体をキーにするので、入院の後に走る enricher が共有カーソルを要さない。 |
+| `rng.spawn(len(persons))` による人物ごとの乱数列 | 一人の乱数はその人自身の乱数列から引く。 |
+| 一人の値を年ごとの再活性化をまたいで同じに保つ人物単位の乱数列: 基礎バイタル、慢性疾患の薬、化学療法レジメン、緊急連絡先・保護者連絡先、婚姻状況 | 同じ人が、年のプロファイルが変わるたびに安静時心拍数・レジメン・連絡先・婚姻状況を変えてはならない。他の機能からの隔離ではなく、人物の整合性のためである。 |
+| `sha_*` と、FHIR 出力・ナラティブ・複数の層が再計算する、状態を持たない ID 由来の値 | 乱数列を共有できない層どうしが、同じ ID から同じ値を導く必要がある。 |
+| 順序の補助: `rendezvous_pick`、`id_hashes`、整列した反復(§7) | 順序とプール構成が安定する。乱数は引かない。 |
+| 実時間のガード(§5) | 生成経路で時計を読まない。 |
+| `scripts/reproduce.sh` とリファクタリング差分ツール(§6) | 定義を検査し、リファクタリングが何も変えないことを示す。 |
+| `enumeration_case_seed` | 列挙したケースをシードで名指しし、再現できるようにする。 |
 
-結果を変えざるを得ない変更(モデル変更)は、どのストリームが動いたかと、コホートへの効果(§6)を PR に書く。
+## 4. 結果を変える変更
+
+コード・YAML・オプションの変更が、対象としていない患者・入院・オーダーの出力を変えてよい。決定性は「同じオプションなら同じデータ」(§1)であり、「他の出力が変わらないこと」ではないからである。したがって新しい機能・項目・モジュール・修正は次のとおりにする。
+
+1. **その場にある乱数列から引く**(§1.4)。他の出力を守るための新しい乱数列・ハッシュ・捨てる乱数は要らない。
+2. **すでに生成したデータから値が決まるなら、引かずに導く**(左右のある画像検査の側、脳卒中の側、Morse 転倒歴項目)。これはモデル上の選択であって、隔離のための措置ではない。
+3. **どの出力がなぜ動いたかを PR に書く**。変わったパス(例 `orders[].result`、`persons[]` の慢性疾患)、差分のある患者数、理由(モデル変更、または同じ事実を別の乱数列から引くようになった)を書く。比較は同じ基点コミットから作ったコホートで行う(§6)。
+4. **リファクタリングのみの PR は、これまでどおり CIF・FHIR のバイト差分 0 を示す**。同じ基点コミットから作った master と比べる(§6)。リファクタリングは、出力を一切動かしてはならない唯一の種類の変更である。
 
 ## 5. 時計
 
@@ -54,9 +70,9 @@
 ## 6. 検証
 
 - `bash scripts/reproduce.sh` は実行を再現し、全出力ファイルの sha256 を比べる。
-- 出力不変のはずの変更は、同じ基点コミットから作った master に対して CIF・FHIR のバイト差分 0 を示す(US と JP)。
-- リファクタリングは `scripts/refactor-diff.sh <base> <head>` で示す。US・JP コホートに強制シナリオのコーパス(`tests/refactor_corpus/`)を加え、移した経路ごとの発火回数を表示する(`docs/development/testing.ja.md`)。発火カウンタ(`clinosim/fired_counters.py` の `count`)は乱数を消費せず CIF にも FHIR にも書かれないので、カウンタ呼び出しは常に RNG 中立。ガード: `tests/unit/core/test_fired_counters_3976.py`。`ForcedScenario.force_complications` を読むのは `run_forced` だけで、人口ベースの実行は読まない(`tests/unit/simulator/test_forced_complications_3976.py`)。
-- 結果を変える変更は、同じ基点コミットのコホートを比べ、変わったパス(例 `orders[].result`, `microbiology`)と差分のある患者数を PR に書く。意図しないストリームのずれが見えるようにするため。
+- リファクタリングのみの変更は、同じ基点コミットから作った master に対して CIF・FHIR のバイト差分 0 を示す(US と JP)。
+- リファクタリングは `scripts/refactor-diff.sh <base> <head>` で示す。US・JP コホートに強制シナリオのコーパス(`tests/refactor_corpus/`)を加え、移した経路ごとの発火回数を表示する(`docs/development/testing.ja.md`)。発火カウンタ(`clinosim/fired_counters.py` の `count`)は乱数を消費せず CIF にも FHIR にも書かれないので、カウンタ呼び出しは乱数を引かない。ガード: `tests/unit/core/test_fired_counters_3976.py`。`ForcedScenario.force_complications` を読むのは `run_forced` だけで、人口ベースの実行は読まない(`tests/unit/simulator/test_forced_complications_3976.py`)。
+- 結果を変える変更は、同じ基点コミットのコホートを比べ、変わったパス(例 `orders[].result`, `microbiology`)と差分のある患者数を PR に書く(§4)。何が動いたかをレビュアーが確認できるようにするため。
 - テストは seed を選ぶのでなく経路を強制して到達する (`tests/factories/stays.py::build_stay`、`stay_factory` fixture): `ForcedScenario.force_death_day` (`run_forced` が stay に母集団の死亡日を渡す。死亡判定の乱数は従来どおり引く) と `ForcedScenario.force_alive_through_day` (その日まで退院させず、stay の上限をその日より後にし、死亡判定はその日まで引いたうえで無視する。`daily_loop._dies_today`) は `run_forced` だけが読み、母集団実行では常に未設定なので、未設定の実行はこのフィールドが無い場合とバイト単位で同一; ガード: `tests/unit/factories/test_stay_factory_4591.py`。
 - 患者単位の判断ログ (`clinosim/decision_log.py`、`clinosim simulate --decision-log`、Issue #4594) は fired counter と同じ観測用の仕組みである: 既定は無効で、乱数を消費せず、シミュレーションのコードは読まず、`<output-dir>/decisions.log` に書く。名前が `.log` で終わるので `tests/refactor_corpus/run_corpus.py` の `compare` も `scripts/reproduce.sh` のハッシュ (`*.json` と `*.ndjson` すべて) も対象にしない; ガード: `tests/unit/log/test_decision_log_4594.py`。
 
@@ -64,7 +80,7 @@
 
 - 引きにつながる集合・辞書の走査は先に並べ替える。並べ替えない集合の順序は文字列ハッシュに依存する。
 - `@lru_cache` ローダーの戻り値は共有物で、書き換えない(`implementation-rules.ja.md` §3)。
-- enricher の順序(`stage` + `order`)と `NarrativePass` の走査順は固定。変えるとストリーム変更になる(§4)。
+- enricher の順序(`stage` + `order`)と `NarrativePass` の走査順は固定。変えると出力が変わる(§4)。
 
 ## 8. 未対応
 
@@ -74,5 +90,5 @@
 |---|---|
 | `sha_*` 補助関数より前からある 3 つのインラインのハッシュ抽選は、切り替えると既存の出力が変わるため独自の式のまま残す: `modules/output/fhir_r4/labs/anthropometrics.py`、`modules/document/narrative/_narrative_utils.py`、`modules/population/_demographics.py`。ratchet の残り 2 件(`modules/imaging/engine.py`、`modules/encounter/engine.py`)はハッシュから識別子を作るだけで、抽選はしない。 | `tests/unit/core/test_hash_draws_use_determinism_2837.py` の `_RATCHET`(縮小のみ) |
 | YAML 由来の全ベクトルに `normalize_probabilities(p, fallback="raise")` を通す規則(§2)には完全なガードが無い。`tests/unit/modules/population/test_fallback_raise_callsites.py` は既知の 10 か所を確かめ、新しい呼び出し箇所はレビューで確かめる。 | レビュー |
-| `panel_specimen_seed` と `text_seed` 以外の名前付きシード関数(§3)は式を固定していない。 | レビュー |
+| `panel_specimen_seed` と `text_seed` 以外の名前付きシード関数(§3)は式を固定していない。大半は廃止中(§3 の過渡注記)。 | レビュー |
 | キャッシュ付きローダーの戻り値を書き換えない(§7)。 | レビュー |

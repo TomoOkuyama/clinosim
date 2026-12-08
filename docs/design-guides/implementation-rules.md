@@ -190,21 +190,23 @@ All six totals are 0, and the test asserts it: a new violation is not
 recorded in the baseline, it is removed (import the owner's public API, move
 the logic to the owning module, or read the data through the owner's accessor).
 
-## 3. Determinism (AD-16 / AD-59) — absolute rules
+## 3. Determinism (AD-16 / AD-74) — absolute rules
 
-**Normative spec:** [`determinism-and-rng-spec.md`](determinism-and-rng-spec.md) defines the generator factory, seed derivation, RNG-neutral changes and clock rules, with their guards. Below is a summary.
+**Normative spec:** [`determinism-and-rng-spec.md`](determinism-and-rng-spec.md) defines the generator factory, seed derivation, how outcome changes are reported and the clock rules, with their guards. Determinism means the same options give the same data; a change may move other outputs and its PR states which. Below is a summary.
 
 - `random` and `numpy.random.default_rng` are forbidden. Every
   generator comes from `clinosim.determinism.default_rng(seed)` with
   a seed derived in `clinosim/seeding.py`
   (`derive_sub_seed(master_seed, module_offset, key)` + registration
-  under `ENRICHER_SEED_OFFSETS` (16-bit hex-ASCII), or a named
-  per-entity seed function such as `panel_specimen_seed` /
-  `individual_lab_seed`). Never hash a seed at the call site.
-- A draw that must not shift any other draw (an RNG-neutral change)
-  uses the stream-free `sha_quantile` / `sha_bernoulli` /
-  `sha_normal` / `sha_weighted_choice` from `clinosim.determinism`,
-  never an inline `hashlib.sha256` formula.
+  under `ENRICHER_SEED_OFFSETS` (16-bit hex-ASCII)). New randomness
+  draws from the generator already in scope (cohort, person or stay
+  stream); do not add a named per-feature seed function (the existing
+  ones are being removed). Never hash a seed at the call site.
+- A value that several layers must recompute from an id alone
+  (FHIR emit, narrative) uses the stream-free `sha_quantile` /
+  `sha_bernoulli` / `sha_normal` / `sha_weighted_choice` from
+  `clinosim.determinism`, never an inline `hashlib.sha256` formula.
+  It is not a way to keep other outputs from moving.
 - **`datetime.now()` / `date.today()` do not appear on the
   generation path.** The files allowed to read a clock are pinned
   in `tests/unit/docs/test_determinism_spec_guards.py`; adding more is
@@ -321,7 +323,7 @@ canonical entry point** and is not re-implemented at call sites
 | Cross-cutting axis | Canonical entry (owner) | Convention / data source |
 |---|---|---|
 | **Data reference** (YAML / reference-data load) | Each module's `load_X()` (`@lru_cache` + `_HERE / _REF_DIR / _LOCALE` path constants + a Pydantic model checked at load via `load_validated_yaml`). Reach other-module `reference_data` through the owner's accessor only (§5). | Layer 1 = `modules/*/reference_data/` / `locale/` / `config/`. A cached loader's return value is a shared read-only object (mutation forbidden). |
-| **Data generation** (RNG / physiology / severity) | RNG = `determinism.default_rng` seeded by `derive_sub_seed` + `ENRICHER_SEED_OFFSETS` or a named `seeding.py` function (labs = `panel_specimen_seed` / `individual_lab_seed`); stream-free draws = `determinism.sha_*`. Severity = `disease.severity.sample_severity`. Course = `clinical_course.select_archetype`. Physiology = `physiology.engine` (`initialize_state` / `derive_lab_values`). | Every RNG is seed-derived and deterministic (AD-16). Clinical values are driven from disease / lab YAML — never hard-coded in Python. `rng.choice(p=)` goes through `normalize_probabilities(p, fallback="raise")`. |
+| **Data generation** (RNG / physiology / severity) | RNG = `determinism.default_rng`, drawn from the generator in scope or seeded by `derive_sub_seed` + `ENRICHER_SEED_OFFSETS` (the named per-feature seed functions are being removed); id-derived values several layers recompute = `determinism.sha_*`. Severity = `disease.severity.sample_severity`. Course = `clinical_course.select_archetype`. Physiology = `physiology.engine` (`initialize_state` / `derive_lab_values`). | Every RNG is seed-derived and deterministic (AD-16). Clinical values are driven from disease / lab YAML — never hard-coded in Python. `rng.choice(p=)` goes through `normalize_probabilities(p, fallback="raise")`. |
 | **Code mapping** (internal name → standard code → display) | Internal name → standard code = `locale/<country>/code_mapping_*.yaml`. Country → code system = `system_key_for(kind, country)`. code → display = `display(system, code, lang) or <fallback>`. System URI = `get_system_uri(key)`. | `codes/data/*.yaml` (`en` required, international standards, locale-independent). Hard-coding or fabricating display strings / URIs / codes is forbidden. CIF holds codes only (AD-30). |
 | **Multilingual** (i18n) | Country decision = `is_jp` / `is_us`; display language = `countries.lang_for(country)`. Display resolution follows the [code mapping and localization spec](code-mapping-and-localization-spec.md): `display(...)` for codes, `dual_slot_concept` / `system_coding` for FHIR codings, `vocab_display` for vocabularies. | Conversion is language-neutral (AD-44): enrichment produces English structured data; the LLM handles translation. **JP output: every display Japanese; US output: zero Japanese** (enforced by the audit's jp_language axis). |
 

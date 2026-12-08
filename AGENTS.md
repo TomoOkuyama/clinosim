@@ -475,7 +475,7 @@ The loader falls back to English if a requested language is missing.
 - ❌ **Never store display text in CIF.** CIF contains codes + system keys; display is resolved at output time.
 - ❌ **Never hardcode FHIR system URIs.** Use `clinosim.codes.get_system_uri(system_key)`.
 - ❌ **Never add a code without an `en` entry.** English is required.
-- ❌ **Never use `random` or `numpy.random.default_rng`.** Use `clinosim.determinism.default_rng` with a seed from `clinosim/seeding.py`, or a stream-free `sha_*` draw.
+- ❌ **Never use `random` or `numpy.random.default_rng`.** Use `clinosim.determinism.default_rng`; new randomness draws from the generator already in scope (cohort, person or stay stream). Determinism means the same options give the same data (AD-74); a change may move other outputs, and its PR states which. Do not add a new named seed function, `rng_isolated` flag or discarded draw to protect other outputs.
 - ❌ **Never re-implement a shared helper.** Look it up in the [shared-helpers catalog](docs/design-guides/shared-helpers-catalog.md).
 - ❌ **Never call LLM APIs from outside `llm_service`.**
 - ❌ **Never put a shared data type inside module code.** Types used by more than one module live in `clinosim/types/`.
