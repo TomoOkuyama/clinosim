@@ -49,11 +49,13 @@ diff します。exit 0 = byte-identical、exit 1 = 決定性回帰 (該当
 
 - 各モジュールは master seed から sub-seed を派生; `random.random()`
   やグローバル RNG state 禁止。
-- Per-order lab RNG isolation (AD-59): 検体拒否 / 溶血 / 技師 /
-  ノイズは per-order sub-RNG なので、あるパネルの YAML 編集が無関係
-  患者のコホートをシフトさせられない。
+- 決定性とは、同じオプション (シード・人口・日付・国・各種ノブ) なら
+  どのマシンでも出力がバイト一致することである (AD-74。AD-59 の
+  per-order lab RNG 分離を置き換える)。コード・YAML・オプションの
+  変更で他の患者のデータが変わってよい。その PR にどの出力がなぜ
+  動いたかを書く。リファクタリングのみの変更はバイト差分 0 を示す。
 - seeded code path を触る全 commit は merge 前に
-  `bash scripts/reproduce.sh` で検証必須。
+  `bash scripts/reproduce.sh` で検証必須。これは同じオプションが同じバイト列を返すことを確かめるもので、他の出力が変わらないことは求めない。
 
 ## クロスプラットフォーム byte-identity (v0.5.0+)
 

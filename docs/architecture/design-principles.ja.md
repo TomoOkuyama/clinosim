@@ -386,7 +386,7 @@ class NarrativeGenerator:
 | AD-10 | バッチ + cache 戦略: LLM はキー narrative ポイントのみで呼ばれ、パターン cache 付き |
 | AD-11 | 全 LLM 呼び出しは `llm_service` モジュール経由。他のモジュールは直接 LLM を呼んではならない。プロンプトテンプレートと fallback ロジックはここに中央化。 |
 | AD-13 | 2 LLM タスクカテゴリ: JUDGMENT (常に英語、構造化応答) と NARRATIVE (対象国言語で出力)。英語 judgment は品質と token 効率を最大化。 |
-| AD-16 | 階層 seed 管理経由の再現性。同 seed + 同 config = 同一構造データ。LLM 出力は再現性のため cache。 |
+| AD-16 | 階層 seed 管理経由の再現性。同 seed + 同 config = 同一構造データ。LLM 出力は再現性のため cache。AD-74 以降、保証するのは同じオプションなら同じデータになることだけで、変更が他の患者のデータを動かしてよい (機能ごとの RNG 分離、AD-59、は廃止)。 |
 | AD-17 | 3 段出力: (1) シミュレーション (+ JUDGMENT LLM) → CIF 構造 (immutable、JUDGMENT で患者あたり ~10.6K token) → (2) CIF + NARRATIVE LLM → narrative 層 (置換可能、異なる LLM で再生成可能、患者あたり ~30K token) → (3) 構造 + narrative → format adapter。 |
 | AD-18 | 全 YAML-loaded config 型に Pydantic BaseModel (ロード時スキーマ検証)。YAML から読み込まれない runtime-only 型に @dataclass。 |
 | AD-19 | プリセット + override 設定パターン: `SimulatorConfig.preset("japan_medium").override({...})` |
@@ -415,7 +415,7 @@ class NarrativeGenerator:
 > module_offset, key)`、simulator の phase (ライフイベント・入院・再入院・
 > 外来カレンダー・ED) 用の `derive_phase_rng(master_seed, PHASE_*, key)`、
 > salt 付きのエンティティ別 seed (例: `perinatal_delivery_seed`、
-> `individual_lab_seed`)。いずれも `hash()` ではなく `hashlib` で導出し、
+> `individual_lab_seed`。これら機能別 seed は AD-74 のもとで削除中)。いずれも `hash()` ではなく `hashlib` で導出し、
 > `derive_phase_rng` は `clinosim.determinism` の RNG proxy を返す。LLM cache は
 > `clinosim/modules/llm_service/cache.py` の `PromptCache`
 > (architecture-notes §8 参照)。以下のスケッチは当初設計。

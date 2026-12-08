@@ -47,11 +47,16 @@ Per [AD-16](../reference/design.md):
 
 - Every module derives a sub-seed from a master seed; no
   `random.random()` or global RNG state.
-- Per-order lab RNG isolation (AD-59): specimen rejection / hemolysis /
-  technician / noise are per-order sub-RNGs, so a YAML edit for one
-  panel cannot shift unrelated patients' cohorts.
+- Determinism means the same options (seed, population, dates,
+  country, knobs) give byte-identical output on any machine (AD-74,
+  which supersedes the per-order lab RNG isolation of AD-59). A change
+  to code, YAML or options may change the data of other patients; its
+  pull request states which outputs moved and why. A refactor-only
+  change shows a byte-diff of 0.
 - Any commit that touches a seeded code path must be verified via
-  `bash scripts/reproduce.sh` before it merges.
+  `bash scripts/reproduce.sh` before it merges. This checks that the same
+  options still give the same bytes; it does not require other outputs to
+  stay as they were.
 
 ## Cross-platform byte-identity (v0.5.0+)
 
