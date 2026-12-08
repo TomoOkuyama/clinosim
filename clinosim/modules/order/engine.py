@@ -977,8 +977,13 @@ def place_admission_orders(
     patient_weight_kg: float | None = None,
     id_infix: str = "",
     ed_period: tuple[datetime, datetime] | None = None,
+    course_time_scale: float = 1.0,
 ) -> list[Order]:
     """Expand protocol admission orders into concrete Order instances.
+
+    ``course_time_scale`` (Issue #4048): how many times faster than authored the
+    stay's clinical course runs (``clinical_course.course_time_scale``); the
+    steps of a ``schedule`` on the course clock end on that scale.
 
     ``id_infix`` (Issue #3392) is put after ``ADM-`` in every order id, so the
     orders of a mixed admission's co-disease (placed with their own RNG) have
@@ -1128,8 +1133,9 @@ def place_admission_orders(
     for med_idx, med_spec in enumerate(first_line_raw):
         if not isinstance(med_spec, dict):
             continue
+        schedule = med_spec.get("schedule")
         course = protocol_medication_orders(
-            med_spec,
+            {**med_spec, "dose": schedule["steps"][0]["dose"]} if schedule else med_spec,
             order_id=_first_line_order_id(encounter_id, med_idx, id_infix),
             encounter_id=encounter_id,
             patient_id=patient_id,
@@ -1140,6 +1146,25 @@ def place_admission_orders(
             ordered_by=ordered_by,
         )
         orders.extend(course)
+        # Issue #4048: the later steps of a drug given in steps (a bronchodilator
+        # stepped down over the stay), each its own order. No RNG draw.
+        if schedule:
+            from clinosim.modules.order.dose_steps import link_dose_steps
+
+            step_orders = [course]
+            for step in schedule["steps"][1:]:
+                step_orders.append(
+                    protocol_medication_orders(
+                        {**med_spec, "dose": step["dose"]},
+                        order_id=_first_line_order_id(encounter_id, med_idx, id_infix),
+                        encounter_id=encounter_id,
+                        patient_id=patient_id,
+                        country=country,
+                        ordered_datetime=course[0].ordered_datetime,
+                        ordered_by=ordered_by,
+                    )
+                )
+            orders.extend(link_dose_steps(step_orders, schedule, admission_time, course_time_scale))
         # Issue #4113: the oral step-down the entry names (a ``discharge_oral``
         # entry) is ordered with the parenteral course and given in hospital
         # from the course's end (``step_down.link_step_down``). No RNG draw.

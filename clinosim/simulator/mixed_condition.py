@@ -32,6 +32,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from clinosim import determinism
 from clinosim.datafiles import load_data_yaml
 from clinosim.modules._shared import CO_DISEASE_SEVERITY, ORDER_SET_ADMISSION_CARE, ORDER_SET_ADMISSION_INITIAL
+from clinosim.modules.clinical_course.engine import course_time_scale
 from clinosim.modules.encounter.timing import EncounterWindow, place_in_window
 from clinosim.modules.order.engine import (
     drop_legacy_duplicate_imaging,
@@ -47,7 +48,7 @@ CO_DISEASE_ID_INFIX = "C"
 """Put after ``ADM-`` in the ids of the co-disease's admission orders."""
 
 _SUPPORTIVE_ID = re.compile(rf"-ADM-{CO_DISEASE_ID_INFIX}S\d+$")
-_FIRST_LINE_ID = re.compile(rf"-ADM-{CO_DISEASE_ID_INFIX}M\d+$")
+_FIRST_LINE_ID = re.compile(rf"-ADM-{CO_DISEASE_ID_INFIX}M\d+(-STEP\d+)?$")
 
 
 class MixedConditionRules(BaseModel):
@@ -222,6 +223,7 @@ def co_disease_orders(
         patient_age=patient_age,
         patient_weight_kg=patient_weight_kg,
         id_infix=CO_DISEASE_ID_INFIX,
+        course_time_scale=course_time_scale(protocol.disease_id, CO_DISEASE_SEVERITY),
     )
     imaging = place_imaging_orders(
         protocol,

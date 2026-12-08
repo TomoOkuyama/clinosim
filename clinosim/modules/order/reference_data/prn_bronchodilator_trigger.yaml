@@ -1,0 +1,31 @@
+# Trigger of an as-needed short-acting bronchodilator (Issue #4048).
+#
+# Read by clinosim/modules/order/prn_bronchodilator.py. An order of a drug of
+# the catalog class `bronchodilator.saba` whose frequency says PRN is not
+# charted on a fixed clock: it is given at a vitals round (see
+# simulator.medication_pipeline.generate_prn_administrations) when the round
+# shows respiratory distress, at least one dosing interval after the previous
+# dose.
+#
+# Sources and modelling choices:
+#   - What was read for this change (GOLD report 2024, "Management of
+#     exacerbations", Bronchodilators, p.106): "short-acting inhaled beta2-agonists,
+#     with or without short-acting anticholinergics, are the initial bronchodilators
+#     for acute treatment of a COPD exacerbation" and the dosing "one or two puffs
+#     every one hour for two or three doses and then every 2-4 hours based on the
+#     patient's response". The report states no vital-sign threshold at which a
+#     dose is called for.
+#   - MODELLING CHOICE (no source read): the two thresholds below are the
+#     convention of this simulator for "respiratory distress at a round": a
+#     saturation below `spo2_below_pct`, or a respiratory rate of
+#     `respiratory_rate_at_least` per minute or more. The saturation limit lies
+#     just above the 88-92 % target range of controlled oxygen that the COPD
+#     protocol itself states (copd_exacerbation.yaml, `Controlled O2 target
+#     SpO2 88-92%`). They are tunable; nothing else depends on them.
+metadata:
+  kind: reference
+  name: prn_bronchodilator_trigger
+  source: clinosim
+
+spo2_below_pct: 90
+respiratory_rate_at_least: 24

@@ -63,7 +63,7 @@
 #   immunosuppressant, ssri, snri, maoi, atypical_antidepressant,
 #   antidepressant, antiparkinsonian, benzodiazepine, anxiolytic, lithium,
 #   mood_stabilizer, analgesic.non_opioid, macrolide, antihypertensive,
-#   antiarrhythmic.class4,
+#   antiarrhythmic.class4, bronchodilator.saba (short-acting beta2-agonist),
 #   antibiotic.{penicillin.bli_combination (a penicillin with a beta-lactamase
 #   inhibitor, Issue #2983), cephalosporin.oral, carbapenem, ...}, ...
 #   Drug-safety rules (modules/drug_safety/reference_data/*.yaml) match by
@@ -495,7 +495,7 @@ drugs:
     codes:
       rxnorm: "435"
       yj: {inhalation: "2254700G4037"}
-    classes: []
+    classes: ["bronchodilator.saba"]   # short-acting beta2-agonist (Issue #4048: a PRN order is charted on its trigger)
     aliases: ["Salbutamol", "Nebulized salbutamol"]   # INN form; "Albuterol" is USAN. META #1849 Phase 5 Step 2.g.
   lactated_ringer_solution:
     names: {en: "Lactated Ringer solution", ja: "乳酸リンゲル液"}

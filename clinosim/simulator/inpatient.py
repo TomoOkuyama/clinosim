@@ -18,6 +18,7 @@ from clinosim.modules.clinical_course.complication_handlers import complication_
 from clinosim.modules.clinical_course.complications import complication_names
 from clinosim.modules.clinical_course.delirium import delirium_code, derive_delirium, has_delirium
 from clinosim.modules.clinical_course.engine import (
+    course_time_scale,
     select_archetype,
 )
 from clinosim.modules.clinical_course.modifier_conditions import archetype_modifier_prevalence
@@ -957,6 +958,8 @@ def _admission_orders(
         # kg of the weight charted at admission (Issue #3004).
         patient_weight_kg=_child.weight_kg if _child else float(getattr(patient, "weight_kg", 0) or 0) or None,
         ed_period=ed_period,
+        # Issue #4048: a drug stepped down on the course clock.
+        course_time_scale=course_time_scale(disease_id, severity),
     )
 
     # Imaging orders from disease YAML imaging_orders[] (Tier 1 #2 PR1).

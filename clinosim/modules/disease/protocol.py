@@ -355,6 +355,25 @@ def validate_first_line_step_down(disease_id: str, drugs: dict[str, Any]) -> Non
                 )
 
 
+def validate_first_line_schedule(disease_id: str, drugs: dict[str, Any]) -> None:
+    """Fail loudly on a ``drugs.first_line`` entry with a ``schedule`` (Issue
+    #4048) that also names a ``step_down`` or sits in a ``select: one_of``
+    block: the steps are orders of their own, so the two ways of replacing an
+    order would meet on the same entry."""
+    block = drugs.get("first_line") if isinstance(drugs, dict) else None
+    if not isinstance(block, dict):
+        return
+    for country, entries in block.items():
+        for entry in [entries] if isinstance(entries, dict) else entries if isinstance(entries, list) else []:
+            if not isinstance(entry, dict) or not entry.get("schedule"):
+                continue
+            where = f"disease {disease_id!r}: drugs.first_line.{country} {entry.get('drug_id')!r}"
+            if entry.get("step_down") or entry.get("duration_days"):
+                raise ValueError(f"{where}: a schedule replaces step_down and duration_days")
+            if block.get("select") == FIRST_LINE_SELECT_ONE_OF:
+                raise ValueError(f"{where}: a schedule is not supported in a select: one_of block")
+
+
 def _validate_escalation_type_signal(disease_id: str, drugs: dict[str, Any]) -> None:
     """3-layer validation of drugs.escalation[*] entries (Issue #460).
 
@@ -1079,6 +1098,7 @@ def load_disease_protocol(disease_id: str) -> DiseaseProtocol:
     _validate_escalation_type_signal(disease_id, data.get("drugs", {}) or {})
     validate_first_line_select(disease_id, data.get("drugs", {}) or {})
     validate_first_line_step_down(disease_id, data.get("drugs", {}) or {})
+    validate_first_line_schedule(disease_id, data.get("drugs", {}) or {})
     _validate_no_name_only_drug(disease_id, data)
     _validate_supportive_drug_identity(disease_id, data.get("order_protocols", {}) or {})
 
