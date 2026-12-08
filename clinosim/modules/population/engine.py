@@ -18,7 +18,6 @@ from clinosim.modules._shared import normalize_probabilities, random_day_of_mont
 from clinosim.modules.disease.protocol import load_disease_protocol
 from clinosim.modules.disease.severity import sample_severity
 from clinosim.modules.immunization.engine import flu_vaccine_licensed_on, seasonal_flu_coverage
-from clinosim.modules.population._condition_visits import condition_visit_events
 from clinosim.modules.population._chemo import (
     _chemo_cycle_events as _chemo_cycle_events,
 )
@@ -46,6 +45,7 @@ from clinosim.modules.population._chronic import (
 from clinosim.modules.population._chronic import (
     _target_prev_at_age_legacy as _target_prev_at_age_legacy,
 )
+from clinosim.modules.population._condition_visits import condition_visit_events
 from clinosim.modules.population._demographics import (
     _care_seeking_threshold_mean as _care_seeking_threshold_mean,
 )
