@@ -223,9 +223,13 @@ def run_forward_loop(ctx: ForwardContext, months: list[tuple[int, int]]) -> None
                 dispatch_post_discharge(index_record, followup_time, ctx)
             elif item.kind == "calendar":
                 event, visit_day = item.payload if isinstance(item.payload, tuple) else (item.payload, None)
-                postponed = dispatch_calendar_event(event, ctx, visit_day=visit_day)
-                if postponed is not None and in_window(postponed.date()):
-                    queue.push(postponed, "calendar", (event, postponed.date()))
+                outcome = dispatch_calendar_event(event, ctx, visit_day=visit_day)
+                if isinstance(outcome, LifeEvent):
+                    # Issue #4689: the re-check of a delayed chemotherapy dose.
+                    if in_window(outcome.timestamp):
+                        queue.push(outcome.timestamp, "calendar", outcome)
+                elif outcome is not None and in_window(outcome.date()):
+                    queue.push(outcome, "calendar", (event, outcome.date()))
             elif item.kind == "ed":
                 wound_visit = dispatch_ed_slot(item.payload, ed_sampler)
                 if wound_visit is not None and in_window(wound_visit.when.date()):

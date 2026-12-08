@@ -5,7 +5,9 @@ counts (GemNabP: the ABRAXANE label's Table 4 and the アブラキサン insert'
 table). ``chemo_regimens.yaml`` ``count_dose_rule`` gives, per country, the
 rulesets (the drugs each governs, the count bands, the dose level of each band
 on Day 8 and on Day 15 by the Day-8 band, the dose of each level); this module
-judges a visit against them. It draws no randomness and states no constant.
+judges a visit against them. It also states how a dose level carries to the next cycle and how
+long a delayed Day 1 waits for its re-check (Issue #4689). It draws no randomness and states no
+constant.
 """
 
 from __future__ import annotations
@@ -14,7 +16,17 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from typing import Any
 
-__all__ = ["CountDose", "WITHHOLD", "decide_count_dose", "rulesets_for", "visit_counts"]
+__all__ = [
+    "CountDose",
+    "WITHHOLD",
+    "carried_level",
+    "decide_count_dose",
+    "any_delay",
+    "recheck_days",
+    "rulesets_for",
+    "visit_counts",
+    "with_carried_level",
+]
 
 WITHHOLD = "withhold"
 _DAY_1 = 1
@@ -81,3 +93,34 @@ def decide_count_dose(
     if level == WITHHOLD:
         return CountDose(band, None, "withhold")
     return CountDose(band, int(level))
+
+
+def carried_level(levels_by_cycle: Mapping[int, int], cycle: int) -> int:
+    """The dose level a ``cycle`` starts from: the level of the last dose given in the latest
+    earlier cycle that gave one (``levels_by_cycle``: cycle -> that level), 0 (full dose) when no
+    earlier cycle gave a dose. The label's Table 4 has no row that raises a level at the start of a
+    cycle, so the level a toxicity left stands."""
+    earlier = [c for c in levels_by_cycle if c < cycle]
+    return int(levels_by_cycle[max(earlier)]) if earlier else 0
+
+
+def with_carried_level(decision: CountDose, carried: int, ruleset: Mapping[str, Any]) -> CountDose:
+    """``decision`` for a cycle that starts ``carried`` levels down: a dose given is stepped down
+    by the carried levels on top of the level the table states for the day (Table 4 words each
+    reduction from the Day-1 or Day-8 dose), up to the lowest level the ruleset has (the label's
+    "if additional dose reduction required: discontinue" is not modelled); a day with no dose
+    stays so."""
+    if decision.level is None or not carried:
+        return decision
+    lowest = max((int(k) for k in (ruleset.get("dose_levels") or {})), default=0)
+    return CountDose(decision.band, min(decision.level + carried, lowest), decision.reason)
+
+
+def any_delay(decisions: Mapping[str, CountDose]) -> bool:
+    """Whether any ruleset delays a Day-1 dose (a combination regimen is delayed as a whole)."""
+    return any(d.reason == "delay" for d in decisions.values())
+
+
+def recheck_days(rule: Mapping[str, Any]) -> int:
+    """The days a delayed Day 1 waits for its re-check (``recheck_days`` of the rule)."""
+    return int(rule.get("recheck_days") or 0)

@@ -11,9 +11,11 @@ no shared global generator is read.
 
 from __future__ import annotations
 
+from dataclasses import replace
 from datetime import date, datetime, timedelta
 from typing import TYPE_CHECKING, Any, TypeVar
 
+from clinosim.fired_counters import count
 from clinosim.locale.clinic_calendar import clinic_visit_day
 from clinosim.locale.i18n import t
 from clinosim.modules.immunization.visits import FLU_VISIT_CONDITION
@@ -212,14 +214,60 @@ def chemo_visit_spec(protocol_source: str, cycle: int, day: int = 1) -> dict:
     return spec
 
 
-def dispatch_calendar_event(event: LifeEvent, ctx: ForwardContext, visit_day: date | None = None) -> datetime | None:
+def _chemo_course_key(event: LifeEvent) -> tuple[str, str, int]:
+    return (event.protocol_source, event.disease_id, event.timestamp.year)
+
+
+def chemo_cycle_move(patient: Any, event: LifeEvent) -> date | None:
+    """The day a chemotherapy visit of the calendar is due after the cycles of its course moved
+    (Issue #4689): its planned day plus the days the course has waited for a delayed Day 1
+    (``visit_ledger.chemo_cycle_shift_days``); ``None`` when it has not moved. A re-check is
+    already on its day."""
+    if event.chemo_recheck:
+        return None
+    shift = patient.visit_ledger.chemo_cycle_shift_days.get(_chemo_course_key(event), 0)
+    return event.timestamp + timedelta(days=shift) if shift else None
+
+
+def chemo_recheck_event(patient: Any, event: LifeEvent, visit_time: datetime) -> LifeEvent | None:
+    """The re-check visit of a Day-1 chemotherapy dose the visit just delayed for a low blood count
+    (Issue #4689): the same cycle day ``recheck_days`` later, with the course's cycles moved by the
+    days waited. ``None`` when the dose was given, or when the re-check falls in the next calendar
+    year (that year's calendar starts its own cycles). Draws no randomness."""
+    from clinosim.locale.loader import load_chemo_regimens
+    from clinosim.modules.order.chemo_count_dose import recheck_days
+
+    if not patient.visit_ledger.chemo_day1_delayed:
+        return None
+    patient.visit_ledger.chemo_day1_delayed = False
+    regimen_name = event.protocol_source.split(":", 1)[-1]
+    rule = ((load_chemo_regimens().get("regimens") or {}).get(regimen_name) or {}).get("count_dose_rule") or {}
+    days = recheck_days(rule)
+    if days <= 0:
+        return None
+    due = visit_time.date() + timedelta(days=days)
+    if due.year != event.timestamp.year:
+        return None
+    shifts = patient.visit_ledger.chemo_cycle_shift_days
+    shifts[_chemo_course_key(event)] = shifts.get(_chemo_course_key(event), 0) + days
+    count("calendar.chemo_visit.recheck_queued")
+    return replace(event, timestamp=due, chemo_recheck=event.chemo_recheck + 1)
+
+
+def dispatch_calendar_event(
+    event: LifeEvent, ctx: ForwardContext, visit_day: date | None = None
+) -> datetime | LifeEvent | None:
     """Simulate one calendar event on its date (``visit_day`` when it was
     postponed), appending its record(s).
 
     Issue #2996: a clinic visit dated while the patient is admitted is not
     held; the return value is the time after discharge to dispatch it at
     instead (``None`` otherwise). A visit the stay pushes into the next
-    calendar year is dropped: that year's calendar has its own visits."""
+    calendar year is dropped: that year's calendar has its own visits.
+
+    Issue #4689: a chemotherapy visit whose cycle has moved (a delayed Day 1)
+    is returned as the time it is due; a visit that delayed its Day-1 dose
+    returns the re-check event for the forward loop to queue."""
     from clinosim.simulator.engine import _handle_overlap_via_merge
 
     day = visit_day or event.timestamp
@@ -228,6 +276,9 @@ def dispatch_calendar_event(event: LifeEvent, ctx: ForwardContext, visit_day: da
         return None
 
     ev_key = f"{event.person_id}|{event.timestamp.isoformat()}|{event.event_type}|{event.disease_id}"
+    if event.chemo_recheck:
+        # a re-check shares its day with the calendar's next visit of the course
+        ev_key += f"|recheck{event.chemo_recheck}"
     ev_rng = derive_phase_rng(ctx.master_seed, PHASE_OUTPATIENT_CAL, ev_key)
 
     visit_time = datetime(
@@ -264,6 +315,13 @@ def dispatch_calendar_event(event: LifeEvent, ctx: ForwardContext, visit_day: da
         master_seed=ctx.master_seed,
         demo=ctx.demo,
     )
+    if event.event_type == "chemo_visit":
+        moved = chemo_cycle_move(patient, event)
+        if moved is not None and day < moved:
+            if moved.year != event.timestamp.year:
+                return None
+            count("calendar.chemo_visit.moved_with_cycle")
+            return datetime.combine(moved, visit_time.time())
     # Issue #2690: a patient is in one clinic at a time — a visit that would
     # overlap an earlier same-day visit starts after it (the minute draw above
     # is unchanged, so no stream moves).
@@ -459,6 +517,8 @@ def dispatch_calendar_event(event: LifeEvent, ctx: ForwardContext, visit_day: da
 
     ctx.patient_records.append(opd_record)
     note_outpatient_visit(ctx.outpatient_day_ends, event.person_id, opd_record)
+    if event.event_type == "chemo_visit":
+        return chemo_recheck_event(patient, event, visit_time)
 
     # Issue #2868: a flu vaccination visit is not a chronic follow-up, so it
     # starts no specialty follow-up (those carried its Z23 reason).

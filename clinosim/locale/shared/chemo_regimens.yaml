@@ -194,9 +194,18 @@ regimens:
     # ``day1_min`` (a Day-1 count below any of these delays the dose), the
     # level each band gives on Day 8 (``day8``) and on Day 15 by the Day-8 band
     # then the Day-15 band (``day15``): 0 is the full dose, 1 and 2 the levels of
-    # ``dose_levels`` and ``withhold`` no dose. A level is within the cycle: the
-    # next cycle starts from the full dose, which the label table does not carry over.
+    # ``dose_levels`` and ``withhold`` no dose. A level carries to the
+    # next cycle (see ``recheck_days`` below).
     count_dose_rule:
+      # A Day-1 dose delayed "until recovery" (Table 4; アブラキサン 第1日目) is re-checked
+      # ``recheck_days`` later by a visit of the same cycle day, which the cycle's later
+      # days and cycles follow (Issue #4689). Neither label gives an interval: one week is the
+      # spacing of the regimen's own visits (Day 1 to Day 8), a modelling assumption.
+      recheck_days: 7
+      # A level a toxicity left carries to the next cycle (Issue #4689): Table 3 names the levels
+      # "dose level reductions" and Table 4 has no row that raises a level at the start of a
+      # cycle; Table 5 resumes a dose "at next lower dose level". A level steps down further by
+      # the reduction the day's counts state; below level 2 the label discontinues (not modelled).
       # The MAR ``hold_reason`` of a delayed (Day 1) and a withheld (Day 8, 15)
       # dose (``medication_hold_reasons.yaml``).
       hold_reason:
