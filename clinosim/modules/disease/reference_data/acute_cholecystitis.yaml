@@ -181,6 +181,32 @@ expected_lab_distributions:
 # Source: TG18, WSES 2020, SAGES guidelines
 # ============================================================
 drugs:
+  # Issue #4718: the antibiotic course follows the source control (the cholecystectomy), by the stay's severity
+  # (order/source_control_course.py). Severity mapping, as this file states it under `severity:` above (the model's
+  # own mapping; the TG18 grade criteria were not read in this work): moderate (and mild, not drawn) is Grade I-II,
+  # no organ dysfunction; severe is Grade III, organ dysfunction.
+  # Source read: Tokyo Guidelines 2018, Gomi H et al., J Hepatobiliary Pancreat Sci 2018;25:3-16 (doi 10.1002/jhbp.518,
+  # full text read), Q4 "What is the optimal duration of antimicrobial therapy for patients with acute cholecystitis?":
+  # "Antimicrobial therapy for patients with Grade I and II acute cholecystitis is recommended only before and at the
+  # time of surgery. (Recommendation 1, level B)"; "Once the source of infection is controlled, antimicrobial therapy for
+  # patients with Grade III acute cholecystitis is recommended for the duration of 4 to 7 days. (Recommendation 2,
+  # level D)". Table 5, Grade I and II cholecystitis: "Antimicrobial therapy can be discontinued within 24 h after
+  # cholecystectomy is performed." Text: "we suggest the expert opinion of continuing antimicrobial therapy for 4-7 days
+  # after the source of infection is controlled"; "Some patients would need extended postoperative antibiotics depending
+  # on their condition."
+  # `course_after_source_control_days`: Grade I-II 0 = the IV course ends when the operation ends; Grade III 4 = a
+  # CONVENTION of this model, the lower end of the guideline's 4 to 7 days (the guideline states a range, and asks for
+  # early de-escalation). The IV-to-oral step-down below stays for Grade III (the oral drug then runs only for the days
+  # of the course left); a Grade I-II course ends at the operation and has no step-down. The oral drug of
+  # `discharge_oral` is prescribed only for Grade III (`only_if_severity`) and only for the days left at discharge
+  # (`source_control_course`). Not modelled: bacteraemia with Gram-positive cocci (2 weeks), pericholecystic abscess or
+  # perforation (continued until afebrile).
+  # The same course ends the escalation antibiotic of `drugs.escalation` and the piperacillin-tazobactam the
+  # `treatment_resistant` archetype starts in place of the first-line drug (both state `course_after_source_control_days`).
+  # They state 4 days for every severity: a stay that needs an escalation did not respond to the first-line antibiotic, so it
+  # is treated as the complicated course whatever its drawn severity (an uncomplicated stay does not escalate).
+  # The meropenem that the `gradual_deterioration` and `sudden_deterioration` archetypes start is NOT capped: it treats a
+  # new infection or complication of the stay (sepsis, peritonitis, leak or cholangitis), not the source-control course.
   first_line:
     japan:
       - drug_id: cefmetazole
@@ -194,6 +220,7 @@ drugs:
         # Guidelines 2018 antimicrobial therapy, 'Conversion to oral antimicrobial agents'; antibiotic_step_down.yaml).
         step_down: cefditoren_pivoxil
         step_down_criteria: biliary_oral_tolerance
+        course_after_source_control_days: {mild: 0, moderate: 0, severe: 4}
       - drug_id: acetaminophen
         dose: "1000mg IV q6h"
         route: IV
@@ -213,6 +240,7 @@ drugs:
         # Guidelines 2018 antimicrobial therapy, 'Conversion to oral antimicrobial agents'; antibiotic_step_down.yaml).
         step_down: amoxicillin_clavulanate
         step_down_criteria: biliary_oral_tolerance
+        course_after_source_control_days: {mild: 0, moderate: 0, severe: 4}
       - drug_id: metronidazole
         dose: "500mg IV q8h"
         route: IV
@@ -220,6 +248,7 @@ drugs:
         pregnancy_safe: false
         # Ends with the ceftriaxone's step-down (amoxicillin-clavulanate covers anaerobes).
         stop_with_step_down: true
+        course_after_source_control_days: {mild: 0, moderate: 0, severe: 4}
       - drug_id: ketorolac
         dose: "30mg IV q6h"
         route: IV
@@ -250,12 +279,14 @@ drugs:
       - drug_id: piperacillin_tazobactam
         dose: "4.5g IV q8h"
         indication: "gangrenous_cholecystitis_or_sepsis"
+        course_after_source_control_days: {mild: 4, moderate: 4, severe: 4}
         renal_adjustment:
           eGFR_below_30: "2.25g IV q8h"
     us:
       - drug_id: piperacillin_tazobactam
         dose: "3.375g IV q6h"
         indication: "gangrenous_cholecystitis_or_sepsis"
+        course_after_source_control_days: {mild: 4, moderate: 4, severe: 4}
 
   discharge_oral:
     # META #1804 Phase 2.d partial US cluster: US entries carry drug_id.
@@ -267,6 +298,8 @@ drugs:
         dose: "200mg PO TID"
         duration_days: 5
         note: "Only if complicated; uncomplicated needs no postop antibiotics"
+        only_if_severity: [severe]
+        source_control_course: true
       - drug_id: loxoprofen
         dose: "60mg PO TID PRN"
         duration_days: 5
@@ -275,6 +308,8 @@ drugs:
         dose: "875/125mg PO BID"
         duration_days: 5
         note: "Only if complicated"
+        only_if_severity: [severe]
+        source_control_course: true
       - drug_id: ibuprofen
         dose: "400mg PO q6h PRN"
         duration_days: 5
@@ -356,8 +391,8 @@ course_archetypes:
       day_2:
         stop: ["Cefmetazole"]
         start:
-          japan: [{drug_id: piperacillin_tazobactam, dose: "4.5g IV q8h"}]
-          us: [{drug_id: piperacillin_tazobactam, dose: "3.375g IV q6h"}]
+          japan: [{drug_id: piperacillin_tazobactam, dose: "4.5g IV q8h", course_after_source_control_days: {mild: 4, moderate: 4, severe: 4}}]
+          us: [{drug_id: piperacillin_tazobactam, dose: "3.375g IV q6h", course_after_source_control_days: {mild: 4, moderate: 4, severe: 4}}]
 
   gradual_deterioration:
     probability: 0.07

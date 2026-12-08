@@ -683,6 +683,13 @@ def _add_protocol_discharge_oral(state: _DischargeDraft, rng: np.random.Generato
         discharge_drugs = discharge_oral_block  # legacy shape (unlikely)
     if isinstance(discharge_drugs, dict):
         discharge_drugs = [discharge_drugs]
+    # Issue #4718: an entry with ``only_if_severity`` is prescribed for those severities only (the
+    # oral antibiotic of the complicated stay).
+    discharge_drugs = [
+        e
+        for e in discharge_drugs
+        if not isinstance(e, dict) or not e.get("only_if_severity") or state.severity in e["only_if_severity"]
+    ]
 
     picks = select_with_exclusive_classes(
         discharge_drugs,

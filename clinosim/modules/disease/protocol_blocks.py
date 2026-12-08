@@ -399,6 +399,8 @@ class TreatmentStart(BaseModel):
     adjusts_active: bool | None = None
     procedure: str | None = None
     detail: str | None = None
+    # Issue #4718: the days the started antibiotic lasts after the operation, by severity.
+    course_after_source_control_days: dict[Severity, Annotated[int, Field(ge=0)]] | None = None
 
 
 def _start_slot_keys(value: dict[str, Any]) -> dict[str, Any]:
@@ -788,6 +790,12 @@ class DrugEntry(BaseModel):
     # IV antibiotic that ends with it without an oral drug of its own.
     step_down_criteria: str | None = None
     stop_with_step_down: bool | None = None
+    # Issue #4718: the days the course lasts after the operation, by severity (0: around the operation
+    # only; ``order.source_control_course``); on a ``discharge_oral`` entry, the severities it is
+    # prescribed for, and whether it continues that course for the days it has left.
+    course_after_source_control_days: dict[Severity, Annotated[int, Field(ge=0)]] | None = None
+    only_if_severity: list[Severity] | None = None
+    source_control_course: bool | None = None
     dapt_addon: bool | None = None
     # Not read (reported for a follow-up): free-text conditions and thresholds,
     # the pregnancy flag, the reperfusion eligibility.
