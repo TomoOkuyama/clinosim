@@ -27,6 +27,7 @@ from clinosim.simulator._scheduling_thresholds import (
 from clinosim.simulator._setup import _activate_cached_person
 from clinosim.simulator.emergency import _simulate_ed_visit
 from clinosim.simulator.phases._forward_loop import monthly_ed_slot_count
+from clinosim.simulator.phases._wound_followup import WoundFollowup, schedule_wound_followup
 
 if TYPE_CHECKING:
     from clinosim.simulator.phases._forward_loop import ForwardContext
@@ -123,19 +124,20 @@ class EDSlotSampler:
         return self.conditions[slot.condition_index][1], self.restrictions[slot.condition_index][0]
 
 
-def dispatch_ed_slot(slot: EDSlot, sampler: EDSlotSampler) -> None:
+def dispatch_ed_slot(slot: EDSlot, sampler: EDSlotSampler) -> WoundFollowup | None:
     """Simulate one ED visit on its date (skipped if the person left the population
-    or is admitted at that time)."""
+    or is admitted at that time). Returns the wound-care visit the visit schedules
+    (Issue #4682), if any."""
     ctx = sampler.ctx
     person = ctx.population.get_person(slot.person_id)
     if not person or not person.in_population_at(slot.when.date()):
-        return
+        return None
     # Issue #3393: an acute presentation while admitted belongs to the ward;
     # the ED is not visited, and nothing is deferred (an ED visit is not a
     # scheduled one). The stay is in ``patient_records`` already: its
     # admission is dispatched at an earlier time.
     if ctx.inpatient_stays.active_at(ctx.patient_records, slot.person_id, slot.when) is not None:
-        return
+        return None
     patient = _activate_cached_person(
         person,
         as_of_year=slot.when.year,
@@ -145,7 +147,7 @@ def dispatch_ed_slot(slot: EDSlot, sampler: EDSlotSampler) -> None:
     )
     cond, allowed = sampler.condition(slot)
     if neonate_excluded(cond, person, slot.when, sampler.conditions):
-        return
+        return None
     ctx.patient_records.append(
         _simulate_ed_visit(
             patient,
@@ -158,6 +160,7 @@ def dispatch_ed_slot(slot: EDSlot, sampler: EDSlotSampler) -> None:
             allowed_severities=allowed,
         )
     )
+    return schedule_wound_followup(ctx.patient_records[-1], cond, ctx, slot.rng)
 
 
 def _neonatal_period_days(conditions: list[tuple[str, dict[str, Any]]]) -> int | None:

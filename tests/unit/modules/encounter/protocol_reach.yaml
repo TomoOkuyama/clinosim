@@ -5,8 +5,9 @@
 # protocol with a `screening_schedule` or a `recurring_schedule` is reached by
 # the healthcare calendar. Every other protocol needs an entry here:
 #
-# `scheduled_by_id`: a calendar event names the protocol by id; `where` is the
-# source file that holds the id (the test checks the file mentions it).
+# `scheduled_by_id`: a calendar event or a follow-up rule (the return an ED visit
+# schedules, Issue #4682) names the protocol by id; `where` is the source file
+# that holds the id (the test checks the file mentions it).
 #
 # `unreachable`: no scheduler reads the protocol yet. Each entry says why it is
 # kept; the test fails when an entry becomes reachable (remove it) and when a
@@ -25,6 +26,7 @@ scheduled_by_id:
     where: clinosim/simulator/phases/_preoperative.py
   smoking_cessation:
     where: clinosim/modules/population/_condition_visits.py
+  wound_care_followup:
+    where: clinosim/simulator/phases/_wound_followup.py
 
-unreachable:
-  wound_care_followup: authored ahead of a scheduler; no calendar event or dispatch names it
+unreachable: {}

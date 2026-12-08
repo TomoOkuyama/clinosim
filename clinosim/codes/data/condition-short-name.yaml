@@ -317,6 +317,7 @@ codes:
   Z38: {en: "Liveborn infant", ja: "出生児"}
   Z38.0: {en: "Singleton, born in hospital", ja: "院内出生の単胎児"}
   Z48: {en: "Surgical follow-up care", ja: "術後経過観察"}
+  Z48.02: {en: "Suture removal", ja: "抜糸"}
   Z71: {en: "Counseling", ja: "健康相談"}
   Z71.6: {en: "Tobacco cessation counseling", ja: "禁煙指導"}
   Z87.5: {en: "History of pregnancy complications", ja: "妊娠合併症の既往"}

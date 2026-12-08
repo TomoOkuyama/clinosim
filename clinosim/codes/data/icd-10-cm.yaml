@@ -894,6 +894,9 @@ codes:
   Z48.01:
     en: Encounter for change or removal of surgical wound dressing
     ja: 手術創ドレッシング交換・抜去
+  Z48.02:
+    en: Encounter for removal of sutures
+    ja: 抜糸のための受診
   Z51.89:
     en: Encounter for other specified aftercare
     ja: その他のアフターケア

@@ -300,16 +300,25 @@ def visit_follow_up(protocol: Any, ordered: Any, site: str | None) -> Any:
     (``ordered``: order display names) and whose ``sites`` include the visit's
     site group, else the protocol's ``follow_up`` (the advice without a
     closure). ``None`` for a protocol with no follow-up."""
+    entry = closure_follow_up_entry(protocol, ordered, site)
+    if entry is not None:
+        return {"en": _get(entry, "en"), "ja": _get(entry, "ja")}
+    return _get(protocol, "follow_up")
+
+
+def closure_follow_up_entry(protocol: Any, ordered: Any, site: str | None) -> Any:
+    """The first ``follow_up_by_closure`` entry whose ``treatments`` the visit
+    ordered (case-folded names in ``ordered``) and whose ``sites`` include the
+    visit's site group; ``None`` when no entry applies (Issues #3681, #4682)."""
     names = {str(n).casefold() for n in ordered}
-    entries = _get(protocol, "follow_up_by_closure") or []
-    for entry in entries:
+    for entry in _get(protocol, "follow_up_by_closure") or []:
         if not {str(t).casefold() for t in _get(entry, "treatments") or []} & names:
             continue
         sites = _get(entry, "sites") or []
         if sites and site not in sites:
             continue
-        return {"en": _get(entry, "en"), "ja": _get(entry, "ja")}
-    return _get(protocol, "follow_up")
+        return entry
+    return None
 
 
 def study_in_site(spec: Mapping[str, Any], variant: Mapping[str, Any] | None) -> bool:
@@ -432,6 +441,17 @@ class _FollowUpByClosure(BaseModel):
     sites: list[str] = []
     en: str = Field(min_length=1)
     ja: str = Field(min_length=1)
+    # Issue #4682: the advised return, in days after the visit, as the
+    # inclusive ``[first, last]`` range the text states (one day when equal);
+    # absent when the advice names no visit.
+    return_days: list[int] = Field(default_factory=list, max_length=2)
+
+    @field_validator("return_days")
+    @classmethod
+    def _range(cls, value: list[int]) -> list[int]:
+        if value and (len(value) != 2 or value[0] < 1 or value[0] > value[1]):
+            raise ValueError(f"return_days {value}: give [first, last] with 1 <= first <= last")
+        return value
 
 
 class _DiagnosisVariant(BaseModel):
@@ -598,6 +618,37 @@ class RecurringSchedule(BaseModel):
                 raise ValueError(f"weekday_patterns {pattern}: need {self.visits_per_week} distinct weekdays")
             if not all(0 <= day < len(calendar.day_name) for day in pattern):
                 raise ValueError(f"weekday_patterns {pattern}: weekdays are 0 (Monday) to 6 (Sunday)")
+        return self
+
+
+class ScheduledAfter(BaseModel):
+    """A protocol reached as the planned return after an emergency visit
+    (Issue #4682, ``wound_care_followup`` after ``minor_laceration``): when a
+    visit of ``source_protocol`` ordered one of the ``removal_by_closure``
+    treatments, the patient attends one visit of this protocol on the day the
+    matching ``follow_up_by_closure`` entry of the source advises
+    (``return_days``), with probability ``attendance``. ``visit_reason`` is the
+    visit's reason with ``{removal}`` replaced by the removals of the closures
+    the visit ordered, joined by ``removal_joiner``."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    source_protocol: str = Field(min_length=1)
+    attendance: float = Field(ge=0.0, le=1.0)
+    removal_by_closure: dict[str, dict[str, str]] = Field(min_length=1)
+    visit_reason: dict[str, str]
+    removal_joiner: dict[str, str]
+
+    @model_validator(mode="after")
+    def _languages(self) -> ScheduledAfter:
+        langs = {"en", "ja"}
+        for name, text in [("visit_reason", self.visit_reason), ("removal_joiner", self.removal_joiner)] + [
+            (f"removal_by_closure {c!r}", m) for c, m in self.removal_by_closure.items()
+        ]:
+            if set(text) != langs:
+                raise ValueError(f"scheduled_after {name}: give exactly en and ja")
+        if "{removal}" not in "".join(self.visit_reason.values()):
+            raise ValueError("scheduled_after visit_reason: missing {removal}")
         return self
 
 
@@ -811,6 +862,8 @@ class EncounterConditionProtocol(BaseModel):
     condition_schedule: ConditionSchedule | None = None
     # Issue #4681: the visit before an elective admission.
     preadmission_schedule: PreadmissionSchedule | None = None
+    # Issue #4682: the planned return after an emergency visit.
+    scheduled_after: ScheduledAfter | None = None
 
     # Narrative spec (Tier 1 #3 α-min-2 Task 6): per-encounter-type narrative
     # templates.  Optional default = None so existing encounter YAMLs without a
@@ -1062,3 +1115,13 @@ def preadmission_schedule(condition_id: str) -> PreadmissionSchedule:
     if schedule is None:
         raise ValueError(f"encounter protocol {condition_id!r} has no preadmission_schedule")
     return schedule
+
+
+@lru_cache(maxsize=8)
+def scheduled_after(condition_id: str) -> ScheduledAfter:
+    """The planned return of a protocol reached after an emergency visit
+    (Issue #4682); raises ``ValueError`` when the protocol has none."""
+    block = EncounterConditionProtocol.model_validate(load_encounter_condition(condition_id)).scheduled_after
+    if block is None:
+        raise ValueError(f"encounter protocol {condition_id!r} has no scheduled_after")
+    return block

@@ -103,10 +103,12 @@ def _specialty_for_visit(visit_type: str, code: str) -> str:
         "dialysis_visit",
         "protocol_visit",
         "rehab_visit",
+        "wound_care_followup",
     ):
         # Issue #2870: the screening protocol's own department (radiology for
         # a mammogram, gastroenterology for a colonoscopy); Issue #4645: the
-        # dialysis session's (nephrology).
+        # dialysis session's (nephrology); Issue #4682: the wound-care visit's
+        # (primary care).
         from clinosim.modules.encounter.protocol import load_encounter_condition
 
         return str(load_encounter_condition(code)["department"])
