@@ -38,6 +38,7 @@ Governing spec: [`determinism-and-rng-spec.ja.md`](determinism-and-rng-spec.ja.m
 | `clinosim/seeding.py` `discharge_day_mar_seed(encounter_id)` | 退院日の投与記録の職員の抽選の seed。退院日の投与は日ごとのループのあとに退院時刻まで記録する (Issue #4430。その日のケトアシドーシスの切り替えでの基礎インスリン初回投与の seed (Issue #4402) に代わる)。入院の乱数列は読まない。 |
 | `clinosim/seeding.py` `facility_discharge_seed` | 生存退院を介護施設への退院に振り分ける抽選の入院ごとのシード (`simulator/discharge_gate.py::sent_to_facility`)。その入院の乱数列は読まない。 |
 | `clinosim/decision_log.py` `decision(rule, *, patient_id, encounter_id, fired, reason, day, **fields)` / `configure(path, rules=)` | 患者単位の判断ログ (Issue #4594): ある患者・受診でルールが発火した/しなかった理由。既定は無効 (呼び出しはすぐ戻る)。`clinosim simulate --decision-log` が `<output-dir>/decisions.log` に 1 判断 1 行の JSON を書き、ルール名は fired counter と同じ名前空間。乱数を消費せず、シミュレーションのコードは読まず、`.log` という名前によりコーパス比較と再現性ハッシュの対象外になる。 |
+| `clinosim/seeding.py` `post_dialysis_mar_seed(encounter_id, day)` | 入院中の血液透析のあとに記録する追加投与の職員の抽選の seed (Issue #4657)。入院の乱数列は読まない。 |
 
 ## 2. 参照データ・設定・年齢帯
 
@@ -105,6 +106,7 @@ Governing spec: [`code-mapping-and-localization-spec.ja.md`](code-mapping-and-lo
 | `clinosim/codes/bcp47.py` `bcp47_display(tag, profile=)` | BCP 47 言語タグの表示名。 |
 | `clinosim/codes/hl7_encounter.py` `AdmitSource` / `DischargeDisposition` / `ActPriority` | HL7 の encounter 列挙。文字列リテラルではなく列挙メンバーを使う。 |
 | `clinosim/modules/disease/protocol.py` `working_diagnosis_code(disease_id)` | `working_diagnoses[].disease_id` の ICD-10 コード (ICD コードはそのまま、疾患 ID はプロトコルの primary コード、それ以外は `""`)。 |
+| `clinosim/codes/drugs.py` `drugs_named(text)` | 自由記述の文字列が名指すカタログ上のすべての薬剤 (重複なし。`identify_drug` は 1 つだけ返す)。プロトコルの支持療法の行が薬剤をちょうど 1 つ名指すことの確認に使う。 |
 
 ## 5. ラベルと自由記述のローカライズ
 
@@ -252,6 +254,8 @@ Governing specs: [`medication-lifecycle-spec.ja.md`](medication-lifecycle-spec.j
 | `clinosim/modules/renal/renal_antibiotic_dose.py` `estimated_gfr_of_creatinine(patient, at, creatinine, country)` / `estimated_gfr_at(patient, at, context)` | 呼び出し側が選んだクレアチニン、またはある時点で `creatinine_clearance` が読むクレアチニンの eGFR (mL/min/1.73 m2) を、国の推算式 (`physiology/egfr.py` の `estimated_gfr`) と満年齢で求める。添付文書が eGFR で示す薬に使う腎機能の提供関数 (Issue #4548)。 |
 | `clinosim/modules/longitudinal/engine.py` `latent_at(person, when, name)` | `when` の年の経年 latent (`"bmi"`、`"sbp"`、`"ldl"`) を返す (Issue #4550)。その年の受診が読む値 (activator の BMI と基準 SBP、`physiology.ldl_latent_at` の LDL)。最初のスナップショットより前の年は最初のスナップショットを読み、無ければ `None`。 |
 | `clinosim/modules/patient/medication_timeline.py` `medications_of_record(record)` / `with_medications(patient, medications)` | 記録の encounter 開始時の常用薬(記録の `home_medications_at_admission`、無ければ最初の encounter 開始時点の `medications_on`)。CIF writer が記録の `patient.current_medications` として書き、モニタリング enricher が読む。および指定の薬リストを持つ患者(現在のリストと同じなら同じオブジェクト、違えばコピー)。患者を受け取る処理のため(Issue #4577)。 |
+| `clinosim/modules/longitudinal/engine.py` `seed_missing_stages(history, *, person_id, sex, date_of_birth, age, codes, year)` | 実行中に問題リストへ加わり、まだスナップショットに項目のないステージ付き慢性 code (入院で暗示される併存症、退院時診断) のステージ階段を始める。ステージは code 自身の `initial_distribution` から人物単位のシード `seeding.longitudinal_stage_seed(person_id, code)` (共有ストリームなし) で引き、`year` 以降の最初のスナップショットへ書くので、その年の記録はステージを述べる (Issue #4669)。記録が述べるステージは、すべてのステージ付き code に共通の唯一の参照 `patient/activator.py::_stage_at_year` が読む。最初のスナップショットより前の年は、その code を持つ人については最初のスナップショットのステージを取る (Issue #4668)。ガード: `tests/unit/modules/patient/test_staged_problem_stage_4668_4669.py`。 |
+| `clinosim/modules/longitudinal/engine.py` `seed_missing_stages` (拡張) と `clinosim/modules/patient/activator.py` `chronic_stage_at_year` | Markov 階段ではない 2 つのステージ付き問題を同じ呼び出しで、人物と code のために既に作る生成器から (新しいシードなしで) 引く。実行中に加わった糖尿病問題の HbA1c 潜在変数 (`hba1c_trajectory.yaml` の `ar1` `initial`、問題リストに加わった年のスナップショットへ書く) と、暗示された `I10` のステージ (`draw_chronic_stage`、活性化が引く分布と同じ、`chronic_stages["I10"]` へ書く)。`chronic_stage_at_year` は付与段階が使う唯一の参照で、糖尿病 code はスナップショットから `"HbA1c x.x%"` を (活性化と共通の `_diabetes_stage_at_year` で)、他の code は階段のステージを述べる (Issue #4686)。HbA1c 検査は `hba1c_latent_at` (= `longitudinal.latent_at`、最初のスナップショットより前の年は最初のスナップショットを取る) で潜在変数を読み、糖尿病を持つ記録にだけ使うので、一人の全記録が 1 つの系列で述べられる。ガード: `tests/unit/modules/longitudinal/test_implied_stage_seed_4686.py`。 |
 
 ## 8. FHIR の組み立て (Layer 4)
 
