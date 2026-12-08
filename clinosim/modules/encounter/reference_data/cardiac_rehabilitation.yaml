@@ -40,6 +40,23 @@ discharge_instructions:
 
 discharge_prescriptions: []
 
+# Weekly schedule of a course (Issue #4680): three sessions a week, from the
+# source's "a complete course of CR is considered attending >=36 supervised
+# sessions over a period of around 12 weeks" (Ritchey et al., Circ Cardiovasc
+# Qual Outcomes 2020) and the JP fee schedule's standard for a patient not in
+# hospital, "1週３時間（９単位）" of one-hour sessions. The weekday patterns
+# (Monday-Wednesday-Friday, Tuesday-Thursday-Friday) are a modelling
+# convention; each patient keeps one, chosen from the patient id. The course
+# (share of patients, start, number of sessions) is in
+# simulator/reference_data/post_discharge_rehab.yaml; the visit is reached
+# from the simulator's post-discharge phase (``rehab_visit`` events), not from
+# the ED draw, and its ``probability`` is not read.
+recurring_schedule:
+  visits_per_week: 3
+  weekday_patterns:
+    - [0, 2, 4]
+    - [1, 3, 4]
+
 age_distribution: adults_50plus
 seasonal: {1: 1.0, 2: 1.0, 3: 1.0, 4: 1.0, 5: 1.0, 6: 1.0, 7: 1.0, 8: 1.0, 9: 1.0, 10: 1.0, 11: 1.0, 12: 1.0}
 

@@ -25,7 +25,5 @@ scheduled_by_id:
     where: clinosim/modules/population/_condition_visits.py
 
 unreachable:
-  cardiac_rehabilitation: authored ahead of a scheduler; no calendar event or dispatch names it
   preoperative_assessment: authored ahead of a scheduler; no calendar event or dispatch names it
-  rehabilitation_outpatient: authored ahead of a scheduler; no calendar event or dispatch names it
   wound_care_followup: authored ahead of a scheduler; no calendar event or dispatch names it

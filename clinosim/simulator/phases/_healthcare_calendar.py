@@ -42,6 +42,8 @@ from clinosim.simulator.dialysis_visits import (
 )
 from clinosim.simulator.outpatient import _simulate_outpatient_visit
 from clinosim.simulator.outpatient_dept import resolve_outpatient_department
+from clinosim.simulator.rehab_courses import REHAB_VISIT_EVENT
+from clinosim.simulator.rehab_courses import session_overlaps_stay as rehab_session_overlaps_stay
 from clinosim.simulator.screening_visit import screening_visit_spec
 
 if TYPE_CHECKING:
@@ -241,6 +243,11 @@ def dispatch_calendar_event(event: LifeEvent, ctx: ForwardContext, visit_day: da
         ctx.inpatient_stays, ctx.patient_records, event.person_id, visit_time, ctx.config.country
     ):
         return None
+    # Issue #4680: a rehabilitation session a stay covers is not held either.
+    if event.event_type == REHAB_VISIT_EVENT and rehab_session_overlaps_stay(
+        ctx.inpatient_stays, ctx.patient_records, event.person_id, visit_time, event.disease_id, ctx.config.country
+    ):
+        return None
     if event.event_type in _CLINIC_VISIT_EVENTS:
         free_time = clinic_time_outside_stays(
             ctx.inpatient_stays, ctx.patient_records, event.person_id, visit_time, ctx.config.country
@@ -387,6 +394,21 @@ def dispatch_calendar_event(event: LifeEvent, ctx: ForwardContext, visit_day: da
             country=ctx.config.country,
             config=ctx.config,
             department_id=dialysis_dept,
+        )
+    elif event.event_type == REHAB_VISIT_EVENT:
+        rehab_dept = resolve_outpatient_department(REHAB_VISIT_EVENT, event.disease_id, None, ctx.hospital_ops)
+        workup_rng = derive_phase_rng(ctx.master_seed, PHASE_OUTPATIENT_CAL, f"{ev_key}|workup")
+        opd_record = _simulate_outpatient_visit(
+            patient,
+            REHAB_VISIT_EVENT,
+            visit_time,
+            ctx.roster,
+            ev_rng,
+            chronic_code=event.disease_id,
+            followup_spec=screening_visit_spec(event.disease_id, patient, ctx.config.country, workup_rng),
+            country=ctx.config.country,
+            config=ctx.config,
+            department_id=rehab_dept,
         )
     elif event.event_type == "health_screening":
         screening_id = event.disease_id or "annual_health_screening"

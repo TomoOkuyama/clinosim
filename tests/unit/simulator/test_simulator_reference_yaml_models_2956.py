@@ -19,6 +19,7 @@ from clinosim.simulator.implied_chronic import ImpliedChronicPrevalence
 from clinosim.simulator.mixed_condition import MixedConditionRules
 from clinosim.simulator.oral_intake import OralIntakeRules
 from clinosim.simulator.outpatient_order_timing import OutpatientOrderTiming
+from clinosim.simulator.rehab_courses import RehabCoursesFile
 from clinosim.simulator.sleep_study import SleepStudyRules
 from clinosim.simulator.stroke_onset import StrokeOnsetRules
 from clinosim.simulator.vasoactive_support import VasoactiveWeaningRules
@@ -36,6 +37,7 @@ _MODELS: dict[str, type[BaseModel]] = {
     "mixed_condition.yaml": MixedConditionRules,
     "oral_intake.yaml": OralIntakeRules,
     "outpatient_order_timing.yaml": OutpatientOrderTiming,
+    "post_discharge_rehab.yaml": RehabCoursesFile,
     "sleep_study.yaml": SleepStudyRules,
     "stroke_onset_to_arrival.yaml": StrokeOnsetRules,
     "vasoactive_weaning.yaml": VasoactiveWeaningRules,
@@ -79,6 +81,7 @@ _NESTED: dict[str, Callable[[dict[str, Any]], None]] = {
     "mixed_condition.yaml": lambda d: d.update(recovery_days={"days": 1}),
     "oral_intake.yaml": lambda d: d.update(npo_consciousness_levels=["X"]),
     "outpatient_order_timing.yaml": lambda d: d.update(max_fraction_of_visit=1.5),
+    "post_discharge_rehab.yaml": lambda d: d["courses"]["acute_mi"].update(participaton=0.2),
     "sleep_study.yaml": lambda d: d.update(abnormal_from="high"),
     "stroke_onset_to_arrival.yaml": lambda d: d["countries"]["us"].update(median_minute=155),
     "vasoactive_weaning.yaml": lambda d: d.update(stable_hours={"hours": 24}),

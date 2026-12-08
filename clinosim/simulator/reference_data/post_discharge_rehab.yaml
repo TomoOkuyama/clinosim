@@ -1,0 +1,101 @@
+# Outpatient rehabilitation courses after a home discharge (Issue #4680).
+#
+# A patient discharged home alive from an index stay of one of the diseases
+# under `courses` attends a course of sessions of the named protocol with the
+# stated probability (one draw per stay). `start_delay_bands`: the first
+# session falls this many days after discharge (never before the
+# post-discharge clinic visit, `_post_discharge.first_visit_days` + 1 = day
+# 15). `session_bands`: the number of sessions of the course, a band chosen by
+# weight and a count uniform in it. `max_course_days`: no session later than
+# this many days after the course's first session (a country without an entry
+# has no limit).
+#
+# SOURCES READ
+# Cardiac rehabilitation (US). Ritchey MD et al., Circ Cardiovasc Qual
+# Outcomes 2020;13:e005902 (author manuscript, https://stacks.cdc.gov/view/cdc/106056/cdc_106056_DS1.pdf),
+# Medicare fee-for-service beneficiaries 65+ with a qualifying event in 2016.
+# Table 3: acute myocardial infarction (AMI), 222,589 eligible, 36,635
+# participated = 16.5% (146,831 without a cardiac procedure: 7.1%; 75,758 with
+# one: 34.5%); days from the event to participation 43.2 (SD 39.7), within 21
+# days 32.1%, within 42 days 64.3%, within 90 days 90.1%; sessions used by
+# participants: mean 24.6 (SD 12.1), 56.0% used >=25 sessions, 26.5% used >=36
+# ("completion"). Text: "Typically, a complete course of CR is considered
+# attending >=36 supervised sessions over a period of around 12 weeks" (that is
+# three a week), and "the number of sessions used within 36 weeks of CR
+# initiation". The simulator does not record a revascularisation procedure on
+# an acute_mi stay, so the AMI-wide 16.5% is used, not the 7.1% / 34.5% split.
+# The source's start delay is counted from the event; here it is counted from
+# discharge, as a modelling simplification. Start-delay bands: 21-day share
+# 32.1% for days 15-21, the next 32.2% (64.3 - 32.1) for days 22-42, 25.8%
+# (90.1 - 64.3) for days 43-90, the last 9.9% for days 91-180 (participation
+# was measured up to 365 days; the upper end 180 is a modelling choice).
+# Session bands: 1-24 sessions 44.0% (100 - 56.0), 25-35 sessions 29.5%
+# (56.0 - 26.5), exactly 36 26.5%, uniform in each band: a mean of 23.9
+# sessions against the source's 24.6 (the 36-session completers are not
+# counted above 36).
+# Cardiac rehabilitation (JP). 診療報酬点数表 (令和4年度) 心大血管疾患リハビリテーション料,
+# as reproduced at https://www.pt-ot-st.net/contents4/medical-treatment-reiwa-4/department/543:
+# 注1 "治療開始日から150日を限度として所定点数を算定する"; 通知(3) "入院中の患者以外の
+# 患者については、１日当たり１時間（３単位）以上、１週３時間（９単位）を標準とする"
+# (three one-hour sessions a week). A JP course therefore stops 150 days after
+# its first session (`max_course_days`); a 36-session course at three a week
+# takes about 12 weeks, so the limit only bites a late, long course. No JP
+# participation rate was read: the US rate is used for JP as a modelling
+# convention.
+# Cardiac rehabilitation (US limit). The source counts sessions "within 36
+# weeks of CR initiation": 252 days.
+#
+# Rehabilitation outpatient (hip fracture). Film et al., J Orthop Sports Phys
+# Ther 2024;54(12) (PMID 39602204; abstract read at Europe PMC): "Only 31% of
+# beneficiaries used outpatient PT after hip fracture" (51,781 Medicare
+# beneficiaries, PT use within the first 6 months after the fracture). The
+# abstract does not give the number of visits, and the full text could not be
+# read in this analysis.
+# Rehabilitation outpatient (stroke). Freburger et al. (PMID 28807692,
+# abstract read at Europe PMC), Medicare claims 2010-2013, 23,413 patients
+# discharged home after stroke: "During the first 30 days after discharge,
+# 31% of patients saw a therapist in the home, 11% saw a therapist in an
+# outpatient setting, and 59% did not see a therapist." 11% is a 30-day
+# outpatient figure, a lower bound for a longer window; it is used for both
+# stroke diseases.
+# MODELLING CONVENTIONS WITHOUT A SOURCE READ: the participation of
+# vertebral_compression_fracture, wrist_fracture_surgical and
+# elective_knee_arthroplasty (no source read; the lowest documented rate, 11%,
+# is used, the most conservative choice); the start day of a
+# rehabilitation_outpatient course (days 15-30 after discharge, the stroke
+# source's 30-day window ends at 30); the number of sessions (16: two a week
+# for eight weeks; the protocol's authored note says "typically 2-3x/week",
+# unsourced); no limit in days for either country (the JP limits of the
+# musculoskeletal and cerebrovascular rehabilitation fees were not read).
+metadata:
+  kind: reference
+  name: post_discharge_rehab
+  source: clinosim
+
+courses:
+  acute_mi: {protocol: cardiac_rehabilitation, participation: 0.165}
+  hip_fracture: {protocol: rehabilitation_outpatient, participation: 0.31}
+  cerebral_infarction: {protocol: rehabilitation_outpatient, participation: 0.11}
+  hemorrhagic_stroke: {protocol: rehabilitation_outpatient, participation: 0.11}
+  vertebral_compression_fracture: {protocol: rehabilitation_outpatient, participation: 0.11}
+  wrist_fracture_surgical: {protocol: rehabilitation_outpatient, participation: 0.11}
+  elective_knee_arthroplasty: {protocol: rehabilitation_outpatient, participation: 0.11}
+
+protocols:
+  cardiac_rehabilitation:
+    start_delay_bands:
+      - {first_day: 15, last_day: 21, weight: 0.321}
+      - {first_day: 22, last_day: 42, weight: 0.322}
+      - {first_day: 43, last_day: 90, weight: 0.258}
+      - {first_day: 91, last_day: 180, weight: 0.099}
+    session_bands:
+      - {min: 1, max: 24, weight: 0.440}
+      - {min: 25, max: 35, weight: 0.295}
+      - {min: 36, max: 36, weight: 0.265}
+    max_course_days: {us: 252, jp: 150}
+  rehabilitation_outpatient:
+    start_delay_bands:
+      - {first_day: 15, last_day: 30, weight: 1.0}
+    session_bands:
+      - {min: 16, max: 16, weight: 1.0}
+    max_course_days: {}

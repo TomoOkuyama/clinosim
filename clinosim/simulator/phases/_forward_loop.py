@@ -138,6 +138,7 @@ def run_forward_loop(ctx: ForwardContext, months: list[tuple[int, int]]) -> None
     )
     from clinosim.simulator.phases._post_discharge import dispatch_post_discharge, schedule_post_discharge
     from clinosim.simulator.phases._readmission import dispatch_readmission, schedule_readmission
+    from clinosim.simulator.rehab_courses import rehab_visit_events
 
     t0 = time.perf_counter()
     queue = EventQueue()
@@ -154,6 +155,11 @@ def run_forward_loop(ctx: ForwardContext, months: list[tuple[int, int]]) -> None
         if followup is not None and in_window(followup.date()):
             queue.push(followup, "post_discharge", (record, followup))
         if index_stay:
+            # Issue #4680: a home discharge after a qualifying stay may start a
+            # course of outpatient rehabilitation sessions.
+            for session in rehab_visit_events(record, ctx.config.country, ctx.master_seed):
+                if in_window(session.timestamp):
+                    queue.push(session.timestamp, "calendar", session)
             re_event = schedule_readmission(record, ctx)
             if re_event is not None and in_window(re_event.timestamp):
                 queue.push(re_event.timestamp, "readmission", re_event)
