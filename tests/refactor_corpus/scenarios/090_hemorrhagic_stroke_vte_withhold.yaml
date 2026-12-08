@@ -1,4 +1,5 @@
 id: hemorrhagic_stroke_vte_withhold
+count: 6
 disease: hemorrhagic_stroke
 severity: moderate
 archetype: treatment_resistant

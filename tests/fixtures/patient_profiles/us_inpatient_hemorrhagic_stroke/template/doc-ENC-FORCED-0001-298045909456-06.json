@@ -1,0 +1,50 @@
+{
+  "document_id": "doc-ENC-FORCED-0001-298045909456-06",
+  "encounter_id": "ENC-FORCED-0001-298045909456",
+  "narrative": {
+    "facts_used": [
+      "composed:progress_note_soap_en",
+      "ctx.progress_subjective.state_composed.en",
+      "ctx.vitals[day_4].en",
+      "ctx.progress_assessment.state_composed.en",
+      "ctx.progress_plan.state_composed.en",
+      "ctx.day_index",
+      "ctx.clinical_course_archetype"
+    ],
+    "generated_at": "2024-06-19T00:56:00Z",
+    "generator": "template",
+    "generator_metadata": {
+      "day_index": 4,
+      "generator": "template",
+      "lang": "en",
+      "raw_text_rejoin": {
+        "order": [
+          [
+            "S:",
+            "subjective"
+          ],
+          [
+            "O:",
+            "objective"
+          ],
+          [
+            "A:",
+            "assessment"
+          ],
+          [
+            "P:",
+            "plan"
+          ]
+        ],
+        "separator": "\n"
+      }
+    },
+    "sections": {
+      "assessment": "Problem: Nontraumatic intracerebral hemorrhage, unspecified (I61.9), hospital day 5. Post-operative day 4 (Craniotomy for intracranial hematoma evacuation). Vital signs improving compared with the previous day (oxygen therapy improved, not yet sustained). Abnormal vital signs persisting (fever, tachycardia); no improvement yet. Notable labs (past 24 h): WBC 13492 /uL [H] (prior 11333), glucose 118 mg/dL [H] (prior 136).",
+      "objective": "BP 111/80 mmHg, HR 119 bpm, RR 18 /min, SpO2 95% (RA), T 38.0°C, weaned off supplemental O2 (past 24 h: Tmax 39.2°C, HR max 123 bpm, RR max 21 /min, SpO2 min 93%)",
+      "plan": "Continue current medications: Nicardipine. Given once: Sodium Chloride 23.4% Injectable Solution 30mL IV over 15min via central line. Stopped: NS 80 mL/h. Diet: Soft diet.",
+      "subjective": "Hospital day 5. Persistent fever 38.0°C (peak 39.2°C in the past 24 h). SpO2 fell to 93% in the past 24 h; now 95%."
+    },
+    "text": "S: Hospital day 5. Persistent fever 38.0°C (peak 39.2°C in the past 24 h). SpO2 fell to 93% in the past 24 h; now 95%.\nO: BP 111/80 mmHg, HR 119 bpm, RR 18 /min, SpO2 95% (RA), T 38.0°C, weaned off supplemental O2 (past 24 h: Tmax 39.2°C, HR max 123 bpm, RR max 21 /min, SpO2 min 93%)\nA: Problem: Nontraumatic intracerebral hemorrhage, unspecified (I61.9), hospital day 5. Post-operative day 4 (Craniotomy for intracranial hematoma evacuation). Vital signs improving compared with the previous day (oxygen therapy improved, not yet sustained). Abnormal vital signs persisting (fever, tachycardia); no improvement yet. Notable labs (past 24 h): WBC 13492 /uL [H] (prior 11333), glucose 118 mg/dL [H] (prior 136).\nP: Continue current medications: Nicardipine. Given once: Sodium Chloride 23.4% Injectable Solution 30mL IV over 15min via central line. Stopped: NS 80 mL/h. Diet: Soft diet."
+  }
+}

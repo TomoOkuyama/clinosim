@@ -5,6 +5,7 @@
 # the step-down, so FHIR Encounter.classHistory ends with an open ICU period;
 # the clinical impressions state the hospital day without a planned total.
 id: open_stay_icu_cut
+count: 6
 disease: acute_mi
 severity: severe
 patient: {age: 66, sex: M}

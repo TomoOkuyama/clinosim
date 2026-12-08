@@ -12,6 +12,7 @@
 # the smooth-recovery stay can end on day 2, before the day-3 bleed, which is why
 # Issue #4588 had moved it to a gradual-deterioration course).
 id: bleed_stops_warfarin
+count: 6
 disease: acute_mi
 severity: moderate
 archetype: smooth_recovery

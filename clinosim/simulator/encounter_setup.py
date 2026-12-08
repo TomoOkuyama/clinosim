@@ -21,7 +21,7 @@ from clinosim.modules.clinical_course.complications import complication_names
 from clinosim.modules.clinical_course.delirium import delirium_code, has_delirium
 from clinosim.timeutil import parse_iso_datetime
 from clinosim.types.clinical import ClinicalDiagnosis
-from clinosim.types.encounter import Encounter, EncounterType, IntakeOutputRecord, Order
+from clinosim.types.encounter import Encounter, EncounterType, IntakeOutputRecord, Order, OrderStatus
 from clinosim.types.output import CIFPatientRecord
 from clinosim.types.procedure import ProcedureRecord, RehabSession
 
@@ -115,6 +115,19 @@ def snapshot_end_of_day(snapshot_date: str | None) -> datetime | None:
     if not snapshot_date:
         return None
     return datetime.strptime(snapshot_date, "%Y-%m-%d").replace(hour=23, minute=59, second=59)
+
+
+def withhold_results_after_snapshot(orders: Iterable[Order], snapshot_dt: datetime) -> None:
+    """An order of a stay still open at the snapshot whose result is reported after it holds no result yet, in place.
+
+    The order itself was placed by the snapshot (an evening specimen of the snapshot day); its result is
+    reported the next morning, so at the snapshot it is in progress (AD-32).
+    """
+    for order in orders:
+        if order.result is not None and order.result.result_datetime > snapshot_dt:
+            order.result = None
+            order.status = OrderStatus.IN_PROGRESS
+            count("simulator.snapshot.result_withheld")
 
 
 def cut_open_stay_at_snapshot(

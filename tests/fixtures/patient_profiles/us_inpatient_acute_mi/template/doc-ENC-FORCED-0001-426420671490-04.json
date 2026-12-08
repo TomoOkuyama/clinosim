@@ -1,0 +1,50 @@
+{
+  "document_id": "doc-ENC-FORCED-0001-426420671490-04",
+  "encounter_id": "ENC-FORCED-0001-426420671490",
+  "narrative": {
+    "facts_used": [
+      "composed:progress_note_soap_en",
+      "ctx.progress_subjective.state_composed.en",
+      "ctx.vitals[day_2].en",
+      "ctx.progress_assessment.state_composed.en",
+      "ctx.progress_plan.state_composed.en",
+      "ctx.day_index",
+      "ctx.clinical_course_archetype"
+    ],
+    "generated_at": "2024-06-17T00:56:00Z",
+    "generator": "template",
+    "generator_metadata": {
+      "day_index": 2,
+      "generator": "template",
+      "lang": "en",
+      "raw_text_rejoin": {
+        "order": [
+          [
+            "S:",
+            "subjective"
+          ],
+          [
+            "O:",
+            "objective"
+          ],
+          [
+            "A:",
+            "assessment"
+          ],
+          [
+            "P:",
+            "plan"
+          ]
+        ],
+        "separator": "\n"
+      }
+    },
+    "sections": {
+      "assessment": "Problem: Acute myocardial infarction, unspecified (I21.9), hospital day 3. Post-procedure day 2 (Percutaneous coronary intervention (PCI)). In the ICU since hospital day 1. Vital signs improving compared with the previous day (fever improved, not yet sustained). Abnormal vital signs persisting (tachycardia, hypotension, reduced consciousness); no improvement yet. Level of consciousness remains decreased (AVPU P, 3 days); work-up for the cause continues (intracranial lesion, hypoglycemia, seizure, medication, infection, electrolyte disturbance, hypoxia). Notable labs (past 24 h): troponin I 66.620 ng/mL [H] (prior 71.823; troponin elevation), BNP 115.3 pg/mL [H] (prior 66.6), K 5.2 mmol/L [H] (prior 4.7), CK-MB 38.4 ng/mL [H] (prior 35.6), glucose 125 mg/dL [H] (prior 111).",
+      "objective": "BP 83/65 mmHg, HR 121 bpm, RR 19 /min, SpO2 99% (RA), T 37.4°C (past 24 h: Tmax 38.4°C, HR max 134 bpm, RR max 23 /min, SpO2 min 93%)",
+      "plan": "Continue current medications: Heparin, Nitroglycerin. Held: Ticagrelor (nil by mouth, level of consciousness reduced (oral dose held)). Resumed: Aspirin. Diet changed to NPO (nothing by mouth).",
+      "subjective": "Hospital day 3. Fever up to 38.4°C in the past 24 h; now 37.4°C, below the fever threshold. SpO2 fell to 93% in the past 24 h; now 99%. Level of consciousness remains decreased (AVPU P), worst AVPU U in the past 24 h."
+    },
+    "text": "S: Hospital day 3. Fever up to 38.4°C in the past 24 h; now 37.4°C, below the fever threshold. SpO2 fell to 93% in the past 24 h; now 99%. Level of consciousness remains decreased (AVPU P), worst AVPU U in the past 24 h.\nO: BP 83/65 mmHg, HR 121 bpm, RR 19 /min, SpO2 99% (RA), T 37.4°C (past 24 h: Tmax 38.4°C, HR max 134 bpm, RR max 23 /min, SpO2 min 93%)\nA: Problem: Acute myocardial infarction, unspecified (I21.9), hospital day 3. Post-procedure day 2 (Percutaneous coronary intervention (PCI)). In the ICU since hospital day 1. Vital signs improving compared with the previous day (fever improved, not yet sustained). Abnormal vital signs persisting (tachycardia, hypotension, reduced consciousness); no improvement yet. Level of consciousness remains decreased (AVPU P, 3 days); work-up for the cause continues (intracranial lesion, hypoglycemia, seizure, medication, infection, electrolyte disturbance, hypoxia). Notable labs (past 24 h): troponin I 66.620 ng/mL [H] (prior 71.823; troponin elevation), BNP 115.3 pg/mL [H] (prior 66.6), K 5.2 mmol/L [H] (prior 4.7), CK-MB 38.4 ng/mL [H] (prior 35.6), glucose 125 mg/dL [H] (prior 111).\nP: Continue current medications: Heparin, Nitroglycerin. Held: Ticagrelor (nil by mouth, level of consciousness reduced (oral dose held)). Resumed: Aspirin. Diet changed to NPO (nothing by mouth)."
+  }
+}

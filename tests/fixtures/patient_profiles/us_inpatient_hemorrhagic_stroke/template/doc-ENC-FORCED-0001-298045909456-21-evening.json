@@ -1,0 +1,30 @@
+{
+  "document_id": "doc-ENC-FORCED-0001-298045909456-21-evening",
+  "encounter_id": "ENC-FORCED-0001-298045909456",
+  "narrative": {
+    "facts_used": [
+      "ctx.shift",
+      "ctx.author_practitioner_id",
+      "ctx.vitals.shift",
+      "ctx.vitals.shift.pain",
+      "ctx.vitals.shift.fever",
+      "ctx.intake_output_records.previous_day",
+      "ctx.devices.shift",
+      "ctx.orders.diet.shift",
+      "ctx.adl_assessments.shift",
+      "ctx.procedures.surgical_site",
+      "ctx.medications.today",
+      "ctx.day_index"
+    ],
+    "generated_at": "2024-06-17T00:00:00Z",
+    "generator": "template",
+    "generator_metadata": {
+      "day_index": 1,
+      "generator": "template",
+      "lang": "en",
+      "shift": "evening"
+    },
+    "sections": {},
+    "text": "[Nursing Shift Note - evening shift] Day 2\nRecorded by: Stacy French\nPatient status: BP 106/75, HR 126, SpO2 98%, T 38.4°C; nasal cannula 3 L/min.\nMeds administered: Nicardipine, NS 80 mL/h.\nheadache reported, NRS 6.\nFever 38.9°C; observation continued.\nPrevious day (6/15) fluid balance: intake 972 mL, output 903 mL (urine 121 mL), net +69 mL.\nIndwelling urinary catheter in place; securement, urine flow and character observation continued.\nOxygen: nasal cannula 3 L/min; device fit and observation continued.\nDiet: Clear liquids, feeding needs partial help, oral intake the previous day 164 mL.\nADL: Barthel Index 50/100 (moderate assistance); mobility walks with help, toileting needs partial help. Assistance provided as needed.\nPost-operative day 1 (Craniectomy or craniotomy for evacuation of hematoma, supratentorial; intracerebral). Surgical-site observation (bleeding, drainage, redness, swelling) continued."
+  }
+}

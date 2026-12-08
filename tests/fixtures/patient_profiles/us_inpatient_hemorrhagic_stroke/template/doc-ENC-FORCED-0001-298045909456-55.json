@@ -1,0 +1,32 @@
+{
+  "document_id": "doc-ENC-FORCED-0001-298045909456-55",
+  "encounter_id": "ENC-FORCED-0001-298045909456",
+  "narrative": {
+    "facts_used": [
+      "ctx.los_days",
+      "ctx.complications_occurred",
+      "encounter.discharge_disposition",
+      "encounter.discharge_facility_by_record",
+      "ctx.medications",
+      "ctx.vitals",
+      "ctx.procedures",
+      "ctx.intake_output_records",
+      "ctx.disease_protocol.disease_id",
+      "ctx.disease_protocol.disease_id",
+      "ctx.adl_assessments@authored"
+    ],
+    "generated_at": "2024-06-28T09:56:00Z",
+    "generator": "template",
+    "generator_metadata": {
+      "generator": "template",
+      "lang": "en"
+    },
+    "sections": {
+      "admission_status": "Hospital stay: 13 days. Admission reason: Sudden severe headache, vomiting, altered consciousness. Complications: DVT, pulmonary embolism. Discharge criteria met; discharged to skilled nursing facility given the level of function and the living situation.",
+      "discharge_readiness": "Discharge readiness: Discharge Barthel 80/100.",
+      "nursing_interventions_provided": "Medication administration: 97 doses (4 drugs); Vital-sign monitoring: 121 sets; Oxygen therapy: observed on 41 sets of vital signs; Procedures: Urinary catheter insertion, Nasogastric tube insertion, Transthoracic echocardiography, Arterial line insertion, Craniotomy for intracranial hematoma evacuation; Cumulative IN 15366 mL / OUT 15523 mL (net -157 mL); Education: Ask the patient to report headache, nausea or weakness at once.",
+      "patient_education": "Patient education: BP control, salt restriction and medication adherence; recurrence signs and when to call for help; continuing rehabilitation and home safety."
+    },
+    "text": ""
+  }
+}

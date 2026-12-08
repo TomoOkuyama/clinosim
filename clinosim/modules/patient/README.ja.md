@@ -101,6 +101,7 @@ from clinosim.modules.patient.activator import (
   `rng.choice(p=…)` を使い、weight vector は import 時に合計 1.0 に
   validation 済み (`_severity_activation.py`)。previous inline literal
   を named tuple に置換する変更は byte-diff clean。
+- 同一人物の再活性化は、その人が既に持つ値 (longitudinal history の stage、race、ethnicity、緊急連絡先、婚姻状況) を読むだけで乱数を引かない。baseline vitals は本人専用の stream (`baseline_vitals_seed`) から引き、横に捨て draw は置かない。
 - 常用薬付与 (`derive_home_medications`) は caller の `rng` を
   消費しない: `seeding.chronic_medication_seed(patient_id)` (chemo
   regimen は `chemotherapy_regimen_seed(patient_id, code)`) で seed

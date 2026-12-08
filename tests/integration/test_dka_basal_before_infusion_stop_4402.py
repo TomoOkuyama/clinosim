@@ -22,7 +22,7 @@ pytestmark = pytest.mark.integration
 def test_first_basal_dose_precedes_the_infusion_stop(country: str) -> None:
     dataset = run_forced(
         ForcedScenario(
-            disease_id="diabetic_ketoacidosis", count=8, severity="moderate", patient_overrides={"age": 34, "sex": "F"}
+            disease_id="diabetic_ketoacidosis", count=24, severity="moderate", patient_overrides={"age": 34, "sex": "F"}
         ),
         SimulatorConfig(random_seed=42, country=country),
     )
@@ -48,5 +48,5 @@ def test_first_basal_dose_precedes_the_infusion_stop(country: str) -> None:
             same_day += bool(enc.discharge_datetime and enc.discharge_datetime.date() == stop.date())
     assert switched > 0
     if country == "US":
-        # The seed exercises the transition on the discharge day.
+        # Among the stays some make the transition on the discharge day.
         assert same_day > 0

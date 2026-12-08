@@ -1,0 +1,51 @@
+{
+  "document_id": "doc-ENC-FORCED-0001-298045909456-11",
+  "encounter_id": "ENC-FORCED-0001-298045909456",
+  "narrative": {
+    "facts_used": [
+      "composed:progress_note_soap_en",
+      "ctx.progress_subjective.state_composed.en",
+      "ctx.vitals[day_9].en",
+      "ctx.progress_assessment.state_composed.en",
+      "ctx.progress_plan.state_composed.en",
+      "ctx.safety_skips",
+      "ctx.day_index",
+      "ctx.clinical_course_archetype"
+    ],
+    "generated_at": "2024-06-24T00:56:00Z",
+    "generator": "template",
+    "generator_metadata": {
+      "day_index": 9,
+      "generator": "template",
+      "lang": "en",
+      "raw_text_rejoin": {
+        "order": [
+          [
+            "S:",
+            "subjective"
+          ],
+          [
+            "O:",
+            "objective"
+          ],
+          [
+            "A:",
+            "assessment"
+          ],
+          [
+            "P:",
+            "plan"
+          ]
+        ],
+        "separator": "\n"
+      }
+    },
+    "sections": {
+      "assessment": "Problem: Nontraumatic intracerebral hemorrhage, unspecified (I61.9), hospital day 10. Post-operative day 9 (Craniotomy for intracranial hematoma evacuation). Complications noted (DVT, onset hospital day 5); management ongoing. Abnormal vital signs persisting (tachycardia); no improvement yet.",
+      "objective": "BP 112/81 mmHg, HR 101 bpm, RR 17 /min, SpO2 100% (RA), T 36.7°C",
+      "plan": "Continue current medications: Nicardipine. Diet: Soft diet.\n- Rivaroxaban was held during this admission because of the intracranial hemorrhage of this admission, which rules out anticoagulation for DVT.",
+      "subjective": "Hospital day 10. Continuing planned therapy; symptoms broadly stable."
+    },
+    "text": "S: Hospital day 10. Continuing planned therapy; symptoms broadly stable.\nO: BP 112/81 mmHg, HR 101 bpm, RR 17 /min, SpO2 100% (RA), T 36.7°C\nA: Problem: Nontraumatic intracerebral hemorrhage, unspecified (I61.9), hospital day 10. Post-operative day 9 (Craniotomy for intracranial hematoma evacuation). Complications noted (DVT, onset hospital day 5); management ongoing. Abnormal vital signs persisting (tachycardia); no improvement yet.\nP: Continue current medications: Nicardipine. Diet: Soft diet.\n- Rivaroxaban was held during this admission because of the intracranial hemorrhage of this admission, which rules out anticoagulation for DVT."
+  }
+}

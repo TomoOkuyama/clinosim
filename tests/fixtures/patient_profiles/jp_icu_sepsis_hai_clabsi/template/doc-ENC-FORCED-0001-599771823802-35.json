@@ -1,0 +1,48 @@
+{
+  "document_id": "doc-ENC-FORCED-0001-599771823802-35",
+  "encounter_id": "ENC-FORCED-0001-599771823802",
+  "narrative": {
+    "facts_used": [
+      "ctx.vitals.today",
+      "physical_exam_findings.dip_then_recovery.day_33",
+      "ctx.exam.unchanged_from_previous_day",
+      "ctx.day_index",
+      "ctx.clinical_course_archetype"
+    ],
+    "generated_at": "2024-07-18T15:27:00+09:00",
+    "generator": "template",
+    "generator_metadata": {
+      "day_index": 33,
+      "generator": "template",
+      "lang": "ja",
+      "raw_text_rejoin": {
+        "order": [
+          [
+            "S（主観）",
+            "subjective"
+          ],
+          [
+            "O（客観）",
+            "objective"
+          ],
+          [
+            "A（評価）",
+            "assessment"
+          ],
+          [
+            "P（計画）",
+            "plan"
+          ]
+        ],
+        "separator": "\n"
+      }
+    },
+    "sections": {
+      "assessment": "主病態: 敗血症（A41.9）（入院34日目）。合併症 急性腎障害 (入院5日目発症)、ICU せん妄 (入院12日目発症) を認識、対応継続中。バイタルサインは頻脈が持続、改善に乏しい。主要検査は改善傾向 (CRP 4.92 → 3.46 mg/dL)。主要検査は増悪 (クレアチニン 2.32 → 2.76 mg/dL)。直近24時間の検査所見: pH 7.31 [L] (前値 7.30)、CRP 3.46 mg/dL [H] (前値 4.92)、WBC 11471 /uL [H] (前値 13848)、乳酸 3.1 mmol/L [H] (前値 2.7)、クレアチニン 2.76 mg/dL [H] (前値 2.32、急性腎障害 (KDIGO基準))、PaCO2 34.4 mmHg [L] (前値 32.8)、ほか異常値 2 項目。",
+      "objective": "BP 110/78 mmHg, HR 111 回/分, RR 19 回/分, SpO2 94% (RA), T 37.5°C (直近24時間: 最高体温 38.3°C)。身体所見: 前日と著変なし",
+      "plan": "薬物療法継続: メロペネム 1g 静注 12時間毎、バンコマイシン 15mg/kg 静注 12時間毎、ミカファンギン 100mg 静注 1日1回、ヘパリン。食事: 軟菜食。退院に向けて調整中 (自宅退院予定)。",
+      "subjective": "入院34日目。直近24時間に最高 38.3°C の発熱、現在 37.5°C と発熱基準未満。"
+    },
+    "text": "S（主観） 入院34日目。直近24時間に最高 38.3°C の発熱、現在 37.5°C と発熱基準未満。\nO（客観） BP 110/78 mmHg, HR 111 回/分, RR 19 回/分, SpO2 94% (RA), T 37.5°C (直近24時間: 最高体温 38.3°C)。身体所見: 前日と著変なし\nA（評価） 主病態: 敗血症（A41.9）（入院34日目）。合併症 急性腎障害 (入院5日目発症)、ICU せん妄 (入院12日目発症) を認識、対応継続中。バイタルサインは頻脈が持続、改善に乏しい。主要検査は改善傾向 (CRP 4.92 → 3.46 mg/dL)。主要検査は増悪 (クレアチニン 2.32 → 2.76 mg/dL)。直近24時間の検査所見: pH 7.31 [L] (前値 7.30)、CRP 3.46 mg/dL [H] (前値 4.92)、WBC 11471 /uL [H] (前値 13848)、乳酸 3.1 mmol/L [H] (前値 2.7)、クレアチニン 2.76 mg/dL [H] (前値 2.32、急性腎障害 (KDIGO基準))、PaCO2 34.4 mmHg [L] (前値 32.8)、ほか異常値 2 項目。\nP（計画） 薬物療法継続: メロペネム 1g 静注 12時間毎、バンコマイシン 15mg/kg 静注 12時間毎、ミカファンギン 100mg 静注 1日1回、ヘパリン。食事: 軟菜食。退院に向けて調整中 (自宅退院予定)。"
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "document_id": "doc-ENC-FORCED-0001-748628643648-13",
+  "encounter_id": "ENC-FORCED-0001-748628643648",
+  "narrative": {
+    "facts_used": [
+      "ctx.vitals.today",
+      "physical_exam_findings.smooth_recovery.day_11",
+      "ctx.exam.unchanged_from_previous_day",
+      "ctx.day_index",
+      "ctx.clinical_course_archetype"
+    ],
+    "generated_at": "2024-06-26T14:50:00+09:00",
+    "generator": "template",
+    "generator_metadata": {
+      "day_index": 11,
+      "generator": "template",
+      "lang": "ja",
+      "raw_text_rejoin": {
+        "order": [
+          [
+            "S（主観）",
+            "subjective"
+          ],
+          [
+            "O（客観）",
+            "objective"
+          ],
+          [
+            "A（評価）",
+            "assessment"
+          ],
+          [
+            "P（計画）",
+            "plan"
+          ]
+        ],
+        "separator": "\n"
+      }
+    },
+    "sections": {
+      "assessment": "主病態: 肺炎（J18.9）（入院12日目）。合併症 肺炎随伴性胸水 (入院6日目発症) を認識、対応継続中。",
+      "objective": "BP 128/82 mmHg, HR 77 回/分, RR 14 回/分, SpO2 98% (RA), T 36.1°C。身体所見: 前日と著変なし",
+      "plan": "薬物療法継続: ヘパリン。食事: 常食。退院に向けて調整中 (自宅退院予定)。",
+      "subjective": "入院12日目。呼吸状態は安定 (RR 16 → 14、SpO2 96 → 98%)。"
+    },
+    "text": "S（主観） 入院12日目。呼吸状態は安定 (RR 16 → 14、SpO2 96 → 98%)。\nO（客観） BP 128/82 mmHg, HR 77 回/分, RR 14 回/分, SpO2 98% (RA), T 36.1°C。身体所見: 前日と著変なし\nA（評価） 主病態: 肺炎（J18.9）（入院12日目）。合併症 肺炎随伴性胸水 (入院6日目発症) を認識、対応継続中。\nP（計画） 薬物療法継続: ヘパリン。食事: 常食。退院に向けて調整中 (自宅退院予定)。"
+  }
+}

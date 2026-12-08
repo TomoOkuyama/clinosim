@@ -1,0 +1,50 @@
+{
+  "document_id": "doc-ENC-FORCED-0001-426420671490-06",
+  "encounter_id": "ENC-FORCED-0001-426420671490",
+  "narrative": {
+    "facts_used": [
+      "composed:progress_note_soap_en",
+      "ctx.progress_subjective.state_composed.en",
+      "ctx.vitals[day_4].en",
+      "ctx.progress_assessment.state_composed.en",
+      "ctx.progress_plan.state_composed.en",
+      "ctx.day_index",
+      "ctx.clinical_course_archetype"
+    ],
+    "generated_at": "2024-06-19T00:56:00Z",
+    "generator": "template",
+    "generator_metadata": {
+      "day_index": 4,
+      "generator": "template",
+      "lang": "en",
+      "raw_text_rejoin": {
+        "order": [
+          [
+            "S:",
+            "subjective"
+          ],
+          [
+            "O:",
+            "objective"
+          ],
+          [
+            "A:",
+            "assessment"
+          ],
+          [
+            "P:",
+            "plan"
+          ]
+        ],
+        "separator": "\n"
+      }
+    },
+    "sections": {
+      "assessment": "Problem: Acute myocardial infarction, unspecified (I21.9), hospital day 5. Post-procedure day 4 (Percutaneous coronary intervention (PCI)). In the ICU since hospital day 1. Vital signs improving compared with the previous day (reduced consciousness resolved). Abnormal vital signs persisting (tachycardia, tachypnea); no improvement yet. Notable labs (past 24 h): troponin I 105.011 ng/mL [H] (prior 87.547; troponin elevation), creatinine 1.42 mg/dL [H] (prior 1.40), CK-MB 54.9 ng/mL [H] (prior 45.7), glucose 109 mg/dL [H] (prior 125).",
+      "objective": "BP 94/69 mmHg, HR 118 bpm, RR 21 /min, SpO2 100% (RA), T 37.6°C (past 24 h: Tmax 38.3°C, HR max 123 bpm, SBP min 85 mmHg, SpO2 min 93%)",
+      "plan": "Continue current medications: Heparin, Nitroglycerin. Resumed: Aspirin, Ticagrelor. Diet changed to Soft diet.",
+      "subjective": "Hospital day 5. Fever up to 38.3°C in the past 24 h; now 37.6°C, below the fever threshold. SpO2 fell to 93% in the past 24 h; now 100%."
+    },
+    "text": "S: Hospital day 5. Fever up to 38.3°C in the past 24 h; now 37.6°C, below the fever threshold. SpO2 fell to 93% in the past 24 h; now 100%.\nO: BP 94/69 mmHg, HR 118 bpm, RR 21 /min, SpO2 100% (RA), T 37.6°C (past 24 h: Tmax 38.3°C, HR max 123 bpm, SBP min 85 mmHg, SpO2 min 93%)\nA: Problem: Acute myocardial infarction, unspecified (I21.9), hospital day 5. Post-procedure day 4 (Percutaneous coronary intervention (PCI)). In the ICU since hospital day 1. Vital signs improving compared with the previous day (reduced consciousness resolved). Abnormal vital signs persisting (tachycardia, tachypnea); no improvement yet. Notable labs (past 24 h): troponin I 105.011 ng/mL [H] (prior 87.547; troponin elevation), creatinine 1.42 mg/dL [H] (prior 1.40), CK-MB 54.9 ng/mL [H] (prior 45.7), glucose 109 mg/dL [H] (prior 125).\nP: Continue current medications: Heparin, Nitroglycerin. Resumed: Aspirin, Ticagrelor. Diet changed to Soft diet."
+  }
+}

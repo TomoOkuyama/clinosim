@@ -20,7 +20,6 @@ from clinosim.modules.patient._patient_activator_thresholds import MARITAL_STATU
 from clinosim.types.population import PersonRecord
 
 __all__ = [
-    "activation_stream_relationships",
     "adult_age_min",
     "contact_relationships",
     "contact_role_code",
@@ -111,10 +110,3 @@ def contact_role_code(relationship: str, contact_sex: str) -> str:
 
     specific = slug_sex_to_code("hl7-v3-rolecode").get(relationship, {}).get(contact_sex)
     return str(specific or slug_to_code("hl7-v3-rolecode").get(relationship, ""))
-
-
-def activation_stream_relationships(age: int, country: str) -> tuple[list[str], list[float]]:
-    """The relationship table whose draw the per-activation stream makes and
-    discards, so the later draws of that stream keep their position."""
-    contact = load_marital_status(country).get("emergency_contact") or {}
-    return contact_relationships(str(contact.get("activation_stream_status", "")), age, country)

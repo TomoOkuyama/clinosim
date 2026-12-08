@@ -78,7 +78,7 @@ def test_a_complication_anticoagulant_ordered_after_the_onset_does_not_end_the_p
     assert "Enoxaparin" in [stopped_drug(m) for m in markers]
 
 
-def _forced(country: str, force: list[dict]):
+def _forced(country: str, force: list[dict], seed: int = 42):
     from clinosim.simulator.engine import run_forced
     from clinosim.types.config import ForcedScenario, SimulatorConfig
 
@@ -90,7 +90,7 @@ def _forced(country: str, force: list[dict]):
             patient_overrides={"age": 74, "sex": "M", "chronic_conditions": ["I10"]},
             force_complications=force,
         ),
-        SimulatorConfig(random_seed=42, country=country),
+        SimulatorConfig(random_seed=seed, country=country),
     )
 
 
@@ -98,18 +98,24 @@ def _forced(country: str, force: list[dict]):
 def test_no_prophylaxis_dose_is_charted_after_a_bleed_on_the_second_day(country: str, drug: str) -> None:
     # The bleed is on day 2, so a whole day of the prophylaxis, ordered at admission, precedes it whatever hour the
     # patient arrived at (a day-1 bleed leaves no dose due before it when the arrival is late in the evening).
-    (record,) = _forced(country, [{"name": "hemorrhagic_transformation", "day": 2}]).patients
-    dvt = {o.order_id: o for o in record.orders if "-DVT-" in o.order_id}
-    assert dvt, "the stay is given the planned prophylaxis"
-    (hold,) = [o for o in record.orders if is_stop_marker(o) and stopped_drug(o).lower() == drug]
-    assert hold.stop_reason == STOP_REASON_COMPLICATION_HOLD
-    assert hold.stops_order_id in dvt
-    assert all(o.ordered_datetime < hold.ordered_datetime for o in dvt.values()), "no prophylaxis after the hold"
-    stopped = dvt[hold.stops_order_id]
-    assert (stopped.status, stopped.end_datetime) == (OrderStatus.STOPPED, hold.ordered_datetime)
-    given = [a for a in record.medication_administrations if a.order_id in dvt]
-    assert given, "doses before the bleed stay on the record"
-    assert all((a.actual_datetime or a.scheduled_datetime) < hold.ordered_datetime for a in given)
+    # Whether a stay is planned the prophylaxis differs from run to run, so the stays are pooled and some must have it.
+    planned = 0
+    for seed in range(42, 50):
+        (record,) = _forced(country, [{"name": "hemorrhagic_transformation", "day": 2}], seed).patients
+        dvt = {o.order_id: o for o in record.orders if "-DVT-" in o.order_id}
+        if not dvt:
+            continue
+        planned += 1
+        (hold,) = [o for o in record.orders if is_stop_marker(o) and stopped_drug(o).lower() == drug]
+        assert hold.stop_reason == STOP_REASON_COMPLICATION_HOLD
+        assert hold.stops_order_id in dvt
+        assert all(o.ordered_datetime < hold.ordered_datetime for o in dvt.values()), "no prophylaxis after the hold"
+        stopped = dvt[hold.stops_order_id]
+        assert (stopped.status, stopped.end_datetime) == (OrderStatus.STOPPED, hold.ordered_datetime)
+        given = [a for a in record.medication_administrations if a.order_id in dvt]
+        assert given, "doses before the bleed stay on the record"
+        assert all((a.actual_datetime or a.scheduled_datetime) < hold.ordered_datetime for a in given)
+    assert planned, "no stay is given the planned prophylaxis"
 
 
 @pytest.mark.parametrize("country", ["US", "JP"])

@@ -1,0 +1,47 @@
+{
+  "document_id": "doc-ENC-FORCED-0001-720362883501-03",
+  "encounter_id": "ENC-FORCED-0001-720362883501",
+  "narrative": {
+    "facts_used": [
+      "ctx.vitals.today",
+      "physical_exam_findings.dip_then_recovery.day_1",
+      "ctx.day_index",
+      "ctx.clinical_course_archetype"
+    ],
+    "generated_at": "2024-06-16T13:38:00+09:00",
+    "generator": "llm-mock",
+    "generator_metadata": {
+      "day_index": 1,
+      "generator": "llm",
+      "lang": "ja",
+      "raw_text_rejoin": {
+        "order": [
+          [
+            "S（主観）",
+            "subjective"
+          ],
+          [
+            "O（客観）",
+            "objective"
+          ],
+          [
+            "A（評価）",
+            "assessment"
+          ],
+          [
+            "P（計画）",
+            "plan"
+          ]
+        ],
+        "separator": "\n"
+      }
+    },
+    "sections": {
+      "assessment": "[Mock LLM response #3 — assessment]",
+      "objective": "BP 118/79 mmHg, HR 106 回/分, RR 19 回/分, SpO2 96% (RA), T 36.9°C (直近24時間: HR 最大 111 回/分、RR 最大 26 回/分、SpO2 最低 88%)。一般状態: 意識清明、苦痛様。循環器: 整、心雑音なし、頻脈。呼吸器: 呼吸音清明、呼吸数軽度上昇。腹部: 平坦、軟、圧痛なし。神経: 麻痺なし、項部硬直なし",
+      "plan": "[Mock LLM response #3 — plan]",
+      "subjective": "[Mock LLM response #3 — subjective]"
+    },
+    "text": "S（主観） [Mock LLM response #3 — subjective]\nO（客観） BP 118/79 mmHg, HR 106 回/分, RR 19 回/分, SpO2 96% (RA), T 36.9°C (直近24時間: HR 最大 111 回/分、RR 最大 26 回/分、SpO2 最低 88%)。一般状態: 意識清明、苦痛様。循環器: 整、心雑音なし、頻脈。呼吸器: 呼吸音清明、呼吸数軽度上昇。腹部: 平坦、軟、圧痛なし。神経: 麻痺なし、項部硬直なし\nA（評価） [Mock LLM response #3 — assessment]\nP（計画） [Mock LLM response #3 — plan]"
+  }
+}

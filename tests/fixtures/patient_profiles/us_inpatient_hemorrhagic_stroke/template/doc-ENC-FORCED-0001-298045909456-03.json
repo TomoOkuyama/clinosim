@@ -1,0 +1,50 @@
+{
+  "document_id": "doc-ENC-FORCED-0001-298045909456-03",
+  "encounter_id": "ENC-FORCED-0001-298045909456",
+  "narrative": {
+    "facts_used": [
+      "composed:progress_note_soap_en",
+      "ctx.progress_subjective.state_composed.en",
+      "ctx.vitals[day_1].en",
+      "ctx.progress_assessment.state_composed.en",
+      "ctx.progress_plan.state_composed.en",
+      "ctx.day_index",
+      "ctx.clinical_course_archetype"
+    ],
+    "generated_at": "2024-06-16T00:56:00Z",
+    "generator": "template",
+    "generator_metadata": {
+      "day_index": 1,
+      "generator": "template",
+      "lang": "en",
+      "raw_text_rejoin": {
+        "order": [
+          [
+            "S:",
+            "subjective"
+          ],
+          [
+            "O:",
+            "objective"
+          ],
+          [
+            "A:",
+            "assessment"
+          ],
+          [
+            "P:",
+            "plan"
+          ]
+        ],
+        "separator": "\n"
+      }
+    },
+    "sections": {
+      "assessment": "Problem: Nontraumatic intracerebral hemorrhage, unspecified (I61.9), hospital day 2. Post-operative day 1 (Craniotomy for intracranial hematoma evacuation). Vital signs improving compared with the previous day (fever, tachypnea, reduced consciousness improved, not yet sustained). Abnormal vital signs persisting and worsening (tachycardia 115 → 126).",
+      "objective": "BP 103/73 mmHg, HR 126 bpm, RR 16 /min, SpO2 97% (RA), T 37.2°C (past 24 h: Tmax 39.1°C, HR max 129 bpm, RR max 24 /min, SpO2 min 94%)",
+      "plan": "Continue current medications: Nicardipine, NS 80 mL/h. Diet changed to NPO (nothing by mouth).",
+      "subjective": "Hospital day 2. Fever up to 39.1°C in the past 24 h; now 37.2°C, below the fever threshold. SpO2 fell to 94% in the past 24 h; now 97%. Worsening headache (NRS 2 → 6). Level of consciousness improved, now alert (prev AVPU V)."
+    },
+    "text": "S: Hospital day 2. Fever up to 39.1°C in the past 24 h; now 37.2°C, below the fever threshold. SpO2 fell to 94% in the past 24 h; now 97%. Worsening headache (NRS 2 → 6). Level of consciousness improved, now alert (prev AVPU V).\nO: BP 103/73 mmHg, HR 126 bpm, RR 16 /min, SpO2 97% (RA), T 37.2°C (past 24 h: Tmax 39.1°C, HR max 129 bpm, RR max 24 /min, SpO2 min 94%)\nA: Problem: Nontraumatic intracerebral hemorrhage, unspecified (I61.9), hospital day 2. Post-operative day 1 (Craniotomy for intracranial hematoma evacuation). Vital signs improving compared with the previous day (fever, tachypnea, reduced consciousness improved, not yet sustained). Abnormal vital signs persisting and worsening (tachycardia 115 → 126).\nP: Continue current medications: Nicardipine, NS 80 mL/h. Diet changed to NPO (nothing by mouth)."
+  }
+}

@@ -10,7 +10,6 @@ on the ``PersonRecord``.
 
 from __future__ import annotations
 
-import copy
 from datetime import date
 
 import pytest
@@ -65,19 +64,6 @@ def test_crossing_into_the_elderly_band_keeps_the_contact() -> None:
     first = _contact(activate_patient(person, default_rng(5), demo))
     person.age += 1  # the yearly aging pass
     assert _contact(activate_patient(person, default_rng(5), demo)) == first
-
-
-def test_other_draws_of_the_activation_stream_are_unchanged() -> None:
-    """A re-activation that reuses the stored contact consumes the same draws
-    from the activation stream as the first one, so every later field matches."""
-    demo = load_demographics("US")
-    fresh = _adult()
-    seen = copy.deepcopy(fresh)
-    activate_patient(seen, default_rng(99), demo)  # stores the contact
-    a = activate_patient(fresh, default_rng(7), demo)
-    b = activate_patient(seen, default_rng(7), demo)
-    for field in ("marital_status", "insurance_type", "race", "ethnicity", "health_literacy"):
-        assert getattr(a, field) == getattr(b, field), field
 
 
 def test_contact_is_kept_on_the_person_record() -> None:

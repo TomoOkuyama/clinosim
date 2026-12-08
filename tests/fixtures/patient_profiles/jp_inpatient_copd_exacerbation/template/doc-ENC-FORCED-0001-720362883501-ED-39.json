@@ -1,0 +1,19 @@
+{
+  "document_id": "doc-ENC-FORCED-0001-720362883501-ED-39",
+  "encounter_id": "ENC-FORCED-0001-720362883501",
+  "narrative": {
+    "facts_used": [
+      "encounter.triage_data",
+      "ctx.vitals[0]",
+      "ctx.allergies"
+    ],
+    "generated_at": "2024-06-15T11:38:00+09:00",
+    "generator": "template",
+    "generator_metadata": {
+      "generator": "template",
+      "lang": "ja"
+    },
+    "sections": {},
+    "text": "トリアージレベル: JTAS レベル3\n来院形態: 救急車搬送\n主訴: 咳嗽・呼吸苦・息切れの悪化\nトリアージ時バイタルサイン: BP 120/81 mmHg, HR 102/min, T 36.8°C, SpO2 91% (RA), RR 25/min, 疼痛 NRS 3/10\nアレルギー: 薬物アレルギーなし（NKDA）"
+  }
+}

@@ -104,6 +104,7 @@ The stroke-sequela stage tables other packages need (`I69_3_STAGES`, `I69_3_STAG
   `derive_phase_rng(master_seed, PHASE_INPATIENT_SIM,
   "activate|<person_id>")`, so activation is exactly-once per key and
   independent of encounter order.
+- A re-activation of a person reads what the person already holds (stage from the longitudinal history, race, ethnicity, emergency contact, marital status) and draws nothing for it; the baseline vitals come from the person's own stream (`baseline_vitals_seed`) with no discarded draw beside them.
 - Chronic-condition stage sampling uses `rng.choice(p=…)` with weight
   vectors validated to sum to 1.0 at import (see
   `_severity_activation.py`); swapping the previously-inline literals

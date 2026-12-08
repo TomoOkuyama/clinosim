@@ -10,7 +10,7 @@
 id: jp_home_warfarin_renal_withhold
 countries: [JP]
 disease: cerebral_infarction
-count: 1
+count: 6
 severity: moderate
 archetype: treatment_resistant
 patient: {age: 81, sex: M, chronic_conditions: [N18.5, I48]}

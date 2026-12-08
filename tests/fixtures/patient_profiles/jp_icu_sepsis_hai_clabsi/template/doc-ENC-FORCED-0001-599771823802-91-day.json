@@ -1,0 +1,29 @@
+{
+  "document_id": "doc-ENC-FORCED-0001-599771823802-91-day",
+  "encounter_id": "ENC-FORCED-0001-599771823802",
+  "narrative": {
+    "facts_used": [
+      "ctx.shift",
+      "ctx.author_practitioner_id",
+      "ctx.vitals.shift",
+      "ctx.vitals.shift.pain",
+      "ctx.vitals.shift.fever",
+      "ctx.vitals.shift.desaturation",
+      "ctx.intake_output_records.previous_day",
+      "ctx.orders.diet.shift",
+      "ctx.adl_assessments.shift",
+      "ctx.medications.today",
+      "ctx.day_index"
+    ],
+    "generated_at": "2024-07-03T16:00:00+09:00",
+    "generator": "template",
+    "generator_metadata": {
+      "day_index": 18,
+      "generator": "template",
+      "lang": "ja",
+      "shift": "day"
+    },
+    "sections": {},
+    "text": "【看護記録(日勤)】 入院 19 日目\n記録者: 若林 淳\n患者状態: BP 109/75, HR 126, SpO2 94%, T 38.3°C。\n与薬: バンコマイシン 15mg/kg 静注 12時間毎、アセトアミノフェン 1000mg 静注 6時間毎 頓用（38.5℃以上の発熱時）、ヘパリン。\n疼痛あり、NRS 4。\n38.3°Cの発熱あり、アセトアミノフェン投与、経過観察。\n14:54 SpO2 94%に低下、酸素投与なしで経過観察。\n前日 (7/2) の水分出納: 摂取 1074 mL、排出 1051 mL (うち尿 418 mL)、バランス +23 mL。\n食事: 軟菜食、摂食は一部介助、前日の経口摂取量 178 mL。\nADL: Barthel 指数 50/100 (中等度介助)、移動は車椅子、排泄は一部介助。必要な介助を実施。"
+  }
+}

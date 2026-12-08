@@ -1,0 +1,30 @@
+{
+  "document_id": "doc-ENC-FORCED-0001-599771823802-40-day",
+  "encounter_id": "ENC-FORCED-0001-599771823802",
+  "narrative": {
+    "facts_used": [
+      "ctx.shift",
+      "ctx.author_practitioner_id",
+      "ctx.vitals.shift",
+      "ctx.vitals.shift.pain",
+      "ctx.vitals.shift.fever",
+      "ctx.vitals.shift.desaturation",
+      "ctx.intake_output_records.previous_day",
+      "ctx.devices.shift",
+      "ctx.orders.diet.shift",
+      "ctx.adl_assessments.shift",
+      "ctx.medications.today",
+      "ctx.day_index"
+    ],
+    "generated_at": "2024-06-16T16:00:00+09:00",
+    "generator": "llm-mock",
+    "generator_metadata": {
+      "day_index": 1,
+      "generator": "template",
+      "lang": "ja",
+      "shift": "day"
+    },
+    "sections": {},
+    "text": "【看護記録(日勤)】 入院 2 日目\n記録者: 若林 淳\n患者状態: BP 79/59, HR 159, SpO2 96%, T 39.8°C、酸素投与: 鼻カニューラ 2 L/分。\n与薬: バンコマイシン 15mg/kg 静注 12時間毎、メロペネム 500mg 静注 12時間毎、アセトアミノフェン 1000mg 静注 6時間毎 頓用（38.5℃以上の発熱時）、ヘパリン。\n疼痛あり、NRS 7。\n39.8°Cの発熱あり、アセトアミノフェン投与後 39.2°Cに低下、発熱は持続。\n14:57 SpO2 93%に低下、鼻カニューラ 2 L/分投与下で管理。\n前日 (6/15) の水分出納: 摂取 1392 mL、排出 1079 mL (うち尿 301 mL)、バランス +313 mL。\n尿道留置カテーテル留置中。固定状況、尿の流出と性状の観察を継続。\n中心静脈カテーテル留置中。刺入部の状態と固定の観察を継続。\n酸素: 鼻カニューラ 2 L/分。装着状態の観察を継続。\n絶食継続。\nADL: Barthel 指数 30/100 (重度介助)、移動は車椅子、排泄は全介助。必要な介助を実施。"
+  }
+}

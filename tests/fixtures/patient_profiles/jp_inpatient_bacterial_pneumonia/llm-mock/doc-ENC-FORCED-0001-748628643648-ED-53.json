@@ -1,0 +1,39 @@
+{
+  "document_id": "doc-ENC-FORCED-0001-748628643648-ED-53",
+  "encounter_id": "ENC-FORCED-0001-748628643648",
+  "narrative": {
+    "facts_used": [
+      "ctx.encounter.chief_complaint_ja",
+      "chief_complaint_variants.bacterial_pneumonia[0]",
+      "disease_protocol.narrative.hpi_template.onset_pattern.moderate",
+      "disease_protocol.narrative.hpi_template.trigger_options[0]",
+      "ctx.patient.demographics",
+      "ctx.encounter.chief_complaint",
+      "ctx.patient.chronic_conditions",
+      "encounter.triage_data",
+      "ctx.allergies",
+      "ctx.vitals[0]",
+      "physical_exam_findings.disease_exam",
+      "ctx.orders.ed",
+      "ctx.diagnoses.admission_diagnosis_code",
+      "ctx.encounter.chief_complaint",
+      "ctx.encounter.disposition"
+    ],
+    "generated_at": "2024-06-15T14:50:00+09:00",
+    "generator": "llm-mock",
+    "generator_metadata": {
+      "generator": "llm",
+      "lang": "ja"
+    },
+    "sections": {
+      "assessment": "[Mock LLM response #15 — assessment]",
+      "chief_complaint": "発熱・咳嗽・呼吸困難",
+      "disposition": "[Mock LLM response #15 — disposition]",
+      "ed_workup": "検査: WBC 8681.0 /uL [H]、アルブミン 3.4 g/dL [L]、CRP 6.51 mg/dL [H]、PCT 1.39 ng/mL [H]、クレアチニン 0.73 mg/dL、BUN 20.6 mg/dL [H]、Na 135.0 mmol/L [L]、K 4.7 mmol/L。画像: 胸部レントゲン (正面・側面)（右下葉肺炎像）。投薬: アンピシリン/スルバクタム 3g 静注 6時間毎、解熱剤: アセトアミノフェン 500mg 経口 6時間毎 頓用（38.5℃以上の発熱時）。処置指示: 酸素投与: 鼻カニューラ SpO2 >= 94%",
+      "hpi": "[Mock LLM response #15 — hpi]",
+      "physical_exam": "来院時所見: BP 118/76 mmHg, HR 99 回/分, RR 23 回/分, SpO2 90%, T 37.7°C。一般状態: 意識清明、中等度の苦痛様。呼吸器: 患側肺野で断続性ラ音と気管支呼吸音を聴取、呼吸数増加。",
+      "triage_details": "トリアージレベル: JTAS レベル2。来院形態: 救急車搬送。アレルギー: 薬物アレルギーなし（NKDA）。"
+    },
+    "text": ""
+  }
+}

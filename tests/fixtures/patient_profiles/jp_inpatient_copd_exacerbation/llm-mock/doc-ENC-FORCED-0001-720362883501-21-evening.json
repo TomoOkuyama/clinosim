@@ -1,0 +1,27 @@
+{
+  "document_id": "doc-ENC-FORCED-0001-720362883501-21-evening",
+  "encounter_id": "ENC-FORCED-0001-720362883501",
+  "narrative": {
+    "facts_used": [
+      "ctx.shift",
+      "ctx.author_practitioner_id",
+      "ctx.vitals.shift",
+      "ctx.vitals.shift.pain",
+      "ctx.intake_output_records.previous_day",
+      "ctx.orders.diet.shift",
+      "ctx.adl_assessments.shift",
+      "ctx.medications.today",
+      "ctx.day_index"
+    ],
+    "generated_at": "2024-06-19T00:00:00+09:00",
+    "generator": "llm-mock",
+    "generator_metadata": {
+      "day_index": 3,
+      "generator": "template",
+      "lang": "ja",
+      "shift": "evening"
+    },
+    "sections": {},
+    "text": "【看護記録(準夜)】 入院 4 日目\n記録者: 志村 湊斗\n患者状態: BP 120/81, HR 95, SpO2 99%, T 37.5°C。\n与薬: メロペネム 1g 静注 12時間毎、ヘパリン。\n疼痛の訴えなし (NRS 0)。\n前日 (6/17) の水分出納: 摂取 1139 mL、排出 1055 mL (うち尿 424 mL)、バランス +84 mL。\n食事: 軟菜食、摂食は一部介助、前日の経口摂取量 659 mL。\nADL: Barthel 指数 55/100 (中等度介助)、移動は介助歩行、排泄は一部介助。必要な介助を実施。"
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "document_id": "doc-ENC-FORCED-0001-599771823802-136-day",
+  "encounter_id": "ENC-FORCED-0001-599771823802",
+  "narrative": {
+    "facts_used": [
+      "ctx.shift",
+      "ctx.author_practitioner_id",
+      "ctx.vitals.shift",
+      "ctx.vitals.shift.pain",
+      "ctx.intake_output_records.previous_day",
+      "ctx.orders.diet.shift",
+      "ctx.adl_assessments.shift",
+      "ctx.medications.today",
+      "ctx.day_index"
+    ],
+    "generated_at": "2024-07-18T16:00:00+09:00",
+    "generator": "template",
+    "generator_metadata": {
+      "day_index": 33,
+      "generator": "template",
+      "lang": "ja",
+      "shift": "day"
+    },
+    "sections": {},
+    "text": "【看護記録(日勤)】 入院 34 日目\n記録者: 若林 淳\n患者状態: BP 110/78, HR 111, SpO2 94%, T 37.5°C。\n与薬: バンコマイシン 15mg/kg 静注 12時間毎、メロペネム 1g 静注 12時間毎、ヘパリン。\n疼痛あり、NRS 3。\n前日 (7/17) の水分出納: 摂取 688 mL、排出 734 mL (うち尿 101 mL)、バランス -46 mL。\n食事: 軟菜食、摂食は一部介助、前日の経口摂取量 380 mL。\nADL: Barthel 指数 65/100 (軽度介助)、移動は介助歩行、排泄は一部介助。必要な介助を実施。"
+  }
+}

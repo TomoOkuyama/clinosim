@@ -1,0 +1,51 @@
+{
+  "document_id": "doc-ENC-FORCED-0001-298045909456-12",
+  "encounter_id": "ENC-FORCED-0001-298045909456",
+  "narrative": {
+    "facts_used": [
+      "composed:progress_note_soap_en",
+      "ctx.progress_subjective.state_composed.en",
+      "ctx.vitals[day_10].en",
+      "ctx.progress_assessment.state_composed.en",
+      "ctx.progress_plan.state_composed.en",
+      "ctx.safety_skips",
+      "ctx.day_index",
+      "ctx.clinical_course_archetype"
+    ],
+    "generated_at": "2024-06-25T00:56:00Z",
+    "generator": "template",
+    "generator_metadata": {
+      "day_index": 10,
+      "generator": "template",
+      "lang": "en",
+      "raw_text_rejoin": {
+        "order": [
+          [
+            "S:",
+            "subjective"
+          ],
+          [
+            "O:",
+            "objective"
+          ],
+          [
+            "A:",
+            "assessment"
+          ],
+          [
+            "P:",
+            "plan"
+          ]
+        ],
+        "separator": "\n"
+      }
+    },
+    "sections": {
+      "assessment": "Problem: Nontraumatic intracerebral hemorrhage, unspecified (I61.9), hospital day 11. Post-operative day 10 (Craniotomy for intracranial hematoma evacuation). Complications noted (DVT, onset hospital day 5); management ongoing. Notable labs (past 24 h): glucose 106 mg/dL [H] (prior 92).",
+      "objective": "BP 119/82 mmHg, HR 99 bpm, RR 19 /min, SpO2 97% (RA), T 36.6°C (past 24 h: HR max 105 bpm, RR max 21 /min)",
+      "plan": "Continue current medications: Nicardipine. Diet changed to Regular diet.\n- Rivaroxaban was held during this admission because of the intracranial hemorrhage of this admission, which rules out anticoagulation for DVT.",
+      "subjective": "Hospital day 11. No new subjective complaints."
+    },
+    "text": "S: Hospital day 11. No new subjective complaints.\nO: BP 119/82 mmHg, HR 99 bpm, RR 19 /min, SpO2 97% (RA), T 36.6°C (past 24 h: HR max 105 bpm, RR max 21 /min)\nA: Problem: Nontraumatic intracerebral hemorrhage, unspecified (I61.9), hospital day 11. Post-operative day 10 (Craniotomy for intracranial hematoma evacuation). Complications noted (DVT, onset hospital day 5); management ongoing. Notable labs (past 24 h): glucose 106 mg/dL [H] (prior 92).\nP: Continue current medications: Nicardipine. Diet changed to Regular diet.\n- Rivaroxaban was held during this admission because of the intracranial hemorrhage of this admission, which rules out anticoagulation for DVT."
+  }
+}

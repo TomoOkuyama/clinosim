@@ -97,19 +97,6 @@ def test_married_people_still_name_a_spouse() -> None:
     assert rels["spouse"] > 50
 
 
-def test_other_draws_of_the_activation_stream_are_unchanged() -> None:
-    """Whatever status the person holds, the activation stream makes the same
-    draws, so every later field of the record is the same."""
-    demo = load_demographics("US")
-    profiles = []
-    for status in ("S", "M", "W"):
-        person = _adult()
-        person.marital_status = status
-        profiles.append(activate_patient(person, default_rng(7), demo))
-    for field in ("insurance_type", "race", "ethnicity", "health_literacy"):
-        assert len({getattr(p, field) for p in profiles}) == 1, field
-
-
 @pytest.mark.parametrize("country", ["US", "JP"])
 def test_draw_matches_the_census_table(country: str) -> None:
     """The marginal over many persons of one sex and age matches the table row."""

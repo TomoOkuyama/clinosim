@@ -1,4 +1,5 @@
 id: hyperkalemia_aki_dialysis
+count: 6
 disease: acute_kidney_injury
 severity: severe
 # The stay lasts through day 7 (force_alive_through_day), reaching the day the discharge ceiling is extended.
