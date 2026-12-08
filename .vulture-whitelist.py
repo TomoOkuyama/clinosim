@@ -1180,3 +1180,5 @@ _.given_when  # _Treatment field (reference-YAML model, read through the dict, I
 _.ARCHETYPE_STAY_KINDS  # modules/clinical_course/modifier_conditions.py (scripts/measure_risk_factor_expectation.py, tests/unit/modules/clinical_course/test_archetype_stay_conditions_4554.py)
 _.step_down_criteria  # DrugEntry field (reference-YAML model, read through the dict, Issue #4112)
 _.stop_with_step_down  # DrugEntry field (reference-YAML model, read through the dict, Issue #4112)
+_.course_after_source_control_days  # DrugEntry / TreatmentStart field (reference-YAML model, read through the dict, Issue #4718)
+_.source_control_course  # DrugEntry field (reference-YAML model, read through the dict, Issue #4718)

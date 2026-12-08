@@ -50,7 +50,7 @@ from clinosim.modules.order.engine import (
     place_admission_orders,
     place_imaging_orders,
 )
-from clinosim.modules.order.step_down import step_down_days_left
+from clinosim.modules.order.source_control_course import course_days_left_at_discharge
 from clinosim.modules.physiology.discharge_carry import carry_discharge_state
 from clinosim.modules.physiology.engine import (
     apply_disease_onset,
@@ -558,7 +558,9 @@ def _finalize_discharge(
             # at discharge as the inpatient antibiotic dose reads them.
             renal=RenalDoseContext(lab_results, country_key) if lab_results is not None else None,
             # Issue #4113: an oral course begun in hospital continues for its days left.
-            course_days_left=step_down_days_left(all_orders, administrations or ()),
+            course_days_left=course_days_left_at_discharge(
+                all_orders, administrations or (), protocol.drugs, country_key, encounter
+            ),
         )
         if not death_occurred
         else None

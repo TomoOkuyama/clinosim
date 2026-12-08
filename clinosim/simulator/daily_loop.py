@@ -118,6 +118,11 @@ from clinosim.modules.order.maintenance_iv_fluid import (
 from clinosim.modules.order.mar import generate_mar
 from clinosim.modules.order.medication_course import has_placed_order, running_order
 from clinosim.modules.order.pediatric_dose import ChildDosing, child_dosing
+from clinosim.modules.order.source_control_course import (
+    apply_source_control_courses,
+    cap_step_down_course,
+    escalation_course_days,
+)
 from clinosim.modules.order.step_down import continue_parenteral_while_nil_by_mouth, is_step_down_order
 from clinosim.modules.order.stop_marker import (
     STOP_REASON_ANTITHROMBOTIC_PLAN,
@@ -1135,6 +1140,14 @@ def _start_archetype_treatments(stay: _Stay, run: _Run, day: int, mod: dict) -> 
                 status=OrderStatus.PLACED,
                 **adjusted,
             )
+            # Issue #4718: a start that replaces the first-line antibiotic and states a course after the
+            # source control (the treatment-resistant course) ends with it.
+            operation_end = _operation_end(stay)
+            if operation_end is not None and order_type == OrderType.MEDICATION:
+                order.duration_days = (
+                    escalation_course_days(med, stay.severity, operation_end, order.ordered_datetime)
+                    or order.duration_days
+                )
             # Issue #4339: a start that repeats the running order of its drug (the
             # admission order, or the same start a day earlier) changes nothing and
             # is not placed; a change of the running order (``adjusts_active``) is
@@ -1899,6 +1912,13 @@ def _escalate_treatment(stay: _Stay, run: _Run, day: int) -> None:
             dose_text_ja=language_slot(esc_drug.get("dose_text"), "ja"),
             dose_text_en=language_slot(esc_drug.get("dose_text"), "en"),
         )
+        # Issue #4718: an escalation antibiotic of a stay with a course after the source control ends with it.
+        operation_end = _operation_end(stay)
+        if operation_end is not None:
+            order.duration_days = (
+                escalation_course_days(esc_drug, stay.severity, operation_end, order.ordered_datetime)
+                or order.duration_days
+            )
         # Issue #4083: an escalation that repeats the running order of its drug
         # (the day's archetype change ordered it already) changes nothing and
         # is not written. The probability draw above is taken either way.
@@ -1966,6 +1986,31 @@ def _order_diet(stay: _Stay, run: _Run, day: int) -> None:
         run.oral_diet_since_day = day
 
 
+def _operation_end(stay: _Stay) -> datetime | None:
+    """When the stay's operation (the source control) ended; None for a stay without one. The
+    operation is the first procedure of the admission (``_admission_procedures``)."""
+    procedures = getattr(stay, "prior_procedures", None)
+    if getattr(stay, "surgery", None) is None or not procedures:
+        return None
+    return procedures[0].end_datetime
+
+
+def _apply_source_control_courses(stay: _Stay, run: _Run) -> None:
+    """Issue #4718: the admission IV antibiotics that state a course after the source control end
+    with it for the stay's severity (``order.source_control_course``). Draws nothing."""
+    operation_end = _operation_end(stay)
+    if operation_end is not None:
+        apply_source_control_courses(
+            run.orders,
+            stay.protocol.drugs,
+            stay.country_key,
+            stay.encounter_id,
+            stay.severity,
+            operation_end,
+            stay.admission_time,
+        )
+
+
 def _step_down_antibiotics(stay: _Stay, run: _Run, day: int) -> None:
     """Issue #4112: at the start of the day, the admission IV antibiotic whose protocol entry names
     step-down criteria (``order.antibiotic_step_down``) is stepped down to its oral drug when the
@@ -1997,6 +2042,9 @@ def _step_down_antibiotics(stay: _Stay, run: _Run, day: int) -> None:
             patient_id=stay.patient.patient_id,
             ordered_by=stay.attending_id,
         )
+        operation_end = _operation_end(stay)
+        if operation_end is not None:
+            cap_step_down_course(oral, entry, stay.severity, operation_end, day_start)  # Issue #4718
         placed = [o for o in _place_medication_orders(stay, run, oral) if is_step_down_order(o)]
         count("order.antibiotic_step_down.oral_rejected_by_gate", when=not placed)
         if placed:
@@ -2846,6 +2894,7 @@ def _run_daily_loop(
         if day == 0:
             _decide_admission_renal_doses(stay, run)  # Issue #4179
             _reverse_held_anticoagulants(stay, run)  # Issue #4306
+            _apply_source_control_courses(stay, run)  # Issue #4718, after the renal doses
         # Issue #4112: before the renal review, which then reads the oral drug as the course's last order.
         _step_down_antibiotics(stay, run, day)
         _review_renal_doses(stay, run, day)  # Issue #4316

@@ -181,12 +181,39 @@ expected_lab_distributions:
 # Source: JSES guidelines, SAGES guidelines, Solomkin et al. Clin Infect Dis 2010
 # ============================================================
 drugs:
+  # Issue #4718: the antibiotic course follows the source control (the appendectomy), by the stay's severity
+  # (order/source_control_course.py). Severity mapping, on clinical grounds and as this file already states it
+  # under `severity:` above: moderate (and mild, which is not drawn) is the non-perforated, UNCOMPLICATED appendicitis;
+  # severe is the perforated, gangrenous or abscess/peritonitis, COMPLICATED appendicitis.
+  # Source read: WSES Jerusalem guidelines for acute appendicitis, 2020 update (Di Saverio S et al., World J Emerg Surg
+  # 2020;15:27; full text read at PMC7386163 through Europe PMC), topic 7, Perioperative antibiotic therapy.
+  # Recommendation 7.1: "We recommend a single preoperative dose of broad-spectrum antibiotics in patients with acute
+  # appendicitis undergoing appendectomy. We recommend against postoperative antibiotics for patients with uncomplicated
+  # appendicitis" [QoE High; Strong; 1A]. Statement 7.2: "In patients with complicated acute appendicitis, postoperative
+  # broad-spectrum antibiotics are suggested, especially if complete source control has not been achieved."
+  # Recommendation 7.2: "We recommend against prolonging antibiotics longer than 3-5 days postoperatively in case of
+  # complicated appendicitis with adequate source control" [QoE High; Strong; 1A]. The text adds: "a period of 3-5 days
+  # for adult patients is generally sufficient following appendectomy for complicated AA" and cites the STOP-IT trial
+  # (fixed-duration therapy, "approximately 4 days").
+  # `course_after_source_control_days`: uncomplicated 0 = the IV course ends when the operation ends (nothing after
+  # surgery; the antibiotic given until the operation is the preoperative one); complicated 4 = a CONVENTION of this
+  # model, the STOP-IT "approximately 4 days", inside the guideline's 3-5 days (the guideline states a range, not one
+  # number). The oral drug of `discharge_oral` is prescribed only for the complicated stay (`only_if_severity`) and only
+  # for the days of that course left at discharge (`source_control_course`). Not modelled: whether source control was
+  # adequate (the guideline text asks for longer treatment when it was not).
+  # The same course ends the escalation antibiotic of `drugs.escalation` and the piperacillin-tazobactam the
+  # `treatment_resistant` archetype starts in place of the first-line drug (both state `course_after_source_control_days`).
+  # They state 4 days for every severity: a stay that needs an escalation did not respond to the first-line antibiotic, so it
+  # is treated as the complicated course whatever its drawn severity (an uncomplicated stay does not escalate).
+  # The meropenem that the `gradual_deterioration` and `sudden_deterioration` archetypes start is NOT capped: it treats a
+  # new infection or complication of the stay (sepsis, peritonitis, leak or cholangitis), not the source-control course.
   first_line:
     japan:
       - drug_id: cefmetazole
         dose: "1g IV q8h"
         route: IV
         note: "Preoperative prophylaxis and postoperative (if perforated)"
+        course_after_source_control_days: {mild: 0, moderate: 0, severe: 4}
         renal_adjustment:
           eGFR_below_30: "0.5g IV q12h"
         pregnancy_safe: true
@@ -205,11 +232,13 @@ drugs:
         dose: "2g IV (single preoperative dose)"
         route: IV
         note: "Non-perforated: prophylaxis only"
+        course_after_source_control_days: {mild: 0, moderate: 0, severe: 4}
         pregnancy_safe: true
       - drug_id: metronidazole
         dose: "500mg IV q8h"
         route: IV
         note: "Added for anaerobic coverage if perforated"
+        course_after_source_control_days: {mild: 0, moderate: 0, severe: 4}
         pregnancy_safe: false
       - drug_id: ketorolac
         dose: "30mg IV q6h"
@@ -241,12 +270,14 @@ drugs:
       - drug_id: piperacillin_tazobactam
         dose: "4.5g IV q8h"
         indication: "perforated_appendicitis_or_abscess"
+        course_after_source_control_days: {mild: 4, moderate: 4, severe: 4}
         renal_adjustment:
           eGFR_below_30: "2.25g IV q8h"
     us:
       - drug_id: piperacillin_tazobactam
         dose: "3.375g IV q6h"
         indication: "perforated_appendicitis_or_abscess"
+        course_after_source_control_days: {mild: 4, moderate: 4, severe: 4}
 
   discharge_oral:
     japan:
@@ -254,15 +285,21 @@ drugs:
         dose: "200mg PO TID"
         duration_days: 5
         note: "Only if perforated; non-perforated needs no postop antibiotics"
+        only_if_severity: [severe]
+        source_control_course: true
     us:
       - drug_id: amoxicillin_clavulanate
         dose: "875/125mg PO BID"
         duration_days: 5
         note: "Only if perforated"
+        only_if_severity: [severe]
+        source_control_course: true
       - drug_id: metronidazole
         dose: "500mg PO TID"
         duration_days: 5
         note: "Only if perforated, combined with above"
+        only_if_severity: [severe]
+        source_control_course: true
 
 # ============================================================
 # TARGET LENGTH OF STAY
@@ -341,8 +378,8 @@ course_archetypes:
       day_3:
         stop: ["Cefmetazole"]
         start:
-          japan: [{drug_id: piperacillin_tazobactam, dose: "4.5g IV q8h"}]
-          us: [{drug_id: piperacillin_tazobactam, dose: "3.375g IV q6h"}]
+          japan: [{drug_id: piperacillin_tazobactam, dose: "4.5g IV q8h", course_after_source_control_days: {mild: 4, moderate: 4, severe: 4}}]
+          us: [{drug_id: piperacillin_tazobactam, dose: "3.375g IV q6h", course_after_source_control_days: {mild: 4, moderate: 4, severe: 4}}]
 
   gradual_deterioration:
     probability: 0.05
