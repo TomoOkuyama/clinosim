@@ -808,8 +808,10 @@ def generate_rehab_sessions(
     }
 
     for day_offset in range(start_day, total_days):
-        # Skip some days randomly (weekend reduction, patient fatigue)
-        if rng.random() < REHAB_SKIP_DAY_PROBABILITY:
+        # Skip some days randomly (weekend reduction, patient fatigue); the first
+        # post-operative day is never skipped, so an operated stay always starts
+        # its rehabilitation (Issue #4728).
+        if rng.random() < REHAB_SKIP_DAY_PROBABILITY and sessions:
             continue
 
         # Determine phase
