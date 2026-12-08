@@ -39,6 +39,16 @@ screenings:
     en: Mammography screening
     ja: マンモグラフィー検診
 
+# Visit reasons of the attribute-triggered protocol visits (``protocol_visit``
+# events, Issue #4679): a current smoker, a person with knee osteoarthritis.
+protocol_visits:
+  smoking_cessation:
+    en: Smoking cessation visit
+    ja: 禁煙外来
+  orthopedic_injection:
+    en: Knee joint injection visit
+    ja: 膝関節注射外来
+
 fallback:
   en: Annual health screening
   ja: 年次健診

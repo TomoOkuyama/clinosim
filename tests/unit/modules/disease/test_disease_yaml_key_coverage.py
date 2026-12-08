@@ -161,6 +161,9 @@ ENCOUNTER_TOP_KEYS = frozenset(
         # protocol (dialysis_session), read by
         # modules/encounter/protocol.py::recurring_schedule.
         "recurring_schedule",
+        # Issue #4679: the yearly visit of a current smoker / a person with
+        # knee OA, read by modules/population/_condition_visits.py.
+        "condition_schedule",
     }
 )
 

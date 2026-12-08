@@ -533,6 +533,30 @@ class ScreeningSchedule(BaseModel):
         return _closed_band(value)
 
 
+class ConditionSchedule(BaseModel):
+    """A calendar visit of a person who carries a fixed attribute (Issue #4679):
+    a current smoker (``smoking_status``) or a person with a chronic condition
+    (``chronic_condition``). A person aged ``min_age`` or more attends one visit
+    a year with probability ``annual_probability``, drawn from the person's own
+    hash (no random stream moves); two visits are never closer than
+    ``min_interval_days``. ``source`` quotes where the rate and the interval come from."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    smoking_status: str | None = None
+    chronic_condition: str | None = None
+    min_age: int = Field(ge=0)
+    annual_probability: float = Field(ge=0.0, le=1.0)
+    min_interval_days: int = Field(default=0, ge=0)
+    source: str
+
+    @model_validator(mode="after")
+    def _one_trigger(self) -> ConditionSchedule:
+        if (self.smoking_status is None) == (self.chronic_condition is None):
+            raise ValueError("condition_schedule: name exactly one of smoking_status and chronic_condition")
+        return self
+
+
 class RecurringSchedule(BaseModel):
     """A protocol that recurs on a fixed weekly schedule for a patient on a
     standing treatment (maintenance hemodialysis, Issue #4645): the patient
@@ -762,6 +786,8 @@ class EncounterConditionProtocol(BaseModel):
     procedures: list[VisitProcedure] = []
     # Issue #4645: a standing treatment's weekly visit schedule.
     recurring_schedule: RecurringSchedule | None = None
+    # Issue #4679: a yearly visit of a person with a fixed attribute.
+    condition_schedule: ConditionSchedule | None = None
 
     # Narrative spec (Tier 1 #3 α-min-2 Task 6): per-encounter-type narrative
     # templates.  Optional default = None so existing encounter YAMLs without a
@@ -992,4 +1018,14 @@ def recurring_schedule(condition_id: str) -> RecurringSchedule:
     schedule = EncounterConditionProtocol.model_validate(load_encounter_condition(condition_id)).recurring_schedule
     if schedule is None:
         raise ValueError(f"encounter protocol {condition_id!r} has no recurring_schedule")
+    return schedule
+
+
+@lru_cache(maxsize=8)
+def condition_schedule(condition_id: str) -> ConditionSchedule:
+    """The attribute-triggered calendar schedule of a protocol (Issue #4679);
+    raises ``ValueError`` when the protocol has none."""
+    schedule = EncounterConditionProtocol.model_validate(load_encounter_condition(condition_id)).condition_schedule
+    if schedule is None:
+        raise ValueError(f"encounter protocol {condition_id!r} has no condition_schedule")
     return schedule

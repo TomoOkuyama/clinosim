@@ -30,6 +30,7 @@ from clinosim.simulator._scheduling_thresholds import (
 from clinosim.simulator._setup import (
     _HEALTH_SCREENING_VISIT_REASON,
     _HEALTH_SCREENING_VISIT_REASON_FALLBACK,
+    _PROTOCOL_VISIT_REASON,
     _activate_cached_person,
     _pediatric_visit_reason,
 )
@@ -82,7 +83,9 @@ def place_outpatient_visit(day_ends: dict, patient_id: str, start: datetime) -> 
 
 # Calendar events that are clinic visits; an admission (delivery, abortion)
 # during a stay is merged into it by the inpatient dispatch instead.
-_CLINIC_VISIT_EVENTS = frozenset({"chronic_visit", "pediatric_visit", "chemo_visit", "health_screening"})
+_CLINIC_VISIT_EVENTS = frozenset(
+    {"chronic_visit", "pediatric_visit", "chemo_visit", "health_screening", "protocol_visit"}
+)
 
 
 def visit_time_outside_stays(
@@ -406,6 +409,28 @@ def dispatch_calendar_event(event: LifeEvent, ctx: ForwardContext, visit_day: da
             country=ctx.config.country,
             config=ctx.config,
             department_id=screening_dept,
+        )
+    elif event.event_type == "protocol_visit":
+        # Issue #4679: a visit of a person's attribute (a current smoker, knee
+        # OA) runs its own protocol like a screening: its tests, drugs and
+        # procedures on a workup stream of its own.
+        protocol_id = event.disease_id
+        protocol_reason = _PROTOCOL_VISIT_REASON.get(protocol_id, _HEALTH_SCREENING_VISIT_REASON_FALLBACK)
+        protocol_dept = resolve_outpatient_department("protocol_visit", protocol_id, None, ctx.hospital_ops)
+        workup_rng = derive_phase_rng(ctx.master_seed, PHASE_OUTPATIENT_CAL, f"{ev_key}|workup")
+        protocol_spec = screening_visit_spec(protocol_id, patient, ctx.config.country, workup_rng)
+        protocol_spec["visit_reason"] = protocol_reason
+        opd_record = _simulate_outpatient_visit(
+            patient,
+            "protocol_visit",
+            visit_time,
+            ctx.roster,
+            ev_rng,
+            chronic_code=protocol_id,
+            followup_spec=protocol_spec,
+            country=ctx.config.country,
+            config=ctx.config,
+            department_id=protocol_dept,
         )
     else:
         return None

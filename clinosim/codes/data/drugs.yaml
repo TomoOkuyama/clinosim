@@ -364,6 +364,14 @@ drugs:
       rxnorm: "8638"
       yj: {oral: "2456001F1345"}
     classes: ["corticosteroid"]
+  triamcinolone:
+    # Issue #4679: the intra-articular drug of orthopedic_injection. RxCUI 10759
+    # (TTY=IN "triamcinolone", NLM RxNav rxcui.json?name=triamcinolone, read
+    # 2026-12-08). No YJ code: none was read in this change.
+    names: {en: "Triamcinolone acetonide", ja: "トリアムシノロンアセトニド"}
+    codes:
+      rxnorm: "10759"
+    classes: ["corticosteroid"]
   ceftriaxone:
     names: {en: "Ceftriaxone", ja: "セフトリアキソン"}
     codes:
