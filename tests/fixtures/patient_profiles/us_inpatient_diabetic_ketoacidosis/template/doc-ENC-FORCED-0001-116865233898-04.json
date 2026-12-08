@@ -1,0 +1,50 @@
+{
+  "document_id": "doc-ENC-FORCED-0001-116865233898-04",
+  "encounter_id": "ENC-FORCED-0001-116865233898",
+  "narrative": {
+    "facts_used": [
+      "composed:progress_note_soap_en",
+      "ctx.progress_subjective.state_composed.en",
+      "ctx.vitals[day_2].en",
+      "ctx.progress_assessment.state_composed.en",
+      "ctx.progress_plan.state_composed.en",
+      "ctx.day_index",
+      "ctx.clinical_course_archetype"
+    ],
+    "generated_at": "2024-06-17T00:56:00Z",
+    "generator": "template",
+    "generator_metadata": {
+      "day_index": 2,
+      "generator": "template",
+      "lang": "en",
+      "raw_text_rejoin": {
+        "order": [
+          [
+            "S:",
+            "subjective"
+          ],
+          [
+            "O:",
+            "objective"
+          ],
+          [
+            "A:",
+            "assessment"
+          ],
+          [
+            "P:",
+            "plan"
+          ]
+        ],
+        "separator": "\n"
+      }
+    },
+    "sections": {
+      "assessment": "Problem: Type 2 diabetes mellitus with ketoacidosis without coma (E11.10), hospital day 3. Vital signs improving compared with the previous day (tachypnea, hypotension improved, not yet sustained). Abnormal vital signs persisting (tachycardia); no improvement yet. Notable labs (past 24 h): pH 7.28 [L] (prior 7.04), K 5.1 mmol/L [H] (prior 5.3), BUN 20.9 mg/dL [H] (prior 24.9), HCO3 16.3 mmol/L [L] (prior 5.0), PaCO2 30.8 mmHg [L] (prior 20.3), PaO2 102.9 mmHg [H] (prior 103.6), +1 other abnormal.",
+      "objective": "BP 99/71 mmHg, HR 111 bpm, RR 16 /min, SpO2 99% (RA), T 35.5°C (past 24 h: HR max 113 bpm)",
+      "plan": "Continue current medications: Enoxaparin, Insulin, Regular, Human, Normal Saline, Potassium Chloride. Diet changed to Regular diet.",
+      "subjective": "Hospital day 3. Appetite adequate; no acute discomfort reported."
+    },
+    "text": "S: Hospital day 3. Appetite adequate; no acute discomfort reported.\nO: BP 99/71 mmHg, HR 111 bpm, RR 16 /min, SpO2 99% (RA), T 35.5°C (past 24 h: HR max 113 bpm)\nA: Problem: Type 2 diabetes mellitus with ketoacidosis without coma (E11.10), hospital day 3. Vital signs improving compared with the previous day (tachypnea, hypotension improved, not yet sustained). Abnormal vital signs persisting (tachycardia); no improvement yet. Notable labs (past 24 h): pH 7.28 [L] (prior 7.04), K 5.1 mmol/L [H] (prior 5.3), BUN 20.9 mg/dL [H] (prior 24.9), HCO3 16.3 mmol/L [L] (prior 5.0), PaCO2 30.8 mmHg [L] (prior 20.3), PaO2 102.9 mmHg [H] (prior 103.6), +1 other abnormal.\nP: Continue current medications: Enoxaparin, Insulin, Regular, Human, Normal Saline, Potassium Chloride. Diet changed to Regular diet."
+  }
+}

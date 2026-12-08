@@ -1,0 +1,51 @@
+{
+  "document_id": "doc-ENC-FORCED-0001-298045909456-10",
+  "encounter_id": "ENC-FORCED-0001-298045909456",
+  "narrative": {
+    "facts_used": [
+      "composed:progress_note_soap_en",
+      "ctx.progress_subjective.state_composed.en",
+      "ctx.vitals[day_8].en",
+      "ctx.progress_assessment.state_composed.en",
+      "ctx.progress_plan.state_composed.en",
+      "ctx.safety_skips",
+      "ctx.day_index",
+      "ctx.clinical_course_archetype"
+    ],
+    "generated_at": "2024-06-23T00:56:00Z",
+    "generator": "template",
+    "generator_metadata": {
+      "day_index": 8,
+      "generator": "template",
+      "lang": "en",
+      "raw_text_rejoin": {
+        "order": [
+          [
+            "S:",
+            "subjective"
+          ],
+          [
+            "O:",
+            "objective"
+          ],
+          [
+            "A:",
+            "assessment"
+          ],
+          [
+            "P:",
+            "plan"
+          ]
+        ],
+        "separator": "\n"
+      }
+    },
+    "sections": {
+      "assessment": "Problem: Nontraumatic intracerebral hemorrhage, unspecified (I61.9), hospital day 9. Post-operative day 8 (Craniotomy for intracranial hematoma evacuation). Complications noted (DVT, onset hospital day 5); management ongoing. Abnormal vital signs persisting (tachycardia); no improvement yet. Notable labs (past 24 h): glucose 110 mg/dL [H] (prior 114).",
+      "objective": "BP 114/78 mmHg, HR 107 bpm, RR 14 /min, SpO2 97% (RA), T 36.7°C",
+      "plan": "Continue current medications: Nicardipine. Diet: Soft diet.\n- Rivaroxaban was held during this admission because of the intracranial hemorrhage of this admission, which rules out anticoagulation for DVT.",
+      "subjective": "Hospital day 9. Well-controlled headache (NRS 4 → 2)."
+    },
+    "text": "S: Hospital day 9. Well-controlled headache (NRS 4 → 2).\nO: BP 114/78 mmHg, HR 107 bpm, RR 14 /min, SpO2 97% (RA), T 36.7°C\nA: Problem: Nontraumatic intracerebral hemorrhage, unspecified (I61.9), hospital day 9. Post-operative day 8 (Craniotomy for intracranial hematoma evacuation). Complications noted (DVT, onset hospital day 5); management ongoing. Abnormal vital signs persisting (tachycardia); no improvement yet. Notable labs (past 24 h): glucose 110 mg/dL [H] (prior 114).\nP: Continue current medications: Nicardipine. Diet: Soft diet.\n- Rivaroxaban was held during this admission because of the intracranial hemorrhage of this admission, which rules out anticoagulation for DVT."
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "document_id": "doc-ENC-FORCED-0001-748628643648-01",
+  "encounter_id": "ENC-FORCED-0001-748628643648",
+  "narrative": {
+    "facts_used": [
+      "ctx.encounter.chief_complaint_ja",
+      "chief_complaint_variants.bacterial_pneumonia[0]",
+      "disease_protocol.narrative.hpi_template.onset_pattern.moderate",
+      "disease_protocol.narrative.hpi_template.trigger_options[0]",
+      "ctx.patient.demographics",
+      "ctx.encounter.chief_complaint",
+      "ctx.patient.chronic_conditions",
+      "ctx.patient.chronic_conditions",
+      "ctx.patient.smoking_status",
+      "ctx.patient.alcohol_use",
+      "ctx.patient.occupation",
+      "ctx.vitals[day_0]",
+      "physical_exam_findings.disease_exam.bacterial_pneumonia",
+      "ctx.lab_results.known_at_note_time",
+      "ctx.imaging_studies.known_at_note_time"
+    ],
+    "generated_at": "2024-06-15T17:50:00+09:00",
+    "generator": "llm-mock",
+    "generator_metadata": {
+      "generator": "llm",
+      "lang": "ja"
+    },
+    "sections": {
+      "admission_results": "検査（異常値）: CRP 6.51 mg/dL [H]、WBC 8681 /uL [H]、PCT 1.39 ng/mL [H]、Na 135 mmol/L [L]、BUN 20.6 mg/dL [H]、アルブミン 3.4 g/dL [L]、ほか異常値 1 項目。画像・生理検査: 胸部単純X線撮影 PA・側面（右下葉肺炎像）",
+      "allergies": "薬物アレルギーなし（NKDA）",
+      "assessment_and_plan": "[Mock LLM response #1 — assessment_and_plan]",
+      "chief_complaint": "発熱・咳嗽・呼吸困難",
+      "family_history": "特記家族歴なし",
+      "hpi": "[Mock LLM response #1 — hpi]",
+      "medications_at_home": "常用薬なし",
+      "past_medical_history": "COPD（慢性閉塞性肺疾患） [J44.9]",
+      "physical_examination": "バイタルサイン: BP 118/76 mmHg, HR 99/min, T 37.7°C, SpO2 90% (RA), RR 23/min。一般状態: 意識清明、中等度の苦痛様。呼吸器: 患側肺野で断続性ラ音と気管支呼吸音を聴取、呼吸数増加",
+      "social_history": "喫煙歴: 非喫煙者; 飲酒歴: 飲酒なし; 職業: その他"
+    },
+    "text": ""
+  }
+}

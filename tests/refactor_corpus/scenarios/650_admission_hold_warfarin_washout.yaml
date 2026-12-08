@@ -10,6 +10,7 @@
 # hold, no structured reversal) carries the washout; a severe stay lasts past
 # the 5-day washout in both countries.
 id: admission_hold_warfarin_washout
+count: 6
 disease: subdural_hematoma
 severity: severe
 patient: {age: 74, sex: M, chronic_conditions: [I48, I25]}

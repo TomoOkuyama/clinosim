@@ -1,0 +1,31 @@
+{
+  "document_id": "doc-ENC-FORCED-0001-298045909456-23-day",
+  "encounter_id": "ENC-FORCED-0001-298045909456",
+  "narrative": {
+    "facts_used": [
+      "ctx.shift",
+      "ctx.author_practitioner_id",
+      "ctx.vitals.shift",
+      "ctx.vitals.shift.pain",
+      "ctx.vitals.shift.fever",
+      "ctx.vitals.shift.desaturation",
+      "ctx.intake_output_records.previous_day",
+      "ctx.devices.shift",
+      "ctx.orders.diet.shift",
+      "ctx.adl_assessments.shift",
+      "ctx.procedures.surgical_site",
+      "ctx.medications.today",
+      "ctx.day_index"
+    ],
+    "generated_at": "2024-06-17T16:00:00Z",
+    "generator": "llm-mock",
+    "generator_metadata": {
+      "day_index": 2,
+      "generator": "template",
+      "lang": "en",
+      "shift": "day"
+    },
+    "sections": {},
+    "text": "[Nursing Shift Note - day shift] Day 3\nRecorded by: Stacy French\nPatient status: BP 103/78, HR 126, SpO2 94%, T 39.2°C; nasal cannula 1 L/min.\nMeds administered: Nicardipine, NS 80 mL/h.\nheadache reported, NRS peak 6, latest 5.\nFever 39.6°C; observation continued.\nSpO2 fell to 93% at 11:07; managed on nasal cannula 1 L/min.\nPrevious day (6/16) fluid balance: intake 684 mL, output 687 mL (urine 50 mL), net -3 mL.\nOxygen: nasal cannula 1 L/min; device fit and observation continued.\nDiet: Soft diet, feeding needs partial help, oral intake the previous day 233 mL.\nADL: Barthel Index 50/100 (moderate assistance); mobility walks with help, toileting needs partial help. Assistance provided as needed.\nPost-operative day 2 (Craniectomy or craniotomy for evacuation of hematoma, supratentorial; intracerebral). Surgical-site observation (bleeding, drainage, redness, swelling) continued."
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "document_id": "doc-ENC-FORCED-0001-298045909456-15",
+  "encounter_id": "ENC-FORCED-0001-298045909456",
+  "narrative": {
+    "facts_used": [
+      "ctx.encounter.chief_complaint",
+      "ctx.medications",
+      "ctx.procedures",
+      "ctx.complications_events",
+      "ctx.lab_results",
+      "ctx.discharge_medications",
+      "ctx.safety_skips",
+      "ctx.vitals",
+      "ctx.encounter.discharge_disposition",
+      "ctx.los_days",
+      "ctx.diagnoses",
+      "ctx.working_diagnoses",
+      "ctx.discharge_medications",
+      "discharge_instructions.baseline",
+      "discharge_instructions.disease_specific.hemorrhagic_stroke",
+      "discharge_instructions.follow_up"
+    ],
+    "generated_at": "2024-06-28T09:56:00Z",
+    "generator": "llm-mock",
+    "generator_metadata": {
+      "generator": "llm",
+      "lang": "en"
+    },
+    "sections": {
+      "admission_summary": "Chief complaint: Sudden severe headache, vomiting, altered consciousness. Admitted for inpatient care.",
+      "discharge_diagnoses": "Nontraumatic intracerebral hemorrhage, unspecified (I61.9). Secondary diagnoses: Acute embolism and thrombosis of unspecified deep veins of unspecified lower extremity (I82.409), Other pulmonary embolism without acute cor pulmonale (I26.99).",
+      "discharge_instructions": "[Mock LLM response #15 — discharge_instructions]",
+      "discharge_medications": "Amlodipine 5mg PO daily x90d; Levetiracetam 500mg PO BID x30d",
+      "follow_up": "Neurology/neurosurgery follow-up within 2-4 weeks. Repeat imaging per plan.",
+      "hospital_course": "[Mock LLM response #15 — hospital_course]"
+    },
+    "text": ""
+  }
+}

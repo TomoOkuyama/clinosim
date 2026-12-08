@@ -6,6 +6,7 @@
 # next basal dose follows 24 hours after the first, at its clock time (Issue
 # #4440: the doses after a first dose at the start keep its time).
 id: dka_basal_insulin_before_infusion_stop
+count: 16
 disease: diabetic_ketoacidosis
 severity: moderate
 patient: {age: 34, sex: F}

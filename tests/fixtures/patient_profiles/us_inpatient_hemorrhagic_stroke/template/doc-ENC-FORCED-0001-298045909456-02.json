@@ -1,0 +1,50 @@
+{
+  "document_id": "doc-ENC-FORCED-0001-298045909456-02",
+  "encounter_id": "ENC-FORCED-0001-298045909456",
+  "narrative": {
+    "facts_used": [
+      "composed:progress_note_soap_en",
+      "ctx.progress_subjective.state_composed.en",
+      "ctx.vitals[day_0].en",
+      "ctx.progress_assessment.state_composed.en",
+      "ctx.progress_plan.state_composed.en",
+      "ctx.day_index",
+      "ctx.clinical_course_archetype"
+    ],
+    "generated_at": "2024-06-15T04:56:00Z",
+    "generator": "template",
+    "generator_metadata": {
+      "day_index": 0,
+      "generator": "template",
+      "lang": "en",
+      "raw_text_rejoin": {
+        "order": [
+          [
+            "S:",
+            "subjective"
+          ],
+          [
+            "O:",
+            "objective"
+          ],
+          [
+            "A:",
+            "assessment"
+          ],
+          [
+            "P:",
+            "plan"
+          ]
+        ],
+        "separator": "\n"
+      }
+    },
+    "sections": {
+      "assessment": "Problem: Nontraumatic intracerebral hemorrhage, unspecified (I61.9), hospital day 1. Day of surgery (Craniotomy for intracranial hematoma evacuation). Notable labs (past 24 h): WBC 11333 /uL [H], CRP 23.5 mg/L [H], troponin I 0.032 ng/mL [H] (troponin elevation), glucose 114 mg/dL [H].",
+      "objective": "BP 113/78 mmHg, HR 115 bpm, RR 19 /min, SpO2 98% (RA), T 36.3°C (past 24 h: Tmax 38.3°C, HR max 116 bpm, RR max 22 /min)",
+      "plan": "Continue current medications: Nicardipine, NS 80 mL/h. Given once: Labetalol. Procedures today: Nasogastric tube insertion, Transthoracic echocardiography, Arterial line insertion, Craniotomy for intracranial hematoma evacuation. Planned later today: Urinary catheter insertion.",
+      "subjective": "Hospital day 1. Fever up to 38.3°C in the past 24 h; now 36.3°C, below the fever threshold. New decrease in level of consciousness (AVPU V), worst AVPU P in the past 24 h; orientation being monitored."
+    },
+    "text": "S: Hospital day 1. Fever up to 38.3°C in the past 24 h; now 36.3°C, below the fever threshold. New decrease in level of consciousness (AVPU V), worst AVPU P in the past 24 h; orientation being monitored.\nO: BP 113/78 mmHg, HR 115 bpm, RR 19 /min, SpO2 98% (RA), T 36.3°C (past 24 h: Tmax 38.3°C, HR max 116 bpm, RR max 22 /min)\nA: Problem: Nontraumatic intracerebral hemorrhage, unspecified (I61.9), hospital day 1. Day of surgery (Craniotomy for intracranial hematoma evacuation). Notable labs (past 24 h): WBC 11333 /uL [H], CRP 23.5 mg/L [H], troponin I 0.032 ng/mL [H] (troponin elevation), glucose 114 mg/dL [H].\nP: Continue current medications: Nicardipine, NS 80 mL/h. Given once: Labetalol. Procedures today: Nasogastric tube insertion, Transthoracic echocardiography, Arterial line insertion, Craniotomy for intracranial hematoma evacuation. Planned later today: Urinary catheter insertion."
+  }
+}

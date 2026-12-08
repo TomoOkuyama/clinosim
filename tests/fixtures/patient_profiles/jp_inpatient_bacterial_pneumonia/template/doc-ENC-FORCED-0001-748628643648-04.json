@@ -1,0 +1,48 @@
+{
+  "document_id": "doc-ENC-FORCED-0001-748628643648-04",
+  "encounter_id": "ENC-FORCED-0001-748628643648",
+  "narrative": {
+    "facts_used": [
+      "ctx.vitals.today",
+      "physical_exam_findings.smooth_recovery.day_2",
+      "ctx.exam.unchanged_from_previous_day",
+      "ctx.day_index",
+      "ctx.clinical_course_archetype"
+    ],
+    "generated_at": "2024-06-17T14:50:00+09:00",
+    "generator": "template",
+    "generator_metadata": {
+      "day_index": 2,
+      "generator": "template",
+      "lang": "ja",
+      "raw_text_rejoin": {
+        "order": [
+          [
+            "S（主観）",
+            "subjective"
+          ],
+          [
+            "O（客観）",
+            "objective"
+          ],
+          [
+            "A（評価）",
+            "assessment"
+          ],
+          [
+            "P（計画）",
+            "plan"
+          ]
+        ],
+        "separator": "\n"
+      }
+    },
+    "sections": {
+      "assessment": "主病態: 肺炎（J18.9）（入院3日目）。バイタルサインは前日より改善傾向 (発熱、頻脈、頻呼吸は改善しつつあるが、安定化は未確認)。直近24時間の検査所見: CRP 8.58 mg/dL [H] (前値 7.36)、WBC 13839 /uL [H] (前値 12794)。",
+      "objective": "BP 123/80 mmHg, HR 83 回/分, RR 17 回/分, SpO2 98% (RA), T 37.2°C (直近24時間: SpO2 最低 93%)。循環器: 心雑音なし。呼吸器: 気管支呼吸音・湿性ラ音を認める。一般状態、腹部、神経: 前日と著変なし",
+      "plan": "薬物療法継続: アンピシリン/スルバクタム 3g 静注 6時間毎、ヘパリン、解熱剤: アセトアミノフェン 500mg 経口 6時間毎 頓用（38.5℃以上の発熱時）、生理食塩液 125 mL/h。食事を流動食へ変更。",
+      "subjective": "入院3日目。呼吸困難感は前日より軽減 (RR 17、SpO2 95 → 98%)。"
+    },
+    "text": "S（主観） 入院3日目。呼吸困難感は前日より軽減 (RR 17、SpO2 95 → 98%)。\nO（客観） BP 123/80 mmHg, HR 83 回/分, RR 17 回/分, SpO2 98% (RA), T 37.2°C (直近24時間: SpO2 最低 93%)。循環器: 心雑音なし。呼吸器: 気管支呼吸音・湿性ラ音を認める。一般状態、腹部、神経: 前日と著変なし\nA（評価） 主病態: 肺炎（J18.9）（入院3日目）。バイタルサインは前日より改善傾向 (発熱、頻脈、頻呼吸は改善しつつあるが、安定化は未確認)。直近24時間の検査所見: CRP 8.58 mg/dL [H] (前値 7.36)、WBC 13839 /uL [H] (前値 12794)。\nP（計画） 薬物療法継続: アンピシリン/スルバクタム 3g 静注 6時間毎、ヘパリン、解熱剤: アセトアミノフェン 500mg 経口 6時間毎 頓用（38.5℃以上の発熱時）、生理食塩液 125 mL/h。食事を流動食へ変更。"
+  }
+}

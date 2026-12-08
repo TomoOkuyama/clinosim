@@ -1,0 +1,31 @@
+{
+  "document_id": "doc-ENC-FORCED-0001-720362883501-34",
+  "encounter_id": "ENC-FORCED-0001-720362883501",
+  "narrative": {
+    "facts_used": [
+      "ctx.los_days",
+      "ctx.complications_occurred",
+      "encounter.discharge_disposition",
+      "ctx.medications",
+      "ctx.vitals",
+      "ctx.procedures",
+      "ctx.intake_output_records",
+      "ctx.disease_protocol.disease_id",
+      "ctx.disease_protocol.disease_id",
+      "ctx.adl_assessments@authored"
+    ],
+    "generated_at": "2024-06-23T13:38:00+09:00",
+    "generator": "template",
+    "generator_metadata": {
+      "generator": "template",
+      "lang": "ja"
+    },
+    "sections": {
+      "admission_status": "入院期間: 8日間。入院理由: 咳嗽・呼吸苦・息切れの悪化。経過中の合併症: ステロイド性高血糖。退院基準を満たし退院となった。",
+      "discharge_readiness": "退院準備: 退院時 Barthel 75/100。",
+      "nursing_interventions_provided": "与薬 58 回 (薬剤 7 種類)、バイタルサイン測定 114 回、実施処置: 尿道カテーテル挿入、入院期間合計 IN 9247 mL / OUT 9583 mL (差 -336 mL)、指導: 吸入器の使い方を一緒に確認し、息切れが強いときは早めに知らせるよう説明する。",
+      "patient_education": "患者教育: 吸入器手技の再確認 (定量吸入・スペーサ使用法)、増悪の早期サイン認識 (痰の色調変化・SpO2 低下)、呼吸リハビリの継続方法。"
+    },
+    "text": ""
+  }
+}

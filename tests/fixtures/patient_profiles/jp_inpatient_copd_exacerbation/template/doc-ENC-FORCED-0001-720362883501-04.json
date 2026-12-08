@@ -1,0 +1,48 @@
+{
+  "document_id": "doc-ENC-FORCED-0001-720362883501-04",
+  "encounter_id": "ENC-FORCED-0001-720362883501",
+  "narrative": {
+    "facts_used": [
+      "ctx.vitals.today",
+      "physical_exam_findings.dip_then_recovery.day_2",
+      "ctx.exam.unchanged_from_previous_day",
+      "ctx.day_index",
+      "ctx.clinical_course_archetype"
+    ],
+    "generated_at": "2024-06-17T13:38:00+09:00",
+    "generator": "template",
+    "generator_metadata": {
+      "day_index": 2,
+      "generator": "template",
+      "lang": "ja",
+      "raw_text_rejoin": {
+        "order": [
+          [
+            "S（主観）",
+            "subjective"
+          ],
+          [
+            "O（客観）",
+            "objective"
+          ],
+          [
+            "A（評価）",
+            "assessment"
+          ],
+          [
+            "P（計画）",
+            "plan"
+          ]
+        ],
+        "separator": "\n"
+      }
+    },
+    "sections": {
+      "assessment": "主病態: COPD急性増悪（J44.1）（入院3日目）。合併症 ステロイド性高血糖 (入院2日目発症) を認識、対応継続中。バイタルサインは頻脈が持続、改善に乏しい。バイタルサインは異常が残存し増悪傾向 (頻呼吸 19 → 22)。主要検査は改善傾向 (WBC 12488 → 9675 /uL)。主要検査は増悪 (CRP 1.77 → 2.16 mg/dL)。直近24時間の検査所見: CRP 2.16 mg/dL [H] (前値 1.77)、WBC 9675 /uL [H] (前値 12488)、クレアチニン 1.10 mg/dL [H] (前値 1.17)、PaCO2 49.9 mmHg [H] (前値 49.4)、HCO3 26.9 mmol/L [H] (前値 28.9)。",
+      "objective": "BP 112/83 mmHg, HR 106 回/分, RR 22 回/分, SpO2 94% (RA), T 37.3°C (直近24時間: HR 最大 111 回/分、RR 最大 24 回/分、SpO2 最低 93%)。身体所見: 前日と著変なし",
+      "plan": "開始: セフトリアキソン 1g 静注 1日1回。薬物療法継続: ヘパリン、解熱剤: アセトアミノフェン 500mg 経口 6時間毎 頓用（38.5℃以上の発熱時）、サルブタモール、イプラトロピウム、プレドニゾロン。食事を流動食へ変更。",
+      "subjective": "入院3日目。呼吸困難感は前日より増強 (RR 19 → 22、SpO2 96 → 94%)。"
+    },
+    "text": "S（主観） 入院3日目。呼吸困難感は前日より増強 (RR 19 → 22、SpO2 96 → 94%)。\nO（客観） BP 112/83 mmHg, HR 106 回/分, RR 22 回/分, SpO2 94% (RA), T 37.3°C (直近24時間: HR 最大 111 回/分、RR 最大 24 回/分、SpO2 最低 93%)。身体所見: 前日と著変なし\nA（評価） 主病態: COPD急性増悪（J44.1）（入院3日目）。合併症 ステロイド性高血糖 (入院2日目発症) を認識、対応継続中。バイタルサインは頻脈が持続、改善に乏しい。バイタルサインは異常が残存し増悪傾向 (頻呼吸 19 → 22)。主要検査は改善傾向 (WBC 12488 → 9675 /uL)。主要検査は増悪 (CRP 1.77 → 2.16 mg/dL)。直近24時間の検査所見: CRP 2.16 mg/dL [H] (前値 1.77)、WBC 9675 /uL [H] (前値 12488)、クレアチニン 1.10 mg/dL [H] (前値 1.17)、PaCO2 49.9 mmHg [H] (前値 49.4)、HCO3 26.9 mmol/L [H] (前値 28.9)。\nP（計画） 開始: セフトリアキソン 1g 静注 1日1回。薬物療法継続: ヘパリン、解熱剤: アセトアミノフェン 500mg 経口 6時間毎 頓用（38.5℃以上の発熱時）、サルブタモール、イプラトロピウム、プレドニゾロン。食事を流動食へ変更。"
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "document_id": "doc-ENC-FORCED-0001-599771823802-24",
+  "encounter_id": "ENC-FORCED-0001-599771823802",
+  "narrative": {
+    "facts_used": [
+      "ctx.vitals.today",
+      "physical_exam_findings.dip_then_recovery.day_22",
+      "ctx.complications_events:pe_consciousness_delirium",
+      "ctx.exam.unchanged_from_previous_day",
+      "ctx.day_index",
+      "ctx.clinical_course_archetype"
+    ],
+    "generated_at": "2024-07-07T15:27:00+09:00",
+    "generator": "llm-mock",
+    "generator_metadata": {
+      "day_index": 22,
+      "generator": "llm",
+      "lang": "ja",
+      "raw_text_rejoin": {
+        "order": [
+          [
+            "S（主観）",
+            "subjective"
+          ],
+          [
+            "O（客観）",
+            "objective"
+          ],
+          [
+            "A（評価）",
+            "assessment"
+          ],
+          [
+            "P（計画）",
+            "plan"
+          ]
+        ],
+        "separator": "\n"
+      }
+    },
+    "sections": {
+      "assessment": "[Mock LLM response #24 — assessment]",
+      "objective": "BP 112/80 mmHg, HR 116 回/分, RR 20 回/分, SpO2 95% (RA), T 37.5°C (直近24時間: 最高体温 39.2°C、HR 最大 117 回/分、RR 最大 21 回/分、SpO2 最低 93%)。一般状態: 覚醒しているが注意が持続せず、見当識障害を認める。呼吸器: 呼吸音清明。循環器、腹部、神経: 前日と著変なし",
+      "plan": "[Mock LLM response #24 — plan]",
+      "subjective": "[Mock LLM response #24 — subjective]"
+    },
+    "text": "S（主観） [Mock LLM response #24 — subjective]\nO（客観） BP 112/80 mmHg, HR 116 回/分, RR 20 回/分, SpO2 95% (RA), T 37.5°C (直近24時間: 最高体温 39.2°C、HR 最大 117 回/分、RR 最大 21 回/分、SpO2 最低 93%)。一般状態: 覚醒しているが注意が持続せず、見当識障害を認める。呼吸器: 呼吸音清明。循環器、腹部、神経: 前日と著変なし\nA（評価） [Mock LLM response #24 — assessment]\nP（計画） [Mock LLM response #24 — plan]"
+  }
+}

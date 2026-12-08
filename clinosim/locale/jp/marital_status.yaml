@@ -79,6 +79,3 @@ emergency_contact:
     W:
       "18-74": {sibling: 0.15, child: 0.10}
       "75+": {child: 0.60, sibling: 0.15}
-  # The table whose draw the per-activation stream still makes (and discards)
-  # so every later draw of that stream keeps its position (Issue #3186/#3189).
-  activation_stream_status: M

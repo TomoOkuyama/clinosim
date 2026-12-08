@@ -1,0 +1,50 @@
+{
+  "document_id": "doc-ENC-FORCED-0001-116865233898-05",
+  "encounter_id": "ENC-FORCED-0001-116865233898",
+  "narrative": {
+    "facts_used": [
+      "composed:progress_note_soap_en",
+      "ctx.progress_subjective.state_composed.en",
+      "ctx.vitals[day_3].en",
+      "ctx.progress_assessment.state_composed.en",
+      "ctx.progress_plan.state_composed.en",
+      "ctx.day_index",
+      "ctx.clinical_course_archetype"
+    ],
+    "generated_at": "2024-06-18T00:56:00Z",
+    "generator": "template",
+    "generator_metadata": {
+      "day_index": 3,
+      "generator": "template",
+      "lang": "en",
+      "raw_text_rejoin": {
+        "order": [
+          [
+            "S:",
+            "subjective"
+          ],
+          [
+            "O:",
+            "objective"
+          ],
+          [
+            "A:",
+            "assessment"
+          ],
+          [
+            "P:",
+            "plan"
+          ]
+        ],
+        "separator": "\n"
+      }
+    },
+    "sections": {
+      "assessment": "Problem: Type 2 diabetes mellitus with ketoacidosis without coma (E11.10), hospital day 4. Abnormal vital signs persisting (tachycardia); no improvement yet. Notable labs (past 24 h): pH 7.31 [L] (prior 7.28), phosphate 4.9 mg/dL [H] (prior 4.5), HCO3 15.7 mmol/L [L] (prior 16.3), glucose 262 mg/dL [H] (prior 323).",
+      "objective": "BP 99/71 mmHg, HR 105 bpm, RR 19 /min, SpO2 98% (RA), T 37.3°C (past 24 h: HR max 108 bpm, RR max 21 /min)",
+      "plan": "Started: Insulin Glargine. Continue current medications: Enoxaparin, Insulin, Regular, Human, Normal Saline, Potassium Chloride. Diet: Regular diet.",
+      "subjective": "Hospital day 4. Slept well overnight; daytime activity maintained."
+    },
+    "text": "S: Hospital day 4. Slept well overnight; daytime activity maintained.\nO: BP 99/71 mmHg, HR 105 bpm, RR 19 /min, SpO2 98% (RA), T 37.3°C (past 24 h: HR max 108 bpm, RR max 21 /min)\nA: Problem: Type 2 diabetes mellitus with ketoacidosis without coma (E11.10), hospital day 4. Abnormal vital signs persisting (tachycardia); no improvement yet. Notable labs (past 24 h): pH 7.31 [L] (prior 7.28), phosphate 4.9 mg/dL [H] (prior 4.5), HCO3 15.7 mmol/L [L] (prior 16.3), glucose 262 mg/dL [H] (prior 323).\nP: Started: Insulin Glargine. Continue current medications: Enoxaparin, Insulin, Regular, Human, Normal Saline, Potassium Chloride. Diet: Regular diet."
+  }
+}

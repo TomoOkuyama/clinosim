@@ -1,0 +1,27 @@
+{
+  "document_id": "doc-ENC-FORCED-0001-748628643648-28-evening",
+  "encounter_id": "ENC-FORCED-0001-748628643648",
+  "narrative": {
+    "facts_used": [
+      "ctx.shift",
+      "ctx.author_practitioner_id",
+      "ctx.vitals.shift",
+      "ctx.vitals.shift.pain",
+      "ctx.intake_output_records.previous_day",
+      "ctx.orders.diet.shift",
+      "ctx.adl_assessments.shift",
+      "ctx.medications.today",
+      "ctx.day_index"
+    ],
+    "generated_at": "2024-06-20T00:00:00+09:00",
+    "generator": "llm-mock",
+    "generator_metadata": {
+      "day_index": 4,
+      "generator": "template",
+      "lang": "ja",
+      "shift": "evening"
+    },
+    "sections": {},
+    "text": "【看護記録(準夜)】 入院 5 日目\n記録者: 小柳 奏太\n患者状態: BP 121/75, HR 81, SpO2 95%, T 36.2°C。\n与薬: アモキシシリン 250mg 経口 1日3回、ヘパリン。\n疼痛の訴えなし (NRS 0)。\n前日 (6/18) の水分出納: 摂取 1095 mL、排出 1085 mL (うち尿 243 mL)、バランス +10 mL。\n食事: 常食、摂食は一部介助、前日の経口摂取量 1095 mL。\nADL: Barthel 指数 50/100 (中等度介助)、移動は介助歩行、排泄は一部介助。必要な介助を実施。"
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "document_id": "doc-ENC-FORCED-0001-748628643648-08",
+  "encounter_id": "ENC-FORCED-0001-748628643648",
+  "narrative": {
+    "facts_used": [
+      "ctx.vitals.today",
+      "physical_exam_findings.smooth_recovery.day_6",
+      "ctx.exam.unchanged_from_previous_day",
+      "ctx.day_index",
+      "ctx.clinical_course_archetype"
+    ],
+    "generated_at": "2024-06-21T14:50:00+09:00",
+    "generator": "template",
+    "generator_metadata": {
+      "day_index": 6,
+      "generator": "template",
+      "lang": "ja",
+      "raw_text_rejoin": {
+        "order": [
+          [
+            "S（主観）",
+            "subjective"
+          ],
+          [
+            "O（客観）",
+            "objective"
+          ],
+          [
+            "A（評価）",
+            "assessment"
+          ],
+          [
+            "P（計画）",
+            "plan"
+          ]
+        ],
+        "separator": "\n"
+      }
+    },
+    "sections": {
+      "assessment": "主病態: 肺炎（J18.9）（入院7日目）。合併症 肺炎随伴性胸水 (入院6日目発症) を認識、対応継続中。主要検査は改善傾向 (CRP 0.49 → 0.19 mg/dL)。直近24時間の検査所見: CRP 0.19 mg/dL [H] (前値 0.49)。",
+      "objective": "BP 124/82 mmHg, HR 78 回/分, RR 18 回/分, SpO2 100% (RA), T 36.5°C。身体所見: 前日と著変なし",
+      "plan": "薬物療法継続: アモキシシリン 250mg 経口 1日3回、ヘパリン。食事: 常食。",
+      "subjective": "入院7日目。呼吸状態は安定 (RR 12 → 18、SpO2 100%)。"
+    },
+    "text": "S（主観） 入院7日目。呼吸状態は安定 (RR 12 → 18、SpO2 100%)。\nO（客観） BP 124/82 mmHg, HR 78 回/分, RR 18 回/分, SpO2 100% (RA), T 36.5°C。身体所見: 前日と著変なし\nA（評価） 主病態: 肺炎（J18.9）（入院7日目）。合併症 肺炎随伴性胸水 (入院6日目発症) を認識、対応継続中。主要検査は改善傾向 (CRP 0.49 → 0.19 mg/dL)。直近24時間の検査所見: CRP 0.19 mg/dL [H] (前値 0.49)。\nP（計画） 薬物療法継続: アモキシシリン 250mg 経口 1日3回、ヘパリン。食事: 常食。"
+  }
+}

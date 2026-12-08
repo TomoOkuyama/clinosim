@@ -1,0 +1,28 @@
+{
+  "document_id": "doc-ENC-FORCED-0001-298045909456-48-evening",
+  "encounter_id": "ENC-FORCED-0001-298045909456",
+  "narrative": {
+    "facts_used": [
+      "ctx.shift",
+      "ctx.author_practitioner_id",
+      "ctx.vitals.shift",
+      "ctx.vitals.shift.pain",
+      "ctx.intake_output_records.previous_day",
+      "ctx.orders.diet.shift",
+      "ctx.adl_assessments.shift",
+      "ctx.procedures.surgical_site",
+      "ctx.medications.today",
+      "ctx.day_index"
+    ],
+    "generated_at": "2024-06-26T00:00:00Z",
+    "generator": "template",
+    "generator_metadata": {
+      "day_index": 10,
+      "generator": "template",
+      "lang": "en",
+      "shift": "evening"
+    },
+    "sections": {},
+    "text": "[Nursing Shift Note - evening shift] Day 11\nRecorded by: Stacy French\nPatient status: BP 116/81, HR 99, SpO2 98%, T 36.7°C.\nMeds administered: Nicardipine.\nheadache reported, NRS 3.\nPrevious day (6/24) fluid balance: intake 1319 mL, output 1331 mL (urine 694 mL), net -12 mL.\nDiet: Regular diet, feeding needs partial help, oral intake the previous day 1319 mL.\nADL: Barthel Index 70/100 (minimal assistance); mobility walks with help, toileting needs partial help. Assistance provided as needed.\nPost-operative day 10 (Craniectomy or craniotomy for evacuation of hematoma, supratentorial; intracerebral). Surgical-site observation (bleeding, drainage, redness, swelling) continued."
+  }
+}

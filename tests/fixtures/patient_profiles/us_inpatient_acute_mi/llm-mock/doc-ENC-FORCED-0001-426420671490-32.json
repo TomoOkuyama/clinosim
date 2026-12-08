@@ -1,0 +1,40 @@
+{
+  "document_id": "doc-ENC-FORCED-0001-426420671490-32",
+  "encounter_id": "ENC-FORCED-0001-426420671490",
+  "narrative": {
+    "facts_used": [
+      "ctx.diagnoses[0].admission_diagnosis_code",
+      "ctx.encounter.admission_datetime",
+      "ctx.los_days",
+      "ctx.medications",
+      "ctx.procedures",
+      "ctx.icu_transferred_day",
+      "ctx.encounter.discharge_datetime",
+      "ctx.diagnoses[0].discharge_diagnosis_code",
+      "ctx.vitals",
+      "ctx.procedures",
+      "ctx.icu_transferred_day",
+      "ctx.diagnoses[0].discharge_diagnosis_code",
+      "ctx.patient.chronic_conditions",
+      "ctx.los_days",
+      "encounter.id::autopsy_sample"
+    ],
+    "generated_at": "2024-06-22T00:56:00Z",
+    "generator": "llm-mock",
+    "generator_metadata": {
+      "generator": "llm",
+      "lang": "en"
+    },
+    "sections": {
+      "admission_state": "[Mock LLM response #11 — admission_state]",
+      "autopsy_status_and_findings": "[Mock LLM response #11 — autopsy_status_and_findings]",
+      "cause_of_death": "Cause of death: Acute myocardial infarction, unspecified (I21.9).",
+      "circumstances_of_death": "[Mock LLM response #11 — circumstances_of_death]",
+      "complications_and_comorbidities": "[Mock LLM response #11 — complications_and_comorbidities]",
+      "family_communication": "[Mock LLM response #11 — family_communication]",
+      "terminal_course": "[Mock LLM response #11 — terminal_course]",
+      "treatment_course": "[Mock LLM response #11 — treatment_course]"
+    },
+    "text": ""
+  }
+}

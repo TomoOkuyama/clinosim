@@ -1,0 +1,28 @@
+{
+  "document_id": "doc-ENC-FORCED-0001-748628643648-17-night",
+  "encounter_id": "ENC-FORCED-0001-748628643648",
+  "narrative": {
+    "facts_used": [
+      "ctx.shift",
+      "ctx.author_practitioner_id",
+      "ctx.vitals.shift",
+      "ctx.vitals.shift.pain",
+      "ctx.vitals.shift.fever",
+      "ctx.intake_output_records.previous_day",
+      "ctx.orders.diet.shift",
+      "ctx.adl_assessments.shift",
+      "ctx.medications.today",
+      "ctx.day_index"
+    ],
+    "generated_at": "2024-06-16T08:00:00+09:00",
+    "generator": "llm-mock",
+    "generator_metadata": {
+      "day_index": 1,
+      "generator": "template",
+      "lang": "ja",
+      "shift": "night"
+    },
+    "sections": {},
+    "text": "【看護記録(深夜)】 入院 2 日目\n記録者: 小柳 奏太\n患者状態: BP 116/80, HR 93, SpO2 93%, T 37.2°C。\n与薬: アンピシリン/スルバクタム 3g 静注 6時間毎、生理食塩液 125 mL/h、アセトアミノフェン 500mg 経口 6時間毎 頓用（38.5℃以上の発熱時）。\n疼痛あり、NRS 4。\n38.3°Cの発熱あり、アセトアミノフェン投与、経過観察。\n前日 (6/15) の水分出納: 摂取 1012 mL、排出 1144 mL (うち尿 402 mL)、バランス -132 mL。\n絶食継続。内服薬は少量の水で投与。\nADL: Barthel 指数 50/100 (中等度介助)、移動は介助歩行、排泄は一部介助。必要な介助を実施。"
+  }
+}

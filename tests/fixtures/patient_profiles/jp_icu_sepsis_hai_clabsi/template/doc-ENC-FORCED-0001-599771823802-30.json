@@ -1,0 +1,48 @@
+{
+  "document_id": "doc-ENC-FORCED-0001-599771823802-30",
+  "encounter_id": "ENC-FORCED-0001-599771823802",
+  "narrative": {
+    "facts_used": [
+      "ctx.vitals.today",
+      "physical_exam_findings.dip_then_recovery.day_28",
+      "ctx.exam.unchanged_from_previous_day",
+      "ctx.day_index",
+      "ctx.clinical_course_archetype"
+    ],
+    "generated_at": "2024-07-13T15:27:00+09:00",
+    "generator": "template",
+    "generator_metadata": {
+      "day_index": 28,
+      "generator": "template",
+      "lang": "ja",
+      "raw_text_rejoin": {
+        "order": [
+          [
+            "S（主観）",
+            "subjective"
+          ],
+          [
+            "O（客観）",
+            "objective"
+          ],
+          [
+            "A（評価）",
+            "assessment"
+          ],
+          [
+            "P（計画）",
+            "plan"
+          ]
+        ],
+        "separator": "\n"
+      }
+    },
+    "sections": {
+      "assessment": "主病態: 敗血症（A41.9）（入院29日目）。合併症 急性腎障害 (入院5日目発症)、ICU せん妄 (入院12日目発症) を認識、対応継続中。バイタルサインは発熱、頻脈が持続、改善に乏しい。主要検査は改善傾向 (乳酸 3.9 → 3.1 mmol/L)。直近24時間の検査所見: CRP 4.66 mg/dL [H] (前値 4.65)、乳酸 3.1 mmol/L [H] (前値 3.9)、pH 7.31 [L] (前値 7.32)、クレアチニン 2.70 mg/dL [H] (前値 2.50)、PT-INR 1.3 [H] (前値 1.2)、HCO3 15.3 mmol/L [L] (前値 15.7)。",
+      "objective": "BP 115/79 mmHg, HR 116 回/分, RR 19 回/分, SpO2 97% (RA), T 38.6°C (直近24時間: RR 最大 24 回/分)。身体所見: 前日と著変なし",
+      "plan": "薬物療法継続: メロペネム 1g 静注 12時間毎、バンコマイシン 15mg/kg 静注 12時間毎、ミカファンギン 100mg 静注 1日1回、ヘパリン。食事: 軟菜食。",
+      "subjective": "入院29日目。発熱 38.6°C 持続。"
+    },
+    "text": "S（主観） 入院29日目。発熱 38.6°C 持続。\nO（客観） BP 115/79 mmHg, HR 116 回/分, RR 19 回/分, SpO2 97% (RA), T 38.6°C (直近24時間: RR 最大 24 回/分)。身体所見: 前日と著変なし\nA（評価） 主病態: 敗血症（A41.9）（入院29日目）。合併症 急性腎障害 (入院5日目発症)、ICU せん妄 (入院12日目発症) を認識、対応継続中。バイタルサインは発熱、頻脈が持続、改善に乏しい。主要検査は改善傾向 (乳酸 3.9 → 3.1 mmol/L)。直近24時間の検査所見: CRP 4.66 mg/dL [H] (前値 4.65)、乳酸 3.1 mmol/L [H] (前値 3.9)、pH 7.31 [L] (前値 7.32)、クレアチニン 2.70 mg/dL [H] (前値 2.50)、PT-INR 1.3 [H] (前値 1.2)、HCO3 15.3 mmol/L [L] (前値 15.7)。\nP（計画） 薬物療法継続: メロペネム 1g 静注 12時間毎、バンコマイシン 15mg/kg 静注 12時間毎、ミカファンギン 100mg 静注 1日1回、ヘパリン。食事: 軟菜食。"
+  }
+}

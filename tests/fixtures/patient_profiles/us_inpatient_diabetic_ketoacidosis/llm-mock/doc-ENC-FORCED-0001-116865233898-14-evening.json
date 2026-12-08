@@ -1,0 +1,28 @@
+{
+  "document_id": "doc-ENC-FORCED-0001-116865233898-14-evening",
+  "encounter_id": "ENC-FORCED-0001-116865233898",
+  "narrative": {
+    "facts_used": [
+      "ctx.shift",
+      "ctx.author_practitioner_id",
+      "ctx.vitals.shift",
+      "ctx.vitals.shift.pain",
+      "ctx.intake_output_records.previous_day",
+      "ctx.devices.shift",
+      "ctx.orders.diet.shift",
+      "ctx.adl_assessments.shift",
+      "ctx.medications.today",
+      "ctx.day_index"
+    ],
+    "generated_at": "2024-06-17T00:00:00Z",
+    "generator": "llm-mock",
+    "generator_metadata": {
+      "day_index": 1,
+      "generator": "template",
+      "lang": "en",
+      "shift": "evening"
+    },
+    "sections": {},
+    "text": "[Nursing Shift Note - evening shift] Day 2\nRecorded by: Stacy French\nPatient status: BP 99/71, HR 111, SpO2 99%, T 35.5°C.\nMeds administered: Insulin, Regular, Human, Normal Saline, Potassium Chloride, Enoxaparin.\nabdominal pain reported, NRS peak 2, latest 0.\nPrevious day (6/15) fluid balance: intake 1403 mL, output 1130 mL (urine 344 mL), net +273 mL.\nIndwelling urinary catheter in place; securement, urine flow and character observation continued.\nCentral venous catheter in place; insertion site and securement observation continued.\nDiet: Regular diet, feeding needs partial help, oral intake the previous day 48 mL.\nADL: Barthel Index 70/100 (minimal assistance); mobility walks with help, toileting needs partial help. Assistance provided as needed."
+  }
+}

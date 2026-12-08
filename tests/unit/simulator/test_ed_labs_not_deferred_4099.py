@@ -122,28 +122,33 @@ def test_stay_ed_window_is_the_ed_arrival_to_the_admission() -> None:
 
 
 def test_forced_via_ed_admission_reports_its_night_ed_labs_within_the_cap() -> None:
-    """The corpus stay ``icu_transfer`` (US) is admitted through the ED at 04:01
-    with a lipid panel and an HbA1c collected at 00:33-00:36."""
+    """Admitted through the ED, a stay's routine specimens collected at night
+    before the admission are resulted within the turnaround cap. The hour of
+    arrival differs from run to run, so the check pools ten runs and needs
+    night specimens among them."""
     from clinosim.simulator.engine import run_forced
     from clinosim.types.config import ForcedComplication, ForcedScenario, SimulatorConfig
 
-    scenario = ForcedScenario(
-        disease_id="acute_mi",
-        severity="severe",
-        patient_overrides={"age": 66, "sex": "M"},
-        force_complications=[ForcedComplication(name="cardiogenic_shock", day=1)],
-    )
-    record = run_forced(scenario, SimulatorConfig(random_seed=42, country="US")).patients[0]
-    admission = record.encounters[0].admission_datetime
     cap = timedelta(minutes=_routine_cap())
-    night_ed = [
-        o
-        for o in record.orders
-        if o.order_type == OrderType.LAB
-        and o.result is not None
-        and o.ordered_datetime < admission
-        and morning_run_start(o) is not None
-    ]
-    assert night_ed, "the scenario no longer collects a routine specimen at night in the ED"
-    for order in night_ed:
-        assert order.result.result_datetime <= order.ordered_datetime + cap, order.order_id
+    seen = 0
+    for seed in range(42, 52):
+        scenario = ForcedScenario(
+            disease_id="acute_mi",
+            severity="severe",
+            patient_overrides={"age": 66, "sex": "M"},
+            force_complications=[ForcedComplication(name="cardiogenic_shock", day=1)],
+        )
+        record = run_forced(scenario, SimulatorConfig(random_seed=seed, country="US")).patients[0]
+        admission = record.encounters[0].admission_datetime
+        night_ed = [
+            o
+            for o in record.orders
+            if o.order_type == OrderType.LAB
+            and o.result is not None
+            and o.ordered_datetime < admission
+            and morning_run_start(o) is not None
+        ]
+        seen += len(night_ed)
+        for order in night_ed:
+            assert order.result.result_datetime <= order.ordered_datetime + cap, order.order_id
+    assert seen, "no run collects a routine specimen at night in the ED"

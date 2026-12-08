@@ -1,0 +1,38 @@
+{
+  "document_id": "doc-ENC-FORCED-0001-298045909456-ED-57",
+  "encounter_id": "ENC-FORCED-0001-298045909456",
+  "narrative": {
+    "facts_used": [
+      "ctx.encounter.chief_complaint",
+      "disease_protocol.narrative.hpi_template.onset_type.acute",
+      "ctx.patient.demographics",
+      "ctx.encounter.chief_complaint",
+      "ctx.patient.chronic_conditions",
+      "ctx.encounter.last_known_well",
+      "encounter.triage_data",
+      "ctx.allergies",
+      "ctx.vitals[0]",
+      "physical_exam_findings.disease_exam",
+      "ctx.orders.ed",
+      "ctx.diagnoses.admission_diagnosis_code",
+      "ctx.encounter.chief_complaint",
+      "ctx.encounter.disposition"
+    ],
+    "generated_at": "2024-06-15T00:56:00Z",
+    "generator": "template",
+    "generator_metadata": {
+      "generator": "template",
+      "lang": "en"
+    },
+    "sections": {
+      "assessment": "ED diagnosis: Hemorrhagic stroke (ICH). Chief complaint: Sudden severe headache, vomiting, altered consciousness.",
+      "chief_complaint": "Sudden severe headache, vomiting, altered consciousness",
+      "disposition": "Admitted (Sudden severe headache, vomiting, altered consciousness)",
+      "ed_workup": "Labs: PT-INR 1.0, APTT 32.6 s, fibrinogen 374.0 mg/dL, creatinine 0.7 mg/dL, BUN 16.9 mg/dL, Na 139.0 mmol/L, K 4.7 mmol/L, glucose 114.0 mg/dL [H]. Imaging: head CT (without contrast) (Acute right basal ganglia intracerebral hemorrhage with mass effect). Medications: Nicardipine, Labetalol",
+      "hpi": "71 y/o female patient. Chief complaint: Sudden severe headache, vomiting, altered consciousness. Symptoms began suddenly and worsened rapidly; brought in by ambulance. History: Hypertension (HTN), Atrial fibrillation (AF). ROS: no trauma, no seizures. Last known well: 2024-06-14 19:15.",
+      "physical_exam": "On arrival: BP 109/75 mmHg, HR 116 bpm, RR 22 /min, SpO2 100%, T 37.6°C. General: responds only to painful stimulus, acutely ill-appearing, in marked distress. Neurological: dense left hemiplegia (MMT 0-1/5), left facial palsy, dysarthria, left hemispatial neglect, forced gaze deviation to the right; NIHSS 23.",
+      "triage_details": "Triage level: ESI Level 2. Arrival mode: Ambulance. Allergies: No known drug allergies (NKDA)."
+    },
+    "text": ""
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "document_id": "doc-ENC-FORCED-0001-720362883501-35",
+  "encounter_id": "ENC-FORCED-0001-720362883501",
+  "narrative": {
+    "facts_used": [
+      "encounter.ward_id",
+      "encounter.bed_number",
+      "ctx.diagnoses",
+      "ctx.encounter.chief_complaint_ja",
+      "chief_complaint_variants.copd_exacerbation[2]",
+      "disease_protocol.target_los",
+      "patient.bmi"
+    ],
+    "generated_at": "2024-06-15T13:38:00+09:00",
+    "generator": "llm-mock",
+    "generator_metadata": {
+      "generator": "template",
+      "lang": "ja"
+    },
+    "sections": {
+      "diagnosis": "COPD急性増悪（J44.1）",
+      "estimated_los": "推定入院期間：約12日間",
+      "other_plans": "その他：看護計画・リハビリテーション等の計画については看護記録を参照。",
+      "other_staff": "担当なし",
+      "special_nutrition_management": "特別な栄養管理の必要性：無",
+      "surgery_schedule": "手術：予定なし",
+      "symptoms": "咳嗽・呼吸苦・息切れの悪化",
+      "test_schedule": "検査：担当医の判断により決定",
+      "treatment_plan": "【評価】主訴「咳嗽・呼吸苦・息切れの悪化」で入院。病態: COPD 増悪 (中等度)。併存疾患: COPD（慢性閉塞性肺疾患）。\n【方針】予定入院期間: 約12日。薬物療法: ヘパリン、解熱剤: アセトアミノフェン 500mg 経口 6時間毎 頓用（38.5℃以上の発熱時）、サルブタモール、イプラトロピウム、プレドニゾロン。予定処置: 尿道カテーテル挿入。入院時検査: CBC (全血球算定)、CRP、PCT、クレアチニン、BUN、Na、K、血糖、胸部 CT、胸部単純X線撮影 PA・側面。支持療法・モニタリング: 酸素投与: 調節酸素投与 目標 SpO2 88-92% (CO2 貯留患者では高酸素を避ける)。",
+      "ward_and_room": "病棟：4階東病棟　病室：10号室"
+    },
+    "text": ""
+  }
+}

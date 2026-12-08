@@ -1,0 +1,51 @@
+{
+  "document_id": "doc-ENC-FORCED-0001-298045909456-14",
+  "encounter_id": "ENC-FORCED-0001-298045909456",
+  "narrative": {
+    "facts_used": [
+      "composed:progress_note_soap_en",
+      "ctx.progress_subjective.state_composed.en",
+      "ctx.vitals[day_12].en",
+      "ctx.progress_assessment.state_composed.en",
+      "ctx.progress_plan.state_composed.en",
+      "ctx.safety_skips",
+      "ctx.day_index",
+      "ctx.clinical_course_archetype"
+    ],
+    "generated_at": "2024-06-27T00:56:00Z",
+    "generator": "template",
+    "generator_metadata": {
+      "day_index": 12,
+      "generator": "template",
+      "lang": "en",
+      "raw_text_rejoin": {
+        "order": [
+          [
+            "S:",
+            "subjective"
+          ],
+          [
+            "O:",
+            "objective"
+          ],
+          [
+            "A:",
+            "assessment"
+          ],
+          [
+            "P:",
+            "plan"
+          ]
+        ],
+        "separator": "\n"
+      }
+    },
+    "sections": {
+      "assessment": "Problem: Nontraumatic intracerebral hemorrhage, unspecified (I61.9), hospital day 13. Post-operative day 12 (Craniotomy for intracranial hematoma evacuation). Complications noted (DVT, onset hospital day 5, pulmonary embolism, onset hospital day 11); management ongoing. Abnormal vital signs persisting (tachycardia); no improvement yet. Notable labs (past 24 h): glucose 101 mg/dL [H] (prior 103).",
+      "objective": "BP 120/80 mmHg, HR 107 bpm, RR 17 /min, SpO2 95% (RA), T 36.8°C",
+      "plan": "Continue current medications: Nicardipine. Diet: Regular diet. Arranging transfer or facility discharge.\n- Rivaroxaban was held during this admission because of the intracranial hemorrhage of this admission, which rules out anticoagulation for DVT.",
+      "subjective": "Hospital day 13. Day before planned discharge; symptoms stable, discharge instructions reviewed."
+    },
+    "text": "S: Hospital day 13. Day before planned discharge; symptoms stable, discharge instructions reviewed.\nO: BP 120/80 mmHg, HR 107 bpm, RR 17 /min, SpO2 95% (RA), T 36.8°C\nA: Problem: Nontraumatic intracerebral hemorrhage, unspecified (I61.9), hospital day 13. Post-operative day 12 (Craniotomy for intracranial hematoma evacuation). Complications noted (DVT, onset hospital day 5, pulmonary embolism, onset hospital day 11); management ongoing. Abnormal vital signs persisting (tachycardia); no improvement yet. Notable labs (past 24 h): glucose 101 mg/dL [H] (prior 103).\nP: Continue current medications: Nicardipine. Diet: Regular diet. Arranging transfer or facility discharge.\n- Rivaroxaban was held during this admission because of the intracranial hemorrhage of this admission, which rules out anticoagulation for DVT."
+  }
+}

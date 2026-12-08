@@ -87,6 +87,7 @@ from clinosim.simulator.encounter_setup import (
     cut_open_stay_course_at_snapshot,
     encounter_diagnosis,
     snapshot_end_of_day,
+    withhold_results_after_snapshot,
 )
 from clinosim.simulator.hospital_ops import pick_ward, resolve_department
 from clinosim.types.clinical import ConditionEvent
@@ -427,6 +428,7 @@ def _simulate_unknown_condition(
         encounter.status = EncounterStatus.IN_PROGRESS
         encounter.discharge_datetime = None
         all_orders = [o for o in all_orders if o.ordered_datetime <= snapshot_dt]
+        withhold_results_after_snapshot(all_orders, snapshot_dt)
         all_vitals = [v for v in all_vitals if v.timestamp <= snapshot_dt]
         all_lab_results = [r for r in all_lab_results if r.result_datetime <= snapshot_dt]
         all_mars = [m for m in all_mars if (m.actual_datetime or m.scheduled_datetime) <= snapshot_dt]

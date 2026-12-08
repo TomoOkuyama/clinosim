@@ -1,0 +1,48 @@
+{
+  "document_id": "doc-ENC-FORCED-0001-720362883501-04",
+  "encounter_id": "ENC-FORCED-0001-720362883501",
+  "narrative": {
+    "facts_used": [
+      "ctx.vitals.today",
+      "physical_exam_findings.dip_then_recovery.day_2",
+      "ctx.exam.unchanged_from_previous_day",
+      "ctx.day_index",
+      "ctx.clinical_course_archetype"
+    ],
+    "generated_at": "2024-06-17T13:38:00+09:00",
+    "generator": "llm-mock",
+    "generator_metadata": {
+      "day_index": 2,
+      "generator": "llm",
+      "lang": "ja",
+      "raw_text_rejoin": {
+        "order": [
+          [
+            "S（主観）",
+            "subjective"
+          ],
+          [
+            "O（客観）",
+            "objective"
+          ],
+          [
+            "A（評価）",
+            "assessment"
+          ],
+          [
+            "P（計画）",
+            "plan"
+          ]
+        ],
+        "separator": "\n"
+      }
+    },
+    "sections": {
+      "assessment": "[Mock LLM response #4 — assessment]",
+      "objective": "BP 112/83 mmHg, HR 106 回/分, RR 22 回/分, SpO2 94% (RA), T 37.3°C (直近24時間: HR 最大 111 回/分、RR 最大 24 回/分、SpO2 最低 93%)。身体所見: 前日と著変なし",
+      "plan": "[Mock LLM response #4 — plan]",
+      "subjective": "[Mock LLM response #4 — subjective]"
+    },
+    "text": "S（主観） [Mock LLM response #4 — subjective]\nO（客観） BP 112/83 mmHg, HR 106 回/分, RR 22 回/分, SpO2 94% (RA), T 37.3°C (直近24時間: HR 最大 111 回/分、RR 最大 24 回/分、SpO2 最低 93%)。身体所見: 前日と著変なし\nA（評価） [Mock LLM response #4 — assessment]\nP（計画） [Mock LLM response #4 — plan]"
+  }
+}

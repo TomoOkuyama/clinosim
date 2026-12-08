@@ -9,7 +9,7 @@
 id: jp_home_rivaroxaban_vte_renal_withhold
 countries: [JP]
 disease: bacterial_pneumonia
-count: 1
+count: 6
 patient: {age: 90, sex: M, chronic_conditions: [N18.4, I82]}
 expect:
   JP:

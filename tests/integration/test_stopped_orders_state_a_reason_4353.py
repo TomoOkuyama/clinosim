@@ -76,10 +76,11 @@ _STAYS = {
         ),
         {"de_escalation", "oral_intake_resumed"},
     ),
-    # nil by mouth through the maintenance fluid's last day
+    # nil by mouth through the maintenance fluid's last day (not every stay is, so eight are run)
     "maintenance_fluid_day_limit": (
         "JP",
         dict(
+            count=8,
             disease="asthma_exacerbation",
             severity="severe",
             archetype="treatment_resistant",
@@ -94,15 +95,19 @@ _STAYS = {
 @pytest.mark.parametrize("name", sorted(_STAYS))
 def test_every_stopped_order_records_a_reason(name: str, stay_factory) -> None:
     country, fields, expected = _STAYS[name]
-    record = stay_factory(country=country, **fields)
-    meds = [o for o in record.orders if o.order_type == OrderType.MEDICATION]
-    stopped = [o for o in meds if o.status == OrderStatus.STOPPED and not is_stop_order_id(o)]
-    assert stopped, name
-    assert [o.order_id for o in stopped if o.stop_reason not in STOP_REASONS] == []
-    assert expected <= {o.stop_reason for o in stopped}
-    # a one-time dose ran its course: it is never stopped
-    assert [o.order_id for o in stopped if o.single_dose] == []
-    # an order that is not stopped records no stop reason (markers aside)
-    assert [
-        o.order_id for o in meds if o.status != OrderStatus.STOPPED and o.stop_reason and not is_stop_order_id(o)
-    ] == []
+    result = stay_factory(country=country, **fields)
+    records = result if isinstance(result, list) else [result]
+    reasons: set[str] = set()
+    for record in records:
+        meds = [o for o in record.orders if o.order_type == OrderType.MEDICATION]
+        stopped = [o for o in meds if o.status == OrderStatus.STOPPED and not is_stop_order_id(o)]
+        assert [o.order_id for o in stopped if o.stop_reason not in STOP_REASONS] == []
+        # a one-time dose ran its course: it is never stopped
+        assert [o.order_id for o in stopped if o.single_dose] == []
+        # an order that is not stopped records no stop reason (markers aside)
+        assert [
+            o.order_id for o in meds if o.status != OrderStatus.STOPPED and o.stop_reason and not is_stop_order_id(o)
+        ] == []
+        reasons |= {o.stop_reason for o in stopped}
+    assert reasons, name
+    assert expected <= reasons

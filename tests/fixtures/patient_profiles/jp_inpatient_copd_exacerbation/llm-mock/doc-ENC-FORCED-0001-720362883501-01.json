@@ -1,0 +1,41 @@
+{
+  "document_id": "doc-ENC-FORCED-0001-720362883501-01",
+  "encounter_id": "ENC-FORCED-0001-720362883501",
+  "narrative": {
+    "facts_used": [
+      "ctx.encounter.chief_complaint_ja",
+      "chief_complaint_variants.copd_exacerbation[2]",
+      "disease_protocol.narrative.hpi_template.onset_type.subacute",
+      "ctx.patient.demographics",
+      "ctx.encounter.chief_complaint",
+      "ctx.patient.chronic_conditions",
+      "ctx.patient.chronic_conditions",
+      "ctx.patient.smoking_status",
+      "ctx.patient.alcohol_use",
+      "ctx.patient.occupation",
+      "ctx.vitals[day_0]",
+      "physical_exam_findings.disease_exam.copd_exacerbation",
+      "ctx.lab_results.known_at_note_time",
+      "ctx.imaging_studies.known_at_note_time"
+    ],
+    "generated_at": "2024-06-15T16:38:00+09:00",
+    "generator": "llm-mock",
+    "generator_metadata": {
+      "generator": "llm",
+      "lang": "ja"
+    },
+    "sections": {
+      "admission_results": "検査（異常値）: CRP 1.31 mg/dL [H]、WBC 8950 /uL [H]、PCT 0.42 ng/mL [H]、クレアチニン 1.17 mg/dL [H]、BUN 23.2 mg/dL [H]、BNP 22.9 pg/mL [H]、ほか異常値 3 項目。画像・生理検査: 胸部 CT（今回撮像範囲内に急性期異常所見を認めず）、胸部単純X線撮影 PA・側面（肺過膨張、横隔膜平坦化、胸骨後腔拡大）",
+      "allergies": "薬物アレルギーなし（NKDA）",
+      "assessment_and_plan": "[Mock LLM response #1 — assessment_and_plan]",
+      "chief_complaint": "咳嗽・呼吸苦・息切れの悪化",
+      "family_history": "特記家族歴なし",
+      "hpi": "[Mock LLM response #1 — hpi]",
+      "medications_at_home": "常用薬なし",
+      "past_medical_history": "COPD（慢性閉塞性肺疾患） [J44.9]",
+      "physical_examination": "バイタルサイン: BP 120/81 mmHg, HR 102/min, T 36.8°C, SpO2 91% (RA), RR 25/min。一般状態: 意識清明、中等度の苦痛様。呼吸器: 喘鳴、呼吸音減弱、呼気延長、呼吸数増加",
+      "social_history": "喫煙歴: 非喫煙者; 飲酒歴: 飲酒なし; 職業: その他"
+    },
+    "text": ""
+  }
+}

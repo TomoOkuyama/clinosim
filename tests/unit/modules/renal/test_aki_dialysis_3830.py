@@ -86,7 +86,7 @@ def test_forced_severe_aki_stays_get_recurring_sessions_and_correct_labs() -> No
     from clinosim.simulator import run_forced
     from clinosim.types.config import ForcedScenario, SimulatorConfig
 
-    stays = fell = pairs = last_ok = 0
+    stays = fell = pairs = last_ok = recurring = 0
     # The share of post-session potassium values that fall is about 0.83; one seed of six stays gives 0.66
     # to 0.9, so the share is pooled over three seeds (about 120 pairs) instead of resting on one draw.
     for country, seed in itertools.product(("US", "JP"), (42, 43, 44)):
@@ -104,7 +104,9 @@ def test_forced_severe_aki_stays_get_recurring_sessions_and_correct_labs() -> No
             if enc.discharge_disposition == DischargeDisposition.EXP or not potassium:
                 continue
             stays += 1
-            assert len(sessions) >= 2, (country, len(sessions))
+            # a stay whose potassium settles after the first session needs no second one
+            assert sessions, country
+            recurring += len(sessions) >= 2
             for start in sessions:
                 before = [v for t, v in potassium if t < start]
                 nxt = [v for t, v in potassium if start < t <= start + timedelta(days=1)]
@@ -115,6 +117,7 @@ def test_forced_severe_aki_stays_get_recurring_sessions_and_correct_labs() -> No
             if potassium[-1][1] >= 6.0:
                 assert enc.discharge_disposition != DischargeDisposition.HOME, (country, potassium[-1])
     assert stays >= 12
+    assert recurring / stays >= 0.8
     # the potassium measurement is noisy: most, not every, post-session value is lower
     assert fell / pairs >= 0.7
     assert last_ok / stays >= 0.6

@@ -6,6 +6,7 @@
 # stops the fluid once the patient eats). JP only: with seed 42 the US stay of
 # these settings eats again before the cap.
 id: maintenance_fluid_day_limit
+count: 6
 disease: asthma_exacerbation
 severity: severe
 archetype: treatment_resistant

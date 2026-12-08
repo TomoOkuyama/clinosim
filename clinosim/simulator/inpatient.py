@@ -100,6 +100,7 @@ from clinosim.simulator.encounter_setup import (
     encounter_diagnosis,
     fit_procedures_in_stay,
     fit_rehab_sessions_in_stay,
+    withhold_results_after_snapshot,
 )
 from clinosim.simulator.implied_chronic import implied_chronic_codes_to_add
 from clinosim.simulator.injury_coding import (
@@ -1504,6 +1505,7 @@ def _record_discharge(
         encounter.discharging_physician_id = ""
         # Drop data generated after the snapshot date
         all_orders = [o for o in all_orders if o.ordered_datetime <= snapshot_dt]
+        withhold_results_after_snapshot(all_orders, snapshot_dt)
         all_vitals = [v for v in all_vitals if v.timestamp <= snapshot_dt]
         all_lab_results = [r for r in all_lab_results if r.result_datetime <= snapshot_dt]
         all_mars = [m for m in all_mars if (m.actual_datetime or m.scheduled_datetime) <= snapshot_dt]

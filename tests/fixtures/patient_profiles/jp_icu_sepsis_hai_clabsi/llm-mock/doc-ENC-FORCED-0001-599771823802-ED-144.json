@@ -1,0 +1,19 @@
+{
+  "document_id": "doc-ENC-FORCED-0001-599771823802-ED-144",
+  "encounter_id": "ENC-FORCED-0001-599771823802",
+  "narrative": {
+    "facts_used": [
+      "encounter.triage_data",
+      "ctx.vitals[0]",
+      "ctx.allergies"
+    ],
+    "generated_at": "2024-06-15T13:27:00+09:00",
+    "generator": "llm-mock",
+    "generator_metadata": {
+      "generator": "template",
+      "lang": "ja"
+    },
+    "sections": {},
+    "text": "トリアージレベル: JTAS レベル3\n来院形態: 救急車搬送\n主訴: 施設での意識レベル低下と高熱\nトリアージ時バイタルサイン: BP 95/65 mmHg, HR 143/min, T 38.4°C, SpO2 93% (RA), RR 21/min, 疼痛 NRS 8/10\nアレルギー: 薬物アレルギーなし（NKDA）"
+  }
+}

@@ -285,8 +285,7 @@ def derive_implied_chronic_onset(
     event, not the onset.
 
     The offset is derived from ``SHA256(patient_id|base_code|implied_onset)``
-    so patients keep the same onset across re-runs and the master-RNG cascade
-    is unperturbed (see ``feedback_rng_neutral_additive_field``). Applies the
+    so a patient keeps the same onset across the yearly re-derivations. Applies the
     same ``dob + min_onset_age`` floor as :func:`_clamp_chronic_onset` so
     pediatric edge cases stay clinically valid.
     """
@@ -485,7 +484,7 @@ def _derive_chronic_conditions(
         # Stage by ICD code. For diabetes (E11/E10) the stage HbA1c, the lab HbA1c, and the
         # Glucose baseline all derive from one continuous glycemic_control axis. We reuse the
         # single float draw that _generate_stage's E11 branch used to consume (now reinterpreted
-        # here) so the main RNG stream is unperturbed (AD-16).
+        # here).
         code_base = code.split(".")[0]
         if concept_group("diabetes").contains(code_base):  # Issue #2281
             # Phase 1 longitudinal migration (Issue #1695): HbA1c is now
@@ -501,13 +500,10 @@ def _derive_chronic_conditions(
             # Phase 2 longitudinal (Issue #1696): when the longitudinal
             # engine owns this disease's stage (markov yaml under
             # locale/shared/longitudinal/stage/), the engine is single
-            # source of truth. _generate_stage's rng.choice is still
-            # consumed (value discarded) so the per-patient RNG stream
-            # position for every following code is preserved — same
-            # technique the diabetes hba1c_val branch uses above.
+            # source of truth and the stage is read from the person's history;
+            # nothing is drawn for it.
             engine_owns = any(code_base in snap.chronic_stages for snap in (person.longitudinal_history or []))
             if engine_owns:
-                _ = _generate_stage(code, sev, rng)
                 stage = _stage_at_year(person, code_base, as_of_year)
             else:
                 stage = _generate_stage(code, sev, rng)
@@ -515,21 +511,15 @@ def _derive_chronic_conditions(
         # anymore — the engine is single source of truth, read via
         # state_at / _stage_at_year. The field itself is retired in
         # Phase 2 Task 11.
-        # Draw both values in the exact same order/position as before this fix
-        # (controlled, then the generic severity uniform), then substitute the
-        # CKD-stage-derived score for N18 afterward — the uniform draw is
-        # still consumed (value discarded) so the RNG stream position for
-        # every other condition/patient is unperturbed (AD-16), matching the
-        # diabetes gc_draw precedent above.
         controlled_flag = rng.random() < CHRONIC_CONTROLLED_PROBABILITY
-        generic_severity_score = float(rng.uniform(GENERIC_SEVERITY_UNIFORM_MIN, GENERIC_SEVERITY_UNIFORM_MAX))
-        # Graded-stage conditions derive severity_score from the sampled
-        # stage instead of the generic uniform(0.1, 0.4) shared by other
-        # chronic conditions. STAGE_SEVERITY is keyed by the stored stage
-        # label ("CKD G3b"; Issue #2289).
-        severity_score = generic_severity_score
+        # Graded-stage conditions derive severity_score from the stage instead
+        # of the generic uniform(0.1, 0.4) shared by other chronic conditions;
+        # the uniform is drawn only when it is the value used. STAGE_SEVERITY
+        # is keyed by the stored stage label ("CKD G3b"; Issue #2289).
         if code_base in STAGE_SEVERITY and stage in STAGE_SEVERITY[code_base]:
             severity_score = STAGE_SEVERITY[code_base][stage]
+        else:
+            severity_score = float(rng.uniform(GENERIC_SEVERITY_UNIFORM_MIN, GENERIC_SEVERITY_UNIFORM_MAX))
         # Issue #968: clamp the sampled onset so it never precedes the
         # patient's date_of_birth + per-disease minimum onset age. Prior
         # to this fix pediatric patients could receive chronic conditions
@@ -733,7 +723,7 @@ def activate_patient(
     # from the growth-chart median for this age / sex, otherwise the
     # activator inherits the adult distribution (mean ≈ 170 / 157.5 cm)
     # and a 4-year-old lands on an adult-size stored profile. One
-    # rng.normal draw either way → master-stream shape preserved.
+    # rng.normal draw either way.
     peds_height = _peds_height_params(country, sex, age) if age < pediatric_upper_age_years() else None
     if peds_height is not None:
         count("anthropometry.pediatric.height_params")
@@ -824,15 +814,6 @@ def activate_patient(
     # Issue #4561: the vitals have a stream of their own, set by the person and
     # the run seed, not by the draws of the conditions before them.
     vitals_rng = determinism.default_rng(baseline_vitals_seed(master_seed, person.person_id))
-    # The activation stream keeps the draws it made for these vitals, discarded,
-    # so no other draw of the person (the medications, the contact, the marital
-    # status below) moves: the same six calls as before, in the same order.
-    rng.normal(BASELINE_TEMPERATURE_MEAN, BASELINE_TEMPERATURE_SD)
-    rng.normal(hr_base, BASELINE_HR_SAMPLE_SD)
-    rng.normal(sbp_base, BASELINE_SBP_SAMPLE_SD)
-    rng.normal(dbp_base, BASELINE_DBP_SAMPLE_SD)
-    rng.normal(rr_base, BASELINE_RR_SD)
-    rng.normal(spo2_base, BASELINE_SPO2_SD)
     vitals = BaselineVitals(
         temperature=round(float(vitals_rng.normal(BASELINE_TEMPERATURE_MEAN, BASELINE_TEMPERATURE_SD)), 1),
         heart_rate=int(vitals_rng.normal(hr_base, BASELINE_HR_SAMPLE_SD)),
@@ -904,8 +885,7 @@ def activate_patient(
     # just the escalation drug (e.g. HCTZ). The gate then skipped the base
     # derivation and 48 % of multi-chronic adults ended with ≤1 med in a
     # p=2000 US seed=42 5y audit. derive_home_medications runs on a
-    # patient-id-seeded sub-RNG, so this is RNG-shape neutral w.r.t.
-    # year_rng — unrelated patients stay byte-identical.
+    # patient-id-seeded sub-RNG, not on year_rng.
     #
     # Derive home medications from chronic conditions via chronic_medications.yaml.
     # CIF stores English drug names (AD-30). JP names resolved at FHIR output.
@@ -1061,12 +1041,7 @@ def activate_patient(
     elif age >= adult_age:
         # Issue #3186: the activation stream sits at a position that differs
         # between the per-year activations of one person, so the contact is
-        # drawn once from a person-scoped stream and kept on the person. The
-        # activation-stream draws are still made and discarded, so every
-        # later draw of this stream is unchanged.
-        _burn_rels = _marital.activation_stream_relationships(age, country)
-        if _burn_rels[0]:
-            _draw_emergency_contact(_burn_rels, person.sex, name.family_name, country, rng)
+        # drawn once from a person-scoped stream and kept on the person.
         emergency_rel = str(getattr(person, "emergency_contact_relationship", "") or "")
         emergency_name = str(getattr(person, "emergency_contact_name", "") or "")
         emergency_sex = str(getattr(person, "emergency_contact_sex", "") or "")
@@ -1109,13 +1084,6 @@ def activate_patient(
         emergency_contact_given_name=emergency_given,
     )
 
-    # Issue #3189: the activation stream made one weighted marital-status
-    # draw for an adult here; it is still made (one uniform, which is what a
-    # weighted choice consumes) and discarded, so every later draw of the
-    # stream is unchanged. The status itself is the person's, chosen above.
-    if age >= adult_age:
-        rng.random()
-
     # Preferred language (BCP-47)
     preferred_language = country_profile(country).language_tag
 
@@ -1131,10 +1099,7 @@ def activate_patient(
     # Race and ethnicity. Issue #1581 — the initial-cohort generator
     # now stores race / ethnicity on PersonRecord so each person has a
     # stable value across activations. When ``person.race`` is non-empty
-    # we honour it, burning the ``rng.choice`` draw to preserve the
-    # per-activation RNG stream shape for everything downstream (same
-    # pattern as the Phase 2.5 disease-stage prefer-persisted path).
-    # Test fixtures and backwards-compat callers that construct a
+    # we read it and draw nothing. Test fixtures and backwards-compat callers that construct a
     # PersonRecord by hand keep the pre-#1581 behaviour (person.race
     # is "" → activator samples here).
     race_dist = demo.get("race_distribution") or {}
@@ -1142,7 +1107,6 @@ def activate_patient(
         rk = list(race_dist.keys())
         rp = normalize_probabilities([race_dist[k] for k in rk], fallback="raise")
         if getattr(person, "race", "") and person.race in rk:
-            _ = rng.choice(rk, p=rp)  # burn the draw
             race = person.race
         else:
             race = str(rng.choice(rk, p=rp))
@@ -1151,7 +1115,6 @@ def activate_patient(
             ek = list(eth_dist.keys())
             ep = normalize_probabilities([eth_dist[k] for k in ek], fallback="raise")
             if getattr(person, "ethnicity", "") and person.ethnicity in ek:
-                _ = rng.choice(ek, p=ep)  # burn the draw
                 ethnicity = person.ethnicity
             else:
                 ethnicity = str(rng.choice(ek, p=ep))

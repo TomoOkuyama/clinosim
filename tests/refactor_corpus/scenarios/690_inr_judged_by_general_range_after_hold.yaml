@@ -12,6 +12,7 @@
 # (`narrative.lab_trend.prior_flag_of_other_range`) is expected of
 # `bleed_stops_warfarin`, whose warfarin washout follows a bleed hold.
 id: inr_judged_by_general_range_after_hold
+count: 6
 disease: subdural_hematoma
 severity: severe
 patient: {age: 66, sex: M, chronic_conditions: [I48, I25]}

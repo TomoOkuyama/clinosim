@@ -5,7 +5,7 @@
 # and one of them (FORCED-0003) the warfarin of the discharge prescription.
 id: jp_pe_warfarin_vte_target
 disease: pulmonary_embolism
-count: 3
+count: 16
 severity: moderate
 # A recovering course, so every patient leaves alive on warfarin with its discharge instruction.
 archetype: smooth_recovery
