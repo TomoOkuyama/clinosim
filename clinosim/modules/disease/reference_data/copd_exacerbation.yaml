@@ -1,6 +1,41 @@
 # COPD Exacerbation — Complete Reference Data
 # Sources cited per section. All rates are approximate and should be validated
 # against the most current published data before production use.
+#
+# Short-acting bronchodilators of the exacerbation (Issue #4048). Source read for
+# this change: GOLD 2024 report (Global Initiative for Chronic Obstructive Lung
+# Disease; goldcopd.org/wp-content/uploads/2024/02/GOLD-2024_v1.2-11Jan24_WMV.pdf),
+# "Management of exacerbations", "Bronchodilators", p.106:
+#   "it is recommended that short-acting inhaled beta2-agonists, with or without
+#   short-acting anticholinergics, are the initial bronchodilators for acute
+#   treatment of a COPD exacerbation"
+#   "It is recommended that patients do not receive continuous nebulization but
+#   use the MDI inhaler one or two puffs every one hour for two or three doses and
+#   then every 2-4 hours based on the patient's response."
+#   "...we recommend continuing these treatments [inhaled long-acting
+#   bronchodilators] during the exacerbation or to start these medications as soon
+#   as possible before hospital discharge."
+# and "Hospital discharge and follow-up", p.111: "there are no standards that can be
+# applied to the timing and nature of discharge".
+# What the report fixes: the interval is every 2-4 hours, set by the patient's
+# response, the long-acting bronchodilator continues or starts before discharge.
+# What it does not fix, so the following are CONVENTIONS of this simulator (not
+# from any source): the day a step ends, the 6-hourly step after the 4-hourly one,
+# and the as-needed phase. The schedule below steps the nebulised albuterol from
+# every 4 hours (the longest interval the report names) to every 6 hours as the
+# patient improves, then to as-needed, charted on a respiratory-distress trigger
+# (order/reference_data/prn_bronchodilator_trigger.yaml); the home long-acting
+# inhaler is the patient's own chronic medication, which continues. The steps run
+# on the course clock (`clock: course`, ADR AD-73): `until_day` counts days of the
+# authored course, which the stay runs `course_time_scale` times faster
+# (clinical_course/reference_data/course_time_scale.yaml), so the step-down follows
+# the course of the stay. The first-hour doses ("every hour for two or three
+# doses") are not modelled: the stay's first nebulizer is the first 4-hourly dose.
+# Ipratropium (a short-acting anticholinergic) follows the same course: no
+# interval of it is stated by the report, so the 6-hourly dose of the protocol is
+# kept for the acute phase only and then stops, the home long-acting
+# anticholinergic (tiotropium) being resumed (the protocol's interaction note
+# below: hold the long-acting anticholinergic during acute nebulizer use).
 
 metadata:
   kind: protocol
@@ -100,8 +135,8 @@ order_protocols:
       - {test: "Chest_Xray_PA_Lateral", urgency: "stat"}
       - {test: "Chest_CT", urgency: "routine", probability: 0.30}   # if diagnostic uncertainty
     supportive:
-      - {type: "bronchodilator", detail: "Salbutamol 2.5mg nebulizer q4h (q1h PRN acute)"}
-      - {type: "bronchodilator", detail: "Ipratropium 0.5mg nebulizer q6h"}
+      - {type: "bronchodilator", detail: "Salbutamol 2.5mg nebulizer q4h, stepped down as the patient improves (see drugs section)"}
+      - {type: "bronchodilator", detail: "Ipratropium 0.5mg nebulizer q6h, in the acute phase (see drugs section)"}
       # Issue #3915: the systemic corticosteroid is ordered once, from the
       # country's `drugs.first_line` block (prednisolone in Japan, prednisone in
       # the US; Issue #1323 made the names locale-aware). A supportive `steroid:`
@@ -203,12 +238,22 @@ drugs:
   first_line:
     japan:
       - drug_id: albuterol
-        dose: "2.5mg nebulizer q4h (q1h PRN acute)"
+        dose: "2.5mg nebulizer q4h"
         route: inhaled
+        schedule:
+          clock: course
+          steps:
+            - {dose: "2.5mg nebulizer q4h", until_day: 4}
+            - {dose: "2.5mg nebulizer q6h", until_day: 8}
+            - {dose: "2.5mg nebulizer q4h PRN"}
         pregnancy_safe: true
       - drug_id: ipratropium
         dose: "0.5mg nebulizer q6h"
         route: inhaled
+        schedule:
+          clock: course
+          steps:
+            - {dose: "0.5mg nebulizer q6h", until_day: 8}
         pregnancy_safe: true
       - drug_id: prednisolone
         dose: "30-40mg PO daily x5-7 days"
@@ -217,12 +262,22 @@ drugs:
         pregnancy_safe: false
     us:
       - drug_id: albuterol
-        dose: "2.5mg nebulizer q4h (q1h PRN acute)"
+        dose: "2.5mg nebulizer q4h"
         route: inhaled
+        schedule:
+          clock: course
+          steps:
+            - {dose: "2.5mg nebulizer q4h", until_day: 4}
+            - {dose: "2.5mg nebulizer q6h", until_day: 8}
+            - {dose: "2.5mg nebulizer q4h PRN"}
         pregnancy_safe: true
       - drug_id: ipratropium
         dose: "0.5mg nebulizer q6h"
         route: inhaled
+        schedule:
+          clock: course
+          steps:
+            - {dose: "0.5mg nebulizer q6h", until_day: 8}
         pregnancy_safe: true
       - drug_id: prednisone
         dose: "40mg PO daily x5 days"

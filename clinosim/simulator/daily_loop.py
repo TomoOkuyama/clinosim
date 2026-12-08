@@ -92,6 +92,7 @@ from clinosim.modules.observation.ventricular_rate import (
     ventricular_rate_course,
     ventricular_rate_uncontrolled,
 )
+from clinosim.modules.order.dose_steps import end_scheduled_steps
 from clinosim.modules.order.engine import (
     parse_dose_string,
     place_daily_lab_orders,
@@ -2633,6 +2634,8 @@ def _discharge_day_doses(stay: _Stay, run: _Run, day: int) -> list[MedicationAdm
     # Issue #3450: a resolved ketoacidosis goes home on subcutaneous insulin, not on the infusion.
     _transition_ketoacidosis_to_subcutaneous(stay, run, day, discharge_day=True)
     stop_maintenance_iv_fluid(run.orders, day, run.oral_diet_since_day, hospital_day_start(stay.admission_time, day))
+    # Issue #4048: the acute schedule of a stepped drug does not run on the day of discharge.
+    end_scheduled_steps(run.orders, hospital_day_start(stay.admission_time, day))
     mars = generate_mar(
         stay.patient,
         run.orders,

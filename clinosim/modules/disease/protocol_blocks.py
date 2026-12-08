@@ -707,6 +707,43 @@ class ReperfusionEligibility(BaseModel):
     contraindications: list[str] = []
 
 
+class DoseStep(BaseModel):
+    """One step of a ``DoseSchedule``: the dose text of the step (its own
+    frequency) and the day it ends (``until_day``; the last step may omit it)."""
+
+    model_config = ConfigDict(extra="forbid", strict=True, frozen=True)
+
+    dose: str = Field(min_length=1)
+    until_day: int | None = Field(default=None, gt=0)
+
+
+class DoseSchedule(BaseModel):
+    """The ``schedule`` of a ``drugs.first_line`` entry (Issue #4048): the drug
+    is given in steps, each with its own dose text, one after the other
+    (``order.dose_steps``). ``until_day`` of a step is a day count from the day
+    the order starts, on the stated ``clock`` (ADR AD-73): ``calendar`` (the
+    default) counts hospital days; ``course`` counts days of the authored
+    clinical course, which the stay runs ``course_time_scale`` times faster,
+    so a step-down tied to clinical response follows the course of the stay.
+    A step without ``until_day`` is the last and runs to the end of the stay; a
+    last step with one ends the drug there."""
+
+    model_config = ConfigDict(extra="forbid", strict=True, frozen=True)
+
+    clock: Literal["calendar", "course"] = "calendar"
+    steps: list[DoseStep] = Field(min_length=1)
+
+    @model_validator(mode="after")
+    def _ordered_steps(self) -> DoseSchedule:
+        days = [s.until_day for s in self.steps]
+        if any(d is None for d in days[:-1]):
+            raise ValueError("only the last step of a schedule may omit until_day")
+        stated = [d for d in days if d is not None]
+        if stated != sorted(set(stated)):
+            raise ValueError("until_day must increase from step to step")
+        return self
+
+
 class DrugEntry(BaseModel):
     """One entry of a drug block's country list: a catalog drug (``drug_id``),
     a procedure or a blood product, with the keys the order engine, the
@@ -745,6 +782,8 @@ class DrugEntry(BaseModel):
     home_dose: Literal["resume"] | None = None
     start_dose: StartDose | None = None
     step_down: str | None = None
+    # Issue #4048: the drug is given in steps (a step-down over the stay).
+    schedule: DoseSchedule | None = None
     dapt_addon: bool | None = None
     # Not read (reported for a follow-up): free-text conditions and thresholds,
     # the pregnancy flag, the reperfusion eligibility.

@@ -51,6 +51,7 @@ from clinosim.modules.order.mar_schedule import (
     no_amount_dose_text,
     prn_category,
 )
+from clinosim.modules.order.prn_bronchodilator import bronchodilator_due
 from clinosim.modules.order.route import determine_route
 from clinosim.modules.order.stop_marker import is_stop_marker
 from clinosim.modules.renal.aki_response import (
@@ -838,7 +839,9 @@ def generate_prn_administrations(
     """On-demand doses of PRN analgesics / benzodiazepines (Issue #2085).
 
     At each vitals round: non-opioids when pain >= 4, opioids when pain >= 7,
-    benzodiazepines while ``sympathetic_activation`` >= 0.25 (CIWA-Ar >= 8-10).
+    benzodiazepines while ``sympathetic_activation`` >= 0.25 (CIWA-Ar >= 8-10),
+    a short-acting bronchodilator when the round shows respiratory distress
+    (Issue #4048, ``order.prn_bronchodilator``).
     The order's frequency is the minimum interval; ``last_given`` (order_id ->
     last dose time) carries it across days. Deterministic (no RNG draw).
     ``aki`` (Issue #3281): an NSAID is not given while the latest creatinine
@@ -860,9 +863,16 @@ def generate_prn_administrations(
                 due = pain is not None and pain >= PRN_PAIN_NON_OPIOID_MIN
             elif cat == "opioid":
                 due = pain is not None and pain >= PRN_PAIN_OPIOID_MIN
+            elif cat == "bronchodilator":
+                due = bronchodilator_due(vs)
             else:
                 due = state.sympathetic_activation >= PRN_SYMPATHETIC_MIN
             if not due:
+                continue
+            # Issue #4048: an order of a stated window is given within it only.
+            if order.administer_from is not None and vs.timestamp < order.administer_from:
+                continue
+            if order.administer_until is not None and vs.timestamp >= order.administer_until:
                 continue
             if aki is not None and holds_for_aki(order.drug_id or order.display_name):
                 if aki.active_at(vs.timestamp):

@@ -94,7 +94,8 @@ def admin_hours_from_frequency(freq_per_day: int) -> list[int]:
 
 def prn_category(drug_name: str) -> str | None:
     """Trigger class of a PRN drug (Issue #2085): non_opioid / opioid analgesics
-    follow the pain score, benzodiazepines follow autonomic symptoms (CIWA)."""
+    follow the pain score, benzodiazepines follow autonomic symptoms (CIWA), a
+    short-acting beta2-agonist follows respiratory distress (Issue #4048)."""
     # Catalog classes (Issue #2372): an opioid combination such as
     # acetaminophen / codeine counts as an opioid.
     classes = set(drug_classes(drug_name or ""))
@@ -104,6 +105,9 @@ def prn_category(drug_name: str) -> str | None:
         return "non_opioid"
     if "benzodiazepine" in classes:
         return "benzodiazepine"
+    # Issue #4048: a short-acting bronchodilator follows respiratory distress.
+    if "bronchodilator.saba" in classes:
+        return "bronchodilator"
     return None
 
 

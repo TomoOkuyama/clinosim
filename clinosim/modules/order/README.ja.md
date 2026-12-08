@@ -501,6 +501,8 @@ clinosim/modules/order/
   insulin_initiation.py              basal_insulin_start_dose — 体重換算の基礎インスリン開始量 (Issue #3462, #3450)
   entry_dose.py                      resolve_entry_dose — プロトコルの薬剤項目の用量。退院処方とケトアシドーシスの移行が共有 (Issue #4186)
   step_down.py                       step_down_entry + link_step_down + step_down_days_left — `first_line` の項目が指定する院内の経口への切り替えと、その退院時の残り日数 (Issue #4113)。continue_parenteral_while_nil_by_mouth — 絶飲食の間の注射薬 (Issue #4466)
+  dose_steps.py                      link_dose_steps + step_end_days + end_scheduled_steps — 入院中に段階的に投与する薬 (`first_line` エントリの `schedule`、ADR AD-73 の経過クロック。COPD 増悪の気管支拡張薬の減量、Issue #4048)
+  prn_bronchodilator.py              bronchodilator_due — 頓用の短時間作用性気管支拡張薬の呼吸困難トリガー (Issue #4048)
   dose_range.py                      resolve_dose_ranges / resolve_protocol_dose_ranges — プロトコルの用量範囲を 1 つの用量にする (Issue #3265)
   pediatric_dose.py                  pediatric_order_name / redose_order_for_child / pediatric_dose_text — 小児投与量の体重換算 (Issue #2857, #3004); child_dosing / dose_orders_for_child — 未成年の入院時用量の基準になる年齢と入院時体重 (Issue #3999)
   route.py                           determine_route — 投与経路のヒューリスティック (Issue #2295, #3999)
