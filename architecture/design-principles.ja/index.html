@@ -4120,8 +4120,7 @@ sub-stream は <code>clinosim/seeding.py</code> から得る — enricher 別 of
 (<code>ENRICHER_SEED_OFFSETS</code>) を使う <code>derive_sub_seed(master_seed,
 module_offset, key)</code>、simulator の phase (ライフイベント・入院・再入院・
 外来カレンダー・ED) 用の <code>derive_phase_rng(master_seed, PHASE_*, key)</code>、
-salt 付きのエンティティ別 seed (例: <code>perinatal_delivery_seed</code>、
-<code>individual_lab_seed</code>。これら機能別 seed は AD-74 のもとで削除中)。いずれも <code>hash()</code> ではなく <code>hashlib</code> で導出し、
+salt 付きのエンティティ別 seed (例: <code>individual_lab_seed</code>。これら機能別 seed は AD-74 のもとで削除中)。いずれも <code>hash()</code> ではなく <code>hashlib</code> で導出し、
 <code>derive_phase_rng</code> は <code>clinosim.determinism</code> の RNG proxy を返す。LLM cache は
 <code>clinosim/modules/llm_service/cache.py</code> の <code>PromptCache</code>
 (architecture-notes §8 参照)。以下のスケッチは当初設計。</p>

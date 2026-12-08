@@ -2662,7 +2662,7 @@
    正規化)、縦断状態(成人の慢性疾患発症)を進める。続いてその年のヘルスケアカレンダー
    (§1b.2)を生成してキューに積む。</li>
 <li><strong>月次ライフイベント</strong>: <code>generate_monthly_events(registry, year, month, rng, country,
-   master_seed=…, inpatient_departments=…)</code>(下記)。病院を要するイベントをキューに積む。</li>
+   inpatient_departments=…)</code>(下記)。病院を要するイベントをキューに積む。</li>
 <li><strong>ED 受診</strong>: その月に集団にいる人からその月の ED 枠を引く。件数は
    <code>locale/&lt;country&gt;/demographics.yaml</code> の <code>ed_visit_not_admitted.rate_per_1000_person_years</code>
    (JP 150、US 380)で、集団の増減に追従する。</li>
@@ -2678,7 +2678,7 @@
 (<code>derive_phase_rng</code>)なので、dispatch 順はどのイベント自身の乱数もずらさない。</p>
 <p><strong>ライフイベント.</strong> <code>generate_monthly_events</code> は、その月のイベント日に集団にいる人ごとに疾患
 incidence(発生率 × 年齢 × 季節性 × 生活習慣リスク)を評価し、<code>rng.random() &lt; rate</code> で疾患発症を
-判定する(<code>rng_isolated</code> 指定のエントリは master seed・月・人・疾患で key した stream から引く)。
+判定する(その月の life-event stream から引く)。
 発症したら:</p>
 <ul>
 <li><strong>重症度</strong>を <code>disease.severity.sample_severity(load_disease_protocol(disease_id), person, rng)</code>
@@ -2743,7 +2743,7 @@ hospital encounter に変換される。これにより疫学が人口レベル�
 <tr>
 <td><code>delivery</code></td>
 <td>active pregnancy period の <code>planned_delivery_date</code> (EDD ± 7 d jitter) が sim 年に含まれる女性 — period は <code>perinatal.yaml::lifecycle.annual_conception_rate.{jp,us}</code> に対する年次 conception Bernoulli で open</td>
-<td>delivered pregnancy period 毎に 1 件、per-<code>(person_id, year)</code> sub-RNG (<code>perinatal_delivery_seed</code>)</td>
+<td>delivered pregnancy period 毎に 1 件、人ごとのカレンダー stream から引く</td>
 <td><code>simulator/perinatal.py::simulate_delivery_encounter</code> — <code>O80</code> admission dx / <code>Z37.0</code> discharge dx + 分娩 Procedure + 新生児 Patient chain の IMP Encounter を emit</td>
 </tr>
 <tr>
@@ -2782,13 +2782,7 @@ pregnancy-lifecycle generator が受精時に
 generator call は <code>get_active_state</code> で conception Bernoulli を
 short-circuit。詳細:
 <a href="../../architecture/architecture-notes.ja/"><code>../architecture/architecture-notes.ja.md#9-時限-state-パターン--temporalstateperiod-ad-67meta-957-incr-1</code></a>。</p>
-<p><strong>Determinism-neutrality 契約:</strong> 初回 chronic-visit スケジューラ以降に
-追加された event (chemo_visit + 妊娠 lifecycle) はすべて、カレンダー
-共有の per-person stream を消費するのではなく専用の per-patient
-sub-seed (<code>chemotherapy_regimen_seed</code>、<code>perinatal_delivery_seed</code>) を
-使用する。これらの emit の追加・調整は、新 event が直接対象とする
-患者を除き byte-identical — p=1000 US 非産科 596/596 identity vs
-Incr 1 前 master を検証済み。</p>
+<p><strong>カレンダー event の乱数.</strong> 妊娠 lifecycle は人ごとのカレンダー stream(<code>generate_healthcare_calendar</code> が人ごとに spawn する <code>prng</code>)から引く。化学療法の regimen とサイクル offset は (患者, がん code) ごとの値(<code>chemotherapy_regimen_seed</code>)で、patient を作るときに activator が同じ regimen を再導出するためである。</p>
 <p>なお <code>generate_healthcare_calendar</code> で全員に発火するのは小児と妊娠 lifecycle のイベントだけで、
 慢性受診・インフル予防接種・各種スクリーニング・化学療法サイクルは <code>chronic_followup.yaml</code> に
 載る慢性疾患を 1 つ以上持つ人にだけ生成される(持たない人はループで skip される)。</p>

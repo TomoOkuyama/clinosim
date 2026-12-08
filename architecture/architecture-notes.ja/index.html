@@ -4341,10 +4341,9 @@ state</strong> を表現する汎用 <code>TemporalStatePeriod</code> dataclass 
 <p><strong>Generator contract (state_type ごと):</strong>
 - 1 つの owner モジュールが state の <code>state_periods</code> に書く。妊娠 =
   <code>modules/population/_pregnancy.py::_pregnancy_lifecycle_events</code> (C3d 分割後 <code>population/engine.py</code> façade から re-export)。
-- Draw は state-scoped deterministic sub-RNG を使う (妊娠は現在
-  <code>perinatal_delivery_seed(person_id, year)</code>; がんは
-  <code>chemotherapy_regimen_seed(person_id, cancer_code)</code>; 将来の state
-  は独自 seed)。
+- Draw はスコープにある stream から引く (妊娠は人ごとのカレンダー
+  stream から引く; がんは <code>chemotherapy_regimen_seed(person_id,
+  cancer_code)</code> で、activator も同じ値を導く)。
 - Owner が遷移条件で period を open し、終了条件で close、close 時に
   <code>outcome</code> と <code>end_date</code> を書き、<code>person.state_periods</code> に append。</p>
 <p><strong>FHIR emit contract:</strong>
@@ -4383,8 +4382,8 @@ match)。</p>
   / transition) を共有 reducer が適用して auditability を確保、は
   Incr 2+。</li>
 <li><strong>汎用 <code>state_rng</code> helper</strong> — Incr 1 は各 state が既にそのドメイン
-  で確立された sub-RNG naming を再利用 (妊娠 =
-  <code>perinatal_delivery_seed</code>)。共通の
+  でスコープにある stream を使う (妊娠 = 人ごとのカレンダー
+  stream)。共通の
   <code>state_rng(pid, state_type, period_seq)</code> helper は Incr 3。</li>
 <li><strong>がん active-treatment 移行</strong> — chemo cycle scheduler は本パターン
   の自然な次候補; Incr 1.5。</li>

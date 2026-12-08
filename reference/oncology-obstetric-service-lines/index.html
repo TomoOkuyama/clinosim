@@ -1539,10 +1539,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#6-determinism--rng-neutrality-contracts" class="md-nav__link">
+  <a href="#6-determinism-contracts" class="md-nav__link">
     <span class="md-ellipsis">
       
-        6. Determinism + RNG-neutrality contracts
+        6. Determinism contracts
       
     </span>
   </a>
@@ -2804,10 +2804,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#6-determinism--rng-neutrality-contracts" class="md-nav__link">
+  <a href="#6-determinism-contracts" class="md-nav__link">
     <span class="md-ellipsis">
       
-        6. Determinism + RNG-neutrality contracts
+        6. Determinism contracts
       
     </span>
   </a>
@@ -3135,12 +3135,11 @@ female peak 40-60 at 1.5-3 %, male peak 60+ at ~0.02 %):</p>
 <p><strong>Parser semantics</strong> (<code>_parse_chronic_prevalence</code> in
 <code>modules/population/_chronic.py</code>):
 - The <strong>first</strong> <code>by_sex</code> key becomes the primary sex — folded into
-  the flat-form <code>sex</code> + <code>age_ranges</code> fields and sampled from the
-  shared master RNG identically to the flat form.
+  the flat-form <code>sex</code> + <code>age_ranges</code> fields and sampled in the main
+  pass of the population stream, as the flat form is.
 - Every <strong>remaining</strong> <code>by_sex</code> key becomes an entry in
-  <code>ChronicConditionSpec.augment_sex_bands</code> — sampled from a
-  per-<code>(patient_id, code)</code> sub-RNG (<code>chronic_augment_sex_seed</code> in
-  <code>clinosim/seeding.py</code>).
+  <code>ChronicConditionSpec.augment_sex_bands</code> — sampled in a
+  second pass of the same population stream.
 - Legacy flat-form <code>sex</code> + bands MUST NOT be mixed with <code>by_sex</code> in
   the same entry; the parser raises on that shape.</p>
 <p><strong>RNG-neutrality contract:</strong> activating an opposite-sex augmentation
@@ -3258,8 +3257,8 @@ encounter shape + procedure code + abortion outcome table + the
 </span><span id="__span-4-47"><a id="__codelineno-4-47" name="__codelineno-4-47" href="#__codelineno-4-47"></a><span class="w">  </span><span class="nt">prenatal_visit_gestational_weeks</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">12</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">24</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">36</span><span class="p p-Indicator">]</span>
 </span><span id="__span-4-48"><a id="__codelineno-4-48" name="__codelineno-4-48" href="#__codelineno-4-48"></a><span class="w">  </span><span class="nt">postpartum_visit_offsets_days</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">7</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">28</span><span class="p p-Indicator">]</span>
 </span></code></pre></div>
-<p><strong>Incr 1 semantics:</strong> each sim year the generator rolls a per-
-<code>(person_id, year)</code> sub-RNG (<code>perinatal_delivery_seed</code>). If the
+<p><strong>Incr 1 semantics:</strong> each sim year the generator draws from the
+person's calendar stream. If the
 woman is 15-49 and has no active pregnancy period, it rolls the
 annual conception Bernoulli. On a hit it opens a
 <code>TemporalStatePeriod(state_type="pregnancy")</code> with LMP uniform in
@@ -3368,11 +3367,11 @@ warfarin-treated DVT patient whose only chronic follow-up is for
 hypertension still gets INR checks. Data-driven via the YAML;
 adding a mapping does not touch Python.</p>
 <hr />
-<h2 id="6-determinism--rng-neutrality-contracts">6. Determinism + RNG-neutrality contracts<a class="headerlink" href="#6-determinism--rng-neutrality-contracts" title="Permanent link">&para;</a></h2>
-<p>Every scheduler added in this service-line work uses a dedicated
-per-patient (or per-(patient, key)) deterministic sub-seed so that
-adding, tuning, or activating a new emission does not cascade the
-master population RNG stream:</p>
+<h2 id="6-determinism-contracts">6. Determinism contracts<a class="headerlink" href="#6-determinism-contracts" title="Permanent link">&para;</a></h2>
+<p>The pregnancy lifecycle, its outcome and the male C50 augmentation draw from
+the stream in scope (the person's calendar stream, the population stream).
+The emissions below keep a per-patient (or per-(patient, key)) deterministic
+seed because more than one layer derives the same value from the same id:</p>
 <table>
 <thead>
 <tr>
@@ -3386,21 +3385,6 @@ master population RNG stream:</p>
 <td>Chemo regimen selection + Day-1 offset</td>
 <td><code>chemotherapy_regimen_seed</code></td>
 <td><code>(patient_id, cancer_code)</code></td>
-</tr>
-<tr>
-<td>Pregnancy lifecycle (conception Bernoulli + LMP + jitter)</td>
-<td><code>perinatal_delivery_seed</code></td>
-<td><code>(patient_id, year)</code></td>
-</tr>
-<tr>
-<td>Pregnancy outcome (delivery vs abortion, spontaneous vs induced split)</td>
-<td><code>pregnancy_outcome_seed</code></td>
-<td><code>(mother_id, year)</code></td>
-</tr>
-<tr>
-<td>Male C50 augmentation sampling</td>
-<td><code>chronic_augment_sex_seed</code></td>
-<td><code>(patient_id, code)</code></td>
 </tr>
 <tr>
 <td>Chronic-medication selection</td>
@@ -3419,9 +3403,7 @@ master population RNG stream:</p>
 </tr>
 </tbody>
 </table>
-<p>All live in <code>clinosim/seeding.py</code>. See
-<a href="../../architecture/design-principles/"><code>architecture/design-principles.md</code></a>
-for the AD-16 pattern that motivates these.</p>
+<p>All live in <code>clinosim/seeding.py</code>.</p>
 <hr />
 <h2 id="7-where-to-change-what">7. Where to change what<a class="headerlink" href="#7-where-to-change-what" title="Permanent link">&para;</a></h2>
 <table>

@@ -2899,7 +2899,7 @@ steps in order:</p>
    (adult chronic onset). Then the year's healthcare calendar
    (§1b.2) is generated and queued.</li>
 <li><strong>Monthly life events</strong>: <code>generate_monthly_events(registry,
-   year, month, rng, country, master_seed=…,
+   year, month, rng, country,
    inpatient_departments=…)</code> (below); events that need the hospital
    are queued.</li>
 <li><strong>ED visits</strong>: the month's ED slots are drawn from the persons in
@@ -2928,9 +2928,7 @@ own randomness.</p>
 <p><strong>Life events.</strong> For each person in the population on the month's
 event date, <code>generate_monthly_events</code> evaluates disease incidence
 (rate × age × seasonality × lifestyle risk) and decides disease
-onset via <code>rng.random() &lt; rate</code> (entries flagged <code>rng_isolated</code> draw
-from a stream keyed on master seed, month, person and disease
-instead). On onset:</p>
+onset via <code>rng.random() &lt; rate</code> on the month's life-event stream. On onset:</p>
 <ul>
 <li><strong>Severity</strong> is decided by
   <code>disease.severity.sample_severity(load_disease_protocol(disease_id), person, rng)</code>
@@ -3004,7 +3002,7 @@ schedule cannot cascade into unrelated patients' timelines
 <tr>
 <td><code>delivery</code></td>
 <td>Women whose active pregnancy period's <code>planned_delivery_date</code> (EDD ± 7 d jitter) falls in the sim year — opened by an annual conception Bernoulli against <code>perinatal.yaml::lifecycle.annual_conception_rate.{jp,us}</code></td>
-<td>One event per delivered pregnancy period, per-<code>(person_id, year)</code> sub-RNG (<code>perinatal_delivery_seed</code>)</td>
+<td>One event per delivered pregnancy period, drawn from the person's calendar stream</td>
 <td><code>simulator/perinatal.py::simulate_delivery_encounter</code> — emits IMP Encounter with <code>O80</code> admission dx / <code>Z37.0</code> discharge dx + delivery Procedure + newborn Patient chain</td>
 </tr>
 <tr>
@@ -3043,14 +3041,7 @@ rng cursor); instead the pregnancy-lifecycle generator opens a
 year N+1's generator call short-circuits the conception Bernoulli
 via <code>get_active_state</code>. See
 <a href="../../architecture/architecture-notes/"><code>../architecture/architecture-notes.md#9-temporal-state-pattern--temporalstateperiod-ad-67-meta-957-incr-1</code></a>.</p>
-<p><strong>Determinism-neutrality contract:</strong> every event added since the
-initial chronic-visit scheduler (chemo_visit + the full pregnancy
-lifecycle) uses a dedicated per-patient sub-seed
-(<code>chemotherapy_regimen_seed</code>, <code>perinatal_delivery_seed</code>) instead of
-consuming the calendar's shared per-person stream. Adding or tuning
-these emissions is byte-identical for every patient except the ones
-the new event directly targets — verified p=1000 US non-obstetric
-596/596 identity vs pre-Incr-1 master.</p>
+<p><strong>Randomness of the calendar events.</strong> The pregnancy lifecycle draws from the person's own calendar stream (the <code>prng</code> that <code>generate_healthcare_calendar</code> spawns per person). The chemotherapy regimen and cycle offset are a per-(patient, cancer code) value (<code>chemotherapy_regimen_seed</code>), because the activator derives the same regimen again when it builds the patient.</p>
 <p>Note that in <code>generate_healthcare_calendar</code> only the pediatric and
 pregnancy-lifecycle events fire for everyone; chronic visits, flu
 vaccination, the screenings and chemo cycles are generated only for

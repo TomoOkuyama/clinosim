@@ -2571,10 +2571,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#6-determinism--rng-neutrality-contracts" class="md-nav__link">
+  <a href="#6-determinism-contracts" class="md-nav__link">
     <span class="md-ellipsis">
       
-        6. Determinism + RNG-neutrality contracts
+        6. Determinism contracts
       
     </span>
   </a>
@@ -2895,12 +2895,12 @@
 <p><strong>Parser の semantics</strong> (<code>_parse_chronic_prevalence</code> @
 <code>modules/population/_chronic.py</code>):
 - <strong>最初</strong> の <code>by_sex</code> key が primary sex になる — flat-form の
-  <code>sex</code> + <code>age_ranges</code> フィールドに畳み込まれ、flat form と同一の
-  共有 master RNG からサンプリング。
+  <code>sex</code> + <code>age_ranges</code> フィールドに畳み込まれ、flat form と同じく集団 stream の
+  メインパスでサンプリング。
 - <strong>残り</strong> の <code>by_sex</code> key はすべて
   <code>ChronicConditionSpec.augment_sex_bands</code> に入り、
-  <code>(patient_id, code)</code> 毎の sub-RNG (<code>chronic_augment_sex_seed</code> @
-  <code>clinosim/seeding.py</code>) からサンプリング。
+  同じ集団 stream の 2 回目のパスで
+  サンプリング。
 - Legacy flat-form の <code>sex</code> + bands を同一エントリ内で <code>by_sex</code> と
   混在させることは禁止 — parser がその shape で raise する。</p>
 <p><strong>RNG-neutrality 契約:</strong> 従来単性別だったコードに opposite-sex
@@ -3016,8 +3016,8 @@ code + abortion outcome テーブル + <strong>pregnancy lifecycle block</strong
 </span><span id="__span-4-46"><a id="__codelineno-4-46" name="__codelineno-4-46" href="#__codelineno-4-46"></a><span class="w">  </span><span class="nt">prenatal_visit_gestational_weeks</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">12</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">24</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">36</span><span class="p p-Indicator">]</span>
 </span><span id="__span-4-47"><a id="__codelineno-4-47" name="__codelineno-4-47" href="#__codelineno-4-47"></a><span class="w">  </span><span class="nt">postpartum_visit_offsets_days</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">7</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">28</span><span class="p p-Indicator">]</span>
 </span></code></pre></div>
-<p><strong>Incr 1 semantics:</strong> 各 sim 年で generator は per-<code>(person_id, year)</code>
-sub-RNG (<code>perinatal_delivery_seed</code>) を roll する。女性が 15-49 で
+<p><strong>Incr 1 semantics:</strong> 各 sim 年で generator は人ごとのカレンダー
+stream から引く。女性が 15-49 で
 active pregnancy period が無ければ年次 conception Bernoulli を roll。
 hit したら <code>TemporalStatePeriod(state_type="pregnancy")</code> を open (LMP
 は年内 uniform、EDD = LMP + 280 d、jitter 付きの planned delivery
@@ -3122,11 +3122,11 @@ order として現れる</strong> — disease YAML が long-term として label
 DVT 患者で慢性 follow-up が高血圧のみでも INR チェックが行われる。
 YAML driven; mapping 追加で Python は触らない。</p>
 <hr />
-<h2 id="6-determinism--rng-neutrality-contracts">6. Determinism + RNG-neutrality contracts<a class="headerlink" href="#6-determinism--rng-neutrality-contracts" title="Permanent link">&para;</a></h2>
-<p>このサービスライン作業で追加された scheduler はすべて、per-patient
-(または per-(patient, key)) 専用の deterministic sub-seed を使用し、
-新規 emit の追加・調整・活性化が master population RNG stream に
-cascade しないことを保証する:</p>
+<h2 id="6-determinism-contracts">6. Determinism contracts<a class="headerlink" href="#6-determinism-contracts" title="Permanent link">&para;</a></h2>
+<p>妊娠 lifecycle とその outcome、男性 C50 augmentation は、スコープにある
+stream(人ごとのカレンダー stream、集団 stream)から引く。下の emit は、
+複数の層が同じ id から同じ値を導くため、per-patient (または
+per-(patient, key)) の deterministic seed を残す:</p>
 <table>
 <thead>
 <tr>
@@ -3140,21 +3140,6 @@ cascade しないことを保証する:</p>
 <td>Chemo regimen 選択 + Day-1 offset</td>
 <td><code>chemotherapy_regimen_seed</code></td>
 <td><code>(patient_id, cancer_code)</code></td>
-</tr>
-<tr>
-<td>妊娠 lifecycle (受精 Bernoulli + LMP + jitter)</td>
-<td><code>perinatal_delivery_seed</code></td>
-<td><code>(patient_id, year)</code></td>
-</tr>
-<tr>
-<td>妊娠 outcome (分娩 / 中絶、自然 / 人工 split)</td>
-<td><code>pregnancy_outcome_seed</code></td>
-<td><code>(mother_id, year)</code></td>
-</tr>
-<tr>
-<td>男性 C50 augmentation サンプリング</td>
-<td><code>chronic_augment_sex_seed</code></td>
-<td><code>(patient_id, code)</code></td>
 </tr>
 <tr>
 <td>慢性薬剤選択</td>
@@ -3173,8 +3158,7 @@ cascade しないことを保証する:</p>
 </tr>
 </tbody>
 </table>
-<p>すべて <code>clinosim/seeding.py</code> に定義。AD-16 パターンの背景は
-<a href="../../architecture/design-principles.ja/"><code>architecture/design-principles.md</code></a> 参照。</p>
+<p>すべて <code>clinosim/seeding.py</code> に定義。</p>
 <hr />
 <h2 id="7-どこで何を変えるか">7. どこで何を変えるか<a class="headerlink" href="#7-どこで何を変えるか" title="Permanent link">&para;</a></h2>
 <table>

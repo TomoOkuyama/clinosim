@@ -2755,12 +2755,11 @@ encounter emit sites:</p>
 <li>Each year, the engine takes a single <code>np.random.Generator</code> passed
   by <code>advance_population</code> / <code>generate_population</code>. Draws per attribute
   execute in topological order of <code>depends_on</code> edges.</li>
-<li><code>aging_sub_seed(person_id, year, "longitudinal")</code> seeds the per-
-  person per-year generator for <code>advance_one_year</code>;
-  <code>aging_sub_seed(person_id, base_year, "longitudinal:init")</code> seeds
-  the Layer-1 <code>initial_snapshot</code> call. Both are deterministic sub-RNG
-  streams, so two cohorts with the same seed produce byte-identical
-  longitudinal histories.</li>
+<li><code>advance_population</code> spawns one child generator per person from the
+  year's life-event stream and passes it to <code>advance_one_year</code>; the
+  Layer-1 <code>initial_snapshot</code> call draws from the population generator.
+  Both are deterministic, so two runs with the same options produce
+  byte-identical longitudinal histories.</li>
 <li><code>state_at(person, when)</code> is pure (no RNG, O(1) lookup by year).</li>
 <li><code>advance_one_year</code> raises on duplicate or backward year — the
   monotonicity invariant is upheld in the caller.</li>

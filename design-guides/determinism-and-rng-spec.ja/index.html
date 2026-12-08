@@ -2622,7 +2622,7 @@
 </tr>
 <tr>
 <td>繰り返し使う対象ごとのストリームには名前付きシード関数があり、呼び出し側はみな同じ導き方をする(大半は廃止中。この表の下の過渡注記を参照)。</td>
-<td><code>seeding.py</code>: <code>panel_specimen_seed</code>(検査パネル)、<code>individual_lab_seed</code>(検査オーダー)、<code>chronic_medication_seed</code>, <code>discharge_prescription_seed</code>, <code>ambulatory_visit_length_seed</code>, <code>issue939_procedure_seed</code>, <code>chronic_augment_sex_seed</code>, <code>chronic_isolated_seed</code>, <code>longitudinal_event_seed</code>, <code>perinatal_delivery_seed</code>, <code>chemotherapy_regimen_seed</code>, <code>daily_output_seed</code>, <code>text_seed</code>, <code>radiation_therapy_seed</code>, <code>avpu_day_seed</code>, <code>newborn_seed</code>, <code>pregnancy_outcome_seed</code>, <code>newborn_conditions_seed</code>, <code>enumeration_case_seed</code>, <code>identity_person_seed</code></td>
+<td><code>seeding.py</code>: <code>panel_specimen_seed</code>(検査パネル)、<code>individual_lab_seed</code>(検査オーダー)、<code>chronic_medication_seed</code>, <code>discharge_prescription_seed</code>, <code>ambulatory_visit_length_seed</code>, <code>issue939_procedure_seed</code>, <code>chemotherapy_regimen_seed</code>, <code>daily_output_seed</code>, <code>text_seed</code>, <code>radiation_therapy_seed</code>, <code>avpu_day_seed</code>, <code>newborn_seed</code>, <code>newborn_conditions_seed</code>, <code>enumeration_case_seed</code>, <code>identity_person_seed</code></td>
 <td><code>tests/unit/core/test_seeding.py</code>(<code>panel_specimen_seed</code> の式を固定)、<code>tests/unit/core/test_rng_through_determinism_2529.py</code>(<code>text_seed</code> の式を固定)。他の名前付きシードは呼び出し側のテストでのみ確かめる(§8)</td>
 </tr>
 <tr>
@@ -2641,13 +2641,13 @@
 <td><code>tests/unit/modules/patient/test_baseline_vitals_own_seed_4561.py</code></td>
 </tr>
 <tr>
-<td>人のスナップショットを引いた後に問題リストへ加わる慢性 code の最初のステージは、共有ストリームではなく人物単位の生成器から引く。</td>
+<td>人のスナップショットを引いた後に問題リストへ加わる慢性 code の最初のステージは、人物と code の関数である。シミュレートされた入院と、再生された(キャッシュ)入院の書き戻しの双方が seed し、結果は一致しなければならない。</td>
 <td><code>seeding.longitudinal_stage_seed(person_id, icd_base)</code>、<code>longitudinal.engine.seed_missing_stages</code></td>
 <td><code>tests/unit/modules/patient/test_staged_problem_stage_4668_4669.py::test_the_seed_depends_on_the_person_and_the_code_only</code></td>
 </tr>
 </tbody>
 </table>
-<p>過渡注記(META #4724)。AD-74 は機能ごとの隔離を廃止する。上の表 3 行目の名前付きシード関数のうち <code>chronic_medication_seed</code>・<code>chemotherapy_regimen_seed</code>・<code>enumeration_case_seed</code>・<code>identity_person_seed</code> と §3.1 の人物整合用シードを除くもの、<code>complication_action_seed</code> の行、YAML の <code>rng_isolated</code> フラグは、一連の PR で順次削除する。各 PR は動く出力を明記する。削除が入るまでは、その行は残っているコードを説明している。新しい名前付きシード関数、新しい <code>rng_isolated</code> フラグ、新しい burn(乱数列の長さを保つために引いて捨てる乱数)は足さない。<code>baseline_vitals_seed</code> は残す。人の基礎バイタルを年ごとの再活性化をまたいで安定させるもので、隔離ではなく一人の人物の整合性のためである(§3.1)。削除するのは、その横にある引いて捨てる乱数だけである。<code>longitudinal_stage_seed</code> は同じ一連の PR で見直す。</p>
+<p>過渡注記(META #4724)。AD-74 は機能ごとの隔離を廃止する。上の表 3 行目の名前付きシード関数のうち <code>chronic_medication_seed</code>・<code>chemotherapy_regimen_seed</code>・<code>enumeration_case_seed</code>・<code>identity_person_seed</code> と §3.1 の人物整合用シードを除くもの、<code>complication_action_seed</code> の行、YAML の <code>rng_isolated</code> フラグは、一連の PR で順次削除する。各 PR は動く出力を明記する。削除が入るまでは、その行は残っているコードを説明している。新しい名前付きシード関数、新しい <code>rng_isolated</code> フラグ、新しい burn(乱数列の長さを保つために引いて捨てる乱数)は足さない。<code>baseline_vitals_seed</code> は残す。人の基礎バイタルを年ごとの再活性化をまたいで安定させるもので、隔離ではなく一人の人物の整合性のためである(§3.1)。削除するのは、その横にある引いて捨てる乱数だけである。集団と縦断の削除は完了した。<code>chronic_augment_sex_seed</code>・<code>chronic_isolated_seed</code>・<code>longitudinal_event_seed</code>・<code>perinatal_delivery_seed</code>・<code>pregnancy_outcome_seed</code>、YAML の <code>rng_isolated</code> フラグ、<code>generate_monthly_events(master_seed=)</code> 引数は、集団のストリーム、その年の life-event ストリーム、その子として人ごとに分けた生成器(<code>advance_population</code>)、人ごとのカレンダーのストリーム(妊娠)から引く。<code>longitudinal_stage_seed</code> は残す。ステージは同じ人物と code について 2 回導かれる(入院の中と、再生された入院の書き戻し)ので、隔離ではなく id の関数である。<code>aging_sub_seed</code> は、実行中に登録された新生児の出生年の死亡抽選にだけ残す。そこには生成器がスコープにない。新生児の PR 群で廃止する。</p>
 <h3 id="31-残すものと理由">3.1 残すものと理由<a class="headerlink" href="#31-残すものと理由" title="Permanent link">&para;</a></h3>
 <table>
 <thead>

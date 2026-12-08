@@ -2966,10 +2966,10 @@ re-export を type-checker に可視化し、F401 gate をクリーンに保つ�
 <p><strong>RNG 消費順の reorder なし</strong>: caller 提供の <code>np.random.Generator</code> を
 触る helper は sequence をそのまま維持。新サブ RNG が現れる場合
 (例: <code>perinatal_delivery_seed(person_id, year)</code>、
-<code>chemotherapy_regimen_seed(person_id, cancer_code)</code>) は patient / code
-単位の決定論的サブ seed で、master stream を触らない。これにより
-これらの helper が読む yaml データファイルの編集が無関係な患者の
-カレンダーに波及することはない。</p>
+<code>chemotherapy_regimen_seed(person_id, cancer_code)</code>) は当時、patient / code
+単位の決定論的サブ seed で、master stream を触らなかった。
+<code>perinatal_delivery_seed</code> はその後削除され、妊娠 lifecycle は人ごとの
+カレンダー stream から引く。<code>docs/design-guides/determinism-and-rng-spec.ja.md</code> を参照。</p>
 <h2 id="7-次に見る場所">7. 次に見る場所<a class="headerlink" href="#7-次に見る場所" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="../module-architecture/"><code>module-architecture.md</code></a> — top-level パッケージツリー。post-C2 simulator レイアウトを反映。</li>

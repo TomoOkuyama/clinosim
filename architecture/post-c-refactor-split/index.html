@@ -3194,11 +3194,12 @@ re-export visible to type-checkers and keeps the F401 gate clean.</p>
 </ul>
 <p><strong>No RNG consumption reordering</strong>: every helper that touched a
 caller-supplied <code>np.random.Generator</code> kept its sequence intact.
-Where new sub-RNGs appeared (e.g. <code>perinatal_delivery_seed(person_id, year)</code>,
-<code>chemotherapy_regimen_seed(person_id, cancer_code)</code>), they are per-
-patient / per-code deterministic sub-seeds that do not touch the
-master stream — so YAML edits to the yaml data files these helpers
-read never cascade into unrelated patients' calendars.</p>
+Where new sub-RNGs appeared at the time (e.g. <code>perinatal_delivery_seed(person_id, year)</code>,
+<code>chemotherapy_regimen_seed(person_id, cancer_code)</code>), they were per-
+patient / per-code deterministic sub-seeds that did not touch the
+master stream. <code>perinatal_delivery_seed</code> has since been removed (the
+pregnancy lifecycle draws from the person's calendar stream); see
+<code>docs/design-guides/determinism-and-rng-spec.md</code>.</p>
 <h2 id="7-where-to-look-next">7. Where to look next<a class="headerlink" href="#7-where-to-look-next" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="../module-architecture/"><code>module-architecture.md</code></a> — top-level package tree, now reflects the post-C2 simulator layout.</li>
