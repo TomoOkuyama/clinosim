@@ -428,6 +428,9 @@ class _Stay:
     # Issue #4591 (test-only, set by ``run_forced`` alone): the stay includes
     # this hospital day with the patient alive; None for every population run.
     alive_through_day: int | None = None
+    # Issue #4728: hospital-day offset (calendar days after the admission date) of the first post-operative
+    # rehabilitation session of the stay; the stay ends on a later date. None for a stay with no rehabilitation.
+    rehab_first_day: int | None = None
     # The run's master seed: the outpatient dialysis session of the admission day
     # starts at a minute drawn from it (Issue #4662).
     master_seed: int = 0
@@ -2784,6 +2787,7 @@ def _run_daily_loop(
     co_disease: CoDiseaseCourse | None = None,
     population_death_date: date | None = None,
     alive_through_day: int | None = None,
+    rehab_first_day: int | None = None,
     master_seed: int,
 ) -> DailyLoopResult:
     """Run the day-by-day simulation loop. Returns all generated data.
@@ -2826,6 +2830,7 @@ def _run_daily_loop(
         ed_start=ed_start,
         population_death_date=population_death_date,
         alive_through_day=alive_through_day,
+        rehab_first_day=rehab_first_day,
         master_seed=master_seed,
     )
     run = _Run(
@@ -2861,6 +2866,12 @@ def _run_daily_loop(
     on_support = False
     unresolved = False
     loop_days = max(target_los, max_los or 0) + vasoactive_weaning_rules().max_extension_days
+    if stay.rehab_first_day is not None:
+        # Issue #4728: the stay does not end before the post-operative rehabilitation has started (the first
+        # session is on hospital date ``rehab_first_day``; the discharge date is the one after it at the earliest).
+        first_release_day = max(first_release_day, stay.rehab_first_day)
+        los_ceiling = max(los_ceiling, stay.rehab_first_day + 1)
+        loop_days = max(loop_days, stay.rehab_first_day + 1)
     if stay.alive_through_day is not None:
         # Issue #4591: a forced stay reaches its day (no release before it, the ceiling past it).
         first_release_day = max(first_release_day, stay.alive_through_day)

@@ -1433,6 +1433,12 @@ def _record_discharge(
     dc_hour = 0 if death_occurred else int(rng.normal(PLANNED_DISCHARGE_HOUR_MEAN, PLANNED_DISCHARGE_HOUR_STD))
     dc_hour = max(PLANNED_DISCHARGE_HOUR_MIN, min(PLANNED_DISCHARGE_HOUR_MAX, dc_hour)) if not death_occurred else 0
     planned_discharge = _planned_discharge_datetime(admission_time, actual_los, dc_hour)
+    if not death_occurred:
+        # Issue #4728: a planned discharge is not earlier than the configured minimum stay, whatever the discharge
+        # hour is (an early-hour discharge after a late-hour admission would fall a few hours short of it).
+        planned_discharge = max(
+            planned_discharge, admission_time + timedelta(days=int(admission.los_cfg.get("min", 0)))
+        )
 
     discharge_rx = _finalize_discharge(
         patient=patient,
@@ -1783,6 +1789,12 @@ def _simulate_patient(
     # `target_los_config` (Issue #550) returns dict[str, float]; `min_los` param
     # is typed `int`. Cast at the boundary rather than widening the param type.
     protocol_min_los = int(adm.los_cfg.get("min", 3))
+    # Issue #4728: the stay outlasts the day of the first post-operative rehabilitation session.
+    rehab_first_day = (
+        min((s.session_date.date() - adm.admission_time.date()).days for s in adm.rehab_sessions)
+        if adm.rehab_sessions
+        else None
+    )
     loop_result = _run_daily_loop(
         adm.state,
         patient,
@@ -1814,6 +1826,7 @@ def _simulate_patient(
         co_disease=adm.co_course,
         population_death_date=population_death_date,
         alive_through_day=force_alive_through_day,
+        rehab_first_day=rehab_first_day,
         master_seed=config.random_seed,
     )
 

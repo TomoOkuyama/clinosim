@@ -50,7 +50,10 @@ class TestForcedScenario:
             assert r.patient.sex == "M"
 
     def test_hip_fracture_has_surgery(self):
-        scenario = ForcedScenario(disease_id="hip_fracture", count=2)
+        # Issue #4728: an in-hospital death is a modelled outcome and has no rehabilitation;
+        # the patients are kept alive through hospital day 3 so the check is about the
+        # operated stay, not about who the mortality draw picks.
+        scenario = ForcedScenario(disease_id="hip_fracture", count=2, force_alive_through_day=3)
         dataset = run_forced(scenario)
         for r in dataset.patients:
             assert len(r.procedures) > 0, "hip fracture should have surgery"
