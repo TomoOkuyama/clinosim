@@ -704,7 +704,12 @@ def generate_population(
     )
 
     person_count = 0
-    for h_idx in range(n_households):
+    # ``n_households`` is only an estimate (size / mean household size); the
+    # drawn households can sum to fewer than ``size`` people, so keep opening
+    # households until the requested head count is reached.
+    h_idx = -1
+    while h_idx + 1 < n_households or person_count < size:
+        h_idx += 1
         draw = _open_household(h_idx, src, rng)
         for m_idx in range(draw.size):
             if person_count >= size:

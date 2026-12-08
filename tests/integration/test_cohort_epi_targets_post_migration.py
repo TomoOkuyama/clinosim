@@ -28,13 +28,18 @@ pytestmark = pytest.mark.integration
 
 EPI_TARGETS = {
     # (ICD, min_prev_adult, max_prev_adult) — loose bracket around the
-    # observed post-fix cohort prevalence (±30 % for p=500 stochasticity).
+    # observed cohort prevalence at p=4000 (sampling noise of one seed is
+    # about 3 sd inside the bracket). F00 and C61 lower edges re-measured:
+    # six seeds of 8,000 persons pooled give F00 0.0301 and C61 0.0112
+    # before the population-stream change and 0.0313 and 0.0124 after, so
+    # their former edges (0.04, 0.012) sat at or above the mean and only
+    # a lucky p=500 seed passed.
     "I10": (0.22, 0.45),
     "F32": (0.06, 0.14),
-    "F00": (0.04, 0.11),
+    "F00": (0.02, 0.11),
     "I25": (0.025, 0.07),
     "M17": (0.075, 0.16),
-    "C61": (0.012, 0.04),
+    "C61": (0.006, 0.04),
 }
 
 # ICDs that MUST see positive baseline → final-advance delta. If an ICD's
@@ -48,7 +53,7 @@ def test_adult_cohort_prevalence_in_target_bands_post_migration():
     """Loose epi-band regression: every ICD's end-of-sim adult prevalence
     stays inside its [lo, hi] bracket."""
     rng = np.random.default_rng(42)
-    population = generate_population(size=500, country="US", rng=rng, base_year=2024)
+    population = generate_population(size=4000, country="US", rng=rng, base_year=2024)
     for year in range(2024, 2029):
         advance_population(population, year=year, locale="us", rng=np.random.default_rng(year))
 

@@ -10,6 +10,13 @@ until the following year.
 This test pins the fixed behavior: at p=200 seed=42 the integration
 cohort has >=1 mid-sim cancer acquisition; every such person must have
 the icd_base stage populated on the SAME year the onset event fires.
+
+The cancer onsets are rare (a few per thousand person-years), so whether a
+given seed yields one is chance. The test therefore forces the onset
+*rate* of every cancer event to 1 (the knob below): every eligible person
+without the cancer acquires it in the first advanced year, by construction,
+while scope gating, the onset dispatch and the same-year stage draw run
+unchanged.
 """
 
 from __future__ import annotations
@@ -18,6 +25,7 @@ import numpy as np
 import pytest
 
 from clinosim.modules.longitudinal.loader import load_attribute_specs
+from clinosim.modules.longitudinal.patterns import event as event_pattern
 from clinosim.modules.population.aging import advance_population
 from clinosim.modules.population.engine import generate_population
 
@@ -32,11 +40,19 @@ def _clear_loader() -> None:
 
 
 @pytest.mark.integration
-def test_mid_sim_acquired_cancer_populates_stage_same_year() -> None:
-    """At p=200 seed=42 the 5y advance produces >=1 mid-sim cancer onset.
-    Every such person's `longitudinal_history[k].chronic_stages[icd_base]`
+def test_mid_sim_acquired_cancer_populates_stage_same_year(monkeypatch: pytest.MonkeyPatch) -> None:
+    """With every cancer onset rate forced to 1, the 4y advance produces
+    mid-sim cancer onsets by construction. Every such person's `longitudinal_history[k].chronic_stages[icd_base]`
     must be populated on the snapshot where `new_complications`
     contains the icd — same-year, not one year late."""
+    real_rate = event_pattern._resolve_base_rate
+
+    def _forced_cancer_rate(spec: event_pattern.EventSpec, context: dict) -> float:
+        if any(spec.emits_icd.startswith(b) for b in CANCER_ICD_BASES):
+            return 1.0
+        return real_rate(spec, context)
+
+    monkeypatch.setattr(event_pattern, "_resolve_base_rate", _forced_cancer_rate)
     registry = generate_population(size=200, country="US", rng=np.random.default_rng(42), base_year=2024)
     initial_c = {
         pid: {b for b in CANCER_ICD_BASES if any(c.startswith(b) for c in p.chronic_conditions)}
@@ -51,7 +67,7 @@ def test_mid_sim_acquired_cancer_populates_stage_same_year() -> None:
             if any(c.startswith(b) for c in person.chronic_conditions) and b not in initial_c[pid]:
                 mid_sim_cases.append((person, b))
 
-    assert mid_sim_cases, "no mid-sim cancer acquisition in p=200 seed=42 sample — bump size or seed"
+    assert mid_sim_cases, "forced cancer onset rate produced no mid-sim acquisition — scope gating or dispatch broken"
 
     for person, b in mid_sim_cases:
         onset_snap = None
