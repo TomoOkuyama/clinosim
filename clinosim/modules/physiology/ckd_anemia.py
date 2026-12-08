@@ -4,7 +4,8 @@
 the value of ``reference_data/ckd_anemia.yaml``: the lift of the problem's
 stage, or, for a person on maintenance dialysis (CKD G5 with the Z99.2
 problem), the lift that reproduces the hemoglobin of the treated dialysis
-population. Draws nothing.
+population. The blood count derivation puts a person on maintenance dialysis
+at one registry hemoglobin for either sex (Issue #4674). Draws nothing.
 """
 
 from __future__ import annotations
@@ -28,6 +29,7 @@ class _CkdAnemia(BaseModel):
     metadata: dict[str, Any] = Field(default_factory=dict)
     stage_lift: dict[str, float]
     maintenance_dialysis_lift: float = Field(ge=0, le=1)
+    maintenance_dialysis_hb_g_dl: float = Field(gt=0, le=20)
 
 
 @cache

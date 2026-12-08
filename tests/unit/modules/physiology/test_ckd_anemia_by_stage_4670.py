@@ -64,3 +64,26 @@ def test_dialysis_lift_is_not_stacked_on_the_stage_lift() -> None:
         "P",
     )
     assert state.anemia_level == pytest.approx(rules.maintenance_dialysis_lift)
+
+
+def test_dialysis_hb_is_the_same_for_both_sexes_4674() -> None:
+    target = ckd_anemia_rules().maintenance_dialysis_hb_g_dl
+    assert _hb("M", "CKD G5", True) == pytest.approx(target)
+    assert _hb("F", "CKD G5", True) == pytest.approx(target)
+    assert 10.8 <= target <= 11.0  # USRDS 10.8, JSDT 11.0
+
+
+def test_dialysis_acute_anemia_still_lowers_hb_4674() -> None:
+    conds = [
+        ChronicCondition(code="N18.5", stage="CKD G5", severity_score=0.9),
+        ChronicCondition(code="Z99.2", stage="", severity_score=0.0),
+    ]
+    state = initialize_state(PatientPhysiologicalProfile(), conds, "P")
+    chronic = derive_lab_values(state, "F", 65)["Hb"]
+    state.anemia_level += 0.2
+    assert derive_lab_values(state, "F", 65)["Hb"] < chronic - 1.0
+
+
+def test_non_dialysis_hb_unchanged_by_sex_target_4674() -> None:
+    assert _hb("M", "CKD G5") == pytest.approx(15.0 * (1 - 0.15 * 0.7))
+    assert _hb("F", "CKD G5") == pytest.approx(13.0 * (1 - 0.15 * 0.7))
