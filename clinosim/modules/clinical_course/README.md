@@ -322,7 +322,10 @@ When the kind's actions carry over to the discharge prescription (a drug continu
   same history names (Issue #4676), so a name means one thing in all three. The
   draws the history changes are centred on its measured share
   (`severity_modifier_expectation.yaml`, `risk_factor_expectation.yaml`,
-  `archetype_modifier_prevalence.yaml`).
+  `archetype_modifier_prevalence.yaml`). The history that precedes the
+  simulated window is written at admission by
+  [`prior_history.py`](prior_history.py) (`seed_prior_history`, from
+  `prior_history_prevalence.yaml`, Issue #4677).
 - **Condition names evaluated by other modules**
   ([`predicates.py`](predicates.py), Issue #4490): `NAMED_CONDITIONS` lists
   the device placement criteria (`devices.yaml`, evaluated by `device`) and

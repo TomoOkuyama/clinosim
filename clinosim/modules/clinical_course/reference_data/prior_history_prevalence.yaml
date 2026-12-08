@@ -1,0 +1,58 @@
+# prior_history_prevalence.yaml — the history that precedes the simulated window, among the admitted patients of a
+# disease (Issue #4677).
+#
+# The record of a person holds the stays of the simulated window only, so a patient admitted early in it carries no
+# history that precedes it. For a history name of `archetype_history_conditions.yaml` (`prior_stroke`, `prior_vte`,
+# `peptic_ulcer_history`) this table gives the share of the disease's admitted patients that published epidemiology
+# reports with it; `prior_history.seed_prior_history` decides each patient once per name with one draw of the stay's
+# random generator, at the person's first admission for the disease (the name is then marked decided on the ledger), and writes one earlier stay to
+# `visit_ledger.hospitalizations`, dated before the window, which the history names read like any earlier stay.
+#
+# Not given, because no published share for the admitted patients of the disease was found (a name absent from this
+# table keeps only the stays of the window, a lower bound): `prior_icu_admission` of COPD exacerbation and
+# `prior_icu_for_asthma` of asthma exacerbation (the figures found are of ICU cohorts, not of all admissions);
+# `prior_dka_episodes >= 3` of diabetic ketoacidosis (the figures found are shares of patients by the number of
+# hospitalizations over a study period, not of admissions by the number of earlier episodes); `FEV1_below_30` is a stage of
+# the problem list (`J44`, `GOLD 4`), not a history, and is not seeded.
+#
+# Each entry: `share` of the disease's admitted patients in total; `recorded_share` the part of them the record holds
+# without this table (an earlier stay of the window, a stroke sequela on the problem list), measured with
+# `scripts/measure_risk_factor_expectation.py` on the code before this table existed (US and JP, population 1000 with
+# seeds 42, 7 and 123 and population 5000 with seed 7, 2023-01-01 to 2025-01-01: stroke 3 of 122 admitted patients of
+# cerebral infarction, VTE 0 of 16 of deep vein thrombosis, peptic ulcer 0 of 19 of gi bleeding), so a patient who does not hold the
+# history yet is given it with the probability `(share - recorded_share) / (1 - recorded_share)` and the total is `share`; `stay` the earlier stay written (`disease_id`, the coded
+# `discharge_diagnosis`); `source` the publication read, with the figure.
+metadata:
+  kind: reference
+  name: prior_history_prevalence
+  source: clinosim
+
+prevalence:
+  cerebral_infarction:
+    prior_stroke:
+      # Riksstroke (the Swedish Stroke Register), 2010-2019: of 201,316 registered ischemic stroke events,
+      # "46,248 (23.0%) were recurrent ischemic stroke", a stroke of a patient with a record of a previous stroke
+      # (events, not patients; a previous stroke before the register or outside it is not counted, so a lower bound).
+      # Epidemiology of First and Recurrent Ischemic Stroke in Sweden 2010-2019: A Riksstroke Study,
+      # https://pmc.ncbi.nlm.nih.gov/articles/PMC9945185
+      share: 0.23
+      recorded_share: 0.0246
+      stay: {disease_id: cerebral_infarction, discharge_diagnosis: I63.9}
+  deep_vein_thrombosis:
+    prior_vte:
+      # RIETE registry (patients with objectively confirmed acute VTE, to 30 June 2017), Table 2, "Prior VTE":
+      # DVT cohort 5,336 (16.1%) of 33,150 patients. Rationale, Design and Methodology of the Computerized Registry of
+      # Patients with Venous Thromboembolism (RIETE), https://pmc.ncbi.nlm.nih.gov/articles/PMC5821113/
+      share: 0.161
+      recorded_share: 0.0
+      stay: {disease_id: deep_vein_thrombosis, discharge_diagnosis: I82.4}
+  gi_bleeding:
+    peptic_ulcer_history:
+      # Almadi et al., Upper gastrointestinal bleeding: Causes and patient outcomes, Saudi J Gastroenterol 2020: 259
+      # patients of one tertiary hospital in Riyadh (2006-2015) who had an endoscopy for upper GI bleeding,
+      # "12.6% had a history of peptic ulcer disease". One hospital, one country: the only admission-level figure
+      # found (the UK audits give the ulcer as the cause of the present bleed, not as a history).
+      # https://pmc.ncbi.nlm.nih.gov/articles/PMC8083248
+      share: 0.126
+      recorded_share: 0.0
+      stay: {disease_id: gi_bleeding, discharge_diagnosis: K27.9}

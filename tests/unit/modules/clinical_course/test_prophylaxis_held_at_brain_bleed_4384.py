@@ -95,8 +95,10 @@ def _forced(country: str, force: list[dict]):
 
 
 @pytest.mark.parametrize(("country", "drug"), [("US", "enoxaparin"), ("JP", "heparin")])
-def test_no_prophylaxis_dose_is_charted_after_a_day_one_bleed(country: str, drug: str) -> None:
-    (record,) = _forced(country, [{"name": "hemorrhagic_transformation", "day": 1}]).patients
+def test_no_prophylaxis_dose_is_charted_after_a_bleed_on_the_second_day(country: str, drug: str) -> None:
+    # The bleed is on day 2, so a whole day of the prophylaxis, ordered at admission, precedes it whatever hour the
+    # patient arrived at (a day-1 bleed leaves no dose due before it when the arrival is late in the evening).
+    (record,) = _forced(country, [{"name": "hemorrhagic_transformation", "day": 2}]).patients
     dvt = {o.order_id: o for o in record.orders if "-DVT-" in o.order_id}
     assert dvt, "the stay is given the planned prophylaxis"
     (hold,) = [o for o in record.orders if is_stop_marker(o) and stopped_drug(o).lower() == drug]

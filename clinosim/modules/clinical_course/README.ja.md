@@ -300,6 +300,9 @@ from clinosim.modules.clinical_course.complication_monitoring import (  # Issue 
   登録する (Issue #4676) ので、一つの名前は三つの語彙で同じ意味を持つ。履歴が変える抽選は
   測定した割合で中心化する (`severity_modifier_expectation.yaml`、
   `risk_factor_expectation.yaml`、`archetype_modifier_prevalence.yaml`)。
+  シミュレーション期間より前の履歴は、入院時に
+  [`prior_history.py`](prior_history.py) (`seed_prior_history`、
+  `prior_history_prevalence.yaml`、Issue #4677) が書く。
 - **他モジュールが評価する条件名**
   ([`predicates.py`](predicates.py)、Issue #4490): `NAMED_CONDITIONS` は
   デバイスの留置条件 (`devices.yaml`、`device` が評価) と ROS の

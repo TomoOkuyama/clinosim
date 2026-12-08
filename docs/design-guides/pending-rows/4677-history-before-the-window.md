@@ -1,0 +1,14 @@
+---
+target: docs/design-guides/condition-vocabulary-spec.md
+section: "## 3. Rules"
+section_ja: "## 3. 規則"
+kind: row
+---
+
+## en
+
+| A patient admitted early in the window carries the history that precedes it, in the share published epidemiology gives for the admitted patients of the disease (Issue #4677). `reference_data/prior_history_prevalence.yaml` lists, per disease and history name, the `share` of the admitted patients that hold it in total (each with its source, read in full), the `recorded_share` the record holds without the table (measured) and the earlier `stay` to write; `prior_history.seed_prior_history`, called at the start of an admission, gives a patient who does not hold the history yet one earlier stay on `visit_ledger.hospitalizations`, dated before the window (`PRE_WINDOW_DATE`, not on `hospitalization_history`, which the readmission and recurrence rules read), with the probability `(share - recorded_share) / (1 - recorded_share)` decided by one draw of the stay's random generator per name at the person's first admission for the disease (the name is then marked decided on `visit_ledger.prior_history_decided`), so the total is `share`. Seeded: `prior_stroke` (cerebral infarction), `prior_vte` (deep vein thrombosis), `peptic_ulcer_history` (gi bleeding). A history name with no published share for the admitted patients of its disease (`prior_icu_admission`, `prior_icu_for_asthma`, `prior_dka_episodes >= 3`, and the stage `FEV1_below_30`) is not seeded and keeps the stays of the window only. The severity draw of an onset precedes the admission and reads the stays of the window. | `clinosim/modules/clinical_course/prior_history.py::seed_prior_history`, `reference_data/prior_history_prevalence.yaml`, `clinosim/simulator/inpatient.py::_admission_state` | `tests/unit/modules/clinical_course/test_prior_history_4677.py` |
+
+## ja
+
+| ウィンドウ早期に入院する患者は、その疾患の入院患者について公表された疫学が示す割合で、ウィンドウより前の履歴を持つ (Issue #4677)。`reference_data/prior_history_prevalence.yaml` は疾患と履歴の名前ごとに、全体でそれを持つ入院患者の割合 `share` (出典は全文を読んだもの)、表なしで記録が持つ割合 `recorded_share` (測定値)、書き込む過去の入院 `stay` を持つ。入院の冒頭で呼ばれる `prior_history.seed_prior_history` は、まだその履歴を持たない患者に、確率 `(share - recorded_share) / (1 - recorded_share)` で、ウィンドウより前の日付 (`PRE_WINDOW_DATE`) の過去の入院を `visit_ledger.hospitalizations` に一つ書く (再入院と再発の規則が読む `hospitalization_history` には書かない)。決定は名前ごとに、その疾患での人の最初の入院で入院の乱数生成器から 1 回引いて行い (その後は `visit_ledger.prior_history_decided` に決定済みと記録する)、合計は `share` になる。対象: `prior_stroke` (脳梗塞)、`prior_vte` (深部静脈血栓症)、`peptic_ulcer_history` (消化管出血)。疾患の入院患者について公表された割合が無い履歴の名前 (`prior_icu_admission`、`prior_icu_for_asthma`、`prior_dka_episodes >= 3`、ステージの `FEV1_below_30`) は書き込まず、ウィンドウ内の入院だけを持つ。発症時の重症度の抽選は入院より前で、ウィンドウ内の入院を読む。 | `clinosim/modules/clinical_course/prior_history.py::seed_prior_history`、`reference_data/prior_history_prevalence.yaml`、`clinosim/simulator/inpatient.py::_admission_state` | `tests/unit/modules/clinical_course/test_prior_history_4677.py` |
