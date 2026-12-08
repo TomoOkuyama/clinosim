@@ -347,6 +347,7 @@ def initialize_state(
                 # the generic severe-CKD lift.
                 if on_dialysis and c.stage == "CKD G5":
                     state.anemia_level += anemia_rules.maintenance_dialysis_lift
+                    state.on_maintenance_dialysis = True
                 else:
                     state.anemia_level += anemia_rules.stage_lift.get(c.stage, CKD_SEVERE_ANEMIA_BUMP)
                 state.ph_status -= s * CKD_SEVERE_PH_COUPLING
@@ -1330,6 +1331,14 @@ def _add_blood_count_labs(labs: dict[str, float], state: PhysiologicalState, sex
     """Hb, Hct and platelets."""
     anemia = state.anemia_level
     base_hb = HB_BASELINE_MALE_G_DL if sex == "M" else HB_BASELINE_FEMALE_G_DL
+    if state.on_maintenance_dialysis:
+        # Issue #4674: the erythropoiesis-stimulating agent manages a dialysis
+        # patient's hemoglobin to one target range for either sex, so the
+        # chronic lift is the one that puts this sex at the registry mean, not
+        # the sex-averaged lift held in anemia_level (acute anemia stays added).
+        rules = ckd_anemia_rules()
+        sex_lift = (1.0 - rules.maintenance_dialysis_hb_g_dl / base_hb) / HB_ANEMIA_SCALE
+        anemia += sex_lift - rules.maintenance_dialysis_lift
     labs["Hb"] = max(HB_FLOOR_G_DL, base_hb * (1 - anemia * HB_ANEMIA_SCALE))
     labs["Hct"] = labs["Hb"] * HCT_HB_RATIO
     labs["Plt"] = max(PLT_FLOOR, PLT_BASELINE - state.coagulation_status * PLT_COAGULATION_SCALE)

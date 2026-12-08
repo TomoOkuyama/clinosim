@@ -15,6 +15,19 @@
 # (the `Z99.2` problem beside the CKD problem); it replaces the stage lift, it
 # is not added to it. 0.32 gives a sex-averaged hemoglobin of 10.9 g/dL.
 #
+# `maintenance_dialysis_hb_g_dl` (Issue #4674): the hemoglobin a person on
+# maintenance dialysis centres on, the same for both sexes, 10.9 g/dL = the
+# midpoint of the two registry means below (10.8 and 11.0). The lift above is
+# sex-averaged; the blood-count derivation (`_add_blood_count_labs`, which
+# knows the sex) applies the sex-specific lift that reaches this target, so
+# the 15 / 13 g/dL sex baselines no longer split the patients by 1.5 g/dL.
+# Both registries state ONE mean for hemodialysis patients (USRDS 10.8,
+# JSDT 11.0 +- 1.3), and the JSDT management target is 10 to <12 g/dL; the
+# erythropoiesis-stimulating agent aims at the same range for both sexes.
+# A sex-specific registry mean could not be read in this lane (the USRDS 2018
+# Anemia text states only the overall mean; the JSDT 2022 pdf was not
+# reachable), so none is used.
+#
 # Target chosen: the OBSERVED distribution of the TREATED dialysis population,
 # not untreated anemia. Dialysis patients receive an erythropoiesis-
 # stimulating agent that partly corrects the anemia, so the registries'
@@ -49,3 +62,4 @@ stage_lift:
   "CKD G4": 0.15
   "CKD G5": 0.15
 maintenance_dialysis_lift: 0.32
+maintenance_dialysis_hb_g_dl: 10.9

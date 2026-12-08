@@ -36,6 +36,10 @@ class PhysiologicalState:
     # initialize_state; the natural and the coupling recovery stop at it.
     # None = not recorded.
     anemia_baseline: float | None = None  # 0.0–1.0
+    # Issue #4674: the person is on maintenance dialysis (set once by
+    # initialize_state); the blood count then centres on the registry
+    # hemoglobin of treated dialysis patients for either sex.
+    on_maintenance_dialysis: bool = False
     coagulation_status: float = 0.0  # 0.0–1.0
     volume_status: float = 0.0  # -1.0–+1.0
     perfusion_status: float = 1.0  # 0.0–1.0
