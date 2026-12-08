@@ -2550,14 +2550,14 @@
 <td>疾患 YAML: <code>complications[i].risk_factors[j].condition</code></td>
 <td><code>clinosim/modules/clinical_course/engine.py::RISK_FACTOR_PREDICATES</code> (<code>complication_risk_conditions.py::build_risk_factor_registry</code> が組み立てる)</td>
 <td><code>clinosim/modules/clinical_course/engine.py::_evaluate_risk_condition</code> (読む事実: 状態、患者、入院日、重症度、入院の文脈)</td>
-<td>完全一致の名前、名前の族 <code>age_over_&lt;N&gt;</code>・<code>age_under_&lt;N&gt;</code>・<code>immobility_days &gt; &lt;n&gt;</code>、比較式、<code>planned</code> の名前</td>
+<td>完全一致の名前、名前の族 <code>age_over_&lt;N&gt;</code>・<code>age_under_&lt;N&gt;</code>・<code>immobility_days &gt; &lt;n&gt;</code>、比較式、履歴の名前と過去の入院数の比較式 (Issue #4676)、<code>planned</code> の名前</td>
 </tr>
 <tr>
 <td>重症度の修飾因子</td>
 <td>疾患 YAML: <code>severity.modifiers[i].condition</code></td>
 <td><code>clinosim/modules/clinical_course/modifier_conditions.py::SEVERITY_MODIFIER_PREDICATES</code></td>
 <td><code>clinosim/modules/disease/severity.py::evaluate_condition</code> (読む事実: 人の記録一つ)</td>
-<td>完全一致の名前、<code>planned</code> の名前</td>
+<td>完全一致の名前、履歴の名前と過去の入院数の比較式 (Issue #4676)、<code>planned</code> の名前</td>
 </tr>
 <tr>
 <td>アーキタイプの修飾因子</td>
@@ -2609,7 +2609,7 @@
 <td><code>tests/unit/modules/clinical_course/test_condition_vocabulary_4490.py::test_no_condition_mini_language</code></td>
 </tr>
 <tr>
-<td>比較式 <code>&lt;変数&gt; &lt;演算子&gt; &lt;数値&gt;</code> のパーサは一つで、各語彙は受け付ける変数パターンと演算子を渡し、どの変数を読むかを決める。合併症の危険因子: 変数 <code>[a-z_]+</code>、演算子 <code>&lt;</code>・<code>&lt;=</code>・<code>&gt;</code>・<code>&gt;=</code>。プロファイルの <code>delirium_susceptibility</code> / <code>dvt_susceptibility</code>、次に正準の生理状態変数を読む。アーキタイプの修飾因子: 変数 <code>\w+</code>、演算子 <code>&lt;</code>・<code>&lt;=</code>・<code>&gt;</code>・<code>&gt;=</code>・<code>==</code>。<code>age</code> (患者) と <code>immune_reactivity</code> / <code>treatment_sensitivity</code> (プロファイル) と、疾患ごとの過去の入院の回数 (<code>prior_dka_episodes</code>、<code>reference_data/archetype_history_conditions.yaml</code>) を読む。重症度の修飾因子、デバイスの条件、矛盾規則は比較式を受け付けない。語彙が読まない変数の比較式は未知である。</td>
+<td>比較式 <code>&lt;変数&gt; &lt;演算子&gt; &lt;数値&gt;</code> のパーサは一つで、各語彙は受け付ける変数パターンと演算子を渡し、どの変数を読むかを決める。合併症の危険因子: 変数 <code>[a-z_]+</code>、演算子 <code>&lt;</code>・<code>&lt;=</code>・<code>&gt;</code>・<code>&gt;=</code>。プロファイルの <code>delirium_susceptibility</code> / <code>dvt_susceptibility</code>、次に正準の生理状態変数を読む。アーキタイプの修飾因子: 変数 <code>\w+</code>、演算子 <code>&lt;</code>・<code>&lt;=</code>・<code>&gt;</code>・<code>&gt;=</code>・<code>==</code>。<code>age</code> (患者) と <code>immune_reactivity</code> / <code>treatment_sensitivity</code> (プロファイル) と、疾患ごとの過去の入院の回数 (<code>prior_dka_episodes</code>、<code>reference_data/archetype_history_conditions.yaml</code>) を読む。重症度の修飾因子は過去の入院数の比較式だけを受け付け (Issue #4676)、デバイスの条件と矛盾規則は比較式を受け付けない。語彙が読まない変数の比較式は未知である。</td>
 <td><code>clinosim/modules/clinical_course/predicates.py</code> (<code>parse_comparison</code>、<code>compare</code>)、<code>complication_risk_conditions.py</code> (<code>RISK_FACTOR_COMPARISON_VARS</code>、<code>RISK_FACTOR_COMPARISON_OPS</code>、<code>PROFILE_SUSCEPTIBILITIES</code>)、<code>modifier_conditions.py</code> (<code>ARCHETYPE_COMPARISON_VARS</code>、<code>ARCHETYPE_COMPARISON_OPS</code>、<code>ARCHETYPE_COUNT_VARS</code>)</td>
 <td><code>tests/unit/modules/clinical_course/test_predicate_registry_4488.py</code>、<code>tests/unit/modules/clinical_course/test_modifier_conditions_4489.py</code></td>
 </tr>
@@ -2619,7 +2619,7 @@
 <td><code>tests/unit/modules/clinical_course/test_condition_vocabulary_4490.py::test_malformed_family_names_are_rejected_at_load</code>、<code>::test_well_formed_family_names_resolve</code>、<code>tests/unit/modules/clinical_course/test_risk_factor_characterization_4488.py</code></td>
 </tr>
 <tr>
-<td>受け付けるがまだ評価できない名前の種類は <code>planned</code> である。False と評価され、「評価できる」(supported) には含まれず、レポートに列挙される。疾患の語彙の planned の名前は、評価関数がまだ持たない入院やシナリオの文脈の名前である (<code>CONTEXT_CONDITIONS</code>、<code>RESERVED_INTRINSIC_CONDITIONS</code>)。アーキタイプの修飾因子の語彙は Issue #4641 以降 planned の名前を持たず、入院時に記録で決まらない名前は読み込み時に拒否される。デバイスと矛盾規則の語彙には planned の名前が無い。</td>
+<td>受け付けるがまだ評価できない名前の種類は <code>planned</code> である。False と評価され、「評価できる」(supported) には含まれず、レポートに列挙される。疾患の語彙の planned の名前は、評価関数がまだ持たない入院やシナリオの文脈の名前である (<code>CONTEXT_CONDITIONS</code>、<code>RESERVED_INTRINSIC_CONDITIONS</code>)。アーキタイプの修飾因子の語彙は Issue #4641 以降 planned の名前を持たず、入院時に記録で決まらない名前は読み込み時に拒否される。<code>reference_data/archetype_history_conditions.yaml</code> の履歴の名前は、Issue #4676 以降、重症度の修飾因子と危険因子の語彙でも評価される (同じ名前は同じ記録から同じ答えになる)。デバイスと矛盾規則の語彙には planned の名前が無い。</td>
 <td><code>clinosim/modules/clinical_course/predicates.py::PLANNED</code>、<code>clinosim/modules/clinical_course/engine.py::planned_risk_factor_report</code></td>
 <td><code>tests/unit/modules/clinical_course/test_predicate_registry_4488.py</code>、<code>tests/unit/modules/clinical_course/test_modifier_conditions_4489.py</code>、<code>tests/unit/modules/clinical_course/test_condition_vocabulary_4490.py::test_named_condition_entries_are_well_formed</code></td>
 </tr>
@@ -2674,7 +2674,7 @@
 <td><code>clinosim/modules/device/engine.py::_evaluate_indications</code></td>
 </tr>
 <tr>
-<td><code>planned</code> の名前は False と評価される: 危険因子 113 名 (145 件)、重症度の修飾因子 32 名 (37 件) が、評価に必要な入院やシナリオの文脈を待っている。アーキタイプの修飾因子には無い (Issue #4641)。</td>
+<td><code>planned</code> の名前は False と評価される: 危険因子 112 名 (144 件)、重症度の修飾因子 29 名 (34 件) が、評価に必要な入院やシナリオの文脈を待っている。アーキタイプの修飾因子には無い (Issue #4641)。</td>
 <td><code>planned_risk_factor_report</code>、§3 のレポート</td>
 </tr>
 </tbody>

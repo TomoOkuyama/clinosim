@@ -2672,14 +2672,14 @@
 <td>disease YAML: <code>complications[i].risk_factors[j].condition</code></td>
 <td><code>clinosim/modules/clinical_course/engine.py::RISK_FACTOR_PREDICATES</code>, built by <code>complication_risk_conditions.py::build_risk_factor_registry</code></td>
 <td><code>clinosim/modules/clinical_course/engine.py::_evaluate_risk_condition</code> (facts: state, patient, stay day, severity, stay context)</td>
-<td>exact names; the families <code>age_over_&lt;N&gt;</code>, <code>age_under_&lt;N&gt;</code>, <code>immobility_days &gt; &lt;n&gt;</code>; the comparison form; <code>planned</code> names</td>
+<td>exact names; the families <code>age_over_&lt;N&gt;</code>, <code>age_under_&lt;N&gt;</code>, <code>immobility_days &gt; &lt;n&gt;</code>; the comparison form; the history names and the comparison on the number of earlier stays (Issue #4676); <code>planned</code> names</td>
 </tr>
 <tr>
 <td>Severity modifiers</td>
 <td>disease YAML: <code>severity.modifiers[i].condition</code></td>
 <td><code>clinosim/modules/clinical_course/modifier_conditions.py::SEVERITY_MODIFIER_PREDICATES</code></td>
 <td><code>clinosim/modules/disease/severity.py::evaluate_condition</code> (facts: one person record)</td>
-<td>exact names; <code>planned</code> names</td>
+<td>exact names; the history names and the comparison on the number of earlier stays (Issue #4676); <code>planned</code> names</td>
 </tr>
 <tr>
 <td>Archetype modifiers</td>
@@ -2731,7 +2731,7 @@
 <td><code>tests/unit/modules/clinical_course/test_condition_vocabulary_4490.py::test_no_condition_mini_language</code></td>
 </tr>
 <tr>
-<td>The comparison form <code>&lt;variable&gt; &lt;operator&gt; &lt;number&gt;</code> has one parser; each vocabulary passes the variable pattern and the operators it accepts and decides which variables it reads. Complication risk factors: variables <code>[a-z_]+</code>, operators <code>&lt;</code>, <code>&lt;=</code>, <code>&gt;</code>, <code>&gt;=</code>, on <code>delirium_susceptibility</code> / <code>dvt_susceptibility</code> of the profile, then on the canonical physiology state variables. Archetype modifiers: variables <code>\w+</code>, operators <code>&lt;</code>, <code>&lt;=</code>, <code>&gt;</code>, <code>&gt;=</code>, <code>==</code>, on <code>age</code> (patient), <code>immune_reactivity</code> / <code>treatment_sensitivity</code> (profile) and the number of earlier stays of a disease (<code>prior_dka_episodes</code>, <code>reference_data/archetype_history_conditions.yaml</code>). Severity modifiers, device criteria and contradiction rules accept no comparison. A comparison on a variable the vocabulary does not read is unknown.</td>
+<td>The comparison form <code>&lt;variable&gt; &lt;operator&gt; &lt;number&gt;</code> has one parser; each vocabulary passes the variable pattern and the operators it accepts and decides which variables it reads. Complication risk factors: variables <code>[a-z_]+</code>, operators <code>&lt;</code>, <code>&lt;=</code>, <code>&gt;</code>, <code>&gt;=</code>, on <code>delirium_susceptibility</code> / <code>dvt_susceptibility</code> of the profile, then on the canonical physiology state variables. Archetype modifiers: variables <code>\w+</code>, operators <code>&lt;</code>, <code>&lt;=</code>, <code>&gt;</code>, <code>&gt;=</code>, <code>==</code>, on <code>age</code> (patient), <code>immune_reactivity</code> / <code>treatment_sensitivity</code> (profile) and the number of earlier stays of a disease (<code>prior_dka_episodes</code>, <code>reference_data/archetype_history_conditions.yaml</code>). Severity modifiers accept the comparison on the number of earlier stays only (Issue #4676); device criteria and contradiction rules accept no comparison. A comparison on a variable the vocabulary does not read is unknown.</td>
 <td><code>clinosim/modules/clinical_course/predicates.py</code> (<code>parse_comparison</code>, <code>compare</code>); <code>complication_risk_conditions.py</code> (<code>RISK_FACTOR_COMPARISON_VARS</code>, <code>RISK_FACTOR_COMPARISON_OPS</code>, <code>PROFILE_SUSCEPTIBILITIES</code>); <code>modifier_conditions.py</code> (<code>ARCHETYPE_COMPARISON_VARS</code>, <code>ARCHETYPE_COMPARISON_OPS</code>, <code>ARCHETYPE_COUNT_VARS</code>)</td>
 <td><code>tests/unit/modules/clinical_course/test_predicate_registry_4488.py</code>, <code>tests/unit/modules/clinical_course/test_modifier_conditions_4489.py</code></td>
 </tr>
@@ -2741,7 +2741,7 @@
 <td><code>tests/unit/modules/clinical_course/test_condition_vocabulary_4490.py::test_malformed_family_names_are_rejected_at_load</code>, <code>::test_well_formed_family_names_resolve</code>, <code>tests/unit/modules/clinical_course/test_risk_factor_characterization_4488.py</code></td>
 </tr>
 <tr>
-<td>A name that is accepted but cannot be evaluated yet has the kind <code>planned</code>: it evaluates False, it is not "supported", and it is listed by the reports. The planned names of the disease vocabularies are the scenario and stay-context names the evaluators do not have yet (<code>CONTEXT_CONDITIONS</code>, <code>RESERVED_INTRINSIC_CONDITIONS</code>). The archetype-modifier vocabulary has no planned name since Issue #4641: a name the record does not decide at admission is rejected at load. The device and contradiction vocabularies have no planned names.</td>
+<td>A name that is accepted but cannot be evaluated yet has the kind <code>planned</code>: it evaluates False, it is not "supported", and it is listed by the reports. The planned names of the disease vocabularies are the scenario and stay-context names the evaluators do not have yet (<code>CONTEXT_CONDITIONS</code>, <code>RESERVED_INTRINSIC_CONDITIONS</code>). The archetype-modifier vocabulary has no planned name since Issue #4641: a name the record does not decide at admission is rejected at load. The history names of <code>reference_data/archetype_history_conditions.yaml</code> are evaluated in the severity-modifier and risk-factor vocabularies too since Issue #4676 (the same name, the same record). The device and contradiction vocabularies have no planned names.</td>
 <td><code>clinosim/modules/clinical_course/predicates.py::PLANNED</code>; <code>clinosim/modules/clinical_course/engine.py::planned_risk_factor_report</code></td>
 <td><code>tests/unit/modules/clinical_course/test_predicate_registry_4488.py</code>, <code>tests/unit/modules/clinical_course/test_modifier_conditions_4489.py</code>, <code>tests/unit/modules/clinical_course/test_condition_vocabulary_4490.py::test_named_condition_entries_are_well_formed</code></td>
 </tr>
@@ -2796,7 +2796,7 @@
 <td><code>clinosim/modules/device/engine.py::_evaluate_indications</code></td>
 </tr>
 <tr>
-<td>The <code>planned</code> names evaluate False: 113 risk-factor names (145 entries), 32 severity-modifier names (37 entries) wait for the stay or scenario context that would evaluate them; the archetype modifiers have none (Issue #4641).</td>
+<td>The <code>planned</code> names evaluate False: 112 risk-factor names (144 entries), 29 severity-modifier names (34 entries) wait for the stay or scenario context that would evaluate them; the archetype modifiers have none (Issue #4641).</td>
 <td><code>planned_risk_factor_report</code>, the report of §3</td>
 </tr>
 </tbody>
