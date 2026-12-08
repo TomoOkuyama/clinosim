@@ -2493,10 +2493,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#3-決定性ad-16--ad-59-絶対規則" class="md-nav__link">
+  <a href="#3-決定性ad-16--ad-74-絶対規則" class="md-nav__link">
     <span class="md-ellipsis">
       
-        3. 決定性(AD-16 / AD-59)— 絶対規則
+        3. 決定性(AD-16 / AD-74)— 絶対規則
       
     </span>
   </a>
@@ -2884,16 +2884,17 @@
 <p>6 つの合計はすべて 0 で、テストがそれを検証する。新しい違反はベースラインに
 記録せず、取り除く (所有モジュールの公開 API を import する、ロジックを所有
 モジュールへ移す、データを所有モジュールのアクセサ経由で読む)。</p>
-<h2 id="3-決定性ad-16--ad-59-絶対規則">3. 決定性(AD-16 / AD-59)— 絶対規則<a class="headerlink" href="#3-決定性ad-16--ad-59-絶対規則" title="Permanent link">&para;</a></h2>
-<p><strong>規範仕様:</strong> <a href="../determinism-and-rng-spec.ja/"><code>determinism-and-rng-spec.ja.md</code></a> が生成器の生成元・シード導出・乱数をずらさない変更・時計の規則とそのガードを定める。以下は要約。</p>
+<h2 id="3-決定性ad-16--ad-74-絶対規則">3. 決定性(AD-16 / AD-74)— 絶対規則<a class="headerlink" href="#3-決定性ad-16--ad-74-絶対規則" title="Permanent link">&para;</a></h2>
+<p><strong>規範仕様:</strong> <a href="../determinism-and-rng-spec.ja/"><code>determinism-and-rng-spec.ja.md</code></a> が生成器の生成元・シード導出・結果を変える変更の報告・時計の規則とそのガードを定める。決定性とは同じオプションなら同じデータになることで、変更が他の出力を動かしてよく、その PR にどの出力が動いたかを書く。以下は要約。</p>
 <ul>
 <li><code>random</code> と <code>numpy.random.default_rng</code> 禁止。生成器は必ず <code>clinosim.determinism.default_rng(seed)</code> で作り、
   seed は <code>clinosim/seeding.py</code> で導出する(<code>derive_sub_seed(master_seed, module_offset, key)</code> +
-  <code>ENRICHER_SEED_OFFSETS</code> (16-bit hex-ASCII) 登録、または <code>panel_specimen_seed</code> / <code>individual_lab_seed</code>
-  などの実体ごとの名前付き関数)。call site でシードをハッシュしない。</li>
-<li>他の抽選をずらしてはいけない抽選 (RNG 中立な変更) は <code>clinosim.determinism</code> のストリーム非消費の
+  <code>ENRICHER_SEED_OFFSETS</code> (16-bit hex-ASCII) 登録)。新しい乱数はスコープにある生成器 (集団・人物・入院の
+  乱数列) から引く。機能ごとの名前付きシード関数は足さない (既存のものは削除中)。call site でシードを
+  ハッシュしない。</li>
+<li>複数の層が ID だけから再計算する値 (FHIR 出力・ナラティブ) は <code>clinosim.determinism</code> のストリーム非消費の
   <code>sha_quantile</code> / <code>sha_bernoulli</code> / <code>sha_normal</code> / <code>sha_weighted_choice</code> を使い、<code>hashlib.sha256</code> の式を
-  inline で書かない。</li>
+  inline で書かない。他の出力を動かさないための手段ではない。</li>
 <li><strong><code>datetime.now()</code> / <code>date.today()</code> を生成経路に書かない</strong>。時計を読んでよいファイルは
   <code>tests/unit/docs/test_determinism_spec_guards.py</code> に固定されており、増やすのは禁止。narrative の <code>generated_at</code> は
   文書自身の時刻 (<code>NarrativePass._document_timestamp</code>)。</li>
@@ -3030,7 +3031,7 @@
 </tr>
 <tr>
 <td><strong>データ生成</strong>(乱数・生理・重症度)</td>
-<td>乱数 = <code>derive_sub_seed</code> + <code>ENRICHER_SEED_OFFSETS</code> か <code>seeding.py</code> の名前付き関数で seed した <code>determinism.default_rng</code>(lab は <code>panel_specimen_seed</code>/<code>individual_lab_seed</code>)、ストリーム非消費の抽選 = <code>determinism.sha_*</code>。重症度 = <code>disease.severity.sample_severity</code>。course = <code>clinical_course.select_archetype</code>。生理 = <code>physiology.engine</code>(initialize_state / derive_lab_values)</td>
+<td>乱数 = スコープにある生成器、または <code>derive_sub_seed</code> + <code>ENRICHER_SEED_OFFSETS</code> で seed した <code>determinism.default_rng</code>(機能ごとの名前付きシード関数は削除中)、複数の層が再計算する ID 由来の値 = <code>determinism.sha_*</code>。重症度 = <code>disease.severity.sample_severity</code>。course = <code>clinical_course.select_archetype</code>。生理 = <code>physiology.engine</code>(initialize_state / derive_lab_values)</td>
 <td>全乱数 seed 由来で決定的(AD-16)。臨床値は疾患/検査 YAML 駆動、Python にハードコードしない。<code>rng.choice(p=)</code> は <code>normalize_probabilities(p, fallback="raise")</code> 経由</td>
 </tr>
 <tr>

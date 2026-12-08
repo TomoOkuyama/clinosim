@@ -2457,13 +2457,30 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="3. シードを導く">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#31-残すものと理由" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.1 残すものと理由
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
-  <a href="#4-変更で乱数をずらさない" class="md-nav__link">
+  <a href="#4-結果を変える変更" class="md-nav__link">
     <span class="md-ellipsis">
       
-        4. 変更で乱数をずらさない
+        4. 結果を変える変更
       
     </span>
   </a>
@@ -2544,10 +2561,10 @@
 <p>英語版: <a href="../determinism-and-rng-spec/"><code>determinism-and-rng-spec.md</code></a>。背景とクロスプラットフォームの経緯: <a href="../../development/reproducibility/"><code>docs/development/reproducibility.md</code></a>。<a href="../implementation-rules.ja/"><code>implementation-rules.ja.md</code></a> §3 の要約は本書を指す。</p>
 <h2 id="1-原則">1. 原則<a class="headerlink" href="#1-原則" title="Permanent link">&para;</a></h2>
 <ol>
-<li><strong>同じ入力なら同じ出力。</strong> 実行は設定(人口・シード・日付・国・プロバイダ)だけの純関数で、出力は実行・マシン・CPU アーキテクチャをまたいでバイト一致する(AD-16)。</li>
+<li><strong>同じオプションなら同じデータ。</strong> 実行はオプション(シード・人口・日付・国・各種ノブ・プロバイダ)だけの純関数で、同じオプションなら出力は実行・マシン・CPU アーキテクチャをまたいでバイト一致する(AD-16、AD-74)。ここでいう決定性はこれがすべてである。コード・YAML・オプションの変更で、他の患者・入院・オーダーのデータが変わってよい。変わらないことは求めない(§4)。</li>
 <li><strong>乱数生成器の生成元は一つ。</strong> 乱数生成器はすべて <code>clinosim.determinism.default_rng</code> で作る。それ以外で numpy の生成器を作らず、Python の <code>random</code> モジュールや大域乱数状態も使わない。</li>
 <li><strong>シード導出は一つ。</strong> シードはすべて <code>clinosim/seeding.py</code>(登録済みのモジュールオフセットか名前付きシード関数)から得る。Python の <code>hash()</code>・時計・オブジェクト id・集合の反復順からは作らない。</li>
-<li><strong>局所ストリーム。</strong> 各判断は、その判断の対象(患者・入院・オーダー・日)をキーにしたストリームから引く。ある判断を変えても別の判断の乱数はずれない(AD-59)。</li>
+<li><strong>その場にある乱数列から引く。</strong> 新しい乱数は、すでにスコープにある生成器から引く。人口の処理なら集団の乱数列、一人の値ならその人の乱数列、入院の中なら入院のフェーズ乱数列である。専用の乱数列を作るのは §3.1 に挙げた理由がある場合だけで、他の出力を動かさないためには作らない。以前の本書は機能ごとに隔離した乱数列を求めていた(AD-59)が、AD-74 がその要求を廃止する。</li>
 <li><strong>生成経路で時計を読まない。</strong> シミュレーション上の時刻は設定と生成済みの事象から決まる。実時間は実行メタデータにだけ使う(§5)。</li>
 <li><strong>規則には必ずガードがある。</strong> 以下の各規則は、それを強制するテストを示す。テストのない規則は §8 に挙げる。</li>
 </ol>
@@ -2577,7 +2594,7 @@
 <td><code>implementation-rules.ja.md</code> §4(レビュー)</td>
 </tr>
 <tr>
-<td>ストリームを要さない選択(看護師・左右・時刻などの安定した「ランダム風」の選択)は生成器でなくハッシュを使う。乱数を消費しないので、足してもストリームはずれない。</td>
+<td>複数の層が ID だけから同じ値を再計算しなければならない値(FHIR 出力やナラティブでの、看護師・左右・時刻などの安定した「ランダム風」の選択)は、生成器でなくハッシュを使う。乱数を消費しないので、どの層も同じ値を導ける。</td>
 <td><code>determinism.sha_quantile</code> / <code>sha_bernoulli</code> / <code>sha_normal</code> / <code>sha_weighted_choice</code> / <code>sha_index</code>、<code>seeding.rendezvous_pick</code> / <code>id_hashes</code>、<code>seeding.morse_fall_history_unit</code></td>
 <td><code>tests/unit/core/test_hash_draws_use_determinism_2837.py</code>(<code>determinism.py</code> / <code>seeding.py</code> の外で <code>sha256</code> → <code>int.from_bytes</code> の抽選を書かない、ratchet リスト。<code>sha_index</code> / <code>sha_quantile</code> の式)、<code>tests/unit/modules/order/test_mar_hash_draws_2815.py</code>(<code>sha_*</code> の抽選)、<code>tests/unit/simulator/test_ed_slot_stable_pick_2357.py</code>(<code>rendezvous_pick</code>)、<code>tests/unit/modules/observation/test_morse_items_2692.py</code>(<code>morse_fall_history_unit</code>)</td>
 </tr>
@@ -2604,7 +2621,7 @@
 <td><code>tests/unit/core/test_seeding.py</code></td>
 </tr>
 <tr>
-<td>繰り返し使う対象ごとのストリームには名前付きシード関数があり、呼び出し側はみな同じ導き方をする。</td>
+<td>繰り返し使う対象ごとのストリームには名前付きシード関数があり、呼び出し側はみな同じ導き方をする(大半は廃止中。この表の下の過渡注記を参照)。</td>
 <td><code>seeding.py</code>: <code>panel_specimen_seed</code>(検査パネル)、<code>individual_lab_seed</code>(検査オーダー)、<code>chronic_medication_seed</code>, <code>discharge_prescription_seed</code>, <code>ambulatory_visit_length_seed</code>, <code>issue939_procedure_seed</code>, <code>chronic_augment_sex_seed</code>, <code>chronic_isolated_seed</code>, <code>longitudinal_event_seed</code>, <code>perinatal_delivery_seed</code>, <code>chemotherapy_regimen_seed</code>, <code>daily_output_seed</code>, <code>text_seed</code>, <code>radiation_therapy_seed</code>, <code>avpu_day_seed</code>, <code>newborn_seed</code>, <code>pregnancy_outcome_seed</code>, <code>newborn_conditions_seed</code>, <code>enumeration_case_seed</code>, <code>identity_person_seed</code></td>
 <td><code>tests/unit/core/test_seeding.py</code>(<code>panel_specimen_seed</code> の式を固定)、<code>tests/unit/core/test_rng_through_determinism_2529.py</code>(<code>text_seed</code> の式を固定)。他の名前付きシードは呼び出し側のテストでのみ確かめる(§8)</td>
 </tr>
@@ -2630,14 +2647,66 @@
 </tr>
 </tbody>
 </table>
-<h2 id="4-変更で乱数をずらさない">4. 変更で乱数をずらさない<a class="headerlink" href="#4-変更で乱数をずらさない" title="Permanent link">&para;</a></h2>
-<p>新しい機能・項目・モジュール・修正は、変えないものの乱数を動かしてはならない。優先順:</p>
+<p>過渡注記(META #4724)。AD-74 は機能ごとの隔離を廃止する。上の表 3 行目の名前付きシード関数のうち <code>chronic_medication_seed</code>・<code>chemotherapy_regimen_seed</code>・<code>enumeration_case_seed</code>・<code>identity_person_seed</code> と §3.1 の人物整合用シードを除くもの、<code>complication_action_seed</code> の行、YAML の <code>rng_isolated</code> フラグは、一連の PR で順次削除する。各 PR は動く出力を明記する。削除が入るまでは、その行は残っているコードを説明している。新しい名前付きシード関数、新しい <code>rng_isolated</code> フラグ、新しい burn(乱数列の長さを保つために引いて捨てる乱数)は足さない。<code>baseline_vitals_seed</code> は残す。人の基礎バイタルを年ごとの再活性化をまたいで安定させるもので、隔離ではなく一人の人物の整合性のためである(§3.1)。削除するのは、その横にある引いて捨てる乱数だけである。<code>longitudinal_stage_seed</code> は同じ一連の PR で見直す。</p>
+<h3 id="31-残すものと理由">3.1 残すものと理由<a class="headerlink" href="#31-残すものと理由" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>残すもの</th>
+<th>理由</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>clinosim/determinism.py</code>(<code>default_rng</code> プロキシ、<code>normal</code> / <code>beta</code> / <code>exponential</code>)</td>
+<td>プラットフォームをまたぐビット再現性。定義のうち、特別なコードを要する唯一の部分(AD-16)。</td>
+</tr>
+<tr>
+<td><code>--cache-dir</code>(人物キャッシュの F4 メモ化)、<code>derive_phase_rng</code> と <code>PHASE_*</code> の乱数列</td>
+<td>キャッシュとフェーズ乱数列により、コホートの再生成が安く済み、入院内の処理が先行する人数に左右されない。実行の構造であって、機能ごとの隔離ではない。</td>
+</tr>
+<tr>
+<td>enricher のサブシード(<code>derive_sub_seed</code>、<code>ENRICHER_SEED_OFFSETS</code>、<code>api.py</code>)</td>
+<td>enricher の乱数列は対象の実体をキーにするので、入院の後に走る enricher が共有カーソルを要さない。</td>
+</tr>
+<tr>
+<td><code>rng.spawn(len(persons))</code> による人物ごとの乱数列</td>
+<td>一人の乱数はその人自身の乱数列から引く。</td>
+</tr>
+<tr>
+<td>一人の値を年ごとの再活性化をまたいで同じに保つ人物単位の乱数列: 基礎バイタル、慢性疾患の薬、化学療法レジメン、緊急連絡先・保護者連絡先、婚姻状況</td>
+<td>同じ人が、年のプロファイルが変わるたびに安静時心拍数・レジメン・連絡先・婚姻状況を変えてはならない。他の機能からの隔離ではなく、人物の整合性のためである。</td>
+</tr>
+<tr>
+<td><code>sha_*</code> と、FHIR 出力・ナラティブ・複数の層が再計算する、状態を持たない ID 由来の値</td>
+<td>乱数列を共有できない層どうしが、同じ ID から同じ値を導く必要がある。</td>
+</tr>
+<tr>
+<td>順序の補助: <code>rendezvous_pick</code>、<code>id_hashes</code>、整列した反復(§7)</td>
+<td>順序とプール構成が安定する。乱数は引かない。</td>
+</tr>
+<tr>
+<td>実時間のガード(§5)</td>
+<td>生成経路で時計を読まない。</td>
+</tr>
+<tr>
+<td><code>scripts/reproduce.sh</code> とリファクタリング差分ツール(§6)</td>
+<td>定義を検査し、リファクタリングが何も変えないことを示す。</td>
+</tr>
+<tr>
+<td><code>enumeration_case_seed</code></td>
+<td>列挙したケースをシードで名指しし、再現できるようにする。</td>
+</tr>
+</tbody>
+</table>
+<h2 id="4-結果を変える変更">4. 結果を変える変更<a class="headerlink" href="#4-結果を変える変更" title="Permanent link">&para;</a></h2>
+<p>コード・YAML・オプションの変更が、対象としていない患者・入院・オーダーの出力を変えてよい。決定性は「同じオプションなら同じデータ」(§1)であり、「他の出力が変わらないこと」ではないからである。したがって新しい機能・項目・モジュール・修正は次のとおりにする。</p>
 <ol>
-<li><strong>乱数を引かない。</strong> 生成済みのデータかハッシュ(§2 最終行)から値を導く。例: 左右のある画像検査の側(<code>imaging_laterality</code>)、脳卒中の側(<code>disease.laterality.stroke_weakness_side</code>。病巣側 <code>stroke_lesion_side</code> はその反対側で、入院時診察と頭部画像レポートが共有する滞在ごとの 1 値)、配置オーダーの投与看護師(<code>placed_order_mar.stable_nurse</code>)、Morse 転倒歴項目。</li>
-<li><strong>新しい局所ストリームから引く。</strong> 対象をキーにサブシードを作る(<code>derive_sub_seed(seed, offset, f"{encounter_id}:{specimen}:{n}")</code>)。新モジュールなら新しいオフセットを登録する。</li>
-<li><strong>既存ストリームに引きを挿入しない。</strong> 引きの順序を入れ替えない。新しいデータで引くかどうかを分岐させない。いずれもそのストリームの以降の引きをすべてずらし、背後にキャッシュされた患者(人物キャッシュの F4 メモ化)もずらす。</li>
+<li><strong>その場にある乱数列から引く</strong>(§1.4)。他の出力を守るための新しい乱数列・ハッシュ・捨てる乱数は要らない。</li>
+<li><strong>すでに生成したデータから値が決まるなら、引かずに導く</strong>(左右のある画像検査の側、脳卒中の側、Morse 転倒歴項目)。これはモデル上の選択であって、隔離のための措置ではない。</li>
+<li><strong>どの出力がなぜ動いたかを PR に書く</strong>。変わったパス(例 <code>orders[].result</code>、<code>persons[]</code> の慢性疾患)、差分のある患者数、理由(モデル変更、または同じ事実を別の乱数列から引くようになった)を書く。比較は同じ基点コミットから作ったコホートで行う(§6)。</li>
+<li><strong>リファクタリングのみの PR は、これまでどおり CIF・FHIR のバイト差分 0 を示す</strong>。同じ基点コミットから作った master と比べる(§6)。リファクタリングは、出力を一切動かしてはならない唯一の種類の変更である。</li>
 </ol>
-<p>結果を変えざるを得ない変更(モデル変更)は、どのストリームが動いたかと、コホートへの効果(§6)を PR に書く。</p>
 <h2 id="5-時計">5. 時計<a class="headerlink" href="#5-時計" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -2663,9 +2732,9 @@
 <h2 id="6-検証">6. 検証<a class="headerlink" href="#6-検証" title="Permanent link">&para;</a></h2>
 <ul>
 <li><code>bash scripts/reproduce.sh</code> は実行を再現し、全出力ファイルの sha256 を比べる。</li>
-<li>出力不変のはずの変更は、同じ基点コミットから作った master に対して CIF・FHIR のバイト差分 0 を示す(US と JP)。</li>
-<li>リファクタリングは <code>scripts/refactor-diff.sh &lt;base&gt; &lt;head&gt;</code> で示す。US・JP コホートに強制シナリオのコーパス(<code>tests/refactor_corpus/</code>)を加え、移した経路ごとの発火回数を表示する(<code>docs/development/testing.ja.md</code>)。発火カウンタ(<code>clinosim/fired_counters.py</code> の <code>count</code>)は乱数を消費せず CIF にも FHIR にも書かれないので、カウンタ呼び出しは常に RNG 中立。ガード: <code>tests/unit/core/test_fired_counters_3976.py</code>。<code>ForcedScenario.force_complications</code> を読むのは <code>run_forced</code> だけで、人口ベースの実行は読まない(<code>tests/unit/simulator/test_forced_complications_3976.py</code>)。</li>
-<li>結果を変える変更は、同じ基点コミットのコホートを比べ、変わったパス(例 <code>orders[].result</code>, <code>microbiology</code>)と差分のある患者数を PR に書く。意図しないストリームのずれが見えるようにするため。</li>
+<li>リファクタリングのみの変更は、同じ基点コミットから作った master に対して CIF・FHIR のバイト差分 0 を示す(US と JP)。</li>
+<li>リファクタリングは <code>scripts/refactor-diff.sh &lt;base&gt; &lt;head&gt;</code> で示す。US・JP コホートに強制シナリオのコーパス(<code>tests/refactor_corpus/</code>)を加え、移した経路ごとの発火回数を表示する(<code>docs/development/testing.ja.md</code>)。発火カウンタ(<code>clinosim/fired_counters.py</code> の <code>count</code>)は乱数を消費せず CIF にも FHIR にも書かれないので、カウンタ呼び出しは乱数を引かない。ガード: <code>tests/unit/core/test_fired_counters_3976.py</code>。<code>ForcedScenario.force_complications</code> を読むのは <code>run_forced</code> だけで、人口ベースの実行は読まない(<code>tests/unit/simulator/test_forced_complications_3976.py</code>)。</li>
+<li>結果を変える変更は、同じ基点コミットのコホートを比べ、変わったパス(例 <code>orders[].result</code>, <code>microbiology</code>)と差分のある患者数を PR に書く(§4)。何が動いたかをレビュアーが確認できるようにするため。</li>
 <li>テストは seed を選ぶのでなく経路を強制して到達する (<code>tests/factories/stays.py::build_stay</code>、<code>stay_factory</code> fixture): <code>ForcedScenario.force_death_day</code> (<code>run_forced</code> が stay に母集団の死亡日を渡す。死亡判定の乱数は従来どおり引く) と <code>ForcedScenario.force_alive_through_day</code> (その日まで退院させず、stay の上限をその日より後にし、死亡判定はその日まで引いたうえで無視する。<code>daily_loop._dies_today</code>) は <code>run_forced</code> だけが読み、母集団実行では常に未設定なので、未設定の実行はこのフィールドが無い場合とバイト単位で同一; ガード: <code>tests/unit/factories/test_stay_factory_4591.py</code>。</li>
 <li>患者単位の判断ログ (<code>clinosim/decision_log.py</code>、<code>clinosim simulate --decision-log</code>、Issue #4594) は fired counter と同じ観測用の仕組みである: 既定は無効で、乱数を消費せず、シミュレーションのコードは読まず、<code>&lt;output-dir&gt;/decisions.log</code> に書く。名前が <code>.log</code> で終わるので <code>tests/refactor_corpus/run_corpus.py</code> の <code>compare</code> も <code>scripts/reproduce.sh</code> のハッシュ (<code>*.json</code> と <code>*.ndjson</code> すべて) も対象にしない; ガード: <code>tests/unit/log/test_decision_log_4594.py</code>。</li>
 </ul>
@@ -2673,7 +2742,7 @@
 <ul>
 <li>引きにつながる集合・辞書の走査は先に並べ替える。並べ替えない集合の順序は文字列ハッシュに依存する。</li>
 <li><code>@lru_cache</code> ローダーの戻り値は共有物で、書き換えない(<code>implementation-rules.ja.md</code> §3)。</li>
-<li>enricher の順序(<code>stage</code> + <code>order</code>)と <code>NarrativePass</code> の走査順は固定。変えるとストリーム変更になる(§4)。</li>
+<li>enricher の順序(<code>stage</code> + <code>order</code>)と <code>NarrativePass</code> の走査順は固定。変えると出力が変わる(§4)。</li>
 </ul>
 <h2 id="8-未対応">8. 未対応<a class="headerlink" href="#8-未対応" title="Permanent link">&para;</a></h2>
 <p>既知の例外と、テストが強制していない規則。新たな例外は、ガードの許可リストへの追加とともにここに記す。</p>
@@ -2694,7 +2763,7 @@
 <td>レビュー</td>
 </tr>
 <tr>
-<td><code>panel_specimen_seed</code> と <code>text_seed</code> 以外の名前付きシード関数(§3)は式を固定していない。</td>
+<td><code>panel_specimen_seed</code> と <code>text_seed</code> 以外の名前付きシード関数(§3)は式を固定していない。大半は廃止中(§3 の過渡注記)。</td>
 <td>レビュー</td>
 </tr>
 <tr>

@@ -2457,13 +2457,30 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="3. Deriving seeds">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#31-what-stays-and-why" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.1 What stays, and why
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
-  <a href="#4-keeping-changes-rng-neutral" class="md-nav__link">
+  <a href="#4-changing-outcomes" class="md-nav__link">
     <span class="md-ellipsis">
       
-        4. Keeping changes RNG-neutral
+        4. Changing outcomes
       
     </span>
   </a>
@@ -2544,10 +2561,10 @@
 <p>Japanese counterpart: <a href="../determinism-and-rng-spec.ja/"><code>determinism-and-rng-spec.ja.md</code></a>. Background and the cross-platform story: <a href="../../development/reproducibility/"><code>docs/development/reproducibility.md</code></a>. The summary in <a href="../implementation-rules/"><code>implementation-rules.md</code></a> §3 points here.</p>
 <h2 id="1-principles">1. Principles<a class="headerlink" href="#1-principles" title="Permanent link">&para;</a></h2>
 <ol>
-<li><strong>Same input, same output.</strong> A run is a pure function of its configuration (population, seed, dates, country, provider). The output is byte-identical across runs, machines and CPU architectures (AD-16).</li>
+<li><strong>Same options, same data.</strong> A run is a pure function of its options (seed, population, dates, country, knobs, provider). The same options give byte-identical output across runs, machines and CPU architectures (AD-16, AD-74). That is the whole definition of determinism here. A change to code, YAML or options may change the data of other patients, stays and orders; it is not required to leave them as they were (§4).</li>
 <li><strong>One generator factory.</strong> Every random generator is created by <code>clinosim.determinism.default_rng</code>. Nothing else creates a numpy generator, and nothing uses Python's <code>random</code> module or global RNG state.</li>
 <li><strong>One seed derivation.</strong> Every seed comes from <code>clinosim/seeding.py</code>: a registered module offset or a named seed function. Seeds never come from Python's <code>hash()</code>, the clock, object ids or iteration order of a set.</li>
-<li><strong>Local streams.</strong> Each decision draws from a stream keyed by the entity it concerns (patient, encounter, order, day). A change to one decision therefore cannot shift the draws of another (AD-59).</li>
+<li><strong>Draw from the stream in scope.</strong> New randomness draws from the generator already in scope: the cohort stream for population work, the person's stream for one person's values, the stay's phase stream inside a stay. A stream of its own is created only for a reason listed in §3.1, not to keep other outputs from moving. Earlier versions of this document required per-feature isolated streams (AD-59); AD-74 retires that requirement.</li>
 <li><strong>No clock on the generation path.</strong> Simulated time comes from the configuration and the simulated events. The wall clock is read only for run metadata (§5).</li>
 <li><strong>Every rule has a guard.</strong> Each rule below names the test that enforces it; a rule without one is listed in §8.</li>
 </ol>
@@ -2577,7 +2594,7 @@
 <td><code>implementation-rules.md</code> §4 (review)</td>
 </tr>
 <tr>
-<td>A choice that needs no stream (a stable "random-looking" pick of a nurse, a side, a time) uses a hash, not a generator. These helpers draw nothing, so adding them never shifts a stream.</td>
+<td>A value that several layers must recompute identically from an id alone (a stable "random-looking" pick of a nurse, a side or a time in the FHIR emit or the narrative pass) uses a hash, not a generator. These helpers draw nothing, so every layer derives the same value.</td>
 <td><code>determinism.sha_quantile</code> / <code>sha_bernoulli</code> / <code>sha_normal</code> / <code>sha_weighted_choice</code> / <code>sha_index</code>; <code>seeding.rendezvous_pick</code> / <code>id_hashes</code>; <code>seeding.morse_fall_history_unit</code></td>
 <td><code>tests/unit/core/test_hash_draws_use_determinism_2837.py</code> (no inline <code>sha256</code> → <code>int.from_bytes</code> draw outside <code>determinism.py</code> / <code>seeding.py</code>, ratchet list; <code>sha_index</code> / <code>sha_quantile</code> formulas), <code>tests/unit/modules/order/test_mar_hash_draws_2815.py</code> (<code>sha_*</code> draws), <code>tests/unit/simulator/test_ed_slot_stable_pick_2357.py</code> (<code>rendezvous_pick</code>), <code>tests/unit/modules/observation/test_morse_items_2692.py</code> (<code>morse_fall_history_unit</code>)</td>
 </tr>
@@ -2604,7 +2621,7 @@
 <td><code>tests/unit/core/test_seeding.py</code></td>
 </tr>
 <tr>
-<td>A recurring per-entity stream has a named seed function, so every caller derives it the same way.</td>
+<td>A recurring per-entity stream has a named seed function, so every caller derives it the same way (most of these are being retired, see the transitional note below this table).</td>
 <td><code>seeding.py</code>: <code>panel_specimen_seed</code> (lab panel), <code>individual_lab_seed</code> (lab order), <code>chronic_medication_seed</code>, <code>discharge_prescription_seed</code>, <code>ambulatory_visit_length_seed</code>, <code>issue939_procedure_seed</code>, <code>chronic_augment_sex_seed</code>, <code>chronic_isolated_seed</code>, <code>longitudinal_event_seed</code>, <code>perinatal_delivery_seed</code>, <code>chemotherapy_regimen_seed</code>, <code>daily_output_seed</code>, <code>text_seed</code>, <code>radiation_therapy_seed</code>, <code>avpu_day_seed</code>, <code>newborn_seed</code>, <code>pregnancy_outcome_seed</code>, <code>newborn_conditions_seed</code>, <code>enumeration_case_seed</code>, <code>identity_person_seed</code></td>
 <td><code>tests/unit/core/test_seeding.py</code> (formula pinned for <code>panel_specimen_seed</code>), <code>tests/unit/core/test_rng_through_determinism_2529.py</code> (<code>text_seed</code> formula pinned); the other named seeds are exercised only by their callers' tests (§8)</td>
 </tr>
@@ -2630,14 +2647,66 @@
 </tr>
 </tbody>
 </table>
-<h2 id="4-keeping-changes-rng-neutral">4. Keeping changes RNG-neutral<a class="headerlink" href="#4-keeping-changes-rng-neutral" title="Permanent link">&para;</a></h2>
-<p>A new feature, field, module or fix must not move the draws of anything it does not change. In order of preference:</p>
+<p>Transitional note (META #4724). AD-74 retires per-feature isolation. The named seed functions in the third row above, except <code>chronic_medication_seed</code>, <code>chemotherapy_regimen_seed</code>, <code>enumeration_case_seed</code>, <code>identity_person_seed</code> and the person-coherence seeds of §3.1, the <code>complication_action_seed</code> row, and the <code>rng_isolated</code> flags in YAML are being removed in a series of pull requests, each of which states the outputs it moves. Until a removal lands, its row describes code that still exists. Do not add a new named seed function, a new <code>rng_isolated</code> flag or a new burn (a draw made and discarded to keep a stream the same length). <code>baseline_vitals_seed</code> stays: it keeps a person's baseline vital signs stable across the person's yearly re-activation, which is coherence of one person (§3.1), not isolation; only the discarded draws beside it are removed. <code>longitudinal_stage_seed</code> is reviewed in the same series.</p>
+<h3 id="31-what-stays-and-why">3.1 What stays, and why<a class="headerlink" href="#31-what-stays-and-why" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Kept</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>clinosim/determinism.py</code> (<code>default_rng</code> proxy, <code>normal</code> / <code>beta</code> / <code>exponential</code>)</td>
+<td>Cross-platform bit-reproducibility, the one part of the definition that needs special code (AD-16).</td>
+</tr>
+<tr>
+<td><code>--cache-dir</code> (F4 memoize of the person cache), <code>derive_phase_rng</code> and the <code>PHASE_*</code> streams</td>
+<td>The cache and the phase streams make a cohort cheap to regenerate and keep stay-level work independent of how many people came before it. They are a structure of the run, not a per-feature isolation.</td>
+</tr>
+<tr>
+<td>Enricher sub-seeds (<code>derive_sub_seed</code>, <code>ENRICHER_SEED_OFFSETS</code>, <code>api.py</code>)</td>
+<td>An enricher's stream is keyed by the entity it enriches, so enrichers that run after the stay need no shared cursor.</td>
+</tr>
+<tr>
+<td><code>rng.spawn(len(persons))</code> per-person streams</td>
+<td>One person's draws come from the person's own stream.</td>
+</tr>
+<tr>
+<td>Per-person streams that keep one person's values the same across that person's yearly re-activation: baseline vitals, chronic medication, chemotherapy regimen, emergency and guardian contact, marital status</td>
+<td>The same person must not change resting heart rate, regimen, contact or marital status from one year's profile to the next. This is person coherence, not isolation from other features.</td>
+</tr>
+<tr>
+<td><code>sha_*</code> and other stateless id-derived values that the FHIR emit, the narrative pass or several layers recompute</td>
+<td>Layers that cannot share a stream must derive the same value from the same id.</td>
+</tr>
+<tr>
+<td>Ordering helpers: <code>rendezvous_pick</code>, <code>id_hashes</code>, sorted iteration (§7)</td>
+<td>Stable order and stable pool membership; they draw nothing.</td>
+</tr>
+<tr>
+<td>Wall-clock guards (§5)</td>
+<td>The generation path reads no clock.</td>
+</tr>
+<tr>
+<td><code>scripts/reproduce.sh</code> and the refactor-diff tooling (§6)</td>
+<td>They check the definition and prove that a refactor changes nothing.</td>
+</tr>
+<tr>
+<td><code>enumeration_case_seed</code></td>
+<td>An enumerated case is named by its seed so it can be replayed.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="4-changing-outcomes">4. Changing outcomes<a class="headerlink" href="#4-changing-outcomes" title="Permanent link">&para;</a></h2>
+<p>A change to code, YAML or options may change the output of patients, stays and orders it does not target. This is allowed, because determinism is "same options, same data" (§1), not "other outputs stay as they were". A new feature, field, module or fix therefore:</p>
 <ol>
-<li><strong>Draw nothing.</strong> Derive the value from data already generated, or from a hash (§2 last row). Examples: the side of a paired imaging study (<code>imaging_laterality</code>), the side of a stroke (<code>disease.laterality.stroke_weakness_side</code>; the lesion side <code>stroke_lesion_side</code> is its opposite, one value per stay shared by the admission exam and the head imaging reports), the nurse giving a placed-order dose (<code>placed_order_mar.stable_nurse</code>), the Morse fall-history item.</li>
-<li><strong>Draw from a new local stream.</strong> Key a sub-seed by the entity (<code>derive_sub_seed(seed, offset, f"{encounter_id}:{specimen}:{n}")</code>). Register a new offset for a new module.</li>
-<li><strong>Never insert a draw into an existing stream</strong>, reorder its draws, or make a draw conditional on new data. All three shift every later draw of that stream. They also shift every patient cached behind it (F4 memoization of the person cache).</li>
+<li><strong>Draws from the stream in scope</strong> (§1.4). It needs no new stream, hash or discarded draw to protect other outputs.</li>
+<li><strong>Derives instead of drawing</strong> where the value follows from data already generated (the side of a paired imaging study, the side of a stroke, the Morse fall-history item). That is a modelling choice, not an isolation measure.</li>
+<li><strong>States in the PR which outputs moved and why</strong>: the changed paths (e.g. <code>orders[].result</code>, <code>persons[]</code> chronic conditions), the number of patients that differ, and the reason (a model change, or the same fact now drawn from another stream). The comparison is of cohorts built from the same base commit (§6).</li>
+<li><strong>A refactor-only PR still shows a CIF and FHIR byte-diff of 0</strong> against master built from the same base commit (§6). A refactor is the one kind of change that may not move any output.</li>
 </ol>
-<p>When a change must alter outcomes (a model change), the PR states which streams moved and shows the cohort effect (§6).</p>
 <h2 id="5-clocks">5. Clocks<a class="headerlink" href="#5-clocks" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -2663,9 +2732,9 @@
 <h2 id="6-verifying">6. Verifying<a class="headerlink" href="#6-verifying" title="Permanent link">&para;</a></h2>
 <ul>
 <li><code>bash scripts/reproduce.sh</code> reproduces a run and compares sha256 of every output file.</li>
-<li>A change that should be output-neutral shows a CIF and FHIR byte-diff of 0 against master built from the same base commit (US and JP).</li>
-<li>A refactoring is shown with <code>scripts/refactor-diff.sh &lt;base&gt; &lt;head&gt;</code>, which adds the forced-scenario corpus (<code>tests/refactor_corpus/</code>) to the US and JP cohorts and prints how often each moved path fired (<code>docs/development/testing.md</code>). The fired counters (<code>clinosim/fired_counters.py</code> <code>count</code>) draw nothing and are written into neither CIF nor FHIR, so a counter call is always RNG-neutral; guard: <code>tests/unit/core/test_fired_counters_3976.py</code>. <code>ForcedScenario.force_complications</code> is read by <code>run_forced</code> only, never by a population run (<code>tests/unit/simulator/test_forced_complications_3976.py</code>).</li>
-<li>A change that alters outcomes compares cohorts from the same base commit. The PR lists the changed paths (e.g. <code>orders[].result</code>, <code>microbiology</code>) and the number of patients that differ, so an unexpected stream shift is visible.</li>
+<li>A refactor-only change shows a CIF and FHIR byte-diff of 0 against master built from the same base commit (US and JP).</li>
+<li>A refactoring is shown with <code>scripts/refactor-diff.sh &lt;base&gt; &lt;head&gt;</code>, which adds the forced-scenario corpus (<code>tests/refactor_corpus/</code>) to the US and JP cohorts and prints how often each moved path fired (<code>docs/development/testing.md</code>). The fired counters (<code>clinosim/fired_counters.py</code> <code>count</code>) draw nothing and are written into neither CIF nor FHIR, so a counter call never draws; guard: <code>tests/unit/core/test_fired_counters_3976.py</code>. <code>ForcedScenario.force_complications</code> is read by <code>run_forced</code> only, never by a population run (<code>tests/unit/simulator/test_forced_complications_3976.py</code>).</li>
+<li>A change that alters outcomes compares cohorts from the same base commit. The PR lists the changed paths (e.g. <code>orders[].result</code>, <code>microbiology</code>) and the number of patients that differ (§4), so a reviewer sees what moved.</li>
 <li>A test reaches a path by forcing it, not by choosing a seed (<code>tests/factories/stays.py::build_stay</code>, the <code>stay_factory</code> fixture): <code>ForcedScenario.force_death_day</code> (<code>run_forced</code> hands the stay a population death date; the mortality draw is made as before) and <code>ForcedScenario.force_alive_through_day</code> (no release before the day, the stay ceiling past it, a mortality draw that is made and ignored up to it; <code>daily_loop._dies_today</code>) are read by <code>run_forced</code> only and are unset in every population run, so a run with them unset is byte-identical to one without the fields; guard: <code>tests/unit/factories/test_stay_factory_4591.py</code>.</li>
 <li>The per-patient decision log (<code>clinosim/decision_log.py</code>, <code>clinosim simulate --decision-log</code>, Issue #4594) is observability like the fired counters: off by default, it draws no random number, no simulation code reads it, and it is written to <code>&lt;output-dir&gt;/decisions.log</code>, a name that ends in <code>.log</code> so that neither <code>tests/refactor_corpus/run_corpus.py</code> <code>compare</code> nor the hash of <code>scripts/reproduce.sh</code> (every <code>*.json</code> and <code>*.ndjson</code>) sees it; guard: <code>tests/unit/log/test_decision_log_4594.py</code>.</li>
 </ul>
@@ -2673,7 +2742,7 @@
 <ul>
 <li>A walk over a set or dict that feeds a draw is sorted first. The order of an unsorted set depends on string hashing.</li>
 <li>The return value of an <code>@lru_cache</code> loader is shared; it is never mutated (<code>implementation-rules.md</code> §3).</li>
-<li>Enricher order (<code>stage</code> + <code>order</code>) and the <code>NarrativePass</code> walk order are fixed; changing them is a stream change (§4).</li>
+<li>Enricher order (<code>stage</code> + <code>order</code>) and the <code>NarrativePass</code> walk order are fixed; changing them changes the output (§4).</li>
 </ul>
 <h2 id="8-gaps">8. Gaps<a class="headerlink" href="#8-gaps" title="Permanent link">&para;</a></h2>
 <p>Known exceptions and rules that no test enforces. A new exception is added here with its guard allow-list entry.</p>
@@ -2694,7 +2763,7 @@
 <td>review</td>
 </tr>
 <tr>
-<td>The named seed functions other than <code>panel_specimen_seed</code> and <code>text_seed</code> (§3) have no pinned formula.</td>
+<td>The named seed functions other than <code>panel_specimen_seed</code> and <code>text_seed</code> (§3) have no pinned formula; most are being removed (§3 transitional note).</td>
 <td>review</td>
 </tr>
 <tr>

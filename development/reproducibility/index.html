@@ -2705,11 +2705,16 @@ exit 1 = determinism regression with the offending file(s) listed.</p>
 <ul>
 <li>Every module derives a sub-seed from a master seed; no
   <code>random.random()</code> or global RNG state.</li>
-<li>Per-order lab RNG isolation (AD-59): specimen rejection / hemolysis /
-  technician / noise are per-order sub-RNGs, so a YAML edit for one
-  panel cannot shift unrelated patients' cohorts.</li>
+<li>Determinism means the same options (seed, population, dates,
+  country, knobs) give byte-identical output on any machine (AD-74,
+  which supersedes the per-order lab RNG isolation of AD-59). A change
+  to code, YAML or options may change the data of other patients; its
+  pull request states which outputs moved and why. A refactor-only
+  change shows a byte-diff of 0.</li>
 <li>Any commit that touches a seeded code path must be verified via
-  <code>bash scripts/reproduce.sh</code> before it merges.</li>
+  <code>bash scripts/reproduce.sh</code> before it merges. This checks that the same
+  options still give the same bytes; it does not require other outputs to
+  stay as they were.</li>
 </ul>
 <h2 id="cross-platform-byte-identity-v050">Cross-platform byte-identity (v0.5.0+)<a class="headerlink" href="#cross-platform-byte-identity-v050" title="Permanent link">&para;</a></h2>
 <p>The above invariants get you byte-identical output <strong>within the same

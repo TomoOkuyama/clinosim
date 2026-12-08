@@ -946,10 +946,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#3-determinism-ad-16--ad-59--absolute-rules" class="md-nav__link">
+  <a href="#3-determinism-ad-16--ad-74--absolute-rules" class="md-nav__link">
     <span class="md-ellipsis">
       
-        3. Determinism (AD-16 / AD-59) — absolute rules
+        3. Determinism (AD-16 / AD-74) — absolute rules
       
     </span>
   </a>
@@ -2725,10 +2725,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#3-determinism-ad-16--ad-59--absolute-rules" class="md-nav__link">
+  <a href="#3-determinism-ad-16--ad-74--absolute-rules" class="md-nav__link">
     <span class="md-ellipsis">
       
-        3. Determinism (AD-16 / AD-59) — absolute rules
+        3. Determinism (AD-16 / AD-74) — absolute rules
       
     </span>
   </a>
@@ -3151,20 +3151,22 @@ totals and the ten largest <code>&lt;importing package&gt; -&gt; &lt;target&gt;<
 <p>All six totals are 0, and the test asserts it: a new violation is not
 recorded in the baseline, it is removed (import the owner's public API, move
 the logic to the owning module, or read the data through the owner's accessor).</p>
-<h2 id="3-determinism-ad-16--ad-59--absolute-rules">3. Determinism (AD-16 / AD-59) — absolute rules<a class="headerlink" href="#3-determinism-ad-16--ad-59--absolute-rules" title="Permanent link">&para;</a></h2>
-<p><strong>Normative spec:</strong> <a href="../determinism-and-rng-spec/"><code>determinism-and-rng-spec.md</code></a> defines the generator factory, seed derivation, RNG-neutral changes and clock rules, with their guards. Below is a summary.</p>
+<h2 id="3-determinism-ad-16--ad-74--absolute-rules">3. Determinism (AD-16 / AD-74) — absolute rules<a class="headerlink" href="#3-determinism-ad-16--ad-74--absolute-rules" title="Permanent link">&para;</a></h2>
+<p><strong>Normative spec:</strong> <a href="../determinism-and-rng-spec/"><code>determinism-and-rng-spec.md</code></a> defines the generator factory, seed derivation, how outcome changes are reported and the clock rules, with their guards. Determinism means the same options give the same data; a change may move other outputs and its PR states which. Below is a summary.</p>
 <ul>
 <li><code>random</code> and <code>numpy.random.default_rng</code> are forbidden. Every
   generator comes from <code>clinosim.determinism.default_rng(seed)</code> with
   a seed derived in <code>clinosim/seeding.py</code>
   (<code>derive_sub_seed(master_seed, module_offset, key)</code> + registration
-  under <code>ENRICHER_SEED_OFFSETS</code> (16-bit hex-ASCII), or a named
-  per-entity seed function such as <code>panel_specimen_seed</code> /
-  <code>individual_lab_seed</code>). Never hash a seed at the call site.</li>
-<li>A draw that must not shift any other draw (an RNG-neutral change)
-  uses the stream-free <code>sha_quantile</code> / <code>sha_bernoulli</code> /
-  <code>sha_normal</code> / <code>sha_weighted_choice</code> from <code>clinosim.determinism</code>,
-  never an inline <code>hashlib.sha256</code> formula.</li>
+  under <code>ENRICHER_SEED_OFFSETS</code> (16-bit hex-ASCII)). New randomness
+  draws from the generator already in scope (cohort, person or stay
+  stream); do not add a named per-feature seed function (the existing
+  ones are being removed). Never hash a seed at the call site.</li>
+<li>A value that several layers must recompute from an id alone
+  (FHIR emit, narrative) uses the stream-free <code>sha_quantile</code> /
+  <code>sha_bernoulli</code> / <code>sha_normal</code> / <code>sha_weighted_choice</code> from
+  <code>clinosim.determinism</code>, never an inline <code>hashlib.sha256</code> formula.
+  It is not a way to keep other outputs from moving.</li>
 <li><strong><code>datetime.now()</code> / <code>date.today()</code> do not appear on the
   generation path.</strong> The files allowed to read a clock are pinned
   in <code>tests/unit/docs/test_determinism_spec_guards.py</code>; adding more is
@@ -3334,7 +3336,7 @@ canonical entry point</strong> and is not re-implemented at call sites
 </tr>
 <tr>
 <td><strong>Data generation</strong> (RNG / physiology / severity)</td>
-<td>RNG = <code>determinism.default_rng</code> seeded by <code>derive_sub_seed</code> + <code>ENRICHER_SEED_OFFSETS</code> or a named <code>seeding.py</code> function (labs = <code>panel_specimen_seed</code> / <code>individual_lab_seed</code>); stream-free draws = <code>determinism.sha_*</code>. Severity = <code>disease.severity.sample_severity</code>. Course = <code>clinical_course.select_archetype</code>. Physiology = <code>physiology.engine</code> (<code>initialize_state</code> / <code>derive_lab_values</code>).</td>
+<td>RNG = <code>determinism.default_rng</code>, drawn from the generator in scope or seeded by <code>derive_sub_seed</code> + <code>ENRICHER_SEED_OFFSETS</code> (the named per-feature seed functions are being removed); id-derived values several layers recompute = <code>determinism.sha_*</code>. Severity = <code>disease.severity.sample_severity</code>. Course = <code>clinical_course.select_archetype</code>. Physiology = <code>physiology.engine</code> (<code>initialize_state</code> / <code>derive_lab_values</code>).</td>
 <td>Every RNG is seed-derived and deterministic (AD-16). Clinical values are driven from disease / lab YAML — never hard-coded in Python. <code>rng.choice(p=)</code> goes through <code>normalize_probabilities(p, fallback="raise")</code>.</td>
 </tr>
 <tr>

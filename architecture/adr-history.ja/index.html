@@ -2717,6 +2717,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#ad-74--決定性とは同じオプションなら同じデータになること機能ごとの-rng-分離は廃止する" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        AD-74 · 決定性とは同じオプションなら同じデータになること。機能ごとの RNG 分離は廃止する
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -3741,6 +3752,36 @@ AD-18 (runtime-only 型は dataclass) / AD-56 (adapter 単一責任)</p>
 <p><strong>Related documents:</strong></p>
 <ul>
 <li>設計 (英語のみ): <a href="https://github.com/TomoOkuyama/clinosim/blob/master/docs/superpowers/specs/2026-11-28-modular-hooks-design.md"><code>docs/superpowers/specs/2026-11-28-modular-hooks-design.md</code></a> §7.1 と §11。</li>
+</ul>
+<hr />
+<h3 id="ad-74--決定性とは同じオプションなら同じデータになること機能ごとの-rng-分離は廃止する">AD-74 · 決定性とは同じオプションなら同じデータになること。機能ごとの RNG 分離は廃止する<a class="headerlink" href="#ad-74--決定性とは同じオプションなら同じデータになること機能ごとの-rng-分離は廃止する" title="Permanent link">&para;</a></h3>
+<p><strong>Date:</strong> 2026-12-08</p>
+<p><strong>Status:</strong> Accepted</p>
+<p><strong>Context:</strong></p>
+<p>AD-59 (per-order lab RNG 分離) は、コードベース全体の規則に育った。すなわち、どの機能も専用の乱数列から引き、ある機能の変更が別の機能のデータを動かさないようにする、というものである。この規則は、<code>clinosim/seeding.py</code> の機能別シード関数、YAML の <code>rng_isolated</code> フラグ、乱数列の長さを保つために引いて捨てる乱数、乱数列に触れないためだけのハッシュ抽選、「RNG 中立」コメント、他の患者がバイト一致のままであることを assert するテストで保たれてきた。代償は大きい。分離のための足場は大きく、入院自身のものではなくなった乱数列は実行の構造を見えにくくし、本来は結果を素直に変えればよいモデル変更にも、それを避けるための仕掛けが要る。利用者が頼っている性質は、規則が守っている性質より小さい。同じオプションなら同じバイト列になる、という性質である。</p>
+<p><strong>Decision:</strong></p>
+<ul>
+<li>決定性とは 1 つのことだけを指す。同じオプション (シード・人口・日付・国・各種ノブ) なら、どのマシンでも出力がバイト一致する。コード・YAML・オプションの変更で、他の患者・入院・オーダーのデータが変わってよい。変える PR は、どの出力がなぜ動いたかを書く。リファクタリングのみの PR は、これまでどおり CIF・FHIR のバイト差分 0 を示す。</li>
+<li>新しい乱数は、すでにスコープにある生成器 (集団・人物・入院の乱数列) から引く。機能別シード関数、<code>rng_isolated</code> フラグ、捨てる乱数、分離のためだけの <code>sha_*</code> は新たに足さず、既存のものは META #4724 のもとで後続の PR で削除する。各 PR は動く出力を明記する。</li>
+<li><strong>残すもの:</strong> <code>clinosim/determinism.py</code> のプロキシ、<code>--cache-dir</code> (F4 メモ化) と <code>derive_phase_rng</code> および <code>PHASE_*</code> の乱数列、enricher のサブシード (<code>derive_sub_seed</code>、<code>ENRICHER_SEED_OFFSETS</code>)、<code>rng.spawn(len(persons))</code> による人物ごとの乱数列、FHIR 出力・ナラティブ・複数の層が再計算する <code>sha_*</code> や状態を持たない ID 由来の値、順序の補助 (<code>rendezvous_pick</code>、整列した反復)、実時間のガード、<code>scripts/reproduce.sh</code> とリファクタリング差分ツール、<code>enumeration_case_seed</code>、そして一人の値を年ごとの再活性化をまたいで安定させる人物単位の乱数列 (基礎バイタル、慢性疾患の薬、化学療法レジメン、緊急連絡先・保護者連絡先、婚姻状況)。最後のものは隔離のためでなく人物の整合性のために残す。</li>
+<li>本記録は AD-59 と、<code>determinism-and-rng-spec.md</code> の「局所ストリーム」原則および「RNG 中立」の節を置き換える。AD-59 の本文は書き換えず、置き換え済みの注記を付ける。仕様書は同じ PR で改訂する。</li>
+</ul>
+<p><strong>Consequences:</strong></p>
+<p>Positive:</p>
+<ul>
+<li>モデル変更が結果を直接変えられる。分離の足場を削除でき、<code>seeding.py</code>・入院処理・テストが単純になる。</li>
+<li>レビュアーは、構造上 0 に保たれていたバイト差分から推測するのでなく、PR の記述から何が動いたかを読める。</li>
+</ul>
+<p>Negative/neutral:</p>
+<ul>
+<li>既存の分離を外すとコホート全体でデータが動く (慢性疾患、検査値、投薬時刻など)。そのため各削除 PR が影響を報告し、リリース時には一連の変更が MINOR 相当になる。</li>
+<li>他の患者のバイト列を固定する golden とテストは、同じ PR で書き直す。</li>
+<li>「RNG 中立」と書かれた文書やコード、名前付きシードを説明する文書は、一連の作業が終わるまで古いままになる。仕様書には過渡注記を置く。</li>
+</ul>
+<p><strong>Related documents:</strong></p>
+<ul>
+<li>仕様: <a href="../../design-guides/determinism-and-rng-spec.ja/"><code>docs/design-guides/determinism-and-rng-spec.ja.md</code></a> §1、§3、§4。</li>
+<li>先行する記録: AD-16 (再現性)、AD-59 (置き換え済み)。</li>
 </ul>
 
 

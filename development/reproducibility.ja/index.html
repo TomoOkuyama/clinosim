@@ -2585,11 +2585,13 @@ diff します。exit 0 = byte-identical、exit 1 = 決定性回帰 (該当
 <ul>
 <li>各モジュールは master seed から sub-seed を派生; <code>random.random()</code>
   やグローバル RNG state 禁止。</li>
-<li>Per-order lab RNG isolation (AD-59): 検体拒否 / 溶血 / 技師 /
-  ノイズは per-order sub-RNG なので、あるパネルの YAML 編集が無関係
-  患者のコホートをシフトさせられない。</li>
+<li>決定性とは、同じオプション (シード・人口・日付・国・各種ノブ) なら
+  どのマシンでも出力がバイト一致することである (AD-74。AD-59 の
+  per-order lab RNG 分離を置き換える)。コード・YAML・オプションの
+  変更で他の患者のデータが変わってよい。その PR にどの出力がなぜ
+  動いたかを書く。リファクタリングのみの変更はバイト差分 0 を示す。</li>
 <li>seeded code path を触る全 commit は merge 前に
-  <code>bash scripts/reproduce.sh</code> で検証必須。</li>
+  <code>bash scripts/reproduce.sh</code> で検証必須。これは同じオプションが同じバイト列を返すことを確かめるもので、他の出力が変わらないことは求めない。</li>
 </ul>
 <h2 id="クロスプラットフォーム-byte-identity-v050">クロスプラットフォーム byte-identity (v0.5.0+)<a class="headerlink" href="#クロスプラットフォーム-byte-identity-v050" title="Permanent link">&para;</a></h2>
 <p>上記不変条件は <strong>同じ CPU アーキテクチャ内</strong> の byte-identity を保証する

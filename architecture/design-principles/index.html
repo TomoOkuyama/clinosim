@@ -4002,7 +4002,7 @@ Present generated records alongside real (anonymized) records to clinicians. If 
 </tr>
 <tr>
 <td>AD-16</td>
-<td>Reproducibility via hierarchical seed management. Same seed + same config = identical structural data. LLM outputs cached for reproducibility.</td>
+<td>Reproducibility via hierarchical seed management. Same seed + same config = identical structural data. LLM outputs cached for reproducibility. Since AD-74 the guarantee is only that the same options give the same data; a change may move other patients' data (per-feature RNG isolation, AD-59, is retired).</td>
 </tr>
 <tr>
 <td>AD-17</td>
@@ -4050,7 +4050,7 @@ module_offset, key)</code> with the per-enricher offsets in
 <code>ENRICHER_SEED_OFFSETS</code>, <code>derive_phase_rng(master_seed, PHASE_*, key)</code> for
 the simulator phases (life events, inpatient, readmission, outpatient
 calendar, ED), and salted per-entity seeds (e.g. <code>perinatal_delivery_seed</code>,
-<code>individual_lab_seed</code>) — all derived via <code>hashlib</code> (never <code>hash()</code>);
+<code>individual_lab_seed</code>; these per-feature seeds are being removed under AD-74) — all derived via <code>hashlib</code> (never <code>hash()</code>);
 <code>derive_phase_rng</code> returns a <code>clinosim.determinism</code> RNG proxy. The LLM cache is <code>PromptCache</code> in
 <code>clinosim/modules/llm_service/cache.py</code> (see architecture-notes §8). The
 sketches below are the original design.</p>
