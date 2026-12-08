@@ -42,6 +42,7 @@ def _stay_length(monkeypatch: pytest.MonkeyPatch, country: str, archetypes: dict
             min_los=MIN_LOS,
             encounter_id="ENC-4633",
             max_los=None,
+            master_seed=42,
         )
     return result.actual_los
 
