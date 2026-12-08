@@ -40,6 +40,29 @@ workup:
     - {test: "Chest_Xray", probability: 0.9}
     - {test: "ECG", probability: 0.95}
 
+# Issue #4681: one visit before every elective admission (an elective disease
+# is one whose protocol has `admission_route: elective`), a day drawn uniformly
+# between the two bounds before the admission day and held on the latest clinic
+# day not after it.
+# Sources read 2026-12-08:
+# - 42 CFR 482.22(c)(5)(i) (eCFR): a medical history and physical examination
+#   "no more than 30 days before or 24 hours after admission or registration,
+#   but prior to surgery or a procedure requiring anesthesia services" -> 30 d
+#   upper bound.
+# - UCSF Health, "Preparing for Knee Replacement Surgery": "Visit our Prepare
+#   Program two to three weeks before surgery to plan for a smooth procedure
+#   and recovery." -> lower bound 14 d.
+# No cohort study of the visit's timing or of the share of elective patients who
+# attend was read: the uniform spread between the two bounds and an attendance
+# of 1.0 (the history and physical is required of every admitted surgical
+# patient) are modelling conventions. The window is the same for both locales,
+# but only the US locale draws elective admissions.
+preadmission_schedule:
+  min_lead_days: 14
+  max_lead_days: 30
+  attendance: 1.0
+  source: "42 CFR 482.22(c)(5)(i): history and physical no more than 30 days before admission; UCSF Prepare Program: two to three weeks before surgery; uniform spread and full attendance are modelling conventions"
+
 treatment: []
 
 discharge_instructions:

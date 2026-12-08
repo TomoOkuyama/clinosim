@@ -557,6 +557,27 @@ class ConditionSchedule(BaseModel):
         return self
 
 
+class PreadmissionSchedule(BaseModel):
+    """The outpatient visit that precedes every elective admission (Issue #4681):
+    held ``min_lead_days`` to ``max_lead_days`` before the admission day (the
+    day drawn uniformly from the visit's outpatient-calendar stream, on the latest clinic day
+    not after it), attended with probability ``attendance``. ``source`` quotes
+    where the window and the attendance come from."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    min_lead_days: int = Field(ge=1)
+    max_lead_days: int = Field(ge=1)
+    attendance: float = Field(ge=0.0, le=1.0)
+    source: str
+
+    @model_validator(mode="after")
+    def _window(self) -> PreadmissionSchedule:
+        if self.max_lead_days < self.min_lead_days:
+            raise ValueError("preadmission_schedule: max_lead_days is below min_lead_days")
+        return self
+
+
 class RecurringSchedule(BaseModel):
     """A protocol that recurs on a fixed weekly schedule for a patient on a
     standing treatment (maintenance hemodialysis, Issue #4645): the patient
@@ -788,6 +809,8 @@ class EncounterConditionProtocol(BaseModel):
     recurring_schedule: RecurringSchedule | None = None
     # Issue #4679: a yearly visit of a person with a fixed attribute.
     condition_schedule: ConditionSchedule | None = None
+    # Issue #4681: the visit before an elective admission.
+    preadmission_schedule: PreadmissionSchedule | None = None
 
     # Narrative spec (Tier 1 #3 α-min-2 Task 6): per-encounter-type narrative
     # templates.  Optional default = None so existing encounter YAMLs without a
@@ -1028,4 +1051,14 @@ def condition_schedule(condition_id: str) -> ConditionSchedule:
     schedule = EncounterConditionProtocol.model_validate(load_encounter_condition(condition_id)).condition_schedule
     if schedule is None:
         raise ValueError(f"encounter protocol {condition_id!r} has no condition_schedule")
+    return schedule
+
+
+@lru_cache(maxsize=8)
+def preadmission_schedule(condition_id: str) -> PreadmissionSchedule:
+    """The lead time and attendance of the visit before an elective admission
+    (Issue #4681); raises ``ValueError`` when the protocol has none."""
+    schedule = EncounterConditionProtocol.model_validate(load_encounter_condition(condition_id)).preadmission_schedule
+    if schedule is None:
+        raise ValueError(f"encounter protocol {condition_id!r} has no preadmission_schedule")
     return schedule
