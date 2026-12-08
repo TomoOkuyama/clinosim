@@ -153,6 +153,7 @@ CRP: "5C070"
 **JP の薬剤コード。** YJ コードは 1 つの製品を指し、剤形と規格もそれで決まる。そのため `codes.yj` は経路区分 (`oral` / `injection` / `inhalation` / `rectal` / `topical` / `intravesical`。`drugs.yaml` 冒頭の `route_classes` 表) を 12 桁の YJ コードに対応付ける。
 
 - **順序**: よく使う経路を先に書く。経路のない参照では、先頭の `codes["yj"]` を使う。
+- **皮下注**: `drugs.yaml` の `refined_route_classes` は、薬が経路区分よりも細かくコード化してよい経路を定める (`subcutaneous`: SC / SQ / subcutaneous / 皮下注。いずれも区分は `injection`)。`codes.yj` に `subcutaneous` キーを持つ薬は、これらの経路ではその製品、他の経路では `injection` の製品でコード化する (`jp_drug_code`)。キーのない薬はどの注射経路でも同じコードになる。細分は絞り込みだけを行う: 経路が空または未知 (経路区分なし) のとき、製品がすべて注射である薬は先頭 (最もよく使う) の製品でコード化し、細分によって nocoded になることはない。`heparin` が該当し、`injection` の製品はヘパリンナトリウム注 (静脈内)、`subcutaneous` の製品はヘパリンカルシウム注である (Issue #4671)。
 - **選び方**: シミュレータの標準用量に合う製品を選び、先発品を優先する。
 - **照合**: すべて MHLW YJ マスタ (スナップショット `codes/authoritative/yj_mhlw_snapshot.json`) と MEDIS 医薬品HOTコードマスターに載っている。同梱するのは clinosim が使うコードだけで (`codes/authoritative/yj_medis_hot_used.json`。`is_verified_yj` が読む。Issue #4026)、コード体系全体は同梱しない。カタログのコードがそこに欠けると `tests/unit/codes/test_yj_used_subset_4026.py` が失敗し、新しいコードの手順は `codes/authoritative/README.ja.md` の「新しい YJ コードの照合」にある。
 - **製品がない場合**: その経路に収載製品のない薬はコードを持たず、eCS の `nocoded` slice で出力する。

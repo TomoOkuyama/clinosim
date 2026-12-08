@@ -151,6 +151,15 @@ route_classes:
   intravesical: [intravesical, 膀胱内]
   topical: [topical, TOP, OPH, ophthalmic, eye drops, nasal, transdermal, 外用, 点眼]
 
+# Issue #4671: a route class that a drug can code more finely. A route here is
+# still of the class above (SC is an `injection`); a drug whose codes.yj has a
+# key of the refined name (`subcutaneous`) is coded with that product for these
+# routes, and every other drug keeps its class product. Heparin is the case: the
+# intravenous product is a sodium injection, the subcutaneous one a calcium
+# injection.
+refined_route_classes:
+  subcutaneous: [SC, SQ, subcutaneous, 皮下注]
+
 drugs:
   # Representative set for Phase 1a (10 drugs across chronic classes).
   # Phase 1b expands to full coverage (~130 drugs) alongside the #1765 RxCUI
@@ -1118,7 +1127,12 @@ drugs:
     names: {en: "Heparin", ja: "ヘパリン"}
     codes:
       rxnorm: "5224"
-      yj: {injection: "3334400A3049"}
+      # Issue #4671: the intravenous product is the heparin sodium injection
+      # ヘパリンナトリウム注１万単位／１０ｍＬ「ニプロ」 (MEDIS 個別医薬品コード
+      # 3334401A6140; the MHLW price list carries ヘパリンナトリウム under the
+      # generic-name code 3334401A6018); the subcutaneous route keeps the
+      # calcium product ヘパリンＣａ皮下注２万単位／０．８ｍＬ「サワイ」.
+      yj: {subcutaneous: "3334400A3049", injection: "3334401A6140"}   # most used first: the no-route code stays the one it was
     classes: ["anticoagulant.heparin", "anticoagulant"]
     aliases: ["Unfractionated Heparin"]   # Issue #2271: one Japanese name (ヘパリン) everywhere
   phytonadione:

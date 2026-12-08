@@ -119,10 +119,11 @@ class TestFileSeparation:
         - #4426: thiamine injection (Metabolin injection 50 mg, 3121400A4070) → 375.
         - #4306: andexanet alfa (オンデキサ) and IV vitamin K (ケイツーN) injections → 377.
         - #4655: epoetin alfa injection (エスポー注射液750, hemodialysis visit) → 378.
+        - #4671: heparin sodium injection (ヘパリンナトリウム注１万単位／１０ｍＬ「ニプロ」, 3334401A6140) → 379.
         """
         yj_n = len(_load(_YJ_FILE).get("codes") or {})
         hot7_n = len(_load(_HOT7_FILE).get("codes") or {})
-        assert yj_n == 378, f"yj.yaml YJ12 count expected 378, got {yj_n}"
+        assert yj_n == 379, f"yj.yaml YJ12 count expected 379, got {yj_n}"
         assert hot7_n == 0, f"hot7.yaml HOT7 count expected 0, got {hot7_n}"
 
 
