@@ -1,9 +1,8 @@
 """Chronic-condition prevalence math cluster.
 
-Extracted verbatim from ``clinosim/modules/population/engine.py`` as
-step C3a of the full-review Phase C engine split (CRITICAL C3).
-Behavior is byte-identical — ``engine.py`` re-exports these names so
-every call site stays intact.
+Extracted from ``clinosim/modules/population/engine.py`` as step C3a of the
+full-review Phase C engine split (CRITICAL C3); ``engine.py`` re-exports these
+names.
 
 This module carries no RNG consumption of its own; it computes
 expected-value multipliers that the sampling loop in
@@ -43,34 +42,23 @@ class ChronicConditionSpec:
       parser normalises this into the flat form by treating the FIRST
       sex key as the primary (goes to ``sex`` / ``age_ranges``) and
       every remaining sex key as an augmentation (goes to
-      ``augment_sex_bands``). This lets the sampling loop use the
-      master RNG for the primary sex (byte-identical to the pre-#957
-      flat-form behaviour) and a per-patient sub-RNG for the
-      augmentation, so cross-patient cascades don't happen when a
-      new sex is activated on a previously-single-sex code (Issue
-      #957 C50 breast cancer: female was primary pre-#957; male at
-      ~1 % of C50 total activates via ``augment_sex_bands``).
+      ``augment_sex_bands``). The sampling loop draws the primary sex in
+      its main pass and the augmentation in a second pass (Issue #957 C50
+      breast cancer: female is primary; male at ~1 % of C50 total
+      activates via ``augment_sex_bands``).
 
     ``prevalence_at`` returns the primary-sex prevalence only —
-    augmentation is sampled by a separate sub-RNG path in
-    ``generate_population`` (see the sampling loop) so ``prevalence_at``
-    stays a pure master-RNG-side query.
+    augmentation is sampled in a second pass of
+    ``generate_population`` (see the sampling loop).
     """
 
     age_ranges: dict[tuple[int, int], float]
     sex: str
     augment_sex_bands: dict[str, dict[tuple[int, int], float]] = field(default_factory=dict)
-    # Issue #2140: drawn from a per-(patient, code) sub-RNG instead of the
-    # master stream, so adding the code leaves every other condition of
-    # every resident byte-identical (YAML ``rng_isolated: true``).
-    rng_isolated: bool = False
 
     def augment_prevalence_at(self, age: int, sex: str) -> float:
         """Return the augmentation-sex target marginal prevalence at
-        (age, sex), or 0.0 if none. Sampled by a per-patient sub-RNG
-        (NOT the master RNG) so cross-patient cascades don't happen
-        when a new sex is activated on a previously-single-sex code.
-        """
+        (age, sex), or 0.0 if none."""
         bands = self.augment_sex_bands.get(sex, {})
         for (lo, hi), prev in bands.items():
             if lo <= age <= hi:
@@ -199,7 +187,7 @@ def _target_prev_at_age_legacy(spec: ChronicConditionSpec, age: int) -> float:
     Ignores ``augment_sex_bands`` (augmentation contributes to marginal
     but its cross-code comorbidity coupling is negligible at ~1 % of
     total; leaving it out of the compound multiplier keeps the
-    primary-sex marginal-rescale math byte-identical to master)."""
+    primary-sex marginal-rescale math unchanged)."""
     for (lo, hi), prev in spec.age_ranges.items():
         if lo <= age <= hi:
             return prev
@@ -217,11 +205,8 @@ def _parse_chronic_prevalence(demo: dict) -> dict[str, ChronicConditionSpec]:
     * ``by_sex``: ``{by_sex: {F: {bands}, M: {bands}}}`` — the FIRST
       sex key is normalised into the flat-form primary (``sex`` /
       ``age_ranges``); every remaining sex key becomes an entry in
-      ``augment_sex_bands``. This lets the primary-sex sampling stay
-      byte-identical to the pre-#957 master-RNG path while the
-      augmentation runs on a per-patient sub-RNG so activating a new
-      sex on a previously-single-sex code does not cascade across
-      patients. ``sex`` / flat bands MUST NOT be mixed with ``by_sex``.
+      ``augment_sex_bands``. ``sex`` / flat bands MUST NOT be mixed
+      with ``by_sex``.
 
     Each ``by_sex`` inner sex block has the same age-range key format as
     the legacy flat form (``"lo-hi": prevalence``).
@@ -263,10 +248,8 @@ def _parse_chronic_prevalence(demo: dict) -> dict[str, ChronicConditionSpec]:
         sex_filter = str(entry.get("sex", ""))
         age_ranges: dict[tuple[int, int], float] = {}
         for key, prev in entry.items():
-            if key in ("sex", "rng_isolated"):
+            if key == "sex":
                 continue
             age_ranges[parse_closed_age_band(key)] = float(prev)
-        result[code] = ChronicConditionSpec(
-            age_ranges=age_ranges, sex=sex_filter, rng_isolated=bool(entry.get("rng_isolated", False))
-        )
+        result[code] = ChronicConditionSpec(age_ranges=age_ranges, sex=sex_filter)
     return result

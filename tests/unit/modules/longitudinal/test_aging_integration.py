@@ -70,7 +70,7 @@ def test_advance_population_appends_snapshot_per_alive_dm_person() -> None:
         initial_snapshot(p, year=2021, init_rng=np.random.default_rng(0), country="US")
 
     reg = _registry_with_persons(dm, non_dm, dead)
-    advance_population(reg, year=2022, locale="US")
+    advance_population(reg, year=2022, locale="US", rng=np.random.default_rng(2022))
 
     assert len(dm.longitudinal_history) == 2
     assert "hba1c" in dm.longitudinal_history[-1].continuous

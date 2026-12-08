@@ -209,11 +209,12 @@ Every extraction PR passed:
 
 **No RNG consumption reordering**: every helper that touched a
 caller-supplied `np.random.Generator` kept its sequence intact.
-Where new sub-RNGs appeared (e.g. `perinatal_delivery_seed(person_id, year)`,
-`chemotherapy_regimen_seed(person_id, cancer_code)`), they are per-
-patient / per-code deterministic sub-seeds that do not touch the
-master stream — so YAML edits to the yaml data files these helpers
-read never cascade into unrelated patients' calendars.
+Where new sub-RNGs appeared at the time (e.g. `perinatal_delivery_seed(person_id, year)`,
+`chemotherapy_regimen_seed(person_id, cancer_code)`), they were per-
+patient / per-code deterministic sub-seeds that did not touch the
+master stream. `perinatal_delivery_seed` has since been removed (the
+pregnancy lifecycle draws from the person's calendar stream); see
+`docs/design-guides/determinism-and-rng-spec.md`.
 
 ## 7. Where to look next
 

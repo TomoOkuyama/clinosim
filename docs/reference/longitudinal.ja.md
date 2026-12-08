@@ -76,11 +76,10 @@ resample しない。
 - 各年、エンジンは `advance_population` / `generate_population` から
   渡される単一の `np.random.Generator` を取る。属性別 draw は
   `depends_on` エッジの topological 順で実行。
-- `aging_sub_seed(person_id, year, "longitudinal")` が `advance_one_year`
-  の per-患者 per-年 generator を seed; `aging_sub_seed(person_id, base_year, "longitudinal:init")`
-  が Layer-1 `initial_snapshot` を seed。両方とも決定論的 sub-RNG
-  stream なので、同 seed の 2 コホートは byte-identical な longitudinal
-  history を生成。
+- `advance_population` はその年の life-event stream から人ごとに子の
+  generator を spawn し、`advance_one_year` に渡す。Layer-1 の
+  `initial_snapshot` は集団の generator から引く。どちらも決定論的なので、
+  同じオプションの 2 回の実行は byte-identical な longitudinal history を生成。
 - `state_at(person, when)` は純粋 (RNG なし、年による O(1) lookup)。
 - `advance_one_year` は重複または逆順の年で raise — 単調性不変条件
   は caller が守る。

@@ -81,7 +81,7 @@ steps in order:
    (adult chronic onset). Then the year's healthcare calendar
    (§1b.2) is generated and queued.
 2. **Monthly life events**: `generate_monthly_events(registry,
-   year, month, rng, country, master_seed=…,
+   year, month, rng, country,
    inpatient_departments=…)` (below); events that need the hospital
    are queued.
 3. **ED visits**: the month's ED slots are drawn from the persons in
@@ -111,9 +111,7 @@ own randomness.
 **Life events.** For each person in the population on the month's
 event date, `generate_monthly_events` evaluates disease incidence
 (rate × age × seasonality × lifestyle risk) and decides disease
-onset via `rng.random() < rate` (entries flagged `rng_isolated` draw
-from a stream keyed on master seed, month, person and disease
-instead). On onset:
+onset via `rng.random() < rate` on the month's life-event stream. On onset:
 
 - **Severity** is decided by
   `disease.severity.sample_severity(load_disease_protocol(disease_id), person, rng)`
@@ -155,7 +153,7 @@ schedule cannot cascade into unrelated patients' timelines
 | `health_screening` | Age 40-89 (annual, gated by the locale's `preventive_care.annual_screening_participation`) + colonoscopy age 45-75 (due every 10 years, 65 % uptake in a due year) + female age 40-74 mammography (yearly, 40 % uptake) | Annual exam: population thresholds in `_population_workflow_thresholds`; colonoscopy / mammography: each protocol's `screening_schedule` (`modules/encounter/reference_data/colonoscopy_screening.yaml`, `mammography_screening.yaml`) | `_simulate_outpatient_visit(visit_type="health_screening")` |
 | `chemo_visit` | Chronic-cancer carriers whose per-(patient, cancer_code) sub-RNG assigns an active regimen from `chemo_regimens.yaml` | `cycle_interval_days` per regimen (7 regimens, e.g. FOLFOX q14d / CarboPem q21d / Trastuzumab q3w / LHRH q28d), capped by `course_cycles` | `_simulate_outpatient_visit(visit_type="chemo_visit")` — emits Encounter + `chemotherapy_administration` Procedure |
 | `chronic_visit` (`condition_type="prenatal_visit"`, `disease_id="Z34"`) | Women 15-49 with an active `TemporalStatePeriod(state_type="pregnancy")` | Gestational weeks 12 / 24 / 36 from LMP, from `perinatal.yaml::lifecycle.prenatal_visit_gestational_weeks` | `_simulate_outpatient_visit(visit_type="chronic_followup")` routed to `obstetrics_gynecology` via `_CHRONIC_DISEASE_SPECIALTY` |
-| `delivery` | Women whose active pregnancy period's `planned_delivery_date` (EDD ± 7 d jitter) falls in the sim year — opened by an annual conception Bernoulli against `perinatal.yaml::lifecycle.annual_conception_rate.{jp,us}` | One event per delivered pregnancy period, per-`(person_id, year)` sub-RNG (`perinatal_delivery_seed`) | `simulator/perinatal.py::simulate_delivery_encounter` — emits IMP Encounter with `O80` admission dx / `Z37.0` discharge dx + delivery Procedure + newborn Patient chain |
+| `delivery` | Women whose active pregnancy period's `planned_delivery_date` (EDD ± 7 d jitter) falls in the sim year — opened by an annual conception Bernoulli against `perinatal.yaml::lifecycle.annual_conception_rate.{jp,us}` | One event per delivered pregnancy period, drawn from the person's calendar stream | `simulator/perinatal.py::simulate_delivery_encounter` — emits IMP Encounter with `O80` admission dx / `Z37.0` discharge dx + delivery Procedure + newborn Patient chain |
 | `chronic_visit` (`condition_type="postpartum"`, `disease_id="Z39"`) | Same delivered pregnancy periods | 7 d + 28 d after `delivery_date`, from `perinatal.yaml::lifecycle.postpartum_visit_offsets_days` | `_simulate_outpatient_visit(visit_type="chronic_followup")` routed to `obstetrics_gynecology` |
 | `abortion` | Same lifecycle generator, when the per-mother-year abortion outcome roll succeeds (age-banded 15-19 40 % → 35-44 7 %) | Gestational week ~10 (LMP + 70 ± 14 d), closes the period with `outcome="aborted"` | `simulator/perinatal.py::simulate_abortion_encounter` — outpatient day-surgery, discharge dx `O03.9` / `O04.5` |
 | `protocol_visit` | A current smoker aged 18 or more (`smoking_cessation`) and a person with `M17` (`orthopedic_injection`), one draw per person-year; the draw is a hash of the person, the protocol and the year (no random stream moves), and two injections are never closer than the protocol's `min_interval_days` (Issue #4679) | The protocol's `condition_schedule` (`annual_probability`, `min_interval_days`, with the quoted source) in `modules/encounter/reference_data/<protocol>.yaml` | `_simulate_outpatient_visit(visit_type="protocol_visit")` with the protocol's own workup, drugs and procedures (`screening_visit_spec`); an inpatient stay replaces the visit like any clinic visit |
@@ -172,14 +170,7 @@ year N+1's generator call short-circuits the conception Bernoulli
 via `get_active_state`. See
 [`../architecture/architecture-notes.md#9-temporal-state-pattern--temporalstateperiod-ad-67-meta-957-incr-1`](../architecture/architecture-notes.md).
 
-**Determinism-neutrality contract:** every event added since the
-initial chronic-visit scheduler (chemo_visit + the full pregnancy
-lifecycle) uses a dedicated per-patient sub-seed
-(`chemotherapy_regimen_seed`, `perinatal_delivery_seed`) instead of
-consuming the calendar's shared per-person stream. Adding or tuning
-these emissions is byte-identical for every patient except the ones
-the new event directly targets — verified p=1000 US non-obstetric
-596/596 identity vs pre-Incr-1 master.
+**Randomness of the calendar events.** The pregnancy lifecycle draws from the person's own calendar stream (the `prng` that `generate_healthcare_calendar` spawns per person). The chemotherapy regimen and cycle offset are a per-(patient, cancer code) value (`chemotherapy_regimen_seed`), because the activator derives the same regimen again when it builds the patient.
 
 Note that in `generate_healthcare_calendar` only the pediatric and
 pregnancy-lifecycle events fire for everyone; chronic visits, flu

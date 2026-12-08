@@ -209,10 +209,10 @@ from clinosim.modules.population._chemo import pick_active_chemo_regimen
 **RNG 消費順の reorder なし**: caller 提供の `np.random.Generator` を
 触る helper は sequence をそのまま維持。新サブ RNG が現れる場合
 (例: `perinatal_delivery_seed(person_id, year)`、
-`chemotherapy_regimen_seed(person_id, cancer_code)`) は patient / code
-単位の決定論的サブ seed で、master stream を触らない。これにより
-これらの helper が読む yaml データファイルの編集が無関係な患者の
-カレンダーに波及することはない。
+`chemotherapy_regimen_seed(person_id, cancer_code)`) は当時、patient / code
+単位の決定論的サブ seed で、master stream を触らなかった。
+`perinatal_delivery_seed` はその後削除され、妊娠 lifecycle は人ごとの
+カレンダー stream から引く。`docs/design-guides/determinism-and-rng-spec.ja.md` を参照。
 
 ## 7. 次に見る場所
 

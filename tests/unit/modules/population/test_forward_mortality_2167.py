@@ -82,7 +82,7 @@ def test_partial_exposure_never_dates_death_outside_it() -> None:
 def test_advance_population_draws_deaths_forward_without_a_fixed_day() -> None:
     persons = [_person(f"P{i:05d}", 88, sex="F") for i in range(3000)]
     reg = _registry(persons)
-    advance_population(reg, 2025, "US", window=(date(2024, 1, 1), date(2026, 12, 31)))
+    advance_population(reg, 2025, "US", window=(date(2024, 1, 1), date(2026, 12, 31)), rng=np.random.default_rng(1))
     deaths = [p.date_of_death for p in persons if p.date_of_death]
     expected = len(persons) * qx_for("US", "F", 88) * community_death_share("US")
     assert abs(len(deaths) - expected) < 4 * expected**0.5
@@ -90,17 +90,11 @@ def test_advance_population_draws_deaths_forward_without_a_fixed_day() -> None:
     assert max(Counter(deaths).values()) < 10  # no single fixed death day
 
 
-def test_draws_are_isolated_per_person() -> None:
-    a = [_person(f"P{i:05d}", 88) for i in range(500)]
-    b = [_person(f"P{i:05d}", 88) for i in range(500)] + [_person("EXTRA", 90)]
-    advance_population(_registry(a), 2025, "US", window=(date(2025, 1, 1), date(2025, 12, 31)))
-    advance_population(_registry(b), 2025, "US", window=(date(2025, 1, 1), date(2025, 12, 31)))
-    assert [p.date_of_death for p in a] == [p.date_of_death for p in b[:500]]
-
-
 def test_window_start_mid_year_limits_exposure() -> None:
     persons = [_person(f"P{i:05d}", 92) for i in range(2000)]
-    advance_population(_registry(persons), 2025, "US", window=(date(2025, 10, 1), date(2026, 3, 31)))
+    advance_population(
+        _registry(persons), 2025, "US", window=(date(2025, 10, 1), date(2026, 3, 31)), rng=np.random.default_rng(2)
+    )
     deaths = [p.date_of_death for p in persons if p.date_of_death]
     assert deaths and all(d >= date(2025, 10, 1) for d in deaths)
 
@@ -129,7 +123,9 @@ def test_natural_death_pre_sampling_enricher_is_retired() -> None:
 def test_elderly_die_far_more_often_than_the_young() -> None:
     young = [_person(f"Y{i:05d}", 15) for i in range(4000)]
     old = [_person(f"O{i:05d}", 85) for i in range(4000)]
-    advance_population(_registry(young + old), 2025, "US", window=(date(2025, 1, 1), date(2025, 12, 31)))
+    advance_population(
+        _registry(young + old), 2025, "US", window=(date(2025, 1, 1), date(2025, 12, 31)), rng=np.random.default_rng(3)
+    )
     young_rate = sum(p.date_of_death is not None for p in young) / len(young)
     old_rate = sum(p.date_of_death is not None for p in old) / len(old)
     assert old_rate > 5 * max(young_rate, 1 / len(young))

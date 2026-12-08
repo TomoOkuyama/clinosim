@@ -414,8 +414,7 @@ class NarrativeGenerator:
 > (`ENRICHER_SEED_OFFSETS`) を使う `derive_sub_seed(master_seed,
 > module_offset, key)`、simulator の phase (ライフイベント・入院・再入院・
 > 外来カレンダー・ED) 用の `derive_phase_rng(master_seed, PHASE_*, key)`、
-> salt 付きのエンティティ別 seed (例: `perinatal_delivery_seed`、
-> `individual_lab_seed`。これら機能別 seed は AD-74 のもとで削除中)。いずれも `hash()` ではなく `hashlib` で導出し、
+> salt 付きのエンティティ別 seed (例: `individual_lab_seed`。これら機能別 seed は AD-74 のもとで削除中)。いずれも `hash()` ではなく `hashlib` で導出し、
 > `derive_phase_rng` は `clinosim.determinism` の RNG proxy を返す。LLM cache は
 > `clinosim/modules/llm_service/cache.py` の `PromptCache`
 > (architecture-notes §8 参照)。以下のスケッチは当初設計。

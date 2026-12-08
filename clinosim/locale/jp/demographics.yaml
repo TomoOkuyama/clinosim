@@ -193,12 +193,10 @@ chronic_prevalence:
     "40-59": 0.015
     "60-99": 0.02
   F20:      # 統合失調症 — 患者調査 2020 総患者数 ~88 万人 (~0.7%)、長期入院を含み高年齢層に多い (Issue #2140)
-    rng_isolated: true  # sub-RNG draw: adding F20 leaves other residents' conditions unchanged
     "18-39": 0.005
     "40-59": 0.009
     "60-99": 0.009
   F31:      # 双極性障害 — 世界精神保健日本調査で生涯有病率 0.2-0.7%、診断済み患者は 0.3% 前後 (Issue #2142)
-    rng_isolated: true  # サブ乱数で抽選 (他の住民の疾患を変えない)
     "18-39": 0.003
     "40-59": 0.003
     "60-99": 0.002
@@ -457,7 +455,6 @@ disease_incidence:
     prerequisite_condition: [F20, F31]
     requires_inpatient_ward: psychiatry
     always_hospitalize: true
-    rng_isolated: true
   depression_inpatient:
     # Issue #2132: severe depressive episode admitted to a psychiatric unit,
     # among patients with depression (F32 / F33, ~10% of the cohort). Only
@@ -470,7 +467,6 @@ disease_incidence:
     prerequisite_condition: [F32, F33]
     requires_inpatient_ward: psychiatry
     always_hospitalize: true
-    rng_isolated: true
   bacterial_pneumonia:
     age_rates: {0: 700, 5: 130, 15: 50, 25: 60, 35: 80, 45: 120, 55: 200, 65: 500, 75: 1200, 85: 2500}
     sex_ratio_female: 0.75

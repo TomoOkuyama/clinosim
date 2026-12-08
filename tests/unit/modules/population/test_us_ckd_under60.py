@@ -51,27 +51,3 @@ def test_ckd_stage3_plus_share_by_age(us_persons, lo, hi, low, high) -> None:
     assert stages
     g3_plus = sum(s not in ("CKD G1", "CKD G2") for s in stages) / len(stages)
     assert low <= g3_plus <= high
-
-
-def test_assignment_does_not_shift_master_rng(monkeypatch) -> None:
-    """Only residents who receive N18 can differ (their per-person longitudinal
-    sub-stream draws the CKD stage); everyone else is identical."""
-    import clinosim.modules.population._ckd_under60 as mod
-
-    with_ckd = generate_population(2000, "US", np.random.default_rng(7)).persons
-    monkeypatch.setattr(mod, "load_ckd_under60_prevalence", lambda country: [])
-    without = generate_population(2000, "US", np.random.default_rng(7)).persons
-    assert with_ckd.keys() == without.keys()
-
-    def codes(p) -> list[str]:
-        return [str(getattr(c, "code", c)) for c in p.chronic_conditions]
-
-    changed = 0
-    for pid, p in with_ckd.items():
-        q = without[pid]
-        assert (p.age, p.sex, p.bmi) == (q.age, q.sex, q.bmi)
-        if "N18" in codes(p) and "N18" not in codes(q):
-            changed += 1
-            continue
-        assert codes(p) == codes(q)
-    assert changed > 0

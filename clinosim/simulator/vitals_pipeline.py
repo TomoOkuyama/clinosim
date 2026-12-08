@@ -706,7 +706,8 @@ def _generate_vitals(
             continue
         at = _state(vit_time)
         raw = _make_raw(at, patient, vit_time, rng, ventricular_rate)
-        actual_time = vit_time + timedelta(minutes=float(rng.normal(0, VITALS_FULL_JITTER_MIN_SD)))
+        # A round that falls at the admission itself is not measured before it.
+        actual_time = max(admission_time, vit_time + timedelta(minutes=float(rng.normal(0, VITALS_FULL_JITTER_MIN_SD))))
 
         # CIF stores English nursing notes (AD-30). JP translation at FHIR output.
         note_parts = []
@@ -749,7 +750,9 @@ def _generate_vitals(
             )  # noqa: E501
             if mon_time < admission_time:
                 continue
-            mon_time += timedelta(minutes=float(rng.normal(0, VITALS_MONITOR_JITTER_MIN_SD)))
+            mon_time = max(
+                admission_time, mon_time + timedelta(minutes=float(rng.normal(0, VITALS_MONITOR_JITTER_MIN_SD)))
+            )
             mon_state = _state(mon_time)
             raw = _make_raw(mon_state, patient, mon_time, rng, ventricular_rate)
             _emit(mon_time, fields={"hr", "spo2"}, raw=raw, note="continuous monitor", at=mon_state)

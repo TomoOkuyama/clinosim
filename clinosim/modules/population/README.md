@@ -20,8 +20,7 @@ consumes the `PopulationRegistry` it returns.
   shrinkage over `HEIGHT_SHRINKAGE_AGE_THRESHOLD`), lifestyle
   attributes (smoking, alcohol, care-seeking threshold),
   deterministic per-person Rh-factor derivation
-  (`_derive_rh_factor` via SHA-256 hash of person_id + country —
-  RNG-neutral), monthly acute-disease event sampling with
+  (`_derive_rh_factor` via SHA-256 hash of person_id + country), monthly acute-disease event sampling with
   seasonal / lifestyle / occupation risk multipliers, annual
   healthcare-calendar generation (chronic follow-ups, mammography /
   colonoscopy / diabetic retinopathy / flu-vaccine screening,
@@ -43,8 +42,7 @@ consumes the `PopulationRegistry` it returns.
   BPH, `Z34` pregnancy, `C61` prostate), and the `by_sex` form
   (`by_sex: {F: {bands}, M: {bands}}`) which activates the primary
   sex as usual plus an opposite-sex `augment_sex_bands` sub-population
-  under an independent per-`(patient, code)` sub-seed
-  (`chronic_augment_sex_seed`). Male breast cancer (~1 % of C50) is
+  drawn in a second pass from the same population stream. Male breast cancer (~1 % of C50) is
   the canonical `by_sex` consumer; the two forms MUST NOT be mixed on
   the same code.
 - **Out of scope**: name / address / phone raw data
@@ -109,7 +107,7 @@ from clinosim.modules.population import (
     LifeEvent,                          # dataclass (types.population)
     generate_population,                # (size, country, rng, base_year=2024, demo=None) -> PopulationRegistry
     generate_monthly_events,            # (registry, year, month, rng, country, demo=None,
-                                        #  master_seed=None, inpatient_departments=None) -> list[LifeEvent]
+                                        #  inpatient_departments=None) -> list[LifeEvent]
     generate_healthcare_calendar,       # (registry, year, country, rng) -> list[LifeEvent]
     BMI_OVERWEIGHT_THRESHOLD,           # float constants (_population_thresholds)
     BMI_OBESE_THRESHOLD,
@@ -142,10 +140,9 @@ below working age), `pediatric_anthropometry.load_anthropometric_reference`,
 `pediatric_anthropometry.pediatric_height_params` /
 `pediatric_bmi_params` / `pediatric_snapshot_profile` (the growth-chart accessors) and
 `encounter_anthropometry.parse_encounter_datetime(raw)`. The pregnancy
-outcome of a conception, `_pregnancy.resolve_pregnancy_outcome(mother_id,
-mother_age, year)`, is internal to the module: it is drawn from the
-`pregnancy_outcome_seed(mother_id, year)` sub-stream and called by the
-pregnancy lifecycle scheduler only.
+outcome of a conception, `_pregnancy.resolve_pregnancy_outcome(mother_age,
+rng)`, is internal to the module: it draws from the mother's calendar
+stream and is called by the pregnancy lifecycle scheduler only.
 
 Internal helpers (not re-exported) worth knowing about:
 `Household` + `PopulationRegistry` dataclasses in `engine.py`;
@@ -245,32 +242,25 @@ engine and will be reverted in a follow-up recalibration PR (B-3 phase 2).
   per-month RNG and `generate_healthcare_calendar` a per-year RNG
   (per-person for a newborn's rest-of-year calendar), all from
   `clinosim.seeding.derive_phase_rng`.
-- **Aging / mortality sub-seeds**: `aging.aging_sub_seed(person_id,
-  year, pass_name)` gives each aging pass, the community-death draw
-  (`"mortality"`) and the longitudinal step their own per-(person,
-  year) RNG, so skipping or adding a person does not shift anyone
-  else's draws.
-- **RNG-neutral additive derivations**: new per-person fields
-  (`rh_factor`, and any future biological attribute that follows the
-  same pattern) are computed from
-  `sha256(person_id + salt)` so master RNG is not consumed. This
-  keeps memoize snapshots byte-identical across additions of
-  RNG-neutral fields (Issue #795 pattern; contrast with attributes
-  that must remain RNG-sampled because they depend on age / sex).
-- **Per-patient sub-seeds** (defined in
-  [`clinosim/seeding.py`](../../seeding.py) alongside
-  `ENRICHER_SEED_OFFSETS`): `chronic_augment_sex_seed(patient_id, code)`
-  gates the `by_sex` opposite-sex augmentation so the master
-  chronic-prevalence RNG stream stays byte-identical to the
-  pre-augmentation path; `chronic_isolated_seed(patient_id, code)`
-  draws codes marked `rng_isolated: true` off the master stream;
-  `perinatal_delivery_seed(patient_id, year)` drives the pregnancy
-  lifecycle draws (conception, delivery-date jitter);
-  `chemotherapy_regimen_seed(patient_id, cancer_code)` picks a chemo
-  regimen from `chemo_regimens.yaml` and the cycle-1 start date;
-  newborn perinatal-condition sampling (P59.9 / P07.3 → P22.0 /
-  L22 / L20.9) and abortion-outcome sampling (O03.9 / O04.5) route
-  through sibling per-patient sub-seeds owned in
+- **Yearly aging**: `aging.advance_population(registry, year, locale,
+  window=None, *, rng)` spawns one child generator per person from the
+  year's life-event stream (by position in the registry, so adding a
+  newborn at the end moves no earlier person's child) and runs the
+  community-death draw, the aging passes and the longitudinal step from
+  it in that order. `aging.aging_sub_seed` remains only for the
+  birth-year death draw of a newborn registered mid-run
+  (`person_init`), which has no generator in scope.
+- **Stable id-derived fields**: the Rh factor is computed from
+  `sha256(person_id + salt)`; race, ethnicity, single-gene carrier
+  status and CKD below 60 are drawn once from the population stream and
+  stored on the person.
+- **Per-patient seed kept**: `chemotherapy_regimen_seed(patient_id,
+  cancer_code)` picks a chemo regimen from `chemo_regimens.yaml` and the
+  cycle-1 start date; the calendar and the activator both derive it, so
+  it is a function of the patient and the code. The pregnancy lifecycle
+  and its outcome draw from the person's calendar stream; newborn
+  perinatal-condition sampling (P59.9 / P07.3 → P22.0 / L22 / L20.9)
+  routes through per-patient seeds owned in
   [`clinosim/simulator/perinatal.py`](../../simulator/perinatal.py).
 - Monthly event and calendar generation consume their `rng` sequentially
   in a deterministic person / disease / order — YAML edits that add
@@ -310,14 +300,13 @@ engine and will be reverted in a follow-up recalibration PR (B-3 phase 2).
 - `clinosim.modules.allergy.engine`, `clinosim.modules.identity.assign`
   — allergy drift and newborn identity.
 - `clinosim.log` — `info` (the `perinatal.yearly_stage_counts` event of the calendar).
-- `clinosim.seeding` — per-patient sub-seeds (`perinatal_delivery_seed`,
-  `pregnancy_outcome_seed`); `clinosim.fired_counters` — the path
+- `clinosim.seeding` — `chemotherapy_regimen_seed`; `clinosim.fired_counters` — the path
   counters of the refactoring proof (observability only).
 - `clinosim.modules.pediatric.calendar` — `generate_pediatric_events`
   (imported inside `generate_healthcare_calendar`).
 - `clinosim.types.population` — `PersonRecord`,
   `HospitalizationSummary`, `LifeEvent`.
-- `hashlib.sha256` — RNG-neutral per-person derivations.
+- `hashlib.sha256` — per-person Rh-factor derivation.
 - `numpy` — `np.random.Generator`.
 - `clinosim.modules.allergy` — also `load_allergen_config`.
 - `clinosim.modules.encounter` — `screening_schedule` (lazy, in-function import).
@@ -376,7 +365,7 @@ clinosim/modules/population/
   vital_status.py                      in-hospital death recording + profile death-date sync + death counts
   newborn.py                           register_newborn — newborn PersonRecord from the delivery
   person_init.py                       newborn biology / identity / care-seeking + birth-year death draw
-  inheritance.py                       newborn blood type / Rh inheritance (RNG-neutral)
+  inheritance.py                       newborn blood type / Rh inheritance
   single_gene_inheritance.py           single-gene carrier status (initial cohort + newborn)
   condition_mutex.py                   mutually exclusive chronic-code rules; the E11.9-beside-a-complication emit resolver (Issue #3873)
   _chronic.py                          ChronicConditionSpec + marginal-preserving prevalence helpers
@@ -384,7 +373,7 @@ clinosim/modules/population/
   person_identity.py                   name / occupation / address / phone sampling (public names listed under Public API)
   _pregnancy.py                        pregnancy lifecycle scheduler + the pregnancy outcome (delivery or abortion) of a conception
   _chemo.py                            chemotherapy regimen pick + cycle events
-  _ckd_under60.py                      RNG-neutral CKD (N18) assignment under age 60
+  _ckd_under60.py                      CKD (N18) assignment under age 60
   pediatric_anthropometry.py           pediatric height / BMI reference lookup
   encounter_anthropometry.py           height / weight / BMI charted at one encounter
   _household_thresholds.py             household / address / phone / naming defaults

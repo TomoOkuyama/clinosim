@@ -42,7 +42,8 @@ def test_pregnancy_outcome_is_importable_without_the_simulator():
         "from clinosim.modules.population._pregnancy import resolve_pregnancy_outcome\n"
         "assert not any(m == 'clinosim.simulator' or m.startswith('clinosim.simulator.') for m in sys.modules), "
         "sorted(m for m in sys.modules if m.startswith('clinosim.simulator'))\n"
-        "assert resolve_pregnancy_outcome('P-1', 30, 2025)[0] in ('delivery', 'abortion')\n"
+        "import numpy as np\n"
+        "assert resolve_pregnancy_outcome(30, np.random.default_rng(1))[0] in ('delivery', 'abortion')\n"
     )
     assert result.returncode == 0, result.stderr
 

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import numpy as np
 import pytest
 
 from clinosim.codes import lookup
@@ -25,7 +26,7 @@ _ANTIPSYCHOTICS = {
 def test_prevalence_and_diagnosis_code(country: str) -> None:
     prev = load_demographics(country)["chronic_prevalence"]["F20"]
     bands = [float(v) for k, v in prev.items() if "-" in str(k)]
-    assert 0.003 <= max(bands) <= 0.012 and prev["rng_isolated"] is True
+    assert 0.003 <= max(bands) <= 0.012
     assert load_code_mapping("diagnosis", country)["F20"] == "F20.9"
     system = "icd-10-cm" if country == "US" else "icd-10"
     assert lookup(system, "F20.9", "en")
@@ -58,30 +59,11 @@ def test_most_patients_take_one_antipsychotic() -> None:
     assert 0.7 <= sum(counts) / len(counts) <= 0.95
 
 
-def test_adding_f20_leaves_other_conditions_unchanged() -> None:
-    """Prevalence draw and yearly onset event both use sub-RNGs, so the
-    rest of every resident's history is identical with or without F20."""
-    import numpy as np
-
-    from clinosim.modules.longitudinal import engine as long_engine
-    from clinosim.modules.population import aging
+def test_population_carries_f20_at_its_adult_prevalence() -> None:
+    """The population carries F20 at about its configured adult prevalence."""
     from clinosim.modules.population import engine as pop
 
-    def histories(drop_f20: bool) -> dict[str, list[str]]:
-        demo = load_demographics("US")
-        specs = long_engine.load_attribute_specs()
-        if drop_f20:
-            demo = {**demo, "chronic_prevalence": {k: v for k, v in demo["chronic_prevalence"].items() if k != "F20"}}
-            specs = {k: v for k, v in specs.items() if k != "f20_onset"}
-        orig_demo, orig_specs = pop._load_demographics, long_engine.load_attribute_specs
-        pop._load_demographics = lambda _c: demo
-        long_engine.load_attribute_specs = lambda: specs
-        try:
-            registry = pop.generate_population(800, "US", np.random.default_rng(342))
-            for year in (2025, 2026, 2027):
-                aging.advance_population(registry, year, "US")
-        finally:
-            pop._load_demographics, long_engine.load_attribute_specs = orig_demo, orig_specs
-        return {p.person_id: sorted(c for c in p.chronic_conditions if c != "F20") for p in registry.persons.values()}
-
-    assert histories(drop_f20=False) == histories(drop_f20=True)
+    registry = pop.generate_population(4000, "US", np.random.default_rng(342))
+    adults = [p for p in registry.persons.values() if p.age >= 18]
+    rate = sum("F20" in p.chronic_conditions for p in adults) / len(adults)
+    assert 0.0015 <= rate <= 0.02, rate

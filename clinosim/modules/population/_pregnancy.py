@@ -1,24 +1,23 @@
 """Pregnancy / perinatal lifecycle scheduler.
 
-Extracted verbatim from ``clinosim/modules/population/engine.py`` as
-step C3d of the full-review Phase C engine split (CRITICAL C3).
-Behavior is byte-identical — ``engine.py`` re-exports these names so
-every call site stays intact.
+Extracted from ``clinosim/modules/population/engine.py`` as step C3d of the
+full-review Phase C engine split (CRITICAL C3); ``engine.py`` re-exports these
+names.
 
-RNG consumption is composed of ``perinatal_delivery_seed(person_id, year)``
-sub-seeds; the caller's prng is NOT touched (byte-neutrality contract).
+Every draw comes from the person's own calendar stream (the ``prng`` that
+``generate_healthcare_calendar`` spawns per person).
 """
 
 from __future__ import annotations
 
 from datetime import date, timedelta
 
-from clinosim import determinism
+import numpy as np
+
 from clinosim.age_bands import lookup_age_band
 from clinosim.countries import country_slot
 from clinosim.fired_counters import count
 from clinosim.locale.loader import load_perinatal_config
-from clinosim.seeding import perinatal_delivery_seed, pregnancy_outcome_seed
 from clinosim.types.population import LifeEvent, PersonRecord, TemporalStatePeriod
 
 _PREGNANCY_ELIGIBLE_MIN_AGE = 15
@@ -49,7 +48,7 @@ def _lookup_age_band(table: dict, age: int) -> float:
     return float(lookup_age_band(table, age, 0.0, skip_malformed=True))
 
 
-def resolve_pregnancy_outcome(mother_id: str, mother_age: int, year: int) -> tuple[str, str]:
+def resolve_pregnancy_outcome(mother_age: int, rng: np.random.Generator) -> tuple[str, str]:
     """Decide whether a pregnancy conceived this year ends in
     ``"delivery"`` or ``"abortion"``. Returns ``(outcome, discharge_dx)``:
 
@@ -57,8 +56,9 @@ def resolve_pregnancy_outcome(mother_id: str, mother_age: int, year: int) -> tup
       * ``("abortion", "O03.9")`` — spontaneous abortion outcome.
       * ``("abortion", "O04.5")`` — induced abortion outcome.
 
-    Consumes ONE per-(mother, year) sub-RNG (deterministic + isolated
-    from the calendar / newborn RNGs). Consumers use the return to
+    Draws from ``rng`` (the mother's calendar stream): one draw for the
+    outcome, a second for induced vs spontaneous on the abortion branch.
+    Consumers use the return to
     dispatch to ``simulate_delivery_encounter`` vs
     ``simulate_abortion_encounter``.
     """
@@ -68,7 +68,6 @@ def resolve_pregnancy_outcome(mother_id: str, mother_age: int, year: int) -> tup
     if p_abort <= 0.0:
         count("pregnancy.outcome.delivery")
         return ("delivery", "Z37.0")
-    rng = determinism.default_rng(pregnancy_outcome_seed(mother_id, year))
     if float(rng.random()) >= p_abort:
         count("pregnancy.outcome.delivery")
         return ("delivery", "Z37.0")
@@ -79,7 +78,9 @@ def resolve_pregnancy_outcome(mother_id: str, mother_age: int, year: int) -> tup
     return ("abortion", "O04.5" if induced else "O03.9")
 
 
-def _pregnancy_lifecycle_events(person: PersonRecord, year: int, country: str) -> list[LifeEvent]:
+def _pregnancy_lifecycle_events(
+    person: PersonRecord, year: int, country: str, rng: np.random.Generator
+) -> list[LifeEvent]:
     """Full pregnancy lifecycle scheduler (META #957 Incr 1).
 
     Replaces the pre-Incr-1 ``_perinatal_delivery_events`` "Z34 chronic
@@ -99,15 +100,13 @@ def _pregnancy_lifecycle_events(person: PersonRecord, year: int, country: str) -
         ``prenatal_visit`` AMB events at gestational weeks configured in
         ``lifecycle.prenatal_visit_gestational_weeks`` (default: 12/24/36).
       * Abortion path: on conception, ``resolve_pregnancy_outcome``
-        rolls a per-(mother, year) sub-RNG; if it hits, we emit a single
+        rolls the outcome; if it hits, we emit a single
         ``abortion`` event at ~10 gestational weeks and close the period
         with ``outcome="aborted"``. Same discharge diagnosis (O03.9 /
         O04.5) as the pre-Incr-1 flow.
 
-    RNG-neutrality contract: consumes ZERO calls on the caller's
-    ``prng``. Every draw uses ``perinatal_delivery_seed(person_id, year)``
-    (sibling of ``chemotherapy_regimen_seed``). Non-obstetric patients'
-    calendars are byte-identical whether this scheduler runs or not.
+    Every draw comes from ``rng``, the person's own calendar stream. Women
+    who are not eligible, and women already pregnant, draw nothing here.
 
     Cross-year state: pregnancy periods carry across sim years via
     ``person.state_periods``. A conception in year N with EDD in year
@@ -139,8 +138,6 @@ def _pregnancy_lifecycle_events(person: PersonRecord, year: int, country: str) -
     jit = lc.get("delivery_jitter_days") or [-7, 7]
     jit_lo, jit_hi = int(jit[0]), int(jit[1])
 
-    rng = determinism.default_rng(perinatal_delivery_seed(person.person_id, year))
-
     active = person.get_active_state("pregnancy")
     if active is not None:
         _perinatal_stage_incr("carried_active_period")
@@ -158,7 +155,7 @@ def _pregnancy_lifecycle_events(person: PersonRecord, year: int, country: str) -
         lmp = date(year, 1, 1) + timedelta(days=lmp_offset)
         edd = lmp + timedelta(days=gestation_days)
 
-        outcome, discharge_dx = resolve_pregnancy_outcome(person.person_id, person.age, year)
+        outcome, discharge_dx = resolve_pregnancy_outcome(person.age, rng)
         _perinatal_stage_incr(f"outcome_{outcome}")
         if outcome == "abortion":
             ab_offset_days = 70 + int(rng.integers(-14, 15))

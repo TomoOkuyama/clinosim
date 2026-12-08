@@ -1,13 +1,12 @@
 """Demographics-sampling cluster.
 
-Extracted verbatim from ``clinosim/modules/population/engine.py`` as
-step C3b of the full-review Phase C engine split (CRITICAL C3).
-Behavior is byte-identical — ``engine.py`` re-exports these names so
-every call site stays intact.
+Extracted from ``clinosim/modules/population/engine.py`` as step C3b of the
+full-review Phase C engine split (CRITICAL C3); ``engine.py`` re-exports these
+names.
 
-Several helpers derive person-level attributes from a stable sha256(id)
-hash (not the master RNG); the RNG-consuming helpers thread an
-``np.random.Generator`` through without reading any shared state.
+The sampling helpers thread an ``np.random.Generator`` through without reading
+any shared state. The Rh factor is derived from a stable sha256 of the person
+id.
 """
 
 from __future__ import annotations
@@ -18,7 +17,6 @@ from typing import TYPE_CHECKING
 import numpy as np
 
 from clinosim.age_bands import lookup_age_band, parse_closed_age_band
-from clinosim.determinism import sha_quantile
 from clinosim.locale.loader import load_population_genetics
 from clinosim.modules._shared import normalize_probabilities
 from clinosim.modules.population._household_thresholds import (
@@ -138,20 +136,18 @@ def _care_seeking_threshold_mean(demo: dict, age: int) -> float:
     return float(cs.get("threshold_mean", CARE_SEEKING_THRESHOLD_MEAN_DEFAULT))
 
 
-def _derive_race(person_id: str, demo: dict) -> str:
-    """Return the OMB race category for a person, derived from a stable
-    hash of ``person_id`` + the locale ``race_distribution``. SHA-based
-    (not RNG) so this field can be added post-facto without shifting
-    any downstream RNG cursor — memoize / F4 byte-identical guarantee
-    preserved. Returns ``""`` when the locale has no race_distribution
-    (e.g. JP), which matches the pre-#1581 activator fallback.
+def _sample_race(demo: dict, rng: np.random.Generator) -> str:
+    """Draw the OMB race category for a person from the locale
+    ``race_distribution`` (the value is stored on the person record, so
+    later years read it). Returns ``""`` without drawing when the locale has
+    no race_distribution (e.g. JP).
     """
     dist = (demo or {}).get("race_distribution") or {}
     if not dist:
         return ""
     keys = list(dist.keys())
     weights = normalize_probabilities([float(dist[k]) for k in keys], fallback="raise")
-    quantile = sha_quantile(f"{person_id}|race|v1", byte_count=4)
+    quantile = float(rng.random())
     acc = 0.0
     for key, weight in zip(keys, weights, strict=False):
         acc += float(weight)
@@ -160,17 +156,17 @@ def _derive_race(person_id: str, demo: dict) -> str:
     return keys[-1]
 
 
-def _derive_ethnicity(person_id: str, demo: dict) -> str:
-    """Return the hispanic / not_hispanic ethnicity category, same
-    determinism contract as :func:`_derive_race`. Returns ``""`` when
-    the locale has no ethnicity_distribution.
+def _sample_ethnicity(demo: dict, rng: np.random.Generator) -> str:
+    """Draw the hispanic / not_hispanic ethnicity category, as
+    :func:`_sample_race` does. Returns ``""`` without drawing when the locale
+    has no ethnicity_distribution.
     """
     dist = (demo or {}).get("ethnicity_distribution") or {}
     if not dist:
         return ""
     keys = list(dist.keys())
     weights = normalize_probabilities([float(dist[k]) for k in keys], fallback="raise")
-    quantile = sha_quantile(f"{person_id}|ethnicity|v1", byte_count=4)
+    quantile = float(rng.random())
     acc = 0.0
     for key, weight in zip(keys, weights, strict=False):
         acc += float(weight)
@@ -182,8 +178,7 @@ def _derive_ethnicity(person_id: str, demo: dict) -> str:
 def _derive_rh_factor(person_id: str, country: str) -> str:
     """Return "+" (RhD positive) or "-" (negative), derived from a stable
     hash of ``person_id`` so the choice is deterministic per person AND
-    does not consume the master RNG (memoize / F4 byte-identical guarantee
-    preserved when this field was added post-facto).
+    is stable for the person across runs.
 
     The Rh-positive fraction is the country's
     (``locale/<cc>/population_genetics.yaml``: JP 99.5%, US 85%; Issue

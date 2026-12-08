@@ -36,7 +36,7 @@ def test_cancer_patients_gain_stage_history_across_5y():
     re-evaluation after event fire)."""
     registry = generate_population(size=200, country="US", rng=np.random.default_rng(42), base_year=2024)
     for year in (2025, 2026, 2027, 2028):
-        advance_population(registry, year=year, locale="US")
+        advance_population(registry, year=year, locale="US", rng=np.random.default_rng(year))
     found_counts = {b: 0 for b in CANCER_ICD_BASES}
     for person in registry.persons.values():
         if not person.longitudinal_history:
@@ -55,7 +55,7 @@ def test_non_cancer_patients_never_gain_cancer_stage_keys():
     icd_base keys in chronic_stages (clinical_scope gate)."""
     registry = generate_population(size=200, country="US", rng=np.random.default_rng(42), base_year=2024)
     for year in (2025, 2026, 2027, 2028):
-        advance_population(registry, year=year, locale="US")
+        advance_population(registry, year=year, locale="US", rng=np.random.default_rng(year))
     for person in registry.persons.values():
         if any(c.startswith(tuple(CANCER_ICD_BASES)) for c in person.chronic_conditions):
             continue
@@ -70,7 +70,7 @@ def test_cancer_stage_icd_base_isolation():
     in chronic_stages, not any other cancer's icd_base."""
     registry = generate_population(size=200, country="US", rng=np.random.default_rng(42), base_year=2024)
     for year in (2025, 2026, 2027, 2028):
-        advance_population(registry, year=year, locale="US")
+        advance_population(registry, year=year, locale="US", rng=np.random.default_rng(year))
     checked = 0
     for person in registry.persons.values():
         c_prefixes = {b for b in CANCER_ICD_BASES if any(c.startswith(b) for c in person.chronic_conditions)}
@@ -90,7 +90,7 @@ def test_cancer_stage_terminal_is_absorbing_across_years():
     there for every subsequent snapshot."""
     registry = generate_population(size=200, country="US", rng=np.random.default_rng(42), base_year=2024)
     for year in (2025, 2026, 2027, 2028):
-        advance_population(registry, year=year, locale="US")
+        advance_population(registry, year=year, locale="US", rng=np.random.default_rng(year))
     for person in registry.persons.values():
         c_prefixes = {b for b in CANCER_ICD_BASES if any(c.startswith(b) for c in person.chronic_conditions)}
         for b in c_prefixes:

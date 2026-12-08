@@ -344,8 +344,7 @@ The simulation engine (population, physiology, disease, order timing, etc.) is f
 > module_offset, key)` with the per-enricher offsets in
 > `ENRICHER_SEED_OFFSETS`, `derive_phase_rng(master_seed, PHASE_*, key)` for
 > the simulator phases (life events, inpatient, readmission, outpatient
-> calendar, ED), and salted per-entity seeds (e.g. `perinatal_delivery_seed`,
-> `individual_lab_seed`; these per-feature seeds are being removed under AD-74) — all derived via `hashlib` (never `hash()`);
+> calendar, ED), and salted per-entity seeds (e.g. `individual_lab_seed`; these per-feature seeds are being removed under AD-74) — all derived via `hashlib` (never `hash()`);
 > `derive_phase_rng` returns a `clinosim.determinism` RNG proxy. The LLM cache is `PromptCache` in
 > `clinosim/modules/llm_service/cache.py` (see architecture-notes §8). The
 > sketches below are the original design.

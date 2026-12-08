@@ -19,8 +19,6 @@ base_rate_by_age_band:
   - {age_lo: 60, age_hi: 99, rate: 0.000000}
 rate_modifiers: []
 one_shot: true
-# Own sub-RNG: adding this event leaves every other onset draw unchanged.
-rng_isolated: true
 narrative_label: f20_onset
 source: >
   Issue #2140. McGrath J et al. Schizophrenia: a concise overview of

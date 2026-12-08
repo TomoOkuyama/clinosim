@@ -253,10 +253,7 @@ if the demographics distribution would otherwise sample "current" /
 "social" — a 10-year-old marked as an occasional drinker is
 clinically implausible and consumer-visible.
 
-The RNG draw is still consumed (result is discarded after the
-override) so the F4 memoize test (`test_engine_memoize.py::
-test_memoize_hit_bit_identical`) stays byte-identical across
-cold vs cache-hit runs — the sub-RNG cursor is unshifted.
+Nothing is drawn for minors: they are never smokers or drinkers.
 
 Value 20 aligns with the JP MHLW legal drinking + smoking age
 and matches the `occupation` gate used elsewhere in the population

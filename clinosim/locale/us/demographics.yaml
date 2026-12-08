@@ -193,17 +193,14 @@ chronic_prevalence:
     "40-59": 0.04
     "60-99": 0.03
   F11.20:   # Opioid use disorder — NSDUH 2022 2.2% of age 12+; recorded diagnosis ~1% of adults (Issue #2146). US only.
-    rng_isolated: true  # sub-RNG draw: adding F11.20 leaves other residents' conditions unchanged
     "18-39": 0.012
     "40-59": 0.010
     "60-99": 0.004
   F20:      # Schizophrenia — NIMH 0.25-0.64% (schizophrenia + related psychotic disorders); Issue #2140
-    rng_isolated: true  # sub-RNG draw: adding F20 leaves other residents' conditions unchanged
     "18-39": 0.005
     "40-59": 0.006
     "60-99": 0.004
   F31:      # Bipolar disorder — NIMH 12-mo 2.8%; ~1% with a recorded diagnosis (Issue #2142)
-    rng_isolated: true  # sub-RNG draw: adding F31 leaves other residents' conditions unchanged
     "18-39": 0.012
     "40-59": 0.010
     "60-99": 0.005
@@ -317,14 +314,11 @@ disease_incidence:
     # osteoarthritis (M17); rates per 100k M17 patients / yr. ~790k US TKAs
     # a year (~2.4 per 1,000 population; HCUP SB #277 lists osteoarthritis
     # among the top principal diagnoses), ~60% female, peaking at 65-74.
-    # rng_isolated: drawn from its own stream so adding it leaves every
-    # other event in the cohort unchanged.
     age_rates: {50: 2500, 65: 3500, 75: 2700, 85: 850}
     sex_ratio_female: 1.4
     event_type: elective_admission
     prerequisite_condition: M17
     always_hospitalize: true
-    rng_isolated: true
   alcohol_withdrawal:
     # Issue #2066: alcohol withdrawal admissions among patients with alcohol
     # dependence (F10.20, ~15% of adults in the cohort); rates per 100k
@@ -337,7 +331,6 @@ disease_incidence:
     event_type: acute_disease_onset
     prerequisite_condition: F10.20
     always_hospitalize: true
-    rng_isolated: true
   psychosis_inpatient:
     # Issue #2148: acute psychotic / manic episode admitted to a psychiatric
     # unit among patients with schizophrenia or bipolar disorder. Only
@@ -350,7 +343,6 @@ disease_incidence:
     prerequisite_condition: [F20, F31]
     requires_inpatient_ward: psychiatry
     always_hospitalize: true
-    rng_isolated: true
   depression_inpatient:
     # Issue #2132: severe depressive episode admitted to a psychiatric unit,
     # among patients with depression (F32 / F33, ~10% of the cohort). Only
@@ -363,7 +355,6 @@ disease_incidence:
     prerequisite_condition: [F32, F33]
     requires_inpatient_ward: psychiatry
     always_hospitalize: true
-    rng_isolated: true
   hip_fracture:
     age_rates: {0: 2, 45: 5, 55: 20, 65: 70, 75: 250, 85: 600}
     sex_ratio_female: 2.5

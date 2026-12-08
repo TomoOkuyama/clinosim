@@ -1056,10 +1056,9 @@ class TemporalStatePeriod:
 **Generator contract (state_type ごと):**
 - 1 つの owner モジュールが state の `state_periods` に書く。妊娠 =
   `modules/population/_pregnancy.py::_pregnancy_lifecycle_events` (C3d 分割後 `population/engine.py` façade から re-export)。
-- Draw は state-scoped deterministic sub-RNG を使う (妊娠は現在
-  `perinatal_delivery_seed(person_id, year)`; がんは
-  `chemotherapy_regimen_seed(person_id, cancer_code)`; 将来の state
-  は独自 seed)。
+- Draw はスコープにある stream から引く (妊娠は人ごとのカレンダー
+  stream から引く; がんは `chemotherapy_regimen_seed(person_id,
+  cancer_code)` で、activator も同じ値を導く)。
 - Owner が遷移条件で period を open し、終了条件で close、close 時に
   `outcome` と `end_date` を書き、`person.state_periods` に append。
 
@@ -1104,8 +1103,8 @@ match)。
   / transition) を共有 reducer が適用して auditability を確保、は
   Incr 2+。
 - **汎用 `state_rng` helper** — Incr 1 は各 state が既にそのドメイン
-  で確立された sub-RNG naming を再利用 (妊娠 =
-  `perinatal_delivery_seed`)。共通の
+  でスコープにある stream を使う (妊娠 = 人ごとのカレンダー
+  stream)。共通の
   `state_rng(pid, state_type, period_seq)` helper は Incr 3。
 - **がん active-treatment 移行** — chemo cycle scheduler は本パターン
   の自然な次候補; Incr 1.5。

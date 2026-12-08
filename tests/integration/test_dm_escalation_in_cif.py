@@ -38,7 +38,7 @@ def test_dm_patients_may_escalate_to_sglt2i_across_5y() -> None:
     escalated) rather than sitting at one."""
     registry = generate_population(size=600, country="US", rng=np.random.default_rng(1), base_year=2024)
     for year in (2025, 2026, 2027, 2028):
-        advance_population(registry, year=year, locale="US")
+        advance_population(registry, year=year, locale="US", rng=np.random.default_rng(year))
 
     dm_adults_with_sglt2i = 0
     dm_adults = 0
@@ -65,7 +65,7 @@ def test_non_dm_patients_never_gain_dm_escalation_drugs() -> None:
     them for non-DM persons."""
     registry = generate_population(size=200, country="US", rng=np.random.default_rng(42), base_year=2024)
     for year in (2025, 2026, 2027, 2028):
-        advance_population(registry, year=year, locale="US")
+        advance_population(registry, year=year, locale="US", rng=np.random.default_rng(year))
 
     forbidden = {"Empagliflozin", "Dapagliflozin", "Insulin glargine"}
     for person in registry.persons.values():
@@ -86,7 +86,7 @@ def test_dm_escalation_fires_at_most_once_per_person() -> None:
     snapshot's med_additions."""
     registry = generate_population(size=200, country="US", rng=np.random.default_rng(42), base_year=2024)
     for year in (2025, 2026, 2027, 2028):
-        advance_population(registry, year=year, locale="US")
+        advance_population(registry, year=year, locale="US", rng=np.random.default_rng(year))
 
     for person in registry.persons.values():
         if not person.longitudinal_history:

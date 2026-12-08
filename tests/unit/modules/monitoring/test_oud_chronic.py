@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import numpy as np
 import pytest
 
 from clinosim.codes import lookup
@@ -20,7 +21,7 @@ _MOUD = {"buprenorphine/naloxone": "352364", "methadone": "6813", "naltrexone": 
 def test_us_prevalence_only() -> None:
     prev = load_demographics("US")["chronic_prevalence"]["F11.20"]
     bands = [float(v) for k, v in prev.items() if "-" in str(k)]
-    assert 0.003 <= max(bands) <= 0.02 and prev["rng_isolated"] is True
+    assert 0.003 <= max(bands) <= 0.02
     assert "F11.20" not in load_demographics("JP")["chronic_prevalence"]
     assert lookup("icd-10-cm", "F11.20", "en") == "Opioid dependence, uncomplicated"
 
@@ -57,32 +58,14 @@ def test_urine_drug_screen_for_agonist_therapy() -> None:
         assert any(m["lab"] == "Urine_drug_screen" for m in mapping[drug]["monitoring"])
 
 
-def test_adding_f11_leaves_other_conditions_unchanged() -> None:
-    import numpy as np
-
-    from clinosim.modules.population import aging
+def test_population_carries_f11_20_at_its_adult_prevalence() -> None:
+    """The population carries F11.20 at about its configured adult prevalence."""
     from clinosim.modules.population import engine as pop
 
-    def histories(drop: bool) -> dict[str, list[str]]:
-        demo = load_demographics("US")
-        if drop:
-            demo = {
-                **demo,
-                "chronic_prevalence": {k: v for k, v in demo["chronic_prevalence"].items() if k != "F11.20"},
-            }
-        original = pop._load_demographics
-        pop._load_demographics = lambda _c: demo
-        try:
-            registry = pop.generate_population(800, "US", np.random.default_rng(342))
-            for year in (2025, 2026):
-                aging.advance_population(registry, year, "US")
-        finally:
-            pop._load_demographics = original
-        return {
-            p.person_id: sorted(c for c in p.chronic_conditions if c != "F11.20") for p in registry.persons.values()
-        }
-
-    assert histories(drop=False) == histories(drop=True)
+    registry = pop.generate_population(4000, "US", np.random.default_rng(342))
+    adults = [p for p in registry.persons.values() if p.age >= 18]
+    rate = sum("F11.20" in p.chronic_conditions for p in adults) / len(adults)
+    assert 0.003 <= rate <= 0.03, rate
 
 
 def test_monitoring_injects_the_qualitative_drug_screen() -> None:

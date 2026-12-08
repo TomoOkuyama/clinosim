@@ -28,8 +28,8 @@ from clinosim.modules.longitudinal import (
 
 ## 決定性
 
-- 毎年 1 本の `np.random.Generator` を caller が渡す (`advance_population` / `generate_population`)。属性は `depends_on` の topological order で逐次 draw。`rng_isolated: true` の event yaml は共有 stream を消費せず `seeding.longitudinal_event_seed(person_id, year, event_name)` の専用 generator を使う。新規 ICD 獲得時の base 常用薬追加は patient 単位の `chronic_medication_seed` を使い、その年の本人の `country` と年齢で選ぶ (Issue #3253: `locale_exclude` と薬剤の年齢帯が効くので、JP の新規うつ病に fluoxetine は付かない)。
-- `population.aging.aging_sub_seed(person_id, year, "longitudinal")` が年次 generator を seed、`aging_sub_seed(person_id, base_year, "longitudinal:init")` が Layer-1 init を seed。
+- 毎年 1 本の `np.random.Generator` を caller が渡す (`advance_population` / `generate_population`)。属性は `depends_on` の topological order で逐次 draw。event yaml はすべて同じ generator から引く。新規 ICD 獲得時の base 常用薬追加は patient 単位の `chronic_medication_seed` を使い、その年の本人の `country` と年齢で選ぶ (Issue #3253: `locale_exclude` と薬剤の年齢帯が効くので、JP の新規うつ病に fluoxetine は付かない)。
+- `population.aging.advance_population` は `advance_one_year` に、その年の life-event generator から人ごとに spawn した子 (registry 内の位置で決まる) を渡す。Layer-1 の `initial_snapshot` は集団の generator から引く。
 - `state_at(person, when)` は純関数 (RNG なし、`longitudinal_history` を走査して該当年を返し、無ければ `IndexError`)。
 - `advance_one_year` は空 history / duplicate year / backward year で `ValueError`。前方への年 gap は許容。
 
@@ -38,7 +38,7 @@ from clinosim.modules.longitudinal import (
 - `clinosim.modules.longitudinal.patterns` — pattern registry。
 - `clinosim.modules.longitudinal.loader` — yaml → `AttributeSpec`。
 - `clinosim.types.population.PersonRecord` — mutation target、`clinosim.types.longitudinal` — `YearSnapshot`、`clinosim.types.patient` — `ChronicCondition`, `HomeMedication`。
-- `clinosim.seeding` — `longitudinal_event_seed` (分離 event stream)、`clinosim.determinism` — `default_rng`。
+- `clinosim.seeding` — `longitudinal_stage_seed` (実行中に加わった code の最初のステージ、`seed_missing_stages`)、`clinosim.determinism` — `default_rng`。
 - `clinosim.modules.patient.activator` — `derive_home_medications` (lazy import。新規 ICD 獲得時の base 常用薬)。
 - `clinosim.modules.drug_safety` — `discharge_reconciliation_rules`, `check_candidate_against_active` (lazy import。既に服用中の class と重複する新規薬は追加しない)。
 - `clinosim.modules.population.condition_mutex` — `apply_depression_mutex` (lazy import。F33 onset で F32 を除去)。
@@ -82,7 +82,7 @@ clinosim/modules/longitudinal/
 
 ## Enricher 配線
 
-年次 engine (`engine.py`) は enricher ではなく、[`clinosim/seeding.py`](../../seeding.py) の `ENRICHER_SEED_OFFSETS` にも entry を持たない。population 生成と aging の中で実行され (caller 統合を参照)、`aging_sub_seed` と `longitudinal_event_seed` で seed される。`stage_refresh.py` は [`clinosim/simulator/enrichers.py`](../../simulator/enrichers.py) に `name="stage_refresh"`、`stage=POST_RECORDS`、`order=900` で登録される (読み取る検査が確定するよう他の全 POST_RECORDS enricher の後。常時 on、乱数を引かない)。
+年次 engine (`engine.py`) は enricher ではなく、[`clinosim/seeding.py`](../../seeding.py) の `ENRICHER_SEED_OFFSETS` にも entry を持たない。population 生成と aging の中で実行され (caller 統合を参照)、caller が渡す generator から引く。`stage_refresh.py` は [`clinosim/simulator/enrichers.py`](../../simulator/enrichers.py) に `name="stage_refresh"`、`stage=POST_RECORDS`、`order=900` で登録される (読み取る検査が確定するよう他の全 POST_RECORDS enricher の後。常時 on、乱数を引かない)。
 
 ## caller 統合
 

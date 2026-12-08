@@ -13,7 +13,6 @@ import pytest
 
 from clinosim.modules.longitudinal.engine import advance_one_year, initial_snapshot
 from clinosim.modules.longitudinal.loader import load_attribute_specs
-from clinosim.modules.population.aging import aging_sub_seed
 from clinosim.types.population import PersonRecord
 
 
@@ -37,12 +36,12 @@ def test_bmi_drift_stays_in_physiologic_range_over_50_years():
         chronic_conditions=[],
         bmi=22.0,
     )
-    rng = np.random.default_rng(aging_sub_seed(person.person_id, 2024, "longitudinal:init"))
+    rng = np.random.default_rng(2024)
     initial_snapshot(person, year=2024, init_rng=rng, country="US")
     # Seed Layer-1 continuity same way as population/engine.py would
     person.longitudinal_history[-1].continuous["bmi"] = float(person.bmi)
+    step_rng = np.random.default_rng(2025)
     for yr in range(2025, 2075):
-        step_rng = np.random.default_rng(aging_sub_seed(person.person_id, yr, "longitudinal"))
         advance_one_year(person, year=yr, year_rng=step_rng, country="US")
     bmi_series = [snap.continuous.get("bmi") for snap in person.longitudinal_history]
     for i, bmi in enumerate(bmi_series):

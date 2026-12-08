@@ -18,8 +18,6 @@ base_rate_by_age_band:
   - {age_lo: 60, age_hi: 99, rate: 0.000000}
 rate_modifiers: []
 one_shot: true
-# Own sub-RNG: adding this event leaves every other onset draw unchanged.
-rng_isolated: true
 narrative_label: f31_onset
 source: >
   Issue #2142. Kroon JS et al. Incidence rates and risk factors of

@@ -38,6 +38,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import inspect
 import json
 import re
 import sys
@@ -45,6 +46,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any
 
+import numpy as np
 import yaml
 
 _HERE = Path(__file__).resolve().parent
@@ -350,7 +352,10 @@ def _pregnancy_outcome_file(scenario: dict[str, Any], out: Path) -> None:
         for age in scenario["mother_ages"]:
             for i in range(int(scenario["count"])):
                 mother_id = f"CORPUS-PREGNANCY-{year}-{age}-{i + 1:04d}"
-                outcome, discharge_dx = resolve_pregnancy_outcome(mother_id, age, year)
+                if "mother_id" in inspect.signature(resolve_pregnancy_outcome).parameters:
+                    outcome, discharge_dx = resolve_pregnancy_outcome(mother_id, age, year)
+                else:  # a commit whose outcome draws from the caller's generator
+                    outcome, discharge_dx = resolve_pregnancy_outcome(age, np.random.default_rng(len(rows)))
                 rows.append({"mother_id": mother_id, "age": age, "year": year, "outcome": outcome, "dx": discharge_dx})
     out.mkdir(parents=True, exist_ok=True)
     (out / "outcomes.json").write_text(json.dumps(rows, indent=1) + "\n", encoding="utf-8")
