@@ -183,6 +183,15 @@ def route_class(route: str) -> str:
     return _route_class_index().get((route or "").strip().casefold(), "")
 
 
+@cache
+def _refined_route_index() -> dict[str, str]:
+    index: dict[str, str] = {}
+    for refined, routes in (raw_drug_catalog().get("refined_route_classes") or {}).items():
+        for route in routes or []:
+            index[str(route).strip().casefold()] = str(refined)
+    return index
+
+
 def class_routes() -> dict[str, tuple[str, ...]]:
     """Order routes of each route class (``route_classes`` in drugs.yaml), as written there."""
     return {
@@ -195,14 +204,22 @@ def jp_drug_code(drug_ref: str, route: str = "") -> str | None:
     """JP YJ product code of a drug (catalog id, English name or alias) given by
     ``route``; ``None`` when the drug has no listed product for that route
     class. With no route class, a drug listed for exactly one route class
-    returns that code (Issue #2347)."""
+    returns that code (Issue #2347). A drug with a product of a refined route
+    class (``refined_route_classes``: ``subcutaneous``) is coded with it for
+    those routes, and with its class product for the others (Issue #4671)."""
     rec = find_drug(drug_ref)
     if rec is None or not rec.yj_by_route:
         return None
     rc = route_class(route)
     if rc:
-        return rec.yj_by_route.get(rc)
-    return next(iter(rec.yj_by_route.values())) if len(rec.yj_by_route) == 1 else None
+        refined = _refined_route_index().get(route.strip().casefold(), "")
+        return rec.yj_by_route.get(refined) or rec.yj_by_route.get(rc)
+    # No route class (empty or unknown route): the only product, or, for a drug
+    # whose products are all injections (``injection`` and its refined
+    # classes), the first, the most used one (Issue #4671: heparin stays coded
+    # as it was, not nocoded).
+    injection_only = set(rec.yj_by_route) <= {"injection", *_refined_route_index().values()}
+    return next(iter(rec.yj_by_route.values())) if len(rec.yj_by_route) == 1 or injection_only else None
 
 
 def drug_display(ref: str, lang: str) -> str | None:
