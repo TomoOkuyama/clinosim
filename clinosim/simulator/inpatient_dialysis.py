@@ -7,11 +7,15 @@ weekday pattern (``dialysis_visits.session_days``) a hemodialysis session is
 placed as an inpatient Procedure through the builder of the acute-kidney-injury
 path (``renal_replacement.procedure_type``, ``build_dialysis_session_procedure``),
 at its session hour, performed by the stay's attending. The admission day holds a
-session only when the outpatient session of that day (10:00, up to the longest
-session) would have been replaced by the stay. A day on which the stay already
-places an acute session gets no second one. The discharge day is not a loop day:
-its session is left to the outpatient visit, which the stay does not cover after
-the patient has gone home. No random draw.
+session only when the outpatient session of that day (its own start minute, up
+to the longest session) would have been replaced by the stay. A day on which the
+stay already places an acute session gets no second one. The discharge day is not
+a loop day: its date is known once the discharge hour is drawn, so
+``discharge_day_session`` decides it there (Issue #4662): when the stay is still
+admitted at the outpatient session's start the session is replaced, and an
+inpatient session ending before the discharge is placed in the morning; a patient
+discharged before that start attends the outpatient session. Every schedule day
+of the span therefore has exactly one session. No random draw.
 
 After each session the supplemental dose some labels state is charted
 (``order.post_dialysis_dose``, Issue #4657); the staff draw has its own seed
@@ -33,8 +37,7 @@ from clinosim.modules.renal.renal_antibiotic_dose import on_maintenance_dialysis
 from clinosim.modules.renal.renal_replacement import renal_replacement_rules
 from clinosim.modules.staff.engine import FALLBACK_NURSE_ID, StaffRoster, assign_staff
 from clinosim.seeding import post_dialysis_mar_seed
-from clinosim.simulator._scheduling_thresholds import OUTPATIENT_CALENDAR_VISIT_HOUR
-from clinosim.simulator.dialysis_visits import DIALYSIS_PROTOCOL, session_days
+from clinosim.simulator.dialysis_visits import DIALYSIS_PROTOCOL, outpatient_session_start, session_days
 from clinosim.simulator.vasoactive_support import hospital_day_start
 from clinosim.types.encounter import MedicationAdministration, Order
 from clinosim.types.procedure import ProcedureRecord
@@ -45,14 +48,12 @@ def _session_dates(person_id: str, year: int) -> frozenset[date]:
     return frozenset(session_days(person_id, year))
 
 
-def _outpatient_session_replaced(admission_time: datetime, country: str) -> bool:
+def _outpatient_session_replaced(admission_time: datetime, country: str, person_id: str, master_seed: int) -> bool:
     """Whether the stay surely covers the outpatient session of its admission
-    day (it starts at ``OUTPATIENT_CALENDAR_VISIT_HOUR``; the stay covers it
-    when admitted before the longest session's end)."""
+    day (it starts at the event's own minute, ``outpatient_session_start``; the
+    stay covers it when admitted before the longest session's end)."""
     longest = int(load_ambulatory_visit_length(country)["visit_types"][DIALYSIS_PROTOCOL]["max"])
-    first_start = datetime.combine(admission_time.date(), datetime.min.time()).replace(
-        hour=OUTPATIENT_CALENDAR_VISIT_HOUR
-    )
+    first_start = outpatient_session_start(master_seed, person_id, admission_time.date())
     return admission_time <= first_start + timedelta(minutes=longest)
 
 
@@ -65,6 +66,7 @@ def maintenance_session(
     country: str,
     performer_id: str,
     acute_session: ProcedureRecord | None,
+    master_seed: int,
 ) -> ProcedureRecord | None:
     """The hemodialysis session of loop ``day`` for a patient on maintenance
     dialysis, or ``None`` (not on dialysis, not a session day, the admission
@@ -80,7 +82,7 @@ def maintenance_session(
         return None
     start = day_start + timedelta(hours=renal_replacement_rules().session_hour)
     if day == 0:
-        if not _outpatient_session_replaced(admission_time, country):
+        if not _outpatient_session_replaced(admission_time, country, patient.patient_id, master_seed):
             return None
         start = max(start, admission_time + timedelta(hours=1))
     count("inpatient_dialysis.session.placed")
@@ -93,6 +95,94 @@ def maintenance_session(
         renal_replacement_rules().procedure_type,
         performer_id=performer_id,
     )
+
+
+def discharge_day_session(
+    patient: Any,
+    *,
+    admission_time: datetime,
+    discharge_time: datetime,
+    encounter_id: str,
+    country: str,
+    performer_id: str,
+    master_seed: int,
+) -> ProcedureRecord | None:
+    """The hemodialysis session of the discharge day of a patient on maintenance
+    dialysis (Issue #4662), or ``None`` (not on dialysis, the discharge day is
+    not a schedule day or is the admission day, or the patient goes home before
+    the outpatient session starts and attends it). The stay replaces the
+    outpatient session when it is still running at its start, so the session is
+    then an inpatient one: it starts at ``discharge_day_session_hour`` or earlier
+    when it would not end ``discharge_day_session_gap_minutes`` before
+    ``discharge_time``, so the patient is discharged after it. No random draw."""
+    if not on_maintenance_dialysis(patient):
+        return None
+    day = discharge_time.date()
+    if day == admission_time.date() or day not in _session_dates(patient.patient_id, day.year):
+        return None
+    if discharge_time <= outpatient_session_start(master_seed, patient.patient_id, day):
+        return None
+    rules = renal_replacement_rules()
+    session = build_dialysis_session_procedure(
+        patient.patient_id,
+        encounter_id,
+        datetime.combine(day, datetime.min.time()).replace(hour=rules.discharge_day_session_hour),
+        country,
+        f"PROC-{encounter_id}-HD{(day - admission_time.date()).days:02d}",
+        rules.procedure_type,
+        performer_id=performer_id,
+    )
+    latest_end = discharge_time - timedelta(minutes=rules.discharge_day_session_gap_minutes)
+    if session.end_datetime > latest_end:
+        session.start_datetime = max(
+            datetime.combine(day, datetime.min.time()), latest_end - timedelta(minutes=session.duration_minutes)
+        )
+        session.end_datetime = session.start_datetime + timedelta(minutes=session.duration_minutes)
+    count("inpatient_dialysis.session.discharge_day")
+    return session
+
+
+def discharge_day_records(
+    patient: Any,
+    *,
+    admission_time: datetime,
+    discharge_time: datetime | None,
+    encounter_id: str,
+    country: str,
+    department: str,
+    performer_id: str,
+    orders: list[Order],
+    roster: StaffRoster,
+    master_seed: int,
+    dose_floor: datetime | None = None,
+) -> tuple[list[ProcedureRecord], list[MedicationAdministration]]:
+    """The discharge-day session of a completed stay and the supplemental doses
+    charted after it (Issue #4662); both empty without a discharge time (a death
+    or a stay still open at the snapshot has none) or without a session."""
+    if discharge_time is None:
+        return [], []
+    session = discharge_day_session(
+        patient,
+        admission_time=admission_time,
+        discharge_time=discharge_time,
+        encounter_id=encounter_id,
+        country=country,
+        performer_id=performer_id,
+        master_seed=master_seed,
+    )
+    if session is None:
+        return [], []
+    doses = post_dialysis_doses(
+        session,
+        orders,
+        day=(discharge_time.date() - admission_time.date()).days,
+        admission_time=admission_time,
+        encounter_id=encounter_id,
+        department=department,
+        roster=roster,
+        dose_floor=dose_floor,
+    )
+    return [session], doses
 
 
 def post_dialysis_doses(

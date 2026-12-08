@@ -49,6 +49,7 @@ def _sessions(patient, admission: datetime, days: int, **kw):
             country="US",
             performer_id="DR-1",
             acute_session=kw.get("acute"),
+            master_seed=42,
         )
         if s is not None:
             out.append((day, s))

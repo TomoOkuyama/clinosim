@@ -19,6 +19,12 @@ from clinosim.determinism import sha_index
 from clinosim.locale.loader import load_ambulatory_visit_length
 from clinosim.modules.encounter.protocol import load_encounter_condition, protocol_min_age, recurring_schedule
 from clinosim.modules.patient.dialysis_marker import mark_from_stage_history
+from clinosim.seeding import PHASE_OUTPATIENT_CAL, derive_phase_rng
+from clinosim.simulator._scheduling_thresholds import (
+    OUTPATIENT_CALENDAR_VISIT_HOUR,
+    OUTPATIENT_MINUTE_JITTER_MAX_EXCLUSIVE,
+    OUTPATIENT_MINUTE_JITTER_MIN,
+)
 from clinosim.types.population import LifeEvent
 
 if TYPE_CHECKING:
@@ -72,6 +78,19 @@ def dialysis_visit_events(persons: Any, year: int, country: str) -> list[LifeEve
             for day in session_days(person.person_id, year)
         )
     return events
+
+
+def outpatient_session_start(master_seed: int, person_id: str, day: date) -> datetime:
+    """The start of the outpatient session of ``day``: ``OUTPATIENT_CALENDAR_VISIT_HOUR``
+    plus the minute the calendar draws for the ``dialysis_visit`` event of that
+    day (``phases/_healthcare_calendar.dispatch_calendar_event`` takes the first
+    draw of the event's own stream; Issue #4662). Read by the inpatient stay, which
+    decides from it whether the stay replaces that day's session. Draws from a
+    stream of its own, so no stream moves."""
+    key = f"{person_id}|{day.isoformat()}|{DIALYSIS_VISIT_EVENT}|{DIALYSIS_PROTOCOL}"
+    rng = derive_phase_rng(master_seed, PHASE_OUTPATIENT_CAL, key)
+    minute = int(rng.integers(OUTPATIENT_MINUTE_JITTER_MIN, OUTPATIENT_MINUTE_JITTER_MAX_EXCLUSIVE))
+    return datetime(day.year, day.month, day.day, OUTPATIENT_CALENDAR_VISIT_HOUR, minute)
 
 
 def session_overlaps_stay(
