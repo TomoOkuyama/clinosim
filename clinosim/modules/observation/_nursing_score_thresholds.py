@@ -34,8 +34,6 @@ __all__ = [
     "MORSE_GAIT_IMPAIRED_MAX_EXCLUSIVE",
     "MORSE_GAIT_WEAK_MAX_EXCLUSIVE",
     "MORSE_HISTORY_AGE_THRESHOLD",
-    "MORSE_JITTER_HIGH",
-    "MORSE_JITTER_LOW",
     "MORSE_SCORE_MAX",
     "MORSE_SCORE_MIN",
     "NEWS2_MIN_AGE_YEARS",
@@ -172,13 +170,6 @@ limited mobility"."""
 MORSE_GAIT_WEAK_MAX_EXCLUSIVE: int = 90
 """Barthel cutoff below which Morse gait item = ``gait_weak``.
 Barthel 60-89 = weak but ambulatory."""
-
-MORSE_JITTER_LOW: int = -5
-"""Inclusive lower bound of Morse total-score jitter — realistic
-observer variability around the computed score."""
-
-MORSE_JITTER_HIGH: int = 5
-"""Inclusive upper bound of Morse total-score jitter."""
 
 MORSE_SCORE_MIN: int = 0
 """Lower clamp for total Morse score."""

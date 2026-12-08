@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from datetime import datetime, timedelta
 
+import numpy as np
 import pytest
 
 from clinosim.codes.hl7_encounter import DischargeDisposition
@@ -24,7 +25,14 @@ def _take_home(i: int, condition: str, given_in_ed: list[str]) -> list[str]:
     enc.discharge_datetime = t0 + timedelta(hours=3)
     enc.discharge_disposition = DischargeDisposition.HOME
     rx = _ed_discharge_prescription(
-        load_encounter_condition(condition), patient, enc, ["G43.9"], "US", condition, ed_medications=given_in_ed
+        load_encounter_condition(condition),
+        patient,
+        enc,
+        ["G43.9"],
+        "US",
+        condition,
+        np.random.default_rng(i),
+        ed_medications=given_in_ed,
     )
     return [str(item["drug_name"]) for item in (rx.items if rx else [])]
 

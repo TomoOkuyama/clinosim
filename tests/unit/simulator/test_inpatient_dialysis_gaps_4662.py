@@ -9,6 +9,7 @@ from __future__ import annotations
 from datetime import date, datetime, timedelta
 from types import SimpleNamespace
 
+import numpy as np
 import pytest
 
 from clinosim.modules.renal.renal_replacement import renal_replacement_rules
@@ -151,6 +152,7 @@ def _records(discharge: datetime | None):
         performer_id="DR-1",
         orders=[],
         roster=None,  # type: ignore[arg-type]  # no supplemental dose is charted without an order that carries one
+        rng=np.random.default_rng(4662),
         master_seed=_SEED,
     )
 

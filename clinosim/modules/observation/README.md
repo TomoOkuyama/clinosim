@@ -200,11 +200,9 @@ from clinosim.modules.observation.true_labs import (
   (770_077), encounter_id:specimen:n)` per draw, so `culture_results` can be
   extended with new organisms without shifting unrelated patients'
   streams.
-- Lab-result variability is called with a **per-order** RNG
-  (`clinosim/seeding.py:panel_specimen_seed` /
-  `individual_lab_seed` — AD-59), not the patient master RNG, so
-  YAML edits adding a new analyte are byte-clean for unrelated
-  patients.
+- Lab-result variability is drawn from the RNG the caller passes: the
+  stay's stream in the lab pipeline, the visit's stream for an ED or
+  outpatient visit.
 - `true_labs.py` (`patient_true_labs`, `relate_egfr_to_creatinine`) draws no random number; its fired counters (`observation.true_labs.derived`, `observation.egfr.related`, `observation.egfr.cancelled`) are RNG-neutral.
 
 ## Dependencies

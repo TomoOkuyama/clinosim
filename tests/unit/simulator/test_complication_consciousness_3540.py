@@ -6,6 +6,7 @@ from __future__ import annotations
 from datetime import datetime, timedelta
 from types import SimpleNamespace
 
+import numpy as np
 import pytest
 
 from clinosim.simulator import daily_loop as dl
@@ -31,7 +32,7 @@ def _herniation_state() -> PhysiologicalState:
 
 def test_readings_from_the_onset_are_lowered_earlier_ones_are_not() -> None:
     vitals = [_reading(2), _reading(10), _reading(14), _reading(22), _reading(14, day=DAY + 1)]
-    lower_consciousness_from(vitals, NOON, _herniation_state(), "hemorrhagic_stroke", "P1", DAY, "brain_herniation")
+    lower_consciousness_from(vitals, NOON, _herniation_state(), "hemorrhagic_stroke", DAY, np.random.default_rng(1))
     assert [v.consciousness_level for v in vitals[:2]] == ["A", "A"]
     assert {v.consciousness_level for v in vitals[2:]} <= {"P", "U"}
     assert len({v.consciousness_level for v in vitals[2:]}) == 1  # day-stable
@@ -39,7 +40,7 @@ def test_readings_from_the_onset_are_lowered_earlier_ones_are_not() -> None:
 
 def test_a_reading_is_never_raised_and_empty_levels_stay_empty() -> None:
     vitals = [_reading(14, "U"), _reading(16, "")]
-    lower_consciousness_from(vitals, NOON, PhysiologicalState(), "hemorrhagic_stroke", "P1", DAY, "x")
+    lower_consciousness_from(vitals, NOON, PhysiologicalState(), "hemorrhagic_stroke", DAY, np.random.default_rng(1))
     assert [v.consciousness_level for v in vitals] == ["U", ""]
 
 
@@ -68,7 +69,7 @@ def test_apply_complications_lowers_the_same_day_readings(monkeypatch) -> None:
     )
     stay = SimpleNamespace(
         patient=SimpleNamespace(patient_id="P1"),
-        rng=None,
+        rng=np.random.default_rng(1),
         severity="severe",
         admission_time=ADMIT,
         disease_id="hemorrhagic_stroke",

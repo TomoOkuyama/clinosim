@@ -34,7 +34,7 @@ def test_an_analyte_without_a_modelled_value_is_resulted_from_its_reference_norm
         ordered_datetime=datetime(2025, 3, 1, 6, 30),
         status=OrderStatus.PLACED,
     )
-    _run_lab_result_pipeline([order], {}, set(), {}, patient, "us", roster, None, None)
+    _run_lab_result_pipeline([order], {}, set(), {}, patient, "us", roster, None, None, rng)
     assert order.status == OrderStatus.RESULTED and order.result is not None
 
 

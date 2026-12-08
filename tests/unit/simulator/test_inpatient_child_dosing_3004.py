@@ -95,6 +95,7 @@ def test_the_discharge_oseltamivir_is_weight_based() -> None:
         _ADMIT,
         encounter_id=_ENC,
         country_key="japan",
+        rng=np.random.default_rng(0),
     )
     weight = encounter_weight_kg(patient, _ENC, _ADMIT, "JP")
     (item,) = [i for i in rx.items if "seltamivir" in i["drug_name"]]

@@ -484,6 +484,7 @@ def _finalize_discharge(
     state: Any,
     all_orders: list,
     death_occurred: bool,
+    rng: np.random.Generator,
     final_state: Any = None,
     symptom_floor: dict[str, float] | None = None,
     on_vasoactive_support: bool = False,
@@ -512,9 +513,7 @@ def _finalize_discharge(
     (discharging_physician_id, admitting_physician_id, admit_source,
     admit_source_encounter_id, discharge_disposition, priority).
 
-    No RNG consumption — the discharge Rx builder uses its own
-    deterministic plumbing, order enrichment is a pure parse, and
-    the encounter field assignments are state-reads only.
+    The discharge prescription and the facility draw come from ``rng`` (the stay's stream).
 
     Extracted from ``_simulate_patient`` per META #1633 P6
     (``docs/history/plans-archive/p6-god-function-split-plan.md``).
@@ -530,6 +529,7 @@ def _finalize_discharge(
             protocol,
             attending_id,
             admission_time,
+            rng,
             encounter_id=encounter.encounter_id,
             country_key=country_key,
             final_renal_function=final_renal,
@@ -613,7 +613,7 @@ def _finalize_discharge(
         # a nursing facility, from the record (age, discharge Barthel, marital
         # status), at the country's share.
         if encounter.discharge_disposition == DischargeDisposition.HOME and sent_to_facility(
-            encounter.encounter_id, patient.age, discharge_barthel, patient.marital_status, country_key
+            rng, patient.age, discharge_barthel, patient.marital_status, country_key
         ):
             encounter.discharge_disposition = DischargeDisposition.SNF
             encounter.discharge_facility_by_record = True
@@ -1407,8 +1407,8 @@ def _record_discharge(
 ]:
     """Record assembly step 2 (Issue #4205): the discharge time and prescription, and the snapshot cut.
 
-    The discharge hour is the only draw from ``rng`` here; it stays before
-    ``_finalize_discharge`` (Issue #3441).
+    The discharge hour is drawn before ``_finalize_discharge`` (Issue #3441), which
+    draws the discharge prescription and the facility decision.
     """
 
     state = admission.state
@@ -1429,8 +1429,7 @@ def _record_discharge(
 
     # Discharge time: daytime (09-16) for planned discharge, any time for death
     # Clinical convention: discharges happen during daytime business hours
-    # (Issue #3441: drawn before the discharge Rx, which stamps its holds with
-    # it; _finalize_discharge draws nothing from ``rng``, so the order is neutral)
+    # (Issue #3441: drawn before the discharge Rx, which stamps its holds with it)
     dc_hour = 0 if death_occurred else int(rng.normal(PLANNED_DISCHARGE_HOUR_MEAN, PLANNED_DISCHARGE_HOUR_STD))
     dc_hour = max(PLANNED_DISCHARGE_HOUR_MIN, min(PLANNED_DISCHARGE_HOUR_MAX, dc_hour)) if not death_occurred else 0
     planned_discharge = _planned_discharge_datetime(admission_time, actual_los, dc_hour)
@@ -1452,6 +1451,7 @@ def _record_discharge(
         state=state,
         all_orders=all_orders,
         death_occurred=death_occurred,
+        rng=rng,
         final_state=state_history[-1] if state_history else None,
         symptom_floor=symptom_floor,
         on_vasoactive_support=loop_result.on_vasoactive_support,
@@ -1678,6 +1678,7 @@ def _assemble_record(
         performer_id=admission.attending_id,
         orders=all_orders,
         roster=roster,
+        rng=rng,
         master_seed=config.random_seed,
         dose_floor=admission.ed_period[0] if admission.ed_period else None,
     )

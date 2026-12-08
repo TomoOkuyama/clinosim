@@ -7,8 +7,8 @@
       "ctx.author_practitioner_id",
       "ctx.vitals.shift",
       "ctx.vitals.shift.pain",
+      "ctx.vitals.shift.fever",
       "ctx.intake_output_records.previous_day",
-      "ctx.devices.shift",
       "ctx.orders.diet.shift",
       "ctx.adl_assessments.shift",
       "ctx.medications.today",
@@ -23,6 +23,6 @@
       "shift": "day"
     },
     "sections": {},
-    "text": "【看護記録(日勤)】 入院 20 日目\n記録者: 若林 淳\n患者状態: BP 111/75, HR 120, SpO2 98%, T 37.1°C、酸素投与: 鼻カニューラ 2 L/分。\n与薬: バンコマイシン 15mg/kg 静注 12時間毎、メロペネム 1g 静注 12時間毎、ミカファンギン 100mg 静注 1日1回、ヘパリン。\n疼痛あり、NRS 3。\n前日 (7/3) の水分出納: 摂取 1998 mL、排出 1266 mL (うち尿 414 mL)、バランス +732 mL。\n酸素: 鼻カニューラ 2 L/分。装着状態の観察を継続。\n食事: 軟菜食、摂食は一部介助、前日の経口摂取量 675 mL。\nADL: Barthel 指数 50/100 (中等度介助)、移動は車椅子、排泄は一部介助。必要な介助を実施。"
+    "text": "【看護記録(日勤)】 入院 20 日目\n記録者: 若林 淳\n患者状態: BP 114/80, HR 122, SpO2 95%, T 38.4°C。\n与薬: バンコマイシン 15mg/kg 静注 12時間毎、ミカファンギン 100mg 静注 1日1回、メロペネム 2g 静注 12時間毎、アセトアミノフェン 1000mg 静注 6時間毎 頓用（38.5℃以上の発熱時）、ヘパリン。\n疼痛あり、NRS 最大 4、最終 1。\n38.6°Cの発熱あり、アセトアミノフェン投与後も 38.6°Cで経過観察。\n前日 (7/3) の水分出納: 摂取 859 mL、排出 1020 mL (うち尿 227 mL)、バランス -161 mL。\n食事: 軟菜食、摂食は一部介助、前日の経口摂取量 394 mL。\nADL: Barthel 指数 65/100 (軽度介助)、移動は介助歩行、排泄は一部介助。必要な介助を実施。"
   }
 }

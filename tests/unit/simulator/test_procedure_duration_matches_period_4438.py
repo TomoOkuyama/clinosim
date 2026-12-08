@@ -76,9 +76,9 @@ def test_a_radiation_procedure_states_the_length_of_its_period() -> None:
     encounter = Encounter(encounter_id="ENC-RT-1", patient_id=patient.patient_id)
     spec = {"radiation_therapy_eligible": True}
     fired = 0
-    for i in range(40):  # the visit fires on ~40% of follow-ups, by encounter id
-        encounter.encounter_id = f"ENC-RT-{i}"
-        for proc in radiation_therapy(patient, spec, "C61", encounter, _VISIT, "US"):
+    rng = determinism.default_rng(4438)
+    for _ in range(40):  # the visit fires on ~40% of follow-ups
+        for proc in radiation_therapy(patient, spec, "C61", encounter, _VISIT, "US", rng):
             fired += 1
             assert (
                 proc.duration_minutes

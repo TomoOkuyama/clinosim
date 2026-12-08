@@ -25,7 +25,7 @@
       "lang": "ja"
     },
     "sections": {
-      "admission_results": "検査（異常値）: CRP 1.31 mg/dL [H]、WBC 8950 /uL [H]、PCT 0.42 ng/mL [H]、クレアチニン 1.17 mg/dL [H]、BUN 23.2 mg/dL [H]、BNP 22.9 pg/mL [H]、ほか異常値 3 項目。画像・生理検査: 胸部 CT（今回撮像範囲内に急性期異常所見を認めず）、胸部単純X線撮影 PA・側面（肺過膨張、横隔膜平坦化、胸骨後腔拡大）",
+      "admission_results": "検査（異常値）: WBC 9787 /uL [H]、PCT 0.20 ng/mL [H]、CRP 1.76 mg/dL [H]、BUN 27.7 mg/dL [H]、クレアチニン 1.09 mg/dL [H]、PaCO2 46.4 mmHg [H]、ほか異常値 3 項目。画像・生理検査: 胸部 CT（今回撮像範囲内に急性期異常所見を認めず）、胸部単純X線撮影 PA・側面（肺過膨張、横隔膜平坦化、胸骨後腔拡大）",
       "allergies": "薬物アレルギーなし（NKDA）",
       "assessment_and_plan": "[Mock LLM response #1 — assessment_and_plan]",
       "chief_complaint": "咳嗽・呼吸苦・息切れの悪化",

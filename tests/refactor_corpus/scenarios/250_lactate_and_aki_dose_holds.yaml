@@ -1,4 +1,5 @@
 id: lactate_and_aki_dose_holds
+count: 10
 disease: bacterial_pneumonia
 severity: severe
 archetype: gradual_deterioration

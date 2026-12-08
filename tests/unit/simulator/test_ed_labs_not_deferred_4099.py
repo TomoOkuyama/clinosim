@@ -4,7 +4,7 @@ A stay admitted through the ED carries its ED window ``[ED arrival, admission)``
 a routine specimen collected at night inside it is resulted with the
 turnaround cap from its collection, not at the morning run. A night specimen
 outside the window (the ward) is still deferred, and a stay with no ED window
-is unchanged. The specimen's stream draws the same numbers either way, so the
+is unchanged. The stay's stream draws the same numbers either way, so the
 value, the technician and the flag of every result are the same.
 """
 
@@ -60,7 +60,7 @@ def _orders() -> tuple[list[Order], dict[str, list[Order]], set[str]]:
     return [ed_scalar, ward_scalar], {parent.order_id: children}, {c.order_id for c in children}
 
 
-def _run(patient, ed_window) -> dict[str, Order]:
+def _run(patient, ed_window, seed: int = 5) -> dict[str, Order]:
     orders, panels, child_ids = _orders()
     roster = generate_roster("medium", "US", determinism.default_rng(1))
     _run_lab_result_pipeline(
@@ -73,45 +73,64 @@ def _run(patient, ed_window) -> dict[str, Order]:
         roster,
         None,
         None,
+        determinism.default_rng(seed),
         ed_window=ed_window,
     )
     return {o.order_id: o for o in [*orders, *(c for kids in panels.values() for c in kids)]}
 
 
 def test_ed_window_night_orders_are_resulted_within_the_cap_and_ward_orders_still_wait(patient_factory) -> None:
-    resulted = _run(patient_factory(), _ED_WINDOW)
     cap = timedelta(minutes=_routine_cap())
-    for oid in ("ORD-ENC-1-ADM-L00", "ORD-ENC-1-ADM-P02-C00", "ORD-ENC-1-ADM-P02-C01"):
-        order = resulted[oid]
-        assert order.result is not None, oid
-        assert order.ordered_datetime < order.result.result_datetime <= order.ordered_datetime + cap, oid
-        run = morning_run_start(order)
-        assert run is not None and order.result.result_datetime < run, oid
-    ward = resulted["ORD-ENC-1-D00-L01"]
-    run = morning_run_start(ward)
-    assert ward.result is not None and run is not None
-    assert ward.result.result_datetime >= run
+    seen = 0
+    for seed in range(8):
+        resulted = _run(patient_factory(), _ED_WINDOW, seed)
+        for oid in ("ORD-ENC-1-ADM-L00", "ORD-ENC-1-ADM-P02-C00", "ORD-ENC-1-ADM-P02-C01"):
+            order = resulted[oid]
+            if order.status == OrderStatus.CANCELLED:  # a rejected specimen has no result
+                continue
+            assert order.result is not None, oid
+            seen += 1
+            assert order.ordered_datetime < order.result.result_datetime <= order.ordered_datetime + cap, oid
+            run = morning_run_start(order)
+            assert run is not None and order.result.result_datetime < run, oid
+        ward = resulted["ORD-ENC-1-D00-L01"]
+        run = morning_run_start(ward)
+        if ward.status != OrderStatus.CANCELLED:
+            assert ward.result is not None and run is not None
+            assert ward.result.result_datetime >= run
+    assert seen
 
 
 def test_no_ed_window_defers_every_night_order(patient_factory) -> None:
-    for order in _run(patient_factory(), None).values():
-        run = morning_run_start(order)
-        assert order.result is not None and run is not None
-        assert order.result.result_datetime >= run
+    seen = 0
+    for seed in range(8):
+        for order in _run(patient_factory(), None, seed).values():
+            if order.status == OrderStatus.CANCELLED:
+                continue
+            run = morning_run_start(order)
+            assert order.result is not None and run is not None
+            assert order.result.result_datetime >= run
+            seen += 1
+    assert seen
 
 
 def test_only_the_result_time_moves(patient_factory) -> None:
-    with_ed = _run(patient_factory(), _ED_WINDOW)
-    without = _run(patient_factory(), None)
-    for oid, order in with_ed.items():
-        other = without[oid].result
-        assert order.result is not None and other is not None
-        assert (order.result.value, order.result.performed_by, order.result.flag) == (
-            other.value,
-            other.performed_by,
-            other.flag,
-        )
-    assert with_ed["ORD-ENC-1-D00-L01"].result.result_datetime == without["ORD-ENC-1-D00-L01"].result.result_datetime
+    for seed in range(8):
+        with_ed = _run(patient_factory(), _ED_WINDOW, seed)
+        without = _run(patient_factory(), None, seed)
+        for oid, order in with_ed.items():
+            other = without[oid]
+            assert order.status == other.status
+            if order.result is None:
+                continue
+            assert (order.result.value, order.result.performed_by, order.result.flag) == (
+                other.result.value,
+                other.result.performed_by,
+                other.result.flag,
+            )
+        ward = "ORD-ENC-1-D00-L01"
+        if with_ed[ward].result is not None:
+            assert with_ed[ward].result.result_datetime == without[ward].result.result_datetime
 
 
 def test_stay_ed_window_is_the_ed_arrival_to_the_admission() -> None:

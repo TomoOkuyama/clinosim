@@ -1,20 +1,9 @@
-"""Integration test: individual (non-panel-child) lab orders are isolated
-from the patient-scoped master RNG via individual_lab_seed (AD-16).
+"""Integration test: individual (non-panel-child) lab orders are resulted by
+the lab pipeline, and the run is deterministic (same options, same data).
 
-Background — the BMP Cl/Ca physiology PR (2026-06-23) discovered that
-the inpatient Pass 1 lab loop (and the parallel paths in emergency.py +
-outpatient.py) drew specimen-rejection / hemolysis / technician /
-noise from the patient-scoped master RNG. Any YAML edit that flipped a
-{test:"X"} order from "engine doesn't produce X" to "engine produces X"
-(e.g. adding Cl/Ca to derive_lab_values) silently shuffled unrelated
-patients' cohorts. PR #74 fixed this for panel children; the BMP Cl/Ca
-PR completes the pattern for individual lab orders via individual_lab_seed.
-
-These tests guard the structural property. They cannot use the "patch
-derive_lab_values across two runs" approach because the simulator
-amortizes ID counters across calls in the same process — a property
-test using two consecutive run_forced() calls would falsely report
-drift. They check instead that:
+The specimen-rejection, hemolysis, technician and noise draws of a lab order
+come from the stay's stream; there is no per-order seed. These tests check
+that:
   1. Same seed twice = byte-identical output (determinism).
   2. Cl and Ca Observations are present in BMP-ordering disease cohorts
      after the physiology engine produces them.
@@ -32,7 +21,6 @@ def test_dka_individual_admission_lab_order_resulted():
     """A DKA stay has individual (stand-alone, not panel-child) admission lab
     orders, and at least one of them is RESULTED with a numeric value: this
     covers the individual-order path that Pass 1 handles via
-    individual_lab_seed.
 
     This used to assert the YAML's stand-alone ``Cl`` order. Since Issue #3869
     an analyte the same admission already orders inside a panel (``Cl`` in
@@ -149,10 +137,7 @@ def test_pe_individual_d_dimer_order_now_resulted():
 
 @pytest.mark.integration
 def test_simulator_deterministic_across_repeated_runs():
-    """Same seed twice = byte-identical CIF output. Validates that the
-    Pass 1 sub-RNG (individual_lab_seed) and Pass 2 sub-RNG
-    (panel_specimen_seed) refactors did not introduce any nondeterminism.
-    """
+    """Same seed twice = byte-identical CIF output."""
     scenario = ForcedScenario(
         disease_id="diabetic_ketoacidosis",
         count=3,

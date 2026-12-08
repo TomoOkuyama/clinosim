@@ -8,7 +8,6 @@
       "ctx.vitals[day_11].en",
       "ctx.progress_assessment.state_composed.en",
       "ctx.progress_plan.state_composed.en",
-      "ctx.safety_skips",
       "ctx.day_index",
       "ctx.clinical_course_archetype"
     ],
@@ -41,11 +40,11 @@
       }
     },
     "sections": {
-      "assessment": "Problem: Nontraumatic intracerebral hemorrhage, unspecified (I61.9), hospital day 12. Post-operative day 11 (Craniotomy for intracranial hematoma evacuation). New complication (pulmonary embolism, onset hospital day 11) recognised. Complications noted (DVT, onset hospital day 5); management ongoing. Vital signs improving compared with the previous day (tachypnea improved, not yet sustained). Notable labs (past 24 h): glucose 103 mg/dL [H] (prior 106).",
-      "objective": "BP 116/81 mmHg, HR 99 bpm, RR 16 /min, SpO2 98% (RA), T 36.7°C (past 24 h: HR max 104 bpm)",
-      "plan": "Continue current medications: Nicardipine. Diet: Regular diet. Arranging transfer or facility discharge.\n- Rivaroxaban was held during this admission because of the intracranial hemorrhage of this admission, which rules out anticoagulation for DVT.",
-      "subjective": "Hospital day 12. Tolerating ADL retraining; independence improving."
+      "assessment": "Problem: Nontraumatic intracerebral hemorrhage, unspecified (I61.9), hospital day 12. Post-operative day 11 (Craniotomy for intracranial hematoma evacuation). Complications noted (delirium, onset hospital day 8); management ongoing. Abnormal vital signs persisting (tachycardia); no improvement yet. Notable labs (past 24 h): glucose 100 mg/dL [H] (prior 101).",
+      "objective": "BP 118/81 mmHg, HR 102 bpm, RR 15 /min, SpO2 97% (RA), T 35.5°C",
+      "plan": "Continue current medications: Nicardipine. Diet: Regular diet. Discharge planning in progress (home).",
+      "subjective": "Hospital day 12. Discharge readiness confirmed; family instructed."
     },
-    "text": "S: Hospital day 12. Tolerating ADL retraining; independence improving.\nO: BP 116/81 mmHg, HR 99 bpm, RR 16 /min, SpO2 98% (RA), T 36.7°C (past 24 h: HR max 104 bpm)\nA: Problem: Nontraumatic intracerebral hemorrhage, unspecified (I61.9), hospital day 12. Post-operative day 11 (Craniotomy for intracranial hematoma evacuation). New complication (pulmonary embolism, onset hospital day 11) recognised. Complications noted (DVT, onset hospital day 5); management ongoing. Vital signs improving compared with the previous day (tachypnea improved, not yet sustained). Notable labs (past 24 h): glucose 103 mg/dL [H] (prior 106).\nP: Continue current medications: Nicardipine. Diet: Regular diet. Arranging transfer or facility discharge.\n- Rivaroxaban was held during this admission because of the intracranial hemorrhage of this admission, which rules out anticoagulation for DVT."
+    "text": "S: Hospital day 12. Discharge readiness confirmed; family instructed.\nO: BP 118/81 mmHg, HR 102 bpm, RR 15 /min, SpO2 97% (RA), T 35.5°C\nA: Problem: Nontraumatic intracerebral hemorrhage, unspecified (I61.9), hospital day 12. Post-operative day 11 (Craniotomy for intracranial hematoma evacuation). Complications noted (delirium, onset hospital day 8); management ongoing. Abnormal vital signs persisting (tachycardia); no improvement yet. Notable labs (past 24 h): glucose 100 mg/dL [H] (prior 101).\nP: Continue current medications: Nicardipine. Diet: Regular diet. Discharge planning in progress (home)."
   }
 }

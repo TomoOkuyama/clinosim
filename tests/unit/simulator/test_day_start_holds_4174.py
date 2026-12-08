@@ -13,6 +13,7 @@ from __future__ import annotations
 from datetime import datetime, timedelta
 from types import SimpleNamespace
 
+import numpy as np
 import pytest
 
 from clinosim.modules.drug_safety.hyperkalemia import PotassiumHold
@@ -63,8 +64,9 @@ def _chart(run: SimpleNamespace, drug: str) -> list:
         department="internal_medicine",
         roster=_StubRoster(),
         child=None,
+        rng=np.random.default_rng(4174),
     )
-    dl.chart_new_orders(stay, run, [_order(drug)], DAY, 4174)
+    dl.chart_new_orders(stay, run, [_order(drug)], DAY)
     assert run.mars, f"{drug}: no dose charted"
     return run.mars
 

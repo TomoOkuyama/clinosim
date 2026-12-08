@@ -3,25 +3,48 @@
   "encounter_id": "ENC-FORCED-0001-426420671490",
   "narrative": {
     "facts_used": [
-      "ctx.encounter.chief_complaint",
-      "ctx.patient.chronic_conditions",
-      "ctx.adl_assessments@authored",
-      "ctx.disease_protocol.disease_id",
-      "ctx.disease_protocol.disease_id"
+      "composed:progress_note_soap_en",
+      "ctx.progress_subjective.state_composed.en",
+      "ctx.vitals[day_7].en",
+      "ctx.progress_assessment.state_composed.en",
+      "ctx.progress_plan.state_composed.en",
+      "ctx.day_index",
+      "ctx.clinical_course_archetype"
     ],
-    "generated_at": "2024-06-15T00:56:00Z",
+    "generated_at": "2024-06-22T00:56:00Z",
     "generator": "llm-mock",
     "generator_metadata": {
-      "generator": "template",
-      "lang": "en"
+      "day_index": 7,
+      "generator": "llm",
+      "lang": "en",
+      "raw_text_rejoin": {
+        "order": [
+          [
+            "S:",
+            "subjective"
+          ],
+          [
+            "O:",
+            "objective"
+          ],
+          [
+            "A:",
+            "assessment"
+          ],
+          [
+            "P:",
+            "plan"
+          ]
+        ],
+        "separator": "\n"
+      }
     },
     "sections": {
-      "adl_assessment": "Barthel Index 45/100 → moderate assistance (Feeding 5, Bathing 0, Mobility 5, Toilet use 5)",
-      "care_plan": "Care plan: Nursing problem: acute pain (chest pain). Goal: Chest pain resolves and the activity level can be widened with stable hemodynamics and ECG. Observation: Observe the site, severity and duration of chest pain; check ECG monitor, vital signs and urine output; Watch for diaphoresis, dyspnea or altered consciousness with chest symptoms. Care: Keep the ordered activity level and mobilize stepwise as the cardiac rehabilitation plan allows; Give ordered analgesia for pain and check its effect. Education: Explain that chest pain or palpitations should be reported at once by call bell.",
-      "nursing_diagnosis": "Nursing diagnoses: acute pain (chest pain), decreased cardiac output, risk for arrhythmia and recurrent ischemia, anxiety.",
-      "nursing_history": "Admission reason: Chest pain, diaphoresis, dyspnea. PMH: Chronic ischemic heart disease (IHD), Hypertension (HTN), Dyslipidemia.",
-      "risk_assessments": "Fall / pressure ulcer risk: assessment pending"
+      "assessment": "[Mock LLM response #9 — assessment]",
+      "objective": "BP 98/72 mmHg, HR 110 bpm, RR 20 /min, SpO2 100% (RA), T 36.5°C (past 24 h: HR max 112 bpm)",
+      "plan": "[Mock LLM response #9 — plan]",
+      "subjective": "[Mock LLM response #9 — subjective]"
     },
-    "text": ""
+    "text": "S: [Mock LLM response #9 — subjective]\nO: BP 98/72 mmHg, HR 110 bpm, RR 20 /min, SpO2 100% (RA), T 36.5°C (past 24 h: HR max 112 bpm)\nA: [Mock LLM response #9 — assessment]\nP: [Mock LLM response #9 — plan]"
   }
 }

@@ -20,11 +20,8 @@ verifies:
   and health-screening encounters cluster in the long (> 20 min) tail —
   the two histograms produce distinctly different modes, closing the
   #927 "all AMB encounters share a single flat distribution" defect;
-* the per-encounter sub-RNG isolates the length draw from the caller's
-  master ``opd_rng`` so downstream RNG consumers keep their pre-fix
-  byte-shape;
-* the seeding helper is deterministic and encounter-id-sensitive
-  (sibling AD-16 rule to ``individual_lab_seed``).
+* the sampler draws from the visit's rng, so the same stream gives the
+  same length.
 
 Home-visit / inpatient length logic is intentionally NOT touched by
 this fix — this module has no corresponding sampler to invoke, so the
@@ -37,10 +34,10 @@ from __future__ import annotations
 
 import statistics
 
+import numpy as np
 import pytest
 
 from clinosim.locale.loader import load_ambulatory_visit_length
-from clinosim.seeding import ambulatory_visit_length_seed
 from clinosim.simulator.outpatient import _sample_ambulatory_visit_length_minutes
 
 
@@ -82,33 +79,14 @@ class TestYamlConfigs:
                 assert 0 < b["min"] <= b["mode"] <= b["max"]
 
 
-class TestSeedingHelper:
-    def test_is_deterministic(self) -> None:
-        s1 = ambulatory_visit_length_seed("ENC-abc")
-        s2 = ambulatory_visit_length_seed("ENC-abc")
-        assert s1 == s2
-
-    def test_is_encounter_id_sensitive(self) -> None:
-        assert ambulatory_visit_length_seed("ENC-1") != ambulatory_visit_length_seed("ENC-2")
-
-    def test_seed_in_uint32_range(self) -> None:
-        for enc in ("ENC-a", "ENC-b", "enc-0000287dc6d0", "x" * 128):
-            s = ambulatory_visit_length_seed(enc)
-            assert 0 <= s < 2**32
-
-
 class TestSamplerDistribution:
-    """Statistical checks over 400 draws per visit type. Deterministic:
-    every draw's sub-RNG is seeded from a unique encounter_id, and the
-    seed formula (``ambulatory_visit_length_seed``) is pinned."""
+    """Statistical checks over 400 draws per visit type, from one seeded stream."""
 
     N = 400
 
     def _draw(self, visit_type: str, country: str) -> list[int]:
-        return [
-            _sample_ambulatory_visit_length_minutes(visit_type, country, f"enc-{visit_type}-{i:04d}")
-            for i in range(self.N)
-        ]
+        rng = np.random.default_rng(927)
+        return [_sample_ambulatory_visit_length_minutes(visit_type, country, rng) for _ in range(self.N)]
 
     @pytest.mark.parametrize("country", ["JP", "US"])
     def test_all_samples_respect_yaml_bounds(self, country: str) -> None:
@@ -156,45 +134,20 @@ class TestSamplerDistribution:
         assert 30 <= med <= 42, f"US health_screening median={med}"
 
     def test_unknown_visit_type_falls_back_to_default(self) -> None:
-        xs = [
-            _sample_ambulatory_visit_length_minutes("no_such_visit_type", "JP", f"enc-{i:04d}") for i in range(self.N)
-        ]
+        rng = np.random.default_rng(927)
+        xs = [_sample_ambulatory_visit_length_minutes("no_such_visit_type", "JP", rng) for _ in range(self.N)]
         cfg = load_ambulatory_visit_length("JP")
         default = cfg["default"]
         assert all(default["min"] - 1 <= x <= default["max"] + 1 for x in xs)
 
 
-class TestDeterminismAndRngShape:
-    def test_repeated_call_is_bit_identical(self) -> None:
-        # Same (visit_type, country, encounter_id) → same integer.
-        a = _sample_ambulatory_visit_length_minutes("chronic_followup", "JP", "enc-fixed-001")
-        b = _sample_ambulatory_visit_length_minutes("chronic_followup", "JP", "enc-fixed-001")
+class TestDeterminism:
+    def test_same_stream_gives_the_same_length(self) -> None:
+        a = _sample_ambulatory_visit_length_minutes("chronic_followup", "JP", np.random.default_rng(5))
+        b = _sample_ambulatory_visit_length_minutes("chronic_followup", "JP", np.random.default_rng(5))
         assert a == b
 
-    def test_sampler_does_not_use_numpy_default_rng_directly(self) -> None:
-        """AGENTS.md Cross-platform RNG proxy rule (v0.5.0+): every RNG
-        must go through ``clinosim.determinism.default_rng``, not
-        ``np.random.default_rng``. Guard by source inspection."""
-        import inspect
-
-        from clinosim.simulator import outpatient
-
-        src = inspect.getsource(outpatient._sample_ambulatory_visit_length_minutes)
-        assert "np.random.default_rng" not in src
-        assert "numpy.random.default_rng" not in src
-        assert "determinism.default_rng" in src
-
-    def test_master_rng_is_not_consumed_by_length_draw(self) -> None:
-        """Per-encounter sub-RNG must isolate the length draw. If the
-        sampler ever accidentally consumes a ``rng`` argument passed in,
-        this test will need to change — that itself is the guardrail:
-        the sampler intentionally takes NO ``rng`` parameter."""
-        import inspect
-
-        from clinosim.simulator import outpatient
-
-        sig = inspect.signature(outpatient._sample_ambulatory_visit_length_minutes)
-        assert "rng" not in sig.parameters, (
-            "sampler must NOT accept a caller RNG — the sub-RNG derived from "
-            "encounter_id is the whole point of the RNG-shape guarantee"
-        )
+    def test_length_draws_from_the_caller_stream(self) -> None:
+        rng = np.random.default_rng(5)
+        _sample_ambulatory_visit_length_minutes("chronic_followup", "JP", rng)
+        assert rng.random() != np.random.default_rng(5).random()

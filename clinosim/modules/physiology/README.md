@@ -166,11 +166,8 @@ from clinosim.modules.physiology.engine import (
   `PhysiologicalState.dehydration_sodium_shift` and follows the current
   deficit, like the pre-renal loss; it is no longer added again at every
   call, and it goes as the patient is rehydrated.
-- **Per-order lab RNG isolation (AD-59)**: `derive_lab_values` is
-  called with a per-order sub-RNG (via `clinosim/seeding.py`
-  helpers `panel_specimen_seed` / `individual_lab_seed`), NOT the
-  patient master RNG, so a YAML edit adding a new lab does not
-  shift unrelated patients' streams.
+- `derive_lab_values` draws nothing; the lab noise on its values is
+  drawn by the lab pipeline from the stay's RNG.
 
 ## Dependencies
 

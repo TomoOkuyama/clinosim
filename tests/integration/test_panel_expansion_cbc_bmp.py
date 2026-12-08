@@ -87,8 +87,7 @@ def test_panel_children_cancellation_is_per_specimen():
     to CANCELLED; when a specimen is accepted, no child of that parent gets
     a per-analyte specimen rejection.
 
-    The per-parent sub-RNG (simulator/seeding.py panel_specimen_seed) draws
-    specimen rejection once per parent, so within a parent's child set the
+    The lab pipeline draws specimen rejection once per parent, so within a parent's child set the
     cancellation pattern is all-or-nothing — never a mixture of CANCELLED
     and RESULTED siblings.
     """

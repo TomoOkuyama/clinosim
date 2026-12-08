@@ -1,0 +1,33 @@
+{
+  "document_id": "doc-ENC-FORCED-0001-426420671490-15-day",
+  "encounter_id": "ENC-FORCED-0001-426420671490",
+  "narrative": {
+    "facts_used": [
+      "ctx.shift",
+      "ctx.author_practitioner_id",
+      "ctx.vitals.shift",
+      "ctx.icu_transferred_day",
+      "ctx.vitals.shift.pain",
+      "ctx.vitals.shift.fever",
+      "ctx.vitals.shift.consciousness",
+      "ctx.medications.shift.not_given",
+      "ctx.intake_output_records.previous_day",
+      "ctx.devices.shift",
+      "ctx.orders.diet.shift",
+      "ctx.adl_assessments.shift",
+      "ctx.procedures.surgical_site",
+      "ctx.medications.today",
+      "ctx.day_index"
+    ],
+    "generated_at": "2024-06-16T16:00:00Z",
+    "generator": "template",
+    "generator_metadata": {
+      "day_index": 1,
+      "generator": "template",
+      "lang": "en",
+      "shift": "day"
+    },
+    "sections": {},
+    "text": "[Nursing Shift Note - day shift] Day 2\nRecorded by: Stacy French\nPatient status: BP 82/62, HR 135, SpO2 95%, T 37.6°C.\nMeds administered: Heparin, Nitroglycerin.\nIn the ICU (transferred on hospital day 1).\nPain not self-reportable at the decreased level of consciousness; assessed by observation of expression and movement.\nFever 39.3°C; observation continued.\nLevel of consciousness remains decreased (AVPU U).\nAspirin oral dose held: nil by mouth, level of consciousness reduced (oral dose held).\nTicagrelor oral dose held: nil by mouth, level of consciousness reduced (oral dose held).\nPrevious day (6/15) fluid balance: intake 846 mL, output 893 mL (urine 139 mL), net -47 mL.\nIndwelling urinary catheter in place; securement, urine flow and character observation continued.\nCentral venous catheter in place; insertion site and securement observation continued.\nNPO, nothing by mouth.\nADL: fully dependent on help for mobility and toileting at the decreased level of consciousness.\nDay 1 after Percutaneous transluminal coronary angioplasty (PCI); single major coronary artery. Puncture-site observation (bleeding, hematoma) and distal pulses continued."
+  }
+}

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from datetime import datetime, timedelta
 
+import numpy as np
 import pytest
 
 from clinosim.simulator.emergency import _serial_repeat
@@ -36,7 +37,9 @@ def _encounter() -> Encounter:
 
 def _repeat(spec: dict, flag: str | None, enc: Encounter) -> Order | None:
     patient = PatientProfile(patient_id="PT-1", age=60, sex="M")
-    return _serial_repeat(_first(flag), spec, "Troponin_I", 0.02, patient, "US", enc, "LT-1", flag=flag)
+    return _serial_repeat(
+        _first(flag), spec, "Troponin_I", 0.02, patient, "US", enc, "LT-1", np.random.default_rng(2854), flag=flag
+    )
 
 
 def test_serial_spec_draws_a_second_troponin_three_hours_later_and_keeps_the_visit_open() -> None:

@@ -198,6 +198,7 @@ def _serial_repeat(
     country: str,
     encounter: Encounter,
     lab_tech_id: str,
+    rng: np.random.Generator,
     *,
     flag: str | None,
 ) -> Order | None:
@@ -206,17 +207,15 @@ def _serial_repeat(
     A lab is repeated ``interval_hours`` (default ``ED_SERIAL_LAB_INTERVAL_HOURS``)
     after the first order when its protocol spec sets ``serial: true``, or when an
     analyte in ``ED_REPEAT_ON_RAISED_LABS`` comes back flagged high. The repeat
-    has its own per-order sub-seed (no other stream moves) and the visit is
+    draws from the visit ``rng`` and the visit is
     kept open until the repeat is resulted and reviewed.
     """
     raised = canon in ED_REPEAT_ON_RAISED_LABS and str(flag or "").upper() in ("H", "HH")
     if not (lab_spec.get("serial") or raised):
         return None
     from clinosim.modules.observation.engine import anticoagulation_indication, determine_flag, generate_lab_result
-    from clinosim.seeding import individual_lab_seed
 
     repeat_id = f"{first.order_id}-R"
-    rng = determinism.default_rng(individual_lab_seed(repeat_id))
     interval = timedelta(hours=float(lab_spec.get("interval_hours") or ED_SERIAL_LAB_INTERVAL_HOURS))
     ordered = first.ordered_datetime + interval
     observed = generate_lab_result(canon, true_val, rng)
@@ -278,11 +277,11 @@ def ed_pediatric_dose_name(
     return pediatric_order_name(name, child.age_months, child.weight_kg, country, age_days=child.age_days)
 
 
-def presenting_temperature(band: list[float] | tuple[float, float], encounter_id: str) -> float:
-    """Triage temperature (°C) within ``band`` [low, high], uniform, hashed from
-    ``encounter_id`` (Issue #3063: a febrile neonate's defining fever)."""
+def presenting_temperature(band: list[float] | tuple[float, float], rng: np.random.Generator) -> float:
+    """Triage temperature (°C) within ``band`` [low, high], uniform on the visit
+    ``rng`` (Issue #3063: a febrile neonate's defining fever)."""
     low, high = float(band[0]), float(band[1])
-    return low + (high - low) * determinism.sha_quantile(f"{encounter_id}|triage_temperature")
+    return float(rng.uniform(low, high))
 
 
 def ed_lab_true_value(lab_spec: dict, severity: str, derived: float) -> float:
@@ -414,21 +413,19 @@ def _ed_discharge_prescription(
     indication_codes: list[str],
     country: str,
     cond_name: str,
+    rng: np.random.Generator,
     ed_medications: Sequence[str] = (),
 ) -> PrescriptionRecord | None:
     """Take-home prescriptions of a treat-and-release or clinic visit (Issue #2155).
 
     Each ``discharge_prescriptions[]`` entry is drawn with its
-    ``probability`` from a per-encounter sub-seed (the inpatient discharge
-    seed, AD-16), so the draw leaves every other event of the cohort
-    unchanged. ``locale_exclude`` / ``locale_name`` work as on
+    ``probability`` from the visit ``rng``. ``locale_exclude`` / ``locale_name`` work as on
     ``treatment[]``; the demographic and drug-drug gates of ED treatment
     orders apply against the chronic medications, the drugs given during the
     visit (``ed_medications``, Issue #3925: a second NSAID is not sent home
     after ketorolac) and the drugs already prescribed. Visits that do not end at home carry no prescription.
     """
     from clinosim.modules import drug_safety
-    from clinosim.seeding import discharge_prescription_seed
 
     specs = (protocol or {}).get("discharge_prescriptions") or []
     if not specs or encounter.discharge_disposition != DischargeDisposition.HOME:
@@ -440,7 +437,6 @@ def _ed_discharge_prescription(
         if encounter.encounter_type == EncounterType.EMERGENCY
         else encounter.admission_datetime
     )
-    rng = determinism.default_rng(discharge_prescription_seed(patient.patient_id, encounter.encounter_id))
     country_key = country_slot(country)
     active = drug_safety.active_medications(patient)
     items: list[dict] = []
@@ -501,10 +497,10 @@ def _ed_discharge_prescription(
             spec = chosen
             name = _name(spec)
         else:
+            if not _marketed(spec):
+                continue  # not marketed in this country
             if rng.random() > spec.get("probability", 1.0):
                 continue
-            if not _marketed(spec):
-                continue  # not marketed in this country; drawn above to keep the stream
             name = _name(spec)
             if _skipped(name):
                 continue
@@ -678,7 +674,7 @@ def _simulate_ed_visit(
     encounter.triage_nurse_id = ed_nurse_id  # Issue #3703: authors the triage note
     vit_time = visit_time + timedelta(minutes=ED_VITALS_OFFSET_MIN)
     # Issue #3063: a presentation defined by a fever charts a triage
-    # temperature in the protocol's band, hashed from the encounter id (no draw).
+    # temperature in the protocol's band.
     _band = ((protocol or {}).get("triage_temperature_c") or {}).get(severity)
     # AVPU (Issue #2081): ED triage assesses consciousness from the state
     # (consciousness axis, then perfusion); scheduled clinic visits do not
@@ -692,7 +688,7 @@ def _simulate_ed_visit(
             rng,
             measured_by=ed_nurse_id,
             assess_avpu=proto_enc_type != "outpatient",
-            temperature=presenting_temperature(_band, encounter.encounter_id) if _band else None,
+            temperature=presenting_temperature(_band, rng) if _band else None,
         )
     ]
 
@@ -785,13 +781,14 @@ def _simulate_ed_visit(
         _indication_codes,
         country,
         cond_name,
+        rng,
         ed_medications=[str(o.display_name) for o in orders if o.order_type == OrderType.MEDICATION and o.display_name],
     )
 
     # C1-09: emit bedside procedures for ED severe cases.
     # Reuse the existing procedure engine (already keyed by internal condition
     # id) so we don't duplicate the SNOMED / CPT / K-code table. Sampled at the
-    # ED encounter rng stream, deterministic (AD-16).
+    # the ED encounter rng stream.
     from clinosim.modules.procedure.engine import generate_bedside_procedures
 
     ed_procedures = (
@@ -931,9 +928,9 @@ def _ed_lab_orders(
 ) -> tuple[list[Order], list[OrderResult]]:
     """The lab work-up of an ED visit: its orders and the results they produce.
 
-    The default triage panel of a visit without a protocol is drawn from the
-    visit ``rng``; everything else per lab order comes from its own sub-RNG
-    (AD-16), so the visit stream is consumed exactly as when this ran inline.
+    Every draw (the default triage panel of a visit without a protocol, and each
+    lab order's probability, order time, noise and result time) comes from the
+    visit ``rng``.
     """
     from clinosim.modules.observation.engine import (
         anticoagulation_indication,
@@ -975,18 +972,11 @@ def _ed_lab_orders(
         **medication_flags_from_context(patient),
     }
     _true_labs = patient_true_labs(state, patient, visit_time, _flags)
-    # AD-16: per-lab-order sub-RNG so probability skips / noise / timing draws
-    # cannot poison the patient master stream when derive_lab_values gains a new
-    # analyte (Cl/Ca emission, etc.). See inpatient.py Pass 1 for the parallel
-    # fix on the inpatient side.
-    from clinosim.seeding import individual_lab_seed
-
     for i, lab_spec in enumerate(lab_specs):
         test = lab_spec.get("test", "")
         order_id = f"ORD-{encounter.encounter_id}-ED-L{i}"
-        lab_rng = determinism.default_rng(individual_lab_seed(order_id))
         prob = lab_spec.get("probability", 1.0)
-        if lab_rng.random() > prob:
+        if rng.random() > prob:
             continue
         # A vital sign or a history item (tetanus status) is not a lab order (Issue #2583).
         if not lab_order_targets(test):
@@ -1017,7 +1007,7 @@ def _ed_lab_orders(
             # Issue #3957: a negative draw does not place the order before the arrival.
             ordered_datetime=place_in_window(
                 visit_time
-                + timedelta(minutes=int(lab_rng.normal(ED_LAB_ORDER_OFFSET_MEAN_MIN, ED_LAB_ORDER_OFFSET_STD_MIN))),
+                + timedelta(minutes=int(rng.normal(ED_LAB_ORDER_OFFSET_MEAN_MIN, ED_LAB_ORDER_OFFSET_STD_MIN))),
                 EncounterWindow(visit_time),
             ),
             ordered_by=encounter.attending_physician_id,
@@ -1033,9 +1023,9 @@ def _ed_lab_orders(
         if dist and is_qualitative_test(canon):
             # Condition-specific categorical result (Issue #2138), e.g. pyuria
             # in cystitis rather than the generic dipstick mix.
-            observed = str(lab_rng.choice(list(dist["options"]), p=list(dist["weights"])))
+            observed = str(rng.choice(list(dist["options"]), p=list(dist["weights"])))
         else:
-            observed = generate_lab_result(canon, true_val, lab_rng)
+            observed = generate_lab_result(canon, true_val, rng)
         # Issue #4372: an ED visit's indication is the patient's chronic condition.
         flag = determine_flag(
             canon,
@@ -1050,7 +1040,7 @@ def _ed_lab_orders(
             result_datetime=ed_lab_result_time(
                 visit_time,
                 order.ordered_datetime,
-                int(lab_rng.normal(ED_LAB_RESULT_OFFSET_MEAN_MIN, ED_LAB_RESULT_OFFSET_STD_MIN)),
+                int(rng.normal(ED_LAB_RESULT_OFFSET_MEAN_MIN, ED_LAB_RESULT_OFFSET_STD_MIN)),
             ),
             performed_by=lab_tech_id,
             lab_name=canon,
@@ -1061,7 +1051,9 @@ def _ed_lab_orders(
         order.status = OrderStatus.RESULTED
         orders.append(order)
         lab_results.append(order.result)
-        repeat = _serial_repeat(order, lab_spec, canon, true_val, patient, country, encounter, lab_tech_id, flag=flag)
+        repeat = _serial_repeat(
+            order, lab_spec, canon, true_val, patient, country, encounter, lab_tech_id, rng, flag=flag
+        )
         if repeat is not None and repeat.result is not None:
             orders.append(repeat)
             lab_results.append(repeat.result)
@@ -1083,28 +1075,19 @@ def _ed_imaging_orders(
     workup = (protocol or {}).get("workup", {})
     orders: list[Order] = []
     # Imaging from protocol. Issue #3238: a red flag orders the study even
-    # when the probability draw skips it; that order's time comes from a
-    # stream-free draw so the visit stream is consumed exactly as before.
+    # when the probability draw skips it.
     count("ed.workup.imaging")
     for i, img_spec in enumerate(workup.get("imaging", [])):
         test = img_spec.get("test", "")
-        if rng.random() > img_spec.get("probability", 1.0):
-            if not imaging_red_flag(img_spec, patient, visit_time):
-                continue
-            order_offset = determinism.sha_normal(
-                f"{encounter.encounter_id}|ed_imaging_red_flag|{i}",
-                ED_IMAGING_ORDER_OFFSET_MEAN_MIN,
-                ED_IMAGING_ORDER_OFFSET_STD_MIN,
-            )
-        else:
-            order_offset = rng.normal(ED_IMAGING_ORDER_OFFSET_MEAN_MIN, ED_IMAGING_ORDER_OFFSET_STD_MIN)
-        # Issue #3294: a study listed for other countries is not ordered here
-        # (after the draws above, so the visit stream does not depend on it).
+        # Issue #3294: a study listed for other countries is not ordered here.
         if not study_in_country(img_spec, country):
             continue
         # Issue #3680: a study listed for a wound site is ordered only for it.
         if not study_in_site(img_spec, ed_diagnosis_variant(protocol or {}, encounter.encounter_id)):
             continue
+        if rng.random() > img_spec.get("probability", 1.0) and not imaging_red_flag(img_spec, patient, visit_time):
+            continue
+        order_offset = rng.normal(ED_IMAGING_ORDER_OFFSET_MEAN_MIN, ED_IMAGING_ORDER_OFFSET_STD_MIN)
         orders.append(
             Order(
                 order_id=f"ORD-{encounter.encounter_id}-ED-I{i}",
@@ -1161,8 +1144,7 @@ def _ed_treatment_orders(
     A drug already ordered in the visit is one ordered by this step (the lab
     and imaging steps order no drug). Issue #4571: an item of a drug the visit
     has already ordered is not placed; the earlier order is given once and
-    states it in a note. Its order time is still drawn, so the later orders
-    keep their times.
+    states it in a note.
     """
     from clinosim.modules import drug_safety
 
@@ -1190,10 +1172,10 @@ def _ed_treatment_orders(
     count("ed.workup.treatment")
     _tx_country_key = country_slot(country)
     for i, tx in enumerate((protocol or {}).get("treatment", [])):
+        if country.upper() in {str(c).upper() for c in tx.get("locale_exclude") or []}:
+            continue  # not marketed in this country (Issue #2136)
         if rng.random() > tx.get("probability", 1.0):
             continue
-        if country.upper() in {str(c).upper() for c in tx.get("locale_exclude") or []}:
-            continue  # not marketed in this country (Issue #2136); drawn above to keep the stream
         _locale_name = tx.get("locale_name") or {}
         _tx_name = str(_locale_name.get(_tx_country_key) or tx.get("name", ""))
         _order_type = classify_encounter_treatment(_tx_name)
@@ -1220,16 +1202,11 @@ def _ed_treatment_orders(
                 same_drug_reorder=True,
             ):
                 continue
-        _ordered_at = place_in_window(
-            visit_time
-            + timedelta(minutes=int(rng.normal(ED_TREATMENT_ORDER_OFFSET_MEAN_MIN, ED_TREATMENT_ORDER_OFFSET_STD_MIN))),
-            EncounterWindow(visit_time),
-        )
         if _order_type == OrderType.MEDICATION:
             # Issue #4571: one order of a drug per visit (the JP IV acetaminophen
             # that replaces ketorolac and the order set's oral acetaminophen were
             # both given at once, 2000 mg). The earlier order is given and says
-            # so; the time drawn above keeps the stream of the later items.
+            # so.
             _earlier = _ed_order_of_same_drug(_tx_name, orders)
             if _earlier is not None:
                 _lang = lang_for(country)
@@ -1242,6 +1219,11 @@ def _ed_treatment_orders(
                     _earlier.notes.append({"text": _note})
                 count("ed.treatment.same_drug_not_placed")
                 continue
+        _ordered_at = place_in_window(
+            visit_time
+            + timedelta(minutes=int(rng.normal(ED_TREATMENT_ORDER_OFFSET_MEAN_MIN, ED_TREATMENT_ORDER_OFFSET_STD_MIN))),
+            EncounterWindow(visit_time),
+        )
         orders.append(
             Order(
                 order_id=f"ORD-{encounter.encounter_id}-ED-T{i}",

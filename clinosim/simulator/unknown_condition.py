@@ -33,7 +33,6 @@ from datetime import datetime, timedelta
 
 import numpy as np
 
-from clinosim import determinism
 from clinosim.fired_counters import count
 from clinosim.locale.i18n import t
 from clinosim.modules.critical_care.oxygen_course import OxygenCourse
@@ -63,7 +62,6 @@ from clinosim.modules.staff.engine import (
     StaffRoster,
     assign_staff,
 )
-from clinosim.seeding import individual_lab_seed
 from clinosim.simulator._unknown_condition_thresholds import (
     UNK_ADMISSION_HOUR_MAX_EXCLUSIVE,
     UNK_ADMISSION_HOUR_MIN,
@@ -361,13 +359,9 @@ def _simulate_unknown_condition(
         for order in all_orders:
             canon = canonical_lab_name(order.display_name)
             if order.order_type.value == "lab" and order.status == OrderStatus.PLACED and canon in true_labs:
-                # AD-16: per-lab-order sub-RNG, as in the inpatient / ED / outpatient
-                # paths, so result timing, noise and technician draws never touch
-                # the encounter stream (Issue #2527).
-                lab_rng = determinism.default_rng(individual_lab_seed(order.order_id))
                 # unknown condition: no hospital state
-                result_time = calculate_result_time_from_state(order, None, {}, lab_rng)
-                observed = generate_lab_result(canon, true_labs[canon], lab_rng)
+                result_time = calculate_result_time_from_state(order, None, {}, rng)
+                observed = generate_lab_result(canon, true_labs[canon], rng)
                 flag = determine_flag(
                     canon,
                     observed,
@@ -378,7 +372,7 @@ def _simulate_unknown_condition(
                     # Issue #4372: no protocol names an indication here.
                     indication=anticoagulation_indication(chronic_conditions=patient.chronic_conditions),
                 )
-                tech_id = assign_staff("lab_result", "", roster, lab_rng).get("performing_technician", FALLBACK_TECH_ID)
+                tech_id = assign_staff("lab_result", "", roster, rng).get("performing_technician", FALLBACK_TECH_ID)
                 order.result = OrderResult(
                     result_datetime=result_time,
                     performed_by=tech_id,
@@ -486,8 +480,7 @@ def _simulate_unknown_condition(
     # ANY inpatient stay — unknown-condition admissions are physically
     # real hospitalizations from the patient's viewpoint. Running the
     # stage now restores the missing per-encounter clinical documentation.
-    # Device + HAI enrichers self-gate on icu_transferred, so this call
-    # is byte-neutral for the enrichers that were the original rationale.
+    # Device + HAI enrichers self-gate on icu_transferred.
     # Guarded on ``config is not None`` so unit tests that pass config=None
     # continue to work — the enricher stage requires config.country for
     # per-country spec dispatch.

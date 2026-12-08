@@ -18,7 +18,6 @@ literals or module-scope constants.
 from __future__ import annotations
 
 __all__ = [
-    "BMI_MEASUREMENT_NOISE_SD",
     "CHECKUP_TYPE_REGIONAL_UNION_AGE_MIN",
     "CHECKUP_TYPE_SPECIFIC_AGE_MIN",
     "DBP_MEASUREMENT_NOISE_SD",
@@ -41,17 +40,6 @@ __all__ = [
     "SBP_PHYSIOLOGIC_MIN",
     "SBP_VITALS_FALLBACK",
 ]
-
-
-# ---------------------------------------------------------------------------
-# BMI — measurement + interpretation
-# ---------------------------------------------------------------------------
-
-BMI_MEASUREMENT_NOISE_SD: float = 0.3
-"""SD (kg/m²) of the former measurement-day BMI noise draw. The checkup BMI
-is now computed from the height and weight charted on the checkup
-encounter (Issue #3167); the draw is still taken, and discarded, so the
-patient's later checkup results keep their values."""
 
 
 # ---------------------------------------------------------------------------

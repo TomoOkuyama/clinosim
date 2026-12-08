@@ -39,10 +39,10 @@
     },
     "sections": {
       "assessment": "[Mock LLM response #34 — assessment]",
-      "objective": "BP 113/77 mmHg, HR 111 回/分, RR 20 回/分, SpO2 98% (RA), T 37.5°C (直近24時間: HR 最大 113 回/分、RR 最大 21 回/分)。身体所見: 前日と著変なし",
+      "objective": "BP 116/78 mmHg, HR 108 回/分, RR 20 回/分, SpO2 96% (RA), T 36.6°C。一般状態: 意識清明。循環器、呼吸器、腹部、神経: 前日と著変なし",
       "plan": "[Mock LLM response #34 — plan]",
       "subjective": "[Mock LLM response #34 — subjective]"
     },
-    "text": "S（主観） [Mock LLM response #34 — subjective]\nO（客観） BP 113/77 mmHg, HR 111 回/分, RR 20 回/分, SpO2 98% (RA), T 37.5°C (直近24時間: HR 最大 113 回/分、RR 最大 21 回/分)。身体所見: 前日と著変なし\nA（評価） [Mock LLM response #34 — assessment]\nP（計画） [Mock LLM response #34 — plan]"
+    "text": "S（主観） [Mock LLM response #34 — subjective]\nO（客観） BP 116/78 mmHg, HR 108 回/分, RR 20 回/分, SpO2 96% (RA), T 36.6°C。一般状態: 意識清明。循環器、呼吸器、腹部、神経: 前日と著変なし\nA（評価） [Mock LLM response #34 — assessment]\nP（計画） [Mock LLM response #34 — plan]"
   }
 }

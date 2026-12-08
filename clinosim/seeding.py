@@ -42,25 +42,6 @@ def text_seed(text: str) -> int:
     return int(hashlib.sha256(text.encode()).hexdigest(), 16) % (2**32)
 
 
-def panel_specimen_seed(parent_order_id: str) -> int:
-    """Per-panel-parent deterministic sub-seed in ``[0, 2**32)``.
-
-    Panel orders model **one specimen per parent order** (e.g. a CBC order produces
-    one tube that yields WBC/Hb/Hct/Plt). Specimen-rejection and per-analyte
-    hemolysis must therefore draw from a stream **isolated from the patient-scoped
-    master RNG** so that adding a panel registry entry does not cascade into
-    unrelated patients' cohorts (AD-16). The parent ``order_id`` is itself derived
-    deterministically from the master seed by the simulator, so this seed is stable
-    across runs and unique per panel-order without needing the master seed itself.
-
-    The salt pins the formula: any change to the salt or the digest length shifts
-    every panel-children RNG stream and therefore the panel-children Observations.
-    """
-    salt = "clinosim:panel-children:v1"
-    digest = hashlib.sha256(f"{salt}|{parent_order_id}".encode()).digest()[:6]
-    return int.from_bytes(digest, "big") % (2**32)
-
-
 def chronic_medication_seed(patient_id: str) -> int:
     """Per-patient deterministic sub-seed for chronic-medication selection (Issue #439).
 
@@ -73,10 +54,8 @@ def chronic_medication_seed(patient_id: str) -> int:
     shifted every downstream draw for that patient AND cascaded across the
     whole cohort because the master stream is shared across patients.
 
-    Sibling of ``panel_specimen_seed`` / ``individual_lab_seed`` — the same
-    AD-16 pattern applied to the drug-selection layer. See CLAUDE.md
-    "Per-order lab RNG isolation" (AD-59) for precedent; this helper extends
-    the pattern to chronic-medication sampling per Issue #439 P1.
+    The seed is kept because the same patient's regimen is re-derived by
+    every yearly activation and by the longitudinal engine, which must agree.
 
     Patient IDs are themselves derived deterministically from the master seed
     by population activation, so this sub-seed is stable across runs and
@@ -84,49 +63,6 @@ def chronic_medication_seed(patient_id: str) -> int:
     """
     salt = "clinosim:chronic-medication:v1"
     digest = hashlib.sha256(f"{salt}|{patient_id}".encode()).digest()[:6]
-    return int.from_bytes(digest, "big") % (2**32)
-
-
-def discharge_prescription_seed(patient_id: str, encounter_id: str) -> int:
-    """Per-(patient, encounter) deterministic sub-seed for discharge Rx (Issue #439).
-
-    `build_discharge_rx` (simulator/discharge_rx.py) samples the discharge-oral block via
-    `select_with_exclusive_classes` (categorical + Bernoulli) plus a
-    `continue_at_discharge` loop. Pre-Issue-439 that sampling drew from the
-    patient-scoped master RNG, so YAML edits to `drugs.discharge_oral` or
-    `drugs.<category>` cascaded across unrelated patients' cohorts.
-
-    Sibling of ``chronic_medication_seed`` — same AD-16 rationale, keyed on
-    the encounter (not just the patient) because discharge sampling is
-    per-admission (multiple admissions per patient must draw independently).
-
-    Both patient_id and encounter_id are derived deterministically from the
-    master seed by the simulator, so this sub-seed is stable across runs.
-    """
-    salt = "clinosim:discharge-prescription:v1"
-    digest = hashlib.sha256(f"{salt}|{patient_id}|{encounter_id}".encode()).digest()[:6]
-    return int.from_bytes(digest, "big") % (2**32)
-
-
-def ambulatory_visit_length_seed(encounter_id: str) -> int:
-    """Per-encounter deterministic sub-seed in ``[0, 2**32)`` for the
-    outpatient (AMB) encounter length draw (Issue #927).
-
-    Isolating the length draw from the master patient-scoped ``opd_rng``
-    means the switch from a single ``rng.integers(15, 45)`` to a
-    per-visit-type triangular draw does NOT shift any downstream RNG
-    consumer (vitals derivation, lab-tech assignment, prescription
-    sampling all keep their pre-fix byte-shape). The only cascade is
-    the length column itself, which is the intended behavior change.
-
-    Sibling of ``individual_lab_seed`` — same AD-16 rationale, keyed on
-    ``encounter_id`` which is itself derived deterministically from the
-    master seed by the simulator (``create_inpatient_encounter``), so
-    this sub-seed is stable across runs and unique per outpatient
-    encounter without needing the master seed.
-    """
-    salt = "clinosim:ambulatory-visit-length:v1"
-    digest = hashlib.sha256(f"{salt}|{encounter_id}".encode()).digest()[:6]
     return int.from_bytes(digest, "big") % (2**32)
 
 
@@ -143,10 +79,8 @@ def issue939_procedure_seed(encounter_id: str, proc_type: str) -> int:
     downstream RNG consumer (labs, imaging, discharge Rx, memoize cache)
     keeps its pre-fix byte-shape.
 
-    Sibling of ``discharge_prescription_seed`` /
-    ``ambulatory_visit_length_seed`` — same AD-16 rationale, keyed on
-    encounter_id (per-admission draws) plus the procedure_type discriminator
-    so each of the five dispatch decisions is independent.
+    Keyed on encounter_id (per-admission draws) plus the procedure_type
+    discriminator so each of the five dispatch decisions is independent.
     """
     salt = "clinosim:issue939-procedure:v1"
     digest = hashlib.sha256(f"{salt}|{encounter_id}|{proc_type}".encode()).digest()[:6]
@@ -202,36 +136,6 @@ def chemotherapy_regimen_seed(patient_id: str, cancer_code: str) -> int:
     """
     salt = "clinosim:chemotherapy-regimen:v1"
     digest = hashlib.sha256(f"{salt}|{patient_id}|{cancer_code}".encode()).digest()[:6]
-    return int.from_bytes(digest, "big") % (2**32)
-
-
-def daily_output_seed(patient_id: str, day: int) -> int:
-    """Per-patient, per-day sub-seed in ``[0, 2**32)`` for measured output other
-    than urine (Issue #2648), so adding it does not shift the stay stream."""
-    salt = "clinosim:daily-other-output:v1"
-    digest = hashlib.sha256(f"{salt}|{patient_id}|{day}".encode()).digest()[:6]
-    return int.from_bytes(digest, "big") % (2**32)
-
-
-def individual_lab_seed(order_id: str) -> int:
-    """Per-individual-lab-order deterministic sub-seed in ``[0, 2**32)``.
-
-    A non-panel scalar lab order (e.g. ``{test: "Cl"}`` posted by a disease YAML
-    outside a BMP envelope) is conceptually one specimen, so specimen-rejection,
-    hemolysis, technician assignment, and noise must draw from an isolated stream
-    just like panel children do (AD-16). Pre-2026-06-23 the lab loop drew these
-    from the patient-scoped master RNG, which meant any YAML edit that flipped a
-    ``{test:"X"}`` order from "engine doesn't produce X" to "engine produces X"
-    silently changed the master stream and shuffled unrelated patients' cohorts.
-    Routing all individual lab orders through this sub-seed completes what
-    ``panel_specimen_seed`` started for panel children.
-
-    Order IDs are themselves derived deterministically from the master seed by
-    the simulator, so this sub-seed is stable across runs and unique per order
-    without needing the master seed.
-    """
-    salt = "clinosim:individual-lab:v1"
-    digest = hashlib.sha256(f"{salt}|{order_id}".encode()).digest()[:6]
     return int.from_bytes(digest, "big") % (2**32)
 
 
@@ -417,18 +321,6 @@ def _digest_int(text: str, n_bytes: int) -> int:
     return int.from_bytes(hashlib.sha256(text.encode()).digest()[:n_bytes], "big")
 
 
-def radiation_therapy_seed(encounter_id: str) -> int:
-    """Per-encounter seed of the oncology follow-up radiation-therapy draw (64-bit)."""
-    return _digest_int(f"rt:{encounter_id}", 8)
-
-
-def vasopressor_start_seed(encounter_id: str, day: int) -> int:
-    """Per-(encounter, hospital day) seed of the staff draw of the
-    medication administrations of a vasopressor started from hypotension
-    (Issue #3332, 64-bit); the stay's own RNG is not read."""
-    return _digest_int(f"vasopressor-start:{encounter_id}:{day}", 8)
-
-
 def complication_antibiotic_seed(encounter_id: str, day: int, complication: str) -> int:
     """Per-(encounter, hospital day, complication) seed of the staff draw of the
     medication administrations of an antibiotic started for a complication
@@ -443,52 +335,12 @@ def complication_treatment_seed(encounter_id: str, day: int, complication: str, 
     return _digest_int(f"complication-treatment:{encounter_id}:{day}:{complication}:{action}", 8)
 
 
-def discharge_day_mar_seed(encounter_id: str) -> int:
-    """Per-encounter seed of the staff draw of the medication administrations
-    of the discharge day, charted after the day loop up to the discharge time
-    (Issue #4430, 64-bit; it replaces the seed of the first basal insulin dose
-    of a ketoacidosis transition on that day, Issue #4402); the stay's own RNG
-    is not read."""
-    return _digest_int(f"discharge-day-mar:{encounter_id}", 8)
-
-
-def post_dialysis_mar_seed(encounter_id: str, day: int) -> int:
-    """Per-encounter-day seed of the staff draw of the supplemental doses charted
-    after a hemodialysis session (Issue #4657, 64-bit); the stay's own RNG is
-    not read."""
-    return _digest_int(f"post-dialysis-mar:{encounter_id}:{day}", 8)
-
-
 def co_disease_orders_seed(encounter_id: str) -> int:
     """Per-encounter seed of the admission orders of a mixed admission's
     co-disease (Issue #3392, 64-bit): the placement times of its labs,
     medications and studies. The stay's own RNG is not read, so the primary
     disease's orders and the rest of the stay do not move."""
     return _digest_int(f"co-disease-orders:{encounter_id}", 8)
-
-
-def avpu_day_seed(patient_id: str, day: int) -> int:
-    """Per-(patient, hospital day) seed of the day-stable AVPU level (64-bit)."""
-    return _digest_int(f"avpu:{patient_id}:{day}", 8)
-
-
-def adl_discharge_seed(encounter_id: str) -> int:
-    """Per-encounter seed of the discharge-day Barthel assessment noise (Issue
-    #3647, 64-bit); the stay's own RNG is not read."""
-    return _digest_int(f"adl-discharge:{encounter_id}", 8)
-
-
-def facility_discharge_seed(encounter_id: str) -> int:
-    """Per-encounter seed of the draw that sends a live discharge on to a
-    nursing facility (Issue #4585, 64-bit); the stay's own RNG is not read."""
-    return _digest_int(f"facility-discharge:{encounter_id}", 8)
-
-
-def complication_avpu_seed(patient_id: str, day: int, complication: str) -> int:
-    """Per-(patient, hospital day, complication) seed of the AVPU level a
-    consciousness-lowering complication sets on the readings from its onset
-    (Issue #3540, 64-bit); the stay's own RNG is not read."""
-    return _digest_int(f"complication-avpu:{patient_id}:{day}:{complication}", 8)
 
 
 def terminal_course_seed(patient_id: str, encounter_id: str) -> int:

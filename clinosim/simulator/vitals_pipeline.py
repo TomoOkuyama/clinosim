@@ -4,10 +4,9 @@ Extracted verbatim from ``clinosim/simulator/inpatient.py`` — no logic
 changes. Groups the 5 per-day physiological-observation producers plus
 their supporting frozensets into a single topic-owned module.
 
-The functions here consume the master RNG in a specific order (the
-`_generate_vitals` inner `_emit` closure calls `o2_for` and `avpu_from_state`
-which draw from the same RNG). Extraction preserves the byte-neutral
-contract: no reordering, no logic changes, only a name move.
+The functions here draw from the stay's RNG, which the caller passes in
+(the `_generate_vitals` inner `_emit` closure calls `o2_for`, which draws from
+the same RNG).
 
 Public per-day API (called from `inpatient.py::_run_daily_loop` and
 from `unknown_condition.py::_simulate_unknown_condition`):
@@ -47,7 +46,6 @@ from datetime import date, datetime, timedelta
 
 import numpy as np
 
-from clinosim import determinism
 from clinosim.fired_counters import count
 from clinosim.modules.critical_care.oxygen_course import OxygenCourse, oxygen_course_rules, round_oxygen_flow
 from clinosim.modules.critical_care.oxygen_therapy import o2_for, o2_target, spo2_on_oxygen
@@ -86,7 +84,6 @@ from clinosim.modules.physiology._vital_signs_thresholds import (
     PAIN_SCORE_SCALE,
 )
 from clinosim.modules.physiology.engine import derive_observed_vitals, perfusion_acute_reading, room_air_saturation
-from clinosim.seeding import avpu_day_seed, complication_avpu_seed, daily_output_seed
 from clinosim.simulator._adl_thresholds import (
     ADL_ACUITY_FULL_AT,
     ADL_ASSESSMENT_INTERVAL_DAYS,
@@ -312,24 +309,24 @@ def _generate_daily_io(
 ) -> IntakeOutputRecord:
     """Generate daily intake/output record.
 
-    The three draws (IV, oral, urine) keep their order and count; what changed
-    in Issue #3271 is the mean each is drawn around, which now follows the
-    clinical situation (fluid restriction, resuscitation, renal function,
-    volume status, perfusion, a loop diuretic given today) and the charted
+    The draws (IV, oral, stool, urine) come from the stay's ``rng``. Since Issue
+    #3271 the mean each is drawn around follows the clinical situation (fluid
+    restriction, resuscitation, renal function, volume status, perfusion, a loop diuretic given today) and the charted
     output includes the estimated insensible loss. See
     ``clinosim.modules.observation.fluid_balance_model``.
 
     Issue #3409: once the maintenance IV-fluid order is stopped
-    (``maintenance_iv_stopped``) the IV draw is still made (the stream is unchanged) but its
-    value is discarded, so the day carries no IV intake except the KVO line of a
-    fluid-restricted patient, and the oral intake mean is at least the
+    (``maintenance_iv_stopped``) the IV intake is not drawn, so the day carries no IV
+    intake except the KVO line of a fluid-restricted patient, and the oral intake mean is at least the
     rules' ``oral_intake_mean_ml_after_stop`` (the patient drinks to cover it).
     """
     ctx = FluidContext(disease_id=disease_id, weight_kg=patient.weight_kg, on_loop_diuretic=on_loop_diuretic)
     scale = weight_scale(ctx.weight_kg)
     regimen = iv_regimen(state, ctx, day, IO_EARLY_DAY_THRESHOLD)
     intake_p = fluid_params().intake
-    if regimen == "restricted":
+    if maintenance_iv_stopped and regimen != "restricted":
+        iv = 0
+    elif regimen == "restricted":
         iv = int(rng.normal(intake_p.kvo_iv_ml * scale, intake_p.kvo_iv_sd * scale))
     elif regimen == "early":
         iv = int(rng.normal(intake_p.early_day_iv_ml * scale, intake_p.early_day_iv_sd * scale))
@@ -339,9 +336,6 @@ def _generate_daily_io(
         iv = int(rng.normal(DEHYDRATION_IV_ML * scale, DEHYDRATION_IV_SD * scale))  # dehydrated
     else:
         iv = int(rng.normal(MAINTENANCE_IV_ML * scale, MAINTENANCE_IV_SD * scale))  # maintenance
-
-    if maintenance_iv_stopped and regimen != "restricted":
-        iv = 0
 
     # Oral intake: improves as patient recovers
     oral_mean: float
@@ -360,11 +354,9 @@ def _generate_daily_io(
     scaled_oral_mean = oral_mean * scale if oral_cap is None else min(oral_mean * scale, oral_cap)
     oral = int(rng.normal(scaled_oral_mean, oral_sd * scale))
 
-    # Stool charted on the I/O sheet (Issue #2648), drawn from a per-patient,
-    # per-day sub-stream so the stay RNG (and every later draw) is unchanged.
-    other_rng = determinism.default_rng(daily_output_seed(patient.patient_id, day))
+    # Stool charted on the I/O sheet (Issue #2648).
     stool_p = IO_STOOL_DAY0_PROBABILITY if day == 0 else IO_STOOL_DAILY_PROBABILITY
-    stool = int(max(0.0, other_rng.normal(IO_STOOL_MEAN_ML, IO_STOOL_SD_ML))) if other_rng.random() < stool_p else 0
+    stool = int(max(0.0, rng.normal(IO_STOOL_MEAN_ML, IO_STOOL_SD_ML))) if rng.random() < stool_p else 0
     # "Other" output also carries the estimated insensible loss (Issue #3271).
     other = stool + int(insensible_loss_ml(ctx.weight_kg))
 
@@ -488,21 +480,17 @@ def lower_consciousness_from(
     since: datetime,
     state,
     disease_id: str,
-    patient_id: str,
     day: int,
-    complication: str,
+    rng: np.random.Generator,
 ) -> None:
     """Rewrite, in place, the AVPU of the readings charted at or after
     ``since`` (the onset of a complication that lowers consciousness, applied
     after the day's vital signs were generated, Issue #3540) from the state
     that now carries the complication's impact. One day-stable level is
-    derived on a sub-RNG seeded by the patient, day and complication (the
-    stay's stream is not read), and a reading is only ever made more
+    drawn from the stay's ``rng``, and a reading is only ever made more
     impaired, never raised. Readings without an AVPU are left alone."""
     count("avpu.caller.complication_rewrite")
-    new_level = avpu_from_state(
-        state, disease_id, day, determinism.default_rng(complication_avpu_seed(patient_id, day, complication))
-    )
+    new_level = avpu_from_state(state, disease_id, day, rng)
     for i, v in enumerate(vitals):
         if v.timestamp < since or not v.consciousness_level:
             continue
@@ -623,18 +611,10 @@ def _generate_vitals(
     # same-day pairs when consumers join by day (audit fingerprint:
     # median GCS=14 across every AVPU category, 52 % same-day contradictions).
     #
-    # RNG-neutral: sample once via a per-day sub-RNG derived from
-    # ``sha256("avpu:<patient>:<day>")`` — the master ``rng`` is left
-    # untouched by this pre-computation. Every ``_emit`` call that would
-    # have consumed the master ``rng`` in ``avpu_from_state`` still does so (so
-    # downstream vitals see the same master-rng stream); the closure
-    # simply substitutes the cached day-stable AVPU for the returned
-    # value. See ``feedback_rng_neutral_additive_field`` /
-    # ``feedback_rng_shift_patient_cache_cascade`` — same pattern.
+    # The level is drawn once per (stay, day) from the stay's ``rng`` and every
+    # reading that assesses consciousness carries it.
     count("avpu.caller.ward_day_stable")
-    _stable_day_avpu = avpu_from_state(
-        state, disease_id, day, determinism.default_rng(avpu_day_seed(patient.patient_id, day))
-    )
+    _stable_day_avpu = avpu_from_state(state, disease_id, day, rng)
 
     # Routine full-vitals schedule by acuity
     # Critically unstable (septic shock, acute MI, hemorrhagic stroke, subdural
@@ -664,12 +644,9 @@ def _generate_vitals(
             # in time order once the day's readings are all made (below).
             reading_states[len(vitals)] = at if at is not None else state
             o2_draws.append((len(vitals), time, raw["spo2"], o2_for(raw["spo2"], disease_id, rng)))
-        # Issue #911: preserve master-rng consumption for downstream
-        # determinism (call avpu_from_state and discard) but return the per-day
-        # stable AVPU. See the ``_stable_day_avpu`` derivation above.
+        # Issue #911: the per-day stable AVPU (see ``_stable_day_avpu`` above).
         if "loc" in fields:
             count("avpu.caller.ward_reading")
-            avpu_from_state(state, disease_id, day, rng)  # RNG consumption preserved
             loc = _stable_day_avpu
         else:
             loc = ""

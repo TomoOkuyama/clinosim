@@ -103,7 +103,7 @@ def _state():
     )
 
 
-def test_io_has_no_iv_after_the_stop_and_keeps_the_draw_count() -> None:
+def test_io_has_no_iv_after_the_stop() -> None:
     patient = SimpleNamespace(patient_id="POP-000777", weight_kg=70.0)
     rng_a, rng_b = determinism.default_rng(3), determinism.default_rng(3)
     running = [_generate_daily_io(_state(), patient, d, ADMIT, rng_a) for d in range(8)]
@@ -114,4 +114,3 @@ def test_io_has_no_iv_after_the_stop_and_keeps_the_draw_count() -> None:
     assert [r.intake_oral_ml for r in stopped[:4]] == [r.intake_oral_ml for r in running[:4]]
     # the patient drinks to cover the stopped IV volume
     assert min(r.intake_oral_ml for r in stopped[4:]) > 800
-    assert rng_a.random() == rng_b.random()

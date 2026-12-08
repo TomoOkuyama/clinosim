@@ -7,7 +7,7 @@
 # running up to the day before the discharge in this stay, so the step-down falls
 # back to that day.
 id: icu_step_down_before_discharge
-count: 6
+count: 30
 disease: acute_mi
 severity: severe
 patient: {age: 66, sex: M}

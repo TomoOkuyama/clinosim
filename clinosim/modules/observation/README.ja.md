@@ -184,10 +184,8 @@ from clinosim.modules.observation.true_labs import (
   `derive_sub_seed(master_seed, ENRICHER_SEED_OFFSETS["microbiology"]
   (770_077), encounter_id)` を使う。`culture_results` に新
   organism を追加しても無関係な患者 stream を shift しない。
-- Lab 結果 variability は **per-order** RNG
-  (`clinosim/seeding.py:panel_specimen_seed` /
-  `individual_lab_seed` — AD-59) で呼ばれ、患者 master RNG は使わない。
-  YAML edit で新 analyte を追加しても無関係な患者は byte-clean。
+- Lab 結果 variability は呼び出し側が渡す RNG から引く。lab pipeline
+  では入院の乱数列、ED・外来の受診ではその受診の乱数列。
 - `true_labs.py` (`patient_true_labs`, `relate_egfr_to_creatinine`) は乱数を引かない。発火カウンタ (`observation.true_labs.derived`, `observation.egfr.related`, `observation.egfr.cancelled`) は RNG 中立。
 
 ## 依存

@@ -6,7 +6,7 @@ admission date plus the length of stay, 09:00-16:00), which no loop day
 charted, so the scheduled morning doses of a patient still in hospital were
 not on the record. After the loop, ``daily_loop._discharge_day_doses`` starts
 that day like any other (the start-of-day stops) and charts the orders still
-running with the day's holds, drawing its staff from a sub-seed of its own;
+running with the day's holds, drawing its staff from the stay's stream;
 ``medication_pipeline.doses_before_discharge`` keeps the doses at or before
 the discharge time. A stay that ends in death charts nothing on that day.
 """
@@ -16,13 +16,11 @@ from __future__ import annotations
 from datetime import datetime, timedelta
 from types import SimpleNamespace
 
-import numpy as np
 import pytest
 
 from clinosim import determinism
 from clinosim.modules.order.mar import generate_mar
 from clinosim.modules.renal.aki_response import AkiCourse, aki_response_rules
-from clinosim.seeding import discharge_day_mar_seed
 from clinosim.simulator import daily_loop as dl
 from clinosim.simulator.medication_pipeline import doses_before_discharge
 from clinosim.types.clinical import PhysiologicalState
@@ -69,6 +67,7 @@ def _discharge_stay() -> SimpleNamespace:
         child=None,
         ed_start=None,
         encounter_id="ENC-4430",
+        rng=determinism.default_rng(4430),
     )
 
 
@@ -106,8 +105,8 @@ def test_a_dose_jittered_past_the_discharge_is_not_kept() -> None:
     assert doses_before_discharge([given, held], DISCHARGE) == [held]
 
 
-def test_the_discharge_day_draws_its_staff_from_its_own_seed() -> None:
-    """The staff draw comes from ``discharge_day_mar_seed``, so the stay's stream is not moved."""
+def test_the_discharge_day_draws_its_staff_from_the_stay_stream() -> None:
+    """The staff draw comes from the stay's stream."""
     order = _q6h()
     stay = _discharge_stay()
     day_doses = dl._discharge_day_doses(stay, _loop_run([order]), LOS)
@@ -118,10 +117,9 @@ def test_the_discharge_day_draws_its_staff_from_its_own_seed() -> None:
         ADMIT,
         department=stay.department,
         roster=stay.roster,
-        rng=determinism.default_rng(discharge_day_mar_seed(stay.encounter_id)),
+        rng=determinism.default_rng(4430),
     )
     assert day_doses == expected
-    assert discharge_day_mar_seed("ENC-4430") != discharge_day_mar_seed("ENC-4431")
 
 
 def test_the_discharge_day_doses_are_held_by_the_stay_state(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -170,9 +168,3 @@ def test_an_order_stopped_at_the_start_of_the_discharge_day_is_not_charted() -> 
     run = _loop_run([fluid], oral_diet_since_day=LOS - maintenance_iv_fluid_rules().grace_days)
     assert dl._discharge_day_doses(_discharge_stay(), run, LOS) == []
     assert fluid.status == OrderStatus.STOPPED and fluid.end_datetime == DISCHARGE_DAY_START
-
-
-def test_the_seed_is_a_64_bit_value() -> None:
-    seed = discharge_day_mar_seed("ENC-4430")
-    assert 0 <= seed < 2**64
-    np.random.default_rng(seed)

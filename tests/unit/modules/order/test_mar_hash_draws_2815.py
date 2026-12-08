@@ -1,5 +1,4 @@
-"""Issue #2815: MAR refusal and timing jitter come from hashes, so the number
-of administrations shifts no draw of the stay's stream."""
+"""Issue #2815: MAR refusal and timing jitter come from hashes of the administration."""
 
 from __future__ import annotations
 
@@ -23,13 +22,46 @@ def test_sha_normal_has_the_stated_mean_and_sd() -> None:
     assert abs(statistics.pstdev(xs) - 10.0) < 0.3
 
 
-def test_mar_draws_do_not_consume_the_stream() -> None:
-    """Generating the MAR leaves the stay's stream where the per-order draws
-    alone put it: refusal and jitter take nothing from it."""
-    import inspect
+def test_dose_times_and_status_do_not_depend_on_the_stream() -> None:
+    """Refusal and jitter are hashes of the administration: charting an order on
+    any stream gives the same times and statuses, which the renal dose review
+    (``renal_placement._doses_at``, charting the order alone on a fresh stream)
+    relies on to read the times of the stay's own MAR."""
+    from datetime import datetime, timedelta
+    from types import SimpleNamespace
 
-    from clinosim.modules.order import mar
+    import numpy as np
 
-    src = inspect.getsource(mar.generate_mar)
-    assert "rng.random() < MAR_PATIENT_REFUSAL_PROBABILITY" not in src
-    assert "rng.normal(MAR_JITTER_MEAN_MIN" not in src
+    from clinosim.modules.order.engine import enrich_medication_order
+    from clinosim.modules.order.mar import generate_mar
+    from clinosim.types.encounter import Order, OrderStatus, OrderType
+    from clinosim.types.staff import StaffRoster
+
+    admission = datetime(2024, 4, 5, 13, 30)
+    patient = SimpleNamespace(patient_id="P1", current_medications=[], age=60, baseline_vitals=None)
+    order = enrich_medication_order(
+        Order(
+            order_id="ORD-E1-HM-01",
+            encounter_id="E1",
+            patient_id="P1",
+            order_type=OrderType.MEDICATION,
+            display_name="Metoprolol",
+            ordered_datetime=admission + timedelta(minutes=60),
+            status=OrderStatus.PLACED,
+            route="PO",
+            frequency="BID",
+        ),
+        "25mg",
+    )
+
+    def charted(seed: int) -> list[tuple]:
+        mars = [
+            m
+            for day in range(6)
+            for m in generate_mar(
+                patient, [order], day, admission, roster=StaffRoster(), rng=np.random.default_rng(seed + day)
+            )
+        ]
+        return [(m.scheduled_datetime, m.actual_datetime, m.status) for m in mars]
+
+    assert charted(0) == charted(1000) and len(charted(0)) > 5

@@ -7,7 +7,6 @@ from datetime import datetime
 import numpy as np
 import pytest
 
-from clinosim.seeding import adl_discharge_seed
 from clinosim.simulator._adl_thresholds import ADL_MAX_GAIN_PER_ASSESSMENT
 from clinosim.simulator.vitals_pipeline import _barthel_expected, _generate_adl_assessment
 from clinosim.types.clinical import PhysiologicalState
@@ -63,13 +62,7 @@ def test_day_zero_is_unchanged_by_the_new_arguments() -> None:
 
 
 def test_discharge_day_assessment_is_made_off_the_weekly_schedule() -> None:
-    rng = np.random.default_rng(adl_discharge_seed("ENC-1"))
+    rng = np.random.default_rng(1)
     assert _generate_adl_assessment(_febrile(), _PATIENT, 5, _ADMIT, rng) is None
-    adl = _generate_adl_assessment(
-        _febrile(), _PATIENT, 5, _ADMIT, np.random.default_rng(adl_discharge_seed("ENC-1")), at_discharge=True
-    )
+    adl = _generate_adl_assessment(_febrile(), _PATIENT, 5, _ADMIT, np.random.default_rng(1), at_discharge=True)
     assert adl is not None and adl.date == datetime(2026, 7, 24).date()
-
-
-def test_discharge_seed_is_stable_and_per_encounter() -> None:
-    assert adl_discharge_seed("ENC-1") == adl_discharge_seed("ENC-1") != adl_discharge_seed("ENC-2")

@@ -7,6 +7,8 @@
 # stopped, so its hold stays open through the follow-up visits and the next
 # year's profile leaves it out (Issue #4288). The uremic bleed (day 5) and the uremic encephalopathy (day 13)
 # are forced: before Issue #4555 chance draws of them held the creatinine up to the Japanese AKI discharge hold.
+# Whether the creatinine still meets the AKI definition at the discharge is a result of the stay: the discharge hold fires
+# under the AKI rule in the country whose stay ends with the injury active and under the protocol rule in the other.
 id: aki_home_metformin_arb_held_and_kept_off
 kind: stay_followup
 disease: acute_kidney_injury
@@ -22,5 +24,5 @@ expect:
   all:
     - held_medication.recorded
     - held_medication.kept_off.derived
-  US: [discharge.hold.protocol]
-  JP: [discharge.hold.aki]
+  US: [discharge.hold.aki]
+  JP: [discharge.hold.protocol]

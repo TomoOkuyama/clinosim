@@ -291,12 +291,10 @@ from clinosim.modules.order.stop_marker import (
 
 ## 決定論
 
-- **`panel_specimen_seed(parent_order_id)`** と
-  **`individual_lab_seed(order_id)`** ([`clinosim/seeding.py`](../../seeding.py))
-  — AD-59 per-order sub-seed。panel order は 1 検体を共有し、
-  individual scalar order は各自 per-order seed。本モジュールの発注
-  関数は両 helper が seed する id を持った `Order` を返すため、
-  新 lab 追加は無関係な患者 stream を shift しない。
+- 検査結果は lab pipeline (`simulator/lab_pipeline.py`) が入院の RNG
+  から引く。panel order は 1 検体 (親の棄却 draw は 1 回)、individual
+  scalar order は各自 1 検体。本モジュールの発注関数は `Order` を返す
+  だけで、結果の乱数は引かない。
 - 本モジュール専用のサブ seed offset は `ENRICHER_SEED_OFFSETS` に
   存在しない。発注構築は encounter simulator が imperative に呼び、
   per-encounter RNG を渡す。`discontinue_flip` /
@@ -555,11 +553,11 @@ RNG を使わないため `ENRICHER_SEED_OFFSETS` entry なし) として、
 | Consumer | 場所 | 役割 |
 | --- | --- | --- |
 | Inpatient encounter | [`clinosim/simulator/inpatient.py`](../../simulator/inpatient.py) | `place_admission_orders` (内部で `supportive[]` を `classify_inpatient_supportive` で分類) + `place_imaging_orders` + `enrich_medication_order` を呼ぶ。 |
-| Emergency encounter | [`clinosim/simulator/emergency.py`](../../simulator/emergency.py) | `treatment[]` に `classify_encounter_treatment`、`enrich_medication_order`、ED lab に `individual_lab_seed`、小児の治療 / 退院処方用量に `pediatric_order_name`。 |
-| Outpatient encounter | [`clinosim/simulator/outpatient.py`](../../simulator/outpatient.py) | `enrich_medication_order` (chemo `cycle_orders` 含む) + `individual_lab_seed`。 |
+| Emergency encounter | [`clinosim/simulator/emergency.py`](../../simulator/emergency.py) | `treatment[]` に `classify_encounter_treatment`、`enrich_medication_order`、ED lab はその受診の RNG、小児の治療 / 退院処方用量に `pediatric_order_name`。 |
+| Outpatient encounter | [`clinosim/simulator/outpatient.py`](../../simulator/outpatient.py) | `enrich_medication_order` (chemo `cycle_orders` 含む)。lab はその受診の RNG から引く。 |
 | Daily loop | [`clinosim/simulator/daily_loop.py`](../../simulator/daily_loop.py) | `place_daily_lab_orders` + `place_imaging_orders`、treatment / escalation 発注に `classify_encounter_treatment` / `classify_escalation_treatment`。 |
 | Unknown-condition walkthrough | [`clinosim/simulator/unknown_condition.py`](../../simulator/unknown_condition.py) | lab 結果に `calculate_result_time_from_state`。 |
-| Lab pipeline | [`clinosim/simulator/lab_pipeline.py`](../../simulator/lab_pipeline.py) | `panel_specimen_seed` + `individual_lab_seed` で observation engine を sub-seed、結果時刻に `calculate_result_time_from_state`。 |
+| Lab pipeline | [`clinosim/simulator/lab_pipeline.py`](../../simulator/lab_pipeline.py) | observation engine を通して検体・ノイズ・技師を入院の RNG から引く。結果時刻に `calculate_result_time_from_state`。 |
 | F4 memo replay | [`clinosim/simulator/_dispatch.py`](../../simulator/_dispatch.py) | cache-hit path で `replay_order_to_state`。 |
 | Medication pipeline | [`clinosim/simulator/medication_pipeline.py`](../../simulator/medication_pipeline.py) | `enrich_medication_order` + `parse_dose_string` で MedicationRequest / MedicationAdministration 入力を構築。 |
 | FHIR ServiceRequest / DiagnosticReport builder | [`labs/service_request.py`](../output/fhir_r4/labs/service_request.py), [`labs/diagnostic_report.py`](../output/fhir_r4/labs/diagnostic_report.py) | `load_panel_definitions()` と各 Order の `panel_key` を読む。SR builder は `audit.py` が cross-verify する `SR_ID_PREFIX` / `PLACER_ORDER_NUMBER_SYSTEM` 定数を所有。 |

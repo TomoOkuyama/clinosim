@@ -5,7 +5,7 @@
     "facts_used": [
       "ctx.vitals.today",
       "physical_exam_findings.dip_then_recovery.day_3",
-      "ctx.exam.unchanged_from_previous_day",
+      "ctx.vitals.consciousness_level:pe_consciousness",
       "ctx.day_index",
       "ctx.clinical_course_archetype"
     ],
@@ -39,10 +39,10 @@
     },
     "sections": {
       "assessment": "[Mock LLM response #5 — assessment]",
-      "objective": "BP 119/79 mmHg, HR 99 回/分, RR 17 回/分, SpO2 97% (RA), T 38.1°C (直近24時間: HR 最大 106 回/分)。一般状態: 意識清明、発熱あり。循環器: 整、心雑音なし。呼吸器: 呼吸音清明、呼吸数正常。神経: 麻痺なし。腹部: 前日と著変なし",
+      "objective": "BP 119/80 mmHg, HR 101 回/分, RR 19 回/分, SpO2 100% (RA), T 36.5°C (直近24時間: HR 最大 103 回/分)。一般状態: 傾眠傾向、呼びかけで開眼 (JCS I-2)。循環器: 整、心雑音なし、頻脈。呼吸器: 呼吸音清明、呼吸数正常。腹部: 平坦、軟、圧痛なし。神経: 麻痺なし",
       "plan": "[Mock LLM response #5 — plan]",
       "subjective": "[Mock LLM response #5 — subjective]"
     },
-    "text": "S（主観） [Mock LLM response #5 — subjective]\nO（客観） BP 119/79 mmHg, HR 99 回/分, RR 17 回/分, SpO2 97% (RA), T 38.1°C (直近24時間: HR 最大 106 回/分)。一般状態: 意識清明、発熱あり。循環器: 整、心雑音なし。呼吸器: 呼吸音清明、呼吸数正常。神経: 麻痺なし。腹部: 前日と著変なし\nA（評価） [Mock LLM response #5 — assessment]\nP（計画） [Mock LLM response #5 — plan]"
+    "text": "S（主観） [Mock LLM response #5 — subjective]\nO（客観） BP 119/80 mmHg, HR 101 回/分, RR 19 回/分, SpO2 100% (RA), T 36.5°C (直近24時間: HR 最大 103 回/分)。一般状態: 傾眠傾向、呼びかけで開眼 (JCS I-2)。循環器: 整、心雑音なし、頻脈。呼吸器: 呼吸音清明、呼吸数正常。腹部: 平坦、軟、圧痛なし。神経: 麻痺なし\nA（評価） [Mock LLM response #5 — assessment]\nP（計画） [Mock LLM response #5 — plan]"
   }
 }

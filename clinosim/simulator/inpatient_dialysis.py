@@ -18,8 +18,8 @@ discharged before that start attends the outpatient session. Every schedule day
 of the span therefore has exactly one session. No random draw.
 
 After each session the supplemental dose some labels state is charted
-(``order.post_dialysis_dose``, Issue #4657); the staff draw has its own seed
-(``seeding.post_dialysis_mar_seed``).
+(``order.post_dialysis_dose``, Issue #4657); the staff draw is made on the
+stay's stream.
 """
 
 from __future__ import annotations
@@ -28,7 +28,8 @@ import functools
 from datetime import date, datetime, timedelta
 from typing import Any
 
-from clinosim import determinism
+import numpy as np
+
 from clinosim.fired_counters import count
 from clinosim.locale.loader import load_ambulatory_visit_length
 from clinosim.modules.order.post_dialysis_dose import post_dialysis_administrations
@@ -36,7 +37,6 @@ from clinosim.modules.procedure.engine import build_dialysis_session_procedure
 from clinosim.modules.renal.renal_antibiotic_dose import on_maintenance_dialysis
 from clinosim.modules.renal.renal_replacement import renal_replacement_rules
 from clinosim.modules.staff.engine import FALLBACK_NURSE_ID, StaffRoster, assign_staff
-from clinosim.seeding import post_dialysis_mar_seed
 from clinosim.simulator.dialysis_visits import DIALYSIS_PROTOCOL, outpatient_session_start, session_days
 from clinosim.simulator.vasoactive_support import hospital_day_start
 from clinosim.types.encounter import MedicationAdministration, Order
@@ -153,6 +153,7 @@ def discharge_day_records(
     performer_id: str,
     orders: list[Order],
     roster: StaffRoster,
+    rng: np.random.Generator,
     master_seed: int,
     dose_floor: datetime | None = None,
 ) -> tuple[list[ProcedureRecord], list[MedicationAdministration]]:
@@ -175,11 +176,10 @@ def discharge_day_records(
     doses = post_dialysis_doses(
         session,
         orders,
-        day=(discharge_time.date() - admission_time.date()).days,
         admission_time=admission_time,
-        encounter_id=encounter_id,
         department=department,
         roster=roster,
+        rng=rng,
         dose_floor=dose_floor,
     )
     return [session], doses
@@ -189,18 +189,16 @@ def post_dialysis_doses(
     session: ProcedureRecord | None,
     orders: list[Order],
     *,
-    day: int,
     admission_time: datetime,
-    encounter_id: str,
     department: str,
     roster: StaffRoster,
+    rng: np.random.Generator,
     dose_floor: datetime | None = None,
 ) -> list[MedicationAdministration]:
     """The supplemental doses charted after ``session`` (``[]`` without one or
-    when no running order carries a supplemental dose)."""
+    when no running order carries a supplemental dose); the staff draw is on ``rng``."""
     if session is None or not any(o.hemodialysis_supplemental_dose_mg is not None for o in orders):
         return []
-    rng = determinism.default_rng(post_dialysis_mar_seed(encounter_id, day))
     nurse_id = assign_staff("medication_administration", department, roster, rng).get(
         "administering_nurse", FALLBACK_NURSE_ID
     )

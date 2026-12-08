@@ -28,7 +28,7 @@
       "discharge_instructions.baseline",
       "discharge_instructions.disease_specific.sepsis"
     ],
-    "generated_at": "2024-07-19T13:27:00+09:00",
+    "generated_at": "2024-07-19T09:27:00+09:00",
     "generator": "llm-mock",
     "generator_metadata": {
       "generator": "llm",
@@ -40,7 +40,7 @@
       "admission_reason": "敗血症のため入院となった。",
       "chief_complaint": "施設での意識レベル低下と高熱",
       "discharge_details": "2024-07-19自宅退院となった。",
-      "discharge_diagnoses": "黄色ブドウ球菌敗血症（A41.0）。副病名: 敗血症性ショック（R57.2）、せん妄（F05）、急性腎障害（N17.9）。",
+      "discharge_diagnoses": "黄色ブドウ球菌敗血症（A41.0）。副病名: 重症敗血症（R65.1）、せん妄（F05）、急性腎障害（N17.9）。",
       "discharge_instructions": "[Mock LLM response #36 — discharge_instructions]",
       "discharge_medications": "レボフロキサシン 500mg 経口 1日1回 7日分",
       "hospital_course": "[Mock LLM response #36 — hospital_course]",

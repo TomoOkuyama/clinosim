@@ -9,7 +9,6 @@ from typing import Any, NamedTuple
 
 import numpy as np
 
-from clinosim import determinism
 from clinosim.age_bands import age_in_years
 from clinosim.codes.hl7_encounter import ActPriority, AdmitSource, DischargeDisposition
 from clinosim.codes.procedures import country_procedure_code
@@ -49,7 +48,6 @@ from clinosim.modules.staff.engine import (
     StaffRoster,
     assign_staff,
 )
-from clinosim.seeding import ambulatory_visit_length_seed
 from clinosim.simulator._outpatient_thresholds import (
     OUTPATIENT_LAB_ORDER_OFFSET_MIN,
     OUTPATIENT_LAB_RESULT_OFFSET_HOURS,
@@ -242,7 +240,7 @@ def _mental_health_score_baseline(canon: str, patient: PatientProfile) -> float 
 def _sample_ambulatory_visit_length_minutes(
     visit_type: str,
     country: str,
-    encounter_id: str,
+    rng: np.random.Generator,
     length_key: str = "",
 ) -> int:
     """Sample an outpatient (AMB) encounter length in minutes (Issue #927).
@@ -252,14 +250,7 @@ def _sample_ambulatory_visit_length_minutes(
     Sample is rounded to the nearest integer minute and clamped to at
     least 1 minute.
 
-    RNG shape guarantee: draws from a per-encounter sub-RNG derived via
-    ``ambulatory_visit_length_seed(encounter_id)`` — the caller's
-    patient-scoped master ``opd_rng`` is NOT consumed here, so this
-    replacement of the former ``rng.integers(15, 45)`` call does not
-    cascade into any downstream RNG consumer (vitals derivation, lab
-    tech assignment, prescription sampling all keep their pre-fix
-    byte-shape). The only intended output-shape change is the
-    Encounter.length column itself.
+    One ``rng.random()`` draw from the visit's ``rng``.
 
     Implementation note: triangular inverse-CDF uses one ``rng.random()``
     plus one ``math.sqrt``. ``math.sqrt`` is IEEE-754 correctly rounded,
@@ -276,7 +267,6 @@ def _sample_ambulatory_visit_length_minutes(
     mode = float(bucket["mode"])
     hi = float(bucket["max"])
 
-    rng = determinism.default_rng(ambulatory_visit_length_seed(encounter_id))
     u = float(rng.random())
     # Triangular inverse CDF (Devroye 1986, ch. IX.1). One rng.random() +
     # one math.sqrt — no libm transcendentals, so bit-identical across
@@ -364,6 +354,7 @@ def _open_visit_encounter(
     raw_chief: str | dict,
     department_id: str,
     country: str,
+    rng: np.random.Generator,
     length_key: str = "",
 ) -> Encounter:
     from clinosim.locale.text import resolve_text
@@ -392,12 +383,9 @@ def _open_visit_encounter(
     # visit_types leave service_line empty (no distinguishing service line).
     if visit_type == "chemo_visit":
         encounter.service_line = "oncology"
-    # Issue #927: per-visit-type triangular length. Uses a per-encounter
-    # sub-RNG derived from encounter_id so it does NOT consume the caller's
-    # opd_rng — every downstream draw (staff, vitals, labs, prescription)
-    # keeps its pre-fix byte-shape.
+    # Issue #927: per-visit-type triangular length, drawn from the visit's rng.
     encounter.discharge_datetime = visit_date + timedelta(
-        minutes=_sample_ambulatory_visit_length_minutes(visit_type, country, encounter.encounter_id, length_key)
+        minutes=_sample_ambulatory_visit_length_minutes(visit_type, country, rng, length_key)
     )
 
     return encounter
@@ -465,7 +453,7 @@ def _record_visit_vitals(
     carry_discharge_state(_state, patient, visit_date)
     _state.timestamp = visit_date
     if presentation is not None:
-        # The fever draw is stream-free, so the visit's RNG draws are unchanged.
+        # The fever is a stateless function of the encounter id (re-derived by the visit's note).
         _state = apply_disease_onset(_state, presentation.visit_state(encounter_id), presentation.state_impact)
     vit_time = visit_date + timedelta(minutes=OUTPATIENT_VITALS_OFFSET_MIN)
     raw = derive_observed_vitals(
@@ -542,8 +530,8 @@ def _result_followup_labs(
     state: PhysiologicalState,
     lab_tech_id: str,
     country: str,
+    rng: np.random.Generator,
     screening: bool = False,
-    rng: np.random.Generator | None = None,
 ) -> tuple[list[Order], list[OrderResult]]:
     orders: list[Order] = []
     lab_results: list[OrderResult] = []
@@ -554,17 +542,12 @@ def _result_followup_labs(
     from clinosim.modules.observation.engine import BASELINE_LAB_NORMALS
 
     # Issue #4687: a chemotherapy visit's blood count carries its cycle day's marrow suppression.
-    marrow = visit_marrow_suppression(patient, spec, visit_date.year, rng) if rng is not None else None
+    marrow = visit_marrow_suppression(patient, spec, visit_date.year, rng)
     _true_labs = _visit_true_labs(patient, state, visit_date, marrow)
     # Reference-normal fallback for analytes physiology doesn't model (HbA1c, WBC, CRP, etc.
     # are physiology-modeled and resolve via _true_labs first). DET-6 single source.
     baseline_values = BASELINE_LAB_NORMALS
     lab_tests = spec.get("labs", [])
-    # AD-16: per-lab-order sub-RNG — see inpatient.py Pass 1 / emergency.py
-    # for the parallel fix. Noise draws on the master rng would shuffle
-    # unrelated patients' cohorts whenever derive_lab_values gains an analyte.
-    from clinosim.seeding import individual_lab_seed
-
     # Issue #2870: a panel (e.g. "Lipid") is ordered as its component labs,
     # grouped under the panel; a screening visit's orders say so.
     intent_key = "encounter_intent.screening_workup" if screening else "encounter_intent.outpatient_followup"
@@ -592,7 +575,6 @@ def _result_followup_labs(
         epds_score = sample_epds_score(encounter.encounter_id, country) if canon == EPDS_LAB_NAME else None
         if canon == EPDS_LAB_NAME and epds_score is None:
             continue
-        lab_rng = determinism.default_rng(individual_lab_seed(order_id))
         order = Order(
             order_id=order_id,
             patient_id=patient.patient_id,
@@ -624,7 +606,7 @@ def _result_followup_labs(
             band_baseline = _mental_health_score_baseline(canon, patient)
             if band_baseline is not None:
                 true_val = band_baseline
-        observed = generate_lab_result(canon, true_val, lab_rng)
+        observed = generate_lab_result(canon, true_val, rng)
         # Issue #4372: outside a stay the chronic condition names the indication.
         flag = determine_flag(
             canon,
@@ -1611,6 +1593,7 @@ def _simulate_outpatient_visit(
         raw_chief,
         department_id,
         country,
+        rng,
         str(spec.get("visit_length_key") or ""),
     )
 
@@ -1629,7 +1612,7 @@ def _simulate_outpatient_visit(
     lab_tech_assignment = assign_staff("lab_collection", "laboratory", roster, rng)
     lab_tech_id = lab_tech_assignment.get("performing_technician", "")
     # Issue #2877: statin monitoring — titrate on the last lipid panel, then
-    # order the panel when due. RNG-free (lab noise is per order id).
+    # order the panel when due. RNG-free.
     statin_monitored = statin_monitoring.is_statin_monitoring_visit(patient, visit_type, spec)
     titration = statin_monitoring.titrate_statin(patient, visit_date, country) if statin_monitored else None
     # Issue #2942: on maximal statin therapy with the LDL still above the
@@ -1714,7 +1697,7 @@ def _simulate_outpatient_visit(
     )
     procedures_list.extend(chemo_procedures)
     orders.extend(chemo_orders)
-    procedures_list.extend(radiation_therapy(patient, spec, chronic_code, encounter, visit_date, country))
+    procedures_list.extend(radiation_therapy(patient, spec, chronic_code, encounter, visit_date, country, rng))
     # Issue #2863: a visit that includes a procedure lasts until it is done.
     extend_visit_to_procedures(encounter, procedures_list)
 

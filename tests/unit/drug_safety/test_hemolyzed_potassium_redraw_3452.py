@@ -5,6 +5,7 @@ from __future__ import annotations
 from datetime import datetime, timedelta
 from types import SimpleNamespace
 
+import numpy as np
 import pytest
 
 from clinosim.modules.drug_safety.hyperkalemia import potassium_history, potassium_hold_from_results
@@ -38,6 +39,7 @@ def _stay(seed: str):
         roster=SimpleNamespace(members=[], get_by_role=lambda *a, **k: []),
         hospital_state=None,
         hospital_ops=None,
+        rng=np.random.default_rng(sum(map(ord, seed))),
     )
 
 

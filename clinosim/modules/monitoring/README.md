@@ -79,10 +79,7 @@ the returned labs are merged into the visit's `visit_labs`.
 - Enricher path: per-patient sub-RNG via
   `derive_sub_seed(master_seed, offset, patient_id)` — master RNG
   untouched (matches the `care_level` / `family_history` pattern).
-- Per-lab noise draws go through
-  `individual_lab_seed(order_id)` from
-  [`clinosim/seeding.py`](../../seeding.py) — the AD-59 per-order
-  isolation used by `outpatient.py` and `inpatient.py` Pass 1.
+- Per-lab noise draws come from the same per-patient enricher RNG.
 - The synthetic order id is content-derived
   (`ORD-<encounter_id>-MED-MON-<NN>`) so it stays stable across
   repeated runs on the same seed.
@@ -106,8 +103,7 @@ the returned labs are merged into the visit's `visit_labs`.
 - `clinosim.modules.observation.engine` — `canonical_lab_name`,
   `generate_lab_result`, `get_lab_unit`, `is_qualitative_test`,
   `determine_flag` (the single lab-emission surface).
-- `clinosim.seeding` — `ENRICHER_SEED_OFFSETS`, `derive_sub_seed`,
-  `individual_lab_seed`.
+- `clinosim.seeding` — `ENRICHER_SEED_OFFSETS`, `derive_sub_seed`.
 - `clinosim.types.encounter` — `EncounterType`, `Order`,
   `OrderResult`, `OrderStatus`.
 - `pydantic`, `numpy`.

@@ -146,11 +146,17 @@ def test_every_febrile_neonate_charts_a_fever_at_triage(severity: str) -> None:
         assert 38.0 <= band[0] <= temp <= band[1]
 
 
-def test_triage_temperature_is_hashed_from_the_encounter() -> None:
+def test_triage_temperature_is_uniform_in_the_band_on_the_visit_stream() -> None:
+    import numpy as np
+
     from clinosim.simulator.emergency import presenting_temperature
 
-    assert presenting_temperature([38.0, 38.5], "ENC-A") == presenting_temperature([38.0, 38.5], "ENC-A")
-    assert 38.0 <= presenting_temperature([38.0, 38.5], "ENC-B") <= 38.5
+    assert presenting_temperature([38.0, 38.5], np.random.default_rng(1)) == presenting_temperature(
+        [38.0, 38.5], np.random.default_rng(1)
+    )
+    temps = [presenting_temperature([38.0, 38.5], np.random.default_rng(s)) for s in range(200)]
+    assert all(38.0 <= t <= 38.5 for t in temps)
+    assert max(temps) - min(temps) > 0.4
 
 
 def test_well_appearing_neonate_has_crp_below_the_aap_threshold() -> None:

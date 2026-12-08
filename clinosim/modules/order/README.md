@@ -304,13 +304,11 @@ from clinosim.modules.order.stop_marker import (
 
 ## Determinism
 
-- **`panel_specimen_seed(parent_order_id)`** and
-  **`individual_lab_seed(order_id)`** (both in
-  [`clinosim/seeding.py`](../../seeding.py)) — AD-59 per-order sub
-  seeds. Panel orders share one specimen, individual scalar orders
-  get their own per-order seed. This module's ordering functions
-  return `Order` objects with the ids that seed both helpers, so a
-  new lab does not shift unrelated patients' streams.
+- Lab results are drawn from the stay's RNG by the lab pipeline
+  (`simulator/lab_pipeline.py`): a panel order is one specimen (one
+  rejection draw for the parent), an individual scalar order is its own
+  specimen. This module's ordering functions return `Order` objects and
+  draw nothing for results.
 - No sub-seed offset of this module's own in
   `ENRICHER_SEED_OFFSETS`; order construction is called imperatively
   by the encounter simulators, which pass their per-encounter RNG.
@@ -591,11 +589,11 @@ The `audit.py` module is registered with the audit framework
 | Consumer | Where | Role |
 |---|---|---|
 | Inpatient encounter | [`clinosim/simulator/inpatient.py`](../../simulator/inpatient.py) | Calls `place_admission_orders` (which classifies `supportive[]` via `classify_inpatient_supportive` internally) + `place_imaging_orders` + `enrich_medication_order`. |
-| Emergency encounter | [`clinosim/simulator/emergency.py`](../../simulator/emergency.py) | `classify_encounter_treatment` for `treatment[]`, `enrich_medication_order`, `individual_lab_seed` for ED labs, `pediatric_order_name` for children's treatment / discharge doses. |
-| Outpatient encounter | [`clinosim/simulator/outpatient.py`](../../simulator/outpatient.py) | `enrich_medication_order` (incl. chemo `cycle_orders`) + `individual_lab_seed`. |
+| Emergency encounter | [`clinosim/simulator/emergency.py`](../../simulator/emergency.py) | `classify_encounter_treatment` for `treatment[]`, `enrich_medication_order`, the visit's RNG for ED labs, `pediatric_order_name` for children's treatment / discharge doses. |
+| Outpatient encounter | [`clinosim/simulator/outpatient.py`](../../simulator/outpatient.py) | `enrich_medication_order` (incl. chemo `cycle_orders`); its labs draw from the visit's RNG. |
 | Daily loop | [`clinosim/simulator/daily_loop.py`](../../simulator/daily_loop.py) | `place_daily_lab_orders` + `place_imaging_orders`, plus `classify_encounter_treatment` / `classify_escalation_treatment` for treatment and escalation orders. |
 | Unknown-condition walkthrough | [`clinosim/simulator/unknown_condition.py`](../../simulator/unknown_condition.py) | `calculate_result_time_from_state` for its lab results. |
-| Lab pipeline | [`clinosim/simulator/lab_pipeline.py`](../../simulator/lab_pipeline.py) | Uses `panel_specimen_seed` + `individual_lab_seed` to sub-seed the observation engine, and `calculate_result_time_from_state` for result times. |
+| Lab pipeline | [`clinosim/simulator/lab_pipeline.py`](../../simulator/lab_pipeline.py) | Draws specimen, noise and technician from the stay's RNG through the observation engine, and `calculate_result_time_from_state` for result times. |
 | F4 memo replay | [`clinosim/simulator/_dispatch.py`](../../simulator/_dispatch.py) | `replay_order_to_state` on the cache-hit path. |
 | Medication pipeline | [`clinosim/simulator/medication_pipeline.py`](../../simulator/medication_pipeline.py) | Uses `enrich_medication_order` + `parse_dose_string` to build MedicationRequest/MedicationAdministration inputs. |
 | FHIR ServiceRequest / DiagnosticReport builders | [`labs/service_request.py`](../output/fhir_r4/labs/service_request.py), [`labs/diagnostic_report.py`](../output/fhir_r4/labs/diagnostic_report.py) | Read `load_panel_definitions()` + each Order's `panel_key`; the SR builder owns the `SR_ID_PREFIX` / `PLACER_ORDER_NUMBER_SYSTEM` constants that `audit.py` cross-verifies. |

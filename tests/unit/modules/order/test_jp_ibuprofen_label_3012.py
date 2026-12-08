@@ -7,6 +7,7 @@ from __future__ import annotations
 import re
 from datetime import datetime, timedelta
 
+import numpy as np
 import pytest
 
 from clinosim.codes.drugs import drug_ref
@@ -34,7 +35,9 @@ def _ibuprofen_items(country: str, n: int = 40) -> list[dict]:
         enc.admission_datetime = t0
         enc.discharge_datetime = t0 + timedelta(hours=3)
         enc.discharge_disposition = DischargeDisposition.HOME
-        rx = _ed_discharge_prescription(protocol, patient, enc, ["M54.5"], country, "low_back_pain")
+        rx = _ed_discharge_prescription(
+            protocol, patient, enc, ["M54.5"], country, "low_back_pain", np.random.default_rng(i)
+        )
         items += [it for it in (rx.items if rx else []) if drug_ref(str(it["drug_name"])) == "ibuprofen"]
     return items
 

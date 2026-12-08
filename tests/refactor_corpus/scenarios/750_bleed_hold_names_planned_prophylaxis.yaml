@@ -6,6 +6,7 @@
 # enoxaparin, JP heparin) and names it on the marker, and the stop flip stops
 # that order at the marker's time.
 id: bleed_hold_names_planned_prophylaxis
+count: 10
 disease: acute_kidney_injury
 severity: moderate
 patient: {age: 71, sex: M}

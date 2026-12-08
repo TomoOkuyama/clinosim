@@ -17,6 +17,8 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from types import SimpleNamespace
 
+import numpy as np
+
 from clinosim.modules import drug_safety
 
 
@@ -124,6 +126,7 @@ def test_discharge_rx_gate_drops_p2y12_when_doac_present():
         final_renal_function=0.9,
         country_key="us",
         encounter_id="enc-test-1334",
+        rng=np.random.default_rng(0),
     )
     drug_names = {it["drug_name"] for it in rx.items}
     assert "Apixaban" in drug_names, f"expected Apixaban in items, got {drug_names}"
@@ -171,6 +174,7 @@ def test_discharge_rx_gate_allows_aspirin_plus_clopidogrel_without_doac():
         final_renal_function=0.9,
         country_key="us",
         encounter_id="enc-test-dapt",
+        rng=np.random.default_rng(0),
     )
     drug_names = {it["drug_name"] for it in rx.items}
     assert "Aspirin" in drug_names

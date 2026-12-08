@@ -25,7 +25,7 @@
       "lang": "en"
     },
     "sections": {
-      "admission_results": "Laboratory (abnormal): CRP 8.2 mg/L [H]; troponin I 71.823 ng/mL [H] (troponin elevation); CK-MB 35.6 ng/mL [H]; BUN 23.7 mg/dL [H]; glucose 111 mg/dL [H]; TG 215 mg/dL [H]; +3 other abnormal. Imaging and studies: 12-lead ECG (ST-T changes suggesting acute myocardial ischemia); echocardiogram (No acute abnormal findings within the imaged range); coronary angiography (Culprit lesion identified; indication for percutaneous coronary intervention); chest X-ray AP (Cardiogenic pulmonary congestion, consider left ventricular dysfunction from acute MI)",
+      "admission_results": "Laboratory (abnormal): CRP 8.4 mg/L [H]; troponin I 91.220 ng/mL [H] (troponin elevation); CK-MB 36.5 ng/mL [H]; BUN 24.6 mg/dL [H]; glucose 109 mg/dL [H]; LDL 184 mg/dL [H]; +3 other abnormal. Imaging and studies: 12-lead ECG (ST-T changes suggesting acute myocardial ischemia); echocardiogram (No acute abnormal findings within the imaged range); coronary angiography (Culprit lesion identified; indication for percutaneous coronary intervention); chest X-ray AP (Cardiogenic pulmonary congestion, consider left ventricular dysfunction from acute MI)",
       "allergies": "No known drug allergies (NKDA)",
       "assessment_and_plan": "[Mock LLM response #1 — assessment_and_plan]",
       "chief_complaint": "Chest pain, diaphoresis, dyspnea",
@@ -33,7 +33,7 @@
       "hpi": "[Mock LLM response #1 — hpi]",
       "medications_at_home": "No home medications",
       "past_medical_history": "Atherosclerotic heart disease of native coronary artery without angina pectoris [I25.10]; Essential (primary) hypertension [I10]; Hyperlipidemia, unspecified [E78.5]",
-      "physical_examination": "Vital signs: BP 91/69 mmHg, HR 131/min, T 35.7°C, SpO2 99% (RA), RR 15/min. General: responds only to painful stimulus, pale, diaphoretic, in distress from chest discomfort. Cardiovascular: regular rhythm, no new murmur or rub, jugular venous pressure not elevated. Respiratory: bibasilar crackles",
+      "physical_examination": "Vital signs: BP 91/72 mmHg, HR 130/min, T 36.4°C, SpO2 100% (RA), RR 16/min. General: unresponsive, pale, diaphoretic, in distress from chest discomfort. Cardiovascular: regular rhythm, no new murmur or rub, jugular venous pressure not elevated. Respiratory: bibasilar crackles",
       "social_history": "Smoking: Non-smoker; Alcohol: Non-drinker; Occupation: Other"
     },
     "text": ""

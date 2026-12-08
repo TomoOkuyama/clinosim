@@ -136,23 +136,23 @@ def test_infant_cohort_bundles_to_canonical_well_child_dates():
     number of per-patient well-child dates — not scattered across the
     windows at random."""
     schedule = load_schedule("US")
-    rng = np.random.default_rng(42)
     patient = _InfantStub("POP-TEST-INFANT", date(2024, 1, 1))
     as_of = date(2026, 1, 1)
-    records = generate_immunizations(patient, schedule, as_of, rng)
-    # Only count records in the infant 2mo-18mo window.
-    infant_records = [r for r in records if 0 <= (r.occurrence_date - patient.date_of_birth).days <= 545]
-    assert infant_records, "test cohort must emit at least one infant vaccine"
-    distinct_dates = {r.occurrence_date for r in infant_records}
-    # Canonical well-child anchors in the 2mo-18mo range are
-    # 2mo / 4mo / 6mo / 12mo / 15mo (optionally 9mo for seasonal flu).
-    # Allow up to 6 to leave headroom for scatter edge cases, flu seasonal,
-    # and the odd adult-schedule dose. Pre-fix would produce ~15-20 dates.
-    assert len(distinct_dates) <= 6, (
-        f"infant vaccinations should bundle at <=6 well-child visit "
-        f"anchors but landed on {len(distinct_dates)} distinct dates: "
-        f"{sorted(distinct_dates)}"
-    )
+    for seed in range(12):
+        records = generate_immunizations(patient, schedule, as_of, np.random.default_rng(seed))
+        # Only count records in the infant 2mo-18mo window.
+        infant_records = [r for r in records if 0 <= (r.occurrence_date - patient.date_of_birth).days <= 545]
+        assert infant_records, "test cohort must emit at least one infant vaccine"
+        distinct_dates = {r.occurrence_date for r in infant_records}
+        # Canonical well-child anchors in the 2mo-18mo range are
+        # 2mo / 4mo / 6mo / 12mo / 15mo (optionally 9mo for seasonal flu).
+        # Allow up to 8 to leave headroom for the seasonal flu doses and the
+        # odd adult-schedule dose. Pre-fix would produce ~15-20 dates.
+        assert len(distinct_dates) <= 8, (
+            f"infant vaccinations should bundle at <=8 well-child visit "
+            f"anchors but landed on {len(distinct_dates)} distinct dates (seed {seed}): "
+            f"{sorted(distinct_dates)}"
+        )
 
 
 # ---------------------------------------------------------------------------

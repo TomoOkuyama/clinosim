@@ -5,27 +5,22 @@ the two-pass lab-result generation (~117 LOC in the caller) that turns
 placed lab orders into ``OrderResult`` records with per-analyte
 noise / hemolysis / specimen-rejection modeling.
 
-Pass 1 — scalar + non-panel orders. Each order is one specimen, so its
-own ``individual_lab_seed`` sub-RNG is drawn (AD-16). Pre-analytical
-issues fire per order.
+Pass 1 — scalar + non-panel orders. Each order is one specimen;
+pre-analytical issues fire per order.
 
 Pass 2 — panel children. A panel is ONE specimen, so specimen rejection
 fires at most once per parent and cancels every child. Per-child
-hemolysis is still drawn per child from the parent's sub-RNG stream.
+hemolysis is still drawn per child.
 
-RNG contract (byte-neutral extraction, spec):
-  * NO master-RNG consumption inside this pipeline. Every draw comes
-    from a per-specimen sub-RNG (``individual_lab_seed`` for scalar
-    orders, ``panel_specimen_seed`` for panel parents).
-  * Pass 1 runs before Pass 2 (exact iteration order preserved).
+RNG contract: every draw comes from the ``rng`` the caller passes (the stay's
+stream). Pass 1 runs before Pass 2, and orders are visited in list order, so the
+same options give the same results.
 
 The pipeline MUTATES ``orders`` in place (assigning ``order.result`` /
 ``order.status``) and APPENDS the produced ``OrderResult`` records to a
 returned list. Callers extend their own ``all_lab_results`` list from
 that return value.
 
-Byte-neutral verification: pre-extraction and post-extraction 30-patient
-seed 42 JP+US cohorts must diff at zero non-timestamp lines.
 """
 
 from __future__ import annotations
@@ -33,7 +28,8 @@ from __future__ import annotations
 from datetime import datetime
 from typing import Any
 
-from clinosim import determinism
+import numpy as np
+
 from clinosim.countries import country_code
 from clinosim.modules.observation.engine import (
     BASELINE_LAB_NORMALS,
@@ -52,7 +48,6 @@ from clinosim.modules.observation.pre_analytical import (
 from clinosim.modules.observation.true_labs import relate_egfr_to_creatinine
 from clinosim.modules.order.engine import calculate_result_time_from_state
 from clinosim.modules.staff.engine import FALLBACK_TECH_ID, StaffRoster, assign_staff
-from clinosim.seeding import individual_lab_seed, panel_specimen_seed
 from clinosim.types.encounter import Order, OrderResult, OrderStatus
 from clinosim.types.patient import PatientProfile
 
@@ -78,6 +73,7 @@ def _run_lab_result_pipeline(
     roster: StaffRoster,
     hospital_state: Any,
     hospital_ops: dict | None,
+    rng: np.random.Generator,
     medications: list | None = None,
     ed_window: tuple[datetime, datetime] | None = None,
     indication: str | None = None,
@@ -89,6 +85,9 @@ def _run_lab_result_pipeline(
       * ``all_orders[i].status`` / ``all_orders[i].result`` for lab orders.
       * ``panel_children_by_parent[parent_id][i].status`` /
         ``.result`` for panel children.
+
+    ``rng`` is the stay's stream: specimen rejection, hemolysis, noise and the
+    technician all draw from it.
 
     ``medications`` is the in-effect list from
     ``observation.engine.medications_in_effect`` (the medications acting on
@@ -117,15 +116,10 @@ def _run_lab_result_pipeline(
     # and outpatient paths already do, instead of staying unresulted.
     true_labs = {**BASELINE_LAB_NORMALS, **true_labs}
 
-    # === Pass 1: scalar + non-panel orders, drawn from a per-order isolated
-    # sub-RNG (individual_lab_seed). This mirrors the panel-children Pass 2
-    # design: each individual lab order is one specimen, so specimen
-    # rejection, hemolysis, technician assignment, and noise must come from
-    # an isolated stream so YAML edits that flip a {test:"X"} order from
-    # "engine doesn't produce X" to "engine produces X" (e.g. Cl/Ca after
-    # derive_lab_values is extended) cannot shuffle unrelated patients'
-    # cohorts via the master stream (AD-16). Panel children are skipped
-    # here; they are resulted in Pass 2 against panel_specimen_seed.
+    # === Pass 1: scalar + non-panel orders. Each individual lab order is one
+    # specimen: specimen rejection, hemolysis, technician assignment and noise
+    # are drawn per order. Panel children are skipped here; they are resulted
+    # in Pass 2.
     for order in all_orders:
         if order.order_id in panel_child_ids:
             continue
@@ -134,17 +128,14 @@ def _run_lab_result_pipeline(
             # Issue #2587: a type and screen reports the ABO / RhD typing (the
             # patient's blood group) and an antibody screen (negative); the
             # FHIR output emits them on this order.
-            lab_rng = determinism.default_rng(individual_lab_seed(order.order_id))
-            if lab_rng.random() < SPECIMEN_REJECTION_RATE:
+            if rng.random() < SPECIMEN_REJECTION_RATE:
                 order.status = OrderStatus.CANCELLED
                 continue
             order.result = OrderResult(
                 result_datetime=calculate_result_time_from_state(
-                    order, hospital_state, hospital_ops or {}, lab_rng, ed_collected=_collected_in_ed(order, ed_window)
+                    order, hospital_state, hospital_ops or {}, rng, ed_collected=_collected_in_ed(order, ed_window)
                 ),
-                performed_by=assign_staff("lab_result", "", roster, lab_rng).get(
-                    "performing_technician", FALLBACK_TECH_ID
-                ),
+                performed_by=assign_staff("lab_result", "", roster, rng).get("performing_technician", FALLBACK_TECH_ID),
                 lab_name=canon,
                 value=f"{patient.blood_type}{patient.rh_factor}; antibody screen negative",
             )
@@ -152,26 +143,23 @@ def _run_lab_result_pipeline(
             produced.append(order.result)
             continue
         if order.order_type.value == "lab" and order.status == OrderStatus.PLACED and canon in true_labs:
-            lab_rng = determinism.default_rng(individual_lab_seed(order.order_id))
             # Pre-analytical issues (constants in observation/pre_analytical.py):
             # ~2% specimen rejection, ~3% hemolysis on K/LDH.
-            if lab_rng.random() < SPECIMEN_REJECTION_RATE:
+            if rng.random() < SPECIMEN_REJECTION_RATE:
                 order.status = OrderStatus.CANCELLED
                 continue  # specimen lost/rejected
-            if canon in HEMOLYSIS_PRONE_LABS and lab_rng.random() < HEMOLYSIS_RATE:
+            if canon in HEMOLYSIS_PRONE_LABS and rng.random() < HEMOLYSIS_RATE:
                 # Hemolyzed sample → falsely elevated K/LDH, flagged.
                 # Issue #735: clamp to PHYSIOLOGIC_LIMITS so the falsely-lifted
                 # value stays within a survivable band (e.g. K ≤ 8.5 mmol/L,
                 # matching real clinical lab behavior of rejecting samples that
                 # would report life-incompatible K).
                 result_time = calculate_result_time_from_state(
-                    order, hospital_state, hospital_ops or {}, lab_rng, ed_collected=_collected_in_ed(order, ed_window)
+                    order, hospital_state, hospital_ops or {}, rng, ed_collected=_collected_in_ed(order, ed_window)
                 )
-                hemolyzed_val = true_labs[canon] * float(lab_rng.uniform(*HEMOLYSIS_LIFT_RANGE))
+                hemolyzed_val = true_labs[canon] * float(rng.uniform(*HEMOLYSIS_LIFT_RANGE))
                 hemolyzed_val = clamp_to_physiologic_limits(canon, hemolyzed_val)
-                lab_tech = assign_staff("lab_result", "", roster, lab_rng).get(
-                    "performing_technician", FALLBACK_TECH_ID
-                )
+                lab_tech = assign_staff("lab_result", "", roster, rng).get("performing_technician", FALLBACK_TECH_ID)
                 order.result = OrderResult(
                     result_datetime=result_time,
                     performed_by=lab_tech,
@@ -185,9 +173,9 @@ def _run_lab_result_pipeline(
                 continue
 
             result_time = calculate_result_time_from_state(
-                order, hospital_state, hospital_ops or {}, lab_rng, ed_collected=_collected_in_ed(order, ed_window)
+                order, hospital_state, hospital_ops or {}, rng, ed_collected=_collected_in_ed(order, ed_window)
             )
-            observed = generate_lab_result(canon, true_labs[canon], lab_rng, serial=True)
+            observed = generate_lab_result(canon, true_labs[canon], rng, serial=True)
             flag = determine_flag(
                 canon,
                 observed,
@@ -197,7 +185,7 @@ def _run_lab_result_pipeline(
                 age=patient.age,
                 indication=indication,
             )
-            lab_tech = assign_staff("lab_result", "", roster, lab_rng).get("performing_technician", FALLBACK_TECH_ID)
+            lab_tech = assign_staff("lab_result", "", roster, rng).get("performing_technician", FALLBACK_TECH_ID)
             order.result = OrderResult(
                 result_datetime=result_time,
                 performed_by=lab_tech,
@@ -209,16 +197,15 @@ def _run_lab_result_pipeline(
             order.status = OrderStatus.RESULTED
             produced.append(order.result)
 
-    # === Pass 2: panel children, one isolated sub-RNG per parent specimen.
+    # === Pass 2: panel children, one specimen per parent.
     # Clinical model: a panel order is **one specimen**, so specimen-rejection
     # fires at most once per parent and cancels every child of that parent.
     # Per-analyte hemolysis is drawn after specimen acceptance. Components not
     # present in true_labs (e.g. BMP Cl/Ca until derive_lab_values produces them)
     # are silently skipped — the child stays PLACED with no result, matching
     # the existing behaviour for any individual order that engine cannot result.
-    for parent_id, children in panel_children_by_parent.items():
-        sub_rng = determinism.default_rng(panel_specimen_seed(parent_id))
-        if sub_rng.random() < SPECIMEN_REJECTION_RATE:
+    for children in panel_children_by_parent.values():
+        if rng.random() < SPECIMEN_REJECTION_RATE:
             for child in children:
                 child.status = OrderStatus.CANCELLED
             continue
@@ -230,18 +217,18 @@ def _run_lab_result_pipeline(
                 child,
                 hospital_state,
                 hospital_ops or {},
-                sub_rng,
+                rng,
                 ed_collected=_collected_in_ed(child, ed_window),
             )
             lab_tech = assign_staff(
                 "lab_result",
                 "",
                 roster,
-                sub_rng,
+                rng,
             ).get("performing_technician", FALLBACK_TECH_ID)
-            if canon in HEMOLYSIS_PRONE_LABS and sub_rng.random() < HEMOLYSIS_RATE:
+            if canon in HEMOLYSIS_PRONE_LABS and rng.random() < HEMOLYSIS_RATE:
                 # Issue #735: same PHYSIOLOGIC_LIMITS clamp as Pass 1 above.
-                hemolyzed_val = true_labs[canon] * float(sub_rng.uniform(*HEMOLYSIS_LIFT_RANGE))
+                hemolyzed_val = true_labs[canon] * float(rng.uniform(*HEMOLYSIS_LIFT_RANGE))
                 hemolyzed_val = clamp_to_physiologic_limits(canon, hemolyzed_val)
                 child.result = OrderResult(
                     result_datetime=result_time,
@@ -252,7 +239,7 @@ def _run_lab_result_pipeline(
                     flag="H*",
                 )
             else:
-                observed = generate_lab_result(canon, true_labs[canon], sub_rng, serial=True)
+                observed = generate_lab_result(canon, true_labs[canon], rng, serial=True)
                 flag = determine_flag(
                     canon,
                     observed,

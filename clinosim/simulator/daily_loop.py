@@ -20,7 +20,7 @@ from typing import Any
 
 import numpy as np
 
-from clinosim import decision_log, determinism
+from clinosim import decision_log
 from clinosim.codes.drugs import drug_classes, protocol_drug_name, same_drug
 from clinosim.countries import country_code
 from clinosim.fired_counters import count, count_each
@@ -165,7 +165,6 @@ from clinosim.modules.staff.engine import (
     StaffRoster,
     assign_staff,
 )
-from clinosim.seeding import adl_discharge_seed, discharge_day_mar_seed, vasopressor_start_seed
 from clinosim.simulator._daily_loop_thresholds import (
     AIRWAY_ESCALATION_HOUR,
     ARCHETYPE_DAY_SHIFT_PROBABILITY,
@@ -729,9 +728,8 @@ def _expand_panel_orders(orders: list[Order]) -> dict[str, list[Order]]:
     them as one panel ServiceRequest with the component results under it; the
     caller drops the parent order, which would otherwise be a second, empty
     order for the same specimen (Issue #2582). Children are kept *separate*
-    from the master parent stream so their RNG draws can run on a per-parent
-    isolated sub-RNG (see Pass 2 in lab_pipeline), preventing panel-registry
-    edits from cascading into unrelated patients' cohorts (AD-16).
+    from the parent order so one specimen-level draw covers the whole panel
+    (see Pass 2 in lab_pipeline).
     """
     children_by_parent: dict[str, list[Order]] = {}
     for order in orders:
@@ -822,8 +820,7 @@ def _result_labs(stay: _Stay, run: _Run, day: int) -> int:
 
     # Two-pass lab-result generation (Pass 1 scalar/non-panel + Pass 2
     # panel children). Extracted to ``clinosim.simulator.lab_pipeline``
-    # (Issue #552 PR A) — see that module's docstring for the RNG
-    # contract and byte-neutrality guarantees.
+    # (Issue #552 PR A) — see that module's docstring for the RNG contract.
     day_results_start = len(run.lab_results)
     run.lab_results.extend(
         _run_lab_result_pipeline(
@@ -836,6 +833,7 @@ def _result_labs(stay: _Stay, run: _Run, day: int) -> int:
             stay.roster,
             stay.hospital_state,
             stay.hospital_ops,
+            stay.rng,
             medications=meds_in_effect,
             ed_window=stay.ed_window,
             indication=indication,
@@ -856,7 +854,7 @@ def _redraw_hemolyzed(
     """Issue #3452: a hemolyzed specimen of a redrawn analyte (potassium) is
     repeated. The repeat is a new stat lab order placed ``delay_minutes`` after
     the hemolyzed result and resulted from the true value by the same pipeline
-    (own ``individual_lab_seed(order_id)`` stream, so no existing stream moves);
+    (drawing from the stay's stream);
     a repeat that is hemolyzed or rejected too is repeated again, up to
     ``max_redraws``. Stays without a hemolyzed result are untouched."""
     rules = hemolysis_redraw_rules()
@@ -899,6 +897,7 @@ def _redraw_hemolyzed(
                 stay.roster,
                 stay.hospital_state,
                 stay.hospital_ops,
+                stay.rng,
                 medications=medications,
                 indication=indication,
             )
@@ -1182,7 +1181,7 @@ def _start_archetype_treatments(stay: _Stay, run: _Run, day: int, mod: dict) -> 
         # Skip entries with neither drug nor procedure
     # Issue #4302: a complication the course models (a pulmonary embolism) is treated by the
     # complication handlers, as when it fires as a complication; the day's medication record
-    # charts the orders. No draw of the stay's stream is added here.
+    # charts the orders.
     treatment = mod.get("complication_treatment")
     if treatment:
         from clinosim.modules.clinical_course.complication_actions import complication_action_rules
@@ -1557,12 +1556,11 @@ def _place_medication_orders(stay: _Stay, run: _Run, orders: Iterable[Order]) ->
     return placed
 
 
-def chart_new_orders(stay: _Stay, run: _Run, orders: list[Order], day: int, seed: int) -> None:
+def chart_new_orders(stay: _Stay, run: _Run, orders: list[Order], day: int) -> None:
     """Chart the doses of ``day`` of orders started during that day (a
     response, a complication's antibiotic or treatment) with the stay's
     arguments, as placed (an antibiotic's renal dose is decided at placement,
-    Issue #4179). The staff draw uses a generator of its own from ``seed``, so
-    no draw of the stay's stream is added. The doses are judged
+    Issue #4179). The staff draw is made on the stay's stream. The doses are judged
     against the stay's hyperkalemia hold, AKI course and lactate course, as the
     day's main MAR call judges the running orders, so a dose is held by the
     patient's state at its time whichever step placed the order (Issue #4174)."""
@@ -1574,7 +1572,7 @@ def chart_new_orders(stay: _Stay, run: _Run, orders: list[Order], day: int, seed
             stay.admission_time,
             department=stay.department,
             roster=stay.roster,
-            rng=determinism.default_rng(seed),
+            rng=stay.rng,
             potassium_hold=run.potassium_hold,
             child=stay.child,
             aki=run.aki,
@@ -1586,8 +1584,7 @@ def chart_new_orders(stay: _Stay, run: _Run, orders: list[Order], day: int, seed
 def _start_vasopressor_for_hypotension(stay: _Stay, run: _Run, day: int, vitals_today: list[VitalSignRecord]) -> None:
     """Start the protocol's first-line vasopressor when the day's recorded
     mean arterial pressure is low despite fluids (Issue #3332), and chart its
-    doses of the rest of the day. The staff draw of those doses uses an own
-    sub-RNG, so no draw of the stay's stream is added."""
+    doses of the rest of the day."""
     entry = first_line_vasopressor(stay.protocol, stay.archetype, stay.country_key)
     if entry is None:
         return
@@ -1618,7 +1615,7 @@ def _start_vasopressor_for_hypotension(stay: _Stay, run: _Run, day: int, vitals_
     placed = _place_medication_orders(stay, run, [order])
     count("response.vasopressor.started", when=bool(placed))
     if placed:
-        chart_new_orders(stay, run, placed, day, vasopressor_start_seed(stay.encounter_id, day))
+        chart_new_orders(stay, run, placed, day)
 
 
 _ANTITHROMBOTIC_PLAN_ROUND = (timedelta(hours=10), timedelta(hours=12))
@@ -2190,15 +2187,14 @@ def _record_bedside_observations(stay: _Stay, run: _Run, day: int) -> None:
 
 def _assess_adl_at_discharge(stay: _Stay, run: _Run, actual_los: int) -> None:
     """Issue #3647: an alive discharge has a Barthel assessment on the discharge
-    date (admission date + ``actual_los``), from the final state. The noise comes
-    from a per-encounter sha256 sub-seed, so the stay's stream is untouched;
-    skipped when an assessment already exists that date."""
+    date (admission date + ``actual_los``), from the final state, drawn on the
+    stay's stream; skipped when an assessment already exists that date."""
     adl = _generate_adl_assessment(
         run.state,
         stay.patient,
         actual_los,
         stay.admission_time,
-        determinism.default_rng(adl_discharge_seed(stay.encounter_id)),
+        stay.rng,
         previous_score=run.adl_assessments[-1].barthel_score if run.adl_assessments else None,
         at_discharge=True,
         symptom_floor=stay.symptom_floor,
@@ -2280,7 +2276,8 @@ class _StayComplicationActions:
             _decide_dose_at_placement(self._stay, self._run, order)
 
     def chart(self, orders: list[Order], seed: int) -> None:
-        chart_new_orders(self._stay, self._run, orders, self._day, seed)
+        del seed  # the staff draw is made on the stay's stream; the handlers' seed argument goes with their own rework
+        chart_new_orders(self._stay, self._run, orders, self._day)
 
     def still_running(self, drug: str) -> bool:
         return running_order(self._run.orders, drug) is not None
@@ -2425,9 +2422,7 @@ def _apply_complications(stay: _Stay, run: _Run, day: int, comp_list: list) -> N
         # Issue #3540: the day's vitals were charted before this impact was
         # applied; the readings from the onset carry the lowered level.
         if comp.get("state_impact", {}).get("consciousness_impairment", 0.0) > 0:
-            lower_consciousness_from(
-                run.vitals, onset_dt, run.state, stay.disease_id, patient.patient_id, day, comp_name
-            )
+            lower_consciousness_from(run.vitals, onset_dt, run.state, stay.disease_id, day, stay.rng)
         # Issues #4183 / #4182 / #4185: every action kind is a handler of clinical_course,
         # run in its order (antibiotic, treatment / stop, oxygen support, airway, ICU, AKI).
         run_complication_handlers(ComplicationActionEvent(entry=comp, onset=onset_dt, day=day), actions)
@@ -2726,8 +2721,7 @@ def _discharge_day_doses(stay: _Stay, run: _Run, day: int) -> list[MedicationAdm
     infusion; the vital-sign hold parameters on the latest vital signs before
     each dose). The caller keeps the doses at or before the discharge time
     (``medication_pipeline.doses_before_discharge``), which is drawn after the
-    loop. The staff draw comes from ``discharge_day_mar_seed``, so no draw of the
-    stay's stream is added. A stay that ended in death has no discharge day."""
+    loop. The staff draw is made on the stay's stream. A stay that ended in death has no discharge day."""
     if run.death_occurred:
         return []
     _wean_vasoactive_support(stay, run, day)
@@ -2743,7 +2737,7 @@ def _discharge_day_doses(stay: _Stay, run: _Run, day: int) -> list[MedicationAdm
         stay.admission_time,
         department=stay.department,
         roster=stay.roster,
-        rng=determinism.default_rng(discharge_day_mar_seed(stay.encounter_id)),
+        rng=stay.rng,
         potassium_hold=run.potassium_hold,
         child=stay.child,
         aki=run.aki,
@@ -2995,11 +2989,10 @@ def _run_daily_loop(
             post_dialysis_doses(
                 dialysis.procedure or maintenance,
                 run.orders,
-                day=day,
                 admission_time=admission_time,
-                encounter_id=encounter_id,
                 department=department,
                 roster=roster,
+                rng=rng,
                 dose_floor=stay.ed_start,
             )
         )

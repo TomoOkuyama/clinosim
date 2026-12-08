@@ -17,7 +17,7 @@
       "discharge_instructions.disease_specific.diabetic_ketoacidosis",
       "discharge_instructions.follow_up"
     ],
-    "generated_at": "2024-06-21T09:56:00Z",
+    "generated_at": "2024-06-21T11:56:00Z",
     "generator": "llm-mock",
     "generator_metadata": {
       "generator": "llm",

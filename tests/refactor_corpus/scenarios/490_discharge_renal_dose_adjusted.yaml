@@ -8,7 +8,7 @@ id: discharge_renal_dose_adjusted
 countries: [JP]
 disease: atrial_fibrillation_rvr
 severity: moderate
-count: 3
+count: 15
 patient: {age: 70, sex: M, chronic_conditions: [N18.4]}
 expect:
   JP:

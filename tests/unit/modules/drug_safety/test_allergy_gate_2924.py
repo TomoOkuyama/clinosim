@@ -12,6 +12,7 @@ from __future__ import annotations
 from datetime import datetime
 from types import SimpleNamespace
 
+import numpy as np
 import pydantic
 import pytest
 
@@ -215,6 +216,7 @@ def test_discharge_rx_replaces_ibuprofen_in_aspirin_allergy() -> None:
         admission_time=_WHEN,
         encounter_id="ENC-1",
         country_key="us",
+        rng=np.random.default_rng(0),
     )
     assert [it["drug_name"] for it in rx.items] == ["Acetaminophen"]
     assert patient.safety_skip_log[0].substituted_with == "Acetaminophen"

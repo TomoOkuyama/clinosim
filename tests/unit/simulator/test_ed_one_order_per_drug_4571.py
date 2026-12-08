@@ -69,25 +69,6 @@ def test_jp_low_back_pain_gives_the_iv_acetaminophen_and_no_oral_second_dose(pat
     assert {o.order_id.rsplit("-", 1)[-1] for o in orders} == {"T0", "T1", "T2", "T4"}
 
 
-def test_the_dropped_item_keeps_the_other_orders_times(patient_factory) -> None:
-    """The dropped item's order time is drawn as before: the orders after it are
-    placed at the times they get when that item is a different drug."""
-    dropped = {
-        o.order_id: o.ordered_datetime for o in _treatment(patient_factory(age=40), "JP", _every_item("low_back_pain"))
-    }
-    placed = {
-        o.order_id: o.ordered_datetime
-        for o in _treatment(
-            patient_factory(age=40),
-            "JP",
-            _every_item("low_back_pain", rename={"Acetaminophen 1000mg": "Ondansetron 4mg"}),
-        )
-    }
-    assert "ORD-ENC-4571-ED-T3" in placed and "ORD-ENC-4571-ED-T3" not in dropped
-    placed.pop("ORD-ENC-4571-ED-T3")
-    assert dropped == placed
-
-
 def test_us_low_back_pain_keeps_ketorolac_and_the_oral_acetaminophen(patient_factory) -> None:
     """Different drugs are not reconciled: the US ketorolac and acetaminophen are both placed."""
     meds = _medications(_treatment(patient_factory(age=40), "US", _every_item("low_back_pain")))
