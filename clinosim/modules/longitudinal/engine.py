@@ -500,6 +500,62 @@ def advance_one_year(
     return snap
 
 
+def seed_missing_stages(
+    history: list[YearSnapshot],
+    *,
+    person_id: str,
+    sex: str,
+    date_of_birth: date | None,
+    age: int,
+    codes: list[str],
+    year: int,
+) -> dict[str, str]:
+    """Seed the stage of every staged chronic code in ``codes`` that no snapshot
+    of ``history`` holds yet (Issue #4669); return the stages written.
+
+    A chronic code that joins the problem list during a run (an implied
+    comorbidity of an admission, a diagnosis of a stay) has no entry in the
+    yearly snapshots drawn before, so its records stated no stage until the
+    next year boundary advanced the person. The ladder starts at ``year``, the
+    year the code is first on the list: the stage is drawn from the code's own
+    ``initial_distribution`` (the one the engine draws a mid-run scope entry
+    from, by age when the YAML gives bands) with a generator seeded by
+    ``seeding.longitudinal_stage_seed(person_id, code)``, so no shared stream
+    moves, and written into the first snapshot of ``year`` or later (the latest
+    one when none), where the next yearly step continues from it. A code that
+    already has a stage, or has no Markov stage attribute in scope for the
+    person, is left alone. ``codes`` are the person's whole chronic list (the
+    scope rules read it)."""
+    if not history:
+        return {}
+    from types import SimpleNamespace
+
+    from clinosim.seeding import longitudinal_stage_seed
+
+    snap = next((s for s in history if s.year >= year), history[-1])
+    view: PersonRecord = SimpleNamespace(  # type: ignore[assignment]
+        sex=sex, chronic_conditions=list(codes), date_of_birth=date_of_birth, age=age
+    )
+    specs = load_attribute_specs()
+    order = topological_order(specs)
+    in_scope = {aid for aid in order if _attribute_in_scope(specs[aid], view, snap.year)}
+    winners = _select_markov_winners(specs, in_scope, view)
+    written: dict[str, str] = {}
+    for aid in order:
+        spec = specs[aid]
+        if aid not in winners or spec.pattern != "markov":
+            continue
+        assert isinstance(spec.body, MarkovSpec)
+        icd = spec.body.icd_base
+        if any(icd in s.chronic_stages for s in history):
+            continue
+        rng = determinism.default_rng(longitudinal_stage_seed(person_id, icd))
+        stage = PATTERN_REGISTRY["markov"]["initial"](rng, spec.body, age=_age_at_year(view, snap.year))
+        snap.chronic_stages[icd] = stage
+        written[icd] = stage
+    return written
+
+
 def state_at(
     person: PersonRecord,
     when: datetime | date | int,
