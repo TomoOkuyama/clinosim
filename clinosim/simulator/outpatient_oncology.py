@@ -19,7 +19,15 @@ from clinosim.fired_counters import count
 from clinosim.locale.free_text import localize_dose_text
 from clinosim.locale.i18n import t
 from clinosim.locale.loader import load_chronic_followup
-from clinosim.modules.order.chemo_count_dose import CountDose, decide_count_dose, rulesets_for, visit_counts
+from clinosim.modules.order.chemo_count_dose import (
+    CountDose,
+    any_delay,
+    carried_level,
+    decide_count_dose,
+    rulesets_for,
+    visit_counts,
+    with_carried_level,
+)
 from clinosim.modules.order.engine import enrich_medication_order
 from clinosim.modules.staff.engine import StaffRoster, assign_staff
 from clinosim.simulator._outpatient_thresholds import OUTPATIENT_LAB_ORDER_OFFSET_MIN
@@ -60,23 +68,43 @@ def _calvert_amount(
 
 
 def _count_decisions(
-    patient: PatientProfile, spec: dict, country: str, lab_results: Sequence[OrderResult]
+    patient: PatientProfile, spec: dict, country: str, lab_results: Sequence[OrderResult], year: int
 ) -> tuple[dict[str, tuple[dict, CountDose]], dict]:
     """The dose decision of each ruleset of the visit's regimen ``count_dose_rule`` (Issue #4665),
     by ruleset name, judged on the counts the visit resulted and on the Day-8 band of the cycle
-    (Day 15); each ruleset's band is noted on the patient for the later days. ``({}, {})`` for a
-    regimen whose dose does not follow the count. Draws no randomness."""
+    (Day 15); each ruleset's band is noted on the patient for the later days. A dose level the
+    patient's earlier cycles of the course left carries into this cycle, and the level given is
+    noted for the next (Issue #4689). A Day-1 count that delays one ruleset's drugs delays them
+    all, and the patient's ledger notes the delay for the calendar to queue the re-check.
+    ``({}, {})`` for a regimen whose dose does not follow the count. Draws no randomness."""
     rule = (spec.get("chemo_regimen") or {}).get("count_dose_rule") or {}
     if not rule:
         return {}, {}
     cycle, day = int(spec.get("chemo_cycle") or 0), int(spec.get("chemo_day") or 1)
     counts = visit_counts(rule, lab_results)
-    bands = patient.visit_ledger.chemo_count_bands
+    ledger = patient.visit_ledger
+    regimen = str(spec.get("chemo_regimen_name") or "")
     decisions: dict[str, tuple[dict, CountDose]] = {}
     for ruleset in rulesets_for(rule, country):
         name = str(ruleset["name"])
-        decision = decide_count_dose(ruleset, day, counts, bands.get((cycle, 8, name)))
-        bands[(cycle, day, name)] = decision.band
+        decision = decide_count_dose(ruleset, day, counts, ledger.chemo_count_bands.get((cycle, 8, name)))
+        ledger.chemo_count_bands[(cycle, day, name)] = decision.band
+        decisions[name] = (ruleset, decision)
+    delayed = day == 1 and any_delay({n: d for n, (_, d) in decisions.items()})
+    ledger.chemo_day1_delayed = delayed
+    for name, (ruleset, decision) in list(decisions.items()):
+        if delayed:
+            decision = CountDose("", None, "delay")
+        else:
+            earlier = {
+                c: v for (r, y, n, c), v in ledger.chemo_dose_levels.items() if (r, y, n) == (regimen, year, name)
+            }
+            carry = carried_level(earlier, cycle)
+            decision = with_carried_level(decision, carry, ruleset)
+            if decision.level is not None:
+                ledger.chemo_dose_levels[(regimen, year, name, cycle)] = decision.level
+                if carry:
+                    count("outpatient.chemo_cycle.count_dose.level_carried")
         decisions[name] = (ruleset, decision)
     return decisions, rule
 
@@ -233,7 +261,7 @@ def chemo_cycle(
             "administering_nurse", opd_nurse_id
         )
         _cycle_orders = spec.get("chemo_regimen", {}).get("cycle_orders") or []
-        _count_dose, _count_rule = _count_decisions(patient, spec, country, lab_results)
+        _count_dose, _count_rule = _count_decisions(patient, spec, country, lab_results, visit_date.year)
         _clinic_doses = 0
         _oral_at_home = spec.get("chemo_regimen", {}).get("administration") == "oral"
         for _i, _drug in enumerate(_cycle_orders):

@@ -368,3 +368,6 @@ class LifeEvent:
     # gives. A regimen whose label gives drugs on a second day (FOLFOX) has a
     # visit on Day 2 of each cycle; every other event is a Day-1 visit.
     chemo_day: int = 1
+    # ``chemo_visit`` (Issue #4689): how many times the visit is a re-check of a Day-1 dose
+    # that was delayed for a low blood count (0 = a visit of the cycle's calendar).
+    chemo_recheck: int = 0

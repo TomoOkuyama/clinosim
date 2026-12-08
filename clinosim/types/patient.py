@@ -360,6 +360,15 @@ class OutpatientVisitLedger:
     # visit whose dose follows the count, by (cycle, cycle day, ruleset name), so a later day of the
     # cycle reads the band of Day 8.
     chemo_count_bands: dict[tuple[int, int, str], str] = field(default_factory=dict)
+    # Issue #4689 (modules/order/chemo_count_dose.py): the dose level of the last dose given in each
+    # cycle of a course, by (regimen, year, ruleset name, cycle), so a later cycle starts from the
+    # level a toxicity left (the cycle's reductions carry); a day-1 visit whose dose was delayed
+    # for a low count (``chemo_day1_delayed``, read by the calendar dispatch that queues the
+    # re-check); and the days the cycles of a course have moved by waiting for recovery, by
+    # (protocol source, disease, year), so the cycle days still to come follow the moved Day 1.
+    chemo_dose_levels: dict[tuple[str, int, str, int], int] = field(default_factory=dict)
+    chemo_day1_delayed: bool = False
+    chemo_cycle_shift_days: dict[tuple[str, str, int], int] = field(default_factory=dict)
     # Issue #4641: the person's earlier stays (the ``HospitalizationSummary`` entries of
     # ``PersonRecord.hospitalization_history``, in simulation order), so an admission can read what the
     # person's earlier stays hold (archetype-modifier history conditions); a stay is added when it ends.
