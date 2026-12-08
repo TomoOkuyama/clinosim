@@ -1,8 +1,10 @@
-# archetype_history_conditions.yaml — the archetype-modifier names that read what the patient record holds of the
-# person's history at admission (Issue #4641).
+# archetype_history_conditions.yaml — the names that read what the patient record holds of the person's history
+# (Issues #4641, #4676).
 #
-# An `archetype_modifiers[].condition` of a disease YAML names a condition of the patient. These names are decided
-# by the history the record holds when the stay is admitted, from one of three sources:
+# A condition of a disease YAML (`archetype_modifiers[].condition`, `severity.modifiers[].condition`,
+# `complications[].risk_factors[].condition`) names a condition of the patient. These names are decided by the
+# history the record holds when they are read (the stay's admission, the severity draw of an onset, a complication
+# draw), the same way in the three vocabularies, from one of three sources:
 #
 # - `chronic_icd_prefixes`: a chronic condition on the problem list whose code starts with one of the prefixes;
 # - `chronic_stage`: a chronic condition of the ICD prefix whose stage text (`ChronicCondition.stage`) is the one named;

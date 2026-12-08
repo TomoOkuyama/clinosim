@@ -8,6 +8,7 @@ to (used by the population-time hospitalization gate).
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from typing import Any
 
 import numpy as np
@@ -15,9 +16,11 @@ import numpy as np
 from clinosim.fired_counters import count
 from clinosim.modules._shared import normalize_probabilities
 from clinosim.modules.clinical_course.modifier_conditions import (
+    ARCHETYPE_HISTORY_NAMES,
     PERSON_CONDITIONS,
     SEVERITY_MODIFIER_PREDICATES,
     evaluate_person_condition,
+    expected_severity_multiplier,
 )
 from clinosim.modules.clinical_course.predicates import PLANNED
 from clinosim.modules.disease.protocol_blocks import SEVERITY_BLOCK, block_problems
@@ -48,8 +51,9 @@ def category_from_score(score: float) -> str:
 # module (``clinical_course/modifier_conditions.py``), shared with the archetype
 # modifiers and the complication risk factors. The sets below are derived from it
 # and kept for their importers.
-EVALUABLE_CONDITIONS: frozenset[str] = PERSON_CONDITIONS
-"""Modifier conditions evaluated on the person record (patient value sets, age, BMI, smoking, comorbidity count)."""
+EVALUABLE_CONDITIONS: frozenset[str] = PERSON_CONDITIONS | ARCHETYPE_HISTORY_NAMES
+"""Modifier conditions evaluated on the person record (patient value sets, age, BMI, smoking, comorbidity count,
+the history names of the problem list and the earlier stays; Issue #4676)."""
 
 RESERVED_INTRINSIC_CONDITIONS: frozenset[str] = SEVERITY_MODIFIER_PREDICATES.names_of_kind(PLANNED)
 """Disease sub-type / scenario conditions not derivable from the person record:
@@ -79,8 +83,18 @@ def _modifier_holds(condition: str, person: object) -> bool:
     return holds
 
 
-def _apply_modifiers(dist: dict[str, float], modifiers: list[dict[str, Any]], person: object) -> dict[str, float]:
-    """Multiply named-category probabilities for each active modifier condition."""
+def _apply_modifiers(
+    dist: dict[str, float],
+    modifiers: list[dict[str, Any]],
+    person: object,
+    expected: Mapping[str, float] | None = None,
+) -> dict[str, float]:
+    """Multiply named-category probabilities for each active modifier condition.
+
+    ``expected`` (category -> factor, ``modifier_conditions.expected_severity_multiplier``) is the mean over the
+    disease's draws of the product of the multipliers of the history-kind modifiers that hold (Issue #4676); the
+    weight of a category is divided by it, so the severity mix of the disease stays the authored one while a
+    person with the history draws above it."""
     out = dict(dist)
     for mod in modifiers or []:
         cond = mod.get("condition", "")
@@ -90,6 +104,9 @@ def _apply_modifiers(dist: dict[str, float], modifiers: list[dict[str, Any]], pe
             mult = mod.get(f"{cat}_multiplier")
             if mult is not None:
                 out[cat] = out.get(cat, 0.0) * float(mult)
+    for cat, factor in (expected or {}).items():
+        if cat in out:
+            out[cat] /= factor
     return out
 
 
@@ -107,13 +124,14 @@ def sample_severity_category(
     person: object,
     rng: np.random.Generator,
     minimum: str | None,
+    expected: Mapping[str, float] | None = None,
 ) -> str:
     """Sample a severity category from a categorical distribution × modifiers.
 
     Shared primitive for both the inpatient (disease YAML) and ED (encounter YAML)
     paths. The ED path passes no modifiers / minimum.
     """
-    dist = _apply_modifiers(dict(distribution), modifiers or [], person)
+    dist = _apply_modifiers(dict(distribution), modifiers or [], person, expected)
     dist = _clamp_minimum(dist, minimum)
     weights = normalize_probabilities([max(0.0, dist.get(c, 0.0)) for c in SEVERITY_CATEGORIES], fallback="raise")
     return str(rng.choice(SEVERITY_CATEGORIES, p=weights))
@@ -130,7 +148,14 @@ def sample_severity(protocol: object, person: object, rng: np.random.Generator) 
     distribution = sev.get("distribution", {})
     modifiers = sev.get("modifiers", [])
     minimum = getattr(protocol, "minimum_severity", None)
-    category = sample_severity_category(distribution, modifiers, person, rng, minimum)
+    category = sample_severity_category(
+        distribution,
+        modifiers,
+        person,
+        rng,
+        minimum,
+        expected_severity_multiplier(str(getattr(protocol, "disease_id", ""))) if modifiers else None,
+    )
     lo, hi = SEVERITY_SCORE_RANGES[category]
     return category, float(rng.uniform(lo, hi))
 

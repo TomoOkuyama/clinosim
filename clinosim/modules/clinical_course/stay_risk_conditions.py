@@ -9,7 +9,8 @@ complication is drawn: the results resulted so far (:attr:`ComplicationContext.l
 :data:`STAY_LAB` and :data:`STAY_MEDICATION`.
 
 ``reference_data/risk_factor_expectation.yaml`` holds the expected multiplier of these names per
-disease and complication; :func:`expected_risk_multiplier` reads it and ``engine.evaluate_complications``
+disease and complication (the stay-evaluated names and the history names of ``archetype_history_conditions.yaml``,
+Issue #4676); :func:`expected_risk_multiplier` reads it and ``engine.evaluate_complications``
 divides the probability of a draw by it, so the rate of the complication in the cohort stays the authored one.
 All of it draws nothing.
 """
@@ -24,6 +25,7 @@ from typing import Any, Literal
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from clinosim.datafiles import load_data_yaml
+from clinosim.modules.clinical_course.modifier_conditions import HISTORY_KINDS
 from clinosim.modules.observation.hemolysis_redraw import is_hemolyzed
 
 _DIR = Path(__file__).resolve().parent / "reference_data"
@@ -34,9 +36,9 @@ STAY_LAB = "stay_lab"
 STAY_MEDICATION = "stay_medication"
 """Kind of a risk-factor name read from the stay's medications."""
 
-STAY_RISK_KINDS: frozenset[str] = frozenset({STAY_LAB, STAY_MEDICATION})
-"""The kinds a draw is rescaled for: a complication whose risk factors name none (a complication forced by a
-test carries none) is drawn at its own probability."""
+STAY_RISK_KINDS: frozenset[str] = frozenset({STAY_LAB, STAY_MEDICATION}) | HISTORY_KINDS
+"""The kinds a draw is rescaled for: the stay-evaluated names and the history names (Issue #4676); a complication
+whose risk factors name none (a complication forced by a test carries none) is drawn at its own probability."""
 
 
 class LabCondition(BaseModel):
