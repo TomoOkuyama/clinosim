@@ -356,6 +356,10 @@ class OutpatientVisitLedger:
     # baseline plus the decayed offsets of the last one
     # (``physiology.discharge_carry``).
     discharge_states: list[DischargeState] = field(default_factory=list)
+    # Issue #4665 (modules/order/chemo_count_dose.py): the blood-count band of each chemotherapy
+    # visit whose dose follows the count, by (cycle, cycle day, ruleset name), so a later day of the
+    # cycle reads the band of Day 8.
+    chemo_count_bands: dict[tuple[int, int, str], str] = field(default_factory=dict)
     # Issue #4641: the person's earlier stays (the ``HospitalizationSummary`` entries of
     # ``PersonRecord.hospitalization_history``, in simulation order), so an admission can read what the
     # person's earlier stays hold (archetype-modifier history conditions); a stay is added when it ends.
