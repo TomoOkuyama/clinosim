@@ -184,6 +184,100 @@ regimens:
       - {day: 8,  drug_id: gemcitabine,   dose: "1000mg/m2", route: "IV", starts: after_previous}
       - {day: 15, drug: "Nab-paclitaxel", dose: "125mg/m2",  route: "IV"}
       - {day: 15, drug_id: gemcitabine,   dose: "1000mg/m2", route: "IV", starts: after_previous}
+    # The dose of each visit follows that day's blood count (Issue #4665; read by
+    # ``modules/order/chemo_count_dose.py``). ``analytes`` maps a count to the lab
+    # result it is read from and the factor to cells/mm3 (the CBC panel resulted
+    # here has WBC, Hb, Hct and Plt, in 10^3/uL for Plt: the simulated blood
+    # count has no neutrophil differential, so a count without a result is not
+    # judged). A ruleset gives the drugs it governs, the ``bands`` a count falls
+    # in (best first: the first whose every minimum is met; the last has none),
+    # ``day1_min`` (a Day-1 count below any of these delays the dose), the
+    # level each band gives on Day 8 (``day8``) and on Day 15 by the Day-8 band
+    # then the Day-15 band (``day15``): 0 is the full dose, 1 and 2 the levels of
+    # ``dose_levels`` and ``withhold`` no dose. A level is within the cycle: the
+    # next cycle starts from the full dose, which the label table does not carry over.
+    count_dose_rule:
+      # The MAR ``hold_reason`` of a delayed (Day 1) and a withheld (Day 8, 15)
+      # dose (``medication_hold_reasons.yaml``).
+      hold_reason:
+        delay: "Chemotherapy dose delayed: blood count below the label threshold"
+        withhold: "Chemotherapy dose withheld: blood count below the label threshold"
+      analytes:
+        ANC: {lab: ANC, factor: 1}
+        Plt: {lab: Plt, factor: 1000}
+        WBC: {lab: WBC, factor: 1}
+      # ABRAXANE label (openFDA set id 24d10449-2936-4cd3-b7db-a7683db721e4, effective
+      # 2022-10-31), 2.6, Table 3: "Full dose 125 1000; 1st dose reduction 100 800;
+      # 2nd dose reduction 75 600" (ABRAXANE mg/m2, gemcitabine mg/m2), and Table 4,
+      # which applies to both drugs: "Day 1 < 1500 OR < 100,000 Delay doses until
+      # recovery; Day 8 500 to < 1000 OR 50,000 to < 75,000 Reduce 1 dose level;
+      # < 500 OR < 50,000 Withhold doses; Day 15: If Day 8 doses were reduced or given
+      # without modification: 500 to < 1000 OR 50,000 to < 75,000 Reduce 1 dose level
+      # from Day 8; < 500 OR < 50,000 Withhold doses; Day 15: If Day 8 doses were
+      # withheld: >= 1000 OR >= 75,000 Reduce 1 dose level from Day 1; 500 to < 1000 OR
+      # 50,000 to < 75,000 Reduce 2 dose levels from Day 1; < 500 OR < 50,000 Withhold
+      # doses". The label is silent on a Day-15 count in the best band after a reduced
+      # Day 8: the Day-8 dose continues. The ">= 1000 OR >= 75,000" row is read as both
+      # counts at or above those values, the best band.
+      US:
+        - name: abraxane_gemcitabine
+          drugs: [Nab-paclitaxel, gemcitabine]
+          day1_min: {ANC: 1500, Plt: 100000}
+          bands:
+            - {name: ok,       min: {ANC: 1000, Plt: 75000}}
+            - {name: reduce,   min: {ANC: 500,  Plt: 50000}}
+            - {name: withhold, min: {}}
+          day8: {ok: 0, reduce: 1, withhold: withhold}
+          day15:
+            ok:       {ok: 0, reduce: 1, withhold: withhold}
+            reduce:   {ok: 1, reduce: 2, withhold: withhold}
+            withhold: {ok: 1, reduce: 2, withhold: withhold}
+          dose_levels:
+            1: {Nab-paclitaxel: "100mg/m2", gemcitabine: "800mg/m2"}
+            2: {Nab-paclitaxel: "75mg/m2",  gemcitabine: "600mg/m2"}
+      # Japan. アブラキサン insert (PMDA 400107_4240409D1023_1_17) 7.1 C法 and the
+      # 減量の目安 table (通常投与量 125, 1段階減量 100, 2段階減量 75 mg/m2): 第1日目
+      # 「好中球数が1,500/mm3未満又は血小板数が100,000/mm3未満であれば、骨髄機能が回復する
+      # まで投与を延期すること」; 第8日目 by 投与前血液検査: ① 好中球数1,000超かつ血小板数
+      # 75,000以上 「投与量変更なし」, ② 好中球数500以上1,000以下又は血小板数50,000以上75,000
+      # 未満 「1段階減量」, ③ 好中球数500未満又は血小板数50,000未満 「休薬」; 第15日目 by the
+      # count and the 第8日目での血液検査の結果: the best band after ① 「投与量変更なし」, after
+      # ② 「第1日目投与量に増量可」, after ③ 「1段階減量」; the ② band after ① 「投与量変更なし」,
+      # after ② 「第8日目投与量に同じ」, after ③ 「1段階減量」; the ③ band 「休薬」 after any.
+      # (The 第1日目投与量に増量可 is a permission, taken: the full dose.) The insert gives
+      # the dose levels of ABRAXANE only. The gemcitabine insert (ジェムザール注射用, read
+      # through the full text of its 8.2.1 and 用法・用量 as published on Nikkei Medical's
+      # 処方薬事典, https://medical.nikkeibp.co.jp/inc/all/drugdic/prd/42/4224403D2037.html)
+      # states one rule: 「投与当日の白血球数が2000/μL未満又は血小板数が7万/μL未満であれば、
+      # 骨髄機能が回復するまで投与を延期すること」, and no dose levels ("なお、患者の状態に
+      # より適宜減量する"), so JP gemcitabine is delayed by that rule and is not stepped
+      # down with ABRAXANE.
+      JP:
+        - name: abraxane_c
+          drugs: [Nab-paclitaxel]
+          day1_min: {ANC: 1500, Plt: 100000}
+          bands:
+            - {name: ok,       min: {ANC: 1000, Plt: 75000}}
+            - {name: reduce,   min: {ANC: 500,  Plt: 50000}}
+            - {name: withhold, min: {}}
+          day8: {ok: 0, reduce: 1, withhold: withhold}
+          day15:
+            ok:       {ok: 0, reduce: 0, withhold: withhold}
+            reduce:   {ok: 0, reduce: 1, withhold: withhold}
+            withhold: {ok: 1, reduce: 1, withhold: withhold}
+          dose_levels:
+            1: {Nab-paclitaxel: "100mg/m2"}
+            2: {Nab-paclitaxel: "75mg/m2"}
+        - name: gemcitabine
+          drugs: [gemcitabine]
+          bands:
+            - {name: ok,       min: {WBC: 2000, Plt: 70000}}
+            - {name: withhold, min: {}}
+          day1_min: {WBC: 2000, Plt: 70000}
+          day8: {ok: 0, withhold: withhold}
+          day15:
+            ok:       {ok: 0, withhold: withhold}
+            withhold: {ok: 0, withhold: withhold}
   BCG_intravesical:                      # NMIBC adjuvant induction (SWOG 8507)
     administration: intravesical
     cycle_interval_days: 7               # weekly instillation

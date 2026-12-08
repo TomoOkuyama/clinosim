@@ -19,6 +19,7 @@ from clinosim.fired_counters import count
 from clinosim.locale.free_text import localize_dose_text
 from clinosim.locale.i18n import t
 from clinosim.locale.loader import load_chronic_followup
+from clinosim.modules.order.chemo_count_dose import CountDose, decide_count_dose, rulesets_for, visit_counts
 from clinosim.modules.order.engine import enrich_medication_order
 from clinosim.modules.staff.engine import StaffRoster, assign_staff
 from clinosim.simulator._outpatient_thresholds import OUTPATIENT_LAB_ORDER_OFFSET_MIN
@@ -56,6 +57,28 @@ def _calvert_amount(
         return None
     count("outpatient.chemo_cycle.calvert_dose")
     return calvert_dose(auc, crcl), "mg"
+
+
+def _count_decisions(
+    patient: PatientProfile, spec: dict, country: str, lab_results: Sequence[OrderResult]
+) -> tuple[dict[str, tuple[dict, CountDose]], dict]:
+    """The dose decision of each ruleset of the visit's regimen ``count_dose_rule`` (Issue #4665),
+    by ruleset name, judged on the counts the visit resulted and on the Day-8 band of the cycle
+    (Day 15); each ruleset's band is noted on the patient for the later days. ``({}, {})`` for a
+    regimen whose dose does not follow the count. Draws no randomness."""
+    rule = (spec.get("chemo_regimen") or {}).get("count_dose_rule") or {}
+    if not rule:
+        return {}, {}
+    cycle, day = int(spec.get("chemo_cycle") or 0), int(spec.get("chemo_day") or 1)
+    counts = visit_counts(rule, lab_results)
+    bands = patient.visit_ledger.chemo_count_bands
+    decisions: dict[str, tuple[dict, CountDose]] = {}
+    for ruleset in rulesets_for(rule, country):
+        name = str(ruleset["name"])
+        decision = decide_count_dose(ruleset, day, counts, bands.get((cycle, 8, name)))
+        bands[(cycle, day, name)] = decision.band
+        decisions[name] = (ruleset, decision)
+    return decisions, rule
 
 
 def _timed_infusion(order: Order, start: datetime, hours: float) -> None:
@@ -210,6 +233,8 @@ def chemo_cycle(
             "administering_nurse", opd_nurse_id
         )
         _cycle_orders = spec.get("chemo_regimen", {}).get("cycle_orders") or []
+        _count_dose, _count_rule = _count_decisions(patient, spec, country, lab_results)
+        _clinic_doses = 0
         _oral_at_home = spec.get("chemo_regimen", {}).get("administration") == "oral"
         for _i, _drug in enumerate(_cycle_orders):
             if not isinstance(_drug, dict):
@@ -236,6 +261,13 @@ def chemo_cycle(
             # own dose (BCG: one 80 mg vial of the JP product).
             _dose = str((_drug.get("locale_dose") or {}).get(country.upper()) or _drug.get("dose") or "")
             _route = str(_drug.get("route") or "IV")
+            # Issue #4665: the dose follows the blood count of the day (label dose levels).
+            _drug_key = str(_drug.get("drug_id") or _drug.get("drug") or "")
+            _governing = next(((r, d) for r, d in _count_dose.values() if _drug_key in r["drugs"]), None)
+            _decision = _governing[1] if _governing else None
+            if _governing and _governing[1].level:
+                _dose = str(_governing[0]["dose_levels"][_governing[1].level].get(_drug_key) or _dose)
+                count("outpatient.chemo_cycle.count_dose.reduced")
             _order_id = f"ORD-{encounter.encounter_id}-CHEMO-M{_i:02d}"
             _admin_time = _schedule.start_of(_drug, _i)
             _order = Order(
@@ -288,6 +320,25 @@ def chemo_cycle(
                 _given = _calvert_amount(patient, _auc, encounter, visit_date, _admin_time, country, lab_results)
                 if _given is not None:
                     _order.dose_quantity, _order.dose_unit = _given
+            if _decision is not None and _decision.level is None:
+                # The blood count of the day holds the dose: the order stands, the administration
+                # is charted as held with its reason, and nothing is given.
+                count(f"outpatient.chemo_cycle.count_dose.{_decision.reason}")
+                chemo_mars.append(
+                    MedicationAdministration(
+                        order_id=_order_id,
+                        drug_name=_drug_name,
+                        scheduled_datetime=_admin_time,
+                        actual_datetime=None,
+                        status="held",
+                        dose=f"{_given[0]:g}{_given[1]}" if _given else _dose,
+                        route=_route,
+                        administered_by=chemo_admin_nurse,
+                        hold_reason=str(_count_rule["hold_reason"][_decision.reason]),
+                    )
+                )
+                continue
+            _clinic_doses += 1
             if _oral_at_home:
                 # An oral regimen is dispensed at the visit and taken at home:
                 # the order is the record, there is no administration to chart.
@@ -305,6 +356,9 @@ def chemo_cycle(
                 )
             )
             _schedule.given(chemo_mars[-1], _order)
+        if _count_dose and not _clinic_doses:
+            # Issue #4665: a visit where every dose is held has no administration to chart.
+            procedures_list.clear()
         # Issue #4397: the administration Procedure covers the drugs given in the
         # clinic (the visit then lasts until it ends, ``extend_visit_to_procedures``).
         for _proc in procedures_list:

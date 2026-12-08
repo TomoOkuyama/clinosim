@@ -118,3 +118,11 @@ reasons:
     change_reason:
       en: "therapeutic duplication"
       ja: "重複投与の回避"
+  # Issue #4665: a chemotherapy dose not given because of the blood count of the
+  # visit (``chemo_regimens.yaml`` ``count_dose_rule``).
+  "Chemotherapy dose delayed: blood count below the label threshold":
+    en: "chemotherapy dose delayed (blood count below the label threshold)"
+    ja: "化学療法の投与延期 (血球数が添付文書の基準未満)"
+  "Chemotherapy dose withheld: blood count below the label threshold":
+    en: "chemotherapy dose withheld (blood count below the label threshold)"
+    ja: "化学療法の休薬 (血球数が添付文書の基準未満)"
