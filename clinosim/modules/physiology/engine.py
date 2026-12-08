@@ -530,16 +530,13 @@ def hba1c_latent_at(patient: Any, when: Any) -> float | None:
     values`` HbA1c branch falls through to the ``state.glycemic_control``
     protocol-override path and the non-DM default.
     """
-    history = getattr(patient, "longitudinal_history", None) or []
-    if not history:
-        return None
-    try:
-        from clinosim.modules.longitudinal.engine import state_at
+    from clinosim.modules.longitudinal.engine import latent_at
 
-        snap = state_at(patient, when)
-    except (IndexError, TypeError):
-        return None
-    return snap.continuous.get("hba1c")
+    # Issue #4686: ``latent_at`` takes the first snapshot for a year before it (the
+    # population is built at its base year, which may follow the first simulated year),
+    # so one HbA1c series states a person's records of every year, not the latent in one
+    # year and the glycemic-control fallback in the year before.
+    return latent_at(patient, when, "hba1c")
 
 
 # Diabetic fasting Glucose baseline as a function of glycemic control.
@@ -1551,7 +1548,7 @@ def _add_hba1c(
     """HbA1c: the longitudinal latent plus measurement noise, else derived from glycemic control."""
     is_diabetic = has_diabetes or state.glycemic_control is not None
     gc = state.glycemic_control if state.glycemic_control is not None else GLYCEMIC_CONTROL_DEFAULT
-    if hba1c_latent is not None:
+    if hba1c_latent is not None and is_diabetic:
         # Phase 1 longitudinal: per-year AR(1) latent + per-encounter
         # measurement-noise overlay (sigma 0.20 % per hba1c_trajectory.yaml).
         # Overrides any state.glycemic_control contribution.

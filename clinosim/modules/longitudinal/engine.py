@@ -500,6 +500,12 @@ def advance_one_year(
     return snap
 
 
+# The continuous latent that states the stage of a diabetes problem ("HbA1c x.x%"), and the staged problem whose
+# stage is drawn at activation instead of walked by a Markov ladder (Issue #4686).
+_SEEDED_STAGE_LATENTS: frozenset[str] = frozenset({"hba1c"})
+_FIXED_STAGE_CODE = "I10"
+
+
 def seed_missing_stages(
     history: list[YearSnapshot],
     *,
@@ -525,7 +531,15 @@ def seed_missing_stages(
     one when none), where the next yearly step continues from it. A code that
     already has a stage, or has no Markov stage attribute in scope for the
     person, is left alone. ``codes`` are the person's whole chronic list (the
-    scope rules read it)."""
+    scope rules read it).
+
+    Two staged problems are not a Markov ladder and are seeded here too, from
+    the same per-person-and-code generator (Issue #4686): the HbA1c latent of a
+    diabetes problem (``_SEEDED_STAGE_LATENTS``, drawn from the latent's own
+    ``initial`` distribution into the snapshot of ``year``, returned under the
+    latent name) and the stage of an implied essential hypertension (``I10``,
+    drawn by the activation's own ``_generate_stage`` so both read one
+    distribution, written like a ladder stage)."""
     if not history:
         return {}
     from types import SimpleNamespace
@@ -553,6 +567,26 @@ def seed_missing_stages(
         stage = PATTERN_REGISTRY["markov"]["initial"](rng, spec.body, age=_age_at_year(view, snap.year))
         snap.chronic_stages[icd] = stage
         written[icd] = stage
+    for aid in order:
+        spec = specs[aid]
+        if aid not in in_scope or spec.pattern != "ar1":
+            continue
+        assert isinstance(spec.body, AR1Spec)
+        latent = spec.body.latent_name
+        if latent not in _SEEDED_STAGE_LATENTS or any(latent in s.continuous for s in history):
+            continue
+        rng = determinism.default_rng(longitudinal_stage_seed(person_id, latent))
+        snap.continuous[latent] = PATTERN_REGISTRY["ar1"]["initial"](rng, spec.body)
+        written[latent] = f"{snap.continuous[latent]:.1f}"
+    if any(c.split(".")[0] == _FIXED_STAGE_CODE for c in codes) and not any(
+        _FIXED_STAGE_CODE in s.chronic_stages for s in history
+    ):
+        from clinosim.modules.patient.activator import draw_chronic_stage
+
+        rng = determinism.default_rng(longitudinal_stage_seed(person_id, _FIXED_STAGE_CODE))
+        snap.chronic_stages[_FIXED_STAGE_CODE] = written[_FIXED_STAGE_CODE] = draw_chronic_stage(
+            _FIXED_STAGE_CODE, "moderate", rng
+        )
     return written
 
 

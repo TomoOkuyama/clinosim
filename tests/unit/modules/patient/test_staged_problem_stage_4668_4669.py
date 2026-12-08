@@ -100,7 +100,7 @@ def test_the_seed_is_written_in_the_snapshot_of_the_year_it_enters() -> None:
 def test_the_seed_depends_on_the_person_and_the_code_only() -> None:
     first = _person(["J44"], [YearSnapshot(year=2024)])
     again = _person(["J44", "I10"], [YearSnapshot(year=2024)])
-    assert _seed(first, 2024) == _seed(again, 2024)
+    assert _seed(first, 2024)["J44"] == _seed(again, 2024)["J44"]
     assert longitudinal_stage_seed("A", "J44") != longitudinal_stage_seed("B", "J44")
     assert longitudinal_stage_seed("A", "J44") != longitudinal_stage_seed("A", "N18")
 
