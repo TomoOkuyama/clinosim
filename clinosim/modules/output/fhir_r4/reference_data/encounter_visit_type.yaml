@@ -50,6 +50,9 @@ type_text:
     dialysis_visit:
       en: Maintenance hemodialysis visit
       ja: 維持透析外来
+    rehab_visit:
+      en: Outpatient rehabilitation visit
+      ja: 外来リハビリテーション
     health_screening:
       en: Health screening visit
       ja: 健康診断

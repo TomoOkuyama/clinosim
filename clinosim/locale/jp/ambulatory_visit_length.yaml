@@ -53,6 +53,20 @@ visit_types:
     mode: 240
     max: 300
 
+  # Issue #4680: an outpatient rehabilitation session. 1回1時間 (３単位) is the
+  # JP fee schedule's standard length of a cardiac rehabilitation session
+  # (心大血管疾患リハビリテーション料 通知(3)); the minimum and maximum are a
+  # modelling choice. The rehabilitation_outpatient session uses the same
+  # distribution (the protocol's authored session length is 60 minutes).
+  cardiac_rehabilitation:
+    min: 45
+    mode: 60
+    max: 90
+  rehabilitation_outpatient:
+    min: 45
+    mode: 60
+    max: 90
+
 # Fallback for any visit_type not enumerated above.
 default:
   min: 10

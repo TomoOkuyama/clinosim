@@ -25,6 +25,21 @@ treatment:
   - {name: "Range of motion exercises", probability: 0.7, route: "N/A", intent: "joint flexibility"}
   - {name: "Modalities (heat/cold/TENS)", probability: 0.4, route: "topical", intent: "pain management"}
 
+# Weekly schedule of a course (Issue #4680): two sessions a week, a modelling
+# convention with no source read (the authored note of this protocol says
+# "typically 2-3x/week"; the lower end is the conservative choice). The
+# weekday patterns are a convention; each patient keeps one, chosen from the
+# patient id. The course (share of patients, start, number of sessions, with
+# the sources read) is in simulator/reference_data/post_discharge_rehab.yaml;
+# the visit is reached from the simulator's post-discharge phase
+# (``rehab_visit`` events), not from the ED draw, and its ``probability`` is
+# not read.
+recurring_schedule:
+  visits_per_week: 2
+  weekday_patterns:
+    - [0, 3]
+    - [1, 4]
+
 probability: 0.06
 age_distribution: adults
 seasonal: {1: 1.0, 2: 1.0, 3: 1.0, 4: 1.0, 5: 1.0, 6: 1.0, 7: 1.0, 8: 1.0, 9: 1.0, 10: 1.0, 11: 1.0, 12: 1.0}
