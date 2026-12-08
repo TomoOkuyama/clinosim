@@ -2618,6 +2618,16 @@
 <td><code>clinosim/modules/clinical_course/complication_handlers/context.py</code> (<code>complication_action_seed</code>)</td>
 <td><code>tests/unit/modules/clinical_course/test_complication_handlers_4183.py::test_a_new_kind_seed_is_a_named_digest_of_the_kind</code>(式を固定)</td>
 </tr>
+<tr>
+<td>人の基礎バイタルサインと慢性疾患によるバイタルの上乗せは、活性化の乱数列ではなく <code>determinism.default_rng(baseline_vitals_seed(master_seed, person_id))</code> から引く。年の間に疾患が増えても、その人の安静時心拍数・血圧・SpO2 は動かない。<code>activate_patient</code> を呼ぶ側は、実行の seed を <code>master_seed</code> として渡す。活性化の乱数列は、これらのために引いていた乱数を引いて捨て続け、その人の他の乱数は動かない。</td>
+<td><code>seeding.baseline_vitals_seed</code>, <code>activator.activate_patient</code></td>
+<td><code>tests/unit/modules/patient/test_baseline_vitals_own_seed_4561.py</code></td>
+</tr>
+<tr>
+<td>人のスナップショットを引いた後に問題リストへ加わる慢性 code の最初のステージは、共有ストリームではなく人物単位の生成器から引く。</td>
+<td><code>seeding.longitudinal_stage_seed(person_id, icd_base)</code>、<code>longitudinal.engine.seed_missing_stages</code></td>
+<td><code>tests/unit/modules/patient/test_staged_problem_stage_4668_4669.py::test_the_seed_depends_on_the_person_and_the_code_only</code></td>
+</tr>
 </tbody>
 </table>
 <h2 id="4-変更で乱数をずらさない">4. 変更で乱数をずらさない<a class="headerlink" href="#4-変更で乱数をずらさない" title="Permanent link">&para;</a></h2>

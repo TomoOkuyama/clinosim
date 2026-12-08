@@ -2618,6 +2618,16 @@
 <td><code>clinosim/modules/clinical_course/complication_handlers/context.py</code> (<code>complication_action_seed</code>)</td>
 <td><code>tests/unit/modules/clinical_course/test_complication_handlers_4183.py::test_a_new_kind_seed_is_a_named_digest_of_the_kind</code> (formula pinned)</td>
 </tr>
+<tr>
+<td>A person's baseline vital signs and the vital lifts of their chronic conditions are drawn from <code>determinism.default_rng(baseline_vitals_seed(master_seed, person_id))</code>, not from the activation stream, so a condition added between two yearly profiles does not move the person's resting heart rate, blood pressure or SpO2; every caller of <code>activate_patient</code> passes its run seed as <code>master_seed</code>; the activation stream still makes (and discards) the draws it made for them, so no other draw of the person moves.</td>
+<td><code>seeding.baseline_vitals_seed</code>, <code>activator.activate_patient</code></td>
+<td><code>tests/unit/modules/patient/test_baseline_vitals_own_seed_4561.py</code></td>
+</tr>
+<tr>
+<td>The first stage of a chronic code that joins a person's problem list after the person's snapshots were drawn comes from a person-scoped generator, never from a shared stream.</td>
+<td><code>seeding.longitudinal_stage_seed(person_id, icd_base)</code>, <code>longitudinal.engine.seed_missing_stages</code></td>
+<td><code>tests/unit/modules/patient/test_staged_problem_stage_4668_4669.py::test_the_seed_depends_on_the_person_and_the_code_only</code></td>
+</tr>
 </tbody>
 </table>
 <h2 id="4-keeping-changes-rng-neutral">4. Keeping changes RNG-neutral<a class="headerlink" href="#4-keeping-changes-rng-neutral" title="Permanent link">&para;</a></h2>

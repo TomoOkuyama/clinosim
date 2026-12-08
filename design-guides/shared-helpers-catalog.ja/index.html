@@ -2647,6 +2647,10 @@
 <td><code>clinosim/decision_log.py</code> <code>decision(rule, *, patient_id, encounter_id, fired, reason, day, **fields)</code> / <code>configure(path, rules=)</code></td>
 <td>患者単位の判断ログ (Issue #4594): ある患者・受診でルールが発火した/しなかった理由。既定は無効 (呼び出しはすぐ戻る)。<code>clinosim simulate --decision-log</code> が <code>&lt;output-dir&gt;/decisions.log</code> に 1 判断 1 行の JSON を書き、ルール名は fired counter と同じ名前空間。乱数を消費せず、シミュレーションのコードは読まず、<code>.log</code> という名前によりコーパス比較と再現性ハッシュの対象外になる。</td>
 </tr>
+<tr>
+<td><code>clinosim/seeding.py</code> <code>post_dialysis_mar_seed(encounter_id, day)</code></td>
+<td>入院中の血液透析のあとに記録する追加投与の職員の抽選の seed (Issue #4657)。入院の乱数列は読まない。</td>
+</tr>
 </tbody>
 </table>
 <h2 id="2-参照データ設定年齢帯">2. 参照データ・設定・年齢帯<a class="headerlink" href="#2-参照データ設定年齢帯" title="Permanent link">&para;</a></h2>
@@ -2866,6 +2870,10 @@
 <tr>
 <td><code>clinosim/modules/disease/protocol.py</code> <code>working_diagnosis_code(disease_id)</code></td>
 <td><code>working_diagnoses[].disease_id</code> の ICD-10 コード (ICD コードはそのまま、疾患 ID はプロトコルの primary コード、それ以外は <code>""</code>)。</td>
+</tr>
+<tr>
+<td><code>clinosim/codes/drugs.py</code> <code>drugs_named(text)</code></td>
+<td>自由記述の文字列が名指すカタログ上のすべての薬剤 (重複なし。<code>identify_drug</code> は 1 つだけ返す)。プロトコルの支持療法の行が薬剤をちょうど 1 つ名指すことの確認に使う。</td>
 </tr>
 </tbody>
 </table>
@@ -3406,6 +3414,14 @@
 <tr>
 <td><code>clinosim/modules/patient/medication_timeline.py</code> <code>medications_of_record(record)</code> / <code>with_medications(patient, medications)</code></td>
 <td>記録の encounter 開始時の常用薬(記録の <code>home_medications_at_admission</code>、無ければ最初の encounter 開始時点の <code>medications_on</code>)。CIF writer が記録の <code>patient.current_medications</code> として書き、モニタリング enricher が読む。および指定の薬リストを持つ患者(現在のリストと同じなら同じオブジェクト、違えばコピー)。患者を受け取る処理のため(Issue #4577)。</td>
+</tr>
+<tr>
+<td><code>clinosim/modules/longitudinal/engine.py</code> <code>seed_missing_stages(history, *, person_id, sex, date_of_birth, age, codes, year)</code></td>
+<td>実行中に問題リストへ加わり、まだスナップショットに項目のないステージ付き慢性 code (入院で暗示される併存症、退院時診断) のステージ階段を始める。ステージは code 自身の <code>initial_distribution</code> から人物単位のシード <code>seeding.longitudinal_stage_seed(person_id, code)</code> (共有ストリームなし) で引き、<code>year</code> 以降の最初のスナップショットへ書くので、その年の記録はステージを述べる (Issue #4669)。記録が述べるステージは、すべてのステージ付き code に共通の唯一の参照 <code>patient/activator.py::_stage_at_year</code> が読む。最初のスナップショットより前の年は、その code を持つ人については最初のスナップショットのステージを取る (Issue #4668)。ガード: <code>tests/unit/modules/patient/test_staged_problem_stage_4668_4669.py</code>。</td>
+</tr>
+<tr>
+<td><code>clinosim/modules/longitudinal/engine.py</code> <code>seed_missing_stages</code> (拡張) と <code>clinosim/modules/patient/activator.py</code> <code>chronic_stage_at_year</code></td>
+<td>Markov 階段ではない 2 つのステージ付き問題を同じ呼び出しで、人物と code のために既に作る生成器から (新しいシードなしで) 引く。実行中に加わった糖尿病問題の HbA1c 潜在変数 (<code>hba1c_trajectory.yaml</code> の <code>ar1</code> <code>initial</code>、問題リストに加わった年のスナップショットへ書く) と、暗示された <code>I10</code> のステージ (<code>draw_chronic_stage</code>、活性化が引く分布と同じ、<code>chronic_stages["I10"]</code> へ書く)。<code>chronic_stage_at_year</code> は付与段階が使う唯一の参照で、糖尿病 code はスナップショットから <code>"HbA1c x.x%"</code> を (活性化と共通の <code>_diabetes_stage_at_year</code> で)、他の code は階段のステージを述べる (Issue #4686)。HbA1c 検査は <code>hba1c_latent_at</code> (= <code>longitudinal.latent_at</code>、最初のスナップショットより前の年は最初のスナップショットを取る) で潜在変数を読み、糖尿病を持つ記録にだけ使うので、一人の全記録が 1 つの系列で述べられる。ガード: <code>tests/unit/modules/longitudinal/test_implied_stage_seed_4686.py</code>。</td>
 </tr>
 </tbody>
 </table>

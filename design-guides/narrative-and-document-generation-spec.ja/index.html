@@ -2887,6 +2887,11 @@
 <td><code>observation/reference_data/clinical_findings.yaml</code> (<code>fever</code>、<code>low_spo2</code>、<code>severe_hypoxemia</code>)、<code>renderers/_composers.py::compose_progress_subjective_from_state</code>、<code>_ros_contradictions.py::fever_present</code>、<code>_visit_reason.py::vital_findings</code></td>
 <td><code>tests/unit/modules/document/narrative/test_one_finding_cut_off_per_note_4559.py</code></td>
 </tr>
+<tr>
+<td>以前の受診で保留した薬の Plan の行は、保留の理由を節の中に入れず、独立した 1 文で述べる (Issue #4428)。記録される保留の理由は、名詞句 (「腎機能低下」)、節 (「出血のため入院中に中止した抗血栓薬を退院時に再開しない」)、または理由の表の文なので、<code>outpatient_results.hold_resumed</code>、<code>hold_continued</code>、<code>hold_stopped</code> は「{drug}: {date} に保留。理由: {reason}。本日も保留を継続。」と書き、節だと崩れる (「…再開しないのため保留」) 「{reason}のため保留」の形にはしない。期間の行 (<code>_span</code>) は理由を括弧で述べ、どの理由でも読める。</td>
+<td><code>clinosim/modules/document/narrative/renderers/section_builders/outpatient_soap.py::_compose_safety_hold_lines</code>; <code>narrative_phrases.yaml</code> の句 <code>outpatient_results.hold_*</code></td>
+<td><code>tests/unit/document/test_visit_hold_line_reason_4428.py</code></td>
+</tr>
 </tbody>
 </table>
 <h2 id="4-本書の対象外">4. 本書の対象外<a class="headerlink" href="#4-本書の対象外" title="Permanent link">&para;</a></h2>

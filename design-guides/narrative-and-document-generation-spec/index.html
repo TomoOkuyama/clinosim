@@ -2887,6 +2887,11 @@
 <td><code>observation/reference_data/clinical_findings.yaml</code> (<code>fever</code>, <code>low_spo2</code>, <code>severe_hypoxemia</code>); <code>renderers/_composers.py::compose_progress_subjective_from_state</code>, <code>_ros_contradictions.py::fever_present</code>, <code>_visit_reason.py::vital_findings</code></td>
 <td><code>tests/unit/modules/document/narrative/test_one_finding_cut_off_per_note_4559.py</code></td>
 </tr>
+<tr>
+<td>The Plan line of a drug held at an earlier encounter states the hold reason as a sentence of its own, never inside a clause (Issue #4428). A logged hold reason is a noun phrase ("renal function impairment"), a clause ("antithrombotic stopped in hospital for bleeding, not restarted at discharge") or a sentence of the reason table, so <code>outpatient_results.hold_resumed</code>, <code>hold_continued</code> and <code>hold_stopped</code> read "{drug}: held on {date}. Reason: {reason}. Hold continued today." / 「{drug}: {date} に保留。理由: {reason}。本日も保留を継続。」, not "held on {date} for {reason}" / 「{reason}のため保留」, which a clause breaks (「…再開しないのため保留」). The span variants (<code>_span</code>) state the reason in brackets and read for every reason too.</td>
+<td><code>clinosim/modules/document/narrative/renderers/section_builders/outpatient_soap.py::_compose_safety_hold_lines</code>; phrases <code>outpatient_results.hold_*</code> of <code>narrative_phrases.yaml</code></td>
+<td><code>tests/unit/document/test_visit_hold_line_reason_4428.py</code></td>
+</tr>
 </tbody>
 </table>
 <h2 id="4-not-in-scope-here">4. Not in scope here<a class="headerlink" href="#4-not-in-scope-here" title="Permanent link">&para;</a></h2>

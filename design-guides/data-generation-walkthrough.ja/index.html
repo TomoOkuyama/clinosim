@@ -2758,6 +2758,18 @@ hospital encounter に変換される。これにより疫学が人口レベル�
 <td>妊娠週 ~10 (LMP + 70 ± 14 d) で発火、period を <code>outcome="aborted"</code> で close</td>
 <td><code>simulator/perinatal.py::simulate_abortion_encounter</code> — 外来日帰り手術、discharge dx <code>O03.9</code> / <code>O04.5</code></td>
 </tr>
+<tr>
+<td><code>protocol_visit</code></td>
+<td>18 歳以上の現在喫煙者 (<code>smoking_cessation</code>) と <code>M17</code> を持つ人 (<code>orthopedic_injection</code>)、人・年ごとに 1 回の抽選。抽選は人・protocol・年のハッシュで行い (乱数ストリームは動かない)、2 回の関節注射は protocol の <code>min_interval_days</code> より近づかない (Issue #4679)</td>
+<td><code>modules/encounter/reference_data/&lt;protocol&gt;.yaml</code> の protocol の <code>condition_schedule</code> (<code>annual_probability</code>、<code>min_interval_days</code>、引用した出典付き)</td>
+<td><code>_simulate_outpatient_visit(visit_type="protocol_visit")</code>。protocol 自身の検査・薬・処置を実行する (<code>screening_visit_spec</code>)。入院中は他の外来受診と同じく受診を行わない</td>
+</tr>
+<tr>
+<td><code>protocol_visit</code> (<code>preoperative_assessment</code>)</td>
+<td>カレンダーでは抽選しない。forward loop が予定入院 (protocol の <code>admission_route: elective</code> の疾患) を dispatch した時点で、入院日の 14〜30 日前、抽選日以前で直近の外来診療日に 1 回受診する。window 開始前・入院中・その日に母集団にいない人では行わない (Issue #4681)</td>
+<td><code>modules/encounter/reference_data/preoperative_assessment.yaml</code> の <code>preadmission_schedule</code> (<code>min_lead_days</code>、<code>max_lead_days</code>、<code>attendance</code>、引用した出典付き)</td>
+<td><code>simulator/phases/_preoperative.py::dispatch_preoperative_visit</code>。以降は他の <code>protocol_visit</code> と同じ dispatch で protocol 自身の検査を実施する</td>
+</tr>
 </tbody>
 </table>
 <p><strong>META #957 Incr 1 note:</strong> 妊娠はもはや慢性状態として扱われない。

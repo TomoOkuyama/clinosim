@@ -2799,6 +2799,36 @@
 <td><code>simulator/daily_loop.py</code> (<code>_record_held_plan_starts</code>, <code>_apply_antithrombotic_plan</code>)</td>
 <td><code>tests/unit/simulator/test_bleed_hold_before_plan_start_recorded_4566.py</code>, <code>tests/integration/test_discharge_rx_chronic_continuation.py</code></td>
 </tr>
+<tr>
+<td>日次ループが作るすべてのオーダー(アーキタイプの開始・機器・処置オーダーと追加検査、合併症の監視オーダー、食事と非侵襲的換気のオーダー)は、作った時点からその入院の encounter id を持つ (Issue #4393)。配置時にそれを読む規則は入院を見るので、抗菌薬の腎用量 (§3、Issue #4179) の Cockcroft-Gault クリアランスは encounter id <code>""</code> の体重ではなく、その encounter で記録された体重を使う。乱数の引きは増えない。</td>
+<td><code>simulator/daily_loop.py::_start_archetype_treatments</code>、<code>_add_archetype_workup</code>、<code>_append_diet_order</code></td>
+<td><code>tests/unit/simulator/test_day_loop_orders_carry_encounter_4393.py</code></td>
+</tr>
+<tr>
+<td>毎日の腎機能による見直しは、クレアチニンの日々の変動で抗菌薬を区分の間で行き来させない (Issue #4421)。添付文書やガイドラインの規則ではなく clinosim のモデリング上の選択であり、<code>renal_antibiotic_dosing.yaml</code> (<code>review_stability</code>) にもそう明記する: 見直しで置き換えたオーダーは、その置き換えから <code>dwell_days</code> (3 日) 以内には、新しいクリアランスが実行中のオーダーを決めたときのクリアランスから <code>min_band_steps</code> (2) 区分境界 (オーダーの区分の <code>max_crcl</code>。バンコマイシンの表も同じに数える) 以上離れていない限り、再び置き換えない。オーダーの最初の見直しと経口の投与見合わせは止めない。止めた変更は数え (<code>renal.antibiotic_dose.review.dwell_held</code>)、翌日にまた最新の結果を読む。</td>
+<td><code>renal/renal_antibiotic_dose.py::review_renal_dose</code></td>
+<td><code>tests/unit/modules/renal/test_renal_review_dwell_4421.py</code></td>
+</tr>
+<tr>
+<td>疾患プロトコルの支持療法の行は 1 薬剤 1 オーダーである (Issue #4425)。<code>drug_id</code> を宣言せずカタログの薬剤を 2 つ名指す医薬品の行 (「Acetaminophen 1000mg IV + Fentanyl 50mcg IV PRN」) は、国別の差し替え (<code>locale_detail</code>) がそうである場合も含めて、プロトコルの読込み時に拒否する。そのままではオーダーは先頭の薬剤として符号化され、用量と頻度は全文から解析され、2 つ目の薬剤はオーダーされないためである。薬剤の分類 (「NSAIDs」「opioid」) はオーダーではない。薬剤ごとに独立した行とし、それぞれが自身の用量・経路・頻度を持つ。その国の第一選択ブロックが既にオーダーする薬剤は重ねて置かない (Issue #3915)。行は詳細に頻度が無い場合に限り <code>frequency</code> (<code>codes/data/frequency-tokens.yaml</code> のトークン。読込み時に検証) を持てる。速度の無い用量調整の持続輸液は <code>CONTINUOUS</code> とする (Issue #4335)。</td>
+<td><code>modules/disease/protocol.py::_validate_supportive_drug_identity</code>、<code>codes/drugs.py::drugs_named</code>、<code>modules/order/engine.py::place_admission_orders</code></td>
+<td><code>tests/unit/modules/order/test_supportive_line_one_drug_4425.py</code></td>
+</tr>
+<tr>
+<td>腎機能による用量の Cockcroft-Gault クリアランス (未成年の判定と式の年齢の項) と、C. difficile 感染の再発リスクの年齢の閾値が読む年齢は、入院日の満年齢 (<code>age_bands.age_in_years</code>。生年月日が不明なときは年齢フィールド) であり、記録のほかの部分がその日について述べる年齢と同じである。日数を 365.25 で割った値ではない (Issue #4557)。</td>
+<td><code>renal/renal_antibiotic_dose.py::_clearance</code>, <code>clinical_course/complication_actions.py::has_recurrence_risk</code></td>
+<td><code>tests/unit/modules/renal/test_completed_years_age_4557.py</code></td>
+</tr>
+<tr>
+<td>維持透析中の患者 (<code>PatientProfile.maintenance_dialysis</code>。Issue #4644 のマーカー) は、腎機能で用量を決める抗菌薬について、クリアランスの区分ではなく添付文書の血液透析の行を適用する (Issue #4646): オーダー時、毎日の腎機能の見直し、入院中の感染症の抗菌薬のいずれでも、用量、投与間隔、添付文書が定める場合は血液透析のたびの追加投与を使う (規則は <code>_apply_band</code> の一つ)。行はデータ (<code>renal_antibiotic_dosing.yaml</code> の国別規則または列の <code>hemodialysis:</code>) で、それぞれ読んだ添付文書 (openFDA、PMDA) から引用する。血液透析時の用量を添付文書が定めない薬剤と国は、クリアランス 0 の場合と同じく最も低い区分を保つ。追加投与はオーダーの意図に記し、血液透析のある入院ではその透析のたびに投与として記録する (Issue #4657)。経口の区分をもつ薬剤 (退院処方の項目、持参薬の入院オーダー、外来受診) は、読んだ経口の添付文書に血液透析時の用量を定めるものがないため、最も低い区分で決める (<code>oral_band_decision(..., dialysis=True)</code>)。<code>renal.antibiotic_dose.dialysis.hemodialysis_row</code> と <code>.lowest_band</code> を数える。乱数は引かない。</td>
+<td><code>renal/renal_antibiotic_dose.py::_apply_band</code>、<code>renal/renal_antibiotic_dose.py::on_maintenance_dialysis</code>、<code>renal/renal_antibiotic_dose.py::oral_band_decision</code>; データ <code>modules/renal/reference_data/renal_antibiotic_dosing.yaml</code></td>
+<td><code>tests/unit/modules/renal/test_hemodialysis_dose_rows_4646.py</code></td>
+</tr>
+<tr>
+<td>毎日の腎機能による見直しは、系統の切替が置き換えた薬剤を見直さず、再オーダーしない (Issue #4651)。置き換えられたオーダーを終わらせる supersede の処理は入院の後に走るため、日次ループでは置き換えられたオーダーがその薬剤の実行中のオーダーに見える。<code>class_switch_replacement</code> は、これまでに出したオーダーに対して同じ系統切替の規則 (<code>medication_supersede.yaml</code>) を読み、実行中のオーダーのあとに、見直しの時刻以前に別の薬剤の切替オーダーが出ているコースは見直さない (<code>renal.antibiotic_dose.review.replaced_by_class_switch</code>)。切替より前の日時の見直しはそのまま残る。記録の不変条件 <code>medication.renal_change_after_class_switch</code>: <code>renal_dose_change</code> の停止マーカーは、最終的に <code>superseded</code> または <code>superseded_with_another</code> で終わるオーダーを止めない。乱数は引かない。</td>
+<td><code>order/supersede.py::class_switch_replacement</code>、<code>order/renal_placement.py::renal_dose_changes</code>; 不変条件 <code>tests/invariants/rules/renal_change_after_class_switch.py</code></td>
+<td><code>tests/unit/modules/order/test_renal_review_after_class_switch_4651.py</code>、<code>tests/invariants/</code> (コホート、夜間)</td>
+</tr>
 </tbody>
 </table>
 <h2 id="4-投与">4. 投与<a class="headerlink" href="#4-投与" title="Permanent link">&para;</a></h2>
@@ -3066,6 +3096,61 @@
 <td><code>simulator/emergency.py::_simulate_ed_visit</code></td>
 <td><code>tests/unit/simulator/test_one_running_order_in_stay_4569.py</code></td>
 </tr>
+<tr>
+<td><code>drugs.first_line</code> のエントリは <code>schedule</code> (<code>DoseSchedule</code>、Issue #4048) を持てる: 薬は最初の頻度を退院日まで続けず、それぞれ固有の用量文 (つまり固有の頻度) を持つ段階に分けて投与する。段階は <code>until_day</code> で終わり、これは schedule の <code>clock</code> で数える (ADR AD-73): <code>calendar</code> (既定) はオーダー開始日からの入院日、<code>course</code> は設計した臨床経過の日数で、入院はそれを <code>course_time_scale</code> 倍の速さで進めるので、段階は入院 <code>until_day / course_time_scale</code> 日 (整数日に丸め、前の段階の少なくとも 1 日後) に終わり、減量は入院の経過に従う。course クロックは反応に応じた段階にだけ使う。各段階は独立したオーダー (エントリのオーダー ID に <code>-STEP&lt;n&gt;</code> を付けた ID) で、後の段階が前の段階を置き換える (<code>prior_order_id</code>)。段階は次の段階が始まるまで続き (<code>administer_until</code>)、次の段階は前の段階が終わる日のその頻度の最初の枠で始まる (<code>administer_from</code>)。<code>until_day</code> を持つ最後の段階は薬をそこで終える。固定の時刻を持つ段階は退院日には続けない (<code>end_scheduled_steps</code>、退院日の開始時に呼ぶ): 患者は自宅の吸入薬で帰る。頓用の段階 (頻度に <code>PRN</code>、カタログの薬効分類 <code>bronchodilator.saba</code> の薬) は時刻に縛られず、呼吸困難を示すバイタル測定の巡回 (<code>SpO2</code> が 90 % 未満、または呼吸数 24 以上。シミュレータの取り決め、<code>reference_data/prn_bronchodilator_trigger.yaml</code>) で、直前の投与から投与間隔以上あけて、オーダーの期間内に記録する (<code>generate_prn_administrations</code>)。COPD 増悪のアルブテロールは、設計 4 日目まで 4 時間ごと、8 日目まで 6 時間ごと、その後は頓用。イプラトロピウムは設計 8 日目まで 6 時間ごと。読んだ出典: GOLD 2024 報告書 "Bronchodilators": 短時間作用性 β2 刺激薬は、短時間作用性抗コリン薬の併用の有無にかかわらず最初の気管支拡張薬であり、「1 時間ごとに 1〜2 吸入を 2〜3 回、その後は反応に応じて 2〜4 時間ごと」、長時間作用性気管支拡張薬は継続するか「退院前にできるだけ早く」開始する。報告書は減量の日を定めていないので、日数・6 時間ごとの段階・頓用の期間はシミュレータの取り決めで、プロトコルのヘッダに明記する。乱数は引かない。</td>
+<td><code>modules/order/dose_steps.py</code> (<code>link_dose_steps</code>、<code>step_end_days</code>、<code>end_scheduled_steps</code>)、<code>modules/order/engine.py::place_admission_orders</code> と <code>simulator/daily_loop.py::_discharge_day_doses</code> から呼ぶ; <code>modules/order/prn_bronchodilator.py</code>; <code>modules/disease/protocol_blocks.py</code> (<code>DoseSchedule</code>)</td>
+<td><code>tests/unit/modules/order/test_bronchodilator_step_down_4048.py</code></td>
+</tr>
+<tr>
+<td>肺炎・尿路感染症プロトコルの入院時の注射抗菌薬は、固定の日ではなく患者が基準を満たしたときに院内で経口薬へ切り替える (Issue #4112)。<code>drugs.first_line</code> の項目が基準の組 (<code>step_down_criteria</code>、<code>modules/order/reference_data/antibiotic_step_down.yaml</code> のキー) と経口薬 (<code>step_down</code>、その国の <code>discharge_oral</code> の項目) を指定し、同じレジメンの併用注射抗菌薬 (米国のアジスロマイシン、米国の注射シプロフロキサシン) は <code>stop_with_step_down</code> を持ち、コースとともに終了する。入院 1 日目以降の各病院日の開始時に、直前 24 時間の測定値で判定する。すべての測定値が基準を満たし (市中肺炎、IDSA/ATS 2007 の表 10: 体温 37.8 度以下、心拍数 100 以下、呼吸数 24 以下、収縮期血圧 90 以上、room air で酸素飽和度 90% 以上、意識清明。複雑性尿路感染症、IDSA 2025: 「解熱」「血行動態が安定」についてモデルが表 10 の体温・心拍数・収縮期血圧の限界を用いる)、かつ経口摂取ができる (経口の食事が出ており絶飲食でない)。経口オーダー (<code>&lt;コースのオーダー ID&gt;-STEPDOWN</code>) は薬剤安全性ゲートを通り、配置されたものだけが注射コースを終了させ (<code>administer_until</code>)、経口薬はその日の最初の投与枠で初回投与される (<code>administer_from</code>、<code>first_dose_at_start</code>、Issue #4113 の切り替え)。最後の注射投与から最初の経口投与までの間隔は注射の投与間隔以内になる。切り替えなかったコースは退院まで続く。退院時には経口コースの残日数で継続し (<code>step_down_days_left</code> の行)、院内で始めた経口薬は排他クラスの中で処方に残る薬になる。経口コースの長さは <code>discharge_oral</code> の項目の <code>duration_days</code> であり、ガイドラインの総投与期間から導き直さない。乱数を引かない。</td>
+<td><code>modules/order/antibiotic_step_down.py</code> (<code>criteria_met</code>, <code>step_down_courses</code>, <code>step_down_orders</code>, <code>end_iv_course</code>)。呼び出しは <code>simulator/daily_loop.py::_step_down_antibiotics</code>、<code>simulator/discharge_rx.py::_add_protocol_discharge_oral</code>、<code>modules/disease/protocol.py::validate_first_line_step_down</code></td>
+<td><code>tests/unit/modules/order/test_antibiotic_step_down_4112.py</code></td>
+</tr>
+<tr>
+<td>基準による抗菌薬の切り替え (上の Issue #4112 の行) は、敗血症・蜂窩織炎・急性胆嚢炎にも適用する。それぞれ <code>antibiotic_step_down.yaml</code> の基準の組を持ち、出典とモデルの取り決めは同ファイルに引用している。敗血症 (<code>sepsis_clinical_stability</code>): Surviving Sepsis Campaign 2021 は毎日の de-escalation 評価を求めるが経口切り替えの基準は述べないため、CAP の臨床的安定の値を繰り返す取り決めであることを明示した組とする。MRSA リスクで加えるバンコマイシンは終了しない (経口レボフロキサシンは MRSA を覆わない)。蜂窩織炎 (<code>ssti_no_systemic_signs</code>): IDSA 2014 皮膚軟部組織感染症ガイドラインは切り替え基準を述べない。組は同ガイドラインの「全身症状なし」(体温 38 度以下、心拍数 90 以下、呼吸数 24 以下、図 1) に収縮期血圧と意識清明を加えたもので、外来 (経口) 治療を勧める状態 (推奨 18) である。急性胆嚢炎 (<code>biliary_oral_tolerance</code>): Tokyo Guidelines 2018 の「経口摂取ができる患者は経口治療でよい」(経口摂取) に、CAP 由来の解熱と血行動態の限界を加える。米国のメトロニダゾールはセフトリアキソンとともに終了する (<code>stop_with_step_down</code>)。急性虫垂炎は切り替えを持たない: WSES 2020 に成人の院内基準の記述がなく (経口切り替えの記述は小児で、経口薬は退院時とする)、経口薬は退院処方に出す (複雑例のみ、Issue #4718)。各感染症の総投与期間はガイドラインから導き直さない。乱数を引かない。</td>
+<td><code>modules/order/reference_data/antibiotic_step_down.yaml</code>、<code>modules/disease/reference_data/{sepsis,cellulitis,acute_cholecystitis}.yaml</code> の <code>step_down_criteria</code></td>
+<td><code>tests/unit/modules/order/test_antibiotic_step_down_rest_4112.py</code></td>
+</tr>
+<tr>
+<td>添付文書が初回投与量を定める腎機能調整の抗菌薬 (<code>first_dose_unchanged</code>: 米国のバンコマイシン・セファゾリン・レボフロキサシン・アズトレオナム・セフェピム、日本のレボフロキサシン。Issue #3961、#3971。<code>Order.renal_first_dose</code>) の、指示どおりの初回投与のあとの投与は、初回投与から調整後の区分の投与間隔ずつ離し、初回投与と同じ時刻に、オーダーの日もそれ以後も投与する (Issue #4115): 初回投与はオーダー時刻以後の最初の枠、または他の初回投与と同じく定時から外れた時刻に投与し、その後は初回投与に区分の間隔の整数倍を加えた時刻に投与する (上の行と同じ起点 <code>anchored_dose_times</code>)。添付文書は初回投与後の間隔を述べている: アズトレオナムは「6、8 又は 12 時間の通常の固定した間隔」、セファゾリンは「初回の負荷投与」のあと「12 時間ごと」または「18〜24 時間ごと」、レボフロキサシンは「750 mg を初回、その後 500 mg を 48 時間ごと」、日本のレボフロキサシンは「初日500mgを1回、2日目以降250mgを1日に1回」。バンコマイシンの表とセフェピムの表は、初回投与のあとの 1 日量と 24 時間ごとの維持の用法を示す。米国のアズトレオナム 2 g を 16:48 に投与したあとの 1 g は、3 時間 12 分後の 20:00 の枠ではなく 00:48 に投与し、1 日 1 回以下の区分は、枠の次の定時ではなく初回投与から 1 間隔後に最初の維持投与を行う。初回投与の日は、初回投与より後の区分の投与だけを同じ日に行い、1 日 1 回以下の区分はその日には初回投与だけを行う。上の行の半間隔の間隔のあけ方は適用しない。乱数は引かない。</td>
+<td><code>modules/order/mar_schedule.py</code> (<code>anchored_dose_times</code>)、<code>modules/order/mar.py</code> (<code>generate_mar</code>)</td>
+<td><code>tests/unit/modules/renal/test_renal_first_dose_spacing_4115.py</code></td>
+</tr>
+<tr>
+<td>静注の化学療法レジメンの薬はすべて、添付文書の投与時間を持つ項目を <code>iv_infusion_defaults.yaml</code> に持ち、IV レジメンの 2 番目以降の <code>cycle_orders</code> 項目はすべて <code>starts</code> を明記する (Issue #4437)。添付文書が順序を定める薬が別の薬の投与中に走らない: ペメトレキセドが先でカルボプラチンは <code>after_previous</code> (ALIMTA: 「administered after pembrolizumab and prior to platinum chemotherapy」)、ゲムシタビンはナブパクリタキセルの <code>after_previous</code> (ABRAXANE: 「Administer gemcitabine immediately after ABRAXANE」)。トラスツズマブは 30 分(維持の 6 mg/kg、添付文書「30-90 minutes」。90 分の初回負荷量は模擬しない)、ゲムシタビンは 30 分、ナブパクリタキセルは 30 分(表示名で引き、パクリタキセルの 180 分に解決しない)。乱数は使わない。</td>
+<td><code>simulator/outpatient_oncology.py::_DosingSchedule</code>。データ <code>locale/shared/chemo_regimens.yaml</code>、<code>locale/shared/iv_infusion_defaults.yaml</code></td>
+<td><code>tests/unit/simulator/test_chemo_label_times_and_starts_4437.py</code></td>
+</tr>
+<tr>
+<td>添付文書が周期の後の日にも薬を投与するレジメンは、その日に化学療法の受診を持つ (Issue #4620)。<code>cycle_orders</code> の項目は周期の日を <code>day</code> (既定 1) で記し、<code>chemo_regimen_days</code> と <code>chemo_orders_of_day</code> が読む。人口カレンダー (<code>_chemo_cycle_events</code>) は周期の日ごとに <code>chemo_visit</code> を 1 件出し、Day 2 は Day 1 の翌日 (<code>LifeEvent.chemo_day</code>。翌年になる日はその年のカレンダーの担当)、<code>chemo_visit_spec</code> は受診にその日の項目だけを渡し、治療前の血球数は Day 1 だけとする (レジメンの <code>pretreatment_labs_days</code> が他の日を挙げる場合を除く、Issue #4640)。FOLFOX の Day 2 はロイコボリン 200 mg/m2 を 120 分、続いてフルオロウラシル 400 mg/m2 の急速静注、その後 22 時間のフルオロウラシル 600 mg/m2 持続静注で (米国オキサリプラチン添付文書 2.1、エルプラット添付文書の第2日目)、オキサリプラチンは含まない。受診は固有の受診と投与記録・Procedure を持つ。乱数は使わない。</td>
+<td><code>modules/population/_chemo.py::_chemo_cycle_events</code>、<code>simulator/phases/_healthcare_calendar.py::chemo_visit_spec</code>、<code>locale/loaders/clinical.py::chemo_regimen_days</code>。データ <code>locale/shared/chemo_regimens.yaml</code></td>
+<td><code>tests/unit/simulator/test_folfox_day_two_4620.py</code></td>
+</tr>
+<tr>
+<td>GemNabP の周期は 28 日のうち Day 1、8、15 のそれぞれに化学療法の受診を持ち、各受診でナブパクリタキセル 125 mg/m2、続いてゲムシタビン 1000 mg/m2 を投与する (Issue #4640。ABRAXANE 添付文書 2.4「Days 1, 8, and 15 of each 28-day cycle」、ゲムシタビンは「immediately after ABRAXANE」)。<code>chemo_regimens.yaml</code> の <code>day: 8</code> と <code>day: 15</code> の項目がその受診のオーダーで (Day 1 の 7 日後と 14 日後の受診)、レジメンの <code>pretreatment_labs_days: [1, 8, 15]</code> により各受診は、添付文書が毎回の投与前に求める血球数 (ABRAXANE 5.1、ゲムシタビン 5.2) から始まる。観察期間の後や翌年になる日は出さず、周期数は <code>course_cycles</code> のままである。乱数は使わない。</td>
+<td><code>modules/population/_chemo.py::_chemo_cycle_events</code>、<code>simulator/phases/_healthcare_calendar.py::chemo_visit_spec</code>。データ <code>locale/shared/chemo_regimens.yaml</code></td>
+<td><code>tests/unit/simulator/test_gemnabp_days_4640.py</code></td>
+</tr>
+<tr>
+<td>血液透析のたびの追加投与を添付文書が定める実行中のオーダー (米国のピペラシリン/タゾバクタム 0.75 g「following each hemodialysis session on hemodialysis days」、米国のアズトレオナムは初回用量の 8 分の 1「after each hemodialysis session」で基準用量 2 g の 250 mg) は、入院中の血液透析の終了時刻ごとにその用量を投与として記録する (Issue #4657): 区分が血液透析の行を適用するときにオーダーへ用量を記録し (<code>Order.hemodialysis_supplemental_dose_mg</code>。シミュレーター内部の値で CIF には書かない)、日ごとのループの MAR の段階が、透析の終了時刻に実行中 (オーダー済み、開始済み、投与期間内) でその値をもつオーダーごとに、<code>given</code> の投与を 1 件、オーダーの投与経路で、<code>post_dialysis_mar_seed</code> から引いた職員で加える。入院自身の乱数列は読まない。値をもたないオーダーや透析のない入院は何も記録しない。</td>
+<td><code>modules/order/post_dialysis_dose.py::post_dialysis_administrations</code>; <code>simulator/inpatient_dialysis.py::post_dialysis_doses</code>; <code>renal/renal_antibiotic_dose.py::_apply_band</code></td>
+<td><code>tests/unit/simulator/test_inpatient_dialysis_4656.py</code>; <code>tests/integration/test_inpatient_dialysis_4656.py</code></td>
+</tr>
+<tr>
+<td>GemNabP の受診の用量は、その受診で結果が出た血球数に従う (Issue #4665)。レジメンの <code>count_dose_rule</code> (<code>chemo_regimens.yaml</code>) が国別に、各ルールセットが支配する薬剤、血球数の区分 (良い順)、Day 1 の延期基準、Day 8 の区分ごとの用量段階、Day 8 の区分ごとの Day 15 の用量段階、各段階の用量を持つ。US は ABRAXANE 添付文書の Table 3 と 4 (両薬剤)、JP のナブパクリタキセルはアブラキサン添付文書の C法の表 (125、100、75 mg/m2)、JP のゲムシタビンはその添付文書 (白血球数 2000/uL 未満または血小板数 70,000/uL 未満で延期、用量段階なし) による。減量段階はオーダーの用量になり (Day 15 の段階は患者の <code>visit_ledger.chemo_count_bands</code> が持つ Day 8 の区分を読み、段階は次の周期へ引き継がれる。Issue #4689)、Day 1 の延期または Day 8/15 の休薬はオーダーを残して投与を <code>held</code> と <code>hold_reason</code> (<code>medication_hold_reasons.yaml</code>)、実施時刻なしで記録し、全用量が保留の受診は投与 Procedure を持たない。受診で結果が出なかった血球数は判定しない (GemNabP の受診は <code>ANC</code> の結果を出す。Issue #4688)。乱数は使わず、<code>count_dose_rule</code> のないレジメンは変わらない。</td>
+<td><code>modules/order/chemo_count_dose.py::decide_count_dose</code>、<code>simulator/outpatient_oncology.py::_count_decisions</code>、<code>chemo_cycle</code>。データ <code>locale/shared/chemo_regimens.yaml</code></td>
+<td><code>tests/unit/simulator/test_gemnabp_count_dose_4665.py</code></td>
+</tr>
+<tr>
+<td>血球数低下で延期された GemNabP の Day 1 の用量 (Issue #4689) は、<code>count_dose_rule.recheck_days</code> 日後 (<code>chemo_regimens.yaml</code>: 1 週間。レジメン自身の受診間隔で、どちらの添付文書も間隔を定めない) の同じ周期日の受診で再確認され、周期が動く。カレンダーの dispatch は再確認のイベントを前進ループへ返し、待った日数をコースの <code>visit_ledger.chemo_cycle_shift_days</code> (投与元・疾患・年ごと) に加え、コースのそれ以降の化学療法受診 (Day 8 と 15、次の周期) はその日数だけ後に dispatch される。併用レジメンは全体として延期される: Day 1 の血球数が一つのルールセットの薬剤を延期すれば、すべてを延期する。翌暦年にかかる再確認は積まない (その年のカレンダーが自分の周期を始める)。血球数による減量が残した用量段階は同じコース・同じ年の次の周期へ引き継がれる: <code>visit_ledger.chemo_dose_levels</code> が各周期で最後に投与した段階を持ち、後の周期の用量はその日の表の段階にその分を足して下げる (ルールセットの最低段階まで。第 2 減量後の中止は模擬しない)。乱数は使わない。</td>
+<td><code>modules/order/chemo_count_dose.py::carried_level</code>、<code>with_carried_level</code>、<code>recheck_days</code>、<code>simulator/outpatient_oncology.py::_count_decisions</code>、<code>simulator/phases/_healthcare_calendar.py::chemo_recheck_event</code>、<code>chemo_cycle_move</code>、<code>dispatch_calendar_event</code>、<code>simulator/phases/_forward_loop.py::run_forward_loop</code></td>
+<td><code>tests/unit/simulator/test_gemnabp_cycle_delay_4689.py</code></td>
+</tr>
+<tr>
+<td>手術を行う急性虫垂炎・急性胆嚢炎の入院の抗菌薬コースは、退院ではなくソースコントロール (手術) と重症度に従う (Issue #4718)。<code>drugs.first_line</code> または <code>drugs.escalation</code> の項目が <code>course_after_source_control_days</code> を重症度別に持ち、手術後にコースが続く日数を表す (0 は手術前後のみのコース)。重症度の対応は protocol の <code>severity:</code> ブロックの記述どおりで、<code>moderate</code> (と使わない <code>mild</code>) は非複雑性虫垂炎と Grade I-II の胆嚢炎、<code>severe</code> は複雑性 (穿孔・壊疽・膿瘍) 虫垂炎と Grade III の胆嚢炎である。0 は手術の終了で入院時の注射抗菌薬を終了し (<code>administer_until</code>)、コースは経口への切り替えを持たない。正の日数は注射オーダーのコース (<code>duration_days</code>。終了の日の前日までで、手術後の日数がそれを超えない) と escalation の抗菌薬のコースになり、胆嚢炎コースの基準による経口切り替え (Issue #4112 の行) は、コースの残日数で発注する。<code>only_if_severity</code> を持つ <code>discharge_oral</code> の項目はその重症度にだけ処方し、<code>source_control_course: true</code> の項目は退院時にコースの残日数で継続する (院内でコースが終わっていれば処方しない)。出典は 2 つの YAML に引用している: WSES Jerusalem ガイドライン 2020 の推奨 7.1 と 7.2 (非複雑性虫垂炎は術前単回投与で術後抗菌薬なし、複雑性は術後 3-5 日を超えない)、Tokyo Guidelines 2018 の Q4 と Table 5 (Grade I・II は手術前と手術時のみ、胆嚢摘出後 24 時間以内に中止可、Grade III はソースコントロール後 4〜7 日)。複雑性の 4 日はガイドラインの範囲内でのモデルの取り決めである。モデル化しないもの: ソースコントロールが十分だったか、菌血症、胆嚢周囲膿瘍。経過類型が開始する抗菌薬は短縮しない。乱数を引かない。</td>
+<td><code>modules/order/source_control_course.py</code> (<code>apply_source_control_courses</code>, <code>cap_step_down_course</code>, <code>escalation_course_days</code>, <code>source_control_days_left</code>)。呼び出しは <code>simulator/daily_loop.py::_apply_source_control_courses</code> と <code>_step_down_antibiotics</code>、<code>simulator/inpatient.py::_finalize_discharge</code>、<code>simulator/discharge_rx.py::_add_protocol_discharge_oral</code></td>
+<td><code>tests/unit/modules/order/test_source_control_course_4718.py</code></td>
+</tr>
 </tbody>
 </table>
 <h2 id="5-オーダーの中止">5. オーダーの中止<a class="headerlink" href="#5-オーダーの中止" title="Permanent link">&para;</a></h2>
@@ -3202,6 +3287,11 @@
 <td>最初の投与の前に同じ薬剤の後のオーダーに置き換えられたオーダーは、退院時刻ではなく切り替えの時刻に終わる(Issue #4569)。<code>supersede_orders</code> は、終了時刻がなく残る投与もない置き換えられたオーダーの終了時刻を切り替えの時刻(新しいオーダーの時刻、またはそれより早い場合はその最初の投与)とする。このため <code>close_orders_at_discharge</code> が退院時刻を与えない。例: 米国の消化管出血の入院で、入院時の経口パントプラゾールが 5 分後のパントプラゾール静注持続投与に置き換えられたが、記録上は持続投与と並んで退院まで続いていた。投与されたうえで置き換えられたオーダーは、従来どおり最後の投与で終わる。乱数は引かない。</td>
 <td><code>modules/order/supersede.py::supersede_orders</code>(<code>_end_replaced_orders</code>)</td>
 <td><code>tests/unit/simulator/test_one_running_order_in_stay_4569.py</code></td>
+</tr>
+<tr>
+<td><code>Order.prior_order_id</code> は、薬剤を問わず「このオーダーがそのオーダーを置き換える」唯一のリンクである (Issue #4614。<code>MedicationRequest.priorPrescription</code> として出力する。その定義は一つの薬剤に限らない)。<code>STOP_REASONS</code> のすべてのキーはデータ (<code>order/reference_data/stop_reasons.yaml</code>) に区分を持ち、区分のない理由、またはモジュールが定義しない理由を区分するファイルは、モジュールの読み込み時に失敗する: <code>replaced</code> (<code>superseded</code>、<code>subcutaneous_insulin_transition</code>、<code>renal_dose_change</code>、<code>therapeutic_anticoagulation</code>) か <code>ended</code> (それ以外の理由。理由のみを記録する)。理由が <code>replaced</code> の停止済みオーダーは、記録のちょうど一つのオーダーが <code>prior_order_id</code> で指名する (記録の不変条件 <code>medication.replaced_stop_named_by_successor</code>)。リンクは置き換えを行う箇所で書く: supersede の処理が系統の切替をつなぐ (置き換えた最新のオーダー。同じ薬剤の先行オーダーは別の薬剤のものに優先し、すでに先行オーダー、つまり用量変更またはボーラスの後の持続静注を指すオーダーはそれを保ち、持続静注はリンクをコースの先頭であるボーラスに渡す)。VTE 予防のエンリッチャーは予防を終わらせる治療量の抗凝固薬を予防につなぐ。ケトアシドーシスの移行は皮下基礎インスリンを最後のインスリン持続静注につなぎ、その他の持続静注と、基礎インスリンのオーダーを出さなかったときのインスリン持続静注は <code>ketoacidosis_resolved</code> (区分 <code>ended</code>) で終わる。supersede の処理が止めたオーダーを、置き換えたオーダーが別のオーダーも置き換えてそちらを指名するために、どのオーダーも指名しない場合は、<code>superseded_with_another</code> (区分 <code>ended</code>) を記録する。<code>archetype_switch</code> と <code>de_escalation</code> は、あとにオーダーが続くが <code>ended</code> である: 一つの開始が複数の停止に続き、開始のない停止もあり、複数の経験的抗菌薬が一つのオーダーまたはすでに投与中の標的に狭域化されるため。乱数は引かない。</td>
+<td><code>modules/order/stop_marker.py</code> (<code>STOP_REASONS</code>、<code>REPLACED_STOP_REASONS</code>、<code>stop_reason_class</code>); データ <code>modules/order/reference_data/stop_reasons.yaml</code>; 書き込み <code>modules/order/supersede.py::supersede_orders</code>、<code>modules/prophylaxis/engine.py::build_dvt_prophylaxis_orders</code>、<code>modules/metabolic/ketoacidosis_resolution.py::stop_ketoacidosis_infusions</code>; 不変条件 <code>tests/invariants/rules/replaced_stop_named_by_successor.py</code></td>
+<td><code>tests/unit/modules/order/test_replaced_stop_link_4614.py</code>、<code>tests/invariants/</code> (コホート、夜間)</td>
 </tr>
 </tbody>
 </table>
@@ -3389,6 +3479,26 @@
 <td>腎機能による薬剤の判断は、判断時点の患者の腎機能の値を 1 つだけ読み、診断や単位のない状態は読まない (Issue #4548): 入院時・退院時・受診時の腎機能の薬剤一覧による保留は、判断のクレアチニンによる eGFR または Cockcroft-Gault クリアランスを、添付文書が示す指標で <code>renal</code> モジュールから読む。CKD の診断コード (<code>N18</code>)、単位のない <code>renal_function</code>、静的な <code>renal_reserve</code> は入力にせず、メトホルミンに一覧とは別の保留はない。値がない判断 (クレアチニンの結果がない。クリアランスでは体重がないか未成年、eGFR では推算式が対象としない年齢) は保留せず、数える (<code>drug_safety.renal_hold.no_value</code>)。値を計算できない外来受診では腎機能による保留を続ける。乱数は引かない。</td>
 <td><code>modules/drug_safety/admission_holds.py::renal_list_hold</code>、<code>modules/renal/renal_antibiotic_dose.py</code>(<code>estimated_gfr_of_creatinine</code>、<code>estimated_gfr_at</code>、<code>clearance_of_creatinine</code>、<code>creatinine_clearance</code>)、<code>simulator/medication_pipeline.py::_generate_home_medication_orders</code>、<code>simulator/discharge_rx.py::_renal_list_hold</code>、<code>simulator/outpatient.py::_renal_rule_at_visit</code></td>
 <td><code>tests/unit/simulator/test_renal_drug_decisions_one_clearance_4548.py</code></td>
+</tr>
+<tr>
+<td>退院時に保留した在宅薬 (<code>PersonRecord.held_medications</code>) は 1 件につき 1 つの <code>MedicationStatement</code> として出力する (Issue #4352)。薬を保留した入院の record から出す (<code>context</code> はその Encounter、id は <code>mst-</code> と encounter id と薬キーの sha256)。保留中は <code>on-hold</code>、<code>effectivePeriod.start</code> は保留日、<code>statusReason.text</code> は出力言語の理由 (記録された理由、または保留した疾患の退院プロトコル)。終わった保留 (受診で再開、または後の退院処方が載せた) は薬を再び服用する日から <code>active</code> とし、保留を note で述べる。スナップショット後の保留は出さず、スナップショット後に終わる保留は <code>on-hold</code> のまま。US は R4 基本 (US Core 9.0.0 に MedicationStatement の profile はない)。JP は単独の <code>JP_MedicationStatement</code> (JP Core 1.2.0) で、eCS 退院時サマリー Composition からは参照しない (JP-CLINS 1.13.0 に MedicationStatement の profile はなく、投薬のセクションは <code>JP_MedicationRequest_eCS</code> だけを取る)。</td>
+<td><code>fhir_r4/medications/held_statement.py::_build_held_medication_statement</code>, <code>::_bb_held_medication_statements</code></td>
+<td><code>tests/unit/output/test_held_medication_statement_4352.py</code></td>
+</tr>
+<tr>
+<td>クレアチニンクリアランスが 30 mL/min 未満の米国のエノキサパリンは保留せず減量する (Issue #4432)。Lovenox の添付文書 (2.3 Table 1、8.7) は、予防では 2.2 の 40 mg 1日1回ではなく 30 mg 1日1回とする。米国は <code>renal_antibiotic_dosing.yaml</code> の <code>oral_bands</code> に項目を持ち (帯は経路を問わず項目に適用する)、<code>withhold_max_crcl</code> の上限は持たない。持参薬の入院時指示、退院処方、受診での再開は同じ帯を読む。日本には帯がない。添付文書が 30 mL/min 未満を禁忌とするため、日本の上限は <code>renal_medication_rules.yaml</code> に残す。薬は国ごとに入院時の腎の規則を 1 つ持つ (帯か保留の上限、<code>test_one_admission_renal_rule_per_drug</code>)。Table 1 の治療レジメン (1 mg/kg 1日1回) は帯でなく、シミュレータのどの項目も持たない。</td>
+<td><code>modules/renal/reference_data/renal_antibiotic_dosing.yaml</code> (<code>oral_bands.enoxaparin</code>); <code>modules/drug_safety/reference_data/renal_medication_rules.yaml</code> (<code>withhold_max_crcl</code>)</td>
+<td><code>tests/unit/simulator/test_home_drug_renal_band_4319.py</code></td>
+</tr>
+<tr>
+<td>急性腎障害または乳酸高値のため退院時に保留した在宅薬は、保留中の薬の記録に、理由の表示文ではなく、記録した保留の規則 ID で選ぶ (Issue #4434)。<code>discharge_rx._aki_hold</code> は急性腎障害の保留を <code>DISCHARGE_AKI_HOLD_RULE</code> (<code>discharge-aki-hold</code>) で、最終乳酸が <code>lactate_hold.hold_at_or_above_mmol_l</code> 以上の間のメトホルミンの保留を <code>DISCHARGE_LACTATE_HOLD_RULE</code> (<code>discharge-lactate-hold</code>) で記録する。どちらも退院時の判断なので、経過記録は入院中の保留として述べない。入院の書き戻しは後者の在宅薬を、理由 <code>LACTATE_HOLD_REASON</code> (<code>lactate</code>) と記録した理由文を持つ <code>HeldMedication</code> として記録し、薬が記録なしに人物から消えないようにする。再開規則は <code>aki_response.yaml</code> の <code>lactate_hold.resume_when</code> で、<code>renal_recovered</code> である: シミュレーターのどの受診も乳酸を測らないので、受診は急性腎障害の保留と同じく、クレアチニンを保留の基準値と比べて読み、退院時の腎機能の規則も引き続き適用する。この再開は clinosim のモデル化上の選択であり、この作業で読んだ出典に、乳酸が上がったあとのメトホルミンの再開基準を示すものはない。両方の保留が当てはまるメトホルミンは乳酸で保留する。乱数は引かない。</td>
+<td><code>simulator/discharge_rx.py::_aki_hold</code>; <code>simulator/helpers.py::_note_held_medications</code> (<code>_aki_held_home_medications</code>、<code>_lactate_held_home_medications</code>); <code>modules/disease/discharge_holds.py::resume_rule</code>; <code>modules/renal/aki_response.py::lactate_hold_resume_when</code>; 定数 <code>modules/_shared.py::DISCHARGE_AKI_HOLD_RULE</code>、<code>DISCHARGE_LACTATE_HOLD_RULE</code>; 型 <code>types/patient.py</code> (<code>LACTATE_HOLD_REASON</code>); データ <code>renal/reference_data/aki_response.yaml</code> (<code>lactate_hold.resume_when</code>)</td>
+<td><code>tests/unit/simulator/test_lactate_held_home_metformin_4434.py</code>; コーパスのシナリオ <code>1085_us_lactate_home_metformin_held_and_restarted</code>、<code>1086_jp_lactate_home_metformin_held_and_restarted</code></td>
+</tr>
+<tr>
+<td>受診での保留中の在宅薬の再開は、判断する時刻までに結果が出たクレアチニンだけを読む (Issue #4435、Issue #4179 の時刻の規則)。受診の検査は来院の後に報告される (<code>outpatient._lab_result_offset</code>: 2 時間) ので、腎機能による保留 (Issue #4331) と急性腎障害・乳酸による保留 (Issue #4350、#4434) の再開は、受診のクレアチニンが報告される時刻 (<code>_visit_creatinine_result_time</code>) に判断し、その時刻までに結果が出た直近のクレアチニンを読む (<code>_visit_creatinine</code>、<code>renal.renal_antibiotic_dose.creatinine_resulted_by</code>)。無ければ後の結果ではなく何も返さない: 入院中に入院の最初の結果へ戻る <code>_creatinine_at</code> の規則は、入院の外では使わない。再開した薬を載せる継続処方はその時刻に出す (<code>issue_date</code>)。何も再開しない継続処方は来院の時刻のままとする。再開の判断に使うクリアランスと eGFR はそのクレアチニンのもの (<code>clearance_of_creatinine</code>、<code>estimated_gfr_of_creatinine</code>) である。乱数は引かない。</td>
+<td><code>simulator/outpatient.py</code> (<code>_renewal_prescription</code>、<code>_resume_held_medications</code>、<code>_restart_renal_holds</code>、<code>_renal_rule_at_visit</code>、<code>_visit_creatinine</code>、<code>_visit_creatinine_result_time</code>); <code>modules/renal/renal_antibiotic_dose.py::creatinine_resulted_by</code></td>
+<td><code>tests/unit/simulator/test_visit_restart_reads_resulted_creatinine_4435.py</code></td>
 </tr>
 </tbody>
 </table>

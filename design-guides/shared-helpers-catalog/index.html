@@ -2802,6 +2802,10 @@
 <td><code>clinosim/decision_log.py</code> <code>decision(rule, *, patient_id, encounter_id, fired, reason, day, **fields)</code> / <code>configure(path, rules=)</code></td>
 <td>The per-patient decision log (Issue #4594): why did a rule fire or not for one patient and encounter. Off by default (a call returns at once); <code>clinosim simulate --decision-log</code> writes <code>&lt;output-dir&gt;/decisions.log</code>, one JSON object per decision, named in the namespace of the fired counters. Draws nothing, read by no simulation code, and the <code>.log</code> name keeps it out of the corpus comparison and the reproducibility hash.</td>
 </tr>
+<tr>
+<td><code>clinosim/seeding.py</code> <code>post_dialysis_mar_seed(encounter_id, day)</code></td>
+<td>The seed of the staff draw of the supplemental doses charted after a hemodialysis session of the stay (Issue #4657); the stay's own stream is not read.</td>
+</tr>
 </tbody>
 </table>
 <h2 id="2-reference-data-configuration-and-age-bands">2. Reference data, configuration and age bands<a class="headerlink" href="#2-reference-data-configuration-and-age-bands" title="Permanent link">&para;</a></h2>
@@ -3021,6 +3025,10 @@
 <tr>
 <td><code>clinosim/modules/disease/protocol.py</code> <code>working_diagnosis_code(disease_id)</code></td>
 <td>ICD-10 code of a <code>working_diagnoses[].disease_id</code> (an ICD code, or a disease id resolved to its protocol's primary code; <code>""</code> otherwise).</td>
+</tr>
+<tr>
+<td><code>clinosim/codes/drugs.py</code> <code>drugs_named(text)</code></td>
+<td>Every distinct catalog drug a free-text string names (<code>identify_drug</code> returns one); used to check that a protocol supportive line names exactly one.</td>
 </tr>
 </tbody>
 </table>
@@ -3561,6 +3569,14 @@
 <tr>
 <td><code>clinosim/modules/patient/medication_timeline.py</code> <code>medications_of_record(record)</code> / <code>with_medications(patient, medications)</code></td>
 <td>The home medications a record's encounter began with (the record's <code>home_medications_at_admission</code>, else <code>medications_on</code> at the start of its first encounter), which the CIF writer writes as the record's <code>patient.current_medications</code> and the monitoring enricher reads; and the patient with a given medication list (the same object when it is the current one, else a copy), for a reader that takes a patient (Issue #4577).</td>
+</tr>
+<tr>
+<td><code>clinosim/modules/longitudinal/engine.py</code> <code>seed_missing_stages(history, *, person_id, sex, date_of_birth, age, codes, year)</code></td>
+<td>Starts the stage ladder of a staged chronic code that joins the problem list during a run and has no snapshot entry yet (an implied comorbidity of an admission, a discharge diagnosis): the stage is drawn from the code's own <code>initial_distribution</code> by the person-scoped seed <code>seeding.longitudinal_stage_seed(person_id, code)</code> (no shared stream) and written into the first snapshot of <code>year</code> or later, so the records of that year state a stage (Issue #4669). The stage a record states is read by <code>patient/activator.py::_stage_at_year</code>, the one lookup for every staged code: a year before the first snapshot takes the first snapshot's stage for a person who carries the code (Issue #4668). Guard: <code>tests/unit/modules/patient/test_staged_problem_stage_4668_4669.py</code>.</td>
+</tr>
+<tr>
+<td><code>clinosim/modules/longitudinal/engine.py</code> <code>seed_missing_stages</code> (extension) and <code>clinosim/modules/patient/activator.py</code> <code>chronic_stage_at_year</code></td>
+<td>The two staged problems that are not a Markov ladder are seeded by the same call, from the generator it already makes for the person and the code (no new seed): the HbA1c latent of a diabetes problem added during the run (<code>ar1</code> <code>initial</code> of <code>hba1c_trajectory.yaml</code>, written into the snapshot of the year it joins the list) and the stage of an implied <code>I10</code> (<code>draw_chronic_stage</code>, the distribution the activation draws from, written into <code>chronic_stages["I10"]</code>). <code>chronic_stage_at_year</code> is the one lookup the attach step uses: a diabetes code states <code>"HbA1c x.x%"</code> from the snapshot (<code>_diabetes_stage_at_year</code>, shared with the activation), other codes their ladder stage (Issue #4686). The HbA1c lab reads the latent through <code>hba1c_latent_at</code> = <code>longitudinal.latent_at</code> (a year before the first snapshot takes the first snapshot) and only for a record that carries diabetes, so one series states every record of a person. Guard: <code>tests/unit/modules/longitudinal/test_implied_stage_seed_4686.py</code>.</td>
 </tr>
 </tbody>
 </table>

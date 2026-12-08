@@ -2610,6 +2610,46 @@
 <td><code>simulator/_dispatch.py::_merge_disease_into_active_encounter</code></td>
 <td><code>tests/unit/simulator/test_onset_after_admission_4586.py</code></td>
 </tr>
+<tr>
+<td>入院期間は経過 archetype が定める処置の日に届く長さにする (Issue #4551): 抽出した在院日数は、選ばれた archetype の <code>treatment_modifications</code> と <code>order_modifications</code> の最大の <code>day_N</code> キーの 2 日後まで引き上げる。archetype の名前は問わず、該当キーのない archetype は引き上げない。</td>
+<td><code>modules/disease/authored_steps.py</code> (<code>authored_step_los_floor</code>), <code>simulator/inpatient.py</code> (<code>_admission_encounter</code>), <code>simulator/daily_loop.py</code> (<code>_run_daily_loop</code>)</td>
+<td><code>tests/unit/simulator/test_archetype_los_floor_4551.py</code></td>
+</tr>
+<tr>
+<td>維持透析を受ける人 (<code>maintenance_dialysis</code> マーカー、Issue #4645) は、<code>dialysis_session</code> プロトコルの <code>recurring_schedule</code> の 1 回の透析ごとに外来血液透析受診を 1 件持つ (週 3 回、曜日パターンの一つ、パターンは person id から選ぶ。KDOQI 2015 ガイドライン 3.1、日本透析医学会 2013 血液透析処方)。受診は年のカレンダー生成時に <code>dialysis_visit</code> カレンダーイベントとして作り (<code>dialysis_visit_events</code>。マーカーはここで CKD ステージ履歴から設定するので、その年の透析は患者の activate より前に存在する)、化学療法サイクル受診と同様に dispatch し、シミュレーション期間内かつスナップショットまでに限る。入院が開始時刻または最長の透析の終了時刻で覆う透析は実施せず、別の日にも移さない (<code>session_overlaps_stay</code>)。入院がその透析に代わる。スケジュールは乱数を使わない。すべての受診プロトコルは、ED 枠の抽選、<code>screening_schedule</code> または <code>recurring_schedule</code> ブロック、名前で指定するカレンダーイベントのいずれかで到達されるか、到達不能の理由とともに到達性レジストリに載る。</td>
+<td><code>simulator/dialysis_visits.py</code> (<code>dialysis_visit_events</code>, <code>session_days</code>, <code>session_overlaps_stay</code>); <code>patient/dialysis_marker.py::mark_from_stage_history</code>; <code>encounter/protocol.py::recurring_schedule</code>; <code>simulator/phases/_healthcare_calendar.py::dispatch_calendar_event</code> で dispatch</td>
+<td><code>tests/unit/simulator/test_dialysis_visits_4645.py</code>, <code>tests/unit/modules/encounter/test_protocol_reachability_4645.py</code></td>
+</tr>
+<tr>
+<td>予定受診は、プロトコルの <code>treatment</code> のうち <code>drug_id</code> を持つ項目を投与する (Issue #4655: 血液透析の回路ヘパリンとエポエチン アルファ。大腸内視鏡の鎮静 <code>given_as: sedation</code> は変更なし)。各項目につき薬剤オーダーと MedicationAdministration を 1 件ずつ、処置開始時にバイタルを測った看護師の名義で記録する (スタッフの抽選なし)。用量は項目が示す患者の国の用量 (<code>locale_dose</code>、添付文書が体重あたりで示す場合は患者の体重あたり。添付文書から読んだ値) で、項目に <code>given_when</code> がある場合は、その受診の検査の真値が国ごとの上限を下回る間に限る (エポエチン アルファはヘモグロビンが US 11 g/dL、JP 12 g/dL 未満の間)。各項目の確率の抽選は変更しない。</td>
+<td><code>simulator/screening_visit.py::screening_visit_spec</code>; <code>simulator/outpatient.py::_visit_treatment_drugs</code>; <code>encounter/protocol.py</code> (<code>_Treatment</code>, <code>_TreatmentDose</code>, <code>_GivenWhen</code>)</td>
+<td><code>tests/unit/simulator/test_dialysis_visit_drugs_4655.py</code></td>
+</tr>
+<tr>
+<td>維持透析を受ける患者の入院 (Issue #4656) は、その日々の血液透析を記録する。外来受診が覆わない入院の間も週のリズムに抜けがない。患者の曜日パターンの透析日 (<code>dialysis_visits.session_days</code>) にあたるループの日ごとに、血液透析の Procedure (手技カタログの <code>dialysis_acute</code>。急性腎障害の経路が使う同じビルダーで、透析の実施時刻に、入院の主治医が実施) を入院の手技に加える。入院日は、入院がその日の外来透析に確実に代わるとき (外来透析の最長の終了時刻より前の入院) に限って透析を持つ。入院がすでに急性の透析を置く日は 2 回目を置かない。退院日 (ループの日ではない) は退院時刻が決まってから判断する (Issue #4662、下記)。この透析は急性の透析と同じく生理状態に透析クリアランスを設定する (Issue #4663、下記)。乱数は引かず、維持透析でない患者は変わらない。</td>
+<td><code>simulator/inpatient_dialysis.py::maintenance_session</code> (<code>renal_replacement_step</code> の後に <code>daily_loop._run_daily_loop</code> から呼ぶ); <code>procedure/engine.py::build_dialysis_session_procedure</code></td>
+<td><code>tests/unit/simulator/test_inpatient_dialysis_4656.py</code>; <code>tests/integration/test_inpatient_dialysis_4656.py</code></td>
+</tr>
+<tr>
+<td>維持透析を受ける患者の入院の期間内にある透析日はすべて、入院または外来のいずれかでちょうど 1 回の血液透析を持つ (Issue #4662)。入院が外来透析を代わるのは、その透析の開始時刻に入院が続いているときである。開始時刻は <code>OUTPATIENT_CALENDAR_VISIT_HOUR</code> に、カレンダーがその日の <code>dialysis_visit</code> イベントに引く分を足したもの (<code>dialysis_visits.outpatient_session_start</code>。カレンダー自身の最初の乱数を専用の系列から取るので、他の系列は動かない)。入院日は、この開始時刻に最長の透析時間を足した時刻より前に入院したとき透析を置く。退院日は退院時刻を引いた後に日付が決まり、この開始時刻より後に退院するとき入院の透析を置く。透析は <code>renal_replacement.yaml</code> の <code>discharge_day_session_hour</code> に始まり、退院の <code>discharge_day_session_gap_minutes</code> 分前までに終わらないときはそれより早く始めるので、退院は透析の後になり、ラベルが定める補充投与も他の透析と同じく透析の後に記録する。外来透析の開始時刻以前に退院する患者は外来透析を受ける。乱数は引かない。</td>
+<td><code>simulator/inpatient_dialysis.py::discharge_day_session</code>、<code>discharge_day_records</code> (<code>inpatient._assemble_record</code> から呼ぶ)、<code>maintenance_session</code>; <code>simulator/dialysis_visits.py::outpatient_session_start</code></td>
+<td><code>tests/unit/simulator/test_inpatient_dialysis_gaps_4662.py</code>; <code>tests/integration/test_inpatient_dialysis_gaps_4662.py</code></td>
+</tr>
+<tr>
+<td>入院中の維持血液透析は、急性の透析と同じく検査値を下げる (Issue #4663)。日次ループは透析のたびに <code>renal_replacement.start_session</code> を呼び、状態の <code>dialysis_clearance</code> を設定する (まだ残っている効果を下回らない)。以後の日のカリウム・クレアチニン・尿素は透析の後に下がり、次の透析の前に <code>daily_decay</code> で効果が薄れて再び上がる。透析は入院の最終透析日 (<code>rrt_last_session_day</code>) を設定しない。この日付は透析の後 <code>discharge_defer_days</code> の間退院を保留し、入院のクレアチニンに基づく腎用量の見直しを止める。1 日おきに透析する患者は常にこの期間内に透析を持ち、延長の上限まで退院を保留されてしまう。また維持透析の患者はクレアチニンによらずラベルの血液透析の行を使うので、見直しで変わる用量帯がない。</td>
+<td><code>daily_loop._run_daily_loop</code> (<code>inpatient_dialysis.maintenance_session</code> の後の呼び出し); <code>renal/renal_replacement.py::start_session</code></td>
+<td><code>tests/integration/test_inpatient_dialysis_gaps_4662.py</code></td>
+</tr>
+<tr>
+<td><code>simulator/reference_data/post_discharge_rehab.yaml</code> の疾患 (<code>acute_mi</code> は <code>cardiac_rehabilitation</code>、大腿骨近位部・椎体・橈骨遠位端の骨折、膝関節置換術、脳梗塞・脳出血は <code>rehabilitation_outpatient</code>、Issue #4680) の index 入院から生存して自宅退院した患者は、YAML の参加確率で、プロトコルの <code>recurring_schedule</code> の曜日に <code>rehab_visit</code> セッションの経過を受ける。初回は退院後 15 日以降 (退院後外来受診の後)、回数は YAML の帯から引き、国ごとの経過の日数上限 (日本の心大血管リハビリテーションは 150 日) を超えない。経過は入院の dispatch 時に計画し (<code>rehab_visit_events</code>)、乱数はすべて人と入院をキーにした外来カレンダーの副乱数から引き、スナップショット後のセッションは積まない。入院が開始時刻またはプロトコルの最長セッションの終了時刻で覆うセッションは実施せず、別の日にも移さない (<code>session_overlaps_stay</code>)。人が母集団を離れた (死亡) 後の日付のセッションは dispatcher の母集団判定で捨てる。施設への退院、死亡、再入院の入院、プロトコルの最小年齢未満の患者は経過を始めない。</td>
+<td><code>simulator/rehab_courses.py</code> (<code>rehab_visit_events</code>, <code>course_days</code>, <code>session_overlaps_stay</code>); <code>simulator/phases/_forward_loop.py::run_forward_loop</code> で積み、<code>simulator/phases/_healthcare_calendar.py::dispatch_calendar_event</code> で dispatch</td>
+<td><code>tests/unit/simulator/test_rehab_courses_4680.py</code>, <code>tests/unit/modules/encounter/test_protocol_reachability_4645.py</code></td>
+</tr>
+<tr>
+<td><code>minor_laceration</code> の ED 受診で "Suture closure" または "Skin staples" をオーダーした場合、<code>wound_care_followup</code> プロトコルの <code>scheduled_after</code> ブロックの <code>attendance</code> (0.7。YAML に明記した設定上の慣例であり、実測率ではない。Issue #4682) の確率で、その受診自身の退院時助言が示す日 (<code>follow_up_by_closure.return_days</code>: 顔面は 5 日後、それ以外は 7〜10 日から 1 日を抽選) に、次の診療日に繰り下げて、プライマリケアの外来受診 <code>wound_care_followup</code> を 1 件持つ。診断は Z48.02 (JP は Z48.0)、受診理由にはオーダーした閉鎖の抜去 (抜糸・抜鉤) を示す。組織接着剤では受診を作らない。来院の有無・日・分は ED 枠自身の乱数ストリームから受診の後に引く。その日までに集団を離れた・死亡した人、その日入院中の人には実施せず、スナップショット以後は積まない。</td>
+<td><code>simulator/phases/_wound_followup.py</code> (<code>schedule_wound_followup</code>, <code>dispatch_wound_followup</code>); <code>encounter/protocol.py::scheduled_after</code>, <code>closure_follow_up_entry</code>; <code>_ed_slot.py::dispatch_ed_slot</code> から <code>simulator/phases/_forward_loop.py::run_forward_loop</code> で積む</td>
+<td><code>tests/unit/simulator/test_wound_care_followup_4682.py</code>, <code>tests/unit/modules/encounter/test_protocol_reachability_4645.py</code></td>
+</tr>
 </tbody>
 </table>
 <h2 id="3-出力時のスナップショット">3. 出力時のスナップショット<a class="headerlink" href="#3-出力時のスナップショット" title="Permanent link">&para;</a></h2>
@@ -2676,6 +2716,16 @@
 <td>記録には、その encounter の時点で服用中の常用薬を載せ、後から開始された薬は決して載せない(Issue #4577)。同じ人の年ごとの profile は 1 つの <code>PatientProfile</code> を共有し、その <code>current_medications</code> はシミュレーション中に置き換わり続ける(退院処方、スタチンの調整、年ごとの profile)。記録はフォワードループの後に書き出されるため、CIF writer は各記録の <code>patient.current_medications</code> として、実行終了時の共有リストではなく、その encounter 開始時のリストを書く(<code>medications_of_record</code>:記録の <code>home_medications_at_admission</code>、無ければ記録の最初の encounter 開始時点の患者の薬、<code>medications_on</code>)。記録作成後の服薬モニタリング enricher も同じリストを読むので、モニタリング検査が挙げる薬はその encounter で服用中の薬に限られる。シミュレータが使う現在のリストは変えない。乱数は引かない。</td>
 <td><code>modules/patient/medication_timeline.py</code>(<code>medications_of_record</code>, <code>with_medications</code>);<code>modules/output/cif_writer.py::cif_record_dict</code>;<code>modules/monitoring/enricher.py::_inject_for_record</code></td>
 <td><code>tests/unit/modules/patient/test_record_medications_as_of_4577.py</code></td>
+</tr>
+<tr>
+<td>原因不明の病態の滞在も、既知疾患と同じく生理状態に時刻を付ける (Issue #4419)。入院 <code>i</code> 日目の状態は入院時刻に <code>i</code> 日を足した時刻であり (<code>physiology.engine.update_state</code> の時計の進め方で、生理の計算は伴わない)、全日が入院時刻ということはない。これにより上の経過の切り落としがスナップショット日より後の状態を落とし、文書エンジンの在院日数の代用値 (継続中の滞在の状態数) も滞在の実際の日数を読む。乱数の引きは増えない。</td>
+<td><code>simulator/unknown_condition.py::_simulate_unknown_condition</code></td>
+<td><code>tests/unit/simulator/test_unknown_condition_state_clock_4419.py</code>、corpus シナリオ <code>1000_open_unknown_condition_stay_cut</code></td>
+</tr>
+<tr>
+<td>分娩の滞在も、既知疾患・原因不明の状態の滞在と同じくスナップショットで切る (Issue #4631): 退院予定 (分娩に在院日数を足した日) がスナップショット日より後なら、母と新生児の受診は継続中で退院も退院先も持たず、母の退院処方は発行せず、スナップショット日より後のオーダー・バイタルサイン・検査結果・投与・評価・処置は残さない。受診後ステージの後で、各レコードに <code>hai.cut_at_snapshot</code> と <code>cut_open_stay_course_at_snapshot</code> を適用する。発火カウンタ <code>simulator.snapshot.delivery_open_stay</code>。</td>
+<td><code>simulator/perinatal.py::_delivery_stay_cut_at</code>, <code>simulator/perinatal.py::_open_delivery_stay</code></td>
+<td><code>tests/unit/simulator/test_open_delivery_stay_cut_4631.py</code></td>
 </tr>
 </tbody>
 </table>
@@ -2848,6 +2898,11 @@
 <td>滞在の ICU の経過も時刻付き項目とする (Issue #4343): CIF レコードでは入院時刻に <code>icu_transferred_day</code> / <code>icu_discharge_day</code> 日を足した ICU 入室 (<code>icu_transfer</code>) と ICU 退室 (<code>icu_discharge</code>、転棟)、FHIR レコードでは最初より後の各 <code>Encounter.classHistory</code> 期間の開始 (<code>ACUTE</code> の期間は入室、それ以外は退室)。入院継続中の滞在がスナップショット日より後のものを持てば <code>window.after_snapshot</code> 違反とする。</td>
 <td><code>tests/invariants/cif.py::_icu_items</code>、<code>tests/invariants/fhir.py::_encounter</code></td>
 <td><code>tests/unit/invariants/test_icu_course_after_snapshot_4343.py</code>、<code>tests/invariants/test_cohort_invariants.py</code></td>
+</tr>
+<tr>
+<td>レコードのどの受診も、スナップショット日より後に完了しない (Issue #4418, AD-32)。それより後に終わる滞在はその時点で継続中であり、退院は持たない。不変条件 <code>encounter.discharge_after_snapshot</code> は、退院 (CIF の <code>discharge_datetime</code>、FHIR の <code>Encounter.period.end</code>) がスナップショット日の終わりより後の受診を、その受診の項目に関わらず検出する (項目は <code>window.after_end</code> を通り、<code>window.after_snapshot</code> は継続中の受診にしか効かない)。日の終わりの境界は <code>result.after_snapshot</code> と同じもの (<code>snapshot_end</code>) である。</td>
+<td><code>tests/invariants/temporal.py::discharge_after_snapshot_violations</code></td>
+<td><code>tests/unit/invariants/test_discharge_after_snapshot_4418.py</code></td>
 </tr>
 </tbody>
 </table>
