@@ -167,6 +167,9 @@ ENCOUNTER_TOP_KEYS = frozenset(
         # Issue #4681: the visit before an elective admission, read by
         # simulator/phases/_preoperative.py.
         "preadmission_schedule",
+        # Issue #4682: the return an emergency visit schedules (wound_care_followup),
+        # read by modules/encounter/protocol.py::scheduled_after.
+        "scheduled_after",
     }
 )
 

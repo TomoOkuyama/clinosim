@@ -53,6 +53,9 @@ type_text:
     rehab_visit:
       en: Outpatient rehabilitation visit
       ja: 外来リハビリテーション
+    wound_care_followup:
+      en: Wound care visit
+      ja: 創傷処置外来
     health_screening:
       en: Health screening visit
       ja: 健康診断

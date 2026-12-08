@@ -7,7 +7,11 @@ metadata:
   source: clinosim
 
 condition_id: wound_care_followup
-icd10_code: "Z48.01"
+# Issue #4682: Z48.02 "Encounter for removal of sutures" (ICD-10-CM; NLM Clinical
+# Tables lists Z48.01 as "Encounter for change or removal of surgical wound
+# dressing", the code this file carried, which is not the removal of the
+# sutures of a traumatic laceration). JP: Z48.0 (locale/jp/code_mapping_diagnosis.yaml).
+icd10_code: "Z48.02"
 chief_complaint:
   en: "Wound care follow-up, suture/staple removal"
   ja: "創傷ケア・抜糸・抜鉤"
@@ -28,6 +32,9 @@ workup:
     - {test: "CRP", probability: 0.2}
   imaging: []
 
+# Issue #4682: the visit is reached from the ED laceration visit (``scheduled_after``
+# below), not drawn on its own. The two removal entries below are not read: the
+# removal the visit performs follows the closure the ED ordered.
 treatment:
   - {name: "wound assessment", probability: 1.0}
   - {name: "suture removal", probability: 0.7}
@@ -41,6 +48,39 @@ discharge_instructions:
   - "Return if wound reopens or signs of infection develop"
 
 discharge_prescriptions: []
+
+# Issue #4682: the planned return after a sutured or stapled laceration. A visit
+# of ``minor_laceration`` that ordered one of these closures is followed, with
+# probability ``attendance``, by one visit of this protocol on the day the
+# visit's own discharge advice names (``follow_up_by_closure.return_days`` of
+# minor_laceration.yaml: 5 days for the face, else a day of 7-10), held on the next
+# clinic day. Tissue adhesive needs no removal and has no entry.
+#
+# ``attendance`` is a MODELLING CONVENTION, not a measured national rate. The
+# one source read for it: Chocron R et al., "Establishing a written advice sheet
+# to patients consulting for wound to emergency ward improves postemergency
+# care", Turk J Emerg Med 2021;21(1):6-13 (PMID 33575509, abstract read on
+# PubMed): of 509 patients seen for a wound needing sutures in one French
+# teaching-hospital ED over two months, 119 were followed by telephone after the
+# suture-removal date; "suture removal date was more in agreement with
+# recommendations in Group B [written advice sheet] (83.9% vs. 66.7%)" than in
+# Group A (verbal instructions only). That study excluded hand wounds, reached a
+# 23.4% subset and measured the date's agreement, not whether a clinic visit
+# took place, and no Japanese figure was read; so the value is set at 0.7, just
+# above its verbal-only arm (clinosim's ED visits also hand the patient the
+# written advice), applied to both countries, and is the knob to change when a
+# measured return rate is found. A patient who does not attend is taken to have
+# the sutures removed elsewhere or not at all, which is not modelled.
+scheduled_after:
+  source_protocol: minor_laceration
+  attendance: 0.7
+  removal_by_closure:
+    "Suture closure": {en: "suture removal", ja: "抜糸"}
+    "Skin staples": {en: "staple removal", ja: "抜鉤"}
+  removal_joiner: {en: " and ", ja: "・"}
+  visit_reason:
+    en: "Wound check and {removal}"
+    ja: "創部の確認・{removal}"
 
 age_distribution: adults_all
 seasonal: {1: 1.0, 2: 1.0, 3: 1.0, 4: 1.0, 5: 1.0, 6: 1.1, 7: 1.1, 8: 1.1, 9: 1.0, 10: 1.0, 11: 1.0, 12: 0.9}

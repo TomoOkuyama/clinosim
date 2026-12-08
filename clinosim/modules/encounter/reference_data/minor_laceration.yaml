@@ -81,9 +81,13 @@ discharge_instructions:
 # 7-10 day (5 day for the face) removal interval is the protocol's long-standing
 # advice; the wound check in 2-3 days is a clinosim model choice. Tissue
 # adhesive needs no removal (it sloughs off by itself), as stated in the Issue.
+# Issue #4682: ``return_days`` is the advised return in days ([first, last],
+# inclusive) as the text states it; the removal visit of ``wound_care_followup``
+# is scheduled from it (a day drawn from the range when it has more than one),
+# so the text and the number are one statement (a test compares them).
 follow_up_by_closure:
-  - {treatments: ["Suture closure", "Skin staples"], sites: [face], en: "suture or staple removal in 5 days", ja: "5日後に抜糸・抜鉤"}
-  - {treatments: ["Suture closure", "Skin staples"], en: "suture or staple removal in 7-10 days", ja: "7〜10日後に抜糸・抜鉤"}
+  - {treatments: ["Suture closure", "Skin staples"], sites: [face], return_days: [5, 5], en: "suture or staple removal in 5 days", ja: "5日後に抜糸・抜鉤"}
+  - {treatments: ["Suture closure", "Skin staples"], return_days: [7, 10], en: "suture or staple removal in 7-10 days", ja: "7〜10日後に抜糸・抜鉤"}
   - {treatments: ["Tissue adhesive (glue)"], en: "no removal is needed for the tissue adhesive; wound check in 2-3 days if the edges separate", ja: "組織接着剤の除去は不要。創縁が離開した場合は2〜3日後に創部の確認"}
 follow_up: {en: "wound check in 2-3 days or sooner for signs of infection", ja: "2〜3日後に創部の確認（感染徴候があれば早めに受診）"}
 

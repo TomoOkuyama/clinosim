@@ -48,7 +48,7 @@ from clinosim.types.output import CIFPatientRecord
 
 # Dispatch order of event kinds that share a timestamp: admissions lead,
 # so a death in hospital that day gates the rest.
-_KIND_ORDER = {"life": 0, "readmission": 1, "calendar": 2, "post_discharge": 3, "ed": 4}
+_KIND_ORDER = {"life": 0, "readmission": 1, "calendar": 2, "post_discharge": 3, "ed": 4, "wound_care": 5}
 
 
 @dataclass
@@ -139,6 +139,7 @@ def run_forward_loop(ctx: ForwardContext, months: list[tuple[int, int]]) -> None
     from clinosim.simulator.phases._post_discharge import dispatch_post_discharge, schedule_post_discharge
     from clinosim.simulator.phases._preoperative import dispatch_preoperative_visit
     from clinosim.simulator.phases._readmission import dispatch_readmission, schedule_readmission
+    from clinosim.simulator.phases._wound_followup import dispatch_wound_followup
     from clinosim.simulator.rehab_courses import rehab_visit_events
 
     t0 = time.perf_counter()
@@ -226,7 +227,11 @@ def run_forward_loop(ctx: ForwardContext, months: list[tuple[int, int]]) -> None
                 if postponed is not None and in_window(postponed.date()):
                     queue.push(postponed, "calendar", (event, postponed.date()))
             elif item.kind == "ed":
-                dispatch_ed_slot(item.payload, ed_sampler)
+                wound_visit = dispatch_ed_slot(item.payload, ed_sampler)
+                if wound_visit is not None and in_window(wound_visit.when.date()):
+                    queue.push(wound_visit.when, "wound_care", wound_visit)
+            elif item.kind == "wound_care":
+                dispatch_wound_followup(item.payload, ctx)
             # Issue #3199: the medications each new record's patient takes
             # from its end on, for readers that need them as of a day.
             for record in ctx.patient_records[n_before:]:
