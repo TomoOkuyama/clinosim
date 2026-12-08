@@ -3370,6 +3370,8 @@ adding a mapping does not touch Python.</p>
 <h2 id="6-determinism-contracts">6. Determinism contracts<a class="headerlink" href="#6-determinism-contracts" title="Permanent link">&para;</a></h2>
 <p>The pregnancy lifecycle, its outcome and the male C50 augmentation draw from
 the stream in scope (the person's calendar stream, the population stream).
+The discharge prescription draws from the stay's stream and the per-visit
+radiation-therapy trigger from the visit's stream.
 The emissions below keep a per-patient (or per-(patient, key)) deterministic
 seed because more than one layer derives the same value from the same id:</p>
 <table>
@@ -3390,16 +3392,6 @@ seed because more than one layer derives the same value from the same id:</p>
 <td>Chronic-medication selection</td>
 <td><code>chronic_medication_seed</code></td>
 <td><code>patient_id</code></td>
-</tr>
-<tr>
-<td>Discharge-Rx categorical + Bernoulli</td>
-<td><code>discharge_prescription_seed</code></td>
-<td><code>(patient_id, encounter_id)</code></td>
-</tr>
-<tr>
-<td>Radiation-therapy per-visit trigger</td>
-<td><code>radiation_therapy_seed</code></td>
-<td><code>encounter_id</code></td>
 </tr>
 </tbody>
 </table>

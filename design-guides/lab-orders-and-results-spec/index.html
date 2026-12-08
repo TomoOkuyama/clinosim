@@ -2522,7 +2522,7 @@
 <p>Japanese counterpart: <a href="../lab-orders-and-results-spec.ja/"><code>lab-orders-and-results-spec.ja.md</code></a>.</p>
 <p>Related specs, linked rather than restated:
 - Lab codes (LOINC / JLAC10), lab names and aliases, display names: <a href="../code-mapping-and-localization-spec/"><code>code-mapping-and-localization-spec.md</code></a> §3.9 / §4.1.
-- Per-order random streams (specimen, noise): <a href="../determinism-and-rng-spec/"><code>determinism-and-rng-spec.md</code></a> §3.
+- The draws of a lab result (specimen rejection, hemolysis, noise, technician) come from the stay's stream, or the visit's stream for an ED or outpatient visit: <a href="../determinism-and-rng-spec/"><code>determinism-and-rng-spec.md</code></a> §1.
 - Lab analytes and their constants (units, CV, limits, normals): <a href="../configuration-and-reference-data-spec/"><code>configuration-and-reference-data-spec.md</code></a>.</p>
 <h2 id="1-principles">1. Principles<a class="headerlink" href="#1-principles" title="Permanent link">&para;</a></h2>
 <ol>
@@ -2697,7 +2697,7 @@
 <td><code>tests/unit/output/test_type_and_screen_2587.py</code>, <code>tests/unit/output/test_screen_report_performer_3357.py</code></td>
 </tr>
 <tr>
-<td>A hemolysed specimen (flag <code>H*</code> / <code>L*</code>) of a redrawn analyte (potassium) is repeated by a stat lab order placed <code>delay_minutes</code> after it, up to <code>max_redraws</code>; the repeat is resulted from the true value on its own per-order random stream, and a hemolysed value is never used as a clinical trigger (Issue #3452).</td>
+<td>A hemolysed specimen (flag <code>H*</code> / <code>L*</code>) of a redrawn analyte (potassium) is repeated by a stat lab order placed <code>delay_minutes</code> after it, up to <code>max_redraws</code>; the repeat is resulted from the true value with draws on the stay's stream, and a hemolysed value is never used as a clinical trigger (Issue #3452).</td>
 <td><code>modules/observation/hemolysis_redraw.py</code> (<code>is_hemolyzed</code>, <code>hemolysis_redraw_rules</code>), <code>simulator/daily_loop.py::_redraw_hemolyzed</code>; data <code>modules/observation/reference_data/hemolysis_redraw.yaml</code></td>
 <td><code>tests/unit/drug_safety/test_hemolyzed_potassium_redraw_3452.py</code></td>
 </tr>

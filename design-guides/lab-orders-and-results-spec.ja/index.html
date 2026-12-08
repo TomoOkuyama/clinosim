@@ -2522,7 +2522,7 @@
 <p>英語版: <a href="../lab-orders-and-results-spec/"><code>lab-orders-and-results-spec.md</code></a>。</p>
 <p>関連仕様(本書では繰り返さずリンクする):
 - 検査コード(LOINC / JLAC10)、検査名と別名、表示名: <a href="../code-mapping-and-localization-spec.ja/"><code>code-mapping-and-localization-spec.ja.md</code></a> §3.9 / §4.1。
-- オーダーごとの乱数ストリーム(検体・ノイズ): <a href="../determinism-and-rng-spec.ja/"><code>determinism-and-rng-spec.ja.md</code></a> §3。
+- 検査結果の乱数(検体棄却・溶血・ノイズ・技師)は入院の乱数列から、ED・外来の受診ではその受診の乱数列から引く: <a href="../determinism-and-rng-spec.ja/"><code>determinism-and-rng-spec.ja.md</code></a> §1。
 - 検査項目とその定数(単位・CV・限界・基準値): <a href="../configuration-and-reference-data-spec.ja/"><code>configuration-and-reference-data-spec.ja.md</code></a>。</p>
 <h2 id="1-原則">1. 原則<a class="headerlink" href="#1-原則" title="Permanent link">&para;</a></h2>
 <ol>
@@ -2697,7 +2697,7 @@
 <td><code>tests/unit/output/test_type_and_screen_2587.py</code>, <code>tests/unit/output/test_screen_report_performer_3357.py</code></td>
 </tr>
 <tr>
-<td>溶血した検体 (flag <code>H*</code> / <code>L*</code>) のうち再採血の対象の項目 (カリウム) は、その <code>delay_minutes</code> 後に置く stat の検査オーダーで、上限 <code>max_redraws</code> まで繰り返す。再採血は真値からオーダーごとの独立した乱数ストリームで結果を作り、溶血した値を臨床上の契機に使うことはない (Issue #3452)。</td>
+<td>溶血した検体 (flag <code>H*</code> / <code>L*</code>) のうち再採血の対象の項目 (カリウム) は、その <code>delay_minutes</code> 後に置く stat の検査オーダーで、上限 <code>max_redraws</code> まで繰り返す。再採血は真値から入院の乱数列で結果を作り、溶血した値を臨床上の契機に使うことはない (Issue #3452)。</td>
 <td><code>modules/observation/hemolysis_redraw.py</code> (<code>is_hemolyzed</code>, <code>hemolysis_redraw_rules</code>)、<code>simulator/daily_loop.py::_redraw_hemolyzed</code>。データは <code>modules/observation/reference_data/hemolysis_redraw.yaml</code></td>
 <td><code>tests/unit/drug_safety/test_hemolyzed_potassium_redraw_3452.py</code></td>
 </tr>

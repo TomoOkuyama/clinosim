@@ -2600,7 +2600,7 @@
 <td>シミュレーションのフェーズとキーごとに独立した生成器。呼び出し側に定数を直書きせず、フェーズソルトを足す。</td>
 </tr>
 <tr>
-<td><code>clinosim/seeding.py</code> <code>text_seed</code>, <code>panel_specimen_seed</code>, <code>individual_lab_seed</code>, <code>chronic_medication_seed</code>, <code>discharge_prescription_seed</code>, <code>ambulatory_visit_length_seed</code>, <code>issue939_procedure_seed</code>, <code>chemotherapy_regimen_seed</code>, <code>daily_output_seed</code>, <code>radiation_therapy_seed</code>, <code>avpu_day_seed</code>, <code>complication_avpu_seed</code>, <code>newborn_seed</code>, <code>newborn_conditions_seed</code>, <code>enumeration_case_seed</code>, <code>identity_person_seed</code>, <code>terminal_course_seed</code>, <code>emergency_contact_seed</code>, <code>emergency_contact_phone_seed</code>, <code>guardian_contact_seed</code>, <code>guardian_contact_phone_seed</code>, <code>marital_status_seed</code>, <code>vasopressor_start_seed</code>, <code>complication_treatment_seed</code>, <code>co_disease_orders_seed</code>, <code>resuscitation_seed</code>, <code>epds_screening_seed</code>, <code>adl_discharge_seed</code>, <code>sleep_study_seed</code></td>
+<td><code>clinosim/seeding.py</code> <code>text_seed</code>, <code>chronic_medication_seed</code>, <code>issue939_procedure_seed</code>, <code>chemotherapy_regimen_seed</code>, <code>newborn_seed</code>, <code>newborn_conditions_seed</code>, <code>enumeration_case_seed</code>, <code>identity_person_seed</code>, <code>terminal_course_seed</code>, <code>emergency_contact_seed</code>, <code>emergency_contact_phone_seed</code>, <code>guardian_contact_seed</code>, <code>guardian_contact_phone_seed</code>, <code>marital_status_seed</code>, <code>complication_treatment_seed</code>, <code>co_disease_orders_seed</code>, <code>resuscitation_seed</code>, <code>epds_screening_seed</code>, <code>sleep_study_seed</code></td>
 <td>実体ごとの名前付きシード。大半は削除中 (determinism-and-rng-spec §3 の過渡注記、AD-74)。新しく足さない。</td>
 </tr>
 <tr>
@@ -2636,20 +2636,8 @@
 <td>構造化 JSONL イベントを <code>simulator.log</code> に 1 行書く (Issue #3993)。基盤モジュールなので、出力アダプタ・ナラティブパス・各モジュールはシミュレータを import せずに呼べる。</td>
 </tr>
 <tr>
-<td><code>clinosim/seeding.py</code> <code>discharge_day_mar_seed(encounter_id)</code></td>
-<td>退院日の投与記録の職員の抽選の seed。退院日の投与は日ごとのループのあとに退院時刻まで記録する (Issue #4430。その日のケトアシドーシスの切り替えでの基礎インスリン初回投与の seed (Issue #4402) に代わる)。入院の乱数列は読まない。</td>
-</tr>
-<tr>
-<td><code>clinosim/seeding.py</code> <code>facility_discharge_seed</code></td>
-<td>生存退院を介護施設への退院に振り分ける抽選の入院ごとのシード (<code>simulator/discharge_gate.py::sent_to_facility</code>)。その入院の乱数列は読まない。</td>
-</tr>
-<tr>
 <td><code>clinosim/decision_log.py</code> <code>decision(rule, *, patient_id, encounter_id, fired, reason, day, **fields)</code> / <code>configure(path, rules=)</code></td>
 <td>患者単位の判断ログ (Issue #4594): ある患者・受診でルールが発火した/しなかった理由。既定は無効 (呼び出しはすぐ戻る)。<code>clinosim simulate --decision-log</code> が <code>&lt;output-dir&gt;/decisions.log</code> に 1 判断 1 行の JSON を書き、ルール名は fired counter と同じ名前空間。乱数を消費せず、シミュレーションのコードは読まず、<code>.log</code> という名前によりコーパス比較と再現性ハッシュの対象外になる。</td>
-</tr>
-<tr>
-<td><code>clinosim/seeding.py</code> <code>post_dialysis_mar_seed(encounter_id, day)</code></td>
-<td>入院中の血液透析のあとに記録する追加投与の職員の抽選の seed (Issue #4657)。入院の乱数列は読まない。</td>
 </tr>
 </tbody>
 </table>
@@ -3180,8 +3168,8 @@
 <td>入院中の薬剤オーダーのうち、その薬剤がまだ続いている(後の中止マーカーがない)ものの名前を発注順に並べたもの。入院日の途中で始める投与(抗血栓療法計画の手順、合併症の抗菌薬・治療)の薬剤安全ゲートが新しいオーダーと照らし合わせる実施中の薬剤 (Issue #4133)。</td>
 </tr>
 <tr>
-<td><code>clinosim/simulator/daily_loop.py</code> <code>chart_new_orders(stay, run, orders, day, seed, renal=None)</code></td>
-<td>入院日の途中で始めたオーダー(昇圧薬の開始、合併症の抗菌薬・治療)のその日の投与を、入院の引数と名前付きシードから作る専用の乱数生成器で記録する。入院の乱数列の引きは増えない。<code>renal</code> は与えられたときだけ MAR に渡す (Issue #4133)。</td>
+<td><code>clinosim/simulator/daily_loop.py</code> <code>chart_new_orders(stay, run, orders, day)</code></td>
+<td>入院日の途中で始めたオーダー(昇圧薬の開始、合併症の抗菌薬・治療)のその日の投与を、入院の引数で記録する。職員の抽選は入院の乱数列から引く (Issue #4133)。</td>
 </tr>
 <tr>
 <td><code>clinosim/modules/drug_safety/mar_holds.py</code> <code>mar_hold_reason(drug, scheduled, holds, flags=None)</code> / <code>mar_hold_flags(drug, holds)</code> / <code>MarHolds</code></td>

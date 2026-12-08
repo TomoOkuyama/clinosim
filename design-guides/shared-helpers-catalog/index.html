@@ -2755,7 +2755,7 @@
 <td>Independent generator per simulation phase and key. Add a new phase salt rather than a bare constant at the call site.</td>
 </tr>
 <tr>
-<td><code>clinosim/seeding.py</code> <code>text_seed</code>, <code>panel_specimen_seed</code>, <code>individual_lab_seed</code>, <code>chronic_medication_seed</code>, <code>discharge_prescription_seed</code>, <code>ambulatory_visit_length_seed</code>, <code>issue939_procedure_seed</code>, <code>chemotherapy_regimen_seed</code>, <code>daily_output_seed</code>, <code>radiation_therapy_seed</code>, <code>avpu_day_seed</code>, <code>complication_avpu_seed</code>, <code>newborn_seed</code>, <code>newborn_conditions_seed</code>, <code>enumeration_case_seed</code>, <code>identity_person_seed</code>, <code>terminal_course_seed</code>, <code>emergency_contact_seed</code>, <code>emergency_contact_phone_seed</code>, <code>guardian_contact_seed</code>, <code>guardian_contact_phone_seed</code>, <code>marital_status_seed</code>, <code>vasopressor_start_seed</code>, <code>complication_treatment_seed</code>, <code>co_disease_orders_seed</code>, <code>resuscitation_seed</code>, <code>epds_screening_seed</code>, <code>adl_discharge_seed</code>, <code>sleep_study_seed</code></td>
+<td><code>clinosim/seeding.py</code> <code>text_seed</code>, <code>chronic_medication_seed</code>, <code>issue939_procedure_seed</code>, <code>chemotherapy_regimen_seed</code>, <code>newborn_seed</code>, <code>newborn_conditions_seed</code>, <code>enumeration_case_seed</code>, <code>identity_person_seed</code>, <code>terminal_course_seed</code>, <code>emergency_contact_seed</code>, <code>emergency_contact_phone_seed</code>, <code>guardian_contact_seed</code>, <code>guardian_contact_phone_seed</code>, <code>marital_status_seed</code>, <code>complication_treatment_seed</code>, <code>co_disease_orders_seed</code>, <code>resuscitation_seed</code>, <code>epds_screening_seed</code>, <code>sleep_study_seed</code></td>
 <td>Named per-entity seeds. Most are being removed (determinism-and-rng-spec §3 transitional note, AD-74); do not add a new one.</td>
 </tr>
 <tr>
@@ -2791,20 +2791,8 @@
 <td>Write one structured JSONL event to <code>simulator.log</code> (Issue #3993). A foundation module: output adapters, narrative passes and modules call it without importing the simulator.</td>
 </tr>
 <tr>
-<td><code>clinosim/seeding.py</code> <code>discharge_day_mar_seed(encounter_id)</code></td>
-<td>The seed of the staff draw of the medication administrations of the discharge day, charted after the day loop up to the discharge time (Issue #4430; it replaces the seed of the first basal insulin dose of a ketoacidosis transition on that day, Issue #4402); the stay's own stream is not read.</td>
-</tr>
-<tr>
-<td><code>clinosim/seeding.py</code> <code>facility_discharge_seed</code></td>
-<td>The per-encounter seed of the draw that sends a live discharge on to a nursing facility (<code>simulator/discharge_gate.py::sent_to_facility</code>); the stay's random stream is not read.</td>
-</tr>
-<tr>
 <td><code>clinosim/decision_log.py</code> <code>decision(rule, *, patient_id, encounter_id, fired, reason, day, **fields)</code> / <code>configure(path, rules=)</code></td>
 <td>The per-patient decision log (Issue #4594): why did a rule fire or not for one patient and encounter. Off by default (a call returns at once); <code>clinosim simulate --decision-log</code> writes <code>&lt;output-dir&gt;/decisions.log</code>, one JSON object per decision, named in the namespace of the fired counters. Draws nothing, read by no simulation code, and the <code>.log</code> name keeps it out of the corpus comparison and the reproducibility hash.</td>
-</tr>
-<tr>
-<td><code>clinosim/seeding.py</code> <code>post_dialysis_mar_seed(encounter_id, day)</code></td>
-<td>The seed of the staff draw of the supplemental doses charted after a hemodialysis session of the stay (Issue #4657); the stay's own stream is not read.</td>
 </tr>
 </tbody>
 </table>
@@ -3335,8 +3323,8 @@
 <td>The names of a stay's medication orders whose drug still runs (no later stop marker), in order placed: the running medications the drug-safety gate of a start during a hospital day (an antithrombotic plan step, a complication's antibiotic or treatment) checks the new orders against (Issue #4133).</td>
 </tr>
 <tr>
-<td><code>clinosim/simulator/daily_loop.py</code> <code>chart_new_orders(stay, run, orders, day, seed, renal=None)</code></td>
-<td>Charting the doses of the day of orders started during a hospital day (a vasopressor response, a complication's antibiotic or treatment) with the stay's arguments and a generator of its own from the named seed, so no draw of the stay's stream is added; <code>renal</code> is passed to the MAR only when given (Issue #4133).</td>
+<td><code>clinosim/simulator/daily_loop.py</code> <code>chart_new_orders(stay, run, orders, day)</code></td>
+<td>Charting the doses of the day of orders started during a hospital day (a vasopressor response, a complication's antibiotic or treatment) with the stay's arguments; the staff draw is made on the stay's stream (Issue #4133).</td>
 </tr>
 <tr>
 <td><code>clinosim/modules/drug_safety/mar_holds.py</code> <code>mar_hold_reason(drug, scheduled, holds, flags=None)</code> / <code>mar_hold_flags(drug, holds)</code> / <code>MarHolds</code></td>

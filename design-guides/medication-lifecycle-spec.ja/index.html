@@ -2867,7 +2867,7 @@
 <td><code>tests/unit/simulator/test_vasoactive_hold_3233.py</code></td>
 </tr>
 <tr>
-<td>昇圧薬の持続投与は、固定の archetype 日ではなく記録された血圧から開始する。その日のバイタル記録後(その日に死亡が決まる場合は終末期のバイタルも含む)、プロトコルが昇圧薬を持つ入院(その archetype 自身の開始、<code>vasopressors</code> / <code>escalation</code> ブロック、いずれかの archetype の開始)で昇圧薬の持続投与が動いていないものは、その日の平均動脈圧が離脱目標(65 mmHg)未満の記録が 2 回以上あり、いずれも最初の輸液オーダーから 3 時間以上後であるとき、第一選択の昇圧薬を開始する。オーダーは 2 回目の記録の 30 分後に置き、その日の残りの投与は入院エンカウンターと病日から seed を作った別系列の RNG で記録する(入院の乱数列には draw を足さない)。疾患プロトコルの固定日の昇圧薬開始(archetype の <code>treatment_modifications</code>、escalation ブロック)はその日には適用しない。そこに書かれた 2 剤目の昇圧薬(バソプレシン)は、昇圧薬が動いており、その開始後に記録した血圧が目標未満であるときに限り、その日に開始する。</td>
+<td>昇圧薬の持続投与は、固定の archetype 日ではなく記録された血圧から開始する。その日のバイタル記録後(その日に死亡が決まる場合は終末期のバイタルも含む)、プロトコルが昇圧薬を持つ入院(その archetype 自身の開始、<code>vasopressors</code> / <code>escalation</code> ブロック、いずれかの archetype の開始)で昇圧薬の持続投与が動いていないものは、その日の平均動脈圧が離脱目標(65 mmHg)未満の記録が 2 回以上あり、いずれも最初の輸液オーダーから 3 時間以上後であるとき、第一選択の昇圧薬を開始する。オーダーは 2 回目の記録の 30 分後に置き、その日の残りの投与は、職員の抽選を入院の乱数列から引いて記録する。疾患プロトコルの固定日の昇圧薬開始(archetype の <code>treatment_modifications</code>、escalation ブロック)はその日には適用しない。そこに書かれた 2 剤目の昇圧薬(バソプレシン)は、昇圧薬が動いており、その開始後に記録した血圧が目標未満であるときに限り、その日に開始する。</td>
 <td><code>simulator/vasopressor_initiation.py</code>, <code>daily_loop.py</code> (<code>_start_vasopressor_for_hypotension</code>, <code>_start_archetype_treatments</code>, <code>_escalate_treatment</code>); データ <code>simulator/reference_data/vasopressor_initiation.yaml</code></td>
 <td><code>tests/unit/simulator/test_vasopressor_from_hypotension_3332.py</code></td>
 </tr>
@@ -2917,8 +2917,8 @@
 <td><code>tests/unit/simulator/test_niv_3705.py</code></td>
 </tr>
 <tr>
-<td>入院中の Barthel Index は経過日数でなく臨床状態に従う: 全ての評価(入院時、入院 7 日ごと、生存退院の退院日)で同じ状態ペナルティ(炎症・灌流・腎機能)を使い、急性疾患ペナルティは入院日は全量、以後は炎症レベル・酸素化障害・灌流低下の最大値に応じて縮小する(0.5 以上で全量、状態の改善に伴い線形にゼロへ)。前回評価からの上昇は 20 点までに制限する(<code>_adl_thresholds.py</code> のモデル上の選択、指針の出典なし)。退院日のノイズは入院ごとのサブシードから引くため、その入院の乱数列は動かない。死亡では評価せず、スナップショット日より後の評価は除く。</td>
-<td><code>simulator/vitals_pipeline.py</code> (<code>_barthel_expected</code>, <code>_generate_adl_assessment</code>)、<code>daily_loop.py</code> (<code>_assess_adl_at_discharge</code>)、<code>seeding.py</code> (<code>adl_discharge_seed</code>); データ <code>simulator/_adl_thresholds.py</code></td>
+<td>入院中の Barthel Index は経過日数でなく臨床状態に従う: 全ての評価(入院時、入院 7 日ごと、生存退院の退院日)で同じ状態ペナルティ(炎症・灌流・腎機能)を使い、急性疾患ペナルティは入院日は全量、以後は炎症レベル・酸素化障害・灌流低下の最大値に応じて縮小する(0.5 以上で全量、状態の改善に伴い線形にゼロへ)。前回評価からの上昇は 20 点までに制限する(<code>_adl_thresholds.py</code> のモデル上の選択、指針の出典なし)。退院日のノイズは入院の乱数列から引く。死亡では評価せず、スナップショット日より後の評価は除く。</td>
+<td><code>simulator/vitals_pipeline.py</code> (<code>_barthel_expected</code>, <code>_generate_adl_assessment</code>)、<code>daily_loop.py</code> (<code>_assess_adl_at_discharge</code>); データ <code>simulator/_adl_thresholds.py</code></td>
 <td><code>tests/unit/simulator/test_barthel_recovery_3647.py</code></td>
 </tr>
 <tr>
@@ -2927,12 +2927,12 @@
 <td><code>tests/unit/simulator/test_oral_intake_3552.py</code></td>
 </tr>
 <tr>
-<td>意識障害を強める状態変化をもつ合併症 (脳ヘルニア、脳浮腫、肝性脳症など) は、その日のバイタルが合併症の発生前に記録済みであっても、発症時刻 (発症日の正午) 以降の測定に反映する。発症時刻以降の各測定の AVPU を、状態変化を反映した後の状態から導き直す。水準は患者・日・合併症で seed した別 RNG による 1 日一定の 1 値で (入院の乱数列は読まない)、測定を重くする方向にのみ書き換え、軽くはしない。発症前の測定は変えない。既存の乱数列に draw を足さない。</td>
-<td><code>daily_loop.py</code> (<code>_apply_complications</code>)、<code>vitals_pipeline.py</code> (<code>lower_consciousness_from</code>)、<code>seeding.py</code> (<code>complication_avpu_seed</code>)</td>
+<td>意識障害を強める状態変化をもつ合併症 (脳ヘルニア、脳浮腫、肝性脳症など) は、その日のバイタルが合併症の発生前に記録済みであっても、発症時刻 (発症日の正午) 以降の測定に反映する。発症時刻以降の各測定の AVPU を、状態変化を反映した後の状態から導き直す。水準は入院の乱数列から引く 1 日一定の 1 値で、測定を重くする方向にのみ書き換え、軽くはしない。発症前の測定は変えない。</td>
+<td><code>daily_loop.py</code> (<code>_apply_complications</code>)、<code>vitals_pipeline.py</code> (<code>lower_consciousness_from</code>)</td>
 <td><code>tests/unit/simulator/test_complication_consciousness_3540.py</code></td>
 </tr>
 <tr>
-<td>入院時の維持輸液オーダー (支持療法 <code>IV_fluid</code>。ボーラスや用量調整・蘇生輸液は対象外) は、食事が経口食 (軟食・常食) になった日から <code>grace_days</code> 日後の病日の開始時点、経口にならない場合は病日 <code>max_days</code> の開始時点で中止する (status stopped、終了時刻はその病日の開始)。以後は投与せず、その日の I/O 記録に維持輸液の IV 量を入れず、経口摂取量の平均を <code>oral_intake_mean_ml_after_stop</code> 以上とする (補うために飲む) (IV の乱数は引き続き引くので、入院の乱数列は変わらない)。値はモデル上の選択であり、ガイドラインの数値ではない。</td>
+<td>入院時の維持輸液オーダー (支持療法 <code>IV_fluid</code>。ボーラスや用量調整・蘇生輸液は対象外) は、食事が経口食 (軟食・常食) になった日から <code>grace_days</code> 日後の病日の開始時点、経口にならない場合は病日 <code>max_days</code> の開始時点で中止する (status stopped、終了時刻はその病日の開始)。以後は投与せず、その日の I/O 記録に維持輸液の IV 量を入れず、経口摂取量の平均を <code>oral_intake_mean_ml_after_stop</code> 以上とする (補うために飲む) (IV 摂取量は引かない)。値はモデル上の選択であり、ガイドラインの数値ではない。</td>
 <td><code>modules/order/maintenance_iv_fluid.py</code> (<code>stop_maintenance_iv_fluid</code>, <code>maintenance_iv_fluid_stopped</code>)。データ <code>modules/order/reference_data/maintenance_iv_fluid.yaml</code>。<code>daily_loop.py</code> と <code>vitals_pipeline.py::_generate_daily_io</code> で適用</td>
 <td><code>tests/unit/modules/order/test_maintenance_iv_fluid_stop_3409.py</code></td>
 </tr>
@@ -3077,8 +3077,8 @@
 <td><code>tests/unit/modules/metabolic/test_ketoacidosis_basal_first_dose_4402.py</code>, <code>tests/integration/test_dka_basal_before_infusion_stop_4402.py</code></td>
 </tr>
 <tr>
-<td>退院日の定時の投与は退院時刻まで記録する (Issue #4430)。退院は入院日 + 在院日数の暦日 (09:00-16:00) で、この日はループのどの日も記録しないので、ループのあとにその病日を他の日と同じく始め (日の開始時点の昇圧薬の離脱、ケトアシドーシスの切り替え、維持輸液の中止)、まだ続いているオーダーを <code>generate_mar</code> で入院の保留 (高カリウム血症、AKI、乳酸、昇圧薬・強心薬の持続投与。バイタルサインによる保留基準は各投与の前の最新のバイタルサインで判断) とともに記録する。記録に残すのは退院時刻以前に投与または保留した投与 (投与時刻、なければ予定時刻) である。その日のケトアシドーシスの切り替えでの基礎インスリン初回投与 (Issue #4402) とその日付の単回オーダーも同じく記録する。<code>missed_single_doses</code> (Issue #3043) は、それより前の病日にその日の MAR の記録のあとに出た単回オーダーのために残す。死亡で終わる入院は退院日を記録せず、スナップショット時点で入院中の入院はスナップショット以後を何も残さない。職員の抽選は <code>discharge_day_mar_seed</code> から行い、入院の乱数列からは引かない。中等症の細菌性肺炎の強制シナリオ (順調な回復、I10 のある 70 歳女性、シード 42、各国 20 例、死亡を除く) で退院日の退院前の投与がない入院は、米国で修正前 17 例中 17 例、修正後 0 例 (投与 0 件から 68 件)、日本で修正前 18 例中 4 例、修正後 0 例 (14 件から 84 件)。</td>
-<td><code>simulator/daily_loop.py::_discharge_day_doses</code>; <code>simulator/medication_pipeline.py::doses_before_discharge</code>; <code>seeding.py::discharge_day_mar_seed</code></td>
+<td>退院日の定時の投与は退院時刻まで記録する (Issue #4430)。退院は入院日 + 在院日数の暦日 (09:00-16:00) で、この日はループのどの日も記録しないので、ループのあとにその病日を他の日と同じく始め (日の開始時点の昇圧薬の離脱、ケトアシドーシスの切り替え、維持輸液の中止)、まだ続いているオーダーを <code>generate_mar</code> で入院の保留 (高カリウム血症、AKI、乳酸、昇圧薬・強心薬の持続投与。バイタルサインによる保留基準は各投与の前の最新のバイタルサインで判断) とともに記録する。記録に残すのは退院時刻以前に投与または保留した投与 (投与時刻、なければ予定時刻) である。その日のケトアシドーシスの切り替えでの基礎インスリン初回投与 (Issue #4402) とその日付の単回オーダーも同じく記録する。<code>missed_single_doses</code> (Issue #3043) は、それより前の病日にその日の MAR の記録のあとに出た単回オーダーのために残す。死亡で終わる入院は退院日を記録せず、スナップショット時点で入院中の入院はスナップショット以後を何も残さない。職員の抽選は入院の乱数列から引く。中等症の細菌性肺炎の強制シナリオ (順調な回復、I10 のある 70 歳女性、シード 42、各国 20 例、死亡を除く) で退院日の退院前の投与がない入院は、米国で修正前 17 例中 17 例、修正後 0 例 (投与 0 件から 68 件)、日本で修正前 18 例中 4 例、修正後 0 例 (14 件から 84 件)。</td>
+<td><code>simulator/daily_loop.py::_discharge_day_doses</code>; <code>simulator/medication_pipeline.py::doses_before_discharge</code></td>
 <td><code>tests/unit/simulator/test_discharge_day_mar_4430.py</code>, <code>tests/integration/test_discharge_day_doses_4430.py</code></td>
 </tr>
 <tr>
@@ -3132,7 +3132,7 @@
 <td><code>tests/unit/simulator/test_gemnabp_days_4640.py</code></td>
 </tr>
 <tr>
-<td>血液透析のたびの追加投与を添付文書が定める実行中のオーダー (米国のピペラシリン/タゾバクタム 0.75 g「following each hemodialysis session on hemodialysis days」、米国のアズトレオナムは初回用量の 8 分の 1「after each hemodialysis session」で基準用量 2 g の 250 mg) は、入院中の血液透析の終了時刻ごとにその用量を投与として記録する (Issue #4657): 区分が血液透析の行を適用するときにオーダーへ用量を記録し (<code>Order.hemodialysis_supplemental_dose_mg</code>。シミュレーター内部の値で CIF には書かない)、日ごとのループの MAR の段階が、透析の終了時刻に実行中 (オーダー済み、開始済み、投与期間内) でその値をもつオーダーごとに、<code>given</code> の投与を 1 件、オーダーの投与経路で、<code>post_dialysis_mar_seed</code> から引いた職員で加える。入院自身の乱数列は読まない。値をもたないオーダーや透析のない入院は何も記録しない。</td>
+<td>血液透析のたびの追加投与を添付文書が定める実行中のオーダー (米国のピペラシリン/タゾバクタム 0.75 g「following each hemodialysis session on hemodialysis days」、米国のアズトレオナムは初回用量の 8 分の 1「after each hemodialysis session」で基準用量 2 g の 250 mg) は、入院中の血液透析の終了時刻ごとにその用量を投与として記録する (Issue #4657): 区分が血液透析の行を適用するときにオーダーへ用量を記録し (<code>Order.hemodialysis_supplemental_dose_mg</code>。シミュレーター内部の値で CIF には書かない)、日ごとのループの MAR の段階が、透析の終了時刻に実行中 (オーダー済み、開始済み、投与期間内) でその値をもつオーダーごとに、<code>given</code> の投与を 1 件、オーダーの投与経路で、入院の乱数列から引いた職員で加える。値をもたないオーダーや透析のない入院は何も記録しない。</td>
 <td><code>modules/order/post_dialysis_dose.py::post_dialysis_administrations</code>; <code>simulator/inpatient_dialysis.py::post_dialysis_doses</code>; <code>renal/renal_antibiotic_dose.py::_apply_band</code></td>
 <td><code>tests/unit/simulator/test_inpatient_dialysis_4656.py</code>; <code>tests/integration/test_inpatient_dialysis_4656.py</code></td>
 </tr>
