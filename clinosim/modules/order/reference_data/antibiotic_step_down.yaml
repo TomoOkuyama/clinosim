@@ -36,11 +36,73 @@
 #   achieved source control" before the switch. The guideline states no numbers for "afebrile" or
 #   "hemodynamically stable".
 #
+# * IDSA skin and soft tissue infection guideline, Stevens DL et al., Clin Infect Dis 2014;59(2):e10-52
+#   (the guideline PDF at spice.unc.edu, recommendations and figure 1 read: recommendations 14, 15, 18). Figure 1, "Severe infection: ... systemic signs of infection such as temperature
+#   >38 C, tachycardia (heart rate >90 beats per minute), tachypnea (respiratory rate >24 breaths per
+#   minute) or abnormal white blood cell count". Recommendation 18: "Outpatient therapy is
+#   recommended for patients who do not have SIRS, altered mental status, or hemodynamic
+#   instability". Recommendation 15: "The recommended duration of antimicrobial therapy is 5 days,
+#   but treatment should be extended if the infection has not improved within this time period".
+#   The text read states NO intravenous-to-oral switch criterion for cellulitis (the only switch
+#   statement found, recommendation 36, concerns bacteremia: "once the patient is clinically improved,
+#   oral antibiotics are appropriate for patients in whom bacteremia cleared promptly and there is no
+#   evidence of endocarditis or metastatic abscess"); the cellulitis set below is the model's reading of recommendation 18 and figure 1.
+# * Tokyo Guidelines 2018, Gomi H et al., J Hepatobiliary Pancreat Sci 2018;25:3-16 (full text read,
+#   doi 10.1002/jhbp.518), "Conversion to oral antimicrobial agents": "Patients with acute cholangitis
+#   and cholecystitis who can tolerate oral feeding may be treated with oral therapy. Depending on the
+#   susceptibility patterns of the organisms identified, oral antimicrobial agents such as
+#   fluoroquinolones (ciprofloxacin, levofloxacin, or moxifloxacin), amoxicillin/clavulanic acid, or
+#   cephalosporins may also be used." Table 6 lists amoxicillin/clavulanic acid, cephalexin and the
+#   fluoroquinolones as oral agents. Q4 (duration), recommendation 1: "Antimicrobial therapy for
+#   patients with Grade I and II acute cholecystitis is recommended only before and at the time of
+#   surgery." Recommendation 2: Grade III, "4 to 7 days" once the source of infection is controlled.
+#   Pericholecystic abscess or perforation: therapy "should be continued until the patient is
+#   afebrile, with a normalized white count, and without abdominal findings". The guideline gives no
+#   numeric limit for "afebrile".
+# * WSES Jerusalem guidelines for acute appendicitis, 2020 update (World J Emerg Surg 2020, full text read
+#   at pmc.ncbi.nlm.nih.gov/articles/PMC7386163). Adults: recommendation 7.1 "We recommend against
+#   postoperative antibiotics for patients with uncomplicated appendicitis"; recommendation 7.2 "We
+#   recommend against prolonging antibiotics longer than 3-5 days postoperatively" ("discontinuation of
+#   antimicrobial treatment should be based on clinical and laboratory criteria"). The oral-switch
+#   statement 7.3 ("early switch (after 48 h) to oral administration of postoperative antibiotics ...
+#   overall length of therapy shorter than seven days", "Postoperative antibiotics can be administered
+#   orally if the patient is otherwise well enough to be discharged") is a paediatric statement.
+#   No adult criterion for an in-hospital oral switch is stated, so acute appendicitis has NO
+#   step-down here: its oral drug stays on the discharge prescription, which is where the guideline
+#   places the oral switch ("well enough to be discharged").
+# * Surviving Sepsis Campaign international guidelines 2021, (Crit Care Med / Intensive Care Med 2021;
+#   full text read at pmc.ncbi.nlm.nih.gov/articles/PMC8486643, through the recommendations on duration):
+#   recommendation 29, "we suggest daily assessment for de-escalation of antimicrobials over using fixed
+#   durations of therapy"; rationale, "thoughtful de-escalation of antimicrobials based on adequate
+#   clinical improvement is appropriate"; recommendation 30, "we suggest using shorter over longer
+#   duration of antimicrobial therapy"; recommendation 31, "we suggest using procalcitonin AND
+#   clinical evaluation to decide when to discontinue antimicrobials". The text read states NO
+#   intravenous-to-oral switch criterion for sepsis. The Japanese guidance (JAID/JSC infection
+#   treatment guide, the J-SSCG) was not read.
+#
 # Conventions (not stated by a guideline; labelled as the model's choice):
 # * cuti_clinical_improvement: the temperature, heart rate and systolic pressure limits are the
 #   values of Table 10 of the CAP guideline, used for "afebrile" and "hemodynamically stable";
 #   no oxygen saturation criterion; source control and the susceptibility of the organism are
 #   not modelled (the oral drug the protocol names is taken as effective).
+# * sepsis_clinical_stability: a CONVENTION, not a guideline criterion. The Surviving Sepsis Campaign
+#   asks for a daily assessment of de-escalation "based on adequate clinical improvement" but gives no
+#   oral-switch criterion, so the set repeats the CAP clinical-stability values (a patient who is
+#   afebrile, haemodynamically stable, breathing without oxygen, alert and eating). The model's
+#   sepsis protocol already prescribes oral levofloxacin on discharge, and a septic patient who meets
+#   these values at the start of a day is treated as stepped down; source control, cultures and the
+#   susceptibility of the organism are not modelled. A vancomycin added for MRSA risk is not ended
+#   with the step-down (levofloxacin does not cover MRSA).
+# * ssti_no_systemic_signs: the IDSA figure 1 limits of "systemic signs of infection" (temperature at
+#   most 38 C, heart rate at most 90, respiratory rate at most 24) with the systolic limit of Table 10
+#   of the CAP guideline for "hemodynamic instability" and no reduced level of consciousness: the
+#   guideline uses them to choose outpatient (oral) over inpatient therapy, and the model applies the
+#   same state as the point to move from cefazolin to cephalexin. The white cell count is not judged.
+# * biliary_oral_tolerance: oral intake is the Tokyo Guidelines 2018 condition; "afebrile" and the
+#   haemodynamic limits are the Table 10 values of the CAP guideline (the guideline gives no number).
+#   The white cell count and abdominal findings the guideline names for abscess or perforation are not
+#   judged. The model does not grade cholecystitis, so a patient of Grade I or II (antibiotic only
+#   around surgery) is not told apart: the IV course of the protocol is stepped down the same way.
 # * `observation_hours: 24`: every reading of the 24 hours before the day's start must meet the
 #   criteria (the guidelines give no look-back window). `min_hospital_day: 1`: a decision needs
 #   the readings of a full day, so none on the admission day.
@@ -69,6 +131,25 @@ criteria:
     room_air: true
     alert_required: true
   cuti_clinical_improvement:
+    temperature_max_celsius: 37.8
+    heart_rate_max: 100
+    systolic_bp_min: 90
+    alert_required: true
+  sepsis_clinical_stability:
+    temperature_max_celsius: 37.8
+    heart_rate_max: 100
+    respiratory_rate_max: 24
+    systolic_bp_min: 90
+    spo2_min: 90.0
+    room_air: true
+    alert_required: true
+  ssti_no_systemic_signs:
+    temperature_max_celsius: 38.0
+    heart_rate_max: 90
+    respiratory_rate_max: 24
+    systolic_bp_min: 90
+    alert_required: true
+  biliary_oral_tolerance:
     temperature_max_celsius: 37.8
     heart_rate_max: 100
     systolic_bp_min: 90

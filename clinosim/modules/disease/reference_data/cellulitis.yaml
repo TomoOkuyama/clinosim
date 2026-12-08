@@ -167,6 +167,10 @@ drugs:
           eGFR_30_60: "1g IV q12h"
           eGFR_below_30: "1g IV q24h"
         pregnancy_safe: true
+        # Issue #4112: stepped down in hospital to cephalexin when the patient has no systemic signs of infection (IDSA
+        # 2014 SSTI guideline, figure 1 and recommendation 18, read as the model's switch criterion; antibiotic_step_down.yaml).
+        step_down: cephalexin
+        step_down_criteria: ssti_no_systemic_signs
     us:
       - drug_id: cefazolin
         dose: "2g IV q8h"
@@ -175,6 +179,10 @@ drugs:
           eGFR_30_60: "1g IV q8h"
           eGFR_below_30: "1g IV q12h"
         pregnancy_safe: true
+        # Issue #4112: stepped down in hospital to cephalexin when the patient has no systemic signs of infection (IDSA
+        # 2014 SSTI guideline, figure 1 and recommendation 18, read as the model's switch criterion; antibiotic_step_down.yaml).
+        step_down: cephalexin
+        step_down_criteria: ssti_no_systemic_signs
 
   alternative_penicillin_allergy:
     _indication_tag: antimicrobial_penicillin_class

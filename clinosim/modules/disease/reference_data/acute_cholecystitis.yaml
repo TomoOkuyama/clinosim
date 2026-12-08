@@ -190,6 +190,10 @@ drugs:
         renal_adjustment:
           eGFR_below_30: "0.5g IV q12h"
         pregnancy_safe: true
+        # Issue #4112: stepped down in hospital when the patient tolerates oral feeding and is afebrile and stable (Tokyo
+        # Guidelines 2018 antimicrobial therapy, 'Conversion to oral antimicrobial agents'; antibiotic_step_down.yaml).
+        step_down: cefditoren_pivoxil
+        step_down_criteria: biliary_oral_tolerance
       - drug_id: acetaminophen
         dose: "1000mg IV q6h"
         route: IV
@@ -205,11 +209,17 @@ drugs:
         dose: "2g IV daily"
         route: IV
         pregnancy_safe: true
+        # Issue #4112: stepped down in hospital when the patient tolerates oral feeding and is afebrile and stable (Tokyo
+        # Guidelines 2018 antimicrobial therapy, 'Conversion to oral antimicrobial agents'; antibiotic_step_down.yaml).
+        step_down: amoxicillin_clavulanate
+        step_down_criteria: biliary_oral_tolerance
       - drug_id: metronidazole
         dose: "500mg IV q8h"
         route: IV
         note: "Added for anaerobic coverage"
         pregnancy_safe: false
+        # Ends with the ceftriaxone's step-down (amoxicillin-clavulanate covers anaerobes).
+        stop_with_step_down: true
       - drug_id: ketorolac
         dose: "30mg IV q6h"
         route: IV
