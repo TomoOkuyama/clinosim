@@ -123,5 +123,8 @@ def test_planned_report_counts_the_always_false_entries() -> None:
     """The checkpoint metric "always-False condition entries" of the complication risk factors."""
     report = planned_risk_factor_report()
     assert set(report) <= vocab.CONTEXT_CONDITIONS
-    assert (len(report), sum(report.values())) == (113, 145)  # 13 names (15 entries) are read from the stay since #4555
+    assert (len(report), sum(report.values())) == (
+        112,
+        144,
+    )  # 13 names (15 entries) are read from the stay since #4555, prior_icu_for_asthma from the record since #4676
     assert report["sepsis"] >= 1

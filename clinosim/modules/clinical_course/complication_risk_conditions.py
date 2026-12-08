@@ -20,7 +20,10 @@ in this order:
    ``smoking_current``, ``multiple_comorbidities``, ...);
 5. the names of ``reference_data/stay_risk_factors.yaml`` (:mod:`stay_risk_conditions`): the stay's laboratory
    results and medications decide them (kinds ``stay_lab`` and ``stay_medication``, Issue #4555);
-6. :data:`CONTEXT_CONDITIONS`, registered as ``planned``: names that need stay
+6. the history names of ``reference_data/archetype_history_conditions.yaml`` and the comparison on the number of
+   earlier stays (:mod:`modifier_conditions`, Issue #4676): the problem list and the person's earlier stays, read
+   the way the severity and archetype modifiers read them;
+7. :data:`CONTEXT_CONDITIONS`, registered as ``planned``: names that need stay
    or scenario context the complication evaluator does not have yet (drug
    exposure, devices, procedures, imaging findings, disease sub-types). They
    evaluate False and are listed by ``engine.planned_risk_factor_report``.
@@ -39,7 +42,15 @@ from typing import Any, NamedTuple
 
 from clinosim.codes.drugs import drug_classes, medication_matches
 from clinosim.codes.valuesets import has_condition, patient_condition_names
-from clinosim.modules.clinical_course.modifier_conditions import PERSON_CONDITIONS, evaluate_person_condition
+from clinosim.modules.clinical_course.modifier_conditions import (
+    ARCHETYPE_HISTORY_NAMES,
+    HISTORY,
+    PERSON_CONDITIONS,
+    STAY_COUNT,
+    evaluate_person_condition,
+    person_count_comparison,
+    person_history_condition,
+)
 from clinosim.modules.clinical_course.predicates import (
     PLANNED,
     Comparison,
@@ -205,7 +216,6 @@ CONTEXT_CONDITIONS: frozenset[str] = frozenset(
         "recurrent_dvt",
         "recurrent_pe",
         "social_isolation",
-        "prior_icu_for_asthma",
         "pregnancy",
     }
 )
@@ -446,6 +456,11 @@ def _state_alias(name: str) -> RiskEvaluate:
     return lambda f: compare(op, float(getattr(f.state, var)), value)
 
 
+def _stay_count_of_patient(name: str) -> RiskEvaluate | None:
+    holds = person_count_comparison(name)
+    return None if holds is None else lambda f: holds(f.patient)
+
+
 def build_risk_factor_registry(state_vars: frozenset[str]) -> PredicateRegistry[RiskFactorFacts]:
     """The risk-factor vocabulary in resolution order; ``state_vars`` are the
     physiology state variables the comparison form may name (the physiology
@@ -479,6 +494,12 @@ def build_risk_factor_registry(state_vars: frozenset[str]) -> PredicateRegistry[
     )
     registry.add_names(
         "person", PERSON_CONDITIONS, lambda n: lambda f: evaluate_person_condition(n, _person_view(f.patient))
+    )
+    registry.add_names(HISTORY, ARCHETYPE_HISTORY_NAMES, lambda n: lambda f: person_history_condition(n)(f.patient))
+    registry.add_family(
+        "<earlier-stay count> <op> <number>",
+        STAY_COUNT,
+        _stay_count_of_patient,
     )
     registry.add_names(PLANNED, CONTEXT_CONDITIONS, lambda _n: lambda _f: False)
     return registry

@@ -225,8 +225,14 @@ def test_every_name_and_disease_evaluates_as_recorded() -> None:
 def test_the_grid_exercises_every_evaluable_name() -> None:
     """A name accepted and evaluated must be True somewhere on the grid, or its comparison is vacuous."""
     recorded = json.loads(SIGNATURES.read_text(encoding="utf-8"))
+    # the history names read the person's earlier stays, which the grid persons have none of: they are exercised
+    # by test_history_names_all_vocabularies_4676
     sev_never = sorted(
-        n for n, s in recorded["severity_modifiers"].items() if n in severity.EVALUABLE_CONDITIONS and s["true"] == 0
+        n
+        for n, s in recorded["severity_modifiers"].items()
+        if n in severity.EVALUABLE_CONDITIONS
+        and n not in modifier_conditions.ARCHETYPE_HISTORY_NAMES
+        and s["true"] == 0
     )
     assert sev_never == [], sev_never
     arch_true = {n for n, s in recorded["archetype_modifiers"].items() if s["true"] > 0}

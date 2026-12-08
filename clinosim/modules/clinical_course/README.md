@@ -310,13 +310,19 @@ When the kind's actions carry over to the discharge prescription (a drug continu
   ([`modifier_conditions.py`](modifier_conditions.py), Issue #4489): the
   condition names of `severity.modifiers` and `archetype_modifiers` are the
   registries `SEVERITY_MODIFIER_PREDICATES` (the patient-level names, the
-  patient value sets, and `RESERVED_INTRINSIC_CONDITIONS` as `planned`) and
+  patient value sets, the history names and the earlier-stay count of
+  `archetype_history_conditions.yaml` (Issue #4676), and
+  `RESERVED_INTRINSIC_CONDITIONS` as `planned`) and
   `ARCHETYPE_MODIFIER_PREDICATES` (the comparison on `age`,
   `immune_reactivity`, `treatment_sensitivity`, and the number of earlier
   stays `prior_dka_episodes`; the patient-level names; `anticoagulant_use`;
   the history names of `archetype_history_conditions.yaml`; no `planned` name).
   `clinosim.modules.disease.severity` evaluates its modifiers through this
-  module; the risk-factor registry reuses `PERSON_CONDITIONS`.
+  module; the risk-factor registry reuses `PERSON_CONDITIONS` and registers the
+  same history names (Issue #4676), so a name means one thing in all three. The
+  draws the history changes are centred on its measured share
+  (`severity_modifier_expectation.yaml`, `risk_factor_expectation.yaml`,
+  `archetype_modifier_prevalence.yaml`).
 - **Condition names evaluated by other modules**
   ([`predicates.py`](predicates.py), Issue #4490): `NAMED_CONDITIONS` lists
   the device placement criteria (`devices.yaml`, evaluated by `device`) and

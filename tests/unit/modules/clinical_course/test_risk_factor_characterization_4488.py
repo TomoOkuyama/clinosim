@@ -194,10 +194,17 @@ def signatures() -> dict[str, dict[str, Any]]:
 _REJECTED_SINCE_4490 = frozenset({"age_over_x", "age_under_", "immobility_days >= 3"})
 
 
+# Names the record decides from the person's history (Issue #4676: planned when recorded); the grid
+# patients have no earlier stay, so they are False on every grid point and supported since.
+_HISTORY_SINCE_4676 = frozenset({"prior_icu_for_asthma"})
+
+
 def test_every_name_evaluates_as_recorded_on_the_grid() -> None:
     recorded = json.loads(SIGNATURES.read_text(encoding="utf-8"))
     for name in _REJECTED_SINCE_4490:
         recorded[name] = {**recorded[name], "supported": False}
+    for name in _HISTORY_SINCE_4676:
+        recorded[name] = {**recorded[name], "supported": True}
     current = signatures()
     assert set(current) >= set(recorded), sorted(set(recorded) - set(current))
     changed = {name: (recorded[name], current[name]) for name in recorded if recorded[name] != current[name]}
@@ -212,6 +219,7 @@ def test_the_grid_exercises_every_supported_name() -> None:
     never_true = sorted(n for n, sig in recorded.items() if sig["supported"] and sig["true"] == 0)
     assert never_true == sorted(_REJECTED_SINCE_4490), never_true
     assert all(RISK_FACTOR_PREDICATES.resolve(n) is None for n in never_true)
+    assert all(RISK_FACTOR_PREDICATES.resolve(n).kind == "history" for n in _HISTORY_SINCE_4676)
 
 
 if __name__ == "__main__" and "--write" in sys.argv:

@@ -290,12 +290,16 @@ from clinosim.modules.clinical_course.complication_monitoring import (  # Issue 
   ([`modifier_conditions.py`](modifier_conditions.py)、Issue #4489):
   `severity.modifiers` と `archetype_modifiers` の条件名はレジストリ
   `SEVERITY_MODIFIER_PREDICATES` (患者レベルの名前、患者 value set、
+  `archetype_history_conditions.yaml` の履歴の名前と過去の入院数の比較式 (Issue #4676)、
   `planned` としての `RESERVED_INTRINSIC_CONDITIONS`) と
   `ARCHETYPE_MODIFIER_PREDICATES` (`age`・`immune_reactivity`・
   `treatment_sensitivity` の比較式、過去の入院数 `prior_dka_episodes`、患者レベルの名前、
   `anticoagulant_use`、`archetype_history_conditions.yaml` の履歴の名前。`planned` の名前は無い) のエントリ。
   `clinosim.modules.disease.severity` は modifier をこのモジュールで評価し、
-  risk factor のレジストリは `PERSON_CONDITIONS` を再利用する。
+  risk factor のレジストリは `PERSON_CONDITIONS` を再利用し、同じ履歴の名前を
+  登録する (Issue #4676) ので、一つの名前は三つの語彙で同じ意味を持つ。履歴が変える抽選は
+  測定した割合で中心化する (`severity_modifier_expectation.yaml`、
+  `risk_factor_expectation.yaml`、`archetype_modifier_prevalence.yaml`)。
 - **他モジュールが評価する条件名**
   ([`predicates.py`](predicates.py)、Issue #4490): `NAMED_CONDITIONS` は
   デバイスの留置条件 (`devices.yaml`、`device` が評価) と ROS の

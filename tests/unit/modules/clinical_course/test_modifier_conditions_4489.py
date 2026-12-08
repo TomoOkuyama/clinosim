@@ -23,11 +23,15 @@ def test_severity_vocabulary_kinds() -> None:
     reg = mc.SEVERITY_MODIFIER_PREDICATES
     assert reg.names_of_kind(PLANNED) == mc.RESERVED_INTRINSIC_CONDITIONS
     assert mc.PERSON_CONDITIONS.isdisjoint(mc.RESERVED_INTRINSIC_CONDITIONS)
-    assert reg.exact_names() == mc.PERSON_CONDITIONS | mc.RESERVED_INTRINSIC_CONDITIONS
+    assert reg.exact_names() == mc.PERSON_CONDITIONS | mc.RESERVED_INTRINSIC_CONDITIONS | mc.ARCHETYPE_HISTORY_NAMES
+    assert (
+        reg.names_of_kind("history") == mc.ARCHETYPE_HISTORY_NAMES
+    )  # evaluated, like the archetype vocabulary (#4676)
+    assert mc.ARCHETYPE_HISTORY_NAMES.isdisjoint(mc.PERSON_CONDITIONS | mc.RESERVED_INTRINSIC_CONDITIONS)
     assert mc.PATIENT_CONDITIONS <= mc.PERSON_CONDITIONS
     assert reg.resolve("age_over_70") is None  # only the four listed thresholds, unlike the risk factors
     # the names kept in disease.severity are derived from the registry
-    assert severity.EVALUABLE_CONDITIONS == mc.PERSON_CONDITIONS
+    assert severity.EVALUABLE_CONDITIONS == mc.PERSON_CONDITIONS | mc.ARCHETYPE_HISTORY_NAMES
     assert severity.RESERVED_INTRINSIC_CONDITIONS == mc.RESERVED_INTRINSIC_CONDITIONS
     assert severity.KNOWN_MODIFIER_CONDITIONS == reg.exact_names()
 

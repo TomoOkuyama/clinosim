@@ -72,7 +72,6 @@ RESERVED_INTRINSIC_CONDITIONS: frozenset[str] = frozenset(
         "acalculous",
         "gcs_below_8",
         "APACHE_II_above_8",
-        "FEV1_below_30",
         "hypercapnia_baseline",
         "first_presentation_T1DM",
         "delayed_presentation",
@@ -93,8 +92,6 @@ RESERVED_INTRINSIC_CONDITIONS: frozenset[str] = frozenset(
         "pregnancy",
         "medication_noncompliance",
         "poor_functional_status",
-        "prior_icu_admission",
-        "prior_icu_for_asthma",
     }
 )
 """Disease sub-type / scenario conditions not derivable from the person record:
@@ -142,7 +139,8 @@ class StayHistorySpec(BaseModel):
 
 
 class HistoryConditionSpec(StayHistorySpec):
-    """One history name: a chronic-condition source, an earlier-stay source, or both (all must hold)."""
+    """One alternative of a history name: a chronic-condition source, an earlier-stay source, or both (all must
+    hold). A name given as a list holds when any alternative holds."""
 
     chronic_icd_prefixes: list[str] = []
     chronic_stage: ChronicStageSpec | None = None
@@ -152,7 +150,7 @@ class ArchetypeHistoryConditions(BaseModel):
     """Schema of ``reference_data/archetype_history_conditions.yaml``."""
 
     model_config = ConfigDict(extra="forbid")
-    names: dict[str, HistoryConditionSpec]
+    names: dict[str, HistoryConditionSpec | list[HistoryConditionSpec]]
     counts: dict[str, StayHistorySpec]
 
 
@@ -179,6 +177,103 @@ ARCHETYPE_STAY_KINDS: frozenset[str] = frozenset({"home_medication", "history", 
 medication, a history name and a comparison on the number of earlier stays. Their expected share per disease is in
 ``reference_data/archetype_modifier_prevalence.yaml``, keyed by the condition text, and the archetype selection
 centres their effect on it, so the archetype mix of the disease is the authored one."""
+
+
+def _earlier_stays(patient: Any, admitted_on: date | None, *, dated: bool) -> list[Any]:
+    """The person's earlier stays on ``visit_ledger.hospitalizations``. ``dated``: those discharged on or before
+    ``admitted_on`` (none when the day is not given); otherwise every stay the ledger holds, which is what a
+    vocabulary read at a moment when no stay is in progress needs (the severity draw of an onset, a complication
+    draw of the stay in progress: the stay is added when it ends)."""
+    ledger = getattr(patient, "visit_ledger", None)
+    stays = getattr(ledger, "hospitalizations", None) or []
+    if not dated:
+        return list(stays)
+    if admitted_on is None:
+        return []
+    return [h for h in stays if h.discharge_date <= admitted_on]
+
+
+def _stay_matches(stay: Any, spec: StayHistorySpec) -> bool:
+    if spec.stay_disease_ids and stay.disease_id not in spec.stay_disease_ids:
+        return False
+    if spec.stay_discharge_icd_prefixes and not any(
+        str(code).startswith(tuple(spec.stay_discharge_icd_prefixes)) for code in stay.discharge_diagnoses
+    ):
+        return False
+    return not spec.stay_icu or bool(stay.icu_transferred)
+
+
+def _has_stay_source(spec: StayHistorySpec) -> bool:
+    return bool(spec.stay_disease_ids or spec.stay_discharge_icd_prefixes or spec.stay_icu)
+
+
+def _chronic_stage_of(patient: Any, icd_prefix: str) -> str:
+    """The stage text of the chronic condition ``icd_prefix``: ``ChronicCondition.stage`` of an encounter profile,
+    else (a person record, whose problem list is code strings) the latest stage the longitudinal history holds."""
+    for c in getattr(patient, "chronic_conditions", None) or []:
+        stage = getattr(c, "stage", "")
+        if stage and str(getattr(c, "code", "") or "").startswith(icd_prefix):
+            return str(stage)
+    for snap in reversed(getattr(patient, "longitudinal_history", None) or []):
+        stage = snap.chronic_stages.get(icd_prefix)
+        if stage:
+            return str(stage)
+    return ""
+
+
+def _alternative_holds(spec: HistoryConditionSpec, patient: Any, stays: list[Any]) -> bool:
+    chronic = getattr(patient, "chronic_conditions", None) or []
+    if spec.chronic_icd_prefixes and not has_icd_prefix(chronic, tuple(spec.chronic_icd_prefixes)):
+        return False
+    stage = spec.chronic_stage
+    if stage is not None and (
+        not has_icd_prefix(chronic, stage.icd_prefix) or _chronic_stage_of(patient, stage.icd_prefix) != stage.stage
+    ):
+        return False
+    return not _has_stay_source(spec) or any(_stay_matches(h, spec) for h in stays)
+
+
+def _specs(name: str) -> list[HistoryConditionSpec]:
+    spec = _history_conditions().names[name]
+    return spec if isinstance(spec, list) else [spec]
+
+
+def _history_holds(name: str, patient: Any, stays: list[Any]) -> bool:
+    return any(_alternative_holds(spec, patient, stays) for spec in _specs(name))
+
+
+def _history_condition(name: str) -> Callable[[ArchetypeFacts], bool]:
+    return lambda f: _history_holds(name, f.patient, _earlier_stays(f.patient, f.admitted_on, dated=True))
+
+
+def person_history_condition(name: str) -> Callable[[Any], bool]:
+    """The history name read from a patient or person record when no stay is in progress (the severity-modifier
+    and complication risk-factor vocabularies, Issue #4676)."""
+    return lambda patient: _history_holds(name, patient, _earlier_stays(patient, None, dated=False))
+
+
+HISTORY = "history"
+"""Kind of a name read from the problem list or the person's earlier stays (Issues #4641, #4676)."""
+
+STAY_COUNT = "stay_count"
+"""Kind of a comparison on the number of the person's earlier stays of a disease (Issues #4641, #4676)."""
+
+HISTORY_KINDS: frozenset[str] = frozenset({HISTORY, STAY_COUNT})
+"""The kinds of condition that read the person's history: the draws they change are centred on the measured share
+(archetype selection, severity draw, complication draw)."""
+
+
+def _count_stays(var: str, patient: Any, admitted_on: date | None, *, dated: bool) -> float:
+    spec = _history_conditions().counts[var]
+    return float(sum(_stay_matches(h, spec) for h in _earlier_stays(patient, admitted_on, dated=dated)))
+
+
+def person_count_comparison(name: str) -> Callable[[Any], bool] | None:
+    c = parse_comparison(name, allowed_vars=ARCHETYPE_COMPARISON_VARS, allowed_ops=ARCHETYPE_COMPARISON_OPS)
+    if c is None or c.var not in ARCHETYPE_COUNT_VARS:
+        return None
+    var, op, value = c
+    return lambda patient: compare(op, _count_stays(var, patient, None, dated=False), value)
 
 
 PersonEvaluate = Callable[[Any], bool]
@@ -210,6 +305,8 @@ def build_severity_modifier_registry() -> PredicateRegistry[Any]:
         lambda _n: lambda person: len(getattr(person, "chronic_conditions", []) or []) >= 3,
     )
     registry.add_names("patient_condition", PATIENT_CONDITIONS, lambda n: lambda person: has_condition(person, n))
+    registry.add_names(HISTORY, ARCHETYPE_HISTORY_NAMES, person_history_condition)
+    registry.add_family("<earlier-stay count> <op> <number>", STAY_COUNT, person_count_comparison)
     registry.add_names(PLANNED, RESERVED_INTRINSIC_CONDITIONS, lambda _n: lambda _person: False)
     return registry
 
@@ -218,9 +315,12 @@ SEVERITY_MODIFIER_PREDICATES: PredicateRegistry[Any] = build_severity_modifier_r
 """Every severity-modifier name, in resolution order (Issue #4489)."""
 
 PERSON_CONDITIONS: frozenset[str] = frozenset(
-    name for name in SEVERITY_MODIFIER_PREDICATES.exact_names() if name not in RESERVED_INTRINSIC_CONDITIONS
+    name
+    for name in SEVERITY_MODIFIER_PREDICATES.exact_names()
+    if name not in RESERVED_INTRINSIC_CONDITIONS and name not in ARCHETYPE_HISTORY_NAMES
 )
-"""The patient-level names that evaluate on a person record (the non-planned severity-modifier names)."""
+"""The patient-level names that evaluate on a person record (the non-planned severity-modifier names, less the
+history names, which the archetype and risk-factor vocabularies read with their own facts)."""
 
 
 def evaluate_person_condition(condition: str, person: object) -> bool:
@@ -242,50 +342,10 @@ def _archetype_comparison(
     return resolve
 
 
-def _earlier_stays(f: ArchetypeFacts) -> list[Any]:
-    """The person's stays discharged on or before the day of the admission (none when the day is not given)."""
-    if f.admitted_on is None:
-        return []
-    ledger = getattr(f.patient, "visit_ledger", None)
-    return [h for h in getattr(ledger, "hospitalizations", None) or [] if h.discharge_date <= f.admitted_on]
-
-
-def _stay_matches(stay: Any, spec: StayHistorySpec) -> bool:
-    if spec.stay_disease_ids and stay.disease_id not in spec.stay_disease_ids:
-        return False
-    if spec.stay_discharge_icd_prefixes and not any(
-        str(code).startswith(tuple(spec.stay_discharge_icd_prefixes)) for code in stay.discharge_diagnoses
-    ):
-        return False
-    return not spec.stay_icu or bool(stay.icu_transferred)
-
-
-def _has_stay_source(spec: StayHistorySpec) -> bool:
-    return bool(spec.stay_disease_ids or spec.stay_discharge_icd_prefixes or spec.stay_icu)
-
-
-def _history_condition(name: str) -> Callable[[ArchetypeFacts], bool]:
-    spec = _history_conditions().names[name]
-
-    def holds(f: ArchetypeFacts) -> bool:
-        chronic = getattr(f.patient, "chronic_conditions", None) or []
-        if spec.chronic_icd_prefixes and not has_icd_prefix(chronic, tuple(spec.chronic_icd_prefixes)):
-            return False
-        stage = spec.chronic_stage
-        if stage is not None and not any(
-            str(getattr(c, "code", "") or "").startswith(stage.icd_prefix) and getattr(c, "stage", "") == stage.stage
-            for c in chronic
-        ):
-            return False
-        return not _has_stay_source(spec) or any(_stay_matches(h, spec) for h in _earlier_stays(f))
-
-    return holds
-
-
 def _count_comparison(name: str) -> Callable[[ArchetypeFacts], bool] | None:
     return _archetype_comparison(
         ARCHETYPE_COUNT_VARS,
-        lambda f, var: float(sum(_stay_matches(h, _history_conditions().counts[var]) for h in _earlier_stays(f))),
+        lambda f, var: _count_stays(var, f.patient, f.admitted_on, dated=True),
     )(name)
 
 
@@ -317,6 +377,28 @@ def archetype_modifier_prevalence(disease_id: str) -> dict[str, float]:
     return dict(_prevalence().prevalence.get(disease_id, {}))
 
 
+class SeverityModifierExpectation(BaseModel):
+    """Schema of ``reference_data/severity_modifier_expectation.yaml``: disease -> severity category -> factor."""
+
+    model_config = ConfigDict(extra="forbid")
+    expected_multiplier: dict[str, dict[str, float]]
+
+
+@functools.cache
+def _severity_expectation() -> SeverityModifierExpectation:
+    return SeverityModifierExpectation.model_validate(
+        load_data_yaml(Path(__file__).resolve().parent / "reference_data" / "severity_modifier_expectation.yaml")
+    )
+
+
+def expected_severity_multiplier(disease_id: str) -> dict[str, float]:
+    """Per severity category, the mean over the draws of ``disease_id`` of the product of the category multipliers
+    of the history-kind modifiers (:data:`HISTORY_KINDS`) that hold (an empty dict when the disease has none); the
+    severity draw divides the weight of the category by it, so a history does not move the severity mix of the
+    disease (Issue #4676)."""
+    return dict(_severity_expectation().expected_multiplier.get(disease_id, {}))
+
+
 def build_archetype_modifier_registry() -> PredicateRegistry[ArchetypeFacts]:
     """The archetype-modifier vocabulary in resolution order (facts: :class:`ArchetypeFacts`)."""
     registry: PredicateRegistry[ArchetypeFacts] = PredicateRegistry("archetype modifiers")
@@ -330,10 +412,10 @@ def build_archetype_modifier_registry() -> PredicateRegistry[ArchetypeFacts]:
         "profile_threshold",
         _archetype_comparison(ARCHETYPE_PROFILE_VARS, lambda f, var: float(getattr(f.profile, var, 0.0))),
     )
-    registry.add_family("<earlier-stay count> <op> <number>", "stay_count", _count_comparison)
+    registry.add_family("<earlier-stay count> <op> <number>", STAY_COUNT, _count_comparison)
     registry.add_names("person", PERSON_CONDITIONS, lambda n: lambda f: evaluate_person_condition(n, f.patient))
     registry.add_names("home_medication", ["anticoagulant_use"], lambda _n: _home_anticoagulant)
-    registry.add_names("history", ARCHETYPE_HISTORY_NAMES, _history_condition)
+    registry.add_names(HISTORY, ARCHETYPE_HISTORY_NAMES, _history_condition)
     return registry
 
 

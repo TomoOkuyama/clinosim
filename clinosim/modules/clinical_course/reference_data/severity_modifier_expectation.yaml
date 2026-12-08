@@ -1,0 +1,29 @@
+# severity_modifier_expectation.yaml — the expected multiplier of the history-kind severity modifiers (Issue #4676).
+#
+# A `severity.modifiers[].condition` that names a history (`FEV1_below_30`, `prior_icu_admission`,
+# `prior_icu_for_asthma`; kinds `history` and `stay_count` of `modifier_conditions`) multiplies the weight of a
+# severity category for the person for whom it holds. The authored `severity.distribution` is the mix of the cohort,
+# written when these conditions evaluated False. To keep that mix, the severity draw divides the weight of each
+# category by the factor below: the mean, over the severity draws of the disease, of the product of the category
+# multipliers of the history-kind modifiers that hold.
+#
+# Measured on the severity draws of US and JP populations (population 1000 with seeds 42, 7 and 123 and population
+# 5000 with seed 7, 2023-01-01 to 2025-01-01; 229 draws of copd_exacerbation, 114 of asthma_exacerbation); a row needs
+# at least 30 draws and a factor other than 1. asthma_exacerbation (`prior_icu_for_asthma`, severe x3.0, mild x0.3):
+# the record held such a stay for one or two of the draws, so the factors are near 1 and coarse. copd_exacerbation: `FEV1_below_30` (severe x2.5, mild x0.3) and
+# `prior_icu_admission` (severe x2.0).
+#
+# Measured, not authored: `scripts/measure_risk_factor_expectation.py` counts the product over the draws of a
+# population run. A disease or category absent here has factor 1.
+metadata:
+  kind: reference
+  name: severity_modifier_expectation
+  source: clinosim
+
+expected_multiplier:
+  asthma_exacerbation:
+    mild: 0.9939
+    severe: 1.0175
+  copd_exacerbation:
+    mild: 0.9419
+    severe: 1.2424
