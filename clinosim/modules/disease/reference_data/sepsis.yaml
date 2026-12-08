@@ -225,6 +225,10 @@ drugs:
           eGFR_below_30: "0.5g IV q12h"
         pregnancy_safe: true
         note: "Empiric broad-spectrum for unknown source"
+        # Issue #4112: stepped down in hospital when the patient meets the clinical-stability set (a labelled convention:
+        # the Surviving Sepsis Campaign 2021 states no oral-switch criterion; antibiotic_step_down.yaml).
+        step_down: levofloxacin
+        step_down_criteria: sepsis_clinical_stability
       - drug_id: vancomycin
         dose: "15-20mg/kg IV q12h"
         route: IV
@@ -243,6 +247,10 @@ drugs:
           eGFR_below_30: "2.25g IV q6h"
         pregnancy_safe: true
         note: "Broad-spectrum empiric; or Meropenem if ESBL risk"
+        # Issue #4112: stepped down in hospital when the patient meets the clinical-stability set (a labelled convention:
+        # the Surviving Sepsis Campaign 2021 states no oral-switch criterion; antibiotic_step_down.yaml).
+        step_down: levofloxacin
+        step_down_criteria: sepsis_clinical_stability
       - drug_id: vancomycin
         dose: "15-20mg/kg IV q8-12h"
         route: IV
