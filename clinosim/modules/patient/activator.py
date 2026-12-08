@@ -405,8 +405,25 @@ def _stage_at_year(person: PersonRecord, code_base: str, as_of_year: int | None)
 def chronic_stage_at_year(person: Any, code_base: str, as_of_year: int | None) -> str:
     """Public entry of :func:`_stage_at_year` for callers outside the patient
     module (Issue #4669): the stage a record of ``as_of_year`` states for the
-    staged problem ``code_base``."""
+    staged problem ``code_base``. A diabetes problem states its HbA1c latent
+    (Issue #4686), the other codes their ladder stage."""
+    if concept_group("diabetes").contains(code_base):
+        return _diabetes_stage_at_year(person, as_of_year)
     return _stage_at_year(person, code_base, as_of_year)
+
+
+def draw_chronic_stage(code: str, severity: str, rng: np.random.Generator) -> str:
+    """Public entry of :func:`_generate_stage` for callers outside the patient
+    module (Issue #4686): the stage the activation draws for ``code``."""
+    return _generate_stage(code, severity, rng)
+
+
+def _diabetes_stage_at_year(person: Any, as_of_year: int | None) -> str:
+    """``"HbA1c x.x%"`` of the person's snapshot for ``as_of_year``
+    (``_snapshot_for_year``); ``""`` when the person has no HbA1c latent there."""
+    history = person.longitudinal_history or []
+    hba1c_val = _snapshot_for_year(history, as_of_year).continuous.get("hba1c") if history else None
+    return f"HbA1c {hba1c_val:.1f}%" if hba1c_val is not None else ""
 
 
 def _chronic_onset_year(person: PersonRecord, code: str, years_back: int) -> tuple[int, int]:
@@ -477,12 +494,8 @@ def _derive_chronic_conditions(
             # (``_snapshot_for_year``).
             # The retired gc_draw / _glycemic_control_at_year /
             # hba1c_from_glycemic_control chain is gone.
-            hba1c_val: float | None = None
-            if person.longitudinal_history:
-                snap = _snapshot_for_year(person.longitudinal_history, as_of_year)
-                hba1c_val = snap.continuous.get("hba1c")
             glycemic_control = None  # retained field preserved for downstream readers
-            stage = f"HbA1c {hba1c_val:.1f}%" if hba1c_val is not None else ""
+            stage = _diabetes_stage_at_year(person, as_of_year)
         else:
             glycemic_control = None
             # Phase 2 longitudinal (Issue #1696): when the longitudinal
