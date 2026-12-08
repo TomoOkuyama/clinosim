@@ -234,6 +234,7 @@ from clinosim.modules.order.entry_dose import resolve_entry_dose  # (spec, home_
 from clinosim.modules.order.step_down import step_down_entry  # (drugs, country, drug_id) -> `first_line` の項目の `step_down` が指定する `discharge_oral` の項目、無ければ None
 from clinosim.modules.order.step_down import link_step_down  # (course_orders, oral_orders, admission_time) -> None。投与期間は最終日の翌日の経口薬の最初の定時投与まで続き、経口のオーダーはそのときに開始してそれを置き換える
 from clinosim.modules.order.step_down import step_down_days_left  # (orders, administrations) -> {drug_id: 日数}。経口への切り替えの各投与期間の退院時の残り日数
+from clinosim.modules.order.antibiotic_step_down import criteria_met, step_down_courses, step_down_orders, end_iv_course  # (criteria_key, vitals, day_start, *, oral_intake) -> bool。`step_down_criteria` を持つ `first_line` の項目の、基準による注射から経口への抗菌薬の切り替え。各病院日の開始時に判定する (Issue #4112)
 from clinosim.modules.order.step_down import continue_parenteral_while_nil_by_mouth  # (orders, on_date, nil_by_mouth_at) -> [新しいオーダー]。その日の MAR の前に、患者が経口薬を服用できない間は注射薬を投与する: 切り替えを 1 日遅らせるか、次の経口投与まで注射薬を再開する (Issue #4466)
 
 # 小児 ED 投与量の体重換算 (Issue #2857)
@@ -500,6 +501,7 @@ clinosim/modules/order/
   frequency.py                       is_as_needed_frequency + frequency_in_text + resolve_timing_repeat — 頻度ラベルの頻度と頓用 (PRN) の判定。simulator・narrative・FHIR アダプターが読む (Issue #4508)
   insulin_initiation.py              basal_insulin_start_dose — 体重換算の基礎インスリン開始量 (Issue #3462, #3450)
   entry_dose.py                      resolve_entry_dose — プロトコルの薬剤項目の用量。退院処方とケトアシドーシスの移行が共有 (Issue #4186)
+  antibiotic_step_down.py            criteria_met + step_down_courses + step_down_orders + end_iv_course — 基準による注射から経口への抗菌薬の切り替え (Issue #4112、reference_data/antibiotic_step_down.yaml)
   step_down.py                       step_down_entry + link_step_down + step_down_days_left — `first_line` の項目が指定する院内の経口への切り替えと、その退院時の残り日数 (Issue #4113)。continue_parenteral_while_nil_by_mouth — 絶飲食の間の注射薬 (Issue #4466)
   dose_steps.py                      link_dose_steps + step_end_days + end_scheduled_steps — 入院中に段階的に投与する薬 (`first_line` エントリの `schedule`、ADR AD-73 の経過クロック。COPD 増悪の気管支拡張薬の減量、Issue #4048)
   prn_bronchodilator.py              bronchodilator_due — 頓用の短時間作用性気管支拡張薬の呼吸困難トリガー (Issue #4048)

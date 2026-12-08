@@ -189,17 +189,27 @@ drugs:
           eGFR_30_60: "1.5g IV q6h"
           eGFR_below_30: "1.5g IV q12h"
         pregnancy_safe: true
+        # Issue #4112: stepped down in hospital when the patient meets the clinical-stability criteria (IDSA/ATS
+        # 2007 CAP guideline, recommendation 30 and Table 10; antibiotic_step_down.yaml).
+        step_down: amoxicillin
+        step_down_criteria: cap_clinical_stability
 
     us:
       - drug_id: ceftriaxone
         dose: "1g IV daily"
         route: IV
         pregnancy_safe: true
+        # Issue #4112: stepped down in hospital when the patient meets the clinical-stability criteria (IDSA/ATS
+        # 2007 CAP guideline, recommendation 30 and Table 10; antibiotic_step_down.yaml).
+        step_down: amoxicillin_clavulanate
+        step_down_criteria: cap_clinical_stability
       - drug_id: azithromycin
         dose: "500mg IV daily"
         route: IV
         note: "Added for atypical coverage"
         pregnancy_safe: true
+        # Ends with the beta-lactam's step-down; the discharge prescription has no macrolide.
+        stop_with_step_down: true
 
   alternative_penicillin_allergy:
     _indication_tag: antimicrobial_penicillin_class

@@ -188,6 +188,10 @@ drugs:
           eGFR_30_60: "1.5g IV q6h"
           eGFR_below_30: "1.5g IV q12h"
         pregnancy_safe: true
+        # Issue #4112: stepped down in hospital when the patient meets the clinical-stability criteria
+        # (IDSA/ATS 2007 CAP guideline, recommendation 30 and Table 10; antibiotic_step_down.yaml).
+        step_down: amoxicillin_clavulanate
+        step_down_criteria: cap_clinical_stability
     us:
       - drug_id: ampicillin_sulbactam
         dose: "3g IV q6h"
@@ -197,6 +201,10 @@ drugs:
           eGFR_30_60: "1.5g IV q6h"
           eGFR_below_30: "1.5g IV q12h"
         pregnancy_safe: true
+        # Issue #4112: stepped down in hospital when the patient meets the clinical-stability criteria
+        # (IDSA/ATS 2007 CAP guideline, recommendation 30 and Table 10; antibiotic_step_down.yaml).
+        step_down: amoxicillin_clavulanate
+        step_down_criteria: cap_clinical_stability
 
   alternative_penicillin_allergy:
     _indication_tag: antimicrobial_penicillin_class

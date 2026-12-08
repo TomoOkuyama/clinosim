@@ -330,6 +330,24 @@ def validate_first_line_select(disease_id: str, drugs: dict[str, Any]) -> None:
         )
 
 
+def _validate_criteria_step_down(where: str, entry: dict[str, Any], siblings: list[Any]) -> None:
+    """Issue #4112: ``step_down_criteria`` names a criteria set of ``antibiotic_step_down.yaml`` and
+    comes with the oral ``step_down``; ``stop_with_step_down`` is the companion of an entry that
+    has them (and has no oral drug of its own)."""
+    from clinosim.modules.order.antibiotic_step_down import antibiotic_step_down_rules
+
+    if entry.get("stop_with_step_down"):
+        if entry.get("step_down") or entry.get("step_down_criteria"):
+            raise ValueError(f"{where}: stop_with_step_down has no oral drug or criteria of its own")
+        if not any(isinstance(e, dict) and e.get("step_down_criteria") for e in siblings):
+            raise ValueError(f"{where}: stop_with_step_down needs a first_line entry with step_down_criteria")
+        return
+    if entry["step_down_criteria"] not in antibiotic_step_down_rules().criteria:
+        raise ValueError(f"{where}: unknown step_down_criteria {entry['step_down_criteria']!r}")
+    if not entry.get("step_down"):
+        raise ValueError(f"{where}: step_down_criteria needs the oral step_down drug")
+
+
 def validate_first_line_step_down(disease_id: str, drugs: dict[str, Any]) -> None:
     """Fail loudly on a ``drugs.first_line`` entry whose ``step_down`` (Issue
     #4113) names no oral ``drugs.discharge_oral`` entry with ``duration_days``
@@ -342,10 +360,18 @@ def validate_first_line_step_down(disease_id: str, drugs: dict[str, Any]) -> Non
         return
     for country, entries in block.items():
         for entry in [entries] if isinstance(entries, dict) else entries if isinstance(entries, list) else []:
-            if not isinstance(entry, dict) or not entry.get("step_down"):
+            if not isinstance(entry, dict):
                 continue
             where = f"disease {disease_id!r}: drugs.first_line.{country} {entry.get('drug_id')!r}"
-            if not entry.get("duration_days"):
+            if entry.get("step_down_criteria") or entry.get("stop_with_step_down"):
+                _validate_criteria_step_down(where, entry, entries if isinstance(entries, list) else [entries])
+            if not entry.get("step_down"):
+                continue
+            if entry.get("step_down_criteria"):
+                # Issue #4112: the course has no stated end; the criteria end it.
+                if entry.get("duration_days"):
+                    raise ValueError(f"{where}: step_down_criteria and duration_days are two ends of one course")
+            elif not entry.get("duration_days"):
                 raise ValueError(f"{where}: a step_down follows a course with duration_days")
             oral = step_down_entry(drugs, country, str(entry["step_down"]))
             if oral is None or str(oral.get("route", "PO")).upper() != "PO" or not oral.get("duration_days"):

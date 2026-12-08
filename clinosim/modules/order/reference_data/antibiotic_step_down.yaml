@@ -1,0 +1,75 @@
+# When the admission IV antibiotic is stepped down to its oral drug in hospital (Issue #4112).
+#
+# Read by clinosim/modules/order/antibiotic_step_down.py and applied in the inpatient daily
+# loop (simulator/daily_loop.py). A `drugs.first_line` entry of a disease protocol names its
+# criteria set (`step_down_criteria`) and its oral drug (`step_down`, a `drugs.discharge_oral`
+# entry of the same country). At the start of each hospital day from `min_hospital_day` the
+# patient is judged on the readings of the `observation_hours` before: when every reading meets
+# the criteria and the patient takes oral intake, the IV course ends and the oral drug is first
+# given at its first dose slot of the day. The discharge prescription continues the oral
+# course for the days it has left (Issue #4113).
+#
+# Sources read in this work (quoted below), and what is a convention:
+#
+# * IDSA/ATS community-acquired pneumonia guideline, Mandell LA et al., Clin Infect Dis
+#   2007;44(Suppl 2):S27-72 (full text read at thoracic.org/statements/resources/mtpi/idsaats-cap.pdf),
+#   section "Switch from Intravenous to Oral Therapy", recommendation 30: "Patients should be
+#   switched from intravenous to oral therapy when they are hemodynamically stable and improving
+#   clinically, are able to ingest medications, and have a normally functioning gastrointestinal
+#   tract." (Strong recommendation; level II evidence.) And: "In general, as many as two-thirds of
+#   all patients have clinical improvement and meet criteria for a therapy switch in the first
+#   3 days, and most non-ICU patients meet these criteria by day 7." Table 10, "Criteria for
+#   clinical stability": Temperature <=37.8 C; Heart rate <=100 beats/min; Respiratory rate
+#   <=24 breaths/min; Systolic blood pressure >=90 mm Hg; Arterial oxygen saturation >=90% or
+#   pO2 >=60 mm Hg on room air; Ability to maintain oral intake; Normal mental status. The
+#   table's note: oral intake and mental status are "Important for discharge or oral switch
+#   decision but not necessarily for determination of nonresponse."
+#   On the oral drug: "when switching to oral antibiotics, either the same agent as the
+#   intravenous antibiotic or the same drug class should be used."
+#   The 2019 ATS/IDSA update was not read; its text was not used.
+# * IDSA complicated urinary tract infection guideline, 2025 (read at
+#   idsociety.org/practice-guideline/complicated-urinary-tract-infections/), clinical question 2,
+#   recommendation I: patients "who are clinically improving, able to take oral medication, and
+#   for whom an effective oral option is available": "we suggest transitioning to oral antibiotics
+#   rather than continuing parenteral therapy for the remaining treatment duration". Comment: the
+#   supporting trials "mostly included patients who were afebrile, hemodynamically stable, and had
+#   achieved source control" before the switch. The guideline states no numbers for "afebrile" or
+#   "hemodynamically stable".
+#
+# Conventions (not stated by a guideline; labelled as the model's choice):
+# * cuti_clinical_improvement: the temperature, heart rate and systolic pressure limits are the
+#   values of Table 10 of the CAP guideline, used for "afebrile" and "hemodynamically stable";
+#   no oxygen saturation criterion; source control and the susceptibility of the organism are
+#   not modelled (the oral drug the protocol names is taken as effective).
+# * `observation_hours: 24`: every reading of the 24 hours before the day's start must meet the
+#   criteria (the guidelines give no look-back window). `min_hospital_day: 1`: a decision needs
+#   the readings of a full day, so none on the admission day.
+# * Mental status "normal" is no reduced AVPU level (V, P or U) among the readings; oral intake is an oral diet in force
+#   and a patient who is not nil by mouth.
+# * The oral course length is the `duration_days` of the protocol's `discharge_oral` entry (the
+#   existing authored course), counted from the first oral dose; the guidelines' total
+#   durations (CAP: a minimum of 5 days; cUTI: 7 days) are not re-derived here.
+# * The infection guidelines of the Japanese societies (JAID/JSC, JRS) were not read, so the
+#   Japanese protocols use the same criteria sets as the US ones.
+metadata:
+  kind: reference
+  name: antibiotic_step_down
+  source: clinosim
+
+min_hospital_day: 1
+observation_hours: 24
+
+criteria:
+  cap_clinical_stability:
+    temperature_max_celsius: 37.8
+    heart_rate_max: 100
+    respiratory_rate_max: 24
+    systolic_bp_min: 90
+    spo2_min: 90.0
+    room_air: true
+    alert_required: true
+  cuti_clinical_improvement:
+    temperature_max_celsius: 37.8
+    heart_rate_max: 100
+    systolic_bp_min: 90
+    alert_required: true

@@ -211,17 +211,29 @@ drugs:
         renal_adjustment:
           eGFR_below_30: "1g IV daily"
         pregnancy_safe: true
+        # Issue #4112: stepped down in hospital when the patient is clinically improving and takes oral
+        # medication (IDSA 2025 cUTI guideline, clinical question 2; antibiotic_step_down.yaml).
+        step_down: levofloxacin
+        step_down_criteria: cuti_clinical_improvement
 
     us:
       - drug_id: ceftriaxone
         dose: "1g IV daily"
         route: IV
         pregnancy_safe: true
+        # Ends with the ciprofloxacin step-down below.
+        stop_with_step_down: true
       - drug_id: ciprofloxacin
         dose: "400mg IV q12h"
         route: IV
         note: "Alternative first-line if local susceptibility permits"
         pregnancy_safe: false
+        # Issue #4112: stepped down in hospital to the same agent by mouth when the patient is clinically
+        # improving and takes oral medication (IDSA 2025 cUTI guideline, clinical question 2;
+        # antibiotic_step_down.yaml). The oral drug is the IV drug's own course, so the two orders
+        # follow each other (prior_order_id) and do not run twice.
+        step_down: ciprofloxacin
+        step_down_criteria: cuti_clinical_improvement
 
   alternative_penicillin_allergy:
     _indication_tag: antimicrobial_penicillin_class

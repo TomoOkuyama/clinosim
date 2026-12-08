@@ -784,6 +784,10 @@ class DrugEntry(BaseModel):
     step_down: str | None = None
     # Issue #4048: the drug is given in steps (a step-down over the stay).
     schedule: DoseSchedule | None = None
+    # Issue #4112: the criteria set that ends the IV course early (antibiotic_step_down.yaml), and an
+    # IV antibiotic that ends with it without an oral drug of its own.
+    step_down_criteria: str | None = None
+    stop_with_step_down: bool | None = None
     dapt_addon: bool | None = None
     # Not read (reported for a follow-up): free-text conditions and thresholds,
     # the pregnancy flag, the reperfusion eligibility.

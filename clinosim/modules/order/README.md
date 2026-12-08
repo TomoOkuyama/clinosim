@@ -248,6 +248,7 @@ from clinosim.modules.order.step_down import step_down_entry  # (drugs, country,
 from clinosim.modules.order.step_down import link_step_down  # (course_orders, oral_orders, admission_time) -> None; the course runs until the oral drug's first scheduled dose on the day after its last day, the oral orders start then and replace it
 from clinosim.modules.order.step_down import step_down_days_left  # (orders, administrations) -> {drug_id: days}; the days of each oral step-down course left at discharge
 from clinosim.modules.order.step_down import continue_parenteral_while_nil_by_mouth  # (orders, on_date, nil_by_mouth_at) -> [new orders]; before a day's MAR, the parenteral drug is given while the patient cannot take the oral step-down: the switch moves a day, or the parenteral drug is given again until the next oral dose (Issue #4466)
+from clinosim.modules.order.antibiotic_step_down import criteria_met, step_down_courses, step_down_orders, end_iv_course  # (criteria_key, vitals, day_start, *, oral_intake) -> bool; the criteria-driven IV-to-oral antibiotic step-down of a `first_line` entry with `step_down_criteria`, decided at the start of each hospital day (Issue #4112)
 
 # Weight-based ED doses for children (Issue #2857)
 from clinosim.modules.order.pediatric_dose import pediatric_order_name  # (name, age_months, weight_kg, country, age_days=None) -> re-dosed name (unchanged for adults / unlisted drugs) | None (below minimum age)
@@ -535,6 +536,7 @@ clinosim/modules/order/
   insulin_initiation.py              basal_insulin_start_dose — weight-based starting basal insulin (Issues #3462, #3450)
   entry_dose.py                      resolve_entry_dose — the dose of a protocol drug entry, shared by the discharge prescription and the ketoacidosis transition (Issue #4186)
   step_down.py                       step_down_entry + link_step_down + step_down_days_left — the in-hospital oral step-down a `first_line` entry names, and its days left at discharge (Issue #4113); continue_parenteral_while_nil_by_mouth — the parenteral drug while the patient is nil by mouth (Issue #4466)
+  antibiotic_step_down.py            criteria_met + step_down_courses + step_down_orders + end_iv_course — the criteria-driven IV-to-oral antibiotic step-down (Issue #4112; reference_data/antibiotic_step_down.yaml)
   dose_steps.py                      link_dose_steps + step_end_days + end_scheduled_steps — a drug given in steps over the stay (a `first_line` entry's `schedule`, course clock of ADR AD-73; the COPD exacerbation's bronchodilator step-down, Issue #4048)
   prn_bronchodilator.py              bronchodilator_due — the respiratory-distress trigger of an as-needed short-acting bronchodilator (Issue #4048)
   dose_range.py                      resolve_dose_ranges / resolve_protocol_dose_ranges — a protocol dose range becomes one dose (Issue #3265)
