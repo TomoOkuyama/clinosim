@@ -4,10 +4,10 @@ at a country share set in ``locale/<cc>/care_practice.yaml``."""
 
 from __future__ import annotations
 
+import numpy as np
 import pytest
 
 from clinosim.locale.loader import load_care_practice
-from clinosim.seeding import facility_discharge_seed
 from clinosim.simulator.discharge_gate import facility_discharge_probability, sent_to_facility
 
 
@@ -26,7 +26,7 @@ def test_age_below_first_band_is_never_sent(country):
     cfg = load_care_practice(country).discharge_facility
     age = cfg.age_bands[0].min_age - 1
     assert facility_discharge_probability(age, 20, "W", country) == 0.0
-    assert not sent_to_facility("ENC-X", age, 20, "W", country)
+    assert not sent_to_facility(np.random.default_rng(0), age, 20, "W", country)
 
 
 @pytest.mark.parametrize("country", ["US", "JP"])
@@ -55,19 +55,21 @@ def test_probability_respects_the_cap(country):
     assert facility_discharge_probability(100, 0, "W", country) <= cap
 
 
-def test_draw_is_a_function_of_the_encounter_only():
-    seed = facility_discharge_seed("ENC-1")
-    assert seed == facility_discharge_seed("ENC-1") != facility_discharge_seed("ENC-2")
-    a = [sent_to_facility(f"ENC-{i}", 88, 30, "W", "US") for i in range(200)]
-    assert a == [sent_to_facility(f"ENC-{i}", 88, 30, "W", "US") for i in range(200)]
+def test_the_same_stream_gives_the_same_draws():
+    def draws():
+        rng = np.random.default_rng(4585)
+        return [sent_to_facility(rng, 88, 30, "W", "US") for _ in range(200)]
+
+    assert draws() == draws()
 
 
 def test_draw_rate_matches_the_probability():
-    """Fixed encounter ids, so the count is reproducible; the bound is wide
+    """One seeded stream, so the count is reproducible; the bound is wide
     enough for a binomial of 4000 at the stated probability (5 sigma)."""
     p = facility_discharge_probability(88, 30, "W", "US")
     n = 4000
-    hits = sum(sent_to_facility(f"ENC-RATE-{i}", 88, 30, "W", "US") for i in range(n))
+    rng = np.random.default_rng(4585)
+    hits = sum(sent_to_facility(rng, 88, 30, "W", "US") for _ in range(n))
     sigma = (p * (1 - p) / n) ** 0.5
     assert abs(hits / n - p) < 5 * sigma
 

@@ -5,6 +5,8 @@
 # held medication of reason `lactate`; the post-discharge visit, a recheck of
 # the creatinine, restarts it by the rule of `lactate_hold.resume_when`
 # (aki_response.yaml). Scenario 1085 is the US stay.
+# The injury is forced on day 4: the stay's lactate and creatinine are drawn from the stay's own stream, and at
+# day 2 the injury had resolved before the discharge.
 id: jp_lactate_home_metformin_held_and_restarted
 kind: stay_followup
 countries: [JP]
@@ -13,7 +15,7 @@ severity: severe
 archetype: gradual_deterioration
 patient: {age: 68, sex: F, chronic_conditions: [E11.9]}
 # An acute kidney injury forced on day 2 (force_complications) gives the high final lactate and the AKI hold.
-force_complications: [{name: acute_kidney_injury, day: 2}]
+force_complications: [{name: acute_kidney_injury, day: 4}]
 followup_condition: E11.9
 post_discharge_days: 28
 followup_every_days: 60

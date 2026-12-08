@@ -135,6 +135,7 @@ def _items(patient, protocol, country, severity="moderate", seed=0):
         encounter_id=f"ENC-{seed}",
         country_key=country,
         severity=severity,
+        rng=np.random.default_rng(0),
     )
     return rx.items
 

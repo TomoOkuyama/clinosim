@@ -1363,7 +1363,7 @@ def derive_home_medications(
 
     # Issue #439 P1: per-patient sub-RNG for chronic-medication selection so
     # YAML edits to chronic_medications.yaml do NOT shift unrelated patients'
-    # cohorts. Sibling of AD-59 panel_specimen_seed / individual_lab_seed.
+    # cohorts.
     # Tests may inject an explicit rng; production callers pass patient_id
     # (rng=None) and the helper derives the sub-RNG internally.
     if rng is None:

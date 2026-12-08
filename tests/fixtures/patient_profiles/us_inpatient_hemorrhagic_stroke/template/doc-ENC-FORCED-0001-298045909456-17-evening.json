@@ -1,0 +1,30 @@
+{
+  "document_id": "doc-ENC-FORCED-0001-298045909456-17-evening",
+  "encounter_id": "ENC-FORCED-0001-298045909456",
+  "narrative": {
+    "facts_used": [
+      "ctx.shift",
+      "ctx.author_practitioner_id",
+      "ctx.vitals.shift",
+      "ctx.vitals.shift.pain",
+      "ctx.vitals.shift.fever",
+      "ctx.vitals.shift.consciousness",
+      "ctx.devices.shift",
+      "ctx.orders.diet.shift",
+      "ctx.adl_assessments.shift",
+      "ctx.procedures.surgical_site",
+      "ctx.medications.today",
+      "ctx.day_index"
+    ],
+    "generated_at": "2024-06-16T00:00:00Z",
+    "generator": "template",
+    "generator_metadata": {
+      "day_index": 0,
+      "generator": "template",
+      "lang": "en",
+      "shift": "evening"
+    },
+    "sections": {},
+    "text": "[Nursing Shift Note - evening shift] Day 1\nRecorded by: Stacy French\nPatient status: BP 107/76, HR 125, SpO2 98%, T 38.1°C; simple face mask 4 L/min.\nMeds administered: Nicardipine, NS 80 mL/h.\nPain not self-reportable at the decreased level of consciousness; assessed by observation of expression and movement.\nFever 38.4°C; observation continued.\nLevel of consciousness remains decreased (AVPU P).\nIndwelling urinary catheter in place; securement, urine flow and character observation continued.\nOxygen: simple face mask 4 L/min; device fit and observation continued.\nNPO, nothing by mouth.\nADL: fully dependent on help for mobility and toileting at the decreased level of consciousness.\nDay of surgery (Craniectomy or craniotomy for evacuation of hematoma, supratentorial; intracerebral). Surgical-site observation (bleeding, drainage, redness, swelling) continued."
+  }
+}

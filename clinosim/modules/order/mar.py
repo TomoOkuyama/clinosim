@@ -8,8 +8,10 @@ is placed (``renal_placement``, Issue #4179), so it charts the order as placed
 and changes no dose. It moved
 verbatim from ``clinosim/simulator/medication_pipeline.py`` (the schedule
 helpers it uses moved to ``mar_schedule.py`` in Issue #4208). Its only draw
-from ``rng`` is the staff assignment; the refusal and the timing jitter are
-hashes of the administration (Issue #2815).
+from ``rng`` is the staff assignment. The refusal and the timing jitter are
+hashes of the administration, not draws: the renal dose review charts an order
+alone to read its dose times (``renal_placement._doses_at``) and those times must
+equal the ones the stay's MAR charts (Issue #2815).
 """
 
 from __future__ import annotations
@@ -398,8 +400,8 @@ def generate_mar(
             # day's vital signs are recorded (``apply_vital_holds``, #3233).
 
             # Patient refusal (~1.5%) and timing jitter: hashes of the
-            # administration, not draws from the stay's stream, so the number
-            # of administrations shifts no other draw (Issue #2815).
+            # administration, so the renal dose review (``_doses_at``) reads
+            # the same times as the stay's MAR (Issue #2815).
             _mar_salt = f"mar|{patient.patient_id}|{order.order_id}|{scheduled.isoformat()}"
             if determinism.sha_bernoulli(f"{_mar_salt}|refusal", MAR_PATIENT_REFUSAL_PROBABILITY):
                 status = "refused"

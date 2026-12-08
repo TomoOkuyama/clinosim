@@ -26,7 +26,7 @@
       "lang": "ja"
     },
     "sections": {
-      "admission_results": "検査（異常値）: CRP 6.51 mg/dL [H]、WBC 8681 /uL [H]、PCT 1.39 ng/mL [H]、Na 135 mmol/L [L]、BUN 20.6 mg/dL [H]、アルブミン 3.4 g/dL [L]、ほか異常値 1 項目。画像・生理検査: 胸部単純X線撮影 PA・側面（右下葉肺炎像）",
+      "admission_results": "検査（異常値）: WBC 13980 /uL [H]、CRP 7.03 mg/dL [H]、PCT 1.45 ng/mL [H]、Na 132 mmol/L [L] (低Na血症)、BUN 22.2 mg/dL [H]、アルブミン 3.5 g/dL [L]、ほか異常値 1 項目。画像・生理検査: 胸部単純X線撮影 PA・側面（右下葉肺炎像）",
       "allergies": "薬物アレルギーなし（NKDA）",
       "assessment_and_plan": "[Mock LLM response #1 — assessment_and_plan]",
       "chief_complaint": "発熱・咳嗽・呼吸困難",

@@ -87,6 +87,7 @@ def test_heart_failure_discharge_maintenance_drugs_have_28_day_supply(country: s
         admission_time=datetime(2026, 1, 5, 9, 0),
         country_key=country,
         encounter_id="enc-3924",
+        rng=np.random.default_rng(0),
     )
     by_name = {it["drug_name"]: it for it in rx.items}
     for name in drugs:
@@ -120,6 +121,7 @@ def test_replaced_arb_does_not_return_after_the_ace_inhibitor_is_carried_forward
             admission_time=datetime(2026, 1, 5, 9, 0),
             country_key="japan",
             encounter_id=f"enc-3924-{n}",
+            rng=np.random.default_rng(0),
         )
         person.current_medications = [
             HomeMedication(

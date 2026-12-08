@@ -3,49 +3,36 @@
   "encounter_id": "ENC-FORCED-0001-298045909456",
   "narrative": {
     "facts_used": [
-      "composed:progress_note_soap_en",
-      "ctx.progress_subjective.state_composed.en",
-      "ctx.vitals[day_12].en",
-      "ctx.progress_assessment.state_composed.en",
-      "ctx.progress_plan.state_composed.en",
-      "ctx.safety_skips",
-      "ctx.day_index",
-      "ctx.clinical_course_archetype"
+      "ctx.encounter.chief_complaint",
+      "ctx.medications",
+      "ctx.procedures",
+      "ctx.complications_events",
+      "ctx.lab_results",
+      "ctx.discharge_medications",
+      "ctx.vitals",
+      "ctx.encounter.discharge_disposition",
+      "ctx.los_days",
+      "ctx.diagnoses",
+      "ctx.working_diagnoses",
+      "ctx.discharge_medications",
+      "discharge_instructions.baseline",
+      "discharge_instructions.disease_specific.hemorrhagic_stroke",
+      "discharge_instructions.follow_up"
     ],
-    "generated_at": "2024-06-27T00:56:00Z",
+    "generated_at": "2024-06-27T09:56:00Z",
     "generator": "template",
     "generator_metadata": {
-      "day_index": 12,
       "generator": "template",
-      "lang": "en",
-      "raw_text_rejoin": {
-        "order": [
-          [
-            "S:",
-            "subjective"
-          ],
-          [
-            "O:",
-            "objective"
-          ],
-          [
-            "A:",
-            "assessment"
-          ],
-          [
-            "P:",
-            "plan"
-          ]
-        ],
-        "separator": "\n"
-      }
+      "lang": "en"
     },
     "sections": {
-      "assessment": "Problem: Nontraumatic intracerebral hemorrhage, unspecified (I61.9), hospital day 13. Post-operative day 12 (Craniotomy for intracranial hematoma evacuation). Complications noted (DVT, onset hospital day 5, pulmonary embolism, onset hospital day 11); management ongoing. Abnormal vital signs persisting (tachycardia); no improvement yet. Notable labs (past 24 h): glucose 101 mg/dL [H] (prior 103).",
-      "objective": "BP 120/80 mmHg, HR 107 bpm, RR 17 /min, SpO2 95% (RA), T 36.8°C",
-      "plan": "Continue current medications: Nicardipine. Diet: Regular diet. Arranging transfer or facility discharge.\n- Rivaroxaban was held during this admission because of the intracranial hemorrhage of this admission, which rules out anticoagulation for DVT.",
-      "subjective": "Hospital day 13. Day before planned discharge; symptoms stable, discharge instructions reviewed."
+      "admission_summary": "Chief complaint: Sudden severe headache, vomiting, altered consciousness. Admitted for inpatient care.",
+      "discharge_diagnoses": "Nontraumatic intracerebral hemorrhage, unspecified (I61.9). Secondary diagnoses: Delirium due to known physiological condition (F05).",
+      "discharge_instructions": "Drink plenty of fluids. Get adequate rest and avoid overexertion. Neurology/neurosurgery follow-up within 2-4 weeks. Repeat imaging per plan. Strict blood pressure control is essential. Do NOT restart anticoagulants without specialist approval. Strict blood pressure control (BP <140/90 target). Continue rehabilitation. Call ambulance immediately for severe headache, vomiting, weakness recurrence, or consciousness change. Activity restrictions per neurologist. Early rehabilitation as tolerated. Low-sodium diet. Blood pressure home monitoring twice daily.",
+      "discharge_medications": "Amlodipine 5mg PO daily x90d; Levetiracetam 500mg PO BID x30d",
+      "follow_up": "Neurology/neurosurgery follow-up within 2-4 weeks. Repeat imaging per plan.",
+      "hospital_course": "Length of stay: 12 days (primary reason: Sudden severe headache, vomiting, altered consciousness). Main treatment: other parenteral drugs (Nicardipine, Labetalol, Sodium Chloride 23.4% Injectable Solution). Key procedures: Urinary catheter insertion (2024-06-15), Nasogastric tube insertion (2024-06-15), Transthoracic echocardiography (2024-06-15), Arterial line insertion (2024-06-15), Craniotomy for intracranial hematoma evacuation (2024-06-15). Complications during stay: delirium (onset hospital day 8). Significant results: troponin I 0.067 ng/mL [H] (troponin elevation) on hospital day 0. Medication changes from admission: started Amlodipine, Levetiracetam. Vital signs at discharge: BP 121/84 mmHg, HR 100 bpm, RR 20 /min, SpO2 96% (RA), T 36.6°C. Condition at discharge: discharged home, Barthel Index 85/100."
     },
-    "text": "S: Hospital day 13. Day before planned discharge; symptoms stable, discharge instructions reviewed.\nO: BP 120/80 mmHg, HR 107 bpm, RR 17 /min, SpO2 95% (RA), T 36.8°C\nA: Problem: Nontraumatic intracerebral hemorrhage, unspecified (I61.9), hospital day 13. Post-operative day 12 (Craniotomy for intracranial hematoma evacuation). Complications noted (DVT, onset hospital day 5, pulmonary embolism, onset hospital day 11); management ongoing. Abnormal vital signs persisting (tachycardia); no improvement yet. Notable labs (past 24 h): glucose 101 mg/dL [H] (prior 103).\nP: Continue current medications: Nicardipine. Diet: Regular diet. Arranging transfer or facility discharge.\n- Rivaroxaban was held during this admission because of the intracranial hemorrhage of this admission, which rules out anticoagulation for DVT."
+    "text": ""
   }
 }

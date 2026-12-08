@@ -7,7 +7,7 @@ Called from `simulator/inpatient.py::_simulate_patient` at the discharge site.
 Related design references (kept in one place for the discharge chain):
 - Issue #432 : `exclusive_classes` categorical selection for `discharge_oral`
 - Issue #437 : `continue_at_discharge` category flag reader
-- Issue #439 : per-(patient, encounter) sub-RNG isolation (AD-16 pattern)
+- Issue #439 : the discharge items are drawn from the stay's RNG
 - Issue #440 : `_deactivate_to_layer1` sync + short-term drug_name_ja threading
 - Issue #442 : structured dose / route / drug_name_ja end-to-end threading
 - Issue #452 : `HomeMedication` migration
@@ -26,7 +26,7 @@ from typing import Any
 
 import numpy as np
 
-from clinosim import decision_log, determinism
+from clinosim import decision_log
 from clinosim.codes.drugs import drug_classes, drug_display, drug_key
 from clinosim.fired_counters import count
 from clinosim.locale.i18n import t
@@ -661,7 +661,7 @@ def _instruction_fields(drug_spec: dict) -> dict[str, str]:
 
 def _add_protocol_discharge_oral(state: _DischargeDraft, rng: np.random.Generator) -> None:
     """The protocol's ``discharge_oral`` entries of the country (Issue #4190
-    step 1): at most one entry per exclusive class, drawn from the sub-RNG,
+    step 1): at most one entry per exclusive class, drawn from ``rng``,
     and every other entry. Each pick passes the per-item checks of
     ``_append_item``."""
     # Issue #432: `discharge_oral` blocks may declare `exclusive_classes` +
@@ -902,7 +902,7 @@ def _add_continue_at_discharge(state: _DischargeDraft, rng: np.random.Generator)
     """The protocol's drug categories flagged ``continue_at_discharge``
     (Issue #4190 step 3): a stroke protocol's antithrombotic plan, else the
     category's oral entries, at most one per exclusive class and each other
-    entry by its probability, drawn from the sub-RNG after the
+    entry by its probability, drawn from ``rng`` after the
     ``discharge_oral`` selection. Each item passes ``_append_item``.
 
     Issue #4294: after a bleed held the stay's antithrombotics
@@ -1178,31 +1178,13 @@ def _protocol_discharge_holds(protocol: DiseaseProtocol) -> set[str]:
     return set(discharge_hold_drug_keys(protocol))
 
 
-def _discharge_rng(patient: PatientProfile, encounter_id: str, rng: np.random.Generator | None) -> np.random.Generator:
-    """The sub-RNG of a ``build_discharge_rx`` call: ``rng`` when a test passes
-    one, else derived from ``discharge_prescription_seed`` of the patient and
-    the encounter (Issue #439 P1)."""
-    if rng is not None:
-        return rng
-    from clinosim.seeding import discharge_prescription_seed
-
-    if not encounter_id:
-        raise ValueError(
-            "build_discharge_rx: either `rng` or `encounter_id` must be "
-            "provided (encounter_id is required so the sub-RNG is stable "
-            "across runs; rng override is intended for test property "
-            "exploration only)."
-        )
-    return determinism.default_rng(discharge_prescription_seed(patient.patient_id, encounter_id))
-
-
 def build_discharge_rx(
     patient: PatientProfile,
     disease_id: str,
     protocol: DiseaseProtocol,
     prescriber_id: str,
     admission_time: datetime,
-    rng: np.random.Generator | None = None,
+    rng: np.random.Generator,
     *,
     encounter_id: str = "",
     country_key: str,
@@ -1287,16 +1269,9 @@ def build_discharge_rx(
     held for renal function (Issues #4394, #4548). ``final_renal_function`` is
     no longer read (Issue #4548: no unitless renal state decides a drug).
 
-    Issue #439 P1: per-(patient, encounter) sub-RNG derived internally from
-    ``discharge_prescription_seed`` so YAML edits to ``drugs.discharge_oral`` /
-    ``drugs.<category>`` do not shift unrelated patients' cohorts. Sibling of
-    AD-59 ``panel_specimen_seed`` / ``individual_lab_seed``. Production callers
-    pass ``encounter_id`` and leave ``rng=None`` — the helper derives the RNG
-    internally. Tests may inject an explicit ``rng`` to exercise probabilistic
-    invariants across a range of RNG streams; when both are provided the
-    explicit ``rng`` wins (test-only escape hatch).
+    The probabilistic items of ``drugs.discharge_oral`` / ``continue_at_discharge``
+    are drawn from ``rng``, the stay's stream.
     """
-    rng = _discharge_rng(patient, encounter_id, rng)
     _ = final_renal_function  # Issue #4548: kept for the callers' signature, not read
     taken = _taken_drug_keys(patient, ordered_drugs)
     protocol_held = _protocol_discharge_holds(protocol)

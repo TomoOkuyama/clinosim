@@ -40,11 +40,11 @@
       }
     },
     "sections": {
-      "assessment": "Problem: Type 2 diabetes mellitus with ketoacidosis without coma (E11.10), hospital day 6. Abnormal vital signs persisting (tachycardia, tachypnea); no improvement yet. Notable labs (past 24 h): pH 7.32 [L] (prior 7.33), PaO2 100.3 mmHg [H] (prior 88.9), HCO3 17.6 mmol/L [L] (prior 15.3), PaCO2 32.5 mmHg [L] (prior 30.5), glucose 259 mg/dL [H] (prior 271).",
-      "objective": "BP 105/78 mmHg, HR 106 bpm, RR 22 /min, SpO2 97% (RA), T 36.0°C",
-      "plan": "Continue current medications: Enoxaparin, Insulin Glargine. Diet: Regular diet. Discharge planning in progress (home).",
+      "assessment": "Problem: Type 2 diabetes mellitus with ketoacidosis without coma (E11.10), hospital day 6. Vital signs improving compared with the previous day (tachypnea resolved). Abnormal vital signs persisting (tachycardia); no improvement yet. Notable labs (past 24 h): pH 7.29 [L] (prior 7.27), HCO3 15.8 mmol/L [L] (prior 15.4), PaCO2 31.4 mmHg [L] (prior 32.2), glucose 287 mg/dL [H] (prior 298).",
+      "objective": "BP 106/80 mmHg, HR 101 bpm, RR 16 /min, SpO2 98% (RA), T 35.3°C",
+      "plan": "Continue current medications: Enoxaparin, Insulin Glargine. Stopped: Insulin, Regular, Human, Normal Saline, Potassium Chloride. Diet: Regular diet. Discharge planning in progress (home).",
       "subjective": "Hospital day 6. Discharge readiness confirmed; family instructed."
     },
-    "text": "S: Hospital day 6. Discharge readiness confirmed; family instructed.\nO: BP 105/78 mmHg, HR 106 bpm, RR 22 /min, SpO2 97% (RA), T 36.0°C\nA: Problem: Type 2 diabetes mellitus with ketoacidosis without coma (E11.10), hospital day 6. Abnormal vital signs persisting (tachycardia, tachypnea); no improvement yet. Notable labs (past 24 h): pH 7.32 [L] (prior 7.33), PaO2 100.3 mmHg [H] (prior 88.9), HCO3 17.6 mmol/L [L] (prior 15.3), PaCO2 32.5 mmHg [L] (prior 30.5), glucose 259 mg/dL [H] (prior 271).\nP: Continue current medications: Enoxaparin, Insulin Glargine. Diet: Regular diet. Discharge planning in progress (home)."
+    "text": "S: Hospital day 6. Discharge readiness confirmed; family instructed.\nO: BP 106/80 mmHg, HR 101 bpm, RR 16 /min, SpO2 98% (RA), T 35.3°C\nA: Problem: Type 2 diabetes mellitus with ketoacidosis without coma (E11.10), hospital day 6. Vital signs improving compared with the previous day (tachypnea resolved). Abnormal vital signs persisting (tachycardia); no improvement yet. Notable labs (past 24 h): pH 7.29 [L] (prior 7.27), HCO3 15.8 mmol/L [L] (prior 15.4), PaCO2 31.4 mmHg [L] (prior 32.2), glucose 287 mg/dL [H] (prior 298).\nP: Continue current medications: Enoxaparin, Insulin Glargine. Stopped: Insulin, Regular, Human, Normal Saline, Potassium Chloride. Diet: Regular diet. Discharge planning in progress (home)."
   }
 }

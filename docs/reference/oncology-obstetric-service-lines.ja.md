@@ -410,7 +410,8 @@ YAML driven; mapping 追加で Python は触らない。
 ## 6. Determinism contracts
 
 妊娠 lifecycle とその outcome、男性 C50 augmentation は、スコープにある
-stream(人ごとのカレンダー stream、集団 stream)から引く。下の emit は、
+stream(人ごとのカレンダー stream、集団 stream)から引く。退院処方は入院の
+stream から、放射線治療の per-visit trigger はその受診の stream から引く。下の emit は、
 複数の層が同じ id から同じ値を導くため、per-patient (または
 per-(patient, key)) の deterministic seed を残す:
 
@@ -418,8 +419,6 @@ per-(patient, key)) の deterministic seed を残す:
 | --- | --- | --- |
 | Chemo regimen 選択 + Day-1 offset | `chemotherapy_regimen_seed` | `(patient_id, cancer_code)` |
 | 慢性薬剤選択 | `chronic_medication_seed` | `patient_id` |
-| 退院 Rx categorical + Bernoulli | `discharge_prescription_seed` | `(patient_id, encounter_id)` |
-| 放射線治療 per-visit trigger | `radiation_therapy_seed` | `encounter_id` |
 
 すべて `clinosim/seeding.py` に定義。
 

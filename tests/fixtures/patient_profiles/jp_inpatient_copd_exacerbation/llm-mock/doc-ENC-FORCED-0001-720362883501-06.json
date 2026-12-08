@@ -5,6 +5,7 @@
     "facts_used": [
       "ctx.vitals.today",
       "physical_exam_findings.dip_then_recovery.day_4",
+      "ctx.complications_events:pe_consciousness_delirium",
       "ctx.exam.unchanged_from_previous_day",
       "ctx.day_index",
       "ctx.clinical_course_archetype"
@@ -39,10 +40,10 @@
     },
     "sections": {
       "assessment": "[Mock LLM response #6 — assessment]",
-      "objective": "BP 122/82 mmHg, HR 101 回/分, RR 19 回/分, SpO2 100% (RA), T 36.7°C (直近24時間: HR 最大 102 回/分)。一般状態: 意識清明。循環器: 整、心雑音なし、頻脈。呼吸器、腹部、神経: 前日と著変なし",
+      "objective": "BP 114/79 mmHg, HR 99 回/分, RR 16 回/分, SpO2 100% (RA), T 36.7°C (直近24時間: HR 最大 102 回/分)。一般状態: 覚醒しているが注意が持続せず、見当識障害を認める。循環器: 整、心雑音なし。呼吸器、腹部、神経: 前日と著変なし",
       "plan": "[Mock LLM response #6 — plan]",
       "subjective": "[Mock LLM response #6 — subjective]"
     },
-    "text": "S（主観） [Mock LLM response #6 — subjective]\nO（客観） BP 122/82 mmHg, HR 101 回/分, RR 19 回/分, SpO2 100% (RA), T 36.7°C (直近24時間: HR 最大 102 回/分)。一般状態: 意識清明。循環器: 整、心雑音なし、頻脈。呼吸器、腹部、神経: 前日と著変なし\nA（評価） [Mock LLM response #6 — assessment]\nP（計画） [Mock LLM response #6 — plan]"
+    "text": "S（主観） [Mock LLM response #6 — subjective]\nO（客観） BP 114/79 mmHg, HR 99 回/分, RR 16 回/分, SpO2 100% (RA), T 36.7°C (直近24時間: HR 最大 102 回/分)。一般状態: 覚醒しているが注意が持続せず、見当識障害を認める。循環器: 整、心雑音なし。呼吸器、腹部、神経: 前日と著変なし\nA（評価） [Mock LLM response #6 — assessment]\nP（計画） [Mock LLM response #6 — plan]"
   }
 }

@@ -17,14 +17,12 @@ from typing import Any
 
 import numpy as np
 
-from clinosim import determinism
 from clinosim.codes.hl7_encounter import DischargeDisposition
 from clinosim.locale.loader import load_care_practice
 from clinosim.modules.disease.protocol import DiseaseProtocol
 from clinosim.modules.disease.severity import SEVERITY_SCORE_RANGES
 from clinosim.modules.physiology.engine import perfusion_acute_reading
 from clinosim.modules.population.engine import LifeEvent
-from clinosim.seeding import facility_discharge_seed
 from clinosim.simulator._discharge_gate_thresholds import (
     DISCHARGE_ANEMIA_MAX,
     DISCHARGE_CONSCIOUSNESS_EXCESS_MAX,
@@ -271,15 +269,14 @@ def facility_discharge_probability(
 
 
 def sent_to_facility(
-    encounter_id: str, age: int, discharge_barthel: int | None, marital_status: str, country_key: str
+    rng: np.random.Generator, age: int, discharge_barthel: int | None, marital_status: str, country_key: str
 ) -> bool:
-    """The facility draw of a live discharge (``facility_discharge_probability``).
-    It comes from a per-encounter sub-seed, so the stay's random stream is
-    unchanged."""
+    """The facility draw of a live discharge (``facility_discharge_probability``),
+    one draw on the stay's ``rng`` (none when the probability is 0)."""
     p = facility_discharge_probability(age, discharge_barthel, marital_status, country_key)
     if p <= 0.0:
         return False
-    return bool(determinism.default_rng(facility_discharge_seed(encounter_id)).random() < p)
+    return bool(rng.random() < p)
 
 
 def _check_discharge_ready(

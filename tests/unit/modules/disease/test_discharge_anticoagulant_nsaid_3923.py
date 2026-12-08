@@ -11,6 +11,7 @@ from __future__ import annotations
 from datetime import datetime
 from types import SimpleNamespace
 
+import numpy as np
 import pytest
 
 from clinosim.modules import drug_safety
@@ -35,6 +36,7 @@ def _rx(patient, protocol, **kw):
         country_key="us",
         encounter_id="enc-3923",
         **kw,
+        rng=np.random.default_rng(0),
     )
 
 
@@ -90,6 +92,7 @@ def test_jp_hip_fracture_discharge_has_no_nsaid_beside_enoxaparin(patient_factor
         admission_time=datetime(2026, 3, 1, 9, 0),
         country_key="japan",
         encounter_id="enc-3923-hip",
+        rng=np.random.default_rng(0),
     )
     names = _names(rx)
     assert "Enoxaparin" in names and "Acetaminophen" in names

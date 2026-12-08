@@ -10,6 +10,7 @@
       "ctx.intake_output_records.previous_day",
       "ctx.orders.diet.shift",
       "ctx.adl_assessments.shift",
+      "ctx.medications.today",
       "ctx.day_index"
     ],
     "generated_at": "2024-06-19T08:00:00Z",
@@ -21,6 +22,6 @@
       "shift": "night"
     },
     "sections": {},
-    "text": "[Nursing Shift Note - night shift] Day 5\nRecorded by: Stacy French\nPatient status: BP 104/74, HR 102, SpO2 98%, T 36.3°C.\nabdominal pain reported, NRS 1.\nPrevious day (6/18) fluid balance: intake 2057 mL, output 1911 mL (urine 1025 mL), net +146 mL.\nDiet: Regular diet, feeding needs partial help, oral intake the previous day 951 mL.\nADL: Barthel Index 70/100 (minimal assistance); mobility walks with help, toileting needs partial help. Assistance provided as needed."
+    "text": "[Nursing Shift Note - night shift] Day 5\nRecorded by: Stacy French\nPatient status: BP 103/78, HR 96, SpO2 100%, T 36.2°C.\nMeds administered: Insulin Glargine.\nabdominal pain reported, NRS 2.\nPrevious day (6/18) fluid balance: intake 1025 mL, output 1083 mL (urine 442 mL), net -58 mL.\nDiet: Regular diet, feeding independent, oral intake the previous day 576 mL.\nADL: Barthel Index 75/100 (minimal assistance); mobility walks with help, toileting needs partial help. Assistance provided as needed."
   }
 }

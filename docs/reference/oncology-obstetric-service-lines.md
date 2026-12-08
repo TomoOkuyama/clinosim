@@ -423,6 +423,8 @@ adding a mapping does not touch Python.
 
 The pregnancy lifecycle, its outcome and the male C50 augmentation draw from
 the stream in scope (the person's calendar stream, the population stream).
+The discharge prescription draws from the stay's stream and the per-visit
+radiation-therapy trigger from the visit's stream.
 The emissions below keep a per-patient (or per-(patient, key)) deterministic
 seed because more than one layer derives the same value from the same id:
 
@@ -430,8 +432,6 @@ seed because more than one layer derives the same value from the same id:
 |---|---|---|
 | Chemo regimen selection + Day-1 offset | `chemotherapy_regimen_seed` | `(patient_id, cancer_code)` |
 | Chronic-medication selection | `chronic_medication_seed` | `patient_id` |
-| Discharge-Rx categorical + Bernoulli | `discharge_prescription_seed` | `(patient_id, encounter_id)` |
-| Radiation-therapy per-visit trigger | `radiation_therapy_seed` | `encounter_id` |
 
 All live in `clinosim/seeding.py`.
 

@@ -16,6 +16,7 @@ import types
 from datetime import datetime
 from types import SimpleNamespace
 
+import numpy as np
 import pytest
 
 from clinosim import fired_counters
@@ -61,6 +62,7 @@ def _build(patient, protocol, **kw):
             country_key="us",
             encounter_id="enc-4189",
             **kw,
+            rng=np.random.default_rng(0),
         )
         counts = fired_counters.snapshot()
     finally:

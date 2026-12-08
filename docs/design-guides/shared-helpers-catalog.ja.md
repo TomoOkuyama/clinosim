@@ -26,7 +26,7 @@ Governing spec: [`determinism-and-rng-spec.ja.md`](determinism-and-rng-spec.ja.m
 | `clinosim/determinism.py` `sha_index(salt, n, byte_count)` | ストリーム非消費の `[0, n)` の添字。固定リストから 1 件を選ぶ (文言の変種、カタログの行)。 |
 | `clinosim/seeding.py` `derive_sub_seed(master_seed, module_offset, key)` + `ENRICHER_SEED_OFFSETS` | enricher ごと・キーごとのサブシード。新しい offset を登録し、シードをその場でハッシュしない。 |
 | `clinosim/seeding.py` `derive_phase_rng(master_seed, phase_salt, key)` + フェーズソルト (例 `PHASE_DEATH_DEFERRAL`) | シミュレーションのフェーズとキーごとに独立した生成器。呼び出し側に定数を直書きせず、フェーズソルトを足す。 |
-| `clinosim/seeding.py` `text_seed`, `panel_specimen_seed`, `individual_lab_seed`, `chronic_medication_seed`, `discharge_prescription_seed`, `ambulatory_visit_length_seed`, `issue939_procedure_seed`, `chemotherapy_regimen_seed`, `daily_output_seed`, `radiation_therapy_seed`, `avpu_day_seed`, `complication_avpu_seed`, `newborn_seed`, `newborn_conditions_seed`, `enumeration_case_seed`, `identity_person_seed`, `terminal_course_seed`, `emergency_contact_seed`, `emergency_contact_phone_seed`, `guardian_contact_seed`, `guardian_contact_phone_seed`, `marital_status_seed`, `vasopressor_start_seed`, `complication_treatment_seed`, `co_disease_orders_seed`, `resuscitation_seed`, `epds_screening_seed`, `adl_discharge_seed`, `sleep_study_seed` | 実体ごとの名前付きシード。大半は削除中 (determinism-and-rng-spec §3 の過渡注記、AD-74)。新しく足さない。 |
+| `clinosim/seeding.py` `text_seed`, `chronic_medication_seed`, `issue939_procedure_seed`, `chemotherapy_regimen_seed`, `newborn_seed`, `newborn_conditions_seed`, `enumeration_case_seed`, `identity_person_seed`, `terminal_course_seed`, `emergency_contact_seed`, `emergency_contact_phone_seed`, `guardian_contact_seed`, `guardian_contact_phone_seed`, `marital_status_seed`, `complication_treatment_seed`, `co_disease_orders_seed`, `resuscitation_seed`, `epds_screening_seed`, `sleep_study_seed` | 実体ごとの名前付きシード。大半は削除中 (determinism-and-rng-spec §3 の過渡注記、AD-74)。新しく足さない。 |
 | `clinosim/seeding.py` `rendezvous_pick(key, ids, hashes)` / `id_hashes(ids)` | プール (職員・病室) から 1 人を一様かつ安定に選ぶ。プールが増えても選択が動かない。 |
 | `clinosim/seeding.py` `morse_fall_history_unit(patient_id, encounter_id)` | Morse 転倒歴項目が使う、入院ごとに安定な単位値。 |
 | `clinosim/modules/_shared.py` `normalize_probabilities(p, fallback="raise")` | YAML 由来の確率ベクトルを `rng.choice(p=...)` に渡す前に必ず通す。 |
@@ -35,10 +35,7 @@ Governing spec: [`determinism-and-rng-spec.ja.md`](determinism-and-rng-spec.ja.m
 | `clinosim/modules/order/placed_order_mar.py` `stable_nurse(roster, key, ward=, department=)` | 投与記録の実施看護師を安定ハッシュで選ぶ (乱数を消費しない)。 |
 | `clinosim/fired_counters.py` `count(path, n, when=)` / `count_each(prefix, names)` | 名前を付けたコード経路が実行されたことを数える (Issue #3976)。乱数を消費せず、CIF にも FHIR にも書かれない。`scripts/refactor-diff.sh` が回数を表示する。リファクタリングで移す経路ごとに 1 呼び出しを置く。 |
 | `clinosim/log.py` `info(module, event, **fields)` / `debug(module, event, **fields)` / `phase(module, event)` | 構造化 JSONL イベントを `simulator.log` に 1 行書く (Issue #3993)。基盤モジュールなので、出力アダプタ・ナラティブパス・各モジュールはシミュレータを import せずに呼べる。 |
-| `clinosim/seeding.py` `discharge_day_mar_seed(encounter_id)` | 退院日の投与記録の職員の抽選の seed。退院日の投与は日ごとのループのあとに退院時刻まで記録する (Issue #4430。その日のケトアシドーシスの切り替えでの基礎インスリン初回投与の seed (Issue #4402) に代わる)。入院の乱数列は読まない。 |
-| `clinosim/seeding.py` `facility_discharge_seed` | 生存退院を介護施設への退院に振り分ける抽選の入院ごとのシード (`simulator/discharge_gate.py::sent_to_facility`)。その入院の乱数列は読まない。 |
 | `clinosim/decision_log.py` `decision(rule, *, patient_id, encounter_id, fired, reason, day, **fields)` / `configure(path, rules=)` | 患者単位の判断ログ (Issue #4594): ある患者・受診でルールが発火した/しなかった理由。既定は無効 (呼び出しはすぐ戻る)。`clinosim simulate --decision-log` が `<output-dir>/decisions.log` に 1 判断 1 行の JSON を書き、ルール名は fired counter と同じ名前空間。乱数を消費せず、シミュレーションのコードは読まず、`.log` という名前によりコーパス比較と再現性ハッシュの対象外になる。 |
-| `clinosim/seeding.py` `post_dialysis_mar_seed(encounter_id, day)` | 入院中の血液透析のあとに記録する追加投与の職員の抽選の seed (Issue #4657)。入院の乱数列は読まない。 |
 
 ## 2. 参照データ・設定・年齢帯
 
@@ -195,7 +192,7 @@ Governing specs: [`medication-lifecycle-spec.ja.md`](medication-lifecycle-spec.j
 | `clinosim/modules/triage/engine.py` `ed_phase_window(admission)` / `ed_arrival(admission)` | ED 経由入院の ED 期間 `(admission - admitted_ed_stay(), admission)` とその開始。端を含むかは呼び出し側の比較に従う (Issue #4137)。 |
 | `clinosim/modules/triage/engine.py` `ed_bridge_encounter_id(inpatient_encounter_id)` | ED 経由入院の合成 ED Encounter の id `{入院 id}-ED`。接尾辞を書く唯一の箇所 (Issue #4196)。 |
 | `clinosim/simulator/daily_loop.py` `running_medication_names(run)` | 入院中の薬剤オーダーのうち、その薬剤がまだ続いている(後の中止マーカーがない)ものの名前を発注順に並べたもの。入院日の途中で始める投与(抗血栓療法計画の手順、合併症の抗菌薬・治療)の薬剤安全ゲートが新しいオーダーと照らし合わせる実施中の薬剤 (Issue #4133)。 |
-| `clinosim/simulator/daily_loop.py` `chart_new_orders(stay, run, orders, day, seed, renal=None)` | 入院日の途中で始めたオーダー(昇圧薬の開始、合併症の抗菌薬・治療)のその日の投与を、入院の引数と名前付きシードから作る専用の乱数生成器で記録する。入院の乱数列の引きは増えない。`renal` は与えられたときだけ MAR に渡す (Issue #4133)。 |
+| `clinosim/simulator/daily_loop.py` `chart_new_orders(stay, run, orders, day)` | 入院日の途中で始めたオーダー(昇圧薬の開始、合併症の抗菌薬・治療)のその日の投与を、入院の引数で記録する。職員の抽選は入院の乱数列から引く (Issue #4133)。 |
 | `clinosim/modules/drug_safety/mar_holds.py` `mar_hold_reason(drug, scheduled, holds, flags=None)` / `mar_hold_flags(drug, holds)` / `MarHolds` | 入院中の予定投与を保留するか (昇圧薬の持続静注、カリウム、AKI、乳酸。最後に当てはまったチェックが理由)。MAR はこれに問い合わせ、4 つのチェックをその場に書かない (Issue #4135)。 |
 | `clinosim/modules/drug_safety/vasoactive_hold.py` `vasoactive_infusions(orders)` / `vasoactive_hold_reason(drug, at, infusions)` / `is_vasoactive_infusion(order)` | 昇圧薬・強心薬の投与保留。入院中の持続静注の `(開始, 終了)`、その間に予定された投与を保留する理由、オーダーがそのような持続静注か。`MarHolds` には前二者を渡し、シミュレータの昇圧薬離脱が後者を読む (Issue #4209)。 |
 | `clinosim/modules/renal/clearance.py` `cockcroft_gault(age_years, weight_kg, creatinine_mg_dl, sex, *, age_base, denominator, female_factor, guard)` | 一つの Cockcroft-Gault のクレアチニンクリアランス (mL/min)。係数と端の方針は呼び出し側が渡す (`guard=True`: 体重かクレアチニンが正でない、または年齢が `age_base` 以上なら None)。式を書き直さない (Issue #4136)。 |

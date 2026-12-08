@@ -36,7 +36,6 @@ from clinosim.locale.i18n import t
 from clinosim.modules._shared import get_attr_or_key as _o
 from clinosim.modules.document.narrative.registry import document_loinc
 from clinosim.modules.health_checkup._checkup_thresholds import (
-    BMI_MEASUREMENT_NOISE_SD,
     CHECKUP_TYPE_REGIONAL_UNION_AGE_MIN,
     CHECKUP_TYPE_SPECIFIC_AGE_MIN,
     DBP_MEASUREMENT_NOISE_SD,
@@ -137,9 +136,7 @@ def _derive_checkup_values(patient: Any, rng: np.random.Generator, *, charted_bm
     chronic = _o(patient, "chronic_conditions", []) or []
 
     # BMI is the one computed from the height and weight charted on the
-    # checkup encounter (Issue #3167). The former BMI noise draw stays in the
-    # stream so the later results keep their values (determinism spec §2).
-    rng.normal(0.0, BMI_MEASUREMENT_NOISE_SD)
+    # checkup encounter (Issue #3167).
     bmi = float(charted_bmi)
 
     # SBP/DBP:baseline_vitals が HT stage(FP-I10)を反映済み

@@ -1,0 +1,37 @@
+{
+  "document_id": "doc-ENC-FORCED-0001-426420671490-ED-37",
+  "encounter_id": "ENC-FORCED-0001-426420671490",
+  "narrative": {
+    "facts_used": [
+      "ctx.encounter.chief_complaint",
+      "disease_protocol.narrative.hpi_template.onset_type.acute",
+      "ctx.patient.demographics",
+      "ctx.encounter.chief_complaint",
+      "ctx.patient.chronic_conditions",
+      "encounter.triage_data",
+      "ctx.allergies",
+      "ctx.vitals[0]",
+      "physical_exam_findings.disease_exam",
+      "ctx.orders.ed",
+      "ctx.diagnoses.admission_diagnosis_code",
+      "ctx.encounter.chief_complaint",
+      "ctx.encounter.disposition"
+    ],
+    "generated_at": "2024-06-15T00:56:00Z",
+    "generator": "template",
+    "generator_metadata": {
+      "generator": "template",
+      "lang": "en"
+    },
+    "sections": {
+      "assessment": "ED diagnosis: Acute MI. Chief complaint: Chest pain, diaphoresis, dyspnea.",
+      "chief_complaint": "Chest pain, diaphoresis, dyspnea",
+      "disposition": "Admitted (Chest pain, diaphoresis, dyspnea)",
+      "ed_workup": "Labs: WBC 7888.0 /uL, PT-INR 0.9, AST 24.0 U/L, LDL 184.0 mg/dL [H], troponin I 91.22 ng/mL [H], CK-MB 36.5 ng/mL [H], BNP 86.2 pg/mL, creatinine 1.22 mg/dL. Imaging: 12-lead ECG (ST-T changes suggesting acute myocardial ischemia), echocardiogram (No acute abnormal findings within the imaged range), coronary angiography (Culprit lesion identified; indication for percutaneous coronary intervention), chest X-ray AP (Cardiogenic pulmonary congestion, consider left ventricular dysfunction from acute MI). Medications: Aspirin, Ticagrelor, Heparin, Nitroglycerin. Procedures ordered: O2: Nasal cannula SpO2 >= 94%",
+      "hpi": "62 y/o male patient. Chief complaint: Chest pain, diaphoresis, dyspnea. Symptoms began suddenly and worsened rapidly; presented to the emergency department. History: Chronic ischemic heart disease (IHD), Hypertension (HTN), Dyslipidemia. ROS: no syncope, no sustained palpitations.",
+      "physical_exam": "On arrival: BP 97/68 mmHg, HR 135 bpm, RR 20 /min, SpO2 100%, T 37.1°C. General: unresponsive, pale, diaphoretic, in distress from chest discomfort. Cardiovascular: regular rhythm, no new murmur or rub, jugular venous pressure not elevated. Respiratory: bibasilar crackles.",
+      "triage_details": "Triage level: ESI Level 1. Arrival mode: Walk-in. Allergies: No known drug allergies (NKDA)."
+    },
+    "text": ""
+  }
+}

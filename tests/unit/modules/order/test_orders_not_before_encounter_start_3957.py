@@ -62,20 +62,23 @@ def test_ed_orders_are_not_before_the_arrival_for_a_negative_draw(monkeypatch, c
     ):
         monkeypatch.setattr(emergency, name, -90.0)
     roster = generate_roster("medium", "US", determinism.default_rng(7))
-    record = _simulate_ed_visit(
-        _patient(3, 70),
-        {"name": condition},
-        _START,
-        roster,
-        determinism.default_rng(1003),
-        country="US",
-        force_severity="moderate",
-    )
-    orders = record.orders
-    assert {OrderType.LAB, OrderType.IMAGING} & {o.order_type for o in orders}
-    early = [(o.order_id, o.ordered_datetime) for o in orders if o.ordered_datetime < _START]
-    assert early == []
-    assert all(r.result_datetime >= _START for r in record.lab_results)
+    ordered_types: set = set()
+    for seed in range(1003, 1011):
+        record = _simulate_ed_visit(
+            _patient(3, 70),
+            {"name": condition},
+            _START,
+            roster,
+            determinism.default_rng(seed),
+            country="US",
+            force_severity="moderate",
+        )
+        orders = record.orders
+        ordered_types |= {o.order_type for o in orders}
+        early = [(o.order_id, o.ordered_datetime) for o in orders if o.ordered_datetime < _START]
+        assert early == []
+        assert all(r.result_datetime >= _START for r in record.lab_results)
+    assert {OrderType.LAB, OrderType.IMAGING} & ordered_types
 
 
 # --- admission work-up ------------------------------------------------------------

@@ -47,7 +47,7 @@ them). A new module author should grasp these 9 first:
 | AD-30 | Code is the truth: CIF holds codes only; display text is resolved at output time via `code_lookup()`. |
 | AD-55 | The three classes of data addition: Base (always-on, extends core types) / opt-in Module / always-on Module (near-essential clinical cascade). |
 | AD-56 | Extension goes through the registries (`register_bundle_builder` / `register_output_adapter` / `register_enricher`). Never edit the core dispatch. |
-| AD-59 | Per-order lab RNG isolation: a YAML lab-order edit must not shift unrelated patients' cohorts (`panel_specimen_seed` / `individual_lab_seed`). |
+| AD-59 | Per-order lab RNG isolation (superseded by AD-74: lab results are drawn from the stay's stream). |
 | AD-60 | `clinosim audit run` = the unified verification gate for new-feature PRs (4 axes: structural / clinical / jp_language / silent_no_op). |
 | AD-65 | Two-pass CIF: structural (Stage 1, immutable) and narrative (Stage 2, versioned) are separated at file level. Canonical spec = [`clinosim/modules/output/SPEC.md`](../clinosim/modules/output/SPEC.md). |
 

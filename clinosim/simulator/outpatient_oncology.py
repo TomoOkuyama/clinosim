@@ -423,26 +423,27 @@ def chemo_cycle(
 
 
 def radiation_therapy(
-    patient: PatientProfile, spec: dict, chronic_code: str, encounter: Encounter, visit_date: datetime, country: str
+    patient: PatientProfile,
+    spec: dict,
+    chronic_code: str,
+    encounter: Encounter,
+    visit_date: datetime,
+    country: str,
+    rng: np.random.Generator,
 ) -> list:
     procedures_list: list = []
 
     # Issue #957 slice 3: radiation-therapy Procedure emit for cancer
     # follow-up encounters flagged ``radiation_therapy_eligible: true``.
-    # Fires per chronic-followup visit; the visit's ``ev_rng`` (already
-    # consumed for labs) is not re-used here — instead we key off a
-    # deterministic sub-rng from the encounter id so downstream RNG is
-    # untouched (feedback_rng_neutral_additive_field pattern).
+    # Fires per chronic-followup visit, drawn from the visit's ``rng``.
     if chronic_code and spec.get("radiation_therapy_eligible"):
-        from clinosim.seeding import radiation_therapy_seed
         from clinosim.types.procedure import ProcedureRecord
 
-        _rt_rng = determinism.default_rng(radiation_therapy_seed(encounter.encounter_id))
         # Fire on ~40 % of follow-up visits (approximate: active RT course
         # is a subset of the follow-up window, real cadence is 5x/week for
         # 5-7 weeks then off, folded into a per-visit probability here).
         _rt_cfg = load_chronic_followup().get("_radiation_therapy") or {}
-        if _rt_rng.random() < float(_rt_cfg.get("visit_probability", 0.4)):
+        if rng.random() < float(_rt_cfg.get("visit_probability", 0.4)):
             count("outpatient.radiation_therapy.given")
             _rt_code = radiation_therapy_code(country)
             _rt_start = visit_date + timedelta(minutes=OUTPATIENT_LAB_ORDER_OFFSET_MIN)

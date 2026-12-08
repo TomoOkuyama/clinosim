@@ -5,7 +5,6 @@
     "facts_used": [
       "ctx.vitals.today",
       "physical_exam_findings.dip_then_recovery.day_19",
-      "ctx.complications_events:pe_consciousness_delirium",
       "ctx.exam.unchanged_from_previous_day",
       "ctx.day_index",
       "ctx.clinical_course_archetype"
@@ -40,10 +39,10 @@
     },
     "sections": {
       "assessment": "[Mock LLM response #21 — assessment]",
-      "objective": "BP 111/75 mmHg, HR 120 回/分, RR 20 回/分, SpO2 98% (鼻カニューラ 2 L/分), T 37.1°C (直近24時間: 最高体温 38.8°C、HR 最大 127 回/分、SpO2 最低 94%)。一般状態: 覚醒しているが注意が持続せず、見当識障害を認める。呼吸器: 呼吸音清明、酸素投与下。循環器、腹部、神経: 前日と著変なし",
+      "objective": "BP 114/80 mmHg, HR 122 回/分, RR 24 回/分, SpO2 95% (RA), T 38.4°C, 酸素投与終了 (直近24時間: 最高体温 38.6°C、SpO2 最低 94%)。呼吸器: 呼吸音清明、頻呼吸。一般状態、循環器、腹部、神経: 前日と著変なし",
       "plan": "[Mock LLM response #21 — plan]",
       "subjective": "[Mock LLM response #21 — subjective]"
     },
-    "text": "S（主観） [Mock LLM response #21 — subjective]\nO（客観） BP 111/75 mmHg, HR 120 回/分, RR 20 回/分, SpO2 98% (鼻カニューラ 2 L/分), T 37.1°C (直近24時間: 最高体温 38.8°C、HR 最大 127 回/分、SpO2 最低 94%)。一般状態: 覚醒しているが注意が持続せず、見当識障害を認める。呼吸器: 呼吸音清明、酸素投与下。循環器、腹部、神経: 前日と著変なし\nA（評価） [Mock LLM response #21 — assessment]\nP（計画） [Mock LLM response #21 — plan]"
+    "text": "S（主観） [Mock LLM response #21 — subjective]\nO（客観） BP 114/80 mmHg, HR 122 回/分, RR 24 回/分, SpO2 95% (RA), T 38.4°C, 酸素投与終了 (直近24時間: 最高体温 38.6°C、SpO2 最低 94%)。呼吸器: 呼吸音清明、頻呼吸。一般状態、循環器、腹部、神経: 前日と著変なし\nA（評価） [Mock LLM response #21 — assessment]\nP（計画） [Mock LLM response #21 — plan]"
   }
 }

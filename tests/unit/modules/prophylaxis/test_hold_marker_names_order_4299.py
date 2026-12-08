@@ -116,6 +116,8 @@ def test_every_stop_marker_of_a_forced_bleed_stay_names_the_stopped_prophylaxis(
             severity="moderate",
             patient_overrides={"age": 71, "sex": "M"},
             force_complications=[{"name": "bleeding_uremic_platelet_dysfunction", "day": 3}],
+            # the stay includes the hospital day the bleed is forced on, whatever length is sampled
+            force_alive_through_day=6,
         ),
         SimulatorConfig(random_seed=42, country=country),
     )

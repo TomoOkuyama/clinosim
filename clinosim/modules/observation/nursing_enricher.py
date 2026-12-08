@@ -137,7 +137,6 @@ def enrich_nursing(ctx) -> None:
                 adld,
                 loc,
                 has_iv=str(d) in iv_dates,
-                rng=rng,
                 has_secondary_diagnosis=has_secondary,
                 fell_recently=fell_recently,
                 forgets_limitations=forgets_from is not None and d is not None and forgets_from <= _as_date(d),

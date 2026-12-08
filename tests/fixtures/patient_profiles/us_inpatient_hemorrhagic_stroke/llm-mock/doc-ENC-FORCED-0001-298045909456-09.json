@@ -8,7 +8,6 @@
       "ctx.vitals[day_7].en",
       "ctx.progress_assessment.state_composed.en",
       "ctx.progress_plan.state_composed.en",
-      "ctx.safety_skips",
       "ctx.day_index",
       "ctx.clinical_course_archetype"
     ],
@@ -42,10 +41,10 @@
     },
     "sections": {
       "assessment": "[Mock LLM response #9 — assessment]",
-      "objective": "BP 113/79 mmHg, HR 101 bpm, RR 18 /min, SpO2 96% (RA), T 36.9°C",
+      "objective": "BP 116/74 mmHg, HR 110 bpm, RR 18 /min, SpO2 97% (RA), T 36.5°C",
       "plan": "[Mock LLM response #9 — plan]",
       "subjective": "[Mock LLM response #9 — subjective]"
     },
-    "text": "S: [Mock LLM response #9 — subjective]\nO: BP 113/79 mmHg, HR 101 bpm, RR 18 /min, SpO2 96% (RA), T 36.9°C\nA: [Mock LLM response #9 — assessment]\nP: [Mock LLM response #9 — plan]"
+    "text": "S: [Mock LLM response #9 — subjective]\nO: BP 116/74 mmHg, HR 110 bpm, RR 18 /min, SpO2 97% (RA), T 36.5°C\nA: [Mock LLM response #9 — assessment]\nP: [Mock LLM response #9 — plan]"
   }
 }

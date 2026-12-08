@@ -26,7 +26,7 @@ ADR (AD-1 〜 AD-71) は [`docs/architecture/`](architecture/README.ja.md) 配�
 | AD-30 | Code is the truth: CIF は code のみ保持、display text は出力時に `code_lookup()` で解決 |
 | AD-55 | データ追加の 3 分類: Base(always-on、core 型拡張)/ opt-in Module / always-on Module(near-essential clinical cascade) |
 | AD-56 | 拡張は registry 経由(`register_bundle_builder` / `register_output_adapter` / `register_enricher`)。core dispatch を編集しない |
-| AD-59 | per-order lab RNG isolation: YAML の lab order 編集が無関係患者の cohort を shift させない(`panel_specimen_seed` / `individual_lab_seed`) |
+| AD-59 | per-order lab RNG isolation (AD-74 で置き換え: 検査結果は入院の乱数列から引く) |
 | AD-60 | `clinosim audit run` = 新機能 PR の統一 verification gate(structural / clinical / jp_language / silent_no_op の 4 軸) |
 | AD-65 | two-pass CIF: structural(Stage 1、immutable)と narrative(Stage 2、versioned)を file-level 分離。canonical spec = [`clinosim/modules/output/SPEC.md`](../clinosim/modules/output/SPEC.md) |
 

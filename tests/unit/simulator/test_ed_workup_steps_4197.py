@@ -24,12 +24,13 @@ pytestmark = pytest.mark.unit
 
 _START = datetime(2026, 3, 2, 10, 0)
 _STEPS = ("_ed_lab_orders", "_ed_imaging_orders", "_ed_treatment_orders")
+_ORIGINAL = {name: getattr(emergency, name) for name in _STEPS}
 
 
 def _visit(monkeypatch, condition: str, seed: int):
     returned: dict[str, list] = {}
     for name in _STEPS:
-        step = getattr(emergency, name)
+        step = _ORIGINAL[name]
 
         def _spy(*args, _step=step, _name=name, **kwargs):
             assert _name not in returned, f"{_name} called twice"
@@ -57,13 +58,16 @@ def _visit(monkeypatch, condition: str, seed: int):
 
 
 def test_the_visit_orders_are_the_labs_then_imaging_then_treatment_of_the_named_steps(monkeypatch) -> None:
-    record, returned, _ = _visit(monkeypatch, "elderly_fall", 1003)
-    assert set(returned) == set(_STEPS)
-    lab_orders, lab_results = returned["_ed_lab_orders"]
-    imaging = returned["_ed_imaging_orders"]
-    treatment = returned["_ed_treatment_orders"]
-    # The scenario exercises every step (pinned condition and seed).
-    assert lab_orders and imaging and treatment
+    for seed in range(1003, 1023):
+        record, returned, _ = _visit(monkeypatch, "elderly_fall", seed)
+        assert set(returned) == set(_STEPS)
+        lab_orders, lab_results = returned["_ed_lab_orders"]
+        imaging = returned["_ed_imaging_orders"]
+        treatment = returned["_ed_treatment_orders"]
+        if lab_orders and imaging and treatment:
+            break
+    else:
+        pytest.fail("no seed exercised every step")
     assert {o.order_type for o in lab_orders} == {OrderType.LAB}
     assert {o.order_type for o in imaging} == {OrderType.IMAGING}
     assert OrderType.LAB not in {o.order_type for o in treatment}

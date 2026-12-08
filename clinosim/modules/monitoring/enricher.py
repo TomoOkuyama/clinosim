@@ -15,8 +15,7 @@ Determinism:
 - Uses a per-patient sub-RNG derived from
   ``ENRICHER_SEED_OFFSETS["medication_monitoring"]`` so master RNG is not
   touched (matches the ``care_level`` / ``family_history`` pattern).
-- Per-order noise draws use ``individual_lab_seed(order_id)`` — identical
-  isolation to ``outpatient.py`` and ``inpatient.py`` Pass 1 (AD-16).
+- Per-order noise draws come from the same per-patient enricher RNG.
 - The synthetic order_id is content-derived
   (``ORD-<encounter_id>-MED-MON-<NN>``), so it stays stable across repeated
   runs on the same seed.
@@ -51,7 +50,7 @@ from clinosim.modules.observation.engine import (
 )
 from clinosim.modules.observation.engine import determine_flag as _determine_flag
 from clinosim.modules.patient.medication_timeline import medications_of_record, with_medications
-from clinosim.seeding import ENRICHER_SEED_OFFSETS, derive_sub_seed, individual_lab_seed
+from clinosim.seeding import ENRICHER_SEED_OFFSETS, derive_sub_seed
 from clinosim.types.encounter import EncounterType, Order, OrderResult, OrderStatus
 
 
@@ -137,8 +136,7 @@ def _inject_for_record(
         for analyte in existing:
             last_drawn[(pid_key, analyte)] = enc_dt
 
-    # Per-patient sub-RNG for enricher-scoped micro-decisions (currently only
-    # scheduling jitter within the encounter). Master RNG is untouched.
+    # Per-patient sub-RNG for enricher-scoped draws (scheduling jitter and lab noise).
     pid = getattr(patient, "patient_id", "") or ""
     enricher_rng = determinism.default_rng(
         derive_sub_seed(master_seed, ENRICHER_SEED_OFFSETS["medication_monitoring"], pid or "x")
@@ -311,14 +309,13 @@ def _inject_one_lab(
     """Append one synthetic monitoring Order + OrderResult to the record."""
     enc_id = getattr(encounter, "encounter_id", "") or "ENC"
     order_id = f"ORD-{enc_id}-MED-MON-{injected_index:02d}"
-    lab_rng = determinism.default_rng(individual_lab_seed(order_id))
 
     admit_dt = getattr(encounter, "admission_datetime", None)
     if admit_dt is None:
         return
 
-    # One enricher-scoped draw per lab keeps the stream (and the master RNG)
-    # as before; where it lands is the encounter's business (Issue #3867).
+    # One enricher-scoped draw per lab; where it lands is the encounter's
+    # business (Issue #3867).
     timing = load_monitoring_timing()
     draw = timing["draw_minutes"]
     jitter_min = int(enricher_rng.integers(int(draw["low"]), int(draw["high"])))
@@ -330,11 +327,11 @@ def _inject_one_lab(
     if is_qualitative_test(analyte):
         # Categorical result (e.g. urine drug screen, Issue #2146): no numeric
         # true value; the analyte's result distribution decides.
-        observed = generate_lab_result(analyte, 0.0, lab_rng)
+        observed = generate_lab_result(analyte, 0.0, enricher_rng)
     else:
         if true_value is None or true_value <= 0:
             return
-        observed = generate_lab_result(analyte, float(true_value), lab_rng)
+        observed = generate_lab_result(analyte, float(true_value), enricher_rng)
     flag = _determine_flag(
         analyte,
         observed,

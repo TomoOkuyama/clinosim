@@ -7,6 +7,7 @@
       "ctx.author_practitioner_id",
       "ctx.vitals.shift",
       "ctx.vitals.shift.pain",
+      "ctx.medications.shift.not_given",
       "ctx.intake_output_records.previous_day",
       "ctx.orders.diet.shift",
       "ctx.adl_assessments.shift",
@@ -22,6 +23,6 @@
       "shift": "evening"
     },
     "sections": {},
-    "text": "[Nursing Shift Note - evening shift] Day 4\nRecorded by: Stacy French\nPatient status: BP 101/76, HR 107, SpO2 100%, T 36.1°C.\nMeds administered: Insulin Glargine, Enoxaparin.\nNo pain reported (NRS 0).\nPrevious day (6/17) fluid balance: intake 2488 mL, output 2579 mL (urine 1938 mL), net -91 mL.\nDiet: Regular diet, feeding needs partial help, oral intake the previous day 1102 mL.\nADL: Barthel Index 70/100 (minimal assistance); mobility walks with help, toileting needs partial help. Assistance provided as needed."
+    "text": "[Nursing Shift Note - evening shift] Day 4\nRecorded by: Stacy French\nPatient status: BP 105/73, HR 97, SpO2 99%, T 35.7°C.\nMeds administered: Insulin, Regular, Human, Potassium Chloride, Enoxaparin.\nNo pain reported (NRS 0).\nPatient refused Normal Saline dose.\nPrevious day (6/17) fluid balance: intake 2229 mL, output 1986 mL (urine 1151 mL), net +243 mL.\nDiet: Regular diet, feeding independent, oral intake the previous day 733 mL.\nADL: Barthel Index 75/100 (minimal assistance); mobility walks with help, toileting needs partial help. Assistance provided as needed."
   }
 }

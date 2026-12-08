@@ -72,10 +72,9 @@ def test_marginal_coverage_never_rises_along_a_series(country):
             assert all(b <= a for a, b in zip(marg, marg[1:])), (country, name, sex, marg)
 
 
-def test_draw_count_per_dose_unchanged():
-    """The coverage threshold changes, the draws do not: a series whose doses
-    are all given consumes the same stream as before (one offset draw and
-    one coverage draw per dose)."""
+def test_one_coverage_draw_per_dose():
+    """A series whose doses are all given consumes one coverage draw per dose
+    (the dose date snaps to the well-child anchor and draws nothing)."""
     from clinosim.modules.immunization.engine import generate_immunizations
     from clinosim.types.patient import PatientProfile
 
@@ -98,6 +97,5 @@ def test_draw_count_per_dose_unchanged():
     assert len(recs) == 3
     ref = np.random.default_rng(11)
     for _ in range(3):
-        ref.integers(0, 21)
         ref.random()
     assert rng.random() == ref.random()

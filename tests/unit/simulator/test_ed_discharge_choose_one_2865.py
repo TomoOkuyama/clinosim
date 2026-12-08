@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from datetime import datetime, timedelta
 
+import numpy as np
 import pytest
 
 from clinosim.codes.hl7_encounter import DischargeDisposition
@@ -27,7 +28,9 @@ def _rx(i: int, country: str, chronic: tuple[str, ...] = ()) -> list[str]:
     enc.discharge_datetime = t0 + timedelta(hours=3)
     enc.discharge_disposition = DischargeDisposition.HOME
     protocol = load_encounter_condition("uti_uncomplicated")
-    rx = _ed_discharge_prescription(protocol, patient, enc, ["N39.0"], country, "uti_uncomplicated")
+    rx = _ed_discharge_prescription(
+        protocol, patient, enc, ["N39.0"], country, "uti_uncomplicated", np.random.default_rng(i)
+    )
     return [str(item["drug_name"]) for item in (rx.items if rx else [])]
 
 

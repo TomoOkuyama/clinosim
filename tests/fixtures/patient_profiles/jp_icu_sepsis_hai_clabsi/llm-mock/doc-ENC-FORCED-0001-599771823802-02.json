@@ -38,10 +38,10 @@
     },
     "sections": {
       "assessment": "[Mock LLM response #2 — assessment]",
-      "objective": "BP 87/64 mmHg, HR 149 回/分, RR 17 回/分, SpO2 98% (酸素マスク 5 L/分), T 38.2°C (直近24時間: 最高体温 40.2°C、HR 最大 152 回/分、RR 最大 21 回/分、SpO2 最低 93%)。一般状態: 傾眠、呼びかけに反応する、重篤感がある、発熱あり。皮膚: 皮膚のまだら模様、四肢冷感。循環器: 頻脈、毛細血管再充満時間の延長、血圧低下。呼吸器: 呼吸数増加、酸素投与下",
+      "objective": "BP 88/62 mmHg, HR 150 回/分, RR 18 回/分, SpO2 95% (鼻カニューラ 2.5 L/分), T 39.6°C (直近24時間: HR 最大 153 回/分、RR 最大 21 回/分、SpO2 最低 93%)。一般状態: 傾眠、呼びかけに反応する、重篤感がある、発熱あり。皮膚: 皮膚のまだら模様、四肢冷感。循環器: 頻脈、毛細血管再充満時間の延長、血圧低下。呼吸器: 呼吸数増加、酸素投与下。神経: 痛み刺激でのみ反応、従命不可",
       "plan": "[Mock LLM response #2 — plan]",
       "subjective": "[Mock LLM response #2 — subjective]"
     },
-    "text": "S（主観） [Mock LLM response #2 — subjective]\nO（客観） BP 87/64 mmHg, HR 149 回/分, RR 17 回/分, SpO2 98% (酸素マスク 5 L/分), T 38.2°C (直近24時間: 最高体温 40.2°C、HR 最大 152 回/分、RR 最大 21 回/分、SpO2 最低 93%)。一般状態: 傾眠、呼びかけに反応する、重篤感がある、発熱あり。皮膚: 皮膚のまだら模様、四肢冷感。循環器: 頻脈、毛細血管再充満時間の延長、血圧低下。呼吸器: 呼吸数増加、酸素投与下\nA（評価） [Mock LLM response #2 — assessment]\nP（計画） [Mock LLM response #2 — plan]"
+    "text": "S（主観） [Mock LLM response #2 — subjective]\nO（客観） BP 88/62 mmHg, HR 150 回/分, RR 18 回/分, SpO2 95% (鼻カニューラ 2.5 L/分), T 39.6°C (直近24時間: HR 最大 153 回/分、RR 最大 21 回/分、SpO2 最低 93%)。一般状態: 傾眠、呼びかけに反応する、重篤感がある、発熱あり。皮膚: 皮膚のまだら模様、四肢冷感。循環器: 頻脈、毛細血管再充満時間の延長、血圧低下。呼吸器: 呼吸数増加、酸素投与下。神経: 痛み刺激でのみ反応、従命不可\nA（評価） [Mock LLM response #2 — assessment]\nP（計画） [Mock LLM response #2 — plan]"
   }
 }

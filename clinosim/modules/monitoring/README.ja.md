@@ -76,9 +76,7 @@ lab を visit の `visit_labs` に merge する。
 - enricher 経路の患者単位サブ RNG:
   `derive_sub_seed(master_seed, offset, patient_id)` — master RNG
   未消費 (care_level / family_history pattern に一致)。
-- per-lab noise draw は `individual_lab_seed(order_id)`
-  ([`clinosim/seeding.py`](../../seeding.py)) — `outpatient.py`,
-  `inpatient.py` Pass 1 と同じ AD-59 per-order 分離。
+- per-lab noise draw は同じ患者単位の enricher RNG から引く。
 - 合成 order id は content 由来 (`ORD-<encounter_id>-MED-MON-<NN>`)
   なので同 seed の repeated run で安定。
 - 慢性外来経路: 各 rule の `per_visit_probability` gate は
@@ -101,8 +99,7 @@ lab を visit の `visit_labs` に merge する。
 - `clinosim.modules.observation.engine` — `canonical_lab_name`,
   `generate_lab_result`, `get_lab_unit`, `is_qualitative_test`,
   `determine_flag` (単一の lab-emission surface)。
-- `clinosim.seeding` — `ENRICHER_SEED_OFFSETS`, `derive_sub_seed`,
-  `individual_lab_seed`。
+- `clinosim.seeding` — `ENRICHER_SEED_OFFSETS`, `derive_sub_seed`。
 - `clinosim.types.encounter` — `EncounterType`, `Order`,
   `OrderResult`, `OrderStatus`。
 - `pydantic`, `numpy`。

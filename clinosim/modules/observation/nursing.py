@@ -34,8 +34,6 @@ from clinosim.modules.observation._nursing_score_thresholds import (
     MORSE_GAIT_IMPAIRED_MAX_EXCLUSIVE,
     MORSE_GAIT_WEAK_MAX_EXCLUSIVE,
     MORSE_HISTORY_AGE_THRESHOLD,
-    MORSE_JITTER_HIGH,
-    MORSE_JITTER_LOW,
     MORSE_SCORE_MAX,
     MORSE_SCORE_MIN,
     NEWS2_SCORE_MAX,
@@ -103,14 +101,11 @@ def compute_gcs(consciousness_level: str, perfusion_status: float, rng: np.rando
     base = int(cfg["avpu_base"].get(consciousness_level, 15))
     # Poor perfusion (shock/encephalopathy) nudges GCS down slightly, deterministic + small noise.
     decrement = int(round((1.0 - perfusion_status) * GCS_PERFUSION_DECREMENT_SCALE))
-    # Always consume the jitter RNG draw to preserve the master-rng stream
-    # shape (feedback_rng_shift_patient_cache_cascade). Issue #911: for AVPU
-    # ``A`` (Alert) the GCS is strictly 15 by definition — an Alert patient
-    # is fully conscious, so the downward jitter must not fire. Consumers
-    # (per the audit) treat "Alert with GCS < 15" as a clinical
+    # Issue #911: for AVPU ``A`` (Alert) the GCS is strictly 15 by definition —
+    # an Alert patient is fully conscious, so the downward jitter is not drawn.
+    # Consumers (per the audit) treat "Alert with GCS < 15" as a clinical
     # contradiction. Non-Alert bands keep the ±1 jitter for realism.
-    _jitter_draw = int(rng.integers(GCS_JITTER_LOW, GCS_JITTER_HIGH, endpoint=True))
-    jitter = 0 if consciousness_level == "A" else _jitter_draw
+    jitter = 0 if consciousness_level == "A" else int(rng.integers(GCS_JITTER_LOW, GCS_JITTER_HIGH, endpoint=True))
     score = base - decrement - jitter
     return max(cfg["min"], min(cfg["max"], score))
 
@@ -207,7 +202,6 @@ def compute_morse_fall_risk(
     adl: dict,
     consciousness_level: str,
     has_iv: bool,
-    rng: np.random.Generator,
     has_secondary_diagnosis: bool = False,
     fell_recently: bool | None = None,
     forgets_limitations: bool = False,
@@ -215,9 +209,8 @@ def compute_morse_fall_risk(
     """Morse Fall Scale: ``(total, risk level, items)`` (Issue #2692).
 
     The six published items are scored and the total is their sum, so it is
-    always a valid Morse score (a multiple of 5). The former ±5 jitter draw
-    is still taken, and discarded, so the RNG stream is consumed as before.
-    The mental-status item scores an impaired level of consciousness or a
+    always a valid Morse score (a multiple of 5), and nothing is drawn. The
+    mental-status item scores an impaired level of consciousness or a
     patient who ``forgets_limitations`` (Issue #3307).
     """
     cfg = _scores()["morse"]
@@ -242,7 +235,6 @@ def compute_morse_fall_risk(
         ),
         "morse_mental": cfg["mental_status_forgets_limits"] if consciousness_level != "A" or forgets_limitations else 0,
     }
-    rng.integers(MORSE_JITTER_LOW, MORSE_JITTER_HIGH, endpoint=True)  # kept for stream shape
     score = max(MORSE_SCORE_MIN, min(MORSE_SCORE_MAX, sum(items.values())))
     level = "low"
     for low, lvl in cfg["risk_levels"]:

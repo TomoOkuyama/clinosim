@@ -7,6 +7,7 @@ from __future__ import annotations
 from datetime import datetime, timedelta
 from types import SimpleNamespace
 
+import numpy as np
 import pytest
 
 from clinosim.modules.order.post_dialysis_dose import post_dialysis_administrations, supplemental_dose_text
@@ -186,11 +187,10 @@ def test_the_stay_step_charts_nothing_without_a_session_or_without_a_carrying_or
     order = _dialysis_order("piperacillin_tazobactam", "4.5g IV q6h")
     plain = SimpleNamespace(hemodialysis_supplemental_dose_mg=None)
     kw = {
-        "day": 1,
         "admission_time": _ADM,
-        "encounter_id": "ENC-4656",
         "department": "internal_medicine",
         "roster": None,
+        "rng": np.random.default_rng(4656),
     }
     assert post_dialysis_doses(None, [order], **kw) == []  # type: ignore[arg-type]
     session = SimpleNamespace(end_datetime=_ADM)

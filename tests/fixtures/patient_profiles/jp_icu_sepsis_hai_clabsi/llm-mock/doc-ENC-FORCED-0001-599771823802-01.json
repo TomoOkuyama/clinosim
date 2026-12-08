@@ -25,14 +25,14 @@
       "lang": "ja"
     },
     "sections": {
-      "admission_results": "検査（異常値）: D-ダイマー 1.08 ug/mL [H]、PCT 15.27 ng/mL [H]、乳酸 7.5 mmol/L [H]、WBC 14366 /uL [H]、CRP 23.75 mg/dL [H]、K 5.6 mmol/L [H] (高K血症)、ほか異常値 8 項目。画像・生理検査: 腹部・骨盤 CT（今回撮像範囲内に急性期異常所見を認めず）、胸部単純X線撮影 正面 (AP)（両側下葉肺炎、敗血症の感染源として矛盾せず）",
+      "admission_results": "検査（異常値）: 乳酸 7.1 mmol/L [H]、PCT 21.78 ng/mL [H]、D-ダイマー 1.16 ug/mL [H]、WBC 9844 /uL [H]、CRP 25.97 mg/dL [H]、K 5.6 mmol/L [H] (高K血症)、ほか異常値 8 項目。画像・生理検査: 腹部・骨盤 CT（今回撮像範囲内に急性期異常所見を認めず）、胸部単純X線撮影 正面 (AP)（両側下葉肺炎、敗血症の感染源として矛盾せず）",
       "allergies": "薬物アレルギーなし（NKDA）",
       "assessment_and_plan": "[Mock LLM response #1 — assessment_and_plan]",
       "chief_complaint": "施設での意識レベル低下と高熱",
       "family_history": "特記家族歴なし",
       "hpi": "[Mock LLM response #1 — hpi]",
       "medications_at_home": "常用薬なし",
-      "past_medical_history": "慢性腎臓病 (CKD G4, eGFR 29.1 (2024-06-15)) [N18.9]",
+      "past_medical_history": "慢性腎臓病 (CKD G4, eGFR 27.9 (2024-06-15)) [N18.9]",
       "physical_examination": "バイタルサイン: BP 95/65 mmHg, HR 143/min, T 38.4°C, SpO2 93% (RA), RR 21/min。一般状態: 傾眠、呼びかけに反応する、重篤感がある。皮膚: 皮膚のまだら模様、四肢冷感。循環器: 頻脈、毛細血管再充満時間の延長。呼吸器: 呼吸数増加",
       "social_history": "喫煙歴: 非喫煙者; 飲酒歴: 飲酒なし; 職業: その他"
     },

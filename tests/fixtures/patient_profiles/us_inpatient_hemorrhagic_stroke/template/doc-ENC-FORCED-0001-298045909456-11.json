@@ -8,7 +8,6 @@
       "ctx.vitals[day_9].en",
       "ctx.progress_assessment.state_composed.en",
       "ctx.progress_plan.state_composed.en",
-      "ctx.safety_skips",
       "ctx.day_index",
       "ctx.clinical_course_archetype"
     ],
@@ -41,11 +40,11 @@
       }
     },
     "sections": {
-      "assessment": "Problem: Nontraumatic intracerebral hemorrhage, unspecified (I61.9), hospital day 10. Post-operative day 9 (Craniotomy for intracranial hematoma evacuation). Complications noted (DVT, onset hospital day 5); management ongoing. Abnormal vital signs persisting (tachycardia); no improvement yet.",
-      "objective": "BP 112/81 mmHg, HR 101 bpm, RR 17 /min, SpO2 100% (RA), T 36.7°C",
-      "plan": "Continue current medications: Nicardipine. Diet: Soft diet.\n- Rivaroxaban was held during this admission because of the intracranial hemorrhage of this admission, which rules out anticoagulation for DVT.",
-      "subjective": "Hospital day 10. Continuing planned therapy; symptoms broadly stable."
+      "assessment": "Problem: Nontraumatic intracerebral hemorrhage, unspecified (I61.9), hospital day 10. Post-operative day 9 (Craniotomy for intracranial hematoma evacuation). Complications noted (delirium, onset hospital day 8); management ongoing. Abnormal vital signs persisting (tachycardia); no improvement yet. Notable labs (past 24 h): glucose 105 mg/dL [H] (prior 101).",
+      "objective": "BP 116/77 mmHg, HR 101 bpm, RR 20 /min, SpO2 98% (RA), T 37.3°C (past 24 h: Tmax 38.1°C, HR max 105 bpm)",
+      "plan": "Continue current medications: Nicardipine. Diet: Soft diet.",
+      "subjective": "Hospital day 10. Fever up to 38.1°C in the past 24 h; now 37.3°C, below the fever threshold."
     },
-    "text": "S: Hospital day 10. Continuing planned therapy; symptoms broadly stable.\nO: BP 112/81 mmHg, HR 101 bpm, RR 17 /min, SpO2 100% (RA), T 36.7°C\nA: Problem: Nontraumatic intracerebral hemorrhage, unspecified (I61.9), hospital day 10. Post-operative day 9 (Craniotomy for intracranial hematoma evacuation). Complications noted (DVT, onset hospital day 5); management ongoing. Abnormal vital signs persisting (tachycardia); no improvement yet.\nP: Continue current medications: Nicardipine. Diet: Soft diet.\n- Rivaroxaban was held during this admission because of the intracranial hemorrhage of this admission, which rules out anticoagulation for DVT."
+    "text": "S: Hospital day 10. Fever up to 38.1°C in the past 24 h; now 37.3°C, below the fever threshold.\nO: BP 116/77 mmHg, HR 101 bpm, RR 20 /min, SpO2 98% (RA), T 37.3°C (past 24 h: Tmax 38.1°C, HR max 105 bpm)\nA: Problem: Nontraumatic intracerebral hemorrhage, unspecified (I61.9), hospital day 10. Post-operative day 9 (Craniotomy for intracranial hematoma evacuation). Complications noted (delirium, onset hospital day 8); management ongoing. Abnormal vital signs persisting (tachycardia); no improvement yet. Notable labs (past 24 h): glucose 105 mg/dL [H] (prior 101).\nP: Continue current medications: Nicardipine. Diet: Soft diet."
   }
 }

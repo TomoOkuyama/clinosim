@@ -90,19 +90,6 @@ def test_a_study_listed_for_one_country_is_not_ordered_in_another(serve, country
     assert _studies(_visit(cond, 1, country)) == expected
 
 
-def test_the_country_filter_leaves_the_visit_stream_unchanged(serve) -> None:
-    plain = _condition("wrist_fracture", [{"test": "Wrist_Xray_AP_Lateral", "probability": 1.0}])
-    listed = _condition("wrist_fracture", [{"test": "Wrist_Xray_AP_Lateral", "probability": 1.0, "countries": ["JP"]}])
-
-    def others(rec):
-        return [(o.display_name, o.ordered_datetime) for o in rec.orders if o.order_type != OrderType.IMAGING]
-
-    serve(plain)
-    first = others(_visit(plain, 2))
-    serve(listed)
-    assert first == others(_visit(listed, 2))
-
-
 def test_the_order_carries_the_abnormal_rate(serve) -> None:
     rate = {"any": 0.25, "severe": 0.5}
     cond = _condition(

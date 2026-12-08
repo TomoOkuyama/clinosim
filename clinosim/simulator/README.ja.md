@@ -96,9 +96,10 @@ clinosim test-disease bacterial_pneumonia --archetype treatment_resistant -n 5
 - [`clinosim/seeding.py`](../seeding.py) (`clinosim.simulator` 外の
   パッケージ直下) が per-phase / per-entity サブ RNG を派生
   (`derive_sub_seed` / `derive_phase_rng`)。`memoize.py` は F4
-  スナップショット memoize (`--cache-dir`) を提供。新しい乱数は影響
-  する対象をキーにした専用サブ RNG から引き、他の対象の乱数列を
-  ずらさない。
+  スナップショット memoize (`--cache-dir`) を提供。新しい乱数は
+  スコープにある RNG (入院の判断なら入院の RNG、ED・外来の受診ならその
+  受診の RNG) から引く。他の入院の値が動くことは、同一オプションなら
+  同一データである限り許される。
 - `tests/integration/` 配下の統合テストが代表的集団の固定 seed で
   byte-diff 決定性を pin。
 
@@ -218,7 +219,7 @@ clinosim/simulator/
                          A41.x 感染症の後に続く副傷病コードとして記録する
                          (Issue #3448)
   emergency.py (検査・治療) ED 受診のオーダーは 3 つの名前付きステップがこの順に受診の乱数列で作る:
-                         _ed_lab_orders (検査オーダーとその結果、検査オーダーごとのサブ RNG)、
+                         _ed_lab_orders (検査オーダーとその結果)、
                          _ed_imaging_orders、_ed_treatment_orders (Issue #4197)
 ```
 
@@ -331,9 +332,9 @@ CLI サブコマンドハンドラ (12 ファイル):
   _vitals_schedule_thresholds.py
 ```
 
-退院処方 (`discharge_rx.py`、Issue #4189): `build_discharge_rx` は `_DischargeDraft` を 1 つ作り (呼び出しの引数、保留が名指しできる薬剤キー、プロトコルの退院時保留、持参薬、それまでの処方項目・重複判定キー・保留の待ち行列)、候補項目をすべて、それを第 1 引数に取るモジュールレベルの判定関数に渡す: `_append_item` (アレルギー、中止クラス、腎機能による保留、AKI による保留、プロトコルによる保留、重複、抗血栓薬 3 剤併用、併用整理、用量)、`_allergy_conflict` (代替薬を `_append_item` 経由で処方する)、`_aki_hold`、`_reconcile_conflict`、`_record_hold`。各判定は項目を除く・置き換えるときに自身を数える (`discharge.hold.renal`、`discharge.hold.protocol`、`discharge.hold.aki`、`discharge.hold.allergy`、`discharge.reconcile.dropped`、`discharge.reconcile.evicted`。`clinosim/fired_counters.py`)。判定関数は乱数を引かない。乱数ストリームは `discharge_prescription_seed` による受診ごとのサブ RNG だけで、下記の取得元ステップのうち 2 つの中で `select_with_exclusive_classes` が引く。
+退院処方 (`discharge_rx.py`、Issue #4189): `build_discharge_rx` は `_DischargeDraft` を 1 つ作り (呼び出しの引数、保留が名指しできる薬剤キー、プロトコルの退院時保留、持参薬、それまでの処方項目・重複判定キー・保留の待ち行列)、候補項目をすべて、それを第 1 引数に取るモジュールレベルの判定関数に渡す: `_append_item` (アレルギー、中止クラス、腎機能による保留、AKI による保留、プロトコルによる保留、重複、抗血栓薬 3 剤併用、併用整理、用量)、`_allergy_conflict` (代替薬を `_append_item` 経由で処方する)、`_aki_hold`、`_reconcile_conflict`、`_record_hold`。各判定は項目を除く・置き換えるときに自身を数える (`discharge.hold.renal`、`discharge.hold.protocol`、`discharge.hold.aki`、`discharge.hold.allergy`、`discharge.reconcile.dropped`、`discharge.reconcile.evicted`。`clinosim/fired_counters.py`)。判定関数は乱数を引かない。乱数を引くのは `build_discharge_rx` に渡す入院の RNG だけで、下記の取得元ステップのうち 2 つの中で `select_with_exclusive_classes` が引く。
 
-退院処方の取得元 (Issue #4190) は同じ下書きを取るモジュールレベルのステップで、`build_discharge_rx` がこの順に呼ぶ: `_add_protocol_discharge_oral` (プロトコルの `discharge_oral`。排他クラスごとに最大 1 剤。サブ RNG を引く)、`_add_chronic_continuation` (ベースラインと現在の持参薬。28 日分、自宅での用法)、`_add_continue_at_discharge` (`continue_at_discharge` を指定したプロトコルの薬剤区分: 脳卒中プロトコルの抗血栓療法計画、それ以外は区分の経口薬。最初のステップの後に同じサブ RNG を引く)、`_add_complication_continuation` (合併症が開始した抗凝固薬、抗血栓薬 3 剤併用の制限 `discharge.triple_antithrombotic.checked`、出血で保留した持参抗凝固薬ごとの判断)、`_dose_for_child` (小児の体重換算用量、`order.child_dosing.discharge`)、`_log_pending_holds` (最終処方にない薬剤の保留を記録)。乱数生成器を受け取るのは引く 2 ステップだけ。プロトコル・continue_at_discharge の項目、合併症の抗凝固薬、アレルギー代替薬は `_append_item` の判定をすべて通る。継続する持参薬が通るのは腎機能・AKI・プロトコルの退院時保留 (`_protocol_hold`、Issue #4221)・アレルギー・重複・併用整理の判定だけで、中止クラスの保留は通らない。
+退院処方の取得元 (Issue #4190) は同じ下書きを取るモジュールレベルのステップで、`build_discharge_rx` がこの順に呼ぶ: `_add_protocol_discharge_oral` (プロトコルの `discharge_oral`。排他クラスごとに最大 1 剤。入院の RNG を引く)、`_add_chronic_continuation` (ベースラインと現在の持参薬。28 日分、自宅での用法)、`_add_continue_at_discharge` (`continue_at_discharge` を指定したプロトコルの薬剤区分: 脳卒中プロトコルの抗血栓療法計画、それ以外は区分の経口薬。最初のステップの後に同じ RNG を引く)、`_add_complication_continuation` (合併症が開始した抗凝固薬、抗血栓薬 3 剤併用の制限 `discharge.triple_antithrombotic.checked`、出血で保留した持参抗凝固薬ごとの判断)、`_dose_for_child` (小児の体重換算用量、`order.child_dosing.discharge`)、`_log_pending_holds` (最終処方にない薬剤の保留を記録)。乱数生成器を受け取るのは引く 2 ステップだけ。プロトコル・continue_at_discharge の項目、合併症の抗凝固薬、アレルギー代替薬は `_append_item` の判定をすべて通る。継続する持参薬が通るのは腎機能・AKI・プロトコルの退院時保留 (`_protocol_hold`、Issue #4221)・アレルギー・重複・併用整理の判定だけで、中止クラスの保留は通らない。
 
 入院滞在 (`inpatient._simulate_patient`) は段階に分けて進む。入院時の段階は `inpatient._admit` (Issue #4204) で、重症度とアーキタイプ、再入院の持ち越しと発症を反映した生理状態、入院時刻・診療科・担当スタッフ・病棟・病床を持つ encounter、在院日数、入院時オーダーと画像検査、併存疾患のオーダー、入院時の薬剤安全ゲートと照合を経た持参薬、手術、ベッドサイド処置、鑑別診断、疾患が示唆する慢性疾患を扱う。これらをこの順に 5 つの段 (`_admission_state`、`_admission_encounter`、`_admission_orders`、`_admission_home_medications`、`_admission_procedures`) で実行し、戻り値は frozen な `inpatient._Admission` で、続く日次ループ (`daily_loop._run_daily_loop`) は入院時の段階が使い終えた位置から滞在の `rng` を引き継ぐため、乱数を引く順序は変わらない。
 
@@ -370,7 +371,7 @@ CLI サブコマンドハンドラ (12 ファイル):
 
 archetype の日の `complication_treatment` が治療する合併症を記録する (Issue #4400)。`daily_loop._start_archetype_treatments` は、入院がすでに持つ場合を除き、`_apply_complications` が引いた合併症に使う書き手 `daily_loop._record_complication` (発症日、その日の正午の発症時刻、`source="daily_loop"`) でこれを記録し、`_apply_complications` は記録がすでに持つ合併症を引いても再び記録も治療もしない (`_has_complication`)。入院の乱数の引きは変わらない。
 
-退院日は退院時刻まで投与を記録する (Issue #4430)。ループは病日 `0 .. actual_los - 1` を記録し、退院は暦日 `actual_los` にあるので、ループのあとに `daily_loop._discharge_day_doses` がその日を始め (昇圧薬の離脱、ケトアシドーシスの切り替え、維持輸液の中止)、まだ続いているオーダーを入院の保留とともに記録する (職員の抽選は `seeding.discharge_day_mar_seed`)。`DailyLoopResult.discharge_day_mars` は暦日全体を持ち、`inpatient._record_discharge` は `missed_single_doses` の前に、抽選した退院時刻以前の投与を残す (`medication_pipeline.doses_before_discharge`)。死亡のあとは何も記録せず、スナップショット時点で入院中の入院のスナップショット以後はスナップショットの切り取りで除く。
+退院日は退院時刻まで投与を記録する (Issue #4430)。ループは病日 `0 .. actual_los - 1` を記録し、退院は暦日 `actual_los` にあるので、ループのあとに `daily_loop._discharge_day_doses` がその日を始め (昇圧薬の離脱、ケトアシドーシスの切り替え、維持輸液の中止)、まだ続いているオーダーを入院の保留とともに記録する (職員の抽選は入院の RNG)。`DailyLoopResult.discharge_day_mars` は暦日全体を持ち、`inpatient._record_discharge` は `missed_single_doses` の前に、抽選した退院時刻以前の投与を残す (`medication_pipeline.doses_before_discharge`)。死亡のあとは何も記録せず、スナップショット時点で入院中の入院のスナップショット以後はスナップショットの切り取りで除く。
 
 入院の頭蓋内出血による保留は日次ループで一度だけ記録する (Issue #4457)。退院時にも保留を続けるアクションを名指す病態経過の中止では `daily_loop._stop_archetype_medications` が、合併症の中止では `_StayComplicationActions.record_bleed_hold` が、保留するオーダーの有無にかかわらず記録する (`complication_actions.record_stay_bleed_hold`)。`_apply_antithrombotic_plan` はその時刻以降何も開始せず、`_place_medication_orders` は保留する分類の薬剤を置かず (`complication_hold_on(..., run.bleed_hold)`、Issue #4385)、合併症のハンドラーはコンテキスト (`bleed_hold`) から読み、`inpatient._finalize_discharge` は `DailyLoopResult.bleed_hold` を合併症の退院時の影響に渡し、`discharge_rx._hold_bleed_antithrombotics` と脳卒中の計画の退院時のステップが読む (`classes_held_for_stay`)。
 

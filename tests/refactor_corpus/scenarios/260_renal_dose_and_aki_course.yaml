@@ -10,7 +10,7 @@
 id: renal_dose_and_aki_course
 disease: bacterial_pneumonia
 severity: moderate
-count: 16
+count: 40
 archetype: gradual_deterioration
 patient: {age: 82, sex: F, chronic_conditions: [N18, I50.9]}
 force_complications: [{name: acute_kidney_injury, day: 1}]

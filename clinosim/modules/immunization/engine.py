@@ -98,12 +98,11 @@ def redate(imm: Any, day: date, lot_cvx: str) -> None:
 def _declined(rng: np.random.Generator, coverage: float) -> bool:
     """Whether a dose the coverage draw skipped is charted as declined.
 
-    The draw is always consumed (stream shape unchanged); a vaccine the
-    patient is not eligible for at this age (coverage 0) is never charted
-    as refused (Issue #2868: adults got a "patient refused" pediatric flu
-    dose beside their adult one).
+    A vaccine the patient is not eligible for at this age (coverage 0) is never
+    charted as refused (Issue #2868: adults got a "patient refused" pediatric
+    flu dose beside their adult one), and draws nothing.
     """
-    return bool(rng.random() < IMMUNIZATION_NOT_DONE_RECORDING_RATE) and coverage > 0
+    return coverage > 0 and bool(rng.random() < IMMUNIZATION_NOT_DONE_RECORDING_RATE)
 
 
 # Issue #1771 — canonical well-child visit anchor ages, in days from
@@ -957,12 +956,8 @@ def generate_immunizations_for_country(
             # from the patient's date_of_birth. The engine emits one dose
             # per entry when the window overlaps [start, as_of].
             #
-            # RNG-neutrality for non-pediatric patients: the window-overlap
-            # test is done BEFORE any rng draw, so adult patients (whose
-            # dob + age_max < start) fall through without touching the RNG
-            # cascade. This preserves adult vaccine sampling identity when
-            # the pediatric block is appended after adult vaccines in the
-            # yaml (dict iteration is insertion-ordered).
+            # The window-overlap test is done before any rng draw, so adult
+            # patients (whose dob + age_max < start) draw nothing here.
             #
             # Issue #1248: dose N in a series can only be administered if
             # dose N-1 was administered. A missed dose 1 (coverage failure
@@ -970,9 +965,7 @@ def generate_immunizations_for_country(
             # independent draws produced dose-2-without-dose-1 records for
             # ~21 % of Japanese babies (v0.6.1 p=10k). Track series
             # discontinuation and skip subsequent draws when it fires; the
-            # gate is checked BEFORE the rng draw so it does not shift
-            # cross-series RNG cascade for any patient whose earlier
-            # doses all fell outside the sim window (unchanged skip path).
+            # gate is checked before the rng draw.
             if dob is None:
                 continue
             series_discontinued = False
@@ -1026,13 +1019,9 @@ def generate_immunizations_for_country(
                     # simply no visit; no chart entry (a per-dose "not-done"
                     # would fabricate a documented refusal event).
                     continue
-                span = (eff_end - eff_start).days
-                # Issue #1771: still consume the rng draw to preserve the
-                # cross-series / cross-patient RNG cursor identity, but
-                # DISCARD the drawn offset and snap to the canonical
-                # well-child anchor instead so all co-administered CVXs
-                # at the same anchor age bundle onto one date.
-                _ = int(rng.integers(0, span + 1)) if span > 0 else 0
+                # Issue #1771: the dose date snaps to the canonical well-child
+                # anchor so all co-administered CVXs at the same anchor age
+                # bundle onto one date.
                 snapped = _snap_dose_date_to_well_child(dob, d_min, d_max, pid)
                 # Clamp into the effective window (eff_start/eff_end may
                 # tighten the yaml window when the sim's [start, as_of]

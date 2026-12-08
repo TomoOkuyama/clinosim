@@ -158,11 +158,8 @@ from clinosim.modules.physiology.engine import (
   `PhysiologicalState.dehydration_sodium_shift` に保持し、腎前性の低下と
   同じく現在の欠乏に追従する。呼ばれるたびに加算することはなくなり、
   補液で体液が戻ると上昇分も戻る。
-- **Per-order lab RNG 分離 (AD-59)**: `derive_lab_values` は
-  per-order サブ RNG (`clinosim/seeding.py` の
-  `panel_specimen_seed` / `individual_lab_seed`) で呼ばれ、患者
-  master RNG は使わない。新 lab を YAML に追加しても無関係な患者の
-  stream が shift しない。
+- `derive_lab_values` は乱数を引かない。値に載る検査ノイズは lab
+  pipeline が入院の RNG から引く。
 
 ## 依存
 

@@ -104,9 +104,7 @@ def test_transition_leaves_the_basal_dose_to_the_day_mar(monkeypatch: pytest.Mon
     monkeypatch.setattr(dl, "ketoacidosis_subcutaneous_orders", lambda *a, **k: [basal])
     monkeypatch.setattr(dl, "_place_medication_orders", lambda stay, run, orders: list(orders))
     monkeypatch.setattr(dl, "stop_ketoacidosis_infusions", lambda *a, **k: [])
-    monkeypatch.setattr(
-        dl, "chart_new_orders", lambda stay, run, orders, day, seed: charted.append((list(orders), day, seed))
-    )
+    monkeypatch.setattr(dl, "chart_new_orders", lambda stay, run, orders, day: charted.append((list(orders), day)))
     run = SimpleNamespace(orders=[], lab_results=[])
     fired_counters.reset()
     dl._transition_ketoacidosis_to_subcutaneous(_discharge_day_stay(), run, DAY, discharge_day=discharge_day)

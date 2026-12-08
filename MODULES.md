@@ -326,7 +326,7 @@ simulator/daily_loop.py: _run_daily_loop()
                                                         ─ physiology/engine.py
   ↓ flags = {**scenario_flags, **medication_flags}
   ↓ derive_lab_values(state, sex, age, **flags)         ─ physiology/engine.py
-  ↓ per-order sub-RNG via individual_lab_seed()         ─ clinosim/seeding.py (AD-59)
+  ↓ noise / specimen draws from the stay's RNG          ─ simulator/lab_pipeline.py
   ↓ OrderResult populated → patient_record.lab_results
 ```
 

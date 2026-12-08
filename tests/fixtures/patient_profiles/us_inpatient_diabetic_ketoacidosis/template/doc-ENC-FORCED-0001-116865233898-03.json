@@ -40,11 +40,11 @@
       }
     },
     "sections": {
-      "assessment": "Problem: Type 2 diabetes mellitus with ketoacidosis without coma (E11.10), hospital day 2. Vital signs improving compared with the previous day (tachypnea, hypotension improved, not yet sustained). Abnormal vital signs still present but improving (tachycardia 142 → 114).",
-      "objective": "BP 96/74 mmHg, HR 114 bpm, RR 17 /min, SpO2 97% (RA), T 36.2°C (past 24 h: HR max 140 bpm, RR max 21 /min, SBP min 83 mmHg)",
+      "assessment": "Problem: Type 2 diabetes mellitus with ketoacidosis without coma (E11.10), hospital day 2. Vital signs improving compared with the previous day (hypotension improved, not yet sustained). Abnormal vital signs still present but improving (tachycardia 142 → 116).",
+      "objective": "BP 96/73 mmHg, HR 116 bpm, RR 18 /min, SpO2 100% (RA), T 36.1°C (past 24 h: HR max 137 bpm, RR max 22 /min, SBP min 80 mmHg)",
       "plan": "Continue current medications: Enoxaparin, Insulin, Regular, Human, Normal Saline, Potassium Chloride. Diet changed to NPO (nothing by mouth).",
       "subjective": "Hospital day 2. Tolerating initial therapy without adverse reaction."
     },
-    "text": "S: Hospital day 2. Tolerating initial therapy without adverse reaction.\nO: BP 96/74 mmHg, HR 114 bpm, RR 17 /min, SpO2 97% (RA), T 36.2°C (past 24 h: HR max 140 bpm, RR max 21 /min, SBP min 83 mmHg)\nA: Problem: Type 2 diabetes mellitus with ketoacidosis without coma (E11.10), hospital day 2. Vital signs improving compared with the previous day (tachypnea, hypotension improved, not yet sustained). Abnormal vital signs still present but improving (tachycardia 142 → 114).\nP: Continue current medications: Enoxaparin, Insulin, Regular, Human, Normal Saline, Potassium Chloride. Diet changed to NPO (nothing by mouth)."
+    "text": "S: Hospital day 2. Tolerating initial therapy without adverse reaction.\nO: BP 96/73 mmHg, HR 116 bpm, RR 18 /min, SpO2 100% (RA), T 36.1°C (past 24 h: HR max 137 bpm, RR max 22 /min, SBP min 80 mmHg)\nA: Problem: Type 2 diabetes mellitus with ketoacidosis without coma (E11.10), hospital day 2. Vital signs improving compared with the previous day (hypotension improved, not yet sustained). Abnormal vital signs still present but improving (tachycardia 142 → 116).\nP: Continue current medications: Enoxaparin, Insulin, Regular, Human, Normal Saline, Potassium Chloride. Diet changed to NPO (nothing by mouth)."
   }
 }

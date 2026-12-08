@@ -86,15 +86,6 @@ def test_net_balance_moves_volume_status_in_the_expected_direction() -> None:
     assert volume_status_shift(0, 70.0) == 0
 
 
-def test_draw_count_is_unchanged() -> None:
-    rng = determinism.default_rng(11)
-    patient = SimpleNamespace(patient_id="POP-000777", weight_kg=70.0)
-    _generate_daily_io(_state(), patient, 5, ADMIT, rng, disease_id="heart_failure_exacerbation", on_loop_diuretic=True)
-    ref = determinism.default_rng(11)
-    ref.normal(0, 1), ref.normal(0, 1), ref.normal(0, 1)
-    assert rng.random() == ref.random()
-
-
 def test_parameters_load_and_cite_sources() -> None:
     p = fluid_params()
     assert p.insensible_ml_per_day_at_reference == 800

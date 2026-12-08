@@ -149,13 +149,5 @@ def test_the_checkup_bmi_leaves_the_other_results_unchanged() -> None:
     a = _derive_checkup_values(patient, np.random.default_rng(7), charted_bmi=22.0)
     b = _derive_checkup_values(patient, np.random.default_rng(7), charted_bmi=31.0)
     assert (a["BMI"], b["BMI"]) == (22.0, 31.0)
-    # The values before the change (seed 7): the BMI draw stays in the
-    # stream, so the later results keep their values.
-    before = {
-        "SBP": 121.49372768754235,
-        "DBP": 74.04051750623223,
-        "HbA1c": 5.041128979349127,
-        "LDL": 106.45329214828277,
-    }
-    for values in (a, b):
-        assert {k: v for k, v in values.items() if k != "BMI"} == pytest.approx(before, abs=1e-9)
+    # The charted BMI is only stated, never drawn: the other results do not move with it.
+    assert {k: v for k, v in a.items() if k != "BMI"} == {k: v for k, v in b.items() if k != "BMI"}
