@@ -14,6 +14,9 @@ metadata:
   source: clinosim
 
 WBC: "2A010"
+# JLAC10 has no analyte of the absolute neutrophil count: the differential (血液像, 白血球分類) is
+# analyte 2A160 and the neutrophil is its result identifier (JSLM v137, Issue #4688).
+ANC: "2A160"
 RBC: "2A020"
 Hb: "2A030"
 Hct: "2A040"

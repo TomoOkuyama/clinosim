@@ -4,7 +4,7 @@
     "source_url": "http://loinc.org",
     "source_file": "https://tx.fhir.org/r4/CodeSystem/$lookup (display + designations); $validate-code display where $lookup failed",
     "extracted_at": "2026-11-10",
-    "clinosim_codes_total": 373,
+    "clinosim_codes_total": 374,
     "clinosim_codes_missing_from_source": [],
     "note": "LOINC codes in codes/data/loinc.yaml with the LONG_COMMON_NAME (display), SHORTNAME and other English designations of LOINC 2.83 as served by tx.fhir.org, the terminology server of the HL7 FHIR validator (Issue #3127; replaces the 2.82 extract). Codes missing from the source are unknown to LOINC 2.83."
   },
@@ -4715,6 +4715,22 @@
         {
           "use": "DisplayName",
           "value": "Microbiology"
+        }
+      ],
+      "status": "ACTIVE"
+    },
+    {
+      "code": "751-8",
+      "display": "Neutrophils [#/volume] in Blood by Automated count",
+      "short_display": "Neutrophils # Bld Auto",
+      "designation": [
+        {
+          "use": "SHORTNAME",
+          "value": "Neutrophils # Bld Auto"
+        },
+        {
+          "use": "ConsumerName",
+          "value": "Neutrophils, Blood"
         }
       ],
       "status": "ACTIVE"

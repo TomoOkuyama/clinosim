@@ -62,7 +62,9 @@ def test_a_day_1_delay_of_any_ruleset_delays_the_visit() -> None:
 
 def _visit(monkeypatch: pytest.MonkeyPatch, country: str, cycle: int, day: int, plt: float, prof, when: datetime):
     orig = outpatient._visit_true_labs
-    monkeypatch.setattr(outpatient, "_visit_true_labs", lambda *a, **k: {**orig(*a, **k), "Plt": plt, "WBC": 6000.0})
+    monkeypatch.setattr(
+        outpatient, "_visit_true_labs", lambda *a, **k: {**orig(*a, **k), "Plt": plt, "WBC": 6000.0, "ANC": 3000.0}
+    )
     return _simulate_outpatient_visit(
         patient=prof,
         visit_type="chemo_visit",

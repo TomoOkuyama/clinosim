@@ -42,6 +42,7 @@ from clinosim.modules.observation.true_labs import patient_true_labs, relate_egf
 from clinosim.modules.order.engine import enrich_medication_order
 from clinosim.modules.patient.medication_timeline import medications_at_encounter
 from clinosim.modules.pediatric.calendar import Presentation, pediatric_presentation
+from clinosim.modules.physiology.chemo_myelosuppression import MarrowSuppression
 from clinosim.modules.population.condition_mutex import principal_code_for_problem_list
 from clinosim.modules.staff.engine import (
     FALLBACK_PHYSICIAN_ID,
@@ -64,7 +65,7 @@ from clinosim.simulator.encounter_setup import (
     finalize_encounter,
 )
 from clinosim.simulator.medication_pipeline import allergy_blocked
-from clinosim.simulator.outpatient_oncology import chemo_cycle, radiation_therapy
+from clinosim.simulator.outpatient_oncology import chemo_cycle, radiation_therapy, visit_marrow_suppression
 from clinosim.simulator.outpatient_order_timing import outpatient_order_time
 from clinosim.simulator.perinatal import epds_screening_cutoff, sample_epds_score
 from clinosim.simulator.sleep_study import sleep_study_result_order
@@ -503,10 +504,16 @@ def _lab_result_offset(spec: dict) -> timedelta:
     return timedelta(minutes=float(minutes)) if minutes else timedelta(hours=OUTPATIENT_LAB_RESULT_OFFSET_HOURS)
 
 
-def _visit_true_labs(patient: PatientProfile, state: PhysiologicalState, visit_date: datetime) -> dict[str, float]:
+def _visit_true_labs(
+    patient: PatientProfile,
+    state: PhysiologicalState,
+    visit_date: datetime,
+    marrow_suppression: MarrowSuppression | None = None,
+) -> dict[str, float]:
     """The true lab values of ``patient`` at an outpatient visit (draws no
     randomness): the visit's labs and a visit drug's lab condition (Issue
-    #4655) read the same values."""
+    #4655) read the same values. ``marrow_suppression`` is a chemotherapy
+    visit's effect on its blood count (Issue #4687)."""
     from clinosim.modules.physiology.engine import (
         medication_flags_from_context,
         scenario_flags_from_protocol,
@@ -522,6 +529,7 @@ def _visit_true_labs(patient: PatientProfile, state: PhysiologicalState, visit_d
     flags = {
         **scenario_flags_from_protocol(None),
         **medication_flags_from_context(patient),
+        "marrow_suppression": marrow_suppression,
     }
     return patient_true_labs(state, patient, visit_date, flags)
 
@@ -535,6 +543,7 @@ def _result_followup_labs(
     lab_tech_id: str,
     country: str,
     screening: bool = False,
+    rng: np.random.Generator | None = None,
 ) -> tuple[list[Order], list[OrderResult]]:
     orders: list[Order] = []
     lab_results: list[OrderResult] = []
@@ -544,7 +553,9 @@ def _result_followup_labs(
     # reuses the state the vitals were derived from.
     from clinosim.modules.observation.engine import BASELINE_LAB_NORMALS
 
-    _true_labs = _visit_true_labs(patient, state, visit_date)
+    # Issue #4687: a chemotherapy visit's blood count carries its cycle day's marrow suppression.
+    marrow = visit_marrow_suppression(patient, spec, visit_date.year, rng) if rng is not None else None
+    _true_labs = _visit_true_labs(patient, state, visit_date, marrow)
     # Reference-normal fallback for analytes physiology doesn't model (HbA1c, WBC, CRP, etc.
     # are physiology-modeled and resolve via _true_labs first). DET-6 single source.
     baseline_values = BASELINE_LAB_NORMALS
@@ -1636,6 +1647,7 @@ def _simulate_outpatient_visit(
         lab_tech_id,
         country,
         screening=visit_type == "health_screening",
+        rng=rng,
     )
     orders.extend(_visit_imaging_orders(patient, spec, encounter, visit_date))
     if statin_monitored:

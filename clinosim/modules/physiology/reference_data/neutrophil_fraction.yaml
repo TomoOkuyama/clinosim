@@ -1,0 +1,21 @@
+# neutrophil_fraction.yaml — the share of the white-cell count that is
+# neutrophils, for the absolute neutrophil count (Issue #4688). Consumed by
+# `clinosim/modules/physiology/neutrophil_count.py`.
+#
+# `baseline`: StatPearls "Neutrophilia" (PMID 34033333, read through Europe PMC):
+# "In adults, the approximate normal range of white blood cell (WBC) count is
+# 4000 to 11,000 cells/microL, out of which 60% to 70% are mature neutrophils ...
+# [ANC] typically ranges between 2500 to 7000 neutrophils/microL"; 0.65 is the
+# midpoint of 60% to 70%.
+# `inflammation_slope`, `maximum`: the source says neutrophilia is the most
+# common leukocytosis; it gives no share for an inflamed patient, so the rise of
+# the share with `inflammation_level` is a convention (0.15 at full inflammation,
+# at most 0.85).
+metadata:
+  kind: reference
+  name: neutrophil_fraction
+  source: clinosim
+
+baseline: 0.65
+inflammation_slope: 0.15
+maximum: 0.85

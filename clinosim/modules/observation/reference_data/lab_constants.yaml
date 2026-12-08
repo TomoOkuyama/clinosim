@@ -43,6 +43,9 @@ biological_cv:
   LDH: 0.083
   CK: 0.226
   WBC: 0.110
+  # Issue #4688: the neutrophil count is derived from the white-cell count; no biological variation of
+  # its own was read, so it takes the white-cell count's (convention).
+  ANC: 0.110
   Hb: 0.029
   Hct: 0.029
   Plt: 0.094
@@ -113,6 +116,7 @@ analytical_cv:
   LDH: 0.035
   CK: 0.040
   WBC: 0.025
+  ANC: 0.025  # as the white-cell count (Issue #4688, convention)
   Hb: 0.015
   Hct: 0.015
   Plt: 0.035
@@ -153,6 +157,7 @@ precision:
   LDH: 0
   CK: 0
   WBC: 0
+  ANC: 0
   Hb: 1
   Hct: 1
   Plt: 0  # Plt reported as integer (10^3/uL)
@@ -225,6 +230,7 @@ units:
   LDH: "U/L"
   CK: "U/L"
   WBC: "/uL"  # Cell count per microliter (e.g. 7500)
+  ANC: "/uL"  # absolute neutrophil count, per microliter (Issue #4688)
   Hb: "g/dL"
   Hct: "%"
   Plt: "10*3/uL"  # UCUM (was "x10^3/uL")
@@ -325,6 +331,7 @@ physiologic_limits:
   Lactate: [0.2, 30.0]  # mmol/L
   CRP: [0.0, 500.0]  # mg/L
   WBC: [50.0, 200000.0]  # /uL — agranulocytosis to leukemoid reaction
+  ANC: [0.0, 200000.0]  # /uL — agranulocytosis to leukemoid reaction (Issue #4688)
   Hb: [2.0, 24.0]  # g/dL
   Hct: [6.0, 72.0]  # %
   Plt: [1.0, 2000.0]  # 10^3/uL

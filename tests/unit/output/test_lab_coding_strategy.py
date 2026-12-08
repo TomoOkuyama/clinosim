@@ -117,6 +117,8 @@ _JP_EXPECTED_KIND: dict[str, LabCodingKind] = {
     "Fibrinogen": LabCodingKind.UNCODED,
     "eGFR": LabCodingKind.UNCODED,
     "Glucose": LabCodingKind.UNCODED,
+    # Absolute neutrophil count (Issue #4688): the differential has no CoreLabo slice.
+    "ANC": LabCodingKind.UNCODED,
 }
 
 
@@ -234,13 +236,13 @@ def test_expected_kind_totals_match_v30_analyte_split():
     corelabo = [n for n, k in _JP_EXPECTED_KIND.items() if k == LabCodingKind.CORELABO_JLAC10]
     uncoded = [n for n, k in _JP_EXPECTED_KIND.items() if k == LabCodingKind.UNCODED]
     assert len(corelabo) == 20, f"expected 20 CoreLabo, got {len(corelabo)}"
-    # +3 checkup body measurements (BMI / SBP / DBP, Issue #2300).
-    assert len(uncoded) == 15, f"expected 15 Uncoded (incl. Glucose), got {len(uncoded)}"
+    # +3 checkup body measurements (BMI / SBP / DBP, Issue #2300), +1 ANC (Issue #4688).
+    assert len(uncoded) == 16, f"expected 16 Uncoded (incl. Glucose), got {len(uncoded)}"
     assert len(ANALYTE_TO_SLICE_NAME) == 20, (
         f"ANALYTE_TO_SLICE_NAME should have 20 entries, got {len(ANALYTE_TO_SLICE_NAME)}"
     )
-    assert len(_KNOWN_UNCODED_ANALYTES) == 15, (
-        f"_KNOWN_UNCODED_ANALYTES should have 15 entries, got {len(_KNOWN_UNCODED_ANALYTES)}"
+    assert len(_KNOWN_UNCODED_ANALYTES) == 16, (
+        f"_KNOWN_UNCODED_ANALYTES should have 16 entries, got {len(_KNOWN_UNCODED_ANALYTES)}"
     )
 
 

@@ -84,7 +84,7 @@ def test_jp_gemcitabine_follows_its_own_insert_not_the_abraxane_table() -> None:
 
 
 def test_a_count_not_resulted_is_not_judged() -> None:
-    # The CBC panel has no neutrophil count: only the platelets are judged.
+    # Only the platelets are resulted: only they are judged.
     rs = _ruleset("US", "abraxane_gemcitabine")
     assert decide_count_dose(rs, 8, {"Plt": 200000}).level == 0
     assert decide_count_dose(rs, 8, {"Plt": 60000}).level == 1
@@ -95,7 +95,9 @@ def test_a_count_not_resulted_is_not_judged() -> None:
 
 def _visit(monkeypatch: pytest.MonkeyPatch, country: str, cycle: int, day: int, plt: float, wbc: float, prof):
     orig = outpatient._visit_true_labs
-    monkeypatch.setattr(outpatient, "_visit_true_labs", lambda *a, **k: {**orig(*a, **k), "Plt": plt, "WBC": wbc})
+    monkeypatch.setattr(
+        outpatient, "_visit_true_labs", lambda *a, **k: {**orig(*a, **k), "Plt": plt, "WBC": wbc, "ANC": 3000.0}
+    )
     return _simulate_outpatient_visit(
         patient=prof,
         visit_type="chemo_visit",

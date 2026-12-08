@@ -22,6 +22,8 @@ metadata:
   source: clinosim
 
 lab_names:
+  anc: {en: ANC, ja: 好中球数, formal: {en: Absolute neutrophil count, ja: 好中球数}}
+  absolute_neutrophil_count: {en: absolute neutrophil count, ja: 好中球数}
   abg: {en: ABG, ja: ABG (動脈血ガス)}
   abg_repeat: {en: ABG (repeat), ja: ABG (動脈血ガス再検)}
   abg_repeat_1h: {en: ABG (1 h repeat), ja: ABG (動脈血ガス 1時間後再検)}

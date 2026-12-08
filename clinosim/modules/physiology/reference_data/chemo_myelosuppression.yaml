@@ -1,0 +1,62 @@
+# chemo_myelosuppression.yaml — marrow suppression of a cytotoxic chemotherapy
+# regimen, by cycle day (Issue #4687). Consumed by
+# `clinosim/modules/physiology/chemo_myelosuppression.py`; a regimen names its
+# profile with `myelosuppression_profile` in `locale/shared/chemo_regimens.yaml`.
+#
+# Model: a patient has a sensitivity S (lognormal, one per count) and a day of the
+# cycle has a depth in [0, 1]; the count on that day is the count the patient
+# would have without the drug times exp(-S * depth). A patient's sensitivity is
+# drawn once per course (from the visit's own RNG) and stays; the depth profile
+# is the regimen's.
+#
+# Neutrophils are the count that falls; the other white cells fall by the same
+# log-fall to the power `non_neutrophil_exponent`, so the white-cell count
+# (read by the Japanese gemcitabine rule) falls with the neutrophils.
+#
+# gemcitabine_nab_paclitaxel — GemNabP (nab-paclitaxel and gemcitabine on Days 1,
+# 8 and 15 of a 28-day cycle). Sources read (openFDA):
+#   ABRAXANE label (set id 24d10449-2936-4cd3-b7db-a7683db721e4, effective
+#   2022-10-31), 6.1, Table 9, patients on ABRAXANE plus gemcitabine for
+#   pancreatic adenocarcinoma, laboratory-detected: "Neutropenia 73 (Grades 1-4,
+#   %) 38 (Grade 3-4, %); Thrombocytopenia 74 13", with "median treatment
+#   duration of 3.9 months in the ABRAXANE/gemcitabine group" (about four 28-day
+#   cycles); 5.1: "Grade 3-4 neutropenia occurred in ... 38% of patients with
+#   pancreatic cancer"; the Table 4 bands (below 1000 / 500 neutrophils, below
+#   75,000 / 50,000 platelets) are the Grade 3 / 4 and the dose-modification
+#   bands.
+#   The アブラキサン insert (PMDA 400107_4240409D1023_1_17), 17.1.8, the same
+#   overseas phase III trial: adverse reactions 好中球減少 45.8% and 血小板減少
+#   35.4% (all grades; it gives no grade 3-4 rate), 11.1.1 lists 好中球減少 51.9%
+#   and 血小板減少 17.7%. The Japanese labels
+#   state no grade-specific rate, so Japan uses the same sensitivities.
+# The label rates are per patient over the whole treatment (the worst count of
+# about four cycles); the sensitivities are the lognormal that reproduces them
+# for the typical patient (neutrophils 7000 x 0.65 = 4550 /uL, platelets 250
+# x10^3/uL before the drug) when the deepest day (depth 1) is reached each cycle:
+#   neutrophils: P(count < 1000) = 38% and P(count < 2500, below the usual
+#     range, StatPearls "Neutrophilia", PMID 34033333: ANC 2500 to 7000 /uL) = 73%
+#     -> mu 0.107, sigma 1.011;
+#   platelets: P(count < 50) = 13% and P(count < 150, the lower limit of the
+#     US reference interval) = 74% -> mu -0.255, sigma 0.648.
+# Not in either label, so conventions (the labels give no day-by-day count):
+#   `depth_by_day`: the Day 1 depth of a cycle after the first is the recovery
+#   still incomplete 13 days after the Day 15 doses; Day 8 is one dose into the
+#   cycle; Day 15 (two doses, the deepest) has depth 1, the value the sensitivities
+#   above are fitted at. The Day 1 count of the first cycle is the count before
+#   any dose (`first_cycle_day1_depth`).
+#   `recovery_per_week`: a delayed Day 1 (the dose waits "until recovery", Table 4)
+#   is counted again a week later; the depth halves per week waited.
+#   `non_neutrophil_exponent`: half the log-fall.
+metadata:
+  kind: reference
+  name: chemo_myelosuppression
+  source: clinosim
+
+profiles:
+  gemcitabine_nab_paclitaxel:
+    depth_by_day: {1: 0.4, 8: 0.8, 15: 1.0}
+    first_cycle_day1_depth: 0.0
+    recovery_per_week: 0.5
+    neutrophil: {mu: 0.107, sigma: 1.011}
+    platelet: {mu: -0.255, sigma: 0.648}
+    non_neutrophil_exponent: 0.5

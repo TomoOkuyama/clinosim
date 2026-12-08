@@ -29,6 +29,7 @@ from clinosim.modules.order.chemo_count_dose import (
     with_carried_level,
 )
 from clinosim.modules.order.engine import enrich_medication_order
+from clinosim.modules.physiology.chemo_myelosuppression import MarrowSuppression, marrow_suppression
 from clinosim.modules.staff.engine import StaffRoster, assign_staff
 from clinosim.simulator._outpatient_thresholds import OUTPATIENT_LAB_ORDER_OFFSET_MIN
 from clinosim.types.encounter import Encounter, MedicationAdministration, Order, OrderResult, OrderStatus, OrderType
@@ -65,6 +66,31 @@ def _calvert_amount(
         return None
     count("outpatient.chemo_cycle.calvert_dose")
     return calvert_dose(auc, crcl), "mg"
+
+
+def visit_marrow_suppression(
+    patient: PatientProfile, spec: dict, year: int, rng: np.random.Generator
+) -> MarrowSuppression | None:
+    """The marrow suppression of a chemotherapy visit's blood count (Issue #4687): the visit's cycle
+    day of its regimen's ``myelosuppression_profile``, for the patient's sensitivity of the course
+    (two standard-normal scores drawn from ``rng`` at the course's first visit and noted on the
+    patient's ledger). ``None`` for a visit of a regimen without a profile."""
+    regimen = spec.get("chemo_regimen") or {}
+    profile = str(regimen.get("myelosuppression_profile") or "")
+    if not profile:
+        return None
+    ledger = patient.visit_ledger.chemo_marrow_scores
+    key = (str(spec.get("chemo_regimen_name") or ""), year)
+    if key not in ledger:
+        ledger[key] = (float(determinism.normal(rng)), float(determinism.normal(rng)))
+    count("outpatient.chemo_cycle.marrow_suppression")
+    return marrow_suppression(
+        profile,
+        int(spec.get("chemo_cycle") or 1),
+        int(spec.get("chemo_day") or 1),
+        ledger[key],
+        int(spec.get("chemo_waited_days") or 0),
+    )
 
 
 def _count_decisions(
