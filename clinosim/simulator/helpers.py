@@ -223,6 +223,27 @@ def _persist_implied_chronic(person: Any, record: CIFPatientRecord, disease_id: 
         )
 
 
+def _seed_person_stages(person: Any, record: CIFPatientRecord) -> None:
+    """Issue #4669: a chronic code the stay added to the person (the discharge
+    diagnosis, an implied comorbidity) gets the first stage of its ladder in the
+    year of the stay, so the person's later records of the year state a stage
+    before the next year boundary advances the person. Draws no stream (see
+    ``longitudinal.seed_missing_stages``)."""
+    if not record.encounters or not person.longitudinal_history:
+        return
+    from clinosim.modules.longitudinal import seed_missing_stages
+
+    seed_missing_stages(
+        person.longitudinal_history,
+        person_id=person.person_id,
+        sex=str(getattr(person, "sex", "") or ""),
+        date_of_birth=person.date_of_birth,
+        age=int(getattr(person, "age", 0) or 0),
+        codes=list(person.chronic_conditions),
+        year=record.encounters[0].admission_datetime.year,
+    )
+
+
 def _note_held_medications(person: Any, record: CIFPatientRecord, disease_id: str) -> None:
     """Issue #4243: keep on the person the home medications the stay's protocol
     held at discharge, after ``person.current_medications`` took the discharge
@@ -470,6 +491,7 @@ def _deactivate_to_layer1(
     # problem list (``inpatient._attach_implied_chronic_conditions``) belong
     # to the person too, so later encounters keep them.
     _persist_implied_chronic(person, record, disease_id)
+    _seed_person_stages(person, record)
 
     # Issue #452 PR 1: `PersonRecord.current_medications` is now
     # `list[HomeMedication]` — carry route / dose / frequency through from

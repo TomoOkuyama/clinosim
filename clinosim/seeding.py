@@ -200,6 +200,16 @@ def longitudinal_event_seed(person_id: str, year: int, event_name: str) -> int:
     return int.from_bytes(digest, "big") % (2**32)
 
 
+def longitudinal_stage_seed(person_id: str, icd_base: str) -> int:
+    """Per-(person, code) sub-seed for the first stage of a chronic code that
+    joins a person's problem list after the person's yearly snapshots were
+    drawn (Issue #4669): the draw consumes no shared stream, and the same pair
+    always gives the same stage."""
+    salt = "clinosim:longitudinal-stage-seed:v1"
+    digest = hashlib.sha256(f"{salt}|{person_id}|{icd_base}".encode()).digest()[:6]
+    return int.from_bytes(digest, "big") % (2**32)
+
+
 def chronic_isolated_seed(patient_id: str, code: str) -> int:
     """Per-(patient, code) sub-seed for ``chronic_prevalence`` codes flagged
     ``rng_isolated`` (Issue #2140): their Bernoulli draw does not consume

@@ -11,6 +11,7 @@ from clinosim.modules.longitudinal.engine import (
     advance_one_year,
     initial_snapshot,
     latent_at,
+    seed_missing_stages,
     state_at,
 )
 from clinosim.modules.longitudinal.snapshot import (
@@ -23,6 +24,7 @@ __all__ = [
     "advance_one_year",
     "initial_snapshot",
     "latent_at",
+    "seed_missing_stages",
     "state_at",
     "yearsnapshot_from_dict",
 ]

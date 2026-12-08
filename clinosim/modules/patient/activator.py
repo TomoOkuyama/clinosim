@@ -323,20 +323,23 @@ def _sample_insurance(demo: dict, age: int, rng: np.random.Generator) -> str:
 # — see the E11 / E10 branch in _build_chronic_conditions below.
 
 
-# Codes whose stage is read before the first longitudinal snapshot when the person
-# already carries the code (Issue #4649). The snapshot of a run is seeded at the
-# population's base year, which may follow the first simulated year, so the
-# records of the years before it would state no stage for a problem the
-# person had: they take the stage of the first snapshot (the forward clamp
-# below), as a gap between two snapshots already does.
-_PRE_SNAPSHOT_STAGE_CODES = frozenset({"N18"})
+def _carries_code(person: Any, code_base: str) -> bool:
+    """Whether ``person``'s problem list holds a ``code_base`` problem now (a
+    person record lists codes, a patient profile ``ChronicCondition`` entries)."""
+    return any(
+        str(getattr(c, "code", c)).split(".")[0] == code_base for c in getattr(person, "chronic_conditions", None) or []
+    )
 
 
-def _on_problem_list_by(person: PersonRecord, code_base: str, year: int) -> bool:
-    """Whether ``person`` already carried a ``code_base`` problem in ``year``
-    (the first simulated year the code is on the list is ``chronic_first_year``)."""
-    first_year = getattr(person, "chronic_first_year", None) or {}
-    return any(str(code).split(".")[0] == code_base and first <= year for code, first in first_year.items())
+def _snapshot_for_year(history: list[Any], as_of_year: int | None) -> Any:
+    """The yearly snapshot that states the person's state in ``as_of_year``: the
+    snapshot of that year, else the latest one before it, else (a year that
+    precedes the first snapshot, Issue #4668) the first one; the latest when
+    ``as_of_year`` is None. ``history`` is not empty."""
+    if as_of_year is None:
+        return history[-1]
+    earlier = [snap for snap in history if snap.year <= as_of_year]
+    return earlier[-1] if earlier else history[0]
 
 
 def _stage_at_year(person: PersonRecord, code_base: str, as_of_year: int | None) -> str:
@@ -365,16 +368,14 @@ def _stage_at_year(person: PersonRecord, code_base: str, as_of_year: int | None)
     if not history:
         return ""
     # Pre-scope guard: an as_of year that precedes the person's earliest
-    # snapshot year (the longitudinal engine had not yet entered scope)
-    # correctly returns ``""`` — the person did not yet carry the staged
-    # condition at that year, regardless of what later snapshots say.
-    # Exception (Issue #4649): a code in ``_PRE_SNAPSHOT_STAGE_CODES`` the person
-    # already carries that year takes the forward clamp below.
-    if (
-        as_of_year is not None
-        and as_of_year < history[0].year
-        and not (code_base in _PRE_SNAPSHOT_STAGE_CODES and _on_problem_list_by(person, code_base, as_of_year))
-    ):
+    # snapshot year (the longitudinal engine had not yet entered scope) returns
+    # ``""`` for a code the person does not carry. Issue #4649 / #4668: a person
+    # who carries the code (any staged code) took the problem with them into the
+    # years before the first snapshot (the snapshot of a run is seeded at the
+    # population's base year, which may follow the first simulated year), so
+    # those years take the forward clamp below, as a gap between two snapshots
+    # already does.
+    if as_of_year is not None and as_of_year < history[0].year and not _carries_code(person, code_base):
         return ""
     # Walk history for the latest snapshot <= as_of_year that CONTAINS
     # the code. Issue #1753: pre-fix picked the latest snapshot regardless
@@ -399,6 +400,13 @@ def _stage_at_year(person: PersonRecord, code_base: str, as_of_year: int | None)
     # assignment is a better proxy than ``""`` (which renders as "stage
     # unknown" downstream).
     return earliest_hit
+
+
+def chronic_stage_at_year(person: Any, code_base: str, as_of_year: int | None) -> str:
+    """Public entry of :func:`_stage_at_year` for callers outside the patient
+    module (Issue #4669): the stage a record of ``as_of_year`` states for the
+    staged problem ``code_base``."""
+    return _stage_at_year(person, code_base, as_of_year)
 
 
 def _chronic_onset_year(person: PersonRecord, code: str, years_back: int) -> tuple[int, int]:
@@ -465,18 +473,14 @@ def _derive_chronic_conditions(
         if concept_group("diabetes").contains(code_base):  # Issue #2281
             # Phase 1 longitudinal migration (Issue #1695): HbA1c is now
             # a first-class latent on PersonRecord.longitudinal_history.
-            # Reconstruct the stage string from state_at(as_of_year).
+            # Reconstruct the stage string from the snapshot of as_of_year
+            # (``_snapshot_for_year``).
             # The retired gc_draw / _glycemic_control_at_year /
             # hba1c_from_glycemic_control chain is gone.
-            from clinosim.modules.longitudinal.engine import state_at
-
             hba1c_val: float | None = None
             if person.longitudinal_history:
-                try:
-                    snap = state_at(person, as_of_year) if as_of_year is not None else person.longitudinal_history[-1]
-                    hba1c_val = snap.continuous.get("hba1c")
-                except IndexError:
-                    hba1c_val = None
+                snap = _snapshot_for_year(person.longitudinal_history, as_of_year)
+                hba1c_val = snap.continuous.get("hba1c")
             glycemic_control = None  # retained field preserved for downstream readers
             stage = f"HbA1c {hba1c_val:.1f}%" if hba1c_val is not None else ""
         else:

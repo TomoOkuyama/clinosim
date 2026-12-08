@@ -336,6 +336,7 @@ def _attach_implied_chronic_conditions(
     patient_age = int(getattr(patient, "age", 0) or 0)
     adm_date = getattr(admission_time, "date", lambda: admission_time)()
     dob = getattr(patient, "date_of_birth", None)
+    added: list[ChronicCondition] = []
     for code in implied_chronic_codes_to_add(
         disease_id,
         patient_id=patient.patient_id,
@@ -353,12 +354,40 @@ def _attach_implied_chronic_conditions(
         backdated = patient.chronic_onset.setdefault(
             code, derive_implied_chronic_onset(patient.patient_id, code, adm_date, dob)
         )
-        patient.chronic_conditions.append(
-            ChronicCondition(
-                code=code,
-                onset_date=backdated,
-            )
+        condition = ChronicCondition(
+            code=code,
+            onset_date=backdated,
         )
+        patient.chronic_conditions.append(condition)
+        added.append(condition)
+    if added:
+        _state_implied_chronic_stages(patient, added, admission_time.year)
+
+
+def _state_implied_chronic_stages(patient: PatientProfile, added: list[Any], year: int) -> None:
+    """Issue #4669: a chronic code the stay adds to the problem list states the
+    stage the longitudinal ladder holds for it from the year it is first on the
+    list. The ladder is seeded here when no snapshot holds the code yet
+    (``seed_missing_stages``, a per-person draw that moves no stream), and the
+    person record reads the same snapshot when the stay is persisted."""
+    from clinosim.modules.longitudinal import seed_missing_stages
+    from clinosim.modules.patient.activator import chronic_stage_at_year
+
+    history = patient.longitudinal_history
+    if not history:
+        return
+    seed_missing_stages(
+        history,
+        person_id=patient.patient_id,
+        sex=str(getattr(patient, "sex", "") or ""),
+        date_of_birth=getattr(patient, "date_of_birth", None),
+        age=int(getattr(patient, "age", 0) or 0),
+        codes=[c.code for c in patient.chronic_conditions],
+        year=year,
+    )
+    for condition in added:
+        if not condition.stage:
+            condition.stage = chronic_stage_at_year(patient, condition.code.split(".")[0], year)
 
 
 def _derive_microbiology(

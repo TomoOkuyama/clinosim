@@ -44,10 +44,10 @@ def test_derive_chronic_conditions_reads_stage_from_longitudinal_engine():
 
 
 @pytest.mark.unit
-def test_derive_chronic_conditions_returns_empty_stage_when_pre_scope():
+def test_derive_chronic_conditions_takes_first_snapshot_stage_before_the_history():
     """If the person's history starts at year 2026 and the activator asks
-    for year 2024 (pre-condition), the stage comes back empty — the
-    person did not yet carry the stage at that year."""
+    for year 2024, a person who carries the problem takes the stage of the
+    first snapshot (Issues #4649, #4668), not an empty one."""
     person = PersonRecord(
         person_id="P2",
         household_id="HH",
@@ -61,4 +61,4 @@ def test_derive_chronic_conditions_returns_empty_stage_when_pre_scope():
     )
     rng = np.random.default_rng(0)
     out = _derive_chronic_conditions(person, rng, as_of_year=2024)
-    assert out[0].stage == "", f"expected empty, got {out[0].stage!r}"
+    assert out[0].stage == "CKD G1", f"expected the first snapshot's stage, got {out[0].stage!r}"
