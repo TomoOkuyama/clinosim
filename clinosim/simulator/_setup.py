@@ -27,6 +27,14 @@ from clinosim.types.output import CIFPatientRecord
 from clinosim.types.patient import PatientProfile
 
 
+def _load_protocol_visit_reason() -> dict[str, dict[str, str]]:
+    """The visit reason of each attribute-triggered protocol visit (Issue #4679)."""
+    from clinosim.locale.loader import load_health_screening_visit_reason
+
+    rows = load_health_screening_visit_reason().get("protocol_visits", {}) or {}
+    return {str(k): {lang: str(txt) for lang, txt in row.items()} for k, row in rows.items() if isinstance(row, dict)}
+
+
 def _load_health_screening_visit_reason() -> tuple[dict[str, dict[str, str]], dict[str, str]]:
     from clinosim.locale.loader import load_health_screening_visit_reason
 
@@ -42,6 +50,7 @@ def _load_health_screening_visit_reason() -> tuple[dict[str, dict[str, str]], di
 
 
 _HEALTH_SCREENING_VISIT_REASON, _HEALTH_SCREENING_VISIT_REASON_FALLBACK = _load_health_screening_visit_reason()
+_PROTOCOL_VISIT_REASON = _load_protocol_visit_reason()
 
 
 def _pediatric_visit_reason(disease_id: str, entry_key: str = "") -> str | dict[str, str]:

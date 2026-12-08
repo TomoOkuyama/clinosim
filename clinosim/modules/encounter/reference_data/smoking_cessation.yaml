@@ -23,6 +23,29 @@ treatment:
   - {name: "Motivational interviewing / counseling", probability: 0.95, route: "N/A", intent: "behavioral support"}
   - {name: "Fagerström assessment", probability: 0.7, route: "N/A", intent: "nicotine dependence evaluation"}
 
+# Calendar visit of a current smoker (Issue #4679). CDC MMWR 2016;65(52)
+# (https://www.cdc.gov/mmwr/volumes/65/wr/mm6552a1.htm, read 2026-12-08), NHIS
+# 2015, US adult cigarette smokers: "55.4% made a past-year quit attempt";
+# "Among smokers who made quit attempts, 6.8% reported using counseling, 29.0%
+# medication, and 4.7% both. Among smokers who used counseling, 4.1% used a
+# telephone quitline, 2.8% used one-on-one counseling, and 2.4% used a stop
+# smoking clinic, class, or support group. Among smokers who used medications,
+# 16.6% used a nicotine patch, 12.5% used nicotine gum or lozenges, 7.9% used
+# varenicline ...". A clinic visit is one-on-one counselling (2.8%), a clinic /
+# class / support group (2.4%) or a prescription drug (varenicline 7.9%; the
+# quitline and over-the-counter nicotine products need no visit). The three
+# percentages are read as shares of the smokers who made a quit attempt (they
+# add to more than the 6.8% who used counselling). annual_probability =
+# 0.554 x (0.028 + 0.024 + 0.079) = 0.0726; adding the shares ignores their
+# overlap, so it is an upper bound of the share of smokers with a clinic
+# contact. A person under 18 has no smoking status. Japan: no Japanese rate was
+# read, so the US rate is the fallback for both locales.
+condition_schedule:
+  smoking_status: current
+  min_age: 18
+  annual_probability: 0.0726
+  source: "CDC MMWR 2016;65(52): 55.4% past-year quit attempt x (2.8% one-on-one counseling + 2.4% clinic/class/group + 7.9% varenicline) of attempting smokers; US rate, fallback for JP"
+
 probability: 0.04
 age_distribution: adults
 seasonal: {1: 1.3, 2: 1.1, 3: 1.0, 4: 1.0, 5: 1.0, 6: 0.9, 7: 0.9, 8: 0.9, 9: 1.0, 10: 1.0, 11: 1.0, 12: 1.0}

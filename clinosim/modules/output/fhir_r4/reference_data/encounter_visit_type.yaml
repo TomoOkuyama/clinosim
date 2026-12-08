@@ -53,6 +53,9 @@ type_text:
     health_screening:
       en: Health screening visit
       ja: 健康診断
+    protocol_visit:
+      en: Scheduled protocol visit
+      ja: 定期外来受診
     pediatric_visit:
       en: Well-child check-up
       ja: 定期健診

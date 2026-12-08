@@ -27,9 +27,26 @@ workup:
   imaging:
     - {test: "Xray_Joint", probability: 0.5}
 
+# The drugs are ordered and given at the visit (``drug_id``, Issue #4679).
+# Dose: Kenalog-40 label (openFDA, read 2026-12-08), Intra-articular
+# administration: "Initial dose: 2.5 mg to 5 mg for smaller joints and from 5 mg
+# to 15 mg for larger joints"; "prior use of a local anesthetic may often be
+# desirable".
 treatment:
-  - {name: "local anesthesia (lidocaine 1%)", route: "infiltration", probability: 1.0}
-  - {name: "corticosteroid intra-articular injection (triamcinolone acetonide 5mg)", route: "intra-articular", probability: 1.0}
+  - name: "local anesthesia (lidocaine 1%)"
+    drug_id: lidocaine
+    dose: "1% 2 mL"
+    given_as: treatment
+    route: "infiltration"
+    probability: 1.0
+    purpose: {en: "local anesthesia of the joint", ja: "関節部の局所麻酔"}
+  - name: "corticosteroid intra-articular injection (triamcinolone acetonide 5mg)"
+    drug_id: triamcinolone
+    dose: "5 mg"
+    given_as: treatment
+    route: "intra-articular"
+    probability: 1.0
+    purpose: {en: "knee osteoarthritis pain", ja: "変形性膝関節症の疼痛"}
 
 discharge_instructions:
   - "Rest the joint for 24-48 hours after injection"
@@ -40,6 +57,29 @@ discharge_instructions:
 
 discharge_prescriptions:
   - {drug: "acetaminophen", dose: "500mg", route: "PO", frequency: "Q6H PRN", probability: 0.5}
+
+# Calendar visit of a person with knee osteoarthritis (Issue #4679).
+# Interval: AAFP, FPIN Clinical Inquiries, Am Fam Physician 2014;90(2):115
+# (https://www.aafp.org/pubs/afp/issues/2014/0715/p115.html, read 2026-12-08):
+# "Injections should not be given more often than every three months." and
+# "The American College of Rheumatology recommends that intra-articular
+# corticosteroid injections be administered no more often than every three
+# months" -> min_interval_days 90. Rate: Lapane et al., Clin Ther
+# 2017;39(2):347-358 (PMID 28139290, Osteoarthritis Initiative, 2256 people
+# with radiographic knee OA): "Eighteen percent ... had received at least 1
+# injection (years 1-7, 16.9%, 13.7%, 16.6%, 13.5%, 15.9%, 13.5%, and 9.9%),
+# most commonly with CO (68.4%)"; each figure covers the 6 months before an
+# annual visit. annual_probability = mean of the seven yearly figures (14.3%) x
+# 0.684 corticosteroid share = 0.098: the share with a corticosteroid
+# injection in a 6-month window, so a lower bound of the yearly share. US
+# cohort; no Japanese rate was read, so it is the fallback for JP (where
+# hyaluronate is the commoner injection).
+condition_schedule:
+  chronic_condition: M17
+  min_age: 18
+  annual_probability: 0.098
+  min_interval_days: 90
+  source: "AAFP 2014 (ACR): injections no more often than every three months; Lapane 2017 (OAI): 14.3% of knee OA with an injection in 6 months x 68.4% corticosteroid; US rate, fallback for JP"
 
 age_distribution: adults_50plus
 min_age: 18  # Issue #3928: an adult procedure; the injected drugs carry no pediatric dose

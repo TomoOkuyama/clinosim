@@ -18,6 +18,7 @@ from clinosim.modules._shared import normalize_probabilities, random_day_of_mont
 from clinosim.modules.disease.protocol import load_disease_protocol
 from clinosim.modules.disease.severity import sample_severity
 from clinosim.modules.immunization.engine import flu_vaccine_licensed_on, seasonal_flu_coverage
+from clinosim.modules.population._condition_visits import condition_visit_events
 from clinosim.modules.population._chemo import (
     _chemo_cycle_events as _chemo_cycle_events,
 )
@@ -1250,6 +1251,11 @@ def generate_healthcare_calendar(
                     protocol_source="encounter:diabetic_retinopathy_screening",
                 )
             )
+
+        # --- Smoking-cessation and knee-injection visits (Issue #4679) ---
+        # smoking_cessation: current smokers; orthopedic_injection: persons
+        # with M17. Person-hash draws, so no stream moves.
+        events.extend(condition_visit_events(person, year, _age_at_year))
 
         # --- Pregnancy lifecycle handled above ---
 
