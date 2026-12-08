@@ -14,7 +14,6 @@ import numpy as np
 import pytest
 
 from clinosim.modules.longitudinal.engine import advance_one_year
-from clinosim.modules.population.aging import aging_sub_seed
 from clinosim.modules.population.engine import generate_population
 
 
@@ -32,13 +31,13 @@ def test_bmi_drift_produces_cohort_variance_over_5_years() -> None:
     adults = [p for p in registry.persons.values() if p.age >= 18]
     assert len(adults) >= 20, f"too few adults ({len(adults)}) to assess BMI drift"
 
+    step_rng = np.random.default_rng(2025)
     for yr in range(2025, 2030):
         for person in adults:
             if not person.longitudinal_history:
                 continue
             if person.longitudinal_history[-1].year >= yr:
                 continue
-            step_rng = np.random.default_rng(aging_sub_seed(person.person_id, yr, "longitudinal"))
             advance_one_year(person, year=yr, year_rng=step_rng, country="US")
 
     # Compute per-person BMI SD across the 5-year series.

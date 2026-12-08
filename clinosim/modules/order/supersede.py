@@ -482,8 +482,6 @@ def close_orders_at_discharge(encounters: list[Any], orders: list[Any], administ
     cancelled, with no end. RNG-free.
     """
     discharge = _finished_stays(encounters)
-    if not discharge:
-        return
     last_given: dict[str, Any] = {}
     for mar in administrations:
         when = getattr(mar, "actual_datetime", None) or getattr(mar, "scheduled_datetime", None)
@@ -494,6 +492,14 @@ def close_orders_at_discharge(encounters: list[Any], orders: list[Any], administ
         if not _is_prescription(order) or getattr(order, "end_datetime", None) is not None:
             continue
         end = discharge.get(str(getattr(order, "encounter_id", "") or ""))
+        if end is None and getattr(order, "status", None) == OrderStatus.STOPPED:
+            # An ongoing stay keeps its running orders open, but one a newer order replaced has
+            # stopped: it ends with its last dose (the lead-in's stated end when that is given).
+            last = last_given.get(str(order.order_id))
+            until = getattr(order, "administer_until", None)
+            if last is not None:
+                order.end_datetime = until if until is not None and last <= until else last
+            continue
         if end is None or getattr(order, "status", None) == OrderStatus.CANCELLED:
             continue
         start = getattr(order, "administer_from", None)

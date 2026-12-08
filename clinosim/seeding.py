@@ -168,78 +168,15 @@ def procedure_detail_seed(encounter_id: str, proc_type: str) -> int:
     return int.from_bytes(digest, "big") % (2**32)
 
 
-def chronic_augment_sex_seed(patient_id: str, code: str) -> int:
-    """Per-(patient, code) deterministic sub-seed for opposite-sex
-    chronic-condition augmentation sampling (Issue #957).
-
-    The ``chronic_prevalence`` YAML supports an ``augment_sex_bands``
-    block on entries whose primary sex used to be exclusive (e.g. C50
-    breast cancer, historically female-only; now male at ~1 % of C50
-    total activates via augment_sex_bands). Sampling the augmentation
-    on this per-(patient, code) sub-RNG rather than the shared master
-    ``rng`` used by the primary path means adding / tuning an
-    augmentation does NOT shift any downstream draw for any patient —
-    the whole primary sampling stream stays byte-identical to the
-    pre-augment behaviour, so cross-patient RNG cascades cannot happen.
-
-    Sibling of ``chronic_medication_seed`` — same AD-16 rationale
-    applied one layer up (population activation) instead of the
-    medication-selection layer.
-    """
-    salt = "clinosim:chronic-augment-sex:v1"
-    digest = hashlib.sha256(f"{salt}|{patient_id}|{code}".encode()).digest()[:6]
-    return int.from_bytes(digest, "big") % (2**32)
-
-
-def longitudinal_event_seed(person_id: str, year: int, event_name: str) -> int:
-    """Per-(person, year, event) sub-seed for longitudinal event patterns
-    flagged ``rng_isolated`` (Issue #2140): their draw does not consume the
-    shared per-person-year stream, so adding the event shifts no other."""
-    salt = "clinosim:longitudinal-event:v1"
-    digest = hashlib.sha256(f"{salt}|{person_id}|{year}|{event_name}".encode()).digest()[:6]
-    return int.from_bytes(digest, "big") % (2**32)
-
-
 def longitudinal_stage_seed(person_id: str, icd_base: str) -> int:
     """Per-(person, code) sub-seed for the first stage of a chronic code that
     joins a person's problem list after the person's yearly snapshots were
-    drawn (Issue #4669): the draw consumes no shared stream, and the same pair
-    always gives the same stage."""
+    drawn (Issue #4669). The stage is a function of the pair: a simulated stay
+    seeds it on the patient and the write-back of a replayed (cached) stay
+    seeds it on the person, and both must give the same stage, so neither can
+    draw from a stay stream."""
     salt = "clinosim:longitudinal-stage-seed:v1"
     digest = hashlib.sha256(f"{salt}|{person_id}|{icd_base}".encode()).digest()[:6]
-    return int.from_bytes(digest, "big") % (2**32)
-
-
-def chronic_isolated_seed(patient_id: str, code: str) -> int:
-    """Per-(patient, code) sub-seed for ``chronic_prevalence`` codes flagged
-    ``rng_isolated`` (Issue #2140): their Bernoulli draw does not consume
-    the master population RNG, so adding such a code shifts no other
-    resident's conditions."""
-    salt = "clinosim:chronic-isolated:v1"
-    digest = hashlib.sha256(f"{salt}|{patient_id}|{code}".encode()).digest()[:6]
-    return int.from_bytes(digest, "big") % (2**32)
-
-
-def perinatal_delivery_seed(patient_id: str, year: int) -> int:
-    """Per-(patient, year) deterministic sub-seed for the pregnancy
-    lifecycle generator (Issue #957 Tier-3-B, extended by META #957
-    Incr 1).
-
-    ``_pregnancy_lifecycle_events`` (population/engine.py) uses this
-    sub-RNG for every draw it makes in one year: the annual conception
-    Bernoulli against ``perinatal.yaml::lifecycle.annual_conception_rate``,
-    LMP uniform-day-in-year, delivery-date jitter around EDD, and (on
-    the abortion branch) the abortion offset around gestational week
-    10. Isolating every draw on this per-(patient, year) sub-RNG keeps
-    the calendar's shared per-person ``prng`` untouched — adding or
-    tuning the lifecycle generator is byte-neutral against every
-    pre-existing calendar event stream for non-pregnant patients.
-
-    Sibling of ``chemotherapy_regimen_seed`` — same AD-16 rationale
-    applied to the pregnancy lifecycle scheduler.
-    """
-    salt = "clinosim:perinatal-delivery:v1"
-    digest = hashlib.sha256(f"{salt}|{patient_id}|{year}".encode()).digest()[:6]
     return int.from_bytes(digest, "big") % (2**32)
 
 
@@ -576,12 +513,6 @@ def newborn_seed(key: str) -> int:
     """Per-mother (or per-key) seed for newborn attributes, bed and delivery
     mode draws, in ``[0, 2**32)``."""
     return _digest_int(f"clinosim:newborn:v1|{key}", 6) % (2**32)
-
-
-def pregnancy_outcome_seed(mother_id: str, year: int) -> int:
-    """Per-(mother, year) seed of the pregnancy-outcome roll (delivery vs
-    abortion), in ``[0, 2**32)``; separate from :func:`newborn_seed`."""
-    return _digest_int(f"clinosim:pregnancy-outcome:v1|{mother_id}|{year}", 6) % (2**32)
 
 
 def newborn_conditions_seed(mother_id: str) -> int:

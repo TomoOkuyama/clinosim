@@ -42,9 +42,8 @@ MedicationAdministration を emit、
 (C51–C58 は lock 継続)。
 [`clinosim.modules.population`](../population/README.ja.md) sampler が
 `chronic_prevalence[C50]` に `by_sex: {F: {bands}, M: {bands}}`
-prevalence schema を消費し、male 亚 population を独立 per-`(patient, code)`
-sub-seed (`chronic_augment_sex_seed`) で augmentation する — master
-RNG stream は byte-identical に保たれる。US ICD-10-CM は C50 を
+prevalence schema を消費し、male 亚 population を同じ集団 stream の
+2 回目のパスで augmentation する。US ICD-10-CM は C50 を
 女性側 (`C50.919`) / 男性側 (`C50.929`) の unspecified-site leaf に
 分ける — 診断 adapter は `map_diagnosis_code(code, country, sex=…)`
 経由で route。JP は identity mapping `C50 → C50` を維持。

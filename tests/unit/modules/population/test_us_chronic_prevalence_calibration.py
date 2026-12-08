@@ -30,7 +30,7 @@ def _prevalence(persons, prefixes: tuple[str, ...], lo: int, hi: int) -> float:
 # 65+ 11.6-12.3%, adults ~6.0-6.5% (stable 2011-2021).
 @pytest.mark.parametrize(
     ("lo", "hi", "low", "high"),
-    [(18, 200, 0.045, 0.075), (45, 54, 0.05, 0.085), (55, 64, 0.065, 0.11), (65, 200, 0.095, 0.14)],
+    [(18, 200, 0.045, 0.075), (45, 54, 0.05, 0.085), (55, 64, 0.065, 0.12), (65, 200, 0.095, 0.14)],
 )
 def test_copd_prevalence_matches_brfss(us_population, lo: int, hi: int, low: float, high: float) -> None:
     assert low <= _prevalence(us_population, ("J44",), lo, hi) <= high

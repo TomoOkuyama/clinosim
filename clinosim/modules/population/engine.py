@@ -50,12 +50,6 @@ from clinosim.modules.population._demographics import (
     _care_seeking_threshold_mean as _care_seeking_threshold_mean,
 )
 from clinosim.modules.population._demographics import (
-    _derive_ethnicity as _derive_ethnicity,
-)
-from clinosim.modules.population._demographics import (
-    _derive_race as _derive_race,
-)
-from clinosim.modules.population._demographics import (
     _derive_rh_factor as _derive_rh_factor,
 )
 from clinosim.modules.population._demographics import (
@@ -72,6 +66,12 @@ from clinosim.modules.population._demographics import (
 )
 from clinosim.modules.population._demographics import (
     _sample_blood_type as _sample_blood_type,
+)
+from clinosim.modules.population._demographics import (
+    _sample_ethnicity as _sample_ethnicity,
+)
+from clinosim.modules.population._demographics import (
+    _sample_race as _sample_race,
 )
 from clinosim.modules.population._demographics import (
     _sex_ratio_male_probability as _sex_ratio_male_probability,
@@ -95,9 +95,6 @@ from clinosim.modules.population._population_thresholds import (
     CARE_SEEKING_CLAMP_MAX,
     CARE_SEEKING_CLAMP_MIN,
     CARE_SEEKING_THRESHOLD_SD_DEFAULT,
-    HEIGHT_MEAN_FEMALE_CM_DEFAULT,
-    HEIGHT_MEAN_MALE_CM_DEFAULT,
-    HEIGHT_STD_CM_DEFAULT,
     MOBILE_PHONE_MIN_AGE,
     SMOKING_FALLBACK_LABELS,
     SMOKING_FALLBACK_PROBS,
@@ -165,7 +162,6 @@ from clinosim.modules.population.person_identity import (
     load_name_data,
     sample_given_name,
 )
-from clinosim.seeding import chronic_augment_sex_seed, chronic_isolated_seed
 from clinosim.types.population import (
     HospitalizationSummary,
     LifeEvent,
@@ -181,11 +177,10 @@ __all__ = [
     "PersonRecord",
 ]
 
-# META #957 Incr 1: ICD codes that appear in demographics ``chronic_prevalence``
-# yaml for RNG-cursor placement but that represent time-boxed states rather
-# than truly chronic diseases. Their Bernoulli draw in the chronic sampling
-# loop is CONSUMED (to preserve cursor byte-identity for all codes iterated
-# after them) but the code is NOT appended to ``PersonRecord.chronic_conditions``.
+# META #957 Incr 1: ICD codes that may appear in demographics ``chronic_prevalence``
+# yaml but represent time-boxed states rather than truly chronic diseases.
+# The chronic sampling loop skips them: they are never appended to
+# ``PersonRecord.chronic_conditions``.
 #
 # - Z34 (encounter for supervision of normal pregnancy): tracked as an
 #   OPEN ``TemporalStatePeriod`` on ``person.state_periods`` while the
@@ -224,9 +219,7 @@ class PopulationRegistry:
     # generation (Issue #1564 Phase 1). Any pid in `.persons` that is not
     # in this set was added mid-simulation (e.g. a newborn registered by
     # `clinosim.modules.population.newborn.register_newborn`). Downstream
-    # code uses this to iterate initial persons under their original RNG
-    # spawn shape (preserving byte-identity) and treat added persons as a
-    # separate stream with their own derived sub-seeds.
+    # code uses this to tell the initial persons from the ones added later.
     initial_person_ids: set[str] = field(default_factory=set)
 
     def get_person(self, person_id: str) -> PersonRecord | None:
@@ -307,7 +300,6 @@ def _sample_age_sex_dob(src: _PopulationSources, rng: np.random.Generator) -> tu
     # Fix: for age==0, shift DOB year back one so DOB is always in
     # ``base_year - 1`` — the baby is unambiguously already born at
     # sim-start, which matches real-cohort snapshot semantics.
-    # RNG-neutral: same two draws (month + day) regardless of age.
     dob_year = base_year - age - 1 if age == 0 else base_year - age
     dob_month = int(rng.integers(RANDOM_MONTH_MIN, RANDOM_MONTH_MAX_EXCLUSIVE))
     dob = date(dob_year, dob_month, random_day_of_month(rng, dob_year, dob_month))
@@ -315,11 +307,9 @@ def _sample_age_sex_dob(src: _PopulationSources, rng: np.random.Generator) -> tu
 
 
 def _sample_bmi(src: _PopulationSources, age: int, sex: str, rng: np.random.Generator) -> float:
-    """BMI from the physiology section. A height is drawn too but not stored
-    on the person; the draw stays so the master stream keeps its shape."""
+    """BMI from the physiology section (height is not stored on the person)."""
     phys = src.demo.get("physiology") or {}
     bmi_cfg = phys.get("bmi") or {}
-    ht_cfg = phys.get("height_cm") or {}
     sex_key = "male" if sex == "M" else "female"
 
     # Pediatric branch (age below the pediatric cut-off): sample
@@ -327,8 +317,7 @@ def _sample_bmi(src: _PopulationSources, age: int, sex: str, rng: np.random.Gene
     # of the adult-only distribution. Pre-fix a 4-year-old would
     # inherit the adult mean (~26) and the activator then paired
     # it with an adult height, giving a stored weight ~75 kg —
-    # physically impossible. One rng.normal draw either way, so
-    # the master-stream shape is preserved.
+    # physically impossible.
     peds_bmi = _peds_bmi_params(src.country, sex, age) if age < pediatric_upper_age_years() else None
     if peds_bmi is not None:
         count("anthropometry.pediatric.bmi_params")
@@ -343,29 +332,18 @@ def _sample_bmi(src: _PopulationSources, age: int, sex: str, rng: np.random.Gene
         bmi_clamp = bmi_cfg.get("clamp", BMI_CLAMP_DEFAULT)
     bmi = float(np.clip(rng.normal(bmi_mean, bmi_std), bmi_clamp[0], bmi_clamp[1]))
 
-    ht_mean = (ht_cfg.get(sex_key) or {}).get(
-        "mean", HEIGHT_MEAN_MALE_CM_DEFAULT if sex == "M" else HEIGHT_MEAN_FEMALE_CM_DEFAULT
-    )
-    ht_std = (ht_cfg.get(sex_key) or {}).get("std", HEIGHT_STD_CM_DEFAULT)
-    rng.normal(ht_mean, ht_std)  # not stored; the draw keeps the stream shape
     return bmi
 
 
 def _sample_lifestyle(src: _PopulationSources, age: int, sex: str, rng: np.random.Generator) -> tuple[str, str]:
     """Smoking and alcohol (sex-specific distributions).
 
-    未成年 override: `rng.choice` は age に関係なく必ず consume する
-    (RNG cursor 保持 = memoize/F4 determinism を破らない)、その上で
-    サンプル結果を捨てて minors (age < LEGAL_ADULT_AGE) は
-    smoking="never" / alcohol="none" に上書き。JP 法定年齢 20+ = 飲
-    酒・喫煙可能。米国は 21 だが、population module 全体 (occupation
-    判定等) が 20+ を成人閾値としているので JP/US 共通 20 で運用。
-
-    Issue #360 G7 で reverted された「sampling 自体を skip」は
-    RNG cursor を shift させて F4 memoize を破ったが、今回の
-    「consume してから override」は cursor が variant-invariant なの
-    で cold vs cache-hit も byte-identical に保たれる。
+    Minors (age < LEGAL_ADULT_AGE) are never smokers and never drink, so
+    nothing is drawn for them. The population module treats 20 as the adult
+    threshold for both locales (JP legal age; the US figure is 21).
     """
+    if age < LEGAL_ADULT_AGE:
+        return "never", "none"
     sex_key = "male" if sex == "M" else "female"
     lifestyle = src.demo.get("lifestyle_distribution") or {}
     smoking_dist = (lifestyle.get("smoking") or {}).get(sex_key, {})
@@ -375,8 +353,6 @@ def _sample_lifestyle(src: _PopulationSources, age: int, sex: str, rng: np.rando
         smoking_status = str(rng.choice(sk, p=sp))
     else:
         smoking_status = str(rng.choice(SMOKING_FALLBACK_LABELS, p=SMOKING_FALLBACK_PROBS))
-    if age < LEGAL_ADULT_AGE:
-        smoking_status = "never"
 
     alcohol_dist = (lifestyle.get("alcohol") or {}).get(sex_key, {})
     if alcohol_dist:
@@ -385,8 +361,6 @@ def _sample_lifestyle(src: _PopulationSources, age: int, sex: str, rng: np.rando
         alcohol_use = str(rng.choice(ak, p=ap))
     else:
         alcohol_use = str(rng.choice(ALCOHOL_FALLBACK_LABELS, p=ALCOHOL_FALLBACK_PROBS))
-    if age < LEGAL_ADULT_AGE:
-        alcohol_use = "none"
     return smoking_status, alcohol_use
 
 
@@ -417,7 +391,6 @@ def _member_surname(
 
 def _sample_chronic_conditions(
     src: _PopulationSources,
-    pid: str,
     age: int,
     sex: str,
     bmi: float,
@@ -472,63 +445,49 @@ def _sample_chronic_conditions(
     for code, spec in chronic_data.items():
         if spec.sex and spec.sex != sex:
             continue  # e.g., BPH (N40) is male-only
+        # Z34 (encounter for supervision of normal pregnancy) and Z37
+        # (outcome of delivery) are temporal-state markers, not chronic
+        # conditions: pregnancy state lives in ``person.state_periods`` via the
+        # pregnancy-lifecycle generator and the Z37 past-birth marker is derived
+        # from state_history in the FHIR emit adapter, so no problem-list
+        # item is drawn for them here.
+        if code in _STATE_PERIOD_CHRONIC_CODES:
+            continue
         for (lo, hi), base_prev in spec.age_ranges.items():
             if not (lo <= age <= hi):
                 continue
             final_prev = _scaled_probability(code, base_prev, conditions)
-            draw_rng = determinism.default_rng(chronic_isolated_seed(pid, code)) if spec.rng_isolated else rng
-            if draw_rng.random() < final_prev:
-                # META #957 Incr 1: Z34 (encounter for supervision of
-                # normal pregnancy) and Z37 (outcome of delivery) are
-                # temporal-state markers, not chronic conditions.
-                # The Bernoulli draw is CONSUMED to preserve the rng
-                # cursor byte-identity for non-obstetric codes iterated
-                # after these entries; the append is skipped so no
-                # problem-list-item is emitted from chronic_conditions.
-                # Pregnancy state lives in ``person.state_periods`` via
-                # the pregnancy-lifecycle generator; Z37 past-birth
-                # marker is derived from state_history in the FHIR
-                # emit adapter.
-                if code in _STATE_PERIOD_CHRONIC_CODES:
-                    continue
+            if rng.random() < final_prev:
                 conditions.append(code)
 
     # Issue #957 augment_sex_bands: opposite-sex activation for a
     # previously-single-sex code (currently only C50 male ~1 % of
-    # total). Sampled on a per-(patient, code) sub-RNG so the
-    # master ``rng`` cursor is byte-identical to the pre-#957
-    # path — cross-patient cascade cannot happen when an
-    # augmentation is added or its probability tuned.
+    # total). Drawn from the same ``rng`` as the primary path.
     for code, spec in chronic_data.items():
         aug_base = spec.augment_prevalence_at(age, sex)
         if aug_base <= 0.0:
             continue
         if code in conditions:
             continue  # already assigned via primary path (defensive)
-        aug_rng = determinism.default_rng(
-            chronic_augment_sex_seed(pid, code)  # per-(patient, code) sub-seed
-        )
-        # Lifestyle + comorbidity multipliers use the same math as
-        # the primary path; the only isolation change is the RNG
-        # source.
+        # Lifestyle + comorbidity multipliers use the same math as the
+        # primary path.
+        if code in _STATE_PERIOD_CHRONIC_CODES:
+            continue  # temporal-state markers — see primary loop
         final_prev = _scaled_probability(code, aug_base, conditions)
-        if aug_rng.random() < final_prev:
-            if code in _STATE_PERIOD_CHRONIC_CODES:
-                continue  # temporal-state markers — see primary loop
+        if rng.random() < final_prev:
             conditions.append(code)
     return conditions
 
 
 def _add_derived_conditions(conditions: list[str], age: int, bmi: float, smoking_status: str, alcohol_use: str) -> None:
-    """Conditions that follow from already-sampled attributes (RNG-neutral)."""
+    """Conditions that follow from already-sampled attributes (no draw)."""
     # Clinical-coherence mutex: F33 (recurrent depressive disorder)
     # subsumes F32 (depressive episode, single) per ICD-10-CM
     # §F30-F39. Both are drawn independently in the prevalence
     # loop above (``F32`` ~10-13 %, ``F33`` ~3-4 % in US) so a
     # non-trivial fraction of adults land with both. The mutex is
-    # applied AFTER both Bernoulli draws so the RNG cursor is
-    # byte-identical to the pre-mutex path — only the resulting
-    # ``conditions`` list is filtered, not the random stream.
+    # applied AFTER both Bernoulli draws: it filters the resulting
+    # ``conditions`` list and draws nothing.
     # See ``clinosim/modules/population/condition_mutex.py``.
     from clinosim.modules.population.condition_mutex import (
         apply_depression_mutex,
@@ -541,8 +500,8 @@ def _add_derived_conditions(conditions: list[str], age: int, bmi: float, smoking
     # ICD-10-CM diagnostic criteria. Sampling E66 independently from a
     # prevalence YAML would produce nonsensical combinations (BMI-42
     # patient without E66, or BMI-22 patient with E66). Instead derive
-    # deterministically from the already-generated BMI. RNG-neutral:
-    # no rng draw here, only a threshold check. Inserted AFTER the
+    # deterministically from the already-generated BMI: no draw
+    # here, only a threshold check. Inserted AFTER the
     # ``chronic_prevalence`` + ``augment_sex_bands`` loops so the
     # marginal-preserving rescale (which uses E[compound] over
     # chronic_prevalence codes only) is not perturbed.
@@ -590,7 +549,7 @@ def _add_derived_conditions(conditions: list[str], age: int, bmi: float, smoking
     # filter Conditions for smoking-related risk were previously
     # blind to the SDOH-encoded classification.
     # Deterministic (derives from already-sampled attributes), no
-    # rng draw → RNG-neutral. Same insertion phase as E66 (after
+    # rng draw. Same insertion phase as E66 (after
     # chronic loops, before care-seeking threshold).
     # See META #1137 for design authority.
     if smoking_status == "current":
@@ -616,14 +575,12 @@ def _sample_care_seeking_threshold(src: _PopulationSources, age: int, rng: np.ra
     return max(CARE_SEEKING_CLAMP_MIN, min(CARE_SEEKING_CLAMP_MAX, threshold))
 
 
-def _seed_person_extras(person: PersonRecord, country: str, base_year: int) -> None:
-    """RNG-neutral additions after the person is built: single-gene
+def _seed_person_extras(person: PersonRecord, country: str, base_year: int, rng: np.random.Generator) -> None:
+    """Additions after the person is built: single-gene
     carriers, CKD below 60 and the sim-start longitudinal snapshot."""
-    # Issue #1581 Phase C.3 — sample single-gene carrier
-    # status for every catalogued disease. RNG-neutral (SHA
-    # of person_id + disease code), so this field addition
-    # does not shift any existing master stream. Affected
-    # persons get the ICD code appended to chronic_conditions.
+    # Issue #1581 Phase C.3 — sample single-gene carrier status for every
+    # catalogued disease. Affected persons get the ICD code appended to
+    # chronic_conditions.
     from clinosim.locale.loader import load_single_gene_diseases
     from clinosim.modules.population.single_gene_inheritance import (
         apply_initial_carrier_sampling,
@@ -631,15 +588,15 @@ def _seed_person_extras(person: PersonRecord, country: str, base_year: int) -> N
 
     sgd_catalog = (load_single_gene_diseases() or {}).get("single_gene_diseases") or {}
     if sgd_catalog:
-        for affected_code in apply_initial_carrier_sampling(person, sgd_catalog):
+        for affected_code in apply_initial_carrier_sampling(person, sgd_catalog, rng):
             if affected_code not in person.chronic_conditions:
                 person.chronic_conditions.append(affected_code)
-    # CKD below 60 (Issue #2023): RNG-neutral SHA Bernoulli per the
+    # CKD below 60 (Issue #2023): a Bernoulli draw per the
     # locale's ckd_under60_prevalence.yaml, applied before the
     # longitudinal snapshot so the stage ladder sees the code.
     from clinosim.modules.population._ckd_under60 import assign_ckd_under60
 
-    assign_ckd_under60(person, country)
+    assign_ckd_under60(person, country, rng)
     # Phase 1 longitudinal subsystem (Issue #1695) — seed each
     # person's longitudinal_history at the sim-start year so
     # per-encounter emit (physiology / activator) can read via
@@ -648,10 +605,8 @@ def _seed_person_extras(person: PersonRecord, country: str, base_year: int) -> N
     # Phase 2 / 3 attributes populate additional continuous
     # latents / stages / events here when they land.
     from clinosim.modules.longitudinal.engine import initial_snapshot
-    from clinosim.modules.population.aging import aging_sub_seed
 
-    ls_rng = determinism.default_rng(aging_sub_seed(person.person_id, base_year, "longitudinal:init"))
-    initial_snapshot(person, year=base_year, init_rng=ls_rng, country=country)
+    initial_snapshot(person, year=base_year, init_rng=rng, country=country)
     # Phase 3 longitudinal (Issue #1705): seed the per-person
     # BMI drift chain from the just-generated Layer-1 bmi value
     # so the sim-start snapshot's continuous["bmi"] matches
@@ -671,7 +626,8 @@ def _generate_person(
 ) -> PersonRecord:
     """One household member, drawing from ``rng`` in a fixed order: age, sex,
     date of birth, blood type, BMI, lifestyle, given name, surname, chronic
-    conditions, care-seeking threshold, mobile phone and occupation."""
+    conditions, care-seeking threshold, mobile phone, occupation, race and
+    ethnicity, then the single-gene, CKD and longitudinal initialisation."""
     demo, country = src.demo, src.country
     age, sex, dob = _sample_age_sex_dob(src, rng)
     blood_type = _sample_blood_type(demo, rng)
@@ -680,7 +636,7 @@ def _generate_person(
     # Given name (sex-appropriate)
     given = sample_given_name(src.name_data, sex, rng)
     member_surname = _member_surname(src, draw.surname, m_idx, sex, rng)
-    conditions = _sample_chronic_conditions(src, pid, age, sex, bmi, smoking_status, rng)
+    conditions = _sample_chronic_conditions(src, age, sex, bmi, smoking_status, rng)
     _add_derived_conditions(conditions, age, bmi, smoking_status, alcohol_use)
     threshold = _sample_care_seeking_threshold(src, age, rng)
     # Phone: generate mobile for adults
@@ -710,15 +666,13 @@ def _generate_person(
         smoking_status=smoking_status,
         alcohol_use=alcohol_use,
         care_seeking_threshold=threshold,
-        # Issue #1581 — race / ethnicity derived from a stable
-        # hash of person_id so this field addition is RNG-
-        # neutral (no master-stream shift). The activator still
-        # falls back to its original per-call sampling for test
-        # fixtures that bypass the initial cohort generator.
-        race=_derive_race(pid, demo),
-        ethnicity=_derive_ethnicity(pid, demo),
+        # Issue #1581 — race / ethnicity are drawn once here and stored on
+        # the person. The activator still falls back to its own per-call
+        # sampling for test fixtures that bypass the initial cohort generator.
+        race=_sample_race(demo, rng),
+        ethnicity=_sample_ethnicity(demo, rng),
     )
-    _seed_person_extras(person, country, src.base_year)
+    _seed_person_extras(person, country, src.base_year, rng)
     return person
 
 
@@ -785,7 +739,6 @@ def generate_monthly_events(
     rng: np.random.Generator,
     country: str,
     demo: dict | None = None,
-    master_seed: int | None = None,
     inpatient_departments: frozenset[str] | None = None,
 ) -> list[LifeEvent]:
     """Generate life events for one month across the population. All Phase 1 diseases.
@@ -794,12 +747,6 @@ def generate_monthly_events(
     (admissions only a unit of that department takes, e.g. psychiatry,
     Issue #2132) fire only when ``inpatient_departments`` contains it.
     ``prerequisite_condition`` may list several codes (any one qualifies).
-
-    ``disease_incidence`` entries flagged ``rng_isolated: true`` draw their
-    onset, severity and day jitter from a stream keyed on
-    ``(master_seed, month, person, disease)`` instead of ``rng``, so adding
-    such a disease leaves every other event unchanged. Without
-    ``master_seed`` they fall back to ``rng``.
 
     Iterates every person in the registry. Newborns registered mid-sim
     (perinatal delivery handler → ``register_newborn``) are picked up
@@ -903,20 +850,13 @@ def generate_monthly_events(
             bmi_mult_lm = float((bmi_lm_cfg.get(bmi_cat_lm) or {}).get(disease_id, 1.0)) if bmi_cat_lm else 1.0
             rate *= smoking_mult_lm * bmi_mult_lm
 
-            if disease_spec.get("rng_isolated") and master_seed is not None:
-                salt = f"incidence|{master_seed}|{year:04d}-{month:02d}|{person.person_id}|{disease_id}"
-                if determinism.sha_quantile(salt) >= rate:
-                    continue
-                event_rng = determinism.default_rng(int(determinism.sha_quantile(salt, byte_offset=8) * 2**63))
-            else:
-                if rng.random() >= rate:
-                    continue
-                event_rng = rng
+            if rng.random() >= rate:
+                continue
 
             # Severity from the disease-YAML distribution × comorbidity modifiers
             # (FP-SEV-MODEL, c2). The continuous score feeds the hospitalization gate
             # below and re-derives the same category via category_from_score.
-            _category, severity = sample_severity(load_disease_protocol(disease_id), person, event_rng)
+            _category, severity = sample_severity(load_disease_protocol(disease_id), person, rng)
 
             # Hospitalization decision
             event_type = disease_spec.get("event_type", "acute_disease_onset")
@@ -941,7 +881,7 @@ def generate_monthly_events(
                 LifeEvent(
                     person_id=person.person_id,
                     event_type=event_type,
-                    timestamp=date(year, month, random_day_of_month(event_rng, year, month)),
+                    timestamp=date(year, month, random_day_of_month(rng, year, month)),
                     severity=severity,
                     disease_id=disease_id,
                     requires_hospital=requires_hospital,
@@ -1004,8 +944,7 @@ def _calendar_screening_offered(
     (Issue #2870), per the protocol's ``screening_schedule``.
 
     Draws one uptake roll for every person of the screening's sex at or above
-    its lower age bound (the S14 RNG-neutral upper cap: above the band the
-    roll is drawn but no visit is made). The screening is due once every
+    its age band (no roll above the band). The screening is due once every
     ``interval_years``: each person's cycle phase is a stream-free hash, so a
     10-yearly colonoscopy falls in the same decade slot every cycle and two
     colonoscopies are never closer than the interval.
@@ -1018,8 +957,7 @@ def _calendar_screening_offered(
         return False
     if age < lo:
         return False
-    roll = prng.random()
-    if age > hi or roll >= schedule.annual_uptake:
+    if age > hi or prng.random() >= schedule.annual_uptake:
         return False
     interval = schedule.interval_years
     if interval == 1:
@@ -1120,11 +1058,9 @@ def generate_healthcare_calendar(
         # conditions in ``followup_data`` (Z34 is no longer in
         # ``chronic_conditions`` after the Incr-1 refactor), so gating on
         # ``conditions_with_spec`` would silently skip every non-comorbid
-        # pregnancy. The generator
-        # uses a per-(patient, year) sub-RNG so it does not shift the
-        # calendar's shared ``prng`` — non-obstetric calendars stay
-        # byte-identical.
-        events.extend(_pregnancy_lifecycle_events(person, year, country))
+        # pregnancy. The generator draws from the person's own
+        # calendar stream.
+        events.extend(_pregnancy_lifecycle_events(person, year, country, prng))
 
         # --- Chronic disease visits ---
         # Group conditions into combined visits (real patients see one doctor
@@ -1163,17 +1099,13 @@ def generate_healthcare_calendar(
                 visit_count += 1
 
         # --- Annual health screening (age 40-89, S14 upper cap) ---
-        # RNG-neutral gate: consume the two prng.integers draws for
-        # anyone at or above the lower age gate so populations below
-        # the cap byte-shape is unchanged; only skip the append when
-        # age > MAX. Above ~90, ADL dependency + comorbidity load make
-        # routine asymptomatic screening low-yield (Issue #1189 F3
-        # sibling).
-        if _age_at_year >= HEALTH_SCREENING_MIN_AGE:
+        # Above ~90, ADL dependency + comorbidity load make routine
+        # asymptomatic screening low-yield (Issue #1189 F3 sibling).
+        if HEALTH_SCREENING_MIN_AGE <= _age_at_year <= HEALTH_SCREENING_MAX_AGE:
             screening_month = int(prng.integers(HEALTH_SCREENING_MONTH_START, HEALTH_SCREENING_MONTH_END_EXCLUSIVE))
             screening_day = random_day_of_month(prng, year, screening_month)
             participates = screening_participation >= 1.0 or prng.random() < screening_participation
-            if _age_at_year <= HEALTH_SCREENING_MAX_AGE and participates:
+            if participates:
                 screening_date = date(year, screening_month, screening_day)
                 events.append(
                     LifeEvent(
@@ -1254,7 +1186,7 @@ def generate_healthcare_calendar(
 
         # --- Smoking-cessation and knee-injection visits (Issue #4679) ---
         # smoking_cessation: current smokers; orthopedic_injection: persons
-        # with M17. Person-hash draws, so no stream moves.
+        # with M17. Hash draws of the person, the protocol and the year.
         events.extend(condition_visit_events(person, year, _age_at_year))
 
         # --- Pregnancy lifecycle handled above ---
@@ -1263,10 +1195,9 @@ def generate_healthcare_calendar(
         # For chronic-carrier patients of cancer codes with an assigned
         # cycle-based regimen (FOLFOX q14d, CarboPem q21d, Trastuzumab q3w,
         # LHRH q28d), emit chemo_visit events at the regimen's cycle
-        # cadence. Selection is per-patient deterministic (sub-RNG keyed
-        # off patient_id + salt) so it is RNG-shape neutral against the
-        # calendar's ``prng`` — pre-existing patients' non-chemo events
-        # are byte-identical whether this block runs or not.
+        # cadence. The regimen and cycle offset are a per-patient value
+        # keyed off patient_id + cancer code (``chemotherapy_regimen_seed``):
+        # the activator derives the same regimen again.
         events.extend(_chemo_cycle_events(person, year))
 
     # Issue #1116: flush per-year perinatal stage counters so a `grep

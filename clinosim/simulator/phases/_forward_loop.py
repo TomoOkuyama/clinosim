@@ -176,22 +176,21 @@ def run_forward_loop(ctx: ForwardContext, months: list[tuple[int, int]]) -> None
                     queue.push(day, "calendar", (ev, visit_day) if visit_day else ev)
 
     for i, (year, month) in enumerate(months):
+        month_rng = derive_phase_rng(ctx.master_seed, PHASE_LIFE_EVENT, f"{year:04d}-{month:02d}")
         if month == 1 or i == 0:
-            advance_population(ctx.population, year, ctx.config.country, window=ctx.window)
+            advance_population(ctx.population, year, ctx.config.country, window=ctx.window, rng=month_rng)
             year_events = calendar_events_for_year(ctx.population, year, ctx)
             for day, ev, visit_day in clinic_visit_events(year_events, ctx.config.country):
                 if day and in_window(day):
                     queue.push(day, "calendar", (ev, visit_day) if visit_day else ev)
             ed_sampler.refresh_population_shares()
 
-        month_rng = derive_phase_rng(ctx.master_seed, PHASE_LIFE_EVENT, f"{year:04d}-{month:02d}")
         monthly = generate_monthly_events(
             ctx.population,
             year,
             month,
             month_rng,
             country=ctx.config.country,
-            master_seed=ctx.master_seed,
             inpatient_departments=ctx.inpatient_departments,
         )
         monthly = [e for e in monthly if not e.timestamp or in_window(e.timestamp)]

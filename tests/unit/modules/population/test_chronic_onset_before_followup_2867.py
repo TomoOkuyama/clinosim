@@ -13,6 +13,7 @@ from __future__ import annotations
 
 from datetime import date
 
+import numpy as np
 import pytest
 
 from clinosim.locale.loader import load_demographics
@@ -47,7 +48,8 @@ def _onsets(person: PersonRecord, year: int, cache: dict, seed: int) -> dict[str
 @pytest.mark.parametrize("seed", range(40))
 def test_baseline_onset_precedes_window_start(seed: int) -> None:
     person = _person(f"P-{seed:03d}", BASELINE)
-    advance_population(PopulationRegistry(persons={person.person_id: person}), 2021, "US", window=WINDOW)
+    registry = PopulationRegistry(persons={person.person_id: person})
+    advance_population(registry, 2021, "US", window=WINDOW, rng=np.random.default_rng(2021))
     onsets = _onsets(person, 2021, {}, seed)
     # A CKD stage G5 person selected for maintenance dialysis also lists Z99.2 (Issue #4644).
     assert set(onsets) - {"Z99.2"} == set(BASELINE)
@@ -59,11 +61,11 @@ def test_incident_onset_precedes_its_first_year() -> None:
     person = _person("P-INC", ["I10"])
     registry = PopulationRegistry(persons={person.person_id: person})
     cache: dict = {}
-    advance_population(registry, 2021, "US", window=WINDOW)
+    advance_population(registry, 2021, "US", window=WINDOW, rng=np.random.default_rng(2021))
     i10_2021 = _onsets(person, 2021, cache, 7)["I10"]
     # Added at the 2025 year boundary (as the longitudinal onset events do).
     person.chronic_conditions.append("E11.9")
-    advance_population(registry, 2025, "US", window=WINDOW)
+    advance_population(registry, 2025, "US", window=WINDOW, rng=np.random.default_rng(2025))
     onsets = _onsets(person, 2025, cache, 7)
     assert date(2024, 1, 1) <= onsets["E11.9"] <= date(2024, 12, 31)
     # The baseline condition keeps its onset across the per-year profiles.
@@ -74,8 +76,8 @@ def test_mid_year_addition_dated_before_its_first_profile() -> None:
     person = _person("P-MID", ["I10"])
     registry = PopulationRegistry(persons={person.person_id: person})
     cache: dict = {}
-    advance_population(registry, 2021, "US", window=WINDOW)
-    advance_population(registry, 2022, "US", window=WINDOW)
+    advance_population(registry, 2021, "US", window=WINDOW, rng=np.random.default_rng(2021))
+    advance_population(registry, 2022, "US", window=WINDOW, rng=np.random.default_rng(2022))
     _onsets(person, 2022, cache, 11)
     # Added after the 2022 profile was built (e.g. at a discharge), then first
     # named by a 2023 visit before the 2023 year boundary is processed.

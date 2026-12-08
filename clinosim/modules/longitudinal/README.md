@@ -28,8 +28,8 @@ Internals under `patterns/` (`ar1.py`, `markov.py`, `event.py`, dispatched throu
 
 ## Determinism
 
-- Each year, the engine is called with a single `np.random.Generator` passed by `advance_population` and `generate_population`. Draws per attribute execute in topological order of `depends_on` edges. Event yamls flagged `rng_isolated: true` draw from their own `seeding.longitudinal_event_seed(person_id, year, event_name)` generator instead of the shared per-person-year stream; base home meds added for a newly acquired ICD use the patient-scoped `chronic_medication_seed` and are sampled for the person's `country` and age in that year (Issue #3253: `locale_exclude` and drug age bands apply, so a new depression in JP never gets fluoxetine).
-- `population.aging.aging_sub_seed(person_id, year, "longitudinal")` seeds the per-person per-year generator for `advance_one_year`; `aging_sub_seed(person_id, base_year, "longitudinal:init")` seeds the Layer-1 `initial_snapshot` call.
+- Each year, the engine is called with a single `np.random.Generator` passed by `advance_population` and `generate_population`. Draws per attribute execute in topological order of `depends_on` edges. Every event yaml draws from that same generator; base home meds added for a newly acquired ICD use the patient-scoped `chronic_medication_seed` and are sampled for the person's `country` and age in that year (Issue #3253: `locale_exclude` and drug age bands apply, so a new depression in JP never gets fluoxetine).
+- `population.aging.advance_population` hands `advance_one_year` the person's own child of the year's life-event generator (spawned by position in the registry); the Layer-1 `initial_snapshot` call draws from the population generator.
 - `state_at(person, when)` is pure (no RNG; scans `longitudinal_history` for the matching year and raises `IndexError` when absent).
 - `advance_one_year` raises `ValueError` on empty history, duplicate year or backward year; forward year gaps are permitted.
 
@@ -38,7 +38,7 @@ Internals under `patterns/` (`ar1.py`, `markov.py`, `event.py`, dispatched throu
 - `clinosim.modules.longitudinal.patterns` — the pattern registry.
 - `clinosim.modules.longitudinal.loader` — yaml → `AttributeSpec`.
 - `clinosim.types.population.PersonRecord` — the mutation target; `clinosim.types.longitudinal` — `YearSnapshot`; `clinosim.types.patient` — `ChronicCondition`, `HomeMedication`.
-- `clinosim.seeding` — `longitudinal_event_seed` (isolated event streams); `clinosim.determinism` — `default_rng`.
+- `clinosim.seeding` — `longitudinal_stage_seed` (the first stage of a code added mid-run, `seed_missing_stages`); `clinosim.determinism` — `default_rng`.
 - `clinosim.modules.patient.activator` — `derive_home_medications` (lazy import; base home meds for a newly acquired ICD).
 - `clinosim.modules.drug_safety` — `discharge_reconciliation_rules`, `check_candidate_against_active` (lazy import; a new med that duplicates a held class is not added).
 - `clinosim.modules.population.condition_mutex` — `apply_depression_mutex` (lazy import; F33 onset drops F32).
@@ -82,7 +82,7 @@ The module has no `audit.py`; its attribute yaml lives under `clinosim/locale/sh
 
 ## Enricher wiring
 
-The yearly engine (`engine.py`) is not an enricher and has no `ENRICHER_SEED_OFFSETS` entry in [`clinosim/seeding.py`](../../seeding.py); it runs inside population generation and aging (see Caller integration), seeded by `aging_sub_seed` and `longitudinal_event_seed`. `stage_refresh.py` is registered in [`clinosim/simulator/enrichers.py`](../../simulator/enrichers.py) as `name="stage_refresh"`, `stage=POST_RECORDS`, `order=900` (after every other POST_RECORDS enricher, so the labs it reads are final), always on, and draws no random number.
+The yearly engine (`engine.py`) is not an enricher and has no `ENRICHER_SEED_OFFSETS` entry in [`clinosim/seeding.py`](../../seeding.py); it runs inside population generation and aging (see Caller integration), drawing from the generator its caller passes. `stage_refresh.py` is registered in [`clinosim/simulator/enrichers.py`](../../simulator/enrichers.py) as `name="stage_refresh"`, `stage=POST_RECORDS`, `order=900` (after every other POST_RECORDS enricher, so the labs it reads are final), always on, and draws no random number.
 
 ## Caller integration
 

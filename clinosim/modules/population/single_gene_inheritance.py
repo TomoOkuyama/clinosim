@@ -16,13 +16,16 @@ For X-linked, the ``carrier_frequency_by_race`` entry in the yaml
 is interpreted as the X-chromosome mutant-allele frequency ``q``
 (equals P(affected male) directly), not the female-carrier rate.
 
-All sampling is deterministic SHA-based so the master simulation
-stream is unaffected and byte-identity across runs is preserved.
+The initial (cohort-generation) sampling draws from the population
+generator; the newborn inheritance draws are deterministic SHA-based on the
+newborn's id.
 """
 
 from __future__ import annotations
 
 from typing import Any
+
+import numpy as np
 
 from clinosim.determinism import sha_quantile
 
@@ -51,9 +54,8 @@ def _recessive_allele_freq(carrier_freq: float) -> float:
 
 
 def derive_initial_carrier_status(
-    person_id: str,
+    rng: np.random.Generator,
     race: str,
-    disease_code: str,
     disease_cfg: dict,
     sex: str = "",
 ) -> str:
@@ -82,19 +84,18 @@ def derive_initial_carrier_status(
     disorders are extremely rare or embryonic-lethal for most
     autosomal dominant diseases of interest (Huntington's, Marfan).
 
-    Deterministic SHA-based sampling (RNG-neutral) so this layer can
-    be added without shifting any existing master stream.
+    Every allele is one draw from ``rng``; a disease whose frequency is zero
+    draws nothing.
     """
     pattern = str(disease_cfg.get("inheritance_pattern", ""))
-    salt = f"{person_id}|single_gene|{disease_code}|v1"
 
     if pattern == "autosomal_recessive":
         carrier_freq = _carrier_freq_for_race(disease_cfg, race)
         q = _recessive_allele_freq(carrier_freq)
         if q <= 0.0:
             return "normal"
-        q_allele_a = sha_quantile(salt, byte_offset=0, byte_count=4)
-        q_allele_b = sha_quantile(salt, byte_offset=4, byte_count=4)
+        q_allele_a = float(rng.random())
+        q_allele_b = float(rng.random())
         allele_a = 1 if q_allele_a < q else 0
         allele_b = 1 if q_allele_b < q else 0
         total = allele_a + allele_b
@@ -109,7 +110,7 @@ def derive_initial_carrier_status(
         p_affected = max(0.0, min(1.0, _carrier_freq_for_race(disease_cfg, race)))
         if p_affected <= 0.0:
             return "normal"
-        q_pheno = sha_quantile(salt, byte_offset=0, byte_count=4)
+        q_pheno = float(rng.random())
         return "affected" if q_pheno < p_affected else "normal"
 
     if pattern == "x_linked_recessive":
@@ -118,11 +119,11 @@ def derive_initial_carrier_status(
         if q <= 0.0:
             return "normal"
         if sex == "M":
-            q_x = sha_quantile(salt, byte_offset=0, byte_count=4)
+            q_x = float(rng.random())
             return "affected" if q_x < q else "normal"
         if sex == "F":
-            q_x1 = sha_quantile(salt, byte_offset=0, byte_count=4)
-            q_x2 = sha_quantile(salt, byte_offset=4, byte_count=4)
+            q_x1 = float(rng.random())
+            q_x2 = float(rng.random())
             x1 = 1 if q_x1 < q else 0
             x2 = 1 if q_x2 < q else 0
             total = x1 + x2
@@ -262,7 +263,7 @@ def inherit_autosomal_dominant(
     return "affected" if (mother_allele + father_allele) >= 1 else "normal"
 
 
-def apply_initial_carrier_sampling(person: Any, catalog: dict[str, Any]) -> list[str]:
+def apply_initial_carrier_sampling(person: Any, catalog: dict[str, Any], rng: np.random.Generator) -> list[str]:
     """Walk every disease in the catalog and sample the person's
     initial carrier status, writing to ``person.carrier_status``.
     Returns the list of ICD codes for which the person is affected
@@ -270,10 +271,9 @@ def apply_initial_carrier_sampling(person: Any, catalog: dict[str, Any]) -> list
     """
     race = getattr(person, "race", "") or ""
     sex = getattr(person, "sex", "") or ""
-    person_id = getattr(person, "person_id", "")
     affected: list[str] = []
     for code, disease_cfg in (catalog or {}).items():
-        phenotype = derive_initial_carrier_status(person_id, race, code, disease_cfg or {}, sex=sex)
+        phenotype = derive_initial_carrier_status(rng, race, disease_cfg or {}, sex=sex)
         person.carrier_status[code] = phenotype
         if phenotype == "affected":
             affected.append(code)

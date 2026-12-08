@@ -8,12 +8,11 @@ on ``PersonRecord.state_periods``, opened by an age-banded annual
 conception Bernoulli, closed on the year containing the planned delivery
 (EDD + jitter). Prenatal visits fire at gestational weeks 12/24/36;
 delivery is an IMP encounter; postpartum visits fire at 7 and 28 days
-post-delivery. Abortion is a per-mother-year sub-RNG outcome roll that
-closes the period without a delivery.
+post-delivery. Abortion is an outcome roll that closes the period without
+a delivery.
 
-Determinism contract: the scheduler consumes ZERO calls on the
-calendar's shared per-person ``prng`` — every draw uses
-``perinatal_delivery_seed(person_id, year)``.
+Determinism contract: every draw comes from the person's own calendar stream
+(the ``rng`` argument), so the same stream gives the same pregnancy.
 """
 
 from __future__ import annotations
@@ -26,7 +25,6 @@ import pytest
 from clinosim.modules.population.engine import (
     PopulationRegistry,
     _pregnancy_lifecycle_events,
-    generate_healthcare_calendar,
 )
 from clinosim.modules.staff.engine import StaffRoster
 from clinosim.simulator.perinatal import simulate_delivery_encounter
@@ -61,19 +59,19 @@ def _seed_registry(persons: list[PersonRecord]) -> PopulationRegistry:
 
 def test_male_person_emits_no_pregnancy_events() -> None:
     person = _make_person("POP-M0001", "M", 30)
-    assert _pregnancy_lifecycle_events(person, year=2024, country="JP") == []
+    assert _pregnancy_lifecycle_events(person, year=2024, country="JP", rng=np.random.default_rng(0)) == []
     assert person.state_periods == []
 
 
 def test_pre_menarche_female_emits_no_pregnancy_events() -> None:
     person = _make_person("POP-C0001", "F", 10)
-    assert _pregnancy_lifecycle_events(person, year=2024, country="JP") == []
+    assert _pregnancy_lifecycle_events(person, year=2024, country="JP", rng=np.random.default_rng(0)) == []
     assert person.state_periods == []
 
 
 def test_post_menopause_female_emits_no_pregnancy_events() -> None:
     person = _make_person("POP-P0001", "F", 55)
-    assert _pregnancy_lifecycle_events(person, year=2024, country="JP") == []
+    assert _pregnancy_lifecycle_events(person, year=2024, country="JP", rng=np.random.default_rng(0)) == []
     assert person.state_periods == []
 
 
@@ -86,7 +84,7 @@ def _find_conceiver(country: str, age: int) -> tuple[PersonRecord, list]:
     """Sweep patient ids to find one who conceives (and delivers) this year."""
     for i in range(300):
         p = _make_person(f"POP-C{i:04d}", "F", age)
-        events = _pregnancy_lifecycle_events(p, year=2024, country=country)
+        events = _pregnancy_lifecycle_events(p, year=2024, country=country, rng=np.random.default_rng(i))
         preg = p.get_active_state("pregnancy") or next(
             (s for s in p.state_periods if s.state_type == "pregnancy"), None
         )
@@ -147,7 +145,7 @@ def test_abortion_outcome_emits_single_abortion_event_and_closes_period() -> Non
     exhaustion. JP youth rates are 10x lower so US is used here."""
     for i in range(2000):
         p = _make_person(f"POP-A{i:04d}", "F", 20)
-        events = _pregnancy_lifecycle_events(p, year=2024, country="US")
+        events = _pregnancy_lifecycle_events(p, year=2024, country="US", rng=np.random.default_rng(i))
         if not events or events[0].event_type != "abortion":
             continue
         ab = events[0]
@@ -166,32 +164,14 @@ def test_lifecycle_scheduling_is_deterministic() -> None:
     """Same person + year → same events + same state_periods snapshot."""
     p1 = _make_person("POP-000042", "F", 30)
     p2 = _make_person("POP-000042", "F", 30)
-    a = _pregnancy_lifecycle_events(p1, year=2024, country="JP")
-    b = _pregnancy_lifecycle_events(p2, year=2024, country="JP")
+    a = _pregnancy_lifecycle_events(p1, year=2024, country="JP", rng=np.random.default_rng(42))
+    b = _pregnancy_lifecycle_events(p2, year=2024, country="JP", rng=np.random.default_rng(42))
     assert [(e.event_type, e.timestamp, e.disease_id) for e in a] == [
         (e.event_type, e.timestamp, e.disease_id) for e in b
     ]
     assert [(s.start_date, s.end_date, s.outcome) for s in p1.state_periods] == [
         (s.start_date, s.end_date, s.outcome) for s in p2.state_periods
     ]
-
-
-def test_lifecycle_scheduler_does_not_shift_non_obstetric_calendar_stream() -> None:
-    """RNG-neutrality: adding pregnancy-eligible patients must not shift
-    any calendar event for men / children."""
-    non_obstetric = [_make_person(f"POP-M{i:04d}", "M", 30, ["I10"]) for i in range(15)]
-    women = [_make_person(f"POP-F{i:04d}", "F", 28) for i in range(10)]
-    reg_a = _seed_registry(non_obstetric)
-    reg_b = _seed_registry(non_obstetric + women)
-    events_a = generate_healthcare_calendar(reg_a, year=2024, country="JP", rng=np.random.default_rng(42))
-    events_b = generate_healthcare_calendar(reg_b, year=2024, country="JP", rng=np.random.default_rng(42))
-    non_ob_a = sorted(
-        (e.person_id, e.timestamp, e.event_type, e.disease_id) for e in events_a if e.person_id.startswith("POP-M")
-    )
-    non_ob_b = sorted(
-        (e.person_id, e.timestamp, e.event_type, e.disease_id) for e in events_b if e.person_id.startswith("POP-M")
-    )
-    assert non_ob_a == non_ob_b, "adding pregnancy-eligible patients shifted non-obstetric calendars"
 
 
 def test_cross_year_pregnancy_carries_state_and_completes_next_year() -> None:
@@ -201,7 +181,8 @@ def test_cross_year_pregnancy_carries_state_and_completes_next_year() -> None:
     emits the delivery + postpartum and closes the period."""
     for i in range(500):
         p = _make_person(f"POP-X{i:04d}", "F", 30)
-        events_y1 = _pregnancy_lifecycle_events(p, year=2024, country="JP")
+        rng = np.random.default_rng(i)
+        events_y1 = _pregnancy_lifecycle_events(p, year=2024, country="JP", rng=rng)
         preg = p.get_active_state("pregnancy")
         if preg is None:
             continue
@@ -214,7 +195,7 @@ def test_cross_year_pregnancy_carries_state_and_completes_next_year() -> None:
         assert all(e.event_type != "delivery" for e in events_y1)
         prior_period_count = len(p.state_periods)
         # Year N+1 call
-        events_y2 = _pregnancy_lifecycle_events(p, year=2025, country="JP")
+        events_y2 = _pregnancy_lifecycle_events(p, year=2025, country="JP", rng=rng)
         # No new pregnancy period opened (still the carried one)
         assert len(p.state_periods) == prior_period_count
         delivery = next((e for e in events_y2 if e.event_type == "delivery"), None)
@@ -334,7 +315,7 @@ def test_pregnancy_complications_stamped_on_state_period_metadata_1285() -> None
     n_pregnancies = 0
     for i in range(2000):
         person = _make_person(f"POP-C{i:04d}", "F", 28)
-        _pregnancy_lifecycle_events(person, year=2024, country="US")
+        _pregnancy_lifecycle_events(person, year=2024, country="US", rng=np.random.default_rng(i))
         if not person.state_periods:
             continue
         period = person.state_periods[-1]
@@ -365,7 +346,7 @@ def test_aborted_pregnancy_has_no_complications_metadata_1285() -> None:
     # Sweep age-20 US so the abortion outcome hits often enough.
     for i in range(2000):
         p = _make_person(f"POP-AB{i:04d}", "F", 20)
-        _pregnancy_lifecycle_events(p, year=2024, country="US")
+        _pregnancy_lifecycle_events(p, year=2024, country="US", rng=np.random.default_rng(i))
         if not p.state_periods:
             continue
         period = p.state_periods[-1]

@@ -96,6 +96,8 @@ def test_bmi_generated_from_physiology_yaml():
     # Force std≈0 so BMI is deterministic
     registry = generate_population(size=10, country="US", rng=rng, demo=demo)
     for p in registry.persons.values():
+        if p.age < 20:  # children take the growth-chart BMI, not the adult physiology section
+            continue
         if p.sex == "M":
             assert abs(p.bmi - 29.0) < 0.5, f"Male BMI {p.bmi} not near 29.0"
         else:

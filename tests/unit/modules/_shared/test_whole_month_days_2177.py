@@ -38,7 +38,7 @@ def test_monthly_life_events_stay_in_their_month_and_reach_its_end() -> None:
     reg = generate_population(3000, "US", np.random.default_rng(1))
     days = Counter()
     for month in (1, 3):
-        for ev in generate_monthly_events(reg, 2025, month, np.random.default_rng(month), country="US", master_seed=1):
+        for ev in generate_monthly_events(reg, 2025, month, np.random.default_rng(month), country="US"):
             assert (ev.timestamp.year, ev.timestamp.month) == (2025, month)
             days[ev.timestamp.day] += 1
     assert days[29] + days[30] + days[31] > 0

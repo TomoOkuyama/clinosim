@@ -199,12 +199,11 @@ chronic_prevalence:
 **Parser semantics** (`_parse_chronic_prevalence` in
 `modules/population/_chronic.py`):
 - The **first** `by_sex` key becomes the primary sex — folded into
-  the flat-form `sex` + `age_ranges` fields and sampled from the
-  shared master RNG identically to the flat form.
+  the flat-form `sex` + `age_ranges` fields and sampled in the main
+  pass of the population stream, as the flat form is.
 - Every **remaining** `by_sex` key becomes an entry in
-  `ChronicConditionSpec.augment_sex_bands` — sampled from a
-  per-`(patient_id, code)` sub-RNG (`chronic_augment_sex_seed` in
-  `clinosim/seeding.py`).
+  `ChronicConditionSpec.augment_sex_bands` — sampled in a
+  second pass of the same population stream.
 - Legacy flat-form `sex` + bands MUST NOT be mixed with `by_sex` in
   the same entry; the parser raises on that shape.
 
@@ -335,8 +334,8 @@ lifecycle:
   postpartum_visit_offsets_days: [7, 28]
 ```
 
-**Incr 1 semantics:** each sim year the generator rolls a per-
-`(person_id, year)` sub-RNG (`perinatal_delivery_seed`). If the
+**Incr 1 semantics:** each sim year the generator draws from the
+person's calendar stream. If the
 woman is 15-49 and has no active pregnancy period, it rolls the
 annual conception Bernoulli. On a hit it opens a
 `TemporalStatePeriod(state_type="pregnancy")` with LMP uniform in
@@ -420,26 +419,21 @@ adding a mapping does not touch Python.
 
 ---
 
-## 6. Determinism + RNG-neutrality contracts
+## 6. Determinism contracts
 
-Every scheduler added in this service-line work uses a dedicated
-per-patient (or per-(patient, key)) deterministic sub-seed so that
-adding, tuning, or activating a new emission does not cascade the
-master population RNG stream:
+The pregnancy lifecycle, its outcome and the male C50 augmentation draw from
+the stream in scope (the person's calendar stream, the population stream).
+The emissions below keep a per-patient (or per-(patient, key)) deterministic
+seed because more than one layer derives the same value from the same id:
 
 | Emission | Sub-seed helper | Key |
 |---|---|---|
 | Chemo regimen selection + Day-1 offset | `chemotherapy_regimen_seed` | `(patient_id, cancer_code)` |
-| Pregnancy lifecycle (conception Bernoulli + LMP + jitter) | `perinatal_delivery_seed` | `(patient_id, year)` |
-| Pregnancy outcome (delivery vs abortion, spontaneous vs induced split) | `pregnancy_outcome_seed` | `(mother_id, year)` |
-| Male C50 augmentation sampling | `chronic_augment_sex_seed` | `(patient_id, code)` |
 | Chronic-medication selection | `chronic_medication_seed` | `patient_id` |
 | Discharge-Rx categorical + Bernoulli | `discharge_prescription_seed` | `(patient_id, encounter_id)` |
 | Radiation-therapy per-visit trigger | `radiation_therapy_seed` | `encounter_id` |
 
-All live in `clinosim/seeding.py`. See
-[`architecture/design-principles.md`](../architecture/design-principles.md)
-for the AD-16 pattern that motivates these.
+All live in `clinosim/seeding.py`.
 
 ---
 

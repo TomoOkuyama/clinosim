@@ -34,11 +34,11 @@ their state before the year's events are generated:
 
 Determinism contract:
 
-* Each pass receives a per-(person, year, pass_name) sub-RNG derived
-  deterministically from ``(person_id, year, pass_name)`` — no shared
-  stream between passes or between persons. This isolates each pass's
-  draws so adding behaviour to one pass does not cascade into unrelated
-  cohort output.
+* The caller passes the year's generator. ``advance_population`` spawns one
+  child generator per person from it (position-keyed, so a person's draws
+  do not depend on how many draws another person's passes made) and every
+  step of that person's year (community mortality, the aging passes, the
+  longitudinal step) draws from the person's own child in a fixed order.
 """
 
 from __future__ import annotations
@@ -48,7 +48,6 @@ from functools import lru_cache
 
 import numpy as np
 
-from clinosim import determinism
 from clinosim.fired_counters import count
 from clinosim.modules.allergy.engine import load_allergen_config
 from clinosim.modules.population.mortality import age_in_year, band_of, draw_community_death, smr_normalizers
@@ -61,7 +60,6 @@ __all__ = [
 ]
 
 
-_AGING_SEED_SALT = "clinosim:aging:v1"
 # Phase 4b.2.β (Issue #1697): `_MIN_INCIDENCE_AGE`,
 # `_STATE_PERIOD_ONSET_SKIP_CODES`, `_ChronicIncidenceSpec`,
 # `_derive_annual_incidence_from_prevalence`,
@@ -74,17 +72,18 @@ _AGING_SEED_SALT = "clinosim:aging:v1"
 # docs/superpowers/plans/2026-10-21-phase-4b2b-annual-chronic-onset-migration.md.
 
 
-def aging_sub_seed(person_id: str, year: int, pass_name: str) -> int:
-    """Deterministic 32-bit sub-seed for one person × year × aging pass.
+_AGING_SEED_SALT = "clinosim:aging:v1"
 
-    Derived from ``(person_id, year, pass_name)`` so every pass gets an
-    isolated stream — a change inside one pass (or inside the Phase 2
-    longitudinal engine) cannot shift one pass's draws for the same
-    person, and a change for one person cannot shift anyone else's
-    streams.
+
+def aging_sub_seed(person_id: str, year: int, pass_name: str) -> int:
+    """Deterministic 32-bit seed for one person x year x pass.
+
+    Only the birth-year community-death draw of a newborn registered mid-run
+    (:mod:`clinosim.modules.population.person_init`) still uses it: that path
+    has no generator in scope. ``advance_population`` draws from the person's
+    child generator instead.
     """
-    key = f"{_AGING_SEED_SALT}|{person_id}|{year}|{pass_name}"
-    return text_seed(key)
+    return text_seed(f"{_AGING_SEED_SALT}|{person_id}|{year}|{pass_name}")
 
 
 # ---------------------------------------------------------------------------
@@ -266,8 +265,7 @@ def _allergy_drift(
     If ``person.allergies is None`` (newborn registered mid-sim before
     the allergy enricher runs for them), the pass is skipped —
     newborn allergy initialisation is a separate follow-up concern.
-    All draws use the pass-isolated ``prng`` so toggling behaviour
-    here cannot cascade into unrelated cohort output.
+    All draws come from ``prng``, the person's own generator.
     """
     from datetime import date as _date
 
@@ -434,6 +432,8 @@ def advance_population(
     year: int,
     locale: str,
     window: tuple[date, date] | None = None,
+    *,
+    rng: np.random.Generator,
 ) -> None:
     """Advance the population by one simulated year (Phase 2).
 
@@ -444,8 +444,8 @@ def advance_population(
     simulation window; the two aging passes (:func:`_stroke_sequela_promotion`,
     :func:`_allergy_drift`); and the longitudinal engine's
     ``advance_one_year`` step (chronic onset and stage progression).
-    Each step uses its own per-(person, year, step) sub-RNG so it stays
-    stream-isolated across runs with the same global seed.
+    Every step draws from the person's own child of ``rng`` (see the module
+    docstring), so the persons are independent of one another.
 
     ``registry`` is typed as ``object`` to avoid a cyclic import with
     ``clinosim.modules.population.engine``; the runtime guard narrows
@@ -474,10 +474,13 @@ def advance_population(
     # 1 January, before this year's passes change anyone's conditions.
     normalizers = smr_normalizers(registry.persons.values(), year)
 
-    for person in registry.persons.values():
-        # Persons already dead by 1 January get no aging passes. Each
-        # person's passes use their own sub-RNGs, so skipping one person
-        # does not shift any other person's draws.
+    # One child generator per person, by position in the registry (newborns
+    # registered mid-run are appended, so earlier positions never move).
+    persons = list(registry.persons.values())
+    person_rngs = rng.spawn(len(persons)) if persons else []
+    for person, person_rng in zip(persons, person_rngs):
+        # Persons already dead by 1 January get no aging passes; their child
+        # generator is simply not used.
         if not person.is_alive_at(year_start):
             continue
         # Issue #2167: one forward draw for a community death this year,
@@ -488,7 +491,7 @@ def advance_population(
                 person,
                 year,
                 locale,
-                determinism.default_rng(aging_sub_seed(person.person_id, year, "mortality")),
+                person_rng,
                 exposure=(lo, exposure_hi),
                 normalizer=normalizers.get((band_of(age_in_year(person, year)), person.sex), 1.0),
             )
@@ -499,8 +502,7 @@ def advance_population(
             _stroke_sequela_promotion,
             _allergy_drift,
         ):
-            pass_rng = determinism.default_rng(aging_sub_seed(person.person_id, year, pass_fn.__name__))
-            pass_fn(person, year, pass_rng, locale=locale)
+            pass_fn(person, year, person_rng, locale=locale)
         # Phase 1 longitudinal subsystem (Issue #1695) — advance the
         # per-year state_history snapshot once the aging passes have
         # finalised chronic_conditions for this year. Phase 4b.2.β
@@ -508,11 +510,10 @@ def advance_population(
         from clinosim.modules.longitudinal.engine import advance_one_year
 
         if person.longitudinal_history and person.longitudinal_history[-1].year < year:
-            _ls_rng = determinism.default_rng(aging_sub_seed(person.person_id, year, "longitudinal"))
             advance_one_year(
                 person,
                 year=year,
-                year_rng=_ls_rng,
+                year_rng=person_rng,
                 multiplier_fn=_comorbidity_multiplier,
                 country=locale,
             )

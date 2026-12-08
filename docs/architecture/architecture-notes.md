@@ -986,10 +986,9 @@ class TemporalStatePeriod:
 **Generator contract (per state_type):**
 - A single owner module writes to `state_periods` for the state.
   Pregnancy = `_pregnancy_lifecycle_events` in `modules/population/_pregnancy.py` (re-exported from `population/engine.py` façade post-C3d).
-- Draws use a state-scoped deterministic sub-RNG (pregnancy currently
-  uses `perinatal_delivery_seed(person_id, year)`; cancer will use
-  `chemotherapy_regimen_seed(person_id, cancer_code)`; future states
-  get their own).
+- Draws come from the stream in scope (pregnancy draws from the person's
+  calendar stream; cancer uses `chemotherapy_regimen_seed(person_id,
+  cancer_code)`, which the activator also derives).
 - The owner opens the period on the transition condition, closes it
   on the terminal condition, writes `outcome` and `end_date` at
   close, and appends to `person.state_periods`.
@@ -1035,8 +1034,8 @@ byte-identity vs master (596/596 persons matched).
   that generators return, applied by a shared reducer for
   auditability, is Incr 2+.
 - **Generalized `state_rng` helper** — Incr 1 has each state reuse
-  the sub-RNG naming already established for that domain
-  (pregnancy = `perinatal_delivery_seed`). A common
+  the stream already in scope for that domain
+  (pregnancy = the person's calendar stream). A common
   `state_rng(pid, state_type, period_seq)` helper is Incr 3.
 - **Cancer active-treatment migration** — the chemo cycle scheduler
   is a natural next candidate for this pattern; Incr 1.5.

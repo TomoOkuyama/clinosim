@@ -43,7 +43,7 @@ def test_mid_sim_acquired_cancer_populates_stage_same_year() -> None:
         for pid, p in registry.persons.items()
     }
     for year in (2025, 2026, 2027, 2028):
-        advance_population(registry, year=year, locale="US")
+        advance_population(registry, year=year, locale="US", rng=np.random.default_rng(year))
 
     mid_sim_cases = []
     for pid, person in registry.persons.items():

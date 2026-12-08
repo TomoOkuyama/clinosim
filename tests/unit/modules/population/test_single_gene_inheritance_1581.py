@@ -1,13 +1,15 @@
 """Issue #1581 Phase C.3 — single-gene disease inheritance.
 
 Autosomal recessive sampling + Mendelian Punnett for parent → child
-phenotype propagation. Deterministic SHA-based sampling, so same
-input tuples produce the same output across runs.
+phenotype propagation. The initial sampling draws from the generator it is
+given; the newborn inheritance is deterministic SHA-based on the newborn id.
 """
 
 from __future__ import annotations
 
 from collections import Counter
+
+import numpy as np
 
 from clinosim.modules.population.single_gene_inheritance import (
     _recessive_allele_freq,
@@ -36,9 +38,9 @@ def test_hardy_weinberg_recessive_allele_frequency() -> None:
 
 
 def test_derive_initial_carrier_status_deterministic() -> None:
-    """Same (person_id, race, disease) → same phenotype across calls."""
-    first = derive_initial_carrier_status("PT-SGD-1", "white", "E84", _CF_CFG)
-    second = derive_initial_carrier_status("PT-SGD-1", "white", "E84", _CF_CFG)
+    """The same generator state and race → the same phenotype."""
+    first = derive_initial_carrier_status(np.random.default_rng(7), "white", _CF_CFG)
+    second = derive_initial_carrier_status(np.random.default_rng(7), "white", _CF_CFG)
     assert first == second
 
 
@@ -46,12 +48,13 @@ def test_derive_initial_carrier_matches_hw_distribution() -> None:
     """A cohort sampled from the Hardy-Weinberg allele frequency
     should produce ``carrier_freq`` carrier+affected prevalence and
     ``q²`` affected prevalence (within Monte-Carlo tolerance)."""
+    rng = np.random.default_rng(0)
     affected = 0
     carrier = 0
     normal = 0
     trials = 5000
     for i in range(trials):
-        phen = derive_initial_carrier_status(f"PT-HW-{i:04d}", "white", "E84", _CF_CFG)
+        phen = derive_initial_carrier_status(rng, "white", _CF_CFG)
         if phen == "affected":
             affected += 1
         elif phen == "carrier":
@@ -69,12 +72,13 @@ def test_derive_initial_carrier_matches_hw_distribution() -> None:
 
 def test_initial_sampling_respects_race_table() -> None:
     """Carrier rates should differ by race per the yaml."""
+    rng = np.random.default_rng(0)
     # White 4% vs Asian 1.1% — compare carrier+affected counts.
 
     def race_rate(race: str, trials: int = 3000) -> float:
         hits = 0
         for i in range(trials):
-            phen = derive_initial_carrier_status(f"PT-RACE-{race}-{i:04d}", race, "E84", _CF_CFG)
+            phen = derive_initial_carrier_status(rng, race, _CF_CFG)
             if phen in ("carrier", "affected"):
                 hits += 1
         return hits / trials
@@ -148,10 +152,11 @@ _G6PD_CFG = {
 
 def test_x_linked_initial_male_rate_matches_q() -> None:
     """P(affected male) = q directly (hemizygous)."""
+    rng = np.random.default_rng(0)
     affected_m = 0
     trials = 3000
     for i in range(trials):
-        phen = derive_initial_carrier_status(f"PT-M-G6PD-{i:04d}", "black", "D55.0", _G6PD_CFG, sex="M")
+        phen = derive_initial_carrier_status(rng, "black", _G6PD_CFG, sex="M")
         if phen == "affected":
             affected_m += 1
     rate = affected_m / trials
@@ -162,10 +167,11 @@ def test_x_linked_initial_male_rate_matches_q() -> None:
 def test_x_linked_initial_female_mostly_carrier_or_normal() -> None:
     """Female affected rate = q², female carrier rate = 2q(1-q).
     For q=0.12 (black), expected carrier ~21 %, affected ~1.4 %."""
+    rng = np.random.default_rng(0)
     counts: Counter[str] = Counter()
     trials = 3000
     for i in range(trials):
-        counts[derive_initial_carrier_status(f"PT-F-G6PD-{i:04d}", "black", "D55.0", _G6PD_CFG, sex="F")] += 1
+        counts[derive_initial_carrier_status(rng, "black", _G6PD_CFG, sex="F")] += 1
     carrier_rate = counts["carrier"] / trials
     affected_rate = counts["affected"] / trials
     # q=0.12 → carrier 2*0.12*0.88 = 0.2112, affected 0.0144.
@@ -251,13 +257,14 @@ _HD_CFG = {
 def test_autosomal_dominant_initial_prevalence_matches_rate() -> None:
     """P(affected) at initial sampling should match the yaml value
     directly (any D allele → affected, no 'carrier' state)."""
+    rng = np.random.default_rng(0)
     # Use an inflated test rate so Monte-Carlo converges fast; the
     # function has no yaml dependency, it just reads disease_cfg.
     cfg = {"inheritance_pattern": "autosomal_dominant", "carrier_frequency_by_race": {"default": 0.05}}
     counts: Counter[str] = Counter()
     trials = 5000
     for i in range(trials):
-        counts[derive_initial_carrier_status(f"PT-AD-{i:04d}", "", "G10", cfg)] += 1
+        counts[derive_initial_carrier_status(rng, "", cfg)] += 1
     affected = counts["affected"] / trials
     # Expected 5%; ±1.5% Monte-Carlo band.
     assert 0.035 < affected < 0.065, f"autosomal dominant affected rate {affected:.4f} outside expected 5% band"
@@ -271,6 +278,7 @@ def test_autosomal_dominant_race_table_applied() -> None:
     too small for Monte-Carlo convergence; this test checks the
     dispatch mechanism via one specific person who falls under the
     white rate)."""
+    rng = np.random.default_rng(0)
     cfg_hd_test = {
         "inheritance_pattern": "autosomal_dominant",
         "carrier_frequency_by_race": {"white": 0.5, "asian": 0.001, "default": 0.1},
@@ -278,16 +286,8 @@ def test_autosomal_dominant_race_table_applied() -> None:
     # Both races draw from the same salt, so for a shared person_id the
     # phenotype depends only on the race-conditional rate. White 0.5
     # → ~50% affected across population; Asian 0.001 → <1% affected.
-    aff_white = sum(
-        1
-        for i in range(2000)
-        if derive_initial_carrier_status(f"PT-AD-W-{i:04d}", "white", "G10", cfg_hd_test) == "affected"
-    )
-    aff_asian = sum(
-        1
-        for i in range(2000)
-        if derive_initial_carrier_status(f"PT-AD-A-{i:04d}", "asian", "G10", cfg_hd_test) == "affected"
-    )
+    aff_white = sum(1 for i in range(2000) if derive_initial_carrier_status(rng, "white", cfg_hd_test) == "affected")
+    aff_asian = sum(1 for i in range(2000) if derive_initial_carrier_status(rng, "asian", cfg_hd_test) == "affected")
     assert aff_white > 10 * aff_asian, f"race gating broken: white={aff_white} asian={aff_asian}"
 
 

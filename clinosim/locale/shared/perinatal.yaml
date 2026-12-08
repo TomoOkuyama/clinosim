@@ -196,8 +196,8 @@ postpartum_depression_screen:
 
 # ---------------------------------------------------------------------------
 # Pregnancy complications sampler — Issue #1285. Bernoulli draws per
-# complication at conception (per-pregnancy, per-mother sub-RNG derived
-# from `perinatal_delivery_seed`), stored on the pregnancy
+# complication at conception (per pregnancy, from the mother's calendar
+# stream), stored on the pregnancy
 # TemporalStatePeriod's metadata as `complications: [<ICD>, ...]`. At
 # delivery the encounter's `ClinicalDiagnosis.working_diagnoses` inherits
 # these codes so FHIR emit renders them as secondary Conditions attached

@@ -37,8 +37,7 @@ calendar (月次 acute-disease event、慢性フォロー visit、screening、
   `C61` 前立腺等) 用の従来 `sex: M|F` + `bands` 形式と、C50 のような
   混性 code 用の `by_sex: {F: {bands}, M: {bands}}` 形式。後者では
   primary 性が通常通り sampling され、opposite-sex `augment_sex_bands`
-  が per-`(patient, code)` 独立サブ seed
-  (`chronic_augment_sex_seed`) で発火する。男性乳がん (~1 % of C50)
+  が同じ集団 stream から 2 回目のパスで抽選される。男性乳がん (~1 % of C50)
   が canonical な `by_sex` 消費者。両形式を同一 code で混在させては
   ならない。
 - **Out of scope**: 姓名 / 住所 / 電話 raw data
@@ -96,7 +95,7 @@ from clinosim.modules.population import (
     LifeEvent,                          # dataclass (types.population)
     generate_population,                # (size, country, rng, base_year=2024, demo=None) -> PopulationRegistry
     generate_monthly_events,            # (registry, year, month, rng, country, demo=None,
-                                        #  master_seed=None, inpatient_departments=None) -> list[LifeEvent]
+                                        #  inpatient_departments=None) -> list[LifeEvent]
     generate_healthcare_calendar,       # (registry, year, country, rng) -> list[LifeEvent]
     BMI_OVERWEIGHT_THRESHOLD,           # float 定数 (_population_thresholds)
     BMI_OBESE_THRESHOLD,
@@ -126,9 +125,9 @@ Issue #4005): `person_identity.load_name_data(country)`、
 `pediatric_anthropometry.pediatric_height_params` /
 `pediatric_bmi_params` / `pediatric_snapshot_profile` (成長曲線の accessor)、
 `encounter_anthropometry.parse_encounter_datetime(raw)`。
-受胎の妊娠転帰 `_pregnancy.resolve_pregnancy_outcome(mother_id,
-mother_age, year)` はこの module の内部で、`pregnancy_outcome_seed(mother_id,
-year)` の sub stream から引き、妊娠ライフサイクル scheduler だけが呼ぶ。
+受胎の妊娠転帰 `_pregnancy.resolve_pregnancy_outcome(mother_age, rng)` は
+この module の内部で、母親のカレンダー stream から引き、妊娠ライフサイクル
+scheduler だけが呼ぶ。
 
 再 export されない内部 helper (把握しておく価値のあるもの):
 `engine.py` の `Household` + `PopulationRegistry` dataclass、
@@ -220,30 +219,24 @@ population marginal は `base_prev` に収束し、multiplier は「どの患者
   `generate_monthly_events` に月ごと、`generate_healthcare_calendar`
   に年ごと (新生児の残り期間 calendar は人ごと) の RNG を
   `clinosim.seeding.derive_phase_rng` から渡す。
-- **加齢 / 死亡のサブ seed**: `aging.aging_sub_seed(person_id, year,
-  pass_name)` が各加齢パス、院外死亡判定 (`"mortality"`)、経年ステップに
-  (person, year) ごとの RNG を与えるため、ある人の追加・skip で他人の
-  draw はずれない。
-- **RNG-neutral な additive 導出**: 新規の per-person field
-  (`rh_factor`、および今後同 pattern に従う生物学属性) は
-  `sha256(person_id + salt)` から計算し master RNG を消費しない。
-  これにより RNG-neutral field 追加時に memoize snapshot が
-  byte-identical に保たれる (Issue #795 pattern、age / sex 依存で
-  RNG サンプリングが必須の属性とは対照的)。
-- **per-patient サブ seed** (定義は
-  [`clinosim/seeding.py`](../../seeding.py) の `ENRICHER_SEED_OFFSETS`
-  横):`chronic_augment_sex_seed(patient_id, code)` は `by_sex` の
-  opposite-sex 増加を独立 sub-RNG で gate し master 慢性 prevalence
-  RNG stream を augmentation 前と byte-identical に保つ。
-  `chronic_isolated_seed(patient_id, code)` は `rng_isolated: true`
-  の code を master stream 外で抽選。
-  `perinatal_delivery_seed(patient_id, year)` は妊娠ライフサイクルの
-  抽選 (受胎、分娩日 jitter) を担う。`chemotherapy_regimen_seed(patient_id, cancer_code)`
-  は `chemo_regimens.yaml` から regimen を選択し cycle-1 開始日を決定。
-  新生児周産期条件 (P59.9 / P07.3 → P22.0 / L22 / L20.9) と中絶
-  outcome (O03.9 / O04.5) の sampling は
+- **年次の加齢**: `aging.advance_population(registry, year, locale,
+  window=None, *, rng)` はその年の life-event stream から人ごとに子の
+  generator を spawn し (registry 内の位置で決まるので、末尾に新生児が
+  加わっても先の人の子は動かない)、院外死亡判定・加齢パス・経年
+  ステップをこの順にその generator から引く。`aging.aging_sub_seed` は、
+  実行中に登録された新生児の出生年の死亡抽選 (`person_init`) にだけ
+  残る。そこには generator がスコープにない。
+- **id から導く安定した field**: Rh 因子は `sha256(person_id + salt)`
+  から計算する。人種・民族・単一遺伝子保因状態・60 歳未満 CKD は
+  集団 stream から 1 回引いて人物に保存する。
+- **残す per-patient seed**: `chemotherapy_regimen_seed(patient_id,
+  cancer_code)` は `chemo_regimens.yaml` から regimen を選択し cycle-1
+  開始日を決定する。calendar と activator の両方が導くので、患者と
+  code の関数である。妊娠ライフサイクルとその転帰は人ごとのカレンダー
+  stream から引く。新生児周産期条件 (P59.9 / P07.3 → P22.0 / L22 /
+  L20.9) の sampling は
   [`clinosim/simulator/perinatal.py`](../../simulator/perinatal.py)
-  が保持する兄弟 per-patient サブ seed 経由。
+  が保持する per-patient seed 経由。
 - 月次 event / calendar は決定論的 person / 疾患 / 順序で各自の `rng` を
   逐次消費する — YAML 編集で incidence を追加 / 並替えると下流 stream
   位置が shift しうる。これは想定挙動で、caller 境界で明示する。
@@ -279,14 +272,13 @@ population marginal は `base_prev` に収束し、multiplier は「どの患者
 - `clinosim.modules.allergy.engine`, `clinosim.modules.identity.assign`
   — アレルギー変化と新生児 identity。
 - `clinosim.log` — `info` (カレンダーの `perinatal.yearly_stage_counts` event)。
-- `clinosim.seeding` — per-patient サブ seed (`perinatal_delivery_seed`,
-  `pregnancy_outcome_seed`)。`clinosim.fired_counters` — リファクタリング証明の
+- `clinosim.seeding` — `chemotherapy_regimen_seed`。`clinosim.fired_counters` — リファクタリング証明の
   経路カウンタ (観測のみ)。
 - `clinosim.modules.pediatric.calendar` — `generate_healthcare_calendar`
   内で遅延 import される `generate_pediatric_events`。
 - `clinosim.types.population` — `PersonRecord`,
   `HospitalizationSummary`, `LifeEvent`。
-- `hashlib.sha256` — RNG-neutral な per-person 導出。
+- `hashlib.sha256` — per-person の Rh 因子導出。
 - `numpy` — `np.random.Generator`。
 - `clinosim.modules.allergy` — 追加で `load_allergen_config`。
 - `clinosim.modules.encounter` — `screening_schedule`（関数内の遅延 import）。
@@ -350,7 +342,7 @@ clinosim/modules/population/
   person_identity.py                   氏名 / 職業 / 住所 / 電話 サンプリング (公開名は Public API 参照)
   _pregnancy.py                        妊娠ライフサイクル scheduler + 受胎の妊娠転帰 (分娩 / 中絶)
   _chemo.py                            化学療法 regimen 選択 + cycle event
-  _ckd_under60.py                      60 歳未満 CKD (N18) の RNG 非消費付与
+  _ckd_under60.py                      60 歳未満 CKD (N18) の付与
   pediatric_anthropometry.py           小児身長 / BMI 参照 lookup
   encounter_anthropometry.py           1 encounter で計測される身長 / 体重 / BMI
   _household_thresholds.py             世帯 / 住所 / 電話 / 命名 default

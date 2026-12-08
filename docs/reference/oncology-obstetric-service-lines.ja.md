@@ -192,12 +192,12 @@ chronic_prevalence:
 **Parser の semantics** (`_parse_chronic_prevalence` @
 `modules/population/_chronic.py`):
 - **最初** の `by_sex` key が primary sex になる — flat-form の
-  `sex` + `age_ranges` フィールドに畳み込まれ、flat form と同一の
-  共有 master RNG からサンプリング。
+  `sex` + `age_ranges` フィールドに畳み込まれ、flat form と同じく集団 stream の
+  メインパスでサンプリング。
 - **残り** の `by_sex` key はすべて
   `ChronicConditionSpec.augment_sex_bands` に入り、
-  `(patient_id, code)` 毎の sub-RNG (`chronic_augment_sex_seed` @
-  `clinosim/seeding.py`) からサンプリング。
+  同じ集団 stream の 2 回目のパスで
+  サンプリング。
 - Legacy flat-form の `sex` + bands を同一エントリ内で `by_sex` と
   混在させることは禁止 — parser がその shape で raise する。
 
@@ -326,8 +326,8 @@ lifecycle:
   postpartum_visit_offsets_days: [7, 28]
 ```
 
-**Incr 1 semantics:** 各 sim 年で generator は per-`(person_id, year)`
-sub-RNG (`perinatal_delivery_seed`) を roll する。女性が 15-49 で
+**Incr 1 semantics:** 各 sim 年で generator は人ごとのカレンダー
+stream から引く。女性が 15-49 で
 active pregnancy period が無ければ年次 conception Bernoulli を roll。
 hit したら `TemporalStatePeriod(state_type="pregnancy")` を open (LMP
 は年内 uniform、EDD = LMP + 280 d、jitter 付きの planned delivery
@@ -407,25 +407,21 @@ YAML driven; mapping 追加で Python は触らない。
 
 ---
 
-## 6. Determinism + RNG-neutrality contracts
+## 6. Determinism contracts
 
-このサービスライン作業で追加された scheduler はすべて、per-patient
-(または per-(patient, key)) 専用の deterministic sub-seed を使用し、
-新規 emit の追加・調整・活性化が master population RNG stream に
-cascade しないことを保証する:
+妊娠 lifecycle とその outcome、男性 C50 augmentation は、スコープにある
+stream(人ごとのカレンダー stream、集団 stream)から引く。下の emit は、
+複数の層が同じ id から同じ値を導くため、per-patient (または
+per-(patient, key)) の deterministic seed を残す:
 
 | Emit | Sub-seed helper | Key |
 | --- | --- | --- |
 | Chemo regimen 選択 + Day-1 offset | `chemotherapy_regimen_seed` | `(patient_id, cancer_code)` |
-| 妊娠 lifecycle (受精 Bernoulli + LMP + jitter) | `perinatal_delivery_seed` | `(patient_id, year)` |
-| 妊娠 outcome (分娩 / 中絶、自然 / 人工 split) | `pregnancy_outcome_seed` | `(mother_id, year)` |
-| 男性 C50 augmentation サンプリング | `chronic_augment_sex_seed` | `(patient_id, code)` |
 | 慢性薬剤選択 | `chronic_medication_seed` | `patient_id` |
 | 退院 Rx categorical + Bernoulli | `discharge_prescription_seed` | `(patient_id, encounter_id)` |
 | 放射線治療 per-visit trigger | `radiation_therapy_seed` | `encounter_id` |
 
-すべて `clinosim/seeding.py` に定義。AD-16 パターンの背景は
-[`architecture/design-principles.md`](../architecture/design-principles.ja.md) 参照。
+すべて `clinosim/seeding.py` に定義。
 
 ---
 

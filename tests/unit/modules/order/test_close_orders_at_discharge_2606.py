@@ -74,6 +74,16 @@ def test_an_ongoing_stay_keeps_its_orders_open() -> None:
     assert order.end_datetime is None
 
 
+def test_an_ongoing_stay_ends_an_order_a_newer_one_replaced_at_its_last_dose() -> None:
+    replaced = _order("O1", OrderStatus.STOPPED)
+    running = _order("O2")
+    last = _ADM + timedelta(hours=5)
+    close_orders_at_discharge(
+        [_enc(EncounterStatus.IN_PROGRESS)], [replaced, running], [_mar("O1", last), _mar("O2", last)]
+    )
+    assert replaced.end_datetime == last and running.end_datetime is None
+
+
 def test_the_medication_request_is_completed_with_an_end() -> None:
     from clinosim.modules.output.fhir_r4.medications.medications import _apply_order_end
 

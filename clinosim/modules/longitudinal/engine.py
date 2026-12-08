@@ -35,7 +35,6 @@ from clinosim.modules.longitudinal.patterns.ar1 import AR1Spec
 from clinosim.modules.longitudinal.patterns.event import EventSpec
 from clinosim.modules.longitudinal.patterns.markov import MarkovSpec
 from clinosim.modules.longitudinal.snapshot import YearSnapshot
-from clinosim.seeding import longitudinal_event_seed
 
 if TYPE_CHECKING:
     from clinosim.types.population import PersonRecord
@@ -130,10 +129,9 @@ def _add_base_chronic_meds_for_new_icd(
     keeps drugs not marketed there, e.g. fluoxetine in JP, off the list) and
     ``patient_age`` (the age bands of the drug entries).
 
-    Uses the per-patient ``chronic_medication_seed`` sub-RNG that the
-    activator uses at base-year, so this call is RNG-shape neutral with
-    respect to the engine's ``year_rng`` and cross-cohort byte-identical
-    for patients who never acquire a new chronic mid-sim.
+    Uses the per-patient ``chronic_medication_seed`` stream that the
+    activator uses at base-year, so a person's home regimen for a code does
+    not depend on which year the person is activated in.
     """
     if not new_icd:
         return
@@ -272,15 +270,10 @@ def _apply_pattern(
         event_body = spec.body
         if not isinstance(event_body, EventSpec):
             raise TypeError(f"event pattern {spec.attribute_id!r} carries a {type(event_body).__name__} body")
-        event_rng = (
-            determinism.default_rng(longitudinal_event_seed(person.person_id, snapshot.year, event_body.event_name))
-            if event_body.rng_isolated
-            else rng
-        )
         result = handler["step"](
             person.chronic_conditions,
             prior,
-            event_rng,
+            rng,
             spec.body,
             context=context,
         )
@@ -300,7 +293,7 @@ def _apply_pattern(
                 # initial-cohort sampler, drop F32 so the problem list
                 # reflects the subsumption. The sampler applies the
                 # same mutex at generation time; this call covers
-                # mid-sim onset. RNG-shape neutral (no rng draw).
+                # mid-sim onset (no draw).
                 # See ``clinosim/modules/population/condition_mutex.py``.
                 from clinosim.modules.population.condition_mutex import (
                     apply_depression_mutex,
@@ -322,10 +315,8 @@ def _apply_pattern(
                 # #1737, observed on POP-001334 in US seed=42 p=2000 5y).
                 #
                 # Mirror of the Phase 4b.2.γ scope re-evaluation pattern:
-                # the activation call uses a patient-id-seeded sub-RNG
-                # (``chronic_medication_seed``), so it is RNG-shape neutral
-                # with respect to ``year_rng`` — unrelated patients /
-                # unrelated code paths see no cursor shift. Dedup on
+                # the activation call uses the patient-id-seeded stream
+                # (``chronic_medication_seed``) shared with the activator. Dedup on
                 # ``drug_name`` prevents a duplicate when a patient already
                 # carries one of the base-regimen drugs from elsewhere.
                 _add_base_chronic_meds_for_new_icd(person, result.emits_icd, country=country, patient_age=_age)

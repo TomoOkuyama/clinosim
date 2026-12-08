@@ -169,10 +169,6 @@ class EventSpec(BaseModel):
     base_rate_by_age_band: list[AgeBandRate] = Field(default_factory=list)
     rate_modifiers: list[RateModifier] = Field(default_factory=list)
     one_shot: bool = True
-    # Issue #2140: draw from a per-(person, year, event) sub-RNG instead of
-    # the shared ``year_rng``, so adding the event shifts no other event's
-    # draw for the same person-year.
-    rng_isolated: bool = False
     # Issue #4550: the effect of the event's drug on an AR(1) latent.
     latent_effect: LatentEffect | None = None
 

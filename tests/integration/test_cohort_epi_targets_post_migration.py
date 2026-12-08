@@ -50,7 +50,7 @@ def test_adult_cohort_prevalence_in_target_bands_post_migration():
     rng = np.random.default_rng(42)
     population = generate_population(size=500, country="US", rng=rng, base_year=2024)
     for year in range(2024, 2029):
-        advance_population(population, year=year, locale="us")
+        advance_population(population, year=year, locale="us", rng=np.random.default_rng(year))
 
     adults = [p for p in population.persons.values() if (2028 - p.date_of_birth.year) >= 18]
     assert len(adults) > 0, "no adult persons in cohort"
@@ -80,7 +80,7 @@ def test_longitudinal_engine_actually_increments_cohort_mid_sim():
     baseline = {p.person_id: list(p.chronic_conditions) for p in population.persons.values()}
 
     for year in range(2024, 2029):
-        advance_population(population, year=year, locale="us")
+        advance_population(population, year=year, locale="us", rng=np.random.default_rng(year))
 
     adults = [p for p in population.persons.values() if (2028 - p.date_of_birth.year) >= 18]
     deltas = {}

@@ -46,9 +46,7 @@ is lifted (C51–C58 stay locked). The
 [`clinosim.modules.population`](../population/README.md) sampler
 consumes the `by_sex: {F: {bands}, M: {bands}}` prevalence schema
 for `chronic_prevalence[C50]` and augments the male sub-population
-under an independent per-`(patient, code)` sub-seed
-(`chronic_augment_sex_seed`) so the master RNG stream stays
-byte-identical. US ICD-10-CM splits C50 into female-side (`C50.919`)
+in a second pass from the same population stream. US ICD-10-CM splits C50 into female-side (`C50.919`)
 and male-side (`C50.929`) unspecified-site leaves; the diagnosis
 adapter routes via
 `map_diagnosis_code(code, country, sex=…)`. JP keeps identity
