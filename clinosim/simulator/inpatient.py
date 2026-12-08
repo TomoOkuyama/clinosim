@@ -22,6 +22,7 @@ from clinosim.modules.clinical_course.engine import (
     select_archetype,
 )
 from clinosim.modules.clinical_course.modifier_conditions import archetype_modifier_prevalence
+from clinosim.modules.clinical_course.prior_history import seed_prior_history
 from clinosim.modules.diagnosis.engine import (
     discharge_code_is_admissible,
     discharge_diagnosis_code,
@@ -762,6 +763,9 @@ def _admission_state(
     secondary_protocol: DiseaseProtocol | None,
 ) -> tuple[str, str, PhysiologicalState, dict[str, float], str | None]:
     """Admission step 1 (Issue #4204): severity, archetype and the physiological state at onset."""
+
+    # Issue #4677: the history that precedes the window, before the archetype modifiers read it.
+    seed_prior_history(patient, protocol.disease_id, rng)
 
     # Severity & archetype (may be forced)
     if forced_severity:

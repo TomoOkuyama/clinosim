@@ -11,17 +11,19 @@
 # The conditions are those the record decides at admission (`modifier_conditions.ARCHETYPE_STAY_KINDS`: a home
 # medication, a history name, a count of earlier stays; Issues #4554, #4641), keyed by the condition text.
 # Measured, not authored: `scripts/measure_risk_factor_expectation.py` counts, over the admitted patients of the
-# disease, those for whom the condition holds. Sample (Issue #4641): US and JP, population 1000 with seeds 42, 7
-# and 123 (six runs) and population 5000 with seed 7 (two runs), 2023-01-01 to 2025-01-01, 16000 persons per country, the two
-# countries summed; admitted patients per name, holds / patients:
-#   asthma_exacerbation prior_icu_for_asthma 1 / 120; cerebral_infarction prior_stroke 7 / 119;
-#   copd_exacerbation FEV1_below_30 6 / 238 and prior_icu_admission 45 / 238; deep_vein_thrombosis prior_vte 1 / 17;
-#   diabetic_ketoacidosis `prior_dka_episodes >= 3` 0 / 71; gi_bleeding anticoagulant_use 1 / 17 and
-#   peptic_ulcer_history 0 / 17; hemorrhagic_stroke anticoagulant_use 3 / 19.
+# disease, those for whom the condition holds, after the admission step has written the history that precedes the
+# window (`prior_history_prevalence.yaml`, Issue #4677). Sample (Issues #4641, #4677): US and JP, population 1000 with
+# seeds 42, 7 and 123 (six runs) and population 5000 with seed 7 (two runs), 2023-01-01 to 2025-01-01, 16000 persons
+# per country, the two countries summed; admitted patients per name, holds / patients:
+#   asthma_exacerbation prior_icu_for_asthma 2 / 126; cerebral_infarction prior_stroke 39 / 132;
+#   copd_exacerbation FEV1_below_30 16 / 243 and prior_icu_admission 27 / 243; deep_vein_thrombosis prior_vte 4 / 17;
+#   diabetic_ketoacidosis `prior_dka_episodes >= 3` 0 / 70; gi_bleeding anticoagulant_use 1 / 21 and
+#   peptic_ulcer_history 3 / 21; hemorrhagic_stroke anticoagulant_use 1 / 17.
 # A share from fewer than 30 patients (deep_vein_thrombosis, gi_bleeding, hemorrhagic_stroke) is coarse; the disease
 # is rare in a 1000-person window. A share of 0 leaves the modifier with no effect on the mix (it fires for none).
-# The record holds the person's stays of the simulated window only, so the history shares are lower bounds of a
-# real population's.
+# The record holds the stays of the simulated window and, for `prior_stroke`, `prior_vte` and `peptic_ulcer_history`,
+# the history that precedes it with the share published epidemiology gives (`prior_history_prevalence.yaml`); the
+# other history shares are lower bounds of a real population's (no published share for the admitted patients was found).
 metadata:
   kind: reference
   name: archetype_modifier_prevalence
@@ -29,18 +31,18 @@ metadata:
 
 prevalence:
   asthma_exacerbation:
-    prior_icu_for_asthma: 0.0083
+    prior_icu_for_asthma: 0.0159
   cerebral_infarction:
-    prior_stroke: 0.0588
+    prior_stroke: 0.2955
   copd_exacerbation:
-    FEV1_below_30: 0.0252
-    prior_icu_admission: 0.1891
+    FEV1_below_30: 0.0658
+    prior_icu_admission: 0.1111
   deep_vein_thrombosis:
-    prior_vte: 0.0588
+    prior_vte: 0.2353
   diabetic_ketoacidosis:
     prior_dka_episodes >= 3: 0.0
   gi_bleeding:
-    anticoagulant_use: 0.0588
-    peptic_ulcer_history: 0.0
+    anticoagulant_use: 0.0476
+    peptic_ulcer_history: 0.1429
   hemorrhagic_stroke:
-    anticoagulant_use: 0.1579
+    anticoagulant_use: 0.0588

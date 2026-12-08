@@ -14,12 +14,14 @@
 #   ICU transfer). All the keys a name gives must hold for the same stay.
 #
 # `counts` are the variables of the comparison form (`prior_dka_episodes >= 3`): the number of earlier stays of the
-# listed diseases.
+# listed diseases. A name given as a list holds when any of its alternatives holds.
 #
-# The record holds the person's stays from the start of the simulated window only (no stay before it), and the
-# problem list holds the conditions the population model generates and the stay promotes (a stroke sequela after a
-# stroke stay); a name is True only for what the record holds, and the archetype selection centres it on its measured
-# share (`archetype_modifier_prevalence.yaml`), so the lack of an earlier history does not move the mix of a disease.
+# The record holds the person's stays of the simulated window, plus the history that precedes the window which
+# `prior_history_prevalence.yaml` gives the admitted patients of a disease (written to `visit_ledger.hospitalizations`
+# at admission, `prior_history.py`); the problem list holds the conditions the population model generates and the stay
+# promotes (a stroke sequela after a stroke stay). A name is True only for what the record holds, and each draw it
+# changes is centred on the measured share (`archetype_modifier_prevalence.yaml`, `severity_modifier_expectation.yaml`,
+# `risk_factor_expectation.yaml`), so the history does not move the mix of a disease.
 #
 # `stage` text: the stage the longitudinal model writes for a COPD problem is `GOLD 1` .. `GOLD 4`; GOLD 4 is the
 # grade "very severe" of the GOLD report, FEV1 below 30 % of the predicted value (post-bronchodilator FEV1/FVC below
@@ -30,8 +32,11 @@ metadata:
   source: clinosim
 
 names:
+  # A stroke on the problem list (a sequela after a stroke stay of the window) or an earlier stroke stay (the
+  # history that precedes the window).
   prior_stroke:
-    chronic_icd_prefixes: [I63, I64, I69]
+    - chronic_icd_prefixes: [I63, I64, I69]
+    - stay_disease_ids: [cerebral_infarction, hemorrhagic_stroke]
   FEV1_below_30:
     chronic_stage: {icd_prefix: J44, stage: "GOLD 4"}
   prior_vte:

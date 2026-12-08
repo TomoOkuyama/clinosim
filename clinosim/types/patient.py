@@ -377,6 +377,9 @@ class OutpatientVisitLedger:
     # ``PersonRecord.hospitalization_history``, in simulation order), so an admission can read what the
     # person's earlier stays hold (archetype-modifier history conditions); a stay is added when it ends.
     hospitalizations: list[Any] = field(default_factory=list)
+    # Issue #4677: the history names (``prior_history_prevalence.yaml``) already decided for the person, so the draw
+    # of a name is made once, at the first admission of a patient of its disease.
+    prior_history_decided: set[str] = field(default_factory=set)
 
 
 @dataclass

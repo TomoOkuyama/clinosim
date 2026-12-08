@@ -7,12 +7,15 @@
 # discharge-renal-withhold) and no other anticoagulant (seed 42). The course
 # is pinned (Issue #4429): the drawn one of FORCED-0002 was the sudden decline,
 # whose hold of the home apixaban for the hemorrhagic transformation is kept at
-# discharge before the renal rule reads it.
+# discharge before the renal rule reads it. Issue #4676: any change of the stay's random stream
+# moves the drawn course, so it is pinned again, to a moderate dip then recovery (no sudden
+# decline), the creatinine at discharge of which is below the limit.
 id: jp_home_apixaban_renal_withhold
 countries: [JP]
 disease: cerebral_infarction
 count: 2
-archetype: smooth_recovery
+severity: moderate
+archetype: dip_then_recovery
 patient: {age: 95, sex: M, chronic_conditions: [N18.5, I48]}
 expect:
   JP:
