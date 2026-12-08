@@ -36,6 +36,10 @@ codes:
   2A050:
     en: Platelet count
     ja: 血小板数
+  2A160:
+    # JSLM v137 sheet 「分析物コード」 row: 2A160 / 血液像 / 白血球分類 / hemogram
+    en: Hemogram
+    ja: 血液像
   2B020:
     en: Activated partial thromboplastin time (aPTT)
     ja: 活性化部分トロンボプラスチン時間

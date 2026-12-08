@@ -88,7 +88,7 @@ def _visit(country: str, patient: PatientProfile, monkeypatch: pytest.MonkeyPatc
 
     register_builtin_enrichers()
     real = outpatient._visit_true_labs
-    monkeypatch.setattr(outpatient, "_visit_true_labs", lambda p, s, d: {**real(p, s, d), "Hb": hb})
+    monkeypatch.setattr(outpatient, "_visit_true_labs", lambda p, s, d, *m: {**real(p, s, d, *m), "Hb": hb})
     roster = generate_roster("medium", country, determinism.default_rng(7), load_hospital_operations())
     return _simulate_outpatient_visit(
         patient,

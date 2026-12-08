@@ -434,6 +434,9 @@ codes:
   6598-7:
     en: "Troponin T.cardiac [Mass/volume] in Serum or Plasma"
     ja: 心筋トロポニンT
+  751-8:
+    en: Neutrophils [#/volume] in Blood by Automated count
+    ja: 好中球数
   6690-2:
     en: Leukocytes [#/volume] in Blood by Automated count
     ja: 白血球数

@@ -148,8 +148,14 @@ regimens:
     # Japan: the アブラキサン insert 6 C法 gives the 第8及び15日目 doses by the
     # 「投与前血液検査」 of those days.
     administration: iv
-    pretreatment_labs: [CBC]
+    # The blood count carries the regimen's marrow suppression by cycle day and, as the gemcitabine
+    # label asks, the neutrophil count of its differential ("a complete blood count (CBC) with a
+    # differential and a platelet count"): ``myelosuppression_profile`` names the profile of
+    # ``physiology/reference_data/chemo_myelosuppression.yaml`` (Issue #4687), ``ANC`` is the
+    # absolute neutrophil count (Issue #4688) the dose rule below judges.
+    pretreatment_labs: [CBC, ANC]
     pretreatment_labs_days: [1, 8, 15]
+    myelosuppression_profile: gemcitabine_nab_paclitaxel
     cycle_interval_days: 28
     course_cycles: 6                     # ~6 months first-line palliative
     contains_drug_classes: [chemo.taxane, gemcitabine]
@@ -187,9 +193,8 @@ regimens:
     # The dose of each visit follows that day's blood count (Issue #4665; read by
     # ``modules/order/chemo_count_dose.py``). ``analytes`` maps a count to the lab
     # result it is read from and the factor to cells/mm3 (the CBC panel resulted
-    # here has WBC, Hb, Hct and Plt, in 10^3/uL for Plt: the simulated blood
-    # count has no neutrophil differential, so a count without a result is not
-    # judged). A ruleset gives the drugs it governs, the ``bands`` a count falls
+    # here has WBC, Hb, Hct and Plt, in 10^3/uL for Plt, and the differential's ANC; a
+    # count without a result is not judged). A ruleset gives the drugs it governs, the ``bands`` a count falls
     # in (best first: the first whose every minimum is met; the last has none),
     # ``day1_min`` (a Day-1 count below any of these delays the dose), the
     # level each band gives on Day 8 (``day8``) and on Day 15 by the Day-8 band

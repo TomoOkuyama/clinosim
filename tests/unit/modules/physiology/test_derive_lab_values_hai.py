@@ -115,7 +115,8 @@ def test_other_analytes_unaffected_by_lift():
     labs_no_lift = derive_lab_values(_state(0.4), sex="M", age=60, hour=10, hai_inflammation_lift=0.0)
     labs_lifted = derive_lab_values(_state(0.4), sex="M", age=60, hour=10, hai_inflammation_lift=0.35)
     for key in labs_no_lift:
-        if key in ("CRP", "WBC"):
+        # ANC (Issue #4688) is the white-cell count times a neutrophil share: it follows WBC.
+        if key in ("CRP", "WBC", "ANC"):
             continue
         assert labs_no_lift[key] == pytest.approx(labs_lifted[key], rel=1e-9), (
             f"{key} unexpectedly changed with hai lift "

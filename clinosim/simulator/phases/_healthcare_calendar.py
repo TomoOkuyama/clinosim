@@ -182,7 +182,7 @@ def newborn_calendar_events(person: Any, year: int, ctx: ForwardContext) -> list
     return [e for e in events if e.timestamp and person.in_population_at(e.timestamp)]
 
 
-def chemo_visit_spec(protocol_source: str, cycle: int, day: int = 1) -> dict:
+def chemo_visit_spec(protocol_source: str, cycle: int, day: int = 1, recheck: int = 0) -> dict:
     """The follow-up spec of a ``chemo_visit`` of regimen ``protocol_source``
     (``chemo_regimens:<name>``) giving cycle ``cycle`` of its course (Issue #3568):
     the visit follows the regimen's route (oral review, injection, bladder
@@ -190,7 +190,9 @@ def chemo_visit_spec(protocol_source: str, cycle: int, day: int = 1) -> dict:
     blood count. A regimen that gives drugs on several days of its cycle has a
     visit for each (Issue #4620): the visit of ``day`` gives that day's drugs,
     and starts with the pre-treatment blood count on the days the regimen's
-    ``pretreatment_labs_days`` lists (Day 1 only when it states none, Issue #4640)."""
+    ``pretreatment_labs_days`` lists (Day 1 only when it states none, Issue #4640). A ``recheck``
+    of a delayed Day 1 (Issue #4689) has waited ``recheck`` times the rule's ``recheck_days``
+    (``chemo_waited_days``: the marrow has recovered that long, Issue #4687)."""
     from clinosim.locale.loader import chemo_orders_of_day, load_chemo_regimens
 
     regimen_name = protocol_source.split(":", 1)[1] if ":" in protocol_source else ""
@@ -208,6 +210,7 @@ def chemo_visit_spec(protocol_source: str, cycle: int, day: int = 1) -> dict:
         "chemo_procedure": route.get("procedure") or {},
         "chemo_cycle": cycle,
         "chemo_day": day,
+        "chemo_waited_days": recheck * int((regimen.get("count_dose_rule") or {}).get("recheck_days") or 0),
     }
     if spec["labs"]:
         spec["pretreatment"] = dict(chemo_data.get("pretreatment") or {})
@@ -421,7 +424,10 @@ def dispatch_calendar_event(
         return None
     elif event.event_type == "chemo_visit":
         chemo_spec = chemo_visit_spec(
-            event.protocol_source, int(getattr(event, "chemo_cycle", 0) or 0), int(getattr(event, "chemo_day", 1) or 1)
+            event.protocol_source,
+            int(getattr(event, "chemo_cycle", 0) or 0),
+            int(getattr(event, "chemo_day", 1) or 1),
+            int(getattr(event, "chemo_recheck", 0) or 0),
         )
         chemo_dept = resolve_outpatient_department("chemo_visit", event.disease_id, None, ctx.hospital_ops)
         opd_record = _simulate_outpatient_visit(

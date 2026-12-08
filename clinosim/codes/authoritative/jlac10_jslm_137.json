@@ -309,6 +309,12 @@
       "display": "推算GFRcreat",
       "abbreviation": "eGFR",
       "display_en": "estimated GFR based on creatinine"
+    },
+    {
+      "code": "2A160",
+      "display": "血液像",
+      "abbreviation": "白血球分類",
+      "display_en": "hemogram"
     }
   ]
 }

@@ -369,6 +369,10 @@ class OutpatientVisitLedger:
     chemo_dose_levels: dict[tuple[str, int, str, int], int] = field(default_factory=dict)
     chemo_day1_delayed: bool = False
     chemo_cycle_shift_days: dict[tuple[str, str, int], int] = field(default_factory=dict)
+    # Issue #4687 (physiology/chemo_myelosuppression.py): the patient's two standard-normal
+    # sensitivity scores (neutrophils, platelets) of a chemotherapy course, by (regimen, year),
+    # drawn at the course's first visit so the whole course has one patient's sensitivity.
+    chemo_marrow_scores: dict[tuple[str, int], tuple[float, float]] = field(default_factory=dict)
     # Issue #4641: the person's earlier stays (the ``HospitalizationSummary`` entries of
     # ``PersonRecord.hospitalization_history``, in simulation order), so an admission can read what the
     # person's earlier stays hold (archetype-modifier history conditions); a stay is added when it ends.

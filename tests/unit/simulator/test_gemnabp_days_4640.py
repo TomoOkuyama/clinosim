@@ -37,7 +37,7 @@ def test_each_of_the_three_days_gives_nab_paclitaxel_then_gemcitabine() -> None:
 def test_the_blood_count_precedes_each_dose_day_and_other_regimens_keep_day_one_only() -> None:
     for day in (1, 8, 15):
         spec = chemo_visit_spec("chemo_regimens:GemNabP", 2, day)
-        assert spec["labs"] == ["CBC"] and "pretreatment" in spec and spec["chemo_day"] == day
+        assert spec["labs"] == ["CBC", "ANC"] and "pretreatment" in spec and spec["chemo_day"] == day
     folfox = load_chemo_regimens()["regimens"]["FOLFOX"]
     assert "pretreatment_labs_days" not in folfox
     assert chemo_visit_spec("chemo_regimens:FOLFOX", 1, 2)["labs"] == []

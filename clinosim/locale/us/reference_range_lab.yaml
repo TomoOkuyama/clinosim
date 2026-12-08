@@ -12,6 +12,10 @@ ranges:
   # === Hematology ===
   WBC:
     - {low: 3500, high: 10500, unit: "/uL", text: "Standard reference interval"}
+  ANC:
+    # StatPearls "Neutrophilia" (PMID 34033333): the absolute neutrophil count of an adult
+    # "typically ranges between 2500 to 7000 neutrophils/microL" (Issue #4688).
+    - {low: 2500, high: 7000, unit: "/uL", text: "Typical adult range"}
   Hb:
     - {low: 13.5, high: 17.5, unit: "g/dL", text: "Standard reference interval M", sex: "M"}
     - {low: 12.0, high: 16.0, unit: "g/dL", text: "Standard reference interval F", sex: "F"}

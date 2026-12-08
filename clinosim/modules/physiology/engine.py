@@ -296,11 +296,13 @@ from clinosim.modules.physiology._vital_signs_thresholds import (
     TEMPERATURE_INFLAMMATION_KNEE,
     TEMPERATURE_INFLAMMATION_SCALE,
 )
+from clinosim.modules.physiology.chemo_myelosuppression import MarrowSuppression
 from clinosim.modules.physiology.ckd_anemia import ckd_anemia_rules
 from clinosim.modules.physiology.dehydration_thresholds import (
     BUN_ELEVATION_THRESHOLD,
     HYPERNATREMIA_THRESHOLD,
 )
+from clinosim.modules.physiology.neutrophil_count import neutrophil_fraction
 from clinosim.modules.physiology.statin_response import ldl_reduction as _ldl_reduction
 from clinosim.modules.physiology.statin_response import statin_treated_ldl
 from clinosim.types.clinical import PhysiologicalState, StateChangeDirective
@@ -1341,6 +1343,25 @@ def _add_blood_count_labs(labs: dict[str, float], state: PhysiologicalState, sex
     labs["Plt"] = max(PLT_FLOOR, PLT_BASELINE - state.coagulation_status * PLT_COAGULATION_SCALE)
 
 
+def _add_differential_counts(
+    labs: dict[str, float],
+    state: PhysiologicalState,
+    hai_inflammation_lift: float,
+    marrow_suppression: MarrowSuppression | None,
+) -> None:
+    """The absolute neutrophil count (the white-cell count times the neutrophil share, Issue #4688)
+    and the chemotherapy effect on the counts (Issue #4687): the neutrophils fall by the
+    suppression's neutrophil factor, the other white cells by that factor to its exponent (the
+    white-cell count is their sum), the platelets by the platelet factor."""
+    neutrophils = labs["WBC"] * neutrophil_fraction(min(1.0, state.inflammation_level + hai_inflammation_lift))
+    if marrow_suppression is not None:
+        others = (labs["WBC"] - neutrophils) * marrow_suppression.neutrophil**marrow_suppression.non_neutrophil_exponent
+        neutrophils *= marrow_suppression.neutrophil
+        labs["WBC"] = others + neutrophils
+        labs["Plt"] = max(PLT_FLOOR, labs["Plt"] * marrow_suppression.platelet)
+    labs["ANC"] = neutrophils
+
+
 def _add_coagulation_labs(labs: dict[str, float], state: PhysiologicalState, age: int, causes_vte: bool) -> None:
     """APTT, PT (from PT-INR), fibrinogen and D-dimer."""
     infl = state.inflammation_level
@@ -1589,8 +1610,13 @@ def derive_lab_values(
     ldl_reduction: float = 0.0,
     sao2_pct: float | None = None,
     ldl_latent: float | None = None,
+    marrow_suppression: MarrowSuppression | None = None,
 ) -> dict[str, float]:
     """Derive lab values from physiological state. Returns 'true' values before noise.
+
+    ``marrow_suppression`` (Issue #4687) is the chemotherapy effect of the visit's cycle day:
+    the neutrophils, the other white cells and the platelets fall by its factors
+    (:func:`_add_differential_counts`).
 
     ``hba1c_latent`` (Phase 1 longitudinal subsystem, Issue #1695): the
     per-year HbA1c value read from ``person.longitudinal_history`` via
@@ -1620,6 +1646,7 @@ def derive_lab_values(
     _add_hba1c(labs, state, age, has_diabetes, rng, hba1c_latent)
     _apply_wbc_circadian(labs, hour)
     _apply_pediatric_scaling(labs, age, sex)
+    _add_differential_counts(labs, state, hai_inflammation_lift, marrow_suppression)
     return labs
 
 

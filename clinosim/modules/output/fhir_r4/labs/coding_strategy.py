@@ -666,6 +666,8 @@ _KNOWN_UNCODED_ANALYTES: frozenset[str] = frozenset(
         # Cardiac markers not in CoreLabo (2)
         "Troponin_I",
         "CK_MB",
+        # Absolute neutrophil count (Issue #4688): the differential, no CoreLabo slice
+        "ANC",
         # Metabolic / infection markers (5)
         "Lactate",
         "PCT",
