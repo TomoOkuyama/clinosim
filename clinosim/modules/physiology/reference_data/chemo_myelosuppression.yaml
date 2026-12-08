@@ -38,6 +38,13 @@
 #     -> mu 0.107, sigma 1.011;
 #   platelets: P(count < 50) = 13% and P(count < 150, the lower limit of the
 #     US reference interval) = 74% -> mu -0.255, sigma 0.648.
+# The fit ignores measurement noise and the patient-to-patient spread of the
+# starting count. Measured on forced GemNabP cohorts (the first four cycles of a
+# course, US and JP, 300 courses each, noise included): ever below 1000 neutrophils
+# 40% / 43% (label 38%), below 2500 77% (73%); ever below 50 platelets 15% / 16%
+# (13%), below 150 85% (74%: the lowest of twelve noisy counts runs below the
+# noise-free fit near the limit, so the any-grade platelet rate is the one that is
+# overshot).
 # Not in either label, so conventions (the labels give no day-by-day count):
 #   `depth_by_day`: the Day 1 depth of a cycle after the first is the recovery
 #   still incomplete 13 days after the Day 15 doses; Day 8 is one dose into the
