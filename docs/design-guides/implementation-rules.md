@@ -236,7 +236,7 @@ before writing any small utility. The rules that most often go wrong:
 | code → display | `display(system, code, lang) or <explicit fallback>` (`clinosim.codes`); FHIR codings via `dual_slot_concept` / `system_coding`. `lookup(...)` is legacy and not used in new code; hard-coded display strings are forbidden. |
 | Dict / dataclass dual read | `get_attr_or_key` (`modules/_shared.py`). New `isinstance(x, dict)` branches and local `_get` helpers are forbidden. **Applies to every read path — cache keys, comparisons, branching** (a `getattr` on a dict once made a whole cohort share one cache entry). |
 | Dict / dataclass dual write | `set_attr_or_key(obj, name, value)` / `get_or_create_container(obj, name, factory)`. |
-| Hash-based draws and seeds | `clinosim.determinism.sha_*` and named functions in `clinosim/seeding.py`; never `hashlib.sha256` + `int.from_bytes` at the call site (§3). |
+| Hash-based draws and seeds | `clinosim.determinism.sha_*` (stream-free) or the generator already in scope; never `hashlib.sha256` + `int.from_bytes` at the call site. The named seed functions that remain in `clinosim/seeding.py` are listed in the [determinism spec](determinism-and-rng-spec.md) §3; add none (§3). |
 | Age bands | `clinosim.age_bands` over a YAML table keyed by bands; hard-coded `if age < 18` cut-offs are forbidden. |
 | Probability vectors | `normalize_probabilities(p, fallback="raise")` on every YAML-sourced `rng.choice(p=)`. |
 | Scenario / medication flags | Merge `scenario_flags_from_protocol` + `medication_flags_from_context` and pass **`**flags`**. Adding named-arg parameters is forbidden (a flag read in only one venue silently disables it in the others). |
@@ -355,10 +355,34 @@ The end-to-end implementation picture is in
 
 ## 8. Golden / test / verification gates
 
-- Test suites: `pytest tests/unit` (not `-m unit` — not every unit
-  file carries the marker) / `pytest -m integration` / `-m e2e` /
+- Test suites, selected by path because markers are incomplete:
+  `pytest tests/unit` / `pytest tests/integration` / `pytest tests/e2e`
+  (CI runs `test_alpha_golden.py` and `test_identity_jp.py`) /
+  `pytest tests/invariants` /
   `pytest tests/regression -m regression` (opt-in; narrative goldens
   byte-diff for every canonical profile, template + llm-mock).
+- **Ratchets and gates.** Each of these freezes today's state and fails a
+  change that makes it worse; none is satisfied by editing the baseline in a
+  feature change. A baseline total is lowered only by the maintainer or the
+  nightly job, with the command shown, and the tools refuse to raise a total.
+
+  | Gate | Test or job | Lowered with |
+  |---|---|---|
+  | Code / data separation (§1) | `tests/unit/repo/test_code_data_separation_3137.py` | `python -m tests.unit.code_data_separation --write` |
+  | Module boundaries (§2.1) | `tests/unit/repo/test_module_boundaries.py` | `python -m tests.unit.module_boundaries --write` |
+  | Loose model fields (`Any`, bare `dict` / `list`, `object`) | `tests/unit/repo/test_loose_fields.py` | `python -m tests.unit.loose_fields --write` |
+  | Test layout (no new flat `tests/unit/test_*.py`; build patients with the `patient_factory` fixture, not a local `_patient()`) | `tests/unit/docs/test_test_layout_guard.py` | `python -m tests.unit.layout_ratchet --write` |
+  | Record invariants over the scenario corpus and a US and a JP cohort | `pytest tests/invariants`, CI job `Record invariants` (required) | `python -m tests.invariants --write` (`--enter <rule>` to admit a new rule at its current counts) |
+  | Refactoring proves no output change | `scripts/refactor-diff.sh <base> <head>`, CI job `Refactoring diff` on pull requests labelled `refactoring` | not a ratchet: output must be identical |
+
+- **CIF schema version.** `CIF_SCHEMA_VERSION` (`clinosim/types/output.py`,
+  written to `cif/metadata.json`) tells a reader which shape of record the
+  CIF holds. Adding a top-level field to `CIFMetadata` or `CIFPatientRecord`
+  adds one line to the recorded field sets and keeps the version; removing or
+  renaming one raises the version and adds a new entry
+  (`tests/unit/output/test_cif_schema_shape_4596.py` fails until you decide).
+  Say which in the `CHANGELOG.md`. Readers of `cif/metadata.json` must keep
+  working on a dataset without the field and on one with unknown keys.
 - **AD-66 Rule 1**: whenever profile YAML or generation logic
   changes, run `regenerate-goldens` and **commit the YAML and
   goldens together**. Goldens are one file per document

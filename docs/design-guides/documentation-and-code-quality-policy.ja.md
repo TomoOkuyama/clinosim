@@ -258,3 +258,12 @@ Python に置くと、型検査され、名前で辿れ、使う場所で文書�
 - **2026-08-09** — Policy 作成。
   [`docs/superpowers/specs/2026-08-09-doc-code-quality-campaign-design.md`](../superpowers/specs/2026-08-09-doc-code-quality-campaign-design.md)
   campaign 設計 spec の §2 から抽出。
+- **2026-11-04** — §5.1 を追加: どの定数を YAML に置き、どれを Python
+  モジュールに置くか。
+- **2026-11-10** — §5.1 にコードとデータの分離規則を追加 (国・年齢・性別で
+  値を選ぶ分岐は YAML へ移す)。§6 に `ruff check` を実行する merge-blocking
+  CI ジョブの名前を明記。
+- **2026-11-25** — §6 に、ruff・format・mypy・vulture・ビルドを実行する
+  merge-blocking の `Static checks` ジョブを明記。
+- **2026-12-03** — §5.1 に YAML とコードの配置規則を明記: 出典のある測定値は
+  YAML に置き、YAML キーのフォールバック既定値は 1 か所にだけ置く。

@@ -268,3 +268,13 @@ Changes to it are not routine. To propose a change:
 - **2026-08-09** — Policy created. Extracted from §2 of the campaign
   design spec at
   [`docs/superpowers/specs/2026-08-09-doc-code-quality-campaign-design.md`](../superpowers/specs/2026-08-09-doc-code-quality-campaign-design.md).
+- **2026-11-04** — §5.1 added: which constants live in YAML and which in
+  Python modules.
+- **2026-11-10** — §5.1 extended with the code and data separation rule (a
+  branch on country, age or sex that selects a value moves to YAML); §6 names
+  the merge-blocking CI job that runs `ruff check`.
+- **2026-11-25** — §6 names the merge-blocking `Static checks` job that now
+  runs ruff, format, mypy, vulture and the build.
+- **2026-12-03** — §5.1 states the YAML and code placement rule: measured
+  values with a source go to YAML, and the fallback default of a YAML key is
+  kept in one place only.

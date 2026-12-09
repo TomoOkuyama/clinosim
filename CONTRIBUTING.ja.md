@@ -9,8 +9,10 @@
 - **決定論** — `(seed, config, country, start, end, population)`
   タプル固定で、同一 MINOR release 系列内は出力 byte-identical。
   `random.random()` や global 共有 RNG state を絶対に導入しない。
-  全乱数 draw は渡された `numpy.random.Generator` の sub-seed から
-  派生させる。
+  乱数はスコープにある生成器 (`clinosim.determinism.default_rng` で作ったもの)
+  から引き、名前付きシード関数は新たに足さない。決定論とは、同じオプションなら
+  同じデータになることであり、他の出力が常に不変であることではない。
+  [決定性・乱数仕様](docs/design-guides/determinism-and-rng-spec.ja.md)参照。
 - **合成データのみ** — 実患者データ / PHI / PII を参照 / 埋め込み
   / 再現しない。全出力は完全合成。[README](README.ja.md#clinosim)
   の免責参照。
@@ -26,9 +28,10 @@
   ファイル、漏らすと失敗するテスト、実行する確認を示します。
 - [`DESIGN.md`](DESIGN.ja.md) — `docs/architecture/` 配下の
   architecture 文書への landing pointer。architecture decision
-  record (AD-1 〜 AD-71) は
+  record (AD-1 〜 AD-74) は
   [`docs/architecture/adr-history.md`](docs/architecture/adr-history.ja.md)
-  と、`design-principles.md` / `architecture-notes.md` の要約表にある。
+  と、[`docs/architecture/design-principles.md`](docs/architecture/design-principles.ja.md) /
+  [`docs/architecture/architecture-notes.md`](docs/architecture/architecture-notes.ja.md) の要約表にある。
   日本語版: [`DESIGN.ja.md`](DESIGN.ja.md)。
 - [`AGENTS.md`](AGENTS.md) — repo 全体の規約と invariant
   ([AGENTS.md convention](https://agentmd.dev) 準拠の
@@ -63,7 +66,8 @@ pytest tests/unit -q -n 4   # CI が走らせるディレクトリ。green 必�
 unit スイートは約 17,000 件のテストで、テスト時間の合計は約 32 分 (`.test_durations`、
 CI ランナーで毎晩計測、直列)。そのため `-n <ワーカー数>` (pytest-xdist、`dev`
 extras に含まれる) を付けて実行する。CI では 2 shard、`-n 4` で 1 shard あたり約
-9 分 (2026-11-28 計測)。
+9 分 (2026-11-28 計測)。shard の切り方とローカルでの再現方法は
+[`docs/development/testing.md`](docs/development/testing.ja.md#ci-のシャード分割) にある。
 
 ---
 
@@ -86,6 +90,7 @@ extras に含まれる) を付けて実行する。CI では 2 shard、`-n 4` �
                                               # コード経路に触るとき推奨
                                               # (直列のテスト時間合計は約 2.7 時間。
                                               # CI は 4 shard で 1 shard あたり 9〜16 分)
+   pytest tests/invariants -q                 # record invariants (CI の gate)
    ```
 
    lint / format / 型チェック (CI と同じ command。merge をブロックする):
@@ -93,7 +98,11 @@ extras に含まれる) を付けて実行する。CI では 2 shard、`-n 4` �
    ```bash
    make lint                                  # ruff check + ruff format --check
    make typecheck                             # mypy clinosim/
+   vulture clinosim/ .vulture-whitelist.py --min-confidence 60   # 未使用コード
    ```
+
+   CI は `ruff==0.17.6` と `vulture==2.16` を固定している。ローカルでも同じ版を使えば、
+   ローカルで通ることが CI で通ることになる。vulture 用の `make` target は無い。
 
 6. **`CHANGELOG.md` を更新** — `[Unreleased]` 節にユーザー向け挙動
    変更の bullet を追記。docs-only PR のみ省略可。
@@ -101,7 +110,8 @@ extras に含まれる) を付けて実行する。CI では 2 shard、`-n 4` �
 8. **merge 前に CI が green**。master の ruleset が必須とするチェックは 2 つ:
    - `CI result` — [`ci.yml`](.github/workflows/ci.yml) の gate job
      (unit / integration の各 shard、`Static checks (ruff, format, mypy, vulture, build)`、
-     `Fast tests (narrative regression, e2e)`) がすべて成功したときだけ通る
+     `Fast tests (narrative regression, e2e)`、
+     `Record invariants (corpus + US/JP p=200 seed=42)`) がすべて成功したときだけ通る
    - `Signed-off-by check`
 
    merge-block しないが実行されるもの:
@@ -110,9 +120,14 @@ extras に含まれる) を付けて実行する。CI では 2 shard、`-n 4` �
      `US Core narrow compliance gate` (FHIR 出力に影響する path を変更した
      PR のみ実行)
    - `Unit test coverage combine (informational)` (master への push のみ)
+   - `Refactoring diff (corpus, US and JP cohorts)`
+     ([`refactor-diff.yml`](.github/workflows/refactor-diff.yml)。`refactoring`
+     ラベルの PR のみ。出力が変わらないことの証明)
 
-   Python 3.11 unit-test 互換性は nightly 実行
-   ([`.github/workflows/nightly.yml`](.github/workflows/nightly.yml))。
+   nightly workflow
+   ([`.github/workflows/nightly.yml`](.github/workflows/nightly.yml)) は、
+   再現性チェック、Python 3.11 の unit-test 互換性、遅い e2e テスト、
+   臨床整合性 audit、record invariants を実行し、`.test_durations` を更新する。
    Full workflow は [`.github/workflows/`](.github/workflows/) 参照。
 
 ---

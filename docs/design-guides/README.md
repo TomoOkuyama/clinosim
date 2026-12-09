@@ -41,7 +41,7 @@ Each spec states rules, the canonical code that implements them and the guard te
 | [`fhir-data-generation-logic.md`](fhir-data-generation-logic.md) | When adding or extending a FHIR builder (`clinosim/modules/output/fhir_r4/<theme>/`). Subordinate to the code-mapping spec on display rules. |
 | [`clinosim/modules/output/SPEC.md`](../../clinosim/modules/output/SPEC.md) | When touching clinical documents or narratives: the two-pass CIF (structural + narrative, AD-65). |
 | [`SCENARIO_FLAGS.md`](../../SCENARIO_FLAGS.md) | When touching lab values or scenario / medication flags (`causes_X`, `on_warfarin`). |
-| [`docs/architecture/adr-history.md`](../architecture/adr-history.md) | When you need the reasoning behind a design decision (ADRs AD-1 to AD-71). |
+| [`docs/architecture/adr-history.md`](../architecture/adr-history.md) | When you need the reasoning behind a design decision (ADRs AD-1 to AD-74). |
 
 Historical plans that are no longer current live under [`docs/history/`](../history/).
 

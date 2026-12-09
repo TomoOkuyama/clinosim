@@ -5,17 +5,31 @@
 ```bash
 source .venv/bin/activate
 
-# 全テスト (unit ~1 min, integration ~30 min, e2e ~8 min)
-pytest -x
-
-# カテゴリ別
-pytest -m unit                   # `unit` マーク付きテスト (~5200 ケース。tests/unit/ 配下は ~5600 test 関数、~7700 collected ケース)
-pytest -m integration            # cross-module (reproduce.sh gate 含む)
-pytest -m e2e                    # E2E + golden テスト
+# マーカーではなくディレクトリで選ぶ: マーカーは網羅的でない
+# (`-m unit` は tests/unit の約 2 割を取りこぼす)。CI が実行するのはディレクトリ単位。
+pytest tests/unit -n 4                      # 約 17,000 テスト。直列合計で約 32 分なので xdist を使う
+pytest tests/integration -n 4               # cross-module (reproduce.sh gate 含む)。直列合計で約 2.7 時間
+pytest tests/e2e                            # E2E + golden テスト (CI は test_alpha_golden.py と test_identity_jp.py を実行)
+pytest tests/regression -m regression       # narrative golden (後述)
+pytest tests/invariants                     # record invariants (後述)
 
 # カバレッジ
-pytest --cov=clinosim
+pytest tests/unit -n 4 --cov=clinosim
 ```
+
+上記の合計時間は `.test_durations` に基づきます。これは CI が夜間にランナー上で計測したもので、実時間はこれをワーカー数とシャード数で割った値になります。
+
+### CI のシャード分割
+
+CI は `tests/unit` と `tests/integration` を一括では実行しません。`scripts/ci_split_by_file.py` が各ディレクトリを (unit は 2、integration は 4 の) シャードに、テストファイル単位で分割します。ファイルの重みは `.test_durations` にあるそのファイルのテストの合計で、重いファイルから順に最も負荷の低いシャードへ詰めます。このためファイルのセットアップは 1 つのシャードでしか走りません。unit のシャードは `-n 4 --dist=worksteal`、integration のシャードは `-n 4 --dist=loadfile` で実行します。
+
+1 つのシャードをローカルで再現するには次のようにします (ここでは unit の 2 分割のうち 1 番目。integration のシャードなら `--splits 4` と `tests/integration` にします)。
+
+```bash
+pytest $(python scripts/ci_split_by_file.py --splits 2 --group 1 tests/unit) -n 4 --dist=worksteal
+```
+
+`--durations PATH` で別の durations ファイルを指定できます (既定はリポジトリ直下の `.test_durations`)。夜間ジョブが CI の実行結果から `.test_durations` を再生成し、変化があればプルリクエストを開きます。手で編集しないでください。ファイルに載っていない新しいテストファイルも実行され、重みは平均的なファイルとして扱われます。
 
 ### 再現性
 
