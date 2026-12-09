@@ -2544,7 +2544,7 @@
 <p>Japanese counterpart: <a href="../medication-lifecycle-spec.ja/"><code>medication-lifecycle-spec.ja.md</code></a>.</p>
 <p>Related specs:
 - How a drug is identified (<code>drug_ref</code>, <code>same_drug</code>, <code>has_drug</code>, <code>medication_matches</code>) and how its codes and names are resolved: <a href="../code-mapping-and-localization-spec/"><code>code-mapping-and-localization-spec.md</code></a> §4.1 / §9.
-- Random draws and RNG-neutral changes: <a href="../determinism-and-rng-spec/"><code>determinism-and-rng-spec.md</code></a>.</p>
+- Random draws and what a change may move: <a href="../determinism-and-rng-spec/"><code>determinism-and-rng-spec.md</code></a>.</p>
 <h2 id="1-principles">1. Principles<a class="headerlink" href="#1-principles" title="Permanent link">&para;</a></h2>
 <ol>
 <li><strong>One rule, one place.</strong> Each decision about a medication is made by one function reading one data file, and every stage that needs the decision calls it: admission, the daily loop, the administration record (MAR), discharge, activation of home medications, the longitudinal history and FHIR export. No stage keeps its own copy.</li>

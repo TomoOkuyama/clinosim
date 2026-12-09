@@ -3142,11 +3142,11 @@ female peak 40-60 at 1.5-3 %, male peak 60+ at ~0.02 %):</p>
   second pass of the same population stream.
 - Legacy flat-form <code>sex</code> + bands MUST NOT be mixed with <code>by_sex</code> in
   the same entry; the parser raises on that shape.</p>
-<p><strong>RNG-neutrality contract:</strong> activating an opposite-sex augmentation
-(male C50 was 0 pre-fix, ~0.02 % of male 60+ post-fix) does NOT
-shift the master RNG stream. Adding / tuning an <code>augment_sex_bands</code>
-block preserves byte-identity for every patient except the ~0.02 %
-of male 60+ that gain the condition.</p>
+<p><strong>Effect of an augmentation:</strong> activating an opposite-sex augmentation
+(male C50 was 0 pre-fix, ~0.02 % of male 60+ post-fix) adds a draw
+from the same population stream, so later draws of the cohort can move
+when an <code>augment_sex_bands</code> block is added or tuned; the state is the
+same for the same options.</p>
 <h3 id="33-chemo_regimensyaml">3.3 <code>chemo_regimens.yaml</code><a class="headerlink" href="#33-chemo_regimensyaml" title="Permanent link">&para;</a></h3>
 <p>Located at <code>locale/shared/chemo_regimens.yaml</code>. Declares the
 regimen library and the per-cancer-code assignment table.</p>

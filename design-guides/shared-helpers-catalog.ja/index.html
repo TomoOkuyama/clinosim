@@ -2600,8 +2600,8 @@
 <td>シミュレーションのフェーズとキーごとに独立した生成器。呼び出し側に定数を直書きせず、フェーズソルトを足す。</td>
 </tr>
 <tr>
-<td><code>clinosim/seeding.py</code> <code>text_seed</code>, <code>chronic_medication_seed</code>, <code>chemotherapy_regimen_seed</code>, <code>enumeration_case_seed</code>, <code>identity_person_seed</code>, <code>emergency_contact_seed</code>, <code>emergency_contact_phone_seed</code>, <code>guardian_contact_seed</code>, <code>guardian_contact_phone_seed</code>, <code>marital_status_seed</code></td>
-<td>実体ごとの名前付きシード。大半は削除中 (determinism-and-rng-spec §3 の過渡注記、AD-74)。新しく足さない。</td>
+<td><code>clinosim/seeding.py</code> <code>baseline_vitals_seed</code>, <code>chronic_medication_seed</code>, <code>chemotherapy_regimen_seed</code>, <code>enumeration_case_seed</code>, <code>longitudinal_stage_seed</code>, <code>identity_person_seed</code>, <code>emergency_contact_seed</code>, <code>emergency_contact_phone_seed</code>, <code>guardian_contact_seed</code>, <code>guardian_contact_phone_seed</code>, <code>marital_status_seed</code></td>
+<td>必要な全箇所に同じ値を与える実体ごとの名前付きシード (人物・入院の整合用)。隔離だけのものは削除済み (determinism-and-rng-spec §3、AD-74)。新しく足さない。</td>
 </tr>
 <tr>
 <td><code>clinosim/seeding.py</code> <code>rendezvous_pick(key, ids, hashes)</code> / <code>id_hashes(ids)</code></td>

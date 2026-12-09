@@ -2903,11 +2903,11 @@
   サンプリング。
 - Legacy flat-form の <code>sex</code> + bands を同一エントリ内で <code>by_sex</code> と
   混在させることは禁止 — parser がその shape で raise する。</p>
-<p><strong>RNG-neutrality 契約:</strong> 従来単性別だったコードに opposite-sex
+<p><strong>augmentation の影響:</strong> 従来単性別だったコードに opposite-sex
 augmentation を活性化 (男性 C50 は pre-fix で 0、post-fix で 男性
-60+ の ~0.02 %) しても master RNG stream はシフトしない。
-<code>augment_sex_bands</code> block の追加・調整は、活性化された ~0.02 % の
-男性 60+ を除きすべての患者で byte-identical を保つ。</p>
+60+ の ~0.02 %) すると、同じ集団ストリームから引く乱数が増えるので、
+<code>augment_sex_bands</code> block の追加・調整で、その後のコホートの乱数が
+動くことがある。同じオプションなら同じデータになる。</p>
 <h3 id="33-chemo_regimensyaml">3.3 <code>chemo_regimens.yaml</code><a class="headerlink" href="#33-chemo_regimensyaml" title="Permanent link">&para;</a></h3>
 <p>場所: <code>locale/shared/chemo_regimens.yaml</code>。regimen library と
 per-cancer-code assignment table を宣言する。</p>
