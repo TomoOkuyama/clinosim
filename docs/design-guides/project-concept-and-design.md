@@ -49,7 +49,7 @@ design review):
 
 ```
  population (demographics / households)                   Layer 0-1: reference YAML
-   └→ scenario firing (36 diseases / 52 encounters)         (disease / encounter protocols,
+   └→ scenario firing (36 diseases / 47 encounters)         (disease / encounter protocols,
         └→ encounter simulation (inpatient / ED / outpatient) locale, codes)
              ├ physiology-state transition (daily loop)
              ├ orders / labs / vitals / MAR / procedures
@@ -161,7 +161,7 @@ design review):
 - Country dispatch goes through `is_jp()` / `lang_for()`;
   country → code-system dispatch through `system_key_for()` (single
   source).
-- JP-specific: insurance / My Number (identity module, opt-in),
+- JP-specific: insurance / My Number (identity module, on by default; JP can opt out with `--no-jp-insurance`),
   long-term-care level, JLAC10 / YJ / K-code, JP-Core-compliant
   FHIR. The audit enforces **zero Japanese in US output; every JP
   display in Japanese for JP output**.
@@ -186,13 +186,13 @@ C-1) drove a three-layer defense across the codebase: fail-loud
 validation, canonical constants, and firing counters. Details:
 `implementation-rules.md` §9.
 
-## 7. Current state and roadmap (as of 2026-11-22)
+## 7. Current state and roadmap (as of 2026-12-10)
 
-- **Version**: v0.7.0 (released 2026-11-11; changes since then are in
-  the `[Unreleased]` section of `CHANGELOG.md`). Production cohorts of
-  US p=10k / JP p=5k generate with all audit axes PASS. 36 diseases
-  + 52 outpatient / ED conditions, 39 modules, 25+ FHIR R4 resource
-  types emitted. Longitudinal service lines (oncology + obstetrics —
+- **Version**: the released version is `clinosim.__version__` (history in
+  `CHANGELOG.md`; changes since the last release are in its `[Unreleased]`
+  section). Production cohorts of US p=10k / JP p=5k generate with all
+  audit axes PASS. 36 diseases + 47 outpatient / ED conditions, 41
+  modules, 25+ FHIR R4 resource types emitted. Longitudinal service lines (oncology + obstetrics —
   cancer chronic markers × chemo regimen cycles + per-cycle drug
   MedicationRequest/Administration × radiation therapy Procedure ×
   **time-boxed `TemporalStatePeriod` pregnancy lifecycle**

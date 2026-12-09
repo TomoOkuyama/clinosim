@@ -29,6 +29,7 @@ available_departments:           # 利用可能な診療科 (50 床コミュニ�
   - oncology                    # 化学療法 + 癌 follow-up のルーティング先 (Issue #1280 Sub-A)
   - obstetrics_gynecology       # 妊婦健診 / 分娩 / 産褥
   - radiology
+  - health_checkup              # 健診センター。専属の医師なし (内科医が担当)
 
 department_rollup:              # サブ専門科 → 利用可能な診療科
   pulmonology: internal_medicine

@@ -11,7 +11,7 @@
 ```
 clinosim/
 ├── codes/                    # ★ International code systems + multilingual display (locale-independent)
-│   ├── data/                 # 72 YAML (icd-10-cm / icd-10 / loinc / jlac10 /
+│   ├── data/                 # one YAML per code system (icd-10-cm / icd-10 / loinc / jlac10 /
 │   │                         #          rxnorm / yj / cpt / k-codes / snomed-ct /
 │   │                         #          hot7 / cvx / HL7 terminology / JP-CLINS eCS /
 │   │                         #          A1-A15 migration cohort — see clinosim/codes/README.md)
@@ -48,7 +48,7 @@ clinosim/
 │
 ├── modules/                  # Functional modules (41 packages, each with README)
 │   ├── disease/              # disease YAML protocols
-│   ├── encounter/            # 52 ED/outpatient condition YAMLs
+│   ├── encounter/            # ED/outpatient condition YAMLs
 │   ├── physiology/           # 19-variable state model + lab/vital derivation
 │   ├── clinical_course/      # 6 archetypes + complications + diagnosis feedback
 │   ├── diagnosis/            # Bayesian differential (LR table)
@@ -84,12 +84,13 @@ clinosim/
 │   │           └── narrative_seed_bundle.yaml   # primary: all sections of one document per call
 │   └── validator/            # Comparison against published benchmarks
 │
-├── simulator/                # Top-level orchestration (~50 files split by phase / pipeline / dispatch)
+├── simulator/                # Top-level orchestration (dozens of files split by phase / pipeline / dispatch)
 │   ├── engine.py             # run_beta, run_forced (thin façade post-C2 split)
 │   ├── _setup.py             # pre-flight / cohort cache / time-range helpers (C2a)
 │   ├── _dispatch.py          # hospital-event dispatcher + overlap handling (C2b)
 │   ├── phases/               # _forward_loop.py (run_forward_loop: one month-by-month loop over every phase)
-│   │                         #   + per-phase schedule/dispatch: healthcare_calendar, post_discharge, readmission, ed_slot
+│   │                         #   + per-phase schedule/dispatch: healthcare_calendar, post_discharge, readmission, ed_slot,
+│   │                         #   preoperative (pre-op visit before an elective admission), wound_followup (suture-removal visit)
 │   ├── inpatient.py          # Inpatient simulation (_simulate_patient)
 │   ├── emergency.py          # ED visit
 │   ├── outpatient.py         # Outpatient visit
@@ -100,6 +101,15 @@ clinosim/
 │   ├── vitals_pipeline.py / medication_pipeline.py / lab_pipeline.py  # Per-day pipelines
 │   ├── helpers.py            # Layer-2 → Layer-1 write-back, secondary disease, drug route, etc.
 │   └── cli.py                # CLI entry point (simulate/generate, narrate, export-fhir, ...)
+│
+├── audit/                    # `clinosim audit` framework: per-module audit plug-ins (AD-60)
+├── eval/                     # `clinosim eval`: structural / clinical / locale scores of a generated cohort
+├── benchmarks/               # benchmark harness
+├── dataset/                  # `clinosim dataset`: named-preset dataset builder
+├── countries/                # country-code predicates and the per-country packages
+├── api.py                    # pinned public plug-in API (enrichers, bundle builders, audit modules)
+├── decision_log.py           # per-patient decision log (`simulate --decision-log`)
+├── fired_counters.py         # how many times each named code path ran in one run
 │
 └── tests/
     ├── unit/                 # Module unit tests

@@ -11,7 +11,7 @@ on **HOW-TO**.
 > 1-3 = reference YAML, loader, CIF-generation module). **To add or
 > extend a FHIR builder (Layer 4 = `fhir_r4/<domain>/*.py`)**, see
 > [`docs/design-guides/fhir-data-generation-logic.md`](design-guides/fhir-data-generation-logic.md)
-> (BundleContext / code_lookup / multilingual display / identifier-
+> (BundleContext / display() / multilingual display / identifier-
 > system conventions / register_bundle_builder).
 
 > **When creating a new module**: start by copying
@@ -33,7 +33,7 @@ Canonical source-code paths:
 
 ## First ADRs to read (curated; full set in `docs/architecture/`)
 
-The ADRs (AD-1 through AD-71) live under
+The ADRs (AD-1 through AD-74) live under
 [`docs/architecture/`](architecture/README.md) — summary tables in
 `design-principles.md` and `architecture-notes.md`, full per-ADR
 sections in `adr-history.md` (`DESIGN.md` is a landing pointer to
@@ -44,7 +44,7 @@ them). A new module author should grasp these 9 first:
 | AD-16 | Determinism: same seed + same config = byte-identical structural output. Every RNG must derive from a sub-seed of `numpy.random.Generator` (`random.random()` is forbidden). |
 | AD-17 | CIF is the sole simulation output. Format adapters (FHIR / CSV) read only from CIF — they do not touch simulation internals. |
 | AD-25 | CIF is language-neutral. Localization (term translation, units, formatting) happens at output time (the only country-specific data at CIF-generation time is names). |
-| AD-30 | Code is the truth: CIF holds codes only; display text is resolved at output time via `code_lookup()`. |
+| AD-30 | Code is the truth: CIF holds codes only; display text is resolved at output time via `display()`. |
 | AD-55 | The three classes of data addition: Base (always-on, extends core types) / opt-in Module / always-on Module (near-essential clinical cascade). |
 | AD-56 | Extension goes through the registries (`register_bundle_builder` / `register_output_adapter` / `register_enricher`). Never edit the core dispatch. |
 | AD-59 | Per-order lab RNG isolation (superseded by AD-74: lab results are drawn from the stay's stream). |
@@ -121,8 +121,8 @@ leans No, it is an **opt-in Module**.
 
 Conversely, an **opt-in Module** if any of these apply:
 
-- Scoped to a single theme (`identity` = residence / insurance
-  number, `immunization` = vaccination).
+- Scoped to a single theme (`health_checkup` = health-check
+  results, `immunization` = vaccination).
 - Only meaningful in a specific country (JP insurance numbers, etc.)
   or a user might reasonably want to turn it off.
 - Can be written into `CIFPatientRecord.extensions[<module>]` without
@@ -755,17 +755,29 @@ pattern.
 
 ### Sub-seed derivation rules (the exact pattern to copy)
 
-Each enricher / module **derives its own sub-stream from the master
-seed** and never touches the main random stream. The derivation
-formula is centralised in
-`clinosim/seeding.py:derive_sub_seed(master, module_offset, key)`
-(AD-16 / AD-59).
+Determinism means one thing: the same options (seed, population,
+dates, country, knobs) give the same data on any machine (AD-74,
+`docs/design-guides/determinism-and-rng-spec.md`). New randomness draws
+from the generator already in scope (the cohort, person or stay stream),
+created through `clinosim.determinism.default_rng`. Do not add a new
+named per-feature seed function, an `rng_isolated` flag or a draw made
+and discarded to keep a stream the same length. A change that moves the
+data of other patients is allowed; the pull request says which outputs
+moved and why.
+
+The one derivation that stays is the **enricher sub-stream** (AD-16;
+the "per-order isolation" rationale of AD-59 is superseded by AD-74): an
+enricher that runs after the stay and enriches one entity builds its
+generator from the master seed, keyed by that entity, so it needs no
+shared cursor. The formula is centralised in
+`clinosim/seeding.py:derive_sub_seed(master, module_offset, key)`.
 
 ```python
+from clinosim import determinism
 from clinosim.seeding import ENRICHER_SEED_OFFSETS, derive_sub_seed
 
 # a fresh Generator per patient / encounter
-rng = np.random.default_rng(
+rng = determinism.default_rng(
     derive_sub_seed(ctx.master_seed, ENRICHER_SEED_OFFSETS["my_module"], patient_id)
 )
 ```
@@ -1025,19 +1037,26 @@ The contract an enricher is written against:
   Terminology has moved into `codes/` (CODES-2). **Do not put
   display text in locale.**
 
-### Resolve display via `lookup()` (AD-30)
+### Resolve display via `display()` (AD-30)
 
 CIF holds **codes only**. Display is resolved at output time.
 
 ```python
-from clinosim.codes import lookup as code_lookup
-name = code_lookup("icd-10-cm", "I50.9", "en")  # returns code itself / EN fallback on miss
+from clinosim.codes import display
+name = display("icd-10-cm", "I50.9", lang) or "<explicit fallback>"  # None on a miss
 ```
 
+`display()` returns the text in the requested language, then English, and
+`None` when the code is not registered. It never returns the code itself;
+the caller chooses the fallback (code-mapping spec §4.1, §6.2, §9).
+`lookup()` returns `""` on a miss and is not used in new code.
+
 > **Anti-pattern:** do not create a hand-maintained display dict
-> (code → name). Resolve names at output time with
-> `code_lookup(system, code, lang)`, as `csv_adapter.py` does for
-> `admission_diagnosis_name`.
+> (code → name), and do not show the code as its own display. Resolve
+> names at output time with `display(system, code, lang)` plus an
+> explicit fallback (see
+> [`code-mapping-and-localization-spec.md`](design-guides/code-mapping-and-localization-spec.md)
+> §4.1 and §9).
 
 ### Resolve URI via `get_system_uri()`
 
@@ -1223,7 +1242,7 @@ pass structural / narrative CIF separation is
    # Verify structural CIF has correct encounter/patient data
    ```
 
-2. **Fix** in code: trace from the thin `_build_hpi` / `_build_physical_examination` delegator in `clinosim/modules/document/narrative/template_generator.py` into its backing section builder under `clinosim/modules/document/narrative/renderers/section_builders/` (e.g. `hpi.py::_build_hpi_core`, `chief_complaint.py`, `assessment_and_plan.py`). Post-C1a-s split, `template_generator.py` is a thin façade and the real body lives in the per-section builder files.
+2. **Fix** in code: find the section's builder (a free function registered with `@section("<name>")`) under `clinosim/modules/document/narrative/renderers/section_builders/` (e.g. `hpi.py::build_hpi`, `chief_complaint.py`, `assessment_and_plan.py`). `template_generator.py` is a thin façade and has no per-section delegators; the real body lives in the per-section builder files ([`post-c-refactor-split.md`](architecture/post-c-refactor-split.md) §2).
    - Locate the `build_<section>(generator, ctx)` free function in the appropriate `renderers/section_builders/<section>.py`
    - Check `_pick_localized(tmpl, key, lang)` call is routing to `en` field for US language
    - Verify the Disease YAML `narrative.physical_exam_findings` block is populated
@@ -1328,7 +1347,7 @@ pass structural / narrative CIF separation is
 **Do**
 - Engines are pure functions; context is passed as arguments
   (`observation/engine.py` is the reference).
-- Types live in `clinosim/types/`; display via `code_lookup()`; URI
+- Types live in `clinosim/types/`; display via `display()`; URI
   via `get_system_uri()`.
 - Country decisions via `is_jp()`; display language via
   `lang_for()`; country → code-system selection via

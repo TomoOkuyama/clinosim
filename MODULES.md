@@ -76,7 +76,7 @@ load-bearing verification gate that protects this goal.
 ┌─ Population & activation ────────────────────────────────┐
 │  population   demographics + life events + mortality     │
 │  patient      Layer 1 → Layer 2 activation               │
-│  identity     JP insurance + national ID (opt-in)        │
+│  identity     insurance + national ID (default on)       │
 │  pediatric    pediatric encounter emission (Issue #760)  │
 │  staff        roster + practitioner assignment           │
 │  facility     hospital operational state + queueing      │
@@ -145,17 +145,17 @@ the canonical 11-section structure).
 | [clinical_course](clinosim/modules/clinical_course/README.md) | trajectory archetype + daily `StateChangeDirective` | simulation | — (uses caller RNG) | — |
 | [diagnosis](clinosim/modules/diagnosis/README.md) | Bayesian differential + Issue #551 non-specific codes | simulation | — | POST_ENCOUNTER 94 (`lab_derived_dx`, RNG-free) |
 | [procedure](clinosim/modules/procedure/README.md) | surgery + bedside + rehab generation | simulation | — (uses caller RNG) | — |
-| [encounter](clinosim/modules/encounter/README.md) | encounter registry (52 YAML) + inpatient daily-cycle timeline | simulation | — | — |
+| [encounter](clinosim/modules/encounter/README.md) | encounter registry (47 YAML) + inpatient daily-cycle timeline | simulation | — | — |
 | [disease](clinosim/modules/disease/README.md) | disease registry (36 YAML) + severity + acuity + drug-vocabulary | simulation | — | — |
 | [longitudinal](clinosim/modules/longitudinal/README.md) | year-indexed trajectory engine (AR(1) HbA1c / Markov stage ladders / event firing — Phase 4a-4d chronic evolution) | simulation | — (uses caller RNG per `advance_one_year`) | POST_RECORDS 900 (`stage_refresh`: chronic stages restated from the latest labs, no random draw) |
 | [population](clinosim/modules/population/README.md) | demographics + life events (Layer 1) + annual aging / community mortality (`aging.advance_population` + `mortality.py`; the former `natural_death` module was folded in here by #2167) | population | — (pipeline head) | — |
 | [patient](clinosim/modules/patient/README.md) | Layer 1 → Layer 2 activation + chronic meds | population | — (caller-owned cache) | — |
-| [identity](clinosim/modules/identity/README.md) | JP insurance + national ID (opt-in) | population | `540054` (decimal, grandfathered) | POST_POPULATION 10 (JP-gated) |
+| [identity](clinosim/modules/identity/README.md) | insurance + national ID (on by default; JP can opt out with `--no-jp-insurance`) | population | `540054` (decimal, grandfathered) | POST_POPULATION 10 (JP opt-out) |
 | [pediatric](clinosim/modules/pediatric/README.md) | pediatric encounter emission (Issue #760) | population | — (population calendar hook) | — |
 | [staff](clinosim/modules/staff/README.md) | roster + `assign_staff` per-event dispatch | population | — (uses caller RNG) | — |
 | [facility](clinosim/modules/facility/README.md) | hospital operational state + M/M/1-style queueing | population | — | — |
 | [healthcare_system](clinosim/modules/healthcare_system/README.md) | country-config loader (leaf) | population | — | — |
-| [metabolic](clinosim/modules/metabolic/README.md) | BMI-derived chronic conditions (E66 obesity / E88.81 syndrome / K76.0 NAFLD / G47.30 OSA) — Issue #1137 cluster 2 | enrichment | — (deterministic SHA Bernoulli) | POST_POPULATION 15-18 (4 axes) |
+| [metabolic](clinosim/modules/metabolic/README.md) | BMI-derived chronic conditions (E66 obesity / E88.81 syndrome / K76.0 NAFLD / G47.30 OSA) — Issue #1137 cluster 2 | enrichment | `0x4D45` ("ME") | POST_POPULATION 15-18 (4 axes) |
 | [family_history](clinosim/modules/family_history/README.md) | first-degree relative disease history | enrichment | `0x4648` ("FH") | POST_RECORDS 40 |
 | [sdoh](clinosim/modules/sdoh/README.md) | smoking + alcohol SNOMED reference (data-only) | enrichment | — | — |
 | [allergy](clinosim/modules/allergy/README.md) | SNOMED-coded allergy sampling (15% overall gate) | enrichment | `0x414C` ("AL") | POST_POPULATION 10 |
@@ -164,12 +164,12 @@ the canonical 11-section structure).
 | [antibiotic](clinosim/modules/antibiotic/README.md) | HAI empirical + narrow ladder + AD-60 audit | enrichment | `0x4142` ("AB") | POST_ENCOUNTER 85 |
 | [imaging](clinosim/modules/imaging/README.md) | ImagingStudy metadata chain + AD-60 audit (AD-62) | enrichment | `0x4947` ("IG") | POST_ENCOUNTER 90 |
 | [triage](clinosim/modules/triage/README.md) | JTAS / ESI triage sampling + AD-60 audit (ED-only, AD-64) | enrichment | `0x5452` ("TR") | POST_ENCOUNTER 93 |
-| [newborn](clinosim/modules/newborn/README.md) | birth-admission clinical workup (Vitamin K, newborn screens) — Issue #1252 | enrichment | — (per-encounter deterministic) | POST_ENCOUNTER 90 |
+| [newborn](clinosim/modules/newborn/README.md) | birth-admission clinical workup (Vitamin K, newborn screens) — Issue #1252 | enrichment | `0x4E42` ("NB") | POST_ENCOUNTER 90 |
 | [nursing](clinosim/modules/nursing/README.md) (`nursing_assignment`) | primary nurse assignment (inpatient/ICU/rehab; AD-64) | enrichment | `0x4E55` ("NU") | POST_ENCOUNTER 94 |
 | [document](clinosim/modules/document/README.md) | stub emission + AD-60 audit + Stage 2 narrative subpackage | enrichment | `0x444F` ("DO") | POST_ENCOUNTER 95 |
 | [immunization](clinosim/modules/immunization/README.md) | CVX adult vaccine history | enrichment | `0x494D` ("IM") | POST_RECORDS 30 |
 | [code_status](clinosim/modules/code_status/README.md) | DNR / Full Code SNOMED resuscitation status | enrichment | `0x4353` ("CS") | POST_RECORDS 50 |
-| [resuscitation](clinosim/modules/resuscitation/README.md) | CPR procedure + epinephrine doses ending a full-code in-hospital death (Issue #3483) | enrichment | — (sha256 of patient + encounter ids) | POST_RECORDS 55 |
+| [resuscitation](clinosim/modules/resuscitation/README.md) | CPR procedure + epinephrine doses ending a full-code in-hospital death (Issue #3483) | enrichment | `0x5253` ("RS") | POST_RECORDS 55 |
 | [care_level](clinosim/modules/care_level/README.md) | JP 要介護度 (JP only) | enrichment | `0x434C` ("CL") | POST_RECORDS 60 (JP-gated) |
 | [monitoring](clinosim/modules/monitoring/README.md) | chronic-med → monitoring labs (Issue #757) | enrichment | `0x4D4D` ("MM") | POST_RECORDS 65 |
 | [health_checkup](clinosim/modules/health_checkup/README.md) | JP 事業者健診 (JP-only opt-in) | enrichment | `0x4843` ("HC") | POST_RECORDS 70 |
@@ -186,6 +186,8 @@ Sub-seed offsets are the values in
 
 The tree below is generated from the import graph with `python -m tests.unit.module_edges --tree`. It counts every import of a module: module level under `modules:`, in-function (lazy) imports under `lazy:`, foundation packages under `L0:` and every other `clinosim` package under `also:`. The `simulator` entries under `also:` are existing violations counted by the boundary ratchet (`tests/unit/module_boundaries.py`) and `audit` is the AD-60 audit plug-in registration; neither is a dependency to declare in a README. The foundation packages at the end are counted by the same walk (the L0 files of the boundary ratchet). The `## Dependencies` section of every module README is checked against this graph by `tests/unit/docs/test_module_dependencies_declared.py`.
 
+<!-- BEGIN GENERATED: python -m tests.unit.module_edges --tree -->
+
 ```
 allergy/           └── lazy: population
                        L0: age_bands, codes, countries, datafiles, determinism, seeding, types
@@ -193,71 +195,72 @@ antibiotic/        └── modules: hai, observation, order, renal
                        L0: datafiles, determinism, types; also: audit, fired_counters
 care_level/        └── (no other module)
                        L0: age_bands, country_profile, datafiles, determinism, seeding
-clinical_course/   └── modules: disease, order, physiology
-                       L0: codes, datafiles, locale, types; also: fired_counters
+clinical_course/   └── modules: critical_care, disease, drug_safety, observation, order, physiology, renal; lazy: prophylaxis
+                       L0: age_bands, codes, countries, datafiles, locale, types; also: decision_log, fired_counters
 code_status/       └── (no other module)
-                       L0: age_bands, codes, datafiles, determinism, seeding
-critical_care/     └── modules: physiology
+                       L0: age_bands, codes, countries, datafiles, determinism, seeding
+critical_care/     └── modules: disease, observation, physiology
                        L0: datafiles, types; also: fired_counters
-device/            └── lazy: critical_care
+device/            └── modules: clinical_course, physiology; lazy: critical_care
                        L0: codes, datafiles, timeutil, types; also: fired_counters
 diagnosis/         └── lazy: observation
                        L0: codes, datafiles, types; also: fired_counters
-disease/           └── lazy: clinical_course, order, physiology
-                       L0: codes, countries, country_profile, datafiles, locale
+disease/           └── modules: clinical_course, order; lazy: physiology, renal
+                       L0: codes, countries, country_profile, datafiles, locale, types; also: fired_counters
 document/          └── modules: clinical_course, disease, drug_safety, encounter, llm_service, metabolic, observation, order, output, population, triage; lazy: health_checkup, imaging, immunization, longitudinal, newborn, nursing, pediatric, renal
                        L0: age_bands, codes, countries, country_profile, datafiles, determinism, locale, log, reference_data, timeutil, types; also: audit, fired_counters
 drug_safety/       └── modules: observation, order; lazy: allergy, disease, renal
                        L0: codes, countries, country_profile, datafiles, locale, types; also: fired_counters
 encounter/         └── lazy: observation, population
-                       L0: age_bands, codes, countries, country_profile, datafiles, locale, types
+                       L0: age_bands, codes, countries, country_profile, datafiles, locale, types; also: fired_counters
 facility/          └── (no other module)
+                       L0: datafiles
 family_history/    └── (no other module)
-                       L0: age_bands, datafiles, determinism, seeding, types
-hai/               └── modules: antibiotic, observation, physiology; lazy: device
+                       L0: age_bands, countries, datafiles, determinism, seeding, types
+hai/               └── modules: antibiotic, observation, physiology; lazy: clinical_course, device
                        L0: codes, datafiles, determinism, locale, seeding, types; also: audit, fired_counters
 health_checkup/    └── modules: document, observation, physiology; lazy: order, patient, population
-                       L0: codes, datafiles, determinism, locale, seeding, types
+                       L0: codes, countries, datafiles, determinism, locale, seeding, types
 healthcare_system/ └── (no other module)
                        L0: country_profile, types
 identity/          └── (no other module)
                        L0: age_bands, countries, country_profile, determinism, locale, seeding, types; also: fired_counters
-imaging/           └── modules: output; lazy: disease, document
+imaging/           └── modules: output; lazy: clinical_course, disease, document
                        L0: codes, datafiles, determinism, locale, reference_data, seeding, types; also: audit
 immunization/      └── modules: pediatric; lazy: document, encounter, observation, physiology, population, staff
                        L0: age_bands, codes, countries, country_profile, datafiles, determinism, locale, seeding, types
-llm_service/       └── (no other module)
+llm_service/       └── lazy: document
                        L0: codes, datafiles, types
-longitudinal/      └── lazy: drug_safety, observation, patient, physiology, population
-                       L0: codes, datafiles, determinism, locale, seeding, timeutil, types
+longitudinal/      └── lazy: drug_safety, observation, patient, physiology, population, renal
+                       L0: age_bands, codes, datafiles, determinism, locale, seeding, timeutil, types
 metabolic/         └── modules: longitudinal, order, population; lazy: drug_safety
-                       L0: codes, countries, datafiles, determinism, types; also: fired_counters
-monitoring/        └── modules: observation; lazy: physiology
-                       L0: codes, datafiles, determinism, locale, seeding, types; also: simulator
+                       L0: age_bands, codes, countries, datafiles, determinism, locale, seeding, types; also: fired_counters
+monitoring/        └── modules: observation, patient; lazy: physiology
+                       L0: codes, datafiles, determinism, locale, seeding, types
 newborn/           └── lazy: order, output
-                       L0: codes, countries, datafiles, determinism, locale, seeding, types
+                       L0: codes, countries, datafiles, determinism, locale, seeding, types; also: fired_counters
 nursing/           └── lazy: staff
                        L0: datafiles, determinism, seeding, types
 observation/       └── modules: disease, order, physiology; lazy: clinical_course
-                       L0: age_bands, codes, datafiles, determinism, locale, seeding, types; also: fired_counters
-order/             └── modules: facility, imaging, observation, output; lazy: disease, drug_safety, population, staff
-                       L0: codes, countries, country_profile, datafiles, locale, types; also: audit, fired_counters
-output/            └── modules: allergy, clinical_course, code_status, diagnosis, disease, document, identity, imaging, immunization, newborn, observation, order, pediatric, population, resuscitation, sdoh, staff, triage; lazy: encounter
+                       L0: age_bands, codes, countries, datafiles, determinism, locale, seeding, types; also: fired_counters
+order/             └── modules: drug_safety, facility, imaging, observation, output, renal, staff; lazy: disease, population
+                       L0: age_bands, codes, countries, country_profile, datafiles, determinism, locale, types; also: audit, fired_counters
+output/            └── modules: allergy, clinical_course, code_status, diagnosis, disease, document, identity, imaging, immunization, newborn, observation, order, patient, pediatric, population, sdoh, staff, triage; lazy: encounter
                        L0: age_bands, codes, countries, country_profile, datafiles, locale, log, reference_data, timeutil, types; also: fired_counters
-patient/           └── modules: population; lazy: drug_safety, longitudinal, observation
+patient/           └── modules: population; lazy: disease, drug_safety, longitudinal, observation
                        L0: age_bands, codes, countries, country_profile, datafiles, determinism, locale, seeding, types; also: fired_counters
 pediatric/         └── lazy: immunization, physiology, population
                        L0: age_bands, codes, datafiles, determinism
-physiology/        └── modules: observation; lazy: longitudinal
-                       L0: codes, countries, country_profile, datafiles, determinism, types
-population/        └── modules: allergy, disease, immunization; lazy: encounter, identity, longitudinal, pediatric
+physiology/        └── modules: observation, order; lazy: longitudinal
+                       L0: codes, countries, country_profile, datafiles, determinism, types; also: fired_counters
+population/        └── modules: allergy, disease, encounter, immunization; lazy: identity, longitudinal, pediatric
                        L0: age_bands, codes, countries, country_profile, datafiles, determinism, locale, log, seeding, types; also: fired_counters
 procedure/         └── modules: disease, encounter; lazy: document, imaging
-                       L0: codes, countries, datafiles, determinism, locale, seeding, types
-prophylaxis/       └── modules: observation; lazy: drug_safety, order, population, renal
-                       L0: codes, datafiles, locale, types; also: fired_counters
-renal/             └── lazy: drug_safety, population
                        L0: codes, countries, datafiles, locale, types; also: fired_counters
+prophylaxis/       └── modules: order; lazy: drug_safety, population, renal
+                       L0: age_bands, codes, datafiles, locale, types; also: fired_counters
+renal/             └── modules: observation, order, procedure; lazy: drug_safety, physiology, population
+                       L0: age_bands, codes, countries, datafiles, locale, types; also: fired_counters
 resuscitation/     └── lazy: code_status, order
                        L0: codes, datafiles, determinism, locale, seeding, types
 sdoh/              └── (no other module)
@@ -270,6 +273,7 @@ validator/         └── modules: clinical_course, observation; lazy: diseas
                        L0: codes, countries, datafiles, types; also: fired_counters
 
 foundation packages (the L0 files of the boundary ratchet):
+age_bands/         └── datafiles
 codes/             └── countries, country_profile, datafiles, locale
 countries/__init__/└── country_profile, datafiles
 country_profile/   └── codes, datafiles
@@ -280,6 +284,8 @@ reference_data/    └── datafiles
 seeding/           └── determinism
 types/             └── codes, countries, country_profile
 ```
+
+<!-- END GENERATED: python -m tests.unit.module_edges --tree -->
 
 ```
 simulator/  (top-level orchestration)

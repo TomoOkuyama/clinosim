@@ -2,7 +2,7 @@
 
 このドキュメントは、新しいコントリビューターが clinosim に **モジュール/プラグインを追加し、データを生成し、どのデータ/コードを使うかを正しく選択する** ための実践 playbook です。アーキテクチャ原則 (ADR) は `DESIGN.md`、規約の総覧は `AGENTS.md` を参照してください。本書はそれらと重複せず、**HOW-TO** に集中します。
 
-> **本書は CIF 生成 layer(Layers 1-3 = 参照 YAML、loader、CIF generation module)が中心** です。**FHIR builder layer(Layer 4 = `fhir_r4/<domain>/*.py`)を追加・拡張する場合は** [`docs/design-guides/fhir-data-generation-logic.md`](design-guides/fhir-data-generation-logic.ja.md) を参照してください(BundleContext / code_lookup / 多言語 display / identifier system 規約 / register_bundle_builder)。
+> **本書は CIF 生成 layer(Layers 1-3 = 参照 YAML、loader、CIF generation module)が中心** です。**FHIR builder layer(Layer 4 = `fhir_r4/<domain>/*.py`)を追加・拡張する場合は** [`docs/design-guides/fhir-data-generation-logic.md`](design-guides/fhir-data-generation-logic.ja.md) を参照してください(BundleContext / display() / 多言語 display / identifier system 規約 / register_bundle_builder)。
 
 > **新規モジュール作成時**: [`.github/TEMPLATE_MODULE_README.md`](../.github/TEMPLATE_MODULE_README.md) をコピーして開始。全 41 module(counting rule: `clinosim/modules/` 配下の package 数。`_shared.py` 等の非 package ファイルは含まない)の俯瞰は [`MODULES.md`](../MODULES.ja.md) を参照。PR 検証手段の選び方は本書の「PR 検証ガイド: byte-diff vs 3-axis DQR」セクション参照。読む順序の全体像は [`docs/design-guides/README.md`](design-guides/README.ja.md) を参照。
 
@@ -16,14 +16,14 @@
 
 ## 最初に読む ADR(curated、全文は `docs/architecture/`)
 
-ADR (AD-1 〜 AD-71) は [`docs/architecture/`](architecture/README.ja.md) 配下にある — 要約表は `design-principles.md` と `architecture-notes.md`、ADR ごとの本文 section は `adr-history.md` (`DESIGN.md` はそれらへの landing pointer)。新規 module 著者が最初に把握すべきは以下の 9 つ:
+ADR (AD-1 〜 AD-74) は [`docs/architecture/`](architecture/README.ja.md) 配下にある — 要約表は `design-principles.md` と `architecture-notes.md`、ADR ごとの本文 section は `adr-history.md` (`DESIGN.md` はそれらへの landing pointer)。新規 module 著者が最初に把握すべきは以下の 9 つ:
 
 | ADR | 一言サマリ |
 | --- | --- |
 | AD-16 | 決定論: 同 seed + 同 config = byte-identical な structural 出力。全乱数は sub-seed 由来の `numpy.random.Generator`(`random.random()` 禁止) |
 | AD-17 | CIF が唯一の simulation 出力。format adapter(FHIR/CSV)は CIF だけを読む — simulation 内部に触れない |
 | AD-25 | CIF は language-neutral。localization(用語翻訳・単位・整形)は出力時に行う(CIF 生成時の国別データは氏名のみ) |
-| AD-30 | Code is the truth: CIF は code のみ保持、display text は出力時に `code_lookup()` で解決 |
+| AD-30 | Code is the truth: CIF は code のみ保持、display text は出力時に `display()` で解決 |
 | AD-55 | データ追加の 3 分類: Base(always-on、core 型拡張)/ opt-in Module / always-on Module(near-essential clinical cascade) |
 | AD-56 | 拡張は registry 経由(`register_bundle_builder` / `register_output_adapter` / `register_enricher`)。core dispatch を編集しない |
 | AD-59 | per-order lab RNG isolation (AD-74 で置き換え: 検査結果は入院の乱数列から引く) |
@@ -56,7 +56,7 @@ ADR (AD-1 〜 AD-71) は [`docs/architecture/`](architecture/README.ja.md) 配�
 
 逆に、以下に当てはまるなら **opt-in Module**:
 
-- 特定テーマ 1 つに閉じている (`identity` = 在留番号/保険番号, `immunization` = 予防接種)
+- 特定テーマ 1 つに閉じている (`health_checkup` = 健診結果, `immunization` = 予防接種)
 - 特定国でのみ意味がある (JP 保険番号など) / ユーザーが OFF にしたい可能性がある
 - core 型を汚さず `CIFPatientRecord.extensions[<module>]` に書ける
 
@@ -397,13 +397,16 @@ order → canonical_lab_name → generate_lab_result(canon, true_value, rng) →
 
 ### sub-seed 導出ルール (コピーすべき正確なパターン)
 
-各 enricher/module は **master seed から自分専用の sub-stream を導出** し、メイン random stream には触れません。derive 式は `clinosim/seeding.py:derive_sub_seed(master, module_offset, key)` に集約済 (AD-16 / AD-59)。
+決定性が意味するのは 1 つだけで、同じオプション (seed、人口、日付、国、各種ノブ) なら、どのマシンでも同じデータになることです (AD-74、`docs/design-guides/determinism-and-rng-spec.ja.md`)。新しい乱数は、すでにスコープにある生成器 (コホート・人・滞在のいずれかの stream) から引き、生成器は `clinosim.determinism.default_rng` で作ります。機能ごとの seed 関数、`rng_isolated` フラグ、stream の長さを揃えるために引いて捨てる乱数を新たに加えてはいけません。他の患者のデータが変わる変更は許されます。その場合、どの出力がなぜ動いたかを PR に書きます。
+
+残る導出は **enricher の sub-stream** だけです (AD-16。AD-59 の「per-order 隔離」という根拠は AD-74 で置き換わった)。stay の後に動いて 1 つの対象を補う enricher は、master seed から、その対象をキーにして生成器を作るため、共有のカーソルを必要としません。derive 式は `clinosim/seeding.py:derive_sub_seed(master, module_offset, key)` に集約されています。
 
 ```python
+from clinosim import determinism
 from clinosim.seeding import ENRICHER_SEED_OFFSETS, derive_sub_seed
 
 # 患者/encounter ごとに fresh な Generator を作る
-rng = np.random.default_rng(
+rng = determinism.default_rng(
     derive_sub_seed(ctx.master_seed, ENRICHER_SEED_OFFSETS["my_module"], patient_id)
 )
 ```
@@ -605,16 +608,18 @@ enricher が従う契約:
 - **`clinosim/codes/`** = 国際標準コードシステム (locale 非依存, EN-first)。`icd-10-cm.yaml`, `icd-10.yaml`, `loinc.yaml`, `rxnorm.yaml`, `yj.yaml`, `cpt.yaml`, `k-codes.yaml`, `cvx.yaml` 等。
 - **`clinosim/locale/`** = 国/文化依存データのみ (氏名, 住所, reference range, `code_mapping_*`)。terminology は codes/ へ移行済み (CODES-2)。**locale に display text を置かない。**
 
-### display は `lookup()` で解決する (AD-30)
+### display は `display()` で解決する (AD-30)
 
 CIF は **コードのみ** 保持。display は出力時に解決します。
 
 ```python
-from clinosim.codes import lookup as code_lookup
-name = code_lookup("icd-10-cm", "I50.9", "en")  # 見つからなければ code 自身/EN fallback
+from clinosim.codes import display
+name = display("icd-10-cm", "I50.9", lang) or "<明示的な fallback>"  # 見つからなければ None
 ```
 
-> **アンチパターン:** 手書きの display dict (code → name) を新設しない。名称は出力時に `code_lookup(system, code, lang)` で解決する (`csv_adapter.py` の `admission_diagnosis_name` と同様)。
+`display()` は要求言語、次に英語のテキストを返し、コードが未登録なら `None` を返す。code 自身を返すことはなく、fallback は呼び出し側が選ぶ (code-mapping spec §4.1、§6.2、§9)。`lookup()` は見つからないと `""` を返し、新規コードでは使わない。
+
+> **アンチパターン:** 手書きの display dict (code → name) を新設しない。code を display としてそのまま出さない。名称は出力時に `display(system, code, lang)` と明示的な fallback で解決する ([`code-mapping-and-localization-spec.ja.md`](design-guides/code-mapping-and-localization-spec.ja.md) §4.1、§9 を参照)。
 
 ### URI は `get_system_uri()` で解決する
 
@@ -717,7 +722,7 @@ two-pass CIF 生成アーキテクチャ(`clinosim simulate` → Stage 1 structu
    # Verify structural CIF has correct encounter/patient data
    ```
 
-2. コードを **修正**: `clinosim/modules/document/narrative/template_generator.py` の薄い delegator (`_build_hpi` / `_build_physical_examination`) から、`clinosim/modules/document/narrative/renderers/section_builders/` 配下の対応する section builder (例: `hpi.py::_build_hpi_core`、`chief_complaint.py`、`assessment_and_plan.py`) に辿る。C1a-s 分割後、`template_generator.py` は thin façade で、本体は per-section builder ファイルに移った。
+2. コードを **修正**: `clinosim/modules/document/narrative/renderers/section_builders/` 配下から、その section の builder (`@section("<name>")` で登録された free function) を探す (例: `hpi.py::build_hpi`、`chief_complaint.py`、`assessment_and_plan.py`)。`template_generator.py` は thin façade で section ごとの delegator は持たず、本体は per-section builder ファイルにある ([`post-c-refactor-split.md`](architecture/post-c-refactor-split.ja.md) §2)。
    - 該当 `renderers/section_builders/<section>.py` 内の `build_<section>(generator, ctx)` 自由関数を特定
    - `_pick_localized(tmpl, key, lang)` 呼び出しが US 言語で `en` field に振り分けているか確認
    - Disease YAML の `narrative.physical_exam_findings` ブロックが埋まっているか確認
@@ -821,7 +826,7 @@ two-pass CIF 生成アーキテクチャ(`clinosim simulate` → Stage 1 structu
 
 **Do**
 - engine は pure function、文脈は引数で渡す (`observation/engine.py` が手本)。
-- 型は `clinosim/types/`、display は `code_lookup()`、URI は `get_system_uri()`。
+- 型は `clinosim/types/`、display は `display()`、URI は `get_system_uri()`。
 - 国判定は `is_jp()`、display 言語は `lang_for()`、国→code system 選択は `system_key_for()`(hand-rolled な `country == "JP"` 変種を書かない)。国による分岐はプロファイルが必須とする構造を出すかどうかだけを決め、値は locale の YAML / コード表から引く。
 - cached loader の戻り値は read-only 扱い(共有 instance — mutate 禁止)。
 - venue simulator は `CIFPatientRecord` を **return**、opt-in は `extensions[<module>]` に書く。

@@ -12,7 +12,7 @@
 ```
 clinosim/
 ├── codes/                    # ★ 国際コードシステム + 多言語 display (locale 非依存)
-│   ├── data/                 # 72 YAML (icd-10-cm / icd-10 / loinc / jlac10 /
+│   ├── data/                 # コード体系ごとに 1 つの YAML (icd-10-cm / icd-10 / loinc / jlac10 /
 │   │                         #          rxnorm / yj / cpt / k-codes / snomed-ct /
 │   │                         #          hot7 / cvx / HL7 terminology / JP-CLINS eCS /
 │   │                         #          A1-A15 migration cohort — clinosim/codes/README.md 参照)
@@ -49,7 +49,7 @@ clinosim/
 │
 ├── modules/                  # 機能モジュール (41 パッケージ、各 README 有)
 │   ├── disease/              # 疾患 YAML プロトコル
-│   ├── encounter/            # 52 ED/外来症例 YAML
+│   ├── encounter/            # ED/外来症例 YAML
 │   ├── physiology/           # 19 変数の状態モデル + lab/vital 導出
 │   ├── clinical_course/      # 6 archetype + 合併症 + 診断フィードバック
 │   ├── diagnosis/            # ベイジアン鑑別 (LR table)
@@ -85,12 +85,13 @@ clinosim/
 │   │           └── narrative_seed_bundle.yaml   # 主経路: 1 文書の全 section を 1 呼び出しで生成
 │   └── validator/            # 公開ベンチマークとの比較
 │
-├── simulator/                # トップレベルオーケストレーション (〜50 ファイルを phase / pipeline / dispatch 別に分割)
+├── simulator/                # トップレベルオーケストレーション (数十ファイルを phase / pipeline / dispatch 別に分割)
 │   ├── engine.py             # run_beta, run_forced (C2 分割後の thin façade)
 │   ├── _setup.py             # pre-flight / cohort cache / time-range helpers (C2a)
 │   ├── _dispatch.py          # 病院イベント dispatcher + overlap 処理 (C2b)
 │   ├── phases/               # _forward_loop.py (run_forward_loop: 全 phase を 1 本の月次ループで前進)
-│   │                         #   + phase 別 schedule/dispatch: healthcare_calendar, post_discharge, readmission, ed_slot
+│   │                         #   + phase 別 schedule/dispatch: healthcare_calendar, post_discharge, readmission, ed_slot,
+│   │                         #   preoperative (待機入院前の術前外来), wound_followup (縫合後の抜糸来院)
 │   ├── inpatient.py          # 入院シミュレーション (_simulate_patient)
 │   ├── emergency.py          # ED 訪問
 │   ├── outpatient.py         # 外来訪問
@@ -101,6 +102,15 @@ clinosim/
 │   ├── vitals_pipeline.py / medication_pipeline.py / lab_pipeline.py  # 日次 pipeline
 │   ├── helpers.py            # Layer-2 → Layer-1 書き戻し、副疾患選択、投与経路 等
 │   └── cli.py                # CLI エントリ (simulate/generate、narrate、export-fhir、…)
+│
+├── audit/                    # `clinosim audit` フレームワーク: モジュールごとの audit plug-in (AD-60)
+├── eval/                     # `clinosim eval`: 生成コホートの structural / clinical / locale スコア
+├── benchmarks/               # ベンチマーク harness
+├── dataset/                  # `clinosim dataset`: 名前付きプリセットのデータセット builder
+├── countries/                # 国コード判定と国別パッケージ
+├── api.py                    # 固定された公開 plug-in API (enricher、bundle builder、audit module)
+├── decision_log.py           # 患者ごとの決定ログ (`simulate --decision-log`)
+├── fired_counters.py         # 1 回の実行で名前付きコードパスが何回動いたか
 │
 └── tests/
     ├── unit/                 # モジュール単体テスト

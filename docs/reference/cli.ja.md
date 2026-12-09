@@ -44,13 +44,14 @@ template Stage 2 narrative pass を自動実行するので
 | `--cache-dir DIR` | (未設定) | F4 memoize: 前回 snapshot の cursor 前に完了した encounter を持つ患者を再利用。daily-cron 追記対応 (p=500k 追記が ~13 h → ~分)。 |
 | `--log-file PATH` | `<output>/simulator.log` | 構造化 JSONL simulator ログ (Issue #172)。`tail -f` で live 監視。level は `CLINOSIM_LOG_LEVEL` (default `INFO`)。 |
 | `--allow-legacy` | off | (JP のみ) JP-CLINS package 未インストール時に legacy 5-digit JLAC10 OID 出力を許可。default は fail-loud (Issue #418) — `--country JP` は eCS 準拠出力のため JP-CLINS package を要求。 |
+| `--decision-log [RULE_PREFIXES]` | off | patient ごとの決定ログを `<output>/decisions.log` に書く。rule の判断 1 件につき JSON 1 オブジェクト (patient、encounter、入院日、rule が発火したか、その理由)。「なぜ自分の rule が発火しないのか」に答える。大きく (p=10000 で約 10^6 行)、生成レコードは変えない。rule prefix をカンマ区切りで渡す (例 `discharge.criterion,drug_safety.gate`) と、絞った実行で小さく保てる。 |
 
 ## `clinosim narrate` — Stage 2 (臨床文書)
 
 > **注**: template モードの DocumentReference は Stage 1 の
 > `TemplateNarrativePass` により自動 emit されるので、
 > `clinosim simulate --format fhir-r4` は別途 `narrate` step なしでも
-> `docStatus="preliminary"` 文書付きの valid な FHIR bundle を生成。
+> `docStatus="final"` 文書付きの valid な FHIR bundle を生成。
 > 後で `narrate` を実行すると新規 narrative version が書かれ、
 > template provider の default で `current_version.txt` は新 version
 > を指すよう更新される。
@@ -87,8 +88,8 @@ ED note、ED トリアージ note)、JP は 18 種 (同じ 13 種 + 入院診療
 
 既存 CIF ディレクトリを読み、FHIR R4 Bulk Data NDJSON ファイルを
 書き出す。`DocumentReference` は `record.documents`
-(Stage 1 の `document_enricher` が populate、選択 narrative
-version により `final` docStatus に昇格) から emit。
+(Stage 1 の `document_enricher` が populate。本文は選択した
+narrative version が与える) から emit。
 
 | Option | Default | 説明 |
 | --- | --- | --- |
@@ -162,7 +163,7 @@ clinosim test-encounter migraine --age 35 --sex F
 ## `clinosim list-diseases`
 
 全 36 入院疾患プロトコル (`clinosim/modules/disease/reference_data/*.yaml`)
-+ 52 ED / 外来 encounter 症状
++ 47 ED / 外来 encounter 症状
 (`clinosim/modules/encounter/reference_data/*.yaml`) を表示。
 
 ## `clinosim enumerate` — 網羅的デバッグ (Issue #345)
@@ -229,6 +230,14 @@ AD-66 α-min-2c golden narrative bootstrap。
 
 ## `clinosim audit` — per-Module PR ゲート
 
+サブコマンドは 3 つ:
+
+| サブコマンド | Option | 説明 |
+| --- | --- | --- |
+| `clinosim audit run` | `-d, --cohort-dir DIR` (**必須**)、`--module NAME` (繰り返し可、default: 登録済み全 module)、`--axis NAME` (繰り返し可、default: 全 axis)、`--report PATH` | 生成コホートに audit を実行し Markdown レポートを表示。`--report` で `PATH` にも書く。全体が FAIL なら exit 1、`--module` / `--axis` が不正なら exit 2。 |
+| `clinosim audit smoke` | `-d, --cohort-dir DIR` (**必須**) | 高速な配管チェック。`silent_no_op` axis だけを実行。FAIL なら exit 1。 |
+| `clinosim audit list` | (なし) | 登録済み module と、各 module が宣言する check を一覧表示。 |
+
 AD-60 audit フレームワーク — 現在登録済みの per-module プラグインは
 6 つ (`antibiotic`、`document_chain`、`hai`、`imaging_chain`、
 `order_service_request`、`triage_chain`。最新の一覧は
@@ -253,11 +262,25 @@ clinosim dataset build jp-100 --output ./jp-100
 [`../eval.ja.md`](../eval.ja.md) と
 [`../eval-rules.ja.md`](../eval-rules.ja.md) 参照。
 
+| Option | Default | 説明 |
+| --- | --- | --- |
+| `-d, --cohort-dir DIR` | **必須** | コホートのルートディレクトリ (`fhir_r4/` NDJSON を含む)、または Synthea の `fhir/` 出力ディレクトリ (自動検出し `<cohort-dir>/../synthea-normalized/` に正規化) |
+| `--json PATH` | (未指定) | JSON レポートを `PATH` に書く |
+| `--md PATH` | (未指定) | Markdown レポートを `PATH` に書く |
+| `--country CODE` | 検出した全国 | 1 つの国のサブディレクトリに限定 (複数ならフラグを繰り返す) |
+| `--strict` | off | いずれかの axis に FAIL の check があれば exit 1 (default は常に exit 0) |
+| `--only-axes LIST` | 登録済み全 axis | axis id のカンマ区切り (例 `clinical,locale`)。未知の id は即エラー |
+| `--synthea-normalize DIR` | `<cohort-dir>/../synthea-normalized/` | `--cohort-dir` が Synthea 出力のとき、正規化レイアウトの書き出し先 |
+
 ## `clinosim benchmark` — P2-15 予測ベンチマークハーネス
 
 下流 ML 予測ベンチマーク (AKI、sepsis)。
 [`../benchmarks.ja.md`](../benchmarks.ja.md) と
 `clinosim/benchmarks/README.ja.md` 参照。
+
+`clinosim benchmark {sepsis,aki} --cif-dir DIR [--json]`: タスクは位置引数、
+`--cif-dir` (**必須**) は CIF のルートディレクトリ (`structural/patients/` を含む)、
+`--json` は人間向けの要約の代わりに機械可読な JSON を出力する。
 
 ## 典型的ワークフロー
 

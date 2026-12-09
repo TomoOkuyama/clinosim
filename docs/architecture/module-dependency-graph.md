@@ -55,49 +55,53 @@ See each module's `clinosim/modules/<module>/README.md` for details.
 
 A module may import the foundation packages and the public names of the modules that its README `## Dependencies` section names (design rule: layer 1 imports layer 0 and the declared modules). The table lists, per module, the other modules it imports: at module level, and inside a function (lazy imports, used to avoid import cycles and to defer a YAML load). It is generated from the import statements of `clinosim/modules/` with `python -m tests.unit.module_edges --markdown` (the walk of the boundary ratchet, `modules/_shared` and the foundation packages left out; `python -m tests.unit.module_edges --tree` adds the foundation packages and the other `clinosim` packages). `tests/unit/docs/test_module_dependencies_declared.py` fails when a module imports a module that its README (English or Japanese) does not name, so the `## Dependencies` sections stay equal to this table.
 
+<!-- BEGIN GENERATED: python -m tests.unit.module_edges --markdown -->
+
 | Module | Imports (module level) | Imports (in a function) |
 |---|---|---|
 | `allergy` | — | `population` |
 | `antibiotic` | `hai`, `observation`, `order`, `renal` | — |
 | `care_level` | — | — |
-| `clinical_course` | `disease`, `order`, `physiology` | — |
+| `clinical_course` | `critical_care`, `disease`, `drug_safety`, `observation`, `order`, `physiology`, `renal` | `prophylaxis` |
 | `code_status` | — | — |
-| `critical_care` | `physiology` | — |
-| `device` | — | `critical_care` |
+| `critical_care` | `disease`, `observation`, `physiology` | — |
+| `device` | `clinical_course`, `physiology` | `critical_care` |
 | `diagnosis` | — | `observation` |
-| `disease` | — | `clinical_course`, `order`, `physiology` |
+| `disease` | `clinical_course`, `order` | `physiology`, `renal` |
 | `document` | `clinical_course`, `disease`, `drug_safety`, `encounter`, `llm_service`, `metabolic`, `observation`, `order`, `output`, `population`, `triage` | `health_checkup`, `imaging`, `immunization`, `longitudinal`, `newborn`, `nursing`, `pediatric`, `renal` |
 | `drug_safety` | `observation`, `order` | `allergy`, `disease`, `renal` |
 | `encounter` | — | `observation`, `population` |
 | `facility` | — | — |
 | `family_history` | — | — |
-| `hai` | `antibiotic`, `observation`, `physiology` | `device` |
+| `hai` | `antibiotic`, `observation`, `physiology` | `clinical_course`, `device` |
 | `health_checkup` | `document`, `observation`, `physiology` | `order`, `patient`, `population` |
 | `healthcare_system` | — | — |
 | `identity` | — | — |
-| `imaging` | `output` | `disease`, `document` |
+| `imaging` | `output` | `clinical_course`, `disease`, `document` |
 | `immunization` | `pediatric` | `document`, `encounter`, `observation`, `physiology`, `population`, `staff` |
-| `llm_service` | — | — |
-| `longitudinal` | — | `drug_safety`, `observation`, `patient`, `physiology`, `population` |
+| `llm_service` | — | `document` |
+| `longitudinal` | — | `drug_safety`, `observation`, `patient`, `physiology`, `population`, `renal` |
 | `metabolic` | `longitudinal`, `order`, `population` | `drug_safety` |
-| `monitoring` | `observation` | `physiology` |
+| `monitoring` | `observation`, `patient` | `physiology` |
 | `newborn` | — | `order`, `output` |
 | `nursing` | — | `staff` |
 | `observation` | `disease`, `order`, `physiology` | `clinical_course` |
-| `order` | `facility`, `imaging`, `observation`, `output` | `disease`, `drug_safety`, `population`, `staff` |
-| `output` | `allergy`, `clinical_course`, `code_status`, `diagnosis`, `disease`, `document`, `identity`, `imaging`, `immunization`, `newborn`, `observation`, `order`, `pediatric`, `population`, `resuscitation`, `sdoh`, `staff`, `triage` | `encounter` |
-| `patient` | `population` | `drug_safety`, `longitudinal`, `observation` |
+| `order` | `drug_safety`, `facility`, `imaging`, `observation`, `output`, `renal`, `staff` | `disease`, `population` |
+| `output` | `allergy`, `clinical_course`, `code_status`, `diagnosis`, `disease`, `document`, `identity`, `imaging`, `immunization`, `newborn`, `observation`, `order`, `patient`, `pediatric`, `population`, `sdoh`, `staff`, `triage` | `encounter` |
+| `patient` | `population` | `disease`, `drug_safety`, `longitudinal`, `observation` |
 | `pediatric` | — | `immunization`, `physiology`, `population` |
-| `physiology` | `observation` | `longitudinal` |
-| `population` | `allergy`, `disease`, `immunization` | `encounter`, `identity`, `longitudinal`, `pediatric` |
+| `physiology` | `observation`, `order` | `longitudinal` |
+| `population` | `allergy`, `disease`, `encounter`, `immunization` | `identity`, `longitudinal`, `pediatric` |
 | `procedure` | `disease`, `encounter` | `document`, `imaging` |
-| `prophylaxis` | `observation` | `drug_safety`, `order`, `population`, `renal` |
-| `renal` | — | `drug_safety`, `population` |
+| `prophylaxis` | `order` | `drug_safety`, `population`, `renal` |
+| `renal` | `observation`, `order`, `procedure` | `drug_safety`, `physiology`, `population` |
 | `resuscitation` | — | `code_status`, `order` |
 | `sdoh` | — | — |
 | `staff` | — | — |
 | `triage` | `observation`, `physiology` | `disease`, `encounter`, `staff` |
 | `validator` | `clinical_course`, `observation` | `disease`, `encounter`, `pediatric` |
+
+<!-- END GENERATED: python -m tests.unit.module_edges --markdown -->
 
 ## Enforced import boundaries
 

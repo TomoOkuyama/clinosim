@@ -125,6 +125,8 @@ delegator per section; those were removed.)
 | `clinosim/simulator/phases/_readmission.py` | `schedule_readmission`, `dispatch_readmission` | C2e |
 | `clinosim/simulator/phases/_ed_slot.py` | `EDSlotSampler`, `dispatch_ed_slot` | C2f |
 | `clinosim/simulator/phases/_forward_loop.py` | `ForwardContext`, `EventQueue`, `run_forward_loop` | #2169 |
+| `clinosim/simulator/phases/_preoperative.py` | `preoperative_visit_day`, `elective_admission_day`, `dispatch_preoperative_visit` | #4681 |
+| `clinosim/simulator/phases/_wound_followup.py` | `WoundFollowup`, `schedule_wound_followup`, `dispatch_wound_followup` | #4682 |
 
 Since Issue #2169 the four phases are no longer post-loop runners. Each one
 exposes a *schedule* step and a *dispatch* step, and `run_forward_loop`
