@@ -5,17 +5,31 @@
 ```bash
 source .venv/bin/activate
 
-# All tests (unit ~1 min, integration ~30 min, e2e ~8 min)
-pytest -x
-
-# By category
-pytest -m unit                   # Tests marked `unit` (~5200 cases; tests/unit/ holds ~5600 test functions, ~7700 collected cases)
-pytest -m integration            # Cross-module (includes reproduce.sh gate)
-pytest -m e2e                    # E2E + golden tests
+# Select by directory, not by marker: markers are incomplete
+# (`-m unit` skips a fifth of tests/unit), the directories are what CI runs.
+pytest tests/unit -n 4                      # about 17,000 tests; about 32 min summed serial, so use xdist
+pytest tests/integration -n 4               # cross-module (includes the reproduce.sh gate); about 2.7 h summed serial
+pytest tests/e2e                            # E2E + golden tests (CI runs test_alpha_golden.py and test_identity_jp.py)
+pytest tests/regression -m regression       # narrative goldens (see below)
+pytest tests/invariants                     # record invariants (see below)
 
 # Coverage
-pytest --cov=clinosim
+pytest tests/unit -n 4 --cov=clinosim
 ```
+
+The summed times come from `.test_durations`, which CI measures nightly on its runner; wall-clock time is that divided by the number of workers and shards.
+
+### CI sharding
+
+CI does not run `tests/unit` and `tests/integration` in one piece. `scripts/ci_split_by_file.py` cuts each directory into shards (2 for unit, 4 for integration) by whole test file: a file's weight is the sum of its tests in `.test_durations`, and files are packed longest first onto the least-loaded shard. A file's setup therefore runs in one shard only. Unit shards run with `-n 4 --dist=worksteal`, integration shards with `-n 4 --dist=loadfile`.
+
+Reproduce one shard locally (here unit shard 1 of 2; use `--splits 4` and `tests/integration` for an integration shard):
+
+```bash
+pytest $(python scripts/ci_split_by_file.py --splits 2 --group 1 tests/unit) -n 4 --dist=worksteal
+```
+
+`--durations PATH` points at another durations file (the default is `.test_durations` in the repository root). A nightly job regenerates `.test_durations` from a CI run and opens a pull request when it changed; do not edit the file by hand. A new test file missing from it is still run; it weighs as the mean file.
 
 ### Reproducibility
 

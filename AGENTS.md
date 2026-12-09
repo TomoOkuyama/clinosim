@@ -53,7 +53,6 @@ roadmap, and each `clinosim/modules/<name>/README.md` for module-level reference
   and verbatim quotes from Japanese authoritative sources). That
   policy is the canonical rule for every contributor; AGENTS.md does
   not duplicate it.
-- **Communication with user**: Japanese.
 
 ### Canonical vocabulary (Issue #565)
 
@@ -64,7 +63,7 @@ canonical form; treat the anti-patterns as review comments to fix.
 |---|---|---|
 | Pass-through context object (parameter) | `ctx` | `context` |
 | Hospital-operations dict (parameter loaded from `clinosim/config/hospital_operations.yaml`) | `hospital_ops` | `hospital_config`, `ops_config`, `hospital_cfg` |
-| Term for silent behaviour bug (prose) | `silent-no-op` (hyphenated) | `silent-no-op` (spaced) |
+| Term for silent behaviour bug (prose) | `silent-no-op` (hyphenated) | `silent no-op` (spaced) |
 | Verb for a derived value (function prefix) | `derive_X` | `compute_`, `calculate_`, `determine_` (see Issue #564) |
 | Bundle-builder (returns `list[dict]`, registered in `_BUNDLE_BUILDERS`) | `_bb_X` | `_build_X` when the return type is `list` (see Issue #558) |
 | Single-resource / fragment builder (returns `dict`) | `_build_X` | (no anti-pattern; keep) |
@@ -161,7 +160,7 @@ Normative: [`narrative-and-document-generation-spec.md`](docs/design-guides/narr
 
 ### Module independence and extension points (AD-55 / AD-56 / AD-58)
 
-- A module under `clinosim/modules/` depends only on `clinosim/types/`, `clinosim/codes/`, `clinosim/locale/`, the top-level helpers (`clinosim/determinism.py`, `seeding.py`, `datafiles.py`, `countries.py`, `age_bands.py`, `fired_counters.py`, `decision_log.py`, `log.py`) and the modules listed in its README's Dependencies section.
+- A module under `clinosim/modules/` depends only on the foundation layer (`clinosim/types/`, `codes/`, `locale/`, and the top-level helper files) and the modules listed in its README's Dependencies section. The enforced foundation list is rule 1 of [implementation rules §2.1](docs/design-guides/implementation-rules.md); do not copy it here.
 - **Near-essential data → Base** (types / population / observation / simulator / output); **specialised data → a module**, one theme per module. Always-on modules are the near-essential clinical cascade (`device` → `hai` → `antibiotic`, `imaging`, `allergy`, `document`, `triage`, `nursing`), registered with `enabled=lambda c: True` and a no-op when their input is empty.
 - Modules write to `CIFPatientRecord.extensions[<module>]`; only Base adds typed fields to core types.
 - Extend through the registries, never by editing the dispatch body: `register_bundle_builder()` (a FHIR resource), `register_output_adapter()` (an output format), `register_enricher()` in `simulator/enrichers.py::register_builtin_enrichers` (a post-population / post-encounter / post-records pass).
@@ -197,7 +196,8 @@ Normative: [`fhir-data-generation-logic.md`](docs/design-guides/fhir-data-genera
 - `pytest tests/integration` (or `make test-integration`) — module chain tests; `-m integration` would skip 44 of the 427 (same measurement).
 - `pytest tests/e2e` (or `make test-e2e`) — golden file comparison (CI runs only `tests/e2e/test_alpha_golden.py` and `tests/e2e/test_identity_jp.py`).
 - `pytest tests/regression -m regression` — narrative golden byte-diff (opt-in locally; runs in CI).
-- Before pushing: `ruff check`, `ruff format --check`, `mypy clinosim/` and the unit tests.
+- `pytest tests/invariants -q` — the record-invariants gate (CI job `Record invariants`, a required check). It generates a small US and JP cohort and compares each invariant total with the shrink-only `tests/invariants/baseline.json`; a change that raises a total fails until the cause is fixed.
+- Before pushing: `ruff check`, `ruff format --check`, `mypy clinosim/`, `vulture clinosim/ .vulture-whitelist.py --min-confidence 60` and the unit tests.
 
 ## Development workflow — Issue → PR → Merge
 
@@ -267,11 +267,13 @@ HEAD at approval time and the HEAD at merge time are identical**.
 
 On 2026-10-11, `gh pr checks <N> --watch --fail-fast` was observed **returning exit 0 for a
 PR in FAILURE** on 4 consecutive PRs (root cause unconfirmed: one of gh CLI race /
-polling miss / gate not run). On a repo without branch protection, `gh pr merge --auto --rebase`
-merges immediately without waiting for CI, so auto-merging without a reliable CLI-side gate
-leaves a risk of breaking master.
+polling miss / gate not run). master is protected by a ruleset that requires a pull request, the
+`CI result` and `Signed-off-by check` checks, and a rebase merge, with no bypass, so
+`gh pr merge --auto --rebase` waits for those checks. The CLI-side gate below is still the
+reliable way to know a PR is green before reporting it, and it also covers checks the ruleset
+does not require.
 
-Therefore **you must always run the repo's deterministic polling gate before merging**:
+Therefore **always run the repo's deterministic polling gate before merging**:
 
 ```bash
 # Open PR → wait for CI to finish → merge if the gate passes
@@ -283,9 +285,9 @@ gh pr merge <PR> --auto --rebase
 `(?i)informational`, and exits 0 only after confirming that every required check is COMPLETED and
 not FAILURE/CANCELLED. It does not depend on gh CLI streaming behavior.
 
-**hotfix exception**: a production blocker (all CI failing / silent-drop detected) may be
-pushed directly to master, but you must leave a post-hoc Issue + explanatory comment
-within the same session.
+**No direct-push exception**: an urgent fix (all CI failing / silent-drop detected) also goes
+through a minimal PR, merged once `CI result` and DCO pass. Open an Issue describing the
+blocker in the same session.
 
 ### Releases
 
@@ -313,10 +315,14 @@ clinosim/
     jp/, us/, shared/
   config/          <- Hospital config YAML (50-bed, 10-bed, 200-bed) + LLM config
   types/           <- Shared data type definitions (Pydantic / dataclass)
+  api.py           <- Public Python API
   determinism.py   <- Bit-reproducible generator + stream-free sha_* draws
-  seeding.py       <- Sub-seed derivation + ENRICHER_SEED_OFFSETS
+  seeding.py       <- Retained named seeds + ENRICHER_SEED_OFFSETS
   datafiles.py     <- The one YAML reader (+ model validation)
-  countries.py     <- is_jp / is_us / lang_for
+  countries/       <- is_jp / is_us / lang_for
+  country_profile.py <- Per-country profile (see the country-profile spec)
+  timeutil.py      <- Canonical parsing of CIF timestamps
+  reference_data.py <- Loader for per-module reference_data YAML
   modules/         <- Functional modules (one package per module, each with README)
     output/        <- CIF -> format adapters; fhir_r4/ package with per-theme builder subpackages
   simulator/       <- Top-level orchestration (run_beta, run_forced, CLI)
@@ -334,7 +340,7 @@ Each hospital is defined by a YAML in `clinosim/config/hospital_*.yaml`:
 - `hospital_large.yaml` — 200-bed regional hospital (full service)
 - Custom configs supported via `--hospital-config PATH`
 
-Required fields: `recommended_population`, `available_departments`, `department_rollup`, `wards`, `ward_capacity`, `resource_capacity`, `staffing`.
+Required fields: `available_departments`, `department_rollup`, `wards`, `ward_capacity`, `resource_capacity`. Others (such as `recommended_population` and `staffing`) are optional; readers carry fallbacks.
 
 The `available_departments` list determines which physicians get generated. The `department_rollup` map resolves granular specialties (e.g., pulmonology) to available departments (e.g., internal_medicine) for hospitals that don't have all sub-specialties.
 

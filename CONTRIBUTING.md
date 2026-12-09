@@ -8,9 +8,12 @@ properties the project relies on:
 
 - **Determinism** — for a given `(seed, config, country, start, end,
   population)` tuple, output is byte-identical within a MINOR release line.
-  Never introduce `random.random()` or globally-shared RNG state; every
-  random draw must derive from a sub-seed of a passed-in
-  `numpy.random.Generator`.
+  Never introduce `random.random()` or globally-shared RNG state; draw
+  from the generator already in scope, created with
+  `clinosim.determinism.default_rng`, and add no new named seed function.
+  Determinism means the same options give the same data, not that every
+  other output stays fixed. See the
+  [determinism and RNG spec](docs/design-guides/determinism-and-rng-spec.md).
 - **Synthetic data only** — never reference, embed, or reproduce real
   patient data / PHI / PII. All output must be fully synthetic. See the
   disclaimers in the [README](README.md#clinosim).
@@ -27,10 +30,11 @@ If you're going to work on the code, please also read:
   one is missed, and the check to run.
 - [`DESIGN.md`](DESIGN.md) — landing pointer to the architecture docs
   under `docs/architecture/`; the architecture decision records
-  (AD-1 through AD-71) are in
+  (AD-1 through AD-74) are in
   [`docs/architecture/adr-history.md`](docs/architecture/adr-history.md)
-  plus the summary tables in `design-principles.md` and
-  `architecture-notes.md`.
+  plus the summary tables in
+  [`docs/architecture/design-principles.md`](docs/architecture/design-principles.md) and
+  [`docs/architecture/architecture-notes.md`](docs/architecture/architecture-notes.md).
 - [`AGENTS.md`](AGENTS.md) — repo-wide conventions and invariants
   (canonical AI-agent instructions per the [AGENTS.md convention](https://agentmd.dev);
   `CLAUDE.md` is a thin pointer to this file).
@@ -64,7 +68,9 @@ pytest tests/unit -q -n 4   # the directory CI runs; must be green
 The unit suite is about 17,000 tests: roughly 32 minutes of summed test time
 (`.test_durations`, measured nightly on the CI runner, serial), so run it with
 `-n <workers>` (pytest-xdist, part of the `dev` extras). On CI it typically takes about
-9 minutes per shard on two shards with `-n 4` (measured on 2026-11-28).
+9 minutes per shard on two shards with `-n 4` (measured on 2026-11-28). How the
+shards are cut, and how to run one locally, is in
+[`docs/development/testing.md`](docs/development/testing.md#ci-sharding).
 
 ---
 
@@ -88,6 +94,7 @@ The unit suite is about 17,000 tests: roughly 32 minutes of summed test time
                                               # code paths (about 2.7 hours of
                                               # summed serial test time; 9-16
                                               # min per shard on 4 shards in CI)
+   pytest tests/invariants -q                 # record invariants (a CI gate)
    ```
 
    Lint, format and type checks (the same commands CI runs; they block
@@ -96,7 +103,11 @@ The unit suite is about 17,000 tests: roughly 32 minutes of summed test time
    ```bash
    make lint                                  # ruff check + ruff format --check
    make typecheck                             # mypy clinosim/
+   vulture clinosim/ .vulture-whitelist.py --min-confidence 60   # unused code
    ```
+
+   CI pins `ruff==0.17.6` and `vulture==2.16`; use the same versions so a
+   local pass means a CI pass. There is no `make` target for vulture.
 
 6. **Update `CHANGELOG.md`** — add a bullet under `[Unreleased]`
    describing user-facing behaviour changes. Skip only for docs-only PRs.
@@ -104,8 +115,9 @@ The unit suite is about 17,000 tests: roughly 32 minutes of summed test time
 8. **CI must be green** before the PR merges. The master ruleset requires two checks:
    - `CI result` — passes only when every gating job of
      [`ci.yml`](.github/workflows/ci.yml) succeeded: the unit and
-     integration test shards, `Static checks (ruff, format, mypy, vulture, build)`
-     and `Fast tests (narrative regression, e2e)`
+     integration test shards, `Static checks (ruff, format, mypy, vulture, build)`,
+     `Fast tests (narrative regression, e2e)` and
+     `Record invariants (corpus + US/JP p=200 seed=42)`
    - `Signed-off-by check`
 
    Also run, not merge-blocking:
@@ -114,9 +126,15 @@ The unit suite is about 17,000 tests: roughly 32 minutes of summed test time
      `US Core narrow compliance gate` (only on PRs that touch paths
      affecting FHIR output)
    - `Unit test coverage combine (informational)` (master pushes only)
+   - `Refactoring diff (corpus, US and JP cohorts)`
+     ([`refactor-diff.yml`](.github/workflows/refactor-diff.yml); only on PRs
+     labelled `refactoring`: the proof that the output did not change)
 
-   Python 3.11 unit-test compatibility runs nightly (see
-   [`.github/workflows/nightly.yml`](.github/workflows/nightly.yml)).
+   The nightly workflow
+   ([`.github/workflows/nightly.yml`](.github/workflows/nightly.yml)) runs the
+   reproducibility check, Python 3.11 unit-test compatibility, the slow e2e
+   tests, the clinical-integrity audit and the record invariants, and refreshes
+   `.test_durations`.
    Full workflow definitions in [`.github/workflows/`](.github/workflows/).
 
 ---

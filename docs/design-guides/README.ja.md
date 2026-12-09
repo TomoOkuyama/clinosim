@@ -41,7 +41,7 @@
 | [`fhir-data-generation-logic.ja.md`](fhir-data-generation-logic.ja.md) | FHIR builder(`clinosim/modules/output/fhir_r4/<theme>/`)を足す・拡張するとき。表示の規則は code-mapping spec が優先。 |
 | [`clinosim/modules/output/SPEC.md`](../../clinosim/modules/output/SPEC.md) | 臨床文書・narrative を触るとき。two-pass CIF(structural + narrative、AD-65)。 |
 | [`SCENARIO_FLAGS.ja.md`](../../SCENARIO_FLAGS.ja.md) | 検査値や scenario / medication flag(`causes_X`、`on_warfarin`)を触るとき。 |
-| [`docs/architecture/adr-history.md`](../architecture/adr-history.md) | 設計判断の背景が必要なとき(ADR AD-1〜AD-71)。 |
+| [`docs/architecture/adr-history.ja.md`](../architecture/adr-history.ja.md) | 設計判断の背景が必要なとき(ADR AD-1〜AD-74)。 |
 
 現行でなくなった過去の計画は [`docs/history/`](../history/) にある。
 

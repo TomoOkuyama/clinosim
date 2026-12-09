@@ -192,7 +192,7 @@ clinosim は **ロジックをコードに、定数・変数・パラメータ�
 | code→display | `display(system, code, lang) or <明示的な fallback>`(`clinosim.codes`)、FHIR の coding は `dual_slot_concept` / `system_coding`。`lookup(...)` は旧 API で新規コードでは使わない。display 文字列の hardcode 禁止 |
 | dict/dataclass 双対 read | `get_attr_or_key`(`modules/_shared.py`)。`isinstance(x, dict)` 分岐やローカル `_get` の新設禁止。**cache key・比較・分岐などデータを読む全経路に適用**(dict に `getattr` を使い cohort 全体が同一 cache entry を共有した前例) |
 | dict/dataclass 双対 write | `set_attr_or_key(obj, name, value)` / `get_or_create_container(obj, name, factory)` |
-| ハッシュ抽選とシード | `clinosim.determinism.sha_*` と `clinosim/seeding.py` の名前付き関数。call site で `hashlib.sha256` + `int.from_bytes` を書かない(§3) |
+| ハッシュ抽選とシード | `clinosim.determinism.sha_*`(ストリーム非消費)またはスコープにある生成器。call site で `hashlib.sha256` + `int.from_bytes` を書かない。`clinosim/seeding.py` に残る名前付きシード関数は[決定性仕様](determinism-and-rng-spec.ja.md) §3 に列挙されており、新たに足さない(§3) |
 | 年齢帯 | 年齢帯キーの YAML 表を `clinosim.age_bands` で引く。`if age < 18` 等の境界 hardcode 禁止 |
 | 確率ベクトル | YAML 由来の全 `rng.choice(p=)` に `normalize_probabilities(p, fallback="raise")` |
 | scenario/medication flags | `scenario_flags_from_protocol` + `medication_flags_from_context` を **merge して `**flags` 渡し**。named-arg 追加禁止(1 か所でしか読まれない flag は他の経路で無効になる) |
@@ -276,9 +276,31 @@ clinosim は **ロジックをコードに、定数・変数・パラメータ�
 
 ## 8. Golden / テスト / 検証 gate
 
-- テストスイート: `pytest tests/unit`(`-m unit` ではない — marker の無い unit ファイルがある)/
-  `pytest -m integration` / `-m e2e` / `pytest tests/regression -m regression`(opt-in、全 canonical
+- テストスイートは marker が網羅的でないためパスで選ぶ:
+  `pytest tests/unit` / `pytest tests/integration` / `pytest tests/e2e`
+  (CI は `test_alpha_golden.py` と `test_identity_jp.py` を実行)/
+  `pytest tests/invariants` /
+  `pytest tests/regression -m regression`(opt-in、全 canonical
   profile の narrative golden byte-diff、template + llm-mock)。
+- **ラチェットと gate。** 以下はいずれも現在の状態を固定し、悪化させる変更を失敗させる。
+  機能変更の中で baseline を書き換えて通すことはしない。baseline の合計値を下げるのは
+  maintainer か夜間ジョブだけで、下表のコマンドを使う。ツールは合計値を増やす更新を拒否する。
+
+  | gate | テスト / ジョブ | 下げるコマンド |
+  |---|---|---|
+  | コードとデータの分離(§1) | `tests/unit/repo/test_code_data_separation_3137.py` | `python -m tests.unit.code_data_separation --write` |
+  | モジュール境界(§2.1) | `tests/unit/repo/test_module_boundaries.py` | `python -m tests.unit.module_boundaries --write` |
+  | 型の緩いモデルフィールド(`Any`、素の `dict` / `list`、`object`) | `tests/unit/repo/test_loose_fields.py` | `python -m tests.unit.loose_fields --write` |
+  | テスト配置(`tests/unit/test_*.py` の平置きを新設しない。患者はローカルの `_patient()` ではなく `patient_factory` fixture で作る) | `tests/unit/docs/test_test_layout_guard.py` | `python -m tests.unit.layout_ratchet --write` |
+  | シナリオ corpus と US・JP cohort 上の record invariants | `pytest tests/invariants`、CI ジョブ `Record invariants`(必須) | `python -m tests.invariants --write`(新しい rule を現在の件数で受け入れるときは `--enter <rule>`) |
+  | リファクタリングが出力を変えない証明 | `scripts/refactor-diff.sh <base> <head>`、`refactoring` ラベルの PR で走る CI ジョブ `Refactoring diff` | ラチェットではない: 出力が同一であること |
+
+- **CIF schema version。** `CIF_SCHEMA_VERSION`(`clinosim/types/output.py`、`cif/metadata.json` に書き出す)は、
+  CIF がどの形のレコードを持つかを読み手に伝える。`CIFMetadata` または `CIFPatientRecord` に最上位フィールドを
+  追加するときは、記録済みのフィールド集合に 1 行足し、version は上げない。削除・改名のときは version を上げて
+  新しい項目を足す(`tests/unit/output/test_cif_schema_shape_4596.py` は判断するまで失敗する)。どちらかを
+  `CHANGELOG.md` に書く。`cif/metadata.json` を読むコードは、このフィールドが無いデータセットと、未知のキーが
+  あるデータセットでも動き続けなければならない。
 - **AD-66 Rule 1**: profile YAML か生成ロジックを変えたら `regenerate-goldens` +
   **YAML と golden を同一 commit**。golden は 1 document 1 ファイル
   (`tests/fixtures/patient_profiles/<profile>/<variant>/<document_id>.json`、
