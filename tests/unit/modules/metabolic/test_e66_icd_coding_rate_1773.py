@@ -4,8 +4,8 @@ persons who would be ICD-coded in real-world US EHR practice.
 Pre-fix every BMI-eligible adult (BMI ≥ 25) was ICD-coded, driving
 E66 prevalence to 77 % of adults (CDC NHANES 2017-2020 benchmark:
 42 % BMI-phenotype, with ~30-50 % ICD-coded in US EHRs). Fix: add a
-per-person SHA Bernoulli gate before appending the derived E66 code
-(RNG-neutral — no master-stream draw).
+per-person Bernoulli gate before appending the derived E66 code
+(drawn from the enricher's per-person generator).
 
 Target coding rates (module constants, documented inline):
 - Overweight (E66.3): 20 %
@@ -22,6 +22,7 @@ from types import SimpleNamespace
 
 import pytest
 
+from clinosim import determinism
 from clinosim.modules.metabolic.engine import (
     _E66_ICD_CODING_RATE_OBESITY,
     _E66_ICD_CODING_RATE_OVERWEIGHT,
@@ -63,26 +64,18 @@ def test_rate_constants_match_issue_1773_targets() -> None:
 # ----------------------------------------------------------------------------
 
 
-def test_is_e66_icd_coded_deterministic() -> None:
-    """SHA Bernoulli must return the same answer for the same
-    (person_id, code) pair across calls — bit-reproducibility is the
-    whole point of the salt-based pattern."""
-    pid = "POP-stub-deterministic"
-    first = _is_e66_icd_coded(pid, "E66.9")
-    second = _is_e66_icd_coded(pid, "E66.9")
+def test_is_e66_icd_coded_same_rng_same_answer() -> None:
+    """The same generator state gives the same answer for the same code."""
+    first = _is_e66_icd_coded(determinism.default_rng(7), "E66.9")
+    second = _is_e66_icd_coded(determinism.default_rng(7), "E66.9")
     assert first == second
 
 
-def test_is_e66_icd_coded_per_person_differs() -> None:
-    """Different person_ids with the same code must get independent
-    draws — the salt+pid composes into the coin."""
-    pid_a = "POP-cohort-A"
-    pid_b = "POP-cohort-B"
-    # Not a formal uniform check — just a sanity probe that the API
-    # is parameterised correctly (two distinct ids give two draws).
-    draws = {_is_e66_icd_coded(f"POP-{i}", "E66.9") for i in range(100)}
-    assert draws == {True, False}, "100 pids should produce both outcomes"
-    _ = pid_a, pid_b
+def test_is_e66_icd_coded_successive_draws_differ() -> None:
+    """Successive draws from one generator are independent coins."""
+    rng = determinism.default_rng(7)
+    draws = {_is_e66_icd_coded(rng, "E66.9") for _ in range(100)}
+    assert draws == {True, False}, "100 draws should produce both outcomes"
 
 
 # ----------------------------------------------------------------------------

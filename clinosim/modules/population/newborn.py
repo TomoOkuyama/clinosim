@@ -42,6 +42,8 @@ from clinosim.modules.population.person_init import initialize_newborn_biology
 from clinosim.types.population import PersonRecord
 
 if TYPE_CHECKING:
+    import numpy as np
+
     from clinosim.modules.population.engine import PopulationRegistry
     from clinosim.types.patient import PatientProfile
 
@@ -127,6 +129,8 @@ def register_newborn(
     mother: PersonRecord,
     newborn: PatientProfile,
     config: Any = None,
+    *,
+    rng: np.random.Generator,
 ) -> PersonRecord:
     """Promote ``newborn`` (a freshly-built delivery-side
     ``PatientProfile``) to a ``PersonRecord`` and insert into
@@ -170,38 +174,6 @@ def register_newborn(
     # behaviour from Phase C.1.
     father = find_household_father(mother, registry)
 
-    # If the father is identified AND a config was supplied, re-derive
-    # ABO + Rh using both parents' phenotypes so the newborn
-    # PatientProfile and the long-lived PersonRecord match a
-    # biologically-correct two-parent cross. The perinatal builder
-    # only has the mother available at construction time and samples
-    # with the locale allele frequency as the father-side fallback;
-    # we overwrite in place so the downstream FHIR Patient resource
-    # (built from this PatientProfile) carries the two-parent result.
-    # Deterministic SHA-based inheritance remains byte-identical for
-    # the same (mother, father, newborn_id, country) tuple.
-    if father is not None and config is not None:
-        from clinosim.modules.population.inheritance import (
-            derive_newborn_blood_type as _derive_abo_two_parent,
-        )
-        from clinosim.modules.population.inheritance import (
-            derive_newborn_rh_factor as _derive_rh_two_parent,
-        )
-
-        country = getattr(config, "country", "US") or "US"
-        newborn.blood_type = _derive_abo_two_parent(
-            newborn.patient_id,
-            getattr(mother, "blood_type", "A") or "A",
-            country=country,
-            father_blood_type=getattr(father, "blood_type", "A") or "A",
-        )
-        newborn.rh_factor = _derive_rh_two_parent(
-            newborn.patient_id,
-            getattr(mother, "rh_factor", "+") or "+",
-            country=country,
-            father_rh_factor=getattr(father, "rh_factor", "+") or "+",
-        )
-
     # `PatientProfile.date_of_birth` is `date | None`; `PersonRecord`
     # requires `date`. Perinatal always stamps a real delivery date
     # when it builds the newborn profile, but guard the type contract
@@ -235,7 +207,8 @@ def register_newborn(
         # Issue #1581 Phase C.1 — ABO and Rh factor arrive from
         # `_build_newborn_patient` where they were sampled via
         # `inheritance.derive_newborn_blood_type` / `derive_newborn_rh_factor`
-        # (mother phenotype × locale allele frequency). The `else "A"` /
+        # (mother and household-father phenotypes, else the locale allele
+        # frequency for the father side). The `else "A"` /
         # `else "+"` fallbacks remain for test fixtures that bypass the
         # perinatal builder and construct a PatientProfile with the
         # dataclass defaults, which clinosim treated as blank sentinels
@@ -290,14 +263,14 @@ def register_newborn(
     # Issue #1581 Phase C.3 — Mendelian inheritance for single-gene
     # diseases (CF / SCD autosomal recessive in this slice; X-linked
     # follow-up). Walk the catalog and compute each disease's child
-    # phenotype from (mother, father) phenotypes via SHA-seeded Punnett.
+    # phenotype from (mother, father) phenotypes by Punnett sampling from the delivery's generator.
     # Affected newborns get the ICD code appended to chronic_conditions.
     from clinosim.locale.loader import load_single_gene_diseases
     from clinosim.modules.population.single_gene_inheritance import apply_newborn_inheritance
 
     _sgd_catalog = (load_single_gene_diseases() or {}).get("single_gene_diseases") or {}
     if _sgd_catalog:
-        _sgd_affected = apply_newborn_inheritance(record, mother, father, _sgd_catalog)
+        _sgd_affected = apply_newborn_inheritance(record, mother, father, _sgd_catalog, rng)
         for _affected_code in _sgd_affected:
             if _affected_code not in record.chronic_conditions:
                 record.chronic_conditions.append(_affected_code)
@@ -322,6 +295,6 @@ def register_newborn(
     # the mother's household and reuse the persisted intra-household
     # latent. ``initialize_newborn_biology`` is a no-op when ``config``
     # is None (test fixtures), preserving the original Phase 1 behaviour.
-    initialize_newborn_biology(record, config, registry)
+    initialize_newborn_biology(record, config, registry, rng=rng)
 
     return record

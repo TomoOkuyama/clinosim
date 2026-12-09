@@ -136,7 +136,7 @@ vitamin_k:
 - `clinosim.codes` — `code_exists`, `display`, `loinc_for`, `snomed_for`, `procedure_anesthesia`, `ucum_quantity` と LOINC / SNOMED の map。
 - `clinosim.locale` — `t`, `language_slot`, `localized_field`, `narrative_label` (言語別の出力文)。
 - `clinosim.countries` — `lang_for` (`enricher.py` の関数内の遅延 import)。
-- `clinosim.datafiles` — `load_data_yaml`、`clinosim.seeding` — `text_seed`、`clinosim.determinism`。
+- `clinosim.datafiles` — `load_data_yaml`、`clinosim.seeding` — `ENRICHER_SEED_OFFSETS`・`derive_sub_seed`、`clinosim.determinism`。
 - `clinosim.types` — `Order`, `OrderStatus`, `OrderType`, `MedicationAdministration`, `VitalSignRecord`, `ProcedureRecord`, `ChronicCondition`。
 - `clinosim.modules.order` — `parse_dose_string`, `stable_nurse` (`enricher.py` の関数内の遅延 import。新生児の薬剤オーダーが用量パーサと MAR の看護師選択を再利用する)。
 - `clinosim.modules.output` — `dual_slot_concept`, `encounter_ref`, `patient_ref`, `wrap_as_identifier` (`fhir_emit.py` の関数内の遅延 import。bundle builder の FHIR 生成ヘルパ)。
@@ -158,15 +158,17 @@ clinosim/modules/newborn/
 
 ## 決定論
 
-master stream の RNG は消費しない。ビタミン K、眼軟膏予防投与、
-勤務帯バイタルは、出生 encounter の入院日時、新生児の
-`baseline_vitals`、yaml schedule の決定論的関数である。Apgar
-スコア、聴覚 / 代謝スクリーニングの結果、ビリルビン値、CCHD の SpO2
-値は、固定ラベルと新生児の patient id の SHA-256 から seed した
-ローカルの `np.random.default_rng` を用いる (例:
-`newborn-apgar|<pid>|…`、`newborn-hearing-screen|<pid>`)。そのため
-患者単位で再現可能で、caller の RNG から独立している。
-`ENRICHER_SEED_OFFSETS` のエントリは使わない。投与看護師は order id の
+ビタミン K と眼軟膏予防投与は、出生 encounter の入院日時と yaml
+schedule の決定論的関数である。サンプルする値 (勤務帯バイタル、Apgar
+スコア、聴覚 / 代謝スクリーニングの結果、代謝の結果時刻、ビリルビン値、
+CCHD の SpO2 値) は、出生記録ごとの 1 本の生成器から引く。生成器は
+`enrich_newborn` が `derive_sub_seed(master_seed,
+ENRICHER_SEED_OFFSETS["newborn"], <出生 encounter id>)` で作り、各 builder に
+`rng` として渡す。同じオプションなら同じ新生児になり、ラベルをキーにした
+ハッシュ seed は残っていない。代謝スクリーニングは 1 回だけ
+(`draw_metabolic_screen`: 判定・結果日・報告時刻) 引き、同じ
+`MetabolicScreenDraw` を heel-stick の Procedure とワークフロー payload の
+両方に渡す (どちらも結果時刻を読む)。投与看護師は order id の
 安定関数 (`stable_nurse`) なので、これも RNG を引かない。ビタミン K の
 coverage-miss / 拒否の経路はまだ無い。
 

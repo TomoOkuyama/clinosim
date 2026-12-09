@@ -22,11 +22,15 @@ def test_ebl_is_recorded_within_the_configured_band(pid: str, mode: str, country
     assert rec.extensions["delivery"]["mode"] == mode
 
 
-def test_ebl_is_deterministic_and_varies_between_mothers() -> None:
+def test_ebl_is_the_same_for_the_same_generator_and_varies_along_one_generator() -> None:
+    from clinosim import determinism
+    from clinosim.simulator.perinatal import _estimated_blood_loss_ml
+
     assert _deliver(_VAGINAL, []).procedures[0].estimated_blood_loss_ml == (
         _deliver(_VAGINAL, []).procedures[0].estimated_blood_loss_ml
     )
-    values = {_deliver(f"POP-{i:06d}", []).procedures[0].estimated_blood_loss_ml for i in range(1, 40)}
+    rng = determinism.default_rng(3)
+    values = {_estimated_blood_loss_ml(rng, False) for _ in range(40)}
     assert len(values) > 10
 
 

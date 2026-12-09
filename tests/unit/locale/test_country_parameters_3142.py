@@ -13,6 +13,7 @@ import numpy as np
 import pytest
 from pydantic import ValidationError
 
+from clinosim import determinism
 from clinosim.countries.jp.identity_provider import JPIdentityProvider
 from clinosim.locale.loader import load_care_practice, load_population_genetics
 from clinosim.locale.loaders.country_parameters import CarePractice
@@ -89,7 +90,9 @@ def test_rh_factor_reads_the_country_fraction() -> None:
     us_neg = sum(_derive_rh_factor(i, "US") == "-" for i in ids)
     jp_neg = sum(_derive_rh_factor(i, "JP") == "-" for i in ids)
     assert 200 < us_neg < 400 and jp_neg < 30
-    assert derive_newborn_rh_factor("B1", "+", "japan") == derive_newborn_rh_factor("B1", "+", "JP")
+    assert derive_newborn_rh_factor(determinism.default_rng(1), "+", "japan") == derive_newborn_rh_factor(
+        determinism.default_rng(1), "+", "JP"
+    )
 
 
 @pytest.mark.parametrize("unknown", ["FR", ""])

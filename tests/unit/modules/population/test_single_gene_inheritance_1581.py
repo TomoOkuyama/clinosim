@@ -11,6 +11,7 @@ from collections import Counter
 
 import numpy as np
 
+from clinosim import determinism
 from clinosim.modules.population.single_gene_inheritance import (
     _recessive_allele_freq,
     derive_initial_carrier_status,
@@ -92,9 +93,10 @@ def test_initial_sampling_respects_race_table() -> None:
 def test_inherit_two_carrier_parents_produces_mix() -> None:
     """Two carrier parents → 1/4 normal, 1/2 carrier, 1/4 affected
     across a cohort. Monte-Carlo band loose."""
+    rng = determinism.default_rng(1)
     counts: Counter[str] = Counter()
     for i in range(1000):
-        child = inherit_single_gene_autosomal_recessive(f"PT-INH-C-{i:04d}", "E84", "carrier", "carrier")
+        child = inherit_single_gene_autosomal_recessive(rng, "carrier", "carrier")
         counts[child] += 1
     total = sum(counts.values())
     # Expected: 25% normal, 50% carrier, 25% affected. Allow ±5%.
@@ -105,33 +107,36 @@ def test_inherit_two_carrier_parents_produces_mix() -> None:
 
 def test_inherit_two_normal_parents_always_normal() -> None:
     """Two normal (00) parents cannot produce a disease allele."""
+    rng = determinism.default_rng(1)
     for i in range(200):
-        child = inherit_single_gene_autosomal_recessive(f"PT-INH-N-{i:04d}", "E84", "normal", "normal")
+        child = inherit_single_gene_autosomal_recessive(rng, "normal", "normal")
         assert child == "normal"
 
 
 def test_inherit_two_affected_parents_always_affected() -> None:
     """Two affected (11) parents can only produce a homozygous child."""
+    rng = determinism.default_rng(1)
     for i in range(200):
-        child = inherit_single_gene_autosomal_recessive(f"PT-INH-A-{i:04d}", "E84", "affected", "affected")
+        child = inherit_single_gene_autosomal_recessive(rng, "affected", "affected")
         assert child == "affected"
 
 
 def test_inherit_carrier_and_normal_produces_normal_or_carrier() -> None:
     """1 carrier + 1 normal → 50% normal, 50% carrier (no affected)."""
+    rng = determinism.default_rng(1)
     counts: Counter[str] = Counter()
     for i in range(500):
-        child = inherit_single_gene_autosomal_recessive(f"PT-INH-CN-{i:04d}", "E84", "carrier", "normal")
+        child = inherit_single_gene_autosomal_recessive(rng, "carrier", "normal")
         counts[child] += 1
     assert counts.get("affected", 0) == 0
     assert 0.40 < counts["carrier"] / 500 < 0.60
     assert 0.40 < counts["normal"] / 500 < 0.60
 
 
-def test_inherit_deterministic_per_tuple() -> None:
-    """Same (newborn_id, disease, mother, father) → same child phenotype."""
-    first = inherit_single_gene_autosomal_recessive("PT-DET-1", "E84", "carrier", "carrier")
-    second = inherit_single_gene_autosomal_recessive("PT-DET-1", "E84", "carrier", "carrier")
+def test_inherit_same_rng_same_phenotype() -> None:
+    """The same generator state and the same (mother, father) → the same child phenotype."""
+    first = inherit_single_gene_autosomal_recessive(determinism.default_rng(5), "carrier", "carrier")
+    second = inherit_single_gene_autosomal_recessive(determinism.default_rng(5), "carrier", "carrier")
     assert first == second
 
 
@@ -182,15 +187,16 @@ def test_x_linked_initial_female_mostly_carrier_or_normal() -> None:
 def test_x_linked_inherit_carrier_mother_normal_father_son_affected_rate() -> None:
     """Mother carrier (Xx), father normal (XY). Sons: 50 % affected,
     50 % normal. Daughters: 50 % carrier, 50 % normal (no affected)."""
+    rng = determinism.default_rng(1)
     sons_affected = 0
     daughters_affected = 0
     trials = 1000
     for i in range(trials):
         from clinosim.modules.population.single_gene_inheritance import inherit_x_linked_recessive
 
-        if inherit_x_linked_recessive(f"PT-SON-{i:04d}", "D55.0", "M", "carrier", "normal") == "affected":
+        if inherit_x_linked_recessive(rng, "M", "carrier", "normal") == "affected":
             sons_affected += 1
-        if inherit_x_linked_recessive(f"PT-DAU-{i:04d}", "D55.0", "F", "carrier", "normal") == "affected":
+        if inherit_x_linked_recessive(rng, "F", "carrier", "normal") == "affected":
             daughters_affected += 1
     son_rate = sons_affected / trials
     assert 0.44 < son_rate < 0.56, f"son affected rate {son_rate:.3f} outside 50% band"
@@ -200,11 +206,12 @@ def test_x_linked_inherit_carrier_mother_normal_father_son_affected_rate() -> No
 def test_x_linked_affected_father_normal_mother_all_daughters_carriers() -> None:
     """Affected father (xY), normal mother (XX). Daughters all
     carriers (inherit father's x + mother's X). Sons all normal."""
+    rng = determinism.default_rng(1)
     from clinosim.modules.population.single_gene_inheritance import inherit_x_linked_recessive
 
     for i in range(200):
-        assert inherit_x_linked_recessive(f"PT-DAU-F-{i:04d}", "D55.0", "F", "normal", "affected") == "carrier"
-        assert inherit_x_linked_recessive(f"PT-SON-F-{i:04d}", "D55.0", "M", "normal", "affected") == "normal"
+        assert inherit_x_linked_recessive(rng, "F", "normal", "affected") == "carrier"
+        assert inherit_x_linked_recessive(rng, "M", "normal", "affected") == "normal"
 
 
 def test_hemophilia_a_catalog_entry_loads() -> None:
@@ -295,11 +302,12 @@ def test_inherit_autosomal_dominant_affected_parent_half_affected_children() -> 
     """One affected (Dd) parent × normal (dd) parent: children are
     50% affected (received D) / 50% normal (received d). No carrier
     state."""
+    rng = determinism.default_rng(1)
     from clinosim.modules.population.single_gene_inheritance import inherit_autosomal_dominant
 
     counts: Counter[str] = Counter()
     for i in range(2000):
-        counts[inherit_autosomal_dominant(f"PT-AD-INH-{i:04d}", "G10", "affected", "normal")] += 1
+        counts[inherit_autosomal_dominant(rng, "affected", "normal")] += 1
     affected = counts["affected"] / 2000
     assert 0.44 < affected < 0.56, f"affected offspring rate {affected:.3f} outside 50% band"
     assert counts.get("carrier", 0) == 0
@@ -309,20 +317,22 @@ def test_inherit_autosomal_dominant_two_normal_parents_never_affected() -> None:
     """dd × dd parents cannot produce an affected child under
     Mendelian inheritance (de novo mutations are not modeled at this
     layer)."""
+    rng = determinism.default_rng(1)
     from clinosim.modules.population.single_gene_inheritance import inherit_autosomal_dominant
 
     for i in range(500):
-        assert inherit_autosomal_dominant(f"PT-AD-NN-{i:04d}", "G10", "normal", "normal") == "normal"
+        assert inherit_autosomal_dominant(rng, "normal", "normal") == "normal"
 
 
 def test_inherit_autosomal_dominant_two_affected_parents_mostly_affected() -> None:
     """Both parents Dd: child receives D with 50% from each →
     P(affected) = 1 - 0.5*0.5 = 0.75."""
+    rng = determinism.default_rng(1)
     from clinosim.modules.population.single_gene_inheritance import inherit_autosomal_dominant
 
     counts: Counter[str] = Counter()
     for i in range(2000):
-        counts[inherit_autosomal_dominant(f"PT-AD-AA-{i:04d}", "G10", "affected", "affected")] += 1
+        counts[inherit_autosomal_dominant(rng, "affected", "affected")] += 1
     affected = counts["affected"] / 2000
     # Expected 75%; ±5% band.
     assert 0.70 < affected < 0.80, f"both-affected offspring rate {affected:.3f} outside 75% band"

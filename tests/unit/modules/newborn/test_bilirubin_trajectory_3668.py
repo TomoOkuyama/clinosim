@@ -9,6 +9,7 @@ import statistics
 
 import pytest
 
+from clinosim import determinism
 from clinosim.modules.newborn import build_bilirubin_observations
 from clinosim.modules.newborn.engine import load_newborn_config
 from tests.unit.modules.newborn.test_bilirubin_cchd_ophthalmic import _newborn_record
@@ -18,7 +19,9 @@ _N = 600
 
 
 def _series(i: int) -> list[float]:
-    return [e["value_mg_dl"] for e in build_bilirubin_observations(_newborn_record(f"POP-{i:06d}-BABY"))]
+    """The readings of baby ``i``, drawn from a generator seeded by ``i``."""
+    rng = determinism.default_rng(i)
+    return [e["value_mg_dl"] for e in build_bilirubin_observations(_newborn_record(f"POP-{i:06d}-BABY"), rng)]
 
 
 def test_readings_do_not_fall_between_days() -> None:
@@ -44,9 +47,9 @@ def test_day_marginals_match_the_configuration() -> None:
         assert statistics.pstdev(by_day[idx]) == pytest.approx(cfg["std_by_day"][day], abs=0.4)
 
 
-def test_series_is_deterministic_and_independent_of_the_stay_length() -> None:
+def test_same_rng_same_series_and_independent_of_the_stay_length() -> None:
     assert _series(7) == _series(7)
-    short = build_bilirubin_observations(_newborn_record("POP-000007-BABY", los_days=2))
+    short = build_bilirubin_observations(_newborn_record("POP-000007-BABY", los_days=2), determinism.default_rng(7))
     assert [e["value_mg_dl"] for e in short] == _series(7)[: len(short)]
 
 

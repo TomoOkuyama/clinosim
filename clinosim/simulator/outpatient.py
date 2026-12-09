@@ -570,9 +570,9 @@ def _result_followup_labs(
             continue
         order_id = f"ORD-{encounter.encounter_id}-{order_suffix}"
         # Issue #3751: the postpartum depression screen is an instrument score
-        # drawn from its own sub-seed, not a measured value with lab noise; a
+        # drawn from the visit's generator, not a measured value with lab noise; a
         # country without a configured screen records none.
-        epds_score = sample_epds_score(encounter.encounter_id, country) if canon == EPDS_LAB_NAME else None
+        epds_score = sample_epds_score(country, rng) if canon == EPDS_LAB_NAME else None
         if canon == EPDS_LAB_NAME and epds_score is None:
             continue
         order = Order(

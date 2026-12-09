@@ -4,7 +4,7 @@
 
 日本の労働安全衛生法に基づく **事業者健診** (annual employer-provided
 health checkup) を JP コホートに追加する opt-in POST_RECORDS enricher。
-40 歳以上成人から SHA-256 hash by `patient_id` で決定論的に 30 %
+40 歳以上成人から患者ごとの enricher 生成器で 30 %
 サブセットを選定し、選定患者ごとに 1 件 (simulation snapshot の
 90 日前) の `CHECKUP` encounter、法定健診項目 5 種 (BMI、収縮期 BP、拡張期 BP、
 HbA1c、LDL コレステロール)、および `HEALTH_CHECKUP_REPORT` の
@@ -20,7 +20,7 @@ HbA1c、LDL コレステロール)、および `HEALTH_CHECKUP_REPORT` の
 
 ## Scope
 
-- **In scope**: 患者サブセット選定 (年齢 gate + 決定論 hash + 健診日
+- **In scope**: 患者サブセット選定 (年齢 gate + 患者ごとの生成器 + 健診日
   生存 gate)、
   snapshot 基点の健診日決定 (snapshot のちょうど 90 日前、snapshot
   未設定時は 2026-12-31 基準。simulation 期間に関わらず患者あたり
@@ -66,10 +66,12 @@ tier 閾値 (`CHECKUP_TYPE_SPECIFIC_AGE_MIN = 65`,
 
 ## 決定論
 
-- **患者選定は SHA-256、RNG を使わない**。`_patient_selected` は
-  `patient_id` を hash し先頭 8 bytes を fraction に変換、
-  `HEALTH_CHECKUP_SUBSET_RATE` 未満の患者を採用する。無関係な
-  モジュールが変わっても同一患者は常に採用 / スキップされる。
+- **患者ごとに 1 本の生成器**、`derive_sub_seed(master_seed,
+  ENRICHER_SEED_OFFSETS["health_checkup"], patient_id)`。
+  `_patient_selected` はそこから一様乱数を 1 つ引き、
+  `HEALTH_CHECKUP_SUBSET_RATE` 未満の患者を採用する。健診の測定値と
+  担当医 (`checkup_attending`) も同じ生成器から引く。同じオプションなら
+  同じ患者・同じ値になる。患者を確実に採用したいテストは rate を 1.0 にする。
 - サブ seed オフセット `0x4843` (`"HC"`) は
   [`clinosim/seeding.py`](../../seeding.py) の
   `ENRICHER_SEED_OFFSETS["health_checkup"]` に登録済み。5 項目の
@@ -107,7 +109,6 @@ tier 閾値 (`CHECKUP_TYPE_SPECIFIC_AGE_MIN = 65`,
   患者はその服薬リストを持つので、報告書の問診もそれに答える。
   `clinosim.codes.valuesets` — `concept_group`。
 - `clinosim.locale` — `i18n.t`, `loader.load_reference_ranges`。
-- `hashlib.sha256` — 患者選定。
 - `numpy` — 測定ノイズ用 `np.random.Generator`。
 - `clinosim.modules.patient` — `medications_on`（関数内の遅延 import）。
 - `clinosim.modules.population` — `encounter_anthropometrics`（関数内の遅延 import）。
@@ -134,7 +135,7 @@ tier 閾値 (`CHECKUP_TYPE_SPECIFIC_AGE_MIN = 65`,
 - 担当医 (Issue #3153): 健診 encounter の `attending_physician_id` と報告書の
   author は、`reference_data/checkup_staffing.yaml` の `attending_departments`
   (内科、次に総合診療科) のうち医師がいる最初の科の医師を encounter id で
-  安定に選ぶ (`checkup_attending`、RNG 不使用)。`health_checkup` 科そのものは
+  患者の生成器から引く (`checkup_attending`)。`health_checkup` 科そのものは
   病院 config にあり、自前の医師は持たない (`departments_without_physicians`)。
 
 ## ディレクトリ構造

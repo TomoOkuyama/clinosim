@@ -30,16 +30,18 @@ pytestmark = pytest.mark.unit
 _CFG = load_perinatal_config()["postpartum_depression_screen"]
 
 
-def test_score_is_deterministic_and_within_the_scale() -> None:
-    first = [sample_epds_score(f"ENC-{i}", "US") for i in range(300)]
-    assert first == [sample_epds_score(f"ENC-{i}", "US") for i in range(300)]
+def test_same_rng_same_scores_and_within_the_scale() -> None:
+    first = [sample_epds_score("US", rng) for rng in [determinism.default_rng(3)] for _ in range(300)]
+    again = [sample_epds_score("US", rng) for rng in [determinism.default_rng(3)] for _ in range(300)]
+    assert first == again
     assert all(isinstance(s, int) and 0 <= s <= _CFG["max_score"] for s in first if s is not None)
 
 
 @pytest.mark.parametrize("country", ["US", "JP"])
 def test_positive_rate_matches_the_configured_source_rate(country: str) -> None:
     n = 30000
-    scores = [sample_epds_score(f"ENC-R-{i}", country) for i in range(n)]
+    rng = determinism.default_rng(11)
+    scores = [sample_epds_score(country, rng) for _ in range(n)]
     cutoff = epds_screening_cutoff(country)
     assert cutoff == _CFG[country.lower()]["cutoff"]
     rate = sum(1 for s in scores if s is not None and s >= cutoff) / n
@@ -52,7 +54,7 @@ def test_cutoffs_are_the_sourced_country_values() -> None:
 
 
 def test_a_country_without_a_screen_records_none() -> None:
-    assert sample_epds_score("ENC-X", "ZZ") is None
+    assert sample_epds_score("ZZ", determinism.default_rng(0)) is None
     assert epds_screening_cutoff("ZZ") is None
 
 

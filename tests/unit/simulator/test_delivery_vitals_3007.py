@@ -17,31 +17,33 @@ from clinosim.locale.loader import load_perinatal_config
 from clinosim.modules.staff.engine import StaffRoster
 from clinosim.simulator.perinatal import simulate_delivery_encounter
 from clinosim.types.patient import PatientProfile
+from tests.factories.delivery import force_delivery_mode
 
 pytestmark = pytest.mark.unit
 
 _ADMIT = datetime(2025, 7, 15, 10, 0)
 
 
-def _mother_record(patient_id: str, country: str):
+def _mother_record(patient_id: str, country: str, mode: str | None = None):
     patient = PatientProfile(patient_id=patient_id, sex="F", age=30)
-    records = simulate_delivery_encounter(
-        patient=patient,
-        visit_date=_ADMIT,
-        roster=StaffRoster(),
-        rng=np.random.default_rng(1),
-        country=country,
-        hospital_ops={},
-    )
+    with pytest.MonkeyPatch.context() as mp:
+        if mode is not None:
+            force_delivery_mode(mp, mode)
+        records = simulate_delivery_encounter(
+            patient=patient,
+            visit_date=_ADMIT,
+            roster=StaffRoster(),
+            rng=np.random.default_rng(1),
+            country=country,
+            hospital_ops={},
+        )
     return records[0]
 
 
 def _cesarean_mother(country: str):
-    for i in range(400):
-        rec = _mother_record(f"POP-{i:06d}", country)
-        if rec.clinical_diagnosis.admission_diagnosis_code == "O82":
-            return rec
-    pytest.fail("no cesarean delivery in 400 mothers")
+    rec = _mother_record("POP-000001", country, mode="cesarean")
+    assert rec.clinical_diagnosis.admission_diagnosis_code == "O82"
+    return rec
 
 
 def _vaginal_mother(country: str):

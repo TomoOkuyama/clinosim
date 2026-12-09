@@ -1,6 +1,6 @@
 # `clinosim.modules.metabolic` — BMI 由来・代謝関連慢性疾患
 
-`PersonRecord.bmi` から E66 肥満 ICD コードを導出する POST_POPULATION enricher (軸 1、per-person SHA の coding-rate コインで gate、Issue #1773) + BMI + HTN + 脂質異常症 + DM の 4 要素 AND から **E88.81 代謝症候群** を導出する POST_POPULATION enricher (軸 2) + BMI + DM で重み付けた SHA Bernoulli で **K76.0 NAFLD** を割り当てる POST_POPULATION enricher (軸 3、F10 アルコール使用障害患者は除外、Issue #1756) + BMI × 性別 × 年齢で重み付けた SHA Bernoulli (中等症以上の OSA に較正) で **G47.30 OSA** を割り当てる POST_POPULATION enricher (軸 4、18 歳以上の成人のみ、Issue #1779) + E66.9 / E66.01 患者向けに Semaglutide / Tirzepatide / Liraglutide を `chronic_medications.yaml` 経由で皮下 (SC) 投与する **GLP-1 作動薬薬物療法** (軸 5) を提供する代謝クラスタ関連の慢性疾患エンリッチモジュール。これで META #1137 クラスタ 2 の全軸 (5 軸) が完了。
+`PersonRecord.bmi` から E66 肥満 ICD コードを導出する POST_POPULATION enricher (軸 1、per-person の coding-rate コインで gate、Issue #1773) + BMI + HTN + 脂質異常症 + DM の 4 要素 AND から **E88.81 代謝症候群** を導出する POST_POPULATION enricher (軸 2) + BMI + DM で重み付けた per-person Bernoulli で **K76.0 NAFLD** を割り当てる POST_POPULATION enricher (軸 3、F10 アルコール使用障害患者は除外、Issue #1756) + BMI × 性別 × 年齢で重み付けた per-person Bernoulli (中等症以上の OSA に較正) で **G47.30 OSA** を割り当てる POST_POPULATION enricher (軸 4、18 歳以上の成人のみ、Issue #1779) + E66.9 / E66.01 患者向けに Semaglutide / Tirzepatide / Liraglutide を `chronic_medications.yaml` 経由で皮下 (SC) 投与する **GLP-1 作動薬薬物療法** (軸 5) を提供する代謝クラスタ関連の慢性疾患エンリッチモジュール。これで META #1137 クラスタ 2 の全軸 (5 軸) が完了。
 
 ## 目的
 
@@ -19,8 +19,8 @@
 from clinosim.modules.metabolic import (
     e66_bmi_enricher,            # POST_POPULATION order=15; BMI → E66.*
     e88_81_syndrome_enricher,    # POST_POPULATION order=16; 4 要素 AND → E88.81
-    k76_0_nafld_enricher,        # POST_POPULATION order=17; BMI + DM SHA → K76.0
-    g47_30_osa_enricher,         # POST_POPULATION order=18; BMI × 性別 SHA → G47.30
+    k76_0_nafld_enricher,        # POST_POPULATION order=17; BMI + DM → K76.0
+    g47_30_osa_enricher,         # POST_POPULATION order=18; BMI × 性別 → G47.30
 )
 ```
 
@@ -62,17 +62,17 @@ from clinosim.modules.metabolic.ketoacidosis_transition import (
 
 ## 決定論
 
-- **軸 1**: E66 階層は BMI の純粋関数 (`_derive_e66_code`)。BMI 該当者が実際にコードを付与されるかは per-person SHA Bernoulli (`_is_e66_icd_coded`、salt `metabolic.e66.icd_coding.v1`、E66.3 は `_E66_ICD_CODING_RATE_OVERWEIGHT = 0.20`、E66.9 / E66.01 は `_E66_ICD_CODING_RATE_OBESITY = 0.65` — Issue #1773 実 EHR コーディング率)。RNG-neutral — マスターストリーム消費なし。
+- **軸 1**: E66 階層は BMI の純粋関数 (`_derive_e66_code`)。BMI 該当者が実際にコードを付与されるかは per-person Bernoulli (`_is_e66_icd_coded`、軸ごとの人物の生成器から引く、E66.3 は `_E66_ICD_CODING_RATE_OVERWEIGHT = 0.20`、E66.9 / E66.01 は `_E66_ICD_CODING_RATE_OBESITY = 0.65` — Issue #1773 実 EHR コーディング率)。
 - **軸 2**: BMI + chronic-condition set の純粋決定論的関数。RNG 消費ゼロ。E88.81 4 要素 AND を満たさない chronic-condition set を持つコホートについてバイト同一性を保持。
-- **軸 3-4**: `clinosim.determinism.sha_bernoulli` による SHA-256 per-person Bernoulli。各 enricher は `<module salt>|<person_id>` を 64-bit 分位点にハッシュし、BMI (+ DM / 性別) で重み付けた確率と比較。**RNG-neutral — マスターシミュレーションストリームを一切消費しない**ので、閾値を跨がないコホートではバイト同一性保持。別 salt (`metabolic.nafld.v1` vs `metabolic.osa.v1`) により同一患者の NAFLD / OSA 割り当ては完全相関ではなく統計的独立。
+- **軸 3-4**: per-person Bernoulli (`_draw_nafld`、`_draw_osa`)。その人のその軸の生成器から一様乱数を 1 つ引き、BMI (+ DM / 性別) で重み付けた確率と比較する。軸 1・3・4 の生成器は `derive_sub_seed(ctx.master_seed, ENRICHER_SEED_OFFSETS["metabolic"], "<person_id>|<軸>")` (`_person_rng`) で、同じオプションなら同じコードになり、キャッシュ済みの人物が再実行でも同じ付与になり、同一人物の軸どうしも独立 (軸がキーに入る)。
 - **軸 5**: chronic-medications activator パイプラインが提供し、共有 per-patient sub-RNG を使用。この draw は `ENRICHER_SEED_OFFSETS` エントリではなく `clinosim.seeding.chronic_medication_seed(patient_id)` (`patient/activator.py::derive_home_medications` から呼出) で患者ごとに seed され、本モジュールは独自の sub-seed を登録しない。
 
-軸 1-4 で `ENRICHER_SEED_OFFSETS` エントリは不要 (SHA ベースまたは RNG-free)。
+`ENRICHER_SEED_OFFSETS["metabolic"]` (`0x4D45`、`"ME"`) が本モジュールの唯一のエントリ。軸 2 は乱数を引かない。
 
 ## 依存関係
 
 - `clinosim.types.population.PersonRecord` — `.bmi`, `.sex`, `.person_id` を読み `.chronic_conditions` を変更。
-- `clinosim.determinism.sha_bernoulli` — 軸 1 coding コインと軸 3 / 4 draw 用の SHA-256 per-person Bernoulli。
+- `clinosim.seeding` — `ENRICHER_SEED_OFFSETS`・`derive_sub_seed`、`clinosim.determinism.default_rng` — 軸 1 coding コインと軸 3 / 4 draw 用の人物ごとの生成器。
 - `clinosim.codes.valuesets` — `has_icd_prefix` (chronic-condition リストの ICD prefix 照合)、`concept_group`、`iter_chronic_codes`。
 - `clinosim.modules.population` — WHO BMI 階層定数 (`BMI_OVERWEIGHT_THRESHOLD`, `BMI_OBESE_THRESHOLD`, `BMI_MORBID_OBESITY_THRESHOLD`、定義は `population/_population_thresholds.py`)。
 - 下流で軸 5 は `clinosim.modules.patient.activator` が patient activation 時に yaml エントリを読む点に依存。

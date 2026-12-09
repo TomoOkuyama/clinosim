@@ -17,8 +17,7 @@ is interpreted as the X-chromosome mutant-allele frequency ``q``
 (equals P(affected male) directly), not the female-carrier rate.
 
 The initial (cohort-generation) sampling draws from the population
-generator; the newborn inheritance draws are deterministic SHA-based on the
-newborn's id.
+generator; the newborn inheritance draws from the delivery's generator.
 """
 
 from __future__ import annotations
@@ -26,8 +25,6 @@ from __future__ import annotations
 from typing import Any
 
 import numpy as np
-
-from clinosim.determinism import sha_quantile
 
 
 def _carrier_freq_for_race(disease_cfg: dict, race: str) -> float:
@@ -151,24 +148,21 @@ def _sample_parent_donated_allele(parent_phenotype: str, quantile: float) -> int
 
 
 def inherit_single_gene_autosomal_recessive(
-    newborn_patient_id: str,
-    disease_code: str,
+    rng: np.random.Generator,
     mother_phenotype: str,
     father_phenotype: str,
 ) -> str:
     """Compute the newborn's phenotype for one single-gene autosomal-
-    recessive disease given both parent phenotypes. Deterministic
-    SHA-based Punnett sampling: for each parent, derive one donated
-    allele from their phenotype (``"carrier"`` splits 50/50).
+    recessive disease given both parent phenotypes. Punnett sampling from
+    ``rng`` (two uniforms): for each parent, one donated allele from their
+    phenotype (``"carrier"`` splits 50/50).
 
     Returns one of ``"normal"`` / ``"carrier"`` / ``"affected"``.
     When a parent phenotype is empty / unknown (test fixtures or
     pre-#1581 cohorts), it is treated as ``"normal"`` so the child
     phenotype collapses to the other parent's donation.
     """
-    salt = f"{newborn_patient_id}|single_gene_inherit|{disease_code}|v1"
-    q_mother = sha_quantile(salt, byte_offset=0, byte_count=4)
-    q_father = sha_quantile(salt, byte_offset=4, byte_count=4)
+    q_mother, q_father = (float(q) for q in rng.random(2))
 
     mother_allele = _sample_parent_donated_allele(mother_phenotype or "normal", q_mother)
     father_allele = _sample_parent_donated_allele(father_phenotype or "normal", q_father)
@@ -181,8 +175,7 @@ def inherit_single_gene_autosomal_recessive(
 
 
 def inherit_x_linked_recessive(
-    newborn_patient_id: str,
-    disease_code: str,
+    rng: np.random.Generator,
     child_sex: str,
     mother_phenotype: str,
     father_phenotype: str,
@@ -206,8 +199,7 @@ def inherit_x_linked_recessive(
     over-count carrier females, but X-linked disorders are typically
     scored on sex).
     """
-    salt = f"{newborn_patient_id}|single_gene_inherit_x|{disease_code}|v1"
-    q_mother = sha_quantile(salt, byte_offset=0, byte_count=4)
+    q_mother = float(rng.random())
 
     # Mother-donated X.
     if (mother_phenotype or "normal") == "normal":
@@ -231,8 +223,7 @@ def inherit_x_linked_recessive(
 
 
 def inherit_autosomal_dominant(
-    newborn_patient_id: str,
-    disease_code: str,
+    rng: np.random.Generator,
     mother_phenotype: str,
     father_phenotype: str,
 ) -> str:
@@ -249,15 +240,13 @@ def inherit_autosomal_dominant(
     When a parent phenotype is empty / unknown (test fixtures or
     pre-catalog cohorts), it is treated as ``"normal"``.
     """
-    salt = f"{newborn_patient_id}|single_gene_inherit_ad|{disease_code}|v1"
 
     def _parent_allele(parent_phen: str, quantile: float) -> int:
         if (parent_phen or "normal") == "affected":
             return 1 if quantile < 0.5 else 0
         return 0
 
-    q_mother = sha_quantile(salt, byte_offset=0, byte_count=4)
-    q_father = sha_quantile(salt, byte_offset=4, byte_count=4)
+    q_mother, q_father = (float(q) for q in rng.random(2))
     mother_allele = _parent_allele(mother_phenotype, q_mother)
     father_allele = _parent_allele(father_phenotype, q_father)
     return "affected" if (mother_allele + father_allele) >= 1 else "normal"
@@ -285,6 +274,7 @@ def apply_newborn_inheritance(
     mother: Any,
     father: Any | None,
     catalog: dict[str, Any],
+    rng: np.random.Generator,
 ) -> list[str]:
     """Walk every disease in the catalog and compute the newborn's
     phenotype from the parent phenotypes (Punnett). Writes
@@ -300,7 +290,6 @@ def apply_newborn_inheritance(
     unknown fathers is a potential follow-up.
     """
     affected: list[str] = []
-    newborn_patient_id = getattr(newborn, "person_id", "") or getattr(newborn, "patient_id", "")
     child_sex = getattr(newborn, "sex", "") or ""
     for code, disease_cfg in (catalog or {}).items():
         pattern = str((disease_cfg or {}).get("inheritance_pattern", ""))
@@ -311,23 +300,20 @@ def apply_newborn_inheritance(
 
         if pattern == "autosomal_recessive":
             child_phen = inherit_single_gene_autosomal_recessive(
-                newborn_patient_id,
-                code,
+                rng,
                 mother_phen,
                 father_phen,
             )
         elif pattern == "x_linked_recessive":
             child_phen = inherit_x_linked_recessive(
-                newborn_patient_id,
-                code,
+                rng,
                 child_sex,
                 mother_phen,
                 father_phen,
             )
         elif pattern == "autosomal_dominant":
             child_phen = inherit_autosomal_dominant(
-                newborn_patient_id,
-                code,
+                rng,
                 mother_phen,
                 father_phen,
             )

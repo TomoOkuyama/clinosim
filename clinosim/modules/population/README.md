@@ -247,9 +247,10 @@ engine and will be reverted in a follow-up recalibration PR (B-3 phase 2).
   year's life-event stream (by position in the registry, so adding a
   newborn at the end moves no earlier person's child) and runs the
   community-death draw, the aging passes and the longitudinal step from
-  it in that order. `aging.aging_sub_seed` remains only for the
-  birth-year death draw of a newborn registered mid-run
-  (`person_init`), which has no generator in scope.
+  it in that order. The birth-year death draw and the care-seeking
+  threshold of a newborn registered mid-run (`person_init`) come from
+  the generator of the delivery that registers it (`register_newborn(...,
+  rng=)`), as do its blood type and single-gene inheritance.
 - **Stable id-derived fields**: the Rh factor is computed from
   `sha256(person_id + salt)`; race, ethnicity, single-gene carrier
   status and CKD below 60 are drawn once from the population stream and

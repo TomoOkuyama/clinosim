@@ -8,6 +8,7 @@ from datetime import datetime, timedelta
 
 import pytest
 
+from clinosim import determinism
 from clinosim.modules.newborn import (
     build_hearing_screen_procedure,
     enrich_newborn,
@@ -65,7 +66,7 @@ class _Ctx:
 
 
 def test_hearing_screen_emitted_for_newborn() -> None:
-    proc = build_hearing_screen_procedure(_newborn_record())
+    proc = build_hearing_screen_procedure(_newborn_record(), determinism.default_rng(0))
     assert proc is not None
     assert proc.procedure_type == "hearing_screen_aabr"
     assert proc.procedure_code == "413083006"  # SNOMED AABR screening
@@ -80,9 +81,9 @@ def test_hearing_screen_emitted_for_newborn() -> None:
     assert proc.duration_minutes == 15
 
 
-def test_hearing_screen_deterministic() -> None:
-    a = build_hearing_screen_procedure(_newborn_record("POP-000042-BABY"))
-    b = build_hearing_screen_procedure(_newborn_record("POP-000042-BABY"))
+def test_hearing_screen_same_rng_same_result() -> None:
+    a = build_hearing_screen_procedure(_newborn_record("POP-000042-BABY"), determinism.default_rng(42))
+    b = build_hearing_screen_procedure(_newborn_record("POP-000042-BABY"), determinism.default_rng(42))
     assert a is not None and b is not None
     assert a.outcome_code == b.outcome_code
     assert a.start_datetime == b.start_datetime
@@ -94,15 +95,16 @@ def test_hearing_screen_pass_rate_across_cohort() -> None:
     """
     n = 100
     passes = 0
+    rng = determinism.default_rng(5)
     for i in range(n):
-        proc = build_hearing_screen_procedure(_newborn_record(f"POP-{i:05d}-BABY"))
+        proc = build_hearing_screen_procedure(_newborn_record(f"POP-{i:05d}-BABY"), rng)
         if proc is not None and proc.outcome_code == "385669000":
             passes += 1
     assert passes >= n * 0.90, f"only {passes}/{n} passed; expected ≥ 90"
 
 
 def test_hearing_screen_no_op_on_adult() -> None:
-    assert build_hearing_screen_procedure(_adult_record()) is None
+    assert build_hearing_screen_procedure(_adult_record(), determinism.default_rng(0)) is None
 
 
 def test_hearing_screen_skipped_when_past_discharge() -> None:
@@ -120,7 +122,7 @@ def test_hearing_screen_skipped_when_past_discharge() -> None:
         ],
         condition_event=ConditionEvent(condition_type="newborn_birth"),
     )
-    assert build_hearing_screen_procedure(rec) is None
+    assert build_hearing_screen_procedure(rec, determinism.default_rng(0)) is None
 
 
 def test_enricher_appends_hearing_procedure_to_newborn_only() -> None:

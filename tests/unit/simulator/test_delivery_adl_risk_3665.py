@@ -16,6 +16,7 @@ from clinosim.simulator.enrichers import register_builtin_enrichers
 from clinosim.simulator.perinatal import simulate_delivery_encounter
 from clinosim.types.config import SimulatorConfig
 from clinosim.types.patient import PatientProfile
+from tests.factories.delivery import force_delivery_mode
 from tests.unit.simulator.test_perinatal_complication_coding import _CESAREAN, _VAGINAL
 
 pytestmark = pytest.mark.unit
@@ -23,15 +24,17 @@ pytestmark = pytest.mark.unit
 
 def _mother(pid: str, country: str, *, config: bool = True, age: int = 30):
     register_builtin_enrichers()
-    return simulate_delivery_encounter(
-        patient=PatientProfile(patient_id=pid, sex="F", age=age),
-        visit_date=datetime(2025, 7, 15, 10, 0),
-        roster=StaffRoster(),
-        rng=np.random.default_rng(1),
-        country=country,
-        config=SimulatorConfig(country=country, snapshot_date="2026-01-01", random_seed=7) if config else None,
-        hospital_ops={},
-    )[0]
+    with pytest.MonkeyPatch.context() as mp:
+        force_delivery_mode(mp, "cesarean" if pid == _CESAREAN else "vaginal")
+        return simulate_delivery_encounter(
+            patient=PatientProfile(patient_id=pid, sex="F", age=age),
+            visit_date=datetime(2025, 7, 15, 10, 0),
+            roster=StaffRoster(),
+            rng=np.random.default_rng(1),
+            country=country,
+            config=SimulatorConfig(country=country, snapshot_date="2026-01-01", random_seed=7) if config else None,
+            hospital_ops={},
+        )[0]
 
 
 @pytest.mark.parametrize("country", ["US", "JP"])
@@ -76,12 +79,14 @@ def test_a_chronic_functional_cap_lowers_the_ceiling() -> None:
 
     patient = PatientProfile(patient_id=_VAGINAL, sex="F", age=30)
     patient.chronic_conditions = [ChronicCondition(code="F00", stage="CDR 3")]
-    rec = simulate_delivery_encounter(
-        patient=patient,
-        visit_date=datetime(2025, 7, 15, 10, 0),
-        roster=StaffRoster(),
-        rng=np.random.default_rng(1),
-        country="US",
-        hospital_ops={},
-    )[0]
+    with pytest.MonkeyPatch.context() as mp:
+        force_delivery_mode(mp, "vaginal")
+        rec = simulate_delivery_encounter(
+            patient=patient,
+            visit_date=datetime(2025, 7, 15, 10, 0),
+            roster=StaffRoster(),
+            rng=np.random.default_rng(1),
+            country="US",
+            hospital_ops={},
+        )[0]
     assert max(a.barthel_score for a in rec.adl_assessments) < 100

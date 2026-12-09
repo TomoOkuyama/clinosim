@@ -69,7 +69,9 @@ def _cesarean_orders(country: str, patient_id: str, monkeypatch: pytest.MonkeyPa
     import clinosim.simulator.perinatal as perinatal
     from clinosim.modules.staff.engine import StaffRoster
     from clinosim.types.patient import PatientProfile
+    from tests.factories.delivery import force_delivery_mode
 
+    force_delivery_mode(monkeypatch, "cesarean")
     calls: list[tuple[str, str | None]] = []
 
     def fake_blocked(patient, drug_name, *, encounter_id, timestamp, substituted_with=None):  # type: ignore[no-untyped-def]

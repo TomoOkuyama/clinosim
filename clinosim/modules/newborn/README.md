@@ -73,7 +73,7 @@ the ServiceRequest / Specimen / DiagnosticReport payload. The payload carries
 `collected_datetime` (heel-stick) and `result_datetime` (when the screening
 laboratory reports, Issue #3358): days after collection, drawn from
 `metabolic_screen.result_turnaround` (per country, ACHDNC time-frame goals for the
-US, a Sapporo City figure for JP) with its own sha256 sub-RNG. The FHIR
+US, a Sapporo City figure for JP) from that shared draw. The FHIR
 DiagnosticReport and Observation `issued` read `result_datetime`; a narrative
 written before that time says the result is pending. A result that would be reported after the snapshot (AD-32, Issue #4344) is not written: the payload carries `result_pending` instead of `result_datetime` / `outcome_key` / `outcome_code` (counter `newborn.metabolic_screen.result_pending`), FHIR emits the DiagnosticReport as `registered`, the ServiceRequest as `active` and no result Observation; the heel-stick `Procedure` of the screen states no `outcome` either (it is not known before the result): `outcome_code` stays empty and `outcome_pending` is set, decided by the one helper `_metabolic_screen_result_pending` (Issue #4387). Once resulted, the collection `Procedure.outcome` is SNOMED 385669000 Successful for both verdicts (the specimen was obtained; `procedure_outcome` in `newborn_screening.yaml`); the pass / refer verdict is stated on the result Observation value and the DiagnosticReport `conclusionCode` as the SNOMED result concepts 260385009 Negative (pass) and 10828004 Positive (refer), `result_pass` / `result_refer` (Issue #4424). The hearing (AABR) `Procedure` is the test itself and no result resource is emitted for it, so its `Procedure.outcome` keeps carrying the verdict (`outcome_pass` / `outcome_refer`); a hearing result Observation is not part of this change. Every document reads the screen through the one status helper `document.narrative.context.newborn_metabolic_status` (not collected: nothing is said; collected: submitted, result pending; at or after `result_datetime`: the result).
 
@@ -137,7 +137,7 @@ vitamin_k:
 - `clinosim.codes` — `code_exists`, `display`, `loinc_for`, `snomed_for`, `procedure_anesthesia`, `ucum_quantity` and the LOINC / SNOMED maps.
 - `clinosim.locale` — `t`, `language_slot`, `localized_field`, `narrative_label` (output text per language).
 - `clinosim.countries` — `lang_for` (lazy import in `enricher.py`).
-- `clinosim.datafiles` — `load_data_yaml`; `clinosim.seeding` — `text_seed`; `clinosim.determinism`.
+- `clinosim.datafiles` — `load_data_yaml`; `clinosim.seeding` — `ENRICHER_SEED_OFFSETS`, `derive_sub_seed`; `clinosim.determinism`.
 - `clinosim.types` — `Order`, `OrderStatus`, `OrderType`, `MedicationAdministration`, `VitalSignRecord`, `ProcedureRecord`, `ChronicCondition`.
 - `clinosim.modules.order` — `parse_dose_string`, `stable_nurse` (lazy, in-function import in `enricher.py`; the newborn medication orders reuse the dose parser and the MAR nurse picker).
 - `clinosim.modules.output` — `dual_slot_concept`, `encounter_ref`, `patient_ref`, `wrap_as_identifier` (lazy, in-function import in `fhir_emit.py`; the FHIR emit helpers of the bundle builder).
@@ -159,16 +159,18 @@ clinosim/modules/newborn/
 
 ## Determinism
 
-No master-stream RNG is consumed. Vitamin K, ophthalmic prophylaxis
-and shift vitals are deterministic functions of the birth-encounter
-admission datetime, the newborn's `baseline_vitals` and the yaml
-schedule. Apgar scores, hearing / metabolic screen outcomes,
-bilirubin values and CCHD SpO2 values use a local
-`np.random.default_rng` seeded from a SHA-256 of a fixed label plus
-the newborn's patient id (e.g. `newborn-apgar|<pid>|…`,
-`newborn-hearing-screen|<pid>`), so they are reproducible per patient
-and independent of caller RNG. No `ENRICHER_SEED_OFFSETS` entry is
-used. The giving nurse is a stable function of the order id
+Vitamin K and ophthalmic prophylaxis are deterministic functions of the
+birth-encounter admission datetime and the yaml schedule. Everything
+sampled (shift vitals, Apgar scores, hearing / metabolic screen outcomes,
+the metabolic result time, bilirubin values and CCHD SpO2 values) is
+drawn from one generator per birth record, seeded by
+`derive_sub_seed(master_seed, ENRICHER_SEED_OFFSETS["newborn"], <birth
+encounter id>)` in `enrich_newborn` and passed to every builder as `rng`.
+The same options give the same newborn; no label-keyed hash seeds remain.
+The metabolic screen is drawn once (`draw_metabolic_screen`: verdict,
+turnaround day, reporting hour) and the same `MetabolicScreenDraw` goes to
+the heel-stick Procedure and the workflow payload, which both read the
+result time. The giving nurse is a stable function of the order id
 (`stable_nurse`), so it draws no RNG either. There is no Vitamin K coverage-miss / declined path yet.
 
 ## Testing

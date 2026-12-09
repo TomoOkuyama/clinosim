@@ -1,6 +1,6 @@
 """Parent → child biological inheritance — Issue #1581 Phase C.1.
 
-ABO + Rh deterministic SHA-based sampling. Monte-Carlo checks confirm
+ABO + Rh sampling from the caller's generator. Monte-Carlo checks confirm
 that a mother-phenotype × locale-allele-frequency cross reproduces the
 locale phenotype distribution within a reasonable tolerance for a
 sampled cohort.
@@ -10,6 +10,7 @@ from __future__ import annotations
 
 from collections import Counter
 
+from clinosim import determinism
 from clinosim.modules.population.inheritance import (
     _MOTHER_GENOTYPE_PROBS,
     _phenotype_from_alleles,
@@ -18,19 +19,26 @@ from clinosim.modules.population.inheritance import (
 )
 
 
-def test_derive_newborn_blood_type_is_deterministic() -> None:
-    """Same (newborn_id, mother phenotype, country) → same child phenotype
-    across calls (SHA-based, no RNG consumption)."""
-    assert derive_newborn_blood_type("PT-X-BABY-01", "A", "US") == derive_newborn_blood_type("PT-X-BABY-01", "A", "US")
-    # Different ids produce (usually) different draws, but at least the
-    # function must be purely functional.
-    first_a = derive_newborn_blood_type("PT-X-BABY-01", "A", "US")
-    first_b = derive_newborn_blood_type("PT-X-BABY-01", "A", "US")
-    assert first_a == first_b
+def test_derive_newborn_blood_type_same_rng_same_phenotype() -> None:
+    """The same generator state and the same (mother phenotype, country) give
+    the same child phenotype."""
+    a = derive_newborn_blood_type(determinism.default_rng(9), "A", "US")
+    b = derive_newborn_blood_type(determinism.default_rng(9), "A", "US")
+    assert a == b
 
 
-def test_derive_newborn_rh_is_deterministic() -> None:
-    assert derive_newborn_rh_factor("PT-X-BABY-01", "+", "US") == derive_newborn_rh_factor("PT-X-BABY-01", "+", "US")
+def test_derive_newborn_rh_same_rng_same_phenotype() -> None:
+    assert derive_newborn_rh_factor(determinism.default_rng(9), "+", "US") == derive_newborn_rh_factor(
+        determinism.default_rng(9), "+", "US"
+    )
+
+
+def test_each_derivation_draws_four_uniforms_whether_or_not_a_father_is_given() -> None:
+    with_father = determinism.default_rng(4)
+    without = determinism.default_rng(4)
+    derive_newborn_blood_type(with_father, "A", "US", father_blood_type="B")
+    derive_newborn_blood_type(without, "A", "US")
+    assert with_father.random() == without.random()
 
 
 def test_phenotype_from_alleles_matches_abo_rules() -> None:
@@ -54,9 +62,10 @@ def test_mother_o_crosses_match_locale_allele_freq() -> None:
     locale paternal allele frequency: p(A) ≈ 0.264, p(B) ≈ 0.071,
     p(O) ≈ 0.665 for US. Mother always donates O, so child phenotype
     equals the paternal allele's dominance."""
+    rng = determinism.default_rng(1)
     counts: Counter[str] = Counter()
     for i in range(2000):
-        counts[derive_newborn_blood_type(f"PT-MC-O-{i:04d}", "O", "US")] += 1
+        counts[derive_newborn_blood_type(rng, "O", "US")] += 1
     total = sum(counts.values())
     assert 0.60 < counts["O"] / total < 0.72, counts
     assert 0.22 < counts["A"] / total < 0.31, counts
@@ -66,8 +75,9 @@ def test_mother_o_crosses_match_locale_allele_freq() -> None:
 def test_mother_ab_never_produces_o() -> None:
     """An AB mother always donates A or B — never O — so her children
     can be A, B, or AB, but never O (unless cosmic ray)."""
+    rng = determinism.default_rng(1)
     for i in range(500):
-        child = derive_newborn_blood_type(f"PT-MC-AB-{i:04d}", "AB", "US")
+        child = derive_newborn_blood_type(rng, "AB", "US")
         assert child != "O", f"AB mother produced O child at seed {i}"
 
 
@@ -76,10 +86,11 @@ def test_mother_rh_negative_depends_on_locale_father_freq() -> None:
     sample draws D with probability p = 1 - sqrt(1 - rh_pos). For US
     (rh_pos=0.85), q(d) ≈ 0.387, p(D) ≈ 0.613 — so roughly 60 % of
     children of Rh- mothers in US are Rh+."""
+    rng = determinism.default_rng(1)
     rh_pos_count = 0
     trials = 2000
     for i in range(trials):
-        rh = derive_newborn_rh_factor(f"PT-MC-RHN-{i:04d}", "-", "US")
+        rh = derive_newborn_rh_factor(rng, "-", "US")
         if rh == "+":
             rh_pos_count += 1
     frac = rh_pos_count / trials
@@ -91,10 +102,11 @@ def test_mother_rh_positive_jp_near_universally_rh_positive() -> None:
     """JP Rh- fraction is 0.5 %, so an Rh+ mother in JP almost always
     produces an Rh+ child (both her donated allele and the paternal
     draw are overwhelmingly D)."""
+    rng = determinism.default_rng(1)
     rh_pos_count = 0
     trials = 1000
     for i in range(trials):
-        rh = derive_newborn_rh_factor(f"PT-MC-JPRH-{i:04d}", "+", "JP")
+        rh = derive_newborn_rh_factor(rng, "+", "JP")
         if rh == "+":
             rh_pos_count += 1
     # Even with Rh- allele p=0.07, child Rh- probability is ~0.07^2 for
@@ -108,11 +120,12 @@ def test_two_parent_blood_type_crosses_match_punnett() -> None:
     square. Mother A × Father B → child can be A, B, AB, or O.
     Mother O × Father O → child always O. Mother AB × Father AB →
     child A, B, or AB (never O)."""
+    rng = determinism.default_rng(1)
     counts_oo: Counter[str] = Counter()
     counts_abab: Counter[str] = Counter()
     for i in range(1000):
-        counts_oo[derive_newborn_blood_type(f"PT-OO-{i:04d}", "O", country="US", father_blood_type="O")] += 1
-        counts_abab[derive_newborn_blood_type(f"PT-ABAB-{i:04d}", "AB", country="US", father_blood_type="AB")] += 1
+        counts_oo[derive_newborn_blood_type(rng, "O", country="US", father_blood_type="O")] += 1
+        counts_abab[derive_newborn_blood_type(rng, "AB", country="US", father_blood_type="AB")] += 1
     # O × O → always O.
     assert set(counts_oo.keys()) == {"O"}
     # AB × AB → never O.
@@ -121,8 +134,9 @@ def test_two_parent_blood_type_crosses_match_punnett() -> None:
 
 def test_two_parent_rh_both_negative_produces_rh_negative() -> None:
     """Rh- × Rh- → child always Rh- (both parents are dd)."""
+    rng = determinism.default_rng(1)
     for i in range(500):
-        rh = derive_newborn_rh_factor(f"PT-RHNN-{i:04d}", "-", country="US", father_rh_factor="-")
+        rh = derive_newborn_rh_factor(rng, "-", country="US", father_rh_factor="-")
         assert rh == "-"
 
 

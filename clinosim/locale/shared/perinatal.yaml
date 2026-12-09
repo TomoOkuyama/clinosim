@@ -152,8 +152,7 @@ lifecycle:
 # Depression Scale (EPDS) total score, 0-30, recorded as a lab-pipeline
 # Observation (LOINC 99046-5 "Total score [EPDS]") at a postpartum visit that
 # lists ``EPDS`` among its labs (chronic_followup.yaml Z39). The score is
-# drawn from a dedicated sub-seed of the encounter id
-# (``seeding.epds_screening_seed``), so no other stream moves.
+# drawn from the visit's generator (``perinatal.sample_epds_score``).
 #
 # Per country:
 #   cutoff         a total score at or above it is a positive screen (the
@@ -250,10 +249,9 @@ complications:
 
   # What a kept complication leaves in the record (Issue #3662): vital signs,
   # laboratory results and orders, applied by
-  # simulator/_perinatal_complications.py. Every value is drawn from a
-  # sub-seed keyed on the encounter and the code, so the delivery's shared
-  # random streams do not move, and a delivery with no kept complication is
-  # byte-identical.
+  # simulator/_perinatal_complications.py. Every value is drawn from the
+  # delivery's own generator, and a delivery with no kept complication draws
+  # nothing for it.
   #   vitals: blood pressure of every maternal vital-sign set within
   #     ``duration_hours`` of the admission, uniform in the ranges
   #     (pre-eclampsia is defined by a pressure of 140 / 90 mmHg or higher, so
@@ -519,7 +517,7 @@ maternal_vitals:
 # Outcome of the delivery recorded on the delivery procedure and the mother's
 # ``extensions["delivery"]`` (Issue #3663). ``ebl_ml``: estimated blood loss
 # per mode of delivery, normal around ``mean`` / ``sd`` clamped to
-# [``min``, ``max``] (mL), drawn from a sub-seed keyed on the encounter.
+# [``min``, ``max``] (mL), drawn from the delivery's generator.
 # MODEL CHOICE: typical blood loss of an uncomplicated delivery; not taken
 # from a guideline read for this project. The band stays below a haemorrhage
 # threshold: postpartum haemorrhage is not modelled.

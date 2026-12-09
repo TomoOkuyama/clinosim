@@ -20,6 +20,7 @@ import logging
 from datetime import date, datetime
 from typing import Any
 
+from clinosim import determinism
 from clinosim.modules._shared import get_attr_or_key as _get
 from clinosim.modules._shared import set_attr_or_key as _set
 from clinosim.modules.newborn.engine import (
@@ -32,11 +33,13 @@ from clinosim.modules.newborn.engine import (
     build_newborn_shift_vitals,
     build_ophthalmic_prophylaxis,
     build_vitamin_k_administrations,
+    draw_metabolic_screen,
     has_perinatal_baseline_emitted,
     is_newborn_birth_record,
     load_newborn_config,
     mark_perinatal_baseline_emitted,
 )
+from clinosim.seeding import ENRICHER_SEED_OFFSETS, derive_sub_seed
 
 logger = logging.getLogger(__name__)
 
@@ -90,31 +93,50 @@ def _snapshot_end(snapshot_date: Any) -> datetime | None:
     return datetime(day.year, day.month, day.day, 23, 59, 59)
 
 
+def _birth_key(record: Any) -> str:
+    """The key of a birth record's generator: its birth encounter id (the baby id
+    without one)."""
+    encounters = _get(record, "encounters", []) or []
+    if encounters:
+        enc_id = str(_get(encounters[0], "encounter_id", "") or "")
+        if enc_id:
+            return enc_id
+    return str(_get(_get(record, "patient", None), "patient_id", "") or "")
+
+
 def enrich_newborn(ctx: Any) -> None:
     """POST_ENCOUNTER entrypoint. Iterates `ctx.records`, no-ops on
     non-newborn records, and appends the newborn workup listed in the
     module docstring to newborn records. Schedules come from
     `newborn_screening.yaml`; sampled values (Apgar, screen outcomes,
-    bilirubin, SpO2) use per-newborn sha256-keyed sub-RNGs, so the
-    master RNG is not consumed.
+    bilirubin, SpO2) are drawn from one generator per birth record, seeded
+    by ``derive_sub_seed(master_seed, ENRICHER_SEED_OFFSETS["newborn"],
+    <birth encounter id>)``, so the enricher needs no shared cursor.
     """
     records = _get(ctx, "records", None) or []
     country = str(_get(_get(ctx, "config", None), "country", "US") or "US")
     snapshot_dt = _snapshot_end(_get(_get(ctx, "config", None), "snapshot_date", None))
+    master_seed = int(_get(ctx, "master_seed", 0) or 0)
     for record in records:
         if not is_newborn_birth_record(record):
             continue
         try:
-            new_mars = build_vitamin_k_administrations(record=record, country=country)
-            new_vitals = build_newborn_shift_vitals(record=record)
-            new_apgar = build_apgar_scores(record=record)
-            new_hearing = build_hearing_screen_procedure(record=record)
-            new_metabolic = build_metabolic_screen_procedure(record=record, country=country, snapshot_dt=snapshot_dt)
-            new_metabolic_workflow = build_metabolic_screen_workflow_data(
-                record=record, country=country, snapshot_dt=snapshot_dt
+            rng = determinism.default_rng(
+                derive_sub_seed(master_seed, ENRICHER_SEED_OFFSETS["newborn"], _birth_key(record))
             )
-            new_bili = build_bilirubin_observations(record=record)
-            new_cchd = build_cchd_pulse_ox(record=record)
+            new_mars = build_vitamin_k_administrations(record=record, country=country)
+            new_vitals = build_newborn_shift_vitals(record=record, rng=rng)
+            new_apgar = build_apgar_scores(record=record, rng=rng)
+            new_hearing = build_hearing_screen_procedure(record=record, rng=rng)
+            metabolic_draw = draw_metabolic_screen(rng)
+            new_metabolic = build_metabolic_screen_procedure(
+                record=record, country=country, snapshot_dt=snapshot_dt, draw=metabolic_draw
+            )
+            new_metabolic_workflow = build_metabolic_screen_workflow_data(
+                record=record, country=country, snapshot_dt=snapshot_dt, draw=metabolic_draw
+            )
+            new_bili = build_bilirubin_observations(record=record, rng=rng)
+            new_cchd = build_cchd_pulse_ox(record=record, rng=rng)
             new_oph = build_ophthalmic_prophylaxis(record=record, country=country)
         except Exception:  # pragma: no cover — defensive
             logger.exception("newborn enricher failed on record; continuing")

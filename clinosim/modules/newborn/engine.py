@@ -16,6 +16,7 @@ delivery encounter construction). Any other record is a no-op.
 
 from __future__ import annotations
 
+from dataclasses import dataclass
 from datetime import datetime, timedelta
 from functools import lru_cache
 from pathlib import Path
@@ -24,7 +25,6 @@ from typing import Annotated, Any, Literal
 import numpy as np
 from pydantic import BaseModel, ConfigDict, Field, NonNegativeFloat, PositiveInt, field_validator
 
-from clinosim import determinism
 from clinosim.codes import code_exists
 from clinosim.codes.loinc import loinc_for
 from clinosim.codes.procedures import procedure_anesthesia
@@ -35,7 +35,6 @@ from clinosim.fired_counters import count
 from clinosim.locale.i18n import t
 from clinosim.locale.localized import language_slot, localized_field
 from clinosim.modules._shared import get_attr_or_key as _get
-from clinosim.seeding import text_seed
 from clinosim.types.encounter import MedicationAdministration, VitalSignRecord
 from clinosim.types.procedure import ProcedureRecord
 
@@ -361,7 +360,7 @@ def build_vitamin_k_administrations(
     return out
 
 
-def build_newborn_shift_vitals(record: Any) -> list[VitalSignRecord]:
+def build_newborn_shift_vitals(record: Any, rng: np.random.Generator) -> list[VitalSignRecord]:
     """Shift-cadence vital signs for a newborn's birth admission (#1252 N3).
 
     The observation module's vitals engine derives per-day vitals from
@@ -376,8 +375,8 @@ def build_newborn_shift_vitals(record: Any) -> list[VitalSignRecord]:
     across the birth admission LOS. Each measurement varies around the
     newborn's own `baseline_vitals` (Issue #2989): Normal(baseline, sd)
     per vital, kept inside the newborn normal range
-    (`shift_vitals.measurement`), drawn from a sub-stream keyed on the
-    newborn and the birth encounter, so the master RNG is not consumed.
+    (`shift_vitals.measurement`), drawn from ``rng`` (the newborn enricher's
+    generator of the birth record).
 
     Returns an empty list on non-newborn records (defensive; the
     enricher already gates).
@@ -431,9 +430,6 @@ def build_newborn_shift_vitals(record: Any) -> list[VitalSignRecord]:
         "spo2": float(_get(bv, "spo2", 97) or 97),
     }
     measurement = cfg.get("measurement") or {}
-    pid = str(_get(patient, "patient_id", "") or "")
-    enc_id = str(_get(birth_enc, "encounter_id", "") or "")
-    rng = determinism.default_rng(text_seed(f"newborn-shift-vitals|{pid}|{enc_id}"))
 
     def measure(vital: str) -> float:
         spec = measurement.get(vital) or {}
@@ -462,7 +458,7 @@ def build_newborn_shift_vitals(record: Any) -> list[VitalSignRecord]:
     return out
 
 
-def build_apgar_scores(record: Any) -> list[dict[str, Any]]:
+def build_apgar_scores(record: Any, rng: np.random.Generator) -> list[dict[str, Any]]:
     """Apgar score at 1 min + 5 min for a newborn's birth admission (#1252 N4).
 
     Standard neonatal resuscitation assessment (Virginia Apgar, 1953).
@@ -470,8 +466,8 @@ def build_apgar_scores(record: Any) -> list[dict[str, Any]]:
     respiration) scores 0-2; total 0-10.
 
     Weighted sample from `newborn_screening.yaml::apgar
-    .minute_{1,5}_score_weights` using a fresh sub-seed keyed on the
-    newborn's `patient_id` — RNG-neutral against every other draw.
+    .minute_{1,5}_score_weights`, drawn from ``rng`` (the newborn
+    enricher's generator of the birth record).
 
     Returns a list of `{"minute": 1 | 5, "score": 0..10, "timestamp": datetime}`
     dicts. The FHIR emit layer walks this and renders LOINC 9272-6
@@ -499,10 +495,7 @@ def build_apgar_scores(record: Any) -> list[dict[str, Any]]:
     if not m1_weights or not m5_weights:
         return []
 
-    def _sample(weights: dict, salt: str) -> int:
-        # Fresh sub-seed keyed on pid + salt — deterministic + isolated.
-        sub = text_seed(f"newborn-apgar|{pid}|{salt}")
-        rng = determinism.default_rng(sub)
+    def _sample(weights: dict) -> int:
         scores = list(weights.keys())
         raw = np.array([float(weights[s]) for s in scores], dtype=float)
         total = float(raw.sum())
@@ -513,12 +506,12 @@ def build_apgar_scores(record: Any) -> list[dict[str, Any]]:
         return int(scores[idx])
 
     return [
-        {"minute": 1, "score": _sample(m1_weights, "min1"), "timestamp": admit_dt + timedelta(minutes=1)},
-        {"minute": 5, "score": _sample(m5_weights, "min5"), "timestamp": admit_dt + timedelta(minutes=5)},
+        {"minute": 1, "score": _sample(m1_weights), "timestamp": admit_dt + timedelta(minutes=1)},
+        {"minute": 5, "score": _sample(m5_weights), "timestamp": admit_dt + timedelta(minutes=5)},
     ]
 
 
-def build_hearing_screen_procedure(record: Any) -> ProcedureRecord | None:
+def build_hearing_screen_procedure(record: Any, rng: np.random.Generator) -> ProcedureRecord | None:
     """AABR hearing screen `ProcedureRecord` for a newborn's birth admission
     (#1252 N5).
 
@@ -526,8 +519,8 @@ def build_hearing_screen_procedure(record: Any) -> ProcedureRecord | None:
     US EHDI Act, ~95-98 % coverage in modern hospitals. Fires during the
     birth admission (median day 1 per `newborn_screening.yaml
     ::hearing_screen.hours_after_admission`). Result sampled from the
-    yaml distribution using a fresh sub-seed keyed on `patient_id`
-    (RNG-neutral against every other draw). Real-world well-newborn
+    yaml distribution, drawn from ``rng`` (the newborn enricher's generator of
+    the birth record). Real-world well-newborn
     cohort: ~97 % pass, ~3 % refer.
 
     Returns `None` for non-newborn records or when the screen would land
@@ -557,8 +550,6 @@ def build_hearing_screen_procedure(record: Any) -> ProcedureRecord | None:
         return None
     result_weights = cfg.get("result_weights") or {"pass": 0.97, "refer": 0.03}
 
-    sub = text_seed(f"newborn-hearing-screen|{pid}")
-    rng = determinism.default_rng(sub)
     outcomes = list(result_weights.keys())
     raw = np.array([float(result_weights[k]) for k in outcomes], dtype=float)
     probs = raw / raw.sum()
@@ -587,8 +578,38 @@ def build_hearing_screen_procedure(record: Any) -> ProcedureRecord | None:
     )
 
 
+@dataclass(frozen=True)
+class MetabolicScreenDraw:
+    """The three uniforms behind one baby's metabolic screen: the verdict, the
+    turnaround day and the reporting hour. The heel-stick Procedure and the
+    workflow payload both read the result time (the Procedure's outcome is
+    withheld while the result is pending), so the enricher draws them once
+    (:func:`draw_metabolic_screen`) and hands the same draw to both."""
+
+    verdict: float
+    turnaround_day: float
+    reporting_hour: float
+
+
+def draw_metabolic_screen(rng: np.random.Generator) -> MetabolicScreenDraw:
+    """Draw the metabolic-screen uniforms of one newborn from ``rng``."""
+    verdict, turnaround_day, reporting_hour = (float(u) for u in rng.random(3))
+    return MetabolicScreenDraw(verdict, turnaround_day, reporting_hour)
+
+
+def _pick_weighted(keys: list[Any], weights: list[float], u: float) -> Any:
+    """The key whose cumulative share of ``weights`` first exceeds ``u``."""
+    total = float(sum(weights))
+    acc = 0.0
+    for key, weight in zip(keys, weights, strict=True):
+        acc += float(weight) / total
+        if u < acc:
+            return key
+    return keys[-1]
+
+
 def build_metabolic_screen_procedure(
-    record: Any, country: str, snapshot_dt: datetime | None = None
+    record: Any, country: str, snapshot_dt: datetime | None = None, *, draw: MetabolicScreenDraw
 ) -> ProcedureRecord | None:
     """Tandem-MS newborn metabolic screening `ProcedureRecord` (#1252 N6).
 
@@ -606,7 +627,8 @@ def build_metabolic_screen_procedure(
     to a follow-up — the Procedure alone gives evidence "the screening
     was performed with outcome X".
 
-    Sampled via a fresh sub-seed keyed on `patient_id`. Skipped when
+    The result time comes from ``draw`` (the newborn enricher's draw of the
+    birth record, shared with the workflow payload). Skipped when
     the target day falls past discharge (defensive; applies to LOS <
     schedule_day edge cases).
 
@@ -650,12 +672,11 @@ def build_metabolic_screen_procedure(
         sched = admit_dt + timedelta(hours=4)
     if isinstance(discharge_dt, datetime) and sched > discharge_dt:
         return None
-    # The verdict is drawn in ``build_metabolic_screen_workflow_data`` from its own sub-seed; this builder
-    # draws nothing, so no stream moves.
+    # The verdict is read in ``build_metabolic_screen_workflow_data`` from the same ``draw``.
     # The collection succeeded whatever the screen finds; the verdict is the result's (Issue #4424).
     outcome_code = str(cfg.get("procedure_outcome") or "")
     pending = _metabolic_screen_result_pending(
-        _metabolic_screen_result_datetime(cfg, pid, sched, locale_key), snapshot_dt
+        _metabolic_screen_result_datetime(cfg, draw, sched, locale_key), snapshot_dt
     )
     if pending:
         outcome_code = ""
@@ -683,7 +704,7 @@ def build_metabolic_screen_procedure(
 
 
 def build_metabolic_screen_workflow_data(
-    record: Any, country: str, snapshot_dt: datetime | None = None
+    record: Any, country: str, snapshot_dt: datetime | None = None, *, draw: MetabolicScreenDraw
 ) -> dict[str, Any] | None:
     """Companion `ServiceRequest` + `Specimen` + `DiagnosticReport` payload
     for the tandem-MS newborn metabolic screen (#1252 N6b).
@@ -698,9 +719,7 @@ def build_metabolic_screen_workflow_data(
     newborn screening panel. The physical heel-stick event is separately
     represented as a `Procedure` by
     ``build_metabolic_screen_procedure``; the two share the same
-    sampled outcome — sub-seed and outcome computation are kept in sync
-    by recomputing here from the identical `newborn-metabolic-screen`
-    seed (deterministic, no shared mutable state).
+    sampled outcome and result time, which both read the same ``draw``.
 
     Per-analyte Observations are deferred to a follow-up sub-scope;
     this slice ships the workflow shape (order → specimen → aggregate
@@ -750,12 +769,8 @@ def build_metabolic_screen_workflow_data(
         return None
 
     result_weights = cfg.get("result_weights") or {"pass": 0.997, "refer": 0.003}
-    sub = text_seed(f"newborn-metabolic-screen|{pid}")
-    rng = determinism.default_rng(sub)
     outcomes = list(result_weights.keys())
-    raw = np.array([float(result_weights[k]) for k in outcomes], dtype=float)
-    probs = raw / raw.sum()
-    outcome_key = str(outcomes[int(rng.choice(len(outcomes), p=probs))])
+    outcome_key = str(_pick_weighted(outcomes, [float(result_weights[k]) for k in outcomes], draw.verdict))
     # The verdict's result concept (the Procedure's own outcome is the completed collection).
     outcome_code = str(cfg.get("result_pass" if outcome_key == "pass" else "result_refer") or "")
 
@@ -765,7 +780,7 @@ def build_metabolic_screen_workflow_data(
     spec_cfg = cfg.get("specimen") or {}
     dr_cfg = cfg.get("diagnostic_report") or {}
 
-    result_dt = _metabolic_screen_result_datetime(cfg, pid, sched, locale_key)
+    result_dt = _metabolic_screen_result_datetime(cfg, draw, sched, locale_key)
     payload: dict[str, Any] = {
         "patient_id": pid,
         "encounter_id": enc_id,
@@ -827,26 +842,26 @@ def _metabolic_screen_result_pending(result_dt: datetime, snapshot_dt: datetime 
     return snapshot_dt is not None and result_dt > snapshot_dt
 
 
-def _metabolic_screen_result_datetime(cfg: dict[str, Any], pid: str, collected: datetime, locale_key: str) -> datetime:
+def _metabolic_screen_result_datetime(
+    cfg: dict[str, Any], draw: MetabolicScreenDraw, collected: datetime, locale_key: str
+) -> datetime:
     """When the screening laboratory reports the result (Issue #3358).
 
     Days after collection and the reporting hour come from
-    ``metabolic_screen.result_turnaround`` for the locale. The draw uses its own
-    sub-RNG (sha256 of the baby id), so the outcome stream is untouched.
+    ``metabolic_screen.result_turnaround`` for the locale, read at the draw's
+    uniforms.
     """
     turn = (cfg.get("result_turnaround") or {}).get(locale_key) or (cfg.get("result_turnaround") or {}).get("us")
     if not turn:
         return collected
-    rng = determinism.default_rng(text_seed(f"newborn-metabolic-result|{pid}"))
     days = sorted(int(d) for d in turn["days"])
-    raw = np.array([float(turn["days"][d]) for d in days], dtype=float)
-    day = days[int(rng.choice(len(days), p=raw / raw.sum()))]
+    day = int(_pick_weighted(days, [float(turn["days"][d]) for d in days], draw.turnaround_day))
     lo, hi = (int(h) for h in turn["hour_range"])
-    time_of_day = timedelta(hours=lo + (hi - lo) * float(rng.random()))
+    time_of_day = timedelta(hours=lo + (hi - lo) * draw.reporting_hour)
     return datetime(collected.year, collected.month, collected.day) + timedelta(days=day) + time_of_day
 
 
-def build_bilirubin_observations(record: Any) -> list[dict[str, Any]]:
+def build_bilirubin_observations(record: Any, rng: np.random.Generator) -> list[dict[str, Any]]:
     """Transcutaneous bilirubin (TcB) daily readings across the birth
     admission (#1252 N7).
 
@@ -854,7 +869,8 @@ def build_bilirubin_observations(record: Any) -> list[dict[str, Any]]:
     `newborn_screening.yaml::bilirubin.schedule_days`, default day
     1 / 2 / 3), one trajectory per baby: a per-baby level correlated across
     days (`bilirubin.level_correlation`, Issue #3668), each day's marginal the
-    configured normal. Keyed on `patient_id`. Skipped for days that fall past
+    configured normal, drawn from ``rng`` (the newborn enricher's generator of
+    the birth record). Skipped for days that fall past
     discharge.
 
     Returns a list of `{"day": N, "timestamp": dt, "value_mg_dl": float,
@@ -884,14 +900,13 @@ def build_bilirubin_observations(record: Any) -> list[dict[str, Any]]:
     clamp_max = float(cfg.get("clamp_max", 20.0) or 20.0)
     loinc = loinc_for("newborn_screen", "bilirubin_transcutaneous")
 
-    # Issue #3668: one trajectory per baby. A single sub-seed gives the baby's
+    # Issue #3668: one trajectory per baby. One generator gives the baby's
     # level z (shared by every day) and one variation per scheduled day, drawn
     # for every scheduled day in order whether or not the day falls past
     # discharge, so a reading never depends on the stay length. Each day's
     # standardised value is rho * z + sqrt(1 - rho^2) * eps, which keeps the
     # day's marginal N(mean, std) while consecutive days stay close.
     rho = float(cfg.get("level_correlation", 0.0) or 0.0)
-    rng = determinism.default_rng(text_seed(f"newborn-bilirubin|{pid}"))
     level = float(rng.normal())
     variation = {str(day): float(rng.normal()) for day in schedule_days}
 
@@ -916,7 +931,7 @@ def build_bilirubin_observations(record: Any) -> list[dict[str, Any]]:
     return out
 
 
-def build_cchd_pulse_ox(record: Any) -> list[dict[str, Any]]:
+def build_cchd_pulse_ox(record: Any, rng: np.random.Generator) -> list[dict[str, Any]]:
     """CCHD (Critical Congenital Heart Disease) pulse-oximetry screen
     (#1252 N7).
 
@@ -953,9 +968,7 @@ def build_cchd_pulse_ox(record: Any) -> list[dict[str, Any]]:
     clamp_min = int(cfg.get("clamp_min", 90) or 90)
     clamp_max = int(cfg.get("clamp_max", 100) or 100)
 
-    def _sample(mean: float, std: float, salt: str) -> int:
-        sub = text_seed(f"newborn-cchd|{pid}|{salt}")
-        rng = determinism.default_rng(sub)
+    def _sample(mean: float, std: float) -> int:
         v = int(round(float(rng.normal(mean, std))))
         return max(clamp_min, min(clamp_max, v))
 
@@ -964,8 +977,8 @@ def build_cchd_pulse_ox(record: Any) -> list[dict[str, Any]]:
     ft_mean = float(cfg.get("foot_spo2_mean", 97) or 97)
     ft_std = float(cfg.get("foot_spo2_std", 1) or 1)
     return [
-        {"site": "right_hand", "timestamp": sched, "value_pct": _sample(rh_mean, rh_std, "rh"), "loinc": loinc},
-        {"site": "foot", "timestamp": sched, "value_pct": _sample(ft_mean, ft_std, "ft"), "loinc": loinc},
+        {"site": "right_hand", "timestamp": sched, "value_pct": _sample(rh_mean, rh_std), "loinc": loinc},
+        {"site": "foot", "timestamp": sched, "value_pct": _sample(ft_mean, ft_std), "loinc": loinc},
     ]
 
 

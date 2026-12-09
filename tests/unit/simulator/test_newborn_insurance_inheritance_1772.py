@@ -22,6 +22,7 @@ from datetime import date
 
 import pytest
 
+from clinosim import determinism
 from clinosim.simulator.perinatal import _build_newborn_patient
 from clinosim.types.patient import PatientProfile, PersonName
 
@@ -64,6 +65,7 @@ def test_newborn_inherits_insurance_type(insurance_type: str) -> None:
         delivery_date=date(2024, 6, 15),
         sex="M",
         country="US" if insurance_type.startswith(("private", "medic", "self", "uninsur")) else "JP",
+        rng=determinism.default_rng(0),
     )
     assert newborn.insurance_type == insurance_type, (
         f"Newborn insurance_type {newborn.insurance_type!r} does not match "
@@ -81,6 +83,7 @@ def test_newborn_insurance_does_not_fall_back_to_jp_default() -> None:
         delivery_date=date(2024, 6, 15),
         sex="F",
         country="US",
+        rng=determinism.default_rng(0),
     )
     assert newborn.insurance_type != "NHI_employee"
     assert newborn.insurance_type == "private_employer"

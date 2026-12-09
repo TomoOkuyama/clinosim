@@ -14,7 +14,12 @@ from types import SimpleNamespace
 import pytest
 
 from clinosim.modules.newborn import enrich_newborn
-from clinosim.modules.newborn.engine import load_newborn_config, reset_perinatal_baseline_tracker
+from clinosim.modules.newborn import enricher as newborn_enricher
+from clinosim.modules.newborn.engine import (
+    MetabolicScreenDraw,
+    load_newborn_config,
+    reset_perinatal_baseline_tracker,
+)
 from clinosim.modules.newborn.fhir_emit import (
     _bb_newborn_metabolic_screen_diagnostic_report,
     _bb_newborn_metabolic_screen_observation,
@@ -48,6 +53,19 @@ def _birth_record(pid: str) -> CIFPatientRecord:
     )
 
 
+@pytest.fixture
+def force_verdict(monkeypatch: pytest.MonkeyPatch):
+    """Make the enricher's metabolic-screen draw carry the given verdict uniform
+    (0.0 = pass, 0.9999 = refer), so a path is reached by construction."""
+
+    def _force(verdict: float) -> None:
+        monkeypatch.setattr(
+            newborn_enricher, "draw_metabolic_screen", lambda rng: MetabolicScreenDraw(verdict, 0.5, 0.5)
+        )
+
+    return _force
+
+
 def _run(pid: str, snapshot: str | None, country: str = "JP"):
     reset_perinatal_baseline_tracker()
     rec = _birth_record(pid)
@@ -62,18 +80,12 @@ def _run(pid: str, snapshot: str | None, country: str = "JP"):
     return rec, ctx
 
 
-def _find_refer(country: str = "JP") -> str:
-    for i in range(3000):
-        pid = f"POP-{i:06d}-BABY"
-        rec, _ = _run(pid, "2026-12-31", country)
-        ext = rec.extensions.get("newborn", {}).get("metabolic_screen") or {}
-        if ext.get("outcome_key") == "refer":
-            return pid
-    raise AssertionError("no refer screen in 3000 babies")
+_REFER_PID = "POP-000001-BABY"
 
 
-def test_refer_screen_collection_is_successful_and_result_states_refer() -> None:
-    pid = _find_refer()
+def test_refer_screen_collection_is_successful_and_result_states_refer(force_verdict) -> None:
+    force_verdict(0.9999)
+    pid = _REFER_PID
     rec, ctx = _run(pid, "2026-12-31")
     cif = [p for p in cif_record_dict(rec)["procedures"] if p["procedure_type"] == "metabolic_screen_tandem_ms"][0]
     proc = _build_procedure(cif, pid, 0, "JP")
@@ -87,17 +99,18 @@ def test_refer_screen_collection_is_successful_and_result_states_refer() -> None
     assert "385671000" not in str([proc, obs, dr])
 
 
-def test_pass_screen_result_is_negative() -> None:
+def test_pass_screen_result_is_negative(force_verdict) -> None:
+    force_verdict(0.0)
     rec, ctx = _run("POP-000001-BABY", "2026-12-31")
     ext = rec.extensions["newborn"]["metabolic_screen"]
-    if ext["outcome_key"] != "pass":
-        pytest.skip("drew a refer")
+    assert ext["outcome_key"] == "pass"
     obs = _bb_newborn_metabolic_screen_observation(ctx)[0]
     assert obs["valueCodeableConcept"]["coding"][0]["code"] == "260385009"
 
 
-def test_pending_screen_still_states_no_outcome() -> None:
-    pid = _find_refer()
+def test_pending_screen_still_states_no_outcome(force_verdict) -> None:
+    force_verdict(0.9999)
+    pid = _REFER_PID
     rec, _ = _run(pid, "2026-06-30")
     cif = [p for p in cif_record_dict(rec)["procedures"] if p["procedure_type"] == "metabolic_screen_tandem_ms"][0]
     assert cif["outcome_code"] == "" and cif["outcome_pending"] is True

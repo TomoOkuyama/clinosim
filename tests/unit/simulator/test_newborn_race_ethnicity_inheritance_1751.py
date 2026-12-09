@@ -17,6 +17,7 @@ from datetime import date
 
 import pytest
 
+from clinosim import determinism
 from clinosim.simulator.perinatal import _build_newborn_patient
 from clinosim.types.patient import PatientProfile, PersonName
 
@@ -56,6 +57,7 @@ def test_newborn_inherits_race_and_ethnicity(race: str, ethnicity: str) -> None:
         delivery_date=date(2024, 6, 15),
         sex="M",
         country="US",
+        rng=determinism.default_rng(0),
     )
     assert newborn.race == race, f"newborn race {newborn.race!r} does not match mother {race!r}"
     assert newborn.ethnicity == ethnicity, (
@@ -74,6 +76,7 @@ def test_newborn_empty_race_mother_yields_empty_race_baby() -> None:
         delivery_date=date(2024, 6, 15),
         sex="F",
         country="US",
+        rng=determinism.default_rng(0),
     )
     assert newborn.race == ""
     assert newborn.ethnicity == ""

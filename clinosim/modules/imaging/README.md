@@ -153,8 +153,7 @@ classifier in `imaging-impression-keywords.yaml`.
     per modality (and `stub_report_read_minutes` for a study whose modality
     could not be inferred): the radiologist's read time. Each report's
     `RadiologyReport.issued_datetime` is the study start plus a read time in
-    that range (`report_issued_datetime`, SHA-derived from the order, no RNG
-    draw); FHIR emits it as the radiology `DiagnosticReport.issued` and the
+    that range (`report_issued_datetime`, drawn from the order's enricher generator); FHIR emits it as the radiology `DiagnosticReport.issued` and the
     imaging report Composition date (Issue #2999). The record invariants
     (`tests/invariants/`) read the same field on the CIF layer; a report of an
     outpatient or emergency visit may follow the end of the visit by at most

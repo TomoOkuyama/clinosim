@@ -12,6 +12,7 @@ from datetime import date, timedelta
 
 import pytest
 
+from clinosim import determinism
 from clinosim.modules.population.person_identity import load_name_data
 from clinosim.simulator.perinatal import _build_newborn_patient
 from clinosim.types.patient import PatientProfile, PersonName
@@ -44,7 +45,14 @@ def _kana_of_given() -> dict[tuple[str, str], set[str]]:
 def test_a_newborns_kana_given_name_matches_its_kanji_given_name(sex: str) -> None:
     readings = _kana_of_given()
     for n in range(40):
-        baby = _build_newborn_patient(_mother(n), _BORN, sex, snapshot_date=_BORN + timedelta(days=60), country="JP")
+        baby = _build_newborn_patient(
+            _mother(n),
+            _BORN,
+            sex,
+            snapshot_date=_BORN + timedelta(days=60),
+            country="JP",
+            rng=determinism.default_rng(0),
+        )
         assert baby.name is not None and baby.name.given_name
         family, given = (baby.name.phonetic or "").split(" ")
         assert family == "サトウ"
@@ -52,18 +60,30 @@ def test_a_newborns_kana_given_name_matches_its_kanji_given_name(sex: str) -> No
 
 
 def test_an_unnamed_newborn_carries_only_the_family_reading() -> None:
-    baby = _build_newborn_patient(_mother(1), _BORN, "F", snapshot_date=_BORN + timedelta(days=3), country="JP")
+    baby = _build_newborn_patient(
+        _mother(1), _BORN, "F", snapshot_date=_BORN + timedelta(days=3), country="JP", rng=determinism.default_rng(0)
+    )
     assert baby.name is not None and baby.name.given_name == ""
     assert baby.name.phonetic == "サトウ"
 
 
-def test_the_kanji_given_name_is_unchanged_by_the_reading() -> None:
+def test_the_kanji_given_name_is_unchanged_by_the_reading(monkeypatch: pytest.MonkeyPatch) -> None:
     # The reading comes from the same pool entry as the kanji, so the
     # sampled given name stays what it was.
-    from clinosim.simulator.perinatal import _sample_newborn_given
+    from clinosim.simulator import perinatal
 
-    baby = _build_newborn_patient(_mother(7), _BORN, "M", snapshot_date=_BORN + timedelta(days=60), country="JP")
+    sampled: list[dict] = []
+    real = perinatal._sample_newborn_given
+
+    def _record(sex: str, country: str, rng) -> dict:
+        sampled.append(real(sex, country, rng))
+        return sampled[-1]
+
+    monkeypatch.setattr(perinatal, "_sample_newborn_given", _record)
+    baby = _build_newborn_patient(
+        _mother(7), _BORN, "M", snapshot_date=_BORN + timedelta(days=60), country="JP", rng=determinism.default_rng(0)
+    )
     assert baby.name is not None
-    entry = _sample_newborn_given(baby.patient_id, "M", "JP")
+    (entry,) = sampled
     assert baby.name.given_name == entry["kanji"]
     assert baby.name.phonetic == f"サトウ {entry['kana']}"

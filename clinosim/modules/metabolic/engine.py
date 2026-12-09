@@ -1,20 +1,21 @@
 """Metabolic module engine (Issue #1137 cluster 2).
 
-Four deterministic enrichers that extend ``person.chronic_conditions``:
+Four enrichers that extend ``person.chronic_conditions``:
 
 - ``e66_bmi_enricher`` (axis 1): BMI-derived E66 obesity sub-code.
 - ``e88_81_syndrome_enricher`` (axis 2): 4-way AND over BMI + HTN +
   Dyslipidemia + DM collapses onto E88.81 metabolic syndrome.
-- ``k76_0_nafld_enricher`` (axis 3): BMI + DM-weighted SHA
-  Bernoulli over K76.0 non-alcoholic fatty liver disease.
-- ``g47_30_osa_enricher`` (axis 4): BMI + sex-weighted SHA
-  Bernoulli over G47.30 obstructive sleep apnea.
+- ``k76_0_nafld_enricher`` (axis 3): BMI + DM-weighted Bernoulli
+  over K76.0 non-alcoholic fatty liver disease.
+- ``g47_30_osa_enricher`` (axis 4): BMI + sex-weighted Bernoulli
+  over G47.30 obstructive sleep apnea.
 
-All four run at POST_POPULATION, consume no master-stream RNG
-(pure derivations for axes 1-2, per-person SHA hash for axes
-3-4), so byte-identity is preserved for cohorts without the
-thresholds crossed; cohorts in range get the derived code
-without disturbing any downstream probability draw.
+All four run at POST_POPULATION. Axes 1-2 are pure derivations (axis 1 then
+draws the coding coin); the Bernoulli of axes 1, 3 and 4 is drawn from a
+generator of the person and the axis, seeded by
+``derive_sub_seed(master_seed, ENRICHER_SEED_OFFSETS["metabolic"],
+"<person id>|<axis>")``, so the same options give the same codes and a
+cached person is coded the same way when the enricher runs again.
 
 Clinical basis:
   WHO + CDC BMI classification + ICD-10 2024:
@@ -50,9 +51,8 @@ Clinical basis:
     - DM co-presence:   +15 % relative uplift on the base
                         probability, capped at 100 %.
 
-  The per-person assignment uses a SHA-256 hash of a module-salted
-  person id so the draw is deterministic and RNG-neutral — the
-  master simulation stream is never consumed. A follow-up PR will
+  The per-person assignment is a Bernoulli drawn from the person's own
+  generator for the axis (see above). A follow-up PR will
   tie K76.0 chronic presence to elevated ALT/AST baselines so the
   "lab-conditional" half of the issue scope is also satisfied.
 
@@ -71,16 +71,16 @@ Clinical basis:
 
   The ~2× male-vs-female gap is well documented and primarily
   anatomical (upper-airway dimensions, fat-distribution pattern).
-  Per-person SHA Bernoulli — RNG-neutral like axis 3.
+  Per-person Bernoulli from the person's own generator, like axis 3.
 """
 
 from __future__ import annotations
 
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
+from clinosim import determinism
 from clinosim.age_bands import pediatric_upper_age_years
 from clinosim.codes.valuesets import concept_group, has_icd_prefix, iter_chronic_codes
-from clinosim.determinism import sha_bernoulli
 from clinosim.modules.population import (
     BMI_MORBID_OBESITY_THRESHOLD as _BMI_MORBID_THRESHOLD,
 )
@@ -90,6 +90,10 @@ from clinosim.modules.population import (
 from clinosim.modules.population import (
     BMI_OVERWEIGHT_THRESHOLD as _BMI_OVERWEIGHT_THRESHOLD,
 )
+from clinosim.seeding import ENRICHER_SEED_OFFSETS, derive_sub_seed
+
+if TYPE_CHECKING:
+    import numpy as np
 
 # WHO BMI tier bounds are imported from the population package to
 # keep a single source of truth across the simulator (next WHO
@@ -107,7 +111,6 @@ _NAFLD_CODE = "K76.0"
 _NAFLD_OBESE_PREVALENCE = 0.60
 _NAFLD_MORBID_PREVALENCE = 0.85
 _NAFLD_DM_UPLIFT = 1.15
-_NAFLD_SALT = "metabolic.nafld.v1"
 # Issue #1756: K76.0 (nonalcoholic fatty liver disease) is mutually
 # exclusive with F10 (alcohol use disorder) by definition. For an F10
 # patient with the fatty-liver phenotype, the clinically correct ICD
@@ -137,7 +140,15 @@ _OSA_PREVALENCE_FEMALE: dict[str, float] = {
 _OSA_AGE_SPLIT = 50
 _OSA_AGE_FACTOR_MALE = (0.8, 1.35)
 _OSA_AGE_FACTOR_FEMALE = (0.6, 1.75)
-_OSA_SALT = "metabolic.osa.v1"
+
+
+def _person_rng(ctx: Any, person_id: str, axis: str) -> np.random.Generator:
+    """The generator of one person for one axis of this module's enrichers."""
+    return determinism.default_rng(
+        derive_sub_seed(
+            int(getattr(ctx, "master_seed", 0) or 0), ENRICHER_SEED_OFFSETS["metabolic"], f"{person_id}|{axis}"
+        )
+    )
 
 
 def _has_diabetes(chronic: Any) -> bool:
@@ -194,26 +205,21 @@ def _derive_e66_code(bmi: float) -> str | None:
 #   - Obesity (E66.9) and morbid obesity (E66.01): ~65 % — somewhat
 #     higher because class-II/III obesity is more likely to drive a
 #     comorbidity-focused encounter where E66 lands on the problem list.
-# Draws are per-person SHA Bernoulli so cohort reproducibility is
-# preserved and no master-stream RNG is consumed.
+# The coin is drawn from the person's own generator for the axis.
 _E66_ICD_CODING_RATE_OVERWEIGHT = 0.20
 _E66_ICD_CODING_RATE_OBESITY = 0.65
-_E66_ICD_CODING_SALT = "metabolic.e66.icd_coding.v1"
 
 
-def _is_e66_icd_coded(person_id: str, code: str) -> bool:
-    """Per-person deterministic coin: should this BMI-eligible person
-    receive the E66 ICD code on their chart?
-
-    RNG-neutral: no master-stream draw. Uses ``sha_bernoulli`` with a
-    stable salt so the coin is bit-reproducible across platforms and
-    runs. ``code`` picks the per-tier rate.
+def _is_e66_icd_coded(rng: np.random.Generator, code: str) -> bool:
+    """Per-person coin: should this BMI-eligible person receive the E66 ICD
+    code on their chart? Drawn from ``rng`` (the person's generator for the
+    axis); ``code`` picks the per-tier rate.
     """
     if code == "E66.3":
         rate = _E66_ICD_CODING_RATE_OVERWEIGHT
     else:
         rate = _E66_ICD_CODING_RATE_OBESITY
-    return sha_bernoulli(f"{_E66_ICD_CODING_SALT}|{person_id}|{code}", rate)
+    return float(rng.random()) < rate
 
 
 def e66_bmi_enricher(ctx: Any) -> None:
@@ -250,7 +256,7 @@ def e66_bmi_enricher(ctx: Any) -> None:
             continue
         # Issue #1773: real-EHR coding-rate gate.
         person_id = getattr(person, "person_id", "") or ""
-        if not person_id or not _is_e66_icd_coded(person_id, code):
+        if not person_id or not _is_e66_icd_coded(_person_rng(ctx, person_id, "e66"), code):
             continue
         person.chronic_conditions.append(code)
 
@@ -291,53 +297,44 @@ def _nafld_probability(bmi: float, has_dm: bool) -> float:
     return base
 
 
-def _draw_nafld(person_id: str, probability: float) -> bool:
-    """SHA-256 Bernoulli: return True iff a per-person uniform
-    quantile derived from a module-salted hash falls below the
-    assignment probability.
-
-    Thin wrapper over :func:`clinosim.determinism.sha_bernoulli` —
-    kept here (plus the ``_`` prefix) as the historical API that
-    the axis-3 unit tests import. RNG-neutral — the master
-    simulation stream is not consumed.
-    """
-    return sha_bernoulli(f"{_NAFLD_SALT}|{person_id}", probability)
+def _draw_nafld(rng: np.random.Generator, probability: float) -> bool:
+    """Bernoulli: return True iff a uniform drawn from ``rng`` (the
+    person's generator for the axis) falls below the assignment
+    probability."""
+    return float(rng.random()) < probability
 
 
-def _derive_nafld_assignment(person_id: str, bmi: float, chronic: list[str]) -> str | None:
-    """Return "K76.0" when the SHA-salted per-person draw assigns
+def _derive_nafld_assignment(rng: np.random.Generator, bmi: float, chronic: list[str]) -> str | None:
+    """Return "K76.0" when the per-person draw from ``rng`` assigns
     NAFLD under the BMI + DM-weighted probability, otherwise ``None``.
 
     Issue #1756: suppress the assignment entirely when the person
     already carries F10.x on their problem list — K76.0 (nonalcoholic
     fatty liver) and F10 (alcohol use disorder) are mutually exclusive
     by ICD definition, and 305 patients in the US p=10k seed=42 5y
-    cohort carried both pre-fix. The SHA Bernoulli draw is skipped on
-    the gated path; the enricher is already RNG-neutral so no cursor
-    bookkeeping is required.
+    cohort carried both pre-fix. The draw is skipped on the gated path.
     """
     if has_icd_prefix(chronic, _F10_PREFIXES):
         return None
     probability = _nafld_probability(bmi, _has_diabetes(chronic))
-    return _NAFLD_CODE if _draw_nafld(person_id, probability) else None
+    return _NAFLD_CODE if _draw_nafld(rng, probability) else None
 
 
 def k76_0_nafld_enricher(ctx: Any) -> None:
     """POST_POPULATION enricher: append K76.0 NAFLD to each person
-    whose SHA-salted per-person Bernoulli draw passes the BMI +
+    whose per-person Bernoulli draw passes the BMI +
     DM-weighted threshold.
 
     Must run after both the chronic_prevalence sampler
     (POP_GENERATION) and ``e66_bmi_enricher`` so BMI and the DM
     criterion are finalized. Idempotent — a person who already
-    carries K76.0 is left untouched. RNG-neutral — the master
-    simulation stream is never consumed.
+    carries K76.0 is left untouched.
     """
     for person in ctx.population.persons.values():
         if _NAFLD_CODE in person.chronic_conditions:
             continue
         bmi = float(getattr(person, "bmi", 0.0) or 0.0)
-        code = _derive_nafld_assignment(person.person_id, bmi, person.chronic_conditions)
+        code = _derive_nafld_assignment(_person_rng(ctx, person.person_id, "nafld"), bmi, person.chronic_conditions)
         if code is None:
             continue
         person.chronic_conditions.append(code)
@@ -372,37 +369,32 @@ def _osa_probability(bmi: float, sex: str, age: int | None = None) -> float:
     return base * (old if age >= _OSA_AGE_SPLIT else young)
 
 
-def _draw_osa(person_id: str, probability: float) -> bool:
-    """SHA-256 Bernoulli for the G47.30 assignment. RNG-neutral,
-    deterministic per person id + module salt.
-
-    Thin wrapper over :func:`clinosim.determinism.sha_bernoulli`
-    with the OSA module salt baked in — kept at this spelling as
-    the historical API the axis-4 unit tests import.
-    """
-    return sha_bernoulli(f"{_OSA_SALT}|{person_id}", probability)
+def _draw_osa(rng: np.random.Generator, probability: float) -> bool:
+    """Bernoulli for the G47.30 assignment: True iff a uniform drawn from
+    ``rng`` (the person's generator for the axis) falls below the
+    probability."""
+    return float(rng.random()) < probability
 
 
-def _derive_osa_assignment(person_id: str, bmi: float, sex: str, age: int | None = None) -> str | None:
-    """Return "G47.30" when the SHA-salted per-person draw assigns
+def _derive_osa_assignment(rng: np.random.Generator, bmi: float, sex: str, age: int | None = None) -> str | None:
+    """Return "G47.30" when the per-person draw from ``rng`` assigns
     OSA under the BMI + sex + age-weighted probability, otherwise
     ``None``.
     """
     probability = _osa_probability(bmi, sex, age)
-    return _OSA_CODE if _draw_osa(person_id, probability) else None
+    return _OSA_CODE if _draw_osa(rng, probability) else None
 
 
 def g47_30_osa_enricher(ctx: Any) -> None:
     """POST_POPULATION enricher: append G47.30 OSA to each person
-    whose SHA-salted per-person Bernoulli draw passes the BMI +
+    whose per-person Bernoulli draw passes the BMI +
     sex-weighted threshold.
 
     Must run after the chronic_prevalence sampler (POP_GENERATION);
     does not depend on the other metabolic enrichers but is kept
     at order=18 (after ``k76_0_nafld`` order=17) to keep the
     cluster's registration order predictable. Idempotent — a
-    person who already carries G47.30 is left untouched. RNG-
-    neutral — the master simulation stream is never consumed.
+    person who already carries G47.30 is left untouched.
     """
     for person in ctx.population.persons.values():
         if _OSA_CODE in person.chronic_conditions:
@@ -421,7 +413,7 @@ def g47_30_osa_enricher(ctx: Any) -> None:
             continue
         bmi = float(getattr(person, "bmi", 0.0) or 0.0)
         sex = str(getattr(person, "sex", "") or "")
-        code = _derive_osa_assignment(person.person_id, bmi, sex, age)
+        code = _derive_osa_assignment(_person_rng(ctx, person.person_id, "osa"), bmi, sex, age)
         if code is None:
             continue
         person.chronic_conditions.append(code)

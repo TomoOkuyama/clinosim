@@ -105,6 +105,14 @@ def _reset_practitioner_emit_tracker() -> None:
 
 
 @pytest.fixture
+def select_all(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Every eligible adult enters the health-checkup subset, by construction (rate 1.0)."""
+    from clinosim.modules.health_checkup import engine
+
+    monkeypatch.setattr(engine, "HEALTH_CHECKUP_SUBSET_RATE", 1.0)
+
+
+@pytest.fixture
 def patient_factory():
     """Return a callable that builds a ``PatientProfile`` from a kwargs subset.
 

@@ -8,6 +8,7 @@ from datetime import datetime, timedelta
 
 import pytest
 
+from clinosim import determinism
 from clinosim.modules.newborn import (
     build_bilirubin_observations,
     build_cchd_pulse_ox,
@@ -76,7 +77,7 @@ class _Ctx:
 
 
 def test_bilirubin_emits_three_readings_for_a_5day_los() -> None:
-    entries = build_bilirubin_observations(_newborn_record())
+    entries = build_bilirubin_observations(_newborn_record(), determinism.default_rng(0))
     assert len(entries) == 3
     assert [e["day"] for e in entries] == [1, 2, 3]
     for e in entries:
@@ -89,8 +90,9 @@ def test_bilirubin_day3_median_higher_than_day1() -> None:
     must reflect this. Sweep 100 babies and check cohort medians."""
     d1 = []
     d3 = []
+    rng = determinism.default_rng(5)
     for i in range(100):
-        entries = build_bilirubin_observations(_newborn_record(f"POP-{i:05d}-BABY"))
+        entries = build_bilirubin_observations(_newborn_record(f"POP-{i:05d}-BABY"), rng)
         by_day = {e["day"]: e["value_mg_dl"] for e in entries}
         d1.append(by_day[1])
         d3.append(by_day[3])
@@ -99,12 +101,12 @@ def test_bilirubin_day3_median_higher_than_day1() -> None:
 
 def test_bilirubin_skipped_past_discharge() -> None:
     """A 2-day US LOS captures day 1 only; days 2/3 fall past discharge."""
-    entries = build_bilirubin_observations(_newborn_record(los_days=1))
+    entries = build_bilirubin_observations(_newborn_record(los_days=1), determinism.default_rng(0))
     assert len(entries) <= 1
 
 
 def test_bilirubin_noop_on_adult() -> None:
-    assert build_bilirubin_observations(_adult_record()) == []
+    assert build_bilirubin_observations(_adult_record(), determinism.default_rng(0)) == []
 
 
 # ---------------------------------------------------------------------------
@@ -113,7 +115,7 @@ def test_bilirubin_noop_on_adult() -> None:
 
 
 def test_cchd_emits_right_hand_and_foot_readings() -> None:
-    entries = build_cchd_pulse_ox(_newborn_record())
+    entries = build_cchd_pulse_ox(_newborn_record(), determinism.default_rng(0))
     assert len(entries) == 2
     sites = {e["site"] for e in entries}
     assert sites == {"right_hand", "foot"}
@@ -129,11 +131,11 @@ def test_cchd_skipped_when_los_shorter_than_24h() -> None:
         encounters=[Encounter(admission_datetime=admit, discharge_datetime=admit + timedelta(hours=12))],
         condition_event=ConditionEvent(condition_type="newborn_birth"),
     )
-    assert build_cchd_pulse_ox(rec) == []
+    assert build_cchd_pulse_ox(rec, determinism.default_rng(0)) == []
 
 
 def test_cchd_noop_on_adult() -> None:
-    assert build_cchd_pulse_ox(_adult_record()) == []
+    assert build_cchd_pulse_ox(_adult_record(), determinism.default_rng(0)) == []
 
 
 # ---------------------------------------------------------------------------

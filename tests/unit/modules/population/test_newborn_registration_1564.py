@@ -13,6 +13,7 @@ from __future__ import annotations
 
 from datetime import date
 
+from clinosim import determinism
 from clinosim.modules.population.engine import Household, PopulationRegistry
 from clinosim.modules.population.newborn import register_newborn
 from clinosim.types.patient import (
@@ -84,7 +85,7 @@ def test_register_newborn_inserts_into_registry_persons() -> None:
     reg = _registry_with_mother(mother)
     newborn = _newborn_profile(mother)
 
-    record = register_newborn(reg, mother, newborn)
+    record = register_newborn(reg, mother, newborn, rng=determinism.default_rng(0))
 
     assert record.person_id == newborn.patient_id
     assert reg.persons[newborn.patient_id] is record
@@ -97,7 +98,7 @@ def test_register_newborn_joins_mother_household() -> None:
     reg = _registry_with_mother(mother)
     newborn = _newborn_profile(mother)
 
-    record = register_newborn(reg, mother, newborn)
+    record = register_newborn(reg, mother, newborn, rng=determinism.default_rng(0))
 
     assert record.household_id == mother.household_id
     # Mother + newborn now in the household
@@ -111,8 +112,8 @@ def test_register_newborn_is_idempotent() -> None:
     reg = _registry_with_mother(mother)
     newborn = _newborn_profile(mother)
 
-    first = register_newborn(reg, mother, newborn)
-    second = register_newborn(reg, mother, newborn)
+    first = register_newborn(reg, mother, newborn, rng=determinism.default_rng(0))
+    second = register_newborn(reg, mother, newborn, rng=determinism.default_rng(0))
 
     assert first is second
     # Household still has exactly one entry for the newborn.
@@ -127,7 +128,7 @@ def test_register_newborn_not_in_initial_person_ids() -> None:
     reg = _registry_with_mother(mother)
     newborn = _newborn_profile(mother)
 
-    register_newborn(reg, mother, newborn)
+    register_newborn(reg, mother, newborn, rng=determinism.default_rng(0))
 
     assert mother.person_id in reg.initial_person_ids
     assert newborn.patient_id not in reg.initial_person_ids
@@ -141,7 +142,7 @@ def test_register_newborn_without_matching_household_still_registers() -> None:
     reg.initial_person_ids = set(reg.persons.keys())
     newborn = _newborn_profile(mother)
 
-    record = register_newborn(reg, mother, newborn)
+    record = register_newborn(reg, mother, newborn, rng=determinism.default_rng(0))
 
     assert record.person_id in reg.persons
     # No household entries exist to join; must not raise.
@@ -156,7 +157,7 @@ def test_register_newborn_carries_perinatal_conditions() -> None:
         ChronicCondition(code="P59.9", system="icd-10-cm", severity="mild"),
     ]
 
-    record = register_newborn(reg, mother, newborn)
+    record = register_newborn(reg, mother, newborn, rng=determinism.default_rng(0))
 
     assert record.chronic_conditions == ["P59.9"]
 
@@ -170,7 +171,7 @@ def test_register_newborn_without_config_leaves_biology_fields_at_defaults() -> 
     reg = _registry_with_mother(mother)
     newborn = _newborn_profile(mother)
 
-    record = register_newborn(reg, mother, newborn)
+    record = register_newborn(reg, mother, newborn, rng=determinism.default_rng(0))
 
     # No config → no biology init → fields stay at dataclass defaults.
     assert record.allergies is None
@@ -193,7 +194,7 @@ def test_register_newborn_with_config_attaches_nka_allergy_and_death_date() -> N
         time_range=(date(2026, 1, 1), date(2036, 1, 1)),
         snapshot_date=None,
     )
-    record = register_newborn(reg, mother, newborn, config=config)
+    record = register_newborn(reg, mother, newborn, config=config, rng=determinism.default_rng(0))
 
     # NKA baseline allergy is non-None (every PERSON must have ≥1 allergy
     # record; NKA is the positive assertion). ``is_nka`` flag + SNOMED
@@ -226,6 +227,7 @@ def test_newborn_affected_when_both_parents_cf_carriers() -> None:
     E84 on chronic_conditions."""
     from clinosim.types.population import PersonRecord
 
+    rng = determinism.default_rng(0)
     affected_count = 0
     carrier_count = 0
     normal_count = 0
@@ -249,7 +251,7 @@ def test_newborn_affected_when_both_parents_cf_carriers() -> None:
         )
         reg.initial_person_ids = set(reg.persons.keys())
         newborn = _newborn_profile(mother, pid=f"PT-NB-SGD-{i:03d}")
-        record = register_newborn(reg, mother, newborn)
+        record = register_newborn(reg, mother, newborn, rng=rng)
         phen = record.carrier_status.get("E84", "")
         if phen == "affected":
             affected_count += 1
@@ -276,7 +278,7 @@ def test_newborn_inherits_mother_race_and_ethnicity() -> None:
     reg = _registry_with_mother(mother)
     newborn = _newborn_profile(mother)
 
-    record = register_newborn(reg, mother, newborn)
+    record = register_newborn(reg, mother, newborn, rng=determinism.default_rng(0))
     assert record.race == "asian"
     assert record.ethnicity == "not_hispanic"
 
@@ -292,7 +294,7 @@ def test_newborn_race_defaults_empty_when_mother_has_no_race() -> None:
     reg = _registry_with_mother(mother)
     newborn = _newborn_profile(mother)
 
-    record = register_newborn(reg, mother, newborn)
+    record = register_newborn(reg, mother, newborn, rng=determinism.default_rng(0))
     assert record.race == ""
     assert record.ethnicity == ""
 
@@ -320,7 +322,7 @@ def test_newborn_atopic_predisposition_default_non_atopic_mother() -> None:
     reg = _registry_with_mother(mother)
     newborn = _newborn_profile(mother)
 
-    record = register_newborn(reg, mother, newborn)
+    record = register_newborn(reg, mother, newborn, rng=determinism.default_rng(0))
     assert record.atopic_predisposition == 1.0
 
 
@@ -344,7 +346,7 @@ def test_newborn_atopic_predisposition_raised_for_atopic_mother() -> None:
     reg = _registry_with_mother(mother)
     newborn = _newborn_profile(mother)
 
-    record = register_newborn(reg, mother, newborn)
+    record = register_newborn(reg, mother, newborn, rng=determinism.default_rng(0))
     assert record.atopic_predisposition == 2.0
 
 
@@ -388,7 +390,7 @@ def test_newborn_atopic_predisposition_two_atopic_parents() -> None:
     reg.initial_person_ids = set(reg.persons.keys())
     newborn = _newborn_profile(mother)
 
-    record = register_newborn(reg, mother, newborn)
+    record = register_newborn(reg, mother, newborn, rng=determinism.default_rng(0))
     assert record.atopic_predisposition == 3.5
 
 
@@ -422,7 +424,7 @@ def test_newborn_atopic_predisposition_father_only_atopic() -> None:
     reg.initial_person_ids = set(reg.persons.keys())
     newborn = _newborn_profile(mother)
 
-    record = register_newborn(reg, mother, newborn)
+    record = register_newborn(reg, mother, newborn, rng=determinism.default_rng(0))
     assert record.atopic_predisposition == 2.0
 
 
@@ -486,7 +488,7 @@ def test_newborn_atopic_predisposition_ignores_resolved_allergy() -> None:
     reg = _registry_with_mother(mother)
     newborn = _newborn_profile(mother)
 
-    record = register_newborn(reg, mother, newborn)
+    record = register_newborn(reg, mother, newborn, rng=determinism.default_rng(0))
     assert record.atopic_predisposition == 1.0
 
 
@@ -516,16 +518,16 @@ def test_newborn_gets_identity_timeline_when_locale_has_yaml() -> None:
     assert mother.identity is not None
 
     newborn = _newborn_profile(mother)
-    record = register_newborn(reg, mother, newborn, config=config)
+    record = register_newborn(reg, mother, newborn, config=config, rng=determinism.default_rng(0))
     assert record.identity is not None
     # Enrollment list is populated (JP locale ships identity.yaml).
     assert len(record.identity.enrollments) >= 0  # may be 0 for age 0 scheme-less; just check attribute shape
 
 
-def test_register_newborn_with_config_is_deterministic() -> None:
-    """Phase A biology init is driven by sub-seeds derived from the
-    person_id, so two registrations of the same newborn (across runs
-    with the same master seed) produce the same death-date decision."""
+def test_register_newborn_with_config_same_rng_same_result() -> None:
+    """Phase A biology init draws from the generator passed in, so two
+    registrations of the same newborn from the same generator state produce
+    the same death-date decision."""
     from types import SimpleNamespace
 
     def _run() -> tuple[bool, object]:
@@ -538,7 +540,7 @@ def test_register_newborn_with_config_is_deterministic() -> None:
             time_range=(date(2026, 1, 1), date(2036, 1, 1)),
             snapshot_date=None,
         )
-        rec = register_newborn(reg, mother, newborn, config=config)
+        rec = register_newborn(reg, mother, newborn, config=config, rng=determinism.default_rng(0))
         return rec.allergies is not None, rec.date_of_death
 
     first = _run()
