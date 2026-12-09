@@ -473,7 +473,7 @@ rec.my_typed_field = [asdict(r) for r in my_records]
 
 ## 拡張点の使い方
 
-**3 つの registry はいずれも core dispatch を編集せず、登録だけで拡張** します。core を直接編集してはいけません。
+**以下の 3 つの registry はいずれも core dispatch を編集せず、登録だけで拡張** します。core を直接編集してはいけません。stay の内部には (AD-72) さらに 2 つの拡張点があり、どちらも `clinosim/modules/clinical_course/` にある単なる list で、関数 1 つと entry 1 つを足せば拡張でき、`clinosim/simulator/` は編集しません: complication action handler (`complication_handlers/__init__.py` の `COMPLICATION_ACTION_HANDLERS`。各要素は `ComplicationActionHandler(kind, order, applies, run)` で `order` 順に走る) と、退院基準 (`discharge_criteria.py` の `DISCHARGE_CRITERIA`。各要素は `DischargeCriterion(name, blocks_release, keeps_at_ceiling)`)。[`recipes/complication.ja.md`](recipes/complication.ja.md) と [`architecture/adr-history.ja.md`](architecture/adr-history.ja.md) の AD-72 を参照。それ以外の stay 内の各 step は、所有 module の固定順の呼び出しのままです。
 
 ### A. FHIR リソースを追加する (`register_bundle_builder`, AD-56)
 

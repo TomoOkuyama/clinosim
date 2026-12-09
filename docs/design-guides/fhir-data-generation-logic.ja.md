@@ -191,11 +191,14 @@ def _bb_<topic>(ctx: BundleContext) -> list[dict]:
 | `ctx.record` | CIF 患者 record(dict-like、`record.orders` / `record.lab_results` / `record.extensions[X]` 等) |
 | `ctx.country` | `"US"` / `"JP"` — 出力言語は `lang_for`、国ルールは `is_jp` / `is_us` に渡す |
 | `ctx.patient_id` | `Patient/<id>` reference 解決 |
+| `ctx.patient_sex` | 患者の性別 |
 | `ctx.primary_enc_id` | primary encounter id |
 | `ctx.roster_map` | staff roster lookup |
 | `ctx.hospital_config` | hospital config(department, ward, etc.) |
 | `ctx.is_readmission`, `ctx.prior_encounter_id` | readmission context |
 | `ctx.primary_dx_code`, `ctx.admit_dx_code` | encounter dx codes |
+
+安定した公開 field は `ctx.record`、`ctx.country`、`ctx.patient_id`、`ctx.patient_sex`、`ctx.primary_enc_id` だけ (MINOR リリースをまたいで保証、`clinosim.api.BundleContext`)。それ以外の field (`roster_map`、`hospital_config`、readmission / diagnosis 系など) は export の内部配線で、MINOR リリースで名前変更・削除されうるため、out-of-tree の builder は読まない。
 
 builder は `ctx` の field しか触らない(global state なし、AD-16 維持)。
 
@@ -476,7 +479,7 @@ def _bb_foo(ctx):
 
 **Fix**: Layer 2 canonical loader を import(`from clinosim.modules.order.panel_grouping import load_panel_definitions`)。
 
-**Precedent(共通ロジック統一 2026-07-02)**: `_fhir_localization.py`(現 `fhir_r4/lib/localization.py`)は locale の shared YAML(`med_terms_ja.yaml` / the retired `drug_names_ja.yaml` (deleted #1876; replaced by `load_narrative_display_dict` catalog UNION) / `department_display.yaml`)を builder 内 `yaml.safe_load` で inline 読みしていたが、`clinosim/locale/loaders/` の canonical cached loader(`medical_display.py:load_med_terms_ja()` / `narrative.py:load_narrative_display_dict()` / `medical_display.py:load_department_display()`、いずれも `clinosim/locale/loader.py` 経由で後方互換 re-export)に移設済。locale データが必要な builder はこれらを import する — 新たな inline YAML read を builder に書かない。cached loader の戻り値は共有 instance につき mutate 禁止。
+**Precedent(共通ロジック統一 2026-07-02)**: `_fhir_localization.py`(現 `fhir_r4/lib/localization.py`)は locale の shared YAML(`med_terms.yaml`(当時の名前は `med_terms_ja.yaml`)/ the retired `drug_names_ja.yaml` (deleted #1876; replaced by `load_narrative_display_dict` catalog UNION) / `department_display.yaml`)を builder 内 `yaml.safe_load` で inline 読みしていたが、`clinosim/locale/loaders/` の canonical cached loader(`medical_display.py:load_med_terms_ja()` / `narrative.py:load_narrative_display_dict()` / `medical_display.py:load_department_display()`、いずれも `clinosim/locale/loader.py` 経由で後方互換 re-export)に移設済。locale データが必要な builder はこれらを import する — 新たな inline YAML read を builder に書かない。cached loader の戻り値は共有 instance につき mutate 禁止。
 
 ### E.4 ❌ CIF に display 文字列を書き込む(AD-30 違反)
 

@@ -240,11 +240,19 @@ is the uniform input to a builder:
 | `ctx.record` | CIF patient record (dict-like: `record.orders` / `record.lab_results` / `record.extensions[X]`, etc.) |
 | `ctx.country` | `"US"` / `"JP"` — passed to `lang_for` for the output language and to `is_jp` / `is_us` for country rules |
 | `ctx.patient_id` | For resolving `Patient/<id>` references |
+| `ctx.patient_sex` | The patient's sex |
 | `ctx.primary_enc_id` | Primary encounter id |
 | `ctx.roster_map` | Staff roster lookup |
 | `ctx.hospital_config` | Hospital config (department, ward, etc.) |
 | `ctx.is_readmission`, `ctx.prior_encounter_id` | Readmission context |
 | `ctx.primary_dx_code`, `ctx.admit_dx_code` | Encounter dx codes |
+
+Only `ctx.record`, `ctx.country`, `ctx.patient_id`, `ctx.patient_sex` and
+`ctx.primary_enc_id` are the stable public fields (promised across MINOR
+releases, `clinosim.api.BundleContext`). The other fields (`roster_map`,
+`hospital_config`, the readmission and diagnosis fields, ...) are export
+plumbing that may be renamed or removed in a MINOR release, so an
+out-of-tree builder does not read them.
 
 A builder touches only fields on `ctx` (no global state — preserves
 AD-16).
@@ -588,7 +596,7 @@ def _bb_foo(ctx):
 
 **Precedent (shared-logic unification 2026-07-02)**:
 `_fhir_localization.py` (now `fhir_r4/lib/localization.py`) used to load locale's shared YAML
-(`med_terms_ja.yaml` / the retired `drug_names_ja.yaml` (deleted #1876; replaced by `load_narrative_display_dict` catalog UNION) /
+(`med_terms.yaml`, then named `med_terms_ja.yaml` / the retired `drug_names_ja.yaml` (deleted #1876; replaced by `load_narrative_display_dict` catalog UNION) /
 `department_display.yaml`) with inline `yaml.safe_load` from inside
 the builder — this has been moved to the canonical cached loaders in
 `clinosim/locale/loaders/` (`medical_display.py:load_med_terms_ja()` /
