@@ -92,6 +92,15 @@ Full walk-through: [Installation](getting-started/installation.md) →
 
     [→ Adding a module](CONTRIBUTING-modules.md)
 
+-   :material-stethoscope: **For clinicians**
+
+    ---
+
+    Find, change and check the clinical content of your specialty (diseases,
+    drugs, labs, nursing) without programming.
+
+    [→ For clinicians](clinical/README.md)
+
 </div>
 
 ---

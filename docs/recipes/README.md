@@ -4,6 +4,8 @@ Japanese: [`README.ja.md`](README.ja.md).
 
 One page per kind of change: what you add, the files you touch, the test that fails when one is skipped (each table was derived by adding a real example on a throw-away copy and running the suites; the example is named in the recipe), the order, the check, and the sources the entry must cite.
 
+Clinicians who want to change something that already exists (a dose, a lab range, a nursing assessment) should start at [For clinicians](../clinical/README.md), which finds the file by specialty. The recipes below cover adding something new.
+
 The recipes for a new module, a new hook and a new extension point (A, B and C) are in [`docs/CONTRIBUTING-modules.md`](../CONTRIBUTING-modules.md); they are not repeated here.
 
 | Recipe | What you add |

@@ -89,6 +89,14 @@ clinosim eval -d ./jp-100                                # 評価
 
     [→ Adding a module](CONTRIBUTING-modules.ja.md)
 
+-   :material-stethoscope: **臨床の方へ**
+
+    ---
+
+    ご自身の診療科の臨床内容 (疾患、薬剤、検査、看護) を、プログラミングなしで探し、変更し、確認します。
+
+    [→ 臨床の方へ](clinical/README.ja.md)
+
 </div>
 
 ---

@@ -82,6 +82,7 @@ JP のワーファリン服用患者では、clinosim の生理学エンジン�
 | データ品質・評価 | [`docs/eval.md`](docs/eval.ja.md) |
 | JP-CLINS プロファイル対応 | [`docs/jp-clins.md`](docs/jp-clins.ja.md) |
 | コントリビュート | [`CONTRIBUTING.md`](CONTRIBUTING.ja.md) |
+| 臨床の方へ (ご自身の領域の臨床内容を更新する) | [`docs/clinical/README.ja.md`](docs/clinical/README.ja.md) |
 | AI エージェント規約 (英語) | [`AGENTS.md`](AGENTS.md) |
 | 変更履歴 | [`CHANGELOG.md`](CHANGELOG.ja.md) |
 
