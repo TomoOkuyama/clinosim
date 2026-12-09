@@ -326,8 +326,8 @@ pin mismatch や validation failure で CI が自動 fail します。
 バージョン / SHA256 が集約:
 
 ```env
-VALIDATOR_VERSION=6.10.4
-VALIDATOR_SHA256=1106b9d5...
+VALIDATOR_VERSION=7.0.9
+VALIDATOR_SHA256=231fad8b...
 
 # Installed into the validator's package cache under the id#version that
 # JP-CLINS / JP-eCheckup declare as dependencies (no registry publishes them)

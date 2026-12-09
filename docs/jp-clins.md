@@ -234,8 +234,8 @@ interchange.
 `.github/jp-validator-pins.env` collects the versions / SHA256 hashes of the validator and the IG packages:
 
 ```env
-VALIDATOR_VERSION=6.10.4
-VALIDATOR_SHA256=1106b9d5...
+VALIDATOR_VERSION=7.0.9
+VALIDATOR_SHA256=231fad8b...
 
 # Installed into the validator's package cache under the id#version that
 # JP-CLINS / JP-eCheckup declare as dependencies (no registry publishes them)
