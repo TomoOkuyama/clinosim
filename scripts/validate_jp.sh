@@ -292,6 +292,44 @@ _verify_sha256() {
     return 0
 }
 
+# Issue #4735: the JP terminology package carries a fragment of LOINC
+# (CodeSystem url http://loinc.org, content "fragment"). The validator sends
+# a loaded code system to the terminology server as a tx-resource, and from
+# 2026-12-07 tx.fhir.org refuses LOINC sent that way, failing every LOINC-coded
+# element. tx.fhir.org holds the full LOINC, so drop the fragment from the
+# cached package (file, .index.json entry, and the .index.db the validator
+# rebuilds) and let the server check LOINC codes itself. The Japanese display
+# supplement of LOINC is a different CodeSystem and stays.
+_drop_loinc_fragment() {
+    local pkg_dir="$1"
+    python3 - "$pkg_dir" <<'PY'
+import json, os, sys
+pkg = sys.argv[1]
+index_path = os.path.join(pkg, ".index.json")
+if not os.path.isfile(index_path):
+    sys.exit(0)
+with open(index_path, encoding="utf-8") as fh:
+    index = json.load(fh)
+drop = [
+    e["filename"] for e in index.get("files", [])
+    if e.get("resourceType") == "CodeSystem"
+    and e.get("url") == "http://loinc.org"
+    and e.get("content") == "fragment"
+]
+if not drop:
+    sys.exit(0)
+for name in drop:
+    os.remove(os.path.join(pkg, name))
+    print(f"  drop: {name} (LOINC fragment; tx.fhir.org checks LOINC)")
+index["files"] = [e for e in index["files"] if e["filename"] not in drop]
+with open(index_path, "w", encoding="utf-8") as fh:
+    json.dump(index, fh)
+db = os.path.join(pkg, ".index.db")
+if os.path.exists(db):
+    os.remove(db)
+PY
+}
+
 # JP Core:優先順位 = 直接 URL > package id#version > profile URL fallback
 _resolve_ig() {
     local label="$1"; local pkg_id="$2"; local pkg_ver="$3"
@@ -313,6 +351,7 @@ _resolve_ig() {
             rm -rf "$cached"
             mkdir -p "$cached"
             tar -xzf "$dest" -C "$cached"
+            _drop_loinc_fragment "$cached/package"
             echo "  cache: $label -> ${pkg_id}#${pkg_ver}"
             return 0
         fi
