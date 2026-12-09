@@ -22,6 +22,9 @@ spec
 | `myocardial_injury` (alias: disease YAML 上の `causes_myocardial_injury`) | scenario | `acute_mi.yaml` | `physiology.engine.derive_lab_values` | Troponin_I → ACS-grade (~10-100 ng/mL); CK_MB も上昇 |
 | `causes_vte` | scenario | `pulmonary_embolism.yaml`, `deep_vein_thrombosis.yaml`, `cerebral_infarction.yaml` (embolic) | `derive_lab_values` | D_dimer → VTE-positive (clamp 0.15-20 μg/mL FEU; PE/DVT/CI admit p50 ≥ 4) |
 | `on_warfarin` | medication | `PatientProfile.current_medications` (慢性 AF / post-VTE) **または** 入院中 warfarin order のオーダー日の翌日から、作用の割合が 0 を超える間 (`observation.engine.medication_effect_share`、Issue #4274) | `derive_lab_values` | PT_INR → 治療域 2.5 + half-gain 併存疾患摂動。`warfarin_effect` に応じて非服用時の値から按分 (開始後 4 日の作用発現で直線的に上昇、中止後 5 日の washout で直線的に低下、Issue #4178、#4274)、PT も同時 (PT = 12 × PT_INR) |
+| `warfarin_effect` | medication (float、0.0-1.0) | `medication_flags_from_context`: `observation.engine.medication_effect_share("warfarin", ...)`、その日の warfarin の作用の割合 (開始後の作用発現で上昇、定常状態で 1.0、中止後の washout で低下、非服用で 0.0、Issue #4178、#4274) | `derive_lab_values` (`_add_pt_inr`) | `on_warfarin` の PT_INR 上昇を按分する (その行を参照) |
+| `ldl_reduction` | medication (float、0.0-1.0) | `medication_flags_from_context`: 患者のスタチンがその強度で取り除く未治療 LDL の割合に、有効な ezetimibe がさらに取り除く割合を足したもの (`statin_response.ldl_reduction`、どちらもなければ 0.0、Issue #2917、#2947) | `derive_lab_values` (`lipid_panel`) | LDL をその割合だけ下げ、総コレステロールを同じ量だけ下げる |
+| `marrow_suppression` | call site からの入力 (`MarrowSuppression` または `None`。helper の flag ではない、下の「既知の例外」参照) | `simulator/outpatient.py::_visit_true_labs`。外来化学療法のサイクル受診で `simulator/outpatient_oncology.py::visit_marrow_suppression` が求める (Issue #4687) | `derive_lab_values` (`_add_differential_counts`) | サイクル日の血球への作用に応じて、好中球・その他の白血球・血小板を下げる |
 | `hai_inflammation_lift` | post-encounter (日次 loop flag ではない) | `hai` POST_ENCOUNTER enricher が populate する `extensions["hai"]` (Phase 3a) — `modules/hai/reference_data/hai_lab_lift.yaml` の CDC 重症度 proxy (現在 clabsi/vap 0.40、cauti 0.20) × ramp factor (`min(1.0, days_since_onset / ramp_peak_days)`、同 yaml で `ramp_peak_days` = 1) | `derive_lab_values` (kwarg) | `effective_infl = min(1.0, infl + lift)` を CRP + WBC 公式にのみ流す。**Phase 3a は日次 loop の merge 経由で本 kwarg 付きで `derive_lab_values` を呼ばない**。代わりに `modules/hai/lab_lift.apply_hai_lab_lift` が日次 loop 後に closed-form 順方向 delta を直接 obs.value に適用する (noise + circadian を保存)。本 kwarg は `_hai_lift_delta` が公式を正確に mirror できるように存在する。 |
 
 ## Helper アーキテクチャ
@@ -37,10 +40,11 @@ def scenario_flags_from_protocol(protocol) -> dict[str, bool]:
     ...
 
 def medication_flags_from_context(patient, medication_orders=None,
-                                  admission_date=None, current_day=None) -> dict[str, bool]:
+                                  admission_date=None, current_day=None) -> dict[str, bool | float]:
     """患者 + encounter context から全 medication flag を read。
 
-    現在 {"on_warfarin": bool} を返す。DOAC (apixaban / rivaroxaban
+    現在 {"on_warfarin": bool, "warfarin_effect": float,
+    "ldl_reduction": float} を返す。DOAC (apixaban / rivaroxaban
     / edoxaban / dabigatran) は意図的に **検出しない** — 臨床実務は
     DOAC の INR モニタリングをせず、DOAC の INR lift モデルは
     臨床的に誤解を招くため。新 medication coupling 追加時は本 dict
@@ -65,6 +69,8 @@ flags = {
 # modules/observation/true_labs.py::patient_true_labs → derive_lab_values(state, ..., **flags)
 true_labs = patient_true_labs(state, patient, at, flags)
 ```
+
+`patient_true_labs` は flag でない入力も供給する: `hba1c_latent` と `ldl_latent` (サンプリング時点の患者の潜在値、`physiology.engine` の `hba1c_latent_at` / `ldl_latent_at`)、および caller が持つ場合の `sao2_pct`。call site はこれらを渡さない。
 
 **Phase 3a 順方向 delta path** (call-site merge とは別):
 
@@ -118,6 +124,8 @@ merge した `flags` を `modules/observation/true_labs.py::patient_true_labs` �
 単一 edit point であり、新 flag は `**flags` splat 経由で自動的に
 5 site すべてに届く。
 
+**既知の例外。** `marrow_suppression` (Issue #4687) はこの規則に従っていない。`simulator/outpatient.py::_visit_true_labs` が、2 つの helper のあとで flag の dict に直接 (`"marrow_suppression": marrow_suppression`) 加える。この値は 1 回の受診のサイクル日の化学療法の作用で、protocol や患者の薬剤からでなく受診の spec から計算するためである。`derive_lab_values` に届くのはこの 1 site だけで、ほかの 4 site は marrow の作用を渡さず、どちらの helper も返さない。これは単一 edit point の規則からの逸脱として記録しているもので、真似るべきパターンではない。
+
 ## DOAC 除外 (Phase 2b 臨床判断)
 
 PT_INR について、DOAC 薬剤 (apixaban / rivaroxaban / edoxaban /
@@ -128,8 +136,8 @@ Core compliance + 臨床整合」原則に反する。詳細は PR #82 (Phase 2b
 
 ## 関連
 
-- [DESIGN.md](DESIGN.ja.md) AD-57 (BNP-pattern surgical) / AD-59
-  (per-order sub-rng) / AD-56 (enricher registry)
+- [docs/architecture/architecture-notes.md](docs/architecture/architecture-notes.ja.md) (ADR 一覧) AD-57 (BNP-pattern surgical) / AD-59
+  (per-order sub-rng。AD-74 が置き換えた) / AD-56 (enricher registry)
 - [AGENTS.md](AGENTS.md) 「Module independence and extension points (AD-55 / AD-56 / AD-58)」
 - [docs/CONTRIBUTING-modules.md](docs/CONTRIBUTING-modules.ja.md)
   「PR 検証ガイド」+ 「sub-seed 導出ルール」

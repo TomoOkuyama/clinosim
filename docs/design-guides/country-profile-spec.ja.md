@@ -18,7 +18,7 @@ YAML の読み込みと検証は
 | 国で何が違うか | 置き場所 | 例 |
 |---|---|---|
 | 値: コード・表示文言・閾値・率・年齢の区切り・単位・書式・一覧 | YAML (`clinosim/locale/<cc>/`、モジュールの `reference_data/`、`clinosim/codes/data/`) | 退院基準、手術までの時間、氏名の順序、電話の書式、保険者表 |
-| 一部の国だけが使うアルゴリズム | コード (名前付きの実装) | JSN の eGFR 式、保険者番号の検証番号、JTAS と ESI のトリアージ |
+| 一部の国だけが使うアルゴリズム | コード (名前付きの実装) | JSN の eGFR 式、保険者番号の検証番号 (`identity_provider`)、JTAS と ESI のトリアージ |
 | 国がどのアルゴリズム・プロファイル・機能・コード体系を使うか | 国プロファイル (YAML) | `implementations.egfr_equation: jsn`、`fhir_profiles: [jp_core, jp_clins]` |
 
 国の追加はデータの変更 (プロファイルとその locale YAML) で済み、コードを足すのは
@@ -58,7 +58,7 @@ YAML の読み込みと検証は
 | `features` | 国ごとに有効・無効を切り替える機能 (`health_checkup`、`care_level`、`maternal_tdap` など)。 |
 | `formats` | 氏名の順序 (`given_family` / `family_given`、`formats.name_parts(family, given)` で適用)、日付・時刻・日時の書式、医師名の敬称 (`physician_name_prefix`)。 |
 | `healthcare_system` | `clinosim/config/` にある国の医療制度 YAML のファイル名 (拡張子なし、`us`・`japan`)。root の既定値は無い。 |
-| `implementations` | アルゴリズムの種類ごとに使う実装の名前 (`egfr_equation`、`triage_scale`、`copay_rule`、`insurer_number` など)。 |
+| `implementations` | アルゴリズムの種類ごとに使う実装の名前 (`egfr_equation`、`pediatric_egfr_equation`、`identity_provider`、`triage_scale`、`lab_coding`、`drug_system`、`drug_order_code`、`copay_rule`。`clinosim/locale/_root/country.yaml` が宣言する種類)。 |
 
 住所と電話の書式は `clinosim/locale/<cc>/addresses.yaml` のパターン
 (`street_line`、`apartment_line`、`phone.{mobile,landline,staff_work,ward}`、
