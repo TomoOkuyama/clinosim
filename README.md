@@ -82,6 +82,7 @@ Prior-art comparison (Synthea): [docs/synthea-comparison.md](docs/synthea-compar
 | Data quality & evaluation | [`docs/eval.md`](docs/eval.md) |
 | JP-CLINS profile support | [`docs/jp-clins.md`](docs/jp-clins.md) |
 | Contributing | [`CONTRIBUTING.md`](CONTRIBUTING.md) |
+| For clinicians (update the clinical content of your area) | [`docs/clinical/README.md`](docs/clinical/README.md) |
 | AI-agent conventions | [`AGENTS.md`](AGENTS.md) |
 | Changelog | [`CHANGELOG.md`](CHANGELOG.md) |
 

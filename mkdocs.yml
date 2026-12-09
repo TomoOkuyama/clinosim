@@ -179,6 +179,12 @@ nav:
       - Data flow: architecture/data-flow.md
       - Module dependency graph: architecture/module-dependency-graph.md
       - Post-C refactor layout (narrative + simulator + population engine split): architecture/post-c-refactor-split.md
+  - For clinicians:
+      - Start here: clinical/README.md
+      - By specialty: clinical/specialties.md
+      - Nursing: clinical/nursing.md
+      - Cross-cutting content: clinical/cross-cutting.md
+      - Editing and checking: clinical/editing-and-checking.md
   - Guides:
       - Adding a module: CONTRIBUTING-modules.md
       - Contributor recipes: recipes/README.md

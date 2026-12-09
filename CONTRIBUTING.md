@@ -15,6 +15,8 @@ properties the project relies on:
   patient data / PHI / PII. All output must be fully synthetic. See the
   disclaimers in the [README](README.md#clinosim).
 
+If you are a physician or nurse who wants to update the clinical content of your area, start at [`docs/clinical/README.md`](docs/clinical/README.md).
+
 If you're going to work on the code, please also read:
 
 - [`docs/CONTRIBUTING-modules.md`](docs/CONTRIBUTING-modules.md) — the

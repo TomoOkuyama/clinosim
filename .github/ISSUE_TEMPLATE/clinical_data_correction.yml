@@ -7,6 +7,8 @@ body:
   - type: markdown
     attributes:
       value: |
+        Clinicians who want to find the file that holds a value, or fix it themselves, can start at docs/clinical/README.md.
+
         Use this form when generated data contradicts clinical knowledge or a published source. A correction needs a source that you have read: please do not cite from memory. Maintainers add the domain label (for example `domain:order`) and `needs-source` when a source is missing.
 
         Do not paste real patient data. clinosim output is synthetic; a synthetic record id is fine.

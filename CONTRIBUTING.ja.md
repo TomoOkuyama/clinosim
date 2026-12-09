@@ -15,6 +15,8 @@
   / 再現しない。全出力は完全合成。[README](README.ja.md#clinosim)
   の免責参照。
 
+医師・看護師としてご自身の領域の臨床内容を更新したい場合は、[`docs/clinical/README.ja.md`](docs/clinical/README.ja.md) から始めてください。
+
 コードに触れる予定なら以下も読んでください:
 
 - [`docs/CONTRIBUTING-modules.md`](docs/CONTRIBUTING-modules.ja.md) —
