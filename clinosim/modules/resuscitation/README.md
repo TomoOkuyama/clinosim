@@ -23,7 +23,7 @@ An in-hospital death of a patient whose code status is "For resuscitation" used 
 
 ## Determinism
 
-The duration is drawn from a per-stay sub-RNG seeded by `clinosim.seeding.resuscitation_seed(patient_id, encounter_id)` (SHA-256 of the ids), so no existing RNG stream is read or shifted. Everything else is a pure function of the death time and the YAML. The enricher runs at `POST_RECORDS` order 55, after `code_status` (50), and is idempotent.
+The duration is the one draw, from the enricher's per-stay generator (`derive_sub_seed(master_seed, ENRICHER_SEED_OFFSETS["resuscitation"], encounter_id)`, the same pattern as `code_status`). Everything else is a pure function of the death time and the YAML. The enricher runs at `POST_RECORDS` order 55, after `code_status` (50), and is idempotent.
 
 ## Public API
 
@@ -34,7 +34,7 @@ from clinosim.modules.resuscitation.enricher import enrich_resuscitation
 
 ## Dependencies
 
-`clinosim.modules.code_status` (the tier and its SNOMED code), `clinosim.codes.procedures` (catalog entry `cpr`), `clinosim.modules.order.placed_order_mar.stable_nurse`, `clinosim.seeding`, pydantic (the rules YAML is validated at load).
+`clinosim.modules.code_status` (the tier and its SNOMED code), `clinosim.codes.procedures` (catalog entry `cpr`), `clinosim.modules.order.placed_order_mar.stable_nurse`, `clinosim.seeding` (`ENRICHER_SEED_OFFSETS`, `derive_sub_seed`), pydantic (the rules YAML is validated at load).
 - `clinosim.modules.code_status` — also `load_reference` (lazy, in-function import).
 
 ## Constants and configuration
@@ -54,4 +54,4 @@ clinosim/modules/resuscitation/
 
 ## Enricher wiring
 
-Registered in [`clinosim/simulator/enrichers.py`](../../simulator/enrichers.py): `name="resuscitation"`, `stage=POST_RECORDS`, `order=55` (after `code_status` 50, before `care_level` 60), always on. The sub-seed is `clinosim.seeding.resuscitation_seed(patient_id, encounter_id)`; it is not an `ENRICHER_SEED_OFFSETS` entry.
+Registered in [`clinosim/simulator/enrichers.py`](../../simulator/enrichers.py): `name="resuscitation"`, `stage=POST_RECORDS`, `order=55` (after `code_status` 50, before `care_level` 60), always on. The sub-seed offset is `ENRICHER_SEED_OFFSETS["resuscitation"]` (`0x5253`, `"RS"`).

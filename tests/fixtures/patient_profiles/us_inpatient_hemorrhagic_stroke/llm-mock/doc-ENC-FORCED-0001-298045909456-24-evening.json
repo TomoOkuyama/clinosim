@@ -1,0 +1,29 @@
+{
+  "document_id": "doc-ENC-FORCED-0001-298045909456-24-evening",
+  "encounter_id": "ENC-FORCED-0001-298045909456",
+  "narrative": {
+    "facts_used": [
+      "ctx.shift",
+      "ctx.author_practitioner_id",
+      "ctx.vitals.shift",
+      "ctx.vitals.shift.pain",
+      "ctx.vitals.shift.fever",
+      "ctx.intake_output_records.previous_day",
+      "ctx.devices.shift",
+      "ctx.orders.diet.shift",
+      "ctx.adl_assessments.shift",
+      "ctx.medications.today",
+      "ctx.day_index"
+    ],
+    "generated_at": "2024-06-18T00:00:00Z",
+    "generator": "llm-mock",
+    "generator_metadata": {
+      "day_index": 2,
+      "generator": "template",
+      "lang": "en",
+      "shift": "evening"
+    },
+    "sections": {},
+    "text": "[Nursing Shift Note - evening shift] Day 3\nRecorded by: Stacy French\nPatient status: BP 107/75, HR 127, SpO2 97%, T 37.4°C.\nMeds administered: Nicardipine, NS 80 mL/h.\nheadache reported, NRS 6.\nFever 38.3°C; observation continued.\nPrevious day (6/16) fluid balance: intake 1321 mL, output 1479 mL (urine 710 mL), net -158 mL.\nIndwelling urinary catheter in place; securement, urine flow and character observation continued.\nDiet: Soft diet, feeding needs partial help, oral intake the previous day 763 mL.\nADL: Barthel Index 50/100 (moderate assistance); mobility walks with help, toileting needs partial help. Assistance provided as needed."
+  }
+}

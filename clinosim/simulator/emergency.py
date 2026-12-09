@@ -806,7 +806,7 @@ def _simulate_ed_visit(
         else []
     )
     # Issue #3063: procedures the protocol performs at an age (lumbar
-    # puncture for a febrile infant 8-21 days old); no draw.
+    # puncture for a febrile infant 8-21 days old); only a site detail draws.
     _age_rules = (protocol or {}).get("procedures_by_age_days") or []
     if _age_rules and patient.date_of_birth is not None:
         from clinosim.modules.procedure.engine import age_gated_procedures
@@ -820,6 +820,7 @@ def _simulate_ed_visit(
             len(ed_procedures),
             country=country,
             performer_id=encounter.attending_physician_id,
+            rng=rng,
         )
     # Issue #2863: on the visit's own workflow, inside the ED stay.
     from clinosim.simulator.ed_procedures import time_ed_procedures

@@ -2,7 +2,7 @@
 
 Side of paired-site operations, access site and target vessel of a PCI, the
 insertion vein of a central line, and bedside durations from the procedure
-catalog; all drawn from a dedicated sub-seed so no shared stream moves.
+catalog; the side and sites are drawn from the stay's generator, which the caller passes in.
 """
 
 from __future__ import annotations
@@ -33,15 +33,15 @@ pytestmark = pytest.mark.unit
 _T0 = datetime(2026, 3, 1, 8, 0)
 
 
-def _bedside(disease: str, enc: str, seed: int = 1, severity: str = "severe"):
-    rng = np.random.default_rng(seed)
+def _bedside(disease: str, enc: str, rng: np.random.Generator, severity: str = "severe"):
     return generate_bedside_procedures("P", enc, disease, _T0, severity, rng, "US", performer_id="D1"), rng
 
 
 def test_pci_records_target_vessel_and_access_site():
     vessels, accesses = set(), set()
+    rng = np.random.default_rng(11)
     for i in range(80):
-        d = procedure_details("coronary_pci", f"ENC-{i}")
+        d = procedure_details("coronary_pci", f"ENC-{i}", rng)
         assert d.target_vessel in snomed_map("coronary_vessel").values()
         assert d.access_site in snomed_map("arterial_access_site").values()
         assert d.laterality == ""
@@ -52,31 +52,37 @@ def test_pci_records_target_vessel_and_access_site():
 
 def test_central_line_records_an_insertion_vein_and_side():
     veins = Counter()
+    rng = np.random.default_rng(12)
     for i in range(120):
-        d = procedure_details("central_line", f"ENC-{i}")
+        d = procedure_details("central_line", f"ENC-{i}", rng)
         assert d.body_site_code in snomed_map("central_vein").values()
         assert d.laterality in ("left", "right")
         veins[d.body_site_code] += 1
     assert len(veins) == 3
 
 
-def test_details_are_deterministic_and_untouched_types_are_empty():
-    assert procedure_details("central_line", "ENC-9") == procedure_details("central_line", "ENC-9")
-    empty = procedure_details("urinary_catheter", "ENC-9")
+def test_details_follow_the_generator_and_untouched_types_draw_nothing():
+    assert procedure_details("central_line", "ENC-9", np.random.default_rng(5)) == procedure_details(
+        "central_line", "ENC-9", np.random.default_rng(5)
+    )
+    rng = np.random.default_rng(5)
+    empty = procedure_details("urinary_catheter", "ENC-9", rng)
     assert (empty.laterality, empty.access_site, empty.target_vessel, empty.body_site_code) == ("", "", "", "")
+    assert rng.bit_generator.state == np.random.default_rng(5).bit_generator.state  # nothing drawn
 
 
 def test_stroke_craniotomy_is_on_the_stay_lesion_side():
     for i in range(30):
         enc = f"ENC-{i}"
-        assert procedure_details("craniotomy_hematoma_evacuation", enc, "hemorrhagic_stroke").laterality == (
-            stroke_lesion_side(enc)
-        )
+        assert procedure_details(
+            "craniotomy_hematoma_evacuation", enc, np.random.default_rng(i), "hemorrhagic_stroke"
+        ).laterality == (stroke_lesion_side(enc))
 
 
 def test_non_stroke_craniotomy_draws_a_side_from_both():
+    rng = np.random.default_rng(13)
     sides = {
-        procedure_details("craniotomy_hematoma_evacuation", f"ENC-{i}", "subdural_hematoma").laterality
+        procedure_details("craniotomy_hematoma_evacuation", f"ENC-{i}", rng, "subdural_hematoma").laterality
         for i in range(40)
     }
     assert sides == {"left", "right"}
@@ -85,17 +91,23 @@ def test_non_stroke_craniotomy_draws_a_side_from_both():
 def test_orthopedic_side_is_the_side_the_stay_imaging_uses():
     for i in range(30):
         enc = f"ENC-{i}"
-        assert procedure_details("hemiarthroplasty", enc, "hip_fracture").laterality == imaging_laterality(enc, "hip")
-        assert procedure_details("Total knee arthroplasty", enc, "elective_knee_arthroplasty").laterality == (
+        rng = np.random.default_rng(i)
+        assert procedure_details("hemiarthroplasty", enc, rng, "hip_fracture").laterality == imaging_laterality(
+            enc, "hip"
+        )
+        assert procedure_details("Total knee arthroplasty", enc, rng, "elective_knee_arthroplasty").laterality == (
             imaging_laterality(enc, "knee")
         )
-        assert procedure_details("ORIF with volar locking plate", enc).laterality == imaging_laterality(enc, "wrist")
+        assert procedure_details("ORIF with volar locking plate", enc, rng).laterality == imaging_laterality(
+            enc, "wrist"
+        )
 
 
 def test_bedside_pci_and_central_line_carry_the_details():
     procs = []
+    rng = np.random.default_rng(14)
     for i in range(60):
-        procs += _bedside("acute_mi", f"ENC-PCI-{i}")[0] + _bedside("sepsis", f"ENC-CL-{i}")[0]
+        procs += _bedside("acute_mi", f"ENC-PCI-{i}", rng)[0] + _bedside("sepsis", f"ENC-CL-{i}", rng)[0]
     pci = [p for p in procs if p.procedure_type == "coronary_pci"]
     lines = [p for p in procs if p.procedure_type == "central_line"]
     assert pci and lines
@@ -103,7 +115,7 @@ def test_bedside_pci_and_central_line_carry_the_details():
     assert all(p.body_site_code in snomed_map("central_vein").values() and p.laterality for p in lines)
 
 
-def test_recording_details_does_not_move_the_shared_stream():
+def test_the_duration_draw_count_does_not_depend_on_the_catalog():
     """The durations come from one draw per procedure whatever the catalog says."""
     after, _ = {}, None
     for label, cleared in (("catalog", False), ("default", True)):
@@ -134,9 +146,10 @@ def test_recording_details_does_not_move_the_shared_stream():
 
 def test_bedside_durations_are_per_procedure():
     durations: dict[str, list[int]] = {}
+    rng = np.random.default_rng(15)
     for i in range(400):
         for disease in ("sepsis", "acute_mi", "heart_failure_exacerbation", "ileus"):
-            for p in _bedside(disease, f"ENC-{disease}-{i}", seed=i)[0]:
+            for p in _bedside(disease, f"ENC-{disease}-{i}", rng)[0]:
                 durations.setdefault(p.procedure_type, []).append(p.duration_minutes)
     for quick in ("urinary_catheter", "nasogastric_tube"):
         assert durations[quick] and max(durations[quick]) < 15, quick

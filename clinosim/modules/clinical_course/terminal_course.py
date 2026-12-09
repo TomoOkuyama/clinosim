@@ -10,9 +10,7 @@ in the last ``TERMINAL_WINDOW_HOURS`` are re-derived from a state moving
 from the day's state to it, ending in a full set charted shortly before
 death when the last round was hours earlier.
 
-The measurement noise comes from a per-stay sub-stream
-(``seeding.terminal_course_seed``): the stay's own RNG is not read, so the
-draws of every other patient and of this stay are unchanged.
+The measurement noise is drawn from the stay's RNG, passed in.
 """
 
 from __future__ import annotations
@@ -23,7 +21,8 @@ from dataclasses import replace
 from datetime import datetime, timedelta
 from typing import Any, TypeVar
 
-from clinosim import determinism
+import numpy as np
+
 from clinosim.fired_counters import count
 from clinosim.modules.clinical_course._clinical_course_thresholds import (
     TERMINAL_CONSCIOUSNESS_MIN,
@@ -40,7 +39,6 @@ from clinosim.modules.observation.avpu import avpu_from_state
 from clinosim.modules.observation.microbiology import specimen_for_order
 from clinosim.modules.observation.pediatric_ranges import age_in_completed_months
 from clinosim.modules.physiology.engine import derive_observed_vitals
-from clinosim.seeding import terminal_course_seed
 from clinosim.types.clinical import PhysiologicalState
 from clinosim.types.encounter import Order, OrderResult, OrderStatus, OrderType, VitalSignRecord
 from clinosim.types.microbiology import MicrobiologyResult
@@ -75,8 +73,8 @@ def apply_terminal_course(
     patient: PatientProfile,
     *,
     disease_id: str,
-    encounter_id: str,
     death_time: datetime,
+    rng: np.random.Generator,
     stay_oxygen: OxygenCourse | None = None,
 ) -> None:
     """Rewrite, in place, the final hours before ``death_time``: the last
@@ -89,7 +87,6 @@ def apply_terminal_course(
     day_state = state_history[-1]
     final = terminal_state(day_state)
     state_history[-1] = final
-    rng = determinism.default_rng(terminal_course_seed(patient.patient_id, encounter_id))
     window = timedelta(hours=TERMINAL_WINDOW_HOURS)
     start = death_time - window
 

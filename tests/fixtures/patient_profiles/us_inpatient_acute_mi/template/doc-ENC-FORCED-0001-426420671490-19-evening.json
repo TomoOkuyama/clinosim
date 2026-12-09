@@ -8,7 +8,6 @@
       "ctx.vitals.shift",
       "ctx.icu_transferred_day",
       "ctx.vitals.shift.pain",
-      "ctx.vitals.shift.fever",
       "ctx.vitals.shift.consciousness",
       "ctx.medications.shift.not_given",
       "ctx.intake_output_records.previous_day",
@@ -27,6 +26,6 @@
       "shift": "evening"
     },
     "sections": {},
-    "text": "[Nursing Shift Note - evening shift] Day 3\nRecorded by: Stacy French\nPatient status: BP 84/60, HR 122, SpO2 97%, T 37.0°C.\nMeds administered: Heparin, Nitroglycerin.\nIn the ICU (transferred on hospital day 1).\nPain not self-reportable at the decreased level of consciousness; assessed by observation of expression and movement.\nFever 38.1°C; observation continued.\nDecreased level of consciousness (AVPU P); observation continued.\nTicagrelor oral dose held: nil by mouth, level of consciousness reduced (oral dose held).\nPrevious day (6/16) fluid balance: intake 1561 mL, output 1194 mL (urine 301 mL), net +367 mL.\nIndwelling urinary catheter in place; securement, urine flow and character observation continued.\nCentral venous catheter in place; insertion site and securement observation continued.\nNPO, nothing by mouth.\nADL: fully dependent on help for mobility and toileting at the decreased level of consciousness."
+    "text": "[Nursing Shift Note - evening shift] Day 3\nRecorded by: Stacy French\nPatient status: BP 86/67, HR 124, SpO2 99%, T 37.3°C.\nMeds administered: Heparin, Nitroglycerin.\nIn the ICU (transferred on hospital day 1).\nPain not self-reportable at the decreased level of consciousness; assessed by observation of expression and movement.\nLevel of consciousness remains decreased (AVPU U).\nTicagrelor oral dose held: nil by mouth, level of consciousness reduced (oral dose held).\nPrevious day (6/16) fluid balance: intake 901 mL, output 1008 mL (urine 50 mL), net -107 mL.\nIndwelling urinary catheter in place; securement, urine flow and character observation continued.\nCentral venous catheter in place; insertion site and securement observation continued.\nNPO, nothing by mouth.\nADL: fully dependent on help for mobility and toileting at the decreased level of consciousness."
   }
 }

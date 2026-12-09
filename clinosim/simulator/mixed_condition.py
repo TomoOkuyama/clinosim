@@ -13,9 +13,8 @@ raises fever, hypoxemia and CRP from the admission, so it is also
 * given a course: from the treatment day the axes its onset raised return to
   where they were (:class:`CoDiseaseCourse`).
 
-The values are in ``reference_data/mixed_condition.yaml``. Everything here is
-RNG-neutral for the stay: decisions follow a SHA of the encounter id and the
-orders are placed with their own seeded RNG (``seeding.co_disease_orders_seed``).
+The values are in ``reference_data/mixed_condition.yaml``. The decisions follow a SHA of the
+encounter id and the orders are placed with the stay's RNG, passed in.
 """
 
 from __future__ import annotations
@@ -27,6 +26,7 @@ from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Any
 
+import numpy as np
 from pydantic import BaseModel, ConfigDict, Field
 
 from clinosim import determinism
@@ -41,7 +41,6 @@ from clinosim.modules.order.engine import (
     place_imaging_orders,
 )
 from clinosim.modules.order.supersede import orders_replace_each_other
-from clinosim.seeding import co_disease_orders_seed
 from clinosim.types.encounter import Order, OrderType
 
 CO_DISEASE_ID_INFIX = "C"
@@ -204,13 +203,13 @@ def co_disease_orders(
     patient_age: int,
     patient_weight_kg: float | None,
     imaging_seq: dict[str, int],
+    rng: np.random.Generator,
 ) -> list[Order]:
     """The admission orders of the co-disease protocol, merged with the stay's
     ``existing`` orders (:func:`merge_co_disease_orders`) and dated ``treat_day``
-    days after the admission. Placed with the co-disease's own RNG. On the
+    days after the admission. Placed with the stay's ``rng``. On the
     admission day an as-needed order of a drug a scheduled order of
     ``existing`` gives is left out (``scheduled_order_covering``, Issue #4569)."""
-    rng = determinism.default_rng(co_disease_orders_seed(encounter_id))
     start = admission_time + timedelta(days=treat_day)
     orders = place_admission_orders(
         protocol.model_dump(),

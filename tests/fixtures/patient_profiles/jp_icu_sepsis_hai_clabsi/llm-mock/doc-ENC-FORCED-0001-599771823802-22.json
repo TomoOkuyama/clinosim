@@ -3,46 +3,33 @@
   "encounter_id": "ENC-FORCED-0001-599771823802",
   "narrative": {
     "facts_used": [
-      "ctx.vitals.today",
-      "physical_exam_findings.dip_then_recovery.day_20",
-      "ctx.exam.unchanged_from_previous_day",
-      "ctx.day_index",
-      "ctx.clinical_course_archetype"
+      "encounter.ward_id",
+      "encounter.bed_number",
+      "ctx.diagnoses",
+      "ctx.encounter.chief_complaint_ja",
+      "chief_complaint_variants.sepsis[1]",
+      "disease_protocol.target_los",
+      "patient.bmi",
+      "ctx.patient.chronic_conditions"
     ],
-    "generated_at": "2024-07-05T15:27:00+09:00",
+    "generated_at": "2024-06-15T15:27:00+09:00",
     "generator": "llm-mock",
     "generator_metadata": {
-      "day_index": 20,
-      "generator": "llm",
-      "lang": "ja",
-      "raw_text_rejoin": {
-        "order": [
-          [
-            "S（主観）",
-            "subjective"
-          ],
-          [
-            "O（客観）",
-            "objective"
-          ],
-          [
-            "A（評価）",
-            "assessment"
-          ],
-          [
-            "P（計画）",
-            "plan"
-          ]
-        ],
-        "separator": "\n"
-      }
+      "generator": "template",
+      "lang": "ja"
     },
     "sections": {
-      "assessment": "[Mock LLM response #22 — assessment]",
-      "objective": "BP 112/80 mmHg, HR 120 回/分, RR 23 回/分, SpO2 98% (鼻カニューラ 1 L/分), T 38.0°C (直近24時間: 最高体温 39.1°C、RR 最大 25 回/分)。呼吸器: 呼吸音清明、頻呼吸、酸素投与下。一般状態、循環器、腹部、神経: 前日と著変なし",
-      "plan": "[Mock LLM response #22 — plan]",
-      "subjective": "[Mock LLM response #22 — subjective]"
+      "diagnosis": "敗血症（A41.9）",
+      "estimated_los": "推定入院期間：約35日間",
+      "other_plans": "その他：看護計画・リハビリテーション等の計画については看護記録を参照。",
+      "other_staff": "担当なし",
+      "special_nutrition_management": "特別な栄養管理の必要性：有（CKD 蛋白制限）",
+      "surgery_schedule": "手術：予定なし",
+      "symptoms": "施設での意識レベル低下と高熱",
+      "test_schedule": "検査：担当医の判断により決定",
+      "treatment_plan": "【評価】主訴「施設での意識レベル低下と高熱」で入院。病態: 敗血症 (重度)。併存疾患: 慢性腎臓病。\n【方針】予定入院期間: 約35日。薬物療法: メロペネム 1g 静注 12時間毎、バンコマイシン 15mg/kg 静注 12時間毎、解熱剤: アセトアミノフェン 1000mg 静注 6時間毎 頓用（38.5℃以上の発熱時）、乳酸リンゲル液 30 mL/kg ボーラス (3 時間以内)、ストレス潰瘍予防: ファモチジン 5mg 静注 1日1回 (7 日間)。予定処置: 尿道カテーテル挿入、中心静脈カテーテル挿入、動脈ライン挿入。入院時検査: CBC (全血球算定)、LFT (肝機能パネル)、血液培養 (セット 1)、乳酸、CRP、PCT、クレアチニン、BUN、腹部・骨盤 CT、胸部単純X線撮影 正面 (AP)。支持療法・モニタリング: 酸素投与: 目標 SpO2 >= 94%、血糖モニタリング: 血糖 4-6時間毎、目標 140-180 mg/dL、膀胱留置カテーテル: 水分出納の厳密管理、目標尿量 >= 0.5 mL/kg/h。",
+      "ward_and_room": "病棟：4階東病棟　病室：10号室"
     },
-    "text": "S（主観） [Mock LLM response #22 — subjective]\nO（客観） BP 112/80 mmHg, HR 120 回/分, RR 23 回/分, SpO2 98% (鼻カニューラ 1 L/分), T 38.0°C (直近24時間: 最高体温 39.1°C、RR 最大 25 回/分)。呼吸器: 呼吸音清明、頻呼吸、酸素投与下。一般状態、循環器、腹部、神経: 前日と著変なし\nA（評価） [Mock LLM response #22 — assessment]\nP（計画） [Mock LLM response #22 — plan]"
+    "text": ""
   }
 }

@@ -31,10 +31,8 @@ from clinosim.modules.clinical_course.complication_handlers.context import (
     OXYGEN_SUPPORT_NIV,
     ComplicationActionContext,
     ComplicationActionEvent,
-    complication_action_seed,
 )
 from clinosim.modules.critical_care.oxygen_course import oxygen_course_rules
-from clinosim.seeding import text_seed
 from clinosim.types.encounter import Order, OrderStatus, OrderType
 
 pytestmark = pytest.mark.unit
@@ -233,9 +231,3 @@ def test_handlers_run_in_order() -> None:
     ctx = _FakeContext(intubated=True)
     run_complication_handlers(_event(name="x", actions=["icu_transfer", action]), ctx)
     assert ctx.calls == [("start_oxygen_support", OXYGEN_SUPPORT_NIV, _ONSET), ("trigger_icu", _DAY)]
-
-
-def test_a_new_kind_seed_is_a_named_digest_of_the_kind() -> None:
-    seed = complication_action_seed("niv", "ENC-1", 2, "ards")
-    assert seed == text_seed("complication-action:niv:ENC-1:2:ards")
-    assert seed != complication_action_seed("airway", "ENC-1", 2, "ards")

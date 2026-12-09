@@ -23,7 +23,7 @@
 
 ## 決定性
 
-継続時間は `clinosim.seeding.resuscitation_seed(patient_id, encounter_id)` (ID の SHA-256) で種付けした入院ごとのサブ RNG から引く。既存の乱数列は読まず、ずらさない。それ以外は死亡時刻と YAML だけで決まる。エンリッチャーは `POST_RECORDS` の order 55 で `code_status` (50) の後に走り、再実行しても重複しない。
+継続時間は、エンリッチャーが入院ごとに作る生成器 (`derive_sub_seed(master_seed, ENRICHER_SEED_OFFSETS["resuscitation"], encounter_id)`。`code_status` と同じ方式) から 1 回だけ引く。それ以外は死亡時刻と YAML だけで決まる。エンリッチャーは `POST_RECORDS` の order 55 で `code_status` (50) の後に走り、再実行しても重複しない。
 
 ## 公開 API
 
@@ -34,7 +34,7 @@ from clinosim.modules.resuscitation.enricher import enrich_resuscitation
 
 ## 依存
 
-`clinosim.modules.code_status` (区分とその SNOMED コード)、`clinosim.codes.procedures` (カタログの `cpr`)、`clinosim.modules.order.placed_order_mar.stable_nurse`、`clinosim.seeding`、pydantic (ルール YAML を読み込み時に検証)。
+`clinosim.modules.code_status` (区分とその SNOMED コード)、`clinosim.codes.procedures` (カタログの `cpr`)、`clinosim.modules.order.placed_order_mar.stable_nurse`、`clinosim.seeding` (`ENRICHER_SEED_OFFSETS`、`derive_sub_seed`)、pydantic (ルール YAML を読み込み時に検証)。
 - `clinosim.modules.code_status` — 追加で `load_reference`（関数内の遅延 import）。
 
 ## 定数と設定
@@ -54,4 +54,4 @@ clinosim/modules/resuscitation/
 
 ## Enricher 配線
 
-[`clinosim/simulator/enrichers.py`](../../simulator/enrichers.py) に登録: `name="resuscitation"`、`stage=POST_RECORDS`、`order=55` (`code_status` 50 の後、`care_level` 60 の前)、常時 on。サブ seed は `clinosim.seeding.resuscitation_seed(patient_id, encounter_id)` で、`ENRICHER_SEED_OFFSETS` の entry ではない。
+[`clinosim/simulator/enrichers.py`](../../simulator/enrichers.py) に登録: `name="resuscitation"`、`stage=POST_RECORDS`、`order=55` (`code_status` 50 の後、`care_level` 60 の前)、常時 on。サブ seed のオフセットは `ENRICHER_SEED_OFFSETS["resuscitation"]` (`0x5253`、`"RS"`)。

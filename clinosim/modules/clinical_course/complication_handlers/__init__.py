@@ -14,8 +14,8 @@ the list, at the ``order`` where it runs. A kind whose actions carry over to the
 prescription also sets the handler's ``discharge_effects``: at discharge the simulator calls
 ``complication_discharge_effects``, which combines the contributions in ``order`` into the one
 ``ComplicationDischargeEffects`` value ``build_discharge_rx`` takes (Issue #4201). A kind that
-draws a random number derives its seed with ``context.complication_action_seed`` and never draws
-from the stay's RNG.
+draws a random number draws from the stay's RNG, through a method of the context (``chart``
+makes the staff draw of its doses on the stay's stream).
 """
 
 from __future__ import annotations

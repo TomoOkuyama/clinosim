@@ -985,7 +985,7 @@ def _admission_orders(
         ed_period=ed_period,
     )
     # Issue #3394: the structured study replaces the legacy order of the same
-    # body part (placed above, so the stay's RNG stream is unchanged).
+    # body part (placed above).
     admission_orders = drop_legacy_duplicate_imaging(admission_orders, adm_imaging)
     admission_orders.extend(adm_imaging)
     # Issue #3957: a negative placement draw does not date a work-up order
@@ -996,8 +996,7 @@ def _admission_orders(
 
     # Issue #3392: the co-disease of a mixed admission is worked up and
     # treated by its own protocol's admission orders, from the admission or,
-    # when it is recognised late, from hospital day 1-3. Placed with their own
-    # RNG, so the primary disease's orders and the stay's stream do not move.
+    # when it is recognised late, from hospital day 1-3. Placed with the stay's RNG.
     co_course = None
     co_alternative_groups: tuple[tuple[str, ...], ...] = ()
     if secondary_protocol is not None:
@@ -1014,6 +1013,7 @@ def _admission_orders(
             patient_age=int(getattr(patient, "age", 0) or 0),
             patient_weight_kg=_child.weight_kg if _child else float(getattr(patient, "weight_kg", 0) or 0) or None,
             imaging_seq=imaging_seq_counter,
+            rng=rng,
         )
         co_course = co_disease_course(secondary_protocol, co_day, co_orders if co_day > 0 else [])
         if co_day == 0:

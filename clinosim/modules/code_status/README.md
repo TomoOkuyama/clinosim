@@ -13,8 +13,7 @@ row respectively.
 
 - **In scope**: sampling one tier per qualifying encounter from
   country-specific (context × age-band) weight tables, using an
-  encounter-scoped sub-RNG that does not disturb the main simulation
-  stream (AD-16).
+  encounter-scoped sub-RNG (AD-16).
 - **Assignment gate** (`enricher._qualifies`):
   - `encounter_type == "inpatient"` → always assigned.
   - `encounter_type == "emergency"` → only when the patient is
@@ -26,9 +25,9 @@ row respectively.
   age bands and higher-severity contexts skew toward DNR / Comfort.
 - **Airway decision (Issue #3551)**: the enricher runs after the stay, so
   the daily loop decides first whether the patient has declined
-  intubation: `airway_declined(age, country, encounter_id)` is a draw from
-  a sub-RNG seeded by the encounter id alone (`seeding.airway_declined_seed`,
-  probability = the share of the ICU-context weights of the tiers flagged
+  intubation: `airway_declined(age, country, rng)` is one draw from
+  the stay's RNG, made at the first escalation and kept on the run
+  (`_Run.airway_decided`), so asking again gives the same answer (probability = the share of the ICU-context weights of the tiers flagged
   `declines_intubation`, i.e. `dnr_dni` and `comfort`). A declining patient
   is not intubated when the airway threshold is crossed
   (`CIFPatientRecord.airway_declined`), and the enricher then samples only

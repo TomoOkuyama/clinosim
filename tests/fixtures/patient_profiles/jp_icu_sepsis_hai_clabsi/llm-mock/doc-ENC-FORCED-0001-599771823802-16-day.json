@@ -1,0 +1,33 @@
+{
+  "document_id": "doc-ENC-FORCED-0001-599771823802-16-day",
+  "encounter_id": "ENC-FORCED-0001-599771823802",
+  "narrative": {
+    "facts_used": [
+      "ctx.shift",
+      "ctx.author_practitioner_id",
+      "ctx.vitals.shift",
+      "ctx.icu_transferred_day",
+      "ctx.vitals.shift.pain",
+      "ctx.vitals.shift.fever",
+      "ctx.vitals.shift.desaturation",
+      "ctx.vitals.shift.consciousness",
+      "ctx.medications.shift.not_given",
+      "ctx.intake_output_records.previous_day",
+      "ctx.devices.shift",
+      "ctx.orders.diet.shift",
+      "ctx.adl_assessments.shift",
+      "ctx.medications.today",
+      "ctx.day_index"
+    ],
+    "generated_at": "2024-06-18T16:00:00+09:00",
+    "generator": "llm-mock",
+    "generator_metadata": {
+      "day_index": 3,
+      "generator": "template",
+      "lang": "ja",
+      "shift": "day"
+    },
+    "sections": {},
+    "text": "【看護記録(日勤)】 入院 4 日目\n記録者: 若林 淳\n患者状態: BP 72/58, HR 162, SpO2 86%, T 39.0°C、気管挿管、人工呼吸器管理中。\n与薬: ファモチジン 5mg 静注 1日1回 7日間、メロペネム 500mg 静注 12時間毎、ノルアドレナリン 0.05 μg/kg/分、アセトアミノフェン 1000mg 静注 6時間毎 頓用（38.5℃以上の発熱時）、ヘパリン、バンコマイシン、ピペラシリン/タゾバクタム。\nICU管理中（入院2日目にICUへ転棟）。\n意識レベル低下のため疼痛の自己申告は得られず、表情・体動の観察で評価。\n40.1°Cの発熱あり、アセトアミノフェン投与後 39.5°Cに低下、発熱は持続。\n10:00 SpO2 82%に低下、人工呼吸器管理下で経過観察。\n意識レベル低下あり (AVPU U)、観察継続。\nミカファンギン投与は意識レベル低下のため未実施。\n前日 (6/17) の水分出納: 摂取 1702 mL、排出 919 mL (うち尿 95 mL)、バランス +783 mL。\n尿道留置カテーテル留置中。固定状況、尿の流出と性状の観察を継続。\n中心静脈カテーテル留置中。刺入部の状態と固定の観察を継続。\n気管挿管、人工呼吸器管理中。換気状態と気管チューブの固定の観察を継続。\n絶食中。\nADL: 意識レベル低下のため移動・排泄とも全介助。"
+  }
+}

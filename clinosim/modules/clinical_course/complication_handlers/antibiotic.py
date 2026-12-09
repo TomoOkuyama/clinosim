@@ -20,7 +20,6 @@ from clinosim.modules.clinical_course.complication_handlers.context import (
     ComplicationActionHandler,
 )
 from clinosim.modules.order.stop_marker import is_stop_marker
-from clinosim.seeding import complication_antibiotic_seed
 from clinosim.types.encounter import Order
 
 
@@ -49,8 +48,7 @@ def _start_complication_antibiotic(
     allergy), the protocol's own ``alternative_penicillin_allergy`` agent is
     ordered instead. Nothing is ordered when no regimen is named or the drug
     already runs. The order is placed with its renal dose decided (Issue
-    #4179). The staff draw of the doses uses an own sub-RNG, so no draw of the
-    stay's stream is added."""
+    #4179). The staff draw of the doses is made on the stay's stream."""
     from clinosim.modules.clinical_course.complication_labels import complication_label
     from clinosim.modules.disease.protocol import load_disease_protocol
     from clinosim.modules.order.engine import protocol_medication_orders
@@ -104,7 +102,7 @@ def _start_complication_antibiotic(
     # Issues #4179, #4340: placed with its dose decided; the MAR only charts it.
     ctx.decide_doses_at_placement(gated)
     ctx.orders.extend(gated)
-    ctx.chart(gated, complication_antibiotic_seed(ctx.encounter_id, day, comp_name))
+    ctx.chart(gated)
 
 
 ANTIBIOTIC = ComplicationActionHandler(kind="antibiotic", order=10, applies=_applies, run=_run)

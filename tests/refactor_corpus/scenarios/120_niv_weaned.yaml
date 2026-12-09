@@ -10,5 +10,9 @@ severity: mild
 archetype: smooth_recovery
 patient: {age: 70, sex: M}
 force_complications: [{name: respiratory_failure_requiring_niv, day: 1}]
+# The protocol's cascade (`intubation_required`, 20% of the NIV failures) is a draw of the stay's own
+# stream, so a given country's stay may be intubated instead of weaned (the JP stay is); the wean is
+# expected where the stay reaches it, and the NIV start everywhere.
 expect:
-  all: [oxygen.niv.started, oxygen.niv.wean_due, oxygen.niv.ended, oxygen.reading.niv, device.niv_dates.found]
+  all: [oxygen.niv.started]
+  US: [oxygen.niv.wean_due, oxygen.niv.ended, oxygen.reading.niv, device.niv_dates.found]

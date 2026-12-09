@@ -5,14 +5,15 @@ Runs after ``code_status`` (order 50), whose tier it reads. A deceased
 inpatient / emergency record whose code status is the full-code tier gets a
 CPR procedure ending at the discharge (death) time and the epinephrine
 doses given during it; a not-for-resuscitation or unknown code status gets
-nothing. The duration comes from a per-stay sub-RNG (``resuscitation_seed``);
-no other random number is drawn.
+nothing. The duration comes from the enricher's per-stay generator
+(``ENRICHER_SEED_OFFSETS["resuscitation"]``); no other random number is drawn.
 """
 
 from __future__ import annotations
 
 from typing import Any
 
+from clinosim import determinism
 from clinosim.modules.resuscitation.engine import (
     attempt_minutes,
     attempt_status_code,
@@ -20,6 +21,7 @@ from clinosim.modules.resuscitation.engine import (
     build_epinephrine,
     load_rules,
 )
+from clinosim.seeding import ENRICHER_SEED_OFFSETS, derive_sub_seed
 
 
 def _enum_value(x: Any) -> str:
@@ -45,7 +47,8 @@ def enrich_resuscitation(ctx: Any) -> None:
         if any(p.procedure_type == rules.procedure.type and p.encounter_id == eid for p in rec.procedures):
             continue
         attending = str(getattr(enc, "attending_physician_id", "") or "")
-        minutes = attempt_minutes(pid, eid, admission, death)
+        rng = determinism.default_rng(derive_sub_seed(ctx.master_seed, ENRICHER_SEED_OFFSETS["resuscitation"], eid))
+        minutes = attempt_minutes(rng, admission, death)
         cpr = build_cpr_procedure(pid, eid, death, minutes, country, attending)
         rec.procedures.append(cpr)
         if int(getattr(rec.patient, "age", 0) or 0) < rules.epinephrine.min_age:

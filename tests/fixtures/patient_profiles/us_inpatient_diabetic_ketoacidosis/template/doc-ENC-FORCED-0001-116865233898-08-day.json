@@ -1,0 +1,28 @@
+{
+  "document_id": "doc-ENC-FORCED-0001-116865233898-08-day",
+  "encounter_id": "ENC-FORCED-0001-116865233898",
+  "narrative": {
+    "facts_used": [
+      "ctx.shift",
+      "ctx.author_practitioner_id",
+      "ctx.vitals.shift",
+      "ctx.vitals.shift.pain",
+      "ctx.vitals.shift.consciousness",
+      "ctx.devices.shift",
+      "ctx.orders.diet.shift",
+      "ctx.adl_assessments.shift",
+      "ctx.medications.today",
+      "ctx.day_index"
+    ],
+    "generated_at": "2024-06-15T16:00:00Z",
+    "generator": "template",
+    "generator_metadata": {
+      "day_index": 0,
+      "generator": "template",
+      "lang": "en",
+      "shift": "day"
+    },
+    "sections": {},
+    "text": "[Nursing Shift Note - day shift] Day 1\nRecorded by: Stacy French\nPatient status: BP 84/65, HR 132, SpO2 97%, T 35.4°C.\nMeds administered: Insulin, Regular, Human, Normal Saline, Potassium Chloride.\nNo pain reported (NRS 0).\nLevel of consciousness remains decreased (AVPU V).\nCentral venous catheter in place; insertion site and securement observation continued.\nNPO, nothing by mouth.\nADL: Barthel Index 80/100 (minimal assistance); mobility walks with help, toileting needs partial help. Assistance provided as needed."
+  }
+}

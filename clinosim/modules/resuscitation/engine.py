@@ -1,8 +1,7 @@
 """Resuscitation engine — YAML loader + the CPR record and epinephrine doses.
 
-Determinism: the duration comes from a sub-RNG seeded by the patient and
-encounter ids (``seeding.resuscitation_seed``); no existing stream is read.
-Everything else is a pure function of the death time and the YAML.
+Determinism: the duration is the one draw, from the generator the enricher
+passes in; everything else is a pure function of the death time and the YAML.
 """
 
 from __future__ import annotations
@@ -12,14 +11,13 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Any
 
+import numpy as np
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-from clinosim import determinism
 from clinosim.codes import snomed_concepts as sc
 from clinosim.codes.procedures import country_procedure_code
 from clinosim.datafiles import load_data_yaml
 from clinosim.locale.localized import language_slot, localized_field
-from clinosim.seeding import resuscitation_seed
 from clinosim.types.encounter import MedicationAdministration, Order, OrderStatus, OrderType
 from clinosim.types.procedure import ProcedureRecord
 
@@ -121,11 +119,10 @@ def is_resuscitation_order(order_id: str) -> bool:
     return str(order_id or "").endswith(_EPINEPHRINE_ORDER_SUFFIX)
 
 
-def attempt_minutes(patient_id: str, encounter_id: str, admission: datetime, death: datetime) -> int:
-    """Duration of the attempt: drawn from the per-stay sub-RNG between the
-    YAML bounds, never longer than the stay itself."""
+def attempt_minutes(rng: np.random.Generator, admission: datetime, death: datetime) -> int:
+    """Duration of the attempt: drawn from ``rng`` between the YAML bounds,
+    never longer than the stay itself."""
     bounds = load_rules().duration_minutes
-    rng = determinism.default_rng(resuscitation_seed(patient_id, encounter_id))
     minutes = int(rng.integers(bounds.min, bounds.max + 1))
     stay = int((death - admission).total_seconds() // 60)
     return max(1, min(minutes, stay))

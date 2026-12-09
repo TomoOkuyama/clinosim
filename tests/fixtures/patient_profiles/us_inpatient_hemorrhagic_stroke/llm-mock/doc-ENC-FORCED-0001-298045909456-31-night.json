@@ -1,0 +1,27 @@
+{
+  "document_id": "doc-ENC-FORCED-0001-298045909456-31-night",
+  "encounter_id": "ENC-FORCED-0001-298045909456",
+  "narrative": {
+    "facts_used": [
+      "ctx.shift",
+      "ctx.author_practitioner_id",
+      "ctx.vitals.shift",
+      "ctx.vitals.shift.pain",
+      "ctx.intake_output_records.previous_day",
+      "ctx.orders.diet.shift",
+      "ctx.adl_assessments.shift",
+      "ctx.medications.today",
+      "ctx.day_index"
+    ],
+    "generated_at": "2024-06-20T08:00:00Z",
+    "generator": "llm-mock",
+    "generator_metadata": {
+      "day_index": 5,
+      "generator": "template",
+      "lang": "en",
+      "shift": "night"
+    },
+    "sections": {},
+    "text": "[Nursing Shift Note - night shift] Day 6\nRecorded by: Stacy French\nPatient status: BP 112/78, HR 112, SpO2 99%, T 37.3°C.\nMeds administered: Nicardipine.\nheadache reported, NRS 1.\nPrevious day (6/19) fluid balance: intake 1461 mL, output 1528 mL (urine 751 mL), net -67 mL.\nDiet: Soft diet, feeding needs partial help, oral intake the previous day 1461 mL.\nADL: Barthel Index 50/100 (moderate assistance); mobility walks with help, toileting needs partial help. Assistance provided as needed."
+  }
+}

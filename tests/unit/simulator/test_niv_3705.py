@@ -179,7 +179,7 @@ def test_final_readings_stay_on_niv_before_a_death() -> None:
         [PhysiologicalState(), PhysiologicalState()],
         _patient(),
         disease_id="copd_exacerbation",
-        encounter_id="ENC-1",
+        rng=np.random.default_rng(1),
         death_time=DEATH,
         stay_oxygen=oxygen,
     )

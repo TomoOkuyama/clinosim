@@ -17,8 +17,8 @@ encounter 単位の procedure emission を 3 家族に対して所有:
    非観血的整復、創処置、酸素療法) を重症度 scale の base 確率 +
    入院後時刻 offset サンプリングで発火。別表
    `_ISSUE939_PROCEDURE_RULES` (yaml の `isolated_rules`。PCI、ペースメーカー、開頭血腫除去、
-   イレウス管、腸切除; Issue #939) は専用の (encounter, procedure)
-   別サブ RNG で draw。
+   イレウス管、腸切除; Issue #939) は 2 つ目の loop で
+   encounter RNG から draw。
 3. **術後 rehab** (`generate_rehab_sessions`) — post-op day 1 から
    退院日までの日次 PT スケジュール。early / mid / late phase の
    活動、疼痛モデル、skip-day / 拒否確率を持つ。各セッションは職種の
@@ -143,16 +143,15 @@ catalog の麻酔と、呼び出し側の `performer_id` (encounter の担当医
 
 - `ENRICHER_SEED_OFFSETS` にサブ seed 未登録。全 entry は caller
   供給の `rng` に対して純粋。
-- 例外: `generate_bedside_procedures` 内の `_ISSUE939_PROCEDURE_RULES`
-  loop は `determinism.default_rng(seeding.issue939_procedure_seed(encounter_id,
-  proc_type))` から draw し、caller の stream を動かさない。
-- 部位の詳細 (Issue #3549、`details.procedure_details`) も caller の
-  stream から draw しない。対の部位の手術の側、PCI のアクセス部位と
+- `generate_bedside_procedures` 内の `_ISSUE939_PROCEDURE_RULES` loop は、
+  直前の bedside loop と同じ `rng` から draw する。
+- 部位の詳細 (Issue #3549、`details.procedure_details(proc_type,
+  encounter_id, rng, disease_id)`) は、正準の側が無い場合だけ caller の
+  `rng` (入院の stream) から draw する。対の部位の手術の側、PCI のアクセス部位と
   標的血管、中心静脈カテーテルの挿入静脈は、滞在に正準の側がある場合は
   それを使い (脳卒中の開頭は `disease.laterality.stroke_lesion_side`、
   股・膝・手関節の手術は `imaging.engine.imaging_laterality`。手術側 =
-  撮像側)、無い場合は `determinism.default_rng(seeding.procedure_detail_seed(
-  encounter_id, proc_type))` から引く。
+  撮像側)、無い場合は `rng` から引く。詳細を持たない種別は何も引かない。
 - ベッドサイド処置の所要時間 (Issue #3550) は従来どおり処置ごとに
   `rng.normal` 1 回。カタログの `duration_minutes: {mean, sd, min, max}` は
   値だけを変え、stream 位置は従来の単一既定値のときと同じ。
@@ -167,8 +166,6 @@ catalog の麻酔と、呼び出し側の `performer_id` (encounter の担当医
   `clinosim.codes.procedures.bedside_procedures` (処置 catalog)。
 - `clinosim.datafiles` — `load_data_yaml` (`procedure_rules.yaml`)。
   `clinosim.locale.loader.load_code_mapping`。
-- `clinosim.determinism` + `clinosim.seeding.issue939_procedure_seed`
-  — Issue #939 規則用の隔離サブ RNG。
 - `clinosim.modules.procedure._bedside_thresholds` — bedside 処置
   確率 + time-offset 範囲 (Issue #637)。
 - `clinosim.modules.procedure._rehab_thresholds` — session
@@ -201,8 +198,8 @@ catalog の麻酔と、呼び出し側の `performer_id` (encounter の担当医
   `hip_fracture.yaml` の `procedure.alternatives`、Issue #4501)。
 - **処置 rule** ([`reference_data/procedure_rules.yaml`](reference_data/procedure_rules.yaml)、
   Issue #2525): `bedside_rules` (encounter RNG から draw →
-  `_PROCEDURE_RULES`) と `isolated_rules` (`issue939_procedure_seed`
-  から draw → `_ISSUE939_PROCEDURE_RULES`)。各 rule は
+  `_PROCEDURE_RULES`) と `isolated_rules` (Issue #939 の処置。同じく
+  encounter RNG から draw → `_ISSUE939_PROCEDURE_RULES`)。各 rule は
   `{diseases, procedures: {type: base 確率}}`。`_load_procedure_rules`
   が load し、`_ProcedureRulesConfig` / `_Rule` Pydantic model で検証
   (既知の疾患 / ED condition id、既知の処置 type、確率は `[0, 1]`)。

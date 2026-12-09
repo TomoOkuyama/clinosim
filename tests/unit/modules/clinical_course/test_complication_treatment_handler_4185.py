@@ -34,7 +34,6 @@ from clinosim.modules.clinical_course.complication_handlers.context import (
     ComplicationActionEvent,
 )
 from clinosim.modules.order.stop_marker import is_stop_marker, stopped_drug
-from clinosim.seeding import complication_treatment_seed
 from clinosim.types.complication_discharge import StayBleedHold
 from clinosim.types.encounter import Order, OrderResult, OrderStatus, OrderType
 from clinosim.types.patient import PatientProfile
@@ -109,8 +108,8 @@ class _FakeContext:
         self.calls.append(("gate", [o.drug_id for o in orders], at, list(active)))
         return [o for o in orders if o.drug_id not in self.reject]
 
-    def chart(self, orders: list[Order], seed: int) -> None:
-        self.calls.append(("chart", [o.order_id for o in orders], seed))
+    def chart(self, orders: list[Order]) -> None:
+        self.calls.append(("chart", [o.order_id for o in orders]))
 
     def creatinine_clearance(self, at: datetime) -> float | None:
         self.calls.append(("creatinine_clearance", at))
@@ -216,11 +215,7 @@ def test_an_entry_the_clearance_avoids_is_passed_over_without_a_gate_call() -> N
     assert [g[1][0] for g in _gates(ctx)] == ["heparin"]
     assert ctx.calls[0] == ("creatinine_clearance", _WHEN)
     assert ("encounter_weight_kg",) not in ctx.calls  # no US candidate has a dose-reduction rule
-    assert ctx.calls[-1] == (
-        "chart",
-        [o.order_id for o in ctx.orders],
-        complication_treatment_seed("E1", _DAY, "dvt", "start_anticoagulation"),
-    )
+    assert ctx.calls[-1] == ("chart", [o.order_id for o in ctx.orders])
     assert _delta(before, "complication.treatment.start_anticoagulation") == 1
 
 

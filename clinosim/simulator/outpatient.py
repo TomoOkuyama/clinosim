@@ -1670,7 +1670,9 @@ def _simulate_outpatient_visit(
 
     procedures_list = _followup_procedures(patient, spec, chronic_code, visit_type, encounter, visit_date, country)
     # Issue #3837: the baseline polysomnography is reported with its AHI.
-    sleep_study = sleep_study_result_order(patient, encounter, procedures_list, lab_tech_id, _lab_result_offset(spec))
+    sleep_study = sleep_study_result_order(
+        patient, encounter, procedures_list, lab_tech_id, _lab_result_offset(spec), rng
+    )
     if sleep_study is not None:
         orders.append(sleep_study[0])
         lab_results.append(sleep_study[1])

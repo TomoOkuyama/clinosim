@@ -40,11 +40,11 @@
       }
     },
     "sections": {
-      "assessment": "Problem: Nontraumatic intracerebral hemorrhage, unspecified (I61.9), hospital day 9. Post-operative day 8 (Craniotomy for intracranial hematoma evacuation). New complication (delirium, onset hospital day 8) recognised. Abnormal vital signs persisting (tachycardia); no improvement yet. Notable labs (past 24 h): WBC 10731 /uL [H] (prior 12457), glucose 101 mg/dL [H] (prior 109).",
-      "objective": "BP 117/81 mmHg, HR 104 bpm, RR 19 /min, SpO2 99% (RA), T 36.3°C (past 24 h: HR max 105 bpm)",
+      "assessment": "Problem: Nontraumatic intracerebral hemorrhage, unspecified (I61.9), hospital day 9. New complication (cerebral edema, onset hospital day 8) recognised. Abnormal vital signs persisting (tachycardia); no improvement yet. Notable labs (past 24 h): glucose 103 mg/dL [H] (prior 119).",
+      "objective": "BP 117/79 mmHg, HR 105 bpm, RR 20 /min, SpO2 95% (RA), T 37.3°C (past 24 h: HR max 107 bpm)",
       "plan": "Continue current medications: Nicardipine. Diet: Soft diet.",
-      "subjective": "Hospital day 9. Well-controlled headache (NRS 4 → 0)."
+      "subjective": "Hospital day 9. Slept well overnight; daytime activity maintained."
     },
-    "text": "S: Hospital day 9. Well-controlled headache (NRS 4 → 0).\nO: BP 117/81 mmHg, HR 104 bpm, RR 19 /min, SpO2 99% (RA), T 36.3°C (past 24 h: HR max 105 bpm)\nA: Problem: Nontraumatic intracerebral hemorrhage, unspecified (I61.9), hospital day 9. Post-operative day 8 (Craniotomy for intracranial hematoma evacuation). New complication (delirium, onset hospital day 8) recognised. Abnormal vital signs persisting (tachycardia); no improvement yet. Notable labs (past 24 h): WBC 10731 /uL [H] (prior 12457), glucose 101 mg/dL [H] (prior 109).\nP: Continue current medications: Nicardipine. Diet: Soft diet."
+    "text": "S: Hospital day 9. Slept well overnight; daytime activity maintained.\nO: BP 117/79 mmHg, HR 105 bpm, RR 20 /min, SpO2 95% (RA), T 37.3°C (past 24 h: HR max 107 bpm)\nA: Problem: Nontraumatic intracerebral hemorrhage, unspecified (I61.9), hospital day 9. New complication (cerebral edema, onset hospital day 8) recognised. Abnormal vital signs persisting (tachycardia); no improvement yet. Notable labs (past 24 h): glucose 103 mg/dL [H] (prior 119).\nP: Continue current medications: Nicardipine. Diet: Soft diet."
   }
 }

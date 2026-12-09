@@ -1,8 +1,7 @@
 """The result of an OSA patient's baseline polysomnography (Issue #3837).
 
 ``reference_data/sleep_study.yaml`` holds the AHI severity bands and the
-procedure the result belongs to. The AHI is drawn from a sub-RNG of the
-patient id (``seeding.sleep_study_seed``), so no other stream moves.
+procedure the result belongs to. The AHI is one draw from the visit's RNG.
 """
 
 from __future__ import annotations
@@ -12,13 +11,12 @@ from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Any
 
+import numpy as np
 from pydantic import BaseModel, ConfigDict, model_validator
 
-from clinosim import determinism
 from clinosim.datafiles import load_data_yaml
 from clinosim.locale.i18n import t
 from clinosim.locale.loader import order_test_display
-from clinosim.seeding import sleep_study_seed
 from clinosim.types.encounter import Encounter, Order, OrderResult, OrderStatus, OrderType
 
 __all__ = ["sleep_study_ahi", "sleep_study_result_order", "sleep_study_rules"]
@@ -52,11 +50,11 @@ def sleep_study_rules() -> SleepStudyRules:
     return SleepStudyRules.model_validate(load_data_yaml(_YAML))
 
 
-def sleep_study_ahi(patient_id: str, severity: str) -> float:
+def sleep_study_ahi(rng: np.random.Generator, severity: str) -> float:
     """The apnea-hypopnea index (events/h, one decimal) of the patient's study,
-    uniform within the band of ``severity``."""
+    uniform within the band of ``severity``: one draw from ``rng``."""
     lo, hi = sleep_study_rules().severity_bands[severity]
-    value = lo + float(determinism.default_rng(sleep_study_seed(patient_id)).random()) * (hi - lo)
+    value = lo + float(rng.random()) * (hi - lo)
     return min(round(value, 1), round(hi - 0.1, 1))
 
 
@@ -76,17 +74,19 @@ def sleep_study_result_order(
     procedures: list[Any],
     performed_by: str,
     result_offset: timedelta,
+    rng: np.random.Generator,
 ) -> tuple[Order, OrderResult] | None:
     """The AHI order and result for the study recorded by ``procedures`` in this
     visit, or None when the visit records no such study or the patient's OSA
-    carries no known severity. The result is reported after the study ends."""
+    carries no known severity. The result is reported after the study ends; the
+    AHI is drawn only for a visit that records the study."""
     rules = sleep_study_rules()
     study = next((p for p in procedures if str(p.procedure_id).endswith(f"-{rules.procedure_snomed}")), None)
     severity = _osa_severity(patient)
     if study is None or severity is None:
         return None
     order_id = f"ORD-{encounter.encounter_id}-SLEEP-{rules.analyte}"
-    ahi = sleep_study_ahi(patient.patient_id, severity)
+    ahi = sleep_study_ahi(rng, severity)
     reported: datetime = study.end_datetime + result_offset
     result = OrderResult(
         result_datetime=reported,

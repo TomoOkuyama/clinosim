@@ -1,8 +1,7 @@
 # Site details of a procedure (Issue #3549): the side of a paired-site
 # operation, the access site and target vessel of a PCI, the insertion vein of
 # a central line. Read by modules/procedure/details.py, drawn per
-# (encounter, procedure type) from a dedicated sub-seed
-# (seeding.procedure_detail_seed), so no shared RNG stream moves.
+# (encounter, procedure type) from the stay's RNG.
 #
 # SOURCES: none of the probabilities below is taken from a published series.
 # They are clinosim modelling choices that keep each option plausible and the

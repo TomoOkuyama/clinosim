@@ -19,8 +19,8 @@ Owns per-encounter procedure emission for three families:
    reduction, wound care, oxygen therapy) with severity-scaled base
    probability + sampled post-admission time offset. A separate
    `_ISSUE939_PROCEDURE_RULES` table (the yaml's `isolated_rules`; PCI, pacemaker, craniotomy,
-   ileus tube, bowel resection; Issue #939) draws from its own
-   per-(encounter, procedure) sub-RNG.
+   ileus tube, bowel resection; Issue #939) is drawn from the
+   encounter RNG in a second loop.
 3. **Post-op rehabilitation** (`generate_rehab_sessions`) — daily
    PT schedule from post-op day 1 through discharge, with
    early / mid / late phase activities, a pain model, skip-day and
@@ -154,19 +154,17 @@ plan; a type without one gets the `general` plan.
 
 - No sub-seed offset in `ENRICHER_SEED_OFFSETS`. Every entry point
   is pure with respect to the `rng` argument the caller passes.
-- Exception: the `_ISSUE939_PROCEDURE_RULES` loop in
-  `generate_bedside_procedures` draws from
-  `determinism.default_rng(seeding.issue939_procedure_seed(encounter_id,
-  proc_type))`, so those procedures never shift the caller's stream.
-- Site details (Issue #3549, `details.procedure_details`) never draw from
-  the caller's stream either: the side of a paired-site operation, the
+- The `_ISSUE939_PROCEDURE_RULES` loop in `generate_bedside_procedures`
+  draws from the same `rng` as the bedside loop before it.
+- Site details (Issue #3549, `details.procedure_details(proc_type,
+  encounter_id, rng, disease_id)`) draw from the caller's `rng` (the stay's
+  stream) only when no canonical side exists: the side of a paired-site operation, the
   access site and target vessel of a PCI and the insertion vein of a
   central line come from the stay's canonical side where one exists
   (`disease.laterality.stroke_lesion_side` for a stroke craniotomy,
   `imaging.engine.imaging_laterality` for hip / knee / wrist operations,
-  so the operated side is the imaged side) and otherwise from
-  `determinism.default_rng(seeding.procedure_detail_seed(encounter_id,
-  proc_type))`.
+  so the operated side is the imaged side) and otherwise from `rng`; a type
+  with no configured detail draws nothing.
 - Bedside durations (Issue #3550) are still one `rng.normal` draw per
   procedure; the catalog's `duration_minutes: {mean, sd, min, max}` only
   changes the value, so the stream position is the same as with the old
@@ -183,8 +181,6 @@ plan; a type without one gets the `general` plan.
   `clinosim.codes.procedures.bedside_procedures` (procedure catalog).
 - `clinosim.datafiles` — `load_data_yaml` (`procedure_rules.yaml`);
   `clinosim.locale.loader.load_code_mapping`.
-- `clinosim.determinism` + `clinosim.seeding.issue939_procedure_seed`
-  — isolated sub-RNG for the Issue #939 rules.
 - `clinosim.modules.procedure._bedside_thresholds` — bedside
   procedure probabilities + time-offset ranges (Issue #637).
 - `clinosim.modules.procedure._rehab_thresholds` — session
@@ -222,8 +218,8 @@ plan; a type without one gets the `general` plan.
   `hip_fracture.yaml`, Issue #4501).
 - **Procedure rules** ([`reference_data/procedure_rules.yaml`](reference_data/procedure_rules.yaml),
   Issue #2525): `bedside_rules` (drawn from the encounter RNG →
-  `_PROCEDURE_RULES`) and `isolated_rules` (drawn from
-  `issue939_procedure_seed` → `_ISSUE939_PROCEDURE_RULES`), each a list
+  `_PROCEDURE_RULES`) and `isolated_rules` (the Issue #939 interventions, also
+  drawn from the encounter RNG → `_ISSUE939_PROCEDURE_RULES`), each a list
   of `{diseases, procedures: {type: base probability}}`. Loaded by
   `_load_procedure_rules` and validated by the `_ProcedureRulesConfig` /
   `_Rule` Pydantic models (known disease / ED-condition ids, known

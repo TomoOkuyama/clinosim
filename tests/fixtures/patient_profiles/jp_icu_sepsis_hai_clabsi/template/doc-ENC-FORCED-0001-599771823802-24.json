@@ -3,46 +3,43 @@
   "encounter_id": "ENC-FORCED-0001-599771823802",
   "narrative": {
     "facts_used": [
-      "ctx.vitals.today",
-      "physical_exam_findings.dip_then_recovery.day_22",
-      "ctx.exam.unchanged_from_previous_day",
-      "ctx.day_index",
-      "ctx.clinical_course_archetype"
+      "ctx.diagnoses[0].admission_diagnosis_code",
+      "ctx.encounter.admission_datetime",
+      "ctx.los_days",
+      "ctx.medications",
+      "ctx.procedures",
+      "ctx.icu_transferred_day",
+      "ctx.working_diagnoses",
+      "ctx.encounter.discharge_datetime",
+      "ctx.complications_events",
+      "ctx.diagnoses[0].discharge_diagnosis_code",
+      "ctx.vitals",
+      "ctx.procedures",
+      "ctx.icu_transferred_day",
+      "ctx.medications",
+      "ctx.complications_events",
+      "ctx.patient.chronic_conditions",
+      "ctx.diagnoses[0].secondary_diagnosis_codes",
+      "ctx.complications_occurred",
+      "ctx.los_days",
+      "encounter.id::autopsy_sample"
     ],
-    "generated_at": "2024-07-07T15:27:00+09:00",
+    "generated_at": "2024-06-20T00:27:00+09:00",
     "generator": "template",
     "generator_metadata": {
-      "day_index": 22,
       "generator": "template",
-      "lang": "ja",
-      "raw_text_rejoin": {
-        "order": [
-          [
-            "S（主観）",
-            "subjective"
-          ],
-          [
-            "O（客観）",
-            "objective"
-          ],
-          [
-            "A（評価）",
-            "assessment"
-          ],
-          [
-            "P（計画）",
-            "plan"
-          ]
-        ],
-        "separator": "\n"
-      }
+      "lang": "ja"
     },
     "sections": {
-      "assessment": "主病態: 敗血症（A41.9）、せん妄（F05）（入院23日目）。合併症 急性腎障害 (入院4日目発症)、せん妄 (入院1日目発症) を認識、対応継続中。バイタルサインは前日より改善傾向 (酸素投与は消失)。バイタルサインは頻脈、SpO2 低下が持続、改善に乏しい。主要検査は改善傾向 (乳酸 3.9 → 2.6 mmol/L、CRP 10.54 → 6.75 mg/dL)。直近24時間の検査所見: CRP 6.75 mg/dL [H] (前値 10.54)、WBC 11218 /uL [H] (前値 13203)、乳酸 2.6 mmol/L [H] (前値 3.9)、pH 7.29 [L] (前値 7.31)、クレアチニン 2.65 mg/dL [H] (前値 2.52)、PT-INR 1.4 [H] (前値 1.2)、ほか異常値 3 項目。",
-      "objective": "BP 112/79 mmHg, HR 122 回/分, RR 20 回/分, SpO2 93% (RA), T 37.7°C (直近24時間: 最高体温 38.1°C、HR 最大 124 回/分、RR 最大 21 回/分、SpO2 最低 92%)。一般状態: 意識清明。呼吸器: 呼吸音清明、SpO2 低下。循環器、腹部、神経: 前日と著変なし",
-      "plan": "薬物療法継続: メロペネム 1g 静注 12時間毎、バンコマイシン 15mg/kg 静注 12時間毎、ミカファンギン 100mg 静注 1日1回、ヘパリン、解熱剤: アセトアミノフェン 1000mg 静注 6時間毎 頓用（38.5℃以上の発熱時）。食事: 軟菜食。",
-      "subjective": "入院23日目。直近24時間に最高 38.1°C の発熱、現在 37.7°C と発熱基準未満。SpO2 93% (直近24時間の最低 92%) と低下傾向。"
+      "admission_state": "患者は2024-06-15 15:27に敗血症（A41.9）にて当院に緊急入院となった。入院時の全身状態は重症の所見を呈していた。",
+      "autopsy_status_and_findings": "剖検の有無・所見: 剖検は施行せず（家族同意得られず）。",
+      "cause_of_death": "死因: 急性呼吸窮迫症候群（ARDS）（J80）。",
+      "circumstances_of_death": "集中治療室（ICU）にて、昇圧薬（ノルアドレナリン）・人工呼吸管理を行っていたが、死亡確認となった。",
+      "complications_and_comorbidities": "合併症・併存症: 既往の慢性疾患として慢性腎臓病（N18.9）を有していた。入院中の診断として敗血症性ショック（R57.2）、せん妄（F05）があった。入院中に急性呼吸窮迫症候群 (ARDS)、ICU せん妄の合併を認めた。",
+      "family_communication": "家族への説明経過: 入院早期より病状進行の可能性について家族に説明し、経過に応じて随時追加説明を行った。",
+      "terminal_course": "死亡直前の数時間、呼吸不全が進行し、急性呼吸窮迫症候群（ARDS）（J80）、その原因の黄色ブドウ球菌敗血症（A41.0）を主因として2024-06-20 00:27に死亡確認となった。最終観察 (2024-06-19 23:57) は心拍数 163/分、血圧 71/57 mmHg、呼吸数 30/分、SpO2 90% (酸素投与下)、無反応であった。",
+      "treatment_course": "入院期間5日間。投与薬剤はノルアドレナリン、バンコマイシン、メロペネム、ピペラシリン/タゾバクタム、ミカファンギン、ヘパリンほか3件であった。尿道カテーテル挿入、中心静脈カテーテル挿入、動脈ライン挿入、気管挿管を実施した。入院2日目に集中治療室（ICU）に入室した。入院中に新たに急性呼吸窮迫症候群（ARDS）（入院3日目）、せん妄（入院3日目）を認めた。集学的治療を継続したが救命に至らなかった。"
     },
-    "text": "S（主観） 入院23日目。直近24時間に最高 38.1°C の発熱、現在 37.7°C と発熱基準未満。SpO2 93% (直近24時間の最低 92%) と低下傾向。\nO（客観） BP 112/79 mmHg, HR 122 回/分, RR 20 回/分, SpO2 93% (RA), T 37.7°C (直近24時間: 最高体温 38.1°C、HR 最大 124 回/分、RR 最大 21 回/分、SpO2 最低 92%)。一般状態: 意識清明。呼吸器: 呼吸音清明、SpO2 低下。循環器、腹部、神経: 前日と著変なし\nA（評価） 主病態: 敗血症（A41.9）、せん妄（F05）（入院23日目）。合併症 急性腎障害 (入院4日目発症)、せん妄 (入院1日目発症) を認識、対応継続中。バイタルサインは前日より改善傾向 (酸素投与は消失)。バイタルサインは頻脈、SpO2 低下が持続、改善に乏しい。主要検査は改善傾向 (乳酸 3.9 → 2.6 mmol/L、CRP 10.54 → 6.75 mg/dL)。直近24時間の検査所見: CRP 6.75 mg/dL [H] (前値 10.54)、WBC 11218 /uL [H] (前値 13203)、乳酸 2.6 mmol/L [H] (前値 3.9)、pH 7.29 [L] (前値 7.31)、クレアチニン 2.65 mg/dL [H] (前値 2.52)、PT-INR 1.4 [H] (前値 1.2)、ほか異常値 3 項目。\nP（計画） 薬物療法継続: メロペネム 1g 静注 12時間毎、バンコマイシン 15mg/kg 静注 12時間毎、ミカファンギン 100mg 静注 1日1回、ヘパリン、解熱剤: アセトアミノフェン 1000mg 静注 6時間毎 頓用（38.5℃以上の発熱時）。食事: 軟菜食。"
+    "text": ""
   }
 }

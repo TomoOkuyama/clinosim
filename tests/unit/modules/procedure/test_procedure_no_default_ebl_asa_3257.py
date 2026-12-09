@@ -70,7 +70,15 @@ def test_bedside_and_interventional_records_have_no_ebl_asa_and_name_the_operato
 def test_age_gated_procedure_uses_catalog_anesthesia_and_operator() -> None:
     rules = [{"procedure": "lumbar_puncture", "min_age_days": 8, "max_age_days": 21}]
     (proc,) = age_gated_procedures(
-        "PAT-2", "ENC-2", rules, 10, datetime(2026, 4, 6, 10, 0), 0, "US", performer_id="STAFF-ED-1"
+        "PAT-2",
+        "ENC-2",
+        rules,
+        10,
+        datetime(2026, 4, 6, 10, 0),
+        0,
+        "US",
+        performer_id="STAFF-ED-1",
+        rng=np.random.default_rng(1),
     )
     assert proc.anesthesia_type == "local"
     assert proc.estimated_blood_loss_ml is None

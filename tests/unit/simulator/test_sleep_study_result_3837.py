@@ -45,14 +45,24 @@ def _visit(patient: PatientProfile, when: datetime):
 @pytest.mark.parametrize("severity", ["mild", "moderate", "severe"])
 def test_ahi_lies_in_the_severity_band(severity: str) -> None:
     lo, hi = BANDS[severity]
-    for i in range(40):
-        ahi = sleep_study_ahi(f"POP-{i}", severity)
+    rng = np.random.default_rng(37)
+    for _ in range(40):
+        ahi = sleep_study_ahi(rng, severity)
         assert lo <= ahi < hi
 
 
-def test_ahi_is_deterministic_and_patient_specific() -> None:
-    assert sleep_study_ahi("POP-1", "moderate") == sleep_study_ahi("POP-1", "moderate")
-    assert len({sleep_study_ahi(f"POP-{i}", "moderate") for i in range(20)}) > 5
+def test_ahi_is_one_draw_of_the_generator_passed_in() -> None:
+    assert sleep_study_ahi(np.random.default_rng(1), "moderate") == sleep_study_ahi(
+        np.random.default_rng(1), "moderate"
+    )
+    rng = np.random.default_rng(2)
+    values = {sleep_study_ahi(rng, "moderate") for _ in range(20)}
+    assert len(values) > 5
+    one = np.random.default_rng(2)
+    sleep_study_ahi(one, "moderate")
+    ref = np.random.default_rng(2)
+    ref.random()
+    assert one.bit_generator.state == ref.bit_generator.state
 
 
 def test_rules_carry_a_source() -> None:

@@ -15,7 +15,6 @@ from typing import Any
 import numpy as np
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
-from clinosim import determinism
 from clinosim.codes import data_table
 from clinosim.codes.procedures import (
     bedside_procedures,
@@ -82,7 +81,6 @@ from clinosim.modules.procedure._surgery_thresholds import (
     SURGERY_VOLUME_LIFT,
 )
 from clinosim.modules.procedure.details import procedure_details
-from clinosim.seeding import issue939_procedure_seed
 from clinosim.types.procedure import ProcedureRecord, RehabSession
 
 __all__ = ["ProcedureRecord", "RehabSession"]
@@ -243,8 +241,8 @@ def simulate_surgery(
     meta = _PROCEDURE_METADATA.get(proc_type) or _PROCEDURE_METADATA["surgery"]
     or_number = int(rng.integers(1, max(2, operating_rooms + 1)))
     location_id = f"loc-or-{or_number}"
-    # Issue #3549: the side of a paired-site operation, from a dedicated sub-seed.
-    site = procedure_details(str(proc_type), encounter_id, disease_id)
+    # Issue #3549: the side of a paired-site operation, from the stay's stream.
+    site = procedure_details(str(proc_type), encounter_id, rng, disease_id)
 
     record = ProcedureRecord(
         procedure_id=f"PROC-{patient.patient_id}-001",
@@ -408,8 +406,8 @@ _BEDSIDE_PROCEDURES: list[tuple[str, str, str, str, str, str]] = [
 # Procedure dispatch per disease / ED condition, from
 # reference_data/procedure_rules.yaml (Issue #2525): `bedside_rules` draw from
 # the encounter RNG; `isolated_rules` (Issue #939 — PCI, pacemaker, craniotomy,
-# ileus tube, bowel resection) each draw from a per-(encounter, procedure)
-# sub-RNG (`issue939_procedure_seed`) so the shared stream is untouched.
+# ileus tube, bowel resection) are dispatched in a second loop, also from the
+# encounter RNG.
 _ProcedureRules = list[tuple[list[str], list[tuple[str, float]]]]
 
 
@@ -581,6 +579,8 @@ def _bedside_record(
     fallback_category: str,
     performer_id: str,
     disease_id: str = "",
+    *,
+    rng: np.random.Generator,
 ) -> ProcedureRecord:
     """One bedside procedure of the catalogue ``spec`` (names resolved downstream, AD-30),
     performed by ``performer_id`` under the catalogue's anesthesia. Blood loss and
@@ -588,8 +588,8 @@ def _bedside_record(
     (Issue #3257)."""
     _, cpt, kcode, _name_en, _name_ja, anesthesia = spec
     meta = _PROCEDURE_METADATA.get(proc_type)
-    # Issue #3549: the side / access / vessel / vein, from a dedicated sub-seed.
-    site = procedure_details(proc_type, encounter_id, disease_id)
+    # Issue #3549: the side / access / vessel / vein, from the stay's stream.
+    site = procedure_details(proc_type, encounter_id, rng, disease_id)
     return ProcedureRecord(
         procedure_id=f"PROC-{patient_id}-{proc_idx + 2:03d}",
         patient_id=patient_id,
@@ -627,11 +627,13 @@ def age_gated_procedures(
     country: str,
     *,
     performer_id: str,
+    rng: np.random.Generator,
 ) -> list[ProcedureRecord]:
     """The protocol's ``procedures_by_age_days`` performed for a patient
     ``age_days`` old (Issue #3063), numbered from ``first_index``, by
-    ``performer_id``. No random draw: each rule in its age range is
-    performed, for the mean bedside duration."""
+    ``performer_id``. Each rule in its age range is performed, for the mean
+    bedside duration; the only draw is the site detail of a procedure type that
+    records one (from ``rng``)."""
     proc_lookup = {p[0]: p for p in _BEDSIDE_PROCEDURES}
     results: list[ProcedureRecord] = []
     for rule in rules:
@@ -652,6 +654,7 @@ def age_gated_procedures(
                 first_index + len(results),
                 _SCT_CATEGORY_THERAPEUTIC,
                 performer_id,
+                rng=rng,
             )
         )
     return results
@@ -726,21 +729,20 @@ def generate_bedside_procedures(
                 _SCT_CATEGORY_THERAPEUTIC,
                 performer_id,
                 disease_id,
+                rng=rng,
             )
         )
         proc_idx += 1
 
-    # Issue #939 — isolated sub-RNG loop for cardiology / neurosurgery /
-    # GI-obstruction interventions. Runs AFTER the shared-rng loop so
-    # `proc_idx` continues incrementing (procedure_id uniqueness) but the
-    # per-encounter sub-RNG does not touch the shared patient stream.
+    # Issue #939 — dispatch of the cardiology / neurosurgery / GI-obstruction
+    # interventions. Runs AFTER the bedside loop so `proc_idx` continues
+    # incrementing (procedure_id uniqueness); it draws from the same stay `rng`.
     for disease_match, proc_list in _ISSUE939_PROCEDURE_RULES:
         if disease_id not in disease_match:
             continue
         for proc_type, base_prob in proc_list:
-            sub_rng = determinism.default_rng(issue939_procedure_seed(encounter_id, proc_type))
             prob = min(1.0, base_prob * severity_mult)
-            if sub_rng.random() >= prob:
+            if rng.random() >= prob:
                 continue
             spec = proc_lookup.get(proc_type)
             if not spec:
@@ -756,10 +758,10 @@ def generate_bedside_procedures(
 
             hours_offset = max(
                 BEDSIDE_HOURS_OFFSET_MIN,
-                float(sub_rng.exponential(BEDSIDE_HOURS_OFFSET_EXPONENTIAL_MEAN)),
+                float(rng.exponential(BEDSIDE_HOURS_OFFSET_EXPONENTIAL_MEAN)),
             )
             proc_time = admission_time + timedelta(hours=hours_offset)
-            duration = _bedside_duration(proc_type, sub_rng)
+            duration = _bedside_duration(proc_type, rng)
 
             results.append(
                 _bedside_record(
@@ -774,6 +776,7 @@ def generate_bedside_procedures(
                     _SCT_CATEGORY_SURGICAL,
                     performer_id,
                     disease_id,
+                    rng=rng,
                 )
             )
             proc_idx += 1

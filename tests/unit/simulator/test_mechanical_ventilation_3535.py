@@ -5,6 +5,7 @@ from __future__ import annotations
 from datetime import date, datetime, timedelta
 from types import SimpleNamespace
 
+import numpy as np
 import pytest
 
 from clinosim.modules.clinical_course.terminal_course import apply_terminal_course
@@ -119,7 +120,7 @@ def _terminal(stay_oxygen: OxygenCourse | None, last_round_hour: int, **o2) -> l
         [PhysiologicalState(), PhysiologicalState()],
         _patient(),
         disease_id="pneumonia",
-        encounter_id="ENC-1",
+        rng=np.random.default_rng(1),
         death_time=DEATH,
         stay_oxygen=stay_oxygen,
     )
@@ -155,11 +156,13 @@ def _stay_and_run(state: PhysiologicalState):
         attending_id="DR-1",
         disease_id="pneumonia",
         country="US",
+        rng=np.random.default_rng(1),
     )
     return stay, dl._Run(state=state, differential=None, orders=[], dvt_prophylaxis_planned=False)
 
 
-def test_intubation_puts_the_stay_on_the_ventilator_with_an_npo_diet() -> None:
+def test_intubation_puts_the_stay_on_the_ventilator_with_an_npo_diet(monkeypatch) -> None:
+    monkeypatch.setattr(dl, "airway_declined", lambda age, country, rng: False)  # the patient accepts intubation
     severe = PhysiologicalState(oxygenation_impairment=0.9)
     stay, run = _stay_and_run(severe)
     run.prev_diet = "soft_diet"

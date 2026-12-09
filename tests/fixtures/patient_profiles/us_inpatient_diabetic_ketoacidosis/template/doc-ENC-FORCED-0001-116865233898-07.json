@@ -3,48 +3,26 @@
   "encounter_id": "ENC-FORCED-0001-116865233898",
   "narrative": {
     "facts_used": [
-      "composed:progress_note_soap_en",
-      "ctx.progress_subjective.state_composed.en",
-      "ctx.vitals[day_5].en",
-      "ctx.progress_assessment.state_composed.en",
-      "ctx.progress_plan.state_composed.en",
-      "ctx.day_index",
-      "ctx.clinical_course_archetype"
+      "ctx.encounter.chief_complaint",
+      "ctx.patient.chronic_conditions",
+      "ctx.adl_assessments@authored",
+      "ctx.disease_protocol.disease_id",
+      "ctx.disease_protocol.disease_id",
+      "ctx.patient.chronic_conditions"
     ],
-    "generated_at": "2024-06-20T00:56:00Z",
+    "generated_at": "2024-06-15T00:56:00Z",
     "generator": "template",
     "generator_metadata": {
-      "day_index": 5,
       "generator": "template",
-      "lang": "en",
-      "raw_text_rejoin": {
-        "order": [
-          [
-            "S:",
-            "subjective"
-          ],
-          [
-            "O:",
-            "objective"
-          ],
-          [
-            "A:",
-            "assessment"
-          ],
-          [
-            "P:",
-            "plan"
-          ]
-        ],
-        "separator": "\n"
-      }
+      "lang": "en"
     },
     "sections": {
-      "assessment": "Problem: Type 2 diabetes mellitus with ketoacidosis without coma (E11.10), hospital day 6. Vital signs improving compared with the previous day (tachypnea resolved). Abnormal vital signs persisting (tachycardia); no improvement yet. Notable labs (past 24 h): pH 7.29 [L] (prior 7.27), HCO3 15.8 mmol/L [L] (prior 15.4), PaCO2 31.4 mmHg [L] (prior 32.2), glucose 287 mg/dL [H] (prior 298).",
-      "objective": "BP 106/80 mmHg, HR 101 bpm, RR 16 /min, SpO2 98% (RA), T 35.3°C",
-      "plan": "Continue current medications: Enoxaparin, Insulin Glargine. Stopped: Insulin, Regular, Human, Normal Saline, Potassium Chloride. Diet: Regular diet. Discharge planning in progress (home).",
-      "subjective": "Hospital day 6. Discharge readiness confirmed; family instructed."
+      "adl_assessment": "Barthel Index 80/100 → minimal assistance (Feeding 10, Bathing 5, Mobility 10, Toilet use 5)",
+      "care_plan": "Care plan: Nursing problem: deficient fluid volume. Goal: Dehydration and hyperglycemia are corrected and glucose and electrolytes are stable. Observation: Measure I/O hourly and check glucose and serum K every 1-2 hours; Observe mental status and Kussmaul respiration continuously. Care: Coordinate IV rate titration with the physician; Look for an infection source (urine / lower respiratory tract) and record the temperature trend. Education: Explain hypo- and hyperglycemia symptoms and ask the patient to report feeling unwell early. Comorbidity and risk measures: glucose monitoring; hypoglycemia surveillance.",
+      "nursing_diagnosis": "Nursing diagnoses: deficient fluid volume, risk for electrolyte imbalance, unstable glycemic control, risk for infection.",
+      "nursing_history": "Admission reason: Nausea, vomiting, abdominal pain, polyuria, altered consciousness. PMH: Type 2 diabetes (DM), Dyslipidemia.",
+      "risk_assessments": "Fall / pressure ulcer risk: assessment pending"
     },
-    "text": "S: Hospital day 6. Discharge readiness confirmed; family instructed.\nO: BP 106/80 mmHg, HR 101 bpm, RR 16 /min, SpO2 98% (RA), T 35.3°C\nA: Problem: Type 2 diabetes mellitus with ketoacidosis without coma (E11.10), hospital day 6. Vital signs improving compared with the previous day (tachypnea resolved). Abnormal vital signs persisting (tachycardia); no improvement yet. Notable labs (past 24 h): pH 7.29 [L] (prior 7.27), HCO3 15.8 mmol/L [L] (prior 15.4), PaCO2 31.4 mmHg [L] (prior 32.2), glucose 287 mg/dL [H] (prior 298).\nP: Continue current medications: Enoxaparin, Insulin Glargine. Stopped: Insulin, Regular, Human, Normal Saline, Potassium Chloride. Diet: Regular diet. Discharge planning in progress (home)."
+    "text": ""
   }
 }
