@@ -25,6 +25,7 @@ from clinosim.modules.population.engine import (
 )
 from clinosim.modules.population.vital_status import death_counts_by_place, sync_profile_death_dates
 from clinosim.modules.staff.engine import generate_roster
+from clinosim.seeding import PHASE_ROSTER, derive_phase_rng
 from clinosim.simulator._dispatch import (
     _dispatch_hospital_events as _dispatch_hospital_events,
 )
@@ -156,10 +157,9 @@ def run_beta(
     fired_counters.reset()
 
     rng = determinism.default_rng(config.random_seed)
-    # F1: P1/P2/P3/P4/P4' below derive per-key sub-seeds from
-    # master_seed instead of consuming the shared `rng` stream, so that
-    # cursor movement (snapshot_date change) cannot shift RNG state for
-    # entities that are unaffected by the cursor (cross-cursor determinism).
+    # The forward-loop phases derive per-key streams from master_seed rather
+    # than consuming the shared `rng`, so a replayed (cached) stay and a fresh
+    # one start from the same state (cross-cursor reproduction).
     master_seed = config.random_seed
 
     # Load modules
@@ -173,11 +173,8 @@ def run_beta(
     hospital_ops = _load_hospital_ops(hospital_config_path)
 
     # Staff roster scaled to hospital config (ward-aware, dept-aware).
-    # C5-25 (Chain 3, 2026-07-11): use a dedicated sub-RNG so roster
-    # changes (e.g., adding allied-health roles) don't shift downstream
-    # RNG state (population / life events). Mirrors the AD-16 sub-seed
-    # pattern used by module enrichers.
-    _roster_rng = determinism.default_rng(config.random_seed ^ 0x524F5354)  # "ROST"
+    # The roster is generated from its own stream (a phase RNG keyed "roster").
+    _roster_rng = derive_phase_rng(master_seed, PHASE_ROSTER, "roster")
     # Issue #2128: the hospital config names its own scale.
     hospital_scale = str(hospital_ops.get("hospital_scale") or config.hospital_scale)
     from clinosim.simulator.hospital_ops import inpatient_departments

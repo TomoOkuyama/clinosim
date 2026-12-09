@@ -85,8 +85,8 @@ for the entire project.** Every random draw inside `clinosim.simulator`
 must derive from the master seed through a keyed sub-seed
 (`derive_phase_rng` / `derive_sub_seed` in `clinosim/seeding.py`) or
 from a `numpy.random.Generator` passed in by the caller. The forward
-loop keys each event's sub-RNG on the event itself, so the order of
-dispatch does not shift any event's own randomness.
+loop keys each event's sub-RNG on the event itself, so an event's own
+randomness depends on the event, not on the order of dispatch.
 Introducing `random.random()`, `numpy.random.default_rng()` at call
 sites, wall-clock reads, or a globally-shared RNG is a review-blocker.
 

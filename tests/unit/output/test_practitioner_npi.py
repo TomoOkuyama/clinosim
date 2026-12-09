@@ -11,8 +11,8 @@ is the Luhn check digit computed over the 14-digit string, and only
 the trailing 10 digits are published as the NPI).
 
 Determinism: NPI is derived from ``sha256(salt + staff_id)`` so re-runs
-are byte-identical and no master RNG is consumed (RNG-neutral additive
-field pattern).
+are byte-identical (a pure function of the staff id; no random stream
+is drawn).
 """
 
 from __future__ import annotations

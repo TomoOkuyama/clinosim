@@ -201,11 +201,11 @@ chronic_prevalence:
 - Legacy flat-form の `sex` + bands を同一エントリ内で `by_sex` と
   混在させることは禁止 — parser がその shape で raise する。
 
-**RNG-neutrality 契約:** 従来単性別だったコードに opposite-sex
+**augmentation の影響:** 従来単性別だったコードに opposite-sex
 augmentation を活性化 (男性 C50 は pre-fix で 0、post-fix で 男性
-60+ の ~0.02 %) しても master RNG stream はシフトしない。
-`augment_sex_bands` block の追加・調整は、活性化された ~0.02 % の
-男性 60+ を除きすべての患者で byte-identical を保つ。
+60+ の ~0.02 %) すると、同じ集団ストリームから引く乱数が増えるので、
+`augment_sex_bands` block の追加・調整で、その後のコホートの乱数が
+動くことがある。同じオプションなら同じデータになる。
 
 ### 3.3 `chemo_regimens.yaml`
 

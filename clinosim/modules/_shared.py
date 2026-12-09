@@ -287,7 +287,7 @@ def select_with_exclusive_classes(
         # bound, inclusive); patients outside the accepted band drop the
         # entry silently. Filtering happens BEFORE the categorical /
         # Bernoulli split so an exclusive-class residual mass reflects
-        # the actual accepted subset for the patient. RNG-neutral: the
+        # the actual accepted subset for the patient. The
         # exclusive-class draw still consumes one ``rng.choice`` per
         # class regardless of member count, and non-exclusive drugs are
         # filtered before their Bernoulli loop (see docs). Silent skip

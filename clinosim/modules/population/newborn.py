@@ -20,8 +20,7 @@ Scope of this PR (Issue #1564 Phase 1 — scaffold only):
 * Idempotent: re-registration with the same newborn id is a no-op.
 * The registered newborn is tagged outside
   ``registry.initial_person_ids``, so callers can keep iterating the
-  initial cohort under its original RNG spawn shape without a byte-diff
-  cascade.
+  initial cohort under its original RNG spawn shape.
 
 Explicitly NOT in this PR (follow-up within Phase 1):
 
@@ -246,8 +245,7 @@ def register_newborn(
         # only a NKA record (allergen_code 716186003 or `is_nka=True`)
         # or whose only allergy is resolved (childhood food allergy
         # outgrown) are treated as non-atopic. Default (1.0) is the
-        # initial-cohort generator's value — RNG-neutral for existing
-        # citizens.
+        # initial-cohort generator's value.
         atopic_predisposition=_atopic_predisposition_from_parents(mother, father),
         # Issue #1581 — race / ethnicity inherited from the mother's
         # PersonRecord. These are family-level attributes (OMB race

@@ -275,14 +275,13 @@ def _filter_vitals_for_day(vitals: list, day_index: int, encounter: Any) -> list
     return vitals[:1]
 
 
-# Issue #961 extension: RNG-neutral autopsy sampling (used by both the
+# Issue #961 extension: hash-keyed autopsy sampling (used by both the
 # 死亡診断書 autopsy_status section and the 死亡退院サマリー
 # autopsy_status_and_findings section so the two documents agree per
 # encounter). Cutoff p=0.07 gives ~7% autopsy rate matching the low
 # end of JMA / MHLW real-world autopsy statistics for JP acute care.
 # SHA256 keyed on (encounter_id, patient_id, "autopsy") is deterministic
-# across regens and does not consume the master RNG
-# (feedback_rng_neutral_additive_field).
+# across regens and draws from no random stream.
 _DDS_AUTOPSY_PROB_CUTOFF = int((1 << 64) * 0.07)
 
 
@@ -418,8 +417,7 @@ def _neonatal_period_days() -> int:
 # it through `_apply_cc_pe_consistency`, which detects altered-consciousness
 # or severe-dyspnea CC and rewrites the matching PE clause with a clinically
 # plausible finding drawn from a small pool by SHA256(encounter_id) — this
-# keeps the transform deterministic and RNG-neutral
-# (feedback_rng_neutral_additive_field).
+# keeps the transform deterministic (no random stream).
 
 # CC keyword / PE replacement pools now live in
 # `reference_data/cc-pe-consistency-keywords.yaml`. The accessors
@@ -504,7 +502,7 @@ def _cc_keyword_positively_present(cc_text: str, keywords: tuple[str, ...]) -> b
 def _pick_from_pool_by_encounter(pool: tuple[str, ...], enc_id: str, salt: str) -> str:
     """Deterministic pool pick keyed on (encounter_id, salt).
 
-    RNG-neutral (SHA256, does not consume master RNG). Same encounter always
+    Hash-based (SHA256, draws from no random stream). Same encounter always
     picks the same phrase — so byte-diff-across-regens holds.
     """
 

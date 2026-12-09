@@ -16,7 +16,7 @@ Vitamin K, shift vitals and ophthalmic prophylaxis follow a fixed schedule
 from ``reference_data/newborn_screening.yaml``. Apgar scores, screen
 outcomes, bilirubin and SpO2 values are sampled from that yaml's
 distributions with per-newborn sub-RNGs seeded by
-``sha256(<salt>|patient_id|…)``, so the master RNG is never touched.
+``sha256(<salt>|patient_id|…)``, so the newborn's draws are its own.
 
 Firing gate: `condition_event.condition_type == "newborn_birth"`,
 stamped by `simulator/perinatal.py` on the baby-side CIF record. Non-

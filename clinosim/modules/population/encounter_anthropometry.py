@@ -30,9 +30,9 @@ emits these values, and weight-based dosing reads the same weight
   ≤ ``head_circumference_max_age_years`` (default 3 y), on the same
   percentile model.
 
-## Determinism / RNG-shape isolation
+## Determinism
 
-Nothing here draws from the master RNG. Children's z-scores and noise
+Nothing here draws from a random stream. Children's z-scores and noise
 come from ``determinism.sha_normal`` keyed on the patient id (z-scores)
 or ``{patient_id}|{encounter_id}|<suffix>`` (noise). The adult weight
 drift keeps its original SHA256 → ``mpmath.erfinv`` formula
@@ -68,17 +68,15 @@ def _load_reference() -> dict[str, Any]:
 
 
 # ---------------------------------------------------------------------------
-# Deterministic per-encounter noise (RNG-neutral SHA256 quantile).
+# Deterministic per-encounter noise (SHA256 quantile; no random stream).
 # ---------------------------------------------------------------------------
 
 
 def _sha256_gaussian(key: str, sd: float) -> float:
     """Return a Gaussian sample with mean 0 / std ``sd``, derived from a
-    stable SHA256 of ``key`` (no master-RNG consumption).
+    stable SHA256 of ``key`` (no random stream).
 
-    16-bit quantile → inverse Gaussian CDF via mpmath.erfinv. Following
-    ``feedback_rng_neutral_additive_field.md``: introducing this emit
-    must not shift any downstream RNG cursor.
+    16-bit quantile → inverse Gaussian CDF via mpmath.erfinv.
     """
     if sd <= 0:
         return 0.0

@@ -208,13 +208,13 @@ def _capture_enrich_hai_draws(make_ctx_fn):
 
 @pytest.mark.unit
 def test_enrich_hai_force_consumes_exact_firing_path_sequence():
-    """PR-95 + PR3b-2 Task 7 (AD-16 RNG isolation, FORCED PATH ONLY):
+    """PR-95 + PR3b-2 Task 7 (FORCED PATH ONLY):
     Verifies the forced path's own rng-method sequence is deterministic and
     accounts for the forced organism's antibiogram (CAUTI/E.coli/5 ABX → 8 draws).
 
     NOTE: forced and non-forced sequences are only equal when the forced
     organism has the same antibiogram size as the randomly-selected organism.
-    For full AD-16 isolation tests, use a forced organism whose ABX count
+    For a full equality test, use a forced organism whose ABX count
     matches the known random outcome for this seed (CAUTI/E.faecalis would
     require 0 ABX to match the non-forced path's seed=42 outcome).
 
@@ -250,7 +250,7 @@ def test_enrich_hai_force_consumes_exact_firing_path_sequence():
     assert forced_log == expected_draws, (
         f"forced path rng-method sequence is {forced_log}; "
         f"must be {expected_draws} to match the non-forced firing path "
-        "exactly (AD-16 RNG isolation). Each tuple is (method, p_or_None). "
+        "exactly. Each tuple is (method, p_or_None). "
         "3 baseline draws (PR-95) + 5 antibiogram draws (PR3b-2 cauti/112283007)."
     )
 

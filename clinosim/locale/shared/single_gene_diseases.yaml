@@ -1,7 +1,7 @@
 # Single-gene disease catalog + inheritance patterns (Issue #1581
 # Phase C.3). Carrier status is sampled at initial cohort generation
 # via a stable SHA-based quantile per (person_id, disease_code) so
-# this layer is RNG-neutral (no master-stream shift). At newborn
+# this layer draws from no random stream. At newborn
 # registration, child carrier/affected is computed from the parent
 # phenotypes via Mendelian Punnett rules.
 #

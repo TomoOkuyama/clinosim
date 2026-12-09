@@ -187,8 +187,8 @@ def register_builtin_enrichers() -> None:
     # Issue #1137 cluster 2 axis 3 — K76.0 NAFLD BMI + DM-weighted
     # SHA Bernoulli. POST_POPULATION order=17 so it runs after both
     # BMI-driven enrichers (E66, E88.81) and after chronic_prevalence
-    # sampling. RNG-neutral — the per-person draw hashes a module
-    # salt + person id, not the master stream.
+    # sampling. The per-person draw hashes a module
+    # salt + person id (no random stream).
     register_enricher(
         Enricher(
             name="k76_0_nafld",
@@ -202,7 +202,7 @@ def register_builtin_enrichers() -> None:
     # Issue #1137 cluster 2 axis 4 — G47.30 OSA BMI + sex-weighted
     # SHA Bernoulli. POST_POPULATION order=18 so the four
     # metabolic axes register in a predictable order (E66 → E88.81
-    # → K76.0 → G47.30). RNG-neutral like axis 3.
+    # → K76.0 → G47.30). Hash-based like axis 3.
     register_enricher(
         Enricher(
             name="g47_30_osa",

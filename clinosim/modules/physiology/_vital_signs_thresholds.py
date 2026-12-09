@@ -210,7 +210,7 @@ DISTRIBUTIVE_THRESHOLD: float = 0.7
 displayed BP.
 
 Applied at vitals-derivation only (does NOT mutate perfusion_status)
-so it does not affect the master-RNG cascade downstream. Preserved
+so it does not change the clinical course downstream. Preserved
 from engine.py's pre-extraction module-level constant."""
 
 DISTRIBUTIVE_SBP_COEFF: float = 60.0

@@ -12,9 +12,8 @@
 #   3. `license_identifiers` — MHLW 免許登録番号 per staff role
 #      (医籍番号, 看護師籍登録番号, 薬剤師名簿登録番号, etc.).
 #      Emitted to `Practitioner.identifier[]`. Values are deterministically
-#      derived from the staff_id via SHA-256 (RNG-neutral additive field,
-#      per feedback_rng_neutral_additive_field) — no CIF change, no
-#      master-RNG consumption.
+#      derived from the staff_id via SHA-256 (a pure function of the id,
+#      no random stream is drawn).
 #
 # Source references
 # -----------------

@@ -220,8 +220,8 @@ chronic_prevalence:
   # cancer codes below to land the emitted any-cancer prev in the (5, 10)
   # benchmark band in verify_medical_stats.py (pre-fix observed 11.2-13.3 %
   # on JP p={2000,10k} s={321, 1000}). Age-band structure unchanged →
-  # RNG-neutral: each patient still hits exactly one draw per code (or zero
-  # if outside any band). Per ``feedback_rng_shift_patient_cache_cascade``.
+  # Each patient still hits exactly one draw per code (or zero if outside
+  # any band).
   C18:      # Colon cancer — JP incidence 60-70 per 100k, 5yr survivor ~2%
     "50-69": 0.007
     "70-99": 0.017

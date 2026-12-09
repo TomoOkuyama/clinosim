@@ -165,8 +165,7 @@ vaccines:
   # Engine gates each dose against [available_from, as_of] AND against the
   # patient's birthDate → doses whose target window falls outside the sim's
   # available range (patient already past the window at sim start, or window
-  # extends past as_of) are skipped without consuming RNG, so adult vaccine
-  # RNG cascade is preserved (per feedback_rng_neutral_additive_field).
+  # extends past as_of) are skipped without consuming RNG.
   # Coverage is per-dose, per-sex (routine pediatric coverage is essentially
   # sex-invariant; sex slot preserves the existing engine's dispatch shape).
   #

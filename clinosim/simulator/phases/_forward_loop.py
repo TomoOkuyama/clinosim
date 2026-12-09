@@ -22,8 +22,8 @@ later event is gated on ``in_population_at`` its own date, nobody has an
 encounter after death; and a person who joins mid-window (a newborn) takes
 part in everything from enrollment on.
 
-All draws use event-keyed sub-RNGs (``derive_phase_rng``), so the order of
-dispatch does not shift any event's own randomness.
+All draws use event-keyed sub-RNGs (``derive_phase_rng``), so an event's own
+randomness depends on the event, not on the order of dispatch.
 """
 
 from __future__ import annotations

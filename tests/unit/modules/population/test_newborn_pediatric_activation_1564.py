@@ -211,7 +211,7 @@ def test_registered_newborn_is_iterated_after_initial_cohort() -> None:
 def test_spawn_shape_preserves_initial_cohort_rng() -> None:
     """`rng.spawn(N+K)` must return the same first N streams as
     `rng.spawn(N)` so adding newborns at the end of the registry does
-    not shift the initial cohort's per-person streams."""
+    leave the initial cohort's per-person streams as they were."""
     seed = 20260601
     rng = np.random.default_rng(seed)
     r_initial_only = rng.spawn(3)

@@ -1,13 +1,33 @@
-"""Deterministic sub-seed derivation (AD-16).
+"""Deterministic sub-seed derivation (AD-16, AD-74).
 
-Shared helper so every module/enricher derives its own RNG sub-stream from the master
-seed the *same* way, without touching the main random stream. Each caller passes a
-distinct ``module_offset`` (keep offsets unique across callers — guarded by
-``tests/unit/core/test_seeding.py``) and a per-entity ``key`` (patient_id / encounter_id / ...).
+Determinism in clinosim means the same options give the same data (see
+``docs/design-guides/determinism-and-rng-spec.md``). Randomness is drawn from
+the generator in scope (the cohort stream, a person's stream, a stay stream);
+this module holds only the derivations that have to be reproducible from
+identifiers alone, because the same value is needed in more than one place
+or at more than one time:
+
+* :func:`derive_sub_seed` and :func:`derive_phase_rng` -- a stream per
+  ``(module or phase, key)``. The forward loop's phases (``PHASE_*``) and the
+  roster take their own streams so that a replayed (cached) stay and a
+  freshly simulated one start from the same state (``--cache-dir``, cross-cursor
+  reproduction). ``ENRICHER_SEED_OFFSETS`` gives each post-encounter enricher
+  its own offset; offsets must stay unique (guarded by
+  ``tests/unit/core/test_seeding.py``).
+* Person-coherence seeds -- one value per person that every yearly activation,
+  every stay and the longitudinal engine must agree on:
+  :func:`baseline_vitals_seed`, :func:`chronic_medication_seed`,
+  :func:`chemotherapy_regimen_seed`, :func:`longitudinal_stage_seed`, the
+  emergency / guardian contact (and phone) seeds and
+  :func:`marital_status_seed`, :func:`identity_person_seed`.
+* :func:`enumeration_case_seed` -- the seed of one ``clinosim enumerate`` case.
+* :func:`rendezvous_pick` / :func:`id_hashes` / :func:`morse_fall_history_unit`
+  -- stable picks from a hash that consume no stream (a membership change must
+  move only the keys that pick the changed member).
 
 This module sits below every domain module so any of them can use it without
 creating a dependency cycle. The single ``from clinosim import determinism``
-import wires ``derive_phase_rng`` into the bit-reproducible RNG proxy — the
+import wires ``derive_phase_rng`` into the bit-reproducible RNG proxy -- the
 ``determinism`` module itself has no ``clinosim.*`` imports, so no cycle.
 """
 
@@ -32,14 +52,6 @@ def derive_sub_seed(master_seed: int, module_offset: int, key: str) -> int:
     """
     h = int.from_bytes(hashlib.sha256(key.encode()).digest()[:6], "big")
     return (int(master_seed) + module_offset + h) % (2**32)
-
-
-def text_seed(text: str) -> int:
-    """Sub-seed in ``[0, 2**32)`` from the full SHA-256 of ``text`` — the
-    derivation the newborn, perinatal, aging and person-init streams use
-    (``int(hexdigest, 16) % 2**32``). The salted ``text`` names the stream;
-    the formula is fixed (changing it shifts those streams)."""
-    return int(hashlib.sha256(text.encode()).hexdigest(), 16) % (2**32)
 
 
 def chronic_medication_seed(patient_id: str) -> int:
@@ -85,14 +97,11 @@ def chemotherapy_regimen_seed(patient_id: str, cancer_code: str) -> int:
     ``_chemo_cycle_events`` (population/engine.py) samples a chronic-cancer
     carrier's active chemotherapy regimen (Bernoulli against the
     ``by_cancer[code]`` probability distribution in ``chemo_regimens.yaml``)
-    plus the Day-1 offset within the first cycle window. Isolating both
-    draws from the calendar's shared per-person ``prng`` means adding
-    the chemo scheduler does NOT shift any pre-existing calendar event
-    (chronic_visit / screening / flu_vax / mammography / …) for either
-    cancer patients or non-cancer patients — the entire pre-#957
-    calendar stream is byte-identical.
+    plus the Day-1 offset within the first cycle window. The seed is kept
+    because the same carrier's regimen is re-derived by every yearly calendar
+    and must agree across them.
 
-    Sibling of ``chronic_medication_seed`` — same AD-16 rationale, keyed
+    Sibling of ``chronic_medication_seed`` — same rationale, keyed
     on both patient_id AND cancer_code so a patient carrying multiple
     cancers gets independent regimen draws per site (multi-primary
     survivors are rare but the semantics must be correct when it
@@ -183,6 +192,9 @@ assert len(set(ENRICHER_SEED_OFFSETS.values())) == len(ENRICHER_SEED_OFFSETS), (
 # cursor advance or a change in dispatch order does not propagate
 # across steps.
 #
+# The roster (PHASE_ROSTER) is the one phase outside the forward loop: it
+# is generated once before the population and takes its own stream.
+#
 # Convention: 32-bit values whose four bytes are ASCII uppercase
 # letters, using the 0x504xxxxx range to avoid collisions with the
 # existing ENRICHER_SEED_OFFSETS values.
@@ -192,6 +204,7 @@ PHASE_READMISSION = 0x50524541  # "PREA"
 PHASE_OUTPATIENT_CAL = 0x504F5054  # "POPT"
 PHASE_ED_VISIT = 0x50454456  # "PEDV"
 PHASE_DEATH_DEFERRAL = 0x50444546  # "PDEF"
+PHASE_ROSTER = 0x50524F53  # "PROS"
 
 _PHASE_OFFSETS = {
     "life_event": PHASE_LIFE_EVENT,
@@ -200,6 +213,7 @@ _PHASE_OFFSETS = {
     "outpatient_calendar": PHASE_OUTPATIENT_CAL,
     "ed_visit": PHASE_ED_VISIT,
     "death_deferral": PHASE_DEATH_DEFERRAL,
+    "roster": PHASE_ROSTER,
 }
 
 assert len(set(_PHASE_OFFSETS.values())) == len(_PHASE_OFFSETS), f"phase offset collision: {_PHASE_OFFSETS!r}"

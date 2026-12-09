@@ -169,8 +169,7 @@ def test_jp_msw_has_qualification_but_no_license_identifier() -> None:
 
 def test_jp_license_number_is_deterministic() -> None:
     """Regenerating the same staff_id gives byte-identical license
-    numbers — RNG-neutral additive field per
-    ``feedback_rng_neutral_additive_field.md``."""
+    numbers (a pure function of the staff id)."""
     roster = {"DR-CA-001": _staff()}
     r1 = _build_practitioner("DR-CA-001", roster, country="JP")
     r2 = _build_practitioner("DR-CA-001", roster, country="JP")

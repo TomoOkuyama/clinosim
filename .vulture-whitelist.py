@@ -1181,4 +1181,3 @@ _.step_down_criteria  # DrugEntry field (reference-YAML model, read through the 
 _.stop_with_step_down  # DrugEntry field (reference-YAML model, read through the dict, Issue #4112)
 _.course_after_source_control_days  # DrugEntry / TreatmentStart field (reference-YAML model, read through the dict, Issue #4718)
 _.source_control_course  # DrugEntry field (reference-YAML model, read through the dict, Issue #4718)
-_.text_seed  # seeding.py: the text-hash seed helper, no production caller left; removed with the last sha_* seeds, pinned by its formula test

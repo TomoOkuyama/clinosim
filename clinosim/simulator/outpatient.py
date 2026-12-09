@@ -1275,10 +1275,8 @@ def _followup_procedures(
     # chronic_followup match) never emitted CT 71250 because the I10 block
     # has no ``procedures:``; surfaced by the p=2000 US seed=42 5y audit
     # (C34 CT fired 0× across 10 patient-years while C50 / C18 / C16 / C22
-    # fired at ~70-100 %). Procedures are RNG-neutral (ProcedureRecord
-    # construction consumes no draws from ``rng``), so the union only adds
-    # records on affected visits and leaves cohorts without an unemitted
-    # surveillance procedure byte-identical.
+    # fired at ~70-100 %). ProcedureRecord construction consumes no
+    # draws from ``rng``, so the union only adds records on affected visits.
     # Issue #3868: each procedure is paired with the chronic code of the block
     # that owns it (its indication when that block is not the visit's own).
     _chronic_procedures: list[tuple[dict, str]] = (

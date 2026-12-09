@@ -1307,8 +1307,8 @@ def _build_radiology_dr(study: Any, report: Any, ctx: Any) -> dict:
     #
     # Selection: deterministic per-study using
     # ``sha-lite(role-name-salt + study_id / order_id)`` % len(radiologists)
-    # so re-generation is byte-identical (AD-16 / RNG-neutral additive per
-    # feedback_rng_neutral_additive_field). Salt with ``radiologist:`` so
+    # so re-generation is byte-identical (a pure function of the ids, no
+    # random stream is drawn). Salt with ``radiologist:`` so
     # the picked index is not identical to any other allied-role picker
     # keyed off the same encounter/order id (e.g. pharmacist / PT / OT
     # blocks in care_team.py).

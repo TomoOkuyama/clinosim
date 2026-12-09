@@ -125,7 +125,7 @@ def _bb_care_teams(ctx: BundleContext) -> list[dict[str, Any]]:
     # consult — especially for LOS > 7d, orthopedic / neurology
     # admissions, and discharge planning. Selection uses the same
     # encounter-id hash pattern as pharmacist_ids so re-generation is
-    # byte-identical (AD-16 / RNG-neutral additive pattern). Attendance is deterministic
+    # byte-identical (a pure function of the ids, no random stream). Attendance is deterministic
     # per-role using a role-name salt so different roles don't co-vary
     # on the same encounter.
     #

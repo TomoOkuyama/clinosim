@@ -325,7 +325,7 @@ def _attach_implied_chronic_conditions(
     ``is_sex_locked_for``), and age-restricted ICDs on younger
     patients (via ``implied_chronic_min_age``). The onset date is
     backdated 1-14 years from a ``(patient_id, code)`` SHA hash so
-    it precedes the acute admission while remaining RNG-neutral.
+    it precedes the acute admission while drawing from no random stream.
 
     Extracted from ``_simulate_patient`` per META #1633 P6.
     """
@@ -350,8 +350,8 @@ def _attach_implied_chronic_conditions(
         # Issue #1339: backdate the implied-chronic onset from
         # (patient_id, code) hash so it precedes the acute admission
         # by 1-14 years, matching the population-time sampling window.
-        # RNG-neutral (deterministic per patient×code, no master-RNG
-        # consumption) — see `derive_implied_chronic_onset`.
+        # Deterministic per patient×code (a hash, no random
+        # stream) — see `derive_implied_chronic_onset`.
         # Issue #3037: a condition the person already has an onset for (an
         # earlier stay implied it) keeps that onset.
         backdated = patient.chronic_onset.setdefault(

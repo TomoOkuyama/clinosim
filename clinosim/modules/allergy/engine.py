@@ -348,10 +348,10 @@ def allergy_enricher(ctx: Any) -> None:
     """POST_POPULATION enricher: sample allergies per patient.
 
     Determinism via derive_sub_seed(master, ENRICHER_SEED_OFFSETS["allergy"],
-    patient_id). Master stream unchanged.
+    patient_id).
 
     Sampling rule (Issue #942):
-      1. per-patient sub-RNG (SHA256-derived) — master stream unchanged
+      1. per-patient sub-RNG (SHA256-derived)
       2. overall_allergy_prob gate (15%): patient carries ≥1 real allergen
       3. otherwise emit ONE NKA positive-assertion record (SNOMED 716186003)
       4. within the allergic branch, roll a polyallergy gate (age-conditional,
