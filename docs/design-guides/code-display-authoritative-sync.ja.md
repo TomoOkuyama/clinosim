@@ -1,8 +1,8 @@
 # コード display の権威ソース同期
 
 **Status**: 稼働中。display の cross-check は YJ、ICD-10 (WHO、英語)、
-ICD-10 (MHLW、日本語)、LOINC を対象とする (「Migration plan」参照)。
-残る code system の移行は follow-up PR で追跡。
+ICD-10 (MHLW、日本語)、LOINC、ICD-10-CM、SNOMED CT を対象とする
+(「Migration plan」参照)。残る code system の移行は follow-up PR で追跡。
 
 ## なぜ
 
@@ -85,7 +85,13 @@ scripts/
 `metadata.clinosim_codes_missing_from_fragment` 配列は抽出時に
 tx-server の loaded fragment 外にあった clinosim コードを記録 —
 検証不能 (テストは SKIP) だが、この記録により将来の refresh で
-fetch を広げるかギャップを許容するかを判断可能。
+fetch を広げるかギャップを許容するかを判断可能。上の例は YJ の
+fragment (`yj_tx_fragment.json`) で、`_fragment` のキーを使う snapshot はこれだけである。
+ほかの cross-check 対象の snapshot (`icd10_who_tx`、`icd10cm_2027_cms`、
+`loinc_2_83_tx`、`snomed_ct_tx`) は同じ配列を `clinosim_codes_missing_from_source` と呼ぶ
+(`icd10_who_tx` は `clinosim_codes_in_source` も持つ)。自身の code-system テストだけが読む
+snapshot (例: `yj_mhlw_snapshot.json`、`shinryo_koui_ssk_20261013_ja.json`) はこれらのキーを
+持たないことがあり、項目を `concept` でなく `codes` の下に並べることがある。
 
 ## Cross-check セマンティクス
 

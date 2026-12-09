@@ -35,6 +35,7 @@ The sections under "Internal Design" are the original design sketch. Where they 
 - **Narrative layer**: `NarrativePass` subclasses in `document/narrative/passes.py` write `narratives/<version>/manifest.json` and `narratives/<version>/documents/<enc>/<doc>.json`. The active version is named by the `narratives/current_version.txt` pointer file (not a `current/` symlink); `"template"` is the fallback.
 - **CIFReader**: `CIFReader(cif_dir, narrative_version="current").iter_patients()` yields merged raw dicts (no `read_patient` / typed `CIFPatientRecord`). An explicitly named or pointer-named version that is missing raises `FileNotFoundError`; with no pointer and no `template` dir it warns and runs structural-only.
 - **Adapters**: an `OutputAdapter` Protocol (`format_id`, `description`, `subdir` attributes + `convert(cif_dir, out_dir, ctx: OutputContext)`) registered with `register_output_adapter`; there is no `FormatAdapter` ABC, `OutputService` or `HealthcareSystemConfig` argument. Built-in format ids are `"csv"` and `"fhir-r4"` (output subdirs `csv/`, `fhir_r4/`).
+- **Used-codes catalog**: the FHIR adapter also writes `catalog/codes-used.ndjson` next to the `fhir_r4/` output directory (never inside it) and records its path in `cif/metadata.json` as `used_codes_catalog`. `fhir_r4/lib/used_codes.py` (`UsedCodesCatalog`) builds it from each resource as the writer emits it; `clinosim catalog-codes --country US|JP` (`simulator/cli_catalog_codes.py`, `fhir_r4/release_catalog.py`) writes the per-release counterpart of every code a version can emit. The line format is specified in `fhir_r4/README.md` ("Used-codes catalog") and `docs/reference/output-formats.md`.
 - **Code mapping**: there is no `CodeMapper` / `code_mapping/mappings/`; code lookup goes through `clinosim.codes` and the per-locale `clinosim/locale/<cc>/code_mapping_*.yaml` files.
 
 ## Inputs
@@ -48,6 +49,7 @@ The names below that "As implemented" does not mention (`SimulationResult`, `Hea
 - Stage 1: CIF structural files on disk
 - Stage 2: CIF narrative files on disk (added alongside structural files)
 - Stage 3: Target format files (FHIR bundles, CSV, HL7v2, SQL, etc.)
+- Stage 3, FHIR adapter only: the used-codes catalog `catalog/codes-used.ndjson` next to `fhir_r4/` (see "As implemented")
 
 ## Dependencies
 - Stage 1: `simulator` (produces SimulationResult)

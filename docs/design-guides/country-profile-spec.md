@@ -22,7 +22,7 @@ implementation.
 | What differs between countries | Where it lives | Example |
 |---|---|---|
 | a value: code, display text, threshold, rate, age cut-off, unit, format, list | YAML (`clinosim/locale/<cc>/`, a module's `reference_data/`, `clinosim/codes/data/`) | discharge criteria, time to surgery, name order, phone format, insurer table |
-| an algorithm only some countries use | code, as a named implementation | the JSN eGFR equation, an insurer-number check digit, JTAS vs ESI triage |
+| an algorithm only some countries use | code, as a named implementation | the JSN eGFR equation, an insurer-number check digit (the `identity_provider`), JTAS vs ESI triage |
 | which algorithm, profile, feature or code system a country uses | the country profile (YAML) | `implementations.egfr_equation: jsn`, `fhir_profiles: [jp_core, jp_clins]` |
 
 Adding a country is a data change (a profile and its locale YAML); code
@@ -67,7 +67,7 @@ changes only when the country needs an algorithm no country has yet.
 | `features` | Country features switched on or off (`health_checkup`, `care_level`, `maternal_tdap`, ...). |
 | `formats` | Name order (`given_family` / `family_given`, applied by `formats.name_parts(family, given)`), date, time and date-time formats, and the physician name prefix (`physician_name_prefix`). |
 | `healthcare_system` | Stem of the country's healthcare-system YAML in `clinosim/config/` (`us`, `japan`); no root default. |
-| `implementations` | The named implementation per algorithm kind (`egfr_equation`, `triage_scale`, `copay_rule`, `insurer_number`, ...). |
+| `implementations` | The named implementation per algorithm kind (`egfr_equation`, `pediatric_egfr_equation`, `identity_provider`, `triage_scale`, `lab_coding`, `drug_system`, `drug_order_code`, `copay_rule`; the kinds `clinosim/locale/_root/country.yaml` declares). |
 
 Address and phone formats are patterns in `clinosim/locale/<cc>/addresses.yaml`
 (`street_line`, `apartment_line`, `phone.{mobile,landline,staff_work,ward}`,

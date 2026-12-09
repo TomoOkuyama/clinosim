@@ -1,8 +1,8 @@
 # Code display authoritative sync
 
 **Status**: Active. The display cross-check covers YJ, ICD-10 (WHO,
-English), ICD-10 (MHLW, Japanese) and LOINC (see "Migration plan");
-the remaining code systems migrate in follow-up PRs.
+English), ICD-10 (MHLW, Japanese), LOINC, ICD-10-CM and SNOMED CT (see
+"Migration plan"); the remaining code systems migrate in follow-up PRs.
 
 ## Why
 
@@ -84,7 +84,15 @@ sorted order (stable diffs):
 The `metadata.clinosim_codes_missing_from_fragment` array records which
 clinosim codes fell outside the tx-server's loaded fragment at extraction
 time — these are unverifiable (the test SKIPs them) but the record lets a
-future refresh decide whether to widen the fetch or accept the gap.
+future refresh decide whether to widen the fetch or accept the gap. The
+example above is the YJ fragment (`yj_tx_fragment.json`), the only snapshot
+that uses the `_fragment` keys. The other cross-checked snapshots
+(`icd10_who_tx`, `icd10cm_2027_cms`, `loinc_2_83_tx`, `snomed_ct_tx`) name the
+same array `clinosim_codes_missing_from_source` (`icd10_who_tx` also carries
+`clinosim_codes_in_source`); a snapshot read only by its own code-system test
+(for example `yj_mhlw_snapshot.json`, `shinryo_koui_ssk_20261013_ja.json`)
+may carry no such keys and may list its entries under `codes` instead of
+`concept`.
 
 ## Cross-check semantics
 

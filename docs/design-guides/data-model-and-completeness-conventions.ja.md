@@ -41,7 +41,7 @@ completeness 修正に固有の新規約だけを書く — 既存規約は**再
 
 ### 2.2 `extra="forbid"` を YAML-loaded Pydantic モデルの既定にする
 
-- `PatientProfile`(`config.py:101`)が前例。新しい YAML-loaded `BaseModel` は
+- `PatientProfile`(`clinosim/types/config.py::PatientProfile`)が前例。新しい YAML-loaded `BaseModel` は
   `model_config = ConfigDict(extra="forbid")` を**最初から**付ける。
 - `extra="ignore"`(= silent-drop)は使わない。`DiseaseProtocol` は `extra="forbid"`。
 - `extra="allow"` も使わない。開いたマップは型付きの `dict[str, X]` フィールドにする

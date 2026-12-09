@@ -59,7 +59,7 @@ When you add a new YAML key, either wire the consumer code in the
 
 ### 2.2 Make `extra="forbid"` the default for YAML-loaded Pydantic models
 
-- `PatientProfile` (`config.py:101`) is the reference. Every new
+- `PatientProfile` (`clinosim/types/config.py::PatientProfile`) is the reference. Every new
   YAML-loaded `BaseModel` gets `model_config = ConfigDict(extra="forbid")`
   **from the start**.
 - `extra="ignore"` (i.e. silent-drop) is not used; `DiseaseProtocol`

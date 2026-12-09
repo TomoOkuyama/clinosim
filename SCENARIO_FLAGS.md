@@ -21,6 +21,9 @@ master-RNG-cascade defect documented in spec
 | `myocardial_injury` (alias: `causes_myocardial_injury` on disease YAML) | scenario | `acute_mi.yaml` | `physiology.engine.derive_lab_values` | Troponin_I → ACS-grade (~10-100 ng/mL); CK_MB also elevates |
 | `causes_vte` | scenario | `pulmonary_embolism.yaml`, `deep_vein_thrombosis.yaml`, `cerebral_infarction.yaml` (embolic) | `derive_lab_values` | D_dimer → VTE-positive (clamp 0.15-20 μg/mL FEU; PE/DVT/CI admit p50 ≥ 4) |
 | `on_warfarin` | medication | `PatientProfile.current_medications` (chronic AF/post-VTE) **OR** in-hospital warfarin order from the day after its order day, while its effect share is above 0 (`observation.engine.medication_effect_share`, Issue #4274) | `derive_lab_values` | PT_INR → therapeutic 2.5 + half-gain comorbidity perturbation, scaled by `warfarin_effect` from the off-warfarin value (linear rise over the 4-day onset after a start, linear fall over the 5-day washout after a stop; Issues #4178, #4274); PT also (PT = 12 × PT_INR) |
+| `warfarin_effect` | medication (float, 0.0-1.0) | `medication_flags_from_context`: `observation.engine.medication_effect_share("warfarin", ...)`, the share of warfarin's effect on the day (rising over the onset after a start, 1.0 at steady state, falling over the washout after a stop, 0.0 off warfarin; Issues #4178, #4274) | `derive_lab_values` (`_add_pt_inr`) | Scales the `on_warfarin` PT_INR rise (see that row) |
+| `ldl_reduction` | medication (float, 0.0-1.0) | `medication_flags_from_context`: the fraction of the untreated LDL the patient's statin removes at its intensity plus the further fraction an active ezetimibe removes (`statin_response.ldl_reduction`; 0.0 without either; Issues #2917, #2947) | `derive_lab_values` (`lipid_panel`) | LDL lowered by that fraction, total cholesterol by the same amount |
+| `marrow_suppression` | call-site input (a `MarrowSuppression` or `None`; NOT a helper flag, see "Known exception" below) | `simulator/outpatient.py::_visit_true_labs`, from `simulator/outpatient_oncology.py::visit_marrow_suppression` for an outpatient chemotherapy cycle visit (Issue #4687) | `derive_lab_values` (`_add_differential_counts`) | Neutrophils, the other white cells and platelets lowered by the cycle day's effect on the blood count |
 | `hai_inflammation_lift` | post-encounter (NOT a daily-loop flag) | `extensions["hai"]` populated by `hai` POST_ENCOUNTER enricher (Phase 3a) — CDC severity proxy from `modules/hai/reference_data/hai_lab_lift.yaml` (currently clabsi/vap 0.40, cauti 0.20) × ramp factor (`min(1.0, days_since_onset / ramp_peak_days)`, `ramp_peak_days` = 1 in the same yaml) | `derive_lab_values` (kwarg) | `effective_infl = min(1.0, infl + lift)` routed only into CRP + WBC formulas. **Phase 3a NEVER calls `derive_lab_values` with this kwarg via the daily-loop merge**; instead `modules/hai/lab_lift.apply_hai_lab_lift` runs after the daily loop and applies a closed-form forward delta directly to existing obs.value (preserving noise + circadian). The kwarg exists so `_hai_lift_delta` can mirror the formula exactly. |
 
 ## Helper architecture
@@ -36,10 +39,11 @@ def scenario_flags_from_protocol(protocol) -> dict[str, bool]:
     ...
 
 def medication_flags_from_context(patient, medication_orders=None,
-                                  admission_date=None, current_day=None) -> dict[str, bool]:
+                                  admission_date=None, current_day=None) -> dict[str, bool | float]:
     """Read all medication flags from patient + encounter context.
 
-    Currently returns {"on_warfarin": bool}.
+    Currently returns {"on_warfarin": bool, "warfarin_effect": float,
+    "ldl_reduction": float}.
     DOAC (apixaban/rivaroxaban/edoxaban/dabigatran) intentionally NOT
     detected — INR is not clinically monitored for DOAC; modeling DOAC
     INR lift would be clinically misleading.
@@ -59,6 +63,8 @@ flags = {
 # modules/observation/true_labs.py::patient_true_labs → derive_lab_values(state, ..., **flags)
 true_labs = patient_true_labs(state, patient, at, flags)
 ```
+
+`patient_true_labs` also supplies the inputs that are not flags: `hba1c_latent` and `ldl_latent` (the patient's latent values at the sampling time, `hba1c_latent_at` / `ldl_latent_at` of `physiology.engine`) and, when the caller has it, `sao2_pct`. A call site does not pass them.
 
 **Phase 3a forward-delta path** (separate from the call-site merge):
 
@@ -100,6 +106,8 @@ apply_hai_lab_lift(record=record, encounter=encounter,
 single edit point so adding a new flag automatically reaches all 5 sites
 through the `**flags` splat.
 
+**Known exception.** `marrow_suppression` (Issue #4687) does not follow this rule. `simulator/outpatient.py::_visit_true_labs` adds it to the flags dict directly (`"marrow_suppression": marrow_suppression`), after the two helpers, because the value is the chemotherapy effect of one visit's cycle day, computed from the visit spec and not from the protocol or the patient's medications. It reaches `derive_lab_values` from that one site only; the other four sites pass no marrow effect, and neither helper returns it. This is a recorded deviation from the single-edit-point rule, not a pattern to copy.
+
 ## DOAC exclusion (Phase 2b clinical decision)
 
 For PT_INR, DOAC drugs (apixaban / rivaroxaban / edoxaban / dabigatran)
@@ -111,7 +119,7 @@ PR #82 (Phase 2b) for the full rationale.
 
 ## Related
 
-- [DESIGN.md](DESIGN.md) AD-57 (BNP-pattern surgical) / AD-59 (per-order sub-rng) / AD-56 (enricher registry)
+- [docs/architecture/architecture-notes.md](docs/architecture/architecture-notes.md) (the ADR index) AD-57 (BNP-pattern surgical) / AD-59 (per-order sub-rng; superseded by AD-74) / AD-56 (enricher registry)
 - [AGENTS.md](AGENTS.md) "Module independence and extension points (AD-55 / AD-56 / AD-58)"
 - [docs/CONTRIBUTING-modules.md](docs/CONTRIBUTING-modules.md) "PR verification guide" + "Sub-seed derivation rules"
 - [clinosim/modules/physiology/README.md](clinosim/modules/physiology/README.md) — helper API reference
