@@ -862,8 +862,19 @@ rec.my_typed_field = [asdict(r) for r in my_records]
 
 ## Using the extension points
 
-**All three registries extend by registration only — never edit the
-core dispatch.**
+**The three registries below extend by registration only — never edit
+the core dispatch.** Inside the stay (AD-72) there are two more extension
+points, both plain lists in `clinosim/modules/clinical_course/` that you
+extend by adding one function and one entry, without editing
+`clinosim/simulator/`: the complication action handlers
+(`COMPLICATION_ACTION_HANDLERS` in `complication_handlers/__init__.py`,
+each a `ComplicationActionHandler(kind, order, applies, run)` that runs
+in `order`) and the discharge criteria (`DISCHARGE_CRITERIA` in
+`discharge_criteria.py`, each a `DischargeCriterion(name, blocks_release,
+keeps_at_ceiling)`). See
+[`recipes/complication.md`](recipes/complication.md) and AD-72 in
+[`architecture/adr-history.md`](architecture/adr-history.md). Every
+other in-stay step stays a fixed-order call in its owner module.
 
 ### A. Add a FHIR resource (`register_bundle_builder`, AD-56)
 

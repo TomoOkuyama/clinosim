@@ -181,7 +181,7 @@ Sub-seed offset は [`clinosim/seeding.py`](clinosim/seeding.py) の
 
 ## 依存関係ツリー
 
-以下の木は import グラフから `python -m tests.unit.module_edges --tree` で生成したもの。module の import をすべて数える (モジュールレベルは `modules:`、関数内の遅延 import は `lazy:`、基盤パッケージは `L0:`、それ以外の `clinosim` パッケージは `also:`)。`also:` の `simulator` は境界 ratchet (`tests/unit/module_boundaries.py`) が数えている既存の逸脱、`audit` は AD-60 の監査 plug-in 登録で、どちらも README の `## Dependencies` に宣言する依存ではない。末尾の基盤パッケージは同じ走査 (境界 ratchet の L0 ファイル) で数えた。各 module の README の `## Dependencies` は `tests/unit/docs/test_module_dependencies_declared.py` がこのグラフと突き合わせる。
+以下の木は import グラフから `python -m tests.unit.module_edges --tree` で生成したもの。module の import をすべて数える (モジュールレベルは `modules:`、関数内の遅延 import は `lazy:`、基盤パッケージは `L0:`、それ以外の `clinosim` パッケージは `also:`)。`simulator` を import する module は現在ない (戻ってくる場合は境界 ratchet `tests/unit/module_boundaries.py` が数える)。`also:` の `audit` は AD-60 の監査 plug-in 登録で、README の `## Dependencies` に宣言する依存ではない。末尾の基盤パッケージは同じ走査 (境界 ratchet の L0 ファイル) で数えた。各 module の README の `## Dependencies` は `tests/unit/docs/test_module_dependencies_declared.py` がこのグラフと突き合わせる。
 
 <!-- BEGIN GENERATED: python -m tests.unit.module_edges --tree -->
 

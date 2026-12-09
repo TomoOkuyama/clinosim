@@ -184,7 +184,7 @@ Sub-seed offsets are the values in
 
 ## Dependency tree
 
-The tree below is generated from the import graph with `python -m tests.unit.module_edges --tree`. It counts every import of a module: module level under `modules:`, in-function (lazy) imports under `lazy:`, foundation packages under `L0:` and every other `clinosim` package under `also:`. The `simulator` entries under `also:` are existing violations counted by the boundary ratchet (`tests/unit/module_boundaries.py`) and `audit` is the AD-60 audit plug-in registration; neither is a dependency to declare in a README. The foundation packages at the end are counted by the same walk (the L0 files of the boundary ratchet). The `## Dependencies` section of every module README is checked against this graph by `tests/unit/docs/test_module_dependencies_declared.py`.
+The tree below is generated from the import graph with `python -m tests.unit.module_edges --tree`. It counts every import of a module: module level under `modules:`, in-function (lazy) imports under `lazy:`, foundation packages under `L0:` and every other `clinosim` package under `also:`. No module imports `simulator` any more (the boundary ratchet, `tests/unit/module_boundaries.py`, counts any that would return); the `audit` entries under `also:` are the AD-60 audit plug-in registration, which is not a dependency to declare in a README. The foundation packages at the end are counted by the same walk (the L0 files of the boundary ratchet). The `## Dependencies` section of every module README is checked against this graph by `tests/unit/docs/test_module_dependencies_declared.py`.
 
 <!-- BEGIN GENERATED: python -m tests.unit.module_edges --tree -->
 
