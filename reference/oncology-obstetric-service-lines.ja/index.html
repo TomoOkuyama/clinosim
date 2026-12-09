@@ -2743,7 +2743,7 @@
 </tr>
 <tr>
 <td>新生児 <code>Patient</code> チェーン</td>
-<td>Baby id <code>&lt;mother&gt;-BABY</code> (同じ母親の N 人目は <code>&lt;mother&gt;-&lt;N&gt;-BABY</code>)、世帯継承、性別は per-mother sub-RNG、birthDate = 分娩日。新生児は出生入院の退院翌日にシミュレーション人口へ加入し (<code>PersonRecord.enrolled_from</code>)、以降は他の人と同様にシミュレーションされる。</td>
+<td>Baby id <code>&lt;mother&gt;-BABY</code> (同じ母親の N 人目は <code>&lt;mother&gt;-&lt;N&gt;-BABY</code>)、世帯継承、性別は分娩の生成器から引く、birthDate = 分娩日。新生児は出生入院の退院翌日にシミュレーション人口へ加入し (<code>PersonRecord.enrolled_from</code>)、以降は他の人と同様にシミュレーションされる。</td>
 <td><code>simulator/perinatal.py</code></td>
 </tr>
 <tr>
@@ -2758,13 +2758,13 @@
 </tr>
 <tr>
 <td>産褥 encounter × 2</td>
-<td>分娩日 + 7 d / + 28 d、<code>chronic_visit</code> with <code>disease_id="Z39"</code>、obstetrics_gynecology routing。12 月分娩の場合は Dec 31 に year-boundary clamp。各受診でエジンバラ産後うつ病質問票 (EPDS) の総合スコアを 1 件記録する (検査パイプラインの Observation、LOINC 99046-5、国別カットオフ以上は H: US 10 / JP 9。陽性割合は <code>perinatal.yaml::postpartum_depression_screen</code>、encounter id の専用サブシードで抽選)。ノートがスコアを述べ、陽性なら紹介・フォローの Plan 行を加える (Issue #3751)。</td>
+<td>分娩日 + 7 d / + 28 d、<code>chronic_visit</code> with <code>disease_id="Z39"</code>、obstetrics_gynecology routing。12 月分娩の場合は Dec 31 に year-boundary clamp。各受診でエジンバラ産後うつ病質問票 (EPDS) の総合スコアを 1 件記録する (検査パイプラインの Observation、LOINC 99046-5、国別カットオフ以上は H: US 10 / JP 9。陽性割合は <code>perinatal.yaml::postpartum_depression_screen</code>、受診の生成器から抽選)。ノートがスコアを述べ、陽性なら紹介・フォローの Plan 行を加える (Issue #3751)。</td>
 <td><code>perinatal.yaml::lifecycle.postpartum_visit_offsets_days</code> + <code>population/_pregnancy.py::_pregnancy_lifecycle_events</code></td>
 </tr>
 <tr>
 <td>新生児 perinatal condition</td>
 <td>P59.9 黄疸 ~20 %、P07.3 早産 ~7 % (→ 条件付き P22.0 RDS ~35 %)、L22 おむつかぶれ ~30 %、L20.9 アトピー ~15 %</td>
-<td><code>simulator/perinatal.py</code> (per-newborn sub-RNG)</td>
+<td><code>simulator/perinatal.py</code> (分娩の生成器から引く)</td>
 </tr>
 <tr>
 <td>中絶 outcome (age-gate)</td>

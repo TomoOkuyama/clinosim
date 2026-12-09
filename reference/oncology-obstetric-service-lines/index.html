@@ -2977,7 +2977,7 @@ that carries the rest.</em></p>
 </tr>
 <tr>
 <td>Newborn <code>Patient</code> chain</td>
-<td>Baby id <code>&lt;mother&gt;-BABY</code> (<code>&lt;mother&gt;-&lt;N&gt;-BABY</code> for the N-th birth of the same mother), household inherited, sex per-mother sub-RNG, birthDate = delivery date. The newborn enrolls in the simulated population the day after the birth stay ends (<code>PersonRecord.enrolled_from</code>) and is simulated like every other person from then on.</td>
+<td>Baby id <code>&lt;mother&gt;-BABY</code> (<code>&lt;mother&gt;-&lt;N&gt;-BABY</code> for the N-th birth of the same mother), household inherited, sex drawn from the delivery's generator, birthDate = delivery date. The newborn enrolls in the simulated population the day after the birth stay ends (<code>PersonRecord.enrolled_from</code>) and is simulated like every other person from then on.</td>
 <td><code>simulator/perinatal.py</code></td>
 </tr>
 <tr>
@@ -2992,13 +2992,13 @@ that carries the rest.</em></p>
 </tr>
 <tr>
 <td>Postpartum encounters × 2</td>
-<td>7 d + 28 d after delivery date, <code>chronic_visit</code> with <code>disease_id="Z39"</code>, routed to <code>obstetrics_gynecology</code>. Year-boundary clamped (Dec 31) when the delivery is in December. Each visit records one Edinburgh Postnatal Depression Scale total score (lab-pipeline Observation, LOINC 99046-5, flagged H at or above the country cutoff: US 10, JP 9; positive share from <code>perinatal.yaml::postpartum_depression_screen</code>, drawn from a dedicated sub-seed of the encounter id); the note states it and a positive screen adds a referral / follow-up Plan line (Issue #3751).</td>
+<td>7 d + 28 d after delivery date, <code>chronic_visit</code> with <code>disease_id="Z39"</code>, routed to <code>obstetrics_gynecology</code>. Year-boundary clamped (Dec 31) when the delivery is in December. Each visit records one Edinburgh Postnatal Depression Scale total score (lab-pipeline Observation, LOINC 99046-5, flagged H at or above the country cutoff: US 10, JP 9; positive share from <code>perinatal.yaml::postpartum_depression_screen</code>, drawn from the visit's generator); the note states it and a positive screen adds a referral / follow-up Plan line (Issue #3751).</td>
 <td><code>perinatal.yaml::lifecycle.postpartum_visit_offsets_days</code> + <code>population/_pregnancy.py::_pregnancy_lifecycle_events</code></td>
 </tr>
 <tr>
 <td>Newborn perinatal conditions</td>
 <td>P59.9 jaundice ~20 %, P07.3 preterm ~7 % (→ conditional P22.0 RDS ~35 %), L22 diaper dermatitis ~30 %, L20.9 atopic dermatitis ~15 %</td>
-<td><code>simulator/perinatal.py</code> (per-newborn sub-RNG)</td>
+<td><code>simulator/perinatal.py</code> (drawn from the delivery's generator)</td>
 </tr>
 <tr>
 <td>Abortion outcome (age-gated)</td>
