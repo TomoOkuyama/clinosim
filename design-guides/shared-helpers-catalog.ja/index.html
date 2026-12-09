@@ -2600,7 +2600,7 @@
 <td>シミュレーションのフェーズとキーごとに独立した生成器。呼び出し側に定数を直書きせず、フェーズソルトを足す。</td>
 </tr>
 <tr>
-<td><code>clinosim/seeding.py</code> <code>text_seed</code>, <code>chronic_medication_seed</code>, <code>issue939_procedure_seed</code>, <code>chemotherapy_regimen_seed</code>, <code>newborn_seed</code>, <code>newborn_conditions_seed</code>, <code>enumeration_case_seed</code>, <code>identity_person_seed</code>, <code>terminal_course_seed</code>, <code>emergency_contact_seed</code>, <code>emergency_contact_phone_seed</code>, <code>guardian_contact_seed</code>, <code>guardian_contact_phone_seed</code>, <code>marital_status_seed</code>, <code>complication_treatment_seed</code>, <code>co_disease_orders_seed</code>, <code>resuscitation_seed</code>, <code>epds_screening_seed</code>, <code>sleep_study_seed</code></td>
+<td><code>clinosim/seeding.py</code> <code>text_seed</code>, <code>chronic_medication_seed</code>, <code>chemotherapy_regimen_seed</code>, <code>newborn_seed</code>, <code>newborn_conditions_seed</code>, <code>enumeration_case_seed</code>, <code>identity_person_seed</code>, <code>emergency_contact_seed</code>, <code>emergency_contact_phone_seed</code>, <code>guardian_contact_seed</code>, <code>guardian_contact_phone_seed</code>, <code>marital_status_seed</code>, <code>epds_screening_seed</code></td>
 <td>実体ごとの名前付きシード。大半は削除中 (determinism-and-rng-spec §3 の過渡注記、AD-74)。新しく足さない。</td>
 </tr>
 <tr>
@@ -3196,12 +3196,12 @@
 <td>入院患者の早期退院を妨げる、または入院期間の上限で引き留める名前付きの理由。日次ループはリストに対して <code>any(blocks_release)</code> と <code>any(keeps_at_ceiling)</code> を評価する。新しい理由は、関数を担当モジュールに置いた新しい項目として加える (Issue #4142)。</td>
 </tr>
 <tr>
-<td><code>clinosim/modules/clinical_course/complication_handlers/__init__.py</code> <code>COMPLICATION_ACTION_HANDLERS</code> / <code>run_complication_handlers(event, ctx)</code>; <code>clinosim/modules/clinical_course/complication_handlers/context.py</code> <code>ComplicationActionHandler(kind, order, applies, run)</code> / <code>ComplicationActionEvent</code> / <code>ComplicationActionContext</code> / <code>complication_action_seed(kind, encounter_id, day, complication)</code></td>
-<td>発生した合併症が抗菌薬と治療の段階の後に実行するアクションの種類 (非侵襲的陽圧換気、気道確保、ICU 転棟、AKI 時の薬剤キャンセル)。simulator が実装する context の上で <code>order</code> の順に実行する。新しい種類は handler のファイル 1 つと項目 1 つで加え、乱数は <code>complication_action_seed</code> を使い、入院の RNG からは引かない (Issue #4183)。</td>
+<td><code>clinosim/modules/clinical_course/complication_handlers/__init__.py</code> <code>COMPLICATION_ACTION_HANDLERS</code> / <code>run_complication_handlers(event, ctx)</code>; <code>clinosim/modules/clinical_course/complication_handlers/context.py</code> <code>ComplicationActionHandler(kind, order, applies, run)</code> / <code>ComplicationActionEvent</code> / <code>ComplicationActionContext</code></td>
+<td>発生した合併症が抗菌薬と治療の段階の後に実行するアクションの種類 (非侵襲的陽圧換気、気道確保、ICU 転棟、AKI 時の薬剤キャンセル)。simulator が実装する context の上で <code>order</code> の順に実行する。新しい種類は handler のファイル 1 つと項目 1 つで加え、乱数が要るときは context のメソッド経由で入院の RNG から引く (Issue #4183)。</td>
 </tr>
 <tr>
 <td><code>clinosim/modules/clinical_course/complication_handlers/antibiotic.py</code> <code>ANTIBIOTIC</code>; <code>clinosim/modules/clinical_course/complication_handlers/context.py</code> <code>TREATMENT_ORDER</code></td>
-<td>感染性合併症の経験的抗菌薬で、registry の handler 10。<code>complication_actions.yaml</code> が指定する protocol の第一選択抗菌薬を入院の薬剤安全 gate (<code>ComplicationActionContext.gate_medication_orders</code>) に通し、gate が第一選択を除外したときは protocol の <code>alternative_penicillin_allergy</code> の薬を指示し、<code>complication_antibiotic_seed</code> で投与を記録する。日次ループは <code>TREATMENT_ORDER</code> より前の handler (<code>run_complication_handlers(..., before=TREATMENT_ORDER)</code>)、治療 / 中止の段階、残りの handler の順に実行する (Issue #4182)。</td>
+<td>感染性合併症の経験的抗菌薬で、registry の handler 10。<code>complication_actions.yaml</code> が指定する protocol の第一選択抗菌薬を入院の薬剤安全 gate (<code>ComplicationActionContext.gate_medication_orders</code>) に通し、gate が第一選択を除外したときは protocol の <code>alternative_penicillin_allergy</code> の薬を指示し、<code>ComplicationActionContext.chart</code> で投与を記録する (スタッフの抽選は入院の RNG)。日次ループは <code>TREATMENT_ORDER</code> より前の handler (<code>run_complication_handlers(..., before=TREATMENT_ORDER)</code>)、治療 / 中止の段階、残りの handler の順に実行する (Issue #4182)。</td>
 </tr>
 <tr>
 <td><code>clinosim/modules/clinical_course/complication_handlers/stop_orders.py</code> <code>complication_stop_orders(ctx, day, complication, action, onset)</code> / <code>log_anticoagulation_withhold(ctx, regimen_action, onset, reason_key, complication, blocker, stopped_on_day)</code> / <code>localize_complication_name(complication, lang)</code></td>
