@@ -45,13 +45,14 @@ FHIR bundle. `clinosim generate` accepts the same options.
 | `--cache-dir DIR` | (unset) | F4 memoize: reuse patients whose encounters completed before the prior snapshot's cursor. Enables daily-cron append (p=500k advance drops from ~13 h to ~minutes). |
 | `--log-file PATH` | `<output>/simulator.log` | Structured JSONL simulator log (Issue #172). Use `tail -f` to watch a run live. Level via `CLINOSIM_LOG_LEVEL` (default `INFO`). |
 | `--allow-legacy` | off | (JP only) Permit legacy 5-digit JLAC10 OID output when the JP-CLINS package is not installed. Default is fail-loud (Issue #418) — `--country JP` requires the JP-CLINS package to emit eCS-compliant output. |
+| `--decision-log [RULE_PREFIXES]` | off | Write the per-patient decision log to `<output>/decisions.log`: one JSON object per rule decision with the patient, encounter, hospital day, whether the rule fired and why. Answers "why did my rule not fire?". Large (about 10^6 lines at p=10000) and changes no generated record. Optionally takes a comma-separated list of rule prefixes (for example `discharge.criterion,drug_safety.gate`) to keep a targeted run small. |
 
 ## `clinosim narrate` — Stage 2 (clinical documents)
 
 > **Note**: template-mode DocumentReferences are already produced
 > automatically during Stage 1 by `TemplateNarrativePass`, so
 > `clinosim simulate --format fhir-r4` yields a valid FHIR bundle
-> with `docStatus="preliminary"` documents even without a separate
+> with `docStatus="final"` documents even without a separate
 > `narrate` step. Running `narrate` afterwards writes a new
 > narrative version and (by default for the template provider)
 > updates `current_version.txt` to point at it.
@@ -89,8 +90,8 @@ See [../clinical_documents.md](../clinical_documents.md) for details.
 
 Reads an existing CIF directory and writes FHIR R4 Bulk Data NDJSON
 files. `DocumentReference` resources are emitted from
-`record.documents` (populated by Stage 1's `document_enricher` and
-promoted to `final` docStatus by the selected narrative version).
+`record.documents` (populated by Stage 1's `document_enricher`; the
+selected narrative version supplies the text).
 
 | Option | Default | Description |
 |---|---|---|
@@ -165,7 +166,7 @@ Quality check generated data against published benchmarks.
 ## `clinosim list-diseases`
 
 Show all 36 inpatient disease protocols
-(`clinosim/modules/disease/reference_data/*.yaml`) + 52 ED /
+(`clinosim/modules/disease/reference_data/*.yaml`) + 47 ED /
 outpatient encounter conditions
 (`clinosim/modules/encounter/reference_data/*.yaml`).
 
@@ -233,6 +234,14 @@ byte-diff does not apply. Exit 0 = pass, 1 = findings.
 
 ## `clinosim audit` — per-Module PR gate
 
+Three subcommands:
+
+| Subcommand | Options | Description |
+|---|---|---|
+| `clinosim audit run` | `-d, --cohort-dir DIR` (**required**); `--module NAME` (repeatable, default: every registered module); `--axis NAME` (repeatable, default: every axis); `--report PATH` | Run the audit over a generated cohort and print a Markdown report; `--report` also writes it to `PATH`. Exit 1 when the overall status is FAIL, 2 on an invalid `--module` / `--axis`. |
+| `clinosim audit smoke` | `-d, --cohort-dir DIR` (**required**) | Fast plumbing check: runs only the `silent_no_op` axis. Exit 1 on FAIL. |
+| `clinosim audit list` | (none) | List the registered modules and the checks each one declares. |
+
 AD-60 audit framework — six registered per-module plug-ins today
 (`antibiotic`, `document_chain`, `hai`, `imaging_chain`,
 `order_service_request`, `triage_chain`; `clinosim audit list` prints
@@ -256,11 +265,26 @@ clinosim dataset build jp-100 --output ./jp-100
 Score any generated cohort on structural / clinical / locale axes.
 See [`../eval.md`](../eval.md) and [`../eval-rules.md`](../eval-rules.md).
 
+| Option | Default | Description |
+|---|---|---|
+| `-d, --cohort-dir DIR` | **required** | Cohort root directory (contains `fhir_r4/` NDJSON), or a Synthea `fhir/` output directory (auto-detected and normalized under `<cohort-dir>/../synthea-normalized/`) |
+| `--json PATH` | (unset) | Write the JSON report to `PATH` |
+| `--md PATH` | (unset) | Write the Markdown report to `PATH` |
+| `--country CODE` | all discovered | Limit to one country subdirectory (repeat the flag for several) |
+| `--strict` | off | Exit 1 if any axis has a FAIL check (default: exit 0 regardless) |
+| `--only-axes LIST` | all registered axes | Comma-separated axis ids (for example `clinical,locale`); an unknown id fails fast |
+| `--synthea-normalize DIR` | `<cohort-dir>/../synthea-normalized/` | Where to write the normalized layout when `--cohort-dir` is Synthea output |
+
 ## `clinosim benchmark` — P2-15 prediction benchmark harness
 
 Downstream ML prediction benchmarks (AKI, sepsis). See
 [`../benchmarks.md`](../benchmarks.md) and
 `clinosim/benchmarks/README.md`.
+
+`clinosim benchmark {sepsis,aki} --cif-dir DIR [--json]`: the task is a
+positional argument, `--cif-dir` (**required**) is the CIF root directory
+(contains `structural/patients/`), and `--json` prints machine-readable
+JSON instead of the human-readable summary.
 
 ## Typical workflows
 

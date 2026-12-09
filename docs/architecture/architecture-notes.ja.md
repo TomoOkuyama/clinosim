@@ -25,7 +25,7 @@ truth となる新規 `clinosim/codes/` モジュールを作成する。
 ```
 clinosim/codes/
 ├── __init__.py          # public API
-├── loader.py            # lookup() with language fallback
+├── loader.py            # display() / lookup() with language fallback
 ├── README.md            # module documentation
 └── data/
     ├── icd-10-cm.yaml   # 224 コード、全て EN、多くは JA
@@ -64,7 +64,9 @@ codes:
 
 1. **English-first**: 全コードは `en` field を必須とする。他言語
    は任意の翻訳属性。ローダーは要求された言語が存在しなければ英語
-   に、次にコード自身にフォールバックする。
+   にフォールバックする。未登録のコードには display がなく
+   (`display()` は `None`、`lookup()` は `""` を返す)、fallback は呼び出し側が
+   明示的に選ぶ (code-mapping spec §6.2)。コード自身を display として使うことはない。
 
 2. **権威ある情報源**: コード値と英語テキストは CMS (ICD-10-CM)、
    NLM (RxNorm)、Regenstrief (LOINC)、AMA (CPT)、WHO (ICD-10)、
@@ -75,10 +77,10 @@ codes:
 
 4. **単一 lookup API**:
    ```python
-   from clinosim.codes import lookup, get_system_uri
-   lookup("icd-10-cm", "N10", "en")  # → "Acute tubulo-interstitial nephritis"
-   lookup("icd-10-cm", "N10", "ja")  # → "急性腎盂腎炎"
-   get_system_uri("loinc")           # → "http://loinc.org"
+   from clinosim.codes import display, get_system_uri
+   display("icd-10-cm", "N10", "en")  # → "Acute tubulo-interstitial nephritis"
+   display("icd-10-cm", "N10", "ja")  # → "急性腎盂腎炎"
+   get_system_uri("loinc")            # → "http://loinc.org"
    ```
 
 ### CIF への影響
@@ -105,7 +107,7 @@ class ClinicalDiagnosis:
 ```
 
 `ChronicCondition.name` も同様に除去された。表示テキストは出力
-時に FHIR / CSV / narrative の adapter が `clinosim.codes.lookup()`
+時に FHIR / CSV / narrative の adapter が `clinosim.codes.display()`
 を呼んで解決するようになった。
 
 ### migration 後の locale モジュール

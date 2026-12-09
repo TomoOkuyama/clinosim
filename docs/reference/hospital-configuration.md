@@ -28,6 +28,7 @@ available_departments:           # Available specialties (50-bed community hospi
   - oncology                    # Chemo + cancer follow-up routes here (Issue #1280 Sub-A)
   - obstetrics_gynecology       # Prenatal / delivery / postpartum
   - radiology
+  - health_checkup              # health-checkup unit; no physicians of its own
 
 department_rollup:              # Sub-specialty → available department
   pulmonology: internal_medicine

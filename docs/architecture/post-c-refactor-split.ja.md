@@ -124,6 +124,8 @@ from clinosim.modules.document.narrative.renderers.section_builders.hpi import (
 | `clinosim/simulator/phases/_readmission.py` | `schedule_readmission`、`dispatch_readmission` | C2e |
 | `clinosim/simulator/phases/_ed_slot.py` | `EDSlotSampler`、`dispatch_ed_slot` | C2f |
 | `clinosim/simulator/phases/_forward_loop.py` | `ForwardContext`、`EventQueue`、`run_forward_loop` | #2169 |
+| `clinosim/simulator/phases/_preoperative.py` | `preoperative_visit_day`、`elective_admission_day`、`dispatch_preoperative_visit` | #4681 |
+| `clinosim/simulator/phases/_wound_followup.py` | `WoundFollowup`、`schedule_wound_followup`、`dispatch_wound_followup` | #4682 |
 
 Issue #2169 以降、4 つの phase はループ後の runner ではない。各 phase は
 *schedule* と *dispatch* の 2 段を公開し、`run_forward_loop` が日付順の

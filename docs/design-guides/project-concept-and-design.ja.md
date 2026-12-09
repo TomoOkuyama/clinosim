@@ -34,7 +34,7 @@
 
 ```
  population(人口動態・世帯)                        Layer 0-1: reference YAML
-   └→ scenario 発火(disease 36種 / encounter 52種)   (disease/encounter protocols,
+   └→ scenario 発火(disease 36種 / encounter 47種)   (disease/encounter protocols,
         └→ encounter simulation(inpatient/ED/outpatient) locale, codes)
              ├ physiology state 遷移(daily loop)
              ├ orders / labs / vitals / MAR / procedures
@@ -116,7 +116,7 @@
   基準値・code_mapping)を厳密分離(AD-35)。
 - CIF は言語中立(code のみ、AD-30)。表示は出力時に `display(system, code, lang)` + 明示的な fallback で解決(code-mapping spec §9)。
 - 国判定は `is_jp()` / `lang_for()`、国→コード体系は `system_key_for()`(単一 source)。
-- JP 固有: 保険/マイナンバー(identity module, opt-in)、要介護度、JLAC10/YJ/K-code、
+- JP 固有: 保険/マイナンバー(identity module、既定 on。JP は `--no-jp-insurance` で無効化可)、要介護度、JLAC10/YJ/K-code、
   JP Core 準拠 FHIR。**US 出力に日本語 0 / JP 出力は全 display 日本語**が監査される。
 - 新しい国 = locale dir + codes への言語キー追加 + demographics YAML で追加可能な構造。
 
@@ -135,9 +135,9 @@
 歴史的事故(PR-90 / J5 / C-1)から fail-loud validation・canonical constants・発火 counter
 の 3 層防御が全域に張られている。詳細 = `implementation-rules.md` §9。
 
-## 7. 現在地とロードマップ(2026-11-22 時点)
+## 7. 現在地とロードマップ(2026-12-10 時点)
 
-- **version**: v0.7.0 (2026-11-11 リリース。以降の変更は `CHANGELOG.md` の `[Unreleased]` 節)。US p=10k / JP p=5k の production cohort が audit 全 PASS で生成可能。36 疾患 + 52 外来 / ED 病態、39 モジュール、25+ FHIR R4 resource 型 emit。縦断サービスライン (腫瘍 + 産科 — がん chronic marker × 化学療法 regimen サイクル + per-cycle drug MedicationRequest/Administration × 放射線治療 Procedure × **時限 `TemporalStatePeriod` 妊娠 lifecycle** (受精 → 妊婦健診 12/24/36 週 → 分娩 encounter → 産褥) × 新生児 Patient chain × 妊娠中絶 outcome × Z37 過去出産 problem-list-item (state_history 由来)) は META #957 Incr 1 (PR #1051) で完成 — 詳細は `docs/reference/oncology-obstetric-service-lines.ja.md` + AD-71 `docs/architecture/architecture-notes.ja.md` §9。
+- **version**: リリース版は `clinosim.__version__` (履歴は `CHANGELOG.md`。直近のリリース以降の変更は同ファイルの `[Unreleased]` 節)。US p=10k / JP p=5k の production cohort が audit 全 PASS で生成可能。36 疾患 + 47 外来 / ED 病態、41 モジュール、25+ FHIR R4 resource 型 emit。縦断サービスライン (腫瘍 + 産科 — がん chronic marker × 化学療法 regimen サイクル + per-cycle drug MedicationRequest/Administration × 放射線治療 Procedure × **時限 `TemporalStatePeriod` 妊娠 lifecycle** (受精 → 妊婦健診 12/24/36 週 → 分娩 encounter → 産褥) × 新生児 Patient chain × 妊娠中絶 outcome × Z37 過去出産 problem-list-item (state_history 由来)) は META #957 Incr 1 (PR #1051) で完成 — 詳細は `docs/reference/oncology-obstetric-service-lines.ja.md` + AD-71 `docs/architecture/architecture-notes.ja.md` §9。
   32 疾患 + 46 外来/ED 条件、33 modules、FHIR R4 で 25+ resource type を emit。
 - **β-JP-1 chain 2(厚労省帳票)は完了**: 入院診療計画書 / 看護必要度
   A・B・C 項目評価票(公式には「D 表」という帳票は存在しない、名称は訂正
