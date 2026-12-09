@@ -134,7 +134,7 @@
 |---|---|
 | `clinosim/locale/us/` と `clinosim/locale/jp/` | 国別の疫学、基準範囲、コード対応、診療の実態 (`care_practice.yaml`)、コードステータスの割合。英語・日本語共通の文言は `clinosim/locale/shared/` |
 | 疾患ファイルの中 | `japan` と `us` の枠にある `drugs.first_line`、`target_los`、`outcome_benchmarks`。`en` と `ja` を持つ文のフィールド |
-| 日本のみ | 介護度、JCCLS 基準範囲、JLAC10、YJ・HOT の薬剤コード、K コード、健診の内容、MEDIS 病名キー |
+| 日本のみ | 要介護度、JCCLS 基準範囲、JLAC10、YJ・HOT の薬剤コード、K コード、健診の内容、MEDIS 病名キー |
 | 米国のみ | ICD-10-CM、RxNorm、CPT、`clinosim/locale/us/ckd_under60_prevalence.yaml` |
 | 病院と人員 | `clinosim/config/hospital_small.yaml`、`hospital_operations.yaml`、`hospital_large.yaml`。国別の診療は `clinosim/config/us.yaml`、`clinosim/config/japan.yaml` |
 | コードにある国別ロジック | `clinosim/countries/jp/` (検査のコーディング、薬剤オーダーのコード、トリアージ) |

@@ -88,6 +88,7 @@ metadata:
 
 | 知りたいこと | コマンド | 分かること |
 |---|---|---|
+| どの疾患・病態が、どのファイル名で存在するか | `clinosim list-diseases` | すべての入院疾患プロトコルと救急・外来の病態を、ファイル名と主訴つきで一覧表示します。読み込めないファイルがあると、そのファイル名を出して止まります |
 | 1 つの疾患が生成できるか、強制したシナリオがどう見えるか | `clinosim test-disease sepsis --severity severe --archetype treatment_resistant -n 3 --country JP` | ファイルを読み込み (スキーマの誤りはここで止まりファイル名が出る)、指定した重症度と経過で患者を生成し、患者ごとにバイタルサイン、検査、薬剤、合併症、水分出納の要約を表示します。`--format fhir-r4 -o <フォルダ>` を付けると完全な記録が書き出され、オーダー、薬剤、検査、記録文を読めます |
 | 1 つの救急・外来の病態が生成できるか | `clinosim test-encounter renal_colic --age 35 --sex F --country JP` | 病態ファイルについて同じことを行う |
 | コホート全体が臨床的に整合しているか | `clinosim simulate -p 500 -s 1 --country JP --format fhir-r4 -o <フォルダ>` に続けて `clinosim eval -d <フォルダ>` (臨床の検査だけなら `--only-axes clinical`、問題があれば失敗させるなら `--strict`) | 生成したコホートを、構造、臨床的な整合性 (たとえば病態と検査、ワルファリンと INR)、国のプロファイルで採点します。各検査の説明は [`docs/eval-rules.ja.md`](../eval-rules.ja.md) にあります |
