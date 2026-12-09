@@ -88,6 +88,7 @@ The command is `clinosim` (installed with the package). From a source checkout, 
 
 | You want to know | Command | What it tells you |
 |---|---|---|
+| Which diseases and conditions exist, under which file name? | `clinosim list-diseases` | Every inpatient disease protocol and every ED / outpatient condition by file name, with its chief complaint. A file that fails to load stops the listing with its name |
 | Does one disease generate, and what does a forced scenario look like? | `clinosim test-disease sepsis --severity severe --archetype treatment_resistant -n 3 --country JP` | Loads the file (a schema error stops here and names the file), generates patients with the severity and trajectory you force, and prints, per patient, a summary of the vital signs, labs, medications, complications and daily intake and output. Add `--format fhir-r4 -o <folder>` to write the full record and read the orders, drugs, labs and notes |
 | Does one ED or outpatient condition generate? | `clinosim test-encounter renal_colic --age 35 --sex F --country JP` | The same for a condition file |
 | Is the overall cohort still clinically coherent? | `clinosim simulate -p 500 -s 1 --country JP --format fhir-r4 -o <folder>` then `clinosim eval -d <folder>` (add `--only-axes clinical` for the clinical checks, `--strict` to fail on any problem) | Scores a generated cohort on structure, clinical coherence (for example conditions against labs, warfarin against INR) and country profile. Every check is described in [`docs/eval-rules.md`](../eval-rules.md) |

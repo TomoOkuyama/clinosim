@@ -30,7 +30,7 @@
 | 食事の名称 | `clinosim/locale/shared/diet_type_display.yaml` | 食事種別の表示名 |
 | 退院時の教育 | `clinosim/modules/document/reference_data/clinosim-discharge-instruction.yaml` | 退院時に患者へ伝える内容 (医師と共通) |
 
-## 介護度 (日本)
+## 要介護度 (日本)
 
 介護保険の区分 (自立、要支援 1・2、要介護 1〜5) は日本のみです。
 
@@ -71,6 +71,6 @@
 ## 日本と米国
 
 - 看護診断、介入、看護計画の項目は主に日本語で書かれています (日本の看護用語。`nursing_assessment.yaml` の重点の行は日本語)。ファイルに `en:` と `ja:` のキーがある箇所では、英語側があることを確認し、両方を揃えてください。
-- 介護保険 (介護度) は日本にのみ存在します。
+- 介護保険 (要介護度) は日本にのみ存在します。
 - 看護文書は両国で作られます。日本向けの出力は国の文書コード・セクションコードを使い、[`docs/jp-clins.ja.md`](../jp-clins.ja.md) に一覧があります。
 - スコアの尺度は国際的なもの (NEWS2、GCS、Braden、Morse、Barthel) で、両国で共通です。

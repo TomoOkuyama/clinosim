@@ -31,6 +31,7 @@ def run(args: Any, parser: argparse.ArgumentParser) -> None:
     ed_conditions = load_all_encounter_conditions()
     print(f"\n{len(ed_conditions)} ED/outpatient encounter conditions:")
     for name in sorted(ed_conditions.keys()):
-        c = ed_conditions[name]
-        print(f"  {name:35s} | {c.get('chief_complaint', '')[:50]}")
+        cc = ed_conditions[name].get("chief_complaint", "")
+        cc_str = cc if isinstance(cc, str) else localized(cc, "en")
+        print(f"  {name:35s} | {cc_str[:50]}")
     return
