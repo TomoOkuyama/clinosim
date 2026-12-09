@@ -39,13 +39,11 @@ coverage audit).
 - ``effectiveDateTime`` = that encounter's admission datetime.
 - Deterministic ``id`` derived from ``{patient_id}-{scale_suffix}``.
 
-## Determinism / RNG-shape isolation
+## Determinism
 
 No random draws. Stage comes verbatim from the already-populated
 ``chronic_conditions[].stage`` written at activator / aging-hook time;
-this builder reads it, never advances it. Introducing the emit cannot
-shift any downstream RNG cursor — adding a new resource type with no
-master-RNG dependency is RNG-neutral by construction.
+this builder reads it, never advances it.
 """
 
 from __future__ import annotations

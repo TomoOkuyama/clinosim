@@ -6,7 +6,7 @@ Japanese counterpart: [`medication-lifecycle-spec.ja.md`](medication-lifecycle-s
 
 Related specs:
 - How a drug is identified (`drug_ref`, `same_drug`, `has_drug`, `medication_matches`) and how its codes and names are resolved: [`code-mapping-and-localization-spec.md`](code-mapping-and-localization-spec.md) §4.1 / §9.
-- Random draws and RNG-neutral changes: [`determinism-and-rng-spec.md`](determinism-and-rng-spec.md).
+- Random draws and what a change may move: [`determinism-and-rng-spec.md`](determinism-and-rng-spec.md).
 
 ## 1. Principles
 

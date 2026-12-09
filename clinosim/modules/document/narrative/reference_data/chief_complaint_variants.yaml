@@ -2,7 +2,7 @@
 #
 # Each disease lists 3-5 JP-only variants selected deterministically at
 # narrative-build time via a SHA256 sub-seed on (patient_id + encounter_id)
-# — RNG-neutral (no master-RNG consumption; see feedback_rng_neutral_additive_field).
+# — a pure function of the ids (no random stream).
 #
 # Design principles (issue #983 acceptance):
 #   * First variant in each pool is the historical disease_protocol.chief_complaint.ja

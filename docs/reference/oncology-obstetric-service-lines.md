@@ -207,11 +207,11 @@ chronic_prevalence:
 - Legacy flat-form `sex` + bands MUST NOT be mixed with `by_sex` in
   the same entry; the parser raises on that shape.
 
-**RNG-neutrality contract:** activating an opposite-sex augmentation
-(male C50 was 0 pre-fix, ~0.02 % of male 60+ post-fix) does NOT
-shift the master RNG stream. Adding / tuning an `augment_sex_bands`
-block preserves byte-identity for every patient except the ~0.02 %
-of male 60+ that gain the condition.
+**Effect of an augmentation:** activating an opposite-sex augmentation
+(male C50 was 0 pre-fix, ~0.02 % of male 60+ post-fix) adds a draw
+from the same population stream, so later draws of the cohort can move
+when an `augment_sex_bands` block is added or tuned; the state is the
+same for the same options.
 
 ### 3.3 `chemo_regimens.yaml`
 

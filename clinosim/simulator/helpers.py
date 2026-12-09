@@ -96,7 +96,7 @@ def _promote_stroke_sequela_at_discharge(person: Any, disease_id: str, record: A
     Idempotent — a person who already carries the sequela ICD on
     their chronic_conditions list skips without re-sampling. See
     the call site docstring in ``_deactivate_to_layer1`` for the
-    clinical rationale and RNG-neutrality note.
+    clinical rationale.
     """
     if record.deceased:
         return
@@ -606,8 +606,7 @@ def _deactivate_to_layer1(
     # classification delay — the analog of the newborn secondary
     # pass issue fixed by META #1596). The initial mRS is sampled
     # via SHA-based deterministic draw keyed by the encounter id
-    # so the master RNG stream stays unaffected (RNG-neutral
-    # additive pattern).
+    # (no random stream is drawn).
     _promote_stroke_sequela_at_discharge(person, disease_id, record, summary)
 
     # A' Phase 1 (Issue #440) sync: keep the cached Layer 2 profile's

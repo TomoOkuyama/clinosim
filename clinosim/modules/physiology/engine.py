@@ -1785,7 +1785,7 @@ def derive_vital_signs(
     # Distributive (vasodilatory) hypotension: severe systemic inflammation lowers
     # BP — the mechanism of septic shock. Applied here, at the displayed vital, so
     # it does NOT mutate perfusion_status (which feeds the clinical-course /
-    # complication / LOS / mortality RNG); that keeps the master stream stable while
+    # complication / LOS / mortality draws); that keeps the course unchanged while
     # still producing hypotension coherent with the already-elevated sepsis labs.
     distributive_drop = max(0.0, infl - DISTRIBUTIVE_THRESHOLD) * DISTRIBUTIVE_SBP_COEFF
     sbp: float = (

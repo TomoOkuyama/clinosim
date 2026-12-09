@@ -1,9 +1,9 @@
-"""Integration test: medication_flags_from_context preserves AD-16 determinism.
+"""Integration test: medication_flags_from_context is deterministic.
 
-Mirrors test_individual_lab_isolation.py: two seeded runs of the same
+Two seeded runs of the same
 ForcedScenario must produce byte-identical PT_INR distributions —
 confirming the medication-flag detection path is deterministic and
-does NOT draw from the patient-scoped master RNG.
+draws from no random stream.
 
 This regression-guards future couplings: when Phase 2c adds another
 medication flag (e.g., on_therapeutic_heparin), the same determinism

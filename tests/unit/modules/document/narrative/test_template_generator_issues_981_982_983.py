@@ -7,9 +7,8 @@
        always returning "特記家族歴なし" (was 100% placeholder rate).
 #983 — chief_complaint builder rotates through per-disease variants
        via a deterministic SHA256 sub-seed on (patient_id, encounter_id),
-       increasing distinct CC strings from 53 → >100 without RNG shift
-       (variant selection is RNG-neutral per
-       feedback_rng_neutral_additive_field).
+       increasing distinct CC strings from 53 → >100
+       (variant selection is a pure function of the ids; no random stream).
 """
 
 from __future__ import annotations

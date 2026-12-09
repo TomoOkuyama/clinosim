@@ -71,9 +71,8 @@ def _build_us_npi(staff_id: str) -> str:
     """Deterministic synthetic NPI for a US-cohort Practitioner (Issue #1986).
 
     Derives a 9-digit base from ``sha256(salt + staff_id)`` and appends
-    the NPPES Luhn check digit. RNG-neutral additive field per
-    :file:`feedback_rng_neutral_additive_field.md` — never consumes the
-    master RNG, so re-runs are byte-identical.
+    the NPPES Luhn check digit. A pure function of the staff id (no random
+    stream is drawn), so re-runs are byte-identical.
     """
     digest = hashlib.sha256(f"{_US_NPI_SALT}:{staff_id}".encode()).hexdigest()
     base9 = f"{int(digest[:16], 16) % 10**9:09d}"
@@ -106,10 +105,8 @@ def _license_number(staff_id: str, salt: str, digits: int) -> str:
     薬剤師名簿登録番号 …) is a per-practitioner identifier issued at
     license grant. clinosim does not simulate license issuance, so we
     derive a stable synthetic value from ``sha256(salt + staff_id)`` —
-    an RNG-neutral additive field per
-    :file:`feedback_rng_neutral_additive_field.md` — that never consumes
-    the master RNG and thus can be added without shifting downstream
-    determinism.
+    a pure function of the staff id that draws from no random
+    stream.
     """
     digest = hashlib.sha256(f"{salt}:{staff_id}".encode()).hexdigest()
     modulus = 10**digits
@@ -218,14 +215,14 @@ def _build_practitioner(staff_id: str, roster_map: dict[str, dict] | None, count
     # Issue #962: JP MHLW 免許登録番号 (医籍番号 / 看護師籍登録番号 /
     # 薬剤師名簿登録番号 …) as a second identifier entry alongside the
     # internal staff key. Deterministic per-staff_id (SHA-256 salted),
-    # RNG-neutral (never consumes master RNG). US path unchanged.
+    # a pure function of the id (no random stream). US path unchanged.
     if staff and profile.uses("jp_core"):
         lic_ident = _build_jp_license_identifier(staff, staff_id, country)
         if lic_ident:
             resource["identifier"].append(lic_ident)
     # Issue #1986: US Core requires an NPI identifier on every
     # Practitioner. Deterministic per-staff_id (SHA-256 salted + Luhn
-    # check digit), RNG-neutral. Emitted independently of the roster
+    # check digit; no random stream). Emitted independently of the roster
     # entry so every US Practitioner reference resolves to an NPI.
     if profile.uses("us_core"):
         resource["identifier"].append(_build_us_npi_identifier(staff_id))

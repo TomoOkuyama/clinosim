@@ -3,7 +3,7 @@
 # demographics.yaml chronic_prevalence.N18 covers 60-99 only; adding younger
 # bands there would add master-RNG draws for every younger resident. These
 # bands are applied instead with a per-person SHA Bernoulli at population
-# generation (RNG-neutral), before the longitudinal snapshot so the CKD stage
+# generation (a hash, no random stream), before the longitudinal snapshot so the CKD stage
 # ladder initialises with the age-dependent stage distribution.
 #
 # Source: USRDS 2018 Annual Data Report Vol 1, Table 1.2 (NHANES 2013-2016),

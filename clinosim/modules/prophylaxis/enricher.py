@@ -12,8 +12,8 @@ Issue #3449: the regimen follows ``ctx.config.country`` and the renal function.
 Issue #4299: a bleed hold of the planned prophylaxis, written during the stay's
 loop before this order exists, is given the order it stops.
 
-RNG-preservation: this enricher draws from no RNG at all — neither the
-master RNG nor a sub-RNG (``ENRICHER_SEED_OFFSETS["prophylaxis"]`` is
+This enricher draws from no RNG at all — neither a stream
+of the stay nor a sub-RNG (``ENRICHER_SEED_OFFSETS["prophylaxis"]`` is
 reserved but unused).
 """
 

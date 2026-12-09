@@ -9,7 +9,7 @@ returns `{}` and the generator returns `[]`, so integration into
 Determinism notes:
 - The generator accepts a caller-supplied `prng` (the per-person
   spawned generator already used by `generate_healthcare_calendar`), so
-  no master RNG is consumed here.
+  the generator draws only from the person's own stream.
 - The YAML load is cached via `@lru_cache` per resolved path. Pre-cache,
   the loader was called ~1.3× per patient during the healthcare-calendar
   build (1,325 calls / 19.6s cumulative on a JP p=1000 profile) because
@@ -377,8 +377,7 @@ def generate_pediatric_events(
 
     No-op when the loaded schedule is empty (foundation default) or when
     the person's age falls outside every registered entry's band. `prng`
-    is expected to be a per-person spawn'd sub-generator so YAML edits
-    do not shift unrelated persons' calendars.
+    is expected to be a per-person spawn'd sub-generator.
 
     With ``country``, a vaccination visit is moved to a day a dose of that
     country's schedule is due, or dropped when none is due in the year

@@ -7,11 +7,11 @@ sub-RNG assigns them an active chemo regimen from
 the correct cycle cadence (no per-cycle drug MedicationAdministration
 yet — that's a follow-up slice).
 
-Determinism contract (RNG-shape neutrality):
-    ``_chemo_cycle_events`` MUST consume zero calls on the calendar's
-    shared per-person ``prng``; every random draw uses
-    ``chemotherapy_regimen_seed(person_id, cancer_code)``. Adding this
-    scheduler MUST NOT shift any pre-existing calendar event stream.
+Determinism contract:
+    ``_chemo_cycle_events`` consumes zero calls on the calendar's
+    per-person ``prng``; every random draw uses
+    ``chemotherapy_regimen_seed(person_id, cancer_code)``, so a person's
+    regimen is the same on every call (the same cancer, the same regimen).
 """
 
 from __future__ import annotations
@@ -177,7 +177,7 @@ def test_folfox_c18_cycle_interval_is_14_days() -> None:
 
 def test_regimen_selection_is_deterministic_per_patient() -> None:
     """Same person_id + cancer_code always selects the same regimen
-    (RNG-neutral: no dependency on when the scheduler runs)."""
+    (no dependency on when the scheduler runs)."""
     person = _make_person("POP-000042", "M", 72, ["C61"])
     events_a = _chemo_cycle_events(person, year=2024)
     events_b = _chemo_cycle_events(person, year=2024)
@@ -200,7 +200,7 @@ def test_regimen_selection_stable_across_years() -> None:
 
 
 # ---------------------------------------------------------------------------
-# generate_healthcare_calendar — end-to-end RNG-neutrality contract
+# generate_healthcare_calendar — end-to-end calendar contract
 # ---------------------------------------------------------------------------
 
 
@@ -212,7 +212,7 @@ def _seed_registry(persons: list[PersonRecord]) -> PopulationRegistry:
 
 
 def test_chemo_scheduler_does_not_shift_non_chemo_calendar_stream() -> None:
-    """RNG-neutrality regression: calendar events for non-cancer patients
+    """Calendar events for non-cancer patients
     (and non-chemo events for cancer patients) must be byte-identical
     whether or not the ``_chemo_cycle_events`` block runs.
 

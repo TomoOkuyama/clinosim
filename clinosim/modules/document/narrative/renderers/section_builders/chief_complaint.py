@@ -372,9 +372,8 @@ def _visit_encounter_type(ctx: NarrativeContext) -> str | None:
 def _cc_variant_index(pool_key: str, ctx: NarrativeContext, pool_size: int) -> int:
     """Deterministic SHA256 sub-seed → variant index.
 
-    Sub-seed on (pool_key, patient_id, encounter_id) — RNG-neutral
-    (no ``ctx``-level RNG consumption; matches the pattern documented
-    in ``feedback_rng_neutral_additive_field``).
+    Sub-seed on (pool_key, patient_id, encounter_id) — a pure
+    function of the ids (no ``ctx``-level RNG consumption).
     """
     patient_id = _o(ctx.patient, "patient_id", "") or ""
     encounter_id = _o(ctx.encounter, "encounter_id", "") if ctx.encounter is not None else ""

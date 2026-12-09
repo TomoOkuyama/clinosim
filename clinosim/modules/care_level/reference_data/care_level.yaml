@@ -26,8 +26,8 @@ age_bands: ["0-64", "65-74", "75-84", "85-120"]
 # 48 non-eligible adults 18-64 y at p=6389. The engine still keeps the
 # 0-64 rate row so a future 40-64 designated-condition patient can be
 # assigned a level — the eligibility filter runs on TOP of that draw at
-# the enricher, so the RNG shape is unchanged for skipped patients (per-
-# patient sub-RNG, no cross-patient cascade).
+# the enricher, so skipped patients still consume their draw (per-
+# patient sub-RNG).
 eligibility_gates:
   primary_insured_min_age: 65
   secondary_insured_min_age: 40

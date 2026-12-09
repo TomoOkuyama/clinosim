@@ -56,11 +56,10 @@ def pick_active_chemo_regimen(
 def _chemo_cycle_events(person: PersonRecord, year: int) -> list[LifeEvent]:
     """Emit chemo_visit LifeEvents for one person's active chemo regimen(s).
 
-    RNG-neutrality contract: consumes ZERO calls on the caller's ``prng`` —
-    every random draw uses ``chemotherapy_regimen_seed(person_id, cancer_code)``
-    (a per-patient / per-cancer-code deterministic sub-RNG, sibling of
-    the RT-Procedure emit pattern). YAML edits to ``chemo_regimens.yaml``
-    therefore never cascade into unrelated patients' calendar streams.
+    Consumes ZERO calls on the caller's ``prng`` — every random draw uses
+    ``chemotherapy_regimen_seed(person_id, cancer_code)`` (a per-patient /
+    per-cancer-code deterministic sub-RNG), so a carrier's regimen is the same
+    in every yearly calendar that re-derives it.
 
     Design (slice-1): one regimen per cancer code; the assignment table
     is a simple Bernoulli draw against the code's ``probability``. If

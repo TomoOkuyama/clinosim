@@ -8,7 +8,7 @@ resulted eGFR as the country's equation on the creatinine measured with it
 (Issue #4143) so that a domain module needs no simulator import to derive labs.
 
 Neither function draws a random number; the fired counters
-(``clinosim.fired_counters``) they add are RNG-neutral.
+(``clinosim.fired_counters``) they add draw from no random stream.
 """
 
 from __future__ import annotations

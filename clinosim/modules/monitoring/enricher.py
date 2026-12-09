@@ -13,8 +13,8 @@ drawn (ordered or resulted) within its yaml ``interval_months``.
 Determinism:
 
 - Uses a per-patient sub-RNG derived from
-  ``ENRICHER_SEED_OFFSETS["medication_monitoring"]`` so master RNG is not
-  touched (matches the ``care_level`` / ``family_history`` pattern).
+  ``ENRICHER_SEED_OFFSETS["medication_monitoring"]``, so the enricher's draws are
+  its own (the ``care_level`` / ``family_history`` pattern).
 - Per-order noise draws come from the same per-patient enricher RNG.
 - The synthetic order_id is content-derived
   (``ORD-<encounter_id>-MED-MON-<NN>``), so it stays stable across repeated

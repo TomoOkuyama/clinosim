@@ -16,6 +16,7 @@ from clinosim.seeding import (
     PHASE_LIFE_EVENT,
     PHASE_OUTPATIENT_CAL,
     PHASE_READMISSION,
+    PHASE_ROSTER,
     derive_phase_rng,
     derive_sub_seed,
 )
@@ -67,6 +68,7 @@ def test_phase_seed_constants_registered():
     assert PHASE_READMISSION in _PHASE_OFFSETS.values()
     assert PHASE_OUTPATIENT_CAL in _PHASE_OFFSETS.values()
     assert PHASE_ED_VISIT in _PHASE_OFFSETS.values()
+    assert PHASE_ROSTER in _PHASE_OFFSETS.values()
 
 
 def test_derive_phase_rng_returns_generator():
