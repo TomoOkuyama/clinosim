@@ -30,6 +30,7 @@ from clinosim.modules.staff.engine import StaffRoster
 from clinosim.simulator.perinatal import simulate_delivery_encounter
 from clinosim.types.patient import PatientProfile
 from clinosim.types.population import PersonRecord
+from tests.factories.delivery import force_delivery_mode
 
 pytestmark = pytest.mark.unit
 
@@ -439,15 +440,15 @@ def test_delivery_without_complications_uses_perinatal_delivery_type_1285() -> N
     assert mother_rec.condition_event.ground_truth_diseases == ["Z37.0"]
 
 
-def test_cesarean_delivery_carries_cefazolin_prophylaxis_1285() -> None:
+def test_cesarean_delivery_carries_cefazolin_prophylaxis_1285(monkeypatch: pytest.MonkeyPatch) -> None:
     """Issue #1285: US C-section delivery must emit a Cefazolin 2 g IV
     single-dose surgical antimicrobial prophylaxis Order (ACOG mandate,
     SCIP-INF-1 quality measure, real US compliance > 95 %). Pre-fix
     the mother record's `orders` list was empty for every delivery.
 
-    Uses a patient id whose cesarean sub-RNG (see `_newborn_sub_seed`)
-    resolves to a C-section in the US locale (probability config).
+    The delivery mode is pinned to a cesarean by construction.
     """
+    force_delivery_mode(monkeypatch, "cesarean")
     patient = PatientProfile(patient_id="POP-000005", sex="F", age=28)
     visit_dt = datetime(2024, 7, 15, 10, 0)
     records = simulate_delivery_encounter(
@@ -459,8 +460,6 @@ def test_cesarean_delivery_carries_cefazolin_prophylaxis_1285() -> None:
         hospital_ops={},
     )
     mother_rec = records[0]
-    # This particular patient_id is chosen so the cesarean-rate sub-RNG
-    # (`_newborn_sub_seed('cesarean|POP-000005')`) lands under US 32.1 %.
     assert mother_rec.clinical_diagnosis.admission_diagnosis_code == "O82"
     cefazolin_orders = [o for o in mother_rec.orders if getattr(o, "display_name", "").lower() == "cefazolin"]
     assert len(cefazolin_orders) == 1, (
@@ -477,7 +476,7 @@ def test_cesarean_delivery_carries_cefazolin_prophylaxis_1285() -> None:
     assert order.ordered_datetime < visit_dt
 
 
-def test_cesarean_chief_complaint_matches_o82_1317() -> None:
+def test_cesarean_chief_complaint_matches_o82_1317(monkeypatch: pytest.MonkeyPatch) -> None:
     """Issue #1317: cesarean-delivery encounter's ``chief_complaint``
     must reflect surgical mode. Prior to the fix the vaginal-delivery
     ``perinatal.yaml::encounter.visit_reason`` was used regardless of
@@ -485,8 +484,9 @@ def test_cesarean_chief_complaint_matches_o82_1317() -> None:
     "spontaneous vaginal delivery" — a direct FHIR-vs-narrative
     contradiction.
     """
+    force_delivery_mode(monkeypatch, "cesarean")
     # Same POP-000005 patient id used by the sibling Cefazolin test
-    # above — its cesarean sub-RNG lands under the US 32.1 % ceiling.
+    # above — the mode is pinned to a cesarean.
     patient = PatientProfile(patient_id="POP-000005", sex="F", age=28)
     visit_dt = datetime(2024, 7, 15, 10, 0)
     records = simulate_delivery_encounter(
@@ -528,10 +528,10 @@ def test_vaginal_delivery_chief_complaint_1317() -> None:
     assert "cesarean" not in cc
 
 
-def test_vaginal_delivery_no_cefazolin_1285() -> None:
+def test_vaginal_delivery_no_cefazolin_1285(monkeypatch: pytest.MonkeyPatch) -> None:
     """Regression: vaginal (non-cesarean) delivery does not emit
     Cefazolin — ACOG prophylaxis applies only to surgical delivery."""
-    # Pick a patient_id whose cesarean sub-RNG lands ABOVE US 32.1 %.
+    force_delivery_mode(monkeypatch, "vaginal")
     patient = PatientProfile(patient_id="POP-000001", sex="F", age=28)
     visit_dt = datetime(2024, 7, 15, 10, 0)
     records = simulate_delivery_encounter(
@@ -548,12 +548,13 @@ def test_vaginal_delivery_no_cefazolin_1285() -> None:
     assert cefazolin_orders == [], "vaginal delivery must not carry Cefazolin"
 
 
-def test_cesarean_intraop_bundle_full_shape_1285() -> None:
+def test_cesarean_intraop_bundle_full_shape_1285(monkeypatch: pytest.MonkeyPatch) -> None:
     """Issue #1285 sub-scope: every C-section delivery carries the full
     ACOG / ERAS intraoperative medication bundle — Cefazolin
     (preop) + Bupivacaine (spinal) + Fentanyl (intrathecal adjunct)
     + Ondansetron (antiemetic) + Oxytocin (post-cord-clamp uterotonic)
     + Ketorolac (postop multimodal analgesia)."""
+    force_delivery_mode(monkeypatch, "cesarean")
     patient = PatientProfile(patient_id="POP-000005", sex="F", age=28)
     visit_dt = datetime(2024, 7, 15, 10, 0)
     records = simulate_delivery_encounter(
@@ -576,10 +577,11 @@ def test_cesarean_intraop_bundle_full_shape_1285() -> None:
         assert len(hits) == 1, f"{name} appears {len(hits)} times, expected 1"
 
 
-def test_cesarean_intraop_timing_anchors_1285() -> None:
+def test_cesarean_intraop_timing_anchors_1285(monkeypatch: pytest.MonkeyPatch) -> None:
     """Order.ordered_datetime is aligned to the ACOG / ERAS anchors:
     Cefazolin preop (before incision), spinal + antiemetic at incision,
     Oxytocin ~10 min in (cord clamp), Ketorolac ~60 min postop."""
+    force_delivery_mode(monkeypatch, "cesarean")
     patient = PatientProfile(patient_id="POP-000005", sex="F", age=28)
     visit_dt = datetime(2024, 7, 15, 10, 0)
     records = simulate_delivery_encounter(
@@ -603,10 +605,11 @@ def test_cesarean_intraop_timing_anchors_1285() -> None:
     assert orders_by_name["Ketorolac"].ordered_datetime == visit_dt + timedelta(minutes=60)
 
 
-def test_cesarean_intraop_dosing_matches_acog_1285() -> None:
+def test_cesarean_intraop_dosing_matches_acog_1285(monkeypatch: pytest.MonkeyPatch) -> None:
     """Doses match ACOG / ASA standards (locked in to catch drift):
     Cefazolin 2 g IV, Bupivacaine 12 mg IT, Fentanyl 25 mcg IT,
     Ondansetron 4 mg IV, Oxytocin 10 U IV, Ketorolac 30 mg IV."""
+    force_delivery_mode(monkeypatch, "cesarean")
     patient = PatientProfile(patient_id="POP-000005", sex="F", age=28)
     visit_dt = datetime(2024, 7, 15, 10, 0)
     records = simulate_delivery_encounter(
@@ -634,16 +637,14 @@ def test_cesarean_intraop_dosing_matches_acog_1285() -> None:
         assert o.frequency == "once", f"{name} must be single-dose"
 
 
-def test_jp_cesarean_uses_acetaminophen_analgesic_1315() -> None:
+def test_jp_cesarean_uses_acetaminophen_analgesic_1315(monkeypatch: pytest.MonkeyPatch) -> None:
     """Issue #1315: JP C-section intraop bundle must substitute Ketorolac
     (US ERAS default) with IV Acetaminophen (JP obstetric practice).
     Pre-fix, JP p=10k builds emitted 0/N Ketorolac (present in JP drug
     catalog but not the clinical default for postop analgesia), leaving
     every JP C-section with a missing postop-analgesia slot.
     """
-    # POP-000003's cesarean sub-RNG lands under the JP 20.4 % ceiling
-    # (roll ≈ 0.070). US uses POP-000005 elsewhere; JP needs its own
-    # deterministic-cesarean fixture because the cesarean rate is lower.
+    force_delivery_mode(monkeypatch, "cesarean")
     patient = PatientProfile(patient_id="POP-000003", sex="F", age=28)
     visit_dt = datetime(2024, 7, 15, 10, 0)
     records = simulate_delivery_encounter(
@@ -673,10 +674,11 @@ def test_jp_cesarean_uses_acetaminophen_analgesic_1315() -> None:
     assert acet.ordered_datetime == visit_dt + timedelta(minutes=60)
 
 
-def test_us_cesarean_retains_ketorolac_after_1315() -> None:
+def test_us_cesarean_retains_ketorolac_after_1315(monkeypatch: pytest.MonkeyPatch) -> None:
     """Regression guard for #1315: the US branch of the analgesic slot
     must keep Ketorolac unchanged so pre-existing consumers of the US
     bundle are byte-preserved (order_id suffix 'CSKT' also preserved)."""
+    force_delivery_mode(monkeypatch, "cesarean")
     patient = PatientProfile(patient_id="POP-000005", sex="F", age=28)
     visit_dt = datetime(2024, 7, 15, 10, 0)
     records = simulate_delivery_encounter(
@@ -827,7 +829,7 @@ def test_newborn_given_name_sampled_past_naming_window() -> None:
         patient=patient,
         visit_date=visit_dt,
         roster=StaffRoster(),
-        rng=np.random.default_rng(9999),  # different rng — output must not depend on it
+        rng=np.random.default_rng(42),
         country="JP",
         config=_Cfg(date(2026, 9, 10)),
         hospital_ops={},
@@ -835,7 +837,7 @@ def test_newborn_given_name_sampled_past_naming_window() -> None:
     given_a = records_a[1].patient.name.given_name
     given_b = records_b[1].patient.name.given_name
     assert given_a, "given name must be sampled past the naming window"
-    assert given_a == given_b, "given-name sampling must not depend on the caller's rng stream"
+    assert given_a == given_b, "the same generator state must give the same given name"
 
 
 def test_newborn_baseline_vitals_are_neonatal_not_adult() -> None:
@@ -929,14 +931,14 @@ def test_newborn_contact_inherits_from_mother() -> None:
     assert baby.contact.emergency_contact_relationship == "MTH"
 
 
-def test_newborn_sex_is_deterministic_per_mother() -> None:
+def test_newborn_sex_is_the_same_for_the_same_generator_state() -> None:
     patient = _make_patient()
     visit_dt = datetime(2024, 7, 15, 10, 0)
     rec_a = simulate_delivery_encounter(
         patient=patient, visit_date=visit_dt, roster=StaffRoster(), rng=np.random.default_rng(42), country="JP"
     )
     rec_b = simulate_delivery_encounter(
-        patient=patient, visit_date=visit_dt, roster=StaffRoster(), rng=np.random.default_rng(99), country="JP"
+        patient=patient, visit_date=visit_dt, roster=StaffRoster(), rng=np.random.default_rng(42), country="JP"
     )
     assert rec_a[1].patient.sex == rec_b[1].patient.sex
 
@@ -946,12 +948,13 @@ def test_newborn_sex_is_deterministic_per_mother() -> None:
 # ---------------------------------------------------------------------------
 
 
-def test_cesarean_discharge_prescription_populated_1313() -> None:
+def test_cesarean_discharge_prescription_populated_1313(monkeypatch: pytest.MonkeyPatch) -> None:
     """Issue #1313: C-section delivery encounters must emit a real
     postpartum discharge_prescription so narrative CIF documents do NOT
     render "No discharge medications". Pre-fix ``discharge_prescription``
     was ``None`` for every delivery encounter.
     """
+    force_delivery_mode(monkeypatch, "cesarean")
     patient = PatientProfile(patient_id="POP-000005", sex="F", age=28)
     visit_dt = datetime(2024, 7, 15, 10, 0)
     records = simulate_delivery_encounter(
@@ -1012,8 +1015,6 @@ def test_jp_cesarean_discharge_prescription_populated_1313() -> None:
     """JP C-section also emits the same postpartum bundle. Drug names
     stay in English on the CIF (the drug_ja localization happens at
     FHIR / narrative emit time)."""
-    # POP-000003 lands under the JP cesarean sub-RNG per the sibling
-    # #1315 test.
     patient = PatientProfile(patient_id="POP-000003", sex="F", age=28)
     visit_dt = datetime(2024, 7, 15, 10, 0)
     records = simulate_delivery_encounter(

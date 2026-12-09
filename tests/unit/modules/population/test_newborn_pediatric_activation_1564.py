@@ -25,6 +25,7 @@ from datetime import date
 
 import numpy as np
 
+from clinosim import determinism
 from clinosim.modules.pediatric.calendar import generate_pediatric_events
 from clinosim.modules.population.engine import Household, PopulationRegistry
 from clinosim.modules.population.newborn import register_newborn
@@ -200,7 +201,7 @@ def test_registered_newborn_is_iterated_after_initial_cohort() -> None:
     reg = _registry()
     mother = reg.persons["PT-MOM-002"]
     newborn = _newborn_profile(mother, delivery_date=date(2025, 6, 1))
-    register_newborn(reg, mother, newborn)
+    register_newborn(reg, mother, newborn, rng=determinism.default_rng(0))
 
     pids = list(reg.persons.keys())
     assert pids[0] == mother.person_id

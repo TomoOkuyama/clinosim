@@ -12,8 +12,13 @@ from types import SimpleNamespace
 
 import pytest
 
+from clinosim import determinism
 from clinosim.modules.newborn import enrich_newborn
-from clinosim.modules.newborn.engine import build_metabolic_screen_procedure, reset_perinatal_baseline_tracker
+from clinosim.modules.newborn.engine import (
+    build_metabolic_screen_procedure,
+    draw_metabolic_screen,
+    reset_perinatal_baseline_tracker,
+)
 from clinosim.modules.output.cif_writer import cif_record_dict
 from clinosim.modules.output.fhir_r4.procedures.procedures import _build_procedure
 from clinosim.types.clinical import ConditionEvent
@@ -75,8 +80,11 @@ def test_no_snapshot_keeps_the_outcome() -> None:
 
 
 def test_engine_takes_the_snapshot_directly() -> None:
-    pending = build_metabolic_screen_procedure(_birth_record(), "JP", snapshot_dt=datetime(2026, 6, 30, 23, 59, 59))
-    resulted = build_metabolic_screen_procedure(_birth_record(), "JP")
+    draw = draw_metabolic_screen(determinism.default_rng(0))
+    pending = build_metabolic_screen_procedure(
+        _birth_record(), "JP", snapshot_dt=datetime(2026, 6, 30, 23, 59, 59), draw=draw
+    )
+    resulted = build_metabolic_screen_procedure(_birth_record(), "JP", draw=draw)
     assert pending is not None and resulted is not None
     assert pending.outcome_pending and not pending.outcome_code
     assert not resulted.outcome_pending and resulted.outcome_code

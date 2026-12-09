@@ -105,9 +105,10 @@ def test_newborn_birth_year_death_is_never_before_birth() -> None:
     from clinosim.modules.population.person_init import initialize_newborn_biology
 
     config = SimpleNamespace(random_seed=11, country="US", time_range=("2024-01-01", "2026-12-31"))
+    rng = np.random.default_rng(1)
     for i in range(300):
         nb = PersonRecord(person_id=f"NB-{i}", household_id="H", age=0, sex="F", date_of_birth=date(2026, 11, 3))
-        initialize_newborn_biology(nb, config)
+        initialize_newborn_biology(nb, config, rng=rng)
         if nb.date_of_death is not None:
             assert date(2026, 11, 3) <= nb.date_of_death <= date(2026, 12, 31)
             assert nb.death_place == "community"

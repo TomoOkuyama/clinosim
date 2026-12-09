@@ -223,9 +223,10 @@ population marginal は `base_prev` に収束し、multiplier は「どの患者
   window=None, *, rng)` はその年の life-event stream から人ごとに子の
   generator を spawn し (registry 内の位置で決まるので、末尾に新生児が
   加わっても先の人の子は動かない)、院外死亡判定・加齢パス・経年
-  ステップをこの順にその generator から引く。`aging.aging_sub_seed` は、
-  実行中に登録された新生児の出生年の死亡抽選 (`person_init`) にだけ
-  残る。そこには generator がスコープにない。
+  ステップをこの順にその generator から引く。実行中に登録される新生児の
+  出生年の死亡抽選と受診閾値 (`person_init`) は、登録する分娩の
+  generator (`register_newborn(..., rng=)`) から引く。血液型と単一遺伝子
+  疾患の継承も同じ。
 - **id から導く安定した field**: Rh 因子は `sha256(person_id + salt)`
   から計算する。人種・民族・単一遺伝子保因状態・60 歳未満 CKD は
   集団 stream から 1 回引いて人物に保存する。

@@ -28,7 +28,6 @@ from typing import Any
 
 import numpy as np
 
-from clinosim import determinism
 from clinosim.codes.drugs import drug_display
 from clinosim.codes.hl7_encounter import ActPriority, AdmitSource, DischargeDisposition
 from clinosim.codes.procedures import country_procedure_code
@@ -40,12 +39,6 @@ from clinosim.locale.loader import load_delivery_order_sets, load_perinatal_conf
 from clinosim.modules.encounter.engine import create_inpatient_encounter
 from clinosim.modules.population.encounter_anthropometry import age_at_measurement
 from clinosim.modules.staff.engine import FALLBACK_PHYSICIAN_ID, StaffRoster, assign_staff
-from clinosim.seeding import (
-    epds_screening_seed,
-    newborn_conditions_seed,
-    newborn_seed,
-    text_seed,
-)
 from clinosim.simulator.encounter_setup import (
     attach_orders,
     cut_open_stay_at_snapshot,
@@ -63,19 +56,18 @@ from clinosim.types.output import CIFPatientRecord
 from clinosim.types.patient import ChronicCondition, PatientProfile
 
 
-def _assign_perinatal_bed(encounter: Any, role: str, hospital_ops: dict | None, key: str) -> None:
+def _assign_perinatal_bed(encounter: Any, role: str, hospital_ops: dict | None, rng: np.random.Generator) -> None:
     """Admit to the hospital's maternity ward / newborn nursery (Issue #2641).
 
-    The bed comes from a key-scoped sub-RNG so no other stream moves. A
-    hospital config without ``perinatal_wards`` leaves the encounter as before.
+    The bed is drawn from the delivery's generator. A hospital config without
+    ``perinatal_wards`` leaves the encounter as before.
     """
     ward = perinatal_ward(hospital_ops, role)
     if not ward:
         return
     capacity = int(((hospital_ops or {}).get("ward_capacity") or {}).get(ward, 1) or 1)
-    bed_rng = determinism.default_rng(newborn_seed(key))
     encounter.ward_id = ward
-    encounter.bed_number = f"{ward}-{int(bed_rng.integers(1, capacity + 1)):02d}"
+    encounter.bed_number = f"{ward}-{int(rng.integers(1, capacity + 1)):02d}"
 
 
 def simulate_abortion_encounter(
@@ -182,7 +174,7 @@ def _is_perinatal_code(code: str) -> bool:
 
 
 def _sample_newborn_conditions(
-    mother_id: str, delivery_date: date, gestational_days: int | None = None
+    rng: np.random.Generator, delivery_date: date, gestational_days: int | None = None
 ) -> tuple[list[ChronicCondition], list[ChronicCondition]]:
     """Sample newborn conditions from ``perinatal.yaml::newborn_conditions``.
 
@@ -192,11 +184,10 @@ def _sample_newborn_conditions(
     ``PatientProfile.perinatal_history`` (one-time episode codes:
     P-chapter + Z38, per Issue #1699).
 
-    Per-mother sub-RNG (``newborn_conditions_seed``) makes the
-    outcome deterministic per birth and RNG-neutral against every
-    other patient in the cohort.
+    Every row is drawn from ``rng`` (the delivery's generator), in the
+    order of the config.
 
-    Issue #3669: every row is still drawn, so the stream is unchanged, but a
+    Issue #3669: every row is drawn, but a
     ``derived_from`` row (P59.9, derived from the bilirubin reading) is not
     kept, and a ``gestational_weeks_below`` row (P07.3 preterm, with its
     triggers) is kept only for a birth before that age.
@@ -207,7 +198,6 @@ def _sample_newborn_conditions(
     perinatal: list[ChronicCondition] = []
     if not entries:
         return persistent, perinatal
-    rng = determinism.default_rng(newborn_conditions_seed(mother_id))
     onset = delivery_date
 
     def _route(cond: ChronicCondition) -> None:
@@ -272,23 +262,16 @@ to stay empty (or a temporary placeholder) until then. After the window
 the name is sampled from the locale's given-name pool. #1247."""
 
 
-def _sample_newborn_given(baby_id: str, sex: str, country: str) -> dict:
-    """Deterministically sample a newborn's given-name entry (``kanji`` /
-    ``kana`` for JP, ``name`` elsewhere) from the same locale name pool used
-    for adult patients (population.engine helpers). Uses a fresh sub-seed
-    keyed on baby_id so the RNG cascade of the caller is untouched — the
-    name is a pure derivative of (baby_id, country, sex). Empty without a
-    name pool.
+def _sample_newborn_given(sex: str, country: str, rng: np.random.Generator) -> dict:
+    """Sample a newborn's given-name entry (``kanji`` / ``kana`` for JP,
+    ``name`` elsewhere) from the same locale name pool used for adult patients
+    (population.engine helpers), drawn from ``rng``. Empty without a name pool.
     """
     from clinosim.modules.population.person_identity import load_name_data, sample_given_name
 
     name_data = load_name_data(country)
     if not name_data:
         return {}
-    # Sub-seed derived from baby_id — independent of any RNG stream so
-    # perinatal callers see byte-identical output for their own draws.
-    sub = text_seed(f"newborn-given|{baby_id}|{country}|{sex}")
-    rng = determinism.default_rng(sub)
     count("newborn.given_name.sampled")
     return dict(sample_given_name(name_data, sex, rng))
 
@@ -354,7 +337,9 @@ def _build_newborn_patient(
     snapshot_date: date | None = None,
     *,
     country: str,
+    rng: np.random.Generator,
     birth_order: int = 1,
+    father: Any | None = None,
 ) -> PatientProfile:
     """Build the newborn's PatientProfile — enough fields for the FHIR
     Patient emit to produce a valid resource (id, name, sex, DOB,
@@ -373,9 +358,10 @@ def _build_newborn_patient(
     Blood type inheritance (Issue #1581 Phase C.1): ABO phenotype is
     sampled from mother's phenotype crossed with the locale ABO
     allele frequencies (father-side draw). Rh factor is the same
-    pattern with the locale d-allele frequency. Both derivations are
-    deterministic SHA-based so they do not consume the master RNG
-    and byte-identity across runs with the same seed is preserved.
+    pattern with the locale d-allele frequency. When the registry names a
+    household ``father`` the cross uses his phenotype as well. Both are drawn
+    from ``rng`` (the delivery's generator), as are the given name and the
+    newborn conditions.
     """
     from clinosim.modules.population.inheritance import (
         derive_newborn_blood_type,
@@ -385,18 +371,20 @@ def _build_newborn_patient(
 
     newborn_id = _newborn_patient_id(mother.patient_id, birth_order=birth_order)
     newborn_blood_type = derive_newborn_blood_type(
-        newborn_id,
+        rng,
         getattr(mother, "blood_type", "A") or "A",
         country=country,
+        father_blood_type=(getattr(father, "blood_type", "A") or "A") if father is not None else None,
     )
     newborn_rh_factor = derive_newborn_rh_factor(
-        newborn_id,
+        rng,
         getattr(mother, "rh_factor", "+") or "+",
         country=country,
+        father_rh_factor=(getattr(father, "rh_factor", "+") or "+") if father is not None else None,
     )
     given_entry: dict = {}
     if snapshot_date is not None and (snapshot_date - delivery_date).days > _NEWBORN_NAMING_WINDOW_DAYS:
-        given_entry = _sample_newborn_given(newborn_id, sex, country)
+        given_entry = _sample_newborn_given(sex, country, rng)
     given = str(given_entry.get("kanji") or given_entry.get("name") or "")
     # Issue #1252 (N1): seed neonatal-specific `baseline_vitals` from
     # `perinatal.yaml::newborn.baseline_vitals` — term-newborn medians
@@ -424,7 +412,7 @@ def _build_newborn_patient(
     newborn_phonetic = _newborn_phonetic(mother, given_entry)
     # Issue #1699: route sampled newborn conditions into chronic vs perinatal.
     _newborn_persistent, _newborn_perinatal = _sample_newborn_conditions(
-        mother.patient_id,
+        rng,
         delivery_date,
         _birth_data(mother, datetime.combine(delivery_date, datetime.min.time()), False)["gestational_age_days"],
     )
@@ -542,21 +530,20 @@ def _maternal_vitals(
     discharge: datetime,
     cesarean: bool,
     nurse_id: str,
+    rng: np.random.Generator,
     bp_override: dict | None = None,
 ) -> list:
     """The mother's vital signs over the delivery admission (Issue #3007):
     a full set at each ``_maternal_vital_times`` time, derived from a
     healthy postpartum physiological state through the shared vitals
-    derivation. Drawn from a sub-RNG keyed on the encounter, so no shared
-    stream moves. ``bp_override`` (a complication's effect, Issue #3662) sets
-    the blood pressure of the sets up to its ``until`` time from its own
-    sub-seed; every other value of the set is the healthy one."""
+    derivation, drawn from ``rng`` (the delivery's generator). ``bp_override``
+    (a complication's effect, Issue #3662) sets the blood pressure of the sets
+    up to its ``until`` time; every other value of the set is the healthy one."""
     from clinosim.modules.observation.avpu import avpu_from_state
     from clinosim.modules.physiology.engine import derive_observed_vitals
     from clinosim.types.clinical import PhysiologicalState
     from clinosim.types.encounter import VitalSignRecord
 
-    rng = determinism.default_rng(text_seed(f"maternal-vitals|{encounter_id}"))
     state = PhysiologicalState()
     out = []
     for at in _maternal_vital_times(admission, discharge, cesarean):
@@ -604,14 +591,13 @@ def _maternal_adl(patient: PatientProfile, admission: datetime, discharge: datet
     ]
 
 
-def _estimated_blood_loss_ml(encounter_id: str, cesarean: bool) -> int:
+def _estimated_blood_loss_ml(rng: np.random.Generator, cesarean: bool) -> int:
     """The delivery's estimated blood loss in mL (Issue #3663): normal around
-    the mode's ``delivery_outcome.ebl_ml`` mean, clamped to its band. Drawn
-    from a sub-seed keyed on the encounter, so no shared stream moves."""
+    the mode's ``delivery_outcome.ebl_ml`` mean, clamped to its band, drawn
+    from ``rng`` (the delivery's generator)."""
     band = ((load_perinatal_config().get("delivery_outcome") or {}).get("ebl_ml") or {})[
         "cesarean" if cesarean else "vaginal"
     ]
-    rng = determinism.default_rng(text_seed(f"delivery-ebl|{encounter_id}"))
     value = float(rng.normal(float(band["mean"]), float(band["sd"])))
     return int(round(max(float(band["min"]), min(float(band["max"]), value))))
 
@@ -782,14 +768,11 @@ def simulate_delivery_encounter(
     # ── Cesarean-section roll (session 98 F7 — Incr 1.5) ─────────────
     # Real-world share: US 32.1 %, JP 20.4 %. Pre-fix all deliveries
     # emitted as O80 (spontaneous vaginal), which produced 100 %
-    # vaginal cohorts — clinically unrealistic. Roll per-mother via
-    # a dedicated sub-RNG (isolated from the main rng cursor so
-    # activating this feature is byte-neutral for any non-perinatal
-    # patient).
+    # vaginal cohorts — clinically unrealistic. Rolled per mother from
+    # the delivery's generator.
     cs_cfg = cfg.get("cesarean") or {}
     cs_prob = float(cs_cfg["probability"][country_slot(country)])
-    cs_rng = determinism.default_rng(newborn_seed(f"cesarean|{patient.patient_id}"))
-    is_cesarean = float(cs_rng.random()) < cs_prob
+    is_cesarean = float(rng.random()) < cs_prob
     count("perinatal.delivery.cesarean" if is_cesarean else "perinatal.delivery.vaginal")
 
     dept = resolve_department(enc_cfg.get("department") or "obstetrics_gynecology", hospital_ops)
@@ -817,10 +800,10 @@ def simulate_delivery_encounter(
         encounter.chief_complaint_ja = ja_reason
     encounter.encounter_type = EncounterType.INPATIENT
     encounter.status = EncounterStatus.COMPLETED
-    # Issue #3686: admitted in labor, before the delivery (the encounter id,
-    # derived from the delivery time above, and every sub-seed keyed on it
-    # stay as they were). The procedure, the newborn's admission and the
-    # delivery-time orders are anchored on ``visit_date``, the delivery.
+    # Issue #3686: admitted in labor, before the delivery (the encounter id
+    # is derived from the delivery time above and stays as it was). The procedure, the
+    # newborn's admission and the delivery-time orders are anchored on
+    # ``visit_date``, the delivery.
     labor_hours = float(
         (enc_cfg.get("labor_hours_before_delivery") or {}).get("cesarean" if is_cesarean else "vaginal") or 0
     )
@@ -834,7 +817,7 @@ def simulate_delivery_encounter(
 
     staff = assign_staff("rounds", dept, roster, rng)
     encounter.attending_physician_id = staff.get("attending_physician", FALLBACK_PHYSICIAN_ID)
-    _assign_perinatal_bed(encounter, "maternity", hospital_ops, f"maternity-bed|{patient.patient_id}")
+    _assign_perinatal_bed(encounter, "maternity", hospital_ops, rng)
     finalize_encounter(
         encounter, admit_source=AdmitSource.OUTP, disposition=DischargeDisposition.HOME, priority=ActPriority.R
     )
@@ -947,7 +930,7 @@ def simulate_delivery_encounter(
         end_datetime=visit_date + timedelta(minutes=proc_duration_min),
         primary_surgeon_id=encounter.attending_physician_id,
         anesthesia_type=proc_anesthesia,
-        estimated_blood_loss_ml=_estimated_blood_loss_ml(encounter.encounter_id, is_cesarean),
+        estimated_blood_loss_ml=_estimated_blood_loss_ml(rng, is_cesarean),
     )
     procedure.sync_duration()  # Issue #4622: a cesarean lasts its own 60 minutes, not the 90-minute default
 
@@ -1074,6 +1057,7 @@ def simulate_delivery_encounter(
     _cx_effects = _cx.effects_for(cfg, complications)
     _cx_labs = _cx.lab_orders(
         _cx_effects,
+        rng,
         patient=patient,
         encounter=encounter,
         country=country,
@@ -1200,7 +1184,8 @@ def simulate_delivery_encounter(
             encounter.discharge_datetime or visit_date,
             is_cesarean,
             _bundle_nurse,
-            _cx.bp_override(_cx_effects, encounter.encounter_id, encounter.admission_datetime),
+            rng,
+            _cx.bp_override(_cx_effects, rng, encounter.admission_datetime),
         ),
         adl_assessments=_maternal_adl(
             patient, encounter.admission_datetime, encounter.discharge_datetime or visit_date, is_cesarean
@@ -1223,11 +1208,8 @@ def simulate_delivery_encounter(
     )
 
     # ── Newborn-side chain (Slice 2 — Issue #957 Tier-3-B follow-up) ─
-    # Per-mother sub-RNG for newborn sex (isolated from calendar RNG
-    # so activating newborn emission does not shift any other patient's
-    # stream).
-    baby_rng = determinism.default_rng(newborn_seed(patient.patient_id))
-    baby_sex = "M" if float(baby_rng.random()) < 0.514 else "F"  # ~51.4% male at birth (JP MHLW / US CDC)
+    # The newborn's sex comes from the delivery's generator.
+    baby_sex = "M" if float(rng.random()) < 0.514 else "F"  # ~51.4% male at birth (JP MHLW / US CDC)
     delivery_date = visit_date.date()
     # Issue #1247: pass snapshot_date so `_build_newborn_patient` decides
     # given-name assignment (empty within 14 days of birth per JP 戸籍法,
@@ -1256,13 +1238,27 @@ def simulate_delivery_encounter(
                 _existing_pid.startswith(_prefix) and _existing_pid.endswith("-BABY") and _existing_pid != _bare
             ):
                 _birth_order += 1
+    _father = None
+    _mother_record = None
+    if population_registry is not None:
+        from clinosim.modules.population.engine import PopulationRegistry
+        from clinosim.modules.population.newborn import find_household_father
+
+        assert isinstance(population_registry, PopulationRegistry), (
+            "population_registry must be a PopulationRegistry when provided"
+        )
+        _mother_record = population_registry.persons.get(patient.patient_id)
+        if _mother_record is not None:
+            _father = find_household_father(_mother_record, population_registry)
     newborn = _build_newborn_patient(
         patient,
         delivery_date,
         baby_sex,
         snapshot_date=_snap,
         country=country,
+        rng=rng,
         birth_order=_birth_order,
+        father=_father,
     )
 
     # Issue #1564 Phase 1: promote the newborn to a long-lived
@@ -1280,9 +1276,8 @@ def simulate_delivery_encounter(
         assert isinstance(population_registry, PopulationRegistry), (
             "population_registry must be a PopulationRegistry when provided"
         )
-        _mother_record = population_registry.persons.get(patient.patient_id)
         if _mother_record is not None:
-            _register_newborn(population_registry, _mother_record, newborn, config=config)
+            _register_newborn(population_registry, _mother_record, newborn, config=config, rng=rng)
             # The birth record's profile was built before registration assigned
             # the identity; copy it over (and align insurance_type with the
             # enrollment, as the activator does) so the delivery-day Patient
@@ -1310,7 +1305,7 @@ def simulate_delivery_encounter(
     # FHIR mother→baby link via Encounter.partOf on the newborn's encounter.
     newborn_encounter.admit_source_encounter_id = encounter.encounter_id
     newborn_encounter.attending_physician_id = encounter.attending_physician_id
-    _assign_perinatal_bed(newborn_encounter, "nursery", hospital_ops, f"nursery-bed|{newborn.patient_id}")
+    _assign_perinatal_bed(newborn_encounter, "nursery", hospital_ops, rng)
     finalize_encounter(
         newborn_encounter, admit_source=AdmitSource.BORN, disposition=DischargeDisposition.HOME, priority=ActPriority.R
     )
@@ -1490,14 +1485,14 @@ def epds_screening_cutoff(country: str) -> int | None:
     return int(entry["cutoff"]) if entry else None
 
 
-def sample_epds_score(encounter_id: str, country: str) -> int | None:
+def sample_epds_score(country: str, rng: np.random.Generator) -> int | None:
     """The Edinburgh Postnatal Depression Scale total score (0-30) of a
     postpartum visit (Issue #3751), or None when ``country`` has no screen
     configured.
 
     The share at or above the country's cutoff is its configured positive
     rate; the score within each side follows the configured shape. Drawn from
-    a sub-RNG of the encounter id, so no other stream moves.
+    ``rng`` (the visit's generator).
     """
     cfg = load_perinatal_config().get("postpartum_depression_screen") or {}
     entry = cfg.get(country.lower())
@@ -1506,7 +1501,6 @@ def sample_epds_score(encounter_id: str, country: str) -> int | None:
     cutoff = int(entry["cutoff"])
     top = int(cfg.get("max_score", 30))
     weights = _epds_score_weights(cutoff, top, float(cfg["negative_ratio"]), float(cfg["positive_ratio"]))
-    rng = determinism.default_rng(epds_screening_seed(encounter_id))
     positive = float(rng.random()) < float(entry["positive_rate"])
     lo, hi = (cutoff, top) if positive else (0, cutoff - 1)
     window = weights[lo : hi + 1]

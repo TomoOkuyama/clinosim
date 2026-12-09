@@ -8,11 +8,12 @@ from datetime import datetime, timedelta
 
 import pytest
 
+from clinosim import determinism
 from clinosim.modules.newborn import (
     build_metabolic_screen_procedure,
     enrich_newborn,
 )
-from clinosim.modules.newborn.engine import build_metabolic_screen_workflow_data
+from clinosim.modules.newborn.engine import build_metabolic_screen_workflow_data, draw_metabolic_screen
 from clinosim.types.clinical import ConditionEvent
 from clinosim.types.encounter import Encounter, EncounterType
 from clinosim.types.output import CIFPatientRecord
@@ -41,6 +42,11 @@ def _newborn_record(patient_id: str = "POP-000001-BABY", los_days: int = 5) -> C
     )
 
 
+def _draw(seed: int = 0):
+    """A metabolic-screen draw from a generator seeded by ``seed``."""
+    return draw_metabolic_screen(determinism.default_rng(seed))
+
+
 def _adult_record() -> CIFPatientRecord:
     return CIFPatientRecord(
         patient=PatientProfile(patient_id="POP-A", sex="F", age=45),
@@ -66,7 +72,7 @@ class _Ctx:
 
 
 def test_metabolic_screen_emitted_for_jp_newborn_day_4() -> None:
-    proc = build_metabolic_screen_procedure(_newborn_record(), country="JP")
+    proc = build_metabolic_screen_procedure(_newborn_record(), country="JP", draw=_draw())
     assert proc is not None
     assert proc.procedure_type == "metabolic_screen_tandem_ms"
     assert proc.procedure_code == "428447008"  # SNOMED Neonatal screening
@@ -83,7 +89,7 @@ def test_metabolic_screen_emitted_for_us_newborn_day_1() -> None:
     day-4 slot silently skipped every well-newborn US baby.
     """
     rec = _newborn_record(los_days=2)  # US LOS default
-    proc = build_metabolic_screen_procedure(rec, country="US")
+    proc = build_metabolic_screen_procedure(rec, country="US", draw=_draw())
     assert proc is not None
     admit = rec.encounters[0].admission_datetime
     assert proc.start_datetime.date() == (admit + timedelta(days=1)).date()
@@ -92,9 +98,9 @@ def test_metabolic_screen_emitted_for_us_newborn_day_1() -> None:
     assert proc.category_code == "386053000"  # Evaluation procedure (103693007 is inactive, Issue #2379)
 
 
-def test_metabolic_screen_deterministic() -> None:
-    a = build_metabolic_screen_procedure(_newborn_record("POP-000042-BABY"), country="JP")
-    b = build_metabolic_screen_procedure(_newborn_record("POP-000042-BABY"), country="JP")
+def test_metabolic_screen_same_draw_same_result() -> None:
+    a = build_metabolic_screen_procedure(_newborn_record("POP-000042-BABY"), country="JP", draw=_draw(42))
+    b = build_metabolic_screen_procedure(_newborn_record("POP-000042-BABY"), country="JP", draw=_draw(42))
     assert a is not None and b is not None
     assert a.outcome_code == b.outcome_code
     assert a.start_datetime == b.start_datetime
@@ -104,22 +110,25 @@ def test_metabolic_screen_high_pass_rate_across_cohort() -> None:
     """~99.7% pass in real cohorts. Loose 95% floor to allow variance."""
     n = 100
     passes = 0
+    rng = determinism.default_rng(5)
     for i in range(n):
-        payload = build_metabolic_screen_workflow_data(_newborn_record(f"POP-{i:05d}-BABY"), country="JP")
+        payload = build_metabolic_screen_workflow_data(
+            _newborn_record(f"POP-{i:05d}-BABY"), country="JP", draw=draw_metabolic_screen(rng)
+        )
         if payload is not None and payload["outcome_key"] == "pass":
             passes += 1
     assert passes >= n * 0.95, f"only {passes}/{n} passed; expected ≥ 95"
 
 
 def test_metabolic_screen_no_op_on_adult() -> None:
-    assert build_metabolic_screen_procedure(_adult_record(), country="JP") is None
-    assert build_metabolic_screen_procedure(_adult_record(), country="US") is None
+    assert build_metabolic_screen_procedure(_adult_record(), country="JP", draw=_draw()) is None
+    assert build_metabolic_screen_procedure(_adult_record(), country="US", draw=_draw()) is None
 
 
 def test_metabolic_screen_skipped_when_los_shorter_than_schedule_jp() -> None:
     """Defensive gate: LOS 3-day JP is shorter than the day-4 slot."""
     rec = _newborn_record(los_days=3)
-    assert build_metabolic_screen_procedure(rec, country="JP") is None
+    assert build_metabolic_screen_procedure(rec, country="JP", draw=_draw()) is None
 
 
 def test_metabolic_screen_us_los_2_not_skipped() -> None:
@@ -127,7 +136,7 @@ def test_metabolic_screen_us_los_2_not_skipped() -> None:
     silently dropped — that was the bug.
     """
     rec = _newborn_record(los_days=2)
-    proc = build_metabolic_screen_procedure(rec, country="US")
+    proc = build_metabolic_screen_procedure(rec, country="US", draw=_draw())
     assert proc is not None
 
 

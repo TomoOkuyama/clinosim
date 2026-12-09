@@ -7,9 +7,14 @@ from types import SimpleNamespace
 
 import pytest
 
+from clinosim import determinism
 from clinosim.fired_counters import snapshot as fired
 from clinosim.modules.newborn import enrich_newborn
-from clinosim.modules.newborn.engine import build_metabolic_screen_workflow_data, reset_perinatal_baseline_tracker
+from clinosim.modules.newborn.engine import (
+    build_metabolic_screen_workflow_data,
+    draw_metabolic_screen,
+    reset_perinatal_baseline_tracker,
+)
 from clinosim.modules.newborn.fhir_emit import (
     _bb_newborn_metabolic_screen_diagnostic_report,
     _bb_newborn_metabolic_screen_observation,
@@ -86,7 +91,12 @@ def test_result_on_the_snapshot_day_end_is_kept() -> None:
 
 
 def test_engine_takes_the_snapshot_directly() -> None:
-    out = build_metabolic_screen_workflow_data(_birth_record(), "JP", snapshot_dt=datetime(2026, 6, 30, 23, 59, 59))
+    out = build_metabolic_screen_workflow_data(
+        _birth_record(),
+        "JP",
+        snapshot_dt=datetime(2026, 6, 30, 23, 59, 59),
+        draw=draw_metabolic_screen(determinism.default_rng(0)),
+    )
     assert out is not None and out["result_pending"] is True
 
 

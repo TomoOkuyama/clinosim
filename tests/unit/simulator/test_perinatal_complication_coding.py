@@ -14,14 +14,17 @@ from clinosim.locale.loader import load_perinatal_config
 from clinosim.modules.staff.engine import StaffRoster
 from clinosim.simulator.perinatal import simulate_delivery_encounter
 from clinosim.types.patient import PatientProfile, TemporalStatePeriod
+from tests.factories.delivery import force_delivery_mode
 
 pytestmark = pytest.mark.unit
 
 _DELIVERY = datetime(2024, 7, 15, 10, 0)
-# Patient ids whose cesarean sub-RNG roll lands vaginal / cesarean in both
-# countries (checked by ``test_the_fixture_ids_roll_the_expected_mode``).
+# Patient ids of the two delivery modes: ``_deliver`` pins the mode of these
+# two by construction (the configured cesarean probability is set to 0 / 1),
+# any other id is delivered with the configured probability.
 _VAGINAL = "POP-000001"
 _CESAREAN = "POP-000003"
+_PINNED_MODE = {_VAGINAL: "vaginal", _CESAREAN: "cesarean"}
 
 
 def _deliver(pid: str, complications: list[str], ga_days: int = 280, country: str = "US"):
@@ -42,18 +45,21 @@ def _deliver(pid: str, complications: list[str], ga_days: int = 280, country: st
             period_seq=0,
         )
     ]
-    records = simulate_delivery_encounter(
-        patient=patient,
-        visit_date=_DELIVERY,
-        roster=StaffRoster(),
-        rng=np.random.default_rng(42),
-        country=country,
-        hospital_ops={},
-    )
+    with pytest.MonkeyPatch.context() as mp:
+        if pid in _PINNED_MODE:
+            force_delivery_mode(mp, _PINNED_MODE[pid])
+        records = simulate_delivery_encounter(
+            patient=patient,
+            visit_date=_DELIVERY,
+            roster=StaffRoster(),
+            rng=np.random.default_rng(42),
+            country=country,
+            hospital_ops={},
+        )
     return records[0]
 
 
-def test_the_fixture_ids_roll_the_expected_mode() -> None:
+def test_the_pinned_ids_deliver_in_the_expected_mode() -> None:
     for country in ("US", "JP"):
         assert _deliver(_VAGINAL, [], country=country).extensions["delivery"]["mode"] == "vaginal"
         assert _deliver(_CESAREAN, [], country=country).extensions["delivery"]["mode"] == "cesarean"

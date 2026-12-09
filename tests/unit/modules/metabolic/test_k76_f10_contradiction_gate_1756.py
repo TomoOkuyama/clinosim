@@ -21,6 +21,7 @@ from types import SimpleNamespace
 
 import pytest
 
+from clinosim import determinism
 from clinosim.modules.metabolic.engine import (
     _derive_nafld_assignment,
     k76_0_nafld_enricher,
@@ -51,15 +52,17 @@ def _mkctx(persons: list[SimpleNamespace]) -> SimpleNamespace:
 def test_derive_nafld_suppressed_when_f10_20_present():
     """A person with F10.20 (alcohol UD, uncomplicated) on their problem
     list must not be assigned K76.0 regardless of BMI / DM status."""
-    for pid in [f"POP-{n:06d}" for n in range(50)]:
-        code = _derive_nafld_assignment(pid, bmi=35.0, chronic=["F10.20", "E11.9"])
+    rng = determinism.default_rng(2)
+    for n in range(50):
+        pid = f"POP-{n:06d}"
+        code = _derive_nafld_assignment(rng, bmi=35.0, chronic=["F10.20", "E11.9"])
         assert code is None, f"{pid}: K76.0 must be suppressed when F10.20 is present; got {code!r}"
 
 
 def test_derive_nafld_suppressed_when_bare_f10_present():
     """A ``F10`` bare code (without subcode) must also suppress K76.0 —
     the gate matches by prefix, not exact code."""
-    code = _derive_nafld_assignment("POP-000001", bmi=35.0, chronic=["F10"])
+    code = _derive_nafld_assignment(determinism.default_rng(2), bmi=35.0, chronic=["F10"])
     assert code is None
 
 
@@ -67,7 +70,7 @@ def test_derive_nafld_suppressed_when_f10_subcode_variants_present():
     """F10.10 (abuse), F10.21 (dependence, in remission), F10.230 (with
     withdrawal) — any F10 subcode must suppress K76.0. Prefix match."""
     for sub in ["F10.10", "F10.21", "F10.230", "F10.2990"]:
-        code = _derive_nafld_assignment("POP-000001", bmi=35.0, chronic=[sub])
+        code = _derive_nafld_assignment(determinism.default_rng(2), bmi=35.0, chronic=[sub])
         assert code is None, f"K76.0 suppression must apply to {sub} (F10 prefix)"
 
 
@@ -77,9 +80,8 @@ def test_derive_nafld_fires_normally_when_f10_absent():
     BMI + DM-weighted Bernoulli draw. Scan 200 person_ids to find
     at least one assignment (RNG-neutral SHA Bernoulli with
     probability ≈ 0.60 — expected ~120 of 200)."""
-    assignments = sum(
-        1 for n in range(200) if _derive_nafld_assignment(f"POP-{n:06d}", bmi=35.0, chronic=["E11.9"]) == "K76.0"
-    )
+    rng = determinism.default_rng(4)
+    assignments = sum(1 for _ in range(200) if _derive_nafld_assignment(rng, bmi=35.0, chronic=["E11.9"]) == "K76.0")
     assert assignments > 50, (
         f"K76.0 must still fire for F10-free patients; got {assignments}/200 (expected ~120 at BMI 35 + E11.9)"
     )

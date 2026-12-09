@@ -90,10 +90,10 @@ def test_the_health_checkup_department_has_no_physicians_of_its_own() -> None:
     assert not [m for m in roster.members if m.department == "health_checkup"]
 
 
-def test_the_checkup_has_a_real_attending_physician() -> None:
+def test_the_checkup_has_a_real_attending_physician(select_all) -> None:
     import numpy as np
 
-    from clinosim.modules.health_checkup.engine import _patient_selected, enrich_health_checkup
+    from clinosim.modules.health_checkup.engine import enrich_health_checkup
     from clinosim.modules.staff.engine import generate_roster
     from clinosim.simulator._setup import _load_hospital_ops as load_hospital_ops
     from clinosim.types.config import SimulatorConfig
@@ -101,7 +101,7 @@ def test_the_checkup_has_a_real_attending_physician() -> None:
     from clinosim.types.output import CIFPatientRecord
     from clinosim.types.patient import PatientProfile
 
-    pid = next(f"POP-{i:06d}" for i in range(200) if _patient_selected(f"POP-{i:06d}"))
+    pid = "POP-000001"
     roster = generate_roster("medium", "JP", np.random.default_rng(1), hospital_config=load_hospital_ops(None))
     record = CIFPatientRecord(patient=PatientProfile(patient_id=pid, age=50, sex="M"))
     ctx = EnricherContext(

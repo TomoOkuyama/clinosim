@@ -17,9 +17,11 @@ from types import SimpleNamespace
 import numpy as np
 import pytest
 
+from clinosim import determinism
 from clinosim.modules.document.narrative.renderers.section_builders import op_pn_notes
 from clinosim.modules.document.narrative.template_generator import TemplateNarrativeGenerator
 from clinosim.modules.newborn import build_hearing_screen_procedure, build_metabolic_screen_procedure
+from clinosim.modules.newborn.engine import draw_metabolic_screen
 from clinosim.modules.procedure.engine import (
     age_gated_procedures,
     build_intubation_procedure,
@@ -118,8 +120,9 @@ def _newborn_record() -> CIFPatientRecord:
 
 @pytest.mark.parametrize("country", ["US", "JP"])
 def test_newborn_screens_are_done_without_anesthesia(country: str) -> None:
-    hearing = build_hearing_screen_procedure(_newborn_record())
-    metabolic = build_metabolic_screen_procedure(_newborn_record(), country)
+    rng = determinism.default_rng(0)
+    hearing = build_hearing_screen_procedure(_newborn_record(), rng)
+    metabolic = build_metabolic_screen_procedure(_newborn_record(), country, draw=draw_metabolic_screen(rng))
     for proc in (hearing, metabolic):
         assert proc is not None
         assert proc.anesthesia_type == "none"

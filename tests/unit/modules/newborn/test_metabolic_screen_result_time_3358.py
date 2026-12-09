@@ -7,14 +7,16 @@ from types import SimpleNamespace
 
 import pytest
 
-from clinosim import determinism
 from clinosim.modules.newborn import enrich_newborn
-from clinosim.modules.newborn.engine import build_metabolic_screen_workflow_data, load_newborn_config
+from clinosim.modules.newborn.engine import (
+    MetabolicScreenDraw,
+    build_metabolic_screen_workflow_data,
+    load_newborn_config,
+)
 from clinosim.modules.newborn.fhir_emit import (
     _bb_newborn_metabolic_screen_diagnostic_report,
     _bb_newborn_metabolic_screen_observation,
 )
-from clinosim.seeding import text_seed
 from clinosim.types.clinical import ConditionEvent
 from clinosim.types.encounter import Encounter, EncounterType
 from clinosim.types.output import CIFPatientRecord
@@ -64,17 +66,19 @@ def test_result_time_is_days_after_collection(country: str, low: int, high: int)
         assert timedelta(days=low - 1) <= gap <= timedelta(days=high + 1), (country, gap)
 
 
-def test_result_time_does_not_touch_the_outcome_stream() -> None:
-    cfg_before = dict(load_newborn_config()["metabolic_screen"])
+def test_the_verdict_and_the_result_time_read_separate_uniforms_of_the_draw() -> None:
+    cfg = load_newborn_config()["metabolic_screen"]
+    keys = list(cfg["result_weights"])
     rec = _record("POP-000007-BABY")
-    ext = build_metabolic_screen_workflow_data(rec, "US")
-    assert ext is not None
-    # The outcome is drawn from the pre-existing stream and is unchanged by the new draw.
-    rng = determinism.default_rng(text_seed("newborn-metabolic-screen|POP-000007-BABY"))
-    w = cfg_before["result_weights"]
-    keys = list(w)
-    probs = [w[k] / sum(w.values()) for k in keys]
-    assert ext["outcome_key"] == keys[int(rng.choice(len(keys), p=probs))]
+    early = build_metabolic_screen_workflow_data(rec, "US", draw=MetabolicScreenDraw(0.0, 0.0, 0.0))
+    late = build_metabolic_screen_workflow_data(rec, "US", draw=MetabolicScreenDraw(0.0, 0.999, 0.999))
+    assert early is not None and late is not None
+    # Same verdict uniform: same outcome; a different turnaround uniform: a later report.
+    assert early["outcome_key"] == late["outcome_key"] == keys[0]
+    assert late["result_datetime"] > early["result_datetime"]
+    refer = build_metabolic_screen_workflow_data(rec, "US", draw=MetabolicScreenDraw(0.9999, 0.0, 0.0))
+    assert refer is not None and refer["outcome_key"] == keys[-1]
+    assert refer["result_datetime"] == early["result_datetime"]
 
 
 def test_fhir_issued_equals_cif_result_time_for_panel_and_observation() -> None:

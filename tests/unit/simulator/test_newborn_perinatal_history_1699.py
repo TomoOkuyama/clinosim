@@ -16,6 +16,7 @@ from unittest.mock import patch
 
 import pytest
 
+from clinosim import determinism
 from clinosim.simulator.perinatal import _build_newborn_patient, _sample_newborn_conditions
 
 
@@ -61,7 +62,9 @@ def test_newborn_z38_not_in_chronic_conditions():
     Encounter path). It must not appear in chronic_conditions where downstream
     FHIR emit would stamp it as an active indefinite problem-list item."""
     mother = _FakeMother()
-    newborn = _build_newborn_patient(mother, delivery_date=datetime(2024, 6, 1).date(), sex="M", country="US")
+    newborn = _build_newborn_patient(
+        mother, delivery_date=datetime(2024, 6, 1).date(), sex="M", country="US", rng=determinism.default_rng(0)
+    )
     chronic_codes = {c.code for c in newborn.chronic_conditions}
     assert "Z38.0" not in chronic_codes, f"Z38.0 must not be in chronic_conditions; got {sorted(chronic_codes)}"
 
@@ -71,7 +74,9 @@ def test_newborn_z38_moved_to_perinatal_history():
     """Z38.0 is still recorded on the newborn — in the new perinatal_history
     field — so downstream readers (narrative, audit) can see the birth lineage."""
     mother = _FakeMother()
-    newborn = _build_newborn_patient(mother, delivery_date=datetime(2024, 6, 1).date(), sex="M", country="US")
+    newborn = _build_newborn_patient(
+        mother, delivery_date=datetime(2024, 6, 1).date(), sex="M", country="US", rng=determinism.default_rng(0)
+    )
     peri_codes = {c.code for c in newborn.perinatal_history}
     assert "Z38.0" in peri_codes, f"Z38.0 must appear in perinatal_history; got {sorted(peri_codes)}"
 
@@ -91,7 +96,7 @@ def test_perinatal_p_codes_route_to_perinatal_history():
         ]
     }
     with patch("clinosim.simulator.perinatal.load_perinatal_config", return_value=rigged_cfg):
-        persistent, perinatal = _sample_newborn_conditions("POP-X", datetime(2024, 6, 1).date())
+        persistent, perinatal = _sample_newborn_conditions(determinism.default_rng(0), datetime(2024, 6, 1).date())
     persistent_codes = {c.code for c in persistent}
     peri_codes = {c.code for c in perinatal}
     assert "P07.3" in peri_codes

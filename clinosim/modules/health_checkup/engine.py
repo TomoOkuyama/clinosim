@@ -4,10 +4,10 @@ opt-in 制御:``SimulatorConfig.modules["health_checkup"]=True`` かつ
 country=JP のときのみ発火する。default OFF で急性期病院想定を保つ。
 
 サブセット選定:
-- 40 歳以上の成人患者から決定的 30%(SHA-256 hash on patient_id、
-  ``HEALTH_CHECKUP_SUBSET_RATE`` で調整可)。
+- 40 歳以上の成人患者から 30%(患者別 enricher sub-seed の生成器で判定、
+  ``HEALTH_CHECKUP_SUBSET_RATE`` で調整可)。同じオプションなら同じ患者が選ばれる。
 - 各患者につき年 1 回、simulation snapshot 手前の日付に 1 CHECKUP encounter。
-- 新規 RNG 追加なし(hash 決定的)、AD-16 準拠。
+- 乱数は患者別 sub-seed の生成器 1 本 (対象判定 → 検査値 → 担当医の順)。
 
 生成物:
 - ``record.encounters`` に CHECKUP encounter(単日、退院同日)を append
@@ -196,9 +196,9 @@ def _derive_checkup_values(patient: Any, rng: np.random.Generator, *, charted_bm
     return {"BMI": bmi, "SBP": sbp, "DBP": dbp, "HbA1c": hba1c, "LDL": ldl}
 
 
-def _patient_selected(patient_id: str) -> bool:
-    """患者 id の SHA-256 hash で 30% サブセットに入るかを決定的判定。"""
-    return determinism.sha_bernoulli(patient_id, HEALTH_CHECKUP_SUBSET_RATE)
+def _patient_selected(rng: np.random.Generator) -> bool:
+    """患者ごとの生成器 ``rng`` (health_checkup の enricher sub-seed) から 30% サブセットに入るかを判定。"""
+    return float(rng.random()) < HEALTH_CHECKUP_SUBSET_RATE
 
 
 def _pick_checkup_date(snapshot_date: date | str | None) -> date:
@@ -393,15 +393,15 @@ def _attending_departments() -> tuple[str, ...]:
     return tuple(str(d) for d in raw["attending_departments"])
 
 
-def checkup_attending(roster: Any, encounter_id: str) -> str:
-    """The physician who performs checkup ``encounter_id`` (Issue #3153): a
-    physician of the first ``attending_departments`` entry that has any,
-    picked stably by the encounter id (no RNG); "" without a roster."""
+def checkup_attending(roster: Any, rng: np.random.Generator) -> str:
+    """The physician who performs a checkup (Issue #3153): a physician of the
+    first ``attending_departments`` entry that has any, drawn from ``rng`` (the
+    patient's checkup generator); "" without a roster."""
     members = list(getattr(roster, "members", None) or [])
     for dept in _attending_departments():
         ids = sorted(m.staff_id for m in members if m.role == "physician" and m.department == dept)
         if ids:
-            return ids[determinism.sha_index(f"checkup-attending::{encounter_id}", len(ids))]
+            return ids[int(rng.integers(len(ids)))]
     return ""
 
 
@@ -409,7 +409,7 @@ def enrich_health_checkup(ctx: Any) -> None:
     """POST_RECORDS enricher entry — 事業者健診 opt-in の CIF 拡張。
 
     ctx.records の各 CIFPatientRecord に対して:
-      1. 40 歳以上かつ hash-based 30% サブセットに入る場合のみ処理
+      1. 40 歳以上かつ患者別 rng で引く 30% サブセットに入る場合のみ処理
       2. CHECKUP encounter を record.encounters に append
       3. 法定健診 5 項目を record.lab_results に append
       4. HEALTH_CHECKUP_REPORT stub を record.documents に append
@@ -459,7 +459,9 @@ def enrich_health_checkup(ctx: Any) -> None:
         age = _o(patient, "age", 0) or 0
         if age < HEALTH_CHECKUP_MIN_AGE:
             continue
-        if not _patient_selected(patient_id):
+        # per-patient sub-rng(AD-16):同 seed+同 patient_id → 同 subset 判定・同 lab 値。
+        patient_rng = determinism.default_rng(derive_sub_seed(master_seed, hc_offset, patient_id))
+        if not _patient_selected(patient_rng):
             continue
         seen_patient_ids.add(patient_id)
 
@@ -478,8 +480,6 @@ def enrich_health_checkup(ctx: Any) -> None:
         # date (a drug started later is not yet taken), not the list the
         # simulation ends with; the checkup record carries that profile.
         patient = _patient_on(patient, encounter.admission_datetime)
-        # per-patient sub-rng(AD-16):同 seed+同 patient_id → 同 lab 値。
-        patient_rng = determinism.default_rng(derive_sub_seed(master_seed, hc_offset, patient_id))
         checkup_labs = _build_checkup_lab_results(
             patient_id,
             patient,
@@ -496,7 +496,7 @@ def enrich_health_checkup(ctx: Any) -> None:
             checkup_type=checkup_type,
         )
         # Issue #3153: a real attending physician, who authors the report.
-        attending = checkup_attending(getattr(ctx, "roster", None), encounter.encounter_id)
+        attending = checkup_attending(getattr(ctx, "roster", None), patient_rng)
         encounter.attending_physician_id = attending
         checkup_doc.author_practitioner_id = attending
         # CY8-01 fix:Order を lab_results 数だけ作り

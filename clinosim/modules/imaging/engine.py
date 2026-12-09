@@ -452,19 +452,19 @@ def stub_report_read_minutes() -> list[_Number]:
     return _load_modalities_yaml()["stub_report_read_minutes"]
 
 
-def report_issued_datetime(started: datetime | None, modality: str, patient_id: str, order_id: str) -> datetime | None:
+def report_issued_datetime(started: datetime | None, modality: str, rng: np.random.Generator) -> datetime | None:
     """When the radiologist signs the report of a study (Issue #2999).
 
     The study start plus a read time uniform in the modality's
     ``report_read_minutes`` (``stub_report_read_minutes`` for an unknown
-    modality), whole minutes, derived from the order by SHA-256 so no RNG
-    stream is consumed. ``None`` when the study has no start time.
+    modality), whole minutes, drawn from ``rng`` (the order's generator of the
+    imaging enricher). ``None`` when the study has no start time.
     """
     if started is None:
         return None
     mod = load_modalities().get(modality)
     lo, hi = mod["report_read_minutes"] if mod else stub_report_read_minutes()
-    q = determinism.sha_quantile(f"imaging-report-read|{patient_id}|{order_id}")
+    q = float(rng.random())
     return started + timedelta(minutes=round(lo + q * (hi - lo)))
 
 
@@ -1203,9 +1203,7 @@ def imaging_enricher(ctx: Any) -> None:
                     description=_stub_display,
                 )
                 if stub_study.report is not None:
-                    stub_study.report.issued_datetime = report_issued_datetime(
-                        _stub_started, "", stub_study.patient_id, order_id
-                    )
+                    stub_study.report.issued_datetime = report_issued_datetime(_stub_started, "", rng)
                 studies.append(stub_study)
                 listed_at[id(stub_study)] = idx
                 continue
@@ -1316,9 +1314,7 @@ def imaging_enricher(ctx: Any) -> None:
                 report=report,
                 description=_non_stub_display,
             )
-            report.issued_datetime = report_issued_datetime(
-                study.started_datetime, modality, study.patient_id, order_id
-            )
+            report.issued_datetime = report_issued_datetime(study.started_datetime, modality, rng)
             studies.append(study)
             listed_at[id(study)] = idx
 

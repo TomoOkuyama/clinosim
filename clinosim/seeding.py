@@ -103,15 +103,6 @@ def chemotherapy_regimen_seed(patient_id: str, cancer_code: str) -> int:
     return int.from_bytes(digest, "big") % (2**32)
 
 
-def epds_screening_seed(encounter_id: str) -> int:
-    """Per-postpartum-visit sub-seed in ``[0, 2**32)`` for the Edinburgh
-    Postnatal Depression Scale score (Issue #3751), so recording the screen
-    moves no other stream."""
-    salt = "clinosim:epds-screening:v1"
-    digest = hashlib.sha256(f"{salt}|{encounter_id}".encode()).digest()[:6]
-    return int.from_bytes(digest, "big") % (2**32)
-
-
 def baseline_vitals_seed(master_seed: int, person_id: str) -> int:
     """Per-person sub-seed in ``[0, 2**32)`` of the baseline vital signs and the
     vital lifts of the person's chronic conditions (Issue #4561). The stream
@@ -164,6 +155,8 @@ ENRICHER_SEED_OFFSETS = {
     "medication_monitoring": 0x4D4D,  # "MM" (#757 chronic-med → monitoring lab pairs)
     "prophylaxis": 0x5052,  # "PR" (#1071 B6) — reserved; the rule engine draws no RNG
     "resuscitation": 0x5253,  # "RS" (duration of the resuscitation attempt of a full-code death)
+    "newborn": 0x4E42,  # "NB" (the newborn workup of a birth record: vitals, Apgar, screens, bilirubin)
+    "metabolic": 0x4D45,  # "ME" (the BMI-derived E66 coding, NAFLD and OSA of a person)
 }
 
 assert len(set(ENRICHER_SEED_OFFSETS.values())) == len(ENRICHER_SEED_OFFSETS), (
@@ -275,18 +268,6 @@ def morse_fall_history_unit(patient_id: str, encounter_id: str) -> float:
 
 def _digest_int(text: str, n_bytes: int) -> int:
     return int.from_bytes(hashlib.sha256(text.encode()).digest()[:n_bytes], "big")
-
-
-def newborn_seed(key: str) -> int:
-    """Per-mother (or per-key) seed for newborn attributes, bed and delivery
-    mode draws, in ``[0, 2**32)``."""
-    return _digest_int(f"clinosim:newborn:v1|{key}", 6) % (2**32)
-
-
-def newborn_conditions_seed(mother_id: str) -> int:
-    """Per-mother seed of the newborn condition roll (jaundice, preterm,
-    dermatitis, RDS), in ``[0, 2**32)``; separate from :func:`newborn_seed`."""
-    return _digest_int(f"clinosim:newborn-conditions:v1|{mother_id}", 6) % (2**32)
 
 
 def emergency_contact_seed(person_id: str, date_of_birth: str) -> int:

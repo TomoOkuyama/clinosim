@@ -63,13 +63,18 @@ def test_delivery_without_an_applicable_complication_is_unchanged(pid: str) -> N
     assert plain.vital_signs == dropped.vital_signs
 
 
-def test_other_vitals_of_a_complicated_delivery_keep_the_shared_stream() -> None:
-    """Only the sets inside the effect window are overridden, and only their BP."""
+def test_a_complicated_delivery_keeps_the_schedule_of_vital_sign_sets() -> None:
+    """The complication overrides blood pressure only; the sets themselves (their number and times) are unchanged.
+
+    The override draws from the delivery's generator, so later values of the
+    stay may differ from a delivery without the complication."""
     plain = _deliver(_VAGINAL, [])
     pre = _deliver(_VAGINAL, ["O14.9"])
     assert len(plain.vital_signs) == len(pre.vital_signs)
-    for a, b in zip(plain.vital_signs, pre.vital_signs, strict=True):
-        assert (a.timestamp, a.heart_rate, a.temperature_celsius) == (b.timestamp, b.heart_rate, b.temperature_celsius)
+    assert [v.timestamp for v in plain.vital_signs] == [v.timestamp for v in pre.vital_signs]
+    # A delivery without a complication draws nothing for it: the same generator gives the same vitals.
+    again = _deliver(_VAGINAL, [])
+    assert plain.vital_signs == again.vital_signs
 
 
 def test_effect_rows_resolve_in_both_countries() -> None:

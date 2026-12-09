@@ -8,6 +8,7 @@ from datetime import datetime, timedelta
 
 import pytest
 
+from clinosim import determinism
 from clinosim.modules.newborn import (
     build_newborn_shift_vitals,
     enrich_newborn,
@@ -88,7 +89,7 @@ def test_newborn_shift_vitals_span_the_birth_admission_los() -> None:
     the 10:00 discharge → skipped).
     """
     rec = _newborn_record(los_days=5)
-    vitals = build_newborn_shift_vitals(rec)
+    vitals = build_newborn_shift_vitals(rec, determinism.default_rng(0))
     admit = rec.encounters[0].admission_datetime
     dischg = rec.encounters[0].discharge_datetime
     assert vitals, "expected shift-cadence vital sets for a 5-day newborn admission"
@@ -107,30 +108,31 @@ def test_newborn_shift_vitals_span_the_birth_admission_los() -> None:
 @pytest.mark.parametrize("los_days", [2, 5])
 def test_newborn_stay_vitals_are_not_all_identical(los_days: int) -> None:
     """Issue #2989: serial measurements vary (every one used to be the baseline)."""
-    vitals = build_newborn_shift_vitals(_newborn_record(los_days=los_days))
+    vitals = build_newborn_shift_vitals(_newborn_record(los_days=los_days), determinism.default_rng(0))
     for field in ("heart_rate", "respiratory_rate", "temperature_celsius"):
         assert len({getattr(v, field) for v in vitals}) > 1, field
     assert abs(sum(v.heart_rate for v in vitals) / len(vitals) - 130) < 12  # centred on the baseline
 
 
 def test_newborn_vitals_of_two_birth_stays_of_one_baby_id_differ() -> None:
-    """A mother's two deliveries give two records sharing the -BABY id."""
-    a = build_newborn_shift_vitals(_newborn_record(los_days=5))
-    other = _newborn_record(los_days=5)
-    other.encounters[0].encounter_id = "ENC-BABY-2"
-    b = build_newborn_shift_vitals(other)
-    assert [v.heart_rate for v in a] != [v.heart_rate for v in b]
+    """A mother's two deliveries give two records sharing the -BABY id; the
+    enricher draws each from a generator keyed on its own birth encounter."""
+    first = _newborn_record(los_days=5)
+    second = _newborn_record(los_days=5)
+    second.encounters[0].encounter_id = "ENC-BABY-2"
+    enrich_newborn(_Ctx([first, second]))
+    assert [v.heart_rate for v in first.vital_signs] != [v.heart_rate for v in second.vital_signs]
 
 
-def test_newborn_shift_vitals_deterministic_across_reruns() -> None:
-    a = build_newborn_shift_vitals(_newborn_record(los_days=5))
-    b = build_newborn_shift_vitals(_newborn_record(los_days=5))
+def test_newborn_shift_vitals_same_rng_same_vitals() -> None:
+    a = build_newborn_shift_vitals(_newborn_record(los_days=5), determinism.default_rng(3))
+    b = build_newborn_shift_vitals(_newborn_record(los_days=5), determinism.default_rng(3))
     assert [v.timestamp for v in a] == [v.timestamp for v in b]
     assert all(av.heart_rate == bv.heart_rate for av, bv in zip(a, b))
 
 
 def test_newborn_shift_vitals_noop_on_adult_record() -> None:
-    assert build_newborn_shift_vitals(_adult_record()) == []
+    assert build_newborn_shift_vitals(_adult_record(), determinism.default_rng(0)) == []
 
 
 def test_enricher_appends_vitals_to_newborn_only() -> None:

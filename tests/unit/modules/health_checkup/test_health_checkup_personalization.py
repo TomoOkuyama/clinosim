@@ -24,14 +24,8 @@ def _make_ctx_with_records(records: list, master_seed: int = 42) -> object:
 
 
 def _find_selected_pid(start: int = 0) -> str:
-    """`_patient_selected` に入る patient_id を検索。"""
-    from clinosim.modules.health_checkup.engine import _patient_selected
-
-    for i in range(start, start + 200):
-        pid = f"POP-{i:06d}"
-        if _patient_selected(pid):
-            return pid
-    raise AssertionError("no selected patient in range")
+    """The checkup subset is every adult in these tests (``select_all``), so any id will do."""
+    return f"POP-{start:06d}"
 
 
 def _make_record(patient_id: str, **overrides):
@@ -57,7 +51,7 @@ def _run_and_extract_labs(records: list) -> dict[str, float]:
 
 
 @pytest.mark.unit
-def test_bmi_reflects_patient_profile():
+def test_bmi_reflects_patient_profile(select_all):
     """身長・体重が大きい BMI の患者 → lab BMI 大。健診 BMI は健診
     encounter で計測した身長・体重から算出する (Issue #3167)。"""
     pid = _find_selected_pid()
@@ -70,7 +64,7 @@ def test_bmi_reflects_patient_profile():
 
 
 @pytest.mark.unit
-def test_bp_reflects_baseline_vitals():
+def test_bp_reflects_baseline_vitals(select_all):
     """baseline_vitals.systolic_bp/diastolic_bp が SBP/DBP に反映される。"""
     from clinosim.types.patient import BaselineVitals
 
@@ -87,7 +81,7 @@ def test_bp_reflects_baseline_vitals():
 
 
 @pytest.mark.unit
-def test_hba1c_elevated_for_dm_patient():
+def test_hba1c_elevated_for_dm_patient(select_all):
     """E11(2 型糖尿病)保有時、HbA1c が非 DM 患者より明確に高い。"""
     from clinosim.types.patient import ChronicCondition
 
@@ -107,7 +101,7 @@ def test_hba1c_elevated_for_dm_patient():
 
 
 @pytest.mark.unit
-def test_ldl_elevated_for_dyslipidemia_patient():
+def test_ldl_elevated_for_dyslipidemia_patient(select_all):
     """E78(脂質異常症)保有時、LDL が健常者より約 40 mg/dL 高い。"""
     from clinosim.types.patient import ChronicCondition
 
@@ -125,7 +119,7 @@ def test_ldl_elevated_for_dyslipidemia_patient():
 
 
 @pytest.mark.unit
-def test_ldl_lowered_by_statin_medication():
+def test_ldl_lowered_by_statin_medication(select_all):
     """スタチン系服薬中は LDL が強度に応じて薬理的に低下 (Issue #2928)。"""
     from clinosim.types.patient import ChronicCondition
 
@@ -146,7 +140,7 @@ def test_ldl_lowered_by_statin_medication():
 
 
 @pytest.mark.unit
-def test_deterministic_across_runs():
+def test_deterministic_across_runs(select_all):
     """同 seed + 同 patient → lab 値が byte-identical(AD-16)。"""
     pid = _find_selected_pid()
     labs1 = _run_and_extract_labs([_make_record(pid)])
@@ -155,20 +149,9 @@ def test_deterministic_across_runs():
 
 
 @pytest.mark.unit
-def test_lab_values_vary_across_patients():
+def test_lab_values_vary_across_patients(select_all):
     """複数患者で lab 値が全員同一にならない(sub-seed が patient_id 依存)。"""
-    from clinosim.modules.health_checkup.engine import _patient_selected
-
-    records = []
-    seen = 0
-    for i in range(200):
-        pid = f"POP-{i:06d}"
-        if _patient_selected(pid):
-            records.append(_make_record(pid))
-            seen += 1
-            if seen >= 5:
-                break
-    assert seen == 5
+    records = [_make_record(f"POP-{i:06d}") for i in range(5)]
     from clinosim.modules.health_checkup.engine import enrich_health_checkup
 
     ctx = _make_ctx_with_records(records)
@@ -181,7 +164,7 @@ def test_lab_values_vary_across_patients():
 
 
 @pytest.mark.unit
-def test_interpretation_and_reference_range_populated():
+def test_interpretation_and_reference_range_populated(select_all):
     """OrderResult.interpretation と reference_range が非空になる。"""
     pid = _find_selected_pid()
     labs = _run_and_extract_labs([_make_record(pid)])

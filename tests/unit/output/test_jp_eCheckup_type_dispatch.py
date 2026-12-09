@@ -114,25 +114,15 @@ def test_pick_checkup_type_by_age(age, expected):
 
 
 @pytest.mark.unit
-def test_enricher_sets_checkup_type_on_document():
+def test_enricher_sets_checkup_type_on_document(select_all):
     """enricher が生成する ClinicalDocument に checkup_type が反映されること。"""
-    from clinosim.modules.health_checkup.engine import (
-        _patient_selected,
-        enrich_health_checkup,
-    )
+    from clinosim.modules.health_checkup.engine import enrich_health_checkup
     from clinosim.types.config import SimulatorConfig
     from clinosim.types.enricher import EnricherContext
     from clinosim.types.output import CIFPatientRecord
     from clinosim.types.patient import PatientProfile
 
-    # サブセットに入る patient_id を探す
-    selected_id = None
-    for i in range(100):
-        pid = f"POP-{i:06d}"
-        if _patient_selected(pid):
-            selected_id = pid
-            break
-    assert selected_id is not None
+    selected_id = "POP-000001"
 
     # 65 歳(特定健診対象)で test
     record = CIFPatientRecord(

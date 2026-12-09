@@ -18,13 +18,13 @@ from __future__ import annotations
 from datetime import date
 from typing import Any
 
-from clinosim import determinism
+import numpy as np
+
 from clinosim.modules.allergy.engine import load_allergen_config, make_no_known_allergy
 from clinosim.modules.population.mortality import draw_community_death, sim_window
-from clinosim.seeding import text_seed
 
 
-def _init_newborn_care_seeking_threshold(person: Any, config: Any) -> None:
+def _init_newborn_care_seeking_threshold(person: Any, config: Any, rng: np.random.Generator) -> None:
     """Sample a care-seeking severity threshold for the newborn from the
     locale's pediatric age-conditional band (same age-0 lookup the
     initial cohort generator in ``clinosim.modules.population.engine``
@@ -34,10 +34,8 @@ def _init_newborn_care_seeking_threshold(person: Any, config: Any) -> None:
     block or the module-level default. Clamped to the locale's
     operational band ``[CARE_SEEKING_CLAMP_MIN, CARE_SEEKING_CLAMP_MAX]``.
 
-    Deterministic: the per-newborn RNG is seeded off a stable hash of
-    the newborn's person_id, so the sample is reproducible and does
-    not consume the master simulation stream (byte-identity for the
-    initial cohort stream is preserved).
+    The sample is drawn from ``rng``, the generator of the delivery that
+    registers the newborn.
     """
     from clinosim.locale.loader import load_demographics
     from clinosim.modules.population.engine import (
@@ -56,25 +54,19 @@ def _init_newborn_care_seeking_threshold(person: Any, config: Any) -> None:
     mean = _care_seeking_threshold_mean(demo or {}, 0)
     sd = float(cs.get("threshold_sd", CARE_SEEKING_THRESHOLD_SD_DEFAULT))
 
-    pid = getattr(person, "person_id", "")
-    seed = text_seed(f"{pid}|care_seeking_threshold|v1")
-    rng = determinism.default_rng(seed)
     threshold = float(rng.normal(mean, sd))
     threshold = max(CARE_SEEKING_CLAMP_MIN, min(CARE_SEEKING_CLAMP_MAX, threshold))
     person.care_seeking_threshold = threshold
 
 
-def _draw_birth_year_death(person: Any, country: str, window: Any) -> None:
+def _draw_birth_year_death(person: Any, country: str, window: Any, rng: np.random.Generator) -> None:
     """Issue #2167: community-death draw for the rest of the birth year.
 
     ``advance_population`` draws each later year at its 1 January; a newborn
     registered mid-year missed that call, so the birth year is drawn here
-    over [birth, min(31 December, window end)]. Same per-(person, year)
-    sub-seed as the annual pass; the relative SMR is 1.0 (no cohort
-    normalizer for a single newborn).
+    over [birth, min(31 December, window end)], from ``rng``; the relative SMR
+    is 1.0 (no cohort normalizer for a single newborn).
     """
-    from clinosim.modules.population.aging import aging_sub_seed
-
     if window is None:
         return
     year = person.date_of_birth.year
@@ -83,12 +75,12 @@ def _draw_birth_year_death(person: Any, country: str, window: Any) -> None:
         person,
         year,
         country,
-        determinism.default_rng(aging_sub_seed(person.person_id, year, "mortality")),
+        rng,
         exposure=(person.date_of_birth, hi),
     )
 
 
-def initialize_newborn_biology(person: Any, config: Any, registry: Any = None) -> None:
+def initialize_newborn_biology(person: Any, config: Any, registry: Any = None, *, rng: np.random.Generator) -> None:
     """Attach the per-person state a newborn needs to be indistinguishable
     from an initial-cohort citizen at age 0.
 
@@ -113,8 +105,8 @@ def initialize_newborn_biology(person: Any, config: Any, registry: Any = None) -
       lookup the initial cohort generator uses for pediatric
       citizens), rather than falling through to the ``PersonRecord``
       dataclass default of 0.3 which was the adult-generator mean.
-      Deterministic SHA-seeded per-person RNG so the sample is
-      reproducible and does not consume the master stream.
+      Drawn, like the birth-year death, from ``rng`` (the generator of the
+      delivery that registers the newborn).
 
     No-op branches (chosen so test fixtures that build a
     ``PatientProfile`` without a full config keep working):
@@ -139,9 +131,9 @@ def initialize_newborn_biology(person: Any, config: Any, registry: Any = None) -
         person.allergies = [make_no_known_allergy(nka_cfg)]
 
     country = getattr(config, "country", "US") or "US"
-    _draw_birth_year_death(person, country, sim_window(config))
+    _draw_birth_year_death(person, country, sim_window(config), rng)
 
-    _init_newborn_care_seeking_threshold(person, config)
+    _init_newborn_care_seeking_threshold(person, config, rng)
     _init_newborn_identity(person, config, registry)
 
 

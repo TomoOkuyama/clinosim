@@ -51,12 +51,10 @@ import numpy as np
 from clinosim.fired_counters import count
 from clinosim.modules.allergy.engine import load_allergen_config
 from clinosim.modules.population.mortality import age_in_year, band_of, draw_community_death, smr_normalizers
-from clinosim.seeding import text_seed
 from clinosim.types.population import PersonRecord
 
 __all__ = [
     "advance_population",
-    "aging_sub_seed",
 ]
 
 
@@ -70,20 +68,6 @@ __all__ = [
 # dispatch now owns per-year Bernoulli onset via
 # `locale/shared/longitudinal/event/<code>_onset.yaml`. See
 # docs/superpowers/plans/2026-10-21-phase-4b2b-annual-chronic-onset-migration.md.
-
-
-_AGING_SEED_SALT = "clinosim:aging:v1"
-
-
-def aging_sub_seed(person_id: str, year: int, pass_name: str) -> int:
-    """Deterministic 32-bit seed for one person x year x pass.
-
-    Only the birth-year community-death draw of a newborn registered mid-run
-    (:mod:`clinosim.modules.population.person_init`) still uses it: that path
-    has no generator in scope. ``advance_population`` draws from the person's
-    child generator instead.
-    """
-    return text_seed(f"{_AGING_SEED_SALT}|{person_id}|{year}|{pass_name}")
 
 
 # ---------------------------------------------------------------------------

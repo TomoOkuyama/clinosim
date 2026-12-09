@@ -5,8 +5,7 @@
 Opt-in POST_RECORDS enricher that adds Japanese employer-provided
 annual health-checkup encounters (**事業者健診**, mandated by the
 Industrial Safety and Health Act 労働安全衛生法) to a JP cohort.
-Selects a deterministic 30 % subset of adult patients (age ≥ 40) via
-SHA-256 hash on `patient_id`, emits one `CHECKUP` encounter per selected
+Selects a 30 % subset of adult patients (age ≥ 40) with the patient's own enricher generator, emits one `CHECKUP` encounter per selected
 patient (dated 90 days before the simulation snapshot), five statutory
 measurements
 (BMI, systolic BP, diastolic BP, HbA1c, LDL cholesterol), and a
@@ -23,8 +22,8 @@ Off keeps the simulator's default acute-hospital shape unchanged.
 
 ## Scope
 
-- **In scope**: patient subset selection (age gate + deterministic
-  hash + alive-on-checkup-date gate), snapshot-anchored checkup-date pick (exactly 90 days
+- **In scope**: patient subset selection (age gate + the patient's
+  generator + alive-on-checkup-date gate), snapshot-anchored checkup-date pick (exactly 90 days
   before the snapshot, falling back to 2026-12-31 when no snapshot is
   set; one checkup per patient regardless of simulation length), age-tier checkup-type dispatch
   (40-64 → 事業者健診, 65-74 → 特定健診, 75+ → 広域連合健診 —
@@ -70,11 +69,13 @@ thresholds (`CHECKUP_TYPE_SPECIFIC_AGE_MIN = 65`,
 
 ## Determinism
 
-- **Patient selection uses SHA-256, not the RNG**. `_patient_selected`
-  hashes `patient_id`, converts the first 8 bytes to a fraction, and
-  admits patients below `HEALTH_CHECKUP_SUBSET_RATE`. No RNG is
-  consumed for selection — the same patient is always selected /
-  skipped across runs, even if unrelated modules change.
+- **One generator per patient**, `derive_sub_seed(master_seed,
+  ENRICHER_SEED_OFFSETS["health_checkup"], patient_id)`. `_patient_selected`
+  draws one uniform from it and admits the patient below
+  `HEALTH_CHECKUP_SUBSET_RATE`; the checkup measurements and the attending
+  physician (`checkup_attending`) follow from the same generator. The same
+  options give the same patients and values. A test that needs a patient
+  selected sets the rate to 1.0.
 - Sub-seed offset `0x4843` (`"HC"`) is registered in
   [`clinosim/seeding.py`](../../seeding.py) via
   `ENRICHER_SEED_OFFSETS["health_checkup"]` and is used for
@@ -117,7 +118,6 @@ thresholds (`CHECKUP_TYPE_SPECIFIC_AGE_MIN = 65`,
   answers it too;
   `clinosim.codes.valuesets` — `concept_group`.
 - `clinosim.locale` — `i18n.t`, `loader.load_reference_ranges`.
-- `hashlib.sha256` — patient selection.
 - `numpy` — `np.random.Generator` for measurement noise.
 - `clinosim.modules.patient` — `medications_on` (lazy, in-function import).
 - `clinosim.modules.population` — `encounter_anthropometrics` (lazy, in-function import).

@@ -1,11 +1,9 @@
 """Parent → child biological inheritance (Issue #1581 Phase C.1).
 
-Hosts the per-person deterministic sampling that lets a newborn inherit
-family-level biological attributes from the mother (and, where
-available, the father). All functions are RNG-neutral — draws come
-from stable SHA256 hashes of the newborn's own person id, so the master
-simulation stream is unaffected and byte-identity across runs with the
-same seed is preserved.
+Hosts the sampling that lets a newborn inherit family-level biological
+attributes from the mother (and, where available, the father). The draws
+come from the generator the caller passes: the delivery's generator, so the
+same options give the same newborn.
 
 Current scope (Phase C.1 — ABO + Rh):
 
@@ -33,8 +31,12 @@ Deliberately not here:
 
 from __future__ import annotations
 
-from clinosim.determinism import sha_quantile
+from typing import TYPE_CHECKING
+
 from clinosim.locale.loader import load_population_genetics
+
+if TYPE_CHECKING:
+    import numpy as np
 
 # Mother phenotype → genotype (allele-pair) distribution. Uses the
 # simplifying assumption of Hardy-Weinberg equilibrium with the
@@ -104,7 +106,7 @@ def _phenotype_from_alleles(a1: str, a2: str) -> str:
 
 
 def derive_newborn_blood_type(
-    newborn_patient_id: str,
+    rng: np.random.Generator,
     mother_blood_type: str,
     country: str,
     father_blood_type: str | None = None,
@@ -120,17 +122,10 @@ def derive_newborn_blood_type(
     distribution. Each parent donates one of their two alleles with
     50/50 weight (biologically-correct Punnett).
 
-    Deterministic SHA-based sampling — no RNG consumption, so the
-    master simulation stream is unaffected and byte-identity across
-    runs with the same seed is preserved. A given newborn_patient_id
-    always produces the same phenotype for the same (mother, father,
-    locale) tuple.
+    Four uniforms are drawn from ``rng`` per call (mother's genotype and
+    donated allele, then the father's), whether or not a father is given.
     """
-    salt = f"{newborn_patient_id}|abo"
-    q_mother_genotype = sha_quantile(salt, byte_offset=0, byte_count=4)
-    q_mother_allele = sha_quantile(salt, byte_offset=4, byte_count=4)
-    q_father_source = sha_quantile(salt, byte_offset=8, byte_count=4)
-    q_father_allele = sha_quantile(salt, byte_offset=12, byte_count=4)
+    q_mother_genotype, q_mother_allele, q_father_source, q_father_allele = (float(q) for q in rng.random(4))
 
     mother_genotype = _sample_mother_genotype(mother_blood_type, q_mother_genotype)
     mother_allele = mother_genotype[0] if q_mother_allele < 0.5 else mother_genotype[1]
@@ -169,7 +164,7 @@ def _parent_rh_allele(
 
 
 def derive_newborn_rh_factor(
-    newborn_patient_id: str,
+    rng: np.random.Generator,
     mother_rh_factor: str,
     country: str,
     father_rh_factor: str | None = None,
@@ -180,8 +175,8 @@ def derive_newborn_rh_factor(
     otherwise falls through to the locale d-allele frequency for an
     unidentified father.
 
-    Deterministic SHA-based sampling (same determinism contract as
-    :func:`derive_newborn_blood_type`).
+    Four uniforms are drawn from ``rng`` per call, as in
+    :func:`derive_newborn_blood_type`.
     """
     rh_pos = load_population_genetics(country).rh_positive_fraction
     # Hardy-Weinberg allele frequency for the recessive d allele.
@@ -189,11 +184,7 @@ def derive_newborn_rh_factor(
     q_d = max(0.0, min(1.0, (1.0 - rh_pos) ** 0.5))
     p_d = max(1e-9, 1.0 - q_d)
 
-    salt = f"{newborn_patient_id}|rhd"
-    q_mother_genotype = sha_quantile(salt, byte_offset=0, byte_count=4)
-    q_mother_allele = sha_quantile(salt, byte_offset=4, byte_count=4)
-    q_father_source = sha_quantile(salt, byte_offset=8, byte_count=4)
-    q_father_allele = sha_quantile(salt, byte_offset=12, byte_count=4)
+    q_mother_genotype, q_mother_allele, q_father_source, q_father_allele = (float(q) for q in rng.random(4))
 
     mother_allele = _parent_rh_allele(mother_rh_factor, q_mother_genotype, q_mother_allele, p_d, q_d)
     if father_rh_factor:

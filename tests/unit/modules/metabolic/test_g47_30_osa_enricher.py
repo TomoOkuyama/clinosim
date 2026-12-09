@@ -11,7 +11,11 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from datetime import date
+from types import SimpleNamespace
 
+import pytest
+
+from clinosim import determinism
 from clinosim.modules.metabolic.engine import (
     _bmi_tier,
     _derive_osa_assignment,
@@ -106,31 +110,32 @@ def test_prob_unknown_sex_falls_back_to_female() -> None:
 
 
 def test_draw_zero_probability_always_false() -> None:
-    assert _draw_osa("PT-ANY", 0.0) is False
+    assert _draw_osa(determinism.default_rng(1), 0.0) is False
 
 
 def test_draw_full_probability_always_true() -> None:
-    assert _draw_osa("PT-ANY", 1.0) is True
+    assert _draw_osa(determinism.default_rng(1), 1.0) is True
 
 
 def test_draw_is_deterministic_per_person() -> None:
-    r1 = _draw_osa("PT-DET", 0.5)
-    r2 = _draw_osa("PT-DET", 0.5)
+    r1 = _draw_osa(determinism.default_rng(3), 0.5)
+    r2 = _draw_osa(determinism.default_rng(3), 0.5)
     assert r1 == r2
 
 
-def test_draw_osa_vs_nafld_salts_differ() -> None:
-    """The OSA SHA salt differs from the NAFLD salt so a given
-    person's OSA / NAFLD assignments are statistically
-    independent (not perfectly correlated)."""
-    from clinosim.modules.metabolic.engine import _draw_nafld
+def test_draw_osa_vs_nafld_axes_are_independent(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The OSA and NAFLD axes of one person use distinct generators, so a
+    given person's OSA / NAFLD assignments are statistically independent
+    (not perfectly correlated)."""
+    from clinosim.modules.metabolic.engine import _draw_nafld, _person_rng
 
+    ctx = SimpleNamespace(master_seed=42)
     agree = 0
     for i in range(200):
         pid = f"PT-{i}"
-        if _draw_osa(pid, 0.5) == _draw_nafld(pid, 0.5):
+        if _draw_osa(_person_rng(ctx, pid, "osa"), 0.5) == _draw_nafld(_person_rng(ctx, pid, "nafld"), 0.5):
             agree += 1
-    # If the two draws were identical (same salt), agree would
+    # If the two draws were identical (same generator), agree would
     # be 200. Independent draws should land near 100 ±~25.
     assert 60 <= agree <= 140, f"got {agree} / 200 (expected ~100 ±40)"
 
@@ -142,13 +147,15 @@ def test_draw_osa_vs_nafld_salts_differ() -> None:
 
 def test_derive_reference_bmi_mostly_absent() -> None:
     """BMI < 25 male prevalence = 2 % — expect ~10 / 500 assigned."""
-    yes = sum(1 for i in range(500) if _derive_osa_assignment(f"PT-R-{i}", 22.0, "M") == "G47.30")
+    rng = determinism.default_rng(8)
+    yes = sum(1 for _ in range(500) if _derive_osa_assignment(rng, 22.0, "M") == "G47.30")
     assert 2 <= yes <= 25, f"got {yes} / 500 (expected ~10)"
 
 
 def test_derive_morbid_male_high_rate() -> None:
     """Morbid obese male prevalence = 31.5 %."""
-    yes = sum(1 for i in range(200) if _derive_osa_assignment(f"PT-M-{i}", 42.0, "M") == "G47.30")
+    rng = determinism.default_rng(9)
+    yes = sum(1 for _ in range(200) if _derive_osa_assignment(rng, 42.0, "M") == "G47.30")
     assert 45 <= yes <= 85, f"got {yes} / 200 (expected ~63)"
 
 
@@ -192,10 +199,10 @@ def test_enricher_sex_gradient_visible() -> None:
     assert 1.5 <= ratio <= 2.5, f"ratio {ratio:.2f} (expected ~2.0, male={male_hits}, female={female_hits})"
 
 
-def test_enricher_rng_neutral_fixed_person_id() -> None:
-    """SHA draw depends on person_id, not master seed."""
+def test_enricher_same_master_seed_same_person_same_result() -> None:
+    """The draw depends on the master seed and the person id."""
     p1 = _person("PT-SAME", bmi=42.0, sex="M")
     p2 = _person("PT-SAME", bmi=42.0, sex="M")
     g47_30_osa_enricher(_Ctx(population=_Pop({p1.person_id: p1}), master_seed=1))
-    g47_30_osa_enricher(_Ctx(population=_Pop({p2.person_id: p2}), master_seed=999))
+    g47_30_osa_enricher(_Ctx(population=_Pop({p2.person_id: p2}), master_seed=1))
     assert ("G47.30" in p1.chronic_conditions) == ("G47.30" in p2.chronic_conditions)

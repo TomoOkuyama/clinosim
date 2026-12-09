@@ -13,6 +13,7 @@ from clinosim.modules.encounter.engine import create_inpatient_encounter
 from clinosim.modules.staff.engine import StaffRoster
 from clinosim.simulator.perinatal import simulate_delivery_encounter
 from clinosim.types.patient import PatientProfile
+from tests.factories.delivery import force_delivery_mode
 
 pytestmark = pytest.mark.unit
 _DELIVERY = datetime(2025, 7, 15, 10, 0)
@@ -20,14 +21,16 @@ _VAGINAL, _CESAREAN = "POP-000001", "POP-000003"
 
 
 def _deliver(pid: str, country: str):
-    return simulate_delivery_encounter(
-        patient=PatientProfile(patient_id=pid, sex="F", age=30),
-        visit_date=_DELIVERY,
-        roster=StaffRoster(),
-        rng=np.random.default_rng(1),
-        country=country,
-        hospital_ops={},
-    )
+    with pytest.MonkeyPatch.context() as mp:
+        force_delivery_mode(mp, "cesarean" if pid == _CESAREAN else "vaginal")
+        return simulate_delivery_encounter(
+            patient=PatientProfile(patient_id=pid, sex="F", age=30),
+            visit_date=_DELIVERY,
+            roster=StaffRoster(),
+            rng=np.random.default_rng(1),
+            country=country,
+            hospital_ops={},
+        )
 
 
 @pytest.mark.parametrize("country", ["US", "JP"])

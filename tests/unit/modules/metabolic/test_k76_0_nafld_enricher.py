@@ -11,6 +11,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from datetime import date
 
+from clinosim import determinism
 from clinosim.modules.metabolic.engine import (
     _derive_nafld_assignment,
     _draw_nafld,
@@ -77,18 +78,18 @@ def test_prob_dm_uplift_capped_at_one() -> None:
 
 
 def test_draw_zero_probability_always_false() -> None:
-    assert _draw_nafld("PT-ANY", 0.0) is False
+    assert _draw_nafld(determinism.default_rng(1), 0.0) is False
 
 
 def test_draw_full_probability_always_true() -> None:
-    assert _draw_nafld("PT-ANY", 1.0) is True
+    assert _draw_nafld(determinism.default_rng(1), 1.0) is True
 
 
 def test_draw_is_deterministic_per_person() -> None:
     """Repeated draws for the same person id + probability return
     the same answer (SHA-based hash)."""
-    r1 = _draw_nafld("PT-DET", 0.5)
-    r2 = _draw_nafld("PT-DET", 0.5)
+    r1 = _draw_nafld(determinism.default_rng(3), 0.5)
+    r2 = _draw_nafld(determinism.default_rng(3), 0.5)
     assert r1 == r2
 
 
@@ -97,7 +98,8 @@ def test_draw_differs_across_persons() -> None:
     True — specifically, the SHA quantile distribution of distinct
     salted person ids should straddle the threshold rather than
     collapse to a single answer."""
-    hits = sum(1 for i in range(200) if _draw_nafld(f"PT-{i}", 0.5))
+    rng = determinism.default_rng(5)
+    hits = sum(1 for _ in range(200) if _draw_nafld(rng, 0.5))
     assert 60 <= hits <= 140, f"got {hits} / 200 (expected ~100 ±40)"
 
 
@@ -107,13 +109,14 @@ def test_draw_differs_across_persons() -> None:
 
 
 def test_derive_below_threshold_returns_none() -> None:
-    assert _derive_nafld_assignment("PT-LEAN", 24.0, ["E11.9"]) is None
+    assert _derive_nafld_assignment(determinism.default_rng(1), 24.0, ["E11.9"]) is None
 
 
 def test_derive_morbid_dm_assigns_code_high_rate() -> None:
     """Morbid obesity + DM = 0.85*1.15 ≈ 0.98 — within 50 persons
     ~2 % expected to NOT get K76.0."""
-    yes = sum(1 for i in range(50) if _derive_nafld_assignment(f"PT-M-{i}", 42.0, ["E11.9"]) == "K76.0")
+    rng = determinism.default_rng(6)
+    yes = sum(1 for _ in range(50) if _derive_nafld_assignment(rng, 42.0, ["E11.9"]) == "K76.0")
     assert yes >= 45, f"only {yes} / 50 assigned (expected >= 45)"
 
 

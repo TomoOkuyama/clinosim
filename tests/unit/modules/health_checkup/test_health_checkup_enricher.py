@@ -56,36 +56,28 @@ def test_health_checkup_skips_below_age_threshold():
 
 @pytest.mark.unit
 def test_health_checkup_subset_rate_approximately_30pct():
-    """N=1000 で hash-based サブセットに入る割合が 30% ±5% 以内。"""
+    """N=1000 で、生成器から引いてサブセットに入る割合が 30% ±5% 以内。"""
+    from clinosim import determinism
     from clinosim.modules.health_checkup.engine import _patient_selected
 
-    fires = sum(1 for i in range(1000) if _patient_selected(f"POP-{i:06d}"))
+    rng = determinism.default_rng(1)
+    fires = sum(1 for _ in range(1000) if _patient_selected(rng))
     rate = fires / 1000
     assert 0.25 <= rate <= 0.35, f"subset rate {rate} outside [0.25, 0.35]"
 
 
 @pytest.mark.unit
-def test_health_checkup_creates_new_record_for_selected_adult():
+def test_health_checkup_creates_new_record_for_selected_adult(select_all):
     """40 歳以上かつサブセット内の患者に対して新規 CIFPatientRecord が追加される。
 
     sub-PR-B(session 47):narrative pass は record.encounters[0] を見て
     spec applicability を判定するため、健診 encounter は既存 record への
     append ではなく新規 record として ctx.records に足す。
     """
-    from clinosim.modules.health_checkup.engine import (
-        _patient_selected,
-        enrich_health_checkup,
-    )
+    from clinosim.modules.health_checkup.engine import enrich_health_checkup
     from clinosim.types.encounter import EncounterType
 
-    # サブセットに入る patient_id を探す(決定的 hash)
-    selected_id = None
-    for i in range(100):
-        pid = f"POP-{i:06d}"
-        if _patient_selected(pid):
-            selected_id = pid
-            break
-    assert selected_id is not None, "no subset-matching patient id in 100 samples"
+    selected_id = "POP-000001"
     existing_record = build_record(selected_id, age=45)
     records = [existing_record]
     ctx = _make_ctx("JP", opt_in=True, records=records)
@@ -119,20 +111,11 @@ def test_health_checkup_creates_new_record_for_selected_adult():
 
 
 @pytest.mark.unit
-def test_health_checkup_deterministic_across_runs():
-    """同 patient_id で複数回 run しても結果が deterministic。"""
-    from clinosim.modules.health_checkup.engine import (
-        _patient_selected,
-        enrich_health_checkup,
-    )
+def test_health_checkup_deterministic_across_runs(select_all):
+    """同じオプション・同 patient_id で複数回 run しても結果が deterministic。"""
+    from clinosim.modules.health_checkup.engine import enrich_health_checkup
 
-    selected_id = None
-    for i in range(100):
-        pid = f"POP-{i:06d}"
-        if _patient_selected(pid):
-            selected_id = pid
-            break
-    assert selected_id is not None
+    selected_id = "POP-000001"
     records1 = [build_record(selected_id, age=45)]
     ctx1 = _make_ctx("JP", opt_in=True, records=records1)
     enrich_health_checkup(ctx1)
@@ -145,9 +128,7 @@ def test_health_checkup_deterministic_across_runs():
 
 
 def _selected_adult_id() -> str:
-    from clinosim.modules.health_checkup.engine import _patient_selected
-
-    return next(f"POP-{i:06d}" for i in range(100) if _patient_selected(f"POP-{i:06d}"))
+    return "POP-000001"
 
 
 def _checkup_date_for(ctx) -> object:
@@ -161,7 +142,7 @@ def _checkup_date_for(ctx) -> object:
     ("death_offset_days", "expect_checkup"),
     [(-400, False), (-1, False), (0, False), (1, True), (None, True)],
 )
-def test_health_checkup_none_on_or_after_profile_death(death_offset_days, expect_checkup):
+def test_health_checkup_none_on_or_after_profile_death(select_all, death_offset_days, expect_checkup):
     """Issue #2940: no checkup on or after the profile's death date (no registry)."""
     from datetime import timedelta
 
@@ -178,7 +159,7 @@ def test_health_checkup_none_on_or_after_profile_death(death_offset_days, expect
 
 @pytest.mark.unit
 @pytest.mark.parametrize(("death_offset_days", "expect_checkup"), [(-30, False), (0, False), (30, True)])
-def test_health_checkup_uses_population_registry_death(death_offset_days, expect_checkup):
+def test_health_checkup_uses_population_registry_death(select_all, death_offset_days, expect_checkup):
     """Issue #2940: with a population registry, the person's recorded death gates the checkup."""
     from datetime import date, timedelta
     from types import SimpleNamespace

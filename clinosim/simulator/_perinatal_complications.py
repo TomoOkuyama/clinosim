@@ -2,8 +2,8 @@
 vital-sign override, the laboratory results and the drug orders that
 ``perinatal.yaml complications.effects`` gives each kept complication code.
 
-Every value is drawn from a sub-seed keyed on the encounter and the code, never
-from a shared stream, so a delivery without a complication is unchanged.
+Every value is drawn from the delivery's own generator; a delivery without a
+kept complication draws nothing here and is unchanged.
 """
 
 from __future__ import annotations
@@ -11,10 +11,8 @@ from __future__ import annotations
 from datetime import datetime, timedelta
 from typing import Any
 
-from clinosim import determinism
 from clinosim.locale.i18n import t
 from clinosim.locale.loader import load_code_mapping
-from clinosim.seeding import text_seed
 from clinosim.types.encounter import Order, OrderResult, OrderStatus, OrderType
 
 # Minutes from the order to its result (a stat blood draw reported within the hour).
@@ -27,16 +25,14 @@ def effects_for(cfg: dict[str, Any], codes: list[str]) -> list[tuple[str, dict[s
     return [(code, table[code]) for code in codes if code in table]
 
 
-def bp_override(
-    effects: list[tuple[str, dict[str, Any]]], encounter_id: str, admission: datetime
-) -> dict[str, Any] | None:
+def bp_override(effects: list[tuple[str, dict[str, Any]]], rng: Any, admission: datetime) -> dict[str, Any] | None:
     """The blood-pressure override of the first complication that sets one:
-    ``{"until": datetime, "draw": callable(at) -> (systolic, diastolic)}``."""
-    for code, effect in effects:
+    ``{"until": datetime, "draw": callable(at) -> (systolic, diastolic)}``,
+    drawn from ``rng`` (the delivery's generator)."""
+    for _code, effect in effects:
         spec = effect.get("vitals")
         if not spec:
             continue
-        rng = determinism.default_rng(text_seed(f"delivery-complication-vitals|{encounter_id}|{code}"))
         sbp, dbp = spec["systolic_bp"], spec["diastolic_bp"]
 
         def draw(_at: datetime, rng: Any = rng, sbp: Any = sbp, dbp: Any = dbp) -> tuple[int, int]:
@@ -51,6 +47,7 @@ def bp_override(
 
 def lab_orders(
     effects: list[tuple[str, dict[str, Any]]],
+    rng: Any,
     *,
     patient: Any,
     encounter: Any,
@@ -63,7 +60,6 @@ def lab_orders(
     loinc = load_code_mapping("lab", "US")
     out: list[Order] = []
     for code, effect in effects:
-        rng = determinism.default_rng(text_seed(f"delivery-complication-labs|{encounter.encounter_id}|{code}"))
         key = code.replace(".", "_")
         for i, spec in enumerate(effect.get("labs") or [], start=1):
             low, high = float(spec["value"][0]), float(spec["value"][1])

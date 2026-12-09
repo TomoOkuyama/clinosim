@@ -8,6 +8,7 @@ from datetime import datetime, timedelta
 
 import pytest
 
+from clinosim import determinism
 from clinosim.modules.newborn import build_apgar_scores, enrich_newborn
 from clinosim.modules.newborn.fhir_emit import _bb_newborn_apgar
 from clinosim.types.clinical import ConditionEvent
@@ -64,7 +65,7 @@ class _Ctx:
 
 
 def test_apgar_returns_two_scores_at_1_and_5_min() -> None:
-    scores = build_apgar_scores(_newborn_record())
+    scores = build_apgar_scores(_newborn_record(), determinism.default_rng(0))
     assert len(scores) == 2
     assert scores[0]["minute"] == 1
     assert scores[1]["minute"] == 5
@@ -73,14 +74,14 @@ def test_apgar_returns_two_scores_at_1_and_5_min() -> None:
     assert 0 <= scores[1]["score"] <= 10
 
 
-def test_apgar_deterministic_same_pid() -> None:
-    a = build_apgar_scores(_newborn_record("POP-000042-BABY"))
-    b = build_apgar_scores(_newborn_record("POP-000042-BABY"))
+def test_apgar_same_rng_same_scores() -> None:
+    a = build_apgar_scores(_newborn_record("POP-000042-BABY"), determinism.default_rng(42))
+    b = build_apgar_scores(_newborn_record("POP-000042-BABY"), determinism.default_rng(42))
     assert [(x["minute"], x["score"]) for x in a] == [(x["minute"], x["score"]) for x in b]
 
 
 def test_apgar_no_op_on_adult() -> None:
-    assert build_apgar_scores(_adult_record()) == []
+    assert build_apgar_scores(_adult_record(), determinism.default_rng(0)) == []
 
 
 def test_apgar_5min_median_above_1min_across_a_cohort() -> None:
@@ -91,9 +92,10 @@ def test_apgar_5min_median_above_1min_across_a_cohort() -> None:
     m1_total = 0
     m5_total = 0
     n = 100
+    rng = determinism.default_rng(5)
     for i in range(n):
         pid = f"POP-{i:05d}-BABY"
-        scores = build_apgar_scores(_newborn_record(pid))
+        scores = build_apgar_scores(_newborn_record(pid), rng)
         m1_total += scores[0]["score"]
         m5_total += scores[1]["score"]
     m1_mean = m1_total / n

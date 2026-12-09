@@ -1,6 +1,6 @@
 # `clinosim.modules.metabolic` — BMI-derived and metabolic-cluster chronic conditions
 
-Deterministic chronic-condition enrichment for metabolic syndrome components. Axis 1 is **E66 obesity ICD derivation** from `PersonRecord.bmi` (gated by a per-person SHA coding-rate coin, Issue #1773); axis 2 is **E88.81 metabolic syndrome** from the 4-way AND over BMI + HTN + Dyslipidemia + DM; axis 3 is **K76.0 NAFLD** from a BMI + DM-weighted SHA Bernoulli (RNG-neutral per-person assignment; suppressed for F10 alcohol-use-disorder patients, Issue #1756); axis 4 is **G47.30 OSA** from a BMI + sex + age-weighted SHA Bernoulli calibrated to moderate-to-severe OSA (adults age ≥ 18 only, Issue #1779); axis 5 is **GLP-1 agonist pharmacotherapy** for the E66.9 / E66.01 cohort via new entries in `chronic_medications.yaml` (Semaglutide / Tirzepatide / Liraglutide, SC, exclusive-class). All five axes close out the META #1137 cluster 2 scope.
+Deterministic chronic-condition enrichment for metabolic syndrome components. Axis 1 is **E66 obesity ICD derivation** from `PersonRecord.bmi` (gated by a per-person coding-rate coin, Issue #1773); axis 2 is **E88.81 metabolic syndrome** from the 4-way AND over BMI + HTN + Dyslipidemia + DM; axis 3 is **K76.0 NAFLD** from a BMI + DM-weighted per-person Bernoulli (suppressed for F10 alcohol-use-disorder patients, Issue #1756); axis 4 is **G47.30 OSA** from a BMI + sex + age-weighted per-person Bernoulli calibrated to moderate-to-severe OSA (adults age ≥ 18 only, Issue #1779); axis 5 is **GLP-1 agonist pharmacotherapy** for the E66.9 / E66.01 cohort via new entries in `chronic_medications.yaml` (Semaglutide / Tirzepatide / Liraglutide, SC, exclusive-class). All five axes close out the META #1137 cluster 2 scope.
 
 ## Purpose
 
@@ -19,8 +19,8 @@ Fields written: appends ICD-10 codes to `PersonRecord.chronic_conditions`. Does 
 from clinosim.modules.metabolic import (
     e66_bmi_enricher,            # POST_POPULATION order=15; BMI → E66.*
     e88_81_syndrome_enricher,    # POST_POPULATION order=16; 4-way AND → E88.81
-    k76_0_nafld_enricher,        # POST_POPULATION order=17; BMI + DM SHA → K76.0
-    g47_30_osa_enricher,         # POST_POPULATION order=18; BMI × sex SHA → G47.30
+    k76_0_nafld_enricher,        # POST_POPULATION order=17; BMI + DM → K76.0
+    g47_30_osa_enricher,         # POST_POPULATION order=18; BMI × sex → G47.30
 )
 ```
 
@@ -62,17 +62,17 @@ Internal derivation primitives (`_derive_e66_code`, `_is_e66_icd_coded`, `_deriv
 
 ## Determinism
 
-- **Axis 1**: the E66 tier is a pure function of BMI (`_derive_e66_code`); whether a BMI-eligible person actually receives the code is a per-person SHA Bernoulli (`_is_e66_icd_coded`, salt `metabolic.e66.icd_coding.v1`, rate `_E66_ICD_CODING_RATE_OVERWEIGHT = 0.20` for E66.3 and `_E66_ICD_CODING_RATE_OBESITY = 0.65` for E66.9 / E66.01 — Issue #1773 real-EHR coding rate). RNG-neutral — no master-stream draw.
+- **Axis 1**: the E66 tier is a pure function of BMI (`_derive_e66_code`); whether a BMI-eligible person actually receives the code is a per-person Bernoulli (`_is_e66_icd_coded`, drawn from the person's generator for the axis, rate `_E66_ICD_CODING_RATE_OVERWEIGHT = 0.20` for E66.3 and `_E66_ICD_CODING_RATE_OBESITY = 0.65` for E66.9 / E66.01 — Issue #1773 real-EHR coding rate).
 - **Axis 2**: pure deterministic function of BMI + chronic-condition set. Zero RNG consumption. Byte-identity preserved for cohorts whose chronic-condition set never satisfies the E88.81 4-way AND.
-- **Axes 3-4**: SHA-256 per-person Bernoulli via `clinosim.determinism.sha_bernoulli`. Each enricher hashes `<module salt>|<person_id>` to a 64-bit quantile, compares against the BMI (+ DM / sex)-weighted probability. **RNG-neutral — the master simulation stream is never consumed**, so adding these enrichers preserves byte-identity for cohorts under their respective thresholds. Separate salts (`metabolic.nafld.v1` vs `metabolic.osa.v1`) make a given patient's NAFLD / OSA assignments statistically independent, not perfectly correlated.
+- **Axes 3-4**: per-person Bernoulli (`_draw_nafld`, `_draw_osa`): one uniform from the person's generator for the axis, compared against the BMI (+ DM / sex)-weighted probability. The generator of axes 1, 3 and 4 is `derive_sub_seed(ctx.master_seed, ENRICHER_SEED_OFFSETS["metabolic"], "<person_id>|<axis>")` (`_person_rng`), so the same options give the same codes, a person coded in a cached run is coded the same way again, and the axes of one person are independent (the axis is part of the key).
 - **Axis 5**: served by the chronic-medications activator pipeline, which uses the shared per-patient sub-RNG. That draw is seeded per patient by `clinosim.seeding.chronic_medication_seed(patient_id)` (called from `patient/activator.py::derive_home_medications`), not by an `ENRICHER_SEED_OFFSETS` entry; the metabolic module does not register its own sub-seed.
 
-No entry in `ENRICHER_SEED_OFFSETS` is required for axes 1-4 (SHA-based or RNG-free).
+`ENRICHER_SEED_OFFSETS["metabolic"]` (`0x4D45`, `"ME"`) is the module's one entry; axis 2 draws nothing.
 
 ## Dependencies
 
 - `clinosim.types.population.PersonRecord` — reads `.bmi`, `.sex`, `.person_id`; mutates `.chronic_conditions`.
-- `clinosim.determinism.sha_bernoulli` — SHA-256 per-person Bernoulli for the axis 1 coding coin and the axis 3 / 4 draws.
+- `clinosim.seeding` — `ENRICHER_SEED_OFFSETS`, `derive_sub_seed`; `clinosim.determinism.default_rng` — the person's generator for the axis 1 coding coin and the axis 3 / 4 draws.
 - `clinosim.codes.valuesets` — `has_icd_prefix` (ICD prefix matching on the chronic-condition list), `concept_group`, `iter_chronic_codes`.
 - `clinosim.modules.population` — WHO BMI tier constants (`BMI_OVERWEIGHT_THRESHOLD`, `BMI_OBESE_THRESHOLD`, `BMI_MORBID_OBESITY_THRESHOLD`, defined in `population/_population_thresholds.py`).
 - Downstream, axis 5 depends on `clinosim.modules.patient.activator` reading the yaml entries at patient activation.
