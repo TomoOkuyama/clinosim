@@ -3,46 +3,43 @@
   "encounter_id": "ENC-FORCED-0001-599771823802",
   "narrative": {
     "facts_used": [
-      "ctx.vitals.today",
-      "physical_exam_findings.dip_then_recovery.day_22",
-      "ctx.exam.unchanged_from_previous_day",
-      "ctx.day_index",
-      "ctx.clinical_course_archetype"
+      "ctx.diagnoses[0].admission_diagnosis_code",
+      "ctx.encounter.admission_datetime",
+      "ctx.los_days",
+      "ctx.medications",
+      "ctx.procedures",
+      "ctx.icu_transferred_day",
+      "ctx.working_diagnoses",
+      "ctx.encounter.discharge_datetime",
+      "ctx.complications_events",
+      "ctx.diagnoses[0].discharge_diagnosis_code",
+      "ctx.vitals",
+      "ctx.procedures",
+      "ctx.icu_transferred_day",
+      "ctx.medications",
+      "ctx.complications_events",
+      "ctx.patient.chronic_conditions",
+      "ctx.diagnoses[0].secondary_diagnosis_codes",
+      "ctx.complications_occurred",
+      "ctx.los_days",
+      "encounter.id::autopsy_sample"
     ],
-    "generated_at": "2024-07-07T15:27:00+09:00",
+    "generated_at": "2024-06-20T00:27:00+09:00",
     "generator": "llm-mock",
     "generator_metadata": {
-      "day_index": 22,
       "generator": "llm",
-      "lang": "ja",
-      "raw_text_rejoin": {
-        "order": [
-          [
-            "S（主観）",
-            "subjective"
-          ],
-          [
-            "O（客観）",
-            "objective"
-          ],
-          [
-            "A（評価）",
-            "assessment"
-          ],
-          [
-            "P（計画）",
-            "plan"
-          ]
-        ],
-        "separator": "\n"
-      }
+      "lang": "ja"
     },
     "sections": {
-      "assessment": "[Mock LLM response #24 — assessment]",
-      "objective": "BP 112/79 mmHg, HR 122 回/分, RR 20 回/分, SpO2 93% (RA), T 37.7°C (直近24時間: 最高体温 38.1°C、HR 最大 124 回/分、RR 最大 21 回/分、SpO2 最低 92%)。一般状態: 意識清明。呼吸器: 呼吸音清明、SpO2 低下。循環器、腹部、神経: 前日と著変なし",
-      "plan": "[Mock LLM response #24 — plan]",
-      "subjective": "[Mock LLM response #24 — subjective]"
+      "admission_state": "[Mock LLM response #9 — admission_state]",
+      "autopsy_status_and_findings": "[Mock LLM response #9 — autopsy_status_and_findings]",
+      "cause_of_death": "死因: 急性呼吸窮迫症候群（ARDS）（J80）。",
+      "circumstances_of_death": "[Mock LLM response #9 — circumstances_of_death]",
+      "complications_and_comorbidities": "[Mock LLM response #9 — complications_and_comorbidities]",
+      "family_communication": "[Mock LLM response #9 — family_communication]",
+      "terminal_course": "[Mock LLM response #9 — terminal_course]",
+      "treatment_course": "[Mock LLM response #9 — treatment_course]"
     },
-    "text": "S（主観） [Mock LLM response #24 — subjective]\nO（客観） BP 112/79 mmHg, HR 122 回/分, RR 20 回/分, SpO2 93% (RA), T 37.7°C (直近24時間: 最高体温 38.1°C、HR 最大 124 回/分、RR 最大 21 回/分、SpO2 最低 92%)。一般状態: 意識清明。呼吸器: 呼吸音清明、SpO2 低下。循環器、腹部、神経: 前日と著変なし\nA（評価） [Mock LLM response #24 — assessment]\nP（計画） [Mock LLM response #24 — plan]"
+    "text": ""
   }
 }

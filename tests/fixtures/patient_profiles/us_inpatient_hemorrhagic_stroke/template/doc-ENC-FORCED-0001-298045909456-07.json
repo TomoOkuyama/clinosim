@@ -40,11 +40,11 @@
       }
     },
     "sections": {
-      "assessment": "Problem: Nontraumatic intracerebral hemorrhage, unspecified (I61.9), hospital day 6. Post-operative day 5 (Craniotomy for intracranial hematoma evacuation). Vital signs improving compared with the previous day (oxygen therapy resolved). Vital signs improving compared with the previous day (fever, low SpO2 improved, not yet sustained). Abnormal vital signs persisting (tachycardia); no improvement yet. Notable labs (past 24 h): WBC 14940 /uL [H] (prior 13277), glucose 117 mg/dL [H] (prior 121).",
-      "objective": "BP 110/80 mmHg, HR 116 bpm, RR 20 /min, SpO2 96% (RA), T 37.4°C (past 24 h: Tmax 38.2°C, HR max 122 bpm)",
+      "assessment": "Problem: Nontraumatic intracerebral hemorrhage, unspecified (I61.9), hospital day 6. Vital signs improving compared with the previous day (oxygen therapy resolved). Abnormal vital signs persisting (tachycardia); no improvement yet. Abnormal vital signs persisting and worsening (low SpO2 100 → 93). Notable labs (past 24 h): WBC 13995 /uL [H] (prior 11996), glucose 131 mg/dL [H] (prior 125).",
+      "objective": "BP 107/75 mmHg, HR 118 bpm, RR 19 /min, SpO2 93% (RA), T 37.7°C (past 24 h: HR max 123 bpm)",
       "plan": "Continue current medications: Nicardipine. Diet: Soft diet.",
-      "subjective": "Hospital day 6. Fever up to 38.2°C in the past 24 h; now 37.4°C, below the fever threshold."
+      "subjective": "Hospital day 6. SpO2 93% (desaturation trend)."
     },
-    "text": "S: Hospital day 6. Fever up to 38.2°C in the past 24 h; now 37.4°C, below the fever threshold.\nO: BP 110/80 mmHg, HR 116 bpm, RR 20 /min, SpO2 96% (RA), T 37.4°C (past 24 h: Tmax 38.2°C, HR max 122 bpm)\nA: Problem: Nontraumatic intracerebral hemorrhage, unspecified (I61.9), hospital day 6. Post-operative day 5 (Craniotomy for intracranial hematoma evacuation). Vital signs improving compared with the previous day (oxygen therapy resolved). Vital signs improving compared with the previous day (fever, low SpO2 improved, not yet sustained). Abnormal vital signs persisting (tachycardia); no improvement yet. Notable labs (past 24 h): WBC 14940 /uL [H] (prior 13277), glucose 117 mg/dL [H] (prior 121).\nP: Continue current medications: Nicardipine. Diet: Soft diet."
+    "text": "S: Hospital day 6. SpO2 93% (desaturation trend).\nO: BP 107/75 mmHg, HR 118 bpm, RR 19 /min, SpO2 93% (RA), T 37.7°C (past 24 h: HR max 123 bpm)\nA: Problem: Nontraumatic intracerebral hemorrhage, unspecified (I61.9), hospital day 6. Vital signs improving compared with the previous day (oxygen therapy resolved). Abnormal vital signs persisting (tachycardia); no improvement yet. Abnormal vital signs persisting and worsening (low SpO2 100 → 93). Notable labs (past 24 h): WBC 13995 /uL [H] (prior 11996), glucose 131 mg/dL [H] (prior 125).\nP: Continue current medications: Nicardipine. Diet: Soft diet."
   }
 }

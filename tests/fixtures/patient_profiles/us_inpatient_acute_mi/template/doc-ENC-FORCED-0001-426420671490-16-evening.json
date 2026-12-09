@@ -8,7 +8,7 @@
       "ctx.vitals.shift",
       "ctx.icu_transferred_day",
       "ctx.vitals.shift.pain",
-      "ctx.vitals.shift.desaturation",
+      "ctx.vitals.shift.fever",
       "ctx.vitals.shift.consciousness",
       "ctx.medications.shift.not_given",
       "ctx.intake_output_records.previous_day",
@@ -28,6 +28,6 @@
       "shift": "evening"
     },
     "sections": {},
-    "text": "[Nursing Shift Note - evening shift] Day 2\nRecorded by: Stacy French\nPatient status: BP 83/66, HR 127, SpO2 99%, T 37.0°C.\nMeds administered: Heparin, Nitroglycerin.\nIn the ICU (transferred on hospital day 1).\nPain not self-reportable at the decreased level of consciousness; assessed by observation of expression and movement.\nSpO2 fell to 93% at 23:02; no oxygen given, observation continued.\nLevel of consciousness remains decreased (AVPU P).\nTicagrelor oral dose held: nil by mouth, level of consciousness reduced (oral dose held).\nPrevious day (6/15) fluid balance: intake 846 mL, output 893 mL (urine 139 mL), net -47 mL.\nIndwelling urinary catheter in place; securement, urine flow and character observation continued.\nCentral venous catheter in place; insertion site and securement observation continued.\nNPO, nothing by mouth.\nADL: fully dependent on help for mobility and toileting at the decreased level of consciousness.\nDay 1 after Percutaneous transluminal coronary angioplasty (PCI); single major coronary artery. Puncture-site observation (bleeding, hematoma) and distal pulses continued."
+    "text": "[Nursing Shift Note - evening shift] Day 2\nRecorded by: Stacy French\nPatient status: BP 83/66, HR 125, SpO2 95%, T 38.2°C.\nMeds administered: Heparin, Nitroglycerin.\nIn the ICU (transferred on hospital day 1).\nPain not self-reportable at the decreased level of consciousness; assessed by observation of expression and movement.\nFever 38.2°C; observation continued.\nLevel of consciousness remains decreased (AVPU U).\nTicagrelor oral dose held: nil by mouth, level of consciousness reduced (oral dose held).\nPrevious day (6/15) fluid balance: intake 1354 mL, output 935 mL (urine 181 mL), net +419 mL.\nIndwelling urinary catheter in place; securement, urine flow and character observation continued.\nCentral venous catheter in place; insertion site and securement observation continued.\nNPO, nothing by mouth.\nADL: fully dependent on help for mobility and toileting at the decreased level of consciousness.\nDay 1 after Percutaneous transluminal coronary angioplasty (PCI); single major coronary artery. Puncture-site observation (bleeding, hematoma) and distal pulses continued."
   }
 }

@@ -14,7 +14,6 @@ from dataclasses import dataclass
 from datetime import datetime
 from typing import Any, Protocol
 
-from clinosim.seeding import text_seed
 from clinosim.types.complication_discharge import ComplicationDischargeEffects, StayBleedHold
 from clinosim.types.drug_safety import SafetySkipEntry
 from clinosim.types.encounter import Order, OrderResult
@@ -75,7 +74,7 @@ class ComplicationActionContext(Protocol):
 
     @property
     def encounter_id(self) -> str:
-        """The stay's encounter id (order ids, seeds)."""
+        """The stay's encounter id (order ids)."""
         ...
 
     @property
@@ -112,9 +111,9 @@ class ComplicationActionContext(Protocol):
         creatinine resulted by then, else the patient's home creatinine."""
         ...
 
-    def chart(self, orders: list[Order], seed: int) -> None:
-        """Chart today's doses of ``orders`` started today, as placed; the staff draw uses a generator
-        of its own from ``seed``."""
+    def chart(self, orders: list[Order]) -> None:
+        """Chart today's doses of ``orders`` started today, as placed; the staff draw is made on the
+        stay's stream."""
         ...
 
     def still_running(self, drug: str) -> bool:
@@ -220,12 +219,3 @@ class ComplicationActionHandler:
     applies: Callable[[dict[str, Any]], bool]
     run: Callable[[ComplicationActionEvent, ComplicationActionContext], None]
     discharge_effects: ComplicationDischargeContribution | None = None
-
-
-def complication_action_seed(kind: str, encounter_id: str, day: int, complication: str) -> int:
-    """The named digest seed of a complication action kind's randomness (AD-72 point 3).
-
-    A handler that draws builds its generator from this seed (``determinism.default_rng``), never
-    from the stay's RNG; the salt names the kind, so a new kind adds no entry to ``seeding.py``.
-    """
-    return text_seed(f"complication-action:{kind}:{encounter_id}:{day}:{complication}")

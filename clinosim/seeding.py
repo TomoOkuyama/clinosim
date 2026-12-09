@@ -66,42 +66,6 @@ def chronic_medication_seed(patient_id: str) -> int:
     return int.from_bytes(digest, "big") % (2**32)
 
 
-def issue939_procedure_seed(encounter_id: str, proc_type: str) -> int:
-    """Per-(encounter, procedure_type) sub-seed for Issue #939 dispatch draws.
-
-    The five procedure types added for Issue #939 (coronary_pci,
-    pacemaker_implant, craniotomy_hematoma_evacuation, ileus_tube_placement,
-    bowel_resection) are dispatched from
-    ``generate_bedside_procedures`` via a dedicated fork of the rule loop
-    that draws from a per-(encounter, proc_type) sub-RNG instead of the
-    shared patient-scoped ``rng``. This guarantees the additive
-    procedure-emission fix does NOT cascade the master stream — every
-    downstream RNG consumer (labs, imaging, discharge Rx, memoize cache)
-    keeps its pre-fix byte-shape.
-
-    Keyed on encounter_id (per-admission draws) plus the procedure_type
-    discriminator so each of the five dispatch decisions is independent.
-    """
-    salt = "clinosim:issue939-procedure:v1"
-    digest = hashlib.sha256(f"{salt}|{encounter_id}|{proc_type}".encode()).digest()[:6]
-    return int.from_bytes(digest, "big") % (2**32)
-
-
-def procedure_detail_seed(encounter_id: str, proc_type: str) -> int:
-    """Per-(encounter, procedure_type) sub-seed for the site details of a
-    procedure (Issue #3549): the side of a paired-site operation, the access
-    site and target vessel of a PCI, the insertion vein of a central line.
-
-    A separate stream from ``issue939_procedure_seed`` (own salt) and from the
-    encounter's shared RNG, so recording a site moves no other draw: every
-    downstream consumer (labs, imaging, discharge Rx) keeps its stream
-    position and the same procedure keeps the same site across runs.
-    """
-    salt = "clinosim:procedure-detail:v1"
-    digest = hashlib.sha256(f"{salt}|{encounter_id}|{proc_type}".encode()).digest()[:6]
-    return int.from_bytes(digest, "big") % (2**32)
-
-
 def longitudinal_stage_seed(person_id: str, icd_base: str) -> int:
     """Per-(person, code) sub-seed for the first stage of a chronic code that
     joins a person's problem list after the person's yearly snapshots were
@@ -145,15 +109,6 @@ def epds_screening_seed(encounter_id: str) -> int:
     moves no other stream."""
     salt = "clinosim:epds-screening:v1"
     digest = hashlib.sha256(f"{salt}|{encounter_id}".encode()).digest()[:6]
-    return int.from_bytes(digest, "big") % (2**32)
-
-
-def sleep_study_seed(patient_id: str) -> int:
-    """Per-patient sub-seed in ``[0, 2**32)`` for the apnea-hypopnea index of the
-    baseline polysomnography (Issue #3837), so recording the result moves no
-    other stream."""
-    salt = "clinosim:sleep-study-ahi:v1"
-    digest = hashlib.sha256(f"{salt}|{patient_id}".encode()).digest()[:6]
     return int.from_bytes(digest, "big") % (2**32)
 
 
@@ -208,6 +163,7 @@ ENRICHER_SEED_OFFSETS = {
     "health_checkup": 0x4843,  # "HC" (per-patient checkup lab sampling)
     "medication_monitoring": 0x4D4D,  # "MM" (#757 chronic-med → monitoring lab pairs)
     "prophylaxis": 0x5052,  # "PR" (#1071 B6) — reserved; the rule engine draws no RNG
+    "resuscitation": 0x5253,  # "RS" (duration of the resuscitation attempt of a full-code death)
 }
 
 assert len(set(ENRICHER_SEED_OFFSETS.values())) == len(ENRICHER_SEED_OFFSETS), (
@@ -319,46 +275,6 @@ def morse_fall_history_unit(patient_id: str, encounter_id: str) -> float:
 
 def _digest_int(text: str, n_bytes: int) -> int:
     return int.from_bytes(hashlib.sha256(text.encode()).digest()[:n_bytes], "big")
-
-
-def complication_antibiotic_seed(encounter_id: str, day: int, complication: str) -> int:
-    """Per-(encounter, hospital day, complication) seed of the staff draw of the
-    medication administrations of an antibiotic started for a complication
-    (Issue #3543, 64-bit); the stay's own RNG is not read."""
-    return _digest_int(f"complication-antibiotic:{encounter_id}:{day}:{complication}", 8)
-
-
-def complication_treatment_seed(encounter_id: str, day: int, complication: str, action: str) -> int:
-    """Per-(encounter, hospital day, complication, action) seed of the staff draw
-    of the medication administrations of an anticoagulant or IV PPI started
-    for a complication (Issue #3864, 64-bit); the stay's own RNG is not read."""
-    return _digest_int(f"complication-treatment:{encounter_id}:{day}:{complication}:{action}", 8)
-
-
-def co_disease_orders_seed(encounter_id: str) -> int:
-    """Per-encounter seed of the admission orders of a mixed admission's
-    co-disease (Issue #3392, 64-bit): the placement times of its labs,
-    medications and studies. The stay's own RNG is not read, so the primary
-    disease's orders and the rest of the stay do not move."""
-    return _digest_int(f"co-disease-orders:{encounter_id}", 8)
-
-
-def terminal_course_seed(patient_id: str, encounter_id: str) -> int:
-    """Per-stay seed of the measurement noise of the vitals charted in the
-    final hours before an in-hospital death (Issue #2985, 64-bit)."""
-    return _digest_int(f"terminal:{patient_id}:{encounter_id}", 8)
-
-
-def resuscitation_seed(patient_id: str, encounter_id: str) -> int:
-    """Per-stay seed of the duration of the resuscitation attempt that ends a
-    full-code in-hospital death (Issue #3483, 64-bit)."""
-    return _digest_int(f"resuscitation:{patient_id}:{encounter_id}", 8)
-
-
-def airway_declined_seed(encounter_id: str) -> int:
-    """Per-stay seed of the decision to decline intubation (Issue #3551, 64-bit); the
-    stay's own RNG is not read."""
-    return _digest_int(f"airway-declined:{encounter_id}", 8)
 
 
 def newborn_seed(key: str) -> int:

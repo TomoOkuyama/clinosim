@@ -1,0 +1,27 @@
+{
+  "document_id": "doc-ENC-FORCED-0001-298045909456-44-day",
+  "encounter_id": "ENC-FORCED-0001-298045909456",
+  "narrative": {
+    "facts_used": [
+      "ctx.shift",
+      "ctx.author_practitioner_id",
+      "ctx.vitals.shift",
+      "ctx.vitals.shift.pain",
+      "ctx.intake_output_records.previous_day",
+      "ctx.orders.diet.shift",
+      "ctx.adl_assessments.shift",
+      "ctx.medications.today",
+      "ctx.day_index"
+    ],
+    "generated_at": "2024-06-24T16:00:00Z",
+    "generator": "template",
+    "generator_metadata": {
+      "day_index": 9,
+      "generator": "template",
+      "lang": "en",
+      "shift": "day"
+    },
+    "sections": {},
+    "text": "[Nursing Shift Note - day shift] Day 10\nRecorded by: Stacy French\nPatient status: BP 117/81, HR 105, SpO2 97%, T 37.3°C.\nMeds administered: Nicardipine.\nheadache reported, NRS 3.\nPrevious day (6/23) fluid balance: intake 750 mL, output 837 mL (urine 50 mL), net -87 mL.\nNPO continued.\nADL: Barthel Index 70/100 (minimal assistance); mobility walks with help, toileting needs partial help. Assistance provided as needed."
+  }
+}

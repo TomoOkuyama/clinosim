@@ -3,46 +3,34 @@
   "encounter_id": "ENC-FORCED-0001-599771823802",
   "narrative": {
     "facts_used": [
-      "ctx.vitals.today",
-      "physical_exam_findings.dip_then_recovery.day_21",
-      "ctx.exam.unchanged_from_previous_day",
-      "ctx.day_index",
-      "ctx.clinical_course_archetype"
+      "ctx.complications_events",
+      "ctx.diagnoses[0].discharge_diagnosis_code",
+      "ctx.complications_events",
+      "ctx.encounter.discharge_datetime",
+      "ctx.diagnoses[0].discharge_diagnosis_code",
+      "ctx.diagnoses[0].secondary_diagnosis_codes",
+      "ctx.patient.chronic_conditions",
+      "ctx.complications_occurred",
+      "ctx.procedures",
+      "ctx.encounter.discharge_datetime",
+      "encounter.id::autopsy_sample"
     ],
-    "generated_at": "2024-07-06T15:27:00+09:00",
+    "generated_at": "2024-06-20T00:27:00+09:00",
     "generator": "llm-mock",
     "generator_metadata": {
-      "day_index": 21,
       "generator": "llm",
-      "lang": "ja",
-      "raw_text_rejoin": {
-        "order": [
-          [
-            "S（主観）",
-            "subjective"
-          ],
-          [
-            "O（客観）",
-            "objective"
-          ],
-          [
-            "A（評価）",
-            "assessment"
-          ],
-          [
-            "P（計画）",
-            "plan"
-          ]
-        ],
-        "separator": "\n"
-      }
+      "lang": "ja"
     },
     "sections": {
-      "assessment": "[Mock LLM response #23 — assessment]",
-      "objective": "BP 111/81 mmHg, HR 119 回/分, RR 21 回/分, SpO2 94% (RA), T 38.9°C, 酸素投与終了 (直近24時間: 最高体温 39.0°C、HR 最大 120 回/分、RR 最大 23 回/分、SpO2 最低 92%)。呼吸器: 呼吸音清明、頻呼吸。一般状態、循環器、腹部、神経: 前日と著変なし",
-      "plan": "[Mock LLM response #23 — plan]",
-      "subjective": "[Mock LLM response #23 — subjective]"
+      "autopsy_status": "解剖の有無: 無。",
+      "contributing_conditions": "[Mock LLM response #8 — contributing_conditions]",
+      "duration_of_immediate_cause": "[Mock LLM response #8 — duration_of_immediate_cause]",
+      "immediate_cause_of_death": "直接死因: 急性呼吸窮迫症候群（ARDS）（J80）。",
+      "manner_of_death": "死因の種類: 病死及び自然死。",
+      "surgery_performed": "手術: 無",
+      "time_of_death": "死亡年月日時刻: 2024年6月20日 00時27分。",
+      "underlying_cause_of_death": "原死因: 黄色ブドウ球菌敗血症（A41.0）。"
     },
-    "text": "S（主観） [Mock LLM response #23 — subjective]\nO（客観） BP 111/81 mmHg, HR 119 回/分, RR 21 回/分, SpO2 94% (RA), T 38.9°C, 酸素投与終了 (直近24時間: 最高体温 39.0°C、HR 最大 120 回/分、RR 最大 23 回/分、SpO2 最低 92%)。呼吸器: 呼吸音清明、頻呼吸。一般状態、循環器、腹部、神経: 前日と著変なし\nA（評価） [Mock LLM response #23 — assessment]\nP（計画） [Mock LLM response #23 — plan]"
+    "text": ""
   }
 }

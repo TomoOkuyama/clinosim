@@ -12,9 +12,9 @@
 #     choices: the guideline gives no figure for either. The first dose is
 #     given `first_dose_offset_minutes` after the start (nonshockable rhythm:
 #     "as soon as feasible", after the first compressions and IV access). The
-#     duration is drawn per stay between `min` and `max` minutes from a
-#     sub-RNG seeded by the patient and encounter ids
-#     (clinosim.seeding.resuscitation_seed), so no existing stream is read.
+#     duration is drawn per stay between `min` and `max` minutes from the
+#     resuscitation enricher's per-stay generator
+#     (ENRICHER_SEED_OFFSETS["resuscitation"]).
 #   * The 1 mg dose is the adult dose; a patient under `epinephrine.min_age`
 #     has the CPR record but no epinephrine administration (the paediatric
 #     weight-based dose was not read in this change, so none is invented).

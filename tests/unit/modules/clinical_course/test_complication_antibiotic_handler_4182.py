@@ -28,7 +28,6 @@ from clinosim.modules.clinical_course.complication_handlers.context import (
     ComplicationActionContext,
     ComplicationActionEvent,
 )
-from clinosim.seeding import complication_antibiotic_seed
 from clinosim.types.encounter import Order, OrderStatus, OrderType
 
 pytestmark = pytest.mark.unit
@@ -78,8 +77,8 @@ class _FakeContext:
     def decide_doses_at_placement(self, orders: list[Order]) -> None:
         self.calls.append(("decide_doses_at_placement", [o.order_id for o in orders], list(self.orders)))
 
-    def chart(self, orders: list[Order], seed: int) -> None:
-        self.calls.append(("chart", [o.order_id for o in orders], seed))
+    def chart(self, orders: list[Order]) -> None:
+        self.calls.append(("chart", [o.order_id for o in orders]))
 
 
 def _event(entry: dict[str, Any] = _ASPIRATION) -> ComplicationActionEvent:
@@ -124,7 +123,7 @@ def test_the_first_line_regimen_is_gated_ordered_and_charted() -> None:
         ("gate", ["Ampicillin/Sulbactam 3g IV q6h"], _ONSET.replace(hour=13), ["Amlodipine"]),
         # Issue #4179: the renal dose is decided before the order joins the stay's orders.
         ("decide_doses_at_placement", [order.order_id], []),
-        ("chart", [order.order_id], complication_antibiotic_seed("E1", _DAY, "aspiration_pneumonia")),
+        ("chart", [order.order_id]),
     ]
     assert _fired("complication.antibiotic.ordered") == before + 1
 

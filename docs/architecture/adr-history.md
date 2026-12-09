@@ -896,6 +896,8 @@ Negative/neutral:
 
 **Follow-up (Issue #4185):** the treatment orders of kind 20 moved to `complication_handlers/treatment.py` and kind 20 is a registered handler (`TREATMENT`, order `TREATMENT_ORDER`): every complication action kind is now a registry entry, and the day loop calls `run_complication_handlers(event, ctx)` once per triggered complication (the `before` / `after` arguments are removed). The context gained `patient`, `admission_time`, `lab_results`, `active_complications`, `principal_icd_code`, `encounter_weight_kg()`, `creatinine_clearance(at)` and `gate_medication_orders_against(orders, at, active)`. Its seed stays `complication_treatment_seed`.
 
+**Follow-up (META #4724, AD-74):** point 3 no longer holds. The handlers' seeds are gone: `complication_action_seed`, `complication_antibiotic_seed` and `complication_treatment_seed` are removed, `ComplicationActionContext.chart(orders)` takes no seed, and the staff draw of the charted doses is made on the stay's RNG (`stay.rng`). A kind that needs a random number draws it through a method of the context, on the same stream.
+
 ---
 
 ### AD-73 · Course clock declared per authored day-keyed item, default calendar

@@ -24,6 +24,7 @@ from __future__ import annotations
 
 from datetime import date, datetime, timedelta
 
+import numpy as np
 import pytest
 
 from clinosim import determinism
@@ -275,10 +276,12 @@ def test_a_co_disease_as_needed_order_on_the_admission_day_is_left_out() -> None
         patient_weight_kg=70.0,
     )
     protocol = load_disease_protocol("bacterial_pneumonia")
-    alone = co_disease_orders(protocol, [], treat_day=0, imaging_seq={"I": 0}, **kwargs)
+    alone = co_disease_orders(protocol, [], treat_day=0, imaging_seq={"I": 0}, rng=np.random.default_rng(7), **kwargs)
     assert any(o.drug_id == "acetaminophen" for o in alone)
 
-    merged = co_disease_orders(protocol, [scheduled], treat_day=0, imaging_seq={"I": 0}, **kwargs)
+    merged = co_disease_orders(
+        protocol, [scheduled], treat_day=0, imaging_seq={"I": 0}, rng=np.random.default_rng(7), **kwargs
+    )
 
     assert not [o for o in merged if o.drug_id == "acetaminophen"]
     assert [o.order_id for o in merged] == [o.order_id for o in alone if o.drug_id != "acetaminophen"]

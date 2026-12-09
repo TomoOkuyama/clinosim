@@ -11,6 +11,7 @@ from __future__ import annotations
 from copy import deepcopy
 from datetime import date, datetime, timedelta
 
+import numpy as np
 import pytest
 
 from clinosim.modules.clinical_course.terminal_course import apply_terminal_course, terminal_state
@@ -88,7 +89,7 @@ def _run(state: PhysiologicalState | None = None):
         history,
         _patient(),
         disease_id="pneumonia",
-        encounter_id="ENC-1",
+        rng=np.random.default_rng(1),
         death_time=_DEATH,
     )
     return vitals, history
@@ -123,7 +124,7 @@ def test_vitals_before_the_terminal_window_are_unchanged() -> None:
 def test_a_terminal_observation_is_charted_when_the_last_round_is_hours_earlier() -> None:
     vitals = [v for v in _stable_vitals() if v.timestamp.hour != 22]  # last round 18:02
     history = [PhysiologicalState(), PhysiologicalState()]
-    apply_terminal_course(vitals, history, _patient(), disease_id="", encounter_id="ENC-1", death_time=_DEATH)
+    apply_terminal_course(vitals, history, _patient(), disease_id="", rng=np.random.default_rng(1), death_time=_DEATH)
     last = vitals[-1]
     assert _DEATH - timedelta(hours=1) <= last.timestamp < _DEATH
     assert last.heart_rate is not None and last.spo2 is not None and last.consciousness_level

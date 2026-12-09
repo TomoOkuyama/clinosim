@@ -3,46 +3,29 @@
   "encounter_id": "ENC-FORCED-0001-599771823802",
   "narrative": {
     "facts_used": [
-      "ctx.vitals.today",
-      "physical_exam_findings.dip_then_recovery.day_19",
-      "ctx.exam.unchanged_from_previous_day",
-      "ctx.day_index",
-      "ctx.clinical_course_archetype"
+      "ctx.los_days",
+      "ctx.complications_occurred",
+      "encounter.discharge_disposition",
+      "encounter.discharge_datetime",
+      "ctx.medications",
+      "ctx.vitals",
+      "ctx.procedures",
+      "ctx.intake_output_records",
+      "encounter.discharge_disposition",
+      "encounter.discharge_disposition"
     ],
-    "generated_at": "2024-07-04T15:27:00+09:00",
+    "generated_at": "2024-06-20T00:27:00+09:00",
     "generator": "llm-mock",
     "generator_metadata": {
-      "day_index": 19,
-      "generator": "llm",
-      "lang": "ja",
-      "raw_text_rejoin": {
-        "order": [
-          [
-            "S（主観）",
-            "subjective"
-          ],
-          [
-            "O（客観）",
-            "objective"
-          ],
-          [
-            "A（評価）",
-            "assessment"
-          ],
-          [
-            "P（計画）",
-            "plan"
-          ]
-        ],
-        "separator": "\n"
-      }
+      "generator": "template",
+      "lang": "ja"
     },
     "sections": {
-      "assessment": "[Mock LLM response #21 — assessment]",
-      "objective": "BP 114/80 mmHg, HR 122 回/分, RR 24 回/分, SpO2 95% (RA), T 38.4°C, 酸素投与終了 (直近24時間: 最高体温 38.6°C、SpO2 最低 94%)。呼吸器: 呼吸音清明、頻呼吸。一般状態、循環器、腹部、神経: 前日と著変なし",
-      "plan": "[Mock LLM response #21 — plan]",
-      "subjective": "[Mock LLM response #21 — subjective]"
+      "admission_status": "入院期間: 5日間。入院理由: 施設での意識レベル低下と高熱。経過中の合併症: 急性呼吸窮迫症候群 (ARDS)、ICU せん妄。2024-06-20 00:27 死亡確認、死亡退院となった。",
+      "discharge_readiness": "該当なし（入院中死亡）。死後の処置を実施し、ご遺体を霊安室へ搬送した。",
+      "nursing_interventions_provided": "与薬 67 回 (薬剤 9 種類)、バイタルサイン測定 139 回、酸素投与下の観察 105 回、実施処置: 尿道カテーテル挿入、中心静脈カテーテル挿入、動脈ライン挿入、気管挿管、入院期間合計 IN 6539 mL / OUT 4681 mL (差 +1858 mL)。",
+      "patient_education": "該当なし（入院中死亡）。ご家族へ死亡を連絡し、死後の手続きを説明した。"
     },
-    "text": "S（主観） [Mock LLM response #21 — subjective]\nO（客観） BP 114/80 mmHg, HR 122 回/分, RR 24 回/分, SpO2 95% (RA), T 38.4°C, 酸素投与終了 (直近24時間: 最高体温 38.6°C、SpO2 最低 94%)。呼吸器: 呼吸音清明、頻呼吸。一般状態、循環器、腹部、神経: 前日と著変なし\nA（評価） [Mock LLM response #21 — assessment]\nP（計画） [Mock LLM response #21 — plan]"
+    "text": ""
   }
 }

@@ -1,0 +1,31 @@
+{
+  "document_id": "doc-ENC-FORCED-0001-599771823802-14-evening",
+  "encounter_id": "ENC-FORCED-0001-599771823802",
+  "narrative": {
+    "facts_used": [
+      "ctx.shift",
+      "ctx.author_practitioner_id",
+      "ctx.vitals.shift",
+      "ctx.icu_transferred_day",
+      "ctx.vitals.shift.pain",
+      "ctx.vitals.shift.fever",
+      "ctx.vitals.shift.consciousness",
+      "ctx.intake_output_records.previous_day",
+      "ctx.devices.shift",
+      "ctx.orders.diet.shift",
+      "ctx.adl_assessments.shift",
+      "ctx.medications.today",
+      "ctx.day_index"
+    ],
+    "generated_at": "2024-06-18T00:00:00+09:00",
+    "generator": "llm-mock",
+    "generator_metadata": {
+      "day_index": 2,
+      "generator": "template",
+      "lang": "ja",
+      "shift": "evening"
+    },
+    "sections": {},
+    "text": "【看護記録(準夜)】 入院 3 日目\n記録者: 若林 淳\n患者状態: BP 80/60, HR 152, SpO2 98%, T 39.2°C、気管挿管、人工呼吸器管理中。\n与薬: バンコマイシン 15mg/kg 静注 12時間毎、メロペネム 500mg 静注 12時間毎、ノルアドレナリン 0.05 μg/kg/分、アセトアミノフェン 1000mg 静注 6時間毎 頓用（38.5℃以上の発熱時）、ヘパリン。\nICU管理中（入院2日目にICUへ転棟）。\n疼痛あり、NRS 4。\n39.7°Cの発熱あり、アセトアミノフェン投与後 39.2°Cに低下、発熱は持続。\n意識レベル低下持続 (AVPU V)。\n前日 (6/16) の水分出納: 摂取 1963 mL、排出 891 mL (うち尿 50 mL)、バランス +1072 mL。\n尿道留置カテーテル留置中。固定状況、尿の流出と性状の観察を継続。\n中心静脈カテーテル留置中。刺入部の状態と固定の観察を継続。\n気管挿管、人工呼吸器管理中。換気状態と気管チューブの固定の観察を継続。\n食事: 軟菜食、摂食は一部介助、前日の経口摂取量 690 mL。\nADL: Barthel 指数 40/100 (重度介助)、移動は車椅子、排泄は一部介助。必要な介助を実施。"
+  }
+}

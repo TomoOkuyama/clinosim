@@ -174,18 +174,21 @@ def _weight(monkeypatch):
     )
 
 
-def _fire(monkeypatch, stay, run, name="dvt", actions=("start_anticoagulation",)):
+def _fire(monkeypatch, stay, run, name="dvt", actions=("start_anticoagulation",), on_mar=None):
     comp = {"name": name, "state_impact": {}, "actions": list(actions)}
     monkeypatch.setattr(dl, "evaluate_complications", lambda *a, **k: [comp])
     monkeypatch.setattr(dl, "_complication_context", lambda *a, **k: None)
     monkeypatch.setattr(
         dl,
         "generate_mar",
-        lambda patient, orders, *a, **k: [
-            SimpleNamespace(order_id=o.order_id, scheduled_datetime=ONSET_ORDER)
-            for o in orders
-            if not o.administer_from
-        ],
+        lambda patient, orders, *a, **k: (
+            (on_mar(k) if on_mar else None)
+            or [
+                SimpleNamespace(order_id=o.order_id, scheduled_datetime=ONSET_ORDER)
+                for o in orders
+                if not o.administer_from
+            ]
+        ),
     )
     dl._apply_complications(stay, run, DAY, [comp])
 
@@ -268,14 +271,12 @@ def test_no_anticoagulant_is_started_while_a_bleed_is_active(monkeypatch) -> Non
     assert not _meds(run, "anticoagulant")
 
 
-def test_the_staff_draw_uses_its_own_seed_not_the_stays_stream(monkeypatch) -> None:
-    from clinosim.seeding import complication_treatment_seed
-
-    assert complication_treatment_seed("E1", 4, "dvt", "start_anticoagulation") != complication_treatment_seed(
-        "E1", 4, "dvt", "iv_ppi"
-    )
-    stay, run = _stay(), _run(creatinine=0.9)  # stay.rng is None: a draw would raise
-    _fire(monkeypatch, stay, run)
+def test_the_staff_draw_of_the_doses_is_made_on_the_stays_stream(monkeypatch) -> None:
+    stay, run = _stay(), _run(creatinine=0.9)
+    stay.rng = object()  # a sentinel: the charting passes the stay's own generator on
+    seen: list = []
+    _fire(monkeypatch, stay, run, on_mar=lambda kwargs: seen.append(kwargs.get("rng")))
+    assert seen and all(rng is stay.rng for rng in seen)
 
 
 def _running_enoxaparin() -> Order:

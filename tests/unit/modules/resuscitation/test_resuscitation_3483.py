@@ -49,7 +49,9 @@ def _record(code_status: str, *, deceased: bool = True, etype=EncounterType.INPA
 
 
 def _run(rec, country: str = "US") -> None:
-    enrich_resuscitation(SimpleNamespace(records=[rec], roster=ROSTER, config=SimpleNamespace(country=country)))
+    enrich_resuscitation(
+        SimpleNamespace(records=[rec], roster=ROSTER, config=SimpleNamespace(country=country), master_seed=42)
+    )
 
 
 @pytest.mark.parametrize("country", ["US", "JP"])
@@ -106,6 +108,22 @@ def test_the_attempt_is_deterministic_and_added_once() -> None:
     assert [p.duration_minutes for p in a.procedures] == [p.duration_minutes for p in b.procedures]
     assert len(b.procedures) == 1 and len(b.orders) == 1
     assert len(a.medication_administrations) == len(b.medication_administrations)
+
+
+def test_the_duration_is_one_draw_of_the_generator_passed_in_and_capped_by_the_stay() -> None:
+    import numpy as np
+
+    from clinosim.modules.resuscitation.engine import attempt_minutes
+
+    bounds = load_rules().duration_minutes
+    same = [attempt_minutes(np.random.default_rng(3), _ADM, _DEATH) for _ in range(2)]
+    assert same[0] == same[1] and bounds.min <= same[0] <= bounds.max
+    rng = np.random.default_rng(3)
+    attempt_minutes(rng, _ADM, _DEATH)
+    after_one = np.random.default_rng(3)
+    after_one.integers(bounds.min, bounds.max + 1)
+    assert rng.bit_generator.state == after_one.bit_generator.state  # exactly one draw
+    assert attempt_minutes(np.random.default_rng(3), _DEATH - timedelta(minutes=1), _DEATH) == 1
 
 
 def test_duration_varies_between_patients() -> None:

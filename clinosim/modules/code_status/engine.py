@@ -9,13 +9,11 @@ from typing import Any
 import numpy as np
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
-from clinosim import determinism
 from clinosim.age_bands import find_age_band_or_last, parse_closed_age_band
 from clinosim.codes import code_exists
 from clinosim.countries import country_slot
 from clinosim.datafiles import load_data_yaml
 from clinosim.modules._shared import is_jp, is_us, normalize_probabilities
-from clinosim.seeding import airway_declined_seed
 
 _HERE = Path(__file__).resolve().parent
 _REF_DIR = _HERE / "reference_data"
@@ -106,16 +104,14 @@ def airway_declined_probability(age: int, country: str) -> float:
     return declining / total if total > 0 else 0.0
 
 
-def airway_declined(age: int, country: str, encounter_id: str) -> bool:
-    """Whether the patient of ``encounter_id`` has decided against intubation.
-
-    Decided before the airway escalation of the stay, from a sub-RNG seeded by the
-    encounter id alone, so the stay's own RNG and the enricher's draw are not read
-    or shifted, and the result is the same wherever it is asked."""
+def airway_declined(age: int, country: str, rng: np.random.Generator) -> bool:
+    """Whether the patient has decided against intubation: one draw from ``rng`` (the
+    stay's stream), none for a country without rates. The caller asks once per stay
+    and keeps the answer (``_Run.airway_decided``)."""
     p = airway_declined_probability(age, country)
     if p <= 0.0:
         return False
-    return bool(determinism.default_rng(airway_declined_seed(encounter_id)).random() < p)
+    return bool(rng.random() < p)
 
 
 def assign_tier(age: int, context: str, country: str, rng: np.random.Generator, *, airway: str = "") -> dict | None:

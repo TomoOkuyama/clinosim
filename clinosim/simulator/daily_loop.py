@@ -473,6 +473,9 @@ class _Run:
     intubated: bool = False
     intubated_day: int | None = None  # Issue #2101: complication context
     airway_declined: bool = False  # Issue #3551: the airway threshold was crossed, the patient declined intubation
+    airway_decided: bool = (
+        False  # the stay's one draw of that decision has been made (``airway_declined`` is its result)
+    )
     escalation_procedures: list = field(default_factory=list)  # Issue #2091: state-driven intubation records
     prev_diet: str = ""  # last diet ordered for this patient
     oral_diet_since_day: int | None = None  # Issue #3409: day the diet first became oral (None: not oral)
@@ -490,14 +493,13 @@ class _Run:
 def _airway_escalation_allowed(stay: _Stay, run: _Run) -> bool:
     """Issue #3551: the airway is secured only when the patient has not decided
     against intubation (a not-for-intubation or comfort-care status), decided
-    before the escalation from a sub-RNG of the encounter id (no draw from the
-    stay's RNG). The decision is kept on the run for the code-status enricher."""
-    if run.airway_declined:
-        return False
-    if airway_declined(stay.patient.age, stay.country, stay.encounter_id):
-        run.airway_declined = True
-        return False
-    return True
+    once, at the first escalation, from the stay's RNG. The decision is kept on
+    the run (asked again, it gives the same answer) and for the code-status
+    enricher."""
+    if not run.airway_decided:
+        run.airway_decided = True
+        run.airway_declined = airway_declined(stay.patient.age, stay.country, stay.rng)
+    return not run.airway_declined
 
 
 def _escalate_on_arrival(stay: _Stay, run: _Run) -> None:
@@ -2275,8 +2277,7 @@ class _StayComplicationActions:
         for order in orders:
             _decide_dose_at_placement(self._stay, self._run, order)
 
-    def chart(self, orders: list[Order], seed: int) -> None:
-        del seed  # the staff draw is made on the stay's stream; the handlers' seed argument goes with their own rework
+    def chart(self, orders: list[Order]) -> None:
         chart_new_orders(self._stay, self._run, orders, self._day)
 
     def still_running(self, drug: str) -> bool:
@@ -2344,7 +2345,7 @@ class _ArchetypeComplicationActions(_StayComplicationActions):
     archetype step runs before the day's medication record, which charts the placed orders, so
     the handlers' own charting of the onset day is not done again."""
 
-    def chart(self, orders: list[Order], seed: int) -> None:
+    def chart(self, orders: list[Order]) -> None:
         return None
 
 
@@ -2640,8 +2641,8 @@ def _record_terminal_course(stay: _Stay, run: _Run, day: int) -> None:
         run.state_history,
         stay.patient,
         disease_id=stay.disease_id,
-        encounter_id=stay.encounter_id,
         death_time=death_time,
+        rng=stay.rng,
         stay_oxygen=run.oxygen,
     )
 

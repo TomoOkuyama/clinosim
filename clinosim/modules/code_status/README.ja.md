@@ -24,8 +24,9 @@
   `routine`。年齢帯が高く重症 context ほど DNR / Comfort に偏る。
 - **気道の意思決定 (Issue #3551)**: enricher は入院経過の後に動くため、
   日次ループが先に「患者が挿管を拒否しているか」を決める。
-  `airway_declined(age, country, encounter_id)` は encounter id のみから
-  作る sub-RNG (`seeding.airway_declined_seed`) の 1 回の抽選で、確率は
+  `airway_declined(age, country, rng)` は入院の RNG からの 1 回の抽選で、
+  最初の気道処置の判断時に行い結果を run に保持する (`_Run.airway_decided`)
+  ので、再度尋ねても同じ答えになる。確率は
   `declines_intubation` が付いた tier (`dnr_dni` と `comfort`) の ICU 文脈
   重みの合計。拒否した患者は気道閾値を越えても挿管されず
   (`CIFPatientRecord.airway_declined`)、enricher は拒否 tier のみから抽選する

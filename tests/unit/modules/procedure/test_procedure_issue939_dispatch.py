@@ -2,14 +2,12 @@
 
 Confirms that:
   1. Each of the five new dispatch rules fires at approximately the
-     configured baseline probability (statistical sample of 500 encounters).
+     configured baseline probability (statistical sample of 500 encounters
+     drawn from one stream).
   2. Emitted records carry the real MHLW K-code (JP) / AMA CPT code (US)
      so no downstream FHIR emit path drops them via the empty-code guard.
-  3. The dispatch draws are ISOLATED from the caller's rng — a shared
-     rng.random() call before/after `generate_bedside_procedures` returns
-     the same byte, proving the sub-RNG isolation works and downstream
-     RNG consumers keep their pre-fix byte-shape.
-  4. Same encounter_id + proc_type is deterministic across runs.
+  3. The dispatch draws come from the caller's rng: the same rng state gives
+     the same procedures, and the caller's rng advances.
 """
 
 from __future__ import annotations
@@ -24,7 +22,20 @@ from clinosim.modules.procedure.engine import (
     _ISSUE939_PROCEDURE_TYPES,
     generate_bedside_procedures,
 )
-from clinosim.seeding import issue939_procedure_seed
+
+
+class _AlwaysFires:
+    """A generator whose ``random()`` is 0.0, so every rule whose probability is
+    positive fires; every other draw is delegated to a real generator."""
+
+    def __init__(self, seed: int = 0) -> None:
+        self._rng = np.random.default_rng(seed)
+
+    def random(self) -> float:
+        return 0.0
+
+    def __getattr__(self, name: str):
+        return getattr(self._rng, name)
 
 
 def _run_cohort(
@@ -34,6 +45,7 @@ def _run_cohort(
     severity: str = "moderate",
 ) -> dict[str, int]:
     hits: dict[str, int] = {}
+    rng = np.random.default_rng(20260101)
     for i in range(n):
         procs = generate_bedside_procedures(
             patient_id=f"PT-{i:04d}",
@@ -41,7 +53,7 @@ def _run_cohort(
             disease_id=disease_id,
             admission_time=datetime(2025, 1, 1, 10, 0),
             severity=severity,
-            rng=np.random.default_rng(i),
+            rng=rng,
             country=country,
             performer_id="DR-1",
         )
@@ -105,38 +117,24 @@ class TestIssue939CodesAndCatalog:
         ],
     )
     def test_emitted_codes_match_catalog(self, disease_id, proc_type, jp_code, us_code):
-        """Sweep 200 encounters; any emitted record of proc_type has the right code."""
-        seen_jp = False
-        seen_us = False
-        for i in range(200):
-            enc_id = f"ENC-POP-{i:06d}-D0-N0"
-            for country, expected, flag in (("JP", jp_code, "jp"), ("US", us_code, "us")):
-                procs = generate_bedside_procedures(
-                    patient_id=f"PT-{i:04d}",
-                    encounter_id=enc_id,
-                    disease_id=disease_id,
-                    admission_time=datetime(2025, 1, 1, 10, 0),
-                    severity="moderate",
-                    rng=np.random.default_rng(i),
-                    country=country,
-                    performer_id="DR-1",
-                )
-                for p in procs:
-                    if p.procedure_type != proc_type:
-                        continue
-                    assert p.procedure_code == expected, (
-                        f"{proc_type} JP={country} code {p.procedure_code} != {expected}"
-                    )
-                    assert p.procedure_code_jp == jp_code
-                    assert p.procedure_code_us == us_code
-                    if flag == "jp":
-                        seen_jp = True
-                    else:
-                        seen_us = True
-            if seen_jp and seen_us:
-                break
-        assert seen_jp, f"{proc_type} never emitted for JP"
-        assert seen_us, f"{proc_type} never emitted for US"
+        """With every rule firing, the emitted record of proc_type has the right code."""
+        for country, expected in (("JP", jp_code), ("US", us_code)):
+            procs = generate_bedside_procedures(
+                patient_id="PT-0001",
+                encounter_id="ENC-POP-000001-D0-N0",
+                disease_id=disease_id,
+                admission_time=datetime(2025, 1, 1, 10, 0),
+                severity="moderate",
+                rng=_AlwaysFires(),
+                country=country,
+                performer_id="DR-1",
+            )
+            matching = [p for p in procs if p.procedure_type == proc_type]
+            assert matching, f"{proc_type} not emitted for {country}"
+            for p in matching:
+                assert p.procedure_code == expected, f"{proc_type} {country} code {p.procedure_code} != {expected}"
+                assert p.procedure_code_jp == jp_code
+                assert p.procedure_code_us == us_code
 
     def test_every_rule_matches_a_catalog_entry(self):
         """Guard against typo drift between rule table and catalog."""
@@ -154,17 +152,12 @@ class TestIssue939CodesAndCatalog:
 
 
 @pytest.mark.unit
-class TestIssue939RngIsolation:
-    """The isolated sub-RNG loop does not touch the shared patient rng."""
+class TestIssue939DrawsFromTheCallersRng:
+    """The dispatch loop draws from the rng it is given."""
 
-    def test_shared_rng_byte_shape_preserved_across_new_dispatches(self):
-        """A pre-run rng.random() sample plus a post-run one is identical
-        whether the disease triggers Issue #939 procedures or not.
-        """
-
-        def sample(disease_id: str) -> tuple[float, float]:
+    def test_the_callers_rng_is_advanced_by_the_dispatch(self):
+        def post(disease_id: str) -> float:
             rng = np.random.default_rng(4242)
-            pre = float(rng.random())
             generate_bedside_procedures(
                 patient_id="PT-ISO",
                 encounter_id="ENC-POP-000042-D0-N0",
@@ -175,28 +168,15 @@ class TestIssue939RngIsolation:
                 country="JP",
                 performer_id="DR-1",
             )
-            post = float(rng.random())
-            return pre, post
+            return float(rng.random())
 
-        # Baseline disease (no #939 dispatch fires): captures the shared-rng
-        # consumption of the pre-existing rules only.
-        base_pre, base_post = sample("acute_pancreatitis")
-        # Issue-#939 disease that DOES trigger a dispatch (PCI @ 85%): the
-        # shared-rng consumption for the caller's pre/post samples must be
-        # identical to a non-#939 disease with equivalent pre-existing rules.
-        # Compare disease_id="acute_mi" (has #939 dispatch AND has pre-existing
-        # rules), but assert only that the new-dispatch loop does NOT eat any
-        # extra bytes from the shared rng, by comparing a disease with no
-        # pre-existing rules — an empty-disease sanity check.
-        # Direct test: for an Issue #939 disease with no other rules
-        # ("ileus" has 1 pre-existing rule `nasogastric_tube`); compare the
-        # post-rng byte with and without the shared-rng calls happening.
-        # Simpler assertion: pre-rng values must NEVER differ.
-        assert base_pre == sample("ileus")[0]
-        assert base_pre == sample("acute_mi")[0]
+        # "acute_mi" draws the PCI rule from the rng; a disease with no rule draws nothing.
+        untouched = float(np.random.default_rng(4242).random())
+        assert post("no_such_disease") == untouched
+        assert post("acute_mi") != untouched
 
     def test_dispatch_is_deterministic_across_calls(self):
-        """Same (encounter_id, disease_id, severity) → same emission."""
+        """Same rng state and inputs -> same emission."""
         args = dict(
             patient_id="PT-DET",
             encounter_id="ENC-POP-000123-D0-N0",
@@ -208,16 +188,6 @@ class TestIssue939RngIsolation:
         )
         a = generate_bedside_procedures(rng=np.random.default_rng(9), **args)
         b = generate_bedside_procedures(rng=np.random.default_rng(9), **args)
-        codes_a = sorted((p.procedure_type, p.procedure_code) for p in a)
-        codes_b = sorted((p.procedure_type, p.procedure_code) for p in b)
-        assert codes_a == codes_b
-
-    def test_seed_helper_is_key_sensitive(self):
-        """Different encounter or proc_type → different sub-seed."""
-        s1 = issue939_procedure_seed("ENC-A", "coronary_pci")
-        s2 = issue939_procedure_seed("ENC-B", "coronary_pci")
-        s3 = issue939_procedure_seed("ENC-A", "pacemaker_implant")
-        assert s1 != s2
-        assert s1 != s3
-        assert s2 != s3
-        assert 0 <= s1 < 2**32
+        assert [(p.procedure_type, p.procedure_code, p.start_datetime, p.duration_minutes) for p in a] == [
+            (p.procedure_type, p.procedure_code, p.start_datetime, p.duration_minutes) for p in b
+        ]

@@ -1,7 +1,7 @@
 """Code status enricher (AD-55 Base, AD-56 post_records).
 
-Seeded by encounter_id so the value is stable within an encounter and the main
-simulation stream is untouched (AD-16). Assigned only to serious encounters.
+Seeded by encounter_id (an enricher sub-seed) so the value is stable within an
+encounter. Assigned only to serious encounters.
 """
 
 from __future__ import annotations

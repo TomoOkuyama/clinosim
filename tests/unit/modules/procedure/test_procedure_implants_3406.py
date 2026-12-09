@@ -5,6 +5,7 @@ from __future__ import annotations
 from datetime import datetime
 from types import SimpleNamespace
 
+import numpy as np
 import pytest
 
 from clinosim.codes.procedures import procedure_implants
@@ -47,7 +48,9 @@ def test_every_implant_slug_has_en_and_ja():
 @pytest.mark.parametrize("lang", ["en", "ja"])
 def test_bedside_implant_procedure_note_names_device(proc_type, en, ja, lang, monkeypatch):
     spec = next(p for p in _BEDSIDE_PROCEDURES if p[0] == proc_type)
-    rec = _bedside_record("P1", "E1", proc_type, spec, spec[1], datetime(2024, 1, 1), 60, 0, "x", "D1")
+    rec = _bedside_record(
+        "P1", "E1", proc_type, spec, spec[1], datetime(2024, 1, 1), 60, 0, "x", "D1", rng=np.random.default_rng(1)
+    )
     assert rec.implants_used
     gen = SimpleNamespace(_primary_surgical_procedure=lambda ctx: rec)
     ctx = SimpleNamespace(target_lang=lang)

@@ -2,11 +2,9 @@
 
 The side of a paired-site operation, the access site and target vessel of a
 PCI and the insertion vein of a central line, chosen once per (encounter,
-procedure type) from ``reference_data/procedure_details.yaml``. Every choice
-is deterministic and independent of the encounter's shared RNG: the stay's
+procedure type) from ``reference_data/procedure_details.yaml``: the stay's
 canonical side where one exists (stroke lesion side, the side the stay's
-imaging uses), else a draw from the dedicated sub-seed
-``seeding.procedure_detail_seed`` — so recording a site moves no other draw.
+imaging uses), else a draw from the stay's RNG, passed in.
 """
 
 from __future__ import annotations
@@ -18,10 +16,8 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
-from clinosim import determinism
 from clinosim.codes.snomed import snomed_map
 from clinosim.datafiles import load_data_yaml
-from clinosim.seeding import procedure_detail_seed
 
 __all__ = ["ProcedureDetails", "procedure_details"]
 
@@ -144,17 +140,15 @@ def _side(proc_type: str, encounter_id: str, disease_id: str, rng: Any) -> str:
     return _weighted_key(rng, cfg.sides)
 
 
-def procedure_details(proc_type: str, encounter_id: str, disease_id: str = "") -> ProcedureDetails:
+def procedure_details(proc_type: str, encounter_id: str, rng: Any, disease_id: str = "") -> ProcedureDetails:
     """The site details of ``proc_type`` performed in ``encounter_id`` for
-    ``disease_id``. A type with no configured detail returns the empty value.
-    Draws only from the sub-RNG ``procedure_detail_seed(encounter_id,
-    proc_type)`` and always in the same order (side, then options), so one
-    detail never shifts another."""
+    ``disease_id``. A type with no configured detail returns the empty value
+    and draws nothing. Draws from ``rng`` (the stay's stream) in a fixed order
+    (side, then options)."""
     cfg = _config()
     typed = cfg.details.get(proc_type)
     if proc_type not in cfg.laterality.types and typed is None:
         return ProcedureDetails()
-    rng = determinism.default_rng(procedure_detail_seed(encounter_id, proc_type))
     side = _side(proc_type, encounter_id, disease_id, rng)
     vessel = access = site = ""
     if typed is not None:

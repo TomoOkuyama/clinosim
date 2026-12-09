@@ -3,48 +3,34 @@
   "encounter_id": "ENC-FORCED-0001-116865233898",
   "narrative": {
     "facts_used": [
-      "composed:progress_note_soap_en",
-      "ctx.progress_subjective.state_composed.en",
-      "ctx.vitals[day_4].en",
-      "ctx.progress_assessment.state_composed.en",
-      "ctx.progress_plan.state_composed.en",
-      "ctx.day_index",
-      "ctx.clinical_course_archetype"
+      "ctx.encounter.chief_complaint",
+      "ctx.medications",
+      "ctx.procedures",
+      "ctx.lab_results",
+      "ctx.discharge_medications",
+      "ctx.vitals",
+      "ctx.encounter.discharge_disposition",
+      "ctx.los_days",
+      "ctx.diagnoses",
+      "ctx.discharge_medications",
+      "discharge_instructions.baseline",
+      "discharge_instructions.disease_specific.diabetic_ketoacidosis",
+      "discharge_instructions.follow_up"
     ],
-    "generated_at": "2024-06-19T00:56:00Z",
+    "generated_at": "2024-06-19T11:56:00Z",
     "generator": "template",
     "generator_metadata": {
-      "day_index": 4,
       "generator": "template",
-      "lang": "en",
-      "raw_text_rejoin": {
-        "order": [
-          [
-            "S:",
-            "subjective"
-          ],
-          [
-            "O:",
-            "objective"
-          ],
-          [
-            "A:",
-            "assessment"
-          ],
-          [
-            "P:",
-            "plan"
-          ]
-        ],
-        "separator": "\n"
-      }
+      "lang": "en"
     },
     "sections": {
-      "assessment": "Problem: Type 2 diabetes mellitus with ketoacidosis without coma (E11.10), hospital day 5. Notable labs (past 24 h): pH 7.27 [L] (prior 7.28), BUN 26.3 mg/dL [H] (prior 17.5), PaCO2 32.2 mmHg [L] (prior 33.6), HCO3 15.4 mmol/L [L] (prior 16.7), glucose 298 mg/dL [H] (prior 290).",
-      "objective": "BP 105/73 mmHg, HR 97 bpm, RR 19 /min, SpO2 99% (RA), T 35.7°C (past 24 h: RR max 21 /min)",
-      "plan": "Started: Insulin Glargine. Continue current medications: Enoxaparin, Insulin, Regular, Human, Normal Saline, Potassium Chloride. Diet: Regular diet. Discharge planning in progress (home).",
-      "subjective": "Hospital day 5. Improving trend; discharge planning underway."
+      "admission_summary": "Chief complaint: Nausea, vomiting, abdominal pain, polyuria, altered consciousness. Admitted for inpatient care.",
+      "discharge_diagnoses": "Type 2 diabetes mellitus with ketoacidosis without coma (E11.10)",
+      "discharge_instructions": "Drink plenty of fluids. Get adequate rest and avoid overexertion. Follow up with PCP in 7-10 days. Complete prescribed medications as directed. Check blood glucose 4-6 times daily; check urine or blood ketones if BG >250 mg/dL. Return to ER for BG >300 mg/dL with ketones, persistent vomiting, deep breathing, or altered mental status. Follow diabetic diet plan; maintain hydration especially during illness (small sips frequently). Gradual return to normal activity.",
+      "discharge_medications": "Insulin Glargine 11U SC daily x28d",
+      "follow_up": "Follow up with PCP in 7-10 days.",
+      "hospital_course": "Length of stay: 4 days (primary reason: Nausea, vomiting, abdominal pain, polyuria, altered consciousness). Main treatment: antithrombotic therapy (Enoxaparin); insulin (Insulin, Regular, Human, Insulin Glargine); other parenteral drugs (Potassium Chloride). Key procedures: Urinary catheter insertion (2024-06-15), Central venous catheter insertion (2024-06-15). Significant results: pH 7.04 [critical] on hospital day 0; glucose 776 mg/dL [critical] on hospital day 0, treated with Insulin, Regular, Human. Medication changes from admission: started Insulin Glargine. Vital signs at discharge: BP 106/73 mmHg, HR 103 bpm, RR 17 /min, SpO2 96% (RA), T 36.2°C. Condition at discharge: discharged home, Barthel Index 85/100."
     },
-    "text": "S: Hospital day 5. Improving trend; discharge planning underway.\nO: BP 105/73 mmHg, HR 97 bpm, RR 19 /min, SpO2 99% (RA), T 35.7°C (past 24 h: RR max 21 /min)\nA: Problem: Type 2 diabetes mellitus with ketoacidosis without coma (E11.10), hospital day 5. Notable labs (past 24 h): pH 7.27 [L] (prior 7.28), BUN 26.3 mg/dL [H] (prior 17.5), PaCO2 32.2 mmHg [L] (prior 33.6), HCO3 15.4 mmol/L [L] (prior 16.7), glucose 298 mg/dL [H] (prior 290).\nP: Started: Insulin Glargine. Continue current medications: Enoxaparin, Insulin, Regular, Human, Normal Saline, Potassium Chloride. Diet: Regular diet. Discharge planning in progress (home)."
+    "text": ""
   }
 }

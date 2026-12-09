@@ -5,8 +5,8 @@ The stop markers of the complication's stop actions, then the treatment orders o
 actions (therapeutic anticoagulation with a parenteral lead-in to an oral agent, the IV PPI with an
 oral step-down, the oral C. difficile regimen), then the withhold of an anticoagulation a principal
 intracranial hemorrhage rules out. Every order goes through the stay's drug-safety gate at
-placement (``ComplicationActionContext.gate_medication_orders_against``) and is charted with
-``complication_treatment_seed``; no draw of the stay's stream is added.
+placement (``ComplicationActionContext.gate_medication_orders_against``) and is charted by
+``ComplicationActionContext.chart``, whose staff draw is made on the stay's stream.
 """
 
 from __future__ import annotations
@@ -59,7 +59,6 @@ from clinosim.modules.clinical_course.complication_handlers.stop_orders import (
 )
 from clinosim.modules.drug_safety import active_medications
 from clinosim.modules.order.stop_marker import is_stop_marker, stopped_drug
-from clinosim.seeding import complication_treatment_seed
 from clinosim.types.complication_discharge import ComplicationDischargeEffects, StayBleedHold
 from clinosim.types.encounter import Order, OrderStatus, OrderType
 from clinosim.types.patient import PatientProfile
@@ -115,8 +114,8 @@ def _start_complication_treatment(
     The first candidate entry the creatinine clearance allows (the entry's
     ``renal_adjustment``: "avoid" moves on to the next entry, a dose text
     replaces the dose) and the drug-safety gate passes is ordered; the orders
-    are charted for the rest of the onset day with an own sub-RNG, so no draw
-    of the stay's stream is added. Nothing is ordered while an active bleeding
+    are charted for the rest of the onset day (the staff draw is made on the
+    stay's stream). Nothing is ordered while an active bleeding
     complication rules the anticoagulant out, once the stay's intracranial-bleed
     hold rules its class out (Issue #4457), or while a therapeutic
     anticoagulant already runs."""
@@ -248,7 +247,7 @@ def _start_complication_treatment(
     count(f"complication.treatment.{action}")
     ctx.decide_doses_at_placement(gated)  # Issue #4340: a minor's weight-based dose at placement
     ctx.orders.extend(gated)
-    ctx.chart(gated, complication_treatment_seed(ctx.encounter_id, day, comp_name, action))
+    ctx.chart(gated)
 
 
 def _treatment_order_id(ctx: ComplicationActionContext, day: int, comp_name: str, index: int) -> str:

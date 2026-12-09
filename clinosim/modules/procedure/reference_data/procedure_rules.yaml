@@ -92,10 +92,9 @@ bedside_rules:
   - diseases: [concussion]
     procedures: {iv_line: 0.50}
 
-# Issue #939 — cardiology / neurosurgery / GI-obstruction interventions. Each
-# procedure draws from its own per-(encounter, procedure) sub-RNG
-# (`issue939_procedure_seed`) instead of the encounter RNG, so adding a row
-# here shifts no other draw. Baselines: PCI ~85% of MI, pacemaker ~10% of
+# Issue #939 — cardiology / neurosurgery / GI-obstruction interventions, drawn
+# from the encounter RNG in a second loop after the bedside rules (the key
+# name `isolated_rules` is historical). Baselines: PCI ~85% of MI, pacemaker ~10% of
 # HFrEF admissions (JCS guideline ~10-15% uptake), craniotomy ~35% of
 # surgical-candidate ICH (JSNS criteria), ileus long tube ~60% first-line and
 # bowel resection ~20% after failed conservative management.
