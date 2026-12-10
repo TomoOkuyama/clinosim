@@ -78,11 +78,22 @@ def next_visit_start(previous_end: datetime) -> datetime:
     return previous_end + timedelta(minutes=OUTPATIENT_SAME_DAY_GAP_MIN)
 
 
-def place_outpatient_visit(day_ends: dict, patient_id: str, start: datetime) -> datetime:
+def place_outpatient_visit(day_spans: dict, patient_id: str, start: datetime) -> datetime:
     """Start of a visit planned at ``start``: after the patient's previous
-    visit that day when they would overlap (Issue #2690). No RNG."""
-    end = day_ends.get((patient_id, start.date()))
-    return max(start, next_visit_start(end)) if end else start
+    visit that day (outpatient or ED) when they would overlap (Issues #2690,
+    #4763). No RNG."""
+    spans = day_spans.get((patient_id, start.date()))
+    if not spans:
+        return start
+    return max(start, next_visit_start(max(end for _start, end in spans)))
+
+
+def visit_clash_end(day_spans: dict, patient_id: str, start: datetime, end: datetime) -> datetime | None:
+    """End of the latest visit of the patient's day that the period
+    ``start``-``end`` overlaps (periods that only touch do not), else ``None``
+    (Issue #4763). No RNG."""
+    clashes = [e for s, e in day_spans.get((patient_id, start.date()), ()) if s < end and start < e]
+    return max(clashes) if clashes else None
 
 
 # Calendar events that are clinic visits; an admission (delivery, abortion)
@@ -139,15 +150,18 @@ def clinic_visit_events(events: list[LifeEvent], country: str) -> list[tuple[dat
     return out
 
 
-def note_outpatient_visit(day_ends: dict, patient_id: str, record: Any) -> None:
-    """Remember when the visit in ``record`` ends (Issue #2690)."""
+def note_visit_span(day_spans: dict, patient_id: str, record: Any) -> None:
+    """Remember the period of the visit in ``record`` (outpatient or ED) on
+    the day it starts (Issues #2690, #4763). A record without a closed period
+    is not remembered."""
     encs = getattr(record, "encounters", None) or []
+    start = getattr(encs[0], "admission_datetime", None) if encs else None
     end = getattr(encs[0], "discharge_datetime", None) if encs else None
     if not isinstance(end, datetime):
         return
-    key = (patient_id, end.date())
-    if key not in day_ends or end > day_ends[key]:
-        day_ends[key] = end
+    if not isinstance(start, datetime):
+        start = end
+    day_spans.setdefault((patient_id, start.date()), []).append((start, end))
 
 
 def calendar_events_for_year(population: Any, year: int, ctx: ForwardContext) -> list[LifeEvent]:
@@ -328,7 +342,7 @@ def dispatch_calendar_event(
     # Issue #2690: a patient is in one clinic at a time — a visit that would
     # overlap an earlier same-day visit starts after it (the minute draw above
     # is unchanged, so no stream moves).
-    visit_time = place_outpatient_visit(ctx.outpatient_day_ends, event.person_id, visit_time)
+    visit_time = place_outpatient_visit(ctx.visit_day_spans, event.person_id, visit_time)
 
     if event.event_type == "chronic_visit":
         spec = ctx.followup_data.get(event.disease_id, {})
@@ -396,7 +410,7 @@ def dispatch_calendar_event(
             _post_hoc_overlap = _handle_overlap_via_merge(ctx.patient_records, _r, event.disease_id)
             if _post_hoc_overlap is None:
                 ctx.patient_records.append(_r)
-                note_outpatient_visit(ctx.outpatient_day_ends, event.person_id, _r)
+                note_visit_span(ctx.visit_day_spans, event.person_id, _r)
         return None
     elif event.event_type == "delivery":
         from clinosim.simulator.perinatal import simulate_delivery_encounter
@@ -522,7 +536,7 @@ def dispatch_calendar_event(
         return None
 
     ctx.patient_records.append(opd_record)
-    note_outpatient_visit(ctx.outpatient_day_ends, event.person_id, opd_record)
+    note_visit_span(ctx.visit_day_spans, event.person_id, opd_record)
     if event.event_type == "chemo_visit":
         return chemo_recheck_event(patient, event, visit_time)
 
@@ -580,7 +594,7 @@ def dispatch_calendar_event(
                 department_id=specialty_dept,
             )
             ctx.patient_records.append(specialty_record)
-            note_outpatient_visit(ctx.outpatient_day_ends, event.person_id, specialty_record)
+            note_visit_span(ctx.visit_day_spans, event.person_id, specialty_record)
             if specialty_record.encounters:
                 slot_end = specialty_record.encounters[0].discharge_datetime
     return None

@@ -104,7 +104,7 @@ def _visit_reason(closures: tuple[str, ...]) -> dict[str, str]:
 def dispatch_wound_followup(item: WoundFollowup, ctx: ForwardContext) -> None:
     """Simulate the wound-care visit on its date (skipped if the person left the
     population or is admitted then)."""
-    from clinosim.simulator.phases._healthcare_calendar import note_outpatient_visit, place_outpatient_visit
+    from clinosim.simulator.phases._healthcare_calendar import note_visit_span, place_outpatient_visit
 
     person = ctx.population.get_person(item.person_id)
     if not person or not person.in_population_at(item.when.date()):
@@ -126,7 +126,7 @@ def dispatch_wound_followup(item: WoundFollowup, ctx: ForwardContext) -> None:
         derive_phase_rng(ctx.master_seed, PHASE_OUTPATIENT_CAL, f"{key}|workup"),
     )
     spec["visit_reason"] = _visit_reason(item.closures)
-    visit_time = place_outpatient_visit(ctx.outpatient_day_ends, item.person_id, item.when)
+    visit_time = place_outpatient_visit(ctx.visit_day_spans, item.person_id, item.when)
     ctx.patient_records.append(
         _simulate_outpatient_visit(
             patient,
@@ -143,4 +143,4 @@ def dispatch_wound_followup(item: WoundFollowup, ctx: ForwardContext) -> None:
             ),
         )
     )
-    note_outpatient_visit(ctx.outpatient_day_ends, item.person_id, ctx.patient_records[-1])
+    note_visit_span(ctx.visit_day_spans, item.person_id, ctx.patient_records[-1])

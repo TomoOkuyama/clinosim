@@ -145,7 +145,7 @@ def _dispatch_ctx(*, in_population: bool, admitted: bool) -> tuple[SimpleNamespa
         demo=None,
         roster=None,
         hospital_ops=None,
-        outpatient_day_ends={},
+        visit_day_spans={},
         config=SimpleNamespace(country="US"),
     )
     return ctx, records

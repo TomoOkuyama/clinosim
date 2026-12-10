@@ -373,7 +373,7 @@ def test_flu_vaccination_visit_starts_no_specialty_follow_up(monkeypatch, diseas
         hospital_ops={},
         config=SimpleNamespace(country="US"),
         followup_data={},
-        outpatient_day_ends={},
+        visit_day_spans={},
         inpatient_stays=InpatientStayIndex(),
     )
     monkeypatch.setattr(

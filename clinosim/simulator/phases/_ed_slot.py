@@ -9,12 +9,14 @@ rendezvous hashing over the month's residents, not by an RNG draw.
 from __future__ import annotations
 
 import calendar
+import copy
 from dataclasses import dataclass
 from datetime import date, datetime, timedelta
 from typing import TYPE_CHECKING, Any
 
 from clinosim import determinism
 from clinosim.countries import country_code
+from clinosim.fired_counters import count
 from clinosim.modules._shared import random_day_of_month
 from clinosim.modules.encounter.protocol import protocol_min_age
 from clinosim.seeding import PHASE_ED_VISIT, derive_phase_rng, id_hashes, rendezvous_pick
@@ -27,6 +29,7 @@ from clinosim.simulator._scheduling_thresholds import (
 from clinosim.simulator._setup import _activate_cached_person
 from clinosim.simulator.emergency import _simulate_ed_visit
 from clinosim.simulator.phases._forward_loop import monthly_ed_slot_count
+from clinosim.simulator.phases._healthcare_calendar import next_visit_start, note_visit_span, visit_clash_end
 from clinosim.simulator.phases._wound_followup import WoundFollowup, schedule_wound_followup
 
 if TYPE_CHECKING:
@@ -148,19 +151,43 @@ def dispatch_ed_slot(slot: EDSlot, sampler: EDSlotSampler) -> WoundFollowup | No
     cond, allowed = sampler.condition(slot)
     if neonate_excluded(cond, person, slot.when, sampler.conditions):
         return None
-    ctx.patient_records.append(
-        _simulate_ed_visit(
+    # Issue #4763: the patient is in one place at a time. The visit's length is
+    # drawn inside the simulation, so the visit is simulated, and when its
+    # period overlaps a visit the patient already has that day it is
+    # simulated again from the same random state, starting after that visit
+    # (the draws are the same, only the times move). A visit that would
+    # start on another day is not held.
+    when = slot.when
+    rng_state = copy.deepcopy(slot.rng.bit_generator.state)
+    while True:
+        record = _simulate_ed_visit(
             patient,
             cond,
-            slot.when,
+            when,
             ctx.roster,
             slot.rng,
             country=ctx.config.country,
             config=ctx.config,
             allowed_severities=allowed,
         )
-    )
-    return schedule_wound_followup(ctx.patient_records[-1], cond, ctx, slot.rng)
+        enc = record.encounters[0]
+        clash_end = visit_clash_end(
+            ctx.visit_day_spans,
+            slot.person_id,
+            enc.admission_datetime,
+            enc.discharge_datetime or enc.admission_datetime,
+        )
+        if clash_end is None:
+            break
+        when = next_visit_start(clash_end)
+        if when.date() != slot.when.date():
+            count("ed.visit.dropped_overlapping_visit")
+            return None
+        count("ed.visit.moved_after_overlapping_visit")
+        slot.rng.bit_generator.state = copy.deepcopy(rng_state)
+    note_visit_span(ctx.visit_day_spans, slot.person_id, record)
+    ctx.patient_records.append(record)
+    return schedule_wound_followup(record, cond, ctx, slot.rng)
 
 
 def _neonatal_period_days(conditions: list[tuple[str, dict[str, Any]]]) -> int | None:

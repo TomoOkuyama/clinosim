@@ -75,3 +75,16 @@ def test_every_path_the_corpus_expects_fired(invariant_outputs: Path) -> None:
         "expected corpus paths that did not fire (re-target the scenario so it reaches the path, "
         "or mark the path expect.xfail with the bug issue):\n" + "\n".join(failures)
     )
+
+
+@pytest.mark.parametrize("source", run.SOURCES)
+def test_no_two_encounters_of_a_patient_overlap(invariant_outputs: Path, source: str) -> None:
+    """A patient is in one place at a time (Issue #4763): across the records of one patient, no two
+    encounters overlap in time (an admission from the ED is not a pair, see ``encounter_overlap``)."""
+    from tests.invariants.cif import read_cif
+    from tests.invariants.encounter_overlap import overlapping_pairs
+
+    pairs = [
+        pair for cif_dir in run.cif_dirs(invariant_outputs, source) for pair in overlapping_pairs(read_cif(cif_dir)[1])
+    ]
+    assert not pairs, f"{source}: overlapping encounters of one patient (patient, encounter, encounter): {pairs[:10]}"
