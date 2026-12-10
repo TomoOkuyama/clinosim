@@ -34,6 +34,7 @@ from clinosim.modules.disease.protocol import (
 )
 from clinosim.modules.physiology.discharge_carry import carried_offsets, discharge_state
 from clinosim.modules.population.engine import HospitalizationSummary, LifeEvent
+from clinosim.simulator.prescription_supply import note_supply
 from clinosim.types.clinical import PhysiologicalState
 from clinosim.types.output import CIFPatientRecord
 from clinosim.types.patient import (
@@ -582,6 +583,14 @@ def _deactivate_to_layer1(
                 )
             )
         person.current_medications = new_meds
+        # Issue #4785: the discharge supply, read by the visits that renew it.
+        if person.last_discharge_date is not None:
+            note_supply(
+                getattr(person, "visit_ledger", None),
+                record.discharge_prescription.items,
+                person.last_discharge_date,
+                replace=True,
+            )
         _note_held_medications(person, record, disease_id)
 
     admission_date = record.encounters[0].admission_datetime.date() if record.encounters else None

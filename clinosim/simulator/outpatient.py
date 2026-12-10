@@ -67,6 +67,7 @@ from clinosim.simulator.medication_pipeline import allergy_blocked
 from clinosim.simulator.outpatient_oncology import chemo_cycle, radiation_therapy, visit_marrow_suppression
 from clinosim.simulator.outpatient_order_timing import outpatient_order_time
 from clinosim.simulator.perinatal import epds_screening_cutoff, sample_epds_score
+from clinosim.simulator.prescription_supply import note_supply, supply_covers
 from clinosim.simulator.sleep_study import sleep_study_result_order
 from clinosim.types.clinical import ConditionEvent, PhysiologicalState
 from clinosim.types.config import SimulatorConfig
@@ -1050,6 +1051,8 @@ def _renewal_prescription(
                     if not _is_prn(med)
                     # Issue #4762: a visit renews a bounded course only inside it.
                     and _course_days_left(med, visit_date) != 0
+                    # Issue #4785: a drug whose supply runs past the refill margin is reviewed, not renewed.
+                    and not supply_covers(patient.visit_ledger, med.drug_name, med.dose, visit_date.date())
                     and not _held_for_potassium(med.drug_name, potassium)
                     and not allergy_blocked(
                         patient, med.drug_name, encounter_id=encounter.encounter_id, timestamp=visit_date
@@ -1057,6 +1060,10 @@ def _renewal_prescription(
                 ]
             ),
         )
+        # Issue #4785: nothing is written when every drug's supply still runs; the supply of each item is recorded.
+        if not rx.items:
+            return None
+        note_supply(patient.visit_ledger, rx.items, issued_at.date())
 
     return rx
 

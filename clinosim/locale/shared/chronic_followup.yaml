@@ -498,6 +498,15 @@ _well_child_vitals:
   disease_ids: [well_child_early, well_child_school]
   vitals: [temperature, heart_rate, systolic_bp, diastolic_bp, respiratory_rate]
 
+# When a visit that renews prescriptions writes one (Issue #4785). A drug whose current supply
+# (the discharge prescription or the last renewal: its start plus its days of supply) still runs
+# more than `refill_margin_days` past the visit is reviewed without a new prescription, so two
+# supplies of the same drug are never active at once; within the margin, after the end, or for a
+# drug with no supply on record or a changed dose, the visit writes it. The margin is a modelling
+# choice (about one week to arrange a refill before the last tablet), not taken from a guideline.
+_prescription_renewal:
+  refill_margin_days: 7
+
 # Disease-specific post-discharge follow-up
 _post_discharge:
   first_visit_days: 14
