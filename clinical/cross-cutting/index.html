@@ -1,0 +1,3512 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Population-driven, physiology-based synthetic Electronic Health Record generator (FHIR R4). Multi-country (US + JP), JP Core profile compliance, YAML-driven disease extension.
+">
+      
+      
+      
+        <link rel="canonical" href="https://tomookuyama.github.io/clinosim/clinical/cross-cutting/">
+      
+      
+        <link rel="prev" href="../nursing/">
+      
+      
+        <link rel="next" href="../editing-and-checking/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>Cross-cutting content - clinosim</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#cross-cutting-clinical-content" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow md-header--lifted" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="clinosim" class="md-header__button md-logo" aria-label="clinosim" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            clinosim
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Cross-cutting content
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/TomoOkuyama/clinosim" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    TomoOkuyama/clinosim
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+    
+      
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../.." class="md-tabs__link">
+        
+  
+  
+    
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../getting-started/installation/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Getting started
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../design-guides/project-concept-and-design/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Concepts
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../reference/cli/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Reference
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../architecture/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Architecture
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../" class="md-tabs__link">
+          
+  
+  
+    
+  
+  For clinicians
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../CONTRIBUTING-modules/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Guides
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../roadmap/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Development
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../governance/contributing/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Governance
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+    
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="clinosim" class="md-nav__button md-logo" aria-label="clinosim" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    clinosim
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/TomoOkuyama/clinosim" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    TomoOkuyama/clinosim
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Getting started
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Getting started
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../getting-started/installation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Installation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../getting-started/quick-start/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Quick start
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../getting-started/first-cohort/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Your first cohort
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../getting-started/configuration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Configuration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../getting-started/versioning/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Versioning & releases
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Concepts
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Concepts
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../design-guides/project-concept-and-design/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Project concept & design
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../design-guides/data-generation-walkthrough/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Data generation walkthrough
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../design-guides/implementation-rules/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Implementation rules
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../design-guides/shared-helpers-catalog/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Shared helpers catalog
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../design-guides/documentation-and-code-quality-policy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Documentation + code-quality policy
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../design-guides/fhir-data-generation-logic/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    FHIR data generation logic
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../design-guides/data-model-and-completeness-conventions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Data model conventions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../design-guides/condition-vocabulary-spec/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Condition vocabulary spec
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reference
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Reference
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/cli/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CLI
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/output-formats/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Output formats
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/llm-integration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    LLM integration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/datasets/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Datasets
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/datasets-full/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Datasets (full)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/code-systems/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Code systems
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/hospital-configuration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Hospital configuration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/extension-guide/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Extension guide
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/multi-country/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Multi-country
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/oncology-obstetric-service-lines/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Oncology + obstetric service lines
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/longitudinal/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Longitudinal state evolution
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../eval/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Evaluation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../eval-rules/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Evaluation rules
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/modules/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Modules
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/design/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Design (ADRs)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/scenario-flags/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Scenario flags
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_5" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../architecture/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Architecture
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_5" id="__nav_5_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Architecture
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../architecture/module-architecture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Module architecture
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../architecture/data-flow/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Data flow
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../architecture/module-dependency-graph/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Module dependency graph
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../architecture/post-c-refactor-split/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Post-C refactor layout (narrative + simulator + population engine split)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" checked>
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    For clinicians
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_6" id="__nav_6_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    For clinicians
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../specialties/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    By specialty
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../nursing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Nursing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Cross-cutting content
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Cross-cutting content
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#laboratory" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Laboratory
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#medications" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Medications
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#imaging-procedures-and-devices" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Imaging, procedures and devices
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#critical-care-resuscitation-and-code-status" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Critical care, resuscitation and code status
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#infection-control-and-hospital-acquired-infection" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Infection control and hospital-acquired infection
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#clinical-documents-and-narrative" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Clinical documents and narrative
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#diagnosis-codes-and-display-texts" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Diagnosis codes and display texts
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#japan-versus-the-united-states" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Japan versus the United States
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../editing-and-checking/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Editing and checking
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_7" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../recipes/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Guides
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_7" id="__nav_7_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Guides
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../CONTRIBUTING-modules/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Adding a module
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../clinical_documents/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Clinical documents
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../synthea-comparison/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Compare to Synthea
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../fhir-server-ingestion/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Load into a FHIR server
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../bedrock_setup/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Bedrock LLM setup
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_8" >
+        
+          
+          <label class="md-nav__link" for="__nav_8" id="__nav_8_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Development
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Development
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../roadmap/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Roadmap
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../development/testing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Testing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../development/reproducibility/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reproducibility
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../development/release-checklist/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Release checklist
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../development/issue-severity/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Issue severity
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../development/publishing-to-pypi/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Publishing to PyPI
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../development/changelog/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Changelog
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_9" >
+        
+          
+          <label class="md-nav__link" for="__nav_9" id="__nav_9_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Governance
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_9_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_9">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Governance
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../governance/contributing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Contributing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../governance/code-of-conduct/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Code of Conduct
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../governance/security/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Security
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../governance/citation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Citation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#laboratory" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Laboratory
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#medications" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Medications
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#imaging-procedures-and-devices" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Imaging, procedures and devices
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#critical-care-resuscitation-and-code-status" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Critical care, resuscitation and code status
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#infection-control-and-hospital-acquired-infection" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Infection control and hospital-acquired infection
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#clinical-documents-and-narrative" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Clinical documents and narrative
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#diagnosis-codes-and-display-texts" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Diagnosis codes and display texts
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#japan-versus-the-united-states" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Japan versus the United States
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+    <a href="https://github.com/TomoOkuyama/clinosim/edit/master/docs/clinical/cross-cutting.md" title="Edit this page" class="md-content__button md-icon" rel="edit">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M10 20H6V4h7v5h5v3.1l2-2V8l-6-6H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h4zm10.2-7c.1 0 .3.1.4.2l1.3 1.3c.2.2.2.6 0 .8l-1 1-2.1-2.1 1-1c.1-.1.2-.2.4-.2m0 3.9L14.1 23H12v-2.1l6.1-6.1z"/></svg>
+    </a>
+  
+  
+
+
+<h1 id="cross-cutting-clinical-content">Cross-cutting clinical content<a class="headerlink" href="#cross-cutting-clinical-content" title="Permanent link">&para;</a></h1>
+<p>Japanese: <a href="../cross-cutting.ja/"><code>cross-cutting.ja.md</code></a>. Index: <a href="../"><code>README.md</code></a>.</p>
+<p>Content that every specialty shares: laboratory, medications, imaging and procedures, critical care, infection control, documents, diagnosis codes, and the Japan versus United States differences. Adding a new lab, drug or rule is covered by the recipes (<a href="../../recipes/lab/">lab</a>, <a href="../../recipes/drug/">drug</a>, <a href="../../recipes/interaction-rule/">interaction rule</a>, <a href="../../recipes/document-type/">document type</a>, <a href="../../recipes/country/">country</a>); this page tells you where the existing content is.</p>
+<h2 id="laboratory">Laboratory<a class="headerlink" href="#laboratory" title="Permanent link">&para;</a></h2>
+<p>Lab values are not stored per patient in a file. Each patient has hidden physiological state variables (inflammation, volume, perfusion, renal, hepatic, coagulation, pH and others) and the lab values are derived from them by formulas in code. So to change how a lab behaves in a disease, change the disease's state course in its file (<code>initial_state_impact</code>, <code>course_archetypes</code>, <code>complications</code>); to change the lab's own properties, edit the files below.</p>
+<table>
+<thead>
+<tr>
+<th>Clinical item</th>
+<th>File</th>
+<th>What it holds</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Analyte catalogue</td>
+<td><code>clinosim/modules/observation/reference_data/lab_constants.yaml</code></td>
+<td>For each analyte: unit, biological and analytical variation, precision, baseline normal values, physiological limits, panic thresholds</td>
+</tr>
+<tr>
+<td>Panels</td>
+<td><code>clinosim/modules/observation/reference_data/lab_panels.yaml</code></td>
+<td>Component analytes of each panel</td>
+</tr>
+<tr>
+<td>Order-name aliases and routing</td>
+<td><code>clinosim/modules/observation/reference_data/lab_aliases.yaml</code>, <code>order_routing.yaml</code></td>
+<td>What an order name resolves to. A wrong entry here fails silently</td>
+</tr>
+<tr>
+<td>Reference ranges, United States</td>
+<td><code>clinosim/locale/us/reference_range_lab.yaml</code></td>
+<td>Reference ranges</td>
+</tr>
+<tr>
+<td>Reference ranges, Japan</td>
+<td><code>clinosim/locale/jp/reference_range_lab.yaml</code></td>
+<td>JCCLS shared reference ranges (2022), therapeutic ranges and health-checkup ranges</td>
+</tr>
+<tr>
+<td>Reference ranges, children</td>
+<td><code>clinosim/modules/observation/reference_data/pediatric_reference_ranges.yaml</code></td>
+<td>Vital-sign and lab ranges by age</td>
+</tr>
+<tr>
+<td>Microbiology</td>
+<td><code>clinosim/modules/observation/reference_data/microbiology.yaml</code></td>
+<td>Cultures, organisms, antibiotics tested for susceptibility</td>
+</tr>
+<tr>
+<td>Hemolysis and redraw</td>
+<td><code>clinosim/modules/observation/reference_data/hemolysis_redraw.yaml</code></td>
+<td>Pre-analytical redraw behavior</td>
+</tr>
+<tr>
+<td>Lab display names</td>
+<td><code>clinosim/locale/shared/lab_display.yaml</code></td>
+<td>English and Japanese names</td>
+</tr>
+<tr>
+<td>Qualitative result wording, abnormal flags</td>
+<td><code>clinosim/locale/shared/lab_result_terms.yaml</code>, <code>narrative_lab_flags.yaml</code></td>
+<td>Positive/negative terms and H/L flags in notes</td>
+</tr>
+<tr>
+<td>Codes</td>
+<td><code>clinosim/codes/data/loinc.yaml</code>, <code>jlac10.yaml</code>, <code>loinc-maps.yaml</code>, <code>ucum-aliases.yaml</code></td>
+<td>LOINC (international), JLAC10 (Japan), units. Each is checked against an authoritative snapshot in <code>clinosim/codes/authoritative/</code></td>
+</tr>
+<tr>
+<td>Name-to-code per country</td>
+<td><code>clinosim/locale/us/code_mapping_lab.yaml</code>, <code>clinosim/locale/jp/code_mapping_lab.yaml</code></td>
+<td>Internal lab name to national code</td>
+</tr>
+<tr>
+<td>Monitoring labs for chronic drugs</td>
+<td><code>clinosim/modules/monitoring/reference_data/medication_monitoring.yaml</code></td>
+<td>Which labs are checked for which drug</td>
+</tr>
+<tr>
+<td>Medication effect on labs</td>
+<td><code>clinosim/modules/observation/reference_data/medication_effect_onset.yaml</code>, <code>medication_effect_washout.yaml</code>, <code>medication_effect_reversal.yaml</code></td>
+<td>Days for a drug to act on a lab, wash-out and reversal</td>
+</tr>
+<tr>
+<td>Infection effect on labs</td>
+<td><code>clinosim/modules/hai/reference_data/hai_lab_lift.yaml</code></td>
+<td>Lab change from a hospital-acquired infection</td>
+</tr>
+<tr>
+<td>Plausibility gates used by <code>eval</code></td>
+<td><code>clinosim/eval/reference_data/lab-plausibility-bounds.yaml</code>, <code>condition-lab-pairings.yaml</code></td>
+<td>Bounds and expected disease-lab pairings</td>
+</tr>
+</tbody>
+</table>
+<p>Derivation of lab values and vital signs from the patient state is in code (see <a href="../editing-and-checking/#what-lives-in-code-and-how-to-request-a-change">editing and checking</a>). The specification is <a href="../../design-guides/lab-orders-and-results-spec/"><code>docs/design-guides/lab-orders-and-results-spec.md</code></a>.</p>
+<h2 id="medications">Medications<a class="headerlink" href="#medications" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Clinical item</th>
+<th>File</th>
+<th>What it holds</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Drug catalogue</td>
+<td><code>clinosim/codes/data/drugs.yaml</code></td>
+<td>The single source for drug identity: English and Japanese names, class, routes, pointers to codes</td>
+</tr>
+<tr>
+<td>Doses and regimens of a disease</td>
+<td>the <code>drugs:</code> block of the disease file (<a href="../specialties/">specialties</a>)</td>
+<td>First-line and alternatives per country (<code>japan</code>, <code>us</code>), dose, route, renal adjustment, pregnancy safety, oral step-down</td>
+</tr>
+<tr>
+<td>Home medications for chronic disease</td>
+<td><code>clinosim/locale/shared/chronic_medications.yaml</code></td>
+<td>Home drugs by ICD code</td>
+</tr>
+<tr>
+<td>Intravenous defaults, maintenance fluid</td>
+<td><code>clinosim/locale/shared/iv_infusion_defaults.yaml</code>, <code>clinosim/modules/order/reference_data/maintenance_iv_fluid.yaml</code></td>
+<td></td>
+</tr>
+<tr>
+<td>Label dose limits</td>
+<td><code>clinosim/modules/order/reference_data/label_dose_limits.yaml</code></td>
+<td>Maximum doses from the product label</td>
+</tr>
+<tr>
+<td>Dose range choice, children</td>
+<td><code>clinosim/modules/order/reference_data/dose_range_resolution.yaml</code>, <code>pediatric_dosing.yaml</code></td>
+<td>How a dose is chosen within a range; weight-based dosing</td>
+</tr>
+<tr>
+<td>Special dosing</td>
+<td><code>clinosim/modules/order/reference_data/insulin_initiation.yaml</code>, <code>calvert_dosing.yaml</code>, <code>prn_bronchodilator_trigger.yaml</code></td>
+<td>Insulin start, carboplatin by AUC, as-needed bronchodilator</td>
+</tr>
+<tr>
+<td>Stopping, superseding, holding</td>
+<td><code>clinosim/modules/order/reference_data/stop_reasons.yaml</code>, <code>medication_supersede.yaml</code>, <code>permissive_hypertension_hold.yaml</code>, <code>anticoagulant_reversal.yaml</code>, <code>clinosim/locale/shared/medication_hold_reasons.yaml</code></td>
+<td>Reasons and rules</td>
+</tr>
+<tr>
+<td>Interactions (class by class)</td>
+<td><code>clinosim/modules/drug_safety/reference_data/contraindications.yaml</code></td>
+<td>Each rule has a <code>source:</code></td>
+</tr>
+<tr>
+<td>Drug versus active disease</td>
+<td><code>clinosim/modules/drug_safety/reference_data/disease_contraindications.yaml</code></td>
+<td>Drug class by disease</td>
+</tr>
+<tr>
+<td>Allergy</td>
+<td><code>clinosim/modules/drug_safety/reference_data/allergy_contraindications.yaml</code>, <code>clinosim/modules/allergy/reference_data/allergens.yaml</code></td>
+<td>Cross-reactivity; allergen list with prevalence by age</td>
+</tr>
+<tr>
+<td>Age, sex and pregnancy gates</td>
+<td><code>clinosim/modules/drug_safety/reference_data/demographic_gates.yaml</code>, <code>clinosim/locale/shared/pregnancy_substitutions.yaml</code></td>
+<td></td>
+</tr>
+<tr>
+<td>Renal rules</td>
+<td><code>clinosim/modules/drug_safety/reference_data/renal_medication_rules.yaml</code>, <code>clinosim/modules/renal/reference_data/renal_antibiotic_dosing.yaml</code></td>
+<td></td>
+</tr>
+<tr>
+<td>Substitution, hyperkalemia, vasoactive hold</td>
+<td><code>clinosim/modules/drug_safety/reference_data/drug_substitution.yaml</code>, <code>hyperkalemia_response.yaml</code>, <code>vasoactive_hold.yaml</code></td>
+<td></td>
+</tr>
+<tr>
+<td>Antibiotics</td>
+<td><code>clinosim/modules/antibiotic/reference_data/hai_empirical.yaml</code>, <code>narrow_ladder.yaml</code>, <code>clinosim/modules/order/reference_data/antibiotic_step_down.yaml</code></td>
+<td>Empiric regimens for hospital-acquired infection, narrowing by culture, intravenous-to-oral switch</td>
+</tr>
+<tr>
+<td>Prophylaxis</td>
+<td><code>clinosim/modules/prophylaxis/reference_data/prophylaxis_rules.yaml</code></td>
+<td>Venous thromboembolism prophylaxis, creatinine clearance, skip conditions</td>
+</tr>
+<tr>
+<td>Immunization</td>
+<td><code>clinosim/modules/immunization/reference_data/vaccination_precautions.yaml</code>, <code>clinosim/locale/us/immunization_schedule.yaml</code>, <code>clinosim/locale/jp/immunization_schedule.yaml</code></td>
+<td></td>
+</tr>
+<tr>
+<td>Drug codes</td>
+<td><code>clinosim/codes/data/rxnorm.yaml</code> (United States), <code>yj.yaml</code>, <code>hot7.yaml</code> (Japan)</td>
+<td>Authoritative snapshots in <code>clinosim/codes/authoritative/</code></td>
+</tr>
+<tr>
+<td>Japanese instructions</td>
+<td><code>clinosim/locale/jp/patient_instructions_ja.yaml</code>, <code>clinosim/locale/shared/med_terms.yaml</code></td>
+<td>Patient-facing dose phrases</td>
+</tr>
+</tbody>
+</table>
+<p>Narrow-spectrum antibiotic default doses are in code (see <a href="../editing-and-checking/#what-lives-in-code-and-how-to-request-a-change">editing and checking</a>). Specification: <a href="../../design-guides/medication-lifecycle-spec/"><code>docs/design-guides/medication-lifecycle-spec.md</code></a>.</p>
+<h2 id="imaging-procedures-and-devices">Imaging, procedures and devices<a class="headerlink" href="#imaging-procedures-and-devices" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Clinical item</th>
+<th>File</th>
+<th>What it holds</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Modalities and body sites</td>
+<td><code>clinosim/modules/imaging/reference_data/modalities.yaml</code>, <code>body_sites.yaml</code></td>
+<td>Modality and site with their codes</td>
+</tr>
+<tr>
+<td>Order name to study</td>
+<td><code>clinosim/modules/imaging/reference_data/exam_region_patterns.yaml</code>, <code>view_labels.yaml</code></td>
+<td>Order wording mapped to modality, site and views</td>
+</tr>
+<tr>
+<td>Report text</td>
+<td><code>clinosim/modules/imaging/reference_data/impression_templates.yaml</code>, <code>cardiac_reports.yaml</code></td>
+<td>Normal and abnormal reports per disease; ECG and coronary angiography</td>
+</tr>
+<tr>
+<td>Follow-up consistency, bedside examinations</td>
+<td><code>clinosim/modules/imaging/reference_data/follow_up_consistency.yaml</code>, <code>bedside_examinations.yaml</code></td>
+<td></td>
+</tr>
+<tr>
+<td>Procedures</td>
+<td><code>clinosim/modules/procedure/reference_data/procedure_rules.yaml</code>, <code>procedure_details.yaml</code></td>
+<td>Bedside and interventional dispatch; laterality and access site</td>
+</tr>
+<tr>
+<td>Operations</td>
+<td>the <code>procedure:</code> block of a surgical disease file</td>
+<td>Operation, approach, implants, time to surgery</td>
+</tr>
+<tr>
+<td>Procedure codes</td>
+<td><code>clinosim/codes/data/clinosim-procedure-catalog.yaml</code>, <code>cpt.yaml</code>, <code>k-codes.yaml</code>, <code>clinosim/locale/us/code_mapping_procedure.yaml</code>, <code>clinosim/locale/jp/code_mapping_procedure.yaml</code></td>
+<td>CPT (United States), K-codes (Japan)</td>
+</tr>
+<tr>
+<td>Devices</td>
+<td><code>clinosim/modules/device/reference_data/devices.yaml</code>, <code>device_removal.yaml</code></td>
+<td>Catheters and lines, days in place</td>
+</tr>
+<tr>
+<td>Dialysis for AKI</td>
+<td><code>clinosim/modules/renal/reference_data/renal_replacement.yaml</code></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h2 id="critical-care-resuscitation-and-code-status">Critical care, resuscitation and code status<a class="headerlink" href="#critical-care-resuscitation-and-code-status" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Clinical item</th>
+<th>File</th>
+<th>What it holds</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ICU stay end</td>
+<td><code>clinosim/modules/critical_care/reference_data/icu_step_down.yaml</code></td>
+<td>When an ICU stay ends</td>
+</tr>
+<tr>
+<td>Oxygen weaning</td>
+<td><code>clinosim/modules/critical_care/reference_data/oxygen_course.yaml</code></td>
+<td></td>
+</tr>
+<tr>
+<td>Vasopressors</td>
+<td><code>clinosim/simulator/reference_data/vasopressor_initiation.yaml</code>, <code>vasoactive_weaning.yaml</code></td>
+<td>When they start and how they are weaned</td>
+</tr>
+<tr>
+<td>Resuscitation</td>
+<td><code>clinosim/modules/resuscitation/reference_data/resuscitation_rules.yaml</code></td>
+<td>The attempt that ends an in-hospital death of a full-code patient: tier, procedure, duration, epinephrine</td>
+</tr>
+<tr>
+<td>Code status</td>
+<td><code>clinosim/modules/code_status/reference_data/code_status.yaml</code>, <code>clinosim/locale/us/code_status_rates.yaml</code>, <code>clinosim/locale/jp/code_status_rates.yaml</code></td>
+<td>Full code, DNR, DNR and DNI, comfort care, by age and context, per country</td>
+</tr>
+<tr>
+<td>Death certification</td>
+<td><code>clinosim/modules/document/reference_data/death_cause_chain.yaml</code>, <code>death_course.yaml</code>, <code>clinosim/locale/shared/discharge_outcomes.yaml</code></td>
+<td>Cause-of-death chain and course</td>
+</tr>
+</tbody>
+</table>
+<p>Airway, shock and ICU escalation thresholds are in code (see <a href="../editing-and-checking/#what-lives-in-code-and-how-to-request-a-change">editing and checking</a>).</p>
+<h2 id="infection-control-and-hospital-acquired-infection">Infection control and hospital-acquired infection<a class="headerlink" href="#infection-control-and-hospital-acquired-infection" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Clinical item</th>
+<th>File</th>
+<th>What it holds</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Rates</td>
+<td><code>clinosim/modules/hai/reference_data/hai_rates.yaml</code></td>
+<td>Device-associated infection per 1000 device-days (CDC NHSN)</td>
+</tr>
+<tr>
+<td>Organisms and resistance</td>
+<td><code>clinosim/modules/hai/reference_data/hai_organisms.yaml</code>, <code>hai_antibiogram.yaml</code></td>
+<td>Causative organisms; antibiogram</td>
+</tr>
+<tr>
+<td>Specimens, codes</td>
+<td><code>clinosim/modules/hai/reference_data/hai_specimens.yaml</code>, <code>hai_codes.yaml</code></td>
+<td></td>
+</tr>
+<tr>
+<td>Device days</td>
+<td><code>clinosim/modules/device/reference_data/devices.yaml</code></td>
+<td>Exposure that drives the rates</td>
+</tr>
+<tr>
+<td>Treatment</td>
+<td>see <a href="#medications">medications</a></td>
+<td>Empiric antibiotics</td>
+</tr>
+</tbody>
+</table>
+<p>Overview: <code>clinosim/modules/hai/README.md</code>.</p>
+<h2 id="clinical-documents-and-narrative">Clinical documents and narrative<a class="headerlink" href="#clinical-documents-and-narrative" title="Permanent link">&para;</a></h2>
+<p>The list of document types (13 for the United States, 18 for Japan), their codes and how to edit the text prompts are in <a href="../../clinical_documents/"><code>docs/clinical_documents.md</code></a>. The files that hold document content:</p>
+<table>
+<thead>
+<tr>
+<th>Clinical item</th>
+<th>File</th>
+<th>What it holds</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Document types and sections</td>
+<td><code>clinosim/modules/document/reference_data/document_type_specs.yaml</code>, <code>section_catalog.yaml</code></td>
+<td>Which sections a document has</td>
+</tr>
+<tr>
+<td>History, examination</td>
+<td><code>clinosim/modules/document/reference_data/hpi_pertinent_negatives.yaml</code>, <code>physical_exam_findings.yaml</code>, <code>disease_exam.yaml</code>, <code>progress_exam.yaml</code></td>
+<td></td>
+</tr>
+<tr>
+<td>Progress notes</td>
+<td><code>clinosim/modules/document/reference_data/progress_course.yaml</code>, <code>progress_symptoms.yaml</code>, <code>progress_vitals.yaml</code>, <code>notable_labs.yaml</code>, <code>interval_events.yaml</code>, <code>drug_plan_priority.yaml</code></td>
+<td></td>
+</tr>
+<tr>
+<td>Discharge and transfer</td>
+<td><code>clinosim/modules/document/reference_data/hospital_course.yaml</code>, <code>clinosim-discharge-instruction.yaml</code>, <code>ed_note_admitted.yaml</code>, <code>referral_recipients.yaml</code></td>
+<td></td>
+</tr>
+<tr>
+<td>Outpatient notes</td>
+<td><code>clinosim/modules/document/reference_data/visit_reason_soap.yaml</code>, <code>chronic_soap_templates.yaml</code>, <code>outpatient_results.yaml</code></td>
+<td></td>
+</tr>
+<tr>
+<td>Hedging phrases</td>
+<td><code>clinosim/modules/document/reference_data/hedging_phrases.yaml</code></td>
+<td></td>
+</tr>
+<tr>
+<td>Wording tables (English and Japanese)</td>
+<td><code>clinosim/locale/shared/narrative_phrases.yaml</code>, <code>narrative_labels.yaml</code>, <code>narrative_archetypes.yaml</code>, <code>narrative_complications.yaml</code>, <code>narrative_imaging.yaml</code>, <code>narrative_lab_flags.yaml</code>, <code>inpatient_subjective_pool.yaml</code>, <code>vocabulary.yaml</code></td>
+<td>The main phrase tree and its labels</td>
+</tr>
+<tr>
+<td>Language-model prompts</td>
+<td><code>clinosim/modules/llm_service/prompts/en/narrative_seed.yaml</code>, <code>clinosim/modules/llm_service/prompts/ja/narrative_seed.yaml</code></td>
+<td>Prompt text; write the Japanese prompt in Japanese, the English one in English</td>
+</tr>
+<tr>
+<td>Japanese national profile</td>
+<td><a href="../../jp-clins/"><code>docs/jp-clins.md</code></a></td>
+<td>Coverage of JP-CLINS</td>
+</tr>
+</tbody>
+</table>
+<p>The words a note uses for abnormal values ("elevated", "markedly") and the sentence skeletons of some sections are in code: <code>clinosim/modules/document/narrative/_narrative_interpretation_thresholds.py</code> and <code>clinosim/modules/document/narrative/renderers/section_builders/</code>. Specification: <a href="../../design-guides/narrative-and-document-generation-spec/"><code>docs/design-guides/narrative-and-document-generation-spec.md</code></a>.</p>
+<h2 id="diagnosis-codes-and-display-texts">Diagnosis codes and display texts<a class="headerlink" href="#diagnosis-codes-and-display-texts" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Clinical item</th>
+<th>File</th>
+<th>What it holds</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ICD-10-CM (United States)</td>
+<td><code>clinosim/codes/data/icd-10-cm.yaml</code></td>
+<td>Billable codes</td>
+</tr>
+<tr>
+<td>ICD-10 (Japan, MHLW 2013)</td>
+<td><code>clinosim/codes/data/icd-10.yaml</code>, <code>medis-disease-keyno.yaml</code></td>
+<td>Codes and the MEDIS standard disease key</td>
+</tr>
+<tr>
+<td>SNOMED CT</td>
+<td><code>clinosim/codes/data/snomed-ct.yaml</code>, <code>snomed-maps.yaml</code></td>
+<td></td>
+</tr>
+<tr>
+<td>Short names, severity</td>
+<td><code>clinosim/codes/data/condition-short-name.yaml</code>, <code>jp-condition-severity.yaml</code></td>
+<td></td>
+</tr>
+<tr>
+<td>Internal id to national code</td>
+<td><code>clinosim/locale/us/code_mapping_diagnosis.yaml</code>, <code>clinosim/locale/jp/code_mapping_diagnosis.yaml</code></td>
+<td></td>
+</tr>
+<tr>
+<td>Coding rules</td>
+<td><code>clinosim/simulator/reference_data/diagnosis_rules.yaml</code></td>
+<td></td>
+</tr>
+<tr>
+<td>Sex restrictions</td>
+<td><code>clinosim/modules/diagnosis/reference_data/icd10_sex_restrictions.yaml</code></td>
+<td></td>
+</tr>
+<tr>
+<td>Complication codes</td>
+<td><code>clinosim/modules/clinical_course/reference_data/complication_diagnosis_codes.yaml</code></td>
+<td></td>
+</tr>
+<tr>
+<td>Authoritative snapshots</td>
+<td><code>clinosim/codes/authoritative/README.md</code></td>
+<td>The official master each code is checked against</td>
+</tr>
+</tbody>
+</table>
+<p>Display rule: in an English code system the English display is kept; the localized text goes in the <code>text</code> field. See <a href="../../design-guides/code-mapping-and-localization-spec/"><code>docs/design-guides/code-mapping-and-localization-spec.md</code></a> and <a href="../../reference/code-systems/"><code>docs/reference/code-systems.md</code></a>.</p>
+<h2 id="japan-versus-the-united-states">Japan versus the United States<a class="headerlink" href="#japan-versus-the-united-states" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Where</th>
+<th>What differs</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>clinosim/locale/us/</code> and <code>clinosim/locale/jp/</code></td>
+<td>Per-country epidemiology, reference ranges, code mappings, practice patterns (<code>care_practice.yaml</code>), code-status rates. Shared English and Japanese wording is in <code>clinosim/locale/shared/</code></td>
+</tr>
+<tr>
+<td>Inside a disease file</td>
+<td><code>drugs.first_line</code> under the <code>japan</code> and <code>us</code> slots, <code>target_los</code>, <code>outcome_benchmarks</code>; text fields with <code>en</code> and <code>ja</code></td>
+</tr>
+<tr>
+<td>Japan only</td>
+<td>Care level, JCCLS reference ranges, JLAC10, YJ and HOT drug codes, K-codes, health-checkup content, MEDIS disease key</td>
+</tr>
+<tr>
+<td>United States only</td>
+<td>ICD-10-CM, RxNorm, CPT, <code>clinosim/locale/us/ckd_under60_prevalence.yaml</code></td>
+</tr>
+<tr>
+<td>Hospital and staffing</td>
+<td><code>clinosim/config/hospital_small.yaml</code>, <code>hospital_operations.yaml</code>, <code>hospital_large.yaml</code>; per-country practice <code>clinosim/config/us.yaml</code>, <code>clinosim/config/japan.yaml</code></td>
+</tr>
+<tr>
+<td>Country logic in code</td>
+<td><code>clinosim/countries/jp/</code> (lab coding, drug order codes, triage)</td>
+</tr>
+</tbody>
+</table>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../nursing/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Nursing">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Nursing
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../editing-and-checking/" class="md-footer__link md-footer__link--next" aria-label="Next: Editing and checking">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                Editing and checking
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+</div>
+      
+        
+<div class="md-social">
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://github.com/TomoOkuyama/clinosim" target="_blank" rel="noopener" title="github.com" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.tabs.sticky", "navigation.sections", "navigation.expand", "navigation.top", "navigation.indexes", "navigation.footer", "toc.follow", "content.code.copy", "content.action.edit", "search.highlight", "search.suggest"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>

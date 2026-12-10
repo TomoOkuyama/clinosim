@@ -1,0 +1,3330 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Population-driven, physiology-based synthetic Electronic Health Record generator (FHIR R4). Multi-country (US + JP), JP Core profile compliance, YAML-driven disease extension.
+">
+      
+      
+      
+        <link rel="canonical" href="https://tomookuyama.github.io/clinosim/clinical/cross-cutting.ja/">
+      
+      
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>領域横断の臨床内容 - clinosim</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#領域横断の臨床内容" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow md-header--lifted" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="clinosim" class="md-header__button md-logo" aria-label="clinosim" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            clinosim
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              領域横断の臨床内容
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/TomoOkuyama/clinosim" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    TomoOkuyama/clinosim
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+    
+      
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../.." class="md-tabs__link">
+        
+  
+  
+    
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../getting-started/installation/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Getting started
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../design-guides/project-concept-and-design/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Concepts
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../reference/cli/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Reference
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../architecture/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Architecture
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../" class="md-tabs__link">
+          
+  
+  
+    
+  
+  For clinicians
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../CONTRIBUTING-modules/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Guides
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../roadmap/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Development
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../governance/contributing/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Governance
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+    
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="clinosim" class="md-nav__button md-logo" aria-label="clinosim" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    clinosim
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/TomoOkuyama/clinosim" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    TomoOkuyama/clinosim
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Getting started
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Getting started
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../getting-started/installation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Installation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../getting-started/quick-start/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Quick start
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../getting-started/first-cohort/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Your first cohort
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../getting-started/configuration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Configuration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../getting-started/versioning/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Versioning & releases
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Concepts
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Concepts
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../design-guides/project-concept-and-design/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Project concept & design
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../design-guides/data-generation-walkthrough/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Data generation walkthrough
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../design-guides/implementation-rules/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Implementation rules
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../design-guides/shared-helpers-catalog/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Shared helpers catalog
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../design-guides/documentation-and-code-quality-policy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Documentation + code-quality policy
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../design-guides/fhir-data-generation-logic/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    FHIR data generation logic
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../design-guides/data-model-and-completeness-conventions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Data model conventions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../design-guides/condition-vocabulary-spec/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Condition vocabulary spec
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reference
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Reference
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/cli/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CLI
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/output-formats/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Output formats
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/llm-integration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    LLM integration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/datasets/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Datasets
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/datasets-full/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Datasets (full)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/code-systems/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Code systems
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/hospital-configuration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Hospital configuration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/extension-guide/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Extension guide
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/multi-country/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Multi-country
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/oncology-obstetric-service-lines/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Oncology + obstetric service lines
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/longitudinal/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Longitudinal state evolution
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../eval/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Evaluation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../eval-rules/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Evaluation rules
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/modules/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Modules
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/design/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Design (ADRs)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/scenario-flags/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Scenario flags
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_5" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../architecture/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Architecture
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_5" id="__nav_5_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Architecture
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../architecture/module-architecture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Module architecture
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../architecture/data-flow/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Data flow
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../architecture/module-dependency-graph/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Module dependency graph
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../architecture/post-c-refactor-split/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Post-C refactor layout (narrative + simulator + population engine split)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_6" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    For clinicians
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_6" id="__nav_6_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    For clinicians
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../specialties/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    By specialty
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../nursing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Nursing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../cross-cutting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Cross-cutting content
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../editing-and-checking/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Editing and checking
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_7" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../recipes/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Guides
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_7" id="__nav_7_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Guides
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../CONTRIBUTING-modules/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Adding a module
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../clinical_documents/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Clinical documents
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../synthea-comparison/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Compare to Synthea
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../fhir-server-ingestion/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Load into a FHIR server
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../bedrock_setup/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Bedrock LLM setup
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_8" >
+        
+          
+          <label class="md-nav__link" for="__nav_8" id="__nav_8_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Development
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Development
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../roadmap/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Roadmap
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../development/testing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Testing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../development/reproducibility/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reproducibility
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../development/release-checklist/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Release checklist
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../development/issue-severity/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Issue severity
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../development/publishing-to-pypi/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Publishing to PyPI
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../development/changelog/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Changelog
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_9" >
+        
+          
+          <label class="md-nav__link" for="__nav_9" id="__nav_9_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Governance
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_9_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_9">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Governance
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../governance/contributing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Contributing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../governance/code-of-conduct/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Code of Conduct
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../governance/security/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Security
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../governance/citation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Citation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#検査" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        検査
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#薬剤" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        薬剤
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#画像処置デバイス" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        画像・処置・デバイス
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#集中治療蘇生コードステータス" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        集中治療・蘇生・コードステータス
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#感染対策院内感染" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        感染対策・院内感染
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#臨床文書と記録文" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        臨床文書と記録文
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#診断コードと表示名" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        診断コードと表示名
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#日本と米国の違い" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        日本と米国の違い
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+    <a href="https://github.com/TomoOkuyama/clinosim/edit/master/docs/clinical/cross-cutting.ja.md" title="Edit this page" class="md-content__button md-icon" rel="edit">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M10 20H6V4h7v5h5v3.1l2-2V8l-6-6H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h4zm10.2-7c.1 0 .3.1.4.2l1.3 1.3c.2.2.2.6 0 .8l-1 1-2.1-2.1 1-1c.1-.1.2-.2.4-.2m0 3.9L14.1 23H12v-2.1l6.1-6.1z"/></svg>
+    </a>
+  
+  
+
+
+<h1 id="領域横断の臨床内容">領域横断の臨床内容<a class="headerlink" href="#領域横断の臨床内容" title="Permanent link">&para;</a></h1>
+<p>英語版: <a href="../cross-cutting/"><code>cross-cutting.md</code></a>。目次: <a href="../README.ja/"><code>README.ja.md</code></a>。</p>
+<p>全科で共有する内容です。検査、薬剤、画像と処置、集中治療、感染対策、文書、診断コード、日本と米国の違いを扱います。新しい検査、薬剤、ルールの追加は recipe (<a href="../../recipes/lab.ja/">検査</a>、<a href="../../recipes/drug.ja/">薬剤</a>、<a href="../../recipes/interaction-rule.ja/">相互作用ルール</a>、<a href="../../recipes/document-type.ja/">文書種別</a>、<a href="../../recipes/country.ja/">国</a>) にあります。このページは、既存の内容がどこにあるかを示します。</p>
+<h2 id="検査">検査<a class="headerlink" href="#検査" title="Permanent link">&para;</a></h2>
+<p>検査値は患者ごとにファイルに保存されているわけではありません。各患者は隠れた生理状態の変数 (炎症、体液量、灌流、腎、肝、凝固、pH など) を持ち、検査値はそこからコード内の式で導かれます。したがって、ある疾患での検査の挙動を変えたいときは、その疾患ファイルの状態の経過 (<code>initial_state_impact</code>、<code>course_archetypes</code>、<code>complications</code>) を変えます。検査項目そのものの性質を変えるときは、下のファイルを編集します。</p>
+<table>
+<thead>
+<tr>
+<th>臨床項目</th>
+<th>ファイル</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>検査項目の一覧</td>
+<td><code>clinosim/modules/observation/reference_data/lab_constants.yaml</code></td>
+<td>項目ごとに、単位、生物学的・分析的変動、精度、基準となる正常値、生理的な限界、パニック値</td>
+</tr>
+<tr>
+<td>パネル</td>
+<td><code>clinosim/modules/observation/reference_data/lab_panels.yaml</code></td>
+<td>各パネルの構成項目</td>
+</tr>
+<tr>
+<td>オーダー名の別名と振り分け</td>
+<td><code>clinosim/modules/observation/reference_data/lab_aliases.yaml</code>、<code>order_routing.yaml</code></td>
+<td>オーダー名がどの項目に解決されるか。ここの誤りは気付かれずに通る</td>
+</tr>
+<tr>
+<td>基準範囲 (米国)</td>
+<td><code>clinosim/locale/us/reference_range_lab.yaml</code></td>
+<td>基準範囲</td>
+</tr>
+<tr>
+<td>基準範囲 (日本)</td>
+<td><code>clinosim/locale/jp/reference_range_lab.yaml</code></td>
+<td>JCCLS 共用基準範囲 (2022)、治療域、健診の基準範囲</td>
+</tr>
+<tr>
+<td>基準範囲 (小児)</td>
+<td><code>clinosim/modules/observation/reference_data/pediatric_reference_ranges.yaml</code></td>
+<td>年齢別のバイタルサイン・検査の基準範囲</td>
+</tr>
+<tr>
+<td>微生物検査</td>
+<td><code>clinosim/modules/observation/reference_data/microbiology.yaml</code></td>
+<td>培養、菌種、感受性を調べる抗菌薬</td>
+</tr>
+<tr>
+<td>溶血と再採血</td>
+<td><code>clinosim/modules/observation/reference_data/hemolysis_redraw.yaml</code></td>
+<td>分析前の再採血の挙動</td>
+</tr>
+<tr>
+<td>検査の表示名</td>
+<td><code>clinosim/locale/shared/lab_display.yaml</code></td>
+<td>英語と日本語の名称</td>
+</tr>
+<tr>
+<td>定性結果の文言、異常フラグ</td>
+<td><code>clinosim/locale/shared/lab_result_terms.yaml</code>、<code>narrative_lab_flags.yaml</code></td>
+<td>記録中の陽性・陰性の表現と H/L フラグ</td>
+</tr>
+<tr>
+<td>コード</td>
+<td><code>clinosim/codes/data/loinc.yaml</code>、<code>jlac10.yaml</code>、<code>loinc-maps.yaml</code>、<code>ucum-aliases.yaml</code></td>
+<td>LOINC (国際)、JLAC10 (日本)、単位。いずれも <code>clinosim/codes/authoritative/</code> の公式スナップショットと照合される</td>
+</tr>
+<tr>
+<td>国別の名称からコードへの対応</td>
+<td><code>clinosim/locale/us/code_mapping_lab.yaml</code>、<code>clinosim/locale/jp/code_mapping_lab.yaml</code></td>
+<td>内部の検査名から国のコードへ</td>
+</tr>
+<tr>
+<td>慢性疾患の薬剤に対するモニタリング検査</td>
+<td><code>clinosim/modules/monitoring/reference_data/medication_monitoring.yaml</code></td>
+<td>どの薬剤でどの検査を行うか</td>
+</tr>
+<tr>
+<td>薬剤が検査値に与える影響</td>
+<td><code>clinosim/modules/observation/reference_data/medication_effect_onset.yaml</code>、<code>medication_effect_washout.yaml</code>、<code>medication_effect_reversal.yaml</code></td>
+<td>薬剤が検査値に効き始めるまでの日数、洗い出し、反転</td>
+</tr>
+<tr>
+<td>感染が検査値に与える影響</td>
+<td><code>clinosim/modules/hai/reference_data/hai_lab_lift.yaml</code></td>
+<td>院内感染による検査値の変化</td>
+</tr>
+<tr>
+<td><code>eval</code> が使う妥当性の境界</td>
+<td><code>clinosim/eval/reference_data/lab-plausibility-bounds.yaml</code>、<code>condition-lab-pairings.yaml</code></td>
+<td>値の上下限と、疾患と検査の期待される組み合わせ</td>
+</tr>
+</tbody>
+</table>
+<p>患者の状態から検査値とバイタルサインを導く部分はコードにあります (<a href="../editing-and-checking.ja/">編集と確認</a> を参照)。仕様は <a href="../../design-guides/lab-orders-and-results-spec.ja/"><code>docs/design-guides/lab-orders-and-results-spec.ja.md</code></a> です。</p>
+<h2 id="薬剤">薬剤<a class="headerlink" href="#薬剤" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>臨床項目</th>
+<th>ファイル</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>薬剤カタログ</td>
+<td><code>clinosim/codes/data/drugs.yaml</code></td>
+<td>薬剤の同一性の唯一の出所。英語・日本語の名称、薬効分類、投与経路、コードへの参照</td>
+</tr>
+<tr>
+<td>疾患ごとの用量・レジメン</td>
+<td>疾患ファイルの <code>drugs:</code> ブロック (<a href="../specialties.ja/">診療科別</a>)</td>
+<td>国別 (<code>japan</code>、<code>us</code>) の第一選択と代替、用量、経路、腎機能による調整、妊娠時の安全性、経口への切り替え</td>
+</tr>
+<tr>
+<td>慢性疾患の常用薬</td>
+<td><code>clinosim/locale/shared/chronic_medications.yaml</code></td>
+<td>ICD コード別の常用薬</td>
+</tr>
+<tr>
+<td>点滴の既定値、維持輸液</td>
+<td><code>clinosim/locale/shared/iv_infusion_defaults.yaml</code>、<code>clinosim/modules/order/reference_data/maintenance_iv_fluid.yaml</code></td>
+<td></td>
+</tr>
+<tr>
+<td>添付文書の用量上限</td>
+<td><code>clinosim/modules/order/reference_data/label_dose_limits.yaml</code></td>
+<td>製品添付文書にある最大用量</td>
+</tr>
+<tr>
+<td>用量範囲の選び方、小児</td>
+<td><code>clinosim/modules/order/reference_data/dose_range_resolution.yaml</code>、<code>pediatric_dosing.yaml</code></td>
+<td>範囲の中から用量を選ぶ方法、体重あたりの用量</td>
+</tr>
+<tr>
+<td>特別な用量設定</td>
+<td><code>clinosim/modules/order/reference_data/insulin_initiation.yaml</code>、<code>calvert_dosing.yaml</code>、<code>prn_bronchodilator_trigger.yaml</code></td>
+<td>インスリン開始、AUC によるカルボプラチン、頓用の気管支拡張薬</td>
+</tr>
+<tr>
+<td>中止、置き換え、保留</td>
+<td><code>clinosim/modules/order/reference_data/stop_reasons.yaml</code>、<code>medication_supersede.yaml</code>、<code>permissive_hypertension_hold.yaml</code>、<code>anticoagulant_reversal.yaml</code>、<code>clinosim/locale/shared/medication_hold_reasons.yaml</code></td>
+<td>理由とルール</td>
+</tr>
+<tr>
+<td>相互作用 (薬効分類どうし)</td>
+<td><code>clinosim/modules/drug_safety/reference_data/contraindications.yaml</code></td>
+<td>各ルールに <code>source:</code> がある</td>
+</tr>
+<tr>
+<td>薬剤と活動性の疾患</td>
+<td><code>clinosim/modules/drug_safety/reference_data/disease_contraindications.yaml</code></td>
+<td>疾患ごとの薬効分類</td>
+</tr>
+<tr>
+<td>アレルギー</td>
+<td><code>clinosim/modules/drug_safety/reference_data/allergy_contraindications.yaml</code>、<code>clinosim/modules/allergy/reference_data/allergens.yaml</code></td>
+<td>交差反応、年齢別の有病率つきアレルゲン一覧</td>
+</tr>
+<tr>
+<td>年齢・性別・妊娠による制限</td>
+<td><code>clinosim/modules/drug_safety/reference_data/demographic_gates.yaml</code>、<code>clinosim/locale/shared/pregnancy_substitutions.yaml</code></td>
+<td></td>
+</tr>
+<tr>
+<td>腎機能のルール</td>
+<td><code>clinosim/modules/drug_safety/reference_data/renal_medication_rules.yaml</code>、<code>clinosim/modules/renal/reference_data/renal_antibiotic_dosing.yaml</code></td>
+<td></td>
+</tr>
+<tr>
+<td>代替、高カリウム血症、血管作動薬の保留</td>
+<td><code>clinosim/modules/drug_safety/reference_data/drug_substitution.yaml</code>、<code>hyperkalemia_response.yaml</code>、<code>vasoactive_hold.yaml</code></td>
+<td></td>
+</tr>
+<tr>
+<td>抗菌薬</td>
+<td><code>clinosim/modules/antibiotic/reference_data/hai_empirical.yaml</code>、<code>narrow_ladder.yaml</code>、<code>clinosim/modules/order/reference_data/antibiotic_step_down.yaml</code></td>
+<td>院内感染の経験的レジメン、培養による絞り込み、静注から経口への切り替え</td>
+</tr>
+<tr>
+<td>予防投与</td>
+<td><code>clinosim/modules/prophylaxis/reference_data/prophylaxis_rules.yaml</code></td>
+<td>静脈血栓塞栓症の予防、クレアチニンクリアランス、除外条件</td>
+</tr>
+<tr>
+<td>予防接種</td>
+<td><code>clinosim/modules/immunization/reference_data/vaccination_precautions.yaml</code>、<code>clinosim/locale/us/immunization_schedule.yaml</code>、<code>clinosim/locale/jp/immunization_schedule.yaml</code></td>
+<td></td>
+</tr>
+<tr>
+<td>薬剤コード</td>
+<td><code>clinosim/codes/data/rxnorm.yaml</code> (米国)、<code>yj.yaml</code>、<code>hot7.yaml</code> (日本)</td>
+<td>公式スナップショットは <code>clinosim/codes/authoritative/</code></td>
+</tr>
+<tr>
+<td>日本語の指示文</td>
+<td><code>clinosim/locale/jp/patient_instructions_ja.yaml</code>、<code>clinosim/locale/shared/med_terms.yaml</code></td>
+<td>患者向けの用法の文</td>
+</tr>
+</tbody>
+</table>
+<p>狭域抗菌薬の既定用量はコードにあります (<a href="../editing-and-checking.ja/">編集と確認</a> を参照)。仕様は <a href="../../design-guides/medication-lifecycle-spec.ja/"><code>docs/design-guides/medication-lifecycle-spec.ja.md</code></a> です。</p>
+<h2 id="画像処置デバイス">画像・処置・デバイス<a class="headerlink" href="#画像処置デバイス" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>臨床項目</th>
+<th>ファイル</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>モダリティと部位</td>
+<td><code>clinosim/modules/imaging/reference_data/modalities.yaml</code>、<code>body_sites.yaml</code></td>
+<td>モダリティと部位、それぞれのコード</td>
+</tr>
+<tr>
+<td>オーダー名から検査へ</td>
+<td><code>clinosim/modules/imaging/reference_data/exam_region_patterns.yaml</code>、<code>view_labels.yaml</code></td>
+<td>オーダーの表記をモダリティ、部位、撮影方向に対応づける</td>
+</tr>
+<tr>
+<td>レポートの文面</td>
+<td><code>clinosim/modules/imaging/reference_data/impression_templates.yaml</code>、<code>cardiac_reports.yaml</code></td>
+<td>疾患別の正常・異常レポート。心電図と冠動脈造影</td>
+</tr>
+<tr>
+<td>フォローアップの整合性、ベッドサイド検査</td>
+<td><code>clinosim/modules/imaging/reference_data/follow_up_consistency.yaml</code>、<code>bedside_examinations.yaml</code></td>
+<td></td>
+</tr>
+<tr>
+<td>処置</td>
+<td><code>clinosim/modules/procedure/reference_data/procedure_rules.yaml</code>、<code>procedure_details.yaml</code></td>
+<td>ベッドサイド・インターベンション処置の振り分け、左右と穿刺部位</td>
+</tr>
+<tr>
+<td>手術</td>
+<td>手術を伴う疾患ファイルの <code>procedure:</code> ブロック</td>
+<td>術式、到達法、インプラント、手術までの時間</td>
+</tr>
+<tr>
+<td>処置コード</td>
+<td><code>clinosim/codes/data/clinosim-procedure-catalog.yaml</code>、<code>cpt.yaml</code>、<code>k-codes.yaml</code>、<code>clinosim/locale/us/code_mapping_procedure.yaml</code>、<code>clinosim/locale/jp/code_mapping_procedure.yaml</code></td>
+<td>CPT (米国)、K コード (日本)</td>
+</tr>
+<tr>
+<td>デバイス</td>
+<td><code>clinosim/modules/device/reference_data/devices.yaml</code>、<code>device_removal.yaml</code></td>
+<td>カテーテル・ライン、留置日数</td>
+</tr>
+<tr>
+<td>AKI の透析</td>
+<td><code>clinosim/modules/renal/reference_data/renal_replacement.yaml</code></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h2 id="集中治療蘇生コードステータス">集中治療・蘇生・コードステータス<a class="headerlink" href="#集中治療蘇生コードステータス" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>臨床項目</th>
+<th>ファイル</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ICU 滞在の終了</td>
+<td><code>clinosim/modules/critical_care/reference_data/icu_step_down.yaml</code></td>
+<td>ICU 滞在が終わる時期</td>
+</tr>
+<tr>
+<td>酸素の離脱</td>
+<td><code>clinosim/modules/critical_care/reference_data/oxygen_course.yaml</code></td>
+<td></td>
+</tr>
+<tr>
+<td>昇圧薬</td>
+<td><code>clinosim/simulator/reference_data/vasopressor_initiation.yaml</code>、<code>vasoactive_weaning.yaml</code></td>
+<td>開始の時期と離脱の方法</td>
+</tr>
+<tr>
+<td>蘇生</td>
+<td><code>clinosim/modules/resuscitation/reference_data/resuscitation_rules.yaml</code></td>
+<td>フルコードの患者が院内で死亡するときの蘇生の試み。ティア、処置、時間、エピネフリン</td>
+</tr>
+<tr>
+<td>コードステータス</td>
+<td><code>clinosim/modules/code_status/reference_data/code_status.yaml</code>、<code>clinosim/locale/us/code_status_rates.yaml</code>、<code>clinosim/locale/jp/code_status_rates.yaml</code></td>
+<td>フルコード、DNR、DNR・DNI、緩和ケアの割合 (年齢・状況別、国別)</td>
+</tr>
+<tr>
+<td>死亡診断</td>
+<td><code>clinosim/modules/document/reference_data/death_cause_chain.yaml</code>、<code>death_course.yaml</code>、<code>clinosim/locale/shared/discharge_outcomes.yaml</code></td>
+<td>死因の連鎖と経過</td>
+</tr>
+</tbody>
+</table>
+<p>気道、ショック、ICU への段階的対応の閾値はコードにあります (<a href="../editing-and-checking.ja/">編集と確認</a> を参照)。</p>
+<h2 id="感染対策院内感染">感染対策・院内感染<a class="headerlink" href="#感染対策院内感染" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>臨床項目</th>
+<th>ファイル</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>発生率</td>
+<td><code>clinosim/modules/hai/reference_data/hai_rates.yaml</code></td>
+<td>デバイス関連感染の 1000 デバイス日あたりの発生率 (CDC NHSN)</td>
+</tr>
+<tr>
+<td>起因菌と耐性</td>
+<td><code>clinosim/modules/hai/reference_data/hai_organisms.yaml</code>、<code>hai_antibiogram.yaml</code></td>
+<td>起因菌、アンチバイオグラム</td>
+</tr>
+<tr>
+<td>検体、コード</td>
+<td><code>clinosim/modules/hai/reference_data/hai_specimens.yaml</code>、<code>hai_codes.yaml</code></td>
+<td></td>
+</tr>
+<tr>
+<td>デバイス日数</td>
+<td><code>clinosim/modules/device/reference_data/devices.yaml</code></td>
+<td>発生率を決める曝露</td>
+</tr>
+<tr>
+<td>治療</td>
+<td>上の「薬剤」を参照</td>
+<td>経験的な抗菌薬</td>
+</tr>
+</tbody>
+</table>
+<p>概要は <code>clinosim/modules/hai/README.md</code> にあります。</p>
+<h2 id="臨床文書と記録文">臨床文書と記録文<a class="headerlink" href="#臨床文書と記録文" title="Permanent link">&para;</a></h2>
+<p>文書の種類 (米国 13 種、日本 18 種)、コード、テキストのプロンプトの編集方法は <a href="../../clinical_documents.ja/"><code>docs/clinical_documents.ja.md</code></a> にあります。文書の内容を持つファイルは次のとおりです。</p>
+<table>
+<thead>
+<tr>
+<th>臨床項目</th>
+<th>ファイル</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>文書の種類とセクション</td>
+<td><code>clinosim/modules/document/reference_data/document_type_specs.yaml</code>、<code>section_catalog.yaml</code></td>
+<td>文書がどのセクションを持つか</td>
+</tr>
+<tr>
+<td>病歴、診察</td>
+<td><code>clinosim/modules/document/reference_data/hpi_pertinent_negatives.yaml</code>、<code>physical_exam_findings.yaml</code>、<code>disease_exam.yaml</code>、<code>progress_exam.yaml</code></td>
+<td></td>
+</tr>
+<tr>
+<td>経過記録</td>
+<td><code>clinosim/modules/document/reference_data/progress_course.yaml</code>、<code>progress_symptoms.yaml</code>、<code>progress_vitals.yaml</code>、<code>notable_labs.yaml</code>、<code>interval_events.yaml</code>、<code>drug_plan_priority.yaml</code></td>
+<td></td>
+</tr>
+<tr>
+<td>退院・転院</td>
+<td><code>clinosim/modules/document/reference_data/hospital_course.yaml</code>、<code>clinosim-discharge-instruction.yaml</code>、<code>ed_note_admitted.yaml</code>、<code>referral_recipients.yaml</code></td>
+<td></td>
+</tr>
+<tr>
+<td>外来の記録</td>
+<td><code>clinosim/modules/document/reference_data/visit_reason_soap.yaml</code>、<code>chronic_soap_templates.yaml</code>、<code>outpatient_results.yaml</code></td>
+<td></td>
+</tr>
+<tr>
+<td>ぼかし表現</td>
+<td><code>clinosim/modules/document/reference_data/hedging_phrases.yaml</code></td>
+<td></td>
+</tr>
+<tr>
+<td>文言の表 (英語・日本語)</td>
+<td><code>clinosim/locale/shared/narrative_phrases.yaml</code>、<code>narrative_labels.yaml</code>、<code>narrative_archetypes.yaml</code>、<code>narrative_complications.yaml</code>、<code>narrative_imaging.yaml</code>、<code>narrative_lab_flags.yaml</code>、<code>inpatient_subjective_pool.yaml</code>、<code>vocabulary.yaml</code></td>
+<td>主要な文の木とそのラベル</td>
+</tr>
+<tr>
+<td>言語モデル用のプロンプト</td>
+<td><code>clinosim/modules/llm_service/prompts/en/narrative_seed.yaml</code>、<code>clinosim/modules/llm_service/prompts/ja/narrative_seed.yaml</code></td>
+<td>プロンプトの本文。日本語のプロンプトは日本語で、英語のものは英語で書く</td>
+</tr>
+<tr>
+<td>日本の国のプロファイル</td>
+<td><a href="../../jp-clins.ja/"><code>docs/jp-clins.ja.md</code></a></td>
+<td>JP-CLINS の対応範囲</td>
+</tr>
+</tbody>
+</table>
+<p>記録が異常値をどう呼ぶか (「上昇」「著明」など) と、一部のセクションの文の骨格はコードにあります。<code>clinosim/modules/document/narrative/_narrative_interpretation_thresholds.py</code> と <code>clinosim/modules/document/narrative/renderers/section_builders/</code> です。仕様は <a href="../../design-guides/narrative-and-document-generation-spec.ja/"><code>docs/design-guides/narrative-and-document-generation-spec.ja.md</code></a> です。</p>
+<h2 id="診断コードと表示名">診断コードと表示名<a class="headerlink" href="#診断コードと表示名" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>臨床項目</th>
+<th>ファイル</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ICD-10-CM (米国)</td>
+<td><code>clinosim/codes/data/icd-10-cm.yaml</code></td>
+<td>請求可能なコード</td>
+</tr>
+<tr>
+<td>ICD-10 (日本、厚生労働省 2013 年版)</td>
+<td><code>clinosim/codes/data/icd-10.yaml</code>、<code>medis-disease-keyno.yaml</code></td>
+<td>コードと MEDIS 標準病名のキー</td>
+</tr>
+<tr>
+<td>SNOMED CT</td>
+<td><code>clinosim/codes/data/snomed-ct.yaml</code>、<code>snomed-maps.yaml</code></td>
+<td></td>
+</tr>
+<tr>
+<td>短縮名、重症度</td>
+<td><code>clinosim/codes/data/condition-short-name.yaml</code>、<code>jp-condition-severity.yaml</code></td>
+<td></td>
+</tr>
+<tr>
+<td>内部 ID から国のコードへ</td>
+<td><code>clinosim/locale/us/code_mapping_diagnosis.yaml</code>、<code>clinosim/locale/jp/code_mapping_diagnosis.yaml</code></td>
+<td></td>
+</tr>
+<tr>
+<td>コーディングのルール</td>
+<td><code>clinosim/simulator/reference_data/diagnosis_rules.yaml</code></td>
+<td></td>
+</tr>
+<tr>
+<td>性別による制限</td>
+<td><code>clinosim/modules/diagnosis/reference_data/icd10_sex_restrictions.yaml</code></td>
+<td></td>
+</tr>
+<tr>
+<td>合併症のコード</td>
+<td><code>clinosim/modules/clinical_course/reference_data/complication_diagnosis_codes.yaml</code></td>
+<td></td>
+</tr>
+<tr>
+<td>公式スナップショット</td>
+<td><code>clinosim/codes/authoritative/README.md</code></td>
+<td>各コードの照合先となる公式マスタ</td>
+</tr>
+</tbody>
+</table>
+<p>表示の規則: 英語のコード体系では英語の表示名を保ち、現地語の文言は <code>text</code> に入れます。<a href="../../design-guides/code-mapping-and-localization-spec.ja/"><code>docs/design-guides/code-mapping-and-localization-spec.ja.md</code></a> と <a href="../../reference/code-systems.ja/"><code>docs/reference/code-systems.ja.md</code></a> を参照してください。</p>
+<h2 id="日本と米国の違い">日本と米国の違い<a class="headerlink" href="#日本と米国の違い" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>場所</th>
+<th>違い</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>clinosim/locale/us/</code> と <code>clinosim/locale/jp/</code></td>
+<td>国別の疫学、基準範囲、コード対応、診療の実態 (<code>care_practice.yaml</code>)、コードステータスの割合。英語・日本語共通の文言は <code>clinosim/locale/shared/</code></td>
+</tr>
+<tr>
+<td>疾患ファイルの中</td>
+<td><code>japan</code> と <code>us</code> の枠にある <code>drugs.first_line</code>、<code>target_los</code>、<code>outcome_benchmarks</code>。<code>en</code> と <code>ja</code> を持つ文のフィールド</td>
+</tr>
+<tr>
+<td>日本のみ</td>
+<td>要介護度、JCCLS 基準範囲、JLAC10、YJ・HOT の薬剤コード、K コード、健診の内容、MEDIS 病名キー</td>
+</tr>
+<tr>
+<td>米国のみ</td>
+<td>ICD-10-CM、RxNorm、CPT、<code>clinosim/locale/us/ckd_under60_prevalence.yaml</code></td>
+</tr>
+<tr>
+<td>病院と人員</td>
+<td><code>clinosim/config/hospital_small.yaml</code>、<code>hospital_operations.yaml</code>、<code>hospital_large.yaml</code>。国別の診療は <code>clinosim/config/us.yaml</code>、<code>clinosim/config/japan.yaml</code></td>
+</tr>
+<tr>
+<td>コードにある国別ロジック</td>
+<td><code>clinosim/countries/jp/</code> (検査のコーディング、薬剤オーダーのコード、トリアージ)</td>
+</tr>
+</tbody>
+</table>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+</div>
+      
+        
+<div class="md-social">
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://github.com/TomoOkuyama/clinosim" target="_blank" rel="noopener" title="github.com" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.tabs.sticky", "navigation.sections", "navigation.expand", "navigation.top", "navigation.indexes", "navigation.footer", "toc.follow", "content.code.copy", "content.action.edit", "search.highlight", "search.suggest"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>
