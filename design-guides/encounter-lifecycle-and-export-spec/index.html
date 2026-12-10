@@ -2868,6 +2868,11 @@
 <td><code>simulator/phases/_wound_followup.py</code> (<code>schedule_wound_followup</code>, <code>dispatch_wound_followup</code>); <code>encounter/protocol.py::scheduled_after</code>, <code>closure_follow_up_entry</code>; queued in <code>simulator/phases/_forward_loop.py::run_forward_loop</code> from <code>_ed_slot.py::dispatch_ed_slot</code></td>
 <td><code>tests/unit/simulator/test_wound_care_followup_4682.py</code>, <code>tests/unit/modules/encounter/test_protocol_reachability_4645.py</code></td>
 </tr>
+<tr>
+<td>A patient is in one place at a time (Issue #4763): no two encounters of one patient overlap, except an admission from the ED, whose ED part is not an encounter of its own. The periods of the patient's outpatient and ED visits are kept per day (<code>ForwardContext.visit_day_spans</code>, <code>note_visit_span</code>): a calendar, post-discharge or wound-care visit planned inside a visit of that day starts after it (<code>place_outpatient_visit</code>, gap <code>OUTPATIENT_SAME_DAY_GAP_MIN</code>), and an ED visit, whose length is drawn inside its simulation, is simulated and, when its period overlaps a visit of the day (<code>visit_clash_end</code>), simulated again from the same random state starting after that visit, so only the times move (<code>ed.visit.moved_after_overlapping_visit</code>); one that would start on another day is not held (<code>ed.visit.dropped_overlapping_visit</code>). Within a day the calendar visits are dispatched before the ED visits, so the ED visit is the one that moves.</td>
+<td><code>simulator/phases/_healthcare_calendar.py</code> (<code>note_visit_span</code>, <code>place_outpatient_visit</code>, <code>visit_clash_end</code>); <code>simulator/phases/_ed_slot.py::dispatch_ed_slot</code></td>
+<td><code>tests/unit/simulator/test_ed_visit_clear_of_other_visits_4763.py</code>, <code>tests/unit/simulator/test_same_day_events_2690.py</code>, <code>tests/unit/invariants/test_encounter_overlap_4763.py</code>, cohort check <code>tests/invariants/test_cohort_invariants.py::test_no_two_encounters_of_a_patient_overlap</code></td>
+</tr>
 </tbody>
 </table>
 <h2 id="3-snapshot-at-export">3. Snapshot at export<a class="headerlink" href="#3-snapshot-at-export" title="Permanent link">&para;</a></h2>

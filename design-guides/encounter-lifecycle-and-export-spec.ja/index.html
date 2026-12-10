@@ -2868,6 +2868,11 @@
 <td><code>simulator/phases/_wound_followup.py</code> (<code>schedule_wound_followup</code>, <code>dispatch_wound_followup</code>); <code>encounter/protocol.py::scheduled_after</code>, <code>closure_follow_up_entry</code>; <code>_ed_slot.py::dispatch_ed_slot</code> から <code>simulator/phases/_forward_loop.py::run_forward_loop</code> で積む</td>
 <td><code>tests/unit/simulator/test_wound_care_followup_4682.py</code>, <code>tests/unit/modules/encounter/test_protocol_reachability_4645.py</code></td>
 </tr>
+<tr>
+<td>患者は同時に 1 か所にしかいない (Issue #4763): 同一患者の 2 つの受診は、ED からの入院 (ED 部分は独立した encounter ではない) を除き重ならない。患者の外来・ED 受診の期間を日ごとに保持し (<code>ForwardContext.visit_day_spans</code>、<code>note_visit_span</code>)、同日の受診の中に計画された calendar・退院後・創傷ケアの受診はその終了後に始める (<code>place_outpatient_visit</code>、間隔 <code>OUTPATIENT_SAME_DAY_GAP_MIN</code>)。ED 受診は長さがシミュレーション内で引かれるため、いったんシミュレーションし、期間が同日の受診と重なる場合 (<code>visit_clash_end</code>) は同じ乱数状態からその受診の終了後に始めて再度シミュレーションする (時刻だけが動く、<code>ed.visit.moved_after_overlapping_visit</code>)。別の日に始まることになる受診は実施しない (<code>ed.visit.dropped_overlapping_visit</code>)。同日内では calendar 受診が ED 受診より先に dispatch されるため、動くのは ED 受診である。</td>
+<td><code>simulator/phases/_healthcare_calendar.py</code> (<code>note_visit_span</code>、<code>place_outpatient_visit</code>、<code>visit_clash_end</code>)、<code>simulator/phases/_ed_slot.py::dispatch_ed_slot</code></td>
+<td><code>tests/unit/simulator/test_ed_visit_clear_of_other_visits_4763.py</code>、<code>tests/unit/simulator/test_same_day_events_2690.py</code>、<code>tests/unit/invariants/test_encounter_overlap_4763.py</code>、コホート検査 <code>tests/invariants/test_cohort_invariants.py::test_no_two_encounters_of_a_patient_overlap</code></td>
+</tr>
 </tbody>
 </table>
 <h2 id="3-出力時のスナップショット">3. 出力時のスナップショット<a class="headerlink" href="#3-出力時のスナップショット" title="Permanent link">&para;</a></h2>
