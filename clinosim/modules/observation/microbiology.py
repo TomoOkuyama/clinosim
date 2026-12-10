@@ -18,7 +18,7 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator, model_valida
 
 from clinosim import determinism
 from clinosim.datafiles import load_data_yaml
-from clinosim.modules._shared import normalize_probabilities
+from clinosim.modules._shared import get_attr_or_key, normalize_probabilities
 from clinosim.seeding import ENRICHER_SEED_OFFSETS, derive_sub_seed
 from clinosim.types import MicrobiologyResult, SusceptibilityResult
 
@@ -237,15 +237,14 @@ def culture_draws(orders: list[Any], encounter_id: str) -> list[tuple[str, datet
     one draw (two blood-culture sets); cancelled orders draw nothing."""
     draws: set[tuple[str, datetime]] = set()
     for order in orders:
-        get = order.get if isinstance(order, dict) else lambda k, d=None, o=order: getattr(o, k, d)
-        if str(getattr(get("order_type"), "value", get("order_type"))) != "lab":
+        if str(getattr(get_attr_or_key(order, "order_type"), "value", get_attr_or_key(order, "order_type"))) != "lab":
             continue
-        if encounter_id and (get("encounter_id", "") or "") not in ("", encounter_id):
+        if encounter_id and (get_attr_or_key(order, "encounter_id", "") or "") not in ("", encounter_id):
             continue
-        if str(getattr(get("status"), "value", get("status"))) == "cancelled":
+        if str(getattr(get_attr_or_key(order, "status"), "value", get_attr_or_key(order, "status"))) == "cancelled":
             continue
-        spec = specimen_for_order(str(get("display_name", "") or ""))
-        when = get("ordered_datetime")
+        spec = specimen_for_order(str(get_attr_or_key(order, "display_name", "") or ""))
+        when = get_attr_or_key(order, "ordered_datetime")
         if spec and isinstance(when, datetime):
             draws.add((spec, when))
     return sorted(draws, key=lambda d: (d[1], d[0]))

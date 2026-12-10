@@ -18,7 +18,7 @@ from clinosim.codes.drugs import drug_classes
 from clinosim.datafiles import load_data_yaml
 from clinosim.fired_counters import count
 from clinosim.locale.localized import language_slot, localized_field
-from clinosim.modules._shared import COMPLICATION_TREATMENT_ORDER_ID_MARKER
+from clinosim.modules._shared import COMPLICATION_TREATMENT_ORDER_ID_MARKER, get_attr_or_key
 from clinosim.modules.order.stop_marker import (
     STOP_REASON_RENAL_DOSE_CHANGE,
     STOP_REASON_THERAPEUTIC_ANTICOAGULATION,
@@ -172,8 +172,9 @@ def _is_therapeutic_anticoagulant(med: Any, rule: dict[str, Any]) -> bool:
         return False
     if isinstance(med, str):
         return is_continuous_infusion("", med)
-    get = med.get if isinstance(med, dict) else lambda k, d=None: getattr(med, k, d)
-    return is_continuous_infusion(str(get("frequency", "") or ""), str(get("drug_name", "") or ""))
+    return is_continuous_infusion(
+        str(get_attr_or_key(med, "frequency", "") or ""), str(get_attr_or_key(med, "drug_name", "") or "")
+    )
 
 
 def should_skip_dvt_prophylaxis(

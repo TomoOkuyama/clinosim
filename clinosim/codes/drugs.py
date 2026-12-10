@@ -43,6 +43,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from clinosim.country_profile import register_implementation
 from clinosim.datafiles import load_data_yaml
+from clinosim.modules._shared import get_attr_or_key
 
 _DATA_FILE = Path(__file__).parent / "data" / "drugs.yaml"
 
@@ -360,8 +361,9 @@ def has_drug(meds: Any, drug: str) -> bool:
     ``"anticoagulant"``). A record is matched by its ``drug_id``, falling back
     to its name (Issue #2297)."""
     for med in meds or ():
-        get = med.get if isinstance(med, dict) else lambda k, d=None, _m=med: getattr(_m, k, d)
-        drug_id = get("drug_id", "") or drug_ref(str(get("drug_name", "") or get("display_name", "") or ""))
+        drug_id = get_attr_or_key(med, "drug_id", "") or drug_ref(
+            str(get_attr_or_key(med, "drug_name", "") or get_attr_or_key(med, "display_name", "") or "")
+        )
         if drug_id and (drug_id == drug or drug in drug_classes(drug_id)):
             return True
     return False
@@ -374,11 +376,10 @@ def medication_matches(med: Any, drugs: Any = (), classes: Any = ()) -> bool:
     if isinstance(med, str):
         drug_id = drug_key(med)
     else:
-        get = med.get if isinstance(med, dict) else lambda k, d=None: getattr(med, k, d)
         drug_id = (
-            str(get("drug_id", "") or "")
-            or drug_ref(str(get("drug_name", "") or ""))
-            or drug_key(str(get("drug_name_ja", "") or get("drug_name", "") or ""))
+            str(get_attr_or_key(med, "drug_id", "") or "")
+            or drug_ref(str(get_attr_or_key(med, "drug_name", "") or ""))
+            or drug_key(str(get_attr_or_key(med, "drug_name_ja", "") or get_attr_or_key(med, "drug_name", "") or ""))
         )
     if not drug_id:
         return False
