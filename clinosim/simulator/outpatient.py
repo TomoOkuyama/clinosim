@@ -26,6 +26,7 @@ from clinosim.locale.loader import (
     well_child_vitals,
 )
 from clinosim.locale.localized import localized
+from clinosim.modules.drug_safety.hyperkalemia import POTASSIUM_LAB, note_potassium, potassium_recheck_due
 from clinosim.modules.encounter.engine import create_inpatient_encounter
 from clinosim.modules.metabolic import statin_monitoring
 from clinosim.modules.observation.engine import (
@@ -874,6 +875,21 @@ def _restart_renal_holds(
     return restarted
 
 
+def _held_for_potassium(drug_name: str, potassium: float | None) -> bool:
+    """Issue #4759: True when the renewal leaves ``drug_name`` out because the
+    patient's last potassium is at or above the inpatient response's threshold
+    (``hyperkalemia_response.yaml``: the ``hold_classes`` — ACE inhibitors,
+    ARBs, potassium-sparing diuretics). The drug stays a current medication;
+    the visit rechecks the potassium and the renewal resumes once it is below
+    the threshold."""
+    from clinosim.modules.drug_safety.hyperkalemia import holds_outpatient_renewal
+
+    if not holds_outpatient_renewal(drug_name, potassium):
+        return False
+    count("outpatient_hyperkalemia.renewal_held")
+    return True
+
+
 def _renewal_prescription(
     patient: PatientProfile,
     spec: dict,
@@ -914,6 +930,8 @@ def _renewal_prescription(
     # rxopd-* MedicationRequest at JP p=200 seed=42).
     rx = None
     renews = bool(spec.get("prescriptions_renewed"))
+    last_potassium = patient.visit_ledger.last_potassium
+    potassium = last_potassium[1] if last_potassium is not None else None
     issued_at = visit_date
     if renews or post_discharge:
         decided_at = _visit_creatinine_result_time(visit_date, lab_results)
@@ -1025,6 +1043,7 @@ def _renewal_prescription(
                     _apply_pregnancy_substitution(med)
                     for med in patient.current_medications
                     if not _is_prn(med)
+                    and not _held_for_potassium(med.drug_name, potassium)
                     and not allergy_blocked(
                         patient, med.drug_name, encounter_id=encounter.encounter_id, timestamp=visit_date
                     )
@@ -1619,6 +1638,12 @@ def _simulate_outpatient_visit(
         statin_monitoring.add_lipid_add_on(patient, visit_date, country)
     if statin_monitored and statin_monitoring.lipid_panel_due(patient, visit_date):
         spec = {**spec, "labs": statin_monitoring.lipid_panel_labs(list(spec.get("labs", [])))}
+    # Issue #4759: a visit whose renewal leaves a drug out for the last potassium rechecks it.
+    if (spec.get("prescriptions_renewed") or visit_type == "post_discharge") and potassium_recheck_due(patient):
+        labs = list(spec.get("labs", []))
+        if all(canonical_lab_name(lab) != POTASSIUM_LAB for lab in labs):
+            spec = {**spec, "labs": [*labs, POTASSIUM_LAB]}
+            count("outpatient_hyperkalemia.recheck_ordered")
     orders, lab_results = _result_followup_labs(
         patient,
         spec,
@@ -1642,6 +1667,7 @@ def _simulate_outpatient_visit(
         country=country,
         post_discharge=visit_type == "post_discharge",
     )
+    note_potassium(patient, lab_results)  # Issue #4759: read by the next visit's renewal
     if rx is None and presentation is not None:
         rx = _acute_visit_prescription(patient, presentation, encounter, visit_date)
     statin_monitoring.annotate_titration(rx, titration)

@@ -38,6 +38,11 @@ rule engine によって 0 件に低減する。薬剤 × 疾患状態
   レギュラーインスリン、50% ブドウ糖液 50 mL、K 吸着薬) を単回投与で出す (翌日以降も閾値以上が続く間は
   K 吸着薬のみ再オーダー)。入院 daily loop から呼ばれ、
   RNG は消費しない。
+  外来 (Issue #4759): 患者の直近の外来 K (`OutpatientVisitLedger.last_potassium`、
+  `note_potassium`) が同じ 6.0 mmol/L 以上の間、受診時の処方更新から
+  `hold_classes` の薬剤を外す (`holds_outpatient_renewal`)。この受診では K の
+  再検も出し (`potassium_recheck_due`)、結果が閾値を下回れば処方更新に再び
+  含める。薬剤は現在の服用薬のまま残る。独自の乱数は使わない。
   カリウム補充薬 (`potassium_chloride`、class `potassium_supplement`) は、より低い
   独自の規則 (`potassium_supplement_hold`、Issue #4758) で休薬する。投与前に
   結果が出ている溶血でない最新の K が 5.0 mmol/L 以上の間 (ADA / EASD / JBDS /
