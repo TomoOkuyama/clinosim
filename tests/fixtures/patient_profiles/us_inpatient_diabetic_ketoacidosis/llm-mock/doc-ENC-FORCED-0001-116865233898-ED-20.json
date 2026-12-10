@@ -28,7 +28,7 @@
       "assessment": "[Mock LLM response #7 — assessment]",
       "chief_complaint": "Nausea, vomiting, abdominal pain, polyuria, altered consciousness",
       "disposition": "[Mock LLM response #7 — disposition]",
-      "ed_workup": "Labs: β-hydroxybutyrate pending, anion gap pending, phosphate 5.2 mg/dL [H], Mg 2.1 mg/dL, lactate 9.4 mmol/L [H], urinalysis pending, HbA1c 11.4 % [H], CRP 0.3 mg/L. Imaging: ECG (Sinus tachycardia without ischemic changes), chest X-ray AP (Lungs clear. Heart size normal). Medications: Insulin, Regular, Human, Normal Saline, Potassium Chloride. Abnormal: pH 7.04 [critical], PaCO2 18.7 mmHg [L]",
+      "ed_workup": "Labs: β-hydroxybutyrate pending, anion gap pending, phosphate 4.8 mg/dL [H], Mg 2.2 mg/dL, lactate 7.6 mmol/L [H], urinalysis pending, HbA1c 11.2 % [H], CRP 0.3 mg/L. Imaging: ECG (Sinus tachycardia without ischemic changes), chest X-ray AP (Lungs clear. Heart size normal). Medications: Insulin, Regular, Human, Normal Saline, Potassium Chloride, Calcium Gluconate 1 g IV, Patiromer 8.4 g PO, Dextrose 50% 50 mL IV. Abnormal: pH 7.0 [critical], PaCO2 19.8 mmHg [L]",
       "hpi": "[Mock LLM response #7 — hpi]",
       "physical_exam": "On arrival: BP 79/66 mmHg, HR 142 bpm, RR 25 /min, SpO2 100%, T 36.9°C. General: alert, dehydrated, in distress. Skin: dry mucous membranes, decreased skin turgor. Respiratory: deep, rapid (Kussmaul) respirations, fruity breath odor. Abdomen: diffuse mild tenderness without guarding.",
       "triage_details": "Triage level: ESI Level 1. Arrival mode: Ambulance. Allergies: No known drug allergies (NKDA)."

@@ -13,7 +13,7 @@
       "ctx.disease_protocol.disease_id",
       "ctx.adl_assessments@authored"
     ],
-    "generated_at": "2024-06-19T11:56:00Z",
+    "generated_at": "2024-06-19T10:56:00Z",
     "generator": "llm-mock",
     "generator_metadata": {
       "generator": "template",
@@ -21,8 +21,8 @@
     },
     "sections": {
       "admission_status": "Hospital stay: 4 days. Admission reason: Nausea, vomiting, abdominal pain, polyuria, altered consciousness. Discharge criteria met.",
-      "discharge_readiness": "Discharge readiness: Discharge Barthel 85/100.",
-      "nursing_interventions_provided": "Medication administration: 34 doses (5 drugs); Vital-sign monitoring: 15 sets; Procedures: Urinary catheter insertion, Central venous catheter insertion; Cumulative IN 8042 mL / OUT 7315 mL (net +727 mL); Education: Explain hypo- and hyperglycemia symptoms and ask the patient to report feeling unwell early.",
+      "discharge_readiness": "Discharge readiness: Discharge Barthel 95/100.",
+      "nursing_interventions_provided": "Medication administration: 38 doses (8 drugs); Vital-sign monitoring: 15 sets; Procedures: Urinary catheter insertion, Central venous catheter insertion; Cumulative IN 7347 mL / OUT 6630 mL (net +717 mL); Education: Explain hypo- and hyperglycemia symptoms and ask the patient to report feeling unwell early.",
       "patient_education": "Patient education: sick-day rules (insulin dose + when to seek care during illness); self blood-glucose monitoring + urine-ketone strips; hypoglycemia recognition + rescue (glucose tabs / glucagon); importance of routine follow-up + insulin adherence."
     },
     "text": ""

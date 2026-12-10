@@ -40,11 +40,11 @@
       }
     },
     "sections": {
-      "assessment": "Problem: Type 2 diabetes mellitus with ketoacidosis without coma (E11.10), hospital day 4. Abnormal vital signs persisting (tachycardia); no improvement yet. Notable labs (past 24 h): Cl 107 mmol/L [H] (prior 102), HCO3 19.4 mmol/L [L] (prior 19.3), glucose 306 mg/dL [H] (prior 339).",
-      "objective": "BP 102/75 mmHg, HR 105 bpm, RR 17 /min, SpO2 98% (RA), T 36.1°C (past 24 h: HR max 109 bpm)",
+      "assessment": "Problem: Type 2 diabetes mellitus with ketoacidosis without coma (E11.10), hospital day 4. Vital signs improving compared with the previous day (tachypnea resolved). Abnormal vital signs persisting (tachycardia); no improvement yet. Notable labs (past 24 h): pH 7.33 [L] (prior 7.31).",
+      "objective": "BP 104/76 mmHg, HR 108 bpm, RR 14 /min, SpO2 100% (RA), T 36.3°C",
       "plan": "Continue current medications: Enoxaparin, Insulin Glargine. Stopped: Insulin, Regular, Human, Normal Saline, Potassium Chloride. Diet: Regular diet. Discharge planning in progress (home).",
       "subjective": "Hospital day 4. Discharge readiness confirmed; family instructed."
     },
-    "text": "S: Hospital day 4. Discharge readiness confirmed; family instructed.\nO: BP 102/75 mmHg, HR 105 bpm, RR 17 /min, SpO2 98% (RA), T 36.1°C (past 24 h: HR max 109 bpm)\nA: Problem: Type 2 diabetes mellitus with ketoacidosis without coma (E11.10), hospital day 4. Abnormal vital signs persisting (tachycardia); no improvement yet. Notable labs (past 24 h): Cl 107 mmol/L [H] (prior 102), HCO3 19.4 mmol/L [L] (prior 19.3), glucose 306 mg/dL [H] (prior 339).\nP: Continue current medications: Enoxaparin, Insulin Glargine. Stopped: Insulin, Regular, Human, Normal Saline, Potassium Chloride. Diet: Regular diet. Discharge planning in progress (home)."
+    "text": "S: Hospital day 4. Discharge readiness confirmed; family instructed.\nO: BP 104/76 mmHg, HR 108 bpm, RR 14 /min, SpO2 100% (RA), T 36.3°C\nA: Problem: Type 2 diabetes mellitus with ketoacidosis without coma (E11.10), hospital day 4. Vital signs improving compared with the previous day (tachypnea resolved). Abnormal vital signs persisting (tachycardia); no improvement yet. Notable labs (past 24 h): pH 7.33 [L] (prior 7.31).\nP: Continue current medications: Enoxaparin, Insulin Glargine. Stopped: Insulin, Regular, Human, Normal Saline, Potassium Chloride. Diet: Regular diet. Discharge planning in progress (home)."
   }
 }

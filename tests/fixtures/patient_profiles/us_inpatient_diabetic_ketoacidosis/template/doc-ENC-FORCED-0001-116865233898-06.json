@@ -17,7 +17,7 @@
       "discharge_instructions.disease_specific.diabetic_ketoacidosis",
       "discharge_instructions.follow_up"
     ],
-    "generated_at": "2024-06-19T11:56:00Z",
+    "generated_at": "2024-06-19T10:56:00Z",
     "generator": "template",
     "generator_metadata": {
       "generator": "template",
@@ -29,7 +29,7 @@
       "discharge_instructions": "Drink plenty of fluids. Get adequate rest and avoid overexertion. Follow up with PCP in 7-10 days. Complete prescribed medications as directed. Check blood glucose 4-6 times daily; check urine or blood ketones if BG >250 mg/dL. Return to ER for BG >300 mg/dL with ketones, persistent vomiting, deep breathing, or altered mental status. Follow diabetic diet plan; maintain hydration especially during illness (small sips frequently). Gradual return to normal activity.",
       "discharge_medications": "Insulin Glargine 11U SC daily x28d",
       "follow_up": "Follow up with PCP in 7-10 days.",
-      "hospital_course": "Length of stay: 4 days (primary reason: Nausea, vomiting, abdominal pain, polyuria, altered consciousness). Main treatment: antithrombotic therapy (Enoxaparin); insulin (Insulin, Regular, Human, Insulin Glargine); other parenteral drugs (Potassium Chloride). Key procedures: Urinary catheter insertion (2024-06-15), Central venous catheter insertion (2024-06-15). Significant results: pH 7.04 [critical] on hospital day 0; glucose 776 mg/dL [critical] on hospital day 0, treated with Insulin, Regular, Human. Medication changes from admission: started Insulin Glargine. Vital signs at discharge: BP 106/73 mmHg, HR 103 bpm, RR 17 /min, SpO2 96% (RA), T 36.2°C. Condition at discharge: discharged home, Barthel Index 85/100."
+      "hospital_course": "Length of stay: 4 days (primary reason: Nausea, vomiting, abdominal pain, polyuria, altered consciousness). Main treatment: antithrombotic therapy (Enoxaparin); insulin (Insulin, Regular, Human, Insulin Glargine); other parenteral drugs (Calcium Gluconate, Potassium Chloride). Key procedures: Urinary catheter insertion (2024-06-15), Central venous catheter insertion (2024-06-15). Significant results: pH 7.00 [critical] on hospital day 0; glucose 667 mg/dL [critical] on hospital day 0, treated with Insulin, Regular, Human; K 6.1 mmol/L [H] (hyperkalemia) on hospital day 0, treated with Insulin, Regular, Human, Calcium Gluconate, Patiromer; K 3.2 mmol/L [L] (prior 6.1; hypokalemia) on hospital day 2, treated with Potassium Chloride. Medication changes from admission: started Insulin Glargine. Vital signs at discharge: BP 105/75 mmHg, HR 99 bpm, RR 18 /min, SpO2 100% (RA), T 36.1°C. Condition at discharge: discharged home, Barthel Index 95/100."
     },
     "text": ""
   }
