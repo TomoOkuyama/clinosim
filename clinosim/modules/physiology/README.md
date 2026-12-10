@@ -137,6 +137,13 @@ from clinosim.modules.physiology.engine import (
   term of the pH coupling reads `lactate_perfusion_deficit`, the deficit
   the lactate reads, and is a level: a floor on `ph_status` instead of a
   load added at every call (renal acid retention still accumulates).
+- **Potassium shift axis (Issue #4783)**: `potassium_status` carries the
+  acute potassium shift the renal and pH terms do not (insulin deficiency
+  moves K out of the cells at the onset of diabetic ketoacidosis; insulin,
+  volume expansion and acidosis correction take it back and below within
+  48 h, a 1-2 mmol/L fall per the ADA/EASD 2024 consensus). The disease YAML
+  authors the onset value and the trajectory; K adds
+  `potassium_status * POTASSIUM_STATUS_SCALE`; 0 changes nothing.
 - **Chronic baseline plus acute offset (Issue #4542)**: `initialize_state`
   records the chronic renal function in `PhysiologicalState.renal_baseline`;
   `renal_function` stays the value readers see and its distance from the

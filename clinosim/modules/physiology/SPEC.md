@@ -51,9 +51,10 @@ Define the hidden physiological state variables that represent a patient's clini
 | `glucose_status` | -1.0–+1.0 | acute glycemic drive (+ = hyperglycemia, e.g. DKA / HHS) | Glucose |
 | `sodium_status` | -1.0–+1.0 | - = hyponatremia, + = hypernatremia | Na, Cl, Ca |
 | `anion_gap_status` | -1.0–+1.0 | -1 = non-AG hyperchloremic, +1 = high-AG acidosis | Cl (anion gap) |
+| `potassium_status` | -1.0–+1.0 | acute potassium shift: + = efflux out of the cells (insulin deficiency), - = the intracellular shift and kaliuresis of insulin / fluid / acidosis correction (Issue #4783) | K |
 | `respiratory_depression` | 0.0–1.0 | opioid / sedative hypoventilation (Issue #2154) | RR |
 
-The 18 variables above are the canonical set returned by
+The 19 variables above are the canonical set returned by
 `engine.canonical_state_vars()`; their ranges live in
 `reference_data/state_variable_ranges.yaml`. `PhysiologicalState` also
 carries `glycemic_control: float | None` (chronic diabetic control, not
@@ -69,6 +70,8 @@ Shipped glucose rule (Issue #4547): a diabetic's baseline fasting glucose is
 by HbA1c group (Wei, Zheng and Nathan, Diabetes Care 2014;37:1048-51): about
 122 mg/dL at HbA1c 6 % and 24.9 mg/dL per HbA1c %. The pseudo-code glucose
 block below is the original design.
+
+Shipped potassium rule (Issue #4783): serum K is `4.0 + (1 - renal) * 2.2 + max(0, -ph) * 0.8 + potassium_status * 2.5` (`_lab_derivation_thresholds.py`), clamped to 2.5-8.0 mmol/L. `potassium_status` is the part of the potassium that neither the renal function nor the pH carries: the disease YAML sets a positive onset value for diabetic ketoacidosis (the efflux of insulin deficiency; most patients present with a normal or high K) and authors a trajectory that takes it negative in the first two days (insulin, volume expansion, acidosis correction and kaliuresis), then back toward 0. Source: ADA/EASD 2024 hyperglycemic crises consensus (Umpierrez et al., Diabetes Care 2024;47:1257-1275), "Within 48 h of admission, potassium levels typically decline by 1-2 mmol/l during treatment of DKA, HHS and mixed DKA/HHS"; hypokalaemia (<3.5 mmol/l) occurred in about 55 % of DKA stays. Renal failure keeps the K higher at the same shift because the renal term is additive. At 0 (every other disease) the derivation is unchanged.
 
 #### Symptom axes (Issue #2052 and follow-ups)
 
@@ -472,7 +475,7 @@ def derive_lab_values(state: PhysiologicalState, patient: PatientProfile,
     # and to the reported creatinine by relate_egfr_to_creatinine)
     labs["eGFR"] = estimated_gfr(labs["Creatinine"], age, sex, height_cm, country)
     
-    # Potassium: rises with renal failure, acidosis
+    # Potassium: rises with renal failure, acidosis; potassium_status * 2.5 (Issue #4783)
     labs["K"] = 4.0 + (1 - renal) * 3.0 + max(0, -state.ph_status) * 1.0
     labs["K"] = clamp(labs["K"], 2.5, 8.0)
     

@@ -44,6 +44,8 @@ variables:
   glucose_status:       {min: -1.0, max: 1.0}
   sodium_status:        {min: -1.0, max: 1.0}
   anion_gap_status:     {min: -1.0, max: 1.0}
+  # Issue #4783: acute potassium shift (insulin / fluid treatment of DKA / HHS).
+  potassium_status:     {min: -1.0, max: 1.0}
   # Issue #2053: autonomic / symptom / gas-exchange / neurological axes (0 = absent).
   sympathetic_activation:   {min: 0.0, max: 1.0}
   pain_level:               {min: 0.0, max: 1.0}

@@ -117,6 +117,8 @@ TRAJECTORY_STATE_VARS: tuple[str, ...] = (
     "consciousness_impairment",
     # Appended (Issue #2154): no trajectory lists it yet, so no RNG draw moves.
     "respiratory_depression",
+    # Appended (Issue #4783): absent keys draw no RNG.
+    "potassium_status",
 )
 assert frozenset(TRAJECTORY_STATE_VARS) == canonical_state_vars() - {"respiratory_fraction"}, (
     "TRAJECTORY_STATE_VARS drifted from canonical_state_vars — extend the tuple "

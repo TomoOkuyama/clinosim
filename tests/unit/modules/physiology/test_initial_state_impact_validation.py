@@ -217,6 +217,8 @@ class TestTrajectoryStateVarsDerivedFromCanonical:
             "consciousness_impairment",
             # Issue #2154: appended at the end; absent keys draw no RNG.
             "respiratory_depression",
+            # Issue #4783: appended at the end; absent keys draw no RNG.
+            "potassium_status",
         )
 
 
