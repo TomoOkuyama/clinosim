@@ -3080,6 +3080,16 @@
 <td><code>tests/unit/drug_safety/test_hyperkalemia_response_2981.py</code>, <code>tests/unit/drug_safety/test_hyperkalemia_dextrose_digoxin_3232.py</code>, <code>tests/unit/drug_safety/test_hemolyzed_potassium_redraw_3452.py</code></td>
 </tr>
 <tr>
+<td>カリウム補充薬 (class <code>potassium_supplement</code>、塩化カリウム) は、同じ応答のより低い独立の規則 (<code>potassium_supplement_hold</code>、Issue #4758) で休薬する。投与時点までに結果が出ている溶血でない最新の K が <code>hold_at_or_above_mmol_l</code> (5.0 mmol/L。ADA / EASD / JBDS / AACE / DTS の合意報告 2024: カリウム補充は「血清 K が 5.0 mmol/l を下回ってから開始する」) 以上の間と、最初の K 結果が出るまで (<code>awaiting_result_reason</code>) は投与を保留し、K が基準を下回れば再開する。理由は <code>K &lt;値&gt; mmol/L</code>。入院の <code>PotassiumHold</code> は最初の応答から存在し (K が治療閾値に達するまで <code>since</code> は <code>None</code>)、規則は高値だけでなくすべての K を読む。プロトコルの「Hold if K &gt; 5.3」のような注記は規則ではなく、休薬はこのデータが行う。</td>
+<td><code>modules/drug_safety/hyperkalemia.py</code> (<code>holds_potassium_supplement</code>, <code>PotassiumHold.supplement_reason_at</code>, <code>PotassiumHold.holds_from</code>)、<code>modules/drug_safety/mar_holds.py::mar_hold_reason</code>、データ <code>modules/drug_safety/reference_data/hyperkalemia_response.yaml</code> (<code>potassium_supplement_hold</code>)</td>
+<td><code>tests/unit/modules/drug_safety/test_potassium_supplement_hold_4758.py</code>、<code>tests/integration/test_dka_potassium_hold_4758.py</code></td>
+</tr>
+<tr>
+<td>外来受診の処方更新は、患者の直近の外来 K (<code>OutpatientVisitLedger.last_potassium</code>。各受診の溶血でない結果から記録) が <code>treat_threshold_mmol_l</code> 以上の間、<code>hold_classes</code> の薬剤 (ACE 阻害薬・ARB・カリウム保持性利尿薬) を含めない。閾値も class 一覧も独自には持たない。薬剤を外した受診は K の再検も出し、結果が閾値を下回れば次の処方更新が再び含める (Issue #4759)。薬剤は現在の服用薬のままで、処方更新だけが外す。</td>
+<td><code>modules/drug_safety/hyperkalemia.py</code> (<code>holds_outpatient_renewal</code>, <code>note_potassium</code>, <code>potassium_recheck_due</code>)、<code>simulator/outpatient.py::_held_for_potassium</code>、データ <code>modules/drug_safety/reference_data/hyperkalemia_response.yaml</code></td>
+<td><code>tests/unit/simulator/test_outpatient_potassium_hold_4759.py</code></td>
+</tr>
+<tr>
 <td>昇圧薬・強心薬を持続投与している間(オーダー時刻から終了時刻まで)は、降圧薬・β遮断薬・利尿薬・硝酸薬の予定投与をすべて「昇圧薬・強心薬の持続投与中」を理由に保留する。経口の昇圧薬と単回投与は保留の契機にならない。バイタルの保留条件(SBP &lt; 90、HR &lt; 50)は、各投与の前に入院中に記録された最新のバイタルで判定する(最初の記録より前だけ入院前の基準値を使う)。その日のバイタルを記録した後に適用する。保留理由は <code>hold_reason_display</code> で記録の言語に表示する。</td>
 <td><code>modules/drug_safety/vasoactive_hold.py</code>(<code>vasoactive_infusions</code>, <code>vasoactive_hold_reason</code>)、<code>modules/drug_safety/vital_holds.py</code>(<code>apply_vital_holds</code>, <code>latest_vitals_at</code>)。データ <code>modules/drug_safety/reference_data/vasoactive_hold.yaml</code>, <code>locale/shared/medication_hold_reasons.yaml</code>。<code>generate_mar</code>、<code>daily_loop.py</code>、<code>unknown_condition.py</code> で適用</td>
 <td><code>tests/unit/simulator/test_vasoactive_hold_3233.py</code></td>
