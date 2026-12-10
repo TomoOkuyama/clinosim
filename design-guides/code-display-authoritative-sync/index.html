@@ -2552,8 +2552,8 @@
 
 <h1 id="code-display-authoritative-sync">Code display authoritative sync<a class="headerlink" href="#code-display-authoritative-sync" title="Permanent link">&para;</a></h1>
 <p><strong>Status</strong>: Active. The display cross-check covers YJ, ICD-10 (WHO,
-English), ICD-10 (MHLW, Japanese) and LOINC (see "Migration plan");
-the remaining code systems migrate in follow-up PRs.</p>
+English), ICD-10 (MHLW, Japanese), LOINC, ICD-10-CM and SNOMED CT (see
+"Migration plan"); the remaining code systems migrate in follow-up PRs.</p>
 <h2 id="why">Why<a class="headerlink" href="#why" title="Permanent link">&para;</a></h2>
 <p><code>clinosim/codes/data/*.yaml</code> ships curated <code>(code, en, ja, …)</code> mappings for
 every code the simulator emits. Prior to this framework, drift between the
@@ -2625,7 +2625,15 @@ sorted order (stable diffs):</p>
 <p>The <code>metadata.clinosim_codes_missing_from_fragment</code> array records which
 clinosim codes fell outside the tx-server's loaded fragment at extraction
 time — these are unverifiable (the test SKIPs them) but the record lets a
-future refresh decide whether to widen the fetch or accept the gap.</p>
+future refresh decide whether to widen the fetch or accept the gap. The
+example above is the YJ fragment (<code>yj_tx_fragment.json</code>), the only snapshot
+that uses the <code>_fragment</code> keys. The other cross-checked snapshots
+(<code>icd10_who_tx</code>, <code>icd10cm_2027_cms</code>, <code>loinc_2_83_tx</code>, <code>snomed_ct_tx</code>) name the
+same array <code>clinosim_codes_missing_from_source</code> (<code>icd10_who_tx</code> also carries
+<code>clinosim_codes_in_source</code>); a snapshot read only by its own code-system test
+(for example <code>yj_mhlw_snapshot.json</code>, <code>shinryo_koui_ssk_20261013_ja.json</code>)
+may carry no such keys and may list its entries under <code>codes</code> instead of
+<code>concept</code>.</p>
 <h2 id="cross-check-semantics">Cross-check semantics<a class="headerlink" href="#cross-check-semantics" title="Permanent link">&para;</a></h2>
 <p>For each <code>(system, code)</code> pair in the curated YAML:</p>
 <ol>

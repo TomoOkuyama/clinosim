@@ -2597,7 +2597,7 @@ YAML の読み込みと検証は
 <tr>
 <td>一部の国だけが使うアルゴリズム</td>
 <td>コード (名前付きの実装)</td>
-<td>JSN の eGFR 式、保険者番号の検証番号、JTAS と ESI のトリアージ</td>
+<td>JSN の eGFR 式、保険者番号の検証番号 (<code>identity_provider</code>)、JTAS と ESI のトリアージ</td>
 </tr>
 <tr>
 <td>国がどのアルゴリズム・プロファイル・機能・コード体系を使うか</td>
@@ -2669,7 +2669,7 @@ YAML の読み込みと検証は
 </tr>
 <tr>
 <td><code>implementations</code></td>
-<td>アルゴリズムの種類ごとに使う実装の名前 (<code>egfr_equation</code>、<code>triage_scale</code>、<code>copay_rule</code>、<code>insurer_number</code> など)。</td>
+<td>アルゴリズムの種類ごとに使う実装の名前 (<code>egfr_equation</code>、<code>pediatric_egfr_equation</code>、<code>identity_provider</code>、<code>triage_scale</code>、<code>lab_coding</code>、<code>drug_system</code>、<code>drug_order_code</code>、<code>copay_rule</code>。<code>clinosim/locale/_root/country.yaml</code> が宣言する種類)。</td>
 </tr>
 </tbody>
 </table>

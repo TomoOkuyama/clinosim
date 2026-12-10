@@ -2491,6 +2491,27 @@ spec
 <td>PT_INR → 治療域 2.5 + half-gain 併存疾患摂動。<code>warfarin_effect</code> に応じて非服用時の値から按分 (開始後 4 日の作用発現で直線的に上昇、中止後 5 日の washout で直線的に低下、Issue #4178、#4274)、PT も同時 (PT = 12 × PT_INR)</td>
 </tr>
 <tr>
+<td><code>warfarin_effect</code></td>
+<td>medication (float、0.0-1.0)</td>
+<td><code>medication_flags_from_context</code>: <code>observation.engine.medication_effect_share("warfarin", ...)</code>、その日の warfarin の作用の割合 (開始後の作用発現で上昇、定常状態で 1.0、中止後の washout で低下、非服用で 0.0、Issue #4178、#4274)</td>
+<td><code>derive_lab_values</code> (<code>_add_pt_inr</code>)</td>
+<td><code>on_warfarin</code> の PT_INR 上昇を按分する (その行を参照)</td>
+</tr>
+<tr>
+<td><code>ldl_reduction</code></td>
+<td>medication (float、0.0-1.0)</td>
+<td><code>medication_flags_from_context</code>: 患者のスタチンがその強度で取り除く未治療 LDL の割合に、有効な ezetimibe がさらに取り除く割合を足したもの (<code>statin_response.ldl_reduction</code>、どちらもなければ 0.0、Issue #2917、#2947)</td>
+<td><code>derive_lab_values</code> (<code>lipid_panel</code>)</td>
+<td>LDL をその割合だけ下げ、総コレステロールを同じ量だけ下げる</td>
+</tr>
+<tr>
+<td><code>marrow_suppression</code></td>
+<td>call site からの入力 (<code>MarrowSuppression</code> または <code>None</code>。helper の flag ではない、下の「call site の入力」参照)</td>
+<td><code>simulator/outpatient.py::_visit_true_labs</code>。外来化学療法のサイクル受診で <code>simulator/outpatient_oncology.py::visit_marrow_suppression</code> が求める (Issue #4687)</td>
+<td><code>derive_lab_values</code> (<code>_add_differential_counts</code>)</td>
+<td>サイクル日の血球への作用に応じて、好中球・その他の白血球・血小板を下げる</td>
+</tr>
+<tr>
 <td><code>hai_inflammation_lift</code></td>
 <td>post-encounter (日次 loop flag ではない)</td>
 <td><code>hai</code> POST_ENCOUNTER enricher が populate する <code>extensions["hai"]</code> (Phase 3a) — <code>modules/hai/reference_data/hai_lab_lift.yaml</code> の CDC 重症度 proxy (現在 clabsi/vap 0.40、cauti 0.20) × ramp factor (<code>min(1.0, days_since_onset / ramp_peak_days)</code>、同 yaml で <code>ramp_peak_days</code> = 1)</td>
@@ -2509,15 +2530,16 @@ spec
 </span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>    <span class="o">...</span>
 </span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>
 </span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="k">def</span><span class="w"> </span><span class="nf">medication_flags_from_context</span><span class="p">(</span><span class="n">patient</span><span class="p">,</span> <span class="n">medication_orders</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
-</span><span id="__span-0-9"><a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>                                  <span class="n">admission_date</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">current_day</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">bool</span><span class="p">]:</span>
+</span><span id="__span-0-9"><a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>                                  <span class="n">admission_date</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">current_day</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">bool</span> <span class="o">|</span> <span class="nb">float</span><span class="p">]:</span>
 </span><span id="__span-0-10"><a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="w">    </span><span class="sd">"""患者 + encounter context から全 medication flag を read。</span>
 </span><span id="__span-0-11"><a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>
-</span><span id="__span-0-12"><a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="sd">    現在 {"on_warfarin": bool} を返す。DOAC (apixaban / rivaroxaban</span>
-</span><span id="__span-0-13"><a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="sd">    / edoxaban / dabigatran) は意図的に **検出しない** — 臨床実務は</span>
-</span><span id="__span-0-14"><a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="sd">    DOAC の INR モニタリングをせず、DOAC の INR lift モデルは</span>
-</span><span id="__span-0-15"><a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="sd">    臨床的に誤解を招くため。新 medication coupling 追加時は本 dict</span>
-</span><span id="__span-0-16"><a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="sd">    を拡張。"""</span>
-</span><span id="__span-0-17"><a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>    <span class="o">...</span>
+</span><span id="__span-0-12"><a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="sd">    現在 {"on_warfarin": bool, "warfarin_effect": float,</span>
+</span><span id="__span-0-13"><a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="sd">    "ldl_reduction": float} を返す。DOAC (apixaban / rivaroxaban</span>
+</span><span id="__span-0-14"><a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="sd">    / edoxaban / dabigatran) は意図的に **検出しない** — 臨床実務は</span>
+</span><span id="__span-0-15"><a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="sd">    DOAC の INR モニタリングをせず、DOAC の INR lift モデルは</span>
+</span><span id="__span-0-16"><a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="sd">    臨床的に誤解を招くため。新 medication coupling 追加時は本 dict</span>
+</span><span id="__span-0-17"><a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="sd">    を拡張。"""</span>
+</span><span id="__span-0-18"><a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a>    <span class="o">...</span>
 </span></code></pre></div>
 <p>以前存在した <code>hai_flags_from_record</code> helper は post-PR-90 xhigh
 review pass (commit <code>4dd36a55</code>) で削除された: dead code (本番 caller
@@ -2533,6 +2555,7 @@ Phase 3a 統合点。</p>
 </span><span id="__span-1-5"><a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="c1"># modules/observation/true_labs.py::patient_true_labs → derive_lab_values(state, ..., **flags)</span>
 </span><span id="__span-1-6"><a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="n">true_labs</span> <span class="o">=</span> <span class="n">patient_true_labs</span><span class="p">(</span><span class="n">state</span><span class="p">,</span> <span class="n">patient</span><span class="p">,</span> <span class="n">at</span><span class="p">,</span> <span class="n">flags</span><span class="p">)</span>
 </span></code></pre></div>
+<p><code>patient_true_labs</code> は flag でない入力も供給する: <code>hba1c_latent</code> と <code>ldl_latent</code> (サンプリング時点の患者の潜在値、<code>physiology.engine</code> の <code>hba1c_latent_at</code> / <code>ldl_latent_at</code>)、および caller が持つ場合の <code>sao2_pct</code>。call site はこれらを渡さない。</p>
 <p><strong>Phase 3a 順方向 delta path</strong> (call-site merge とは別):</p>
 <div class="highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># simulator/inpatient.py の日次 loop 後:</span>
 </span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="n">record</span> <span class="o">=</span> <span class="n">CIFPatientRecord</span><span class="p">(</span><span class="o">...</span><span class="p">)</span>
@@ -2613,6 +2636,7 @@ merge した <code>flags</code> を <code>modules/observation/true_labs.py::pati
 <a href="https://github.com/TomoOkuyama/clinosim/blob/master/AGENTS.md">AGENTS.md</a> 「Module independence and extension points (AD-55 / AD-56 / AD-58)」参照)。helper が
 単一 edit point であり、新 flag は <code>**flags</code> splat 経由で自動的に
 5 site すべてに届く。</p>
+<p><strong>call site の入力。</strong> 上の規則は、複数の call site が必要とする flag についてのもので、すべての site が同じ値を得るように helper から取る。1 種類の受診に属し、1 つの生成元が 1 つの call site のために計算する値は flag ではなく call site の入力である。その site で 2 つの helper のあとに flag の dict に加え、上の表に生成元と site を書いた行を置く。該当するのは <code>marrow_suppression</code> (Issue #4687) だけである: <code>simulator/outpatient.py::_visit_true_labs</code> が、外来化学療法のサイクル受診の作用を加える。値は <code>simulator/outpatient_oncology.py::visit_marrow_suppression</code> が受診の spec から計算する。ほかの 4 site には化学療法のサイクルがなく、渡さない。2 つ目の call site が必要とする値は flag であり、helper を通す。</p>
 <h2 id="doac-除外-phase-2b-臨床判断">DOAC 除外 (Phase 2b 臨床判断)<a class="headerlink" href="#doac-除外-phase-2b-臨床判断" title="Permanent link">&para;</a></h2>
 <p>PT_INR について、DOAC 薬剤 (apixaban / rivaroxaban / edoxaban /
 dabigatran) は <code>medication_flags_from_context</code> が意図的に <strong>検出しない</strong>。
@@ -2621,8 +2645,8 @@ dabigatran) は <code>medication_flags_from_context</code> が意図的に <stro
 Core compliance + 臨床整合」原則に反する。詳細は PR #82 (Phase 2b)。</p>
 <h2 id="関連">関連<a class="headerlink" href="#関連" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="https://github.com/TomoOkuyama/clinosim/blob/master/DESIGN.ja.md">DESIGN.md</a> AD-57 (BNP-pattern surgical) / AD-59
-  (per-order sub-rng) / AD-56 (enricher registry)</li>
+<li><a href="../../architecture/architecture-notes.ja/">docs/architecture/architecture-notes.md</a> (ADR 一覧) AD-57 (BNP-pattern surgical) / AD-59
+  (per-order sub-rng。AD-74 が置き換えた) / AD-56 (enricher registry)</li>
 <li><a href="https://github.com/TomoOkuyama/clinosim/blob/master/AGENTS.md">AGENTS.md</a> 「Module independence and extension points (AD-55 / AD-56 / AD-58)」</li>
 <li><a href="../../CONTRIBUTING-modules.ja/">docs/CONTRIBUTING-modules.md</a>
   「PR 検証ガイド」+ 「sub-seed 導出ルール」</li>

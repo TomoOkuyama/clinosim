@@ -2990,7 +2990,7 @@ new C1 / C2 / C3 (see the §6 checklist).</p>
 <code>implementation-rules.md</code> §9-5 "no aspirational scaffolding".</p>
 <h3 id="22-make-extraforbid-the-default-for-yaml-loaded-pydantic-models">2.2 Make <code>extra="forbid"</code> the default for YAML-loaded Pydantic models<a class="headerlink" href="#22-make-extraforbid-the-default-for-yaml-loaded-pydantic-models" title="Permanent link">&para;</a></h3>
 <ul>
-<li><code>PatientProfile</code> (<code>config.py:101</code>) is the reference. Every new
+<li><code>PatientProfile</code> (<code>clinosim/types/config.py::PatientProfile</code>) is the reference. Every new
   YAML-loaded <code>BaseModel</code> gets <code>model_config = ConfigDict(extra="forbid")</code>
   <strong>from the start</strong>.</li>
 <li><code>extra="ignore"</code> (i.e. silent-drop) is not used; <code>DiseaseProtocol</code>

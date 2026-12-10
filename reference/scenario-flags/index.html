@@ -2509,6 +2509,27 @@ master-RNG-cascade defect documented in spec
 <td>PT_INR → therapeutic 2.5 + half-gain comorbidity perturbation, scaled by <code>warfarin_effect</code> from the off-warfarin value (linear rise over the 4-day onset after a start, linear fall over the 5-day washout after a stop; Issues #4178, #4274); PT also (PT = 12 × PT_INR)</td>
 </tr>
 <tr>
+<td><code>warfarin_effect</code></td>
+<td>medication (float, 0.0-1.0)</td>
+<td><code>medication_flags_from_context</code>: <code>observation.engine.medication_effect_share("warfarin", ...)</code>, the share of warfarin's effect on the day (rising over the onset after a start, 1.0 at steady state, falling over the washout after a stop, 0.0 off warfarin; Issues #4178, #4274)</td>
+<td><code>derive_lab_values</code> (<code>_add_pt_inr</code>)</td>
+<td>Scales the <code>on_warfarin</code> PT_INR rise (see that row)</td>
+</tr>
+<tr>
+<td><code>ldl_reduction</code></td>
+<td>medication (float, 0.0-1.0)</td>
+<td><code>medication_flags_from_context</code>: the fraction of the untreated LDL the patient's statin removes at its intensity plus the further fraction an active ezetimibe removes (<code>statin_response.ldl_reduction</code>; 0.0 without either; Issues #2917, #2947)</td>
+<td><code>derive_lab_values</code> (<code>lipid_panel</code>)</td>
+<td>LDL lowered by that fraction, total cholesterol by the same amount</td>
+</tr>
+<tr>
+<td><code>marrow_suppression</code></td>
+<td>call-site input (a <code>MarrowSuppression</code> or <code>None</code>; not a helper flag, see "Call-site inputs" below)</td>
+<td><code>simulator/outpatient.py::_visit_true_labs</code>, from <code>simulator/outpatient_oncology.py::visit_marrow_suppression</code> for an outpatient chemotherapy cycle visit (Issue #4687)</td>
+<td><code>derive_lab_values</code> (<code>_add_differential_counts</code>)</td>
+<td>Neutrophils, the other white cells and platelets lowered by the cycle day's effect on the blood count</td>
+</tr>
+<tr>
 <td><code>hai_inflammation_lift</code></td>
 <td>post-encounter (NOT a daily-loop flag)</td>
 <td><code>extensions["hai"]</code> populated by <code>hai</code> POST_ENCOUNTER enricher (Phase 3a) — CDC severity proxy from <code>modules/hai/reference_data/hai_lab_lift.yaml</code> (currently clabsi/vap 0.40, cauti 0.20) × ramp factor (<code>min(1.0, days_since_onset / ramp_peak_days)</code>, <code>ramp_peak_days</code> = 1 in the same yaml)</td>
@@ -2527,15 +2548,16 @@ master-RNG-cascade defect documented in spec
 </span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>    <span class="o">...</span>
 </span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>
 </span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="k">def</span><span class="w"> </span><span class="nf">medication_flags_from_context</span><span class="p">(</span><span class="n">patient</span><span class="p">,</span> <span class="n">medication_orders</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
-</span><span id="__span-0-9"><a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>                                  <span class="n">admission_date</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">current_day</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">bool</span><span class="p">]:</span>
+</span><span id="__span-0-9"><a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>                                  <span class="n">admission_date</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">current_day</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">bool</span> <span class="o">|</span> <span class="nb">float</span><span class="p">]:</span>
 </span><span id="__span-0-10"><a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="w">    </span><span class="sd">"""Read all medication flags from patient + encounter context.</span>
 </span><span id="__span-0-11"><a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>
-</span><span id="__span-0-12"><a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="sd">    Currently returns {"on_warfarin": bool}.</span>
-</span><span id="__span-0-13"><a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="sd">    DOAC (apixaban/rivaroxaban/edoxaban/dabigatran) intentionally NOT</span>
-</span><span id="__span-0-14"><a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="sd">    detected — INR is not clinically monitored for DOAC; modeling DOAC</span>
-</span><span id="__span-0-15"><a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="sd">    INR lift would be clinically misleading.</span>
-</span><span id="__span-0-16"><a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="sd">    Extend the dict for future medication couplings."""</span>
-</span><span id="__span-0-17"><a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>    <span class="o">...</span>
+</span><span id="__span-0-12"><a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="sd">    Currently returns {"on_warfarin": bool, "warfarin_effect": float,</span>
+</span><span id="__span-0-13"><a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="sd">    "ldl_reduction": float}.</span>
+</span><span id="__span-0-14"><a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="sd">    DOAC (apixaban/rivaroxaban/edoxaban/dabigatran) intentionally NOT</span>
+</span><span id="__span-0-15"><a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="sd">    detected — INR is not clinically monitored for DOAC; modeling DOAC</span>
+</span><span id="__span-0-16"><a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="sd">    INR lift would be clinically misleading.</span>
+</span><span id="__span-0-17"><a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="sd">    Extend the dict for future medication couplings."""</span>
+</span><span id="__span-0-18"><a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a>    <span class="o">...</span>
 </span></code></pre></div>
 <p>The earlier <code>hai_flags_from_record</code> helper was removed in the post-PR-90 xhigh review pass (commit <code>4dd36a55</code>): it was dead code (no production callers, only its own unit test) and the duplicated event-walk logic + module-boundary violation it carried were never going to pay off. The forward-delta path (below) is the canonical Phase 3a integration point.</p>
 <p><strong>Call sites merge dicts</strong> (Phase 2b 4-site pattern, unchanged by Phase 3a):</p>
@@ -2546,6 +2568,7 @@ master-RNG-cascade defect documented in spec
 </span><span id="__span-1-5"><a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="c1"># modules/observation/true_labs.py::patient_true_labs → derive_lab_values(state, ..., **flags)</span>
 </span><span id="__span-1-6"><a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="n">true_labs</span> <span class="o">=</span> <span class="n">patient_true_labs</span><span class="p">(</span><span class="n">state</span><span class="p">,</span> <span class="n">patient</span><span class="p">,</span> <span class="n">at</span><span class="p">,</span> <span class="n">flags</span><span class="p">)</span>
 </span></code></pre></div>
+<p><code>patient_true_labs</code> also supplies the inputs that are not flags: <code>hba1c_latent</code> and <code>ldl_latent</code> (the patient's latent values at the sampling time, <code>hba1c_latent_at</code> / <code>ldl_latent_at</code> of <code>physiology.engine</code>) and, when the caller has it, <code>sao2_pct</code>. A call site does not pass them.</p>
 <p><strong>Phase 3a forward-delta path</strong> (separate from the call-site merge):</p>
 <div class="highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># In simulator/inpatient.py after the daily loop:</span>
 </span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="n">record</span> <span class="o">=</span> <span class="n">CIFPatientRecord</span><span class="p">(</span><span class="o">...</span><span class="p">)</span>
@@ -2614,6 +2637,7 @@ master-RNG-cascade defect documented in spec
 <a href="https://github.com/TomoOkuyama/clinosim/blob/master/AGENTS.md">AGENTS.md</a> "Module independence and extension points (AD-55 / AD-56 / AD-58)"). The helper is the
 single edit point so adding a new flag automatically reaches all 5 sites
 through the <code>**flags</code> splat.</p>
+<p><strong>Call-site inputs.</strong> The rule above is about flags that more than one call site needs: they come from the helpers so that every site gets the same value. A value that belongs to one kind of visit and is computed by one producer for one call site is a call-site input instead, not a flag. It is added to the flags dict at that site, after the two helpers, and it has a row in the table above naming its producer and its site. <code>marrow_suppression</code> (Issue #4687) is the one such input: <code>simulator/outpatient.py::_visit_true_labs</code> adds the chemotherapy effect of an outpatient cycle visit, computed by <code>simulator/outpatient_oncology.py::visit_marrow_suppression</code> from the visit spec; the other four sites have no chemotherapy cycle and pass none. A value that a second call site would need is a flag and goes through a helper.</p>
 <h2 id="doac-exclusion-phase-2b-clinical-decision">DOAC exclusion (Phase 2b clinical decision)<a class="headerlink" href="#doac-exclusion-phase-2b-clinical-decision" title="Permanent link">&para;</a></h2>
 <p>For PT_INR, DOAC drugs (apixaban / rivaroxaban / edoxaban / dabigatran)
 are intentionally <strong>NOT detected</strong> by <code>medication_flags_from_context</code>.
@@ -2623,7 +2647,7 @@ goal is FHIR/JP Core compliance + clinical coherence" principle. See
 PR #82 (Phase 2b) for the full rationale.</p>
 <h2 id="related">Related<a class="headerlink" href="#related" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="https://github.com/TomoOkuyama/clinosim/blob/master/DESIGN.md">DESIGN.md</a> AD-57 (BNP-pattern surgical) / AD-59 (per-order sub-rng) / AD-56 (enricher registry)</li>
+<li><a href="../../architecture/architecture-notes/">docs/architecture/architecture-notes.md</a> (the ADR index) AD-57 (BNP-pattern surgical) / AD-59 (per-order sub-rng; superseded by AD-74) / AD-56 (enricher registry)</li>
 <li><a href="https://github.com/TomoOkuyama/clinosim/blob/master/AGENTS.md">AGENTS.md</a> "Module independence and extension points (AD-55 / AD-56 / AD-58)"</li>
 <li><a href="../../CONTRIBUTING-modules/">docs/CONTRIBUTING-modules.md</a> "PR verification guide" + "Sub-seed derivation rules"</li>
 <li><a href="https://github.com/TomoOkuyama/clinosim/blob/master/clinosim/modules/physiology/README.md">clinosim/modules/physiology/README.md</a> — helper API reference</li>

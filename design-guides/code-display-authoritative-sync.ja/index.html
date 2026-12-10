@@ -2552,8 +2552,8 @@
 
 <h1 id="コード-display-の権威ソース同期">コード display の権威ソース同期<a class="headerlink" href="#コード-display-の権威ソース同期" title="Permanent link">&para;</a></h1>
 <p><strong>Status</strong>: 稼働中。display の cross-check は YJ、ICD-10 (WHO、英語)、
-ICD-10 (MHLW、日本語)、LOINC を対象とする (「Migration plan」参照)。
-残る code system の移行は follow-up PR で追跡。</p>
+ICD-10 (MHLW、日本語)、LOINC、ICD-10-CM、SNOMED CT を対象とする
+(「Migration plan」参照)。残る code system の移行は follow-up PR で追跡。</p>
 <h2 id="なぜ">なぜ<a class="headerlink" href="#なぜ" title="Permanent link">&para;</a></h2>
 <p><code>clinosim/codes/data/*.yaml</code> はシミュレータが emit する各コードに
 対して curated な <code>(code, en, ja, …)</code> マッピングを同梱。このフレーム
@@ -2626,7 +2626,13 @@ display 関連エラーを表面化し、体系的検証フレームワークの
 <p><code>metadata.clinosim_codes_missing_from_fragment</code> 配列は抽出時に
 tx-server の loaded fragment 外にあった clinosim コードを記録 —
 検証不能 (テストは SKIP) だが、この記録により将来の refresh で
-fetch を広げるかギャップを許容するかを判断可能。</p>
+fetch を広げるかギャップを許容するかを判断可能。上の例は YJ の
+fragment (<code>yj_tx_fragment.json</code>) で、<code>_fragment</code> のキーを使う snapshot はこれだけである。
+ほかの cross-check 対象の snapshot (<code>icd10_who_tx</code>、<code>icd10cm_2027_cms</code>、
+<code>loinc_2_83_tx</code>、<code>snomed_ct_tx</code>) は同じ配列を <code>clinosim_codes_missing_from_source</code> と呼ぶ
+(<code>icd10_who_tx</code> は <code>clinosim_codes_in_source</code> も持つ)。自身の code-system テストだけが読む
+snapshot (例: <code>yj_mhlw_snapshot.json</code>、<code>shinryo_koui_ssk_20261013_ja.json</code>) はこれらのキーを
+持たないことがあり、項目を <code>concept</code> でなく <code>codes</code> の下に並べることがある。</p>
 <h2 id="cross-check-セマンティクス">Cross-check セマンティクス<a class="headerlink" href="#cross-check-セマンティクス" title="Permanent link">&para;</a></h2>
 <p>curated YAML の各 <code>(system, code)</code> ペアについて:</p>
 <ol>

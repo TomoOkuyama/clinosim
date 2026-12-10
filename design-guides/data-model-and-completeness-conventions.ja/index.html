@@ -2700,7 +2700,7 @@ completeness 修正に固有の新規約だけを書く — 既存規約は<stro
 <code>implementation-rules.md</code> §9-5「aspirational scaffold 禁止」の YAML 版。</p>
 <h3 id="22-extraforbid-を-yaml-loaded-pydantic-モデルの既定にする">2.2 <code>extra="forbid"</code> を YAML-loaded Pydantic モデルの既定にする<a class="headerlink" href="#22-extraforbid-を-yaml-loaded-pydantic-モデルの既定にする" title="Permanent link">&para;</a></h3>
 <ul>
-<li><code>PatientProfile</code>(<code>config.py:101</code>)が前例。新しい YAML-loaded <code>BaseModel</code> は
+<li><code>PatientProfile</code>(<code>clinosim/types/config.py::PatientProfile</code>)が前例。新しい YAML-loaded <code>BaseModel</code> は
   <code>model_config = ConfigDict(extra="forbid")</code> を<strong>最初から</strong>付ける。</li>
 <li><code>extra="ignore"</code>(= silent-drop)は使わない。<code>DiseaseProtocol</code> は <code>extra="forbid"</code>。</li>
 <li><code>extra="allow"</code> も使わない。開いたマップは型付きの <code>dict[str, X]</code> フィールドにする
