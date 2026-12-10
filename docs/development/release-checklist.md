@@ -6,6 +6,7 @@ Bumping `__version__`, replacing the CHANGELOG heading and pushing the tag happe
 
 ## 1. Documentation matches the code
 
+- [ ] Compile `CHANGELOG.md` `## [Unreleased]` from the `## Changelog` sections of the PRs merged since the previous tag (PRs do not edit `CHANGELOG.md`; list them with `gh pr list --state merged --search "merged:>=<previous tag date>" --limit 500 --json number,title,body`), in one PR.
 - [ ] `CHANGELOG.md` `## [Unreleased]` lists every PR merged since the previous tag. Compare `git log vPREV..HEAD --oneline` with the entries; every change that alters CIF values is marked as such.
 - [ ] The version class follows the versioning policy: a change that alters CIF (or CIF and its narrative) is MINOR; a FHIR-only change is PATCH.
 - [ ] Module `README.md` / `SPEC.md` files of every module changed since the previous tag describe the current behavior: formulas, constants, defaults and file names quoted in them match the code.

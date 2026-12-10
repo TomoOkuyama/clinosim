@@ -106,8 +106,7 @@ extras に含まれる) を付けて実行する。CI では 2 shard、`-n 4` �
    CI は `ruff==0.17.6` と `vulture==2.16` を固定している。ローカルでも同じ版を使えば、
    ローカルで通ることが CI で通ることになる。vulture 用の `make` target は無い。
 
-6. **`CHANGELOG.md` を更新** — `[Unreleased]` 節にユーザー向け挙動
-   変更の bullet を追記。docs-only PR のみ省略可。
+6. **changelog の項目は `CHANGELOG.md` ではなく PR 本文に書く** — PR テンプレートの `## Changelog` 節に、ユーザー向けの bullet を書く (CIF が変わる変更は「CIF drift, a MINOR-class change」と明記)。PR で `CHANGELOG.md` は編集しない: どの PR も `[Unreleased]` の同じ行に追記するため、開いている他の PR と必ず衝突する。メンテナがリリース準備のときに、merge 済み PR の `## Changelog` 節から `[Unreleased]` をまとめる ([リリースチェックリスト](docs/development/release-checklist.ja.md) 第 1 節)。docs-only / CI-only の PR は「none」と書く。
 7. **PR を開く** — PR テンプレートが checklist を案内する: issue 行、リファクタリング (byte-identical の証拠、golden 無変更) か挙動変更 (`CIF changes:` 段落、変更前後の数値、profile ごとの golden 差分) か、臨床数値・コード・用量すべての出典、実行した check。[`.github/CODEOWNERS`](.github/CODEOWNERS) が path を domain に対応付ける。maintainer が対応する domain ラベル、`refactoring` / `behavior-change`、出典が無いときは `needs-source` を付ける。maintainer が 1 人の間は必須 approval 数は 0、code-owner review は off のまま。2 人目の maintainer か、その path の domain owner が決まった時点で、その path の code-owner review を on にする。
 8. **merge 前に CI が green**。master の ruleset が必須とするチェックは 2 つ:
    - `CI result` — [`ci.yml`](.github/workflows/ci.yml) の gate job
@@ -181,8 +180,8 @@ block します。
 - **バグを捕らえたはずの test** (fix の場合) または新挙動を exercise
   する test (feature の場合)。simulation 経路に触る変更は determinism
   check が必須 — 最も簡単なのは同一 seed で 2 回実行して byte-diff。
-- **CHANGELOG entry** — diff で何が変わったかではなく、ライブラリ
-  ユーザーにとって何が変わったかを記す。
+- **PR 本文の changelog 項目** (`## Changelog`) — diff で何が変わったかではなく、ライブラリ
+  ユーザーにとって何が変わったかを記す。`CHANGELOG.md` 自体はリリース時にまとめる。
 - **doc 更新** — 新モジュール / YAML field / CLI subcommand / 公開
   API 表面を追加する変更で必須。
 

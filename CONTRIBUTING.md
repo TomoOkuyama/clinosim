@@ -111,8 +111,7 @@ shards are cut, and how to run one locally, is in
    CI pins `ruff==0.17.6` and `vulture==2.16`; use the same versions so a
    local pass means a CI pass. There is no `make` target for vulture.
 
-6. **Update `CHANGELOG.md`** — add a bullet under `[Unreleased]`
-   describing user-facing behaviour changes. Skip only for docs-only PRs.
+6. **Write the changelog entry in the PR body, not in `CHANGELOG.md`** — fill the `## Changelog` section of the PR template with the user-facing bullet (and, for a CIF change, the words "CIF drift, a MINOR-class change"). Do not edit `CHANGELOG.md` in a PR: every PR would add to the same `[Unreleased]` lines and conflict with every other open PR. The maintainer compiles `[Unreleased]` from the merged PRs' `## Changelog` sections when preparing a release ([release checklist](docs/development/release-checklist.md), section 1). Write "none" for docs-only and CI-only PRs.
 7. **Open the PR** — the PR template walks you through the checklist: the issue line, whether it is a refactoring (byte-identity evidence, goldens unchanged) or a behavior change (`CIF changes:` paragraph, before and after numbers, golden diff per profile), sources for every clinical number, code or dose, and the checks run. [`.github/CODEOWNERS`](.github/CODEOWNERS) maps paths to domains; a maintainer adds the matching domain label, `refactoring` / `behavior-change`, and `needs-source` when a source is missing. Required approvals stay at 0 and code-owner review stays off while there is one maintainer; code-owner review is turned on for a path when a second maintainer or a named domain owner exists for it.
 8. **CI must be green** before the PR merges. The master ruleset requires two checks:
    - `CI result` — passes only when every gating job of
@@ -190,8 +189,8 @@ the trailer.
   the new behaviour (for features). Any change that touches simulation
   paths needs a determinism check — the simplest is a byte-diff between
   two runs at the same seed.
-- **CHANGELOG entry** describing what changed for a user of the
-  library, not just what changed in the diff.
+- **Changelog entry in the PR body** (`## Changelog`) describing what changed for a user of the
+  library, not just what changed in the diff. `CHANGELOG.md` itself is compiled at release time.
 - **Documentation update** when the change adds a new module, YAML
   field, CLI subcommand, or public API surface.
 

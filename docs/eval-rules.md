@@ -194,6 +194,6 @@ authoritative on-demand compliance surface. See
    that crafts a minimal mini-cohort triggering the FAIL outcome.
 5. If the check consumes new clinical thresholds, cite the source in
    this file.
-6. Update `CHANGELOG.md`.
+6. Write the changelog entry in the PR body (`## Changelog`); `CHANGELOG.md` is compiled at release time.
 
 Small, well-scoped additions review faster than a one-shot rewrite.
