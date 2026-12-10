@@ -217,6 +217,13 @@ A stay can end with an acute offset left: a creatinine still above the home valu
 
 ---
 
+### Dialysis hemoglobin and chemotherapy marrow suppression (Issues #4670, #4674, #4687, #4688)
+
+- **Anemia of kidney disease** (`ckd_anemia.py`, `reference_data/ckd_anemia.yaml`): `initialize_state` lifts `anemia_level` of a person with a CKD problem by the lift of the problem's stage; a person on maintenance dialysis (CKD G5 with the `Z99.2` problem, flag `on_maintenance_dialysis`) takes the dialysis lift instead. The blood-count derivation puts such a person at one registry hemoglobin, `maintenance_dialysis_hb_g_dl` (10.9 g/dL, the midpoint of the USRDS and JSDT means), for either sex. Draws nothing.
+- **Marrow suppression of a chemotherapy cycle** (`chemo_myelosuppression.py`, `reference_data/chemo_myelosuppression.yaml`): a regimen's profile gives the depth of suppression on each cycle day; a patient's sensitivity (two standard-normal scores the caller draws once per course) turns it into the factors the neutrophil, platelet and other white-cell counts are multiplied by. `neutrophil_count.py` (`reference_data/neutrophil_fraction.yaml`) gives the neutrophil share of the white-cell count for the absolute neutrophil count. Neither module draws.
+
+---
+
 ### Baseline state initialization
 
 > **Implementation status.** The pseudo-code from here to "Temporal lag

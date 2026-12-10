@@ -134,7 +134,7 @@ canonical 11-section 構造に従う per-module README にリンクする。
 | --- | --- | --- | --- | --- |
 | [codes](clinosim/codes/) | 国際コード lookup (LOINC/SNOMED/ICD/RxNorm/JLAC10/CVX/JJ1017 K-code) | foundation | — | — |
 | [locale](clinosim/locale/) | 国別データ (names / addresses / reference range / code_mapping) | foundation | — | — |
-| [physiology](clinosim/modules/physiology/README.ja.md) | 19 変数 physiology state + lab/vital 導出 | simulation | — (caller RNG) | — |
+| [physiology](clinosim/modules/physiology/README.ja.md) | 多変数の physiology state + lab/vital 導出 | simulation | — (caller RNG) | — |
 | [observation](clinosim/modules/observation/README.ja.md) | lab / vital / microbiology + nursing flowsheet | simulation | nursing `0x4E55` (共有) | POST_RECORDS 20 (`nursing`) |
 | [order](clinosim/modules/order/README.ja.md) | lab / medication / imaging 発注 + AD-60 audit | simulation | — (per-order via AD-59) | POST_ENCOUNTER 91 (`discontinue_flip` + `supersede_orders`) + audit 登録 |
 | [renal](clinosim/modules/renal/README.ja.md) | 抗菌薬の腎機能別用量区分 + AKI 対応 + 腎代替療法 (Issue #3994) | simulation | — (RNG 不使用) | — |

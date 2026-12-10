@@ -257,6 +257,7 @@ clinosim/modules/encounter/
   protocol.py                     EncounterConditionProtocol + child models + loaders
   temporal_allowances.py          TemporalAllowanceTable + load_temporal_allowances (Issue #3983)
   timing.py                       EncounterWindow + place_in_window — a timed item placed in its encounter window (Issue #4202)
+  reference_ids.py                known_condition_ids / encounter_yaml_path: the condition ids that have a reference YAML, by file name only (safe inside import-time validators)
   discharge_outcome.py            discharge_outcome — the DPC discharge outcome of a finished stay (rules of locale/shared/discharge_outcomes.yaml, Issue #3150)
   reference_data/
     <condition_id>.yaml           47 files (one per outpatient / ED / screening condition)

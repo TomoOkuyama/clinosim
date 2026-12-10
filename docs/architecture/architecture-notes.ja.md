@@ -367,7 +367,7 @@ clinosim/
 ├── config/                 病院 + LLM-service YAML
 ├── types/                  共有データ型 (Pydantic + dataclass)
 ├── modules/
-│   ├── (Simulation)        physiology (19 変数)、observation、order、
+│   ├── (Simulation)        physiology、observation、order、
 │   │                       clinical_course、diagnosis、procedure、
 │   │                       encounter (52 YAML)、disease (36 YAML)
 │   ├── (Population)        population、patient、identity、pediatric、

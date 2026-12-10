@@ -255,6 +255,7 @@ clinosim/modules/patient/
   _severity_activation.py              chronic-condition stage + severity tables (Issue #637 PR-D)
   stroke_sequela_stages.py             public I69.x mRS stage labels + weights (Issue #4129)
   medication_timeline.py               home medications in effect on a day (Issue #3199)
+  dialysis_marker.py                   maintenance-dialysis marker of a CKD stage G5 person, derived from the person id and a salt (Issue #4644)
   test_patient.py                      deterministic create_test_patient() fixture
   reference_data/
     stage_severity.yaml                ICD base code → stage → severity score (STAGE_SEVERITY, Issue #2525)

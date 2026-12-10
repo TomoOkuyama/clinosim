@@ -19,7 +19,7 @@ per-patient Bundle output into the per-`ResourceType` NDJSON layout
 
 | Dimension | clinosim | Synthea |
 |---|---|---|
-| Modeling approach | Physiology-driven forward simulation (19-variable hidden physiological state per patient) | State-transition modules per condition |
+| Modeling approach | Physiology-driven forward simulation (a hidden multi-variable physiological state per patient) | State-transition modules per condition |
 | Coherence between labs / vitals | Guaranteed by shared physiological state | Independent per module |
 | Native FHIR R4 output | Bulk Data Access NDJSON, one file per ResourceType | FHIR R4 JSON per patient |
 | JP Core profile compliance | 21 resource types carry a JP Core profile in JP output | Not a design goal |

@@ -19,7 +19,7 @@ data from a virtual hospital.
 
 Most synthetic-EHR tools produce records by sampling from disease
 distributions. **clinosim runs the disease.** Every patient carries a
-hidden 19-variable physiological state
+hidden multi-variable physiological state
 (`clinosim/types/clinical.py::PhysiologicalState`), and every lab /
 vital / medication is derived from that state.
 

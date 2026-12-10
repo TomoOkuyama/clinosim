@@ -237,6 +237,7 @@ clinosim/modules/encounter/
   protocol.py                     EncounterConditionProtocol + child model + loader
   temporal_allowances.py          TemporalAllowanceTable + load_temporal_allowances (Issue #3983)
   timing.py                       EncounterWindow + place_in_window — 時刻を持つ項目を受診の期間に置く (Issue #4202)
+  reference_ids.py                known_condition_ids / encounter_yaml_path: reference YAML を持つ condition id の一覧 (ファイル名のみ。import 時 validator の中でも安全)
   discharge_outcome.py            discharge_outcome — 完了した入院の DPC 退院時転帰 (locale/shared/discharge_outcomes.yaml の規則、Issue #3150)
   reference_data/
     <condition_id>.yaml           47 file (外来 / ED / screening condition ごと 1 file)

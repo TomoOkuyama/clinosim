@@ -137,7 +137,7 @@ the canonical 11-section structure).
 |---|---|---|---|---|
 | [codes](clinosim/codes/) | international code lookup (LOINC/SNOMED/ICD/RxNorm/JLAC10/CVX/JJ1017 K-code) | foundation | — | — |
 | [locale](clinosim/locale/) | country-specific data (names / addresses / reference ranges / code_mapping) | foundation | — | — |
-| [physiology](clinosim/modules/physiology/README.md) | 19-variable physiology state + lab/vital derivation | simulation | — (uses caller RNG) | — |
+| [physiology](clinosim/modules/physiology/README.md) | multi-variable physiology state + lab/vital derivation | simulation | — (uses caller RNG) | — |
 | [observation](clinosim/modules/observation/README.md) | lab / vital / microbiology + nursing flowsheet (NEWS2/GCS/Braden/Morse) | simulation | nursing `0x4E55` (shared) | POST_RECORDS 20 (`nursing`) |
 | [order](clinosim/modules/order/README.md) | lab / medication / imaging order placement + AD-60 audit | simulation | — (per-order via AD-59) | POST_ENCOUNTER 91 (`discontinue_flip` + `supersede_orders`) + audit registered |
 | [renal](clinosim/modules/renal/README.md) | antibiotic renal dose bands + AKI response + renal replacement (Issue #3994) | simulation | — (RNG-free) | — |

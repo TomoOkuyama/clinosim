@@ -332,6 +332,7 @@ clinosim/modules/clinical_course/
   _clinical_course_thresholds.py     残余 threshold 定数 (Issue #637)
   complication_risk_conditions.py   合併症 risk factor 語彙 + ComplicationContext (Issue #2093)
   predicates.py                      条件語彙の名前付き述語レジストリ + 比較式パーサ (Issue #4488)、device / document が評価する名前 (Issue #4490)
+  stay_risk_conditions.py            その入院自身の記録で判定する合併症リスク因子名 (これまでの検査結果・有効な薬剤) と期待乗数 (Issue #4555)
   modifier_conditions.py             レジストリ上の severity modifier / archetype modifier 語彙 (Issue #4489)
   complications.py       合併症イベントスキーマヘルパー (simulator/ から移動, Issue #3991)
   complication_labels.py             complication_label: 合併症トークンの表示ラベル (Issue #3992)
@@ -396,6 +397,7 @@ clinosim/modules/clinical_course/
   complication_monitoring.py         合併症の monitoring_labs を採血する期間 (活動中) と、記録する消退。乱数なし (Issue #4175)
   reference_data/
     fallback_archetypes.yaml         built-in 6 archetype (trajectory + 確率)
+    stay_risk_factors.yaml           入院の記録から判定する合併症リスク因子の検査・薬剤条件 (stay_risk_conditions.py)
     treatment_response.yaml          悪化型経過が反転する時点: 反応遅延日数と炎症の最小低下量
                                      (Issue #3838)
     course_time_scale.yaml           疾患・重症度別の経過速度 (臨床的安定までの日数に較正, Issue #3931)
