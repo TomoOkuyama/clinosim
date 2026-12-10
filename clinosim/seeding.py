@@ -10,9 +10,8 @@ or at more than one time:
 * :func:`derive_sub_seed` and :func:`derive_phase_rng` -- a stream per
   ``(module or phase, key)``. The forward loop's phases (``PHASE_*``) and the
   roster take their own streams so that a replayed (cached) stay and a
-  freshly simulated one start from the same state (``--cache-dir``, cross-cursor
-  reproduction). ``ENRICHER_SEED_OFFSETS`` gives each post-encounter enricher
-  its own offset; offsets must stay unique (guarded by
+  freshly simulated one start from the same state (``--cache-dir``). ``ENRICHER_SEED_OFFSETS`` gives each post-encounter
+  enricher its own offset; offsets must stay unique (guarded by
   ``tests/unit/core/test_seeding.py``).
 * Person-coherence seeds -- one value per person that every yearly activation,
   every stay and the longitudinal engine must agree on:
@@ -174,23 +173,19 @@ assert len(set(ENRICHER_SEED_OFFSETS.values())) == len(ENRICHER_SEED_OFFSETS), (
 
 
 # ------------------------------------------------------------------
-# Phase-scoped sub-seed offsets (F1 cross-cursor determinism).
+# Phase-scoped sub-seed offsets (AD-16, AD-74).
 #
 # run_beta drives one forward month loop (run_forward_loop) that
 # interleaves life-event generation, hospital dispatch, readmission,
 # the outpatient/healthcare calendar and ED visits through a single
-# date-ordered event queue. If these steps drew from one shared master
-# RNG, a cursor advance (snapshot_date change) that changes the event
-# count in one step would shift the RNG state seen by every later
-# draw — so the same patient X would end up with a different result
-# under the new cursor, and "the shared interval between the output at
-# cursor A and the output at cursor B is bytewise identical" would not
-# be guaranteed.
-#
-# Each step therefore takes its own phase salt here and derives per-key
-# sub-seeds (derive_phase_rng), bypassing the master RNG entirely, so a
-# cursor advance or a change in dispatch order does not propagate
-# across steps.
+# date-ordered event queue. Each step takes its own phase salt here and
+# derives per-key sub-seeds (derive_phase_rng) instead of drawing from one
+# shared master RNG, so a stay that is replayed from the cache
+# (--cache-dir) and a freshly simulated one start from the same state, and a
+# stay's stream does not depend on how many events other steps drew before
+# it. This is a structure of the run, not a promise that other patients'
+# data stays unchanged when the options change: determinism means the same
+# options give the same data (determinism-and-rng-spec §1.1, §3.1).
 #
 # The roster (PHASE_ROSTER) is the one phase outside the forward loop: it
 # is generated once before the population and takes its own stream.
@@ -222,11 +217,11 @@ assert len(set(_PHASE_OFFSETS.values())) == len(_PHASE_OFFSETS), f"phase offset 
 def derive_phase_rng(master_seed: int, phase_salt: int, key: str) -> np.random.Generator:
     """Return an independent RNG stream per ``(phase, key)`` inside ``run_beta`` (AD-16).
 
-    Cursor A and cursor B asking for the same ``(phase, key)`` receive
-    the same stream, which guarantees cross-cursor byte-identity. The
-    ``key`` argument must be an entity identifier that is unique within
-    the phase — for example ``event.person_id + timestamp +
-    disease_id``.
+    The same ``(phase, key)`` under the same master seed always receives the
+    same stream, so a stay replayed from the cache and a freshly simulated
+    one start from the same state (AD-74). The ``key`` argument must be an
+    entity identifier that is unique within the phase — for example
+    ``event.person_id + timestamp + disease_id``.
     """
 
     return determinism.default_rng(derive_sub_seed(master_seed, phase_salt, key))

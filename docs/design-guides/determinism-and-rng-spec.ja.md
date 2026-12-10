@@ -20,14 +20,14 @@
 | 生成器は `determinism.default_rng(seed)` だけで作る。numpy PCG64 のプロキシで、`normal` / `standard_normal` / `beta` / `exponential` をビット再現なアルゴリズム(固定精度の `mpmath`)で引き、それ以外(`random`, `integers`, `choice` …)は整数演算がどこでも同一な numpy に委ねる。 | `clinosim/determinism.py`(`default_rng`, `normal`, `beta`, `exponential`) | `tests/unit/core/test_rng_through_determinism_2529.py`(`determinism.py` 以外に `np.random.default_rng` が無い)、`tests/unit/core/test_determinism.py` |
 | 生成経路で Python の `random` モジュールを import しない。 | — | `tests/unit/docs/test_determinism_spec_guards.py::test_no_stdlib_random` |
 | YAML 由来の確率ベクトルは `rng.choice(p=...)` の前に `normalize_probabilities(p, fallback="raise")` を通す。 | `clinosim/modules/_shared.py::normalize_probabilities` | `implementation-rules.ja.md` §4(レビュー) |
-| 複数の層が ID だけから同じ値を再計算しなければならない値(FHIR 出力やナラティブでの、看護師・左右・時刻などの安定した「ランダム風」の選択)は、生成器でなくハッシュを使う。乱数を消費しないので、どの層も同じ値を導ける。 | `determinism.sha_quantile` / `sha_bernoulli` / `sha_normal` / `sha_weighted_choice` / `sha_index`、`seeding.rendezvous_pick` / `id_hashes`、`seeding.morse_fall_history_unit` | `tests/unit/core/test_hash_draws_use_determinism_2837.py`(`determinism.py` / `seeding.py` の外で `sha256` → `int.from_bytes` の抽選を書かない、ratchet リスト。`sha_index` / `sha_quantile` の式)、`tests/unit/modules/order/test_mar_hash_draws_2815.py`(`sha_*` の抽選)、`tests/unit/simulator/test_ed_slot_stable_pick_2357.py`(`rendezvous_pick`)、`tests/unit/modules/observation/test_morse_items_2692.py`(`morse_fall_history_unit`) |
+| 複数の層が ID だけから同じ値を再計算しなければならない値(FHIR 出力やナラティブでの、看護師・左右・時刻などの安定した「ランダム風」の選択)は、生成器でなくハッシュを使う。乱数を消費しないので、どの層も同じ値を導ける。 | `determinism.sha_quantile` / `sha_bernoulli` / `sha_normal` / `sha_lognormal` / `sha_weighted_choice` / `sha_index`、`seeding.rendezvous_pick` / `id_hashes`、`seeding.morse_fall_history_unit` | `tests/unit/core/test_hash_draws_use_determinism_2837.py`(`determinism.py` / `seeding.py` の外で `sha256` → `int.from_bytes` の抽選を書かない、ratchet リスト。`sha_index` / `sha_quantile` の式)、`tests/unit/modules/order/test_mar_hash_draws_2815.py`(`sha_*` の抽選)、`tests/unit/simulator/test_ed_slot_stable_pick_2357.py`(`rendezvous_pick`)、`tests/unit/modules/observation/test_morse_items_2692.py`(`morse_fall_history_unit`) |
 
 ## 3. シードを導く
 
 | 規則 | 正準コード | ガード |
 |---|---|---|
 | モジュールのストリームは `derive_sub_seed(master_seed, ENRICHER_SEED_OFFSETS[<モジュール>], <対象キー>)`。オフセットはモジュール名を表す 2 文字の ASCII 略号を 16 ビット値にしたもの(`"IM"` → `0x494D`、`0x10000` 未満)で一度だけ登録し、モジュール間で重複しない。`identity` と `microbiology` は既存の 10 進値を維持する。 | `seeding.derive_sub_seed`, `seeding.ENRICHER_SEED_OFFSETS` | `tests/unit/core/test_enricher_seed_offsets.py`(重複なし・16 ビット・既存値の維持)、`tests/unit/core/test_seeding.py`(`derive_sub_seed` の式を固定) |
-| シミュレーションフェーズのストリームは `derive_phase_rng(master_seed, PHASE_<名>, key)`。フェーズの salt は `_PHASE_OFFSETS` に登録する。 | `seeding.derive_phase_rng`, `PHASE_LIFE_EVENT` / `PHASE_INPATIENT_SIM` / `PHASE_READMISSION` / `PHASE_OUTPATIENT_CAL` / `PHASE_ED_VISIT` / `PHASE_ROSTER` | `tests/unit/core/test_seeding.py` |
+| シミュレーションフェーズのストリームは `derive_phase_rng(master_seed, PHASE_<名>, key)`。フェーズの salt は `_PHASE_OFFSETS` に登録する。 | `seeding.derive_phase_rng`, `PHASE_LIFE_EVENT` / `PHASE_INPATIENT_SIM` / `PHASE_READMISSION` / `PHASE_OUTPATIENT_CAL` / `PHASE_ED_VISIT` / `PHASE_DEATH_DEFERRAL` / `PHASE_ROSTER` | `tests/unit/core/test_seeding.py` |
 | 繰り返し使う対象ごとのストリームには名前付きシード関数があり、呼び出し側はみな同じ導き方をする(残るのは人物・入院の整合用のシードだけ。この表の下の最終状態の注記を参照)。 | `seeding.py`: `baseline_vitals_seed`, `chronic_medication_seed`, `chemotherapy_regimen_seed`, `longitudinal_stage_seed`, 緊急連絡先・保護者連絡先(と電話)のシード, `marital_status_seed`, `enumeration_case_seed`, `identity_person_seed` | 呼び出し側のテストで確かめる(§8) |
 | シードは `hashlib.sha256` で計算し、`hash()`(`PYTHONHASHSEED` でプロセスごとに変わる)は使わない。 | `seeding.derive_sub_seed` | `tests/unit/docs/test_determinism_spec_guards.py::test_no_builtin_hash_call` |
 | 合併症アクションの種類 (`clinical_course.complication_handlers` の handler) は専用のシードを持たない。記録する投与のスタッフの抽選 (`ComplicationActionContext.chart(orders)`) は入院の RNG で行い、ほかに乱数が要る種類は context のメソッド経由で同じストリームから引く (AD-72、AD-74)。 | `clinosim/modules/clinical_course/complication_handlers/context.py` (`chart`)、`simulator/daily_loop.py::_StayComplicationActions` | `tests/unit/simulator/test_complication_treatment_3864.py::test_the_staff_draw_of_the_doses_is_made_on_the_stays_stream` |
@@ -44,7 +44,7 @@
 | `--cache-dir`(人物キャッシュの F4 メモ化)、`derive_phase_rng` と `PHASE_*` の乱数列 | キャッシュとフェーズ乱数列により、コホートの再生成が安く済み、入院内の処理が先行する人数に左右されない。実行の構造であって、機能ごとの隔離ではない。 |
 | enricher のサブシード(`derive_sub_seed`、`ENRICHER_SEED_OFFSETS`、`api.py`) | enricher の乱数列は対象の実体をキーにするので、入院の後に走る enricher が共有カーソルを要さない。 |
 | `rng.spawn(len(persons))` による人物ごとの乱数列 | 一人の乱数はその人自身の乱数列から引く。 |
-| 一人の値を年ごとの再活性化をまたいで同じに保つ人物単位の乱数列: 基礎バイタル、慢性疾患の薬、化学療法レジメン、緊急連絡先・保護者連絡先、婚姻状況 | 同じ人が、年のプロファイルが変わるたびに安静時心拍数・レジメン・連絡先・婚姻状況を変えてはならない。他の機能からの隔離ではなく、人物の整合性のためである。 |
+| 一人の値を年ごとの再活性化をまたいで同じに保つ人物単位の乱数列: 基礎バイタル、慢性疾患の薬、化学療法レジメン、緊急連絡先・保護者連絡先、婚姻状況 | 同じ人が、年のプロファイルが変わるたびに安静時心拍数・レジメン・連絡先・婚姻状況を変えてはならない。他の機能からの隔離ではなく、人物の整合性のためである。婚姻状況は専用のシードで 1 回だけ引いて保存するので、年をまたいで固定するのはシードではなく保存された値である。 |
 | `sha_*` と、FHIR 出力・ナラティブ・複数の層が再計算する、状態を持たない ID 由来の値 | 乱数列を共有できない層どうしが、同じ ID から同じ値を導く必要がある。 |
 | 順序の補助: `rendezvous_pick`、`id_hashes`、整列した反復(§7) | 順序とプール構成が安定する。乱数は引かない。 |
 | 実時間のガード(§5) | 生成経路で時計を読まない。 |
@@ -88,7 +88,7 @@
 
 | 未対応 | 場所 |
 |---|---|
-| `sha_*` 補助関数より前からある 3 つのインラインのハッシュ抽選は、切り替えると既存の出力が変わるため独自の式のまま残す: `modules/output/fhir_r4/labs/anthropometrics.py`、`modules/document/narrative/_narrative_utils.py`、`modules/population/_demographics.py`。ratchet の残り 2 件(`modules/imaging/engine.py`、`modules/encounter/engine.py`)はハッシュから識別子を作るだけで、抽選はしない。 | `tests/unit/core/test_hash_draws_use_determinism_2837.py` の `_RATCHET`(縮小のみ) |
+| `sha_*` 補助関数より前からある 3 つのインラインのハッシュ抽選は、切り替えると既存の出力が変わるため独自の式のまま残す: `modules/population/encounter_anthropometry.py`、`modules/document/narrative/_narrative_utils.py`、`modules/population/_demographics.py`。ratchet の残り 2 件(`modules/imaging/engine.py`、`modules/encounter/engine.py`)はハッシュから識別子を作るだけで、抽選はしない。 | `tests/unit/core/test_hash_draws_use_determinism_2837.py` の `_RATCHET`(縮小のみ) |
 | YAML 由来の全ベクトルに `normalize_probabilities(p, fallback="raise")` を通す規則(§2)には完全なガードが無い。`tests/unit/modules/population/test_fallback_raise_callsites.py` は既知の 10 か所を確かめ、新しい呼び出し箇所はレビューで確かめる。 | レビュー |
 | 名前付きシード関数(§3)は式を固定していない。 | レビュー |
 | キャッシュ付きローダーの戻り値を書き換えない(§7)。 | レビュー |
