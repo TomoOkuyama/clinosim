@@ -17,6 +17,9 @@ custom JP `CareLevel` (要介護度) social-history `Observation`.
   `_bb_care_teams`
   + `_build_care_team` + `CARE_TEAM_ID_PREFIX = "careteam-"` +
   `care_team_fhir.category_display` (YAML) — 2-name scope contract
+  (`CareTeam.name` is the localized category plus the encounter start date,
+  `care_team_fhir.name_dated`, never the encounter key, which is in
+  `identifier`, Issue #4760)
   (participant[0] = attending, participant[1] = nurse only when
   `primary_nurse_id` is non-empty; participant[] never `[]`);
   `_bb_endpoints` + `_build_endpoint` + `DICOM_WADO_RS_CONNECTION_TYPE

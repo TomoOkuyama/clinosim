@@ -3779,6 +3779,9 @@ diagnostic_report_fhir:
 care_team_fhir:
   category_display: {ja: "多職種ケアチーム", en: "Multidisciplinary care team"}
   reason_inpatient_care: {ja: "入院診療", en: "Inpatient care"}
+  # CareTeam.name: the category and the start date of the encounter (Issue #4760);
+  # the encounter key stays in CareTeam.identifier.
+  name_dated: {ja: "{category} ({date})", en: "{category} ({date})"}
 allergy_intolerance_fhir:
   nka_text: {ja: "アレルギー歴なし", en: "No known allergies"}
 family_history_fhir:

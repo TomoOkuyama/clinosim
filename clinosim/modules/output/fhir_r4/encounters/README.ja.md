@@ -16,7 +16,9 @@ export 時に 1 回生成)、および JP `CareLevel` (要介護度) の custom 
   病棟区間を加える、Issue #3555);
   `_bb_care_teams` + `_build_care_team` + `CARE_TEAM_ID_PREFIX =
   "careteam-"` + `care_team_fhir.category_display` (YAML) — 2-name scope
-  契約 (participant[0] = attending、participant[1] = nurse は
+  契約 (`CareTeam.name` は出力言語のカテゴリ + 入院開始日
+  `care_team_fhir.name_dated` で、encounter キーは含めない。キーは
+  `identifier` にある、Issue #4760) (participant[0] = attending、participant[1] = nurse は
   `primary_nurse_id` 非空時のみ、participant[] は決して `[]` にしない);
   `_bb_endpoints` + `_build_endpoint` +
   `DICOM_WADO_RS_CONNECTION_TYPE = "dicom-wado-rs"` +
