@@ -99,7 +99,7 @@ def test_calendar_passes_the_routing_code_to_the_specialty_visit(monkeypatch: py
         hospital_ops={},
         config=SimpleNamespace(country="US"),
         followup_data={},
-        outpatient_day_ends={},
+        visit_day_spans={},
         inpatient_stays=InpatientStayIndex(),
     )
     calls: list[str] = []

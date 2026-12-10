@@ -91,7 +91,7 @@ def _ctx(records: list) -> SimpleNamespace:
         population=SimpleNamespace(get_person=lambda pid: _Person()),
         patient_records=records,
         inpatient_stays=InpatientStayIndex(),
-        outpatient_day_ends={},
+        visit_day_spans={},
         master_seed=42,
         config=SimpleNamespace(country="US"),
     )

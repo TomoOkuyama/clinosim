@@ -110,10 +110,11 @@ class ForwardContext:
     window: tuple[date, date]
     cutoff: date
     dispatch_state: _DispatchState = field(default_factory=_DispatchState)
-    # Issue #2690: end of each patient's last outpatient visit per day, so a
-    # later same-day visit (another calendar event, a post-discharge
-    # follow-up) starts after it instead of overlapping.
-    outpatient_day_ends: dict = field(default_factory=dict)
+    # Issues #2690, #4763: the periods of each patient's outpatient and ED
+    # visits per day, so a later same-day visit (another calendar event, a
+    # post-discharge follow-up, an ED visit) is held clear of them instead of
+    # overlapping.
+    visit_day_spans: dict = field(default_factory=dict)
     # Issue #2996: inpatient stays by patient, so a calendar clinic visit
     # dated inside a stay is postponed until after discharge.
     inpatient_stays: InpatientStayIndex = field(default_factory=InpatientStayIndex)

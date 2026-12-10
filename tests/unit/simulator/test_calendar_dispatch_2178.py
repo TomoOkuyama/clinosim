@@ -27,7 +27,7 @@ def _ctx() -> SimpleNamespace:
         hospital_ops={},
         config=SimpleNamespace(country="US"),
         followup_data={},
-        outpatient_day_ends={},  # Issue #2690
+        visit_day_spans={},  # Issue #2690
     )
 
 

@@ -125,7 +125,7 @@ def test_dispatch_holds_no_session_during_a_stay() -> None:
         population=SimpleNamespace(get_person=lambda pid: _CtxPerson()),
         patient_records=records,
         inpatient_stays=InpatientStayIndex(),
-        outpatient_day_ends={},
+        visit_day_spans={},
         master_seed=42,
         config=SimpleNamespace(country="US"),
     )
