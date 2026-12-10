@@ -57,7 +57,6 @@ flowchart TD
 モジュールは、基盤パッケージと、README の `## 依存` 節 (英語版は `## Dependencies`) が名指しするモジュールの公開名を import してよい (設計規則: 層 1 は層 0 と宣言したモジュールを import する)。表は各モジュールが import する他のモジュールを、モジュールレベルの import と、関数内の import (遅延 import。循環 import の回避や YAML 読み込みの遅延に使う) に分けて示す。`clinosim/modules/` の import 文から `python -m tests.unit.module_edges --markdown` で生成した (境界 ratchet と同じ走査。`modules/_shared` と基盤パッケージは除く。`python -m tests.unit.module_edges --tree` は基盤パッケージとそれ以外の `clinosim` パッケージも加える)。`tests/unit/docs/test_module_dependencies_declared.py` は、モジュールが README (英語版・日本語版) に載っていないモジュールを import すると失敗するので、各 `## 依存` 節はこの表と一致し続ける。
 
 <!-- BEGIN GENERATED: python -m tests.unit.module_edges --markdown -->
-
 | Module | Imports (module level) | Imports (in a function) |
 |---|---|---|
 | `allergy` | — | `population` |
@@ -101,7 +100,6 @@ flowchart TD
 | `staff` | — | — |
 | `triage` | `observation`, `physiology` | `disease`, `encounter`, `staff` |
 | `validator` | `clinical_course`, `observation` | `disease`, `encounter`, `pediatric` |
-
 <!-- END GENERATED: python -m tests.unit.module_edges --markdown -->
 
 ## 検査される import の境界

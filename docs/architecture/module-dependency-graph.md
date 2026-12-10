@@ -56,7 +56,6 @@ See each module's `clinosim/modules/<module>/README.md` for details.
 A module may import the foundation packages and the public names of the modules that its README `## Dependencies` section names (design rule: layer 1 imports layer 0 and the declared modules). The table lists, per module, the other modules it imports: at module level, and inside a function (lazy imports, used to avoid import cycles and to defer a YAML load). It is generated from the import statements of `clinosim/modules/` with `python -m tests.unit.module_edges --markdown` (the walk of the boundary ratchet, `modules/_shared` and the foundation packages left out; `python -m tests.unit.module_edges --tree` adds the foundation packages and the other `clinosim` packages). `tests/unit/docs/test_module_dependencies_declared.py` fails when a module imports a module that its README (English or Japanese) does not name, so the `## Dependencies` sections stay equal to this table.
 
 <!-- BEGIN GENERATED: python -m tests.unit.module_edges --markdown -->
-
 | Module | Imports (module level) | Imports (in a function) |
 |---|---|---|
 | `allergy` | — | `population` |
@@ -100,7 +99,6 @@ A module may import the foundation packages and the public names of the modules 
 | `staff` | — | — |
 | `triage` | `observation`, `physiology` | `disease`, `encounter`, `staff` |
 | `validator` | `clinical_course`, `observation` | `disease`, `encounter`, `pediatric` |
-
 <!-- END GENERATED: python -m tests.unit.module_edges --markdown -->
 
 ## Enforced import boundaries

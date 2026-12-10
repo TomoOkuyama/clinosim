@@ -187,7 +187,6 @@ Sub-seed offsets are the values in
 The tree below is generated from the import graph with `python -m tests.unit.module_edges --tree`. It counts every import of a module: module level under `modules:`, in-function (lazy) imports under `lazy:`, foundation packages under `L0:` and every other `clinosim` package under `also:`. No module imports `simulator` any more (the boundary ratchet, `tests/unit/module_boundaries.py`, counts any that would return); the `audit` entries under `also:` are the AD-60 audit plug-in registration, which is not a dependency to declare in a README. The foundation packages at the end are counted by the same walk (the L0 files of the boundary ratchet). The `## Dependencies` section of every module README is checked against this graph by `tests/unit/docs/test_module_dependencies_declared.py`.
 
 <!-- BEGIN GENERATED: python -m tests.unit.module_edges --tree -->
-
 ```
 allergy/           └── lazy: population
                        L0: age_bands, codes, countries, datafiles, determinism, seeding, types
@@ -238,13 +237,13 @@ metabolic/         └── modules: longitudinal, order, population; lazy: dru
 monitoring/        └── modules: observation, patient; lazy: physiology
                        L0: codes, datafiles, determinism, locale, seeding, types
 newborn/           └── lazy: order, output
-                       L0: codes, countries, datafiles, determinism, locale, seeding, types; also: fired_counters
+                       L0: codes, countries, datafiles, determinism, locale, seeding, timeutil, types; also: fired_counters
 nursing/           └── lazy: staff
                        L0: datafiles, determinism, seeding, types
 observation/       └── modules: disease, order, physiology; lazy: clinical_course
-                       L0: age_bands, codes, countries, datafiles, determinism, locale, seeding, types; also: fired_counters
+                       L0: age_bands, codes, countries, datafiles, determinism, locale, seeding, timeutil, types; also: fired_counters
 order/             └── modules: drug_safety, facility, imaging, observation, output, renal, staff; lazy: disease, population
-                       L0: age_bands, codes, countries, country_profile, datafiles, determinism, locale, types; also: audit, fired_counters
+                       L0: age_bands, codes, countries, country_profile, datafiles, determinism, locale, timeutil, types; also: audit, fired_counters
 output/            └── modules: allergy, clinical_course, code_status, diagnosis, disease, document, identity, imaging, immunization, newborn, observation, order, patient, pediatric, population, sdoh, staff, triage; lazy: encounter
                        L0: age_bands, codes, countries, country_profile, datafiles, locale, log, reference_data, timeutil, types; also: fired_counters
 patient/           └── modules: population; lazy: disease, drug_safety, longitudinal, observation
@@ -273,7 +272,7 @@ validator/         └── modules: clinical_course, observation; lazy: diseas
                        L0: codes, countries, datafiles, types; also: fired_counters
 
 foundation packages (the L0 files of the boundary ratchet):
-age_bands/         └── datafiles
+age_bands/         └── datafiles, timeutil
 codes/             └── countries, country_profile, datafiles, locale
 countries/__init__/└── country_profile, datafiles
 country_profile/   └── codes, datafiles
@@ -284,7 +283,6 @@ reference_data/    └── datafiles
 seeding/           └── determinism
 types/             └── codes, countries, country_profile
 ```
-
 <!-- END GENERATED: python -m tests.unit.module_edges --tree -->
 
 ```
