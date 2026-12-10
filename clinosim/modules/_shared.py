@@ -372,6 +372,10 @@ def get_attr_or_key(obj: Any, name: str, default: Any = None) -> Any:
     """
     if obj is None:
         return default
+    # Plain dicts first: the abstract Mapping check is several times slower
+    # and this reader runs millions of times in a narrative pass.
+    if type(obj) is dict:
+        return obj.get(name, default)
     if isinstance(obj, Mapping):
         return obj.get(name, default)
     return getattr(obj, name, default)

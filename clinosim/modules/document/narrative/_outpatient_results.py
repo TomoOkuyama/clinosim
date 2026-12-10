@@ -148,19 +148,40 @@ def note_time(ctx: Any) -> datetime | None:
     return when.replace(tzinfo=None) if isinstance(when, datetime) else None
 
 
+_NO_LABS: tuple[Any, ...] = ()
+
+
 def prior_lab_values(ctx: Any, *, include_own: bool = False) -> dict[str, tuple[Any, str | None, str]]:
     """The latest result of each ``prior_lab_analytes`` analyte reported at or
     before the note, from the patient's earlier encounters (and, with
     ``include_own``, the note's own encounter), as
     ``{lowercase lab name: (value, unit, YYYY-MM-DD)}``. A result without a
     parseable time is skipped; with no note time, every earlier result counts."""
+    prior = getattr(ctx, "prior_lab_results", None) or _NO_LABS
+    own = (getattr(ctx, "lab_results", None) or _NO_LABS) if include_own else _NO_LABS
+    cutoff = note_time(ctx)
+    # A note asks for these values once per lab group and section; a patient
+    # on maintenance dialysis has thousands of earlier results, so the walk is
+    # done once per note context and lab lists (the key changes when the
+    # context's lists or its time change).
+    # The entry keeps the lists it was computed from, so an id is never reused
+    # for another list while the entry exists.
+    key = (include_own, id(prior), len(prior), id(own), len(own), cutoff)
+    cache = getattr(ctx, "__dict__", {}).get("_prior_lab_values_cache")
+    entry = cache.get(key) if cache is not None else None
+    if entry is not None and entry[0] is prior and entry[1] is own:
+        return dict(entry[2])
+    found = _walk_prior_lab_values(list(prior) + list(own), cutoff)
+    if hasattr(ctx, "__dict__"):
+        ctx.__dict__.setdefault("_prior_lab_values_cache", {})[key] = (prior, own, found)
+    return dict(found)
+
+
+def _walk_prior_lab_values(labs: list[Any], cutoff: datetime | None) -> dict[str, tuple[Any, str | None, str]]:
+    """The body of :func:`prior_lab_values` for one list of results."""
     from clinosim.modules.observation.engine import canonical_lab_name
 
     wanted = {a.lower() for a in outpatient_results().prior_lab_analytes}
-    cutoff = note_time(ctx)
-    labs = list(getattr(ctx, "prior_lab_results", None) or [])
-    if include_own:
-        labs.extend(getattr(ctx, "lab_results", None) or [])
     best: dict[str, tuple[datetime, Any]] = {}
     for lab in labs:
         name = str(_o(lab, "lab_name", "") or "")
