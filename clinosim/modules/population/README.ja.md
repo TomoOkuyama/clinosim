@@ -189,6 +189,13 @@ comorbidity correlation multiplier と lifestyle (BMI + smoking) multiplier
 population marginal は `base_prev` に収束し、multiplier は「どの患者が
 その condition を得るか」の shape 決定にのみ働く。
 
+marginal 保存の再スケールは慢性疾患 prevalence のみが対象。月次の急性イベント率
+(`disease_incidence`) は BMI と喫煙の係数を再スケールせずに人ごとに掛けるため、
+`physiology.bmi` や `lifestyle_distribution.smoking` を変えるとその入院数は
+`E[multiplier]` に比例して動く。同じ変更で、該当 `age_rates` の成人帯を
+`E_old[multiplier] / E_new[multiplier]` 倍する (Issue #4773 で肺炎・COPD 増悪・
+心筋梗塞・脳卒中に適用)。
+
 `_chronic.py` の helper 関数 (すべて pure、新規 tunable 定数なし。yaml 側の
 `chronic_prevalence` / `comorbidity_correlations` /
 `lifestyle_risk_multipliers` / `physiology.bmi` /
@@ -402,6 +409,8 @@ pytest tests/integration -k population -q
   — `LEGAL_ADULT_AGE` gate の喫煙 / 飲酒 サンプリング。
 - [`tests/unit/modules/population/test_us_alcohol_use_disorder_share_4766.py`](../../../tests/unit/modules/population/test_us_alcohol_use_disorder_share_4766.py)
   — US の `heavy` 飲酒者の割合が NSDUH 2024 の性別アルコール使用障害有病率に一致する (Issue #4766)。
+- [`tests/unit/modules/population/test_us_obesity_and_smoking_shares_4773.py`](../../../tests/unit/modules/population/test_us_obesity_and_smoking_shares_4773.py)
+  — US の BMI 分布が NHANES 2021-2023 の肥満有病率に、`current` 喫煙の割合が NHIS 2022 の値に性別ごとに一致する (Issue #4773)。
 - [`tests/unit/modules/population/test_population_occupation_age_gate.py`](../../../tests/unit/modules/population/test_population_occupation_age_gate.py)
   — 未成年の発達段階別職業ラベル (`_sample_occupation` の年齢区分)。
 - [`tests/unit/simulator/test_cli_population_no_sentinel.py`](../../../tests/unit/simulator/test_cli_population_no_sentinel.py)

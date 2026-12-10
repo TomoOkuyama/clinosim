@@ -209,6 +209,14 @@ of BMI × smoking × prior-code sampling), the population marginal
 converges to `base_prev` while the multipliers still shape WHICH
 patients get the condition.
 
+The marginal-preserving rescale covers the chronic prevalence only. The
+monthly acute-event rates (`disease_incidence`) multiply the BMI and smoking
+factors per person without rescaling, so a change of `physiology.bmi` or
+`lifestyle_distribution.smoking` moves those admissions in proportion to
+`E[multiplier]`. Rescale the adult bands of the affected `age_rates` by
+`E_old[multiplier] / E_new[multiplier]` in the same change (Issue #4773 did
+this for pneumonia, COPD exacerbation, MI and stroke).
+
 Helper functions in `_chronic.py` (all pure, no new tunable constants — everything is
 derived from yaml `chronic_prevalence`, `comorbidity_correlations`,
 `lifestyle_risk_multipliers`, `physiology.bmi`, and
@@ -436,6 +444,8 @@ Individual files:
   — `LEGAL_ADULT_AGE` gate on smoking / alcohol sampling.
 - [`tests/unit/modules/population/test_us_alcohol_use_disorder_share_4766.py`](../../../tests/unit/modules/population/test_us_alcohol_use_disorder_share_4766.py)
   — the US `heavy` drinker share equals the NSDUH 2024 alcohol use disorder prevalence by sex (Issue #4766).
+- [`tests/unit/modules/population/test_us_obesity_and_smoking_shares_4773.py`](../../../tests/unit/modules/population/test_us_obesity_and_smoking_shares_4773.py)
+  — the US BMI distribution gives the NHANES 2021-2023 obesity prevalence and the `current` smoking share the NHIS 2022 rate, by sex (Issue #4773).
 - [`tests/unit/modules/population/test_population_occupation_age_gate.py`](../../../tests/unit/modules/population/test_population_occupation_age_gate.py)
   — developmental-stage occupation labels for minors
   (`_sample_occupation` age brackets).
