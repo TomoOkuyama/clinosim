@@ -49,6 +49,7 @@ def _renewing_patient(patient_factory):
 
 
 def _renew(patient) -> list[str]:
+    patient.visit_ledger.prescription_supply.clear()  # each call is a visit with no supply left (Issue #4785)
     rx = _renewal_prescription(
         patient,
         {"prescriptions_renewed": True},
