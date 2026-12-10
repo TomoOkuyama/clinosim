@@ -181,17 +181,21 @@ def chronic_code_from_discharge(dx_code: str, sex: str) -> str | None:
 
 
 def is_finite_course(item: dict) -> bool:
-    """Whether a discharge-prescription item is a finite course (Issue #2757):
-    1 to ``ACUTE_COURSE_MAX_DAYS`` days. ``duration_days`` 0 or absent means
-    indefinite (chronic secondary prevention), which is carried forward."""
-    from clinosim.types.encounter import ACUTE_COURSE_MAX_DAYS
+    """Whether a discharge-prescription item is a finite course (Issue #2757).
+    An item that states ``course: acute`` with a duration is a bounded course
+    of any length (Issue #4762: the 35-day arthroplasty prophylaxis, the 90-day
+    treatment phase of a pulmonary embolism); an item that says nothing is
+    finite when it lasts 1 to ``ACUTE_COURSE_MAX_DAYS`` days. ``duration_days``
+    0 or absent means indefinite (chronic secondary prevention), which is
+    carried forward."""
+    from clinosim.types.encounter import ACUTE_COURSE, ACUTE_COURSE_MAX_DAYS
 
     count("medication.course.finite_checked")
     try:
         days = int(item.get("duration_days"))  # type: ignore[arg-type]
     except (TypeError, ValueError):
         return False
-    finite = 0 < days <= ACUTE_COURSE_MAX_DAYS
+    finite = days > 0 and (item.get("course") == ACUTE_COURSE or days <= ACUTE_COURSE_MAX_DAYS)
     count("medication.course.finite", when=finite)
     return finite
 

@@ -277,6 +277,7 @@ drugs:
                                 # translation cannot place a conditional clause
                                 # ("30mg 場合 body weight <=60kg" is not Japanese).
         duration_days: 90
+        course: acute
         note: "DOAC first-line (JCS 2017); 30mg if body weight <=60kg or eGFR 15-50"
       - drug_id: warfarin
         drug_class: "anticoagulant"
@@ -301,6 +302,7 @@ drugs:
           en: "Titrate to INR 1.5-2.5"
           ja: "INR 1.5-2.5 に調整"
         duration_days: 90
+        course: acute
         note: "Used if mechanical valve or DOAC contraindicated (JCS 2017)"
     us:
       # US: both Rivaroxaban (EINSTEIN-PE) and Apixaban (AMPLIFY) are
@@ -311,12 +313,20 @@ drugs:
         probability: 0.5
         dose: "20mg PO daily with food"
         duration_days: 90
+        course: acute
         note: "DOAC first-line (CHEST 2021, EINSTEIN-PE)"
       - drug_id: apixaban
         drug_class: "anticoagulant"
         probability: 0.5
-        dose: "5mg PO BID (after 7 days of 10mg BID)"
+        dose: "5mg PO BID"
+        # Issue #4762: the first-week dose is the first prescription's instruction, not part of the
+        # dose a later prescription would repeat (Eliquis label 2.1: 10 mg twice daily for the first
+        # 7 days, then 5 mg twice daily).
+        instruction:
+          en: "After 7 days of 10mg BID"
+          ja: "10mg 1日2回を7日間投与した後の用量"
         duration_days: 90
+        course: acute
         note: "DOAC first-line (CHEST 2021, AMPLIFY)"
 
 # ============================================================

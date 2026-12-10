@@ -771,6 +771,10 @@ class DrugEntry(BaseModel):
     route: str | None = None
     frequency: str | None = None
     duration_days: int | None = Field(default=None, gt=0)
+    # Issue #4762: ``acute`` on a ``discharge_oral`` entry states a bounded course (a prophylaxis or a
+    # treatment phase that ends with its ``duration_days``, whatever its length): it is not carried into
+    # the home medications and is not renewed (``simulator.helpers.is_finite_course``).
+    course: Literal["acute"] | None = None
     loading_dose: str | None = None
     # The authored instruction and the note an order states, as language maps.
     dose_text: dict[str, str] | None = None

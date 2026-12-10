@@ -216,10 +216,11 @@ class MedicationAdministration:
 ACUTE_COURSE = "acute"
 
 ACUTE_COURSE_MAX_DAYS: int = 14
-"""Longest discharge-prescription course (days) treated as finite: a 1 to 14
-day course (antibiotics, a short aspirin course) is not carried into the home
-medications, so later visits do not renew it. 0 or no duration means
-indefinite and is carried (Issue #914 Bucket B)."""
+"""Longest discharge-prescription course (days) treated as finite when the
+entry does not say: a 1 to 14 day course (antibiotics, a short aspirin course)
+is not carried into the home medications, so later visits do not renew it. A
+longer bounded course states ``course: acute`` in its protocol entry (Issue
+#4762). 0 or no duration means indefinite and is carried (Issue #914 Bucket B)."""
 
 
 @dataclass

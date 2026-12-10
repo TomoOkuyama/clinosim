@@ -37,7 +37,7 @@ from clinosim.modules.drug_safety import limit_triple_antithrombotic
 from clinosim.modules.order.entry_dose import resolve_entry_dose
 from clinosim.modules.renal.renal_antibiotic_dose import RenalDoseContext
 from clinosim.types.complication_discharge import ComplicationDischargeEffects
-from clinosim.types.encounter import PrescriptionRecord
+from clinosim.types.encounter import ACUTE_COURSE, PrescriptionRecord
 from clinosim.types.patient import PatientProfile
 
 
@@ -635,6 +635,8 @@ def _append_item(state: _DischargeDraft, drug_spec: dict, chronic_continuation: 
             # (warfarin "Titrate to INR ...") states it in `frequency`.
             "frequency": resolved["frequency"],
             "duration_days": drug_spec.get("duration_days", default_duration),
+            # Issue #4762: a bounded course states it (``course: acute``); an item that does not has no key.
+            **({"course": ACUTE_COURSE} if drug_spec.get("course") == ACUTE_COURSE else {}),
             "route": resolved["route"],
             "dose_ja": dose_ja,
             "dose_en": dose_en,
