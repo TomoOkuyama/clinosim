@@ -25,7 +25,7 @@
       "lang": "en"
     },
     "sections": {
-      "admission_results": "Laboratory (abnormal): pH 7.04 [critical]; glucose 776 mg/dL [critical]; lactate 9.4 mmol/L [H]; BUN 35.0 mg/dL [H]; HCO3 5.3 mmol/L [L]; PaO2 103.9 mmHg [H]; +3 other abnormal. Imaging and studies: ECG (Sinus tachycardia without ischemic changes); chest X-ray AP (Lungs clear. Heart size normal)",
+      "admission_results": "Laboratory (abnormal): pH 7.00 [critical]; glucose 667 mg/dL [critical]; lactate 7.6 mmol/L [H]; K 6.1 mmol/L [H] (hyperkalemia); BUN 30.8 mg/dL [H]; PaCO2 19.8 mmHg [L]; +4 other abnormal. Imaging and studies: ECG (Sinus tachycardia without ischemic changes); chest X-ray AP (Lungs clear. Heart size normal)",
       "allergies": "No known drug allergies (NKDA)",
       "assessment_and_plan": "Assessment: Admitted for evaluation and management of: Nausea, vomiting, abdominal pain, polyuria, altered consciousness. Working diagnosis: diabetic ketoacidosis (severity: severe). Comorbidities: Type 2 diabetes (DM), Dyslipidemia. Plan: Estimated length of stay: ~5 days. Initial medications: Enoxaparin, Insulin, Regular, Human, Normal Saline, Potassium Chloride. Workup / procedures: Central venous catheter insertion. Planned procedures: Urinary catheter insertion. Admission work-up: β-hydroxybutyrate, anion gap, phosphate, Mg, lactate, urinalysis, HbA1c, CRP, ECG, chest X-ray AP. Supportive care and monitoring: monitoring: Continuous cardiac monitoring, glucose check: Fingerstick glucose q1h, intake and output: Strict intake and output monitoring.",
       "chief_complaint": "Nausea, vomiting, abdominal pain, polyuria, altered consciousness",
