@@ -24,7 +24,7 @@ spec
 | `on_warfarin` | medication | `PatientProfile.current_medications` (慢性 AF / post-VTE) **または** 入院中 warfarin order のオーダー日の翌日から、作用の割合が 0 を超える間 (`observation.engine.medication_effect_share`、Issue #4274) | `derive_lab_values` | PT_INR → 治療域 2.5 + half-gain 併存疾患摂動。`warfarin_effect` に応じて非服用時の値から按分 (開始後 4 日の作用発現で直線的に上昇、中止後 5 日の washout で直線的に低下、Issue #4178、#4274)、PT も同時 (PT = 12 × PT_INR) |
 | `warfarin_effect` | medication (float、0.0-1.0) | `medication_flags_from_context`: `observation.engine.medication_effect_share("warfarin", ...)`、その日の warfarin の作用の割合 (開始後の作用発現で上昇、定常状態で 1.0、中止後の washout で低下、非服用で 0.0、Issue #4178、#4274) | `derive_lab_values` (`_add_pt_inr`) | `on_warfarin` の PT_INR 上昇を按分する (その行を参照) |
 | `ldl_reduction` | medication (float、0.0-1.0) | `medication_flags_from_context`: 患者のスタチンがその強度で取り除く未治療 LDL の割合に、有効な ezetimibe がさらに取り除く割合を足したもの (`statin_response.ldl_reduction`、どちらもなければ 0.0、Issue #2917、#2947) | `derive_lab_values` (`lipid_panel`) | LDL をその割合だけ下げ、総コレステロールを同じ量だけ下げる |
-| `marrow_suppression` | call site からの入力 (`MarrowSuppression` または `None`。helper の flag ではない、下の「既知の例外」参照) | `simulator/outpatient.py::_visit_true_labs`。外来化学療法のサイクル受診で `simulator/outpatient_oncology.py::visit_marrow_suppression` が求める (Issue #4687) | `derive_lab_values` (`_add_differential_counts`) | サイクル日の血球への作用に応じて、好中球・その他の白血球・血小板を下げる |
+| `marrow_suppression` | call site からの入力 (`MarrowSuppression` または `None`。helper の flag ではない、下の「call site の入力」参照) | `simulator/outpatient.py::_visit_true_labs`。外来化学療法のサイクル受診で `simulator/outpatient_oncology.py::visit_marrow_suppression` が求める (Issue #4687) | `derive_lab_values` (`_add_differential_counts`) | サイクル日の血球への作用に応じて、好中球・その他の白血球・血小板を下げる |
 | `hai_inflammation_lift` | post-encounter (日次 loop flag ではない) | `hai` POST_ENCOUNTER enricher が populate する `extensions["hai"]` (Phase 3a) — `modules/hai/reference_data/hai_lab_lift.yaml` の CDC 重症度 proxy (現在 clabsi/vap 0.40、cauti 0.20) × ramp factor (`min(1.0, days_since_onset / ramp_peak_days)`、同 yaml で `ramp_peak_days` = 1) | `derive_lab_values` (kwarg) | `effective_infl = min(1.0, infl + lift)` を CRP + WBC 公式にのみ流す。**Phase 3a は日次 loop の merge 経由で本 kwarg 付きで `derive_lab_values` を呼ばない**。代わりに `modules/hai/lab_lift.apply_hai_lab_lift` が日次 loop 後に closed-form 順方向 delta を直接 obs.value に適用する (noise + circadian を保存)。本 kwarg は `_hai_lift_delta` が公式を正確に mirror できるように存在する。 |
 
 ## Helper アーキテクチャ
@@ -124,7 +124,7 @@ merge した `flags` を `modules/observation/true_labs.py::patient_true_labs` �
 単一 edit point であり、新 flag は `**flags` splat 経由で自動的に
 5 site すべてに届く。
 
-**既知の例外。** `marrow_suppression` (Issue #4687) はこの規則に従っていない。`simulator/outpatient.py::_visit_true_labs` が、2 つの helper のあとで flag の dict に直接 (`"marrow_suppression": marrow_suppression`) 加える。この値は 1 回の受診のサイクル日の化学療法の作用で、protocol や患者の薬剤からでなく受診の spec から計算するためである。`derive_lab_values` に届くのはこの 1 site だけで、ほかの 4 site は marrow の作用を渡さず、どちらの helper も返さない。これは単一 edit point の規則からの逸脱として記録しているもので、真似るべきパターンではない。
+**call site の入力。** 上の規則は、複数の call site が必要とする flag についてのもので、すべての site が同じ値を得るように helper から取る。1 種類の受診に属し、1 つの生成元が 1 つの call site のために計算する値は flag ではなく call site の入力である。その site で 2 つの helper のあとに flag の dict に加え、上の表に生成元と site を書いた行を置く。該当するのは `marrow_suppression` (Issue #4687) だけである: `simulator/outpatient.py::_visit_true_labs` が、外来化学療法のサイクル受診の作用を加える。値は `simulator/outpatient_oncology.py::visit_marrow_suppression` が受診の spec から計算する。ほかの 4 site には化学療法のサイクルがなく、渡さない。2 つ目の call site が必要とする値は flag であり、helper を通す。
 
 ## DOAC 除外 (Phase 2b 臨床判断)
 
