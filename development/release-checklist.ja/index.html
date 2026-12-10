@@ -2751,6 +2751,7 @@
 <p><code>__version__</code> の更新、CHANGELOG 見出しの置き換え、タグの push は、以下の全節が完了し、メンテナがリリースを承認した後にのみ行います。</p>
 <h2 id="1-ドキュメントがコードと一致している">1. ドキュメントがコードと一致している<a class="headerlink" href="#1-ドキュメントがコードと一致している" title="Permanent link">&para;</a></h2>
 <ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> 前回タグ以降に merge した PR の <code>## Changelog</code> 節から、<code>CHANGELOG.md</code> の <code>## [Unreleased]</code> を 1 つの PR でまとめる (PR では <code>CHANGELOG.md</code> を編集しない。PR の一覧は <code>gh pr list --state merged --search "merged:&gt;=&lt;前回タグの日付&gt;" --limit 500 --json number,title,body</code>)。</li>
 <li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <code>CHANGELOG.md</code> の <code>## [Unreleased]</code> に、前回タグ以降に merge したすべての PR が載っている。<code>git log vPREV..HEAD --oneline</code> と項目を突き合わせ、CIF の値が変わる変更はその旨を明記する。</li>
 <li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> バージョン区分がバージョニング方針に従っている。CIF (または CIF とその narrative) が変わる変更は MINOR、FHIR のみの変更は PATCH。</li>
 <li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> 前回タグ以降に変更したモジュールの <code>README.md</code> / <code>SPEC.md</code> が現在の挙動を記述している。記載された式・定数・既定値・ファイル名がコードと一致する。</li>
