@@ -2118,6 +2118,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#ci-sharding" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        CI sharding
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#reproducibility" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2538,6 +2549,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#ci-sharding" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        CI sharding
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#reproducibility" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2622,17 +2644,24 @@
 <h1 id="testing">Testing<a class="headerlink" href="#testing" title="Permanent link">&para;</a></h1>
 <div class="highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nb">source</span><span class="w"> </span>.venv/bin/activate
 </span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
-</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="c1"># All tests (unit ~1 min, integration ~30 min, e2e ~8 min)</span>
-</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>pytest<span class="w"> </span>-x
-</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>
-</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="c1"># By category</span>
-</span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>pytest<span class="w"> </span>-m<span class="w"> </span>unit<span class="w">                   </span><span class="c1"># Tests marked `unit` (~5200 cases; tests/unit/ holds ~5600 test functions, ~7700 collected cases)</span>
-</span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>pytest<span class="w"> </span>-m<span class="w"> </span>integration<span class="w">            </span><span class="c1"># Cross-module (includes reproduce.sh gate)</span>
-</span><span id="__span-0-9"><a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>pytest<span class="w"> </span>-m<span class="w"> </span>e2e<span class="w">                    </span><span class="c1"># E2E + golden tests</span>
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="c1"># Select by directory, not by marker: markers are incomplete</span>
+</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># (`-m unit` skips a fifth of tests/unit), the directories are what CI runs.</span>
+</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>pytest<span class="w"> </span>tests/unit<span class="w"> </span>-n<span class="w"> </span><span class="m">4</span><span class="w">                      </span><span class="c1"># about 17,000 tests; about 32 min summed serial, so use xdist</span>
+</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>pytest<span class="w"> </span>tests/integration<span class="w"> </span>-n<span class="w"> </span><span class="m">4</span><span class="w">               </span><span class="c1"># cross-module (includes the reproduce.sh gate); about 2.7 h summed serial</span>
+</span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>pytest<span class="w"> </span>tests/e2e<span class="w">                            </span><span class="c1"># E2E + golden tests (CI runs test_alpha_golden.py and test_identity_jp.py)</span>
+</span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>pytest<span class="w"> </span>tests/regression<span class="w"> </span>-m<span class="w"> </span>regression<span class="w">       </span><span class="c1"># narrative goldens (see below)</span>
+</span><span id="__span-0-9"><a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>pytest<span class="w"> </span>tests/invariants<span class="w">                     </span><span class="c1"># record invariants (see below)</span>
 </span><span id="__span-0-10"><a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>
 </span><span id="__span-0-11"><a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="c1"># Coverage</span>
-</span><span id="__span-0-12"><a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>pytest<span class="w"> </span>--cov<span class="o">=</span>clinosim
+</span><span id="__span-0-12"><a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>pytest<span class="w"> </span>tests/unit<span class="w"> </span>-n<span class="w"> </span><span class="m">4</span><span class="w"> </span>--cov<span class="o">=</span>clinosim
 </span></code></pre></div>
+<p>The summed times come from <code>.test_durations</code>, which CI measures nightly on its runner; wall-clock time is that divided by the number of workers and shards.</p>
+<h3 id="ci-sharding">CI sharding<a class="headerlink" href="#ci-sharding" title="Permanent link">&para;</a></h3>
+<p>CI does not run <code>tests/unit</code> and <code>tests/integration</code> in one piece. <code>scripts/ci_split_by_file.py</code> cuts each directory into shards (2 for unit, 4 for integration) by whole test file: a file's weight is the sum of its tests in <code>.test_durations</code>, and files are packed longest first onto the least-loaded shard. A file's setup therefore runs in one shard only. Unit shards run with <code>-n 4 --dist=worksteal</code>, integration shards with <code>-n 4 --dist=loadfile</code>.</p>
+<p>Reproduce one shard locally (here unit shard 1 of 2; use <code>--splits 4</code> and <code>tests/integration</code> for an integration shard):</p>
+<div class="highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>pytest<span class="w"> </span><span class="k">$(</span>python<span class="w"> </span>scripts/ci_split_by_file.py<span class="w"> </span>--splits<span class="w"> </span><span class="m">2</span><span class="w"> </span>--group<span class="w"> </span><span class="m">1</span><span class="w"> </span>tests/unit<span class="k">)</span><span class="w"> </span>-n<span class="w"> </span><span class="m">4</span><span class="w"> </span>--dist<span class="o">=</span>worksteal
+</span></code></pre></div>
+<p><code>--durations PATH</code> points at another durations file (the default is <code>.test_durations</code> in the repository root). A nightly job regenerates <code>.test_durations</code> from a CI run and opens a pull request when it changed; do not edit the file by hand. A new test file missing from it is still run; it weighs as the mean file.</p>
 <h3 id="reproducibility">Reproducibility<a class="headerlink" href="#reproducibility" title="Permanent link">&para;</a></h3>
 <p>clinosim guarantees <strong>byte-identical output</strong> for a given
 <code>(seed, config, country, start, end, population)</code> tuple within a MINOR
@@ -2640,7 +2669,7 @@ release line — wall-clock / git-dependent metadata (<code>fhir_r4/manifest.jso
 <code>fhir_r4/_generator_metadata.json</code>, <code>cif/metadata.json</code>, narrative-pass
 <code>manifest.json</code>) is expected to differ, everything else must match.</p>
 <p>Verify at any time:</p>
-<div class="highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>bash<span class="w"> </span>scripts/reproduce.sh
+<div class="highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>bash<span class="w"> </span>scripts/reproduce.sh
 </span></code></pre></div>
 <p>The script runs <code>clinosim simulate --format fhir</code> twice per locale
 (US + JP by default; JP with <code>--allow-legacy</code>, so no JP-CLINS package is
@@ -2660,11 +2689,11 @@ narrative goldens that CI compares on every pull request (AD-66, Issue #3982).
 A golden is one file per document,
 <code>&lt;profile&gt;/&lt;variant&gt;/&lt;document_id&gt;.json</code>, where <code>&lt;variant&gt;</code> is <code>template</code> or
 <code>llm-&lt;tag&gt;</code> (today <code>llm-mock</code>).</p>
-<div class="highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="nb">export</span><span class="w"> </span><span class="nv">CLINOSIM_JP_CLINS_PKG_DIR</span><span class="o">=</span>&lt;package&gt;<span class="w">            </span><span class="c1"># needed by the JP profiles</span>
-</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>pytest<span class="w"> </span>-m<span class="w"> </span>regression<span class="w"> </span>tests/regression<span class="w"> </span>-q<span class="w">              </span><span class="c1"># compare</span>
-</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>clinosim<span class="w"> </span>regenerate-goldens<span class="w"> </span>--all<span class="w">                     </span><span class="c1"># rewrite the template goldens</span>
-</span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>clinosim<span class="w"> </span>regenerate-goldens<span class="w"> </span>--all<span class="w"> </span>--provider<span class="w"> </span>mock<span class="w">     </span><span class="c1"># rewrite the llm-mock goldens</span>
-</span><span id="__span-2-5"><a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>clinosim<span class="w"> </span>regenerate-goldens<span class="w"> </span>--profile<span class="w"> </span>&lt;p&gt;<span class="w"> </span>--provider<span class="w"> </span>mock<span class="w">   </span><span class="c1"># one profile, one variant</span>
+<div class="highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="nb">export</span><span class="w"> </span><span class="nv">CLINOSIM_JP_CLINS_PKG_DIR</span><span class="o">=</span>&lt;package&gt;<span class="w">            </span><span class="c1"># needed by the JP profiles</span>
+</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>pytest<span class="w"> </span>-m<span class="w"> </span>regression<span class="w"> </span>tests/regression<span class="w"> </span>-q<span class="w">              </span><span class="c1"># compare</span>
+</span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>clinosim<span class="w"> </span>regenerate-goldens<span class="w"> </span>--all<span class="w">                     </span><span class="c1"># rewrite the template goldens</span>
+</span><span id="__span-3-4"><a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>clinosim<span class="w"> </span>regenerate-goldens<span class="w"> </span>--all<span class="w"> </span>--provider<span class="w"> </span>mock<span class="w">     </span><span class="c1"># rewrite the llm-mock goldens</span>
+</span><span id="__span-3-5"><a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>clinosim<span class="w"> </span>regenerate-goldens<span class="w"> </span>--profile<span class="w"> </span>&lt;p&gt;<span class="w"> </span>--provider<span class="w"> </span>mock<span class="w">   </span><span class="c1"># one profile, one variant</span>
 </span></code></pre></div>
 <p>A regeneration is deterministic (files named by document id, sorted keys, a
 trailing newline), rewrites only the directory of the profile and variant it
@@ -2677,20 +2706,20 @@ branch's files, rebasing, and regenerating that profile and variant; never merge
 the JSON by hand.</p>
 <h3 id="record-invariants-testsinvariants">Record invariants (<code>tests/invariants</code>)<a class="headerlink" href="#record-invariants-testsinvariants" title="Permanent link">&para;</a></h3>
 <p>The record invariants (timed items against encounter windows, the snapshot and death; duplicate draws; duplicate running ingredients) run over the forced-scenario corpus and a US and a JP cohort (population 200, seed 42) against the shrink-only baseline <code>tests/invariants/baseline.json</code>. A total above the baseline fails; a fall passes. The baseline stores only non-zero totals; a rule it does not name reads as 0, and each rule is a module of <code>tests/invariants/rules/</code> found by the registry, so adding a rule edits no shared file (see <code>tests/README.md</code>).</p>
-<div class="highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>pytest<span class="w"> </span>tests/invariants<span class="w"> </span>-q<span class="w"> </span>--tb<span class="o">=</span>short<span class="w">       </span><span class="c1"># about 3 minutes</span>
-</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>python<span class="w"> </span>-m<span class="w"> </span>tests.invariants<span class="w"> </span>--examples<span class="w"> </span><span class="m">3</span><span class="w">     </span><span class="c1"># counts with examples when a total rose</span>
+<div class="highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>pytest<span class="w"> </span>tests/invariants<span class="w"> </span>-q<span class="w"> </span>--tb<span class="o">=</span>short<span class="w">       </span><span class="c1"># about 3 minutes</span>
+</span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>python<span class="w"> </span>-m<span class="w"> </span>tests.invariants<span class="w"> </span>--examples<span class="w"> </span><span class="m">3</span><span class="w">     </span><span class="c1"># counts with examples when a total rose</span>
 </span></code></pre></div>
 <p>CI runs <code>pytest tests/invariants</code> on every pull request and push in the <code>invariants</code> job of <code>ci.yml</code>, in parallel with the unit and integration shards (about 3 minutes of one runner). The job is in the <code>needs</code> list of the <code>CI result</code> job, so a pull request that raises a total does not merge. The <code>invariants</code> job of <code>nightly.yml</code> runs the same command daily and is kept, so a run on the merged tree stays comparable.</p>
 <h3 id="why-did-my-rule-not-fire-clinosim-simulate---decision-log">Why did my rule not fire? (<code>clinosim simulate --decision-log</code>)<a class="headerlink" href="#why-did-my-rule-not-fire-clinosim-simulate---decision-log" title="Permanent link">&para;</a></h3>
 <p>The fired counters say how often a path ran in a whole run; the structured log says what the run is doing. Neither says why one rule did not act for one patient. The per-patient decision log does (Issue #4594): a rule that has reached its verdict records it, with the patient, the encounter, the hospital day, whether it fired and why. It is off by default and changes nothing that is generated: it draws no random number, no simulation code reads it, and the file is named <code>decisions.log</code> so that <code>run_corpus.py compare</code> and the hash of <code>scripts/reproduce.sh</code> (every <code>*.json</code> and <code>*.ndjson</code>) leave it out.</p>
-<div class="highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>clinosim<span class="w"> </span>simulate<span class="w"> </span>-p<span class="w"> </span><span class="m">200</span><span class="w"> </span>-s<span class="w"> </span><span class="m">42</span><span class="w"> </span>--country<span class="w"> </span>US<span class="w"> </span>-o<span class="w"> </span>out<span class="w"> </span>--decision-log<span class="w">                       </span><span class="c1"># every rule</span>
-</span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>clinosim<span class="w"> </span>simulate<span class="w"> </span>-p<span class="w"> </span><span class="m">200</span><span class="w"> </span>-s<span class="w"> </span><span class="m">42</span><span class="w"> </span>--country<span class="w"> </span>US<span class="w"> </span>-o<span class="w"> </span>out<span class="w"> </span>--decision-log<span class="w"> </span>discharge.criterion<span class="w">   </span><span class="c1"># a targeted run</span>
-</span><span id="__span-4-3"><a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>python<span class="w"> </span>-m<span class="w"> </span>tests.refactor_corpus.run_corpus<span class="w"> </span>corpus<span class="w"> </span>--country<span class="w"> </span>US<span class="w"> </span>--out<span class="w"> </span>out<span class="w"> </span>--counters<span class="w"> </span>c.json<span class="w"> </span>--decision-log<span class="w">  </span><span class="c1"># one decisions.log per scenario</span>
+<div class="highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>clinosim<span class="w"> </span>simulate<span class="w"> </span>-p<span class="w"> </span><span class="m">200</span><span class="w"> </span>-s<span class="w"> </span><span class="m">42</span><span class="w"> </span>--country<span class="w"> </span>US<span class="w"> </span>-o<span class="w"> </span>out<span class="w"> </span>--decision-log<span class="w">                       </span><span class="c1"># every rule</span>
+</span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>clinosim<span class="w"> </span>simulate<span class="w"> </span>-p<span class="w"> </span><span class="m">200</span><span class="w"> </span>-s<span class="w"> </span><span class="m">42</span><span class="w"> </span>--country<span class="w"> </span>US<span class="w"> </span>-o<span class="w"> </span>out<span class="w"> </span>--decision-log<span class="w"> </span>discharge.criterion<span class="w">   </span><span class="c1"># a targeted run</span>
+</span><span id="__span-5-3"><a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>python<span class="w"> </span>-m<span class="w"> </span>tests.refactor_corpus.run_corpus<span class="w"> </span>corpus<span class="w"> </span>--country<span class="w"> </span>US<span class="w"> </span>--out<span class="w"> </span>out<span class="w"> </span>--counters<span class="w"> </span>c.json<span class="w"> </span>--decision-log<span class="w">  </span><span class="c1"># one decisions.log per scenario</span>
 </span></code></pre></div>
 <p>One JSON object per line: <code>rule</code>, <code>patient_id</code>, <code>encounter_id</code>, <code>day</code>, <code>fired</code>, <code>reason</code>, and the fields of the rule. A rule is named in the namespace of the fired counters (<code>complication.hold.hold_anticoagulation</code> pairs with the counter <code>complication.stop_markers.hold_anticoagulation</code>). The first set of rules: <code>drug_safety.gate</code> (the drug-safety verdict of an order), <code>complication.hold.&lt;stop action&gt;</code> (the stop markers of a complication), <code>discharge.criterion.&lt;name&gt;</code> (the first discharge criterion that blocks an early release or keeps the patient at the stay ceiling) and <code>discharge.hold.aki</code> / <code>discharge.hold.protocol</code> / <code>discharge.hold.renal</code> (discharge prescription holds). To add a rule, call <code>clinosim.decision_log.decision(...)</code> where the verdict is already computed, passing values already in hand.</p>
 <p>Worked example, the scenario <code>bleed_stops_warfarin</code> (a GI bleed on day 3 holds the anticoagulants): did the bleed hold anything, and why did a heparin order pass the drug-safety gate?</p>
-<div class="highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>jq<span class="w"> </span>-c<span class="w"> </span><span class="s1">'select(.rule | startswith("complication.hold"))'</span><span class="w"> </span>out/bleed_stops_warfarin/decisions.log
-</span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>jq<span class="w"> </span>-c<span class="w"> </span><span class="s1">'select(.rule == "drug_safety.gate" and .fired == false) | {candidate, encounter_id}'</span><span class="w"> </span>out/bleed_stops_warfarin/decisions.log
+<div class="highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>jq<span class="w"> </span>-c<span class="w"> </span><span class="s1">'select(.rule | startswith("complication.hold"))'</span><span class="w"> </span>out/bleed_stops_warfarin/decisions.log
+</span><span id="__span-6-2"><a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>jq<span class="w"> </span>-c<span class="w"> </span><span class="s1">'select(.rule == "drug_safety.gate" and .fired == false) | {candidate, encounter_id}'</span><span class="w"> </span>out/bleed_stops_warfarin/decisions.log
 </span></code></pre></div>
 <p>A <code>fired: false</code> line with a <code>reason</code> is the answer to "why not": for <code>complication.hold.&lt;action&gt;</code> it is <code>no_running_order_of_the_action_classes</code>.</p>
 <h3 id="refactoring-proof-scriptsrefactor-diffsh">Refactoring proof (<code>scripts/refactor-diff.sh</code>)<a class="headerlink" href="#refactoring-proof-scriptsrefactor-diffsh" title="Permanent link">&para;</a></h3>
@@ -2747,7 +2776,7 @@ stays. Three pieces work together (Issue #3976):</p>
   and exits non-zero on any difference or on an expected path that did not
   fire on <code>&lt;head&gt;</code>.</li>
 </ul>
-<div class="highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>scripts/refactor-diff.sh<span class="w"> </span>origin/master<span class="w"> </span>HEAD<span class="w">   </span><span class="c1"># about 3 minutes on a laptop</span>
+<div class="highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>scripts/refactor-diff.sh<span class="w"> </span>origin/master<span class="w"> </span>HEAD<span class="w">   </span><span class="c1"># about 3 minutes on a laptop</span>
 </span></code></pre></div>
 <p>The corpus definition and runner of <code>&lt;head&gt;</code> are run against both commits, so
 both generate the same scenarios; <code>&lt;base&gt;</code> must contain the corpus (a base

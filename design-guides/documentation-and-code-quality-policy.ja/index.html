@@ -2844,6 +2844,15 @@ Issue を起票し PR description に link)。</p>
 <li><strong>2026-08-09</strong> — Policy 作成。
   <a href="https://github.com/TomoOkuyama/clinosim/blob/master/docs/superpowers/specs/2026-08-09-doc-code-quality-campaign-design.md"><code>docs/superpowers/specs/2026-08-09-doc-code-quality-campaign-design.md</code></a>
   campaign 設計 spec の §2 から抽出。</li>
+<li><strong>2026-11-04</strong> — §5.1 を追加: どの定数を YAML に置き、どれを Python
+  モジュールに置くか。</li>
+<li><strong>2026-11-10</strong> — §5.1 にコードとデータの分離規則を追加 (国・年齢・性別で
+  値を選ぶ分岐は YAML へ移す)。§6 に <code>ruff check</code> を実行する merge-blocking
+  CI ジョブの名前を明記。</li>
+<li><strong>2026-11-25</strong> — §6 に、ruff・format・mypy・vulture・ビルドを実行する
+  merge-blocking の <code>Static checks</code> ジョブを明記。</li>
+<li><strong>2026-12-03</strong> — §5.1 に YAML とコードの配置規則を明記: 出典のある測定値は
+  YAML に置き、YAML キーのフォールバック既定値は 1 か所にだけ置く。</li>
 </ul>
 
 

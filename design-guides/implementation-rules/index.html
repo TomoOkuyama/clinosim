@@ -3220,7 +3220,7 @@ before writing any small utility. The rules that most often go wrong:</p>
 </tr>
 <tr>
 <td>Hash-based draws and seeds</td>
-<td><code>clinosim.determinism.sha_*</code> and named functions in <code>clinosim/seeding.py</code>; never <code>hashlib.sha256</code> + <code>int.from_bytes</code> at the call site (§3).</td>
+<td><code>clinosim.determinism.sha_*</code> (stream-free) or the generator already in scope; never <code>hashlib.sha256</code> + <code>int.from_bytes</code> at the call site. The named seed functions that remain in <code>clinosim/seeding.py</code> are listed in the <a href="../determinism-and-rng-spec/">determinism spec</a> §3; add none (§3).</td>
 </tr>
 <tr>
 <td>Age bands</td>
@@ -3378,10 +3378,67 @@ The end-to-end implementation picture is in
 </ul>
 <h2 id="8-golden--test--verification-gates">8. Golden / test / verification gates<a class="headerlink" href="#8-golden--test--verification-gates" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Test suites: <code>pytest tests/unit</code> (not <code>-m unit</code> — not every unit
-  file carries the marker) / <code>pytest -m integration</code> / <code>-m e2e</code> /
+<li>Test suites, selected by path because markers are incomplete:
+  <code>pytest tests/unit</code> / <code>pytest tests/integration</code> / <code>pytest tests/e2e</code>
+  (CI runs <code>test_alpha_golden.py</code> and <code>test_identity_jp.py</code>) /
+  <code>pytest tests/invariants</code> /
   <code>pytest tests/regression -m regression</code> (opt-in; narrative goldens
   byte-diff for every canonical profile, template + llm-mock).</li>
+<li><strong>Ratchets and gates.</strong> Each of these freezes today's state and fails a
+  change that makes it worse; none is satisfied by editing the baseline in a
+  feature change. A baseline total is lowered only by the maintainer or the
+  nightly job, with the command shown, and the tools refuse to raise a total.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Gate</th>
+<th>Test or job</th>
+<th>Lowered with</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Code / data separation (§1)</td>
+<td><code>tests/unit/repo/test_code_data_separation_3137.py</code></td>
+<td><code>python -m tests.unit.code_data_separation --write</code></td>
+</tr>
+<tr>
+<td>Module boundaries (§2.1)</td>
+<td><code>tests/unit/repo/test_module_boundaries.py</code></td>
+<td><code>python -m tests.unit.module_boundaries --write</code></td>
+</tr>
+<tr>
+<td>Loose model fields (<code>Any</code>, bare <code>dict</code> / <code>list</code>, <code>object</code>)</td>
+<td><code>tests/unit/repo/test_loose_fields.py</code></td>
+<td><code>python -m tests.unit.loose_fields --write</code></td>
+</tr>
+<tr>
+<td>Test layout (no new flat <code>tests/unit/test_*.py</code>; build patients with the <code>patient_factory</code> fixture, not a local <code>_patient()</code>)</td>
+<td><code>tests/unit/docs/test_test_layout_guard.py</code></td>
+<td><code>python -m tests.unit.layout_ratchet --write</code></td>
+</tr>
+<tr>
+<td>Record invariants over the scenario corpus and a US and a JP cohort</td>
+<td><code>pytest tests/invariants</code>, CI job <code>Record invariants</code> (required)</td>
+<td><code>python -m tests.invariants --write</code> (<code>--enter &lt;rule&gt;</code> to admit a new rule at its current counts)</td>
+</tr>
+<tr>
+<td>Refactoring proves no output change</td>
+<td><code>scripts/refactor-diff.sh &lt;base&gt; &lt;head&gt;</code>, CI job <code>Refactoring diff</code> on pull requests labelled <code>refactoring</code></td>
+<td>not a ratchet: output must be identical</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>CIF schema version.</strong> <code>CIF_SCHEMA_VERSION</code> (<code>clinosim/types/output.py</code>,
+  written to <code>cif/metadata.json</code>) tells a reader which shape of record the
+  CIF holds. Adding a top-level field to <code>CIFMetadata</code> or <code>CIFPatientRecord</code>
+  adds one line to the recorded field sets and keeps the version; removing or
+  renaming one raises the version and adds a new entry
+  (<code>tests/unit/output/test_cif_schema_shape_4596.py</code> fails until you decide).
+  Say which in the <code>CHANGELOG.md</code>. Readers of <code>cif/metadata.json</code> must keep
+  working on a dataset without the field and on one with unknown keys.</li>
 <li><strong>AD-66 Rule 1</strong>: whenever profile YAML or generation logic
   changes, run <code>regenerate-goldens</code> and <strong>commit the YAML and
   goldens together</strong>. Goldens are one file per document

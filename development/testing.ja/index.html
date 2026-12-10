@@ -2427,6 +2427,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#ci-のシャード分割" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        CI のシャード分割
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#再現性" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2511,17 +2522,24 @@
 <h1 id="テスト">テスト<a class="headerlink" href="#テスト" title="Permanent link">&para;</a></h1>
 <div class="highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nb">source</span><span class="w"> </span>.venv/bin/activate
 </span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
-</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="c1"># 全テスト (unit ~1 min, integration ~30 min, e2e ~8 min)</span>
-</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>pytest<span class="w"> </span>-x
-</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>
-</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="c1"># カテゴリ別</span>
-</span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>pytest<span class="w"> </span>-m<span class="w"> </span>unit<span class="w">                   </span><span class="c1"># `unit` マーク付きテスト (~5200 ケース。tests/unit/ 配下は ~5600 test 関数、~7700 collected ケース)</span>
-</span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>pytest<span class="w"> </span>-m<span class="w"> </span>integration<span class="w">            </span><span class="c1"># cross-module (reproduce.sh gate 含む)</span>
-</span><span id="__span-0-9"><a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>pytest<span class="w"> </span>-m<span class="w"> </span>e2e<span class="w">                    </span><span class="c1"># E2E + golden テスト</span>
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="c1"># マーカーではなくディレクトリで選ぶ: マーカーは網羅的でない</span>
+</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># (`-m unit` は tests/unit の約 2 割を取りこぼす)。CI が実行するのはディレクトリ単位。</span>
+</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>pytest<span class="w"> </span>tests/unit<span class="w"> </span>-n<span class="w"> </span><span class="m">4</span><span class="w">                      </span><span class="c1"># 約 17,000 テスト。直列合計で約 32 分なので xdist を使う</span>
+</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>pytest<span class="w"> </span>tests/integration<span class="w"> </span>-n<span class="w"> </span><span class="m">4</span><span class="w">               </span><span class="c1"># cross-module (reproduce.sh gate 含む)。直列合計で約 2.7 時間</span>
+</span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>pytest<span class="w"> </span>tests/e2e<span class="w">                            </span><span class="c1"># E2E + golden テスト (CI は test_alpha_golden.py と test_identity_jp.py を実行)</span>
+</span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>pytest<span class="w"> </span>tests/regression<span class="w"> </span>-m<span class="w"> </span>regression<span class="w">       </span><span class="c1"># narrative golden (後述)</span>
+</span><span id="__span-0-9"><a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>pytest<span class="w"> </span>tests/invariants<span class="w">                     </span><span class="c1"># record invariants (後述)</span>
 </span><span id="__span-0-10"><a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>
 </span><span id="__span-0-11"><a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="c1"># カバレッジ</span>
-</span><span id="__span-0-12"><a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>pytest<span class="w"> </span>--cov<span class="o">=</span>clinosim
+</span><span id="__span-0-12"><a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>pytest<span class="w"> </span>tests/unit<span class="w"> </span>-n<span class="w"> </span><span class="m">4</span><span class="w"> </span>--cov<span class="o">=</span>clinosim
 </span></code></pre></div>
+<p>上記の合計時間は <code>.test_durations</code> に基づきます。これは CI が夜間にランナー上で計測したもので、実時間はこれをワーカー数とシャード数で割った値になります。</p>
+<h3 id="ci-のシャード分割">CI のシャード分割<a class="headerlink" href="#ci-のシャード分割" title="Permanent link">&para;</a></h3>
+<p>CI は <code>tests/unit</code> と <code>tests/integration</code> を一括では実行しません。<code>scripts/ci_split_by_file.py</code> が各ディレクトリを (unit は 2、integration は 4 の) シャードに、テストファイル単位で分割します。ファイルの重みは <code>.test_durations</code> にあるそのファイルのテストの合計で、重いファイルから順に最も負荷の低いシャードへ詰めます。このためファイルのセットアップは 1 つのシャードでしか走りません。unit のシャードは <code>-n 4 --dist=worksteal</code>、integration のシャードは <code>-n 4 --dist=loadfile</code> で実行します。</p>
+<p>1 つのシャードをローカルで再現するには次のようにします (ここでは unit の 2 分割のうち 1 番目。integration のシャードなら <code>--splits 4</code> と <code>tests/integration</code> にします)。</p>
+<div class="highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>pytest<span class="w"> </span><span class="k">$(</span>python<span class="w"> </span>scripts/ci_split_by_file.py<span class="w"> </span>--splits<span class="w"> </span><span class="m">2</span><span class="w"> </span>--group<span class="w"> </span><span class="m">1</span><span class="w"> </span>tests/unit<span class="k">)</span><span class="w"> </span>-n<span class="w"> </span><span class="m">4</span><span class="w"> </span>--dist<span class="o">=</span>worksteal
+</span></code></pre></div>
+<p><code>--durations PATH</code> で別の durations ファイルを指定できます (既定はリポジトリ直下の <code>.test_durations</code>)。夜間ジョブが CI の実行結果から <code>.test_durations</code> を再生成し、変化があればプルリクエストを開きます。手で編集しないでください。ファイルに載っていない新しいテストファイルも実行され、重みは平均的なファイルとして扱われます。</p>
 <h3 id="再現性">再現性<a class="headerlink" href="#再現性" title="Permanent link">&para;</a></h3>
 <p>clinosim は所与の <code>(seed, config, country, start, end, population)</code>
 タプルに対して <strong>byte-identical 出力</strong> を MINOR release line 内で
@@ -2530,7 +2548,7 @@
 narrative-pass <code>manifest.json</code>) は差分あり想定、
 それ以外は完全一致でなければなりません。</p>
 <p>いつでも検証:</p>
-<div class="highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>bash<span class="w"> </span>scripts/reproduce.sh
+<div class="highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>bash<span class="w"> </span>scripts/reproduce.sh
 </span></code></pre></div>
 <p>スクリプトは locale ごと (デフォルト US + JP。JP は <code>--allow-legacy</code>
 付きなので JP-CLINS パッケージ不要) に
@@ -2550,11 +2568,11 @@ job も毎日実行するので、回帰がコードのランド前に merge gat
 golden があり、CI が全 PR で比較します (AD-66、Issue #3982)。golden は 1 document
 1 ファイル、<code>&lt;profile&gt;/&lt;variant&gt;/&lt;document_id&gt;.json</code> です。<code>&lt;variant&gt;</code> は <code>template</code>
 または <code>llm-&lt;tag&gt;</code> (現状 <code>llm-mock</code>)。</p>
-<div class="highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="nb">export</span><span class="w"> </span><span class="nv">CLINOSIM_JP_CLINS_PKG_DIR</span><span class="o">=</span>&lt;package&gt;<span class="w">            </span><span class="c1"># JP profile に必要</span>
-</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>pytest<span class="w"> </span>-m<span class="w"> </span>regression<span class="w"> </span>tests/regression<span class="w"> </span>-q<span class="w">              </span><span class="c1"># 比較</span>
-</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>clinosim<span class="w"> </span>regenerate-goldens<span class="w"> </span>--all<span class="w">                     </span><span class="c1"># template golden を再生成</span>
-</span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>clinosim<span class="w"> </span>regenerate-goldens<span class="w"> </span>--all<span class="w"> </span>--provider<span class="w"> </span>mock<span class="w">     </span><span class="c1"># llm-mock golden を再生成</span>
-</span><span id="__span-2-5"><a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>clinosim<span class="w"> </span>regenerate-goldens<span class="w"> </span>--profile<span class="w"> </span>&lt;p&gt;<span class="w"> </span>--provider<span class="w"> </span>mock<span class="w">   </span><span class="c1"># 1 profile・1 variant だけ</span>
+<div class="highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="nb">export</span><span class="w"> </span><span class="nv">CLINOSIM_JP_CLINS_PKG_DIR</span><span class="o">=</span>&lt;package&gt;<span class="w">            </span><span class="c1"># JP profile に必要</span>
+</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>pytest<span class="w"> </span>-m<span class="w"> </span>regression<span class="w"> </span>tests/regression<span class="w"> </span>-q<span class="w">              </span><span class="c1"># 比較</span>
+</span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>clinosim<span class="w"> </span>regenerate-goldens<span class="w"> </span>--all<span class="w">                     </span><span class="c1"># template golden を再生成</span>
+</span><span id="__span-3-4"><a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>clinosim<span class="w"> </span>regenerate-goldens<span class="w"> </span>--all<span class="w"> </span>--provider<span class="w"> </span>mock<span class="w">     </span><span class="c1"># llm-mock golden を再生成</span>
+</span><span id="__span-3-5"><a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>clinosim<span class="w"> </span>regenerate-goldens<span class="w"> </span>--profile<span class="w"> </span>&lt;p&gt;<span class="w"> </span>--provider<span class="w"> </span>mock<span class="w">   </span><span class="c1"># 1 profile・1 variant だけ</span>
 </span></code></pre></div>
 <p>再生成は決定論的 (ファイル名は document id、キーはソート済み、末尾改行あり) で、
 実行した profile と variant のディレクトリだけを書き換え、生成されなくなった
@@ -2565,20 +2583,20 @@ document のファイルを削除し、変更が無ければ no-op (<code>git st
 profile と variant を再生成して解消します。JSON を手で merge しないこと。</p>
 <h3 id="レコード不変条件-testsinvariants">レコード不変条件 (<code>tests/invariants</code>)<a class="headerlink" href="#レコード不変条件-testsinvariants" title="Permanent link">&para;</a></h3>
 <p>レコード不変条件 (時刻付き項目と encounter 期間・スナップショット・死亡との整合、重複 draw、重複する実行中成分) は、forced-scenario corpus と US・JP コホート (人口 200、seed 42) に対して、縮小のみ可能な baseline <code>tests/invariants/baseline.json</code> と比較して実行されます。合計が baseline を超えると失敗し、減る場合は通ります。baseline は 0 でない合計だけを保持し、載っていない規則は 0 として読みます。規則は <code>tests/invariants/rules/</code> の 1 モジュールとして registry が見つけるので、規則の追加で共有ファイルは編集しません (<code>tests/README.ja.md</code> を参照)。</p>
-<div class="highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>pytest<span class="w"> </span>tests/invariants<span class="w"> </span>-q<span class="w"> </span>--tb<span class="o">=</span>short<span class="w">       </span><span class="c1"># 約 3 分</span>
-</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>python<span class="w"> </span>-m<span class="w"> </span>tests.invariants<span class="w"> </span>--examples<span class="w"> </span><span class="m">3</span><span class="w">     </span><span class="c1"># 合計が増えたときに件数と例を表示</span>
+<div class="highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>pytest<span class="w"> </span>tests/invariants<span class="w"> </span>-q<span class="w"> </span>--tb<span class="o">=</span>short<span class="w">       </span><span class="c1"># 約 3 分</span>
+</span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>python<span class="w"> </span>-m<span class="w"> </span>tests.invariants<span class="w"> </span>--examples<span class="w"> </span><span class="m">3</span><span class="w">     </span><span class="c1"># 合計が増えたときに件数と例を表示</span>
 </span></code></pre></div>
 <p>CI は <code>ci.yml</code> の <code>invariants</code> ジョブで、全 pull request と push に対して <code>pytest tests/invariants</code> を実行します。unit / integration の shard と並列で動き (runner 1 台で約 3 分)、<code>CI result</code> ジョブの <code>needs</code> に含まれるため、合計を増やす pull request は merge できません。<code>nightly.yml</code> の <code>invariants</code> ジョブは同じコマンドを毎日実行しており、merge 後のツリーでの結果を比較できるよう残しています。</p>
 <h3 id="ルールが発火しないのはなぜか-clinosim-simulate---decision-log">ルールが発火しないのはなぜか (<code>clinosim simulate --decision-log</code>)<a class="headerlink" href="#ルールが発火しないのはなぜか-clinosim-simulate---decision-log" title="Permanent link">&para;</a></h3>
 <p>fired counter は経路が実行全体で何回動いたかを示し、構造化ログは実行が今何をしているかを示します。ある患者で 1 つのルールが働かなかった理由は、どちらにも出ません。患者単位の判断ログがそれに答えます (Issue #4594): 判断に至ったルールが、患者・受診・入院日・発火したか・その理由を記録します。既定は無効で、生成物を一切変えません。乱数を消費せず、シミュレーションのコードは読まず、ファイル名は <code>decisions.log</code> なので <code>run_corpus.py compare</code> も <code>scripts/reproduce.sh</code> のハッシュ (<code>*.json</code> と <code>*.ndjson</code> すべて) も対象にしません。</p>
-<div class="highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>clinosim<span class="w"> </span>simulate<span class="w"> </span>-p<span class="w"> </span><span class="m">200</span><span class="w"> </span>-s<span class="w"> </span><span class="m">42</span><span class="w"> </span>--country<span class="w"> </span>US<span class="w"> </span>-o<span class="w"> </span>out<span class="w"> </span>--decision-log<span class="w">                       </span><span class="c1"># すべてのルール</span>
-</span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>clinosim<span class="w"> </span>simulate<span class="w"> </span>-p<span class="w"> </span><span class="m">200</span><span class="w"> </span>-s<span class="w"> </span><span class="m">42</span><span class="w"> </span>--country<span class="w"> </span>US<span class="w"> </span>-o<span class="w"> </span>out<span class="w"> </span>--decision-log<span class="w"> </span>discharge.criterion<span class="w">   </span><span class="c1"># 絞り込み</span>
-</span><span id="__span-4-3"><a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>python<span class="w"> </span>-m<span class="w"> </span>tests.refactor_corpus.run_corpus<span class="w"> </span>corpus<span class="w"> </span>--country<span class="w"> </span>US<span class="w"> </span>--out<span class="w"> </span>out<span class="w"> </span>--counters<span class="w"> </span>c.json<span class="w"> </span>--decision-log<span class="w">  </span><span class="c1"># シナリオごとに decisions.log</span>
+<div class="highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>clinosim<span class="w"> </span>simulate<span class="w"> </span>-p<span class="w"> </span><span class="m">200</span><span class="w"> </span>-s<span class="w"> </span><span class="m">42</span><span class="w"> </span>--country<span class="w"> </span>US<span class="w"> </span>-o<span class="w"> </span>out<span class="w"> </span>--decision-log<span class="w">                       </span><span class="c1"># すべてのルール</span>
+</span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>clinosim<span class="w"> </span>simulate<span class="w"> </span>-p<span class="w"> </span><span class="m">200</span><span class="w"> </span>-s<span class="w"> </span><span class="m">42</span><span class="w"> </span>--country<span class="w"> </span>US<span class="w"> </span>-o<span class="w"> </span>out<span class="w"> </span>--decision-log<span class="w"> </span>discharge.criterion<span class="w">   </span><span class="c1"># 絞り込み</span>
+</span><span id="__span-5-3"><a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>python<span class="w"> </span>-m<span class="w"> </span>tests.refactor_corpus.run_corpus<span class="w"> </span>corpus<span class="w"> </span>--country<span class="w"> </span>US<span class="w"> </span>--out<span class="w"> </span>out<span class="w"> </span>--counters<span class="w"> </span>c.json<span class="w"> </span>--decision-log<span class="w">  </span><span class="c1"># シナリオごとに decisions.log</span>
 </span></code></pre></div>
 <p>1 行 1 JSON オブジェクト: <code>rule</code>、<code>patient_id</code>、<code>encounter_id</code>、<code>day</code>、<code>fired</code>、<code>reason</code> とルール固有のフィールド。ルール名は fired counter と同じ名前空間です (<code>complication.hold.hold_anticoagulation</code> は counter <code>complication.stop_markers.hold_anticoagulation</code> と対応)。最初のルール群: <code>drug_safety.gate</code> (オーダーの薬剤安全性判定)、<code>complication.hold.&lt;stop action&gt;</code> (合併症の停止マーカー)、<code>discharge.criterion.&lt;name&gt;</code> (早期退院を止める、または在院上限で留める最初の退院基準)、<code>discharge.hold.aki</code> / <code>discharge.hold.protocol</code> / <code>discharge.hold.renal</code> (退院処方の保留)。ルールを足すには、判定がすでに計算されている箇所で、手元の値だけを渡して <code>clinosim.decision_log.decision(...)</code> を呼びます。</p>
 <p>実例、シナリオ <code>bleed_stops_warfarin</code> (3 日目の消化管出血が抗凝固薬を保留する): 出血は何かを保留したか、ヘパリンのオーダーが薬剤安全性ゲートを通ったのはなぜか。</p>
-<div class="highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>jq<span class="w"> </span>-c<span class="w"> </span><span class="s1">'select(.rule | startswith("complication.hold"))'</span><span class="w"> </span>out/bleed_stops_warfarin/decisions.log
-</span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>jq<span class="w"> </span>-c<span class="w"> </span><span class="s1">'select(.rule == "drug_safety.gate" and .fired == false) | {candidate, encounter_id}'</span><span class="w"> </span>out/bleed_stops_warfarin/decisions.log
+<div class="highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>jq<span class="w"> </span>-c<span class="w"> </span><span class="s1">'select(.rule | startswith("complication.hold"))'</span><span class="w"> </span>out/bleed_stops_warfarin/decisions.log
+</span><span id="__span-6-2"><a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>jq<span class="w"> </span>-c<span class="w"> </span><span class="s1">'select(.rule == "drug_safety.gate" and .fired == false) | {candidate, encounter_id}'</span><span class="w"> </span>out/bleed_stops_warfarin/decisions.log
 </span></code></pre></div>
 <p><code>reason</code> を持つ <code>fired: false</code> の行が「なぜ発火しないか」の答えです。<code>complication.hold.&lt;action&gt;</code> では <code>no_running_order_of_the_action_classes</code> です。</p>
 <h3 id="リファクタリングの検証-scriptsrefactor-diffsh">リファクタリングの検証 (<code>scripts/refactor-diff.sh</code>)<a class="headerlink" href="#リファクタリングの検証-scriptsrefactor-diffsh" title="Permanent link">&para;</a></h3>
@@ -2629,7 +2647,7 @@ profile と variant を再生成して解消します。JSON を手で merge し
   キーを除く)、差分と両コミットの発火カウンタを表示します。差分があるか、
   <code>&lt;head&gt;</code> で期待された経路が発火しなければ非ゼロで終了します。</li>
 </ul>
-<div class="highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>scripts/refactor-diff.sh<span class="w"> </span>origin/master<span class="w"> </span>HEAD<span class="w">   </span><span class="c1"># ノート PC で約 3 分</span>
+<div class="highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>scripts/refactor-diff.sh<span class="w"> </span>origin/master<span class="w"> </span>HEAD<span class="w">   </span><span class="c1"># ノート PC で約 3 分</span>
 </span></code></pre></div>
 <p>コーパス定義とランナーは <code>&lt;head&gt;</code> のものを両方のコミットに対して実行するので、
 両者は同じシナリオを生成します。<code>&lt;base&gt;</code> はコーパスを含んでいる必要があります

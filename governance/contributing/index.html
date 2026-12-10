@@ -2471,9 +2471,12 @@ properties the project relies on:</p>
 <ul>
 <li><strong>Determinism</strong> — for a given <code>(seed, config, country, start, end,
   population)</code> tuple, output is byte-identical within a MINOR release line.
-  Never introduce <code>random.random()</code> or globally-shared RNG state; every
-  random draw must derive from a sub-seed of a passed-in
-  <code>numpy.random.Generator</code>.</li>
+  Never introduce <code>random.random()</code> or globally-shared RNG state; draw
+  from the generator already in scope, created with
+  <code>clinosim.determinism.default_rng</code>, and add no new named seed function.
+  Determinism means the same options give the same data, not that every
+  other output stays fixed. See the
+  <a href="../../design-guides/determinism-and-rng-spec/">determinism and RNG spec</a>.</li>
 <li><strong>Synthetic data only</strong> — never reference, embed, or reproduce real
   patient data / PHI / PII. All output must be fully synthetic. See the
   disclaimers in the <a href="https://github.com/TomoOkuyama/clinosim/blob/master/README.md#clinosim">README</a>.</li>
@@ -2490,10 +2493,11 @@ properties the project relies on:</p>
   one is missed, and the check to run.</li>
 <li><a href="https://github.com/TomoOkuyama/clinosim/blob/master/DESIGN.md"><code>DESIGN.md</code></a> — landing pointer to the architecture docs
   under <code>docs/architecture/</code>; the architecture decision records
-  (AD-1 through AD-71) are in
+  (AD-1 through AD-74) are in
   <a href="../../architecture/adr-history/"><code>docs/architecture/adr-history.md</code></a>
-  plus the summary tables in <code>design-principles.md</code> and
-  <code>architecture-notes.md</code>.</li>
+  plus the summary tables in
+  <a href="../../architecture/design-principles/"><code>docs/architecture/design-principles.md</code></a> and
+  <a href="../../architecture/architecture-notes/"><code>docs/architecture/architecture-notes.md</code></a>.</li>
 <li><a href="https://github.com/TomoOkuyama/clinosim/blob/master/AGENTS.md"><code>AGENTS.md</code></a> — repo-wide conventions and invariants
   (canonical AI-agent instructions per the <a href="https://agentmd.dev">AGENTS.md convention</a>;
   <code>CLAUDE.md</code> is a thin pointer to this file).</li>
@@ -2520,7 +2524,9 @@ properties the project relies on:</p>
 <p>The unit suite is about 17,000 tests: roughly 32 minutes of summed test time
 (<code>.test_durations</code>, measured nightly on the CI runner, serial), so run it with
 <code>-n &lt;workers&gt;</code> (pytest-xdist, part of the <code>dev</code> extras). On CI it typically takes about
-9 minutes per shard on two shards with <code>-n 4</code> (measured on 2026-11-28).</p>
+9 minutes per shard on two shards with <code>-n 4</code> (measured on 2026-11-28). How the
+shards are cut, and how to run one locally, is in
+<a href="../../development/testing/#ci-sharding"><code>docs/development/testing.md</code></a>.</p>
 <hr />
 <h2 id="workflow">Workflow<a class="headerlink" href="#workflow" title="Permanent link">&para;</a></h2>
 <ol>
@@ -2541,12 +2547,16 @@ properties the project relies on:</p>
 </span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="w">                                           </span><span class="c1"># code paths (about 2.7 hours of</span>
 </span><span id="__span-2-5"><a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="w">                                           </span><span class="c1"># summed serial test time; 9-16</span>
 </span><span id="__span-2-6"><a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="w">                                           </span><span class="c1"># min per shard on 4 shards in CI)</span>
+</span><span id="__span-2-7"><a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>pytest<span class="w"> </span>tests/invariants<span class="w"> </span>-q<span class="w">                 </span><span class="c1"># record invariants (a CI gate)</span>
 </span></code></pre></div>
 <p>Lint, format and type checks (the same commands CI runs; they block
    merge):</p>
 <div class="highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>make<span class="w"> </span>lint<span class="w">                                  </span><span class="c1"># ruff check + ruff format --check</span>
 </span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>make<span class="w"> </span>typecheck<span class="w">                             </span><span class="c1"># mypy clinosim/</span>
+</span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>vulture<span class="w"> </span>clinosim/<span class="w"> </span>.vulture-whitelist.py<span class="w"> </span>--min-confidence<span class="w"> </span><span class="m">60</span><span class="w">   </span><span class="c1"># unused code</span>
 </span></code></pre></div>
+<p>CI pins <code>ruff==0.17.6</code> and <code>vulture==2.16</code>; use the same versions so a
+   local pass means a CI pass. There is no <code>make</code> target for vulture.</p>
 <ol>
 <li><strong>Update <code>CHANGELOG.md</code></strong> — add a bullet under <code>[Unreleased]</code>
    describing user-facing behaviour changes. Skip only for docs-only PRs.</li>
@@ -2554,8 +2564,9 @@ properties the project relies on:</p>
 <li><strong>CI must be green</strong> before the PR merges. The master ruleset requires two checks:</li>
 <li><code>CI result</code> — passes only when every gating job of
      <a href="https://github.com/TomoOkuyama/clinosim/blob/master/.github/workflows/ci.yml"><code>ci.yml</code></a> succeeded: the unit and
-     integration test shards, <code>Static checks (ruff, format, mypy, vulture, build)</code>
-     and <code>Fast tests (narrative regression, e2e)</code></li>
+     integration test shards, <code>Static checks (ruff, format, mypy, vulture, build)</code>,
+     <code>Fast tests (narrative regression, e2e)</code> and
+     <code>Record invariants (corpus + US/JP p=200 seed=42)</code></li>
 <li><code>Signed-off-by check</code></li>
 </ol>
 <p>Also run, not merge-blocking:
@@ -2563,9 +2574,15 @@ properties the project relies on:</p>
    - <code>JP compliance gate (JP-CLINS lab + JP Core)</code> /
      <code>US Core narrow compliance gate</code> (only on PRs that touch paths
      affecting FHIR output)
-   - <code>Unit test coverage combine (informational)</code> (master pushes only)</p>
-<p>Python 3.11 unit-test compatibility runs nightly (see
-   <a href="https://github.com/TomoOkuyama/clinosim/blob/master/.github/workflows/nightly.yml"><code>.github/workflows/nightly.yml</code></a>).
+   - <code>Unit test coverage combine (informational)</code> (master pushes only)
+   - <code>Refactoring diff (corpus, US and JP cohorts)</code>
+     (<a href="https://github.com/TomoOkuyama/clinosim/blob/master/.github/workflows/refactor-diff.yml"><code>refactor-diff.yml</code></a>; only on PRs
+     labelled <code>refactoring</code>: the proof that the output did not change)</p>
+<p>The nightly workflow
+   (<a href="https://github.com/TomoOkuyama/clinosim/blob/master/.github/workflows/nightly.yml"><code>.github/workflows/nightly.yml</code></a>) runs the
+   reproducibility check, Python 3.11 unit-test compatibility, the slow e2e
+   tests, the clinical-integrity audit and the record invariants, and refreshes
+   <code>.test_durations</code>.
    Full workflow definitions in <a href="https://github.com/TomoOkuyama/clinosim/tree/master/.github/workflows"><code>.github/workflows/</code></a>.</p>
 <hr />
 <h2 id="dco--signed-off-by-required">DCO — Signed-off-by (required)<a class="headerlink" href="#dco--signed-off-by-required" title="Permanent link">&para;</a></h2>

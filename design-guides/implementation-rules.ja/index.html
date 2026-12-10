@@ -2944,7 +2944,7 @@
 </tr>
 <tr>
 <td>ハッシュ抽選とシード</td>
-<td><code>clinosim.determinism.sha_*</code> と <code>clinosim/seeding.py</code> の名前付き関数。call site で <code>hashlib.sha256</code> + <code>int.from_bytes</code> を書かない(§3)</td>
+<td><code>clinosim.determinism.sha_*</code>(ストリーム非消費)またはスコープにある生成器。call site で <code>hashlib.sha256</code> + <code>int.from_bytes</code> を書かない。<code>clinosim/seeding.py</code> に残る名前付きシード関数は<a href="../determinism-and-rng-spec.ja/">決定性仕様</a> §3 に列挙されており、新たに足さない(§3)</td>
 </tr>
 <tr>
 <td>年齢帯</td>
@@ -3067,9 +3067,64 @@
 </ul>
 <h2 id="8-golden--テスト--検証-gate">8. Golden / テスト / 検証 gate<a class="headerlink" href="#8-golden--テスト--検証-gate" title="Permanent link">&para;</a></h2>
 <ul>
-<li>テストスイート: <code>pytest tests/unit</code>(<code>-m unit</code> ではない — marker の無い unit ファイルがある)/
-  <code>pytest -m integration</code> / <code>-m e2e</code> / <code>pytest tests/regression -m regression</code>(opt-in、全 canonical
+<li>テストスイートは marker が網羅的でないためパスで選ぶ:
+  <code>pytest tests/unit</code> / <code>pytest tests/integration</code> / <code>pytest tests/e2e</code>
+  (CI は <code>test_alpha_golden.py</code> と <code>test_identity_jp.py</code> を実行)/
+  <code>pytest tests/invariants</code> /
+  <code>pytest tests/regression -m regression</code>(opt-in、全 canonical
   profile の narrative golden byte-diff、template + llm-mock)。</li>
+<li><strong>ラチェットと gate。</strong> 以下はいずれも現在の状態を固定し、悪化させる変更を失敗させる。
+  機能変更の中で baseline を書き換えて通すことはしない。baseline の合計値を下げるのは
+  maintainer か夜間ジョブだけで、下表のコマンドを使う。ツールは合計値を増やす更新を拒否する。</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>gate</th>
+<th>テスト / ジョブ</th>
+<th>下げるコマンド</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>コードとデータの分離(§1)</td>
+<td><code>tests/unit/repo/test_code_data_separation_3137.py</code></td>
+<td><code>python -m tests.unit.code_data_separation --write</code></td>
+</tr>
+<tr>
+<td>モジュール境界(§2.1)</td>
+<td><code>tests/unit/repo/test_module_boundaries.py</code></td>
+<td><code>python -m tests.unit.module_boundaries --write</code></td>
+</tr>
+<tr>
+<td>型の緩いモデルフィールド(<code>Any</code>、素の <code>dict</code> / <code>list</code>、<code>object</code>)</td>
+<td><code>tests/unit/repo/test_loose_fields.py</code></td>
+<td><code>python -m tests.unit.loose_fields --write</code></td>
+</tr>
+<tr>
+<td>テスト配置(<code>tests/unit/test_*.py</code> の平置きを新設しない。患者はローカルの <code>_patient()</code> ではなく <code>patient_factory</code> fixture で作る)</td>
+<td><code>tests/unit/docs/test_test_layout_guard.py</code></td>
+<td><code>python -m tests.unit.layout_ratchet --write</code></td>
+</tr>
+<tr>
+<td>シナリオ corpus と US・JP cohort 上の record invariants</td>
+<td><code>pytest tests/invariants</code>、CI ジョブ <code>Record invariants</code>(必須)</td>
+<td><code>python -m tests.invariants --write</code>(新しい rule を現在の件数で受け入れるときは <code>--enter &lt;rule&gt;</code>)</td>
+</tr>
+<tr>
+<td>リファクタリングが出力を変えない証明</td>
+<td><code>scripts/refactor-diff.sh &lt;base&gt; &lt;head&gt;</code>、<code>refactoring</code> ラベルの PR で走る CI ジョブ <code>Refactoring diff</code></td>
+<td>ラチェットではない: 出力が同一であること</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>CIF schema version。</strong> <code>CIF_SCHEMA_VERSION</code>(<code>clinosim/types/output.py</code>、<code>cif/metadata.json</code> に書き出す)は、
+  CIF がどの形のレコードを持つかを読み手に伝える。<code>CIFMetadata</code> または <code>CIFPatientRecord</code> に最上位フィールドを
+  追加するときは、記録済みのフィールド集合に 1 行足し、version は上げない。削除・改名のときは version を上げて
+  新しい項目を足す(<code>tests/unit/output/test_cif_schema_shape_4596.py</code> は判断するまで失敗する)。どちらかを
+  <code>CHANGELOG.md</code> に書く。<code>cif/metadata.json</code> を読むコードは、このフィールドが無いデータセットと、未知のキーが
+  あるデータセットでも動き続けなければならない。</li>
 <li><strong>AD-66 Rule 1</strong>: profile YAML か生成ロジックを変えたら <code>regenerate-goldens</code> +
   <strong>YAML と golden を同一 commit</strong>。golden は 1 document 1 ファイル
   (<code>tests/fixtures/patient_profiles/&lt;profile&gt;/&lt;variant&gt;/&lt;document_id&gt;.json</code>、

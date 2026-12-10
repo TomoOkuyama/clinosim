@@ -3043,6 +3043,16 @@ Changes to it are not routine. To propose a change:</p>
 <li><strong>2026-08-09</strong> — Policy created. Extracted from §2 of the campaign
   design spec at
   <a href="https://github.com/TomoOkuyama/clinosim/blob/master/docs/superpowers/specs/2026-08-09-doc-code-quality-campaign-design.md"><code>docs/superpowers/specs/2026-08-09-doc-code-quality-campaign-design.md</code></a>.</li>
+<li><strong>2026-11-04</strong> — §5.1 added: which constants live in YAML and which in
+  Python modules.</li>
+<li><strong>2026-11-10</strong> — §5.1 extended with the code and data separation rule (a
+  branch on country, age or sex that selects a value moves to YAML); §6 names
+  the merge-blocking CI job that runs <code>ruff check</code>.</li>
+<li><strong>2026-11-25</strong> — §6 names the merge-blocking <code>Static checks</code> job that now
+  runs ruff, format, mypy, vulture and the build.</li>
+<li><strong>2026-12-03</strong> — §5.1 states the YAML and code placement rule: measured
+  values with a source go to YAML, and the fallback default of a YAML key is
+  kept in one place only.</li>
 </ul>
 
 

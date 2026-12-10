@@ -2453,8 +2453,10 @@
 <li><strong>決定論</strong> — <code>(seed, config, country, start, end, population)</code>
   タプル固定で、同一 MINOR release 系列内は出力 byte-identical。
   <code>random.random()</code> や global 共有 RNG state を絶対に導入しない。
-  全乱数 draw は渡された <code>numpy.random.Generator</code> の sub-seed から
-  派生させる。</li>
+  乱数はスコープにある生成器 (<code>clinosim.determinism.default_rng</code> で作ったもの)
+  から引き、名前付きシード関数は新たに足さない。決定論とは、同じオプションなら
+  同じデータになることであり、他の出力が常に不変であることではない。
+  <a href="../../design-guides/determinism-and-rng-spec.ja/">決定性・乱数仕様</a>参照。</li>
 <li><strong>合成データのみ</strong> — 実患者データ / PHI / PII を参照 / 埋め込み
   / 再現しない。全出力は完全合成。<a href="https://github.com/TomoOkuyama/clinosim/blob/master/README.ja.md#clinosim">README</a>
   の免責参照。</li>
@@ -2470,9 +2472,10 @@
   ファイル、漏らすと失敗するテスト、実行する確認を示します。</li>
 <li><a href="https://github.com/TomoOkuyama/clinosim/blob/master/DESIGN.ja.md"><code>DESIGN.md</code></a> — <code>docs/architecture/</code> 配下の
   architecture 文書への landing pointer。architecture decision
-  record (AD-1 〜 AD-71) は
+  record (AD-1 〜 AD-74) は
   <a href="../../architecture/adr-history.ja/"><code>docs/architecture/adr-history.md</code></a>
-  と、<code>design-principles.md</code> / <code>architecture-notes.md</code> の要約表にある。
+  と、<a href="../../architecture/design-principles.ja/"><code>docs/architecture/design-principles.md</code></a> /
+  <a href="../../architecture/architecture-notes.ja/"><code>docs/architecture/architecture-notes.md</code></a> の要約表にある。
   日本語版: <a href="https://github.com/TomoOkuyama/clinosim/blob/master/DESIGN.ja.md"><code>DESIGN.ja.md</code></a>。</li>
 <li><a href="https://github.com/TomoOkuyama/clinosim/blob/master/AGENTS.md"><code>AGENTS.md</code></a> — repo 全体の規約と invariant
   (<a href="https://agentmd.dev">AGENTS.md convention</a> 準拠の
@@ -2500,7 +2503,8 @@
 <p>unit スイートは約 17,000 件のテストで、テスト時間の合計は約 32 分 (<code>.test_durations</code>、
 CI ランナーで毎晩計測、直列)。そのため <code>-n &lt;ワーカー数&gt;</code> (pytest-xdist、<code>dev</code>
 extras に含まれる) を付けて実行する。CI では 2 shard、<code>-n 4</code> で 1 shard あたり約
-9 分 (2026-11-28 計測)。</p>
+9 分 (2026-11-28 計測)。shard の切り方とローカルでの再現方法は
+<a href="../../development/testing.ja/#ci-のシャード分割"><code>docs/development/testing.md</code></a> にある。</p>
 <hr />
 <h2 id="ワークフロー">ワークフロー<a class="headerlink" href="#ワークフロー" title="Permanent link">&para;</a></h2>
 <ol>
@@ -2520,11 +2524,15 @@ extras に含まれる) を付けて実行する。CI では 2 shard、<code>-n 
 </span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">                                           </span><span class="c1"># コード経路に触るとき推奨</span>
 </span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="w">                                           </span><span class="c1"># (直列のテスト時間合計は約 2.7 時間。</span>
 </span><span id="__span-2-5"><a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="w">                                           </span><span class="c1"># CI は 4 shard で 1 shard あたり 9〜16 分)</span>
+</span><span id="__span-2-6"><a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>pytest<span class="w"> </span>tests/invariants<span class="w"> </span>-q<span class="w">                 </span><span class="c1"># record invariants (CI の gate)</span>
 </span></code></pre></div>
 <p>lint / format / 型チェック (CI と同じ command。merge をブロックする):</p>
 <div class="highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>make<span class="w"> </span>lint<span class="w">                                  </span><span class="c1"># ruff check + ruff format --check</span>
 </span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>make<span class="w"> </span>typecheck<span class="w">                             </span><span class="c1"># mypy clinosim/</span>
+</span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>vulture<span class="w"> </span>clinosim/<span class="w"> </span>.vulture-whitelist.py<span class="w"> </span>--min-confidence<span class="w"> </span><span class="m">60</span><span class="w">   </span><span class="c1"># 未使用コード</span>
 </span></code></pre></div>
+<p>CI は <code>ruff==0.17.6</code> と <code>vulture==2.16</code> を固定している。ローカルでも同じ版を使えば、
+   ローカルで通ることが CI で通ることになる。vulture 用の <code>make</code> target は無い。</p>
 <ol>
 <li><strong><code>CHANGELOG.md</code> を更新</strong> — <code>[Unreleased]</code> 節にユーザー向け挙動
    変更の bullet を追記。docs-only PR のみ省略可。</li>
@@ -2532,7 +2540,8 @@ extras に含まれる) を付けて実行する。CI では 2 shard、<code>-n 
 <li><strong>merge 前に CI が green</strong>。master の ruleset が必須とするチェックは 2 つ:</li>
 <li><code>CI result</code> — <a href="https://github.com/TomoOkuyama/clinosim/blob/master/.github/workflows/ci.yml"><code>ci.yml</code></a> の gate job
      (unit / integration の各 shard、<code>Static checks (ruff, format, mypy, vulture, build)</code>、
-     <code>Fast tests (narrative regression, e2e)</code>) がすべて成功したときだけ通る</li>
+     <code>Fast tests (narrative regression, e2e)</code>、
+     <code>Record invariants (corpus + US/JP p=200 seed=42)</code>) がすべて成功したときだけ通る</li>
 <li><code>Signed-off-by check</code></li>
 </ol>
 <p>merge-block しないが実行されるもの:
@@ -2540,9 +2549,14 @@ extras に含まれる) を付けて実行する。CI では 2 shard、<code>-n 
    - <code>JP compliance gate (JP-CLINS lab + JP Core)</code> /
      <code>US Core narrow compliance gate</code> (FHIR 出力に影響する path を変更した
      PR のみ実行)
-   - <code>Unit test coverage combine (informational)</code> (master への push のみ)</p>
-<p>Python 3.11 unit-test 互換性は nightly 実行
-   (<a href="https://github.com/TomoOkuyama/clinosim/blob/master/.github/workflows/nightly.yml"><code>.github/workflows/nightly.yml</code></a>)。
+   - <code>Unit test coverage combine (informational)</code> (master への push のみ)
+   - <code>Refactoring diff (corpus, US and JP cohorts)</code>
+     (<a href="https://github.com/TomoOkuyama/clinosim/blob/master/.github/workflows/refactor-diff.yml"><code>refactor-diff.yml</code></a>。<code>refactoring</code>
+     ラベルの PR のみ。出力が変わらないことの証明)</p>
+<p>nightly workflow
+   (<a href="https://github.com/TomoOkuyama/clinosim/blob/master/.github/workflows/nightly.yml"><code>.github/workflows/nightly.yml</code></a>) は、
+   再現性チェック、Python 3.11 の unit-test 互換性、遅い e2e テスト、
+   臨床整合性 audit、record invariants を実行し、<code>.test_durations</code> を更新する。
    Full workflow は <a href="https://github.com/TomoOkuyama/clinosim/tree/master/.github/workflows"><code>.github/workflows/</code></a> 参照。</p>
 <hr />
 <h2 id="dco--signed-off-by-必須">DCO — Signed-off-by (必須)<a class="headerlink" href="#dco--signed-off-by-必須" title="Permanent link">&para;</a></h2>
