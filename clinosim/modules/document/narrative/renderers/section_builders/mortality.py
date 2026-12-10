@@ -47,6 +47,7 @@ from clinosim.modules.document.reference_data_loaders import (
     load_death_course,
 )
 from clinosim.modules.population.condition_mutex import without_redundant_uncomplicated_diabetes
+from clinosim.timeutil import parse_iso_datetime
 from clinosim.types.document import NarrativeContext
 
 if TYPE_CHECKING:
@@ -70,25 +71,13 @@ TERMINAL_HYPOXAEMIA_SPO2_MAX = 90.0
 _UNRESPONSIVE_AVPU = frozenset({"P", "U"})
 
 
-def _as_datetime(value: object) -> datetime | None:
-    """``value`` as a datetime (CIF dicts carry ISO strings), else ``None``."""
-    if isinstance(value, datetime):
-        return value
-    if isinstance(value, str) and value:
-        try:
-            return datetime.fromisoformat(value)
-        except ValueError:
-            return None
-    return None
-
-
 def _last_recorded_vitals(ctx: NarrativeContext) -> object | None:
     """The last full set of vitals (HR, BP and SpO2 charted; not a monitor
     HR / SpO2 pair) at or before the death, or ``None``."""
-    death = _as_datetime(_o(ctx.encounter, "discharge_datetime", None))
+    death = parse_iso_datetime(_o(ctx.encounter, "discharge_datetime", None))
     best, best_at = None, None
     for v in ctx.vitals or []:
-        at = _as_datetime(_o(v, "timestamp", None))
+        at = parse_iso_datetime(_o(v, "timestamp", None))
         if at is None or any(_o(v, k, None) is None for k in ("heart_rate", "systolic_bp", "spo2")):
             continue
         if death is not None and at > death:
@@ -142,7 +131,7 @@ def _last_vitals_line(last: object, lang: str) -> str:
     avpu = str(_o(last, "consciousness_level", "") or "")
     if avpu in ("A", "V", "P", "U"):
         parts.append(t(f"fhir_obs_text.avpu_{avpu}", lang))
-    ts = str(_as_datetime(_o(last, "timestamp")))[:16]
+    ts = str(parse_iso_datetime(_o(last, "timestamp")))[:16]
     return t("dds_terminal_course.last_vitals", lang, ts=ts, values=t("list_sep.serial", lang).join(parts))
 
 
@@ -195,7 +184,7 @@ def _creatinine_rows(labs: Iterable[Any] | None, analyte: str) -> list[tuple[dat
     for lab in labs or []:
         if canonical_lab_name(str(_o(lab, "lab_name", "") or "")) != analyte:
             continue
-        at = _as_datetime(_o(lab, "result_datetime", None))
+        at = parse_iso_datetime(_o(lab, "result_datetime", None))
         value = _o(lab, "value", None)
         if at is None or isinstance(value, bool) or not isinstance(value, (int, float)):
             continue
@@ -219,7 +208,7 @@ def _first_abnormal_onset(ctx: NarrativeContext, event_onset: datetime | None) -
     stay = _creatinine_rows(ctx.lab_results, rule.analyte)
     if not stay:
         return event_onset
-    admission = _as_datetime(_o(ctx.encounter, "admission_datetime", None))
+    admission = parse_iso_datetime(_o(ctx.encounter, "admission_datetime", None))
     prior = [r for r in _creatinine_rows(ctx.prior_lab_results, rule.analyte) if admission is None or r[0] < admission]
     prior_row = prior[-1] if prior else None
     for index, (at, value, unit) in enumerate(stay):
@@ -251,7 +240,7 @@ def _terminal_complication(ctx: NarrativeContext, death: datetime | None) -> tup
         key = _complication_key(_o(event, "name", ""))
         if key not in table:
             continue
-        onset = _as_datetime(_o(event, "onset_datetime", None))
+        onset = parse_iso_datetime(_o(event, "onset_datetime", None))
         if onset is not None and death is not None and onset > death:
             continue
         rank = (onset or datetime.min, index, key)
@@ -307,7 +296,7 @@ def _dc_cause_chain(ctx: NarrativeContext) -> _CauseChain | None:
         underlying = _coded_cause(admission, ctx, "ctx.diagnoses[0].admission_diagnosis_code")
     else:
         underlying = _coded_cause(final, ctx, final_fact)
-    death = _as_datetime(_o(ctx.encounter, "discharge_datetime", None))
+    death = parse_iso_datetime(_o(ctx.encounter, "discharge_datetime", None))
     found = _terminal_complication(ctx, death)
     if found is not None and found[0].code and found[0].code in {underlying.code, sequel.code if sequel else ""}:
         found = None
@@ -570,7 +559,7 @@ def build_dc_duration_of_immediate_cause(
     """
     lang = ctx.target_lang
     chain = _dc_cause_chain(ctx)
-    death = _as_datetime(_o(ctx.encounter, "discharge_datetime", None))
+    death = parse_iso_datetime(_o(ctx.encounter, "discharge_datetime", None))
     onset = chain.immediate.onset if chain is not None else None
     if chain is not None and onset is not None and death is not None:
         facts_onset = [chain.immediate.fact, "ctx.encounter.discharge_datetime"]
@@ -740,7 +729,7 @@ def build_dc_surgery_performed(generator: TemplateNarrativeGenerator, ctx: Narra
     for proc in ctx.procedures or []:
         if str(_o(proc, "procedure_code", "") or "").strip() not in operative:
             continue
-        start = _as_datetime(_o(proc, "start_datetime", None))
+        start = parse_iso_datetime(_o(proc, "start_datetime", None))
         name = procedure_prose_name(proc, lang)
         if start is not None and name:
             rows.append((start, name))
@@ -790,7 +779,7 @@ def build_dc_time_of_death(generator: TemplateNarrativeGenerator, ctx: Narrative
         (_o(ctx.encounter, "discharge_datetime", None), "ctx.encounter.discharge_datetime"),
         (_o(ctx.patient, "death_datetime", None) if ctx.patient else None, "ctx.patient.death_datetime"),
     ):
-        when = _as_datetime(value)
+        when = parse_iso_datetime(value)
         if when is not None:
             text = t(
                 "death_cert_line.time_of_death",
@@ -843,7 +832,7 @@ def _given_doses(ctx: NarrativeContext) -> list[tuple[datetime, str]]:
     for m in ctx.medications or []:
         if str(_o(m, "status", "given") or "given") != "given":
             continue
-        at = _as_datetime(_o(m, "actual_datetime", None)) or _as_datetime(_o(m, "scheduled_datetime", None))
+        at = parse_iso_datetime(_o(m, "actual_datetime", None)) or parse_iso_datetime(_o(m, "scheduled_datetime", None))
         ref = str(_o(m, "drug_id", "") or "") or str(_o(m, "drug_name", "") or "")
         if at is not None and ref:
             doses.append((at, ref))
@@ -909,7 +898,7 @@ def _life_support_at_death(ctx: NarrativeContext) -> tuple[dict[str, list[str]],
     """The life support running in the final hours (``death_course.yaml``):
     the drugs given then per life-support class (first given first) and
     whether the patient was ventilated. Nothing without a death time."""
-    death = _as_datetime(_o(ctx.encounter, "discharge_datetime", None))
+    death = parse_iso_datetime(_o(ctx.encounter, "discharge_datetime", None))
     if death is None:
         return {}, False
     rules = load_death_course().life_support
@@ -926,7 +915,7 @@ def _life_support_at_death(ctx: NarrativeContext) -> tuple[dict[str, list[str]],
             drugs[cls].append(ref)
 
     def in_window(value: object) -> bool:
-        at = _as_datetime(value)
+        at = parse_iso_datetime(value)
         return at is not None and start <= at <= death
 
     ventilated = any(

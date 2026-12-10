@@ -26,6 +26,7 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 from clinosim import determinism
 from clinosim.codes.drugs import all_drug_ids, drug_classes, drug_ref, find_drug
 from clinosim.datafiles import load_data_yaml
+from clinosim.modules._shared import get_attr_or_key
 from clinosim.modules.order.dose_text import StrengthVariant, parse_strength
 
 _YAML = Path(__file__).resolve().parent / "reference_data" / "statin_ldl_response.yaml"
@@ -108,8 +109,7 @@ def statin_ldl_response() -> StatinLdlResponse:
 
 
 def _field(med: Any, name: str) -> str:
-    value = med.get(name) if isinstance(med, dict) else getattr(med, name, None)
-    return str(value or "")
+    return str(get_attr_or_key(med, name) or "")
 
 
 def _drug_id(med: Any) -> str:

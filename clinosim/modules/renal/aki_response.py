@@ -28,6 +28,7 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator
 from clinosim.codes.drugs import all_drug_ids, drug_classes, drug_key
 from clinosim.datafiles import load_data_yaml
 from clinosim.fired_counters import count
+from clinosim.modules._shared import get_attr_or_key
 from clinosim.types.encounter import OrderResult, VitalSignRecord
 from clinosim.types.patient import RESUME_WHEN_NEVER, ResumeWhen
 
@@ -429,10 +430,6 @@ def findings_unresolved_keeps_at_ceiling(
     )
 
 
-def _field(rec: object, name: str) -> object:
-    return rec.get(name) if isinstance(rec, dict) else getattr(rec, name, None)
-
-
 def _when(value: object) -> datetime | None:
     if isinstance(value, str):
         value = datetime.fromisoformat(value)
@@ -442,9 +439,11 @@ def _when(value: object) -> datetime | None:
 def _results_from_records(records: Iterable[object]) -> list[OrderResult]:
     results: list[OrderResult] = []
     for rec in records:
-        when, value = _when(_field(rec, "result_datetime")), _field(rec, "value")
+        when, value = _when(get_attr_or_key(rec, "result_datetime")), get_attr_or_key(rec, "value")
         if when is not None and isinstance(value, (int, float)):
-            results.append(OrderResult(result_datetime=when, lab_name=str(_field(rec, "lab_name") or ""), value=value))
+            results.append(
+                OrderResult(result_datetime=when, lab_name=str(get_attr_or_key(rec, "lab_name") or ""), value=value)
+            )
     return results
 
 
@@ -463,7 +462,7 @@ def aki_active_from_records(records: Iterable[object]) -> bool:
 def _vitals_from_records(records: Iterable[object]) -> list[VitalSignRecord]:
     vitals: list[VitalSignRecord] = []
     for rec in records:
-        when, temp = _when(_field(rec, "timestamp")), _field(rec, "temperature_celsius")
+        when, temp = _when(get_attr_or_key(rec, "timestamp")), get_attr_or_key(rec, "temperature_celsius")
         if when is not None and isinstance(temp, (int, float)):
             vitals.append(VitalSignRecord(timestamp=when, temperature_celsius=float(temp)))
     return vitals

@@ -28,6 +28,7 @@ from pydantic import BaseModel, ConfigDict, field_validator, model_validator
 from clinosim.age_bands import find_age_band, parse_closed_age_band, pediatric_upper_age_months
 from clinosim.datafiles import load_validated_yaml
 from clinosim.locale.i18n import t
+from clinosim.timeutil import parse_iso_date
 
 __all__ = [
     "PEDIATRIC_VITAL_SIGNS",
@@ -189,19 +190,7 @@ class PediatricVitalRange:
 def age_in_completed_months(birth: date | datetime | str | None, when: date | datetime | str | None) -> int | None:
     """Completed months of age on ``when`` (``None`` when either date is unknown)."""
 
-    def _as_date(value: date | datetime | str | None) -> date | None:
-        if isinstance(value, datetime):
-            return value.date()
-        if isinstance(value, date):
-            return value
-        if isinstance(value, str) and value:
-            try:
-                return datetime.fromisoformat(value.replace("Z", "+00:00")).date()
-            except ValueError:
-                return None
-        return None
-
-    born, on = _as_date(birth), _as_date(when)
+    born, on = parse_iso_date(birth), parse_iso_date(when)
     if born is None or on is None or on < born:
         return None
     months = (on.year - born.year) * _MONTHS_PER_YEAR + (on.month - born.month)

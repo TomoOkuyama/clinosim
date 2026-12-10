@@ -24,6 +24,7 @@ from typing import Any, TypeVar
 import numpy as np
 
 from clinosim.fired_counters import count
+from clinosim.modules._shared import get_attr_or_key
 from clinosim.modules.clinical_course._clinical_course_thresholds import (
     TERMINAL_CONSCIOUSNESS_MIN,
     TERMINAL_OBSERVATION_GAP_HOURS,
@@ -211,13 +212,10 @@ def record_death_time(record: Any) -> datetime | None:
     marked ``deceased`` (the time the inpatient simulator records, Issue #2984),
     else None. Attribute or key access, so a test's plain namespace works."""
 
-    def get(obj: Any, key: str) -> Any:
-        return obj.get(key) if isinstance(obj, dict) else getattr(obj, key, None)
-
-    if not get(record, "deceased"):
+    if not get_attr_or_key(record, "deceased"):
         return None
-    patient = get(record, "patient")
-    death = get(patient, "death_datetime") if patient is not None else None
+    patient = get_attr_or_key(record, "patient")
+    death = get_attr_or_key(patient, "death_datetime") if patient is not None else None
     return death if isinstance(death, datetime) else None
 
 

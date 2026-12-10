@@ -18,6 +18,7 @@ from clinosim.codes.loinc import loinc_for, loinc_map
 from clinosim.codes.snomed import snomed_for
 from clinosim.codes.ucum import ucum_quantity
 from clinosim.locale.loader import narrative_label as _label  # the one label lookup (Issue #2396)
+from clinosim.timeutil import parse_iso_datetime
 
 
 def _encounter_ref(encounter_id: str) -> dict[str, str]:
@@ -562,23 +563,14 @@ def _metabolic_screen_timing(ext: dict[str, Any]) -> dict[str, str]:
     falls back to collection + 1 h. Both are datetimes on the in-memory enricher
     path and naive ISO strings after a CIF JSON round-trip.
     """
-    from datetime import datetime as _dt
     from datetime import timedelta as _td
-
-    def _parse(value: Any) -> _dt | None:
-        if isinstance(value, _dt):
-            return value
-        try:
-            return _dt.fromisoformat(str(value))
-        except ValueError:
-            return None
 
     collected = ext.get("collected_datetime")
     if collected is None:
         return {}
-    issued_dt = _parse(ext.get("result_datetime")) if ext.get("result_datetime") else None
+    issued_dt = parse_iso_datetime(ext.get("result_datetime")) if ext.get("result_datetime") else None
     if issued_dt is None:
-        base = _parse(collected)
+        base = parse_iso_datetime(collected)
         issued_dt = base + _td(hours=1) if base is not None else None
     return {
         "effectiveDateTime": _iso(collected),

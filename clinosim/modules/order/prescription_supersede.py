@@ -27,25 +27,13 @@ from __future__ import annotations
 
 from collections import defaultdict
 from collections.abc import Iterable
-from datetime import date, datetime, timedelta
+from datetime import date, timedelta
 from typing import Any
 
 from clinosim.codes.drugs import drug_ref
 from clinosim.modules._shared import get_attr_or_key as _get
+from clinosim.timeutil import parse_iso_date
 from clinosim.types.encounter import ACUTE_COURSE
-
-
-def _day(value: Any) -> date | None:
-    if isinstance(value, datetime):
-        return value.date()
-    if isinstance(value, date):
-        return value
-    if isinstance(value, str) and len(value) >= 10:
-        try:
-            return date.fromisoformat(value[:10])
-        except ValueError:
-            return None
-    return None
 
 
 def _entries(record: Any) -> list[tuple[date, int, dict, dict]]:
@@ -53,7 +41,7 @@ def _entries(record: Any) -> list[tuple[date, int, dict, dict]]:
     encs = _get(record, "encounters", None) or []
     if rx is None or not encs:
         return []
-    issued = _day(_get(rx, "issue_date", None)) or _day(_get(encs[0], "discharge_datetime", None))
+    issued = parse_iso_date(_get(rx, "issue_date", None)) or parse_iso_date(_get(encs[0], "discharge_datetime", None))
     if issued is None:
         return []
     ref = {
@@ -127,7 +115,7 @@ def prescription_closures(records: Iterable[Any], run_end: date | None) -> dict[
 
 def _close_by_supply(item: dict, issued: date, patient: Any, run_end: date | None) -> Closure:
     days = item.get("duration_days")
-    dod = _day(_get(patient, "date_of_death", None))
+    dod = parse_iso_date(_get(patient, "date_of_death", None))
     supply_end = issued + timedelta(days=int(days)) if isinstance(days, int) and days > 0 else None
     if dod is not None and dod >= issued and (supply_end is None or dod < supply_end):
         return {"status": "stopped", "end_date": dod.isoformat()}

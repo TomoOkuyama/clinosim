@@ -58,10 +58,9 @@
       "numeric_literals::_contains_japanese_char::12448 <= cp <= 12543": 2,
       "numeric_literals::_contains_japanese_char::19968 <= cp <= 40959": 2,
       "numeric_literals::_contains_japanese_char::65280 <= cp <= 65519": 2,
-      "numeric_literals::_day::len(value) >= 10": 1,
       "numeric_literals::_default_coverage_period_year::len(first_dt) >= 4": 1,
+      "numeric_literals::_evaluate_indications::perfusion_acute_reading(state) < 0.4": 1,
       "numeric_literals::_evaluate_indications::state.oxygenation_impairment >= 0.6": 1,
-      "numeric_literals::_evaluate_indications::state.perfusion_status < 0.4": 1,
       "numeric_literals::_evaluate_indications::state.respiratory_fraction > 0.7": 1,
       "numeric_literals::_extract_archetype::len(parts) < 3": 1,
       "numeric_literals::_followup_procedures::visit_date.month <= 6": 1,
@@ -78,8 +77,6 @@
       "numeric_literals::_observed::day.weekday() == 5": 1,
       "numeric_literals::_observed::day.weekday() == 6": 1,
       "numeric_literals::_parent_rh_allele::q_allele < 0.5": 1,
-      "numeric_literals::_parse_date::len(s) < 10": 1,
-      "numeric_literals::_parse_iso_date::len(s) < 10": 1,
       "numeric_literals::_pick_wave_epoch_date::m == 13": 1,
       "numeric_literals::_place_daily_lab_and_imaging_orders::lab_time.weekday() >= 5": 1,
       "numeric_literals::_plan_admission_once_los_gt_7::f.los_days <= 7": 1,
@@ -133,6 +130,9 @@
       "numeric_literals::build_risk_assessments::morse < 45": 1,
       "numeric_literals::build_rp_basic_movement::day_post_op <= 14": 1,
       "numeric_literals::build_rp_basic_movement::day_post_op <= 3": 1,
+      "numeric_literals::build_severity_modifier_registry::float(getattr(person, 'bmi', 0.0)) >= 30.0": 1,
+      "numeric_literals::build_severity_modifier_registry::int(getattr(person, 'age', 999)) < 5": 1,
+      "numeric_literals::build_severity_modifier_registry::len(getattr(person, 'chronic_conditions', []) or []) >= 3": 1,
       "numeric_literals::calculate_imaging_result_time::weekday >= 5": 1,
       "numeric_literals::calculate_lab_result_time::weekday >= 5": 1,
       "numeric_literals::category_from_score::score >= 0.3": 1,
@@ -141,9 +141,6 @@
       "numeric_literals::derive_newborn_blood_type::q_father_allele < 0.5": 1,
       "numeric_literals::derive_newborn_blood_type::q_mother_allele < 0.5": 1,
       "numeric_literals::derive_opaque_id::4 <= hash_len <= 64": 2,
-      "numeric_literals::evaluate_condition::float(getattr(person, 'bmi', 0.0)) >= 30.0": 1,
-      "numeric_literals::evaluate_condition::int(getattr(person, 'age', 999)) < 5": 1,
-      "numeric_literals::evaluate_condition::len(getattr(person, 'chronic_conditions', []) or []) >= 3": 1,
       "numeric_literals::find_household_father::getattr(m, 'age', 0) >= 18": 1,
       "numeric_literals::generate_healthcare_calendar::month <= 12": 1,
       "numeric_literals::generate_pediatric_events::age > 18": 1,
@@ -169,7 +166,7 @@
       "numeric_literals::run::total_count < 30": 1,
       "numeric_literals::run_beta::_dm == 12": 1,
       "numeric_literals::run_beta::len(str(config.time_range[1])) == 7": 1,
-      "numeric_literals::simulate_delivery_encounter::float(baby_rng.random()) < 0.514": 1,
+      "numeric_literals::simulate_delivery_encounter::float(rng.random()) < 0.514": 1,
       "numeric_literals::to_fhir_datetime::len(s) >= 11": 1,
       "numeric_literals::to_fhir_deceased_datetime::len(s) == 10": 1,
       "numeric_literals::to_fhir_deceased_datetime::len(s) >= 11": 2,
@@ -179,6 +176,6 @@
   },
   "totals": {
     "country_branches": 23,
-    "numeric_literals": 162
+    "numeric_literals": 159
   }
 }

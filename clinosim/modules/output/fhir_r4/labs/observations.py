@@ -74,6 +74,7 @@ from clinosim.modules.output.fhir_r4.lib.ids import (
     wrap_as_identifier,
 )
 from clinosim.modules.output.fhir_r4.lib.profile_meta import declared_profiles, profile_meta
+from clinosim.timeutil import parse_iso_date
 from clinosim.types.encounter import Order, OrderType
 
 
@@ -942,21 +943,10 @@ def _build_vital_observations(
     return entries
 
 
-def _date_of(value: Any) -> date | None:
-    if isinstance(value, datetime):
-        return value.date()
-    if isinstance(value, str) and value:
-        try:
-            return datetime.fromisoformat(value).date()
-        except ValueError:
-            return None
-    return None
-
-
 def _medications_on_result_day(
     home_medications: Any, medication_orders: list, admission_date: date | None, result_datetime: Any
 ) -> list[Any]:
-    result_date = _date_of(result_datetime)
+    result_date = parse_iso_date(result_datetime)
     day = (result_date - admission_date).days if result_date and admission_date else None
     return medications_in_effect(home_medications, medication_orders, admission_date, day)
 
@@ -1001,7 +991,7 @@ def _bb_labs(ctx: BundleContext) -> list[dict[str, Any]]:
     home_medications = _encounter_home_medications(ctx)
     medication_orders = [o for o in orders if _o(o, "order_type") in (OrderType.MEDICATION, "medication")]
     encounters = ctx.record.get("encounters") or []
-    admission_date = _date_of(_o(encounters[0], "admission_datetime")) if encounters else None
+    admission_date = parse_iso_date(_o(encounters[0], "admission_datetime")) if encounters else None
 
     # Issue #4372: the indication the simulator judged the record's results by
     # (the stay's protocol, else the patient's chronic condition).

@@ -85,8 +85,9 @@ def test_the_stored_totals_reproduce_the_counts_before_the_format_change() -> No
     # fibrillation note reads its INR range from the table, Issue #4372; country
     # branches 23 since twelve inline jp/us slot choices call ``country_slot`` /
     # ``lang_for``, Issue #4506; numeric literals 162 since the pediatric cut-off
-    # is read from one shared value, Issue #4505).
-    assert cds.load_baseline()["totals"] == {"country_branches": 23, "numeric_literals": 162}
+    # is read from one shared value, Issue #4505; 159 since inline dict-or-attribute
+    # reads with a numeric default call ``get_attr_or_key``).
+    assert cds.load_baseline()["totals"] == {"country_branches": 23, "numeric_literals": 159}
     assert cds.totals(cds.current_scan()) == cds.load_baseline()["totals"]
 
 

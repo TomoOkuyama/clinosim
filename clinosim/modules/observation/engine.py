@@ -15,6 +15,7 @@ import numpy as np
 
 from clinosim.datafiles import load_validated_yaml
 from clinosim.fired_counters import count
+from clinosim.modules._shared import get_attr_or_key
 from clinosim.modules.observation._reference_models import (
     AnticoagulationIndications,
     LabAliases,
@@ -258,9 +259,9 @@ def reported_lab_results(lab_results: list, country: str) -> list:
     are copies; the CIF entries are not modified."""
     out = []
     for lab in lab_results or []:
-        name = lab.get("lab_name") if isinstance(lab, dict) else getattr(lab, "lab_name", "")
-        value = lab.get("value") if isinstance(lab, dict) else getattr(lab, "value", None)
-        unit = lab.get("unit") if isinstance(lab, dict) else getattr(lab, "unit", "")
+        name = get_attr_or_key(lab, "lab_name")
+        value = get_attr_or_key(lab, "value")
+        unit = get_attr_or_key(lab, "unit")
         new_value, new_unit = reported_lab_value(str(name or ""), value, str(unit or ""), country)
         if (new_value, new_unit) == (value, unit):
             out.append(lab)
@@ -617,13 +618,10 @@ def record_anticoagulation_indication(record: Any) -> str | None:
     the post-record enrichers read it; the simulator passes the same inputs
     while the encounter runs (Issue #4372)."""
 
-    def _get(obj: Any, key: str) -> Any:
-        return obj.get(key) if isinstance(obj, dict) else getattr(obj, key, None)
-
-    event = _get(record, "condition_event") or {}
-    diseases = list(_get(event, "ground_truth_diseases") or [])[:1]
-    patient = _get(record, "patient") or {}
-    return anticoagulation_indication(diseases, _get(patient, "chronic_conditions") or [])
+    event = get_attr_or_key(record, "condition_event") or {}
+    diseases = list(get_attr_or_key(event, "ground_truth_diseases") or [])[:1]
+    patient = get_attr_or_key(record, "patient") or {}
+    return anticoagulation_indication(diseases, get_attr_or_key(patient, "chronic_conditions") or [])
 
 
 def therapeutic_range(

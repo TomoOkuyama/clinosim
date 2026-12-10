@@ -6,7 +6,7 @@ from datetime import UTC, date, datetime, timedelta, timezone
 
 import pytest
 
-from clinosim.timeutil import parse_iso_datetime
+from clinosim.timeutil import parse_iso_date, parse_iso_datetime
 
 pytestmark = pytest.mark.unit
 
@@ -72,3 +72,24 @@ def test_strict_rejects_trailing_garbage() -> None:
 def test_lenient_falls_back_to_leading_date() -> None:
     assert parse_iso_datetime("2025-03-04 garbage", lenient=True) == datetime(2025, 3, 4)
     assert parse_iso_datetime("garbage-2025-03-04", lenient=True) is None
+
+
+class TestParseIsoDate:
+    @pytest.mark.parametrize(
+        "value",
+        [
+            "2025-03-04",
+            "2025-03-04T23:30:00",
+            "2025-03-04T23:30:00+09:00",
+            "2025-03-04T23:30:00Z",
+            "2025-03-04 garbage",
+            datetime(2025, 3, 4, 23, 30, tzinfo=_JST),
+            date(2025, 3, 4),
+        ],
+    )
+    def test_calendar_day_as_written(self, value: object) -> None:
+        assert parse_iso_date(value) == date(2025, 3, 4)
+
+    @pytest.mark.parametrize("value", [None, "", "not a date", 20250304, "2025-13-45"])
+    def test_absent_or_unparseable_is_none(self, value: object) -> None:
+        assert parse_iso_date(value) is None

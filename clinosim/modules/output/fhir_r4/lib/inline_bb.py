@@ -105,11 +105,7 @@ def _make_synth_ed_enc_dict(
     is missing or non-ISO, admission_datetime is left empty and the
     canonical builder skips the period block (encounter.py:179).
     """
-    _imp_adm = (
-        imp_enc.get("admission_datetime", "")
-        if isinstance(imp_enc, dict)
-        else getattr(imp_enc, "admission_datetime", "")
-    )
+    _imp_adm = get_attr_or_key(imp_enc, "admission_datetime", "")
     _imp_adm_str = str(_imp_adm) if _imp_adm else ""
     # The ED phase is [ed_arrival(admission), admission] (Issue #3243).
     _ed_end_str = _imp_adm_str
@@ -124,27 +120,15 @@ def _make_synth_ed_enc_dict(
         pass
     # Issue #3874: the ED phase is attended by the ED physician of the stay;
     # a record written before the field existed falls back to the stay's attending.
-    _att = (
-        imp_enc.get("ed_physician_id", "") if isinstance(imp_enc, dict) else getattr(imp_enc, "ed_physician_id", "")
-    ) or (
-        imp_enc.get("attending_physician_id", "")
-        if isinstance(imp_enc, dict)
-        else getattr(imp_enc, "attending_physician_id", "")
-    )
-    _chief = (
-        imp_enc.get("chief_complaint", "") if isinstance(imp_enc, dict) else getattr(imp_enc, "chief_complaint", "")
-    )
+    _att = (get_attr_or_key(imp_enc, "ed_physician_id", "")) or (get_attr_or_key(imp_enc, "attending_physician_id", ""))
+    _chief = get_attr_or_key(imp_enc, "chief_complaint", "")
     # Issue #776: also propagate `chief_complaint_ja` so the JP `reasonCode.text`
     # fallback (encounter.py:307) renders in Japanese. `inpatient.py:246`
     # populates the JA field on IMP encounters from the disease protocol,
     # but the synth-ED bridge previously dropped it and every EMER
     # reasonCode.text fell back to English on JP output (14/54 in
     # JP p=500 seed 42 baseline).
-    _chief_ja = (
-        imp_enc.get("chief_complaint_ja", "")
-        if isinstance(imp_enc, dict)
-        else getattr(imp_enc, "chief_complaint_ja", "")
-    )
+    _chief_ja = get_attr_or_key(imp_enc, "chief_complaint_ja", "")
     count("fhir.ed_bridge_encounter")
     return {
         "encounter_id": partof_id,
@@ -190,17 +174,9 @@ def _bb_encounters(ctx: BundleContext) -> list[dict]:
     # so classHistory (ward→ICU transition) + statusHistory (planned→in-progress→finished)
     # can be emitted.
     _record = ctx.record
-    _icu_day = (
-        _record.get("icu_transferred_day", -1)
-        if isinstance(_record, dict)
-        else getattr(_record, "icu_transferred_day", -1)
-    )
-    _icu_out = (
-        _record.get("icu_discharge_day", None)
-        if isinstance(_record, dict)
-        else getattr(_record, "icu_discharge_day", None)
-    )
-    _deceased = _record.get("deceased", False) if isinstance(_record, dict) else getattr(_record, "deceased", False)
+    _icu_day = get_attr_or_key(_record, "icu_transferred_day", -1)
+    _icu_out = get_attr_or_key(_record, "icu_discharge_day", None)
+    _deceased = get_attr_or_key(_record, "deceased", False)
     # C5-12 (history chain): extract chronic condition codes
     # from record.patient.chronic_conditions for secondary diagnosis emit.
     _chronic_codes: list[str] = []
@@ -229,47 +205,31 @@ def _bb_encounters(ctx: BundleContext) -> list[dict]:
     _cond_event = ctx.record.get("condition_event") if isinstance(ctx.record, dict) else None
 
     def _event_field(name: str) -> str:
-        return str(
-            (_cond_event.get(name, "") if isinstance(_cond_event, dict) else getattr(_cond_event, name, "")) or ""
-        )
+        return str((get_attr_or_key(_cond_event, name, "")) or "")
 
     _primary_visit_condition = _event_field("visit_condition_id") if _cond_event else ""
     _primary_visit_type = _event_field("visit_type") if _cond_event else ""
     for enc in ctx.record.get("encounters", []) or []:
-        _enc_key = enc.get("encounter_id", "") if isinstance(enc, dict) else getattr(enc, "encounter_id", "")
-        _partof_id = (
-            enc.get("admit_source_encounter_id", "")
-            if isinstance(enc, dict)
-            else getattr(enc, "admit_source_encounter_id", "")
-        )  # noqa: E501
+        _enc_key = get_attr_or_key(enc, "encounter_id", "")
+        _partof_id = get_attr_or_key(enc, "admit_source_encounter_id", "")  # noqa: E501
         # Issue #1215: prefer encounter-scoped admission dx when set (e.g.
         # ENC-VAX-* companion encounter stamps Z23). Falls back to the
         # record-level admit_dx_code so existing IMP / ED / chronic-fu
         # encounters keep the primary admission diagnosis they inherit
         # from ``clinical_diagnosis.admission_diagnosis_code``.
-        _enc_admit_code = (
-            enc.get("admission_diagnosis_code", "")
-            if isinstance(enc, dict)
-            else getattr(enc, "admission_diagnosis_code", "")
-        ) or ""
-        _enc_admit_system = (
-            enc.get("admission_diagnosis_system", "")
-            if isinstance(enc, dict)
-            else getattr(enc, "admission_diagnosis_system", "")
-        ) or ""
+        _enc_admit_code = (get_attr_or_key(enc, "admission_diagnosis_code", "")) or ""
+        _enc_admit_system = (get_attr_or_key(enc, "admission_diagnosis_system", "")) or ""
         # Issue #3008: a vaccination visit's reason in the country's system
         # (JP: the WHO need-for-immunization code of each vaccine given there).
         _visit_reasons: list[str] | None = None
         if (_enc_admit_code or ctx.admit_dx_code) == IMMUNIZATION_VISIT_DX:
-            _enc_id = enc.get("encounter_id", "") if isinstance(enc, dict) else getattr(enc, "encounter_id", "")
+            _enc_id = get_attr_or_key(enc, "encounter_id", "")
             _visit_reasons = vaccination_visit_reason_codes(
                 ctx.country,
                 [
-                    (imm.get("vaccine_cvx") if isinstance(imm, dict) else getattr(imm, "vaccine_cvx", ""))
+                    (get_attr_or_key(imm, "vaccine_cvx"))
                     for imm in ctx.record.get("immunizations", []) or []
-                    if _enc_id
-                    and (imm.get("encounter_id") if isinstance(imm, dict) else getattr(imm, "encounter_id", ""))
-                    == _enc_id
+                    if _enc_id and (get_attr_or_key(imm, "encounter_id")) == _enc_id
                 ],
             )
         _resource = _build_encounter(
@@ -323,9 +283,7 @@ def _bb_encounters(ctx: BundleContext) -> list[dict]:
         #   semantics). This preserves the readmission chain while still
         #   materializing the bridge Encounter (fixes the readmission×EMD
         #   dangling-reference case, ~13% of via-ED IMPs in p=10000).
-        _admit_source = str(
-            (enc.get("admit_source", "") if isinstance(enc, dict) else getattr(enc, "admit_source", "")) or ""
-        )
+        _admit_source = str((get_attr_or_key(enc, "admit_source", "")) or "")
         if _partof_id:
             if "partOf" not in _resource:
                 _resource["partOf"] = encounter_ref(_partof_id)
@@ -425,12 +383,8 @@ def _bb_medication_requests(ctx: BundleContext) -> list[dict]:
     # (was 3% missing requester). Same pattern as C4-17 for Procedure.performer.
     _attending_by_enc: dict[str, str] = {}
     for _enc in encounters:
-        _eid = (_enc.get("encounter_id", "") if isinstance(_enc, dict) else getattr(_enc, "encounter_id", "")) or ""
-        _att = (
-            _enc.get("attending_physician_id", "")
-            if isinstance(_enc, dict)
-            else getattr(_enc, "attending_physician_id", "")
-        ) or ""
+        _eid = (get_attr_or_key(_enc, "encounter_id", "")) or ""
+        _att = (get_attr_or_key(_enc, "attending_physician_id", "")) or ""
         if _eid and _att:
             _attending_by_enc[_eid] = _att
     # clinosim_feedback P1-4: JP_MedicationRequest.identifier slice
@@ -518,7 +472,7 @@ def _build_earliest_admin_map(mars: list) -> dict[str, str]:
     """
     out: dict[str, str] = {}
     for mar in mars:
-        oid = mar.get("order_id", "") if isinstance(mar, dict) else getattr(mar, "order_id", "")
+        oid = get_attr_or_key(mar, "order_id", "")
         if not oid:
             continue
         eff = ""
@@ -726,10 +680,7 @@ def _bb_medication_admins(ctx: BundleContext) -> list[dict]:
     # are given in (doses dated in the ED phase of a via-ED admission are
     # moved to the ED bridge later and re-categorised there).
     _ma_enc = (ctx.record.get("encounters") or [{}])[0]
-    _ma_encounter_type = str(
-        (_ma_enc.get("encounter_type", "") if isinstance(_ma_enc, dict) else getattr(_ma_enc, "encounter_type", ""))
-        or "inpatient"
-    )
+    _ma_encounter_type = str((get_attr_or_key(_ma_enc, "encounter_type", "")) or "inpatient")
     _ma_records = ctx.record.get("medication_administrations", [])
     _ma_occurrences = medication_administration_occurrences(_ma_records)
     for i, mar in enumerate(_ma_records):
@@ -786,12 +737,8 @@ def _bb_procedures(ctx: BundleContext) -> list[dict]:
     # if no attending is available.
     _attending_by_enc: dict[str, str] = {}
     for _enc in ctx.record.get("encounters", []) or []:
-        _eid = (_enc.get("encounter_id", "") if isinstance(_enc, dict) else getattr(_enc, "encounter_id", "")) or ""
-        _att = (
-            _enc.get("attending_physician_id", "")
-            if isinstance(_enc, dict)
-            else getattr(_enc, "attending_physician_id", "")
-        ) or ""
+        _eid = (get_attr_or_key(_enc, "encounter_id", "")) or ""
+        _att = (get_attr_or_key(_enc, "attending_physician_id", "")) or ""
         if _eid and _att:
             _attending_by_enc[_eid] = _att
     _procs = ctx.record.get("procedures", []) or []
@@ -825,7 +772,7 @@ def _bb_procedures(ctx: BundleContext) -> list[dict]:
 
     proc_seq = len(out) + 1
     for order in ctx.record.get("orders", []) or []:
-        ot = order.get("order_type", "") if isinstance(order, dict) else getattr(order, "order_type", "")
+        ot = get_attr_or_key(order, "order_type", "")
         # OrderType enum stringifies to its value
         if str(ot) not in ("procedure", "OrderType.PROCEDURE"):
             continue
@@ -835,13 +782,11 @@ def _bb_procedures(ctx: BundleContext) -> list[dict]:
         # point-in-time Procedure with the generic order-derived shape.
         if is_oxygen_order(order):
             continue
-        display = order.get("display_name", "") if isinstance(order, dict) else getattr(order, "display_name", "")
-        enc_id = order.get("encounter_id", "") if isinstance(order, dict) else getattr(order, "encounter_id", "")
-        order_id = order.get("order_id", "") if isinstance(order, dict) else getattr(order, "order_id", "")
-        ordered_by = order.get("ordered_by", "") if isinstance(order, dict) else getattr(order, "ordered_by", "")
-        ordered_dt = (
-            order.get("ordered_datetime", "") if isinstance(order, dict) else getattr(order, "ordered_datetime", "")
-        )  # noqa: E501
+        display = get_attr_or_key(order, "display_name", "")
+        enc_id = get_attr_or_key(order, "encounter_id", "")
+        order_id = get_attr_or_key(order, "order_id", "")
+        ordered_by = get_attr_or_key(order, "ordered_by", "")
+        ordered_dt = get_attr_or_key(order, "ordered_datetime", "")  # noqa: E501
         _lang = lang_for(ctx.country)
         _profile = profile_meta("Procedure", ctx.country)
         # C4-03/18: PROCEDURE-Order path lacked
@@ -1024,15 +969,15 @@ def _bb_practitioners(ctx: BundleContext) -> list[dict]:
         add(proc.get("anesthesiologist_id", ""))
     # RM-3: Immunization.performer.actor references (nurse admin).
     for imm in ctx.record.get("immunizations", []) or []:
-        add(imm.get("administered_by", "") if isinstance(imm, dict) else getattr(imm, "administered_by", ""))
+        add(get_attr_or_key(imm, "administered_by", ""))
     # RM-1: nursing survey Observations use primary_nurse_id;
     # ensure the nurse is emitted even when not the primary_nurse of encounter.
     for enc in ctx.record.get("encounters", []) or []:
-        add(enc.get("primary_nurse_id", "") if isinstance(enc, dict) else getattr(enc, "primary_nurse_id", ""))
+        add(get_attr_or_key(enc, "primary_nurse_id", ""))
         # Issue #3703: the ED nurse who authors the triage note.
-        add(enc.get("triage_nurse_id", "") if isinstance(enc, dict) else getattr(enc, "triage_nurse_id", ""))
+        add(get_attr_or_key(enc, "triage_nurse_id", ""))
         # Issue #3874: the ED physician of a via-ED stay (the bridge Encounter's attender).
-        add(enc.get("ed_physician_id", "") if isinstance(enc, dict) else getattr(enc, "ed_physician_id", ""))
+        add(get_attr_or_key(enc, "ed_physician_id", ""))
     # C2-09: also emit every pharmacist in the roster so
     # CareTeam.participant refs to `Practitioner/PH-*` (C1-15 fix) resolve.
     # Pharmacists are assigned deterministically by encounter-id hash in

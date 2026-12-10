@@ -24,6 +24,7 @@ from collections.abc import Mapping
 from typing import Any
 
 from clinosim.countries import normalize_lang
+from clinosim.modules._shared import get_attr_or_key
 
 __all__ = ["label", "language_slot", "localized", "localized_field", "localized_or_none", "normalize_lang"]
 
@@ -57,15 +58,12 @@ def localized_field(record: Any, base: str, lang: str | None, *, fallback: str =
     ``record.<base>_<lang>``, else English (``<base>_en`` or bare ``<base>``),
     else ``fallback``. ``record`` may be a mapping or an object."""
 
-    def raw(name: str) -> Any:
-        return record.get(name) if isinstance(record, Mapping) else getattr(record, name, None)
-
-    entry = raw(base)
+    entry = get_attr_or_key(record, base)
     if isinstance(entry, Mapping):
         return localized(entry, lang, fallback=fallback)
 
     def get(name: str) -> str:
-        value = raw(name)
+        value = get_attr_or_key(record, name)
         return str(value) if value else ""
 
     code = normalize_lang(lang)

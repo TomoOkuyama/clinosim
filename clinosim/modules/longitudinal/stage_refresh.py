@@ -24,6 +24,7 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from clinosim.age_bands import age_in_years
 from clinosim.datafiles import load_data_yaml
+from clinosim.modules._shared import get_attr_or_key
 from clinosim.timeutil import parse_iso_datetime
 from clinosim.types.encounter import OrderResult
 
@@ -97,10 +98,10 @@ def ckd_stage_label(egfr: float) -> str:
 def _age_at(patient: Any, at: datetime) -> int | None:
     """The patient's age in years at ``at`` (from the date of birth, else the
     stored age)."""
-    dob = _get(patient, "date_of_birth", None)
+    dob = get_attr_or_key(patient, "date_of_birth", None)
     if dob is not None and hasattr(dob, "year"):
         return age_in_years(dob, at)
-    age = _get(patient, "age", None)
+    age = get_attr_or_key(patient, "age", None)
     return int(age) if isinstance(age, (int, float)) else None
 
 
@@ -120,16 +121,16 @@ def creatinine_egfr(patient: Any, creatinine: Any, at: datetime, unit: Any = Non
     age = _age_at(patient, at)
     if age is None:
         return None
-    address = _get(patient, "address", None)
-    country = str(_get(address, "country", "") or "US")
+    address = get_attr_or_key(patient, "address", None)
+    country = str(get_attr_or_key(address, "country", "") or "US")
     egfr = estimated_gfr(
-        float(creatinine), age, str(_get(patient, "sex", "") or ""), _get(patient, "height_cm", None), country
+        float(creatinine),
+        age,
+        str(get_attr_or_key(patient, "sex", "") or ""),
+        get_attr_or_key(patient, "height_cm", None),
+        country,
     )
     return None if egfr is None else round(egfr, 1)
-
-
-def _get(obj: Any, name: str, default: Any = None) -> Any:
-    return obj.get(name, default) if isinstance(obj, dict) else getattr(obj, name, default)
 
 
 def _naive(value: Any) -> datetime | None:
@@ -138,8 +139,8 @@ def _naive(value: Any) -> datetime | None:
 
 
 def _record_start(record: Any) -> datetime:
-    encounters = _get(record, "encounters", []) or []
-    at = _naive(_get(encounters[0], "admission_datetime", None)) if encounters else None
+    encounters = get_attr_or_key(record, "encounters", []) or []
+    at = _naive(get_attr_or_key(encounters[0], "admission_datetime", None)) if encounters else None
     return at or datetime.min
 
 
@@ -183,8 +184,8 @@ def restated_stage(condition: Any, latest: dict[str, float], *, ckd_stage: str |
     for an N18 problem, the latest HbA1c (``latest``: ``{lab name: value}``)
     for a problem whose stored stage is an HbA1c."""
     rules = stage_from_labs_rules()
-    code = str(_get(condition, "code", "") or "")
-    stored = str(_get(condition, "stage", "") or "")
+    code = str(get_attr_or_key(condition, "code", "") or "")
+    stored = str(get_attr_or_key(condition, "stage", "") or "")
     if code.upper().startswith(rules.ckd.icd_base):
         return ckd_stage
     if stored.startswith(rules.hba1c.prefix) and rules.hba1c.lab in latest:
@@ -201,10 +202,10 @@ def _aki_course(record: Any, creatinine_lab: str) -> Any:
 
     lab_name = aki_response_rules().creatinine_lab
     results = []
-    for lab in _get(record, "lab_results", []) or []:
-        value = _get(lab, "value", None)
-        at = _naive(_get(lab, "result_datetime", None))
-        name = canonical_lab_name(str(_get(lab, "lab_name", "") or ""))
+    for lab in get_attr_or_key(record, "lab_results", []) or []:
+        value = get_attr_or_key(lab, "value", None)
+        at = _naive(get_attr_or_key(lab, "result_datetime", None))
+        name = canonical_lab_name(str(get_attr_or_key(lab, "lab_name", "") or ""))
         if name == creatinine_lab and at is not None and isinstance(value, (int, float)):
             results.append(OrderResult(result_datetime=at, lab_name=lab_name, value=float(value)))
     return aki_course(results)
@@ -222,9 +223,9 @@ def refresh_stages_from_labs(ctx: Any) -> None:
     rules = stage_from_labs_rules()
     by_patient: dict[str, list[Any]] = {}
     for record in ctx.records:
-        patient = _get(record, "patient", None)
+        patient = get_attr_or_key(record, "patient", None)
         if patient is not None:
-            by_patient.setdefault(str(_get(patient, "patient_id", "") or ""), []).append(record)
+            by_patient.setdefault(str(get_attr_or_key(patient, "patient_id", "") or ""), []).append(record)
     for records in by_patient.values():
         records.sort(key=_record_start)
         hba1c: list[tuple[datetime, float]] = []
@@ -232,10 +233,10 @@ def refresh_stages_from_labs(ctx: Any) -> None:
         derived: list[tuple[datetime, float, bool]] = []
         for record in records:
             course = None
-            for lab in _get(record, "lab_results", []) or []:
-                name = str(_get(lab, "lab_name", "") or "")
-                value = _get(lab, "value", None)
-                at = _naive(_get(lab, "result_datetime", None))
+            for lab in get_attr_or_key(record, "lab_results", []) or []:
+                name = str(get_attr_or_key(lab, "lab_name", "") or "")
+                value = get_attr_or_key(lab, "value", None)
+                at = _naive(get_attr_or_key(lab, "result_datetime", None))
                 if at is None:
                     continue
                 if name == rules.hba1c.lab and isinstance(value, (int, float)):
@@ -245,7 +246,9 @@ def refresh_stages_from_labs(ctx: Any) -> None:
                     egfr: float | None = float(value)
                     target = measured
                 elif canonical_lab_name(name) == rules.ckd.creatinine_lab:
-                    egfr = creatinine_egfr(_get(record, "patient", None), value, at, _get(lab, "unit", None))
+                    egfr = creatinine_egfr(
+                        get_attr_or_key(record, "patient", None), value, at, get_attr_or_key(lab, "unit", None)
+                    )
                     target = derived
                 else:
                     continue
@@ -265,14 +268,14 @@ def refresh_stages_from_labs(ctx: Any) -> None:
             latest_hba1c = max((r for r in hba1c if r[0] <= end), default=None, key=lambda r: r[0])
             known = {rules.hba1c.lab: latest_hba1c[1]} if latest_hba1c is not None else {}
             patient = record.patient
-            conditions = list(_get(patient, "chronic_conditions", []) or [])
+            conditions = list(get_attr_or_key(patient, "chronic_conditions", []) or [])
             changed = False
             for i, cond in enumerate(conditions):
                 ckd_stage = None
-                if str(_get(cond, "code", "") or "").upper().startswith(rules.ckd.icd_base):
-                    ckd_stage = chronic_ckd_stage(chronic, end, str(_get(cond, "stage", "") or ""))
+                if str(get_attr_or_key(cond, "code", "") or "").upper().startswith(rules.ckd.icd_base):
+                    ckd_stage = chronic_ckd_stage(chronic, end, str(get_attr_or_key(cond, "stage", "") or ""))
                 stage = restated_stage(cond, known, ckd_stage=ckd_stage)
-                if stage is not None and stage != _get(cond, "stage", ""):
+                if stage is not None and stage != get_attr_or_key(cond, "stage", ""):
                     conditions[i] = dataclasses.replace(cond, stage=stage)
                     changed = True
             if changed:
@@ -280,10 +283,14 @@ def refresh_stages_from_labs(ctx: Any) -> None:
 
 
 def _record_end(record: Any) -> datetime:
-    encounters = _get(record, "encounters", []) or []
+    encounters = get_attr_or_key(record, "encounters", []) or []
     ends = [
-        _naive(_get(e, "discharge_datetime", None)) or _naive(_get(e, "admission_datetime", None)) for e in encounters
+        _naive(get_attr_or_key(e, "discharge_datetime", None)) or _naive(get_attr_or_key(e, "admission_datetime", None))
+        for e in encounters
     ]
-    lab_times = [_naive(_get(lab, "result_datetime", None)) for lab in _get(record, "lab_results", []) or []]
+    lab_times = [
+        _naive(get_attr_or_key(lab, "result_datetime", None))
+        for lab in get_attr_or_key(record, "lab_results", []) or []
+    ]
     candidates = [t for t in (*ends, *lab_times) if t is not None]
     return max(candidates) if candidates else datetime.max
