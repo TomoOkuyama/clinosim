@@ -434,6 +434,8 @@ Individual files:
   — chronic prevalence + baseline vitals sampling.
 - [`tests/unit/modules/population/test_population_minor_smoking_alcohol_gate.py`](../../../tests/unit/modules/population/test_population_minor_smoking_alcohol_gate.py)
   — `LEGAL_ADULT_AGE` gate on smoking / alcohol sampling.
+- [`tests/unit/modules/population/test_us_alcohol_use_disorder_share_4766.py`](../../../tests/unit/modules/population/test_us_alcohol_use_disorder_share_4766.py)
+  — the US `heavy` drinker share equals the NSDUH 2024 alcohol use disorder prevalence by sex (Issue #4766).
 - [`tests/unit/modules/population/test_population_occupation_age_gate.py`](../../../tests/unit/modules/population/test_population_occupation_age_gate.py)
   — developmental-stage occupation labels for minors
   (`_sample_occupation` age brackets).

@@ -321,12 +321,14 @@ disease_incidence:
     always_hospitalize: true
   alcohol_withdrawal:
     # Issue #2066: alcohol withdrawal admissions among patients with alcohol
-    # dependence (F10.20, ~15% of adults in the cohort); rates per 100k
+    # dependence (F10.20, ~10% of adults in the cohort, #4766); rates per 100k
     # F10.20 patients / yr. HCUP: alcohol-related disorders ~0.9 principal-
     # diagnosis stays per 1,000 population, withdrawal about half, i.e.
     # ~0.45 per 1,000 person-years, peaking at 45-64 and ~75% male (the
     # prerequisite is already ~62% male; female x0.55 brings it to ~75%).
-    age_rates: {18: 250, 30: 400, 45: 600, 65: 350, 75: 150}
+    # Rates x1.5 of the #2066 values when F10.20 fell from ~16% to ~10.3% of
+    # adults (#4766), so admissions per 1,000 population stay unchanged.
+    age_rates: {18: 375, 30: 600, 45: 900, 65: 525, 75: 225}
     sex_ratio_female: 0.55
     event_type: acute_disease_onset
     prerequisite_condition: F10.20
@@ -732,14 +734,19 @@ physiology:
     shrinkage_per_decade_after_60: 0.5
 
 # Lifestyle distribution — smoking and alcohol by sex
-# Source: CDC NHIS 2022, SAMHSA NSDUH 2022
+# Source: CDC NHIS 2022 (smoking); alcohol: NSDUH 2024 as reported by NIAAA
+# ("Alcohol Use Disorder (AUD) in the United States: Age Groups and
+# Demographic Characteristics"). ``heavy`` is the alcohol use disorder
+# state (it carries the F10.20 Condition), so its share is the past-year AUD
+# prevalence of adults 18+: 12.9 % of men, 8.0 % of women (10.3 % overall;
+# Issue #4766, the earlier 0.20 / 0.12 gave ~16 % of adults).
 lifestyle_distribution:
   smoking:
     male:   {never: 0.48, former: 0.30, current: 0.22}
     female: {never: 0.58, former: 0.27, current: 0.15}
   alcohol:
-    male:   {none: 0.30, social: 0.50, heavy: 0.20}
-    female: {none: 0.45, social: 0.43, heavy: 0.12}
+    male:   {none: 0.30, social: 0.571, heavy: 0.129}
+    female: {none: 0.45, social: 0.47, heavy: 0.08}
 
 # Lifestyle -> disease risk multipliers
 # Applied at chronic prevalence sampling AND monthly acute event generation
