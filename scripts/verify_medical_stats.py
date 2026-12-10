@@ -50,7 +50,7 @@ BENCH = {
         "cad_adult_prev_pct": (4, 8),  # ~6%
         "chf_adult_prev_pct": (1.5, 3.5),  # ~2.4%
         "dyslipidemia_adult_prev_pct": (25, 40),  # ~30-35%
-        "obesity_adult_prev_pct": (35, 45),  # NHANES 2021-23 ~40.3%
+        "obesity_adult_prev_pct": (35, 45),  # NHANES 2021-23 ~40.3% (BMI >= 30; E66.3 overweight excluded)
         "tobacco_use_adult_prev_pct": (10, 15),  # NHIS 2022 current smoker ~11.5%
         "alcohol_use_disorder_adult_prev_pct": (5, 12),  # NSDUH 2022 AUD ~10%
         "depression_adult_prev_pct": (10, 15),  # NHANES 2021-23 PHQ-9 ≥ 10 ~13.1%
@@ -253,6 +253,14 @@ COUNTRY_PREFIXES = {
     },
 }
 prefixes = {**prefixes, **COUNTRY_PREFIXES.get(COUNTRY, {})}
+# Issue #4773: the US obesity benchmark (NHANES, BMI >= 30) is not E66.3
+# "overweight" (BMI 25-29.9), which the US cohort codes for every overweight
+# adult and which would add the overweight third of adults to the metric. A JP
+# cohort has no such exclusion: the JASSO criterion calls BMI >= 25 obesity and
+# the JP diagnosis mapping writes E66.3 as E66.9.
+EXCLUDED_CODES = {
+    "US": {"obesity": ("E66.3",)},
+}.get(COUNTRY, {})
 adult_with_dx = {k: set() for k in prefixes}
 # also incidence tallies (encounters or conditions with dates in sim period)
 acute_prefixes = {
@@ -314,7 +322,8 @@ for c in read_nd(FHIR / "Condition.ndjson"):
         age = 2024 - patients[pid]["birth_year"]
     codes = [cd.get("code", "") for cd in c.get("code", {}).get("coding", [])]
     for name, pfx in prefixes.items():
-        if code_starts(codes, pfx):
+        kept = [cc for cc in codes if not cc.startswith(EXCLUDED_CODES.get(name, ()))]
+        if code_starts(kept, pfx):
             if age is not None and age >= 18:
                 adult_with_dx[name].add(pid)
     onset = c.get("onsetDateTime", "")[:10]

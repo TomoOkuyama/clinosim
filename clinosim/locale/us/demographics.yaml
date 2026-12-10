@@ -298,7 +298,11 @@ chronic_prevalence:
 # Source: CDC, AHA, AAOS statistics
 disease_incidence:
   bacterial_pneumonia:
-    age_rates: {0: 500, 5: 100, 15: 30, 25: 40, 35: 60, 45: 100, 55: 180, 65: 450, 75: 1000, 85: 2000}
+    # Adult bands (25+) x1.06 (Issue #4773): the current-smoker share fell to
+    # the NHIS 2022 value and the smoking multiplier (x2.0) is a per-person
+    # factor that is not rescaled, so the admissions per 1,000 population stay
+    # as calibrated.
+    age_rates: {0: 500, 5: 100, 15: 30, 25: 42.4, 35: 63.6, 45: 106, 55: 191, 65: 477, 75: 1060, 85: 2120}
     sex_ratio_female: 0.70
     event_type: acute_disease_onset
   heart_failure_exacerbation:
@@ -382,7 +386,11 @@ disease_incidence:
     # ~4.4 to ~1.7 per 1,000 person-years (HCUP SB #277, 2018 NIS: 569,600
     # COPD and bronchiectasis stays, 2.0% of nonmaternal, nonneonatal
     # stays, ~1.7 per 1,000 US population).
-    age_rates: {0: 330, 45: 1320, 55: 1980, 65: 2420, 75: 3080, 85: 3520}
+    # Issue #4773: rates x1.13. The current-smoker share fell to the NHIS 2022
+    # value, so a smaller part of the COPD patients (drawn x10 for current
+    # smokers) carries the smoking multiplier (x3.0); the admissions per COPD
+    # patient-year stay as calibrated above.
+    age_rates: {0: 373, 45: 1492, 55: 2237, 65: 2735, 75: 3480, 85: 3978}
     sex_ratio_female: 0.9
     event_type: chronic_exacerbation
     prerequisite_condition: J44  # requires prior COPD diagnosis
@@ -404,7 +412,8 @@ disease_incidence:
     # E11.9 × 2.0 ≈ 25× on triple-comorbid patients). Pre-fix 5-year cohort
     # observed 452 /100k/yr overall (2× AHA). Base-rate trim keeps
     # ``rng.random()`` draw count identical (RNG-neutral, per-patient).
-    age_rates: {0: 1, 25: 3, 35: 8, 45: 16, 55: 52, 65: 165, 75: 400, 85: 800}
+    # Issue #4773: adult bands x1.05 for the lower current-smoker and obese shares.
+    age_rates: {0: 1, 25: 3.2, 35: 8.4, 45: 16.8, 55: 54.6, 65: 173, 75: 420, 85: 840}
     sex_ratio_female: 0.8
     event_type: acute_disease_onset
     always_hospitalize: true
@@ -415,7 +424,9 @@ disease_incidence:
     # multiplier stacking (HTN × 2.0, DM × 2.5, Dyslip × 2.0 ≈ 10× on triple-
     # comorbid patients). Pre-fix 5-year cohort observed 500 /100k/yr overall.
     # Base-rate trim is RNG-neutral (same draws per patient, lower threshold).
-    age_rates: {0: 0, 25: 1, 35: 5, 45: 13, 55: 40, 65: 100, 75: 235, 85: 400}
+    # Issue #4773: adult bands x1.12 for the lower current-smoker and obese shares
+    # (smoking x2.5 and obese x2.0 are per-person multipliers, not rescaled).
+    age_rates: {0: 0, 25: 1.1, 35: 5.6, 45: 14.6, 55: 44.8, 65: 112, 75: 263, 85: 448}
     sex_ratio_female: 0.55  # MI much more common in men
     event_type: acute_disease_onset
     always_hospitalize: true
@@ -506,7 +517,8 @@ disease_incidence:
     always_hospitalize: true
   hemorrhagic_stroke:
     # US: ~40/100k age 65+. Source: AHA
-    age_rates: {0: 1, 25: 2, 35: 3, 45: 8, 55: 20, 65: 50, 75: 120, 85: 250}
+    # Issue #4773: adult bands x1.06 for the lower current-smoker share.
+    age_rates: {0: 1, 25: 2.1, 35: 3.2, 45: 8.5, 55: 21.2, 65: 53, 75: 127, 85: 265}
     sex_ratio_female: 0.85
     event_type: acute_disease_onset
     always_hospitalize: true
@@ -722,11 +734,16 @@ sex_ratio:
   male: 0.49
 
 # Physiology — body metrics distributions by sex
-# Source: CDC NHANES 2017-2020
+# Source: NCHS Data Brief 508, NHANES August 2021-August 2023: obesity (BMI >= 30)
+# in 39.2 % of men and 41.3 % of women aged 20+ (40.3 % overall). The BMI is
+# drawn from a normal distribution, so the mean is set such that the share at
+# or above 30 is that prevalence at std 6.0 (39.5 % / 41.4 %; Issue #4773, the
+# earlier 29.0 / 29.5 gave 43 % / 47 % and, with every BMI >= 25 coded E66,
+# 77 % of adults carried an E66 Condition).
 physiology:
   bmi:
-    male:   {mean: 29.0, std: 6.0}
-    female: {mean: 29.5, std: 6.0}
+    male:   {mean: 28.4, std: 6.0}
+    female: {mean: 28.7, std: 6.0}
     clamp:  [15.0, 45.0]
   height_cm:
     male:   {mean: 175.5, std: 7.0}
@@ -740,10 +757,16 @@ physiology:
 # state (it carries the F10.20 Condition), so its share is the past-year AUD
 # prevalence of adults 18+: 12.9 % of men, 8.0 % of women (10.3 % overall;
 # Issue #4766, the earlier 0.20 / 0.12 gave ~16 % of adults).
+# ``current`` smoking is the tobacco use prevalence (it carries the F17.210
+# Condition): CDC Office on Smoking and Health, "Tobacco Product Use Among
+# Adults, United States, 2022" (NHIS): 13.2 % of men and 10.0 % of women
+# currently smoke cigarettes (11.6 % overall). Issue #4773: the earlier 0.22 /
+# 0.15 gave about 19 % of adults; the difference moved to ``never`` (``former``
+# is unchanged).
 lifestyle_distribution:
   smoking:
-    male:   {never: 0.48, former: 0.30, current: 0.22}
-    female: {never: 0.58, former: 0.27, current: 0.15}
+    male:   {never: 0.568, former: 0.30, current: 0.132}
+    female: {never: 0.633, former: 0.267, current: 0.10}
   alcohol:
     male:   {none: 0.30, social: 0.571, heavy: 0.129}
     female: {none: 0.45, social: 0.47, heavy: 0.08}
